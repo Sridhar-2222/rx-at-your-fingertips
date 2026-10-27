@@ -8,3 +8,5 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+- All visible landing/role text lives in src/lib/content.ts as {en, te} pairs, read via useLang() — keeps Telugu/English in sync and testable (bun test src/lib).

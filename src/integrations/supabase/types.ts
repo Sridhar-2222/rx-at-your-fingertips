@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.5"
+    PostgrestVersion: "14.17"
   }
   public: {
     Tables: {
@@ -481,6 +481,168 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      telangana_healthcare_directory: {
+        Row: {
+          approved_insurance: string | null
+          city_or_mandal: string
+          contact_number: string | null
+          created_at: string
+          district: string
+          facility_type: string | null
+          hospital_name: string
+          id: number
+          speciality: string | null
+          verification_status: string | null
+        }
+        Insert: {
+          approved_insurance?: string | null
+          city_or_mandal: string
+          contact_number?: string | null
+          created_at?: string
+          district: string
+          facility_type?: string | null
+          hospital_name: string
+          id?: number
+          speciality?: string | null
+          verification_status?: string | null
+        }
+        Update: {
+          approved_insurance?: string | null
+          city_or_mandal?: string
+          contact_number?: string | null
+          created_at?: string
+          district?: string
+          facility_type?: string | null
+          hospital_name?: string
+          id?: number
+          speciality?: string | null
+          verification_status?: string | null
+        }
+        Relationships: []
+      }
+      whatsapp_inbox: {
+        Row: {
+          contact_name: string | null
+          from_number: string
+          id: number
+          media_id: string | null
+          msg_type: string | null
+          phone_number_id: string | null
+          raw: Json | null
+          received_at: string
+          sent_at: string | null
+          text_body: string | null
+          wa_message_id: string
+        }
+        Insert: {
+          contact_name?: string | null
+          from_number: string
+          id?: never
+          media_id?: string | null
+          msg_type?: string | null
+          phone_number_id?: string | null
+          raw?: Json | null
+          received_at?: string
+          sent_at?: string | null
+          text_body?: string | null
+          wa_message_id: string
+        }
+        Update: {
+          contact_name?: string | null
+          from_number?: string
+          id?: never
+          media_id?: string | null
+          msg_type?: string | null
+          phone_number_id?: string | null
+          raw?: Json | null
+          received_at?: string
+          sent_at?: string | null
+          text_body?: string | null
+          wa_message_id?: string
+        }
+        Relationships: []
+      }
+      whatsapp_status: {
+        Row: {
+          error_code: number | null
+          error_details: string | null
+          error_message: string | null
+          error_title: string | null
+          id: number
+          phone_number_id: string | null
+          raw: Json | null
+          received_at: string
+          recipient: string | null
+          status: string | null
+          status_at: string | null
+          wa_message_id: string | null
+        }
+        Insert: {
+          error_code?: number | null
+          error_details?: string | null
+          error_message?: string | null
+          error_title?: string | null
+          id?: never
+          phone_number_id?: string | null
+          raw?: Json | null
+          received_at?: string
+          recipient?: string | null
+          status?: string | null
+          status_at?: string | null
+          wa_message_id?: string | null
+        }
+        Update: {
+          error_code?: number | null
+          error_details?: string | null
+          error_message?: string | null
+          error_title?: string | null
+          id?: never
+          phone_number_id?: string | null
+          raw?: Json | null
+          received_at?: string
+          recipient?: string | null
+          status?: string | null
+          status_at?: string | null
+          wa_message_id?: string | null
+        }
+        Relationships: []
+      }
+      whatsapp_webhook_queue: {
+        Row: {
+          attempts: number
+          available_at: string
+          created_at: string
+          event_key: string
+          id: number
+          last_error: string | null
+          payload: Json
+          processed_at: string | null
+          status: string
+        }
+        Insert: {
+          attempts?: number
+          available_at?: string
+          created_at?: string
+          event_key: string
+          id?: never
+          last_error?: string | null
+          payload: Json
+          processed_at?: string | null
+          status?: string
+        }
+        Update: {
+          attempts?: number
+          available_at?: string
+          created_at?: string
+          event_key?: string
+          id?: never
+          last_error?: string | null
+          payload?: Json
+          processed_at?: string | null
+          status?: string
+        }
+        Relationships: []
       }
     }
     Views: {
