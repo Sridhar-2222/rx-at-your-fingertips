@@ -33,7 +33,7 @@ type Order = {
 type BillRow = { id: string; bill_number: string; grand_total: number; file_path: string | null };
 const billOf = (o: Order): BillRow | null => (Array.isArray(o.bills) ? o.bills[0] ?? null : o.bills);
 
-export function errMsg(t: (x: { en: string; te: string }) => string, e: unknown, fallback: { en: string; te: string }) {
+function errMsg(t: (x: { en: string; te: string }) => string, e: unknown, fallback: { en: string; te: string }) {
   const m = (e as { message?: string })?.message ?? "";
   const k = Object.keys(rpcErrText).find((key) => m.includes(key));
   return t((k && rpcErrText[k]) || fallback);
