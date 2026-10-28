@@ -102,7 +102,7 @@ function AccountButton() {
           await qc.cancelQueries();
           qc.clear();
           await supabase.auth.signOut();
-          navigate({ to: "/auth", replace: true });
+          navigate({ to: "/", replace: true });
         }}
         className="min-h-11 rounded-full bg-accent px-3 text-sm font-bold text-accent-foreground"
       >
