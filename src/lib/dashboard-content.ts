@@ -32,7 +32,7 @@ export const featureStatusLabel: Record<FeatureStatus, T> = {
   not_connected: { en: "Not connected", te: "కనెక్ట్ కాలేదు" },
 };
 
-export const dashboards: Record<DashId, { name: T; summary: T; features: (ReturnType<typeof f> & { to?: "/shop-stock" })[] }> = {
+export const dashboards: Record<DashId, { name: T; summary: T; features: (ReturnType<typeof f> & { to?: "/shop-stock" | "/orders" })[] }> = {
   "retail-chemist": {
     name: { en: "Retail Chemist", te: "రిటైల్ కెమిస్ట్" },
     summary: { en: "Run your medical shop from one screen.", te: "మీ మెడికల్ షాప్‌ను ఒకే స్క్రీన్ నుండి నడపండి." },
