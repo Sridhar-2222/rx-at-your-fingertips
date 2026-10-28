@@ -42,7 +42,7 @@ export const dashboards: Record<DashId, { name: T; summary: T; features: (Return
       f("Shortage list", "కొరత జాబితా", "Note what to reorder in seconds.", "ఏమి మళ్ళీ ఆర్డర్ చేయాలో క్షణాల్లో నమోదు చేయండి.", cs),
       f("Sales", "అమ్మకాలు", "See daily sales at a glance.", "రోజువారీ అమ్మకాలను ఒక చూపులో చూడండి.", cs),
       { ...f("Distributor orders", "డిస్ట్రిబ్యూటర్ ఆర్డర్లు", "Order from stockists inside the app.", "యాప్‌లోనే స్టాకిస్టుల నుండి ఆర్డర్ చేయండి.", "working"), to: "/orders" as const },
-      f("Ledger", "లెడ్జర్", "Track what you owe each distributor.", "ప్రతి డిస్ట్రిబ్యూటర్‌కు ఎంత బాకీ ఉందో ట్రాక్ చేయండి.", cs),
+      { ...f("Ledger", "లెడ్జర్", "Track what you owe each distributor.", "ప్రతి డిస్ట్రిబ్యూటర్‌కు ఎంత బాకీ ఉందో ట్రాక్ చేయండి.", "working"), to: "/orders" as const },
     ],
   },
   distributor: {
