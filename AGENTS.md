@@ -12,3 +12,4 @@
 - All visible landing/role text lives in src/lib/content.ts as {en, te} pairs, read via useLang() — keeps Telugu/English in sync and testable (bun test src/lib).
 - Pharmacy Stock (Sai Stock migration) text and statuses live in src/lib/stock-content.ts as fixed values; no DB reads until the owner approves a later stage, so nothing claims to be connected before it is.
 - Test files (*.test.ts) are run with bun test and excluded from tsconfig, because bun global types break the Supabase fetch types.
+- Role dashboard previews read fixed text from src/lib/dashboard-content.ts; a feature may be marked "working" only after it is verified with secure role access, so previews never overstate what exists.
