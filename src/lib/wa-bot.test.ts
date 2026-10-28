@@ -56,3 +56,9 @@ test("duplicate deliveries reply once; opted-out users get no menu", async () =>
   await processPayload(msg("m3", "hi"), s, dry, "https://a");
   expect(out.length).toBe(2);
 });
+
+test("bot logic matches the smooth-responder v5 copy", async () => {
+  const a = await Bun.file(new URL("./wa-bot.ts", import.meta.url)).text();
+  const b = await Bun.file(new URL("../../whatsapp/smooth-responder-v5/bot.ts", import.meta.url)).text();
+  expect(a).toBe(b);
+});

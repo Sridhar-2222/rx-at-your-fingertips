@@ -2,7 +2,7 @@
 // Message bodies never carry medicine names, patient data or prices: only menus and app links.
 
 export type Lang = "te" | "en";
-export type Intent = "menu" | "stop" | "start" | "lang_te" | "lang_en" | "search" | "chemist" | "distributor" | "unknown";
+export type Intent = "menu" | "stop" | "start" | "lang_te" | "lang_en" | "search" | "chemist" | "distributor" | "patient" | "doctor" | "unknown";
 
 export function verifyChallenge(q: URLSearchParams, token: string | undefined): string | null {
   if (!token) return null;
@@ -73,10 +73,12 @@ export function intentOf(text: string): Intent {
   if (s === "1" || s === "search") return "search";
   if (s === "2" || s === "chemist") return "chemist";
   if (s === "3" || s === "distributor") return "distributor";
+  if (s === "4" || s === "patient") return "patient";
+  if (s === "5" || s === "doctor") return "doctor";
   return "unknown";
 }
 
-const LINKS = { search: "/directory", chemist: "/roles/chemist", distributor: "/roles/distributor" } as const;
+const LINKS = { search: "/directory", chemist: "/roles/chemist", distributor: "/roles/distributor", patient: "/roles/patient", doctor: "/doctors" } as const;
 
 export function replyFor(intent: Intent, lang: Lang, appUrl: string): string | null {
   const te = lang === "te";
@@ -87,13 +89,15 @@ export function replyFor(intent: Intent, lang: Lang, appUrl: string): string | n
     case "menu":
     case "unknown":
       return te
-        ? `Rx Fingertip కు స్వాగతం.\n1 – ఆసుపత్రి/సేవల శోధన\n2 – కెమిస్ట్\n3 – డిస్ట్రిబ్యూటర్\nEnglish కోసం ENGLISH పంపండి. ఆపడానికి STOP.\nఆర్డర్లు, ఆరోగ్య వివరాలు యాప్‌లోనే: ${u("/")}`
-        : `Welcome to Rx Fingertip.\n1 – Search hospitals/services\n2 – Chemist\n3 – Distributor\nSend TELUGU for Telugu. Send STOP to opt out.\nOrders and health details stay in the app: ${u("/")}`;
+        ? `Rx Fingertip కు స్వాగతం.\n1 – ఆసుపత్రి/సేవల శోధన\n2 – కెమిస్ట్\n3 – డిస్ట్రిబ్యూటర్\n4 – రోగి\n5 – డాక్టర్లు\nEnglish కోసం ENGLISH పంపండి. ఆపడానికి STOP.\nఆర్డర్లు, ఆరోగ్య వివరాలు యాప్‌లోనే: ${u("/")}`
+        : `Welcome to Rx Fingertip.\n1 – Search hospitals/services\n2 – Chemist\n3 – Distributor\n4 – Patient\n5 – Doctors\nSend TELUGU for Telugu. Send STOP to opt out.\nOrders and health details stay in the app: ${u("/")}`;
     case "lang_te": return replyFor("menu", "te", appUrl);
     case "lang_en": return replyFor("menu", "en", appUrl);
     case "search": return (te ? "యాప్‌లో వెతకండి: " : "Search in the app: ") + u(LINKS.search);
     case "chemist": return (te ? "కెమిస్ట్ పనులు యాప్‌లో: " : "Chemist tools in the app: ") + u(LINKS.chemist);
     case "distributor": return (te ? "డిస్ట్రిబ్యూటర్ పనులు యాప్‌లో: " : "Distributor tools in the app: ") + u(LINKS.distributor);
+    case "patient": return (te ? "రోగుల సేవలు యాప్‌లో. ఆరోగ్య వివరాలు WhatsApp లో పంపవద్దు: " : "Patient services in the app. Please don't send health details on WhatsApp: ") + u(LINKS.patient);
+    case "doctor": return (te ? "డాక్టర్లు & ఆసుపత్రులు: " : "Doctors & hospitals: ") + u(LINKS.doctor);
   }
 }
 
