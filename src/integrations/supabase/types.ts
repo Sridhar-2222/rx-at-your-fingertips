@@ -148,6 +148,7 @@ export type Database = {
       businesses: {
         Row: {
           created_at: string
+          created_by: string | null
           id: string
           kind: string
           legal_name: string
@@ -155,6 +156,7 @@ export type Database = {
         }
         Insert: {
           created_at?: string
+          created_by?: string | null
           id?: string
           kind: string
           legal_name: string
@@ -162,6 +164,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          created_by?: string | null
           id?: string
           kind?: string
           legal_name?: string
@@ -446,6 +449,7 @@ export type Database = {
       }
       profiles: {
         Row: {
+          account_type: string | null
           created_at: string
           email: string | null
           full_name: string | null
@@ -455,6 +459,7 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          account_type?: string | null
           created_at?: string
           email?: string | null
           full_name?: string | null
@@ -464,6 +469,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          account_type?: string | null
           created_at?: string
           email?: string | null
           full_name?: string | null
@@ -740,6 +746,10 @@ export type Database = {
     Functions: {
       add_business_member: {
         Args: { p_business: string; p_email: string; p_role: string }
+        Returns: string
+      }
+      create_my_workspace: {
+        Args: { p_kind: string; p_name: string }
         Returns: string
       }
       is_active_trade_link: {

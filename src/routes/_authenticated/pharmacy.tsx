@@ -1,10 +1,10 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { SiteShell } from "@/components/site-shell";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/lib/i18n";
-import { authUi, errorKey, errorText, roleLabel, roleText, type ErrorKey } from "@/lib/auth-content";
+import { accountTypeLabel, authUi, errorKey, errorText, roleLabel, roleText, welcomeUi, type AccountType, type ErrorKey } from "@/lib/auth-content";
 
 export const Route = createFileRoute("/_authenticated/pharmacy")({
   head: () => ({
@@ -24,7 +24,7 @@ async function loadMine() {
   const { data: u } = await supabase.auth.getUser();
   const user = u.user!;
   const [{ data: profile }, { data: members, error }] = await Promise.all([
-    supabase.from("profiles").select("email, full_name, phone").eq("user_id", user.id).maybeSingle(),
+    supabase.from("profiles").select("email, full_name, phone, account_type").eq("user_id", user.id).maybeSingle(),
     supabase.from("business_members").select("business_id, role, businesses(legal_name, kind)").eq("user_id", user.id),
   ]);
   if (error) throw error;
@@ -33,22 +33,32 @@ async function loadMine() {
 
 function PharmacyPage() {
   const { t } = useLang();
+  const navigate = useNavigate();
   const q = useQuery({ queryKey: ["mine"], queryFn: loadMine });
-  if (q.isLoading) return <SiteShell><p className="p-8">{t(authUi.wait)}</p></SiteShell>;
+  const needsWelcome = !!q.data && !q.data.profile?.account_type && q.data.members.length === 0;
+  useEffect(() => { if (needsWelcome) navigate({ to: "/welcome", replace: true }); }, [needsWelcome, navigate]);
+  if (q.isLoading || needsWelcome) return <SiteShell><p className="p-8">{t(authUi.wait)}</p></SiteShell>;
   if (q.error || !q.data) return <SiteShell><p role="alert" className="p-8 text-destructive">{t(errorText.generic)}</p></SiteShell>;
   const { user, profile, members } = q.data;
+  const acct = profile?.account_type as AccountType | null | undefined;
 
   return (
     <SiteShell>
       <div className="mx-auto max-w-2xl space-y-6 px-4 py-8">
         <h1 className="text-3xl font-bold text-primary">{t(authUi.myPharmacy)}</h1>
         <ProfileCard userId={user.id} initialName={profile?.full_name ?? ""} initialPhone={profile?.phone ?? ""} email={profile?.email ?? user.email ?? ""} />
+        {acct && <p>{t(welcomeUi.accountType)}: <strong>{t(accountTypeLabel[acct])}</strong></p>}
         {members.length === 0 ? (
-          <section role="status" className="space-y-2 rounded-xl border-2 border-accent bg-accent/15 p-4">
-            <h2 className="text-xl font-bold">{t(authUi.waitingTitle)}</h2>
+          acct === "patient" ? (
+            <section className="rounded-xl border bg-card p-4"><p>{t(welcomeUi.patientBody)}</p></section>
+          ) : (
+          <section role="status" className="space-y-3 rounded-xl border-2 border-accent bg-accent/15 p-4">
+            <h2 className="text-xl font-bold">{t(welcomeUi.noWorkspace)}</h2>
             <p>{t(authUi.waitingBody)}</p>
             <p className="break-all rounded bg-background p-2 font-mono font-semibold">{user.email}</p>
+            <Link to="/welcome" className="inline-flex min-h-12 items-center rounded-xl bg-primary px-4 font-bold text-primary-foreground">{t(welcomeUi.openOwn)}</Link>
           </section>
+          )
         ) : (
           members.map((m) => (
             <section key={m.business_id} className="space-y-4 rounded-xl border bg-card p-4">

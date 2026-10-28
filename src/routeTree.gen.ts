@@ -19,6 +19,7 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as AuthenticatedPharmacyRouteImport } from './routes/_authenticated/pharmacy'
 import { Route as AuthenticatedShopStockRouteImport } from './routes/_authenticated/shop-stock'
+import { Route as AuthenticatedWelcomeRouteImport } from './routes/_authenticated/welcome'
 import { Route as DashboardsIndexRouteImport } from './routes/dashboards.index'
 import { Route as DashboardsRoleRouteImport } from './routes/dashboards.$role'
 import { Route as RolesRoleRouteImport } from './routes/roles.$role'
@@ -75,6 +76,11 @@ const AuthenticatedShopStockRoute = AuthenticatedShopStockRouteImport.update({
   path: '/shop-stock',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedWelcomeRoute = AuthenticatedWelcomeRouteImport.update({
+  id: '/welcome',
+  path: '/welcome',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const DashboardsIndexRoute = DashboardsIndexRouteImport.update({
   id: '/dashboards/',
   path: '/dashboards/',
@@ -116,6 +122,7 @@ export interface FileRoutesByFullPath {
   '/terms': typeof TermsRoute
   '/pharmacy': typeof AuthenticatedPharmacyRoute
   '/shop-stock': typeof AuthenticatedShopStockRoute
+  '/welcome': typeof AuthenticatedWelcomeRoute
   '/dashboards/$role': typeof DashboardsRoleRoute
   '/roles/$role': typeof RolesRoleRoute
   '/stock/checklist': typeof StockChecklistRoute
@@ -133,6 +140,7 @@ export interface FileRoutesByTo {
   '/terms': typeof TermsRoute
   '/pharmacy': typeof AuthenticatedPharmacyRoute
   '/shop-stock': typeof AuthenticatedShopStockRoute
+  '/welcome': typeof AuthenticatedWelcomeRoute
   '/dashboards/$role': typeof DashboardsRoleRoute
   '/roles/$role': typeof RolesRoleRoute
   '/stock/checklist': typeof StockChecklistRoute
@@ -152,6 +160,7 @@ export interface FileRoutesById {
   '/terms': typeof TermsRoute
   '/_authenticated/pharmacy': typeof AuthenticatedPharmacyRoute
   '/_authenticated/shop-stock': typeof AuthenticatedShopStockRoute
+  '/_authenticated/welcome': typeof AuthenticatedWelcomeRoute
   '/dashboards/$role': typeof DashboardsRoleRoute
   '/roles/$role': typeof RolesRoleRoute
   '/stock/checklist': typeof StockChecklistRoute
@@ -171,6 +180,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/pharmacy'
     | '/shop-stock'
+    | '/welcome'
     | '/dashboards/$role'
     | '/roles/$role'
     | '/stock/checklist'
@@ -188,6 +198,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/pharmacy'
     | '/shop-stock'
+    | '/welcome'
     | '/dashboards/$role'
     | '/roles/$role'
     | '/stock/checklist'
@@ -206,6 +217,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/_authenticated/pharmacy'
     | '/_authenticated/shop-stock'
+    | '/_authenticated/welcome'
     | '/dashboards/$role'
     | '/roles/$role'
     | '/stock/checklist'
@@ -303,6 +315,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedShopStockRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/welcome': {
+      id: '/_authenticated/welcome'
+      path: '/welcome'
+      fullPath: '/welcome'
+      preLoaderRoute: typeof AuthenticatedWelcomeRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/dashboards/': {
       id: '/dashboards/'
       path: '/dashboards'
@@ -351,11 +370,13 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedPharmacyRoute: typeof AuthenticatedPharmacyRoute
   AuthenticatedShopStockRoute: typeof AuthenticatedShopStockRoute
+  AuthenticatedWelcomeRoute: typeof AuthenticatedWelcomeRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedPharmacyRoute: AuthenticatedPharmacyRoute,
   AuthenticatedShopStockRoute: AuthenticatedShopStockRoute,
+  AuthenticatedWelcomeRoute: AuthenticatedWelcomeRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =

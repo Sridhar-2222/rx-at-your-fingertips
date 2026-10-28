@@ -15,3 +15,4 @@
 - Role dashboard previews read fixed text from src/lib/dashboard-content.ts; a feature may be marked "working" only after it is verified with secure role access, so previews never overstate what exists.
 - Pharmacy staff changes go only through security-definer RPCs (add/set_role/remove_business_member) that check the caller's role and write audit_logs; business_members has no direct write policies. scripts/pharmacy-access-check.ts verifies isolation with temporary accounts.
 - Signed-in pages live under src/routes/_authenticated/ (client-side gate); the browser Supabase client with RLS is used, no server functions yet.
+- Self-service workspaces are created only via the create_my_workspace RPC (new business + caller as owner, unique name, audited); nobody can join or claim an existing business except through owner/admin staff RPCs. Platform admin role does not exist yet.
