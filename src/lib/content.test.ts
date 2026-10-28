@@ -1,4 +1,3 @@
-/// <reference types="bun" />
 import { expect, test } from "bun:test";
 import { ROLE_IDS, roles, ui, isRoleId } from "./content";
 

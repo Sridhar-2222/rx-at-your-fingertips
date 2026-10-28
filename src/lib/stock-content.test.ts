@@ -1,4 +1,3 @@
-/// <reference types="bun" />
 import { expect, test } from "bun:test";
 import { checklist, integrations, shops, STOCK_SHOPS, statusLabel, stockFeatures, stockUi } from "./stock-content";
 
