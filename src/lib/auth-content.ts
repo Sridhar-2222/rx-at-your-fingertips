@@ -31,7 +31,7 @@ export const authUi = {
   makeStaff: p("Make staff", "సిబ్బంది చేయి"),
   confirmRemove: p("Remove this person from the pharmacy?", "ఈ వ్యక్తిని ఫార్మసీ నుండి తొలగించాలా?"),
   next: p("Next steps", "తదుపరి"),
-  nextBody: p("Stock entry with photos comes in the next stage. Coming soon.", "ఫోటోలతో స్టాక్ నమోదు తదుపరి దశలో. త్వరలో."),
+  nextBody: p("Stock entry is open under Shop stock in the menu. Photos come in the next stage.", "స్టాక్ నమోదు మెనూలో షాప్ స్టాక్ కింద ఉంది. ఫోటోలు తదుపరి దశలో."),
   saveProfile: p("Save", "సేవ్"),
   saved: p("Saved", "సేవ్ అయింది"),
   phone: p("Phone", "ఫోన్"),
