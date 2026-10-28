@@ -1,8 +1,8 @@
 export type Lang = "en" | "te";
 export type RoleId = "chemist" | "distributor" | "patient" | "hospital" | "doctor";
 type T = { en: string; te: string };
-export type AppRoute = "/shop-stock" | "/orders" | "/shortages" | "/stock-import" | "/my-health" | "/directory";
-export const PUBLIC_ROUTES: AppRoute[] = ["/directory"];
+export type AppRoute = "/shop-stock" | "/orders" | "/shortages" | "/stock-import" | "/my-health" | "/directory" | "/learn";
+export const PUBLIC_ROUTES: AppRoute[] = ["/directory", "/learn"];
 
 export const ROLE_IDS: RoleId[] = ["chemist", "distributor", "patient", "hospital", "doctor"];
 
