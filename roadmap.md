@@ -12,3 +12,5 @@
 - [ ] Label anything not connected as DEMO / Coming soon; WhatsApp only via wa.me share links
 - [x] Sai Stock Phase 1: Pharmacy Stock section (/stock, /stock/status, /stock/checklist), info only, no DB access
 - [ ] Sai Stock later stages — blocked: source Supabase export, Google Sheet access, owner schema approval, staff logins
+- [x] Six role dashboard preview shells (/dashboards, /dashboards/$role), fixed statuses only
+- [ ] Secure role-based dashboards — blocked: sign-in method, role/profile tables approval, access rules per role

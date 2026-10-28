@@ -14,6 +14,8 @@ import { Route as AboutRouteImport } from './routes/about'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as TermsRouteImport } from './routes/terms'
+import { Route as DashboardsIndexRouteImport } from './routes/dashboards.index'
+import { Route as DashboardsRoleRouteImport } from './routes/dashboards.$role'
 import { Route as RolesRoleRouteImport } from './routes/roles.$role'
 import { Route as StockIndexRouteImport } from './routes/stock.index'
 import { Route as StockChecklistRouteImport } from './routes/stock.checklist'
@@ -44,6 +46,16 @@ const TermsRoute = TermsRouteImport.update({
   path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DashboardsIndexRoute = DashboardsIndexRouteImport.update({
+  id: '/dashboards/',
+  path: '/dashboards/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DashboardsRoleRoute = DashboardsRoleRouteImport.update({
+  id: '/dashboards/$role',
+  path: '/dashboards/$role',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RolesRoleRoute = RolesRoleRouteImport.update({
   id: '/roles/$role',
   path: '/roles/$role',
@@ -71,9 +83,11 @@ export interface FileRoutesByFullPath {
   '/contact': typeof ContactRoute
   '/privacy': typeof PrivacyRoute
   '/terms': typeof TermsRoute
+  '/dashboards/$role': typeof DashboardsRoleRoute
   '/roles/$role': typeof RolesRoleRoute
   '/stock/checklist': typeof StockChecklistRoute
   '/stock/status': typeof StockStatusRoute
+  '/dashboards/': typeof DashboardsIndexRoute
   '/stock/': typeof StockIndexRoute
 }
 export interface FileRoutesByTo {
@@ -82,9 +96,11 @@ export interface FileRoutesByTo {
   '/contact': typeof ContactRoute
   '/privacy': typeof PrivacyRoute
   '/terms': typeof TermsRoute
+  '/dashboards/$role': typeof DashboardsRoleRoute
   '/roles/$role': typeof RolesRoleRoute
   '/stock/checklist': typeof StockChecklistRoute
   '/stock/status': typeof StockStatusRoute
+  '/dashboards': typeof DashboardsIndexRoute
   '/stock': typeof StockIndexRoute
 }
 export interface FileRoutesById {
@@ -94,9 +110,11 @@ export interface FileRoutesById {
   '/contact': typeof ContactRoute
   '/privacy': typeof PrivacyRoute
   '/terms': typeof TermsRoute
+  '/dashboards/$role': typeof DashboardsRoleRoute
   '/roles/$role': typeof RolesRoleRoute
   '/stock/checklist': typeof StockChecklistRoute
   '/stock/status': typeof StockStatusRoute
+  '/dashboards/': typeof DashboardsIndexRoute
   '/stock/': typeof StockIndexRoute
 }
 export interface FileRouteTypes {
@@ -107,9 +125,11 @@ export interface FileRouteTypes {
     | '/contact'
     | '/privacy'
     | '/terms'
+    | '/dashboards/$role'
     | '/roles/$role'
     | '/stock/checklist'
     | '/stock/status'
+    | '/dashboards/'
     | '/stock/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -118,9 +138,11 @@ export interface FileRouteTypes {
     | '/contact'
     | '/privacy'
     | '/terms'
+    | '/dashboards/$role'
     | '/roles/$role'
     | '/stock/checklist'
     | '/stock/status'
+    | '/dashboards'
     | '/stock'
   id:
     | '__root__'
@@ -129,9 +151,11 @@ export interface FileRouteTypes {
     | '/contact'
     | '/privacy'
     | '/terms'
+    | '/dashboards/$role'
     | '/roles/$role'
     | '/stock/checklist'
     | '/stock/status'
+    | '/dashboards/'
     | '/stock/'
   fileRoutesById: FileRoutesById
 }
@@ -141,9 +165,11 @@ export interface RootRouteChildren {
   ContactRoute: typeof ContactRoute
   PrivacyRoute: typeof PrivacyRoute
   TermsRoute: typeof TermsRoute
+  DashboardsRoleRoute: typeof DashboardsRoleRoute
   RolesRoleRoute: typeof RolesRoleRoute
   StockChecklistRoute: typeof StockChecklistRoute
   StockStatusRoute: typeof StockStatusRoute
+  DashboardsIndexRoute: typeof DashboardsIndexRoute
   StockIndexRoute: typeof StockIndexRoute
 }
 
@@ -184,6 +210,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/dashboards/': {
+      id: '/dashboards/'
+      path: '/dashboards'
+      fullPath: '/dashboards/'
+      preLoaderRoute: typeof DashboardsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dashboards/$role': {
+      id: '/dashboards/$role'
+      path: '/dashboards/$role'
+      fullPath: '/dashboards/$role'
+      preLoaderRoute: typeof DashboardsRoleRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/roles/$role': {
       id: '/roles/$role'
       path: '/roles/$role'
@@ -221,9 +261,11 @@ const rootRouteChildren: RootRouteChildren = {
   ContactRoute: ContactRoute,
   PrivacyRoute: PrivacyRoute,
   TermsRoute: TermsRoute,
+  DashboardsRoleRoute: DashboardsRoleRoute,
   RolesRoleRoute: RolesRoleRoute,
   StockChecklistRoute: StockChecklistRoute,
   StockStatusRoute: StockStatusRoute,
+  DashboardsIndexRoute: DashboardsIndexRoute,
   StockIndexRoute: StockIndexRoute,
 }
 export const routeTree = rootRouteImport
