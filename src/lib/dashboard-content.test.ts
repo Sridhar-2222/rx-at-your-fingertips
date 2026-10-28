@@ -5,8 +5,9 @@ test("six role dashboards in the agreed order", () => {
   expect([...DASH_IDS]).toEqual(["retail-chemist", "distributor", "hospital-chemist", "doctor", "patient", "hospital-admin"]);
 });
 
-test("no feature is marked working until verified", () => {
-  for (const id of DASH_IDS) for (const f of dashboards[id].features) expect(f.status).not.toBe("working");
+test("only verified Retail Chemist shop stock is working, and it links to the real screen", () => {
+  const working = DASH_IDS.flatMap((id) => dashboards[id].features.filter((f) => f.status === "working").map((f) => `${id}:${f.title.en}:${f.to}`));
+  expect(working).toEqual(["retail-chemist:Shop stock:/shop-stock"]);
 });
 
 test("required features per role", () => {
