@@ -1,0 +1,106 @@
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useState, type FormEvent } from "react";
+import { SiteShell } from "@/components/site-shell";
+import { supabase } from "@/integrations/supabase/client";
+import { useLang } from "@/lib/i18n";
+import { authUi } from "@/lib/auth-content";
+
+export const Route = createFileRoute("/auth")({
+  head: () => ({
+    meta: [
+      { title: "Sign in — Rx Fingertip" },
+      { name: "description", content: "Sign in to Rx Fingertip for Mega Pharmacy staff and owners." },
+      { property: "og:title", content: "Sign in — Rx Fingertip" },
+      { property: "og:description", content: "Telugu-first sign-in for pharmacy staff." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
+  component: AuthPage,
+});
+
+type Mode = "signin" | "signup" | "forgot";
+const input = "min-h-12 w-full rounded-lg border-2 border-input bg-background px-3 text-base focus:border-primary focus:outline-none";
+
+function AuthPage() {
+  const { t } = useLang();
+  const navigate = useNavigate();
+  const [mode, setMode] = useState<Mode>("signin");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [name, setName] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<string | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setErr(null);
+    setMsg(null);
+    try {
+      if (mode === "signin") {
+        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+        navigate({ to: "/pharmacy" });
+      } else if (mode === "signup") {
+        const { data, error } = await supabase.auth.signUp({
+          email,
+          password,
+          options: { emailRedirectTo: window.location.origin + "/pharmacy", data: { full_name: name } },
+        });
+        if (error) throw error;
+        if (data.session) navigate({ to: "/pharmacy" });
+        else setMsg(t(authUi.checkEmail));
+      } else {
+        const { error } = await supabase.auth.resetPasswordForEmail(email, {
+          redirectTo: window.location.origin + "/reset-password",
+        });
+        if (error) throw error;
+        setMsg(t(authUi.resetSent));
+      }
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : String(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const title = mode === "signin" ? authUi.signIn : mode === "signup" ? authUi.signUp : authUi.sendReset;
+  return (
+    <SiteShell>
+      <div className="mx-auto max-w-sm space-y-5 px-4 py-8">
+        <h1 className="text-3xl font-bold text-primary">{t(title)}</h1>
+        <p className="rounded-lg bg-secondary p-3 text-sm">{t(authUi.pilotNote)}</p>
+        <form onSubmit={submit} className="space-y-4">
+          {mode === "signup" && (
+            <label className="block space-y-1">
+              <span className="font-semibold">{t(authUi.fullName)}</span>
+              <input className={input} value={name} onChange={(e) => setName(e.target.value)} required autoComplete="name" />
+            </label>
+          )}
+          <label className="block space-y-1">
+            <span className="font-semibold">{t(authUi.email)}</span>
+            <input className={input} type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" />
+          </label>
+          {mode !== "forgot" && (
+            <label className="block space-y-1">
+              <span className="font-semibold">{t(mode === "signup" ? authUi.newPassword : authUi.password)}</span>
+              <input className={input} type="password" minLength={mode === "signup" ? 8 : undefined} value={password} onChange={(e) => setPassword(e.target.value)} required autoComplete={mode === "signup" ? "new-password" : "current-password"} />
+            </label>
+          )}
+          {err && <p role="alert" className="rounded-lg bg-destructive/10 p-3 text-sm font-semibold text-destructive">{err}</p>}
+          {msg && <p role="status" className="rounded-lg border-2 border-accent bg-accent/15 p-3 text-sm font-semibold">{msg}</p>}
+          <button disabled={busy} className="min-h-12 w-full rounded-xl bg-primary px-4 text-lg font-bold text-primary-foreground disabled:opacity-60">
+            {busy ? t(authUi.wait) : t(title)}
+          </button>
+        </form>
+        <div className="flex flex-col gap-1">
+          {mode !== "signin" && <button onClick={() => setMode("signin")} className="min-h-11 text-left font-semibold text-primary underline">{t(authUi.haveAccount)}</button>}
+          {mode !== "signup" && <button onClick={() => setMode("signup")} className="min-h-11 text-left font-semibold text-primary underline">{t(authUi.noAccount)}</button>}
+          {mode === "signin" && <button onClick={() => setMode("forgot")} className="min-h-11 text-left font-semibold text-primary underline">{t(authUi.forgot)}</button>}
+        </div>
+      </div>
+    </SiteShell>
+  );
+}

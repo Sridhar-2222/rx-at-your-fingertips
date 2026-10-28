@@ -1,4 +1,8 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { useQueryClient } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { useSession } from "@/hooks/use-session";
+import { authUi } from "@/lib/auth-content";
 import type { ReactNode } from "react";
 import { ui } from "@/lib/content";
 import { stockUi } from "@/lib/stock-content";
@@ -15,14 +19,17 @@ export function SiteShell({ children }: { children: ReactNode }) {
             <span aria-hidden className="grid h-9 w-9 place-items-center rounded-lg bg-accent text-accent-foreground">Rx</span>
             Rx Fingertip
           </Link>
-          <button
-            type="button"
-            onClick={toggle}
-            aria-label={t(ui.langAria)}
-            className="min-h-11 rounded-full border-2 border-accent px-4 text-sm font-semibold text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            {t(ui.langLabel)}
-          </button>
+          <div className="flex items-center gap-2">
+            <AccountButton />
+            <button
+              type="button"
+              onClick={toggle}
+              aria-label={t(ui.langAria)}
+              className="min-h-11 rounded-full border-2 border-accent px-4 text-sm font-semibold text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              {t(ui.langLabel)}
+            </button>
+          </div>
         </div>
       </header>
       <main className="flex-1">{children}</main>
@@ -30,6 +37,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
         <div className="mx-auto max-w-5xl px-4 py-6">
           <nav className="flex flex-wrap gap-2">
             {([
+              ["/pharmacy", authUi.myPharmacy],
               ["/dashboards", dashUi.navDash],
               ["/stock", stockUi.navStock],
               ["/about", ui.navAbout],
@@ -66,5 +74,36 @@ export function DocPage({ title, children }: { title: string; children: ReactNod
         {children}
       </article>
     </SiteShell>
+  );
+}
+
+function AccountButton() {
+  const { t } = useLang();
+  const { session, ready } = useSession();
+  const navigate = useNavigate();
+  const qc = useQueryClient();
+  if (!ready) return null;
+  if (!session)
+    return (
+      <Link to="/auth" className="inline-flex min-h-11 items-center rounded-full bg-accent px-4 text-sm font-bold text-accent-foreground">
+        {t(authUi.signIn)}
+      </Link>
+    );
+  return (
+    <>
+      <Link to="/pharmacy" className="hidden min-h-11 items-center px-2 text-sm font-semibold underline sm:inline-flex">{t(authUi.myPharmacy)}</Link>
+      <button
+        type="button"
+        onClick={async () => {
+          await qc.cancelQueries();
+          qc.clear();
+          await supabase.auth.signOut();
+          navigate({ to: "/auth", replace: true });
+        }}
+        className="min-h-11 rounded-full bg-accent px-3 text-sm font-bold text-accent-foreground"
+      >
+        {t(authUi.signOut)}
+      </button>
+    </>
   );
 }

@@ -1,0 +1,159 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState, type FormEvent } from "react";
+import { SiteShell } from "@/components/site-shell";
+import { supabase } from "@/integrations/supabase/client";
+import { useLang } from "@/lib/i18n";
+import { authUi, errorKey, errorText, roleLabel, roleText, type ErrorKey } from "@/lib/auth-content";
+
+export const Route = createFileRoute("/_authenticated/pharmacy")({
+  head: () => ({
+    meta: [
+      { title: "My pharmacy — Rx Fingertip" },
+      { name: "description", content: "Your pharmacy and staff on Rx Fingertip." },
+      { property: "og:title", content: "My pharmacy — Rx Fingertip" },
+      { property: "og:description", content: "Pharmacy staff and roles." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
+  component: PharmacyPage,
+});
+
+async function loadMine() {
+  const { data: u } = await supabase.auth.getUser();
+  const user = u.user!;
+  const [{ data: profile }, { data: members, error }] = await Promise.all([
+    supabase.from("profiles").select("email, full_name, phone").eq("user_id", user.id).maybeSingle(),
+    supabase.from("business_members").select("business_id, role, businesses(legal_name, kind)").eq("user_id", user.id),
+  ]);
+  if (error) throw error;
+  return { user, profile, members: members ?? [] };
+}
+
+function PharmacyPage() {
+  const { t } = useLang();
+  const q = useQuery({ queryKey: ["mine"], queryFn: loadMine });
+  if (q.isLoading) return <SiteShell><p className="p-8">{t(authUi.wait)}</p></SiteShell>;
+  if (q.error || !q.data) return <SiteShell><p role="alert" className="p-8 text-destructive">{t(errorText.generic)}</p></SiteShell>;
+  const { user, profile, members } = q.data;
+
+  return (
+    <SiteShell>
+      <div className="mx-auto max-w-2xl space-y-6 px-4 py-8">
+        <h1 className="text-3xl font-bold text-primary">{t(authUi.myPharmacy)}</h1>
+        <ProfileCard userId={user.id} initialName={profile?.full_name ?? ""} initialPhone={profile?.phone ?? ""} email={profile?.email ?? user.email ?? ""} />
+        {members.length === 0 ? (
+          <section role="status" className="space-y-2 rounded-xl border-2 border-accent bg-accent/15 p-4">
+            <h2 className="text-xl font-bold">{t(authUi.waitingTitle)}</h2>
+            <p>{t(authUi.waitingBody)}</p>
+            <p className="break-all rounded bg-background p-2 font-mono font-semibold">{user.email}</p>
+          </section>
+        ) : (
+          members.map((m) => (
+            <section key={m.business_id} className="space-y-4 rounded-xl border bg-card p-4">
+              <div>
+                <h2 className="text-2xl font-bold text-primary">{m.businesses?.legal_name}</h2>
+                <p>{t(authUi.yourRole)}: <strong>{t(roleText(m.role))}</strong></p>
+              </div>
+              <StaffList businessId={m.business_id} myRole={m.role} myId={user.id} />
+              <p className="rounded-lg bg-secondary p-3 text-sm">{t(authUi.nextBody)}</p>
+            </section>
+          ))
+        )}
+      </div>
+    </SiteShell>
+  );
+}
+
+function ProfileCard({ userId, initialName, initialPhone, email }: { userId: string; initialName: string; initialPhone: string; email: string }) {
+  const { t } = useLang();
+  const [name, setName] = useState(initialName);
+  const [phone, setPhone] = useState(initialPhone);
+  const [saved, setSaved] = useState(false);
+  async function save(e: FormEvent) {
+    e.preventDefault();
+    const { error } = await supabase.from("profiles").update({ full_name: name, phone }).eq("user_id", userId);
+    setSaved(!error);
+  }
+  return (
+    <form onSubmit={save} className="space-y-3 rounded-xl border bg-card p-4">
+      <h2 className="text-lg font-bold">{t(authUi.profile)}</h2>
+      <p className="break-all text-sm text-muted-foreground">{email}</p>
+      <input aria-label={t(authUi.fullName)} placeholder={t(authUi.fullName)} value={name} onChange={(e) => { setName(e.target.value); setSaved(false); }} className="min-h-12 w-full rounded-lg border-2 border-input bg-background px-3" />
+      <input aria-label={t(authUi.phone)} placeholder={t(authUi.phone)} type="tel" value={phone} onChange={(e) => { setPhone(e.target.value); setSaved(false); }} className="min-h-12 w-full rounded-lg border-2 border-input bg-background px-3" />
+      <button className="min-h-11 rounded-lg bg-primary px-5 font-bold text-primary-foreground">{saved ? t(authUi.saved) : t(authUi.saveProfile)}</button>
+    </form>
+  );
+}
+
+function StaffList({ businessId, myRole, myId }: { businessId: string; myRole: string; myId: string }) {
+  const { t } = useLang();
+  const qc = useQueryClient();
+  const isManager = myRole === "owner" || myRole === "admin";
+  const staff = useQuery({
+    queryKey: ["staff", businessId],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("list_business_staff", { p_business: businessId });
+      if (error) throw error;
+      return data;
+    },
+  });
+  const [email, setEmail] = useState("");
+  const [role, setRole] = useState<"staff" | "admin">("staff");
+  const [err, setErr] = useState<ErrorKey | null>(null);
+  const run = useMutation({
+    mutationFn: async (fn: () => PromiseLike<{ error: { message: string } | null }>) => {
+      const { error } = await fn();
+      if (error) throw new Error(error.message);
+    },
+    onSuccess: () => { setErr(null); setEmail(""); qc.invalidateQueries({ queryKey: ["staff", businessId] }); },
+    onError: (e: Error) => setErr(errorKey(e.message)),
+  });
+
+  return (
+    <div className="space-y-3">
+      <h3 className="text-lg font-bold">{t(authUi.staffTitle)}</h3>
+      <ul className="space-y-2">
+        {(staff.data ?? []).map((s) => (
+          <li key={s.user_id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3">
+            <div className="min-w-0">
+              <p className="font-semibold">{s.full_name || s.email}</p>
+              <p className="break-all text-sm text-muted-foreground">{s.email} · {t(roleText(s.role))}</p>
+            </div>
+            {isManager && s.role !== "owner" && s.user_id !== myId && (
+              <div className="flex gap-2">
+                {myRole === "owner" && (
+                  <button onClick={() => run.mutate(() => supabase.rpc("set_business_member_role", { p_business: businessId, p_user: s.user_id, p_role: s.role === "admin" ? "staff" : "admin" }))} className="min-h-11 rounded-lg border-2 border-primary px-3 text-sm font-semibold text-primary">
+                    {t(s.role === "admin" ? authUi.makeStaff : authUi.makeAdmin)}
+                  </button>
+                )}
+                {(myRole === "owner" || s.role === "staff") && (
+                  <button onClick={() => { if (window.confirm(t(authUi.confirmRemove))) run.mutate(() => supabase.rpc("remove_business_member", { p_business: businessId, p_user: s.user_id })); }} className="min-h-11 rounded-lg border-2 border-destructive px-3 text-sm font-semibold text-destructive">
+                    {t(authUi.remove)}
+                  </button>
+                )}
+              </div>
+            )}
+          </li>
+        ))}
+      </ul>
+      {isManager && (
+        <form onSubmit={(e) => { e.preventDefault(); run.mutate(() => supabase.rpc("add_business_member", { p_business: businessId, p_email: email, p_role: role })); }} className="space-y-2 rounded-lg bg-secondary p-3">
+          <p className="font-semibold">{t(authUi.addStaff)}</p>
+          <input type="email" required aria-label={t(authUi.email)} placeholder={t(authUi.email)} value={email} onChange={(e) => setEmail(e.target.value)} className="min-h-12 w-full rounded-lg border-2 border-input bg-background px-3" />
+          <div className="flex gap-2">
+            {myRole === "owner" && (
+              <select aria-label={t(authUi.yourRole)} value={role} onChange={(e) => setRole(e.target.value as "staff" | "admin")} className="min-h-12 flex-1 rounded-lg border-2 border-input bg-background px-2">
+                <option value="staff">{t(roleLabel.staff)}</option>
+                <option value="admin">{t(roleLabel.admin)}</option>
+              </select>
+            )}
+            <button disabled={run.isPending} className="min-h-12 flex-1 rounded-lg bg-primary px-4 font-bold text-primary-foreground">{t(authUi.add)}</button>
+          </div>
+        </form>
+      )}
+      {err && <p role="alert" className="text-sm font-semibold text-destructive">{t(errorText[err])}</p>}
+    </div>
+  );
+}

@@ -444,6 +444,36 @@ export type Database = {
           },
         ]
       }
+      profiles: {
+        Row: {
+          created_at: string
+          email: string | null
+          full_name: string | null
+          phone: string | null
+          preferred_lang: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          email?: string | null
+          full_name?: string | null
+          phone?: string | null
+          preferred_lang?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          email?: string | null
+          full_name?: string | null
+          phone?: string | null
+          preferred_lang?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       stock_uploads: {
         Row: {
           distributor_id: string
@@ -649,12 +679,35 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      add_business_member: {
+        Args: { p_business: string; p_email: string; p_role: string }
+        Returns: string
+      }
       is_active_trade_link: {
         Args: { p_chemist: string; p_distributor: string }
         Returns: boolean
       }
       is_business_admin: { Args: { p_business: string }; Returns: boolean }
       is_business_member: { Args: { p_business: string }; Returns: boolean }
+      list_business_staff: {
+        Args: { p_business: string }
+        Returns: {
+          created_at: string
+          email: string
+          full_name: string
+          role: string
+          user_id: string
+        }[]
+      }
+      member_role: { Args: { p_business: string }; Returns: string }
+      remove_business_member: {
+        Args: { p_business: string; p_user: string }
+        Returns: string
+      }
+      set_business_member_role: {
+        Args: { p_business: string; p_role: string; p_user: string }
+        Returns: string
+      }
     }
     Enums: {
       [_ in never]: never
