@@ -1,0 +1,218 @@
+// Text and pure logic for shortage list, distributor stock import, patient health space and hospital directory.
+type T = { en: string; te: string };
+
+export const mUi = {
+  // shortages
+  shortTitle: { en: "Shortage list", te: "కొరత జాబితా" },
+  shortIntro: { en: "Note what is running out. Send open items to a linked distributor as an order.", te: "అయిపోతున్న వాటిని నమోదు చేయండి. ఓపెన్ వస్తువులను లింక్ అయిన డిస్ట్రిబ్యూటర్‌కు ఆర్డర్‌గా పంపండి." },
+  medicine: { en: "Medicine name", te: "మందు పేరు" },
+  qty: { en: "Quantity", te: "పరిమాణం" },
+  note: { en: "Note (optional)", te: "గమనిక (ఐచ్ఛికం)" },
+  add: { en: "Add", te: "చేర్చండి" },
+  open: { en: "Open", te: "ఓపెన్" },
+  ordered: { en: "Ordered", te: "ఆర్డర్ చేశారు" },
+  done: { en: "Received", te: "అందింది" },
+  markDone: { en: "Mark received", te: "అందినట్లు గుర్తించండి" },
+  sendOrder: { en: "Send open items as order", te: "ఓపెన్ వస్తువులను ఆర్డర్‌గా పంపండి" },
+  pickDistributor: { en: "Linked distributor", te: "లింక్ అయిన డిస్ట్రిబ్యూటర్" },
+  noLinks: { en: "No linked distributor yet. Link one on the Orders page.", te: "ఇంకా లింక్ అయిన డిస్ట్రిబ్యూటర్ లేరు. ఆర్డర్ల పేజీలో లింక్ చేయండి." },
+  orderSent: { en: "Order sent. Track it on the Orders page.", te: "ఆర్డర్ పంపబడింది. ఆర్డర్ల పేజీలో ట్రాక్ చేయండి." },
+  empty: { en: "Nothing here yet.", te: "ఇక్కడ ఇంకా ఏమీ లేదు." },
+  lookup: { en: "Find in distributor stock", te: "డిస్ట్రిబ్యూటర్ స్టాక్‌లో వెతకండి" },
+  lookupHint: { en: "Shows stock files published by your linked distributors.", te: "మీ లింక్ అయిన డిస్ట్రిబ్యూటర్లు ప్రచురించిన స్టాక్ చూపిస్తుంది." },
+  saveFailed: { en: "Could not save. Check the values and try again.", te: "సేవ్ కాలేదు. విలువలు సరిచూసి మళ్ళీ ప్రయత్నించండి." },
+  loadFailed: { en: "Could not load. Check your connection.", te: "లోడ్ కాలేదు. కనెక్షన్ చూడండి." },
+  noShop: { en: "You are not a member of any chemist shop yet.", te: "మీరు ఇంకా ఏ కెమిస్ట్ షాప్‌లోనూ సభ్యులు కాదు." },
+  // import
+  impTitle: { en: "Stock file import", te: "స్టాక్ ఫైల్ దిగుమతి" },
+  impIntro: { en: "Upload a CSV or Excel file. Match the columns, check the rows, then publish to your linked chemists.", te: "CSV లేదా Excel ఫైల్ అప్‌లోడ్ చేయండి. కాలమ్‌లు సరిపోల్చి, వరుసలు చూసి, లింక్ అయిన కెమిస్టులకు ప్రచురించండి." },
+  template: { en: "Download template (CSV)", te: "టెంప్లేట్ డౌన్‌లోడ్ (CSV)" },
+  chooseFile: { en: "Choose file", te: "ఫైల్ ఎంచుకోండి" },
+  column: { en: "Column for", te: "దీనికి కాలమ్" },
+  none: { en: "— none —", te: "— ఏదీ కాదు —" },
+  rowsOk: { en: "rows ready", te: "వరుసలు సిద్ధం" },
+  rowsBad: { en: "rows with problems (skipped)", te: "సమస్య ఉన్న వరుసలు (వదిలేశాం)" },
+  merged: { en: "duplicates merged", te: "నకిలీలు కలిపాం" },
+  publish: { en: "Publish stock", te: "స్టాక్ ప్రచురించండి" },
+  published: { en: "Published. Linked chemists can now find these items.", te: "ప్రచురించబడింది. లింక్ అయిన కెమిస్టులు ఇప్పుడు ఇవి చూడగలరు." },
+  dupFile: { en: "This exact file was already imported.", te: "ఇదే ఫైల్ ఇంతకు ముందే దిగుమతి అయింది." },
+  notAdmin: { en: "Only the distributor's owner or admin can import stock.", te: "డిస్ట్రిబ్యూటర్ యజమాని లేదా అడ్మిన్ మాత్రమే దిగుమతి చేయగలరు." },
+  noDist: { en: "You are not an owner/admin of any distributor.", te: "మీరు ఏ డిస్ట్రిబ్యూటర్‌కూ యజమాని/అడ్మిన్ కాదు." },
+  history: { en: "Past imports", te: "గత దిగుమతులు" },
+  // patient
+  myHealth: { en: "My health space", te: "నా ఆరోగ్య స్థలం" },
+  myHealthIntro: { en: "Private to you. Nobody else — no shop, doctor or staff — can see this.", te: "మీకు మాత్రమే. ఎవరూ — షాప్, డాక్టర్ లేదా సిబ్బంది — ఇది చూడలేరు." },
+  refills: { en: "Refill reminders", te: "రీఫిల్ రిమైండర్లు" },
+  dose: { en: "Dose (optional)", te: "మోతాదు (ఐచ్ఛికం)" },
+  everyDays: { en: "Refill every (days)", te: "ప్రతి ఎన్ని రోజులకు రీఫిల్" },
+  lastRefill: { en: "Last refill", te: "చివరి రీఫిల్" },
+  refilledToday: { en: "Refilled today", te: "ఈరోజు రీఫిల్ చేశాను" },
+  dueIn: { en: "Due in {n} days", te: "{n} రోజుల్లో" },
+  dueToday: { en: "Due today", te: "ఈరోజే" },
+  overdue: { en: "Overdue by {n} days", te: "{n} రోజులు ఆలస్యం" },
+  remove: { en: "Remove", te: "తీసివేయండి" },
+  vault: { en: "Prescription & report vault", te: "ప్రిస్క్రిప్షన్ & రిపోర్ట్ వాల్ట్" },
+  title: { en: "Title", te: "శీర్షిక" },
+  kind: { en: "Type", te: "రకం" },
+  prescription: { en: "Prescription", te: "ప్రిస్క్రిప్షన్" },
+  report: { en: "Report", te: "రిపోర్ట్" },
+  other: { en: "Other", te: "ఇతర" },
+  date: { en: "Date", te: "తేదీ" },
+  consent: { en: "I agree to store this file privately in my account. Only I can open or delete it.", te: "ఈ ఫైల్‌ను నా ఖాతాలో ప్రైవేట్‌గా ఉంచడానికి అంగీకరిస్తున్నాను. నేను మాత్రమే తెరవగలను లేదా తొలగించగలను." },
+  upload: { en: "Upload", te: "అప్‌లోడ్" },
+  view: { en: "View", te: "చూడండి" },
+  delete: { en: "Delete", te: "తొలగించండి" },
+  confirmDelete: { en: "Delete this file permanently?", te: "ఈ ఫైల్‌ను శాశ్వతంగా తొలగించాలా?" },
+  fileBad: { en: "Use a PDF or photo under 10 MB.", te: "10 MB లోపు PDF లేదా ఫోటో వాడండి." },
+  needConsent: { en: "Tick the agreement box first.", te: "ముందు అంగీకార పెట్టె టిక్ చేయండి." },
+  // directory
+  dirTitle: { en: "Hospital directory", te: "ఆసుపత్రి డైరెక్టరీ" },
+  dirIntro: { en: "Listings from a public Telangana list. Not yet checked by Rx Fingertip — call to confirm before you go.", te: "తెలంగాణ పబ్లిక్ జాబితా నుండి. Rx Fingertip ఇంకా తనిఖీ చేయలేదు — వెళ్ళే ముందు ఫోన్ చేసి నిర్ధారించుకోండి." },
+  searchDir: { en: "Search name, town or specialty", te: "పేరు, ఊరు లేదా విభాగం వెతకండి" },
+  district: { en: "District", te: "జిల్లా" },
+  type: { en: "Type", te: "రకం" },
+  all: { en: "All", te: "అన్నీ" },
+  unverified: { en: "Not verified", te: "ధృవీకరించలేదు" },
+  verified: { en: "Verified", te: "ధృవీకరించబడింది" },
+  insurance: { en: "Insurance (as listed)", te: "బీమా (జాబితాలో ఉన్నట్లు)" },
+  call: { en: "Call", te: "కాల్" },
+  results: { en: "results", te: "ఫలితాలు" },
+  showMore: { en: "Show more", te: "మరిన్ని చూపించు" },
+  emergencyNote: { en: "In an emergency call 108 (ambulance) or 112.", te: "అత్యవసరంలో 108 (అంబులెన్స్) లేదా 112కి కాల్ చేయండి." },
+} satisfies Record<string, T>;
+
+// ---------- Distributor stock import ----------
+export const IMPORT_FIELDS = ["name", "batch", "expiry", "qty", "mrp", "rate", "gst"] as const;
+export type ImportField = (typeof IMPORT_FIELDS)[number];
+export const fieldLabel: Record<ImportField, T> = {
+  name: { en: "Product name *", te: "ఉత్పత్తి పేరు *" },
+  batch: { en: "Batch", te: "బ్యాచ్" },
+  expiry: { en: "Expiry", te: "గడువు" },
+  qty: { en: "Quantity *", te: "పరిమాణం *" },
+  mrp: { en: "MRP", te: "MRP" },
+  rate: { en: "Your rate (private to linked chemists)", te: "మీ రేటు (లింక్ అయిన కెమిస్టులకు మాత్రమే)" },
+  gst: { en: "GST %", te: "GST %" },
+};
+export const TEMPLATE_CSV = "Product Name,Batch,Expiry,Qty,MRP,Rate,GST\n";
+
+const ALIASES: Record<ImportField, string[]> = {
+  name: ["product name", "product", "item", "item name", "name", "medicine", "description"],
+  batch: ["batch", "batch no", "batchno", "batch number"],
+  expiry: ["expiry", "exp", "expiry date", "exp date", "exp.dt"],
+  qty: ["qty", "quantity", "stock", "closing", "closing stock", "balance"],
+  mrp: ["mrp", "m.r.p"],
+  rate: ["rate", "ptr", "pts", "net rate", "price"],
+  gst: ["gst", "gst%", "gst %", "tax", "tax%"],
+};
+export function guessMapping(headers: string[]): Partial<Record<ImportField, number>> {
+  const norm = headers.map((h) => String(h ?? "").trim().toLowerCase());
+  const out: Partial<Record<ImportField, number>> = {};
+  for (const f of IMPORT_FIELDS) {
+    const i = norm.findIndex((h, idx) => ALIASES[f].includes(h) && !Object.values(out).includes(idx));
+    if (i >= 0) out[f] = i;
+  }
+  return out;
+}
+
+export function parseCsv(text: string): string[][] {
+  const rows: string[][] = []; let row: string[] = []; let cell = ""; let q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += c; }
+    else if (c === '"') q = true;
+    else if (c === ",") { row.push(cell); cell = ""; }
+    else if (c === "\n" || c === "\r") { if (c === "\r" && text[i + 1] === "\n") i++; row.push(cell); rows.push(row); row = []; cell = ""; }
+    else cell += c;
+  }
+  if (cell !== "" || row.length) { row.push(cell); rows.push(row); }
+  return rows.filter((r) => r.some((c) => c.trim() !== ""));
+}
+
+const pad = (n: number) => String(n).padStart(2, "0");
+const lastDay = (y: number, m: number) => new Date(Date.UTC(y, m, 0)).getUTCDate();
+/** Accepts 2027-05-31, 31/05/2027, 31-05-27, 05/27, 05/2027, MAY-27, Date objects. Month-only means end of month. */
+export function parseExpiry(v: unknown): string | null | "bad" {
+  if (v === null || v === undefined || String(v).trim() === "") return null;
+  if (v instanceof Date && !isNaN(v.getTime())) return `${v.getUTCFullYear()}-${pad(v.getUTCMonth() + 1)}-${pad(v.getUTCDate())}`;
+  const s = String(v).trim().toUpperCase();
+  const fy = (y: string) => (y.length === 2 ? 2000 + Number(y) : Number(y));
+  let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+  let y: number, mo: number, d: number;
+  if (m) { y = +m[1]; mo = +m[2]; d = +m[3]; }
+  else if ((m = s.match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{2}|\d{4})$/))) { d = +m[1]; mo = +m[2]; y = fy(m[3]); }
+  else if ((m = s.match(/^(\d{1,2})[/.-](\d{2}|\d{4})$/))) { mo = +m[1]; y = fy(m[2]); d = lastDay(y, mo); }
+  else if ((m = s.match(/^([A-Z]{3})[A-Z]*[\s/.-]?(\d{2}|\d{4})$/))) {
+    mo = ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"].indexOf(m[1]) + 1; y = fy(m[2]); d = mo ? lastDay(y, mo) : 0;
+  } else return "bad";
+  if (mo < 1 || mo > 12 || d < 1 || d > lastDay(y, mo) || y < 2000 || y > 2100) return "bad";
+  return `${y}-${pad(mo)}-${pad(d)}`;
+}
+
+export type ImportRow = { name: string; batch: string; expiry: string | null; qty: number; mrp: number | null; rate: number | null; gst: number | null };
+export type RowProblem = { line: number; reason: "no_name" | "bad_qty" | "bad_expiry" | "bad_number" };
+const num = (v: unknown): number | null | "bad" => {
+  if (v === null || v === undefined || String(v).trim() === "") return null;
+  const n = Number(String(v).replace(/[,₹\s]/g, ""));
+  return Number.isFinite(n) && n >= 0 ? n : "bad";
+};
+
+/** Validate rows with a column mapping; merges duplicate name+batch rows by adding quantities. */
+export function buildImport(rows: unknown[][], map: Partial<Record<ImportField, number>>, headerRow = true) {
+  const ok = new Map<string, ImportRow>(); const problems: RowProblem[] = []; let merged = 0;
+  const get = (r: unknown[], f: ImportField) => (map[f] === undefined ? null : r[map[f]!]);
+  rows.slice(headerRow ? 1 : 0).forEach((r, i) => {
+    const line = i + (headerRow ? 2 : 1);
+    const name = String(get(r, "name") ?? "").trim().slice(0, 200);
+    if (!name) return problems.push({ line, reason: "no_name" });
+    const qty = num(get(r, "qty"));
+    if (qty === null || qty === "bad") return problems.push({ line, reason: "bad_qty" });
+    const ex = parseExpiry(get(r, "expiry"));
+    if (ex === "bad") return problems.push({ line, reason: "bad_expiry" });
+    const mrp = num(get(r, "mrp")), rate = num(get(r, "rate")), gst = num(get(r, "gst"));
+    if (mrp === "bad" || rate === "bad" || gst === "bad" || (gst !== null && gst > 28)) return problems.push({ line, reason: "bad_number" });
+    const batch = String(get(r, "batch") ?? "").trim().slice(0, 60);
+    const key = `${name.toLowerCase()}|${batch.toLowerCase()}`;
+    const prev = ok.get(key);
+    if (prev) { prev.qty += qty; merged++; return; }
+    ok.set(key, { name, batch, expiry: ex, qty, mrp, rate, gst });
+  });
+  return { rows: [...ok.values()], problems, merged };
+}
+
+export const problemText: Record<RowProblem["reason"], T> = {
+  no_name: { en: "no product name", te: "ఉత్పత్తి పేరు లేదు" },
+  bad_qty: { en: "quantity missing or wrong", te: "పరిమాణం లేదు లేదా తప్పు" },
+  bad_expiry: { en: "expiry not understood", te: "గడువు అర్థం కాలేదు" },
+  bad_number: { en: "MRP/rate/GST wrong", te: "MRP/రేటు/GST తప్పు" },
+};
+
+export async function sha256Hex(buf: ArrayBuffer): Promise<string> {
+  const h = await crypto.subtle.digest("SHA-256", buf);
+  return [...new Uint8Array(h)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+// ---------- Patient ----------
+export function refillDue(lastRefill: string, everyDays: number, today: string): number {
+  const a = Date.parse(lastRefill + "T00:00:00Z"), b = Date.parse(today + "T00:00:00Z");
+  return everyDays - Math.round((b - a) / 86400000);
+}
+export const VAULT_TYPES = ["application/pdf", "image/jpeg", "image/png", "image/webp", "image/heic", "image/heif"];
+export const VAULT_MAX = 10 * 1024 * 1024;
+export const vaultFileOk = (f: { type: string; size: number }) => VAULT_TYPES.includes(f.type) && f.size > 0 && f.size <= VAULT_MAX;
+
+// ---------- Directory ----------
+export type DirRow = { id: number; hospital_name: string; city_or_mandal: string; district: string; contact_number: string | null; facility_type: string | null; approved_insurance: string | null; speciality: string | null; verification_status: string | null };
+export const isVerified = (s: string | null) => (s ?? "").trim().toLowerCase() === "verified";
+export function filterDirectory(rows: DirRow[], q: string, district: string, type: string): DirRow[] {
+  const words = q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  return rows.filter((r) => {
+    if (district && r.district !== district) return false;
+    if (type && r.facility_type !== type) return false;
+    const hay = `${r.hospital_name} ${r.city_or_mandal} ${r.district} ${r.speciality ?? ""} ${r.facility_type ?? ""}`.toLowerCase();
+    return words.every((w) => hay.includes(w));
+  });
+}
+export const telHref = (n: string | null) => {
+  const d = (n ?? "").replace(/[^\d+]/g, "");
+  return d.replace(/\D/g, "").length >= 6 ? `tel:${d}` : null;
+};
