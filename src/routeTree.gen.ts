@@ -32,6 +32,7 @@ import { Route as RolesRoleRouteImport } from './routes/roles.$role'
 import { Route as StockIndexRouteImport } from './routes/stock.index'
 import { Route as StockChecklistRouteImport } from './routes/stock.checklist'
 import { Route as StockStatusRouteImport } from './routes/stock.status'
+import { Route as ApiPublicWaBotWebhookRouteImport } from './routes/api/public/wa-bot/webhook'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -148,6 +149,11 @@ const StockStatusRoute = StockStatusRouteImport.update({
   path: '/stock/status',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicWaBotWebhookRoute = ApiPublicWaBotWebhookRouteImport.update({
+  id: '/api/public/wa-bot/webhook',
+  path: '/api/public/wa-bot/webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -172,6 +178,7 @@ export interface FileRoutesByFullPath {
   '/stock/status': typeof StockStatusRoute
   '/dashboards/': typeof DashboardsIndexRoute
   '/stock/': typeof StockIndexRoute
+  '/api/public/wa-bot/webhook': typeof ApiPublicWaBotWebhookRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -196,6 +203,7 @@ export interface FileRoutesByTo {
   '/stock/status': typeof StockStatusRoute
   '/dashboards': typeof DashboardsIndexRoute
   '/stock': typeof StockIndexRoute
+  '/api/public/wa-bot/webhook': typeof ApiPublicWaBotWebhookRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -222,6 +230,7 @@ export interface FileRoutesById {
   '/stock/status': typeof StockStatusRoute
   '/dashboards/': typeof DashboardsIndexRoute
   '/stock/': typeof StockIndexRoute
+  '/api/public/wa-bot/webhook': typeof ApiPublicWaBotWebhookRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -248,6 +257,7 @@ export interface FileRouteTypes {
     | '/stock/status'
     | '/dashboards/'
     | '/stock/'
+    | '/api/public/wa-bot/webhook'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -272,6 +282,7 @@ export interface FileRouteTypes {
     | '/stock/status'
     | '/dashboards'
     | '/stock'
+    | '/api/public/wa-bot/webhook'
   id:
     | '__root__'
     | '/'
@@ -297,6 +308,7 @@ export interface FileRouteTypes {
     | '/stock/status'
     | '/dashboards/'
     | '/stock/'
+    | '/api/public/wa-bot/webhook'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -316,6 +328,7 @@ export interface RootRouteChildren {
   StockStatusRoute: typeof StockStatusRoute
   DashboardsIndexRoute: typeof DashboardsIndexRoute
   StockIndexRoute: typeof StockIndexRoute
+  ApiPublicWaBotWebhookRoute: typeof ApiPublicWaBotWebhookRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -481,6 +494,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StockStatusRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/wa-bot/webhook': {
+      id: '/api/public/wa-bot/webhook'
+      path: '/api/public/wa-bot/webhook'
+      fullPath: '/api/public/wa-bot/webhook'
+      preLoaderRoute: typeof ApiPublicWaBotWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -524,6 +544,7 @@ const rootRouteChildren: RootRouteChildren = {
   StockStatusRoute: StockStatusRoute,
   DashboardsIndexRoute: DashboardsIndexRoute,
   StockIndexRoute: StockIndexRoute,
+  ApiPublicWaBotWebhookRoute: ApiPublicWaBotWebhookRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
