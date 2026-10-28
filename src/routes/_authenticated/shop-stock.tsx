@@ -4,13 +4,16 @@ import { useState, type FormEvent } from "react";
 import { SiteShell } from "@/components/site-shell";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/lib/i18n";
-import { emptyForm, fieldErrText, ssUi, validateStock, type FieldErr, type StockForm } from "@/lib/shop-stock";
+import {
+  bandText, checkPhoto, checkResult, emptyForm, expiryBand, fieldErrText, photoErrText, photoPath, resultText, ss2, ssUi,
+  validateStock, weekStart, type FieldErr, type PhotoErr, type StockForm,
+} from "@/lib/shop-stock";
 
 export const Route = createFileRoute("/_authenticated/shop-stock")({
   head: () => ({
     meta: [
       { title: "Shop stock — Rx Fingertip" },
-      { name: "description", content: "Enter and find your pharmacy's stock: medicine, batch, expiry, MRP, quantity and bin." },
+      { name: "description", content: "Enter and find your pharmacy's stock with photos, expiry list and weekly counts." },
       { property: "og:title", content: "Shop stock — Rx Fingertip" },
       { property: "og:description", content: "Pharmacy stock entry for shop members." },
       { property: "og:type", content: "website" },
@@ -20,7 +23,13 @@ export const Route = createFileRoute("/_authenticated/shop-stock")({
   component: ShopStockPage,
 });
 
-type Entry = { id: string; product_name: string; pack: string | null; batch: string | null; expiry_date: string | null; mrp: number | null; quantity: number; bin: string | null; note: string | null; updated_at: string };
+type Entry = {
+  id: string; product_name: string; pack: string | null; batch: string | null; expiry_date: string | null; mrp: number | null;
+  quantity: number; bin: string | null; note: string | null; updated_at: string;
+  front_photo_path: string | null; back_photo_path: string | null; review_status: string;
+};
+const COLS = "id, product_name, pack, batch, expiry_date, mrp, quantity, bin, note, updated_at, front_photo_path, back_photo_path, review_status";
+const today = () => new Date().toISOString().slice(0, 10);
 
 function ShopStockPage() {
   const { t } = useLang();
@@ -60,34 +69,55 @@ function ShopStockPage() {
   );
 }
 
+type Tab = "stock" | "expiry" | "check";
 function StockWorkspace({ businessId }: { businessId: string }) {
   const { t } = useLang();
-  const [editing, setEditing] = useState<Entry | null>(null);
-  const [formKey, setFormKey] = useState(0);
-  const [search, setSearch] = useState("");
+  const [tab, setTab] = useState<Tab>("stock");
   const entries = useQuery({
     queryKey: ["shop-stock", businessId],
     queryFn: async () => {
-      const { data, error } = await supabase.from("shop_stock_entries")
-        .select("id, product_name, pack, batch, expiry_date, mrp, quantity, bin, note, updated_at")
+      const { data, error } = await supabase.from("shop_stock_entries").select(COLS)
         .eq("business_id", businessId).order("updated_at", { ascending: false }).limit(1000);
       if (error) throw error;
       return data as Entry[];
     },
   });
-  const q = search.trim().toLowerCase();
-  const shown = (entries.data ?? []).filter((e) => !q || [e.product_name, e.batch, e.bin, e.pack].some((v) => v?.toLowerCase().includes(q)));
-  const today = new Date().toISOString().slice(0, 10);
+  const tabs: [Tab, { en: string; te: string }][] = [["stock", ss2.tabStock], ["expiry", ss2.tabExpiry], ["check", ss2.tabCheck]];
+  return (
+    <>
+      <div role="tablist" className="grid grid-cols-3 gap-1 rounded-xl bg-secondary p-1">
+        {tabs.map(([id, label]) => (
+          <button key={id} role="tab" aria-selected={tab === id} onClick={() => setTab(id)}
+            className={`min-h-12 rounded-lg font-bold ${tab === id ? "bg-primary text-primary-foreground" : "text-primary"}`}>{t(label)}</button>
+        ))}
+      </div>
+      {entries.error && <p role="alert" className="text-destructive">{t(ssUi.loadFailed)}</p>}
+      {tab === "stock" && <StockTab businessId={businessId} entries={entries.data ?? []} loaded={!!entries.data} />}
+      {tab === "expiry" && <ExpiryTab entries={entries.data ?? []} />}
+      {tab === "check" && <CheckTab businessId={businessId} entries={entries.data ?? []} />}
+    </>
+  );
+}
 
+function StockTab({ businessId, entries, loaded }: { businessId: string; entries: Entry[]; loaded: boolean }) {
+  const { t } = useLang();
+  const [editing, setEditing] = useState<Entry | null>(null);
+  const [formKey, setFormKey] = useState(0);
+  const [search, setSearch] = useState("");
+  const [onlyReview, setOnlyReview] = useState(false);
+  const q = search.trim().toLowerCase();
+  const shown = entries.filter((e) => (!onlyReview || e.review_status === "needs_review") && (!q || [e.product_name, e.batch, e.bin, e.pack].some((v) => v?.toLowerCase().includes(q))));
+  const d = today();
   return (
     <>
       <EntryForm key={editing?.id ?? `new-${formKey}`} businessId={businessId} entry={editing} onDone={() => { setEditing(null); setFormKey((k) => k + 1); }} />
-      <p className="text-sm text-muted-foreground">{t(ssUi.photoLater)}</p>
       <section className="space-y-3">
         <input type="search" aria-label={t(ssUi.search)} placeholder={t(ssUi.search)} value={search} onChange={(e) => setSearch(e.target.value)} className="min-h-12 w-full rounded-lg border-2 border-input bg-background px-3" />
-        {entries.error && <p role="alert" className="text-destructive">{t(ssUi.loadFailed)}</p>}
-        {entries.data && entries.data.length === 0 && <p>{t(ssUi.empty)}</p>}
-        {entries.data && entries.data.length > 0 && shown.length === 0 && <p>{t(ssUi.noMatch)}</p>}
+        <label className="flex min-h-11 items-center gap-2 font-semibold">
+          <input type="checkbox" className="h-5 w-5" checked={onlyReview} onChange={(e) => setOnlyReview(e.target.checked)} /> {t(ss2.onlyReview)}
+        </label>
+        {loaded && entries.length === 0 && <p>{t(ssUi.empty)}</p>}
+        {entries.length > 0 && shown.length === 0 && <p>{t(ssUi.noMatch)}</p>}
         <ul className="space-y-2" aria-label={t(ssUi.title)}>
           {shown.map((e) => (
             <li key={e.id}>
@@ -99,8 +129,14 @@ function StockWorkspace({ businessId }: { businessId: string }) {
                   {e.batch && <> · {e.batch}</>}
                   {e.expiry_date && <> · {t(ssUi.exp)} {e.expiry_date}</>}
                   {e.bin && <> · {e.bin}</>}
+                  {(e.front_photo_path || e.back_photo_path) && <> · 📷</>}
                 </p>
-                {e.expiry_date && e.expiry_date < today && <span className="mt-1 inline-block rounded bg-destructive px-2 text-xs font-bold text-destructive-foreground">{t(ssUi.expired)}</span>}
+                <span className="mt-1 flex flex-wrap gap-1">
+                  {e.review_status === "needs_review"
+                    ? <span className="rounded bg-accent px-2 text-xs font-bold text-accent-foreground">{t(ss2.needsReview)}</span>
+                    : <span className="rounded bg-secondary px-2 text-xs font-bold text-primary">✓ {t(ss2.verified)}</span>}
+                  {e.expiry_date && e.expiry_date < d && <span className="rounded bg-destructive px-2 text-xs font-bold text-destructive-foreground">{t(ssUi.expired)}</span>}
+                </span>
               </button>
             </li>
           ))}
@@ -110,10 +146,136 @@ function StockWorkspace({ businessId }: { businessId: string }) {
   );
 }
 
+function ExpiryTab({ entries }: { entries: Entry[] }) {
+  const { t } = useLang();
+  const d = today();
+  const soon = entries.filter((e) => e.expiry_date && expiryBand(e.expiry_date, d) !== "later")
+    .sort((a, b) => a.expiry_date!.localeCompare(b.expiry_date!));
+  if (soon.length === 0) return <p>{t(ss2.noExpiry)}</p>;
+  const bands = ["expired", "d30", "d60", "d90"] as const;
+  return (
+    <div className="space-y-4">
+      {bands.map((b) => {
+        const rows = soon.filter((e) => expiryBand(e.expiry_date!, d) === b);
+        if (!rows.length) return null;
+        return (
+          <section key={b} className="space-y-2">
+            <h2 className={`text-lg font-bold ${b === "expired" ? "text-destructive" : "text-primary"}`}>{t(bandText[b])} ({rows.length})</h2>
+            <ul className="space-y-2">
+              {rows.map((e) => (
+                <li key={e.id} className="rounded-xl border bg-card p-3">
+                  <p className="font-bold">{e.product_name}</p>
+                  <p className="text-sm">{t(ssUi.exp)} {e.expiry_date} · {t(ssUi.qty)} {e.quantity}{e.batch && <> · {e.batch}</>}{e.bin && <> · {e.bin}</>}</p>
+                </li>
+              ))}
+            </ul>
+          </section>
+        );
+      })}
+    </div>
+  );
+}
+
+function CheckTab({ businessId, entries }: { businessId: string; entries: Entry[] }) {
+  const { t } = useLang();
+  const week = weekStart(today());
+  const checks = useQuery({
+    queryKey: ["stock-checks", businessId, week],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("stock_checks").select("entry_id, counted_qty, result").eq("business_id", businessId).eq("week_start", week);
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+  const done = new Map((checks.data ?? []).map((c) => [c.entry_id, c]));
+  const bins = [...new Set(entries.map((e) => e.bin || "—"))].sort();
+  return (
+    <div className="space-y-4">
+      <p className="font-semibold">{t(ss2.week)} {week} · {done.size}/{entries.length} {t(ss2.progress)}</p>
+      {entries.length === 0 && <p>{t(ssUi.empty)}</p>}
+      {bins.map((bin) => (
+        <section key={bin} className="space-y-2">
+          <h2 className="text-lg font-bold text-primary">{t(ssUi.bin)}: {bin}</h2>
+          {entries.filter((e) => (e.bin || "—") === bin).map((e) => (
+            <CheckRow key={e.id} businessId={businessId} entry={e} week={week} done={done.get(e.id)} />
+          ))}
+        </section>
+      ))}
+    </div>
+  );
+}
+
+function CheckRow({ businessId, entry, week, done }: { businessId: string; entry: Entry; week: string; done?: { counted_qty: number; result: string } }) {
+  const { t } = useLang();
+  const qc = useQueryClient();
+  const [count, setCount] = useState("");
+  const [setQty, setSetQty] = useState(false);
+  const [err, setErr] = useState(false);
+  const save = useMutation({
+    mutationFn: async () => {
+      const n = Number(count);
+      if (count.trim() === "" || !Number.isFinite(n) || n < 0) throw new Error("bad");
+      const result = checkResult(entry.quantity, n, entry.expiry_date, today());
+      const { error } = await supabase.from("stock_checks").insert({ business_id: businessId, entry_id: entry.id, week_start: week, expected_qty: entry.quantity, counted_qty: n, result });
+      if (error) throw error;
+      if (setQty && n !== entry.quantity) {
+        const u = await supabase.from("shop_stock_entries").update({ quantity: n }).eq("id", entry.id);
+        if (u.error) throw u.error;
+      }
+    },
+    onSuccess: () => { setErr(false); qc.invalidateQueries({ queryKey: ["stock-checks", businessId, week] }); qc.invalidateQueries({ queryKey: ["shop-stock", businessId] }); },
+    onError: () => setErr(true),
+  });
+  return (
+    <div className="rounded-xl border bg-card p-3">
+      <p className="font-bold">{entry.product_name}{entry.batch && <span className="font-normal"> · {entry.batch}</span>}</p>
+      {done ? (
+        <p className="text-sm font-semibold">✓ {t(ss2.done)}: {done.counted_qty} · {t(resultText[done.result as keyof typeof resultText] ?? ss2.done)}</p>
+      ) : (
+        <form onSubmit={(e) => { e.preventDefault(); save.mutate(); }} className="mt-2 space-y-2">
+          <div className="flex items-end gap-2">
+            <p className="text-sm">{t(ss2.expected)}: <strong>{entry.quantity}</strong></p>
+            <input aria-label={`${t(ss2.counted)} ${entry.product_name}`} placeholder={t(ss2.counted)} inputMode="decimal" value={count} onChange={(e) => setCount(e.target.value)} className="min-h-12 w-28 rounded-lg border-2 border-input bg-background px-3" />
+            <button disabled={save.isPending} className="min-h-12 flex-1 rounded-lg bg-primary px-3 font-bold text-primary-foreground">{t(ss2.record)}</button>
+          </div>
+          <label className="flex items-center gap-2 text-sm"><input type="checkbox" className="h-5 w-5" checked={setQty} onChange={(e) => setSetQty(e.target.checked)} />{t(ss2.updateQty)}</label>
+          {err && <p role="alert" className="text-sm font-semibold text-destructive">{t(ss2.checkFailed)}</p>}
+        </form>
+      )}
+    </div>
+  );
+}
+
 const FIELDS: { k: keyof StockForm; type?: string; mode?: "decimal" | "numeric" }[] = [
   { k: "product_name" }, { k: "pack" }, { k: "batch" }, { k: "expiry_date", type: "date" },
   { k: "mrp", mode: "decimal" }, { k: "quantity", mode: "decimal" }, { k: "bin" }, { k: "note" },
 ];
+
+function PhotoPick({ label, file, existing, onPick, error }: { label: string; file: File | null; existing: string | null; onPick: (f: File | null) => void; error: PhotoErr | null }) {
+  const { t } = useLang();
+  const signed = useQuery({
+    queryKey: ["photo-url", existing],
+    enabled: !!existing && !file,
+    staleTime: 240_000,
+    queryFn: async () => {
+      const { data, error } = await supabase.storage.from("shop-photos").createSignedUrl(existing!, 300);
+      if (error) throw error;
+      return data.signedUrl;
+    },
+  });
+  const preview = file ? URL.createObjectURL(file) : signed.data;
+  return (
+    <label className="block space-y-1">
+      <span className="block text-sm font-semibold">{label}</span>
+      {preview && <img src={preview} alt={label} className="h-32 w-full rounded-lg border object-contain" />}
+      <span className="flex min-h-12 cursor-pointer items-center justify-center rounded-lg border-2 border-dashed border-primary px-3 font-semibold text-primary">
+        📷 {t(preview ? ss2.replace : ss2.takePhoto)}
+      </span>
+      <input type="file" accept="image/*" capture="environment" className="sr-only" onChange={(e) => onPick(e.target.files?.[0] ?? null)} />
+      {error && <span role="alert" className="text-sm font-semibold text-destructive">{t(photoErrText[error])}</span>}
+    </label>
+  );
+}
 
 function EntryForm({ businessId, entry, onDone }: { businessId: string; entry: Entry | null; onDone: () => void }) {
   const { t } = useLang();
@@ -122,18 +284,38 @@ function EntryForm({ businessId, entry, onDone }: { businessId: string; entry: E
     product_name: entry.product_name, pack: entry.pack ?? "", batch: entry.batch ?? "", expiry_date: entry.expiry_date ?? "",
     mrp: entry.mrp?.toString() ?? "", quantity: entry.quantity.toString(), bin: entry.bin ?? "", note: entry.note ?? "",
   } : emptyForm);
+  const [front, setFront] = useState<File | null>(null);
+  const [back, setBack] = useState<File | null>(null);
+  const [photoErr, setPhotoErr] = useState<{ front: PhotoErr | null; back: PhotoErr | null }>({ front: null, back: null });
+  const [confirmed, setConfirmed] = useState(entry?.review_status === "verified");
   const [errors, setErrors] = useState<Partial<Record<keyof StockForm, FieldErr>>>({});
-  const [msg, setMsg] = useState<"saved" | "failed" | null>(null);
+  const [msg, setMsg] = useState<"saved" | "failed" | "upload" | null>(null);
   const save = useMutation({
     mutationFn: async (row: ReturnType<typeof validateStock> & { ok: true }) => {
+      const id = entry?.id ?? crypto.randomUUID();
+      const paths: { front_photo_path?: string; back_photo_path?: string } = {};
+      for (const [side, file] of [["front", front], ["back", back]] as const) {
+        if (!file) continue;
+        const path = photoPath(businessId, side, file.type, id);
+        const up = await supabase.storage.from("shop-photos").upload(path, file, { upsert: true, contentType: file.type });
+        if (up.error) throw Object.assign(new Error("upload"), { upload: true });
+        paths[`${side}_photo_path`] = path;
+      }
+      const data = { ...row.row, ...paths, review_status: confirmed ? "verified" : "needs_review" };
       const r = entry
-        ? await supabase.from("shop_stock_entries").update(row.row).eq("id", entry.id).select("id").single()
-        : await supabase.from("shop_stock_entries").insert({ ...row.row, business_id: businessId }).select("id").single();
+        ? await supabase.from("shop_stock_entries").update(data).eq("id", entry.id).select("id").single()
+        : await supabase.from("shop_stock_entries").insert({ ...data, id, business_id: businessId }).select("id").single();
       if (r.error) throw r.error;
     },
     onSuccess: async () => { await qc.invalidateQueries({ queryKey: ["shop-stock", businessId] }); setMsg("saved"); setTimeout(onDone, 600); },
-    onError: () => setMsg("failed"),
+    onError: (e: Error & { upload?: boolean }) => setMsg(e.upload ? "upload" : "failed"),
   });
+  function pick(side: "front" | "back", file: File | null) {
+    const er = file ? checkPhoto(file) : null;
+    setPhotoErr((p) => ({ ...p, [side]: er }));
+    (side === "front" ? setFront : setBack)(er ? null : file);
+    setMsg(null);
+  }
   function submit(e: FormEvent) {
     e.preventDefault();
     setMsg(null);
@@ -145,6 +327,11 @@ function EntryForm({ businessId, entry, onDone }: { businessId: string; entry: E
   return (
     <form onSubmit={submit} noValidate className="space-y-3 rounded-xl border-2 border-primary bg-card p-4">
       <h2 className="text-xl font-bold">{t(entry ? ssUi.edit : ssUi.add)}</h2>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <PhotoPick label={t(ss2.front)} file={front} existing={entry?.front_photo_path ?? null} onPick={(x) => pick("front", x)} error={photoErr.front} />
+        <PhotoPick label={t(ss2.back)} file={back} existing={entry?.back_photo_path ?? null} onPick={(x) => pick("back", x)} error={photoErr.back} />
+      </div>
+      <p className="rounded-lg bg-secondary p-3 text-sm">{t(ss2.ocrBlocked)}</p>
       <div className="grid gap-3 sm:grid-cols-2">
         {FIELDS.map(({ k, type, mode }) => (
           <label key={k} className={k === "product_name" || k === "note" ? "sm:col-span-2" : ""}>
@@ -158,10 +345,15 @@ function EntryForm({ businessId, entry, onDone }: { businessId: string; entry: E
           </label>
         ))}
       </div>
+      <label className="flex min-h-12 items-center gap-3 rounded-lg border-2 border-accent p-3 font-semibold">
+        <input type="checkbox" className="h-6 w-6" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} />
+        {t(ss2.confirm)}
+      </label>
       {msg === "failed" && <p role="alert" className="font-semibold text-destructive">{t(ssUi.saveFailed)}</p>}
+      {msg === "upload" && <p role="alert" className="font-semibold text-destructive">{t(ss2.uploadFailed)}</p>}
       {msg === "saved" && <p role="status" className="font-semibold text-primary">✓ {t(ssUi.saved)}</p>}
       <div className="flex gap-2">
-        <button disabled={save.isPending} className="min-h-12 flex-1 rounded-lg bg-primary px-5 font-bold text-primary-foreground disabled:opacity-60">{t(save.isPending ? ssUi.saving : ssUi.save)}</button>
+        <button disabled={save.isPending} className="min-h-12 flex-1 rounded-lg bg-primary px-5 font-bold text-primary-foreground disabled:opacity-60">{t(save.isPending ? ((front || back) ? ss2.uploading : ssUi.saving) : ssUi.save)}</button>
         {entry && <button type="button" onClick={onDone} className="min-h-12 rounded-lg border-2 border-primary px-5 font-bold text-primary">{t(ssUi.cancel)}</button>}
       </div>
     </form>
