@@ -1,7 +1,7 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, Lock } from "lucide-react";
 import { SiteShell, SoonBadge } from "@/components/site-shell";
-import { ROLE_IDS, roles, ui, isRoleId } from "@/lib/content";
+import { ROLE_IDS, roles, ui, isRoleId, PUBLIC_ROUTES } from "@/lib/content";
 import { useLang } from "@/lib/i18n";
 
 export const Route = createFileRoute("/roles/$role")({
@@ -60,7 +60,7 @@ function RolePage() {
                   <Link to={f.to} className="mt-3 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-accent px-4 text-base font-bold text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                     {t(ui.openFeature)} <ArrowRight className="h-5 w-5" aria-hidden />
                   </Link>
-                  <p className="mt-2 flex items-center gap-1 text-xs text-muted-foreground"><Lock className="h-3.5 w-3.5" aria-hidden /> {t(ui.signInNeeded)}</p>
+                  {!PUBLIC_ROUTES.includes(f.to) && <p className="mt-2 flex items-center gap-1 text-xs text-muted-foreground"><Lock className="h-3.5 w-3.5" aria-hidden /> {t(ui.signInNeeded)}</p>}
                 </>
               )}
             </li>

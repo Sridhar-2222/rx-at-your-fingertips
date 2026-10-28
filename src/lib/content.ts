@@ -1,7 +1,8 @@
 export type Lang = "en" | "te";
 export type RoleId = "chemist" | "distributor" | "patient" | "hospital" | "doctor";
 type T = { en: string; te: string };
-export type AppRoute = "/shop-stock" | "/orders";
+export type AppRoute = "/shop-stock" | "/orders" | "/shortages" | "/stock-import" | "/my-health" | "/directory";
+export const PUBLIC_ROUTES: AppRoute[] = ["/directory"];
 
 export const ROLE_IDS: RoleId[] = ["chemist", "distributor", "patient", "hospital", "doctor"];
 
@@ -59,6 +60,7 @@ export const roles: Record<RoleId, { name: T; summary: T; features: { title: T; 
       { to: "/shop-stock", title: { en: "Expiry & weekly count", te: "గడువు & వారపు లెక్క" }, desc: { en: "30/60/90-day expiry list and weekly bin counts (Expiry and Weekly check tabs).", te: "30/60/90 రోజుల గడువు జాబితా, వారపు బిన్ లెక్కలు (గడువు, వారపు తనిఖీ ట్యాబ్‌లు)." } },
       { to: "/orders", title: { en: "Distributor orders", te: "డిస్ట్రిబ్యూటర్ ఆర్డర్లు" }, desc: { en: "Link a distributor by shop code, send orders and see their status.", te: "షాప్ కోడ్‌తో డిస్ట్రిబ్యూటర్‌ను లింక్ చేసి, ఆర్డర్లు పంపి, స్థితి చూడండి." } },
       { to: "/orders", title: { en: "Bills & ledger", te: "బిల్లులు & లెడ్జర్" }, desc: { en: "Open bills sent for your orders and see payments and balance.", te: "మీ ఆర్డర్లకు వచ్చిన బిల్లులు తెరిచి, చెల్లింపులు మరియు బాకీ చూడండి." } },
+      { to: "/shortages", title: { en: "Shortage list & distributor lookup", te: "కొరత జాబితా & డిస్ట్రిబ్యూటర్ స్టాక్ శోధన" }, desc: { en: "Note shortages, search linked distributors' stock, send open items as one order.", te: "కొరతలు నమోదు చేసి, లింక్ అయిన డిస్ట్రిబ్యూటర్ల స్టాక్ వెతికి, ఓపెన్ వస్తువులను ఒకే ఆర్డర్‌గా పంపండి." } },
       { title: { en: "Read labels from photos", te: "ఫోటోల నుండి లేబుల్ చదవడం" }, desc: { en: "Automatic reading of batch/expiry/MRP from photos. Off until AI cost is approved.", te: "ఫోటోల నుండి బ్యాచ్/గడువు/MRP ఆటోమేటిక్‌గా చదవడం. AI ఖర్చు ఆమోదం వరకు ఆఫ్." } },
     ],
   },
@@ -72,7 +74,7 @@ export const roles: Record<RoleId, { name: T; summary: T; features: { title: T; 
       { to: "/orders", title: { en: "Linked chemists", te: "లింక్ అయిన కెమిస్టులు" }, desc: { en: "Share your shop code and accept chemists' link requests.", te: "మీ షాప్ కోడ్ పంచుకుని, కెమిస్టుల లింక్ అభ్యర్థనలు అంగీకరించండి." } },
       { to: "/orders", title: { en: "Received orders & short supply", te: "వచ్చిన ఆర్డర్లు & తక్కువ సరఫరా" }, desc: { en: "Confirm quantities or mark items short for each order.", te: "ప్రతి ఆర్డర్‌కు పరిమాణం నిర్ధారించండి లేదా తక్కువ అని గుర్తించండి." } },
       { to: "/orders", title: { en: "Bills & party ledger", te: "బిల్లులు & పార్టీ లెడ్జర్" }, desc: { en: "Attach bill files to orders and record payments per chemist.", te: "ఆర్డర్లకు బిల్ ఫైల్ జోడించి, ప్రతి కెమిస్ట్ చెల్లింపులు నమోదు చేయండి." } },
-      { title: { en: "Stock file upload", te: "స్టాక్ ఫైల్ అప్‌లోడ్" }, desc: { en: "Upload your Excel stock for chemists. Waiting for a sample file.", te: "కెమిస్టుల కోసం Excel స్టాక్ అప్‌లోడ్. నమూనా ఫైల్ కోసం ఎదురుచూస్తున్నాం." } },
+      { to: "/stock-import", title: { en: "Stock file import", te: "స్టాక్ ఫైల్ దిగుమతి" }, desc: { en: "CSV/Excel import with column matching, checks and duplicate merging. Template included.", te: "కాలమ్ సరిపోలిక, తనిఖీలు, నకిలీల కలయికతో CSV/Excel దిగుమతి. టెంప్లేట్ ఉంది." } },
     ],
   },
   patient: {
@@ -82,10 +84,10 @@ export const roles: Record<RoleId, { name: T; summary: T; features: { title: T; 
       te: "మీ మందులు కనుగొనండి, రీఫిల్స్ గుర్తుంచుకోండి, ఆరోగ్య రికార్డులను ఒకే చోట ఉంచండి.",
     },
     features: [
-      { title: { en: "Medicine search", te: "మందుల శోధన" }, desc: { en: "Look up a medicine and its composition, even with spelling mistakes.", te: "అక్షర దోషాలు ఉన్నా, మందు మరియు దాని కంపోజిషన్‌ను వెతకండి." } },
-      { title: { en: "Refill reminders", te: "రీఫిల్ రిమైండర్లు" }, desc: { en: "Get a reminder before your regular medicines run out.", te: "మీ రెగ్యులర్ మందులు అయిపోయే ముందు రిమైండర్ పొందండి." } },
-      { title: { en: "Health vault", te: "హెల్త్ వాల్ట్" }, desc: { en: "Keep prescriptions and reports safely on your phone.", te: "ప్రిస్క్రిప్షన్లు మరియు రిపోర్టులను మీ ఫోన్‌లో సురక్షితంగా ఉంచండి." } },
-      { title: { en: "Hospital contacts", te: "ఆసుపత్రి సంప్రదింపులు" }, desc: { en: "Find nearby hospitals and their contact details.", te: "సమీప ఆసుపత్రులు మరియు వాటి సంప్రదింపు వివరాలను కనుగొనండి." } },
+      { title: { en: "Medicine search", te: "మందుల శోధన" }, desc: { en: "Planned: needs a verified medicine catalogue first (none loaded yet).", te: "ప్రణాళికలో: ముందుగా ధృవీకరించిన మందుల జాబితా కావాలి (ఇంకా లోడ్ కాలేదు)." } },
+      { to: "/my-health", title: { en: "Refill reminders", te: "రీఫిల్ రిమైండర్లు" }, desc: { en: "Get a reminder before your regular medicines run out.", te: "మీ రెగ్యులర్ మందులు అయిపోయే ముందు రిమైండర్ పొందండి." } },
+      { to: "/my-health", title: { en: "Health vault", te: "హెల్త్ వాల్ట్" }, desc: { en: "Keep prescriptions and reports safely on your phone.", te: "ప్రిస్క్రిప్షన్లు మరియు రిపోర్టులను మీ ఫోన్‌లో సురక్షితంగా ఉంచండి." } },
+      { to: "/directory", title: { en: "Hospital contacts", te: "ఆసుపత్రి సంప్రదింపులు" }, desc: { en: "Find nearby hospitals and their contact details.", te: "సమీప ఆసుపత్రులు మరియు వాటి సంప్రదింపు వివరాలను కనుగొనండి." } },
     ],
   },
   hospital: {
@@ -95,6 +97,7 @@ export const roles: Record<RoleId, { name: T; summary: T; features: { title: T; 
       te: "మీ ప్రత్యేక విభాగాలు, అత్యవసర సేవలు మరియు అంగీకరించే బీమాను రోగులకు చూపించండి.",
     },
     features: [
+      { to: "/directory", title: { en: "Hospital directory", te: "ఆసుపత్రి డైరెక్టరీ" }, desc: { en: "Search 470+ listed hospitals by town, district, type; specialty, insurance and phone where listed. Not yet verified.", te: "ఊరు, జిల్లా, రకం ద్వారా 470+ ఆసుపత్రులు వెతకండి; ఉన్నచోట విభాగం, బీమా, ఫోన్. ఇంకా ధృవీకరించలేదు." } },
       { title: { en: "Specialties", te: "ప్రత్యేక విభాగాలు" }, desc: { en: "List your departments and specialist doctors.", te: "మీ విభాగాలు మరియు స్పెషలిస్ట్ డాక్టర్లను జాబితా చేయండి." } },
       { title: { en: "Emergency info", te: "అత్యవసర సమాచారం" }, desc: { en: "Show emergency availability and how to reach you quickly.", te: "అత్యవసర సేవల లభ్యత మరియు మిమ్మల్ని త్వరగా ఎలా సంప్రదించాలో చూపించండి." } },
       { title: { en: "Insurance", te: "బీమా" }, desc: { en: "Tell patients which insurance and schemes you accept.", te: "మీరు ఏ బీమాలు మరియు పథకాలను అంగీకరిస్తారో రోగులకు తెలియజేయండి." } },
