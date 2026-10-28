@@ -5,9 +5,9 @@ test("six role dashboards in the agreed order", () => {
   expect([...DASH_IDS]).toEqual(["retail-chemist", "distributor", "hospital-chemist", "doctor", "patient", "hospital-admin"]);
 });
 
-test("only verified Retail Chemist shop stock is working, and it links to the real screen", () => {
+test("only verified Retail Chemist stock features are working, and they link to the real screen", () => {
   const working = DASH_IDS.flatMap((id) => dashboards[id].features.filter((f) => f.status === "working").map((f) => `${id}:${f.title.en}:${f.to}`));
-  expect(working).toEqual(["retail-chemist:Shop stock:/shop-stock"]);
+  expect(working).toEqual(["retail-chemist:Shop stock:/shop-stock", "retail-chemist:Expiry & weekly check:/shop-stock"]);
 });
 
 test("required features per role", () => {

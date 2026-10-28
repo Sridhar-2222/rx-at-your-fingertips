@@ -482,52 +482,67 @@ export type Database = {
       }
       shop_stock_entries: {
         Row: {
+          back_photo_path: string | null
           batch: string | null
           bin: string | null
           business_id: string
           created_at: string
           entered_by: string
           expiry_date: string | null
+          front_photo_path: string | null
           id: string
           mrp: number | null
           note: string | null
           pack: string | null
           product_name: string
           quantity: number
+          review_status: string
           updated_at: string
           updated_by: string | null
+          verified_at: string | null
+          verified_by: string | null
         }
         Insert: {
+          back_photo_path?: string | null
           batch?: string | null
           bin?: string | null
           business_id: string
           created_at?: string
           entered_by?: string
           expiry_date?: string | null
+          front_photo_path?: string | null
           id?: string
           mrp?: number | null
           note?: string | null
           pack?: string | null
           product_name: string
           quantity?: number
+          review_status?: string
           updated_at?: string
           updated_by?: string | null
+          verified_at?: string | null
+          verified_by?: string | null
         }
         Update: {
+          back_photo_path?: string | null
           batch?: string | null
           bin?: string | null
           business_id?: string
           created_at?: string
           entered_by?: string
           expiry_date?: string | null
+          front_photo_path?: string | null
           id?: string
           mrp?: number | null
           note?: string | null
           pack?: string | null
           product_name?: string
           quantity?: number
+          review_status?: string
           updated_at?: string
           updated_by?: string | null
+          verified_at?: string | null
+          verified_by?: string | null
         }
         Relationships: [
           {
@@ -535,6 +550,60 @@ export type Database = {
             columns: ["business_id"]
             isOneToOne: false
             referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      stock_checks: {
+        Row: {
+          business_id: string
+          checked_by: string
+          counted_qty: number
+          created_at: string
+          entry_id: string
+          expected_qty: number
+          id: string
+          note: string | null
+          result: string
+          week_start: string
+        }
+        Insert: {
+          business_id: string
+          checked_by?: string
+          counted_qty: number
+          created_at?: string
+          entry_id: string
+          expected_qty: number
+          id?: string
+          note?: string | null
+          result: string
+          week_start: string
+        }
+        Update: {
+          business_id?: string
+          checked_by?: string
+          counted_qty?: number
+          created_at?: string
+          entry_id?: string
+          expected_qty?: number
+          id?: string
+          note?: string | null
+          result?: string
+          week_start?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "stock_checks_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stock_checks_entry_id_fkey"
+            columns: ["entry_id"]
+            isOneToOne: false
+            referencedRelation: "shop_stock_entries"
             referencedColumns: ["id"]
           },
         ]

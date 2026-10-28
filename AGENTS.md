@@ -15,4 +15,6 @@
 - Role dashboard previews read fixed text from src/lib/dashboard-content.ts; a feature may be marked "working" only after it is verified with secure role access, so previews never overstate what exists.
 - Pharmacy staff changes go only through security-definer RPCs (add/set_role/remove_business_member) that check the caller's role and write audit_logs; business_members has no direct write policies. scripts/pharmacy-access-check.ts verifies isolation with temporary accounts.
 - Signed-in pages live under src/routes/_authenticated/ (client-side gate); the browser Supabase client with RLS is used, no server functions yet.
+- Shop photos live in the private shop-photos bucket at <business_id>/<entry_id>-front|back.ext; storage rules and the shop_stock_validate trigger both check the first folder is the entry's shop, and photos are shown only via short signed URLs. scripts/stock-photos-check.ts verifies this.
+- Stock entries carry review_status (needs_review/verified); only a person ticking the confirm box sets verified, so future label-reading suggestions can never auto-verify.
 - Self-service workspaces are created only via the create_my_workspace RPC (new business + caller as owner, unique name, audited); nobody can join or claim an existing business except through owner/admin staff RPCs. Platform admin role does not exist yet.

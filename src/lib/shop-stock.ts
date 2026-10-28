@@ -65,5 +65,90 @@ export const ssUi = {
   exp: { en: "Exp", te: "గడువు" },
   expired: { en: "Expired", te: "గడువు ముగిసింది" },
   openStock: { en: "Open shop stock", te: "షాప్ స్టాక్ తెరవండి" },
-  photoLater: { en: "Photos and label reading are not built yet.", te: "ఫోటోలు మరియు లేబుల్ చదవడం ఇంకా నిర్మించలేదు." },
+
+} satisfies Record<string, T>;
+
+// ---- Photos, review, expiry and weekly checks ----
+export const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp", "image/heic", "image/heif"];
+export const PHOTO_MAX_BYTES = 8 * 1024 * 1024;
+export type PhotoErr = "type" | "size";
+export function checkPhoto(f: { type: string; size: number }): PhotoErr | null {
+  if (!PHOTO_TYPES.includes(f.type)) return "type";
+  if (f.size <= 0 || f.size > PHOTO_MAX_BYTES) return "size";
+  return null;
+}
+/** Storage path: first folder MUST be the shop id (storage rules check it). */
+export function photoPath(businessId: string, side: "front" | "back", type: string, id: string): string {
+  const ext = type === "image/png" ? "png" : type === "image/webp" ? "webp" : type.startsWith("image/hei") ? "heic" : "jpg";
+  return `${businessId}/${id}-${side}.${ext}`;
+}
+
+export function daysUntil(date: string, today: string): number {
+  return Math.round((Date.parse(date) - Date.parse(today)) / 86_400_000);
+}
+export type ExpiryBand = "expired" | "d30" | "d60" | "d90" | "later";
+export function expiryBand(date: string, today: string): ExpiryBand {
+  const d = daysUntil(date, today);
+  if (d < 0) return "expired";
+  if (d <= 30) return "d30";
+  if (d <= 60) return "d60";
+  if (d <= 90) return "d90";
+  return "later";
+}
+/** Monday of the week containing `today` (YYYY-MM-DD, UTC). */
+export function weekStart(today: string): string {
+  const d = new Date(today + "T00:00:00Z");
+  const dow = (d.getUTCDay() + 6) % 7;
+  d.setUTCDate(d.getUTCDate() - dow);
+  return d.toISOString().slice(0, 10);
+}
+export type CheckResult = "matched" | "short" | "extra" | "expiring_soon";
+export function checkResult(expected: number, counted: number, expiry: string | null, today: string): CheckResult {
+  if (counted < expected) return "short";
+  if (counted > expected) return "extra";
+  if (expiry && daysUntil(expiry, today) <= 30) return "expiring_soon";
+  return "matched";
+}
+
+export const photoErrText: Record<PhotoErr, T> = {
+  type: { en: "Use a JPG, PNG, WEBP or HEIC photo", te: "JPG, PNG, WEBP లేదా HEIC ఫోటో వాడండి" },
+  size: { en: "Photo must be under 8 MB", te: "ఫోటో 8 MB లోపు ఉండాలి" },
+};
+export const bandText: Record<ExpiryBand, T> = {
+  expired: { en: "Expired", te: "గడువు ముగిసింది" },
+  d30: { en: "Within 30 days", te: "30 రోజుల్లో" },
+  d60: { en: "31–60 days", te: "31–60 రోజులు" },
+  d90: { en: "61–90 days", te: "61–90 రోజులు" },
+  later: { en: "Later", te: "తర్వాత" },
+};
+export const resultText: Record<CheckResult, T> = {
+  matched: { en: "Matched", te: "సరిపోయింది" },
+  short: { en: "Short", te: "తక్కువ" },
+  extra: { en: "Extra", te: "ఎక్కువ" },
+  expiring_soon: { en: "Expiring soon", te: "త్వరలో గడువు" },
+};
+export const ss2 = {
+  tabStock: { en: "Stock", te: "స్టాక్" },
+  tabExpiry: { en: "Expiry", te: "గడువు" },
+  tabCheck: { en: "Weekly check", te: "వారపు తనిఖీ" },
+  front: { en: "Front photo", te: "ముందు ఫోటో" },
+  back: { en: "Back photo (batch / expiry side)", te: "వెనుక ఫోటో (బ్యాచ్ / గడువు వైపు)" },
+  takePhoto: { en: "Take or choose photo", te: "ఫోటో తీయండి లేదా ఎంచుకోండి" },
+  replace: { en: "Replace photo", te: "ఫోటో మార్చండి" },
+  uploading: { en: "Uploading photo…", te: "ఫోటో అప్‌లోడ్ అవుతోంది…" },
+  uploadFailed: { en: "Photo upload failed. Entry not saved.", te: "ఫోటో అప్‌లోడ్ కాలేదు. ఎంట్రీ సేవ్ కాలేదు." },
+  confirm: { en: "I checked these details against the pack", te: "ఈ వివరాలను ప్యాక్‌తో సరిచూశాను" },
+  needsReview: { en: "Needs checking", te: "తనిఖీ కావాలి" },
+  verified: { en: "Checked", te: "తనిఖీ అయింది" },
+  onlyReview: { en: "Show only needs checking", te: "తనిఖీ కావాల్సినవి మాత్రమే" },
+  ocrBlocked: { en: "Reading the label from the photo is not switched on yet. It is waiting for the owner's approval of AI cost. Type the details from the pack.", te: "ఫోటో నుండి లేబుల్ చదవడం ఇంకా ఆన్ కాలేదు — AI ఖర్చుకు యజమాని అనుమతి కోసం వేచి ఉంది. ప్యాక్ చూసి వివరాలు టైప్ చేయండి." },
+  noExpiry: { en: "No entries with an expiry date in the next 90 days.", te: "రాబోయే 90 రోజుల్లో గడువు ఉన్న ఎంట్రీలు లేవు." },
+  week: { en: "Week starting", te: "వారం ప్రారంభం" },
+  expected: { en: "Expected", te: "ఉండాల్సినది" },
+  counted: { en: "Counted", te: "లెక్కించినది" },
+  record: { en: "Record count", te: "లెక్క నమోదు" },
+  done: { en: "Done this week", te: "ఈ వారం పూర్తి" },
+  progress: { en: "checked this week", te: "ఈ వారం తనిఖీ అయ్యాయి" },
+  updateQty: { en: "Also set stock quantity to the counted number", te: "స్టాక్ పరిమాణాన్ని లెక్కించిన సంఖ్యకు మార్చండి" },
+  checkFailed: { en: "Could not save the count.", te: "లెక్క సేవ్ కాలేదు." },
 } satisfies Record<string, T>;
