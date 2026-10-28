@@ -1,0 +1,103 @@
+import { assertEquals } from "jsr:@std/assert@1";
+import { handle, sha256Hex, type Deps } from "./handler.ts";
+import { hmacHex, type BotStore } from "./bot.ts";
+
+function fake() {
+  const queue = new Map<number, { key: string; payload: unknown; status: string; attempts: number }>();
+  const events = new Map<string, boolean>(); const contacts = new Map<string, { opted_in: boolean; lang: "te" | "en" }>();
+  const out: { to: string; status: string; reply_to: string }[] = []; const inbox = new Set<string>(); const logs: string[] = [];
+  const bg: Promise<unknown>[] = []; let seq = 0;
+  const store: BotStore = {
+    async claimEvent(id) { if (events.get(id)) return false; events.set(id, false); return true; },
+    async finishEvent(id, _i, e) { events.set(id, !e); },
+    async getContact(n) { return contacts.get(n) ?? null; },
+    async upsertContact(n, c) { contacts.set(n, { opted_in: true, lang: "te", ...contacts.get(n), ...c }); },
+    async recordOutbound(o) { out.push(o); },
+    async applyStatus() {},
+  };
+  const deps: Deps = {
+    store, background: (p) => bg.push(p), log: (e) => logs.push(e),
+    async enqueue(key, payload) { for (const r of queue.values()) if (r.key === key) return "duplicate"; queue.set(++seq, { key, payload, status: "pending", attempts: 0 }); return { id: seq }; },
+    async claim(id) { const r = queue.get(id); if (!r || r.status !== "pending") return null; r.status = "processing"; return { id, payload: r.payload, attempts: r.attempts }; },
+    async pending() { return [...queue].filter(([, r]) => r.status === "pending").map(([i]) => i); },
+    async finish(id) { queue.get(id)!.status = "done"; },
+    async fail(id, a) { const r = queue.get(id)!; r.status = "pending"; r.attempts = a; },
+    async archive(p) { for (const e of (p as any).entry) for (const c of e.changes) for (const m of c.value.messages ?? []) inbox.add(m.id); },
+  };
+  return { deps, queue, out, contacts, inbox, logs, settle: () => Promise.all(bg) };
+}
+const SECRET = "test-app-secret";
+const envOf = (o: Record<string, string>) => (k: string) => o[k];
+const ENV = envOf({ WHATSAPP_APP_SECRET: SECRET, WHATSAPP_VERIFY_TOKEN: "vt" });
+const body = (id: string, text: string) => JSON.stringify({ entry: [{ changes: [{ value: { metadata: { phone_number_id: "1" }, messages: [{ id, from: "919000000001", type: "text", text: { body: text }, timestamp: "1792234791" }] } }] }] });
+async function post(f: ReturnType<typeof fake>, raw: string, env = ENV, sig?: string | null) {
+  const h: Record<string, string> = {};
+  const s = sig === undefined ? "sha256=" + (await hmacHex(SECRET, raw)) : sig;
+  if (s) h["x-hub-signature-256"] = s;
+  const r = await handle(new Request("https://x/functions/v1/smooth-responder", { method: "POST", body: raw, headers: h }), f.deps, env);
+  await f.settle(); return r.status;
+}
+
+Deno.test("GET challenge: right token echoes, wrong or missing token 403", async () => {
+  const f = fake();
+  const g = (t: string, env = ENV) => handle(new Request(`https://x/?hub.mode=subscribe&hub.verify_token=${t}&hub.challenge=987`), f.deps, env);
+  const ok = await g("vt"); assertEquals([ok.status, await ok.text()], [200, "987"]);
+  assertEquals((await g("nope")).status, 403);
+  assertEquals((await g("vt", envOf({}))).status, 403);
+});
+
+Deno.test("missing app secret rejects POST (fail-closed)", async () => {
+  const f = fake();
+  assertEquals(await post(f, body("m1", "hi"), envOf({ WHATSAPP_VERIFY_TOKEN: "vt" })), 503);
+  assertEquals(f.queue.size, 0);
+});
+
+Deno.test("unsigned and wrongly signed POSTs rejected, nothing stored", async () => {
+  const f = fake();
+  assertEquals(await post(f, body("m1", "hi"), ENV, null), 401);
+  assertEquals(await post(f, body("m1", "hi"), ENV, "sha256=" + (await hmacHex("other", body("m1", "hi")))), 401);
+  assertEquals(await post(f, body("m1", "hi"), ENV, "sha256=" + (await hmacHex(SECRET, body("m1", "hi") + " "))), 401);
+  assertEquals(f.queue.size, 0);
+});
+
+Deno.test("valid hi: ACK, queued, archived, Telugu menu recorded as dry run (no live send)", async () => {
+  const f = fake();
+  assertEquals(await post(f, body("m1", "hi")), 200);
+  assertEquals(f.queue.get(1)!.status, "done");
+  assertEquals(f.inbox.has("m1"), true);
+  assertEquals(f.out.length, 1); assertEquals(f.out[0].status, "dry_run");
+});
+
+Deno.test("duplicate webhook delivery processed once", async () => {
+  const f = fake(); const raw = body("m1", "hi");
+  await post(f, raw); assertEquals(await post(f, raw), 200);
+  assertEquals(f.queue.size, 1); assertEquals(f.out.length, 1);
+  assertEquals(f.logs.includes("duplicate_delivery"), true);
+  // same message id in a different envelope still replies once
+  await post(f, body("m1", "hi ")); assertEquals(f.out.length, 1);
+});
+
+Deno.test("STOP opts out; later messages get no reply; START opts back in", async () => {
+  const f = fake();
+  await post(f, body("m1", "STOP")); assertEquals(f.contacts.get("919000000001")!.opted_in, false); assertEquals(f.out.length, 1);
+  await post(f, body("m2", "hi")); assertEquals(f.out.length, 1);
+  await post(f, body("m3", "START")); assertEquals(f.contacts.get("919000000001")!.opted_in, true); assertEquals(f.out.length, 2);
+});
+
+Deno.test("live send stays off even with WA_LIVE_SEND unless recipient is allow-listed", async () => {
+  const f = fake(); let called = 0; const orig = globalThis.fetch;
+  globalThis.fetch = (() => { called++; return Promise.resolve(new Response('{"messages":[{"id":"x"}]}')); }) as typeof fetch;
+  try {
+    await post(f, body("m1", "hi"), envOf({ WHATSAPP_APP_SECRET: SECRET, WA_LIVE_SEND: "true", WHATSAPP_ACCESS_TOKEN: "t" }));
+    assertEquals(called, 0); assertEquals(f.out[0].status, "dry_run");
+  } finally { globalThis.fetch = orig; }
+});
+
+Deno.test("processing failure keeps row pending for retry; logs contain no phone or text", async () => {
+  const f = fake(); f.deps.archive = () => Promise.reject(new Error("db down"));
+  assertEquals(await post(f, body("m1", "hi")), 200);
+  assertEquals(f.queue.get(1)!.status, "pending"); assertEquals(f.queue.get(1)!.attempts, 1);
+  assertEquals(f.logs.join(" ").includes("919000000001"), false);
+});
+
+Deno.test("event key is body hash", async () => { assertEquals((await sha256Hex("a")).length, 64); });
