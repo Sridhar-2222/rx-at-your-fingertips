@@ -11,4 +11,4 @@
 - [ ] M4 weekly checks, M5 shortage ordering, M6 bills/returns/ledger, M7 pilot cut-over
 - [ ] Medicine search (pg_trgm + search_products) — needs product catalogue file
 - [ ] Phone OTP sign-in — needs SMS provider
-- [ ] Full build (owner-authorised 28 Oct): 1 chemist photos, checking status, expiry list, weekly counts DONE; label reading waits on AI cost approval. Next: 2 distributor import/orders/bills/ledger; 3 patient QR/search/refill/vault; 4 hospital directory; 5 doctor profile/education
+- [ ] Full build (owner-authorised 28 Oct): 1 chemist photos, checking status, expiry list, weekly counts DONE; label reading waits on AI cost approval. 2 chemist→distributor linking + orders + confirm/short supply DONE (tested). Next: distributor Excel import (needs sample file), bill upload + ledger; 3 patient QR/search/refill/vault; 4 hospital directory; 5 doctor profile/education

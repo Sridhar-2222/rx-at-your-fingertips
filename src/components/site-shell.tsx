@@ -8,6 +8,7 @@ import { ui } from "@/lib/content";
 import { stockUi } from "@/lib/stock-content";
 import { dashUi } from "@/lib/dashboard-content";
 import { ssUi } from "@/lib/shop-stock";
+import { orUi } from "@/lib/orders";
 import { useLang } from "@/lib/i18n";
 
 export function SiteShell({ children }: { children: ReactNode }) {
@@ -40,6 +41,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
             {([
               ["/pharmacy", authUi.myPharmacy],
               ["/shop-stock", ssUi.title],
+              ["/orders", orUi.title],
               ["/dashboards", dashUi.navDash],
               ["/stock", stockUi.navStock],
               ["/about", ui.navAbout],

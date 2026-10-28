@@ -1,6 +1,7 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { SiteShell } from "@/components/site-shell";
 import { ssUi } from "@/lib/shop-stock";
+import { orUi } from "@/lib/orders";
 import { useLang } from "@/lib/i18n";
 import { DASH_IDS, dashboards, dashUi, featureStatusLabel, isDashId, type FeatureStatus } from "@/lib/dashboard-content";
 
@@ -57,7 +58,7 @@ function DashPage() {
               </div>
               <div className="flex flex-col items-end gap-2">
                 <Pill s={x.status} />
-                {x.to && <Link to={x.to} className="inline-flex min-h-11 items-center rounded-lg bg-primary px-4 text-sm font-bold text-primary-foreground">{t(ssUi.openStock)} →</Link>}
+                {x.to && <Link to={x.to} className="inline-flex min-h-11 items-center rounded-lg bg-primary px-4 text-sm font-bold text-primary-foreground">{t(x.to === "/orders" ? orUi.open : ssUi.openStock)} →</Link>}
               </div>
             </li>
           ))}

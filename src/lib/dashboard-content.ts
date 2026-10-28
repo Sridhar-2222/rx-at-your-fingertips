@@ -32,7 +32,7 @@ export const featureStatusLabel: Record<FeatureStatus, T> = {
   not_connected: { en: "Not connected", te: "కనెక్ట్ కాలేదు" },
 };
 
-export const dashboards: Record<DashId, { name: T; summary: T; features: (ReturnType<typeof f> & { to?: "/shop-stock" })[] }> = {
+export const dashboards: Record<DashId, { name: T; summary: T; features: (ReturnType<typeof f> & { to?: "/shop-stock" | "/orders" })[] }> = {
   "retail-chemist": {
     name: { en: "Retail Chemist", te: "రిటైల్ కెమిస్ట్" },
     summary: { en: "Run your medical shop from one screen.", te: "మీ మెడికల్ షాప్‌ను ఒకే స్క్రీన్ నుండి నడపండి." },
@@ -41,7 +41,7 @@ export const dashboards: Record<DashId, { name: T; summary: T; features: (Return
       { ...f("Expiry & weekly check", "గడువు & వారపు తనిఖీ", "30/60/90-day expiry list and weekly bin counts in Shop stock.", "షాప్ స్టాక్‌లో 30/60/90 రోజుల గడువు జాబితా, వారపు బిన్ లెక్కలు.", "working"), to: "/shop-stock" as const },
       f("Shortage list", "కొరత జాబితా", "Note what to reorder in seconds.", "ఏమి మళ్ళీ ఆర్డర్ చేయాలో క్షణాల్లో నమోదు చేయండి.", cs),
       f("Sales", "అమ్మకాలు", "See daily sales at a glance.", "రోజువారీ అమ్మకాలను ఒక చూపులో చూడండి.", cs),
-      f("Distributor orders", "డిస్ట్రిబ్యూటర్ ఆర్డర్లు", "Order from stockists inside the app.", "యాప్‌లోనే స్టాకిస్టుల నుండి ఆర్డర్ చేయండి.", nc),
+      { ...f("Distributor orders", "డిస్ట్రిబ్యూటర్ ఆర్డర్లు", "Order from stockists inside the app.", "యాప్‌లోనే స్టాకిస్టుల నుండి ఆర్డర్ చేయండి.", "working"), to: "/orders" as const },
       f("Ledger", "లెడ్జర్", "Track what you owe each distributor.", "ప్రతి డిస్ట్రిబ్యూటర్‌కు ఎంత బాకీ ఉందో ట్రాక్ చేయండి.", cs),
     ],
   },
@@ -50,7 +50,7 @@ export const dashboards: Record<DashId, { name: T; summary: T; features: (Return
     summary: { en: "Share stock, confirm orders and bill chemists.", te: "స్టాక్ పంచుకోండి, ఆర్డర్లు నిర్ధారించండి, కెమిస్టులకు బిల్ చేయండి." },
     features: [
       f("Excel stock upload", "Excel స్టాక్ అప్‌లోడ్", "Publish your stock file to chemists.", "మీ స్టాక్ ఫైల్‌ను కెమిస్టులకు చూపించండి.", nc),
-      f("Confirm orders / short supply", "ఆర్డర్ నిర్ధారణ / తక్కువ సరఫరా", "Accept orders and mark short items.", "ఆర్డర్లు అంగీకరించి తక్కువ ఉన్న వస్తువులను గుర్తించండి.", nc),
+      { ...f("Confirm orders / short supply", "ఆర్డర్ నిర్ధారణ / తక్కువ సరఫరా", "Accept orders and mark short items.", "ఆర్డర్లు అంగీకరించి తక్కువ ఉన్న వస్తువులను గుర్తించండి.", "working"), to: "/orders" as const },
       f("GST bills", "GST బిల్లులు", "Make bills from confirmed orders.", "నిర్ధారించిన ఆర్డర్ల నుండి బిల్లులు చేయండి.", cs),
       f("Party ledger", "పార్టీ లెడ్జర్", "See every chemist's balance.", "ప్రతి కెమిస్ట్ బాకీ చూడండి.", cs),
     ],
