@@ -20,3 +20,30 @@ test("bad date is rejected", () => {
   const r = validateStock({ ...emptyForm, product_name: "X", quantity: "1", expiry_date: "31/03/27" });
   expect(r.ok).toBe(false);
 });
+
+import { checkPhoto, photoPath, expiryBand, weekStart, checkResult } from "./shop-stock";
+test("photo rules: only images under 8 MB", () => {
+  expect(checkPhoto({ type: "image/jpeg", size: 1000 })).toBeNull();
+  expect(checkPhoto({ type: "application/pdf", size: 1000 })).toBe("type");
+  expect(checkPhoto({ type: "image/png", size: 9 * 1024 * 1024 })).toBe("size");
+});
+test("photo path starts with the shop id", () => {
+  expect(photoPath("biz-1", "front", "image/png", "abc")).toBe("biz-1/abc-front.png");
+});
+test("expiry bands 30/60/90", () => {
+  expect(expiryBand("2026-10-27", "2026-10-28")).toBe("expired");
+  expect(expiryBand("2026-11-27", "2026-10-28")).toBe("d30");
+  expect(expiryBand("2026-12-20", "2026-10-28")).toBe("d60");
+  expect(expiryBand("2027-01-20", "2026-10-28")).toBe("d90");
+  expect(expiryBand("2027-06-01", "2026-10-28")).toBe("later");
+});
+test("week starts on Monday", () => {
+  expect(weekStart("2026-10-28")).toBe("2026-10-26");
+  expect(weekStart("2026-10-26")).toBe("2026-10-26");
+});
+test("weekly check result", () => {
+  expect(checkResult(10, 8, null, "2026-10-28")).toBe("short");
+  expect(checkResult(10, 12, null, "2026-10-28")).toBe("extra");
+  expect(checkResult(10, 10, "2026-11-10", "2026-10-28")).toBe("expiring_soon");
+  expect(checkResult(10, 10, "2027-11-10", "2026-10-28")).toBe("matched");
+});
