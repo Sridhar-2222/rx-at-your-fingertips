@@ -15,6 +15,7 @@ import { Route as AboutRouteImport } from './routes/about'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as DirectoryRouteImport } from './routes/directory'
+import { Route as DoctorsRouteImport } from './routes/doctors'
 import { Route as LearnRouteImport } from './routes/learn'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
@@ -25,6 +26,7 @@ import { Route as AuthenticatedPharmacyRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedShopStockRouteImport } from './routes/_authenticated/shop-stock'
 import { Route as AuthenticatedShortagesRouteImport } from './routes/_authenticated/shortages'
 import { Route as AuthenticatedStockImportRouteImport } from './routes/_authenticated/stock-import'
+import { Route as AuthenticatedStockMovesRouteImport } from './routes/_authenticated/stock-moves'
 import { Route as AuthenticatedWelcomeRouteImport } from './routes/_authenticated/welcome'
 import { Route as DashboardsIndexRouteImport } from './routes/dashboards.index'
 import { Route as DashboardsRoleRouteImport } from './routes/dashboards.$role'
@@ -61,6 +63,11 @@ const ContactRoute = ContactRouteImport.update({
 const DirectoryRoute = DirectoryRouteImport.update({
   id: '/directory',
   path: '/directory',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DoctorsRoute = DoctorsRouteImport.update({
+  id: '/doctors',
+  path: '/doctors',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LearnRoute = LearnRouteImport.update({
@@ -114,6 +121,11 @@ const AuthenticatedStockImportRoute =
     path: '/stock-import',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedStockMovesRoute = AuthenticatedStockMovesRouteImport.update({
+  id: '/stock-moves',
+  path: '/stock-moves',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedWelcomeRoute = AuthenticatedWelcomeRouteImport.update({
   id: '/welcome',
   path: '/welcome',
@@ -161,6 +173,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/contact': typeof ContactRoute
   '/directory': typeof DirectoryRoute
+  '/doctors': typeof DoctorsRoute
   '/learn': typeof LearnRoute
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -171,6 +184,7 @@ export interface FileRoutesByFullPath {
   '/shop-stock': typeof AuthenticatedShopStockRoute
   '/shortages': typeof AuthenticatedShortagesRoute
   '/stock-import': typeof AuthenticatedStockImportRoute
+  '/stock-moves': typeof AuthenticatedStockMovesRoute
   '/welcome': typeof AuthenticatedWelcomeRoute
   '/dashboards/$role': typeof DashboardsRoleRoute
   '/roles/$role': typeof RolesRoleRoute
@@ -186,6 +200,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/contact': typeof ContactRoute
   '/directory': typeof DirectoryRoute
+  '/doctors': typeof DoctorsRoute
   '/learn': typeof LearnRoute
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -196,6 +211,7 @@ export interface FileRoutesByTo {
   '/shop-stock': typeof AuthenticatedShopStockRoute
   '/shortages': typeof AuthenticatedShortagesRoute
   '/stock-import': typeof AuthenticatedStockImportRoute
+  '/stock-moves': typeof AuthenticatedStockMovesRoute
   '/welcome': typeof AuthenticatedWelcomeRoute
   '/dashboards/$role': typeof DashboardsRoleRoute
   '/roles/$role': typeof RolesRoleRoute
@@ -213,6 +229,7 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/contact': typeof ContactRoute
   '/directory': typeof DirectoryRoute
+  '/doctors': typeof DoctorsRoute
   '/learn': typeof LearnRoute
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -223,6 +240,7 @@ export interface FileRoutesById {
   '/_authenticated/shop-stock': typeof AuthenticatedShopStockRoute
   '/_authenticated/shortages': typeof AuthenticatedShortagesRoute
   '/_authenticated/stock-import': typeof AuthenticatedStockImportRoute
+  '/_authenticated/stock-moves': typeof AuthenticatedStockMovesRoute
   '/_authenticated/welcome': typeof AuthenticatedWelcomeRoute
   '/dashboards/$role': typeof DashboardsRoleRoute
   '/roles/$role': typeof RolesRoleRoute
@@ -240,6 +258,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/contact'
     | '/directory'
+    | '/doctors'
     | '/learn'
     | '/privacy'
     | '/reset-password'
@@ -250,6 +269,7 @@ export interface FileRouteTypes {
     | '/shop-stock'
     | '/shortages'
     | '/stock-import'
+    | '/stock-moves'
     | '/welcome'
     | '/dashboards/$role'
     | '/roles/$role'
@@ -265,6 +285,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/contact'
     | '/directory'
+    | '/doctors'
     | '/learn'
     | '/privacy'
     | '/reset-password'
@@ -275,6 +296,7 @@ export interface FileRouteTypes {
     | '/shop-stock'
     | '/shortages'
     | '/stock-import'
+    | '/stock-moves'
     | '/welcome'
     | '/dashboards/$role'
     | '/roles/$role'
@@ -291,6 +313,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/contact'
     | '/directory'
+    | '/doctors'
     | '/learn'
     | '/privacy'
     | '/reset-password'
@@ -301,6 +324,7 @@ export interface FileRouteTypes {
     | '/_authenticated/shop-stock'
     | '/_authenticated/shortages'
     | '/_authenticated/stock-import'
+    | '/_authenticated/stock-moves'
     | '/_authenticated/welcome'
     | '/dashboards/$role'
     | '/roles/$role'
@@ -318,6 +342,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   ContactRoute: typeof ContactRoute
   DirectoryRoute: typeof DirectoryRoute
+  DoctorsRoute: typeof DoctorsRoute
   LearnRoute: typeof LearnRoute
   PrivacyRoute: typeof PrivacyRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
@@ -373,6 +398,13 @@ declare module '@tanstack/react-router' {
       path: '/directory'
       fullPath: '/directory'
       preLoaderRoute: typeof DirectoryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/doctors': {
+      id: '/doctors'
+      path: '/doctors'
+      fullPath: '/doctors'
+      preLoaderRoute: typeof DoctorsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/learn': {
@@ -445,6 +477,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedStockImportRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/stock-moves': {
+      id: '/_authenticated/stock-moves'
+      path: '/stock-moves'
+      fullPath: '/stock-moves'
+      preLoaderRoute: typeof AuthenticatedStockMovesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/welcome': {
       id: '/_authenticated/welcome'
       path: '/welcome'
@@ -511,6 +550,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedShopStockRoute: typeof AuthenticatedShopStockRoute
   AuthenticatedShortagesRoute: typeof AuthenticatedShortagesRoute
   AuthenticatedStockImportRoute: typeof AuthenticatedStockImportRoute
+  AuthenticatedStockMovesRoute: typeof AuthenticatedStockMovesRoute
   AuthenticatedWelcomeRoute: typeof AuthenticatedWelcomeRoute
 }
 
@@ -521,6 +561,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedShopStockRoute: AuthenticatedShopStockRoute,
   AuthenticatedShortagesRoute: AuthenticatedShortagesRoute,
   AuthenticatedStockImportRoute: AuthenticatedStockImportRoute,
+  AuthenticatedStockMovesRoute: AuthenticatedStockMovesRoute,
   AuthenticatedWelcomeRoute: AuthenticatedWelcomeRoute,
 }
 
@@ -534,6 +575,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   ContactRoute: ContactRoute,
   DirectoryRoute: DirectoryRoute,
+  DoctorsRoute: DoctorsRoute,
   LearnRoute: LearnRoute,
   PrivacyRoute: PrivacyRoute,
   ResetPasswordRoute: ResetPasswordRoute,

@@ -28,12 +28,17 @@
 | Patient prescription/report vault (consent, view, delete) | /my-health | WORKING, TESTED |
 | Hospital directory (473 public listings, all unverified) | /directory | WORKING, TESTED |
 | Label reading (OCR) | — | BLOCKED: AI cost approval |
-| Purchase invoice entry, daily sales/counter calc, closing-stock reconciliation, non-moving alerts | — | NOT STARTED |
+| Purchase entry (with distributor invoice no.), daily sales entry, count corrections, closing stock with audited history | /stock-moves | WORKING, TESTED (15 DB checks + 380px browser) |
+| Counter calculator | /stock-moves | WORKING, TESTED (380px) |
+| Non-moving alerts (stock not sold in 60 days) | /stock-moves | WORKING, unit-tested |
+| Purchase invoice photo/PDF attachment | — | NOT STARTED (structured purchase entry works) |
 | Returns / delivery confirmation, GST bill generation | — | BLOCKED: GST rules |
 | Patient medicine search | — | BLOCKED: verified catalogue (master_products empty) |
 | Patient QR join / pre-order to chemist | — | NOT STARTED |
-| Hospital self-managed profile + verification | — | NOT STARTED (verification process undecided) |
-| Doctor directory/profile/education | — | NOT STARTED (no source data) |
+| Hospital self-managed profile (specialties, 24×7 emergency, insurance desk, lab pickup, phone) | /doctors | WORKING, TESTED (always shows Not verified) |
+| Hospital/doctor verification by Rx Fingertip | — | BLOCKED: verification process undecided |
+| Doctor profile + public doctor/hospital search | /doctors | WORKING, TESTED (10 DB checks + 380px browser; no profiles yet) |
+| Doctor educational content | /learn | WORKING (optional module), content pending |
 | Learning video player (play/pause/seek/full screen, Telugu/English, 4 category filters, loading/error) | /learn (linked from Chemist, Distributor, Patient, Doctor) | WORKING, TESTED (browser playback 360/390px with our own generated test clip, removed after) |
 | Video upload / publish / unpublish / delete (shop owners/admins only, rights checkbox, private storage) | /learn | WORKING, TESTED (29 access checks: scripts/videos-wa-check.ts) |
 | Real educational video content | /learn | PENDING: no approved clips yet |

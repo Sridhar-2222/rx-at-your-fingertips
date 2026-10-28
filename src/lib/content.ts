@@ -1,8 +1,8 @@
 export type Lang = "en" | "te";
 export type RoleId = "chemist" | "distributor" | "patient" | "hospital" | "doctor";
 type T = { en: string; te: string };
-export type AppRoute = "/shop-stock" | "/orders" | "/shortages" | "/stock-import" | "/my-health" | "/directory" | "/learn";
-export const PUBLIC_ROUTES: AppRoute[] = ["/directory", "/learn"];
+export type AppRoute = "/shop-stock" | "/orders" | "/shortages" | "/stock-import" | "/my-health" | "/directory" | "/learn" | "/stock-moves" | "/doctors";
+export const PUBLIC_ROUTES: AppRoute[] = ["/directory", "/learn", "/doctors"];
 
 export const ROLE_IDS: RoleId[] = ["chemist", "distributor", "patient", "hospital", "doctor"];
 
@@ -60,6 +60,7 @@ export const roles: Record<RoleId, { name: T; summary: T; features: { title: T; 
       { to: "/shop-stock", title: { en: "Expiry & weekly count", te: "గడువు & వారపు లెక్క" }, desc: { en: "30/60/90-day expiry list and weekly bin counts (Expiry and Weekly check tabs).", te: "30/60/90 రోజుల గడువు జాబితా, వారపు బిన్ లెక్కలు (గడువు, వారపు తనిఖీ ట్యాబ్‌లు)." } },
       { to: "/orders", title: { en: "Distributor orders", te: "డిస్ట్రిబ్యూటర్ ఆర్డర్లు" }, desc: { en: "Link a distributor by shop code, send orders and see their status.", te: "షాప్ కోడ్‌తో డిస్ట్రిబ్యూటర్‌ను లింక్ చేసి, ఆర్డర్లు పంపి, స్థితి చూడండి." } },
       { to: "/orders", title: { en: "Bills & ledger", te: "బిల్లులు & లెడ్జర్" }, desc: { en: "Open bills sent for your orders and see payments and balance.", te: "మీ ఆర్డర్లకు వచ్చిన బిల్లులు తెరిచి, చెల్లింపులు మరియు బాకీ చూడండి." } },
+      { to: "/stock-moves", title: { en: "Purchases, sales & closing stock", te: "కొనుగోళ్లు, అమ్మకాలు & ముగింపు స్టాక్" }, desc: { en: "Enter distributor purchases and daily sales, correct counts, counter calculator, items not sold in 60 days.", te: "డిస్ట్రిబ్యూటర్ కొనుగోళ్లు, రోజువారీ అమ్మకాలు, లెక్క సవరణ, కౌంటర్ లెక్కింపు, 60 రోజులు అమ్ముడుపోని వస్తువులు." } },
       { to: "/shortages", title: { en: "Shortage list & distributor lookup", te: "కొరత జాబితా & డిస్ట్రిబ్యూటర్ స్టాక్ శోధన" }, desc: { en: "Note shortages, search linked distributors' stock, send open items as one order.", te: "కొరతలు నమోదు చేసి, లింక్ అయిన డిస్ట్రిబ్యూటర్ల స్టాక్ వెతికి, ఓపెన్ వస్తువులను ఒకే ఆర్డర్‌గా పంపండి." } },
       { to: "/learn", title: { en: "Training videos", te: "శిక్షణ వీడియోలు" }, desc: { en: "Watch short how-to clips in the app. Clips are added by registered shops; content still pending.", te: "యాప్‌లోనే చిన్న వీడియోలు చూడండి. నమోదైన షాపులు జోడిస్తాయి; కంటెంట్ ఇంకా రావాలి." } },
       { title: { en: "Read labels from photos", te: "ఫోటోల నుండి లేబుల్ చదవడం" }, desc: { en: "Automatic reading of batch/expiry/MRP from photos. Off until AI cost is approved.", te: "ఫోటోల నుండి బ్యాచ్/గడువు/MRP ఆటోమేటిక్‌గా చదవడం. AI ఖర్చు ఆమోదం వరకు ఆఫ్." } },
@@ -90,6 +91,7 @@ export const roles: Record<RoleId, { name: T; summary: T; features: { title: T; 
       { to: "/my-health", title: { en: "Refill reminders", te: "రీఫిల్ రిమైండర్లు" }, desc: { en: "Get a reminder before your regular medicines run out.", te: "మీ రెగ్యులర్ మందులు అయిపోయే ముందు రిమైండర్ పొందండి." } },
       { to: "/my-health", title: { en: "Health vault", te: "హెల్త్ వాల్ట్" }, desc: { en: "Keep prescriptions and reports safely on your phone.", te: "ప్రిస్క్రిప్షన్లు మరియు రిపోర్టులను మీ ఫోన్‌లో సురక్షితంగా ఉంచండి." } },
       { to: "/learn", title: { en: "Training videos", te: "శిక్షణ వీడియోలు" }, desc: { en: "Watch short how-to clips in the app. Clips are added by registered shops; content still pending.", te: "యాప్‌లోనే చిన్న వీడియోలు చూడండి. నమోదైన షాపులు జోడిస్తాయి; కంటెంట్ ఇంకా రావాలి." } },
+      { to: "/doctors", title: { en: "Find doctors", te: "డాక్టర్లను వెతకండి" }, desc: { en: "Search doctor and hospital profiles by specialty and town.", te: "విభాగం, ఊరు ద్వారా డాక్టర్/ఆసుపత్రి ప్రొఫైల్స్ వెతకండి." } },
       { to: "/directory", title: { en: "Hospital contacts", te: "ఆసుపత్రి సంప్రదింపులు" }, desc: { en: "Find nearby hospitals and their contact details.", te: "సమీప ఆసుపత్రులు మరియు వాటి సంప్రదింపు వివరాలను కనుగొనండి." } },
     ],
   },
@@ -100,6 +102,7 @@ export const roles: Record<RoleId, { name: T; summary: T; features: { title: T; 
       te: "మీ ప్రత్యేక విభాగాలు, అత్యవసర సేవలు మరియు అంగీకరించే బీమాను రోగులకు చూపించండి.",
     },
     features: [
+      { to: "/doctors", title: { en: "Hospital profile (self-managed)", te: "ఆసుపత్రి ప్రొఫైల్ (స్వయంగా)" }, desc: { en: "Publish your specialties, 24×7 emergency, insurance desk, lab pickup and phone. Shows Not verified.", te: "విభాగాలు, 24×7 అత్యవసర, బీమా డెస్క్, ల్యాబ్ సేకరణ, ఫోన్ ప్రచురించండి. ధృవీకరించలేదు అని చూపిస్తుంది." } },
       { to: "/directory", title: { en: "Hospital directory", te: "ఆసుపత్రి డైరెక్టరీ" }, desc: { en: "Search 470+ listed hospitals by town, district, type; specialty, insurance and phone where listed. Not yet verified.", te: "ఊరు, జిల్లా, రకం ద్వారా 470+ ఆసుపత్రులు వెతకండి; ఉన్నచోట విభాగం, బీమా, ఫోన్. ఇంకా ధృవీకరించలేదు." } },
       { title: { en: "Specialties", te: "ప్రత్యేక విభాగాలు" }, desc: { en: "List your departments and specialist doctors.", te: "మీ విభాగాలు మరియు స్పెషలిస్ట్ డాక్టర్లను జాబితా చేయండి." } },
       { title: { en: "Emergency info", te: "అత్యవసర సమాచారం" }, desc: { en: "Show emergency availability and how to reach you quickly.", te: "అత్యవసర సేవల లభ్యత మరియు మిమ్మల్ని త్వరగా ఎలా సంప్రదించాలో చూపించండి." } },
@@ -113,7 +116,7 @@ export const roles: Record<RoleId, { name: T; summary: T; features: { title: T; 
       te: "మీ ప్రొఫైల్ మరియు సులభమైన ఆరోగ్య అవగాహనను మీ రోగులతో పంచుకోండి.",
     },
     features: [
-      { title: { en: "Doctor profile", te: "డాక్టర్ ప్రొఫైల్" }, desc: { en: "Your qualifications, clinic timings and where patients can find you.", te: "మీ అర్హతలు, క్లినిక్ సమయాలు మరియు రోగులు మిమ్మల్ని ఎక్కడ కలవవచ్చు." } },
+      { to: "/doctors", title: { en: "Doctor profile & directory", te: "డాక్టర్ ప్రొఫైల్ & డైరెక్టరీ" }, desc: { en: "Create your own profile with specialty, clinic town and timings; search other doctors. Shows Not verified.", te: "విభాగం, క్లినిక్ ఊరు, సమయాలతో మీ ప్రొఫైల్ సృష్టించండి; ఇతర డాక్టర్లను వెతకండి. ధృవీకరించలేదు అని చూపిస్తుంది." } },
       { to: "/learn", title: { en: "Education videos", te: "అవగాహన వీడియోలు" }, desc: { en: "Watch short how-to clips in the app. Clips are added by registered shops; content still pending.", te: "యాప్‌లోనే చిన్న వీడియోలు చూడండి. నమోదైన షాపులు జోడిస్తాయి; కంటెంట్ ఇంకా రావాలి." } },
       { title: { en: "Patient education", te: "రోగుల అవగాహన" }, desc: { en: "Share easy-to-read notes on conditions and medicines in Telugu and English.", te: "వ్యాధులు మరియు మందులపై సులభమైన గమనికలను తెలుగు మరియు ఇంగ్లీష్‌లో పంచుకోండి." } },
     ],

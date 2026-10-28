@@ -175,6 +175,66 @@ export type Database = {
         }
         Relationships: []
       }
+      care_profiles: {
+        Row: {
+          about: string | null
+          created_at: string
+          district: string
+          emergency: boolean
+          id: string
+          insurance_desk: string | null
+          kind: string
+          lab_pickup: string | null
+          name: string
+          owner_id: string
+          phone: string | null
+          published: boolean
+          specialty: string | null
+          timings: string | null
+          town: string
+          updated_at: string
+          verification_status: string
+        }
+        Insert: {
+          about?: string | null
+          created_at?: string
+          district: string
+          emergency?: boolean
+          id?: string
+          insurance_desk?: string | null
+          kind: string
+          lab_pickup?: string | null
+          name: string
+          owner_id?: string
+          phone?: string | null
+          published?: boolean
+          specialty?: string | null
+          timings?: string | null
+          town: string
+          updated_at?: string
+          verification_status?: string
+        }
+        Update: {
+          about?: string | null
+          created_at?: string
+          district?: string
+          emergency?: boolean
+          id?: string
+          insurance_desk?: string | null
+          kind?: string
+          lab_pickup?: string | null
+          name?: string
+          owner_id?: string
+          phone?: string | null
+          published?: boolean
+          specialty?: string | null
+          timings?: string | null
+          town?: string
+          updated_at?: string
+          verification_status?: string
+        }
+        Relationships: []
+      }
       distributor_chemist_links: {
         Row: {
           chemist_id: string
@@ -820,6 +880,66 @@ export type Database = {
           },
         ]
       }
+      stock_movements: {
+        Row: {
+          business_id: string
+          created_at: string
+          created_by: string
+          entry_id: string
+          id: string
+          invoice_ref: string | null
+          kind: string
+          moved_on: string
+          party: string | null
+          qty: number
+          qty_after: number
+          rate: number | null
+        }
+        Insert: {
+          business_id: string
+          created_at?: string
+          created_by: string
+          entry_id: string
+          id?: string
+          invoice_ref?: string | null
+          kind: string
+          moved_on?: string
+          party?: string | null
+          qty: number
+          qty_after: number
+          rate?: number | null
+        }
+        Update: {
+          business_id?: string
+          created_at?: string
+          created_by?: string
+          entry_id?: string
+          id?: string
+          invoice_ref?: string | null
+          kind?: string
+          moved_on?: string
+          party?: string | null
+          qty?: number
+          qty_after?: number
+          rate?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "stock_movements_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stock_movements_entry_id_fkey"
+            columns: ["entry_id"]
+            isOneToOne: false
+            referencedRelation: "shop_stock_entries"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       stock_uploads: {
         Row: {
           distributor_id: string
@@ -1194,6 +1314,18 @@ export type Database = {
           p_reference: string
         }
         Returns: string
+      }
+      record_stock_movement: {
+        Args: {
+          p_entry: string
+          p_invoice: string
+          p_kind: string
+          p_on: string
+          p_party: string
+          p_qty: number
+          p_rate: number
+        }
+        Returns: number
       }
       remove_business_member: {
         Args: { p_business: string; p_user: string }
