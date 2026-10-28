@@ -1,0 +1,365 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState, type FormEvent } from "react";
+import { SiteShell } from "@/components/site-shell";
+import { supabase } from "@/integrations/supabase/client";
+import { useLang } from "@/lib/i18n";
+import {
+  answerStatus, isShopCode, lineErrText, linkStatusText, orUi, rpcErrText, statusText, validateLines, type Line, type LineErr,
+} from "@/lib/orders";
+
+export const Route = createFileRoute("/_authenticated/orders")({
+  head: () => ({
+    meta: [
+      { title: "Orders — Rx Fingertip" },
+      { name: "description", content: "Chemists send orders to linked distributors; distributors confirm or mark short supply." },
+      { property: "og:title", content: "Orders — Rx Fingertip" },
+      { property: "og:description", content: "Chemist to distributor ordering for linked shops." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
+  component: OrdersPage,
+});
+
+type Shop = { business_id: string; role: string; businesses: { legal_name: string; kind: string } | null };
+type LinkRow = { link_id: string; partner_id: string; partner_name: string; status: string; i_am: string };
+type Order = {
+  id: string; chemist_id: string; distributor_id: string; status: string; note: string | null; created_at: string;
+  order_items: { id: string; product_name: string; requested_qty: number; confirmed_qty: number | null }[];
+};
+
+function errMsg(t: (x: { en: string; te: string }) => string, e: unknown, fallback: { en: string; te: string }) {
+  const m = (e as { message?: string })?.message ?? "";
+  const k = Object.keys(rpcErrText).find((key) => m.includes(key));
+  return t(k ? rpcErrText[k] : fallback);
+}
+
+function OrdersPage() {
+  const { t } = useLang();
+  const shops = useQuery({
+    queryKey: ["my-shops-kind"],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("business_members").select("business_id, role, businesses(legal_name, kind)");
+      if (error) throw error;
+      return (data ?? []) as Shop[];
+    },
+  });
+  const [picked, setPicked] = useState<string | null>(null);
+  if (shops.isLoading) return <SiteShell><p className="p-8">…</p></SiteShell>;
+  if (shops.error) return <SiteShell><p role="alert" className="p-8 text-destructive">{t(orUi.loadFailed)}</p></SiteShell>;
+  const list = shops.data!.filter((s) => s.businesses?.kind === "chemist" || s.businesses?.kind === "distributor");
+  const cur = list.find((s) => s.business_id === picked) ?? list[0];
+  return (
+    <SiteShell>
+      <div className="mx-auto max-w-2xl space-y-5 px-4 py-6">
+        <h1 className="text-3xl font-bold text-primary">{t(orUi.title)}</h1>
+        {!cur ? (
+          <p role="status" className="rounded-xl border-2 border-accent bg-accent/15 p-4">{shops.data!.length ? t(orUi.wrongKind) : t(orUi.noShop)}</p>
+        ) : (
+          <>
+            {list.length > 1 ? (
+              <select aria-label="Shop" value={cur.business_id} onChange={(e) => setPicked(e.target.value)} className="min-h-12 w-full rounded-lg border-2 border-input bg-background px-3 font-semibold">
+                {list.map((s) => <option key={s.business_id} value={s.business_id}>{s.businesses?.legal_name}</option>)}
+              </select>
+            ) : (
+              <p className="text-lg font-semibold">{cur.businesses?.legal_name}</p>
+            )}
+            {cur.businesses?.kind === "chemist"
+              ? <ChemistView key={cur.business_id} shop={cur} />
+              : <DistributorView key={cur.business_id} shop={cur} />}
+            <p className="rounded-lg bg-muted p-3 text-sm text-muted-foreground">{t(orUi.billLater)}</p>
+          </>
+        )}
+      </div>
+    </SiteShell>
+  );
+}
+
+function useLinks(biz: string) {
+  return useQuery({
+    queryKey: ["trade-links", biz],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("list_trade_links", { p_business: biz });
+      if (error) throw error;
+      return (data ?? []) as LinkRow[];
+    },
+  });
+}
+function useOrders(biz: string, side: "chemist_id" | "distributor_id") {
+  return useQuery({
+    queryKey: ["orders", biz],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("orders")
+        .select("id, chemist_id, distributor_id, status, note, created_at, order_items(id, product_name, requested_qty, confirmed_qty)")
+        .eq(side, biz).order("created_at", { ascending: false }).limit(200);
+      if (error) throw error;
+      return (data ?? []) as Order[];
+    },
+  });
+}
+
+const card = "rounded-xl border bg-card p-4 space-y-3";
+const btn = "min-h-12 rounded-lg bg-primary px-4 font-bold text-primary-foreground disabled:opacity-60";
+const input = "min-h-12 w-full rounded-lg border-2 border-input bg-background px-3";
+
+function Pill({ s, map }: { s: string; map: Record<string, { en: string; te: string }> }) {
+  const { t } = useLang();
+  const tone = s === "accepted" || s === "active" ? "bg-primary text-primary-foreground" : s === "submitted" || s === "pending" || s === "part_fulfilled" ? "bg-accent text-accent-foreground" : "bg-muted text-muted-foreground";
+  return <span className={`inline-block shrink-0 rounded-full px-2.5 py-0.5 text-xs font-bold ${tone}`}>{map[s] ? t(map[s]) : s}</span>;
+}
+
+function ChemistView({ shop }: { shop: Shop }) {
+  const { t } = useLang();
+  const qc = useQueryClient();
+  const biz = shop.business_id;
+  const links = useLinks(biz);
+  const orders = useOrders(biz, "chemist_id");
+  const active = (links.data ?? []).filter((l) => l.status === "active");
+  const names = Object.fromEntries((links.data ?? []).map((l) => [l.partner_id, l.partner_name]));
+  const isAdmin = shop.role === "owner" || shop.role === "admin";
+
+  const [code, setCode] = useState("");
+  const [linkMsg, setLinkMsg] = useState<string | null>(null);
+  const linkM = useMutation({
+    mutationFn: async () => {
+      const { error } = await supabase.rpc("request_trade_link", { p_chemist: biz, p_distributor: code.trim() });
+      if (error) throw error;
+    },
+    onSuccess: () => { setCode(""); setLinkMsg(t(orUi.requestSent)); qc.invalidateQueries({ queryKey: ["trade-links", biz] }); },
+    onError: (e) => setLinkMsg(errMsg(t, e, orUi.sendFailed)),
+  });
+
+  return (
+    <div className="space-y-5">
+      <NewOrder biz={biz} active={active} />
+      <section className={card} aria-labelledby="sent-h">
+        <h2 id="sent-h" className="text-xl font-bold text-primary">{t(orUi.sentOrders)}</h2>
+        {orders.error && <p role="alert" className="text-destructive">{t(orUi.loadFailed)}</p>}
+        {orders.data?.length === 0 && <p>{t(orUi.noOrders)}</p>}
+        <ul className="space-y-3">
+          {orders.data?.map((o) => (
+            <li key={o.id} className="rounded-lg border p-3">
+              <div className="flex items-start justify-between gap-2">
+                <p className="font-semibold">{t(orUi.to)}: {names[o.distributor_id] ?? "—"}</p>
+                <Pill s={o.status} map={statusText} />
+              </div>
+              <p className="text-xs text-muted-foreground">{new Date(o.created_at).toLocaleString()}</p>
+              <ul className="mt-2 space-y-1 text-sm">
+                {o.order_items.map((i) => (
+                  <li key={i.id} className="flex justify-between gap-2">
+                    <span>{i.product_name}</span>
+                    <span className="shrink-0 font-semibold">{Number(i.requested_qty)}{i.confirmed_qty !== null && <> → {Number(i.confirmed_qty)}</>}</span>
+                  </li>
+                ))}
+              </ul>
+              {o.note && <p className="mt-1 text-sm italic">{o.note}</p>}
+            </li>
+          ))}
+        </ul>
+      </section>
+      <section className={card} aria-labelledby="dist-h">
+        <h2 id="dist-h" className="text-xl font-bold text-primary">{t(orUi.distributors)}</h2>
+        {links.data?.length === 0 && <p>{t(orUi.noLinks)}</p>}
+        <ul className="space-y-2">
+          {links.data?.map((l) => (
+            <li key={l.link_id} className="flex items-center justify-between gap-2"><span className="font-semibold">{l.partner_name}</span><Pill s={l.status} map={linkStatusText} /></li>
+          ))}
+        </ul>
+        {isAdmin && (
+          <form className="space-y-2" onSubmit={(e) => { e.preventDefault(); setLinkMsg(null); if (!isShopCode(code)) { setLinkMsg(t(orUi.badCode)); return; } linkM.mutate(); }}>
+            <label className="block font-semibold" htmlFor="dcode">{t(orUi.addDist)}</label>
+            <p className="text-sm text-muted-foreground">{t(orUi.codeLabel)}</p>
+            <input id="dcode" value={code} onChange={(e) => setCode(e.target.value)} className={input} autoComplete="off" />
+            <button className={btn} disabled={linkM.isPending}>{t(orUi.sendRequest)}</button>
+            {linkMsg && <p role="status" className="font-semibold">{linkMsg}</p>}
+          </form>
+        )}
+      </section>
+    </div>
+  );
+}
+
+function NewOrder({ biz, active }: { biz: string; active: LinkRow[] }) {
+  const { t } = useLang();
+  const qc = useQueryClient();
+  const [dist, setDist] = useState("");
+  const [lines, setLines] = useState<Line[]>([{ product_name: "", qty: "" }]);
+  const [note, setNote] = useState("");
+  const [errs, setErrs] = useState<Record<number, LineErr>>({});
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [reqId, setReqId] = useState(() => crypto.randomUUID());
+  const distId = dist || active[0]?.partner_id || "";
+  const stock = useQuery({
+    queryKey: ["dist-stock-names", distId],
+    enabled: !!distId,
+    queryFn: async () => {
+      const { data } = await supabase.from("distributor_stock").select("source_product_name").eq("distributor_id", distId).limit(1000);
+      return [...new Set((data ?? []).map((r) => r.source_product_name))];
+    },
+  });
+  const m = useMutation({
+    mutationFn: async (items: { product_name: string; qty: number }[]) => {
+      const { error } = await supabase.rpc("submit_order", { p_chemist: biz, p_distributor: distId, p_request: reqId, p_note: note, p_items: items });
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      setMsg({ ok: true, text: t(orUi.sent) });
+      setLines([{ product_name: "", qty: "" }]); setNote(""); setReqId(crypto.randomUUID());
+      qc.invalidateQueries({ queryKey: ["orders", biz] });
+    },
+    onError: (e) => setMsg({ ok: false, text: errMsg(t, e, orUi.sendFailed) }),
+  });
+  const submit = (e: FormEvent) => {
+    e.preventDefault(); setMsg(null);
+    const v = validateLines(lines);
+    if (!v.ok) { setErrs(v.errors); if (v.empty && !Object.keys(v.errors).length) setMsg({ ok: false, text: t(orUi.needItem) }); return; }
+    setErrs({}); m.mutate(v.items);
+  };
+  const set = (i: number, k: keyof Line, val: string) => setLines((ls) => ls.map((l, j) => (j === i ? { ...l, [k]: val } : l)));
+
+  return (
+    <section className={card} aria-labelledby="new-h">
+      <h2 id="new-h" className="text-xl font-bold text-primary">{t(orUi.newOrder)}</h2>
+      {active.length === 0 ? (
+        <p role="status" className="rounded-lg border-2 border-accent bg-accent/15 p-3">{t(orUi.needLink)}</p>
+      ) : (
+        <form onSubmit={submit} className="space-y-3" noValidate>
+          <label className="block space-y-1">
+            <span className="font-semibold">{t(orUi.pickDist)}</span>
+            <select value={distId} onChange={(e) => setDist(e.target.value)} className={input}>
+              {active.map((l) => <option key={l.partner_id} value={l.partner_id}>{l.partner_name}</option>)}
+            </select>
+          </label>
+          <p className="text-sm text-muted-foreground">{t(orUi.stockHint)}</p>
+          <datalist id="dist-stock">{stock.data?.map((n) => <option key={n} value={n} />)}</datalist>
+          {lines.map((l, i) => (
+            <div key={i} className="space-y-1">
+              <div className="flex gap-2">
+                <input aria-label={t(orUi.medicine)} placeholder={t(orUi.medicine)} list="dist-stock" value={l.product_name} onChange={(e) => set(i, "product_name", e.target.value)} className={input} />
+                <input aria-label={t(orUi.qty)} placeholder={t(orUi.qty)} inputMode="decimal" value={l.qty} onChange={(e) => set(i, "qty", e.target.value)} className={`${input} w-24 shrink-0`} />
+              </div>
+              <div className="flex items-center justify-between">
+                {errs[i] ? <p role="alert" className="text-sm font-semibold text-destructive">{t(lineErrText[errs[i]])}</p> : <span />}
+                {lines.length > 1 && <button type="button" onClick={() => setLines((ls) => ls.filter((_, j) => j !== i))} className="min-h-11 px-2 text-sm underline">{t(orUi.removeLine)}</button>}
+              </div>
+            </div>
+          ))}
+          <button type="button" onClick={() => setLines((ls) => [...ls, { product_name: "", qty: "" }])} className="min-h-12 w-full rounded-lg border-2 border-primary font-bold text-primary">{t(orUi.addLine)}</button>
+          <label className="block space-y-1">
+            <span className="font-semibold">{t(orUi.note)}</span>
+            <textarea value={note} maxLength={500} onChange={(e) => setNote(e.target.value)} className={`${input} py-2`} rows={2} />
+          </label>
+          <button className={`${btn} w-full`} disabled={m.isPending}>{m.isPending ? t(orUi.sending) : t(orUi.submit)}</button>
+          {msg && <p role={msg.ok ? "status" : "alert"} className={`font-semibold ${msg.ok ? "text-primary" : "text-destructive"}`}>{msg.text}</p>}
+        </form>
+      )}
+    </section>
+  );
+}
+
+function DistributorView({ shop }: { shop: Shop }) {
+  const { t } = useLang();
+  const qc = useQueryClient();
+  const biz = shop.business_id;
+  const links = useLinks(biz);
+  const orders = useOrders(biz, "distributor_id");
+  const names = Object.fromEntries((links.data ?? []).map((l) => [l.partner_id, l.partner_name]));
+  const isAdmin = shop.role === "owner" || shop.role === "admin";
+  const [copied, setCopied] = useState(false);
+  const respond = useMutation({
+    mutationFn: async (v: { link: string; accept: boolean }) => {
+      const { error } = await supabase.rpc("respond_trade_link", { p_link: v.link, p_accept: v.accept });
+      if (error) throw error;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["trade-links", biz] }),
+  });
+  return (
+    <div className="space-y-5">
+      <section className={card} aria-labelledby="inbox-h">
+        <h2 id="inbox-h" className="text-xl font-bold text-primary">{t(orUi.inbox)}</h2>
+        {orders.error && <p role="alert" className="text-destructive">{t(orUi.loadFailed)}</p>}
+        {orders.data?.length === 0 && <p>{t(orUi.noOrders)}</p>}
+        <ul className="space-y-3">
+          {orders.data?.map((o) => <IncomingOrder key={o.id} o={o} from={names[o.chemist_id] ?? "—"} biz={biz} />)}
+        </ul>
+      </section>
+      <section className={card} aria-labelledby="chem-h">
+        <h2 id="chem-h" className="text-xl font-bold text-primary">{t(orUi.chemists)}</h2>
+        <div className="rounded-lg bg-muted p-3">
+          <p className="text-sm">{t(orUi.myCode)}</p>
+          <p className="break-all font-mono text-sm font-semibold">{biz}</p>
+          <button type="button" className="mt-2 min-h-11 rounded-lg border-2 border-primary px-3 text-sm font-bold text-primary"
+            onClick={async () => { await navigator.clipboard?.writeText(biz).catch(() => {}); setCopied(true); }}>
+            {copied ? t(orUi.copied) : t(orUi.copy)}
+          </button>
+        </div>
+        {links.data?.length === 0 && <p>{t(orUi.noLinks)}</p>}
+        <ul className="space-y-2">
+          {links.data?.map((l) => (
+            <li key={l.link_id} className="space-y-2 rounded-lg border p-3">
+              <div className="flex items-center justify-between gap-2"><span className="font-semibold">{l.partner_name}</span><Pill s={l.status} map={linkStatusText} /></div>
+              {l.status === "pending" && isAdmin && (
+                <div className="flex gap-2">
+                  <button className={btn} disabled={respond.isPending} onClick={() => respond.mutate({ link: l.link_id, accept: true })}>{t(orUi.accept)}</button>
+                  <button className="min-h-12 rounded-lg border-2 border-input px-4 font-bold" disabled={respond.isPending} onClick={() => respond.mutate({ link: l.link_id, accept: false })}>{t(orUi.decline)}</button>
+                </div>
+              )}
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
+  );
+}
+
+function IncomingOrder({ o, from, biz }: { o: Order; from: string; biz: string }) {
+  const { t } = useLang();
+  const qc = useQueryClient();
+  const [qty, setQty] = useState<Record<string, string>>(() => Object.fromEntries(o.order_items.map((i) => [i.id, String(Number(i.requested_qty))])));
+  const [err, setErr] = useState<string | null>(null);
+  const open = o.status === "submitted";
+  const parsed = o.order_items.map((i) => ({ id: i.id, requested: Number(i.requested_qty), confirmed: Number(qty[i.id]) }));
+  const valid = parsed.every((p) => qty[p.id]?.trim() !== "" && Number.isFinite(p.confirmed) && p.confirmed >= 0 && p.confirmed <= p.requested);
+  const m = useMutation({
+    mutationFn: async (reject: boolean) => {
+      const { error } = await supabase.rpc("respond_order", { p_order: o.id, p_reject: reject, p_items: parsed.map((p) => ({ id: p.id, confirmed_qty: p.confirmed })) });
+      if (error) throw error;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["orders", biz] }),
+    onError: (e) => setErr(errMsg(t, e, orUi.sendFailed)),
+  });
+  return (
+    <li className="rounded-lg border p-3">
+      <div className="flex items-start justify-between gap-2">
+        <p className="font-semibold">{t(orUi.from)}: {from}</p>
+        <Pill s={o.status} map={statusText} />
+      </div>
+      <p className="text-xs text-muted-foreground">{new Date(o.created_at).toLocaleString()}</p>
+      {o.note && <p className="mt-1 text-sm italic">{o.note}</p>}
+      <ul className="mt-2 space-y-2">
+        {o.order_items.map((i) => (
+          <li key={i.id} className="flex items-center justify-between gap-2 text-sm">
+            <span>{i.product_name} <span className="text-muted-foreground">({t(orUi.requested)} {Number(i.requested_qty)})</span></span>
+            {open ? (
+              <input aria-label={`${t(orUi.confirmed)} ${i.product_name}`} inputMode="decimal" value={qty[i.id]} onChange={(e) => setQty((q) => ({ ...q, [i.id]: e.target.value }))} className="min-h-11 w-20 shrink-0 rounded-lg border-2 border-input bg-background px-2" />
+            ) : (
+              <span className="shrink-0 font-semibold">{t(orUi.confirmed)} {i.confirmed_qty === null ? "—" : Number(i.confirmed_qty)}</span>
+            )}
+          </li>
+        ))}
+      </ul>
+      {open && (
+        <div className="mt-3 space-y-2">
+          {valid && <p className="text-sm">{t(orUi.willBe)}: <b>{t(statusText[answerStatus(parsed)])}</b></p>}
+          {!valid && <p role="alert" className="text-sm font-semibold text-destructive">{t(rpcErrText.bad_qty)}</p>}
+          <div className="flex flex-wrap gap-2">
+            <button className={btn} disabled={!valid || m.isPending} onClick={() => { setErr(null); m.mutate(false); }}>{t(orUi.confirmAll)}</button>
+            <button className="min-h-12 rounded-lg border-2 border-input px-4 font-bold" disabled={m.isPending} onClick={() => { setErr(null); m.mutate(true); }}>{t(orUi.rejectAll)}</button>
+          </div>
+          {err && <p role="alert" className="font-semibold text-destructive">{err}</p>}
+        </div>
+      )}
+    </li>
+  );
+}
