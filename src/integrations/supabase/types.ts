@@ -837,13 +837,46 @@ export type Database = {
           user_id: string
         }[]
       }
+      list_trade_links: {
+        Args: { p_business: string }
+        Returns: {
+          created_at: string
+          i_am: string
+          link_id: string
+          partner_id: string
+          partner_name: string
+          status: string
+        }[]
+      }
       member_role: { Args: { p_business: string }; Returns: string }
       remove_business_member: {
         Args: { p_business: string; p_user: string }
         Returns: string
       }
+      request_trade_link: {
+        Args: { p_chemist: string; p_distributor: string }
+        Returns: string
+      }
+      respond_order: {
+        Args: { p_items: Json; p_order: string; p_reject: boolean }
+        Returns: string
+      }
+      respond_trade_link: {
+        Args: { p_accept: boolean; p_link: string }
+        Returns: string
+      }
       set_business_member_role: {
         Args: { p_business: string; p_role: string; p_user: string }
+        Returns: string
+      }
+      submit_order: {
+        Args: {
+          p_chemist: string
+          p_distributor: string
+          p_items: Json
+          p_note: string
+          p_request: string
+        }
         Returns: string
       }
     }
