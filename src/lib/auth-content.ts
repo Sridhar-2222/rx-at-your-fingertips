@@ -97,7 +97,7 @@ export function roleText(role: string): L {
 }
 
 /** Only private in-app pages may be a post-sign-in destination (no external or arbitrary URLs). */
-export const PRIVATE_PATHS = ["/pharmacy", "/shop-stock", "/orders", "/welcome", "/shortages", "/stock-import", "/my-health"] as const;
+export const PRIVATE_PATHS = ["/pharmacy", "/shop-stock", "/orders", "/welcome", "/shortages", "/stock-import", "/my-health", "/learn"] as const;
 export type PrivatePath = (typeof PRIVATE_PATHS)[number];
 export function safeNext(v: unknown): PrivatePath | undefined {
   return typeof v === "string" && (PRIVATE_PATHS as readonly string[]).includes(v) ? (v as PrivatePath) : undefined;
