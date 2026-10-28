@@ -19,3 +19,27 @@ test("shop code must be a full id", () => {
   expect(isShopCode("abc")).toBe(false);
   expect(isShopCode(" 3f1c2a4e-1111-4222-8333-444455556666 ")).toBe(true);
 });
+import { billPath, checkBillFile, ledger, validateBill, validatePayment } from "./orders";
+test("bill total = amount before tax + GST; bad amounts refused", () => {
+  expect(validateBill({ bill_number: " B-1 ", subtotal: "100", tax: "12" })).toEqual({ ok: true, bill_number: "B-1", subtotal: 100, tax: 12, total: 112 });
+  expect(validateBill({ bill_number: "B", subtotal: "-1", tax: "0" })).toEqual({ ok: false, field: "subtotal" });
+  expect(validateBill({ bill_number: "", subtotal: "1", tax: "0" })).toEqual({ ok: false, field: "bill_number" });
+});
+test("bill file: PDF or photo under 10 MB, stored under distributor/order", () => {
+  expect(checkBillFile({ type: "application/pdf", size: 1000 })).toBeNull();
+  expect(checkBillFile({ type: "text/plain", size: 10 })).toBe("type");
+  expect(checkBillFile({ type: "image/jpeg", size: 11 * 1024 * 1024 })).toBe("size");
+  expect(billPath("d", "o", "application/pdf", "x")).toBe("d/o/x.pdf");
+});
+test("payment must be above 0, not in the future, known method", () => {
+  const base = { amount: "50", paid_on: "2026-10-28", method: "upi", reference: "", note: "" };
+  expect(validatePayment(base, "2026-10-28")).toEqual({ ok: true, amount: 50 });
+  expect(validatePayment({ ...base, amount: "0" }, "2026-10-28")).toEqual({ ok: false, field: "amount" });
+  expect(validatePayment({ ...base, paid_on: "2026-11-05" }, "2026-10-28")).toEqual({ ok: false, field: "paid_on" });
+  expect(validatePayment({ ...base, method: "crypto" }, "2026-10-28")).toEqual({ ok: false, field: "method" });
+});
+test("ledger balance = bills − payments with running balance", () => {
+  const l = ledger([{ issued_at: "2026-10-01T10:00:00Z", grand_total: 112, bill_number: "B-1" }], [{ paid_on: "2026-10-05", amount: 50, method: "upi" }]);
+  expect([l.billed, l.paid, l.balance]).toEqual([112, 50, 62]);
+  expect(l.rows.map((r) => r.balance)).toEqual([112, 62]);
+});
