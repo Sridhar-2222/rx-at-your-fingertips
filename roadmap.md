@@ -4,7 +4,7 @@
 - [x] Read-only inspection of existing tables, policies, buckets, functions, migrations
 - [x] Landing page, role pages, Pharmacy Stock info pages, six dashboard previews
 - [ ] Milestone 1: Telugu-first sign-in, profiles, Mega Pharmacy set-up, staff page, access tests — in progress
-- [ ] Milestone 1 owner: make the first owner account Mega's owner — needs owner email after sign-up
+- [x] Milestone 1 owner: fingertrip2027@gmail.com is Mega's owner (signed-in owner check still to be done by the owner in the preview)
 - [ ] M2 shop stock entry with photos (no AI) — needs approval
 - [ ] M3 photo reading with human verification — needs AI approval
 - [ ] M4 weekly checks, M5 shortage ordering, M6 bills/returns/ledger, M7 pilot cut-over
