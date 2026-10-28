@@ -13,3 +13,25 @@
 - [ ] Phone OTP sign-in — needs SMS provider
 - [x] Login-free entry: public home/roles/info open without sign-in; sign-in asked only on private pages (tested 28 Oct)
 - [ ] Full build (owner-authorised 28 Oct): 1 chemist photos, checking status, expiry list, weekly counts DONE; label reading waits on AI cost approval. 2 chemist→distributor linking + orders + confirm/short supply DONE (tested). Bill file upload + party ledger with payments DONE (tested). Next: distributor Excel import (needs sample file), GST bill generation (needs GST rules); 3 patient QR/search/refill/vault; 4 hospital directory; 5 doctor profile/education
+
+## Completion matrix (28 Oct, package A–F run)
+| Feature | Route | Status |
+|---|---|---|
+| Shop stock + front/back photos, review/verify, search | /shop-stock | WORKING, TESTED |
+| Expiry buckets, weekly bin counts | /shop-stock | WORKING, TESTED |
+| Shortage list → order to linked distributor | /shortages | WORKING, TESTED |
+| Distributor product lookup (linked stock) | /shortages | WORKING, TESTED |
+| Orders, confirm/short supply | /orders | WORKING, TESTED |
+| Bill file upload, party ledger, payments | /orders | WORKING, TESTED |
+| Distributor CSV/XLSX import, mapping, dedupe, template | /stock-import | WORKING, TESTED (CSV in browser; XLSX parser wired, not browser-tested) |
+| Patient refill reminders | /my-health | WORKING, TESTED |
+| Patient prescription/report vault (consent, view, delete) | /my-health | WORKING, TESTED |
+| Hospital directory (473 public listings, all unverified) | /directory | WORKING, TESTED |
+| Label reading (OCR) | — | BLOCKED: AI cost approval |
+| Purchase invoice entry, daily sales/counter calc, closing-stock reconciliation, non-moving alerts | — | NOT STARTED |
+| Returns / delivery confirmation, GST bill generation | — | BLOCKED: GST rules |
+| Patient medicine search | — | BLOCKED: verified catalogue (master_products empty) |
+| Patient QR join / pre-order to chemist | — | NOT STARTED |
+| Hospital self-managed profile + verification | — | NOT STARTED (verification process undecided) |
+| Doctor directory/profile/education | — | NOT STARTED (no source data) |
+| WhatsApp utility | — | OFF until approved |

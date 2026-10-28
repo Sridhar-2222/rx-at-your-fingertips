@@ -504,6 +504,72 @@ export type Database = {
           },
         ]
       }
+      patient_medicines: {
+        Row: {
+          created_at: string
+          dose: string | null
+          every_days: number
+          id: string
+          last_refill: string
+          name: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          dose?: string | null
+          every_days?: number
+          id?: string
+          last_refill?: string
+          name: string
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          dose?: string | null
+          every_days?: number
+          id?: string
+          last_refill?: string
+          name?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      patient_records: {
+        Row: {
+          consent_at: string
+          created_at: string
+          file_path: string
+          id: string
+          kind: string
+          record_date: string | null
+          title: string
+          user_id: string
+        }
+        Insert: {
+          consent_at: string
+          created_at?: string
+          file_path: string
+          id?: string
+          kind?: string
+          record_date?: string | null
+          title: string
+          user_id?: string
+        }
+        Update: {
+          consent_at?: string
+          created_at?: string
+          file_path?: string
+          id?: string
+          kind?: string
+          record_date?: string | null
+          title?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           account_type: string | null
@@ -604,6 +670,50 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "shop_stock_entries_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      shortage_items: {
+        Row: {
+          business_id: string
+          created_at: string
+          created_by: string
+          id: string
+          note: string | null
+          product_name: string
+          qty: number
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          business_id: string
+          created_at?: string
+          created_by?: string
+          id?: string
+          note?: string | null
+          product_name: string
+          qty?: number
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          business_id?: string
+          created_at?: string
+          created_by?: string
+          id?: string
+          note?: string | null
+          product_name?: string
+          qty?: number
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shortage_items_business_id_fkey"
             columns: ["business_id"]
             isOneToOne: false
             referencedRelation: "businesses"
@@ -876,6 +986,15 @@ export type Database = {
       }
       create_my_workspace: {
         Args: { p_kind: string; p_name: string }
+        Returns: string
+      }
+      import_distributor_stock: {
+        Args: {
+          p_distributor: string
+          p_file_name: string
+          p_rows: Json
+          p_sha: string
+        }
         Returns: string
       }
       is_active_trade_link: {

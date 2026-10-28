@@ -1,0 +1,189 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState, type FormEvent } from "react";
+import { SiteShell } from "@/components/site-shell";
+import { supabase } from "@/integrations/supabase/client";
+import { useLang } from "@/lib/i18n";
+import { mUi } from "@/lib/modules";
+import { ShopPicker, useMyShops } from "@/hooks/use-my-shops";
+
+export const Route = createFileRoute("/_authenticated/shortages")({
+  head: () => ({
+    meta: [
+      { title: "Shortage list — Rx Fingertip" },
+      { name: "description", content: "Note medicines running out and send them to a linked distributor as an order." },
+      { property: "og:title", content: "Shortage list — Rx Fingertip" },
+      { property: "og:description", content: "Chemist shortage list to order." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
+  component: ShortagesPage,
+});
+
+type Item = { id: string; product_name: string; qty: number; note: string | null; status: string };
+const input = "min-h-12 w-full min-w-0 rounded-lg border-2 border-input bg-background px-3";
+
+function ShortagesPage() {
+  const { t } = useLang();
+  const shops = useMyShops();
+  const [picked, setPicked] = useState<string | null>(null);
+  const list = (shops.data ?? []).filter((s) => s.businesses?.kind === "chemist");
+  const biz = picked ?? list[0]?.business_id;
+  return (
+    <SiteShell>
+      <div className="mx-auto max-w-2xl space-y-5 px-4 py-6">
+        <h1 className="text-3xl font-bold text-primary">{t(mUi.shortTitle)}</h1>
+        <p>{t(mUi.shortIntro)}</p>
+        {shops.isLoading ? <p>…</p> : shops.error ? <p role="alert" className="text-destructive">{t(mUi.loadFailed)}</p> : !biz ? (
+          <p role="status" className="rounded-xl border-2 border-accent bg-accent/15 p-4">{t(mUi.noShop)}</p>
+        ) : (
+          <>
+            <ShopPicker list={list} value={biz} onChange={setPicked} />
+            <Shortages key={biz} biz={biz} />
+            <Lookup biz={biz} />
+          </>
+        )}
+      </div>
+    </SiteShell>
+  );
+}
+
+function Shortages({ biz }: { biz: string }) {
+  const { t } = useLang();
+  const qc = useQueryClient();
+  const [name, setName] = useState(""); const [qty, setQty] = useState("1"); const [note, setNote] = useState("");
+  const [err, setErr] = useState<string | null>(null); const [msg, setMsg] = useState<string | null>(null);
+  const [dist, setDist] = useState("");
+  const items = useQuery({
+    queryKey: ["shortages", biz],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("shortage_items").select("id, product_name, qty, note, status").eq("business_id", biz).order("created_at", { ascending: false }).limit(500);
+      if (error) throw error;
+      return data as Item[];
+    },
+  });
+  const links = useQuery({
+    queryKey: ["links", biz],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("list_trade_links", { p_business: biz });
+      if (error) throw error;
+      return (data ?? []).filter((l) => l.status === "active" && l.i_am === "chemist");
+    },
+  });
+  const add = useMutation({
+    mutationFn: async () => {
+      const q = Number(qty);
+      if (!name.trim() || !Number.isFinite(q) || q <= 0) throw new Error("invalid");
+      const { data: u } = await supabase.auth.getUser();
+      const { error } = await supabase.from("shortage_items").insert({ business_id: biz, product_name: name.trim(), qty: q, note: note.trim() || null, created_by: u.user!.id });
+      if (error) throw error;
+    },
+    onSuccess: () => { setName(""); setQty("1"); setNote(""); setErr(null); qc.invalidateQueries({ queryKey: ["shortages", biz] }); },
+    onError: () => setErr(t(mUi.saveFailed)),
+  });
+  const setStatus = useMutation({
+    mutationFn: async ({ ids, status }: { ids: string[]; status: string }) => {
+      const { error } = await supabase.from("shortage_items").update({ status }).in("id", ids);
+      if (error) throw error;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["shortages", biz] }),
+  });
+  const openItems = (items.data ?? []).filter((i) => i.status === "open");
+  const send = useMutation({
+    mutationFn: async () => {
+      const d = dist || links.data?.[0]?.partner_id;
+      if (!d || !openItems.length) throw new Error("invalid");
+      const { error } = await supabase.rpc("submit_order", {
+        p_chemist: biz, p_distributor: d, p_request: crypto.randomUUID(), p_note: "",
+        p_items: openItems.slice(0, 100).map((i) => ({ product_name: i.product_name, qty: i.qty })),
+      });
+      if (error) throw error;
+      await setStatus.mutateAsync({ ids: openItems.slice(0, 100).map((i) => i.id), status: "ordered" });
+    },
+    onSuccess: () => { setMsg(t(mUi.orderSent)); qc.invalidateQueries({ queryKey: ["orders"] }); },
+    onError: () => setErr(t(mUi.saveFailed)),
+  });
+  const submit = (e: FormEvent) => { e.preventDefault(); add.mutate(); };
+  const label = (s: string) => t(s === "open" ? mUi.open : s === "ordered" ? mUi.ordered : mUi.done);
+  return (
+    <section className="space-y-4">
+      <form onSubmit={submit} className="space-y-3 rounded-2xl border-2 bg-card p-4">
+        <label className="block font-semibold">{t(mUi.medicine)}<input value={name} onChange={(e) => setName(e.target.value)} maxLength={200} required className={input} /></label>
+        <div className="grid grid-cols-2 gap-2">
+          <label className="block min-w-0 font-semibold">{t(mUi.qty)}<input value={qty} onChange={(e) => setQty(e.target.value)} inputMode="decimal" className={input} /></label>
+          <label className="block min-w-0 font-semibold">{t(mUi.note)}<input value={note} onChange={(e) => setNote(e.target.value)} maxLength={300} className={input} /></label>
+        </div>
+        {err && <p role="alert" className="text-destructive">{err}</p>}
+        <button disabled={add.isPending} className="min-h-12 w-full rounded-xl bg-primary font-bold text-primary-foreground">{t(mUi.add)}</button>
+      </form>
+
+      {items.error && <p role="alert" className="text-destructive">{t(mUi.loadFailed)}</p>}
+      {items.data?.length === 0 && <p>{t(mUi.empty)}</p>}
+      <ul className="space-y-2">
+        {items.data?.map((i) => (
+          <li key={i.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border bg-card p-3">
+            <span className="min-w-0 break-words"><b>{i.product_name}</b> × {i.qty}{i.note ? ` — ${i.note}` : ""}</span>
+            <span className="flex items-center gap-2">
+              <span className="rounded-full bg-secondary px-2 py-0.5 text-xs font-bold">{label(i.status)}</span>
+              {i.status !== "done" && <button type="button" onClick={() => setStatus.mutate({ ids: [i.id], status: "done" })} className="min-h-11 rounded-lg border-2 border-primary px-3 text-sm font-semibold text-primary">{t(mUi.markDone)}</button>}
+            </span>
+          </li>
+        ))}
+      </ul>
+
+      <div className="space-y-2 rounded-2xl border-2 border-accent p-4">
+        {links.data?.length === 0 ? (
+          <p>{t(mUi.noLinks)} <Link to="/orders" className="font-semibold text-primary underline">→</Link></p>
+        ) : (
+          <>
+            <label className="block font-semibold">{t(mUi.pickDistributor)}
+              <select value={dist || links.data?.[0]?.partner_id || ""} onChange={(e) => setDist(e.target.value)} className={input}>
+                {links.data?.map((l) => <option key={l.partner_id} value={l.partner_id}>{l.partner_name}</option>)}
+              </select>
+            </label>
+            <button type="button" disabled={!openItems.length || send.isPending} onClick={() => { setMsg(null); send.mutate(); }} className="min-h-12 w-full rounded-xl bg-accent font-bold text-accent-foreground disabled:opacity-50">
+              {t(mUi.sendOrder)} ({openItems.length})
+            </button>
+          </>
+        )}
+        {msg && <p role="status" className="font-semibold">{msg} <Link to="/orders" className="text-primary underline">→</Link></p>}
+      </div>
+    </section>
+  );
+}
+
+function Lookup({ biz }: { biz: string }) {
+  const { t } = useLang();
+  const [q, setQ] = useState("");
+  const res = useQuery({
+    queryKey: ["dist-stock", biz, q],
+    enabled: q.trim().length >= 2,
+    queryFn: async () => {
+      const { data, error } = await supabase.from("distributor_stock").select("id, distributor_id, source_product_name, batch, expiry_date, quantity, mrp, distributor_rate")
+        .ilike("source_product_name", `%${q.trim().replace(/[%_]/g, "")}%`).limit(30);
+      if (error) throw error;
+      return data;
+    },
+  });
+  const names = useQuery({
+    queryKey: ["links", biz, "names"],
+    queryFn: async () => Object.fromEntries(((await supabase.rpc("list_trade_links", { p_business: biz })).data ?? []).map((l) => [l.partner_id, l.partner_name])),
+  });
+  return (
+    <section className="space-y-2">
+      <h2 className="text-xl font-bold text-primary">{t(mUi.lookup)}</h2>
+      <p className="text-sm text-muted-foreground">{t(mUi.lookupHint)}</p>
+      <input type="search" value={q} onChange={(e) => setQ(e.target.value)} aria-label={t(mUi.lookup)} className={input} />
+      {res.data?.length === 0 && <p>{t(mUi.empty)}</p>}
+      <ul className="space-y-2">
+        {res.data?.map((s) => (
+          <li key={s.id} className="rounded-xl border bg-card p-3 text-sm">
+            <b>{s.source_product_name}</b> — {names.data?.[s.distributor_id] ?? ""}
+            <div className="text-muted-foreground">{[s.batch, s.expiry_date, `Qty ${s.quantity}`, s.mrp != null && `MRP ${s.mrp}`, s.distributor_rate != null && `Rate ${s.distributor_rate}`].filter(Boolean).join(" · ")}</div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
