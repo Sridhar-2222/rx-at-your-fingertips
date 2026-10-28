@@ -38,13 +38,13 @@ export const authUi = {
   profile: p("My details", "నా వివరాలు"),
 };
 
-export const roleLabel: Record<string, { en: string; te: string }> = {
+export const roleLabel = {
   owner: p("Owner", "యజమాని"),
   admin: p("Admin", "అడ్మిన్"),
   staff: p("Staff", "సిబ్బంది"),
 };
 
-export const errorText: Record<string, { en: string; te: string }> = {
+export const errorText = {
   not_allowed: p("You are not allowed to do this.", "మీకు ఈ అనుమతి లేదు."),
   user_not_found: p("No account with this email. Ask them to sign up first.", "ఈ ఈమెయిల్‌తో ఖాతా లేదు. ముందు ఖాతా తెరవమని చెప్పండి."),
   already_member: p("This person is already in the pharmacy.", "ఈ వ్యక్తి ఇప్పటికే ఫార్మసీలో ఉన్నారు."),
@@ -53,7 +53,12 @@ export const errorText: Record<string, { en: string; te: string }> = {
   generic: p("Something went wrong. Please try again.", "ఏదో తప్పు జరిగింది. మళ్లీ ప్రయత్నించండి."),
 };
 
-export function errorKey(message: string | undefined): string {
+type L = { en: string; te: string };
+export type ErrorKey = keyof typeof errorText;
+export function errorKey(message: string | undefined): ErrorKey {
   if (!message) return "generic";
-  return Object.keys(errorText).find((k) => message.includes(k)) ?? "generic";
+  return ((Object.keys(errorText) as ErrorKey[]).find((k) => message.includes(k)) ?? "generic");
+}
+export function roleText(role: string): L {
+  return (roleLabel as Record<string, L>)[role] ?? roleLabel.staff;
 }

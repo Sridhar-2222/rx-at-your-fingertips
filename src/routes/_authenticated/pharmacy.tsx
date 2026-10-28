@@ -4,7 +4,7 @@ import { useState, type FormEvent } from "react";
 import { SiteShell } from "@/components/site-shell";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/lib/i18n";
-import { authUi, errorKey, errorText, roleLabel } from "@/lib/auth-content";
+import { authUi, errorKey, errorText, roleLabel, roleText, type ErrorKey } from "@/lib/auth-content";
 
 export const Route = createFileRoute("/_authenticated/pharmacy")({
   head: () => ({
@@ -54,7 +54,7 @@ function PharmacyPage() {
             <section key={m.business_id} className="space-y-4 rounded-xl border bg-card p-4">
               <div>
                 <h2 className="text-2xl font-bold text-primary">{m.businesses?.legal_name}</h2>
-                <p>{t(authUi.yourRole)}: <strong>{t(roleLabel[m.role] ?? roleLabel.staff)}</strong></p>
+                <p>{t(authUi.yourRole)}: <strong>{t(roleText(m.role))}</strong></p>
               </div>
               <StaffList businessId={m.business_id} myRole={m.role} myId={user.id} />
               <p className="rounded-lg bg-secondary p-3 text-sm">{t(authUi.nextBody)}</p>
@@ -101,7 +101,7 @@ function StaffList({ businessId, myRole, myId }: { businessId: string; myRole: s
   });
   const [email, setEmail] = useState("");
   const [role, setRole] = useState<"staff" | "admin">("staff");
-  const [err, setErr] = useState<string | null>(null);
+  const [err, setErr] = useState<ErrorKey | null>(null);
   const run = useMutation({
     mutationFn: async (fn: () => PromiseLike<{ error: { message: string } | null }>) => {
       const { error } = await fn();
@@ -119,7 +119,7 @@ function StaffList({ businessId, myRole, myId }: { businessId: string; myRole: s
           <li key={s.user_id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3">
             <div className="min-w-0">
               <p className="font-semibold">{s.full_name || s.email}</p>
-              <p className="break-all text-sm text-muted-foreground">{s.email} · {t(roleLabel[s.role] ?? roleLabel.staff)}</p>
+              <p className="break-all text-sm text-muted-foreground">{s.email} · {t(roleText(s.role))}</p>
             </div>
             {isManager && s.role !== "owner" && s.user_id !== myId && (
               <div className="flex gap-2">
@@ -153,7 +153,7 @@ function StaffList({ businessId, myRole, myId }: { businessId: string; myRole: s
           </div>
         </form>
       )}
-      {err && <p role="alert" className="text-sm font-semibold text-destructive">{t(errorText[err] ?? errorText.generic)}</p>}
+      {err && <p role="alert" className="text-sm font-semibold text-destructive">{t(errorText[err])}</p>}
     </div>
   );
 }
