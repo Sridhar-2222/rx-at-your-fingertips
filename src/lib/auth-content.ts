@@ -21,7 +21,7 @@ export const authUi = {
   wait: p("Please wait…", "దయచేసి ఆగండి…"),
   pilotNote: p("Pilot sign-in uses email. Mobile OTP is coming soon.", "పైలట్‌లో ఈమెయిల్‌తో లాగిన్. మొబైల్ OTP త్వరలో."),
   waitingTitle: p("Waiting for Mega Pharmacy admin", "మెగా ఫార్మసీ అడ్మిన్ కోసం వేచి ఉంది"),
-  waitingBody: p("Your account is ready. Ask the Mega Pharmacy owner or admin to add your email:", "మీ ఖాతా సిద్ధం. మీ ఈమెయిల్‌ను చేర్చమని మెగా ఫార్మసీ యజమాని లేదా అడ్మిన్‌ను అడగండి:"),
+  waitingBody: p("To join an existing pharmacy (e.g. Mega Pharmacy), ask its owner or admin to add this email:", "ఉన్న ఫార్మసీలో (ఉదా. మెగా ఫార్మసీ) చేరడానికి, ఈ ఈమెయిల్ చేర్చమని దాని యజమాని లేదా అడ్మిన్‌ను అడగండి:"),
   yourRole: p("Your role", "మీ పాత్ర"),
   staffTitle: p("Staff", "సిబ్బంది"),
   addStaff: p("Add person (they must sign up first)", "వ్యక్తిని చేర్చండి (ముందు వారు ఖాతా తెరవాలి)"),

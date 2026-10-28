@@ -11,3 +11,12 @@ test("server refusals map to friendly messages", () => {
   expect(errorKey("user_not_found")).toBe("user_not_found");
   expect(errorKey("weird")).toBe("generic");
 });
+
+import { ACCOUNT_TYPES, workspaceKind } from "./auth-content";
+test("all five client types can register", () => {
+  expect([...ACCOUNT_TYPES].sort()).toEqual(["chemist", "distributor", "doctor", "hospital", "patient"]);
+});
+test("patients get no business workspace; doctors get a clinic", () => {
+  expect(workspaceKind.patient).toBeNull();
+  expect(workspaceKind.doctor).toBe("clinic");
+});
