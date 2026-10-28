@@ -39,6 +39,16 @@ No chemist or distributor feature is working yet. Everything visible is a previe
 - Signed-in area only; Mega Pharmacy as one `businesses` row, staff added through `business_members` with roles owner / admin / staff.
 - Done when: two test logins show only Mega's space, and someone outside Mega sees nothing.
 
+**M1 build steps (approved next)**
+1. Add Milestone 1 to the roadmap, then make Telugu the default language, saved on the device.
+2. Sign-in page in Telugu and English: email and password, sign up, forgot password and a reset-password page. The header shows whether you are signed in and has a sign-out button.
+3. A signed-in area with a "My pharmacy" page. Before you're added to a pharmacy it shows "Waiting for Mega Pharmacy admin".
+4. Additive database change, with your approval at the approval card: a `profiles` table (name, phone, preferred language; each person sees and edits only their own). Create Mega Pharmacy as one `businesses` row (kind 'chemist'), using the existing `business_members` for owner/admin/staff. Add a narrow rule so an owner or admin can add and remove staff. Existing rows are not touched.
+5. Owner/admin "Staff" page: add a person who already signed up by email, change their role, or remove them. Every change is written to the existing `audit_logs`.
+6. Tests: a direct request from a non-member returns no Mega rows; staff cannot add members; an admin can. Also a browser test with two real test logins.
+- Sai Stock, AI in the Racks and their databases are not touched.
+- I need the first owner's email, so I can make that account Mega's owner after they sign up.
+
 **M2. Shop stock entry with photos (no AI yet)**
 - New table `shop_stock_entries`: shop, bin, product name, company, pack, batch, expiry, MRP, qty, front/back photo, review status (draft / needs checking / verified), entered by, verified by.
 - Private photo bucket per shop; photos open only through short-lived links.
