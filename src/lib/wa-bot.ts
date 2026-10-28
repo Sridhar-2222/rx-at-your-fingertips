@@ -34,27 +34,29 @@ export async function verifySignature(rawBody: string, header: string | null, ap
 export type Inbound = { id: string; from: string; text: string; kind: string; phoneNumberId: string | null };
 export type StatusEv = { id: string; status: string; at: string | null; error: string | null };
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Raw = any;
 export function parsePayload(p: unknown): { messages: Inbound[]; statuses: StatusEv[] } {
   const messages: Inbound[] = []; const statuses: StatusEv[] = [];
-  const entries = (p as { entry?: unknown[] })?.entry;
+  const entries: Raw[] = (p as Raw)?.entry;
   if (!Array.isArray(entries)) return { messages, statuses };
   for (const e of entries) {
-    for (const ch of ((e as { changes?: unknown[] }).changes ?? [])) {
-      const v = (ch as { value?: Record<string, unknown> }).value ?? {};
-      const pid = ((v.metadata as { phone_number_id?: string })?.phone_number_id) ?? null;
-      for (const m of (v.messages as Record<string, unknown>[] | undefined) ?? []) {
-        if (typeof m.id !== "string" || typeof m.from !== "string" || !/^\d{6,15}$/.test(m.from)) continue;
+    for (const ch of (Array.isArray(e?.changes) ? e.changes : []) as Raw[]) {
+      const v: Raw = ch?.value ?? {};
+      const pid: string | null = typeof v.metadata?.phone_number_id === "string" ? v.metadata.phone_number_id : null;
+      for (const m of (Array.isArray(v.messages) ? v.messages : []) as Raw[]) {
+        if (typeof m?.id !== "string" || typeof m.from !== "string" || !/^\d{6,15}$/.test(m.from)) continue;
         const kind = String(m.type ?? "unknown");
-        const text = kind === "text" ? String((m.text as { body?: string })?.body ?? "")
-          : kind === "interactive" ? String(((m.interactive as Record<string, { id?: string }>)?.button_reply?.id) ?? ((m.interactive as Record<string, { id?: string }>)?.list_reply?.id) ?? "")
-          : kind === "button" ? String((m.button as { payload?: string })?.payload ?? "") : "";
+        const text = kind === "text" ? String(m.text?.body ?? "")
+          : kind === "interactive" ? String(m.interactive?.button_reply?.id ?? m.interactive?.list_reply?.id ?? "")
+          : kind === "button" ? String(m.button?.payload ?? "") : "";
         messages.push({ id: m.id, from: m.from, text: text.slice(0, 500), kind, phoneNumberId: pid });
       }
-      for (const s of (v.statuses as Record<string, unknown>[] | undefined) ?? []) {
-        if (typeof s.id !== "string") continue;
-        const errs = s.errors as { code?: number; title?: string }[] | undefined;
+      for (const s of (Array.isArray(v.statuses) ? v.statuses : []) as Raw[]) {
+        if (typeof s?.id !== "string") continue;
+        const err: Raw = Array.isArray(s.errors) ? s.errors[0] : null;
         const ts = Number(s.timestamp);
-        statuses.push({ id: s.id, status: String(s.status ?? ""), at: Number.isFinite(ts) && ts > 0 ? new Date(ts * 1000).toISOString() : null, error: errs?.length ? `${errs[0].code ?? ""} ${errs[0].title ?? ""}`.trim() : null });
+        statuses.push({ id: s.id, status: String(s.status ?? ""), at: Number.isFinite(ts) && ts > 0 ? new Date(ts * 1000).toISOString() : null, error: err ? `${err.code ?? ""} ${err.title ?? ""}`.trim() : null });
       }
     }
   }
