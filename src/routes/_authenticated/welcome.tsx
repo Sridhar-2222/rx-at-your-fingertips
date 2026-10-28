@@ -46,7 +46,7 @@ function Welcome() {
         const { error } = await supabase.rpc("create_my_workspace", { p_kind: kind, p_name: name });
         if (error) throw new Error(error.message);
       }
-      await qc.invalidateQueries({ queryKey: ["mine"] });
+      qc.removeQueries({ queryKey: ["mine"] });
       navigate({ to: "/pharmacy" });
     } catch (x) {
       setErr(errorKey(x instanceof Error ? x.message : ""));
