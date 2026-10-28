@@ -1,5 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { SiteShell } from "@/components/site-shell";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/lib/i18n";
@@ -22,6 +23,7 @@ export const Route = createFileRoute("/_authenticated/welcome")({
 function Welcome() {
   const { t } = useLang();
   const navigate = useNavigate();
+  const qc = useQueryClient();
   const [type, setType] = useState<AccountType | null>(null);
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
@@ -44,6 +46,7 @@ function Welcome() {
         const { error } = await supabase.rpc("create_my_workspace", { p_kind: kind, p_name: name });
         if (error) throw new Error(error.message);
       }
+      await qc.invalidateQueries({ queryKey: ["mine"] });
       navigate({ to: "/pharmacy" });
     } catch (x) {
       setErr(errorKey(x instanceof Error ? x.message : ""));
