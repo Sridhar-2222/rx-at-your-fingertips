@@ -69,7 +69,7 @@ function Importer({ biz }: { biz: string }) {
     try {
       const buf = await f.arrayBuffer();
       let rows: unknown[][];
-      if (/\.xlsx$/i.test(f.name)) { const { default: readXlsx } = await import("read-excel-file"); rows = (await readXlsx(f)) as unknown[][]; }
+      if (/\.xlsx$/i.test(f.name)) { const { default: readXlsx } = await import("read-excel-file/browser"); rows = (await readXlsx(f)) as unknown[][]; }
       else rows = parseCsv(new TextDecoder().decode(buf));
       if (rows.length < 2) throw new Error("empty");
       setFile({ name: f.name, sha: await sha256Hex(buf), rows });

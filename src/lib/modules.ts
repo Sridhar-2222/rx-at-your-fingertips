@@ -136,13 +136,13 @@ export function parseExpiry(v: unknown): string | null | "bad" {
   if (v instanceof Date && !isNaN(v.getTime())) return `${v.getUTCFullYear()}-${pad(v.getUTCMonth() + 1)}-${pad(v.getUTCDate())}`;
   const s = String(v).trim().toUpperCase();
   const fy = (y: string) => (y.length === 2 ? 2000 + Number(y) : Number(y));
-  let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+  let m: RegExpMatchArray | null = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
   let y: number, mo: number, d: number;
-  if (m) { y = +m[1]; mo = +m[2]; d = +m[3]; }
-  else if ((m = s.match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{2}|\d{4})$/))) { d = +m[1]; mo = +m[2]; y = fy(m[3]); }
-  else if ((m = s.match(/^(\d{1,2})[/.-](\d{2}|\d{4})$/))) { mo = +m[1]; y = fy(m[2]); d = lastDay(y, mo); }
+  if (m) { y = +m[1]!; mo = +m[2]!; d = +m[3]!; }
+  else if ((m = s.match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{2}|\d{4})$/))) { d = +m[1]!; mo = +m[2]!; y = fy(m[3]!); }
+  else if ((m = s.match(/^(\d{1,2})[/.-](\d{2}|\d{4})$/))) { mo = +m[1]!; y = fy(m[2]!); d = lastDay(y, mo); }
   else if ((m = s.match(/^([A-Z]{3})[A-Z]*[\s/.-]?(\d{2}|\d{4})$/))) {
-    mo = ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"].indexOf(m[1]) + 1; y = fy(m[2]); d = mo ? lastDay(y, mo) : 0;
+    mo = ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"].indexOf(m[1]!) + 1; y = fy(m[2]!); d = mo ? lastDay(y, mo) : 0;
   } else return "bad";
   if (mo < 1 || mo > 12 || d < 1 || d > lastDay(y, mo) || y < 2000 || y > 2100) return "bad";
   return `${y}-${pad(mo)}-${pad(d)}`;
@@ -160,16 +160,16 @@ const num = (v: unknown): number | null | "bad" => {
 export function buildImport(rows: unknown[][], map: Partial<Record<ImportField, number>>, headerRow = true) {
   const ok = new Map<string, ImportRow>(); const problems: RowProblem[] = []; let merged = 0;
   const get = (r: unknown[], f: ImportField) => (map[f] === undefined ? null : r[map[f]!]);
-  rows.slice(headerRow ? 1 : 0).forEach((r, i) => {
+  rows.slice(headerRow ? 1 : 0).forEach((r, i): void => {
     const line = i + (headerRow ? 2 : 1);
     const name = String(get(r, "name") ?? "").trim().slice(0, 200);
-    if (!name) return problems.push({ line, reason: "no_name" });
+    if (!name) { problems.push({ line, reason: "no_name" }); return; }
     const qty = num(get(r, "qty"));
-    if (qty === null || qty === "bad") return problems.push({ line, reason: "bad_qty" });
+    if (qty === null || qty === "bad") { problems.push({ line, reason: "bad_qty" }); return; }
     const ex = parseExpiry(get(r, "expiry"));
-    if (ex === "bad") return problems.push({ line, reason: "bad_expiry" });
+    if (ex === "bad") { problems.push({ line, reason: "bad_expiry" }); return; }
     const mrp = num(get(r, "mrp")), rate = num(get(r, "rate")), gst = num(get(r, "gst"));
-    if (mrp === "bad" || rate === "bad" || gst === "bad" || (gst !== null && gst > 28)) return problems.push({ line, reason: "bad_number" });
+    if (mrp === "bad" || rate === "bad" || gst === "bad" || (gst !== null && gst > 28)) { problems.push({ line, reason: "bad_number" }); return; }
     const batch = String(get(r, "batch") ?? "").trim().slice(0, 60);
     const key = `${name.toLowerCase()}|${batch.toLowerCase()}`;
     const prev = ok.get(key);
