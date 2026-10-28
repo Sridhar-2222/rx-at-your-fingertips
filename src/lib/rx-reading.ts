@@ -14,7 +14,7 @@ export type CandidateLine = {
   frequency: string | null;
   duration: string | null;
   field_confidence: Partial<Record<RxField, number>>;
-  evidence: { page?: number; box?: [number, number, number, number]; unreadable?: RxField[]; script?: Script };
+  evidence: { page?: number; box?: [number, number, number, number] | undefined; unreadable?: RxField[]; script?: Script };
   source: "manual" | "ocr";
 };
 
@@ -129,15 +129,16 @@ export function canConfirmLine(l: { medicine_name: string | null }): boolean {
 // ---------- image quality guidance (deterministic, runs on the phone) ----------
 export type Quality = { brightness: number; sharpness: number; issues: ("dark" | "bright" | "blurry" | "sideways" | "small")[] };
 /** gray: 0..255 per pixel, row-major. */
-export function assessQuality(gray: ArrayLike<number>, w: number, h: number): Quality {
+export function assessQuality(g0: ArrayLike<number>, w: number, h: number): Quality {
+  const gray = Array.from(g0) as number[] & { [k: number]: number };
   let sum = 0;
-  for (let i = 0; i < gray.length; i++) sum += gray[i];
+  for (let i = 0; i < gray.length; i++) sum += gray[i]!;
   const brightness = sum / Math.max(1, gray.length);
   // variance of Laplacian = sharpness
   let n = 0, m = 0, m2 = 0;
   for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
     const i = y * w + x;
-    const v = 4 * gray[i] - gray[i - 1] - gray[i + 1] - gray[i - w] - gray[i + w];
+    const v = 4 * gray[i]! - gray[i - 1]! - gray[i + 1]! - gray[i - w]! - gray[i + w]!;
     n++; const d = v - m; m += d / n; m2 += d * (v - m);
   }
   const sharpness = n > 1 ? m2 / (n - 1) : 0;
@@ -156,7 +157,7 @@ export function rxFileOk(f: { type: string; size: number }) {
   return RX_MIME.includes(f.type) && f.size > 0 && f.size <= 10 * 1024 * 1024;
 }
 export function rxPath(scope: { businessId: string | null; userId: string }, rxId: string, page: number, mime: string) {
-  const ext = mime === "application/pdf" ? "pdf" : mime.split("/")[1].replace("jpeg", "jpg");
+  const ext = mime === "application/pdf" ? "pdf" : (mime.split("/")[1] ?? "bin").replace("jpeg", "jpg");
   return `${scope.businessId ? `b/${scope.businessId}` : `u/${scope.userId}`}/${rxId}/${page}.${ext}`;
 }
 /** One fingerprint for the whole upload (order-sensitive), used to block duplicate uploads. */
