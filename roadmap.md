@@ -10,3 +10,5 @@
 - [ ] Later: ordering flow, GST billing, party accounts/payments, stock upload
 - [ ] Design: dark teal #073b4c main, yellow #f2b705 accent, mobile-first 380px, large tap targets
 - [ ] Label anything not connected as DEMO / Coming soon; WhatsApp only via wa.me share links
+- [x] Sai Stock Phase 1: Pharmacy Stock section (/stock, /stock/status, /stock/checklist), info only, no DB access
+- [ ] Sai Stock later stages — blocked: source Supabase export, Google Sheet access, owner schema approval, staff logins

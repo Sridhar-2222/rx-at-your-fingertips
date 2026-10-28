@@ -15,6 +15,9 @@ import { Route as ContactRouteImport } from './routes/contact'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as RolesRoleRouteImport } from './routes/roles.$role'
+import { Route as StockIndexRouteImport } from './routes/stock.index'
+import { Route as StockChecklistRouteImport } from './routes/stock.checklist'
+import { Route as StockStatusRouteImport } from './routes/stock.status'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -46,6 +49,21 @@ const RolesRoleRoute = RolesRoleRouteImport.update({
   path: '/roles/$role',
   getParentRoute: () => rootRouteImport,
 } as any)
+const StockIndexRoute = StockIndexRouteImport.update({
+  id: '/stock/',
+  path: '/stock/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StockChecklistRoute = StockChecklistRouteImport.update({
+  id: '/stock/checklist',
+  path: '/stock/checklist',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StockStatusRoute = StockStatusRouteImport.update({
+  id: '/stock/status',
+  path: '/stock/status',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -54,6 +72,9 @@ export interface FileRoutesByFullPath {
   '/privacy': typeof PrivacyRoute
   '/terms': typeof TermsRoute
   '/roles/$role': typeof RolesRoleRoute
+  '/stock/checklist': typeof StockChecklistRoute
+  '/stock/status': typeof StockStatusRoute
+  '/stock/': typeof StockIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -62,6 +83,9 @@ export interface FileRoutesByTo {
   '/privacy': typeof PrivacyRoute
   '/terms': typeof TermsRoute
   '/roles/$role': typeof RolesRoleRoute
+  '/stock/checklist': typeof StockChecklistRoute
+  '/stock/status': typeof StockStatusRoute
+  '/stock': typeof StockIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -71,13 +95,33 @@ export interface FileRoutesById {
   '/privacy': typeof PrivacyRoute
   '/terms': typeof TermsRoute
   '/roles/$role': typeof RolesRoleRoute
+  '/stock/checklist': typeof StockChecklistRoute
+  '/stock/status': typeof StockStatusRoute
+  '/stock/': typeof StockIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/about' | '/contact' | '/privacy' | '/terms' | '/roles/$role'
+    | '/'
+    | '/about'
+    | '/contact'
+    | '/privacy'
+    | '/terms'
+    | '/roles/$role'
+    | '/stock/checklist'
+    | '/stock/status'
+    | '/stock/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/about' | '/contact' | '/privacy' | '/terms' | '/roles/$role'
+  to:
+    | '/'
+    | '/about'
+    | '/contact'
+    | '/privacy'
+    | '/terms'
+    | '/roles/$role'
+    | '/stock/checklist'
+    | '/stock/status'
+    | '/stock'
   id:
     | '__root__'
     | '/'
@@ -86,6 +130,9 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/terms'
     | '/roles/$role'
+    | '/stock/checklist'
+    | '/stock/status'
+    | '/stock/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -95,6 +142,9 @@ export interface RootRouteChildren {
   PrivacyRoute: typeof PrivacyRoute
   TermsRoute: typeof TermsRoute
   RolesRoleRoute: typeof RolesRoleRoute
+  StockChecklistRoute: typeof StockChecklistRoute
+  StockStatusRoute: typeof StockStatusRoute
+  StockIndexRoute: typeof StockIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -141,6 +191,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RolesRoleRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/stock/': {
+      id: '/stock/'
+      path: '/stock'
+      fullPath: '/stock/'
+      preLoaderRoute: typeof StockIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/stock/checklist': {
+      id: '/stock/checklist'
+      path: '/stock/checklist'
+      fullPath: '/stock/checklist'
+      preLoaderRoute: typeof StockChecklistRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/stock/status': {
+      id: '/stock/status'
+      path: '/stock/status'
+      fullPath: '/stock/status'
+      preLoaderRoute: typeof StockStatusRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -151,6 +222,9 @@ const rootRouteChildren: RootRouteChildren = {
   PrivacyRoute: PrivacyRoute,
   TermsRoute: TermsRoute,
   RolesRoleRoute: RolesRoleRoute,
+  StockChecklistRoute: StockChecklistRoute,
+  StockStatusRoute: StockStatusRoute,
+  StockIndexRoute: StockIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
