@@ -1,72 +1,80 @@
-# Plan: move 4SAI Sai Stock into Rx Fingertip (phased, nothing cut over yet)
+# Plan: Rx Fingertip as the single app, Mega Pharmacy pilot
 
-Status: planning only. Nothing is built, copied, or switched off. AppSheet, the 4SAI-SHOP33 Google Sheet, Drive photos and the Apps Script jobs keep running until the last gate passes.
+Status: audit and plan only. No code, database, or publish changes.
 
-## What I checked (read-only)
-- Sai Stock code snapshot: `docs/APPSHEET-STOCK-MODEL.md` (29-column contract), `docs/RUNBOOK.md` (status "NOT cut over", gates 1–6), `docs/sql/video-clips.sql` (owner-run only, never run).
-- Sai Stock uses its own Supabase (zpbpacxsmztxtgnvigto): `shops`, `members`, `invites`, `products`, `stock_items`, private bucket `shop-files`, helpers `in_shop()`, `is_shop_admin()`, `is_chief()`, plus `distributors`, `chemist_access`, and hospital `h_*` tables that must never be touched.
-- Rx Fingertip Supabase (fsftbvchnifshndssowe): `businesses`, `business_members`, `distributor_stock`, `stock_uploads`, `master_products`, orders/bills tables. All empty at last check. No storage buckets.
-- The OCR photo reader and Ask Fingertip are not built. No fake versions will be added.
+## Audit: what exists today
 
-## Decision needed: copy the data, or read it from the old database?
-- **Option A (recommended): one-way copy into Rx Fingertip.** Rx Fingertip becomes the main app with its own data, and the old database stays untouched as a backup. This needs one controlled export from the source.
-- **Option B: read the old database from the Rx Fingertip server.** No copy, but Rx Fingertip would depend on the old project and need a server-only key for it. It makes tenant isolation harder to prove. Only worth using for a short read-only check period.
-- Either way, the Rx Fingertip Supabase connection is never swapped to the old URL.
+**Backend connection**
+- Linked to your existing Supabase project, ref `fsftbvchnifshndssowe`. No Lovable Cloud. Secret values are not shown here.
+- The project has no migration files of its own. Existing tables were created outside this app.
+- No storage buckets exist, so there is nowhere to keep photos yet.
+- Server secrets present by name: AI key, WhatsApp keys, Supabase keys.
 
-## Phases and gates (each one needs your sign-off before the next starts)
+**Existing tables (empty at last check, unchanged)**
+- `businesses`, `business_members` (roles owner/admin/...), `distributor_chemist_links`
+- `master_products`, `distributor_stock`, `stock_uploads`
+- `orders`, `order_items`, `bills`
+- `audit_logs`, WhatsApp inbox/status/queue tables, `telangana_healthcare_directory`
+- Access rules exist: members see only their own business; chemists order only from linked distributors; bills can be read but not written from the app.
+- Missing for this plan: shop stock entries, photo records, weekly checks, returns, ledger/payments, a staff role per shop.
 
-**Phase 0: freeze facts (read-only)**
-- Export the Sheet "stock" tab (17 unique entry IDs, 2 missing Shop/Bin, 6 CHECK PHOTO) and the source `stock_items` (the "15 rows imported" claim is still unverified) as dated files, plus a list of photo files with size and hash.
-- Keep an independent backup outside both Supabase projects: Sheet copy, database dump and photo archive, owner-held.
-- Gate 0: row counts and hashes are recorded, and you confirm the backup opens.
+**App code**
+| Area | State |
+|---|---|
+| Landing page, 5 role pages, About/Contact/Privacy/Terms | Implemented, information only |
+| English/Telugu toggle | Implemented; English is the default, not Telugu |
+| Pharmacy Stock pages (/stock, status, checklist) | Placeholder, fixed text |
+| Six role dashboards (/dashboards) | Placeholder, fixed text |
+| Sign-in, profiles, role pick | Not built; no sign-in page and no protected area |
+| Any screen reading or writing the database | None |
+| Photo reading, stock entry, ordering, billing, returns, ledger | Not built |
 
-**Phase 1: new tables in Rx Fingertip (additive only, needs your approval)**
-- `shops` (id, business_id → businesses, code 'SHOP33' / 'MEGA', name).
-- `shop_staff` (shop_id, user_id, role staff|shop_admin). Roles stay in their own table.
-- `stock_entries`: 29 typed columns mapped as in the contract (entry_date, shop_id, bin_no, entered_by, product_name, company, pack_size, batch_no, expiry_date, mrp, qty, front_photo, back_photo, mfg_date, ai_status, ai_processed_at, ai_error, ingredient, review_status, ocr_retry_count, ocr_raw, review_notes, reviewed_by, reviewed_at), plus `source_entry_id` (unique), `source='appsheet:<id>'`, created_at and updated_at.
-- `stock_entry_source_rows` (entry_id, raw_cells jsonb with all 29 original cells exactly as exported, header_version, imported_at). Keeps the raw Photo, Source, Expiry Group, Review Status and OCR Error cells.
-- `photo_transfers` (entry_id, side, legacy_ref, new_path, size_bytes, sha256, verified_at).
-- `import_runs` (id, file_sha256, counts, status, run_by).
-- Private bucket `shop-files`, path `<shop_id>/stock/...`. Read and write only for that shop's staff; photos open only through short-lived signed links.
-- Access rules: staff see and edit only their shop's rows; no deletes, junk instead; the import tables can only be written by the server.
-- Existing tables are left unchanged.
+No chemist or distributor feature is working yet. Everything visible is a preview.
 
-**Phase 2: dry-run reconciliation**
-- Use the existing `reconcile-dry-run` logic with Sheet, source database and Rx Fingertip.
-- Flag missing rows, duplicates, orphans and changed fields. Never merge quantities or guess values. Quarantined rows (missing shop or bin, unknown shop, CHECK PHOTO) come in only as unreviewed drafts.
-- Gate 2: zero unexplained differences, and you sign off.
+## Prioritised milestones (each needs your sign-off)
 
-**Phase 3: import and photos**
-- Import with `import_runs` as the record, safe to re-run (unique source_entry_id).
-- Copy photos to `shop-files/<shop_id>/stock/legacy/<id>-<side>.jpg` without overwriting, check the hash, and only then update the photo path. Drive originals are never deleted.
-- Gate 3: every count and hash matches.
+**M1. First safe milestone: Telugu-first sign-in and Mega Pharmacy set-up**
+- Make Telugu the default language, with the choice remembered.
+- Email sign-in for the pilot (phone OTP later, once an SMS provider exists).
+- Signed-in area only; Mega Pharmacy as one `businesses` row, staff added through `business_members` with roles owner / admin / staff.
+- Done when: two test logins show only Mega's space, and someone outside Mega sees nothing.
 
-**Phase 4: app screens in Rx Fingertip (signed-in only)**
-- `/stock` (list, newest first), `/stock/add` (front photo required; a draft can be saved without the back photo), `/stock/$id` (detail and human verify), `/stock/check` (Needs checking), `/stock/expiry`, `/stock/reports`, `/stock/staff` (shop admin only).
-- Re-read and Ask Fingertip appear as "Coming soon" and send no requests.
-- Video clips stay out of scope for now.
+**M2. Shop stock entry with photos (no AI yet)**
+- New table `shop_stock_entries`: shop, bin, product name, company, pack, batch, expiry, MRP, qty, front/back photo, review status (draft / needs checking / verified), entered by, verified by.
+- Private photo bucket per shop; photos open only through short-lived links.
+- Phone screens: Add stock (camera, front photo required), List, Detail, Needs checking.
+- No deletes; mistakes are marked void.
 
-**Phase 5: isolation and pilot (Shop 33 and Mega)**
-- Direct requests with real staff logins, not just the app screens, must show that Shop 33 cannot read or change Mega rows or photos and Mega cannot reach Shop 33's, that someone outside a shop can update 0 rows, and that signed links expire.
-- One real two-photo entry per shop on a phone, plus tests for failed upload, lost connection, double tap and CHECK PHOTO sign-off.
+**M3. Photo reading with human verification**
+- Server reads the photo with the AI service and pre-fills brand, batch, expiry, MRP, each marked "suggested".
+- Staff must confirm or correct every field before it counts as stock. Nothing is saved as verified automatically.
+- If reading fails, the entry stays "needs checking"; no made-up values.
 
-**Phase 6: cutover**
-- Only after gates 0–5, and once Sales Slips and Ask Fingertip are resolved or you explicitly leave them out.
-- Freeze AppSheet edits, run a final dry run, then move staff over. Pause AppSheet; do not delete it.
-- Rollback: staff go back to AppSheet, which stays intact. Rows added in Rx Fingertip stay and are reconciled back by hand. Nothing is deleted.
+**M4. Weekly stock checks**
+- Weekly check list per bin; staff count and mark matched / short / extra / expired soon.
+- Expiry report (30/60/90 days).
 
-## Acceptance tests (kept in the project)
-- The header contract has exactly 29 columns in source order.
-- The raw-row helper keeps every cell byte-for-byte.
-- The mapper never rounds exact dates and never turns a staff name into a user ID.
-- Missing shop, bin, back photo, batch, expiry or MRP gives Needs checking.
-- The duplicate front-photo path is flagged, and quantities are not merged.
-- Re-importing the same file changes no rows.
-- Shop isolation is checked with direct requests for both shops.
+**M5. Shortage to distributor order**
+- Short items become a draft order; staff pick a linked distributor and send it using the existing `orders` / `order_items` tables.
+- Distributor sees the order, confirms or marks short supply.
 
-## Blocked, waiting on you
-- I cannot read the source Supabase (zpbpacxsmztxtgnvigto) from here. Live row counts, its schema, its access rules, the `shop-files` contents and the `products` table are all unverified. I need either an owner-run export (CSV plus a photo archive) or your choice of Option B with a server-only key added by you.
-- The Google Sheet needs a Google Sheets connection, read-only.
-- The real logins for Shop 33 and Mega staff, needed for the isolation tests.
-- The OpenAI key "Fingertip Assistant" has no saved copy, so the photo reader stays unbuilt.
-- Decisions: A or B, and whether `stock_entries` should link to the Rx Fingertip `businesses` table, as proposed.
+**M6. Invoice, returns and ledger**
+- Distributor bill uses existing `bills`; new tables for bill lines, returns (expiry/damage/wrong item) and payments.
+- Ledger per party: bills minus returns minus payments, from saved rows only.
+
+**M7. Pilot and cut-over for Mega**
+- Real staff test on phones; shop-isolation checks with direct requests; then Mega stops using AppSheet. AppSheet is paused, not deleted.
+
+## Blockers needing you
+1. Approval of new tables and the photo bucket (M1 role set-up, M2 onward).
+2. Sign-in choice: email for pilot is assumed; phone OTP needs an SMS provider.
+3. Real Mega Pharmacy staff emails and who is owner/admin.
+4. Approval to use the AI service on medicine photos, and the model's cost per photo.
+5. GST rules for bills and returns (rate+GST vs MRP-inclusive) from your accountant.
+6. Old Sai Stock data: an owner export if Mega's past records should come across.
+
+## Technical details
+- New tables get RLS using the existing `is_business_member` / `is_business_admin` helpers; migrations are additive only.
+- Server work via TanStack server functions with `requireSupabaseAuth`; add the client bearer middleware to `src/start.ts` (currently missing).
+- Protected pages under `_authenticated/`; feature statuses in content files switch to "working" only after access tests pass.
+- Tests per rule: tenant isolation, required fields cause "needs checking", ledger totals, no auto-verify of AI fields.
