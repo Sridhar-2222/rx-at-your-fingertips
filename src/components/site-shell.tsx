@@ -15,14 +15,17 @@ export function SiteShell({ children }: { children: ReactNode }) {
             <span aria-hidden className="grid h-9 w-9 place-items-center rounded-lg bg-accent text-accent-foreground">Rx</span>
             Rx Fingertip
           </Link>
-          <button
-            type="button"
-            onClick={toggle}
-            aria-label={t(ui.langAria)}
-            className="min-h-11 rounded-full border-2 border-accent px-4 text-sm font-semibold text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            {t(ui.langLabel)}
-          </button>
+          <div className="flex items-center gap-2">
+            <AccountButton />
+            <button
+              type="button"
+              onClick={toggle}
+              aria-label={t(ui.langAria)}
+              className="min-h-11 rounded-full border-2 border-accent px-4 text-sm font-semibold text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              {t(ui.langLabel)}
+            </button>
+          </div>
         </div>
       </header>
       <main className="flex-1">{children}</main>

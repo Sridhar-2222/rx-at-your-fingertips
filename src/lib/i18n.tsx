@@ -1,19 +1,31 @@
-import { createContext, useContext, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import type { Lang } from "./content";
 
+export const DEFAULT_LANG: Lang = "te";
+const KEY = "rxf-lang";
+
 const Ctx = createContext<{ lang: Lang; toggle: () => void; t: (s: { en: string; te: string }) => string }>({
-  lang: "en",
+  lang: DEFAULT_LANG,
   toggle: () => {},
-  t: (s) => s.en,
+  t: (s) => s[DEFAULT_LANG],
 });
 
 export function LangProvider({ children }: { children: ReactNode }) {
-  const [lang, setLang] = useState<Lang>("en");
-  return (
-    <Ctx.Provider value={{ lang, toggle: () => setLang((l) => (l === "en" ? "te" : "en")), t: (s) => s[lang] }}>
-      {children}
-    </Ctx.Provider>
-  );
+  const [lang, setLang] = useState<Lang>(DEFAULT_LANG);
+  useEffect(() => {
+    const saved = window.localStorage.getItem(KEY);
+    if (saved === "en" || saved === "te") setLang(saved);
+  }, []);
+  useEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
+  const toggle = () =>
+    setLang((l) => {
+      const next = l === "en" ? "te" : "en";
+      window.localStorage.setItem(KEY, next);
+      return next;
+    });
+  return <Ctx.Provider value={{ lang, toggle, t: (s) => s[lang] }}>{children}</Ctx.Provider>;
 }
 
 export const useLang = () => useContext(Ctx);
