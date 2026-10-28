@@ -7,6 +7,7 @@ import type { ReactNode } from "react";
 import { ui } from "@/lib/content";
 import { stockUi } from "@/lib/stock-content";
 import { dashUi } from "@/lib/dashboard-content";
+import { ssUi } from "@/lib/shop-stock";
 import { useLang } from "@/lib/i18n";
 
 export function SiteShell({ children }: { children: ReactNode }) {
@@ -38,6 +39,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
           <nav className="flex flex-wrap gap-2">
             {([
               ["/pharmacy", authUi.myPharmacy],
+              ["/shop-stock", ssUi.title],
               ["/dashboards", dashUi.navDash],
               ["/stock", stockUi.navStock],
               ["/about", ui.navAbout],

@@ -18,6 +18,7 @@ import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as AuthenticatedPharmacyRouteImport } from './routes/_authenticated/pharmacy'
+import { Route as AuthenticatedShopStockRouteImport } from './routes/_authenticated/shop-stock'
 import { Route as DashboardsIndexRouteImport } from './routes/dashboards.index'
 import { Route as DashboardsRoleRouteImport } from './routes/dashboards.$role'
 import { Route as RolesRoleRouteImport } from './routes/roles.$role'
@@ -69,6 +70,11 @@ const AuthenticatedPharmacyRoute = AuthenticatedPharmacyRouteImport.update({
   path: '/pharmacy',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedShopStockRoute = AuthenticatedShopStockRouteImport.update({
+  id: '/shop-stock',
+  path: '/shop-stock',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const DashboardsIndexRoute = DashboardsIndexRouteImport.update({
   id: '/dashboards/',
   path: '/dashboards/',
@@ -109,6 +115,7 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/terms': typeof TermsRoute
   '/pharmacy': typeof AuthenticatedPharmacyRoute
+  '/shop-stock': typeof AuthenticatedShopStockRoute
   '/dashboards/$role': typeof DashboardsRoleRoute
   '/roles/$role': typeof RolesRoleRoute
   '/stock/checklist': typeof StockChecklistRoute
@@ -125,6 +132,7 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/terms': typeof TermsRoute
   '/pharmacy': typeof AuthenticatedPharmacyRoute
+  '/shop-stock': typeof AuthenticatedShopStockRoute
   '/dashboards/$role': typeof DashboardsRoleRoute
   '/roles/$role': typeof RolesRoleRoute
   '/stock/checklist': typeof StockChecklistRoute
@@ -143,6 +151,7 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/terms': typeof TermsRoute
   '/_authenticated/pharmacy': typeof AuthenticatedPharmacyRoute
+  '/_authenticated/shop-stock': typeof AuthenticatedShopStockRoute
   '/dashboards/$role': typeof DashboardsRoleRoute
   '/roles/$role': typeof RolesRoleRoute
   '/stock/checklist': typeof StockChecklistRoute
@@ -161,6 +170,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/terms'
     | '/pharmacy'
+    | '/shop-stock'
     | '/dashboards/$role'
     | '/roles/$role'
     | '/stock/checklist'
@@ -177,6 +187,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/terms'
     | '/pharmacy'
+    | '/shop-stock'
     | '/dashboards/$role'
     | '/roles/$role'
     | '/stock/checklist'
@@ -194,6 +205,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/terms'
     | '/_authenticated/pharmacy'
+    | '/_authenticated/shop-stock'
     | '/dashboards/$role'
     | '/roles/$role'
     | '/stock/checklist'
@@ -284,6 +296,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPharmacyRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/shop-stock': {
+      id: '/_authenticated/shop-stock'
+      path: '/shop-stock'
+      fullPath: '/shop-stock'
+      preLoaderRoute: typeof AuthenticatedShopStockRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/dashboards/': {
       id: '/dashboards/'
       path: '/dashboards'
@@ -331,10 +350,12 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedPharmacyRoute: typeof AuthenticatedPharmacyRoute
+  AuthenticatedShopStockRoute: typeof AuthenticatedShopStockRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedPharmacyRoute: AuthenticatedPharmacyRoute,
+  AuthenticatedShopStockRoute: AuthenticatedShopStockRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
