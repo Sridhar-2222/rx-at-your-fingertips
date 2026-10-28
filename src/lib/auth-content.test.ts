@@ -20,3 +20,11 @@ test("patients get no business workspace; doctors get a clinic", () => {
   expect(workspaceKind.patient).toBeNull();
   expect(workspaceKind.doctor).toBe("clinic");
 });
+
+import { safeNext } from "./auth-content";
+test("after sign-in only private app pages are allowed as destination", () => {
+  expect(safeNext("/orders")).toBe("/orders");
+  expect(safeNext("https://evil.example")).toBeUndefined();
+  expect(safeNext("//evil.example")).toBeUndefined();
+  expect(safeNext("/")).toBeUndefined();
+});

@@ -1,11 +1,15 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 import { SiteShell } from "@/components/site-shell";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/lib/i18n";
-import { authUi } from "@/lib/auth-content";
+import { authUi, safeNext } from "@/lib/auth-content";
 
 export const Route = createFileRoute("/auth")({
+  validateSearch: (s: Record<string, unknown>): { next?: string } => {
+    const n = safeNext(s["next"]);
+    return n ? { next: n } : {};
+  },
   head: () => ({
     meta: [
       { title: "Sign in — Rx Fingertip" },
@@ -25,6 +29,8 @@ const input = "min-h-12 w-full rounded-lg border-2 border-input bg-background px
 function AuthPage() {
   const { t } = useLang();
   const navigate = useNavigate();
+  const { next } = Route.useSearch();
+  const dest = next ?? "/pharmacy";
   const [mode, setMode] = useState<Mode>("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -42,15 +48,15 @@ function AuthPage() {
       if (mode === "signin") {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
-        navigate({ to: "/pharmacy" });
+        navigate({ to: dest });
       } else if (mode === "signup") {
         const { data, error } = await supabase.auth.signUp({
           email,
           password,
-          options: { emailRedirectTo: window.location.origin + "/pharmacy", data: { full_name: name } },
+          options: { emailRedirectTo: window.location.origin + dest, data: { full_name: name } },
         });
         if (error) throw error;
-        if (data.session) navigate({ to: "/pharmacy" });
+        if (data.session) navigate({ to: dest });
         else setMsg(t(authUi.checkEmail));
       } else {
         const { error } = await supabase.auth.resetPasswordForEmail(email, {
@@ -71,6 +77,12 @@ function AuthPage() {
     <SiteShell>
       <div className="mx-auto max-w-sm space-y-5 px-4 py-8">
         <h1 className="text-3xl font-bold text-primary">{t(title)}</h1>
+        {next && (
+          <div role="status" className="space-y-2 rounded-lg border-2 border-accent bg-accent/15 p-3">
+            <p className="font-semibold">{t(authUi.privatePrompt)}</p>
+            <Link to="/" className="inline-flex min-h-11 items-center font-semibold text-primary underline">← {t(authUi.backHome)}</Link>
+          </div>
+        )}
         <p className="rounded-lg bg-secondary p-3 text-sm">{t(authUi.pilotNote)}</p>
         <form onSubmit={submit} className="space-y-4">
           {mode === "signup" && (
