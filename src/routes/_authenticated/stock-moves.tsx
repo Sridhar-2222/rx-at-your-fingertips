@@ -123,7 +123,7 @@ function Moves({ biz }: { biz: string }) {
             {moves.data.slice(0, 100).map((m) => (
               <li key={m.id} className="rounded-xl border-2 p-3 text-sm">
                 <p className="break-words font-bold">{byId.get(m.entry_id)?.product_name ?? "—"}</p>
-                <p>{m.moved_on} · {t(c2[m.kind])} {m.kind === "sale" ? "−" : m.qty > 0 ? "+" : ""}{Math.abs(Number(m.qty)) === Number(m.qty) || m.kind !== "adjust" ? Math.abs(Number(m.qty)) : Number(m.qty)} → {Number(m.qty_after)}</p>
+                <p>{m.moved_on} · {t(c2[m.kind])} {m.kind === "sale" ? `−${Number(m.qty)}` : Number(m.qty) > 0 ? `+${Number(m.qty)}` : Number(m.qty)} → {Number(m.qty_after)}</p>
                 {(m.invoice_ref || m.party) && <p className="break-words text-muted-foreground">{[m.invoice_ref, m.party].filter(Boolean).join(" · ")}</p>}
               </li>
             ))}
