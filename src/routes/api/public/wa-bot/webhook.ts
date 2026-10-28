@@ -33,8 +33,8 @@ async function makeStore(): Promise<BotStore> {
 }
 
 const sender: Sender = async (body, phoneNumberId) => {
-  if (process.env.WA_LIVE_SEND !== "true") return { id: null, status: "dry_run", error: null };
-  const token = process.env.WHATSAPP_ACCESS_TOKEN;
+  if (process.env["WA_LIVE_SEND"] !== "true") return { id: null, status: "dry_run", error: null };
+  const token = process.env["WHATSAPP_ACCESS_TOKEN"];
   if (!token || !phoneNumberId) return { id: null, status: "failed", error: "not_configured" };
   const res = await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(phoneNumberId)}/messages`, {
     method: "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" }, body: JSON.stringify(body),
@@ -49,19 +49,19 @@ export const Route = createFileRoute("/api/public/wa-bot/webhook")({
   server: {
     handlers: {
       GET: async ({ request }) => {
-        if (process.env.WA_BOT_ENABLED !== "true") return new Response("disabled", { status: 404 });
-        const c = verifyChallenge(new URL(request.url).searchParams, process.env.WHATSAPP_VERIFY_TOKEN);
+        if (process.env["WA_BOT_ENABLED"] !== "true") return new Response("disabled", { status: 404 });
+        const c = verifyChallenge(new URL(request.url).searchParams, process.env["WHATSAPP_VERIFY_TOKEN"]);
         return c ? new Response(c, { status: 200, headers: { "content-type": "text/plain" } }) : new Response("forbidden", { status: 403 });
       },
       POST: async ({ request }) => {
-        if (process.env.WA_BOT_ENABLED !== "true") return new Response("disabled", { status: 404 });
+        if (process.env["WA_BOT_ENABLED"] !== "true") return new Response("disabled", { status: 404 });
         const raw = await request.text();
         if (raw.length > 1_000_000) return new Response("too large", { status: 413 });
-        if (!(await verifySignature(raw, request.headers.get("x-hub-signature-256"), process.env.WHATSAPP_APP_SECRET))) return new Response("bad signature", { status: 401 });
+        if (!(await verifySignature(raw, request.headers.get("x-hub-signature-256"), process.env["WHATSAPP_APP_SECRET"]))) return new Response("bad signature", { status: 401 });
         let payload: unknown;
         try { payload = JSON.parse(raw); } catch { return new Response("bad json", { status: 400 }); }
         try {
-          await processPayload(payload, await makeStore(), sender, process.env.APP_PUBLIC_URL ?? new URL(request.url).origin);
+          await processPayload(payload, await makeStore(), sender, process.env["APP_PUBLIC_URL"] ?? new URL(request.url).origin);
           return new Response("ok");
         } catch (e) {
           console.error("wa-bot processing failed", (e as Error).message);
