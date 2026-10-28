@@ -50,7 +50,7 @@ function ShopStockPage() {
                 {list.map((s) => <option key={s.business_id} value={s.business_id}>{s.businesses?.legal_name}</option>)}
               </select>
             ) : (
-              <p className="text-lg font-semibold">{list[0].businesses?.legal_name}</p>
+              <p className="text-lg font-semibold">{list[0]?.businesses?.legal_name}</p>
             )}
             <StockWorkspace key={biz} businessId={biz} />
           </>
