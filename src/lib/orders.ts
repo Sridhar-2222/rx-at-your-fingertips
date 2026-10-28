@@ -105,5 +105,94 @@ export const orUi = {
   willBe: { en: "Result", te: "ఫలితం" },
   from: { en: "From", te: "నుండి" },
   to: { en: "To", te: "కు" },
-  billLater: { en: "Bills and ledger: coming next — not working yet.", te: "బిల్లులు, లెడ్జర్: తదుపరి — ఇంకా పని చేయడం లేదు." },
+  billLater: { en: "Label reading from photos (AI) is off until the owner approves its cost.", te: "ఫోటో నుండి లేబుల్ చదవడం (AI) యజమాని ఖర్చు అనుమతి వరకు ఆఫ్‌లో ఉంది." },
+} satisfies Record<string, T>;
+
+// ---- Bills and party ledger ----
+export const BILL_TYPES = ["application/pdf", "image/jpeg", "image/png", "image/webp"];
+export const BILL_MAX_BYTES = 10 * 1024 * 1024;
+export function checkBillFile(f: { type: string; size: number }): "type" | "size" | null {
+  if (!BILL_TYPES.includes(f.type)) return "type";
+  if (f.size <= 0 || f.size > BILL_MAX_BYTES) return "size";
+  return null;
+}
+/** Storage path: <distributor>/<order>/<id>.<ext> — storage rules check both folders. */
+export function billPath(distributorId: string, orderId: string, type: string, id: string): string {
+  const ext = type === "application/pdf" ? "pdf" : type === "image/png" ? "png" : type === "image/webp" ? "webp" : "jpg";
+  return `${distributorId}/${orderId}/${id}.${ext}`;
+}
+const money = (s: string) => { const v = s.trim(); if (!/^\d+(\.\d{1,2})?$/.test(v)) return null; const n = Number(v); return n <= 100_000_000 ? n : null; };
+export function validateBill(f: { bill_number: string; subtotal: string; tax: string }):
+  | { ok: true; bill_number: string; subtotal: number; tax: number; total: number } | { ok: false; field: "bill_number" | "subtotal" | "tax" } {
+  const bn = f.bill_number.trim();
+  if (!bn || bn.length > 60) return { ok: false, field: "bill_number" };
+  const s = money(f.subtotal); if (s === null) return { ok: false, field: "subtotal" };
+  const t = money(f.tax || "0"); if (t === null) return { ok: false, field: "tax" };
+  return { ok: true, bill_number: bn, subtotal: s, tax: t, total: Math.round((s + t) * 100) / 100 };
+}
+export const PAY_METHODS = ["cash", "upi", "bank", "cheque", "other"] as const;
+export type PayMethod = (typeof PAY_METHODS)[number];
+export function validatePayment(f: { amount: string; paid_on: string; method: string; reference: string; note: string }, today: string):
+  | { ok: true; amount: number } | { ok: false; field: "amount" | "paid_on" | "method" | "reference" | "note" } {
+  const a = money(f.amount); if (a === null || a <= 0) return { ok: false, field: "amount" };
+  const d = f.paid_on;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || Number.isNaN(Date.parse(d)) || Date.parse(d) > Date.parse(today) + 86_400_000 || Date.parse(d) < Date.parse(today) - 3650 * 86_400_000) return { ok: false, field: "paid_on" };
+  if (!(PAY_METHODS as readonly string[]).includes(f.method)) return { ok: false, field: "method" };
+  if (f.reference.trim().length > 60) return { ok: false, field: "reference" };
+  if (f.note.trim().length > 300) return { ok: false, field: "note" };
+  return { ok: true, amount: a };
+}
+export type LedgerRow = { kind: "bill" | "payment"; date: string; amount: number; label: string };
+/** Balance the chemist owes = bills − payments; rows oldest first with running balance. */
+export function ledger(bills: { issued_at: string; grand_total: number; bill_number: string }[], pays: { paid_on: string; amount: number; method: string }[]) {
+  const rows: LedgerRow[] = [
+    ...bills.map((b) => ({ kind: "bill" as const, date: b.issued_at.slice(0, 10), amount: Number(b.grand_total), label: b.bill_number })),
+    ...pays.map((p) => ({ kind: "payment" as const, date: p.paid_on, amount: Number(p.amount), label: p.method })),
+  ].sort((a, b) => a.date.localeCompare(b.date) || (a.kind === "bill" ? -1 : 1));
+  let bal = 0;
+  const withBal = rows.map((r) => { bal = Math.round((bal + (r.kind === "bill" ? r.amount : -r.amount)) * 100) / 100; return { ...r, balance: bal }; });
+  const billed = Math.round(bills.reduce((s, b) => s + Number(b.grand_total), 0) * 100) / 100;
+  const paid = Math.round(pays.reduce((s, p) => s + Number(p.amount), 0) * 100) / 100;
+  return { rows: withBal, billed, paid, balance: Math.round((billed - paid) * 100) / 100 };
+}
+export const inr = (n: number) => "₹" + n.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+export const methodText: Record<PayMethod, T> = {
+  cash: { en: "Cash", te: "నగదు" }, upi: { en: "UPI", te: "UPI" }, bank: { en: "Bank transfer", te: "బ్యాంక్ బదిలీ" },
+  cheque: { en: "Cheque", te: "చెక్" }, other: { en: "Other", te: "ఇతర" },
+};
+Object.assign(rpcErrText, {
+  already_billed: { en: "This order already has a bill.", te: "ఈ ఆర్డర్‌కు ఇప్పటికే బిల్ ఉంది." },
+  duplicate_bill_number: { en: "This bill number is already used.", te: "ఈ బిల్ నంబర్ ఇప్పటికే వాడారు." },
+  bad_file: { en: "Bill file did not upload. Try again.", te: "బిల్ ఫైల్ అప్‌లోడ్ కాలేదు. మళ్ళీ ప్రయత్నించండి." },
+  bad_date: { en: "Check the date.", te: "తేదీ తనిఖీ చేయండి." },
+});
+export const blUi = {
+  bill: { en: "Bill", te: "బిల్" },
+  addBill: { en: "Attach bill", te: "బిల్ జత చేయండి" },
+  billFile: { en: "Bill file (PDF or photo, under 10 MB)", te: "బిల్ ఫైల్ (PDF లేదా ఫోటో, 10 MB లోపు)" },
+  billNumber: { en: "Bill number", te: "బిల్ నంబర్" },
+  subtotal: { en: "Amount before tax (₹)", te: "పన్ను ముందు మొత్తం (₹)" },
+  tax: { en: "GST amount (₹)", te: "GST మొత్తం (₹)" },
+  total: { en: "Total", te: "మొత్తం" },
+  saveBill: { en: "Save bill", te: "బిల్ సేవ్ చేయండి" },
+  openBill: { en: "Open bill file", te: "బిల్ ఫైల్ తెరవండి" },
+  fileType: { en: "Use a PDF, JPG, PNG or WEBP file", te: "PDF, JPG, PNG లేదా WEBP ఫైల్ వాడండి" },
+  fileSize: { en: "File must be under 10 MB", te: "ఫైల్ 10 MB లోపు ఉండాలి" },
+  needFile: { en: "Choose the bill file", te: "బిల్ ఫైల్ ఎంచుకోండి" },
+  badField: { en: "Check this field", te: "ఈ వివరం తనిఖీ చేయండి" },
+  ledger: { en: "Party ledger", te: "పార్టీ లెడ్జర్" },
+  billed: { en: "Billed", te: "బిల్ చేసినది" },
+  paid: { en: "Paid", te: "చెల్లించినది" },
+  balance: { en: "Balance due", te: "బాకీ" },
+  noEntries: { en: "No bills or payments yet.", te: "ఇంకా బిల్లులు లేదా చెల్లింపులు లేవు." },
+  addPayment: { en: "Record payment received", te: "వచ్చిన చెల్లింపు నమోదు" },
+  amount: { en: "Amount (₹)", te: "మొత్తం (₹)" },
+  paidOn: { en: "Date", te: "తేదీ" },
+  method: { en: "Method", te: "విధానం" },
+  reference: { en: "Reference / UTR (optional)", te: "రిఫరెన్స్ / UTR (ఐచ్ఛికం)" },
+  savePayment: { en: "Save payment", te: "చెల్లింపు సేవ్ చేయండి" },
+  paymentSaved: { en: "Payment saved", te: "చెల్లింపు సేవ్ అయింది" },
+  pickParty: { en: "Party", te: "పార్టీ" },
+  readOnly: { en: "Your distributor records bills and payments. Payments cannot be changed after saving.", te: "బిల్లులు, చెల్లింపులు మీ డిస్ట్రిబ్యూటర్ నమోదు చేస్తారు. సేవ్ తర్వాత మార్చలేరు." },
+  permanent: { en: "Saved payments cannot be edited or deleted.", te: "సేవ్ చేసిన చెల్లింపులు మార్చలేరు, తొలగించలేరు." },
 } satisfies Record<string, T>;

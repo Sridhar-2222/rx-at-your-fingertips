@@ -1,0 +1,80 @@
+// Checks bill files, bills and payments with temporary accounts and shops, then removes them.
+import { createClient } from "@supabase/supabase-js";
+const url = process.env.SUPABASE_URL!, anon = process.env.SUPABASE_PUBLISHABLE_KEY || process.env.SUPABASE_ANON_KEY!;
+const admin = createClient(url, process.env.SUPABASE_SERVICE_ROLE_KEY!, { auth: { persistSession: false } });
+const pw = "Test-" + crypto.randomUUID();
+const users: string[] = [], biz: string[] = [], files: string[] = [];
+const mk = async (tag: string) => {
+  const email = `rxf-test-${tag}-${Date.now()}@example.com`;
+  const { data, error } = await admin.auth.admin.createUser({ email, password: pw, email_confirm: true });
+  if (error) throw error;
+  users.push(data.user.id);
+  const c = createClient(url, anon, { auth: { persistSession: false } });
+  const s = await c.auth.signInWithPassword({ email, password: pw }); if (s.error) throw s.error;
+  return { id: data.user.id, c };
+};
+const shop = async (kind: string, owner: string) => {
+  const { data } = await admin.from("businesses").insert({ kind, legal_name: `ZZ Test ${kind} ${crypto.randomUUID().slice(0, 6)}` }).select("id").single();
+  biz.push(data!.id);
+  await admin.from("business_members").insert({ business_id: data!.id, user_id: owner, role: "owner" });
+  return data!.id as string;
+};
+let fails = 0;
+const ok = (name: string, cond: boolean) => { if (!cond) fails++; console.log(cond ? "PASS" : "FAIL", name); };
+const C = await mk("chem"), C2 = await mk("chem2"), D = await mk("dist"), D2 = await mk("dist2");
+const pdf = new Blob(["%PDF-1.4 test bill"], { type: "application/pdf" });
+try {
+  const chem = await shop("chemist", C.id), chem2 = await shop("chemist", C2.id), dist = await shop("distributor", D.id), dist2 = await shop("distributor", D2.id);
+  await admin.from("distributor_chemist_links").insert([{ distributor_id: dist, chemist_id: chem, status: "active" }, { distributor_id: dist2, chemist_id: chem2, status: "active" }]);
+  const oid = (await C.c.rpc("submit_order", { p_chemist: chem, p_distributor: dist, p_request: crypto.randomUUID(), p_note: "", p_items: [{ product_name: "TEST Dolo", qty: 10 }] })).data as string;
+  const path = `${dist}/${oid}/${crypto.randomUUID()}.pdf`; files.push(path);
+  ok("bill before order is answered is refused", !!(await D.c.storage.from("bill-files").upload(path, pdf)).error === false && !!(await D.c.rpc("record_bill", { p_order: oid, p_bill_number: "B-1", p_subtotal: 100, p_tax: 12, p_file_path: path })).error);
+  const items = (await D.c.from("order_items").select("id").eq("order_id", oid)).data!;
+  await D.c.rpc("respond_order", { p_order: oid, p_reject: false, p_items: items.map((i) => ({ id: i.id, confirmed_qty: 8 })) });
+  const badPath = `${dist2}/${oid}/${crypto.randomUUID()}.pdf`;
+  ok("other distributor cannot upload into this order's folder", !!(await D2.c.storage.from("bill-files").upload(badPath, pdf)).error);
+  ok("chemist cannot upload a bill file", !!(await C.c.storage.from("bill-files").upload(`${dist}/${oid}/x.pdf`, pdf)).error);
+  ok("bill with missing file refused", !!(await D.c.rpc("record_bill", { p_order: oid, p_bill_number: "B-1", p_subtotal: 100, p_tax: 12, p_file_path: `${dist}/${oid}/nope.pdf` })).error);
+  ok("negative amount refused", !!(await D.c.rpc("record_bill", { p_order: oid, p_bill_number: "B-1", p_subtotal: -1, p_tax: 0, p_file_path: path })).error);
+  ok("other distributor cannot record bill", !!(await D2.c.rpc("record_bill", { p_order: oid, p_bill_number: "B-1", p_subtotal: 100, p_tax: 12, p_file_path: path })).error);
+  ok("chemist cannot record bill", !!(await C.c.rpc("record_bill", { p_order: oid, p_bill_number: "B-1", p_subtotal: 100, p_tax: 12, p_file_path: path })).error);
+  const bill = await D.c.rpc("record_bill", { p_order: oid, p_bill_number: "B-1", p_subtotal: 100, p_tax: 12, p_file_path: path });
+  ok("distributor records bill", !bill.error && !!bill.data);
+  ok("order is now billed", (await C.c.from("orders").select("status").eq("id", oid).single()).data?.status === "billed");
+  ok("second bill for same order refused", !!(await D.c.rpc("record_bill", { p_order: oid, p_bill_number: "B-2", p_subtotal: 1, p_tax: 0, p_file_path: path })).error);
+  const cb = await C.c.from("bills").select("bill_number, grand_total, file_path").eq("order_id", oid).single();
+  ok("read-after-write: chemist sees bill with total 112", cb.data?.bill_number === "B-1" && Number(cb.data?.grand_total) === 112 && cb.data?.file_path === path);
+  ok("chemist can open bill file", !(await C.c.storage.from("bill-files").createSignedUrl(path, 60)).error);
+  ok("other chemist cannot open bill file", !!(await C2.c.storage.from("bill-files").createSignedUrl(path, 60)).error);
+  ok("other distributor cannot open bill file", !!(await D2.c.storage.from("bill-files").createSignedUrl(path, 60)).error);
+  ok("other shops cannot see the bill", ((await C2.c.from("bills").select("id")).data ?? []).length === 0 && ((await D2.c.from("bills").select("id")).data ?? []).length === 0);
+  ok("bill file cannot be replaced", !!(await D.c.storage.from("bill-files").update(path, new Blob(["x"], { type: "application/pdf" }))).error || (await admin.storage.from("bill-files").download(path)).data?.size === pdf.size);
+  const pay = (p: Record<string, unknown>) => ({ p_distributor: dist, p_chemist: chem, p_amount: 50, p_paid_on: new Date().toISOString().slice(0, 10), p_method: "upi", p_reference: "UTR1", p_note: "", ...p });
+  ok("zero payment refused", !!(await D.c.rpc("record_payment", pay({ p_amount: 0 }))).error);
+  ok("bad method refused", !!(await D.c.rpc("record_payment", pay({ p_method: "crypto" }))).error);
+  ok("future date refused", !!(await D.c.rpc("record_payment", pay({ p_paid_on: "2099-01-01" }))).error);
+  ok("payment for unlinked chemist refused", !!(await D.c.rpc("record_payment", pay({ p_chemist: chem2 }))).error);
+  ok("chemist cannot record payment", !!(await C.c.rpc("record_payment", pay({}))).error);
+  ok("other distributor cannot record payment", !!(await D2.c.rpc("record_payment", pay({}))).error);
+  ok("distributor records payment", !(await D.c.rpc("record_payment", pay({}))).error);
+  const cp = (await C.c.from("party_payments").select("amount, method")).data ?? [];
+  ok("chemist sees payment (balance 112 - 50 = 62)", cp.length === 1 && Number(cp[0].amount) === 50);
+  ok("other shops cannot see payments", ((await C2.c.from("party_payments").select("id")).data ?? []).length === 0 && ((await D2.c.from("party_payments").select("id")).data ?? []).length === 0);
+  ok("payments cannot be inserted directly", !!(await D.c.from("party_payments").insert({ distributor_id: dist, chemist_id: chem, amount: 1, paid_on: "2026-01-01", method: "cash", recorded_by: D.id })).error);
+  await D.c.from("party_payments").delete().eq("distributor_id", dist);
+  ok("payments cannot be deleted", ((await admin.from("party_payments").select("id").eq("distributor_id", dist)).data ?? []).length === 1);
+} finally {
+  if (files.length) await admin.storage.from("bill-files").remove(files);
+  await admin.from("party_payments").delete().in("distributor_id", biz);
+  await admin.from("bills").delete().in("distributor_id", biz);
+  const { data: os } = await admin.from("orders").select("id").in("chemist_id", biz);
+  const oids = (os ?? []).map((x) => x.id);
+  if (oids.length) { await admin.from("order_items").delete().in("order_id", oids); await admin.from("orders").delete().in("id", oids); }
+  await admin.from("audit_logs").delete().in("business_id", biz);
+  await admin.from("distributor_chemist_links").delete().in("chemist_id", biz);
+  await admin.from("business_members").delete().in("business_id", biz);
+  await admin.from("businesses").delete().in("id", biz);
+  for (const u of users) await admin.auth.admin.deleteUser(u);
+}
+console.log(fails ? `${fails} FAILED` : "ALL PASSED");
+process.exit(fails ? 1 : 0);

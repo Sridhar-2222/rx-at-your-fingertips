@@ -60,6 +60,7 @@ export type Database = {
           bill_number: string
           chemist_id: string
           distributor_id: string
+          file_path: string | null
           grand_total: number
           id: string
           issued_at: string
@@ -72,6 +73,7 @@ export type Database = {
           bill_number: string
           chemist_id: string
           distributor_id: string
+          file_path?: string | null
           grand_total: number
           id?: string
           issued_at?: string
@@ -84,6 +86,7 @@ export type Database = {
           bill_number?: string
           chemist_id?: string
           distributor_id?: string
+          file_path?: string | null
           grand_total?: number
           id?: string
           issued_at?: string
@@ -440,6 +443,60 @@ export type Database = {
           },
           {
             foreignKeyName: "orders_distributor_id_fkey"
+            columns: ["distributor_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      party_payments: {
+        Row: {
+          amount: number
+          chemist_id: string
+          created_at: string
+          distributor_id: string
+          id: string
+          method: string
+          note: string | null
+          paid_on: string
+          recorded_by: string
+          reference: string | null
+        }
+        Insert: {
+          amount: number
+          chemist_id: string
+          created_at?: string
+          distributor_id: string
+          id?: string
+          method: string
+          note?: string | null
+          paid_on: string
+          recorded_by: string
+          reference?: string | null
+        }
+        Update: {
+          amount?: number
+          chemist_id?: string
+          created_at?: string
+          distributor_id?: string
+          id?: string
+          method?: string
+          note?: string | null
+          paid_on?: string
+          recorded_by?: string
+          reference?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "party_payments_chemist_id_fkey"
+            columns: ["chemist_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "party_payments_distributor_id_fkey"
             columns: ["distributor_id"]
             isOneToOne: false
             referencedRelation: "businesses"
@@ -849,6 +906,28 @@ export type Database = {
         }[]
       }
       member_role: { Args: { p_business: string }; Returns: string }
+      record_bill: {
+        Args: {
+          p_bill_number: string
+          p_file_path: string
+          p_order: string
+          p_subtotal: number
+          p_tax: number
+        }
+        Returns: string
+      }
+      record_payment: {
+        Args: {
+          p_amount: number
+          p_chemist: string
+          p_distributor: string
+          p_method: string
+          p_note: string
+          p_paid_on: string
+          p_reference: string
+        }
+        Returns: string
+      }
       remove_business_member: {
         Args: { p_business: string; p_user: string }
         Returns: string

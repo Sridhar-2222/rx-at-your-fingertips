@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import { SiteShell } from "@/components/site-shell";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/lib/i18n";
+import { BillForm, BillInfo, LedgerSection } from "@/components/bills-ledger";
 import {
   answerStatus, isShopCode, lineErrText, linkStatusText, orUi, rpcErrText, statusText, validateLines, type Line, type LineErr,
 } from "@/lib/orders";
@@ -27,7 +28,10 @@ type LinkRow = { link_id: string; partner_id: string; partner_name: string; stat
 type Order = {
   id: string; chemist_id: string; distributor_id: string; status: string; note: string | null; created_at: string;
   order_items: { id: string; product_name: string; requested_qty: number; confirmed_qty: number | null }[];
+  bills: BillRow | BillRow[] | null;
 };
+type BillRow = { id: string; bill_number: string; grand_total: number; file_path: string | null };
+const billOf = (o: Order): BillRow | null => (Array.isArray(o.bills) ? o.bills[0] ?? null : o.bills);
 
 function errMsg(t: (x: { en: string; te: string }) => string, e: unknown, fallback: { en: string; te: string }) {
   const m = (e as { message?: string })?.message ?? "";
@@ -91,7 +95,7 @@ function useOrders(biz: string, side: "chemist_id" | "distributor_id") {
     queryKey: ["orders", biz],
     queryFn: async () => {
       const { data, error } = await supabase.from("orders")
-        .select("id, chemist_id, distributor_id, status, note, created_at, order_items(id, product_name, requested_qty, confirmed_qty)")
+        .select("id, chemist_id, distributor_id, status, note, created_at, order_items(id, product_name, requested_qty, confirmed_qty), bills(id, bill_number, grand_total, file_path)")
         .eq(side, biz).order("created_at", { ascending: false }).limit(200);
       if (error) throw error;
       return (data ?? []) as Order[];
@@ -154,10 +158,12 @@ function ChemistView({ shop }: { shop: Shop }) {
                 ))}
               </ul>
               {o.note && <p className="mt-1 text-sm italic">{o.note}</p>}
+              {billOf(o) && <BillInfo bill={billOf(o)!} />}
             </li>
           ))}
         </ul>
       </section>
+      <LedgerSection biz={biz} side="chemist" partners={active} />
       <section className={card} aria-labelledby="dist-h">
         <h2 id="dist-h" className="text-xl font-bold text-primary">{t(orUi.distributors)}</h2>
         {links.data?.length === 0 && <p>{t(orUi.noLinks)}</p>}
@@ -284,6 +290,7 @@ function DistributorView({ shop }: { shop: Shop }) {
           {orders.data?.map((o) => <IncomingOrder key={o.id} o={o} from={names[o.chemist_id] ?? "—"} biz={biz} />)}
         </ul>
       </section>
+      <LedgerSection biz={biz} side="distributor" partners={(links.data ?? []).filter((l) => l.status === "active")} />
       <section className={card} aria-labelledby="chem-h">
         <h2 id="chem-h" className="text-xl font-bold text-primary">{t(orUi.chemists)}</h2>
         <div className="rounded-lg bg-muted p-3">
@@ -360,6 +367,7 @@ function IncomingOrder({ o, from, biz }: { o: Order; from: string; biz: string }
           {err && <p role="alert" className="font-semibold text-destructive">{err}</p>}
         </div>
       )}
+      {billOf(o) ? <BillInfo bill={billOf(o)!} /> : (o.status === "accepted" || o.status === "part_fulfilled") && <BillForm order={o.id} distributor={o.distributor_id} biz={biz} />}
     </li>
   );
 }
