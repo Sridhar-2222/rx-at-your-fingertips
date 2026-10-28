@@ -474,6 +474,65 @@ export type Database = {
         }
         Relationships: []
       }
+      shop_stock_entries: {
+        Row: {
+          batch: string | null
+          bin: string | null
+          business_id: string
+          created_at: string
+          entered_by: string
+          expiry_date: string | null
+          id: string
+          mrp: number | null
+          note: string | null
+          pack: string | null
+          product_name: string
+          quantity: number
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          batch?: string | null
+          bin?: string | null
+          business_id: string
+          created_at?: string
+          entered_by?: string
+          expiry_date?: string | null
+          id?: string
+          mrp?: number | null
+          note?: string | null
+          pack?: string | null
+          product_name: string
+          quantity?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          batch?: string | null
+          bin?: string | null
+          business_id?: string
+          created_at?: string
+          entered_by?: string
+          expiry_date?: string | null
+          id?: string
+          mrp?: number | null
+          note?: string | null
+          pack?: string | null
+          product_name?: string
+          quantity?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shop_stock_entries_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       stock_uploads: {
         Row: {
           distributor_id: string

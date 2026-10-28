@@ -1,0 +1,50 @@
+import { createClient } from "@supabase/supabase-js";
+const url = process.env.SUPABASE_URL!, anon = process.env.SUPABASE_PUBLISHABLE_KEY || process.env.SUPABASE_ANON_KEY!;
+const admin = createClient(url, process.env.SUPABASE_SERVICE_ROLE_KEY!, { auth: { persistSession: false } });
+const pw = "Test-" + crypto.randomUUID();
+const mk = async (tag: string) => {
+  const email = `rxf-test-${tag}-${Date.now()}@example.com`;
+  const { data, error } = await admin.auth.admin.createUser({ email, password: pw, email_confirm: true });
+  if (error) throw error;
+  const c = createClient(url, anon, { auth: { persistSession: false } });
+  const s = await c.auth.signInWithPassword({ email, password: pw }); if (s.error) throw s.error;
+  return { id: data.user.id, email, c };
+};
+let fails = 0;
+const ok = (name: string, cond: boolean) => { if (!cond) fails++; console.log(cond ? "PASS" : "FAIL", name); };
+const M = await mk("megastaff"), O = await mk("otherstaff"), X = await mk("outsider");
+const { data: mega } = await admin.from("businesses").select("id").eq("legal_name", "Mega Pharmacy").single();
+const { data: other } = await admin.from("businesses").insert({ kind: "chemist", legal_name: "ZZ Test Isolation Shop " + Date.now() }).select("id").single();
+const megaId = mega!.id, otherId = other!.id;
+const ids: string[] = [];
+try {
+  await admin.from("business_members").insert([{ business_id: megaId, user_id: M.id, role: "staff" }, { business_id: otherId, user_id: O.id, role: "staff" }]);
+  const ins = await M.c.from("shop_stock_entries").insert({ business_id: megaId, product_name: " TEST Dolo 650 ", pack: "15 tabs", batch: "B1", expiry_date: "2027-03-31", mrp: 30.5, quantity: 12, bin: "A1" }).select("id").single();
+  ok("Mega staff can save entry", !ins.error); if (ins.data) ids.push(ins.data.id);
+  const back = await M.c.from("shop_stock_entries").select("*").eq("id", ins.data!.id).single();
+  ok("read-after-write returns same values", back.data?.product_name === "TEST Dolo 650" && Number(back.data?.quantity) === 12 && Number(back.data?.mrp) === 30.5 && back.data?.batch === "B1" && back.data?.expiry_date === "2027-03-31" && back.data?.bin === "A1" && back.data?.entered_by === M.id);
+  const up = await M.c.from("shop_stock_entries").update({ quantity: 10 }).eq("id", ins.data!.id).select("quantity, updated_by").single();
+  ok("Mega staff can edit and edit is recorded", Number(up.data?.quantity) === 10 && up.data?.updated_by === M.id);
+  ok("other shop staff cannot read Mega stock", ((await O.c.from("shop_stock_entries").select("id").eq("business_id", megaId)).data ?? []).length === 0);
+  ok("outsider cannot read Mega stock", ((await X.c.from("shop_stock_entries").select("id")).data ?? []).length === 0);
+  ok("other shop staff cannot insert into Mega", !!(await O.c.from("shop_stock_entries").insert({ business_id: megaId, product_name: "TEST x", quantity: 1 })).error);
+  const hij = await O.c.from("shop_stock_entries").update({ quantity: 999 }).eq("id", ins.data!.id).select("id");
+  ok("other shop staff cannot edit Mega entry", (hij.data ?? []).length === 0 && Number((await admin.from("shop_stock_entries").select("quantity").eq("id", ins.data!.id).single()).data?.quantity) === 10);
+  const mv = await M.c.from("shop_stock_entries").update({ business_id: otherId }).eq("id", ins.data!.id).select("business_id");
+  ok("entry cannot be moved to another shop", (mv.data ?? []).every((r) => r.business_id === megaId));
+  await M.c.from("shop_stock_entries").delete().eq("id", ins.data!.id);
+  ok("delete is blocked", !!(await admin.from("shop_stock_entries").select("id").eq("id", ins.data!.id).maybeSingle()).data);
+  ok("empty name rejected", !!(await M.c.from("shop_stock_entries").insert({ business_id: megaId, product_name: "  ", quantity: 1 })).error);
+  ok("negative quantity rejected", !!(await M.c.from("shop_stock_entries").insert({ business_id: megaId, product_name: "TEST neg", quantity: -1 })).error);
+  ok("cannot fake entered_by", !!(await M.c.from("shop_stock_entries").insert({ business_id: megaId, product_name: "TEST fake", quantity: 1, entered_by: O.id })).error);
+  const oi = await O.c.from("shop_stock_entries").insert({ business_id: otherId, product_name: "TEST other", quantity: 1 }).select("id").single(); if (oi.data) ids.push(oi.data.id);
+  ok("Mega staff cannot read other shop", ((await M.c.from("shop_stock_entries").select("id").eq("business_id", otherId)).data ?? []).length === 0);
+} finally {
+  if (ids.length) await admin.from("shop_stock_entries").delete().in("id", ids);
+  await admin.from("shop_stock_entries").delete().in("entered_by", [M.id, O.id, X.id]);
+  await admin.from("business_members").delete().in("user_id", [M.id, O.id, X.id]);
+  await admin.from("businesses").delete().eq("id", otherId);
+  for (const u of [M, O, X]) await admin.auth.admin.deleteUser(u.id);
+  console.log("cleaned up test accounts, test shop and test rows");
+}
+process.exit(fails ? 1 : 0);

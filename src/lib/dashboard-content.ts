@@ -32,12 +32,12 @@ export const featureStatusLabel: Record<FeatureStatus, T> = {
   not_connected: { en: "Not connected", te: "కనెక్ట్ కాలేదు" },
 };
 
-export const dashboards: Record<DashId, { name: T; summary: T; features: ReturnType<typeof f>[] }> = {
+export const dashboards: Record<DashId, { name: T; summary: T; features: (ReturnType<typeof f> & { to?: "/shop-stock" })[] }> = {
   "retail-chemist": {
     name: { en: "Retail Chemist", te: "రిటైల్ కెమిస్ట్" },
     summary: { en: "Run your medical shop from one screen.", te: "మీ మెడికల్ షాప్‌ను ఒకే స్క్రీన్ నుండి నడపండి." },
     features: [
-      f("Shop stock", "షాప్ స్టాక్", "Know what is on every shelf.", "ప్రతి షెల్ఫ్‌లో ఏముందో తెలుసుకోండి.", nc),
+      { ...f("Shop stock", "షాప్ స్టాక్", "Enter and find stock: name, batch, expiry, MRP, qty, bin. Sign-in needed.", "స్టాక్ నమోదు చేసి వెతకండి: పేరు, బ్యాచ్, గడువు, MRP, పరిమాణం, బిన్. సైన్ ఇన్ అవసరం.", "working"), to: "/shop-stock" as const },
       f("Expiry", "గడువు", "Catch stock before it expires.", "గడువు ముగిసేలోపు స్టాక్‌ను గుర్తించండి.", cs),
       f("Shortage list", "కొరత జాబితా", "Note what to reorder in seconds.", "ఏమి మళ్ళీ ఆర్డర్ చేయాలో క్షణాల్లో నమోదు చేయండి.", cs),
       f("Sales", "అమ్మకాలు", "See daily sales at a glance.", "రోజువారీ అమ్మకాలను ఒక చూపులో చూడండి.", cs),
