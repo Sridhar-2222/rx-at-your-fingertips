@@ -21,8 +21,8 @@ test("unknown role slugs are rejected", () => {
   expect(isRoleId("doctor")).toBe(true);
 });
 
-test("working links point at real pages; doctor has none; they point at real private pages", () => {
+test("working links point at real pages; doctor links videos; they point at real private pages", () => {
   const linked = ROLE_IDS.flatMap((r) => roles[r].features.filter((f) => f.to).map((f) => `${r}:${f.to}`));
-  expect(linked).toEqual(["chemist:/shop-stock", "chemist:/shop-stock", "chemist:/orders", "chemist:/orders", "chemist:/shortages", "distributor:/orders", "distributor:/orders", "distributor:/orders", "distributor:/stock-import", "patient:/my-health", "patient:/my-health", "patient:/directory", "hospital:/directory"]);
-  expect(roles.doctor.features.some((f) => f.to)).toBe(false);
+  expect(linked).toEqual(["chemist:/shop-stock", "chemist:/shop-stock", "chemist:/orders", "chemist:/orders", "chemist:/shortages", "chemist:/learn", "distributor:/orders", "distributor:/orders", "distributor:/orders", "distributor:/learn", "distributor:/stock-import", "patient:/my-health", "patient:/my-health", "patient:/learn", "patient:/directory", "hospital:/directory", "doctor:/learn"]);
+  expect(roles.doctor.features.filter((f) => f.to).map((f) => f.to)).toEqual(["/learn"]);
 });

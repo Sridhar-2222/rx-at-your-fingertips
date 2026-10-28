@@ -15,6 +15,7 @@ import { Route as AboutRouteImport } from './routes/about'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as DirectoryRouteImport } from './routes/directory'
+import { Route as LearnRouteImport } from './routes/learn'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as TermsRouteImport } from './routes/terms'
@@ -31,6 +32,7 @@ import { Route as RolesRoleRouteImport } from './routes/roles.$role'
 import { Route as StockIndexRouteImport } from './routes/stock.index'
 import { Route as StockChecklistRouteImport } from './routes/stock.checklist'
 import { Route as StockStatusRouteImport } from './routes/stock.status'
+import { Route as ApiPublicWaBotWebhookRouteImport } from './routes/api/public/wa-bot/webhook'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -59,6 +61,11 @@ const ContactRoute = ContactRouteImport.update({
 const DirectoryRoute = DirectoryRouteImport.update({
   id: '/directory',
   path: '/directory',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LearnRoute = LearnRouteImport.update({
+  id: '/learn',
+  path: '/learn',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivacyRoute = PrivacyRouteImport.update({
@@ -142,6 +149,11 @@ const StockStatusRoute = StockStatusRouteImport.update({
   path: '/stock/status',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicWaBotWebhookRoute = ApiPublicWaBotWebhookRouteImport.update({
+  id: '/api/public/wa-bot/webhook',
+  path: '/api/public/wa-bot/webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -149,6 +161,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/contact': typeof ContactRoute
   '/directory': typeof DirectoryRoute
+  '/learn': typeof LearnRoute
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
   '/terms': typeof TermsRoute
@@ -165,6 +178,7 @@ export interface FileRoutesByFullPath {
   '/stock/status': typeof StockStatusRoute
   '/dashboards/': typeof DashboardsIndexRoute
   '/stock/': typeof StockIndexRoute
+  '/api/public/wa-bot/webhook': typeof ApiPublicWaBotWebhookRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -172,6 +186,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/contact': typeof ContactRoute
   '/directory': typeof DirectoryRoute
+  '/learn': typeof LearnRoute
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
   '/terms': typeof TermsRoute
@@ -188,6 +203,7 @@ export interface FileRoutesByTo {
   '/stock/status': typeof StockStatusRoute
   '/dashboards': typeof DashboardsIndexRoute
   '/stock': typeof StockIndexRoute
+  '/api/public/wa-bot/webhook': typeof ApiPublicWaBotWebhookRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -197,6 +213,7 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/contact': typeof ContactRoute
   '/directory': typeof DirectoryRoute
+  '/learn': typeof LearnRoute
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
   '/terms': typeof TermsRoute
@@ -213,6 +230,7 @@ export interface FileRoutesById {
   '/stock/status': typeof StockStatusRoute
   '/dashboards/': typeof DashboardsIndexRoute
   '/stock/': typeof StockIndexRoute
+  '/api/public/wa-bot/webhook': typeof ApiPublicWaBotWebhookRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -222,6 +240,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/contact'
     | '/directory'
+    | '/learn'
     | '/privacy'
     | '/reset-password'
     | '/terms'
@@ -238,6 +257,7 @@ export interface FileRouteTypes {
     | '/stock/status'
     | '/dashboards/'
     | '/stock/'
+    | '/api/public/wa-bot/webhook'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -245,6 +265,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/contact'
     | '/directory'
+    | '/learn'
     | '/privacy'
     | '/reset-password'
     | '/terms'
@@ -261,6 +282,7 @@ export interface FileRouteTypes {
     | '/stock/status'
     | '/dashboards'
     | '/stock'
+    | '/api/public/wa-bot/webhook'
   id:
     | '__root__'
     | '/'
@@ -269,6 +291,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/contact'
     | '/directory'
+    | '/learn'
     | '/privacy'
     | '/reset-password'
     | '/terms'
@@ -285,6 +308,7 @@ export interface FileRouteTypes {
     | '/stock/status'
     | '/dashboards/'
     | '/stock/'
+    | '/api/public/wa-bot/webhook'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -294,6 +318,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   ContactRoute: typeof ContactRoute
   DirectoryRoute: typeof DirectoryRoute
+  LearnRoute: typeof LearnRoute
   PrivacyRoute: typeof PrivacyRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   TermsRoute: typeof TermsRoute
@@ -303,6 +328,7 @@ export interface RootRouteChildren {
   StockStatusRoute: typeof StockStatusRoute
   DashboardsIndexRoute: typeof DashboardsIndexRoute
   StockIndexRoute: typeof StockIndexRoute
+  ApiPublicWaBotWebhookRoute: typeof ApiPublicWaBotWebhookRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -347,6 +373,13 @@ declare module '@tanstack/react-router' {
       path: '/directory'
       fullPath: '/directory'
       preLoaderRoute: typeof DirectoryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/learn': {
+      id: '/learn'
+      path: '/learn'
+      fullPath: '/learn'
+      preLoaderRoute: typeof LearnRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privacy': {
@@ -461,6 +494,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StockStatusRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/wa-bot/webhook': {
+      id: '/api/public/wa-bot/webhook'
+      path: '/api/public/wa-bot/webhook'
+      fullPath: '/api/public/wa-bot/webhook'
+      preLoaderRoute: typeof ApiPublicWaBotWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -494,6 +534,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   ContactRoute: ContactRoute,
   DirectoryRoute: DirectoryRoute,
+  LearnRoute: LearnRoute,
   PrivacyRoute: PrivacyRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   TermsRoute: TermsRoute,
@@ -503,6 +544,7 @@ const rootRouteChildren: RootRouteChildren = {
   StockStatusRoute: StockStatusRoute,
   DashboardsIndexRoute: DashboardsIndexRoute,
   StockIndexRoute: StockIndexRoute,
+  ApiPublicWaBotWebhookRoute: ApiPublicWaBotWebhookRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

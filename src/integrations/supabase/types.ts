@@ -284,6 +284,51 @@ export type Database = {
           },
         ]
       }
+      edu_videos: {
+        Row: {
+          category: string
+          created_at: string
+          desc_en: string | null
+          desc_te: string | null
+          file_path: string
+          id: string
+          mime_type: string
+          published: boolean
+          title_en: string
+          title_te: string
+          updated_at: string
+          uploaded_by: string
+        }
+        Insert: {
+          category: string
+          created_at?: string
+          desc_en?: string | null
+          desc_te?: string | null
+          file_path: string
+          id?: string
+          mime_type: string
+          published?: boolean
+          title_en: string
+          title_te: string
+          updated_at?: string
+          uploaded_by?: string
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          desc_en?: string | null
+          desc_te?: string | null
+          file_path?: string
+          id?: string
+          mime_type?: string
+          published?: boolean
+          title_en?: string
+          title_te?: string
+          updated_at?: string
+          uploaded_by?: string
+        }
+        Relationships: []
+      }
       master_products: {
         Row: {
           catalog_key: string
@@ -852,6 +897,108 @@ export type Database = {
         }
         Relationships: []
       }
+      wa_contacts: {
+        Row: {
+          created_at: string
+          lang: string
+          last_inbound_at: string | null
+          opted_in: boolean
+          opted_out_at: string | null
+          updated_at: string
+          wa_number: string
+        }
+        Insert: {
+          created_at?: string
+          lang?: string
+          last_inbound_at?: string | null
+          opted_in?: boolean
+          opted_out_at?: string | null
+          updated_at?: string
+          wa_number: string
+        }
+        Update: {
+          created_at?: string
+          lang?: string
+          last_inbound_at?: string | null
+          opted_in?: boolean
+          opted_out_at?: string | null
+          updated_at?: string
+          wa_number?: string
+        }
+        Relationships: []
+      }
+      wa_events: {
+        Row: {
+          from_number: string
+          id: number
+          intent: string | null
+          kind: string
+          processed_at: string | null
+          processing_error: string | null
+          received_at: string
+          wa_message_id: string
+        }
+        Insert: {
+          from_number: string
+          id?: number
+          intent?: string | null
+          kind: string
+          processed_at?: string | null
+          processing_error?: string | null
+          received_at?: string
+          wa_message_id: string
+        }
+        Update: {
+          from_number?: string
+          id?: number
+          intent?: string | null
+          kind?: string
+          processed_at?: string | null
+          processing_error?: string | null
+          received_at?: string
+          wa_message_id?: string
+        }
+        Relationships: []
+      }
+      wa_outbound: {
+        Row: {
+          created_at: string
+          error: string | null
+          id: number
+          kind: string
+          reply_to: string | null
+          status: string
+          status_at: string | null
+          template_name: string | null
+          to_number: string
+          wa_message_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          error?: string | null
+          id?: number
+          kind: string
+          reply_to?: string | null
+          status?: string
+          status_at?: string | null
+          template_name?: string | null
+          to_number: string
+          wa_message_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          error?: string | null
+          id?: number
+          kind?: string
+          reply_to?: string | null
+          status?: string
+          status_at?: string | null
+          template_name?: string | null
+          to_number?: string
+          wa_message_id?: string | null
+        }
+        Relationships: []
+      }
       whatsapp_inbox: {
         Row: {
           contact_name: string | null
@@ -984,6 +1131,7 @@ export type Database = {
         Args: { p_business: string; p_email: string; p_role: string }
         Returns: string
       }
+      can_publish_videos: { Args: never; Returns: boolean }
       create_my_workspace: {
         Args: { p_kind: string; p_name: string }
         Returns: string

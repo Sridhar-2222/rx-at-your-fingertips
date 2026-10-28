@@ -34,4 +34,9 @@
 | Patient QR join / pre-order to chemist | — | NOT STARTED |
 | Hospital self-managed profile + verification | — | NOT STARTED (verification process undecided) |
 | Doctor directory/profile/education | — | NOT STARTED (no source data) |
-| WhatsApp utility | — | OFF until approved |
+| Learning video player (play/pause/seek/full screen, Telugu/English, 4 category filters, loading/error) | /learn (linked from Chemist, Distributor, Patient, Doctor) | WORKING, TESTED (browser playback 360/390px with our own generated test clip, removed after) |
+| Video upload / publish / unpublish / delete (shop owners/admins only, rights checkbox, private storage) | /learn | WORKING, TESTED (29 access checks: scripts/videos-wa-check.ts) |
+| Real educational video content | /learn | PENDING: no approved clips yet |
+| WhatsApp bot logic: hi menu, Telugu/English, STOP/START, app links, duplicate-safe, status never downgrades, alert templates order_update/bill_ready | src/lib/wa-bot.ts | TESTED with mock store (no real messages) |
+| WhatsApp bot receiver (Meta challenge + signature check, stores events/contacts/replies) | /api/public/wa-bot/webhook | PARTIAL: built, switched OFF (WA_BOT_ENABLED); not tested against the live database or Meta. Existing smooth-responder webhook untouched |
+| WhatsApp live sends / alert templates approved in Meta | — | BLOCKED: owner approval, WA_LIVE_SEND, template approval, choosing which webhook Meta calls |
