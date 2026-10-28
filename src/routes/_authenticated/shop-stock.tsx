@@ -205,7 +205,7 @@ function CheckTab({ businessId, entries }: { businessId: string; entries: Entry[
   );
 }
 
-function CheckRow({ businessId, entry, week, done }: { businessId: string; entry: Entry; week: string; done?: { counted_qty: number; result: string } }) {
+function CheckRow({ businessId, entry, week, done }: { businessId: string; entry: Entry; week: string; done: { counted_qty: number; result: string } | undefined }) {
   const { t } = useLang();
   const qc = useQueryClient();
   const [count, setCount] = useState("");
