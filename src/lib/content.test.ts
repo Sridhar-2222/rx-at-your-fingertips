@@ -20,3 +20,8 @@ test("unknown role slugs are rejected", () => {
   expect(isRoleId("admin")).toBe(false);
   expect(isRoleId("doctor")).toBe(true);
 });
+
+test("only chemist and distributor have working links; they point at real private pages", () => {
+  const linked = ROLE_IDS.flatMap((r) => roles[r].features.filter((f) => f.to).map((f) => `${r}:${f.to}`));
+  expect(linked).toEqual(["chemist:/shop-stock", "chemist:/shop-stock", "chemist:/orders", "chemist:/orders", "distributor:/orders", "distributor:/orders", "distributor:/orders"]);
+});

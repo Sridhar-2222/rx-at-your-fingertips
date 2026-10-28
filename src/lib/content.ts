@@ -1,6 +1,7 @@
 export type Lang = "en" | "te";
 export type RoleId = "chemist" | "distributor" | "patient" | "hospital" | "doctor";
 type T = { en: string; te: string };
+export type AppRoute = "/shop-stock" | "/orders";
 
 export const ROLE_IDS: RoleId[] = ["chemist", "distributor", "patient", "hospital", "doctor"];
 
@@ -16,9 +17,14 @@ export const ui = {
   cta: { en: "Explore features by role", te: "మీ పాత్ర ప్రకారం ఫీచర్లు చూడండి" },
   chooseRole: { en: "Who are you?", te: "మీరు ఎవరు?" },
   chooseRoleBody: {
-    en: "Pick your role to see what Rx Fingertip is planning for you.",
-    te: "Rx Fingertip మీ కోసం ఏమి సిద్ధం చేస్తోందో చూడటానికి మీ పాత్రను ఎంచుకోండి.",
+    en: "Pick your role to open working tools or see what is planned.",
+    te: "పనిచేసే సాధనాలు తెరవడానికి లేదా ప్రణాళికలు చూడటానికి మీ పాత్రను ఎంచుకోండి.",
   },
+  openFeature: { en: "Open", te: "తెరవండి" },
+  signInNeeded: { en: "Sign-in needed — your shop's private data", te: "సైన్ ఇన్ అవసరం — మీ షాప్ ప్రైవేట్ డేటా" },
+  workingNow: { en: "Working now", te: "ఇప్పుడు పనిచేస్తోంది" },
+  roleFeatures: { en: "Features", te: "ఫీచర్లు" },
+  noDirectory: { en: "No public directory exists yet for this role. These items are planned and not working yet.", te: "ఈ పాత్రకు ఇంకా పబ్లిక్ డైరెక్టరీ లేదు. ఇవి ప్రణాళికలో ఉన్నాయి, ఇంకా పనిచేయవు." },
   viewFeatures: { en: "View features", te: "ఫీచర్లు చూడండి" },
   comingSoon: { en: "Coming soon", te: "త్వరలో వస్తోంది" },
   stageNote: {
@@ -41,30 +47,32 @@ export const ui = {
   langAria: { en: "Switch to Telugu", te: "Switch to English" },
 } satisfies Record<string, T>;
 
-export const roles: Record<RoleId, { name: T; summary: T; features: { title: T; desc: T }[] }> = {
+export const roles: Record<RoleId, { name: T; summary: T; features: { title: T; desc: T; to?: AppRoute }[] }> = {
   chemist: {
     name: { en: "Chemist", te: "కెమిస్ట్" },
     summary: {
-      en: "Find medicines fast, order from distributors and keep your shelf in control.",
-      te: "మందులను వేగంగా కనుగొనండి, డిస్ట్రిబ్యూటర్ల నుండి ఆర్డర్ చేయండి, మీ స్టాక్‌ను నియంత్రణలో ఉంచండి.",
+      en: "Keep your shelf in control, order from distributors and track what you owe.",
+      te: "మీ స్టాక్‌ను నియంత్రణలో ఉంచండి, డిస్ట్రిబ్యూటర్ల నుండి ఆర్డర్ చేయండి, బాకీ ట్రాక్ చేయండి.",
     },
     features: [
-      { title: { en: "Shortage photo", te: "కొరత ఫోటో" }, desc: { en: "Snap a photo of your shortage list or prescription and turn it into an order.", te: "మీ కొరత జాబితా లేదా ప్రిస్క్రిప్షన్ ఫోటో తీసి దాన్ని ఆర్డర్‌గా మార్చండి." } },
-      { title: { en: "Order from distributors", te: "డిస్ట్రిబ్యూటర్ల నుండి ఆర్డర్" }, desc: { en: "Search by brand, composition or company and see who has it in stock.", te: "బ్రాండ్, కంపోజిషన్ లేదా కంపెనీ ద్వారా వెతికి ఎవరి వద్ద స్టాక్ ఉందో చూడండి." } },
-      { title: { en: "Shop stock", te: "షాప్ స్టాక్" }, desc: { en: "Keep a simple record of what is on your shelves.", te: "మీ షెల్ఫ్‌లలో ఏముందో సులభంగా నమోదు చేసుకోండి." } },
-      { title: { en: "Expiry alerts", te: "గడువు హెచ్చరికలు" }, desc: { en: "Get reminded before stock expires so you can return or sell it in time.", te: "స్టాక్ గడువు ముగిసేలోపు గుర్తు చేస్తుంది, సమయానికి రిటర్న్ లేదా అమ్మకం చేయవచ్చు." } },
+      { to: "/shop-stock", title: { en: "Shop stock & photos", te: "షాప్ స్టాక్ & ఫోటోలు" }, desc: { en: "Enter stock with front/back photos: name, batch, expiry, MRP, qty, bin.", te: "ముందు/వెనుక ఫోటోలతో స్టాక్ నమోదు: పేరు, బ్యాచ్, గడువు, MRP, పరిమాణం, బిన్." } },
+      { to: "/shop-stock", title: { en: "Expiry & weekly count", te: "గడువు & వారపు లెక్క" }, desc: { en: "30/60/90-day expiry list and weekly bin counts (Expiry and Weekly check tabs).", te: "30/60/90 రోజుల గడువు జాబితా, వారపు బిన్ లెక్కలు (గడువు, వారపు తనిఖీ ట్యాబ్‌లు)." } },
+      { to: "/orders", title: { en: "Distributor orders", te: "డిస్ట్రిబ్యూటర్ ఆర్డర్లు" }, desc: { en: "Link a distributor by shop code, send orders and see their status.", te: "షాప్ కోడ్‌తో డిస్ట్రిబ్యూటర్‌ను లింక్ చేసి, ఆర్డర్లు పంపి, స్థితి చూడండి." } },
+      { to: "/orders", title: { en: "Bills & ledger", te: "బిల్లులు & లెడ్జర్" }, desc: { en: "Open bills sent for your orders and see payments and balance.", te: "మీ ఆర్డర్లకు వచ్చిన బిల్లులు తెరిచి, చెల్లింపులు మరియు బాకీ చూడండి." } },
+      { title: { en: "Read labels from photos", te: "ఫోటోల నుండి లేబుల్ చదవడం" }, desc: { en: "Automatic reading of batch/expiry/MRP from photos. Off until AI cost is approved.", te: "ఫోటోల నుండి బ్యాచ్/గడువు/MRP ఆటోమేటిక్‌గా చదవడం. AI ఖర్చు ఆమోదం వరకు ఆఫ్." } },
     ],
   },
   distributor: {
     name: { en: "Distributor", te: "డిస్ట్రిబ్యూటర్" },
     summary: {
-      en: "Receive chemist orders, share your stock and keep party accounts clear.",
-      te: "కెమిస్టుల ఆర్డర్లు స్వీకరించండి, మీ స్టాక్ పంచుకోండి, పార్టీ ఖాతాలు స్పష్టంగా ఉంచండి.",
+      en: "Receive chemist orders, send bills and keep party accounts clear.",
+      te: "కెమిస్టుల ఆర్డర్లు స్వీకరించండి, బిల్లులు పంపండి, పార్టీ ఖాతాలు స్పష్టంగా ఉంచండి.",
     },
     features: [
-      { title: { en: "Stock upload", te: "స్టాక్ అప్‌లోడ్" }, desc: { en: "Upload your stock file so chemists can see what you have.", te: "మీ స్టాక్ ఫైల్ అప్‌లోడ్ చేయండి, కెమిస్టులు మీ వద్ద ఏముందో చూడగలరు." } },
-      { title: { en: "Incoming orders", te: "వచ్చే ఆర్డర్లు" }, desc: { en: "See orders from chemists in one list, accept and bill them.", te: "కెమిస్టుల ఆర్డర్లను ఒకే జాబితాలో చూసి, అంగీకరించి బిల్ చేయండి." } },
-      { title: { en: "Party ledger", te: "పార్టీ లెడ్జర్" }, desc: { en: "Track bills, payments and balances for each chemist.", te: "ప్రతి కెమిస్ట్ కోసం బిల్లులు, చెల్లింపులు మరియు బాకీలను ట్రాక్ చేయండి." } },
+      { to: "/orders", title: { en: "Linked chemists", te: "లింక్ అయిన కెమిస్టులు" }, desc: { en: "Share your shop code and accept chemists' link requests.", te: "మీ షాప్ కోడ్ పంచుకుని, కెమిస్టుల లింక్ అభ్యర్థనలు అంగీకరించండి." } },
+      { to: "/orders", title: { en: "Received orders & short supply", te: "వచ్చిన ఆర్డర్లు & తక్కువ సరఫరా" }, desc: { en: "Confirm quantities or mark items short for each order.", te: "ప్రతి ఆర్డర్‌కు పరిమాణం నిర్ధారించండి లేదా తక్కువ అని గుర్తించండి." } },
+      { to: "/orders", title: { en: "Bills & party ledger", te: "బిల్లులు & పార్టీ లెడ్జర్" }, desc: { en: "Attach bill files to orders and record payments per chemist.", te: "ఆర్డర్లకు బిల్ ఫైల్ జోడించి, ప్రతి కెమిస్ట్ చెల్లింపులు నమోదు చేయండి." } },
+      { title: { en: "Stock file upload", te: "స్టాక్ ఫైల్ అప్‌లోడ్" }, desc: { en: "Upload your Excel stock for chemists. Waiting for a sample file.", te: "కెమిస్టుల కోసం Excel స్టాక్ అప్‌లోడ్. నమూనా ఫైల్ కోసం ఎదురుచూస్తున్నాం." } },
     ],
   },
   patient: {
