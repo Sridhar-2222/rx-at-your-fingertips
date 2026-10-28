@@ -117,7 +117,6 @@ export const roles: Record<RoleId, { name: T; summary: T; features: { title: T; 
     },
     features: [
       { to: "/doctors", title: { en: "Doctor profile & directory", te: "డాక్టర్ ప్రొఫైల్ & డైరెక్టరీ" }, desc: { en: "Create your own profile with specialty, clinic town and timings; search other doctors. Shows Not verified.", te: "విభాగం, క్లినిక్ ఊరు, సమయాలతో మీ ప్రొఫైల్ సృష్టించండి; ఇతర డాక్టర్లను వెతకండి. ధృవీకరించలేదు అని చూపిస్తుంది." } },
-      { title: { en: "Doctor profile", te: "డాక్టర్ ప్రొఫైల్" }, desc: { en: "Your qualifications, clinic timings and where patients can find you.", te: "మీ అర్హతలు, క్లినిక్ సమయాలు మరియు రోగులు మిమ్మల్ని ఎక్కడ కలవవచ్చు." } },
       { to: "/learn", title: { en: "Education videos", te: "అవగాహన వీడియోలు" }, desc: { en: "Watch short how-to clips in the app. Clips are added by registered shops; content still pending.", te: "యాప్‌లోనే చిన్న వీడియోలు చూడండి. నమోదైన షాపులు జోడిస్తాయి; కంటెంట్ ఇంకా రావాలి." } },
       { title: { en: "Patient education", te: "రోగుల అవగాహన" }, desc: { en: "Share easy-to-read notes on conditions and medicines in Telugu and English.", te: "వ్యాధులు మరియు మందులపై సులభమైన గమనికలను తెలుగు మరియు ఇంగ్లీష్‌లో పంచుకోండి." } },
     ],
