@@ -71,7 +71,7 @@ function LearnPage() {
           ))}
         </ul>
         {session ? <Manage userId={session.user.id} /> : (
-          <Link to="/auth" search={{ next: "/learn" } as never} className="inline-flex min-h-12 items-center rounded-xl border-2 border-primary px-4 font-bold text-primary">{t(vUi.signIn)}</Link>
+          <Link to="/auth" search={{ next: "/learn" }} className="inline-flex min-h-12 items-center rounded-xl border-2 border-primary px-4 font-bold text-primary">{t(vUi.signIn)}</Link>
         )}
       </div>
     </SiteShell>
