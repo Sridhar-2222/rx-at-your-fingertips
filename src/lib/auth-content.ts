@@ -38,6 +38,33 @@ export const authUi = {
   profile: p("My details", "నా వివరాలు"),
 };
 
+export const ACCOUNT_TYPES = ["chemist", "distributor", "hospital", "doctor", "patient"] as const;
+export type AccountType = (typeof ACCOUNT_TYPES)[number];
+/** Business kind created for each account type; patients get no business (personal space only). */
+export const workspaceKind: Record<AccountType, "chemist" | "distributor" | "hospital" | "clinic" | null> = {
+  chemist: "chemist", distributor: "distributor", hospital: "hospital", doctor: "clinic", patient: null,
+};
+export const accountTypeLabel: Record<AccountType, L> = {
+  chemist: p("Chemist / Pharmacy", "కెమిస్ట్ / ఫార్మసీ"),
+  distributor: p("Distributor / Stockist", "డిస్ట్రిబ్యూటర్ / స్టాకిస్ట్"),
+  hospital: p("Hospital", "ఆసుపత్రి"),
+  doctor: p("Doctor", "డాక్టర్"),
+  patient: p("Patient", "పేషెంట్"),
+};
+export const welcomeUi = {
+  title: p("Welcome! Who are you?", "స్వాగతం! మీరు ఎవరు?"),
+  pick: p("Choose one. You can open your own workspace now.", "ఒకటి ఎంచుకోండి. మీ స్వంత వర్క్‌స్పేస్ ఇప్పుడే తెరవవచ్చు."),
+  bizName: p("Name of your shop / hospital / clinic", "మీ షాప్ / ఆసుపత్రి / క్లినిక్ పేరు"),
+  create: p("Create my workspace", "నా వర్క్‌స్పేస్ తెరవండి"),
+  joinNote: p("Working at an existing pharmacy like Mega Pharmacy? Don't create one — ask its owner to add your email.", "మెగా ఫార్మసీ లాంటి ఉన్న ఫార్మసీలో పనిచేస్తున్నారా? కొత్తది తెరవకండి — మీ ఈమెయిల్ చేర్చమని యజమానిని అడగండి."),
+  justStaff: p("I'm staff — skip, wait to be added", "నేను సిబ్బంది — దాటవేయి, చేర్చే వరకు ఆగుతాను"),
+  patientSave: p("Continue as patient", "పేషెంట్‌గా కొనసాగండి"),
+  patientBody: p("Your personal space is private to you. Medicine search and refills are coming soon.", "మీ వ్యక్తిగత స్థలం మీకే. మందుల శోధన, రీఫిల్ త్వరలో."),
+  noWorkspace: p("You are not part of any workspace yet.", "మీరు ఇంకా ఏ వర్క్‌స్పేస్‌లో లేరు."),
+  openOwn: p("Create your own workspace", "మీ స్వంత వర్క్‌స్పేస్ తెరవండి"),
+  accountType: p("Account type", "ఖాతా రకం"),
+};
+
 export const roleLabel = {
   owner: p("Owner", "యజమాని"),
   admin: p("Admin", "అడ్మిన్"),
@@ -50,6 +77,10 @@ export const errorText = {
   already_member: p("This person is already in the pharmacy.", "ఈ వ్యక్తి ఇప్పటికే ఫార్మసీలో ఉన్నారు."),
   bad_role: p("Invalid role.", "తప్పు పాత్ర."),
   not_member: p("This person is not in the pharmacy.", "ఈ వ్యక్తి ఫార్మసీలో లేరు."),
+  bad_kind: p("Choose a valid type.", "సరైన రకం ఎంచుకోండి."),
+  bad_name: p("Name must be 2 to 120 letters.", "పేరు 2 నుండి 120 అక్షరాలు ఉండాలి."),
+  name_taken: p("A business with this name already exists. You cannot join it here — ask its owner to add you.", "ఈ పేరుతో వ్యాపారం ఇప్పటికే ఉంది. ఇక్కడ చేరలేరు — దాని యజమానిని మిమ్మల్ని చేర్చమని అడగండి."),
+  too_many: p("You already own 3 workspaces.", "మీకు ఇప్పటికే 3 వర్క్‌స్పేస్‌లు ఉన్నాయి."),
   generic: p("Something went wrong. Please try again.", "ఏదో తప్పు జరిగింది. మళ్లీ ప్రయత్నించండి."),
 };
 
