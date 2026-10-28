@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { ui } from "@/lib/content";
 import { stockUi } from "@/lib/stock-content";
+import { dashUi } from "@/lib/dashboard-content";
 import { useLang } from "@/lib/i18n";
 
 export function SiteShell({ children }: { children: ReactNode }) {
@@ -29,6 +30,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
         <div className="mx-auto max-w-5xl px-4 py-6">
           <nav className="flex flex-wrap gap-2">
             {([
+              ["/dashboards", dashUi.navDash],
               ["/stock", stockUi.navStock],
               ["/about", ui.navAbout],
               ["/contact", ui.navContact],
