@@ -675,6 +675,187 @@ export type Database = {
         }
         Relationships: []
       }
+      prescription_lines: {
+        Row: {
+          confirmed_at: string | null
+          confirmed_by: string | null
+          created_at: string
+          dosage: string | null
+          duration: string | null
+          evidence: Json
+          field_confidence: Json
+          formulation: string | null
+          frequency: string | null
+          id: string
+          line_no: number
+          matched_product_id: string | null
+          medicine_name: string | null
+          prescription_id: string
+          raw_text: string
+          source: string
+          strength: string | null
+          updated_at: string
+          verify_status: string
+        }
+        Insert: {
+          confirmed_at?: string | null
+          confirmed_by?: string | null
+          created_at?: string
+          dosage?: string | null
+          duration?: string | null
+          evidence?: Json
+          field_confidence?: Json
+          formulation?: string | null
+          frequency?: string | null
+          id?: string
+          line_no: number
+          matched_product_id?: string | null
+          medicine_name?: string | null
+          prescription_id: string
+          raw_text?: string
+          source?: string
+          strength?: string | null
+          updated_at?: string
+          verify_status?: string
+        }
+        Update: {
+          confirmed_at?: string | null
+          confirmed_by?: string | null
+          created_at?: string
+          dosage?: string | null
+          duration?: string | null
+          evidence?: Json
+          field_confidence?: Json
+          formulation?: string | null
+          frequency?: string | null
+          id?: string
+          line_no?: number
+          matched_product_id?: string | null
+          medicine_name?: string | null
+          prescription_id?: string
+          raw_text?: string
+          source?: string
+          strength?: string | null
+          updated_at?: string
+          verify_status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "prescription_lines_matched_product_id_fkey"
+            columns: ["matched_product_id"]
+            isOneToOne: false
+            referencedRelation: "master_products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "prescription_lines_prescription_id_fkey"
+            columns: ["prescription_id"]
+            isOneToOne: false
+            referencedRelation: "prescriptions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      prescription_pages: {
+        Row: {
+          created_at: string
+          file_path: string
+          id: string
+          mime_type: string
+          page_no: number
+          prescription_id: string
+        }
+        Insert: {
+          created_at?: string
+          file_path: string
+          id?: string
+          mime_type: string
+          page_no: number
+          prescription_id: string
+        }
+        Update: {
+          created_at?: string
+          file_path?: string
+          id?: string
+          mime_type?: string
+          page_no?: number
+          prescription_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "prescription_pages_prescription_id_fkey"
+            columns: ["prescription_id"]
+            isOneToOne: false
+            referencedRelation: "prescriptions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      prescriptions: {
+        Row: {
+          business_id: string | null
+          consent_at: string
+          created_at: string
+          file_sha256: string
+          id: string
+          page_count: number
+          prescriber: string | null
+          reader: string
+          reviewed_at: string | null
+          reviewed_by: string | null
+          rx_date: string | null
+          scope_key: string | null
+          status: string
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          business_id?: string | null
+          consent_at: string
+          created_at?: string
+          file_sha256: string
+          id?: string
+          page_count: number
+          prescriber?: string | null
+          reader?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          rx_date?: string | null
+          scope_key?: string | null
+          status?: string
+          title: string
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          business_id?: string | null
+          consent_at?: string
+          created_at?: string
+          file_sha256?: string
+          id?: string
+          page_count?: number
+          prescriber?: string | null
+          reader?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          rx_date?: string | null
+          scope_key?: string | null
+          status?: string
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "prescriptions_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           account_type: string | null
@@ -1251,6 +1432,7 @@ export type Database = {
         Args: { p_business: string; p_email: string; p_role: string }
         Returns: string
       }
+      can_access_prescription: { Args: { p_rx: string }; Returns: boolean }
       can_publish_videos: { Args: never; Returns: boolean }
       create_my_workspace: {
         Args: { p_kind: string; p_name: string }
