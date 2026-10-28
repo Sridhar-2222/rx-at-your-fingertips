@@ -1,5 +1,5 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, ArrowRight, Lock } from "lucide-react";
 import { SiteShell, SoonBadge } from "@/components/site-shell";
 import { ROLE_IDS, roles, ui, isRoleId } from "@/lib/content";
 import { useLang } from "@/lib/i18n";
@@ -41,19 +41,31 @@ function RolePage() {
         </div>
       </section>
       <section className="mx-auto max-w-3xl px-4 py-8">
-        <h2 className="text-xl font-bold text-primary">{t(ui.plannedFeatures)}</h2>
+        <h2 className="text-xl font-bold text-primary">{t(ui.roleFeatures)}</h2>
+        {!r.features.some((f) => f.to) && <p className="mt-2 rounded-xl border-l-4 border-accent bg-muted p-3 text-sm">{t(ui.noDirectory)}</p>}
         <ul className="mt-4 space-y-3">
           {r.features.map((f) => (
             <li key={f.title.en} className="rounded-2xl border-2 bg-card p-4 shadow-card">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className="text-lg font-bold">{t(f.title)}</h3>
-                <SoonBadge />
+                {f.to ? (
+                  <span className="inline-block rounded-full bg-primary px-2.5 py-0.5 text-xs font-bold text-primary-foreground">{t(ui.workingNow)}</span>
+                ) : (
+                  <SoonBadge />
+                )}
               </div>
               <p className="mt-1 text-muted-foreground">{t(f.desc)}</p>
+              {f.to && (
+                <>
+                  <Link to={f.to} className="mt-3 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-accent px-4 text-base font-bold text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                    {t(ui.openFeature)} <ArrowRight className="h-5 w-5" aria-hidden />
+                  </Link>
+                  <p className="mt-2 flex items-center gap-1 text-xs text-muted-foreground"><Lock className="h-3.5 w-3.5" aria-hidden /> {t(ui.signInNeeded)}</p>
+                </>
+              )}
             </li>
           ))}
         </ul>
-        <p className="mt-6 rounded-xl border-l-4 border-accent bg-muted p-4 text-sm">{t(ui.stageNote)}</p>
         <h2 className="mt-8 text-lg font-bold text-primary">{t(ui.otherRoles)}</h2>
         <div className="mt-3 flex flex-wrap gap-2">
           {ROLE_IDS.filter((id) => id !== role).map((id) => (

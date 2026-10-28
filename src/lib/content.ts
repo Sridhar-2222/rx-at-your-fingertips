@@ -17,8 +17,8 @@ export const ui = {
   cta: { en: "Explore features by role", te: "మీ పాత్ర ప్రకారం ఫీచర్లు చూడండి" },
   chooseRole: { en: "Who are you?", te: "మీరు ఎవరు?" },
   chooseRoleBody: {
-    en: "Pick your role to see what Rx Fingertip is planning for you.",
-    te: "Rx Fingertip మీ కోసం ఏమి సిద్ధం చేస్తోందో చూడటానికి మీ పాత్రను ఎంచుకోండి.",
+    en: "Pick your role to open working tools or see what is planned.",
+    te: "పనిచేసే సాధనాలు తెరవడానికి లేదా ప్రణాళికలు చూడటానికి మీ పాత్రను ఎంచుకోండి.",
   },
   openFeature: { en: "Open", te: "తెరవండి" },
   signInNeeded: { en: "Sign-in needed — your shop's private data", te: "సైన్ ఇన్ అవసరం — మీ షాప్ ప్రైవేట్ డేటా" },
