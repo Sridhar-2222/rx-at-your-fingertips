@@ -236,8 +236,8 @@ function NewOrder({ biz, active }: { biz: string; active: LinkRow[] }) {
           {lines.map((l, i) => (
             <div key={i} className="space-y-1">
               <div className="flex gap-2">
-                <input aria-label={t(orUi.medicine)} placeholder={t(orUi.medicine)} list="dist-stock" value={l.product_name} onChange={(e) => set(i, "product_name", e.target.value)} className={input} />
-                <input aria-label={t(orUi.qty)} placeholder={t(orUi.qty)} inputMode="decimal" value={l.qty} onChange={(e) => set(i, "qty", e.target.value)} className={`${input} w-24 shrink-0`} />
+                <input aria-label={t(orUi.medicine)} placeholder={t(orUi.medicine)} list="dist-stock" value={l.product_name} onChange={(e) => set(i, "product_name", e.target.value)} className={`${input} min-w-0 flex-1`} />
+                <input aria-label={t(orUi.qty)} placeholder={t(orUi.qty)} inputMode="decimal" value={l.qty} onChange={(e) => set(i, "qty", e.target.value)} className="min-h-12 w-20 shrink-0 rounded-lg border-2 border-input bg-background px-2" />
               </div>
               <div className="flex items-center justify-between">
                 {errs[i] ? <p role="alert" className="text-sm font-semibold text-destructive">{t(lineErrText[errs[i]])}</p> : <span />}
