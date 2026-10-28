@@ -32,7 +32,7 @@ type Order = {
 function errMsg(t: (x: { en: string; te: string }) => string, e: unknown, fallback: { en: string; te: string }) {
   const m = (e as { message?: string })?.message ?? "";
   const k = Object.keys(rpcErrText).find((key) => m.includes(key));
-  return t(k ? rpcErrText[k] : fallback);
+  return t((k && rpcErrText[k]) || fallback);
 }
 
 function OrdersPage() {
@@ -351,8 +351,8 @@ function IncomingOrder({ o, from, biz }: { o: Order; from: string; biz: string }
       </ul>
       {open && (
         <div className="mt-3 space-y-2">
-          {valid && <p className="text-sm">{t(orUi.willBe)}: <b>{t(statusText[answerStatus(parsed)])}</b></p>}
-          {!valid && <p role="alert" className="text-sm font-semibold text-destructive">{t(rpcErrText.bad_qty)}</p>}
+          {valid && <p className="text-sm">{t(orUi.willBe)}: <b>{t(statusText[answerStatus(parsed)]!)}</b></p>}
+          {!valid && <p role="alert" className="text-sm font-semibold text-destructive">{t(rpcErrText["bad_qty"]!)}</p>}
           <div className="flex flex-wrap gap-2">
             <button className={btn} disabled={!valid || m.isPending} onClick={() => { setErr(null); m.mutate(false); }}>{t(orUi.confirmAll)}</button>
             <button className="min-h-12 rounded-lg border-2 border-input px-4 font-bold" disabled={m.isPending} onClick={() => { setErr(null); m.mutate(true); }}>{t(orUi.rejectAll)}</button>
