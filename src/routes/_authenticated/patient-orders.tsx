@@ -1,8 +1,9 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { SiteShell } from "@/components/site-shell";
 import { LoadError } from "@/components/load-error";
+import { posterUi } from "@/lib/shop-poster";
 import { SharedWithShop } from "@/components/vault-share";
 import { supabase } from "@/integrations/supabase/client";
 import { ShopPicker, useMyShops } from "@/hooks/use-my-shops";
@@ -106,13 +107,13 @@ function QrCard({ business, name }: { business: string; name: string }) {
           <p className="break-all text-xs text-muted-foreground">{url}</p>
           <p className="text-sm print:hidden">{t(psUi.qrHint)}</p>
           <div className="flex gap-2 print:hidden">
-            <button
-              type="button"
-              onClick={() => window.print()}
-              className="min-h-11 flex-1 rounded-lg border-2 border-primary font-semibold text-primary"
+            <Link
+              to="/shop-poster"
+              search={{ shop: business }}
+              className="flex min-h-11 flex-1 items-center justify-center rounded-lg border-2 border-primary font-semibold text-primary"
             >
-              {t(psUi.print)}
-            </button>
+              {t(posterUi.print)}
+            </Link>
             <button
               type="button"
               disabled={rotate.isPending}
