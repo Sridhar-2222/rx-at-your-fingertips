@@ -7,6 +7,8 @@ import { useLang } from "@/lib/i18n";
 import { mUi, refillDue, vaultFileOk } from "@/lib/modules";
 import { psUi } from "@/lib/patient-shops";
 import { RecordShares } from "@/components/vault-share";
+import { RefillReorder } from "@/components/refill-reorder";
+import { showReorder } from "@/lib/refill-reorder";
 
 export const Route = createFileRoute("/_authenticated/my-health")({
   head: () => ({
@@ -94,6 +96,7 @@ function Refills() {
                 <button type="button" onClick={() => refill.mutate(m.id)} className="min-h-11 flex-1 rounded-lg border-2 border-primary text-sm font-semibold text-primary">{t(mUi.refilledToday)}</button>
                 <button type="button" onClick={() => del.mutate(m.id)} className="min-h-11 rounded-lg border-2 px-3 text-sm">{t(mUi.remove)}</button>
               </div>
+              {showReorder(d) && <RefillReorder med={m} />}
             </li>
           );
         })}
