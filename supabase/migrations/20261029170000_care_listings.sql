@@ -65,7 +65,7 @@ BEGIN
       nullif(btrim(coalesce(p_services, '')), ''), nullif(btrim(coalesce(p_timings, '')), ''), auth.uid())
     RETURNING id INTO lid;
     INSERT INTO public.audit_logs(actor_id, entity_type, entity_id, action, details)
-    VALUES (auth.uid(), 'care_listing', lid::text, 'created', jsonb_build_object('kind', p_kind));
+    VALUES (auth.uid(), 'care_listing', lid, 'created', jsonb_build_object('kind', p_kind));
     RETURN lid;
   END IF;
   SELECT * INTO r FROM public.care_listings WHERE id = p_id FOR UPDATE;
@@ -82,7 +82,7 @@ BEGIN
     updated_at = now()
   WHERE id = p_id;
   INSERT INTO public.audit_logs(actor_id, entity_type, entity_id, action, details)
-  VALUES (auth.uid(), 'care_listing', p_id::text, 'updated', jsonb_build_object('verification_reset', reset_verify));
+  VALUES (auth.uid(), 'care_listing', p_id, 'updated', jsonb_build_object('verification_reset', reset_verify));
   RETURN p_id;
 END $$;
 
@@ -102,7 +102,7 @@ BEGIN
   WHERE id = p_id;
   IF NOT FOUND THEN RAISE EXCEPTION 'not_found'; END IF;
   INSERT INTO public.audit_logs(actor_id, entity_type, entity_id, action, details)
-  VALUES (auth.uid(), 'care_listing', p_id::text, CASE WHEN p_verified THEN 'verified' ELSE 'unverified' END, '{}'::jsonb);
+  VALUES (auth.uid(), 'care_listing', p_id, CASE WHEN p_verified THEN 'verified' ELSE 'unverified' END, '{}'::jsonb);
 END $$;
 
 -- Editor: hide or show a listing (listings are never deleted, so history stays).
@@ -113,7 +113,7 @@ BEGIN
   UPDATE public.care_listings SET active = p_active, updated_at = now() WHERE id = p_id;
   IF NOT FOUND THEN RAISE EXCEPTION 'not_found'; END IF;
   INSERT INTO public.audit_logs(actor_id, entity_type, entity_id, action, details)
-  VALUES (auth.uid(), 'care_listing', p_id::text, CASE WHEN p_active THEN 'shown' ELSE 'hidden' END, '{}'::jsonb);
+  VALUES (auth.uid(), 'care_listing', p_id, CASE WHEN p_active THEN 'shown' ELSE 'hidden' END, '{}'::jsonb);
 END $$;
 
 REVOKE ALL ON FUNCTION public.am_directory_editor(),
