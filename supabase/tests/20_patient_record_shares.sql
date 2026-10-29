@@ -59,10 +59,19 @@ select t.ok('patient sees live share with shop name', (select live and shop_name
 select t.as_user('00000000-0000-0000-0000-0000000002a2');
 select t.ok('shop staff sees shared record title and patient name',
   (select title = 'TEST Fever prescription' and patient_name = 'Share Patient One' from public.list_shop_shared_records('20000000-0000-0000-0000-00000000000a')));
-select t.ok('shop can read the shared file (for a signed URL)', t.rows($$select * from storage.objects where name = '00000000-0000-0000-0000-0000000002c1/rx1.pdf'$$) = 1);
+select t.ok('shared file NOT readable from storage before an audited open', t.rows($$select * from storage.objects where name = '00000000-0000-0000-0000-0000000002c1/rx1.pdf'$$) = 0);
+select t.ok('open returns the file path', public.open_shared_record((select val from sv where k = 's1')::uuid) = '00000000-0000-0000-0000-0000000002c1/rx1.pdf');
+select t.ok('after the open, shop staff can read the shared file (for a signed URL)', t.rows($$select * from storage.objects where name = '00000000-0000-0000-0000-0000000002c1/rx1.pdf'$$) = 1);
 select t.ok('shop cannot read the patient''s unshared report', t.rows($$select * from storage.objects where name = '00000000-0000-0000-0000-0000000002c1/report1.pdf'$$) = 0);
 select t.ok('shop cannot read vault records table', t.rows('select * from public.patient_records') = 0);
-select t.ok('open returns the file path', public.open_shared_record((select val from sv where k = 's1')::uuid) = '00000000-0000-0000-0000-0000000002c1/rx1.pdf');
+select t.ok('shop cannot read the opens table', t.fails('select * from public.patient_record_share_opens'));
+select t.as_user('00000000-0000-0000-0000-0000000002a1');
+select t.ok('another member of the same shop cannot read it without their own open', t.rows($$select * from storage.objects where name = '00000000-0000-0000-0000-0000000002c1/rx1.pdf'$$) = 0);
+reset role;
+update public.patient_record_share_opens set opened_at = now() - interval '3 minutes';
+select t.as_user('00000000-0000-0000-0000-0000000002a2');
+select t.ok('read window closes 2 minutes after the open', t.rows($$select * from storage.objects where name = '00000000-0000-0000-0000-0000000002c1/rx1.pdf'$$) = 0);
+select public.open_shared_record((select val from sv where k = 's1')::uuid);
 select t.ok('shop cannot revoke the patient''s share', t.fails(format('select public.revoke_record_share(%L)', (select val from sv where k = 's1')), 'not_allowed'));
 
 -- Other shop / other patient / anon
@@ -79,16 +88,19 @@ select t.ok('anonymous cannot open shares', t.fails(format('select public.open_s
 
 -- View count visible to patient
 select t.as_user('00000000-0000-0000-0000-0000000002c1');
-select t.ok('patient sees the shop viewed it once', (select view_count = 1 and last_viewed_at is not null from public.list_my_record_shares() where id::text = (select val from sv where k = 's1')));
+select t.ok('patient sees the shop viewed it twice', (select view_count = 2 and last_viewed_at is not null from public.list_my_record_shares() where id::text = (select val from sv where k = 's1')));
 
 -- Re-share replaces the live share; revoke ends access
 insert into sv values ('s2', public.share_record('30000000-0000-0000-0000-000000000001', '20000000-0000-0000-0000-00000000000a', 3, true));
 select t.ok('re-sharing ends the earlier share (one live share per record and shop)',
   (select count(*) filter (where live) = 1 from public.list_my_record_shares() where record_id = '30000000-0000-0000-0000-000000000001'));
+select t.as_user('00000000-0000-0000-0000-0000000002a2');
+select public.open_shared_record((select val from sv where k = 's2')::uuid);
+select t.as_user('00000000-0000-0000-0000-0000000002c1');
 select public.revoke_record_share((select val from sv where k = 's2')::uuid);
 select t.ok('revoking twice is rejected', t.fails(format('select public.revoke_record_share(%L)', (select val from sv where k = 's2')), 'not_allowed'));
 select t.as_user('00000000-0000-0000-0000-0000000002a2');
-select t.ok('after revoke shop cannot read the file', t.rows($$select * from storage.objects where bucket_id = 'patient-vault'$$) = 0);
+select t.ok('after revoke shop cannot read the file even right after an open', t.rows($$select * from storage.objects where bucket_id = 'patient-vault'$$) = 0);
 select t.ok('after revoke shop cannot open', t.fails(format('select public.open_shared_record(%L)', (select val from sv where k = 's2')), 'share_ended'));
 select t.ok('after revoke nothing listed for the shop', t.rows($$select * from public.list_shop_shared_records('20000000-0000-0000-0000-00000000000a')$$) = 0);
 
@@ -114,5 +126,7 @@ select t.as_user('00000000-0000-0000-0000-0000000002c1');
 delete from public.patient_records where id = '30000000-0000-0000-0000-000000000001';
 reset role;
 select t.ok('deleting a record deletes its shares', not exists (select 1 from public.patient_record_shares where record_id = '30000000-0000-0000-0000-000000000001'));
-select t.ok('audit log records share, view and revoke', (select count(*) from public.audit_logs where entity_type = 'patient_record_share') >= 5);
+select t.ok('audit log records share, view and revoke', (select count(*) from public.audit_logs where entity_type = 'patient_record_share') >= 7);
+select t.ok('every open (3 in this test) is in the audit log', (select count(*) from public.audit_logs where entity_type = 'patient_record_share' and action = 'viewed') = 3);
+select t.ok('audit entity ids are uuids pointing at shares', not exists (select 1 from public.audit_logs a where a.entity_type = 'patient_record_share' and a.entity_id is null));
 select t.ok('audit log has no record titles', not exists (select 1 from public.audit_logs where details::text ilike any (array['%fever%', '%blood%', '%rx1%'])));
