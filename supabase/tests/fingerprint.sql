@@ -1,0 +1,8 @@
+-- Read-only schema fingerprint (same query used on the live project). Collation-independent ordering.
+select 'tables' k, count(*)::text n, md5(string_agg(c.relname, ',' order by c.relname collate "C")) h from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relkind='r'
+union all select 'columns', count(*)::text, md5(string_agg(c.relname||'.'||a.attname||':'||format_type(a.atttypid,a.atttypmod)||':'||a.attnotnull, ',' order by c.relname collate "C", a.attname collate "C")) from pg_attribute a join pg_class c on c.oid=a.attrelid join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relkind='r' and a.attnum>0 and not a.attisdropped
+union all select 'constraints', count(*)::text, md5(string_agg(c.relname||'.'||pg_get_constraintdef(k.oid), ',' order by c.relname collate "C", pg_get_constraintdef(k.oid) collate "C")) from pg_constraint k join pg_class c on c.oid=k.conrelid join pg_namespace n on n.oid=c.relnamespace where n.nspname='public'
+union all select 'public_policies', count(*)::text, md5(string_agg(tablename||'.'||policyname||'.'||cmd, ',' order by tablename collate "C", policyname collate "C")) from pg_policies where schemaname='public'
+union all select 'storage_policies', count(*)::text, md5(string_agg(policyname||'.'||cmd, ',' order by policyname collate "C")) from pg_policies where schemaname='storage'
+union all select 'functions', count(*)::text, md5(string_agg(p.proname||'('||pg_get_function_identity_arguments(p.oid)||')'||p.prosecdef, ',' order by p.proname collate "C", pg_get_function_identity_arguments(p.oid) collate "C")) from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public'
+order by 1;
