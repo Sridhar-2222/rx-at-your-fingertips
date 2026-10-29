@@ -91,7 +91,8 @@ function ListingEditor({ listing, onDone }: { listing: Listing | null; onDone: (
       const problem = validateListing(f);
       if (problem) throw new Error(problem);
       const { error } = await supabase.rpc("save_care_listing", {
-        p_id: listing?.id ?? null,
+        // null = new listing; generated types mark every RPC argument as non-null.
+        p_id: (listing?.id ?? null) as string,
         p_kind: f.kind,
         p_name: f.name,
         p_district: f.district,
