@@ -45,7 +45,10 @@ Each step says what to tap and what you should see. Mark ✅ or ❌ and add a no
 - [ ] With a weak signal, a page that is still loading after 8 seconds says "Still loading. The network looks slow."
 - [ ] If a page fails to load, it shows **Try again**, and tapping it reloads.
 
-## 7. Other
+## 7. Dashboards
+- [ ] Open **Dashboards** (footer) and then each role. Items marked **Working** have an **Open** button that goes to the real screen. GST bills, medicine search, patient QR and Hospital Chemist still say Coming soon / Not connected.
+
+## 8. Other
 - [ ] Open a wrong address, e.g. `/abcd`. You see a 404 page in your language with a **Go home** button.
 - [ ] On a small phone (360px wide), the header fits on one line. Sign out is an icon there; on wider screens it also shows the words.
 

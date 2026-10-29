@@ -19,7 +19,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
     <div lang={lang} className="flex min-h-screen flex-col bg-background text-foreground">
       <header className="sticky top-0 z-20 bg-primary text-primary-foreground">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3">
-          <Link to="/" className="flex min-h-11 items-center gap-2 font-display text-xl font-bold">
+          <Link to="/" className="flex min-h-11 items-center gap-2 whitespace-nowrap font-display text-lg font-bold sm:text-xl">
             <span aria-hidden className="grid h-9 w-9 place-items-center rounded-lg bg-accent text-accent-foreground">Rx</span>
             Rx Fingertip
           </Link>
@@ -95,7 +95,7 @@ function AccountButton() {
   if (!ready) return null;
   if (!session)
     return (
-      <Link to="/auth" className="inline-flex min-h-11 items-center rounded-full bg-accent px-4 text-sm font-bold text-accent-foreground">
+      <Link to="/auth" className="inline-flex min-h-11 items-center whitespace-nowrap rounded-full bg-accent px-4 text-sm font-bold text-accent-foreground">
         {t(authUi.signIn)}
       </Link>
     );
