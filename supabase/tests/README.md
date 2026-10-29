@@ -29,3 +29,19 @@ earlier, that error is shown instead and nothing is kept either.
 Checked locally on a copy of the base schema (stubs + 10 repo migrations) with `psql -f`, `psql -c` and `psql -1 -f`:
 each time 122 passed, and afterwards there were no new tables, functions, policies, test users or audit rows. A
 deliberately broken copy (error injected halfway) also left nothing behind.
+
+## Staging copy of production + atomicity proof
+
+`00_local_stubs.sql` now contains **exact copies** of the live public objects that predate the repo migrations (tables,
+constraints, helper functions, RLS policies, grants), read from the live project with read-only catalog queries.
+Built on Postgres 17.6 (same major/minor as live) with stubs + the 11 live migrations, the schema fingerprint
+(`fingerprint.sql`: tables, columns, constraints, public and storage policies, functions) is identical to the live one.
+
+`scripts/check-dry-run-atomic.sh` builds that staging copy and runs `live-dry-run.sql` with `psql -f`, `psql -c`,
+`psql -1 -f` and with an error injected halfway, checking the fingerprint and row counts are unchanged each time:
+
+```sh
+docker run -d --name rxstaging17 -e POSTGRES_HOST_AUTH_METHOD=trust -p 127.0.0.1:54317:5432 postgres:17.6
+PGURL=postgres://postgres@localhost:54317/postgres scripts/check-dry-run-atomic.sh
+PGURL=postgres://postgres@localhost:54317/postgres scripts/local-db-test.sh   # applies all 14 migrations for real + 122 checks
+```
