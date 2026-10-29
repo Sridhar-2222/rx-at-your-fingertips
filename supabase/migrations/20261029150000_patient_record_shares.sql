@@ -1,7 +1,11 @@
 -- Time-limited, patient-controlled sharing of one vault record with a joined chemist shop (issue #10).
 -- Builds on patient_shop_links (20261029130000). Adds new objects only.
 -- A share works only while: not revoked, not expired, and the patient is still joined to that shop.
--- The shop reads the file only through a short signed URL; each open through open_shared_record is audited.
+-- Access model: a shop member can read the file from storage ONLY within 2 minutes after they personally
+-- called open_shared_record (which checks the share, counts the view and writes audit_logs). So every
+-- file access is preceded by an audited open by that same person.
+-- Note: a signed URL already issued (the app uses 60 seconds) stays usable until it expires, even if the
+-- patient revokes the share in that window. Storage cannot cancel an issued signed URL.
 
 CREATE TABLE public.patient_record_shares (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -20,6 +24,18 @@ ALTER TABLE public.patient_record_shares ENABLE ROW LEVEL SECURITY;
 GRANT ALL ON public.patient_record_shares TO service_role;
 -- No direct client access: patients and shops use the RPCs below.
 
+-- One row per audited open. Grants the opener a 2-minute storage read window for that share's file.
+CREATE TABLE public.patient_record_share_opens (
+  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  share_id uuid NOT NULL REFERENCES public.patient_record_shares(id) ON DELETE CASCADE,
+  viewer_id uuid NOT NULL,
+  opened_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX patient_record_share_opens_idx ON public.patient_record_share_opens (share_id, viewer_id, opened_at DESC);
+ALTER TABLE public.patient_record_share_opens ENABLE ROW LEVEL SECURITY;
+GRANT ALL ON public.patient_record_share_opens TO service_role;
+-- No client access.
+
 -- True while a share is usable by the given shop.
 CREATE OR REPLACE FUNCTION public.share_is_live(s public.patient_record_shares) RETURNS boolean
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
@@ -29,12 +45,16 @@ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
 $$;
 REVOKE ALL ON FUNCTION public.share_is_live(public.patient_record_shares) FROM PUBLIC;
 
--- Storage check: may the caller read this patient-vault object because of a live share to their shop?
+-- Storage check: may the caller read this patient-vault object? Only if the share is live, they are a member
+-- of the shop it is shared with, AND they themselves opened it through open_shared_record in the last 2 minutes.
 CREATE OR REPLACE FUNCTION public.can_read_shared_vault_object(p_name text) RETURNS boolean
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
   SELECT auth.uid() IS NOT NULL AND EXISTS (
-    SELECT 1 FROM public.patient_record_shares s JOIN public.patient_records r ON r.id = s.record_id
+    SELECT 1 FROM public.patient_record_shares s
+    JOIN public.patient_records r ON r.id = s.record_id
+    JOIN public.patient_record_share_opens o ON o.share_id = s.id
     WHERE r.file_path = p_name AND r.user_id = s.patient_id
+      AND o.viewer_id = auth.uid() AND o.opened_at > now() - interval '2 minutes'
       AND public.share_is_live(s) AND public.is_business_member(s.business_id));
 $$;
 REVOKE ALL ON FUNCTION public.can_read_shared_vault_object(text) FROM PUBLIC;
@@ -61,7 +81,7 @@ BEGIN
   INSERT INTO public.patient_record_shares(record_id, patient_id, business_id, expires_at)
   VALUES (p_record, auth.uid(), p_business, now() + make_interval(days => p_days)) RETURNING id INTO sid;
   INSERT INTO public.audit_logs(actor_id, business_id, entity_type, entity_id, action, details)
-  VALUES (auth.uid(), p_business, 'patient_record_share', sid::text, 'shared', jsonb_build_object('days', p_days));
+  VALUES (auth.uid(), p_business, 'patient_record_share', sid, 'shared', jsonb_build_object('days', p_days));
   RETURN sid;
 END $$;
 
@@ -74,7 +94,7 @@ BEGIN
   WHERE id = p_share AND patient_id = auth.uid() AND revoked_at IS NULL RETURNING business_id INTO biz;
   IF biz IS NULL THEN RAISE EXCEPTION 'not_allowed'; END IF;
   INSERT INTO public.audit_logs(actor_id, business_id, entity_type, entity_id, action, details)
-  VALUES (auth.uid(), biz, 'patient_record_share', p_share::text, 'revoked', '{}'::jsonb);
+  VALUES (auth.uid(), biz, 'patient_record_share', p_share, 'revoked', '{}'::jsonb);
 END $$;
 
 -- Patient: own shares (live and recent), with shop names and view counts.
@@ -103,7 +123,8 @@ BEGIN
   ORDER BY s.created_at DESC;
 END $$;
 
--- Shop member: open a live share. Records the view and returns the storage path for a short signed URL.
+-- Shop member: open a live share. Records the view (count + audit + 2-minute read window for this person)
+-- and returns the storage path; the app then creates a 60-second signed URL.
 CREATE OR REPLACE FUNCTION public.open_shared_record(p_share uuid) RETURNS text
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
 DECLARE s public.patient_record_shares; path text;
@@ -113,8 +134,9 @@ BEGIN
   IF NOT public.share_is_live(s) THEN RAISE EXCEPTION 'share_ended'; END IF;
   SELECT file_path INTO path FROM public.patient_records WHERE id = s.record_id;
   UPDATE public.patient_record_shares SET view_count = view_count + 1, last_viewed_at = now() WHERE id = p_share;
+  INSERT INTO public.patient_record_share_opens(share_id, viewer_id) VALUES (p_share, auth.uid());
   INSERT INTO public.audit_logs(actor_id, business_id, entity_type, entity_id, action, details)
-  VALUES (auth.uid(), s.business_id, 'patient_record_share', p_share::text, 'viewed', '{}'::jsonb);
+  VALUES (auth.uid(), s.business_id, 'patient_record_share', p_share, 'viewed', '{}'::jsonb);
   RETURN path;
 END $$;
 
