@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState, type FormEvent } from "react";
 import { SiteShell } from "@/components/site-shell";
 import { LoadError } from "@/components/load-error";
+import { PickupAlerts } from "@/components/pickup-alerts";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/lib/i18n";
 import {
@@ -53,6 +54,7 @@ function MyShopsPage() {
       <div className="mx-auto max-w-2xl space-y-6 px-4 py-6">
         <h1 className="text-3xl font-bold text-primary">{t(psUi.myShops)}</h1>
         <p className="text-muted-foreground">{t(psUi.myShopsIntro)}</p>
+        <PickupAlerts showViewLink={false} />
         <JoinForm />
         <section className="space-y-2" aria-busy={shops.isPending}>
           {shops.isPending && <p aria-live="polite">{t(psUi.loading)}</p>}
