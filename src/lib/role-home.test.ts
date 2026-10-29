@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
-import { homeKind, homeUi, tasksFor } from "./role-home";
+import { homeKind, homeTitle, homeUi, tasksFor } from "./role-home";
 import { netUi, SLOW_MS } from "./net-content";
 import { safeNext } from "./auth-content";
 
@@ -72,4 +72,14 @@ test("tile text stays short enough for a 360px phone", () => {
 
 test("slow-network note waits a few seconds", () => {
   expect(SLOW_MS).toBeGreaterThanOrEqual(5000);
+});
+
+test("home heading matches the role", () => {
+  expect(homeTitle("chemist", "chemist").en).toBe("My pharmacy");
+  expect(homeTitle("patient", null).en).toBe("My health home");
+  expect(homeTitle("doctor", null).en).toBe("My clinic");
+  expect(homeTitle(null, "distributor").en).toBe("My distribution business");
+  expect(homeTitle("hospital", "hospital").te).toBe("నా ఆసుపత్రి");
+  expect(homeTitle(null, null).en).toBe("My pharmacy");
+  expect(homeTitle("toString", null).en).toBe("My pharmacy");
 });

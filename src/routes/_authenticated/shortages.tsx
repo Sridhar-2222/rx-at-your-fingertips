@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 import { SiteShell } from "@/components/site-shell";
 import { Loading, LoadFailed } from "@/components/net-status";
+import { BackHome, NotMember } from "@/components/task-nav";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/lib/i18n";
 import { mUi } from "@/lib/modules";
@@ -34,10 +35,11 @@ function ShortagesPage() {
   return (
     <SiteShell>
       <div className="mx-auto max-w-2xl space-y-5 px-4 py-6">
+        <BackHome />
         <h1 className="text-3xl font-bold text-primary">{t(mUi.shortTitle)}</h1>
         <p>{t(mUi.shortIntro)}</p>
         {shops.isLoading ? <Loading /> : shops.error ? <LoadFailed message={mUi.loadFailed} onRetry={() => shops.refetch()} /> : !biz ? (
-          <p role="status" className="rounded-xl border-2 border-accent bg-accent/15 p-4">{t(mUi.noShop)}</p>
+          <NotMember message={mUi.noShop} />
         ) : (
           <>
             <ShopPicker list={list} value={biz} onChange={setPicked} />
@@ -89,6 +91,7 @@ function Shortages({ biz }: { biz: string }) {
       if (error) throw error;
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ["shortages", biz] }),
+    onError: () => setErr(t(mUi.saveFailed)),
   });
   const openItems = (items.data ?? []).filter((i) => i.status === "open");
   const send = useMutation({
@@ -128,7 +131,7 @@ function Shortages({ biz }: { biz: string }) {
             <span className="min-w-0 break-words"><b>{i.product_name}</b> × {i.qty}{i.note ? ` — ${i.note}` : ""}</span>
             <span className="flex items-center gap-2">
               <span className="rounded-full bg-secondary px-2 py-0.5 text-xs font-bold">{label(i.status)}</span>
-              {i.status !== "done" && <button type="button" onClick={() => setStatus.mutate({ ids: [i.id], status: "done" })} className="min-h-11 rounded-lg border-2 border-primary px-3 text-sm font-semibold text-primary">{t(mUi.markDone)}</button>}
+              {i.status !== "done" && <button type="button" disabled={setStatus.isPending} onClick={() => { setErr(null); setStatus.mutate({ ids: [i.id], status: "done" }); }} className="min-h-11 disabled:opacity-50 rounded-lg border-2 border-primary px-3 text-sm font-semibold text-primary">{t(mUi.markDone)}</button>}
             </span>
           </li>
         ))}

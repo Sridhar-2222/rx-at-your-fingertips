@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { SiteShell } from "@/components/site-shell";
 import { Loading, LoadFailed } from "@/components/net-status";
+import { BackHome, NotMember } from "@/components/task-nav";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/lib/i18n";
 import { buildImport, fieldLabel, guessMapping, IMPORT_FIELDS, mUi, parseCsv, problemText, sha256Hex, TEMPLATE_CSV, type ImportField } from "@/lib/modules";
@@ -34,11 +35,12 @@ function ImportPage() {
   return (
     <SiteShell>
       <div className="mx-auto max-w-2xl space-y-5 px-4 py-6">
+        <BackHome />
         <h1 className="text-3xl font-bold text-primary">{t(mUi.impTitle)}</h1>
         <p>{t(mUi.impIntro)}</p>
         <a href={tmpl} download="rx-fingertip-stock-template.csv" className="inline-flex min-h-12 items-center rounded-xl border-2 border-primary px-4 font-bold text-primary">{t(mUi.template)}</a>
         {shops.isLoading ? <Loading /> : shops.error ? <LoadFailed message={mUi.loadFailed} onRetry={() => shops.refetch()} /> : !biz ? (
-          <p role="status" className="rounded-xl border-2 border-accent bg-accent/15 p-4">{t(mUi.noDist)}</p>
+          <NotMember message={mUi.noDist} />
         ) : (
           <>
             <ShopPicker list={list} value={biz} onChange={setPicked} />

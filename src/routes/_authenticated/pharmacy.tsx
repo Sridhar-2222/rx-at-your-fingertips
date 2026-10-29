@@ -7,7 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/lib/i18n";
 import { Loading, LoadFailed } from "@/components/net-status";
 import { RoleTasks } from "@/components/role-tasks";
-import { homeUi } from "@/lib/role-home";
+import { homeTitle, homeUi } from "@/lib/role-home";
 import { accountTypeLabel, authUi, errorKey, errorText, roleLabel, roleText, welcomeUi, type AccountType, type ErrorKey } from "@/lib/auth-content";
 
 export const Route = createFileRoute("/_authenticated/pharmacy")({
@@ -49,7 +49,7 @@ function PharmacyPage() {
   return (
     <SiteShell>
       <div className="mx-auto max-w-2xl space-y-6 px-4 py-8">
-        <h1 className="text-3xl font-bold text-primary">{t(authUi.myPharmacy)}</h1>
+        <h1 className="text-3xl font-bold text-primary">{t(homeTitle(acct, members[0]?.businesses?.kind))}</h1>
         {acct && <p>{t(welcomeUi.accountType)}: <strong>{t(accountTypeLabel[acct])}</strong></p>}
         {members.length === 0 ? (
           acct === "patient" ? (

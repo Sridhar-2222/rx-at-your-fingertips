@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 import { SiteShell } from "@/components/site-shell";
 import { Loading, LoadFailed } from "@/components/net-status";
+import { BackHome, NotMember } from "@/components/task-nav";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/lib/i18n";
 import {
@@ -50,9 +51,10 @@ function ShopStockPage() {
   return (
     <SiteShell>
       <div className="mx-auto max-w-2xl space-y-5 px-4 py-6">
+        <BackHome />
         <h1 className="text-3xl font-bold text-primary">{t(ssUi.title)}</h1>
         {!biz ? (
-          <p role="status" className="rounded-xl border-2 border-accent bg-accent/15 p-4">{t(ssUi.noShop)}</p>
+          <NotMember message={ssUi.noShop} />
         ) : (
           <>
             {list.length > 1 ? (

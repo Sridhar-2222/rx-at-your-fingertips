@@ -15,6 +15,7 @@ export const netUi = {
   ),
   loadFailed: p("Could not load. Check your internet.", "లోడ్ కాలేదు. ఇంటర్నెట్ చూడండి."),
   retry: p("Try again", "మళ్ళీ ప్రయత్నించండి"),
+  saveFailed: p("Could not save. Check your internet and try again.", "సేవ్ కాలేదు. ఇంటర్నెట్ చూసి మళ్ళీ ప్రయత్నించండి."),
   notFoundTitle: p("Page not found", "పేజీ కనబడలేదు"),
   notFoundBody: p(
     "This page does not exist or has moved.",

@@ -3,6 +3,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState, type FormEvent } from "react";
 import { SiteShell } from "@/components/site-shell";
 import { Loading, LoadFailed } from "@/components/net-status";
+import { BackHome, NotMember } from "@/components/task-nav";
+import { netUi } from "@/lib/net-content";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/lib/i18n";
 import { mUi } from "@/lib/modules";
@@ -37,10 +39,11 @@ function MovesPage() {
   return (
     <SiteShell>
       <div className="mx-auto max-w-2xl space-y-5 px-4 py-6">
+        <BackHome />
         <h1 className="text-3xl font-bold text-primary">{t(c2.movesTitle)}</h1>
         <p>{t(c2.movesIntro)}</p>
         {shops.isLoading ? <Loading /> : shops.error ? <LoadFailed message={mUi.loadFailed} onRetry={() => shops.refetch()} /> : !biz ? (
-          <p role="status" className="rounded-xl border-2 border-accent bg-accent/15 p-4">{t(mUi.noShop)}</p>
+          <NotMember message={mUi.noShop} />
         ) : (
           <>
             <ShopPicker list={list} value={biz} onChange={setPicked} />
@@ -107,7 +110,7 @@ function Moves({ biz }: { biz: string }) {
         {f.kind === "purchase" && <label className="block">{t(c2.invoice)}<input className={input} maxLength={60} value={f.invoice} onChange={(e) => setF({ ...f, invoice: e.target.value })} /></label>}
         <label className="block">{t(c2.party)}<input className={input} maxLength={120} value={f.party} onChange={(e) => setF({ ...f, party: e.target.value })} /></label>
         <label className="block">{t(c2.on)}<input type="date" max={today()} className={input} value={f.on} onChange={(e) => setF({ ...f, on: e.target.value })} /></label>
-        {err && <p role="alert" className="text-destructive">{err === "server" ? t(mUi.loadFailed) : t(moveErrText[err])}</p>}
+        {err && <p role="alert" className="text-destructive">{err === "server" ? t(netUi.saveFailed) : t(moveErrText[err])}</p>}
         {done !== null && <p role="status" className="font-bold text-primary">{t(c2.saved)} {done}</p>}
         <button type="submit" disabled={save.isPending} className="min-h-12 w-full rounded-xl bg-accent font-bold text-accent-foreground disabled:opacity-60">{t(c2.save)}</button>
       </form>

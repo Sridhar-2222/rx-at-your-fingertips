@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 import { SiteShell } from "@/components/site-shell";
 import { Loading, LoadFailed } from "@/components/net-status";
+import { BackHome, NotMember } from "@/components/task-nav";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/lib/i18n";
 import { BillForm, BillInfo, LedgerSection } from "@/components/bills-ledger";
@@ -58,9 +59,10 @@ function OrdersPage() {
   return (
     <SiteShell>
       <div className="mx-auto max-w-2xl space-y-5 px-4 py-6">
+        <BackHome />
         <h1 className="text-3xl font-bold text-primary">{t(orUi.title)}</h1>
         {!cur ? (
-          <p role="status" className="rounded-xl border-2 border-accent bg-accent/15 p-4">{shops.data!.length ? t(orUi.wrongKind) : t(orUi.noShop)}</p>
+          <NotMember message={shops.data!.length ? orUi.wrongKind : orUi.noShop} />
         ) : (
           <>
             {list.length > 1 ? (
@@ -282,6 +284,7 @@ function DistributorView({ shop }: { shop: Shop }) {
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ["trade-links", biz] }),
   });
+  const respondErr = respond.error ? errMsg(t, respond.error, orUi.sendFailed) : null;
   return (
     <div className="space-y-5">
       <section className={card} aria-labelledby="inbox-h">
@@ -318,6 +321,7 @@ function DistributorView({ shop }: { shop: Shop }) {
             </li>
           ))}
         </ul>
+        {respondErr && <p role="alert" className="font-semibold text-destructive">{respondErr}</p>}
       </section>
     </div>
   );

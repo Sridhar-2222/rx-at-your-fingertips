@@ -130,6 +130,8 @@ export function tasksFor(kind: string | null | undefined): Task[] {
 }
 
 export const homeUi = {
+  backHome: p("My home", "నా హోమ్"),
+  goSetup: p("Go to My home", "నా హోమ్‌కు వెళ్ళండి"),
   whatToDo: p("What do you want to do?", "మీరు ఏమి చేయాలనుకుంటున్నారు?"),
   manage: p("Staff and details", "సిబ్బంది మరియు వివరాలు"),
   saveFailed: p(
@@ -139,3 +141,31 @@ export const homeUi = {
   saving: p("Saving…", "సేవ్ అవుతోంది…"),
   staffLoadFailed: p("Could not load the staff list.", "సిబ్బంది జాబితా లోడ్ కాలేదు."),
 };
+
+const HOME_TITLE: Record<HomeKind, T> = {
+  chemist: p("My pharmacy", "నా ఫార్మసీ"),
+  distributor: p("My distribution business", "నా డిస్ట్రిబ్యూషన్ వ్యాపారం"),
+  hospital: p("My hospital", "నా ఆసుపత్రి"),
+  clinic: p("My clinic", "నా క్లినిక్"),
+  patient: p("My health home", "నా ఆరోగ్య హోమ్"),
+};
+const ACCOUNT_TO_KIND: Record<string, HomeKind> = {
+  chemist: "chemist",
+  distributor: "distributor",
+  hospital: "hospital",
+  doctor: "clinic",
+  patient: "patient",
+};
+
+/** Heading for the signed-in home: by the first workspace kind, else by account type, else "My pharmacy". */
+export function homeTitle(
+  accountType: string | null | undefined,
+  firstKind: string | null | undefined,
+): T {
+  const k =
+    homeKind(firstKind) ??
+    (accountType && Object.hasOwn(ACCOUNT_TO_KIND, accountType)
+      ? ACCOUNT_TO_KIND[accountType]
+      : null);
+  return HOME_TITLE[k ?? "chemist"];
+}
