@@ -603,8 +603,56 @@ GRANT EXECUTE ON FUNCTION public.save_care_listing(uuid, text, text, text, text,
   public.set_care_listing_verified(uuid, boolean, text), public.set_care_listing_active(uuid, boolean) TO authenticated;
 
 $rxf_dry_3$;
-  -- ===== tests 10_patient_qr_preorders.sql =====
+  -- ===== migration 20261029190000_patient_module_grants.sql =====
   EXECUTE $rxf_dry_4$
+-- Tighten grants on the patient/directory objects to exactly what the reviewed design intended (issue #10).
+-- Supabase default privileges auto-grant ALL on new tables and EXECUTE on new functions to anon and authenticated;
+-- the three previous migrations relied on RLS + in-function auth checks, which held, but the privileges were wider
+-- than designed. This migration only REVOKES and re-grants the intended minimum. It adds no access.
+
+-- Tables: remove everything from anon/authenticated, then grant back only what the app uses.
+REVOKE ALL ON public.shop_join_codes, public.patient_shop_links, public.patient_preorders, public.patient_preorder_items,
+  public.patient_record_shares, public.patient_record_share_opens, public.directory_editors, public.care_listings
+  FROM anon, authenticated;
+GRANT SELECT ON public.patient_shop_links, public.patient_preorders, public.patient_preorder_items TO authenticated;
+GRANT SELECT ON public.care_listings TO anon, authenticated;
+-- shop_join_codes, patient_record_shares, patient_record_share_opens, directory_editors: RPC-only, no client grants.
+
+-- Sequence behind patient_record_share_opens.id: only used inside SECURITY DEFINER functions.
+REVOKE ALL ON SEQUENCE public.patient_record_share_opens_id_seq FROM anon, authenticated;
+
+-- Functions: internal helpers callable by nobody from the API.
+REVOKE EXECUTE ON FUNCTION public.new_join_code(), public.share_is_live(public.patient_record_shares),
+  public.revoke_shares_on_leave() FROM PUBLIC, anon, authenticated;
+
+-- Signed-in only (each also checks auth.uid() itself).
+REVOKE EXECUTE ON FUNCTION public.shop_join_code(uuid), public.rotate_shop_join_code(uuid),
+  public.join_shop(text, boolean), public.leave_shop(uuid), public.list_my_shops(),
+  public.submit_preorder(uuid, uuid, text, jsonb), public.cancel_preorder(uuid),
+  public.respond_preorder(uuid, text, text), public.list_shop_preorders(uuid), public.list_my_preorders(),
+  public.share_record(uuid, uuid, integer, boolean), public.revoke_record_share(uuid),
+  public.list_my_record_shares(), public.list_shop_shared_records(uuid), public.open_shared_record(uuid),
+  public.can_read_shared_vault_object(text),
+  public.save_care_listing(uuid, text, text, text, text, text, text, boolean, boolean, text, text),
+  public.set_care_listing_verified(uuid, boolean, text), public.set_care_listing_active(uuid, boolean)
+  FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.shop_join_code(uuid), public.rotate_shop_join_code(uuid),
+  public.join_shop(text, boolean), public.leave_shop(uuid), public.list_my_shops(),
+  public.submit_preorder(uuid, uuid, text, jsonb), public.cancel_preorder(uuid),
+  public.respond_preorder(uuid, text, text), public.list_shop_preorders(uuid), public.list_my_preorders(),
+  public.share_record(uuid, uuid, integer, boolean), public.revoke_record_share(uuid),
+  public.list_my_record_shares(), public.list_shop_shared_records(uuid), public.open_shared_record(uuid),
+  public.can_read_shared_vault_object(text),
+  public.save_care_listing(uuid, text, text, text, text, text, text, boolean, boolean, text, text),
+  public.set_care_listing_verified(uuid, boolean, text), public.set_care_listing_active(uuid, boolean)
+  TO authenticated;
+
+-- Public by design: shop name for a printed code, and "am I a directory editor" (false for visitors).
+GRANT EXECUTE ON FUNCTION public.preview_join_code(text), public.am_directory_editor() TO anon, authenticated;
+
+$rxf_dry_4$;
+  -- ===== tests 10_patient_qr_preorders.sql =====
+  EXECUTE $rxf_dry_5$
 -- Access tests for patient QR join + pre-orders. Synthetic users only; runs on a throwaway local DB.
 -- O = chemist A owner, S = chemist A staff, O2 = chemist B owner, DO = distributor owner,
 -- P / P2 = patients.
@@ -743,9 +791,9 @@ select t.ok('audit log contains no medicine names or notes',
 
 reset role;
 
-$rxf_dry_4$;
+$rxf_dry_5$;
   -- ===== tests 20_patient_record_shares.sql =====
-  EXECUTE $rxf_dry_5$
+  EXECUTE $rxf_dry_6$
 -- Access tests for time-limited vault record sharing. Synthetic users only; local throwaway DB.
 -- O = shop A owner, S = shop A staff, O2 = shop B owner, P = patient (joined A and B), P2 = other patient.
 insert into auth.users(id, email) values
@@ -881,9 +929,9 @@ select t.ok('audit log has no record titles', not exists (select 1 from public.a
 
 reset role;
 
-$rxf_dry_5$;
+$rxf_dry_6$;
   -- ===== tests 30_care_listings.sql =====
-  EXECUTE $rxf_dry_6$
+  EXECUTE $rxf_dry_7$
 -- Access tests for the labs/emergency directory. Synthetic users only; local throwaway DB.
 -- E = directory editor, U = ordinary signed-in user (also a shop owner), anon = visitor.
 insert into auth.users(id, email) values
@@ -939,9 +987,44 @@ select t.ok('audit log records create, verify, update and hide', (select count(*
 
 reset role;
 
-$rxf_dry_6$;
+$rxf_dry_7$;
+  -- ===== tests 40_patient_module_grants.sql =====
+  EXECUTE $rxf_dry_8$
+-- Privilege tests: with Supabase default privileges in place, the new objects expose only the intended grants.
+select t.ok('anon cannot execute any signed-in-only patient/directory RPC',
+  not exists (select 1 from unnest(array['shop_join_code(uuid)','rotate_shop_join_code(uuid)','join_shop(text,boolean)','leave_shop(uuid)','list_my_shops()',
+    'submit_preorder(uuid,uuid,text,jsonb)','cancel_preorder(uuid)','respond_preorder(uuid,text,text)','list_shop_preorders(uuid)','list_my_preorders()',
+    'share_record(uuid,uuid,integer,boolean)','revoke_record_share(uuid)','list_my_record_shares()','list_shop_shared_records(uuid)','open_shared_record(uuid)',
+    'can_read_shared_vault_object(text)','save_care_listing(uuid,text,text,text,text,text,text,boolean,boolean,text,text)',
+    'set_care_listing_verified(uuid,boolean,text)','set_care_listing_active(uuid,boolean)']) f
+    where has_function_privilege('anon', 'public.' || f, 'EXECUTE')));
+select t.ok('signed-in users can execute the patient/directory RPCs',
+  has_function_privilege('authenticated', 'public.submit_preorder(uuid,uuid,text,jsonb)', 'EXECUTE')
+  and has_function_privilege('authenticated', 'public.open_shared_record(uuid)', 'EXECUTE')
+  and has_function_privilege('authenticated', 'public.can_read_shared_vault_object(text)', 'EXECUTE'));
+select t.ok('nobody outside can call internal helpers',
+  not has_function_privilege('anon', 'public.new_join_code()', 'EXECUTE') and not has_function_privilege('authenticated', 'public.new_join_code()', 'EXECUTE')
+  and not has_function_privilege('authenticated', 'public.share_is_live(public.patient_record_shares)', 'EXECUTE')
+  and not has_function_privilege('authenticated', 'public.revoke_shares_on_leave()', 'EXECUTE'));
+select t.ok('visitors can still preview a join code and ask am_directory_editor',
+  has_function_privilege('anon', 'public.preview_join_code(text)', 'EXECUTE') and has_function_privilege('anon', 'public.am_directory_editor()', 'EXECUTE'));
+select t.ok('anon has no privileges on new tables except SELECT on care_listings',
+  not exists (select 1 from information_schema.role_table_grants where table_schema = 'public' and grantee = 'anon'
+    and table_name in ('shop_join_codes','patient_shop_links','patient_preorders','patient_preorder_items','patient_record_shares','patient_record_share_opens','directory_editors','care_listings')
+    and not (table_name = 'care_listings' and privilege_type = 'SELECT')));
+select t.ok('signed-in users only have SELECT on the readable new tables (no insert/update/delete/truncate)',
+  not exists (select 1 from information_schema.role_table_grants where table_schema = 'public' and grantee = 'authenticated'
+    and table_name in ('shop_join_codes','patient_shop_links','patient_preorders','patient_preorder_items','patient_record_shares','patient_record_share_opens','directory_editors','care_listings')
+    and privilege_type <> 'SELECT')
+  and not has_table_privilege('authenticated', 'public.shop_join_codes', 'SELECT')
+  and not has_table_privilege('authenticated', 'public.patient_record_shares', 'SELECT')
+  and not has_table_privilege('authenticated', 'public.directory_editors', 'SELECT'));
+
+reset role;
+
+$rxf_dry_8$;
   -- ===== summary =====
-  EXECUTE $rxf_dry_7$
+  EXECUTE $rxf_dry_9$
 
 reset role;
 do $s$
@@ -953,6 +1036,6 @@ begin
   raise exception 'DRY RUN FINISHED (all changes rolled back): % passed, % failed. Failures: %', p, f, fails;
 end $s$;
 
-$rxf_dry_7$;
+$rxf_dry_9$;
 END
 $rxf_dry$;

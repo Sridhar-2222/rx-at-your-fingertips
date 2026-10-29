@@ -119,6 +119,12 @@ grant all on public.businesses, public.business_members, public.master_products,
 grant select, references, trigger on public.audit_logs to authenticated;
 grant all on all tables in schema public to service_role;
 
+-- Supabase default privileges (same as live pg_default_acl for role postgres in schema public): every NEW table,
+-- function and sequence created by a migration is granted to anon and authenticated automatically.
+ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON TABLES TO anon, authenticated, service_role;
+ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT EXECUTE ON FUNCTIONS TO anon, authenticated, service_role;
+ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT USAGE, SELECT, UPDATE ON SEQUENCES TO anon, authenticated, service_role;
+
 -- Test helpers. t.ok prints PASS/FAIL; t.fails runs SQL as the current role and reports whether it raised.
 create schema t;
 grant usage on schema t to anon, authenticated;
