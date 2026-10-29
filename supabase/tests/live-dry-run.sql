@@ -32,7 +32,7 @@ end $$;
 grant execute on all functions in schema t to anon, authenticated;
 
 $rxf_dry_0$;
-  -- ===== migration 20261029130000_patient_qr_preorders.sql =====
+  -- ===== migration 20261029152020_patient_qr_preorders.sql =====
   EXECUTE $rxf_dry_1$
 -- Patient QR join to a chemist shop + medicine pre-orders (issue #10, Claude-owned patient module).
 -- Adds new objects only; reuses businesses, business_members, profiles, audit_logs,
@@ -311,7 +311,7 @@ GRANT EXECUTE ON FUNCTION public.shop_join_code(uuid), public.rotate_shop_join_c
 GRANT EXECUTE ON FUNCTION public.preview_join_code(text) TO anon, authenticated;
 
 $rxf_dry_1$;
-  -- ===== migration 20261029150000_patient_record_shares.sql =====
+  -- ===== migration 20261029152057_patient_record_shares.sql =====
   EXECUTE $rxf_dry_2$
 -- Time-limited, patient-controlled sharing of one vault record with a joined chemist shop (issue #10).
 -- Builds on patient_shop_links (20261029130000). Adds new objects only.
@@ -475,7 +475,7 @@ GRANT EXECUTE ON FUNCTION public.share_record(uuid, uuid, integer, boolean), pub
   public.list_my_record_shares(), public.list_shop_shared_records(uuid), public.open_shared_record(uuid) TO authenticated;
 
 $rxf_dry_2$;
-  -- ===== migration 20261029170000_care_listings.sql =====
+  -- ===== migration 20261029152132_care_listings.sql =====
   EXECUTE $rxf_dry_3$
 -- Labs and emergency services directory, maintained by named directory editors (issue #10, Claude-owned module).
 -- New objects only. Public can read active listings; only directory editors can write, through audited RPCs.
@@ -603,7 +603,7 @@ GRANT EXECUTE ON FUNCTION public.save_care_listing(uuid, text, text, text, text,
   public.set_care_listing_verified(uuid, boolean, text), public.set_care_listing_active(uuid, boolean) TO authenticated;
 
 $rxf_dry_3$;
-  -- ===== migration 20261029190000_patient_module_grants.sql =====
+  -- ===== migration 20261029152419_patient_module_grants.sql =====
   EXECUTE $rxf_dry_4$
 -- Tighten grants on the patient/directory objects to exactly what the reviewed design intended (issue #10).
 -- Supabase default privileges auto-grant ALL on new tables and EXECUTE on new functions to anon and authenticated;
