@@ -762,7 +762,7 @@ insert into public.business_members(business_id, user_id, role) values
   ('20000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-0000000002a1', 'owner'),
   ('20000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-0000000002a2', 'staff'),
   ('20000000-0000-0000-0000-00000000000b', '00000000-0000-0000-0000-0000000002b1', 'owner');
-insert into storage.buckets(id, name) values ('patient-vault', 'patient-vault') on conflict do nothing;
+insert into storage.buckets(id, name) select 'patient-vault', 'patient-vault' where not exists (select 1 from storage.buckets where id = 'patient-vault');
 -- Patient's vault: two files (one prescription, one report) + P2's own file.
 insert into storage.objects(bucket_id, name) values
   ('patient-vault', '00000000-0000-0000-0000-0000000002c1/rx1.pdf'),
