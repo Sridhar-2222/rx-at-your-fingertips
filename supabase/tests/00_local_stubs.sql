@@ -43,7 +43,7 @@ create table public.business_members (
   primary key (business_id, user_id));
 create table public.audit_logs (
   id bigint generated always as identity primary key, actor_id uuid, business_id uuid references public.businesses(id),
-  entity_type text not null, entity_id text, action text not null, details jsonb not null default '{}'::jsonb,
+  entity_type text not null, entity_id uuid, action text not null, details jsonb not null default '{}'::jsonb,
   created_at timestamptz not null default now());
 create table public.master_products (
   id uuid primary key default gen_random_uuid(), catalog_key text not null, catalog_status text not null default 'unverified',
@@ -98,6 +98,13 @@ create policy businesses_member_read on public.businesses for select to authenti
 create policy members_own_read on public.business_members for select to authenticated using (user_id = auth.uid() or public.is_business_member(business_id));
 grant select on public.businesses, public.business_members to authenticated;
 grant all on all tables in schema public to service_role;
+-- Other pre-existing tables: readable in principle but RLS-protected (no policies here = no rows), like production.
+do $$ declare t text; begin
+  foreach t in array array['master_products','distributor_chemist_links','stock_uploads','distributor_stock','orders','order_items','bills','telangana_healthcare_directory'] loop
+    execute format('alter table public.%I enable row level security', t);
+    execute format('grant select on public.%I to authenticated', t);
+  end loop;
+end $$;
 
 -- Test helpers. t.ok prints PASS/FAIL; t.fails runs SQL as the current role and reports whether it raised.
 create schema t;

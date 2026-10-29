@@ -95,7 +95,7 @@ BEGIN
     END;
   END LOOP;
   INSERT INTO public.audit_logs(actor_id, business_id, entity_type, entity_id, action, details)
-  VALUES (auth.uid(), p_business, 'shop_join_code', p_business::text, 'created', '{}'::jsonb);
+  VALUES (auth.uid(), p_business, 'shop_join_code', p_business, 'created', '{}'::jsonb);
   RETURN v;
 END $$;
 
@@ -116,7 +116,7 @@ BEGIN
     END;
   END LOOP;
   INSERT INTO public.audit_logs(actor_id, business_id, entity_type, entity_id, action, details)
-  VALUES (auth.uid(), p_business, 'shop_join_code', p_business::text, 'rotated', '{}'::jsonb);
+  VALUES (auth.uid(), p_business, 'shop_join_code', p_business, 'rotated', '{}'::jsonb);
   RETURN v;
 END $$;
 
@@ -141,7 +141,7 @@ BEGIN
   VALUES (auth.uid(), biz, 'active', now())
   ON CONFLICT (patient_id, business_id) DO UPDATE SET status = 'active', consent_at = now(), updated_at = now();
   INSERT INTO public.audit_logs(actor_id, business_id, entity_type, entity_id, action, details)
-  VALUES (auth.uid(), biz, 'patient_shop_link', auth.uid()::text, 'joined', '{}'::jsonb);
+  VALUES (auth.uid(), biz, 'patient_shop_link', auth.uid(), 'joined', '{}'::jsonb);
   RETURN biz;
 END $$;
 
@@ -156,7 +156,7 @@ BEGIN
   UPDATE public.patient_preorders SET status = 'cancelled', updated_at = now()
   WHERE patient_id = auth.uid() AND business_id = p_business AND status IN ('requested', 'ready');
   INSERT INTO public.audit_logs(actor_id, business_id, entity_type, entity_id, action, details)
-  VALUES (auth.uid(), p_business, 'patient_shop_link', auth.uid()::text, 'left', '{}'::jsonb);
+  VALUES (auth.uid(), p_business, 'patient_shop_link', auth.uid(), 'left', '{}'::jsonb);
 END $$;
 
 -- Patient: shops joined (businesses RLS hides shop names from non-members, so names come from here).
@@ -194,7 +194,7 @@ BEGIN
     INSERT INTO public.patient_preorder_items(preorder_id, line_no, medicine_name, qty) VALUES (oid, n, nm, q::int);
   END LOOP;
   INSERT INTO public.audit_logs(actor_id, business_id, entity_type, entity_id, action, details)
-  VALUES (auth.uid(), p_business, 'patient_preorder', oid::text, 'submitted', jsonb_build_object('items', n));
+  VALUES (auth.uid(), p_business, 'patient_preorder', oid, 'submitted', jsonb_build_object('items', n));
   RETURN oid;
 END $$;
 
@@ -207,7 +207,7 @@ BEGIN
   WHERE id = p_id AND patient_id = auth.uid() AND status IN ('requested', 'ready') RETURNING business_id INTO biz;
   IF biz IS NULL THEN RAISE EXCEPTION 'not_allowed'; END IF;
   INSERT INTO public.audit_logs(actor_id, business_id, entity_type, entity_id, action, details)
-  VALUES (auth.uid(), biz, 'patient_preorder', p_id::text, 'cancelled', '{}'::jsonb);
+  VALUES (auth.uid(), biz, 'patient_preorder', p_id, 'cancelled', '{}'::jsonb);
 END $$;
 
 -- Shop member: move a pre-order forward. requested -> ready|unavailable, ready -> collected|unavailable.
@@ -226,7 +226,7 @@ BEGIN
     shop_reply = coalesce(nullif(btrim(coalesce(p_reply, '')), ''), shop_reply), updated_at = now()
   WHERE id = p_id;
   INSERT INTO public.audit_logs(actor_id, business_id, entity_type, entity_id, action, details)
-  VALUES (auth.uid(), r.business_id, 'patient_preorder', p_id::text, p_status, '{}'::jsonb);
+  VALUES (auth.uid(), r.business_id, 'patient_preorder', p_id, p_status, '{}'::jsonb);
 END $$;
 
 -- Shop member: pre-orders for the shop. Patient name/phone shown only while the patient is still joined.
