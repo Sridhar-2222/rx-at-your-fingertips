@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { SiteShell } from "@/components/site-shell";
 import { LoadError } from "@/components/load-error";
+import { SharedWithShop } from "@/components/vault-share";
 import { supabase } from "@/integrations/supabase/client";
 import { ShopPicker, useMyShops } from "@/hooks/use-my-shops";
 import { useLang } from "@/lib/i18n";
@@ -56,6 +57,7 @@ function PatientOrdersPage() {
               </p>
             )}
             <Incoming business={biz.business_id} />
+            <SharedWithShop business={biz.business_id} />
           </>
         )}
       </div>

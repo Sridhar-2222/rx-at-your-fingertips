@@ -26,6 +26,7 @@
 | Distributor CSV/XLSX import, mapping, dedupe, template | /stock-import | WORKING, TESTED (CSV in browser; XLSX parser wired, not browser-tested) |
 | Patient refill reminders | /my-health | WORKING, TESTED |
 | Patient prescription/report vault (consent, view, delete) | /my-health | WORKING, TESTED |
+| Share a vault file with a joined shop for 1/3/7 days (consent, view count, stop sharing) | /my-health, /patient-orders | BUILT on branch claude/patient-directory-vault-share (34 local SQL checks + 360px browser, mocked backend); NOT YET APPLIED |
 | Hospital directory (473 public listings, all unverified) | /directory | WORKING, TESTED |
 | Label reading (OCR) | — | BLOCKED: AI cost approval |
 | Purchase entry (with distributor invoice no.), daily sales entry, count corrections, closing stock with audited history | /stock-moves | WORKING, TESTED (15 DB checks + 380px browser) |

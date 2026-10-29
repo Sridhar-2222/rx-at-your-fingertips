@@ -98,6 +98,13 @@ create policy businesses_member_read on public.businesses for select to authenti
 create policy members_own_read on public.business_members for select to authenticated using (user_id = auth.uid() or public.is_business_member(business_id));
 grant select on public.businesses, public.business_members to authenticated;
 grant all on all tables in schema public to service_role;
+-- Other pre-existing tables: readable in principle but RLS-protected (no policies here = no rows), like production.
+do $$ declare t text; begin
+  foreach t in array array['master_products','distributor_chemist_links','stock_uploads','distributor_stock','orders','order_items','bills','telangana_healthcare_directory'] loop
+    execute format('alter table public.%I enable row level security', t);
+    execute format('grant select on public.%I to authenticated', t);
+  end loop;
+end $$;
 
 -- Test helpers. t.ok prints PASS/FAIL; t.fails runs SQL as the current role and reports whether it raised.
 create schema t;

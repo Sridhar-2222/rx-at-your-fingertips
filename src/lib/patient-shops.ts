@@ -107,8 +107,12 @@ export const statusText: Record<string, T> = {
 /** Server error codes raised by the RPCs -> friendly text. */
 export const psErrors: Record<string, T> = {
   consent_required: {
-    en: "Please tick the consent box to join.",
-    te: "చేరడానికి అంగీకార పెట్టెను టిక్ చేయండి.",
+    en: "Please tick the consent box first.",
+    te: "ముందు అంగీకార పెట్టెను టిక్ చేయండి.",
+  },
+  share_ended: {
+    en: "This sharing has ended or was stopped by the patient.",
+    te: "ఈ పంచుకోవడం ముగిసింది లేదా రోగి ఆపేశారు.",
   },
   bad_code: {
     en: "That code is not valid. Check the letters on the shop's QR card.",
