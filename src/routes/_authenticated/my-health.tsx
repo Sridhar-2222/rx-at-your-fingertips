@@ -10,6 +10,7 @@ import { RecordShares } from "@/components/vault-share";
 import { RefillReorder } from "@/components/refill-reorder";
 import { PickupAlerts } from "@/components/pickup-alerts";
 import { showReorder } from "@/lib/refill-reorder";
+import { mcUi } from "@/lib/med-card";
 
 export const Route = createFileRoute("/_authenticated/my-health")({
   head: () => ({
@@ -36,7 +37,10 @@ function HealthPage() {
         <h1 className="text-3xl font-bold text-primary">{t(mUi.myHealth)}</h1>
         <PickupAlerts />
         <p role="note" className="rounded-xl border-2 border-accent bg-accent/15 p-3 text-sm font-semibold">{t(mUi.myHealthIntro)}</p>
-        <Link to="/my-shops" className="flex min-h-12 items-center justify-center rounded-xl border-2 border-primary font-bold text-primary">{t(psUi.myShops)} →</Link>
+        <div className="grid grid-cols-2 gap-2">
+          <Link to="/my-shops" className="flex min-h-12 items-center justify-center rounded-xl border-2 border-primary px-2 text-center font-bold text-primary">{t(psUi.myShops)} →</Link>
+          <Link to="/my-medicines" className="flex min-h-12 items-center justify-center rounded-xl border-2 border-primary px-2 text-center font-bold text-primary">{t(mcUi.open)} →</Link>
+        </div>
         <Refills />
         <Vault />
       </div>
