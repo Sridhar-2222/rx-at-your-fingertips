@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Maximize, Pause, Play } from "lucide-react";
 import { SiteShell } from "@/components/site-shell";
+import { Loading, LoadFailed } from "@/components/net-status";
 import { supabase } from "@/integrations/supabase/client";
 import { useSession } from "@/hooks/use-session";
 import { useLang } from "@/lib/i18n";
@@ -53,8 +54,8 @@ function LearnPage() {
           ))}
         </div>
         {current && <Player key={current.id} v={current} />}
-        {vids.isLoading && <p>{t(vUi.loading)}</p>}
-        {vids.error && <p role="alert" className="text-destructive">{t(vUi.loadFailed)}</p>}
+        {vids.isLoading && <Loading />}
+        {vids.error && <LoadFailed message={vUi.loadFailed} onRetry={() => vids.refetch()} />}
         {vids.data && list.length === 0 && <p className="rounded-xl bg-muted p-4">{t(vUi.empty)}</p>}
         <ul className="space-y-3">
           {list.map((v) => (

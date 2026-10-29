@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState, type FormEvent } from "react";
 import { SiteShell } from "@/components/site-shell";
+import { Loading, LoadFailed } from "@/components/net-status";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/lib/i18n";
 import { mUi } from "@/lib/modules";
@@ -38,7 +39,7 @@ function MovesPage() {
       <div className="mx-auto max-w-2xl space-y-5 px-4 py-6">
         <h1 className="text-3xl font-bold text-primary">{t(c2.movesTitle)}</h1>
         <p>{t(c2.movesIntro)}</p>
-        {shops.isLoading ? <p>…</p> : shops.error ? <p role="alert" className="text-destructive">{t(mUi.loadFailed)}</p> : !biz ? (
+        {shops.isLoading ? <Loading /> : shops.error ? <LoadFailed message={mUi.loadFailed} onRetry={() => shops.refetch()} /> : !biz ? (
           <p role="status" className="rounded-xl border-2 border-accent bg-accent/15 p-4">{t(mUi.noShop)}</p>
         ) : (
           <>
@@ -79,8 +80,8 @@ function Moves({ biz }: { biz: string }) {
   const submit = (e: FormEvent) => { e.preventDefault(); setDone(null); const v = validateMove(f, cur ? Number(cur.quantity) : null, today()); setErr(v); if (!v) save.mutate(); };
   const lastSale = useMemo(() => { const m = new Map<string, string>(); for (const x of moves.data ?? []) if (x.kind === "sale" && (m.get(x.entry_id) ?? "") < x.moved_on) m.set(x.entry_id, x.moved_on); return m; }, [moves.data]);
   const stale = nonMoving((entries.data ?? []).map((e) => ({ ...e, quantity: Number(e.quantity) })), lastSale, today());
-  if (entries.isLoading) return <p>…</p>;
-  if (entries.error) return <p role="alert" className="text-destructive">{t(mUi.loadFailed)}</p>;
+  if (entries.isLoading) return <Loading />;
+  if (entries.error) return <LoadFailed message={mUi.loadFailed} onRetry={() => entries.refetch()} />;
   if (!entries.data?.length) return <p role="status" className="rounded-xl bg-muted p-4">{t(c2.noItems)}</p>;
   const kinds: MoveKind[] = ["sale", "purchase", "adjust"];
   return (

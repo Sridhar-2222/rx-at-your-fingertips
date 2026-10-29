@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Phone } from "lucide-react";
 import { SiteShell } from "@/components/site-shell";
+import { Loading, LoadFailed } from "@/components/net-status";
 import { supabase } from "@/integrations/supabase/client";
 import { useSession } from "@/hooks/use-session";
 import { useLang } from "@/lib/i18n";
@@ -52,8 +53,8 @@ function DoctorsPage() {
             <option value="">{t(c2.all)}</option><option value="doctor">{t(c2.doctor)}</option><option value="hospital">{t(c2.hospital)}</option>
           </select>
         </div>
-        {rows.isLoading && <p>…</p>}
-        {rows.error && <p role="alert" className="text-destructive">{t({ en: "Could not load. Try again.", te: "లోడ్ కాలేదు. మళ్ళీ ప్రయత్నించండి." })}</p>}
+        {rows.isLoading && <Loading />}
+        {rows.error && <LoadFailed onRetry={() => rows.refetch()} />}
         {rows.data && hits.length === 0 && <p className="rounded-xl bg-muted p-4">{t(c2.none)}</p>}
         <ul className="space-y-3">{hits.map((r) => <Card key={r.id} r={r} />)}</ul>
         <p className="text-sm"><Link to="/directory" className="font-semibold text-primary underline">{t({ en: "Also see the Telangana hospital list", te: "తెలంగాణ ఆసుపత్రుల జాబితా కూడా చూడండి" })}</Link></p>

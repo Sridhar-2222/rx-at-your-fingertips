@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 import { SiteShell } from "@/components/site-shell";
+import { Loading, LoadFailed } from "@/components/net-status";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/lib/i18n";
 import { BillForm, BillInfo, LedgerSection } from "@/components/bills-ledger";
@@ -50,8 +51,8 @@ function OrdersPage() {
     },
   });
   const [picked, setPicked] = useState<string | null>(null);
-  if (shops.isLoading) return <SiteShell><p className="p-8">…</p></SiteShell>;
-  if (shops.error) return <SiteShell><p role="alert" className="p-8 text-destructive">{t(orUi.loadFailed)}</p></SiteShell>;
+  if (shops.isLoading) return <SiteShell><Loading className="p-8" /></SiteShell>;
+  if (shops.error) return <SiteShell><LoadFailed className="p-8" message={orUi.loadFailed} onRetry={() => shops.refetch()} /></SiteShell>;
   const list = shops.data!.filter((s) => s.businesses?.kind === "chemist" || s.businesses?.kind === "distributor");
   const cur = list.find((s) => s.business_id === picked) ?? list[0];
   return (
@@ -139,7 +140,8 @@ function ChemistView({ shop }: { shop: Shop }) {
       <NewOrder biz={biz} active={active} />
       <section className={card} aria-labelledby="sent-h">
         <h2 id="sent-h" className="text-xl font-bold text-primary">{t(orUi.sentOrders)}</h2>
-        {orders.error && <p role="alert" className="text-destructive">{t(orUi.loadFailed)}</p>}
+        {orders.isLoading && <Loading />}
+        {orders.error && <LoadFailed message={orUi.loadFailed} onRetry={() => orders.refetch()} />}
         {orders.data?.length === 0 && <p>{t(orUi.noOrders)}</p>}
         <ul className="space-y-3">
           {orders.data?.map((o) => (
@@ -284,7 +286,8 @@ function DistributorView({ shop }: { shop: Shop }) {
     <div className="space-y-5">
       <section className={card} aria-labelledby="inbox-h">
         <h2 id="inbox-h" className="text-xl font-bold text-primary">{t(orUi.inbox)}</h2>
-        {orders.error && <p role="alert" className="text-destructive">{t(orUi.loadFailed)}</p>}
+        {orders.isLoading && <Loading />}
+        {orders.error && <LoadFailed message={orUi.loadFailed} onRetry={() => orders.refetch()} />}
         {orders.data?.length === 0 && <p>{t(orUi.noOrders)}</p>}
         <ul className="space-y-3">
           {orders.data?.map((o) => <IncomingOrder key={o.id} o={o} from={names[o.chemist_id] ?? "—"} biz={biz} />)}

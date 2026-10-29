@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 import { SiteShell } from "@/components/site-shell";
+import { Loading, LoadFailed } from "@/components/net-status";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/lib/i18n";
 import { mUi } from "@/lib/modules";
@@ -35,7 +36,7 @@ function ShortagesPage() {
       <div className="mx-auto max-w-2xl space-y-5 px-4 py-6">
         <h1 className="text-3xl font-bold text-primary">{t(mUi.shortTitle)}</h1>
         <p>{t(mUi.shortIntro)}</p>
-        {shops.isLoading ? <p>…</p> : shops.error ? <p role="alert" className="text-destructive">{t(mUi.loadFailed)}</p> : !biz ? (
+        {shops.isLoading ? <Loading /> : shops.error ? <LoadFailed message={mUi.loadFailed} onRetry={() => shops.refetch()} /> : !biz ? (
           <p role="status" className="rounded-xl border-2 border-accent bg-accent/15 p-4">{t(mUi.noShop)}</p>
         ) : (
           <>
@@ -118,7 +119,8 @@ function Shortages({ biz }: { biz: string }) {
         <button disabled={add.isPending} className="min-h-12 w-full rounded-xl bg-primary font-bold text-primary-foreground">{t(mUi.add)}</button>
       </form>
 
-      {items.error && <p role="alert" className="text-destructive">{t(mUi.loadFailed)}</p>}
+      {items.isLoading && <Loading />}
+      {items.error && <LoadFailed message={mUi.loadFailed} onRetry={() => items.refetch()} />}
       {items.data?.length === 0 && <p>{t(mUi.empty)}</p>}
       <ul className="space-y-2">
         {items.data?.map((i) => (

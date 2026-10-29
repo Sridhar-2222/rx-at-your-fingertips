@@ -1,0 +1,141 @@
+// Signed-in home ("My pharmacy"): the main jobs for each kind of workspace, as big tiles.
+// Only screens that already exist are listed, so a tile never points at something unfinished.
+type T = { en: string; te: string };
+const p = (en: string, te: string): T => ({ en, te });
+
+export type TaskPath =
+  | "/shop-stock"
+  | "/stock-moves"
+  | "/shortages"
+  | "/orders"
+  | "/stock-import"
+  | "/my-health"
+  | "/directory"
+  | "/doctors"
+  | "/learn";
+
+export type Task = { to: TaskPath; title: T; hint: T };
+
+const task = (to: TaskPath, title: T, hint: T): Task => ({ to, title, hint });
+
+const T_ = {
+  stock: task(
+    "/shop-stock",
+    p("Shop stock", "షాప్ స్టాక్"),
+    p(
+      "Add medicines with photos, expiry list, weekly count",
+      "ఫోటోలతో మందులు చేర్చండి, గడువు జాబితా, వారపు లెక్క",
+    ),
+  ),
+  moves: task(
+    "/stock-moves",
+    p("Purchase & sales", "కొనుగోలు & అమ్మకాలు"),
+    p(
+      "Daily sales, purchase entry, closing stock",
+      "రోజువారీ అమ్మకాలు, కొనుగోలు నమోదు, ముగింపు స్టాక్",
+    ),
+  ),
+  short: task(
+    "/shortages",
+    p("Shortage list", "కొరత జాబితా"),
+    p("Note what is short and order it", "తక్కువ ఉన్నవి నమోదు చేసి ఆర్డర్ చేయండి"),
+  ),
+  ordersChem: task(
+    "/orders",
+    p("Orders & bills", "ఆర్డర్లు & బిల్లులు"),
+    p(
+      "Order from your distributor, see bills and dues",
+      "మీ డిస్ట్రిబ్యూటర్‌కు ఆర్డర్, బిల్లులు, బాకీ చూడండి",
+    ),
+  ),
+  ordersDist: task(
+    "/orders",
+    p("Orders & bills", "ఆర్డర్లు & బిల్లులు"),
+    p(
+      "Confirm chemist orders, upload bills, record payments",
+      "కెమిస్ట్ ఆర్డర్లు నిర్ధారించండి, బిల్లులు, చెల్లింపులు",
+    ),
+  ),
+  import: task(
+    "/stock-import",
+    p("Upload stock file", "స్టాక్ ఫైల్ అప్‌లోడ్"),
+    p(
+      "Excel or CSV stock list for your chemists",
+      "మీ కెమిస్టుల కోసం Excel లేదా CSV స్టాక్ జాబితా",
+    ),
+  ),
+  health: task(
+    "/my-health",
+    p("My medicines", "నా మందులు"),
+    p(
+      "Refill reminders and your prescription files",
+      "రీఫిల్ గుర్తుచేతలు, మీ ప్రిస్క్రిప్షన్ ఫైళ్ళు",
+    ),
+  ),
+  dir: task(
+    "/directory",
+    p("Hospital list", "ఆసుపత్రుల జాబితా"),
+    p("Telangana hospitals by town", "పట్టణం వారీగా తెలంగాణ ఆసుపత్రులు"),
+  ),
+  docFind: task(
+    "/doctors",
+    p("Find a doctor", "డాక్టర్‌ను వెతకండి"),
+    p(
+      "Doctors and hospitals by specialty and town",
+      "స్పెషాలిటీ, పట్టణం వారీగా డాక్టర్లు, ఆసుపత్రులు",
+    ),
+  ),
+  docProfile: task(
+    "/doctors",
+    p("My doctor profile", "నా డాక్టర్ ప్రొఫైల్"),
+    p(
+      "Your timings, specialty and phone for patients",
+      "పేషెంట్ల కోసం మీ సమయాలు, స్పెషాలిటీ, ఫోన్",
+    ),
+  ),
+  hospProfile: task(
+    "/doctors",
+    p("Hospital profile", "ఆసుపత్రి ప్రొఫైల్"),
+    p(
+      "Specialties, 24×7 emergency, insurance desk",
+      "స్పెషాలిటీలు, 24×7 అత్యవసరం, ఇన్సూరెన్స్ డెస్క్",
+    ),
+  ),
+  learn: task(
+    "/learn",
+    p("Learning videos", "నేర్చుకునే వీడియోలు"),
+    p("Short how-to clips in Telugu and English", "తెలుగు, ఇంగ్లీష్‌లో చిన్న వీడియోలు"),
+  ),
+};
+
+/** Workspace kinds created by create_my_workspace, plus "patient" for a personal account. */
+export type HomeKind = "chemist" | "distributor" | "hospital" | "clinic" | "patient";
+
+const TASKS: Record<HomeKind, Task[]> = {
+  chemist: [T_.stock, T_.moves, T_.short, T_.ordersChem, T_.learn],
+  distributor: [T_.ordersDist, T_.import, T_.learn],
+  hospital: [T_.hospProfile, T_.dir, T_.learn],
+  clinic: [T_.docProfile, T_.dir, T_.learn],
+  patient: [T_.health, T_.docFind, T_.dir, T_.learn],
+};
+
+export function homeKind(kind: string | null | undefined): HomeKind | null {
+  return kind && Object.hasOwn(TASKS, kind) ? (kind as HomeKind) : null;
+}
+
+/** Tasks for one workspace kind; unknown kinds get an empty list (no guessing). */
+export function tasksFor(kind: string | null | undefined): Task[] {
+  const k = homeKind(kind);
+  return k ? TASKS[k] : [];
+}
+
+export const homeUi = {
+  whatToDo: p("What do you want to do?", "మీరు ఏమి చేయాలనుకుంటున్నారు?"),
+  manage: p("Staff and details", "సిబ్బంది మరియు వివరాలు"),
+  saveFailed: p(
+    "Could not save. Check your internet and try again.",
+    "సేవ్ కాలేదు. ఇంటర్నెట్ చూసి మళ్ళీ ప్రయత్నించండి.",
+  ),
+  saving: p("Saving…", "సేవ్ అవుతోంది…"),
+  staffLoadFailed: p("Could not load the staff list.", "సిబ్బంది జాబితా లోడ్ కాలేదు."),
+};
