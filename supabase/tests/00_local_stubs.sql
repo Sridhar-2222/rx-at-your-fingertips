@@ -43,7 +43,7 @@ create table public.business_members (
   primary key (business_id, user_id));
 create table public.audit_logs (
   id bigint generated always as identity primary key, actor_id uuid, business_id uuid references public.businesses(id),
-  entity_type text not null, entity_id text, action text not null, details jsonb not null default '{}'::jsonb,
+  entity_type text not null, entity_id uuid, action text not null, details jsonb not null default '{}'::jsonb,
   created_at timestamptz not null default now());
 create table public.master_products (
   id uuid primary key default gen_random_uuid(), catalog_key text not null, catalog_status text not null default 'unverified',
