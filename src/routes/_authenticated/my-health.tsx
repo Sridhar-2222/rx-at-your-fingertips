@@ -1,10 +1,11 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 import { SiteShell } from "@/components/site-shell";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/lib/i18n";
 import { mUi, refillDue, vaultFileOk } from "@/lib/modules";
+import { psUi } from "@/lib/patient-shops";
 
 export const Route = createFileRoute("/_authenticated/my-health")({
   head: () => ({
@@ -30,6 +31,7 @@ function HealthPage() {
       <div className="mx-auto max-w-2xl space-y-6 px-4 py-6">
         <h1 className="text-3xl font-bold text-primary">{t(mUi.myHealth)}</h1>
         <p role="note" className="rounded-xl border-2 border-accent bg-accent/15 p-3 text-sm font-semibold">{t(mUi.myHealthIntro)}</p>
+        <Link to="/my-shops" className="flex min-h-12 items-center justify-center rounded-xl border-2 border-primary font-bold text-primary">{t(psUi.myShops)} →</Link>
         <Refills />
         <Vault />
       </div>

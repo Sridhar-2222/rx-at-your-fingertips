@@ -642,6 +642,66 @@ export type Database = {
         }
         Relationships: []
       }
+      patient_preorder_items: {
+        Row: {
+          id: string
+          line_no: number
+          medicine_name: string
+          preorder_id: string
+          qty: number
+        }
+        Insert: {
+          id?: string
+          line_no: number
+          medicine_name: string
+          preorder_id: string
+          qty: number
+        }
+        Update: {
+          id?: string
+          line_no?: number
+          medicine_name?: string
+          preorder_id?: string
+          qty?: number
+        }
+        Relationships: []
+      }
+      patient_preorders: {
+        Row: {
+          business_id: string
+          client_request_id: string
+          created_at: string
+          id: string
+          note: string | null
+          patient_id: string
+          shop_reply: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          business_id: string
+          client_request_id: string
+          created_at?: string
+          id?: string
+          note?: string | null
+          patient_id: string
+          shop_reply?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          business_id?: string
+          client_request_id?: string
+          created_at?: string
+          id?: string
+          note?: string | null
+          patient_id?: string
+          shop_reply?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       patient_records: {
         Row: {
           consent_at: string
@@ -672,6 +732,33 @@ export type Database = {
           record_date?: string | null
           title?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      patient_shop_links: {
+        Row: {
+          business_id: string
+          consent_at: string
+          joined_at: string
+          patient_id: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          business_id: string
+          consent_at: string
+          joined_at?: string
+          patient_id: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          business_id?: string
+          consent_at?: string
+          joined_at?: string
+          patient_id?: string
+          status?: string
+          updated_at?: string
         }
         Relationships: []
       }
@@ -886,6 +973,27 @@ export type Database = {
           preferred_lang?: string
           updated_at?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      shop_join_codes: {
+        Row: {
+          business_id: string
+          code: string
+          created_at: string
+          created_by: string
+        }
+        Insert: {
+          business_id: string
+          code: string
+          created_at?: string
+          created_by: string
+        }
+        Update: {
+          business_id?: string
+          code?: string
+          created_at?: string
+          created_by?: string
         }
         Relationships: []
       }
@@ -1434,6 +1542,7 @@ export type Database = {
       }
       can_access_prescription: { Args: { p_rx: string }; Returns: boolean }
       can_publish_videos: { Args: never; Returns: boolean }
+      cancel_preorder: { Args: { p_id: string }; Returns: undefined }
       create_my_workspace: {
         Args: { p_kind: string; p_name: string }
         Returns: string
@@ -1453,6 +1562,8 @@ export type Database = {
       }
       is_business_admin: { Args: { p_business: string }; Returns: boolean }
       is_business_member: { Args: { p_business: string }; Returns: boolean }
+      join_shop: { Args: { p_code: string; p_consent: boolean }; Returns: string }
+      leave_shop: { Args: { p_business: string }; Returns: undefined }
       list_business_staff: {
         Args: { p_business: string }
         Returns: {
@@ -1461,6 +1572,43 @@ export type Database = {
           full_name: string
           role: string
           user_id: string
+        }[]
+      }
+      list_my_preorders: {
+        Args: never
+        Returns: {
+          business_id: string
+          created_at: string
+          id: string
+          items: Json
+          note: string | null
+          shop_name: string
+          shop_reply: string | null
+          status: string
+          updated_at: string
+        }[]
+      }
+      list_my_shops: {
+        Args: never
+        Returns: {
+          business_id: string
+          joined_at: string
+          shop_name: string
+          status: string
+        }[]
+      }
+      list_shop_preorders: {
+        Args: { p_business: string }
+        Returns: {
+          created_at: string
+          id: string
+          items: Json
+          note: string | null
+          patient_name: string | null
+          patient_phone: string | null
+          shop_reply: string | null
+          status: string
+          updated_at: string
         }[]
       }
       list_trade_links: {
@@ -1475,6 +1623,10 @@ export type Database = {
         }[]
       }
       member_role: { Args: { p_business: string }; Returns: string }
+      preview_join_code: {
+        Args: { p_code: string }
+        Returns: { business_id: string; shop_name: string }[]
+      }
       record_bill: {
         Args: {
           p_bill_number: string
@@ -1521,18 +1673,33 @@ export type Database = {
         Args: { p_items: Json; p_order: string; p_reject: boolean }
         Returns: string
       }
+      respond_preorder: {
+        Args: { p_id: string; p_reply: string; p_status: string }
+        Returns: undefined
+      }
       respond_trade_link: {
         Args: { p_accept: boolean; p_link: string }
         Returns: string
       }
+      rotate_shop_join_code: { Args: { p_business: string }; Returns: string }
       set_business_member_role: {
         Args: { p_business: string; p_role: string; p_user: string }
         Returns: string
       }
+      shop_join_code: { Args: { p_business: string }; Returns: string }
       submit_order: {
         Args: {
           p_chemist: string
           p_distributor: string
+          p_items: Json
+          p_note: string
+          p_request: string
+        }
+        Returns: string
+      }
+      submit_preorder: {
+        Args: {
+          p_business: string
           p_items: Json
           p_note: string
           p_request: string
