@@ -37,6 +37,8 @@ import { Route as AuthenticatedStockMovesRouteImport } from './routes/_authentic
 import { Route as AuthenticatedWelcomeRouteImport } from './routes/_authenticated/welcome'
 import { Route as DashboardsIndexRouteImport } from './routes/dashboards.index'
 import { Route as DashboardsRoleRouteImport } from './routes/dashboards.$role'
+import { Route as DemoIndexRouteImport } from './routes/demo.index'
+import { Route as DemoRoleRouteImport } from './routes/demo.$role'
 import { Route as JoinCodeRouteImport } from './routes/join.$code'
 import { Route as RolesRoleRouteImport } from './routes/roles.$role'
 import { Route as StockIndexRouteImport } from './routes/stock.index'
@@ -186,6 +188,16 @@ const DashboardsRoleRoute = DashboardsRoleRouteImport.update({
   path: '/dashboards/$role',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DemoIndexRoute = DemoIndexRouteImport.update({
+  id: '/demo/',
+  path: '/demo/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DemoRoleRoute = DemoRoleRouteImport.update({
+  id: '/demo/$role',
+  path: '/demo/$role',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const JoinCodeRoute = JoinCodeRouteImport.update({
   id: '/join/$code',
   path: '/join/$code',
@@ -239,11 +251,13 @@ export interface FileRoutesByFullPath {
   '/stock-moves': typeof AuthenticatedStockMovesRoute
   '/welcome': typeof AuthenticatedWelcomeRoute
   '/dashboards/$role': typeof DashboardsRoleRoute
+  '/demo/$role': typeof DemoRoleRoute
   '/join/$code': typeof JoinCodeRoute
   '/roles/$role': typeof RolesRoleRoute
   '/stock/checklist': typeof StockChecklistRoute
   '/stock/status': typeof StockStatusRoute
   '/dashboards/': typeof DashboardsIndexRoute
+  '/demo/': typeof DemoIndexRoute
   '/stock/': typeof StockIndexRoute
 }
 export interface FileRoutesByTo {
@@ -273,11 +287,13 @@ export interface FileRoutesByTo {
   '/stock-moves': typeof AuthenticatedStockMovesRoute
   '/welcome': typeof AuthenticatedWelcomeRoute
   '/dashboards/$role': typeof DashboardsRoleRoute
+  '/demo/$role': typeof DemoRoleRoute
   '/join/$code': typeof JoinCodeRoute
   '/roles/$role': typeof RolesRoleRoute
   '/stock/checklist': typeof StockChecklistRoute
   '/stock/status': typeof StockStatusRoute
   '/dashboards': typeof DashboardsIndexRoute
+  '/demo': typeof DemoIndexRoute
   '/stock': typeof StockIndexRoute
 }
 export interface FileRoutesById {
@@ -309,11 +325,13 @@ export interface FileRoutesById {
   '/_authenticated/stock-moves': typeof AuthenticatedStockMovesRoute
   '/_authenticated/welcome': typeof AuthenticatedWelcomeRoute
   '/dashboards/$role': typeof DashboardsRoleRoute
+  '/demo/$role': typeof DemoRoleRoute
   '/join/$code': typeof JoinCodeRoute
   '/roles/$role': typeof RolesRoleRoute
   '/stock/checklist': typeof StockChecklistRoute
   '/stock/status': typeof StockStatusRoute
   '/dashboards/': typeof DashboardsIndexRoute
+  '/demo/': typeof DemoIndexRoute
   '/stock/': typeof StockIndexRoute
 }
 export interface FileRouteTypes {
@@ -345,11 +363,13 @@ export interface FileRouteTypes {
     | '/stock-moves'
     | '/welcome'
     | '/dashboards/$role'
+    | '/demo/$role'
     | '/join/$code'
     | '/roles/$role'
     | '/stock/checklist'
     | '/stock/status'
     | '/dashboards/'
+    | '/demo/'
     | '/stock/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -379,11 +399,13 @@ export interface FileRouteTypes {
     | '/stock-moves'
     | '/welcome'
     | '/dashboards/$role'
+    | '/demo/$role'
     | '/join/$code'
     | '/roles/$role'
     | '/stock/checklist'
     | '/stock/status'
     | '/dashboards'
+    | '/demo'
     | '/stock'
   id:
     | '__root__'
@@ -414,11 +436,13 @@ export interface FileRouteTypes {
     | '/_authenticated/stock-moves'
     | '/_authenticated/welcome'
     | '/dashboards/$role'
+    | '/demo/$role'
     | '/join/$code'
     | '/roles/$role'
     | '/stock/checklist'
     | '/stock/status'
     | '/dashboards/'
+    | '/demo/'
     | '/stock/'
   fileRoutesById: FileRoutesById
 }
@@ -436,11 +460,13 @@ export interface RootRouteChildren {
   ResetPasswordRoute: typeof ResetPasswordRoute
   TermsRoute: typeof TermsRoute
   DashboardsRoleRoute: typeof DashboardsRoleRoute
+  DemoRoleRoute: typeof DemoRoleRoute
   JoinCodeRoute: typeof JoinCodeRoute
   RolesRoleRoute: typeof RolesRoleRoute
   StockChecklistRoute: typeof StockChecklistRoute
   StockStatusRoute: typeof StockStatusRoute
   DashboardsIndexRoute: typeof DashboardsIndexRoute
+  DemoIndexRoute: typeof DemoIndexRoute
   StockIndexRoute: typeof StockIndexRoute
 }
 
@@ -642,6 +668,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardsRoleRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/demo/': {
+      id: '/demo/'
+      path: '/demo'
+      fullPath: '/demo/'
+      preLoaderRoute: typeof DemoIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/demo/$role': {
+      id: '/demo/$role'
+      path: '/demo/$role'
+      fullPath: '/demo/$role'
+      preLoaderRoute: typeof DemoRoleRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/join/$code': {
       id: '/join/$code'
       path: '/join/$code'
@@ -731,11 +771,13 @@ const rootRouteChildren: RootRouteChildren = {
   ResetPasswordRoute: ResetPasswordRoute,
   TermsRoute: TermsRoute,
   DashboardsRoleRoute: DashboardsRoleRoute,
+  DemoRoleRoute: DemoRoleRoute,
   JoinCodeRoute: JoinCodeRoute,
   RolesRoleRoute: RolesRoleRoute,
   StockChecklistRoute: StockChecklistRoute,
   StockStatusRoute: StockStatusRoute,
   DashboardsIndexRoute: DashboardsIndexRoute,
+  DemoIndexRoute: DemoIndexRoute,
   StockIndexRoute: StockIndexRoute,
 }
 export const routeTree = rootRouteImport

@@ -3,6 +3,7 @@ import { ArrowRight, Building2, Pill, Stethoscope, Truck, User } from "lucide-re
 import { SiteShell } from "@/components/site-shell";
 import { ROLE_IDS, roles, ui, type RoleId } from "@/lib/content";
 import { useLang } from "@/lib/i18n";
+import { demoUi } from "@/lib/demo-content";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -39,6 +40,12 @@ function Index() {
           >
             {t(ui.cta)} <ArrowRight className="h-5 w-5" aria-hidden />
           </a>
+          <Link
+            to="/demo"
+            className="ml-2 mt-6 inline-flex min-h-12 items-center gap-2 rounded-xl border-2 border-accent px-5 text-base font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          >
+            {t(demoUi.enter)}
+          </Link>
         </div>
       </section>
 

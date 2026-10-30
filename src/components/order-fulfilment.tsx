@@ -276,7 +276,7 @@ export function ReceiveOrder({
     mutationFn: async () => {
       const { error } = await supabase.rpc("receive_order", {
         p_order: order,
-        p_note: note.trim() || null,
+        p_note: (note.trim() || null) as string,
         p_lines: lines.map((i) => ({
           item_id: i.id,
           qty: Number(qty[i.id]),
