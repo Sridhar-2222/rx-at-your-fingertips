@@ -1,35 +1,69 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { DocPage } from "@/components/site-shell";
 import { useLang } from "@/lib/i18n";
+import { legalUi as L, SUPPORT_EMAIL } from "@/lib/legal-content";
 
 export const Route = createFileRoute("/privacy")({
   head: () => ({
     meta: [
-      { title: "Privacy Policy (draft) — Rx Fingertip" },
-      { name: "description", content: "Draft privacy policy for Rx Fingertip, pending legal review." },
-      { property: "og:title", content: "Rx Fingertip Privacy Policy (draft)" },
-      { property: "og:description", content: "Draft — pending legal review." },
+      { title: "Privacy Policy — Rx Fingertip" },
+      {
+        name: "description",
+        content:
+          "What Rx Fingertip collects, how it is used and protected, and how to delete your account.",
+      },
+      { property: "og:title", content: "Rx Fingertip Privacy Policy" },
+      {
+        property: "og:description",
+        content: "What we collect, who can see it, and how to delete your account.",
+      },
     ],
   }),
-  component: () => {
-    const te = useLang().lang === "te";
-    return (
-      <DocPage title={te ? "గోప్యతా విధానం" : "Privacy Policy"}>
-        <p className="rounded-xl border-l-4 border-accent bg-muted p-4 font-semibold">
-          {te ? "ముసాయిదా — న్యాయ సమీక్ష పెండింగ్‌లో ఉంది. ఇది తుది విధానం కాదు." : "DRAFT — pending legal review. This is not a final policy."}
-        </p>
-        {te ? (
-          <>
-            <p>ప్రస్తుతం ఈ వెబ్‌సైట్ ఖాతాలు సృష్టించదు మరియు మీ వ్యక్తిగత లేదా వైద్య సమాచారాన్ని సేకరించదు.</p>
-            <p>భవిష్యత్తులో లాగిన్, ఆర్డర్లు లేదా ఆరోగ్య రికార్డులు ప్రారంభించినప్పుడు, ఏ సమాచారం సేకరిస్తామో, ఎలా ఉపయోగిస్తామో మరియు మీ హక్కులు ఏమిటో ఈ విధానం వివరిస్తుంది. వర్తించే భారతీయ చట్టాలకు అనుగుణంగా ఇది నవీకరించబడుతుంది.</p>
-          </>
-        ) : (
-          <>
-            <p>At present this website does not create accounts and does not collect your personal or medical information.</p>
-            <p>When login, ordering or health records are introduced, this policy will explain what information is collected, how it is used and what your rights are. It will be updated in line with applicable Indian law.</p>
-          </>
-        )}
-      </DocPage>
-    );
-  },
+  component: PrivacyPage,
 });
+
+function PrivacyPage() {
+  const { t } = useLang();
+  const h2 = "pt-2 text-xl font-bold text-primary";
+  return (
+    <DocPage title={t(L.privacyTitle)}>
+      <p className="rounded-xl border-l-4 border-accent bg-muted p-4 text-sm font-semibold">
+        {t(L.draftNote)}
+      </p>
+      <h2 className={h2}>{t(L.whoTitle)}</h2>
+      <p>
+        {t(L.who)}
+        <a
+          className="break-all font-semibold text-primary underline"
+          href={`mailto:${SUPPORT_EMAIL}`}
+        >
+          {SUPPORT_EMAIL}
+        </a>
+      </p>
+      <h2 className={h2}>{t(L.collectTitle)}</h2>
+      <ul className="list-disc space-y-1 pl-5">
+        {L.collect.map((x) => (
+          <li key={x.en}>{t(x)}</li>
+        ))}
+      </ul>
+      <h2 className={h2}>{t(L.useTitle)}</h2>
+      <p>{t(L.use)}</p>
+      <h2 className={h2}>{t(L.shareTitle)}</h2>
+      <ul className="list-disc space-y-1 pl-5">
+        {L.share.map((x) => (
+          <li key={x.en}>{t(x)}</li>
+        ))}
+      </ul>
+      <h2 className={h2}>{t(L.securityTitle)}</h2>
+      <p>{t(L.security)}</p>
+      <h2 className={h2}>{t(L.rightsTitle)}</h2>
+      <p>{t(L.rights)}</p>
+      <Link
+        to="/delete-account"
+        className="inline-flex min-h-12 items-center rounded-xl border-2 border-primary px-4 font-bold text-primary"
+      >
+        {t(L.deleteLink)}
+      </Link>
+    </DocPage>
+  );
+}

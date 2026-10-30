@@ -8,6 +8,7 @@ import { useLang } from "@/lib/i18n";
 import { Loading, LoadFailed } from "@/components/net-status";
 import { RoleTasks } from "@/components/role-tasks";
 import { homeTitle, homeUi } from "@/lib/role-home";
+import { legalUi } from "@/lib/legal-content";
 import { accountTypeLabel, authUi, errorKey, errorText, roleLabel, roleText, welcomeUi, type AccountType, type ErrorKey } from "@/lib/auth-content";
 
 export const Route = createFileRoute("/_authenticated/pharmacy")({
@@ -113,6 +114,9 @@ function ProfileCard({ userId, initialName, initialPhone, email }: { userId: str
       <input aria-label={t(authUi.phone)} placeholder={t(authUi.phone)} type="tel" value={phone} onChange={(e) => { setPhone(e.target.value); setSaved(false); }} className="min-h-12 w-full rounded-lg border-2 border-input bg-background px-3" />
       <button disabled={busy} className="min-h-11 rounded-lg bg-primary px-5 font-bold text-primary-foreground disabled:opacity-60">{busy ? t(homeUi.saving) : saved ? t(authUi.saved) : t(authUi.saveProfile)}</button>
       {failed && <p role="alert" className="text-sm font-semibold text-destructive">{t(homeUi.saveFailed)}</p>}
+      <p className="pt-2 text-sm">
+        <Link to="/delete-account" className="inline-flex min-h-11 items-center font-semibold text-destructive underline">{t(legalUi.profileDelete)}</Link>
+      </p>
     </form>
   );
 }

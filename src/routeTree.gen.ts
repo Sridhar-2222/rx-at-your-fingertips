@@ -14,6 +14,7 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ContactRouteImport } from './routes/contact'
+import { Route as DeleteAccountRouteImport } from './routes/delete-account'
 import { Route as DirectoryRouteImport } from './routes/directory'
 import { Route as DoctorsRouteImport } from './routes/doctors'
 import { Route as LearnRouteImport } from './routes/learn'
@@ -66,6 +67,11 @@ const AuthRoute = AuthRouteImport.update({
 const ContactRoute = ContactRouteImport.update({
   id: '/contact',
   path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DeleteAccountRoute = DeleteAccountRouteImport.update({
+  id: '/delete-account',
+  path: '/delete-account',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DirectoryRoute = DirectoryRouteImport.update({
@@ -223,6 +229,7 @@ export interface FileRoutesByFullPath {
   '/about': typeof AboutRoute
   '/auth': typeof AuthRoute
   '/contact': typeof ContactRoute
+  '/delete-account': typeof DeleteAccountRoute
   '/directory': typeof DirectoryRoute
   '/doctors': typeof DoctorsRoute
   '/learn': typeof LearnRoute
@@ -258,6 +265,7 @@ export interface FileRoutesByTo {
   '/about': typeof AboutRoute
   '/auth': typeof AuthRoute
   '/contact': typeof ContactRoute
+  '/delete-account': typeof DeleteAccountRoute
   '/directory': typeof DirectoryRoute
   '/doctors': typeof DoctorsRoute
   '/learn': typeof LearnRoute
@@ -295,6 +303,7 @@ export interface FileRoutesById {
   '/about': typeof AboutRoute
   '/auth': typeof AuthRoute
   '/contact': typeof ContactRoute
+  '/delete-account': typeof DeleteAccountRoute
   '/directory': typeof DirectoryRoute
   '/doctors': typeof DoctorsRoute
   '/learn': typeof LearnRoute
@@ -332,6 +341,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/auth'
     | '/contact'
+    | '/delete-account'
     | '/directory'
     | '/doctors'
     | '/learn'
@@ -367,6 +377,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/auth'
     | '/contact'
+    | '/delete-account'
     | '/directory'
     | '/doctors'
     | '/learn'
@@ -403,6 +414,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/auth'
     | '/contact'
+    | '/delete-account'
     | '/directory'
     | '/doctors'
     | '/learn'
@@ -440,6 +452,7 @@ export interface RootRouteChildren {
   AboutRoute: typeof AboutRoute
   AuthRoute: typeof AuthRoute
   ContactRoute: typeof ContactRoute
+  DeleteAccountRoute: typeof DeleteAccountRoute
   DirectoryRoute: typeof DirectoryRoute
   DoctorsRoute: typeof DoctorsRoute
   LearnRoute: typeof LearnRoute
@@ -492,6 +505,13 @@ declare module '@tanstack/react-router' {
       path: '/contact'
       fullPath: '/contact'
       preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/delete-account': {
+      id: '/delete-account'
+      path: '/delete-account'
+      fullPath: '/delete-account'
+      preLoaderRoute: typeof DeleteAccountRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/directory': {
@@ -743,6 +763,7 @@ const rootRouteChildren: RootRouteChildren = {
   AboutRoute: AboutRoute,
   AuthRoute: AuthRoute,
   ContactRoute: ContactRoute,
+  DeleteAccountRoute: DeleteAccountRoute,
   DirectoryRoute: DirectoryRoute,
   DoctorsRoute: DoctorsRoute,
   LearnRoute: LearnRoute,
