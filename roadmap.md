@@ -25,6 +25,7 @@
 | Bill file upload, party ledger, payments | /orders | WORKING, TESTED |
 | Distributor CSV/XLSX import, mapping, dedupe, template | /stock-import | WORKING, TESTED (CSV in browser; XLSX parser wired, not browser-tested) |
 | Patient refill reminders | /my-health | WORKING, TESTED |
+| One-tap refill re-order to a joined shop (due within 3 days or overdue; no duplicate per refill cycle) | /my-health | BUILT on branch claude/patient-directory-refill-reorder (uses submit_preorder, no DB change; 360px browser, mocked backend) |
 | Patient prescription/report vault (consent, view, delete) | /my-health | WORKING, TESTED |
 | Share a vault file with a joined shop for 1/3/7 days (consent, view count, stop sharing) | /my-health, /patient-orders | BUILT on branch claude/patient-directory-vault-share (34 local SQL checks + 360px browser, mocked backend); NOT YET APPLIED |
 | Hospital directory (473 public listings, all unverified) | /directory | WORKING, TESTED |
