@@ -27,6 +27,7 @@
 | Patient refill reminders | /my-health | WORKING, TESTED |
 | One-tap refill re-order to a joined shop (due within 3 days or overdue; no duplicate per refill cycle) | /my-health | BUILT on branch claude/patient-directory-refill-reorder (uses submit_preorder, no DB change; 360px browser, mocked backend) |
 | "Ready for pickup" / "Not available" alerts for patients (Got it hides until the shop updates again) | /my-health, /my-shops | BUILT on branch claude/patient-directory-ready-alert (no DB change; 360px browser, mocked backend) |
+| Chemist header bell: count of waiting patient pre-orders + newly shared prescriptions (all chemist shops of the user) | header → /patient-orders | BUILT on branch claude/patient-directory-shop-inbox (no DB change; 360px header fits in Telugu/English) |
 | Patient prescription/report vault (consent, view, delete) | /my-health | WORKING, TESTED |
 | Share a vault file with a joined shop for 1/3/7 days (consent, view count, stop sharing) | /my-health, /patient-orders | BUILT on branch claude/patient-directory-vault-share (34 local SQL checks + 360px browser, mocked backend); NOT YET APPLIED |
 | Hospital directory (473 public listings, all unverified) | /directory | WORKING, TESTED |
