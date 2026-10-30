@@ -6,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/lib/i18n";
 import { mUi, refillDue, vaultFileOk } from "@/lib/modules";
 import { psUi } from "@/lib/patient-shops";
+import { RecordShares } from "@/components/vault-share";
 
 export const Route = createFileRoute("/_authenticated/my-health")({
   head: () => ({
@@ -166,6 +167,7 @@ function Vault() {
               <button type="button" onClick={() => view(r.file_path)} className="min-h-11 flex-1 rounded-lg border-2 border-primary text-sm font-semibold text-primary">{t(mUi.view)}</button>
               <button type="button" onClick={() => { if (confirm(t(mUi.confirmDelete))) del.mutate(r); }} className="min-h-11 rounded-lg border-2 border-destructive px-3 text-sm text-destructive">{t(mUi.delete)}</button>
             </div>
+            <RecordShares recordId={r.id} />
           </li>
         ))}
       </ul>

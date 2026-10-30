@@ -41,7 +41,7 @@ export const mUi = {
   history: { en: "Past imports", te: "గత దిగుమతులు" },
   // patient
   myHealth: { en: "My health space", te: "నా ఆరోగ్య స్థలం" },
-  myHealthIntro: { en: "Private to you. Nobody else — no shop, doctor or staff — can see this.", te: "మీకు మాత్రమే. ఎవరూ — షాప్, డాక్టర్ లేదా సిబ్బంది — ఇది చూడలేరు." },
+  myHealthIntro: { en: "Private to you. A shop can open a file only if you share it, and only for the time you choose.", te: "మీకు మాత్రమే. మీరు పంచుకున్న ఫైల్‌ను, మీరు ఎంచుకున్న సమయం వరకే షాప్ తెరవగలదు." },
   refills: { en: "Refill reminders", te: "రీఫిల్ రిమైండర్లు" },
   dose: { en: "Dose (optional)", te: "మోతాదు (ఐచ్ఛికం)" },
   everyDays: { en: "Refill every (days)", te: "ప్రతి ఎన్ని రోజులకు రీఫిల్" },

@@ -702,6 +702,42 @@ export type Database = {
         }
         Relationships: []
       }
+      patient_record_shares: {
+        Row: {
+          business_id: string
+          created_at: string
+          expires_at: string
+          id: string
+          last_viewed_at: string | null
+          patient_id: string
+          record_id: string
+          revoked_at: string | null
+          view_count: number
+        }
+        Insert: {
+          business_id: string
+          created_at?: string
+          expires_at: string
+          id?: string
+          last_viewed_at?: string | null
+          patient_id: string
+          record_id: string
+          revoked_at?: string | null
+          view_count?: number
+        }
+        Update: {
+          business_id?: string
+          created_at?: string
+          expires_at?: string
+          id?: string
+          last_viewed_at?: string | null
+          patient_id?: string
+          record_id?: string
+          revoked_at?: string | null
+          view_count?: number
+        }
+        Relationships: []
+      }
       patient_records: {
         Row: {
           consent_at: string
@@ -1542,6 +1578,7 @@ export type Database = {
       }
       can_access_prescription: { Args: { p_rx: string }; Returns: boolean }
       can_publish_videos: { Args: never; Returns: boolean }
+      can_read_shared_vault_object: { Args: { p_name: string }; Returns: boolean }
       cancel_preorder: { Args: { p_id: string }; Returns: undefined }
       create_my_workspace: {
         Args: { p_kind: string; p_name: string }
@@ -1588,6 +1625,20 @@ export type Database = {
           updated_at: string
         }[]
       }
+      list_my_record_shares: {
+        Args: never
+        Returns: {
+          business_id: string
+          created_at: string
+          expires_at: string
+          id: string
+          last_viewed_at: string | null
+          live: boolean
+          record_id: string
+          shop_name: string
+          view_count: number
+        }[]
+      }
       list_my_shops: {
         Args: never
         Returns: {
@@ -1611,6 +1662,18 @@ export type Database = {
           updated_at: string
         }[]
       }
+      list_shop_shared_records: {
+        Args: { p_business: string }
+        Returns: {
+          expires_at: string
+          kind: string
+          patient_name: string
+          record_date: string | null
+          share_id: string
+          title: string
+          view_count: number
+        }[]
+      }
       list_trade_links: {
         Args: { p_business: string }
         Returns: {
@@ -1623,6 +1686,7 @@ export type Database = {
         }[]
       }
       member_role: { Args: { p_business: string }; Returns: string }
+      open_shared_record: { Args: { p_share: string }; Returns: string }
       preview_join_code: {
         Args: { p_code: string }
         Returns: { business_id: string; shop_name: string }[]
@@ -1681,9 +1745,19 @@ export type Database = {
         Args: { p_accept: boolean; p_link: string }
         Returns: string
       }
+      revoke_record_share: { Args: { p_share: string }; Returns: undefined }
       rotate_shop_join_code: { Args: { p_business: string }; Returns: string }
       set_business_member_role: {
         Args: { p_business: string; p_role: string; p_user: string }
+        Returns: string
+      }
+      share_record: {
+        Args: {
+          p_business: string
+          p_consent: boolean
+          p_days: number
+          p_record: string
+        }
         Returns: string
       }
       shop_join_code: { Args: { p_business: string }; Returns: string }
