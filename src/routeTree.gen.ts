@@ -26,6 +26,7 @@ import { Route as AuthenticatedMyShopsRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedOrdersRouteImport } from './routes/_authenticated/orders'
 import { Route as AuthenticatedPatientOrdersRouteImport } from './routes/_authenticated/patient-orders'
 import { Route as AuthenticatedPharmacyRouteImport } from './routes/_authenticated/pharmacy'
+import { Route as AuthenticatedShopPosterRouteImport } from './routes/_authenticated/shop-poster'
 import { Route as AuthenticatedShopStockRouteImport } from './routes/_authenticated/shop-stock'
 import { Route as AuthenticatedShortagesRouteImport } from './routes/_authenticated/shortages'
 import { Route as AuthenticatedStockImportRouteImport } from './routes/_authenticated/stock-import'
@@ -125,6 +126,11 @@ const AuthenticatedPharmacyRoute = AuthenticatedPharmacyRouteImport.update({
   path: '/pharmacy',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedShopPosterRoute = AuthenticatedShopPosterRouteImport.update({
+  id: '/shop-poster',
+  path: '/shop-poster',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedShopStockRoute = AuthenticatedShopStockRouteImport.update({
   id: '/shop-stock',
   path: '/shop-stock',
@@ -204,6 +210,7 @@ export interface FileRoutesByFullPath {
   '/orders': typeof AuthenticatedOrdersRoute
   '/patient-orders': typeof AuthenticatedPatientOrdersRoute
   '/pharmacy': typeof AuthenticatedPharmacyRoute
+  '/shop-poster': typeof AuthenticatedShopPosterRoute
   '/shop-stock': typeof AuthenticatedShopStockRoute
   '/shortages': typeof AuthenticatedShortagesRoute
   '/stock-import': typeof AuthenticatedStockImportRoute
@@ -234,6 +241,7 @@ export interface FileRoutesByTo {
   '/orders': typeof AuthenticatedOrdersRoute
   '/patient-orders': typeof AuthenticatedPatientOrdersRoute
   '/pharmacy': typeof AuthenticatedPharmacyRoute
+  '/shop-poster': typeof AuthenticatedShopPosterRoute
   '/shop-stock': typeof AuthenticatedShopStockRoute
   '/shortages': typeof AuthenticatedShortagesRoute
   '/stock-import': typeof AuthenticatedStockImportRoute
@@ -266,6 +274,7 @@ export interface FileRoutesById {
   '/_authenticated/orders': typeof AuthenticatedOrdersRoute
   '/_authenticated/patient-orders': typeof AuthenticatedPatientOrdersRoute
   '/_authenticated/pharmacy': typeof AuthenticatedPharmacyRoute
+  '/_authenticated/shop-poster': typeof AuthenticatedShopPosterRoute
   '/_authenticated/shop-stock': typeof AuthenticatedShopStockRoute
   '/_authenticated/shortages': typeof AuthenticatedShortagesRoute
   '/_authenticated/stock-import': typeof AuthenticatedStockImportRoute
@@ -298,6 +307,7 @@ export interface FileRouteTypes {
     | '/orders'
     | '/patient-orders'
     | '/pharmacy'
+    | '/shop-poster'
     | '/shop-stock'
     | '/shortages'
     | '/stock-import'
@@ -328,6 +338,7 @@ export interface FileRouteTypes {
     | '/orders'
     | '/patient-orders'
     | '/pharmacy'
+    | '/shop-poster'
     | '/shop-stock'
     | '/shortages'
     | '/stock-import'
@@ -359,6 +370,7 @@ export interface FileRouteTypes {
     | '/_authenticated/orders'
     | '/_authenticated/patient-orders'
     | '/_authenticated/pharmacy'
+    | '/_authenticated/shop-poster'
     | '/_authenticated/shop-stock'
     | '/_authenticated/shortages'
     | '/_authenticated/stock-import'
@@ -515,6 +527,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPharmacyRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/shop-poster': {
+      id: '/_authenticated/shop-poster'
+      path: '/shop-poster'
+      fullPath: '/shop-poster'
+      preLoaderRoute: typeof AuthenticatedShopPosterRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/shop-stock': {
       id: '/_authenticated/shop-stock'
       path: '/shop-stock'
@@ -609,6 +628,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedOrdersRoute: typeof AuthenticatedOrdersRoute
   AuthenticatedPatientOrdersRoute: typeof AuthenticatedPatientOrdersRoute
   AuthenticatedPharmacyRoute: typeof AuthenticatedPharmacyRoute
+  AuthenticatedShopPosterRoute: typeof AuthenticatedShopPosterRoute
   AuthenticatedShopStockRoute: typeof AuthenticatedShopStockRoute
   AuthenticatedShortagesRoute: typeof AuthenticatedShortagesRoute
   AuthenticatedStockImportRoute: typeof AuthenticatedStockImportRoute
@@ -623,6 +643,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedOrdersRoute: AuthenticatedOrdersRoute,
   AuthenticatedPatientOrdersRoute: AuthenticatedPatientOrdersRoute,
   AuthenticatedPharmacyRoute: AuthenticatedPharmacyRoute,
+  AuthenticatedShopPosterRoute: AuthenticatedShopPosterRoute,
   AuthenticatedShopStockRoute: AuthenticatedShopStockRoute,
   AuthenticatedShortagesRoute: AuthenticatedShortagesRoute,
   AuthenticatedStockImportRoute: AuthenticatedStockImportRoute,

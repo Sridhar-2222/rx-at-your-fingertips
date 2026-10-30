@@ -94,3 +94,14 @@
 @utility shadow-card {
   box-shadow: 0 2px 12px oklch(0.3 0.05 190 / 0.06);
 }
+
+/* Shop counter poster: one page, no browser margins clutter. */
+@media print {
+  @page {
+    margin: 10mm;
+  }
+  html,
+  body {
+    background: #fff !important;
+  }
+}
