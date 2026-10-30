@@ -9,6 +9,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/lib/i18n";
 import { mUi } from "@/lib/modules";
 import { ShopPicker, useMyShops } from "@/hooks/use-my-shops";
+import { InvoiceReader } from "@/components/invoice-reader";
 import { c2, calcTotal, moveErrText, nonMoving, validateMove, type CalcLine, type MoveErr, type MoveForm, type MoveKind } from "@/lib/core2";
 
 export const Route = createFileRoute("/_authenticated/stock-moves")({
@@ -85,10 +86,12 @@ function Moves({ biz }: { biz: string }) {
   const stale = nonMoving((entries.data ?? []).map((e) => ({ ...e, quantity: Number(e.quantity) })), lastSale, today());
   if (entries.isLoading) return <Loading />;
   if (entries.error) return <LoadFailed message={mUi.loadFailed} onRetry={() => entries.refetch()} />;
-  if (!entries.data?.length) return <p role="status" className="rounded-xl bg-muted p-4">{t(c2.noItems)}</p>;
+  // A new shop can start from an invoice: the reader creates the stock rows.
+  if (!entries.data?.length) return <><p role="status" className="rounded-xl bg-muted p-4">{t(c2.noItems)}</p><InvoiceReader biz={biz} entries={[]} /></>;
   const kinds: MoveKind[] = ["sale", "purchase", "adjust"];
   return (
     <>
+      <InvoiceReader biz={biz} entries={entries.data.map((e) => ({ ...e, quantity: Number(e.quantity) }))} />
       <form onSubmit={submit} noValidate className="space-y-2 rounded-2xl border-2 bg-card p-4">
         <div role="group" className="grid grid-cols-3 gap-2">
           {kinds.map((k) => (

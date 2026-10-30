@@ -33,16 +33,19 @@
 | Patient prescription/report vault (consent, view, delete) | /my-health | WORKING, TESTED |
 | Share a vault file with a joined shop for 1/3/7 days (consent, view count, stop sharing) | /my-health, /patient-orders | BUILT on branch claude/patient-directory-vault-share (34 local SQL checks + 360px browser, mocked backend); NOT YET APPLIED |
 | Hospital directory (473 public listings, all unverified) | /directory | WORKING, TESTED |
-| Label reading (OCR) | — | BLOCKED: AI cost approval |
+| Prescription reading: private store (own/shop), consent, photo quality hints, typed transcription, per-line confirm/unreadable, review | /rx-reading | BUILT on claude/core-ocr (#26): 20 SQL checks + 44 browser checks. Needs migration 20261030120000 (fixes a live bug: every prescription insert failed) |
+| Label/invoice reading from typed or pasted text (strip label -> stock form; invoice rows -> checked purchases) | /shop-stock, /stock-moves | BUILT on claude/core-ocr (#26); reading from photos stays OFF (disabled adapter) until a provider and cost are approved |
 | Purchase entry (with distributor invoice no.), daily sales entry, count corrections, closing stock with audited history | /stock-moves | WORKING, TESTED (15 DB checks + 380px browser) |
 | Counter calculator | /stock-moves | WORKING, TESTED (380px) |
 | Non-moving alerts (stock not sold in 60 days) | /stock-moves | WORKING, unit-tested |
-| Purchase invoice photo/PDF attachment | — | NOT STARTED (structured purchase entry works) |
-| Returns / delivery confirmation, GST bill generation | — | BLOCKED: GST rules |
+| Purchase invoice rows -> purchases (typed/pasted, checked row by row) | /stock-moves | BUILT on claude/core-ocr (#26); photo/PDF reading waits on OCR approval |
+| Order fulfilment: price confirmed lines (rate + GST slab), bill from computed totals, chemist receives into stock, delivery confirmation | /orders | BUILT on claude/core-order-fulfilment (#25): order 10 -> confirm 7 -> bill 558.32 / stock +7 / ledger acceptance test (30 SQL + 30 browser) |
+| Returns with credit (send, accept with credit / reject, take back) and invite codes for distributors | /orders | BUILT on claude/core-distributor (#27): 30 SQL + 26 browser checks; ledger = billed - paid - credited |
+| GST invoice document generation | — | BLOCKED: GST rules (distributor still uploads their own bill file) |
 | Patient medicine search | — | BLOCKED: verified catalogue (master_products empty) |
 | Patient QR join / pre-order to chemist (consent, leave, rotate code, ready/collected) | /join/$code, /my-shops, /patient-orders | BUILT on branch claude/patient-directory-qr-preorder (58 local SQL access checks + 360px browser with mocked backend); NOT YET APPLIED to the Supabase project |
 | Hospital self-managed profile (specialties, 24×7 emergency, insurance desk, lab pickup, phone) | /doctors | WORKING, TESTED (always shows Not verified) |
-| Hospital/doctor verification by Rx Fingertip | — | BLOCKED: verification process undecided |
+| Hospital/doctor verification by directory editors (note required; owner edit -> recheck) | /directory-admin, /doctors | BUILT on claude/core-platform: 15 SQL + 16 browser checks |
 | Lab + emergency directory (casualty, ambulance, blood bank, 24h pharmacy), helplines, editor-verified listings with note and 1-year recheck | /directory?tab=labs, /directory?tab=emergency, /directory-admin | BUILT on branch claude/patient-directory-labs-emergency (24 local SQL checks + 360px browser, mocked backend); NOT YET APPLIED; no listings until editors add real ones |
 | Doctor profile + public doctor/hospital search | /doctors | WORKING, TESTED (10 DB checks + 380px browser; no profiles yet) |
 | Doctor educational content | /learn | WORKING (optional module), content pending |
@@ -51,3 +54,14 @@
 | Real educational video content | /learn | PENDING: no approved clips yet |
 | WhatsApp test bot smooth-responder v5 (fail-closed signature, Meta GET challenge, body-hash idempotency, fast ACK + queued retry, Telugu/English hi menu 1-5 with public app links, STOP/START, masked logs) | Supabase Edge Function smooth-responder | TESTED (9 Deno tests + 7 real-database checks, test rows removed); NOT YET DEPLOYED: owner pastes into Supabase dashboard |
 | WhatsApp live replies / alert templates | — | BLOCKED: owner approval, Meta account shows "Business Account locked" (131031), WA_LIVE_SEND + WA_TEST_RECIPIENTS, template approval |
+
+## Claude core takeover (30 Oct) — draft PRs, nothing applied to production
+| PR | Branch | What |
+|---|---|---|
+| #23 | claude/core-whatsapp-signature | WhatsApp webhook: signature on raw bytes, strict header; 16 Deno tests |
+| #24 | claude/core-db-security | Grants match RLS policies (production audit: 556 extra rights today) |
+| #25 | claude/core-order-fulfilment | Price, bill from computed totals, receive into stock, ledger summary |
+| #26 | claude/core-ocr | Prescription/label/invoice reading with human review; prescription audit bug fix |
+| #27 | claude/core-distributor | Invite codes, returns with credit, XLSX import browser-tested |
+| — | claude/core-platform | Upload type limits on all 5 buckets; doctor/hospital verification |
+Production migrations: all applied as of 30 Oct (owner-approved). New ones go in supabase/tests/pending-migrations.txt until applied; run supabase/tests/live-dry-run.sql first (always rolls back).

@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/lib/i18n";
+import { rtUi } from "@/lib/returns";
 import {
   billPath, blUi, checkBillFile, inr, ledger, methodText, orUi, PAY_METHODS, rpcErrText, validateBill, validatePayment, type PayMethod,
 } from "@/lib/orders";
@@ -98,13 +99,15 @@ export function LedgerSection({ biz, side, partners }: { biz: string; side: "che
     queryKey: ["ledger", biz, partner?.partner_id],
     enabled: !!partner,
     queryFn: async () => {
-      const [b, p] = await Promise.all([
+      const [b, p, c] = await Promise.all([
         supabase.from("bills").select("issued_at, grand_total, bill_number").eq("distributor_id", dist!).eq("chemist_id", chem!),
         supabase.from("party_payments").select("paid_on, amount, method").eq("distributor_id", dist!).eq("chemist_id", chem!),
+        supabase.from("stock_returns").select("decided_at, credit_amount, product_name").eq("distributor_id", dist!).eq("chemist_id", chem!).eq("status", "accepted"),
       ]);
       if (b.error) throw b.error;
       if (p.error) throw p.error;
-      return ledger(b.data ?? [], p.data ?? []);
+      if (c.error) throw c.error;
+      return ledger(b.data ?? [], p.data ?? [], (c.data ?? []).map((x) => ({ decided_at: x.decided_at ?? "", credit_amount: Number(x.credit_amount), product_name: x.product_name })));
     },
   });
   return (
@@ -133,7 +136,7 @@ export function LedgerSection({ biz, side, partners }: { biz: string; side: "che
                 <ul className="divide-y text-sm">
                   {q.data.rows.map((r, i) => (
                     <li key={i} className="grid grid-cols-[minmax(0,1fr)_auto] gap-2 py-2">
-                      <span className="min-w-0">{r.date} · {r.kind === "bill" ? `${t(blUi.bill)} ${r.label}` : `${t(blUi.paid)} (${t(methodText[r.label as PayMethod] ?? { en: r.label, te: r.label })})`}</span>
+                      <span className="min-w-0">{r.date} · {r.kind === "bill" ? `${t(blUi.bill)} ${r.label}` : r.kind === "credit" ? `${t(rtUi.creditRow)} (${r.label})` : `${t(blUi.paid)} (${t(methodText[r.label as PayMethod] ?? { en: r.label, te: r.label })})`}</span>
                       <span className="text-right font-semibold">{r.kind === "bill" ? "+" : "−"}{inr(r.amount)}<br /><span className="text-xs text-muted-foreground">{inr(r.balance)}</span></span>
                     </li>
                   ))}

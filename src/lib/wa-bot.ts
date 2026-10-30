@@ -19,16 +19,21 @@ function timingSafeEqualStr(a: string, b: string): boolean {
   return r === 0;
 }
 
-export async function hmacHex(secret: string, body: string): Promise<string> {
+// HMAC over the exact bytes Meta signed. A string is encoded as UTF-8; pass the raw bytes when you have them.
+export async function hmacHex(secret: string, body: string | Uint8Array<ArrayBuffer>): Promise<string> {
   const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
-  const sig = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(body));
+  const bytes = typeof body === "string" ? new TextEncoder().encode(body) : body;
+  const sig = await crypto.subtle.sign("HMAC", key, bytes);
   return [...new Uint8Array(sig)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-export async function verifySignature(rawBody: string, header: string | null, appSecret: string | undefined): Promise<boolean> {
-  if (!appSecret || !header || !header.startsWith("sha256=")) return false;
+// Fails closed: no secret, no header, or a header that is not exactly "sha256=" + 64 hex digits is rejected.
+export async function verifySignature(rawBody: string | Uint8Array<ArrayBuffer>, header: string | null, appSecret: string | undefined): Promise<boolean> {
+  if (!appSecret || !header) return false;
+  const got = /^sha256=([0-9a-fA-F]{64})$/.exec(header.trim())?.[1];
+  if (!got) return false;
   const expected = await hmacHex(appSecret, rawBody);
-  return timingSafeEqualStr(header.slice(7).toLowerCase(), expected);
+  return timingSafeEqualStr(got.toLowerCase(), expected);
 }
 
 export type Inbound = { id: string; from: string; text: string; kind: string; phoneNumberId: string | null };

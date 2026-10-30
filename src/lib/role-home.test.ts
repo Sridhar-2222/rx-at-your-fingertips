@@ -14,12 +14,14 @@ test("each of the five roles gets its own task tiles", () => {
     "/stock-moves",
     "/shortages",
     "/orders",
+    "/patient-orders",
+    "/rx-reading",
     "/learn",
   ]);
   expect(paths("distributor")).toEqual(["/orders", "/stock-import", "/learn"]);
   expect(paths("hospital")).toEqual(["/doctors", "/directory", "/learn"]);
   expect(paths("clinic")).toEqual(["/doctors", "/directory", "/learn"]);
-  expect(paths("patient")).toEqual(["/my-health", "/doctors", "/directory", "/learn"]);
+  expect(paths("patient")).toEqual(["/my-health", "/my-shops", "/my-medicines", "/doctors", "/directory", "/learn"]);
 });
 
 test("unknown or missing kinds show no tiles instead of guessing", () => {
