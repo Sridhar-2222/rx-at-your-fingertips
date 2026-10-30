@@ -275,8 +275,32 @@ GRANT EXECUTE ON FUNCTION public.set_order_item_rates(uuid, jsonb), public.order
   public.party_ledger_summary(uuid, uuid) TO authenticated;
 
 $rxf_dry_2$;
-  -- ===== tests 10_patient_qr_preorders.sql =====
+  -- ===== migration 20261030120000_fix_prescription_audit.sql =====
   EXECUTE $rxf_dry_3$
+-- Fix: prescription_audit() made every INSERT/UPDATE on public.prescriptions fail with
+--   ERROR: record "new" has no field "verify_status"
+-- because PL/pgSQL resolves every NEW.<field> in the statement, including the CASE branch meant only for
+-- prescription_lines. Same behaviour and same audit content, but fields are read through to_jsonb(NEW),
+-- which works for both tables. Audit rows still hold no medicine text.
+CREATE OR REPLACE FUNCTION public.prescription_audit() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+DECLARE r jsonb; v_rx uuid; v_biz uuid;
+BEGIN
+  r := to_jsonb(COALESCE(NEW, OLD));
+  IF TG_TABLE_NAME = 'prescriptions' THEN v_rx := (r->>'id')::uuid; v_biz := (r->>'business_id')::uuid;
+  ELSE v_rx := (r->>'prescription_id')::uuid; SELECT business_id INTO v_biz FROM public.prescriptions WHERE id = v_rx; END IF;
+  INSERT INTO public.audit_logs(actor_id, business_id, entity_type, entity_id, action, details)
+  VALUES (auth.uid(), v_biz, TG_TABLE_NAME, (r->>'id')::uuid, lower(TG_OP),
+    jsonb_build_object('prescription_id', v_rx) ||
+    CASE WHEN TG_OP = 'DELETE' THEN '{}'::jsonb
+         WHEN TG_TABLE_NAME = 'prescription_lines' THEN jsonb_build_object('verify_status', r->>'verify_status', 'source', r->>'source')
+         ELSE jsonb_build_object('status', r->>'status') END);
+  RETURN NULL;
+END $$;
+REVOKE ALL ON FUNCTION public.prescription_audit() FROM PUBLIC, anon, authenticated;
+
+$rxf_dry_3$;
+  -- ===== tests 10_patient_qr_preorders.sql =====
+  EXECUTE $rxf_dry_4$
 -- Access tests for patient QR join + pre-orders. Synthetic users only; runs on a throwaway local DB.
 -- O = chemist A owner, S = chemist A staff, O2 = chemist B owner, DO = distributor owner,
 -- P / P2 = patients.
@@ -415,9 +439,9 @@ select t.ok('audit log contains no medicine names or notes',
 
 reset role;
 
-$rxf_dry_3$;
+$rxf_dry_4$;
   -- ===== tests 20_patient_record_shares.sql =====
-  EXECUTE $rxf_dry_4$
+  EXECUTE $rxf_dry_5$
 -- Access tests for time-limited vault record sharing. Synthetic users only; local throwaway DB.
 -- O = shop A owner, S = shop A staff, O2 = shop B owner, P = patient (joined A and B), P2 = other patient.
 insert into auth.users(id, email) values
@@ -553,9 +577,9 @@ select t.ok('audit log has no record titles', not exists (select 1 from public.a
 
 reset role;
 
-$rxf_dry_4$;
+$rxf_dry_5$;
   -- ===== tests 30_care_listings.sql =====
-  EXECUTE $rxf_dry_5$
+  EXECUTE $rxf_dry_6$
 -- Access tests for the labs/emergency directory. Synthetic users only; local throwaway DB.
 -- E = directory editor, U = ordinary signed-in user (also a shop owner), anon = visitor.
 insert into auth.users(id, email) values
@@ -611,9 +635,9 @@ select t.ok('audit log records create, verify, update and hide', (select count(*
 
 reset role;
 
-$rxf_dry_5$;
+$rxf_dry_6$;
   -- ===== tests 40_patient_module_grants.sql =====
-  EXECUTE $rxf_dry_6$
+  EXECUTE $rxf_dry_7$
 -- Privilege tests: with Supabase default privileges in place, the new objects expose only the intended grants.
 select t.ok('anon cannot execute any signed-in-only patient/directory RPC',
   not exists (select 1 from unnest(array['shop_join_code(uuid)','rotate_shop_join_code(uuid)','join_shop(text,boolean)','leave_shop(uuid)','list_my_shops()',
@@ -646,9 +670,9 @@ select t.ok('signed-in users only have SELECT on the readable new tables (no ins
 
 reset role;
 
-$rxf_dry_6$;
+$rxf_dry_7$;
   -- ===== tests 50_core_grants.sql =====
-  EXECUTE $rxf_dry_7$
+  EXECUTE $rxf_dry_8$
 -- Platform-wide privilege rules (20261030100000_core_grants_hardening). Written as general rules over every
 -- public table and function, so a future migration that reintroduces wide grants fails here too.
 
@@ -709,9 +733,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_7$;
+$rxf_dry_8$;
   -- ===== tests 60_order_fulfilment.sql =====
-  EXECUTE $rxf_dry_8$
+  EXECUTE $rxf_dry_9$
 -- End-to-end chemist <-> distributor flow (issue #11 acceptance): chemist orders 10, distributor confirms 7,
 -- prices it, bills it; chemist receives it. Bill, stock and ledger must all reflect 7. Synthetic data only.
 -- CO = chemist owner, CS = chemist staff, DO = distributor owner, XO = other chemist owner, XD = other distributor.
@@ -851,9 +875,82 @@ select t.ok('every step was audited (submit, respond, set_rates, bill, 2 purchas
 
 reset role;
 
-$rxf_dry_8$;
+$rxf_dry_9$;
+  -- ===== tests 70_prescriptions.sql =====
+  EXECUTE $rxf_dry_10$
+-- Prescription reading access and safety rules (existing tables from 20261028172216). Synthetic data only.
+-- PA = patient A, PB = patient B, SO = shop owner, SS = shop staff, XO = other shop owner.
+insert into auth.users(id, email) values
+  ('00000000-0000-0000-0000-0000000007a1', 'rx-patient-a@example.test'),
+  ('00000000-0000-0000-0000-0000000007b1', 'rx-patient-b@example.test'),
+  ('00000000-0000-0000-0000-0000000007c1', 'rx-shop-owner@example.test'),
+  ('00000000-0000-0000-0000-0000000007c2', 'rx-shop-staff@example.test'),
+  ('00000000-0000-0000-0000-0000000007e1', 'rx-other-owner@example.test');
+insert into public.businesses(id, kind, legal_name) values
+  ('70000000-0000-0000-0000-00000000000c', 'chemist', 'ZZ Rx Shop'),
+  ('70000000-0000-0000-0000-00000000000e', 'chemist', 'ZZ Rx Other Shop');
+insert into public.business_members(business_id, user_id, role) values
+  ('70000000-0000-0000-0000-00000000000c', '00000000-0000-0000-0000-0000000007c1', 'owner'),
+  ('70000000-0000-0000-0000-00000000000c', '00000000-0000-0000-0000-0000000007c2', 'staff'),
+  ('70000000-0000-0000-0000-00000000000e', '00000000-0000-0000-0000-0000000007e1', 'owner');
+insert into public.master_products(id, catalog_key, product_name, normalized_name, catalog_status) values
+  ('7a000000-0000-0000-0000-000000000001', 'zz-unverified-1', 'ZZ Unverified Product', 'zzunverifiedproduct', 'unverified');
+create temp table rxv(k text primary key, val text);
+grant all on rxv to anon, authenticated;
+
+-- Patient A: private prescription.
+select t.as_user('00000000-0000-0000-0000-0000000007a1');
+select t.ok('consent is required', t.fails($q$insert into public.prescriptions(title, consent_at, file_sha256, page_count) values ('x', null, repeat('a',64), 1)$q$));
+with n as (insert into public.prescriptions(title, consent_at, file_sha256, page_count, status)
+  values ('ZZ synthetic A', now(), repeat('a', 64), 1, 'reviewed') returning id, status)
+insert into rxv select 'pa', id::text from n;
+select t.ok('a new prescription always starts as needs_review', (select status = 'needs_review' from public.prescriptions where id = (select val::uuid from rxv where k='pa')));
+select t.ok('same file twice in the same space is refused', t.fails($q$insert into public.prescriptions(title, consent_at, file_sha256, page_count) values ('dup', now(), repeat('a',64), 1)$q$, 'duplicate'));
+insert into public.prescription_lines(prescription_id, line_no, raw_text, medicine_name, source, verify_status)
+  values ((select val::uuid from rxv where k='pa'), 1, 'Tab Dolo 650', 'Dolo', 'ocr', 'confirmed');
+select t.ok('an OCR line is always stored as unverified, even if sent as confirmed',
+  (select verify_status = 'unverified' and confirmed_by is null from public.prescription_lines where prescription_id = (select val::uuid from rxv where k='pa') and line_no = 1));
+select t.ok('a line cannot be confirmed without a medicine name', t.fails(format($q$insert into public.prescription_lines(prescription_id, line_no, raw_text, verify_status) values (%L, 2, '??', 'confirmed')$q$, (select val from rxv where k='pa')), 'needs medicine name'));
+update public.prescription_lines set verify_status = 'confirmed' where prescription_id = (select val::uuid from rxv where k='pa') and line_no = 1;
+select t.ok('confirming records who confirmed and when (set by the database)',
+  (select confirmed_by = '00000000-0000-0000-0000-0000000007a1' and confirmed_at is not null from public.prescription_lines where prescription_id = (select val::uuid from rxv where k='pa') and line_no = 1));
+select t.ok('only verified catalogue products can be matched', t.fails(format($q$update public.prescription_lines set matched_product_id = '7a000000-0000-0000-0000-000000000001' where prescription_id = %L$q$, (select val from rxv where k='pa')), 'verified catalogue'));
+with d as (delete from public.prescription_lines where prescription_id = (select val::uuid from rxv where k='pa') and line_no = 1 returning 1)
+select t.ok('a confirmed line cannot be deleted', count(*) = 0) from d;
+
+-- Other people cannot see it.
+select t.as_user('00000000-0000-0000-0000-0000000007b1');
+select t.ok('another patient sees none of it', t.rows($q$select 1 from public.prescriptions$q$) = 0 and t.rows($q$select 1 from public.prescription_lines$q$) = 0);
+select t.ok('another patient cannot add lines to it', t.fails(format($q$insert into public.prescription_lines(prescription_id, line_no, raw_text) values (%L, 5, 'x')$q$, (select val from rxv where k='pa'))));
+select t.as_user('00000000-0000-0000-0000-0000000007c1');
+select t.ok('a shop cannot see a patient''s private prescription', t.rows(format($q$select 1 from public.prescriptions where id = %L$q$, (select val from rxv where k='pa'))) = 0);
+
+-- Shop prescriptions: members only; kept for audit.
+select t.as_user('00000000-0000-0000-0000-0000000007c2');
+with n as (insert into public.prescriptions(title, business_id, consent_at, file_sha256, page_count)
+  values ('ZZ synthetic shop', '70000000-0000-0000-0000-00000000000c', now(), repeat('b', 64), 1) returning id)
+insert into rxv select 'shop', id::text from n;
+insert into public.prescription_lines(prescription_id, line_no, raw_text, medicine_name, source)
+  values ((select val::uuid from rxv where k='shop'), 1, 'Cap Amoxyclav 625 BD', 'Amoxyclav', 'manual');
+select t.as_user('00000000-0000-0000-0000-0000000007c1');
+select t.ok('the shop owner sees the staff''s shop prescription', t.rows(format($q$select 1 from public.prescription_lines where prescription_id = %L$q$, (select val from rxv where k='shop'))) = 1);
+with d as (delete from public.prescriptions where id = (select val::uuid from rxv where k='shop') returning 1)
+select t.ok('shop prescriptions cannot be deleted (audit trail)', count(*) = 0) from d;
+select t.ok('cannot create a prescription for a shop you do not belong to', t.fails($q$insert into public.prescriptions(title, business_id, consent_at, file_sha256, page_count) values ('x', '70000000-0000-0000-0000-00000000000e', now(), repeat('c',64), 1)$q$));
+select t.as_user('00000000-0000-0000-0000-0000000007e1');
+select t.ok('another shop sees none of it', t.rows($q$select 1 from public.prescriptions$q$) = 0 and t.rows($q$select 1 from public.prescription_lines$q$) = 0);
+select t.as_user(null);
+select t.ok('visitors cannot read prescriptions (no rows, or no access once grants are hardened)', t.fails($q$select 1 from public.prescriptions$q$) or t.rows($q$select 1 from public.prescriptions$q$) = 0);
+reset role;
+select t.ok('audit rows for prescription lines hold no medicine text',
+  not exists (select 1 from public.audit_logs where entity_type in ('prescriptions','prescription_lines') and (details::text ilike '%dolo%' or details::text ilike '%amoxyclav%' or details::text ilike '%synthetic%'))
+  and exists (select 1 from public.audit_logs where entity_type = 'prescription_lines'));
+
+reset role;
+
+$rxf_dry_10$;
   -- ===== summary =====
-  EXECUTE $rxf_dry_9$
+  EXECUTE $rxf_dry_11$
 
 reset role;
 do $s$
@@ -865,6 +962,6 @@ begin
   raise exception 'DRY RUN FINISHED (all changes rolled back): % passed, % failed. Failures: %', p, f, fails;
 end $s$;
 
-$rxf_dry_9$;
+$rxf_dry_11$;
 END
 $rxf_dry$;
