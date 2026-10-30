@@ -23,6 +23,7 @@ export const authUi = {
   wait: p("Please wait…", "దయచేసి ఆగండి…"),
   pilotNote: p("Pilot sign-in uses email. Mobile OTP is coming soon.", "పైలట్‌లో ఈమెయిల్‌తో లాగిన్. మొబైల్ OTP త్వరలో."),
   pilotDeviceAccess: p("Continue on this device (pilot)", "ఈ పరికరంలో కొనసాగండి (పైలట్)"),
+  emailLater: p("Email sign-in (for later)", "ఈమెయిల్‌తో లాగిన్ (తర్వాత కోసం)"),
   pilotDeviceAccessNote: p("This creates a private signed-in identity for this browser on this device. Your shop data stays private to its members. This identity cannot be recovered on another device or after browser data is cleared. Use only on a trusted pilot phone.", "ఈ పరికరంలోని ఈ బ్రౌజర్‌కు మాత్రమే ప్రైవేట్ సైన్-ఇన్ గుర్తింపును సృష్టిస్తుంది. మీ షాప్ సమాచారం సభ్యులకు మాత్రమే కనిపిస్తుంది. మరో పరికరంలో లేదా బ్రౌజర్ డేటా తొలగించిన తర్వాత ఈ గుర్తింపును తిరిగి పొందలేరు. నమ్మకమైన పైలట్ ఫోన్‌లో మాత్రమే వాడండి."),
   pilotAccessUnavailable: p("Pilot access is not enabled on this environment. Use email sign-in or ask the pilot owner.", "ఈ వాతావరణంలో పైలట్ యాక్సెస్ ప్రారంభించలేదు. ఈమెయిల్‌తో లాగిన్ అవ్వండి లేదా పైలట్ యజమానిని అడగండి."),
   pilotAccessFailed: p("Could not start pilot access. Check your connection and try again.", "పైలట్ యాక్సెస్ ప్రారంభం కాలేదు. ఇంటర్నెట్ తనిఖీ చేసి మళ్లీ ప్రయత్నించండి."),
