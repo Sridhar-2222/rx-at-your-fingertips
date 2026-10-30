@@ -4,6 +4,7 @@ import { SiteShell } from "@/components/site-shell";
 import { isRoleId, ROLE_IDS, roles } from "@/lib/content";
 import { demoFor, demoTasks, demoUi } from "@/lib/demo-content";
 import { useLang } from "@/lib/i18n";
+import { safeNext } from "@/lib/auth-content";
 
 export const Route = createFileRoute("/demo/$role")({
   beforeLoad: ({ params }) => {
@@ -67,8 +68,7 @@ function DemoRole() {
           {demoTasks(role).map((task) => (
             <li key={task.to}>
               <Link
-                to="/auth"
-                search={{ next: task.to } as never}
+                {...(safeNext(task.to) ? { to: "/auth", search: { next: task.to } as never } : { to: task.to })}
                 className="flex min-h-14 items-center gap-3 rounded-xl border-2 bg-card p-3 hover:border-primary"
               >
                 <Lock className="h-5 w-5 shrink-0 text-primary" aria-hidden />
