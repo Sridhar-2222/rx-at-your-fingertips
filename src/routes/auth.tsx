@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
 import { SiteShell } from "@/components/site-shell";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/lib/i18n";
@@ -110,6 +110,17 @@ function AuthPage() {
             <Link to="/" className="inline-flex min-h-11 items-center font-semibold text-primary underline">← {t(authUi.backHome)}</Link>
           </div>
         )}
+        {pilotAccessEnabled && (
+          <section className="space-y-2 rounded-xl border-2 border-primary bg-card p-3">
+            <button type="button" onClick={continueOnThisDevice} disabled={busy} className="min-h-14 w-full rounded-xl bg-primary px-4 text-lg font-bold text-primary-foreground disabled:opacity-60">
+              {busy ? t(authUi.wait) : t(authUi.pilotDeviceAccess)}
+            </button>
+            <p className="text-sm text-muted-foreground">{t(authUi.pilotDeviceAccessNote)}</p>
+          </section>
+        )}
+        {err && <p role="alert" className="rounded-lg bg-destructive/10 p-3 text-sm font-semibold text-destructive">{err}</p>}
+        {msg && <p role="status" className="rounded-lg border-2 border-accent bg-accent/15 p-3 text-sm font-semibold">{msg}</p>}
+        <EmailBlock collapsed={pilotAccessEnabled} label={t(authUi.emailLater)}>
         <p className="rounded-lg bg-secondary p-3 text-sm">{t(authUi.pilotNote)}</p>
         <form onSubmit={submit} className="space-y-4">
           {mode === "signup" && (
@@ -128,26 +139,28 @@ function AuthPage() {
               <input className={input} type="password" minLength={mode === "signup" ? 8 : undefined} value={password} onChange={(e) => setPassword(e.target.value)} required autoComplete={mode === "signup" ? "new-password" : "current-password"} />
             </label>
           )}
-          {err && <p role="alert" className="rounded-lg bg-destructive/10 p-3 text-sm font-semibold text-destructive">{err}</p>}
-          {msg && <p role="status" className="rounded-lg border-2 border-accent bg-accent/15 p-3 text-sm font-semibold">{msg}</p>}
           <button disabled={busy} className="min-h-12 w-full rounded-xl bg-primary px-4 text-lg font-bold text-primary-foreground disabled:opacity-60">
             {busy ? t(authUi.wait) : t(title)}
           </button>
         </form>
-        {pilotAccessEnabled && mode === "signin" && (
-          <section className="space-y-2 rounded-xl border-2 border-accent p-3">
-            <button type="button" onClick={continueOnThisDevice} disabled={busy} className="min-h-12 w-full rounded-xl border-2 border-primary px-4 text-lg font-bold text-primary disabled:opacity-60">
-              {busy ? t(authUi.wait) : t(authUi.pilotDeviceAccess)}
-            </button>
-            <p className="text-sm text-muted-foreground">{t(authUi.pilotDeviceAccessNote)}</p>
-          </section>
-        )}
         <div className="flex flex-col gap-1">
           {mode !== "signin" && <button onClick={() => setMode("signin")} className="min-h-11 text-left font-semibold text-primary underline">{t(authUi.haveAccount)}</button>}
           {mode !== "signup" && <button onClick={() => setMode("signup")} className="min-h-11 text-left font-semibold text-primary underline">{t(authUi.noAccount)}</button>}
           {mode === "signin" && <button onClick={() => setMode("forgot")} className="min-h-11 text-left font-semibold text-primary underline">{t(authUi.forgot)}</button>}
         </div>
+        </EmailBlock>
       </div>
     </SiteShell>
+  );
+}
+
+/** During the pilot, email sign-in is kept but folded away under one line; otherwise it shows as usual. */
+function EmailBlock({ collapsed, label, children }: { collapsed: boolean; label: string; children: ReactNode }) {
+  if (!collapsed) return <>{children}</>;
+  return (
+    <details className="rounded-xl border p-3">
+      <summary className="flex min-h-11 cursor-pointer items-center font-semibold text-muted-foreground">{label}</summary>
+      <div className="space-y-5 pt-3">{children}</div>
+    </details>
   );
 }
