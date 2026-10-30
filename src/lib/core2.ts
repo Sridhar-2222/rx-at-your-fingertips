@@ -81,7 +81,31 @@ export const c2 = {
   published: { en: "Show publicly", te: "అందరికీ చూపించు" }, saveProfile: { en: "Save profile", te: "ప్రొఫైల్ సేవ్" },
   ownNote: { en: "Write only true details about yourself. Verification is not available yet, so your profile will show “Not verified”.", te: "మీ గురించి నిజమైన వివరాలు మాత్రమే రాయండి. ధృవీకరణ ఇంకా లేదు, కాబట్టి “ధృవీకరించలేదు” అని చూపిస్తుంది." },
   call: { en: "Call", te: "కాల్" }, all: { en: "All", te: "అన్నీ" },
+  kindFilter: { en: "Doctor or hospital", te: "డాక్టర్ లేదా ఆసుపత్రి" },
+  noneYetTitle: { en: "Doctor profiles are not available yet", te: "డాక్టర్ ప్రొఫైల్స్ ఇంకా అందుబాటులో లేవు" },
+  noneYetBody: { en: "Doctors and hospitals are being invited to add their details. Until then, use the Telangana hospital list to find a hospital near you.", te: "డాక్టర్లు, ఆసుపత్రులను తమ వివరాలు చేర్చమని ఆహ్వానిస్తున్నాం. అప్పటి వరకు, మీ దగ్గరి ఆసుపత్రి కోసం తెలంగాణ ఆసుపత్రుల జాబితా చూడండి." },
+  openHospitals: { en: "Open hospital list", te: "ఆసుపత్రుల జాబితా తెరవండి" },
+  noMatch: { en: "No doctor or hospital matches your search.", te: "మీ వెతుకులాటకు సరిపడే డాక్టర్ లేదా ఆసుపత్రి లేదు." },
+  clearSearch: { en: "Clear search", te: "వెతుకులాట తీసివేయండి" },
+  profileSaved: { en: "Profile saved.", te: "ప్రొఫైల్ సేవ్ అయింది." },
+  profileSaveFailed: { en: "Could not save. Check your internet and try again.", te: "సేవ్ కాలేదు. ఇంటర్నెట్ చూసి మళ్ళీ ప్రయత్నించండి." },
 } satisfies Record<string, T>;
+
+/** Which empty message the doctor search shows: nothing published at all, or only no match for the filters. */
+export function doctorEmptyState(total: number, hits: number): "none_yet" | "no_match" | null {
+  if (total === 0) return "none_yet";
+  return hits === 0 ? "no_match" : null;
+}
+
+/** Only doctor/hospital accounts (or anyone who already has a profile) see the profile editor; patients never do. */
+export function showsProfileEditor(accountType: string | null | undefined, ownProfiles: number): boolean {
+  return accountType === "doctor" || accountType === "hospital" || ownProfiles > 0;
+}
+
+/** Hospital accounts start on the hospital form; everyone else on the doctor form. */
+export function defaultProfileKind(accountType: string | null | undefined): "doctor" | "hospital" {
+  return accountType === "hospital" ? "hospital" : "doctor";
+}
 
 export const moveErrText: Record<MoveErr, T> = {
   pick: { en: "Choose a stock item.", te: "స్టాక్ వస్తువు ఎంచుకోండి." },

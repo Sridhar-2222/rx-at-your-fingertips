@@ -105,9 +105,9 @@ export const roles: Record<RoleId, { name: T; summary: T; features: { title: T; 
     features: [
       { to: "/doctors", title: { en: "Hospital profile (self-managed)", te: "ఆసుపత్రి ప్రొఫైల్ (స్వయంగా)" }, desc: { en: "Publish your specialties, 24×7 emergency, insurance desk, lab pickup and phone. Shows Not verified.", te: "విభాగాలు, 24×7 అత్యవసర, బీమా డెస్క్, ల్యాబ్ సేకరణ, ఫోన్ ప్రచురించండి. ధృవీకరించలేదు అని చూపిస్తుంది." } },
       { to: "/directory", title: { en: "Hospital directory", te: "ఆసుపత్రి డైరెక్టరీ" }, desc: { en: "Search 470+ listed hospitals by town, district, type; specialty, insurance and phone where listed. Not yet verified.", te: "ఊరు, జిల్లా, రకం ద్వారా 470+ ఆసుపత్రులు వెతకండి; ఉన్నచోట విభాగం, బీమా, ఫోన్. ఇంకా ధృవీకరించలేదు." } },
-      { title: { en: "Specialties", te: "ప్రత్యేక విభాగాలు" }, desc: { en: "List your departments and specialist doctors.", te: "మీ విభాగాలు మరియు స్పెషలిస్ట్ డాక్టర్లను జాబితా చేయండి." } },
-      { title: { en: "Emergency info", te: "అత్యవసర సమాచారం" }, desc: { en: "Show emergency availability and how to reach you quickly.", te: "అత్యవసర సేవల లభ్యత మరియు మిమ్మల్ని త్వరగా ఎలా సంప్రదించాలో చూపించండి." } },
-      { title: { en: "Insurance", te: "బీమా" }, desc: { en: "Tell patients which insurance and schemes you accept.", te: "మీరు ఏ బీమాలు మరియు పథకాలను అంగీకరిస్తారో రోగులకు తెలియజేయండి." } },
+      { to: "/doctors", title: { en: "Specialties", te: "ప్రత్యేక విభాగాలు" }, desc: { en: "List your departments in the Specialty field of your hospital profile.", te: "మీ ఆసుపత్రి ప్రొఫైల్‌లోని విభాగం భాగంలో మీ విభాగాలను జాబితా చేయండి." } },
+      { to: "/doctors", title: { en: "Emergency info", te: "అత్యవసర సమాచారం" }, desc: { en: "Tick 24×7 emergency and add your phone in your hospital profile.", te: "మీ ఆసుపత్రి ప్రొఫైల్‌లో 24×7 అత్యవసరం టిక్ చేసి, ఫోన్ చేర్చండి." } },
+      { to: "/doctors", title: { en: "Insurance", te: "బీమా" }, desc: { en: "Fill the Insurance desk field in your hospital profile.", te: "మీ ఆసుపత్రి ప్రొఫైల్‌లో బీమా డెస్క్ భాగం నింపండి." } },
     ],
   },
   doctor: {

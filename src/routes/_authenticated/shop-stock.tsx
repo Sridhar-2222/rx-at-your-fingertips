@@ -2,6 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 import { SiteShell } from "@/components/site-shell";
+import { Loading, LoadFailed } from "@/components/net-status";
+import { BackHome, NotMember } from "@/components/task-nav";
 import { supabase } from "@/integrations/supabase/client";
 import { lrUi, parseLabel } from "@/lib/label-reading";
 import { useLang } from "@/lib/i18n";
@@ -43,16 +45,17 @@ function ShopStockPage() {
     },
   });
   const [picked, setPicked] = useState<string | null>(null);
-  if (shops.isLoading) return <SiteShell><p className="p-8">…</p></SiteShell>;
-  if (shops.error) return <SiteShell><p role="alert" className="p-8 text-destructive">{t(ssUi.loadFailed)}</p></SiteShell>;
+  if (shops.isLoading) return <SiteShell><Loading className="p-8" /></SiteShell>;
+  if (shops.error) return <SiteShell><LoadFailed className="p-8" message={ssUi.loadFailed} onRetry={() => shops.refetch()} /></SiteShell>;
   const list = shops.data!;
   const biz = picked ?? list[0]?.business_id;
   return (
     <SiteShell>
       <div className="mx-auto max-w-2xl space-y-5 px-4 py-6">
+        <BackHome />
         <h1 className="text-3xl font-bold text-primary">{t(ssUi.title)}</h1>
         {!biz ? (
-          <p role="status" className="rounded-xl border-2 border-accent bg-accent/15 p-4">{t(ssUi.noShop)}</p>
+          <NotMember message={ssUi.noShop} />
         ) : (
           <>
             {list.length > 1 ? (
@@ -92,7 +95,8 @@ function StockWorkspace({ businessId }: { businessId: string }) {
             className={`min-h-12 rounded-lg font-bold ${tab === id ? "bg-primary text-primary-foreground" : "text-primary"}`}>{t(label)}</button>
         ))}
       </div>
-      {entries.error && <p role="alert" className="text-destructive">{t(ssUi.loadFailed)}</p>}
+      {entries.isLoading && <Loading />}
+      {entries.error && <LoadFailed message={ssUi.loadFailed} onRetry={() => entries.refetch()} />}
       {tab === "stock" && <StockTab businessId={businessId} entries={entries.data ?? []} loaded={!!entries.data} />}
       {tab === "expiry" && <ExpiryTab entries={entries.data ?? []} />}
       {tab === "check" && <CheckTab businessId={businessId} entries={entries.data ?? []} />}

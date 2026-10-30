@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useSession } from "@/hooks/use-session";
 import { authUi } from "@/lib/auth-content";
 import type { ReactNode } from "react";
+import { LogOut } from "lucide-react";
 import { ui } from "@/lib/content";
 import { stockUi } from "@/lib/stock-content";
 import { dashUi } from "@/lib/dashboard-content";
@@ -98,7 +99,7 @@ function AccountButton() {
   if (!ready) return null;
   if (!session)
     return (
-      <Link to="/auth" className="inline-flex min-h-11 items-center rounded-full bg-accent px-4 text-sm font-bold text-accent-foreground">
+      <Link to="/auth" className="inline-flex min-h-11 items-center whitespace-nowrap rounded-full bg-accent px-4 text-sm font-bold text-accent-foreground">
         {t(authUi.signIn)}
       </Link>
     );
@@ -114,9 +115,11 @@ function AccountButton() {
           await supabase.auth.signOut();
           navigate({ to: "/", replace: true });
         }}
-        className="min-h-11 rounded-full bg-accent px-3 text-sm font-bold text-accent-foreground"
+        aria-label={t(authUi.signOut)}
+        className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-accent px-3 text-sm font-bold text-accent-foreground"
       >
-        {t(authUi.signOut)}
+        <LogOut aria-hidden className="h-4 w-4" />
+        <span className="hidden sm:inline">{t(authUi.signOut)}</span>
       </button>
     </>
   );
