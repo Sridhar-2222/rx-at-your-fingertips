@@ -64,4 +64,4 @@
 | #26 | claude/core-ocr | Prescription/label/invoice reading with human review; prescription audit bug fix |
 | #27 | claude/core-distributor | Invite codes, returns with credit, XLSX import browser-tested |
 | — | claude/core-platform | Upload type limits on all 5 buckets; doctor/hospital verification |
-Pending production migrations (owner approval): see supabase/tests/pending-migrations.txt; run supabase/tests/live-dry-run.sql first (always rolls back).
+Production migrations: all applied as of 30 Oct (owner-approved). New ones go in supabase/tests/pending-migrations.txt until applied; run supabase/tests/live-dry-run.sql first (always rolls back).

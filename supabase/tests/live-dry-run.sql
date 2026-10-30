@@ -32,530 +32,8 @@ end $$;
 grant execute on all functions in schema t to anon, authenticated;
 
 $rxf_dry_0$;
-  -- ===== migration 20261030100000_core_grants_hardening.sql =====
-  EXECUTE $rxf_dry_1$
--- Core grants hardening (issue #8 platform security). REVOKE + minimal re-GRANT only; adds no access.
---
--- Supabase's default privileges gave anon and authenticated ALL on every public table (including TRUNCATE,
--- which RLS does not cover) and EXECUTE on every function. RLS policies were the only guard. This migration
--- makes table grants match exactly the commands the existing RLS policies allow, so the two layers agree:
---   * anon: SELECT only on the four public-read tables; nothing else.
---   * authenticated: per table, only the commands that have a policy; never TRUNCATE/REFERENCES/TRIGGER.
---   * server-only WhatsApp tables: no client access (service_role is untouched).
---   * functions: anon may run only preview_join_code and am_directory_editor; trigger functions and internal
---     helpers are callable by nobody from the API.
--- Policies, RLS, data and service_role are unchanged.
-
--- 1. Tables: start from nothing for the API roles.
-REVOKE ALL ON
-  public.audit_logs, public.bills, public.business_members, public.businesses, public.care_profiles,
-  public.distributor_chemist_links, public.distributor_stock, public.edu_videos, public.master_products,
-  public.order_items, public.orders, public.party_payments, public.patient_medicines, public.patient_records,
-  public.prescription_lines, public.prescription_pages, public.prescriptions, public.profiles,
-  public.shop_stock_entries, public.shortage_items, public.stock_checks, public.stock_movements,
-  public.stock_uploads, public.telangana_healthcare_directory,
-  public.wa_contacts, public.wa_events, public.wa_outbound, public.whatsapp_inbox, public.whatsapp_status
-  FROM anon, authenticated;
-
--- 2. Public read (each has a SELECT policy for anon).
-GRANT SELECT ON public.care_profiles, public.edu_videos, public.telangana_healthcare_directory TO anon;
--- care_listings already has SELECT for anon/authenticated (20261029152419).
-
--- 3. Signed-in users: exactly the commands their policies cover.
-GRANT SELECT ON
-  public.audit_logs, public.bills, public.business_members, public.businesses, public.master_products,
-  public.party_payments, public.stock_movements, public.telangana_healthcare_directory
-  TO authenticated;                                                          -- SELECT policy only; writes via RPCs
-GRANT SELECT, INSERT ON
-  public.distributor_chemist_links, public.order_items, public.orders, public.prescription_pages,
-  public.stock_checks, public.stock_uploads
-  TO authenticated;
-GRANT SELECT, INSERT, UPDATE ON public.shop_stock_entries, public.shortage_items TO authenticated;
-GRANT SELECT, UPDATE ON public.profiles TO authenticated;
-GRANT SELECT, INSERT, DELETE ON public.patient_records TO authenticated;
-GRANT SELECT, INSERT, UPDATE, DELETE ON
-  public.care_profiles, public.distributor_stock, public.edu_videos, public.patient_medicines,
-  public.prescription_lines, public.prescriptions
-  TO authenticated;
--- wa_contacts, wa_events, wa_outbound, whatsapp_inbox, whatsapp_status: no policy, server-only, no grant.
-
--- 4. Sequences: visitors never insert.
-DO $$
-DECLARE s record;
-BEGIN
-  FOR s IN SELECT c.oid::regclass AS r FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
-           WHERE n.nspname = 'public' AND c.relkind = 'S'
-  LOOP
-    EXECUTE format('REVOKE ALL ON SEQUENCE %s FROM anon', s.r);
-  END LOOP;
-END $$;
-
--- 5. Functions. Nobody runs trigger functions or internal helpers through the API.
-REVOKE EXECUTE ON FUNCTION
-  public.care_profile_validate(), public.edu_video_validate(), public.handle_new_user_profile(),
-  public.patient_med_validate(), public.patient_record_validate(), public.prescription_audit(),
-  public.prescription_line_validate(), public.prescription_validate(), public.protect_profile_email(),
-  public.shop_stock_validate(), public.shortage_validate(), public.stock_check_validate(),
-  public.touch_updated_at()
-  FROM PUBLIC, anon, authenticated;
-
--- Signed-in only: RPCs (each checks auth.uid() and membership itself) and the helpers RLS policies call.
-REVOKE EXECUTE ON FUNCTION
-  public.add_business_member(uuid, text, text), public.can_access_prescription(uuid),
-  public.can_publish_videos(), public.create_my_workspace(text, text),
-  public.import_distributor_stock(uuid, text, text, jsonb), public.is_active_trade_link(uuid, uuid),
-  public.is_business_admin(uuid), public.is_business_member(uuid), public.list_business_staff(uuid),
-  public.list_trade_links(uuid), public.member_role(uuid),
-  public.record_bill(uuid, text, numeric, numeric, text),
-  public.record_payment(uuid, uuid, numeric, date, text, text, text),
-  public.record_stock_movement(uuid, text, numeric, numeric, text, text, date),
-  public.remove_business_member(uuid, uuid), public.request_trade_link(uuid, uuid),
-  public.respond_order(uuid, boolean, jsonb), public.respond_trade_link(uuid, boolean),
-  public.set_business_member_role(uuid, uuid, text),
-  public.submit_order(uuid, uuid, uuid, text, jsonb)
-  FROM PUBLIC, anon;
-GRANT EXECUTE ON FUNCTION
-  public.add_business_member(uuid, text, text), public.can_access_prescription(uuid),
-  public.can_publish_videos(), public.create_my_workspace(text, text),
-  public.import_distributor_stock(uuid, text, text, jsonb), public.is_active_trade_link(uuid, uuid),
-  public.is_business_admin(uuid), public.is_business_member(uuid), public.list_business_staff(uuid),
-  public.list_trade_links(uuid), public.member_role(uuid),
-  public.record_bill(uuid, text, numeric, numeric, text),
-  public.record_payment(uuid, uuid, numeric, date, text, text, text),
-  public.record_stock_movement(uuid, text, numeric, numeric, text, text, date),
-  public.remove_business_member(uuid, uuid), public.request_trade_link(uuid, uuid),
-  public.respond_order(uuid, boolean, jsonb), public.respond_trade_link(uuid, boolean),
-  public.set_business_member_role(uuid, uuid, text),
-  public.submit_order(uuid, uuid, uuid, text, jsonb)
-  TO authenticated;
-
-$rxf_dry_1$;
-  -- ===== migration 20261030110000_order_fulfilment.sql =====
-  EXECUTE $rxf_dry_2$
--- Order fulfilment (issue #11 core): distributor prices the confirmed lines, the bill is computed from
--- confirmed qty x rate (+ GST), and the chemist receives the goods into shop stock.
--- New objects only. Existing functions are called, not replaced, so their checks and audit rows still apply:
---   record_bill (bill row, order -> billed) and record_stock_movement (stock + append-only movement row).
-
--- 1. Distributor sets rate / GST / batch / expiry on confirmed lines before billing.
-CREATE OR REPLACE FUNCTION public.set_order_item_rates(p_order uuid, p_items jsonb)
-RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
-DECLARE o record; it jsonb; r numeric; g numeric; n int := 0;
-BEGIN
-  SELECT id, distributor_id, status INTO o FROM public.orders WHERE id = p_order FOR UPDATE;
-  IF o.id IS NULL OR NOT public.is_business_member(o.distributor_id) THEN RAISE EXCEPTION 'not_allowed'; END IF;
-  IF o.status NOT IN ('accepted','part_fulfilled') THEN RAISE EXCEPTION 'order_not_ready'; END IF;
-  IF jsonb_typeof(p_items) IS DISTINCT FROM 'array' OR jsonb_array_length(p_items) > 100 THEN RAISE EXCEPTION 'bad_items'; END IF;
-  FOR it IN SELECT * FROM jsonb_array_elements(p_items) LOOP
-    r := (it->>'rate')::numeric; g := coalesce((it->>'gst_percent')::numeric, 0);
-    IF r IS NULL OR r < 0 OR r > 1000000 OR r <> round(r, 2) THEN RAISE EXCEPTION 'bad_rate'; END IF;
-    IF g NOT IN (0, 5, 12, 18, 28) THEN RAISE EXCEPTION 'bad_gst'; END IF;
-    IF length(coalesce(it->>'batch','')) > 60 THEN RAISE EXCEPTION 'text_too_long'; END IF;
-    UPDATE public.order_items SET confirmed_rate = r, gst_percent = g,
-      batch = nullif(btrim(coalesce(it->>'batch','')), ''), expiry_date = nullif(it->>'expiry_date','')::date
-    WHERE id = (it->>'id')::uuid AND order_id = p_order AND confirmed_qty > 0;
-    IF NOT FOUND THEN RAISE EXCEPTION 'bad_item'; END IF;
-    n := n + 1;
-  END LOOP;
-  INSERT INTO public.audit_logs(actor_id, business_id, entity_type, entity_id, action, details)
-  VALUES (auth.uid(), o.distributor_id, 'order', o.id, 'set_rates', jsonb_build_object('lines', n));
-END $$;
-
--- 2. Totals from confirmed qty x rate; readable by both parties of the order.
-CREATE OR REPLACE FUNCTION public.order_bill_totals(p_order uuid)
-RETURNS TABLE(subtotal numeric, tax numeric, grand_total numeric, unpriced_lines int)
-LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = public AS $$
-DECLARE o record;
-BEGIN
-  SELECT id, distributor_id, chemist_id INTO o FROM public.orders WHERE id = p_order;
-  IF o.id IS NULL OR NOT (public.is_business_member(o.distributor_id) OR public.is_business_member(o.chemist_id)) THEN
-    RAISE EXCEPTION 'not_allowed'; END IF;
-  RETURN QUERY
-  SELECT round(coalesce(sum(i.confirmed_qty * i.confirmed_rate), 0), 2),
-         round(coalesce(sum(round(i.confirmed_qty * i.confirmed_rate * coalesce(i.gst_percent, 0) / 100, 2)), 0), 2),
-         round(coalesce(sum(i.confirmed_qty * i.confirmed_rate), 0), 2)
-           + round(coalesce(sum(round(i.confirmed_qty * i.confirmed_rate * coalesce(i.gst_percent, 0) / 100, 2)), 0), 2),
-         (count(*) FILTER (WHERE i.confirmed_qty > 0 AND i.confirmed_rate IS NULL))::int
-  FROM public.order_items i WHERE i.order_id = p_order;
-END $$;
-
--- 3. Bill from the computed totals (no typed amounts). Delegates to record_bill for every other check.
-CREATE OR REPLACE FUNCTION public.record_bill_from_order(p_order uuid, p_bill_number text, p_file_path text)
-RETURNS uuid LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
-DECLARE t record;
-BEGIN
-  SELECT * INTO t FROM public.order_bill_totals(p_order);
-  IF t.unpriced_lines > 0 THEN RAISE EXCEPTION 'lines_not_priced'; END IF;
-  RETURN public.record_bill(p_order, p_bill_number, t.subtotal, t.tax, p_file_path);
-END $$;
-
--- 4. Goods received by the chemist. One receipt per order; lines say how much of each item arrived.
-CREATE TABLE public.order_receipts (
-  order_id uuid PRIMARY KEY REFERENCES public.orders(id),
-  chemist_id uuid NOT NULL REFERENCES public.businesses(id),
-  distributor_id uuid NOT NULL REFERENCES public.businesses(id),
-  received_by uuid NOT NULL,
-  received_at timestamptz NOT NULL DEFAULT now(),
-  note text CHECK (length(note) <= 300)
-);
-CREATE TABLE public.order_receipt_lines (
-  order_id uuid NOT NULL REFERENCES public.order_receipts(order_id),
-  order_item_id uuid NOT NULL REFERENCES public.order_items(id),
-  entry_id uuid NOT NULL REFERENCES public.shop_stock_entries(id),
-  received_qty numeric(12,3) NOT NULL CHECK (received_qty >= 0),
-  PRIMARY KEY (order_id, order_item_id)
-);
-ALTER TABLE public.order_receipts ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.order_receipt_lines ENABLE ROW LEVEL SECURITY;
-CREATE POLICY order_receipts_read ON public.order_receipts FOR SELECT TO authenticated
-  USING (public.is_business_member(chemist_id) OR public.is_business_member(distributor_id));
-CREATE POLICY order_receipt_lines_read ON public.order_receipt_lines FOR SELECT TO authenticated
-  USING (EXISTS (SELECT 1 FROM public.order_receipts r WHERE r.order_id = order_receipt_lines.order_id
-    AND (public.is_business_member(r.chemist_id) OR public.is_business_member(r.distributor_id))));
-REVOKE ALL ON public.order_receipts, public.order_receipt_lines FROM anon, authenticated;
-GRANT SELECT ON public.order_receipts, public.order_receipt_lines TO authenticated;
-
--- p_lines: [{item_id, qty, entry_id?}] - one per confirmed item. entry_id adds to an existing stock row of this
--- shop; without it a new row (needs_review) is created from the item's name/batch/expiry.
-CREATE OR REPLACE FUNCTION public.receive_order(p_order uuid, p_lines jsonb, p_note text)
-RETURNS int LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
-DECLARE o record; b record; it record; ln jsonb; q numeric; eid uuid; dname text; n int := 0;
-BEGIN
-  SELECT * INTO o FROM public.orders WHERE id = p_order FOR UPDATE;
-  IF o.id IS NULL OR NOT public.is_business_member(o.chemist_id) THEN RAISE EXCEPTION 'not_allowed'; END IF;
-  IF o.status <> 'billed' THEN RAISE EXCEPTION 'order_not_billed'; END IF;
-  IF EXISTS (SELECT 1 FROM public.order_receipts WHERE order_id = p_order) THEN RAISE EXCEPTION 'already_received'; END IF;
-  IF length(coalesce(p_note,'')) > 300 THEN RAISE EXCEPTION 'text_too_long'; END IF;
-  SELECT bill_number INTO b FROM public.bills WHERE order_id = p_order;
-  SELECT legal_name INTO dname FROM public.businesses WHERE id = o.distributor_id;
-  INSERT INTO public.order_receipts(order_id, chemist_id, distributor_id, received_by, note)
-  VALUES (o.id, o.chemist_id, o.distributor_id, auth.uid(), nullif(btrim(coalesce(p_note,'')), ''));
-  FOR it IN SELECT * FROM public.order_items WHERE order_id = p_order AND confirmed_qty > 0 ORDER BY id LOOP
-    ln := NULL;
-    SELECT l INTO ln FROM jsonb_array_elements(coalesce(p_lines, '[]'::jsonb)) l WHERE l->>'item_id' = it.id::text;
-    IF ln IS NULL THEN RAISE EXCEPTION 'missing_items'; END IF;
-    q := (ln->>'qty')::numeric;
-    IF q IS NULL OR q < 0 OR q > it.confirmed_qty THEN RAISE EXCEPTION 'bad_qty'; END IF;
-    eid := nullif(ln->>'entry_id', '')::uuid;
-    IF eid IS NOT NULL THEN
-      IF NOT EXISTS (SELECT 1 FROM public.shop_stock_entries WHERE id = eid AND business_id = o.chemist_id) THEN RAISE EXCEPTION 'bad_entry'; END IF;
-    ELSE
-      INSERT INTO public.shop_stock_entries(business_id, product_name, batch, expiry_date, quantity, review_status)
-      VALUES (o.chemist_id, it.product_name, it.batch, it.expiry_date, 0, 'needs_review') RETURNING id INTO eid;
-    END IF;
-    IF q > 0 THEN
-      PERFORM public.record_stock_movement(eid, 'purchase', q, it.confirmed_rate, b.bill_number, left(dname, 120), current_date);
-    END IF;
-    INSERT INTO public.order_receipt_lines(order_id, order_item_id, entry_id, received_qty) VALUES (o.id, it.id, eid, q);
-    n := n + 1;
-  END LOOP;
-  IF (SELECT count(*) FROM jsonb_array_elements(coalesce(p_lines, '[]'::jsonb))) <> n THEN RAISE EXCEPTION 'bad_item'; END IF;
-  INSERT INTO public.audit_logs(actor_id, business_id, entity_type, entity_id, action, details)
-  VALUES (auth.uid(), o.chemist_id, 'order', o.id, 'receive', jsonb_build_object('lines', n));
-  RETURN n;
-END $$;
-
--- 5. Ledger summary for one chemist-distributor pair: billed - paid = outstanding.
-CREATE OR REPLACE FUNCTION public.party_ledger_summary(p_distributor uuid, p_chemist uuid)
-RETURNS TABLE(billed numeric, paid numeric, outstanding numeric)
-LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = public AS $$
-BEGIN
-  IF NOT (public.is_business_member(p_distributor) OR public.is_business_member(p_chemist)) THEN RAISE EXCEPTION 'not_allowed'; END IF;
-  RETURN QUERY
-  SELECT b.v, p.v, b.v - p.v FROM
-    (SELECT coalesce(sum(grand_total), 0) v FROM public.bills WHERE distributor_id = p_distributor AND chemist_id = p_chemist) b,
-    (SELECT coalesce(sum(amount), 0) v FROM public.party_payments WHERE distributor_id = p_distributor AND chemist_id = p_chemist) p;
-END $$;
-
-REVOKE EXECUTE ON FUNCTION public.set_order_item_rates(uuid, jsonb), public.order_bill_totals(uuid),
-  public.record_bill_from_order(uuid, text, text), public.receive_order(uuid, jsonb, text),
-  public.party_ledger_summary(uuid, uuid) FROM PUBLIC, anon;
-GRANT EXECUTE ON FUNCTION public.set_order_item_rates(uuid, jsonb), public.order_bill_totals(uuid),
-  public.record_bill_from_order(uuid, text, text), public.receive_order(uuid, jsonb, text),
-  public.party_ledger_summary(uuid, uuid) TO authenticated;
-
-$rxf_dry_2$;
-  -- ===== migration 20261030120000_fix_prescription_audit.sql =====
-  EXECUTE $rxf_dry_3$
--- Fix: prescription_audit() made every INSERT/UPDATE on public.prescriptions fail with
---   ERROR: record "new" has no field "verify_status"
--- because PL/pgSQL resolves every NEW.<field> in the statement, including the CASE branch meant only for
--- prescription_lines. Same behaviour and same audit content, but fields are read through to_jsonb(NEW),
--- which works for both tables. Audit rows still hold no medicine text.
-CREATE OR REPLACE FUNCTION public.prescription_audit() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
-DECLARE r jsonb; v_rx uuid; v_biz uuid;
-BEGIN
-  r := to_jsonb(COALESCE(NEW, OLD));
-  IF TG_TABLE_NAME = 'prescriptions' THEN v_rx := (r->>'id')::uuid; v_biz := (r->>'business_id')::uuid;
-  ELSE v_rx := (r->>'prescription_id')::uuid; SELECT business_id INTO v_biz FROM public.prescriptions WHERE id = v_rx; END IF;
-  INSERT INTO public.audit_logs(actor_id, business_id, entity_type, entity_id, action, details)
-  VALUES (auth.uid(), v_biz, TG_TABLE_NAME, (r->>'id')::uuid, lower(TG_OP),
-    jsonb_build_object('prescription_id', v_rx) ||
-    CASE WHEN TG_OP = 'DELETE' THEN '{}'::jsonb
-         WHEN TG_TABLE_NAME = 'prescription_lines' THEN jsonb_build_object('verify_status', r->>'verify_status', 'source', r->>'source')
-         ELSE jsonb_build_object('status', r->>'status') END);
-  RETURN NULL;
-END $$;
-REVOKE ALL ON FUNCTION public.prescription_audit() FROM PUBLIC, anon, authenticated;
-
-$rxf_dry_3$;
-  -- ===== migration 20261030130000_invites_returns.sql =====
-  EXECUTE $rxf_dry_4$
--- Distributor invitations and chemist returns with credit (issue #11 distributor workflows). New objects only,
--- except party_ledger_summary (added by the still-pending 20261030110000), which is recreated to include credits.
--- Stock changes go through the existing record_stock_movement, so they stay append-only and audited.
-
--- 1. Invitations: a distributor owner/admin creates a single-use 8-letter code (14 days). A chemist owner/admin who
---    enters it is linked straight away (the distributor approved in advance by creating the code).
-CREATE TABLE public.trade_invites (
-  code text PRIMARY KEY CHECK (code ~ '^[A-HJ-NP-Z2-9]{8}$'),
-  distributor_id uuid NOT NULL REFERENCES public.businesses(id),
-  created_by uuid NOT NULL,
-  created_at timestamptz NOT NULL DEFAULT now(),
-  expires_at timestamptz NOT NULL,
-  used_by uuid REFERENCES public.businesses(id),
-  used_at timestamptz,
-  CHECK ((used_by IS NULL) = (used_at IS NULL))
-);
-ALTER TABLE public.trade_invites ENABLE ROW LEVEL SECURITY;   -- no policies: RPC only
-REVOKE ALL ON public.trade_invites FROM anon, authenticated;
-
-CREATE OR REPLACE FUNCTION public.create_trade_invite(p_distributor uuid)
-RETURNS text LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
-DECLARE c text; n int := 0;
-BEGIN
-  IF NOT public.is_business_admin(p_distributor) THEN RAISE EXCEPTION 'not_allowed'; END IF;
-  IF NOT EXISTS (SELECT 1 FROM public.businesses WHERE id = p_distributor AND kind = 'distributor') THEN RAISE EXCEPTION 'not_distributor'; END IF;
-  IF (SELECT count(*) FROM public.trade_invites WHERE distributor_id = p_distributor AND used_by IS NULL AND expires_at > now()) >= 20 THEN
-    RAISE EXCEPTION 'too_many_invites'; END IF;
-  LOOP
-    c := public.new_join_code(); n := n + 1;
-    EXIT WHEN NOT EXISTS (SELECT 1 FROM public.trade_invites WHERE code = c);
-    IF n > 10 THEN RAISE EXCEPTION 'try_again'; END IF;
-  END LOOP;
-  INSERT INTO public.trade_invites(code, distributor_id, created_by, expires_at) VALUES (c, p_distributor, auth.uid(), now() + interval '14 days');
-  INSERT INTO public.audit_logs(actor_id, business_id, entity_type, entity_id, action, details)
-  VALUES (auth.uid(), p_distributor, 'trade_invite', NULL, 'create', jsonb_build_object('expires_days', 14));
-  RETURN c;
-END $$;
-
-CREATE OR REPLACE FUNCTION public.accept_trade_invite(p_chemist uuid, p_code text)
-RETURNS uuid LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
-DECLARE inv record; c text := upper(regexp_replace(coalesce(p_code, ''), '[^A-Za-z0-9]', '', 'g')); lid uuid; st text;
-BEGIN
-  IF NOT public.is_business_admin(p_chemist) THEN RAISE EXCEPTION 'not_allowed'; END IF;
-  IF NOT EXISTS (SELECT 1 FROM public.businesses WHERE id = p_chemist AND kind = 'chemist') THEN RAISE EXCEPTION 'not_chemist'; END IF;
-  SELECT * INTO inv FROM public.trade_invites WHERE code = c FOR UPDATE;
-  IF inv.code IS NULL OR inv.used_by IS NOT NULL OR inv.expires_at <= now() THEN RAISE EXCEPTION 'bad_invite'; END IF;
-  SELECT id, status INTO lid, st FROM public.distributor_chemist_links WHERE distributor_id = inv.distributor_id AND chemist_id = p_chemist FOR UPDATE;
-  IF st = 'active' THEN RAISE EXCEPTION 'already_linked'; END IF;
-  IF lid IS NULL THEN
-    INSERT INTO public.distributor_chemist_links(distributor_id, chemist_id, status) VALUES (inv.distributor_id, p_chemist, 'active') RETURNING id INTO lid;
-  ELSE
-    UPDATE public.distributor_chemist_links SET status = 'active' WHERE id = lid;
-  END IF;
-  UPDATE public.trade_invites SET used_by = p_chemist, used_at = now() WHERE code = c;
-  INSERT INTO public.audit_logs(actor_id, business_id, entity_type, entity_id, action, details) VALUES
-    (auth.uid(), p_chemist, 'trade_link', lid, 'accept_invite', jsonb_build_object('distributor', inv.distributor_id)),
-    (auth.uid(), inv.distributor_id, 'trade_link', lid, 'invite_used', jsonb_build_object('chemist', p_chemist));
-  RETURN lid;
-END $$;
-
-CREATE OR REPLACE FUNCTION public.list_trade_invites(p_distributor uuid)
-RETURNS TABLE(code text, created_at timestamptz, expires_at timestamptz, used_at timestamptz, chemist_name text)
-LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = public AS $$
-BEGIN
-  IF NOT public.is_business_admin(p_distributor) THEN RAISE EXCEPTION 'not_allowed'; END IF;
-  RETURN QUERY SELECT i.code, i.created_at, i.expires_at, i.used_at, b.legal_name
-    FROM public.trade_invites i LEFT JOIN public.businesses b ON b.id = i.used_by
-    WHERE i.distributor_id = p_distributor ORDER BY i.created_at DESC LIMIT 50;
-END $$;
-
--- 2. Returns: the chemist sends goods back (stock goes down at once), the distributor accepts with a credit
---    amount or rejects; a rejected return can be taken back into stock by the chemist.
-CREATE TABLE public.stock_returns (
-  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  chemist_id uuid NOT NULL REFERENCES public.businesses(id),
-  distributor_id uuid NOT NULL REFERENCES public.businesses(id),
-  entry_id uuid NOT NULL REFERENCES public.shop_stock_entries(id),
-  product_name text NOT NULL,
-  batch text,
-  qty numeric(12,3) NOT NULL CHECK (qty > 0),
-  reason text NOT NULL CHECK (reason IN ('expired','near_expiry','damaged','wrong_item','other')),
-  note text CHECK (length(note) <= 300),
-  status text NOT NULL DEFAULT 'sent' CHECK (status IN ('sent','accepted','rejected','taken_back')),
-  credit_amount numeric(12,2) CHECK (credit_amount >= 0),
-  decision_note text CHECK (length(decision_note) <= 300),
-  created_by uuid NOT NULL,
-  created_at timestamptz NOT NULL DEFAULT now(),
-  decided_by uuid,
-  decided_at timestamptz,
-  CHECK ((status = 'accepted') = (credit_amount IS NOT NULL))
-);
-CREATE INDEX stock_returns_parties_idx ON public.stock_returns(distributor_id, chemist_id, created_at DESC);
-ALTER TABLE public.stock_returns ENABLE ROW LEVEL SECURITY;
-CREATE POLICY stock_returns_read ON public.stock_returns FOR SELECT TO authenticated
-  USING (public.is_business_member(chemist_id) OR public.is_business_member(distributor_id));
-REVOKE ALL ON public.stock_returns FROM anon, authenticated;
-GRANT SELECT ON public.stock_returns TO authenticated;
-
-CREATE OR REPLACE FUNCTION public.send_return(p_chemist uuid, p_distributor uuid, p_entry uuid, p_qty numeric, p_reason text, p_note text)
-RETURNS uuid LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
-DECLARE e record; rid uuid; dname text;
-BEGIN
-  IF NOT public.is_business_member(p_chemist) THEN RAISE EXCEPTION 'not_allowed'; END IF;
-  IF NOT public.is_active_trade_link(p_distributor, p_chemist) THEN RAISE EXCEPTION 'not_linked'; END IF;
-  SELECT id, product_name, batch INTO e FROM public.shop_stock_entries WHERE id = p_entry AND business_id = p_chemist;
-  IF e.id IS NULL THEN RAISE EXCEPTION 'bad_entry'; END IF;
-  IF p_reason NOT IN ('expired','near_expiry','damaged','wrong_item','other') THEN RAISE EXCEPTION 'bad_reason'; END IF;
-  IF p_qty IS NULL OR p_qty <= 0 OR p_qty > 1000000 THEN RAISE EXCEPTION 'bad_qty'; END IF;
-  IF length(coalesce(p_note,'')) > 300 THEN RAISE EXCEPTION 'text_too_long'; END IF;
-  SELECT legal_name INTO dname FROM public.businesses WHERE id = p_distributor;
-  INSERT INTO public.stock_returns(chemist_id, distributor_id, entry_id, product_name, batch, qty, reason, note, created_by)
-  VALUES (p_chemist, p_distributor, e.id, e.product_name, e.batch, p_qty, p_reason, nullif(btrim(coalesce(p_note,'')), ''), auth.uid())
-  RETURNING id INTO rid;
-  -- Refuses (not_enough_stock) if the shop does not hold that many; the whole return is then rolled back.
-  PERFORM public.record_stock_movement(e.id, 'adjust', -p_qty, NULL, 'RETURN', left(dname, 120), current_date);
-  INSERT INTO public.audit_logs(actor_id, business_id, entity_type, entity_id, action, details)
-  VALUES (auth.uid(), p_chemist, 'stock_return', rid, 'send', jsonb_build_object('distributor', p_distributor, 'qty', p_qty, 'reason', p_reason));
-  RETURN rid;
-END $$;
-
-CREATE OR REPLACE FUNCTION public.decide_return(p_id uuid, p_accept boolean, p_credit numeric, p_note text)
-RETURNS text LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
-DECLARE r record; newst text;
-BEGIN
-  SELECT * INTO r FROM public.stock_returns WHERE id = p_id FOR UPDATE;
-  IF r.id IS NULL OR NOT public.is_business_member(r.distributor_id) THEN RAISE EXCEPTION 'not_allowed'; END IF;
-  IF r.status <> 'sent' THEN RAISE EXCEPTION 'already_answered'; END IF;
-  IF length(coalesce(p_note,'')) > 300 THEN RAISE EXCEPTION 'text_too_long'; END IF;
-  IF p_accept THEN
-    IF p_credit IS NULL OR p_credit < 0 OR p_credit > 100000000 OR p_credit <> round(p_credit, 2) THEN RAISE EXCEPTION 'bad_amount'; END IF;
-    newst := 'accepted';
-  ELSE newst := 'rejected'; END IF;
-  UPDATE public.stock_returns SET status = newst, credit_amount = CASE WHEN p_accept THEN p_credit END,
-    decision_note = nullif(btrim(coalesce(p_note,'')), ''), decided_by = auth.uid(), decided_at = now() WHERE id = p_id;
-  INSERT INTO public.audit_logs(actor_id, business_id, entity_type, entity_id, action, details)
-  VALUES (auth.uid(), r.distributor_id, 'stock_return', p_id, newst, jsonb_build_object('credit', CASE WHEN p_accept THEN p_credit END));
-  RETURN newst;
-END $$;
-
-CREATE OR REPLACE FUNCTION public.take_back_return(p_id uuid)
-RETURNS numeric LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
-DECLARE r record; dname text; q numeric;
-BEGIN
-  SELECT * INTO r FROM public.stock_returns WHERE id = p_id FOR UPDATE;
-  IF r.id IS NULL OR NOT public.is_business_member(r.chemist_id) THEN RAISE EXCEPTION 'not_allowed'; END IF;
-  IF r.status <> 'rejected' THEN RAISE EXCEPTION 'not_rejected'; END IF;
-  SELECT legal_name INTO dname FROM public.businesses WHERE id = r.distributor_id;
-  q := public.record_stock_movement(r.entry_id, 'adjust', r.qty, NULL, 'RETURN-BACK', left(dname, 120), current_date);
-  UPDATE public.stock_returns SET status = 'taken_back' WHERE id = p_id;
-  INSERT INTO public.audit_logs(actor_id, business_id, entity_type, entity_id, action, details)
-  VALUES (auth.uid(), r.chemist_id, 'stock_return', p_id, 'take_back', jsonb_build_object('qty', r.qty));
-  RETURN q;
-END $$;
-
--- 3. Ledger: accepted return credits reduce what the chemist owes.
-DROP FUNCTION public.party_ledger_summary(uuid, uuid);
-CREATE FUNCTION public.party_ledger_summary(p_distributor uuid, p_chemist uuid)
-RETURNS TABLE(billed numeric, paid numeric, credited numeric, outstanding numeric)
-LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = public AS $$
-BEGIN
-  IF NOT (public.is_business_member(p_distributor) OR public.is_business_member(p_chemist)) THEN RAISE EXCEPTION 'not_allowed'; END IF;
-  RETURN QUERY
-  SELECT b.v, p.v, c.v, b.v - p.v - c.v FROM
-    (SELECT coalesce(sum(grand_total), 0) v FROM public.bills WHERE distributor_id = p_distributor AND chemist_id = p_chemist) b,
-    (SELECT coalesce(sum(amount), 0) v FROM public.party_payments WHERE distributor_id = p_distributor AND chemist_id = p_chemist) p,
-    (SELECT coalesce(sum(credit_amount), 0) v FROM public.stock_returns WHERE distributor_id = p_distributor AND chemist_id = p_chemist AND status = 'accepted') c;
-END $$;
-
-REVOKE EXECUTE ON FUNCTION public.create_trade_invite(uuid), public.accept_trade_invite(uuid, text), public.list_trade_invites(uuid),
-  public.send_return(uuid, uuid, uuid, numeric, text, text), public.decide_return(uuid, boolean, numeric, text),
-  public.take_back_return(uuid), public.party_ledger_summary(uuid, uuid) FROM PUBLIC, anon;
-GRANT EXECUTE ON FUNCTION public.create_trade_invite(uuid), public.accept_trade_invite(uuid, text), public.list_trade_invites(uuid),
-  public.send_return(uuid, uuid, uuid, numeric, text, text), public.decide_return(uuid, boolean, numeric, text),
-  public.take_back_return(uuid), public.party_ledger_summary(uuid, uuid) TO authenticated;
-
-$rxf_dry_4$;
-  -- ===== migration 20261030140000_uploads_care_verification.sql =====
-  EXECUTE $rxf_dry_5$
--- Platform: storage upload restrictions and doctor/hospital profile verification (issue #8).
-
--- 1. Upload restrictions. Every private bucket had allowed_mime_types = NULL (any file type). Limit each bucket
---    to exactly the types the app already accepts and checks; size limits are unchanged. Existing files stay.
-UPDATE storage.buckets SET allowed_mime_types = ARRAY['application/pdf','image/jpeg','image/png','image/webp'] WHERE id = 'bill-files';
-UPDATE storage.buckets SET allowed_mime_types = ARRAY['application/pdf','image/jpeg','image/png','image/webp','image/heic','image/heif'] WHERE id = 'patient-vault';
-UPDATE storage.buckets SET allowed_mime_types = ARRAY['application/pdf','image/jpeg','image/png','image/webp'] WHERE id = 'rx-scans';
-UPDATE storage.buckets SET allowed_mime_types = ARRAY['image/jpeg','image/png','image/webp','image/heic','image/heif'] WHERE id = 'shop-photos';
-UPDATE storage.buckets SET allowed_mime_types = ARRAY['video/mp4','video/webm'] WHERE id = 'edu-videos';
-
--- 2. Doctor/hospital verification by directory editors (the role from 20261029152132). The owner's own profile
---    rules are untouched (care_profile_validate still keeps verification_status as the server set it). A
---    verification is a separate record. When the owner changes any listed detail, a new AFTER UPDATE trigger marks
---    it stale at once, so the public only ever sees verifications of the profile as it was checked. The note on
---    how it was checked stays private to editors.
-CREATE TABLE public.care_profile_verifications (
-  profile_id uuid PRIMARY KEY REFERENCES public.care_profiles(id) ON DELETE CASCADE,
-  verified_by uuid NOT NULL,
-  verified_at timestamptz NOT NULL DEFAULT now(),
-  note text NOT NULL CHECK (length(btrim(note)) BETWEEN 5 AND 300),
-  stale boolean NOT NULL DEFAULT false
-);
-ALTER TABLE public.care_profile_verifications ENABLE ROW LEVEL SECURITY;
-CREATE POLICY care_verification_public_read ON public.care_profile_verifications FOR SELECT TO anon, authenticated USING (NOT stale);
-REVOKE ALL ON public.care_profile_verifications FROM anon, authenticated;
-GRANT SELECT (profile_id, verified_at) ON public.care_profile_verifications TO anon, authenticated;   -- not the note
-
-CREATE OR REPLACE FUNCTION public.set_care_profile_verified(p_profile uuid, p_verified boolean, p_note text)
-RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
-DECLARE p record;
-BEGIN
-  IF NOT public.am_directory_editor() THEN RAISE EXCEPTION 'not_allowed'; END IF;
-  SELECT id, published INTO p FROM public.care_profiles WHERE id = p_profile;
-  IF p.id IS NULL THEN RAISE EXCEPTION 'not_found'; END IF;
-  IF p_verified THEN
-    IF NOT p.published THEN RAISE EXCEPTION 'not_published'; END IF;
-    IF length(btrim(coalesce(p_note, ''))) NOT BETWEEN 5 AND 300 THEN RAISE EXCEPTION 'note_required'; END IF;
-    INSERT INTO public.care_profile_verifications(profile_id, verified_by, verified_at, note) VALUES (p_profile, auth.uid(), now(), btrim(p_note))
-    ON CONFLICT (profile_id) DO UPDATE SET verified_by = excluded.verified_by, verified_at = excluded.verified_at, note = excluded.note, stale = false;
-  ELSE
-    DELETE FROM public.care_profile_verifications WHERE profile_id = p_profile;
-  END IF;
-  INSERT INTO public.audit_logs(actor_id, business_id, entity_type, entity_id, action, details)
-  VALUES (auth.uid(), NULL, 'care_profile', p_profile, CASE WHEN p_verified THEN 'verify' ELSE 'unverify' END, '{}'::jsonb);
-END $$;
-
--- Editors' review list: every published profile with its verification state (note included).
-CREATE OR REPLACE FUNCTION public.list_care_profiles_for_review()
-RETURNS TABLE(id uuid, kind text, name text, specialty text, town text, district text, phone text, updated_at timestamptz,
-  verified_at timestamptz, note text, current boolean)
-LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = public AS $$
-BEGIN
-  IF NOT public.am_directory_editor() THEN RAISE EXCEPTION 'not_allowed'; END IF;
-  RETURN QUERY SELECT c.id, c.kind, c.name, c.specialty, c.town, c.district, c.phone, c.updated_at, v.verified_at, v.note,
-    (v.profile_id IS NOT NULL AND NOT v.stale)
-  FROM public.care_profiles c LEFT JOIN public.care_profile_verifications v ON v.profile_id = c.id
-  WHERE c.published ORDER BY (v.profile_id IS NULL) DESC, c.updated_at DESC LIMIT 500;
-END $$;
-
--- Any change to what the public sees makes the verification stale (owner edits go through RLS as usual).
-CREATE OR REPLACE FUNCTION public.care_profile_mark_stale() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
-BEGIN
-  UPDATE public.care_profile_verifications SET stale = true WHERE profile_id = NEW.id AND NOT stale;
-  RETURN NULL;
-END $$;
-REVOKE EXECUTE ON FUNCTION public.care_profile_mark_stale() FROM PUBLIC, anon, authenticated;
-CREATE TRIGGER care_profile_mark_stale_trg AFTER UPDATE ON public.care_profiles FOR EACH ROW
-  WHEN (ROW(OLD.kind, OLD.name, OLD.specialty, OLD.town, OLD.district, OLD.phone, OLD.timings, OLD.about, OLD.emergency, OLD.insurance_desk, OLD.lab_pickup)
-        IS DISTINCT FROM ROW(NEW.kind, NEW.name, NEW.specialty, NEW.town, NEW.district, NEW.phone, NEW.timings, NEW.about, NEW.emergency, NEW.insurance_desk, NEW.lab_pickup))
-  EXECUTE FUNCTION public.care_profile_mark_stale();
-
-REVOKE EXECUTE ON FUNCTION public.set_care_profile_verified(uuid, boolean, text), public.list_care_profiles_for_review() FROM PUBLIC, anon;
-GRANT EXECUTE ON FUNCTION public.set_care_profile_verified(uuid, boolean, text), public.list_care_profiles_for_review() TO authenticated;
-
-$rxf_dry_5$;
   -- ===== tests 10_patient_qr_preorders.sql =====
-  EXECUTE $rxf_dry_6$
+  EXECUTE $rxf_dry_1$
 -- Access tests for patient QR join + pre-orders. Synthetic users only; runs on a throwaway local DB.
 -- O = chemist A owner, S = chemist A staff, O2 = chemist B owner, DO = distributor owner,
 -- P / P2 = patients.
@@ -694,9 +172,9 @@ select t.ok('audit log contains no medicine names or notes',
 
 reset role;
 
-$rxf_dry_6$;
+$rxf_dry_1$;
   -- ===== tests 20_patient_record_shares.sql =====
-  EXECUTE $rxf_dry_7$
+  EXECUTE $rxf_dry_2$
 -- Access tests for time-limited vault record sharing. Synthetic users only; local throwaway DB.
 -- O = shop A owner, S = shop A staff, O2 = shop B owner, P = patient (joined A and B), P2 = other patient.
 insert into auth.users(id, email) values
@@ -832,9 +310,9 @@ select t.ok('audit log has no record titles', not exists (select 1 from public.a
 
 reset role;
 
-$rxf_dry_7$;
+$rxf_dry_2$;
   -- ===== tests 30_care_listings.sql =====
-  EXECUTE $rxf_dry_8$
+  EXECUTE $rxf_dry_3$
 -- Access tests for the labs/emergency directory. Synthetic users only; local throwaway DB.
 -- E = directory editor, U = ordinary signed-in user (also a shop owner), anon = visitor.
 insert into auth.users(id, email) values
@@ -890,9 +368,9 @@ select t.ok('audit log records create, verify, update and hide', (select count(*
 
 reset role;
 
-$rxf_dry_8$;
+$rxf_dry_3$;
   -- ===== tests 40_patient_module_grants.sql =====
-  EXECUTE $rxf_dry_9$
+  EXECUTE $rxf_dry_4$
 -- Privilege tests: with Supabase default privileges in place, the new objects expose only the intended grants.
 select t.ok('anon cannot execute any signed-in-only patient/directory RPC',
   not exists (select 1 from unnest(array['shop_join_code(uuid)','rotate_shop_join_code(uuid)','join_shop(text,boolean)','leave_shop(uuid)','list_my_shops()',
@@ -925,9 +403,9 @@ select t.ok('signed-in users only have SELECT on the readable new tables (no ins
 
 reset role;
 
-$rxf_dry_9$;
+$rxf_dry_4$;
   -- ===== tests 50_core_grants.sql =====
-  EXECUTE $rxf_dry_10$
+  EXECUTE $rxf_dry_5$
 -- Platform-wide privilege rules (20261030100000_core_grants_hardening). Written as general rules over every
 -- public table and function, so a future migration that reintroduces wide grants fails here too.
 
@@ -988,9 +466,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_10$;
+$rxf_dry_5$;
   -- ===== tests 60_order_fulfilment.sql =====
-  EXECUTE $rxf_dry_11$
+  EXECUTE $rxf_dry_6$
 -- End-to-end chemist <-> distributor flow (issue #11 acceptance): chemist orders 10, distributor confirms 7,
 -- prices it, bills it; chemist receives it. Bill, stock and ledger must all reflect 7. Synthetic data only.
 -- CO = chemist owner, CS = chemist staff, DO = distributor owner, XO = other chemist owner, XD = other distributor.
@@ -1130,9 +608,9 @@ select t.ok('every step was audited (submit, respond, set_rates, bill, 2 purchas
 
 reset role;
 
-$rxf_dry_11$;
+$rxf_dry_6$;
   -- ===== tests 70_prescriptions.sql =====
-  EXECUTE $rxf_dry_12$
+  EXECUTE $rxf_dry_7$
 -- Prescription reading access and safety rules (existing tables from 20261028172216). Synthetic data only.
 -- PA = patient A, PB = patient B, SO = shop owner, SS = shop staff, XO = other shop owner.
 insert into auth.users(id, email) values
@@ -1203,9 +681,9 @@ select t.ok('audit rows for prescription lines hold no medicine text',
 
 reset role;
 
-$rxf_dry_12$;
+$rxf_dry_7$;
   -- ===== tests 80_invites_returns.sql =====
-  EXECUTE $rxf_dry_13$
+  EXECUTE $rxf_dry_8$
 -- Distributor invitations and chemist returns (20261030130000). Synthetic data only.
 -- DO = distributor owner, DS = distributor staff, CO = chemist owner, CS = chemist staff, XO = other chemist owner.
 insert into auth.users(id, email) values
@@ -1304,9 +782,9 @@ select t.ok('every invite and return step was audited',
 
 reset role;
 
-$rxf_dry_13$;
+$rxf_dry_8$;
   -- ===== tests 90_uploads_care_verification.sql =====
-  EXECUTE $rxf_dry_14$
+  EXECUTE $rxf_dry_9$
 -- Upload restrictions and doctor/hospital verification (20261030140000). Synthetic data only.
 select t.ok('every bucket limits file types to what the app accepts, and stays private',
   (select bool_and(not public and allowed_mime_types is not null) from storage.buckets where id in ('bill-files','edu-videos','patient-vault','rx-scans','shop-photos'))
@@ -1364,9 +842,9 @@ select t.ok('verify and unverify were audited without the note', (select count(*
 
 reset role;
 
-$rxf_dry_14$;
+$rxf_dry_9$;
   -- ===== summary =====
-  EXECUTE $rxf_dry_15$
+  EXECUTE $rxf_dry_10$
 
 reset role;
 do $s$
@@ -1378,6 +856,6 @@ begin
   raise exception 'DRY RUN FINISHED (all changes rolled back): % passed, % failed. Failures: %', p, f, fails;
 end $s$;
 
-$rxf_dry_15$;
+$rxf_dry_10$;
 END
 $rxf_dry$;
