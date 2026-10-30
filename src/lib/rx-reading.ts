@@ -63,7 +63,9 @@ const FORM_RE = /\b(tab(?:let)?s?|cap(?:sule)?s?|syr(?:up)?|syp|inj(?:ection)?|s
 const STRENGTH_RE = /\b\d+(?:\.\d+)?\s?(?:mg|mcg|µg|g|ml|iu|%)(?:\s?\/\s?\d+(?:\.\d+)?\s?(?:mg|ml|g))?\b/i;
 const FREQ_RE = /\b(\d\s?-\s?\d\s?-\s?\d(?:\s?-\s?\d)?|od|bd|bid|tds|tid|qid|hs|sos|stat|once daily|twice daily|thrice daily)\b/i;
 const DUR_RE = /(?:x\s?|for\s)?\b(\d{1,3})\s?(days?|d|weeks?|wks?|w|months?|m)\b/i;
-const DOSE_RE = /\b(\d+(?:\.\d+)?|½|1\/2)\s?(tab(?:let)?s?|caps?|ml|puffs?|drops?)\b/i;
+const DOSE_RE = /(?:\b|^)(\d+(?:\.\d+)?|½|1\/2)\s?(tab(?:let)?s?|caps?|ml|puffs?|drops?)\b/i;
+// Timing instructions are kept in raw_text for the reviewer but must never become part of the medicine name.
+const INSTR_RE = /\b(before|after|with)\s+(food|meals?|breakfast|lunch|dinner)\b|\b(empty stomach|at night|at bedtime|in the morning)\b/gi;
 
 /** Parse one typed/OCR'd line. Only patterns that clearly match are extracted; nothing is guessed. */
 export function parseLine(raw: string): Omit<CandidateLine, "source" | "field_confidence" | "evidence"> {
@@ -74,11 +76,13 @@ export function parseLine(raw: string): Omit<CandidateLine, "source" | "field_co
     rest = (rest.slice(0, m.index) + " " + rest.slice((m.index ?? 0) + m[0].length)).replace(/\s+/g, " ").trim();
     return m[0].trim();
   };
+  // Order matters: "1 tab" (dose) must be taken before "tab" (form), and "650mg" before durations like "5 d".
+  const dosage = take(DOSE_RE);
+  const strength = take(STRENGTH_RE);
   const formulation = take(FORM_RE);
   const frequency = take(FREQ_RE);
   const duration = take(DUR_RE);
-  const dosage = take(DOSE_RE);
-  const strength = take(STRENGTH_RE);
+  rest = rest.replace(INSTR_RE, " ").replace(/\s+/g, " ").trim();
   const name = rest.replace(/[^\p{L}\p{N}\s+\-]/gu, " ").replace(/\s+/g, " ").trim();
   // A name must contain at least 3 letters; otherwise it is left unreadable rather than guessed.
   const medicine_name = (name.match(/\p{L}/gu)?.length ?? 0) >= 3 ? name.slice(0, 120) : null;
@@ -108,8 +112,11 @@ export function ocrToCandidates(res: OcrResult, min = OCR_CONFIG.minFieldConfide
     for (const f of RX_FIELDS) {
       const v = p[f];
       if (v == null) { unreadable.push(f); continue; }
-      const parts = v.toLowerCase().split(/\s+/);
-      const ws = (ln.words ?? []).filter((w) => parts.some((pt) => w.text.toLowerCase().includes(pt) || pt.includes(w.text.toLowerCase())));
+      // A word belongs to a field only if it is exactly one of the field's tokens (ignoring case and
+      // punctuation). Loose substring matching let "5" in "5 days" borrow the confidence of "650mg".
+      const tok = (x: string) => x.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+      const parts = new Set(v.split(/\s+/).map(tok).filter(Boolean));
+      const ws = (ln.words ?? []).filter((w) => parts.has(tok(w.text)));
       const c = ws.length ? Math.min(...ws.map((w) => w.confidence)) : ln.confidence;
       conf[f] = Math.round(c * 100) / 100;
       if (c < min || ln.confidence < min) { (out as Record<RxField, string | null>)[f] = null; unreadable.push(f); }
@@ -191,7 +198,7 @@ export function catalogCandidates<T extends { product_name: string; catalog_stat
 }
 
 type T = { en: string; te: string };
-export const rxUi: Record<string, T> = {
+export const rxUi = {
   title: { en: "Prescription reading", te: "ప్రిస్క్రిప్షన్ చదవడం" },
   safety: { en: "Everything here is UNVERIFIED until a pharmacist or you confirm each line. This does not dispense, prescribe or order medicine.", te: "ప్రతి వరుసను ఫార్మసిస్ట్ లేదా మీరు నిర్ధారించే వరకు ఇక్కడ ఉన్నదంతా ధృవీకరించబడలేదు. ఇది మందు ఇవ్వదు, సూచించదు, ఆర్డర్ చేయదు." },
   scope: { en: "Save in", te: "ఎక్కడ సేవ్ చేయాలి" },
@@ -252,4 +259,4 @@ export const rxUi: Record<string, T> = {
   q_ok: { en: "Photo looks clear", te: "ఫోటో స్పష్టంగా ఉంది" },
   page: { en: "Page", te: "పేజీ" },
   openPdf: { en: "Open PDF", te: "PDF తెరవండి" },
-};
+} satisfies Record<string, T>;

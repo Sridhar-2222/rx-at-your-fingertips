@@ -1,7 +1,7 @@
 export type Lang = "en" | "te";
 export type RoleId = "chemist" | "distributor" | "patient" | "hospital" | "doctor";
 type T = { en: string; te: string };
-export type AppRoute = "/shop-stock" | "/orders" | "/shortages" | "/stock-import" | "/my-health" | "/directory" | "/learn" | "/stock-moves" | "/doctors";
+export type AppRoute = "/shop-stock" | "/orders" | "/shortages" | "/stock-import" | "/my-health" | "/directory" | "/learn" | "/stock-moves" | "/doctors" | "/rx-reading";
 export const PUBLIC_ROUTES: AppRoute[] = ["/directory", "/learn", "/doctors"];
 
 export const ROLE_IDS: RoleId[] = ["chemist", "distributor", "patient", "hospital", "doctor"];
@@ -63,7 +63,8 @@ export const roles: Record<RoleId, { name: T; summary: T; features: { title: T; 
       { to: "/stock-moves", title: { en: "Purchases, sales & closing stock", te: "కొనుగోళ్లు, అమ్మకాలు & ముగింపు స్టాక్" }, desc: { en: "Enter distributor purchases and daily sales, correct counts, counter calculator, items not sold in 60 days.", te: "డిస్ట్రిబ్యూటర్ కొనుగోళ్లు, రోజువారీ అమ్మకాలు, లెక్క సవరణ, కౌంటర్ లెక్కింపు, 60 రోజులు అమ్ముడుపోని వస్తువులు." } },
       { to: "/shortages", title: { en: "Shortage list & distributor lookup", te: "కొరత జాబితా & డిస్ట్రిబ్యూటర్ స్టాక్ శోధన" }, desc: { en: "Note shortages, search linked distributors' stock, send open items as one order.", te: "కొరతలు నమోదు చేసి, లింక్ అయిన డిస్ట్రిబ్యూటర్ల స్టాక్ వెతికి, ఓపెన్ వస్తువులను ఒకే ఆర్డర్‌గా పంపండి." } },
       { to: "/learn", title: { en: "Training videos", te: "శిక్షణ వీడియోలు" }, desc: { en: "Watch short how-to clips in the app. Clips are added by registered shops; content still pending.", te: "యాప్‌లోనే చిన్న వీడియోలు చూడండి. నమోదైన షాపులు జోడిస్తాయి; కంటెంట్ ఇంకా రావాలి." } },
-      { title: { en: "Read labels from photos", te: "ఫోటోల నుండి లేబుల్ చదవడం" }, desc: { en: "Automatic reading of batch/expiry/MRP from photos. Off until AI cost is approved.", te: "ఫోటోల నుండి బ్యాచ్/గడువు/MRP ఆటోమేటిక్‌గా చదవడం. AI ఖర్చు ఆమోదం వరకు ఆఫ్." } },
+      { to: "/rx-reading", title: { en: "Prescription reading", te: "ప్రిస్క్రిప్షన్ చదవడం" }, desc: { en: "Store a prescription privately and type it line by line; the pharmacist confirms every line. Automatic reading is off until approved.", te: "ప్రిస్క్రిప్షన్‌ను ప్రైవేట్‌గా ఉంచి వరుసగా టైప్ చేయండి; ప్రతి వరుసను ఫార్మసిస్ట్ నిర్ధారిస్తారు. అనుమతి వచ్చే వరకు ఆటోమేటిక్ చదవడం ఆఫ్." } },
+      { title: { en: "Read labels and invoices", te: "లేబుల్స్, ఇన్వాయిస్‌లు చదవడం" }, desc: { en: "Type or paste a strip label or invoice rows and the form is filled for you to check. Reading from photos is off until AI cost is approved.", te: "స్ట్రిప్ లేబుల్ లేదా ఇన్వాయిస్ వరుసలు టైప్/పేస్ట్ చేస్తే ఫారం నింపబడుతుంది, మీరు తనిఖీ చేయండి. ఫోటోల నుండి చదవడం AI ఖర్చు ఆమోదం వరకు ఆఫ్." } },
     ],
   },
   distributor: {
@@ -104,9 +105,9 @@ export const roles: Record<RoleId, { name: T; summary: T; features: { title: T; 
     features: [
       { to: "/doctors", title: { en: "Hospital profile (self-managed)", te: "ఆసుపత్రి ప్రొఫైల్ (స్వయంగా)" }, desc: { en: "Publish your specialties, 24×7 emergency, insurance desk, lab pickup and phone. Shows Not verified.", te: "విభాగాలు, 24×7 అత్యవసర, బీమా డెస్క్, ల్యాబ్ సేకరణ, ఫోన్ ప్రచురించండి. ధృవీకరించలేదు అని చూపిస్తుంది." } },
       { to: "/directory", title: { en: "Hospital directory", te: "ఆసుపత్రి డైరెక్టరీ" }, desc: { en: "Search 470+ listed hospitals by town, district, type; specialty, insurance and phone where listed. Not yet verified.", te: "ఊరు, జిల్లా, రకం ద్వారా 470+ ఆసుపత్రులు వెతకండి; ఉన్నచోట విభాగం, బీమా, ఫోన్. ఇంకా ధృవీకరించలేదు." } },
-      { title: { en: "Specialties", te: "ప్రత్యేక విభాగాలు" }, desc: { en: "List your departments and specialist doctors.", te: "మీ విభాగాలు మరియు స్పెషలిస్ట్ డాక్టర్లను జాబితా చేయండి." } },
-      { title: { en: "Emergency info", te: "అత్యవసర సమాచారం" }, desc: { en: "Show emergency availability and how to reach you quickly.", te: "అత్యవసర సేవల లభ్యత మరియు మిమ్మల్ని త్వరగా ఎలా సంప్రదించాలో చూపించండి." } },
-      { title: { en: "Insurance", te: "బీమా" }, desc: { en: "Tell patients which insurance and schemes you accept.", te: "మీరు ఏ బీమాలు మరియు పథకాలను అంగీకరిస్తారో రోగులకు తెలియజేయండి." } },
+      { to: "/doctors", title: { en: "Specialties", te: "ప్రత్యేక విభాగాలు" }, desc: { en: "List your departments in the Specialty field of your hospital profile.", te: "మీ ఆసుపత్రి ప్రొఫైల్‌లోని విభాగం భాగంలో మీ విభాగాలను జాబితా చేయండి." } },
+      { to: "/doctors", title: { en: "Emergency info", te: "అత్యవసర సమాచారం" }, desc: { en: "Tick 24×7 emergency and add your phone in your hospital profile.", te: "మీ ఆసుపత్రి ప్రొఫైల్‌లో 24×7 అత్యవసరం టిక్ చేసి, ఫోన్ చేర్చండి." } },
+      { to: "/doctors", title: { en: "Insurance", te: "బీమా" }, desc: { en: "Fill the Insurance desk field in your hospital profile.", te: "మీ ఆసుపత్రి ప్రొఫైల్‌లో బీమా డెస్క్ భాగం నింపండి." } },
     ],
   },
   doctor: {

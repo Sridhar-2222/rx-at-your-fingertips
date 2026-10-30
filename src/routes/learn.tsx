@@ -3,6 +3,9 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Maximize, Pause, Play } from "lucide-react";
 import { SiteShell } from "@/components/site-shell";
+import { Loading, LoadFailed } from "@/components/net-status";
+import { BackHome } from "@/components/task-nav";
+import { netUi } from "@/lib/net-content";
 import { supabase } from "@/integrations/supabase/client";
 import { useSession } from "@/hooks/use-session";
 import { useLang } from "@/lib/i18n";
@@ -42,6 +45,7 @@ function LearnPage() {
   return (
     <SiteShell>
       <div className="mx-auto max-w-3xl space-y-4 px-4 py-6">
+        <BackHome />
         <h1 className="text-3xl font-bold text-primary">{t(vUi.title)}</h1>
         <p role="note" className="rounded-xl border-2 border-accent bg-accent/15 p-3 text-sm font-semibold">{t(vUi.intro)}</p>
         <div role="group" aria-label={t(vUi.category)} className="flex flex-wrap gap-2">
@@ -53,8 +57,8 @@ function LearnPage() {
           ))}
         </div>
         {current && <Player key={current.id} v={current} />}
-        {vids.isLoading && <p>{t(vUi.loading)}</p>}
-        {vids.error && <p role="alert" className="text-destructive">{t(vUi.loadFailed)}</p>}
+        {vids.isLoading && <Loading />}
+        {vids.error && <LoadFailed message={vUi.loadFailed} onRetry={() => vids.refetch()} />}
         {vids.data && list.length === 0 && <p className="rounded-xl bg-muted p-4">{t(vUi.empty)}</p>}
         <ul className="space-y-3">
           {list.map((v) => (
@@ -164,6 +168,7 @@ function Manage({ userId }: { userId: string }) {
   const setPub = useMutation({
     mutationFn: async ({ id, published }: { id: string; published: boolean }) => { const { error } = await supabase.from("edu_videos").update({ published }).eq("id", id); if (error) throw error; },
     onSuccess: inv,
+    onError: () => setErr("server"),
   });
   const del = useMutation({
     mutationFn: async (v: VideoRow) => {
@@ -171,6 +176,7 @@ function Manage({ userId }: { userId: string }) {
       await supabase.storage.from("edu-videos").remove([v.file_path]);
     },
     onSuccess: inv,
+    onError: () => setErr("server"),
   });
   const submit = (e: FormEvent) => {
     e.preventDefault(); setOk(false);
@@ -196,7 +202,7 @@ function Manage({ userId }: { userId: string }) {
             </label>
             <label className="block">{t(vUi.file)}<input type="file" accept="video/mp4,video/webm" className="block w-full min-w-0 py-2" onChange={(e) => setFile(e.target.files?.[0] ?? null)} /></label>
             <label className="flex min-h-11 items-center gap-2"><input type="checkbox" className="h-5 w-5" checked={f.rights} onChange={(e) => setF({ ...f, rights: e.target.checked })} />{t(vUi.rights)}</label>
-            {err && <p role="alert" className="text-destructive">{err === "server" ? t(vUi.loadFailed) : t(vErr[err])}</p>}
+            {err && <p role="alert" className="text-destructive">{err === "server" ? t(netUi.saveFailed) : t(vErr[err])}</p>}
             {ok && <p role="status" className="font-semibold text-primary">{t(vUi.saved)}</p>}
             <button type="submit" disabled={upload.isPending} className="min-h-12 w-full rounded-xl bg-accent px-4 font-bold text-accent-foreground disabled:opacity-60">{t(upload.isPending ? vUi.uploading : vUi.upload)}</button>
           </form>

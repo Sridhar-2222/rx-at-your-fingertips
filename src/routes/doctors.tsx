@@ -3,11 +3,15 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Phone } from "lucide-react";
 import { SiteShell } from "@/components/site-shell";
+import { Loading, LoadFailed } from "@/components/net-status";
+import { BackHome } from "@/components/task-nav";
 import { supabase } from "@/integrations/supabase/client";
+import { useProfileVerifications } from "@/hooks/use-profile-verifications";
+import { cvDate, cvUi } from "@/lib/care-verify";
 import { useSession } from "@/hooks/use-session";
 import { useLang } from "@/lib/i18n";
 import { telHref } from "@/lib/modules";
-import { c2, filterProfiles, profileErrText, validateProfile, type ProfileErr, type ProfileForm } from "@/lib/core2";
+import { c2, defaultProfileKind, doctorEmptyState, filterProfiles, showsProfileEditor, profileErrText, validateProfile, type ProfileErr, type ProfileForm } from "@/lib/core2";
 
 export const Route = createFileRoute("/doctors")({
   head: () => ({
@@ -24,8 +28,8 @@ export const Route = createFileRoute("/doctors")({
 });
 
 const input = "min-h-12 w-full min-w-0 rounded-lg border-2 border-input bg-background px-3";
-type Prof = { id: string; owner_id: string; kind: "doctor" | "hospital"; name: string; specialty: string | null; town: string; district: string; phone: string | null; timings: string | null; about: string | null; emergency: boolean; insurance_desk: string | null; lab_pickup: string | null; published: boolean; verification_status: string };
-const COLS = "id, owner_id, kind, name, specialty, town, district, phone, timings, about, emergency, insurance_desk, lab_pickup, published, verification_status";
+type Prof = { id: string; owner_id: string; kind: "doctor" | "hospital"; name: string; specialty: string | null; town: string; district: string; phone: string | null; timings: string | null; about: string | null; emergency: boolean; insurance_desk: string | null; lab_pickup: string | null; published: boolean; verification_status: string; updated_at: string };
+const COLS = "id, owner_id, kind, name, specialty, town, district, phone, timings, about, emergency, insurance_desk, lab_pickup, published, verification_status, updated_at";
 
 function DoctorsPage() {
   const { t } = useLang();
@@ -38,9 +42,11 @@ function DoctorsPage() {
   const all = rows.data ?? [];
   const districts = useMemo(() => [...new Set(all.map((r) => r.district))].sort(), [all]);
   const hits = filterProfiles(all, q, district).filter((r) => !kind || r.kind === kind);
+  const ver = useProfileVerifications(all.map((r) => r.id));
   return (
     <SiteShell>
       <div className="mx-auto max-w-3xl space-y-4 px-4 py-6">
+        <BackHome />
         <h1 className="text-3xl font-bold text-primary">{t(c2.docTitle)}</h1>
         <p role="note" className="rounded-xl border-2 border-accent bg-accent/15 p-3 text-sm font-semibold">{t(c2.docIntro)}</p>
         <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t(c2.search)} aria-label={t(c2.search)} className={input} />
@@ -48,15 +54,27 @@ function DoctorsPage() {
           <select aria-label={t(c2.district)} className={input} value={district} onChange={(e) => setDistrict(e.target.value)}>
             <option value="">{t(c2.district)}: {t(c2.all)}</option>{districts.map((d) => <option key={d}>{d}</option>)}
           </select>
-          <select aria-label="kind" className={input} value={kind} onChange={(e) => setKind(e.target.value)}>
+          <select aria-label={t(c2.kindFilter)} className={input} value={kind} onChange={(e) => setKind(e.target.value)}>
             <option value="">{t(c2.all)}</option><option value="doctor">{t(c2.doctor)}</option><option value="hospital">{t(c2.hospital)}</option>
           </select>
         </div>
-        {rows.isLoading && <p>…</p>}
-        {rows.error && <p role="alert" className="text-destructive">{t({ en: "Could not load. Try again.", te: "లోడ్ కాలేదు. మళ్ళీ ప్రయత్నించండి." })}</p>}
-        {rows.data && hits.length === 0 && <p className="rounded-xl bg-muted p-4">{t(c2.none)}</p>}
-        <ul className="space-y-3">{hits.map((r) => <Card key={r.id} r={r} />)}</ul>
-        <p className="text-sm"><Link to="/directory" className="font-semibold text-primary underline">{t({ en: "Also see the Telangana hospital list", te: "తెలంగాణ ఆసుపత్రుల జాబితా కూడా చూడండి" })}</Link></p>
+        {rows.isLoading && <Loading />}
+        {rows.error && <LoadFailed onRetry={() => rows.refetch()} />}
+        {rows.data && doctorEmptyState(all.length, hits.length) === "none_yet" && (
+          <section role="status" className="space-y-3 rounded-xl border-2 border-primary/30 bg-card p-4">
+            <h2 className="text-lg font-bold text-primary">{t(c2.noneYetTitle)}</h2>
+            <p>{t(c2.noneYetBody)}</p>
+            <Link to="/directory" className="inline-flex min-h-12 items-center rounded-xl bg-primary px-4 font-bold text-primary-foreground">{t(c2.openHospitals)}</Link>
+          </section>
+        )}
+        {rows.data && doctorEmptyState(all.length, hits.length) === "no_match" && (
+          <div role="status" className="flex flex-wrap items-center gap-3 rounded-xl bg-muted p-4">
+            <p>{t(c2.noMatch)}</p>
+            <button type="button" onClick={() => { setQ(""); setDistrict(""); setKind(""); }} className="min-h-11 rounded-lg border-2 border-primary px-4 font-semibold text-primary">{t(c2.clearSearch)}</button>
+          </div>
+        )}
+        <ul className="space-y-3">{hits.map((r) => <Card key={r.id} r={r} verifiedAt={ver.data?.[r.id] ?? null} />)}</ul>
+        {doctorEmptyState(all.length, hits.length) !== "none_yet" && <p className="text-sm"><Link to="/directory" className="font-semibold text-primary underline">{t({ en: "Also see the Telangana hospital list", te: "తెలంగాణ ఆసుపత్రుల జాబితా కూడా చూడండి" })}</Link></p>}
         {session ? <MyProfile userId={session.user.id} /> : (
           <Link to="/auth" search={{ next: "/doctors" }} className="inline-flex min-h-12 items-center rounded-xl border-2 border-primary px-4 font-bold text-primary">{t(c2.manage)}</Link>
         )}
@@ -65,14 +83,16 @@ function DoctorsPage() {
   );
 }
 
-function Card({ r }: { r: Prof }) {
+function Card({ r, verifiedAt }: { r: Prof; verifiedAt: string | null }) {
   const { t } = useLang();
   const tel = telHref(r.phone);
   return (
     <li className="rounded-2xl border-2 bg-card p-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <h2 className="min-w-0 break-words text-lg font-bold">{r.name}</h2>
-        <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-bold">{r.verification_status === "verified" ? "✓" : t(c2.unverified)}</span>
+        {verifiedAt
+          ? <span className="rounded-full bg-primary px-2.5 py-0.5 text-xs font-bold text-primary-foreground" data-testid="verified-badge">✓ {t(cvUi.verified)} {cvDate(verifiedAt!)}</span>
+          : <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-bold">{t(c2.unverified)}</span>}
       </div>
       <p className="text-sm text-muted-foreground">{[t(r.kind === "doctor" ? c2.doctor : c2.hospital), r.specialty, r.town, r.district].filter(Boolean).join(" · ")}</p>
       {r.emergency && <p className="mt-1 text-sm font-bold text-destructive">{t(c2.emergency)}</p>}
@@ -88,11 +108,18 @@ function Card({ r }: { r: Prof }) {
 const blank: ProfileForm = { kind: "doctor", name: "", specialty: "", town: "", district: "", phone: "", timings: "", about: "", emergency: false, insurance_desk: "", lab_pickup: "" };
 
 function MyProfile({ userId }: { userId: string }) {
+  const mine = useQuery({ queryKey: ["care-mine", userId], queryFn: async () => { const { data, error } = await supabase.from("care_profiles").select(COLS).eq("owner_id", userId); if (error) throw error; return data as Prof[]; } });
+  const acct = useQuery({ queryKey: ["account-type", userId], queryFn: async () => { const { data, error } = await supabase.from("profiles").select("account_type").eq("user_id", userId).maybeSingle(); if (error) throw error; return (data?.account_type ?? null) as string | null; } });
+  if (mine.isLoading || acct.isLoading) return null;
+  if (!showsProfileEditor(acct.data, mine.data?.length ?? 0)) return null;
+  return <ProfileEditor userId={userId} mine={mine.data ?? []} startKind={defaultProfileKind(acct.data)} />;
+}
+
+function ProfileEditor({ userId, mine, startKind }: { userId: string; mine: Prof[]; startKind: "doctor" | "hospital" }) {
   const { t } = useLang();
   const qc = useQueryClient();
-  const mine = useQuery({ queryKey: ["care-mine", userId], queryFn: async () => { const { data, error } = await supabase.from("care_profiles").select(COLS).eq("owner_id", userId); if (error) throw error; return data as Prof[]; } });
-  const [kind, setKind] = useState<"doctor" | "hospital">("doctor");
-  const existing = mine.data?.find((p) => p.kind === kind);
+  const [kind, setKind] = useState<"doctor" | "hospital">(startKind);
+  const existing = mine.find((p) => p.kind === kind);
   const [f, setF] = useState<ProfileForm>(blank); const [pub, setPub] = useState(false);
   const [err, setErr] = useState<ProfileErr | "server" | null>(null); const [ok, setOk] = useState(false);
   useEffect(() => {
@@ -135,8 +162,8 @@ function MyProfile({ userId }: { userId: string }) {
       </>}
       {field("about", c2.about, true)}
       <label className="flex min-h-11 items-center gap-2"><input type="checkbox" className="h-5 w-5" checked={pub} onChange={(e) => setPub(e.target.checked)} />{t(c2.published)}</label>
-      {err && <p role="alert" className="text-destructive">{err === "server" ? "Error" : t(profileErrText[err])}</p>}
-      {ok && <p role="status" className="font-bold text-primary">✓</p>}
+      {err && <p role="alert" className="text-destructive">{err === "server" ? t(c2.profileSaveFailed) : t(profileErrText[err])}</p>}
+      {ok && <p role="status" className="font-bold text-primary">✓ {t(c2.profileSaved)}</p>}
       <button type="submit" disabled={save.isPending} className="min-h-12 w-full rounded-xl bg-accent font-bold text-accent-foreground disabled:opacity-60">{t(c2.saveProfile)}</button>
     </form>
   );

@@ -2,9 +2,13 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 import { SiteShell } from "@/components/site-shell";
+import { Loading, LoadFailed } from "@/components/net-status";
+import { BackHome, NotMember } from "@/components/task-nav";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/lib/i18n";
-import { BillForm, BillInfo, LedgerSection } from "@/components/bills-ledger";
+import { BillInfo, LedgerSection } from "@/components/bills-ledger";
+import { PriceAndBill, ReceiveOrder, ReceivedInfo, type FulfilItem } from "@/components/order-fulfilment";
+import { AcceptInvite, InvitePanel, ReturnsSection } from "@/components/returns-invites";
 import {
   answerStatus, isShopCode, lineErrText, linkStatusText, orUi, rpcErrText, statusText, validateLines, type Line, type LineErr,
 } from "@/lib/orders";
@@ -27,11 +31,13 @@ type Shop = { business_id: string; role: string; businesses: { legal_name: strin
 type LinkRow = { link_id: string; partner_id: string; partner_name: string; status: string; i_am: string };
 type Order = {
   id: string; chemist_id: string; distributor_id: string; status: string; note: string | null; created_at: string;
-  order_items: { id: string; product_name: string; requested_qty: number; confirmed_qty: number | null }[];
+  order_items: FulfilItem[];
   bills: BillRow | BillRow[] | null;
+  order_receipts: { received_at: string } | { received_at: string }[] | null;
 };
 type BillRow = { id: string; bill_number: string; grand_total: number; file_path: string | null };
 const billOf = (o: Order): BillRow | null => (Array.isArray(o.bills) ? o.bills[0] ?? null : o.bills);
+const receiptOf = (o: Order) => (Array.isArray(o.order_receipts) ? o.order_receipts[0] ?? null : o.order_receipts);
 
 function errMsg(t: (x: { en: string; te: string }) => string, e: unknown, fallback: { en: string; te: string }) {
   const m = (e as { message?: string })?.message ?? "";
@@ -50,16 +56,17 @@ function OrdersPage() {
     },
   });
   const [picked, setPicked] = useState<string | null>(null);
-  if (shops.isLoading) return <SiteShell><p className="p-8">…</p></SiteShell>;
-  if (shops.error) return <SiteShell><p role="alert" className="p-8 text-destructive">{t(orUi.loadFailed)}</p></SiteShell>;
+  if (shops.isLoading) return <SiteShell><Loading className="p-8" /></SiteShell>;
+  if (shops.error) return <SiteShell><LoadFailed className="p-8" message={orUi.loadFailed} onRetry={() => shops.refetch()} /></SiteShell>;
   const list = shops.data!.filter((s) => s.businesses?.kind === "chemist" || s.businesses?.kind === "distributor");
   const cur = list.find((s) => s.business_id === picked) ?? list[0];
   return (
     <SiteShell>
       <div className="mx-auto max-w-2xl space-y-5 px-4 py-6">
+        <BackHome />
         <h1 className="text-3xl font-bold text-primary">{t(orUi.title)}</h1>
         {!cur ? (
-          <p role="status" className="rounded-xl border-2 border-accent bg-accent/15 p-4">{shops.data!.length ? t(orUi.wrongKind) : t(orUi.noShop)}</p>
+          <NotMember message={shops.data!.length ? orUi.wrongKind : orUi.noShop} />
         ) : (
           <>
             {list.length > 1 ? (
@@ -95,7 +102,7 @@ function useOrders(biz: string, side: "chemist_id" | "distributor_id") {
     queryKey: ["orders", biz],
     queryFn: async () => {
       const { data, error } = await supabase.from("orders")
-        .select("id, chemist_id, distributor_id, status, note, created_at, order_items(id, product_name, requested_qty, confirmed_qty), bills(id, bill_number, grand_total, file_path)")
+        .select("id, chemist_id, distributor_id, status, note, created_at, order_items(id, product_name, requested_qty, confirmed_qty, confirmed_rate, gst_percent, batch, expiry_date), bills(id, bill_number, grand_total, file_path), order_receipts(received_at)")
         .eq(side, biz).order("created_at", { ascending: false }).limit(200);
       if (error) throw error;
       return (data ?? []) as Order[];
@@ -139,7 +146,8 @@ function ChemistView({ shop }: { shop: Shop }) {
       <NewOrder biz={biz} active={active} />
       <section className={card} aria-labelledby="sent-h">
         <h2 id="sent-h" className="text-xl font-bold text-primary">{t(orUi.sentOrders)}</h2>
-        {orders.error && <p role="alert" className="text-destructive">{t(orUi.loadFailed)}</p>}
+        {orders.isLoading && <Loading />}
+        {orders.error && <LoadFailed message={orUi.loadFailed} onRetry={() => orders.refetch()} />}
         {orders.data?.length === 0 && <p>{t(orUi.noOrders)}</p>}
         <ul className="space-y-3">
           {orders.data?.map((o) => (
@@ -159,11 +167,13 @@ function ChemistView({ shop }: { shop: Shop }) {
               </ul>
               {o.note && <p className="mt-1 text-sm italic">{o.note}</p>}
               {billOf(o) && <BillInfo bill={billOf(o)!} />}
+              {receiptOf(o) ? <ReceivedInfo at={receiptOf(o)!.received_at} /> : o.status === "billed" && <ReceiveOrder order={o.id} biz={biz} items={o.order_items} />}
             </li>
           ))}
         </ul>
       </section>
       <LedgerSection biz={biz} side="chemist" partners={active} />
+      <ReturnsSection biz={biz} side="chemist" partners={active} />
       <section className={card} aria-labelledby="dist-h">
         <h2 id="dist-h" className="text-xl font-bold text-primary">{t(orUi.distributors)}</h2>
         {links.data?.length === 0 && <p>{t(orUi.noLinks)}</p>}
@@ -172,6 +182,7 @@ function ChemistView({ shop }: { shop: Shop }) {
             <li key={l.link_id} className="flex items-center justify-between gap-2"><span className="font-semibold">{l.partner_name}</span><Pill s={l.status} map={linkStatusText} /></li>
           ))}
         </ul>
+        <AcceptInvite biz={biz} isAdmin={isAdmin} />
         {isAdmin && (
           <form className="space-y-2" onSubmit={(e) => { e.preventDefault(); setLinkMsg(null); if (!isShopCode(code)) { setLinkMsg(t(orUi.badCode)); return; } linkM.mutate(); }}>
             <label className="block font-semibold" htmlFor="dcode">{t(orUi.addDist)}</label>
@@ -280,17 +291,21 @@ function DistributorView({ shop }: { shop: Shop }) {
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ["trade-links", biz] }),
   });
+  const respondErr = respond.error ? errMsg(t, respond.error, orUi.sendFailed) : null;
   return (
     <div className="space-y-5">
       <section className={card} aria-labelledby="inbox-h">
         <h2 id="inbox-h" className="text-xl font-bold text-primary">{t(orUi.inbox)}</h2>
-        {orders.error && <p role="alert" className="text-destructive">{t(orUi.loadFailed)}</p>}
+        {orders.isLoading && <Loading />}
+        {orders.error && <LoadFailed message={orUi.loadFailed} onRetry={() => orders.refetch()} />}
         {orders.data?.length === 0 && <p>{t(orUi.noOrders)}</p>}
         <ul className="space-y-3">
           {orders.data?.map((o) => <IncomingOrder key={o.id} o={o} from={names[o.chemist_id] ?? "—"} biz={biz} />)}
         </ul>
       </section>
       <LedgerSection biz={biz} side="distributor" partners={(links.data ?? []).filter((l) => l.status === "active")} />
+      <ReturnsSection biz={biz} side="distributor" partners={(links.data ?? []).filter((l) => l.status === "active")} />
+      <InvitePanel biz={biz} isAdmin={isAdmin} />
       <section className={card} aria-labelledby="chem-h">
         <h2 id="chem-h" className="text-xl font-bold text-primary">{t(orUi.chemists)}</h2>
         <div className="rounded-lg bg-muted p-3">
@@ -315,6 +330,7 @@ function DistributorView({ shop }: { shop: Shop }) {
             </li>
           ))}
         </ul>
+        {respondErr && <p role="alert" className="font-semibold text-destructive">{respondErr}</p>}
       </section>
     </div>
   );
@@ -367,7 +383,8 @@ function IncomingOrder({ o, from, biz }: { o: Order; from: string; biz: string }
           {err && <p role="alert" className="font-semibold text-destructive">{err}</p>}
         </div>
       )}
-      {billOf(o) ? <BillInfo bill={billOf(o)!} /> : (o.status === "accepted" || o.status === "part_fulfilled") && <BillForm order={o.id} distributor={o.distributor_id} biz={biz} />}
+      {billOf(o) ? <BillInfo bill={billOf(o)!} /> : (o.status === "accepted" || o.status === "part_fulfilled") && <PriceAndBill order={o.id} distributor={o.distributor_id} biz={biz} items={o.order_items} />}
+      {receiptOf(o) && <ReceivedInfo at={receiptOf(o)!.received_at} distributorView />}
     </li>
   );
 }

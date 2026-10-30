@@ -32,627 +32,8 @@ end $$;
 grant execute on all functions in schema t to anon, authenticated;
 
 $rxf_dry_0$;
-  -- ===== migration 20261029152020_patient_qr_preorders.sql =====
-  EXECUTE $rxf_dry_1$
--- Patient QR join to a chemist shop + medicine pre-orders (issue #10, Claude-owned patient module).
--- Adds new objects only; reuses businesses, business_members, profiles, audit_logs,
--- is_business_member and is_business_admin without changing them.
--- All writes go through security-definer RPCs that check the caller and write audit_logs.
--- Audit details never contain medicine names or notes (health data stays out of logs).
-
--- 1. One join code per chemist shop. No client access; read/write only through RPCs.
-CREATE TABLE public.shop_join_codes (
-  business_id uuid PRIMARY KEY REFERENCES public.businesses(id) ON DELETE CASCADE,
-  code text NOT NULL UNIQUE CHECK (code ~ '^[A-HJ-NP-Z2-9]{8}$'),
-  created_by uuid NOT NULL,
-  created_at timestamptz NOT NULL DEFAULT now()
-);
-ALTER TABLE public.shop_join_codes ENABLE ROW LEVEL SECURITY;
-GRANT ALL ON public.shop_join_codes TO service_role;
-
--- 2. Which shops a patient has joined. Patient reads own rows only; shops see patients only via RPC.
-CREATE TABLE public.patient_shop_links (
-  patient_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
-  business_id uuid NOT NULL REFERENCES public.businesses(id) ON DELETE CASCADE,
-  status text NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'left')),
-  consent_at timestamptz NOT NULL,
-  joined_at timestamptz NOT NULL DEFAULT now(),
-  updated_at timestamptz NOT NULL DEFAULT now(),
-  PRIMARY KEY (patient_id, business_id)
-);
-CREATE INDEX patient_shop_links_biz_idx ON public.patient_shop_links (business_id, status);
-ALTER TABLE public.patient_shop_links ENABLE ROW LEVEL SECURITY;
-GRANT SELECT ON public.patient_shop_links TO authenticated;
-GRANT ALL ON public.patient_shop_links TO service_role;
-CREATE POLICY psl_own_read ON public.patient_shop_links FOR SELECT TO authenticated USING (patient_id = auth.uid());
-
--- 3. Pre-orders and their lines. Readable by the patient and by members of that shop only.
-CREATE TABLE public.patient_preorders (
-  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  patient_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
-  business_id uuid NOT NULL REFERENCES public.businesses(id) ON DELETE CASCADE,
-  client_request_id uuid NOT NULL,
-  status text NOT NULL DEFAULT 'requested' CHECK (status IN ('requested', 'ready', 'unavailable', 'collected', 'cancelled')),
-  note text CHECK (length(note) <= 300),
-  shop_reply text CHECK (length(shop_reply) <= 300),
-  created_at timestamptz NOT NULL DEFAULT now(),
-  updated_at timestamptz NOT NULL DEFAULT now(),
-  UNIQUE (patient_id, client_request_id)
-);
-CREATE INDEX patient_preorders_biz_idx ON public.patient_preorders (business_id, created_at DESC);
-CREATE INDEX patient_preorders_patient_idx ON public.patient_preorders (patient_id, created_at DESC);
-CREATE TABLE public.patient_preorder_items (
-  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  preorder_id uuid NOT NULL REFERENCES public.patient_preorders(id) ON DELETE CASCADE,
-  line_no smallint NOT NULL,
-  medicine_name text NOT NULL CHECK (length(btrim(medicine_name)) BETWEEN 1 AND 120),
-  qty integer NOT NULL CHECK (qty BETWEEN 1 AND 1000),
-  UNIQUE (preorder_id, line_no)
-);
-ALTER TABLE public.patient_preorders ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.patient_preorder_items ENABLE ROW LEVEL SECURITY;
-GRANT SELECT ON public.patient_preorders, public.patient_preorder_items TO authenticated;
-GRANT ALL ON public.patient_preorders, public.patient_preorder_items TO service_role;
-CREATE POLICY ppo_read ON public.patient_preorders FOR SELECT TO authenticated
-  USING (patient_id = auth.uid() OR public.is_business_member(business_id));
-CREATE POLICY ppi_read ON public.patient_preorder_items FOR SELECT TO authenticated
-  USING (EXISTS (SELECT 1 FROM public.patient_preorders p WHERE p.id = preorder_id
-    AND (p.patient_id = auth.uid() OR public.is_business_member(p.business_id))));
-
--- Helpers
-CREATE OR REPLACE FUNCTION public.new_join_code() RETURNS text LANGUAGE plpgsql VOLATILE SET search_path = public AS $$
--- 32-letter alphabet (no I, O, 0, 1). Random bytes come from gen_random_uuid() (built in, no pgcrypto);
--- bytes 6 and 8 carry the UUID version/variant bits, so only fully random bytes are used.
-DECLARE alphabet constant text := 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; c text := ''; b bytea := uuid_send(gen_random_uuid());
-  idx constant int[] := ARRAY[0, 1, 2, 3, 4, 5, 10, 11];
-BEGIN
-  FOR i IN 1..8 LOOP c := c || substr(alphabet, (get_byte(b, idx[i]) % 32) + 1, 1); END LOOP;
-  RETURN c;
-END $$;
-REVOKE ALL ON FUNCTION public.new_join_code() FROM PUBLIC;
-
--- Shop owner/admin: get (or first create) the shop's join code.
-CREATE OR REPLACE FUNCTION public.shop_join_code(p_business uuid) RETURNS text
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
-DECLARE v text;
-BEGIN
-  IF auth.uid() IS NULL OR NOT public.is_business_admin(p_business) THEN RAISE EXCEPTION 'not_allowed'; END IF;
-  IF NOT EXISTS (SELECT 1 FROM public.businesses WHERE id = p_business AND kind = 'chemist') THEN RAISE EXCEPTION 'not_chemist'; END IF;
-  SELECT code INTO v FROM public.shop_join_codes WHERE business_id = p_business;
-  IF v IS NOT NULL THEN RETURN v; END IF;
-  LOOP
-    BEGIN
-      v := public.new_join_code();
-      INSERT INTO public.shop_join_codes(business_id, code, created_by) VALUES (p_business, v, auth.uid());
-      EXIT;
-    EXCEPTION WHEN unique_violation THEN
-      SELECT code INTO v FROM public.shop_join_codes WHERE business_id = p_business;
-      IF v IS NOT NULL THEN RETURN v; END IF;
-    END;
-  END LOOP;
-  INSERT INTO public.audit_logs(actor_id, business_id, entity_type, entity_id, action, details)
-  VALUES (auth.uid(), p_business, 'shop_join_code', p_business, 'created', '{}'::jsonb);
-  RETURN v;
-END $$;
-
--- Shop owner/admin: replace the code (old QR stops working; existing patient links stay).
-CREATE OR REPLACE FUNCTION public.rotate_shop_join_code(p_business uuid) RETURNS text
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
-DECLARE v text;
-BEGIN
-  IF auth.uid() IS NULL OR NOT public.is_business_admin(p_business) THEN RAISE EXCEPTION 'not_allowed'; END IF;
-  IF NOT EXISTS (SELECT 1 FROM public.businesses WHERE id = p_business AND kind = 'chemist') THEN RAISE EXCEPTION 'not_chemist'; END IF;
-  LOOP
-    BEGIN
-      v := public.new_join_code();
-      INSERT INTO public.shop_join_codes(business_id, code, created_by) VALUES (p_business, v, auth.uid())
-      ON CONFLICT (business_id) DO UPDATE SET code = EXCLUDED.code, created_by = EXCLUDED.created_by, created_at = now();
-      EXIT;
-    EXCEPTION WHEN unique_violation THEN NULL;
-    END;
-  END LOOP;
-  INSERT INTO public.audit_logs(actor_id, business_id, entity_type, entity_id, action, details)
-  VALUES (auth.uid(), p_business, 'shop_join_code', p_business, 'rotated', '{}'::jsonb);
-  RETURN v;
-END $$;
-
--- Anyone with the printed code may see which shop it belongs to (name only).
-CREATE OR REPLACE FUNCTION public.preview_join_code(p_code text) RETURNS TABLE(business_id uuid, shop_name text)
-LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
-  SELECT b.id, b.legal_name FROM public.shop_join_codes c JOIN public.businesses b ON b.id = c.business_id
-  WHERE c.code = upper(btrim(p_code)) AND b.kind = 'chemist';
-$$;
-
--- Patient: join a shop with its code. Consent lets that shop see name + phone on pre-orders.
-CREATE OR REPLACE FUNCTION public.join_shop(p_code text, p_consent boolean) RETURNS uuid
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
-DECLARE biz uuid;
-BEGIN
-  IF auth.uid() IS NULL THEN RAISE EXCEPTION 'not_signed_in'; END IF;
-  IF p_consent IS NOT TRUE THEN RAISE EXCEPTION 'consent_required'; END IF;
-  SELECT c.business_id INTO biz FROM public.shop_join_codes c JOIN public.businesses b ON b.id = c.business_id
-  WHERE c.code = upper(btrim(p_code)) AND b.kind = 'chemist';
-  IF biz IS NULL THEN RAISE EXCEPTION 'bad_code'; END IF;
-  INSERT INTO public.patient_shop_links(patient_id, business_id, status, consent_at)
-  VALUES (auth.uid(), biz, 'active', now())
-  ON CONFLICT (patient_id, business_id) DO UPDATE SET status = 'active', consent_at = now(), updated_at = now();
-  INSERT INTO public.audit_logs(actor_id, business_id, entity_type, entity_id, action, details)
-  VALUES (auth.uid(), biz, 'patient_shop_link', auth.uid(), 'joined', '{}'::jsonb);
-  RETURN biz;
-END $$;
-
--- Patient: leave a shop. Shop can no longer see the patient's name/phone or receive new pre-orders.
-CREATE OR REPLACE FUNCTION public.leave_shop(p_business uuid) RETURNS void
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
-BEGIN
-  IF auth.uid() IS NULL THEN RAISE EXCEPTION 'not_signed_in'; END IF;
-  UPDATE public.patient_shop_links SET status = 'left', updated_at = now()
-  WHERE patient_id = auth.uid() AND business_id = p_business AND status = 'active';
-  IF NOT FOUND THEN RAISE EXCEPTION 'not_joined'; END IF;
-  UPDATE public.patient_preorders SET status = 'cancelled', updated_at = now()
-  WHERE patient_id = auth.uid() AND business_id = p_business AND status IN ('requested', 'ready');
-  INSERT INTO public.audit_logs(actor_id, business_id, entity_type, entity_id, action, details)
-  VALUES (auth.uid(), p_business, 'patient_shop_link', auth.uid(), 'left', '{}'::jsonb);
-END $$;
-
--- Patient: shops joined (businesses RLS hides shop names from non-members, so names come from here).
-CREATE OR REPLACE FUNCTION public.list_my_shops() RETURNS TABLE(business_id uuid, shop_name text, status text, joined_at timestamptz)
-LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
-  SELECT l.business_id, b.legal_name, l.status, l.joined_at FROM public.patient_shop_links l
-  JOIN public.businesses b ON b.id = l.business_id WHERE l.patient_id = auth.uid()
-  ORDER BY l.status, b.legal_name;
-$$;
-
--- Patient: send a pre-order to a joined shop. Idempotent per client request id.
-CREATE OR REPLACE FUNCTION public.submit_preorder(p_business uuid, p_request uuid, p_note text, p_items jsonb) RETURNS uuid
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
-DECLARE oid uuid; it jsonb; n int := 0; nm text; q numeric;
-BEGIN
-  IF auth.uid() IS NULL THEN RAISE EXCEPTION 'not_signed_in'; END IF;
-  IF p_request IS NULL THEN RAISE EXCEPTION 'bad_request'; END IF;
-  SELECT id INTO oid FROM public.patient_preorders WHERE patient_id = auth.uid() AND client_request_id = p_request;
-  IF oid IS NOT NULL THEN RETURN oid; END IF;
-  IF NOT EXISTS (SELECT 1 FROM public.patient_shop_links WHERE patient_id = auth.uid() AND business_id = p_business AND status = 'active') THEN
-    RAISE EXCEPTION 'not_joined';
-  END IF;
-  IF jsonb_typeof(p_items) <> 'array' OR jsonb_array_length(p_items) NOT BETWEEN 1 AND 20 THEN RAISE EXCEPTION 'bad_items'; END IF;
-  IF length(coalesce(p_note, '')) > 300 THEN RAISE EXCEPTION 'text_too_long'; END IF;
-  IF (SELECT count(*) FROM public.patient_preorders WHERE patient_id = auth.uid() AND business_id = p_business AND status = 'requested') >= 5 THEN
-    RAISE EXCEPTION 'too_many_open';
-  END IF;
-  INSERT INTO public.patient_preorders(patient_id, business_id, client_request_id, note)
-  VALUES (auth.uid(), p_business, p_request, nullif(btrim(coalesce(p_note, '')), '')) RETURNING id INTO oid;
-  FOR it IN SELECT * FROM jsonb_array_elements(p_items) LOOP
-    n := n + 1;
-    nm := btrim(coalesce(it->>'name', ''));
-    BEGIN q := (it->>'qty')::numeric; EXCEPTION WHEN others THEN RAISE EXCEPTION 'bad_items'; END;
-    IF nm = '' OR length(nm) > 120 OR q IS NULL OR q <> trunc(q) OR q < 1 OR q > 1000 THEN RAISE EXCEPTION 'bad_items'; END IF;
-    INSERT INTO public.patient_preorder_items(preorder_id, line_no, medicine_name, qty) VALUES (oid, n, nm, q::int);
-  END LOOP;
-  INSERT INTO public.audit_logs(actor_id, business_id, entity_type, entity_id, action, details)
-  VALUES (auth.uid(), p_business, 'patient_preorder', oid, 'submitted', jsonb_build_object('items', n));
-  RETURN oid;
-END $$;
-
--- Patient: cancel own pre-order while the shop has not completed it.
-CREATE OR REPLACE FUNCTION public.cancel_preorder(p_id uuid) RETURNS void
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
-DECLARE biz uuid;
-BEGIN
-  UPDATE public.patient_preorders SET status = 'cancelled', updated_at = now()
-  WHERE id = p_id AND patient_id = auth.uid() AND status IN ('requested', 'ready') RETURNING business_id INTO biz;
-  IF biz IS NULL THEN RAISE EXCEPTION 'not_allowed'; END IF;
-  INSERT INTO public.audit_logs(actor_id, business_id, entity_type, entity_id, action, details)
-  VALUES (auth.uid(), biz, 'patient_preorder', p_id, 'cancelled', '{}'::jsonb);
-END $$;
-
--- Shop member: move a pre-order forward. requested -> ready|unavailable, ready -> collected|unavailable.
-CREATE OR REPLACE FUNCTION public.respond_preorder(p_id uuid, p_status text, p_reply text) RETURNS void
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
-DECLARE r public.patient_preorders;
-BEGIN
-  SELECT * INTO r FROM public.patient_preorders WHERE id = p_id FOR UPDATE;
-  IF r.id IS NULL OR auth.uid() IS NULL OR NOT public.is_business_member(r.business_id) THEN RAISE EXCEPTION 'not_allowed'; END IF;
-  IF NOT ((r.status = 'requested' AND p_status IN ('ready', 'unavailable'))
-       OR (r.status = 'ready' AND p_status IN ('collected', 'unavailable'))) THEN
-    RAISE EXCEPTION 'bad_status';
-  END IF;
-  IF length(coalesce(p_reply, '')) > 300 THEN RAISE EXCEPTION 'text_too_long'; END IF;
-  UPDATE public.patient_preorders SET status = p_status,
-    shop_reply = coalesce(nullif(btrim(coalesce(p_reply, '')), ''), shop_reply), updated_at = now()
-  WHERE id = p_id;
-  INSERT INTO public.audit_logs(actor_id, business_id, entity_type, entity_id, action, details)
-  VALUES (auth.uid(), r.business_id, 'patient_preorder', p_id, p_status, '{}'::jsonb);
-END $$;
-
--- Shop member: pre-orders for the shop. Patient name/phone shown only while the patient is still joined.
-CREATE OR REPLACE FUNCTION public.list_shop_preorders(p_business uuid)
-RETURNS TABLE(id uuid, status text, note text, shop_reply text, created_at timestamptz, updated_at timestamptz,
-  patient_name text, patient_phone text, items jsonb)
-LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = public AS $$
-BEGIN
-  IF auth.uid() IS NULL OR NOT public.is_business_member(p_business) THEN RAISE EXCEPTION 'not_allowed'; END IF;
-  RETURN QUERY
-  SELECT o.id, o.status, o.note, o.shop_reply, o.created_at, o.updated_at,
-    CASE WHEN l.status = 'active' THEN coalesce(pr.full_name, '') END,
-    CASE WHEN l.status = 'active' THEN pr.phone END,
-    coalesce((SELECT jsonb_agg(jsonb_build_object('name', i.medicine_name, 'qty', i.qty) ORDER BY i.line_no)
-      FROM public.patient_preorder_items i WHERE i.preorder_id = o.id), '[]'::jsonb)
-  FROM public.patient_preorders o
-  LEFT JOIN public.patient_shop_links l ON l.patient_id = o.patient_id AND l.business_id = o.business_id
-  LEFT JOIN public.profiles pr ON pr.user_id = o.patient_id
-  WHERE o.business_id = p_business
-  ORDER BY (o.status IN ('requested', 'ready')) DESC, o.created_at DESC
-  LIMIT 200;
-END $$;
-
--- Patient: own pre-orders with shop names.
-CREATE OR REPLACE FUNCTION public.list_my_preorders()
-RETURNS TABLE(id uuid, business_id uuid, shop_name text, status text, note text, shop_reply text,
-  created_at timestamptz, updated_at timestamptz, items jsonb)
-LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
-  SELECT o.id, o.business_id, b.legal_name, o.status, o.note, o.shop_reply, o.created_at, o.updated_at,
-    coalesce((SELECT jsonb_agg(jsonb_build_object('name', i.medicine_name, 'qty', i.qty) ORDER BY i.line_no)
-      FROM public.patient_preorder_items i WHERE i.preorder_id = o.id), '[]'::jsonb)
-  FROM public.patient_preorders o JOIN public.businesses b ON b.id = o.business_id
-  WHERE o.patient_id = auth.uid()
-  ORDER BY o.created_at DESC
-  LIMIT 100;
-$$;
-
-REVOKE ALL ON FUNCTION public.shop_join_code(uuid), public.rotate_shop_join_code(uuid), public.preview_join_code(text),
-  public.join_shop(text, boolean), public.leave_shop(uuid), public.list_my_shops(),
-  public.submit_preorder(uuid, uuid, text, jsonb), public.cancel_preorder(uuid),
-  public.respond_preorder(uuid, text, text), public.list_shop_preorders(uuid), public.list_my_preorders() FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION public.shop_join_code(uuid), public.rotate_shop_join_code(uuid),
-  public.join_shop(text, boolean), public.leave_shop(uuid), public.list_my_shops(),
-  public.submit_preorder(uuid, uuid, text, jsonb), public.cancel_preorder(uuid),
-  public.respond_preorder(uuid, text, text), public.list_shop_preorders(uuid), public.list_my_preorders() TO authenticated;
-GRANT EXECUTE ON FUNCTION public.preview_join_code(text) TO anon, authenticated;
-
-$rxf_dry_1$;
-  -- ===== migration 20261029152057_patient_record_shares.sql =====
-  EXECUTE $rxf_dry_2$
--- Time-limited, patient-controlled sharing of one vault record with a joined chemist shop (issue #10).
--- Builds on patient_shop_links (20261029130000). Adds new objects only.
--- A share works only while: not revoked, not expired, and the patient is still joined to that shop.
--- Access model: a shop member can read the file from storage ONLY within 2 minutes after they personally
--- called open_shared_record (which checks the share, counts the view and writes audit_logs). So every
--- file access is preceded by an audited open by that same person.
--- Note: a signed URL already issued (the app uses 60 seconds) stays usable until it expires, even if the
--- patient revokes the share in that window. Storage cannot cancel an issued signed URL.
-
-CREATE TABLE public.patient_record_shares (
-  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  record_id uuid NOT NULL REFERENCES public.patient_records(id) ON DELETE CASCADE,
-  patient_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
-  business_id uuid NOT NULL REFERENCES public.businesses(id) ON DELETE CASCADE,
-  expires_at timestamptz NOT NULL,
-  revoked_at timestamptz,
-  view_count integer NOT NULL DEFAULT 0,
-  last_viewed_at timestamptz,
-  created_at timestamptz NOT NULL DEFAULT now()
-);
-CREATE INDEX patient_record_shares_biz_idx ON public.patient_record_shares (business_id, expires_at DESC);
-CREATE INDEX patient_record_shares_rec_idx ON public.patient_record_shares (record_id);
-ALTER TABLE public.patient_record_shares ENABLE ROW LEVEL SECURITY;
-GRANT ALL ON public.patient_record_shares TO service_role;
--- No direct client access: patients and shops use the RPCs below.
-
--- One row per audited open. Grants the opener a 2-minute storage read window for that share's file.
-CREATE TABLE public.patient_record_share_opens (
-  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-  share_id uuid NOT NULL REFERENCES public.patient_record_shares(id) ON DELETE CASCADE,
-  viewer_id uuid NOT NULL,
-  opened_at timestamptz NOT NULL DEFAULT now()
-);
-CREATE INDEX patient_record_share_opens_idx ON public.patient_record_share_opens (share_id, viewer_id, opened_at DESC);
-ALTER TABLE public.patient_record_share_opens ENABLE ROW LEVEL SECURITY;
-GRANT ALL ON public.patient_record_share_opens TO service_role;
--- No client access.
-
--- True while a share is usable by the given shop.
-CREATE OR REPLACE FUNCTION public.share_is_live(s public.patient_record_shares) RETURNS boolean
-LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
-  SELECT s.revoked_at IS NULL AND s.expires_at > now() AND EXISTS (
-    SELECT 1 FROM public.patient_shop_links l
-    WHERE l.patient_id = s.patient_id AND l.business_id = s.business_id AND l.status = 'active');
-$$;
-REVOKE ALL ON FUNCTION public.share_is_live(public.patient_record_shares) FROM PUBLIC;
-
--- Storage check: may the caller read this patient-vault object? Only if the share is live, they are a member
--- of the shop it is shared with, AND they themselves opened it through open_shared_record in the last 2 minutes.
-CREATE OR REPLACE FUNCTION public.can_read_shared_vault_object(p_name text) RETURNS boolean
-LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
-  SELECT auth.uid() IS NOT NULL AND EXISTS (
-    SELECT 1 FROM public.patient_record_shares s
-    JOIN public.patient_records r ON r.id = s.record_id
-    JOIN public.patient_record_share_opens o ON o.share_id = s.id
-    WHERE r.file_path = p_name AND r.user_id = s.patient_id
-      AND o.viewer_id = auth.uid() AND o.opened_at > now() - interval '2 minutes'
-      AND public.share_is_live(s) AND public.is_business_member(s.business_id));
-$$;
-REVOKE ALL ON FUNCTION public.can_read_shared_vault_object(text) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION public.can_read_shared_vault_object(text) TO authenticated;
-
--- Additional read policy; the patient's own vault_own_* policies are unchanged.
-CREATE POLICY vault_shared_read ON storage.objects FOR SELECT TO authenticated
-  USING (bucket_id = 'patient-vault' AND public.can_read_shared_vault_object(name));
-
--- Patient: share own record with a joined shop for 1, 3 or 7 days. Replaces any live share of the same record to that shop.
-CREATE OR REPLACE FUNCTION public.share_record(p_record uuid, p_business uuid, p_days integer, p_consent boolean) RETURNS uuid
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
-DECLARE sid uuid;
-BEGIN
-  IF auth.uid() IS NULL THEN RAISE EXCEPTION 'not_signed_in'; END IF;
-  IF p_consent IS NOT TRUE THEN RAISE EXCEPTION 'consent_required'; END IF;
-  IF p_days NOT IN (1, 3, 7) THEN RAISE EXCEPTION 'bad_days'; END IF;
-  IF NOT EXISTS (SELECT 1 FROM public.patient_records WHERE id = p_record AND user_id = auth.uid()) THEN RAISE EXCEPTION 'not_allowed'; END IF;
-  IF NOT EXISTS (SELECT 1 FROM public.patient_shop_links WHERE patient_id = auth.uid() AND business_id = p_business AND status = 'active') THEN
-    RAISE EXCEPTION 'not_joined';
-  END IF;
-  UPDATE public.patient_record_shares SET revoked_at = now()
-  WHERE record_id = p_record AND business_id = p_business AND revoked_at IS NULL AND expires_at > now();
-  INSERT INTO public.patient_record_shares(record_id, patient_id, business_id, expires_at)
-  VALUES (p_record, auth.uid(), p_business, now() + make_interval(days => p_days)) RETURNING id INTO sid;
-  INSERT INTO public.audit_logs(actor_id, business_id, entity_type, entity_id, action, details)
-  VALUES (auth.uid(), p_business, 'patient_record_share', sid, 'shared', jsonb_build_object('days', p_days));
-  RETURN sid;
-END $$;
-
--- Patient: stop sharing now.
-CREATE OR REPLACE FUNCTION public.revoke_record_share(p_share uuid) RETURNS void
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
-DECLARE biz uuid;
-BEGIN
-  UPDATE public.patient_record_shares SET revoked_at = now()
-  WHERE id = p_share AND patient_id = auth.uid() AND revoked_at IS NULL RETURNING business_id INTO biz;
-  IF biz IS NULL THEN RAISE EXCEPTION 'not_allowed'; END IF;
-  INSERT INTO public.audit_logs(actor_id, business_id, entity_type, entity_id, action, details)
-  VALUES (auth.uid(), biz, 'patient_record_share', p_share, 'revoked', '{}'::jsonb);
-END $$;
-
--- Patient: own shares (live and recent), with shop names and view counts.
-CREATE OR REPLACE FUNCTION public.list_my_record_shares()
-RETURNS TABLE(id uuid, record_id uuid, business_id uuid, shop_name text, expires_at timestamptz, live boolean,
-  view_count integer, last_viewed_at timestamptz, created_at timestamptz)
-LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
-  SELECT s.id, s.record_id, s.business_id, b.legal_name, s.expires_at, public.share_is_live(s), s.view_count, s.last_viewed_at, s.created_at
-  FROM public.patient_record_shares s JOIN public.businesses b ON b.id = s.business_id
-  WHERE s.patient_id = auth.uid() AND s.created_at > now() - interval '30 days'
-  ORDER BY s.created_at DESC;
-$$;
-
--- Shop member: records currently shared with the shop (live shares only).
-CREATE OR REPLACE FUNCTION public.list_shop_shared_records(p_business uuid)
-RETURNS TABLE(share_id uuid, title text, kind text, record_date date, patient_name text, expires_at timestamptz, view_count integer)
-LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = public AS $$
-BEGIN
-  IF auth.uid() IS NULL OR NOT public.is_business_member(p_business) THEN RAISE EXCEPTION 'not_allowed'; END IF;
-  RETURN QUERY
-  SELECT s.id, r.title, r.kind, r.record_date, coalesce(pr.full_name, ''), s.expires_at, s.view_count
-  FROM public.patient_record_shares s
-  JOIN public.patient_records r ON r.id = s.record_id
-  LEFT JOIN public.profiles pr ON pr.user_id = s.patient_id
-  WHERE s.business_id = p_business AND public.share_is_live(s)
-  ORDER BY s.created_at DESC;
-END $$;
-
--- Shop member: open a live share. Records the view (count + audit + 2-minute read window for this person)
--- and returns the storage path; the app then creates a 60-second signed URL.
-CREATE OR REPLACE FUNCTION public.open_shared_record(p_share uuid) RETURNS text
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
-DECLARE s public.patient_record_shares; path text;
-BEGIN
-  SELECT * INTO s FROM public.patient_record_shares WHERE id = p_share FOR UPDATE;
-  IF s.id IS NULL OR auth.uid() IS NULL OR NOT public.is_business_member(s.business_id) THEN RAISE EXCEPTION 'not_allowed'; END IF;
-  IF NOT public.share_is_live(s) THEN RAISE EXCEPTION 'share_ended'; END IF;
-  SELECT file_path INTO path FROM public.patient_records WHERE id = s.record_id;
-  UPDATE public.patient_record_shares SET view_count = view_count + 1, last_viewed_at = now() WHERE id = p_share;
-  INSERT INTO public.patient_record_share_opens(share_id, viewer_id) VALUES (p_share, auth.uid());
-  INSERT INTO public.audit_logs(actor_id, business_id, entity_type, entity_id, action, details)
-  VALUES (auth.uid(), s.business_id, 'patient_record_share', p_share, 'viewed', '{}'::jsonb);
-  RETURN path;
-END $$;
-
--- Leaving a shop ends every share with it.
-CREATE OR REPLACE FUNCTION public.revoke_shares_on_leave() RETURNS trigger
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
-BEGIN
-  IF NEW.status = 'left' AND OLD.status = 'active' THEN
-    UPDATE public.patient_record_shares SET revoked_at = now()
-    WHERE patient_id = NEW.patient_id AND business_id = NEW.business_id AND revoked_at IS NULL;
-  END IF;
-  RETURN NEW;
-END $$;
-CREATE TRIGGER patient_shop_links_revoke_shares AFTER UPDATE OF status ON public.patient_shop_links
-  FOR EACH ROW EXECUTE FUNCTION public.revoke_shares_on_leave();
-
-REVOKE ALL ON FUNCTION public.share_record(uuid, uuid, integer, boolean), public.revoke_record_share(uuid),
-  public.list_my_record_shares(), public.list_shop_shared_records(uuid), public.open_shared_record(uuid),
-  public.revoke_shares_on_leave() FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION public.share_record(uuid, uuid, integer, boolean), public.revoke_record_share(uuid),
-  public.list_my_record_shares(), public.list_shop_shared_records(uuid), public.open_shared_record(uuid) TO authenticated;
-
-$rxf_dry_2$;
-  -- ===== migration 20261029152132_care_listings.sql =====
-  EXECUTE $rxf_dry_3$
--- Labs and emergency services directory, maintained by named directory editors (issue #10, Claude-owned module).
--- New objects only. Public can read active listings; only directory editors can write, through audited RPCs.
--- "Verified" means an editor confirmed the listing (for example by phone) and recorded a note; the app shows
--- verifications older than 365 days as "needs recheck".
-
--- Directory editors are added by the project owner in the Supabase dashboard / SQL editor
--- (service role). There is deliberately no RPC to add editors.
-CREATE TABLE public.directory_editors (
-  user_id uuid PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
-  added_at timestamptz NOT NULL DEFAULT now()
-);
-ALTER TABLE public.directory_editors ENABLE ROW LEVEL SECURITY;
-GRANT ALL ON public.directory_editors TO service_role;
-
-CREATE OR REPLACE FUNCTION public.am_directory_editor() RETURNS boolean
-LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
-  SELECT auth.uid() IS NOT NULL AND EXISTS (SELECT 1 FROM public.directory_editors WHERE user_id = auth.uid());
-$$;
-
-CREATE TABLE public.care_listings (
-  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  kind text NOT NULL CHECK (kind IN ('lab', 'emergency', 'ambulance', 'blood_bank', 'pharmacy_24x7')),
-  name text NOT NULL CHECK (length(name) BETWEEN 2 AND 120),
-  district text NOT NULL CHECK (length(district) BETWEEN 1 AND 80),
-  town text NOT NULL CHECK (length(town) BETWEEN 1 AND 80),
-  address text CHECK (length(address) <= 300),
-  phone text CHECK (phone ~ '^\+?[0-9 \-]{3,20}$'),
-  open_24x7 boolean NOT NULL DEFAULT false,
-  home_collection boolean NOT NULL DEFAULT false,
-  services text CHECK (length(services) <= 500),
-  timings text CHECK (length(timings) <= 200),
-  verification_status text NOT NULL DEFAULT 'unverified' CHECK (verification_status IN ('unverified', 'verified')),
-  verified_at timestamptz,
-  verified_by uuid,
-  verified_note text CHECK (length(verified_note) <= 300),
-  active boolean NOT NULL DEFAULT true,
-  created_by uuid NOT NULL,
-  created_at timestamptz NOT NULL DEFAULT now(),
-  updated_at timestamptz NOT NULL DEFAULT now(),
-  CHECK (verification_status = 'unverified' OR (verified_at IS NOT NULL AND verified_by IS NOT NULL AND verified_note IS NOT NULL))
-);
-CREATE INDEX care_listings_kind_idx ON public.care_listings (kind, district, name) WHERE active;
-ALTER TABLE public.care_listings ENABLE ROW LEVEL SECURITY;
-GRANT SELECT ON public.care_listings TO anon, authenticated;
-GRANT ALL ON public.care_listings TO service_role;
-CREATE POLICY care_listings_public_read ON public.care_listings FOR SELECT TO anon, authenticated
-  USING (active OR public.am_directory_editor());
-
--- Editor: add (p_id null) or edit a listing. Any edit of name/phone/address resets verification.
-CREATE OR REPLACE FUNCTION public.save_care_listing(p_id uuid, p_kind text, p_name text, p_district text, p_town text,
-  p_address text, p_phone text, p_open_24x7 boolean, p_home_collection boolean, p_services text, p_timings text) RETURNS uuid
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
-DECLARE r public.care_listings; lid uuid; reset_verify boolean := false;
-  nm text := btrim(coalesce(p_name, '')); ds text := btrim(coalesce(p_district, '')); tw text := btrim(coalesce(p_town, ''));
-  ad text := nullif(btrim(coalesce(p_address, '')), ''); ph text := nullif(btrim(coalesce(p_phone, '')), '');
-BEGIN
-  IF NOT public.am_directory_editor() THEN RAISE EXCEPTION 'not_allowed'; END IF;
-  IF p_kind NOT IN ('lab', 'emergency', 'ambulance', 'blood_bank', 'pharmacy_24x7') THEN RAISE EXCEPTION 'bad_kind'; END IF;
-  IF length(nm) NOT BETWEEN 2 AND 120 OR length(ds) NOT BETWEEN 1 AND 80 OR length(tw) NOT BETWEEN 1 AND 80 THEN RAISE EXCEPTION 'bad_name'; END IF;
-  IF ph IS NOT NULL AND ph !~ '^\+?[0-9 \-]{3,20}$' THEN RAISE EXCEPTION 'bad_phone'; END IF;
-  IF length(coalesce(ad, '')) > 300 OR length(coalesce(p_services, '')) > 500 OR length(coalesce(p_timings, '')) > 200 THEN RAISE EXCEPTION 'text_too_long'; END IF;
-  IF p_id IS NULL THEN
-    INSERT INTO public.care_listings(kind, name, district, town, address, phone, open_24x7, home_collection, services, timings, created_by)
-    VALUES (p_kind, nm, ds, tw, ad, ph, coalesce(p_open_24x7, false), coalesce(p_home_collection, false),
-      nullif(btrim(coalesce(p_services, '')), ''), nullif(btrim(coalesce(p_timings, '')), ''), auth.uid())
-    RETURNING id INTO lid;
-    INSERT INTO public.audit_logs(actor_id, entity_type, entity_id, action, details)
-    VALUES (auth.uid(), 'care_listing', lid, 'created', jsonb_build_object('kind', p_kind));
-    RETURN lid;
-  END IF;
-  SELECT * INTO r FROM public.care_listings WHERE id = p_id FOR UPDATE;
-  IF r.id IS NULL THEN RAISE EXCEPTION 'not_found'; END IF;
-  reset_verify := r.name IS DISTINCT FROM nm OR r.phone IS DISTINCT FROM ph OR r.address IS DISTINCT FROM ad
-    OR r.town IS DISTINCT FROM tw OR r.district IS DISTINCT FROM ds OR r.kind IS DISTINCT FROM p_kind;
-  UPDATE public.care_listings SET kind = p_kind, name = nm, district = ds, town = tw, address = ad, phone = ph,
-    open_24x7 = coalesce(p_open_24x7, false), home_collection = coalesce(p_home_collection, false),
-    services = nullif(btrim(coalesce(p_services, '')), ''), timings = nullif(btrim(coalesce(p_timings, '')), ''),
-    verification_status = CASE WHEN reset_verify THEN 'unverified' ELSE verification_status END,
-    verified_at = CASE WHEN reset_verify THEN NULL ELSE verified_at END,
-    verified_by = CASE WHEN reset_verify THEN NULL ELSE verified_by END,
-    verified_note = CASE WHEN reset_verify THEN NULL ELSE verified_note END,
-    updated_at = now()
-  WHERE id = p_id;
-  INSERT INTO public.audit_logs(actor_id, entity_type, entity_id, action, details)
-  VALUES (auth.uid(), 'care_listing', p_id, 'updated', jsonb_build_object('verification_reset', reset_verify));
-  RETURN p_id;
-END $$;
-
--- Editor: mark verified (note required, e.g. "Called 29 Oct, confirmed 24x7 and phone") or back to unverified.
-CREATE OR REPLACE FUNCTION public.set_care_listing_verified(p_id uuid, p_verified boolean, p_note text) RETURNS void
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
-DECLARE note text := btrim(coalesce(p_note, ''));
-BEGIN
-  IF NOT public.am_directory_editor() THEN RAISE EXCEPTION 'not_allowed'; END IF;
-  IF p_verified AND length(note) NOT BETWEEN 5 AND 300 THEN RAISE EXCEPTION 'note_required'; END IF;
-  UPDATE public.care_listings SET
-    verification_status = CASE WHEN p_verified THEN 'verified' ELSE 'unverified' END,
-    verified_at = CASE WHEN p_verified THEN now() END,
-    verified_by = CASE WHEN p_verified THEN auth.uid() END,
-    verified_note = CASE WHEN p_verified THEN note END,
-    updated_at = now()
-  WHERE id = p_id;
-  IF NOT FOUND THEN RAISE EXCEPTION 'not_found'; END IF;
-  INSERT INTO public.audit_logs(actor_id, entity_type, entity_id, action, details)
-  VALUES (auth.uid(), 'care_listing', p_id, CASE WHEN p_verified THEN 'verified' ELSE 'unverified' END, '{}'::jsonb);
-END $$;
-
--- Editor: hide or show a listing (listings are never deleted, so history stays).
-CREATE OR REPLACE FUNCTION public.set_care_listing_active(p_id uuid, p_active boolean) RETURNS void
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
-BEGIN
-  IF NOT public.am_directory_editor() THEN RAISE EXCEPTION 'not_allowed'; END IF;
-  UPDATE public.care_listings SET active = p_active, updated_at = now() WHERE id = p_id;
-  IF NOT FOUND THEN RAISE EXCEPTION 'not_found'; END IF;
-  INSERT INTO public.audit_logs(actor_id, entity_type, entity_id, action, details)
-  VALUES (auth.uid(), 'care_listing', p_id, CASE WHEN p_active THEN 'shown' ELSE 'hidden' END, '{}'::jsonb);
-END $$;
-
-REVOKE ALL ON FUNCTION public.am_directory_editor(),
-  public.save_care_listing(uuid, text, text, text, text, text, text, boolean, boolean, text, text),
-  public.set_care_listing_verified(uuid, boolean, text), public.set_care_listing_active(uuid, boolean) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION public.am_directory_editor() TO anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.save_care_listing(uuid, text, text, text, text, text, text, boolean, boolean, text, text),
-  public.set_care_listing_verified(uuid, boolean, text), public.set_care_listing_active(uuid, boolean) TO authenticated;
-
-$rxf_dry_3$;
-  -- ===== migration 20261029152419_patient_module_grants.sql =====
-  EXECUTE $rxf_dry_4$
--- Tighten grants on the patient/directory objects to exactly what the reviewed design intended (issue #10).
--- Supabase default privileges auto-grant ALL on new tables and EXECUTE on new functions to anon and authenticated;
--- the three previous migrations relied on RLS + in-function auth checks, which held, but the privileges were wider
--- than designed. This migration only REVOKES and re-grants the intended minimum. It adds no access.
-
--- Tables: remove everything from anon/authenticated, then grant back only what the app uses.
-REVOKE ALL ON public.shop_join_codes, public.patient_shop_links, public.patient_preorders, public.patient_preorder_items,
-  public.patient_record_shares, public.patient_record_share_opens, public.directory_editors, public.care_listings
-  FROM anon, authenticated;
-GRANT SELECT ON public.patient_shop_links, public.patient_preorders, public.patient_preorder_items TO authenticated;
-GRANT SELECT ON public.care_listings TO anon, authenticated;
--- shop_join_codes, patient_record_shares, patient_record_share_opens, directory_editors: RPC-only, no client grants.
-
--- Sequence behind patient_record_share_opens.id: only used inside SECURITY DEFINER functions.
-REVOKE ALL ON SEQUENCE public.patient_record_share_opens_id_seq FROM anon, authenticated;
-
--- Functions: internal helpers callable by nobody from the API.
-REVOKE EXECUTE ON FUNCTION public.new_join_code(), public.share_is_live(public.patient_record_shares),
-  public.revoke_shares_on_leave() FROM PUBLIC, anon, authenticated;
-
--- Signed-in only (each also checks auth.uid() itself).
-REVOKE EXECUTE ON FUNCTION public.shop_join_code(uuid), public.rotate_shop_join_code(uuid),
-  public.join_shop(text, boolean), public.leave_shop(uuid), public.list_my_shops(),
-  public.submit_preorder(uuid, uuid, text, jsonb), public.cancel_preorder(uuid),
-  public.respond_preorder(uuid, text, text), public.list_shop_preorders(uuid), public.list_my_preorders(),
-  public.share_record(uuid, uuid, integer, boolean), public.revoke_record_share(uuid),
-  public.list_my_record_shares(), public.list_shop_shared_records(uuid), public.open_shared_record(uuid),
-  public.can_read_shared_vault_object(text),
-  public.save_care_listing(uuid, text, text, text, text, text, text, boolean, boolean, text, text),
-  public.set_care_listing_verified(uuid, boolean, text), public.set_care_listing_active(uuid, boolean)
-  FROM PUBLIC, anon;
-GRANT EXECUTE ON FUNCTION public.shop_join_code(uuid), public.rotate_shop_join_code(uuid),
-  public.join_shop(text, boolean), public.leave_shop(uuid), public.list_my_shops(),
-  public.submit_preorder(uuid, uuid, text, jsonb), public.cancel_preorder(uuid),
-  public.respond_preorder(uuid, text, text), public.list_shop_preorders(uuid), public.list_my_preorders(),
-  public.share_record(uuid, uuid, integer, boolean), public.revoke_record_share(uuid),
-  public.list_my_record_shares(), public.list_shop_shared_records(uuid), public.open_shared_record(uuid),
-  public.can_read_shared_vault_object(text),
-  public.save_care_listing(uuid, text, text, text, text, text, text, boolean, boolean, text, text),
-  public.set_care_listing_verified(uuid, boolean, text), public.set_care_listing_active(uuid, boolean)
-  TO authenticated;
-
--- Public by design: shop name for a printed code, and "am I a directory editor" (false for visitors).
-GRANT EXECUTE ON FUNCTION public.preview_join_code(text), public.am_directory_editor() TO anon, authenticated;
-
-$rxf_dry_4$;
   -- ===== tests 10_patient_qr_preorders.sql =====
-  EXECUTE $rxf_dry_5$
+  EXECUTE $rxf_dry_1$
 -- Access tests for patient QR join + pre-orders. Synthetic users only; runs on a throwaway local DB.
 -- O = chemist A owner, S = chemist A staff, O2 = chemist B owner, DO = distributor owner,
 -- P / P2 = patients.
@@ -791,9 +172,9 @@ select t.ok('audit log contains no medicine names or notes',
 
 reset role;
 
-$rxf_dry_5$;
+$rxf_dry_1$;
   -- ===== tests 20_patient_record_shares.sql =====
-  EXECUTE $rxf_dry_6$
+  EXECUTE $rxf_dry_2$
 -- Access tests for time-limited vault record sharing. Synthetic users only; local throwaway DB.
 -- O = shop A owner, S = shop A staff, O2 = shop B owner, P = patient (joined A and B), P2 = other patient.
 insert into auth.users(id, email) values
@@ -929,9 +310,9 @@ select t.ok('audit log has no record titles', not exists (select 1 from public.a
 
 reset role;
 
-$rxf_dry_6$;
+$rxf_dry_2$;
   -- ===== tests 30_care_listings.sql =====
-  EXECUTE $rxf_dry_7$
+  EXECUTE $rxf_dry_3$
 -- Access tests for the labs/emergency directory. Synthetic users only; local throwaway DB.
 -- E = directory editor, U = ordinary signed-in user (also a shop owner), anon = visitor.
 insert into auth.users(id, email) values
@@ -987,9 +368,9 @@ select t.ok('audit log records create, verify, update and hide', (select count(*
 
 reset role;
 
-$rxf_dry_7$;
+$rxf_dry_3$;
   -- ===== tests 40_patient_module_grants.sql =====
-  EXECUTE $rxf_dry_8$
+  EXECUTE $rxf_dry_4$
 -- Privilege tests: with Supabase default privileges in place, the new objects expose only the intended grants.
 select t.ok('anon cannot execute any signed-in-only patient/directory RPC',
   not exists (select 1 from unnest(array['shop_join_code(uuid)','rotate_shop_join_code(uuid)','join_shop(text,boolean)','leave_shop(uuid)','list_my_shops()',
@@ -1022,9 +403,448 @@ select t.ok('signed-in users only have SELECT on the readable new tables (no ins
 
 reset role;
 
+$rxf_dry_4$;
+  -- ===== tests 50_core_grants.sql =====
+  EXECUTE $rxf_dry_5$
+-- Platform-wide privilege rules (20261030100000_core_grants_hardening). Written as general rules over every
+-- public table and function, so a future migration that reintroduces wide grants fails here too.
+
+-- Commands each role may run on each table according to its RLS policies (ALL = every command).
+create temp view t_policy_cmds as
+  select p.tablename::text tbl, r.role, c.cmd
+  from pg_policies p
+  cross join lateral unnest(p.roles) r(role)
+  cross join lateral unnest(case p.cmd when 'ALL' then array['SELECT','INSERT','UPDATE','DELETE'] else array[p.cmd] end) c(cmd)
+  where p.schemaname = 'public';
+
+select t.ok('anon may only SELECT, and only on the public-read tables',
+  not exists (select 1 from information_schema.role_table_grants g where g.table_schema = 'public' and g.grantee = 'anon'
+    and not (g.privilege_type = 'SELECT' and g.table_name in ('care_listings','care_profiles','edu_videos','telangana_healthcare_directory'))));
+select t.ok('anon and signed-in users never hold TRUNCATE, REFERENCES or TRIGGER on public tables',
+  not exists (select 1 from information_schema.role_table_grants g where g.table_schema = 'public' and g.grantee in ('anon','authenticated')
+    and g.privilege_type in ('TRUNCATE','REFERENCES','TRIGGER')));
+select t.ok('every table privilege of anon/authenticated is backed by an RLS policy for that command',
+  not exists (select 1 from information_schema.role_table_grants g where g.table_schema = 'public' and g.grantee in ('anon','authenticated')
+    and not exists (select 1 from t_policy_cmds pc where pc.tbl = g.table_name and pc.cmd = g.privilege_type and pc.role in (g.grantee, 'public'))));
+select t.ok('server-only WhatsApp tables are closed to anon and signed-in users',
+  not exists (select 1 from unnest(array['wa_contacts','wa_events','wa_outbound','whatsapp_inbox','whatsapp_status','whatsapp_webhook_queue']) tb
+    cross join unnest(array['anon','authenticated']) r
+    where has_table_privilege(r, 'public.' || tb, 'SELECT') or has_table_privilege(r, 'public.' || tb, 'INSERT')
+       or has_table_privilege(r, 'public.' || tb, 'UPDATE') or has_table_privilege(r, 'public.' || tb, 'DELETE')));
+select t.ok('anon can execute only preview_join_code and am_directory_editor',
+  not exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+    where n.nspname = 'public' and has_function_privilege('anon', p.oid, 'EXECUTE')
+      and p.proname not in ('preview_join_code','am_directory_editor')));
+select t.ok('no trigger function is executable by anon or signed-in users',
+  not exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+    where n.nspname = 'public' and p.prorettype = 'trigger'::regtype
+      and (has_function_privilege('anon', p.oid, 'EXECUTE') or has_function_privilege('authenticated', p.oid, 'EXECUTE'))));
+select t.ok('signed-in users keep the RPCs and the helpers RLS policies call',
+  (select bool_and(has_function_privilege('authenticated', f, 'EXECUTE')) from unnest(array[
+    'public.is_business_member(uuid)','public.is_business_admin(uuid)','public.is_active_trade_link(uuid,uuid)',
+    'public.can_access_prescription(uuid)','public.can_publish_videos()','public.create_my_workspace(text,text)',
+    'public.submit_order(uuid,uuid,uuid,text,jsonb)','public.respond_order(uuid,boolean,jsonb)',
+    'public.record_bill(uuid,text,numeric,numeric,text)','public.record_payment(uuid,uuid,numeric,date,text,text,text)',
+    'public.record_stock_movement(uuid,text,numeric,numeric,text,text,date)','public.import_distributor_stock(uuid,text,text,jsonb)']) f));
+select t.ok('signed-in users can still use the tables the app writes directly',
+  has_table_privilege('authenticated', 'public.shop_stock_entries', 'INSERT') and has_table_privilege('authenticated', 'public.shop_stock_entries', 'UPDATE')
+  and has_table_privilege('authenticated', 'public.patient_medicines', 'DELETE') and has_table_privilege('authenticated', 'public.patient_records', 'INSERT')
+  and has_table_privilege('authenticated', 'public.profiles', 'UPDATE') and has_table_privilege('authenticated', 'public.edu_videos', 'UPDATE')
+  and has_table_privilege('authenticated', 'public.care_profiles', 'INSERT') and has_table_privilege('authenticated', 'public.shortage_items', 'UPDATE')
+  and has_table_privilege('authenticated', 'public.stock_checks', 'INSERT'));
+select t.ok('append-only ledgers cannot be changed directly by signed-in users',
+  not has_table_privilege('authenticated', 'public.party_payments', 'UPDATE') and not has_table_privilege('authenticated', 'public.party_payments', 'DELETE')
+  and not has_table_privilege('authenticated', 'public.stock_movements', 'INSERT') and not has_table_privilege('authenticated', 'public.bills', 'UPDATE')
+  and not has_table_privilege('authenticated', 'public.audit_logs', 'INSERT'));
+
+-- Behaviour, not just catalog: a visitor's write is refused by privileges before RLS is even consulted.
+select t.as_user(null);
+select t.ok('visitor cannot insert into the hospital directory', t.fails($q$insert into public.telangana_healthcare_directory default values$q$, 'permission denied'));
+select t.ok('visitor cannot read orders', t.fails($q$select 1 from public.orders$q$, 'permission denied'));
+select t.ok('visitor cannot call is_business_member', t.fails($q$select public.is_business_member(gen_random_uuid())$q$, 'permission denied'));
+reset role;
+
+reset role;
+
+$rxf_dry_5$;
+  -- ===== tests 60_order_fulfilment.sql =====
+  EXECUTE $rxf_dry_6$
+-- End-to-end chemist <-> distributor flow (issue #11 acceptance): chemist orders 10, distributor confirms 7,
+-- prices it, bills it; chemist receives it. Bill, stock and ledger must all reflect 7. Synthetic data only.
+-- CO = chemist owner, CS = chemist staff, DO = distributor owner, XO = other chemist owner, XD = other distributor.
+insert into auth.users(id, email) values
+  ('00000000-0000-0000-0000-0000000006c1', 'e2e-chem-owner@example.test'),
+  ('00000000-0000-0000-0000-0000000006c2', 'e2e-chem-staff@example.test'),
+  ('00000000-0000-0000-0000-0000000006d1', 'e2e-dist-owner@example.test'),
+  ('00000000-0000-0000-0000-0000000006e1', 'e2e-other-chem@example.test'),
+  ('00000000-0000-0000-0000-0000000006f1', 'e2e-other-dist@example.test');
+insert into public.businesses(id, kind, legal_name) values
+  ('60000000-0000-0000-0000-00000000000c', 'chemist', 'ZZ E2E Chemist'),
+  ('60000000-0000-0000-0000-00000000000d', 'distributor', 'ZZ E2E Distributor'),
+  ('60000000-0000-0000-0000-00000000000e', 'chemist', 'ZZ E2E Other Chemist'),
+  ('60000000-0000-0000-0000-00000000000f', 'distributor', 'ZZ E2E Other Distributor');
+insert into public.business_members(business_id, user_id, role) values
+  ('60000000-0000-0000-0000-00000000000c', '00000000-0000-0000-0000-0000000006c1', 'owner'),
+  ('60000000-0000-0000-0000-00000000000c', '00000000-0000-0000-0000-0000000006c2', 'staff'),
+  ('60000000-0000-0000-0000-00000000000d', '00000000-0000-0000-0000-0000000006d1', 'owner'),
+  ('60000000-0000-0000-0000-00000000000e', '00000000-0000-0000-0000-0000000006e1', 'owner'),
+  ('60000000-0000-0000-0000-00000000000f', '00000000-0000-0000-0000-0000000006f1', 'owner');
+insert into public.distributor_chemist_links(distributor_id, chemist_id, status) values
+  ('60000000-0000-0000-0000-00000000000d', '60000000-0000-0000-0000-00000000000c', 'active');
+insert into storage.buckets(id, name) select 'bill-files', 'bill-files' where not exists (select 1 from storage.buckets where id = 'bill-files');
+
+create temp table e2e(k text primary key, val text);
+grant all on e2e to anon, authenticated;
+
+-- Chemist already stocks 3 strips of Dolo; the order adds to that row.
+select t.as_user('00000000-0000-0000-0000-0000000006c1');
+with n as (insert into public.shop_stock_entries(business_id, product_name, quantity)
+  values ('60000000-0000-0000-0000-00000000000c', 'TEST Dolo 650', 3) returning id)
+insert into e2e select 'dolo', id::text from n;
+
+-- 1. Chemist staff orders 10 Dolo + 4 Azee.
+select t.as_user('00000000-0000-0000-0000-0000000006c2');
+insert into e2e values ('order', public.submit_order('60000000-0000-0000-0000-00000000000c', '60000000-0000-0000-0000-00000000000d',
+  '6e2e0000-0000-0000-0000-000000000001', 'E2E', '[{"product_name":"TEST Dolo 650","qty":10},{"product_name":"TEST Azee 500","qty":4}]'));
+select t.as_user('00000000-0000-0000-0000-0000000006d1');
+insert into e2e select 'i_dolo', id from public.order_items where order_id = (select val::uuid from e2e where k='order') and product_name = 'TEST Dolo 650';
+insert into e2e select 'i_azee', id from public.order_items where order_id = (select val::uuid from e2e where k='order') and product_name = 'TEST Azee 500';
+
+-- 2. Distributor confirms 7 Dolo (short supply) and all 4 Azee.
+select t.ok('distributor confirms 7 of 10: order is part_fulfilled',
+  public.respond_order((select val::uuid from e2e where k='order'), false,
+    jsonb_build_array(jsonb_build_object('id', (select val from e2e where k='i_dolo'), 'confirmed_qty', 7),
+                      jsonb_build_object('id', (select val from e2e where k='i_azee'), 'confirmed_qty', 4))) = 'part_fulfilled');
+
+-- 3. Pricing. Only the distributor; only valid GST slabs; billing waits for prices.
+select t.as_user('00000000-0000-0000-0000-0000000006c1');
+select t.ok('chemist cannot set the rates', t.fails(format($q$select public.set_order_item_rates(%L, '[]')$q$, (select val from e2e where k='order')), 'not_allowed'));
+select t.as_user('00000000-0000-0000-0000-0000000006f1');
+select t.ok('another distributor cannot set the rates', t.fails(format($q$select public.set_order_item_rates(%L, '[]')$q$, (select val from e2e where k='order')), 'not_allowed'));
+select t.ok('another distributor cannot see the totals', t.fails(format('select * from public.order_bill_totals(%L)', (select val from e2e where k='order')), 'not_allowed'));
+select t.as_user('00000000-0000-0000-0000-0000000006d1');
+select t.ok('GST must be a valid slab', t.fails(format($q$select public.set_order_item_rates(%L, %L)$q$, (select val from e2e where k='order'),
+  jsonb_build_array(jsonb_build_object('id', (select val from e2e where k='i_dolo'), 'rate', 25, 'gst_percent', 7)))::text, 'bad_gst'));
+select t.ok('bill refused while a confirmed line has no rate', t.fails(format($q$select public.record_bill_from_order(%L, 'E2E-1', 'x')$q$, (select val from e2e where k='order')), 'lines_not_priced'));
+select public.set_order_item_rates((select val::uuid from e2e where k='order'),
+  jsonb_build_array(jsonb_build_object('id', (select val from e2e where k='i_dolo'), 'rate', 25.50, 'gst_percent', 12, 'batch', 'B7', 'expiry_date', '2028-03-31'),
+                    jsonb_build_object('id', (select val from e2e where k='i_azee'), 'rate', 80, 'gst_percent', 12)));
+-- 7 x 25.50 = 178.50; 4 x 80 = 320.00; subtotal 498.50; GST 12% = 21.42 + 38.40 = 59.82; total 558.32
+select t.ok('totals come from confirmed qty x rate: 498.50 + 59.82 GST = 558.32',
+  (select (subtotal, tax, grand_total, unpriced_lines) = (498.50::numeric, 59.82::numeric, 558.32::numeric, 0)
+   from public.order_bill_totals((select val::uuid from e2e where k='order'))));
+
+-- 4. Bill (file must exist in the distributor's folder for this order, as record_bill already requires).
+insert into storage.objects(bucket_id, name)
+  values ('bill-files', '60000000-0000-0000-0000-00000000000d/' || (select val from e2e where k='order') || '/bill.pdf');
+select t.as_user('00000000-0000-0000-0000-0000000006c1');
+select t.ok('chemist cannot bill', t.fails(format($q$select public.record_bill_from_order(%L, 'E2E-1', %L)$q$, (select val from e2e where k='order'),
+  '60000000-0000-0000-0000-00000000000d/' || (select val from e2e where k='order') || '/bill.pdf'), 'not_allowed'));
+select t.ok('chemist cannot receive before the bill', t.fails(format($q$select public.receive_order(%L, '[]', null)$q$, (select val from e2e where k='order')), 'order_not_billed'));
+select t.as_user('00000000-0000-0000-0000-0000000006d1');
+insert into e2e values ('bill', public.record_bill_from_order((select val::uuid from e2e where k='order'), 'E2E-1',
+  '60000000-0000-0000-0000-00000000000d/' || (select val from e2e where k='order') || '/bill.pdf'));
+select t.ok('bill total equals the computed total (558.32) and the order is billed',
+  (select grand_total = 558.32 and subtotal = 498.50 and tax_total = 59.82 from public.bills where id = (select val::uuid from e2e where k='bill'))
+  and (select status = 'billed' from public.orders where id = (select val::uuid from e2e where k='order')));
+select t.ok('prices cannot change after billing', t.fails(format($q$select public.set_order_item_rates(%L, %L)$q$, (select val from e2e where k='order'),
+  jsonb_build_array(jsonb_build_object('id', (select val from e2e where k='i_dolo'), 'rate', 1)))::text, 'order_not_ready'));
+
+-- 5. Chemist receives: 7 Dolo into the existing row, 4 Azee as a new row needing review.
+select t.as_user('00000000-0000-0000-0000-0000000006e1');
+select t.ok('another chemist cannot receive this order', t.fails(format($q$select public.receive_order(%L, '[]', null)$q$, (select val from e2e where k='order')), 'not_allowed'));
+select t.as_user('00000000-0000-0000-0000-0000000006c2');
+select t.ok('cannot receive more than was confirmed (8 > 7)', t.fails(format($q$select public.receive_order(%L, %L, null)$q$, (select val from e2e where k='order'),
+  jsonb_build_array(jsonb_build_object('item_id', (select val from e2e where k='i_dolo'), 'qty', 8, 'entry_id', (select val from e2e where k='dolo')),
+                    jsonb_build_object('item_id', (select val from e2e where k='i_azee'), 'qty', 4)))::text, 'bad_qty'));
+select t.ok('every confirmed line must be answered', t.fails(format($q$select public.receive_order(%L, %L, null)$q$, (select val from e2e where k='order'),
+  jsonb_build_array(jsonb_build_object('item_id', (select val from e2e where k='i_dolo'), 'qty', 7)))::text, 'missing_items'));
+select t.ok('cannot add the goods to another shop''s stock row', t.fails(format($q$select public.receive_order(%L, %L, null)$q$, (select val from e2e where k='order'),
+  jsonb_build_array(jsonb_build_object('item_id', (select val from e2e where k='i_dolo'), 'qty', 7, 'entry_id', gen_random_uuid()),
+                    jsonb_build_object('item_id', (select val from e2e where k='i_azee'), 'qty', 4)))::text, 'bad_entry'));
+select t.ok('nothing was written by the refused attempts',
+  (select quantity = 3 from public.shop_stock_entries where id = (select val::uuid from e2e where k='dolo'))
+  and t.rows($q$select 1 from public.order_receipts where order_id = (select val::uuid from e2e where k='order')$q$) = 0);
+select t.ok('staff receives the order: 2 lines',
+  public.receive_order((select val::uuid from e2e where k='order'),
+    jsonb_build_array(jsonb_build_object('item_id', (select val from e2e where k='i_dolo'), 'qty', 7, 'entry_id', (select val from e2e where k='dolo')),
+                      jsonb_build_object('item_id', (select val from e2e where k='i_azee'), 'qty', 4)), 'All good') = 2);
+select t.ok('stock reflects 7: existing Dolo row went 3 -> 10',
+  (select quantity = 10 from public.shop_stock_entries where id = (select val::uuid from e2e where k='dolo')));
+select t.ok('new Azee row has 4, batch-less, needs review (never auto-verified)',
+  (select quantity = 4 and review_status = 'needs_review' from public.shop_stock_entries
+   where business_id = '60000000-0000-0000-0000-00000000000c' and product_name = 'TEST Azee 500'));
+select t.ok('stock movement for Dolo is a purchase of 7 at 25.50 against bill E2E-1 from the distributor',
+  (select count(*) = 1 and bool_and(kind = 'purchase' and qty = 7 and rate = 25.50 and invoice_ref = 'E2E-1' and party = 'ZZ E2E Distributor' and qty_after = 10)
+   from public.stock_movements where entry_id = (select val::uuid from e2e where k='dolo')));
+select t.ok('receipt line records 7 for Dolo', (select received_qty = 7 from public.order_receipt_lines where order_item_id = (select val::uuid from e2e where k='i_dolo')));
+select t.ok('cannot receive the same order twice', t.fails(format($q$select public.receive_order(%L, '[]', null)$q$, (select val from e2e where k='order')), 'already_received'));
+select t.ok('receipt rows cannot be written directly', t.fails(format($q$insert into public.order_receipts(order_id, chemist_id, distributor_id, received_by) values (gen_random_uuid(), %L, %L, auth.uid())$q$,
+  '60000000-0000-0000-0000-00000000000c', '60000000-0000-0000-0000-00000000000d'), 'permission denied'));
+
+-- 6. Delivery confirmation is visible to the distributor, not to other shops.
+select t.as_user('00000000-0000-0000-0000-0000000006d1');
+select t.ok('distributor sees the delivery confirmation and received quantities',
+  t.rows($q$select 1 from public.order_receipts$q$) >= 1 and t.rows($q$select 1 from public.order_receipt_lines where received_qty = 7$q$) = 1);
+select t.as_user('00000000-0000-0000-0000-0000000006e1');
+select t.ok('other chemist sees no receipts', t.rows($q$select 1 from public.order_receipts$q$) = 0 and t.rows($q$select 1 from public.order_receipt_lines$q$) = 0);
+
+-- 7. Ledger: billed 558.32, distributor records a 300 payment, outstanding 258.32 for both parties.
+select t.as_user('00000000-0000-0000-0000-0000000006d1');
+select public.record_payment('60000000-0000-0000-0000-00000000000d', '60000000-0000-0000-0000-00000000000c', 300, current_date, 'upi', 'E2E-UPI', null);
+select t.ok('ledger (distributor view): billed 558.32, paid 300, outstanding 258.32',
+  (select (billed, paid, outstanding) = (558.32::numeric, 300::numeric, 258.32::numeric)
+   from public.party_ledger_summary('60000000-0000-0000-0000-00000000000d', '60000000-0000-0000-0000-00000000000c')));
+select t.as_user('00000000-0000-0000-0000-0000000006c2');
+select t.ok('ledger (chemist view) matches', (select outstanding = 258.32 from public.party_ledger_summary('60000000-0000-0000-0000-00000000000d', '60000000-0000-0000-0000-00000000000c')));
+select t.as_user('00000000-0000-0000-0000-0000000006e1');
+select t.ok('outsider cannot read the ledger', t.fails($q$select * from public.party_ledger_summary('60000000-0000-0000-0000-00000000000d', '60000000-0000-0000-0000-00000000000c')$q$, 'not_allowed'));
+select t.as_user(null);
+select t.ok('visitor cannot call fulfilment RPCs', t.fails($q$select * from public.party_ledger_summary(gen_random_uuid(), gen_random_uuid())$q$, 'permission denied')
+  and t.fails($q$select public.receive_order(gen_random_uuid(), '[]', null)$q$, 'permission denied'));
+reset role;
+select t.ok('every step was audited (submit, respond, set_rates, bill, 2 purchases, receive, payment)',
+  (select count(*) >= 8 from public.audit_logs where business_id in ('60000000-0000-0000-0000-00000000000c', '60000000-0000-0000-0000-00000000000d')));
+
+reset role;
+
+$rxf_dry_6$;
+  -- ===== tests 70_prescriptions.sql =====
+  EXECUTE $rxf_dry_7$
+-- Prescription reading access and safety rules (existing tables from 20261028172216). Synthetic data only.
+-- PA = patient A, PB = patient B, SO = shop owner, SS = shop staff, XO = other shop owner.
+insert into auth.users(id, email) values
+  ('00000000-0000-0000-0000-0000000007a1', 'rx-patient-a@example.test'),
+  ('00000000-0000-0000-0000-0000000007b1', 'rx-patient-b@example.test'),
+  ('00000000-0000-0000-0000-0000000007c1', 'rx-shop-owner@example.test'),
+  ('00000000-0000-0000-0000-0000000007c2', 'rx-shop-staff@example.test'),
+  ('00000000-0000-0000-0000-0000000007e1', 'rx-other-owner@example.test');
+insert into public.businesses(id, kind, legal_name) values
+  ('70000000-0000-0000-0000-00000000000c', 'chemist', 'ZZ Rx Shop'),
+  ('70000000-0000-0000-0000-00000000000e', 'chemist', 'ZZ Rx Other Shop');
+insert into public.business_members(business_id, user_id, role) values
+  ('70000000-0000-0000-0000-00000000000c', '00000000-0000-0000-0000-0000000007c1', 'owner'),
+  ('70000000-0000-0000-0000-00000000000c', '00000000-0000-0000-0000-0000000007c2', 'staff'),
+  ('70000000-0000-0000-0000-00000000000e', '00000000-0000-0000-0000-0000000007e1', 'owner');
+insert into public.master_products(id, catalog_key, product_name, normalized_name, catalog_status) values
+  ('7a000000-0000-0000-0000-000000000001', 'zz-unverified-1', 'ZZ Unverified Product', 'zzunverifiedproduct', 'unverified');
+create temp table rxv(k text primary key, val text);
+grant all on rxv to anon, authenticated;
+
+-- Patient A: private prescription.
+select t.as_user('00000000-0000-0000-0000-0000000007a1');
+select t.ok('consent is required', t.fails($q$insert into public.prescriptions(title, consent_at, file_sha256, page_count) values ('x', null, repeat('a',64), 1)$q$));
+with n as (insert into public.prescriptions(title, consent_at, file_sha256, page_count, status)
+  values ('ZZ synthetic A', now(), repeat('a', 64), 1, 'reviewed') returning id, status)
+insert into rxv select 'pa', id::text from n;
+select t.ok('a new prescription always starts as needs_review', (select status = 'needs_review' from public.prescriptions where id = (select val::uuid from rxv where k='pa')));
+select t.ok('same file twice in the same space is refused', t.fails($q$insert into public.prescriptions(title, consent_at, file_sha256, page_count) values ('dup', now(), repeat('a',64), 1)$q$, 'duplicate'));
+insert into public.prescription_lines(prescription_id, line_no, raw_text, medicine_name, source, verify_status)
+  values ((select val::uuid from rxv where k='pa'), 1, 'Tab Dolo 650', 'Dolo', 'ocr', 'confirmed');
+select t.ok('an OCR line is always stored as unverified, even if sent as confirmed',
+  (select verify_status = 'unverified' and confirmed_by is null from public.prescription_lines where prescription_id = (select val::uuid from rxv where k='pa') and line_no = 1));
+select t.ok('a line cannot be confirmed without a medicine name', t.fails(format($q$insert into public.prescription_lines(prescription_id, line_no, raw_text, verify_status) values (%L, 2, '??', 'confirmed')$q$, (select val from rxv where k='pa')), 'needs medicine name'));
+update public.prescription_lines set verify_status = 'confirmed' where prescription_id = (select val::uuid from rxv where k='pa') and line_no = 1;
+select t.ok('confirming records who confirmed and when (set by the database)',
+  (select confirmed_by = '00000000-0000-0000-0000-0000000007a1' and confirmed_at is not null from public.prescription_lines where prescription_id = (select val::uuid from rxv where k='pa') and line_no = 1));
+select t.ok('only verified catalogue products can be matched', t.fails(format($q$update public.prescription_lines set matched_product_id = '7a000000-0000-0000-0000-000000000001' where prescription_id = %L$q$, (select val from rxv where k='pa')), 'verified catalogue'));
+with d as (delete from public.prescription_lines where prescription_id = (select val::uuid from rxv where k='pa') and line_no = 1 returning 1)
+select t.ok('a confirmed line cannot be deleted', count(*) = 0) from d;
+
+-- Other people cannot see it.
+select t.as_user('00000000-0000-0000-0000-0000000007b1');
+select t.ok('another patient sees none of it', t.rows($q$select 1 from public.prescriptions$q$) = 0 and t.rows($q$select 1 from public.prescription_lines$q$) = 0);
+select t.ok('another patient cannot add lines to it', t.fails(format($q$insert into public.prescription_lines(prescription_id, line_no, raw_text) values (%L, 5, 'x')$q$, (select val from rxv where k='pa'))));
+select t.as_user('00000000-0000-0000-0000-0000000007c1');
+select t.ok('a shop cannot see a patient''s private prescription', t.rows(format($q$select 1 from public.prescriptions where id = %L$q$, (select val from rxv where k='pa'))) = 0);
+
+-- Shop prescriptions: members only; kept for audit.
+select t.as_user('00000000-0000-0000-0000-0000000007c2');
+with n as (insert into public.prescriptions(title, business_id, consent_at, file_sha256, page_count)
+  values ('ZZ synthetic shop', '70000000-0000-0000-0000-00000000000c', now(), repeat('b', 64), 1) returning id)
+insert into rxv select 'shop', id::text from n;
+insert into public.prescription_lines(prescription_id, line_no, raw_text, medicine_name, source)
+  values ((select val::uuid from rxv where k='shop'), 1, 'Cap Amoxyclav 625 BD', 'Amoxyclav', 'manual');
+select t.as_user('00000000-0000-0000-0000-0000000007c1');
+select t.ok('the shop owner sees the staff''s shop prescription', t.rows(format($q$select 1 from public.prescription_lines where prescription_id = %L$q$, (select val from rxv where k='shop'))) = 1);
+with d as (delete from public.prescriptions where id = (select val::uuid from rxv where k='shop') returning 1)
+select t.ok('shop prescriptions cannot be deleted (audit trail)', count(*) = 0) from d;
+select t.ok('cannot create a prescription for a shop you do not belong to', t.fails($q$insert into public.prescriptions(title, business_id, consent_at, file_sha256, page_count) values ('x', '70000000-0000-0000-0000-00000000000e', now(), repeat('c',64), 1)$q$));
+select t.as_user('00000000-0000-0000-0000-0000000007e1');
+select t.ok('another shop sees none of it', t.rows($q$select 1 from public.prescriptions$q$) = 0 and t.rows($q$select 1 from public.prescription_lines$q$) = 0);
+select t.as_user(null);
+select t.ok('visitors cannot read prescriptions (no rows, or no access once grants are hardened)', t.fails($q$select 1 from public.prescriptions$q$) or t.rows($q$select 1 from public.prescriptions$q$) = 0);
+reset role;
+select t.ok('audit rows for prescription lines hold no medicine text',
+  not exists (select 1 from public.audit_logs where entity_type in ('prescriptions','prescription_lines') and (details::text ilike '%dolo%' or details::text ilike '%amoxyclav%' or details::text ilike '%synthetic%'))
+  and exists (select 1 from public.audit_logs where entity_type = 'prescription_lines'));
+
+reset role;
+
+$rxf_dry_7$;
+  -- ===== tests 80_invites_returns.sql =====
+  EXECUTE $rxf_dry_8$
+-- Distributor invitations and chemist returns (20261030130000). Synthetic data only.
+-- DO = distributor owner, DS = distributor staff, CO = chemist owner, CS = chemist staff, XO = other chemist owner.
+insert into auth.users(id, email) values
+  ('00000000-0000-0000-0000-0000000008d1', 'inv-dist-owner@example.test'),
+  ('00000000-0000-0000-0000-0000000008d2', 'inv-dist-staff@example.test'),
+  ('00000000-0000-0000-0000-0000000008c1', 'inv-chem-owner@example.test'),
+  ('00000000-0000-0000-0000-0000000008c2', 'inv-chem-staff@example.test'),
+  ('00000000-0000-0000-0000-0000000008e1', 'inv-other-owner@example.test');
+insert into public.businesses(id, kind, legal_name) values
+  ('80000000-0000-0000-0000-00000000000d', 'distributor', 'ZZ Inv Distributor'),
+  ('80000000-0000-0000-0000-00000000000c', 'chemist', 'ZZ Inv Chemist'),
+  ('80000000-0000-0000-0000-00000000000e', 'chemist', 'ZZ Inv Other Chemist');
+insert into public.business_members(business_id, user_id, role) values
+  ('80000000-0000-0000-0000-00000000000d', '00000000-0000-0000-0000-0000000008d1', 'owner'),
+  ('80000000-0000-0000-0000-00000000000d', '00000000-0000-0000-0000-0000000008d2', 'staff'),
+  ('80000000-0000-0000-0000-00000000000c', '00000000-0000-0000-0000-0000000008c1', 'owner'),
+  ('80000000-0000-0000-0000-00000000000c', '00000000-0000-0000-0000-0000000008c2', 'staff'),
+  ('80000000-0000-0000-0000-00000000000e', '00000000-0000-0000-0000-0000000008e1', 'owner');
+create temp table iv(k text primary key, val text);
+grant all on iv to anon, authenticated;
+
+-- Invitations
+select t.as_user('00000000-0000-0000-0000-0000000008d2');
+select t.ok('distributor staff cannot create invites', t.fails($q$select public.create_trade_invite('80000000-0000-0000-0000-00000000000d')$q$, 'not_allowed'));
+select t.as_user('00000000-0000-0000-0000-0000000008c1');
+select t.ok('a chemist cannot create distributor invites', t.fails($q$select public.create_trade_invite('80000000-0000-0000-0000-00000000000c')$q$, 'not_distributor'));
+select t.as_user('00000000-0000-0000-0000-0000000008d1');
+insert into iv values ('code', public.create_trade_invite('80000000-0000-0000-0000-00000000000d'));
+select t.ok('owner gets an 8-letter invite code valid 14 days', (select val ~ '^[A-HJ-NP-Z2-9]{8}$' from iv where k = 'code')
+  and (select count(*) = 1 from public.list_trade_invites('80000000-0000-0000-0000-00000000000d') where used_at is null and expires_at > now() + interval '13 days'));
+select t.ok('invites table is not readable directly', t.fails($q$select 1 from public.trade_invites$q$));
+select t.as_user('00000000-0000-0000-0000-0000000008c2');
+select t.ok('chemist staff cannot accept an invite', t.fails(format($q$select public.accept_trade_invite('80000000-0000-0000-0000-00000000000c', %L)$q$, (select val from iv where k='code')), 'not_allowed'));
+select t.as_user('00000000-0000-0000-0000-0000000008c1');
+select t.ok('wrong code refused', t.fails($q$select public.accept_trade_invite('80000000-0000-0000-0000-00000000000c', 'ZZZZZZZZ')$q$, 'bad_invite'));
+select t.ok('chemist owner accepts an invite typed with a dash and in lowercase',
+  public.accept_trade_invite('80000000-0000-0000-0000-00000000000c', lower(substr((select val from iv where k='code'), 1, 4) || '-' || substr((select val from iv where k='code'), 5))) is not null);
+select t.ok('the link is active straight away', public.is_active_trade_link('80000000-0000-0000-0000-00000000000d', '80000000-0000-0000-0000-00000000000c'));
+select t.as_user('00000000-0000-0000-0000-0000000008e1');
+select t.ok('a used invite cannot be used again by another shop', t.fails(format($q$select public.accept_trade_invite('80000000-0000-0000-0000-00000000000e', %L)$q$, (select val from iv where k='code')), 'bad_invite'));
+select t.as_user('00000000-0000-0000-0000-0000000008d1');
+select t.ok('distributor sees who used the invite', (select chemist_name = 'ZZ Inv Chemist' and used_at is not null from public.list_trade_invites('80000000-0000-0000-0000-00000000000d')));
+insert into iv values ('code2', public.create_trade_invite('80000000-0000-0000-0000-00000000000d'));
+reset role;
+update public.trade_invites set expires_at = now() - interval '1 minute' where code = (select val from iv where k='code2');
+select t.as_user('00000000-0000-0000-0000-0000000008e1');
+select t.ok('an expired invite is refused', t.fails(format($q$select public.accept_trade_invite('80000000-0000-0000-0000-00000000000e', %L)$q$, (select val from iv where k='code2')), 'bad_invite'));
+select t.as_user('00000000-0000-0000-0000-0000000008e1');
+select t.ok('other chemist cannot list the distributor''s invites', t.fails($q$select * from public.list_trade_invites('80000000-0000-0000-0000-00000000000d')$q$, 'not_allowed'));
+
+-- Returns
+select t.as_user('00000000-0000-0000-0000-0000000008c2');
+with n as (insert into public.shop_stock_entries(business_id, product_name, batch, quantity) values ('80000000-0000-0000-0000-00000000000c', 'TEST Expired Syrup', 'EX1', 6) returning id)
+insert into iv select 'entry', id::text from n;
+select t.ok('cannot return more than the shop holds; nothing is written', t.fails(format($q$select public.send_return('80000000-0000-0000-0000-00000000000c', '80000000-0000-0000-0000-00000000000d', %L, 7, 'expired', null)$q$, (select val from iv where k='entry')), 'not_enough_stock')
+  and t.rows($q$select 1 from public.stock_returns where product_name = 'TEST Expired Syrup'$q$) = 0);
+select t.ok('unknown reason refused', t.fails(format($q$select public.send_return('80000000-0000-0000-0000-00000000000c', '80000000-0000-0000-0000-00000000000d', %L, 1, 'because', null)$q$, (select val from iv where k='entry')), 'bad_reason'));
+select t.ok('cannot return to a distributor you are not linked to', t.fails(format($q$select public.send_return('80000000-0000-0000-0000-00000000000c', '80000000-0000-0000-0000-00000000000e', %L, 1, 'expired', null)$q$, (select val from iv where k='entry')), 'not_linked'));
+insert into iv values ('r1', public.send_return('80000000-0000-0000-0000-00000000000c', '80000000-0000-0000-0000-00000000000d', (select val::uuid from iv where k='entry'), 4, 'expired', 'Exp Sep'));
+select t.ok('stock drops 6 -> 2 when the return is sent, as an adjust movement marked RETURN',
+  (select quantity = 2 from public.shop_stock_entries where id = (select val::uuid from iv where k='entry'))
+  and (select count(*) = 1 from public.stock_movements where entry_id = (select val::uuid from iv where k='entry') and kind = 'adjust' and qty = -4 and invoice_ref = 'RETURN' and party = 'ZZ Inv Distributor'));
+insert into iv values ('r2', public.send_return('80000000-0000-0000-0000-00000000000c', '80000000-0000-0000-0000-00000000000d', (select val::uuid from iv where k='entry'), 2, 'damaged', null));
+select t.ok('chemist cannot decide its own return', t.fails(format($q$select public.decide_return(%L, true, 10, null)$q$, (select val from iv where k='r1')), 'not_allowed'));
+select t.ok('chemist cannot take back a return that was not rejected', t.fails(format($q$select public.take_back_return(%L)$q$, (select val from iv where k='r1')), 'not_rejected'));
+select t.ok('returns cannot be written directly', t.fails($q$update public.stock_returns set status = 'accepted', credit_amount = 1$q$, 'permission denied'));
+select t.as_user('00000000-0000-0000-0000-0000000008e1');
+select t.ok('other chemist sees no returns', t.rows($q$select 1 from public.stock_returns$q$) = 0);
+select t.as_user('00000000-0000-0000-0000-0000000008d2');
+select t.ok('credit must be a valid amount', t.fails(format($q$select public.decide_return(%L, true, -5, null)$q$, (select val from iv where k='r1')), 'bad_amount'));
+select t.ok('distributor staff accepts return 1 with a 120.00 credit', public.decide_return((select val::uuid from iv where k='r1'), true, 120, 'Credit note CN-1') = 'accepted');
+select t.ok('distributor rejects return 2', public.decide_return((select val::uuid from iv where k='r2'), false, null, 'Not ours') = 'rejected');
+select t.ok('a decided return cannot be decided again', t.fails(format($q$select public.decide_return(%L, false, null, null)$q$, (select val from iv where k='r1')), 'already_answered'));
+select t.as_user('00000000-0000-0000-0000-0000000008c1');
+select t.ok('chemist takes back the rejected return: stock 0 -> 2', public.take_back_return((select val::uuid from iv where k='r2')) = 2);
+select t.ok('the return is marked taken back', (select status = 'taken_back' from public.stock_returns where id = (select val::uuid from iv where k='r2')));
+select t.ok('cannot take it back twice', t.fails(format($q$select public.take_back_return(%L)$q$, (select val from iv where k='r2')), 'not_rejected'));
+
+-- Ledger: bill 500 (recorded directly as the server would), payment 200, credit 120 -> outstanding 180.
+reset role;
+insert into public.orders(id, chemist_id, distributor_id, status, client_request_id) values
+  ('8e000000-0000-0000-0000-000000000001', '80000000-0000-0000-0000-00000000000c', '80000000-0000-0000-0000-00000000000d', 'billed', gen_random_uuid());
+insert into public.bills(order_id, distributor_id, chemist_id, bill_number, subtotal, tax_total, grand_total, issued_by)
+  values ('8e000000-0000-0000-0000-000000000001', '80000000-0000-0000-0000-00000000000d', '80000000-0000-0000-0000-00000000000c', 'INV-B1', 500, 0, 500, '00000000-0000-0000-0000-0000000008d1');
+select t.as_user('00000000-0000-0000-0000-0000000008d1');
+select public.record_payment('80000000-0000-0000-0000-00000000000d', '80000000-0000-0000-0000-00000000000c', 200, current_date, 'cash', null, null);
+select t.ok('ledger: billed 500, paid 200, credited 120, outstanding 180',
+  (select (billed, paid, credited, outstanding) = (500::numeric, 200::numeric, 120::numeric, 180::numeric)
+   from public.party_ledger_summary('80000000-0000-0000-0000-00000000000d', '80000000-0000-0000-0000-00000000000c')));
+select t.as_user(null);
+select t.ok('visitors cannot call invite or return RPCs', t.fails($q$select public.create_trade_invite(gen_random_uuid())$q$, 'permission denied')
+  and t.fails($q$select public.send_return(gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), 1, 'expired', null)$q$, 'permission denied'));
+reset role;
+select t.ok('every invite and return step was audited',
+  (select count(*) >= 8 from public.audit_logs where entity_type in ('trade_invite','trade_link','stock_return') and business_id in ('80000000-0000-0000-0000-00000000000c','80000000-0000-0000-0000-00000000000d')));
+
+reset role;
+
 $rxf_dry_8$;
-  -- ===== summary =====
+  -- ===== tests 90_uploads_care_verification.sql =====
   EXECUTE $rxf_dry_9$
+-- Upload restrictions and doctor/hospital verification (20261030140000). Synthetic data only.
+select t.ok('every bucket limits file types to what the app accepts, and stays private',
+  (select bool_and(not public and allowed_mime_types is not null) from storage.buckets where id in ('bill-files','edu-videos','patient-vault','rx-scans','shop-photos'))
+  and (select allowed_mime_types = array['video/mp4','video/webm'] from storage.buckets where id = 'edu-videos')
+  and (select not ('image/svg+xml' = any(allowed_mime_types)) and not ('text/html' = any(allowed_mime_types)) from storage.buckets where id = 'bill-files'));
+select t.ok('size limits unchanged', (select array_agg(file_size_limit order by id) = array[10485760, 52428800, 10485760, 10485760, 8388608]::bigint[]
+  from storage.buckets where id in ('bill-files','edu-videos','patient-vault','rx-scans','shop-photos')));
+
+insert into auth.users(id, email) values
+  ('00000000-0000-0000-0000-0000000009d1', 'cv-doctor@example.test'),
+  ('00000000-0000-0000-0000-0000000009e1', 'cv-editor@example.test'),
+  ('00000000-0000-0000-0000-0000000009f1', 'cv-someone@example.test');
+insert into public.directory_editors(user_id) values ('00000000-0000-0000-0000-0000000009e1');
+create temp table pcv(k text primary key, val text);
+grant all on pcv to anon, authenticated;
+select t.as_user('00000000-0000-0000-0000-0000000009d1');
+with n as (insert into public.care_profiles(kind, name, specialty, town, district, published) values ('doctor', 'ZZ Dr Test', 'General', 'Testpur', 'Testdist', false) returning id)
+insert into pcv select 'p', id::text from n;
+with u as (update public.care_profiles set verification_status = 'verified' where id = (select val::uuid from pcv where k='p') returning verification_status)
+select t.ok('the owner still cannot mark their own profile verified', bool_and(verification_status = 'unverified')) from u;
+select t.ok('the owner cannot write a verification record', t.fails(format($q$insert into public.care_profile_verifications(profile_id, verified_by, note) values (%L, auth.uid(), 'self check')$q$, (select val from pcv where k='p')), 'permission denied'));
+select t.ok('the owner cannot call the editor RPC', t.fails(format($q$select public.set_care_profile_verified(%L, true, 'called by phone')$q$, (select val from pcv where k='p')), 'not_allowed'));
+
+select t.as_user('00000000-0000-0000-0000-0000000009e1');
+select t.ok('an unpublished profile cannot be verified', t.fails(format($q$select public.set_care_profile_verified(%L, true, 'called by phone')$q$, (select val from pcv where k='p')), 'not_published'));
+reset role;
+update public.care_profiles set published = true where id = (select val::uuid from pcv where k='p');
+select t.as_user('00000000-0000-0000-0000-0000000009e1');
+select t.ok('a note on how it was checked is required', t.fails(format($q$select public.set_care_profile_verified(%L, true, 'ok')$q$, (select val from pcv where k='p')), 'note_required'));
+select public.set_care_profile_verified((select val::uuid from pcv where k='p'), true, 'Called clinic, registration seen');
+select t.ok('editor review list shows it verified and current with the private note',
+  (select current and note = 'Called clinic, registration seen' from public.list_care_profiles_for_review() where id = (select val::uuid from pcv where k='p')));
+
+select t.as_user(null);
+select t.as_user('00000000-0000-0000-0000-0000000009d1');
+update public.care_profiles set published = true where id = (select val::uuid from pcv where k='p');
+select t.as_user(null);
+select t.ok('visitors see that it is verified and when (re-saving without changes keeps it)', t.rows(format($q$select verified_at from public.care_profile_verifications where profile_id = %L$q$, (select val from pcv where k='p'))) = 1);
+select t.ok('visitors cannot read the private note', t.fails($q$select note from public.care_profile_verifications$q$, 'permission denied'));
+select t.ok('visitors cannot use the review list', t.fails($q$select * from public.list_care_profiles_for_review()$q$, 'permission denied'));
+
+select t.as_user('00000000-0000-0000-0000-0000000009d1');
+update public.care_profiles set phone = '+91 90000 00009' where id = (select val::uuid from pcv where k='p');
+select t.as_user('00000000-0000-0000-0000-0000000009e1');
+select t.ok('an owner edit after verification makes it need a recheck', (select not current from public.list_care_profiles_for_review() where id = (select val::uuid from pcv where k='p')));
+select t.as_user(null);
+select t.ok('after the edit, visitors no longer see it as verified', t.rows($q$select 1 from public.care_profile_verifications$q$) = 0);
+select t.as_user('00000000-0000-0000-0000-0000000009e1');
+select public.set_care_profile_verified((select val::uuid from pcv where k='p'), false, null);
+select t.ok('editor can remove a verification', t.rows(format($q$select 1 from public.care_profile_verifications where profile_id = %L$q$, (select val from pcv where k='p'))) = 0);
+select t.as_user('00000000-0000-0000-0000-0000000009f1');
+select t.ok('a non-editor cannot see the review list', t.fails($q$select * from public.list_care_profiles_for_review()$q$, 'not_allowed'));
+reset role;
+select t.ok('verify and unverify were audited without the note', (select count(*) = 2 and bool_and(details = '{}'::jsonb) from public.audit_logs where entity_type = 'care_profile' and entity_id = (select val::uuid from pcv where k='p')));
+
+reset role;
+
+$rxf_dry_9$;
+  -- ===== summary =====
+  EXECUTE $rxf_dry_10$
 
 reset role;
 do $s$
@@ -1036,6 +856,6 @@ begin
   raise exception 'DRY RUN FINISHED (all changes rolled back): % passed, % failed. Failures: %', p, f, fails;
 end $s$;
 
-$rxf_dry_9$;
+$rxf_dry_10$;
 END
 $rxf_dry$;

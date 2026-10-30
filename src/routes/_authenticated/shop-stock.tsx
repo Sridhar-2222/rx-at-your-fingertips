@@ -2,7 +2,10 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 import { SiteShell } from "@/components/site-shell";
+import { Loading, LoadFailed } from "@/components/net-status";
+import { BackHome, NotMember } from "@/components/task-nav";
 import { supabase } from "@/integrations/supabase/client";
+import { lrUi, parseLabel } from "@/lib/label-reading";
 import { useLang } from "@/lib/i18n";
 import {
   bandText, checkPhoto, checkResult, emptyForm, expiryBand, fieldErrText, photoErrText, photoPath, resultText, ss2, ssUi,
@@ -42,16 +45,17 @@ function ShopStockPage() {
     },
   });
   const [picked, setPicked] = useState<string | null>(null);
-  if (shops.isLoading) return <SiteShell><p className="p-8">…</p></SiteShell>;
-  if (shops.error) return <SiteShell><p role="alert" className="p-8 text-destructive">{t(ssUi.loadFailed)}</p></SiteShell>;
+  if (shops.isLoading) return <SiteShell><Loading className="p-8" /></SiteShell>;
+  if (shops.error) return <SiteShell><LoadFailed className="p-8" message={ssUi.loadFailed} onRetry={() => shops.refetch()} /></SiteShell>;
   const list = shops.data!;
   const biz = picked ?? list[0]?.business_id;
   return (
     <SiteShell>
       <div className="mx-auto max-w-2xl space-y-5 px-4 py-6">
+        <BackHome />
         <h1 className="text-3xl font-bold text-primary">{t(ssUi.title)}</h1>
         {!biz ? (
-          <p role="status" className="rounded-xl border-2 border-accent bg-accent/15 p-4">{t(ssUi.noShop)}</p>
+          <NotMember message={ssUi.noShop} />
         ) : (
           <>
             {list.length > 1 ? (
@@ -91,7 +95,8 @@ function StockWorkspace({ businessId }: { businessId: string }) {
             className={`min-h-12 rounded-lg font-bold ${tab === id ? "bg-primary text-primary-foreground" : "text-primary"}`}>{t(label)}</button>
         ))}
       </div>
-      {entries.error && <p role="alert" className="text-destructive">{t(ssUi.loadFailed)}</p>}
+      {entries.isLoading && <Loading />}
+      {entries.error && <LoadFailed message={ssUi.loadFailed} onRetry={() => entries.refetch()} />}
       {tab === "stock" && <StockTab businessId={businessId} entries={entries.data ?? []} loaded={!!entries.data} />}
       {tab === "expiry" && <ExpiryTab entries={entries.data ?? []} />}
       {tab === "check" && <CheckTab businessId={businessId} entries={entries.data ?? []} />}
@@ -332,6 +337,7 @@ function EntryForm({ businessId, entry, onDone }: { businessId: string; entry: E
         <PhotoPick label={t(ss2.back)} file={back} existing={entry?.back_photo_path ?? null} onPick={(x) => pick("back", x)} error={photoErr.back} />
       </div>
       <p className="rounded-lg bg-secondary p-3 text-sm">{t(ss2.ocrBlocked)}</p>
+      <LabelReader onRead={(v) => { setF((cur) => ({ ...cur, ...v })); setConfirmed(false); setMsg(null); }} />
       <div className="grid gap-3 sm:grid-cols-2">
         {FIELDS.map(({ k, type, mode }) => (
           <label key={k} className={k === "product_name" || k === "note" ? "sm:col-span-2" : ""}>
@@ -357,5 +363,31 @@ function EntryForm({ businessId, entry, onDone }: { businessId: string; entry: E
         {entry && <button type="button" onClick={onDone} className="min-h-12 rounded-lg border-2 border-primary px-5 font-bold text-primary">{t(ssUi.cancel)}</button>}
       </div>
     </form>
+  );
+}
+
+/** Typed label text -> suggested form values. Only values found are filled; the entry is never auto-verified. */
+function LabelReader({ onRead }: { onRead: (v: Partial<StockForm>) => void }) {
+  const { t } = useLang();
+  const [text, setText] = useState("");
+  const [done, setDone] = useState(false);
+  const fill = () => {
+    const l = parseLabel(text);
+    const v: Partial<StockForm> = {};
+    if (l.product_name) v.product_name = l.product_name;
+    if (l.batch) v.batch = l.batch;
+    if (l.expiry_date) v.expiry_date = l.expiry_date;
+    if (l.mrp !== null) v.mrp = String(l.mrp);
+    if (l.pack) v.pack = l.pack;
+    onRead(v); setDone(true);
+  };
+  return (
+    <details className="rounded-lg border-2 border-accent p-3">
+      <summary className="min-h-11 cursor-pointer font-bold">{t(lrUi.labelTitle)}</summary>
+      <p className="mt-2 text-sm">{t(lrUi.labelHelp)}</p>
+      <textarea aria-label={t(lrUi.labelTitle)} value={text} onChange={(e) => { setText(e.target.value); setDone(false); }} rows={3} className="mt-2 w-full rounded-lg border-2 border-input bg-background p-2" />
+      <button type="button" onClick={fill} disabled={!text.trim()} className="mt-2 min-h-11 rounded-lg border-2 border-primary px-3 font-bold text-primary disabled:opacity-60">{t(lrUi.fill)}</button>
+      {done && <p role="status" className="mt-2 text-sm font-semibold">{t(lrUi.filled)}</p>}
+    </details>
   );
 }

@@ -1,13 +1,38 @@
 import { expect, test } from "bun:test";
+import { readFileSync } from "node:fs";
 import { DASH_IDS, dashboards, dashUi, featureStatusLabel, isDashId } from "./dashboard-content";
 
 test("six role dashboards in the agreed order", () => {
   expect([...DASH_IDS]).toEqual(["retail-chemist", "distributor", "hospital-chemist", "doctor", "patient", "hospital-admin"]);
 });
 
-test("only verified stock and ordering features are working, and they link to the real screen", () => {
+test("only features marked WORKING, TESTED in roadmap.md are working, and they link to the real screen", () => {
   const working = DASH_IDS.flatMap((id) => dashboards[id].features.filter((f) => f.status === "working").map((f) => `${id}:${f.title.en}:${f.to}`));
-  expect(working).toEqual(["retail-chemist:Shop stock:/shop-stock", "retail-chemist:Expiry & weekly check:/shop-stock", "retail-chemist:Distributor orders:/orders", "retail-chemist:Ledger:/orders", "distributor:Confirm orders / short supply:/orders"]);
+  expect(working).toEqual([
+    "retail-chemist:Shop stock:/shop-stock", "retail-chemist:Expiry & weekly check:/shop-stock", "retail-chemist:Shortage list:/shortages",
+    "retail-chemist:Sales:/stock-moves", "retail-chemist:Distributor orders:/orders", "retail-chemist:Ledger:/orders",
+    "distributor:Excel stock upload:/stock-import", "distributor:Confirm orders / short supply:/orders", "distributor:Party ledger:/orders",
+    "doctor:Professional profile:/doctors", "doctor:Patient education:/learn",
+    "patient:Refill reminders:/my-health", "patient:Prescription vault:/my-health", "patient:Hospital directory:/directory",
+    "hospital-admin:Services:/doctors", "hospital-admin:Specialties:/doctors", "hospital-admin:Emergency:/doctors", "hospital-admin:Insurance:/doctors",
+  ]);
+});
+
+test("only working features link anywhere, and every link is a real screen", () => {
+  const tree = readFileSync(new URL("../routeTree.gen.ts", import.meta.url), "utf8");
+  for (const id of DASH_IDS) for (const f of dashboards[id].features) {
+    expect(!!f.to).toBe(f.status === "working");
+    if (f.to) expect(tree).toContain(`fullPath: '${f.to}'`);
+  }
+});
+
+test("blocked or unbuilt features stay not working", () => {
+  const status = (id: (typeof DASH_IDS)[number], en: string) => dashboards[id].features.find((f) => f.title.en === en)?.status;
+  expect(status("distributor", "GST bills")).not.toBe("working");
+  expect(status("patient", "Medicine search")).not.toBe("working");
+  expect(status("patient", "QR-linked pharmacy")).not.toBe("working");
+  expect(status("doctor", "Patient questions")).not.toBe("working");
+  expect(dashboards["hospital-chemist"].features.every((f) => f.status !== "working")).toBe(true);
 });
 
 test("required features per role", () => {

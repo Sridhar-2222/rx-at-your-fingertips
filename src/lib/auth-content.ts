@@ -61,7 +61,7 @@ export const welcomeUi = {
   joinNote: p("Working at an existing pharmacy like Mega Pharmacy? Don't create one — ask its owner to add your email.", "మెగా ఫార్మసీ లాంటి ఉన్న ఫార్మసీలో పనిచేస్తున్నారా? కొత్తది తెరవకండి — మీ ఈమెయిల్ చేర్చమని యజమానిని అడగండి."),
   justStaff: p("I'm staff — skip, wait to be added", "నేను సిబ్బంది — దాటవేయి, చేర్చే వరకు ఆగుతాను"),
   patientSave: p("Continue as patient", "పేషెంట్‌గా కొనసాగండి"),
-  patientBody: p("Your personal space is private to you. Medicine search and refills are coming soon.", "మీ వ్యక్తిగత స్థలం మీకే. మందుల శోధన, రీఫిల్ త్వరలో."),
+  patientBody: p("Your personal space is private to you. Refill reminders and your prescription files are ready; medicine search is coming later.", "మీ వ్యక్తిగత స్థలం మీకే. రీఫిల్ గుర్తుచేతలు, మీ ప్రిస్క్రిప్షన్ ఫైళ్ళు సిద్ధం; మందుల శోధన తర్వాత వస్తుంది."),
   noWorkspace: p("You are not part of any workspace yet.", "మీరు ఇంకా ఏ వర్క్‌స్పేస్‌లో లేరు."),
   openOwn: p("Create your own workspace", "మీ స్వంత వర్క్‌స్పేస్ తెరవండి"),
   accountType: p("Account type", "ఖాతా రకం"),
@@ -97,7 +97,7 @@ export function roleText(role: string): L {
 }
 
 /** Only private in-app pages may be a post-sign-in destination (no external or arbitrary URLs). */
-export const PRIVATE_PATHS = ["/pharmacy", "/shop-stock", "/orders", "/welcome", "/shortages", "/stock-import", "/my-health", "/learn", "/stock-moves", "/doctors", "/my-shops", "/patient-orders", "/directory-admin", "/my-medicines"] as const;
+export const PRIVATE_PATHS = ["/pharmacy", "/shop-stock", "/orders", "/welcome", "/shortages", "/stock-import", "/my-health", "/learn", "/stock-moves", "/doctors", "/my-shops", "/patient-orders", "/directory-admin", "/my-medicines", "/rx-reading"] as const;
 export type PrivatePath = (typeof PRIVATE_PATHS)[number];
 export function safeNext(v: unknown): PrivatePath | undefined {
   return typeof v === "string" && (PRIVATE_PATHS as readonly string[]).includes(v) ? (v as PrivatePath) : undefined;

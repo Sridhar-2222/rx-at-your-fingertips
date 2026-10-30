@@ -1,9 +1,13 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState, type FormEvent } from "react";
+import { ChevronDown } from "lucide-react";
 import { SiteShell } from "@/components/site-shell";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/lib/i18n";
+import { Loading, LoadFailed } from "@/components/net-status";
+import { RoleTasks } from "@/components/role-tasks";
+import { homeTitle, homeUi } from "@/lib/role-home";
 import { accountTypeLabel, authUi, errorKey, errorText, roleLabel, roleText, welcomeUi, type AccountType, type ErrorKey } from "@/lib/auth-content";
 
 export const Route = createFileRoute("/_authenticated/pharmacy")({
@@ -37,20 +41,19 @@ function PharmacyPage() {
   const q = useQuery({ queryKey: ["mine"], queryFn: loadMine });
   const needsWelcome = !!q.data && !q.data.profile?.account_type && q.data.members.length === 0;
   useEffect(() => { if (needsWelcome) navigate({ to: "/welcome", replace: true }); }, [needsWelcome, navigate]);
-  if (q.isLoading || needsWelcome) return <SiteShell><p className="p-8">{t(authUi.wait)}</p></SiteShell>;
-  if (q.error || !q.data) return <SiteShell><p role="alert" className="p-8 text-destructive">{t(errorText.generic)}</p></SiteShell>;
+  if (q.isLoading || needsWelcome) return <SiteShell><Loading className="p-8" /></SiteShell>;
+  if (q.error || !q.data) return <SiteShell><LoadFailed className="p-8" onRetry={() => q.refetch()} /></SiteShell>;
   const { user, profile, members } = q.data;
   const acct = profile?.account_type as AccountType | null | undefined;
 
   return (
     <SiteShell>
       <div className="mx-auto max-w-2xl space-y-6 px-4 py-8">
-        <h1 className="text-3xl font-bold text-primary">{t(authUi.myPharmacy)}</h1>
-        <ProfileCard userId={user.id} initialName={profile?.full_name ?? ""} initialPhone={profile?.phone ?? ""} email={profile?.email ?? user.email ?? ""} />
+        <h1 className="text-3xl font-bold text-primary">{t(homeTitle(acct, members[0]?.businesses?.kind))}</h1>
         {acct && <p>{t(welcomeUi.accountType)}: <strong>{t(accountTypeLabel[acct])}</strong></p>}
         {members.length === 0 ? (
           acct === "patient" ? (
-            <section className="rounded-xl border bg-card p-4"><p>{t(welcomeUi.patientBody)}</p></section>
+            <section className="space-y-3 rounded-xl border bg-card p-4"><RoleTasks kind="patient" /></section>
           ) : (
           <section role="status" className="space-y-3 rounded-xl border-2 border-accent bg-accent/15 p-4">
             <h2 className="text-xl font-bold">{t(welcomeUi.noWorkspace)}</h2>
@@ -66,11 +69,20 @@ function PharmacyPage() {
                 <h2 className="text-2xl font-bold text-primary">{m.businesses?.legal_name}</h2>
                 <p>{t(authUi.yourRole)}: <strong>{t(roleText(m.role))}</strong></p>
               </div>
-              <StaffList businessId={m.business_id} myRole={m.role} myId={user.id} />
-              <p className="rounded-lg bg-secondary p-3 text-sm">{t(authUi.nextBody)}</p>
+              <RoleTasks kind={m.businesses?.kind} />
+              <details className="group rounded-lg border p-3">
+                <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 text-lg font-bold [&::-webkit-details-marker]:hidden">
+                  {t(homeUi.manage)}
+                  <ChevronDown aria-hidden className="h-5 w-5 shrink-0 transition-transform group-open:rotate-180" />
+                </summary>
+                <div className="pt-2">
+                  <StaffList businessId={m.business_id} myRole={m.role} myId={user.id} />
+                </div>
+              </details>
             </section>
           ))
         )}
+        <ProfileCard userId={user.id} initialName={profile?.full_name ?? ""} initialPhone={profile?.phone ?? ""} email={profile?.email ?? user.email ?? ""} />
       </div>
     </SiteShell>
   );
@@ -81,10 +93,17 @@ function ProfileCard({ userId, initialName, initialPhone, email }: { userId: str
   const [name, setName] = useState(initialName);
   const [phone, setPhone] = useState(initialPhone);
   const [saved, setSaved] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
   async function save(e: FormEvent) {
     e.preventDefault();
-    const { error } = await supabase.from("profiles").update({ full_name: name, phone }).eq("user_id", userId);
-    setSaved(!error);
+    setBusy(true); setFailed(false);
+    try {
+      const { error } = await supabase.from("profiles").update({ full_name: name, phone }).eq("user_id", userId);
+      setSaved(!error); setFailed(!!error);
+    } catch {
+      setSaved(false); setFailed(true);
+    } finally { setBusy(false); }
   }
   return (
     <form onSubmit={save} className="space-y-3 rounded-xl border bg-card p-4">
@@ -92,7 +111,8 @@ function ProfileCard({ userId, initialName, initialPhone, email }: { userId: str
       <p className="break-all text-sm text-muted-foreground">{email}</p>
       <input aria-label={t(authUi.fullName)} placeholder={t(authUi.fullName)} value={name} onChange={(e) => { setName(e.target.value); setSaved(false); }} className="min-h-12 w-full rounded-lg border-2 border-input bg-background px-3" />
       <input aria-label={t(authUi.phone)} placeholder={t(authUi.phone)} type="tel" value={phone} onChange={(e) => { setPhone(e.target.value); setSaved(false); }} className="min-h-12 w-full rounded-lg border-2 border-input bg-background px-3" />
-      <button className="min-h-11 rounded-lg bg-primary px-5 font-bold text-primary-foreground">{saved ? t(authUi.saved) : t(authUi.saveProfile)}</button>
+      <button disabled={busy} className="min-h-11 rounded-lg bg-primary px-5 font-bold text-primary-foreground disabled:opacity-60">{busy ? t(homeUi.saving) : saved ? t(authUi.saved) : t(authUi.saveProfile)}</button>
+      {failed && <p role="alert" className="text-sm font-semibold text-destructive">{t(homeUi.saveFailed)}</p>}
     </form>
   );
 }
@@ -124,6 +144,8 @@ function StaffList({ businessId, myRole, myId }: { businessId: string; myRole: s
   return (
     <div className="space-y-3">
       <h3 className="text-lg font-bold">{t(authUi.staffTitle)}</h3>
+      {staff.isLoading && <Loading />}
+      {staff.error && <LoadFailed message={homeUi.staffLoadFailed} onRetry={() => staff.refetch()} />}
       <ul className="space-y-2">
         {(staff.data ?? []).map((s) => (
           <li key={s.user_id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3">

@@ -101,3 +101,55 @@ Deno.test("processing failure keeps row pending for retry; logs contain no phone
 });
 
 Deno.test("event key is body hash", async () => { assertEquals((await sha256Hex("a")).length, 64); });
+
+// Issue #9 cases: malformed headers, tampered bodies and exact raw-body handling.
+async function postBytes(f: ReturnType<typeof fake>, raw: Uint8Array<ArrayBuffer>, sig: string) {
+  const r = await handle(new Request("https://x/functions/v1/smooth-responder", { method: "POST", body: raw, headers: { "x-hub-signature-256": sig } }), f.deps, ENV);
+  await f.settle(); return r.status;
+}
+
+Deno.test("malformed signature headers rejected, nothing stored", async () => {
+  const f = fake(); const raw = body("m1", "hi"); const good = await hmacHex(SECRET, raw);
+  for (const s of ["sha256=", "sha256=xyz", "sha1=" + good, good, "sha256=" + good.slice(0, 63), "sha256=" + good + "00", "sha256=" + good.replace(/[0-9a-f]/, "g"), "SHA256=" + good]) {
+    assertEquals(await post(f, raw, ENV, s), 401, s);
+  }
+  assertEquals(f.queue.size, 0); assertEquals(f.out.length, 0);
+});
+
+Deno.test("uppercase hex of the correct signature is accepted", async () => {
+  const f = fake(); const raw = body("m1", "hi");
+  assertEquals(await post(f, raw, ENV, "sha256=" + (await hmacHex(SECRET, raw)).toUpperCase()), 200);
+});
+
+Deno.test("tampered body rejected: signature of the original does not cover a changed body", async () => {
+  const f = fake(); const raw = body("m1", "hi"); const sig = "sha256=" + (await hmacHex(SECRET, raw));
+  assertEquals(await post(f, raw.replace("919000000001", "919000000002"), ENV, sig), 401);
+  assertEquals(await post(f, JSON.stringify(JSON.parse(raw), null, 1), ENV, sig), 401); // same JSON, different bytes
+  assertEquals(f.queue.size, 0);
+});
+
+Deno.test("raw-body exactness: Telugu text signed as UTF-8 bytes is accepted and stored once", async () => {
+  const f = fake(); const raw = body("m1", "నమస్కారం");
+  const bytes = new TextEncoder().encode(raw);
+  assertEquals(await postBytes(f, bytes, "sha256=" + (await hmacHex(SECRET, bytes))), 200);
+  assertEquals(f.queue.size, 1);
+});
+
+Deno.test("raw-body exactness: invalid UTF-8 bytes rejected even with a valid signature over those bytes", async () => {
+  const f = fake(); const bytes = new Uint8Array([...new TextEncoder().encode(body("m1", "hi")), 0xff]);
+  assertEquals(await postBytes(f, bytes, "sha256=" + (await hmacHex(SECRET, bytes))), 400);
+  assertEquals(f.queue.size, 0);
+});
+
+Deno.test("signature check runs before JSON parsing: unsigned junk gets 401, not 400", async () => {
+  const f = fake();
+  assertEquals(await post(f, "not json", ENV, null), 401);
+  assertEquals(await post(f, "not json", ENV, "sha256=" + (await hmacHex(SECRET, "not json"))), 400);
+});
+
+Deno.test("logs never contain the app secret, signature or message text", async () => {
+  const f = fake(); const raw = body("m1", "secret medicine text");
+  await post(f, raw, ENV, "sha256=" + "0".repeat(64)); await post(f, raw);
+  const l = f.logs.join(" ");
+  for (const bad of [SECRET, "secret medicine text", await hmacHex(SECRET, raw), "919000000001"]) assertEquals(l.includes(bad), false, bad);
+});
