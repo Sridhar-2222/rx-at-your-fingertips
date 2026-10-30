@@ -34,6 +34,7 @@ import { Route as AuthenticatedShopStockRouteImport } from './routes/_authentica
 import { Route as AuthenticatedShortagesRouteImport } from './routes/_authenticated/shortages'
 import { Route as AuthenticatedStockImportRouteImport } from './routes/_authenticated/stock-import'
 import { Route as AuthenticatedStockMovesRouteImport } from './routes/_authenticated/stock-moves'
+import { Route as AuthenticatedStockReviewRouteImport } from './routes/_authenticated/stock-review'
 import { Route as AuthenticatedWelcomeRouteImport } from './routes/_authenticated/welcome'
 import { Route as DashboardsIndexRouteImport } from './routes/dashboards.index'
 import { Route as DashboardsRoleRouteImport } from './routes/dashboards.$role'
@@ -173,6 +174,12 @@ const AuthenticatedStockMovesRoute = AuthenticatedStockMovesRouteImport.update({
   path: '/stock-moves',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedStockReviewRoute =
+  AuthenticatedStockReviewRouteImport.update({
+    id: '/stock-review',
+    path: '/stock-review',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedWelcomeRoute = AuthenticatedWelcomeRouteImport.update({
   id: '/welcome',
   path: '/welcome',
@@ -249,6 +256,7 @@ export interface FileRoutesByFullPath {
   '/shortages': typeof AuthenticatedShortagesRoute
   '/stock-import': typeof AuthenticatedStockImportRoute
   '/stock-moves': typeof AuthenticatedStockMovesRoute
+  '/stock-review': typeof AuthenticatedStockReviewRoute
   '/welcome': typeof AuthenticatedWelcomeRoute
   '/dashboards/$role': typeof DashboardsRoleRoute
   '/demo/$role': typeof DemoRoleRoute
@@ -285,6 +293,7 @@ export interface FileRoutesByTo {
   '/shortages': typeof AuthenticatedShortagesRoute
   '/stock-import': typeof AuthenticatedStockImportRoute
   '/stock-moves': typeof AuthenticatedStockMovesRoute
+  '/stock-review': typeof AuthenticatedStockReviewRoute
   '/welcome': typeof AuthenticatedWelcomeRoute
   '/dashboards/$role': typeof DashboardsRoleRoute
   '/demo/$role': typeof DemoRoleRoute
@@ -323,6 +332,7 @@ export interface FileRoutesById {
   '/_authenticated/shortages': typeof AuthenticatedShortagesRoute
   '/_authenticated/stock-import': typeof AuthenticatedStockImportRoute
   '/_authenticated/stock-moves': typeof AuthenticatedStockMovesRoute
+  '/_authenticated/stock-review': typeof AuthenticatedStockReviewRoute
   '/_authenticated/welcome': typeof AuthenticatedWelcomeRoute
   '/dashboards/$role': typeof DashboardsRoleRoute
   '/demo/$role': typeof DemoRoleRoute
@@ -361,6 +371,7 @@ export interface FileRouteTypes {
     | '/shortages'
     | '/stock-import'
     | '/stock-moves'
+    | '/stock-review'
     | '/welcome'
     | '/dashboards/$role'
     | '/demo/$role'
@@ -397,6 +408,7 @@ export interface FileRouteTypes {
     | '/shortages'
     | '/stock-import'
     | '/stock-moves'
+    | '/stock-review'
     | '/welcome'
     | '/dashboards/$role'
     | '/demo/$role'
@@ -434,6 +446,7 @@ export interface FileRouteTypes {
     | '/_authenticated/shortages'
     | '/_authenticated/stock-import'
     | '/_authenticated/stock-moves'
+    | '/_authenticated/stock-review'
     | '/_authenticated/welcome'
     | '/dashboards/$role'
     | '/demo/$role'
@@ -647,6 +660,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedStockMovesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/stock-review': {
+      id: '/_authenticated/stock-review'
+      path: '/stock-review'
+      fullPath: '/stock-review'
+      preLoaderRoute: typeof AuthenticatedStockReviewRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/welcome': {
       id: '/_authenticated/welcome'
       path: '/welcome'
@@ -734,6 +754,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedShortagesRoute: typeof AuthenticatedShortagesRoute
   AuthenticatedStockImportRoute: typeof AuthenticatedStockImportRoute
   AuthenticatedStockMovesRoute: typeof AuthenticatedStockMovesRoute
+  AuthenticatedStockReviewRoute: typeof AuthenticatedStockReviewRoute
   AuthenticatedWelcomeRoute: typeof AuthenticatedWelcomeRoute
 }
 
@@ -751,6 +772,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedShortagesRoute: AuthenticatedShortagesRoute,
   AuthenticatedStockImportRoute: AuthenticatedStockImportRoute,
   AuthenticatedStockMovesRoute: AuthenticatedStockMovesRoute,
+  AuthenticatedStockReviewRoute: AuthenticatedStockReviewRoute,
   AuthenticatedWelcomeRoute: AuthenticatedWelcomeRoute,
 }
 
