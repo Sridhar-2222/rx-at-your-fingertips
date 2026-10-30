@@ -175,6 +175,72 @@ export type Database = {
         }
         Relationships: []
       }
+      care_listings: {
+        Row: {
+          active: boolean
+          address: string | null
+          created_at: string
+          created_by: string
+          district: string
+          home_collection: boolean
+          id: string
+          kind: string
+          name: string
+          open_24x7: boolean
+          phone: string | null
+          services: string | null
+          timings: string | null
+          town: string
+          updated_at: string
+          verification_status: string
+          verified_at: string | null
+          verified_by: string | null
+          verified_note: string | null
+        }
+        Insert: {
+          active?: boolean
+          address?: string | null
+          created_at?: string
+          created_by: string
+          district: string
+          home_collection?: boolean
+          id?: string
+          kind: string
+          name: string
+          open_24x7?: boolean
+          phone?: string | null
+          services?: string | null
+          timings?: string | null
+          town: string
+          updated_at?: string
+          verification_status?: string
+          verified_at?: string | null
+          verified_by?: string | null
+          verified_note?: string | null
+        }
+        Update: {
+          active?: boolean
+          address?: string | null
+          created_at?: string
+          created_by?: string
+          district?: string
+          home_collection?: boolean
+          id?: string
+          kind?: string
+          name?: string
+          open_24x7?: boolean
+          phone?: string | null
+          services?: string | null
+          timings?: string | null
+          town?: string
+          updated_at?: string
+          verification_status?: string
+          verified_at?: string | null
+          verified_by?: string | null
+          verified_note?: string | null
+        }
+        Relationships: []
+      }
       care_profiles: {
         Row: {
           about: string | null
@@ -232,6 +298,21 @@ export type Database = {
           town?: string
           updated_at?: string
           verification_status?: string
+        }
+        Relationships: []
+      }
+      directory_editors: {
+        Row: {
+          added_at: string
+          user_id: string
+        }
+        Insert: {
+          added_at?: string
+          user_id: string
+        }
+        Update: {
+          added_at?: string
+          user_id?: string
         }
         Relationships: []
       }
@@ -1576,6 +1657,7 @@ export type Database = {
         Args: { p_business: string; p_email: string; p_role: string }
         Returns: string
       }
+      am_directory_editor: { Args: never; Returns: boolean }
       can_access_prescription: { Args: { p_rx: string }; Returns: boolean }
       can_publish_videos: { Args: never; Returns: boolean }
       can_read_shared_vault_object: { Args: { p_name: string }; Returns: boolean }
@@ -1747,9 +1829,33 @@ export type Database = {
       }
       revoke_record_share: { Args: { p_share: string }; Returns: undefined }
       rotate_shop_join_code: { Args: { p_business: string }; Returns: string }
+      save_care_listing: {
+        Args: {
+          p_address: string
+          p_district: string
+          p_home_collection: boolean
+          p_id: string | null
+          p_kind: string
+          p_name: string
+          p_open_24x7: boolean
+          p_phone: string
+          p_services: string
+          p_timings: string
+          p_town: string
+        }
+        Returns: string
+      }
       set_business_member_role: {
         Args: { p_business: string; p_role: string; p_user: string }
         Returns: string
+      }
+      set_care_listing_active: {
+        Args: { p_active: boolean; p_id: string }
+        Returns: undefined
+      }
+      set_care_listing_verified: {
+        Args: { p_id: string; p_note: string; p_verified: boolean }
+        Returns: undefined
       }
       share_record: {
         Args: {

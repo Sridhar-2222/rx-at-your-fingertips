@@ -38,6 +38,7 @@
 | Patient QR join / pre-order to chemist (consent, leave, rotate code, ready/collected) | /join/$code, /my-shops, /patient-orders | BUILT on branch claude/patient-directory-qr-preorder (58 local SQL access checks + 360px browser with mocked backend); NOT YET APPLIED to the Supabase project |
 | Hospital self-managed profile (specialties, 24×7 emergency, insurance desk, lab pickup, phone) | /doctors | WORKING, TESTED (always shows Not verified) |
 | Hospital/doctor verification by Rx Fingertip | — | BLOCKED: verification process undecided |
+| Lab + emergency directory (casualty, ambulance, blood bank, 24h pharmacy), helplines, editor-verified listings with note and 1-year recheck | /directory?tab=labs, /directory?tab=emergency, /directory-admin | BUILT on branch claude/patient-directory-labs-emergency (24 local SQL checks + 360px browser, mocked backend); NOT YET APPLIED; no listings until editors add real ones |
 | Doctor profile + public doctor/hospital search | /doctors | WORKING, TESTED (10 DB checks + 380px browser; no profiles yet) |
 | Doctor educational content | /learn | WORKING (optional module), content pending |
 | Learning video player (play/pause/seek/full screen, Telugu/English, 4 category filters, loading/error) | /learn (linked from Chemist, Distributor, Patient, Doctor) | WORKING, TESTED (browser playback 360/390px with our own generated test clip, removed after) |
