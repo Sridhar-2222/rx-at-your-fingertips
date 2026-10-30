@@ -19,6 +19,7 @@ Prepared 30 Oct 2026 by Claude Code for the owner (Sridhar). This is everything 
 | Bubblewrap config | `docs/launch/twa-manifest.json` | Ready (package `com.rxfingertip.app`, host `rx-fingertip.lovable.app`) |
 | Website ownership file template | `docs/launch/assetlinks.template.json` | Needs the signing fingerprints (step 4) |
 | Store graphics | `docs/launch/play-icon-512.png`, `play-feature-graphic-1024x500.png`, `screenshots/` (8 × 1080×1920) | Done (made with fake demo data) |
+| Guest demo for reviewers and new visitors (added in Lovable, issue #32) | `/demo`, `/demo/$role` | Live on `main`. Five roles, made-up data only, no database access |
 
 **Live app:** https://rx-fingertip.lovable.app. That is the address the Android app opens.
 
@@ -69,7 +70,9 @@ bubblewrap build          # asks to create ./android.keystore (the UPLOAD key) �
 
 ## 6. App content forms (Policy → App content)
 - **Privacy policy:** `https://rx-fingertip.lovable.app/privacy`
-- **App access:** "All or some functionality is restricted" → give reviewers a test login. The owner creates `…+rxf-review@gmail.com` (Chemist, workspace "TEST Review Medicals") and shares the password only inside Play Console.
+- **App access:** "All or some functionality is restricted". In the reviewer instructions, give both:
+  1. **Guest demo, no login:** on the welcome screen tap the demo button, or open `https://rx-fingertip.lovable.app/demo`. It shows all five roles (chemist, distributor, patient, hospital, doctor) with made-up data marked DEMO, and never reads or writes real records. Its task tiles lead to sign-in.
+  2. **Test login for the real screens:** the owner creates `…+rxf-review@gmail.com` (Chemist, workspace "TEST Review Medicals") and shares the password only inside Play Console.
 - **Ads:** No ads.
 - **Content rating:** answer the questionnaire (no violence etc.); a medical/reference app.
 - **Target audience:** 18+.
