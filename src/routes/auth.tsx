@@ -3,7 +3,7 @@ import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { SiteShell } from "@/components/site-shell";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/lib/i18n";
-import { authUi, pilotDeviceAccessEnabled, safeNext } from "@/lib/auth-content";
+import { authUi, normalizePilotCode, pilotDeviceAccessEnabled, safeNext } from "@/lib/auth-content";
 
 export const Route = createFileRoute("/auth")({
   validateSearch: (s: Record<string, unknown>): { next?: string } => {
@@ -73,25 +73,23 @@ function AuthPage() {
     }
   }
 
-  async function continueOnThisDevice() {
+  // Pilot: a short code (e.g. 101) is exchanged by the pilot-access Edge Function for that pilot account's session.
+  const [code, setCode] = useState("");
+  async function enterWithCode(e: FormEvent) {
+    e.preventDefault();
     setBusy(true);
     setErr(null);
     setMsg(null);
     try {
-      const { data, error: sessionError } = await supabase.auth.getSession();
-      if (sessionError) throw sessionError;
-      if (!data.session) {
-        // Anonymous sign-in still creates an authenticated auth.uid(); RLS keeps tenant rows private.
-        const { error } = await supabase.auth.signInAnonymously();
-        if (error) {
-          const detail = error.message.toLowerCase();
-          setErr(error.code === "anonymous_provider_disabled" || /anonymous.*disabled|signups? not allowed/.test(detail)
-            ? t(authUi.pilotAccessUnavailable)
-            : t(authUi.pilotAccessFailed));
-          return;
-        }
+      const { data, error } = await supabase.functions.invoke("pilot-access", { body: { code: normalizePilotCode(code) } });
+      if (error) {
+        const status = (error as { context?: { status?: number } }).context?.status;
+        setErr(t(status === 401 ? authUi.codeWrong : status === 429 ? authUi.codeTooMany : authUi.pilotAccessFailed));
+        return;
       }
-      navigate({ to: dest });
+      const s = await supabase.auth.setSession({ access_token: data.access_token, refresh_token: data.refresh_token });
+      if (s.error) throw s.error;
+      navigate({ to: dest, replace: true });
     } catch {
       setErr(t(authUi.pilotAccessFailed));
     } finally {
@@ -99,14 +97,13 @@ function AuthPage() {
     }
   }
 
-  // Pilot: nobody should have to sign in. Links that still point here pass straight through.
+  // Pilot: someone who already entered a code goes straight on.
   useEffect(() => {
     if (!pilotAccessEnabled) return;
     let alive = true;
     supabase.auth.getSession().then(({ data }) => {
       if (!alive) return;
       if (data.session) navigate({ to: dest, replace: true });
-      else void continueOnThisDevice();
     });
     return () => { alive = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -116,24 +113,33 @@ function AuthPage() {
   return (
     <SiteShell>
       <div className="mx-auto max-w-sm space-y-5 px-4 py-8">
-        <h1 className="text-3xl font-bold text-primary">{t(title)}</h1>
-        {next && (
+        <h1 className="text-3xl font-bold text-primary">{t(pilotAccessEnabled ? authUi.codeTitle : title)}</h1>
+        {next && !pilotAccessEnabled && (
           <div role="status" className="space-y-2 rounded-lg border-2 border-accent bg-accent/15 p-3">
             <p className="font-semibold">{t(authUi.privatePrompt)}</p>
             <Link to="/" className="inline-flex min-h-11 items-center font-semibold text-primary underline">← {t(authUi.backHome)}</Link>
           </div>
         )}
         {pilotAccessEnabled && (
-          <section className="space-y-2 rounded-xl border-2 border-primary bg-card p-3">
-            <button type="button" onClick={continueOnThisDevice} disabled={busy} className="min-h-14 w-full rounded-xl bg-primary px-4 text-lg font-bold text-primary-foreground disabled:opacity-60">
-              {busy ? t(authUi.wait) : t(authUi.pilotDeviceAccess)}
+          <form onSubmit={enterWithCode} className="space-y-3 rounded-xl border-2 border-primary bg-card p-4">
+            <label className="block space-y-2">
+              <span className="text-lg font-bold">{t(authUi.codeLabel)}</span>
+              <input
+                className="min-h-14 w-full rounded-xl border-2 border-input bg-background px-3 text-center text-3xl font-bold tracking-[0.3em]"
+                inputMode="numeric" pattern="[0-9]*" autoComplete="one-time-code" maxLength={8} required
+                value={code} onChange={(e) => setCode(normalizePilotCode(e.target.value))} aria-label={t(authUi.codeLabel)}
+              />
+            </label>
+            <button disabled={busy || code.length < 3} className="min-h-14 w-full rounded-xl bg-primary px-4 text-lg font-bold text-primary-foreground disabled:opacity-60">
+              {busy ? t(authUi.wait) : t(authUi.codeEnter)}
             </button>
-            <p className="text-sm text-muted-foreground">{t(authUi.pilotDeviceAccessNote)}</p>
-          </section>
+            <p className="text-sm text-muted-foreground">{t(authUi.codeNote)}</p>
+          </form>
         )}
         {err && <p role="alert" className="rounded-lg bg-destructive/10 p-3 text-sm font-semibold text-destructive">{err}</p>}
         {msg && <p role="status" className="rounded-lg border-2 border-accent bg-accent/15 p-3 text-sm font-semibold">{msg}</p>}
-        <EmailBlock collapsed={pilotAccessEnabled} label={t(authUi.emailLater)}>
+        {!pilotAccessEnabled && (
+        <EmailBlock collapsed={false} label={t(authUi.emailLater)}>
         <p className="rounded-lg bg-secondary p-3 text-sm">{t(authUi.pilotNote)}</p>
         <form onSubmit={submit} className="space-y-4">
           {mode === "signup" && (
@@ -162,6 +168,7 @@ function AuthPage() {
           {mode === "signin" && <button onClick={() => setMode("forgot")} className="min-h-11 text-left font-semibold text-primary underline">{t(authUi.forgot)}</button>}
         </div>
         </EmailBlock>
+        )}
       </div>
     </SiteShell>
   );

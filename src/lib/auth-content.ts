@@ -24,6 +24,13 @@ export const authUi = {
   pilotNote: p("Pilot sign-in uses email. Mobile OTP is coming soon.", "పైలట్‌లో ఈమెయిల్‌తో లాగిన్. మొబైల్ OTP త్వరలో."),
   pilotDeviceAccess: p("Continue on this device (pilot)", "ఈ పరికరంలో కొనసాగండి (పైలట్)"),
   emailLater: p("Email sign-in (for later)", "ఈమెయిల్‌తో లాగిన్ (తర్వాత కోసం)"),
+  codeTitle: p("Enter your pilot code", "మీ పైలట్ కోడ్ ఇవ్వండి"),
+  codeLabel: p("Pilot code", "పైలట్ కోడ్"),
+  codeEnter: p("Enter", "లోపలికి వెళ్ళండి"),
+  codeNote: p("Your code opens your own shop or health space on this phone. Do not share it.", "మీ కోడ్ ఈ ఫోన్‌లో మీ షాప్ లేదా ఆరోగ్య స్థలాన్ని తెరుస్తుంది. ఇతరులకు చెప్పకండి."),
+  codeWrong: p("That code is not right. Check and try again.", "ఆ కోడ్ సరైనది కాదు. చూసి మళ్ళీ ప్రయత్నించండి."),
+  codeTooMany: p("Too many wrong tries. Wait 15 minutes and try again.", "చాలా సార్లు తప్పు. 15 నిమిషాలు ఆగి మళ్ళీ ప్రయత్నించండి."),
+  codeButton: p("Code", "కోడ్"),
   pilotDeviceAccessNote: p("This creates a private signed-in identity for this browser on this device. Your shop data stays private to its members. This identity cannot be recovered on another device or after browser data is cleared. Use only on a trusted pilot phone.", "ఈ పరికరంలోని ఈ బ్రౌజర్‌కు మాత్రమే ప్రైవేట్ సైన్-ఇన్ గుర్తింపును సృష్టిస్తుంది. మీ షాప్ సమాచారం సభ్యులకు మాత్రమే కనిపిస్తుంది. మరో పరికరంలో లేదా బ్రౌజర్ డేటా తొలగించిన తర్వాత ఈ గుర్తింపును తిరిగి పొందలేరు. నమ్మకమైన పైలట్ ఫోన్‌లో మాత్రమే వాడండి."),
   pilotAccessUnavailable: p("Pilot access is not enabled on this environment. Use email sign-in or ask the pilot owner.", "ఈ వాతావరణంలో పైలట్ యాక్సెస్ ప్రారంభించలేదు. ఈమెయిల్‌తో లాగిన్ అవ్వండి లేదా పైలట్ యజమానిని అడగండి."),
   pilotAccessFailed: p("Could not start pilot access. Check your connection and try again.", "పైలట్ యాక్సెస్ ప్రారంభం కాలేదు. ఇంటర్నెట్ తనిఖీ చేసి మళ్లీ ప్రయత్నించండి."),
@@ -106,6 +113,8 @@ export const PRIVATE_PATHS = ["/pharmacy", "/shop-stock", "/orders", "/welcome",
 export type PrivatePath = (typeof PRIVATE_PATHS)[number];
 /** Device-bound pilot access stays unavailable unless staging opts in explicitly. */
 export function pilotDeviceAccessEnabled(value: unknown): boolean { return value === "enabled"; }
+/** Pilot codes are digits only (3–8). */
+export function normalizePilotCode(v: string): string { return v.replace(/\D/g, "").slice(0, 8); }
 export function safeNext(v: unknown): PrivatePath | undefined {
   return typeof v === "string" && (PRIVATE_PATHS as readonly string[]).includes(v) ? (v as PrivatePath) : undefined;
 }
