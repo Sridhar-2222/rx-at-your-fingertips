@@ -1,4 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { WhatsAppShare } from "@/components/whatsapp-share";
+import { distributorInviteMessage } from "@/lib/whatsapp-share";
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/lib/i18n";
@@ -31,7 +33,7 @@ function errMsg(t: (x: Tx) => string, e: unknown) {
 }
 
 /** Distributor owner/admin: make single-use invite codes and see who used them. */
-export function InvitePanel({ biz, isAdmin }: { biz: string; isAdmin: boolean }) {
+export function InvitePanel({ biz, isAdmin, bizName = "" }: { biz: string; isAdmin: boolean; bizName?: string }) {
   const { t } = useLang();
   const qc = useQueryClient();
   const [err, setErr] = useState<string | null>(null);
@@ -98,6 +100,12 @@ export function InvitePanel({ biz, isAdmin }: { biz: string; isAdmin: boolean })
                       ? t(rtUi.expired)
                       : `${t(rtUi.validTill)} ${day(i.expires_at)}`}
                 </span>
+                {!i.used_at && new Date(i.expires_at) >= new Date() && (
+                  <WhatsAppShare
+                    text={distributorInviteMessage(bizName || "Rx Fingertip", showCode(i.code), window.location.origin)}
+                    className="w-full"
+                  />
+                )}
               </li>
             ))}
           </ul>

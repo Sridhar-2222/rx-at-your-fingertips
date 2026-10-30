@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { compressImage, DOCUMENT } from "@/lib/image-compress";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { SiteShell } from "@/components/site-shell";
@@ -185,7 +186,7 @@ function NewRx({
       if (ins.error) throw ins.error;
       const id = ins.data.id as string;
       for (let i = 0; i < files.length; i++) {
-        const f = files[i]!;
+        const f = await compressImage(files[i]!, DOCUMENT); // after the duplicate check, which hashes the original
         const path = rxPath({ businessId, userId }, id, i + 1, f.type);
         const up = await supabase.storage.from("rx-scans").upload(path, f, { contentType: f.type });
         if (up.error) throw up.error;

@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { compressImage, PHOTO } from "@/lib/image-compress";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 import { SiteShell } from "@/components/site-shell";
@@ -301,8 +302,9 @@ function EntryForm({ businessId, entry, onDone }: { businessId: string; entry: E
       const paths: { front_photo_path?: string; back_photo_path?: string } = {};
       for (const [side, file] of [["front", front], ["back", back]] as const) {
         if (!file) continue;
-        const path = photoPath(businessId, side, file.type, id);
-        const up = await supabase.storage.from("shop-photos").upload(path, file, { upsert: true, contentType: file.type });
+        const small = await compressImage(file, PHOTO);
+        const path = photoPath(businessId, side, small.type, id);
+        const up = await supabase.storage.from("shop-photos").upload(path, small, { upsert: true, contentType: small.type });
         if (up.error) throw Object.assign(new Error("upload"), { upload: true });
         paths[`${side}_photo_path`] = path;
       }

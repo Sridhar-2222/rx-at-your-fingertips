@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { compressImage, DOCUMENT } from "@/lib/image-compress";
 import { useState, type FormEvent } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/lib/i18n";
@@ -95,10 +96,11 @@ export function PriceAndBill({
         })),
       });
       if (set.error) throw set.error;
-      const path = billPath(distributor, order, file!.type, crypto.randomUUID());
+      const small = await compressImage(file!, DOCUMENT);
+      const path = billPath(distributor, order, small.type, crypto.randomUUID());
       const up = await supabase.storage
         .from("bill-files")
-        .upload(path, file!, { contentType: file!.type });
+        .upload(path, small, { contentType: small.type });
       if (up.error) throw new Error("bad_file");
       const { error } = await supabase.rpc("record_bill_from_order", {
         p_order: order,
