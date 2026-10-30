@@ -22,6 +22,10 @@ export const authUi = {
   passwordSaved: p("Password changed. You are signed in.", "పాస్‌వర్డ్ మార్చబడింది. మీరు లాగిన్‌లో ఉన్నారు."),
   wait: p("Please wait…", "దయచేసి ఆగండి…"),
   pilotNote: p("Pilot sign-in uses email. Mobile OTP is coming soon.", "పైలట్‌లో ఈమెయిల్‌తో లాగిన్. మొబైల్ OTP త్వరలో."),
+  pilotDeviceAccess: p("Continue on this device (pilot)", "ఈ పరికరంలో కొనసాగండి (పైలట్)"),
+  pilotDeviceAccessNote: p("This creates a private signed-in identity for this browser on this device. Your shop data stays private to its members. This identity cannot be recovered on another device or after browser data is cleared. Use only on a trusted pilot phone.", "ఈ పరికరంలోని ఈ బ్రౌజర్‌కు మాత్రమే ప్రైవేట్ సైన్-ఇన్ గుర్తింపును సృష్టిస్తుంది. మీ షాప్ సమాచారం సభ్యులకు మాత్రమే కనిపిస్తుంది. మరో పరికరంలో లేదా బ్రౌజర్ డేటా తొలగించిన తర్వాత ఈ గుర్తింపును తిరిగి పొందలేరు. నమ్మకమైన పైలట్ ఫోన్‌లో మాత్రమే వాడండి."),
+  pilotAccessUnavailable: p("Pilot access is not enabled on this environment. Use email sign-in or ask the pilot owner.", "ఈ వాతావరణంలో పైలట్ యాక్సెస్ ప్రారంభించలేదు. ఈమెయిల్‌తో లాగిన్ అవ్వండి లేదా పైలట్ యజమానిని అడగండి."),
+  pilotAccessFailed: p("Could not start pilot access. Check your connection and try again.", "పైలట్ యాక్సెస్ ప్రారంభం కాలేదు. ఇంటర్నెట్ తనిఖీ చేసి మళ్లీ ప్రయత్నించండి."),
   waitingTitle: p("Waiting for Mega Pharmacy admin", "మెగా ఫార్మసీ అడ్మిన్ కోసం వేచి ఉంది"),
   waitingBody: p("To join an existing pharmacy (e.g. Mega Pharmacy), ask its owner or admin to add this email:", "ఉన్న ఫార్మసీలో (ఉదా. మెగా ఫార్మసీ) చేరడానికి, ఈ ఈమెయిల్ చేర్చమని దాని యజమాని లేదా అడ్మిన్‌ను అడగండి:"),
   yourRole: p("Your role", "మీ పాత్ర"),
@@ -99,6 +103,8 @@ export function roleText(role: string): L {
 /** Only private in-app pages may be a post-sign-in destination (no external or arbitrary URLs). */
 export const PRIVATE_PATHS = ["/pharmacy", "/shop-stock", "/orders", "/welcome", "/shortages", "/stock-import", "/my-health", "/learn", "/stock-moves", "/doctors", "/my-shops", "/patient-orders", "/directory-admin", "/my-medicines", "/rx-reading"] as const;
 export type PrivatePath = (typeof PRIVATE_PATHS)[number];
+/** Device-bound pilot access stays unavailable unless staging opts in explicitly. */
+export function pilotDeviceAccessEnabled(value: unknown): boolean { return value === "enabled"; }
 export function safeNext(v: unknown): PrivatePath | undefined {
   return typeof v === "string" && (PRIVATE_PATHS as readonly string[]).includes(v) ? (v as PrivatePath) : undefined;
 }

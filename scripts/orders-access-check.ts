@@ -34,12 +34,15 @@ try {
   ok("chemist cannot accept own request", !!(await C.c.rpc("respond_trade_link", { p_link: links[0].link_id, p_accept: true })).error);
   ok("other distributor cannot accept", !!(await D2.c.rpc("respond_trade_link", { p_link: links[0].link_id, p_accept: true })).error);
   ok("distributor accepts", !(await D.c.rpc("respond_trade_link", { p_link: links[0].link_id, p_accept: true })).error);
+  ok("direct trade-link insert is denied", !!(await D.c.from("distributor_chemist_links").insert({ distributor_id: dist, chemist_id: dist2, status: "active" })).error);
   ok("empty item rejected", !!(await C.c.rpc("submit_order", { p_chemist: chem, p_distributor: dist, p_request: crypto.randomUUID(), p_note: "", p_items: [{ product_name: " ", qty: 1 }] })).error);
   ok("zero qty rejected", !!(await C.c.rpc("submit_order", { p_chemist: chem, p_distributor: dist, p_request: crypto.randomUUID(), p_note: "", p_items: [{ product_name: "x", qty: 0 }] })).error);
   ok("cannot order from unlinked distributor", !!(await C.c.rpc("submit_order", { p_chemist: chem, p_distributor: dist2, p_request: crypto.randomUUID(), p_note: "", p_items: [{ product_name: "x", qty: 1 }] })).error);
   const items = [{ product_name: "TEST Dolo 650", qty: 10 }, { product_name: "TEST Pan 40", qty: 5 }];
+  ok("direct order insert is denied", !!(await C.c.from("orders").insert({ chemist_id: chem, distributor_id: dist, status: "submitted", client_request_id: crypto.randomUUID() })).error);
   const o = await C.c.rpc("submit_order", { p_chemist: chem, p_distributor: dist, p_request: req, p_note: "urgent", p_items: items });
   ok("chemist submits order", !o.error && !!o.data);
+  ok("direct order-item insert is denied", !!(await C.c.from("order_items").insert({ order_id: o.data!, product_name: "TEST bypass", requested_qty: 1 })).error);
   const again = await C.c.rpc("submit_order", { p_chemist: chem, p_distributor: dist, p_request: req, p_note: "urgent", p_items: items });
   ok("double-tap does not create a second order", again.data === o.data && ((await admin.from("orders").select("id").eq("chemist_id", chem)).data ?? []).length === 1);
   const read = await C.c.from("orders").select("status, note, order_items(product_name, requested_qty)").eq("id", o.data!).single();

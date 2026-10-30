@@ -44,6 +44,10 @@ select t.ok('signed-in users can still use the tables the app writes directly',
   and has_table_privilege('authenticated', 'public.profiles', 'UPDATE') and has_table_privilege('authenticated', 'public.edu_videos', 'UPDATE')
   and has_table_privilege('authenticated', 'public.care_profiles', 'INSERT') and has_table_privilege('authenticated', 'public.shortage_items', 'UPDATE')
   and has_table_privilege('authenticated', 'public.stock_checks', 'INSERT'));
+select t.ok('trade links, orders and order items are writable only through audited RPCs',
+  not has_table_privilege('authenticated', 'public.distributor_chemist_links', 'INSERT')
+  and not has_table_privilege('authenticated', 'public.orders', 'INSERT')
+  and not has_table_privilege('authenticated', 'public.order_items', 'INSERT'));
 select t.ok('append-only ledgers cannot be changed directly by signed-in users',
   not has_table_privilege('authenticated', 'public.party_payments', 'UPDATE') and not has_table_privilege('authenticated', 'public.party_payments', 'DELETE')
   and not has_table_privilege('authenticated', 'public.stock_movements', 'INSERT') and not has_table_privilege('authenticated', 'public.bills', 'UPDATE')

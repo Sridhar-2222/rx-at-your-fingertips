@@ -6,7 +6,8 @@ insert into auth.users(id, email) values
   ('00000000-0000-0000-0000-0000000006c2', 'e2e-chem-staff@example.test'),
   ('00000000-0000-0000-0000-0000000006d1', 'e2e-dist-owner@example.test'),
   ('00000000-0000-0000-0000-0000000006e1', 'e2e-other-chem@example.test'),
-  ('00000000-0000-0000-0000-0000000006f1', 'e2e-other-dist@example.test');
+  ('00000000-0000-0000-0000-0000000006f1', 'e2e-other-dist@example.test'),
+  ('00000000-0000-0000-0000-0000000006a1', 'e2e-device-pilot@example.test');
 insert into public.businesses(id, kind, legal_name) values
   ('60000000-0000-0000-0000-00000000000c', 'chemist', 'ZZ E2E Chemist'),
   ('60000000-0000-0000-0000-00000000000d', 'distributor', 'ZZ E2E Distributor'),
@@ -32,10 +33,26 @@ with n as (insert into public.shop_stock_entries(business_id, product_name, quan
 insert into e2e select 'dolo', id::text from n;
 
 -- 1. Chemist staff orders 10 Dolo + 4 Azee.
+select t.as_user('00000000-0000-0000-0000-0000000006a1');
+select t.ok('authenticated device-only pilot without membership cannot read tenant stock or orders',
+  t.rows($q$select 1 from public.shop_stock_entries$q$) = 0
+  and t.rows($q$select 1 from public.orders$q$) = 0
+  and t.rows($q$select 1 from public.order_items$q$) = 0);
+select t.ok('authenticated device-only pilot cannot request access to another shop',
+  t.fails($q$select public.request_trade_link('60000000-0000-0000-0000-00000000000c', '60000000-0000-0000-0000-00000000000d')$q$, 'not_allowed'));
 select t.as_user('00000000-0000-0000-0000-0000000006c2');
+select t.ok('direct order inserts are denied; submit_order is the write path',
+  t.fails($q$insert into public.orders(chemist_id, distributor_id, client_request_id, status)
+    values ('60000000-0000-0000-0000-00000000000c', '60000000-0000-0000-0000-00000000000d', gen_random_uuid(), 'submitted')$q$, 'permission denied'));
 insert into e2e values ('order', public.submit_order('60000000-0000-0000-0000-00000000000c', '60000000-0000-0000-0000-00000000000d',
   '6e2e0000-0000-0000-0000-000000000001', 'E2E', '[{"product_name":"TEST Dolo 650","qty":10},{"product_name":"TEST Azee 500","qty":4}]'));
+select t.ok('direct order-item inserts are denied; submit_order owns line creation',
+  t.fails(format($q$insert into public.order_items(order_id, product_name, requested_qty)
+    values (%L, 'TEST bypass', 1)$q$, (select val from e2e where k='order')), 'permission denied'));
 select t.as_user('00000000-0000-0000-0000-0000000006d1');
+select t.ok('direct trade-link inserts are denied; link RPCs own relationship changes',
+  t.fails($q$insert into public.distributor_chemist_links(distributor_id, chemist_id, status)
+    values ('60000000-0000-0000-0000-00000000000d', '60000000-0000-0000-0000-00000000000e', 'active')$q$, 'permission denied'));
 insert into e2e select 'i_dolo', id from public.order_items where order_id = (select val::uuid from e2e where k='order') and product_name = 'TEST Dolo 650';
 insert into e2e select 'i_azee', id from public.order_items where order_id = (select val::uuid from e2e where k='order') and product_name = 'TEST Azee 500';
 

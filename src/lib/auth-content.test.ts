@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { authUi, errorKey, roleLabel } from "./auth-content";
+import { authUi, errorKey, pilotDeviceAccessEnabled, roleLabel } from "./auth-content";
 import { DEFAULT_LANG } from "./i18n";
 
 test("Telugu is the default language", () => expect(DEFAULT_LANG).toBe("te"));
@@ -10,6 +10,12 @@ test("server refusals map to friendly messages", () => {
   expect(errorKey("not_allowed")).toBe("not_allowed");
   expect(errorKey("user_not_found")).toBe("user_not_found");
   expect(errorKey("weird")).toBe("generic");
+});
+
+test("device-bound pilot access is opt-in and off by default", () => {
+  expect(pilotDeviceAccessEnabled(undefined)).toBe(false);
+  expect(pilotDeviceAccessEnabled("true")).toBe(false);
+  expect(pilotDeviceAccessEnabled("enabled")).toBe(true);
 });
 
 import { ACCOUNT_TYPES, workspaceKind } from "./auth-content";
