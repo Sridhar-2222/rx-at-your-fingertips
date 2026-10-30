@@ -11,6 +11,7 @@ test("each of the five roles gets its own task tiles", () => {
   const paths = (k: string) => tasksFor(k).map((x) => x.to);
   expect(paths("chemist")).toEqual([
     "/shop-stock",
+    "/stock-review",
     "/stock-moves",
     "/shortages",
     "/orders",

@@ -6,6 +6,7 @@ const p = (en: string, te: string): T => ({ en, te });
 export type TaskPath =
   | "/shop-stock"
   | "/stock-moves"
+  | "/stock-review"
   | "/shortages"
   | "/orders"
   | "/stock-import"
@@ -67,6 +68,11 @@ const T_ = {
       "Daily sales, purchase entry, closing stock",
       "రోజువారీ అమ్మకాలు, కొనుగోలు నమోదు, ముగింపు స్టాక్",
     ),
+  ),
+  review: task(
+    "/stock-review",
+    p("Stock review", "స్టాక్ సమీక్ష"),
+    p("What to reorder, count, hold or re-photograph, and why", "ఏది తెప్పించాలి, లెక్కించాలి, ఆపాలి, మళ్ళీ ఫోటో తీయాలి — ఎందుకో కూడా"),
   ),
   short: task(
     "/shortages",
@@ -145,7 +151,7 @@ const T_ = {
 export type HomeKind = "chemist" | "distributor" | "hospital" | "clinic" | "patient";
 
 const TASKS: Record<HomeKind, Task[]> = {
-  chemist: [T_.stock, T_.moves, T_.short, T_.ordersChem, T_.patientOrders, T_.rx, T_.learn],
+  chemist: [T_.stock, T_.review, T_.moves, T_.short, T_.ordersChem, T_.patientOrders, T_.rx, T_.learn],
   distributor: [T_.ordersDist, T_.import, T_.learn],
   hospital: [T_.hospProfile, T_.dir, T_.learn],
   clinic: [T_.docProfile, T_.dir, T_.learn],

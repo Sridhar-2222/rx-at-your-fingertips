@@ -109,7 +109,7 @@ export function roleText(role: string): L {
 }
 
 /** Only private in-app pages may be a post-sign-in destination (no external or arbitrary URLs). */
-export const PRIVATE_PATHS = ["/pharmacy", "/shop-stock", "/orders", "/welcome", "/shortages", "/stock-import", "/my-health", "/learn", "/stock-moves", "/doctors", "/my-shops", "/patient-orders", "/directory-admin", "/my-medicines", "/rx-reading"] as const;
+export const PRIVATE_PATHS = ["/pharmacy", "/shop-stock", "/orders", "/welcome", "/shortages", "/stock-import", "/my-health", "/learn", "/stock-moves", "/doctors", "/my-shops", "/patient-orders", "/directory-admin", "/my-medicines", "/rx-reading", "/stock-review"] as const;
 export type PrivatePath = (typeof PRIVATE_PATHS)[number];
 /** Device-bound pilot access stays unavailable unless staging opts in explicitly. */
 export function pilotDeviceAccessEnabled(value: unknown): boolean { return value === "enabled"; }
