@@ -34,7 +34,7 @@
 | Purchase invoice photo/PDF attachment | — | NOT STARTED (structured purchase entry works) |
 | Returns / delivery confirmation, GST bill generation | — | BLOCKED: GST rules |
 | Patient medicine search | — | BLOCKED: verified catalogue (master_products empty) |
-| Patient QR join / pre-order to chemist | — | NOT STARTED |
+| Patient QR join / pre-order to chemist (consent, leave, rotate code, ready/collected) | /join/$code, /my-shops, /patient-orders | BUILT on branch claude/patient-directory-qr-preorder (58 local SQL access checks + 360px browser with mocked backend); NOT YET APPLIED to the Supabase project |
 | Hospital self-managed profile (specialties, 24×7 emergency, insurance desk, lab pickup, phone) | /doctors | WORKING, TESTED (always shows Not verified) |
 | Hospital/doctor verification by Rx Fingertip | — | BLOCKED: verification process undecided |
 | Doctor profile + public doctor/hospital search | /doctors | WORKING, TESTED (10 DB checks + 380px browser; no profiles yet) |

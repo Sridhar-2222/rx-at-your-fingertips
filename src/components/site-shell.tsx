@@ -11,6 +11,7 @@ import { ssUi } from "@/lib/shop-stock";
 import { orUi } from "@/lib/orders";
 import { useLang } from "@/lib/i18n";
 import { mUi } from "@/lib/modules";
+import { psUi } from "@/lib/patient-shops";
 
 export function SiteShell({ children }: { children: ReactNode }) {
   const { t, toggle, lang } = useLang();
@@ -45,7 +46,9 @@ export function SiteShell({ children }: { children: ReactNode }) {
               ["/orders", orUi.title],
               ["/shortages", mUi.shortTitle],
               ["/stock-import", mUi.impTitle],
+              ["/patient-orders", psUi.shopTitle],
               ["/my-health", mUi.myHealth],
+              ["/my-shops", psUi.myShops],
               ["/directory", mUi.dirTitle],
               ["/dashboards", dashUi.navDash],
               ["/stock", stockUi.navStock],
