@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import type { Lang } from "./content";
+import { installValidityMessages } from "./form-validity";
 
 export const DEFAULT_LANG: Lang = "te";
 const KEY = "rxf-lang";
@@ -19,6 +20,8 @@ export function LangProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     document.documentElement.lang = lang;
   }, [lang]);
+  // Browser form messages ("Please fill in this field") in the chosen language, for every form.
+  useEffect(() => installValidityMessages(() => (document.documentElement.lang === "en" ? "en" : "te")), []);
   const toggle = () =>
     setLang((l) => {
       const next = l === "en" ? "te" : "en";
