@@ -1,10 +1,16 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 import { SiteShell } from "@/components/site-shell";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/lib/i18n";
 import { mUi, refillDue, vaultFileOk } from "@/lib/modules";
+import { psUi } from "@/lib/patient-shops";
+import { RecordShares } from "@/components/vault-share";
+import { RefillReorder } from "@/components/refill-reorder";
+import { PickupAlerts } from "@/components/pickup-alerts";
+import { showReorder } from "@/lib/refill-reorder";
+import { mcUi } from "@/lib/med-card";
 
 export const Route = createFileRoute("/_authenticated/my-health")({
   head: () => ({
@@ -29,7 +35,12 @@ function HealthPage() {
     <SiteShell>
       <div className="mx-auto max-w-2xl space-y-6 px-4 py-6">
         <h1 className="text-3xl font-bold text-primary">{t(mUi.myHealth)}</h1>
+        <PickupAlerts />
         <p role="note" className="rounded-xl border-2 border-accent bg-accent/15 p-3 text-sm font-semibold">{t(mUi.myHealthIntro)}</p>
+        <div className="grid grid-cols-2 gap-2">
+          <Link to="/my-shops" className="flex min-h-12 items-center justify-center rounded-xl border-2 border-primary px-2 text-center font-bold text-primary">{t(psUi.myShops)} →</Link>
+          <Link to="/my-medicines" className="flex min-h-12 items-center justify-center rounded-xl border-2 border-primary px-2 text-center font-bold text-primary">{t(mcUi.open)} →</Link>
+        </div>
         <Refills />
         <Vault />
       </div>
@@ -91,6 +102,7 @@ function Refills() {
                 <button type="button" onClick={() => refill.mutate(m.id)} className="min-h-11 flex-1 rounded-lg border-2 border-primary text-sm font-semibold text-primary">{t(mUi.refilledToday)}</button>
                 <button type="button" onClick={() => del.mutate(m.id)} className="min-h-11 rounded-lg border-2 px-3 text-sm">{t(mUi.remove)}</button>
               </div>
+              {showReorder(d) && <RefillReorder med={m} />}
             </li>
           );
         })}
@@ -164,6 +176,7 @@ function Vault() {
               <button type="button" onClick={() => view(r.file_path)} className="min-h-11 flex-1 rounded-lg border-2 border-primary text-sm font-semibold text-primary">{t(mUi.view)}</button>
               <button type="button" onClick={() => { if (confirm(t(mUi.confirmDelete))) del.mutate(r); }} className="min-h-11 rounded-lg border-2 border-destructive px-3 text-sm text-destructive">{t(mUi.delete)}</button>
             </div>
+            <RecordShares recordId={r.id} />
           </li>
         ))}
       </ul>

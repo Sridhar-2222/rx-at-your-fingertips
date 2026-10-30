@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { Phone } from "lucide-react";
@@ -6,8 +6,15 @@ import { SiteShell } from "@/components/site-shell";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/lib/i18n";
 import { filterDirectory, isVerified, mUi, telHref, type DirRow } from "@/lib/modules";
+import { CareListings } from "@/components/care-listings";
+import { clUi } from "@/lib/care-listings";
+
+const TABS = ["hospitals", "labs", "emergency"] as const;
+type Tab = (typeof TABS)[number];
 
 export const Route = createFileRoute("/directory")({
+  validateSearch: (s: Record<string, unknown>): { tab?: Tab } =>
+    TABS.includes(s["tab"] as Tab) && s["tab"] !== "hospitals" ? { tab: s["tab"] as Tab } : {},
   head: () => ({
     meta: [
       { title: "Hospital directory — Rx Fingertip" },
@@ -22,6 +29,29 @@ export const Route = createFileRoute("/directory")({
 });
 
 function DirectoryPage() {
+  const { t } = useLang();
+  const { tab = "hospitals" } = Route.useSearch();
+  const label = { hospitals: clUi.tabHospitals, labs: clUi.tabLabs, emergency: clUi.tabEmergency } as const;
+  return (
+    <SiteShell>
+      <div className="mx-auto max-w-3xl space-y-4 px-4 py-6">
+        <h1 className="text-3xl font-bold text-primary">{t(mUi.dirTitle)}</h1>
+        <nav aria-label={t(mUi.dirTitle)} className="grid grid-cols-3 gap-1 rounded-xl bg-muted p-1">
+          {TABS.map((k) => (
+            <Link key={k} to="/directory" search={k === "hospitals" ? {} : { tab: k }} aria-current={tab === k ? "page" : undefined}
+              className={`flex min-h-11 items-center justify-center rounded-lg text-sm font-bold ${tab === k ? "bg-background text-primary shadow" : ""} ${k === "emergency" ? "text-destructive" : ""}`}>
+              {t(label[k])}
+            </Link>
+          ))}
+        </nav>
+        {tab === "hospitals" ? <HospitalList /> : <CareListings key={tab} group={tab} />}
+        <p className="pt-2 text-sm"><Link to="/directory-admin" className="underline">{t(clUi.editorLink)}</Link></p>
+      </div>
+    </SiteShell>
+  );
+}
+
+function HospitalList() {
   const { t } = useLang();
   const [q, setQ] = useState(""); const [district, setDistrict] = useState(""); const [type, setType] = useState(""); const [limit, setLimit] = useState(30);
   const data = useQuery({
@@ -40,9 +70,7 @@ function DirectoryPage() {
   const hits = useMemo(() => filterDirectory(rows, q, district, type), [rows, q, district, type]);
   const sel = "min-h-12 w-full min-w-0 rounded-lg border-2 border-input bg-background px-3";
   return (
-    <SiteShell>
-      <div className="mx-auto max-w-3xl space-y-4 px-4 py-6">
-        <h1 className="text-3xl font-bold text-primary">{t(mUi.dirTitle)}</h1>
+      <div className="space-y-4">
         <p role="note" className="rounded-xl border-2 border-accent bg-accent/15 p-3 text-sm font-semibold">{t(mUi.dirIntro)}</p>
         <p className="text-sm font-bold text-destructive">{t(mUi.emergencyNote)}</p>
         <input type="search" value={q} onChange={(e) => { setQ(e.target.value); setLimit(30); }} placeholder={t(mUi.searchDir)} aria-label={t(mUi.searchDir)} className={sel} />
@@ -84,6 +112,5 @@ function DirectoryPage() {
         </ul>
         {hits.length > limit && <button type="button" onClick={() => setLimit((l) => l + 30)} className="min-h-12 w-full rounded-xl border-2 border-primary font-bold text-primary">{t(mUi.showMore)}</button>}
       </div>
-    </SiteShell>
   );
 }

@@ -1,0 +1,214 @@
+// Text and pure logic for patient QR join to a chemist shop and medicine pre-orders.
+import qrcode from "qrcode-generator";
+
+type T = { en: string; te: string };
+
+export const psUi = {
+  // patient side
+  myShops: { en: "My chemist shops", te: "నా మెడికల్ షాపులు" },
+  myShopsIntro: {
+    en: "Join your chemist with the QR code or 8-letter code at their counter, then send a medicine list before you go.",
+    te: "షాప్ కౌంటర్‌లోని QR కోడ్ లేదా 8 అక్షరాల కోడ్‌తో మీ మెడికల్ షాప్‌లో చేరండి, వెళ్ళే ముందే మందుల జాబితా పంపండి.",
+  },
+  joinTitle: { en: "Join a chemist shop", te: "మెడికల్ షాప్‌లో చేరండి" },
+  joinCode: { en: "Shop code", te: "షాప్ కోడ్" },
+  joinCodeHint: {
+    en: "8 letters/numbers, printed under the shop's QR code",
+    te: "8 అక్షరాలు/అంకెలు, షాప్ QR కోడ్ కింద ఉంటాయి",
+  },
+  joinConsent: {
+    en: "I agree that this shop can see my name and phone number on the pre-orders I send to them. I can leave the shop at any time.",
+    te: "నేను పంపే ప్రీ-ఆర్డర్లలో నా పేరు, ఫోన్ నంబర్ ఈ షాప్ చూడటానికి అంగీకరిస్తున్నాను. ఎప్పుడైనా షాప్ నుండి వైదొలగవచ్చు.",
+  },
+  join: { en: "Join shop", te: "షాప్‌లో చేరండి" },
+  joined: { en: "Joined", te: "చేరారు" },
+  joinedOk: { en: "You joined {shop}.", te: "మీరు {shop}లో చేరారు." },
+  shopFor: { en: "This code belongs to:", te: "ఈ కోడ్ ఈ షాప్‌ది:" },
+  checking: { en: "Checking code…", te: "కోడ్ చూస్తున్నాం…" },
+  signInToJoin: { en: "Sign in to join this shop", te: "ఈ షాప్‌లో చేరడానికి సైన్ ఇన్ చేయండి" },
+  leave: { en: "Leave shop", te: "షాప్ నుండి వైదొలగండి" },
+  confirmLeave: {
+    en: "Leave this shop? Open pre-orders will be cancelled and the shop will no longer see your name or phone.",
+    te: "ఈ షాప్ నుండి వైదొలగాలా? ఓపెన్ ప్రీ-ఆర్డర్లు రద్దవుతాయి, షాప్ మీ పేరు/ఫోన్ ఇక చూడదు.",
+  },
+  left: { en: "Left", te: "వైదొలిగారు" },
+  noShops: { en: "You have not joined a shop yet.", te: "మీరు ఇంకా ఏ షాప్‌లోనూ చేరలేదు." },
+  preorderTitle: {
+    en: "Send a medicine list (pre-order)",
+    te: "మందుల జాబితా పంపండి (ప్రీ-ఆర్డర్)",
+  },
+  preorderHint: {
+    en: "Type names as written on your prescription or strip. The pharmacist checks every item; this is not a confirmed sale.",
+    te: "ప్రిస్క్రిప్షన్ లేదా స్ట్రిప్‌పై ఉన్నట్లు పేర్లు రాయండి. ఫార్మసిస్ట్ ప్రతి మందు సరిచూస్తారు; ఇది కన్ఫర్మ్ అయిన అమ్మకం కాదు.",
+  },
+  shop: { en: "Shop", te: "షాప్" },
+  medicine: { en: "Medicine name", te: "మందు పేరు" },
+  qty: { en: "Qty", te: "సంఖ్య" },
+  addLine: { en: "+ Add another medicine", te: "+ ఇంకో మందు చేర్చండి" },
+  removeLine: { en: "Remove", te: "తీసివేయండి" },
+  note: { en: "Note for the shop (optional)", te: "షాప్‌కు గమనిక (ఐచ్ఛికం)" },
+  send: { en: "Send pre-order", te: "ప్రీ-ఆర్డర్ పంపండి" },
+  sent: { en: "Sent. The shop will mark it ready.", te: "పంపబడింది. షాప్ సిద్ధమని గుర్తిస్తుంది." },
+  myPreorders: { en: "My pre-orders", te: "నా ప్రీ-ఆర్డర్లు" },
+  cancel: { en: "Cancel", te: "రద్దు చేయండి" },
+  confirmCancel: { en: "Cancel this pre-order?", te: "ఈ ప్రీ-ఆర్డర్ రద్దు చేయాలా?" },
+  shopSays: { en: "Shop says:", te: "షాప్ సందేశం:" },
+  // shop side
+  shopTitle: { en: "Patient pre-orders", te: "రోగుల ప్రీ-ఆర్డర్లు" },
+  shopIntro: {
+    en: "Patients scan your QR code to join your shop and send medicine lists. Check each item before marking it ready.",
+    te: "రోగులు మీ QR కోడ్ స్కాన్ చేసి షాప్‌లో చేరి మందుల జాబితా పంపుతారు. సిద్ధమని గుర్తించే ముందు ప్రతి మందు సరిచూడండి.",
+  },
+  qrTitle: { en: "Your shop QR code", te: "మీ షాప్ QR కోడ్" },
+  qrHint: {
+    en: "Print or show this at the counter.",
+    te: "దీన్ని ప్రింట్ చేసి కౌంటర్ వద్ద పెట్టండి.",
+  },
+  qrAlt: { en: "QR code to join {shop}", te: "{shop}లో చేరడానికి QR కోడ్" },
+  print: { en: "Print", te: "ప్రింట్" },
+  rotate: { en: "Make a new code", te: "కొత్త కోడ్ చేయండి" },
+  confirmRotate: {
+    en: "Make a new code? The old QR stops working for new patients. Patients who already joined stay joined.",
+    te: "కొత్త కోడ్ చేయాలా? పాత QR కొత్త రోగులకు పనిచేయదు. ఇప్పటికే చేరినవారు అలాగే ఉంటారు.",
+  },
+  adminOnlyQr: {
+    en: "Only the shop owner or admin can show or change the QR code.",
+    te: "షాప్ యజమాని లేదా అడ్మిన్ మాత్రమే QR కోడ్ చూపగలరు/మార్చగలరు.",
+  },
+  noChemist: {
+    en: "You are not a member of any chemist shop.",
+    te: "మీరు ఏ మెడికల్ షాప్‌లోనూ సభ్యులు కాదు.",
+  },
+  incoming: { en: "Pre-orders", te: "ప్రీ-ఆర్డర్లు" },
+  patient: { en: "Patient", te: "రోగి" },
+  patientLeft: { en: "Patient left the shop", te: "రోగి షాప్ నుండి వైదొలిగారు" },
+  reply: { en: "Message to patient (optional)", te: "రోగికి సందేశం (ఐచ్ఛికం)" },
+  markReady: { en: "Ready for pickup", te: "తీసుకెళ్ళడానికి సిద్ధం" },
+  markUnavailable: { en: "Not available", te: "అందుబాటులో లేదు" },
+  markCollected: { en: "Collected", te: "తీసుకెళ్ళారు" },
+  // shared
+  loading: { en: "Loading…", te: "లోడ్ అవుతోంది…" },
+  empty: { en: "Nothing here yet.", te: "ఇక్కడ ఇంకా ఏమీ లేదు." },
+  loadFailed: {
+    en: "Could not load. Check your connection and try again.",
+    te: "లోడ్ కాలేదు. కనెక్షన్ చూసి మళ్ళీ ప్రయత్నించండి.",
+  },
+  retry: { en: "Try again", te: "మళ్ళీ ప్రయత్నించండి" },
+} satisfies Record<string, T>;
+
+export const statusText: Record<string, T> = {
+  requested: { en: "Waiting for shop", te: "షాప్ కోసం వేచి ఉంది" },
+  ready: { en: "Ready for pickup", te: "తీసుకెళ్ళడానికి సిద్ధం" },
+  unavailable: { en: "Not available", te: "అందుబాటులో లేదు" },
+  collected: { en: "Collected", te: "తీసుకెళ్ళారు" },
+  cancelled: { en: "Cancelled", te: "రద్దయింది" },
+};
+
+/** Server error codes raised by the RPCs -> friendly text. */
+export const psErrors: Record<string, T> = {
+  consent_required: {
+    en: "Please tick the consent box first.",
+    te: "ముందు అంగీకార పెట్టెను టిక్ చేయండి.",
+  },
+  share_ended: {
+    en: "This sharing has ended or was stopped by the patient.",
+    te: "ఈ పంచుకోవడం ముగిసింది లేదా రోగి ఆపేశారు.",
+  },
+  bad_code: {
+    en: "That code is not valid. Check the letters on the shop's QR card.",
+    te: "ఆ కోడ్ సరైనది కాదు. షాప్ QR కార్డుపై అక్షరాలు చూడండి.",
+  },
+  not_joined: { en: "Join this shop first.", te: "ముందు ఈ షాప్‌లో చేరండి." },
+  bad_items: {
+    en: "Each medicine needs a name and a whole-number quantity (1–1000). Up to 20 medicines.",
+    te: "ప్రతి మందుకు పేరు, 1–1000 మధ్య పూర్ణసంఖ్య కావాలి. గరిష్ఠం 20 మందులు.",
+  },
+  too_many_open: {
+    en: "You already have 5 pre-orders waiting at this shop.",
+    te: "ఈ షాప్‌లో మీకు ఇప్పటికే 5 ప్రీ-ఆర్డర్లు వేచి ఉన్నాయి.",
+  },
+  text_too_long: {
+    en: "Note is too long (300 characters max).",
+    te: "గమనిక చాలా పెద్దది (గరిష్ఠం 300 అక్షరాలు).",
+  },
+  bad_status: {
+    en: "This pre-order was already updated. Refresh the list.",
+    te: "ఈ ప్రీ-ఆర్డర్ ఇప్పటికే మారింది. జాబితా రిఫ్రెష్ చేయండి.",
+  },
+  not_allowed: { en: "You are not allowed to do this.", te: "మీకు దీనికి అనుమతి లేదు." },
+  generic: {
+    en: "Something went wrong. Please try again.",
+    te: "ఏదో తప్పు జరిగింది. మళ్ళీ ప్రయత్నించండి.",
+  },
+};
+export function psErrorText(message: string | undefined): T {
+  const key = Object.keys(psErrors).find((k) => k !== "generic" && (message ?? "").includes(k));
+  return psErrors[key ?? "generic"]!;
+}
+
+const CODE_RE = /^[A-HJ-NP-Z2-9]{8}$/;
+/** Normalise a typed or scanned shop code: upper-case, drop spaces/dashes. Returns null if not a valid code. */
+export function normalizeCode(raw: string): string | null {
+  const c = raw.toUpperCase().replace(/[\s-]/g, "");
+  return CODE_RE.test(c) ? c : null;
+}
+/** Show a code in two groups of four for easy reading aloud: "ABCD-EFGH". */
+export const prettyCode = (c: string) => `${c.slice(0, 4)}-${c.slice(4)}`;
+/** Public URL a QR code points at. */
+export const joinUrl = (origin: string, code: string) =>
+  `${origin.replace(/\/$/, "")}/join/${code}`;
+
+export type PreorderLine = { name: string; qty: string };
+export type PreorderItem = { name: string; qty: number };
+/** Validate the patient's draft lines. Blank rows are ignored; returns items or the first problem. */
+export function buildPreorder(
+  lines: PreorderLine[],
+  note: string,
+): { items: PreorderItem[] } | { error: "bad_items" | "text_too_long" } {
+  if (note.trim().length > 300) return { error: "text_too_long" };
+  const items: PreorderItem[] = [];
+  for (const l of lines) {
+    const name = l.name.trim().replace(/\s+/g, " ");
+    const qtyRaw = l.qty.trim();
+    if (!name && !qtyRaw) continue;
+    const qty = Number(qtyRaw);
+    if (!name || name.length > 120 || !/^\d+$/.test(qtyRaw) || qty < 1 || qty > 1000)
+      return { error: "bad_items" };
+    items.push({ name, qty });
+  }
+  if (items.length < 1 || items.length > 20) return { error: "bad_items" };
+  return { items };
+}
+
+/** Next allowed shop actions for a pre-order status (mirrors respond_preorder in the database). */
+export function shopActions(status: string): ("ready" | "unavailable" | "collected")[] {
+  if (status === "requested") return ["ready", "unavailable"];
+  if (status === "ready") return ["collected", "unavailable"];
+  return [];
+}
+export const patientCanCancel = (status: string) => status === "requested" || status === "ready";
+export const isOpen = (status: string) => status === "requested" || status === "ready";
+
+/** Parse the items JSON returned by list_* RPCs defensively. */
+export function parseItems(v: unknown): PreorderItem[] {
+  if (!Array.isArray(v)) return [];
+  return v.flatMap((x) =>
+    x &&
+    typeof x === "object" &&
+    typeof (x as { name?: unknown }).name === "string" &&
+    typeof (x as { qty?: unknown }).qty === "number"
+      ? [{ name: (x as PreorderItem).name, qty: (x as PreorderItem).qty }]
+      : [],
+  );
+}
+
+/** SVG markup for a QR code of the given text (medium error correction, 4-module quiet zone). */
+export function qrSvg(text: string, cellSize = 6): string {
+  const q = qrcode(0, "M");
+  q.addData(text);
+  q.make();
+  return q.createSvgTag({ cellSize, margin: cellSize * 4, scalable: true });
+}
+
+/** Pending code saved while a signed-out visitor goes through sign-in. */
+export const PENDING_CODE_KEY = "rxf-pending-join";

@@ -25,7 +25,13 @@
 | Bill file upload, party ledger, payments | /orders | WORKING, TESTED |
 | Distributor CSV/XLSX import, mapping, dedupe, template | /stock-import | WORKING, TESTED (CSV in browser; XLSX parser wired, not browser-tested) |
 | Patient refill reminders | /my-health | WORKING, TESTED |
+| One-tap refill re-order to a joined shop (due within 3 days or overdue; no duplicate per refill cycle) | /my-health | BUILT on branch claude/patient-directory-refill-reorder (uses submit_preorder, no DB change; 360px browser, mocked backend) |
+| "Ready for pickup" / "Not available" alerts for patients (Got it hides until the shop updates again) | /my-health, /my-shops | BUILT on branch claude/patient-directory-ready-alert (no DB change; 360px browser, mocked backend) |
+| Chemist header bell: count of waiting patient pre-orders + newly shared prescriptions (all chemist shops of the user) | header → /patient-orders | BUILT on branch claude/patient-directory-shop-inbox (no DB change; 360px header fits in Telugu/English) |
+| Printable counter poster: shop QR + 8-letter code + 3 steps in Telugu and English, fits one A5/A4 page (owner/admin) | /shop-poster | BUILT on branch claude/patient-directory-qr-poster (no DB change; QR decodes to the join link) |
+| "My medicines" card: own medicines + doses on one page; print (1 A4 page) or share as text (WhatsApp/SMS) | /my-medicines | BUILT on branch claude/patient-directory-med-card (no DB change; reads own rows only) |
 | Patient prescription/report vault (consent, view, delete) | /my-health | WORKING, TESTED |
+| Share a vault file with a joined shop for 1/3/7 days (consent, view count, stop sharing) | /my-health, /patient-orders | BUILT on branch claude/patient-directory-vault-share (34 local SQL checks + 360px browser, mocked backend); NOT YET APPLIED |
 | Hospital directory (473 public listings, all unverified) | /directory | WORKING, TESTED |
 | Label reading (OCR) | — | BLOCKED: AI cost approval |
 | Purchase entry (with distributor invoice no.), daily sales entry, count corrections, closing stock with audited history | /stock-moves | WORKING, TESTED (15 DB checks + 380px browser) |
@@ -34,9 +40,10 @@
 | Purchase invoice photo/PDF attachment | — | NOT STARTED (structured purchase entry works) |
 | Returns / delivery confirmation, GST bill generation | — | BLOCKED: GST rules |
 | Patient medicine search | — | BLOCKED: verified catalogue (master_products empty) |
-| Patient QR join / pre-order to chemist | — | NOT STARTED |
+| Patient QR join / pre-order to chemist (consent, leave, rotate code, ready/collected) | /join/$code, /my-shops, /patient-orders | BUILT on branch claude/patient-directory-qr-preorder (58 local SQL access checks + 360px browser with mocked backend); NOT YET APPLIED to the Supabase project |
 | Hospital self-managed profile (specialties, 24×7 emergency, insurance desk, lab pickup, phone) | /doctors | WORKING, TESTED (always shows Not verified) |
 | Hospital/doctor verification by Rx Fingertip | — | BLOCKED: verification process undecided |
+| Lab + emergency directory (casualty, ambulance, blood bank, 24h pharmacy), helplines, editor-verified listings with note and 1-year recheck | /directory?tab=labs, /directory?tab=emergency, /directory-admin | BUILT on branch claude/patient-directory-labs-emergency (24 local SQL checks + 360px browser, mocked backend); NOT YET APPLIED; no listings until editors add real ones |
 | Doctor profile + public doctor/hospital search | /doctors | WORKING, TESTED (10 DB checks + 380px browser; no profiles yet) |
 | Doctor educational content | /learn | WORKING (optional module), content pending |
 | Learning video player (play/pause/seek/full screen, Telugu/English, 4 category filters, loading/error) | /learn (linked from Chemist, Distributor, Patient, Doctor) | WORKING, TESTED (browser playback 360/390px with our own generated test clip, removed after) |

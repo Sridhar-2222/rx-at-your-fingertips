@@ -12,24 +12,26 @@ import { ssUi } from "@/lib/shop-stock";
 import { orUi } from "@/lib/orders";
 import { useLang } from "@/lib/i18n";
 import { mUi } from "@/lib/modules";
+import { psUi } from "@/lib/patient-shops";
+import { ShopInboxBell } from "@/components/shop-inbox";
 
 export function SiteShell({ children }: { children: ReactNode }) {
   const { t, toggle, lang } = useLang();
   return (
     <div lang={lang} className="flex min-h-screen flex-col bg-background text-foreground">
       <header className="sticky top-0 z-20 bg-primary text-primary-foreground">
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3">
-          <Link to="/" className="flex min-h-11 items-center gap-2 whitespace-nowrap font-display text-lg font-bold sm:text-xl">
-            <span aria-hidden className="grid h-9 w-9 place-items-center rounded-lg bg-accent text-accent-foreground">Rx</span>
+        <div className="mx-auto flex max-w-5xl items-center justify-between gap-2 px-4 py-3 sm:gap-3">
+          <Link to="/" className="flex min-h-11 min-w-0 items-center gap-2 font-display text-lg font-bold leading-tight sm:text-xl">
+            <span aria-hidden className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-accent text-accent-foreground">Rx</span>
             Rx Fingertip
           </Link>
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <AccountButton />
             <button
               type="button"
               onClick={toggle}
               aria-label={t(ui.langAria)}
-              className="min-h-11 rounded-full border-2 border-accent px-4 text-sm font-semibold text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="min-h-11 rounded-full border-2 border-accent px-2.5 text-sm font-semibold text-accent sm:px-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               {t(ui.langLabel)}
             </button>
@@ -46,7 +48,9 @@ export function SiteShell({ children }: { children: ReactNode }) {
               ["/orders", orUi.title],
               ["/shortages", mUi.shortTitle],
               ["/stock-import", mUi.impTitle],
+              ["/patient-orders", psUi.shopTitle],
               ["/my-health", mUi.myHealth],
+              ["/my-shops", psUi.myShops],
               ["/directory", mUi.dirTitle],
               ["/dashboards", dashUi.navDash],
               ["/stock", stockUi.navStock],
@@ -101,6 +105,7 @@ function AccountButton() {
     );
   return (
     <>
+      <ShopInboxBell />
       <Link to="/pharmacy" className="hidden min-h-11 items-center px-2 text-sm font-semibold underline sm:inline-flex">{t(authUi.myPharmacy)}</Link>
       <button
         type="button"

@@ -175,6 +175,72 @@ export type Database = {
         }
         Relationships: []
       }
+      care_listings: {
+        Row: {
+          active: boolean
+          address: string | null
+          created_at: string
+          created_by: string
+          district: string
+          home_collection: boolean
+          id: string
+          kind: string
+          name: string
+          open_24x7: boolean
+          phone: string | null
+          services: string | null
+          timings: string | null
+          town: string
+          updated_at: string
+          verification_status: string
+          verified_at: string | null
+          verified_by: string | null
+          verified_note: string | null
+        }
+        Insert: {
+          active?: boolean
+          address?: string | null
+          created_at?: string
+          created_by: string
+          district: string
+          home_collection?: boolean
+          id?: string
+          kind: string
+          name: string
+          open_24x7?: boolean
+          phone?: string | null
+          services?: string | null
+          timings?: string | null
+          town: string
+          updated_at?: string
+          verification_status?: string
+          verified_at?: string | null
+          verified_by?: string | null
+          verified_note?: string | null
+        }
+        Update: {
+          active?: boolean
+          address?: string | null
+          created_at?: string
+          created_by?: string
+          district?: string
+          home_collection?: boolean
+          id?: string
+          kind?: string
+          name?: string
+          open_24x7?: boolean
+          phone?: string | null
+          services?: string | null
+          timings?: string | null
+          town?: string
+          updated_at?: string
+          verification_status?: string
+          verified_at?: string | null
+          verified_by?: string | null
+          verified_note?: string | null
+        }
+        Relationships: []
+      }
       care_profiles: {
         Row: {
           about: string | null
@@ -232,6 +298,21 @@ export type Database = {
           town?: string
           updated_at?: string
           verification_status?: string
+        }
+        Relationships: []
+      }
+      directory_editors: {
+        Row: {
+          added_at: string
+          user_id: string
+        }
+        Insert: {
+          added_at?: string
+          user_id: string
+        }
+        Update: {
+          added_at?: string
+          user_id?: string
         }
         Relationships: []
       }
@@ -642,6 +723,102 @@ export type Database = {
         }
         Relationships: []
       }
+      patient_preorder_items: {
+        Row: {
+          id: string
+          line_no: number
+          medicine_name: string
+          preorder_id: string
+          qty: number
+        }
+        Insert: {
+          id?: string
+          line_no: number
+          medicine_name: string
+          preorder_id: string
+          qty: number
+        }
+        Update: {
+          id?: string
+          line_no?: number
+          medicine_name?: string
+          preorder_id?: string
+          qty?: number
+        }
+        Relationships: []
+      }
+      patient_preorders: {
+        Row: {
+          business_id: string
+          client_request_id: string
+          created_at: string
+          id: string
+          note: string | null
+          patient_id: string
+          shop_reply: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          business_id: string
+          client_request_id: string
+          created_at?: string
+          id?: string
+          note?: string | null
+          patient_id: string
+          shop_reply?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          business_id?: string
+          client_request_id?: string
+          created_at?: string
+          id?: string
+          note?: string | null
+          patient_id?: string
+          shop_reply?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      patient_record_shares: {
+        Row: {
+          business_id: string
+          created_at: string
+          expires_at: string
+          id: string
+          last_viewed_at: string | null
+          patient_id: string
+          record_id: string
+          revoked_at: string | null
+          view_count: number
+        }
+        Insert: {
+          business_id: string
+          created_at?: string
+          expires_at: string
+          id?: string
+          last_viewed_at?: string | null
+          patient_id: string
+          record_id: string
+          revoked_at?: string | null
+          view_count?: number
+        }
+        Update: {
+          business_id?: string
+          created_at?: string
+          expires_at?: string
+          id?: string
+          last_viewed_at?: string | null
+          patient_id?: string
+          record_id?: string
+          revoked_at?: string | null
+          view_count?: number
+        }
+        Relationships: []
+      }
       patient_records: {
         Row: {
           consent_at: string
@@ -672,6 +849,33 @@ export type Database = {
           record_date?: string | null
           title?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      patient_shop_links: {
+        Row: {
+          business_id: string
+          consent_at: string
+          joined_at: string
+          patient_id: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          business_id: string
+          consent_at: string
+          joined_at?: string
+          patient_id: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          business_id?: string
+          consent_at?: string
+          joined_at?: string
+          patient_id?: string
+          status?: string
+          updated_at?: string
         }
         Relationships: []
       }
@@ -886,6 +1090,27 @@ export type Database = {
           preferred_lang?: string
           updated_at?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      shop_join_codes: {
+        Row: {
+          business_id: string
+          code: string
+          created_at: string
+          created_by: string
+        }
+        Insert: {
+          business_id: string
+          code: string
+          created_at?: string
+          created_by: string
+        }
+        Update: {
+          business_id?: string
+          code?: string
+          created_at?: string
+          created_by?: string
         }
         Relationships: []
       }
@@ -1432,8 +1657,11 @@ export type Database = {
         Args: { p_business: string; p_email: string; p_role: string }
         Returns: string
       }
+      am_directory_editor: { Args: never; Returns: boolean }
       can_access_prescription: { Args: { p_rx: string }; Returns: boolean }
       can_publish_videos: { Args: never; Returns: boolean }
+      can_read_shared_vault_object: { Args: { p_name: string }; Returns: boolean }
+      cancel_preorder: { Args: { p_id: string }; Returns: undefined }
       create_my_workspace: {
         Args: { p_kind: string; p_name: string }
         Returns: string
@@ -1453,6 +1681,8 @@ export type Database = {
       }
       is_business_admin: { Args: { p_business: string }; Returns: boolean }
       is_business_member: { Args: { p_business: string }; Returns: boolean }
+      join_shop: { Args: { p_code: string; p_consent: boolean }; Returns: string }
+      leave_shop: { Args: { p_business: string }; Returns: undefined }
       list_business_staff: {
         Args: { p_business: string }
         Returns: {
@@ -1461,6 +1691,69 @@ export type Database = {
           full_name: string
           role: string
           user_id: string
+        }[]
+      }
+      list_my_preorders: {
+        Args: never
+        Returns: {
+          business_id: string
+          created_at: string
+          id: string
+          items: Json
+          note: string | null
+          shop_name: string
+          shop_reply: string | null
+          status: string
+          updated_at: string
+        }[]
+      }
+      list_my_record_shares: {
+        Args: never
+        Returns: {
+          business_id: string
+          created_at: string
+          expires_at: string
+          id: string
+          last_viewed_at: string | null
+          live: boolean
+          record_id: string
+          shop_name: string
+          view_count: number
+        }[]
+      }
+      list_my_shops: {
+        Args: never
+        Returns: {
+          business_id: string
+          joined_at: string
+          shop_name: string
+          status: string
+        }[]
+      }
+      list_shop_preorders: {
+        Args: { p_business: string }
+        Returns: {
+          created_at: string
+          id: string
+          items: Json
+          note: string | null
+          patient_name: string | null
+          patient_phone: string | null
+          shop_reply: string | null
+          status: string
+          updated_at: string
+        }[]
+      }
+      list_shop_shared_records: {
+        Args: { p_business: string }
+        Returns: {
+          expires_at: string
+          kind: string
+          patient_name: string
+          record_date: string | null
+          share_id: string
+          title: string
+          view_count: number
         }[]
       }
       list_trade_links: {
@@ -1475,6 +1768,11 @@ export type Database = {
         }[]
       }
       member_role: { Args: { p_business: string }; Returns: string }
+      open_shared_record: { Args: { p_share: string }; Returns: string }
+      preview_join_code: {
+        Args: { p_code: string }
+        Returns: { business_id: string; shop_name: string }[]
+      }
       record_bill: {
         Args: {
           p_bill_number: string
@@ -1521,18 +1819,67 @@ export type Database = {
         Args: { p_items: Json; p_order: string; p_reject: boolean }
         Returns: string
       }
+      respond_preorder: {
+        Args: { p_id: string; p_reply: string; p_status: string }
+        Returns: undefined
+      }
       respond_trade_link: {
         Args: { p_accept: boolean; p_link: string }
+        Returns: string
+      }
+      revoke_record_share: { Args: { p_share: string }; Returns: undefined }
+      rotate_shop_join_code: { Args: { p_business: string }; Returns: string }
+      save_care_listing: {
+        Args: {
+          p_address: string
+          p_district: string
+          p_home_collection: boolean
+          p_id: string | null
+          p_kind: string
+          p_name: string
+          p_open_24x7: boolean
+          p_phone: string
+          p_services: string
+          p_timings: string
+          p_town: string
+        }
         Returns: string
       }
       set_business_member_role: {
         Args: { p_business: string; p_role: string; p_user: string }
         Returns: string
       }
+      set_care_listing_active: {
+        Args: { p_active: boolean; p_id: string }
+        Returns: undefined
+      }
+      set_care_listing_verified: {
+        Args: { p_id: string; p_note: string; p_verified: boolean }
+        Returns: undefined
+      }
+      share_record: {
+        Args: {
+          p_business: string
+          p_consent: boolean
+          p_days: number
+          p_record: string
+        }
+        Returns: string
+      }
+      shop_join_code: { Args: { p_business: string }; Returns: string }
       submit_order: {
         Args: {
           p_chemist: string
           p_distributor: string
+          p_items: Json
+          p_note: string
+          p_request: string
+        }
+        Returns: string
+      }
+      submit_preorder: {
+        Args: {
+          p_business: string
           p_items: Json
           p_note: string
           p_request: string
