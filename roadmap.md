@@ -29,6 +29,7 @@
 | "Ready for pickup" / "Not available" alerts for patients (Got it hides until the shop updates again) | /my-health, /my-shops | BUILT on branch claude/patient-directory-ready-alert (no DB change; 360px browser, mocked backend) |
 | Chemist header bell: count of waiting patient pre-orders + newly shared prescriptions (all chemist shops of the user) | header → /patient-orders | BUILT on branch claude/patient-directory-shop-inbox (no DB change; 360px header fits in Telugu/English) |
 | Printable counter poster: shop QR + 8-letter code + 3 steps in Telugu and English, fits one A5/A4 page (owner/admin) | /shop-poster | BUILT on branch claude/patient-directory-qr-poster (no DB change; QR decodes to the join link) |
+| "My medicines" card: own medicines + doses on one page; print (1 A4 page) or share as text (WhatsApp/SMS) | /my-medicines | BUILT on branch claude/patient-directory-med-card (no DB change; reads own rows only) |
 | Patient prescription/report vault (consent, view, delete) | /my-health | WORKING, TESTED |
 | Share a vault file with a joined shop for 1/3/7 days (consent, view count, stop sharing) | /my-health, /patient-orders | BUILT on branch claude/patient-directory-vault-share (34 local SQL checks + 360px browser, mocked backend); NOT YET APPLIED |
 | Hospital directory (473 public listings, all unverified) | /directory | WORKING, TESTED |

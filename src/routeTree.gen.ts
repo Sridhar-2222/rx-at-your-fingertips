@@ -22,6 +22,7 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as AuthenticatedDirectoryAdminRouteImport } from './routes/_authenticated/directory-admin'
 import { Route as AuthenticatedMyHealthRouteImport } from './routes/_authenticated/my-health'
+import { Route as AuthenticatedMyMedicinesRouteImport } from './routes/_authenticated/my-medicines'
 import { Route as AuthenticatedMyShopsRouteImport } from './routes/_authenticated/my-shops'
 import { Route as AuthenticatedOrdersRouteImport } from './routes/_authenticated/orders'
 import { Route as AuthenticatedPatientOrdersRouteImport } from './routes/_authenticated/patient-orders'
@@ -105,6 +106,12 @@ const AuthenticatedMyHealthRoute = AuthenticatedMyHealthRouteImport.update({
   path: '/my-health',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedMyMedicinesRoute =
+  AuthenticatedMyMedicinesRouteImport.update({
+    id: '/my-medicines',
+    path: '/my-medicines',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedMyShopsRoute = AuthenticatedMyShopsRouteImport.update({
   id: '/my-shops',
   path: '/my-shops',
@@ -206,6 +213,7 @@ export interface FileRoutesByFullPath {
   '/terms': typeof TermsRoute
   '/directory-admin': typeof AuthenticatedDirectoryAdminRoute
   '/my-health': typeof AuthenticatedMyHealthRoute
+  '/my-medicines': typeof AuthenticatedMyMedicinesRoute
   '/my-shops': typeof AuthenticatedMyShopsRoute
   '/orders': typeof AuthenticatedOrdersRoute
   '/patient-orders': typeof AuthenticatedPatientOrdersRoute
@@ -237,6 +245,7 @@ export interface FileRoutesByTo {
   '/terms': typeof TermsRoute
   '/directory-admin': typeof AuthenticatedDirectoryAdminRoute
   '/my-health': typeof AuthenticatedMyHealthRoute
+  '/my-medicines': typeof AuthenticatedMyMedicinesRoute
   '/my-shops': typeof AuthenticatedMyShopsRoute
   '/orders': typeof AuthenticatedOrdersRoute
   '/patient-orders': typeof AuthenticatedPatientOrdersRoute
@@ -270,6 +279,7 @@ export interface FileRoutesById {
   '/terms': typeof TermsRoute
   '/_authenticated/directory-admin': typeof AuthenticatedDirectoryAdminRoute
   '/_authenticated/my-health': typeof AuthenticatedMyHealthRoute
+  '/_authenticated/my-medicines': typeof AuthenticatedMyMedicinesRoute
   '/_authenticated/my-shops': typeof AuthenticatedMyShopsRoute
   '/_authenticated/orders': typeof AuthenticatedOrdersRoute
   '/_authenticated/patient-orders': typeof AuthenticatedPatientOrdersRoute
@@ -303,6 +313,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/directory-admin'
     | '/my-health'
+    | '/my-medicines'
     | '/my-shops'
     | '/orders'
     | '/patient-orders'
@@ -334,6 +345,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/directory-admin'
     | '/my-health'
+    | '/my-medicines'
     | '/my-shops'
     | '/orders'
     | '/patient-orders'
@@ -366,6 +378,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/_authenticated/directory-admin'
     | '/_authenticated/my-health'
+    | '/_authenticated/my-medicines'
     | '/_authenticated/my-shops'
     | '/_authenticated/orders'
     | '/_authenticated/patient-orders'
@@ -499,6 +512,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedMyHealthRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/my-medicines': {
+      id: '/_authenticated/my-medicines'
+      path: '/my-medicines'
+      fullPath: '/my-medicines'
+      preLoaderRoute: typeof AuthenticatedMyMedicinesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/my-shops': {
       id: '/_authenticated/my-shops'
       path: '/my-shops'
@@ -624,6 +644,7 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedDirectoryAdminRoute: typeof AuthenticatedDirectoryAdminRoute
   AuthenticatedMyHealthRoute: typeof AuthenticatedMyHealthRoute
+  AuthenticatedMyMedicinesRoute: typeof AuthenticatedMyMedicinesRoute
   AuthenticatedMyShopsRoute: typeof AuthenticatedMyShopsRoute
   AuthenticatedOrdersRoute: typeof AuthenticatedOrdersRoute
   AuthenticatedPatientOrdersRoute: typeof AuthenticatedPatientOrdersRoute
@@ -639,6 +660,7 @@ interface AuthenticatedRouteRouteChildren {
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedDirectoryAdminRoute: AuthenticatedDirectoryAdminRoute,
   AuthenticatedMyHealthRoute: AuthenticatedMyHealthRoute,
+  AuthenticatedMyMedicinesRoute: AuthenticatedMyMedicinesRoute,
   AuthenticatedMyShopsRoute: AuthenticatedMyShopsRoute,
   AuthenticatedOrdersRoute: AuthenticatedOrdersRoute,
   AuthenticatedPatientOrdersRoute: AuthenticatedPatientOrdersRoute,
