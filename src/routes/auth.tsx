@@ -3,7 +3,7 @@ import { useState, type FormEvent } from "react";
 import { SiteShell } from "@/components/site-shell";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/lib/i18n";
-import { authUi, safeNext } from "@/lib/auth-content";
+import { authUi, pilotDeviceAccessEnabled, safeNext } from "@/lib/auth-content";
 
 export const Route = createFileRoute("/auth")({
   validateSearch: (s: Record<string, unknown>): { next?: string } => {
@@ -31,6 +31,7 @@ function AuthPage() {
   const navigate = useNavigate();
   const { next } = Route.useSearch();
   const dest = next ?? "/pharmacy";
+  const pilotAccessEnabled = pilotDeviceAccessEnabled(import.meta.env["VITE_PILOT_DEVICE_ACCESS"]);
   const [mode, setMode] = useState<Mode>("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -72,6 +73,32 @@ function AuthPage() {
     }
   }
 
+  async function continueOnThisDevice() {
+    setBusy(true);
+    setErr(null);
+    setMsg(null);
+    try {
+      const { data, error: sessionError } = await supabase.auth.getSession();
+      if (sessionError) throw sessionError;
+      if (!data.session) {
+        // Anonymous sign-in still creates an authenticated auth.uid(); RLS keeps tenant rows private.
+        const { error } = await supabase.auth.signInAnonymously();
+        if (error) {
+          const detail = error.message.toLowerCase();
+          setErr(error.code === "anonymous_provider_disabled" || /anonymous.*disabled|signups? not allowed/.test(detail)
+            ? t(authUi.pilotAccessUnavailable)
+            : t(authUi.pilotAccessFailed));
+          return;
+        }
+      }
+      navigate({ to: dest });
+    } catch {
+      setErr(t(authUi.pilotAccessFailed));
+    } finally {
+      setBusy(false);
+    }
+  }
+
   const title = mode === "signin" ? authUi.signIn : mode === "signup" ? authUi.signUp : authUi.sendReset;
   return (
     <SiteShell>
@@ -107,6 +134,14 @@ function AuthPage() {
             {busy ? t(authUi.wait) : t(title)}
           </button>
         </form>
+        {pilotAccessEnabled && mode === "signin" && (
+          <section className="space-y-2 rounded-xl border-2 border-accent p-3">
+            <button type="button" onClick={continueOnThisDevice} disabled={busy} className="min-h-12 w-full rounded-xl border-2 border-primary px-4 text-lg font-bold text-primary disabled:opacity-60">
+              {busy ? t(authUi.wait) : t(authUi.pilotDeviceAccess)}
+            </button>
+            <p className="text-sm text-muted-foreground">{t(authUi.pilotDeviceAccessNote)}</p>
+          </section>
+        )}
         <div className="flex flex-col gap-1">
           {mode !== "signin" && <button onClick={() => setMode("signin")} className="min-h-11 text-left font-semibold text-primary underline">{t(authUi.haveAccount)}</button>}
           {mode !== "signup" && <button onClick={() => setMode("signup")} className="min-h-11 text-left font-semibold text-primary underline">{t(authUi.noAccount)}</button>}
