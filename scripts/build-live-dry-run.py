@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Builds supabase/tests/live-dry-run.sql: the 3 new migrations + all SQL access tests in ONE statement batch
+"""Builds supabase/tests/live-dry-run.sql: the migrations listed in supabase/tests/pending-migrations.txt
+(written but not yet applied to production) + all SQL access tests in ONE statement batch
 that always ends with RAISE EXCEPTION, so the database rolls everything back. The exception message carries
 the PASS/FAIL summary. Meant for a read-only reviewer to exercise the real schema without changing it."""
 import pathlib, re
 root = pathlib.Path(__file__).resolve().parent.parent
-mig = sorted((root / "supabase/migrations").glob("20261029*.sql"))
+pending = [l.strip() for l in (root / "supabase/tests/pending-migrations.txt").read_text().splitlines() if l.strip()]
+mig = [root / "supabase/migrations" / f for f in pending]
 tests = sorted(p for p in (root / "supabase/tests").glob("[1-9]*.sql"))
 helpers = r"""
 -- Test helpers (rolled back with everything else). t.ok records into t.results.

@@ -32,627 +32,106 @@ end $$;
 grant execute on all functions in schema t to anon, authenticated;
 
 $rxf_dry_0$;
-  -- ===== migration 20261029152020_patient_qr_preorders.sql =====
+  -- ===== migration 20261030100000_core_grants_hardening.sql =====
   EXECUTE $rxf_dry_1$
--- Patient QR join to a chemist shop + medicine pre-orders (issue #10, Claude-owned patient module).
--- Adds new objects only; reuses businesses, business_members, profiles, audit_logs,
--- is_business_member and is_business_admin without changing them.
--- All writes go through security-definer RPCs that check the caller and write audit_logs.
--- Audit details never contain medicine names or notes (health data stays out of logs).
+-- Core grants hardening (issue #8 platform security). REVOKE + minimal re-GRANT only; adds no access.
+--
+-- Supabase's default privileges gave anon and authenticated ALL on every public table (including TRUNCATE,
+-- which RLS does not cover) and EXECUTE on every function. RLS policies were the only guard. This migration
+-- makes table grants match exactly the commands the existing RLS policies allow, so the two layers agree:
+--   * anon: SELECT only on the four public-read tables; nothing else.
+--   * authenticated: per table, only the commands that have a policy; never TRUNCATE/REFERENCES/TRIGGER.
+--   * server-only WhatsApp tables: no client access (service_role is untouched).
+--   * functions: anon may run only preview_join_code and am_directory_editor; trigger functions and internal
+--     helpers are callable by nobody from the API.
+-- Policies, RLS, data and service_role are unchanged.
 
--- 1. One join code per chemist shop. No client access; read/write only through RPCs.
-CREATE TABLE public.shop_join_codes (
-  business_id uuid PRIMARY KEY REFERENCES public.businesses(id) ON DELETE CASCADE,
-  code text NOT NULL UNIQUE CHECK (code ~ '^[A-HJ-NP-Z2-9]{8}$'),
-  created_by uuid NOT NULL,
-  created_at timestamptz NOT NULL DEFAULT now()
-);
-ALTER TABLE public.shop_join_codes ENABLE ROW LEVEL SECURITY;
-GRANT ALL ON public.shop_join_codes TO service_role;
-
--- 2. Which shops a patient has joined. Patient reads own rows only; shops see patients only via RPC.
-CREATE TABLE public.patient_shop_links (
-  patient_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
-  business_id uuid NOT NULL REFERENCES public.businesses(id) ON DELETE CASCADE,
-  status text NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'left')),
-  consent_at timestamptz NOT NULL,
-  joined_at timestamptz NOT NULL DEFAULT now(),
-  updated_at timestamptz NOT NULL DEFAULT now(),
-  PRIMARY KEY (patient_id, business_id)
-);
-CREATE INDEX patient_shop_links_biz_idx ON public.patient_shop_links (business_id, status);
-ALTER TABLE public.patient_shop_links ENABLE ROW LEVEL SECURITY;
-GRANT SELECT ON public.patient_shop_links TO authenticated;
-GRANT ALL ON public.patient_shop_links TO service_role;
-CREATE POLICY psl_own_read ON public.patient_shop_links FOR SELECT TO authenticated USING (patient_id = auth.uid());
-
--- 3. Pre-orders and their lines. Readable by the patient and by members of that shop only.
-CREATE TABLE public.patient_preorders (
-  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  patient_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
-  business_id uuid NOT NULL REFERENCES public.businesses(id) ON DELETE CASCADE,
-  client_request_id uuid NOT NULL,
-  status text NOT NULL DEFAULT 'requested' CHECK (status IN ('requested', 'ready', 'unavailable', 'collected', 'cancelled')),
-  note text CHECK (length(note) <= 300),
-  shop_reply text CHECK (length(shop_reply) <= 300),
-  created_at timestamptz NOT NULL DEFAULT now(),
-  updated_at timestamptz NOT NULL DEFAULT now(),
-  UNIQUE (patient_id, client_request_id)
-);
-CREATE INDEX patient_preorders_biz_idx ON public.patient_preorders (business_id, created_at DESC);
-CREATE INDEX patient_preorders_patient_idx ON public.patient_preorders (patient_id, created_at DESC);
-CREATE TABLE public.patient_preorder_items (
-  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  preorder_id uuid NOT NULL REFERENCES public.patient_preorders(id) ON DELETE CASCADE,
-  line_no smallint NOT NULL,
-  medicine_name text NOT NULL CHECK (length(btrim(medicine_name)) BETWEEN 1 AND 120),
-  qty integer NOT NULL CHECK (qty BETWEEN 1 AND 1000),
-  UNIQUE (preorder_id, line_no)
-);
-ALTER TABLE public.patient_preorders ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.patient_preorder_items ENABLE ROW LEVEL SECURITY;
-GRANT SELECT ON public.patient_preorders, public.patient_preorder_items TO authenticated;
-GRANT ALL ON public.patient_preorders, public.patient_preorder_items TO service_role;
-CREATE POLICY ppo_read ON public.patient_preorders FOR SELECT TO authenticated
-  USING (patient_id = auth.uid() OR public.is_business_member(business_id));
-CREATE POLICY ppi_read ON public.patient_preorder_items FOR SELECT TO authenticated
-  USING (EXISTS (SELECT 1 FROM public.patient_preorders p WHERE p.id = preorder_id
-    AND (p.patient_id = auth.uid() OR public.is_business_member(p.business_id))));
-
--- Helpers
-CREATE OR REPLACE FUNCTION public.new_join_code() RETURNS text LANGUAGE plpgsql VOLATILE SET search_path = public AS $$
--- 32-letter alphabet (no I, O, 0, 1). Random bytes come from gen_random_uuid() (built in, no pgcrypto);
--- bytes 6 and 8 carry the UUID version/variant bits, so only fully random bytes are used.
-DECLARE alphabet constant text := 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; c text := ''; b bytea := uuid_send(gen_random_uuid());
-  idx constant int[] := ARRAY[0, 1, 2, 3, 4, 5, 10, 11];
-BEGIN
-  FOR i IN 1..8 LOOP c := c || substr(alphabet, (get_byte(b, idx[i]) % 32) + 1, 1); END LOOP;
-  RETURN c;
-END $$;
-REVOKE ALL ON FUNCTION public.new_join_code() FROM PUBLIC;
-
--- Shop owner/admin: get (or first create) the shop's join code.
-CREATE OR REPLACE FUNCTION public.shop_join_code(p_business uuid) RETURNS text
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
-DECLARE v text;
-BEGIN
-  IF auth.uid() IS NULL OR NOT public.is_business_admin(p_business) THEN RAISE EXCEPTION 'not_allowed'; END IF;
-  IF NOT EXISTS (SELECT 1 FROM public.businesses WHERE id = p_business AND kind = 'chemist') THEN RAISE EXCEPTION 'not_chemist'; END IF;
-  SELECT code INTO v FROM public.shop_join_codes WHERE business_id = p_business;
-  IF v IS NOT NULL THEN RETURN v; END IF;
-  LOOP
-    BEGIN
-      v := public.new_join_code();
-      INSERT INTO public.shop_join_codes(business_id, code, created_by) VALUES (p_business, v, auth.uid());
-      EXIT;
-    EXCEPTION WHEN unique_violation THEN
-      SELECT code INTO v FROM public.shop_join_codes WHERE business_id = p_business;
-      IF v IS NOT NULL THEN RETURN v; END IF;
-    END;
-  END LOOP;
-  INSERT INTO public.audit_logs(actor_id, business_id, entity_type, entity_id, action, details)
-  VALUES (auth.uid(), p_business, 'shop_join_code', p_business, 'created', '{}'::jsonb);
-  RETURN v;
-END $$;
-
--- Shop owner/admin: replace the code (old QR stops working; existing patient links stay).
-CREATE OR REPLACE FUNCTION public.rotate_shop_join_code(p_business uuid) RETURNS text
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
-DECLARE v text;
-BEGIN
-  IF auth.uid() IS NULL OR NOT public.is_business_admin(p_business) THEN RAISE EXCEPTION 'not_allowed'; END IF;
-  IF NOT EXISTS (SELECT 1 FROM public.businesses WHERE id = p_business AND kind = 'chemist') THEN RAISE EXCEPTION 'not_chemist'; END IF;
-  LOOP
-    BEGIN
-      v := public.new_join_code();
-      INSERT INTO public.shop_join_codes(business_id, code, created_by) VALUES (p_business, v, auth.uid())
-      ON CONFLICT (business_id) DO UPDATE SET code = EXCLUDED.code, created_by = EXCLUDED.created_by, created_at = now();
-      EXIT;
-    EXCEPTION WHEN unique_violation THEN NULL;
-    END;
-  END LOOP;
-  INSERT INTO public.audit_logs(actor_id, business_id, entity_type, entity_id, action, details)
-  VALUES (auth.uid(), p_business, 'shop_join_code', p_business, 'rotated', '{}'::jsonb);
-  RETURN v;
-END $$;
-
--- Anyone with the printed code may see which shop it belongs to (name only).
-CREATE OR REPLACE FUNCTION public.preview_join_code(p_code text) RETURNS TABLE(business_id uuid, shop_name text)
-LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
-  SELECT b.id, b.legal_name FROM public.shop_join_codes c JOIN public.businesses b ON b.id = c.business_id
-  WHERE c.code = upper(btrim(p_code)) AND b.kind = 'chemist';
-$$;
-
--- Patient: join a shop with its code. Consent lets that shop see name + phone on pre-orders.
-CREATE OR REPLACE FUNCTION public.join_shop(p_code text, p_consent boolean) RETURNS uuid
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
-DECLARE biz uuid;
-BEGIN
-  IF auth.uid() IS NULL THEN RAISE EXCEPTION 'not_signed_in'; END IF;
-  IF p_consent IS NOT TRUE THEN RAISE EXCEPTION 'consent_required'; END IF;
-  SELECT c.business_id INTO biz FROM public.shop_join_codes c JOIN public.businesses b ON b.id = c.business_id
-  WHERE c.code = upper(btrim(p_code)) AND b.kind = 'chemist';
-  IF biz IS NULL THEN RAISE EXCEPTION 'bad_code'; END IF;
-  INSERT INTO public.patient_shop_links(patient_id, business_id, status, consent_at)
-  VALUES (auth.uid(), biz, 'active', now())
-  ON CONFLICT (patient_id, business_id) DO UPDATE SET status = 'active', consent_at = now(), updated_at = now();
-  INSERT INTO public.audit_logs(actor_id, business_id, entity_type, entity_id, action, details)
-  VALUES (auth.uid(), biz, 'patient_shop_link', auth.uid(), 'joined', '{}'::jsonb);
-  RETURN biz;
-END $$;
-
--- Patient: leave a shop. Shop can no longer see the patient's name/phone or receive new pre-orders.
-CREATE OR REPLACE FUNCTION public.leave_shop(p_business uuid) RETURNS void
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
-BEGIN
-  IF auth.uid() IS NULL THEN RAISE EXCEPTION 'not_signed_in'; END IF;
-  UPDATE public.patient_shop_links SET status = 'left', updated_at = now()
-  WHERE patient_id = auth.uid() AND business_id = p_business AND status = 'active';
-  IF NOT FOUND THEN RAISE EXCEPTION 'not_joined'; END IF;
-  UPDATE public.patient_preorders SET status = 'cancelled', updated_at = now()
-  WHERE patient_id = auth.uid() AND business_id = p_business AND status IN ('requested', 'ready');
-  INSERT INTO public.audit_logs(actor_id, business_id, entity_type, entity_id, action, details)
-  VALUES (auth.uid(), p_business, 'patient_shop_link', auth.uid(), 'left', '{}'::jsonb);
-END $$;
-
--- Patient: shops joined (businesses RLS hides shop names from non-members, so names come from here).
-CREATE OR REPLACE FUNCTION public.list_my_shops() RETURNS TABLE(business_id uuid, shop_name text, status text, joined_at timestamptz)
-LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
-  SELECT l.business_id, b.legal_name, l.status, l.joined_at FROM public.patient_shop_links l
-  JOIN public.businesses b ON b.id = l.business_id WHERE l.patient_id = auth.uid()
-  ORDER BY l.status, b.legal_name;
-$$;
-
--- Patient: send a pre-order to a joined shop. Idempotent per client request id.
-CREATE OR REPLACE FUNCTION public.submit_preorder(p_business uuid, p_request uuid, p_note text, p_items jsonb) RETURNS uuid
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
-DECLARE oid uuid; it jsonb; n int := 0; nm text; q numeric;
-BEGIN
-  IF auth.uid() IS NULL THEN RAISE EXCEPTION 'not_signed_in'; END IF;
-  IF p_request IS NULL THEN RAISE EXCEPTION 'bad_request'; END IF;
-  SELECT id INTO oid FROM public.patient_preorders WHERE patient_id = auth.uid() AND client_request_id = p_request;
-  IF oid IS NOT NULL THEN RETURN oid; END IF;
-  IF NOT EXISTS (SELECT 1 FROM public.patient_shop_links WHERE patient_id = auth.uid() AND business_id = p_business AND status = 'active') THEN
-    RAISE EXCEPTION 'not_joined';
-  END IF;
-  IF jsonb_typeof(p_items) <> 'array' OR jsonb_array_length(p_items) NOT BETWEEN 1 AND 20 THEN RAISE EXCEPTION 'bad_items'; END IF;
-  IF length(coalesce(p_note, '')) > 300 THEN RAISE EXCEPTION 'text_too_long'; END IF;
-  IF (SELECT count(*) FROM public.patient_preorders WHERE patient_id = auth.uid() AND business_id = p_business AND status = 'requested') >= 5 THEN
-    RAISE EXCEPTION 'too_many_open';
-  END IF;
-  INSERT INTO public.patient_preorders(patient_id, business_id, client_request_id, note)
-  VALUES (auth.uid(), p_business, p_request, nullif(btrim(coalesce(p_note, '')), '')) RETURNING id INTO oid;
-  FOR it IN SELECT * FROM jsonb_array_elements(p_items) LOOP
-    n := n + 1;
-    nm := btrim(coalesce(it->>'name', ''));
-    BEGIN q := (it->>'qty')::numeric; EXCEPTION WHEN others THEN RAISE EXCEPTION 'bad_items'; END;
-    IF nm = '' OR length(nm) > 120 OR q IS NULL OR q <> trunc(q) OR q < 1 OR q > 1000 THEN RAISE EXCEPTION 'bad_items'; END IF;
-    INSERT INTO public.patient_preorder_items(preorder_id, line_no, medicine_name, qty) VALUES (oid, n, nm, q::int);
-  END LOOP;
-  INSERT INTO public.audit_logs(actor_id, business_id, entity_type, entity_id, action, details)
-  VALUES (auth.uid(), p_business, 'patient_preorder', oid, 'submitted', jsonb_build_object('items', n));
-  RETURN oid;
-END $$;
-
--- Patient: cancel own pre-order while the shop has not completed it.
-CREATE OR REPLACE FUNCTION public.cancel_preorder(p_id uuid) RETURNS void
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
-DECLARE biz uuid;
-BEGIN
-  UPDATE public.patient_preorders SET status = 'cancelled', updated_at = now()
-  WHERE id = p_id AND patient_id = auth.uid() AND status IN ('requested', 'ready') RETURNING business_id INTO biz;
-  IF biz IS NULL THEN RAISE EXCEPTION 'not_allowed'; END IF;
-  INSERT INTO public.audit_logs(actor_id, business_id, entity_type, entity_id, action, details)
-  VALUES (auth.uid(), biz, 'patient_preorder', p_id, 'cancelled', '{}'::jsonb);
-END $$;
-
--- Shop member: move a pre-order forward. requested -> ready|unavailable, ready -> collected|unavailable.
-CREATE OR REPLACE FUNCTION public.respond_preorder(p_id uuid, p_status text, p_reply text) RETURNS void
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
-DECLARE r public.patient_preorders;
-BEGIN
-  SELECT * INTO r FROM public.patient_preorders WHERE id = p_id FOR UPDATE;
-  IF r.id IS NULL OR auth.uid() IS NULL OR NOT public.is_business_member(r.business_id) THEN RAISE EXCEPTION 'not_allowed'; END IF;
-  IF NOT ((r.status = 'requested' AND p_status IN ('ready', 'unavailable'))
-       OR (r.status = 'ready' AND p_status IN ('collected', 'unavailable'))) THEN
-    RAISE EXCEPTION 'bad_status';
-  END IF;
-  IF length(coalesce(p_reply, '')) > 300 THEN RAISE EXCEPTION 'text_too_long'; END IF;
-  UPDATE public.patient_preorders SET status = p_status,
-    shop_reply = coalesce(nullif(btrim(coalesce(p_reply, '')), ''), shop_reply), updated_at = now()
-  WHERE id = p_id;
-  INSERT INTO public.audit_logs(actor_id, business_id, entity_type, entity_id, action, details)
-  VALUES (auth.uid(), r.business_id, 'patient_preorder', p_id, p_status, '{}'::jsonb);
-END $$;
-
--- Shop member: pre-orders for the shop. Patient name/phone shown only while the patient is still joined.
-CREATE OR REPLACE FUNCTION public.list_shop_preorders(p_business uuid)
-RETURNS TABLE(id uuid, status text, note text, shop_reply text, created_at timestamptz, updated_at timestamptz,
-  patient_name text, patient_phone text, items jsonb)
-LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = public AS $$
-BEGIN
-  IF auth.uid() IS NULL OR NOT public.is_business_member(p_business) THEN RAISE EXCEPTION 'not_allowed'; END IF;
-  RETURN QUERY
-  SELECT o.id, o.status, o.note, o.shop_reply, o.created_at, o.updated_at,
-    CASE WHEN l.status = 'active' THEN coalesce(pr.full_name, '') END,
-    CASE WHEN l.status = 'active' THEN pr.phone END,
-    coalesce((SELECT jsonb_agg(jsonb_build_object('name', i.medicine_name, 'qty', i.qty) ORDER BY i.line_no)
-      FROM public.patient_preorder_items i WHERE i.preorder_id = o.id), '[]'::jsonb)
-  FROM public.patient_preorders o
-  LEFT JOIN public.patient_shop_links l ON l.patient_id = o.patient_id AND l.business_id = o.business_id
-  LEFT JOIN public.profiles pr ON pr.user_id = o.patient_id
-  WHERE o.business_id = p_business
-  ORDER BY (o.status IN ('requested', 'ready')) DESC, o.created_at DESC
-  LIMIT 200;
-END $$;
-
--- Patient: own pre-orders with shop names.
-CREATE OR REPLACE FUNCTION public.list_my_preorders()
-RETURNS TABLE(id uuid, business_id uuid, shop_name text, status text, note text, shop_reply text,
-  created_at timestamptz, updated_at timestamptz, items jsonb)
-LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
-  SELECT o.id, o.business_id, b.legal_name, o.status, o.note, o.shop_reply, o.created_at, o.updated_at,
-    coalesce((SELECT jsonb_agg(jsonb_build_object('name', i.medicine_name, 'qty', i.qty) ORDER BY i.line_no)
-      FROM public.patient_preorder_items i WHERE i.preorder_id = o.id), '[]'::jsonb)
-  FROM public.patient_preorders o JOIN public.businesses b ON b.id = o.business_id
-  WHERE o.patient_id = auth.uid()
-  ORDER BY o.created_at DESC
-  LIMIT 100;
-$$;
-
-REVOKE ALL ON FUNCTION public.shop_join_code(uuid), public.rotate_shop_join_code(uuid), public.preview_join_code(text),
-  public.join_shop(text, boolean), public.leave_shop(uuid), public.list_my_shops(),
-  public.submit_preorder(uuid, uuid, text, jsonb), public.cancel_preorder(uuid),
-  public.respond_preorder(uuid, text, text), public.list_shop_preorders(uuid), public.list_my_preorders() FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION public.shop_join_code(uuid), public.rotate_shop_join_code(uuid),
-  public.join_shop(text, boolean), public.leave_shop(uuid), public.list_my_shops(),
-  public.submit_preorder(uuid, uuid, text, jsonb), public.cancel_preorder(uuid),
-  public.respond_preorder(uuid, text, text), public.list_shop_preorders(uuid), public.list_my_preorders() TO authenticated;
-GRANT EXECUTE ON FUNCTION public.preview_join_code(text) TO anon, authenticated;
-
-$rxf_dry_1$;
-  -- ===== migration 20261029152057_patient_record_shares.sql =====
-  EXECUTE $rxf_dry_2$
--- Time-limited, patient-controlled sharing of one vault record with a joined chemist shop (issue #10).
--- Builds on patient_shop_links (20261029130000). Adds new objects only.
--- A share works only while: not revoked, not expired, and the patient is still joined to that shop.
--- Access model: a shop member can read the file from storage ONLY within 2 minutes after they personally
--- called open_shared_record (which checks the share, counts the view and writes audit_logs). So every
--- file access is preceded by an audited open by that same person.
--- Note: a signed URL already issued (the app uses 60 seconds) stays usable until it expires, even if the
--- patient revokes the share in that window. Storage cannot cancel an issued signed URL.
-
-CREATE TABLE public.patient_record_shares (
-  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  record_id uuid NOT NULL REFERENCES public.patient_records(id) ON DELETE CASCADE,
-  patient_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
-  business_id uuid NOT NULL REFERENCES public.businesses(id) ON DELETE CASCADE,
-  expires_at timestamptz NOT NULL,
-  revoked_at timestamptz,
-  view_count integer NOT NULL DEFAULT 0,
-  last_viewed_at timestamptz,
-  created_at timestamptz NOT NULL DEFAULT now()
-);
-CREATE INDEX patient_record_shares_biz_idx ON public.patient_record_shares (business_id, expires_at DESC);
-CREATE INDEX patient_record_shares_rec_idx ON public.patient_record_shares (record_id);
-ALTER TABLE public.patient_record_shares ENABLE ROW LEVEL SECURITY;
-GRANT ALL ON public.patient_record_shares TO service_role;
--- No direct client access: patients and shops use the RPCs below.
-
--- One row per audited open. Grants the opener a 2-minute storage read window for that share's file.
-CREATE TABLE public.patient_record_share_opens (
-  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-  share_id uuid NOT NULL REFERENCES public.patient_record_shares(id) ON DELETE CASCADE,
-  viewer_id uuid NOT NULL,
-  opened_at timestamptz NOT NULL DEFAULT now()
-);
-CREATE INDEX patient_record_share_opens_idx ON public.patient_record_share_opens (share_id, viewer_id, opened_at DESC);
-ALTER TABLE public.patient_record_share_opens ENABLE ROW LEVEL SECURITY;
-GRANT ALL ON public.patient_record_share_opens TO service_role;
--- No client access.
-
--- True while a share is usable by the given shop.
-CREATE OR REPLACE FUNCTION public.share_is_live(s public.patient_record_shares) RETURNS boolean
-LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
-  SELECT s.revoked_at IS NULL AND s.expires_at > now() AND EXISTS (
-    SELECT 1 FROM public.patient_shop_links l
-    WHERE l.patient_id = s.patient_id AND l.business_id = s.business_id AND l.status = 'active');
-$$;
-REVOKE ALL ON FUNCTION public.share_is_live(public.patient_record_shares) FROM PUBLIC;
-
--- Storage check: may the caller read this patient-vault object? Only if the share is live, they are a member
--- of the shop it is shared with, AND they themselves opened it through open_shared_record in the last 2 minutes.
-CREATE OR REPLACE FUNCTION public.can_read_shared_vault_object(p_name text) RETURNS boolean
-LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
-  SELECT auth.uid() IS NOT NULL AND EXISTS (
-    SELECT 1 FROM public.patient_record_shares s
-    JOIN public.patient_records r ON r.id = s.record_id
-    JOIN public.patient_record_share_opens o ON o.share_id = s.id
-    WHERE r.file_path = p_name AND r.user_id = s.patient_id
-      AND o.viewer_id = auth.uid() AND o.opened_at > now() - interval '2 minutes'
-      AND public.share_is_live(s) AND public.is_business_member(s.business_id));
-$$;
-REVOKE ALL ON FUNCTION public.can_read_shared_vault_object(text) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION public.can_read_shared_vault_object(text) TO authenticated;
-
--- Additional read policy; the patient's own vault_own_* policies are unchanged.
-CREATE POLICY vault_shared_read ON storage.objects FOR SELECT TO authenticated
-  USING (bucket_id = 'patient-vault' AND public.can_read_shared_vault_object(name));
-
--- Patient: share own record with a joined shop for 1, 3 or 7 days. Replaces any live share of the same record to that shop.
-CREATE OR REPLACE FUNCTION public.share_record(p_record uuid, p_business uuid, p_days integer, p_consent boolean) RETURNS uuid
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
-DECLARE sid uuid;
-BEGIN
-  IF auth.uid() IS NULL THEN RAISE EXCEPTION 'not_signed_in'; END IF;
-  IF p_consent IS NOT TRUE THEN RAISE EXCEPTION 'consent_required'; END IF;
-  IF p_days NOT IN (1, 3, 7) THEN RAISE EXCEPTION 'bad_days'; END IF;
-  IF NOT EXISTS (SELECT 1 FROM public.patient_records WHERE id = p_record AND user_id = auth.uid()) THEN RAISE EXCEPTION 'not_allowed'; END IF;
-  IF NOT EXISTS (SELECT 1 FROM public.patient_shop_links WHERE patient_id = auth.uid() AND business_id = p_business AND status = 'active') THEN
-    RAISE EXCEPTION 'not_joined';
-  END IF;
-  UPDATE public.patient_record_shares SET revoked_at = now()
-  WHERE record_id = p_record AND business_id = p_business AND revoked_at IS NULL AND expires_at > now();
-  INSERT INTO public.patient_record_shares(record_id, patient_id, business_id, expires_at)
-  VALUES (p_record, auth.uid(), p_business, now() + make_interval(days => p_days)) RETURNING id INTO sid;
-  INSERT INTO public.audit_logs(actor_id, business_id, entity_type, entity_id, action, details)
-  VALUES (auth.uid(), p_business, 'patient_record_share', sid, 'shared', jsonb_build_object('days', p_days));
-  RETURN sid;
-END $$;
-
--- Patient: stop sharing now.
-CREATE OR REPLACE FUNCTION public.revoke_record_share(p_share uuid) RETURNS void
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
-DECLARE biz uuid;
-BEGIN
-  UPDATE public.patient_record_shares SET revoked_at = now()
-  WHERE id = p_share AND patient_id = auth.uid() AND revoked_at IS NULL RETURNING business_id INTO biz;
-  IF biz IS NULL THEN RAISE EXCEPTION 'not_allowed'; END IF;
-  INSERT INTO public.audit_logs(actor_id, business_id, entity_type, entity_id, action, details)
-  VALUES (auth.uid(), biz, 'patient_record_share', p_share, 'revoked', '{}'::jsonb);
-END $$;
-
--- Patient: own shares (live and recent), with shop names and view counts.
-CREATE OR REPLACE FUNCTION public.list_my_record_shares()
-RETURNS TABLE(id uuid, record_id uuid, business_id uuid, shop_name text, expires_at timestamptz, live boolean,
-  view_count integer, last_viewed_at timestamptz, created_at timestamptz)
-LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
-  SELECT s.id, s.record_id, s.business_id, b.legal_name, s.expires_at, public.share_is_live(s), s.view_count, s.last_viewed_at, s.created_at
-  FROM public.patient_record_shares s JOIN public.businesses b ON b.id = s.business_id
-  WHERE s.patient_id = auth.uid() AND s.created_at > now() - interval '30 days'
-  ORDER BY s.created_at DESC;
-$$;
-
--- Shop member: records currently shared with the shop (live shares only).
-CREATE OR REPLACE FUNCTION public.list_shop_shared_records(p_business uuid)
-RETURNS TABLE(share_id uuid, title text, kind text, record_date date, patient_name text, expires_at timestamptz, view_count integer)
-LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = public AS $$
-BEGIN
-  IF auth.uid() IS NULL OR NOT public.is_business_member(p_business) THEN RAISE EXCEPTION 'not_allowed'; END IF;
-  RETURN QUERY
-  SELECT s.id, r.title, r.kind, r.record_date, coalesce(pr.full_name, ''), s.expires_at, s.view_count
-  FROM public.patient_record_shares s
-  JOIN public.patient_records r ON r.id = s.record_id
-  LEFT JOIN public.profiles pr ON pr.user_id = s.patient_id
-  WHERE s.business_id = p_business AND public.share_is_live(s)
-  ORDER BY s.created_at DESC;
-END $$;
-
--- Shop member: open a live share. Records the view (count + audit + 2-minute read window for this person)
--- and returns the storage path; the app then creates a 60-second signed URL.
-CREATE OR REPLACE FUNCTION public.open_shared_record(p_share uuid) RETURNS text
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
-DECLARE s public.patient_record_shares; path text;
-BEGIN
-  SELECT * INTO s FROM public.patient_record_shares WHERE id = p_share FOR UPDATE;
-  IF s.id IS NULL OR auth.uid() IS NULL OR NOT public.is_business_member(s.business_id) THEN RAISE EXCEPTION 'not_allowed'; END IF;
-  IF NOT public.share_is_live(s) THEN RAISE EXCEPTION 'share_ended'; END IF;
-  SELECT file_path INTO path FROM public.patient_records WHERE id = s.record_id;
-  UPDATE public.patient_record_shares SET view_count = view_count + 1, last_viewed_at = now() WHERE id = p_share;
-  INSERT INTO public.patient_record_share_opens(share_id, viewer_id) VALUES (p_share, auth.uid());
-  INSERT INTO public.audit_logs(actor_id, business_id, entity_type, entity_id, action, details)
-  VALUES (auth.uid(), s.business_id, 'patient_record_share', p_share, 'viewed', '{}'::jsonb);
-  RETURN path;
-END $$;
-
--- Leaving a shop ends every share with it.
-CREATE OR REPLACE FUNCTION public.revoke_shares_on_leave() RETURNS trigger
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
-BEGIN
-  IF NEW.status = 'left' AND OLD.status = 'active' THEN
-    UPDATE public.patient_record_shares SET revoked_at = now()
-    WHERE patient_id = NEW.patient_id AND business_id = NEW.business_id AND revoked_at IS NULL;
-  END IF;
-  RETURN NEW;
-END $$;
-CREATE TRIGGER patient_shop_links_revoke_shares AFTER UPDATE OF status ON public.patient_shop_links
-  FOR EACH ROW EXECUTE FUNCTION public.revoke_shares_on_leave();
-
-REVOKE ALL ON FUNCTION public.share_record(uuid, uuid, integer, boolean), public.revoke_record_share(uuid),
-  public.list_my_record_shares(), public.list_shop_shared_records(uuid), public.open_shared_record(uuid),
-  public.revoke_shares_on_leave() FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION public.share_record(uuid, uuid, integer, boolean), public.revoke_record_share(uuid),
-  public.list_my_record_shares(), public.list_shop_shared_records(uuid), public.open_shared_record(uuid) TO authenticated;
-
-$rxf_dry_2$;
-  -- ===== migration 20261029152132_care_listings.sql =====
-  EXECUTE $rxf_dry_3$
--- Labs and emergency services directory, maintained by named directory editors (issue #10, Claude-owned module).
--- New objects only. Public can read active listings; only directory editors can write, through audited RPCs.
--- "Verified" means an editor confirmed the listing (for example by phone) and recorded a note; the app shows
--- verifications older than 365 days as "needs recheck".
-
--- Directory editors are added by the project owner in the Supabase dashboard / SQL editor
--- (service role). There is deliberately no RPC to add editors.
-CREATE TABLE public.directory_editors (
-  user_id uuid PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
-  added_at timestamptz NOT NULL DEFAULT now()
-);
-ALTER TABLE public.directory_editors ENABLE ROW LEVEL SECURITY;
-GRANT ALL ON public.directory_editors TO service_role;
-
-CREATE OR REPLACE FUNCTION public.am_directory_editor() RETURNS boolean
-LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
-  SELECT auth.uid() IS NOT NULL AND EXISTS (SELECT 1 FROM public.directory_editors WHERE user_id = auth.uid());
-$$;
-
-CREATE TABLE public.care_listings (
-  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  kind text NOT NULL CHECK (kind IN ('lab', 'emergency', 'ambulance', 'blood_bank', 'pharmacy_24x7')),
-  name text NOT NULL CHECK (length(name) BETWEEN 2 AND 120),
-  district text NOT NULL CHECK (length(district) BETWEEN 1 AND 80),
-  town text NOT NULL CHECK (length(town) BETWEEN 1 AND 80),
-  address text CHECK (length(address) <= 300),
-  phone text CHECK (phone ~ '^\+?[0-9 \-]{3,20}$'),
-  open_24x7 boolean NOT NULL DEFAULT false,
-  home_collection boolean NOT NULL DEFAULT false,
-  services text CHECK (length(services) <= 500),
-  timings text CHECK (length(timings) <= 200),
-  verification_status text NOT NULL DEFAULT 'unverified' CHECK (verification_status IN ('unverified', 'verified')),
-  verified_at timestamptz,
-  verified_by uuid,
-  verified_note text CHECK (length(verified_note) <= 300),
-  active boolean NOT NULL DEFAULT true,
-  created_by uuid NOT NULL,
-  created_at timestamptz NOT NULL DEFAULT now(),
-  updated_at timestamptz NOT NULL DEFAULT now(),
-  CHECK (verification_status = 'unverified' OR (verified_at IS NOT NULL AND verified_by IS NOT NULL AND verified_note IS NOT NULL))
-);
-CREATE INDEX care_listings_kind_idx ON public.care_listings (kind, district, name) WHERE active;
-ALTER TABLE public.care_listings ENABLE ROW LEVEL SECURITY;
-GRANT SELECT ON public.care_listings TO anon, authenticated;
-GRANT ALL ON public.care_listings TO service_role;
-CREATE POLICY care_listings_public_read ON public.care_listings FOR SELECT TO anon, authenticated
-  USING (active OR public.am_directory_editor());
-
--- Editor: add (p_id null) or edit a listing. Any edit of name/phone/address resets verification.
-CREATE OR REPLACE FUNCTION public.save_care_listing(p_id uuid, p_kind text, p_name text, p_district text, p_town text,
-  p_address text, p_phone text, p_open_24x7 boolean, p_home_collection boolean, p_services text, p_timings text) RETURNS uuid
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
-DECLARE r public.care_listings; lid uuid; reset_verify boolean := false;
-  nm text := btrim(coalesce(p_name, '')); ds text := btrim(coalesce(p_district, '')); tw text := btrim(coalesce(p_town, ''));
-  ad text := nullif(btrim(coalesce(p_address, '')), ''); ph text := nullif(btrim(coalesce(p_phone, '')), '');
-BEGIN
-  IF NOT public.am_directory_editor() THEN RAISE EXCEPTION 'not_allowed'; END IF;
-  IF p_kind NOT IN ('lab', 'emergency', 'ambulance', 'blood_bank', 'pharmacy_24x7') THEN RAISE EXCEPTION 'bad_kind'; END IF;
-  IF length(nm) NOT BETWEEN 2 AND 120 OR length(ds) NOT BETWEEN 1 AND 80 OR length(tw) NOT BETWEEN 1 AND 80 THEN RAISE EXCEPTION 'bad_name'; END IF;
-  IF ph IS NOT NULL AND ph !~ '^\+?[0-9 \-]{3,20}$' THEN RAISE EXCEPTION 'bad_phone'; END IF;
-  IF length(coalesce(ad, '')) > 300 OR length(coalesce(p_services, '')) > 500 OR length(coalesce(p_timings, '')) > 200 THEN RAISE EXCEPTION 'text_too_long'; END IF;
-  IF p_id IS NULL THEN
-    INSERT INTO public.care_listings(kind, name, district, town, address, phone, open_24x7, home_collection, services, timings, created_by)
-    VALUES (p_kind, nm, ds, tw, ad, ph, coalesce(p_open_24x7, false), coalesce(p_home_collection, false),
-      nullif(btrim(coalesce(p_services, '')), ''), nullif(btrim(coalesce(p_timings, '')), ''), auth.uid())
-    RETURNING id INTO lid;
-    INSERT INTO public.audit_logs(actor_id, entity_type, entity_id, action, details)
-    VALUES (auth.uid(), 'care_listing', lid, 'created', jsonb_build_object('kind', p_kind));
-    RETURN lid;
-  END IF;
-  SELECT * INTO r FROM public.care_listings WHERE id = p_id FOR UPDATE;
-  IF r.id IS NULL THEN RAISE EXCEPTION 'not_found'; END IF;
-  reset_verify := r.name IS DISTINCT FROM nm OR r.phone IS DISTINCT FROM ph OR r.address IS DISTINCT FROM ad
-    OR r.town IS DISTINCT FROM tw OR r.district IS DISTINCT FROM ds OR r.kind IS DISTINCT FROM p_kind;
-  UPDATE public.care_listings SET kind = p_kind, name = nm, district = ds, town = tw, address = ad, phone = ph,
-    open_24x7 = coalesce(p_open_24x7, false), home_collection = coalesce(p_home_collection, false),
-    services = nullif(btrim(coalesce(p_services, '')), ''), timings = nullif(btrim(coalesce(p_timings, '')), ''),
-    verification_status = CASE WHEN reset_verify THEN 'unverified' ELSE verification_status END,
-    verified_at = CASE WHEN reset_verify THEN NULL ELSE verified_at END,
-    verified_by = CASE WHEN reset_verify THEN NULL ELSE verified_by END,
-    verified_note = CASE WHEN reset_verify THEN NULL ELSE verified_note END,
-    updated_at = now()
-  WHERE id = p_id;
-  INSERT INTO public.audit_logs(actor_id, entity_type, entity_id, action, details)
-  VALUES (auth.uid(), 'care_listing', p_id, 'updated', jsonb_build_object('verification_reset', reset_verify));
-  RETURN p_id;
-END $$;
-
--- Editor: mark verified (note required, e.g. "Called 29 Oct, confirmed 24x7 and phone") or back to unverified.
-CREATE OR REPLACE FUNCTION public.set_care_listing_verified(p_id uuid, p_verified boolean, p_note text) RETURNS void
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
-DECLARE note text := btrim(coalesce(p_note, ''));
-BEGIN
-  IF NOT public.am_directory_editor() THEN RAISE EXCEPTION 'not_allowed'; END IF;
-  IF p_verified AND length(note) NOT BETWEEN 5 AND 300 THEN RAISE EXCEPTION 'note_required'; END IF;
-  UPDATE public.care_listings SET
-    verification_status = CASE WHEN p_verified THEN 'verified' ELSE 'unverified' END,
-    verified_at = CASE WHEN p_verified THEN now() END,
-    verified_by = CASE WHEN p_verified THEN auth.uid() END,
-    verified_note = CASE WHEN p_verified THEN note END,
-    updated_at = now()
-  WHERE id = p_id;
-  IF NOT FOUND THEN RAISE EXCEPTION 'not_found'; END IF;
-  INSERT INTO public.audit_logs(actor_id, entity_type, entity_id, action, details)
-  VALUES (auth.uid(), 'care_listing', p_id, CASE WHEN p_verified THEN 'verified' ELSE 'unverified' END, '{}'::jsonb);
-END $$;
-
--- Editor: hide or show a listing (listings are never deleted, so history stays).
-CREATE OR REPLACE FUNCTION public.set_care_listing_active(p_id uuid, p_active boolean) RETURNS void
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
-BEGIN
-  IF NOT public.am_directory_editor() THEN RAISE EXCEPTION 'not_allowed'; END IF;
-  UPDATE public.care_listings SET active = p_active, updated_at = now() WHERE id = p_id;
-  IF NOT FOUND THEN RAISE EXCEPTION 'not_found'; END IF;
-  INSERT INTO public.audit_logs(actor_id, entity_type, entity_id, action, details)
-  VALUES (auth.uid(), 'care_listing', p_id, CASE WHEN p_active THEN 'shown' ELSE 'hidden' END, '{}'::jsonb);
-END $$;
-
-REVOKE ALL ON FUNCTION public.am_directory_editor(),
-  public.save_care_listing(uuid, text, text, text, text, text, text, boolean, boolean, text, text),
-  public.set_care_listing_verified(uuid, boolean, text), public.set_care_listing_active(uuid, boolean) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION public.am_directory_editor() TO anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.save_care_listing(uuid, text, text, text, text, text, text, boolean, boolean, text, text),
-  public.set_care_listing_verified(uuid, boolean, text), public.set_care_listing_active(uuid, boolean) TO authenticated;
-
-$rxf_dry_3$;
-  -- ===== migration 20261029152419_patient_module_grants.sql =====
-  EXECUTE $rxf_dry_4$
--- Tighten grants on the patient/directory objects to exactly what the reviewed design intended (issue #10).
--- Supabase default privileges auto-grant ALL on new tables and EXECUTE on new functions to anon and authenticated;
--- the three previous migrations relied on RLS + in-function auth checks, which held, but the privileges were wider
--- than designed. This migration only REVOKES and re-grants the intended minimum. It adds no access.
-
--- Tables: remove everything from anon/authenticated, then grant back only what the app uses.
-REVOKE ALL ON public.shop_join_codes, public.patient_shop_links, public.patient_preorders, public.patient_preorder_items,
-  public.patient_record_shares, public.patient_record_share_opens, public.directory_editors, public.care_listings
+-- 1. Tables: start from nothing for the API roles.
+REVOKE ALL ON
+  public.audit_logs, public.bills, public.business_members, public.businesses, public.care_profiles,
+  public.distributor_chemist_links, public.distributor_stock, public.edu_videos, public.master_products,
+  public.order_items, public.orders, public.party_payments, public.patient_medicines, public.patient_records,
+  public.prescription_lines, public.prescription_pages, public.prescriptions, public.profiles,
+  public.shop_stock_entries, public.shortage_items, public.stock_checks, public.stock_movements,
+  public.stock_uploads, public.telangana_healthcare_directory,
+  public.wa_contacts, public.wa_events, public.wa_outbound, public.whatsapp_inbox, public.whatsapp_status
   FROM anon, authenticated;
-GRANT SELECT ON public.patient_shop_links, public.patient_preorders, public.patient_preorder_items TO authenticated;
-GRANT SELECT ON public.care_listings TO anon, authenticated;
--- shop_join_codes, patient_record_shares, patient_record_share_opens, directory_editors: RPC-only, no client grants.
 
--- Sequence behind patient_record_share_opens.id: only used inside SECURITY DEFINER functions.
-REVOKE ALL ON SEQUENCE public.patient_record_share_opens_id_seq FROM anon, authenticated;
+-- 2. Public read (each has a SELECT policy for anon).
+GRANT SELECT ON public.care_profiles, public.edu_videos, public.telangana_healthcare_directory TO anon;
+-- care_listings already has SELECT for anon/authenticated (20261029152419).
 
--- Functions: internal helpers callable by nobody from the API.
-REVOKE EXECUTE ON FUNCTION public.new_join_code(), public.share_is_live(public.patient_record_shares),
-  public.revoke_shares_on_leave() FROM PUBLIC, anon, authenticated;
+-- 3. Signed-in users: exactly the commands their policies cover.
+GRANT SELECT ON
+  public.audit_logs, public.bills, public.business_members, public.businesses, public.master_products,
+  public.party_payments, public.stock_movements, public.telangana_healthcare_directory
+  TO authenticated;                                                          -- SELECT policy only; writes via RPCs
+GRANT SELECT, INSERT ON
+  public.distributor_chemist_links, public.order_items, public.orders, public.prescription_pages,
+  public.stock_checks, public.stock_uploads
+  TO authenticated;
+GRANT SELECT, INSERT, UPDATE ON public.shop_stock_entries, public.shortage_items TO authenticated;
+GRANT SELECT, UPDATE ON public.profiles TO authenticated;
+GRANT SELECT, INSERT, DELETE ON public.patient_records TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON
+  public.care_profiles, public.distributor_stock, public.edu_videos, public.patient_medicines,
+  public.prescription_lines, public.prescriptions
+  TO authenticated;
+-- wa_contacts, wa_events, wa_outbound, whatsapp_inbox, whatsapp_status: no policy, server-only, no grant.
 
--- Signed-in only (each also checks auth.uid() itself).
-REVOKE EXECUTE ON FUNCTION public.shop_join_code(uuid), public.rotate_shop_join_code(uuid),
-  public.join_shop(text, boolean), public.leave_shop(uuid), public.list_my_shops(),
-  public.submit_preorder(uuid, uuid, text, jsonb), public.cancel_preorder(uuid),
-  public.respond_preorder(uuid, text, text), public.list_shop_preorders(uuid), public.list_my_preorders(),
-  public.share_record(uuid, uuid, integer, boolean), public.revoke_record_share(uuid),
-  public.list_my_record_shares(), public.list_shop_shared_records(uuid), public.open_shared_record(uuid),
-  public.can_read_shared_vault_object(text),
-  public.save_care_listing(uuid, text, text, text, text, text, text, boolean, boolean, text, text),
-  public.set_care_listing_verified(uuid, boolean, text), public.set_care_listing_active(uuid, boolean)
+-- 4. Sequences: visitors never insert.
+DO $$
+DECLARE s record;
+BEGIN
+  FOR s IN SELECT c.oid::regclass AS r FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+           WHERE n.nspname = 'public' AND c.relkind = 'S'
+  LOOP
+    EXECUTE format('REVOKE ALL ON SEQUENCE %s FROM anon', s.r);
+  END LOOP;
+END $$;
+
+-- 5. Functions. Nobody runs trigger functions or internal helpers through the API.
+REVOKE EXECUTE ON FUNCTION
+  public.care_profile_validate(), public.edu_video_validate(), public.handle_new_user_profile(),
+  public.patient_med_validate(), public.patient_record_validate(), public.prescription_audit(),
+  public.prescription_line_validate(), public.prescription_validate(), public.protect_profile_email(),
+  public.shop_stock_validate(), public.shortage_validate(), public.stock_check_validate(),
+  public.touch_updated_at()
+  FROM PUBLIC, anon, authenticated;
+
+-- Signed-in only: RPCs (each checks auth.uid() and membership itself) and the helpers RLS policies call.
+REVOKE EXECUTE ON FUNCTION
+  public.add_business_member(uuid, text, text), public.can_access_prescription(uuid),
+  public.can_publish_videos(), public.create_my_workspace(text, text),
+  public.import_distributor_stock(uuid, text, text, jsonb), public.is_active_trade_link(uuid, uuid),
+  public.is_business_admin(uuid), public.is_business_member(uuid), public.list_business_staff(uuid),
+  public.list_trade_links(uuid), public.member_role(uuid),
+  public.record_bill(uuid, text, numeric, numeric, text),
+  public.record_payment(uuid, uuid, numeric, date, text, text, text),
+  public.record_stock_movement(uuid, text, numeric, numeric, text, text, date),
+  public.remove_business_member(uuid, uuid), public.request_trade_link(uuid, uuid),
+  public.respond_order(uuid, boolean, jsonb), public.respond_trade_link(uuid, boolean),
+  public.set_business_member_role(uuid, uuid, text),
+  public.submit_order(uuid, uuid, uuid, text, jsonb)
   FROM PUBLIC, anon;
-GRANT EXECUTE ON FUNCTION public.shop_join_code(uuid), public.rotate_shop_join_code(uuid),
-  public.join_shop(text, boolean), public.leave_shop(uuid), public.list_my_shops(),
-  public.submit_preorder(uuid, uuid, text, jsonb), public.cancel_preorder(uuid),
-  public.respond_preorder(uuid, text, text), public.list_shop_preorders(uuid), public.list_my_preorders(),
-  public.share_record(uuid, uuid, integer, boolean), public.revoke_record_share(uuid),
-  public.list_my_record_shares(), public.list_shop_shared_records(uuid), public.open_shared_record(uuid),
-  public.can_read_shared_vault_object(text),
-  public.save_care_listing(uuid, text, text, text, text, text, text, boolean, boolean, text, text),
-  public.set_care_listing_verified(uuid, boolean, text), public.set_care_listing_active(uuid, boolean)
+GRANT EXECUTE ON FUNCTION
+  public.add_business_member(uuid, text, text), public.can_access_prescription(uuid),
+  public.can_publish_videos(), public.create_my_workspace(text, text),
+  public.import_distributor_stock(uuid, text, text, jsonb), public.is_active_trade_link(uuid, uuid),
+  public.is_business_admin(uuid), public.is_business_member(uuid), public.list_business_staff(uuid),
+  public.list_trade_links(uuid), public.member_role(uuid),
+  public.record_bill(uuid, text, numeric, numeric, text),
+  public.record_payment(uuid, uuid, numeric, date, text, text, text),
+  public.record_stock_movement(uuid, text, numeric, numeric, text, text, date),
+  public.remove_business_member(uuid, uuid), public.request_trade_link(uuid, uuid),
+  public.respond_order(uuid, boolean, jsonb), public.respond_trade_link(uuid, boolean),
+  public.set_business_member_role(uuid, uuid, text),
+  public.submit_order(uuid, uuid, uuid, text, jsonb)
   TO authenticated;
 
--- Public by design: shop name for a printed code, and "am I a directory editor" (false for visitors).
-GRANT EXECUTE ON FUNCTION public.preview_join_code(text), public.am_directory_editor() TO anon, authenticated;
-
-$rxf_dry_4$;
+$rxf_dry_1$;
   -- ===== tests 10_patient_qr_preorders.sql =====
-  EXECUTE $rxf_dry_5$
+  EXECUTE $rxf_dry_2$
 -- Access tests for patient QR join + pre-orders. Synthetic users only; runs on a throwaway local DB.
 -- O = chemist A owner, S = chemist A staff, O2 = chemist B owner, DO = distributor owner,
 -- P / P2 = patients.
@@ -791,9 +270,9 @@ select t.ok('audit log contains no medicine names or notes',
 
 reset role;
 
-$rxf_dry_5$;
+$rxf_dry_2$;
   -- ===== tests 20_patient_record_shares.sql =====
-  EXECUTE $rxf_dry_6$
+  EXECUTE $rxf_dry_3$
 -- Access tests for time-limited vault record sharing. Synthetic users only; local throwaway DB.
 -- O = shop A owner, S = shop A staff, O2 = shop B owner, P = patient (joined A and B), P2 = other patient.
 insert into auth.users(id, email) values
@@ -929,9 +408,9 @@ select t.ok('audit log has no record titles', not exists (select 1 from public.a
 
 reset role;
 
-$rxf_dry_6$;
+$rxf_dry_3$;
   -- ===== tests 30_care_listings.sql =====
-  EXECUTE $rxf_dry_7$
+  EXECUTE $rxf_dry_4$
 -- Access tests for the labs/emergency directory. Synthetic users only; local throwaway DB.
 -- E = directory editor, U = ordinary signed-in user (also a shop owner), anon = visitor.
 insert into auth.users(id, email) values
@@ -987,9 +466,9 @@ select t.ok('audit log records create, verify, update and hide', (select count(*
 
 reset role;
 
-$rxf_dry_7$;
+$rxf_dry_4$;
   -- ===== tests 40_patient_module_grants.sql =====
-  EXECUTE $rxf_dry_8$
+  EXECUTE $rxf_dry_5$
 -- Privilege tests: with Supabase default privileges in place, the new objects expose only the intended grants.
 select t.ok('anon cannot execute any signed-in-only patient/directory RPC',
   not exists (select 1 from unnest(array['shop_join_code(uuid)','rotate_shop_join_code(uuid)','join_shop(text,boolean)','leave_shop(uuid)','list_my_shops()',
@@ -1022,9 +501,9 @@ select t.ok('signed-in users only have SELECT on the readable new tables (no ins
 
 reset role;
 
-$rxf_dry_8$;
+$rxf_dry_5$;
   -- ===== tests 50_core_grants.sql =====
-  EXECUTE $rxf_dry_9$
+  EXECUTE $rxf_dry_6$
 -- Platform-wide privilege rules (20261030100000_core_grants_hardening). Written as general rules over every
 -- public table and function, so a future migration that reintroduces wide grants fails here too.
 
@@ -1077,7 +556,7 @@ select t.ok('append-only ledgers cannot be changed directly by signed-in users',
   and not has_table_privilege('authenticated', 'public.audit_logs', 'INSERT'));
 
 -- Behaviour, not just catalog: a visitor's write is refused by privileges before RLS is even consulted.
-select t.as_user(null) is null as as_anon \gset
+select t.as_user(null);
 select t.ok('visitor cannot insert into the hospital directory', t.fails($q$insert into public.telangana_healthcare_directory default values$q$, 'permission denied'));
 select t.ok('visitor cannot read orders', t.fails($q$select 1 from public.orders$q$, 'permission denied'));
 select t.ok('visitor cannot call is_business_member', t.fails($q$select public.is_business_member(gen_random_uuid())$q$, 'permission denied'));
@@ -1085,9 +564,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_9$;
+$rxf_dry_6$;
   -- ===== summary =====
-  EXECUTE $rxf_dry_10$
+  EXECUTE $rxf_dry_7$
 
 reset role;
 do $s$
@@ -1099,6 +578,6 @@ begin
   raise exception 'DRY RUN FINISHED (all changes rolled back): % passed, % failed. Failures: %', p, f, fails;
 end $s$;
 
-$rxf_dry_10$;
+$rxf_dry_7$;
 END
 $rxf_dry$;

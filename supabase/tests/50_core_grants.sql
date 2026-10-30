@@ -50,7 +50,7 @@ select t.ok('append-only ledgers cannot be changed directly by signed-in users',
   and not has_table_privilege('authenticated', 'public.audit_logs', 'INSERT'));
 
 -- Behaviour, not just catalog: a visitor's write is refused by privileges before RLS is even consulted.
-select t.as_user(null) is null as as_anon \gset
+select t.as_user(null);
 select t.ok('visitor cannot insert into the hospital directory', t.fails($q$insert into public.telangana_healthcare_directory default values$q$, 'permission denied'));
 select t.ok('visitor cannot read orders', t.fails($q$select 1 from public.orders$q$, 'permission denied'));
 select t.ok('visitor cannot call is_business_member', t.fails($q$select public.is_business_member(gen_random_uuid())$q$, 'permission denied'));
