@@ -101,7 +101,7 @@ function AccountButton() {
   if (!session)
     return (
       <Link to="/auth" className="inline-flex min-h-11 items-center whitespace-nowrap rounded-full bg-accent px-4 text-sm font-bold text-accent-foreground">
-        {t(pilot ? authUi.codeButton : authUi.signIn)}
+        {t(pilot ? authUi.openStart : authUi.signIn)}
       </Link>
     );
   return (

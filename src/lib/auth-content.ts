@@ -31,6 +31,15 @@ export const authUi = {
   codeWrong: p("That code is not right. Check and try again.", "ఆ కోడ్ సరైనది కాదు. చూసి మళ్ళీ ప్రయత్నించండి."),
   codeTooMany: p("Too many wrong tries. Wait 15 minutes and try again.", "చాలా సార్లు తప్పు. 15 నిమిషాలు ఆగి మళ్ళీ ప్రయత్నించండి."),
   codeButton: p("Code", "కోడ్"),
+  opening: p("Opening…", "తెరుస్తోంది…"),
+  whoTitle: p("Who are you?", "మీరు ఎవరు?"),
+  whoNote: p("Tap one. This phone gets its own TEST space. No sign-in. Use test data only.", "ఒకటి నొక్కండి. ఈ ఫోన్‌కు దాని సొంత TEST స్థలం వస్తుంది. లాగిన్ లేదు. టెస్ట్ డేటా మాత్రమే వాడండి."),
+  roleChemist: p("Chemist / Medical shop", "కెమిస్ట్ / మెడికల్ షాప్"),
+  roleDistributor: p("Distributor", "డిస్ట్రిబ్యూటర్"),
+  rolePatient: p("Patient", "రోగి"),
+  roleHospital: p("Hospital", "ఆసుపత్రి"),
+  roleDoctor: p("Doctor", "డాక్టర్"),
+  openStart: p("Start", "ప్రారంభించండి"),
   pilotDeviceAccessNote: p("This creates a private signed-in identity for this browser on this device. Your shop data stays private to its members. This identity cannot be recovered on another device or after browser data is cleared. Use only on a trusted pilot phone.", "ఈ పరికరంలోని ఈ బ్రౌజర్‌కు మాత్రమే ప్రైవేట్ సైన్-ఇన్ గుర్తింపును సృష్టిస్తుంది. మీ షాప్ సమాచారం సభ్యులకు మాత్రమే కనిపిస్తుంది. మరో పరికరంలో లేదా బ్రౌజర్ డేటా తొలగించిన తర్వాత ఈ గుర్తింపును తిరిగి పొందలేరు. నమ్మకమైన పైలట్ ఫోన్‌లో మాత్రమే వాడండి."),
   pilotAccessUnavailable: p("Pilot access is not enabled on this environment. Use email sign-in or ask the pilot owner.", "ఈ వాతావరణంలో పైలట్ యాక్సెస్ ప్రారంభించలేదు. ఈమెయిల్‌తో లాగిన్ అవ్వండి లేదా పైలట్ యజమానిని అడగండి."),
   pilotAccessFailed: p("Could not start pilot access. Check your connection and try again.", "పైలట్ యాక్సెస్ ప్రారంభం కాలేదు. ఇంటర్నెట్ తనిఖీ చేసి మళ్లీ ప్రయత్నించండి."),
@@ -113,6 +122,16 @@ export const PRIVATE_PATHS = ["/pharmacy", "/shop-stock", "/orders", "/welcome",
 export type PrivatePath = (typeof PRIVATE_PATHS)[number];
 /** Device-bound pilot access stays unavailable unless staging opts in explicitly. */
 export function pilotDeviceAccessEnabled(value: unknown): boolean { return value === "enabled"; }
+export type PilotRole = "chemist" | "distributor" | "patient" | "hospital" | "doctor";
+/** Which kind of TEST account a private page needs, so the phone can open it directly. null = ask (one tap). */
+export function roleForPath(path: string | undefined): PilotRole | null {
+  const p = (path ?? "").split("?")[0];
+  if (["/shop-stock", "/stock-moves", "/shortages", "/stock-review", "/patient-orders", "/rx-reading", "/shop-poster"].includes(p!)) return "chemist";
+  if (p === "/stock-import") return "distributor";
+  if (["/my-health", "/my-medicines", "/my-shops"].includes(p!)) return "patient";
+  if (p === "/directory-admin") return "hospital";
+  return null;
+}
 /** Pilot codes are digits only (3–8). */
 export function normalizePilotCode(v: string): string { return v.replace(/\D/g, "").slice(0, 8); }
 export function safeNext(v: unknown): PrivatePath | undefined {

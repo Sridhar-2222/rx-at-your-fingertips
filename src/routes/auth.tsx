@@ -3,7 +3,7 @@ import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { SiteShell } from "@/components/site-shell";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/lib/i18n";
-import { authUi, normalizePilotCode, pilotDeviceAccessEnabled, safeNext } from "@/lib/auth-content";
+import { authUi, pilotDeviceAccessEnabled, roleForPath, safeNext, type PilotRole } from "@/lib/auth-content";
 
 export const Route = createFileRoute("/auth")({
   validateSearch: (s: Record<string, unknown>): { next?: string } => {
@@ -73,37 +73,41 @@ function AuthPage() {
     }
   }
 
-  // Pilot: a short code (e.g. 101) is exchanged by the pilot-access Edge Function for that pilot account's session.
-  const [code, setCode] = useState("");
-  async function enterWithCode(e: FormEvent) {
-    e.preventDefault();
+  // Pilot (owner: "no code, open the page directly"): this phone gets its own TEST account the first time.
+  // The role comes from the page asked for; if the page does not say, one tap on "Who are you?".
+  const autoRole = roleForPath(next);
+  const [opening, setOpening] = useState(pilotAccessEnabled);
+  async function openAs(role: PilotRole) {
     setBusy(true);
+    setOpening(true);
     setErr(null);
-    setMsg(null);
     try {
-      const { data, error } = await supabase.functions.invoke("pilot-access", { body: { code: normalizePilotCode(code) } });
+      const { data, error } = await supabase.functions.invoke("pilot-access", { body: { device: true, role } });
       if (error) {
         const status = (error as { context?: { status?: number } }).context?.status;
-        setErr(t(status === 401 ? authUi.codeWrong : status === 429 ? authUi.codeTooMany : authUi.pilotAccessFailed));
+        setErr(t(status === 429 ? authUi.codeTooMany : authUi.pilotAccessFailed));
+        setOpening(false);
         return;
       }
       const s = await supabase.auth.setSession({ access_token: data.access_token, refresh_token: data.refresh_token });
       if (s.error) throw s.error;
-      navigate({ to: dest, replace: true });
+      navigate({ to: next ?? (role === "patient" ? "/my-health" : "/pharmacy"), replace: true });
     } catch {
       setErr(t(authUi.pilotAccessFailed));
+      setOpening(false);
     } finally {
       setBusy(false);
     }
   }
 
-  // Pilot: someone who already entered a code goes straight on.
   useEffect(() => {
     if (!pilotAccessEnabled) return;
     let alive = true;
     supabase.auth.getSession().then(({ data }) => {
       if (!alive) return;
       if (data.session) navigate({ to: dest, replace: true });
+      else if (autoRole) void openAs(autoRole);
+      else setOpening(false);
     });
     return () => { alive = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -113,28 +117,27 @@ function AuthPage() {
   return (
     <SiteShell>
       <div className="mx-auto max-w-sm space-y-5 px-4 py-8">
-        <h1 className="text-3xl font-bold text-primary">{t(pilotAccessEnabled ? authUi.codeTitle : title)}</h1>
+        <h1 className="text-3xl font-bold text-primary">{t(pilotAccessEnabled ? authUi.whoTitle : title)}</h1>
         {next && !pilotAccessEnabled && (
           <div role="status" className="space-y-2 rounded-lg border-2 border-accent bg-accent/15 p-3">
             <p className="font-semibold">{t(authUi.privatePrompt)}</p>
             <Link to="/" className="inline-flex min-h-11 items-center font-semibold text-primary underline">← {t(authUi.backHome)}</Link>
           </div>
         )}
-        {pilotAccessEnabled && (
-          <form onSubmit={enterWithCode} className="space-y-3 rounded-xl border-2 border-primary bg-card p-4">
-            <label className="block space-y-2">
-              <span className="text-lg font-bold">{t(authUi.codeLabel)}</span>
-              <input
-                className="min-h-14 w-full rounded-xl border-2 border-input bg-background px-3 text-center text-3xl font-bold tracking-[0.3em]"
-                inputMode="numeric" pattern="[0-9]*" autoComplete="one-time-code" maxLength={8} required
-                value={code} onChange={(e) => setCode(normalizePilotCode(e.target.value))} aria-label={t(authUi.codeLabel)}
-              />
-            </label>
-            <button disabled={busy || code.length < 3} className="min-h-14 w-full rounded-xl bg-primary px-4 text-lg font-bold text-primary-foreground disabled:opacity-60">
-              {busy ? t(authUi.wait) : t(authUi.codeEnter)}
-            </button>
-            <p className="text-sm text-muted-foreground">{t(authUi.codeNote)}</p>
-          </form>
+        {pilotAccessEnabled && opening && !err && <p role="status" className="text-lg font-semibold">{t(authUi.opening)}</p>}
+        {pilotAccessEnabled && !opening && (
+          <div className="space-y-3">
+            <p className="text-sm">{t(authUi.whoNote)}</p>
+            {([
+              ["chemist", authUi.roleChemist], ["distributor", authUi.roleDistributor], ["patient", authUi.rolePatient],
+              ["hospital", authUi.roleHospital], ["doctor", authUi.roleDoctor],
+            ] as const).map(([role, label]) => (
+              <button key={role} type="button" disabled={busy} onClick={() => void openAs(role)}
+                className="min-h-14 w-full rounded-xl bg-primary px-4 text-left text-lg font-bold text-primary-foreground disabled:opacity-60">
+                {t(label)} →
+              </button>
+            ))}
+          </div>
         )}
         {err && <p role="alert" className="rounded-lg bg-destructive/10 p-3 text-sm font-semibold text-destructive">{err}</p>}
         {msg && <p role="status" className="rounded-lg border-2 border-accent bg-accent/15 p-3 text-sm font-semibold">{msg}</p>}
