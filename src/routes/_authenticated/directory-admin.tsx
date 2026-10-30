@@ -6,6 +6,7 @@ import { LoadError } from "@/components/load-error";
 import { ListingCard } from "@/components/care-listings";
 import { useCareListings } from "@/hooks/use-care-listings";
 import { supabase } from "@/integrations/supabase/client";
+import { ProfileReview } from "@/components/care-verify";
 import { useLang } from "@/lib/i18n";
 import { psUi } from "@/lib/patient-shops";
 import {
@@ -61,6 +62,7 @@ function DirectoryAdmin() {
                 window.scrollTo({ top: 0, behavior: "smooth" });
               }}
             />
+            <ProfileReview />
           </>
         )}
       </div>

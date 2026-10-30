@@ -34,6 +34,11 @@ create or replace function storage.foldername(name text) returns text[] language
   select (string_to_array(name, '/'))[1:array_length(string_to_array(name, '/'), 1) - 1] $$;
 grant usage on schema storage to anon, authenticated, service_role;
 grant select, insert, update, delete on storage.objects to anon, authenticated, service_role;
+-- The 5 live buckets as they are before 20261030140000 (read 2026-10-30): private, size limits, no type limits.
+insert into storage.buckets(id, name, public, file_size_limit, allowed_mime_types) values
+  ('bill-files', 'bill-files', false, 10485760, null), ('edu-videos', 'edu-videos', false, 52428800, null),
+  ('patient-vault', 'patient-vault', false, 10485760, null), ('rx-scans', 'rx-scans', false, 10485760, null),
+  ('shop-photos', 'shop-photos', false, 8388608, null);
 
 -- Pre-existing public objects: EXACT copies of the live project (fsftbvchnifshndssowe), read on 2026-10-29
 -- with read-only catalog queries (pg_attribute, pg_constraint, pg_policies, pg_get_functiondef, grants).

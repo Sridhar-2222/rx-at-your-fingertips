@@ -19,7 +19,7 @@ fresh() { psql "$PGURL" -qAt -c "drop database if exists $db" -c "create databas
     grep -qxF "$(basename "$f")" "$root/supabase/tests/pending-migrations.txt" && continue   # only migrations already live
     PGOPTIONS='-c client_min_messages=warning' psql "$T" -qAt -v ON_ERROR_STOP=1 -f "$f" >/dev/null
   done
-  psql "$T" -qAt -c "insert into storage.buckets(id,name) values ('patient-vault','patient-vault')" >/dev/null; }
+  psql "$T" -qAt -c "insert into storage.buckets(id,name) values ('patient-vault','patient-vault') on conflict do nothing" >/dev/null; }
 python3 - "$root/supabase/tests/live-dry-run.sql" "$tmp/broken.sql" <<'PY'
 import sys; s=open(sys.argv[1]).read(); i=s.index('-- ===== tests 20_')
 open(sys.argv[2],'w').write(s[:i]+'  EXECUTE $boom$ select 1/0 $boom$;\n'+s[i:])

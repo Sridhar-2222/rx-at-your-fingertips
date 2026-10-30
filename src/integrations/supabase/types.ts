@@ -241,6 +241,12 @@ export type Database = {
         }
         Relationships: []
       }
+      care_profile_verifications: {
+        Row: { note: string; profile_id: string; stale: boolean; verified_at: string; verified_by: string }
+        Insert: { note: string; profile_id: string; verified_at?: string; verified_by: string }
+        Update: { note?: string; profile_id?: string; verified_at?: string; verified_by?: string }
+        Relationships: []
+      }
       care_profiles: {
         Row: {
           about: string | null
@@ -1677,6 +1683,11 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      list_care_profiles_for_review: {
+        Args: never
+        Returns: { current: boolean; district: string; id: string; kind: string; name: string; note: string | null; phone: string | null; specialty: string | null; town: string; updated_at: string; verified_at: string | null }[]
+      }
+      set_care_profile_verified: { Args: { p_note: string; p_profile: string; p_verified: boolean }; Returns: undefined }
       accept_trade_invite: { Args: { p_chemist: string; p_code: string }; Returns: string }
       create_trade_invite: { Args: { p_distributor: string }; Returns: string }
       decide_return: { Args: { p_accept: boolean; p_credit: number; p_id: string; p_note: string | null }; Returns: string }

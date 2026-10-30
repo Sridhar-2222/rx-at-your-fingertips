@@ -477,8 +477,85 @@ GRANT EXECUTE ON FUNCTION public.create_trade_invite(uuid), public.accept_trade_
   public.take_back_return(uuid), public.party_ledger_summary(uuid, uuid) TO authenticated;
 
 $rxf_dry_4$;
-  -- ===== tests 10_patient_qr_preorders.sql =====
+  -- ===== migration 20261030140000_uploads_care_verification.sql =====
   EXECUTE $rxf_dry_5$
+-- Platform: storage upload restrictions and doctor/hospital profile verification (issue #8).
+
+-- 1. Upload restrictions. Every private bucket had allowed_mime_types = NULL (any file type). Limit each bucket
+--    to exactly the types the app already accepts and checks; size limits are unchanged. Existing files stay.
+UPDATE storage.buckets SET allowed_mime_types = ARRAY['application/pdf','image/jpeg','image/png','image/webp'] WHERE id = 'bill-files';
+UPDATE storage.buckets SET allowed_mime_types = ARRAY['application/pdf','image/jpeg','image/png','image/webp','image/heic','image/heif'] WHERE id = 'patient-vault';
+UPDATE storage.buckets SET allowed_mime_types = ARRAY['application/pdf','image/jpeg','image/png','image/webp'] WHERE id = 'rx-scans';
+UPDATE storage.buckets SET allowed_mime_types = ARRAY['image/jpeg','image/png','image/webp','image/heic','image/heif'] WHERE id = 'shop-photos';
+UPDATE storage.buckets SET allowed_mime_types = ARRAY['video/mp4','video/webm'] WHERE id = 'edu-videos';
+
+-- 2. Doctor/hospital verification by directory editors (the role from 20261029152132). The owner's own profile
+--    rules are untouched (care_profile_validate still keeps verification_status as the server set it). A
+--    verification is a separate record. When the owner changes any listed detail, a new AFTER UPDATE trigger marks
+--    it stale at once, so the public only ever sees verifications of the profile as it was checked. The note on
+--    how it was checked stays private to editors.
+CREATE TABLE public.care_profile_verifications (
+  profile_id uuid PRIMARY KEY REFERENCES public.care_profiles(id) ON DELETE CASCADE,
+  verified_by uuid NOT NULL,
+  verified_at timestamptz NOT NULL DEFAULT now(),
+  note text NOT NULL CHECK (length(btrim(note)) BETWEEN 5 AND 300),
+  stale boolean NOT NULL DEFAULT false
+);
+ALTER TABLE public.care_profile_verifications ENABLE ROW LEVEL SECURITY;
+CREATE POLICY care_verification_public_read ON public.care_profile_verifications FOR SELECT TO anon, authenticated USING (NOT stale);
+REVOKE ALL ON public.care_profile_verifications FROM anon, authenticated;
+GRANT SELECT (profile_id, verified_at) ON public.care_profile_verifications TO anon, authenticated;   -- not the note
+
+CREATE OR REPLACE FUNCTION public.set_care_profile_verified(p_profile uuid, p_verified boolean, p_note text)
+RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+DECLARE p record;
+BEGIN
+  IF NOT public.am_directory_editor() THEN RAISE EXCEPTION 'not_allowed'; END IF;
+  SELECT id, published INTO p FROM public.care_profiles WHERE id = p_profile;
+  IF p.id IS NULL THEN RAISE EXCEPTION 'not_found'; END IF;
+  IF p_verified THEN
+    IF NOT p.published THEN RAISE EXCEPTION 'not_published'; END IF;
+    IF length(btrim(coalesce(p_note, ''))) NOT BETWEEN 5 AND 300 THEN RAISE EXCEPTION 'note_required'; END IF;
+    INSERT INTO public.care_profile_verifications(profile_id, verified_by, verified_at, note) VALUES (p_profile, auth.uid(), now(), btrim(p_note))
+    ON CONFLICT (profile_id) DO UPDATE SET verified_by = excluded.verified_by, verified_at = excluded.verified_at, note = excluded.note, stale = false;
+  ELSE
+    DELETE FROM public.care_profile_verifications WHERE profile_id = p_profile;
+  END IF;
+  INSERT INTO public.audit_logs(actor_id, business_id, entity_type, entity_id, action, details)
+  VALUES (auth.uid(), NULL, 'care_profile', p_profile, CASE WHEN p_verified THEN 'verify' ELSE 'unverify' END, '{}'::jsonb);
+END $$;
+
+-- Editors' review list: every published profile with its verification state (note included).
+CREATE OR REPLACE FUNCTION public.list_care_profiles_for_review()
+RETURNS TABLE(id uuid, kind text, name text, specialty text, town text, district text, phone text, updated_at timestamptz,
+  verified_at timestamptz, note text, current boolean)
+LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = public AS $$
+BEGIN
+  IF NOT public.am_directory_editor() THEN RAISE EXCEPTION 'not_allowed'; END IF;
+  RETURN QUERY SELECT c.id, c.kind, c.name, c.specialty, c.town, c.district, c.phone, c.updated_at, v.verified_at, v.note,
+    (v.profile_id IS NOT NULL AND NOT v.stale)
+  FROM public.care_profiles c LEFT JOIN public.care_profile_verifications v ON v.profile_id = c.id
+  WHERE c.published ORDER BY (v.profile_id IS NULL) DESC, c.updated_at DESC LIMIT 500;
+END $$;
+
+-- Any change to what the public sees makes the verification stale (owner edits go through RLS as usual).
+CREATE OR REPLACE FUNCTION public.care_profile_mark_stale() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+BEGIN
+  UPDATE public.care_profile_verifications SET stale = true WHERE profile_id = NEW.id AND NOT stale;
+  RETURN NULL;
+END $$;
+REVOKE EXECUTE ON FUNCTION public.care_profile_mark_stale() FROM PUBLIC, anon, authenticated;
+CREATE TRIGGER care_profile_mark_stale_trg AFTER UPDATE ON public.care_profiles FOR EACH ROW
+  WHEN (ROW(OLD.kind, OLD.name, OLD.specialty, OLD.town, OLD.district, OLD.phone, OLD.timings, OLD.about, OLD.emergency, OLD.insurance_desk, OLD.lab_pickup)
+        IS DISTINCT FROM ROW(NEW.kind, NEW.name, NEW.specialty, NEW.town, NEW.district, NEW.phone, NEW.timings, NEW.about, NEW.emergency, NEW.insurance_desk, NEW.lab_pickup))
+  EXECUTE FUNCTION public.care_profile_mark_stale();
+
+REVOKE EXECUTE ON FUNCTION public.set_care_profile_verified(uuid, boolean, text), public.list_care_profiles_for_review() FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.set_care_profile_verified(uuid, boolean, text), public.list_care_profiles_for_review() TO authenticated;
+
+$rxf_dry_5$;
+  -- ===== tests 10_patient_qr_preorders.sql =====
+  EXECUTE $rxf_dry_6$
 -- Access tests for patient QR join + pre-orders. Synthetic users only; runs on a throwaway local DB.
 -- O = chemist A owner, S = chemist A staff, O2 = chemist B owner, DO = distributor owner,
 -- P / P2 = patients.
@@ -617,9 +694,9 @@ select t.ok('audit log contains no medicine names or notes',
 
 reset role;
 
-$rxf_dry_5$;
+$rxf_dry_6$;
   -- ===== tests 20_patient_record_shares.sql =====
-  EXECUTE $rxf_dry_6$
+  EXECUTE $rxf_dry_7$
 -- Access tests for time-limited vault record sharing. Synthetic users only; local throwaway DB.
 -- O = shop A owner, S = shop A staff, O2 = shop B owner, P = patient (joined A and B), P2 = other patient.
 insert into auth.users(id, email) values
@@ -755,9 +832,9 @@ select t.ok('audit log has no record titles', not exists (select 1 from public.a
 
 reset role;
 
-$rxf_dry_6$;
+$rxf_dry_7$;
   -- ===== tests 30_care_listings.sql =====
-  EXECUTE $rxf_dry_7$
+  EXECUTE $rxf_dry_8$
 -- Access tests for the labs/emergency directory. Synthetic users only; local throwaway DB.
 -- E = directory editor, U = ordinary signed-in user (also a shop owner), anon = visitor.
 insert into auth.users(id, email) values
@@ -813,9 +890,9 @@ select t.ok('audit log records create, verify, update and hide', (select count(*
 
 reset role;
 
-$rxf_dry_7$;
+$rxf_dry_8$;
   -- ===== tests 40_patient_module_grants.sql =====
-  EXECUTE $rxf_dry_8$
+  EXECUTE $rxf_dry_9$
 -- Privilege tests: with Supabase default privileges in place, the new objects expose only the intended grants.
 select t.ok('anon cannot execute any signed-in-only patient/directory RPC',
   not exists (select 1 from unnest(array['shop_join_code(uuid)','rotate_shop_join_code(uuid)','join_shop(text,boolean)','leave_shop(uuid)','list_my_shops()',
@@ -848,9 +925,9 @@ select t.ok('signed-in users only have SELECT on the readable new tables (no ins
 
 reset role;
 
-$rxf_dry_8$;
+$rxf_dry_9$;
   -- ===== tests 50_core_grants.sql =====
-  EXECUTE $rxf_dry_9$
+  EXECUTE $rxf_dry_10$
 -- Platform-wide privilege rules (20261030100000_core_grants_hardening). Written as general rules over every
 -- public table and function, so a future migration that reintroduces wide grants fails here too.
 
@@ -911,9 +988,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_9$;
+$rxf_dry_10$;
   -- ===== tests 60_order_fulfilment.sql =====
-  EXECUTE $rxf_dry_10$
+  EXECUTE $rxf_dry_11$
 -- End-to-end chemist <-> distributor flow (issue #11 acceptance): chemist orders 10, distributor confirms 7,
 -- prices it, bills it; chemist receives it. Bill, stock and ledger must all reflect 7. Synthetic data only.
 -- CO = chemist owner, CS = chemist staff, DO = distributor owner, XO = other chemist owner, XD = other distributor.
@@ -1053,9 +1130,9 @@ select t.ok('every step was audited (submit, respond, set_rates, bill, 2 purchas
 
 reset role;
 
-$rxf_dry_10$;
+$rxf_dry_11$;
   -- ===== tests 70_prescriptions.sql =====
-  EXECUTE $rxf_dry_11$
+  EXECUTE $rxf_dry_12$
 -- Prescription reading access and safety rules (existing tables from 20261028172216). Synthetic data only.
 -- PA = patient A, PB = patient B, SO = shop owner, SS = shop staff, XO = other shop owner.
 insert into auth.users(id, email) values
@@ -1126,9 +1203,9 @@ select t.ok('audit rows for prescription lines hold no medicine text',
 
 reset role;
 
-$rxf_dry_11$;
+$rxf_dry_12$;
   -- ===== tests 80_invites_returns.sql =====
-  EXECUTE $rxf_dry_12$
+  EXECUTE $rxf_dry_13$
 -- Distributor invitations and chemist returns (20261030130000). Synthetic data only.
 -- DO = distributor owner, DS = distributor staff, CO = chemist owner, CS = chemist staff, XO = other chemist owner.
 insert into auth.users(id, email) values
@@ -1227,9 +1304,69 @@ select t.ok('every invite and return step was audited',
 
 reset role;
 
-$rxf_dry_12$;
+$rxf_dry_13$;
+  -- ===== tests 90_uploads_care_verification.sql =====
+  EXECUTE $rxf_dry_14$
+-- Upload restrictions and doctor/hospital verification (20261030140000). Synthetic data only.
+select t.ok('every bucket limits file types to what the app accepts, and stays private',
+  (select bool_and(not public and allowed_mime_types is not null) from storage.buckets where id in ('bill-files','edu-videos','patient-vault','rx-scans','shop-photos'))
+  and (select allowed_mime_types = array['video/mp4','video/webm'] from storage.buckets where id = 'edu-videos')
+  and (select not ('image/svg+xml' = any(allowed_mime_types)) and not ('text/html' = any(allowed_mime_types)) from storage.buckets where id = 'bill-files'));
+select t.ok('size limits unchanged', (select array_agg(file_size_limit order by id) = array[10485760, 52428800, 10485760, 10485760, 8388608]::bigint[]
+  from storage.buckets where id in ('bill-files','edu-videos','patient-vault','rx-scans','shop-photos')));
+
+insert into auth.users(id, email) values
+  ('00000000-0000-0000-0000-0000000009d1', 'cv-doctor@example.test'),
+  ('00000000-0000-0000-0000-0000000009e1', 'cv-editor@example.test'),
+  ('00000000-0000-0000-0000-0000000009f1', 'cv-someone@example.test');
+insert into public.directory_editors(user_id) values ('00000000-0000-0000-0000-0000000009e1');
+create temp table pcv(k text primary key, val text);
+grant all on pcv to anon, authenticated;
+select t.as_user('00000000-0000-0000-0000-0000000009d1');
+with n as (insert into public.care_profiles(kind, name, specialty, town, district, published) values ('doctor', 'ZZ Dr Test', 'General', 'Testpur', 'Testdist', false) returning id)
+insert into pcv select 'p', id::text from n;
+with u as (update public.care_profiles set verification_status = 'verified' where id = (select val::uuid from pcv where k='p') returning verification_status)
+select t.ok('the owner still cannot mark their own profile verified', bool_and(verification_status = 'unverified')) from u;
+select t.ok('the owner cannot write a verification record', t.fails(format($q$insert into public.care_profile_verifications(profile_id, verified_by, note) values (%L, auth.uid(), 'self check')$q$, (select val from pcv where k='p')), 'permission denied'));
+select t.ok('the owner cannot call the editor RPC', t.fails(format($q$select public.set_care_profile_verified(%L, true, 'called by phone')$q$, (select val from pcv where k='p')), 'not_allowed'));
+
+select t.as_user('00000000-0000-0000-0000-0000000009e1');
+select t.ok('an unpublished profile cannot be verified', t.fails(format($q$select public.set_care_profile_verified(%L, true, 'called by phone')$q$, (select val from pcv where k='p')), 'not_published'));
+reset role;
+update public.care_profiles set published = true where id = (select val::uuid from pcv where k='p');
+select t.as_user('00000000-0000-0000-0000-0000000009e1');
+select t.ok('a note on how it was checked is required', t.fails(format($q$select public.set_care_profile_verified(%L, true, 'ok')$q$, (select val from pcv where k='p')), 'note_required'));
+select public.set_care_profile_verified((select val::uuid from pcv where k='p'), true, 'Called clinic, registration seen');
+select t.ok('editor review list shows it verified and current with the private note',
+  (select current and note = 'Called clinic, registration seen' from public.list_care_profiles_for_review() where id = (select val::uuid from pcv where k='p')));
+
+select t.as_user(null);
+select t.as_user('00000000-0000-0000-0000-0000000009d1');
+update public.care_profiles set published = true where id = (select val::uuid from pcv where k='p');
+select t.as_user(null);
+select t.ok('visitors see that it is verified and when (re-saving without changes keeps it)', t.rows(format($q$select verified_at from public.care_profile_verifications where profile_id = %L$q$, (select val from pcv where k='p'))) = 1);
+select t.ok('visitors cannot read the private note', t.fails($q$select note from public.care_profile_verifications$q$, 'permission denied'));
+select t.ok('visitors cannot use the review list', t.fails($q$select * from public.list_care_profiles_for_review()$q$, 'permission denied'));
+
+select t.as_user('00000000-0000-0000-0000-0000000009d1');
+update public.care_profiles set phone = '+91 90000 00009' where id = (select val::uuid from pcv where k='p');
+select t.as_user('00000000-0000-0000-0000-0000000009e1');
+select t.ok('an owner edit after verification makes it need a recheck', (select not current from public.list_care_profiles_for_review() where id = (select val::uuid from pcv where k='p')));
+select t.as_user(null);
+select t.ok('after the edit, visitors no longer see it as verified', t.rows($q$select 1 from public.care_profile_verifications$q$) = 0);
+select t.as_user('00000000-0000-0000-0000-0000000009e1');
+select public.set_care_profile_verified((select val::uuid from pcv where k='p'), false, null);
+select t.ok('editor can remove a verification', t.rows(format($q$select 1 from public.care_profile_verifications where profile_id = %L$q$, (select val from pcv where k='p'))) = 0);
+select t.as_user('00000000-0000-0000-0000-0000000009f1');
+select t.ok('a non-editor cannot see the review list', t.fails($q$select * from public.list_care_profiles_for_review()$q$, 'not_allowed'));
+reset role;
+select t.ok('verify and unverify were audited without the note', (select count(*) = 2 and bool_and(details = '{}'::jsonb) from public.audit_logs where entity_type = 'care_profile' and entity_id = (select val::uuid from pcv where k='p')));
+
+reset role;
+
+$rxf_dry_14$;
   -- ===== summary =====
-  EXECUTE $rxf_dry_13$
+  EXECUTE $rxf_dry_15$
 
 reset role;
 do $s$
@@ -1241,6 +1378,6 @@ begin
   raise exception 'DRY RUN FINISHED (all changes rolled back): % passed, % failed. Failures: %', p, f, fails;
 end $s$;
 
-$rxf_dry_13$;
+$rxf_dry_15$;
 END
 $rxf_dry$;

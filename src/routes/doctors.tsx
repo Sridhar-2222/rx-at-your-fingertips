@@ -4,6 +4,8 @@ import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Phone } from "lucide-react";
 import { SiteShell } from "@/components/site-shell";
 import { supabase } from "@/integrations/supabase/client";
+import { useProfileVerifications } from "@/hooks/use-profile-verifications";
+import { cvDate, cvUi } from "@/lib/care-verify";
 import { useSession } from "@/hooks/use-session";
 import { useLang } from "@/lib/i18n";
 import { telHref } from "@/lib/modules";
@@ -24,8 +26,8 @@ export const Route = createFileRoute("/doctors")({
 });
 
 const input = "min-h-12 w-full min-w-0 rounded-lg border-2 border-input bg-background px-3";
-type Prof = { id: string; owner_id: string; kind: "doctor" | "hospital"; name: string; specialty: string | null; town: string; district: string; phone: string | null; timings: string | null; about: string | null; emergency: boolean; insurance_desk: string | null; lab_pickup: string | null; published: boolean; verification_status: string };
-const COLS = "id, owner_id, kind, name, specialty, town, district, phone, timings, about, emergency, insurance_desk, lab_pickup, published, verification_status";
+type Prof = { id: string; owner_id: string; kind: "doctor" | "hospital"; name: string; specialty: string | null; town: string; district: string; phone: string | null; timings: string | null; about: string | null; emergency: boolean; insurance_desk: string | null; lab_pickup: string | null; published: boolean; verification_status: string; updated_at: string };
+const COLS = "id, owner_id, kind, name, specialty, town, district, phone, timings, about, emergency, insurance_desk, lab_pickup, published, verification_status, updated_at";
 
 function DoctorsPage() {
   const { t } = useLang();
@@ -38,6 +40,7 @@ function DoctorsPage() {
   const all = rows.data ?? [];
   const districts = useMemo(() => [...new Set(all.map((r) => r.district))].sort(), [all]);
   const hits = filterProfiles(all, q, district).filter((r) => !kind || r.kind === kind);
+  const ver = useProfileVerifications(all.map((r) => r.id));
   return (
     <SiteShell>
       <div className="mx-auto max-w-3xl space-y-4 px-4 py-6">
@@ -55,7 +58,7 @@ function DoctorsPage() {
         {rows.isLoading && <p>…</p>}
         {rows.error && <p role="alert" className="text-destructive">{t({ en: "Could not load. Try again.", te: "లోడ్ కాలేదు. మళ్ళీ ప్రయత్నించండి." })}</p>}
         {rows.data && hits.length === 0 && <p className="rounded-xl bg-muted p-4">{t(c2.none)}</p>}
-        <ul className="space-y-3">{hits.map((r) => <Card key={r.id} r={r} />)}</ul>
+        <ul className="space-y-3">{hits.map((r) => <Card key={r.id} r={r} verifiedAt={ver.data?.[r.id] ?? null} />)}</ul>
         <p className="text-sm"><Link to="/directory" className="font-semibold text-primary underline">{t({ en: "Also see the Telangana hospital list", te: "తెలంగాణ ఆసుపత్రుల జాబితా కూడా చూడండి" })}</Link></p>
         {session ? <MyProfile userId={session.user.id} /> : (
           <Link to="/auth" search={{ next: "/doctors" }} className="inline-flex min-h-12 items-center rounded-xl border-2 border-primary px-4 font-bold text-primary">{t(c2.manage)}</Link>
@@ -65,14 +68,16 @@ function DoctorsPage() {
   );
 }
 
-function Card({ r }: { r: Prof }) {
+function Card({ r, verifiedAt }: { r: Prof; verifiedAt: string | null }) {
   const { t } = useLang();
   const tel = telHref(r.phone);
   return (
     <li className="rounded-2xl border-2 bg-card p-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <h2 className="min-w-0 break-words text-lg font-bold">{r.name}</h2>
-        <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-bold">{r.verification_status === "verified" ? "✓" : t(c2.unverified)}</span>
+        {verifiedAt
+          ? <span className="rounded-full bg-primary px-2.5 py-0.5 text-xs font-bold text-primary-foreground" data-testid="verified-badge">✓ {t(cvUi.verified)} {cvDate(verifiedAt!)}</span>
+          : <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-bold">{t(c2.unverified)}</span>}
       </div>
       <p className="text-sm text-muted-foreground">{[t(r.kind === "doctor" ? c2.doctor : c2.hospital), r.specialty, r.town, r.district].filter(Boolean).join(" · ")}</p>
       {r.emergency && <p className="mt-1 text-sm font-bold text-destructive">{t(c2.emergency)}</p>}
