@@ -1,0 +1,57 @@
+-- Platform-wide privilege rules (20261030100000_core_grants_hardening). Written as general rules over every
+-- public table and function, so a future migration that reintroduces wide grants fails here too.
+
+-- Commands each role may run on each table according to its RLS policies (ALL = every command).
+create temp view t_policy_cmds as
+  select p.tablename::text tbl, r.role, c.cmd
+  from pg_policies p
+  cross join lateral unnest(p.roles) r(role)
+  cross join lateral unnest(case p.cmd when 'ALL' then array['SELECT','INSERT','UPDATE','DELETE'] else array[p.cmd] end) c(cmd)
+  where p.schemaname = 'public';
+
+select t.ok('anon may only SELECT, and only on the public-read tables',
+  not exists (select 1 from information_schema.role_table_grants g where g.table_schema = 'public' and g.grantee = 'anon'
+    and not (g.privilege_type = 'SELECT' and g.table_name in ('care_listings','care_profiles','edu_videos','telangana_healthcare_directory'))));
+select t.ok('anon and signed-in users never hold TRUNCATE, REFERENCES or TRIGGER on public tables',
+  not exists (select 1 from information_schema.role_table_grants g where g.table_schema = 'public' and g.grantee in ('anon','authenticated')
+    and g.privilege_type in ('TRUNCATE','REFERENCES','TRIGGER')));
+select t.ok('every table privilege of anon/authenticated is backed by an RLS policy for that command',
+  not exists (select 1 from information_schema.role_table_grants g where g.table_schema = 'public' and g.grantee in ('anon','authenticated')
+    and not exists (select 1 from t_policy_cmds pc where pc.tbl = g.table_name and pc.cmd = g.privilege_type and pc.role in (g.grantee, 'public'))));
+select t.ok('server-only WhatsApp tables are closed to anon and signed-in users',
+  not exists (select 1 from unnest(array['wa_contacts','wa_events','wa_outbound','whatsapp_inbox','whatsapp_status','whatsapp_webhook_queue']) tb
+    cross join unnest(array['anon','authenticated']) r
+    where has_table_privilege(r, 'public.' || tb, 'SELECT') or has_table_privilege(r, 'public.' || tb, 'INSERT')
+       or has_table_privilege(r, 'public.' || tb, 'UPDATE') or has_table_privilege(r, 'public.' || tb, 'DELETE')));
+select t.ok('anon can execute only preview_join_code and am_directory_editor',
+  not exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+    where n.nspname = 'public' and has_function_privilege('anon', p.oid, 'EXECUTE')
+      and p.proname not in ('preview_join_code','am_directory_editor')));
+select t.ok('no trigger function is executable by anon or signed-in users',
+  not exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+    where n.nspname = 'public' and p.prorettype = 'trigger'::regtype
+      and (has_function_privilege('anon', p.oid, 'EXECUTE') or has_function_privilege('authenticated', p.oid, 'EXECUTE'))));
+select t.ok('signed-in users keep the RPCs and the helpers RLS policies call',
+  (select bool_and(has_function_privilege('authenticated', f, 'EXECUTE')) from unnest(array[
+    'public.is_business_member(uuid)','public.is_business_admin(uuid)','public.is_active_trade_link(uuid,uuid)',
+    'public.can_access_prescription(uuid)','public.can_publish_videos()','public.create_my_workspace(text,text)',
+    'public.submit_order(uuid,uuid,uuid,text,jsonb)','public.respond_order(uuid,boolean,jsonb)',
+    'public.record_bill(uuid,text,numeric,numeric,text)','public.record_payment(uuid,uuid,numeric,date,text,text,text)',
+    'public.record_stock_movement(uuid,text,numeric,numeric,text,text,date)','public.import_distributor_stock(uuid,text,text,jsonb)']) f));
+select t.ok('signed-in users can still use the tables the app writes directly',
+  has_table_privilege('authenticated', 'public.shop_stock_entries', 'INSERT') and has_table_privilege('authenticated', 'public.shop_stock_entries', 'UPDATE')
+  and has_table_privilege('authenticated', 'public.patient_medicines', 'DELETE') and has_table_privilege('authenticated', 'public.patient_records', 'INSERT')
+  and has_table_privilege('authenticated', 'public.profiles', 'UPDATE') and has_table_privilege('authenticated', 'public.edu_videos', 'UPDATE')
+  and has_table_privilege('authenticated', 'public.care_profiles', 'INSERT') and has_table_privilege('authenticated', 'public.shortage_items', 'UPDATE')
+  and has_table_privilege('authenticated', 'public.stock_checks', 'INSERT'));
+select t.ok('append-only ledgers cannot be changed directly by signed-in users',
+  not has_table_privilege('authenticated', 'public.party_payments', 'UPDATE') and not has_table_privilege('authenticated', 'public.party_payments', 'DELETE')
+  and not has_table_privilege('authenticated', 'public.stock_movements', 'INSERT') and not has_table_privilege('authenticated', 'public.bills', 'UPDATE')
+  and not has_table_privilege('authenticated', 'public.audit_logs', 'INSERT'));
+
+-- Behaviour, not just catalog: a visitor's write is refused by privileges before RLS is even consulted.
+select t.as_user(null) is null as as_anon \gset
+select t.ok('visitor cannot insert into the hospital directory', t.fails($q$insert into public.telangana_healthcare_directory default values$q$, 'permission denied'));
+select t.ok('visitor cannot read orders', t.fails($q$select 1 from public.orders$q$, 'permission denied'));
+select t.ok('visitor cannot call is_business_member', t.fails($q$select public.is_business_member(gen_random_uuid())$q$, 'permission denied'));
+reset role;
