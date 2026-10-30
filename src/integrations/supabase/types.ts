@@ -524,6 +524,24 @@ export type Database = {
         }
         Relationships: []
       }
+      order_receipt_lines: {
+        Row: { entry_id: string; order_id: string; order_item_id: string; received_qty: number }
+        Insert: { entry_id: string; order_id: string; order_item_id: string; received_qty: number }
+        Update: { entry_id?: string; order_id?: string; order_item_id?: string; received_qty?: number }
+        Relationships: [
+          { foreignKeyName: "order_receipt_lines_order_id_fkey"; columns: ["order_id"]; isOneToOne: false; referencedRelation: "order_receipts"; referencedColumns: ["order_id"] },
+          { foreignKeyName: "order_receipt_lines_order_item_id_fkey"; columns: ["order_item_id"]; isOneToOne: false; referencedRelation: "order_items"; referencedColumns: ["id"] },
+          { foreignKeyName: "order_receipt_lines_entry_id_fkey"; columns: ["entry_id"]; isOneToOne: false; referencedRelation: "shop_stock_entries"; referencedColumns: ["id"] },
+        ]
+      }
+      order_receipts: {
+        Row: { chemist_id: string; distributor_id: string; note: string | null; order_id: string; received_at: string; received_by: string }
+        Insert: { chemist_id: string; distributor_id: string; note?: string | null; order_id: string; received_at?: string; received_by: string }
+        Update: { chemist_id?: string; distributor_id?: string; note?: string | null; order_id?: string; received_at?: string; received_by?: string }
+        Relationships: [
+          { foreignKeyName: "order_receipts_order_id_fkey"; columns: ["order_id"]; isOneToOne: true; referencedRelation: "orders"; referencedColumns: ["id"] },
+        ]
+      }
       order_items: {
         Row: {
           batch: string | null
@@ -1772,6 +1790,26 @@ export type Database = {
       preview_join_code: {
         Args: { p_code: string }
         Returns: { business_id: string; shop_name: string }[]
+      }
+      order_bill_totals: {
+        Args: { p_order: string }
+        Returns: { grand_total: number; subtotal: number; tax: number; unpriced_lines: number }[]
+      }
+      party_ledger_summary: {
+        Args: { p_chemist: string; p_distributor: string }
+        Returns: { billed: number; outstanding: number; paid: number }[]
+      }
+      receive_order: {
+        Args: { p_lines: Json; p_note: string | null; p_order: string }
+        Returns: number
+      }
+      record_bill_from_order: {
+        Args: { p_bill_number: string; p_file_path: string; p_order: string }
+        Returns: string
+      }
+      set_order_item_rates: {
+        Args: { p_items: Json; p_order: string }
+        Returns: undefined
       }
       record_bill: {
         Args: {

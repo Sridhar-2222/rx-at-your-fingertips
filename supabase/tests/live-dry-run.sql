@@ -130,8 +130,153 @@ GRANT EXECUTE ON FUNCTION
   TO authenticated;
 
 $rxf_dry_1$;
-  -- ===== tests 10_patient_qr_preorders.sql =====
+  -- ===== migration 20261030110000_order_fulfilment.sql =====
   EXECUTE $rxf_dry_2$
+-- Order fulfilment (issue #11 core): distributor prices the confirmed lines, the bill is computed from
+-- confirmed qty x rate (+ GST), and the chemist receives the goods into shop stock.
+-- New objects only. Existing functions are called, not replaced, so their checks and audit rows still apply:
+--   record_bill (bill row, order -> billed) and record_stock_movement (stock + append-only movement row).
+
+-- 1. Distributor sets rate / GST / batch / expiry on confirmed lines before billing.
+CREATE OR REPLACE FUNCTION public.set_order_item_rates(p_order uuid, p_items jsonb)
+RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+DECLARE o record; it jsonb; r numeric; g numeric; n int := 0;
+BEGIN
+  SELECT id, distributor_id, status INTO o FROM public.orders WHERE id = p_order FOR UPDATE;
+  IF o.id IS NULL OR NOT public.is_business_member(o.distributor_id) THEN RAISE EXCEPTION 'not_allowed'; END IF;
+  IF o.status NOT IN ('accepted','part_fulfilled') THEN RAISE EXCEPTION 'order_not_ready'; END IF;
+  IF jsonb_typeof(p_items) IS DISTINCT FROM 'array' OR jsonb_array_length(p_items) > 100 THEN RAISE EXCEPTION 'bad_items'; END IF;
+  FOR it IN SELECT * FROM jsonb_array_elements(p_items) LOOP
+    r := (it->>'rate')::numeric; g := coalesce((it->>'gst_percent')::numeric, 0);
+    IF r IS NULL OR r < 0 OR r > 1000000 OR r <> round(r, 2) THEN RAISE EXCEPTION 'bad_rate'; END IF;
+    IF g NOT IN (0, 5, 12, 18, 28) THEN RAISE EXCEPTION 'bad_gst'; END IF;
+    IF length(coalesce(it->>'batch','')) > 60 THEN RAISE EXCEPTION 'text_too_long'; END IF;
+    UPDATE public.order_items SET confirmed_rate = r, gst_percent = g,
+      batch = nullif(btrim(coalesce(it->>'batch','')), ''), expiry_date = nullif(it->>'expiry_date','')::date
+    WHERE id = (it->>'id')::uuid AND order_id = p_order AND confirmed_qty > 0;
+    IF NOT FOUND THEN RAISE EXCEPTION 'bad_item'; END IF;
+    n := n + 1;
+  END LOOP;
+  INSERT INTO public.audit_logs(actor_id, business_id, entity_type, entity_id, action, details)
+  VALUES (auth.uid(), o.distributor_id, 'order', o.id, 'set_rates', jsonb_build_object('lines', n));
+END $$;
+
+-- 2. Totals from confirmed qty x rate; readable by both parties of the order.
+CREATE OR REPLACE FUNCTION public.order_bill_totals(p_order uuid)
+RETURNS TABLE(subtotal numeric, tax numeric, grand_total numeric, unpriced_lines int)
+LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = public AS $$
+DECLARE o record;
+BEGIN
+  SELECT id, distributor_id, chemist_id INTO o FROM public.orders WHERE id = p_order;
+  IF o.id IS NULL OR NOT (public.is_business_member(o.distributor_id) OR public.is_business_member(o.chemist_id)) THEN
+    RAISE EXCEPTION 'not_allowed'; END IF;
+  RETURN QUERY
+  SELECT round(coalesce(sum(i.confirmed_qty * i.confirmed_rate), 0), 2),
+         round(coalesce(sum(round(i.confirmed_qty * i.confirmed_rate * coalesce(i.gst_percent, 0) / 100, 2)), 0), 2),
+         round(coalesce(sum(i.confirmed_qty * i.confirmed_rate), 0), 2)
+           + round(coalesce(sum(round(i.confirmed_qty * i.confirmed_rate * coalesce(i.gst_percent, 0) / 100, 2)), 0), 2),
+         (count(*) FILTER (WHERE i.confirmed_qty > 0 AND i.confirmed_rate IS NULL))::int
+  FROM public.order_items i WHERE i.order_id = p_order;
+END $$;
+
+-- 3. Bill from the computed totals (no typed amounts). Delegates to record_bill for every other check.
+CREATE OR REPLACE FUNCTION public.record_bill_from_order(p_order uuid, p_bill_number text, p_file_path text)
+RETURNS uuid LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+DECLARE t record;
+BEGIN
+  SELECT * INTO t FROM public.order_bill_totals(p_order);
+  IF t.unpriced_lines > 0 THEN RAISE EXCEPTION 'lines_not_priced'; END IF;
+  RETURN public.record_bill(p_order, p_bill_number, t.subtotal, t.tax, p_file_path);
+END $$;
+
+-- 4. Goods received by the chemist. One receipt per order; lines say how much of each item arrived.
+CREATE TABLE public.order_receipts (
+  order_id uuid PRIMARY KEY REFERENCES public.orders(id),
+  chemist_id uuid NOT NULL REFERENCES public.businesses(id),
+  distributor_id uuid NOT NULL REFERENCES public.businesses(id),
+  received_by uuid NOT NULL,
+  received_at timestamptz NOT NULL DEFAULT now(),
+  note text CHECK (length(note) <= 300)
+);
+CREATE TABLE public.order_receipt_lines (
+  order_id uuid NOT NULL REFERENCES public.order_receipts(order_id),
+  order_item_id uuid NOT NULL REFERENCES public.order_items(id),
+  entry_id uuid NOT NULL REFERENCES public.shop_stock_entries(id),
+  received_qty numeric(12,3) NOT NULL CHECK (received_qty >= 0),
+  PRIMARY KEY (order_id, order_item_id)
+);
+ALTER TABLE public.order_receipts ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.order_receipt_lines ENABLE ROW LEVEL SECURITY;
+CREATE POLICY order_receipts_read ON public.order_receipts FOR SELECT TO authenticated
+  USING (public.is_business_member(chemist_id) OR public.is_business_member(distributor_id));
+CREATE POLICY order_receipt_lines_read ON public.order_receipt_lines FOR SELECT TO authenticated
+  USING (EXISTS (SELECT 1 FROM public.order_receipts r WHERE r.order_id = order_receipt_lines.order_id
+    AND (public.is_business_member(r.chemist_id) OR public.is_business_member(r.distributor_id))));
+REVOKE ALL ON public.order_receipts, public.order_receipt_lines FROM anon, authenticated;
+GRANT SELECT ON public.order_receipts, public.order_receipt_lines TO authenticated;
+
+-- p_lines: [{item_id, qty, entry_id?}] - one per confirmed item. entry_id adds to an existing stock row of this
+-- shop; without it a new row (needs_review) is created from the item's name/batch/expiry.
+CREATE OR REPLACE FUNCTION public.receive_order(p_order uuid, p_lines jsonb, p_note text)
+RETURNS int LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+DECLARE o record; b record; it record; ln jsonb; q numeric; eid uuid; dname text; n int := 0;
+BEGIN
+  SELECT * INTO o FROM public.orders WHERE id = p_order FOR UPDATE;
+  IF o.id IS NULL OR NOT public.is_business_member(o.chemist_id) THEN RAISE EXCEPTION 'not_allowed'; END IF;
+  IF o.status <> 'billed' THEN RAISE EXCEPTION 'order_not_billed'; END IF;
+  IF EXISTS (SELECT 1 FROM public.order_receipts WHERE order_id = p_order) THEN RAISE EXCEPTION 'already_received'; END IF;
+  IF length(coalesce(p_note,'')) > 300 THEN RAISE EXCEPTION 'text_too_long'; END IF;
+  SELECT bill_number INTO b FROM public.bills WHERE order_id = p_order;
+  SELECT legal_name INTO dname FROM public.businesses WHERE id = o.distributor_id;
+  INSERT INTO public.order_receipts(order_id, chemist_id, distributor_id, received_by, note)
+  VALUES (o.id, o.chemist_id, o.distributor_id, auth.uid(), nullif(btrim(coalesce(p_note,'')), ''));
+  FOR it IN SELECT * FROM public.order_items WHERE order_id = p_order AND confirmed_qty > 0 ORDER BY id LOOP
+    ln := NULL;
+    SELECT l INTO ln FROM jsonb_array_elements(coalesce(p_lines, '[]'::jsonb)) l WHERE l->>'item_id' = it.id::text;
+    IF ln IS NULL THEN RAISE EXCEPTION 'missing_items'; END IF;
+    q := (ln->>'qty')::numeric;
+    IF q IS NULL OR q < 0 OR q > it.confirmed_qty THEN RAISE EXCEPTION 'bad_qty'; END IF;
+    eid := nullif(ln->>'entry_id', '')::uuid;
+    IF eid IS NOT NULL THEN
+      IF NOT EXISTS (SELECT 1 FROM public.shop_stock_entries WHERE id = eid AND business_id = o.chemist_id) THEN RAISE EXCEPTION 'bad_entry'; END IF;
+    ELSE
+      INSERT INTO public.shop_stock_entries(business_id, product_name, batch, expiry_date, quantity, review_status)
+      VALUES (o.chemist_id, it.product_name, it.batch, it.expiry_date, 0, 'needs_review') RETURNING id INTO eid;
+    END IF;
+    IF q > 0 THEN
+      PERFORM public.record_stock_movement(eid, 'purchase', q, it.confirmed_rate, b.bill_number, left(dname, 120), current_date);
+    END IF;
+    INSERT INTO public.order_receipt_lines(order_id, order_item_id, entry_id, received_qty) VALUES (o.id, it.id, eid, q);
+    n := n + 1;
+  END LOOP;
+  IF (SELECT count(*) FROM jsonb_array_elements(coalesce(p_lines, '[]'::jsonb))) <> n THEN RAISE EXCEPTION 'bad_item'; END IF;
+  INSERT INTO public.audit_logs(actor_id, business_id, entity_type, entity_id, action, details)
+  VALUES (auth.uid(), o.chemist_id, 'order', o.id, 'receive', jsonb_build_object('lines', n));
+  RETURN n;
+END $$;
+
+-- 5. Ledger summary for one chemist-distributor pair: billed - paid = outstanding.
+CREATE OR REPLACE FUNCTION public.party_ledger_summary(p_distributor uuid, p_chemist uuid)
+RETURNS TABLE(billed numeric, paid numeric, outstanding numeric)
+LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = public AS $$
+BEGIN
+  IF NOT (public.is_business_member(p_distributor) OR public.is_business_member(p_chemist)) THEN RAISE EXCEPTION 'not_allowed'; END IF;
+  RETURN QUERY
+  SELECT b.v, p.v, b.v - p.v FROM
+    (SELECT coalesce(sum(grand_total), 0) v FROM public.bills WHERE distributor_id = p_distributor AND chemist_id = p_chemist) b,
+    (SELECT coalesce(sum(amount), 0) v FROM public.party_payments WHERE distributor_id = p_distributor AND chemist_id = p_chemist) p;
+END $$;
+
+REVOKE EXECUTE ON FUNCTION public.set_order_item_rates(uuid, jsonb), public.order_bill_totals(uuid),
+  public.record_bill_from_order(uuid, text, text), public.receive_order(uuid, jsonb, text),
+  public.party_ledger_summary(uuid, uuid) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.set_order_item_rates(uuid, jsonb), public.order_bill_totals(uuid),
+  public.record_bill_from_order(uuid, text, text), public.receive_order(uuid, jsonb, text),
+  public.party_ledger_summary(uuid, uuid) TO authenticated;
+
+$rxf_dry_2$;
+  -- ===== tests 10_patient_qr_preorders.sql =====
+  EXECUTE $rxf_dry_3$
 -- Access tests for patient QR join + pre-orders. Synthetic users only; runs on a throwaway local DB.
 -- O = chemist A owner, S = chemist A staff, O2 = chemist B owner, DO = distributor owner,
 -- P / P2 = patients.
@@ -270,9 +415,9 @@ select t.ok('audit log contains no medicine names or notes',
 
 reset role;
 
-$rxf_dry_2$;
+$rxf_dry_3$;
   -- ===== tests 20_patient_record_shares.sql =====
-  EXECUTE $rxf_dry_3$
+  EXECUTE $rxf_dry_4$
 -- Access tests for time-limited vault record sharing. Synthetic users only; local throwaway DB.
 -- O = shop A owner, S = shop A staff, O2 = shop B owner, P = patient (joined A and B), P2 = other patient.
 insert into auth.users(id, email) values
@@ -408,9 +553,9 @@ select t.ok('audit log has no record titles', not exists (select 1 from public.a
 
 reset role;
 
-$rxf_dry_3$;
+$rxf_dry_4$;
   -- ===== tests 30_care_listings.sql =====
-  EXECUTE $rxf_dry_4$
+  EXECUTE $rxf_dry_5$
 -- Access tests for the labs/emergency directory. Synthetic users only; local throwaway DB.
 -- E = directory editor, U = ordinary signed-in user (also a shop owner), anon = visitor.
 insert into auth.users(id, email) values
@@ -466,9 +611,9 @@ select t.ok('audit log records create, verify, update and hide', (select count(*
 
 reset role;
 
-$rxf_dry_4$;
+$rxf_dry_5$;
   -- ===== tests 40_patient_module_grants.sql =====
-  EXECUTE $rxf_dry_5$
+  EXECUTE $rxf_dry_6$
 -- Privilege tests: with Supabase default privileges in place, the new objects expose only the intended grants.
 select t.ok('anon cannot execute any signed-in-only patient/directory RPC',
   not exists (select 1 from unnest(array['shop_join_code(uuid)','rotate_shop_join_code(uuid)','join_shop(text,boolean)','leave_shop(uuid)','list_my_shops()',
@@ -501,9 +646,9 @@ select t.ok('signed-in users only have SELECT on the readable new tables (no ins
 
 reset role;
 
-$rxf_dry_5$;
+$rxf_dry_6$;
   -- ===== tests 50_core_grants.sql =====
-  EXECUTE $rxf_dry_6$
+  EXECUTE $rxf_dry_7$
 -- Platform-wide privilege rules (20261030100000_core_grants_hardening). Written as general rules over every
 -- public table and function, so a future migration that reintroduces wide grants fails here too.
 
@@ -564,9 +709,151 @@ reset role;
 
 reset role;
 
-$rxf_dry_6$;
+$rxf_dry_7$;
+  -- ===== tests 60_order_fulfilment.sql =====
+  EXECUTE $rxf_dry_8$
+-- End-to-end chemist <-> distributor flow (issue #11 acceptance): chemist orders 10, distributor confirms 7,
+-- prices it, bills it; chemist receives it. Bill, stock and ledger must all reflect 7. Synthetic data only.
+-- CO = chemist owner, CS = chemist staff, DO = distributor owner, XO = other chemist owner, XD = other distributor.
+insert into auth.users(id, email) values
+  ('00000000-0000-0000-0000-0000000006c1', 'e2e-chem-owner@example.test'),
+  ('00000000-0000-0000-0000-0000000006c2', 'e2e-chem-staff@example.test'),
+  ('00000000-0000-0000-0000-0000000006d1', 'e2e-dist-owner@example.test'),
+  ('00000000-0000-0000-0000-0000000006e1', 'e2e-other-chem@example.test'),
+  ('00000000-0000-0000-0000-0000000006f1', 'e2e-other-dist@example.test');
+insert into public.businesses(id, kind, legal_name) values
+  ('60000000-0000-0000-0000-00000000000c', 'chemist', 'ZZ E2E Chemist'),
+  ('60000000-0000-0000-0000-00000000000d', 'distributor', 'ZZ E2E Distributor'),
+  ('60000000-0000-0000-0000-00000000000e', 'chemist', 'ZZ E2E Other Chemist'),
+  ('60000000-0000-0000-0000-00000000000f', 'distributor', 'ZZ E2E Other Distributor');
+insert into public.business_members(business_id, user_id, role) values
+  ('60000000-0000-0000-0000-00000000000c', '00000000-0000-0000-0000-0000000006c1', 'owner'),
+  ('60000000-0000-0000-0000-00000000000c', '00000000-0000-0000-0000-0000000006c2', 'staff'),
+  ('60000000-0000-0000-0000-00000000000d', '00000000-0000-0000-0000-0000000006d1', 'owner'),
+  ('60000000-0000-0000-0000-00000000000e', '00000000-0000-0000-0000-0000000006e1', 'owner'),
+  ('60000000-0000-0000-0000-00000000000f', '00000000-0000-0000-0000-0000000006f1', 'owner');
+insert into public.distributor_chemist_links(distributor_id, chemist_id, status) values
+  ('60000000-0000-0000-0000-00000000000d', '60000000-0000-0000-0000-00000000000c', 'active');
+insert into storage.buckets(id, name) select 'bill-files', 'bill-files' where not exists (select 1 from storage.buckets where id = 'bill-files');
+
+create temp table e2e(k text primary key, val text);
+grant all on e2e to anon, authenticated;
+
+-- Chemist already stocks 3 strips of Dolo; the order adds to that row.
+select t.as_user('00000000-0000-0000-0000-0000000006c1');
+with n as (insert into public.shop_stock_entries(business_id, product_name, quantity)
+  values ('60000000-0000-0000-0000-00000000000c', 'TEST Dolo 650', 3) returning id)
+insert into e2e select 'dolo', id::text from n;
+
+-- 1. Chemist staff orders 10 Dolo + 4 Azee.
+select t.as_user('00000000-0000-0000-0000-0000000006c2');
+insert into e2e values ('order', public.submit_order('60000000-0000-0000-0000-00000000000c', '60000000-0000-0000-0000-00000000000d',
+  '6e2e0000-0000-0000-0000-000000000001', 'E2E', '[{"product_name":"TEST Dolo 650","qty":10},{"product_name":"TEST Azee 500","qty":4}]'));
+select t.as_user('00000000-0000-0000-0000-0000000006d1');
+insert into e2e select 'i_dolo', id from public.order_items where order_id = (select val::uuid from e2e where k='order') and product_name = 'TEST Dolo 650';
+insert into e2e select 'i_azee', id from public.order_items where order_id = (select val::uuid from e2e where k='order') and product_name = 'TEST Azee 500';
+
+-- 2. Distributor confirms 7 Dolo (short supply) and all 4 Azee.
+select t.ok('distributor confirms 7 of 10: order is part_fulfilled',
+  public.respond_order((select val::uuid from e2e where k='order'), false,
+    jsonb_build_array(jsonb_build_object('id', (select val from e2e where k='i_dolo'), 'confirmed_qty', 7),
+                      jsonb_build_object('id', (select val from e2e where k='i_azee'), 'confirmed_qty', 4))) = 'part_fulfilled');
+
+-- 3. Pricing. Only the distributor; only valid GST slabs; billing waits for prices.
+select t.as_user('00000000-0000-0000-0000-0000000006c1');
+select t.ok('chemist cannot set the rates', t.fails(format($q$select public.set_order_item_rates(%L, '[]')$q$, (select val from e2e where k='order')), 'not_allowed'));
+select t.as_user('00000000-0000-0000-0000-0000000006f1');
+select t.ok('another distributor cannot set the rates', t.fails(format($q$select public.set_order_item_rates(%L, '[]')$q$, (select val from e2e where k='order')), 'not_allowed'));
+select t.ok('another distributor cannot see the totals', t.fails(format('select * from public.order_bill_totals(%L)', (select val from e2e where k='order')), 'not_allowed'));
+select t.as_user('00000000-0000-0000-0000-0000000006d1');
+select t.ok('GST must be a valid slab', t.fails(format($q$select public.set_order_item_rates(%L, %L)$q$, (select val from e2e where k='order'),
+  jsonb_build_array(jsonb_build_object('id', (select val from e2e where k='i_dolo'), 'rate', 25, 'gst_percent', 7)))::text, 'bad_gst'));
+select t.ok('bill refused while a confirmed line has no rate', t.fails(format($q$select public.record_bill_from_order(%L, 'E2E-1', 'x')$q$, (select val from e2e where k='order')), 'lines_not_priced'));
+select public.set_order_item_rates((select val::uuid from e2e where k='order'),
+  jsonb_build_array(jsonb_build_object('id', (select val from e2e where k='i_dolo'), 'rate', 25.50, 'gst_percent', 12, 'batch', 'B7', 'expiry_date', '2028-03-31'),
+                    jsonb_build_object('id', (select val from e2e where k='i_azee'), 'rate', 80, 'gst_percent', 12)));
+-- 7 x 25.50 = 178.50; 4 x 80 = 320.00; subtotal 498.50; GST 12% = 21.42 + 38.40 = 59.82; total 558.32
+select t.ok('totals come from confirmed qty x rate: 498.50 + 59.82 GST = 558.32',
+  (select (subtotal, tax, grand_total, unpriced_lines) = (498.50::numeric, 59.82::numeric, 558.32::numeric, 0)
+   from public.order_bill_totals((select val::uuid from e2e where k='order'))));
+
+-- 4. Bill (file must exist in the distributor's folder for this order, as record_bill already requires).
+insert into storage.objects(bucket_id, name)
+  values ('bill-files', '60000000-0000-0000-0000-00000000000d/' || (select val from e2e where k='order') || '/bill.pdf');
+select t.as_user('00000000-0000-0000-0000-0000000006c1');
+select t.ok('chemist cannot bill', t.fails(format($q$select public.record_bill_from_order(%L, 'E2E-1', %L)$q$, (select val from e2e where k='order'),
+  '60000000-0000-0000-0000-00000000000d/' || (select val from e2e where k='order') || '/bill.pdf'), 'not_allowed'));
+select t.ok('chemist cannot receive before the bill', t.fails(format($q$select public.receive_order(%L, '[]', null)$q$, (select val from e2e where k='order')), 'order_not_billed'));
+select t.as_user('00000000-0000-0000-0000-0000000006d1');
+insert into e2e values ('bill', public.record_bill_from_order((select val::uuid from e2e where k='order'), 'E2E-1',
+  '60000000-0000-0000-0000-00000000000d/' || (select val from e2e where k='order') || '/bill.pdf'));
+select t.ok('bill total equals the computed total (558.32) and the order is billed',
+  (select grand_total = 558.32 and subtotal = 498.50 and tax_total = 59.82 from public.bills where id = (select val::uuid from e2e where k='bill'))
+  and (select status = 'billed' from public.orders where id = (select val::uuid from e2e where k='order')));
+select t.ok('prices cannot change after billing', t.fails(format($q$select public.set_order_item_rates(%L, %L)$q$, (select val from e2e where k='order'),
+  jsonb_build_array(jsonb_build_object('id', (select val from e2e where k='i_dolo'), 'rate', 1)))::text, 'order_not_ready'));
+
+-- 5. Chemist receives: 7 Dolo into the existing row, 4 Azee as a new row needing review.
+select t.as_user('00000000-0000-0000-0000-0000000006e1');
+select t.ok('another chemist cannot receive this order', t.fails(format($q$select public.receive_order(%L, '[]', null)$q$, (select val from e2e where k='order')), 'not_allowed'));
+select t.as_user('00000000-0000-0000-0000-0000000006c2');
+select t.ok('cannot receive more than was confirmed (8 > 7)', t.fails(format($q$select public.receive_order(%L, %L, null)$q$, (select val from e2e where k='order'),
+  jsonb_build_array(jsonb_build_object('item_id', (select val from e2e where k='i_dolo'), 'qty', 8, 'entry_id', (select val from e2e where k='dolo')),
+                    jsonb_build_object('item_id', (select val from e2e where k='i_azee'), 'qty', 4)))::text, 'bad_qty'));
+select t.ok('every confirmed line must be answered', t.fails(format($q$select public.receive_order(%L, %L, null)$q$, (select val from e2e where k='order'),
+  jsonb_build_array(jsonb_build_object('item_id', (select val from e2e where k='i_dolo'), 'qty', 7)))::text, 'missing_items'));
+select t.ok('cannot add the goods to another shop''s stock row', t.fails(format($q$select public.receive_order(%L, %L, null)$q$, (select val from e2e where k='order'),
+  jsonb_build_array(jsonb_build_object('item_id', (select val from e2e where k='i_dolo'), 'qty', 7, 'entry_id', gen_random_uuid()),
+                    jsonb_build_object('item_id', (select val from e2e where k='i_azee'), 'qty', 4)))::text, 'bad_entry'));
+select t.ok('nothing was written by the refused attempts',
+  (select quantity = 3 from public.shop_stock_entries where id = (select val::uuid from e2e where k='dolo'))
+  and t.rows($q$select 1 from public.order_receipts where order_id = (select val::uuid from e2e where k='order')$q$) = 0);
+select t.ok('staff receives the order: 2 lines',
+  public.receive_order((select val::uuid from e2e where k='order'),
+    jsonb_build_array(jsonb_build_object('item_id', (select val from e2e where k='i_dolo'), 'qty', 7, 'entry_id', (select val from e2e where k='dolo')),
+                      jsonb_build_object('item_id', (select val from e2e where k='i_azee'), 'qty', 4)), 'All good') = 2);
+select t.ok('stock reflects 7: existing Dolo row went 3 -> 10',
+  (select quantity = 10 from public.shop_stock_entries where id = (select val::uuid from e2e where k='dolo')));
+select t.ok('new Azee row has 4, batch-less, needs review (never auto-verified)',
+  (select quantity = 4 and review_status = 'needs_review' from public.shop_stock_entries
+   where business_id = '60000000-0000-0000-0000-00000000000c' and product_name = 'TEST Azee 500'));
+select t.ok('stock movement for Dolo is a purchase of 7 at 25.50 against bill E2E-1 from the distributor',
+  (select count(*) = 1 and bool_and(kind = 'purchase' and qty = 7 and rate = 25.50 and invoice_ref = 'E2E-1' and party = 'ZZ E2E Distributor' and qty_after = 10)
+   from public.stock_movements where entry_id = (select val::uuid from e2e where k='dolo')));
+select t.ok('receipt line records 7 for Dolo', (select received_qty = 7 from public.order_receipt_lines where order_item_id = (select val::uuid from e2e where k='i_dolo')));
+select t.ok('cannot receive the same order twice', t.fails(format($q$select public.receive_order(%L, '[]', null)$q$, (select val from e2e where k='order')), 'already_received'));
+select t.ok('receipt rows cannot be written directly', t.fails(format($q$insert into public.order_receipts(order_id, chemist_id, distributor_id, received_by) values (gen_random_uuid(), %L, %L, auth.uid())$q$,
+  '60000000-0000-0000-0000-00000000000c', '60000000-0000-0000-0000-00000000000d'), 'permission denied'));
+
+-- 6. Delivery confirmation is visible to the distributor, not to other shops.
+select t.as_user('00000000-0000-0000-0000-0000000006d1');
+select t.ok('distributor sees the delivery confirmation and received quantities',
+  t.rows($q$select 1 from public.order_receipts$q$) >= 1 and t.rows($q$select 1 from public.order_receipt_lines where received_qty = 7$q$) = 1);
+select t.as_user('00000000-0000-0000-0000-0000000006e1');
+select t.ok('other chemist sees no receipts', t.rows($q$select 1 from public.order_receipts$q$) = 0 and t.rows($q$select 1 from public.order_receipt_lines$q$) = 0);
+
+-- 7. Ledger: billed 558.32, distributor records a 300 payment, outstanding 258.32 for both parties.
+select t.as_user('00000000-0000-0000-0000-0000000006d1');
+select public.record_payment('60000000-0000-0000-0000-00000000000d', '60000000-0000-0000-0000-00000000000c', 300, current_date, 'upi', 'E2E-UPI', null);
+select t.ok('ledger (distributor view): billed 558.32, paid 300, outstanding 258.32',
+  (select (billed, paid, outstanding) = (558.32::numeric, 300::numeric, 258.32::numeric)
+   from public.party_ledger_summary('60000000-0000-0000-0000-00000000000d', '60000000-0000-0000-0000-00000000000c')));
+select t.as_user('00000000-0000-0000-0000-0000000006c2');
+select t.ok('ledger (chemist view) matches', (select outstanding = 258.32 from public.party_ledger_summary('60000000-0000-0000-0000-00000000000d', '60000000-0000-0000-0000-00000000000c')));
+select t.as_user('00000000-0000-0000-0000-0000000006e1');
+select t.ok('outsider cannot read the ledger', t.fails($q$select * from public.party_ledger_summary('60000000-0000-0000-0000-00000000000d', '60000000-0000-0000-0000-00000000000c')$q$, 'not_allowed'));
+select t.as_user(null);
+select t.ok('visitor cannot call fulfilment RPCs', t.fails($q$select * from public.party_ledger_summary(gen_random_uuid(), gen_random_uuid())$q$, 'permission denied')
+  and t.fails($q$select public.receive_order(gen_random_uuid(), '[]', null)$q$, 'permission denied'));
+reset role;
+select t.ok('every step was audited (submit, respond, set_rates, bill, 2 purchases, receive, payment)',
+  (select count(*) >= 8 from public.audit_logs where business_id in ('60000000-0000-0000-0000-00000000000c', '60000000-0000-0000-0000-00000000000d')));
+
+reset role;
+
+$rxf_dry_8$;
   -- ===== summary =====
-  EXECUTE $rxf_dry_7$
+  EXECUTE $rxf_dry_9$
 
 reset role;
 do $s$
@@ -578,6 +865,6 @@ begin
   raise exception 'DRY RUN FINISHED (all changes rolled back): % passed, % failed. Failures: %', p, f, fails;
 end $s$;
 
-$rxf_dry_7$;
+$rxf_dry_9$;
 END
 $rxf_dry$;
