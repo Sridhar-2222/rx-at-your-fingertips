@@ -76,9 +76,12 @@ export async function handle(req: Request, deps: Deps, env: Env): Promise<Respon
   if (!secret) { deps.log("rejected_no_app_secret"); return new Response("not configured", { status: 503 }); }
   const len = Number(req.headers.get("content-length") ?? "0");
   if (len > MAX_BODY) return new Response("too large", { status: 413 });
-  const raw = await req.text();
-  if (raw.length > MAX_BODY) return new Response("too large", { status: 413 });
-  if (!(await verifySignature(raw, req.headers.get("x-hub-signature-256"), secret))) { deps.log("rejected_bad_signature"); return new Response("bad signature", { status: 401 }); }
+  const bytes = new Uint8Array(await req.arrayBuffer());
+  if (bytes.length > MAX_BODY) return new Response("too large", { status: 413 });
+  // Verify the signature on the exact bytes received, before decoding anything.
+  if (!(await verifySignature(bytes, req.headers.get("x-hub-signature-256"), secret))) { deps.log("rejected_bad_signature"); return new Response("bad signature", { status: 401 }); }
+  let raw: string;
+  try { raw = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(bytes); } catch { deps.log("rejected_bad_utf8"); return new Response("bad body", { status: 400 }); }
   let payload: unknown;
   try { payload = JSON.parse(raw); } catch { deps.log("rejected_bad_json"); return new Response("bad json", { status: 400 }); }
   let q: { id: number } | "duplicate";
