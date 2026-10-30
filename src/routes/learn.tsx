@@ -1,7 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { Maximize, Pause, Play } from "lucide-react";
+import { useLowData } from "@/lib/low-data";
+import { Maximize, Pause, Play, Volume2, VolumeX } from "lucide-react";
 import { SiteShell } from "@/components/site-shell";
 import { Loading, LoadFailed } from "@/components/net-status";
 import { BackHome } from "@/components/task-nav";
@@ -48,6 +49,7 @@ function LearnPage() {
         <BackHome />
         <h1 className="text-3xl font-bold text-primary">{t(vUi.title)}</h1>
         <p role="note" className="rounded-xl border-2 border-accent bg-accent/15 p-3 text-sm font-semibold">{t(vUi.intro)}</p>
+        <LowDataSwitch />
         <div role="group" aria-label={t(vUi.category)} className="flex flex-wrap gap-2">
           {["", ...VIDEO_CATEGORIES].map((c) => (
             <button key={c} type="button" aria-pressed={cat === c} onClick={() => setCat(c)}
@@ -82,9 +84,10 @@ function LearnPage() {
   );
 }
 
-function useSignedUrl(path: string) {
+function useSignedUrl(path: string, enabled = true) {
   return useQuery({
     queryKey: ["edu-url", path],
+    enabled,
     staleTime: 50 * 60 * 1000,
     queryFn: async () => {
       const { data, error } = await supabase.storage.from("edu-videos").createSignedUrl(path, 3600);
@@ -96,7 +99,10 @@ function useSignedUrl(path: string) {
 
 export function Player({ v }: { v: VideoRow }) {
   const { t } = useLang();
-  const url = useSignedUrl(v.file_path);
+  const lowData = useLowData()[0];
+  // In low-data mode nothing is downloaded (not even the link) until the user taps play once.
+  const [started, setStarted] = useState(!lowData);
+  const url = useSignedUrl(v.file_path, started);
   const ref = useRef<HTMLVideoElement>(null);
   const box = useRef<HTMLDivElement>(null);
   const [playing, setPlaying] = useState(false);
@@ -104,21 +110,32 @@ export function Player({ v }: { v: VideoRow }) {
   const [dur, setDur] = useState(0);
   const [failed, setFailed] = useState(false);
   const [waiting, setWaiting] = useState(true);
+  const [muted, setMuted] = useState(false);
   useEffect(() => setFailed(false), [url.data]);
-  const toggle = () => { const el = ref.current; if (!el) return; if (el.paused) el.play().catch(() => setFailed(true)); else el.pause(); };
+  const toggle = () => {
+    if (!started) { setStarted(true); return; }
+    const el = ref.current; if (!el) return; if (el.paused) el.play().catch(() => setFailed(true)); else el.pause();
+  };
   const full = () => { const el = box.current; if (!el) return; if (document.fullscreenElement) document.exitFullscreen(); else el.requestFullscreen?.().catch(() => ref.current?.requestFullscreen?.()); };
   return (
     <section aria-label={t({ en: v.title_en, te: v.title_te })} className="space-y-2 rounded-2xl border-2 border-primary bg-card p-3">
       <div ref={box} className="relative overflow-hidden rounded-xl bg-foreground">
-        {url.data && !failed && (
-          <video ref={ref} src={url.data} playsInline preload="metadata" className="aspect-video w-full"
+        {!started && (
+          <button type="button" onClick={toggle} className="grid aspect-video w-full place-items-center gap-2 p-4 text-center text-background">
+            <span className="grid h-16 w-16 place-items-center rounded-full bg-accent text-accent-foreground"><Play className="h-8 w-8" aria-hidden /></span>
+            <span className="font-bold">{t({ en: v.title_en, te: v.title_te })}</span>
+            <span className="text-sm opacity-80">{t(vUi.tapToPlay)}</span>
+          </button>
+        )}
+        {started && url.data && !failed && (
+          <video ref={ref} src={url.data} playsInline preload={lowData ? "none" : "metadata"} autoPlay={lowData} muted={muted} className="aspect-video w-full"
             onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}
             onTimeUpdate={(e) => setTime(e.currentTarget.currentTime)}
             onLoadedMetadata={(e) => { setDur(e.currentTarget.duration); setWaiting(false); }}
             onWaiting={() => setWaiting(true)} onPlaying={() => setWaiting(false)}
             onError={() => setFailed(true)} onClick={toggle} />
         )}
-        {(url.isLoading || (waiting && !failed && url.data)) && <p className="absolute inset-0 grid place-items-center text-background">{t(vUi.loading)}</p>}
+        {started && (url.isLoading || (waiting && !failed && url.data)) && <p className="absolute inset-0 grid place-items-center text-background">{t(vUi.loading)}</p>}
         {(url.error || failed) && <p role="alert" className="grid aspect-video place-items-center p-4 text-center text-background">{t(vUi.playFailed)}</p>}
       </div>
       <div className="flex items-center gap-2">
@@ -130,6 +147,10 @@ export function Player({ v }: { v: VideoRow }) {
           onChange={(e) => { const el = ref.current; if (el) el.currentTime = Number(e.target.value); setTime(Number(e.target.value)); }}
           className="min-w-0 flex-1 accent-primary" />
         <span className="shrink-0 text-sm tabular-nums">{fmtTime(time)} / {fmtTime(dur)}</span>
+        <button type="button" onClick={() => setMuted((m) => !m)} aria-label={t(muted ? vUi.unmute : vUi.mute)} aria-pressed={muted}
+          className="grid h-12 w-12 shrink-0 place-items-center rounded-full border-2 border-primary text-primary">
+          {muted ? <VolumeX className="h-5 w-5" aria-hidden /> : <Volume2 className="h-5 w-5" aria-hidden />}
+        </button>
         <button type="button" onClick={full} aria-label={t(vUi.fullscreen)} className="grid h-12 w-12 shrink-0 place-items-center rounded-full border-2 border-primary text-primary">
           <Maximize className="h-5 w-5" aria-hidden />
         </button>
@@ -222,5 +243,19 @@ function Manage({ userId }: { userId: string }) {
         </>
       )}
     </section>
+  );
+}
+
+function LowDataSwitch() {
+  const { t } = useLang();
+  const [on, set] = useLowData();
+  return (
+    <label className="flex min-h-12 items-center gap-3 rounded-xl border bg-card px-3">
+      <input type="checkbox" className="h-5 w-5 accent-primary" checked={on} onChange={(e) => set(e.target.checked)} />
+      <span className="min-w-0">
+        <span className="block font-semibold">{t(vUi.lowData)}</span>
+        <span className="block text-sm text-muted-foreground">{t(vUi.lowDataNote)}</span>
+      </span>
+    </label>
   );
 }

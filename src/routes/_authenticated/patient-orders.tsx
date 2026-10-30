@@ -1,4 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { WhatsAppShare } from "@/components/whatsapp-share";
+import { patientJoinMessage } from "@/lib/whatsapp-share";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { SiteShell } from "@/components/site-shell";
@@ -106,6 +108,7 @@ function QrCard({ business, name }: { business: string; name: string }) {
           <p className="font-mono text-2xl font-bold tracking-widest">{prettyCode(code.data)}</p>
           <p className="break-all text-xs text-muted-foreground">{url}</p>
           <p className="text-sm print:hidden">{t(psUi.qrHint)}</p>
+          <WhatsAppShare text={patientJoinMessage(name, url)} className="w-full print:hidden" />
           <div className="flex gap-2 print:hidden">
             <Link
               to="/shop-poster"

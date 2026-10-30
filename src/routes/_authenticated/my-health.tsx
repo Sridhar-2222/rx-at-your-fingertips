@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { compressImage, DOCUMENT } from "@/lib/image-compress";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 import { SiteShell } from "@/components/site-shell";
@@ -130,9 +131,10 @@ function Vault() {
       if (!file || !vaultFileOk(file)) throw new Error("file");
       if (!title.trim()) throw new Error("invalid");
       const { data: u } = await supabase.auth.getUser();
-      const ext = (file.name.split(".").pop() || "bin").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 5);
+      const small = await compressImage(file, DOCUMENT);
+      const ext = (small.name.split(".").pop() || "bin").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 5);
       const path = `${u.user!.id}/${crypto.randomUUID()}.${ext}`;
-      const s = await supabase.storage.from("patient-vault").upload(path, file, { contentType: file.type });
+      const s = await supabase.storage.from("patient-vault").upload(path, small, { contentType: small.type });
       if (s.error) throw s.error;
       const { error } = await supabase.from("patient_records").insert({ user_id: u.user!.id, title: title.trim(), kind, record_date: date || null, file_path: path, consent_at: new Date().toISOString() });
       if (error) { await supabase.storage.from("patient-vault").remove([path]); throw error; }

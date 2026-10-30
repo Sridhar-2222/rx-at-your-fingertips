@@ -305,7 +305,7 @@ function DistributorView({ shop }: { shop: Shop }) {
       </section>
       <LedgerSection biz={biz} side="distributor" partners={(links.data ?? []).filter((l) => l.status === "active")} />
       <ReturnsSection biz={biz} side="distributor" partners={(links.data ?? []).filter((l) => l.status === "active")} />
-      <InvitePanel biz={biz} isAdmin={isAdmin} />
+      <InvitePanel biz={biz} isAdmin={isAdmin} bizName={shop.businesses?.legal_name ?? ""} />
       <section className={card} aria-labelledby="chem-h">
         <h2 id="chem-h" className="text-xl font-bold text-primary">{t(orUi.chemists)}</h2>
         <div className="rounded-lg bg-muted p-3">

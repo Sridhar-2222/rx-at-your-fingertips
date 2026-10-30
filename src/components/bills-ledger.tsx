@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { compressImage, DOCUMENT } from "@/lib/image-compress";
 import { useState, type FormEvent } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/lib/i18n";
@@ -47,8 +48,9 @@ export function BillForm({ order, distributor, biz }: { order: string; distribut
   const m = useMutation({
     mutationFn: async () => {
       if (!v.ok || !file) return;
-      const path = billPath(distributor, order, file.type, crypto.randomUUID());
-      const up = await supabase.storage.from("bill-files").upload(path, file, { contentType: file.type });
+      const small = await compressImage(file, DOCUMENT);
+      const path = billPath(distributor, order, small.type, crypto.randomUUID());
+      const up = await supabase.storage.from("bill-files").upload(path, small, { contentType: small.type });
       if (up.error) throw new Error("bad_file");
       const { error } = await supabase.rpc("record_bill", { p_order: order, p_bill_number: v.bill_number, p_subtotal: v.subtotal, p_tax: v.tax, p_file_path: path });
       if (error) throw error;
