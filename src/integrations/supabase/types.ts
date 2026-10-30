@@ -242,10 +242,36 @@ export type Database = {
         Relationships: []
       }
       care_profile_verifications: {
-        Row: { note: string; profile_id: string; stale: boolean; verified_at: string; verified_by: string }
-        Insert: { note: string; profile_id: string; verified_at?: string; verified_by: string }
-        Update: { note?: string; profile_id?: string; verified_at?: string; verified_by?: string }
-        Relationships: []
+        Row: {
+          note: string
+          profile_id: string
+          stale: boolean
+          verified_at: string
+          verified_by: string
+        }
+        Insert: {
+          note: string
+          profile_id: string
+          stale?: boolean
+          verified_at?: string
+          verified_by: string
+        }
+        Update: {
+          note?: string
+          profile_id?: string
+          stale?: boolean
+          verified_at?: string
+          verified_by?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "care_profile_verifications_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: true
+            referencedRelation: "care_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       care_profiles: {
         Row: {
@@ -530,24 +556,6 @@ export type Database = {
         }
         Relationships: []
       }
-      order_receipt_lines: {
-        Row: { entry_id: string; order_id: string; order_item_id: string; received_qty: number }
-        Insert: { entry_id: string; order_id: string; order_item_id: string; received_qty: number }
-        Update: { entry_id?: string; order_id?: string; order_item_id?: string; received_qty?: number }
-        Relationships: [
-          { foreignKeyName: "order_receipt_lines_order_id_fkey"; columns: ["order_id"]; isOneToOne: false; referencedRelation: "order_receipts"; referencedColumns: ["order_id"] },
-          { foreignKeyName: "order_receipt_lines_order_item_id_fkey"; columns: ["order_item_id"]; isOneToOne: false; referencedRelation: "order_items"; referencedColumns: ["id"] },
-          { foreignKeyName: "order_receipt_lines_entry_id_fkey"; columns: ["entry_id"]; isOneToOne: false; referencedRelation: "shop_stock_entries"; referencedColumns: ["id"] },
-        ]
-      }
-      order_receipts: {
-        Row: { chemist_id: string; distributor_id: string; note: string | null; order_id: string; received_at: string; received_by: string }
-        Insert: { chemist_id: string; distributor_id: string; note?: string | null; order_id: string; received_at?: string; received_by: string }
-        Update: { chemist_id?: string; distributor_id?: string; note?: string | null; order_id?: string; received_at?: string; received_by?: string }
-        Relationships: [
-          { foreignKeyName: "order_receipts_order_id_fkey"; columns: ["order_id"]; isOneToOne: true; referencedRelation: "orders"; referencedColumns: ["id"] },
-        ]
-      }
       order_items: {
         Row: {
           batch: string | null
@@ -608,6 +616,98 @@ export type Database = {
             columns: ["stock_id"]
             isOneToOne: false
             referencedRelation: "distributor_stock"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      order_receipt_lines: {
+        Row: {
+          entry_id: string
+          order_id: string
+          order_item_id: string
+          received_qty: number
+        }
+        Insert: {
+          entry_id: string
+          order_id: string
+          order_item_id: string
+          received_qty: number
+        }
+        Update: {
+          entry_id?: string
+          order_id?: string
+          order_item_id?: string
+          received_qty?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "order_receipt_lines_entry_id_fkey"
+            columns: ["entry_id"]
+            isOneToOne: false
+            referencedRelation: "shop_stock_entries"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "order_receipt_lines_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "order_receipts"
+            referencedColumns: ["order_id"]
+          },
+          {
+            foreignKeyName: "order_receipt_lines_order_item_id_fkey"
+            columns: ["order_item_id"]
+            isOneToOne: false
+            referencedRelation: "order_items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      order_receipts: {
+        Row: {
+          chemist_id: string
+          distributor_id: string
+          note: string | null
+          order_id: string
+          received_at: string
+          received_by: string
+        }
+        Insert: {
+          chemist_id: string
+          distributor_id: string
+          note?: string | null
+          order_id: string
+          received_at?: string
+          received_by: string
+        }
+        Update: {
+          chemist_id?: string
+          distributor_id?: string
+          note?: string | null
+          order_id?: string
+          received_at?: string
+          received_by?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "order_receipts_chemist_id_fkey"
+            columns: ["chemist_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "order_receipts_distributor_id_fkey"
+            columns: ["distributor_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "order_receipts_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: true
+            referencedRelation: "orders"
             referencedColumns: ["id"]
           },
         ]
@@ -769,7 +869,15 @@ export type Database = {
           preorder_id?: string
           qty?: number
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "patient_preorder_items_preorder_id_fkey"
+            columns: ["preorder_id"]
+            isOneToOne: false
+            referencedRelation: "patient_preorders"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       patient_preorders: {
         Row: {
@@ -805,7 +913,44 @@ export type Database = {
           status?: string
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "patient_preorders_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      patient_record_share_opens: {
+        Row: {
+          id: number
+          opened_at: string
+          share_id: string
+          viewer_id: string
+        }
+        Insert: {
+          id?: never
+          opened_at?: string
+          share_id: string
+          viewer_id: string
+        }
+        Update: {
+          id?: never
+          opened_at?: string
+          share_id?: string
+          viewer_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "patient_record_share_opens_share_id_fkey"
+            columns: ["share_id"]
+            isOneToOne: false
+            referencedRelation: "patient_record_shares"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       patient_record_shares: {
         Row: {
@@ -841,7 +986,22 @@ export type Database = {
           revoked_at?: string | null
           view_count?: number
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "patient_record_shares_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "patient_record_shares_record_id_fkey"
+            columns: ["record_id"]
+            isOneToOne: false
+            referencedRelation: "patient_records"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       patient_records: {
         Row: {
@@ -901,7 +1061,15 @@ export type Database = {
           status?: string
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "patient_shop_links_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       prescription_lines: {
         Row: {
@@ -1136,7 +1304,15 @@ export type Database = {
           created_at?: string
           created_by?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "shop_join_codes_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: true
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       shop_stock_entries: {
         Row: {
@@ -1371,10 +1547,83 @@ export type Database = {
         ]
       }
       stock_returns: {
-        Row: { batch: string | null; chemist_id: string; created_at: string; created_by: string; credit_amount: number | null; decided_at: string | null; decided_by: string | null; decision_note: string | null; distributor_id: string; entry_id: string; id: string; note: string | null; product_name: string; qty: number; reason: string; status: string }
-        Insert: { batch?: string | null; chemist_id?: string; created_at?: string; created_by?: string; credit_amount?: number | null; decided_at?: string | null; decided_by?: string | null; decision_note?: string | null; distributor_id?: string; entry_id?: string; id?: string; note?: string | null; product_name?: string; qty?: number; reason?: string; status?: string }
-        Update: { batch?: string | null; chemist_id?: string; created_at?: string; created_by?: string; credit_amount?: number | null; decided_at?: string | null; decided_by?: string | null; decision_note?: string | null; distributor_id?: string; entry_id?: string; id?: string; note?: string | null; product_name?: string; qty?: number; reason?: string; status?: string }
-        Relationships: []
+        Row: {
+          batch: string | null
+          chemist_id: string
+          created_at: string
+          created_by: string
+          credit_amount: number | null
+          decided_at: string | null
+          decided_by: string | null
+          decision_note: string | null
+          distributor_id: string
+          entry_id: string
+          id: string
+          note: string | null
+          product_name: string
+          qty: number
+          reason: string
+          status: string
+        }
+        Insert: {
+          batch?: string | null
+          chemist_id: string
+          created_at?: string
+          created_by: string
+          credit_amount?: number | null
+          decided_at?: string | null
+          decided_by?: string | null
+          decision_note?: string | null
+          distributor_id: string
+          entry_id: string
+          id?: string
+          note?: string | null
+          product_name: string
+          qty: number
+          reason: string
+          status?: string
+        }
+        Update: {
+          batch?: string | null
+          chemist_id?: string
+          created_at?: string
+          created_by?: string
+          credit_amount?: number | null
+          decided_at?: string | null
+          decided_by?: string | null
+          decision_note?: string | null
+          distributor_id?: string
+          entry_id?: string
+          id?: string
+          note?: string | null
+          product_name?: string
+          qty?: number
+          reason?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "stock_returns_chemist_id_fkey"
+            columns: ["chemist_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stock_returns_distributor_id_fkey"
+            columns: ["distributor_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stock_returns_entry_id_fkey"
+            columns: ["entry_id"]
+            isOneToOne: false
+            referencedRelation: "shop_stock_entries"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       stock_uploads: {
         Row: {
@@ -1452,6 +1701,51 @@ export type Database = {
           verification_status?: string | null
         }
         Relationships: []
+      }
+      trade_invites: {
+        Row: {
+          code: string
+          created_at: string
+          created_by: string
+          distributor_id: string
+          expires_at: string
+          used_at: string | null
+          used_by: string | null
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          created_by: string
+          distributor_id: string
+          expires_at: string
+          used_at?: string | null
+          used_by?: string | null
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          created_by?: string
+          distributor_id?: string
+          expires_at?: string
+          used_at?: string | null
+          used_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "trade_invites_distributor_id_fkey"
+            columns: ["distributor_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "trade_invites_used_by_fkey"
+            columns: ["used_by"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       wa_contacts: {
         Row: {
@@ -1683,23 +1977,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      list_care_profiles_for_review: {
-        Args: never
-        Returns: { current: boolean; district: string; id: string; kind: string; name: string; note: string | null; phone: string | null; specialty: string | null; town: string; updated_at: string; verified_at: string | null }[]
-      }
-      set_care_profile_verified: { Args: { p_note: string; p_profile: string; p_verified: boolean }; Returns: undefined }
-      accept_trade_invite: { Args: { p_chemist: string; p_code: string }; Returns: string }
-      create_trade_invite: { Args: { p_distributor: string }; Returns: string }
-      decide_return: { Args: { p_accept: boolean; p_credit: number; p_id: string; p_note: string | null }; Returns: string }
-      list_trade_invites: {
-        Args: { p_distributor: string }
-        Returns: { chemist_name: string | null; code: string; created_at: string; expires_at: string; used_at: string | null }[]
-      }
-      send_return: {
-        Args: { p_chemist: string; p_distributor: string; p_entry: string; p_note: string | null; p_qty: number; p_reason: string }
+      accept_trade_invite: {
+        Args: { p_chemist: string; p_code: string }
         Returns: string
       }
-      take_back_return: { Args: { p_id: string }; Returns: number }
       add_business_member: {
         Args: { p_business: string; p_email: string; p_role: string }
         Returns: string
@@ -1707,10 +1988,23 @@ export type Database = {
       am_directory_editor: { Args: never; Returns: boolean }
       can_access_prescription: { Args: { p_rx: string }; Returns: boolean }
       can_publish_videos: { Args: never; Returns: boolean }
-      can_read_shared_vault_object: { Args: { p_name: string }; Returns: boolean }
+      can_read_shared_vault_object: {
+        Args: { p_name: string }
+        Returns: boolean
+      }
       cancel_preorder: { Args: { p_id: string }; Returns: undefined }
       create_my_workspace: {
         Args: { p_kind: string; p_name: string }
+        Returns: string
+      }
+      create_trade_invite: { Args: { p_distributor: string }; Returns: string }
+      decide_return: {
+        Args: {
+          p_accept: boolean
+          p_credit: number
+          p_id: string
+          p_note: string
+        }
         Returns: string
       }
       import_distributor_stock: {
@@ -1728,7 +2022,10 @@ export type Database = {
       }
       is_business_admin: { Args: { p_business: string }; Returns: boolean }
       is_business_member: { Args: { p_business: string }; Returns: boolean }
-      join_shop: { Args: { p_code: string; p_consent: boolean }; Returns: string }
+      join_shop: {
+        Args: { p_code: string; p_consent: boolean }
+        Returns: string
+      }
       leave_shop: { Args: { p_business: string }; Returns: undefined }
       list_business_staff: {
         Args: { p_business: string }
@@ -1740,6 +2037,22 @@ export type Database = {
           user_id: string
         }[]
       }
+      list_care_profiles_for_review: {
+        Args: never
+        Returns: {
+          current: boolean
+          district: string
+          id: string
+          kind: string
+          name: string
+          note: string
+          phone: string
+          specialty: string
+          town: string
+          updated_at: string
+          verified_at: string
+        }[]
+      }
       list_my_preorders: {
         Args: never
         Returns: {
@@ -1747,9 +2060,9 @@ export type Database = {
           created_at: string
           id: string
           items: Json
-          note: string | null
+          note: string
           shop_name: string
-          shop_reply: string | null
+          shop_reply: string
           status: string
           updated_at: string
         }[]
@@ -1761,7 +2074,7 @@ export type Database = {
           created_at: string
           expires_at: string
           id: string
-          last_viewed_at: string | null
+          last_viewed_at: string
           live: boolean
           record_id: string
           shop_name: string
@@ -1783,10 +2096,10 @@ export type Database = {
           created_at: string
           id: string
           items: Json
-          note: string | null
-          patient_name: string | null
-          patient_phone: string | null
-          shop_reply: string | null
+          note: string
+          patient_name: string
+          patient_phone: string
+          shop_reply: string
           status: string
           updated_at: string
         }[]
@@ -1797,10 +2110,20 @@ export type Database = {
           expires_at: string
           kind: string
           patient_name: string
-          record_date: string | null
+          record_date: string
           share_id: string
           title: string
           view_count: number
+        }[]
+      }
+      list_trade_invites: {
+        Args: { p_distributor: string }
+        Returns: {
+          chemist_name: string
+          code: string
+          created_at: string
+          expires_at: string
+          used_at: string
         }[]
       }
       list_trade_links: {
@@ -1815,30 +2138,36 @@ export type Database = {
         }[]
       }
       member_role: { Args: { p_business: string }; Returns: string }
+      new_join_code: { Args: never; Returns: string }
       open_shared_record: { Args: { p_share: string }; Returns: string }
-      preview_join_code: {
-        Args: { p_code: string }
-        Returns: { business_id: string; shop_name: string }[]
-      }
       order_bill_totals: {
         Args: { p_order: string }
-        Returns: { grand_total: number; subtotal: number; tax: number; unpriced_lines: number }[]
+        Returns: {
+          grand_total: number
+          subtotal: number
+          tax: number
+          unpriced_lines: number
+        }[]
       }
       party_ledger_summary: {
         Args: { p_chemist: string; p_distributor: string }
-        Returns: { billed: number; credited: number; outstanding: number; paid: number }[]
+        Returns: {
+          billed: number
+          credited: number
+          outstanding: number
+          paid: number
+        }[]
+      }
+      preview_join_code: {
+        Args: { p_code: string }
+        Returns: {
+          business_id: string
+          shop_name: string
+        }[]
       }
       receive_order: {
-        Args: { p_lines: Json; p_note: string | null; p_order: string }
+        Args: { p_lines: Json; p_note: string; p_order: string }
         Returns: number
-      }
-      record_bill_from_order: {
-        Args: { p_bill_number: string; p_file_path: string; p_order: string }
-        Returns: string
-      }
-      set_order_item_rates: {
-        Args: { p_items: Json; p_order: string }
-        Returns: undefined
       }
       record_bill: {
         Args: {
@@ -1848,6 +2177,10 @@ export type Database = {
           p_subtotal: number
           p_tax: number
         }
+        Returns: string
+      }
+      record_bill_from_order: {
+        Args: { p_bill_number: string; p_file_path: string; p_order: string }
         Returns: string
       }
       record_payment: {
@@ -1901,7 +2234,7 @@ export type Database = {
           p_address: string
           p_district: string
           p_home_collection: boolean
-          p_id: string | null
+          p_id: string
           p_kind: string
           p_name: string
           p_open_24x7: boolean
@@ -1909,6 +2242,17 @@ export type Database = {
           p_services: string
           p_timings: string
           p_town: string
+        }
+        Returns: string
+      }
+      send_return: {
+        Args: {
+          p_chemist: string
+          p_distributor: string
+          p_entry: string
+          p_note: string
+          p_qty: number
+          p_reason: string
         }
         Returns: string
       }
@@ -1923,6 +2267,20 @@ export type Database = {
       set_care_listing_verified: {
         Args: { p_id: string; p_note: string; p_verified: boolean }
         Returns: undefined
+      }
+      set_care_profile_verified: {
+        Args: { p_note: string; p_profile: string; p_verified: boolean }
+        Returns: undefined
+      }
+      set_order_item_rates: {
+        Args: { p_items: Json; p_order: string }
+        Returns: undefined
+      }
+      share_is_live: {
+        Args: {
+          s: Database["public"]["Tables"]["patient_record_shares"]["Row"]
+        }
+        Returns: boolean
       }
       share_record: {
         Args: {
@@ -1953,6 +2311,7 @@ export type Database = {
         }
         Returns: string
       }
+      take_back_return: { Args: { p_id: string }; Returns: number }
     }
     Enums: {
       [_ in never]: never

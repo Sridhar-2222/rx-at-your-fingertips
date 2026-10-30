@@ -272,7 +272,7 @@ function SendReturn({ biz, partners }: { biz: string; partners: Partner[] }) {
         p_entry: f.entry,
         p_qty: Number(f.qty),
         p_reason: f.reason,
-        p_note: f.note.trim() || null,
+        p_note: (f.note.trim() || null) as string,
       });
       if (error) throw error;
     },
@@ -411,7 +411,7 @@ function ReturnRow({
         p_id: r.id,
         p_accept: accept,
         p_credit: (accept ? Number(credit) : null) as number,
-        p_note: note.trim() || null,
+        p_note: (note.trim() || null) as string,
       });
       if (error) throw error;
     },
