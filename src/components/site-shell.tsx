@@ -2,7 +2,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useSession } from "@/hooks/use-session";
-import { authUi } from "@/lib/auth-content";
+import { authUi, pilotDeviceAccessEnabled } from "@/lib/auth-content";
 import type { ReactNode } from "react";
 import { LogOut } from "lucide-react";
 import { ui } from "@/lib/content";
@@ -97,6 +97,15 @@ function AccountButton() {
   const navigate = useNavigate();
   const qc = useQueryClient();
   if (!ready) return null;
+  // Pilot: no Login button and no sign-out (signing out a phone identity would lose its data for good).
+  const pilot = pilotDeviceAccessEnabled(import.meta.env["VITE_PILOT_DEVICE_ACCESS"]);
+  if (pilot)
+    return session ? (
+      <>
+        <ShopInboxBell />
+        <Link to="/pharmacy" className="hidden min-h-11 items-center px-2 text-sm font-semibold underline sm:inline-flex">{t(authUi.myPharmacy)}</Link>
+      </>
+    ) : null;
   if (!session)
     return (
       <Link to="/auth" className="inline-flex min-h-11 items-center whitespace-nowrap rounded-full bg-accent px-4 text-sm font-bold text-accent-foreground">
