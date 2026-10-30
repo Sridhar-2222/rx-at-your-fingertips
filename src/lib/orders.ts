@@ -142,18 +142,26 @@ export function validatePayment(f: { amount: string; paid_on: string; method: st
   if (f.note.trim().length > 300) return { ok: false, field: "note" };
   return { ok: true, amount: a };
 }
-export type LedgerRow = { kind: "bill" | "payment"; date: string; amount: number; label: string };
-/** Balance the chemist owes = bills − payments; rows oldest first with running balance. */
-export function ledger(bills: { issued_at: string; grand_total: number; bill_number: string }[], pays: { paid_on: string; amount: number; method: string }[]) {
+export type LedgerRow = { kind: "bill" | "payment" | "credit"; date: string; amount: number; label: string };
+/** Balance the chemist owes = bills − payments − accepted return credits; rows oldest first with running balance. */
+export function ledger(
+  bills: { issued_at: string; grand_total: number; bill_number: string }[],
+  pays: { paid_on: string; amount: number; method: string }[],
+  credits: { decided_at: string; credit_amount: number; product_name: string }[] = [],
+) {
+  const order = { bill: 0, payment: 1, credit: 2 } as const;
   const rows: LedgerRow[] = [
     ...bills.map((b) => ({ kind: "bill" as const, date: b.issued_at.slice(0, 10), amount: Number(b.grand_total), label: b.bill_number })),
     ...pays.map((p) => ({ kind: "payment" as const, date: p.paid_on, amount: Number(p.amount), label: p.method })),
-  ].sort((a, b) => a.date.localeCompare(b.date) || (a.kind === "bill" ? -1 : 1));
+    ...credits.map((c) => ({ kind: "credit" as const, date: c.decided_at.slice(0, 10), amount: Number(c.credit_amount), label: c.product_name })),
+  ].sort((a, b) => a.date.localeCompare(b.date) || order[a.kind] - order[b.kind]);
   let bal = 0;
   const withBal = rows.map((r) => { bal = Math.round((bal + (r.kind === "bill" ? r.amount : -r.amount)) * 100) / 100; return { ...r, balance: bal }; });
-  const billed = Math.round(bills.reduce((s, b) => s + Number(b.grand_total), 0) * 100) / 100;
-  const paid = Math.round(pays.reduce((s, p) => s + Number(p.amount), 0) * 100) / 100;
-  return { rows: withBal, billed, paid, balance: Math.round((billed - paid) * 100) / 100 };
+  const sum = (xs: number[]) => Math.round(xs.reduce((s, n) => s + n, 0) * 100) / 100;
+  const billed = sum(bills.map((b) => Number(b.grand_total)));
+  const paid = sum(pays.map((p) => Number(p.amount)));
+  const credited = sum(credits.map((c) => Number(c.credit_amount)));
+  return { rows: withBal, billed, paid, credited, balance: Math.round((billed - paid - credited) * 100) / 100 };
 }
 export const inr = (n: number) => "₹" + n.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 export const methodText: Record<PayMethod, T> = {

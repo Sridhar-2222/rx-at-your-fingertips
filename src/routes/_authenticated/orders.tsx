@@ -6,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/lib/i18n";
 import { BillInfo, LedgerSection } from "@/components/bills-ledger";
 import { PriceAndBill, ReceiveOrder, ReceivedInfo, type FulfilItem } from "@/components/order-fulfilment";
+import { AcceptInvite, InvitePanel, ReturnsSection } from "@/components/returns-invites";
 import {
   answerStatus, isShopCode, lineErrText, linkStatusText, orUi, rpcErrText, statusText, validateLines, type Line, type LineErr,
 } from "@/lib/orders";
@@ -168,6 +169,7 @@ function ChemistView({ shop }: { shop: Shop }) {
         </ul>
       </section>
       <LedgerSection biz={biz} side="chemist" partners={active} />
+      <ReturnsSection biz={biz} side="chemist" partners={active} />
       <section className={card} aria-labelledby="dist-h">
         <h2 id="dist-h" className="text-xl font-bold text-primary">{t(orUi.distributors)}</h2>
         {links.data?.length === 0 && <p>{t(orUi.noLinks)}</p>}
@@ -176,6 +178,7 @@ function ChemistView({ shop }: { shop: Shop }) {
             <li key={l.link_id} className="flex items-center justify-between gap-2"><span className="font-semibold">{l.partner_name}</span><Pill s={l.status} map={linkStatusText} /></li>
           ))}
         </ul>
+        <AcceptInvite biz={biz} isAdmin={isAdmin} />
         {isAdmin && (
           <form className="space-y-2" onSubmit={(e) => { e.preventDefault(); setLinkMsg(null); if (!isShopCode(code)) { setLinkMsg(t(orUi.badCode)); return; } linkM.mutate(); }}>
             <label className="block font-semibold" htmlFor="dcode">{t(orUi.addDist)}</label>
@@ -295,6 +298,8 @@ function DistributorView({ shop }: { shop: Shop }) {
         </ul>
       </section>
       <LedgerSection biz={biz} side="distributor" partners={(links.data ?? []).filter((l) => l.status === "active")} />
+      <ReturnsSection biz={biz} side="distributor" partners={(links.data ?? []).filter((l) => l.status === "active")} />
+      <InvitePanel biz={biz} isAdmin={isAdmin} />
       <section className={card} aria-labelledby="chem-h">
         <h2 id="chem-h" className="text-xl font-bold text-primary">{t(orUi.chemists)}</h2>
         <div className="rounded-lg bg-muted p-3">

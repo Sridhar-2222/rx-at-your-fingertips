@@ -299,8 +299,186 @@ END $$;
 REVOKE ALL ON FUNCTION public.prescription_audit() FROM PUBLIC, anon, authenticated;
 
 $rxf_dry_3$;
-  -- ===== tests 10_patient_qr_preorders.sql =====
+  -- ===== migration 20261030130000_invites_returns.sql =====
   EXECUTE $rxf_dry_4$
+-- Distributor invitations and chemist returns with credit (issue #11 distributor workflows). New objects only,
+-- except party_ledger_summary (added by the still-pending 20261030110000), which is recreated to include credits.
+-- Stock changes go through the existing record_stock_movement, so they stay append-only and audited.
+
+-- 1. Invitations: a distributor owner/admin creates a single-use 8-letter code (14 days). A chemist owner/admin who
+--    enters it is linked straight away (the distributor approved in advance by creating the code).
+CREATE TABLE public.trade_invites (
+  code text PRIMARY KEY CHECK (code ~ '^[A-HJ-NP-Z2-9]{8}$'),
+  distributor_id uuid NOT NULL REFERENCES public.businesses(id),
+  created_by uuid NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  expires_at timestamptz NOT NULL,
+  used_by uuid REFERENCES public.businesses(id),
+  used_at timestamptz,
+  CHECK ((used_by IS NULL) = (used_at IS NULL))
+);
+ALTER TABLE public.trade_invites ENABLE ROW LEVEL SECURITY;   -- no policies: RPC only
+REVOKE ALL ON public.trade_invites FROM anon, authenticated;
+
+CREATE OR REPLACE FUNCTION public.create_trade_invite(p_distributor uuid)
+RETURNS text LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+DECLARE c text; n int := 0;
+BEGIN
+  IF NOT public.is_business_admin(p_distributor) THEN RAISE EXCEPTION 'not_allowed'; END IF;
+  IF NOT EXISTS (SELECT 1 FROM public.businesses WHERE id = p_distributor AND kind = 'distributor') THEN RAISE EXCEPTION 'not_distributor'; END IF;
+  IF (SELECT count(*) FROM public.trade_invites WHERE distributor_id = p_distributor AND used_by IS NULL AND expires_at > now()) >= 20 THEN
+    RAISE EXCEPTION 'too_many_invites'; END IF;
+  LOOP
+    c := public.new_join_code(); n := n + 1;
+    EXIT WHEN NOT EXISTS (SELECT 1 FROM public.trade_invites WHERE code = c);
+    IF n > 10 THEN RAISE EXCEPTION 'try_again'; END IF;
+  END LOOP;
+  INSERT INTO public.trade_invites(code, distributor_id, created_by, expires_at) VALUES (c, p_distributor, auth.uid(), now() + interval '14 days');
+  INSERT INTO public.audit_logs(actor_id, business_id, entity_type, entity_id, action, details)
+  VALUES (auth.uid(), p_distributor, 'trade_invite', NULL, 'create', jsonb_build_object('expires_days', 14));
+  RETURN c;
+END $$;
+
+CREATE OR REPLACE FUNCTION public.accept_trade_invite(p_chemist uuid, p_code text)
+RETURNS uuid LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+DECLARE inv record; c text := upper(regexp_replace(coalesce(p_code, ''), '[^A-Za-z0-9]', '', 'g')); lid uuid; st text;
+BEGIN
+  IF NOT public.is_business_admin(p_chemist) THEN RAISE EXCEPTION 'not_allowed'; END IF;
+  IF NOT EXISTS (SELECT 1 FROM public.businesses WHERE id = p_chemist AND kind = 'chemist') THEN RAISE EXCEPTION 'not_chemist'; END IF;
+  SELECT * INTO inv FROM public.trade_invites WHERE code = c FOR UPDATE;
+  IF inv.code IS NULL OR inv.used_by IS NOT NULL OR inv.expires_at <= now() THEN RAISE EXCEPTION 'bad_invite'; END IF;
+  SELECT id, status INTO lid, st FROM public.distributor_chemist_links WHERE distributor_id = inv.distributor_id AND chemist_id = p_chemist FOR UPDATE;
+  IF st = 'active' THEN RAISE EXCEPTION 'already_linked'; END IF;
+  IF lid IS NULL THEN
+    INSERT INTO public.distributor_chemist_links(distributor_id, chemist_id, status) VALUES (inv.distributor_id, p_chemist, 'active') RETURNING id INTO lid;
+  ELSE
+    UPDATE public.distributor_chemist_links SET status = 'active' WHERE id = lid;
+  END IF;
+  UPDATE public.trade_invites SET used_by = p_chemist, used_at = now() WHERE code = c;
+  INSERT INTO public.audit_logs(actor_id, business_id, entity_type, entity_id, action, details) VALUES
+    (auth.uid(), p_chemist, 'trade_link', lid, 'accept_invite', jsonb_build_object('distributor', inv.distributor_id)),
+    (auth.uid(), inv.distributor_id, 'trade_link', lid, 'invite_used', jsonb_build_object('chemist', p_chemist));
+  RETURN lid;
+END $$;
+
+CREATE OR REPLACE FUNCTION public.list_trade_invites(p_distributor uuid)
+RETURNS TABLE(code text, created_at timestamptz, expires_at timestamptz, used_at timestamptz, chemist_name text)
+LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = public AS $$
+BEGIN
+  IF NOT public.is_business_admin(p_distributor) THEN RAISE EXCEPTION 'not_allowed'; END IF;
+  RETURN QUERY SELECT i.code, i.created_at, i.expires_at, i.used_at, b.legal_name
+    FROM public.trade_invites i LEFT JOIN public.businesses b ON b.id = i.used_by
+    WHERE i.distributor_id = p_distributor ORDER BY i.created_at DESC LIMIT 50;
+END $$;
+
+-- 2. Returns: the chemist sends goods back (stock goes down at once), the distributor accepts with a credit
+--    amount or rejects; a rejected return can be taken back into stock by the chemist.
+CREATE TABLE public.stock_returns (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  chemist_id uuid NOT NULL REFERENCES public.businesses(id),
+  distributor_id uuid NOT NULL REFERENCES public.businesses(id),
+  entry_id uuid NOT NULL REFERENCES public.shop_stock_entries(id),
+  product_name text NOT NULL,
+  batch text,
+  qty numeric(12,3) NOT NULL CHECK (qty > 0),
+  reason text NOT NULL CHECK (reason IN ('expired','near_expiry','damaged','wrong_item','other')),
+  note text CHECK (length(note) <= 300),
+  status text NOT NULL DEFAULT 'sent' CHECK (status IN ('sent','accepted','rejected','taken_back')),
+  credit_amount numeric(12,2) CHECK (credit_amount >= 0),
+  decision_note text CHECK (length(decision_note) <= 300),
+  created_by uuid NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  decided_by uuid,
+  decided_at timestamptz,
+  CHECK ((status = 'accepted') = (credit_amount IS NOT NULL))
+);
+CREATE INDEX stock_returns_parties_idx ON public.stock_returns(distributor_id, chemist_id, created_at DESC);
+ALTER TABLE public.stock_returns ENABLE ROW LEVEL SECURITY;
+CREATE POLICY stock_returns_read ON public.stock_returns FOR SELECT TO authenticated
+  USING (public.is_business_member(chemist_id) OR public.is_business_member(distributor_id));
+REVOKE ALL ON public.stock_returns FROM anon, authenticated;
+GRANT SELECT ON public.stock_returns TO authenticated;
+
+CREATE OR REPLACE FUNCTION public.send_return(p_chemist uuid, p_distributor uuid, p_entry uuid, p_qty numeric, p_reason text, p_note text)
+RETURNS uuid LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+DECLARE e record; rid uuid; dname text;
+BEGIN
+  IF NOT public.is_business_member(p_chemist) THEN RAISE EXCEPTION 'not_allowed'; END IF;
+  IF NOT public.is_active_trade_link(p_distributor, p_chemist) THEN RAISE EXCEPTION 'not_linked'; END IF;
+  SELECT id, product_name, batch INTO e FROM public.shop_stock_entries WHERE id = p_entry AND business_id = p_chemist;
+  IF e.id IS NULL THEN RAISE EXCEPTION 'bad_entry'; END IF;
+  IF p_reason NOT IN ('expired','near_expiry','damaged','wrong_item','other') THEN RAISE EXCEPTION 'bad_reason'; END IF;
+  IF p_qty IS NULL OR p_qty <= 0 OR p_qty > 1000000 THEN RAISE EXCEPTION 'bad_qty'; END IF;
+  IF length(coalesce(p_note,'')) > 300 THEN RAISE EXCEPTION 'text_too_long'; END IF;
+  SELECT legal_name INTO dname FROM public.businesses WHERE id = p_distributor;
+  INSERT INTO public.stock_returns(chemist_id, distributor_id, entry_id, product_name, batch, qty, reason, note, created_by)
+  VALUES (p_chemist, p_distributor, e.id, e.product_name, e.batch, p_qty, p_reason, nullif(btrim(coalesce(p_note,'')), ''), auth.uid())
+  RETURNING id INTO rid;
+  -- Refuses (not_enough_stock) if the shop does not hold that many; the whole return is then rolled back.
+  PERFORM public.record_stock_movement(e.id, 'adjust', -p_qty, NULL, 'RETURN', left(dname, 120), current_date);
+  INSERT INTO public.audit_logs(actor_id, business_id, entity_type, entity_id, action, details)
+  VALUES (auth.uid(), p_chemist, 'stock_return', rid, 'send', jsonb_build_object('distributor', p_distributor, 'qty', p_qty, 'reason', p_reason));
+  RETURN rid;
+END $$;
+
+CREATE OR REPLACE FUNCTION public.decide_return(p_id uuid, p_accept boolean, p_credit numeric, p_note text)
+RETURNS text LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+DECLARE r record; newst text;
+BEGIN
+  SELECT * INTO r FROM public.stock_returns WHERE id = p_id FOR UPDATE;
+  IF r.id IS NULL OR NOT public.is_business_member(r.distributor_id) THEN RAISE EXCEPTION 'not_allowed'; END IF;
+  IF r.status <> 'sent' THEN RAISE EXCEPTION 'already_answered'; END IF;
+  IF length(coalesce(p_note,'')) > 300 THEN RAISE EXCEPTION 'text_too_long'; END IF;
+  IF p_accept THEN
+    IF p_credit IS NULL OR p_credit < 0 OR p_credit > 100000000 OR p_credit <> round(p_credit, 2) THEN RAISE EXCEPTION 'bad_amount'; END IF;
+    newst := 'accepted';
+  ELSE newst := 'rejected'; END IF;
+  UPDATE public.stock_returns SET status = newst, credit_amount = CASE WHEN p_accept THEN p_credit END,
+    decision_note = nullif(btrim(coalesce(p_note,'')), ''), decided_by = auth.uid(), decided_at = now() WHERE id = p_id;
+  INSERT INTO public.audit_logs(actor_id, business_id, entity_type, entity_id, action, details)
+  VALUES (auth.uid(), r.distributor_id, 'stock_return', p_id, newst, jsonb_build_object('credit', CASE WHEN p_accept THEN p_credit END));
+  RETURN newst;
+END $$;
+
+CREATE OR REPLACE FUNCTION public.take_back_return(p_id uuid)
+RETURNS numeric LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+DECLARE r record; dname text; q numeric;
+BEGIN
+  SELECT * INTO r FROM public.stock_returns WHERE id = p_id FOR UPDATE;
+  IF r.id IS NULL OR NOT public.is_business_member(r.chemist_id) THEN RAISE EXCEPTION 'not_allowed'; END IF;
+  IF r.status <> 'rejected' THEN RAISE EXCEPTION 'not_rejected'; END IF;
+  SELECT legal_name INTO dname FROM public.businesses WHERE id = r.distributor_id;
+  q := public.record_stock_movement(r.entry_id, 'adjust', r.qty, NULL, 'RETURN-BACK', left(dname, 120), current_date);
+  UPDATE public.stock_returns SET status = 'taken_back' WHERE id = p_id;
+  INSERT INTO public.audit_logs(actor_id, business_id, entity_type, entity_id, action, details)
+  VALUES (auth.uid(), r.chemist_id, 'stock_return', p_id, 'take_back', jsonb_build_object('qty', r.qty));
+  RETURN q;
+END $$;
+
+-- 3. Ledger: accepted return credits reduce what the chemist owes.
+DROP FUNCTION public.party_ledger_summary(uuid, uuid);
+CREATE FUNCTION public.party_ledger_summary(p_distributor uuid, p_chemist uuid)
+RETURNS TABLE(billed numeric, paid numeric, credited numeric, outstanding numeric)
+LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = public AS $$
+BEGIN
+  IF NOT (public.is_business_member(p_distributor) OR public.is_business_member(p_chemist)) THEN RAISE EXCEPTION 'not_allowed'; END IF;
+  RETURN QUERY
+  SELECT b.v, p.v, c.v, b.v - p.v - c.v FROM
+    (SELECT coalesce(sum(grand_total), 0) v FROM public.bills WHERE distributor_id = p_distributor AND chemist_id = p_chemist) b,
+    (SELECT coalesce(sum(amount), 0) v FROM public.party_payments WHERE distributor_id = p_distributor AND chemist_id = p_chemist) p,
+    (SELECT coalesce(sum(credit_amount), 0) v FROM public.stock_returns WHERE distributor_id = p_distributor AND chemist_id = p_chemist AND status = 'accepted') c;
+END $$;
+
+REVOKE EXECUTE ON FUNCTION public.create_trade_invite(uuid), public.accept_trade_invite(uuid, text), public.list_trade_invites(uuid),
+  public.send_return(uuid, uuid, uuid, numeric, text, text), public.decide_return(uuid, boolean, numeric, text),
+  public.take_back_return(uuid), public.party_ledger_summary(uuid, uuid) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.create_trade_invite(uuid), public.accept_trade_invite(uuid, text), public.list_trade_invites(uuid),
+  public.send_return(uuid, uuid, uuid, numeric, text, text), public.decide_return(uuid, boolean, numeric, text),
+  public.take_back_return(uuid), public.party_ledger_summary(uuid, uuid) TO authenticated;
+
+$rxf_dry_4$;
+  -- ===== tests 10_patient_qr_preorders.sql =====
+  EXECUTE $rxf_dry_5$
 -- Access tests for patient QR join + pre-orders. Synthetic users only; runs on a throwaway local DB.
 -- O = chemist A owner, S = chemist A staff, O2 = chemist B owner, DO = distributor owner,
 -- P / P2 = patients.
@@ -439,9 +617,9 @@ select t.ok('audit log contains no medicine names or notes',
 
 reset role;
 
-$rxf_dry_4$;
+$rxf_dry_5$;
   -- ===== tests 20_patient_record_shares.sql =====
-  EXECUTE $rxf_dry_5$
+  EXECUTE $rxf_dry_6$
 -- Access tests for time-limited vault record sharing. Synthetic users only; local throwaway DB.
 -- O = shop A owner, S = shop A staff, O2 = shop B owner, P = patient (joined A and B), P2 = other patient.
 insert into auth.users(id, email) values
@@ -577,9 +755,9 @@ select t.ok('audit log has no record titles', not exists (select 1 from public.a
 
 reset role;
 
-$rxf_dry_5$;
+$rxf_dry_6$;
   -- ===== tests 30_care_listings.sql =====
-  EXECUTE $rxf_dry_6$
+  EXECUTE $rxf_dry_7$
 -- Access tests for the labs/emergency directory. Synthetic users only; local throwaway DB.
 -- E = directory editor, U = ordinary signed-in user (also a shop owner), anon = visitor.
 insert into auth.users(id, email) values
@@ -635,9 +813,9 @@ select t.ok('audit log records create, verify, update and hide', (select count(*
 
 reset role;
 
-$rxf_dry_6$;
+$rxf_dry_7$;
   -- ===== tests 40_patient_module_grants.sql =====
-  EXECUTE $rxf_dry_7$
+  EXECUTE $rxf_dry_8$
 -- Privilege tests: with Supabase default privileges in place, the new objects expose only the intended grants.
 select t.ok('anon cannot execute any signed-in-only patient/directory RPC',
   not exists (select 1 from unnest(array['shop_join_code(uuid)','rotate_shop_join_code(uuid)','join_shop(text,boolean)','leave_shop(uuid)','list_my_shops()',
@@ -670,9 +848,9 @@ select t.ok('signed-in users only have SELECT on the readable new tables (no ins
 
 reset role;
 
-$rxf_dry_7$;
+$rxf_dry_8$;
   -- ===== tests 50_core_grants.sql =====
-  EXECUTE $rxf_dry_8$
+  EXECUTE $rxf_dry_9$
 -- Platform-wide privilege rules (20261030100000_core_grants_hardening). Written as general rules over every
 -- public table and function, so a future migration that reintroduces wide grants fails here too.
 
@@ -733,9 +911,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_8$;
+$rxf_dry_9$;
   -- ===== tests 60_order_fulfilment.sql =====
-  EXECUTE $rxf_dry_9$
+  EXECUTE $rxf_dry_10$
 -- End-to-end chemist <-> distributor flow (issue #11 acceptance): chemist orders 10, distributor confirms 7,
 -- prices it, bills it; chemist receives it. Bill, stock and ledger must all reflect 7. Synthetic data only.
 -- CO = chemist owner, CS = chemist staff, DO = distributor owner, XO = other chemist owner, XD = other distributor.
@@ -875,9 +1053,9 @@ select t.ok('every step was audited (submit, respond, set_rates, bill, 2 purchas
 
 reset role;
 
-$rxf_dry_9$;
+$rxf_dry_10$;
   -- ===== tests 70_prescriptions.sql =====
-  EXECUTE $rxf_dry_10$
+  EXECUTE $rxf_dry_11$
 -- Prescription reading access and safety rules (existing tables from 20261028172216). Synthetic data only.
 -- PA = patient A, PB = patient B, SO = shop owner, SS = shop staff, XO = other shop owner.
 insert into auth.users(id, email) values
@@ -948,9 +1126,110 @@ select t.ok('audit rows for prescription lines hold no medicine text',
 
 reset role;
 
-$rxf_dry_10$;
+$rxf_dry_11$;
+  -- ===== tests 80_invites_returns.sql =====
+  EXECUTE $rxf_dry_12$
+-- Distributor invitations and chemist returns (20261030130000). Synthetic data only.
+-- DO = distributor owner, DS = distributor staff, CO = chemist owner, CS = chemist staff, XO = other chemist owner.
+insert into auth.users(id, email) values
+  ('00000000-0000-0000-0000-0000000008d1', 'inv-dist-owner@example.test'),
+  ('00000000-0000-0000-0000-0000000008d2', 'inv-dist-staff@example.test'),
+  ('00000000-0000-0000-0000-0000000008c1', 'inv-chem-owner@example.test'),
+  ('00000000-0000-0000-0000-0000000008c2', 'inv-chem-staff@example.test'),
+  ('00000000-0000-0000-0000-0000000008e1', 'inv-other-owner@example.test');
+insert into public.businesses(id, kind, legal_name) values
+  ('80000000-0000-0000-0000-00000000000d', 'distributor', 'ZZ Inv Distributor'),
+  ('80000000-0000-0000-0000-00000000000c', 'chemist', 'ZZ Inv Chemist'),
+  ('80000000-0000-0000-0000-00000000000e', 'chemist', 'ZZ Inv Other Chemist');
+insert into public.business_members(business_id, user_id, role) values
+  ('80000000-0000-0000-0000-00000000000d', '00000000-0000-0000-0000-0000000008d1', 'owner'),
+  ('80000000-0000-0000-0000-00000000000d', '00000000-0000-0000-0000-0000000008d2', 'staff'),
+  ('80000000-0000-0000-0000-00000000000c', '00000000-0000-0000-0000-0000000008c1', 'owner'),
+  ('80000000-0000-0000-0000-00000000000c', '00000000-0000-0000-0000-0000000008c2', 'staff'),
+  ('80000000-0000-0000-0000-00000000000e', '00000000-0000-0000-0000-0000000008e1', 'owner');
+create temp table iv(k text primary key, val text);
+grant all on iv to anon, authenticated;
+
+-- Invitations
+select t.as_user('00000000-0000-0000-0000-0000000008d2');
+select t.ok('distributor staff cannot create invites', t.fails($q$select public.create_trade_invite('80000000-0000-0000-0000-00000000000d')$q$, 'not_allowed'));
+select t.as_user('00000000-0000-0000-0000-0000000008c1');
+select t.ok('a chemist cannot create distributor invites', t.fails($q$select public.create_trade_invite('80000000-0000-0000-0000-00000000000c')$q$, 'not_distributor'));
+select t.as_user('00000000-0000-0000-0000-0000000008d1');
+insert into iv values ('code', public.create_trade_invite('80000000-0000-0000-0000-00000000000d'));
+select t.ok('owner gets an 8-letter invite code valid 14 days', (select val ~ '^[A-HJ-NP-Z2-9]{8}$' from iv where k = 'code')
+  and (select count(*) = 1 from public.list_trade_invites('80000000-0000-0000-0000-00000000000d') where used_at is null and expires_at > now() + interval '13 days'));
+select t.ok('invites table is not readable directly', t.fails($q$select 1 from public.trade_invites$q$));
+select t.as_user('00000000-0000-0000-0000-0000000008c2');
+select t.ok('chemist staff cannot accept an invite', t.fails(format($q$select public.accept_trade_invite('80000000-0000-0000-0000-00000000000c', %L)$q$, (select val from iv where k='code')), 'not_allowed'));
+select t.as_user('00000000-0000-0000-0000-0000000008c1');
+select t.ok('wrong code refused', t.fails($q$select public.accept_trade_invite('80000000-0000-0000-0000-00000000000c', 'ZZZZZZZZ')$q$, 'bad_invite'));
+select t.ok('chemist owner accepts an invite typed with a dash and in lowercase',
+  public.accept_trade_invite('80000000-0000-0000-0000-00000000000c', lower(substr((select val from iv where k='code'), 1, 4) || '-' || substr((select val from iv where k='code'), 5))) is not null);
+select t.ok('the link is active straight away', public.is_active_trade_link('80000000-0000-0000-0000-00000000000d', '80000000-0000-0000-0000-00000000000c'));
+select t.as_user('00000000-0000-0000-0000-0000000008e1');
+select t.ok('a used invite cannot be used again by another shop', t.fails(format($q$select public.accept_trade_invite('80000000-0000-0000-0000-00000000000e', %L)$q$, (select val from iv where k='code')), 'bad_invite'));
+select t.as_user('00000000-0000-0000-0000-0000000008d1');
+select t.ok('distributor sees who used the invite', (select chemist_name = 'ZZ Inv Chemist' and used_at is not null from public.list_trade_invites('80000000-0000-0000-0000-00000000000d')));
+insert into iv values ('code2', public.create_trade_invite('80000000-0000-0000-0000-00000000000d'));
+reset role;
+update public.trade_invites set expires_at = now() - interval '1 minute' where code = (select val from iv where k='code2');
+select t.as_user('00000000-0000-0000-0000-0000000008e1');
+select t.ok('an expired invite is refused', t.fails(format($q$select public.accept_trade_invite('80000000-0000-0000-0000-00000000000e', %L)$q$, (select val from iv where k='code2')), 'bad_invite'));
+select t.as_user('00000000-0000-0000-0000-0000000008e1');
+select t.ok('other chemist cannot list the distributor''s invites', t.fails($q$select * from public.list_trade_invites('80000000-0000-0000-0000-00000000000d')$q$, 'not_allowed'));
+
+-- Returns
+select t.as_user('00000000-0000-0000-0000-0000000008c2');
+with n as (insert into public.shop_stock_entries(business_id, product_name, batch, quantity) values ('80000000-0000-0000-0000-00000000000c', 'TEST Expired Syrup', 'EX1', 6) returning id)
+insert into iv select 'entry', id::text from n;
+select t.ok('cannot return more than the shop holds; nothing is written', t.fails(format($q$select public.send_return('80000000-0000-0000-0000-00000000000c', '80000000-0000-0000-0000-00000000000d', %L, 7, 'expired', null)$q$, (select val from iv where k='entry')), 'not_enough_stock')
+  and t.rows($q$select 1 from public.stock_returns where product_name = 'TEST Expired Syrup'$q$) = 0);
+select t.ok('unknown reason refused', t.fails(format($q$select public.send_return('80000000-0000-0000-0000-00000000000c', '80000000-0000-0000-0000-00000000000d', %L, 1, 'because', null)$q$, (select val from iv where k='entry')), 'bad_reason'));
+select t.ok('cannot return to a distributor you are not linked to', t.fails(format($q$select public.send_return('80000000-0000-0000-0000-00000000000c', '80000000-0000-0000-0000-00000000000e', %L, 1, 'expired', null)$q$, (select val from iv where k='entry')), 'not_linked'));
+insert into iv values ('r1', public.send_return('80000000-0000-0000-0000-00000000000c', '80000000-0000-0000-0000-00000000000d', (select val::uuid from iv where k='entry'), 4, 'expired', 'Exp Sep'));
+select t.ok('stock drops 6 -> 2 when the return is sent, as an adjust movement marked RETURN',
+  (select quantity = 2 from public.shop_stock_entries where id = (select val::uuid from iv where k='entry'))
+  and (select count(*) = 1 from public.stock_movements where entry_id = (select val::uuid from iv where k='entry') and kind = 'adjust' and qty = -4 and invoice_ref = 'RETURN' and party = 'ZZ Inv Distributor'));
+insert into iv values ('r2', public.send_return('80000000-0000-0000-0000-00000000000c', '80000000-0000-0000-0000-00000000000d', (select val::uuid from iv where k='entry'), 2, 'damaged', null));
+select t.ok('chemist cannot decide its own return', t.fails(format($q$select public.decide_return(%L, true, 10, null)$q$, (select val from iv where k='r1')), 'not_allowed'));
+select t.ok('chemist cannot take back a return that was not rejected', t.fails(format($q$select public.take_back_return(%L)$q$, (select val from iv where k='r1')), 'not_rejected'));
+select t.ok('returns cannot be written directly', t.fails($q$update public.stock_returns set status = 'accepted', credit_amount = 1$q$, 'permission denied'));
+select t.as_user('00000000-0000-0000-0000-0000000008e1');
+select t.ok('other chemist sees no returns', t.rows($q$select 1 from public.stock_returns$q$) = 0);
+select t.as_user('00000000-0000-0000-0000-0000000008d2');
+select t.ok('credit must be a valid amount', t.fails(format($q$select public.decide_return(%L, true, -5, null)$q$, (select val from iv where k='r1')), 'bad_amount'));
+select t.ok('distributor staff accepts return 1 with a 120.00 credit', public.decide_return((select val::uuid from iv where k='r1'), true, 120, 'Credit note CN-1') = 'accepted');
+select t.ok('distributor rejects return 2', public.decide_return((select val::uuid from iv where k='r2'), false, null, 'Not ours') = 'rejected');
+select t.ok('a decided return cannot be decided again', t.fails(format($q$select public.decide_return(%L, false, null, null)$q$, (select val from iv where k='r1')), 'already_answered'));
+select t.as_user('00000000-0000-0000-0000-0000000008c1');
+select t.ok('chemist takes back the rejected return: stock 0 -> 2', public.take_back_return((select val::uuid from iv where k='r2')) = 2);
+select t.ok('the return is marked taken back', (select status = 'taken_back' from public.stock_returns where id = (select val::uuid from iv where k='r2')));
+select t.ok('cannot take it back twice', t.fails(format($q$select public.take_back_return(%L)$q$, (select val from iv where k='r2')), 'not_rejected'));
+
+-- Ledger: bill 500 (recorded directly as the server would), payment 200, credit 120 -> outstanding 180.
+reset role;
+insert into public.orders(id, chemist_id, distributor_id, status, client_request_id) values
+  ('8e000000-0000-0000-0000-000000000001', '80000000-0000-0000-0000-00000000000c', '80000000-0000-0000-0000-00000000000d', 'billed', gen_random_uuid());
+insert into public.bills(order_id, distributor_id, chemist_id, bill_number, subtotal, tax_total, grand_total, issued_by)
+  values ('8e000000-0000-0000-0000-000000000001', '80000000-0000-0000-0000-00000000000d', '80000000-0000-0000-0000-00000000000c', 'INV-B1', 500, 0, 500, '00000000-0000-0000-0000-0000000008d1');
+select t.as_user('00000000-0000-0000-0000-0000000008d1');
+select public.record_payment('80000000-0000-0000-0000-00000000000d', '80000000-0000-0000-0000-00000000000c', 200, current_date, 'cash', null, null);
+select t.ok('ledger: billed 500, paid 200, credited 120, outstanding 180',
+  (select (billed, paid, credited, outstanding) = (500::numeric, 200::numeric, 120::numeric, 180::numeric)
+   from public.party_ledger_summary('80000000-0000-0000-0000-00000000000d', '80000000-0000-0000-0000-00000000000c')));
+select t.as_user(null);
+select t.ok('visitors cannot call invite or return RPCs', t.fails($q$select public.create_trade_invite(gen_random_uuid())$q$, 'permission denied')
+  and t.fails($q$select public.send_return(gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), 1, 'expired', null)$q$, 'permission denied'));
+reset role;
+select t.ok('every invite and return step was audited',
+  (select count(*) >= 8 from public.audit_logs where entity_type in ('trade_invite','trade_link','stock_return') and business_id in ('80000000-0000-0000-0000-00000000000c','80000000-0000-0000-0000-00000000000d')));
+
+reset role;
+
+$rxf_dry_12$;
   -- ===== summary =====
-  EXECUTE $rxf_dry_11$
+  EXECUTE $rxf_dry_13$
 
 reset role;
 do $s$
@@ -962,6 +1241,6 @@ begin
   raise exception 'DRY RUN FINISHED (all changes rolled back): % passed, % failed. Failures: %', p, f, fails;
 end $s$;
 
-$rxf_dry_11$;
+$rxf_dry_13$;
 END
 $rxf_dry$;

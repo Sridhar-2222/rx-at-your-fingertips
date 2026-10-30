@@ -1364,6 +1364,12 @@ export type Database = {
           },
         ]
       }
+      stock_returns: {
+        Row: { batch: string | null; chemist_id: string; created_at: string; created_by: string; credit_amount: number | null; decided_at: string | null; decided_by: string | null; decision_note: string | null; distributor_id: string; entry_id: string; id: string; note: string | null; product_name: string; qty: number; reason: string; status: string }
+        Insert: { batch?: string | null; chemist_id?: string; created_at?: string; created_by?: string; credit_amount?: number | null; decided_at?: string | null; decided_by?: string | null; decision_note?: string | null; distributor_id?: string; entry_id?: string; id?: string; note?: string | null; product_name?: string; qty?: number; reason?: string; status?: string }
+        Update: { batch?: string | null; chemist_id?: string; created_at?: string; created_by?: string; credit_amount?: number | null; decided_at?: string | null; decided_by?: string | null; decision_note?: string | null; distributor_id?: string; entry_id?: string; id?: string; note?: string | null; product_name?: string; qty?: number; reason?: string; status?: string }
+        Relationships: []
+      }
       stock_uploads: {
         Row: {
           distributor_id: string
@@ -1671,6 +1677,18 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      accept_trade_invite: { Args: { p_chemist: string; p_code: string }; Returns: string }
+      create_trade_invite: { Args: { p_distributor: string }; Returns: string }
+      decide_return: { Args: { p_accept: boolean; p_credit: number; p_id: string; p_note: string | null }; Returns: string }
+      list_trade_invites: {
+        Args: { p_distributor: string }
+        Returns: { chemist_name: string | null; code: string; created_at: string; expires_at: string; used_at: string | null }[]
+      }
+      send_return: {
+        Args: { p_chemist: string; p_distributor: string; p_entry: string; p_note: string | null; p_qty: number; p_reason: string }
+        Returns: string
+      }
+      take_back_return: { Args: { p_id: string }; Returns: number }
       add_business_member: {
         Args: { p_business: string; p_email: string; p_role: string }
         Returns: string
@@ -1797,7 +1815,7 @@ export type Database = {
       }
       party_ledger_summary: {
         Args: { p_chemist: string; p_distributor: string }
-        Returns: { billed: number; outstanding: number; paid: number }[]
+        Returns: { billed: number; credited: number; outstanding: number; paid: number }[]
       }
       receive_order: {
         Args: { p_lines: Json; p_note: string | null; p_order: string }
