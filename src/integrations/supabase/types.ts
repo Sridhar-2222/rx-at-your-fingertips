@@ -333,6 +333,56 @@ export type Database = {
         }
         Relationships: []
       }
+      chemist_capture_drafts: {
+        Row: {
+          business_id: string
+          consent_at: string
+          created_at: string
+          created_by: string
+          details: Json
+          id: string
+          operation: string
+          photos: Json
+          recorded_at: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          business_id: string
+          consent_at?: string
+          created_at?: string
+          created_by?: string
+          details?: Json
+          id: string
+          operation: string
+          photos?: Json
+          recorded_at?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          business_id?: string
+          consent_at?: string
+          created_at?: string
+          created_by?: string
+          details?: Json
+          id?: string
+          operation?: string
+          photos?: Json
+          recorded_at?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chemist_capture_drafts_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       directory_editors: {
         Row: {
           added_at: string
@@ -1070,6 +1120,60 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      pilot_access_codes: {
+        Row: {
+          account_type: string
+          active: boolean
+          code: string
+          created_at: string
+          label: string
+          last_used_at: string | null
+          user_id: string | null
+          workspace_kind: string | null
+          workspace_name: string | null
+        }
+        Insert: {
+          account_type: string
+          active?: boolean
+          code: string
+          created_at?: string
+          label: string
+          last_used_at?: string | null
+          user_id?: string | null
+          workspace_kind?: string | null
+          workspace_name?: string | null
+        }
+        Update: {
+          account_type?: string
+          active?: boolean
+          code?: string
+          created_at?: string
+          label?: string
+          last_used_at?: string | null
+          user_id?: string | null
+          workspace_kind?: string | null
+          workspace_name?: string | null
+        }
+        Relationships: []
+      }
+      pilot_code_attempts: {
+        Row: {
+          at: string
+          id: number
+          ip: string
+        }
+        Insert: {
+          at?: string
+          id?: number
+          ip: string
+        }
+        Update: {
+          at?: string
+          id?: number
+          ip?: string
+        }
+        Relationships: []
       }
       prescription_lines: {
         Row: {
@@ -1986,6 +2090,7 @@ export type Database = {
         Returns: string
       }
       am_directory_editor: { Args: never; Returns: boolean }
+      can_access_chemist_capture: { Args: { p_path: string }; Returns: boolean }
       can_access_prescription: { Args: { p_rx: string }; Returns: boolean }
       can_publish_videos: { Args: never; Returns: boolean }
       can_read_shared_vault_object: {
@@ -1993,6 +2098,10 @@ export type Database = {
         Returns: boolean
       }
       cancel_preorder: { Args: { p_id: string }; Returns: undefined }
+      confirm_chemist_capture: {
+        Args: { p_details: Json; p_id: string; p_verified: boolean }
+        Returns: string
+      }
       create_my_workspace: {
         Args: { p_kind: string; p_name: string }
         Returns: string
@@ -2242,6 +2351,16 @@ export type Database = {
           p_services: string
           p_timings: string
           p_town: string
+        }
+        Returns: string
+      }
+      save_chemist_capture: {
+        Args: {
+          p_business: string
+          p_details: Json
+          p_id: string
+          p_operation: string
+          p_photos: Json
         }
         Returns: string
       }
