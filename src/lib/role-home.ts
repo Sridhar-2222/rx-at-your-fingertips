@@ -7,6 +7,9 @@ export type TaskPath =
   | "/shop-stock"
   | "/stock-moves"
   | "/stock-review"
+  | "/purchase-invoice"
+  | "/sales-bill"
+  | "/stock-records"
   | "/shortages"
   | "/orders"
   | "/stock-import"
@@ -55,11 +58,23 @@ const T_ = {
   ),
   stock: task(
     "/shop-stock",
-    p("Shop stock", "షాప్ స్టాక్"),
-    p(
-      "Add medicines with photos, expiry list, weekly count",
-      "ఫోటోలతో మందులు చేర్చండి, గడువు జాబితా, వారపు లెక్క",
-    ),
+    p("Product photos", "ఉత్పత్తి ఫోటోలు"),
+    p("Front/back label photos, then product, batch, expiry, MRP", "ముందు/వెనుక లేబుల్ ఫోటోలు, తర్వాత ఉత్పత్తి, బ్యాచ్, గడువు, MRP"),
+  ),
+  purchaseBill: task(
+    "/purchase-invoice",
+    p("Purchase invoice", "కొనుగోలు ఇన్వాయిస్"),
+    p("Bill photos, then supplier, invoice and items", "బిల్లు ఫోటోలు, తర్వాత సరఫరాదారు, ఇన్వాయిస్, వస్తువులు"),
+  ),
+  salesBill: task(
+    "/sales-bill",
+    p("Handwritten sales bill", "చేతిరాత అమ్మకాల బిల్లు"),
+    p("Bill photos, then items and quantities sold", "బిల్లు ఫోటోలు, తర్వాత అమ్మిన వస్తువులు, పరిమాణాలు"),
+  ),
+  records: task(
+    "/stock-records",
+    p("Stock records & expiry", "స్టాక్ రికార్డులు & గడువు"),
+    p("Find stock, expiry list, weekly shelf count", "స్టాక్ వెతకండి, గడువు జాబితా, వారపు షెల్ఫ్ లెక్క"),
   ),
   moves: task(
     "/stock-moves",
@@ -151,7 +166,7 @@ const T_ = {
 export type HomeKind = "chemist" | "distributor" | "hospital" | "clinic" | "patient";
 
 const TASKS: Record<HomeKind, Task[]> = {
-  chemist: [T_.stock, T_.review, T_.moves, T_.short, T_.ordersChem, T_.patientOrders, T_.rx, T_.learn],
+  chemist: [T_.stock, T_.purchaseBill, T_.salesBill, T_.records, T_.review, T_.moves, T_.short, T_.ordersChem, T_.patientOrders, T_.rx, T_.learn],
   distributor: [T_.ordersDist, T_.import, T_.learn],
   hospital: [T_.hospProfile, T_.dir, T_.learn],
   clinic: [T_.docProfile, T_.dir, T_.learn],

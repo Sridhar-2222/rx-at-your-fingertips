@@ -23,7 +23,7 @@ export function ChemistCaptureWorkspace({kind}:{kind:CaptureKind}) {
  {shops.isLoading?<Loading/>:shops.error?<LoadFailed onRetry={()=>shops.refetch()}/>:!biz||!session?<NotMember message={{en:'No chemist shop on this session.',te:'ఈ సెషన్‌లో కెమిస్ట్ షాప్ లేదు.'}}/>:<><ShopPicker list={list} value={biz} onChange={setPicked}/><Flow key={`${session.user.id}:${biz}:${kind}`} kind={kind} biz={biz} user={session.user.id}/></>}
  </main></SiteShell>;
 }
-function Preview({file,path,name,type}:{file?:File;path?:string;name:string;type:string}) {
+function Preview({file,path,name,type}:{file?:File|undefined;path?:string|undefined;name:string;type:string}) {
  const [url,setUrl]=useState<string>();const [failed,setFailed]=useState(false);
  useEffect(()=>{let active=true;let local:string|undefined;setFailed(false);setUrl(undefined);
  if(file){local=URL.createObjectURL(file);setUrl(local);}else if(path){supabase.storage.from('chemist-captures').createSignedUrl(path,300).then(({data,error})=>{if(active){setFailed(!!error);setUrl(data?.signedUrl);}});}
@@ -31,7 +31,7 @@ function Preview({file,path,name,type}:{file?:File;path?:string;name:string;type
  return <>{failed?<p role="alert">{name}: unavailable</p>:url?<a href={url} target="_blank" rel="noreferrer" className="block">{type==='application/pdf'?<span className="flex h-40 items-center justify-center gap-2 border bg-muted"><FileImage/>{name}</span>:<img src={url} alt={name} className="h-48 w-full rounded-lg border object-contain"/>}</a>:<Loading/>}</>;
 }
 function Flow({kind,biz,user}:{kind:CaptureKind;biz:string;user:string}) {
- const {t}=useLang();const [id,setId]=useState(()=>crypto.randomUUID());const [step,setStep]=useState<CaptureStep>('photos');
+ const {t}=useLang();const [id,setId]=useState<string>(()=>crypto.randomUUID());const [step,setStep]=useState<CaptureStep>('photos');
  const [local,setLocal]=useState<LocalPhoto[]>([]);const [photos,setPhotos]=useState<CapturePhoto[]>([]);const [d,setD]=useState(blankDetails);const [consent,setConsent]=useState(false);const [verified,setVerified]=useState(false);const [recorded,setRecorded]=useState(false);
  const [busy,setBusy]=useState(false);const busyRef=useRef(false);const [status,setStatus]=useState('');const [error,setError]=useState('');const [savedNote,setSavedNote]=useState('');
  const drafts=useQuery({queryKey:['capture-drafts',biz,kind,user],enabled:step==='history',queryFn:async()=>{const {data,error}=await supabase.from('chemist_capture_drafts').select('*').eq('business_id',biz).eq('operation',kind).eq('created_by',user).order('updated_at',{ascending:false}).limit(100);if(error)throw error;return data as unknown as Draft[];}});
