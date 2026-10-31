@@ -36,3 +36,56 @@ export const captureUi={
  saveDetails:p('Save details draft','వివరాల డ్రాఫ్ట్ సేవ్ చేయండి'),detailSaved:p('Details draft saved; stock unchanged.','వివరాల డ్రాఫ్ట్ సేవ్ అయింది; స్టాక్ మారలేదు.'),
  newLine:p('Add line','వరుస చేర్చండి'),existing:p('Stock item','స్టాక్ వస్తువు'),newItem:p('New product (purchase only)','కొత్త ఉత్పత్తి (కొనుగోలు మాత్రమే)'),name:p('Product name','ఉత్పత్తి పేరు'),pack:p('Pack','ప్యాక్'),batch:p('Batch','బ్యాచ్'),expiry:p('Expiry','గడువు'),mrp:p('MRP','ఎంఆర్‌పి'),quantity:p('Quantity','పరిమాణం'),bin:p('Bin','బిన్'),supplier:p('Supplier','సరఫరాదారు'),invoice:p('Invoice number','ఇన్వాయిస్ సంఖ్య'),date:p('Date','తేదీ'),rate:p('Rate','ధర'),original:p('Original photo','అసలు ఫోటో'),savedOnly:p('Photos saved. Stock unchanged. Details need review.','ఫోటోలు సేవ్ అయ్యాయి. స్టాక్ మారలేదు. వివరాలు తనిఖీ చేయాలి.'),
 };
+
+// ---------- Photo reading (suggestions only) ----------
+type Num = number | string | null | undefined;
+type ReadLine = { product_name?: string | null; pack?: string | null; batch?: string | null; expiry_date?: string | null; mrp?: Num; quantity?: Num; rate?: Num };
+export type ReadFields = {
+  product_name?: string | null; strength?: string | null; pack?: string | null; batch?: string | null; expiry_date?: string | null; mrp?: Num;
+  supplier?: string | null; invoice?: string | null; date?: string | null; lines?: ReadLine[]; unclear?: string[];
+};
+const str = (v: unknown) => (v == null ? '' : String(v).trim());
+const num = (v: Num) => { const n = Number(String(v ?? '').replace(/[^0-9.]/g, '')); return v == null || String(v).trim() === '' || !Number.isFinite(n) || n < 0 ? '' : String(n); };
+const isoDate = (v: unknown) => (/^\d{4}-\d{2}-\d{2}$/.test(str(v)) ? str(v) : '');
+// Lower case, letters and digits only, so "Dolo 650 MG" and "dolo-650mg" compare equal.
+const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '');
+/** Best stock match: same normalised name, or one name contains the other (at least 4 letters). */
+export function matchEntry(name: string, entries: { id: string; product_name: string }[]): string {
+  const n = norm(name);
+  if (n.length < 3) return '';
+  const exact = entries.find((e) => norm(e.product_name) === n);
+  if (exact) return exact.id;
+  const part = entries.find((e) => { const m = norm(e.product_name); return m.length >= 4 && n.length >= 4 && (m.includes(n) || n.includes(m)); });
+  return part?.id ?? '';
+}
+/** Fill only EMPTY fields with what was read; never overwrite what staff typed. Returns names not matched to stock. */
+export function applyReading(kind: CaptureKind, d: CaptureDetails, f: ReadFields, entries: { id: string; product_name: string }[]): { details: CaptureDetails; unmatched: string[] } {
+  const keep = (cur: string, v: string) => (cur.trim() ? cur : v);
+  if (kind === 'product') {
+    const name = [str(f.product_name), str(f.strength)].filter(Boolean).join(' ').replace(/\s+/g, ' ');
+    return { details: { ...d, product_name: keep(d.product_name, name), pack: keep(d.pack, str(f.pack)), batch: keep(d.batch, str(f.batch)), expiry_date: keep(d.expiry_date, isoDate(f.expiry_date)), mrp: keep(d.mrp, num(f.mrp)) }, unmatched: [] };
+  }
+  const typed = d.lines.filter((l) => l.entry_id || l.product_name.trim() || l.quantity.trim());
+  const unmatched: string[] = [];
+  const read = (f.lines ?? []).slice(0, 60).map((l) => {
+    const name = str(l.product_name);
+    const entry_id = matchEntry(name, entries);
+    if (!entry_id && name) unmatched.push(name);
+    return { ...blankLine(), entry_id, product_name: name, quantity: num(l.quantity), rate: num(l.rate), pack: str(l.pack), batch: str(l.batch), expiry_date: isoDate(l.expiry_date), mrp: num(l.mrp) };
+  });
+  return {
+    details: { ...d, supplier: keep(d.supplier, str(f.supplier)), invoice: keep(d.invoice, str(f.invoice)), date: keep(d.date, isoDate(f.date)), lines: typed.length ? d.lines : read.length ? read : d.lines },
+    unmatched: kind === 'sale' ? unmatched : [],
+  };
+}
+export const readUi = {
+  reading: p('Reading the photos…', 'ఫోటోలు చదువుతోంది…'),
+  read: p('Read from photos. These are suggestions: check every value against the photo.', 'ఫోటోల నుండి చదివింది. ఇవి సూచనలు మాత్రమే: ప్రతి విలువను ఫోటోతో సరిచూడండి.'),
+  again: p('Read photos again', 'ఫోటోలు మళ్ళీ చదవండి'),
+  unclear: p('Not clear, please check:', 'స్పష్టంగా లేదు, తనిఖీ చేయండి:'),
+  unmatched: p('Not found in stock, pick the item:', 'స్టాక్‌లో దొరకలేదు, వస్తువును ఎంచుకోండి:'),
+  notConfigured: p('Photo reading is not connected to a reading service yet. Type the details.', 'ఫోటో చదవడం ఇంకా సేవకు కనెక్ట్ కాలేదు. వివరాలు టైప్ చేయండి.'),
+  busy: p('Reading service is busy. Try again in a minute, or type the details.', 'చదివే సేవ బిజీగా ఉంది. ఒక నిమిషం తర్వాత ప్రయత్నించండి, లేదా వివరాలు టైప్ చేయండి.'),
+  failed: p('Could not read these photos. Type the details, or retake a clearer photo.', 'ఈ ఫోటోలు చదవలేకపోయింది. వివరాలు టైప్ చేయండి, లేదా స్పష్టమైన ఫోటో తీయండి.'),
+  readLabel: p('Read:', 'చదివింది:'),
+};
