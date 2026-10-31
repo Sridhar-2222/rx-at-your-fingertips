@@ -37,8 +37,11 @@ import { Route as AuthenticatedShortagesRouteImport } from './routes/_authentica
 import { Route as AuthenticatedStockImportRouteImport } from './routes/_authenticated/stock-import'
 import { Route as AuthenticatedStockMovesRouteImport } from './routes/_authenticated/stock-moves'
 import { Route as AuthenticatedStockRecordsRouteImport } from './routes/_authenticated/stock-records'
+import { Route as AuthenticatedStockReportRouteImport } from './routes/_authenticated/stock-report'
 import { Route as AuthenticatedStockReviewRouteImport } from './routes/_authenticated/stock-review'
 import { Route as AuthenticatedWelcomeRouteImport } from './routes/_authenticated/welcome'
+import { Route as ApiGemmaExplainRouteImport } from './routes/api/gemma-explain'
+import { Route as ApiGemmaReadRouteImport } from './routes/api/gemma-read'
 import { Route as DashboardsIndexRouteImport } from './routes/dashboards.index'
 import { Route as DashboardsRoleRouteImport } from './routes/dashboards.$role'
 import { Route as DemoIndexRouteImport } from './routes/demo.index'
@@ -194,6 +197,12 @@ const AuthenticatedStockRecordsRoute =
     path: '/stock-records',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedStockReportRoute =
+  AuthenticatedStockReportRouteImport.update({
+    id: '/stock-report',
+    path: '/stock-report',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedStockReviewRoute =
   AuthenticatedStockReviewRouteImport.update({
     id: '/stock-review',
@@ -204,6 +213,16 @@ const AuthenticatedWelcomeRoute = AuthenticatedWelcomeRouteImport.update({
   id: '/welcome',
   path: '/welcome',
   getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const ApiGemmaExplainRoute = ApiGemmaExplainRouteImport.update({
+  id: '/api/gemma-explain',
+  path: '/api/gemma-explain',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiGemmaReadRoute = ApiGemmaReadRouteImport.update({
+  id: '/api/gemma-read',
+  path: '/api/gemma-read',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const DashboardsIndexRoute = DashboardsIndexRouteImport.update({
   id: '/dashboards/',
@@ -279,8 +298,11 @@ export interface FileRoutesByFullPath {
   '/stock-import': typeof AuthenticatedStockImportRoute
   '/stock-moves': typeof AuthenticatedStockMovesRoute
   '/stock-records': typeof AuthenticatedStockRecordsRoute
+  '/stock-report': typeof AuthenticatedStockReportRoute
   '/stock-review': typeof AuthenticatedStockReviewRoute
   '/welcome': typeof AuthenticatedWelcomeRoute
+  '/api/gemma-explain': typeof ApiGemmaExplainRoute
+  '/api/gemma-read': typeof ApiGemmaReadRoute
   '/dashboards/$role': typeof DashboardsRoleRoute
   '/demo/$role': typeof DemoRoleRoute
   '/join/$code': typeof JoinCodeRoute
@@ -319,8 +341,11 @@ export interface FileRoutesByTo {
   '/stock-import': typeof AuthenticatedStockImportRoute
   '/stock-moves': typeof AuthenticatedStockMovesRoute
   '/stock-records': typeof AuthenticatedStockRecordsRoute
+  '/stock-report': typeof AuthenticatedStockReportRoute
   '/stock-review': typeof AuthenticatedStockReviewRoute
   '/welcome': typeof AuthenticatedWelcomeRoute
+  '/api/gemma-explain': typeof ApiGemmaExplainRoute
+  '/api/gemma-read': typeof ApiGemmaReadRoute
   '/dashboards/$role': typeof DashboardsRoleRoute
   '/demo/$role': typeof DemoRoleRoute
   '/join/$code': typeof JoinCodeRoute
@@ -361,8 +386,11 @@ export interface FileRoutesById {
   '/_authenticated/stock-import': typeof AuthenticatedStockImportRoute
   '/_authenticated/stock-moves': typeof AuthenticatedStockMovesRoute
   '/_authenticated/stock-records': typeof AuthenticatedStockRecordsRoute
+  '/_authenticated/stock-report': typeof AuthenticatedStockReportRoute
   '/_authenticated/stock-review': typeof AuthenticatedStockReviewRoute
   '/_authenticated/welcome': typeof AuthenticatedWelcomeRoute
+  '/api/gemma-explain': typeof ApiGemmaExplainRoute
+  '/api/gemma-read': typeof ApiGemmaReadRoute
   '/dashboards/$role': typeof DashboardsRoleRoute
   '/demo/$role': typeof DemoRoleRoute
   '/join/$code': typeof JoinCodeRoute
@@ -403,8 +431,11 @@ export interface FileRouteTypes {
     | '/stock-import'
     | '/stock-moves'
     | '/stock-records'
+    | '/stock-report'
     | '/stock-review'
     | '/welcome'
+    | '/api/gemma-explain'
+    | '/api/gemma-read'
     | '/dashboards/$role'
     | '/demo/$role'
     | '/join/$code'
@@ -443,8 +474,11 @@ export interface FileRouteTypes {
     | '/stock-import'
     | '/stock-moves'
     | '/stock-records'
+    | '/stock-report'
     | '/stock-review'
     | '/welcome'
+    | '/api/gemma-explain'
+    | '/api/gemma-read'
     | '/dashboards/$role'
     | '/demo/$role'
     | '/join/$code'
@@ -484,8 +518,11 @@ export interface FileRouteTypes {
     | '/_authenticated/stock-import'
     | '/_authenticated/stock-moves'
     | '/_authenticated/stock-records'
+    | '/_authenticated/stock-report'
     | '/_authenticated/stock-review'
     | '/_authenticated/welcome'
+    | '/api/gemma-explain'
+    | '/api/gemma-read'
     | '/dashboards/$role'
     | '/demo/$role'
     | '/join/$code'
@@ -510,6 +547,8 @@ export interface RootRouteChildren {
   PrivacyRoute: typeof PrivacyRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   TermsRoute: typeof TermsRoute
+  ApiGemmaExplainRoute: typeof ApiGemmaExplainRoute
+  ApiGemmaReadRoute: typeof ApiGemmaReadRoute
   DashboardsRoleRoute: typeof DashboardsRoleRoute
   DemoRoleRoute: typeof DemoRoleRoute
   JoinCodeRoute: typeof JoinCodeRoute
@@ -719,6 +758,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedStockRecordsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/stock-report': {
+      id: '/_authenticated/stock-report'
+      path: '/stock-report'
+      fullPath: '/stock-report'
+      preLoaderRoute: typeof AuthenticatedStockReportRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/stock-review': {
       id: '/_authenticated/stock-review'
       path: '/stock-review'
@@ -732,6 +778,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/welcome'
       preLoaderRoute: typeof AuthenticatedWelcomeRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/api/gemma-explain': {
+      id: '/api/gemma-explain'
+      path: '/api/gemma-explain'
+      fullPath: '/api/gemma-explain'
+      preLoaderRoute: typeof ApiGemmaExplainRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/gemma-read': {
+      id: '/api/gemma-read'
+      path: '/api/gemma-read'
+      fullPath: '/api/gemma-read'
+      preLoaderRoute: typeof ApiGemmaReadRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/dashboards/': {
       id: '/dashboards/'
@@ -816,6 +876,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedStockImportRoute: typeof AuthenticatedStockImportRoute
   AuthenticatedStockMovesRoute: typeof AuthenticatedStockMovesRoute
   AuthenticatedStockRecordsRoute: typeof AuthenticatedStockRecordsRoute
+  AuthenticatedStockReportRoute: typeof AuthenticatedStockReportRoute
   AuthenticatedStockReviewRoute: typeof AuthenticatedStockReviewRoute
   AuthenticatedWelcomeRoute: typeof AuthenticatedWelcomeRoute
 }
@@ -837,6 +898,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedStockImportRoute: AuthenticatedStockImportRoute,
   AuthenticatedStockMovesRoute: AuthenticatedStockMovesRoute,
   AuthenticatedStockRecordsRoute: AuthenticatedStockRecordsRoute,
+  AuthenticatedStockReportRoute: AuthenticatedStockReportRoute,
   AuthenticatedStockReviewRoute: AuthenticatedStockReviewRoute,
   AuthenticatedWelcomeRoute: AuthenticatedWelcomeRoute,
 }
@@ -857,6 +919,8 @@ const rootRouteChildren: RootRouteChildren = {
   PrivacyRoute: PrivacyRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   TermsRoute: TermsRoute,
+  ApiGemmaExplainRoute: ApiGemmaExplainRoute,
+  ApiGemmaReadRoute: ApiGemmaReadRoute,
   DashboardsRoleRoute: DashboardsRoleRoute,
   DemoRoleRoute: DemoRoleRoute,
   JoinCodeRoute: JoinCodeRoute,
