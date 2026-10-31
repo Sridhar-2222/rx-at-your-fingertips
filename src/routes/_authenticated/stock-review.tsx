@@ -144,7 +144,7 @@ const tone: Record<Action, string> = {
   hold: "bg-secondary text-primary",
   ok: "bg-muted text-muted-foreground",
 };
-const actionLink: Partial<Record<Action, "/shop-stock" | "/shortages">> = { count: "/shop-stock", retake: "/shop-stock", replenish: "/shortages" };
+const actionLink: Partial<Record<Action, "/shop-stock" | "/stock-records" | "/shortages">> = { count: "/stock-records", retake: "/shop-stock", replenish: "/shortages" };
 
 function ProductCard({ r }: { r: ProductReview }) {
   const { t } = useLang();

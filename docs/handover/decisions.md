@@ -41,3 +41,10 @@ Assumptions and choices made during autonomous work, so the owner can review or 
 2. Anyone with the link can pick either shop during the pilot, and entries don't record which phone made them (one shared account). Fine for the 10-product trial; replace with per-staff sign-in before a real launch.
 3. Sign-out is now "this phone only" (`scope: "local"`), so one phone signing out does not sign out the rest of the shop.
 4. If two phones set up the same shop at the same moment, the second one waits and retries once; the function also re-creates a missing shop workspace on the next visit.
+
+## 31 Oct 2026 — Photo-first chemist operations (Lovable build, finished here)
+1. Three pages in the chemist section, each photos first, then details: **Product photos** (`/shop-stock`), **Purchase invoice** (`/purchase-invoice`), **Handwritten sales bill** (`/sales-bill`). Photos are saved privately (`chemist-captures` bucket, `<shop>/<draft>/…`) as a draft; nothing is recorded until the details page's separate "I verified every detail" tick and **Confirm & record** (`confirm_chemist_capture`, recorded once, audited; purchases/sales go through `record_stock_movement`).
+2. The old stock list, expiry list and weekly count moved to **Stock records & expiry** (`/stock-records`); Stock Review's "Count shelf" links there.
+3. Fixed the two type errors that broke Lovable's preview build. Set the bucket's allowed file types (images + PDF) to match the other buckets.
+4. Photo reading (OCR) stays off: staff type the details. The clarity check is a person looking at the photo; no automatic check runs.
+5. Drafts are visible to their creator only; with a shared pilot shop account, all phones of that shop see the same drafts.
