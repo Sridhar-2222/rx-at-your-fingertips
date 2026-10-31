@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { emptyForm, validateStock } from "./shop-stock";
+import { emptyForm, ss2, ssUi, validateStock } from "./shop-stock";
 
 test("medicine name and quantity are required", () => {
   const r = validateStock(emptyForm);
@@ -19,6 +19,12 @@ test("valid entry is trimmed and blanks become null", () => {
 test("bad date is rejected", () => {
   const r = validateStock({ ...emptyForm, product_name: "X", quantity: "1", expiry_date: "31/03/27" });
   expect(r.ok).toBe(false);
+});
+
+test("stock and expiry empty states use the same no-data message", () => {
+  expect(ssUi.empty.en).toBe("No stock data to check");
+  expect(ssUi.empty.te).toBe("తనిఖీ చేయడానికి స్టాక్ డేటా లేదు");
+  expect(ss2.ocrBlocked.en).toContain("This manual form does not read photos");
 });
 
 import { checkPhoto, photoPath, expiryBand, weekStart, checkResult } from "./shop-stock";

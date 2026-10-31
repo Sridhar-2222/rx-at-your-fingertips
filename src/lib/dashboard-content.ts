@@ -30,7 +30,7 @@ export const dashUi = {
 } satisfies Record<string, T>;
 
 /** Screens a dashboard feature may link to. Only features marked "working" link anywhere. */
-export type DashRoute = "/shop-stock" | "/orders" | "/shortages" | "/stock-moves" | "/stock-import" | "/doctors" | "/learn" | "/my-health" | "/directory";
+export type DashRoute = "/shop-stock" | "/stock-records" | "/orders" | "/shortages" | "/stock-moves" | "/stock-import" | "/doctors" | "/learn" | "/my-health" | "/directory";
 const w = "working" as const;
 
 export const featureStatusLabel: Record<FeatureStatus, T> = {
@@ -44,8 +44,8 @@ export const dashboards: Record<DashId, { name: T; summary: T; features: (Return
     name: { en: "Retail Chemist", te: "రిటైల్ కెమిస్ట్" },
     summary: { en: "Run your medical shop from one screen.", te: "మీ మెడికల్ షాప్‌ను ఒకే స్క్రీన్ నుండి నడపండి." },
     features: [
-      { ...f("Shop stock", "షాప్ స్టాక్", "Enter and find stock: name, batch, expiry, MRP, qty, bin. Sign-in needed.", "స్టాక్ నమోదు చేసి వెతకండి: పేరు, బ్యాచ్, గడువు, MRP, పరిమాణం, బిన్. సైన్ ఇన్ అవసరం.", "working"), to: "/shop-stock" as const },
-      { ...f("Expiry & weekly check", "గడువు & వారపు తనిఖీ", "30/60/90-day expiry list and weekly bin counts in Shop stock.", "షాప్ స్టాక్‌లో 30/60/90 రోజుల గడువు జాబితా, వారపు బిన్ లెక్కలు.", "working"), to: "/shop-stock" as const },
+      { ...f("Product photos", "ఉత్పత్తి ఫోటోలు", "Capture front/back photos, review on-device label suggestions, then record stock.", "ముందు/వెనుక ఫోటోలు తీసి, పరికరంలో వచ్చిన లేబుల్ సూచనలు తనిఖీ చేసి, స్టాక్ నమోదు చేయండి.", "working"), to: "/shop-stock" as const },
+      { ...f("Stock records & expiry", "స్టాక్ రికార్డులు & గడువు", "Find recorded stock, review expiry dates and complete weekly bin counts.", "నమోదైన స్టాక్ వెతికి, గడువు తేదీలు తనిఖీ చేసి, వారపు బిన్ లెక్కలు పూర్తి చేయండి.", "working"), to: "/stock-records" as const },
       { ...f("Shortage list", "కొరత జాబితా", "Note what to reorder and send it to your distributor as one order.", "ఏమి మళ్ళీ ఆర్డర్ చేయాలో నమోదు చేసి, మీ డిస్ట్రిబ్యూటర్‌కు ఒకే ఆర్డర్‌గా పంపండి.", w), to: "/shortages" as const },
       { ...f("Sales", "అమ్మకాలు", "Enter daily sales and purchases; see history and closing stock.", "రోజువారీ అమ్మకాలు, కొనుగోళ్లు నమోదు చేయండి; చరిత్ర, ముగింపు స్టాక్ చూడండి.", w), to: "/stock-moves" as const },
       { ...f("Distributor orders", "డిస్ట్రిబ్యూటర్ ఆర్డర్లు", "Order from stockists inside the app.", "యాప్‌లోనే స్టాకిస్టుల నుండి ఆర్డర్ చేయండి.", "working"), to: "/orders" as const },

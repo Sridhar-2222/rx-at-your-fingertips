@@ -199,7 +199,7 @@ function emptyLabelFields() {
 
 function firstProductLine(text: string, strength: string | null): string | null {
   const noise =
-    /^(?:rx\b|batch\b|b\.?\s*no\b|mfg\b|mfd\b|exp\b|expiry\b|mrp\b|price\b|manufactured\b|marketed\b|composition\b|contents\b|schedule\b|warning\b|not for sale\b|keep out\b|store below\b|dosage form\b|licen[cs]e\b)/i;
+    /^(?:rx\b|batch\b|b\.?\s*no\b|mfg\b|mfd\b|exp\b|expiry\b|mrp\b|price\b|manufactured\b|marketed\b|composition\b|contents\b|schedule\b|warning\b|not for sale\b|keep out\b|store below\b|dosage form\b|licen[cs]e\b|no\s+clear\s+text\b|no\s+text\b|unreadable\b|unknown\b)/i;
   for (const raw of text.split(/\r?\n/)) {
     let line = raw
       .replace(/^[\s•*\-\d.)]+/, "")
@@ -208,7 +208,17 @@ function firstProductLine(text: string, strength: string | null): string | null 
       .trim();
     if (strength) line = line.replace(strength, " ").replace(/\s+/g, " ").trim();
     const letters = (line.match(/\p{L}/gu) ?? []).length;
-    if (line.length >= 3 && line.length <= 90 && letters >= 3 && !noise.test(line)) return line;
+    const hasReadableWord = line
+      .split(/\s+/)
+      .some((word) => (word.match(/\p{L}/gu) ?? []).length >= 4);
+    if (
+      line.length >= 4 &&
+      line.length <= 90 &&
+      letters >= 5 &&
+      hasReadableWord &&
+      !noise.test(line)
+    )
+      return line;
   }
   return null;
 }

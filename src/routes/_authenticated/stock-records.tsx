@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { compressImage, DOCUMENT } from "@/lib/image-compress";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
@@ -99,9 +99,19 @@ function StockWorkspace({ businessId }: { businessId: string }) {
       {entries.isLoading && <Loading />}
       {entries.error && <LoadFailed message={ssUi.loadFailed} onRetry={() => entries.refetch()} />}
       {tab === "stock" && <StockTab businessId={businessId} entries={entries.data ?? []} loaded={!!entries.data} />}
-      {tab === "expiry" && <ExpiryTab entries={entries.data ?? []} />}
-      {tab === "check" && <CheckTab businessId={businessId} entries={entries.data ?? []} />}
+      {tab === "expiry" && <ExpiryTab entries={entries.data ?? []} loaded={!!entries.data} />}
+      {tab === "check" && <CheckTab businessId={businessId} entries={entries.data ?? []} loaded={!!entries.data} />}
     </>
+  );
+}
+
+function NoStockData() {
+  const { t } = useLang();
+  return (
+    <div className="space-y-2 rounded-lg border-2 border-dashed p-4">
+      <p>{t(ssUi.empty)}</p>
+      <Link to="/shop-stock" className="inline-flex min-h-11 items-center rounded-lg bg-primary px-4 font-bold text-primary-foreground">{t(ss2.addWithPhotos)}</Link>
+    </div>
   );
 }
 
@@ -122,7 +132,7 @@ function StockTab({ businessId, entries, loaded }: { businessId: string; entries
         <label className="flex min-h-11 items-center gap-2 font-semibold">
           <input type="checkbox" className="h-5 w-5" checked={onlyReview} onChange={(e) => setOnlyReview(e.target.checked)} /> {t(ss2.onlyReview)}
         </label>
-        {loaded && entries.length === 0 && <p>{t(ssUi.empty)}</p>}
+        {loaded && entries.length === 0 && <NoStockData />}
         {entries.length > 0 && shown.length === 0 && <p>{t(ssUi.noMatch)}</p>}
         <ul className="space-y-2" aria-label={t(ssUi.title)}>
           {shown.map((e) => (
@@ -152,8 +162,10 @@ function StockTab({ businessId, entries, loaded }: { businessId: string; entries
   );
 }
 
-function ExpiryTab({ entries }: { entries: Entry[] }) {
+function ExpiryTab({ entries, loaded }: { entries: Entry[]; loaded: boolean }) {
   const { t } = useLang();
+  if (!loaded) return null;
+  if (entries.length === 0) return <NoStockData />;
   const d = today();
   const soon = entries.filter((e) => e.expiry_date && expiryBand(e.expiry_date, d) !== "later")
     .sort((a, b) => a.expiry_date!.localeCompare(b.expiry_date!));
@@ -182,7 +194,7 @@ function ExpiryTab({ entries }: { entries: Entry[] }) {
   );
 }
 
-function CheckTab({ businessId, entries }: { businessId: string; entries: Entry[] }) {
+function CheckTab({ businessId, entries, loaded }: { businessId: string; entries: Entry[]; loaded: boolean }) {
   const { t } = useLang();
   const week = weekStart(today());
   const checks = useQuery({
@@ -197,8 +209,8 @@ function CheckTab({ businessId, entries }: { businessId: string; entries: Entry[
   const bins = [...new Set(entries.map((e) => e.bin || "—"))].sort();
   return (
     <div className="space-y-4">
-      <p className="font-semibold">{t(ss2.week)} {week} · {done.size}/{entries.length} {t(ss2.progress)}</p>
-      {entries.length === 0 && <p>{t(ssUi.empty)}</p>}
+      {loaded && entries.length > 0 && <p className="font-semibold">{t(ss2.week)} {week} · {done.size}/{entries.length} {t(ss2.progress)}</p>}
+      {loaded && entries.length === 0 && <NoStockData />}
       {bins.map((bin) => (
         <section key={bin} className="space-y-2">
           <h2 className="text-lg font-bold text-primary">{t(ssUi.bin)}: {bin}</h2>

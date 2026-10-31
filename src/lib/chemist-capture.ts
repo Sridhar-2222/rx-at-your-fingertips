@@ -16,8 +16,23 @@ export function detailsReady(kind:CaptureKind,d:CaptureDetails) {
 /** Photo save never records inventory and a failure never advances the review. */
 export async function persistPhotoReview<T>(save:()=>Promise<T>, next:(draft:T)=>void) { const draft=await save(); next(draft); return draft; }
 export function sameCaptureScope(a:{business_id:string;operation:string;created_by:string}, business:string,kind:CaptureKind,user:string) {return a.business_id===business && a.operation===kind && a.created_by===user;}
+export type CaptureDraftState = 'incomplete' | 'not-recorded' | 'recorded';
+export function captureDraftState(photoCount:number,status:string):CaptureDraftState {
+ if(status==='recorded')return 'recorded';
+ return photoCount>0?'not-recorded':'incomplete';
+}
+const productUnclearField:Record<string,'product_name'|'pack'|'batch'|'expiry_date'|'mrp'>={
+ 'product name':'product_name',pack:'pack',batch:'batch',expiry:'expiry_date',MRP:'mrp',
+};
+export function unresolvedProductFields(fields:readonly string[],details:Pick<CaptureDetails,'product_name'|'pack'|'batch'|'expiry_date'|'mrp'>):string[] {
+ return fields.filter(label=>{const key=productUnclearField[label];return key? !details[key].trim():true;});
+}
 const p=(en:string,te:string)=>({en,te});
 export const captureTitles={product:p('Product photos','ఉత్పత్తి ఫోటోలు'),purchase:p('Purchase invoice','కొనుగోలు ఇన్వాయిస్'),sale:p('Handwritten sales bill','చేతిరాత అమ్మకాల బిల్లు')};
+export const draftUi={
+ historyNote:p('Drafts are not stock. Only “Saved to stock” records appear in Stock records.','డ్రాఫ్ట్‌లు స్టాక్ కావు. “స్టాక్‌లో సేవ్ అయింది” అని పూర్తయిన రికార్డులే స్టాక్ రికార్డుల్లో కనిపిస్తాయి.'),
+ incomplete:p('Incomplete draft — no photos uploaded; not in stock.','అసంపూర్ణ డ్రాఫ్ట్ — ఫోటోలు అప్‌లోడ్ కాలేదు; స్టాక్‌లో లేదు.'),
+};
 export const captureUi={
  photos:p('Photos','ఫోటోలు'), review:p('Photo review','ఫోటో సమీక్ష'), details:p('Details','వివరాలు'), history:p('Saved drafts & details','సేవ్ చేసిన డ్రాఫ్ట్‌లు & వివరాలు'),
  camera:p('Camera / retake','కెమెరా / మళ్ళీ తీయండి'),gallery:p('Gallery / files','గ్యాలరీ / ఫైళ్ళు'),front:p('Front label','ముందు లేబుల్'),back:p('Back label','వెనుక లేబుల్'),pages:p('Bill pages','బిల్లు పేజీలు'),
@@ -123,12 +138,13 @@ export const readUi = {
   again: p('Read photos again', 'ఫోటోలు మళ్ళీ చదవండి'),
   unclear: p('Not clear, please check:', 'స్పష్టంగా లేదు, తనిఖీ చేయండి:'),
   unmatched: p('Not found in stock, pick the item:', 'స్టాక్‌లో దొరకలేదు, వస్తువును ఎంచుకోండి:'),
+  fieldUnclear: p('Not read clearly — check the photo or enter this manually.', 'స్పష్టంగా చదవలేదు — ఫోటోను తనిఖీ చేయండి లేదా చేతితో నమోదు చేయండి.'),
   localNotice: p('OCR runs in this browser after its engine and language data load. Photos are processed here, not sent to an AI reading service. Check every suggestion; handwriting may not read reliably.', 'ఇంజిన్, భాష డేటా లోడ్ అయిన తర్వాత OCR ఈ బ్రౌజర్‌లోనే నడుస్తుంది. ఫోటోలు ఇక్కడే ప్రాసెస్ అవుతాయి; AI చదివే సేవకు పంపబడవు. ప్రతి సూచనను తనిఖీ చేయండి; చేతిరాతను సరిగ్గా చదవకపోవచ్చు.'),
   noText: p('No clear text was detected. Enter the details manually.', 'స్పష్టమైన వచనం గుర్తించబడలేదు. వివరాలను చేతితో నమోదు చేయండి.'),
   manualOnly: p('Handwritten sales bills are not read automatically. Enter and check each line manually.', 'చేతిరాత అమ్మకాల బిల్లులు ఆటోమేటిక్‌గా చదవబడవు. ప్రతి వరుసను చేతితో నమోదు చేసి తనిఖీ చేయండి.'),
   unsupportedFormat: p('On-device reading supports JPEG, PNG, and WebP photos only. PDF and HEIC/HEIF need manual entry or a converted photo.', 'ఈ పరికరంలో చదవడానికి JPEG, PNG, WebP ఫోటోలు మాత్రమే మద్దతు. PDF, HEIC/HEIF కోసం చేతితో నమోదు చేయండి లేదా ఫోటోగా మార్చండి.'),
   tooLarge: p('This photo is too large for on-device reading. Use a smaller JPEG, PNG, or WebP photo, or type the details.', 'ఈ పరికరంలో చదవడానికి ఫోటో చాలా పెద్దది. చిన్న JPEG, PNG, WebP ఫోటో వాడండి లేదా వివరాలు టైప్ చేయండి.'),
-  failed: p('On-device reading failed. Check your connection and retry, or type the details manually.', 'ఈ పరికరంలో చదవడం విఫలమైంది. కనెక్షన్ చూసి మళ్ళీ ప్రయత్నించండి లేదా వివరాలను చేతితో నమోదు చేయండి.'),
+  failed: p('On-device reading did not complete. The saved photos are unchanged; retry or enter the details manually.', 'ఈ పరికరంలో చదవడం పూర్తి కాలేదు. సేవ్ చేసిన ఫోటోలు మారలేదు; మళ్ళీ ప్రయత్నించండి లేదా వివరాలను చేతితో నమోదు చేయండి.'),
   readLabel: p('Read:', 'చదివింది:'),
   typeWhileReading: p('You can keep typing while it reads. It only fills empty boxes.', 'చదువుతున్నప్పుడు కూడా టైప్ చేయవచ్చు. ఇది ఖాళీ బాక్సులను మాత్రమే నింపుతుంది.'),
   stop: p('Stop reading and type', 'చదవడం ఆపి టైప్ చేయండి'),

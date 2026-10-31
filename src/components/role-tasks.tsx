@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { ChevronRight } from "lucide-react";
 import { useLang } from "@/lib/i18n";
 import { homeUi, tasksFor } from "@/lib/role-home";
+import { ChemistTaskSections } from "@/components/chemist-task-sections";
 
 /** Big, thumb-sized task tiles for one workspace kind (or "patient"). Renders nothing for unknown kinds. */
 export function RoleTasks({
@@ -14,6 +15,7 @@ export function RoleTasks({
   const { t } = useLang();
   const tasks = tasksFor(kind);
   if (tasks.length === 0) return null;
+  if (kind === "chemist") return <ChemistTaskSections tasks={tasks} heading={heading} />;
   return (
     <nav aria-label={t(homeUi.whatToDo)} className="space-y-2">
       {heading && <h3 className="text-lg font-bold">{t(homeUi.whatToDo)}</h3>}

@@ -94,6 +94,11 @@ test("every action and label has Telugu", () => {
   for (const v of [...Object.values(actionText), ...Object.values(srUi)]) expect(v.te.length).toBeGreaterThan(0);
 });
 
+test("empty stock says there is no data to check", () => {
+  expect(srUi.empty.en).toBe("No stock data to check");
+  expect(srUi.empty.te).toBe("తనిఖీ చేయడానికి స్టాక్ డేటా లేదు");
+});
+
 test("a recent rise in sales is not hidden by a quiet quarter", () => {
   const moves = Array.from({ length: 15 }, (_, i) => sale("a", 4, `2026-10-${String(10 + i).padStart(2, "0")}`));
   const [r] = reviewStock([e({ id: "a", quantity: 6 })], moves, [counted("a", 6, 6, "2026-10-29T10:00:00Z")], [], TODAY);

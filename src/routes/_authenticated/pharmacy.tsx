@@ -8,6 +8,7 @@ import { useLang } from "@/lib/i18n";
 import { Loading, LoadFailed } from "@/components/net-status";
 import { RoleTasks } from "@/components/role-tasks";
 import { homeTitle, homeUi } from "@/lib/role-home";
+import { chemistHomeUi } from "@/lib/chemist-home-sections";
 import { legalUi } from "@/lib/legal-content";
 import { accountTypeLabel, authUi, errorKey, errorText, roleLabel, roleText, welcomeUi, type AccountType, type ErrorKey } from "@/lib/auth-content";
 
@@ -73,7 +74,7 @@ function PharmacyPage() {
               <RoleTasks kind={m.businesses?.kind} />
               <details className="group rounded-lg border p-3">
                 <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 text-lg font-bold [&::-webkit-details-marker]:hidden">
-                  {t(homeUi.manage)}
+                  {t(chemistHomeUi.team)}
                   <ChevronDown aria-hidden className="h-5 w-5 shrink-0 transition-transform group-open:rotate-180" />
                 </summary>
                 <div className="pt-2">
@@ -83,7 +84,15 @@ function PharmacyPage() {
             </section>
           ))
         )}
-        <ProfileCard userId={user.id} initialName={profile?.full_name ?? ""} initialPhone={profile?.phone ?? ""} email={profile?.email ?? user.email ?? ""} />
+        <details className="group rounded-lg border p-3">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 text-lg font-bold [&::-webkit-details-marker]:hidden">
+            {t(chemistHomeUi.account)}
+            <ChevronDown aria-hidden className="h-5 w-5 shrink-0 transition-transform group-open:rotate-180" />
+          </summary>
+          <div className="pt-2">
+            <ProfileCard userId={user.id} initialName={profile?.full_name ?? ""} initialPhone={profile?.phone ?? ""} email={profile?.email ?? user.email ?? ""} />
+          </div>
+        </details>
       </div>
     </SiteShell>
   );

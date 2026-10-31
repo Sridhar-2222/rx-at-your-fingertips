@@ -37,6 +37,17 @@ test("product labels map only explicit fields and retain suggestions for review"
   expect(result.hasSuggestions).toBe(true);
 });
 
+test("short noisy OCR fragments are left blank and marked unclear", () => {
+  const result = mapLocalOcrToCapture("product", [
+    page("front", "Se ee", 90),
+    page("back", "", 90),
+  ]);
+
+  expect(result.fields.product_name).toBeNull();
+  expect(result.unclear).toContain("product name");
+  expect(result.hasSuggestions).toBe(false);
+});
+
 test("low-confidence label pages produce no field suggestions and mark values unclear", () => {
   const result = mapLocalOcrToCapture("product", [
     page("front", "BeneTip Plus 250 mg", 44),

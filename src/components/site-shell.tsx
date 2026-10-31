@@ -10,6 +10,7 @@ import { ui } from "@/lib/content";
 import { stockUi } from "@/lib/stock-content";
 import { dashUi } from "@/lib/dashboard-content";
 import { ssUi } from "@/lib/shop-stock";
+import { captureTitles } from "@/lib/chemist-capture";
 import { orUi } from "@/lib/orders";
 import { useLang } from "@/lib/i18n";
 import { mUi } from "@/lib/modules";
@@ -44,10 +45,13 @@ export function SiteShell({ children }: { children: ReactNode }) {
       <main className="flex-1">{children}</main>
       <footer className="bg-primary text-primary-foreground">
         <div className="mx-auto max-w-5xl px-4 py-6">
-          <nav className="flex flex-wrap gap-2">
+          <details className="group">
+            <summary className="min-h-11 cursor-pointer font-semibold">{t(ui.moreLinks)}</summary>
+            <nav className="flex flex-wrap gap-2 pt-2">
             {([
               ["/pharmacy", authUi.myPharmacy],
-              ["/shop-stock", ssUi.title],
+              ["/shop-stock", captureTitles.product],
+              ["/stock-records", ssUi.title],
               ["/orders", orUi.title],
               ["/shortages", mUi.shortTitle],
               ["/stock-import", mUi.impTitle],
@@ -66,7 +70,8 @@ export function SiteShell({ children }: { children: ReactNode }) {
                 {t(label)}
               </Link>
             ))}
-          </nav>
+            </nav>
+          </details>
           <p className="mt-3 px-3 text-sm opacity-80">{t(ui.footer)}</p>
         </div>
       </footer>

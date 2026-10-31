@@ -40,7 +40,7 @@ export const fieldErrText: Record<FieldErr, T> = {
 };
 
 export const ssUi = {
-  title: { en: "Shop stock", te: "షాప్ స్టాక్" },
+  title: { en: "Stock records & expiry", te: "స్టాక్ రికార్డులు & గడువు" },
   add: { en: "Add stock entry", te: "స్టాక్ ఎంట్రీ జోడించండి" },
   edit: { en: "Edit stock entry", te: "స్టాక్ ఎంట్రీ మార్చండి" },
   product_name: { en: "Medicine name *", te: "మందు పేరు *" },
@@ -56,7 +56,7 @@ export const ssUi = {
   saved: { en: "Saved", te: "సేవ్ అయింది" },
   cancel: { en: "Cancel", te: "రద్దు" },
   search: { en: "Search name, batch or bin", te: "పేరు, బ్యాచ్ లేదా బిన్ వెతకండి" },
-  empty: { en: "No stock entries yet.", te: "ఇంకా స్టాక్ ఎంట్రీలు లేవు." },
+  empty: { en: "No stock data to check", te: "తనిఖీ చేయడానికి స్టాక్ డేటా లేదు" },
   noMatch: { en: "No entries match.", te: "సరిపోలే ఎంట్రీలు లేవు." },
   noShop: { en: "You are not a member of a pharmacy yet. Ask your owner or admin to add you.", te: "మీరు ఇంకా ఏ ఫార్మసీలో సభ్యులు కాదు. మీ యజమాని లేదా అడ్మిన్‌ను జోడించమని అడగండి." },
   saveFailed: { en: "Could not save. Check the fields and try again.", te: "సేవ్ కాలేదు. వివరాలు తనిఖీ చేసి మళ్ళీ ప్రయత్నించండి." },
@@ -64,7 +64,7 @@ export const ssUi = {
   qty: { en: "Qty", te: "పరిమాణం" },
   exp: { en: "Exp", te: "గడువు" },
   expired: { en: "Expired", te: "గడువు ముగిసింది" },
-  openStock: { en: "Open shop stock", te: "షాప్ స్టాక్ తెరవండి" },
+  openStock: { en: "Open stock records", te: "స్టాక్ రికార్డులు తెరవండి" },
 
 } satisfies Record<string, T>;
 
@@ -144,8 +144,9 @@ export const ss2 = {
   needsReview: { en: "Needs checking", te: "తనిఖీ కావాలి" },
   verified: { en: "Checked", te: "తనిఖీ అయింది" },
   onlyReview: { en: "Show only needs checking", te: "తనిఖీ కావాల్సినవి మాత్రమే" },
-  ocrBlocked: { en: "Reading the label from the photo is not connected yet. Type the details from the pack.", te: "ఫోటో నుండి లేబుల్ చదవడం ఇంకా కనెక్ట్ కాలేదు. ప్యాక్ చూసి వివరాలు టైప్ చేయండి." },
+  ocrBlocked: { en: "This manual form does not read photos. Use Product photos for on-device label suggestions; verify every field yourself.", te: "ఈ మాన్యువల్ ఫారం ఫోటోలు చదవదు. పరికరంలో లేబుల్ సూచనల కోసం ఉత్పత్తి ఫోటోలు వాడండి; ప్రతి వివరాన్ని మీరే నిర్ధారించండి." },
   noExpiry: { en: "No entries with an expiry date in the next 90 days.", te: "రాబోయే 90 రోజుల్లో గడువు ఉన్న ఎంట్రీలు లేవు." },
+  addWithPhotos: { en: "Add a product with photos", te: "ఫోటోలతో ఉత్పత్తి జోడించండి" },
   week: { en: "Week starting", te: "వారం ప్రారంభం" },
   expected: { en: "Expected", te: "ఉండాల్సినది" },
   counted: { en: "Counted", te: "లెక్కించినది" },

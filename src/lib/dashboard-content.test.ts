@@ -10,7 +10,7 @@ test("six role dashboards in the agreed order", () => {
 test("only features marked WORKING, TESTED in roadmap.md are working, and they link to the real screen", () => {
   const working = DASH_IDS.flatMap((id) => dashboards[id].features.filter((f) => f.status === "working").map((f) => `${id}:${f.title.en}:${f.to}`));
   expect(working).toEqual([
-    "retail-chemist:Shop stock:/shop-stock", "retail-chemist:Expiry & weekly check:/shop-stock", "retail-chemist:Shortage list:/shortages",
+    "retail-chemist:Product photos:/shop-stock", "retail-chemist:Stock records & expiry:/stock-records", "retail-chemist:Shortage list:/shortages",
     "retail-chemist:Sales:/stock-moves", "retail-chemist:Distributor orders:/orders", "retail-chemist:Ledger:/orders",
     "distributor:Excel stock upload:/stock-import", "distributor:Confirm orders / short supply:/orders", "distributor:Party ledger:/orders",
     "doctor:Professional profile:/doctors", "doctor:Patient education:/learn",

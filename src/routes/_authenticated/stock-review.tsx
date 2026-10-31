@@ -50,7 +50,7 @@ function StockReviewPage() {
         <p>{t(srUi.intro)}</p>
         <p className="rounded-lg bg-secondary p-3 text-sm">📷 {t(srUi.photoNote)}</p>
         {!biz ? (
-          <NotMember message={srUi.empty} />
+          <NotMember message={srUi.noShop} />
         ) : (
           <>
             {list.length > 1 ? (
@@ -97,7 +97,12 @@ function Review({ businessId }: { businessId: string }) {
   if (q.isLoading) return <Loading />;
   if (q.error) return <LoadFailed message={srUi.loadFailed} onRetry={() => q.refetch()} />;
   const d = q.data!;
-  if (!d.entries.length) return <p className="rounded-lg border-2 border-dashed p-4">{t(srUi.empty)}</p>;
+  if (!d.entries.length) return (
+    <div className="space-y-2 rounded-lg border-2 border-dashed p-4">
+      <p>{t(srUi.empty)}</p>
+      <Link to="/shop-stock" className="inline-flex min-h-11 items-center rounded-lg bg-primary px-4 font-bold text-primary-foreground">{t(srUi.addProduct)}</Link>
+    </div>
+  );
   const today = new Date().toISOString().slice(0, 10);
   const rows = reviewStock(d.entries, d.moves, d.checks, d.shortages, today);
   const recent = d.checks.filter((c) => c.created_at.slice(0, 10) >= isoDaysAgo(30));

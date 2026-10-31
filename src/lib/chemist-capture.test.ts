@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { applyReading, blankDetails, blankLine, captureUi, detailsReady, isAlreadyUploaded, matchEntry, missingForStock, readUi, type CaptureKind } from "./chemist-capture";
+import { applyReading, blankDetails, blankLine, captureDraftState, captureUi, detailsReady, draftUi, isAlreadyUploaded, matchEntry, missingForStock, readUi, unresolvedProductFields, type CaptureKind } from "./chemist-capture";
 
 const stock = [{ id: "e1", product_name: "Dolo 650mg" }, { id: "e2", product_name: "Pan 40" }];
 
@@ -33,6 +33,17 @@ test("purchase: header and new items kept; typed lines are not replaced", () => 
 test("matchEntry needs a real name", () => {
   expect(matchEntry("Pan 40", stock)).toBe("e2");
   expect(matchEntry("ab", stock)).toBe("");
+});
+test("zero-photo drafts are incomplete, photo drafts are not stock, and recorded drafts are stock", () => {
+  expect(captureDraftState(0, "draft")).toBe("incomplete");
+  expect(captureDraftState(2, "draft")).toBe("not-recorded");
+  expect(captureDraftState(2, "recorded")).toBe("recorded");
+  expect(draftUi.incomplete.en).toContain("not in stock");
+  expect(draftUi.historyNote.en).toContain("Drafts are not stock");
+});
+test("product OCR warnings remain only on unreadable blank fields", () => {
+  const details = { ...blankDetails(), product_name: "SENOSAN toothpaste" };
+  expect(unresolvedProductFields(["product name", "pack", "batch", "expiry", "MRP"], details)).toEqual(["pack", "batch", "expiry", "MRP"]);
 });
 test("reading messages have Telugu", () => {
   for (const v of Object.values(readUi)) expect(v.te.length).toBeGreaterThan(0);
@@ -77,7 +88,7 @@ test("a photo already in storage counts as uploaded", () => {
 });
 
 test("every capture message has Telugu", () => {
-  for (const [k, v] of Object.entries({ ...captureUi, ...readUi })) {
+  for (const [k, v] of Object.entries({ ...captureUi, ...draftUi, ...readUi })) {
     expect(v.en.trim().length, k).toBeGreaterThan(0);
     expect(v.te.trim().length, k).toBeGreaterThan(0);
     expect(v.te, k).not.toBe(v.en);

@@ -1,7 +1,7 @@
 export type Lang = "en" | "te";
 export type RoleId = "chemist" | "distributor" | "patient" | "hospital" | "doctor";
 type T = { en: string; te: string };
-export type AppRoute = "/shop-stock" | "/orders" | "/shortages" | "/stock-import" | "/my-health" | "/directory" | "/learn" | "/stock-moves" | "/doctors" | "/rx-reading";
+export type AppRoute = "/shop-stock" | "/stock-records" | "/purchase-invoice" | "/sales-bill" | "/orders" | "/shortages" | "/stock-import" | "/my-health" | "/directory" | "/learn" | "/stock-moves" | "/doctors" | "/rx-reading";
 export const PUBLIC_ROUTES: AppRoute[] = ["/directory", "/learn", "/doctors"];
 
 export const ROLE_IDS: RoleId[] = ["chemist", "distributor", "patient", "hospital", "doctor"];
@@ -44,6 +44,7 @@ export const ui = {
   why2: { en: "Works on any phone, in Telugu and English", te: "ఏ ఫోన్‌లోనైనా, తెలుగు మరియు ఇంగ్లీష్‌లో పనిచేస్తుంది" },
   why3: { en: "Orders stay inside the app; WhatsApp only for sharing", te: "ఆర్డర్లు యాప్‌లోనే; WhatsApp కేవలం షేర్ చేయడానికి మాత్రమే" },
   footer: { en: "Rx Fingertip — early preview.", te: "Rx Fingertip — ప్రారంభ ప్రివ్యూ." },
+  moreLinks: { en: "Other app links", te: "ఇతర యాప్ లింకులు" },
   langLabel: { en: "తెలుగు", te: "English" },
   langAria: { en: "Switch to Telugu", te: "Switch to English" },
 } satisfies Record<string, T>;
@@ -56,15 +57,17 @@ export const roles: Record<RoleId, { name: T; summary: T; features: { title: T; 
       te: "మీ స్టాక్‌ను నియంత్రణలో ఉంచండి, డిస్ట్రిబ్యూటర్ల నుండి ఆర్డర్ చేయండి, బాకీ ట్రాక్ చేయండి.",
     },
     features: [
-      { to: "/shop-stock", title: { en: "Shop stock & photos", te: "షాప్ స్టాక్ & ఫోటోలు" }, desc: { en: "Enter stock with front/back photos: name, batch, expiry, MRP, qty, bin.", te: "ముందు/వెనుక ఫోటోలతో స్టాక్ నమోదు: పేరు, బ్యాచ్, గడువు, MRP, పరిమాణం, బిన్." } },
-      { to: "/shop-stock", title: { en: "Expiry & weekly count", te: "గడువు & వారపు లెక్క" }, desc: { en: "30/60/90-day expiry list and weekly bin counts (Expiry and Weekly check tabs).", te: "30/60/90 రోజుల గడువు జాబితా, వారపు బిన్ లెక్కలు (గడువు, వారపు తనిఖీ ట్యాబ్‌లు)." } },
+      { to: "/shop-stock", title: { en: "Product photos", te: "ఉత్పత్తి ఫోటోలు" }, desc: { en: "Capture front and back label photos, read suggestions on this device, then review product details before recording stock.", te: "ముందు, వెనుక లేబుల్ ఫోటోలు తీసి, ఈ పరికరంలో వచ్చిన సూచనలు చదివి, స్టాక్ నమోదు ముందు వివరాలు తనిఖీ చేయండి." } },
+      { to: "/purchase-invoice", title: { en: "Purchase invoice", te: "కొనుగోలు ఇన్వాయిస్" }, desc: { en: "Capture a printed supplier invoice, review the extracted details and save it separately from stock.", te: "ప్రింటెడ్ సరఫరాదారు ఇన్వాయిస్ ఫోటో తీసి, చదివిన వివరాలు తనిఖీ చేసి, స్టాక్‌కు వేరుగా సేవ్ చేయండి." } },
+      { to: "/sales-bill", title: { en: "Handwritten sales bill", te: "చేతిరాత అమ్మకాల బిల్లు" }, desc: { en: "Save the bill photo and enter its details manually; handwritten OCR is not used.", te: "బిల్లు ఫోటో సేవ్ చేసి వివరాలు చేతితో నమోదు చేయండి; చేతిరాత OCR ఉపయోగించబడదు." } },
+      { to: "/stock-records", title: { en: "Stock records & expiry", te: "స్టాక్ రికార్డులు & గడువు" }, desc: { en: "Find recorded stock, expiry dates and weekly bin counts.", te: "నమోదైన స్టాక్, గడువు తేదీలు మరియు వారపు బిన్ లెక్కలు చూడండి." } },
       { to: "/orders", title: { en: "Distributor orders", te: "డిస్ట్రిబ్యూటర్ ఆర్డర్లు" }, desc: { en: "Link a distributor by shop code, send orders and see their status.", te: "షాప్ కోడ్‌తో డిస్ట్రిబ్యూటర్‌ను లింక్ చేసి, ఆర్డర్లు పంపి, స్థితి చూడండి." } },
       { to: "/orders", title: { en: "Bills & ledger", te: "బిల్లులు & లెడ్జర్" }, desc: { en: "Open bills sent for your orders and see payments and balance.", te: "మీ ఆర్డర్లకు వచ్చిన బిల్లులు తెరిచి, చెల్లింపులు మరియు బాకీ చూడండి." } },
       { to: "/stock-moves", title: { en: "Purchases, sales & closing stock", te: "కొనుగోళ్లు, అమ్మకాలు & ముగింపు స్టాక్" }, desc: { en: "Enter distributor purchases and daily sales, correct counts, counter calculator, items not sold in 60 days.", te: "డిస్ట్రిబ్యూటర్ కొనుగోళ్లు, రోజువారీ అమ్మకాలు, లెక్క సవరణ, కౌంటర్ లెక్కింపు, 60 రోజులు అమ్ముడుపోని వస్తువులు." } },
       { to: "/shortages", title: { en: "Shortage list & distributor lookup", te: "కొరత జాబితా & డిస్ట్రిబ్యూటర్ స్టాక్ శోధన" }, desc: { en: "Note shortages, search linked distributors' stock, send open items as one order.", te: "కొరతలు నమోదు చేసి, లింక్ అయిన డిస్ట్రిబ్యూటర్ల స్టాక్ వెతికి, ఓపెన్ వస్తువులను ఒకే ఆర్డర్‌గా పంపండి." } },
       { to: "/learn", title: { en: "Training videos", te: "శిక్షణ వీడియోలు" }, desc: { en: "Watch short how-to clips in the app. Clips are added by registered shops; content still pending.", te: "యాప్‌లోనే చిన్న వీడియోలు చూడండి. నమోదైన షాపులు జోడిస్తాయి; కంటెంట్ ఇంకా రావాలి." } },
       { to: "/rx-reading", title: { en: "Prescription reading", te: "ప్రిస్క్రిప్షన్ చదవడం" }, desc: { en: "Store a prescription privately and type it line by line; the pharmacist confirms every line. Automatic reading is off until approved.", te: "ప్రిస్క్రిప్షన్‌ను ప్రైవేట్‌గా ఉంచి వరుసగా టైప్ చేయండి; ప్రతి వరుసను ఫార్మసిస్ట్ నిర్ధారిస్తారు. అనుమతి వచ్చే వరకు ఆటోమేటిక్ చదవడం ఆఫ్." } },
-      { title: { en: "Read labels and invoices", te: "లేబుల్స్, ఇన్వాయిస్‌లు చదవడం" }, desc: { en: "Type or paste a strip label or invoice rows and the form is filled for you to check. Reading from photos is off until AI cost is approved.", te: "స్ట్రిప్ లేబుల్ లేదా ఇన్వాయిస్ వరుసలు టైప్/పేస్ట్ చేస్తే ఫారం నింపబడుతుంది, మీరు తనిఖీ చేయండి. ఫోటోల నుండి చదవడం AI ఖర్చు ఆమోదం వరకు ఆఫ్." } },
+      { title: { en: "On-device photo reading", te: "పరికరంలో ఫోటో చదవడం" }, desc: { en: "Printed product labels and invoices are read locally on this device; staff must check every suggestion. Handwritten sales remain manual-only.", te: "ప్రింటెడ్ ఉత్పత్తి లేబుల్స్, ఇన్వాయిసులు ఈ పరికరంలోనే చదవబడతాయి; ప్రతి సూచనను సిబ్బంది తనిఖీ చేయాలి. చేతిరాత అమ్మకాలు చేతితోనే." } },
     ],
   },
   distributor: {
