@@ -1,21 +1,86 @@
-// Text and pure logic for patient QR join to a chemist shop and medicine pre-orders.
+// Text and pure logic for a patient joining a chemist shop (shop code; QR code when QR_JOIN_ENABLED) and medicine pre-orders.
 import qrcode from "qrcode-generator";
+import { QR_JOIN_ENABLED } from "./launch-flags";
 
 type T = { en: string; te: string };
 
-export const psUi = {
-  // patient side
-  myShops: { en: "My chemist shops", te: "నా మెడికల్ షాపులు" },
+// Joining wording comes in two sets with the same keys. QR_JOIN_TEXT is the launch wording (QR code at the
+// counter); CODE_JOIN_TEXT is used until launch and never mentions a QR code. QR_JOIN_ENABLED picks one.
+const QR_JOIN_TEXT = {
   myShopsIntro: {
     en: "Join your chemist with the QR code or 8-letter code at their counter, then send a medicine list before you go.",
     te: "షాప్ కౌంటర్‌లోని QR కోడ్ లేదా 8 అక్షరాల కోడ్‌తో మీ మెడికల్ షాప్‌లో చేరండి, వెళ్ళే ముందే మందుల జాబితా పంపండి.",
   },
-  joinTitle: { en: "Join a chemist shop", te: "మెడికల్ షాప్‌లో చేరండి" },
-  joinCode: { en: "Shop code", te: "షాప్ కోడ్" },
   joinCodeHint: {
     en: "8 letters/numbers, printed under the shop's QR code",
     te: "8 అక్షరాలు/అంకెలు, షాప్ QR కోడ్ కింద ఉంటాయి",
   },
+  shopIntro: {
+    en: "Patients scan your QR code to join your shop and send medicine lists. Check each item before marking it ready.",
+    te: "రోగులు మీ QR కోడ్ స్కాన్ చేసి షాప్‌లో చేరి మందుల జాబితా పంపుతారు. సిద్ధమని గుర్తించే ముందు ప్రతి మందు సరిచూడండి.",
+  },
+  qrTitle: { en: "Your shop QR code", te: "మీ షాప్ QR కోడ్" },
+  qrHint: {
+    en: "Print or show this at the counter.",
+    te: "దీన్ని ప్రింట్ చేసి కౌంటర్ వద్ద పెట్టండి.",
+  },
+  confirmRotate: {
+    en: "Make a new code? The old QR stops working for new patients. Patients who already joined stay joined.",
+    te: "కొత్త కోడ్ చేయాలా? పాత QR కొత్త రోగులకు పనిచేయదు. ఇప్పటికే చేరినవారు అలాగే ఉంటారు.",
+  },
+  adminOnlyQr: {
+    en: "Only the shop owner or admin can show or change the QR code.",
+    te: "షాప్ యజమాని లేదా అడ్మిన్ మాత్రమే QR కోడ్ చూపగలరు/మార్చగలరు.",
+  },
+  badCode: {
+    en: "That code is not valid. Check the letters on the shop's QR card.",
+    te: "ఆ కోడ్ సరైనది కాదు. షాప్ QR కార్డుపై అక్షరాలు చూడండి.",
+  },
+} satisfies Record<string, T>;
+
+const CODE_JOIN_TEXT: Record<keyof typeof QR_JOIN_TEXT, T> = {
+  myShopsIntro: {
+    en: "Join your chemist with the 8-letter shop code they give you, then send a medicine list before you go.",
+    te: "మీ మెడికల్ షాప్ ఇచ్చిన 8 అక్షరాల కోడ్‌తో షాప్‌లో చేరండి, వెళ్ళే ముందే మందుల జాబితా పంపండి.",
+  },
+  joinCodeHint: {
+    en: "8 letters/numbers. Ask your chemist for the code.",
+    te: "8 అక్షరాలు/అంకెలు. కోడ్ కోసం మీ మెడికల్ షాప్‌ను అడగండి.",
+  },
+  shopIntro: {
+    en: "Patients join your shop with your 8-letter shop code and send medicine lists. Check each item before marking it ready.",
+    te: "రోగులు మీ 8 అక్షరాల షాప్ కోడ్‌తో షాప్‌లో చేరి మందుల జాబితా పంపుతారు. సిద్ధమని గుర్తించే ముందు ప్రతి మందు సరిచూడండి.",
+  },
+  qrTitle: { en: "Your shop code", te: "మీ షాప్ కోడ్" },
+  qrHint: {
+    en: "Tell patients this code, or send them the join link on WhatsApp.",
+    te: "ఈ కోడ్‌ను రోగులకు చెప్పండి, లేదా చేరే లింక్‌ను వాట్సాప్‌లో పంపండి.",
+  },
+  confirmRotate: {
+    en: "Make a new code? The old code stops working for new patients. Patients who already joined stay joined.",
+    te: "కొత్త కోడ్ చేయాలా? పాత కోడ్ కొత్త రోగులకు పనిచేయదు. ఇప్పటికే చేరినవారు అలాగే ఉంటారు.",
+  },
+  adminOnlyQr: {
+    en: "Only the shop owner or admin can show or change the shop code.",
+    te: "షాప్ యజమాని లేదా అడ్మిన్ మాత్రమే షాప్ కోడ్ చూపగలరు/మార్చగలరు.",
+  },
+  badCode: {
+    en: "That code is not valid. Check the code your chemist gave you.",
+    te: "ఆ కోడ్ సరైనది కాదు. మీ మెడికల్ షాప్ ఇచ్చిన కోడ్‌ను మళ్ళీ చూడండి.",
+  },
+};
+
+/** Both joining wordings, exported for tests. */
+export const joinTextSets = { qr: QR_JOIN_TEXT, code: CODE_JOIN_TEXT };
+const JOIN_TEXT = QR_JOIN_ENABLED ? QR_JOIN_TEXT : CODE_JOIN_TEXT;
+
+export const psUi = {
+  // patient side
+  myShops: { en: "My chemist shops", te: "నా మెడికల్ షాపులు" },
+  myShopsIntro: JOIN_TEXT.myShopsIntro,
+  joinTitle: { en: "Join a chemist shop", te: "మెడికల్ షాప్‌లో చేరండి" },
+  joinCode: { en: "Shop code", te: "షాప్ కోడ్" },
+  joinCodeHint: JOIN_TEXT.joinCodeHint,
   joinConsent: {
     en: "I agree that this shop can see my name and phone number on the pre-orders I send to them. I can leave the shop at any time.",
     te: "నేను పంపే ప్రీ-ఆర్డర్లలో నా పేరు, ఫోన్ నంబర్ ఈ షాప్ చూడటానికి అంగీకరిస్తున్నాను. ఎప్పుడైనా షాప్ నుండి వైదొలగవచ్చు.",
@@ -55,26 +120,15 @@ export const psUi = {
   shopSays: { en: "Shop says:", te: "షాప్ సందేశం:" },
   // shop side
   shopTitle: { en: "Patient pre-orders", te: "రోగుల ప్రీ-ఆర్డర్లు" },
-  shopIntro: {
-    en: "Patients scan your QR code to join your shop and send medicine lists. Check each item before marking it ready.",
-    te: "రోగులు మీ QR కోడ్ స్కాన్ చేసి షాప్‌లో చేరి మందుల జాబితా పంపుతారు. సిద్ధమని గుర్తించే ముందు ప్రతి మందు సరిచూడండి.",
-  },
-  qrTitle: { en: "Your shop QR code", te: "మీ షాప్ QR కోడ్" },
-  qrHint: {
-    en: "Print or show this at the counter.",
-    te: "దీన్ని ప్రింట్ చేసి కౌంటర్ వద్ద పెట్టండి.",
-  },
+  shopIntro: JOIN_TEXT.shopIntro,
+  qrTitle: JOIN_TEXT.qrTitle,
+  qrHint: JOIN_TEXT.qrHint,
+  // Alt text for the QR image; only shown when QR_JOIN_ENABLED.
   qrAlt: { en: "QR code to join {shop}", te: "{shop}లో చేరడానికి QR కోడ్" },
   print: { en: "Print", te: "ప్రింట్" },
   rotate: { en: "Make a new code", te: "కొత్త కోడ్ చేయండి" },
-  confirmRotate: {
-    en: "Make a new code? The old QR stops working for new patients. Patients who already joined stay joined.",
-    te: "కొత్త కోడ్ చేయాలా? పాత QR కొత్త రోగులకు పనిచేయదు. ఇప్పటికే చేరినవారు అలాగే ఉంటారు.",
-  },
-  adminOnlyQr: {
-    en: "Only the shop owner or admin can show or change the QR code.",
-    te: "షాప్ యజమాని లేదా అడ్మిన్ మాత్రమే QR కోడ్ చూపగలరు/మార్చగలరు.",
-  },
+  confirmRotate: JOIN_TEXT.confirmRotate,
+  adminOnlyQr: JOIN_TEXT.adminOnlyQr,
   noChemist: {
     en: "You are not a member of any chemist shop.",
     te: "మీరు ఏ మెడికల్ షాప్‌లోనూ సభ్యులు కాదు.",
@@ -114,10 +168,7 @@ export const psErrors: Record<string, T> = {
     en: "This sharing has ended or was stopped by the patient.",
     te: "ఈ పంచుకోవడం ముగిసింది లేదా రోగి ఆపేశారు.",
   },
-  bad_code: {
-    en: "That code is not valid. Check the letters on the shop's QR card.",
-    te: "ఆ కోడ్ సరైనది కాదు. షాప్ QR కార్డుపై అక్షరాలు చూడండి.",
-  },
+  bad_code: JOIN_TEXT.badCode,
   not_joined: { en: "Join this shop first.", te: "ముందు ఈ షాప్‌లో చేరండి." },
   bad_items: {
     en: "Each medicine needs a name and a whole-number quantity (1–1000). Up to 20 medicines.",
@@ -154,7 +205,7 @@ export function normalizeCode(raw: string): string | null {
 }
 /** Show a code in two groups of four for easy reading aloud: "ABCD-EFGH". */
 export const prettyCode = (c: string) => `${c.slice(0, 4)}-${c.slice(4)}`;
-/** Public URL a QR code points at. */
+/** Public join URL: shared on WhatsApp, and what the QR code points at when QR_JOIN_ENABLED. */
 export const joinUrl = (origin: string, code: string) =>
   `${origin.replace(/\/$/, "")}/join/${code}`;
 

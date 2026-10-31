@@ -6,7 +6,7 @@ export function waShareUrl(text: string): string {
   return `https://wa.me/?text=${encodeURIComponent(text)}`;
 }
 
-/** Shop → patients: join this shop in the app (QR link). Telugu first, then English. */
+/** Shop → patients: join this shop in the app (join link). Telugu first, then English. */
 export function patientJoinMessage(shopName: string, joinLink: string): string {
   return [
     `${shopName} — Rx Fingertip`,

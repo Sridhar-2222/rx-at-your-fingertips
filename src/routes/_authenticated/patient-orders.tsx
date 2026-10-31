@@ -10,6 +10,7 @@ import { SharedWithShop } from "@/components/vault-share";
 import { supabase } from "@/integrations/supabase/client";
 import { ShopPicker, useMyShops } from "@/hooks/use-my-shops";
 import { useLang } from "@/lib/i18n";
+import { QR_JOIN_ENABLED } from "@/lib/launch-flags";
 import {
   joinUrl,
   parseItems,
@@ -25,7 +26,7 @@ export const Route = createFileRoute("/_authenticated/patient-orders")({
   head: () => ({
     meta: [
       { title: "Patient pre-orders — Rx Fingertip" },
-      { name: "description", content: "Your shop QR code and medicine pre-orders from patients." },
+      { name: "description", content: "Your shop code and medicine pre-orders from patients." },
       { property: "og:title", content: "Patient pre-orders — Rx Fingertip" },
       { property: "og:description", content: "Chemist view of patient pre-orders." },
       { property: "og:type", content: "website" },
@@ -99,24 +100,28 @@ function QrCard({ business, name }: { business: string; name: string }) {
       {code.data && (
         <>
           <p className="break-words text-lg font-bold">{name}</p>
-          <div
-            role="img"
-            aria-label={t(psUi.qrAlt).replace("{shop}", name)}
-            className="mx-auto w-56 max-w-full bg-white p-1"
-            dangerouslySetInnerHTML={{ __html: qrSvg(url) }}
-          />
+          {QR_JOIN_ENABLED && (
+            <div
+              role="img"
+              aria-label={t(psUi.qrAlt).replace("{shop}", name)}
+              className="mx-auto w-56 max-w-full bg-white p-1"
+              dangerouslySetInnerHTML={{ __html: qrSvg(url) }}
+            />
+          )}
           <p className="font-mono text-2xl font-bold tracking-widest">{prettyCode(code.data)}</p>
           <p className="break-all text-xs text-muted-foreground">{url}</p>
           <p className="text-sm print:hidden">{t(psUi.qrHint)}</p>
           <WhatsAppShare text={patientJoinMessage(name, url)} className="w-full print:hidden" />
           <div className="flex gap-2 print:hidden">
-            <Link
-              to="/shop-poster"
-              search={{ shop: business }}
-              className="flex min-h-11 flex-1 items-center justify-center rounded-lg border-2 border-primary font-semibold text-primary"
-            >
-              {t(posterUi.print)}
-            </Link>
+            {QR_JOIN_ENABLED && (
+              <Link
+                to="/shop-poster"
+                search={{ shop: business }}
+                className="flex min-h-11 flex-1 items-center justify-center rounded-lg border-2 border-primary font-semibold text-primary"
+              >
+                {t(posterUi.print)}
+              </Link>
+            )}
             <button
               type="button"
               disabled={rotate.isPending}

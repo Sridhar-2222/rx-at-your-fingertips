@@ -1,16 +1,21 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useMyShops } from "@/hooks/use-my-shops";
 import { LoadError } from "@/components/load-error";
 import { useLang } from "@/lib/i18n";
+import { QR_JOIN_ENABLED } from "@/lib/launch-flags";
 import { joinUrl, prettyCode, psUi, qrSvg } from "@/lib/patient-shops";
 import { isShopId, POSTER_STEPS, posterUi } from "@/lib/shop-poster";
 
 // Printable counter poster for a chemist shop: QR code, 8-letter code and 3 steps in Telugu AND English.
+// The poster is built around the QR code, so until launch (QR_JOIN_ENABLED false) it goes back to /patient-orders.
 export const Route = createFileRoute("/_authenticated/shop-poster")({
   validateSearch: (s: Record<string, unknown>): { shop?: string } =>
     isShopId(s["shop"]) ? { shop: s["shop"] } : {},
+  beforeLoad: () => {
+    if (!QR_JOIN_ENABLED) throw redirect({ to: "/patient-orders" });
+  },
   head: () => ({
     meta: [{ title: "Shop QR poster — Rx Fingertip" }, { name: "robots", content: "noindex" }],
   }),

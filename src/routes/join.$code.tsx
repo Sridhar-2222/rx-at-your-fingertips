@@ -13,7 +13,8 @@ import {
   psUi,
 } from "@/lib/patient-shops";
 
-// Public landing page for a shop's QR code. Shows the shop name; joining needs sign-in + consent.
+// Public landing page for a shop's join link (shared on WhatsApp; also the QR code target when
+// QR_JOIN_ENABLED). Shows the shop name; joining needs sign-in + consent.
 export const Route = createFileRoute("/join/$code")({
   ssr: false,
   head: () => ({
