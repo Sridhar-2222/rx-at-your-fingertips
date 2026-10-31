@@ -98,3 +98,19 @@ test("handwritten sales bills remain manual-only", () => {
   expect(result.hasSuggestions).toBe(false);
   expect(result.fields.lines).toBeUndefined();
 });
+
+test("short product names remain OCR suggestions instead of being discarded", () => {
+  for (const name of ["Dolo", "PAN", "PAN 40", "Dolo 650", "DOLO 650 mg", "Gly"]) {
+    const result = mapLocalOcrToCapture("product", [page("front", name)]);
+    expect(result.fields.product_name).toBe(name === "DOLO 650 mg" ? "DOLO" : name);
+    expect(result.unclear.includes("product name")).toBe(false);
+  }
+});
+
+test("short-name support does not accept tiny fragments or status text", () => {
+  for (const text of ["Se ee", "A B C", "A-Z", "No clear text", "Unknown", "MRP Rs 50"]) {
+    const result = mapLocalOcrToCapture("product", [page("front", text)]);
+    expect(result.fields.product_name).toBeNull();
+    expect(result.unclear).toContain("product name");
+  }
+});
