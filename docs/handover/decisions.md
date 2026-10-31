@@ -48,3 +48,8 @@ Assumptions and choices made during autonomous work, so the owner can review or 
 3. Fixed the two type errors that broke Lovable's preview build. Set the bucket's allowed file types (images + PDF) to match the other buckets.
 4. Photo reading (OCR) stays off: staff type the details. The clarity check is a person looking at the photo; no automatic check runs.
 5. Drafts are visible to their creator only; with a shared pilot shop account, all phones of that shop see the same drafts.
+
+## 31 Oct 2026 — Photo reading switched on (owner: "just activate OCR")
+1. New Edge Function `ocr-read` (deployed, JWT required): reads the saved photos of a product label, purchase invoice or handwritten sales bill with a vision model and returns suggested fields. It checks the caller may read each photo (`can_access_chemist_capture`). Provider = first key found: `LOVABLE_API_KEY` (Lovable AI, gemini-2.5-flash), `OPENAI_API_KEY` (gpt-4o-mini), `GEMINI_API_KEY`.
+2. The details page reads automatically once when it opens, plus a "Read photos again" button. It fills only empty fields (never what staff typed), matches item names to the shop's stock, lists unclear fields and unmatched names. Recording still needs the separate "I verified every detail" tick.
+3. Sales bills: the model is told to ignore customer name/phone/address. Prescriptions (`/rx-reading`) stay off: patient data needs separate terms. PDFs are typed by hand for now.
