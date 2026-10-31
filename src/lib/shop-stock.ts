@@ -70,7 +70,10 @@ export const ssUi = {
 
 // ---- Photos, review, expiry and weekly checks ----
 export const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp", "image/heic", "image/heif"];
-export const PHOTO_MAX_BYTES = 8 * 1024 * 1024;
+/** Largest camera original accepted (it is shrunk on the phone before upload). */
+export const PHOTO_MAX_BYTES = 40 * 1024 * 1024;
+/** Largest file sent to storage after shrinking (storage buckets allow 20 MB). */
+export const UPLOAD_MAX_BYTES = 20 * 1024 * 1024;
 export type PhotoErr = "type" | "size";
 export function checkPhoto(f: { type: string; size: number }): PhotoErr | null {
   if (!PHOTO_TYPES.includes(f.type)) return "type";
@@ -112,7 +115,7 @@ export function checkResult(expected: number, counted: number, expiry: string | 
 
 export const photoErrText: Record<PhotoErr, T> = {
   type: { en: "Use a JPG, PNG, WEBP or HEIC photo", te: "JPG, PNG, WEBP లేదా HEIC ఫోటో వాడండి" },
-  size: { en: "Photo must be under 8 MB", te: "ఫోటో 8 MB లోపు ఉండాలి" },
+  size: { en: "Photo is too large (over 40 MB). Take it again at normal camera size.", te: "ఫోటో చాలా పెద్దది (40 MB పైగా). సాధారణ కెమెరా సైజులో మళ్ళీ తీయండి." },
 };
 export const bandText: Record<ExpiryBand, T> = {
   expired: { en: "Expired", te: "గడువు ముగిసింది" },

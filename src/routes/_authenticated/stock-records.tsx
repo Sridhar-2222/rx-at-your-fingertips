@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { compressImage, PHOTO } from "@/lib/image-compress";
+import { compressImage, DOCUMENT } from "@/lib/image-compress";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 import { SiteShell } from "@/components/site-shell";
@@ -10,7 +10,7 @@ import { lrUi, parseLabel } from "@/lib/label-reading";
 import { useLang } from "@/lib/i18n";
 import {
   bandText, checkPhoto, checkResult, emptyForm, expiryBand, fieldErrText, photoErrText, photoPath, resultText, ss2, ssUi,
-  validateStock, weekStart, type FieldErr, type PhotoErr, type StockForm,
+  UPLOAD_MAX_BYTES, validateStock, weekStart, type FieldErr, type PhotoErr, type StockForm,
 } from "@/lib/shop-stock";
 
 export const Route = createFileRoute("/_authenticated/stock-records")({
@@ -302,7 +302,7 @@ function EntryForm({ businessId, entry, onDone }: { businessId: string; entry: E
       const paths: { front_photo_path?: string; back_photo_path?: string } = {};
       for (const [side, file] of [["front", front], ["back", back]] as const) {
         if (!file) continue;
-        const small = await compressImage(file, PHOTO);
+        const small = await compressImage(file, DOCUMENT);
         const path = photoPath(businessId, side, small.type, id);
         const up = await supabase.storage.from("shop-photos").upload(path, small, { upsert: true, contentType: small.type });
         if (up.error) throw Object.assign(new Error("upload"), { upload: true });
@@ -317,10 +317,13 @@ function EntryForm({ businessId, entry, onDone }: { businessId: string; entry: E
     onSuccess: async () => { await qc.invalidateQueries({ queryKey: ["shop-stock", businessId] }); setMsg("saved"); setTimeout(onDone, 600); },
     onError: (e: Error & { upload?: boolean }) => setMsg(e.upload ? "upload" : "failed"),
   });
-  function pick(side: "front" | "back", file: File | null) {
+  // Shrink right away (2200 px keeps label text readable), so a big camera photo is never refused or held in memory.
+  async function pick(side: "front" | "back", file: File | null) {
     const er = file ? checkPhoto(file) : null;
-    setPhotoErr((p) => ({ ...p, [side]: er }));
-    (side === "front" ? setFront : setBack)(er ? null : file);
+    const small = file && !er ? await compressImage(file, DOCUMENT) : null;
+    const tooBig = small ? small.size > UPLOAD_MAX_BYTES : false;
+    setPhotoErr((p) => ({ ...p, [side]: er ?? (tooBig ? "size" : null) }));
+    (side === "front" ? setFront : setBack)(er || tooBig ? null : small);
     setMsg(null);
   }
   function submit(e: FormEvent) {
