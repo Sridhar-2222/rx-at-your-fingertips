@@ -67,3 +67,9 @@
 | #27 | claude/core-distributor | Invite codes, returns with credit, XLSX import browser-tested |
 | — | claude/core-platform | Upload type limits on all 5 buckets; doctor/hospital verification |
 Production migrations: all applied as of 30 Oct (owner-approved). New ones go in supabase/tests/pending-migrations.txt until applied; run supabase/tests/live-dry-run.sql first (always rolls back).
+
+## Gemma AI (31 Oct)
+- [x] Optional "Read with Gemma AI" on product/purchase capture (opt-in, suggestions only); sales bills manual
+- [x] /stock-report date-range report (paise, confirmed only) + optional "Explain this report"
+- [ ] BLOCKED: GEMMA_API_KEY (or GEMINI_API_KEY) not saved — owner adds in Project Settings → Secrets; then live Gemma test with synthetic pack photo
+- [ ] PR #56 branch not found on GitHub remote; report was written fresh on main — owner to confirm or close #56
