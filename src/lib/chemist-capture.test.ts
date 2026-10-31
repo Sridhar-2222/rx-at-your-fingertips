@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { applyReading, blankDetails, blankLine, matchEntry, readUi } from "./chemist-capture";
+import { applyReading, blankDetails, blankLine, captureUi, detailsReady, isAlreadyUploaded, matchEntry, missingForStock, readUi, type CaptureKind } from "./chemist-capture";
 
 const stock = [{ id: "e1", product_name: "Dolo 650mg" }, { id: "e2", product_name: "Pan 40" }];
 
@@ -36,4 +36,50 @@ test("matchEntry needs a real name", () => {
 });
 test("reading messages have Telugu", () => {
   for (const v of Object.values(readUi)) expect(v.te.length).toBeGreaterThan(0);
+});
+
+// ---------- One clear finish: "Save to stock" ----------
+
+test("missing list is empty exactly when the record step would accept it", () => {
+  const product = (name: string, qty: string) => ({ ...blankDetails(), product_name: name, quantity: qty });
+  const purchase = (supplier: string, invoice: string, lines: ReturnType<typeof blankLine>[]) => ({ ...blankDetails(), supplier, invoice, lines });
+  const line = (entry_id: string, product_name: string, quantity: string) => ({ ...blankLine(), entry_id, product_name, quantity });
+  const cases: [CaptureKind, ReturnType<typeof blankDetails>][] = [
+    ["product", product("Dolo 650", "10")], ["product", product("Dolo 650", "0")], ["product", product("", "10")],
+    ["product", product("Dolo 650", "")], ["product", product("Dolo 650", "-1")], ["product", product("Dolo 650", "abc")],
+    ["purchase", purchase("Sri Vasudeva", "INV-1", [line("", "Pan 40", "5")])], ["purchase", purchase("", "INV-1", [line("", "Pan 40", "5")])],
+    ["purchase", purchase("Sri Vasudeva", "", [line("", "Pan 40", "5")])], ["purchase", purchase("Sri Vasudeva", "INV-1", [line("", "", "5")])],
+    ["purchase", purchase("Sri Vasudeva", "INV-1", [line("", "Pan 40", "0")])],
+    ["sale", purchase("", "", [line("e1", "", "2")])], ["sale", purchase("", "", [line("", "Pan 40", "2")])], ["sale", purchase("", "", [line("e1", "", "")])],
+  ];
+  for (const [kind, d] of cases) {
+    for (const verified of [true, false]) {
+      expect(missingForStock(kind, d, verified).length === 0, `${kind} ${JSON.stringify(d.lines)} ${d.product_name}/${d.quantity} ${verified}`)
+        .toBe(detailsReady(kind, d) && verified);
+    }
+  }
+});
+
+test("missing list names the exact boxes, and the tick, in both languages", () => {
+  const m = missingForStock("product", { ...blankDetails(), product_name: "", quantity: "" }, false);
+  expect(m.map((x) => x.en)).toEqual([captureUi.name.en, captureUi.quantity.en, captureUi.tickToSave.en]);
+  for (const x of m) expect(x.te.trim().length).toBeGreaterThan(0);
+  expect(missingForStock("purchase", { ...blankDetails(), supplier: "S", invoice: "" }, true).map((x) => x.en)).toEqual([captureUi.invoice.en, captureUi.eachLinePurchase.en]);
+});
+
+test("a photo already in storage counts as uploaded", () => {
+  expect(isAlreadyUploaded({ message: "The resource already exists", statusCode: "409" })).toBe(true);
+  expect(isAlreadyUploaded({ message: 'duplicate key value violates unique constraint "idx_objects_current_version"', statusCode: "400" })).toBe(true);
+  expect(isAlreadyUploaded({ error: "Duplicate", message: "x" })).toBe(true);
+  expect(isAlreadyUploaded({ message: "new row violates row-level security policy", statusCode: "403" })).toBe(false);
+  expect(isAlreadyUploaded({ message: "Payload too large", statusCode: "413" })).toBe(false);
+  expect(isAlreadyUploaded(null)).toBe(false);
+});
+
+test("every capture message has Telugu", () => {
+  for (const [k, v] of Object.entries({ ...captureUi, ...readUi })) {
+    expect(v.en.trim().length, k).toBeGreaterThan(0);
+    expect(v.te.trim().length, k).toBeGreaterThan(0);
+    expect(v.te, k).not.toBe(v.en);
+  }
 });
