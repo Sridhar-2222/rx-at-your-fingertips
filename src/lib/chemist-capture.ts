@@ -34,10 +34,12 @@ export const draftUi={
  incomplete:p('Incomplete draft — no photos uploaded; not in stock.','అసంపూర్ణ డ్రాఫ్ట్ — ఫోటోలు అప్‌లోడ్ కాలేదు; స్టాక్‌లో లేదు.'),
 };
 export const captureUi={
+ browseFiles:p('Browse files / Downloads','ఫైళ్ళు / డౌన్‌లోడ్లు ఎంచుకోండి'),
+ sourceHelp:p('For WhatsApp bills, download or save them on this phone first, then choose Gallery photos or Browse files. Available folders depend on your phone.','WhatsApp బిల్లులను ముందు ఈ ఫోన్‌లో డౌన్‌లోడ్ లేదా సేవ్ చేసి, గ్యాలరీ ఫోటోలు లేదా ఫైళ్ళు ఎంచుకోండి. కనిపించే ఫోల్డర్లు మీ ఫోన్‌పై ఆధారపడతాయి.'),
  nextPage:p('Next page (without saving)','సేవ్ చేయకుండా తదుపరి పేజీ'),
  photosPending:p('Photos are incomplete or not uploaded. You can enter details here; return to photos and save them before saving to stock.','ఫోటోలు అసంపూర్ణంగా ఉన్నాయి లేదా అప్‌లోడ్ కాలేదు. ఇక్కడ వివరాలు నమోదు చేయవచ్చు; స్టాక్‌లో సేవ్ చేసే ముందు ఫోటోలకు తిరిగి వెళ్లి వాటిని సేవ్ చేయండి.'),
  photos:p('Photos','ఫోటోలు'), review:p('Photo review','ఫోటో సమీక్ష'), details:p('Details','వివరాలు'), history:p('Saved drafts & details','సేవ్ చేసిన డ్రాఫ్ట్‌లు & వివరాలు'),
- camera:p('Camera / retake','కెమెరా / మళ్ళీ తీయండి'),gallery:p('Gallery / files','గ్యాలరీ / ఫైళ్ళు'),front:p('Front label','ముందు లేబుల్'),back:p('Back label','వెనుక లేబుల్'),pages:p('Bill pages','బిల్లు పేజీలు'),
+ camera:p('Camera / retake','కెమెరా / మళ్ళీ తీయండి'),gallery:p('Gallery photos','గ్యాలరీ ఫోటోలు'),front:p('Front label','ముందు లేబుల్'),back:p('Back label','వెనుక లేబుల్'),pages:p('Bill pages','బిల్లు పేజీలు'),
  remove:p('Remove','తొలగించండి'),replace:p('Replace','మార్చండి'),pending:p('Not uploaded','అప్‌లోడ్ కాలేదు'),saved:p('Original saved privately','అసలు ఫోటో ప్రైవేట్‌గా సేవ్ అయింది'),saving:p('Saving originals','అసలు ఫోటోలు సేవ్ అవుతున్నాయి'),
  continue:p('Save photos & continue','ఫోటోలు సేవ్ చేసి కొనసాగండి'),backPhotos:p('Back to photos','ఫోటోలకు తిరిగి'),next:p('Upload next','తదుపరి అప్‌లోడ్'),open:p('Open','తెరవండి'),
  clarity:p('Check that all text is clear, in focus and not cut off. No automatic clarity check has been run.','వచనం స్పష్టంగా, ఫోకస్‌లో, కత్తిరించకుండా ఉందో చూడండి. ఆటోమేటిక్ స్పష్టత తనిఖీ జరగలేదు.'),
