@@ -38,7 +38,7 @@ export async function postGemma<T>(path: "/api/gemma-read" | "/api/gemma-explain
   const token = data.session?.access_token;
   if (!token) return { ok: false, error: "unauthorized" };
   try {
-    const res = await fetch(path, { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${token}` }, body: JSON.stringify(body), signal });
+    const res = await fetch(path, { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${token}` }, body: JSON.stringify(body), ...(signal ? { signal } : {}) });
     const json = (await res.json().catch(() => null)) as { ok?: boolean; error?: string } | null;
     if (res.ok && json?.ok) return { ok: true, data: json as T };
     const code = json?.error && CODES.has(json.error) ? (json.error as GemmaErrorCode) : "provider_error";

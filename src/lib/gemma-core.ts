@@ -84,7 +84,9 @@ const d = (v: unknown): string | null => {
 };
 
 /** Validates the model's JSON into review suggestions. Anything unexpected fails the whole read. */
-export function toReadFields(kind: "product" | "purchase", raw: Record<string, unknown>): ReadFields {
+type Loose = Partial<Record<"product_name" | "strength" | "pack" | "batch" | "expiry_date" | "mrp" | "supplier" | "invoice" | "date" | "lines" | "quantity" | "rate", unknown>>;
+export function toReadFields(kind: "product" | "purchase", rawIn: Record<string, unknown>): ReadFields {
+  const raw = rawIn as Loose;
   if (kind === "product") {
     return {
       product_name: s(raw.product_name, 120), strength: s(raw.strength, 40), pack: s(raw.pack, 60),
@@ -97,7 +99,7 @@ export function toReadFields(kind: "product" | "purchase", raw: Record<string, u
     supplier: s(raw.supplier, 100), invoice: s(raw.invoice, 30), date: d(raw.date),
     lines: lines.map((l) => {
       if (!l || typeof l !== "object") throw new GemmaError("bad_response");
-      const x = l as Record<string, unknown>;
+      const x = l as Loose;
       return {
         product_name: s(x.product_name, 120), pack: s(x.pack, 60), batch: s(x.batch, 40),
         expiry_date: d(x.expiry_date), mrp: n(x.mrp), quantity: n(x.quantity), rate: n(x.rate),
@@ -131,11 +133,11 @@ const int = (v: unknown, max = 1e13): number => {
   if (typeof v !== "number" || !Number.isFinite(v) || Math.abs(v) > max) throw new GemmaError("bad_input");
   return v;
 };
-const exactKeys = (o: unknown, keys: string[]): Record<string, unknown> => {
+const exactKeys = <K extends string>(o: unknown, keys: K[]): Record<K, unknown> => {
   if (!o || typeof o !== "object" || Array.isArray(o)) throw new GemmaError("bad_input");
   const k = Object.keys(o);
-  if (k.length !== keys.length || k.some((x) => !keys.includes(x))) throw new GemmaError("bad_input");
-  return o as Record<string, unknown>;
+  if (k.length !== keys.length || k.some((x) => !(keys as string[]).includes(x))) throw new GemmaError("bad_input");
+  return o as Record<K, unknown>;
 };
 
 /** Accepts only aggregate numbers + generic ids (I1, I2…). Rejects any extra field or text. */
