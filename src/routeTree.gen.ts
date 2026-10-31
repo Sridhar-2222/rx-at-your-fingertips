@@ -28,12 +28,15 @@ import { Route as AuthenticatedMyShopsRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedOrdersRouteImport } from './routes/_authenticated/orders'
 import { Route as AuthenticatedPatientOrdersRouteImport } from './routes/_authenticated/patient-orders'
 import { Route as AuthenticatedPharmacyRouteImport } from './routes/_authenticated/pharmacy'
+import { Route as AuthenticatedPurchaseInvoiceRouteImport } from './routes/_authenticated/purchase-invoice'
 import { Route as AuthenticatedRxReadingRouteImport } from './routes/_authenticated/rx-reading'
+import { Route as AuthenticatedSalesBillRouteImport } from './routes/_authenticated/sales-bill'
 import { Route as AuthenticatedShopPosterRouteImport } from './routes/_authenticated/shop-poster'
 import { Route as AuthenticatedShopStockRouteImport } from './routes/_authenticated/shop-stock'
 import { Route as AuthenticatedShortagesRouteImport } from './routes/_authenticated/shortages'
 import { Route as AuthenticatedStockImportRouteImport } from './routes/_authenticated/stock-import'
 import { Route as AuthenticatedStockMovesRouteImport } from './routes/_authenticated/stock-moves'
+import { Route as AuthenticatedStockRecordsRouteImport } from './routes/_authenticated/stock-records'
 import { Route as AuthenticatedStockReviewRouteImport } from './routes/_authenticated/stock-review'
 import { Route as AuthenticatedWelcomeRouteImport } from './routes/_authenticated/welcome'
 import { Route as DashboardsIndexRouteImport } from './routes/dashboards.index'
@@ -143,9 +146,20 @@ const AuthenticatedPharmacyRoute = AuthenticatedPharmacyRouteImport.update({
   path: '/pharmacy',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedPurchaseInvoiceRoute =
+  AuthenticatedPurchaseInvoiceRouteImport.update({
+    id: '/purchase-invoice',
+    path: '/purchase-invoice',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedRxReadingRoute = AuthenticatedRxReadingRouteImport.update({
   id: '/rx-reading',
   path: '/rx-reading',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedSalesBillRoute = AuthenticatedSalesBillRouteImport.update({
+  id: '/sales-bill',
+  path: '/sales-bill',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedShopPosterRoute = AuthenticatedShopPosterRouteImport.update({
@@ -174,6 +188,12 @@ const AuthenticatedStockMovesRoute = AuthenticatedStockMovesRouteImport.update({
   path: '/stock-moves',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedStockRecordsRoute =
+  AuthenticatedStockRecordsRouteImport.update({
+    id: '/stock-records',
+    path: '/stock-records',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedStockReviewRoute =
   AuthenticatedStockReviewRouteImport.update({
     id: '/stock-review',
@@ -250,12 +270,15 @@ export interface FileRoutesByFullPath {
   '/orders': typeof AuthenticatedOrdersRoute
   '/patient-orders': typeof AuthenticatedPatientOrdersRoute
   '/pharmacy': typeof AuthenticatedPharmacyRoute
+  '/purchase-invoice': typeof AuthenticatedPurchaseInvoiceRoute
   '/rx-reading': typeof AuthenticatedRxReadingRoute
+  '/sales-bill': typeof AuthenticatedSalesBillRoute
   '/shop-poster': typeof AuthenticatedShopPosterRoute
   '/shop-stock': typeof AuthenticatedShopStockRoute
   '/shortages': typeof AuthenticatedShortagesRoute
   '/stock-import': typeof AuthenticatedStockImportRoute
   '/stock-moves': typeof AuthenticatedStockMovesRoute
+  '/stock-records': typeof AuthenticatedStockRecordsRoute
   '/stock-review': typeof AuthenticatedStockReviewRoute
   '/welcome': typeof AuthenticatedWelcomeRoute
   '/dashboards/$role': typeof DashboardsRoleRoute
@@ -287,12 +310,15 @@ export interface FileRoutesByTo {
   '/orders': typeof AuthenticatedOrdersRoute
   '/patient-orders': typeof AuthenticatedPatientOrdersRoute
   '/pharmacy': typeof AuthenticatedPharmacyRoute
+  '/purchase-invoice': typeof AuthenticatedPurchaseInvoiceRoute
   '/rx-reading': typeof AuthenticatedRxReadingRoute
+  '/sales-bill': typeof AuthenticatedSalesBillRoute
   '/shop-poster': typeof AuthenticatedShopPosterRoute
   '/shop-stock': typeof AuthenticatedShopStockRoute
   '/shortages': typeof AuthenticatedShortagesRoute
   '/stock-import': typeof AuthenticatedStockImportRoute
   '/stock-moves': typeof AuthenticatedStockMovesRoute
+  '/stock-records': typeof AuthenticatedStockRecordsRoute
   '/stock-review': typeof AuthenticatedStockReviewRoute
   '/welcome': typeof AuthenticatedWelcomeRoute
   '/dashboards/$role': typeof DashboardsRoleRoute
@@ -326,12 +352,15 @@ export interface FileRoutesById {
   '/_authenticated/orders': typeof AuthenticatedOrdersRoute
   '/_authenticated/patient-orders': typeof AuthenticatedPatientOrdersRoute
   '/_authenticated/pharmacy': typeof AuthenticatedPharmacyRoute
+  '/_authenticated/purchase-invoice': typeof AuthenticatedPurchaseInvoiceRoute
   '/_authenticated/rx-reading': typeof AuthenticatedRxReadingRoute
+  '/_authenticated/sales-bill': typeof AuthenticatedSalesBillRoute
   '/_authenticated/shop-poster': typeof AuthenticatedShopPosterRoute
   '/_authenticated/shop-stock': typeof AuthenticatedShopStockRoute
   '/_authenticated/shortages': typeof AuthenticatedShortagesRoute
   '/_authenticated/stock-import': typeof AuthenticatedStockImportRoute
   '/_authenticated/stock-moves': typeof AuthenticatedStockMovesRoute
+  '/_authenticated/stock-records': typeof AuthenticatedStockRecordsRoute
   '/_authenticated/stock-review': typeof AuthenticatedStockReviewRoute
   '/_authenticated/welcome': typeof AuthenticatedWelcomeRoute
   '/dashboards/$role': typeof DashboardsRoleRoute
@@ -365,12 +394,15 @@ export interface FileRouteTypes {
     | '/orders'
     | '/patient-orders'
     | '/pharmacy'
+    | '/purchase-invoice'
     | '/rx-reading'
+    | '/sales-bill'
     | '/shop-poster'
     | '/shop-stock'
     | '/shortages'
     | '/stock-import'
     | '/stock-moves'
+    | '/stock-records'
     | '/stock-review'
     | '/welcome'
     | '/dashboards/$role'
@@ -402,12 +434,15 @@ export interface FileRouteTypes {
     | '/orders'
     | '/patient-orders'
     | '/pharmacy'
+    | '/purchase-invoice'
     | '/rx-reading'
+    | '/sales-bill'
     | '/shop-poster'
     | '/shop-stock'
     | '/shortages'
     | '/stock-import'
     | '/stock-moves'
+    | '/stock-records'
     | '/stock-review'
     | '/welcome'
     | '/dashboards/$role'
@@ -440,12 +475,15 @@ export interface FileRouteTypes {
     | '/_authenticated/orders'
     | '/_authenticated/patient-orders'
     | '/_authenticated/pharmacy'
+    | '/_authenticated/purchase-invoice'
     | '/_authenticated/rx-reading'
+    | '/_authenticated/sales-bill'
     | '/_authenticated/shop-poster'
     | '/_authenticated/shop-stock'
     | '/_authenticated/shortages'
     | '/_authenticated/stock-import'
     | '/_authenticated/stock-moves'
+    | '/_authenticated/stock-records'
     | '/_authenticated/stock-review'
     | '/_authenticated/welcome'
     | '/dashboards/$role'
@@ -618,11 +656,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPharmacyRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/purchase-invoice': {
+      id: '/_authenticated/purchase-invoice'
+      path: '/purchase-invoice'
+      fullPath: '/purchase-invoice'
+      preLoaderRoute: typeof AuthenticatedPurchaseInvoiceRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/rx-reading': {
       id: '/_authenticated/rx-reading'
       path: '/rx-reading'
       fullPath: '/rx-reading'
       preLoaderRoute: typeof AuthenticatedRxReadingRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/sales-bill': {
+      id: '/_authenticated/sales-bill'
+      path: '/sales-bill'
+      fullPath: '/sales-bill'
+      preLoaderRoute: typeof AuthenticatedSalesBillRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/shop-poster': {
@@ -658,6 +710,13 @@ declare module '@tanstack/react-router' {
       path: '/stock-moves'
       fullPath: '/stock-moves'
       preLoaderRoute: typeof AuthenticatedStockMovesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/stock-records': {
+      id: '/_authenticated/stock-records'
+      path: '/stock-records'
+      fullPath: '/stock-records'
+      preLoaderRoute: typeof AuthenticatedStockRecordsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/stock-review': {
@@ -748,12 +807,15 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedOrdersRoute: typeof AuthenticatedOrdersRoute
   AuthenticatedPatientOrdersRoute: typeof AuthenticatedPatientOrdersRoute
   AuthenticatedPharmacyRoute: typeof AuthenticatedPharmacyRoute
+  AuthenticatedPurchaseInvoiceRoute: typeof AuthenticatedPurchaseInvoiceRoute
   AuthenticatedRxReadingRoute: typeof AuthenticatedRxReadingRoute
+  AuthenticatedSalesBillRoute: typeof AuthenticatedSalesBillRoute
   AuthenticatedShopPosterRoute: typeof AuthenticatedShopPosterRoute
   AuthenticatedShopStockRoute: typeof AuthenticatedShopStockRoute
   AuthenticatedShortagesRoute: typeof AuthenticatedShortagesRoute
   AuthenticatedStockImportRoute: typeof AuthenticatedStockImportRoute
   AuthenticatedStockMovesRoute: typeof AuthenticatedStockMovesRoute
+  AuthenticatedStockRecordsRoute: typeof AuthenticatedStockRecordsRoute
   AuthenticatedStockReviewRoute: typeof AuthenticatedStockReviewRoute
   AuthenticatedWelcomeRoute: typeof AuthenticatedWelcomeRoute
 }
@@ -766,12 +828,15 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedOrdersRoute: AuthenticatedOrdersRoute,
   AuthenticatedPatientOrdersRoute: AuthenticatedPatientOrdersRoute,
   AuthenticatedPharmacyRoute: AuthenticatedPharmacyRoute,
+  AuthenticatedPurchaseInvoiceRoute: AuthenticatedPurchaseInvoiceRoute,
   AuthenticatedRxReadingRoute: AuthenticatedRxReadingRoute,
+  AuthenticatedSalesBillRoute: AuthenticatedSalesBillRoute,
   AuthenticatedShopPosterRoute: AuthenticatedShopPosterRoute,
   AuthenticatedShopStockRoute: AuthenticatedShopStockRoute,
   AuthenticatedShortagesRoute: AuthenticatedShortagesRoute,
   AuthenticatedStockImportRoute: AuthenticatedStockImportRoute,
   AuthenticatedStockMovesRoute: AuthenticatedStockMovesRoute,
+  AuthenticatedStockRecordsRoute: AuthenticatedStockRecordsRoute,
   AuthenticatedStockReviewRoute: AuthenticatedStockReviewRoute,
   AuthenticatedWelcomeRoute: AuthenticatedWelcomeRoute,
 }
