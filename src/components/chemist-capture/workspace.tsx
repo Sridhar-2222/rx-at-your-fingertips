@@ -12,7 +12,7 @@ import { useLang } from '@/lib/i18n';
 import { supabase } from '@/integrations/supabase/client';
 import { compressImage, DOCUMENT } from '@/lib/image-compress';
 import { captureKey, clearDraftLocal, loadDraft, saveDraftLocal, wasInterrupted } from '@/lib/capture-store';
-import { applyReading, readUi, blankDetails, blankLine, captureTitles, captureUi as u, draftUi, captureDraftState, unresolvedProductFields, photoReady, persistPhotoReview, sameCaptureScope, missingForStock, isAlreadyUploaded, READ_TIME_LIMIT_MS, type CaptureKind, type CapturePhoto, type CaptureDetails, type CaptureStep } from '@/lib/chemist-capture';
+import { applyReading, type ReadFields, readUi, blankDetails, blankLine, captureTitles, captureUi as u, draftUi, captureDraftState, unresolvedProductFields, photoReady, persistPhotoReview, sameCaptureScope, missingForStock, isAlreadyUploaded, READ_TIME_LIMIT_MS, type CaptureKind, type CapturePhoto, type CaptureDetails, type CaptureStep } from '@/lib/chemist-capture';
 import { LocalOcrError, mapLocalOcrToCapture, recognizeCapturePhotosLocally, type LocalOcrProgress } from '@/lib/chemist-photo-ocr';
 import { pilotShopForEmail, reconnectPilotShop, rememberPilotShop, sessionState, SessionLostError, withReconnect } from '@/lib/pilot-session';
 type Path='/shop-stock'|'/purchase-invoice'|'/sales-bill';
@@ -73,7 +73,19 @@ function Flow({kind,biz,user,here}:{kind:CaptureKind;biz:string;user:string;here
   readAbort.current?.abort();const controller=new AbortController();readAbort.current=controller;const run=++readRun.current;setReadState('reading');setReadMsg(null);setReadProgress(null);setUnclear([]);setUnmatched([]);
   // Slow phone: stop after a time limit; staff type the details instead. A late result is ignored (run number moved on).
   const timer=setTimeout(()=>{if(run!==readRun.current)return;controller.abort();readRun.current+=1;setReadState('error');setReadProgress(null);setReadMsg(readUi.tooSlow);},READ_TIME_LIMIT_MS);
-  try{const recognized=await recognizeCapturePhotosLocally(photos,async photo=>{const {data,error}=await supabase.storage.from('chemist-captures').download(photo.path);if(error||!data)throw error??new Error('photo_download_failed');return data;},progress=>{if(run===readRun.current)setReadProgress(progress);},controller.signal);
+  try{
+   // 1) Online reader first (vision AI via the ocr-read function): reads medicine packs far better than the phone.
+   //    If it is not set up (no key) or fails, fall back to reading on the phone.
+   const cloudPaths=photos.filter(x=>x.type.startsWith('image/')).map(x=>x.path);
+   if(cloudPaths.length){setReadProgress({stage:'recognizing',page:1,total:cloudPaths.length,percent:0});
+    const cloud=await supabase.functions.invoke('ocr-read',{body:{kind,paths:cloudPaths}}).catch(()=>({data:null,error:new Error('network')}));
+    if(run!==readRun.current||controller.signal.aborted)return;
+    const fields=!cloud.error?((cloud.data as {fields?:ReadFields}|null)?.fields??null):null;
+    if(fields){const applied=applyReading(kind,dRef.current,fields,entries.data??[]);const cloudUnclear=Array.isArray(fields.unclear)?fields.unclear.map(String):[];
+     setD(applied.details);setVerified(false);setUnclear((kind==='product'?unresolvedProductFields(cloudUnclear,applied.details):cloudUnclear).slice(0,20));setUnmatched(applied.unmatched);setReadState('done');setReadProgress(null);
+     const got=Object.entries(fields).some(([k,v])=>k!=='unclear'&&(Array.isArray(v)?v.length>0:v!=null&&String(v).trim()!==''));setReadMsg(got?readUi.read:readUi.noText);return;}}
+   // 2) On-phone reading (Tesseract), as before.
+   const recognized=await recognizeCapturePhotosLocally(photos,async photo=>{const {data,error}=await supabase.storage.from('chemist-captures').download(photo.path);if(error||!data)throw error??new Error('photo_download_failed');return data;},progress=>{if(run===readRun.current)setReadProgress(progress);},controller.signal);
    if(run!==readRun.current||controller.signal.aborted)return;const mapped=mapLocalOcrToCapture(kind,recognized);const applied=applyReading(kind,dRef.current,mapped.fields,entries.data??[]);const remainingUnclear=kind==='product'?unresolvedProductFields(mapped.unclear,applied.details):mapped.unclear;setD(applied.details);setVerified(false);setUnclear(remainingUnclear.slice(0,20));setUnmatched(applied.unmatched);setReadState('done');setReadMsg(mapped.hasSuggestions?readUi.read:readUi.noText);
   }catch(error){if(run!==readRun.current||controller.signal.aborted)return;setReadState('error');setReadMsg(error instanceof LocalOcrError?(error.code==='unsupported_format'?readUi.unsupportedFormat:error.code==='too_large'?readUi.tooLarge:readUi.failed):readUi.failed);}
   finally{clearTimeout(timer);if(readAbort.current===controller)readAbort.current=null;}}
