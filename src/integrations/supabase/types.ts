@@ -1071,6 +1071,60 @@ export type Database = {
           },
         ]
       }
+      pilot_access_codes: {
+        Row: {
+          account_type: string
+          active: boolean
+          code: string
+          created_at: string
+          label: string
+          last_used_at: string | null
+          user_id: string | null
+          workspace_kind: string | null
+          workspace_name: string | null
+        }
+        Insert: {
+          account_type: string
+          active?: boolean
+          code: string
+          created_at?: string
+          label: string
+          last_used_at?: string | null
+          user_id?: string | null
+          workspace_kind?: string | null
+          workspace_name?: string | null
+        }
+        Update: {
+          account_type?: string
+          active?: boolean
+          code?: string
+          created_at?: string
+          label?: string
+          last_used_at?: string | null
+          user_id?: string | null
+          workspace_kind?: string | null
+          workspace_name?: string | null
+        }
+        Relationships: []
+      }
+      pilot_code_attempts: {
+        Row: {
+          at: string
+          id: number
+          ip: string
+        }
+        Insert: {
+          at?: string
+          id?: number
+          ip: string
+        }
+        Update: {
+          at?: string
+          id?: number
+          ip?: string
+        }
+        Relationships: []
+      }
       prescription_lines: {
         Row: {
           confirmed_at: string | null
