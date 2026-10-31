@@ -221,7 +221,7 @@ export const rxUi = {
   needsReview: { en: "Needs review", te: "సమీక్ష అవసరం" },
   reviewed: { en: "Reviewed", te: "సమీక్షించబడింది" },
   ocr: { en: "Read automatically (OCR)", te: "ఆటోమేటిక్‌గా చదవండి (OCR)" },
-  ocrOff: { en: "Automatic reading is OFF. It needs owner approval of provider, cost and patient-data terms. Type the lines below instead.", te: "ఆటోమేటిక్ చదవడం ఆఫ్‌లో ఉంది. ప్రొవైడర్, ఖర్చు, రోగి డేటా నిబంధనలకు యజమాని అనుమతి కావాలి. కింద వరుసలను టైప్ చేయండి." },
+  ocrOff: { en: "Automatic reading is not connected yet. Type the lines below.", te: "ఆటోమేటిక్ చదవడం ఇంకా కనెక్ట్ కాలేదు. కింద వరుసలను టైప్ చేయండి." },
   transcribe: { en: "Type what you read — one medicine per line", te: "మీరు చదివినది టైప్ చేయండి — ఒక్కో వరుసకు ఒక మందు" },
   addLines: { en: "Add lines", te: "వరుసలు చేర్చండి" },
   lines: { en: "Lines", te: "వరుసలు" },

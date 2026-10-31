@@ -105,7 +105,7 @@ export const orUi = {
   willBe: { en: "Result", te: "ఫలితం" },
   from: { en: "From", te: "నుండి" },
   to: { en: "To", te: "కు" },
-  billLater: { en: "Label reading from photos (AI) is off until the owner approves its cost.", te: "ఫోటో నుండి లేబుల్ చదవడం (AI) యజమాని ఖర్చు అనుమతి వరకు ఆఫ్‌లో ఉంది." },
+  billLater: { en: "Reading details from photos is not connected yet.", te: "ఫోటో నుండి వివరాలు చదవడం ఇంకా కనెక్ట్ కాలేదు." },
 } satisfies Record<string, T>;
 
 // ---- Bills and party ledger ----
