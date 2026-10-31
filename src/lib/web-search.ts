@@ -26,13 +26,26 @@ export function googleSearchUrl(query: string, vertical: Vertical = "all"): stri
 /** Speech language for the app language (Telugu first). */
 export const speechLang = (lang: "te" | "en") => (lang === "te" ? "te-IN" : "en-IN");
 
+/** Languages the mic can listen in. Labels are shown in their own script. */
+export const VOICE_LANGS = [
+  { code: "te-IN", label: "తెలుగు" },
+  { code: "en-IN", label: "English" },
+  { code: "hi-IN", label: "हिन्दी" },
+  { code: "ur-IN", label: "اردو" },
+] as const;
+export type VoiceLang = (typeof VOICE_LANGS)[number]["code"];
+export function isVoiceLang(v: unknown): v is VoiceLang {
+  return VOICE_LANGS.some((l) => l.code === v);
+}
+
 export const wsUi = {
   label: p("Search the web", "వెబ్‌లో వెతకండి"),
   placeholder: p("Type or tap the mic: medicine, doctor, hospital…", "టైప్ చేయండి లేదా మైక్ నొక్కండి: మందు, డాక్టర్, ఆసుపత్రి…"),
   search: p("Search", "వెతకండి"),
   mic: p("Speak to search", "మాట్లాడి వెతకండి"),
+  voiceLang: p("Voice language", "మాట్లాడే భాష"),
   listening: p("Listening… speak now", "వింటోంది… ఇప్పుడు మాట్లాడండి"),
   noVoice: p("Voice search is not available in this browser. Use the keyboard's mic key instead.", "ఈ బ్రౌజర్‌లో వాయిస్ సెర్చ్ లేదు. కీబోర్డ్‌లోని మైక్ బటన్ వాడండి."),
   voiceFailed: p("Didn't catch that. Tap the mic and try again.", "వినిపించలేదు. మైక్ నొక్కి మళ్ళీ ప్రయత్నించండి."),
-  note: p("Opens Google in a new tab. Rx Fingertip does not save what you search.", "Google కొత్త ట్యాబ్‌లో తెరుచుకుంటుంది. మీరు వెతికింది Rx Fingertip సేవ్ చేయదు."),
+  note: p("Opens Google. Use the back button to return. Rx Fingertip does not save what you search.", "Google తెరుచుకుంటుంది. తిరిగి రావడానికి వెనుక బటన్ నొక్కండి. మీరు వెతికింది Rx Fingertip సేవ్ చేయదు."),
 };
