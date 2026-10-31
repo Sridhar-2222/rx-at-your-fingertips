@@ -35,3 +35,9 @@ Assumptions and choices made during autonomous work, so the owner can review or 
 1. **A private page now opens directly.** The first time a phone opens one, `pilot-access` (`{device: true, role}`) makes a new TEST account and workspace just for that phone, then the page opens. The role comes from the page (`roleForPath` in `auth-content.ts`: shop pages make a chemist, `/stock-import` a distributor, health pages a patient, `/directory-admin` a hospital). Pages that don't show a role (`/pharmacy`, `/orders`, `/doctors`, `/learn`) ask "Who are you?" once, with 5 buttons. No typing.
 2. Each phone has its own account, so data stays separate under the same RLS. Clearing the browser or changing phones starts a new empty account. Limit: 20 new accounts per hour per internet address.
 3. Codes 101–106 still work on the server but are no longer shown in the app.
+
+## 31 Oct 2026 — Shared pilot shops: Shop 33 and Mega (owner request)
+1. Choosing Chemist (or opening a shop page) now asks **Which shop?**: Shop 33, Mega Pharmacy, or another shop (own test space on that phone). Every phone that picks Shop 33 signs in to Shop 33's one shared pilot account (`pilot_access_codes` 101, workspace "Shop 33 (Pilot)"); Mega uses 102 ("Mega Pharmacy (Pilot)"). So all of a shop's phones see the same stock records. No login, no code box.
+2. Anyone with the link can pick either shop during the pilot, and entries don't record which phone made them (one shared account). Fine for the 10-product trial; replace with per-staff sign-in before a real launch.
+3. Sign-out is now "this phone only" (`scope: "local"`), so one phone signing out does not sign out the rest of the shop.
+4. If two phones set up the same shop at the same moment, the second one waits and retries once; the function also re-creates a missing shop workspace on the next visit.

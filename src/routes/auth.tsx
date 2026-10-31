@@ -77,13 +77,23 @@ function AuthPage() {
   // The role comes from the page asked for; if the page does not say, one tap on "Who are you?".
   const autoRole = roleForPath(next);
   const [opening, setOpening] = useState(pilotAccessEnabled);
-  async function openAs(role: PilotRole) {
+  const [step, setStep] = useState<"role" | "shop">(autoRole === "chemist" ? "shop" : "role");
+  function openAs(role: PilotRole) {
+    if (role === "chemist" && step === "role") return setStep("shop");
+    return enter({ device: true, role }, role);
+  }
+  async function enter(body: Record<string, unknown>, role: PilotRole, retry = true): Promise<void> {
     setBusy(true);
     setOpening(true);
     setErr(null);
     try {
-      const { data, error } = await supabase.functions.invoke("pilot-access", { body: { device: true, role } });
+      const { data, error } = await supabase.functions.invoke("pilot-access", { body });
       if (error) {
+        const st = (error as { context?: { status?: number } }).context?.status;
+        if (st === 503 && retry) {
+          await new Promise((r) => setTimeout(r, 1500));
+          return enter(body, role, false);
+        }
         const status = (error as { context?: { status?: number } }).context?.status;
         setErr(t(status === 429 ? authUi.codeTooMany : authUi.pilotAccessFailed));
         setOpening(false);
@@ -106,7 +116,7 @@ function AuthPage() {
     supabase.auth.getSession().then(({ data }) => {
       if (!alive) return;
       if (data.session) navigate({ to: dest, replace: true });
-      else if (autoRole) void openAs(autoRole);
+      else if (autoRole && autoRole !== "chemist") void openAs(autoRole);
       else setOpening(false);
     });
     return () => { alive = false; };
@@ -117,7 +127,7 @@ function AuthPage() {
   return (
     <SiteShell>
       <div className="mx-auto max-w-sm space-y-5 px-4 py-8">
-        <h1 className="text-3xl font-bold text-primary">{t(pilotAccessEnabled ? authUi.whoTitle : title)}</h1>
+        <h1 className="text-3xl font-bold text-primary">{t(pilotAccessEnabled ? (step === "shop" ? authUi.shopTitle : authUi.whoTitle) : title)}</h1>
         {next && !pilotAccessEnabled && (
           <div role="status" className="space-y-2 rounded-lg border-2 border-accent bg-accent/15 p-3">
             <p className="font-semibold">{t(authUi.privatePrompt)}</p>
@@ -125,8 +135,23 @@ function AuthPage() {
           </div>
         )}
         {pilotAccessEnabled && opening && !err && <p role="status" className="text-lg font-semibold">{t(authUi.opening)}</p>}
-        {pilotAccessEnabled && !opening && (
+        {pilotAccessEnabled && !opening && step === "shop" && (
           <div className="space-y-3">
+            <p className="text-sm">{t(authUi.shopNote)}</p>
+            {([["33", authUi.shop33], ["mega", authUi.shopMega]] as const).map(([shop, label]) => (
+              <button key={shop} type="button" disabled={busy} onClick={() => void enter({ shop }, "chemist")}
+                className="min-h-16 w-full rounded-xl bg-primary px-4 text-left text-xl font-bold text-primary-foreground disabled:opacity-60">
+                {t(label)} →
+              </button>
+            ))}
+            <button type="button" disabled={busy} onClick={() => void enter({ device: true, role: "chemist" }, "chemist")}
+              className="min-h-12 w-full rounded-xl border-2 border-primary px-4 text-left font-semibold text-primary disabled:opacity-60">
+              {t(authUi.shopOther)}
+            </button>
+            <button type="button" onClick={() => setStep("role")} className="min-h-11 font-semibold text-primary underline">← {t(authUi.back)}</button>
+          </div>
+        )}
+        {pilotAccessEnabled && !opening && step === "role" && (          <div className="space-y-3">
             <p className="text-sm">{t(authUi.whoNote)}</p>
             {([
               ["chemist", authUi.roleChemist], ["distributor", authUi.roleDistributor], ["patient", authUi.rolePatient],
