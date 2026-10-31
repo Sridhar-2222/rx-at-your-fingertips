@@ -4,6 +4,7 @@ import { SiteShell } from "@/components/site-shell";
 import { ROLE_IDS, roles, ui, type RoleId } from "@/lib/content";
 import { useLang } from "@/lib/i18n";
 import { demoUi } from "@/lib/demo-content";
+import { WebSearch } from "@/components/web-search";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -34,6 +35,7 @@ function Index() {
           <p className="text-sm font-semibold uppercase tracking-wider text-accent">Rx Fingertip</p>
           <h1 className="mt-2 text-balance text-3xl font-bold leading-tight sm:text-5xl">{t(ui.tagline)}</h1>
           <p className="mt-4 max-w-xl text-base opacity-90 sm:text-lg">{t(ui.heroBody)}</p>
+          <WebSearch />
           <a
             href="#roles"
             className="mt-6 inline-flex min-h-12 items-center gap-2 rounded-xl bg-accent px-5 text-base font-bold text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
