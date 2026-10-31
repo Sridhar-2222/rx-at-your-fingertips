@@ -2,6 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { SiteShell } from "@/components/site-shell";
 import { supabase } from "@/integrations/supabase/client";
+import { isPilotShop, rememberPilotShop } from "@/lib/pilot-session";
 import { useLang } from "@/lib/i18n";
 import { authUi, pilotDeviceAccessEnabled, roleForPath, safeNext, type PilotRole } from "@/lib/auth-content";
 
@@ -101,6 +102,8 @@ function AuthPage() {
       }
       const s = await supabase.auth.setSession({ access_token: data.access_token, refresh_token: data.refresh_token });
       if (s.error) throw s.error;
+      // Remember a shared pilot shop on this phone, so a dropped sign-in can be restored on the photo pages.
+      rememberPilotShop(isPilotShop(body["shop"]) ? body["shop"] : null);
       navigate({ to: next ?? (role === "patient" ? "/my-health" : "/pharmacy"), replace: true });
     } catch {
       setErr(t(authUi.pilotAccessFailed));

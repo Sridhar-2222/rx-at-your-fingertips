@@ -32,13 +32,47 @@ export const captureUi={
  noBack:p('Back label not applicable','వెనుక లేబుల్ వర్తించదు'), failed:p('Not saved. Your photos are still here. Check your connection and retry.','సేవ్ కాలేదు. మీ ఫోటోలు ఇక్కడే ఉన్నాయి. కనెక్షన్ చూసి మళ్ళీ ప్రయత్నించండి.'),
  badFile:p('Use JPG, PNG, WebP, HEIC/HEIF or PDF. Photos up to 40 MB are shrunk automatically; PDFs up to 20 MB; 10 pages. Product labels must be photos.','JPG, PNG, WebP, HEIC/HEIF లేదా PDF వాడండి. 40 MB వరకు ఫోటోలు ఆటోమేటిక్‌గా చిన్నవి అవుతాయి; PDF 20 MB వరకు; 10 పేజీలు. ఉత్పత్తి లేబుల్స్ ఫోటోలు కావాలి.'),
  off:p('Photo reading is unavailable. Enter and check the details manually; nothing has been extracted or verified.','ఫోటో చదవడం అందుబాటులో లేదు. వివరాలు చేతితో నమోదు చేసి తనిఖీ చేయండి; ఏ వివరాలు చదవబడలేదు లేదా నిర్ధారించబడలేదు.'),
- verify:p('I corrected and verified every detail and quantity. Record this once in shop stock.','ప్రతి వివరాన్ని, పరిమాణాన్ని సరిచేసి నిర్ధారించాను. షాప్ స్టాక్‌లో ఒకసారి నమోదు చేయండి.'),
- record:p('Confirm & record','నిర్ధారించి నమోదు చేయండి'),recorded:p('Recorded. This draft cannot be recorded again.','నమోదైంది. ఈ డ్రాఫ్ట్‌ను మళ్ళీ నమోదు చేయలేరు.'),
- required:p('Complete the required details and check each quantity before recording.','నమోదుకు ముందు అవసరమైన వివరాలు నింపి ప్రతి పరిమాణం తనిఖీ చేయండి.'),
+ verify:p('I checked every detail and quantity against the photo.','ప్రతి వివరం, పరిమాణం ఫోటోతో సరిచూశాను.'),
+ record:p('Save to stock','స్టాక్‌లో సేవ్ చేయండి'),recorded:p('Saved to stock ✓','స్టాక్‌లో సేవ్ అయింది ✓'),
+ recordedNext:p('Saved to stock ✓ Tap "Upload next" for the next one.','స్టాక్‌లో సేవ్ అయింది ✓ తదుపరి దానికి "తదుపరి అప్‌లోడ్" నొక్కండి.'),
+ notInStock:p('Not in stock yet. Fill the details, tick the box and tap "Save to stock".','ఇంకా స్టాక్‌లో లేదు. వివరాలు నింపి, బాక్స్ టిక్ చేసి "స్టాక్‌లో సేవ్ చేయండి" నొక్కండి.'),
+ notInStockShort:p('Not in stock yet','ఇంకా స్టాక్‌లో లేదు'),
+ fillToSave:p('To save to stock, fill:','స్టాక్‌లో సేవ్ చేయడానికి నింపండి:'),
+ tickToSave:p('Tick the box "I checked every detail…" above the button.','బటన్ పైన ఉన్న "ప్రతి వివరం… సరిచూశాను" బాక్స్ టిక్ చేయండి.'),
+ eachLinePurchase:p('every line: stock item or product name, and quantity','ప్రతి వరుస: స్టాక్ వస్తువు లేదా ఉత్పత్తి పేరు, పరిమాణం'),
+ eachLineSale:p('every line: stock item and quantity','ప్రతి వరుస: స్టాక్ వస్తువు, పరిమాణం'),
+ signedOut:p('This phone was signed out, so this was not saved. Tap "Open my shop again", then save once more.','ఈ ఫోన్ సైన్ అవుట్ అయింది, కాబట్టి ఇది సేవ్ కాలేదు. "మీ షాప్ మళ్ళీ తెరవండి" నొక్కి, మళ్ళీ సేవ్ చేయండి.'),
+ signedOutPage:p('This phone was signed out. Tap "Open my shop again" to continue.','ఈ ఫోన్ సైన్ అవుట్ అయింది. కొనసాగించడానికి "మీ షాప్ మళ్ళీ తెరవండి" నొక్కండి.'),
+ openShopAgain:p('Open my shop again','మీ షాప్ మళ్ళీ తెరవండి'),
+ reconnecting:p('Reconnecting this phone to your shop…','ఈ ఫోన్‌ను మీ షాప్‌కు మళ్ళీ కలుపుతోంది…'),
  stock:p('Stock records & expiry','స్టాక్ రికార్డులు & గడువు'),moves:p('Movement history','కదలికల చరిత్ర'),empty:p('No saved drafts for this operation.','ఈ పనికి సేవ్ చేసిన డ్రాఫ్ట్‌లు లేవు.'),
- saveDetails:p('Save details draft','వివరాల డ్రాఫ్ట్ సేవ్ చేయండి'),detailSaved:p('Details draft saved; stock unchanged.','వివరాల డ్రాఫ్ట్ సేవ్ అయింది; స్టాక్ మారలేదు.'),
- newLine:p('Add line','వరుస చేర్చండి'),existing:p('Stock item','స్టాక్ వస్తువు'),newItem:p('New product (purchase only)','కొత్త ఉత్పత్తి (కొనుగోలు మాత్రమే)'),name:p('Product name','ఉత్పత్తి పేరు'),pack:p('Pack','ప్యాక్'),batch:p('Batch','బ్యాచ్'),expiry:p('Expiry','గడువు'),mrp:p('MRP','ఎంఆర్‌పి'),quantity:p('Quantity','పరిమాణం'),bin:p('Bin','బిన్'),supplier:p('Supplier','సరఫరాదారు'),invoice:p('Invoice number','ఇన్వాయిస్ సంఖ్య'),date:p('Date','తేదీ'),rate:p('Rate','ధర'),original:p('Original photo','అసలు ఫోటో'),savedOnly:p('Photos saved. Stock unchanged. Details need review.','ఫోటోలు సేవ్ అయ్యాయి. స్టాక్ మారలేదు. వివరాలు తనిఖీ చేయాలి.'),
+ saveDetails:p('Save and finish later','సేవ్ చేసి తర్వాత పూర్తి చేయండి'),detailSaved:p('Saved for later. Not in stock yet: open it from "Saved drafts" and tap "Save to stock".','తర్వాత కోసం సేవ్ అయింది. ఇంకా స్టాక్‌లో లేదు: "సేవ్ చేసిన డ్రాఫ్ట్‌లు"లో తెరిచి "స్టాక్‌లో సేవ్ చేయండి" నొక్కండి.'),
+ newLine:p('Add line','వరుస చేర్చండి'),existing:p('Stock item','స్టాక్ వస్తువు'),newItem:p('New product (purchase only)','కొత్త ఉత్పత్తి (కొనుగోలు మాత్రమే)'),name:p('Product name','ఉత్పత్తి పేరు'),pack:p('Pack','ప్యాక్'),batch:p('Batch','బ్యాచ్'),expiry:p('Expiry','గడువు'),mrp:p('MRP','ఎంఆర్‌పి'),quantity:p('Quantity','పరిమాణం'),bin:p('Bin','బిన్'),supplier:p('Supplier','సరఫరాదారు'),invoice:p('Invoice number','ఇన్వాయిస్ సంఖ్య'),date:p('Date','తేదీ'),rate:p('Rate','ధర'),original:p('Original photo','అసలు ఫోటో'),savedOnly:p('Photos saved. Now fill the details and tap "Save to stock".','ఫోటోలు సేవ్ అయ్యాయి. ఇప్పుడు వివరాలు నింపి "స్టాక్‌లో సేవ్ చేయండి" నొక్కండి.'),
 };
+type T={en:string;te:string};
+/** What still stops "Save to stock", in plain words. Empty exactly when detailsReady(kind,d) and the check box is ticked. */
+export function missingForStock(kind:CaptureKind,d:CaptureDetails,verified:boolean):T[] {
+ const out:T[]=[];const u=captureUi;
+ if(kind==='product'){
+  if(!d.product_name.trim())out.push(u.name);
+  const q=d.quantity.trim();if(q===''||!Number.isFinite(Number(q))||Number(q)<0||Number(q)>1000000)out.push(u.quantity);
+ }else{
+  if(kind==='purchase'){if(!d.supplier.trim())out.push(u.supplier);if(!d.invoice.trim())out.push(u.invoice);}
+  const qty=(v:string)=>v.trim()!==''&&Number.isFinite(Number(v))&&Number(v)>0&&Number(v)<=1000000;
+  const lineOk=d.lines.length>0&&d.lines.length<=60&&d.lines.every(l=>qty(l.quantity)&&(!!l.entry_id||(kind==='purchase'&&!!l.product_name.trim())));
+  if(!lineOk)out.push(kind==='purchase'?u.eachLinePurchase:u.eachLineSale);
+ }
+ if(!verified)out.push(u.tickToSave);
+ return out;
+}
+/** Storage refused the upload because this exact file is already there (an earlier try, or the same photo sent twice). */
+export function isAlreadyUploaded(error:{message?:string;error?:string;statusCode?:string|number}|null|undefined):boolean {
+ if(!error)return false;
+ const text=`${error.message??''} ${error.error??''}`.toLowerCase();
+ return String(error.statusCode??'')==='409'||text.includes('already exists')||text.includes('duplicate');
+}
+/** On-device reading stops after this long, so a slow phone never keeps staff waiting. */
+export const READ_TIME_LIMIT_MS=90_000;
 
 // ---------- Photo reading (suggestions only) ----------
 type Num = number | string | null | undefined;
@@ -96,4 +130,8 @@ export const readUi = {
   tooLarge: p('This photo is too large for on-device reading. Use a smaller JPEG, PNG, or WebP photo, or type the details.', 'ఈ పరికరంలో చదవడానికి ఫోటో చాలా పెద్దది. చిన్న JPEG, PNG, WebP ఫోటో వాడండి లేదా వివరాలు టైప్ చేయండి.'),
   failed: p('On-device reading failed. Check your connection and retry, or type the details manually.', 'ఈ పరికరంలో చదవడం విఫలమైంది. కనెక్షన్ చూసి మళ్ళీ ప్రయత్నించండి లేదా వివరాలను చేతితో నమోదు చేయండి.'),
   readLabel: p('Read:', 'చదివింది:'),
+  typeWhileReading: p('You can keep typing while it reads. It only fills empty boxes.', 'చదువుతున్నప్పుడు కూడా టైప్ చేయవచ్చు. ఇది ఖాళీ బాక్సులను మాత్రమే నింపుతుంది.'),
+  stop: p('Stop reading and type', 'చదవడం ఆపి టైప్ చేయండి'),
+  stopped: p('Reading stopped. Type the details.', 'చదవడం ఆపాం. వివరాలు టైప్ చేయండి.'),
+  tooSlow: p('Reading took too long on this phone, so it was stopped. Type the details.', 'ఈ ఫోన్‌లో చదవడానికి చాలా సమయం పట్టింది, అందుకే ఆపాం. వివరాలు టైప్ చేయండి.'),
 };
