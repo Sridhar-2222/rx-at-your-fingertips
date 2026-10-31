@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { answerStatus, isShopCode, validateLines } from "./orders";
+import { answerStatus, isShopCode, orUi, validateLines } from "./orders";
 
 test("order needs at least one medicine; blank rows are ignored", () => {
   expect(validateLines([{ product_name: "", qty: "" }])).toMatchObject({ ok: false, empty: true });
@@ -10,6 +10,17 @@ test("quantity must be above 0 and a name is required", () => {
   expect(validateLines([{ product_name: "Dolo", qty: "-2" }])).toMatchObject({ ok: false, errors: { 0: "qty" } });
   expect(validateLines([{ product_name: "", qty: "3" }])).toMatchObject({ ok: false, errors: { 0: "required" } });
 });
+test("valid shared inventory ids are preserved; malformed ids stay manual", () => {
+  const inventory = "3f1c2a4e-1111-4222-8333-444455556666";
+  expect(validateLines([{ product_name: "Dolo", qty: "2", inventory_id: inventory }])).toEqual({
+    ok: true,
+    items: [{ product_name: "Dolo", qty: 2, inventory_id: inventory }],
+  });
+  expect(validateLines([{ product_name: "Dolo", qty: "2", inventory_id: "not-a-uuid" }])).toEqual({
+    ok: true,
+    items: [{ product_name: "Dolo", qty: 2 }],
+  });
+});
 test("answer status: full, short supply, none", () => {
   expect(answerStatus([{ requested: 10, confirmed: 10 }])).toBe("accepted");
   expect(answerStatus([{ requested: 10, confirmed: 6 }, { requested: 5, confirmed: 5 }])).toBe("part_fulfilled");
@@ -18,6 +29,11 @@ test("answer status: full, short supply, none", () => {
 test("shop code must be a full id", () => {
   expect(isShopCode("abc")).toBe(false);
   expect(isShopCode(" 3f1c2a4e-1111-4222-8333-444455556666 ")).toBe(true);
+});
+test("order stock-sharing and reservation copy is available in Telugu", () => {
+  for (const key of ["stockHint", "sharingHint", "shareHidden", "shareAvailability", "shareExact", "cancelConfirm", "stockManualLine"] as const) {
+    expect(orUi[key].te.trim().length).toBeGreaterThan(0);
+  }
 });
 import { billPath, checkBillFile, ledger, validateBill, validatePayment } from "./orders";
 test("bill total = amount before tax + GST; bad amounts refused", () => {

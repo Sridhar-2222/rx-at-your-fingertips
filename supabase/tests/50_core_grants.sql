@@ -36,6 +36,8 @@ select t.ok('signed-in users keep the RPCs and the helpers RLS policies call',
     'public.is_business_member(uuid)','public.is_business_admin(uuid)','public.is_active_trade_link(uuid,uuid)',
     'public.can_access_prescription(uuid)','public.can_publish_videos()','public.create_my_workspace(text,text)',
     'public.submit_order(uuid,uuid,uuid,text,jsonb)','public.respond_order(uuid,boolean,jsonb)',
+    'public.set_distributor_stock_visibility(uuid,text)','public.list_distributor_stock_sharing(uuid)',
+    'public.list_distributor_stock_for_chemist(uuid,uuid,text)','public.cancel_order(uuid)',
     'public.record_bill(uuid,text,numeric,numeric,text)','public.record_payment(uuid,uuid,numeric,date,text,text,text)',
     'public.record_stock_movement(uuid,text,numeric,numeric,text,text,date)','public.import_distributor_stock(uuid,text,text,jsonb)']) f));
 select t.ok('signed-in users can still use the tables the app writes directly',
@@ -48,6 +50,27 @@ select t.ok('trade links, orders and order items are writable only through audit
   not has_table_privilege('authenticated', 'public.distributor_chemist_links', 'INSERT')
   and not has_table_privilege('authenticated', 'public.orders', 'INSERT')
   and not has_table_privilege('authenticated', 'public.order_items', 'INSERT'));
+select t.ok('raw distributor stock, canonical inventory, reservations and sharing settings are RPC-only',
+  not has_table_privilege('anon', 'public.distributor_stock', 'SELECT')
+  and not has_table_privilege('authenticated', 'public.distributor_stock', 'SELECT')
+  and not has_table_privilege('authenticated', 'public.distributor_stock', 'INSERT')
+  and not has_table_privilege('authenticated', 'public.distributor_stock', 'UPDATE')
+  and not has_table_privilege('authenticated', 'public.distributor_stock', 'DELETE')
+  and not has_table_privilege('anon', 'public.distributor_inventory', 'SELECT')
+  and not has_table_privilege('authenticated', 'public.distributor_inventory', 'SELECT')
+  and not has_table_privilege('authenticated', 'public.distributor_stock_reservations', 'SELECT')
+  and not has_table_privilege('authenticated', 'public.distributor_stock_sharing', 'SELECT')
+  and has_table_privilege('authenticated', 'public.stock_uploads', 'SELECT')
+  and not has_table_privilege('anon', 'public.stock_uploads', 'SELECT')
+  and not has_table_privilege('authenticated', 'public.stock_uploads', 'INSERT'));
+select t.ok('capture drafts keep authenticated RLS reads but no direct writes or anon access',
+  has_table_privilege('authenticated', 'public.chemist_capture_drafts', 'SELECT')
+  and not has_table_privilege('anon', 'public.chemist_capture_drafts', 'SELECT')
+  and not has_table_privilege('anon', 'public.chemist_capture_drafts', 'INSERT')
+  and not has_table_privilege('authenticated', 'public.chemist_capture_drafts', 'INSERT')
+  and not has_table_privilege('authenticated', 'public.chemist_capture_drafts', 'UPDATE')
+  and not has_table_privilege('authenticated', 'public.chemist_capture_drafts', 'DELETE')
+  and not has_table_privilege('authenticated', 'public.chemist_capture_drafts', 'TRUNCATE'));
 select t.ok('append-only ledgers cannot be changed directly by signed-in users',
   not has_table_privilege('authenticated', 'public.party_payments', 'UPDATE') and not has_table_privilege('authenticated', 'public.party_payments', 'DELETE')
   and not has_table_privilege('authenticated', 'public.stock_movements', 'INSERT') and not has_table_privilege('authenticated', 'public.bills', 'UPDATE')

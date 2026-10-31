@@ -165,27 +165,35 @@ function Lookup({ biz }: { biz: string }) {
     queryKey: ["dist-stock", biz, q],
     enabled: q.trim().length >= 2,
     queryFn: async () => {
-      const { data, error } = await supabase.from("distributor_stock").select("id, distributor_id, source_product_name, batch, expiry_date, quantity, mrp, distributor_rate")
-        .ilike("source_product_name", `%${q.trim().replace(/[%_]/g, "")}%`).limit(30);
+      const { data, error } = await supabase.rpc("list_distributor_stock_for_chemist", {
+        p_chemist: biz, p_distributor: null, p_search: q.trim(),
+      });
       if (error) throw error;
       return data;
     },
   });
   const names = useQuery({
     queryKey: ["links", biz, "names"],
-    queryFn: async () => Object.fromEntries(((await supabase.rpc("list_trade_links", { p_business: biz })).data ?? []).map((l) => [l.partner_id, l.partner_name])),
+      queryFn: async () => Object.fromEntries(((await supabase.rpc("list_trade_links", { p_business: biz })).data ?? []).map((l) => [l.partner_id, l.partner_name])),
   });
   return (
     <section className="space-y-2">
       <h2 className="text-xl font-bold text-primary">{t(mUi.lookup)}</h2>
       <p className="text-sm text-muted-foreground">{t(mUi.lookupHint)}</p>
       <input type="search" value={q} onChange={(e) => setQ(e.target.value)} aria-label={t(mUi.lookup)} className={input} />
-      {res.data?.length === 0 && <p>{t(mUi.empty)}</p>}
+      {res.error && <LoadFailed message={mUi.loadFailed} onRetry={() => res.refetch()} />}
+      {res.data?.length === 0 && q.trim().length >= 2 && <p>{t(mUi.stockNoMatches)}</p>}
       <ul className="space-y-2">
         {res.data?.map((s) => (
-          <li key={s.id} className="rounded-xl border bg-card p-3 text-sm">
-            <b>{s.source_product_name}</b> — {names.data?.[s.distributor_id] ?? ""}
-            <div className="text-muted-foreground">{[s.batch, s.expiry_date, `Qty ${s.quantity}`, s.mrp != null && `MRP ${s.mrp}`, s.distributor_rate != null && `Rate ${s.distributor_rate}`].filter(Boolean).join(" · ")}</div>
+          <li key={`${s.distributor_id}-${s.inventory_id}`} className="rounded-xl border bg-card p-3 text-sm">
+            <b>{s.product_name}</b> — {names.data?.[s.distributor_id] ?? s.distributor_name}
+            <div className="text-muted-foreground">
+              {s.has_stock
+                ? s.available_qty === null ? t(mUi.stockAvailable) : `${t(mUi.stockReportedQty)}: ${s.available_qty}`
+                : t(mUi.stockUnavailable)}
+              {s.reported_at && <> · {t(mUi.stockLastUploaded)} {new Date(s.reported_at).toLocaleString()}</>}
+              {s.updated_at && <> · {t(mUi.stockAppUpdated)} {new Date(s.updated_at).toLocaleString()}</>}
+            </div>
           </li>
         ))}
       </ul>

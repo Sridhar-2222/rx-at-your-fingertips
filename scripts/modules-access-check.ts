@@ -54,11 +54,14 @@ try {
   ok("bad row (negative qty) rejected", !!(await D.c.rpc("import_distributor_stock", { p_distributor: dist, p_file_name: "s.csv", p_sha: hex(), p_rows: [{ ...rows[0], qty: -1 }] })).error);
   ok("distributor owner imports", !(await D.c.rpc("import_distributor_stock", { p_distributor: dist, p_file_name: "s.csv", p_sha: sha, p_rows: rows })).error);
   ok("same file twice rejected", !!(await D.c.rpc("import_distributor_stock", { p_distributor: dist, p_file_name: "s.csv", p_sha: sha, p_rows: rows })).error);
-  ok("unlinked chemist cannot see distributor stock", ((await C.c.from("distributor_stock").select("id")).data ?? []).length === 0);
-  await admin.from("distributor_chemist_links").insert({ distributor_id: dist, chemist_id: chem, status: "active" });
-  const seen = (await C.c.from("distributor_stock").select("source_product_name, quantity, distributor_rate").ilike("source_product_name", "%dolo%")).data ?? [];
-  ok("linked chemist finds imported item", seen.length === 1 && Number(seen[0]!.quantity) === 10 && Number(seen[0]!.distributor_rate) === 20);
-  ok("other chemist still sees nothing", ((await C2.c.from("distributor_stock").select("id")).data ?? []).length === 0);
+  ok("chemists cannot directly read raw imported stock", !!(await C.c.from("distributor_stock").select("id")).error);
+  ok("unlinked chemist receives no shared catalogue rows", ((await C.c.rpc("list_distributor_stock_for_chemist", { p_chemist: chem, p_distributor: dist, p_search: "Dolo" })).data ?? []).length === 0);
+  const link = await admin.from("distributor_chemist_links").insert({ distributor_id: dist, chemist_id: chem, status: "active" }).select("id").single();
+  ok("new chemist link is hidden by default", ((await C.c.rpc("list_distributor_stock_for_chemist", { p_chemist: chem, p_distributor: dist, p_search: "Dolo" })).data ?? []).length === 0);
+  ok("distributor owner opts this chemist into exact quantities", !(await D.c.rpc("set_distributor_stock_visibility", { p_link: link.data!.id, p_mode: "exact" })).error);
+  const seen = (await C.c.rpc("list_distributor_stock_for_chemist", { p_chemist: chem, p_distributor: dist, p_search: "Dolo" })).data ?? [];
+  ok("linked chemist finds exact reported quantity without commercial prices", seen.length === 1 && Number(seen[0]!.available_qty) === 10 && !("distributor_rate" in seen[0]!));
+  ok("other chemist still sees no catalogue rows", ((await C2.c.rpc("list_distributor_stock_for_chemist", { p_chemist: chem2, p_distributor: null, p_search: "Dolo" })).data ?? []).length === 0);
   ok("import is audited", ((await admin.from("audit_logs").select("id").eq("business_id", dist).eq("action", "import")).data ?? []).length === 1);
 
   // Patient
@@ -88,6 +91,7 @@ try {
   await admin.from("patient_medicines").delete().in("user_id", users);
   await admin.from("shortage_items").delete().in("business_id", biz);
   await admin.from("distributor_stock").delete().in("distributor_id", biz);
+  await admin.from("distributor_inventory").delete().in("distributor_id", biz);
   await admin.from("stock_uploads").delete().in("distributor_id", biz);
   await admin.from("audit_logs").delete().in("business_id", biz);
   await admin.from("distributor_chemist_links").delete().in("chemist_id", biz);

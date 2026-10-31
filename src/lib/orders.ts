@@ -1,17 +1,17 @@
 // Chemist → linked distributor orders: bilingual text + validation. Saved via submit_order / respond_order RPCs.
 type T = { en: string; te: string };
 
-export type Line = { product_name: string; qty: string };
+export type Line = { product_name: string; qty: string; inventory_id?: string | undefined };
 export type LineErr = "required" | "qty" | "too_long";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export function isShopCode(s: string): boolean { return UUID.test(s.trim()); }
 
 export function validateLines(lines: Line[]):
-  | { ok: true; items: { product_name: string; qty: number }[] }
+  | { ok: true; items: { product_name: string; qty: number; inventory_id?: string }[] }
   | { ok: false; errors: Record<number, LineErr>; empty: boolean } {
   const errors: Record<number, LineErr> = {};
-  const items: { product_name: string; qty: number }[] = [];
+  const items: { product_name: string; qty: number; inventory_id?: string }[] = [];
   lines.forEach((l, i) => {
     const n = l.product_name.trim(), q = l.qty.trim();
     if (!n && !q) return;
@@ -19,7 +19,9 @@ export function validateLines(lines: Line[]):
     if (n.length > 200) { errors[i] = "too_long"; return; }
     const v = Number(q);
     if (!q || !Number.isFinite(v) || v <= 0 || v > 100_000) { errors[i] = "qty"; return; }
-    items.push({ product_name: n, qty: Math.round(v * 100) / 100 });
+    const item: { product_name: string; qty: number; inventory_id?: string } = { product_name: n, qty: Math.round(v * 100) / 100 };
+    if (l.inventory_id && UUID.test(l.inventory_id)) item.inventory_id = l.inventory_id;
+    items.push(item);
   });
   if (Object.keys(errors).length || items.length === 0 || items.length > 100) return { ok: false, errors, empty: items.length === 0 };
   return { ok: true, items };
@@ -57,6 +59,14 @@ export const rpcErrText: Record<string, T> = {
   not_linked: { en: "This distributor has not accepted your link yet.", te: "ఈ డిస్ట్రిబ్యూటర్ ఇంకా మీ లింక్ అంగీకరించలేదు." },
   already_answered: { en: "This order was already answered.", te: "ఈ ఆర్డర్‌కు ఇప్పటికే జవాబు ఇచ్చారు." },
   bad_qty: { en: "Check the quantities.", te: "పరిమాణాలు తనిఖీ చేయండి." },
+  stock_not_shared: { en: "This distributor has not shared that stock item with your shop.", te: "ఈ డిస్ట్రిబ్యూటర్ ఆ స్టాక్ వస్తువును మీ షాప్‌తో పంచుకోలేదు." },
+  stock_changed: { en: "That shared stock item changed. Refresh the list and try again.", te: "ఆ పంచుకున్న స్టాక్ మారింది. జాబితాను రిఫ్రెష్ చేసి మళ్ళీ ప్రయత్నించండి." },
+  insufficient_stock: { en: "Reported availability changed. The distributor cannot confirm more than the current unreserved stock.", te: "నివేదించిన అందుబాటు మారింది. ప్రస్తుతం కేటాయించని స్టాక్ కంటే ఎక్కువను డిస్ట్రిబ్యూటర్ నిర్ధారించలేరు." },
+  duplicate_stock_line: { en: "Choose a shared item only once in the order.", te: "ఒకే పంచుకున్న వస్తువును ఆర్డర్‌లో ఒక్కసారి మాత్రమే ఎంచుకోండి." },
+  import_conflicts_with_reservations: { en: "This upload conflicts with stock reserved for confirmed orders.", te: "ఈ అప్‌లోడ్ నిర్ధారించిన ఆర్డర్లకు కేటాయించిన స్టాక్‌తో విరుద్ధంగా ఉంది." },
+  order_not_cancelable: { en: "This order can no longer be cancelled here.", te: "ఈ ఆర్డర్‌ను ఇక్కడ ఇక రద్దు చేయలేరు." },
+  stock_not_reserved: { en: "The supplier stock reservation is missing. Contact the distributor before recording receipt.", te: "సరఫరాదారు స్టాక్ కేటాయింపు లేదు. అందినట్లు నమోదు చేయడానికి ముందు డిస్ట్రిబ్యూటర్‌ను సంప్రదించండి." },
+  bad_visibility_mode: { en: "Choose one of the listed sharing levels.", te: "జాబితాలోని పంచుకునే స్థాయిలలో ఒకదాన్ని ఎంచుకోండి." },
 };
 
 export const orUi = {
@@ -93,7 +103,28 @@ export const orUi = {
   sending: { en: "Sending…", te: "పంపుతోంది…" },
   sent: { en: "Order sent", te: "ఆర్డర్ పంపబడింది" },
   sendFailed: { en: "Order not sent.", te: "ఆర్డర్ పంపలేదు." },
-  stockHint: { en: "Suggestions come from your distributor's uploaded stock, if any. You can also type any name.", te: "సూచనలు మీ డిస్ట్రిబ్యూటర్ అప్‌లోడ్ చేసిన స్టాక్ నుండి (ఉంటే). ఏ పేరైనా టైప్ చేయవచ్చు." },
+  stockHint: { en: "Only items your distributor chose to share appear. Numbers reflect the latest upload and app-tracked orders, not a live wholesaler feed. A request is not reserved until the distributor confirms it.", te: "మీ డిస్ట్రిబ్యూటర్ పంచుకోవడానికి ఎంచుకున్న వస్తువులే కనిపిస్తాయి. సంఖ్యలు తాజా అప్‌లోడ్, యాప్ ఆర్డర్ల ఆధారంగా ఉంటాయి; ప్రత్యక్ష హోల్‌సేలర్ ఫీడ్ కాదు. డిస్ట్రిబ్యూటర్ నిర్ధారించే వరకు ఆర్డర్‌కు స్టాక్ కేటాయించబడదు." },
+  stockNoMatches: { en: "No shared match. You can still type a manual request.", te: "పంచుకున్న సరిపోలిక లేదు. అయినా చేతితో అభ్యర్థన టైప్ చేయవచ్చు." },
+  stockAvailable: { en: "Available", te: "అందుబాటులో ఉంది" },
+  stockUnavailable: { en: "Unavailable", te: "అందుబాటులో లేదు" },
+  stockReportedQty: { en: "Reported available", te: "నివేదించిన అందుబాటు" },
+  stockLastUploaded: { en: "Last uploaded", te: "చివరిసారి అప్‌లోడ్" },
+  stockAppUpdated: { en: "App stock updated", te: "యాప్ స్టాక్ నవీకరణ" },
+  stockLinkedLine: { en: "Shared-stock request; quantity is reserved only after confirmation.", te: "పంచుకున్న స్టాక్ అభ్యర్థన; నిర్ధారణ తర్వాత మాత్రమే పరిమాణం కేటాయించబడుతుంది." },
+  stockReservedLine: { en: "Confirmed quantity is reserved until receipt or cancellation.", te: "నిర్ధారించిన పరిమాణం అందినట్లు నమోదు చేసే వరకు లేదా రద్దు చేసే వరకు కేటాయించబడుతుంది." },
+  stockConsumedLine: { en: "Receipt recorded; supplier stock was adjusted in the app.", te: "అందినట్లు నమోదు అయింది; యాప్‌లో సరఫరాదారు స్టాక్ సవరించబడింది." },
+  stockManualLine: { en: "Manual request — no app stock reservation will be made.", te: "చేతి అభ్యర్థన — యాప్‌లో స్టాక్ కేటాయింపు ఉండదు." },
+  sharingTitle: { en: "Stock sharing by chemist", te: "కెమిస్ట్ వారీగా స్టాక్ పంచుకోవడం" },
+  sharingHint: { en: "Default is hidden. Availability shares only an in-stock badge; Exact shares app-reported quantity. MRP, supplier rate, batch and expiry are not shown. Uploads do not reflect outside sales. Revoking affects future queries, not information already seen or copied.", te: "డిఫాల్ట్‌గా దాచబడుతుంది. అందుబాటు స్థాయి స్టాక్ ఉందనే గుర్తును మాత్రమే చూపిస్తుంది; ఖచ్చిత స్థాయి యాప్‌లో నివేదించిన పరిమాణాన్ని చూపిస్తుంది. MRP, సరఫరాదారు రేటు, బ్యాచ్, గడువు చూపించబడవు. యాప్ వెలుపల అమ్మకాలు అప్‌లోడ్‌లో ఉండవు. పంచుకోవడం రద్దు చేసినా ఇప్పటికే చూసిన లేదా కాపీ చేసిన సమాచారం తొలగదు." },
+  shareHidden: { en: "Hidden", te: "దాచినది" },
+  shareAvailability: { en: "Availability only", te: "అందుబాటు మాత్రమే" },
+  shareExact: { en: "Exact reported quantity", te: "ఖచ్చిత నివేదిత పరిమాణం" },
+  savingShare: { en: "Saving…", te: "సేవ్ చేస్తోంది…" },
+  cancelOrder: { en: "Cancel order", te: "ఆర్డర్ రద్దు" },
+  cancelling: { en: "Cancelling…", te: "రద్దు చేస్తోంది…" },
+  cancelConfirm: { en: "Cancel this order? Any app stock reservation will be released.", te: "ఈ ఆర్డర్‌ను రద్దు చేయాలా? యాప్ స్టాక్ కేటాయింపు విడుదల అవుతుంది." },
+  updated: { en: "Setting updated", te: "సెట్టింగ్ నవీకరించబడింది" },
+  manualOrderNote: { en: "Requests remain requests until confirmed; manual lines are not tied to supplier stock.", te: "నిర్ధారించే వరకు అభ్యర్థనలు అభ్యర్థనలుగానే ఉంటాయి; చేతి వరుసలు సరఫరాదారు స్టాక్‌కు కట్టుబడవు." },
   // lists
   sentOrders: { en: "Orders I sent", te: "నేను పంపిన ఆర్డర్లు" },
   inbox: { en: "Orders received", te: "వచ్చిన ఆర్డర్లు" },

@@ -86,7 +86,7 @@ function Importer({ biz }: { biz: string }) {
       if (error) throw error;
     },
     onSuccess: () => { setOk(true); setFile(null); qc.invalidateQueries({ queryKey: ["uploads", biz] }); },
-    onError: (e) => { const m = (e as Error).message ?? ""; setErr(t(m.includes("duplicate_file") ? mUi.dupFile : m.includes("not_allowed") ? mUi.notAdmin : mUi.saveFailed)); },
+    onError: (e) => { const m = (e as Error).message ?? ""; setErr(t(m.includes("duplicate_file") ? mUi.dupFile : m.includes("import_conflicts_with_reservations") ? mUi.importHeld : m.includes("not_allowed") ? mUi.notAdmin : mUi.saveFailed)); },
   });
   const headers = (file?.rows[0] ?? []).map(String);
   return (

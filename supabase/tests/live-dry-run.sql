@@ -444,6 +444,8 @@ select t.ok('signed-in users keep the RPCs and the helpers RLS policies call',
     'public.is_business_member(uuid)','public.is_business_admin(uuid)','public.is_active_trade_link(uuid,uuid)',
     'public.can_access_prescription(uuid)','public.can_publish_videos()','public.create_my_workspace(text,text)',
     'public.submit_order(uuid,uuid,uuid,text,jsonb)','public.respond_order(uuid,boolean,jsonb)',
+    'public.set_distributor_stock_visibility(uuid,text)','public.list_distributor_stock_sharing(uuid)',
+    'public.list_distributor_stock_for_chemist(uuid,uuid,text)','public.cancel_order(uuid)',
     'public.record_bill(uuid,text,numeric,numeric,text)','public.record_payment(uuid,uuid,numeric,date,text,text,text)',
     'public.record_stock_movement(uuid,text,numeric,numeric,text,text,date)','public.import_distributor_stock(uuid,text,text,jsonb)']) f));
 select t.ok('signed-in users can still use the tables the app writes directly',
@@ -452,6 +454,31 @@ select t.ok('signed-in users can still use the tables the app writes directly',
   and has_table_privilege('authenticated', 'public.profiles', 'UPDATE') and has_table_privilege('authenticated', 'public.edu_videos', 'UPDATE')
   and has_table_privilege('authenticated', 'public.care_profiles', 'INSERT') and has_table_privilege('authenticated', 'public.shortage_items', 'UPDATE')
   and has_table_privilege('authenticated', 'public.stock_checks', 'INSERT'));
+select t.ok('trade links, orders and order items are writable only through audited RPCs',
+  not has_table_privilege('authenticated', 'public.distributor_chemist_links', 'INSERT')
+  and not has_table_privilege('authenticated', 'public.orders', 'INSERT')
+  and not has_table_privilege('authenticated', 'public.order_items', 'INSERT'));
+select t.ok('raw distributor stock, canonical inventory, reservations and sharing settings are RPC-only',
+  not has_table_privilege('anon', 'public.distributor_stock', 'SELECT')
+  and not has_table_privilege('authenticated', 'public.distributor_stock', 'SELECT')
+  and not has_table_privilege('authenticated', 'public.distributor_stock', 'INSERT')
+  and not has_table_privilege('authenticated', 'public.distributor_stock', 'UPDATE')
+  and not has_table_privilege('authenticated', 'public.distributor_stock', 'DELETE')
+  and not has_table_privilege('anon', 'public.distributor_inventory', 'SELECT')
+  and not has_table_privilege('authenticated', 'public.distributor_inventory', 'SELECT')
+  and not has_table_privilege('authenticated', 'public.distributor_stock_reservations', 'SELECT')
+  and not has_table_privilege('authenticated', 'public.distributor_stock_sharing', 'SELECT')
+  and has_table_privilege('authenticated', 'public.stock_uploads', 'SELECT')
+  and not has_table_privilege('anon', 'public.stock_uploads', 'SELECT')
+  and not has_table_privilege('authenticated', 'public.stock_uploads', 'INSERT'));
+select t.ok('capture drafts keep authenticated RLS reads but no direct writes or anon access',
+  has_table_privilege('authenticated', 'public.chemist_capture_drafts', 'SELECT')
+  and not has_table_privilege('anon', 'public.chemist_capture_drafts', 'SELECT')
+  and not has_table_privilege('anon', 'public.chemist_capture_drafts', 'INSERT')
+  and not has_table_privilege('authenticated', 'public.chemist_capture_drafts', 'INSERT')
+  and not has_table_privilege('authenticated', 'public.chemist_capture_drafts', 'UPDATE')
+  and not has_table_privilege('authenticated', 'public.chemist_capture_drafts', 'DELETE')
+  and not has_table_privilege('authenticated', 'public.chemist_capture_drafts', 'TRUNCATE'));
 select t.ok('append-only ledgers cannot be changed directly by signed-in users',
   not has_table_privilege('authenticated', 'public.party_payments', 'UPDATE') and not has_table_privilege('authenticated', 'public.party_payments', 'DELETE')
   and not has_table_privilege('authenticated', 'public.stock_movements', 'INSERT') and not has_table_privilege('authenticated', 'public.bills', 'UPDATE')
@@ -477,7 +504,8 @@ insert into auth.users(id, email) values
   ('00000000-0000-0000-0000-0000000006c2', 'e2e-chem-staff@example.test'),
   ('00000000-0000-0000-0000-0000000006d1', 'e2e-dist-owner@example.test'),
   ('00000000-0000-0000-0000-0000000006e1', 'e2e-other-chem@example.test'),
-  ('00000000-0000-0000-0000-0000000006f1', 'e2e-other-dist@example.test');
+  ('00000000-0000-0000-0000-0000000006f1', 'e2e-other-dist@example.test'),
+  ('00000000-0000-0000-0000-0000000006a1', 'e2e-device-pilot@example.test');
 insert into public.businesses(id, kind, legal_name) values
   ('60000000-0000-0000-0000-00000000000c', 'chemist', 'ZZ E2E Chemist'),
   ('60000000-0000-0000-0000-00000000000d', 'distributor', 'ZZ E2E Distributor'),
@@ -503,10 +531,26 @@ with n as (insert into public.shop_stock_entries(business_id, product_name, quan
 insert into e2e select 'dolo', id::text from n;
 
 -- 1. Chemist staff orders 10 Dolo + 4 Azee.
+select t.as_user('00000000-0000-0000-0000-0000000006a1');
+select t.ok('authenticated device-only pilot without membership cannot read tenant stock or orders',
+  t.rows($q$select 1 from public.shop_stock_entries$q$) = 0
+  and t.rows($q$select 1 from public.orders$q$) = 0
+  and t.rows($q$select 1 from public.order_items$q$) = 0);
+select t.ok('authenticated device-only pilot cannot request access to another shop',
+  t.fails($q$select public.request_trade_link('60000000-0000-0000-0000-00000000000c', '60000000-0000-0000-0000-00000000000d')$q$, 'not_allowed'));
 select t.as_user('00000000-0000-0000-0000-0000000006c2');
+select t.ok('direct order inserts are denied; submit_order is the write path',
+  t.fails($q$insert into public.orders(chemist_id, distributor_id, client_request_id, status)
+    values ('60000000-0000-0000-0000-00000000000c', '60000000-0000-0000-0000-00000000000d', gen_random_uuid(), 'submitted')$q$, 'permission denied'));
 insert into e2e values ('order', public.submit_order('60000000-0000-0000-0000-00000000000c', '60000000-0000-0000-0000-00000000000d',
   '6e2e0000-0000-0000-0000-000000000001', 'E2E', '[{"product_name":"TEST Dolo 650","qty":10},{"product_name":"TEST Azee 500","qty":4}]'));
+select t.ok('direct order-item inserts are denied; submit_order owns line creation',
+  t.fails(format($q$insert into public.order_items(order_id, product_name, requested_qty)
+    values (%L, 'TEST bypass', 1)$q$, (select val from e2e where k='order')), 'permission denied'));
 select t.as_user('00000000-0000-0000-0000-0000000006d1');
+select t.ok('direct trade-link inserts are denied; link RPCs own relationship changes',
+  t.fails($q$insert into public.distributor_chemist_links(distributor_id, chemist_id, status)
+    values ('60000000-0000-0000-0000-00000000000d', '60000000-0000-0000-0000-00000000000e', 'active')$q$, 'permission denied'));
 insert into e2e select 'i_dolo', id from public.order_items where order_id = (select val::uuid from e2e where k='order') and product_name = 'TEST Dolo 650';
 insert into e2e select 'i_azee', id from public.order_items where order_id = (select val::uuid from e2e where k='order') and product_name = 'TEST Azee 500';
 
@@ -783,8 +827,173 @@ select t.ok('every invite and return step was audited',
 reset role;
 
 $rxf_dry_8$;
-  -- ===== tests 90_uploads_care_verification.sql =====
+  -- ===== tests 85_distributor_stock_safety.sql =====
   EXECUTE $rxf_dry_9$
+-- Distributor stock sharing and order allocation safety. Synthetic rows only.
+-- DO = distributor owner, DS = distributor staff, C1/C2 = linked chemist owners, X = unlinked chemist.
+INSERT INTO auth.users(id, email) VALUES
+  ('00000000-0000-0000-0000-000000000851', 'stock-dist-owner@example.test'),
+  ('00000000-0000-0000-0000-000000000852', 'stock-dist-staff@example.test'),
+  ('00000000-0000-0000-0000-000000000861', 'stock-chemist-one@example.test'),
+  ('00000000-0000-0000-0000-000000000862', 'stock-chemist-two@example.test'),
+  ('00000000-0000-0000-0000-000000000863', 'stock-other-chemist@example.test');
+INSERT INTO public.businesses(id, kind, legal_name) VALUES
+  ('85000000-0000-0000-0000-00000000000d', 'distributor', 'ZZ Stock Distributor'),
+  ('85000000-0000-0000-0000-00000000000c', 'chemist', 'ZZ Stock Chemist One'),
+  ('85000000-0000-0000-0000-00000000000e', 'chemist', 'ZZ Stock Chemist Two'),
+  ('85000000-0000-0000-0000-00000000000f', 'chemist', 'ZZ Stock Other Chemist');
+INSERT INTO public.business_members(business_id, user_id, role) VALUES
+  ('85000000-0000-0000-0000-00000000000d', '00000000-0000-0000-0000-000000000851', 'owner'),
+  ('85000000-0000-0000-0000-00000000000d', '00000000-0000-0000-0000-000000000852', 'staff'),
+  ('85000000-0000-0000-0000-00000000000c', '00000000-0000-0000-0000-000000000861', 'owner'),
+  ('85000000-0000-0000-0000-00000000000e', '00000000-0000-0000-0000-000000000862', 'owner'),
+  ('85000000-0000-0000-0000-00000000000f', '00000000-0000-0000-0000-000000000863', 'owner');
+INSERT INTO public.distributor_chemist_links(distributor_id, chemist_id, status) VALUES
+  ('85000000-0000-0000-0000-00000000000d', '85000000-0000-0000-0000-00000000000c', 'active'),
+  ('85000000-0000-0000-0000-00000000000d', '85000000-0000-0000-0000-00000000000e', 'active');
+CREATE TEMP TABLE ds(k text PRIMARY KEY, val text);
+GRANT ALL ON ds TO anon, authenticated;
+
+SELECT t.as_user('00000000-0000-0000-0000-000000000851');
+SELECT t.ok('distributor imports a published stock snapshot through the audited RPC',
+  public.import_distributor_stock('85000000-0000-0000-0000-00000000000d', 'stock.csv', repeat('a', 64),
+    '[{"name":"TEST Paracetamol 500","qty":5,"batch":"B1","mrp":30,"rate":20,"gst":12,"expiry":"2027-12-31"},
+      {"name":"TEST Paracetamol 500","qty":3,"batch":"B2","mrp":30,"rate":20,"gst":12,"expiry":"2028-06-30"}]') IS NOT NULL);
+RESET ROLE;
+INSERT INTO ds VALUES
+  ('link1', (SELECT id::text FROM public.distributor_chemist_links WHERE chemist_id = '85000000-0000-0000-0000-00000000000c')),
+  ('link2', (SELECT id::text FROM public.distributor_chemist_links WHERE chemist_id = '85000000-0000-0000-0000-00000000000e')),
+  ('inventory', (SELECT id::text FROM public.distributor_inventory WHERE distributor_id = '85000000-0000-0000-0000-00000000000d'));
+
+SELECT t.as_user('00000000-0000-0000-0000-000000000852');
+SELECT t.ok('distributor staff cannot change per-chemist visibility',
+  t.fails(format($q$SELECT public.set_distributor_stock_visibility(%L, 'exact')$q$, (SELECT val FROM ds WHERE k='link1')), 'not_allowed'));
+SELECT t.as_user('00000000-0000-0000-0000-000000000851');
+SELECT t.ok('owner sees both active chemists hidden by default',
+  (SELECT count(*) = 2 AND bool_and(visibility_mode = 'hidden')
+   FROM public.list_distributor_stock_sharing('85000000-0000-0000-0000-00000000000d')));
+SELECT t.as_user('00000000-0000-0000-0000-000000000861');
+SELECT t.ok('default-hidden stock returns no product names',
+  (SELECT count(*) = 0 FROM public.list_distributor_stock_for_chemist('85000000-0000-0000-0000-00000000000c',
+     '85000000-0000-0000-0000-00000000000d', 'Paracetamol')));
+SELECT t.as_user('00000000-0000-0000-0000-000000000851');
+SELECT t.ok('distributor owner enables availability-only sharing for chemist one',
+  public.set_distributor_stock_visibility((SELECT val::uuid FROM ds WHERE k='link1'), 'availability') = 'ok');
+SELECT t.ok('distributor owner separately enables exact-quantity sharing for chemist two',
+  public.set_distributor_stock_visibility((SELECT val::uuid FROM ds WHERE k='link2'), 'exact') = 'ok');
+
+SELECT t.as_user('00000000-0000-0000-0000-000000000861');
+SELECT t.ok('chemist cannot directly read raw imports, inventory, reservations or settings',
+  t.fails($q$SELECT 1 FROM public.distributor_stock$q$, 'permission denied')
+  AND t.fails($q$SELECT 1 FROM public.distributor_inventory$q$, 'permission denied')
+  AND t.fails($q$SELECT 1 FROM public.distributor_stock_reservations$q$, 'permission denied')
+  AND t.fails($q$SELECT 1 FROM public.distributor_stock_sharing$q$, 'permission denied'));
+SELECT t.ok('availability-only mode returns a badge but no exact count or commercial prices',
+  (SELECT count(*) = 1 AND bool_and(has_stock AND available_qty IS NULL AND visibility_mode = 'availability'
+      AND reported_at IS NOT NULL AND NOT (to_jsonb(s) ? 'mrp') AND NOT (to_jsonb(s) ? 'distributor_rate'))
+   FROM public.list_distributor_stock_for_chemist('85000000-0000-0000-0000-00000000000c',
+     '85000000-0000-0000-0000-00000000000d', 'Paracetamol') s));
+SELECT t.ok('chemist cannot directly insert/update/delete stock rows or upload metadata',
+  t.fails($q$INSERT INTO public.distributor_stock(distributor_id, upload_id, source_product_name, quantity) VALUES (gen_random_uuid(), gen_random_uuid(), 'TEST bypass', 99)$q$, 'permission denied')
+  AND t.fails($q$UPDATE public.distributor_stock SET quantity = 999$q$, 'permission denied')
+  AND t.fails($q$DELETE FROM public.distributor_stock$q$, 'permission denied')
+  AND t.fails($q$INSERT INTO public.stock_uploads(distributor_id, file_name, file_sha256, uploaded_by) VALUES (gen_random_uuid(), 'bypass.csv', repeat('b',64), auth.uid())$q$, 'permission denied'));
+SELECT t.as_user('00000000-0000-0000-0000-000000000863');
+SELECT t.ok('unlinked chemist cannot query a linked shop stock catalogue',
+  t.fails($q$SELECT * FROM public.list_distributor_stock_for_chemist('85000000-0000-0000-0000-00000000000c', '85000000-0000-0000-0000-00000000000d', 'Paracetamol')$q$, 'not_allowed'));
+
+SELECT t.as_user('00000000-0000-0000-0000-000000000862');
+SELECT t.ok('exact mode returns aggregate stock and only the available quantity',
+  (SELECT count(*) = 1 AND bool_and(available_qty = 8 AND has_stock AND visibility_mode = 'exact')
+   FROM public.list_distributor_stock_for_chemist('85000000-0000-0000-0000-00000000000e',
+     '85000000-0000-0000-0000-00000000000d', 'Paracetamol')));
+
+-- Both chemists can submit requests against an unreserved snapshot; final confirmations serialize and reserve.
+SELECT t.as_user('00000000-0000-0000-0000-000000000861');
+INSERT INTO ds VALUES ('o1', public.submit_order('85000000-0000-0000-0000-00000000000c', '85000000-0000-0000-0000-00000000000d',
+  '00000000-0000-0000-0000-000000000851', '', jsonb_build_array(jsonb_build_object('product_name', 'client-tamper', 'inventory_id', (SELECT val FROM ds WHERE k='inventory'), 'qty', 6)))::text);
+SELECT t.as_user('00000000-0000-0000-0000-000000000862');
+INSERT INTO ds VALUES ('o2', public.submit_order('85000000-0000-0000-0000-00000000000e', '85000000-0000-0000-0000-00000000000d',
+  '00000000-0000-0000-0000-000000000852', '', jsonb_build_array(jsonb_build_object('product_name', 'TEST Paracetamol 500', 'inventory_id', (SELECT val FROM ds WHERE k='inventory'), 'qty', 4)))::text);
+RESET ROLE;
+INSERT INTO ds VALUES
+  ('i1', (SELECT id::text FROM public.order_items WHERE order_id=(SELECT val::uuid FROM ds WHERE k='o1'))),
+  ('i2', (SELECT id::text FROM public.order_items WHERE order_id=(SELECT val::uuid FROM ds WHERE k='o2')));
+SELECT t.as_user('00000000-0000-0000-0000-000000000851');
+SELECT t.ok('distributor confirms six units and database creates an atomic reservation',
+  public.respond_order((SELECT val::uuid FROM ds WHERE k='o1'), false,
+    jsonb_build_array(jsonb_build_object('id', (SELECT val FROM ds WHERE k='i1'), 'confirmed_qty', 6))) = 'accepted');
+SELECT t.ok('a second confirmation cannot oversell and leaves its order pending',
+  t.fails(format($q$SELECT public.respond_order(%L, false, %L)$q$, (SELECT val FROM ds WHERE k='o2'),
+    jsonb_build_array(jsonb_build_object('id', (SELECT val FROM ds WHERE k='i2'), 'confirmed_qty', 4)))::text, 'insufficient_stock')
+  AND (SELECT status = 'submitted' FROM public.orders WHERE id=(SELECT val::uuid FROM ds WHERE k='o2')));
+SELECT t.as_user('00000000-0000-0000-0000-000000000862');
+SELECT t.ok('chemist can cancel its pending order', public.cancel_order((SELECT val::uuid FROM ds WHERE k='o2')) = 'cancelled');
+SELECT t.as_user('00000000-0000-0000-0000-000000000861');
+SELECT t.ok('chemist can cancel an unbilled confirmed order', public.cancel_order((SELECT val::uuid FROM ds WHERE k='o1')) = 'cancelled');
+RESET ROLE;
+SELECT t.ok('cancellation releases the confirmed reservation',
+  (SELECT status = 'released' AND released_qty = 6 FROM public.distributor_stock_reservations WHERE order_item_id=(SELECT val::uuid FROM ds WHERE k='i1')));
+SELECT t.as_user('00000000-0000-0000-0000-000000000862');
+SELECT t.ok('cancel restored the full exact availability',
+  (SELECT available_qty = 8 FROM public.list_distributor_stock_for_chemist('85000000-0000-0000-0000-00000000000e',
+    '85000000-0000-0000-0000-00000000000d', 'Paracetamol')));
+
+SELECT t.as_user('00000000-0000-0000-0000-000000000861');
+INSERT INTO ds VALUES ('o3', public.submit_order('85000000-0000-0000-0000-00000000000c', '85000000-0000-0000-0000-00000000000d',
+  '00000000-0000-0000-0000-000000000853', '', jsonb_build_array(jsonb_build_object('product_name', 'TEST Paracetamol 500', 'qty', 6)))::text);
+RESET ROLE;
+INSERT INTO ds VALUES ('i3', (SELECT id::text FROM public.order_items WHERE order_id=(SELECT val::uuid FROM ds WHERE k='o3')));
+SELECT t.ok('free-text shortage line binds only an exact-name shared inventory item',
+  (SELECT inventory_id = (SELECT val::uuid FROM ds WHERE k='inventory')
+   FROM public.order_items WHERE id=(SELECT val::uuid FROM ds WHERE k='i3')));
+SELECT t.as_user('00000000-0000-0000-0000-000000000851');
+SELECT t.ok('new confirmed request reserves stock',
+  public.respond_order((SELECT val::uuid FROM ds WHERE k='o3'), false,
+    jsonb_build_array(jsonb_build_object('id', (SELECT val FROM ds WHERE k='i3'), 'confirmed_qty', 6))) = 'accepted');
+SELECT t.ok('import conflicting with a reservation is rejected',
+  t.fails($q$SELECT public.import_distributor_stock('85000000-0000-0000-0000-00000000000d', 'too-low.csv', repeat('b',64), '[{"name":"TEST Paracetamol 500","qty":5}]')$q$, 'import_conflicts_with_reservations'));
+RESET ROLE;
+SELECT t.ok('failed import is atomic and preserves the current inventory and published upload',
+  (SELECT on_hand = 8 AND is_active FROM public.distributor_inventory WHERE id=(SELECT val::uuid FROM ds WHERE k='inventory'))
+  AND (SELECT count(*) = 1 FROM public.stock_uploads WHERE file_name IN ('stock.csv','too-low.csv')));
+
+-- Receipt consumes only what arrived and releases the confirmed remainder.
+INSERT INTO storage.buckets(id, name) SELECT 'bill-files', 'bill-files' WHERE NOT EXISTS (SELECT 1 FROM storage.buckets WHERE id='bill-files');
+INSERT INTO storage.objects(bucket_id, name)
+VALUES ('bill-files', '85000000-0000-0000-0000-00000000000d/' || (SELECT val FROM ds WHERE k='o3') || '/bill.pdf');
+SELECT t.as_user('00000000-0000-0000-0000-000000000851');
+SELECT public.set_order_item_rates((SELECT val::uuid FROM ds WHERE k='o3'),
+  jsonb_build_array(jsonb_build_object('id', (SELECT val FROM ds WHERE k='i3'), 'rate', 10, 'gst_percent', 0)));
+SELECT public.record_bill_from_order((SELECT val::uuid FROM ds WHERE k='o3'), 'STOCK-SAFETY-1',
+  '85000000-0000-0000-0000-00000000000d/' || (SELECT val FROM ds WHERE k='o3') || '/bill.pdf');
+SELECT t.as_user('00000000-0000-0000-0000-000000000861');
+SELECT t.ok('chemist receives five units from the confirmed six',
+  public.receive_order((SELECT val::uuid FROM ds WHERE k='o3'),
+    jsonb_build_array(jsonb_build_object('item_id', (SELECT val FROM ds WHERE k='i3'), 'qty', 5)), null) = 1);
+RESET ROLE;
+SELECT t.ok('receipt consumes five units and releases the one-unit remainder',
+  (SELECT on_hand = 3 FROM public.distributor_inventory WHERE id=(SELECT val::uuid FROM ds WHERE k='inventory'))
+  AND (SELECT status='consumed' AND consumed_qty=5 AND released_qty=1
+       FROM public.distributor_stock_reservations WHERE order_item_id=(SELECT val::uuid FROM ds WHERE k='i3')));
+SELECT t.as_user('00000000-0000-0000-0000-000000000862');
+SELECT t.ok('exact availability reflects received stock and prior reservations',
+  (SELECT available_qty = 3 FROM public.list_distributor_stock_for_chemist('85000000-0000-0000-0000-00000000000e',
+    '85000000-0000-0000-0000-00000000000d', 'Paracetamol')));
+SELECT t.as_user(null);
+SELECT t.ok('anonymous cannot read stock rows or call the signed-in catalogue RPC',
+  t.fails($q$SELECT * FROM public.distributor_stock$q$, 'permission denied')
+  AND t.fails($q$SELECT * FROM public.list_distributor_stock_for_chemist(gen_random_uuid(), gen_random_uuid(), 'TEST')$q$, 'permission denied'));
+RESET ROLE;
+SELECT t.ok('stock sharing, import, order, reservation, cancellation and receipt actions are audited',
+  (SELECT count(*) >= 9 FROM public.audit_logs WHERE business_id IN
+    ('85000000-0000-0000-0000-00000000000c','85000000-0000-0000-0000-00000000000d','85000000-0000-0000-0000-00000000000e')));
+
+reset role;
+
+$rxf_dry_9$;
+  -- ===== tests 90_uploads_care_verification.sql =====
+  EXECUTE $rxf_dry_10$
 -- Upload restrictions and doctor/hospital verification (20261030140000). Synthetic data only.
 select t.ok('every bucket limits file types to what the app accepts, and stays private',
   (select bool_and(not public and allowed_mime_types is not null) from storage.buckets where id in ('bill-files','edu-videos','patient-vault','rx-scans','shop-photos'))
@@ -842,9 +1051,9 @@ select t.ok('verify and unverify were audited without the note', (select count(*
 
 reset role;
 
-$rxf_dry_9$;
+$rxf_dry_10$;
   -- ===== summary =====
-  EXECUTE $rxf_dry_10$
+  EXECUTE $rxf_dry_11$
 
 reset role;
 do $s$
@@ -856,6 +1065,6 @@ begin
   raise exception 'DRY RUN FINISHED (all changes rolled back): % passed, % failed. Failures: %', p, f, fails;
 end $s$;
 
-$rxf_dry_10$;
+$rxf_dry_11$;
 END
 $rxf_dry$;

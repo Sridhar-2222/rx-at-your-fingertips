@@ -614,6 +614,7 @@ export type Database = {
           expiry_date: string | null
           gst_percent: number | null
           id: string
+          inventory_id: string | null
           order_id: string
           product_id: string | null
           product_name: string
@@ -627,6 +628,7 @@ export type Database = {
           expiry_date?: string | null
           gst_percent?: number | null
           id?: string
+          inventory_id?: string | null
           order_id: string
           product_id?: string | null
           product_name: string
@@ -640,6 +642,7 @@ export type Database = {
           expiry_date?: string | null
           gst_percent?: number | null
           id?: string
+          inventory_id?: string | null
           order_id?: string
           product_id?: string | null
           product_name?: string
@@ -666,6 +669,13 @@ export type Database = {
             columns: ["stock_id"]
             isOneToOne: false
             referencedRelation: "distributor_stock"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "order_items_inventory_id_fkey"
+            columns: ["inventory_id"]
+            isOneToOne: false
+            referencedRelation: "distributor_inventory"
             referencedColumns: ["id"]
           },
         ]
@@ -1767,6 +1777,105 @@ export type Database = {
           },
         ]
       }
+      distributor_inventory: {
+        Row: {
+          distributor_id: string
+          id: string
+          is_active: boolean
+          normalized_name: string
+          on_hand: number
+          reported_at: string
+          source_product_name: string
+          source_upload_id: string
+          updated_at: string
+        }
+        Insert: {
+          distributor_id: string
+          id?: string
+          is_active?: boolean
+          normalized_name?: never
+          on_hand?: number
+          reported_at?: string
+          source_product_name: string
+          source_upload_id: string
+          updated_at?: string
+        }
+        Update: {
+          distributor_id?: string
+          id?: string
+          is_active?: boolean
+          normalized_name?: never
+          on_hand?: number
+          reported_at?: string
+          source_product_name?: string
+          source_upload_id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      distributor_stock_sharing: {
+        Row: {
+          link_id: string
+          updated_at: string
+          updated_by: string | null
+          visibility_mode: string
+        }
+        Insert: {
+          link_id: string
+          updated_at?: string
+          updated_by?: string | null
+          visibility_mode?: string
+        }
+        Update: {
+          link_id?: string
+          updated_at?: string
+          updated_by?: string | null
+          visibility_mode?: string
+        }
+        Relationships: []
+      }
+      distributor_stock_reservations: {
+        Row: {
+          consumed_qty: number
+          created_at: string
+          created_by: string
+          id: string
+          inventory_id: string
+          order_id: string
+          order_item_id: string
+          released_qty: number
+          reserved_qty: number
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          consumed_qty?: number
+          created_at?: string
+          created_by: string
+          id?: string
+          inventory_id: string
+          order_id: string
+          order_item_id: string
+          released_qty?: number
+          reserved_qty: number
+          status: string
+          updated_at?: string
+        }
+        Update: {
+          consumed_qty?: number
+          created_at?: string
+          created_by?: string
+          id?: string
+          inventory_id?: string
+          order_id?: string
+          order_item_id?: string
+          released_qty?: number
+          reserved_qty?: number
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       telangana_healthcare_directory: {
         Row: {
           approved_insurance: string | null
@@ -2098,6 +2207,7 @@ export type Database = {
         Returns: boolean
       }
       cancel_preorder: { Args: { p_id: string }; Returns: undefined }
+      cancel_order: { Args: { p_order: string }; Returns: string }
       confirm_chemist_capture: {
         Args: { p_details: Json; p_id: string; p_verified: boolean }
         Returns: string
@@ -2160,6 +2270,30 @@ export type Database = {
           town: string
           updated_at: string
           verified_at: string
+        }[]
+      }
+      list_distributor_stock_for_chemist: {
+        Args: { p_chemist: string; p_distributor: string | null; p_search: string }
+        Returns: {
+          available_qty: number | null
+          distributor_id: string
+          distributor_name: string
+          has_stock: boolean
+          inventory_id: string
+          product_name: string
+          reported_at: string
+          updated_at: string
+          visibility_mode: string
+        }[]
+      }
+      list_distributor_stock_sharing: {
+        Args: { p_distributor: string }
+        Returns: {
+          chemist_id: string
+          chemist_name: string
+          link_id: string
+          updated_at: string | null
+          visibility_mode: string
         }[]
       }
       list_my_preorders: {
@@ -2394,6 +2528,10 @@ export type Database = {
       set_order_item_rates: {
         Args: { p_items: Json; p_order: string }
         Returns: undefined
+      }
+      set_distributor_stock_visibility: {
+        Args: { p_link: string; p_mode: string }
+        Returns: string
       }
       share_is_live: {
         Args: {

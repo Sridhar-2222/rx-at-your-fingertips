@@ -18,6 +18,7 @@ import {
 type Tx = { en: string; te: string };
 export type FulfilItem = {
   id: string;
+  inventory_id?: string | null;
   product_name: string;
   requested_qty: number;
   confirmed_qty: number | null;
