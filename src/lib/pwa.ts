@@ -24,3 +24,37 @@ export function registerServiceWorker(): void {
   if (document.readyState === "complete") register();
   else window.addEventListener("load", register, { once: true });
 }
+
+// "Add to home screen": Chrome on Android fires beforeinstallprompt when the site can be installed.
+// We keep the event and show our own button, so one tap opens the phone's install dialog.
+type InstallEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
+let deferred: InstallEvent | null = null;
+const listeners = new Set<() => void>();
+const notify = () => listeners.forEach((l) => l());
+if (typeof window !== "undefined") {
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    deferred = e as InstallEvent;
+    notify();
+  });
+  window.addEventListener("appinstalled", () => {
+    deferred = null;
+    notify();
+  });
+}
+export function canInstall(): boolean {
+  return deferred !== null;
+}
+export function onInstallChange(fn: () => void): () => void {
+  listeners.add(fn);
+  return () => listeners.delete(fn);
+}
+export async function promptInstall(): Promise<boolean> {
+  const ev = deferred;
+  if (!ev) return false;
+  await ev.prompt();
+  const choice = await ev.userChoice.catch(() => ({ outcome: "dismissed" }));
+  deferred = null;
+  notify();
+  return choice.outcome === "accepted";
+}
