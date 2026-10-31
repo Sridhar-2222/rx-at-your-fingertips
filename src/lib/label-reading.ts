@@ -267,7 +267,7 @@ export const lrUi = {
     te: "నింపబడింది. ప్రతి వివరం తనిఖీ చేయండి — మీరు నిర్ధారించే వరకు ఏదీ ధృవీకరించబడదు.",
   },
   ocrOff: {
-    en: "Automatic reading from photos is OFF until the owner approves a provider and its cost.",
-    te: "యజమాని ప్రొవైడర్ మరియు ఖర్చును ఆమోదించే వరకు ఫోటోల నుండి ఆటోమేటిక్ చదవడం ఆఫ్‌లో ఉంది.",
+    en: "Automatic reading from photos is not connected yet.",
+    te: "ఫోటోల నుండి ఆటోమేటిక్ చదవడం ఇంకా కనెక్ట్ కాలేదు.",
   },
 } satisfies Record<string, T>;

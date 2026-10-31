@@ -141,7 +141,7 @@ export const ss2 = {
   needsReview: { en: "Needs checking", te: "తనిఖీ కావాలి" },
   verified: { en: "Checked", te: "తనిఖీ అయింది" },
   onlyReview: { en: "Show only needs checking", te: "తనిఖీ కావాల్సినవి మాత్రమే" },
-  ocrBlocked: { en: "Reading the label from the photo is not switched on yet. It is waiting for the owner's approval of AI cost. Type the details from the pack.", te: "ఫోటో నుండి లేబుల్ చదవడం ఇంకా ఆన్ కాలేదు — AI ఖర్చుకు యజమాని అనుమతి కోసం వేచి ఉంది. ప్యాక్ చూసి వివరాలు టైప్ చేయండి." },
+  ocrBlocked: { en: "Reading the label from the photo is not connected yet. Type the details from the pack.", te: "ఫోటో నుండి లేబుల్ చదవడం ఇంకా కనెక్ట్ కాలేదు. ప్యాక్ చూసి వివరాలు టైప్ చేయండి." },
   noExpiry: { en: "No entries with an expiry date in the next 90 days.", te: "రాబోయే 90 రోజుల్లో గడువు ఉన్న ఎంట్రీలు లేవు." },
   week: { en: "Week starting", te: "వారం ప్రారంభం" },
   expected: { en: "Expected", te: "ఉండాల్సినది" },
