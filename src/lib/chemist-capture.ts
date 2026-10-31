@@ -30,7 +30,7 @@ export const captureUi={
  dismiss:p('OK','సరే'),
  lowMemory:p('If the phone says "low memory" after taking a photo: close other apps, or take the photo with the camera app first and then use Gallery / files.','ఫోటో తీసిన తర్వాత "తక్కువ మెమరీ" అని వస్తే: ఇతర యాప్‌లు మూసివేయండి, లేదా ముందు కెమెరా యాప్‌తో ఫోటో తీసి, తర్వాత గ్యాలరీ / ఫైళ్ళు వాడండి.'),
  noBack:p('Back label not applicable','వెనుక లేబుల్ వర్తించదు'), failed:p('Not saved. Your photos are still here. Check your connection and retry.','సేవ్ కాలేదు. మీ ఫోటోలు ఇక్కడే ఉన్నాయి. కనెక్షన్ చూసి మళ్ళీ ప్రయత్నించండి.'),
- badFile:p('Use JPG, PNG, WebP, HEIC/HEIF or PDF, up to 10 MB each and 10 pages. Product labels must be images.','JPG, PNG, WebP, HEIC/HEIF లేదా PDF వాడండి. ఒక్కో ఫైల్ 10 MB వరకు, 10 పేజీలు. ఉత్పత్తి లేబుల్స్ ఫోటోలు కావాలి.'),
+ badFile:p('Use JPG, PNG, WebP, HEIC/HEIF or PDF. Photos up to 40 MB are shrunk automatically; PDFs up to 20 MB; 10 pages. Product labels must be photos.','JPG, PNG, WebP, HEIC/HEIF లేదా PDF వాడండి. 40 MB వరకు ఫోటోలు ఆటోమేటిక్‌గా చిన్నవి అవుతాయి; PDF 20 MB వరకు; 10 పేజీలు. ఉత్పత్తి లేబుల్స్ ఫోటోలు కావాలి.'),
  off:p('Photo reading is unavailable. Enter and check the details manually; nothing has been extracted or verified.','ఫోటో చదవడం అందుబాటులో లేదు. వివరాలు చేతితో నమోదు చేసి తనిఖీ చేయండి; ఏ వివరాలు చదవబడలేదు లేదా నిర్ధారించబడలేదు.'),
  verify:p('I corrected and verified every detail and quantity. Record this once in shop stock.','ప్రతి వివరాన్ని, పరిమాణాన్ని సరిచేసి నిర్ధారించాను. షాప్ స్టాక్‌లో ఒకసారి నమోదు చేయండి.'),
  record:p('Confirm & record','నిర్ధారించి నమోదు చేయండి'),recorded:p('Recorded. This draft cannot be recorded again.','నమోదైంది. ఈ డ్రాఫ్ట్‌ను మళ్ళీ నమోదు చేయలేరు.'),

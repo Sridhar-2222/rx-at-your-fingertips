@@ -25,7 +25,8 @@ import { checkPhoto, photoPath, expiryBand, weekStart, checkResult } from "./sho
 test("photo rules: only images under 8 MB", () => {
   expect(checkPhoto({ type: "image/jpeg", size: 1000 })).toBeNull();
   expect(checkPhoto({ type: "application/pdf", size: 1000 })).toBe("type");
-  expect(checkPhoto({ type: "image/png", size: 9 * 1024 * 1024 })).toBe("size");
+  expect(checkPhoto({ type: "image/png", size: 15 * 1024 * 1024 })).toBeNull(); // big phone photos are shrunk, not refused
+  expect(checkPhoto({ type: "image/png", size: 41 * 1024 * 1024 })).toBe("size");
 });
 test("photo path starts with the shop id", () => {
   expect(photoPath("biz-1", "front", "image/png", "abc")).toBe("biz-1/abc-front.png");
