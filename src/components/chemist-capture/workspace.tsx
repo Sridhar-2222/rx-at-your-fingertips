@@ -82,7 +82,7 @@ function Flow({kind,biz,user,here}:{kind:CaptureKind;biz:string;user:string;here
  function stopReading(msg:{en:string;te:string}|null=readUi.stopped){if(readState!=='reading')return;readAbort.current?.abort();readRun.current+=1;setReadState('idle');setReadProgress(null);setReadMsg(msg);}
  // Optional cloud reading: only on explicit opt-in + tap, only saved product/purchase photos, suggestions fill empty fields only.
  const [aiOptIn,setAiOptIn]=useState(false);const [aiBusy,setAiBusy]=useState(false);const [aiMsg,setAiMsg]=useState<{en:string;te:string}|null>(null);const aiFor=useRef('');
- useEffect(()=>{setAiOptIn(false);setAiMsg(null);},[id]);
+ useEffect(()=>{aiFor.current='';setAiBusy(false);setAiOptIn(false);setAiMsg(null);},[id]);
  async function readWithGemma(){if(kind==='sale'||!aiOptIn||aiBusy||!photos.length)return;stopReading(null);const forId=id;aiFor.current=forId;setAiBusy(true);setAiMsg(gemmaUi.reading);
   const res=await postGemma<{fields:ReadFields}>('/api/gemma-read',{draft:id,paths:photos.map(p=>p.path),consent:true});
   if(aiFor.current!==forId)return;setAiBusy(false);setAiOptIn(false);
@@ -147,6 +147,6 @@ function Flow({kind,biz,user,here}:{kind:CaptureKind;biz:string;user:string;here
  {signedOut&&<SignedOut here={here} text={u.signedOut}/>}{error&&<p role="alert" className="font-semibold text-destructive">{error}</p>}{savedNote&&<p role="status" className="font-semibold text-primary">{savedNote}</p>}
  <Button variant="secondary" disabled={busy||readState==='reading'||(!recorded&&(local.length>0||photos.length===0))} onClick={reset}><ImagePlus/>{t(u.next)}</Button>
  </>}
- <nav className="flex flex-wrap gap-4 border-t pt-4"><Link to="/stock-records" className="font-semibold text-primary underline">{t(u.stock)}</Link><Link to="/stock-moves" className="font-semibold text-primary underline">{t(u.moves)}</Link></nav>
+ <nav className="flex flex-wrap gap-4 border-t pt-4"><Link to="/stock-records" className="font-semibold text-primary underline">{t(u.stock)}</Link><Link to="/stock-moves" className="font-semibold text-primary underline">{t(u.moves)}</Link><Link to="/stock-report" className="font-semibold text-primary underline">{t({en:'Date-range report',te:'తేదీల నివేదిక'})}</Link></nav>
  </div>;
 }
