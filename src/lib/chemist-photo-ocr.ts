@@ -210,11 +210,11 @@ function firstProductLine(text: string, strength: string | null): string | null 
     const letters = (line.match(/\p{L}/gu) ?? []).length;
     const hasReadableWord = line
       .split(/\s+/)
-      .some((word) => (word.match(/\p{L}/gu) ?? []).length >= 4);
+      .some((word) => (word.match(/\p{L}/gu) ?? []).length >= 3);
     if (
-      line.length >= 4 &&
+      line.length >= 3 &&
       line.length <= 90 &&
-      letters >= 5 &&
+      letters >= 3 &&
       hasReadableWord &&
       !noise.test(line)
     )
