@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { DASH_IDS, dashboards, dashUi, featureStatusLabel, isDashId } from "./dashboard-content";
+import { QR_JOIN_ENABLED } from "./launch-flags";
 
 test("six role dashboards in the agreed order", () => {
   expect([...DASH_IDS]).toEqual(["retail-chemist", "distributor", "hospital-chemist", "doctor", "patient", "hospital-admin"]);
@@ -30,7 +31,9 @@ test("blocked or unbuilt features stay not working", () => {
   const status = (id: (typeof DASH_IDS)[number], en: string) => dashboards[id].features.find((f) => f.title.en === en)?.status;
   expect(status("distributor", "GST bills")).not.toBe("working");
   expect(status("patient", "Medicine search")).not.toBe("working");
-  expect(status("patient", "QR-linked pharmacy")).not.toBe("working");
+  const linked = status("patient", QR_JOIN_ENABLED ? "QR-linked pharmacy" : "Linked pharmacy");
+  expect(linked).toBeDefined();
+  expect(linked).not.toBe("working");
   expect(status("doctor", "Patient questions")).not.toBe("working");
   expect(dashboards["hospital-chemist"].features.every((f) => f.status !== "working")).toBe(true);
 });

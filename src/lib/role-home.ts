@@ -1,5 +1,7 @@
 // Signed-in home ("My pharmacy"): the main jobs for each kind of workspace, as big tiles.
 // Only screens that already exist are listed, so a tile never points at something unfinished.
+import { QR_JOIN_ENABLED } from "./launch-flags";
+
 type T = { en: string; te: string };
 const p = (en: string, te: string): T => ({ en, te });
 
@@ -30,10 +32,15 @@ const T_ = {
   patientOrders: task(
     "/patient-orders",
     p("Patient pre-orders", "రోగుల ప్రీ-ఆర్డర్లు"),
-    p(
-      "Shop QR code, patients' medicine lists, shared prescriptions",
-      "షాప్ QR కోడ్, రోగుల మందుల జాబితాలు, పంచుకున్న ప్రిస్క్రిప్షన్లు",
-    ),
+    QR_JOIN_ENABLED
+      ? p(
+          "Shop QR code, patients' medicine lists, shared prescriptions",
+          "షాప్ QR కోడ్, రోగుల మందుల జాబితాలు, పంచుకున్న ప్రిస్క్రిప్షన్లు",
+        )
+      : p(
+          "Shop code, patients' medicine lists, shared prescriptions",
+          "షాప్ కోడ్, రోగుల మందుల జాబితాలు, పంచుకున్న ప్రిస్క్రిప్షన్లు",
+        ),
   ),
   rx: task(
     "/rx-reading",
@@ -46,10 +53,15 @@ const T_ = {
   myShops: task(
     "/my-shops",
     p("My chemist shops", "నా మెడికల్ షాపులు"),
-    p(
-      "Join a shop by QR code and send your medicine list",
-      "QR కోడ్‌తో షాప్‌లో చేరి మందుల జాబితా పంపండి",
-    ),
+    QR_JOIN_ENABLED
+      ? p(
+          "Join a shop by QR code and send your medicine list",
+          "QR కోడ్‌తో షాప్‌లో చేరి మందుల జాబితా పంపండి",
+        )
+      : p(
+          "Join a shop with its code and send your medicine list",
+          "షాప్ కోడ్‌తో షాప్‌లో చేరి మందుల జాబితా పంపండి",
+        ),
   ),
   medCard: task(
     "/my-medicines",

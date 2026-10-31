@@ -1,5 +1,7 @@
 // Role dashboard preview shells. Fixed text only — no data is read or written.
 // "working" may only be used once a feature is verified end-to-end with secure role access.
+import { QR_JOIN_ENABLED } from "./launch-flags";
+
 type T = { en: string; te: string };
 export type FeatureStatus = "working" | "coming_soon" | "not_connected";
 
@@ -85,7 +87,9 @@ export const dashboards: Record<DashId, { name: T; summary: T; features: (Return
     summary: { en: "Find medicines and keep your records safe.", te: "మందులు కనుగొనండి, మీ రికార్డులను సురక్షితంగా ఉంచండి." },
     features: [
       f("Medicine search", "మందుల శోధన", "Look up medicines, even misspelt.", "అక్షర దోషాలు ఉన్నా మందులు వెతకండి.", nc),
-      f("QR-linked pharmacy", "QR లింక్ ఫార్మసీ", "Scan your chemist's QR to connect.", "కనెక్ట్ కావడానికి మీ కెమిస్ట్ QR స్కాన్ చేయండి.", cs),
+      QR_JOIN_ENABLED
+        ? f("QR-linked pharmacy", "QR లింక్ ఫార్మసీ", "Scan your chemist's QR to connect.", "కనెక్ట్ కావడానికి మీ కెమిస్ట్ QR స్కాన్ చేయండి.", cs)
+        : f("Linked pharmacy", "లింక్ అయిన ఫార్మసీ", "Join your chemist with their 8-letter shop code.", "మీ మెడికల్ షాప్ 8 అక్షరాల కోడ్‌తో షాప్‌లో చేరండి.", cs),
       { ...f("Refill reminders", "రీఫిల్ రిమైండర్లు", "Never run out of regular medicines.", "రెగ్యులర్ మందులు ఎప్పుడూ అయిపోకుండా.", w), to: "/my-health" as const },
       { ...f("Prescription vault", "ప్రిస్క్రిప్షన్ వాల్ట్", "Keep prescriptions private and handy. Only you can see them.", "ప్రిస్క్రిప్షన్లను ప్రైవేట్‌గా, అందుబాటులో ఉంచండి. మీకు మాత్రమే కనిపిస్తాయి.", w), to: "/my-health" as const },
       { ...f("Hospital directory", "ఆసుపత్రి డైరెక్టరీ", "Find hospitals near you by town and district. Listings are not verified.", "ఊరు, జిల్లా వారీగా సమీప ఆసుపత్రులు కనుగొనండి. జాబితాలు ధృవీకరించలేదు.", w), to: "/directory" as const },

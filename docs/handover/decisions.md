@@ -65,3 +65,9 @@ Assumptions and choices made during autonomous work, so the owner can review or 
 - The browser needs an internet connection to fetch the private photo and, on first use, the OCR engine/language data; Tesseract caches trained data locally. Photo bytes are processed in the browser and are not sent to an AI reading provider. Only English printed text is attempted. Pages with OCR confidence below 45 are left blank.
 - Local OCR supports JPEG, PNG and WebP images only. PDFs and HEIC/HEIF need manual entry or conversion. Handwritten sales bills are manual-only because this OCR engine is not reliable for handwriting. Suggestions fill empty fields only; a person must still check the photo and use the existing separate verification checkbox before recording.
 - Automated validation: full Bun suite (192 tests), TypeScript check, and production build passed. Real-device Android OCR still needs a pilot smoke test; OCR can misread labels and is not a medicine verification tool.
+
+## 31 Oct 2026 — No QR code for joining until launch (owner decision)
+- Owner asked: "Remove QR code for joining till launch", and approved the merge. Patients now join a chemist shop only with the 8-letter shop code: typed on My chemist shops, or by opening the shop's WhatsApp join link.
+- One switch: `QR_JOIN_ENABLED` in `src/lib/launch-flags.ts` (false). While it is off, the chemist's Patient pre-orders card shows the shop code without a QR image, the "Print poster" button is hidden, `/shop-poster` goes back to `/patient-orders`, and the join texts, home tiles and patient dashboard preview never mention a QR code (`src/lib/launch-flags.test.ts` checks this).
+- Unchanged: shop codes, making a new code, `/join/<code>` links, WhatsApp sharing, consent and pre-orders. No database change.
+- At launch: set `QR_JOIN_ENABLED = true`. The QR image, poster and QR wording come back exactly as before.
