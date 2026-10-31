@@ -12,7 +12,8 @@ import { useLang } from '@/lib/i18n';
 import { supabase } from '@/integrations/supabase/client';
 import { compressImage, DOCUMENT } from '@/lib/image-compress';
 import { captureKey, clearDraftLocal, loadDraft, saveDraftLocal, wasInterrupted } from '@/lib/capture-store';
-import { applyReading, readUi, blankDetails, blankLine, captureTitles, captureUi as u, draftUi, captureDraftState, unresolvedProductFields, photoReady, persistPhotoReview, sameCaptureScope, missingForStock, isAlreadyUploaded, READ_TIME_LIMIT_MS, type CaptureKind, type CapturePhoto, type CaptureDetails, type CaptureStep } from '@/lib/chemist-capture';
+import { applyReading, readUi, blankDetails, blankLine, captureTitles, captureUi as u, draftUi, captureDraftState, unresolvedProductFields, photoReady, persistPhotoReview, sameCaptureScope, missingForStock, isAlreadyUploaded, READ_TIME_LIMIT_MS, type CaptureKind, type CapturePhoto, type CaptureDetails, type CaptureStep, type ReadFields } from '@/lib/chemist-capture';
+import { gemmaErrors, gemmaUi, postGemma } from '@/lib/gemma-content';
 import { LocalOcrError, mapLocalOcrToCapture, recognizeCapturePhotosLocally, type LocalOcrProgress } from '@/lib/chemist-photo-ocr';
 import { pilotShopForEmail, reconnectPilotShop, rememberPilotShop, sessionState, SessionLostError, withReconnect } from '@/lib/pilot-session';
 type Path='/shop-stock'|'/purchase-invoice'|'/sales-bill';
@@ -79,6 +80,14 @@ function Flow({kind,biz,user,here}:{kind:CaptureKind;biz:string;user:string;here
   finally{clearTimeout(timer);if(readAbort.current===controller)readAbort.current=null;}}
  /** Stop on-device reading at once (staff tapped Stop, or a save started); typed details stay as they are. */
  function stopReading(msg:{en:string;te:string}|null=readUi.stopped){if(readState!=='reading')return;readAbort.current?.abort();readRun.current+=1;setReadState('idle');setReadProgress(null);setReadMsg(msg);}
+ // Optional cloud reading: only on explicit opt-in + tap, only saved product/purchase photos, suggestions fill empty fields only.
+ const [aiOptIn,setAiOptIn]=useState(false);const [aiBusy,setAiBusy]=useState(false);const [aiMsg,setAiMsg]=useState<{en:string;te:string}|null>(null);const aiFor=useRef('');
+ useEffect(()=>{setAiOptIn(false);setAiMsg(null);},[id]);
+ async function readWithGemma(){if(kind==='sale'||!aiOptIn||aiBusy||!photos.length)return;stopReading(null);const forId=id;aiFor.current=forId;setAiBusy(true);setAiMsg(gemmaUi.reading);
+  const res=await postGemma<{fields:ReadFields}>('/api/gemma-read',{draft:id,paths:photos.map(p=>p.path),consent:true});
+  if(aiFor.current!==forId)return;setAiBusy(false);setAiOptIn(false);
+  if(!res.ok){setAiMsg(gemmaErrors[res.error]);return;}
+  const applied=applyReading(kind,dRef.current,res.data.fields,entries.data??[]);setD(applied.details);setVerified(false);setUnmatched(applied.unmatched);setAiMsg(gemmaUi.done);}
  useEffect(()=>{if(step!=='details'||recorded||!photos.length||readFor.current===id)return;if(kind!=='product'&&!entries.data)return;readFor.current=id;void readPhotos();
  // eslint-disable-next-line react-hooks/exhaustive-deps
  },[step,id,recorded,photos.length,entries.data]);
@@ -126,6 +135,7 @@ function Flow({kind,biz,user,here}:{kind:CaptureKind;biz:string;user:string;here
  <div role="status" className="space-y-2 border-l-4 border-accent bg-muted p-3 text-sm">{readState==='reading'?<><p className="font-semibold">{t(readProgress?.stage==='downloading'?readUi.downloading:readProgress?.stage==='recognizing'?readUi.recognizing:readUi.reading)}{readProgress?` ${readProgress.page}/${readProgress.total} · ${readProgress.percent}%`:""}</p><progress className="h-2 w-full" max={100} value={readProgress?.percent??0} aria-label={t(readProgress?.stage==='downloading'?readUi.downloading:readProgress?.stage==='recognizing'?readUi.recognizing:readUi.reading)}/><p>{t(readUi.typeWhileReading)}</p><Button variant="outline" size="sm" onClick={()=>stopReading()}>{t(readUi.stop)}</Button></>:readMsg&&<p className="font-semibold">{t(readMsg)}</p>}<p>{t(readUi.localNotice)}</p>
  {unclear.length>0&&<p>{t(readUi.unclear)} {unclear.join(', ')}</p>}{unmatched.length>0&&<p>{t(readUi.unmatched)} {unmatched.join(', ')}</p>}
  {!recorded&&kind!=='sale'&&readState!=='reading'&&<Button variant="outline" size="sm" disabled={busy} onClick={()=>void readPhotos()}>{t(readUi.again)}</Button>}</div>
+ {!recorded&&(kind==='sale'?<p className="text-sm text-muted-foreground">{t(gemmaUi.saleManual)}</p>:<section className="space-y-2 rounded-lg border-2 border-dashed border-primary p-3 text-sm"><p>{t(gemmaUi.disclosure)}</p><label className="flex items-start gap-3"><input type="checkbox" className="mt-1 h-5 w-5 shrink-0" checked={aiOptIn} disabled={busy||aiBusy} onChange={e=>setAiOptIn(e.target.checked)}/><span className="font-semibold">{t(gemmaUi.agree)}</span></label><Button variant="outline" className="h-auto min-h-12 w-full whitespace-normal" disabled={!aiOptIn||aiBusy||busy||readState==='reading'||!photos.length} onClick={()=>void readWithGemma()}>{t(gemmaUi.readBtn)}</Button>{aiMsg&&<p role="status" className="font-semibold">{t(aiMsg)}</p>}</section>)}
  {kind==='product'?<div className="grid gap-3 sm:grid-cols-2">{field('product_name',u.name)}{field('pack',u.pack)}{field('batch',u.batch)}{field('expiry_date',u.expiry,'date')}{field('mrp',u.mrp,'number')}{field('quantity',u.quantity,'number')}{field('bin',u.bin)}</div>:<>
  {kind==='purchase'&&<div className="grid gap-3 sm:grid-cols-2">{field('supplier',u.supplier)}{field('invoice',u.invoice)}</div>}{field('date',u.date,'date')}
  {entries.isLoading?<Loading/>:entries.error?<LoadFailed onRetry={()=>entries.refetch()}/>:d.lines.map((line,i)=><section key={i} className="space-y-3 border-t pt-4"><h2 className="font-bold">{i+1}{!line.entry_id&&line.product_name&&kind==='sale'?<span className="font-normal"> · {t(readUi.readLabel)} {line.product_name}</span>:null}</h2><label className="block">{t(u.existing)}<select className={input} value={line.entry_id} disabled={busy||recorded} onChange={e=>patch('lines',d.lines.map((l,j)=>j===i?{...l,entry_id:e.target.value}:l))}><option value="">{t(kind==='purchase'?u.newItem:u.existing)}</option>{entries.data?.map(e=><option key={e.id} value={e.id}>{e.product_name}{e.batch?` · ${e.batch}`:''} ({e.quantity})</option>)}</select></label>
