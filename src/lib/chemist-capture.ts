@@ -82,13 +82,18 @@ export function applyReading(kind: CaptureKind, d: CaptureDetails, f: ReadFields
   };
 }
 export const readUi = {
-  reading: p('Reading the photos…', 'ఫోటోలు చదువుతోంది…'),
-  read: p('Read from photos. These are suggestions: check every value against the photo.', 'ఫోటోల నుండి చదివింది. ఇవి సూచనలు మాత్రమే: ప్రతి విలువను ఫోటోతో సరిచూడండి.'),
+  reading: p('Preparing the on-device reader…', 'ఈ పరికరంలో చదివే సదుపాయాన్ని సిద్ధం చేస్తోంది…'),
+  downloading: p('Downloading a saved photo…', 'సేవ్ చేసిన ఫోటోను డౌన్‌లోడ్ చేస్తోంది…'),
+  recognizing: p('Reading text on this device…', 'ఈ పరికరంలో వచనాన్ని చదువుతోంది…'),
+  read: p('Read on this device. These are suggestions: check every value against the photo.', 'ఈ పరికరంలో చదివింది. ఇవి సూచనలు మాత్రమే: ప్రతి విలువను ఫోటోతో సరిచూడండి.'),
   again: p('Read photos again', 'ఫోటోలు మళ్ళీ చదవండి'),
   unclear: p('Not clear, please check:', 'స్పష్టంగా లేదు, తనిఖీ చేయండి:'),
   unmatched: p('Not found in stock, pick the item:', 'స్టాక్‌లో దొరకలేదు, వస్తువును ఎంచుకోండి:'),
-  notConfigured: p('Photo reading is not connected to a reading service yet. Type the details.', 'ఫోటో చదవడం ఇంకా సేవకు కనెక్ట్ కాలేదు. వివరాలు టైప్ చేయండి.'),
-  busy: p('Reading service is busy. Try again in a minute, or type the details.', 'చదివే సేవ బిజీగా ఉంది. ఒక నిమిషం తర్వాత ప్రయత్నించండి, లేదా వివరాలు టైప్ చేయండి.'),
-  failed: p('Could not read these photos. Type the details, or retake a clearer photo.', 'ఈ ఫోటోలు చదవలేకపోయింది. వివరాలు టైప్ చేయండి, లేదా స్పష్టమైన ఫోటో తీయండి.'),
+  localNotice: p('OCR runs in this browser after its engine and language data load. Photos are processed here, not sent to an AI reading service. Check every suggestion; handwriting may not read reliably.', 'ఇంజిన్, భాష డేటా లోడ్ అయిన తర్వాత OCR ఈ బ్రౌజర్‌లోనే నడుస్తుంది. ఫోటోలు ఇక్కడే ప్రాసెస్ అవుతాయి; AI చదివే సేవకు పంపబడవు. ప్రతి సూచనను తనిఖీ చేయండి; చేతిరాతను సరిగ్గా చదవకపోవచ్చు.'),
+  noText: p('No clear text was detected. Enter the details manually.', 'స్పష్టమైన వచనం గుర్తించబడలేదు. వివరాలను చేతితో నమోదు చేయండి.'),
+  manualOnly: p('Handwritten sales bills are not read automatically. Enter and check each line manually.', 'చేతిరాత అమ్మకాల బిల్లులు ఆటోమేటిక్‌గా చదవబడవు. ప్రతి వరుసను చేతితో నమోదు చేసి తనిఖీ చేయండి.'),
+  unsupportedFormat: p('On-device reading supports JPEG, PNG, and WebP photos only. PDF and HEIC/HEIF need manual entry or a converted photo.', 'ఈ పరికరంలో చదవడానికి JPEG, PNG, WebP ఫోటోలు మాత్రమే మద్దతు. PDF, HEIC/HEIF కోసం చేతితో నమోదు చేయండి లేదా ఫోటోగా మార్చండి.'),
+  tooLarge: p('This photo is too large for on-device reading. Use a smaller JPEG, PNG, or WebP photo, or type the details.', 'ఈ పరికరంలో చదవడానికి ఫోటో చాలా పెద్దది. చిన్న JPEG, PNG, WebP ఫోటో వాడండి లేదా వివరాలు టైప్ చేయండి.'),
+  failed: p('On-device reading failed. Check your connection and retry, or type the details manually.', 'ఈ పరికరంలో చదవడం విఫలమైంది. కనెక్షన్ చూసి మళ్ళీ ప్రయత్నించండి లేదా వివరాలను చేతితో నమోదు చేయండి.'),
   readLabel: p('Read:', 'చదివింది:'),
 };
