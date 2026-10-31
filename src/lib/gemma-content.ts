@@ -11,6 +11,8 @@ export const gemmaUi = {
   agree: p("I understand and want to send these photos for reading.", "అర్థమైంది, ఈ ఫోటోలను చదవడానికి పంపాలనుకుంటున్నాను."),
   reading: p("Gemma AI is reading… you can keep typing.", "Gemma AI చదువుతోంది… మీరు టైప్ చేస్తూ ఉండవచ్చు."),
   done: p("Gemma suggestions filled only empty fields. Check each one, then tick the confirm box.", "Gemma సూచనలు ఖాళీ వివరాలను మాత్రమే నింపాయి. ప్రతిదీ తనిఖీ చేసి, నిర్ధారణ పెట్టె టిక్ చేయండి."),
+  stopBtn: p("Stop AI and type myself", "AI ఆపి నేనే టైప్ చేస్తాను"),
+  stopped: p("Gemma reading stopped. Nothing was filled; type the details.", "Gemma చదవడం ఆపాము. ఏమీ నింపలేదు; వివరాలు టైప్ చేయండి."),
   saleManual: p("Sales bills may contain customer details, so they are typed by hand only.", "అమ్మకాల బిల్లుల్లో కస్టమర్ వివరాలు ఉండవచ్చు, కాబట్టి వాటిని చేతితో మాత్రమే టైప్ చేయాలి."),
   explainBtn: p("Explain this report (optional, Gemma AI)", "ఈ నివేదికను వివరించండి (ఐచ్ఛికం, Gemma AI)"),
   explainNote: p("Only totals and counts with codes like I1 are sent — no names, batches, photos or contacts. Google may use free-tier inputs to improve its products.", "మొత్తాలు, లెక్కలు, I1 వంటి కోడ్‌లు మాత్రమే పంపబడతాయి — పేర్లు, బ్యాచ్‌లు, ఫోటోలు, సంప్రదింపులు కాదు. ఉచిత సేవలో పంపిన వాటిని Google వాడవచ్చు."),
