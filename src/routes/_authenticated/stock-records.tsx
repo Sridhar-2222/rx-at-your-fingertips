@@ -7,6 +7,7 @@ import { Loading, LoadFailed } from "@/components/net-status";
 import { BackHome, NotMember } from "@/components/task-nav";
 import { supabase } from "@/integrations/supabase/client";
 import { lrUi, parseLabel } from "@/lib/label-reading";
+import { InventoryPeriodReport } from "@/components/inventory-period-report";
 import { useLang } from "@/lib/i18n";
 import {
   bandText, checkPhoto, checkResult, emptyForm, expiryBand, fieldErrText, photoErrText, photoPath, resultText, ss2, ssUi,
@@ -74,12 +75,13 @@ function ShopStockPage() {
   );
 }
 
-type Tab = "stock" | "expiry" | "check";
+type Tab = "stock" | "expiry" | "check" | "report";
 function StockWorkspace({ businessId }: { businessId: string }) {
   const { t } = useLang();
   const [tab, setTab] = useState<Tab>("stock");
   const entries = useQuery({
     queryKey: ["shop-stock", businessId],
+    enabled: tab !== "report",
     queryFn: async () => {
       const { data, error } = await supabase.from("shop_stock_entries").select(COLS)
         .eq("business_id", businessId).order("updated_at", { ascending: false }).limit(1000);
@@ -87,20 +89,21 @@ function StockWorkspace({ businessId }: { businessId: string }) {
       return data as Entry[];
     },
   });
-  const tabs: [Tab, { en: string; te: string }][] = [["stock", ss2.tabStock], ["expiry", ss2.tabExpiry], ["check", ss2.tabCheck]];
+  const tabs: [Tab, { en: string; te: string }][] = [["stock", ss2.tabStock], ["expiry", ss2.tabExpiry], ["check", ss2.tabCheck], ["report", { en: "Date reports", te: "తేదీల నివేదికలు" }]];
   return (
     <>
-      <div role="tablist" className="grid grid-cols-3 gap-1 rounded-xl bg-secondary p-1">
+      <div role="tablist" className="grid grid-cols-2 gap-1 rounded-xl bg-secondary p-1 sm:grid-cols-4">
         {tabs.map(([id, label]) => (
           <button key={id} role="tab" aria-selected={tab === id} onClick={() => setTab(id)}
             className={`min-h-12 rounded-lg font-bold ${tab === id ? "bg-primary text-primary-foreground" : "text-primary"}`}>{t(label)}</button>
         ))}
       </div>
-      {entries.isLoading && <Loading />}
-      {entries.error && <LoadFailed message={ssUi.loadFailed} onRetry={() => entries.refetch()} />}
+      {tab !== "report" && entries.isLoading && <Loading />}
+      {tab !== "report" && entries.error && <LoadFailed message={ssUi.loadFailed} onRetry={() => entries.refetch()} />}
       {tab === "stock" && <StockTab businessId={businessId} entries={entries.data ?? []} loaded={!!entries.data} />}
       {tab === "expiry" && <ExpiryTab entries={entries.data ?? []} loaded={!!entries.data} />}
       {tab === "check" && <CheckTab businessId={businessId} entries={entries.data ?? []} loaded={!!entries.data} />}
+      {tab === "report" && <InventoryPeriodReport key={businessId} businessId={businessId} />}
     </>
   );
 }
