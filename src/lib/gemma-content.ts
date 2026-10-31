@@ -15,7 +15,7 @@ export const gemmaUi = {
   explainBtn: p("Explain this report (optional, Gemma AI)", "ఈ నివేదికను వివరించండి (ఐచ్ఛికం, Gemma AI)"),
   explainNote: p("Only totals and counts with codes like I1 are sent — no names, batches, photos or contacts. Google may use free-tier inputs to improve its products.", "మొత్తాలు, లెక్కలు, I1 వంటి కోడ్‌లు మాత్రమే పంపబడతాయి — పేర్లు, బ్యాచ్‌లు, ఫోటోలు, సంప్రదింపులు కాదు. ఉచిత సేవలో పంపిన వాటిని Google వాడవచ్చు."),
   generated: p("Generated explanation — may be wrong. The numbers in the table above are the record.", "AI రాసిన వివరణ — తప్పు కావచ్చు. పై పట్టికలోని సంఖ్యలే అసలు రికార్డు."),
-  unchecked: p("This explanation contains numbers that are not in the report:", "ఈ వివరణలో నివేదికలో లేని సంఖ్యలు ఉన్నాయి:"),
+  subset: p("Explanation covers only the first {n} of {total} items with movements.", "వివరణ కదలికలు ఉన్న {total} వస్తువుల్లో మొదటి {n} మాత్రమే కవర్ చేస్తుంది."),
 };
 export const gemmaErrors: Record<GemmaErrorCode, { en: string; te: string }> = {
   not_configured: p("Gemma AI is not set up yet. Type the details, or use on-device reading.", "Gemma AI ఇంకా సెటప్ కాలేదు. వివరాలు టైప్ చేయండి లేదా ఫోన్‌లోనే చదవండి."),
@@ -27,6 +27,7 @@ export const gemmaErrors: Record<GemmaErrorCode, { en: string; te: string }> = {
   truncated: p("Gemma's answer was cut off, so nothing was filled. Type the details.", "Gemma జవాబు అసంపూర్తిగా ఉంది, ఏమీ నింపలేదు. వివరాలు టైప్ చేయండి."),
   bad_response: p("Gemma's answer was not usable, so nothing was filled.", "Gemma జవాబు ఉపయోగపడలేదు, ఏమీ నింపలేదు."),
   timeout: p("Gemma took too long. Try again or type the details.", "Gemma చాలా సమయం తీసుకుంది. మళ్ళీ ప్రయత్నించండి లేదా టైప్ చేయండి."),
+  unchecked_numbers: p("The explanation used numbers that are not in this report, so it was not shown. Use the report above, or try again.", "వివరణలో ఈ నివేదికలో లేని సంఖ్యలు ఉన్నాయి, అందుకే చూపలేదు. పై నివేదికనే వాడండి, లేదా మళ్ళీ ప్రయత్నించండి."),
   provider_error: p("Gemma is not reachable now. Type the details.", "Gemma ఇప్పుడు అందుబాటులో లేదు. వివరాలు టైప్ చేయండి."),
 };
 

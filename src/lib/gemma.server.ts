@@ -10,6 +10,8 @@ export function gemmaKey(): string | null {
 
 export type GemmaPart = { text: string } | { inline_data: { mime_type: string; data: string } };
 
+/** Request body for generateContent. Thinking is turned off ("minimal", per ai.google.dev/gemma/docs/core/gemma_on_gemini_api)
+ *  so the bounded output budget goes to the answer; any thought parts are still dropped in extractGemmaText. */
 export async function callGemma(parts: GemmaPart[], maxOutputTokens: number, maxChars?: number): Promise<string> {
   const key = gemmaKey();
   if (!key) throw new GemmaError("not_configured");
@@ -18,7 +20,7 @@ export async function callGemma(parts: GemmaPart[], maxOutputTokens: number, max
     res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMMA_MODEL}:generateContent`, {
       method: "POST",
       headers: { "content-type": "application/json", "x-goog-api-key": key },
-      body: JSON.stringify({ contents: [{ role: "user", parts }], generationConfig: { maxOutputTokens, temperature: 0 } }),
+      body: JSON.stringify({ contents: [{ role: "user", parts }], generationConfig: { maxOutputTokens, temperature: 0, thinkingConfig: { thinkingLevel: "minimal" } } }),
       signal: AbortSignal.timeout(GEMMA_TIMEOUT_MS),
     });
   } catch (e) {

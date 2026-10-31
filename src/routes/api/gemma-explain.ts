@@ -15,7 +15,9 @@ export const Route = createFileRoute("/api/gemma-explain")({
           try { raw = JSON.parse(text); } catch { throw new GemmaError("bad_input"); }
           const input = validateExplainInput(raw);
           const out = await callGemma([{ text: explainPrompt(input) }], 1200, MAX_EXPLAIN_CHARS);
-          return Response.json({ ok: true, text: out, unchecked: unknownNumbers(out, input) }, { headers: { "cache-control": "no-store" } });
+          // Fail closed: any number not taken from the report means the text is never shown.
+          if (unknownNumbers(out, input).length > 0) throw new GemmaError("unchecked_numbers");
+          return Response.json({ ok: true, text: out }, { headers: { "cache-control": "no-store" } });
         } catch (e) {
           return gemmaFail(e);
         }

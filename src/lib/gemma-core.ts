@@ -1,6 +1,8 @@
 // Pure, browser-safe helpers for the optional Gemma (Google Gemini Developer API, free tier) features.
 // No keys here. The server routes in src/routes/api/gemma-*.ts call the provider.
 import type { ReadFields } from "@/lib/chemist-capture";
+import type { ExplainInput } from "@/lib/date-report";
+import { validRange } from "@/lib/iso-date";
 
 export const GEMMA_MODEL = "gemma-4-31b-it";
 export const GEMMA_TIMEOUT_MS = 45_000;
@@ -15,11 +17,11 @@ export const GEMMA_MIME = new Set(["image/jpeg", "image/png", "image/webp"]);
 
 export type GemmaErrorCode =
   | "unauthorized" | "forbidden" | "bad_input" | "not_configured" | "quota"
-  | "blocked" | "truncated" | "bad_response" | "timeout" | "provider_error";
+  | "blocked" | "truncated" | "bad_response" | "timeout" | "provider_error" | "unchecked_numbers";
 
 export const gemmaStatus: Record<GemmaErrorCode, number> = {
   unauthorized: 401, forbidden: 403, bad_input: 400, not_configured: 503, quota: 429,
-  blocked: 422, truncated: 502, bad_response: 502, timeout: 504, provider_error: 502,
+  blocked: 422, truncated: 502, bad_response: 502, timeout: 504, provider_error: 502, unchecked_numbers: 422,
 };
 
 export class GemmaError extends Error {
@@ -121,8 +123,6 @@ export function readPrompt(kind: "product" | "purchase"): string {
 
 // ---------- Report explanation ----------
 export type { ExplainInput, ExplainItem } from "@/lib/date-report";
-import type { ExplainInput } from "@/lib/date-report";
-import { validRange } from "@/lib/iso-date";
 
 const int = (v: unknown, max = 1e13): number => {
   if (typeof v !== "number" || !Number.isSafeInteger(v) || Math.abs(v) > max) throw new GemmaError("bad_input");
