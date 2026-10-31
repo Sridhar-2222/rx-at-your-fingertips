@@ -1,5 +1,7 @@
 # RxFingertip roadmap
 
+- [ ] Chemist capture correction: separate product / purchase / handwritten sale photo-review and durable draft flows; separate details confirmation, idempotent recording, tests and phone checks.
+
 - [x] Connect existing Supabase project (ref fsftbvchnifshndssowe) — done
 - [x] Read-only inspection of existing tables, policies, buckets, functions, migrations
 - [x] Landing page, role pages, Pharmacy Stock info pages, six dashboard previews
