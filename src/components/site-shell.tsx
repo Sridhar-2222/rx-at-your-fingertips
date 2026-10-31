@@ -113,7 +113,8 @@ function AccountButton() {
         onClick={async () => {
           await qc.cancelQueries();
           qc.clear();
-          await supabase.auth.signOut();
+          // "local": only this phone. Pilot shops share one account across phones, so a global sign-out would log out every phone.
+          await supabase.auth.signOut({ scope: "local" });
           navigate({ to: "/", replace: true });
         }}
         aria-label={t(authUi.signOut)}

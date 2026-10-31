@@ -4,6 +4,7 @@
 // Wrong codes are logged per IP; more than 8 wrong tries in 15 minutes from one IP are refused.
 // {device: true, role} instead of a code: makes a new TEST account just for this phone (owner: "no code, open the page
 // directly"). Each phone gets its own account and workspace, so data stays separate. Limited per IP per hour.
+// {shop: "33" | "mega"}: joins that pilot shop's shared account (codes 101/102), so every phone sees the same records.
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
 const URL_ = Deno.env.get("SUPABASE_URL")!;
@@ -12,6 +13,9 @@ const ANON = Deno.env.get("SUPABASE_ANON_KEY")!;
 const MAX_WRONG = 8;
 const WINDOW_MIN = 15;
 const MAX_DEVICES_PER_HOUR = 20;
+// Pilot shops: every phone that picks the same shop signs in to that shop's one shared pilot account,
+// so all its phones see the same stock records (owner request, 31 Oct 2026).
+const SHOPS: Record<string, string> = { "33": "101", mega: "102" };
 const ROLES: Record<string, { label: string; te: string; kind: string | null }> = {
   chemist: { label: "Pilot Chemist", te: "కెమిస్ట్", kind: "chemist" },
   distributor: { label: "Pilot Distributor", te: "డిస్ట్రిబ్యూటర్", kind: "distributor" },
@@ -47,6 +51,10 @@ Deno.serve(async (req) => {
     // fall through to bad_code
   }
   if (body.device === true) return deviceAccount(admin, ip, String(body.role ?? ""));
+  if (typeof body.shop === "string") {
+    code = SHOPS[body.shop] ?? "";
+    if (!code) return json(400, { error: "bad_shop" });
+  }
   const row = code.length >= 3
     ? (await admin.from("pilot_access_codes").select("*").eq("code", code).eq("active", true).maybeSingle()).data
     : null;
@@ -62,9 +70,14 @@ Deno.serve(async (req) => {
       email, email_confirm: true, password: crypto.randomUUID() + crypto.randomUUID(),
       user_metadata: { full_name: row.label, pilot_code: true },
     });
-    if (made.error || !made.data.user) return json(500, { error: "setup_failed" });
+    if (made.error || !made.data.user) {
+      // Another phone may be setting up the same shop right now: tell the app to try again shortly.
+      const again = await admin.from("pilot_access_codes").select("user_id").eq("code", row.code).maybeSingle();
+      return json(again.data?.user_id ? 503 : 500, { error: again.data?.user_id ? "try_again" : "setup_failed" });
+    }
     userId = made.data.user.id;
     await admin.from("profiles").update({ full_name: row.label, account_type: row.account_type }).eq("user_id", userId);
+    await admin.from("pilot_access_codes").update({ user_id: userId }).eq("code", row.code);
   }
 
   // Server-side one-time link -> session (nothing is emailed).
@@ -76,8 +89,10 @@ Deno.serve(async (req) => {
   if (v.error || !v.data.session) return json(500, { error: "session_failed" });
   const session = v.data.session;
 
-  // First use: create the TEST workspace as the user, so the normal audited RPC and ownership rules apply.
-  if (!row.user_id) {
+  // Make sure the account has its workspace (first use, or an earlier setup that stopped half way).
+  // It is created as the user, so the normal audited RPC and ownership rules apply.
+  const member = await admin.from("business_members").select("business_id", { count: "exact", head: true }).eq("user_id", userId);
+  if (!member.count) {
     if (row.workspace_kind && row.workspace_name) {
       const asUser = createClient(URL_, ANON, {
         auth: { persistSession: false, autoRefreshToken: false },
@@ -86,7 +101,6 @@ Deno.serve(async (req) => {
       const ws = await asUser.rpc("create_my_workspace", { p_kind: row.workspace_kind, p_name: row.workspace_name });
       if (ws.error && !String(ws.error.message).includes("name_taken")) return json(500, { error: "workspace_failed" });
     }
-    await admin.from("pilot_access_codes").update({ user_id: userId }).eq("code", row.code);
   }
   await admin.from("pilot_access_codes").update({ last_used_at: new Date().toISOString() }).eq("code", row.code);
 
