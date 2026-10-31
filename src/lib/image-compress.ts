@@ -51,7 +51,14 @@ export async function compressImage(file: File, preset: CompressPreset): Promise
   )
     return file;
   try {
-    const bmp = await createImageBitmap(file, { imageOrientation: "from-image" });
+    // Decode straight to reading size when the file is big: a 50 MP camera photo decoded at full size needs
+    // ~200 MB, enough for Android to close the browser. The long side may still exceed maxSide (portrait),
+    // which fitWithin handles below. Older browsers ignore the resize options and decode at full size.
+    const big = file.size > SMALL_BYTES;
+    const bmp = await createImageBitmap(
+      file,
+      big ? { imageOrientation: "from-image", resizeWidth: preset.maxSide, resizeQuality: "high" } : { imageOrientation: "from-image" },
+    );
     try {
       if (!shouldCompress(file.type, file.size, bmp.width, bmp.height, preset)) return file;
       const { width, height } = fitWithin(bmp.width, bmp.height, preset.maxSide);
@@ -66,6 +73,8 @@ export async function compressImage(file: File, preset: CompressPreset): Promise
       const blob = await new Promise<Blob | null>((ok) =>
         canvas.toBlob(ok, "image/jpeg", preset.quality),
       );
+      canvas.width = 0; // release the canvas memory at once
+      canvas.height = 0;
       if (!blob || blob.size >= file.size) return file;
       return new File([blob], jpegName(file.name), {
         type: "image/jpeg",
