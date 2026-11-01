@@ -1,5 +1,7 @@
 # RxFingertip roadmap
 
+- [x] Focused patient Google/ChatGPT external shortcuts beneath unified search, paired EN/TE explanation, unchanged search/upload/pilot; 312 library tests pass, automatic build/typecheck OK, synthetic EN390/TE360 browser checks pass for exact new-tab destinations/no opener/no query forwarding and no overflow. No real authenticated/private-data verification or publication.
+
 - [x] Focused pilot patient browsing fix: optional collapsed pharmacy join, home/browse first, unchanged persistent pilot/owner access; 310 tests and automatic build/typecheck pass. Synthetic fresh/no-link EN390/TE360 checks pass for /my-shops → /directory and /my-health search/upload/More, one account across reloads, pending invitation hidden, consent and valid-code checks. Real external-auth checks unavailable; preview router emitted recoverable rendering/hydration messages. No publication.
 
 - [x] Owner patient-home simplification: search with integrated EN/TE mic + upload only; other tasks in More/help, one patient home, privacy/pilot/consent unchanged. 308 tests and automatic checks pass; simulated EN390/TE360 search/upload/readback checks pass. Ready for owner publication review; no publication. Real authenticated/device verification unavailable for external unmanaged connection. See docs/handover/PATIENT-HOME-SIMPLE.md.

@@ -1,6 +1,13 @@
 import { expect, test } from "bun:test";
-import { directoryQuery, usesPatientHome } from "./patient-home";
+import { directoryQuery, patientSearchShortcuts, usesPatientHome } from "./patient-home";
 import { googleSearchUrl } from "./web-search";
+
+test("Google shortcut opens its homepage without patient query or details", () => {
+  expect(patientSearchShortcuts.google).toBe("https://www.google.com/");
+});
+test("ChatGPT shortcut opens external access without patient query or details", () => {
+  expect(patientSearchShortcuts.chatgpt).toBe("https://chatgpt.com/");
+});
 
 test("medicine search reuses Google without asserting inventory", () => {
   expect(googleSearchUrl("paracetamol", "medicine")).toBe("https://www.google.com/search?q=paracetamol%20medicine");
