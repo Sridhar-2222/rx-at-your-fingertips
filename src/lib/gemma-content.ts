@@ -21,7 +21,7 @@ export const gemmaUi = {
   subset: p("Explanation covers only the first {n} of {total} items with movements.", "వివరణ కదలికలు ఉన్న {total} వస్తువుల్లో మొదటి {n} మాత్రమే కవర్ చేస్తుంది."),
 };
 export const gemmaErrors: Record<GemmaErrorCode, { en: string; te: string }> = {
-  not_configured: p("Cloud reading is unavailable: save the existing Google key in this app's Lovable Project Settings → Secrets as GEMINI_API_KEY or GEMMA_API_KEY. A Supabase-only secret does not connect this reader. Use on-device reading or type meanwhile.", "క్లౌడ్ చదవడం అందుబాటులో లేదు: ఇప్పటికే ఉన్న Google కీని ఈ యాప్ Lovable Project Settings → Secrets లో GEMINI_API_KEY లేదా GEMMA_API_KEY గా సేవ్ చేయాలి. Supabase లో మాత్రమే ఉన్న కీ ఈ రీడర్‌కు అందదు. అప్పటివరకు ఫోన్‌లో చదవండి లేదా టైప్ చేయండి."),
+  not_configured: p("Photo reading failed: this app's Google reader key is missing or was rejected. A key saved only in Supabase is not available to this reader. Your original photos are saved; no Google suggestions were filled and this draft is not stock. The owner must connect the existing Google key to this app's reader.", "ఫోటో చదవడం విఫలమైంది: ఈ యాప్ Google రీడర్ కీ లేదు లేదా తిరస్కరించబడింది. Supabase లో మాత్రమే సేవ్ చేసిన కీ ఈ రీడర్‌కు అందదు. అసలు ఫోటోలు సేవ్ అయ్యాయి; Google సూచనలు నింపలేదు, ఈ డ్రాఫ్ట్ స్టాక్ కాదు. యజమాని ఇప్పటికే ఉన్న Google కీని ఈ యాప్ రీడర్‌కు కలపాలి."),
   quota: p("Gemma's free daily limit is used up. Try later, or type the details.", "Gemma ఉచిత రోజువారీ పరిమితి అయిపోయింది. తర్వాత ప్రయత్నించండి లేదా టైప్ చేయండి."),
   unauthorized: p("Please sign in again.", "దయచేసి మళ్ళీ సైన్ ఇన్ చేయండి."),
   forbidden: p("These photos are not available to you for reading.", "ఈ ఫోటోలు మీకు చదవడానికి అందుబాటులో లేవు."),
