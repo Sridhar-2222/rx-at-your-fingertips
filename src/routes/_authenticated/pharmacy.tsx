@@ -11,6 +11,7 @@ import { homeTitle, homeUi } from "@/lib/role-home";
 import { chemistHomeUi } from "@/lib/chemist-home-sections";
 import { legalUi } from "@/lib/legal-content";
 import { accountTypeLabel, authUi, errorKey, errorText, roleLabel, roleText, welcomeUi, type AccountType, type ErrorKey } from "@/lib/auth-content";
+import { needsWelcome as askWelcome, welcomeSkipped } from "@/lib/pilot-session";
 
 export const Route = createFileRoute("/_authenticated/pharmacy")({
   head: () => ({
@@ -41,7 +42,8 @@ function PharmacyPage() {
   const { t } = useLang();
   const navigate = useNavigate();
   const q = useQuery({ queryKey: ["mine"], queryFn: loadMine });
-  const needsWelcome = !!q.data && !q.data.profile?.account_type && q.data.members.length === 0;
+  const skipped = welcomeSkipped(q.data?.user.id);
+  const needsWelcome = !!q.data && askWelcome({ accountType: q.data.profile?.account_type, memberships: q.data.members.length, skipped });
   useEffect(() => { if (needsWelcome) navigate({ to: "/welcome", replace: true }); }, [needsWelcome, navigate]);
   if (q.isLoading || needsWelcome) return <SiteShell><Loading className="p-8" /></SiteShell>;
   if (q.error || !q.data) return <SiteShell><LoadFailed className="p-8" onRetry={() => q.refetch()} /></SiteShell>;
@@ -54,7 +56,7 @@ function PharmacyPage() {
         <h1 className="text-3xl font-bold text-primary">{t(homeTitle(acct, members[0]?.businesses?.kind))}</h1>
         {acct && <p>{t(welcomeUi.accountType)}: <strong>{t(accountTypeLabel[acct])}</strong></p>}
         {members.length === 0 ? (
-          acct === "patient" ? (
+          acct === "patient" || (!acct && skipped) ? (
             <section className="space-y-3 rounded-xl border bg-card p-4"><RoleTasks kind="patient" /></section>
           ) : (
           <section role="status" className="space-y-3 rounded-xl border-2 border-accent bg-accent/15 p-4">

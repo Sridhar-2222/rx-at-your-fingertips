@@ -5,6 +5,7 @@ import { SiteShell } from "@/components/site-shell";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/lib/i18n";
 import { ACCOUNT_TYPES, accountTypeLabel, errorKey, errorText, welcomeUi, workspaceKind, type AccountType, type ErrorKey } from "@/lib/auth-content";
+import { skipWelcome } from "@/lib/pilot-session";
 
 export const Route = createFileRoute("/_authenticated/welcome")({
   head: () => ({
@@ -28,6 +29,13 @@ function Welcome() {
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<ErrorKey | null>(null);
+
+  // Skip: nothing is saved to the account; this phone just stops asking for this account.
+  async function skip() {
+    const { data: s } = await supabase.auth.getSession();
+    if (s.session) skipWelcome(s.session.user.id);
+    navigate({ to: "/my-health", replace: true });
+  }
 
   async function saveType(tp: AccountType) {
     const { data: u } = await supabase.auth.getUser();
@@ -57,6 +65,13 @@ function Welcome() {
     <SiteShell>
       <div className="mx-auto max-w-md space-y-5 px-4 py-8">
         <h1 className="text-3xl font-bold text-primary">{t(welcomeUi.title)}</h1>
+        <div className="space-y-1">
+          <button type="button" disabled={busy} onClick={skip}
+            className="min-h-14 w-full rounded-xl bg-accent px-4 text-lg font-bold text-accent-foreground disabled:opacity-60">
+            {t(welcomeUi.skip)} →
+          </button>
+          <p className="text-sm text-muted-foreground">{t(welcomeUi.skipNote)}</p>
+        </div>
         <p>{t(welcomeUi.pick)}</p>
         <div role="radiogroup" aria-label={t(welcomeUi.accountType)} className="grid gap-2">
           {ACCOUNT_TYPES.map((a) => (
