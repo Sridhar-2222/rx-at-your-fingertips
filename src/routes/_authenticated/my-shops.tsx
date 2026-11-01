@@ -1,10 +1,11 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState, type FormEvent } from "react";
 import { SiteShell } from "@/components/site-shell";
 import { LoadError } from "@/components/load-error";
 import { PickupAlerts } from "@/components/pickup-alerts";
 import { PatientLocationShare } from "@/components/patient-location-share";
+import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/lib/i18n";
 import {
@@ -25,10 +26,10 @@ export const Route = createFileRoute("/_authenticated/my-shops")({
       { title: "My chemist shops — Rx Fingertip" },
       {
         name: "description",
-        content: "Join your chemist shop, send medicine lists and confirm sharing your captured delivery location.",
+        content: "Browse patient services without a shop code; optionally join a pharmacy with consent or share your captured location.",
       },
       { property: "og:title", content: "My chemist shops — Rx Fingertip" },
-      { property: "og:description", content: "Patient pre-orders and confirmed, capture-only delivery location sharing with your chosen chemist." },
+      { property: "og:description", content: "Patient browsing, optional pharmacy joining and confirmed capture-only location sharing on Rx Fingertip." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -41,6 +42,7 @@ type Shop = { business_id: string; shop_name: string; status: string };
 
 function MyShopsPage() {
   const { t } = useLang();
+  const [joinOpen, setJoinOpen] = useState(false);
   const shops = useQuery({
     queryKey: ["patient-shops"],
     queryFn: async () => {
@@ -55,9 +57,23 @@ function MyShopsPage() {
       <div className="mx-auto max-w-2xl space-y-6 px-4 py-6">
         <h1 className="text-3xl font-bold text-primary">{t(psUi.myShops)}</h1>
         <p className="text-muted-foreground">{t(psUi.myShopsIntro)}</p>
+        <nav className="flex flex-col gap-3">
+          <Button asChild className="min-h-14 h-auto whitespace-normal py-3 text-base">
+            <Link to="/my-health">← {t(psUi.patientHome)}</Link>
+          </Button>
+          <Button asChild variant="outline" className="min-h-12 h-auto whitespace-normal py-3 text-base">
+            <Link to="/directory">{t(psUi.browse)} →</Link>
+          </Button>
+        </nav>
         <PickupAlerts showViewLink={false} />
         <PatientLocationShare shops={active} />
-        <JoinForm />
+        <section className="space-y-3 border-t pt-3">
+          <Button type="button" variant="ghost" aria-expanded={joinOpen} aria-controls="optional-pharmacy-join"
+            onClick={() => setJoinOpen(open => !open)} className="min-h-12 h-auto w-full justify-start whitespace-normal text-left text-base">
+            {t(psUi.joinOptional)} {joinOpen ? "−" : "+"}
+          </Button>
+          <div id="optional-pharmacy-join">{joinOpen && <JoinForm />}</div>
+        </section>
         <section className="space-y-2" aria-busy={shops.isPending}>
           {shops.isPending && <p aria-live="polite">{t(psUi.loading)}</p>}
           {shops.error && <LoadError onRetry={() => shops.refetch()} />}
