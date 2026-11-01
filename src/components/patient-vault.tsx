@@ -15,7 +15,7 @@ import { automaticTitle, createVaultRun, readVaultConsent, writeVaultConsent, re
 
 const input = "min-h-12 w-full min-w-0 rounded-lg border-2 border-input bg-background px-3";
 export function PatientVault({ userId }: { userId: string }) {
-  const { t, lang } = useLang(); const qc = useQueryClient();
+  const { t } = useLang(); const qc = useQueryClient();
   const [consent, setConsent] = useState(false); const consentRef = useRef(false);
   const [selected, setSelected] = useState<File | null>(null);
   const [kind, setKind] = useState<"prescription" | "report">("prescription");
@@ -27,7 +27,9 @@ export function PatientVault({ userId }: { userId: string }) {
   const run = useRef(createVaultRun());
   useEffect(() => {
     run.current = createVaultRun();
-    const saved = readVaultConsent(window.localStorage, userId); consentRef.current = saved; setConsent(saved);
+    let saved = false;
+    try { saved = readVaultConsent(window.localStorage, userId); } catch { /* browser storage blocked */ }
+    consentRef.current = saved; setConsent(saved);
     return () => { run.current.invalidate(); consentRef.current = false; };
   }, [userId]);
   const key = ["my-records", userId];
@@ -67,7 +69,7 @@ export function PatientVault({ userId }: { userId: string }) {
       {(["prescription", "report"] as const).map(value => <Button key={value} variant={kind === value ? "default" : "outline"} aria-pressed={kind === value} disabled={!!stage || !!selected} onClick={() => setKind(value)} className="h-auto min-h-16 whitespace-normal px-2 py-3 text-lg font-bold"><FileText />{t(value === "report" ? mUi.report : mUi.prescription)}</Button>)}
     </div>
     <p className="text-sm text-muted-foreground">{t(vaultUi.privacy)}</p>
-    <label className="flex min-h-12 items-start gap-3 font-semibold"><input type="checkbox" className="mt-1 size-6 shrink-0" checked={consent} disabled={!!stage} onChange={e => { const yes = e.target.checked; consentRef.current = yes; setConsent(yes); writeVaultConsent(window.localStorage, userId, yes); if (yes && selected) void start(selected, true); }} />{t(vaultUi.consent)}</label>
+    <label className="flex min-h-12 items-start gap-3 font-semibold"><input type="checkbox" className="mt-1 size-6 shrink-0" checked={consent} disabled={!!stage} onChange={e => { const yes = e.target.checked; consentRef.current = yes; setConsent(yes); try { writeVaultConsent(window.localStorage, userId, yes); } catch { /* consent remains valid for this visit */ } if (yes && selected) void start(selected, true); }} />{t(vaultUi.consent)}</label>
     <details><summary className="min-h-11 cursor-pointer py-2 font-semibold text-primary">{t(vaultUi.change)}</summary><div className="space-y-2 py-2">
       <label className="block">{t(vaultUi.name)}<input value={name} disabled={!!stage || !!selected} maxLength={120} onChange={e => setName(e.target.value)} className={input} /></label>
       <label className="block">{t(vaultUi.date)}<input type="date" value={date} max={todayIst()} disabled={!!stage || !!selected} onChange={e => setDate(e.target.value)} className={input} /></label><p className="text-sm text-muted-foreground">{t(vaultUi.dateHint)}</p>
