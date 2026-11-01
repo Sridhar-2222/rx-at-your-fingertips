@@ -1,6 +1,6 @@
 # RxFingertip roadmap
 
-- [x] Simple patient vault /my-health: consent-led idempotent automatic upload, honest month cards, collapsed reminders; 295 library tests pass, mocked private-storage/session EN390/TE360 checks pass, build OK. Owner-only name/date correction grant applied; no real patient uploads or publication. See docs/handover/PATIENT-VAULT-UPLOAD.md.
+- [x] Owner clarification: vault now uses plain upload-day/month/year labels for every document, no colour coding/month grouping; genuine document dates separate, new title/date fields removed, automatic uploads and collapsed refills retained. 295 tests pass; mocked EN390/TE360 flow passes, build OK. No further database change or publication.
 
 - [x] Patient linked-shop location sharing: EN/TE tapped voice + big GPS button, capture-only preview, explicit sharing confirmation, manual address; 268 library tests pass, automatic checks OK, synthetic/mocked EN 390px / TE 360px / desktop flow verified. No real patient data/messages or publication. Exact files and unrelated publishing scope: docs/handover/PATIENT-LOCATION-SHARING.md.
 

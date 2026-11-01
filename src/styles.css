@@ -65,22 +65,7 @@
   --mint-foreground: oklch(0.3 0.07 180);
   --warm: oklch(0.93 0.05 75);
   --warm-foreground: oklch(0.42 0.08 60);
-  --vault-september: #a51f32;
-  --vault-october: #1753a3;
-  --vault-november: #292b30;
-  --vault-teal: #11605b;
-  --vault-green: #345723;
-  --vault-plum: #713b69;
-  --vault-month-foreground: #ffffff;
 }
-
-.vault-month { color: var(--vault-month-foreground); }
-.vault-month-september { background: var(--vault-september); }
-.vault-month-october { background: var(--vault-october); }
-.vault-month-november { background: var(--vault-november); }
-.vault-month-teal { background: var(--vault-teal); }
-.vault-month-green { background: var(--vault-green); }
-.vault-month-plum { background: var(--vault-plum); }
 
 @layer base {
   * {

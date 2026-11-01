@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { createVaultRun, readVaultConsent, writeVaultConsent, recordMonth, writtenMonth, monthTone, vaultIdentity, uploadVault, validDocumentDate, type VaultUploadDeps, type UploadJob, type VaultRecord } from "./patient-vault";
+import { createVaultRun, readVaultConsent, writeVaultConsent, writtenUploadDate, automaticTitle, vaultIdentity, uploadVault, validDocumentDate, type VaultUploadDeps, type UploadJob, type VaultRecord } from "./patient-vault";
 
 const file = new File(["synthetic pdf"], "test.pdf", { type: "application/pdf" });
 const job: UploadJob = { user: "device-a", file, kind: "prescription", title: "Prescription · upload time", date: "", consent: true, now: Date.parse("2026-11-01T05:36:00Z") };
@@ -68,10 +68,10 @@ describe("private vault uploads", () => {
     writeVaultConsent(storage, "a", true); expect(readVaultConsent(storage, "a")).toBe(true); expect(readVaultConsent(storage, "b")).toBe(false); writeVaultConsent(storage, "a", false); expect(readVaultConsent(storage, "a")).toBe(false);
   });
 });
-describe("honest document dates and month groups", () => {
-  test("existing supplied September clinical date preserved despite November upload", () => { expect(recordMonth({ record_date: "2026-09-15", created_at: "2026-11-01T05:30:00Z" })).toEqual({ key: "2026-09", month: 9, document: true }); });
-  test("undated files use explicitly uploaded month in IST, not a guessed clinical date", () => { expect(recordMonth({ record_date: null, created_at: "2026-10-31T20:00:00Z" })).toEqual({ key: "2026-11", month: 11, document: false }); });
-  test("year separates identical months and is written in both languages", () => { expect(writtenMonth("2025-09", "en")).toBe("September 2025"); expect(writtenMonth("2026-09", "en")).toBe("September 2026"); expect(writtenMonth("2026-11", "te")).toContain("2026"); });
-  test("September red, October blue, November charcoal semantic identities", () => { expect(monthTone(9)).toBe("september"); expect(monthTone(10)).toBe("october"); expect(monthTone(11)).toBe("november"); });
+describe("honest upload dates", () => {
+  test("every record uses upload day/month/year independently of clinical date", () => { const r = { record_date: "2026-09-15", created_at: "2026-11-01T05:30:00Z" }; expect(writtenUploadDate(r.created_at, "en")).toBe("1 November 2026"); expect(r.record_date).toBe("2026-09-15"); });
+  test("upload date uses IST day boundary", () => { expect(writtenUploadDate("2026-10-31T20:00:00Z", "en")).toBe("1 November 2026"); });
+  test("full year and date are present in both languages", () => { expect(writtenUploadDate("2025-09-01T12:00:00Z", "en")).toBe("1 September 2025"); expect(writtenUploadDate("2026-11-01T12:00:00Z", "te")).toContain("2026"); });
+  test("auto-generated new title uses type and upload timestamp; invalid timestamp is not invented", () => { expect(automaticTitle("Prescription", job.now)).toContain("1 Nov 2026"); expect(writtenUploadDate("invalid", "en")).toBe(""); });
   test("invalid and future dates rejected but unknown optional date allowed", async () => { expect(validDocumentDate("2026-02-30", job.now)).toBe(false); expect(validDocumentDate("2026-11-02", job.now)).toBe(false); expect(validDocumentDate("", job.now)).toBe(true); await expect(uploadVault({ ...job, date: "2026-02-30" }, harness().d)).rejects.toThrow("date"); });
 });
