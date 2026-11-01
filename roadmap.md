@@ -1,5 +1,7 @@
 # RxFingertip roadmap
 
+- [ ] Owner patient-home simplification: unified typed/voice medicine/hospital/emergency search + upload only; other tasks in More/help; preserve privacy/pilot/consent, verify EN/TE mobile and targeted tests; preview only.
+
 - [x] Patient voice/location discoverability: visible /my-health controls and no-link location on /my-shops, optional EN/TE guidance, real bounded audio recorder; 304 library tests pass, mocked EN390/TE360 flow passes and build OK. No actual outgoing messages/publication. See docs/handover/PATIENT-AUDIO-LOCATION.md.
 
 - [x] Owner clarification: vault now uses plain upload-day/month/year labels for every document, no colour coding/month grouping; genuine document dates separate, new title/date fields removed, automatic uploads and collapsed refills retained. 295 tests pass; mocked EN390/TE360 flow passes, build OK. No further database change or publication.
