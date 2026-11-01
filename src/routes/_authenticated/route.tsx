@@ -27,7 +27,7 @@ export const Route = createFileRoute("/_authenticated")({
 function GateError({ error }: ErrorComponentProps) {
   const { t } = useLang();
   const router = useRouter();
-  const offline = error instanceof SignInCheckOffline || error?.message === "signin_check_offline";
+  const offline = error instanceof SignInCheckOffline || (error as Error | undefined)?.message === "signin_check_offline";
   return (
     <SiteShell>
       <div role="alert" className="mx-auto max-w-md space-y-4 px-4 py-8">
