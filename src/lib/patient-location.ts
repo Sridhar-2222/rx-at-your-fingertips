@@ -27,7 +27,7 @@ export function locationTime(pin: LocationPin, lang: Lang): string {
 }
 
 export function deliveryMessage(shop: string, address: string, pin: LocationPin | null, lang: Lang): string {
-  const parts = [lang === "te" ? `${shop} కోసం నా డెలివరీ స్థానం.` : `My delivery location for ${shop}.`];
+  const parts = [shop ? (lang === "te" ? `${shop} కోసం నా డెలివరీ స్థానం.` : `My delivery location for ${shop}.`) : (lang === "te" ? "నా మెడికల్ షాప్ కోసం నా డెలివరీ స్థానం." : "My delivery location for my chemist.")];
   if (address.trim()) parts.push((lang === "te" ? "ఇల్లు / గుర్తు: " : "House / landmark: ") + address.trim().slice(0, 300));
   if (pin) parts.push(
     mapsLink(pin),
@@ -44,8 +44,8 @@ export function createLocationRun() {
   return { begin: () => ++generation, invalidate: () => { generation++; }, accepts: (run: number) => generation === run };
 }
 
-export function canConfirmShare(confirmed: boolean, shopActive: boolean, pin: LocationPin | null, address: string): boolean {
-  return confirmed && shopActive && (pin !== null || address.trim().length > 0);
+export function canConfirmShare(confirmed: boolean, recipientChoiceAvailable: boolean, pin: LocationPin | null, address: string): boolean {
+  return confirmed && recipientChoiceAvailable && (pin !== null || address.trim().length > 0);
 }
 
 export function gpsError(code: number): "denied" | "unavailable" | "timeout" {

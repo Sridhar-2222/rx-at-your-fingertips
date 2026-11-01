@@ -16,12 +16,18 @@ describe("patient-initiated location sharing", () => {
     for (const p of [position(NaN, 0, 1), position(91, 0, 1), position(0, 181, 1), position(0, 0, -1), position(0, 0, Infinity), position(0, 0, 1, 0)]) expect(capturePin(p)).toBeNull();
     expect(capturePin(position(0, 0, 0))?.latitude).toBe(0);
   });
-  test("confirmation and a currently linked recipient required for GPS or manual sharing", () => {
+  test("confirmation and recipient choice required for GPS or manual sharing", () => {
     expect(canConfirmShare(false, true, pin, "")).toBe(false);
     expect(canConfirmShare(true, false, pin, "")).toBe(false);
     expect(canConfirmShare(true, true, null, " ")).toBe(false);
     expect(canConfirmShare(true, true, pin, "")).toBe(true);
     expect(canConfirmShare(true, true, null, "House 12, temple road")).toBe(true);
+  });
+  test("no-link message names no invented contact and supports reviewed external recipient choice", () => {
+    expect(deliveryMessage("", "", pin, "en")).toContain("My delivery location for my chemist.");
+    expect(deliveryMessage("", "", pin, "te")).toContain("నా మెడికల్ షాప్ కోసం");
+    expect(canConfirmShare(true, true, pin, "")).toBe(true);
+    expect(canConfirmShare(false, true, pin, "")).toBe(false);
   });
   test("pin, accuracy and IST capture time travel separately from optional address", () => {
     expect(mapsLink(pin)).toBe("https://www.google.com/maps/search/?api=1&query=17.385,78.4867");

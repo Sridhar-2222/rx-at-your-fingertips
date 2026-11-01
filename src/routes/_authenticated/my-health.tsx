@@ -7,6 +7,7 @@ import { useLang } from "@/lib/i18n";
 import { mUi, refillDue } from "@/lib/modules";
 import { psUi } from "@/lib/patient-shops";
 import { PatientVault } from "@/components/patient-vault";
+import { PatientCommunication } from "@/components/patient-communication";
 import { useSession } from "@/hooks/use-session";
 import { Loading, LoadFailed } from "@/components/net-status";
 import { BackHome } from "@/components/task-nav";
@@ -39,6 +40,7 @@ function HealthPage() {
     <SiteShell>
       <div className="mx-auto max-w-2xl space-y-6 px-4 py-6">
         <BackHome /><h1 className="text-3xl font-bold text-primary">{t(mUi.myHealth)}</h1>
+        <PatientCommunication key={`communication:${session?.user.id ?? "pending"}`} userId={session?.user.id ?? "pending"} />
         <PickupAlerts />
         <p role="note" className="rounded-xl border-2 border-accent bg-accent/15 p-3 text-sm font-semibold">{t(mUi.myHealthIntro)}</p>
         <div className="grid grid-cols-2 gap-2">
