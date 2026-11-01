@@ -21,6 +21,26 @@ export function pilotShopForEmail(email: string | null | undefined): PilotShop |
   return SHOP_BY_EMAIL[(email ?? "").trim().toLowerCase()] ?? null;
 }
 
+/** A phone-only test account made by pilot-access {device: true}. It has no password, so signing out ends it. */
+export function isDeviceAccount(email: string | null | undefined): boolean {
+  return /^device-[0-9a-f-]{36}@pilot\.rxfingertip\.app$/.test((email ?? "").trim().toLowerCase());
+}
+
+// "Skip for now" on the Welcome page: remembered on this phone, per account, so it is not asked on every visit.
+// Nothing is written to the database; the account simply stays without a chosen type until the person picks one.
+export const welcomeSkipKey = (userId: string) => `rxf-welcome-skip:${userId}`;
+export function skipWelcome(userId: string): void {
+  try { window.localStorage.setItem(welcomeSkipKey(userId), "1"); } catch { /* storage blocked: asked again next time */ }
+}
+export function welcomeSkipped(userId: string | null | undefined): boolean {
+  if (!userId) return false;
+  try { return window.localStorage.getItem(welcomeSkipKey(userId)) === "1"; } catch { return false; }
+}
+/** The Welcome page is shown only when nothing is known about the account and the person has not skipped it. */
+export function needsWelcome(r: { accountType: string | null | undefined; memberships: number; skipped: boolean }): boolean {
+  return !r.accountType && r.memberships === 0 && !r.skipped;
+}
+
 export function rememberPilotShop(shop: PilotShop | null): void {
   try {
     if (shop) window.localStorage.setItem(KEY, shop);

@@ -92,3 +92,29 @@ test("a second failure after reconnecting is shown, never retried again", async 
   ).rejects.toThrow("fail 2");
   expect(runs).toBe(2);
 });
+
+import { isDeviceAccount, needsWelcome, skipWelcome, welcomeSkipKey, welcomeSkipped } from "./pilot-session";
+
+test("phone-only test accounts are recognised; shared shop and real emails are not", () => {
+  expect(isDeviceAccount("device-0f8c2a4e-1b2c-4d5e-8f90-123456789abc@pilot.rxfingertip.app")).toBe(true);
+  expect(isDeviceAccount("pilot-101@pilot.rxfingertip.app")).toBe(false);
+  expect(isDeviceAccount("device-x@gmail.com")).toBe(false);
+  expect(isDeviceAccount(null)).toBe(false);
+});
+
+test("Welcome is asked once; Skip stops it on this phone, per account, without any account change", () => {
+  const store = new Map<string, string>();
+  (globalThis as { window?: unknown }).window = {
+    localStorage: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k) },
+  };
+  expect(needsWelcome({ accountType: null, memberships: 0, skipped: welcomeSkipped("user-a") })).toBe(true);
+  skipWelcome("user-a");
+  expect(needsWelcome({ accountType: null, memberships: 0, skipped: welcomeSkipped("user-a") })).toBe(false);
+  // a second account on the same phone (or another phone) is separate
+  expect(welcomeSkipped("user-b")).toBe(false);
+  expect(welcomeSkipKey("user-a")).not.toBe(welcomeSkipKey("user-b"));
+  // a known patient or a shop member is never sent to Welcome
+  expect(needsWelcome({ accountType: "patient", memberships: 0, skipped: false })).toBe(false);
+  expect(needsWelcome({ accountType: null, memberships: 1, skipped: false })).toBe(false);
+  delete (globalThis as { window?: unknown }).window;
+});

@@ -3,6 +3,7 @@ import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { SiteShell } from "@/components/site-shell";
 import { supabase } from "@/integrations/supabase/client";
 import { isPilotShop, rememberPilotShop } from "@/lib/pilot-session";
+import { checkSavedSignIn, pilotStart } from "@/lib/session-check";
 import { useLang } from "@/lib/i18n";
 import { authUi, pilotDeviceAccessEnabled, roleForPath, safeNext, type PilotRole } from "@/lib/auth-content";
 
@@ -113,16 +114,21 @@ function AuthPage() {
     }
   }
 
+  // Returning phone: wait for its saved sign-in and reuse it. A new test account is made only when there is none;
+  // with no internet the saved sign-in is kept and the person gets "Try again" instead of a new empty account.
+  const [offline, setOffline] = useState(false);
+  async function startPilot() {
+    setOpening(true);
+    setOffline(false);
+    const action = pilotStart(await checkSavedSignIn(), autoRole);
+    if (action === "open-page") return navigate({ to: dest, replace: true });
+    if (action === "offline") { setOffline(true); setOpening(false); return; }
+    if (action === "make-account" && autoRole) return void openAs(autoRole);
+    setOpening(false);
+  }
   useEffect(() => {
     if (!pilotAccessEnabled) return;
-    let alive = true;
-    supabase.auth.getSession().then(({ data }) => {
-      if (!alive) return;
-      if (data.session) navigate({ to: dest, replace: true });
-      else if (autoRole && autoRole !== "chemist") void openAs(autoRole);
-      else setOpening(false);
-    });
-    return () => { alive = false; };
+    void startPilot();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -154,7 +160,19 @@ function AuthPage() {
             <button type="button" onClick={() => setStep("role")} className="min-h-11 font-semibold text-primary underline">← {t(authUi.back)}</button>
           </div>
         )}
-        {pilotAccessEnabled && !opening && step === "role" && (          <div className="space-y-3">
+        {pilotAccessEnabled && offline && (
+          <div role="alert" className="space-y-3">
+            <p className="rounded-xl border-2 border-accent bg-accent/15 p-4 text-lg font-semibold">{t(authUi.offlineKeep)}</p>
+            <button type="button" onClick={() => void startPilot()}
+              className="min-h-14 w-full rounded-xl bg-primary px-4 text-lg font-bold text-primary-foreground">{t(authUi.tryAgain)}</button>
+          </div>
+        )}
+        {pilotAccessEnabled && !opening && !offline && step === "role" && (          <div className="space-y-3">
+            <button type="button" disabled={busy} onClick={() => void openAs("patient")}
+              className="min-h-16 w-full rounded-xl bg-accent px-4 text-left text-xl font-bold text-accent-foreground disabled:opacity-60">
+              {t(authUi.continuePatient)} →
+              <span className="block text-sm font-semibold">{t(authUi.continuePatientNote)}</span>
+            </button>
             <p className="text-sm">{t(authUi.whoNote)}</p>
             {([
               ["chemist", authUi.roleChemist], ["distributor", authUi.roleDistributor], ["patient", authUi.rolePatient],
@@ -171,6 +189,11 @@ function AuthPage() {
         {msg && <p role="status" className="rounded-lg border-2 border-accent bg-accent/15 p-3 text-sm font-semibold">{msg}</p>}
         {!pilotAccessEnabled && (
         <EmailBlock collapsed={false} label={t(authUi.emailLater)}>
+        {/* No phone-only accounts in this build: patients can still look around with the synthetic demo (nothing saved). */}
+        <Link to="/demo/$role" params={{ role: "patient" }}
+          className="flex min-h-14 w-full items-center rounded-xl bg-accent px-4 text-lg font-bold text-accent-foreground">
+          {t(authUi.pilotDemoPatient)} →
+        </Link>
         <p className="rounded-lg bg-secondary p-3 text-sm">{t(authUi.pilotNote)}</p>
         <form onSubmit={submit} className="space-y-4">
           {mode === "signup" && (

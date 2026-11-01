@@ -79,3 +79,4 @@ Production migrations: all applied as of 30 Oct (owner-approved). New ones go in
 - [ ] BLOCKED: GEMMA_API_KEY (or GEMINI_API_KEY) not saved — owner adds in Project Settings → Secrets; then live Gemma test with synthetic pack photo
 - [x] Report corrections (31 Oct review): exact paged reads (≤500/page, fail on partial/changed/duplicate), linked distributor bill GRAND totals separate from capture line values and movement values, today's balance only (no historical balance), real-calendar + IST dates, Gemma thinking off, explanations with unverified numbers are not shown
 - Reference: GitHub PR #56 (Sridhar-2222/rx-at-your-fingertips, codex/chemist-date-range-reports, head 370ca522) exists; left open, not merged or closed
+- [x] Returning pilot patients keep their sign-in; Continue as pilot patient; Welcome skip (1 Nov)

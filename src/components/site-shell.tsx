@@ -1,7 +1,7 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { rememberPilotShop } from "@/lib/pilot-session";
+import { isDeviceAccount, rememberPilotShop } from "@/lib/pilot-session";
 import { useSession } from "@/hooks/use-session";
 import { authUi, pilotDeviceAccessEnabled } from "@/lib/auth-content";
 import type { ReactNode } from "react";
@@ -119,6 +119,8 @@ function AccountButton() {
       <button
         type="button"
         onClick={async () => {
+          // A phone-only test account has no password: signing out ends it for good, so say so plainly first.
+          if (isDeviceAccount(session.user.email) && !window.confirm(t(authUi.signOutDeviceConfirm))) return;
           await qc.cancelQueries();
           qc.clear();
           // "local": only this phone. Pilot shops share one account across phones, so a global sign-out would log out every phone.
