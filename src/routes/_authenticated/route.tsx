@@ -1,12 +1,44 @@
-import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
-import { supabase } from "@/integrations/supabase/client";
+import { createFileRoute, Outlet, redirect, useRouter } from "@tanstack/react-router";
+import { SiteShell } from "@/components/site-shell";
+import { checkSavedSignIn } from "@/lib/session-check";
+import { authUi } from "@/lib/auth-content";
+import { useLang } from "@/lib/i18n";
+
+class SignInCheckOffline extends Error {
+  constructor() {
+    super("signin_check_offline");
+  }
+}
 
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
+  // Waits for the phone's saved sign-in to load before deciding. Only a missing or rejected sign-in goes to /auth;
+  // a network problem keeps the saved sign-in and shows "Try again" (so the pilot never makes a new empty account).
   beforeLoad: async ({ location }) => {
-    const { data } = await supabase.auth.getUser();
-    if (data.user) return;
+    const d = await checkSavedSignIn();
+    if (d === "allow") return;
+    if (d === "offline") throw new SignInCheckOffline();
     throw redirect({ to: "/auth", search: { next: location.pathname } });
   },
+  errorComponent: GateError,
   component: () => <Outlet />,
 });
+
+function GateError({ error }: { error: Error }) {
+  const { t } = useLang();
+  const router = useRouter();
+  const offline = error instanceof SignInCheckOffline || error?.message === "signin_check_offline";
+  return (
+    <SiteShell>
+      <div role="alert" className="mx-auto max-w-md space-y-4 px-4 py-8">
+        <p className="rounded-xl border-2 border-accent bg-accent/15 p-4 text-lg font-semibold">
+          {offline ? t(authUi.offlineKeep) : t(authUi.pilotAccessFailed)}
+        </p>
+        <button type="button" onClick={() => void router.invalidate()}
+          className="min-h-14 w-full rounded-xl bg-primary px-4 text-lg font-bold text-primary-foreground">
+          {t(authUi.tryAgain)}
+        </button>
+      </div>
+    </SiteShell>
+  );
+}
