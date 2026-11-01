@@ -1,6 +1,6 @@
 # RxFingertip roadmap
 
-- [ ] Owner observations: shared bottom-of-page collapsed EN/TE panel, scoped device drafts, all-notes/copy/share/exact Lovable handoff; verify isolation, failure paths, phone layouts and regression tests. No publication.
+- [x] Owner observations: one collapsed EN/TE SiteShell panel below eligible demo/role/pilot content; device-only account/guest namespaces, per-page editable notes, IST timestamps, all-notes/copy/share/exact Lovable and ChatGPT copy-open handoffs. 320 tests and automatic checks pass; EN390/TE360 browser checks cover save/update/reload/page isolation/all exports/native share success+cancel, exact popup/no opener, clipboard fallback/selectable text, storage denial/no false save, no overflow/min48 controls. Synthetic A/B/guest and patient/chemist task coverage pass. Real external-auth/device native sheets unverified; printing page excluded by source/allowlist but existing launch flag redirects before rendering. No publication.
 
 - [ ] Product-photo reader diagnosis (1 Nov 08:13): published /api/gemma-read logs show 503 not_configured; app secret listing/runtime lacks both Google reader key names. Photo upload triggers local OCR; cloud consent triggers Google; results are browser suggestions until explicit save, quantity remains staff-entered. Prominent draft failure alert added; real Google success/Shop 33 readback blocked on securely connecting existing Google key to app runtime and external authenticated verification. No stock writes or publication.
 
