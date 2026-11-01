@@ -57,11 +57,11 @@ function Index() {
         <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {ROLE_IDS.map((id) => {
             const Icon = roleIcons[id];
+            const target = id === "patient" ? { to: "/demo/$role" as const, params: { role: id } } : { to: "/roles/$role" as const, params: { role: id } };
             return (
               <li key={id}>
                 <Link
-                  to="/roles/$role"
-                  params={{ role: id }}
+                  {...target}
                   className="flex h-full min-h-24 gap-4 rounded-2xl border-2 bg-card p-4 shadow-card transition-colors hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-primary text-accent">
