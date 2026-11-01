@@ -1,4 +1,10 @@
 export const locationUi = {
+  instructions: { en: "Listen to instructions", te: "సూచనలు వినండి" },
+  stopGuide: { en: "Stop spoken guidance", te: "వినిపించే సూచనలు ఆపండి" },
+  guide: { en: "Tap the location button, or tap the microphone and say share my location. Allow location when asked. Check the map pin and add your house or landmark if needed. This is your location at capture, not continuous tracking. Confirm, then choose your chemist in the share sheet. Nothing is sent automatically.", te: "లొకేషన్ బటన్ నొక్కండి లేదా మైక్ నొక్కి నా లొకేషన్ పంపండి అని చెప్పండి. అడిగితే లొకేషన్ అనుమతి ఇవ్వండి. మ్యాప్ పిన్ సరిచూసి అవసరమైతే ఇల్లు లేదా గుర్తు ఇవ్వండి. ఇది సేకరించినప్పటి స్థానం మాత్రమే, నిరంతర ట్రాకింగ్ కాదు. నిర్ధారించి షేర్ తెరలో మీ మెడికల్ షాప్ ఎంచుకోండి. ఆటోమేటిక్‌గా ఏదీ పంపము." },
+  captured: { en: "Location captured. Check the map pin, add a landmark if needed, then confirm sharing.", te: "లొకేషన్ తీసుకున్నాం. మ్యాప్ పిన్ సరిచూసి, అవసరమైతే గుర్తు ఇచ్చి, పంచుకోవడానికి నిర్ధారించండి." },
+  noShop: { en: "No linked chemist. Choose your chemist in the share sheet or link a shop in My chemist shops. No recipient is set yet.", te: "మెడికల్ షాప్ లింక్ కాలేదు. షేర్ తెరలో మీ మెడికల్ షాప్ ఎంచుకోండి లేదా నా మెడికల్ షాపుల్లో లింక్ చేయండి. ఇంకా స్వీకర్తను ఎంచుకోలేదు." },
+  confirmNoShop: { en: "I checked this location / address. I will choose and check my chemist as the recipient in the share sheet; no recipient is set yet.", te: "ఈ స్థానం / చిరునామా సరిచూశాను. షేర్ తెరలో నా మెడికల్ షాప్‌ను స్వీకర్తగా ఎంచుకుని సరిచూస్తాను; ఇంకా స్వీకర్తను ఎంచుకోలేదు." },
   title: { en: "Share my current location with my chemist", te: "నా ప్రస్తుత లొకేషన్‌ను నా మెడికల్ షాప్‌కు పంపాలి" },
   chemist: { en: "Chosen chemist", te: "ఎంచుకున్న మెడికల్ షాప్" },
   capture: { en: "Get my current location", te: "నా ప్రస్తుత లొకేషన్ తీసుకోండి" },

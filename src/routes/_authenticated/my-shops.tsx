@@ -56,7 +56,7 @@ function MyShopsPage() {
         <h1 className="text-3xl font-bold text-primary">{t(psUi.myShops)}</h1>
         <p className="text-muted-foreground">{t(psUi.myShopsIntro)}</p>
         <PickupAlerts showViewLink={false} />
-        {active.length > 0 && <PatientLocationShare shops={active} />}
+        <PatientLocationShare shops={active} />
         <JoinForm />
         <section className="space-y-2" aria-busy={shops.isPending}>
           {shops.isPending && <p aria-live="polite">{t(psUi.loading)}</p>}
