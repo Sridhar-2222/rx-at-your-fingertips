@@ -1,5 +1,7 @@
 # RxFingertip roadmap
 
+- [ ] Product-photo reader diagnosis (1 Nov 08:13): published /api/gemma-read logs show 503 not_configured; app secret listing/runtime lacks both Google reader key names. Photo upload triggers local OCR; cloud consent triggers Google; results are browser suggestions until explicit save, quantity remains staff-entered. Prominent draft failure alert added; real Google success/Shop 33 readback blocked on securely connecting existing Google key to app runtime and external authenticated verification. No stock writes or publication.
+
 - [x] Focused patient Google/ChatGPT external shortcuts beneath unified search, paired EN/TE explanation, unchanged search/upload/pilot; 312 library tests pass, automatic build/typecheck OK, synthetic EN390/TE360 browser checks pass for exact new-tab destinations/no opener/no query forwarding and no overflow. No real authenticated/private-data verification or publication.
 
 - [x] Focused pilot patient browsing fix: optional collapsed pharmacy join, home/browse first, unchanged persistent pilot/owner access; 310 tests and automatic build/typecheck pass. Synthetic fresh/no-link EN390/TE360 checks pass for /my-shops → /directory and /my-health search/upload/More, one account across reloads, pending invitation hidden, consent and valid-code checks. Real external-auth checks unavailable; preview router emitted recoverable rendering/hydration messages. No publication.
