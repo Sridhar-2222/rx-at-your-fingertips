@@ -9,8 +9,7 @@ import { audioUi } from "@/lib/patient-audio-content";
 import { supabase } from "@/integrations/supabase/client";
 
 export function PatientCommunication({ userId }: { userId: string }) {
-  const { t } = useLang();
-  const shops = useQuery({ queryKey: ["patient-communication-shops", userId], queryFn: async () => { const { data, error } = await supabase.rpc("list_my_shops"); if (error) throw error; return data ?? []; } });
+  const shops = useQuery({ queryKey: ["patient-communication-shops", userId], enabled: userId !== "pending", queryFn: async () => { const { data, error } = await supabase.rpc("list_my_shops"); if (error) throw error; return data ?? []; } });
   const active = (shops.data ?? []).filter(s => s.status === "active");
   const scope = active.map(s => `${s.business_id}:${s.shop_name}`).join("|");
   return <CommunicationPanels key={`${userId}:${scope}`} shops={active} />;

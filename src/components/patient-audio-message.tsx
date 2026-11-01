@@ -48,7 +48,7 @@ export function PatientAudioMessage() {
   }
   function share() {
     if (!clip || !confirmed || sharing) return; guide.cancel();
-    if (!navigator.share || !navigator.canShare?.({ files: [clip] })) { setNotice("shareUnsupported"); return; }
+    try { if (!navigator.share || !navigator.canShare?.({ files: [clip] })) { setNotice("shareUnsupported"); return; } } catch { setNotice("shareUnsupported"); return; }
     const run = ++shareGeneration.current; setSharing(true);
     try {
       const pending = navigator.share({ files: [clip] }); setNotice("opened");

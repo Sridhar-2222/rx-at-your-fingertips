@@ -44,8 +44,8 @@ export function createLocationRun() {
   return { begin: () => ++generation, invalidate: () => { generation++; }, accepts: (run: number) => generation === run };
 }
 
-export function canConfirmShare(confirmed: boolean, shopActive: boolean, pin: LocationPin | null, address: string): boolean {
-  return confirmed && shopActive && (pin !== null || address.trim().length > 0);
+export function canConfirmShare(confirmed: boolean, recipientChoiceAvailable: boolean, pin: LocationPin | null, address: string): boolean {
+  return confirmed && recipientChoiceAvailable && (pin !== null || address.trim().length > 0);
 }
 
 export function gpsError(code: number): "denied" | "unavailable" | "timeout" {

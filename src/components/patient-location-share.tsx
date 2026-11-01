@@ -51,6 +51,7 @@ function LocationShare({ shops }: { shops: LinkedShop[] }) {
   function reset() {
     runs.current.invalidate();
     stopVoice();
+    guide.stop();
     window.speechSynthesis?.cancel();
     setPin(null); setAddress(""); setConfirmed(false); setLocating(false); setSharing(false); setNotice(null);
   }
