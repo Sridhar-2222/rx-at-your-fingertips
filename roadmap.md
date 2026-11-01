@@ -1,5 +1,7 @@
 # RxFingertip roadmap
 
+- [ ] 1 Nov narrow product-photo fix: automatic Gemma reading after per-draft cloud consent, existing fields/review preserved; app-runtime Google key missing despite external Supabase key. No publication or inventory writes for testing.
+
 - [ ] Chemist capture correction: separate product / purchase / handwritten sale photo-review and durable draft flows; separate details confirmation, idempotent recording, tests and phone checks.
 
 - [x] Connect existing Supabase project (ref fsftbvchnifshndssowe) — done
