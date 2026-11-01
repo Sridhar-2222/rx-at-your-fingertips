@@ -8,7 +8,8 @@ export const gemmaUi = {
     "Optional cloud reading: the saved photos of this draft leave this phone and go to Google's free Gemma service. Google may use free-tier inputs to improve its products. Use only for medicine packs and business invoices — never prescriptions or patient/customer details. Results are suggestions only; you check every field.",
     "ఐచ్ఛిక క్లౌడ్ చదవడం: ఈ డ్రాఫ్ట్ ఫోటోలు ఈ ఫోన్ నుండి Google ఉచిత Gemma సేవకు వెళ్తాయి. ఉచిత సేవలో పంపిన వాటిని Google తన ఉత్పత్తుల మెరుగుదలకు వాడవచ్చు. మందుల ప్యాక్‌లు, వ్యాపార ఇన్వాయిస్‌లకు మాత్రమే వాడండి — ప్రిస్క్రిప్షన్లు, రోగి/కస్టమర్ వివరాలు ఎప్పుడూ కాదు. ఫలితాలు సూచనలు మాత్రమే; ప్రతి వివరం మీరే తనిఖీ చేయాలి.",
   ),
-  agree: p("I understand and want to send these photos for reading.", "అర్థమైంది, ఈ ఫోటోలను చదవడానికి పంపాలనుకుంటున్నాను."),
+  agree: p("Send these saved photos to Google and automatically fill empty fields for my review.", "ఈ సేవ్ చేసిన ఫోటోలను Google కు పంపి, నేను తనిఖీ చేయడానికి ఖాళీ వివరాలను ఆటోమేటిక్‌గా నింపండి."),
+  consentNeeded: p("Automatic AI reading needs your cloud consent below. Photo storage consent alone does not send photos to Google.", "ఆటోమేటిక్ AI చదవడానికి కింద క్లౌడ్ అనుమతి అవసరం. ఫోటోలు సేవ్ చేయడానికి ఇచ్చిన అనుమతితో మాత్రమే Google కు పంపము."),
   reading: p("Gemma AI is reading… you can keep typing.", "Gemma AI చదువుతోంది… మీరు టైప్ చేస్తూ ఉండవచ్చు."),
   done: p("Gemma suggestions filled only empty fields. Check each one, then tick the confirm box.", "Gemma సూచనలు ఖాళీ వివరాలను మాత్రమే నింపాయి. ప్రతిదీ తనిఖీ చేసి, నిర్ధారణ పెట్టె టిక్ చేయండి."),
   stopBtn: p("Stop AI and type myself", "AI ఆపి నేనే టైప్ చేస్తాను"),
@@ -20,7 +21,7 @@ export const gemmaUi = {
   subset: p("Explanation covers only the first {n} of {total} items with movements.", "వివరణ కదలికలు ఉన్న {total} వస్తువుల్లో మొదటి {n} మాత్రమే కవర్ చేస్తుంది."),
 };
 export const gemmaErrors: Record<GemmaErrorCode, { en: string; te: string }> = {
-  not_configured: p("Gemma AI is not set up yet. Type the details, or use on-device reading.", "Gemma AI ఇంకా సెటప్ కాలేదు. వివరాలు టైప్ చేయండి లేదా ఫోన్‌లోనే చదవండి."),
+  not_configured: p("Cloud reading is unavailable: save the existing Google key in this app's Lovable Project Settings → Secrets as GEMINI_API_KEY or GEMMA_API_KEY. A Supabase-only secret does not connect this reader. Use on-device reading or type meanwhile.", "క్లౌడ్ చదవడం అందుబాటులో లేదు: ఇప్పటికే ఉన్న Google కీని ఈ యాప్ Lovable Project Settings → Secrets లో GEMINI_API_KEY లేదా GEMMA_API_KEY గా సేవ్ చేయాలి. Supabase లో మాత్రమే ఉన్న కీ ఈ రీడర్‌కు అందదు. అప్పటివరకు ఫోన్‌లో చదవండి లేదా టైప్ చేయండి."),
   quota: p("Gemma's free daily limit is used up. Try later, or type the details.", "Gemma ఉచిత రోజువారీ పరిమితి అయిపోయింది. తర్వాత ప్రయత్నించండి లేదా టైప్ చేయండి."),
   unauthorized: p("Please sign in again.", "దయచేసి మళ్ళీ సైన్ ఇన్ చేయండి."),
   forbidden: p("These photos are not available to you for reading.", "ఈ ఫోటోలు మీకు చదవడానికి అందుబాటులో లేవు."),

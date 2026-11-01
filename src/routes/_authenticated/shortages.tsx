@@ -166,7 +166,8 @@ function Lookup({ biz }: { biz: string }) {
     enabled: q.trim().length >= 2,
     queryFn: async () => {
       const { data, error } = await supabase.rpc("list_distributor_stock_for_chemist", {
-        p_chemist: biz, p_distributor: null, p_search: q.trim(),
+        // SQL explicitly accepts NULL to search all linked distributors; generated RPC types omit nullability.
+        p_chemist: biz, p_distributor: null as unknown as string, p_search: q.trim(),
       });
       if (error) throw error;
       return data;
