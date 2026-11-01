@@ -1,6 +1,6 @@
 # RxFingertip roadmap
 
-- [ ] Patient linked-shop location sharing: EN/TE tapped voice + big GPS button, capture-only preview, explicit sharing confirmation, manual address, privacy/error/late-result tests and mocked mobile verification; inspect publishing scope without deploying.
+- [x] Patient linked-shop location sharing: EN/TE tapped voice + big GPS button, capture-only preview, explicit sharing confirmation, manual address; 268 library tests pass, automatic checks OK, synthetic/mocked EN 390px / TE 360px / desktop flow verified. No real patient data/messages or publication. Exact files and unrelated publishing scope: docs/handover/PATIENT-LOCATION-SHARING.md.
 
 - [x] 1 Nov narrow product-photo code fix: cloud consent starts reading immediately, existing fields/review preserved; 260 library tests pass and automatic build/typecheck OK. Published POST /api/gemma-read returns 404, preview returns authenticated 401. See docs/handover/PHOTO-READER-CONNECTION.md.
 - [ ] Product-photo real provider verification / publication: blocked on securely saving the same existing Google key in Lovable app Secrets (external Supabase secrets are not shared); no authorized product photos/session available for real read test. No publication or inventory writes for testing.
