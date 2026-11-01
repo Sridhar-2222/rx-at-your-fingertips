@@ -11,11 +11,13 @@ import { mUi, vaultFileOk, VAULT_TYPES } from "@/lib/modules";
 import { fetchAllExact } from "@/lib/paginate";
 import { todayIst } from "@/lib/iso-date";
 import { vaultUi } from "@/lib/patient-vault-content";
+import { patientHomeUi } from "@/lib/patient-home";
 import { automaticTitle, createVaultRun, readVaultConsent, writeVaultConsent, writtenUploadDate, uploadVault, VaultUploadError, validDocumentDate, type VaultRecord, type UploadStage } from "@/lib/patient-vault";
 
 const input = "min-h-12 w-full min-w-0 rounded-lg border-2 border-input bg-background px-3";
-export function PatientVault({ userId }: { userId: string }) {
+export function PatientVault({ userId, compact = false }: { userId: string; compact?: boolean }) {
   const { t } = useLang(); const qc = useQueryClient();
+  const [uploadOpen, setUploadOpen] = useState(!compact);
   const [consent, setConsent] = useState(false); const consentRef = useRef(false);
   const [selected, setSelected] = useState<File | null>(null);
   const [kind, setKind] = useState<"prescription" | "report">("prescription");
@@ -64,11 +66,13 @@ export function PatientVault({ userId }: { userId: string }) {
     setSelected(file); void start(file, consentRef.current);
   }
   return <section className="space-y-4" aria-labelledby="vault-title">
-    <h2 id="vault-title" className="text-2xl font-bold text-primary">{t(mUi.vault)}</h2>
+    {compact ? <h2 id="vault-title"><Button aria-expanded={uploadOpen} onClick={() => setUploadOpen(!uploadOpen)} className="h-auto min-h-16 w-full whitespace-normal px-3 py-3 text-lg font-bold"><FileText />{t(patientHomeUi.upload)}</Button></h2> : <h2 id="vault-title" className="text-2xl font-bold text-primary">{t(mUi.vault)}</h2>}
+    <div hidden={!uploadOpen} className="space-y-4">
     <div className="grid grid-cols-2 gap-2" role="group" aria-label={t(mUi.kind)}>
       {(["prescription", "report"] as const).map(value => <Button key={value} variant={kind === value ? "default" : "outline"} aria-pressed={kind === value} disabled={!!stage || !!selected} onClick={() => setKind(value)} className="h-auto min-h-16 whitespace-normal px-2 py-3 text-lg font-bold"><FileText />{t(value === "report" ? mUi.report : mUi.prescription)}</Button>)}
     </div>
     <p className="text-sm text-muted-foreground">{t(vaultUi.privacy)}</p>
+    {compact && <p className="text-sm text-muted-foreground">{t(patientHomeUi.assistance)}</p>}
     <label className="flex min-h-12 items-start gap-3 font-semibold"><input type="checkbox" className="mt-1 size-6 shrink-0" checked={consent} disabled={!!stage} onChange={e => { const yes = e.target.checked; consentRef.current = yes; setConsent(yes); try { writeVaultConsent(window.localStorage, userId, yes); } catch { /* consent remains valid for this visit */ } if (yes && selected) void start(selected, true); }} />{t(vaultUi.consent)}</label>
     <input ref={camera} type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" capture="environment" className="sr-only" aria-label={t(vaultUi.camera)} disabled={!!stage || !!selected} onChange={e => { choose(e.target.files?.[0]); e.target.value = ""; }} />
     <input ref={picker} type="file" accept={VAULT_TYPES.join(",")} className="sr-only" aria-label={t(vaultUi.gallery)} disabled={!!stage || !!selected} onChange={e => { choose(e.target.files?.[0]); e.target.value = ""; }} />
@@ -79,6 +83,7 @@ export function PatientVault({ userId }: { userId: string }) {
     {status && <p role="status" className="flex items-center gap-2 font-semibold text-primary"><CheckCircle2 className="size-5 shrink-0" />{t(vaultUi[status])}</p>}
     {error && <p role="alert" className="text-destructive">{error === "fileBad" ? t(mUi.fileBad) : t(vaultUi[error])}</p>}
     {selected && !stage && <div className="flex flex-wrap gap-2">{error && consent && <Button onClick={() => void start(selected, true)} className="min-h-12">{t(vaultUi.retry)}</Button>}<Button variant="outline" className="min-h-12" onClick={() => { setSelected(null); setError(null); }}>{t(vaultUi.clear)}</Button></div>}
+    </div>
     <h3 className="pt-3 text-xl font-bold">{t(vaultUi.saved)}</h3>
     {records.isPending && <Loading />}{records.error && <LoadFailed onRetry={() => void records.refetch()} />}
     {!records.error && records.data?.length === 0 && <p>{t(vaultUi.empty)}</p>}

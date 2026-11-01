@@ -8,9 +8,10 @@ import { mUi, refillDue } from "@/lib/modules";
 import { psUi } from "@/lib/patient-shops";
 import { PatientVault } from "@/components/patient-vault";
 import { PatientCommunication } from "@/components/patient-communication";
+import { PatientSearch } from "@/components/patient-search";
+import { patientHomeUi } from "@/lib/patient-home";
 import { useSession } from "@/hooks/use-session";
 import { Loading, LoadFailed } from "@/components/net-status";
-import { BackHome } from "@/components/task-nav";
 import { RefillReorder } from "@/components/refill-reorder";
 import { PickupAlerts } from "@/components/pickup-alerts";
 import { showReorder } from "@/lib/refill-reorder";
@@ -20,9 +21,9 @@ export const Route = createFileRoute("/_authenticated/my-health")({
   head: () => ({
     meta: [
       { title: "My health space — Rx Fingertip" },
-      { name: "description", content: "Private refill reminders and prescription/report vault, visible only to you." },
+      { name: "description", content: "Find medicines, hospitals and emergency services; upload and view your private prescriptions and reports." },
       { property: "og:title", content: "My health space — Rx Fingertip" },
-      { property: "og:description", content: "Private patient space." },
+      { property: "og:description", content: "Patient search and private prescription/report uploads on Rx Fingertip." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -39,15 +40,15 @@ function HealthPage() {
   return (
     <SiteShell>
       <div className="mx-auto max-w-2xl space-y-6 px-4 py-6">
-        <BackHome /><h1 className="text-3xl font-bold text-primary">{t(mUi.myHealth)}</h1>
-        <PatientCommunication key={`communication:${session?.user.id ?? "pending"}`} userId={session?.user.id ?? "pending"} />
-        <PickupAlerts />
-        <p role="note" className="rounded-xl border-2 border-accent bg-accent/15 p-3 text-sm font-semibold">{t(mUi.myHealthIntro)}</p>
-        <div className="grid grid-cols-2 gap-2">
-          <Link to="/my-shops" className="flex min-h-12 items-center justify-center rounded-xl border-2 border-primary px-2 text-center font-bold text-primary">{t(psUi.myShops)} →</Link>
-          <Link to="/my-medicines" className="flex min-h-12 items-center justify-center rounded-xl border-2 border-primary px-2 text-center font-bold text-primary">{t(mcUi.open)} →</Link>
-        </div>
-        {!ready ? <Loading /> : session ? <div key={session.user.id}><PatientVault userId={session.user.id} /><details className="mt-8 border-t pt-4"><summary className="min-h-14 cursor-pointer py-3 text-xl font-bold text-primary">{t(mUi.refills)}</summary><Refills /></details></div> : <LoadFailed onRetry={() => window.location.reload()} />}
+        <h1 className="text-3xl font-bold text-primary">{t(mUi.myHealth)}</h1>
+        <PatientSearch />
+        {!ready ? <Loading /> : session ? <div key={session.user.id} className="space-y-6"><PatientVault userId={session.user.id} compact /><details className="border-t pt-2"><summary className="min-h-12 cursor-pointer py-3 font-semibold text-primary">{t(patientHomeUi.more)}</summary><div className="space-y-4 py-3">
+          <Link to="/my-shops" className="flex min-h-12 items-center font-semibold text-primary underline">{t(psUi.myShops)} →</Link>
+          <Link to="/my-medicines" className="flex min-h-12 items-center font-semibold text-primary underline">{t(mcUi.open)} →</Link>
+          <PatientCommunication userId={session.user.id} />
+          <PickupAlerts />
+          <details className="border-t pt-2"><summary className="min-h-12 cursor-pointer py-3 font-semibold text-primary">{t(mUi.refills)}</summary><Refills /></details>
+        </div></details></div> : <LoadFailed onRetry={() => window.location.reload()} />}
       </div>
     </SiteShell>
   );
