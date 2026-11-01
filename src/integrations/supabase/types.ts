@@ -2378,6 +2378,21 @@ export type Database = {
           status: string
         }[]
       }
+      list_order_items_for_party: {
+        Args: { p_business: string; p_order_ids: string[] }
+        Returns: {
+          batch: string
+          confirmed_qty: number
+          confirmed_rate: number
+          expiry_date: string
+          gst_percent: number
+          id: string
+          inventory_id: string
+          order_id: string
+          product_name: string
+          requested_qty: number
+        }[]
+      }
       list_shop_preorders: {
         Args: { p_business: string }
         Returns: {
