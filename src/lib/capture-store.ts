@@ -1,8 +1,24 @@
 // Keeps an unsaved photo draft on the phone (IndexedDB), so it survives Android closing the browser while the
 // camera is open ("Unable to complete previous operation due to low memory"). Per shop, operation and person.
 // Everything here is best effort: if storage is blocked or full, the app works as before.
+import type { CapturePhoto } from './chemist-capture';
 export type StoredPhoto = { id: string; side: string; file: File };
-export type StoredDraft<D> = { id: string; details: D; local: StoredPhoto[]; pickingAt: number | null; savedAt: number };
+// Optional fields keep drafts saved by earlier versions readable.
+export type StoredDraft<D> = { id: string; details: D; local: StoredPhoto[]; photos?: CapturePhoto[]; step?: 'photos' | 'details'; pickingAt: number | null; savedAt: number };
+
+/** Separate IDB connections must still finish in order: a delayed write must never undo a clear/reset. */
+export class DraftStoreQueue {
+  private pending = new Map<string, Promise<unknown>>();
+  run<T>(key: string, operation: () => Promise<T>): Promise<T> {
+    const previous = this.pending.get(key) ?? Promise.resolve();
+    const result = previous.catch(() => undefined).then(operation);
+    const settled = result.then(() => undefined, () => undefined);
+    this.pending.set(key, settled);
+    void settled.then(() => { if (this.pending.get(key) === settled) this.pending.delete(key); });
+    return result;
+  }
+}
+const operations = new DraftStoreQueue();
 
 const DB = "rxf-capture";
 const STORE = "drafts";
@@ -16,6 +32,7 @@ function open(): Promise<IDBDatabase | null> {
       r.onupgradeneeded = () => r.result.createObjectStore(STORE);
       r.onsuccess = () => ok(r.result);
       r.onerror = () => ok(null);
+      r.onblocked = () => ok(null);
     } catch {
       ok(null);
     }
@@ -31,23 +48,26 @@ async function tx<T>(mode: IDBTransactionMode, fn: (s: IDBObjectStore) => IDBReq
       t.oncomplete = () => { ok(req ? (req.result as T) : null); db.close(); };
       t.onerror = t.onabort = () => { ok(null); db.close(); };
     } catch {
+      db.close();
       ok(null);
     }
   });
 }
 export const captureKey = (biz: string, kind: string, user: string) => `${user}:${biz}:${kind}`;
 export async function loadDraft<D>(key: string): Promise<StoredDraft<D> | null> {
-  const v = await tx<StoredDraft<D>>("readonly", (s) => s.get(key));
+  const v = await operations.run(key, () => tx<StoredDraft<D>>("readonly", (s) => s.get(key)));
   if (!v || Date.now() - v.savedAt > MAX_AGE_MS) return null;
   return v;
 }
 export async function saveDraftLocal<D>(key: string, v: Omit<StoredDraft<D>, "savedAt">): Promise<void> {
-  await tx("readwrite", (s) => s.put({ ...v, savedAt: Date.now() }, key));
+  const snapshot = { ...v, savedAt: Date.now() };
+  await operations.run(key, () => tx("readwrite", (s) => s.put(snapshot, key)));
 }
 export async function clearDraftLocal(key: string): Promise<void> {
-  await tx("readwrite", (s) => s.delete(key));
+  await operations.run(key, () => tx("readwrite", (s) => s.delete(key)));
 }
 /** A picker opened in the last 10 minutes and no photo came back = the browser was restarted meanwhile. */
 export function wasInterrupted(pickingAt: number | null, now = Date.now()): boolean {
   return pickingAt != null && now - pickingAt < 10 * 60 * 1000;
 }
+
