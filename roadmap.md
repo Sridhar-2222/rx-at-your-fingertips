@@ -1,5 +1,7 @@
 # RxFingertip roadmap
 
+- [x] Focused pilot patient browsing fix: optional collapsed pharmacy join, home/browse first, unchanged persistent pilot/owner access; 310 tests and automatic build/typecheck pass. Synthetic fresh/no-link EN390/TE360 checks pass for /my-shops → /directory and /my-health search/upload/More, one account across reloads, pending invitation hidden, consent and valid-code checks. Real external-auth checks unavailable; preview router emitted recoverable rendering/hydration messages. No publication.
+
 - [x] Owner patient-home simplification: search with integrated EN/TE mic + upload only; other tasks in More/help, one patient home, privacy/pilot/consent unchanged. 308 tests and automatic checks pass; simulated EN390/TE360 search/upload/readback checks pass. Ready for owner publication review; no publication. Real authenticated/device verification unavailable for external unmanaged connection. See docs/handover/PATIENT-HOME-SIMPLE.md.
 
 - [x] Patient voice/location discoverability: visible /my-health controls and no-link location on /my-shops, optional EN/TE guidance, real bounded audio recorder; 304 library tests pass, mocked EN390/TE360 flow passes and build OK. No actual outgoing messages/publication. See docs/handover/PATIENT-AUDIO-LOCATION.md.

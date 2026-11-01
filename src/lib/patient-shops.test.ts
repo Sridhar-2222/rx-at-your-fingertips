@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
 import {
   buildPreorder,
+  buildShopJoin,
   joinUrl,
   normalizeCode,
   parseItems,
@@ -39,6 +40,18 @@ test("shop codes are normalised and validated", () => {
   expect(normalizeCode("<script>")).toBeNull();
   expect(prettyCode("ABCDEFGH")).toBe("ABCD-EFGH");
   expect(joinUrl("https://rx.example/", "ABCDEFGH")).toBe("https://rx.example/join/ABCDEFGH");
+});
+
+test("joining a real pharmacy requires explicit consent even with a valid invitation", () => {
+  expect(buildShopJoin("ABCDEFGH", false)).toEqual({ error: "consent_required" });
+  expect(buildShopJoin("ABCDEFGH", true)).toEqual({ p_code: "ABCDEFGH", p_consent: true });
+});
+
+test("consent never substitutes for a valid eight-character pharmacy invitation", () => {
+  expect(buildShopJoin("", true)).toEqual({ error: "bad_code" });
+  expect(buildShopJoin("ABCDEFG", true)).toEqual({ error: "bad_code" });
+  expect(buildShopJoin("ABCDEFG0", true)).toEqual({ error: "bad_code" });
+  expect(buildShopJoin("abcd-efgh", true)).toEqual({ p_code: "ABCDEFGH", p_consent: true });
 });
 
 test("pre-order lines: blanks skipped, names tidied, quantities whole 1-1000", () => {

@@ -77,7 +77,13 @@ const JOIN_TEXT = QR_JOIN_ENABLED ? QR_JOIN_TEXT : CODE_JOIN_TEXT;
 export const psUi = {
   // patient side
   myShops: { en: "My chemist shops", te: "నా మెడికల్ షాపులు" },
-  myShopsIntro: JOIN_TEXT.myShopsIntro,
+  myShopsIntro: {
+    en: "Browse and use your own health space without joining a pharmacy. Joining is optional.",
+    te: "మెడికల్ షాప్‌లో చేరకుండానే వెతకండి, మీ ఆరోగ్య స్థలాన్ని వాడండి. షాప్‌లో చేరడం ఐచ్ఛికం.",
+  },
+  patientHome: { en: "Back to my health — search and upload", te: "నా ఆరోగ్యానికి తిరిగి — వెతకండి, అప్‌లోడ్ చేయండి" },
+  browse: { en: "Browse hospitals and emergency services", te: "ఆసుపత్రులు, అత్యవసర సేవలు చూడండి" },
+  joinOptional: { en: "Join a pharmacy (optional)", te: "మెడికల్ షాప్‌లో చేరండి (ఐచ్ఛికం)" },
   joinTitle: { en: "Join a chemist shop", te: "మెడికల్ షాప్‌లో చేరండి" },
   joinCode: { en: "Shop code", te: "షాప్ కోడ్" },
   joinCodeHint: JOIN_TEXT.joinCodeHint,
@@ -97,7 +103,7 @@ export const psUi = {
     te: "ఈ షాప్ నుండి వైదొలగాలా? ఓపెన్ ప్రీ-ఆర్డర్లు రద్దవుతాయి, షాప్ మీ పేరు/ఫోన్ ఇక చూడదు.",
   },
   left: { en: "Left", te: "వైదొలిగారు" },
-  noShops: { en: "You have not joined a shop yet.", te: "మీరు ఇంకా ఏ షాప్‌లోనూ చేరలేదు." },
+  noShops: { en: "No linked pharmacies. You can still search and use your own private documents.", te: "లింక్ చేసిన మెడికల్ షాపులు లేవు. అయినా వెతకవచ్చు, మీ సొంత ప్రైవేట్ పత్రాలను వాడవచ్చు." },
   preorderTitle: {
     en: "Send a medicine list (pre-order)",
     te: "మందుల జాబితా పంపండి (ప్రీ-ఆర్డర్)",
@@ -202,6 +208,14 @@ const CODE_RE = /^[A-HJ-NP-Z2-9]{8}$/;
 export function normalizeCode(raw: string): string | null {
   const c = raw.toUpperCase().replace(/[\s-]/g, "");
   return CODE_RE.test(c) ? c : null;
+}
+/** Only an explicitly consented, valid invitation may be sent to the existing join RPC. */
+export function buildShopJoin(raw: string, consent: boolean):
+  | { p_code: string; p_consent: true }
+  | { error: "consent_required" | "bad_code" } {
+  if (!consent) return { error: "consent_required" };
+  const code = normalizeCode(raw);
+  return code ? { p_code: code, p_consent: true } : { error: "bad_code" };
 }
 /** Show a code in two groups of four for easy reading aloud: "ABCD-EFGH". */
 export const prettyCode = (c: string) => `${c.slice(0, 4)}-${c.slice(4)}`;
