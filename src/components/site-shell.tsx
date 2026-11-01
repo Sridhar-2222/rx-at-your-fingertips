@@ -1,7 +1,7 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { rememberPilotShop } from "@/lib/pilot-session";
+import { isDeviceAccount, rememberPilotShop } from "@/lib/pilot-session";
 import { useSession } from "@/hooks/use-session";
 import { authUi, pilotDeviceAccessEnabled } from "@/lib/auth-content";
 import type { ReactNode } from "react";
