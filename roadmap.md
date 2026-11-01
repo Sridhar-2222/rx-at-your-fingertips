@@ -1,6 +1,6 @@
 # RxFingertip roadmap
 
-- [ ] Owner clarification: replace vault colour/month cards with plain upload-day/month/year labels for every document; preserve separate genuine document dates, automatic uploads and collapsed refills; rerun checks.
+- [x] Owner clarification: vault now uses plain upload-day/month/year labels for every document, no colour coding/month grouping; genuine document dates separate, new title/date fields removed, automatic uploads and collapsed refills retained. 295 tests pass; mocked EN390/TE360 flow passes, build OK. No further database change or publication.
 
 - [x] Patient linked-shop location sharing: EN/TE tapped voice + big GPS button, capture-only preview, explicit sharing confirmation, manual address; 268 library tests pass, automatic checks OK, synthetic/mocked EN 390px / TE 360px / desktop flow verified. No real patient data/messages or publication. Exact files and unrelated publishing scope: docs/handover/PATIENT-LOCATION-SHARING.md.
 
