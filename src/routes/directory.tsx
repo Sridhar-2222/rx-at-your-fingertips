@@ -13,8 +13,10 @@ const TABS = ["hospitals", "labs", "emergency"] as const;
 type Tab = (typeof TABS)[number];
 
 export const Route = createFileRoute("/directory")({
-  validateSearch: (s: Record<string, unknown>): { tab?: Tab } =>
-    TABS.includes(s["tab"] as Tab) && s["tab"] !== "hospitals" ? { tab: s["tab"] as Tab } : {},
+  validateSearch: (s: Record<string, unknown>): { tab?: Tab; q?: string } => ({
+    ...(TABS.includes(s["tab"] as Tab) && s["tab"] !== "hospitals" ? { tab: s["tab"] as Tab } : {}),
+    ...(typeof s["q"] === "string" && s["q"].trim() ? { q: s["q"].trim().slice(0, 200) } : {}),
+  }),
   head: () => ({
     meta: [
       { title: "Hospital directory — Rx Fingertip" },
@@ -30,7 +32,7 @@ export const Route = createFileRoute("/directory")({
 
 function DirectoryPage() {
   const { t } = useLang();
-  const { tab = "hospitals" } = Route.useSearch();
+  const { tab = "hospitals", q = "" } = Route.useSearch();
   const label = { hospitals: clUi.tabHospitals, labs: clUi.tabLabs, emergency: clUi.tabEmergency } as const;
   return (
     <SiteShell>
@@ -44,16 +46,16 @@ function DirectoryPage() {
             </Link>
           ))}
         </nav>
-        {tab === "hospitals" ? <HospitalList /> : <CareListings key={tab} group={tab} />}
+        {tab === "hospitals" ? <HospitalList key={`hospitals:${q}`} initialQuery={q} /> : <CareListings key={`${tab}:${q}`} group={tab} initialQuery={q} />}
         <p className="pt-2 text-sm"><Link to="/directory-admin" className="underline">{t(clUi.editorLink)}</Link></p>
       </div>
     </SiteShell>
   );
 }
 
-function HospitalList() {
+function HospitalList({ initialQuery = "" }: { initialQuery?: string }) {
   const { t } = useLang();
-  const [q, setQ] = useState(""); const [district, setDistrict] = useState(""); const [type, setType] = useState(""); const [limit, setLimit] = useState(30);
+  const [q, setQ] = useState(initialQuery); const [district, setDistrict] = useState(""); const [type, setType] = useState(""); const [limit, setLimit] = useState(30);
   const data = useQuery({
     queryKey: ["directory"],
     queryFn: async () => {

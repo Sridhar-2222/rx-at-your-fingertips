@@ -12,6 +12,7 @@ import { chemistHomeUi } from "@/lib/chemist-home-sections";
 import { legalUi } from "@/lib/legal-content";
 import { accountTypeLabel, authUi, errorKey, errorText, roleLabel, roleText, welcomeUi, type AccountType, type ErrorKey } from "@/lib/auth-content";
 import { needsWelcome as askWelcome, welcomeSkipped } from "@/lib/pilot-session";
+import { usesPatientHome } from "@/lib/patient-home";
 
 export const Route = createFileRoute("/_authenticated/pharmacy")({
   head: () => ({
@@ -29,7 +30,8 @@ export const Route = createFileRoute("/_authenticated/pharmacy")({
 
 async function loadMine() {
   const { data: u } = await supabase.auth.getUser();
-  const user = u.user!;
+  const user = u.user;
+  if (!user) throw new Error("signin");
   const [{ data: profile }, { data: members, error }] = await Promise.all([
     supabase.from("profiles").select("email, full_name, phone, account_type").eq("user_id", user.id).maybeSingle(),
     supabase.from("business_members").select("business_id, role, businesses(legal_name, kind)").eq("user_id", user.id),
@@ -43,9 +45,11 @@ function PharmacyPage() {
   const navigate = useNavigate();
   const q = useQuery({ queryKey: ["mine"], queryFn: loadMine });
   const skipped = welcomeSkipped(q.data?.user.id);
+  const patientHome = !!q.data && usesPatientHome(q.data.profile?.account_type, q.data.members.length, skipped);
   const needsWelcome = !!q.data && askWelcome({ accountType: q.data.profile?.account_type, memberships: q.data.members.length, skipped });
   useEffect(() => { if (needsWelcome) navigate({ to: "/welcome", replace: true }); }, [needsWelcome, navigate]);
-  if (q.isLoading || needsWelcome) return <SiteShell><Loading className="p-8" /></SiteShell>;
+  useEffect(() => { if (patientHome) navigate({ to: "/my-health", replace: true }); }, [patientHome, navigate]);
+  if (q.isLoading || needsWelcome || patientHome) return <SiteShell><Loading className="p-8" /></SiteShell>;
   if (q.error || !q.data) return <SiteShell><LoadFailed className="p-8" onRetry={() => q.refetch()} /></SiteShell>;
   const { user, profile, members } = q.data;
   const acct = profile?.account_type as AccountType | null | undefined;

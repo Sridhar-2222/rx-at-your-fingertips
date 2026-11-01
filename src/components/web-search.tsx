@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Mic, Search } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { patientHomeUi } from "@/lib/patient-home";
 import { useLang } from "@/lib/i18n";
 import { googleSearchUrl, isVoiceLang, speechLang, VERTICALS, VOICE_LANGS, wsUi, type Vertical, type VoiceLang } from "@/lib/web-search";
 
@@ -16,7 +18,7 @@ function getRecognition(): (new () => Recognition) | null {
 }
 
 /** Home-page search: type or speak (Telugu/English), pick a vertical, results open on Google in a new tab. */
-export function WebSearch() {
+export function WebSearch({ patient = false, onSearch }: { patient?: boolean; onSearch?: (query: string) => void }) {
   const { t, lang } = useLang();
   const [q, setQ] = useState("");
   const [vertical, setVertical] = useState<Vertical>("all");
@@ -41,11 +43,12 @@ export function WebSearch() {
       // storage blocked
     }
   }
-  useEffect(() => () => rec.current?.stop(), []);
+  useEffect(() => () => { const r = rec.current; if (r) { r.onresult = null; r.onerror = null; r.onend = null; r.stop(); } }, []);
 
   // Typed search (a tap) opens a new tab. After speaking there is no tap, and phones block new tabs then,
   // so voice results open in the same tab; the back button returns to Fingertip.
   function go(text: string, sameTab = false) {
+    if (onSearch) { onSearch(text.trim().slice(0, 200)); return; }
     const url = googleSearchUrl(text, vertical);
     if (!url) return;
     if (sameTab) window.location.assign(url);
@@ -60,7 +63,7 @@ export function WebSearch() {
     if (!R) return setMsg(wsUi.noVoice);
     if (listening) return rec.current?.stop();
     const r = new R();
-    r.lang = voice;
+    r.lang = patient ? speechLang(lang) : voice;
     r.interimResults = false;
     r.maxAlternatives = 1;
     r.onresult = (e) => {
@@ -82,21 +85,21 @@ export function WebSearch() {
   }
 
   return (
-    <form role="search" onSubmit={submit} className="mt-6 max-w-2xl space-y-2">
-      <label className="sr-only" htmlFor="web-search">{t(wsUi.label)}</label>
-      <div className="flex items-center gap-2 rounded-xl bg-background p-1.5 text-foreground">
+    <form role="search" onSubmit={submit} className={`${patient ? "" : "mt-6"} max-w-2xl space-y-2`}>
+      <label className="sr-only" htmlFor="web-search">{t(patient ? patientHomeUi.search : wsUi.label)}</label>
+      <div className="flex items-center gap-1 rounded-lg border-2 border-input bg-background p-1 text-foreground">
         <Search className="ml-2 h-5 w-5 shrink-0 text-muted-foreground" aria-hidden />
         <input
           id="web-search" type="search" enterKeyHint="search" value={q} onChange={(e) => setQ(e.target.value)}
-          placeholder={t(wsUi.placeholder)} className="min-h-12 min-w-0 flex-1 bg-transparent text-base outline-none"
+          placeholder={t(patient ? patientHomeUi.placeholder : wsUi.placeholder)} className="min-h-12 min-w-0 flex-1 bg-transparent text-base outline-none"
         />
-        <button type="button" onClick={listen} aria-label={t(wsUi.mic)} aria-pressed={listening}
+        <Button type="button" variant="secondary" onClick={listen} aria-label={t(wsUi.mic)} title={t(wsUi.mic)} aria-pressed={listening}
           className={`grid h-12 w-12 shrink-0 place-items-center rounded-lg ${listening ? "animate-pulse bg-destructive text-destructive-foreground" : "bg-secondary text-primary"}`}>
           <Mic className="h-6 w-6" aria-hidden />
-        </button>
-        <button type="submit" className="min-h-12 shrink-0 rounded-lg bg-accent px-4 font-bold text-accent-foreground">{t(wsUi.search)}</button>
+        </Button>
+        <Button type="submit" variant="secondary" aria-label={t(wsUi.search)} title={t(wsUi.search)} className="h-12 w-12 shrink-0 bg-accent text-accent-foreground">{patient ? <Search aria-hidden className="size-6" /> : t(wsUi.search)}</Button>
       </div>
-      <p className="text-sm font-semibold">🎙️ {t(wsUi.voiceLang)}</p>
+      {!patient && <><p className="text-sm font-semibold">🎙️ {t(wsUi.voiceLang)}</p>
       <div className="flex items-center gap-2 overflow-x-auto pb-1" role="group" aria-label={t(wsUi.voiceLang)}>
         {VOICE_LANGS.map((l) => (
           <button key={l.code} type="button" aria-pressed={voice === l.code} onClick={() => pickVoice(l.code)}
@@ -113,9 +116,10 @@ export function WebSearch() {
           </button>
         ))}
       </div>
+      </>}
       {listening && <p role="status" className="text-sm font-semibold text-accent">🎙️ {t(wsUi.listening)}</p>}
       {msg && <p role="alert" className="text-sm font-semibold">{t(msg)}</p>}
-      <p className="text-xs opacity-80">{t(wsUi.note)}</p>
+      {!patient && <p className="text-xs opacity-80">{t(wsUi.note)}</p>}
     </form>
   );
 }

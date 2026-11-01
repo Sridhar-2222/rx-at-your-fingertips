@@ -61,10 +61,10 @@ function Helplines() {
 }
 
 /** Public list of labs or emergency services with search and filters. */
-export function CareListings({ group }: { group: Group }) {
+export function CareListings({ group, initialQuery = "" }: { group: Group; initialQuery?: string }) {
   const { t } = useLang();
   const data = useCareListings();
-  const [q, setQ] = useState("");
+  const [q, setQ] = useState(initialQuery);
   const [district, setDistrict] = useState("");
   const [only24, setOnly24] = useState(group === "emergency");
   const [limit, setLimit] = useState(30);
