@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { SiteShell } from "@/components/site-shell";
 import { LoadError } from "@/components/load-error";
 import { PickupAlerts } from "@/components/pickup-alerts";
+import { PatientLocationShare } from "@/components/patient-location-share";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/lib/i18n";
 import {
@@ -24,10 +25,10 @@ export const Route = createFileRoute("/_authenticated/my-shops")({
       { title: "My chemist shops — Rx Fingertip" },
       {
         name: "description",
-        content: "Join your chemist shop and send medicine lists before you visit.",
+        content: "Join your chemist shop, send medicine lists and confirm sharing your captured delivery location.",
       },
       { property: "og:title", content: "My chemist shops — Rx Fingertip" },
-      { property: "og:description", content: "Patient pre-orders to your chemist." },
+      { property: "og:description", content: "Patient pre-orders and confirmed, capture-only delivery location sharing with your chosen chemist." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -55,6 +56,7 @@ function MyShopsPage() {
         <h1 className="text-3xl font-bold text-primary">{t(psUi.myShops)}</h1>
         <p className="text-muted-foreground">{t(psUi.myShopsIntro)}</p>
         <PickupAlerts showViewLink={false} />
+        {active.length > 0 && <PatientLocationShare shops={active} />}
         <JoinForm />
         <section className="space-y-2" aria-busy={shops.isPending}>
           {shops.isPending && <p aria-live="polite">{t(psUi.loading)}</p>}
