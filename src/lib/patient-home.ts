@@ -1,6 +1,9 @@
 export const patientHomeUi = {
   search: { en: "Find medicine, hospital or emergency service", te: "మందు, ఆసుపత్రి లేదా అత్యవసర సేవ వెతకండి" },
   placeholder: { en: "Medicine, hospital, emergency…", te: "మందు, ఆసుపత్రి, అత్యవసరం…" },
+  googleShortcut: { en: "Google Search", te: "Googleలో వెతకండి" },
+  chatgptShortcut: { en: "ChatGPT (OpenAI)", te: "ChatGPT (OpenAI)" },
+  externalSearchNote: { en: "Opens Google or ChatGPT in a separate tab.", te: "Google లేదా ChatGPT వేరే ట్యాబ్‌లో తెరుచుకుంటుంది." },
   upload: { en: "Upload prescription / report", te: "ప్రిస్క్రిప్షన్ / రిపోర్ట్ అప్‌లోడ్" },
   more: { en: "More / help", te: "మరిన్ని / సహాయం" },
   medicine: { en: "Medicine — Google results", te: "మందు — Google ఫలితాలు" },
@@ -9,6 +12,12 @@ export const patientHomeUi = {
   source: { en: "Google results are not verified stock or medical advice. Directory listings keep their own verification labels; call to confirm.", te: "Google ఫలితాలు నిర్ధారించిన స్టాక్ లేదా వైద్య సలహా కాదు. జాబితాల్లో నిర్ధారణ గుర్తులు చూడండి; ఫోన్ చేసి నిర్ధారించుకోండి." },
   assistance: { en: "Your chemist can help choose a file on your phone. It stays in your private space with your consent.", te: "మీ ఫోన్‌లో ఫైల్ ఎంచుకోవడానికి కెమిస్ట్ సహాయం చేయవచ్చు. మీ అనుమతితో అది మీ ప్రైవేట్ స్థలంలో ఉంటుంది." },
 };
+
+/** Plain external access: never append a patient's query or details. */
+export const patientSearchShortcuts = {
+  google: "https://www.google.com/",
+  chatgpt: "https://chatgpt.com/",
+} as const;
 
 /** Keep useful names/towns, but don't filter out all listings for a category-only request. */
 export function directoryQuery(query: string): string {
