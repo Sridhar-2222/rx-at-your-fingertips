@@ -151,14 +151,48 @@ try {
     ],
   });
   rec("Distributor", "stock/catalogue file published", !imp.error, msg(imp.error));
-  const look = await chem.c
+  const rawLook = await chem.c
     .from("distributor_stock")
     .select("source_product_name")
     .eq("distributor_id", D);
   rec(
     "Chemist",
-    "linked chemist can look up distributor stock",
-    (look.data ?? []).length > 0,
+    "chemist cannot read the raw distributor_stock table",
+    !!rawLook.error,
+    msg(rawLook.error),
+  );
+  const distLinks = await dist.c.rpc("list_trade_links", { p_business: D });
+  const testLink = (distLinks.data ?? []).find((l: { partner_id?: string; link_id?: string }) => l.partner_id === C);
+  const hiddenLook = await chem.c.rpc("list_distributor_stock_for_chemist", {
+    p_chemist: C,
+    p_distributor: D,
+    p_search: "TEST Dolo 650",
+  });
+  rec(
+    "Chemist",
+    "default-hidden link returns no stock from the allowlisted RPC",
+    !hiddenLook.error && (hiddenLook.data ?? []).length === 0,
+    msg(hiddenLook.error),
+  );
+  const exact = await dist.c.rpc("set_distributor_stock_visibility", {
+    p_link: testLink?.link_id ?? "",
+    p_mode: "exact",
+  });
+  rec("Distributor", "exact stock is shared only after an explicit per-link choice", !!testLink && !exact.error, msg(exact.error));
+  const look = await chem.c.rpc("list_distributor_stock_for_chemist", {
+    p_chemist: C,
+    p_distributor: D,
+    p_search: "TEST Dolo 650",
+  });
+  const stockRow = (look.data ?? []).find((r: { product_name: string }) => r.product_name === "TEST Dolo 650");
+  const rowKeys = Object.keys(stockRow ?? {});
+  const privateFields = ["mrp", "distributor_rate", "batch", "expiry_date", "source_product_name", "warehouse_id"];
+  const safe = stockRow as { available_qty: number | null; has_stock: boolean; visibility_mode: string } | undefined;
+  rec(
+    "Chemist",
+    "opted-in stock comes only from the allowlisted RPC without commercial or warehouse fields",
+    !look.error && safe?.has_stock === true && safe.visibility_mode === "exact" && safe.available_qty === 500 &&
+      !privateFields.some((field) => rowKeys.includes(field)),
     msg(look.error),
   );
 

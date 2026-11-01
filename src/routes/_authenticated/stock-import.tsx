@@ -7,6 +7,7 @@ import { BackHome, NotMember } from "@/components/task-nav";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/lib/i18n";
 import { buildImport, fieldLabel, guessMapping, IMPORT_FIELDS, mUi, parseCsv, problemText, sha256Hex, TEMPLATE_CSV, type ImportField } from "@/lib/modules";
+import { classifyStockFreshness, formatStockTimestamp, type StockFreshness } from "@/lib/stock-freshness";
 import { ShopPicker, useMyShops } from "@/hooks/use-my-shops";
 
 export const Route = createFileRoute("/_authenticated/stock-import")({
@@ -89,6 +90,13 @@ function Importer({ biz }: { biz: string }) {
     onError: (e) => { const m = (e as Error).message ?? ""; setErr(t(m.includes("duplicate_file") ? mUi.dupFile : m.includes("import_conflicts_with_reservations") ? mUi.importHeld : m.includes("not_allowed") ? mUi.notAdmin : mUi.saveFailed)); },
   });
   const headers = (file?.rows[0] ?? []).map(String);
+  const latestPublished = hist.data?.find((row) => row.status === "published") ?? null;
+  const freshness = latestPublished ? classifyStockFreshness(latestPublished.uploaded_at) : null;
+  const freshnessCopy: Record<StockFreshness, { en: string; te: string }> = {
+    fresh: mUi.snapshotFresh,
+    needs_update: mUi.snapshotNeedsUpdate,
+    stale: mUi.snapshotStale,
+  };
   return (
     <section className="space-y-4">
       <label className="block font-semibold">{t(mUi.chooseFile)}
@@ -118,6 +126,17 @@ function Importer({ biz }: { biz: string }) {
           <button type="button" disabled={!result.rows.length || pub.isPending} onClick={() => pub.mutate()} className="min-h-12 w-full rounded-xl bg-accent font-bold text-accent-foreground disabled:opacity-50">{t(mUi.publish)}</button>
         </div>
       )}
+      <section className="space-y-2 rounded-xl border bg-card p-4" aria-labelledby="snapshot-h">
+        <h2 id="snapshot-h" className="text-xl font-bold text-primary">{t(mUi.snapshotTitle)}</h2>
+        {hist.isLoading && <Loading />}
+        {hist.error && <LoadFailed message={mUi.loadFailed} onRetry={() => hist.refetch()} />}
+        {latestPublished && freshness && <p className="text-sm">
+          <span className="rounded-full bg-muted px-2 py-1 font-bold">{t(freshnessCopy[freshness])}</span>
+          <span className="ml-2 text-muted-foreground">{t(mUi.snapshotReportedAt)} · {formatStockTimestamp(latestPublished.uploaded_at) ?? "—"}</span>
+        </p>}
+        {!hist.isLoading && !hist.error && !latestPublished && <p>{t(mUi.snapshotNone)}</p>}
+        <p className="text-sm text-muted-foreground">{t(mUi.snapshotWarning)}</p>
+      </section>
       <h2 className="text-xl font-bold text-primary">{t(mUi.history)}</h2>
       {hist.data?.length === 0 && <p>{t(mUi.empty)}</p>}
       <ul className="space-y-1 text-sm">

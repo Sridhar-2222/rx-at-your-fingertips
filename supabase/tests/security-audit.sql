@@ -10,7 +10,9 @@ with policy_cmds as (
   select table_name, grantee, privilege_type from information_schema.role_table_grants
   where table_schema = 'public' and grantee in ('anon','authenticated')
 ), f as (
-  select p.oid, p.proname, p.prorettype from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public'
+  select p.oid, p.proname, p.prorettype, p.prosecdef from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public'
+), safe_order_item_columns as (
+  select unnest(array['id','order_id','product_name','requested_qty','confirmed_qty','inventory_id']) as column_name
 )
 select rule, coalesce(string_agg(distinct obj, ', '), '') as violations, count(obj) = 0 as ok from (
   select 'anon: SELECT only, on public-read tables only' rule, g.table_name || ':' || g.privilege_type obj from g
@@ -24,9 +26,25 @@ select rule, coalesce(string_agg(distinct obj, ', '), '') as violations, count(o
     where has_function_privilege('anon', f.oid, 'EXECUTE') and f.proname not in ('preview_join_code','am_directory_editor')
   union all select 'no trigger function executable by API roles', f.proname from f
     where f.prorettype = 'trigger'::regtype and (has_function_privilege('anon', f.oid, 'EXECUTE') or has_function_privilege('authenticated', f.oid, 'EXECUTE'))
+  union all select 'order_items: only safe direct column reads', 'anon/' || s.column_name from safe_order_item_columns s
+    where has_column_privilege('anon', 'public.order_items', s.column_name, 'SELECT')
+  union all select 'order_items: only safe direct column reads', 'authenticated/' || c.column_name
+    from information_schema.column_privileges c
+    where c.table_schema = 'public' and c.table_name = 'order_items' and c.grantee = 'authenticated'
+      and not (c.privilege_type = 'SELECT' and c.column_name in ('id','order_id','product_name','requested_qty','confirmed_qty','inventory_id'))
+  union all select 'order_items: safe read columns granted', s.column_name from safe_order_item_columns s
+    where not has_column_privilege('authenticated', 'public.order_items', s.column_name, 'SELECT')
+  union all select 'order_items: sensitive direct columns denied', c.column_name
+    from unnest(array['confirmed_rate','gst_percent','batch','expiry_date']) c(column_name)
+    where has_column_privilege('authenticated', 'public.order_items', c.column_name, 'SELECT')
+  union all select 'stock/order read RPCs exist and are SECURITY DEFINER', required.proname
+    from unnest(array['list_distributor_stock_for_chemist','list_order_items_for_party','order_bill_totals']) required(proname)
+    where not exists (select 1 from f where f.proname = required.proname and f.prosecdef)
   union all select 'all public tables have RLS on', c.relname from pg_class c join pg_namespace n on n.oid = c.relnamespace
     where n.nspname = 'public' and c.relkind = 'r' and not c.relrowsecurity
   union all select r, null from unnest(array['anon: SELECT only, on public-read tables only','no TRUNCATE/REFERENCES/TRIGGER for API roles',
     'every grant backed by an RLS policy','anon executes only preview_join_code, am_directory_editor',
-    'no trigger function executable by API roles','all public tables have RLS on']) r
+    'no trigger function executable by API roles','all public tables have RLS on',
+    'order_items: only safe direct column reads','order_items: safe read columns granted','order_items: sensitive direct columns denied',
+    'stock/order read RPCs exist and are SECURITY DEFINER']) r
 ) x group by rule order by rule;

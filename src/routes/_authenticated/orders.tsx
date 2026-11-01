@@ -10,8 +10,9 @@ import { BillInfo, LedgerSection } from "@/components/bills-ledger";
 import { PriceAndBill, ReceiveOrder, ReceivedInfo, type FulfilItem } from "@/components/order-fulfilment";
 import { AcceptInvite, InvitePanel, ReturnsSection } from "@/components/returns-invites";
 import {
-  answerStatus, isShopCode, lineErrText, linkStatusText, orUi, rpcErrText, statusText, validateLines, type Line, type LineErr,
+  answerStatus, isShopCode, lineErrText, linkStatusText, orderLineReceiptQty, orderLineState, orUi, rpcErrText, statusText, validateLines, type Line, type LineErr, type OrderLineState,
 } from "@/lib/orders";
+import { classifyStockFreshness, formatStockTimestamp, visibleReportedQuantity, type StockFreshness } from "@/lib/stock-freshness";
 
 export const Route = createFileRoute("/_authenticated/orders")({
   head: () => ({
@@ -31,15 +32,46 @@ type Shop = { business_id: string; role: string; businesses: { legal_name: strin
 type LinkRow = { link_id: string; partner_id: string; partner_name: string; status: string; i_am: string };
 type StockSuggestion = { inventory_id: string; distributor_id: string; distributor_name: string; product_name: string; has_stock: boolean; available_qty: number | null; visibility_mode: string; reported_at: string; updated_at: string };
 type StockShareRow = { link_id: string; chemist_id: string; chemist_name: string; visibility_mode: string; updated_at: string | null };
+type OrderReceipt = { received_at: string; order_receipt_lines: { order_item_id: string; received_qty: number }[] | null };
 type Order = {
   id: string; chemist_id: string; distributor_id: string; status: string; note: string | null; created_at: string;
   order_items: FulfilItem[];
   bills: BillRow | BillRow[] | null;
-  order_receipts: { received_at: string } | { received_at: string }[] | null;
+  order_receipts: OrderReceipt | OrderReceipt[] | null;
 };
 type BillRow = { id: string; bill_number: string; grand_total: number; file_path: string | null };
+type Localized = { en: string; te: string };
 const billOf = (o: Order): BillRow | null => (Array.isArray(o.bills) ? o.bills[0] ?? null : o.bills);
-const receiptOf = (o: Order) => (Array.isArray(o.order_receipts) ? o.order_receipts[0] ?? null : o.order_receipts);
+const receiptOf = (o: Order): OrderReceipt | null => (Array.isArray(o.order_receipts) ? o.order_receipts[0] ?? null : o.order_receipts);
+const displayOrderStatus = (o: Order) => receiptOf(o) ? "received" : o.status;
+const freshnessText: Record<StockFreshness, Localized> = { fresh: orUi.stockFresh, needs_update: orUi.stockNeedsUpdate, stale: orUi.stockStale };
+const freshnessTone: Record<StockFreshness, string> = {
+  fresh: "bg-primary/10 text-primary",
+  needs_update: "bg-accent text-accent-foreground",
+  stale: "bg-destructive/10 text-destructive",
+};
+const lineStateText: Record<OrderLineState, Localized> = {
+  manual: orUi.stockManualLine,
+  linked_pending: orUi.stockLinkedLine,
+  reserved: orUi.stockReservedLine,
+  released: orUi.stockReleasedLine,
+  received: orUi.stockReceivedLine,
+  not_reserved: orUi.stockNotReservedLine,
+};
+function orderLineCopy(t: (x: Localized) => string, o: Order, item: FulfilItem) {
+  const receipt = receiptOf(o);
+  const receivedQty = orderLineReceiptQty(receipt?.order_receipt_lines, item.id);
+  const state = orderLineState({
+    inventoryLinked: Boolean(item.inventory_id),
+    status: o.status,
+    confirmedQty: item.confirmed_qty === null ? null : Number(item.confirmed_qty),
+    receivedQty,
+  });
+  if (state !== "received") return t(lineStateText[state]);
+  const received = Number(receivedQty ?? 0);
+  const released = Math.max(0, Number(item.confirmed_qty ?? 0) - received);
+  return t(orUi.stockReceivedLine).replace("{received}", String(received)).replace("{released}", String(released));
+}
 
 function errMsg(t: (x: { en: string; te: string }) => string, e: unknown, fallback: { en: string; te: string }) {
   const m = (e as { message?: string })?.message ?? "";
@@ -104,10 +136,32 @@ function useOrders(biz: string, side: "chemist_id" | "distributor_id") {
     queryKey: ["orders", biz],
     queryFn: async () => {
       const { data, error } = await supabase.from("orders")
-        .select("id, chemist_id, distributor_id, status, note, created_at, order_items(id, product_name, requested_qty, confirmed_qty, confirmed_rate, gst_percent, batch, expiry_date, inventory_id), bills(id, bill_number, grand_total, file_path), order_receipts(received_at)")
+        .select("id, chemist_id, distributor_id, status, note, created_at, bills(id, bill_number, grand_total, file_path), order_receipts(received_at, order_receipt_lines(order_item_id, received_qty))")
         .eq(side, biz).order("created_at", { ascending: false }).limit(200);
       if (error) throw error;
-      return (data ?? []) as Order[];
+      const rows = (data ?? []) as unknown as Omit<Order, "order_items">[];
+      if (!rows.length) return [] as Order[];
+      const { data: itemRows, error: itemError } = await supabase.rpc("list_order_items_for_party", {
+        p_business: biz, p_order_ids: rows.map((row) => row.id),
+      });
+      if (itemError) throw itemError;
+      const itemsByOrder = new Map<string, FulfilItem[]>();
+      for (const row of itemRows ?? []) {
+        const list = itemsByOrder.get(row.order_id) ?? [];
+        list.push({
+          id: row.id,
+          inventory_id: row.inventory_id,
+          product_name: row.product_name,
+          requested_qty: Number(row.requested_qty),
+          confirmed_qty: row.confirmed_qty === null ? null : Number(row.confirmed_qty),
+          confirmed_rate: row.confirmed_rate === null ? null : Number(row.confirmed_rate),
+          gst_percent: row.gst_percent === null ? null : Number(row.gst_percent),
+          batch: row.batch,
+          expiry_date: row.expiry_date,
+        });
+        itemsByOrder.set(row.order_id, list);
+      }
+      return rows.map((row) => ({ ...row, order_items: itemsByOrder.get(row.id) ?? [] })) as Order[];
     },
   });
 }
@@ -183,13 +237,13 @@ function ChemistView({ shop }: { shop: Shop }) {
             <li key={o.id} className="rounded-lg border p-3">
               <div className="flex items-start justify-between gap-2">
                 <p className="font-semibold">{t(orUi.to)}: {names[o.distributor_id] ?? "—"}</p>
-                <Pill s={o.status} map={statusText} />
+                <Pill s={displayOrderStatus(o)} map={statusText} />
               </div>
               <p className="text-xs text-muted-foreground">{new Date(o.created_at).toLocaleString()}</p>
               <ul className="mt-2 space-y-1 text-sm">
                 {o.order_items.map((i) => (
                   <li key={i.id} className="flex justify-between gap-2">
-                    <span>{i.product_name}<span className="block text-xs text-muted-foreground">{t(i.inventory_id ? receiptOf(o) ? orUi.stockConsumedLine : o.status === "submitted" ? orUi.stockLinkedLine : orUi.stockReservedLine : orUi.stockManualLine)}</span></span>
+                    <span>{i.product_name}<span className="mt-1 block rounded bg-muted px-2 py-1 text-xs text-muted-foreground">{orderLineCopy(t, o, i)}</span></span>
                     <span className="shrink-0 font-semibold">{Number(i.requested_qty)}{i.confirmed_qty !== null && <> → {Number(i.confirmed_qty)}</>}</span>
                   </li>
                 ))}
@@ -305,19 +359,21 @@ function NewOrder({ biz, active }: { biz: string; active: LinkRow[] }) {
                   {stock.error && <p role="alert" className="text-sm text-destructive">{t(orUi.loadFailed)}</p>}
                   {stock.data && stock.data.length > 0 ? (
                     <ul className="space-y-1">
-                      {stock.data.map((s) => (
-                        <li key={`${s.distributor_id}-${s.inventory_id}`}>
+                      {stock.data.map((s) => {
+                        const freshness = classifyStockFreshness(s.reported_at);
+                        const exactQty = visibleReportedQuantity(s.visibility_mode, s.available_qty);
+                        return <li key={`${s.distributor_id}-${s.inventory_id}`}>
                           <button type="button" disabled={!s.has_stock} onMouseDown={(e) => e.preventDefault()} onClick={() => chooseStock(i, s)}
-                            className="flex min-h-11 w-full items-center justify-between gap-2 rounded-md px-2 text-left text-sm hover:bg-muted disabled:opacity-50">
-                            <span className="font-semibold">{s.product_name}</span>
+                            className="flex min-h-11 w-full items-center justify-between gap-2 rounded-md px-2 py-2 text-left text-sm hover:bg-muted disabled:opacity-50">
+                            <span className="min-w-0 font-semibold">{s.product_name}<span className={`mt-1 block w-fit rounded-full px-2 py-0.5 text-xs font-bold ${freshnessTone[freshness]}`}>{t(freshnessText[freshness])}</span></span>
                             <span className="shrink-0 text-right text-xs">
-                              {s.has_stock ? s.available_qty === null ? t(orUi.stockAvailable) : `${t(orUi.stockReportedQty)}: ${s.available_qty}` : t(orUi.stockUnavailable)}
-                              {s.reported_at && <span className="block text-muted-foreground">{t(orUi.stockLastUploaded)} {new Date(s.reported_at).toLocaleString()}</span>}
-                              {s.updated_at && <span className="block text-muted-foreground">{t(orUi.stockAppUpdated)} {new Date(s.updated_at).toLocaleString()}</span>}
+                              {exactQty !== null ? `${t(orUi.stockReportedQty)}: ${exactQty}` : s.has_stock ? t(orUi.stockAvailable) : t(orUi.stockUnavailable)}
+                              {formatStockTimestamp(s.reported_at) && <span className="block text-muted-foreground">{t(orUi.stockLastUploaded)} · {formatStockTimestamp(s.reported_at)}</span>}
+                              {formatStockTimestamp(s.updated_at) && <span className="block text-muted-foreground">{t(orUi.stockAppUpdated)} · {formatStockTimestamp(s.updated_at)}</span>}
                             </span>
                           </button>
-                        </li>
-                      ))}
+                        </li>;
+                      })}
                     </ul>
                   ) : !stock.isLoading && !stock.error ? <p className="p-2 text-sm text-muted-foreground">{t(orUi.stockNoMatches)}</p> : null}
                 </div>
@@ -401,8 +457,91 @@ function DistributorView({ shop }: { shop: Shop }) {
         </ul>
         {respondErr && <p role="alert" className="font-semibold text-destructive">{respondErr}</p>}
       </section>
+      <DistributorSnapshot biz={biz} />
       <StockSharingPanel biz={biz} isAdmin={isAdmin} />
+      <AuditTimeline biz={biz} isAdmin={isAdmin} />
     </div>
+  );
+}
+
+function DistributorSnapshot({ biz }: { biz: string }) {
+  const { t } = useLang();
+  const snapshot = useQuery({
+    queryKey: ["latest-published-stock-snapshot", biz],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("stock_uploads").select("uploaded_at")
+        .eq("distributor_id", biz).eq("status", "published").order("uploaded_at", { ascending: false }).limit(1);
+      if (error) throw error;
+      return data?.[0] ?? null;
+    },
+  });
+  const freshness = snapshot.data ? classifyStockFreshness(snapshot.data.uploaded_at) : null;
+  return (
+    <section className={card} aria-labelledby="snapshot-h">
+      <h2 id="snapshot-h" className="text-xl font-bold text-primary">{t(orUi.stockSnapshotTitle)}</h2>
+      {snapshot.isLoading && <Loading />}
+      {snapshot.error && <LoadFailed message={orUi.loadFailed} onRetry={() => snapshot.refetch()} />}
+      {!snapshot.isLoading && !snapshot.error && !snapshot.data && <p>{t(orUi.stockNoSnapshot)}</p>}
+      {snapshot.data && freshness && <p className="text-sm">
+        <span className={`rounded-full px-2 py-1 text-xs font-bold ${freshnessTone[freshness]}`}>{t(freshnessText[freshness])}</span>
+        <span className="ml-2 text-muted-foreground">{t(orUi.stockLastUploaded)} · {formatStockTimestamp(snapshot.data.uploaded_at) ?? "—"}</span>
+      </p>}
+      <p className="text-sm text-muted-foreground">{t(orUi.stockSnapshotWarning)}</p>
+    </section>
+  );
+}
+
+type AuditRow = { created_at: string; entity_type: string; action: string };
+const auditCategory: Record<string, Localized> = {
+  distributor_stock_sharing: { en: "Stock sharing", te: "స్టాక్ పంచుకోవడం" },
+  stock_upload: { en: "Stock snapshot", te: "స్టాక్ స్నాప్‌షాట్" },
+  order: { en: "Order", te: "ఆర్డర్" },
+  distributor_inventory: { en: "Supplier stock", te: "సరఫరాదారు స్టాక్" },
+};
+const auditAction: Record<string, Localized> = {
+  set_visibility: orUi.auditSettingChanged,
+  import: orUi.auditImport,
+  submit: orUi.auditOrderSubmitted,
+  respond: orUi.auditOrderResponded,
+  cancel: orUi.auditOrderCancelled,
+  receive: orUi.auditReceipt,
+  consume_receipt: orUi.auditReservationConsumed,
+  set_rates: orUi.auditBillingFieldsSet,
+  bill: orUi.auditBillCreated,
+  record_bill: orUi.auditBillCreated,
+  payment: orUi.auditPayment,
+};
+function AuditTimeline({ biz, isAdmin }: { biz: string; isAdmin: boolean }) {
+  const { t } = useLang();
+  const [opened, setOpened] = useState(false);
+  const events = useQuery({
+    queryKey: ["stock-order-audit", biz],
+    enabled: isAdmin && opened,
+    queryFn: async () => {
+      const { data, error } = await supabase.from("audit_logs").select("created_at, entity_type, action")
+        .eq("business_id", biz).in("entity_type", ["distributor_stock_sharing", "stock_upload", "order", "distributor_inventory"])
+        .order("created_at", { ascending: false }).limit(20);
+      if (error) throw error;
+      return (data ?? []) as AuditRow[];
+    },
+  });
+  if (!isAdmin) return null;
+  return (
+    <details className={card} onToggle={(event) => setOpened(event.currentTarget.open)}>
+      <summary className="cursor-pointer text-xl font-bold text-primary">{t(orUi.auditTitle)}</summary>
+      <p className="mt-2 text-sm text-muted-foreground">{t(orUi.auditHint)}</p>
+      {events.isLoading && <Loading />}
+      {events.error && <LoadFailed message={orUi.loadFailed} onRetry={() => events.refetch()} />}
+      {events.data?.length === 0 && <p className="mt-2">{t(orUi.auditNoEvents)}</p>}
+      <ul className="mt-2 space-y-2">
+        {events.data?.map((event, index) => (
+          <li key={`${event.created_at}-${index}`} className="flex flex-wrap justify-between gap-2 border-t pt-2 text-sm">
+            <span>{t(auditCategory[event.entity_type] ?? orUi.auditUnknownActivity)} · {t(auditAction[event.action] ?? orUi.auditUnknownActivity)}</span>
+            <time className="text-muted-foreground" dateTime={event.created_at}>{formatStockTimestamp(event.created_at) ?? "—"}</time>
+          </li>
+        ))}
+      </ul>
+    </details>
   );
 }
 
@@ -480,14 +619,15 @@ function IncomingOrder({ o, from, biz }: { o: Order; from: string; biz: string }
     <li className="rounded-lg border p-3">
       <div className="flex items-start justify-between gap-2">
         <p className="font-semibold">{t(orUi.from)}: {from}</p>
-        <Pill s={o.status} map={statusText} />
+        <Pill s={displayOrderStatus(o)} map={statusText} />
       </div>
+      {open && <p role="status" className="mt-2 w-fit rounded-full bg-accent px-2.5 py-1 text-xs font-bold text-accent-foreground">{t(orUi.actionRequired)}</p>}
       <p className="text-xs text-muted-foreground">{new Date(o.created_at).toLocaleString()}</p>
       {o.note && <p className="mt-1 text-sm italic">{o.note}</p>}
       <ul className="mt-2 space-y-2">
         {o.order_items.map((i) => (
           <li key={i.id} className="flex items-center justify-between gap-2 text-sm">
-            <span>{i.product_name} <span className="text-muted-foreground">({t(orUi.requested)} {Number(i.requested_qty)})</span><span className="block text-xs text-muted-foreground">{t(i.inventory_id ? receiptOf(o) ? orUi.stockConsumedLine : o.status === "submitted" ? orUi.stockLinkedLine : orUi.stockReservedLine : orUi.stockManualLine)}</span></span>
+            <span>{i.product_name} <span className="text-muted-foreground">({t(orUi.requested)} {Number(i.requested_qty)})</span><span className="mt-1 block rounded bg-muted px-2 py-1 text-xs text-muted-foreground">{orderLineCopy(t, o, i)}</span></span>
             {open ? (
               <input aria-label={`${t(orUi.confirmed)} ${i.product_name}`} inputMode="decimal" value={qty[i.id]} onChange={(e) => setQty((q) => ({ ...q, [i.id]: e.target.value }))} className="min-h-11 w-20 shrink-0 rounded-lg border-2 border-input bg-background px-2" />
             ) : (

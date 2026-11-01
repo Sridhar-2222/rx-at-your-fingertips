@@ -7,6 +7,7 @@ import { BackHome, NotMember } from "@/components/task-nav";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/lib/i18n";
 import { mUi } from "@/lib/modules";
+import { classifyStockFreshness, formatStockTimestamp, visibleReportedQuantity, type StockFreshness } from "@/lib/stock-freshness";
 import { ShopPicker, useMyShops } from "@/hooks/use-my-shops";
 
 export const Route = createFileRoute("/_authenticated/shortages")({
@@ -24,6 +25,11 @@ export const Route = createFileRoute("/_authenticated/shortages")({
 });
 
 type Item = { id: string; product_name: string; qty: number; note: string | null; status: string };
+const stockFreshnessCopy: Record<StockFreshness, { en: string; te: string }> = {
+  fresh: mUi.snapshotFresh,
+  needs_update: mUi.snapshotNeedsUpdate,
+  stale: mUi.snapshotStale,
+};
 const input = "min-h-12 w-full min-w-0 rounded-lg border-2 border-input bg-background px-3";
 
 function ShortagesPage() {
@@ -58,6 +64,7 @@ function Shortages({ biz }: { biz: string }) {
   const [name, setName] = useState(""); const [qty, setQty] = useState("1"); const [note, setNote] = useState("");
   const [err, setErr] = useState<string | null>(null); const [msg, setMsg] = useState<string | null>(null);
   const [dist, setDist] = useState("");
+  const [requestId, setRequestId] = useState(() => crypto.randomUUID());
   const items = useQuery({
     queryKey: ["shortages", biz],
     queryFn: async () => {
@@ -99,13 +106,13 @@ function Shortages({ biz }: { biz: string }) {
       const d = dist || links.data?.[0]?.partner_id;
       if (!d || !openItems.length) throw new Error("invalid");
       const { error } = await supabase.rpc("submit_order", {
-        p_chemist: biz, p_distributor: d, p_request: crypto.randomUUID(), p_note: "",
+        p_chemist: biz, p_distributor: d, p_request: requestId, p_note: "",
         p_items: openItems.slice(0, 100).map((i) => ({ product_name: i.product_name, qty: i.qty })),
       });
       if (error) throw error;
       await setStatus.mutateAsync({ ids: openItems.slice(0, 100).map((i) => i.id), status: "ordered" });
     },
-    onSuccess: () => { setMsg(t(mUi.orderSent)); qc.invalidateQueries({ queryKey: ["orders"] }); },
+    onSuccess: () => { setMsg(t(mUi.orderSent)); setRequestId(crypto.randomUUID()); qc.invalidateQueries({ queryKey: ["orders"] }); },
     onError: () => setErr(t(mUi.saveFailed)),
   });
   const submit = (e: FormEvent) => { e.preventDefault(); add.mutate(); };
@@ -138,6 +145,7 @@ function Shortages({ biz }: { biz: string }) {
       </ul>
 
       <div className="space-y-2 rounded-2xl border-2 border-accent p-4">
+        <p className="text-sm text-muted-foreground">{t(mUi.manualOrderHint)}</p>
         {links.data?.length === 0 ? (
           <p>{t(mUi.noLinks)} <Link to="/orders" className="font-semibold text-primary underline">→</Link></p>
         ) : (
@@ -166,8 +174,8 @@ function Lookup({ biz }: { biz: string }) {
     enabled: q.trim().length >= 2,
     queryFn: async () => {
       const { data, error } = await supabase.rpc("list_distributor_stock_for_chemist", {
-        // SQL explicitly accepts NULL to search all linked distributors; generated RPC types omit nullability.
-        p_chemist: biz, p_distributor: null as unknown as string, p_search: q.trim(),
+        // SQL explicitly accepts NULL to search all linked distributors.
+        p_chemist: biz, p_distributor: null, p_search: q.trim(),
       });
       if (error) throw error;
       return data;
@@ -185,18 +193,19 @@ function Lookup({ biz }: { biz: string }) {
       {res.error && <LoadFailed message={mUi.loadFailed} onRetry={() => res.refetch()} />}
       {res.data?.length === 0 && q.trim().length >= 2 && <p>{t(mUi.stockNoMatches)}</p>}
       <ul className="space-y-2">
-        {res.data?.map((s) => (
-          <li key={`${s.distributor_id}-${s.inventory_id}`} className="rounded-xl border bg-card p-3 text-sm">
+        {res.data?.map((s) => {
+          const freshness = classifyStockFreshness(s.reported_at);
+          const exactQty = visibleReportedQuantity(s.visibility_mode, s.available_qty);
+          return <li key={`${s.distributor_id}-${s.inventory_id}`} className="rounded-xl border bg-card p-3 text-sm">
             <b>{s.product_name}</b> — {names.data?.[s.distributor_id] ?? s.distributor_name}
-            <div className="text-muted-foreground">
-              {s.has_stock
-                ? s.available_qty === null ? t(mUi.stockAvailable) : `${t(mUi.stockReportedQty)}: ${s.available_qty}`
-                : t(mUi.stockUnavailable)}
-              {s.reported_at && <> · {t(mUi.stockLastUploaded)} {new Date(s.reported_at).toLocaleString()}</>}
-              {s.updated_at && <> · {t(mUi.stockAppUpdated)} {new Date(s.updated_at).toLocaleString()}</>}
+            <span className="ml-2 inline-block rounded-full bg-muted px-2 py-0.5 text-xs font-bold">{t(stockFreshnessCopy[freshness])}</span>
+            <div className="mt-1 text-muted-foreground">
+              {exactQty !== null ? `${t(mUi.stockReportedQty)}: ${exactQty}` : s.has_stock ? t(mUi.stockAvailable) : t(mUi.stockUnavailable)}
+              {formatStockTimestamp(s.reported_at) && <> · {t(mUi.stockLastUploaded)} {formatStockTimestamp(s.reported_at)}</>}
+              {formatStockTimestamp(s.updated_at) && <> · {t(mUi.stockAppUpdated)} {formatStockTimestamp(s.updated_at)}</>}
             </div>
-          </li>
-        ))}
+          </li>;
+        })}
       </ul>
     </section>
   );

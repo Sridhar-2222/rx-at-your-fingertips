@@ -442,7 +442,7 @@ export type Database = {
           distributor_id: string
           id: string
           is_active: boolean
-          normalized_name: string | null
+          normalized_name: string
           on_hand: number
           reported_at: string
           source_product_name: string
@@ -453,7 +453,7 @@ export type Database = {
           distributor_id: string
           id?: string
           is_active?: boolean
-          normalized_name?: string | null
+          normalized_name?: never
           on_hand?: number
           reported_at?: string
           source_product_name: string
@@ -464,7 +464,7 @@ export type Database = {
           distributor_id?: string
           id?: string
           is_active?: boolean
-          normalized_name?: string | null
+          normalized_name?: never
           on_hand?: number
           reported_at?: string
           source_product_name?: string
@@ -2318,9 +2318,9 @@ export type Database = {
         }[]
       }
       list_distributor_stock_for_chemist: {
-        Args: { p_chemist: string; p_distributor: string; p_search: string }
+        Args: { p_chemist: string; p_distributor: string | null; p_search: string }
         Returns: {
-          available_qty: number
+          available_qty: number | null
           distributor_id: string
           distributor_name: string
           has_stock: boolean
@@ -2337,8 +2337,23 @@ export type Database = {
           chemist_id: string
           chemist_name: string
           link_id: string
-          updated_at: string
+          updated_at: string | null
           visibility_mode: string
+        }[]
+      }
+      list_order_items_for_party: {
+        Args: { p_business: string; p_order_ids: string[] }
+        Returns: {
+          batch: string | null
+          confirmed_qty: number | null
+          confirmed_rate: number | null
+          expiry_date: string | null
+          gst_percent: number | null
+          id: string
+          inventory_id: string | null
+          order_id: string
+          product_name: string
+          requested_qty: number
         }[]
       }
       list_my_preorders: {
@@ -2376,21 +2391,6 @@ export type Database = {
           joined_at: string
           shop_name: string
           status: string
-        }[]
-      }
-      list_order_items_for_party: {
-        Args: { p_business: string; p_order_ids: string[] }
-        Returns: {
-          batch: string
-          confirmed_qty: number
-          confirmed_rate: number
-          expiry_date: string
-          gst_percent: number
-          id: string
-          inventory_id: string
-          order_id: string
-          product_name: string
-          requested_qty: number
         }[]
       }
       list_shop_preorders: {

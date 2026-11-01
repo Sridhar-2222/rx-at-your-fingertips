@@ -35,13 +35,38 @@ export function answerStatus(rows: { requested: number; confirmed: number }[]): 
 }
 
 export const statusText: Record<string, T> = {
-  submitted: { en: "Sent — waiting", te: "పంపబడింది — వేచి ఉంది" },
+  submitted: { en: "Submitted — waiting for distributor", te: "సమర్పించబడింది — డిస్ట్రిబ్యూటర్ కోసం వేచి ఉంది" },
   accepted: { en: "Confirmed in full", te: "పూర్తిగా నిర్ధారించారు" },
   part_fulfilled: { en: "Short supply", te: "తక్కువ సరఫరా" },
   rejected: { en: "Not available", te: "అందుబాటులో లేదు" },
   billed: { en: "Billed", te: "బిల్ అయింది" },
+  received: { en: "Received", te: "అందినది" },
   cancelled: { en: "Cancelled", te: "రద్దు" },
 };
+
+export type OrderLineState = "manual" | "linked_pending" | "reserved" | "released" | "received" | "not_reserved";
+export function orderLineReceiptQty(
+  receiptLines: readonly { order_item_id: string; received_qty: number }[] | null | undefined,
+  orderItemId: string,
+): number | null {
+  const line = receiptLines?.find((receiptLine) => receiptLine.order_item_id === orderItemId);
+  return line ? Number(line.received_qty) : null;
+}
+
+export function orderLineState(input: {
+  inventoryLinked: boolean;
+  status: string;
+  confirmedQty: number | null;
+  receivedQty: number | null;
+}): OrderLineState {
+  if (!input.inventoryLinked) return "manual";
+  if (input.receivedQty !== null) return "received";
+  if (input.status === "submitted") return "linked_pending";
+  if (input.status === "cancelled" || input.status === "rejected") return "released";
+  if (["accepted", "part_fulfilled", "billed"].includes(input.status) && Number(input.confirmedQty) > 0) return "reserved";
+  return "not_reserved";
+}
+
 export const linkStatusText: Record<string, T> = {
   pending: { en: "Waiting for approval", te: "అనుమతి కోసం వేచి ఉంది" },
   active: { en: "Linked", te: "లింక్ అయింది" },
@@ -103,17 +128,26 @@ export const orUi = {
   sending: { en: "Sending…", te: "పంపుతోంది…" },
   sent: { en: "Order sent", te: "ఆర్డర్ పంపబడింది" },
   sendFailed: { en: "Order not sent.", te: "ఆర్డర్ పంపలేదు." },
-  stockHint: { en: "Only items your distributor chose to share appear. Numbers reflect the latest upload and app-tracked orders, not a live wholesaler feed. A request is not reserved until the distributor confirms it.", te: "మీ డిస్ట్రిబ్యూటర్ పంచుకోవడానికి ఎంచుకున్న వస్తువులే కనిపిస్తాయి. సంఖ్యలు తాజా అప్‌లోడ్, యాప్ ఆర్డర్ల ఆధారంగా ఉంటాయి; ప్రత్యక్ష హోల్‌సేలర్ ఫీడ్ కాదు. డిస్ట్రిబ్యూటర్ నిర్ధారించే వరకు ఆర్డర్‌కు స్టాక్ కేటాయించబడదు." },
+  stockHint: { en: "Only items your distributor chose to share appear. Any quantity is reported/app-tracked stock, not a live or guaranteed feed. Off-app sales, transfers, damage, returns and other movement are not reflected until another import. A request is not reserved until the distributor confirms it.", te: "మీ డిస్ట్రిబ్యూటర్ పంచుకోవడానికి ఎంచుకున్న వస్తువులే కనిపిస్తాయి. ఏ పరిమాణమైనా నివేదించిన/యాప్‌లో ట్రాక్ చేసిన స్టాక్ మాత్రమే; ప్రత్యక్ష లేదా హామీ ఫీడ్ కాదు. యాప్ వెలుపల అమ్మకాలు, బదిలీలు, నష్టం, రిటర్నులు మరియు ఇతర కదలికలు తదుపరి దిగుమతి వరకు కనిపించవు. డిస్ట్రిబ్యూటర్ నిర్ధారించే వరకు ఆర్డర్‌కు స్టాక్ కేటాయించబడదు." },
   stockNoMatches: { en: "No shared match. You can still type a manual request.", te: "పంచుకున్న సరిపోలిక లేదు. అయినా చేతితో అభ్యర్థన టైప్ చేయవచ్చు." },
   stockAvailable: { en: "Available", te: "అందుబాటులో ఉంది" },
-  stockUnavailable: { en: "Unavailable", te: "అందుబాటులో లేదు" },
+  stockUnavailable: { en: "Out of stock", te: "స్టాక్ లేదు" },
   stockReportedQty: { en: "Reported available", te: "నివేదించిన అందుబాటు" },
   stockLastUploaded: { en: "Last uploaded", te: "చివరిసారి అప్‌లోడ్" },
   stockAppUpdated: { en: "App stock updated", te: "యాప్ స్టాక్ నవీకరణ" },
-  stockLinkedLine: { en: "Shared-stock request; quantity is reserved only after confirmation.", te: "పంచుకున్న స్టాక్ అభ్యర్థన; నిర్ధారణ తర్వాత మాత్రమే పరిమాణం కేటాయించబడుతుంది." },
+  stockFresh: { en: "Fresh report", te: "తాజా నివేదిక" },
+  stockNeedsUpdate: { en: "Needs update", te: "నవీకరణ అవసరం" },
+  stockStale: { en: "Stale report", te: "పాత నివేదిక" },
+  stockSnapshotTitle: { en: "Latest published snapshot", te: "తాజాగా ప్రచురించిన స్నాప్‌షాట్" },
+  stockNoSnapshot: { en: "No published stock snapshot yet.", te: "ఇంకా ప్రచురించిన స్టాక్ స్నాప్‌షాట్ లేదు." },
+  stockSnapshotWarning: { en: "Reported/app-tracked stock—not real-time or guaranteed. Off-app sales, transfers, damage, returns and other movements are not reflected until the next import.", te: "ఇది నివేదించిన/యాప్‌లో ట్రాక్ చేసిన స్టాక్ మాత్రమే; ప్రత్యక్ష లేదా హామీ ఉన్న ఫీడ్ కాదు. యాప్ వెలుపల అమ్మకాలు, బదిలీలు, నష్టం, రిటర్నులు మరియు ఇతర కదలికలు తదుపరి దిగుమతి వరకు కనిపించవు." },
+  stockLinkedLine: { en: "Catalogue-linked and reservable only after distributor confirmation; not reserved on submission.", te: "క్యాటలాగ్‌తో లింక్ అయింది; డిస్ట్రిబ్యూటర్ నిర్ధారించిన తర్వాత మాత్రమే కేటాయించవచ్చు; సమర్పించినప్పుడు కేటాయింపు ఉండదు." },
   stockReservedLine: { en: "Confirmed quantity is reserved until receipt or cancellation.", te: "నిర్ధారించిన పరిమాణం అందినట్లు నమోదు చేసే వరకు లేదా రద్దు చేసే వరకు కేటాయించబడుతుంది." },
-  stockConsumedLine: { en: "Receipt recorded; supplier stock was adjusted in the app.", te: "అందినట్లు నమోదు అయింది; యాప్‌లో సరఫరాదారు స్టాక్ సవరించబడింది." },
-  stockManualLine: { en: "Manual request — no app stock reservation will be made.", te: "చేతి అభ్యర్థన — యాప్‌లో స్టాక్ కేటాయింపు ఉండదు." },
+  stockReleasedLine: { en: "No active reservation remains; this order was rejected or cancelled.", te: "క్రియాశీల కేటాయింపు లేదు; ఈ ఆర్డర్ తిరస్కరించబడింది లేదా రద్దు చేయబడింది." },
+  stockNotReservedLine: { en: "No active reservation for this line.", te: "ఈ వరుసకు క్రియాశీల కేటాయింపు లేదు." },
+  stockReceivedLine: { en: "Receipt recorded: {received} received; {released} unreceived units released.", te: "అందినట్లు నమోదు: {received} అందాయి; {released} అందని యూనిట్లు విడుదలయ్యాయి." },
+  stockManualLine: { en: "Manual request; distributor confirmation required. No app stock reservation is made.", te: "చేతి అభ్యర్థన; డిస్ట్రిబ్యూటర్ నిర్ధారణ అవసరం. యాప్‌లో స్టాక్ కేటాయింపు ఉండదు." },
+  actionRequired: { en: "Distributor action required", te: "డిస్ట్రిబ్యూటర్ చర్య అవసరం" },
   sharingTitle: { en: "Stock sharing by chemist", te: "కెమిస్ట్ వారీగా స్టాక్ పంచుకోవడం" },
   sharingHint: { en: "Default is hidden. Availability shares only an in-stock badge; Exact shares app-reported quantity. MRP, supplier rate, batch and expiry are not shown. Uploads do not reflect outside sales. Revoking affects future queries, not information already seen or copied.", te: "డిఫాల్ట్‌గా దాచబడుతుంది. అందుబాటు స్థాయి స్టాక్ ఉందనే గుర్తును మాత్రమే చూపిస్తుంది; ఖచ్చిత స్థాయి యాప్‌లో నివేదించిన పరిమాణాన్ని చూపిస్తుంది. MRP, సరఫరాదారు రేటు, బ్యాచ్, గడువు చూపించబడవు. యాప్ వెలుపల అమ్మకాలు అప్‌లోడ్‌లో ఉండవు. పంచుకోవడం రద్దు చేసినా ఇప్పటికే చూసిన లేదా కాపీ చేసిన సమాచారం తొలగదు." },
   shareHidden: { en: "Hidden", te: "దాచినది" },
@@ -125,6 +159,20 @@ export const orUi = {
   cancelConfirm: { en: "Cancel this order? Any app stock reservation will be released.", te: "ఈ ఆర్డర్‌ను రద్దు చేయాలా? యాప్ స్టాక్ కేటాయింపు విడుదల అవుతుంది." },
   updated: { en: "Setting updated", te: "సెట్టింగ్ నవీకరించబడింది" },
   manualOrderNote: { en: "Requests remain requests until confirmed; manual lines are not tied to supplier stock.", te: "నిర్ధారించే వరకు అభ్యర్థనలు అభ్యర్థనలుగానే ఉంటాయి; చేతి వరుసలు సరఫరాదారు స్టాక్‌కు కట్టుబడవు." },
+  auditTitle: { en: "Recent stock and order activity", te: "ఇటీవలి స్టాక్ మరియు ఆర్డర్ కార్యకలాపాలు" },
+  auditHint: { en: "Limited audit view: time, category and action only; private event details are not shown.", te: "పరిమిత ఆడిట్ వీక్షణ: సమయం, వర్గం, చర్య మాత్రమే; ప్రైవేట్ వివరాలు చూపించబడవు." },
+  auditNoEvents: { en: "No recent events.", te: "ఇటీవలి ఈవెంట్లు లేవు." },
+  auditSettingChanged: { en: "Stock-sharing setting changed", te: "స్టాక్ పంచుకునే సెట్టింగ్ మార్చబడింది" },
+  auditImport: { en: "Stock snapshot imported", te: "స్టాక్ స్నాప్‌షాట్ దిగుమతి అయింది" },
+  auditOrderSubmitted: { en: "Order submitted", te: "ఆర్డర్ సమర్పించబడింది" },
+  auditOrderResponded: { en: "Order response recorded", te: "ఆర్డర్‌కు ప్రతిస్పందన నమోదు అయింది" },
+  auditOrderCancelled: { en: "Order cancelled", te: "ఆర్డర్ రద్దు అయింది" },
+  auditReceipt: { en: "Chemist receipt recorded", te: "కెమిస్ట్ స్వీకరణ నమోదు అయింది" },
+  auditReservationConsumed: { en: "Stock reservation settled at receipt", te: "స్వీకరణ సమయంలో స్టాక్ కేటాయింపు సర్దుబాటు అయింది" },
+  auditBillingFieldsSet: { en: "Confirmed bill details set", te: "నిర్ధారించిన బిల్ వివరాలు నమోదు అయ్యాయి" },
+  auditBillCreated: { en: "Bill recorded", te: "బిల్ నమోదు అయింది" },
+  auditPayment: { en: "Payment recorded", te: "చెల్లింపు నమోదు అయింది" },
+  auditUnknownActivity: { en: "Recorded activity", te: "నమోదైన కార్యకలాపం" },
   // lists
   sentOrders: { en: "Orders I sent", te: "నేను పంపిన ఆర్డర్లు" },
   inbox: { en: "Orders received", te: "వచ్చిన ఆర్డర్లు" },

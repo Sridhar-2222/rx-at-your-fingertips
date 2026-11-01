@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { answerStatus, isShopCode, orUi, validateLines } from "./orders";
+import { answerStatus, isShopCode, orderLineReceiptQty, orderLineState, orUi, statusText, validateLines } from "./orders";
 
 test("order needs at least one medicine; blank rows are ignored", () => {
   expect(validateLines([{ product_name: "", qty: "" }])).toMatchObject({ ok: false, empty: true });
@@ -31,9 +31,31 @@ test("shop code must be a full id", () => {
   expect(isShopCode(" 3f1c2a4e-1111-4222-8333-444455556666 ")).toBe(true);
 });
 test("order stock-sharing and reservation copy is available in Telugu", () => {
-  for (const key of ["stockHint", "sharingHint", "shareHidden", "shareAvailability", "shareExact", "cancelConfirm", "stockManualLine"] as const) {
+  for (const key of ["stockHint", "sharingHint", "shareHidden", "shareAvailability", "shareExact", "cancelConfirm", "stockManualLine", "stockFresh", "stockNeedsUpdate", "stockStale", "stockSnapshotWarning", "auditTitle"] as const) {
     expect(orUi[key].te.trim().length).toBeGreaterThan(0);
   }
+});
+
+test("order line labels distinguish manual, unreserved, pending, reserved, released and received states", () => {
+  const linked = { inventoryLinked: true, confirmedQty: 4, receivedQty: null };
+  expect(orderLineState({ ...linked, status: "submitted" })).toBe("linked_pending");
+  expect(orderLineState({ ...linked, status: "accepted" })).toBe("reserved");
+  expect(orderLineState({ ...linked, status: "billed", receivedQty: 2 })).toBe("received");
+  expect(orderLineState({ ...linked, status: "cancelled" })).toBe("released");
+  expect(orderLineState({ ...linked, status: "rejected", confirmedQty: 0 })).toBe("released");
+  expect(orderLineState({ ...linked, status: "part_fulfilled", confirmedQty: 0 })).toBe("not_reserved");
+  expect(orderLineState({ inventoryLinked: true, status: "part_fulfilled", confirmedQty: 0, receivedQty: null })).toBe("not_reserved");
+  expect(orderLineState({ inventoryLinked: false, status: "submitted", confirmedQty: null, receivedQty: null })).toBe("manual");
+  expect(statusText.received.te.trim().length).toBeGreaterThan(0);
+  expect(orUi.actionRequired.te.trim().length).toBeGreaterThan(0);
+});
+test("a receipt applies only to its matching order line", () => {
+  const receiptLines = [{ order_item_id: "received-line", received_qty: 3 }];
+  const receivedQty = orderLineReceiptQty(receiptLines, "received-line");
+  const otherLineQty = orderLineReceiptQty(receiptLines, "zero-confirmed-line");
+  expect(receivedQty).toBe(3);
+  expect(otherLineQty).toBeNull();
+  expect(orderLineState({ inventoryLinked: true, status: "part_fulfilled", confirmedQty: 0, receivedQty: otherLineQty })).toBe("not_reserved");
 });
 import { billPath, checkBillFile, ledger, validateBill, validatePayment } from "./orders";
 test("bill total = amount before tax + GST; bad amounts refused", () => {

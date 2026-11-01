@@ -18,6 +18,12 @@ run() { psql "$T" -qAt -v ON_ERROR_STOP=1 -f "$1" >/dev/null || { echo "FAILED a
 run "$root/supabase/tests/00_local_stubs.sql"
 for f in "$root"/supabase/migrations/*.sql; do run "$f"; done
 echo "Applied $(ls "$root"/supabase/migrations/*.sql | wc -l) migrations"
+audit="$(psql "$T" -qAt -v ON_ERROR_STOP=1 -f "$root/supabase/tests/security-audit.sql")"
+[ -n "$audit" ] || { echo "FAIL metadata security audit returned no rules" >&2; exit 1; }
+while IFS='|' read -r rule violations ok; do
+  [ "$ok" = "t" ] || { echo "FAIL metadata security audit: $rule — $violations" >&2; exit 1; }
+  echo "PASS metadata security audit: $rule"
+done <<< "$audit"
 fails=0
 for f in "$root"/supabase/tests/[1-9]*.sql; do
   [ -e "$f" ] || continue
@@ -25,4 +31,6 @@ for f in "$root"/supabase/tests/[1-9]*.sql; do
   echo "$out" | grep -E "^(PASS|FAIL)" || true
   fails=$((fails + $(echo "$out" | grep -c "^FAIL" || true)))
 done
-[ "$fails" -eq 0 ] && echo "All SQL access tests passed" || { echo "$fails FAILED"; exit 1; }
+[ "$fails" -eq 0 ] || { echo "$fails FAILED"; exit 1; }
+"$root/scripts/local-stock-order-concurrency.sh" "$T"
+echo "All SQL access and concurrency tests passed"

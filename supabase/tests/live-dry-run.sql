@@ -445,7 +445,7 @@ select t.ok('signed-in users keep the RPCs and the helpers RLS policies call',
     'public.can_access_prescription(uuid)','public.can_publish_videos()','public.create_my_workspace(text,text)',
     'public.submit_order(uuid,uuid,uuid,text,jsonb)','public.respond_order(uuid,boolean,jsonb)',
     'public.set_distributor_stock_visibility(uuid,text)','public.list_distributor_stock_sharing(uuid)',
-    'public.list_distributor_stock_for_chemist(uuid,uuid,text)','public.cancel_order(uuid)',
+    'public.list_distributor_stock_for_chemist(uuid,uuid,text)','public.list_order_items_for_party(uuid,uuid[])','public.cancel_order(uuid)',
     'public.record_bill(uuid,text,numeric,numeric,text)','public.record_payment(uuid,uuid,numeric,date,text,text,text)',
     'public.record_stock_movement(uuid,text,numeric,numeric,text,text,date)','public.import_distributor_stock(uuid,text,text,jsonb)']) f));
 select t.ok('signed-in users can still use the tables the app writes directly',
@@ -458,6 +458,25 @@ select t.ok('trade links, orders and order items are writable only through audit
   not has_table_privilege('authenticated', 'public.distributor_chemist_links', 'INSERT')
   and not has_table_privilege('authenticated', 'public.orders', 'INSERT')
   and not has_table_privilege('authenticated', 'public.order_items', 'INSERT'));
+select t.ok('order items grant only safe direct reads; rates, GST, batch and expiry require the party RPC',
+  not has_table_privilege('anon', 'public.order_items', 'SELECT')
+  and not has_table_privilege('authenticated', 'public.order_items', 'SELECT')
+  and has_column_privilege('authenticated', 'public.order_items', 'id', 'SELECT')
+  and has_column_privilege('authenticated', 'public.order_items', 'order_id', 'SELECT')
+  and has_column_privilege('authenticated', 'public.order_items', 'product_name', 'SELECT')
+  and has_column_privilege('authenticated', 'public.order_items', 'requested_qty', 'SELECT')
+  and has_column_privilege('authenticated', 'public.order_items', 'confirmed_qty', 'SELECT')
+  and has_column_privilege('authenticated', 'public.order_items', 'inventory_id', 'SELECT')
+  and not has_column_privilege('authenticated', 'public.order_items', 'confirmed_rate', 'SELECT')
+  and not has_column_privilege('authenticated', 'public.order_items', 'gst_percent', 'SELECT')
+  and not has_column_privilege('authenticated', 'public.order_items', 'batch', 'SELECT')
+  and not has_column_privilege('authenticated', 'public.order_items', 'expiry_date', 'SELECT')
+  and not has_table_privilege('authenticated', 'public.order_items', 'UPDATE')
+  and not has_table_privilege('authenticated', 'public.order_items', 'DELETE'));
+select t.ok('allowlisted stock/order read RPCs remain SECURITY DEFINER',
+  (select prosecdef from pg_proc where oid='public.list_distributor_stock_for_chemist(uuid,uuid,text)'::regprocedure)
+  and (select prosecdef from pg_proc where oid='public.list_order_items_for_party(uuid,uuid[])'::regprocedure)
+  and (select prosecdef from pg_proc where oid='public.order_bill_totals(uuid)'::regprocedure));
 select t.ok('raw distributor stock, canonical inventory, reservations and sharing settings are RPC-only',
   not has_table_privilege('anon', 'public.distributor_stock', 'SELECT')
   and not has_table_privilege('authenticated', 'public.distributor_stock', 'SELECT')
@@ -836,7 +855,8 @@ INSERT INTO auth.users(id, email) VALUES
   ('00000000-0000-0000-0000-000000000852', 'stock-dist-staff@example.test'),
   ('00000000-0000-0000-0000-000000000861', 'stock-chemist-one@example.test'),
   ('00000000-0000-0000-0000-000000000862', 'stock-chemist-two@example.test'),
-  ('00000000-0000-0000-0000-000000000863', 'stock-other-chemist@example.test');
+  ('00000000-0000-0000-0000-000000000863', 'stock-other-chemist@example.test'),
+  ('00000000-0000-0000-0000-000000000864', 'stock-chemist-staff@example.test');
 INSERT INTO public.businesses(id, kind, legal_name) VALUES
   ('85000000-0000-0000-0000-00000000000d', 'distributor', 'ZZ Stock Distributor'),
   ('85000000-0000-0000-0000-00000000000c', 'chemist', 'ZZ Stock Chemist One'),
@@ -846,6 +866,7 @@ INSERT INTO public.business_members(business_id, user_id, role) VALUES
   ('85000000-0000-0000-0000-00000000000d', '00000000-0000-0000-0000-000000000851', 'owner'),
   ('85000000-0000-0000-0000-00000000000d', '00000000-0000-0000-0000-000000000852', 'staff'),
   ('85000000-0000-0000-0000-00000000000c', '00000000-0000-0000-0000-000000000861', 'owner'),
+  ('85000000-0000-0000-0000-00000000000c', '00000000-0000-0000-0000-000000000864', 'staff'),
   ('85000000-0000-0000-0000-00000000000e', '00000000-0000-0000-0000-000000000862', 'owner'),
   ('85000000-0000-0000-0000-00000000000f', '00000000-0000-0000-0000-000000000863', 'owner');
 INSERT INTO public.distributor_chemist_links(distributor_id, chemist_id, status) VALUES
@@ -854,12 +875,32 @@ INSERT INTO public.distributor_chemist_links(distributor_id, chemist_id, status)
 CREATE TEMP TABLE ds(k text PRIMARY KEY, val text);
 GRANT ALL ON ds TO anon, authenticated;
 
+SELECT t.as_user('00000000-0000-0000-0000-000000000861');
+SELECT public.save_chemist_capture('85000000-0000-0000-0000-0000000000dd',
+  '85000000-0000-0000-0000-00000000000c', 'product', '[]'::jsonb, '{}'::jsonb);
+SELECT t.ok('chemist can read its own capture draft',
+  (SELECT count(*) = 1 FROM public.chemist_capture_drafts WHERE id='85000000-0000-0000-0000-0000000000dd'));
+SELECT t.as_user('00000000-0000-0000-0000-000000000864');
+SELECT t.ok('same-shop staff cannot read another member capture draft',
+  (SELECT count(*) = 0 FROM public.chemist_capture_drafts WHERE id='85000000-0000-0000-0000-0000000000dd'));
+SELECT t.as_user('00000000-0000-0000-0000-000000000862');
+SELECT t.ok('another chemist cannot read the capture draft',
+  (SELECT count(*) = 0 FROM public.chemist_capture_drafts WHERE id='85000000-0000-0000-0000-0000000000dd'));
+
 SELECT t.as_user('00000000-0000-0000-0000-000000000851');
 SELECT t.ok('distributor imports a published stock snapshot through the audited RPC',
   public.import_distributor_stock('85000000-0000-0000-0000-00000000000d', 'stock.csv', repeat('a', 64),
     '[{"name":"TEST Paracetamol 500","qty":5,"batch":"B1","mrp":30,"rate":20,"gst":12,"expiry":"2027-12-31"},
       {"name":"TEST Paracetamol 500","qty":3,"batch":"B2","mrp":30,"rate":20,"gst":12,"expiry":"2028-06-30"}]') IS NOT NULL);
+SELECT t.ok('duplicate import hash is rejected without creating another upload',
+  t.fails($q$SELECT public.import_distributor_stock('85000000-0000-0000-0000-00000000000d', 'copy.csv', repeat('a',64), '[{"name":"TEST Paracetamol 500","qty":8}]')$q$, 'duplicate_file')
+  AND (SELECT count(*) = 1 FROM public.stock_uploads WHERE distributor_id='85000000-0000-0000-0000-00000000000d' AND file_sha256=repeat('a',64)));
+SELECT t.ok('invalid negative quantity import is rejected without a published upload',
+  t.fails($q$SELECT public.import_distributor_stock('85000000-0000-0000-0000-00000000000d', 'bad.csv', repeat('c',64), '[{"name":"TEST Bad","qty":-1}]')$q$, 'bad_row_1')
+  AND (SELECT count(*) = 0 FROM public.stock_uploads WHERE file_sha256=repeat('c',64)));
 RESET ROLE;
+SELECT t.ok('failed invalid import leaves the current inventory active and unchanged',
+  (SELECT on_hand = 8 AND is_active FROM public.distributor_inventory WHERE distributor_id='85000000-0000-0000-0000-00000000000d'));
 INSERT INTO ds VALUES
   ('link1', (SELECT id::text FROM public.distributor_chemist_links WHERE chemist_id = '85000000-0000-0000-0000-00000000000c')),
   ('link2', (SELECT id::text FROM public.distributor_chemist_links WHERE chemist_id = '85000000-0000-0000-0000-00000000000e')),
@@ -908,6 +949,16 @@ SELECT t.ok('exact mode returns aggregate stock and only the available quantity'
    FROM public.list_distributor_stock_for_chemist('85000000-0000-0000-0000-00000000000e',
      '85000000-0000-0000-0000-00000000000d', 'Paracetamol')));
 
+SELECT t.as_user('00000000-0000-0000-0000-000000000861');
+SELECT t.ok('duplicate catalogue inventory lines are rejected before an order persists',
+  t.fails(format($q$SELECT public.submit_order(%L,%L,%L,'',%L)$q$,
+    '85000000-0000-0000-0000-00000000000c', '85000000-0000-0000-0000-00000000000d',
+    '00000000-0000-0000-0000-000000000855',
+    jsonb_build_array(
+      jsonb_build_object('product_name','TEST Paracetamol 500','inventory_id',(SELECT val FROM ds WHERE k='inventory'),'qty',1),
+      jsonb_build_object('product_name','TEST Paracetamol 500','inventory_id',(SELECT val FROM ds WHERE k='inventory'),'qty',1))), 'duplicate_stock_line')
+  AND NOT EXISTS (SELECT 1 FROM public.orders WHERE client_request_id='00000000-0000-0000-0000-000000000855'));
+
 -- Both chemists can submit requests against an unreserved snapshot; final confirmations serialize and reserve.
 SELECT t.as_user('00000000-0000-0000-0000-000000000861');
 INSERT INTO ds VALUES ('o1', public.submit_order('85000000-0000-0000-0000-00000000000c', '85000000-0000-0000-0000-00000000000d',
@@ -942,6 +993,11 @@ SELECT t.ok('cancel restored the full exact availability',
 SELECT t.as_user('00000000-0000-0000-0000-000000000861');
 INSERT INTO ds VALUES ('o3', public.submit_order('85000000-0000-0000-0000-00000000000c', '85000000-0000-0000-0000-00000000000d',
   '00000000-0000-0000-0000-000000000853', '', jsonb_build_array(jsonb_build_object('product_name', 'TEST Paracetamol 500', 'qty', 6)))::text);
+SELECT t.ok('repeating a client request id returns the existing order without duplicating lines',
+  public.submit_order('85000000-0000-0000-0000-00000000000c', '85000000-0000-0000-0000-00000000000d',
+    '00000000-0000-0000-0000-000000000853', '', jsonb_build_array(jsonb_build_object('product_name', 'ignored retry payload', 'qty', 1)))
+    = (SELECT val::uuid FROM ds WHERE k='o3')
+  AND (SELECT count(order_id) = 1 FROM public.order_items WHERE order_id=(SELECT val::uuid FROM ds WHERE k='o3')));
 RESET ROLE;
 INSERT INTO ds VALUES ('i3', (SELECT id::text FROM public.order_items WHERE order_id=(SELECT val::uuid FROM ds WHERE k='o3')));
 SELECT t.ok('free-text shortage line binds only an exact-name shared inventory item',
@@ -964,10 +1020,24 @@ INSERT INTO storage.objects(bucket_id, name)
 VALUES ('bill-files', '85000000-0000-0000-0000-00000000000d/' || (SELECT val FROM ds WHERE k='o3') || '/bill.pdf');
 SELECT t.as_user('00000000-0000-0000-0000-000000000851');
 SELECT public.set_order_item_rates((SELECT val::uuid FROM ds WHERE k='o3'),
-  jsonb_build_array(jsonb_build_object('id', (SELECT val FROM ds WHERE k='i3'), 'rate', 10, 'gst_percent', 0)));
+  jsonb_build_array(jsonb_build_object('id', (SELECT val FROM ds WHERE k='i3'), 'rate', 10, 'gst_percent', 0, 'batch', 'SAFE-B1', 'expiry_date', '2028-03-31')));
+SELECT t.as_user('00000000-0000-0000-0000-000000000864');
+SELECT t.ok('pre-bill chemist cannot query private columns or infer totals; party RPC masks saved rate/lot fields',
+  t.fails(format($q$SELECT confirmed_rate,gst_percent,batch,expiry_date FROM public.order_items WHERE id=%L$q$,
+    (SELECT val FROM ds WHERE k='i3')), 'permission denied')
+  AND t.fails(format($q$SELECT * FROM public.order_bill_totals(%L)$q$,
+    (SELECT val FROM ds WHERE k='o3')), 'not_allowed')
+  AND (SELECT count(*) = 1 AND bool_and(confirmed_rate IS NULL AND gst_percent IS NULL AND batch IS NULL AND expiry_date IS NULL)
+       FROM public.list_order_items_for_party('85000000-0000-0000-0000-00000000000c', ARRAY[(SELECT val::uuid FROM ds WHERE k='o3')])));
+SELECT t.as_user('00000000-0000-0000-0000-000000000851');
 SELECT public.record_bill_from_order((SELECT val::uuid FROM ds WHERE k='o3'), 'STOCK-SAFETY-1',
   '85000000-0000-0000-0000-00000000000d/' || (SELECT val FROM ds WHERE k='o3') || '/bill.pdf');
-SELECT t.as_user('00000000-0000-0000-0000-000000000861');
+SELECT t.as_user('00000000-0000-0000-0000-000000000864');
+SELECT t.ok('after a bill exists, chemist can still read billed rate/GST/batch/expiry and total',
+  (SELECT confirmed_rate = 10 AND gst_percent = 0 AND batch = 'SAFE-B1' AND expiry_date = '2028-03-31'
+   FROM public.list_order_items_for_party('85000000-0000-0000-0000-00000000000c', ARRAY[(SELECT val::uuid FROM ds WHERE k='o3')])
+   WHERE id=(SELECT val::uuid FROM ds WHERE k='i3'))
+  AND (SELECT subtotal = 60 AND grand_total = 60 FROM public.order_bill_totals((SELECT val::uuid FROM ds WHERE k='o3'))));
 SELECT t.ok('chemist receives five units from the confirmed six',
   public.receive_order((SELECT val::uuid FROM ds WHERE k='o3'),
     jsonb_build_array(jsonb_build_object('item_id', (SELECT val FROM ds WHERE k='i3'), 'qty', 5)), null) = 1);

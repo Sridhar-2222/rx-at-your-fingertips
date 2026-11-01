@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
 import { buildImport, filterDirectory, guessMapping, isVerified, mUi, parseCsv, parseExpiry, refillDue, telHref, vaultFileOk, type DirRow } from "./modules";
+import { classifyStockFreshness, STOCK_FRESHNESS_WINDOWS, visibleReportedQuantity } from "./stock-freshness";
 
 test("csv parser handles quotes and CRLF", () => {
   expect(parseCsv('a,b\r\n"x, y",2\n\n')).toEqual([["a", "b"], ["x, y", "2"]]);
@@ -51,4 +52,28 @@ test("directory: pending listings are not verified; search filters", () => {
 
 test("module labels all have Telugu", () => {
   for (const s of Object.values(mUi)) { expect(s.te.trim().length).toBeGreaterThan(0); }
+});
+
+test("stock freshness uses conservative 12h/24h cutoffs and distrusts bad or materially future dates", () => {
+  const now = Date.parse("2026-11-01T12:00:00Z");
+  const atAge = (ms: number) => new Date(now - ms).toISOString();
+  expect(classifyStockFreshness(atAge(12 * 60 * 60 * 1000), now)).toBe("fresh");
+  expect(classifyStockFreshness(atAge(12 * 60 * 60 * 1000 + 1), now)).toBe("needs_update");
+  expect(classifyStockFreshness(atAge(24 * 60 * 60 * 1000), now)).toBe("needs_update");
+  expect(classifyStockFreshness(atAge(24 * 60 * 60 * 1000 + 1), now)).toBe("stale");
+  expect(classifyStockFreshness(undefined, now)).toBe("stale");
+  expect(classifyStockFreshness("not-a-date", now)).toBe("stale");
+  expect(classifyStockFreshness(new Date(now + 4 * 60 * 1000).toISOString(), now)).toBe("fresh");
+  expect(classifyStockFreshness(new Date(now + 6 * 60 * 1000).toISOString(), now)).toBe("stale");
+  expect(STOCK_FRESHNESS_WINDOWS.freshMs).toBe(12 * 60 * 60 * 1000);
+  expect(classifyStockFreshness(atAge(2 * 60 * 60 * 1000), now, {
+    freshMs: 60 * 60 * 1000, needsUpdateMs: 4 * 60 * 60 * 1000, futureToleranceMs: 0,
+  })).toBe("needs_update");
+});
+
+test("availability-only and hidden modes never expose a reported quantity in the UI", () => {
+  expect(visibleReportedQuantity("availability", 17)).toBeNull();
+  expect(visibleReportedQuantity("hidden", 17)).toBeNull();
+  expect(visibleReportedQuantity("exact", 17)).toBe(17);
+  expect(visibleReportedQuantity("exact", null)).toBeNull();
 });

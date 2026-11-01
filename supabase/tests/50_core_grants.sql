@@ -37,7 +37,7 @@ select t.ok('signed-in users keep the RPCs and the helpers RLS policies call',
     'public.can_access_prescription(uuid)','public.can_publish_videos()','public.create_my_workspace(text,text)',
     'public.submit_order(uuid,uuid,uuid,text,jsonb)','public.respond_order(uuid,boolean,jsonb)',
     'public.set_distributor_stock_visibility(uuid,text)','public.list_distributor_stock_sharing(uuid)',
-    'public.list_distributor_stock_for_chemist(uuid,uuid,text)','public.cancel_order(uuid)',
+    'public.list_distributor_stock_for_chemist(uuid,uuid,text)','public.list_order_items_for_party(uuid,uuid[])','public.cancel_order(uuid)',
     'public.record_bill(uuid,text,numeric,numeric,text)','public.record_payment(uuid,uuid,numeric,date,text,text,text)',
     'public.record_stock_movement(uuid,text,numeric,numeric,text,text,date)','public.import_distributor_stock(uuid,text,text,jsonb)']) f));
 select t.ok('signed-in users can still use the tables the app writes directly',
@@ -50,6 +50,25 @@ select t.ok('trade links, orders and order items are writable only through audit
   not has_table_privilege('authenticated', 'public.distributor_chemist_links', 'INSERT')
   and not has_table_privilege('authenticated', 'public.orders', 'INSERT')
   and not has_table_privilege('authenticated', 'public.order_items', 'INSERT'));
+select t.ok('order items grant only safe direct reads; rates, GST, batch and expiry require the party RPC',
+  not has_table_privilege('anon', 'public.order_items', 'SELECT')
+  and not has_table_privilege('authenticated', 'public.order_items', 'SELECT')
+  and has_column_privilege('authenticated', 'public.order_items', 'id', 'SELECT')
+  and has_column_privilege('authenticated', 'public.order_items', 'order_id', 'SELECT')
+  and has_column_privilege('authenticated', 'public.order_items', 'product_name', 'SELECT')
+  and has_column_privilege('authenticated', 'public.order_items', 'requested_qty', 'SELECT')
+  and has_column_privilege('authenticated', 'public.order_items', 'confirmed_qty', 'SELECT')
+  and has_column_privilege('authenticated', 'public.order_items', 'inventory_id', 'SELECT')
+  and not has_column_privilege('authenticated', 'public.order_items', 'confirmed_rate', 'SELECT')
+  and not has_column_privilege('authenticated', 'public.order_items', 'gst_percent', 'SELECT')
+  and not has_column_privilege('authenticated', 'public.order_items', 'batch', 'SELECT')
+  and not has_column_privilege('authenticated', 'public.order_items', 'expiry_date', 'SELECT')
+  and not has_table_privilege('authenticated', 'public.order_items', 'UPDATE')
+  and not has_table_privilege('authenticated', 'public.order_items', 'DELETE'));
+select t.ok('allowlisted stock/order read RPCs remain SECURITY DEFINER',
+  (select prosecdef from pg_proc where oid='public.list_distributor_stock_for_chemist(uuid,uuid,text)'::regprocedure)
+  and (select prosecdef from pg_proc where oid='public.list_order_items_for_party(uuid,uuid[])'::regprocedure)
+  and (select prosecdef from pg_proc where oid='public.order_bill_totals(uuid)'::regprocedure));
 select t.ok('raw distributor stock, canonical inventory, reservations and sharing settings are RPC-only',
   not has_table_privilege('anon', 'public.distributor_stock', 'SELECT')
   and not has_table_privilege('authenticated', 'public.distributor_stock', 'SELECT')
