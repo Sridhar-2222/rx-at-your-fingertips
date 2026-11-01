@@ -2,6 +2,7 @@
 // Never routes through any other provider or gateway; no paid fallback.
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
+import { resolveReaderAuthConfig } from '@/lib/automatic-photo-reading';
 import { extractGemmaText, GEMMA_MODEL, GEMMA_TIMEOUT_MS, GemmaError, gemmaStatus } from "@/lib/gemma-core";
 
 export function gemmaKey(): string | null {
@@ -38,8 +39,10 @@ export async function callGemma(parts: GemmaPart[], maxOutputTokens: number, max
 
 /** Supabase client acting AS the caller (RLS applies). Verifies the user with auth.getUser. */
 export async function userClient(request: Request) {
-  const url = process.env["SUPABASE_URL"];
-  const pk = process.env["SUPABASE_PUBLISHABLE_KEY"];
+  const { url, key: pk } = resolveReaderAuthConfig(
+    { url: process.env["SUPABASE_URL"], key: process.env["SUPABASE_PUBLISHABLE_KEY"] },
+    { url: import.meta.env['VITE_SUPABASE_URL'], key: import.meta.env['VITE_SUPABASE_PUBLISHABLE_KEY'] },
+  );
   const auth = request.headers.get("authorization") ?? "";
   const token = auth.startsWith("Bearer ") ? auth.slice(7) : "";
   if (!url || !pk || !token || token.split(".").length !== 3) throw new GemmaError("unauthorized");
