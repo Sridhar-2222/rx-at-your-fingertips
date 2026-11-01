@@ -1,6 +1,7 @@
 # RxFingertip roadmap
 
-- [ ] 1 Nov narrow product-photo fix: automatic Gemma reading after per-draft cloud consent, existing fields/review preserved; app-runtime Google key missing despite external Supabase key. No publication or inventory writes for testing.
+- [x] 1 Nov narrow product-photo code fix: cloud consent starts reading immediately, existing fields/review preserved; 260 library tests pass and automatic build/typecheck OK. Published POST /api/gemma-read returns 404, preview returns authenticated 401. See docs/handover/PHOTO-READER-CONNECTION.md.
+- [ ] Product-photo real provider verification / publication: blocked on securely saving the same existing Google key in Lovable app Secrets (external Supabase secrets are not shared); no authorized product photos/session available for real read test. No publication or inventory writes for testing.
 
 - [ ] Chemist capture correction: separate product / purchase / handwritten sale photo-review and durable draft flows; separate details confirmation, idempotent recording, tests and phone checks.
 
