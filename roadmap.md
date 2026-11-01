@@ -1,6 +1,6 @@
 # RxFingertip roadmap
 
-- [ ] Owner patient-home simplification: unified typed/voice medicine/hospital/emergency search + upload only; other tasks in More/help; preserve privacy/pilot/consent, verify EN/TE mobile and targeted tests; preview only.
+- [x] Owner patient-home simplification: search with integrated EN/TE mic + upload only; other tasks in More/help, one patient home, privacy/pilot/consent unchanged. 308 tests and automatic checks pass; simulated EN390/TE360 search/upload/readback checks pass. Ready for owner publication review; no publication. Real authenticated/device verification unavailable for external unmanaged connection. See docs/handover/PATIENT-HOME-SIMPLE.md.
 
 - [x] Patient voice/location discoverability: visible /my-health controls and no-link location on /my-shops, optional EN/TE guidance, real bounded audio recorder; 304 library tests pass, mocked EN390/TE360 flow passes and build OK. No actual outgoing messages/publication. See docs/handover/PATIENT-AUDIO-LOCATION.md.
 
