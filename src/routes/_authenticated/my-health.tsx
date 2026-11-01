@@ -40,7 +40,7 @@ function HealthPage() {
     <SiteShell>
       <div className="mx-auto max-w-2xl space-y-6 px-4 py-6">
         <BackHome /><h1 className="text-3xl font-bold text-primary">{t(mUi.myHealth)}</h1>
-        <PatientCommunication key={session?.user.id ?? "pending"} userId={session?.user.id ?? "pending"} />
+        <PatientCommunication key={`communication:${session?.user.id ?? "pending"}`} userId={session?.user.id ?? "pending"} />
         <PickupAlerts />
         <p role="note" className="rounded-xl border-2 border-accent bg-accent/15 p-3 text-sm font-semibold">{t(mUi.myHealthIntro)}</p>
         <div className="grid grid-cols-2 gap-2">

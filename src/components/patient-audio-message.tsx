@@ -23,7 +23,7 @@ export function PatientAudioMessage() {
       recorder: stream => {
         const preferred = ["audio/webm;codecs=opus", "audio/mp4", "audio/ogg;codecs=opus"].find(type => MediaRecorder.isTypeSupported(type));
         return new MediaRecorder(stream as MediaStream, preferred ? { mimeType: preferred, audioBitsPerSecond: 64000 } : { audioBitsPerSecond: 64000 }) as unknown as ClipRecorder;
-      }, schedule: (fn, ms) => setTimeout(fn, ms), unschedule: clearTimeout,
+      }, schedule: (fn, ms) => setTimeout(fn, ms), unschedule: id => clearTimeout(id),
       notice: value => { if (alive.current) setNotice(value); },
       clip: file => { if (alive.current) { setClip(file); setConfirmed(false); } },
     });
