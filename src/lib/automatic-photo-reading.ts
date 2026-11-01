@@ -10,6 +10,6 @@ export function canStartCloudReading(input: {
 }
 
 /** External Supabase connections may supply only the public Vite config names. */
-export function resolveReaderAuthConfig(runtime: { url?: string; key?: string }, publicConfig: { url?: string; key?: string }) {
+export function resolveReaderAuthConfig(runtime: { url?: string | undefined; key?: string | undefined }, publicConfig: { url?: string | undefined; key?: string | undefined }) {
   return { url: runtime.url || publicConfig.url, key: runtime.key || publicConfig.key };
 }
