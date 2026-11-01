@@ -1,0 +1,3 @@
+GRANT UPDATE (title, record_date) ON public.patient_records TO authenticated;
+CREATE POLICY pr_own_metadata_update ON public.patient_records FOR UPDATE TO authenticated USING (user_id = auth.uid()) WITH CHECK (user_id = auth.uid());
+CREATE TRIGGER patient_record_metadata_validate_trg BEFORE UPDATE OF title, record_date ON public.patient_records FOR EACH ROW EXECUTE FUNCTION public.patient_record_validate();

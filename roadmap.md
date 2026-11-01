@@ -1,5 +1,7 @@
 # RxFingertip roadmap
 
+- [x] Simple patient vault /my-health: consent-led idempotent automatic upload, honest month cards, collapsed reminders; 295 library tests pass, mocked private-storage/session EN390/TE360 checks pass, build OK. Owner-only name/date correction grant applied; no real patient uploads or publication. See docs/handover/PATIENT-VAULT-UPLOAD.md.
+
 - [x] Patient linked-shop location sharing: EN/TE tapped voice + big GPS button, capture-only preview, explicit sharing confirmation, manual address; 268 library tests pass, automatic checks OK, synthetic/mocked EN 390px / TE 360px / desktop flow verified. No real patient data/messages or publication. Exact files and unrelated publishing scope: docs/handover/PATIENT-LOCATION-SHARING.md.
 
 - [x] 1 Nov narrow product-photo code fix: cloud consent starts reading immediately, existing fields/review preserved; 260 library tests pass and automatic build/typecheck OK. Published POST /api/gemma-read returns 404, preview returns authenticated 401. See docs/handover/PHOTO-READER-CONNECTION.md.
