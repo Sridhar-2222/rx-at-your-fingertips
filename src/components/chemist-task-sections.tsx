@@ -1,3 +1,5 @@
+import { MedicineSearch } from '@/components/medicine-search';
+import { LocalVideoPlayer } from '@/components/local-video-player';
 import { Link } from "@tanstack/react-router";
 import { ChevronRight, ChevronDown } from "lucide-react";
 import { useLang } from "@/lib/i18n";
@@ -16,6 +18,8 @@ export function ChemistTaskSections({
   return (
     <div className="space-y-4">
       {heading && <h3 className="text-lg font-bold">{t(homeUi.whatToDo)}</h3>}
+      <MedicineSearch />
+      <LocalVideoPlayer />
       {groups.map((group) =>
         group.key === "other" ? (
           <details key={group.key} className="group rounded-xl border p-3">
@@ -70,3 +74,4 @@ function TaskList({ tasks }: { tasks: Task[] }) {
     </ul>
   );
 }
+

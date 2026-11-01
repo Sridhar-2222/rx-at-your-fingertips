@@ -20,8 +20,9 @@ export const vUi = {
   playFailed: { en: "This video could not play.", te: "ఈ వీడియో ప్లే కాలేదు." },
   mute: { en: "Mute", te: "శబ్దం ఆపు" }, unmute: { en: "Sound on", te: "శబ్దం ఆన్" },
   lowData: { en: "Save mobile data", te: "మొబైల్ డేటా ఆదా" },
-  lowDataNote: { en: "Videos load only when you tap play.", te: "ప్లే నొక్కినప్పుడే వీడియో లోడ్ అవుతుంది." },
+  lowDataNote: { en: "Published videos load only when you tap Load video.", te: "వీడియో లోడ్ చేయండి నొక్కినప్పుడే ప్రచురించిన వీడియో లోడ్ అవుతుంది." },
   tapToPlay: { en: "Tap to play", te: "ప్లే చేయడానికి నొక్కండి" },
+  loadVideo: { en: "Load video, then press Play", te: "వీడియో లోడ్ చేసి, ప్లే నొక్కండి" },
   play: { en: "Play", te: "ప్లే" }, pause: { en: "Pause", te: "ఆపు" }, fullscreen: { en: "Full screen", te: "పూర్తి స్క్రీన్" },
   seek: { en: "Position", te: "స్థానం" }, loading: { en: "Loading…", te: "లోడ్ అవుతోంది…" },
   manage: { en: "Add & manage my videos", te: "నా వీడియోలు జోడించు & నిర్వహించు" },
@@ -76,3 +77,4 @@ export function fmtTime(s: number): string {
   const m = Math.floor(s / 60), r = Math.floor(s % 60);
   return `${m}:${r.toString().padStart(2, "0")}`;
 }
+

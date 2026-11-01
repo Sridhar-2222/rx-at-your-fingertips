@@ -10,6 +10,8 @@ import { netUi } from "@/lib/net-content";
 import { supabase } from "@/integrations/supabase/client";
 import { useSession } from "@/hooks/use-session";
 import { useLang } from "@/lib/i18n";
+import { LocalVideoPlayer } from "@/components/local-video-player";
+import { selectPublishedVideo } from "@/lib/local-video";
 import { VIDEO_CATEGORIES, filterVideos, fmtTime, validateVideo, vErr, videoPath, vUi, type VideoErr, type VideoRow } from "@/lib/videos";
 
 export const Route = createFileRoute("/learn")({
@@ -33,7 +35,7 @@ function LearnPage() {
   const { t } = useLang();
   const { session } = useSession();
   const [cat, setCat] = useState("");
-  const [current, setCurrent] = useState<VideoRow | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const vids = useQuery({
     queryKey: ["edu-videos", "public"],
     queryFn: async () => {
@@ -43,12 +45,14 @@ function LearnPage() {
     },
   });
   const list = filterVideos(vids.data ?? [], cat);
+  const current = selectPublishedVideo(list, selectedId);
   return (
     <SiteShell>
       <div className="mx-auto max-w-3xl space-y-4 px-4 py-6">
         <BackHome />
         <h1 className="text-3xl font-bold text-primary">{t(vUi.title)}</h1>
         <p role="note" className="rounded-xl border-2 border-accent bg-accent/15 p-3 text-sm font-semibold">{t(vUi.intro)}</p>
+        <LocalVideoPlayer />
         <LowDataSwitch />
         <div role="group" aria-label={t(vUi.category)} className="flex flex-wrap gap-2">
           {["", ...VIDEO_CATEGORIES].map((c) => (
@@ -65,7 +69,7 @@ function LearnPage() {
         <ul className="space-y-3">
           {list.map((v) => (
             <li key={v.id}>
-              <button type="button" onClick={() => { setCurrent(v); window.scrollTo({ top: 0, behavior: "smooth" }); }}
+              <button type="button" onClick={() => { setSelectedId(v.id); window.scrollTo({ top: 0, behavior: "smooth" }); }}
                 className="flex w-full items-start gap-3 rounded-2xl border-2 bg-card p-4 text-left">
                 <Play className="mt-1 h-6 w-6 shrink-0 text-primary" aria-hidden />
                 <span className="min-w-0">
@@ -109,7 +113,7 @@ export function Player({ v }: { v: VideoRow }) {
   const [time, setTime] = useState(0);
   const [dur, setDur] = useState(0);
   const [failed, setFailed] = useState(false);
-  const [waiting, setWaiting] = useState(true);
+  const [waiting, setWaiting] = useState(false);
   const [muted, setMuted] = useState(false);
   useEffect(() => setFailed(false), [url.data]);
   const toggle = () => {
@@ -124,11 +128,11 @@ export function Player({ v }: { v: VideoRow }) {
           <button type="button" onClick={toggle} className="grid aspect-video w-full place-items-center gap-2 p-4 text-center text-background">
             <span className="grid h-16 w-16 place-items-center rounded-full bg-accent text-accent-foreground"><Play className="h-8 w-8" aria-hidden /></span>
             <span className="font-bold">{t({ en: v.title_en, te: v.title_te })}</span>
-            <span className="text-sm opacity-80">{t(vUi.tapToPlay)}</span>
+            <span className="text-sm opacity-80">{t(vUi.loadVideo)}</span>
           </button>
         )}
         {started && url.data && !failed && (
-          <video ref={ref} src={url.data} playsInline preload={lowData ? "none" : "metadata"} autoPlay={lowData} muted={muted} className="aspect-video w-full"
+          <video ref={ref} src={url.data} playsInline preload={lowData ? "none" : "metadata"} muted={muted} className="aspect-video w-full"
             onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}
             onTimeUpdate={(e) => setTime(e.currentTarget.currentTime)}
             onLoadedMetadata={(e) => { setDur(e.currentTarget.duration); setWaiting(false); }}
@@ -259,3 +263,4 @@ function LowDataSwitch() {
     </label>
   );
 }
+

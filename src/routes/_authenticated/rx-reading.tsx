@@ -1,4 +1,6 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { MedicineSearch } from '@/components/medicine-search';
+import { confirmedMedicineQuery, medicineQuery, medicineGoogleUrl, medicineSearchUi } from '@/lib/medicine-search';
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { compressImage, DOCUMENT } from "@/lib/image-compress";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
@@ -81,6 +83,7 @@ function RxReadingPage() {
         >
           {t(rxUi.safety)}
         </p>
+        <MedicineSearch />
         <label className="block space-y-1">
           <span className="font-semibold">{t(rxUi.scope)}</span>
           <select
@@ -521,6 +524,7 @@ function Detail({ id, onBack }: { id: string; onBack: () => void }) {
           <LineCard
             key={l.id}
             line={l}
+            businessId={r.business_id}
             locked={reviewed}
             onChanged={refresh}
             onError={() => setErr(t(rxUi.failed))}
@@ -570,11 +574,13 @@ function Detail({ id, onBack }: { id: string; onBack: () => void }) {
 
 function LineCard({
   line,
+  businessId,
   locked,
   onChanged,
   onError,
 }: {
   line: Line;
+  businessId: string | null;
   locked: boolean;
   onChanged: () => void;
   onError: () => void;
@@ -611,6 +617,8 @@ function LineCard({
       ? rxUi.unreadable
       : rxUi.unverified;
   const off = locked || confirmed;
+  const medicine = confirmedMedicineQuery(line);
+  const google = medicine ? medicineGoogleUrl(medicine) : null;
   return (
     <li className="space-y-2 rounded-lg border p-3" data-testid="rx-line">
       <div className="flex items-start justify-between gap-2">
@@ -638,6 +646,13 @@ function LineCard({
           </label>
         ))}
       </div>
+      {medicine && google ? <div className="space-y-2">
+        <div className="grid gap-2 sm:grid-cols-2">
+          <Link className={btn2 + ' inline-flex items-center justify-center'} to="/stock-records" search={{ q: medicineQuery(line.medicine_name), ...(businessId ? { shop: businessId } : {}) }}>{t(medicineSearchUi.stock)} →</Link>
+          <a className={btn2 + ' inline-flex items-center justify-center'} href={google} target="_blank" rel="noopener noreferrer">{t(medicineSearchUi.google)} ↗</a>
+        </div>
+        <p className="text-sm text-muted-foreground">{t(medicineSearchUi.lineNote)}</p>
+      </div> : <p className="text-sm text-muted-foreground">{t(medicineSearchUi.confirmed)}</p>}
       {!locked && (
         <div className="flex flex-wrap gap-2">
           {confirmed ? (
@@ -687,3 +702,4 @@ function LineCard({
     </li>
   );
 }
+
