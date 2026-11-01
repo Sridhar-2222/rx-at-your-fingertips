@@ -41,6 +41,8 @@ test("pilot: private pages open as the right kind of account", () => {
   expect(rfp("/stock-review")).toBe("chemist");
   expect(rfp("/stock-import")).toBe("distributor");
   expect(rfp("/my-health")).toBe("patient");
+  expect(rfp("/my-shops")).toBe("patient");
+  expect(rfp("/my-medicines")).toBe("patient");
   expect(rfp("/directory-admin")).toBe("hospital");
   expect(rfp("/pharmacy")).toBeNull();
   expect(rfp(undefined)).toBeNull();

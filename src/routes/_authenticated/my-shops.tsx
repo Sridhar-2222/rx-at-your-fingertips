@@ -10,6 +10,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/lib/i18n";
 import {
   buildPreorder,
+  buildShopJoin,
   normalizeCode,
   parseItems,
   patientCanCancel,
@@ -107,11 +108,11 @@ function JoinForm() {
   }, []);
   const join = useMutation({
     mutationFn: async () => {
-      const c = normalizeCode(code);
-      if (!c) throw new Error("bad_code");
-      const { error } = await supabase.rpc("join_shop", { p_code: c, p_consent: consent });
+      const request = buildShopJoin(code, consent);
+      if ("error" in request) throw new Error(request.error);
+      const { error } = await supabase.rpc("join_shop", request);
       if (error) throw new Error(error.message);
-      const { data } = await supabase.rpc("preview_join_code", { p_code: c });
+      const { data } = await supabase.rpc("preview_join_code", { p_code: request.p_code });
       return data?.[0]?.shop_name ?? "";
     },
     onSuccess: (name) => {
@@ -168,12 +169,12 @@ function JoinForm() {
           {msg.text}
         </p>
       )}
-      <button
+      <Button type="submit"
         disabled={join.isPending || !consent || !code.trim()}
         className="min-h-12 w-full rounded-xl bg-primary font-bold text-primary-foreground disabled:opacity-50"
       >
         {t(psUi.join)}
-      </button>
+      </Button>
     </form>
   );
 }

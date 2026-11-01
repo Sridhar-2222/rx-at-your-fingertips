@@ -209,6 +209,14 @@ export function normalizeCode(raw: string): string | null {
   const c = raw.toUpperCase().replace(/[\s-]/g, "");
   return CODE_RE.test(c) ? c : null;
 }
+/** Only an explicitly consented, valid invitation may be sent to the existing join RPC. */
+export function buildShopJoin(raw: string, consent: boolean):
+  | { p_code: string; p_consent: true }
+  | { error: "consent_required" | "bad_code" } {
+  if (!consent) return { error: "consent_required" };
+  const code = normalizeCode(raw);
+  return code ? { p_code: code, p_consent: true } : { error: "bad_code" };
+}
 /** Show a code in two groups of four for easy reading aloud: "ABCD-EFGH". */
 export const prettyCode = (c: string) => `${c.slice(0, 4)}-${c.slice(4)}`;
 /** Public join URL: shared on WhatsApp, and what the QR code points at when QR_JOIN_ENABLED. */
