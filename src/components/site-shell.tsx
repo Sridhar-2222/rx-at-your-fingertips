@@ -17,6 +17,7 @@ import { mUi } from "@/lib/modules";
 import { psUi } from "@/lib/patient-shops";
 import { ShopInboxBell } from "@/components/shop-inbox";
 import { InstallBar } from "@/components/install-bar";
+import { OwnerObservations } from "@/components/owner-observations";
 
 export function SiteShell({ children }: { children: ReactNode }) {
   const { t, toggle, lang } = useLang();
@@ -43,6 +44,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
       </header>
       <InstallBar />
       <main className="flex-1">{children}</main>
+      <OwnerObservations />
       <footer className="bg-primary text-primary-foreground">
         <div className="mx-auto max-w-5xl px-4 py-6">
           <details className="group">
