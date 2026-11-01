@@ -1,4 +1,4 @@
-import { createFileRoute, Outlet, redirect, useRouter } from "@tanstack/react-router";
+import { createFileRoute, Outlet, redirect, useRouter, type ErrorComponentProps } from "@tanstack/react-router";
 import { SiteShell } from "@/components/site-shell";
 import { checkSavedSignIn } from "@/lib/session-check";
 import { authUi } from "@/lib/auth-content";
@@ -24,7 +24,7 @@ export const Route = createFileRoute("/_authenticated")({
   component: () => <Outlet />,
 });
 
-function GateError({ error }: { error: Error }) {
+function GateError({ error }: ErrorComponentProps) {
   const { t } = useLang();
   const router = useRouter();
   const offline = error instanceof SignInCheckOffline || error?.message === "signin_check_offline";

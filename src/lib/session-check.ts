@@ -4,7 +4,7 @@
 // returning patient was asked to set everything up again.
 import { supabase } from "@/integrations/supabase/client";
 
-export type AuthErr = { name?: string; status?: number; message?: string } | null | undefined;
+export type AuthErr = { name?: string | undefined; status?: number | undefined; message?: string | undefined } | null | undefined;
 
 /** allow: open the page. signin: there is no usable sign-in. offline: could not check — keep the saved sign-in. */
 export type GateDecision = "allow" | "signin" | "offline";
@@ -23,7 +23,7 @@ export function gateDecision(r: {
   sessionError?: AuthErr;
   hasUser: boolean;
   userError?: AuthErr;
-  online?: boolean;
+  online?: boolean | undefined;
 }): GateDecision {
   if (!r.hasSession) return isTransientAuthError(r.sessionError) || r.online === false ? "offline" : "signin";
   if (r.hasUser) return "allow";
