@@ -1,4 +1,4 @@
-import { isIsoDate, istDay, todayIst } from "./iso-date";
+import { isIsoDate, todayIst } from "./iso-date";
 import { vaultFileOk } from "./modules";
 
 export type VaultRecord = { id: string; title: string; kind: string; record_date: string | null; file_path: string; created_at: string };
@@ -10,15 +10,10 @@ export function writeVaultConsent(storage: Pick<Storage, "setItem" | "removeItem
   try { if (consent) storage.setItem(vaultConsentKey(user), "yes"); else storage.removeItem(vaultConsentKey(user)); } catch { /* consent still works for this visit */ }
 }
 export function validDocumentDate(date: string, now = Date.now()): boolean { return date === "" || (isIsoDate(date) && date <= todayIst(now)); }
-export function recordMonth(r: Pick<VaultRecord, "record_date" | "created_at">) {
-  const document = isIsoDate(r.record_date);
-  const day = document ? r.record_date : istDay(r.created_at);
-  return { key: day?.slice(0, 7) ?? "unknown", month: day ? Number(day.slice(5, 7)) : 0, document };
+export function writtenUploadDate(timestamp: string, lang: "en" | "te") {
+  const time = Date.parse(timestamp);
+  return Number.isFinite(time) ? new Intl.DateTimeFormat(lang === "te" ? "te-IN" : "en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" }).format(time) : "";
 }
-export function writtenMonth(key: string, lang: "en" | "te") {
-  return /^\d{4}-\d{2}$/.test(key) ? new Intl.DateTimeFormat(lang === "te" ? "te-IN" : "en-IN", { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${key}-01T00:00:00Z`)) : "";
-}
-export const monthTone = (month: number) => month === 9 ? "september" : month === 10 ? "october" : month === 11 ? "november" : ["teal", "green", "plum", "teal"][Math.max(0, month - 1) % 4] ?? "teal";
 export function automaticTitle(typeLabel: string, now: number): string {
   return `${typeLabel} · ${new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" }).format(now)}`.slice(0, 120);
 }

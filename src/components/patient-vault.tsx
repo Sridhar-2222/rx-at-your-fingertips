@@ -11,7 +11,7 @@ import { mUi, vaultFileOk, VAULT_TYPES } from "@/lib/modules";
 import { fetchAllExact } from "@/lib/paginate";
 import { todayIst } from "@/lib/iso-date";
 import { vaultUi } from "@/lib/patient-vault-content";
-import { automaticTitle, createVaultRun, readVaultConsent, writeVaultConsent, recordMonth, writtenMonth, monthTone, uploadVault, VaultUploadError, validDocumentDate, type VaultRecord, type UploadStage } from "@/lib/patient-vault";
+import { automaticTitle, createVaultRun, readVaultConsent, writeVaultConsent, writtenUploadDate, uploadVault, VaultUploadError, validDocumentDate, type VaultRecord, type UploadStage } from "@/lib/patient-vault";
 
 const input = "min-h-12 w-full min-w-0 rounded-lg border-2 border-input bg-background px-3";
 export function PatientVault({ userId }: { userId: string }) {
@@ -19,7 +19,6 @@ export function PatientVault({ userId }: { userId: string }) {
   const [consent, setConsent] = useState(false); const consentRef = useRef(false);
   const [selected, setSelected] = useState<File | null>(null);
   const [kind, setKind] = useState<"prescription" | "report">("prescription");
-  const [name, setName] = useState(""); const [date, setDate] = useState("");
   const [stage, setStage] = useState<UploadStage | null>(null);
   const [status, setStatus] = useState<"success" | "duplicate" | null>(null);
   const [error, setError] = useState<keyof typeof vaultUi | "fileBad" | null>(null);
@@ -44,7 +43,8 @@ export function PatientVault({ userId }: { userId: string }) {
     const guard = run.current, token = guard.start(); if (token === null) return;
     setError(null); setStatus(null); setStage("preparing");
     try {
-      const outcome = await uploadVault({ user: userId, file, consent: allowed, kind, title: name.trim() || automaticTitle(t(kind === "report" ? mUi.report : mUi.prescription), Date.now()), date, now: Date.now() }, {
+      const now = Date.now();
+      const outcome = await uploadVault({ user: userId, file, consent: allowed, kind, title: automaticTitle(t(kind === "report" ? mUi.report : mUi.prescription), now), date: "", now }, {
         active: () => guard.accepts(token) && consentRef.current,
         authorize, prepare: file => compressImage(file, DOCUMENT),
         find: async id => { const { data, error } = await supabase.from("patient_records").select("id,title,kind,record_date,file_path,created_at").eq("user_id", userId).eq("id", id).maybeSingle(); if (error) throw error; return data; },
@@ -53,7 +53,7 @@ export function PatientVault({ userId }: { userId: string }) {
         remove: async path => { const { error } = await supabase.storage.from("patient-vault").remove([path]); if (error) throw error; },
         stage: value => { if (guard.accepts(token)) setStage(value); },
       });
-      if (guard.accepts(token)) { setStatus(outcome === "saved" ? "success" : "duplicate"); setSelected(null); setName(""); setDate(""); await qc.invalidateQueries({ queryKey: key }); }
+      if (guard.accepts(token)) { setStatus(outcome === "saved" ? "success" : "duplicate"); setSelected(null); await qc.invalidateQueries({ queryKey: key }); }
     } catch (e) {
       if (guard.accepts(token)) setError(e instanceof VaultUploadError ? e.code === "file" ? "fileBad" : e.code === "date" ? "badDate" : e.code === "cleanup" ? "cleanup" : "failed" : "failed");
     } finally { if (guard.accepts(token)) setStage(null); guard.finish(token); }
@@ -70,10 +70,6 @@ export function PatientVault({ userId }: { userId: string }) {
     </div>
     <p className="text-sm text-muted-foreground">{t(vaultUi.privacy)}</p>
     <label className="flex min-h-12 items-start gap-3 font-semibold"><input type="checkbox" className="mt-1 size-6 shrink-0" checked={consent} disabled={!!stage} onChange={e => { const yes = e.target.checked; consentRef.current = yes; setConsent(yes); try { writeVaultConsent(window.localStorage, userId, yes); } catch { /* consent remains valid for this visit */ } if (yes && selected) void start(selected, true); }} />{t(vaultUi.consent)}</label>
-    <details><summary className="min-h-11 cursor-pointer py-2 font-semibold text-primary">{t(vaultUi.change)}</summary><div className="space-y-2 py-2">
-      <label className="block">{t(vaultUi.name)}<input value={name} disabled={!!stage || !!selected} maxLength={120} onChange={e => setName(e.target.value)} className={input} /></label>
-      <label className="block">{t(vaultUi.date)}<input type="date" value={date} max={todayIst()} disabled={!!stage || !!selected} onChange={e => setDate(e.target.value)} className={input} /></label><p className="text-sm text-muted-foreground">{t(vaultUi.dateHint)}</p>
-    </div></details>
     <input ref={camera} type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" capture="environment" className="sr-only" aria-label={t(vaultUi.camera)} disabled={!!stage || !!selected} onChange={e => { choose(e.target.files?.[0]); e.target.value = ""; }} />
     <input ref={picker} type="file" accept={VAULT_TYPES.join(",")} className="sr-only" aria-label={t(vaultUi.gallery)} disabled={!!stage || !!selected} onChange={e => { choose(e.target.files?.[0]); e.target.value = ""; }} />
     <div className="grid grid-cols-2 gap-2"><Button disabled={!!stage || !!selected} onClick={() => camera.current?.click()} className="h-auto min-h-14 whitespace-normal px-2 py-3 font-bold"><Camera />{t(vaultUi.camera)}</Button><Button variant="outline" disabled={!!stage || !!selected} onClick={() => picker.current?.click()} className="h-auto min-h-14 whitespace-normal px-2 py-3 font-bold"><Files />{t(vaultUi.gallery)}</Button></div>
@@ -92,7 +88,7 @@ export function PatientVault({ userId }: { userId: string }) {
 function DocumentCard({ record: r, userId, onChanged }: { record: VaultRecord; userId: string; onChanged: () => void }) {
   const { t, lang } = useLang(); const [busy, setBusy] = useState(false); const [error, setError] = useState(false);
   const [title, setTitle] = useState(r.title), [date, setDate] = useState(r.record_date ?? ""), [saved, setSaved] = useState(false);
-  const month = recordMonth(r), label = writtenMonth(month.key, lang);
+  const uploadedDate = writtenUploadDate(r.created_at, lang);
   async function check() { const { data, error } = await supabase.auth.getUser(); if (error || data.user?.id !== userId) throw Error("scope"); }
   async function view() {
     const tab = window.open("", "_blank"); if (tab) tab.opener = null;
@@ -113,8 +109,8 @@ function DocumentCard({ record: r, userId, onChanged }: { record: VaultRecord; u
     } catch { setError(true); } finally { setBusy(false); }
   }
   return <li className="min-w-0 overflow-hidden rounded-lg border bg-card">
-    <div className={`vault-month vault-month-${monthTone(month.month)} px-4 py-3 font-bold`}><p>{month.key === "unknown" ? t(vaultUi.unknown) : t(month.document ? vaultUi.documentMonth : vaultUi.uploaded).replace("{month}", label)}</p></div>
-    <div className="space-y-3 p-4"><div className="flex items-start gap-2"><FileText className="mt-1 size-5 shrink-0 text-primary" /><div className="min-w-0"><p className="font-semibold">{t(r.kind === "report" ? mUi.report : r.kind === "prescription" ? mUi.prescription : mUi.other)}</p><h4 className="break-words font-bold">{r.title}</h4><p className="text-sm text-muted-foreground">{t(vaultUi.ref)} {r.id.slice(0, 8)}{r.record_date ? ` · ${r.record_date}` : ""}</p></div></div>
+    <div className="border-b px-4 py-3 font-bold"><p>{uploadedDate ? t(vaultUi.uploaded).replace("{date}", uploadedDate) : t(vaultUi.unknown)}</p></div>
+    <div className="space-y-3 p-4"><div className="flex items-start gap-2"><FileText className="mt-1 size-5 shrink-0" /><div className="min-w-0"><p className="font-semibold">{t(r.kind === "report" ? mUi.report : r.kind === "prescription" ? mUi.prescription : mUi.other)}</p><h4 className="break-words font-bold">{r.title}</h4><p className="text-sm text-muted-foreground">{t(vaultUi.ref)} {r.id.slice(0, 8)}</p>{r.record_date && <p className="text-sm">{t(vaultUi.documentDate).replace("{date}", r.record_date)}</p>}</div></div>
       <div className="flex gap-2"><Button variant="outline" onClick={() => void view()} className="min-h-12 flex-1">{t(mUi.view)}</Button><Button variant="outline" disabled={busy} aria-label={t(mUi.delete)} title={t(mUi.delete)} onClick={() => { if (window.confirm(t(mUi.confirmDelete))) void change(true); }} className="min-h-12 text-destructive"><Trash2 /></Button></div>
       <details><summary className="cursor-pointer py-2 text-sm font-semibold text-primary">{t(vaultUi.change)}</summary><form className="space-y-2" onSubmit={e => { e.preventDefault(); void change(false); }}><label className="block">{t(vaultUi.name)}<input className={input} value={title} maxLength={120} required onChange={e => setTitle(e.target.value)} /></label><label className="block">{t(vaultUi.date)}<input type="date" className={input} max={todayIst()} value={date} onChange={e => setDate(e.target.value)} /></label><p className="text-sm">{t(vaultUi.dateHint)}</p><Button disabled={busy} className="min-h-12">{t(vaultUi.save)}</Button></form></details>
       {error && <p role="alert" className="text-destructive">{t(mUi.saveFailed)}</p>}{saved && <p role="status">{t(vaultUi.correctionsSaved)}</p>}
