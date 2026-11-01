@@ -20,7 +20,9 @@ The helper accepts an alternate policy and the exported defaults can be changed 
 
 Free-text lines remain available and are manual requests unless an exact normalized product match is explicitly linked to shared inventory. Catalogue-linked lines are not reserved at submission. The audited confirmation RPC performs the stock check and reservation atomically; cancellation releases unbilled reservations; receipt consumes only quantities reported as received and releases the remainder. Imports that would violate active reservations are rejected. Repeated request IDs are idempotent, and duplicate inventory lines are rejected.
 
-Chemists can read only safe order-line columns directly. Distributor-entered rate, GST, batch, and expiry are returned through a party-scoped `SECURITY DEFINER` RPC only to the distributor before billing, and to the chemist only after a bill exists. The order totals function blocks pre-bill chemist access while preserving the existing subtotal/tax/total arithmetic. The existing `order_items_read_parties` RLS policy remains enabled.
+Stock-discovery privacy is separate from order-party access. The intended scope preserves existing order-line access for members of either order party, including distributor-entered rate, GST, batch, expiry, and pre-bill totals. Direct reads remain constrained by the existing `order_items_read_parties` RLS policy; the bounded party RPC also verifies membership and order-party scope. These fields are not included in stock-search results.
+
+Upstream migration `20261101045659_order_item_prebill_privacy` was followed by the owner-approved compensation `20261101072021_restore_order_party_item_access`, applied to the existing Supabase project and recorded in the production ledger as version `20261101072021`. It restores party-level order-line access, including distributor-entered rate, GST, batch, expiry, and pre-bill totals, under the existing `order_items_read_parties` RLS policy and bounded party RPC. Stock discovery remains separate and does not expose these fields.
 
 ## Defense in depth and residual risk
 
@@ -30,4 +32,8 @@ These controls reduce risk but do not make the system 100% secure or fraud-proof
 
 ## Rollout safeguards
 
-The new database migration is additive to the existing project and changes grants/functions only; it does not update or delete business rows. Validate the target project and migration ledger before applying, verify only catalog metadata afterward, and independently confirm the existing public app's served bundle before claiming frontend publication. Do not run the live pilot-check script without separate approval: it creates synthetic businesses and append-only test records. Use the localhost-only SQL harness and rollback-only staging dry run for synthetic validation.
+The applied compensation changes grants/functions only and did not update or delete business rows. Post-apply metadata verification confirms RLS is enabled, the SELECT policy remains party-scoped, authenticated has SELECT but no direct writes, anon has no SELECT, and both party RPCs remain SECURITY DEFINER with execute granted to authenticated but not anon. Signed-in live workflow testing was not performed. Do not run the live pilot-check script without separate approval: it creates synthetic businesses and append-only test records. Use the localhost-only SQL harness and rollback-only staging dry run for synthetic validation.
+
+## Public bundle check — 1 November 2026
+
+The existing public app served `/assets/orders-78osyWgL.js` with HTTP 200 (58,186 bytes). The bundle contains the stock-search RPC marker `list_distributor_stock_for_chemist`, per-link visibility markers (`set_distributor_stock_visibility`, `visibility_mode`, `shareAvailability`, `shareExact`, `shareHidden`), plus freshness/manual-order markers. Anonymous navigation to `/orders` redirected to the existing `/auth?next=%2Forders` gate. This confirms the public bundle contains the interface code; it does not verify signed-in live workflow behavior. No sign-in, business data read or app mutation was performed during this check.

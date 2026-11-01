@@ -458,21 +458,20 @@ select t.ok('trade links, orders and order items are writable only through audit
   not has_table_privilege('authenticated', 'public.distributor_chemist_links', 'INSERT')
   and not has_table_privilege('authenticated', 'public.orders', 'INSERT')
   and not has_table_privilege('authenticated', 'public.order_items', 'INSERT'));
-select t.ok('order items grant only safe direct reads; rates, GST, batch and expiry require the party RPC',
+select t.ok('order parties retain RLS-filtered order-item reads; anon and direct writes stay denied',
   not has_table_privilege('anon', 'public.order_items', 'SELECT')
-  and not has_table_privilege('authenticated', 'public.order_items', 'SELECT')
-  and has_column_privilege('authenticated', 'public.order_items', 'id', 'SELECT')
-  and has_column_privilege('authenticated', 'public.order_items', 'order_id', 'SELECT')
-  and has_column_privilege('authenticated', 'public.order_items', 'product_name', 'SELECT')
-  and has_column_privilege('authenticated', 'public.order_items', 'requested_qty', 'SELECT')
-  and has_column_privilege('authenticated', 'public.order_items', 'confirmed_qty', 'SELECT')
-  and has_column_privilege('authenticated', 'public.order_items', 'inventory_id', 'SELECT')
-  and not has_column_privilege('authenticated', 'public.order_items', 'confirmed_rate', 'SELECT')
-  and not has_column_privilege('authenticated', 'public.order_items', 'gst_percent', 'SELECT')
-  and not has_column_privilege('authenticated', 'public.order_items', 'batch', 'SELECT')
-  and not has_column_privilege('authenticated', 'public.order_items', 'expiry_date', 'SELECT')
+  and has_table_privilege('authenticated', 'public.order_items', 'SELECT')
+  and has_column_privilege('authenticated', 'public.order_items', 'confirmed_rate', 'SELECT')
+  and has_column_privilege('authenticated', 'public.order_items', 'gst_percent', 'SELECT')
+  and has_column_privilege('authenticated', 'public.order_items', 'batch', 'SELECT')
+  and has_column_privilege('authenticated', 'public.order_items', 'expiry_date', 'SELECT')
+  and exists (select 1 from pg_policies where schemaname='public' and tablename='order_items'
+    and policyname='order_items_read_parties' and cmd='SELECT' and 'authenticated'=any(roles))
   and not has_table_privilege('authenticated', 'public.order_items', 'UPDATE')
-  and not has_table_privilege('authenticated', 'public.order_items', 'DELETE'));
+  and not has_table_privilege('authenticated', 'public.order_items', 'DELETE')
+  and not has_table_privilege('anon', 'public.order_items', 'INSERT')
+  and not has_table_privilege('anon', 'public.order_items', 'UPDATE')
+  and not has_table_privilege('anon', 'public.order_items', 'DELETE'));
 select t.ok('allowlisted stock/order read RPCs remain SECURITY DEFINER',
   (select prosecdef from pg_proc where oid='public.list_distributor_stock_for_chemist(uuid,uuid,text)'::regprocedure)
   and (select prosecdef from pg_proc where oid='public.list_order_items_for_party(uuid,uuid[])'::regprocedure)
@@ -1022,13 +1021,18 @@ SELECT t.as_user('00000000-0000-0000-0000-000000000851');
 SELECT public.set_order_item_rates((SELECT val::uuid FROM ds WHERE k='o3'),
   jsonb_build_array(jsonb_build_object('id', (SELECT val FROM ds WHERE k='i3'), 'rate', 10, 'gst_percent', 0, 'batch', 'SAFE-B1', 'expiry_date', '2028-03-31')));
 SELECT t.as_user('00000000-0000-0000-0000-000000000864');
-SELECT t.ok('pre-bill chemist cannot query private columns or infer totals; party RPC masks saved rate/lot fields',
-  t.fails(format($q$SELECT confirmed_rate,gst_percent,batch,expiry_date FROM public.order_items WHERE id=%L$q$,
-    (SELECT val FROM ds WHERE k='i3')), 'permission denied')
-  AND t.fails(format($q$SELECT * FROM public.order_bill_totals(%L)$q$,
-    (SELECT val FROM ds WHERE k='o3')), 'not_allowed')
-  AND (SELECT count(*) = 1 AND bool_and(confirmed_rate IS NULL AND gst_percent IS NULL AND batch IS NULL AND expiry_date IS NULL)
-       FROM public.list_order_items_for_party('85000000-0000-0000-0000-00000000000c', ARRAY[(SELECT val::uuid FROM ds WHERE k='o3')])));
+SELECT t.ok('chemist retains pre-bill order-item columns and totals through the existing party access',
+  (SELECT confirmed_rate = 10 AND gst_percent = 0 AND batch = 'SAFE-B1' AND expiry_date = '2028-03-31'
+   FROM public.order_items WHERE id=(SELECT val::uuid FROM ds WHERE k='i3'))
+  AND (SELECT confirmed_rate = 10 AND gst_percent = 0 AND batch = 'SAFE-B1' AND expiry_date = '2028-03-31'
+       FROM public.list_order_items_for_party('85000000-0000-0000-0000-00000000000c', ARRAY[(SELECT val::uuid FROM ds WHERE k='o3')])
+       WHERE id=(SELECT val::uuid FROM ds WHERE k='i3'))
+  AND (SELECT subtotal = 60 AND grand_total = 60 FROM public.order_bill_totals((SELECT val::uuid FROM ds WHERE k='o3'))));
+SELECT t.as_user('00000000-0000-0000-0000-000000000862');
+SELECT t.ok('another chemist remains unable to read this order line directly or through the party RPC',
+  (SELECT count(*) = 0 FROM public.order_items WHERE id=(SELECT val::uuid FROM ds WHERE k='i3'))
+  AND (SELECT count(*) = 0 FROM public.list_order_items_for_party('85000000-0000-0000-0000-00000000000e', ARRAY[(SELECT val::uuid FROM ds WHERE k='o3')])));
+SELECT t.as_user('00000000-0000-0000-0000-000000000864');
 SELECT t.as_user('00000000-0000-0000-0000-000000000851');
 SELECT public.record_bill_from_order((SELECT val::uuid FROM ds WHERE k='o3'), 'STOCK-SAFETY-1',
   '85000000-0000-0000-0000-00000000000d/' || (SELECT val FROM ds WHERE k='o3') || '/bill.pdf');

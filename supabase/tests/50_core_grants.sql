@@ -50,21 +50,20 @@ select t.ok('trade links, orders and order items are writable only through audit
   not has_table_privilege('authenticated', 'public.distributor_chemist_links', 'INSERT')
   and not has_table_privilege('authenticated', 'public.orders', 'INSERT')
   and not has_table_privilege('authenticated', 'public.order_items', 'INSERT'));
-select t.ok('order items grant only safe direct reads; rates, GST, batch and expiry require the party RPC',
+select t.ok('order parties retain RLS-filtered order-item reads; anon and direct writes stay denied',
   not has_table_privilege('anon', 'public.order_items', 'SELECT')
-  and not has_table_privilege('authenticated', 'public.order_items', 'SELECT')
-  and has_column_privilege('authenticated', 'public.order_items', 'id', 'SELECT')
-  and has_column_privilege('authenticated', 'public.order_items', 'order_id', 'SELECT')
-  and has_column_privilege('authenticated', 'public.order_items', 'product_name', 'SELECT')
-  and has_column_privilege('authenticated', 'public.order_items', 'requested_qty', 'SELECT')
-  and has_column_privilege('authenticated', 'public.order_items', 'confirmed_qty', 'SELECT')
-  and has_column_privilege('authenticated', 'public.order_items', 'inventory_id', 'SELECT')
-  and not has_column_privilege('authenticated', 'public.order_items', 'confirmed_rate', 'SELECT')
-  and not has_column_privilege('authenticated', 'public.order_items', 'gst_percent', 'SELECT')
-  and not has_column_privilege('authenticated', 'public.order_items', 'batch', 'SELECT')
-  and not has_column_privilege('authenticated', 'public.order_items', 'expiry_date', 'SELECT')
+  and has_table_privilege('authenticated', 'public.order_items', 'SELECT')
+  and has_column_privilege('authenticated', 'public.order_items', 'confirmed_rate', 'SELECT')
+  and has_column_privilege('authenticated', 'public.order_items', 'gst_percent', 'SELECT')
+  and has_column_privilege('authenticated', 'public.order_items', 'batch', 'SELECT')
+  and has_column_privilege('authenticated', 'public.order_items', 'expiry_date', 'SELECT')
+  and exists (select 1 from pg_policies where schemaname='public' and tablename='order_items'
+    and policyname='order_items_read_parties' and cmd='SELECT' and 'authenticated'=any(roles))
   and not has_table_privilege('authenticated', 'public.order_items', 'UPDATE')
-  and not has_table_privilege('authenticated', 'public.order_items', 'DELETE'));
+  and not has_table_privilege('authenticated', 'public.order_items', 'DELETE')
+  and not has_table_privilege('anon', 'public.order_items', 'INSERT')
+  and not has_table_privilege('anon', 'public.order_items', 'UPDATE')
+  and not has_table_privilege('anon', 'public.order_items', 'DELETE'));
 select t.ok('allowlisted stock/order read RPCs remain SECURITY DEFINER',
   (select prosecdef from pg_proc where oid='public.list_distributor_stock_for_chemist(uuid,uuid,text)'::regprocedure)
   and (select prosecdef from pg_proc where oid='public.list_order_items_for_party(uuid,uuid[])'::regprocedure)
