@@ -1,5 +1,7 @@
 # RxFingertip roadmap
 
+- [ ] Owner observations: shared bottom-of-page collapsed EN/TE panel, scoped device drafts, all-notes/copy/share/exact Lovable handoff; verify isolation, failure paths, phone layouts and regression tests. No publication.
+
 - [ ] Product-photo reader diagnosis (1 Nov 08:13): published /api/gemma-read logs show 503 not_configured; app secret listing/runtime lacks both Google reader key names. Photo upload triggers local OCR; cloud consent triggers Google; results are browser suggestions until explicit save, quantity remains staff-entered. Prominent draft failure alert added; real Google success/Shop 33 readback blocked on securely connecting existing Google key to app runtime and external authenticated verification. No stock writes or publication.
 
 - [x] Focused patient Google/ChatGPT external shortcuts beneath unified search, paired EN/TE explanation, unchanged search/upload/pilot; 312 library tests pass, automatic build/typecheck OK, synthetic EN390/TE360 browser checks pass for exact new-tab destinations/no opener/no query forwarding and no overflow. No real authenticated/private-data verification or publication.
