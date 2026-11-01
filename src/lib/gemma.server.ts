@@ -58,6 +58,38 @@ export async function userClient(request: Request) {
   return { supabase, userId: data.user.id };
 }
 
+/** Fallback when this app has no Google key: use the Supabase `ocr-read` function, which reads
+ *  GEMINI_API_KEY from Supabase secrets. Same caller token, so the same photo-access rules apply there. */
+export async function readViaSupabase(request: Request, kind: "product" | "purchase", paths: string[]): Promise<Record<string, unknown>> {
+  const { url, key: pk } = resolveReaderAuthConfig(
+    { url: process.env["SUPABASE_URL"], key: process.env["SUPABASE_PUBLISHABLE_KEY"] },
+    { url: import.meta.env['VITE_SUPABASE_URL'], key: import.meta.env['VITE_SUPABASE_PUBLISHABLE_KEY'] },
+  );
+  const auth = request.headers.get("authorization") ?? "";
+  if (!url || !pk || !auth.startsWith("Bearer ")) throw new GemmaError("unauthorized");
+  let res: Response;
+  try {
+    res = await fetch(`${url}/functions/v1/ocr-read`, {
+      method: "POST",
+      headers: { "content-type": "application/json", authorization: auth, apikey: pk },
+      body: JSON.stringify({ kind, paths }),
+      signal: AbortSignal.timeout(GEMMA_TIMEOUT_MS),
+    });
+  } catch (e) {
+    throw new GemmaError(e instanceof Error && (e.name === "TimeoutError" || e.name === "AbortError") ? "timeout" : "provider_error");
+  }
+  if (res.status === 503) throw new GemmaError("not_configured");
+  if (res.status === 429) throw new GemmaError("quota");
+  if (res.status === 401) throw new GemmaError("unauthorized");
+  if (res.status === 403 || res.status === 404) throw new GemmaError("forbidden");
+  if (!res.ok) { console.error("[gemma] supabase reader status", res.status); throw new GemmaError("provider_error"); }
+  let body: unknown;
+  try { body = await res.json(); } catch { throw new GemmaError("bad_response"); }
+  const fields = (body as { fields?: unknown })?.fields;
+  if (!fields || typeof fields !== "object") throw new GemmaError("bad_response");
+  return fields as Record<string, unknown>;
+}
+
 export function gemmaFail(e: unknown): Response {
   const code = e instanceof GemmaError ? e.code : "provider_error";
   if (!(e instanceof GemmaError)) console.error("[gemma] unexpected", e instanceof Error ? e.message : "error");
