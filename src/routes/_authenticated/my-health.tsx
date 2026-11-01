@@ -36,19 +36,20 @@ const today = () => new Date().toISOString().slice(0, 10);
 
 function HealthPage() {
   const { t } = useLang();
+  const [moreOpen, setMoreOpen] = useState(false);
   const { session, ready } = useSession();
   return (
     <SiteShell>
       <div className="mx-auto max-w-2xl space-y-6 px-4 py-6">
         <h1 className="text-3xl font-bold text-primary">{t(mUi.myHealth)}</h1>
         <PatientSearch />
-        {!ready ? <Loading /> : session ? <div key={session.user.id} className="space-y-6"><PatientVault userId={session.user.id} compact /><details className="border-t pt-2"><summary className="min-h-12 cursor-pointer py-3 font-semibold text-primary">{t(patientHomeUi.more)}</summary><div className="space-y-4 py-3">
+        {!ready ? <Loading /> : session ? <div key={session.user.id} className="space-y-6"><PatientVault userId={session.user.id} compact /><details className="border-t pt-2" onToggle={e => setMoreOpen(e.currentTarget.open)}><summary className="min-h-12 cursor-pointer py-3 font-semibold text-primary">{t(patientHomeUi.more)}</summary>{moreOpen && <div className="space-y-4 py-3">
           <Link to="/my-shops" className="flex min-h-12 items-center font-semibold text-primary underline">{t(psUi.myShops)} →</Link>
           <Link to="/my-medicines" className="flex min-h-12 items-center font-semibold text-primary underline">{t(mcUi.open)} →</Link>
           <PatientCommunication userId={session.user.id} />
           <PickupAlerts />
           <details className="border-t pt-2"><summary className="min-h-12 cursor-pointer py-3 font-semibold text-primary">{t(mUi.refills)}</summary><Refills /></details>
-        </div></details></div> : <LoadFailed onRetry={() => window.location.reload()} />}
+        </div>}</details></div> : <LoadFailed onRetry={() => window.location.reload()} />}
       </div>
     </SiteShell>
   );

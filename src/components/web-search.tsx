@@ -108,7 +108,6 @@ export function WebSearch({ patient = false, onSearch }: { patient?: boolean; on
           </button>
         ))}
       </div>
-      </>}
       <div className="flex gap-2 overflow-x-auto pb-1" role="group" aria-label={t(wsUi.label)}>
         {VERTICALS.map((v) => (
           <button key={v.id} type="button" aria-pressed={vertical === v.id} onClick={() => setVertical(v.id)}
@@ -117,6 +116,7 @@ export function WebSearch({ patient = false, onSearch }: { patient?: boolean; on
           </button>
         ))}
       </div>
+      </>}
       {listening && <p role="status" className="text-sm font-semibold text-accent">🎙️ {t(wsUi.listening)}</p>}
       {msg && <p role="alert" className="text-sm font-semibold">{t(msg)}</p>}
       {!patient && <p className="text-xs opacity-80">{t(wsUi.note)}</p>}

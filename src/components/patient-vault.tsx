@@ -66,7 +66,7 @@ export function PatientVault({ userId, compact = false }: { userId: string; comp
     setSelected(file); void start(file, consentRef.current);
   }
   return <section className="space-y-4" aria-labelledby="vault-title">
-    {compact ? <h2 id="vault-title"><Button aria-expanded={uploadOpen} onClick={() => setUploadOpen(!uploadOpen)} className="h-auto min-h-16 w-full whitespace-normal px-3 py-3 text-lg font-bold"><FileText />{t(patientHomeUi.upload)}</Button></h2> : <h2 id="vault-title" className="text-2xl font-bold text-primary">{t(mUi.vault)}</h2>}
+    {compact ? <h2 id="vault-title"><Button aria-expanded={uploadOpen} disabled={!!stage} onClick={() => setUploadOpen(!uploadOpen)} className="h-auto min-h-16 w-full whitespace-normal px-3 py-3 text-lg font-bold"><FileText />{t(patientHomeUi.upload)}</Button></h2> : <h2 id="vault-title" className="text-2xl font-bold text-primary">{t(mUi.vault)}</h2>}
     <div hidden={!uploadOpen} className="space-y-4">
     <div className="grid grid-cols-2 gap-2" role="group" aria-label={t(mUi.kind)}>
       {(["prescription", "report"] as const).map(value => <Button key={value} variant={kind === value ? "default" : "outline"} aria-pressed={kind === value} disabled={!!stage || !!selected} onClick={() => setKind(value)} className="h-auto min-h-16 whitespace-normal px-2 py-3 text-lg font-bold"><FileText />{t(value === "report" ? mUi.report : mUi.prescription)}</Button>)}
