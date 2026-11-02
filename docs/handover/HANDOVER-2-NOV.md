@@ -21,12 +21,12 @@ Paste this whole file as the first message in the new Claude account, then say "
 - Typecheck OK, 320/320 tests pass (`bun test src/lib`), build OK.
 - Branch `claude/non-lovable-fixes` (pushed, not merged):
   - Hook-rule fix on /about, /contact, /terms.
-  - `supabase/migrations/20261102010000_fk_covering_indexes.sql` — 36 indexes, additive, **not applied to live DB** (waiting for owner "apply").
+  - `supabase/migrations/20261102010000_fk_covering_indexes.sql` — 36 indexes, additive, applied to live DB 2 Nov.
   - Full fix list: `docs/handover/NON-LOVABLE-FIXES.md`.
 
 ## Next jobs, in order
 1. DONE 2 Nov: index migration applied; anon revoked on am_directory_editor.
 2. Owner 2-minute tasks: enable Supabase leaked-password protection; save Google key (GEMMA_API_KEY) where the app runtime reads it (photo reader blocked).
-3. Codex items (NON-LOVABLE-FIXES.md #5–10): revoke anon on `am_directory_editor`; review 62 SECURITY DEFINER functions + SQL tests for money/stock functions; `(select auth.uid())` in 26 RLS policies; drop duplicate bills index; confirm 17 no-policy tables; one separate `eslint --fix` commit.
+3. Codex items (NON-LOVABLE-FIXES.md #6–10): review 62 SECURITY DEFINER functions + SQL tests for money/stock functions; `(select auth.uid())` in 26 RLS policies; drop duplicate bills index; confirm 17 no-policy tables; one separate `eslint --fix` commit.
 4. Plan hosting the app on the Hostinger VPS instead of Lovable hosting (build is TanStack Start/nitro; `vite build` works). Ask before deploying.
 5. Roadmap feature work after that: chemist capture split flows; distributor Excel import (needs sample file); GST bill generation (needs GST rules); phone OTP (needs SMS provider).

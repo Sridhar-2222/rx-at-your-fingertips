@@ -3,7 +3,7 @@
 Checked: typecheck, 320 tests, build, lint, live Supabase security and performance advisors.
 Result: typecheck OK, 320/320 tests pass, build OK. Issues below.
 
-## Done on branch `claude/non-lovable-fixes` (not merged, not applied to live DB)
+## Done on branch `claude/non-lovable-fixes` (not merged; DB items applied 2 Nov)
 1. **Broken React hook rule** in /about, /contact, /terms — page components were unnamed, so React's hook rule failed. Named them (AboutPage, ContactPage, TermsPage). No visible change.
 2. **36 missing database indexes** on foreign keys (orders, order_items, bills, stock, returns, payments…). Migration written: `supabase/migrations/20261102010000_fk_covering_indexes.sql`. Additive only. Applied to live project 2 Nov (owner OK).
 
