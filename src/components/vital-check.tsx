@@ -52,11 +52,13 @@ function VitalPanel({userId}: {userId:string}) {
    cleanup.current=finish;
    const tick=()=>{
     if(ticket!==generation.current||!active.current)return;
+    try {
     const now=performance.now(),elapsed=now-start;setSeconds(Math.max(0,Math.ceil((30000-elapsed)/1000)));
     ctx.drawImage(v,0,0,32,32);const data=ctx.getImageData(0,0,32,32).data;let red=0;for(let i=0;i<data.length;i+=4)red+=data[i]!;
     samples.push({t:now,red:red/1024});
     if(elapsed>=30000){const value=estimatePulse(samples);finish();cleanup.current=()=>{};setMode(null);setBusy(false);if(value===null)setMessage(t(ui.poor));else setCandidate({id:crypto.randomUUID(),reading:{metric:'pulse',value,method:'estimated',source:'camera',unit:'bpm',observed_at:new Date().toISOString()}});return;}
     frame=requestAnimationFrame(tick);
+    } catch { finish(); cleanup.current=()=>{}; setMode(null); setBusy(false); setMessage(t(ui.poor)); }
    };frame=requestAnimationFrame(tick);
   }catch{stream?.getTracks().forEach(x=>x.stop());if(active.current&&ticket===generation.current){stop();setMessage(t(ui.poor));}}
  }
