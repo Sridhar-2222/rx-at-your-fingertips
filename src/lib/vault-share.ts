@@ -46,6 +46,15 @@ export const vsUi = {
   nothing: { en: "Nothing shared right now.", te: "ప్రస్తుతం ఏమీ పంచుకోలేదు." },
 } satisfies Record<string, T>;
 
+/** A share may target only an explicitly selected active business. */
+export function selectedShareRecipient(selected: string, activeBusinessIds: readonly string[]): string {
+  return selected && activeBusinessIds.includes(selected) ? selected : "";
+}
+
+export function canShareRecord(recipient: string, consent: boolean): boolean {
+  return recipient.length > 0 && consent;
+}
+
 export const SHARE_DAYS = [1, 3, 7] as const;
 export type ShareDays = (typeof SHARE_DAYS)[number];
 export const daysLabel: Record<ShareDays, T> = { 1: vsUi.days1, 3: vsUi.days3, 7: vsUi.days7 };
