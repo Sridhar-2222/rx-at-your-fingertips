@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { daysLabel, SHARE_DAYS, timeLeft, timeLeftText, vsUi } from "./vault-share";
+import { canShareRecord, selectedShareRecipient, daysLabel, SHARE_DAYS, timeLeft, timeLeftText, vsUi } from "./vault-share";
 
 test("every text has English and Telugu with the same placeholders", () => {
   for (const [k, v] of Object.entries(vsUi)) {
@@ -21,4 +21,15 @@ test("time left picks a readable unit and ends at expiry", () => {
   const en = (s: { en: string }) => s.en;
   expect(timeLeftText("2026-10-29T12:30:00Z", now, en)).toBe("ends in 2 h");
   expect(timeLeftText("2026-10-29T09:00:00Z", now, en)).toBeNull();
+});
+
+
+test("sharing requires an explicitly selected active recipient and consent", () => {
+  const active = ["shop-a", "shop-b"];
+  expect(selectedShareRecipient("", active)).toBe("");
+  expect(selectedShareRecipient("old-shop", active)).toBe("");
+  expect(selectedShareRecipient("shop-b", active)).toBe("shop-b");
+  expect(canShareRecord("", true)).toBe(false);
+  expect(canShareRecord("shop-b", false)).toBe(false);
+  expect(canShareRecord("shop-b", true)).toBe(true);
 });
