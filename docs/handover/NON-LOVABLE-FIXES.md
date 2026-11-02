@@ -12,7 +12,7 @@ Result: typecheck OK, 320/320 tests pass, build OK. Issues below.
 4. **Product-photo reader key**: save the Google key (GEMMA_API_KEY) in Lovable app Secrets — still the blocker from 1 Nov.
 
 ## To do — Codex (security / integration)
-5. DONE 2 Nov: am_directory_editor() no longer callable signed-out. (preview_join_code is likely meant to be public for the join screen — confirm, then leave.)
+5. am_directory_editor() MUST stay callable signed-out: the public labs/emergency directory read rule uses it. (Revoked and restored 2 Nov — do not revoke again.) preview_join_code is also public by design.
 6. **62 SECURITY DEFINER functions callable by signed-in users** — review each checks the caller's business membership inside the function; add a SQL test per money/stock function (record_payment, record_bill*, submit_order, respond_order, receive_order, decide_return, set_order_item_rates, import_distributor_stock).
 7. **26 RLS policies re-check auth.uid() per row** (profiles, prescriptions, patient_records, care_profiles, edu_videos, shop_stock_entries, stock_checks, shortage_items, chemist_capture_drafts, patient_shop_links, patient_preorders/_items, patient_medicines) → wrap as `(select auth.uid())`. Same rules, faster at 100–500 chemists.
 8. **Duplicate index on bills** (bills_one_per_order = bills_order_id_key) → drop one.

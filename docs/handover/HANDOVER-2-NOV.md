@@ -25,8 +25,11 @@ Paste this whole file as the first message in the new Claude account, then say "
   - Full fix list: `docs/handover/NON-LOVABLE-FIXES.md`.
 
 ## Next jobs, in order
-1. DONE 2 Nov: index migration applied; anon revoked on am_directory_editor.
+1. DONE 2 Nov: index migration applied; am_directory_editor anon access revoked then RESTORED (public directory needs it — never revoke).
 2. Owner 2-minute tasks: enable Supabase leaked-password protection; save Google key (GEMMA_API_KEY) where the app runtime reads it (photo reader blocked).
 3. Codex items (NON-LOVABLE-FIXES.md #6–10): review 62 SECURITY DEFINER functions + SQL tests for money/stock functions; `(select auth.uid())` in 26 RLS policies; drop duplicate bills index; confirm 17 no-policy tables; one separate `eslint --fix` commit.
 4. Plan hosting the app on the Hostinger VPS instead of Lovable hosting (build is TanStack Start/nitro; `vite build` works). Ask before deploying.
 5. Roadmap feature work after that: chemist capture split flows; distributor Excel import (needs sample file); GST bill generation (needs GST rules); phone OTP (needs SMS provider).
+
+## Added 2 Nov (later)
+- Branch `claude/chemist-patient-vault`: chemist Patient vault page `/shop-vault` + database migration `20261102020000_shop_patient_vault.sql` (NOT applied to live DB yet — needs owner "apply"). Vault tiles on chemist and patient homes. Distributor/doctor vault: waiting for owner to say what they should store.

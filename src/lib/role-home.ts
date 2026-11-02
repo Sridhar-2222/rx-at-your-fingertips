@@ -22,13 +22,24 @@ export type TaskPath =
   | "/patient-orders"
   | "/rx-reading"
   | "/my-shops"
-  | "/my-medicines";
+  | "/my-medicines"
+  | "/shop-vault";
 
 export type Task = { to: TaskPath; title: T; hint: T };
 
 const task = (to: TaskPath, title: T, hint: T): Task => ({ to, title, hint });
 
 const T_ = {
+  shopVault: task(
+    "/shop-vault",
+    p("Patient vault", "రోగుల వాల్ట్"),
+    p("Store and open your patients' files", "మీ రోగుల ఫైళ్ళు భద్రపరచి తెరవండి"),
+  ),
+  myVault: task(
+    "/my-health",
+    p("My vault", "నా వాల్ట్"),
+    p("Your prescriptions and reports in one safe place", "మీ ప్రిస్క్రిప్షన్లు, రిపోర్టులు ఒకే సురక్షిత చోట"),
+  ),
   patientOrders: task(
     "/patient-orders",
     p("Patient pre-orders", "రోగుల ప్రీ-ఆర్డర్లు"),
@@ -178,11 +189,11 @@ const T_ = {
 export type HomeKind = "chemist" | "distributor" | "hospital" | "clinic" | "patient";
 
 const TASKS: Record<HomeKind, Task[]> = {
-  chemist: [T_.stock, T_.purchaseBill, T_.salesBill, T_.records, T_.review, T_.moves, T_.short, T_.ordersChem, T_.patientOrders, T_.rx, T_.learn],
+  chemist: [T_.shopVault, T_.stock, T_.purchaseBill, T_.salesBill, T_.records, T_.review, T_.moves, T_.short, T_.ordersChem, T_.patientOrders, T_.rx, T_.learn],
   distributor: [T_.ordersDist, T_.import, T_.learn],
   hospital: [T_.hospProfile, T_.dir, T_.learn],
   clinic: [T_.docProfile, T_.dir, T_.learn],
-  patient: [T_.health, T_.myShops, T_.medCard, T_.docFind, T_.dir, T_.learn],
+  patient: [T_.myVault, T_.health, T_.myShops, T_.medCard, T_.docFind, T_.dir, T_.learn],
 };
 
 export function homeKind(kind: string | null | undefined): HomeKind | null {

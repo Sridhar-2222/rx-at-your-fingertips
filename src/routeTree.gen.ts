@@ -33,6 +33,7 @@ import { Route as AuthenticatedRxReadingRouteImport } from './routes/_authentica
 import { Route as AuthenticatedSalesBillRouteImport } from './routes/_authenticated/sales-bill'
 import { Route as AuthenticatedShopPosterRouteImport } from './routes/_authenticated/shop-poster'
 import { Route as AuthenticatedShopStockRouteImport } from './routes/_authenticated/shop-stock'
+import { Route as AuthenticatedShopVaultRouteImport } from './routes/_authenticated/shop-vault'
 import { Route as AuthenticatedShortagesRouteImport } from './routes/_authenticated/shortages'
 import { Route as AuthenticatedStockImportRouteImport } from './routes/_authenticated/stock-import'
 import { Route as AuthenticatedStockMovesRouteImport } from './routes/_authenticated/stock-moves'
@@ -175,6 +176,11 @@ const AuthenticatedShopStockRoute = AuthenticatedShopStockRouteImport.update({
   path: '/shop-stock',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedShopVaultRoute = AuthenticatedShopVaultRouteImport.update({
+  id: '/shop-vault',
+  path: '/shop-vault',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedShortagesRoute = AuthenticatedShortagesRouteImport.update({
   id: '/shortages',
   path: '/shortages',
@@ -294,6 +300,7 @@ export interface FileRoutesByFullPath {
   '/sales-bill': typeof AuthenticatedSalesBillRoute
   '/shop-poster': typeof AuthenticatedShopPosterRoute
   '/shop-stock': typeof AuthenticatedShopStockRoute
+  '/shop-vault': typeof AuthenticatedShopVaultRoute
   '/shortages': typeof AuthenticatedShortagesRoute
   '/stock-import': typeof AuthenticatedStockImportRoute
   '/stock-moves': typeof AuthenticatedStockMovesRoute
@@ -337,6 +344,7 @@ export interface FileRoutesByTo {
   '/sales-bill': typeof AuthenticatedSalesBillRoute
   '/shop-poster': typeof AuthenticatedShopPosterRoute
   '/shop-stock': typeof AuthenticatedShopStockRoute
+  '/shop-vault': typeof AuthenticatedShopVaultRoute
   '/shortages': typeof AuthenticatedShortagesRoute
   '/stock-import': typeof AuthenticatedStockImportRoute
   '/stock-moves': typeof AuthenticatedStockMovesRoute
@@ -382,6 +390,7 @@ export interface FileRoutesById {
   '/_authenticated/sales-bill': typeof AuthenticatedSalesBillRoute
   '/_authenticated/shop-poster': typeof AuthenticatedShopPosterRoute
   '/_authenticated/shop-stock': typeof AuthenticatedShopStockRoute
+  '/_authenticated/shop-vault': typeof AuthenticatedShopVaultRoute
   '/_authenticated/shortages': typeof AuthenticatedShortagesRoute
   '/_authenticated/stock-import': typeof AuthenticatedStockImportRoute
   '/_authenticated/stock-moves': typeof AuthenticatedStockMovesRoute
@@ -427,6 +436,7 @@ export interface FileRouteTypes {
     | '/sales-bill'
     | '/shop-poster'
     | '/shop-stock'
+    | '/shop-vault'
     | '/shortages'
     | '/stock-import'
     | '/stock-moves'
@@ -470,6 +480,7 @@ export interface FileRouteTypes {
     | '/sales-bill'
     | '/shop-poster'
     | '/shop-stock'
+    | '/shop-vault'
     | '/shortages'
     | '/stock-import'
     | '/stock-moves'
@@ -514,6 +525,7 @@ export interface FileRouteTypes {
     | '/_authenticated/sales-bill'
     | '/_authenticated/shop-poster'
     | '/_authenticated/shop-stock'
+    | '/_authenticated/shop-vault'
     | '/_authenticated/shortages'
     | '/_authenticated/stock-import'
     | '/_authenticated/stock-moves'
@@ -730,6 +742,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedShopStockRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/shop-vault': {
+      id: '/_authenticated/shop-vault'
+      path: '/shop-vault'
+      fullPath: '/shop-vault'
+      preLoaderRoute: typeof AuthenticatedShopVaultRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/shortages': {
       id: '/_authenticated/shortages'
       path: '/shortages'
@@ -872,6 +891,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedSalesBillRoute: typeof AuthenticatedSalesBillRoute
   AuthenticatedShopPosterRoute: typeof AuthenticatedShopPosterRoute
   AuthenticatedShopStockRoute: typeof AuthenticatedShopStockRoute
+  AuthenticatedShopVaultRoute: typeof AuthenticatedShopVaultRoute
   AuthenticatedShortagesRoute: typeof AuthenticatedShortagesRoute
   AuthenticatedStockImportRoute: typeof AuthenticatedStockImportRoute
   AuthenticatedStockMovesRoute: typeof AuthenticatedStockMovesRoute
@@ -894,6 +914,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedSalesBillRoute: AuthenticatedSalesBillRoute,
   AuthenticatedShopPosterRoute: AuthenticatedShopPosterRoute,
   AuthenticatedShopStockRoute: AuthenticatedShopStockRoute,
+  AuthenticatedShopVaultRoute: AuthenticatedShopVaultRoute,
   AuthenticatedShortagesRoute: AuthenticatedShortagesRoute,
   AuthenticatedStockImportRoute: AuthenticatedStockImportRoute,
   AuthenticatedStockMovesRoute: AuthenticatedStockMovesRoute,

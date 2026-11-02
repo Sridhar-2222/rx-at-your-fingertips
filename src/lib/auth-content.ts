@@ -132,7 +132,7 @@ export function roleText(role: string): L {
 }
 
 /** Only private in-app pages may be a post-sign-in destination (no external or arbitrary URLs). */
-export const PRIVATE_PATHS = ["/pharmacy", "/shop-stock", "/orders", "/welcome", "/shortages", "/stock-import", "/my-health", "/learn", "/stock-moves", "/doctors", "/my-shops", "/patient-orders", "/directory-admin", "/my-medicines", "/rx-reading", "/stock-review", "/purchase-invoice", "/sales-bill", "/stock-records"] as const;
+export const PRIVATE_PATHS = ["/pharmacy", "/shop-stock", "/orders", "/welcome", "/shortages", "/stock-import", "/my-health", "/learn", "/stock-moves", "/doctors", "/my-shops", "/patient-orders", "/directory-admin", "/my-medicines", "/rx-reading", "/stock-review", "/purchase-invoice", "/sales-bill", "/stock-records", "/shop-vault"] as const;
 export type PrivatePath = (typeof PRIVATE_PATHS)[number];
 /** Device-bound pilot access stays unavailable unless staging opts in explicitly. */
 export function pilotDeviceAccessEnabled(value: unknown): boolean { return value === "enabled"; }
@@ -140,7 +140,7 @@ export type PilotRole = "chemist" | "distributor" | "patient" | "hospital" | "do
 /** Which kind of TEST account a private page needs, so the phone can open it directly. null = ask (one tap). */
 export function roleForPath(path: string | undefined): PilotRole | null {
   const p = (path ?? "").split("?")[0];
-  if (["/shop-stock", "/purchase-invoice", "/sales-bill", "/stock-records", "/stock-moves", "/shortages", "/stock-review", "/patient-orders", "/rx-reading", "/shop-poster"].includes(p!)) return "chemist";
+  if (["/shop-stock", "/purchase-invoice", "/sales-bill", "/stock-records", "/stock-moves", "/shortages", "/stock-review", "/patient-orders", "/rx-reading", "/shop-poster", "/shop-vault"].includes(p!)) return "chemist";
   if (p === "/stock-import") return "distributor";
   if (["/my-health", "/my-medicines", "/my-shops"].includes(p!)) return "patient";
   if (p === "/directory-admin") return "hospital";

@@ -1156,6 +1156,39 @@ export type Database = {
           },
         ]
       }
+      shop_patient_files: {
+        Row: {
+          business_id: string
+          created_at: string
+          created_by: string
+          file_path: string
+          id: string
+          kind: string
+          patient_id: string
+          title: string
+        }
+        Insert: {
+          business_id: string
+          created_at?: string
+          created_by: string
+          file_path: string
+          id?: string
+          kind?: string
+          patient_id: string
+          title: string
+        }
+        Update: {
+          business_id?: string
+          created_at?: string
+          created_by?: string
+          file_path?: string
+          id?: string
+          kind?: string
+          patient_id?: string
+          title?: string
+        }
+        Relationships: []
+      }
       patient_record_shares: {
         Row: {
           business_id: string
@@ -2355,6 +2388,35 @@ export type Database = {
           updated_at: string
         }[]
       }
+      list_shop_patients: {
+        Args: { p_business: string }
+        Returns: {
+          file_count: number
+          joined_at: string
+          patient_id: string
+          patient_name: string
+          patient_phone: string | null
+          shared_count: number
+          status: string
+        }[]
+      }
+      add_shop_patient_file: {
+        Args: { p_business: string; p_file_path: string; p_kind: string; p_patient: string; p_title: string }
+        Returns: string
+      }
+      delete_shop_patient_file: { Args: { p_id: string }; Returns: string }
+      list_my_shop_files: {
+        Args: never
+        Returns: {
+          created_at: string
+          file_path: string
+          id: string
+          kind: string
+          shop_name: string
+          title: string
+        }[]
+      }
+      shop_patient_upload_ok: { Args: { p_business: string; p_patient: string }; Returns: boolean }
       list_my_record_shares: {
         Args: never
         Returns: {
