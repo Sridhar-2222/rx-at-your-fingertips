@@ -1,0 +1,40 @@
+# Runs on every push and pull request: app tests, type check, production build,
+# and the database access tests on a throwaway Postgres (no real project access).
+name: Checks
+on:
+  push:
+    branches: [main, "claude/**", "codex/**"]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  app:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - name: Library tests
+        run: bun test src/lib
+      - name: Type check
+        run: bunx tsc --noEmit
+      - name: Production build
+        run: bun run build
+  database:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Migrations + SQL access tests
+        env:
+          PGURL: postgres://postgres@localhost:5432/postgres
+        run: bash scripts/local-db-test.sh
