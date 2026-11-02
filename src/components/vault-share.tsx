@@ -115,6 +115,7 @@ function SharePanel({ recordId, onDone }: { recordId: string; onDone: () => void
     mutationFn: async () => {
       // Re-check at save time: the shop may have left or been removed since this panel opened.
       const fresh = await shops.refetch();
+      if (fresh.error) throw fresh.error;
       const req = shareRequest({ recipient: biz, shops: fresh.data ?? [], days, consentFor });
       if (!req) {
         setNotEligible(true);
@@ -146,6 +147,7 @@ function SharePanel({ recordId, onDone }: { recordId: string; onDone: () => void
           <label className="block font-semibold">
             {t(vsUi.shop)}
             <select
+              disabled={share.isPending}
               value={biz}
               onChange={(e) => {
                 setBiz(e.target.value);
@@ -176,6 +178,7 @@ function SharePanel({ recordId, onDone }: { recordId: string; onDone: () => void
                     type="radio"
                     name={`days-${recordId}`}
                     checked={days === d}
+                    disabled={share.isPending}
                     onChange={() => {
                       setDays(d);
                       setConsentFor(null);
@@ -191,7 +194,7 @@ function SharePanel({ recordId, onDone }: { recordId: string; onDone: () => void
             <input
               type="checkbox"
               checked={consent}
-              disabled={!biz}
+              disabled={!biz || share.isPending}
               onChange={(e) => setConsentFor(e.target.checked ? consentKey(biz, days) : null)}
               className="mt-1 h-5 w-5 shrink-0"
             />

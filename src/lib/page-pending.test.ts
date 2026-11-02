@@ -7,6 +7,7 @@ import {
   pendingRoles,
   pendingSource,
 } from "./page-pending";
+import { pageRemedies, remedyUi } from "./page-remediation";
 import { pendingItems, pendingUi } from "./page-pending-content";
 
 test("each task has its own pending list; completed downloads are not labelled unbuilt", () => {
@@ -44,6 +45,8 @@ test("private route parameters and query strings never enter status or source li
 test("all labels are bilingual and each pending list has valid unique items", () => {
   for (const label of [
     ...Object.values(pendingUi),
+    ...Object.values(remedyUi),
+    ...Object.values(pageRemedies).flatMap(({problem,diagnosis,solution,next})=>[problem,diagnosis,solution,next]),
     ...Object.values(pendingItems).map((i) => i.text),
   ]) {
     expect(label.en.trim().length).toBeGreaterThan(0);
@@ -57,3 +60,4 @@ test("all labels are bilingual and each pending list has valid unique items", ()
   expect(shell.split("<PagePending />").length - 1).toBe(1);
   expect(shell.indexOf("<PagePending />")).toBeGreaterThan(shell.indexOf("</main>"));
 });
+

@@ -24,23 +24,6 @@ export function directoryQuery(query: string): string {
   return query.trim().replace(/\b(?:hospital[s]?|emergency|service[s]?|ambulance|blood bank|find|search|for)\b|ఆసుపత్రులు|ఆసుపత్రి|అత్యవసర సేవ|అత్యవసరం|అంబులెన్స్|వెతకండి/gi, " ").replace(/\s+/g, " ").trim().slice(0, 200);
 }
 
-/**
- * Outside medicine web search gets only medicine name / strength words (#61): emails, long digit runs
- * (phone, Aadhaar, record numbers) and personal words are dropped, and the length is capped.
- */
-export function medicineOnlyQuery(query: string): string {
-  return query
-    .replace(/\S+@\S+/g, " ")
-    .replace(/\+?\d[\d\s-]{4,}\d/g, " ")
-    .replace(/\b(?:my|me|i|am|for|patient|name|age|aged|years?|old|mr|mrs|ms|dr|son|wife|husband|mother|father|phone|mobile|address)\b|నా|నేను|పేరు|వయస్సు|రోగి|ఫోన్/gi, " ")
-    .replace(/[^\p{L}\p{N}\s.%/+-]/gu, " ")
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 8)
-    .join(" ")
-    .slice(0, 80);
-}
-
 /** Patient accounts have one home; staff workspace entry remains unchanged. */
 export function usesPatientHome(accountType: string | null | undefined, memberships: number, skipped: boolean): boolean {
   return accountType === "patient" || (!accountType && memberships === 0 && skipped);

@@ -1,3 +1,4 @@
+import { RoleFeatureTools } from '@/components/role-feature-tools';
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, Lock } from "lucide-react";
 import { SiteShell, SoonBadge } from "@/components/site-shell";
@@ -41,6 +42,7 @@ function RolePage() {
         </div>
       </section>
       <section className="mx-auto max-w-3xl px-4 py-8">
+        <RoleFeatureTools role={role} />
         <h2 className="text-xl font-bold text-primary">{t(ui.roleFeatures)}</h2>
         {!r.features.some((f) => f.to) && <p className="mt-2 rounded-xl border-l-4 border-accent bg-muted p-3 text-sm">{t(ui.noDirectory)}</p>}
         <ul className="mt-4 space-y-3">

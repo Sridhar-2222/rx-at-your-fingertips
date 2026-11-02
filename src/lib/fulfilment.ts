@@ -53,7 +53,7 @@ export const NEW_ROW = "new";
  */
 export function receiveTarget(choice: string | undefined, matches: { id: string }[]): string | null | undefined {
   if (choice === NEW_ROW) return null;
-  if (choice && matches.some((m) => m.id === choice)) return choice;
+  if (choice) return matches.some((m) => m.id === choice) ? choice : undefined;
   return matches.length ? undefined : null;
 }
 
@@ -124,4 +124,3 @@ export const fuUi = {
     te: "సేవ్ కాలేదు. కనెక్షన్ చూసి మళ్ళీ ప్రయత్నించండి.",
   },
 } satisfies Record<string, T>;
-

@@ -283,6 +283,7 @@ export function ReceiveOrder({
   );
   const m = useMutation({
     mutationFn: async () => {
+      if (!valid || stock.isPending || stock.isError) throw new Error("bad_items");
       const { error } = await supabase.rpc("receive_order", {
         p_order: order,
         p_note: (note.trim() || null) as string,
@@ -298,6 +299,8 @@ export function ReceiveOrder({
       qc.invalidateQueries({ queryKey: ["orders", biz] });
       qc.invalidateQueries({ queryKey: ["stock-for-receive", biz] });
       qc.invalidateQueries({ queryKey: ["capture-stock", biz] });
+      qc.invalidateQueries({ queryKey: ["shop-stock", biz] });
+      qc.invalidateQueries({ queryKey: ["date-report", biz] });
     },
     onError: (e) => setErr(errMsg(t, e, fuUi.saveFailed)),
   });
@@ -417,4 +420,3 @@ export function ReceivedInfo({ at, distributorView }: { at: string; distributorV
     </p>
   );
 }
-
