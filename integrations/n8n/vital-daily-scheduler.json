@@ -1,0 +1,12 @@
+{
+ "name":"Fingertip Vital Check — daily scheduler (configure before activation)",
+ "active":false,
+ "settings":{"timezone":"Asia/Kolkata"},
+ "nodes":[
+  {"id":"daily","name":"Every morning","type":"n8n-nodes-base.scheduleTrigger","typeVersion":1.2,"position":[0,0],"parameters":{"rule":{"interval":[{"field":"cronExpression","expression":"0 7 * * *"}]}}},
+  {"id":"send","name":"Deliver next batch","type":"n8n-nodes-base.httpRequest","typeVersion":4.2,"position":[240,0],"parameters":{"method":"POST","url":"https://rx-fingertip.lovable.app/api/vital-daily","authentication":"genericCredentialType","genericAuthType":"httpHeaderAuth","sendBody":true,"specifyBody":"json","jsonBody":"={{ JSON.stringify($json.nextCursor ? {after:$json.nextCursor} : {}) }}","options":{"timeout":300000}}},
+  {"id":"more","name":"More patients?","type":"n8n-nodes-base.if","typeVersion":2.2,"position":[480,0],"parameters":{"conditions":{"options":{"caseSensitive":true,"typeValidation":"strict","version":2},"conditions":[{"id":"cursor","leftValue":"={{ $json.nextCursor || '' }}","rightValue":"","operator":{"type":"string","operation":"notEmpty","singleValue":true}}],"combinator":"and"},"options":{}}}
+ ],
+ "connections":{"Every morning":{"main":[[{"node":"Deliver next batch","type":"main","index":0}]]},"Deliver next batch":{"main":[[{"node":"More patients?","type":"main","index":0}]]},"More patients?":{"main":[[{"node":"Deliver next batch","type":"main","index":0}],[]]}},
+ "pinData":{},"tags":[]
+}

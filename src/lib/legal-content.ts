@@ -31,6 +31,8 @@ export const legalUi = {
   ),
   collectTitle: p("What we collect", "మేము ఏమి సేకరిస్తాము"),
   collect: [
+    p("Vital Check is optional: with your consent we save step counts, experimental pulse/breathing estimates and manually entered thermometer readings with their source and time. Camera frames stay on your phone. Health Connect/HealthKit access needs native support and permission. Readings are private to your account. Workflow export and WhatsApp reminders each need separate opt-in; messages contain no health values. Stop collection, download daily reports or delete readings in Vital Check. Delete exported Google Sheets/n8n copies separately.",
+    "ఆరోగ్య తనిఖీ ఐచ్ఛికం: మీ అంగీకారంతో అడుగులు, ప్రయోగాత్మక నాడి/శ్వాస అంచనాలు, చేతితో నమోదు చేసిన థర్మామీటర్ వివరాలను మూలం, సమయంతో భద్రపరుస్తాము. కెమెరా చిత్రాలు ఫోన్‌లోనే ఉంటాయి. Health Connect/HealthKit కోసం అనుకూల యాప్, అనుమతి అవసరం. వివరాలు మీ ఖాతాకే పరిమితం. బయటి ప్రవాహానికి, WhatsApp కు వేర్వేరు అంగీకారం అవసరం; సందేశాల్లో ఆరోగ్య సంఖ్యలు ఉండవు. ఆరోగ్య తనిఖీలో ఆపవచ్చు, నివేదిక పొందవచ్చు, వివరాలు తొలగించవచ్చు. Google Sheets/n8n కాపీలను విడిగా తొలగించాలి."),
     p(
       "Account: your email, password (stored encrypted by our sign-in provider), name, phone and account type.",
       "ఖాతా: మీ ఈమెయిల్, పాస్‌వర్డ్ (సైన్-ఇన్ సేవ ఎన్‌క్రిప్ట్ చేసి ఉంచుతుంది), పేరు, ఫోన్, ఖాతా రకం.",
@@ -112,3 +114,4 @@ export const legalUi = {
   ),
   profileDelete: p("Delete my account", "నా ఖాతా తొలగించు"),
 };
+
