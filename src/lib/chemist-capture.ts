@@ -35,7 +35,7 @@ export const draftUi={
 };
 export const captureUi={
  photos:p('Photos','ఫోటోలు'), review:p('Photo review','ఫోటో సమీక్ష'), details:p('Details','వివరాలు'), history:p('Saved drafts & details','సేవ్ చేసిన డ్రాఫ్ట్‌లు & వివరాలు'),
- camera:p('Camera / retake','కెమెరా / మళ్ళీ తీయండి'),gallery:p('Gallery / files','గ్యాలరీ / ఫైళ్ళు'),front:p('Front label','ముందు లేబుల్'),back:p('Back label','వెనుక లేబుల్'),pages:p('Bill pages','బిల్లు పేజీలు'),
+ camera:p('Camera / retake','కెమెరా / మళ్ళీ తీయండి'),gallery:p('Gallery / files','గ్యాలరీ / ఫైళ్ళు'),browse:p('Browse phone files','ఫోన్ ఫైళ్ళు చూడండి'),front:p('Front label','ముందు లేబుల్'),back:p('Back label','వెనుక లేబుల్'),pages:p('Bill pages','బిల్లు పేజీలు'),
  remove:p('Remove','తొలగించండి'),replace:p('Replace','మార్చండి'),pending:p('Not uploaded','అప్‌లోడ్ కాలేదు'),saved:p('Original saved privately','అసలు ఫోటో ప్రైవేట్‌గా సేవ్ అయింది'),saving:p('Saving originals','అసలు ఫోటోలు సేవ్ అవుతున్నాయి'),
  continue:p('Save photos & continue','ఫోటోలు సేవ్ చేసి కొనసాగండి'),backPhotos:p('Back to photos','ఫోటోలకు తిరిగి'),next:p('Upload next','తదుపరి అప్‌లోడ్'),open:p('Open','తెరవండి'),
  clarity:p('Check that all text is clear, in focus and not cut off. No automatic clarity check has been run.','వచనం స్పష్టంగా, ఫోకస్‌లో, కత్తిరించకుండా ఉందో చూడండి. ఆటోమేటిక్ స్పష్టత తనిఖీ జరగలేదు.'),
