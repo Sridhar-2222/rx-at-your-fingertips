@@ -9,6 +9,8 @@ import { billPath, blUi, checkBillFile, inr, orUi, rpcErrText } from "@/lib/orde
 import {
   billTotals,
   fuUi,
+  NEW_ROW,
+  receiveTarget,
   GST_SLABS,
   sameProduct,
   validatePrice,
@@ -274,9 +276,11 @@ export function ReceiveOrder({
   const [target, setTarget] = useState<Record<string, string>>({});
   const [note, setNote] = useState("");
   const [err, setErr] = useState<string | null>(null);
-  const valid = lines.every((i) => validReceived(qty[i.id] ?? "", Number(i.confirmed_qty)));
   const targetOf = (i: FulfilItem) =>
-    target[i.id] ?? sameProduct(i.product_name, stock.data ?? [])[0]?.id ?? "";
+    receiveTarget(target[i.id], sameProduct(i.product_name, stock.data ?? []));
+  const valid = lines.every(
+    (i) => validReceived(qty[i.id] ?? "", Number(i.confirmed_qty)) && targetOf(i) !== undefined,
+  );
   const m = useMutation({
     mutationFn: async () => {
       const { error } = await supabase.rpc("receive_order", {
@@ -285,7 +289,7 @@ export function ReceiveOrder({
         p_lines: lines.map((i) => ({
           item_id: i.id,
           qty: Number(qty[i.id]),
-          entry_id: targetOf(i) || null,
+          entry_id: targetOf(i) ?? null,
         })),
       });
       if (error) throw error;
@@ -293,6 +297,7 @@ export function ReceiveOrder({
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["orders", biz] });
       qc.invalidateQueries({ queryKey: ["stock-for-receive", biz] });
+      qc.invalidateQueries({ queryKey: ["capture-stock", biz] });
     },
     onError: (e) => setErr(errMsg(t, e, fuUi.saveFailed)),
   });
@@ -345,19 +350,30 @@ export function ReceiveOrder({
               <label className="block space-y-1">
                 <span className="text-sm font-semibold">{t(fuUi.addTo)}</span>
                 <select
-                  value={targetOf(i)}
+                  value={target[i.id] ?? (matches.length ? "" : NEW_ROW)}
                   onChange={(e) => setTarget((s) => ({ ...s, [i.id]: e.target.value }))}
                   className={input}
+                  aria-invalid={targetOf(i) === undefined}
                 >
+                  {matches.length > 0 && (
+                    <option value="" disabled>
+                      {t(fuUi.chooseRow)}
+                    </option>
+                  )}
                   {matches.map((e) => (
                     <option key={e.id} value={e.id}>
                       {t(fuUi.rowWith)} {Number(e.quantity)}
                       {e.batch ? ` · ${e.batch}` : ""}
                     </option>
                   ))}
-                  <option value="">{t(fuUi.newRow)}</option>
+                  <option value={NEW_ROW}>{t(fuUi.newRow)}</option>
                 </select>
               </label>
+              {targetOf(i) === undefined && (
+                <p role="status" className="text-sm font-semibold text-destructive">
+                  {t(fuUi.needRow)}
+                </p>
+              )}
               {!ok && (
                 <p role="alert" className="text-sm font-semibold text-destructive">
                   {t(fuUi.badReceived)}
