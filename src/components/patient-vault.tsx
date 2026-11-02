@@ -1,3 +1,5 @@
+import { DocumentPicker } from "@/components/document-picker";
+import { normalizeUpload } from "@/lib/document-upload";
 import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Camera, FileText, Files, Trash2, CheckCircle2 } from "lucide-react";
@@ -61,7 +63,7 @@ export function PatientVault({ userId, compact = false }: { userId: string; comp
     } finally { if (guard.accepts(token)) setStage(null); guard.finish(token); }
   }
   function choose(file: File | undefined) {
-    if (!file || stage) return; setStatus(null); setError(null);
+    if (!file || stage) return; file = normalizeUpload(file); setStatus(null); setError(null);
     if (!vaultFileOk(file)) { setSelected(null); setError("fileBad"); return; }
     setSelected(file); void start(file, consentRef.current);
   }
@@ -77,6 +79,7 @@ export function PatientVault({ userId, compact = false }: { userId: string; comp
     <input ref={camera} type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" capture="environment" className="sr-only" aria-label={t(vaultUi.camera)} disabled={!!stage || !!selected} onChange={e => { choose(e.target.files?.[0]); e.target.value = ""; }} />
     <input ref={picker} type="file" className="sr-only" aria-label={t(vaultUi.gallery)} disabled={!!stage || !!selected} onChange={e => { choose(e.target.files?.[0]); e.target.value = ""; }} />
     <div className="grid grid-cols-2 gap-2"><Button disabled={!!stage || !!selected} onClick={() => camera.current?.click()} className="h-auto min-h-14 whitespace-normal px-2 py-3 font-bold"><Camera />{t(vaultUi.camera)}</Button><Button variant="outline" disabled={!!stage || !!selected} onClick={() => picker.current?.click()} className="h-auto min-h-14 whitespace-normal px-2 py-3 font-bold"><Files />{t(vaultUi.gallery)}</Button></div>
+    <DocumentPicker disabled={!!stage || !!selected} onFiles={files => choose(files[0])} />
     {selected && <p className="break-all text-sm">{selected.name}</p>}
     {selected && !consent && <p role="status">{t(vaultUi.waiting)}</p>}
     {stage && <div role="status" aria-live="polite"><Loading /><p>{t(vaultUi[stage])}</p><progress aria-label={t(vaultUi[stage])} className="w-full" /></div>}
@@ -123,3 +126,4 @@ function DocumentCard({ record: r, userId, onChanged }: { record: VaultRecord; u
     </div>
   </li>;
 }
+

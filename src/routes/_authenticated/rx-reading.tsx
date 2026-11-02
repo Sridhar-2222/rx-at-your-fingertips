@@ -1,3 +1,6 @@
+import { DocumentPicker } from "@/components/document-picker";
+import { normalizeUploads } from "@/lib/document-upload";
+import { documentUploadUi } from "@/lib/document-upload-content";
 import { createFileRoute } from "@tanstack/react-router";
 import { compressImage, DOCUMENT } from "@/lib/image-compress";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -157,8 +160,8 @@ function NewRx({
   const [quality, setQuality] = useState<(Quality | null)[]>([]);
   const [consent, setConsent] = useState(false);
   const [err, setErr] = useState<string | null>(null);
-  const pick = async (fl: FileList | null) => {
-    const list = Array.from(fl ?? []);
+  const pick = async (fl: FileList | File[] | null) => {
+    const list = normalizeUploads(fl);
     setErr(null);
     if (list.length > 10 || list.some((f) => !rxFileOk(f))) {
       setFiles([]);
@@ -242,6 +245,7 @@ function NewRx({
           className="block w-full min-w-0 text-sm"
         />
       </label>
+      <DocumentPicker multiple onFiles={files => void pick(files)} />
       <p className="text-sm text-muted-foreground">{t(rxUi.tips)}</p>
       {quality.length > 0 && (
         <ul className="space-y-1 text-sm" aria-live="polite">
@@ -477,7 +481,7 @@ function Detail({ id, onBack }: { id: string; onBack: () => void }) {
             className={btn2}
             onClick={() => openPage(p.file_path)}
           >
-            {p.mime_type === "application/pdf" ? t(rxUi.openPdf) : `${t(rxUi.page)} ${p.page_no}`}
+            {!p.mime_type.startsWith("image/") ? t(documentUploadUi.open) : `${t(rxUi.page)} ${p.page_no}`}
           </button>
         ))}
       </div>
@@ -685,3 +689,4 @@ function LineCard({
     </li>
   );
 }
+
