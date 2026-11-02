@@ -273,6 +273,51 @@ export type Database = {
           },
         ]
       }
+      care_inquiries: {
+        Row: {
+          contact: string | null
+          created_at: string
+          id: string
+          kind: string
+          message: string
+          profile_id: string
+          rating: number | null
+          replied_at: string | null
+          reply: string | null
+          sender_id: string
+          status: string
+          topic: string
+        }
+        Insert: {
+          contact?: string | null
+          created_at?: string
+          id: string
+          kind: string
+          message: string
+          profile_id: string
+          rating?: number | null
+          replied_at?: string | null
+          reply?: string | null
+          sender_id: string
+          status?: string
+          topic: string
+        }
+        Update: {
+          contact?: string | null
+          created_at?: string
+          id?: string
+          kind?: string
+          message?: string
+          profile_id?: string
+          rating?: number | null
+          replied_at?: string | null
+          reply?: string | null
+          sender_id?: string
+          status?: string
+          topic?: string
+        }
+        Relationships: []
+      }
       care_profiles: {
         Row: {
           about: string | null
@@ -2271,6 +2316,30 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      care_feedback_summary: {
+        Args: { p_profiles: string[] }
+        Returns: { average: number; profile_id: string; ratings: number }[]
+      }
+      close_care_inquiry: {
+        Args: { p_id: string }
+        Returns: undefined
+      }
+      reply_care_inquiry: {
+        Args: { p_id: string; p_reply: string }
+        Returns: undefined
+      }
+      send_care_inquiry: {
+        Args: {
+          p_contact: string | null
+          p_id: string
+          p_kind: string
+          p_message: string
+          p_profile: string
+          p_rating: number | null
+          p_topic: string
+        }
+        Returns: string
+      }
       attach_order_file: {
         Args: {
           p_id: string

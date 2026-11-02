@@ -324,8 +324,8 @@ export const pageIssues: Record<PendingId, { alternative: Text; issue: Text }> =
       "పైలట్ సమయంలో రోగి అభిప్రాయానికి Google Form వాడవచ్చు.",
     ),
     issue: p(
-      "Someone at each hospital must read and reply to inquiries, or patients will stop using it.",
-      "ప్రతి ఆసుపత్రిలో ఎవరో విచారణలు చదివి సమాధానం ఇవ్వాలి, లేకపోతే రోగులు వాడటం మానేస్తారు.",
+      "Someone at each hospital must read and reply to inquiries, and listed hospitals without a profile cannot receive messages yet.",
+      "ప్రతి ఆసుపత్రిలో ఎవరో విచారణలు చదివి సమాధానం ఇవ్వాలి; ప్రొఫైల్ లేని జాబితా ఆసుపత్రులు ఇంకా సందేశాలు అందుకోలేవు.",
     ),
   },
   importTest: {

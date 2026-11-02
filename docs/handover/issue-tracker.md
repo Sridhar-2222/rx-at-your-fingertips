@@ -40,9 +40,6 @@ Generated from `src/lib/page-issues.ts` (run `bun scripts/issue-tracker.ts`). Th
 - [ ] **hospitalInfo**: Most of the 473 hospital listings are unverified and may have old phone numbers.
   - Alternative before launch: Show only verified phone numbers and the 108 ambulance line until details are checked.
   - Pages: `/doctors`, `/directory`, `/directory-admin`, hospital role
-- [ ] **feedback**: Someone at each hospital must read and reply to inquiries, or patients will stop using it.
-  - Alternative before launch: Use a Google Form for patient feedback during the pilot.
-  - Pages: `/doctors`, `/directory`, `/directory-admin`, hospital role
 
 ## Account setup needed
 
@@ -109,6 +106,9 @@ Generated from `src/lib/page-issues.ts` (run `bun scripts/issue-tracker.ts`). Th
 - [ ] **searchAccess**: Videos use mobile data; patients on small data packs may not be able to play them.
   - Alternative before launch: Put search and videos in one Help tab instead of on every page.
   - Pages: `/rx-reading`, `/learn`
+- [ ] **feedback**: Someone at each hospital must read and reply to inquiries, and listed hospitals without a profile cannot receive messages yet.
+  - Alternative before launch: Use a Google Form for patient feedback during the pilot.
+  - Pages: `/doctors`, `/directory`, `/directory-admin`, hospital role
 - [ ] **receiptBatch**: Staff can still choose the wrong existing batch by mistake when receiving stock.
   - Alternative before launch: Always create a new stock row for every received batch and merge later.
   - Pages: `/orders`

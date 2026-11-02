@@ -3,6 +3,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Phone } from "lucide-react";
 import { SiteShell } from "@/components/site-shell";
+import { AskProfile, MyInquiries, ProfileInbox, useFeedbackSummary } from "@/components/care-inquiries";
+import { ciUi } from "@/lib/care-inquiries";
 import { Loading, LoadFailed } from "@/components/net-status";
 import { BackHome } from "@/components/task-nav";
 import { supabase } from "@/integrations/supabase/client";
@@ -43,6 +45,8 @@ function DoctorsPage() {
   const districts = useMemo(() => [...new Set(all.map((r) => r.district))].sort(), [all]);
   const hits = filterProfiles(all, q, district).filter((r) => !kind || r.kind === kind);
   const ver = useProfileVerifications(all.map((r) => r.id));
+  const names = useMemo(() => Object.fromEntries(all.map((r) => [r.id, r.name])), [all]);
+  const ratings = useFeedbackSummary(all.map((r) => r.id), !!session);
   return (
     <SiteShell>
       <div className="mx-auto max-w-3xl space-y-4 px-4 py-6">
@@ -73,7 +77,8 @@ function DoctorsPage() {
             <button type="button" onClick={() => { setQ(""); setDistrict(""); setKind(""); }} className="min-h-11 rounded-lg border-2 border-primary px-4 font-semibold text-primary">{t(c2.clearSearch)}</button>
           </div>
         )}
-        <ul className="space-y-3">{hits.map((r) => <Card key={r.id} r={r} verifiedAt={ver.data?.[r.id] ?? null} />)}</ul>
+        <ul className="space-y-3">{hits.map((r) => <Card key={r.id} r={r} verifiedAt={ver.data?.[r.id] ?? null} userId={session?.user.id ?? null} rating={ratings.data?.[r.id] ?? null} />)}</ul>
+        {session && <MyInquiries userId={session.user.id} names={names} />}
         {doctorEmptyState(all.length, hits.length) !== "none_yet" && <p className="text-sm"><Link to="/directory" className="font-semibold text-primary underline">{t({ en: "Also see the Telangana hospital list", te: "తెలంగాణ ఆసుపత్రుల జాబితా కూడా చూడండి" })}</Link></p>}
         {session ? <MyProfile userId={session.user.id} /> : (
           <Link to="/auth" search={{ next: "/doctors" }} className="inline-flex min-h-12 items-center rounded-xl border-2 border-primary px-4 font-bold text-primary">{t(c2.manage)}</Link>
@@ -83,7 +88,7 @@ function DoctorsPage() {
   );
 }
 
-function Card({ r, verifiedAt }: { r: Prof; verifiedAt: string | null }) {
+function Card({ r, verifiedAt, userId, rating }: { r: Prof; verifiedAt: string | null; userId: string | null; rating: { average: number; ratings: number } | null }) {
   const { t } = useLang();
   const tel = telHref(r.phone);
   return (
@@ -95,12 +100,14 @@ function Card({ r, verifiedAt }: { r: Prof; verifiedAt: string | null }) {
           : <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-bold">{t(c2.unverified)}</span>}
       </div>
       <p className="text-sm text-muted-foreground">{[t(r.kind === "doctor" ? c2.doctor : c2.hospital), r.specialty, r.town, r.district].filter(Boolean).join(" · ")}</p>
+      {rating && <p className="mt-1 text-sm"><b>{t(ciUi.average)}:</b> ★ {Number(rating.average).toFixed(1)} ({rating.ratings} {t(ciUi.ratingsCount)})</p>}
       {r.emergency && <p className="mt-1 text-sm font-bold text-destructive">{t(c2.emergency)}</p>}
       {r.timings && <p className="mt-1 text-sm"><b>{t(c2.timings)}:</b> {r.timings}</p>}
       {r.insurance_desk && <p className="mt-1 text-sm break-words"><b>{t(c2.insurance)}:</b> {r.insurance_desk}</p>}
       {r.lab_pickup && <p className="mt-1 text-sm break-words"><b>{t(c2.lab)}:</b> {r.lab_pickup}</p>}
       {r.about && <p className="mt-1 whitespace-pre-line break-words text-sm">{r.about}</p>}
       {tel && <a href={tel} className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-xl bg-accent px-4 font-bold text-accent-foreground"><Phone className="h-4 w-4" aria-hidden /> {t(c2.call)} {r.phone}</a>}
+      <AskProfile profileId={r.id} signedIn={!!userId} own={userId === r.owner_id} />
     </li>
   );
 }
@@ -111,8 +118,10 @@ function MyProfile({ userId }: { userId: string }) {
   const mine = useQuery({ queryKey: ["care-mine", userId], queryFn: async () => { const { data, error } = await supabase.from("care_profiles").select(COLS).eq("owner_id", userId); if (error) throw error; return data as Prof[]; } });
   const acct = useQuery({ queryKey: ["account-type", userId], queryFn: async () => { const { data, error } = await supabase.from("profiles").select("account_type").eq("user_id", userId).maybeSingle(); if (error) throw error; return (data?.account_type ?? null) as string | null; } });
   if (mine.isLoading || acct.isLoading) return null;
-  if (!showsProfileEditor(acct.data, mine.data?.length ?? 0)) return null;
-  return <ProfileEditor userId={userId} mine={mine.data ?? []} startKind={defaultProfileKind(acct.data)} />;
+  const own = mine.data ?? [];
+  const inbox = own.length > 0 && <ProfileInbox profileIds={own.map((p) => p.id)} names={Object.fromEntries(own.map((p) => [p.id, p.name]))} />;
+  if (!showsProfileEditor(acct.data, own.length)) return inbox || null;
+  return <>{inbox}<ProfileEditor userId={userId} mine={own} startKind={defaultProfileKind(acct.data)} /></>;
 }
 
 function ProfileEditor({ userId, mine, startKind }: { userId: string; mine: Prof[]; startKind: "doctor" | "hospital" }) {

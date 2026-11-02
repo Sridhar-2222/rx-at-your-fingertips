@@ -208,10 +208,10 @@ export const pendingItems = {
     ),
   },
   feedback: {
-    status: "build",
+    status: "test",
     text: p(
-      "Add patient inquiries, hospital replies and structured feedback.",
-      "రోగుల విచారణలు, ఆసుపత్రి సమాధానాలు, నిర్దిష్ట ఫీడ్‌బ్యాక్‌ను జోడించడం.",
+      "Patient questions, owner replies and rated feedback are built for doctor and hospital profiles (3 Nov). Test with two accounts.",
+      "డాక్టర్, ఆసుపత్రి ప్రొఫైల్‌లకు రోగి ప్రశ్నలు, యజమాని సమాధానాలు, రేటింగ్ అభిప్రాయం తయారయ్యాయి (3 నవంబర్). రెండు ఖాతాలతో పరీక్షించాలి.",
     ),
   },
   importTest: {
