@@ -45,6 +45,18 @@ export function sameProduct<E extends { product_name: string }>(name: string, en
   return n ? entries.filter((e) => norm(e.product_name) === n) : [];
 }
 
+/** Explicit new-row choice in the receive form (distinct from "nothing chosen yet"). */
+export const NEW_ROW = "new";
+/**
+ * Stock row for a received line: never guessed from a name match (#62). Same-name rows need an explicit choice;
+ * returns undefined until chosen, null for a new row, or the chosen row id (only if it is one of the matches).
+ */
+export function receiveTarget(choice: string | undefined, matches: { id: string }[]): string | null | undefined {
+  if (choice === NEW_ROW) return null;
+  if (choice && matches.some((m) => m.id === choice)) return choice;
+  return matches.length ? undefined : null;
+}
+
 Object.assign(rpcErrText, {
   order_not_ready: { en: "Confirm the order first.", te: "ముందుగా ఆర్డర్ నిర్ధారించండి." },
   lines_not_priced: {
@@ -93,6 +105,11 @@ export const fuUi = {
   addTo: { en: "Add to", te: "దీనికి జోడించండి" },
   newRow: { en: "New stock row (to check later)", te: "కొత్త స్టాక్ వరుస (తర్వాత తనిఖీ చేయాలి)" },
   rowWith: { en: "Existing row, now", te: "ఉన్న వరుస, ఇప్పుడు" },
+  chooseRow: { en: "Choose batch or new row…", te: "బ్యాచ్ లేదా కొత్త వరుస ఎంచుకోండి…" },
+  needRow: {
+    en: "Same medicine name found in stock. Choose the matching batch or a new row.",
+    te: "స్టాక్‌లో అదే మందు పేరు ఉంది. సరిపోయే బ్యాచ్ లేదా కొత్త వరుస ఎంచుకోండి.",
+  },
   badReceived: {
     en: "Received must be between 0 and the confirmed quantity.",
     te: "అందినది 0 మరియు నిర్ధారించిన పరిమాణం మధ్య ఉండాలి.",
