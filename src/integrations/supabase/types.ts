@@ -2271,6 +2271,16 @@ export type Database = {
         }
         Returns: string
       }
+      get_connect_contacts: {
+        Args: { p_limit?: number; p_search?: string }
+        Returns: {
+          contact_group: string
+          contact_id: string
+          district: string
+          name: string
+          phone: string
+        }[]
+      }
       import_distributor_stock: {
         Args: {
           p_distributor: string
