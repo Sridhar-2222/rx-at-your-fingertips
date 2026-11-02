@@ -42,7 +42,7 @@ export const pendingPages: Record<string, readonly PendingId[]> = {
   "/stock-review": ["stockTest", "reader", "dateReports"],
   "/stock-report": ["dateReports", "stockTest"],
   "/stock-import": ["importTest", "tradeTest"],
-  "/my-health": [
+  "/my-health": ["vitalNative", "vitalDelivery", "vitalCamera",
     "vaultTest",
     "shareRecipient",
     "prescription",
@@ -97,3 +97,4 @@ export function pendingSource(id: PendingId): string {
     ? `https://github.com/Sridhar-2222/rx-at-your-fingertips/pull/${item.pr}`
     : AUDIT_URL;
 }
+

@@ -1,0 +1,8 @@
+import {test,expect} from 'bun:test';
+import {deliverVitalReports} from './vital-delivery.server';
+const keys=['VITAL_CRON_SECRET','VITAL_N8N_WEBHOOK_URL','VITAL_N8N_SECRET','SUPABASE_SERVICE_ROLE_KEY','SUPABASE_URL'] as const;
+async function scoped(run:()=>Promise<void>){const before=keys.map(k=>process.env[k]);try{await run();}finally{keys.forEach((k,i)=>{if(before[i]===undefined)delete process.env[k];else process.env[k]=before[i];});}}
+function configured(){process.env['VITAL_CRON_SECRET']='test-cron-secret';process.env['VITAL_N8N_WEBHOOK_URL']='https://example.invalid/vitals';process.env['VITAL_N8N_SECRET']='test-receiver-secret';process.env['SUPABASE_SERVICE_ROLE_KEY']='test-not-a-real-key';process.env['SUPABASE_URL']='https://example.invalid';}
+test('daily delivery fails closed without deployment configuration',()=>scoped(async()=>{keys.forEach(k=>delete process.env[k]);const r=await deliverVitalReports(new Request('https://local/api/vital-daily',{method:'POST'}));expect(r.status).toBe(503);}));
+test('unauthenticated scheduler cannot read or deliver records',()=>scoped(async()=>{configured();const r=await deliverVitalReports(new Request('https://local/api/vital-daily',{method:'POST',headers:{authorization:'Bearer wrong'}}));expect(r.status).toBe(401);}));
+test('scheduler refuses partial/current or arbitrary old report days',()=>scoped(async()=>{configured();const r=await deliverVitalReports(new Request('https://local/api/vital-daily',{method:'POST',headers:{authorization:'Bearer test-cron-secret'},body:JSON.stringify({day:'2020-01-01'})}));expect(r.status).toBe(400);}));

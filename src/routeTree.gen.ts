@@ -42,6 +42,7 @@ import { Route as AuthenticatedStockReviewRouteImport } from './routes/_authenti
 import { Route as AuthenticatedWelcomeRouteImport } from './routes/_authenticated/welcome'
 import { Route as ApiGemmaExplainRouteImport } from './routes/api/gemma-explain'
 import { Route as ApiGemmaReadRouteImport } from './routes/api/gemma-read'
+import { Route as ApiVitalDailyRouteImport } from './routes/api/vital-daily'
 import { Route as DashboardsIndexRouteImport } from './routes/dashboards.index'
 import { Route as DashboardsRoleRouteImport } from './routes/dashboards.$role'
 import { Route as DemoIndexRouteImport } from './routes/demo.index'
@@ -224,6 +225,11 @@ const ApiGemmaReadRoute = ApiGemmaReadRouteImport.update({
   path: '/api/gemma-read',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiVitalDailyRoute = ApiVitalDailyRouteImport.update({
+  id: '/api/vital-daily',
+  path: '/api/vital-daily',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DashboardsIndexRoute = DashboardsIndexRouteImport.update({
   id: '/dashboards/',
   path: '/dashboards/',
@@ -303,6 +309,7 @@ export interface FileRoutesByFullPath {
   '/welcome': typeof AuthenticatedWelcomeRoute
   '/api/gemma-explain': typeof ApiGemmaExplainRoute
   '/api/gemma-read': typeof ApiGemmaReadRoute
+  '/api/vital-daily': typeof ApiVitalDailyRoute
   '/dashboards/$role': typeof DashboardsRoleRoute
   '/demo/$role': typeof DemoRoleRoute
   '/join/$code': typeof JoinCodeRoute
@@ -346,6 +353,7 @@ export interface FileRoutesByTo {
   '/welcome': typeof AuthenticatedWelcomeRoute
   '/api/gemma-explain': typeof ApiGemmaExplainRoute
   '/api/gemma-read': typeof ApiGemmaReadRoute
+  '/api/vital-daily': typeof ApiVitalDailyRoute
   '/dashboards/$role': typeof DashboardsRoleRoute
   '/demo/$role': typeof DemoRoleRoute
   '/join/$code': typeof JoinCodeRoute
@@ -391,6 +399,7 @@ export interface FileRoutesById {
   '/_authenticated/welcome': typeof AuthenticatedWelcomeRoute
   '/api/gemma-explain': typeof ApiGemmaExplainRoute
   '/api/gemma-read': typeof ApiGemmaReadRoute
+  '/api/vital-daily': typeof ApiVitalDailyRoute
   '/dashboards/$role': typeof DashboardsRoleRoute
   '/demo/$role': typeof DemoRoleRoute
   '/join/$code': typeof JoinCodeRoute
@@ -436,6 +445,7 @@ export interface FileRouteTypes {
     | '/welcome'
     | '/api/gemma-explain'
     | '/api/gemma-read'
+    | '/api/vital-daily'
     | '/dashboards/$role'
     | '/demo/$role'
     | '/join/$code'
@@ -479,6 +489,7 @@ export interface FileRouteTypes {
     | '/welcome'
     | '/api/gemma-explain'
     | '/api/gemma-read'
+    | '/api/vital-daily'
     | '/dashboards/$role'
     | '/demo/$role'
     | '/join/$code'
@@ -523,6 +534,7 @@ export interface FileRouteTypes {
     | '/_authenticated/welcome'
     | '/api/gemma-explain'
     | '/api/gemma-read'
+    | '/api/vital-daily'
     | '/dashboards/$role'
     | '/demo/$role'
     | '/join/$code'
@@ -549,6 +561,7 @@ export interface RootRouteChildren {
   TermsRoute: typeof TermsRoute
   ApiGemmaExplainRoute: typeof ApiGemmaExplainRoute
   ApiGemmaReadRoute: typeof ApiGemmaReadRoute
+  ApiVitalDailyRoute: typeof ApiVitalDailyRoute
   DashboardsRoleRoute: typeof DashboardsRoleRoute
   DemoRoleRoute: typeof DemoRoleRoute
   JoinCodeRoute: typeof JoinCodeRoute
@@ -793,6 +806,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiGemmaReadRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/vital-daily': {
+      id: '/api/vital-daily'
+      path: '/api/vital-daily'
+      fullPath: '/api/vital-daily'
+      preLoaderRoute: typeof ApiVitalDailyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/dashboards/': {
       id: '/dashboards/'
       path: '/dashboards'
@@ -921,6 +941,7 @@ const rootRouteChildren: RootRouteChildren = {
   TermsRoute: TermsRoute,
   ApiGemmaExplainRoute: ApiGemmaExplainRoute,
   ApiGemmaReadRoute: ApiGemmaReadRoute,
+  ApiVitalDailyRoute: ApiVitalDailyRoute,
   DashboardsRoleRoute: DashboardsRoleRoute,
   DemoRoleRoute: DemoRoleRoute,
   JoinCodeRoute: JoinCodeRoute,
