@@ -61,3 +61,18 @@ test("all labels are bilingual and each pending list has valid unique items", ()
   expect(shell.indexOf("<PagePending />")).toBeGreaterThan(shell.indexOf("</main>"));
 });
 
+test("every pending item has a bilingual alternative and a plain issue sentence", async () => {
+  const { pageIssues, issueUi } = await import("./page-issues");
+  expect(Object.keys(pageIssues).sort()).toEqual(Object.keys(pendingItems).sort());
+  for (const label of [
+    ...Object.values(issueUi),
+    ...Object.values(pageIssues).flatMap(({ alternative, issue }) => [alternative, issue]),
+  ]) {
+    expect(label.en.trim().length).toBeGreaterThan(0);
+    expect(label.te).toMatch(/[ఀ-౿]/);
+  }
+  for (const { alternative, issue } of Object.values(pageIssues)) {
+    expect(alternative.en).toMatch(/[.]$/);
+    expect(issue.en).toMatch(/[.]$/);
+  }
+});

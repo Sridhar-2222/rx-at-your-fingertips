@@ -3,6 +3,7 @@ import { useLang } from "@/lib/i18n";
 import { pendingItems, pendingUi as ui } from "@/lib/page-pending-content";
 import { pendingForPath, pendingSource, type PendingId } from "@/lib/page-pending";
 import { pageRemedies, remedyUi } from '@/lib/page-remediation';
+import { issueUi, pageIssues } from '@/lib/page-issues';
 
 export const REMEDIATION_URL = 'https://github.com/Sridhar-2222/rx-at-your-fingertips/blob/main/docs/handover/2026-11-02-page-remediation.md';
 
@@ -27,6 +28,10 @@ export function PagePending() {
                   <dt className="font-semibold">{t(remedyUi[field])}</dt>
                   <dd>{t(remedy[field])}</dd>
                 </div>)}
+                <div>
+                  <dt className="font-semibold">{t(issueUi.alternative)}</dt>
+                  <dd>{t(pageIssues[id].alternative)}</dd>
+                </div>
               </dl>
             <a
               href={remedy.state === 'source' ? REMEDIATION_URL + '#' + id.toLowerCase() : pendingSource(id)}
@@ -60,6 +65,15 @@ export function PagePending() {
             </summary>
             {rows(ids.slice(3))}
           </details>
+        )}
+        {ids.length > 0 && (
+          <section className="space-y-2 border-t pt-3" data-page-issues>
+            <h3 className="font-bold">{t(issueUi.issues)}</h3>
+            <p className="text-xs text-muted-foreground">{t(issueUi.issuesNote)}</p>
+            <ol className="list-decimal space-y-1 pl-5 text-sm leading-relaxed">
+              {ids.map((id) => <li key={id}>{t(pageIssues[id].issue)}</li>)}
+            </ol>
+          </section>
         )}
         <a
           href={REMEDIATION_URL}
