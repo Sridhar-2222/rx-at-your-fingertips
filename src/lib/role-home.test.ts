@@ -26,7 +26,7 @@ test("each of the five roles gets its own task tiles", () => {
   expect(paths("distributor")).toEqual(["/my-health", "/orders", "/stock-import", "/learn"]);
   expect(paths("hospital")).toEqual(["/my-health", "/doctors", "/directory", "/learn"]);
   expect(paths("clinic")).toEqual(["/my-health", "/doctors", "/directory", "/learn"]);
-  expect(paths("patient")).toEqual(["/my-health", "/my-health", "/my-shops", "/my-medicines", "/doctors", "/directory", "/learn"]);
+  expect(paths("patient")).toEqual(["/my-health", "/my-shops", "/my-medicines", "/doctors", "/directory", "/learn"]);
 });
 
 test("unknown or missing kinds show no tiles instead of guessing", () => {
