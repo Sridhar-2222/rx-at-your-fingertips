@@ -105,7 +105,7 @@ function SharePanel({ recordId, onDone }: { recordId: string; onDone: () => void
   const [biz, setBiz] = useState("");
   const [days, setDays] = useState<ShareDays>(1);
   const [consent, setConsent] = useState(false);
-  const shopId = active.some((s) => s.business_id === biz) ? biz : (active[0]?.business_id ?? "");
+  const shopId = active.some((s) => s.business_id === biz) ? biz : "";
   const share = useMutation({
     mutationFn: async () => {
       const { error } = await supabase.rpc("share_record", {
@@ -131,7 +131,8 @@ function SharePanel({ recordId, onDone }: { recordId: string; onDone: () => void
         <>
           <label className="block font-semibold">
             {t(vsUi.shop)}
-            <select value={shopId} onChange={(e) => setBiz(e.target.value)} className={input}>
+            <select value={shopId} onChange={(e) => { setBiz(e.target.value); setConsent(false); }} className={input}>
+              <option value="">{t(vsUi.chooseShop)}</option>
               {active.map((s) => (
                 <option key={s.business_id} value={s.business_id}>
                   {s.shop_name}
@@ -151,7 +152,7 @@ function SharePanel({ recordId, onDone }: { recordId: string; onDone: () => void
                     type="radio"
                     name={`days-${recordId}`}
                     checked={days === d}
-                    onChange={() => setDays(d)}
+                    onChange={() => { setDays(d); setConsent(false); }}
                     className="sr-only"
                   />
                   {t(daysLabel[d])}
@@ -179,7 +180,7 @@ function SharePanel({ recordId, onDone }: { recordId: string; onDone: () => void
         {active.length > 0 && (
           <button
             type="button"
-            disabled={!consent || share.isPending}
+            disabled={!shopId || !consent || share.isPending}
             onClick={() => share.mutate()}
             className="min-h-11 flex-1 rounded-lg bg-primary font-bold text-primary-foreground disabled:opacity-50"
           >
