@@ -79,7 +79,7 @@ export function BillForm({ order, distributor, biz }: { order: string; distribut
       <p className="font-bold text-primary">{t(blUi.addBill)}</p>
       <label className="block space-y-1">
         <span className="text-sm font-semibold">{t(blUi.billFile)}</span>
-        <input type="file" accept="application/pdf,image/jpeg,image/png,image/webp" onChange={(e) => setFile(e.target.files?.[0] ?? null)} className="block w-full min-w-0 text-sm" />
+        <input type="file" onChange={(e) => setFile(e.target.files?.[0] ?? null)} className="block w-full min-w-0 text-sm" />
       </label>
       {field("bill_number", blUi.billNumber)}
       <div className="grid grid-cols-2 gap-2">{field("subtotal", blUi.subtotal, true)}{field("tax", blUi.tax, true)}</div>
