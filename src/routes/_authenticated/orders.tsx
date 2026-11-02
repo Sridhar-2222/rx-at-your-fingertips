@@ -1,6 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
+import { downloadOrder } from "@/lib/trade-export";
+import { tradeExportUi } from "@/lib/trade-export-content";
 import { SiteShell } from "@/components/site-shell";
 import { Loading, LoadFailed } from "@/components/net-status";
 import { BackHome, NotMember } from "@/components/task-nav";
@@ -240,6 +242,7 @@ function ChemistView({ shop }: { shop: Shop }) {
                 <Pill s={displayOrderStatus(o)} map={statusText} />
               </div>
               <p className="text-xs text-muted-foreground">{new Date(o.created_at).toLocaleString()}</p>
+              <button type="button" onClick={() => downloadOrder(o)} className="min-h-12 rounded-lg border-2 border-primary px-3 font-semibold text-primary">{t(tradeExportUi.order)}</button>
               <ul className="mt-2 space-y-1 text-sm">
                 {o.order_items.map((i) => (
                   <li key={i.id} className="flex justify-between gap-2">
@@ -623,6 +626,7 @@ function IncomingOrder({ o, from, biz }: { o: Order; from: string; biz: string }
       </div>
       {open && <p role="status" className="mt-2 w-fit rounded-full bg-accent px-2.5 py-1 text-xs font-bold text-accent-foreground">{t(orUi.actionRequired)}</p>}
       <p className="text-xs text-muted-foreground">{new Date(o.created_at).toLocaleString()}</p>
+              <button type="button" onClick={() => downloadOrder(o)} className="min-h-12 rounded-lg border-2 border-primary px-3 font-semibold text-primary">{t(tradeExportUi.order)}</button>
       {o.note && <p className="mt-1 text-sm italic">{o.note}</p>}
       <ul className="mt-2 space-y-2">
         {o.order_items.map((i) => (

@@ -7,7 +7,7 @@ import { RecordShares } from "@/components/vault-share";
 import { supabase } from "@/integrations/supabase/client";
 import { compressImage, DOCUMENT } from "@/lib/image-compress";
 import { useLang } from "@/lib/i18n";
-import { mUi, vaultFileOk, VAULT_TYPES } from "@/lib/modules";
+import { mUi, vaultFileOk } from "@/lib/modules";
 import { fetchAllExact } from "@/lib/paginate";
 import { todayIst } from "@/lib/iso-date";
 import { vaultUi } from "@/lib/patient-vault-content";
@@ -75,7 +75,7 @@ export function PatientVault({ userId, compact = false }: { userId: string; comp
     {compact && <p className="text-sm text-muted-foreground">{t(patientHomeUi.assistance)}</p>}
     <label className="flex min-h-12 items-start gap-3 font-semibold"><input type="checkbox" className="mt-1 size-6 shrink-0" checked={consent} disabled={!!stage} onChange={e => { const yes = e.target.checked; consentRef.current = yes; setConsent(yes); try { writeVaultConsent(window.localStorage, userId, yes); } catch { /* consent remains valid for this visit */ } if (yes && selected) void start(selected, true); }} />{t(vaultUi.consent)}</label>
     <input ref={camera} type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" capture="environment" className="sr-only" aria-label={t(vaultUi.camera)} disabled={!!stage || !!selected} onChange={e => { choose(e.target.files?.[0]); e.target.value = ""; }} />
-    <input ref={picker} type="file" accept={VAULT_TYPES.join(",")} className="sr-only" aria-label={t(vaultUi.gallery)} disabled={!!stage || !!selected} onChange={e => { choose(e.target.files?.[0]); e.target.value = ""; }} />
+    <input ref={picker} type="file" className="sr-only" aria-label={t(vaultUi.gallery)} disabled={!!stage || !!selected} onChange={e => { choose(e.target.files?.[0]); e.target.value = ""; }} />
     <div className="grid grid-cols-2 gap-2"><Button disabled={!!stage || !!selected} onClick={() => camera.current?.click()} className="h-auto min-h-14 whitespace-normal px-2 py-3 font-bold"><Camera />{t(vaultUi.camera)}</Button><Button variant="outline" disabled={!!stage || !!selected} onClick={() => picker.current?.click()} className="h-auto min-h-14 whitespace-normal px-2 py-3 font-bold"><Files />{t(vaultUi.gallery)}</Button></div>
     {selected && <p className="break-all text-sm">{selected.name}</p>}
     {selected && !consent && <p role="status">{t(vaultUi.waiting)}</p>}

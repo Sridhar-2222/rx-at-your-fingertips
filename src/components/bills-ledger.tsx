@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/lib/i18n";
 import { rtUi } from "@/lib/returns";
+import { tradeExportUi } from "@/lib/trade-export-content";
 import {
   billPath, blUi, checkBillFile, inr, ledger, methodText, orUi, PAY_METHODS, rpcErrText, validateBill, validatePayment, type PayMethod,
 } from "@/lib/orders";
@@ -21,6 +22,21 @@ const today = () => new Date().toISOString().slice(0, 10);
 export function BillInfo({ bill }: { bill: { bill_number: string; grand_total: number; file_path: string | null } }) {
   const { t } = useLang();
   const [err, setErr] = useState(false);
+  const [downloading, setDownloading] = useState(false);
+  const download = async () => {
+    if (!bill.file_path || downloading) return;
+    setErr(false); setDownloading(true);
+    try {
+      const { data, error } = await supabase.storage.from("bill-files").download(bill.file_path);
+      if (error || !data) throw error ?? new Error("download_failed");
+      const url = URL.createObjectURL(data);
+      const link = document.createElement("a");
+      const ext = bill.file_path.match(/\.(pdf|jpg|jpeg|png|webp)$/i)?.[1] ?? "pdf";
+      link.href = url; link.download = `invoice-${bill.bill_number.replace(/[^a-zA-Z0-9-]/g, "").slice(0, 60) || "bill"}.${ext}`;
+      document.body.appendChild(link);
+      try { link.click(); } finally { link.remove(); window.setTimeout(() => URL.revokeObjectURL(url), 30000); }
+    } catch { setErr(true); } finally { setDownloading(false); }
+  };
   const open = async () => {
     setErr(false);
     const w = window.open("", "_blank");
@@ -32,6 +48,8 @@ export function BillInfo({ bill }: { bill: { bill_number: string; grand_total: n
     <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-muted p-2 text-sm">
       <span className="min-w-0"><b>{t(blUi.bill)} {bill.bill_number}</b> · {t(blUi.total)} {inr(Number(bill.grand_total))}</span>
       {bill.file_path && <button type="button" onClick={open} className="min-h-11 rounded-lg border-2 border-primary px-3 font-bold text-primary">{t(blUi.openBill)}</button>}
+      {bill.file_path && <button type="button" disabled={downloading} onClick={() => void download()} className="min-h-11 rounded-lg border-2 border-primary px-3 font-bold text-primary disabled:opacity-50">{t(downloading ? tradeExportUi.downloading : tradeExportUi.bill)}</button>}
+      {bill.file_path && <p className="w-full text-xs text-muted-foreground">{t(tradeExportUi.hint)}</p>}
       {err && <p role="alert" className="w-full text-destructive">{t(orUi.loadFailed)}</p>}
     </div>
   );
@@ -79,7 +97,7 @@ export function BillForm({ order, distributor, biz }: { order: string; distribut
       <p className="font-bold text-primary">{t(blUi.addBill)}</p>
       <label className="block space-y-1">
         <span className="text-sm font-semibold">{t(blUi.billFile)}</span>
-        <input type="file" accept="application/pdf,image/jpeg,image/png,image/webp" onChange={(e) => setFile(e.target.files?.[0] ?? null)} className="block w-full min-w-0 text-sm" />
+        <input type="file" onChange={(e) => setFile(e.target.files?.[0] ?? null)} className="block w-full min-w-0 text-sm" />
       </label>
       {field("bill_number", blUi.billNumber)}
       <div className="grid grid-cols-2 gap-2">{field("subtotal", blUi.subtotal, true)}{field("tax", blUi.tax, true)}</div>

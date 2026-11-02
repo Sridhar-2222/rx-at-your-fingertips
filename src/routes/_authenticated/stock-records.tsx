@@ -289,7 +289,7 @@ function PhotoPick({ label, file, existing, onPick, error }: { label: string; fi
       <span className="flex min-h-12 cursor-pointer items-center justify-center rounded-lg border-2 border-dashed border-primary px-3 font-semibold text-primary">
         📷 {t(preview ? ss2.replace : ss2.takePhoto)}
       </span>
-      <input type="file" accept="image/*" capture="environment" className="sr-only" onChange={(e) => onPick(e.target.files?.[0] ?? null)} />
+      <input type="file" className="sr-only" onChange={(e) => onPick(e.target.files?.[0] ?? null)} />
       {error && <span role="alert" className="text-sm font-semibold text-destructive">{t(photoErrText[error])}</span>}
     </label>
   );

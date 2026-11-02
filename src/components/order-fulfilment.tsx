@@ -222,7 +222,6 @@ export function PriceAndBill({
         <span className="text-sm font-semibold">{t(fuUi.billFile)}</span>
         <input
           type="file"
-          accept="application/pdf,image/jpeg,image/png,image/webp"
           onChange={(e) => setFile(e.target.files?.[0] ?? null)}
           className="block w-full min-w-0 text-sm"
         />

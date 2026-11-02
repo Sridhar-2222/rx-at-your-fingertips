@@ -2,7 +2,7 @@ const p = (en: string, te: string) => ({ en, te });
 export const vaultUi = {
   saved: p("Saved documents", "సేవ్ చేసిన పత్రాలు"),
   camera: p("Take photo", "ఫోటో తీయండి"),
-  gallery: p("Photo / file", "ఫోటో / ఫైల్"),
+  gallery: p("Gallery / phone files", "గ్యాలరీ / ఫోన్ ఫైళ్ళు"),
   consent: p("Allow private storage on this phone", "ఈ ఫోన్‌లో ప్రైవేట్‌గా భద్రపరచడానికి అంగీకరిస్తాను"),
   privacy: p("Selected documents will be saved privately in your account. Remembered for this account on this phone. Not sent to AI. Sharing with a shop needs a separate choice.", "ఎంచుకున్న పత్రాలు మీ ఖాతాలో ప్రైవేట్‌గా సేవ్ అవుతాయి. ఈ ఫోన్‌లో ఈ ఖాతాకు మాత్రమే అంగీకారం గుర్తుంచుకుంటాం. AIకి పంపము. షాప్‌తో పంచుకోవడానికి విడిగా ఎంచుకోవాలి."),
   waiting: p("File selected. Allow private storage to save it.", "ఫైల్ ఎంచుకున్నారు. సేవ్ చేయడానికి ప్రైవేట్ భద్రతకు అంగీకరించండి."),

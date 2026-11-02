@@ -238,8 +238,6 @@ function NewRx({
         <input
           type="file"
           multiple
-          accept="image/jpeg,image/png,image/webp,application/pdf"
-          capture="environment"
           onChange={(e) => pick(e.target.files)}
           className="block w-full min-w-0 text-sm"
         />
