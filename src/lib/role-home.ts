@@ -187,7 +187,7 @@ const TASKS: Record<HomeKind, Task[]> = {
   distributor: [T_.personalVault, T_.ordersDist, T_.import, T_.learn],
   hospital: [T_.personalVault, T_.hospProfile, T_.dir, T_.learn],
   clinic: [T_.personalVault, T_.docProfile, T_.dir, T_.learn],
-  patient: [T_.personalVault, T_.health, T_.myShops, T_.medCard, T_.docFind, T_.dir, T_.learn],
+  patient: [T_.personalVault, T_.myShops, T_.medCard, T_.docFind, T_.dir, T_.learn],
 };
 
 export function homeKind(kind: string | null | undefined): HomeKind | null {
