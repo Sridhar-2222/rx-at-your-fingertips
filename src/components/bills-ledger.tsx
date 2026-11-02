@@ -1,3 +1,5 @@
+import { DocumentPicker } from "@/components/document-picker";
+import { normalizeUpload } from "@/lib/document-upload";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { compressImage, DOCUMENT } from "@/lib/image-compress";
 import { useState, type FormEvent } from "react";
@@ -31,7 +33,7 @@ export function BillInfo({ bill }: { bill: { bill_number: string; grand_total: n
       if (error || !data) throw error ?? new Error("download_failed");
       const url = URL.createObjectURL(data);
       const link = document.createElement("a");
-      const ext = bill.file_path.match(/\.(pdf|jpg|jpeg|png|webp)$/i)?.[1] ?? "pdf";
+      const ext = bill.file_path.match(/\.(pdf|doc|docx|xls|xlsx|csv|jpg|jpeg|png|webp)$/i)?.[1] ?? "pdf";
       link.href = url; link.download = `invoice-${bill.bill_number.replace(/[^a-zA-Z0-9-]/g, "").slice(0, 60) || "bill"}.${ext}`;
       document.body.appendChild(link);
       try { link.click(); } finally { link.remove(); window.setTimeout(() => URL.revokeObjectURL(url), 30000); }
@@ -97,8 +99,9 @@ export function BillForm({ order, distributor, biz }: { order: string; distribut
       <p className="font-bold text-primary">{t(blUi.addBill)}</p>
       <label className="block space-y-1">
         <span className="text-sm font-semibold">{t(blUi.billFile)}</span>
-        <input type="file" onChange={(e) => setFile(e.target.files?.[0] ?? null)} className="block w-full min-w-0 text-sm" />
+        <input type="file" onChange={(e) => setFile(e.target.files?.[0] ? normalizeUpload(e.target.files[0]) : null)} className="block w-full min-w-0 text-sm" />
       </label>
+      <DocumentPicker disabled={m.isPending} onFiles={files => setFile(files[0] ?? null)} />
       {field("bill_number", blUi.billNumber)}
       <div className="grid grid-cols-2 gap-2">{field("subtotal", blUi.subtotal, true)}{field("tax", blUi.tax, true)}</div>
       {v.ok && <p className="text-sm">{t(blUi.total)}: <b>{inr(v.total)}</b></p>}
@@ -216,3 +219,4 @@ function PaymentForm({ dist, chem, biz }: { dist: string; chem: string; biz: str
     </form>
   );
 }
+

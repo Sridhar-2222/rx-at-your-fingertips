@@ -1,3 +1,6 @@
+import { DocumentPicker } from "@/components/document-picker";
+import { DOCUMENT_TYPES, isOfficeFile, normalizeUploads, uploadExtension } from "@/lib/document-upload";
+import { documentUploadUi } from "@/lib/document-upload-content";
 import { useEffect, useRef, useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { useQuery } from '@tanstack/react-query';
@@ -49,7 +52,7 @@ function Preview({file,path,name,type}:{file?:File|undefined;path?:string|undefi
  useEffect(()=>{let active=true;let local:string|undefined;setFailed(false);setUrl(undefined);
  if(file){local=URL.createObjectURL(file);setUrl(local);}else if(path){supabase.storage.from('chemist-captures').createSignedUrl(path,300).then(({data,error})=>{if(active){setFailed(!!error);setUrl(data?.signedUrl);}});}
  return ()=>{active=false;if(local)URL.revokeObjectURL(local);};},[file,path]);
- return <>{failed?<p role="alert">{name}: unavailable</p>:url?<a href={url} target="_blank" rel="noreferrer" className="block">{type==='application/pdf'?<span className="flex h-40 items-center justify-center gap-2 border bg-muted"><FileImage/>{name}</span>:<img src={url} alt={name} className="h-48 w-full rounded-lg border object-contain"/>}</a>:<Loading/>}</>;
+ return <>{failed?<p role="alert">{name}: unavailable</p>:url?<a href={url} target="_blank" rel="noreferrer" className="block">{!type.startsWith('image/')?<span className="flex h-40 items-center justify-center gap-2 border bg-muted"><FileImage/>{name}</span>:<img src={url} alt={name} className="h-48 w-full rounded-lg border object-contain"/>}</a>:<Loading/>}</>;
 }
 function Flow({kind,biz,user,here}:{kind:CaptureKind;biz:string;user:string;here:Path}) {
  const {t}=useLang();const [id,setId]=useState<string>(()=>crypto.randomUUID());const [step,setStep]=useState<CaptureStep>('photos');
@@ -72,7 +75,7 @@ function Flow({kind,biz,user,here}:{kind:CaptureKind;biz:string;user:string;here
  const [readState,setReadState]=useState<'idle'|'reading'|'done'|'error'>('idle');const [readMsg,setReadMsg]=useState<{en:string;te:string}|null>(null);const [readProgress,setReadProgress]=useState<LocalOcrProgress|null>(null);
  const [unclear,setUnclear]=useState<string[]>([]);const [unmatched,setUnmatched]=useState<string[]>([]);const readFor=useRef('');const readRun=useRef(0);const readAbort=useRef<AbortController|null>(null);
  useEffect(()=>()=>{readAbort.current?.abort();readRun.current+=1;},[]);
- async function readPhotos(){if(kind==='sale'){readRun.current+=1;setReadState('done');setReadMsg(readUi.manualOnly);setReadProgress(null);setUnclear([]);return;}
+ async function readPhotos(){if(photos.some(p=>isOfficeFile(p.type))){setReadState('done');setReadMsg(documentUploadUi.manual);setReadProgress(null);return;}if(kind==='sale'){readRun.current+=1;setReadState('done');setReadMsg(readUi.manualOnly);setReadProgress(null);setUnclear([]);return;}
   cancelAi(null,false);readAbort.current?.abort();const controller=new AbortController();readAbort.current=controller;const run=++readRun.current;setReadState('reading');setReadMsg(null);setReadProgress(null);setUnclear([]);setUnmatched([]);
   // Slow phone: stop after a time limit; staff type the details instead. A late result is ignored (run number moved on).
   const timer=setTimeout(()=>{if(run!==readRun.current)return;controller.abort();readRun.current+=1;setReadState('error');setReadProgress(null);setReadMsg(readUi.tooSlow);},READ_TIME_LIMIT_MS);
@@ -96,7 +99,7 @@ function Flow({kind,biz,user,here}:{kind:CaptureKind;biz:string;user:string;here
  // eslint-disable-next-line react-hooks/exhaustive-deps
  },[step]);
  useEffect(()=>()=>{aiGuard.current.cancel();},[]);
- async function readWithGemma(consented=aiOptIn){if(!canStartCloudReading({kind,consent:consented,saving:busyRef.current,reading:aiGuard.current.pending,recorded,step,photoCount:photos.length}))return;stopReading(null);setReadMsg(null);setVerified(false);
+ async function readWithGemma(consented=aiOptIn){if(photos.some(p=>isOfficeFile(p.type))){setAiMsg(documentUploadUi.manual);return;}if(!canStartCloudReading({kind,consent:consented,saving:busyRef.current,reading:aiGuard.current.pending,recorded,step,photoCount:photos.length}))return;stopReading(null);setReadMsg(null);setVerified(false);
   const run=aiGuard.current.start(aiScope());setAiBusy(true);setAiMsg(gemmaUi.reading);
   const res=await postGemma<{fields:ReadFields}>('/api/gemma-read',{draft:id,paths:photos.map(p=>p.path),consent:true},run.signal);
   // Applied only if this run is still current and draft/shop/user/photos are unchanged, still unrecorded, on details.
@@ -110,8 +113,8 @@ function Flow({kind,biz,user,here}:{kind:CaptureKind;biz:string;user:string;here
  const patch=(k:keyof CaptureDetails,v:unknown)=>{setD(cur=>({...cur,[k]:v}));const warning=PRODUCT_FIELD_WARNINGS[k];if(warning)setUnclear(current=>current.filter(field=>field!==warning));setVerified(false);setSavedNote('');};
  // Phone photos are shrunk right away (labels and bills stay readable at 2200 px): far less memory on low-cost
  // Android phones, smaller uploads. A failed shrink keeps the original.
- const pick=async(files:FileList|null,side:string,replaceKey?:string)=>{if(!files)return;cancelAi();stopReading(null);const f:File[]=[];for(const x of Array.from(files)){if(x.size>41943040){setError(t(u.badFile));return;}f.push(x.type.startsWith('image/')?await compressImage(x,DOCUMENT).catch(()=>x):x);} // one at a time: only one photo is decoded in memory
- picking.current=null;setInterrupted(false);const allowed=['image/jpeg','image/png','image/webp','image/heic','image/heif',...(kind==='product'?[]:['application/pdf'])];if(f.some(x=>!allowed.includes(x.type)||x.size<=0||x.size>20971520)|| (kind!=='product'&&all.length-(replaceKey?1:0)+f.length>10)){setError(t(u.badFile));return;}
+ const pick=async(files:FileList|File[]|null,side:string,replaceKey?:string)=>{if(!files)return;cancelAi();stopReading(null);const f:File[]=[];for(const x of normalizeUploads(files)){if(x.size>41943040){setError(t(documentUploadUi.captureFormats));return;}f.push(x.type.startsWith('image/')?await compressImage(x,DOCUMENT).catch(()=>x):x);} // one at a time: only one photo is decoded in memory
+ picking.current=null;setInterrupted(false);const allowed=['image/jpeg','image/png','image/webp','image/heic','image/heif',...(kind==='product'?[]:DOCUMENT_TYPES)];if(f.some(x=>!allowed.includes(x.type)||x.size<=0||x.size>20971520)|| (kind!=='product'&&all.length-(replaceKey?1:0)+f.length>10)){setError(t(documentUploadUi.captureFormats));return;}
  cancelAi();setError('');setConsent(false);setVerified(false);setSavedNote('');if(replaceKey){setPhotos(p=>p.filter(x=>x.path!==replaceKey));setLocal(p=>p.filter(x=>x.id!==replaceKey));}
  if(kind==='product'){setPhotos(p=>p.filter(x=>x.side!==side));setLocal(p=>[...p.filter(x=>x.side!==side),{id:crypto.randomUUID(),side,file:f[0]??new File([],'')}]);}else setLocal(p=>[...p,...f.map(file=>({id:crypto.randomUUID(),side:'page',file}))]);};
  const remove=(key:string)=>{cancelAi();stopReading(null);setPhotos(p=>p.filter(x=>x.path!==key));setLocal(p=>p.filter(x=>x.id!==key));setConsent(false);};
@@ -121,7 +124,7 @@ function Flow({kind,biz,user,here}:{kind:CaptureKind;biz:string;user:string;here
   const cut=path.lastIndexOf('/');const name=path.slice(cut+1);const {data}=await bucket.list(path.slice(0,cut),{search:name,limit:5});if(data?.some(o=>o.name===name))return;throw up.error;}
  const failedWith=(e:unknown)=>{if(e instanceof SessionLostError){setSignedOut(true);setError('');}else setError(t(u.failed));};
  async function savePhotos(){if(busyRef.current)return;cancelAi();busyRef.current=true;setBusy(true);setError('');setSignedOut(false);try{await persistPhotoReview(()=>withReconnect(async()=>{
- await saveDraft(photos);const uploaded=[...photos];let n=0;for(const item of local){setStatus(`${t(u.saving)} ${++n}/${local.length}`);const ext=item.file.type==='application/pdf'?'pdf':item.file.type.split('/')[1]?.replace('jpeg','jpg')??'jpg';const path=`${biz}/${id}/${item.id}.${ext}`;
+ await saveDraft(photos);const uploaded=[...photos];let n=0;for(const item of local){setStatus(`${t(u.saving)} ${++n}/${local.length}`);const ext=uploadExtension(item.file.type);const path=`${biz}/${id}/${item.id}.${ext}`;
  await uploadOnce(path,item.file);
  uploaded.push({path,name:item.file.name,type:item.file.type,side:item.side,size:item.file.size});}
  await saveDraft(uploaded);return uploaded;}),uploaded=>{setPhotos(uploaded);setLocal([]);setStep('details');setSavedNote(t(u.savedOnly));setRestored(false);setInterrupted(false);void clearDraftLocal(storeKey);});}catch(e){failedWith(e);}finally{setBusy(false);busyRef.current=false;setStatus('');}}
@@ -139,6 +142,7 @@ function Flow({kind,biz,user,here}:{kind:CaptureKind;biz:string;user:string;here
  <>{step==='photos'?<>
  {(interrupted||restored)&&<div role="alert" className="space-y-2 rounded-lg border-2 border-accent bg-accent/15 p-3 text-sm font-semibold"><p>{t(interrupted?u.interrupted:u.restored)}</p><Button variant="outline" size="sm" onClick={()=>{setInterrupted(false);setRestored(false);}}>{t(u.dismiss)}</Button></div>}
  {kind==='product'?<div className="grid gap-4 sm:grid-cols-2">{picker('front')}{picker('back')}</div>:picker('page')}
+ {kind!=='product'&&<DocumentPicker multiple disabled={busy||recorded} onFiles={files=>void pick(files,'page')} />}
  <div className="grid gap-3 sm:grid-cols-2">{all.map((p,i)=><article key={p.key} className="min-w-0 space-y-2 rounded-lg border p-3"><Preview file={p.file} path={p.path} type={p.type} name={`${t(u.original)} ${i+1}`}/><p className="break-all text-sm">{p.name}</p><p className="text-sm text-muted-foreground">{t(p.file?u.pending:u.saved)}</p><div className="flex gap-2"><Button variant="outline" size="icon" title={t(u.remove)} aria-label={`${t(u.remove)} ${i+1}`} disabled={busy||recorded} onClick={()=>remove(p.key)}><Trash2/></Button><label className="flex min-h-10 cursor-pointer items-center gap-2 rounded-md border px-3 text-sm">{t(u.replace)}<input type="file" aria-label={`Replace photo ${i+1}`} className="sr-only" disabled={busy||recorded} onChange={e=>void pick(e.target.files,p.side,p.key)}/></label></div></article>)}</div>
  {kind==='product'&&<><label className="flex items-center gap-2"><input type="checkbox" checked={d.back_not_applicable} disabled={busy||recorded} onChange={e=>patch('back_not_applicable',e.target.checked)}/>{t(u.noBack)}</label><div className="grid grid-cols-2 gap-3">{field('bin',u.bin)}{field('quantity',u.quantity,'number')}</div></>}
  <p className="rounded-lg bg-secondary p-3 text-sm">{t(u.lowMemory)}</p><p className="text-sm text-muted-foreground">{t(u.clarity)}</p><label className="flex items-start gap-3 border-t pt-4"><input type="checkbox" className="mt-1 h-5 w-5 shrink-0" checked={consent} disabled={busy||recorded} onChange={e=>setConsent(e.target.checked)}/><span className="text-sm">{t(u.consent)}</span></label>
@@ -166,3 +170,4 @@ function Flow({kind,biz,user,here}:{kind:CaptureKind;biz:string;user:string;here
  <nav className="flex flex-wrap gap-4 border-t pt-4"><Link to="/stock-records" className="font-semibold text-primary underline">{t(u.stock)}</Link><Link to="/stock-moves" className="font-semibold text-primary underline">{t(u.moves)}</Link><Link to="/stock-report" className="font-semibold text-primary underline">{t({en:'Date-range report',te:'తేదీల నివేదిక'})}</Link></nav>
  </div>;
 }
+

@@ -39,8 +39,8 @@ export const pendingItems = {
   phone: {
     status: "test",
     text: p(
-      "Check existing photos and PDF files from Android gallery, Downloads and saved WhatsApp files.",
-      "ఆండ్రాయిడ్ గ్యాలరీ, డౌన్‌లోడ్స్, సేవ్ చేసిన WhatsApp ఫైళ్ళ నుంచి ఫోటోలు, PDFలను పరీక్షించడం.",
+      "Check photos, PDF, Word and Excel documents from Android gallery, Downloads and saved WhatsApp files.",
+      "ఆండ్రాయిడ్ గ్యాలరీ, డౌన్‌లోడ్స్, సేవ్ చేసిన WhatsApp ఫైళ్ళ నుంచి ఫోటోలు, PDF, Word, Excel పత్రాలను పరీక్షించడం.",
     ),
   },
   reader: {

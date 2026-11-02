@@ -1,3 +1,5 @@
+import { DocumentPicker } from "@/components/document-picker";
+import { normalizeUpload } from "@/lib/document-upload";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { compressImage, DOCUMENT } from "@/lib/image-compress";
 import { useState, type FormEvent } from "react";
@@ -222,10 +224,11 @@ export function PriceAndBill({
         <span className="text-sm font-semibold">{t(fuUi.billFile)}</span>
         <input
           type="file"
-          onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+          onChange={(e) => setFile(e.target.files?.[0] ? normalizeUpload(e.target.files[0]) : null)}
           className="block w-full min-w-0 text-sm"
         />
       </label>
+      <DocumentPicker disabled={m.isPending} onFiles={files => setFile(files[0] ?? null)} />
       <button className={btn} disabled={m.isPending}>
         {t(fuUi.saveBill)}
       </button>
@@ -398,3 +401,4 @@ export function ReceivedInfo({ at, distributorView }: { at: string; distributorV
     </p>
   );
 }
+

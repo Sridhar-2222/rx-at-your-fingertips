@@ -1,3 +1,5 @@
+import { documentUploadUi } from "./document-upload-content";
+import { DOCUMENT_TYPES } from "./document-upload";
 // Text and pure logic for shortage list, distributor stock import, patient health space and hospital directory.
 type T = { en: string; te: string };
 
@@ -78,7 +80,7 @@ export const mUi = {
   view: { en: "View", te: "చూడండి" },
   delete: { en: "Delete", te: "తొలగించండి" },
   confirmDelete: { en: "Delete this file permanently?", te: "ఈ ఫైల్‌ను శాశ్వతంగా తొలగించాలా?" },
-  fileBad: { en: "Use a PDF or photo under 10 MB.", te: "10 MB లోపు PDF లేదా ఫోటో వాడండి." },
+  fileBad: documentUploadUi.formats,
   needConsent: { en: "Tick the agreement box first.", te: "ముందు అంగీకార పెట్టె టిక్ చేయండి." },
   // directory
   dirTitle: { en: "Hospital directory", te: "ఆసుపత్రి డైరెక్టరీ" },
@@ -211,7 +213,7 @@ export function refillDue(lastRefill: string, everyDays: number, today: string):
   const a = Date.parse(lastRefill + "T00:00:00Z"), b = Date.parse(today + "T00:00:00Z");
   return everyDays - Math.round((b - a) / 86400000);
 }
-export const VAULT_TYPES = ["application/pdf", "image/jpeg", "image/png", "image/webp", "image/heic", "image/heif"];
+export const VAULT_TYPES = [...DOCUMENT_TYPES, "image/jpeg", "image/png", "image/webp", "image/heic", "image/heif"];
 export const VAULT_MAX = 10 * 1024 * 1024;
 export const vaultFileOk = (f: { type: string; size: number }) => VAULT_TYPES.includes(f.type) && f.size > 0 && f.size <= VAULT_MAX;
 
@@ -231,3 +233,4 @@ export const telHref = (n: string | null) => {
   const d = (n ?? "").replace(/[^\d+]/g, "");
   return d.replace(/\D/g, "").length >= 6 ? `tel:${d}` : null;
 };
+

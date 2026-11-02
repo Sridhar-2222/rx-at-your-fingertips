@@ -1,3 +1,5 @@
+import { DOCUMENT_TYPES, uploadExtension } from "./document-upload";
+import { documentUploadUi } from "./document-upload-content";
 // Prescription reading: pure logic (parsing, OCR adapter contract, image quality, catalogue matching).
 // Safety rules: nothing here guesses a medicine or dose. Unclear values become null and are shown as UNREADABLE.
 // Every OCR value is a suggestion with confidence; only a person can confirm a line.
@@ -159,12 +161,12 @@ export function assessQuality(g0: ArrayLike<number>, w: number, h: number): Qual
 }
 
 // ---------- files ----------
-export const RX_MIME = ["image/jpeg", "image/png", "image/webp", "application/pdf"];
+export const RX_MIME = ["image/jpeg", "image/png", "image/webp", ...DOCUMENT_TYPES];
 export function rxFileOk(f: { type: string; size: number }) {
   return RX_MIME.includes(f.type) && f.size > 0 && f.size <= 10 * 1024 * 1024;
 }
 export function rxPath(scope: { businessId: string | null; userId: string }, rxId: string, page: number, mime: string) {
-  const ext = mime === "application/pdf" ? "pdf" : (mime.split("/")[1] ?? "bin").replace("jpeg", "jpg");
+  const ext = uploadExtension(mime);
   return `${scope.businessId ? `b/${scope.businessId}` : `u/${scope.userId}`}/${rxId}/${page}.${ext}`;
 }
 /** One fingerprint for the whole upload (order-sensitive), used to block duplicate uploads. */
@@ -205,14 +207,14 @@ export const rxUi = {
   mine: { en: "My private space (only me)", te: "నా ప్రైవేట్ స్థలం (నాకు మాత్రమే)" },
   shop: { en: "Shop", te: "షాప్" },
   name: { en: "Title (e.g. patient first name + date)", te: "శీర్షిక (ఉదా. రోగి పేరు + తేదీ)" },
-  pages: { en: "Photos or PDF (up to 10 pages)", te: "ఫోటోలు లేదా PDF (10 పేజీల వరకు)" },
+  pages: { en: "Photos or documents (up to 10 files)", te: "ఫోటోలు లేదా పత్రాలు (గరిష్ఠం 10 ఫైళ్ళు)" },
   camera: { en: "Take photo", te: "ఫోటో తీయండి" },
   tips: { en: "Tips: flat paper, good light, no shadow, whole page in frame, hold steady.", te: "సూచనలు: కాగితం చదునుగా, మంచి వెలుతురు, నీడ లేకుండా, మొత్తం పేజీ ఫ్రేమ్‌లో, కదలకుండా." },
   consent: { en: "I have the patient's consent to store this prescription privately here.", te: "ఈ ప్రిస్క్రిప్షన్‌ను ఇక్కడ ప్రైవేట్‌గా ఉంచడానికి రోగి అనుమతి ఉంది." },
   upload: { en: "Upload", te: "అప్‌లోడ్" },
   duplicate: { en: "This exact prescription was already uploaded here.", te: "ఇదే ప్రిస్క్రిప్షన్ ఇక్కడ ఇప్పటికే అప్‌లోడ్ అయింది." },
   needConsent: { en: "Please tick consent first.", te: "ముందు అనుమతి టిక్ చేయండి." },
-  badFile: { en: "Use JPG, PNG, WEBP or PDF under 10 MB, max 10 files.", te: "10 MB లోపు JPG, PNG, WEBP లేదా PDF, గరిష్ఠం 10 ఫైళ్ళు." },
+  badFile: documentUploadUi.formats,
   failed: { en: "Could not save. Try again.", te: "సేవ్ కాలేదు. మళ్ళీ ప్రయత్నించండి." },
   list: { en: "Saved prescriptions", te: "సేవ్ చేసిన ప్రిస్క్రిప్షన్లు" },
   empty: { en: "None yet.", te: "ఇంకా ఏమీ లేవు." },
@@ -260,3 +262,4 @@ export const rxUi = {
   page: { en: "Page", te: "పేజీ" },
   openPdf: { en: "Open PDF", te: "PDF తెరవండి" },
 } satisfies Record<string, T>;
+

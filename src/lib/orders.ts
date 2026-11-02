@@ -1,3 +1,5 @@
+import { DOCUMENT_TYPES, uploadExtension } from "./document-upload";
+import { documentUploadUi } from "./document-upload-content";
 // Chemist → linked distributor orders: bilingual text + validation. Saved via submit_order / respond_order RPCs.
 type T = { en: string; te: string };
 
@@ -188,7 +190,7 @@ export const orUi = {
 } satisfies Record<string, T>;
 
 // ---- Bills and party ledger ----
-export const BILL_TYPES = ["application/pdf", "image/jpeg", "image/png", "image/webp"];
+export const BILL_TYPES = [...DOCUMENT_TYPES, "image/jpeg", "image/png", "image/webp"];
 export const BILL_MAX_BYTES = 10 * 1024 * 1024;
 export function checkBillFile(f: { type: string; size: number }): "type" | "size" | null {
   if (!BILL_TYPES.includes(f.type)) return "type";
@@ -197,7 +199,7 @@ export function checkBillFile(f: { type: string; size: number }): "type" | "size
 }
 /** Storage path: <distributor>/<order>/<id>.<ext> — storage rules check both folders. */
 export function billPath(distributorId: string, orderId: string, type: string, id: string): string {
-  const ext = type === "application/pdf" ? "pdf" : type === "image/png" ? "png" : type === "image/webp" ? "webp" : "jpg";
+  const ext = uploadExtension(type);
   return `${distributorId}/${orderId}/${id}.${ext}`;
 }
 const money = (s: string) => { const v = s.trim(); if (!/^\d+(\.\d{1,2})?$/.test(v)) return null; const n = Number(v); return n <= 100_000_000 ? n : null; };
@@ -256,14 +258,14 @@ Object.assign(rpcErrText, {
 export const blUi = {
   bill: { en: "Bill", te: "బిల్" },
   addBill: { en: "Attach bill", te: "బిల్ జత చేయండి" },
-  billFile: { en: "Bill file (PDF or photo, under 10 MB)", te: "బిల్ ఫైల్ (PDF లేదా ఫోటో, 10 MB లోపు)" },
+  billFile: documentUploadUi.invoice,
   billNumber: { en: "Bill number", te: "బిల్ నంబర్" },
   subtotal: { en: "Amount before tax (₹)", te: "పన్ను ముందు మొత్తం (₹)" },
   tax: { en: "GST amount (₹)", te: "GST మొత్తం (₹)" },
   total: { en: "Total", te: "మొత్తం" },
   saveBill: { en: "Save bill", te: "బిల్ సేవ్ చేయండి" },
   openBill: { en: "Open bill file", te: "బిల్ ఫైల్ తెరవండి" },
-  fileType: { en: "Use a PDF, JPG, PNG or WEBP file", te: "PDF, JPG, PNG లేదా WEBP ఫైల్ వాడండి" },
+  fileType: documentUploadUi.formats,
   fileSize: { en: "File must be under 10 MB", te: "ఫైల్ 10 MB లోపు ఉండాలి" },
   needFile: { en: "Choose the bill file", te: "బిల్ ఫైల్ ఎంచుకోండి" },
   badField: { en: "Check this field", te: "ఈ వివరం తనిఖీ చేయండి" },
@@ -283,3 +285,4 @@ export const blUi = {
   readOnly: { en: "Your distributor records bills and payments. Payments cannot be changed after saving.", te: "బిల్లులు, చెల్లింపులు మీ డిస్ట్రిబ్యూటర్ నమోదు చేస్తారు. సేవ్ తర్వాత మార్చలేరు." },
   permanent: { en: "Saved payments cannot be edited or deleted.", te: "సేవ్ చేసిన చెల్లింపులు మార్చలేరు, తొలగించలేరు." },
 } satisfies Record<string, T>;
+

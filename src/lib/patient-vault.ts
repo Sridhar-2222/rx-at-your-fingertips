@@ -1,3 +1,4 @@
+import { normalizeUpload, uploadExtension } from "./document-upload";
 import { isIsoDate, todayIst } from "./iso-date";
 import { vaultFileOk } from "./modules";
 
@@ -42,15 +43,16 @@ export class VaultUploadError extends Error { constructor(readonly code: "consen
 export async function uploadVault(job: UploadJob, d: VaultUploadDeps): Promise<"saved" | "existing"> {
   const check = async () => { if (!d.active() || await d.authorize() !== job.user || !d.active()) throw new VaultUploadError("scope"); };
   if (!job.consent) throw new VaultUploadError("consent");
-  if (!vaultFileOk(job.file)) throw new VaultUploadError("file");
+  const original = normalizeUpload(job.file);
+  if (!vaultFileOk(original)) throw new VaultUploadError("file");
   if (!validDocumentDate(job.date, job.now)) throw new VaultUploadError("date");
   await check(); d.stage("preparing");
-  const id = await vaultIdentity(job.user, await job.file.arrayBuffer());
+  const id = await vaultIdentity(job.user, await original.arrayBuffer());
   await check();
   if (await d.find(id)) return "existing";
-  const file = await d.prepare(job.file);
+  const file = await d.prepare(original);
   await check();
-  const ext = ({ "application/pdf": "pdf", "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/heic": "heic", "image/heif": "heif" } as Record<string, string>)[file.type];
+  const ext = uploadExtension(file.type);
   if (!ext || !vaultFileOk(file)) throw new VaultUploadError("file");
   const path = `${job.user}/${id}.${ext}`;
   d.stage("uploading"); await d.upload(path, file);

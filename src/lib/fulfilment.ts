@@ -1,3 +1,4 @@
+import { documentUploadUi } from "./document-upload-content";
 // Order fulfilment: pricing confirmed lines, bill totals and receiving goods into stock.
 // Totals mirror public.order_bill_totals exactly (GST rounded per line, then summed) so the screen
 // shows the same amount the database will bill.
@@ -84,7 +85,7 @@ export const fuUi = {
     te: "బిల్ మొత్తం నిర్ధారించిన పరిమాణాలు, రేట్ల నుండి లెక్కిస్తారు. టైప్ చేయలేరు.",
   },
   billNumber: { en: "Bill number", te: "బిల్ నంబర్" },
-  billFile: { en: "Bill file (PDF or photo)", te: "బిల్ ఫైల్ (PDF లేదా ఫోటో)" },
+  billFile: documentUploadUi.invoice,
   saveBill: { en: "Save prices and bill", te: "ధరలు, బిల్ సేవ్ చేయండి" },
   receiveTitle: { en: "Receive goods into stock", te: "సరుకును స్టాక్‌లోకి స్వీకరించండి" },
   receivedQty: { en: "Received", te: "అందింది" },
@@ -106,3 +107,4 @@ export const fuUi = {
     te: "సేవ్ కాలేదు. కనెక్షన్ చూసి మళ్ళీ ప్రయత్నించండి.",
   },
 } satisfies Record<string, T>;
+
