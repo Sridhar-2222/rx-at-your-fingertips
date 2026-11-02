@@ -9,6 +9,7 @@ export const vsUi = {
     te: "ముందు మెడికల్ షాప్‌లో చేరండి (నా మెడికల్ షాపులు పేజీ).",
   },
   shop: { en: "Shop", te: "షాప్" },
+  chooseShop: { en: "Choose a shop", te: "షాప్ ఎంచుకోండి" },
   howLong: { en: "For how long?", te: "ఎంత కాలం?" },
   days1: { en: "1 day", te: "1 రోజు" },
   days3: { en: "3 days", te: "3 రోజులు" },
