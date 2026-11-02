@@ -7,6 +7,8 @@ import { psErrorText, psUi } from "@/lib/patient-shops";
 import {
   daysLabel,
   SHARE_DAYS,
+  consentKey,
+  shareRequest,
   SHARED_URL_SECONDS,
   timeLeftText,
   vsUi,
@@ -104,15 +106,27 @@ function SharePanel({ recordId, onDone }: { recordId: string; onDone: () => void
   const active = (shops.data ?? []).filter((s) => s.status === "active");
   const [biz, setBiz] = useState("");
   const [days, setDays] = useState<ShareDays>(1);
-  const [consent, setConsent] = useState(false);
-  const shopId = active.some((s) => s.business_id === biz) ? biz : (active[0]?.business_id ?? "");
+  // Consent belongs to one recipient + duration; changing either un-ticks it.
+  const [consentFor, setConsentFor] = useState<string | null>(null);
+  const consent = consentFor === consentKey(biz, days);
+  const [notEligible, setNotEligible] = useState(false);
+  const ready = shareRequest({ recipient: biz, shops: active, days, consentFor });
   const share = useMutation({
     mutationFn: async () => {
+      // Re-check at save time: the shop may have left or been removed since this panel opened.
+      const fresh = await shops.refetch();
+      const req = shareRequest({ recipient: biz, shops: fresh.data ?? [], days, consentFor });
+      if (!req) {
+        setNotEligible(true);
+        setBiz("");
+        setConsentFor(null);
+        throw new Error("not_eligible");
+      }
       const { error } = await supabase.rpc("share_record", {
         p_record: recordId,
-        p_business: shopId,
-        p_days: days,
-        p_consent: consent,
+        p_business: req.business,
+        p_days: req.days,
+        p_consent: true,
       });
       if (error) throw new Error(error.message);
     },
@@ -131,7 +145,18 @@ function SharePanel({ recordId, onDone }: { recordId: string; onDone: () => void
         <>
           <label className="block font-semibold">
             {t(vsUi.shop)}
-            <select value={shopId} onChange={(e) => setBiz(e.target.value)} className={input}>
+            <select
+              value={biz}
+              onChange={(e) => {
+                setBiz(e.target.value);
+                setConsentFor(null);
+                setNotEligible(false);
+              }}
+              className={input}
+            >
+              <option value="" disabled>
+                {t(vsUi.chooseShop)}
+              </option>
               {active.map((s) => (
                 <option key={s.business_id} value={s.business_id}>
                   {s.shop_name}
@@ -151,7 +176,10 @@ function SharePanel({ recordId, onDone }: { recordId: string; onDone: () => void
                     type="radio"
                     name={`days-${recordId}`}
                     checked={days === d}
-                    onChange={() => setDays(d)}
+                    onChange={() => {
+                      setDays(d);
+                      setConsentFor(null);
+                    }}
                     className="sr-only"
                   />
                   {t(daysLabel[d])}
@@ -163,15 +191,23 @@ function SharePanel({ recordId, onDone }: { recordId: string; onDone: () => void
             <input
               type="checkbox"
               checked={consent}
-              onChange={(e) => setConsent(e.target.checked)}
+              disabled={!biz}
+              onChange={(e) => setConsentFor(e.target.checked ? consentKey(biz, days) : null)}
               className="mt-1 h-5 w-5 shrink-0"
             />
             {t(vsUi.consent)}
           </label>
-          {share.error && (
-            <p role="alert" className="text-destructive">
-              {t(psErrorText(share.error.message))}
+          {!ready && !notEligible && <p className="text-sm">{t(vsUi.pickFirst)}</p>}
+          {notEligible ? (
+            <p role="alert" className="font-semibold text-destructive">
+              {t(vsUi.notEligible)}
             </p>
+          ) : (
+            share.error && (
+              <p role="alert" className="text-destructive">
+                {t(psErrorText(share.error.message))}
+              </p>
+            )
           )}
         </>
       )}
@@ -179,7 +215,7 @@ function SharePanel({ recordId, onDone }: { recordId: string; onDone: () => void
         {active.length > 0 && (
           <button
             type="button"
-            disabled={!consent || share.isPending}
+            disabled={!ready || share.isPending}
             onClick={() => share.mutate()}
             className="min-h-11 flex-1 rounded-lg bg-primary font-bold text-primary-foreground disabled:opacity-50"
           >

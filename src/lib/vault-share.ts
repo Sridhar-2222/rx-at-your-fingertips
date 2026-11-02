@@ -3,6 +3,15 @@ type T = { en: string; te: string };
 
 export const vsUi = {
   share: { en: "Share with my chemist", te: "నా మెడికల్ షాప్‌తో పంచుకోండి" },
+  chooseShop: { en: "Choose the chemist…", te: "కెమిస్ట్‌ను ఎంచుకోండి…" },
+  pickFirst: {
+    en: "Choose the chemist and how long, then tick the consent box.",
+    te: "కెమిస్ట్‌ను, ఎంత కాలమో ఎంచుకుని, అంగీకార పెట్టెను టిక్ చేయండి.",
+  },
+  notEligible: {
+    en: "This chemist is no longer an active linked shop. Nothing was shared. Choose again.",
+    te: "ఈ కెమిస్ట్ ఇప్పుడు యాక్టివ్ లింక్ షాప్ కాదు. ఏదీ పంచుకోలేదు. మళ్ళీ ఎంచుకోండి.",
+  },
   shareTitle: { en: "Share this with a shop", te: "దీన్ని షాప్‌తో పంచుకోండి" },
   noShops: {
     en: "Join a chemist shop first (My chemist shops page).",
@@ -70,3 +79,23 @@ export function timeLeftText(expiresAt: string, now: number, t: (s: T) => string
 
 /** Signed URLs for shared files live only this long (seconds). */
 export const SHARED_URL_SECONDS = 60;
+
+type ShopRow = { business_id: string; status: string };
+/**
+ * A share needs an explicitly chosen, currently active joined shop and consent given for that exact
+ * recipient and duration (#63). Returns null when anything is missing — never a default recipient.
+ */
+export function shareRequest(input: {
+  recipient: string;
+  shops: readonly ShopRow[];
+  days: number;
+  consentFor: string | null;
+}): { business: string; days: ShareDays } | null {
+  const { recipient, shops, days, consentFor } = input;
+  if (!recipient || !(SHARE_DAYS as readonly number[]).includes(days)) return null;
+  if (!shops.some((s) => s.business_id === recipient && s.status === "active")) return null;
+  if (consentFor !== consentKey(recipient, days)) return null;
+  return { business: recipient, days: days as ShareDays };
+}
+/** Consent is bound to one recipient + duration; changing either clears it. */
+export const consentKey = (recipient: string, days: number) => `${recipient}:${days}`;
