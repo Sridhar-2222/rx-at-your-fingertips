@@ -1,5 +1,5 @@
 -- Covering indexes for foreign keys flagged by Supabase performance advisor (2 Nov 2026).
--- Additive only: no data, policy or grant changes. Not yet applied to the live project.
+-- Additive only: no data, policy or grant changes. Applied to the live project 2 Nov 2026.
 create index if not exists business_members_user_id_idx on public.business_members (user_id);
 create index if not exists dcl_chemist_id_idx on public.distributor_chemist_links (chemist_id);
 create index if not exists master_products_verified_by_idx on public.master_products (verified_by);
