@@ -1,3 +1,4 @@
+import { stockMedicineSearch } from '@/lib/medicine-search';
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { compressImage, DOCUMENT } from "@/lib/image-compress";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -14,6 +15,7 @@ import {
 } from "@/lib/shop-stock";
 
 export const Route = createFileRoute("/_authenticated/stock-records")({
+  validateSearch: stockMedicineSearch,
   head: () => ({
     meta: [
       { title: "Stock records — Rx Fingertip" },
@@ -36,6 +38,7 @@ const COLS = "id, product_name, pack, batch, expiry_date, mrp, quantity, bin, no
 const today = () => new Date().toISOString().slice(0, 10);
 
 function ShopStockPage() {
+  const requested = Route.useSearch();
   const { t } = useLang();
   const shops = useQuery({
     queryKey: ["my-shops"],
@@ -49,7 +52,7 @@ function ShopStockPage() {
   if (shops.isLoading) return <SiteShell><Loading className="p-8" /></SiteShell>;
   if (shops.error) return <SiteShell><LoadFailed className="p-8" message={ssUi.loadFailed} onRetry={() => shops.refetch()} /></SiteShell>;
   const list = shops.data ?? [];
-  const biz = picked ?? list[0]?.business_id;
+  const biz = picked ?? (requested.shop ? list.find(s => s.business_id === requested.shop)?.business_id : list[0]?.business_id);
   return (
     <SiteShell>
       <div className="mx-auto max-w-2xl space-y-5 px-4 py-6">
@@ -66,7 +69,7 @@ function ShopStockPage() {
             ) : (
               <p className="text-lg font-semibold">{list[0]?.businesses?.legal_name}</p>
             )}
-            <StockWorkspace key={biz} businessId={biz} />
+            <StockWorkspace key={`${biz}:${requested.q}`} businessId={biz} initialSearch={requested.q ?? ''} />
           </>
         )}
       </div>
@@ -75,7 +78,7 @@ function ShopStockPage() {
 }
 
 type Tab = "stock" | "expiry" | "check";
-function StockWorkspace({ businessId }: { businessId: string }) {
+function StockWorkspace({ businessId, initialSearch }: { businessId: string; initialSearch: string }) {
   const { t } = useLang();
   const [tab, setTab] = useState<Tab>("stock");
   const entries = useQuery({
@@ -98,7 +101,7 @@ function StockWorkspace({ businessId }: { businessId: string }) {
       </div>
       {entries.isLoading && <Loading />}
       {entries.error && <LoadFailed message={ssUi.loadFailed} onRetry={() => entries.refetch()} />}
-      {tab === "stock" && <StockTab businessId={businessId} entries={entries.data ?? []} loaded={!!entries.data} />}
+      {tab === "stock" && <StockTab businessId={businessId} entries={entries.data ?? []} loaded={!!entries.data} initialSearch={initialSearch} />}
       {tab === "expiry" && <ExpiryTab entries={entries.data ?? []} loaded={!!entries.data} />}
       {tab === "check" && <CheckTab businessId={businessId} entries={entries.data ?? []} loaded={!!entries.data} />}
     </>
@@ -115,11 +118,11 @@ function NoStockData() {
   );
 }
 
-function StockTab({ businessId, entries, loaded }: { businessId: string; entries: Entry[]; loaded: boolean }) {
+function StockTab({ businessId, entries, loaded, initialSearch }: { businessId: string; entries: Entry[]; loaded: boolean; initialSearch: string }) {
   const { t } = useLang();
   const [editing, setEditing] = useState<Entry | null>(null);
   const [, setFormKey] = useState(0);
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState(initialSearch);
   const [onlyReview, setOnlyReview] = useState(false);
   const q = search.trim().toLowerCase();
   const shown = entries.filter((e) => (!onlyReview || e.review_status === "needs_review") && (!q || [e.product_name, e.batch, e.bin, e.pack].some((v) => v?.toLowerCase().includes(q))));

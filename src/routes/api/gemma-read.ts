@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { GemmaError, GEMMA_MIME, MAX_PHOTO_BYTES, MAX_PRODUCT_PHOTOS, MAX_READ_PHOTOS, MAX_TOTAL_BYTES, parseJsonObject, readPrompt, toBase64, toReadFields } from "@/lib/gemma-core";
-import { callGemma, gemmaFail, gemmaKey, readViaSupabase, userClient, type GemmaPart } from "@/lib/gemma.server";
+import { callGemma, gemmaFail, gemmaKey, userClient, type GemmaPart } from "@/lib/gemma.server";
 
 // Optional cloud reading of SAVED product-pack / purchase-invoice photos. Sales bills are never accepted.
 export const Route = createFileRoute("/api/gemma-read")({
@@ -25,14 +25,9 @@ export const Route = createFileRoute("/api/gemma-read")({
           const kind = draft.operation as "product" | "purchase";
           if (kind === "product" && paths.length > MAX_PRODUCT_PHOTOS) throw new GemmaError("bad_input");
           const saved = new Set(((draft.photos as { path?: string }[] | null) ?? []).map((p) => p.path));
-          // No Google key in this app: let the Supabase reader (which holds the key) do it.
-          if (!gemmaKey()) {
-            for (const p of paths as string[]) {
-              if (!saved.has(p) || p.split("/")[0] !== draft.business_id || p.split("/")[1] !== draft.id) throw new GemmaError("forbidden");
-            }
-            const fields = toReadFields(kind, await readViaSupabase(request, kind, paths as string[]));
-            return Response.json({ ok: true, kind, fields }, { headers: { "cache-control": "no-store" } });
-          }
+          // Cloud consent covers Google's Gemma service only. Never send photos to the legacy
+          // reader, which may choose another provider, when this app's Google key is absent.
+          if (!gemmaKey()) throw new GemmaError("not_configured");
           const parts: GemmaPart[] = [{ text: readPrompt(kind) }];
           let total = 0;
           for (const p of paths as string[]) {

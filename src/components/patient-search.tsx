@@ -5,12 +5,12 @@ import { Button } from "@/components/ui/button";
 import { ExternalLink } from "lucide-react";
 import { useLang } from "@/lib/i18n";
 import { googleSearchUrl } from "@/lib/web-search";
-import { directoryQuery, medicineOnlyQuery, patientHomeUi, patientSearchShortcuts } from "@/lib/patient-home";
+import { directoryQuery, patientHomeUi, patientSearchShortcuts } from "@/lib/patient-home";
 
 export function PatientSearch() {
   const { t } = useLang();
   const [query, setQuery] = useState<string | null>(null);
-  const url = googleSearchUrl(medicineOnlyQuery(query ?? ""), "medicine");
+  const url = googleSearchUrl(query ?? "", "medicine");
   return <section aria-labelledby="patient-search-title" className="space-y-3">
     <h2 id="patient-search-title" className="text-xl font-bold text-primary">{t(patientHomeUi.search)}</h2>
     <WebSearch patient onSearch={setQuery} />

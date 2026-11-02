@@ -1,7 +1,10 @@
 import { useLocation } from "@tanstack/react-router";
 import { useLang } from "@/lib/i18n";
 import { pendingItems, pendingUi as ui } from "@/lib/page-pending-content";
-import { AUDIT_URL, pendingForPath, pendingSource, type PendingId } from "@/lib/page-pending";
+import { pendingForPath, pendingSource, type PendingId } from "@/lib/page-pending";
+import { pageRemedies, remedyUi } from '@/lib/page-remediation';
+
+export const REMEDIATION_URL = 'https://github.com/Sridhar-2222/rx-at-your-fingertips/blob/main/docs/handover/2026-11-02-page-remediation.md';
 
 export function PagePending() {
   const pathname = useLocation({ select: (location) => location.pathname });
@@ -11,20 +14,29 @@ export function PagePending() {
     <ul className="space-y-3">
       {items.map((id) => {
         const item = pendingItems[id];
+        const remedy = pageRemedies[id];
         return (
           <li key={id} className="space-y-1 text-sm leading-relaxed">
             <span className="mr-2 inline-block rounded-md bg-muted px-2 py-1 text-xs font-semibold">
-              {t(ui[item.status])}
+              {t(remedyUi[remedy.state])}
             </span>
-            <span>{t(item.text)}</span>
+            <details>
+              <summary className="min-h-11 cursor-pointer py-2 font-semibold">{t(remedy.problem)}</summary>
+              <dl className="space-y-3 border-l-2 border-accent pl-3">
+                {(['diagnosis', 'solution', 'next'] as const).map(field => <div key={field}>
+                  <dt className="font-semibold">{t(remedyUi[field])}</dt>
+                  <dd>{t(remedy[field])}</dd>
+                </div>)}
+              </dl>
             <a
-              href={pendingSource(id)}
+              href={remedy.state === 'source' ? REMEDIATION_URL + '#' + id.toLowerCase() : pendingSource(id)}
               target="_blank"
               rel="noopener noreferrer"
               className="ml-2 inline-flex min-h-11 items-center font-semibold text-primary underline underline-offset-4"
             >
-              {t(ui.source)}
+              {t('pr' in item && remedy.state !== 'source' ? remedyUi.proposed : remedyUi.technical)}
             </a>
+            </details>
           </li>
         );
       })}
@@ -33,13 +45,13 @@ export function PagePending() {
   return (
     <aside
       key={pathname}
-      aria-label={t(ui.title)}
+      aria-label={t(remedyUi.title)}
       className="mx-auto w-full max-w-3xl px-4 pb-6 print:hidden"
       data-page-pending
     >
       <div className="space-y-3 rounded-xl border-2 border-accent bg-card p-4">
-        <h2 className="text-lg font-bold text-primary">{t(ui.title)}</h2>
-        <p className="text-xs text-muted-foreground">{t(ui.checked)}</p>
+        <h2 className="text-lg font-bold text-primary">{t(remedyUi.title)}</h2>
+        <p className="text-xs text-muted-foreground">{t(remedyUi.note)}</p>
         {ids.length ? rows(ids.slice(0, 3)) : <p className="text-sm">{t(ui.none)}</p>}
         {ids.length > 3 && (
           <details key={pathname}>
@@ -50,12 +62,12 @@ export function PagePending() {
           </details>
         )}
         <a
-          href={AUDIT_URL}
+          href={REMEDIATION_URL}
           target="_blank"
           rel="noopener noreferrer"
           className="inline-flex min-h-11 items-center text-sm font-semibold text-primary underline underline-offset-4"
         >
-          {t(ui.source)}
+          {t(remedyUi.plan)}
         </a>
       </div>
     </aside>

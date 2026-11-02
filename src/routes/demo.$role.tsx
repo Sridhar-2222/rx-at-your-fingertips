@@ -1,3 +1,4 @@
+import { RoleFeatureTools } from '@/components/role-feature-tools';
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ArrowLeft, Lock } from "lucide-react";
 import { SiteShell } from "@/components/site-shell";
@@ -38,6 +39,8 @@ function DemoRole() {
           {t(demoUi.banner)}
         </p>
         <h1 className="mt-4 text-2xl font-bold text-primary">{t(roles[role].name)}</h1>
+
+        <RoleFeatureTools role={role} />
 
         <ul className="mt-4 grid grid-cols-3 gap-2">
           {d.stats.map((s) => (
