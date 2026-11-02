@@ -19,10 +19,10 @@ export const pendingItems = {
   vitalDelivery: {status: "setup", text: p("Vital Check: configure and test the secure n8n/Google Sheets daily workflow and approved WhatsApp utility template.", "ఆరోగ్య తనిఖీ: సురక్షిత n8n/Google Sheets రోజువారీ ప్రవాహం, ఆమోదించిన WhatsApp సందేశాన్ని ఏర్పాటు చేసి పరీక్షించాలి.")},
   vitalCamera: {status: "test", text: p("Vital Check camera pulse is experimental and unvalidated; confirm quality on supported phones before relying on estimates.", "ఆరోగ్య తనిఖీ కెమెరా నాడి అంచనా ప్రయోగాత్మకం; అనుకూల ఫోన్లలో నాణ్యతను పరీక్షించాలి.")},
   orderFile: {
-    status: "build",
+    status: "test",
     text: p(
-      "Send the original handwritten order photo or PDF to the distributor.",
-      "అసలు చేతిరాత ఆర్డర్ ఫోటో లేదా PDFను డిస్ట్రిబ్యూటర్‌కు పంపడం.",
+      "Attaching the original order photo or PDF is built (3 Nov). Test it with a chemist and its distributor.",
+      "అసలు ఆర్డర్ ఫోటో లేదా PDF జోడించడం తయారైంది (3 నవంబర్). కెమిస్ట్, డిస్ట్రిబ్యూటర్‌తో పరీక్షించాలి.",
     ),
   },
   tradeTest: {

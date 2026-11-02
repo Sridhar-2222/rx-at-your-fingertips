@@ -4,9 +4,6 @@ Generated from `src/lib/page-issues.ts` (run `bun scripts/issue-tracker.ts`). Th
 
 ## Feature still to build
 
-- [ ] **orderFile**: An attached order photo is not read automatically; the distributor must still read it and confirm the rows.
-  - Alternative before launch: Send the handwritten order photo to the distributor on WhatsApp and type the items in the app.
-  - Pages: `/`, `/pharmacy`, `/demo`, `/dashboards`, `/orders`, `/shortages`, chemist role
 - [ ] **salesReader**: Handwritten sales bills cannot be read automatically; this needs an approved AI provider and real sample bills.
   - Alternative before launch: Keep sales entry as a quick typed form, or record only the day's total sales.
   - Pages: `/sales-bill`, chemist role
@@ -91,6 +88,9 @@ Generated from `src/lib/page-issues.ts` (run `bun scripts/issue-tracker.ts`). Th
 
 ## Code ready; release test needed
 
+- [ ] **orderFile**: An attached order photo is not read automatically; the distributor must still read it and confirm the rows.
+  - Alternative before launch: Send the handwritten order photo to the distributor on WhatsApp and type the items in the app.
+  - Pages: `/`, `/pharmacy`, `/demo`, `/dashboards`, `/orders`, `/shortages`, chemist role
 - [ ] **recovery**: Saved review corrections live on the phone itself, so clearing browser data removes them.
   - Alternative before launch: Tell staff to finish one photo review before refreshing or switching apps.
   - Pages: `/shop-stock`, `/purchase-invoice`, `/sales-bill`

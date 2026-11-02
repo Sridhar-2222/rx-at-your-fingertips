@@ -750,6 +750,42 @@ export type Database = {
         }
         Relationships: []
       }
+      order_attachments: {
+        Row: {
+          chemist_id: string
+          created_at: string
+          file_name: string
+          file_path: string
+          id: string
+          mime_type: string
+          order_id: string
+          size_bytes: number
+          uploaded_by: string
+        }
+        Insert: {
+          chemist_id: string
+          created_at?: string
+          file_name: string
+          file_path: string
+          id: string
+          mime_type: string
+          order_id: string
+          size_bytes: number
+          uploaded_by: string
+        }
+        Update: {
+          chemist_id?: string
+          created_at?: string
+          file_name?: string
+          file_path?: string
+          id?: string
+          mime_type?: string
+          order_id?: string
+          size_bytes?: number
+          uploaded_by?: string
+        }
+        Relationships: []
+      }
       order_items: {
         Row: {
           batch: string | null
@@ -2235,6 +2271,16 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      attach_order_file: {
+        Args: {
+          p_id: string
+          p_mime: string
+          p_name: string
+          p_order: string
+          p_path: string
+        }
+        Returns: string
+      }
       accept_trade_invite: {
         Args: { p_chemist: string; p_code: string }
         Returns: string

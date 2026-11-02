@@ -9,6 +9,7 @@ import { BackHome, NotMember } from "@/components/task-nav";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/lib/i18n";
 import { BillInfo, LedgerSection } from "@/components/bills-ledger";
+import { OrderAttachments } from "@/components/order-attachments";
 import { PriceAndBill, ReceiveOrder, ReceivedInfo, type FulfilItem } from "@/components/order-fulfilment";
 import { AcceptInvite, InvitePanel, ReturnsSection } from "@/components/returns-invites";
 import {
@@ -252,6 +253,7 @@ function ChemistView({ shop }: { shop: Shop }) {
                 ))}
               </ul>
               {o.note && <p className="mt-1 text-sm italic">{o.note}</p>}
+              <OrderAttachments order={o.id} chemist={o.chemist_id} canAdd={o.status !== "cancelled"} />
               {billOf(o) && <BillInfo bill={billOf(o)!} />}
               {receiptOf(o) ? <ReceivedInfo at={receiptOf(o)!.received_at} /> : o.status === "billed" && <ReceiveOrder order={o.id} biz={biz} items={o.order_items} />}
               {["submitted", "accepted", "part_fulfilled"].includes(o.status) && !billOf(o) && <CancelOrderButton order={o.id} biz={biz} />}
@@ -628,6 +630,7 @@ function IncomingOrder({ o, from, biz }: { o: Order; from: string; biz: string }
       <p className="text-xs text-muted-foreground">{new Date(o.created_at).toLocaleString()}</p>
               <button type="button" onClick={() => downloadOrder(o)} className="min-h-12 rounded-lg border-2 border-primary px-3 font-semibold text-primary">{t(tradeExportUi.order)}</button>
       {o.note && <p className="mt-1 text-sm italic">{o.note}</p>}
+      <OrderAttachments order={o.id} chemist={o.chemist_id} canAdd={false} distributorView />
       <ul className="mt-2 space-y-2">
         {o.order_items.map((i) => (
           <li key={i.id} className="flex items-center justify-between gap-2 text-sm">
