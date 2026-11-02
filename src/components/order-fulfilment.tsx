@@ -274,7 +274,7 @@ export function ReceiveOrder({
   const [err, setErr] = useState<string | null>(null);
   const valid = lines.every((i) => validReceived(qty[i.id] ?? "", Number(i.confirmed_qty)));
   const targetOf = (i: FulfilItem) =>
-    target[i.id] ?? sameProduct(i.product_name, stock.data ?? [])[0]?.id ?? "";
+    target[i.id] ?? "";
   const m = useMutation({
     mutationFn: async () => {
       const { error } = await supabase.rpc("receive_order", {
