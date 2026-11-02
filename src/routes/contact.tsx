@@ -11,7 +11,7 @@ export const Route = createFileRoute("/contact")({
       { property: "og:description", content: "Contact details coming soon." },
     ],
   }),
-  component: () => {
+  component: function ContactPage() {
     const { lang } = useLang();
     return (
       <DocPage title={lang === "te" ? "సంప్రదించండి" : "Contact"}>

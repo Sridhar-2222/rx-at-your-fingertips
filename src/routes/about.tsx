@@ -11,7 +11,7 @@ export const Route = createFileRoute("/about")({
       { property: "og:description", content: "A mobile-first medicine app for Indian chemists, distributors, patients, hospitals and doctors." },
     ],
   }),
-  component: () => {
+  component: function AboutPage() {
     const { lang } = useLang();
     return lang === "te" ? (
       <DocPage title="మా గురించి">

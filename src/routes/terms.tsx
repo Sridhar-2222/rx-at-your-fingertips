@@ -11,7 +11,7 @@ export const Route = createFileRoute("/terms")({
       { property: "og:description", content: "Draft — pending review." },
     ],
   }),
-  component: () => {
+  component: function TermsPage() {
     const te = useLang().lang === "te";
     return (
       <DocPage title={te ? "వినియోగ నిబంధనలు" : "Terms of Use"}>
