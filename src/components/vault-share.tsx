@@ -5,6 +5,8 @@ import { LoadError } from "@/components/load-error";
 import { useLang } from "@/lib/i18n";
 import { psErrorText, psUi } from "@/lib/patient-shops";
 import {
+  canShareRecord,
+  selectedShareRecipient,
   daysLabel,
   SHARE_DAYS,
   SHARED_URL_SECONDS,
@@ -105,9 +107,10 @@ function SharePanel({ recordId, onDone }: { recordId: string; onDone: () => void
   const [biz, setBiz] = useState("");
   const [days, setDays] = useState<ShareDays>(1);
   const [consent, setConsent] = useState(false);
-  const shopId = active.some((s) => s.business_id === biz) ? biz : "";
+  const shopId = selectedShareRecipient(biz, active.map((s) => s.business_id));
   const share = useMutation({
     mutationFn: async () => {
+      if (!canShareRecord(shopId, consent)) throw new Error("not_allowed");
       const { error } = await supabase.rpc("share_record", {
         p_record: recordId,
         p_business: shopId,
@@ -180,7 +183,7 @@ function SharePanel({ recordId, onDone }: { recordId: string; onDone: () => void
         {active.length > 0 && (
           <button
             type="button"
-            disabled={!shopId || !consent || share.isPending}
+            disabled={!canShareRecord(shopId, consent) || share.isPending}
             onClick={() => share.mutate()}
             className="min-h-11 flex-1 rounded-lg bg-primary font-bold text-primary-foreground disabled:opacity-50"
           >
