@@ -40,7 +40,7 @@ test("private route parameters and query strings never enter status or source li
     );
   }
   expect(pendingSource("orderFile")).toBe(AUDIT_URL);
-  expect(pendingSource("recovery")).toEndWith("/pull/60");
+  expect(pendingSource("recovery")).toBe(AUDIT_URL);
 });
 test("all labels are bilingual and each pending list has valid unique items", () => {
   for (const label of [

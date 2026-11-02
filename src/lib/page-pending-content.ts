@@ -1,9 +1,9 @@
-// Reviewed against the owner's GitHub audit and open PRs on 2 November 2026.
+// Reviewed against the owner's GitHub audit and open PRs on 2 November 2026; items shipped in PR #69 updated 3 November 2026.
 // This is a release snapshot, not a live GitHub feed. Update it when work ships.
 const p = (en: string, te: string) => ({ en, te });
 export const pendingUi = {
   title: p("Pending on this page", "ఈ పేజీలో ఇంకా చేయాల్సినవి"),
-  checked: p("Checked: 2 November 2026", "తనిఖీ: 2 నవంబర్ 2026"),
+  checked: p("Checked: 3 November 2026", "తనిఖీ: 3 నవంబర్ 2026"),
   source: p("GitHub description", "GitHub వివరణ"),
   more: p("Show all pending items", "చేయాల్సినవన్నీ చూడండి"),
   none: p(
@@ -54,19 +54,17 @@ export const pendingItems = {
     ),
   },
   recovery: {
-    status: "build",
-    pr: 60,
+    status: "test",
     text: p(
-      "Keep photo-review corrections after refresh; the prepared fix is not yet in the app.",
-      "పేజీ రీఫ్రెష్ చేసినా ఫోటో సమీక్ష సవరణలు ఉండేలా చేయడం; సిద్ధమైన పరిష్కారం ఇంకా యాప్‌లో లేదు.",
+      "Photo-review corrections now stay after refresh (in the app since PR #69). Test on a real phone.",
+      "రీఫ్రెష్ చేసినా ఫోటో సమీక్ష సవరణలు ఇప్పుడు ఉంటాయి (PR #69 ద్వారా యాప్‌లో ఉంది). నిజమైన ఫోన్‌లో పరీక్షించాలి.",
     ),
   },
   captureNext: {
-    status: "build",
-    pr: 54,
+    status: "test",
     text: p(
-      "Allow Next after an incomplete or failed upload, while keeping unsaved work visible.",
-      "అసంపూర్ణ లేదా విఫలమైన అప్‌లోడ్ తర్వాత సేవ్ కాని వివరాలను చూపిస్తూ తరువాతి పేజీకి వెళ్లే అవకాశం.",
+      "Next now works after an incomplete or failed upload and keeps unsaved work visible (in the app since PR #69). Test on a real phone.",
+      "అసంపూర్ణ లేదా విఫలమైన అప్‌లోడ్ తర్వాత కూడా తరువాతి పేజీకి వెళ్లవచ్చు, సేవ్ కాని వివరాలు కనిపిస్తాయి (PR #69 ద్వారా యాప్‌లో ఉంది). నిజమైన ఫోన్‌లో పరీక్షించాలి.",
     ),
   },
   salesReader: {
@@ -84,11 +82,10 @@ export const pendingItems = {
     ),
   },
   dateReports: {
-    status: "build",
-    pr: 56,
+    status: "test",
     text: p(
-      "Finish the prepared product and date-range reports and verify complete totals.",
-      "సిద్ధమైన ఉత్పత్తి, తేదీల పరిధి నివేదికలను పూర్తి చేసి మొత్తం లెక్కలను పరీక్షించడం.",
+      "Product and date-range reports are in the app. Check that totals match your real records.",
+      "ఉత్పత్తి, తేదీల పరిధి నివేదికలు యాప్‌లో ఉన్నాయి. మొత్తం లెక్కలు నిజమైన రికార్డులతో సరిపోతున్నాయో పరీక్షించాలి.",
     ),
   },
   patientFiles: {
@@ -106,19 +103,17 @@ export const pendingItems = {
     ),
   },
   shareRecipient: {
-    status: "build",
-    pr: 63,
+    status: "test",
     text: p(
-      "Finish the prepared explicit-recipient selection for sharing a patient file.",
-      "రోగి ఫైల్ పంచుకునే ముందు గ్రహీతను స్పష్టంగా ఎంచుకునే సిద్ధమైన మార్పును పూర్తి చేయడం.",
+      "Sharing a patient file now needs an explicitly chosen recipient (in the app since PR #69). Test with two real accounts.",
+      "రోగి ఫైల్ పంచుకునేందుకు ఇప్పుడు గ్రహీతను స్పష్టంగా ఎంచుకోవాలి (PR #69 ద్వారా యాప్‌లో ఉంది). రెండు నిజమైన ఖాతాలతో పరీక్షించాలి.",
     ),
   },
   allVaultButtons: {
-    status: "build",
-    pr: 64,
+    status: "test",
     text: p(
-      "Add the prepared personal-vault button to every role home.",
-      "ప్రతి పాత్ర హోమ్‌లో సిద్ధమైన వ్యక్తిగత వాల్ట్ బటన్‌ను జోడించడం.",
+      "Every role home now has a personal-vault button (in the app since PR #69). Check it on each role.",
+      "ప్రతి పాత్ర హోమ్‌లో ఇప్పుడు వ్యక్తిగత వాల్ట్ బటన్ ఉంది (PR #69 ద్వారా యాప్‌లో ఉంది). ప్రతి పాత్రలో పరీక్షించాలి.",
     ),
   },
   searchAi: {
@@ -129,11 +124,10 @@ export const pendingItems = {
     ),
   },
   searchAccess: {
-    status: "build",
-    pr: 61,
+    status: "test",
     text: p(
-      "Add the prepared visible medicine-search and video shortcuts to role and demo pages.",
-      "పాత్ర, డెమో పేజీల్లో సిద్ధమైన మందుల శోధన, వీడియో షార్ట్‌కట్‌లను జోడించడం.",
+      "Medicine-search and video shortcuts are now on role and demo pages (in the app since PR #69). Test on Android.",
+      "మందుల శోధన, వీడియో షార్ట్‌కట్‌లు ఇప్పుడు పాత్ర, డెమో పేజీల్లో ఉన్నాయి (PR #69 ద్వారా యాప్‌లో ఉంది). ఆండ్రాయిడ్‌లో పరీక్షించాలి.",
     ),
   },
   prescription: {
@@ -228,11 +222,10 @@ export const pendingItems = {
     ),
   },
   receiptBatch: {
-    status: "build",
-    pr: 62,
+    status: "test",
     text: p(
-      "Apply the prepared receipt fix so a matching medicine name does not silently select an existing batch.",
-      "అందుకున్న స్టాక్‌లో మందు పేరు సరిపోతే పాత బ్యాచ్‌ను ఆటోమేటిక్‌గా ఎంచుకోకుండా సిద్ధమైన పరిష్కారాన్ని అమలు చేయడం.",
+      "Receiving stock no longer silently picks an existing batch when names match; you choose it. Test one real receipt.",
+      "పేరు సరిపోయినా అందుకున్న స్టాక్ పాత బ్యాచ్‌ను ఆటోమేటిక్‌గా ఎంచుకోదు; మీరే ఎంచుకోవాలి. ఒక నిజమైన స్వీకరణతో పరీక్షించాలి.",
     ),
   },
 } satisfies Record<
