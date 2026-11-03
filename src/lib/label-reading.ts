@@ -12,7 +12,11 @@ export function parseExpiry(s: string): string | null {
   const t = s.trim().toLowerCase();
   let m = t.match(/^(0?[1-9]|1[0-2])\s?[/.-]\s?(\d{4}|\d{2})$/);
   let mon: number, yr: number;
-  if (m) {
+  const iso = t.match(/^(\d{4})\s?[/.-]\s?(0?[1-9]|1[0-2])$/);
+  if (iso) {
+    yr = Number(iso[1]);
+    mon = Number(iso[2]);
+  } else if (m) {
     mon = Number(m[1]);
     yr = Number(m[2]);
   } else {
@@ -43,15 +47,16 @@ export const LABEL_FIELDS: LabelField[] = ["product_name", "batch", "expiry_date
 /** Read a strip/carton label. Only labelled values (B.No., Exp., MRP) are taken; unlabelled numbers are ignored. */
 export function parseLabel(text: string): LabelFields {
   const s = text.replace(/\s+/g, " ").trim();
+  // Batch: "B.No.: X", "B.No. : X", "Batch No.: X", "Batch Number X", "BN X", "Lot X". Real batch codes always carry a digit.
   const batch =
     s
       .match(
-        /\b(?:b\.?\s?no|batch(?:\s?no)?|lot(?:\s?no)?)\s*[.:#]?\s*([A-Z0-9][A-Z0-9\-/]{2,19})\b/i,
+        /\b(?:b\.?\s?no|bn|batch(?:\s?(?:no|number))?|lot(?:\s?(?:no|number))?)\b[\s.:#\-]*(?=[A-Z0-9\-/]*\d)([A-Z0-9][A-Z0-9\-/]{2,19})\b/i,
       )?.[1]
       ?.toUpperCase() ?? null;
   const expTxt =
     s.match(
-      /\b(?:exp(?:iry)?|use before|best before)\.?\s*(?:date)?\s*[.:]?\s*([A-Za-z]{3,9}[\s.\-']*\d{2,4}|\d{1,2}\s?[/.-]\s?\d{2,4})/i,
+      /\b(?:exp(?:iry)?|use before|best before)\b[\s.:\-]*(?:date\b)?[\s.:\-]*(\d{4}\s?[/.-]\s?\d{1,2}\b|[A-Za-z]{3,9}[\s.\-']*\d{2,4}|\d{1,2}\s?[/.-]\s?\d{2,4})/i,
     )?.[1] ?? null;
   const mrpTxt =
     s.match(
@@ -59,7 +64,7 @@ export function parseLabel(text: string): LabelFields {
     )?.[1] ?? null;
   const pack =
     s.match(
-      /\b(?:strip|pack|bottle|box)\s+of\s+\d{1,4}\s*(?:tab(?:let)?s?|cap(?:sule)?s?|ml|g)?\b|\b\d{1,3}\s?x\s?\d{1,4}\b|\b\d{1,4}\s?(?:'s|tabs?|caps?)\b|\b\d{1,4}\s?ml\b/i,
+      /\b(?:strip|pack|bottle|box)\s+of\s+\d{1,4}\s*(?:tab(?:let)?s?|cap(?:sule)?s?|ml|g)?\b|\b\d{1,3}\s?x\s?\d{1,4}\b|\b\d{1,4}\s?(?:'s|tabs?|caps?)\b|\b\d{1,4}\s?(?:tablets?|capsules?|softgels?|sachets?|ampoules?|vials?)\b|\b\d{1,4}\s?(?:ml|g|gm|gms|grams?)\b/i,
     )?.[0] ?? null;
   // Name: first chunk before any labelled field, must contain 3+ letters.
   const head = text

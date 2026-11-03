@@ -1,6 +1,6 @@
 import { DocumentPicker } from "@/components/document-picker";
 import { SharedFilesBanner } from "@/components/shared-files-banner";
-import { DOCUMENT_TYPES, isOfficeFile, normalizeUploads, uploadExtension } from "@/lib/document-upload";
+import { DOCUMENT_TYPES, isOfficeFile, normalizeUploads, normalizeUploadsAsync, uploadExtension } from "@/lib/document-upload";
 import { documentUploadUi } from "@/lib/document-upload-content";
 import { useEffect, useRef, useState } from 'react';
 import { Link } from '@tanstack/react-router';
@@ -127,7 +127,7 @@ function Flow({kind,biz,user,here}:{kind:CaptureKind;biz:string;user:string;here
  const patch=(k:keyof CaptureDetails,v:unknown)=>{setD(cur=>({...cur,[k]:v}));const warning=PRODUCT_FIELD_WARNINGS[k];if(warning)setUnclear(current=>current.filter(field=>field!==warning));setVerified(false);setSavedNote('');};
  // Phone photos are shrunk right away (labels and bills stay readable at 2200 px): far less memory on low-cost
  // Android phones, smaller uploads. A failed shrink keeps the original.
- const pick=async(files:FileList|File[]|null,side:string,replaceKey?:string)=>{if(!files?.length)return;const run=++pickRun.current;setPreparing(true);try{cancelAi();stopReading(null);const f:File[]=[];for(const x of normalizeUploads(files)){if(x.size>41943040){setError(t(documentUploadUi.captureFormats));return;}f.push(x.type.startsWith('image/')?await compressImage(x,DOCUMENT).catch(()=>x):x);} // one at a time: only one photo is decoded in memory
+ const pick=async(files:FileList|File[]|null,side:string,replaceKey?:string)=>{if(!files?.length)return;const run=++pickRun.current;setPreparing(true);try{cancelAi();stopReading(null);const f:File[]=[];for(const x of await normalizeUploadsAsync(files)){if(x.size>41943040){setError(t(documentUploadUi.captureFormats));return;}f.push(x.type.startsWith('image/')?await compressImage(x,DOCUMENT).catch(()=>x):x);} // one at a time: only one photo is decoded in memory
  if(run!==pickRun.current)return;picking.current=null;setInterrupted(false);const allowed=['image/jpeg','image/png','image/webp','image/heic','image/heif',...(kind==='product'?[]:DOCUMENT_TYPES)];if(f.some(x=>!allowed.includes(x.type)||x.size<=0||x.size>20971520)|| (kind!=='product'&&all.length-(replaceKey?1:0)+f.length>10)){setError(t(documentUploadUi.captureFormats));return;}
  cancelAi();setError('');setConsent(false);setVerified(false);setSavedNote('');if(replaceKey){setPhotos(p=>p.filter(x=>x.path!==replaceKey));setLocal(p=>p.filter(x=>x.id!==replaceKey));}
  if(kind==='product'){setPhotos(p=>p.filter(x=>x.side!==side));setLocal(p=>[...p.filter(x=>x.side!==side),{id:crypto.randomUUID(),side,file:f[0]??new File([],'')}]);}else setLocal(p=>[...p,...f.map(file=>({id:crypto.randomUUID(),side:'page',file}))]);}finally{if(run===pickRun.current)setPreparing(false);}};

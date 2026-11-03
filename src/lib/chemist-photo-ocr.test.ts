@@ -50,8 +50,8 @@ test("short noisy OCR fragments are left blank and marked unclear", () => {
 
 test("low-confidence label pages produce no field suggestions and mark values unclear", () => {
   const result = mapLocalOcrToCapture("product", [
-    page("front", "BeneTip Plus 250 mg", 44),
-    page("back", "Batch No: AB123\nExpiry Date: 04/2028\nMRP Rs. 26.00", 44),
+    page("front", "BeneTip Plus 250 mg", 20),
+    page("back", "Batch No: AB123\nExpiry Date: 04/2028\nMRP Rs. 26.00", 20),
   ]);
 
   expect(result.hasSuggestions).toBe(false);

@@ -54,3 +54,44 @@ export function uploadExtension(type: string): string {
 export function isOfficeFile(type: string): boolean {
   return OFFICE_TYPES.includes(type);
 }
+
+/** File type from the first bytes (JPEG, PNG, WebP, HEIC/HEIF, PDF). null when not recognised. */
+export function sniffMime(head: Uint8Array): string | null {
+  const at = (i: number) => head[i] ?? 0;
+  const ascii = (from: number, to: number) => String.fromCharCode(...Array.from(head.slice(from, to)));
+  if (at(0) === 0xff && at(1) === 0xd8 && at(2) === 0xff) return "image/jpeg";
+  if (at(0) === 0x89 && ascii(1, 4) === "PNG") return "image/png";
+  if (ascii(0, 4) === "RIFF" && ascii(8, 12) === "WEBP") return "image/webp";
+  if (ascii(0, 4) === "%PDF") return "application/pdf";
+  if (ascii(4, 8) === "ftyp") {
+    const brand = ascii(8, 12);
+    if (["heic", "heix", "hevc", "hevx"].includes(brand)) return "image/heic";
+    if (["mif1", "msf1", "heim", "heis"].includes(brand)) return "image/heif";
+  }
+  return null;
+}
+
+/**
+ * Android galleries, Drive and WhatsApp often hand over photos with no type or a name without an extension
+ * ("image:1000012345"). Those used to be refused. Here the real type is read from the file itself.
+ */
+export async function normalizeUploadsAsync(files: ArrayLike<File> | readonly File[] | null): Promise<File[]> {
+  const out: File[] = [];
+  for (const file of normalizeUploads(files)) {
+    const known = [...extensionsKnownTypes()].includes(file.type);
+    if (known || (file.type && !genericTypes.has(file.type) && !file.type.startsWith("image/"))) {
+      out.push(file);
+      continue;
+    }
+    try {
+      const sniffed = sniffMime(new Uint8Array(await file.slice(0, 16).arrayBuffer()));
+      out.push(sniffed ? new File([file], file.name, { type: sniffed, lastModified: file.lastModified }) : file);
+    } catch {
+      out.push(file);
+    }
+  }
+  return out;
+}
+function extensionsKnownTypes() {
+  return Object.keys(extensions);
+}

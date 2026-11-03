@@ -35,6 +35,8 @@ export function supportsLocalOcr(type: string): boolean {
 const MAX_PHOTOS = 10;
 const MAX_PHOTO_BYTES = 20 * 1024 * 1024;
 const MIN_PAGE_CONFIDENCE = 45;
+/** Pack photos (curved, glossy) read with lower page confidence than paper; every value is still reviewed by a person. */
+const MIN_PRODUCT_CONFIDENCE = 25;
 const STRENGTH_RE =
   /\b\d+(?:\.\d+)?\s?(?:mg|mcg|µg|g|ml|iu|%)\b(?:\s*\/\s*\d+(?:\.\d+)?\s?(?:mg|mcg|µg|g|ml|iu|%))?/i;
 
@@ -96,8 +98,9 @@ export function mapLocalOcrToCapture(
     return { fields: {}, unclear: [], manualOnly: true, hasSuggestions: false };
   }
 
+  const minConfidence = kind === "product" ? MIN_PRODUCT_CONFIDENCE : MIN_PAGE_CONFIDENCE;
   const readablePages = pages.filter(
-    (page) => page.confidence >= MIN_PAGE_CONFIDENCE && page.text.trim().length > 0,
+    (page) => page.confidence >= minConfidence && page.text.trim().length > 0,
   );
   const allText = readablePages.map((page) => page.text).join("\n");
   const unclear: string[] = [];
