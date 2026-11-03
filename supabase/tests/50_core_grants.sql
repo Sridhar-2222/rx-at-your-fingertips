@@ -17,16 +17,18 @@ select t.ok('anon and signed-in users never hold TRUNCATE, REFERENCES or TRIGGER
     and g.privilege_type in ('TRUNCATE','REFERENCES','TRIGGER')));
 select t.ok('every table privilege of anon/authenticated is backed by an RLS policy for that command',
   not exists (select 1 from information_schema.role_table_grants g where g.table_schema = 'public' and g.grantee in ('anon','authenticated')
+    and not exists (select 1 from pg_class v join pg_namespace vn on vn.oid = v.relnamespace  -- security_invoker views use base-table RLS
+      where vn.nspname = 'public' and v.relname = g.table_name and v.relkind = 'v' and 'security_invoker=true' = any(coalesce(v.reloptions, '{}')))
     and not exists (select 1 from t_policy_cmds pc where pc.tbl = g.table_name and pc.cmd = g.privilege_type and pc.role in (g.grantee, 'public'))));
 select t.ok('server-only WhatsApp tables are closed to anon and signed-in users',
   not exists (select 1 from unnest(array['wa_contacts','wa_events','wa_outbound','whatsapp_inbox','whatsapp_status','whatsapp_webhook_queue']) tb
     cross join unnest(array['anon','authenticated']) r
     where has_table_privilege(r, 'public.' || tb, 'SELECT') or has_table_privilege(r, 'public.' || tb, 'INSERT')
        or has_table_privilege(r, 'public.' || tb, 'UPDATE') or has_table_privilege(r, 'public.' || tb, 'DELETE')));
-select t.ok('anon can execute only preview_join_code and am_directory_editor',
+select t.ok('anon can execute only preview_join_code, am_directory_editor and resolve_business_domain',
   not exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
     where n.nspname = 'public' and has_function_privilege('anon', p.oid, 'EXECUTE')
-      and p.proname not in ('preview_join_code','am_directory_editor')));
+      and p.proname not in ('preview_join_code','am_directory_editor','resolve_business_domain')));
 select t.ok('no trigger function is executable by anon or signed-in users',
   not exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
     where n.nspname = 'public' and p.prorettype = 'trigger'::regtype

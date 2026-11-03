@@ -39,6 +39,9 @@ insert into storage.buckets(id, name, public, file_size_limit, allowed_mime_type
   ('bill-files', 'bill-files', false, 10485760, null), ('edu-videos', 'edu-videos', false, 52428800, null),
   ('patient-vault', 'patient-vault', false, 10485760, null), ('rx-scans', 'rx-scans', false, 10485760, null),
   ('shop-photos', 'shop-photos', false, 8388608, null);
+-- chemist-captures was created in the dashboard (no migration creates it); 20261102044652 expects it private.
+insert into storage.buckets(id, name, public, file_size_limit, allowed_mime_types) values
+  ('chemist-captures', 'chemist-captures', false, 10485760, null);
 
 -- Pre-existing public objects: EXACT copies of the live project (fsftbvchnifshndssowe), read on 2026-10-29
 -- with read-only catalog queries (pg_attribute, pg_constraint, pg_policies, pg_get_functiondef, grants).

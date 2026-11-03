@@ -8,6 +8,7 @@ Rx Fingertip is the **first implementation** of a small, low-cost platform: one 
 | Capability | Where it lives now | Notes |
 |---|---|---|
 | Multi-tenant businesses + staff roles | `businesses`, `business_members`, `create_my_workspace`, `add/set_role/remove_business_member`, `is_business_member/admin` | Every tenant row carries `business_id`; RLS checks membership. Generic `kind` column (chemist, distributor, hospital, clinic). |
+| Suspension, departments, settings, custom domains (pending) | `businesses.status`, `business_members.status`, `departments`, `member_departments`, `business_settings`, `business_domains` | Migration `20261103100000_tenant_foundation.sql`, not live yet. Spec mapping in `MULTI-TENANT.md`. |
 | Sign-in, including device-bound guest | Supabase Auth (email, anonymous) — `/auth` | Guests are real `auth.uid()` users under the same RLS. |
 | Business ↔ business links | `distributor_chemist_links`, `trade_invites`, `request/respond_trade_link`, `create/accept_trade_invite` | Supplier ↔ buyer relationship works for any trade. |
 | Orders, confirmation, short supply | `orders`, `order_items`, `submit_order`, `respond_order` | Idempotent (`client_request_id`): repeated taps do not duplicate. |

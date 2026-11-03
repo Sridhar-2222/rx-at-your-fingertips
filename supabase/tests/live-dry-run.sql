@@ -32,8 +32,256 @@ end $$;
 grant execute on all functions in schema t to anon, authenticated;
 
 $rxf_dry_0$;
-  -- ===== tests 10_patient_qr_preorders.sql =====
+  -- ===== migration 20261103100000_tenant_foundation.sql =====
   EXECUTE $rxf_dry_1$
+-- Multi-tenant foundation (Fingertip spec sections 3-7), extending the existing tenant model.
+-- businesses = tenants, business_members = tenant memberships. Nothing is renamed or rebuilt.
+-- Adds: business + membership status (suspension), departments, per-business settings, custom domains.
+-- Every write is an audited SECURITY DEFINER RPC; the new tables have SELECT-only grants for signed-in users.
+
+-- 1. Business (tenant) status. Clients have SELECT only on businesses, so only the server/SQL can change it.
+ALTER TABLE public.businesses ADD COLUMN IF NOT EXISTS status text NOT NULL DEFAULT 'active';
+ALTER TABLE public.businesses DROP CONSTRAINT IF EXISTS businesses_status_check;
+ALTER TABLE public.businesses ADD CONSTRAINT businesses_status_check CHECK (status IN ('active','suspended','closed'));
+
+-- 2. Membership status. A suspended member keeps their row (history, audit) but loses all access.
+ALTER TABLE public.business_members ADD COLUMN IF NOT EXISTS status text NOT NULL DEFAULT 'active';
+ALTER TABLE public.business_members DROP CONSTRAINT IF EXISTS business_members_status_check;
+ALTER TABLE public.business_members ADD CONSTRAINT business_members_status_check CHECK (status IN ('active','suspended'));
+
+-- 3. Membership helpers now require an active member of an active business. Same signatures and options,
+--    so every existing RLS policy and RPC that calls them is narrowed without being rewritten.
+CREATE OR REPLACE FUNCTION public.is_business_member(p_business uuid)
+ RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO 'public', 'pg_temp'
+AS $function$ select exists(select 1 from public.business_members m join public.businesses b on b.id = m.business_id
+  where m.business_id=p_business and m.user_id=auth.uid() and m.status='active' and b.status='active'); $function$;
+
+CREATE OR REPLACE FUNCTION public.is_business_admin(p_business uuid)
+ RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO 'public', 'pg_temp'
+AS $function$ select exists(select 1 from public.business_members m join public.businesses b on b.id = m.business_id
+  where m.business_id=p_business and m.user_id=auth.uid() and m.role in ('owner','admin') and m.status='active' and b.status='active'); $function$;
+
+-- member_role gates add/set_role/remove_business_member.
+CREATE OR REPLACE FUNCTION public.member_role(p_business uuid) RETURNS text
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
+  select m.role from public.business_members m join public.businesses b on b.id = m.business_id
+  where m.business_id = p_business and m.user_id = auth.uid() and m.status = 'active' and b.status = 'active';
+$$;
+
+CREATE OR REPLACE FUNCTION public.can_publish_videos() RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
+  select exists(select 1 from public.business_members m join public.businesses b on b.id = m.business_id
+    where m.user_id = auth.uid() and m.role in ('owner','admin') and m.status = 'active' and b.status = 'active');
+$$;
+
+-- shop-photos storage policies queried business_members directly; route them through the helper.
+DROP POLICY IF EXISTS shop_photos_read ON storage.objects;
+DROP POLICY IF EXISTS shop_photos_insert ON storage.objects;
+DROP POLICY IF EXISTS shop_photos_update ON storage.objects;
+CREATE POLICY shop_photos_read ON storage.objects FOR SELECT TO authenticated
+  USING (bucket_id = 'shop-photos' AND EXISTS (SELECT 1 FROM public.businesses b WHERE b.id::text = (storage.foldername(name))[1] AND public.is_business_member(b.id)));
+CREATE POLICY shop_photos_insert ON storage.objects FOR INSERT TO authenticated
+  WITH CHECK (bucket_id = 'shop-photos' AND EXISTS (SELECT 1 FROM public.businesses b WHERE b.id::text = (storage.foldername(name))[1] AND public.is_business_member(b.id)));
+CREATE POLICY shop_photos_update ON storage.objects FOR UPDATE TO authenticated
+  USING (bucket_id = 'shop-photos' AND EXISTS (SELECT 1 FROM public.businesses b WHERE b.id::text = (storage.foldername(name))[1] AND public.is_business_member(b.id)));
+
+-- 4. Suspend / restore a member. Owners cannot be suspended; only the owner can suspend an admin; no self-suspension.
+CREATE OR REPLACE FUNCTION public.set_business_member_status(p_business uuid, p_user uuid, p_status text)
+RETURNS text LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+declare my_role text := public.member_role(p_business); cur_role text; cur_status text;
+begin
+  if my_role is null or my_role not in ('owner','admin') then raise exception 'not_allowed'; end if;
+  if p_status not in ('active','suspended') then raise exception 'bad_status'; end if;
+  if p_user = auth.uid() then raise exception 'not_allowed'; end if;
+  select role, status into cur_role, cur_status from public.business_members where business_id = p_business and user_id = p_user for update;
+  if cur_role is null then raise exception 'not_member'; end if;
+  if cur_role = 'owner' or (cur_role = 'admin' and my_role <> 'owner') then raise exception 'not_allowed'; end if;
+  if cur_status = p_status then return 'ok'; end if;
+  update public.business_members set status = p_status where business_id = p_business and user_id = p_user;
+  insert into public.audit_logs(actor_id, business_id, entity_type, entity_id, action, details)
+  values (auth.uid(), p_business, 'business_member', p_user, 'set_status', jsonb_build_object('from', cur_status, 'to', p_status));
+  return 'ok';
+end; $$;
+
+-- 5. Departments and department assignments (composite keys keep both inside one business).
+CREATE TABLE public.departments (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  business_id uuid NOT NULL REFERENCES public.businesses(id) ON DELETE CASCADE,
+  name text NOT NULL CHECK (char_length(btrim(name)) BETWEEN 1 AND 60),
+  is_active boolean NOT NULL DEFAULT true,
+  created_by uuid REFERENCES auth.users(id),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (business_id, id)
+);
+CREATE UNIQUE INDEX departments_business_name_key ON public.departments (business_id, lower(btrim(name)));
+
+CREATE TABLE public.member_departments (
+  business_id uuid NOT NULL,
+  department_id uuid NOT NULL,
+  user_id uuid NOT NULL,
+  assigned_by uuid REFERENCES auth.users(id),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (department_id, user_id),
+  FOREIGN KEY (business_id, department_id) REFERENCES public.departments(business_id, id) ON DELETE CASCADE,
+  FOREIGN KEY (business_id, user_id) REFERENCES public.business_members(business_id, user_id) ON DELETE CASCADE
+);
+CREATE INDEX member_departments_business_user_idx ON public.member_departments (business_id, user_id);
+
+ALTER TABLE public.departments ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.member_departments ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON public.departments, public.member_departments FROM anon, authenticated;
+GRANT SELECT ON public.departments, public.member_departments TO authenticated;
+GRANT ALL ON public.departments, public.member_departments TO service_role;
+CREATE POLICY departments_read_member ON public.departments FOR SELECT TO authenticated USING (public.is_business_member(business_id));
+CREATE POLICY member_departments_read_member ON public.member_departments FOR SELECT TO authenticated USING (public.is_business_member(business_id));
+
+-- Create (p_id null) or rename / switch on-off a department. Max 50 per business.
+CREATE OR REPLACE FUNCTION public.save_department(p_business uuid, p_id uuid, p_name text, p_active boolean DEFAULT true)
+RETURNS uuid LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+declare nm text := btrim(coalesce(p_name, '')); did uuid;
+begin
+  if not public.is_business_admin(p_business) then raise exception 'not_allowed'; end if;
+  if char_length(nm) not between 1 and 60 then raise exception 'bad_name'; end if;
+  if exists(select 1 from public.departments where business_id = p_business and lower(btrim(name)) = lower(nm) and id is distinct from p_id) then
+    raise exception 'duplicate_name';
+  end if;
+  if p_id is null then
+    if (select count(*) from public.departments where business_id = p_business) >= 50 then raise exception 'too_many'; end if;
+    insert into public.departments(business_id, name, is_active, created_by) values (p_business, nm, coalesce(p_active, true), auth.uid())
+    returning id into did;
+  else
+    update public.departments set name = nm, is_active = coalesce(p_active, true) where id = p_id and business_id = p_business
+    returning id into did;
+    if did is null then raise exception 'not_found'; end if;
+  end if;
+  insert into public.audit_logs(actor_id, business_id, entity_type, entity_id, action, details)
+  values (auth.uid(), p_business, 'department', did, case when p_id is null then 'create' else 'update' end,
+          jsonb_build_object('active', coalesce(p_active, true)));
+  return did;
+end; $$;
+
+CREATE OR REPLACE FUNCTION public.set_member_department(p_business uuid, p_user uuid, p_department uuid, p_assigned boolean)
+RETURNS text LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+begin
+  if not public.is_business_admin(p_business) then raise exception 'not_allowed'; end if;
+  if not exists(select 1 from public.departments where id = p_department and business_id = p_business) then raise exception 'not_found'; end if;
+  if not exists(select 1 from public.business_members where business_id = p_business and user_id = p_user) then raise exception 'not_member'; end if;
+  if p_assigned then
+    if not exists(select 1 from public.departments where id = p_department and is_active) then raise exception 'inactive_department'; end if;
+    insert into public.member_departments(business_id, department_id, user_id, assigned_by)
+    values (p_business, p_department, p_user, auth.uid()) on conflict do nothing;
+  else
+    delete from public.member_departments where business_id = p_business and department_id = p_department and user_id = p_user;
+  end if;
+  insert into public.audit_logs(actor_id, business_id, entity_type, entity_id, action, details)
+  values (auth.uid(), p_business, 'member_department', p_user, case when p_assigned then 'assign' else 'unassign' end,
+          jsonb_build_object('department_id', p_department));
+  return 'ok';
+end; $$;
+
+-- For future policies: is the caller an active member assigned to this active department?
+CREATE OR REPLACE FUNCTION public.in_department(p_business uuid, p_department uuid)
+RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
+  select public.is_business_member(p_business) and exists(
+    select 1 from public.member_departments md join public.departments d on d.id = md.department_id and d.business_id = md.business_id
+    where md.business_id = p_business and md.department_id = p_department and md.user_id = auth.uid() and d.is_active);
+$$;
+
+-- 6. Per-business settings (one JSON object per business, 16 KB max).
+CREATE TABLE public.business_settings (
+  business_id uuid PRIMARY KEY REFERENCES public.businesses(id) ON DELETE CASCADE,
+  settings jsonb NOT NULL DEFAULT '{}'::jsonb CHECK (jsonb_typeof(settings) = 'object'),
+  updated_by uuid REFERENCES auth.users(id),
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+ALTER TABLE public.business_settings ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON public.business_settings FROM anon, authenticated;
+GRANT SELECT ON public.business_settings TO authenticated;
+GRANT ALL ON public.business_settings TO service_role;
+CREATE POLICY business_settings_read_member ON public.business_settings FOR SELECT TO authenticated USING (public.is_business_member(business_id));
+
+CREATE OR REPLACE FUNCTION public.set_business_settings(p_business uuid, p_settings jsonb)
+RETURNS text LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+begin
+  if not public.is_business_admin(p_business) then raise exception 'not_allowed'; end if;
+  if p_settings is null or jsonb_typeof(p_settings) <> 'object' or octet_length(p_settings::text) > 16384 then raise exception 'bad_settings'; end if;
+  insert into public.business_settings(business_id, settings, updated_by, updated_at) values (p_business, p_settings, auth.uid(), now())
+  on conflict (business_id) do update set settings = excluded.settings, updated_by = excluded.updated_by, updated_at = now();
+  insert into public.audit_logs(actor_id, business_id, entity_type, entity_id, action, details)
+  values (auth.uid(), p_business, 'business_settings', p_business, 'set',
+          jsonb_build_object('keys', (select coalesce(jsonb_agg(k order by k), '[]'::jsonb) from jsonb_object_keys(p_settings) k)));
+  return 'ok';
+end; $$;
+
+-- 7. Custom domains. Owners/admins request; only the server (service_role) marks a domain verified after a DNS check.
+CREATE TABLE public.business_domains (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  business_id uuid NOT NULL REFERENCES public.businesses(id) ON DELETE CASCADE,
+  domain_name text NOT NULL UNIQUE CHECK (domain_name = lower(domain_name)
+    AND domain_name ~ '^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$' AND char_length(domain_name) <= 253),
+  verification_status text NOT NULL DEFAULT 'pending' CHECK (verification_status IN ('pending','verified','failed')),
+  verified_at timestamptz,
+  requested_by uuid REFERENCES auth.users(id),
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX business_domains_business_idx ON public.business_domains (business_id);
+ALTER TABLE public.business_domains ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON public.business_domains FROM anon, authenticated;
+GRANT SELECT ON public.business_domains TO authenticated;
+GRANT ALL ON public.business_domains TO service_role;
+CREATE POLICY business_domains_read_admin ON public.business_domains FOR SELECT TO authenticated USING (public.is_business_admin(business_id));
+
+CREATE OR REPLACE FUNCTION public.request_business_domain(p_business uuid, p_domain text)
+RETURNS uuid LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+declare d text := rtrim(lower(btrim(coalesce(p_domain, ''))), '.'); did uuid;
+begin
+  if not public.is_business_admin(p_business) then raise exception 'not_allowed'; end if;
+  if char_length(d) > 253 or d !~ '^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$' then raise exception 'bad_domain'; end if;
+  if exists(select 1 from public.business_domains where domain_name = d) then raise exception 'domain_taken'; end if;
+  if (select count(*) from public.business_domains where business_id = p_business) >= 5 then raise exception 'too_many'; end if;
+  insert into public.business_domains(business_id, domain_name, requested_by) values (p_business, d, auth.uid()) returning id into did;
+  insert into public.audit_logs(actor_id, business_id, entity_type, entity_id, action, details)
+  values (auth.uid(), p_business, 'business_domain', did, 'request', jsonb_build_object('domain', d));
+  return did;
+end; $$;
+
+CREATE OR REPLACE FUNCTION public.remove_business_domain(p_business uuid, p_domain_id uuid)
+RETURNS text LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+declare d text;
+begin
+  if not public.is_business_admin(p_business) then raise exception 'not_allowed'; end if;
+  delete from public.business_domains where id = p_domain_id and business_id = p_business returning domain_name into d;
+  if d is null then raise exception 'not_found'; end if;
+  insert into public.audit_logs(actor_id, business_id, entity_type, entity_id, action, details)
+  values (auth.uid(), p_business, 'business_domain', p_domain_id, 'remove', jsonb_build_object('domain', d));
+  return 'ok';
+end; $$;
+
+-- Hostname -> business identity for verified domains of active businesses. A domain is public DNS data and only
+-- picks which business's sign-in/branding to show; it never grants access (RLS still checks membership).
+CREATE OR REPLACE FUNCTION public.resolve_business_domain(p_host text)
+RETURNS TABLE(business_id uuid, kind text, legal_name text)
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
+  select b.id, b.kind, b.legal_name from public.business_domains d join public.businesses b on b.id = d.business_id
+  where d.domain_name = rtrim(lower(btrim(coalesce(p_host, ''))), '.') and d.verification_status = 'verified' and b.status = 'active'
+  limit 1;
+$$;
+
+-- 8. Function grants: nothing for PUBLIC/anon except the domain resolver.
+REVOKE ALL ON FUNCTION public.set_business_member_status(uuid, uuid, text), public.save_department(uuid, uuid, text, boolean),
+  public.set_member_department(uuid, uuid, uuid, boolean), public.in_department(uuid, uuid),
+  public.set_business_settings(uuid, jsonb), public.request_business_domain(uuid, text),
+  public.remove_business_domain(uuid, uuid), public.resolve_business_domain(text) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.set_business_member_status(uuid, uuid, text), public.save_department(uuid, uuid, text, boolean),
+  public.set_member_department(uuid, uuid, uuid, boolean), public.in_department(uuid, uuid),
+  public.set_business_settings(uuid, jsonb), public.request_business_domain(uuid, text),
+  public.remove_business_domain(uuid, uuid), public.resolve_business_domain(text) TO authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.resolve_business_domain(text) TO anon;
+
+$rxf_dry_1$;
+  -- ===== tests 10_patient_qr_preorders.sql =====
+  EXECUTE $rxf_dry_2$
+reset role;
+select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Access tests for patient QR join + pre-orders. Synthetic users only; runs on a throwaway local DB.
 -- O = chemist A owner, S = chemist A staff, O2 = chemist B owner, DO = distributor owner,
 -- P / P2 = patients.
@@ -172,9 +420,11 @@ select t.ok('audit log contains no medicine names or notes',
 
 reset role;
 
-$rxf_dry_1$;
+$rxf_dry_2$;
   -- ===== tests 20_patient_record_shares.sql =====
-  EXECUTE $rxf_dry_2$
+  EXECUTE $rxf_dry_3$
+reset role;
+select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Access tests for time-limited vault record sharing. Synthetic users only; local throwaway DB.
 -- O = shop A owner, S = shop A staff, O2 = shop B owner, P = patient (joined A and B), P2 = other patient.
 insert into auth.users(id, email) values
@@ -310,9 +560,11 @@ select t.ok('audit log has no record titles', not exists (select 1 from public.a
 
 reset role;
 
-$rxf_dry_2$;
+$rxf_dry_3$;
   -- ===== tests 30_care_listings.sql =====
-  EXECUTE $rxf_dry_3$
+  EXECUTE $rxf_dry_4$
+reset role;
+select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Access tests for the labs/emergency directory. Synthetic users only; local throwaway DB.
 -- E = directory editor, U = ordinary signed-in user (also a shop owner), anon = visitor.
 insert into auth.users(id, email) values
@@ -368,9 +620,11 @@ select t.ok('audit log records create, verify, update and hide', (select count(*
 
 reset role;
 
-$rxf_dry_3$;
+$rxf_dry_4$;
   -- ===== tests 40_patient_module_grants.sql =====
-  EXECUTE $rxf_dry_4$
+  EXECUTE $rxf_dry_5$
+reset role;
+select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Privilege tests: with Supabase default privileges in place, the new objects expose only the intended grants.
 select t.ok('anon cannot execute any signed-in-only patient/directory RPC',
   not exists (select 1 from unnest(array['shop_join_code(uuid)','rotate_shop_join_code(uuid)','join_shop(text,boolean)','leave_shop(uuid)','list_my_shops()',
@@ -403,9 +657,11 @@ select t.ok('signed-in users only have SELECT on the readable new tables (no ins
 
 reset role;
 
-$rxf_dry_4$;
+$rxf_dry_5$;
   -- ===== tests 50_core_grants.sql =====
-  EXECUTE $rxf_dry_5$
+  EXECUTE $rxf_dry_6$
+reset role;
+select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Platform-wide privilege rules (20261030100000_core_grants_hardening). Written as general rules over every
 -- public table and function, so a future migration that reintroduces wide grants fails here too.
 
@@ -425,16 +681,18 @@ select t.ok('anon and signed-in users never hold TRUNCATE, REFERENCES or TRIGGER
     and g.privilege_type in ('TRUNCATE','REFERENCES','TRIGGER')));
 select t.ok('every table privilege of anon/authenticated is backed by an RLS policy for that command',
   not exists (select 1 from information_schema.role_table_grants g where g.table_schema = 'public' and g.grantee in ('anon','authenticated')
+    and not exists (select 1 from pg_class v join pg_namespace vn on vn.oid = v.relnamespace  -- security_invoker views use base-table RLS
+      where vn.nspname = 'public' and v.relname = g.table_name and v.relkind = 'v' and 'security_invoker=true' = any(coalesce(v.reloptions, '{}')))
     and not exists (select 1 from t_policy_cmds pc where pc.tbl = g.table_name and pc.cmd = g.privilege_type and pc.role in (g.grantee, 'public'))));
 select t.ok('server-only WhatsApp tables are closed to anon and signed-in users',
   not exists (select 1 from unnest(array['wa_contacts','wa_events','wa_outbound','whatsapp_inbox','whatsapp_status','whatsapp_webhook_queue']) tb
     cross join unnest(array['anon','authenticated']) r
     where has_table_privilege(r, 'public.' || tb, 'SELECT') or has_table_privilege(r, 'public.' || tb, 'INSERT')
        or has_table_privilege(r, 'public.' || tb, 'UPDATE') or has_table_privilege(r, 'public.' || tb, 'DELETE')));
-select t.ok('anon can execute only preview_join_code and am_directory_editor',
+select t.ok('anon can execute only preview_join_code, am_directory_editor and resolve_business_domain',
   not exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
     where n.nspname = 'public' and has_function_privilege('anon', p.oid, 'EXECUTE')
-      and p.proname not in ('preview_join_code','am_directory_editor')));
+      and p.proname not in ('preview_join_code','am_directory_editor','resolve_business_domain')));
 select t.ok('no trigger function is executable by anon or signed-in users',
   not exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
     where n.nspname = 'public' and p.prorettype = 'trigger'::regtype
@@ -511,9 +769,11 @@ reset role;
 
 reset role;
 
-$rxf_dry_5$;
+$rxf_dry_6$;
   -- ===== tests 60_order_fulfilment.sql =====
-  EXECUTE $rxf_dry_6$
+  EXECUTE $rxf_dry_7$
+reset role;
+select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- End-to-end chemist <-> distributor flow (issue #11 acceptance): chemist orders 10, distributor confirms 7,
 -- prices it, bills it; chemist receives it. Bill, stock and ledger must all reflect 7. Synthetic data only.
 -- CO = chemist owner, CS = chemist staff, DO = distributor owner, XO = other chemist owner, XD = other distributor.
@@ -670,9 +930,11 @@ select t.ok('every step was audited (submit, respond, set_rates, bill, 2 purchas
 
 reset role;
 
-$rxf_dry_6$;
+$rxf_dry_7$;
   -- ===== tests 70_prescriptions.sql =====
-  EXECUTE $rxf_dry_7$
+  EXECUTE $rxf_dry_8$
+reset role;
+select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Prescription reading access and safety rules (existing tables from 20261028172216). Synthetic data only.
 -- PA = patient A, PB = patient B, SO = shop owner, SS = shop staff, XO = other shop owner.
 insert into auth.users(id, email) values
@@ -743,9 +1005,11 @@ select t.ok('audit rows for prescription lines hold no medicine text',
 
 reset role;
 
-$rxf_dry_7$;
+$rxf_dry_8$;
   -- ===== tests 80_invites_returns.sql =====
-  EXECUTE $rxf_dry_8$
+  EXECUTE $rxf_dry_9$
+reset role;
+select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Distributor invitations and chemist returns (20261030130000). Synthetic data only.
 -- DO = distributor owner, DS = distributor staff, CO = chemist owner, CS = chemist staff, XO = other chemist owner.
 insert into auth.users(id, email) values
@@ -844,9 +1108,11 @@ select t.ok('every invite and return step was audited',
 
 reset role;
 
-$rxf_dry_8$;
+$rxf_dry_9$;
   -- ===== tests 85_distributor_stock_safety.sql =====
-  EXECUTE $rxf_dry_9$
+  EXECUTE $rxf_dry_10$
+reset role;
+select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Distributor stock sharing and order allocation safety. Synthetic rows only.
 -- DO = distributor owner, DS = distributor staff, C1/C2 = linked chemist owners, X = unlinked chemist.
 INSERT INTO auth.users(id, email) VALUES
@@ -1065,9 +1331,11 @@ SELECT t.ok('stock sharing, import, order, reservation, cancellation and receipt
 
 reset role;
 
-$rxf_dry_9$;
+$rxf_dry_10$;
   -- ===== tests 90_uploads_care_verification.sql =====
-  EXECUTE $rxf_dry_10$
+  EXECUTE $rxf_dry_11$
+reset role;
+select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Upload restrictions and doctor/hospital verification (20261030140000). Synthetic data only.
 select t.ok('every bucket limits file types to what the app accepts, and stays private',
   (select bool_and(not public and allowed_mime_types is not null) from storage.buckets where id in ('bill-files','edu-videos','patient-vault','rx-scans','shop-photos'))
@@ -1125,9 +1393,225 @@ select t.ok('verify and unverify were audited without the note', (select count(*
 
 reset role;
 
-$rxf_dry_10$;
+$rxf_dry_11$;
+  -- ===== tests 95_vital_check.sql =====
+  EXECUTE $rxf_dry_12$
+reset role;
+select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
+-- Run in a rollback transaction after the migration. Synthetic accounts only.
+insert into auth.users(id,email) values ('de320002-0000-4000-8000-000000000001','vital-test-1@example.invalid'),('de320002-0000-4000-8000-000000000002','vital-test-2@example.invalid');
+set local role authenticated;
+set local request.jwt.claims='{"sub":"de320002-0000-4000-8000-000000000001","role":"authenticated"}';
+insert into public.vital_preferences(user_id,enabled,consented_at) values ('de320002-0000-4000-8000-000000000001',true,'2000-01-01');
+do $$begin
+ if not exists(select 1 from public.vital_preferences where consented_at>now()-interval '1 minute') then raise exception 'Consent time spoof';end if;
+ begin
+ insert into public.vital_readings(user_id,metric,value,method,source,unit,observed_at) values('de320002-0000-4000-8000-000000000002','temperature',37,'manual','thermometer_entry','C',now());
+ raise exception 'FAIL cross-owner insert';exception when insufficient_privilege then null; when raise_exception then if sqlerrm <> 'Vital Check consent required' then raise; end if;end;
+ begin
+ insert into public.vital_readings(user_id,metric,value,method,source,unit,observed_at) values('de320002-0000-4000-8000-000000000001','temperature',37,'measured','camera','C',now());
+ raise exception 'FAIL phone temperature accepted';exception when check_violation then null;end;
+ begin
+ insert into public.vital_readings(user_id,metric,value,method,source,unit,observed_at) values('de320002-0000-4000-8000-000000000001','spo2',99,'measured','camera','%',now());
+ raise exception 'FAIL phone oxygen accepted';exception when check_violation then null;end;
+end $$;
+insert into public.vital_readings(user_id,metric,value,method,source,unit,observed_at) values
+ ('de320002-0000-4000-8000-000000000001','steps',100,'measured','health_connect','steps',now()-interval '10 seconds'),
+ ('de320002-0000-4000-8000-000000000001','steps',150,'measured','health_connect','steps',now()),
+ ('de320002-0000-4000-8000-000000000001','pulse',75,'estimated','camera','bpm',now()),
+ ('de320002-0000-4000-8000-000000000001','temperature',37.1,'manual','thermometer_entry','C',now());
+do $$begin
+ if not exists(select 1 from public.vital_daily_reports where metric='steps' and latest=150 and maximum=150 and minimum=150 and reading_count=2) then raise exception 'FAIL overlapping steps';end if;
+ if exists(select 1 from public.vital_daily_reports where day<>(now() at time zone 'Asia/Kolkata')::date) then raise exception 'FAIL IST day';end if;
+end $$;
+set local request.jwt.claims='{"sub":"de320002-0000-4000-8000-000000000002","role":"authenticated"}';
+do $$begin
+ if exists(select 1 from public.vital_readings) or exists(select 1 from public.vital_daily_reports) or exists(select 1 from public.vital_preferences) then raise exception 'FAIL owner isolation';end if;
+ begin perform public.claim_vital_delivery('de320002-0000-4000-8000-000000000001',current_date);raise exception 'FAIL client claim';exception when insufficient_privilege then null;end;
+end $$;
+set local request.jwt.claims='{"sub":"de320002-0000-4000-8000-000000000001","role":"authenticated"}';
+update public.vital_preferences set enabled=false,share_workflow=true,whatsapp_daily=true;
+do $$begin
+ if exists(select 1 from public.vital_preferences where share_workflow or whatsapp_daily or withdrawn_at is null) then raise exception 'FAIL withdrawal';end if;
+ begin
+ insert into public.vital_readings(user_id,metric,value,method,source,unit,observed_at) values('de320002-0000-4000-8000-000000000001','temperature',37,'manual','thermometer_entry','C',now());raise exception 'FAIL save after withdrawal';exception when raise_exception then if sqlerrm='FAIL save after withdrawal' then raise;end if;end;
+end $$;
+delete from public.vital_readings;
+delete from public.vital_preferences;
+do $$begin if exists(select 1 from public.vital_readings) then raise exception 'FAIL deletion';end if;end $$;
+reset role;
+
+reset role;
+
+$rxf_dry_12$;
+  -- ===== tests 96_tenant_foundation.sql =====
+  EXECUTE $rxf_dry_13$
+reset role;
+select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
+-- Tenant foundation (20261103100000): status/suspension, departments, settings, domains. Synthetic data only.
+-- AO = shop A owner, AA = shop A admin, AS = shop A staff, AS2 = second shop A staff, BO = shop B owner.
+reset role;
+insert into auth.users(id, email) values
+  ('00000000-0000-0000-0000-0000000096a1', 'tf-a-owner@example.test'),
+  ('00000000-0000-0000-0000-0000000096a2', 'tf-a-admin@example.test'),
+  ('00000000-0000-0000-0000-0000000096a3', 'tf-a-staff@example.test'),
+  ('00000000-0000-0000-0000-0000000096a4', 'tf-a-staff2@example.test'),
+  ('00000000-0000-0000-0000-0000000096b1', 'tf-b-owner@example.test');
+insert into public.businesses(id, kind, legal_name) values
+  ('96000000-0000-0000-0000-00000000000a', 'chemist', 'ZZ TF Shop A'),
+  ('96000000-0000-0000-0000-00000000000b', 'distributor', 'ZZ TF Shop B');
+insert into public.business_members(business_id, user_id, role) values
+  ('96000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-0000000096a1', 'owner'),
+  ('96000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-0000000096a2', 'admin'),
+  ('96000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-0000000096a3', 'staff'),
+  ('96000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-0000000096a4', 'staff'),
+  ('96000000-0000-0000-0000-00000000000b', '00000000-0000-0000-0000-0000000096b1', 'owner');
+create temp table tf(k text primary key, val uuid);
+grant all on tf to anon, authenticated;
+
+select t.ok('new businesses and members start active',
+  (select bool_and(status = 'active') from public.businesses where legal_name like 'ZZ TF%')
+  and (select bool_and(status = 'active') from public.business_members where business_id = '96000000-0000-0000-0000-00000000000a'));
+
+-- Departments
+select t.as_user('00000000-0000-0000-0000-0000000096a3');
+select t.ok('staff cannot create a department', t.fails($q$select public.save_department('96000000-0000-0000-0000-00000000000a', null, 'Billing')$q$, 'not_allowed'));
+select t.ok('departments table is not writable directly', t.fails($q$insert into public.departments(business_id, name) values ('96000000-0000-0000-0000-00000000000a', 'X')$q$));
+select t.as_user('00000000-0000-0000-0000-0000000096b1');
+select t.ok('another shop owner cannot create a department in shop A', t.fails($q$select public.save_department('96000000-0000-0000-0000-00000000000a', null, 'Billing')$q$, 'not_allowed'));
+select t.as_user('00000000-0000-0000-0000-0000000096a2');
+insert into tf values ('billing', public.save_department('96000000-0000-0000-0000-00000000000a', null, ' Billing '));
+insert into tf values ('stores', public.save_department('96000000-0000-0000-0000-00000000000a', null, 'Stores'));
+select t.ok('admin creates departments with trimmed names', (select name = 'Billing' from public.departments where id = (select val from tf where k = 'billing')));
+select t.ok('duplicate department name (any case) refused', t.fails($q$select public.save_department('96000000-0000-0000-0000-00000000000a', null, 'BILLING')$q$, 'duplicate_name'));
+select t.ok('blank department name refused', t.fails($q$select public.save_department('96000000-0000-0000-0000-00000000000a', null, '   ')$q$, 'bad_name'));
+select t.ok('admin assigns staff to Billing',
+  public.set_member_department('96000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-0000000096a3', (select val from tf where k = 'billing'), true) = 'ok');
+select t.ok('assigning a non-member of the shop is refused',
+  t.fails($q$select public.set_member_department('96000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-0000000096b1', (select val from tf where k = 'billing'), true)$q$, 'not_member'));
+select t.as_user('00000000-0000-0000-0000-0000000096b1');
+insert into tf values ('b_dept', public.save_department('96000000-0000-0000-0000-00000000000b', null, 'Dispatch'));
+select t.ok('a shop B department cannot be used in shop A',
+  t.fails($q$select public.set_member_department('96000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-0000000096a3', (select val from tf where k = 'b_dept'), true)$q$));
+select t.ok('shop B owner sees no shop A departments or assignments',
+  t.rows($q$select 1 from public.departments where business_id = '96000000-0000-0000-0000-00000000000a'$q$) = 0
+  and t.rows($q$select 1 from public.member_departments where business_id = '96000000-0000-0000-0000-00000000000a'$q$) = 0);
+select t.as_user('00000000-0000-0000-0000-0000000096a3');
+select t.ok('staff sees own shop departments and assignments',
+  t.rows($q$select 1 from public.departments where business_id = '96000000-0000-0000-0000-00000000000a'$q$) = 2
+  and t.rows($q$select 1 from public.member_departments where business_id = '96000000-0000-0000-0000-00000000000a'$q$) = 1);
+select t.ok('in_department: assigned staff yes, other department no',
+  public.in_department('96000000-0000-0000-0000-00000000000a', (select val from tf where k = 'billing'))
+  and not public.in_department('96000000-0000-0000-0000-00000000000a', (select val from tf where k = 'stores')));
+select t.as_user('00000000-0000-0000-0000-0000000096a2');
+select public.save_department('96000000-0000-0000-0000-00000000000a', (select val from tf where k = 'billing'), 'Billing', false);
+select t.as_user('00000000-0000-0000-0000-0000000096a3');
+select t.ok('switched-off department no longer counts', not public.in_department('96000000-0000-0000-0000-00000000000a', (select val from tf where k = 'billing')));
+select t.as_user('00000000-0000-0000-0000-0000000096a2');
+select t.ok('cannot assign to a switched-off department',
+  t.fails($q$select public.set_member_department('96000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-0000000096a4', (select val from tf where k = 'billing'), true)$q$, 'inactive_department'));
+select public.save_department('96000000-0000-0000-0000-00000000000a', (select val from tf where k = 'billing'), 'Billing', true);
+
+-- Settings
+select t.as_user('00000000-0000-0000-0000-0000000096a3');
+select t.ok('staff cannot change settings', t.fails($q$select public.set_business_settings('96000000-0000-0000-0000-00000000000a', '{"lang":"te"}')$q$, 'not_allowed'));
+select t.as_user('00000000-0000-0000-0000-0000000096a1');
+select t.ok('owner saves settings', public.set_business_settings('96000000-0000-0000-0000-00000000000a', '{"lang":"te","tiles":["orders"]}') = 'ok');
+select t.ok('settings must be a JSON object', t.fails($q$select public.set_business_settings('96000000-0000-0000-0000-00000000000a', '[1,2]')$q$, 'bad_settings'));
+select t.ok('settings over 16 KB refused',
+  t.fails($q$select public.set_business_settings('96000000-0000-0000-0000-00000000000a', jsonb_build_object('x', repeat('a', 17000)))$q$, 'bad_settings'));
+select t.as_user('00000000-0000-0000-0000-0000000096a3');
+select t.ok('staff reads own shop settings', (select settings->>'lang' = 'te' from public.business_settings where business_id = '96000000-0000-0000-0000-00000000000a'));
+select t.ok('settings table is not writable directly',
+  t.fails($q$update public.business_settings set settings = '{}' where business_id = '96000000-0000-0000-0000-00000000000a'$q$)
+  or t.rows($q$select 1 from public.business_settings where settings = '{}'::jsonb and business_id = '96000000-0000-0000-0000-00000000000a'$q$) = 0);
+select t.as_user('00000000-0000-0000-0000-0000000096b1');
+select t.ok('another shop cannot read shop A settings', t.rows($q$select 1 from public.business_settings where business_id = '96000000-0000-0000-0000-00000000000a'$q$) = 0);
+
+-- Domains
+select t.as_user('00000000-0000-0000-0000-0000000096a3');
+select t.ok('staff cannot request a domain', t.fails($q$select public.request_business_domain('96000000-0000-0000-0000-00000000000a', 'shop-a.example.com')$q$, 'not_allowed'));
+select t.as_user('00000000-0000-0000-0000-0000000096a1');
+insert into tf values ('dom', public.request_business_domain('96000000-0000-0000-0000-00000000000a', ' Shop-A.Example.com. '));
+select t.ok('owner requests a domain; stored lower-case, pending',
+  (select domain_name = 'shop-a.example.com' and verification_status = 'pending' from public.business_domains where id = (select val from tf where k = 'dom')));
+select t.ok('malformed domains refused', t.fails($q$select public.request_business_domain('96000000-0000-0000-0000-00000000000a', 'not a domain')$q$, 'bad_domain')
+  and t.fails($q$select public.request_business_domain('96000000-0000-0000-0000-00000000000a', '-bad.example.com')$q$, 'bad_domain'));
+select t.ok('owner cannot mark own domain verified', t.fails($q$update public.business_domains set verification_status = 'verified'$q$)
+  or t.rows($q$select 1 from public.business_domains where verification_status = 'verified'$q$) = 0);
+select t.as_user('00000000-0000-0000-0000-0000000096b1');
+select t.ok('another shop cannot take the same domain', t.fails($q$select public.request_business_domain('96000000-0000-0000-0000-00000000000b', 'shop-a.example.com')$q$, 'domain_taken'));
+select t.ok('another shop cannot see shop A domains', t.rows($q$select 1 from public.business_domains where business_id = '96000000-0000-0000-0000-00000000000a'$q$) = 0);
+select t.as_user(null);
+select t.ok('pending domain does not resolve', t.rows($q$select 1 from public.resolve_business_domain('shop-a.example.com')$q$) = 0);
+reset role;
+update public.business_domains set verification_status = 'verified', verified_at = now() where id = (select val from tf where k = 'dom');
+select t.as_user(null);
+select t.ok('visitor resolves a verified domain to the shop identity only',
+  (select legal_name = 'ZZ TF Shop A' and kind = 'chemist' from public.resolve_business_domain('SHOP-A.example.com.')));
+select t.ok('resolving a domain grants no data access', t.fails($q$select 1 from public.business_settings$q$));
+select t.as_user('00000000-0000-0000-0000-0000000096b1');
+select t.ok('a verified domain gives another shop owner no access to shop A',
+  t.rows($q$select 1 from public.businesses where id = '96000000-0000-0000-0000-00000000000a'$q$) = 0);
+
+-- Member suspension
+select t.as_user('00000000-0000-0000-0000-0000000096a2');
+select t.ok('admin cannot suspend the owner', t.fails($q$select public.set_business_member_status('96000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-0000000096a1', 'suspended')$q$, 'not_allowed'));
+select t.ok('admin cannot suspend themself', t.fails($q$select public.set_business_member_status('96000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-0000000096a2', 'suspended')$q$, 'not_allowed'));
+select t.as_user('00000000-0000-0000-0000-0000000096a4');
+select t.ok('staff cannot suspend anyone', t.fails($q$select public.set_business_member_status('96000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-0000000096a3', 'suspended')$q$, 'not_allowed'));
+select t.as_user('00000000-0000-0000-0000-0000000096a2');
+select t.ok('admin suspends a staff member', public.set_business_member_status('96000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-0000000096a3', 'suspended') = 'ok');
+select t.as_user('00000000-0000-0000-0000-0000000096a3');
+select t.ok('suspended staff loses shop, departments and settings access',
+  not public.is_business_member('96000000-0000-0000-0000-00000000000a')
+  and t.rows($q$select 1 from public.businesses where id = '96000000-0000-0000-0000-00000000000a'$q$) = 0
+  and t.rows($q$select 1 from public.business_members where business_id = '96000000-0000-0000-0000-00000000000a'$q$) = 0
+  and t.rows($q$select 1 from public.departments$q$) = 0
+  and t.rows($q$select 1 from public.business_settings$q$) = 0
+  and not public.in_department('96000000-0000-0000-0000-00000000000a', (select val from tf where k = 'billing')));
+select t.as_user('00000000-0000-0000-0000-0000000096a1');
+select t.ok('owner suspends the admin; admin loses admin rights',
+  public.set_business_member_status('96000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-0000000096a2', 'suspended') = 'ok');
+select t.as_user('00000000-0000-0000-0000-0000000096a2');
+select t.ok('suspended admin cannot manage staff or departments',
+  not public.is_business_admin('96000000-0000-0000-0000-00000000000a')
+  and t.fails($q$select public.save_department('96000000-0000-0000-0000-00000000000a', null, 'Accounts')$q$, 'not_allowed')
+  and t.fails($q$select public.set_business_member_status('96000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-0000000096a4', 'suspended')$q$, 'not_allowed'));
+select t.as_user('00000000-0000-0000-0000-0000000096a1');
+select public.set_business_member_status('96000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-0000000096a3', 'active');
+select t.as_user('00000000-0000-0000-0000-0000000096a3');
+select t.ok('restored staff regains access', public.is_business_member('96000000-0000-0000-0000-00000000000a'));
+reset role;
+select t.ok('status changes, departments, settings and domains were audited',
+  (select count(*) from public.audit_logs where business_id = '96000000-0000-0000-0000-00000000000a' and entity_type = 'business_member' and action = 'set_status') = 3
+  and (select count(*) from public.audit_logs where business_id = '96000000-0000-0000-0000-00000000000a' and entity_type = 'department') >= 4
+  and exists (select 1 from public.audit_logs where business_id = '96000000-0000-0000-0000-00000000000a' and entity_type = 'business_settings')
+  and exists (select 1 from public.audit_logs where business_id = '96000000-0000-0000-0000-00000000000a' and entity_type = 'business_domain' and action = 'request'));
+
+-- Business suspension (set by the server only)
+select t.as_user('00000000-0000-0000-0000-0000000096a1');
+select t.ok('owner cannot change their business status directly',
+  t.fails($q$update public.businesses set status = 'closed' where id = '96000000-0000-0000-0000-00000000000a'$q$));
+reset role;
+update public.businesses set status = 'suspended' where id = '96000000-0000-0000-0000-00000000000a';
+select t.as_user('00000000-0000-0000-0000-0000000096a1');
+select t.ok('suspended business: owner loses member and admin access',
+  not public.is_business_member('96000000-0000-0000-0000-00000000000a') and not public.is_business_admin('96000000-0000-0000-0000-00000000000a')
+  and public.member_role('96000000-0000-0000-0000-00000000000a') is null
+  and t.fails($q$select public.set_business_settings('96000000-0000-0000-0000-00000000000a', '{}')$q$, 'not_allowed'));
+select t.as_user(null);
+select t.ok('suspended business domain no longer resolves', t.rows($q$select 1 from public.resolve_business_domain('shop-a.example.com')$q$) = 0);
+select t.as_user('00000000-0000-0000-0000-0000000096b1');
+select t.ok('other businesses are unaffected', public.is_business_admin('96000000-0000-0000-0000-00000000000b'));
+reset role;
+update public.businesses set status = 'active' where id = '96000000-0000-0000-0000-00000000000a';
+
+reset role;
+
+$rxf_dry_13$;
   -- ===== summary =====
-  EXECUTE $rxf_dry_11$
+  EXECUTE $rxf_dry_14$
 
 reset role;
 do $s$
@@ -1139,6 +1623,6 @@ begin
   raise exception 'DRY RUN FINISHED (all changes rolled back): % passed, % failed. Failures: %', p, f, fails;
 end $s$;
 
-$rxf_dry_11$;
+$rxf_dry_14$;
 END
 $rxf_dry$;

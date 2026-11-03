@@ -35,8 +35,14 @@ TAG = "rxf_dry"
 parts = [("helpers", helpers)]
 for f in mig:
     parts.append((f"migration {f.name}", f.read_text()))
+def unwrap(body):
+    # A test file may wrap itself in begin; ... rollback; for standalone runs. The dry run is already one
+    # statement that is always rolled back, and EXECUTE cannot run transaction commands, so drop the wrapper.
+    return re.sub(r"(?is)^\s*begin;\s*\n(.*)\n\s*rollback;\s*$", r"\1", body)
 for f in tests:
-    parts.append((f"tests {f.name}", f.read_text() + "\nreset role;\n"))
+    # Each test file starts signed out, as it does in scripts/local-db-test.sh (separate psql sessions).
+    reset = "reset role;\nselect set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);\n"
+    parts.append((f"tests {f.name}", reset + unwrap(f.read_text()) + "\nreset role;\n"))
 parts.append(("summary", r"""
 reset role;
 do $s$

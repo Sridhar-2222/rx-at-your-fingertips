@@ -19,9 +19,11 @@ select rule, coalesce(string_agg(distinct obj, ', '), '') as violations, count(o
     where g.privilege_type in ('TRUNCATE','REFERENCES','TRIGGER')
   union all select 'every grant backed by an RLS policy', g.grantee || ':' || g.table_name || ':' || g.privilege_type from g
     where g.privilege_type in ('SELECT','INSERT','UPDATE','DELETE')
+      and not exists (select 1 from pg_class v join pg_namespace vn on vn.oid = v.relnamespace  -- security_invoker views use base-table RLS
+        where vn.nspname = 'public' and v.relname = g.table_name and v.relkind = 'v' and 'security_invoker=true' = any(coalesce(v.reloptions, '{}')))
       and not exists (select 1 from policy_cmds pc where pc.tbl = g.table_name and pc.cmd = g.privilege_type and pc.role in (g.grantee, 'public'))
-  union all select 'anon executes only preview_join_code, am_directory_editor', f.proname from f
-    where has_function_privilege('anon', f.oid, 'EXECUTE') and f.proname not in ('preview_join_code','am_directory_editor')
+  union all select 'anon executes only preview_join_code, am_directory_editor, resolve_business_domain', f.proname from f
+    where has_function_privilege('anon', f.oid, 'EXECUTE') and f.proname not in ('preview_join_code','am_directory_editor','resolve_business_domain')
   union all select 'no trigger function executable by API roles', f.proname from f
     where f.prorettype = 'trigger'::regtype and (has_function_privilege('anon', f.oid, 'EXECUTE') or has_function_privilege('authenticated', f.oid, 'EXECUTE'))
   union all select 'order_items: party reads retained with RLS; anon and writes denied', 'anon SELECT'
@@ -46,7 +48,7 @@ select rule, coalesce(string_agg(distinct obj, ', '), '') as violations, count(o
   union all select 'all public tables have RLS on', c.relname from pg_class c join pg_namespace n on n.oid = c.relnamespace
     where n.nspname = 'public' and c.relkind = 'r' and not c.relrowsecurity
   union all select r, null from unnest(array['anon: SELECT only, on public-read tables only','no TRUNCATE/REFERENCES/TRIGGER for API roles',
-    'every grant backed by an RLS policy','anon executes only preview_join_code, am_directory_editor',
+    'every grant backed by an RLS policy','anon executes only preview_join_code, am_directory_editor, resolve_business_domain',
     'no trigger function executable by API roles','all public tables have RLS on',
     'order_items: party reads retained with RLS; anon and writes denied',
     'stock/order read RPCs exist and are SECURITY DEFINER']) r

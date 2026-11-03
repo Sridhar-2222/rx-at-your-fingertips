@@ -29,7 +29,9 @@ run() { # mode label, expected error text
   fresh; before="$(state)"
   case "$1" in
     f)  out=$(PGOPTIONS='-c client_min_messages=warning' psql "$T" -qAt -f "$root/supabase/tests/live-dry-run.sql" 2>&1 || true);;
-    c)  out=$(PGOPTIONS='-c client_min_messages=warning' psql "$T" -qAt -c "$(cat "$root/supabase/tests/live-dry-run.sql")" 2>&1 || true);;
+    # one simple-query batch like psql -c, but through stdin (\gexec) because the file exceeds the 128 KB argv limit
+    c)  out=$( { echo 'select $rxf_batch$'; cat "$root/supabase/tests/live-dry-run.sql"; echo '$rxf_batch$ \gexec'; } |
+          PGOPTIONS='-c client_min_messages=warning' psql "$T" -qAt 2>&1 || true);;
     1f) out=$(PGOPTIONS='-c client_min_messages=warning' psql "$T" -qAt -1 -f "$root/supabase/tests/live-dry-run.sql" 2>&1 || true);;
     boom) out=$(PGOPTIONS='-c client_min_messages=warning' psql "$T" -qAt -f "$tmp/broken.sql" 2>&1 || true);;
   esac
