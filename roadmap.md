@@ -1,6 +1,6 @@
 # RxFingertip roadmap
 
-- [ ] Approved Vital Check change #2: phone-only sleep diary with scoped overnight start, guarded idempotent saves and duration reports; move scan under Other ways; accepted-pass OCR confidence gate. No migrations/publication. Run library tests and phone-screen checks.
+- [x] Approved Vital Check change #2: phone-only sleep diary, scoped overnight start and idempotent guarded save; Steps/Sleep/report lead, scan under Other ways; accepted-pass OCR confidence. 404 tests pass, automatic checks OK, synthetic EN390/TE360 overnight reload/edit/retry/readback/account-isolation verified. No migration/publication. Real Android overnight/live RLS acceptance remains owner/device testing under the existing Vital Check acceptance item.
 
 - [x] Approved Vital Check device-display scan implemented: local OCR/crop/review, provenance validation, separated daily reports and EN/TE. 383 Bun tests pass; automatic typecheck/build OK; synthetic EN390/TE360 crop/edit/confirm/idempotent retry/BP report/hide/withdrawal checks pass; actual Tesseract reads a synthetic 37.2 C display with public GET-only model downloads. No migration, auth/cloud reader change or publication.
 - [ ] Vital Check device-display acceptance: real Android/iOS OS pickers and all four physical device displays plus authenticated live save/readback need owner/device testing; external unmanaged auth prevents managed session testing here.
