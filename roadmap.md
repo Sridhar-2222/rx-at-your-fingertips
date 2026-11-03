@@ -1,5 +1,8 @@
 # RxFingertip roadmap
 
+- [ ] Secure GEMINI_API_KEY request (3 Nov): reopen the owner's secure entry form; no application-code edits or publication for this request.
+- [ ] Approved optional Lovable AI business-message drafter: paused at owner's secret-only request; gateway enabled and SDK installed, no feature code implemented yet.
+
 - [x] Change #6A: existing-RPC owner switch, all five modules, refreshed session/profile and module-specific home; non-owner/error hidden. Synthetic EN390/TE360 switching through hospital/doctor/patient and back to chemist verified.
 - [x] Change #6B: chemist special-drug watch/purchases/reconciliation, existing invoice capture attachment, IST reminders/manual list sharing and pending guidance. 436 library tests pass (63 files, 5,293 assertions); automatic TypeScript/build OK. Synthetic EN390/TE360 add/bill/return/over-entry/settle/history/reload/invoice-reopen and once-daily reminder checks pass; no overflow/page errors. No migration/function/package/publication.
 - [ ] Change #6 live acceptance: external unmanaged authentication prevents managed live owner/shop end-to-end checks; owner/chemist must verify real switches, purchase writes, OS invoice uploads and regulator record rules. Weekly WhatsApp remains intentionally unconnected pending n8n/secrets/Meta approval.
