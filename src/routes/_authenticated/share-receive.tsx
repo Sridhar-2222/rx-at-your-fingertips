@@ -11,9 +11,10 @@ import { sharedUi } from "@/lib/shared-files-content";
 
 type Search = { status?: "ok" | "none" | "failed" };
 export const Route = createFileRoute("/_authenticated/share-receive")({
-  validateSearch: (s: Record<string, unknown>): Search => ({
-    status: s.status === "ok" || s.status === "none" || s.status === "failed" ? s.status : undefined,
-  }),
+  validateSearch: (s: Record<string, unknown>): Search => {
+    const v = s["status"];
+    return v === "ok" || v === "none" || v === "failed" ? { status: v } : {};
+  },
   head: () => ({ meta: [{ title: "Shared files — Rx Fingertip" }, { name: "robots", content: "noindex" }] }),
   component: ShareReceive,
 });
