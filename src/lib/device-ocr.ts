@@ -67,11 +67,17 @@ export function canvasBlob(canvas: HTMLCanvasElement): Promise<Blob> {
 export async function readDeviceDisplay(image: HTMLCanvasElement, instrument: Instrument, signal: AbortSignal): Promise<DisplayOcrResult> {
   let worker: Awaited<ReturnType<typeof import('tesseract.js')['createWorker']>> | undefined;
   let terminated = false;
+  // Cancellation must also stop the worker while createWorker is still loading its model.
+  const channelName = `vital-ocr-${crypto.randomUUID()}`, channel = new BroadcastChannel(channelName);
+  let bootstrapUrl = '', cancelled = false;
+  channel.onmessage = () => { if (cancelled) channel.postMessage('stop'); };
   const normal = document.createElement('canvas'), inverted = document.createElement('canvas');
   const terminate = () => {
+    cancelled = true; channel.postMessage('stop');
     if (worker && !terminated) { terminated = true; void worker.terminate().catch(() => {}); }
     normal.width = normal.height = inverted.width = inverted.height = 0;
   };
+  const aborted = new Promise<never>((_, reject) => signal.addEventListener('abort', () => reject(Error('cancelled')), { once: true }));
   signal.addEventListener('abort', terminate, { once: true });
   try {
     if (signal.aborted) throw Error('cancelled');
@@ -93,15 +99,27 @@ export async function readDeviceDisplay(image: HTMLCanvasElement, instrument: In
     inv.putImageData(pixels, 0, 0);
     const { createWorker, PSM } = await import('tesseract.js');
     if (signal.aborted) throw Error('cancelled');
-    // Same English/LSTM/browser worker configuration as the existing local chemist reader.
-    worker = await createWorker('eng', 1, { workerBlobURL: true });
+    // Same English/LSTM model as the chemist reader. A local bootstrap adds early cancellation.
+    bootstrapUrl = URL.createObjectURL(new Blob([
+      `const cancelChannel=new BroadcastChannel(${JSON.stringify(channelName)});cancelChannel.onmessage=e=>{if(e.data==='stop'){cancelChannel.close();self.close();}};cancelChannel.postMessage('ready');importScripts('https://cdn.jsdelivr.net/npm/tesseract.js@v7.0.0/dist/worker.min.js');`,
+    ], { type: 'application/javascript' }));
+    const creating = createWorker('eng', 1, { workerBlobURL: false, workerPath: bootstrapUrl, errorHandler: () => {} });
+    void creating.then(w => { if (cancelled) void w.terminate().catch(() => {}); }, () => {});
+    worker = await Promise.race([creating, aborted]);
     if (signal.aborted) { terminate(); throw Error('cancelled'); }
-    await worker.setParameters({ tessedit_char_whitelist: '0123456789.,%/:°CFcfmgdlLSsPpOoRrYyAaDdIiBbHhgGMmUu', tessedit_pageseg_mode: PSM.SINGLE_BLOCK });
+    await Promise.race([worker.setParameters({ tessedit_char_whitelist: '0123456789.,%/:°CFcfmgdlLSsPpOoRrYyAaDdIiBbHhgGMmUu', tessedit_pageseg_mode: PSM.SINGLE_BLOCK }), aborted]);
     if (signal.aborted) throw Error('cancelled');
-    const a = await worker.recognize(normal);
+    const a = await Promise.race([worker.recognize(normal), aborted]);
     if (signal.aborted) throw Error('cancelled');
-    const b = await worker.recognize(inverted);
+    const b = await Promise.race([worker.recognize(inverted), aborted]);
     if (signal.aborted) throw Error('cancelled');
     return combineDisplayOcr(instrument, { text: a.data.text, confidence: a.data.confidence }, { text: b.data.text, confidence: b.data.confidence });
-  } finally { signal.removeEventListener('abort', terminate); if (worker && !terminated) { terminated = true; await worker.terminate(); } normal.width = normal.height = inverted.width = inverted.height = 0; }
+  } finally {
+    signal.removeEventListener('abort', terminate);
+    if (worker && !terminated) { terminated = true; await worker.terminate(); }
+    if (bootstrapUrl) URL.revokeObjectURL(bootstrapUrl);
+    // Allow a just-starting worker's ready message to receive stop before closing the local channel.
+    if (cancelled) window.setTimeout(() => channel.close(), 1000); else channel.close();
+    normal.width = normal.height = inverted.width = inverted.height = 0;
+  }
 }
