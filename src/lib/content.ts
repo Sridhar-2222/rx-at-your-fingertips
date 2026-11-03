@@ -16,6 +16,7 @@ export const ui = {
     te: "భారతదేశంలోని కెమిస్టులు, డిస్ట్రిబ్యూటర్లు, రోగులు, ఆసుపత్రులు మరియు డాక్టర్ల కోసం ఒకే సులభమైన యాప్. మేము దీన్ని దశలవారీగా నిర్మిస్తున్నాము.",
   },
   cta: { en: "Explore features by role", te: "మీ పాత్ర ప్రకారం ఫీచర్లు చూడండి" },
+  ownerEntry: { en: "Owner / staff controls", te: "యజమాని / సిబ్బంది నియంత్రణలు" },
   chooseRole: { en: "Who are you?", te: "మీరు ఎవరు?" },
   chooseRoleBody: {
     en: "Pick your role to open working tools or see what is planned.",
