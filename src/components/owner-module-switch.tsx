@@ -28,8 +28,8 @@ function SwitchControl({ userId, header }: { userId: string; header: boolean }) 
       const profile = await supabase.from("profiles").select("account_type").eq("user_id", userId).single();
       if (profile.error || profile.data.account_type !== value) throw new Error("profile_changed");
       await client.cancelQueries();
-      await client.invalidateQueries();
       setBusy(false);
+      void client.invalidateQueries();
       void navigate({ to: moduleHome(value), replace: true });
     } catch { setFailed(true); }
     finally { setBusy(false); }
