@@ -8,6 +8,8 @@ export function parseShareRole(value: unknown): ShareRole | undefined {
 }
 /** Accept only an explicitly permitted non-private referral token, never arbitrary names or full codes. */
 export function parseReferral(value: unknown): string | undefined {
+  // TanStack's JSON-first search parser reads ?ref=123 as a number.
+  if (typeof value === "number" && Number.isInteger(value) && value >= 100 && value <= 999) return String(value);
   return typeof value === "string" && (/^\d{3}$/.test(value) || value === "pilot") ? value : undefined;
 }
 export function parseInvitation(search: Record<string, unknown>): { role?: ShareRole; ref?: string } {

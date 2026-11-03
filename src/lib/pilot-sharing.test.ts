@@ -26,7 +26,8 @@ test("incoming role parsing allows each role but not unrelated or private fields
 });
 test("referrals accept only three digits or the fixed non-private pilot label", () => {
   expect(parseReferral("012")).toBe("012"); expect(parseReferral("pilot")).toBe("pilot");
-  for (const value of ["12345678", "Alice", "patient=secret", "12", "1234", 123, "pilot-code-12345678", null]) expect(parseReferral(value)).toBeUndefined();
+  expect(parseInvitation({ role: "doctor", ref: 123 })).toEqual({ role: "doctor", ref: "123" });
+  for (const value of ["12345678", "Alice", "patient=secret", "12", "1234", 12345678, 123.4, "pilot-code-12345678", null]) expect(parseReferral(value)).toBeUndefined();
 });
 test("WhatsApp fallback carries only the current-language invitation and public role link", () => {
   for (const lang of ["en", "te"] as const) {
