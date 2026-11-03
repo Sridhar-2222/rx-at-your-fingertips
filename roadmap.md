@@ -1,5 +1,7 @@
 # RxFingertip roadmap
 
+- [ ] Change #5: role-only public sharing, invitation handoff and existing-RPC code requests; owner/manual-delivery pending guidance, focused tests and EN/TE phone verification. No migration or publication.
+
 - [x] Approved change #4: bilingual how/who guidance for all 36 pending items, sleep overnight and pilot-code setup mappings, pathname-only panel with expandable completion instructions. 410 library tests pass across 60 files (5,058 assertions); automatic TypeScript/build OK. 20 browser checks across EN/TE 360/390 light-mode auth/chemist/patient/hospital demos/empty page verify all expanded helper text, minimum 48px summaries, single panel, no query text or horizontal overflow. Real Android and private-session screens unverified; route mappings tested as pure logic. No migration/function/auth/provider/publication changes.
 
 - [x] Approved change #3: numeric pilot-code entry enabled in public mode env/config; saved/offline sessions preserved, TEST role/shop access opt-in, existing email collapsed. 407 library tests pass (60 files), automatic checks OK; synthetic EN390/TE360 checks cover digits/8-character limit, no auto-account invocation, 401/429/503-once/generic errors, role/shop steps, email expansion and no overflow. Real issued-code sign-in/Android/live acceptance unverified (no live account/data tests). No migration/function/publication changes.
