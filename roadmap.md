@@ -1,6 +1,7 @@
 # RxFingertip roadmap
 
-- [ ] Change #5: role-only public sharing, invitation handoff and existing-RPC code requests; owner/manual-delivery pending guidance, focused tests and EN/TE phone verification. No migration or publication.
+- [x] Change #5: role-only public sharing, public invitation handoff, existing-RPC code requests and owner/manual-delivery pending guidance. 422 tests across 61 files pass (5,164 assertions); automatic TypeScript/build OK. Synthetic EN/TE 360/390 flows verify true/false/error requests, optional fields, invalid role/ref, signed-in welcome native/fallback/copy sharing, no overflow or page errors. No migration, function, package or publication changes.
+- [ ] Change #5 live acceptance: real deployed request receipt and owner-issued code delivery need owner review; verification used intercepted synthetic requests, not live request records. Physical phone native sharing remains unverified.
 
 - [x] Approved change #4: bilingual how/who guidance for all 36 pending items, sleep overnight and pilot-code setup mappings, pathname-only panel with expandable completion instructions. 410 library tests pass across 60 files (5,058 assertions); automatic TypeScript/build OK. 20 browser checks across EN/TE 360/390 light-mode auth/chemist/patient/hospital demos/empty page verify all expanded helper text, minimum 48px summaries, single panel, no query text or horizontal overflow. Real Android and private-session screens unverified; route mappings tested as pure logic. No migration/function/auth/provider/publication changes.
 
