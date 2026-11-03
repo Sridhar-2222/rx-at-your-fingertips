@@ -204,6 +204,7 @@ export function tasksFor(kind: string | null | undefined): Task[] {
 }
 
 export const homeUi = {
+  ownerHelp: p("To manage staff, open Staff and details under your shop. Sign-in remains required for private records.", "సిబ్బందిని నిర్వహించడానికి మీ షాప్ కింద సిబ్బంది మరియు వివరాలు తెరవండి. ప్రైవేట్ రికార్డులకు సైన్ ఇన్ అవసరం."),
   backHome: p("My home", "నా హోమ్"),
   goSetup: p("Go to My home", "నా హోమ్‌కు వెళ్ళండి"),
   whatToDo: p("What do you want to do?", "మీరు ఏమి చేయాలనుకుంటున్నారు?"),
