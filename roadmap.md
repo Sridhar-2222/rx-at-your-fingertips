@@ -1,5 +1,7 @@
 # RxFingertip roadmap
 
+- [x] Approved change #3: numeric pilot-code entry enabled in public mode env/config; saved/offline sessions preserved, TEST role/shop access opt-in, existing email collapsed. 407 library tests pass (60 files), automatic checks OK; synthetic EN390/TE360 checks cover digits/8-character limit, no auto-account invocation, 401/429/503-once/generic errors, role/shop steps, email expansion and no overflow. Real issued-code sign-in/Android/live acceptance unverified (no live account/data tests). No migration/function/publication changes.
+
 - [x] Approved Vital Check change #2: phone-only sleep diary, scoped overnight start and idempotent guarded save; Steps/Sleep/report lead, scan under Other ways; accepted-pass OCR confidence. 404 tests pass, automatic checks OK, synthetic EN390/TE360 overnight reload/edit/retry/readback/account-isolation verified. No migration/publication. Real Android overnight/live RLS acceptance remains owner/device testing under the existing Vital Check acceptance item.
 
 - [x] Approved Vital Check device-display scan implemented: local OCR/crop/review, provenance validation, separated daily reports and EN/TE. 383 Bun tests pass; automatic typecheck/build OK; synthetic EN390/TE360 crop/edit/confirm/idempotent retry/BP report/hide/withdrawal checks pass; actual Tesseract reads a synthetic 37.2 C display with public GET-only model downloads. No migration, auth/cloud reader change or publication.

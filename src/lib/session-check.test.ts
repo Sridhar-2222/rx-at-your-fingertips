@@ -27,8 +27,15 @@ test("only a missing or server-rejected sign-in goes to sign-in", () => {
   expect(gateDecision({ hasSession: true, hasUser: false, userError: rejected })).toBe("signin");
 });
 
-test("a new phone-only patient account is made only when there is truly no sign-in", () => {
-  expect(pilotStart("signin", "patient")).toBe("make-account");
-  expect(pilotStart("signin", null)).toBe("ask-role");
-  expect(pilotStart("signin", "chemist")).toBe("ask-role");
+test("missing sign-in asks for code for every role, never automatically creates a test account", () => {
+  for (const role of [null, "patient", "chemist", "distributor", "hospital", "doctor"]) {
+    expect(pilotStart("signin", role)).toBe("ask-code");
+  }
+});
+
+test("all returning pilot roles keep saved-session and offline outcomes", () => {
+  for (const role of [null, "patient", "chemist", "distributor", "hospital", "doctor"]) {
+    expect(pilotStart("allow", role)).toBe("open-page");
+    expect(pilotStart("offline", role)).toBe("offline");
+  }
 });

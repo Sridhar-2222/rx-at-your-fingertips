@@ -1,11 +1,12 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { SiteShell } from "@/components/site-shell";
+import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { isPilotShop, rememberPilotShop } from "@/lib/pilot-session";
 import { checkSavedSignIn, pilotStart } from "@/lib/session-check";
 import { useLang } from "@/lib/i18n";
-import { authUi, pilotDeviceAccessEnabled, roleForPath, safeNext, type PilotRole } from "@/lib/auth-content";
+import { authUi, normalizePilotCode, pilotDeviceAccessEnabled, roleForPath, safeNext, type PilotRole } from "@/lib/auth-content";
 
 export const Route = createFileRoute("/auth")({
   validateSearch: (s: Record<string, unknown>): { next?: string } => {
@@ -75,16 +76,21 @@ function AuthPage() {
     }
   }
 
-  // Pilot (owner: "no code, open the page directly"): this phone gets its own TEST account the first time.
-  // The role comes from the page asked for; if the page does not say, one tap on "Who are you?".
+  // Code sign-in first; phone-only TEST accounts remain an explicit opt-in.
   const autoRole = roleForPath(next);
   const [opening, setOpening] = useState(pilotAccessEnabled);
-  const [step, setStep] = useState<"role" | "shop">(autoRole === "chemist" ? "shop" : "role");
+  const [step, setStep] = useState<"code" | "role" | "shop">("code");
+  const [code, setCode] = useState("");
+  async function submitCode(e: FormEvent) {
+    e.preventDefault();
+    if (busy || !code) return;
+    await enter({ code }, null);
+  }
   function openAs(role: PilotRole) {
     if (role === "chemist" && step === "role") return setStep("shop");
     return enter({ device: true, role }, role);
   }
-  async function enter(body: Record<string, unknown>, role: PilotRole, retry = true): Promise<void> {
+  async function enter(body: Record<string, unknown>, role: PilotRole | null, retry = true): Promise<void> {
     setBusy(true);
     setOpening(true);
     setErr(null);
@@ -97,14 +103,14 @@ function AuthPage() {
           return enter(body, role, false);
         }
         const status = (error as { context?: { status?: number } }).context?.status;
-        setErr(t(status === 429 ? authUi.codeTooMany : authUi.pilotAccessFailed));
+        setErr(t(status === 429 ? authUi.codeTooMany : status === 401 && role === null ? authUi.codeWrong : authUi.pilotAccessFailed));
         setOpening(false);
         return;
       }
       const s = await supabase.auth.setSession({ access_token: data.access_token, refresh_token: data.refresh_token });
       if (s.error) throw s.error;
       // Remember a shared pilot shop on this phone, so a dropped sign-in can be restored on the photo pages.
-      rememberPilotShop(isPilotShop(body["shop"]) ? body["shop"] : null);
+      if (role !== null) rememberPilotShop(isPilotShop(body["shop"]) ? body["shop"] : null);
       navigate({ to: next ?? (role === "patient" ? "/my-health" : "/pharmacy"), replace: true });
     } catch {
       setErr(t(authUi.pilotAccessFailed));
@@ -114,8 +120,8 @@ function AuthPage() {
     }
   }
 
-  // Returning phone: wait for its saved sign-in and reuse it. A new test account is made only when there is none;
-  // with no internet the saved sign-in is kept and the person gets "Try again" instead of a new empty account.
+  // Returning phone: wait for its saved sign-in and reuse it; never auto-create a new account.
+  // With no internet the saved sign-in is kept and the person gets "Try again".
   const [offline, setOffline] = useState(false);
   async function startPilot() {
     setOpening(true);
@@ -123,7 +129,7 @@ function AuthPage() {
     const action = pilotStart(await checkSavedSignIn(), autoRole);
     if (action === "open-page") return navigate({ to: dest, replace: true });
     if (action === "offline") { setOffline(true); setOpening(false); return; }
-    if (action === "make-account" && autoRole) return void openAs(autoRole);
+    setStep("code");
     setOpening(false);
   }
   useEffect(() => {
@@ -136,7 +142,7 @@ function AuthPage() {
   return (
     <SiteShell>
       <div className="mx-auto max-w-sm space-y-5 px-4 py-8">
-        <h1 className="text-3xl font-bold text-primary">{t(pilotAccessEnabled ? (step === "shop" ? authUi.shopTitle : authUi.whoTitle) : title)}</h1>
+        <h1 className="text-3xl font-bold text-primary">{t(pilotAccessEnabled ? (step === "code" ? authUi.codeTitle : step === "shop" ? authUi.shopTitle : authUi.whoTitle) : title)}</h1>
         {next && !pilotAccessEnabled && (
           <div role="status" className="space-y-2 rounded-lg border-2 border-accent bg-accent/15 p-3">
             <p className="font-semibold">{t(authUi.privatePrompt)}</p>
@@ -144,7 +150,25 @@ function AuthPage() {
           </div>
         )}
         {pilotAccessEnabled && opening && !err && <p role="status" className="text-lg font-semibold">{t(authUi.opening)}</p>}
-        {pilotAccessEnabled && !opening && step === "shop" && (
+        {pilotAccessEnabled && !opening && !offline && step === "code" && (
+          <div className="space-y-3">
+            <form onSubmit={submitCode} className="space-y-3">
+              <label className="block space-y-2">
+                <span className="font-semibold">{t(authUi.codeLabel)}</span>
+                <input className={`${input} min-h-14 text-2xl`} inputMode="numeric" pattern="[0-9]*" maxLength={8}
+                  autoComplete="off" value={code} onChange={(e) => setCode(normalizePilotCode(e.target.value))} required disabled={busy} />
+              </label>
+              <Button type="submit" disabled={busy || !code} className="min-h-14 w-full text-xl font-bold">
+                {busy ? t(authUi.opening) : t(authUi.codeEnter)}
+              </Button>
+            </form>
+            <Button type="button" variant="link" disabled={busy} onClick={() => { setErr(null); setStep("role"); }}
+              className="min-h-12 h-auto w-full whitespace-normal text-base underline">
+              {t(authUi.noCode)}
+            </Button>
+          </div>
+        )}
+        {pilotAccessEnabled && !opening && !offline && step === "shop" && (
           <div className="space-y-3">
             <p className="text-sm">{t(authUi.shopNote)}</p>
             {([["33", authUi.shop33], ["mega", authUi.shopMega]] as const).map(([shop, label]) => (
@@ -187,14 +211,15 @@ function AuthPage() {
         )}
         {err && <p role="alert" className="rounded-lg bg-destructive/10 p-3 text-sm font-semibold text-destructive">{err}</p>}
         {msg && <p role="status" className="rounded-lg border-2 border-accent bg-accent/15 p-3 text-sm font-semibold">{msg}</p>}
-        {!pilotAccessEnabled && (
-        <EmailBlock collapsed={false} label={t(authUi.emailLater)}>
+        <EmailBlock collapsed={pilotAccessEnabled} label={t(authUi.emailLater)}>
+        {!pilotAccessEnabled && <>
         {/* No phone-only accounts in this build: patients can still look around with the synthetic demo (nothing saved). */}
         <Link to="/demo/$role" params={{ role: "patient" }}
           className="flex min-h-14 w-full items-center rounded-xl bg-accent px-4 text-lg font-bold text-accent-foreground">
           {t(authUi.pilotDemoPatient)} →
         </Link>
         <p className="rounded-lg bg-secondary p-3 text-sm">{t(authUi.pilotNote)}</p>
+        </>}
         <form onSubmit={submit} className="space-y-4">
           {mode === "signup" && (
             <label className="block space-y-1">
@@ -222,7 +247,6 @@ function AuthPage() {
           {mode === "signin" && <button onClick={() => setMode("forgot")} className="min-h-11 text-left font-semibold text-primary underline">{t(authUi.forgot)}</button>}
         </div>
         </EmailBlock>
-        )}
       </div>
     </SiteShell>
   );

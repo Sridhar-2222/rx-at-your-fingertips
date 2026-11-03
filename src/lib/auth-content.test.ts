@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { authUi, errorKey, pilotDeviceAccessEnabled, roleLabel } from "./auth-content";
+import { authUi, errorKey, normalizePilotCode, pilotDeviceAccessEnabled, roleLabel } from "./auth-content";
 import { DEFAULT_LANG } from "./i18n";
 
 test("Telugu is the default language", () => expect(DEFAULT_LANG).toBe("te"));
@@ -16,6 +16,16 @@ test("device-bound pilot access is opt-in and off by default", () => {
   expect(pilotDeviceAccessEnabled(undefined)).toBe(false);
   expect(pilotDeviceAccessEnabled("true")).toBe(false);
   expect(pilotDeviceAccessEnabled("enabled")).toBe(true);
+});
+
+test("pilot code input strips non-digits without losing leading zeros", () => {
+  expect(normalizePilotCode("0a1 2-3")).toBe("0123");
+  expect(normalizePilotCode("abc")).toBe("");
+});
+
+test("pilot codes are capped at the existing eight-digit server limit", () => {
+  expect(normalizePilotCode("0123456789")).toBe("01234567");
+  expect(normalizePilotCode("7")).toBe("7");
 });
 
 import { ACCOUNT_TYPES, workspaceKind } from "./auth-content";
