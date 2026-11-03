@@ -26,6 +26,7 @@ function groupFor(path: TaskPath): ChemistSectionKey {
       return "capture";
     case "/stock-records":
     case "/stock-review":
+    case "/special-drugs":
       return "stock";
     case "/shortages":
     case "/orders":
