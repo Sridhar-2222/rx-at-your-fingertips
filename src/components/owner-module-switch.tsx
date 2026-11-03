@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { Settings2 } from "lucide-react";
@@ -17,6 +17,7 @@ export function OwnerModuleSwitch({ header = false }: { header?: boolean }) {
 function SwitchControl({ userId, header }: { userId: string; header: boolean }) {
   const { t } = useLang(); const navigate = useNavigate(); const client = useQueryClient();
   const [busy, setBusy] = useState(false), [failed, setFailed] = useState(false);
+  const menu = useRef<HTMLDetailsElement>(null);
   async function choose(value: string) {
     if (busy || !isOwnerModule(value)) return;
     setBusy(true); setFailed(false);
@@ -29,6 +30,7 @@ function SwitchControl({ userId, header }: { userId: string; header: boolean }) 
       if (profile.error || profile.data.account_type !== value) throw new Error("profile_changed");
       await client.cancelQueries();
       setBusy(false);
+      if (menu.current) menu.current.open = false;
       void client.invalidateQueries();
       void navigate({ to: moduleHome(value), replace: true });
     } catch { setFailed(true); }
@@ -44,7 +46,7 @@ function SwitchControl({ userId, header }: { userId: string; header: boolean }) 
     {failed && <p role="alert" className="text-sm font-semibold text-destructive">{t(ownerModuleUi.failed)}</p>}
   </div>;
   if (!header) return controls;
-  return <details className="group relative">
+  return <details ref={menu} className="group relative">
     <summary className="flex min-h-11 min-w-11 cursor-pointer list-none items-center justify-center [&::-webkit-details-marker]:hidden" aria-label={t(ownerModuleUi.menu)} title={t(ownerModuleUi.menu)}><Settings2 aria-hidden className="h-5 w-5" /></summary>
     <div className="absolute left-1/2 z-30 w-64 max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-lg border bg-background p-3 text-foreground shadow-sm">{controls}<Button asChild variant="link" className="min-h-12 h-auto w-full whitespace-normal"><Link to="/pharmacy">{t(ownerModuleUi.menu)}</Link></Button></div>
   </details>;
