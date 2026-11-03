@@ -2482,6 +2482,14 @@ export type Database = {
         Args: { p_business: string; p_email: string; p_role: string }
         Returns: string
       }
+      add_pilot_codes: {
+        Args: { p_logins?: number; p_name: string; p_role: string }
+        Returns: {
+          code: string
+          label: string
+          workspace: string
+        }[]
+      }
       am_directory_editor: { Args: never; Returns: boolean }
       attach_order_file: {
         Args: {
