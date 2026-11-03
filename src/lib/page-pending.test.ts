@@ -42,6 +42,12 @@ test("owner code issuance is setup guidance, not automatic request processing", 
   expect(pendingForPath("/auth?role=doctor&ref=123")).toEqual(pendingForPath("/auth"));
 });
 
+test("special-drug page has manual reminder setup and real record-keeping tests", () => {
+  expect(pendingForPath("/special-drugs?record=private")).toEqual(["specialWhatsapp", "specialTest", "phone"]);
+  expect(pendingHow.specialWhatsapp.who).toEqual(["owner", "outside"]);
+  expect(pendingItems.specialWhatsapp.status).toBe("setup");
+});
+
 test("each task has its own pending list; completed downloads are not labelled unbuilt", () => {
   expect(pendingForPath("/orders")).toContain("orderFile");
   expect(pendingForPath("/orders")).toContain("desktop");

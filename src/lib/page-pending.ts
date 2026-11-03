@@ -42,6 +42,7 @@ export const pendingPages: Record<string, readonly PendingId[]> = {
   "/stock-review": ["stockTest", "reader", "dateReports"],
   "/stock-report": ["dateReports", "stockTest"],
   "/stock-import": ["importTest", "tradeTest"],
+  "/special-drugs": ["specialWhatsapp", "specialTest", "phone"],
   "/my-health": ["vitalNative", "vitalDelivery", "vitalCamera", "vitalScan", "sleepTest",
     "vaultTest",
     "shareRecipient",

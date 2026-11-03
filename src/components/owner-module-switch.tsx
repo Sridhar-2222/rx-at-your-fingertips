@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { Settings2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -45,6 +45,6 @@ function SwitchControl({ userId, header }: { userId: string; header: boolean }) 
   if (!header) return controls;
   return <details className="group relative">
     <summary className="flex min-h-11 min-w-11 cursor-pointer list-none items-center justify-center [&::-webkit-details-marker]:hidden" aria-label={t(ownerModuleUi.menu)} title={t(ownerModuleUi.menu)}><Settings2 aria-hidden className="h-5 w-5" /></summary>
-    <div className="absolute right-0 z-30 w-64 max-w-[calc(100vw-2rem)] rounded-lg border bg-background p-3 text-foreground shadow-sm">{controls}<Button asChild variant="link" className="min-h-12 h-auto w-full whitespace-normal"><a href="/pharmacy">{t(ownerModuleUi.menu)}</a></Button></div>
+    <div className="absolute left-1/2 z-30 w-64 max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-lg border bg-background p-3 text-foreground shadow-sm">{controls}<Button asChild variant="link" className="min-h-12 h-auto w-full whitespace-normal"><Link to="/pharmacy">{t(ownerModuleUi.menu)}</Link></Button></div>
   </details>;
 }
