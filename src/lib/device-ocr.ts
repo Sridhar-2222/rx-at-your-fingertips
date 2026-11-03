@@ -7,15 +7,16 @@ export const WHOLE_CROP: CropRect = { x: 0, y: 0, width: 1, height: 1 };
 export function combineDisplayOcr(instrument: Instrument, normal: OcrPass, inverted: OcrPass): DisplayOcrResult {
   const rawText = [normal.text, inverted.text].join('\n');
   const a = parseDisplay(instrument, normal.text), b = parseDisplay(instrument, inverted.text);
-  if (!Number.isFinite(normal.confidence) || !Number.isFinite(inverted.confidence) || (normal.confidence + inverted.confidence) / 2 < 60)
-    return { candidate: null, rawText, issues: ['image_unclear'] };
   if (a.candidate && b.candidate) {
     const keys = ['instrument', 'primary', 'secondary', 'pulse', 'unit'] as const;
     if (keys.some(key => a.candidate?.[key] !== b.candidate?.[key]))
       return { candidate: null, rawText, issues: ['ambiguous_multiple_values'] };
   }
   const accepted = a.candidate ? a : b.candidate ? b : null;
-  return accepted ? { ...accepted, rawText } : { candidate: null, rawText, issues: [...new Set([...a.issues, ...b.issues])] };
+  const confidence = (value: number) => Number.isFinite(value) ? value : -Infinity;
+  const best = accepted ? Math.max(a.candidate ? confidence(normal.confidence) : -Infinity, b.candidate ? confidence(inverted.confidence) : -Infinity) : Math.max(confidence(normal.confidence), confidence(inverted.confidence));
+  if (accepted) return best >= 60 ? { ...accepted, rawText } : { candidate: null, rawText, issues: ['image_unclear'] };
+  return { candidate: null, rawText, issues: [...new Set([...a.issues, ...b.issues, ...(best < 60 ? ['image_unclear'] : [])])] };
 }
 
 // Normalised crop coordinates; extreme portrait crops must respect the 1600px ceiling.

@@ -1,6 +1,6 @@
-export type VitalMetric = 'steps' | 'pulse' | 'breathing' | 'temperature' | 'spo2' | 'bp' | 'glucose';
+export type VitalMetric = 'steps' | 'pulse' | 'breathing' | 'temperature' | 'spo2' | 'bp' | 'glucose' | 'sleep';
 export type VitalMethod = 'measured' | 'estimated' | 'manual';
-export type VitalSource = 'health_connect' | 'healthkit' | 'camera' | 'breath_taps' | 'thermometer_entry' | 'thermometer_display' | 'oximeter_display' | 'bp_monitor_display' | 'glucometer_display';
+export type VitalSource = 'health_connect' | 'healthkit' | 'camera' | 'breath_taps' | 'thermometer_entry' | 'thermometer_display' | 'oximeter_display' | 'bp_monitor_display' | 'glucometer_display' | 'sleep_log';
 export interface VitalReading { id: string; metric: VitalMetric; value: number; method: VitalMethod; source: VitalSource; observed_at: string; unit: string;
   origin?: 'device' | 'phone_camera_estimate' | 'patient_count' | 'manual';
   channel?: 'native_import' | 'bluetooth' | 'photo_ocr' | 'typed' | 'camera_estimate' | 'tap_count';
@@ -10,6 +10,10 @@ export interface VitalReading { id: string; metric: VitalMetric; value: number; 
 export const vitalDay = (date = new Date()) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).format(date);
 export function temperatureC(value: number, unit: 'C' | 'F') { return unit === 'F' ? (value - 32) * 5 / 9 : value; }
 export function validReading(r: Omit<VitalReading, 'id'>) {
+  if (r.metric === 'sleep') {
+    const observed = Date.parse(r.observed_at), now = Date.now();
+    return r.source === 'sleep_log' && r.method === 'manual' && r.unit === 'min' && r.origin === 'manual' && r.channel === 'typed' && Number.isInteger(r.value) && r.value >= 30 && r.value <= 1080 && Number.isFinite(observed) && observed <= now + 60_000 && observed >= now - 2 * 86_400_000;
+  }
   if (r.channel === 'photo_ocr') {
     if (r.origin !== 'device' || r.method !== 'measured' || r.review_status !== 'confirmed' || !Number.isFinite(r.original_value) || !Number.isFinite(r.value) || !Number.isFinite(Date.parse(r.observed_at)) || Date.parse(r.observed_at) > Date.now() + 60_000) return false;
     if (r.metric === 'temperature') return r.source === 'thermometer_display' && r.unit === 'C' && (r.original_unit === 'C' || r.original_unit === 'F') && r.value >= 30 && r.value <= 45;

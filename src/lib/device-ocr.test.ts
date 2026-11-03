@@ -9,9 +9,25 @@ test('conflicting values or units rejected', () => {
 });
 test('one parse only accepted', () => { expect(combineDisplayOcr('bp', pass('120/80'), pass('unreadable')).candidate?.secondary).toBe(80); });
 test('neither parse rejected', () => { expect(combineDisplayOcr('glucose', pass(''), pass('')).candidate).toBeNull(); });
-test('mean confidence under 60 rejected even with matching text', () => {
- expect(combineDisplayOcr('thermometer', pass('37.0 C', 59), pass('37.0 C', 60)).issues).toContain('image_unclear');
+test('identical candidates use higher confidence, including the threshold', () => {
+ expect(combineDisplayOcr('thermometer', pass('37.0 C', 10), pass('37.0 C', 60)).candidate?.primary).toBe(37);
  expect(combineDisplayOcr('thermometer', pass('37.0 C', 60), pass('37.0 C', 60)).candidate?.primary).toBe(37);
+});
+test('good normal pass survives garbage inverted pass', () => {
+ expect(combineDisplayOcr('thermometer', pass('37.2 C', 85), pass('garbage', 10)).candidate?.primary).toBe(37.2);
+});
+test('only accepted pass must reach confidence 60', () => {
+ const result = combineDisplayOcr('thermometer', pass('37.2 C', 40), pass('garbage', 90));
+ expect(result.candidate).toBeNull(); expect(result.issues).toEqual(['image_unclear']);
+ expect(combineDisplayOcr('thermometer', pass('garbage', 10), pass('37.2 C', 85)).candidate?.primary).toBe(37.2);
+});
+test('conflict wins even when confidence is low', () => {
+ expect(combineDisplayOcr('thermometer', pass('37.2 C', 85), pass('37.3 C', 10)).issues).toEqual(['ambiguous_multiple_values']);
+});
+test('no parse retains parse issues and adds unclear only below best confidence 60', () => {
+ const low = combineDisplayOcr('thermometer', pass('garbage', 40), pass('', 10));
+ expect(low.candidate).toBeNull(); expect(low.issues).toContain('image_unclear'); expect(low.issues.length).toBeGreaterThan(1);
+ expect(combineDisplayOcr('thermometer', pass('garbage', 85), pass('', 10)).issues).not.toContain('image_unclear');
 });
 test('image bounds and minimum readable width', () => {
  expect(displaySize(200, 100)).toEqual({ width: 900, height: 450 });
