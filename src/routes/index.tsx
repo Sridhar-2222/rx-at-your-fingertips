@@ -48,6 +48,9 @@ function Index() {
           >
             {t(demoUi.enter)}
           </Link>
+          <Link to="/pharmacy" className="ml-2 mt-6 inline-flex min-h-12 items-center gap-2 rounded-xl border-2 border-accent px-5 text-base font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+            {t(ui.ownerEntry)}
+          </Link>
         </div>
       </section>
 
