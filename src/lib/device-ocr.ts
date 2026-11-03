@@ -74,10 +74,12 @@ export async function readDeviceDisplay(image: HTMLCanvasElement, instrument: In
   const normal = document.createElement('canvas'), inverted = document.createElement('canvas');
   const terminate = () => {
     cancelled = true; channel.postMessage('stop');
-    if (worker && !terminated) { terminated = true; void worker.terminate().catch(() => {}); }
+    // The bootstrap stops an in-flight worker. Finalize the wrapper only after
+    // racing promises have unwound, avoiding a null postMessage during initialization.
     normal.width = normal.height = inverted.width = inverted.height = 0;
   };
   const aborted = new Promise<never>((_, reject) => signal.addEventListener('abort', () => reject(Error('cancelled')), { once: true }));
+  void aborted.catch(() => {});
   signal.addEventListener('abort', terminate, { once: true });
   try {
     if (signal.aborted) throw Error('cancelled');
