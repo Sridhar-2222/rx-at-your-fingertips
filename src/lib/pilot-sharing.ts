@@ -10,8 +10,9 @@ export function parseShareRole(value: unknown): ShareRole | undefined {
 export function parseReferral(value: unknown): string | undefined {
   return typeof value === "string" && (/^\d{3}$/.test(value) || value === "pilot") ? value : undefined;
 }
-export function parseInvitation(search: Record<string, unknown>) {
-  return { role: parseShareRole(search["role"]), ref: parseReferral(search["ref"]) };
+export function parseInvitation(search: Record<string, unknown>): { role?: ShareRole; ref?: string } {
+  const role = parseShareRole(search["role"]), ref = parseReferral(search["ref"]);
+  return { ...(role ? { role } : {}), ...(ref ? { ref } : {}) };
 }
 export function buildShareLink(role: unknown): string {
   const url = new URL(PUBLISHED_APP_URL);

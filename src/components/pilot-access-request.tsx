@@ -5,7 +5,7 @@ import { useLang } from "@/lib/i18n";
 import { parseShareRole, pilotRequestSucceeded, SHARE_ROLES, sharingRoles, sharingUi, validatePilotRequest, type RequestRole, type ShareRole } from "@/lib/pilot-sharing";
 
 const input = "min-h-12 w-full rounded-lg border-2 border-input bg-background px-3 text-base";
-export function PilotAccessRequest({ invited, referral }: { invited?: ShareRole; referral?: string }) {
+export function PilotAccessRequest({ invited, referral }: { invited?: ShareRole | undefined; referral?: string | undefined }) {
   const { t } = useLang();
   const [name, setName] = useState("");
   const [role, setRole] = useState<RequestRole>(invited ?? "chemist");

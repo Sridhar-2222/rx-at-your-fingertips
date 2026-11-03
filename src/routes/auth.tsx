@@ -11,7 +11,7 @@ import { PilotAccessRequest } from "@/components/pilot-access-request";
 import { invitedRole, parseInvitation } from "@/lib/pilot-sharing";
 
 export const Route = createFileRoute("/auth")({
-  validateSearch: (s: Record<string, unknown>) => {
+  validateSearch: (s: Record<string, unknown>): { next?: string; role?: import("@/lib/pilot-sharing").ShareRole; ref?: string } => {
     const n = safeNext(s["next"]);
     return { ...(n ? { next: n } : {}), ...parseInvitation(s) };
   },
