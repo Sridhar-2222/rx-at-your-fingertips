@@ -364,5 +364,13 @@ export const projectIssues: Text[] = [
     "New features reach users only after this branch is merged and the app is published again from Lovable.",
     "ఈ బ్రాంచ్ కలిపి Lovable నుండి యాప్‌ను మళ్ళీ ప్రచురించిన తర్వాతే కొత్త ఫీచర్లు వినియోగదారులకు చేరతాయి.",
   ),
+  p(
+    "Pilot test sign-in (Test ID abcde, code 12345) opens shared demo accounts for every role. Before launch, turn it off by setting VITE_TEST_LOGIN to off in Lovable; real email/OTP registration then takes over for each customer.",
+    "పైలట్ టెస్ట్ సైన్ ఇన్ (టెస్ట్ ఐడీ abcde, కోడ్ 12345) ప్రతి పాత్రకు డెమో ఖాతాలు తెరుస్తుంది. విడుదలకు ముందు Lovableలో VITE_TEST_LOGIN ఆఫ్ చేయాలి; అప్పుడు ప్రతి కస్టమర్‌కు నిజమైన ఈమెయిల్/OTP నమోదు పనిచేస్తుంది.",
+  ),
+  p(
+    "Editable screen names (owner can rename every screen in English and Telugu) is planned for launch day and not built yet.",
+    "ప్రతి స్క్రీన్ పేరును యజమాని ఇంగ్లీష్, తెలుగులో మార్చగలిగే సౌకర్యం విడుదల రోజుకు ప్లాన్ చేశాం; ఇంకా తయారు కాలేదు.",
+  ),
 ];
 export const PROJECT_ISSUE_PAGES = ["/", "/pharmacy", "/dashboards"];

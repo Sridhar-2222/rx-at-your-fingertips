@@ -118,4 +118,6 @@ Generated from `src/lib/page-issues.ts` (run `bun scripts/issue-tracker.ts`). Th
 - [ ] Three database changes were made directly on the live Supabase on 2 Nov (HEIC/20 MB uploads, connect-contacts search, Vital Check device display) and are not saved in GitHub, so a rebuild would lose them.
 - [ ] Leaked-password protection is turned off in Supabase Auth; turn it on in the Supabase dashboard under Authentication settings.
 - [ ] New features reach users only after this branch is merged and the app is published again from Lovable.
+- [ ] Pilot test sign-in (Test ID abcde, code 12345) opens shared demo accounts for every role. Before launch, turn it off by setting VITE_TEST_LOGIN to off in Lovable; real email/OTP registration then takes over for each customer.
+- [ ] Editable screen names (owner can rename every screen in English and Telugu) is planned for launch day and not built yet.
 

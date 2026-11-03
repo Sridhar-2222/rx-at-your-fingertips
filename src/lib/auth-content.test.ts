@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { authUi, errorKey, pilotDeviceAccessEnabled, roleLabel } from "./auth-content";
+import { authUi, errorKey, matchesTestLogin, pilotDeviceAccessEnabled, roleLabel, TEST_LOGIN_ROLES, TEST_LOGIN_ROLE_CODES, testLoginConfig } from "./auth-content";
 import { DEFAULT_LANG } from "./i18n";
 
 test("Telugu is the default language", () => expect(DEFAULT_LANG).toBe("te"));
@@ -46,4 +46,31 @@ test("pilot: private pages open as the right kind of account", () => {
   expect(rfp("/directory-admin")).toBe("hospital");
   expect(rfp("/pharmacy")).toBeNull();
   expect(rfp(undefined)).toBeNull();
+});
+
+test("test sign-in is off unless VITE_TEST_LOGIN is exactly enabled", () => {
+  expect(testLoginConfig({}).enabled).toBe(false);
+  expect(testLoginConfig({ VITE_TEST_LOGIN: "true" }).enabled).toBe(false);
+  const on = testLoginConfig({ VITE_TEST_LOGIN: "enabled" });
+  expect(on.enabled).toBe(true);
+  expect(on.handle).toBe("abcde");
+  expect(on.code).toBe("12345");
+});
+test("test sign-in handle and code can be overridden by env", () => {
+  const cfg = testLoginConfig({ VITE_TEST_LOGIN: "enabled", VITE_TEST_LOGIN_HANDLE: "Owner", VITE_TEST_LOGIN_CODE: "9090" });
+  expect(cfg.handle).toBe("owner");
+  expect(cfg.code).toBe("9090");
+});
+test("test login matches only the exact handle (case-insensitive) and code, and only when enabled", () => {
+  const cfg = testLoginConfig({ VITE_TEST_LOGIN: "enabled" });
+  expect(matchesTestLogin("ABCDE", "12345", cfg)).toBe(true);
+  expect(matchesTestLogin(" abcde ", " 12345 ", cfg)).toBe(true);
+  expect(matchesTestLogin("abcde", "00000", cfg)).toBe(false);
+  expect(matchesTestLogin("other", "12345", cfg)).toBe(false);
+  expect(matchesTestLogin("abcde", "12345", testLoginConfig({}))).toBe(false);
+});
+test("every test-login role maps to a seeded pilot demo code", () => {
+  for (const role of TEST_LOGIN_ROLES) {
+    expect(TEST_LOGIN_ROLE_CODES[role]).toMatch(/^[0-9]{3,8}$/);
+  }
 });

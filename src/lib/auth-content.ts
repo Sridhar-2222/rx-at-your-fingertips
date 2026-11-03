@@ -39,6 +39,13 @@ export const authUi = {
   rolePatient: p("Patient", "రోగి"),
   roleHospital: p("Hospital", "ఆసుపత్రి"),
   roleDoctor: p("Doctor", "డాక్టర్"),
+  testTitle: p("Test sign-in (pilot)", "టెస్ట్ సైన్ ఇన్ (పైలట్)"),
+  testHandle: p("Test ID", "టెస్ట్ ఐడీ"),
+  testCode: p("Code", "కోడ్"),
+  testOpen: p("Open test sign-in", "టెస్ట్ సైన్ ఇన్ తెరవండి"),
+  testHint: p("For pilot testing only. Signs you into a shared demo account — no real customer data. Turned off at launch.", "పైలట్ పరీక్ష కోసమే. భాగస్వామ్య డెమో ఖాతాలోకి తీసుకెళ్తుంది — నిజమైన కస్టమర్ డేటా కాదు. విడుదలలో ఆఫ్ అవుతుంది."),
+  testPickRole: p("Choose a role to open", "తెరవడానికి పాత్ర ఎంచుకోండి"),
+  testBadCode: p("Wrong Test ID or code.", "టెస్ట్ ఐడీ లేదా కోడ్ తప్పు."),
   openStart: p("Start", "ప్రారంభించండి"),
   shopTitle: p("Which shop?", "ఏ షాప్?"),
   shopNote: p("All phones that pick the same shop see the same stock records.", "ఒకే షాప్ ఎంచుకున్న అన్ని ఫోన్లలో ఒకే స్టాక్ రికార్డులు కనిపిస్తాయి."),
@@ -146,6 +153,32 @@ export function roleForPath(path: string | undefined): PilotRole | null {
   if (p === "/directory-admin") return "hospital";
   return null;
 }
+/**
+ * Test sign-in (pilot only). A fixed handle + code let testers open the app as any role, using the
+ * shared pilot DEMO accounts (codes 101–106) — never a real customer account. Turn it OFF at launch by
+ * setting VITE_TEST_LOGIN to anything other than "enabled" (or removing it); real registration stays unchanged.
+ */
+export type TestLoginConfig = { enabled: boolean; handle: string; code: string };
+export function testLoginConfig(env: {
+  VITE_TEST_LOGIN?: unknown; VITE_TEST_LOGIN_HANDLE?: unknown; VITE_TEST_LOGIN_CODE?: unknown;
+}): TestLoginConfig {
+  const str = (v: unknown, fallback: string) => (typeof v === "string" && v.trim() ? v.trim() : fallback);
+  return {
+    enabled: env.VITE_TEST_LOGIN === "enabled",
+    handle: str(env.VITE_TEST_LOGIN_HANDLE, "abcde").toLowerCase(),
+    code: str(env.VITE_TEST_LOGIN_CODE, "12345"),
+  };
+}
+/** Each role maps to its shared pilot demo code, so two testers in different roles see linked data. */
+export const TEST_LOGIN_ROLE_CODES: Record<PilotRole, string> = {
+  chemist: "101", distributor: "103", patient: "104", hospital: "105", doctor: "106",
+};
+export const TEST_LOGIN_ROLES: PilotRole[] = ["chemist", "distributor", "doctor", "patient", "hospital"];
+/** True when the typed handle and code match the configured test login (case-insensitive handle). */
+export function matchesTestLogin(handle: string, code: string, cfg: TestLoginConfig): boolean {
+  return cfg.enabled && handle.trim().toLowerCase() === cfg.handle && code.trim() === cfg.code;
+}
+
 /** Pilot codes are digits only (3–8). */
 export function normalizePilotCode(v: string): string { return v.replace(/\D/g, "").slice(0, 8); }
 export function safeNext(v: unknown): PrivatePath | undefined {

@@ -5,7 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { isPilotShop, rememberPilotShop } from "@/lib/pilot-session";
 import { checkSavedSignIn, pilotStart } from "@/lib/session-check";
 import { useLang } from "@/lib/i18n";
-import { authUi, pilotDeviceAccessEnabled, roleForPath, safeNext, type PilotRole } from "@/lib/auth-content";
+import { authUi, matchesTestLogin, pilotDeviceAccessEnabled, roleForPath, safeNext, TEST_LOGIN_ROLES, TEST_LOGIN_ROLE_CODES, testLoginConfig, type PilotRole } from "@/lib/auth-content";
 
 export const Route = createFileRoute("/auth")({
   validateSearch: (s: Record<string, unknown>): { next?: string } => {
@@ -34,6 +34,7 @@ function AuthPage() {
   const { next } = Route.useSearch();
   const dest = next ?? "/pharmacy";
   const pilotAccessEnabled = pilotDeviceAccessEnabled(import.meta.env["VITE_PILOT_DEVICE_ACCESS"]);
+  const testLogin = testLoginConfig(import.meta.env as Record<string, unknown>);
   const [mode, setMode] = useState<Mode>("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -189,6 +190,7 @@ function AuthPage() {
         {msg && <p role="status" className="rounded-lg border-2 border-accent bg-accent/15 p-3 text-sm font-semibold">{msg}</p>}
         {!pilotAccessEnabled && (
         <EmailBlock collapsed={false} label={t(authUi.emailLater)}>
+        {testLogin.enabled && <TestLogin onCode={(role) => void enter({ code: TEST_LOGIN_ROLE_CODES[role] }, role)} busy={busy} />}
         {/* No phone-only accounts in this build: patients can still look around with the synthetic demo (nothing saved). */}
         <Link to="/demo/$role" params={{ role: "patient" }}
           className="flex min-h-14 w-full items-center rounded-xl bg-accent px-4 text-lg font-bold text-accent-foreground">
@@ -225,6 +227,55 @@ function AuthPage() {
         )}
       </div>
     </SiteShell>
+  );
+}
+
+/**
+ * Pilot test sign-in: type the fixed Test ID + code, then tap a role to open a shared DEMO account
+ * (reuses the existing pilot-access codes 101-106). Off at launch via VITE_TEST_LOGIN; never reaches a real account.
+ */
+function TestLogin({ onCode, busy }: { onCode: (role: PilotRole) => void; busy: boolean }) {
+  const { t } = useLang();
+  const cfg = testLoginConfig(import.meta.env as Record<string, unknown>);
+  const [open, setOpen] = useState(false);
+  const [handle, setHandle] = useState("");
+  const [code, setCode] = useState("");
+  const [ok, setOk] = useState(false);
+  const [bad, setBad] = useState(false);
+  const check = (e: FormEvent) => {
+    e.preventDefault();
+    if (matchesTestLogin(handle, code, cfg)) { setOk(true); setBad(false); } else { setBad(true); }
+  };
+  const input2 = "min-h-12 w-full rounded-lg border-2 border-input bg-background px-3 text-base focus:border-primary focus:outline-none";
+  return (
+    <details className="rounded-xl border-2 border-accent p-3" open={open} onToggle={(e) => setOpen((e.currentTarget as HTMLDetailsElement).open)}>
+      <summary className="flex min-h-11 cursor-pointer items-center font-bold text-primary">{t(authUi.testOpen)}</summary>
+      <div className="space-y-3 pt-3">
+        <p className="text-sm text-muted-foreground">{t(authUi.testHint)}</p>
+        {!ok ? (
+          <form onSubmit={check} className="space-y-3">
+            <label className="block space-y-1"><span className="font-semibold">{t(authUi.testHandle)}</span>
+              <input className={input2} value={handle} autoCapitalize="none" onChange={(e) => setHandle(e.target.value)} aria-invalid={bad} />
+            </label>
+            <label className="block space-y-1"><span className="font-semibold">{t(authUi.testCode)}</span>
+              <input className={input2} value={code} inputMode="text" autoCapitalize="none" onChange={(e) => setCode(e.target.value)} aria-invalid={bad} />
+            </label>
+            {bad && <p role="alert" className="text-sm font-semibold text-destructive">{t(authUi.testBadCode)}</p>}
+            <button className="min-h-12 w-full rounded-xl bg-primary px-4 text-lg font-bold text-primary-foreground">{t(authUi.testTitle)}</button>
+          </form>
+        ) : (
+          <div className="space-y-2">
+            <p className="font-semibold">{t(authUi.testPickRole)}</p>
+            {TEST_LOGIN_ROLES.map((role) => (
+              <button key={role} type="button" disabled={busy} onClick={() => onCode(role)}
+                className="min-h-14 w-full rounded-xl bg-accent px-4 text-left text-lg font-bold text-accent-foreground disabled:opacity-60">
+                {t(authUi[("role" + role.charAt(0).toUpperCase() + role.slice(1)) as keyof typeof authUi])} →
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+    </details>
   );
 }
 
