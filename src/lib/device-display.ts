@@ -25,11 +25,12 @@ export function parseDisplay(instrument: Instrument, raw: string): ParseResult {
   return parseGlucose(t);
 }
 function parseTemp(t: string): ParseResult {
-  const nums = [...t.matchAll(/(?<![\d.,])(\d{2,3}[.,]\d)(?![\d])/g)].map(m => num(m[1]));
+  const nums = [...t.matchAll(/(?<![\d.,])(\d{2,3}[.,]\d)(?![\d])/g)].map(m => num(m[1] ?? ''));
   const distinct = [...new Set(nums)];
   if (distinct.length === 0) return fail(/\d{3}/.test(t) ? 'decimal_point_not_seen' : 'no_reading');
   if (distinct.length > 1) return fail('ambiguous_multiple_values');
   const v = distinct[0];
+  if (v === undefined) return fail('no_reading');
   const hasC = /°?\s*C\b/i.test(t), hasF = /°?\s*F\b/i.test(t);
   if (hasC && hasF) return fail('ambiguous_unit');
   const unit: 'C' | 'F' | null = hasC ? 'C' : hasF ? 'F' : null;
@@ -40,42 +41,45 @@ function parseTemp(t: string): ParseResult {
   return { candidate: { instrument: 'thermometer', primary: v, unit, needsUnit: unit === null }, issues: unit ? [] : ['unit_not_visible'] };
 }
 function parseOximeter(t: string): ParseResult {
-  const spo = [...t.matchAll(/(?<![\d.])(\d{2,3})\s*%/g)].map(m => num(m[1]))
-    .concat([...t.matchAll(/SpO2?\s*[:=]?\s*(\d{2,3})/gi)].map(m => num(m[1])));
-  const pr = [...t.matchAll(/(?:PR|PRbpm|pulse)\s*[:=]?\s*(\d{2,3})/gi)].map(m => num(m[1]))
-    .concat([...t.matchAll(/(?<![\d.])(\d{2,3})\s*bpm/gi)].map(m => num(m[1])));
+  const spo = [...t.matchAll(/(?<![\d.])(\d{2,3})\s*%/g)].map(m => num(m[1] ?? ''))
+    .concat([...t.matchAll(/SpO2?\s*[:=]?\s*(\d{2,3})/gi)].map(m => num(m[1] ?? '')));
+  const pr = [...t.matchAll(/(?:PR|PRbpm|pulse)\s*[:=]?\s*(\d{2,3})/gi)].map(m => num(m[1] ?? ''))
+    .concat([...t.matchAll(/(?<![\d.])(\d{2,3})\s*bpm/gi)].map(m => num(m[1] ?? '')));
   const s = [...new Set(spo)], p = [...new Set(pr)];
   if (s.length === 0) return fail('spo2_not_identified');   // never guess which number is SpO2
   if (s.length > 1 || p.length > 1) return fail('ambiguous_multiple_values');
-  if (s[0] < 50 || s[0] > 100) return fail('implausible');
+  const primary = s[0];
+  if (primary === undefined) return fail('spo2_not_identified');
+  if (primary < 50 || primary > 100) return fail('implausible');
   if (p[0] !== undefined && (p[0] < 30 || p[0] > 250)) return fail('implausible');
-  return { candidate: { instrument: 'oximeter', primary: s[0], pulse: p[0], unit: '%', needsUnit: false }, issues: [] };
+  return { candidate: { instrument: 'oximeter', primary, ...(p[0] === undefined ? {} : { pulse: p[0] }), unit: '%', needsUnit: false }, issues: [] };
 }
 function parseBp(t: string): ParseResult {
-  const lab = (re: RegExp) => { const m = t.match(re); return m ? num(m[1]) : undefined; };
+  const lab = (re: RegExp) => { const m = t.match(re); return m ? num(m[1] ?? '') : undefined; };
   let sys = lab(/SYS\w*\s*[:=]?\s*(\d{2,3})/i), dia = lab(/DIA\w*\s*[:=]?\s*(\d{2,3})/i);
   const pul = lab(/(?:PUL\w*|PR|pulse)\s*[:=]?\s*(\d{2,3})/i);
   if (sys === undefined || dia === undefined) {
     // Unlabelled: accept only exactly 2 (or 3, last = pulse) plain numbers, or a "120/80" pair.
     const pair = t.match(/(?<!\d)(\d{2,3})\s*\/\s*(\d{2,3})(?!\d)/);
-    if (pair) { sys = num(pair[1]); dia = num(pair[2]); }
+    if (pair) { sys = num(pair[1] ?? ''); dia = num(pair[2] ?? ''); }
     else {
-      const ns = [...t.matchAll(/(?<![\d.])(\d{2,3})(?![\d.])/g)].map(m => num(m[1]));
+      const ns = [...t.matchAll(/(?<![\d.])(\d{2,3})(?![\d.])/g)].map(m => num(m[1] ?? ''));
       if (ns.length < 2 || ns.length > 3) return fail('ambiguous_multiple_values');
       sys = ns[0]; dia = ns[1];
     }
   }
   if (sys === undefined || dia === undefined) return fail('bp_not_identified');
   if (!(sys > dia) || sys < 50 || sys > 300 || dia < 30 || dia > 200) return fail('implausible');
-  return { candidate: { instrument: 'bp', primary: sys, secondary: dia, pulse: pul, unit: 'mmHg', needsUnit: false }, issues: [] };
+  return { candidate: { instrument: 'bp', primary: sys, secondary: dia, ...(pul === undefined ? {} : { pulse: pul }), unit: 'mmHg', needsUnit: false }, issues: [] };
 }
 function parseGlucose(t: string): ParseResult {
   const mg = /mg\s*\/?\s*dl/i.test(t), mm = /mmol\s*\/?\s*l/i.test(t);
   if (mg && mm) return fail('ambiguous_unit');
-  const nums = [...new Set([...t.matchAll(/(?<![\d.,])(\d{1,4}(?:[.,]\d)?)(?![\d])/g)].map(m => num(m[1])))];
+  const nums = [...new Set([...t.matchAll(/(?<![\d.,])(\d{1,4}(?:[.,]\d)?)(?![\d])/g)].map(m => num(m[1] ?? '')))];
   if (nums.length === 0) return fail('no_reading');
   if (nums.length > 1) return fail('ambiguous_multiple_values');
   const v = nums[0], unit: 'mg/dL' | 'mmol/L' | null = mg ? 'mg/dL' : mm ? 'mmol/L' : null;
+  if (v === undefined) return fail('no_reading');
   if (unit === 'mg/dL' && (v < 10 || v > 1000)) return fail('implausible');
   if (unit === 'mmol/L' && (v < 0.5 || v > 55)) return fail('implausible');
   if (unit === null && (v < 0.5 || v > 1000)) return fail('implausible');

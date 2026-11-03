@@ -43,12 +43,14 @@ export function cropDisplay(image: HTMLCanvasElement, crop: CropRect): HTMLCanva
 export async function decodeDisplay(file: File, signal: AbortSignal): Promise<HTMLCanvasElement> {
   if (!validateDisplayFile(file)) throw Error('file_invalid');
   const url = URL.createObjectURL(file), image = new Image();
-  const abort = () => { image.src = ''; };
+  let rejectDecode: ((error: Error) => void) | undefined;
+  const abort = () => { image.src = ''; rejectDecode?.(Error('cancelled')); };
   signal.addEventListener('abort', abort, { once: true });
   try {
     await new Promise<void>((resolve, reject) => {
       image.onload = () => resolve(); image.onerror = () => reject(Error('image_unclear'));
-      signal.addEventListener('abort', () => reject(Error('cancelled')), { once: true });
+      rejectDecode = reject;
+      if (signal.aborted) { reject(Error('cancelled')); return; }
       image.src = url;
     });
     if (signal.aborted) throw Error('cancelled');
@@ -79,15 +81,15 @@ export async function readDeviceDisplay(image: HTMLCanvasElement, instrument: In
     ctx.drawImage(image, 0, 0);
     const pixels = ctx.getImageData(0, 0, normal.width, normal.height); let min = 255, max = 0;
     for (let i = 0; i < pixels.data.length; i += 4) {
-      const gray = Math.round(0.299 * pixels.data[i] + 0.587 * pixels.data[i + 1] + 0.114 * pixels.data[i + 2]);
+      const gray = Math.round(0.299 * (pixels.data[i] ?? 0) + 0.587 * (pixels.data[i + 1] ?? 0) + 0.114 * (pixels.data[i + 2] ?? 0));
       pixels.data[i] = gray; min = Math.min(min, gray); max = Math.max(max, gray);
     }
     for (let i = 0; i < pixels.data.length; i += 4) {
-      const gray = max > min ? Math.round((pixels.data[i] - min) * 255 / (max - min)) : pixels.data[i];
+      const gray = max > min ? Math.round(((pixels.data[i] ?? 0) - min) * 255 / (max - min)) : (pixels.data[i] ?? 0);
       pixels.data[i] = pixels.data[i + 1] = pixels.data[i + 2] = gray; pixels.data[i + 3] = 255;
     }
     ctx.putImageData(pixels, 0, 0);
-    for (let i = 0; i < pixels.data.length; i += 4) pixels.data[i] = pixels.data[i + 1] = pixels.data[i + 2] = 255 - pixels.data[i];
+    for (let i = 0; i < pixels.data.length; i += 4) pixels.data[i] = pixels.data[i + 1] = pixels.data[i + 2] = 255 - (pixels.data[i] ?? 0);
     inv.putImageData(pixels, 0, 0);
     const { createWorker, PSM } = await import('tesseract.js');
     if (signal.aborted) throw Error('cancelled');

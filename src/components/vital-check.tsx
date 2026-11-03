@@ -121,10 +121,12 @@ function DeviceDisplayScan({active,generation,scanCleanup,blocked,stopOthers,per
  const source=useRef<HTMLCanvasElement|null>(null),cropped=useRef<HTMLCanvasElement|null>(null),url=useRef(''),controller=useRef<AbortController|null>(null),mounted=useRef(true);
  const cameraInput=useRef<HTMLInputElement>(null),galleryInput=useRef<HTMLInputElement>(null),cropBox=useRef<HTMLDivElement>(null);
  const attempts=useRef<{signature:string; rows:Omit<VitalReading,'id'>[]; ids:string[]}|null>(null);
+ const savingRef=useRef(false);
  const drag=useRef<{startX:number;startY:number;crop:CropRect;resize:boolean}|null>(null);
- function release(){controller.current?.abort();controller.current=null;if(source.current){source.current.width=source.current.height=0;source.current=null;}if(cropped.current){cropped.current.width=cropped.current.height=0;cropped.current=null;}if(url.current)URL.revokeObjectURL(url.current);url.current='';attempts.current=null;drag.current=null;}
+ function release(){controller.current?.abort();controller.current=null;if(source.current){source.current.width=source.current.height=0;source.current=null;}if(cropped.current){cropped.current.width=cropped.current.height=0;cropped.current=null;}if(url.current)URL.revokeObjectURL(url.current);url.current='';attempts.current=null;drag.current=null;savingRef.current=false;}
  function reset(update=true){release();if(update&&mounted.current){setPreview('');setResult(null);setConfirmed(false);setChosenUnit(undefined);setError('');setSaving(false);setStage('choose');setInstrument(null);setPrimary('');setSecondary('');setPulse('');}}
  useEffect(()=>{mounted.current=true;scanCleanup.current=()=>reset();return()=>{mounted.current=false;release();scanCleanup.current=()=>{};};},[]);
+ useEffect(()=>{const inputs=[cameraInput.current,galleryInput.current];const cancel=()=>setError(t(ui.cancelledPhoto));for(const el of inputs)el?.addEventListener('cancel',cancel);return()=>{for(const el of inputs)el?.removeEventListener('cancel',cancel);};},[stage,t]);
  const current=(ticket:number)=>active.current&&mounted.current&&!document.hidden&&ticket===generation.current;
  function retake(){const i=instrument;generation.current++;reset();setInstrument(i);setStage(i?'photo':'choose');}
  function back(){generation.current++;reset();}
@@ -154,13 +156,14 @@ function DeviceDisplayScan({active,generation,scanCleanup,blocked,stopOthers,per
   const c=result?.candidate;if(!c||!primary.trim()||!Number.isFinite(Number(primary)))return null;
   if(c.instrument==='bp'&&(!secondary.trim()||!Number.isFinite(Number(secondary))))return null;
   if(pulse.trim()&&(!Number.isFinite(Number(pulse))||Number(pulse)<30||Number(pulse)>250))return null;
-  return {...c,primary:Number(primary),...(c.instrument==='bp'?{secondary:Number(secondary)}:{}),pulse:pulse.trim()?Number(pulse):undefined};
+  const {pulse:ignored,...rest}=c;
+  return {...rest,primary:Number(primary),...(c.instrument==='bp'?{secondary:Number(secondary)}:{}),...(pulse.trim()?{pulse:Number(pulse)}:{})};
  }
  function readyRows():Omit<VitalReading,'id'>[]|null{
   const c=edited();if(!c||!confirmed)return null;
   const when=new Date(observed);if(!Number.isFinite(when.getTime())||when.getTime()>Date.now()||when.getTime()<Date.now()-2*86_400_000)return null;
   try{
-   const rows=toRows(c,{...(chosenUnit?{unit:chosenUnit}:{}),confirmed:true,observedAt:when}).map(r=>{
+   const rows=toRows(c,{...(chosenUnit?{unit:chosenUnit}:{}),confirmed:true,observedAt:when}).map((r):Omit<VitalReading,'id'>=>{
     const source=r.source;if(source!=='thermometer_display'&&source!=='oximeter_display'&&source!=='bp_monitor_display'&&source!=='glucometer_display')throw Error('invalid');
     return {...r,source};
    });return rows.every(validReading)?rows:null;
@@ -168,14 +171,14 @@ function DeviceDisplayScan({active,generation,scanCleanup,blocked,stopOthers,per
  }
  const rows=readyRows();
  async function save(){
-  if(saving||blocked)return;const data=readyRows();if(!data)return;
+  if(savingRef.current||blocked)return;const data=readyRows();if(!data)return;
   const ticket=generation.current;if(!current(ticket))return;
   const signature=JSON.stringify(data);
   if(attempts.current?.signature!==signature)attempts.current={signature,rows:data,ids:data.map(()=>crypto.randomUUID())};
-  const attempt=attempts.current;setSaving(true);setError('');
+  const attempt=attempts.current;savingRef.current=true;setSaving(true);setError('');
   try{for(let i=0;i<attempt.rows.length;i++){if(!current(ticket))return;const r=attempt.rows[i],id=attempt.ids[i];if(!r||!id)throw Error('invalid');await persist(r,id,ticket);if(!current(ticket))return;}
    reset();await onSaved();
-  }catch{if(current(ticket))setError(t(ui.failed));}finally{if(current(ticket))setSaving(false);}
+  }catch{if(current(ticket))setError(t(ui.failed));}finally{if(current(ticket)){savingRef.current=false;setSaving(false);}}
  }
  function pointerStart(e:PointerEvent<HTMLElement>,resize:boolean){const bounds=cropBox.current?.getBoundingClientRect();if(!bounds)return;e.preventDefault();e.stopPropagation();e.currentTarget.setPointerCapture(e.pointerId);drag.current={startX:e.clientX/bounds.width,startY:e.clientY/bounds.height,crop,resize};}
  function pointerMove(e:PointerEvent<HTMLElement>){const d=drag.current,bounds=cropBox.current?.getBoundingClientRect();if(!d||!bounds)return;const dx=e.clientX/bounds.width-d.startX,dy=e.clientY/bounds.height-d.startY;setCrop(clampCrop(d.resize?{...d.crop,width:d.crop.width+dx,height:d.crop.height+dy}:{...d.crop,x:d.crop.x+dx,y:d.crop.y+dy}));}
@@ -186,8 +189,8 @@ function DeviceDisplayScan({active,generation,scanCleanup,blocked,stopOthers,per
   <h3 className="font-bold">{t(ui.scan)}</h3><p className="text-sm">{t(ui.photoNote)}</p>
   {stage==='choose'&&<div className="grid grid-cols-2 gap-3">{(['thermometer','oximeter','bp','glucose'] as const).map(kind=><button key={kind} className={button} disabled={blocked} onClick={()=>{stopOthers();setInstrument(kind);setStage('photo');}}>{t(kind==='bp'?ui.bpMonitor:kind==='glucose'?ui.glucoseMeter:ui[kind])}</button>)}</div>}
   {stage==='photo'&&<><div className="grid grid-cols-2 gap-3"><button className={button} disabled={blocked} onClick={()=>cameraInput.current?.click()}>{t(ui.takePhoto)}</button><button className={button} disabled={blocked} onClick={()=>galleryInput.current?.click()}>{t(ui.gallery)}</button></div>
-   <input ref={cameraInput} className="hidden" type="file" accept="image/*" capture="environment" onCancel={()=>setError(t(ui.cancelledPhoto))} onChange={e=>{const file=e.target.files?.[0];e.target.value='';void pick(file);}}/>
-   <input ref={galleryInput} className="hidden" type="file" accept="image/*" onCancel={()=>setError(t(ui.cancelledPhoto))} onChange={e=>{const file=e.target.files?.[0];e.target.value='';void pick(file);}}/>
+   <input ref={cameraInput} className="hidden" type="file" accept="image/*" capture="environment" onChange={e=>{const file=e.target.files?.[0];e.target.value='';void pick(file);}}/>
+   <input ref={galleryInput} className="hidden" type="file" accept="image/*" onChange={e=>{const file=e.target.files?.[0];e.target.value='';void pick(file);}}/>
   </>}
   {stage==='crop'&&<><p>{t(ui.crop)}</p><div ref={cropBox} className="relative w-full touch-none select-none">
    <img src={preview} alt={t(ui.scan)} className="block h-auto w-full" draggable={false}/>
