@@ -19,6 +19,7 @@ import { ShopInboxBell } from "@/components/shop-inbox";
 import { InstallBar } from "@/components/install-bar";
 import { OwnerObservations } from "@/components/owner-observations";
 import { PagePending } from "@/components/page-pending";
+import { ShareFingertip } from "@/components/share-fingertip";
 
 export function SiteShell({ children }: { children: ReactNode }) {
   const { t, toggle, lang } = useLang();
@@ -47,6 +48,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
       <main className="flex-1">{children}</main>
       <PagePending />
       <OwnerObservations />
+      <SignedInShare />
       <footer className="bg-primary text-primary-foreground">
         <div className="mx-auto max-w-5xl px-4 py-6">
           <details className="group">
@@ -81,6 +83,13 @@ export function SiteShell({ children }: { children: ReactNode }) {
       </footer>
     </div>
   );
+}
+
+/** Available on welcome and every signed-in home without reading account data into an invitation. */
+function SignedInShare() {
+  const { session, ready } = useSession();
+  if (!ready || !session) return null;
+  return <div className="mx-auto w-full max-w-2xl px-4 py-4"><ShareFingertip /></div>;
 }
 
 export function SoonBadge() {

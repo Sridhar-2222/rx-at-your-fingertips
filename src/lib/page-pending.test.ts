@@ -32,8 +32,14 @@ test("sleep overnight testing is a patient-home test without removing existing c
 test("pilot-code setup guidance accompanies existing auth and welcome checks", () => {
   expect(pendingItems.pilotCodes.status).toBe("setup");
   expect(pendingHow.pilotCodes.who).toEqual(["claude", "owner", "outside"]);
-  expect(pendingForPath("/auth")).toEqual(["otp", "pilotCodes"]);
-  expect(pendingForPath("/welcome")).toEqual(["otp", "allVaultButtons", "pilotCodes"]);
+  expect(pendingForPath("/auth")).toEqual(["otp", "pilotCodes", "pilotRequests"]);
+  expect(pendingForPath("/welcome")).toEqual(["otp", "allVaultButtons", "pilotCodes", "pilotRequests"]);
+});
+
+test("owner code issuance is setup guidance, not automatic request processing", () => {
+  expect(pendingItems.pilotRequests.status).toBe("setup");
+  expect(pendingHow.pilotRequests.who).toEqual(["owner", "claude"]);
+  expect(pendingForPath("/auth?role=doctor&ref=123")).toEqual(pendingForPath("/auth"));
 });
 
 test("each task has its own pending list; completed downloads are not labelled unbuilt", () => {
