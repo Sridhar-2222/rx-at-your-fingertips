@@ -1466,6 +1466,21 @@ export type Database = {
         }
         Relationships: []
       }
+      platform_owners: {
+        Row: {
+          created_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       prescription_lines: {
         Row: {
           confirmed_at: string | null
@@ -1823,6 +1838,116 @@ export type Database = {
             columns: ["business_id"]
             isOneToOne: false
             referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      special_watch_items: {
+        Row: {
+          active: boolean
+          business_id: string
+          category: string
+          created_at: string
+          created_by: string | null
+          id: string
+          notes: string | null
+          product_name: string
+        }
+        Insert: {
+          active?: boolean
+          business_id: string
+          category: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          notes?: string | null
+          product_name: string
+        }
+        Update: {
+          active?: boolean
+          business_id?: string
+          category?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          notes?: string | null
+          product_name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "special_watch_items_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      special_watch_purchases: {
+        Row: {
+          bought_on: string
+          business_id: string
+          created_at: string
+          created_by: string | null
+          id: string
+          invoice_no: string | null
+          item_id: string
+          last_reminded_at: string | null
+          note: string | null
+          qty_billed: number
+          qty_bought: number
+          qty_returned: number
+          settled_at: string | null
+          status: string
+          supplier: string | null
+        }
+        Insert: {
+          bought_on?: string
+          business_id: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          invoice_no?: string | null
+          item_id: string
+          last_reminded_at?: string | null
+          note?: string | null
+          qty_billed?: number
+          qty_bought: number
+          qty_returned?: number
+          settled_at?: string | null
+          status?: string
+          supplier?: string | null
+        }
+        Update: {
+          bought_on?: string
+          business_id?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          invoice_no?: string | null
+          item_id?: string
+          last_reminded_at?: string | null
+          note?: string | null
+          qty_billed?: number
+          qty_bought?: number
+          qty_returned?: number
+          settled_at?: string | null
+          status?: string
+          supplier?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "special_watch_purchases_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "special_watch_purchases_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: false
+            referencedRelation: "special_watch_items"
             referencedColumns: ["id"]
           },
         ]
@@ -2486,6 +2611,31 @@ export type Database = {
       }
     }
     Views: {
+      special_watch_open: {
+        Row: {
+          bought_on: string | null
+          business_id: string | null
+          category: string | null
+          id: string | null
+          invoice_no: string | null
+          last_reminded_at: string | null
+          product_name: string | null
+          qty_billed: number | null
+          qty_bought: number | null
+          qty_returned: number | null
+          qty_unaccounted: number | null
+          supplier: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "special_watch_purchases_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       vital_daily_reports: {
         Row: {
           channel: string | null
@@ -2599,6 +2749,7 @@ export type Database = {
       }
       is_business_admin: { Args: { p_business: string }; Returns: boolean }
       is_business_member: { Args: { p_business: string }; Returns: boolean }
+      is_platform_owner: { Args: never; Returns: boolean }
       join_shop: {
         Args: { p_code: string; p_consent: boolean }
         Returns: string
@@ -2765,6 +2916,7 @@ export type Database = {
           unpriced_lines: number
         }[]
       }
+      owner_switch_module: { Args: { p_role: string }; Returns: string }
       party_ledger_summary: {
         Args: { p_chemist: string; p_distributor: string }
         Returns: {
