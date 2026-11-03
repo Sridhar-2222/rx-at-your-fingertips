@@ -18,6 +18,7 @@ export const pendingItems = {
   vitalNative: {status: "setup", text: p("Vital Check: package and test the native Health Connect / HealthKit bridge on real phones.", "ఆరోగ్య తనిఖీ: Health Connect / HealthKit అనుసంధానాన్ని నిజమైన ఫోన్లలో ఏర్పాటు చేసి పరీక్షించాలి.")},
   vitalDelivery: {status: "setup", text: p("Vital Check: configure and test the secure n8n/Google Sheets daily workflow and approved WhatsApp utility template.", "ఆరోగ్య తనిఖీ: సురక్షిత n8n/Google Sheets రోజువారీ ప్రవాహం, ఆమోదించిన WhatsApp సందేశాన్ని ఏర్పాటు చేసి పరీక్షించాలి.")},
   vitalCamera: {status: "test", text: p("Vital Check camera pulse is experimental and unvalidated; confirm quality on supported phones before relying on estimates.", "ఆరోగ్య తనిఖీ కెమెరా నాడి అంచనా ప్రయోగాత్మకం; అనుకూల ఫోన్లలో నాణ్యతను పరీక్షించాలి.")},
+  vitalScan: {status: "test", text: p("Vital Check device-display scan: test with real thermometer, pulse oximeter, BP monitor and glucose meter photos on real phones; OCR can misread a display, so patients always confirm.", "ఆరోగ్య తనిఖీ పరికర తెర స్కాన్: నిజమైన ఫోన్లలో థర్మామీటర్, పల్స్ ఆక్సిమీటర్, రక్తపోటు యంత్రం, గ్లూకోజ్ మీటర్ ఫోటోలతో పరీక్షించాలి. తెర సంఖ్యలను తప్పుగా చదవవచ్చు కాబట్టి రోగి ఎప్పుడూ నిర్ధారించాలి.")},
   orderFile: {
     status: "build",
     text: p(

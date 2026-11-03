@@ -1,10 +1,25 @@
-export type VitalMetric = 'steps' | 'pulse' | 'breathing' | 'temperature';
+export type VitalMetric = 'steps' | 'pulse' | 'breathing' | 'temperature' | 'spo2' | 'bp' | 'glucose';
 export type VitalMethod = 'measured' | 'estimated' | 'manual';
-export type VitalSource = 'health_connect' | 'healthkit' | 'camera' | 'breath_taps' | 'thermometer_entry';
-export interface VitalReading { id: string; metric: VitalMetric; value: number; method: VitalMethod; source: VitalSource; observed_at: string; unit: string; }
+export type VitalSource = 'health_connect' | 'healthkit' | 'camera' | 'breath_taps' | 'thermometer_entry' | 'thermometer_display' | 'oximeter_display' | 'bp_monitor_display' | 'glucometer_display';
+export interface VitalReading { id: string; metric: VitalMetric; value: number; method: VitalMethod; source: VitalSource; observed_at: string; unit: string;
+  origin?: 'device' | 'phone_camera_estimate' | 'patient_count' | 'manual';
+  channel?: 'native_import' | 'bluetooth' | 'photo_ocr' | 'typed' | 'camera_estimate' | 'tap_count';
+  review_status?: 'not_required' | 'confirmed'; original_value?: number; original_unit?: string;
+  value_secondary?: number; device_label?: string; external_id?: string;
+}
 export const vitalDay = (date = new Date()) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).format(date);
 export function temperatureC(value: number, unit: 'C' | 'F') { return unit === 'F' ? (value - 32) * 5 / 9 : value; }
 export function validReading(r: Omit<VitalReading, 'id'>) {
+  if (r.channel === 'photo_ocr') {
+    if (r.origin !== 'device' || r.method !== 'measured' || r.review_status !== 'confirmed' || !Number.isFinite(r.original_value) || !Number.isFinite(r.value) || !Number.isFinite(Date.parse(r.observed_at)) || Date.parse(r.observed_at) > Date.now() + 60_000) return false;
+    if (r.metric === 'temperature') return r.source === 'thermometer_display' && r.unit === 'C' && (r.original_unit === 'C' || r.original_unit === 'F') && r.value >= 30 && r.value <= 45;
+    if (r.metric === 'spo2') return r.source === 'oximeter_display' && r.unit === '%' && r.original_unit === '%' && r.value >= 50 && r.value <= 100;
+    if (r.metric === 'pulse') return r.source === 'oximeter_display' && r.unit === 'bpm' && r.original_unit === 'bpm' && r.value >= 30 && r.value <= 250;
+    if (r.metric === 'bp') return r.source === 'bp_monitor_display' && r.unit === 'mmHg' && r.original_unit === 'mmHg' && r.value >= 50 && r.value <= 300 && r.value_secondary !== undefined && Number.isFinite(r.value_secondary) && r.value_secondary >= 30 && r.value_secondary <= 200 && r.value > r.value_secondary;
+    if (r.metric === 'glucose') return r.source === 'glucometer_display' && r.original_unit === r.unit && (r.unit === 'mg/dL' ? r.value >= 10 && r.value <= 1000 : r.unit === 'mmol/L' && r.value >= 0.5 && r.value <= 55);
+    return false;
+  }
+  if (r.metric === 'spo2' || r.metric === 'bp' || r.metric === 'glucose') return false;
   if (!Number.isFinite(r.value) || !Number.isFinite(Date.parse(r.observed_at)) || Date.parse(r.observed_at) > Date.now() + 60_000) return false;
   const device = r.source === 'health_connect' || r.source === 'healthkit';
   if (r.metric === 'steps') return device && r.method === 'measured' && r.unit === 'steps' && Number.isInteger(r.value) && r.value >= 0 && r.value <= 200_000;
