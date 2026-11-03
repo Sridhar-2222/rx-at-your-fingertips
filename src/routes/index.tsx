@@ -5,14 +5,19 @@ import { ROLE_IDS, roles, ui, type RoleId } from "@/lib/content";
 import { useLang } from "@/lib/i18n";
 import { demoUi } from "@/lib/demo-content";
 import { WebSearch } from "@/components/web-search";
+import { invitedRole, parseInvitation } from "@/lib/pilot-sharing";
+import { authUi } from "@/lib/auth-content";
 
 export const Route = createFileRoute("/")({
+  validateSearch: (search: Record<string, unknown>) => parseInvitation(search),
   head: () => ({
     meta: [
       { title: "Rx Fingertip — medicines for chemists, distributors & patients" },
       { name: "description", content: "Rx Fingertip: a mobile-first app for Indian chemists, distributors, patients, hospitals and doctors. Telugu and English." },
       { property: "og:title", content: "Rx Fingertip" },
       { property: "og:description", content: "Medicines, stock and care — at your fingertips. Early preview." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: Index,
@@ -28,8 +33,15 @@ export const roleIcons: Record<RoleId, typeof Pill> = {
 
 function Index() {
   const { t } = useLang();
+  const invitation = Route.useSearch();
   return (
     <SiteShell>
+      {invitation.role && <section className="border-b bg-secondary">
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3">
+          <p className="font-semibold">{t(invitedRole[invitation.role])}</p>
+          <Link to="/auth" search={invitation} className="inline-flex min-h-12 items-center rounded-lg bg-primary px-4 font-semibold text-primary-foreground">{t(authUi.codeEnter)} →</Link>
+        </div>
+      </section>}
       <section className="bg-primary text-primary-foreground">
         <div className="mx-auto max-w-5xl px-4 pb-12 pt-8">
           <p className="text-sm font-semibold uppercase tracking-wider text-accent">Rx Fingertip</p>

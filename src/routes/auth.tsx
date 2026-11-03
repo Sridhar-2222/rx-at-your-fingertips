@@ -7,16 +7,18 @@ import { isPilotShop, rememberPilotShop } from "@/lib/pilot-session";
 import { checkSavedSignIn, pilotStart } from "@/lib/session-check";
 import { useLang } from "@/lib/i18n";
 import { authUi, normalizePilotCode, pilotDeviceAccessEnabled, roleForPath, safeNext, type PilotRole } from "@/lib/auth-content";
+import { PilotAccessRequest } from "@/components/pilot-access-request";
+import { invitedRole, parseInvitation } from "@/lib/pilot-sharing";
 
 export const Route = createFileRoute("/auth")({
-  validateSearch: (s: Record<string, unknown>): { next?: string } => {
+  validateSearch: (s: Record<string, unknown>): { next?: string; role?: import("@/lib/pilot-sharing").ShareRole | undefined; ref?: string | undefined } => {
     const n = safeNext(s["next"]);
-    return n ? { next: n } : {};
+    return { ...(n ? { next: n } : {}), ...parseInvitation(s) };
   },
   head: () => ({
     meta: [
       { title: "Sign in — Rx Fingertip" },
-      { name: "description", content: "Sign in to Rx Fingertip for Mega Pharmacy staff and owners." },
+      { name: "description", content: "Sign in to Rx Fingertip with your pilot code, or request access for your business or personal space." },
       { property: "og:title", content: "Sign in — Rx Fingertip" },
       { property: "og:description", content: "Telugu-first sign-in for pharmacy staff." },
       { property: "og:type", content: "website" },
@@ -32,7 +34,7 @@ const input = "min-h-12 w-full rounded-lg border-2 border-input bg-background px
 function AuthPage() {
   const { t } = useLang();
   const navigate = useNavigate();
-  const { next } = Route.useSearch();
+  const { next, role: invited, ref: referral } = Route.useSearch();
   const dest = next ?? "/pharmacy";
   const pilotAccessEnabled = pilotDeviceAccessEnabled(import.meta.env["VITE_PILOT_DEVICE_ACCESS"]);
   const [mode, setMode] = useState<Mode>("signin");
@@ -143,6 +145,7 @@ function AuthPage() {
     <SiteShell>
       <div className="mx-auto max-w-sm space-y-5 px-4 py-8">
         <h1 className="text-3xl font-bold text-primary">{t(pilotAccessEnabled ? (step === "code" ? authUi.codeTitle : step === "shop" ? authUi.shopTitle : authUi.whoTitle) : title)}</h1>
+        {invited && <p className="font-semibold" role="status">{t(invitedRole[invited])}</p>}
         {next && !pilotAccessEnabled && (
           <div role="status" className="space-y-2 rounded-lg border-2 border-accent bg-accent/15 p-3">
             <p className="font-semibold">{t(authUi.privatePrompt)}</p>
@@ -211,6 +214,7 @@ function AuthPage() {
         )}
         {err && <p role="alert" className="rounded-lg bg-destructive/10 p-3 text-sm font-semibold text-destructive">{err}</p>}
         {msg && <p role="status" className="rounded-lg border-2 border-accent bg-accent/15 p-3 text-sm font-semibold">{msg}</p>}
+        <PilotAccessRequest invited={invited} referral={referral} />
         <EmailBlock collapsed={pilotAccessEnabled} label={t(authUi.emailLater)}>
         {!pilotAccessEnabled && <>
         {/* No phone-only accounts in this build: patients can still look around with the synthetic demo (nothing saved). */}
