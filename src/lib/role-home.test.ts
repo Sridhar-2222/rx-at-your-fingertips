@@ -22,6 +22,7 @@ test("each of the five roles gets its own task tiles", () => {
     "/rx-reading",
     "/my-health",
     "/learn",
+    "/special-drugs",
   ]);
   expect(paths("distributor")).toEqual(["/orders", "/stock-import", "/my-health", "/learn"]);
   expect(paths("hospital")).toEqual(["/doctors", "/directory", "/my-health", "/learn"]);

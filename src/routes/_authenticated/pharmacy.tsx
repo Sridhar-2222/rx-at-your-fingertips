@@ -13,6 +13,10 @@ import { legalUi } from "@/lib/legal-content";
 import { accountTypeLabel, authUi, errorKey, errorText, roleLabel, roleText, welcomeUi, type AccountType, type ErrorKey } from "@/lib/auth-content";
 import { needsWelcome as askWelcome, welcomeSkipped } from "@/lib/pilot-session";
 import { usesPatientHome } from "@/lib/patient-home";
+import { OwnerModuleSwitch } from "@/components/owner-module-switch";
+import { usePlatformOwner } from "@/hooks/use-platform-owner";
+import { moduleKind } from "@/lib/owner-module";
+import { SpecialDrugReminder } from "@/components/special-drug-reminder";
 
 export const Route = createFileRoute("/_authenticated/pharmacy")({
   head: () => ({
@@ -44,22 +48,24 @@ function PharmacyPage() {
   const { t } = useLang();
   const navigate = useNavigate();
   const q = useQuery({ queryKey: ["mine"], queryFn: loadMine });
+  const owner = usePlatformOwner();
   const skipped = welcomeSkipped(q.data?.user.id);
   const patientHome = !!q.data && usesPatientHome(q.data.profile?.account_type, q.data.members.length, skipped);
   const needsWelcome = !!q.data && askWelcome({ accountType: q.data.profile?.account_type, memberships: q.data.members.length, skipped });
   useEffect(() => { if (needsWelcome) navigate({ to: "/welcome", replace: true }); }, [needsWelcome, navigate]);
   useEffect(() => { if (patientHome) navigate({ to: "/my-health", replace: true }); }, [patientHome, navigate]);
-  if (q.isLoading || needsWelcome || patientHome) return <SiteShell><Loading className="p-8" /></SiteShell>;
+  if (q.isLoading || needsWelcome || patientHome || owner.checking) return <SiteShell><Loading className="p-8" /></SiteShell>;
   if (q.error || !q.data) return <SiteShell><LoadFailed className="p-8" onRetry={() => q.refetch()} /></SiteShell>;
   const { user, profile, members } = q.data;
   const acct = profile?.account_type as AccountType | null | undefined;
+  const shownMembers = owner.isOwner && moduleKind(acct) ? members.filter((m) => m.businesses?.kind === moduleKind(acct)) : members;
 
   return (
     <SiteShell>
       <div className="mx-auto max-w-2xl space-y-6 px-4 py-8">
-        <h1 className="text-3xl font-bold text-primary">{t(homeTitle(acct, members[0]?.businesses?.kind))}</h1>
+        <h1 className="text-3xl font-bold text-primary">{t(homeTitle(acct, shownMembers[0]?.businesses?.kind))}</h1>
         {acct && <p>{t(welcomeUi.accountType)}: <strong>{t(accountTypeLabel[acct])}</strong></p>}
-        {members.length === 0 ? (
+        {shownMembers.length === 0 ? (
           acct === "patient" || (!acct && skipped) ? (
             <section className="space-y-3 rounded-xl border bg-card p-4"><RoleTasks kind="patient" /></section>
           ) : (
@@ -71,12 +77,13 @@ function PharmacyPage() {
           </section>
           )
         ) : (
-          members.map((m) => (
+          shownMembers.map((m) => (
             <section key={m.business_id} className="space-y-4 rounded-xl border bg-card p-4">
               <div>
                 <h2 className="text-2xl font-bold text-primary">{m.businesses?.legal_name}</h2>
                 <p>{t(authUi.yourRole)}: <strong>{t(roleText(m.role))}</strong></p>
               </div>
+              {m.businesses?.kind === "chemist" && <SpecialDrugReminder key={`${user.id}:${m.business_id}`} userId={user.id} businessId={m.business_id} />}
               <RoleTasks kind={m.businesses?.kind} />
               <details className="group rounded-lg border p-3">
                 <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 text-lg font-bold [&::-webkit-details-marker]:hidden">
@@ -96,6 +103,7 @@ function PharmacyPage() {
             <ChevronDown aria-hidden className="h-5 w-5 shrink-0 transition-transform group-open:rotate-180" />
           </summary>
           <div className="pt-2">
+            <div className="pb-3"><OwnerModuleSwitch /></div>
             <ProfileCard userId={user.id} initialName={profile?.full_name ?? ""} initialPhone={profile?.phone ?? ""} email={profile?.email ?? user.email ?? ""} />
           </div>
         </details>

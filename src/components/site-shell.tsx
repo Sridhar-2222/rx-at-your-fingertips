@@ -20,6 +20,7 @@ import { InstallBar } from "@/components/install-bar";
 import { OwnerObservations } from "@/components/owner-observations";
 import { PagePending } from "@/components/page-pending";
 import { ShareFingertip } from "@/components/share-fingertip";
+import { OwnerModuleSwitch } from "@/components/owner-module-switch";
 
 export function SiteShell({ children }: { children: ReactNode }) {
   const { t, toggle, lang } = useLang();
@@ -127,6 +128,7 @@ function AccountButton() {
     );
   return (
     <>
+      <OwnerModuleSwitch header />
       <ShopInboxBell />
       <Link to="/pharmacy" className="hidden min-h-11 items-center px-2 text-sm font-semibold underline sm:inline-flex">{t(authUi.myPharmacy)}</Link>
       <button
