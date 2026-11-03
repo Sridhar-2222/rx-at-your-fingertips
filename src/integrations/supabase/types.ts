@@ -1415,6 +1415,39 @@ export type Database = {
         }
         Relationships: []
       }
+      pilot_access_requests: {
+        Row: {
+          city: string | null
+          created_at: string
+          id: number
+          name: string
+          phone: string | null
+          referred_by: string | null
+          role: string
+          status: string
+        }
+        Insert: {
+          city?: string | null
+          created_at?: string
+          id?: never
+          name: string
+          phone?: string | null
+          referred_by?: string | null
+          role: string
+          status?: string
+        }
+        Update: {
+          city?: string | null
+          created_at?: string
+          id?: never
+          name?: string
+          phone?: string | null
+          referred_by?: string | null
+          role?: string
+          status?: string
+        }
+        Relationships: []
+      }
       pilot_code_attempts: {
         Row: {
           at: string
@@ -2797,6 +2830,16 @@ export type Database = {
       reply_care_inquiry: {
         Args: { p_id: string; p_reply: string }
         Returns: undefined
+      }
+      request_pilot_access: {
+        Args: {
+          p_city?: string
+          p_name: string
+          p_phone?: string
+          p_referred_by?: string
+          p_role: string
+        }
+        Returns: boolean
       }
       request_trade_link: {
         Args: { p_chemist: string; p_distributor: string }
