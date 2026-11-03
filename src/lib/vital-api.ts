@@ -4,7 +4,7 @@ import type { VitalReading } from './vital-check';
 import type { SupabaseClient } from '@supabase/supabase-js';
 const db: SupabaseClient = supabase;
 export interface VitalPreferences { enabled: boolean; share_workflow: boolean; whatsapp_daily: boolean }
-export interface DailyVital { metric: VitalReading['metric']; method: VitalReading['method']; source: VitalReading['source']; unit: string; reading_count: number; minimum: number; maximum: number; latest: number; day: string }
+export interface DailyVital { metric: VitalReading['metric']; method: VitalReading['method']; source: VitalReading['source']; unit: string; reading_count: number; minimum: number; maximum: number; latest: number; day: string; channel?: VitalReading['channel']; review_status?: VitalReading['review_status']; latest_secondary?: number | null; last_observed_at?: string | null }
 export async function loadVitalPreferences(userId: string): Promise<VitalPreferences> {
  const { data,error } = await db.from('vital_preferences').select('enabled,share_workflow,whatsapp_daily').eq('user_id',userId).maybeSingle();
  if(error) throw error;
@@ -19,7 +19,7 @@ export async function saveVitalReading(userId: string,r: Omit<VitalReading,'id'>
  if(error && error.code!=='23505')throw error;
 }
 export async function loadVitalReport(userId: string,day: string): Promise<DailyVital[]> {
- const {data,error}=await db.from('vital_daily_reports').select('metric,method,source,unit,reading_count,minimum,maximum,latest,day').eq('user_id',userId).eq('day',day).order('metric').order('source'); if(error)throw error; return data??[];
+ const {data,error}=await db.from('vital_daily_reports').select('metric,method,source,unit,reading_count,minimum,maximum,latest,day,channel,review_status,latest_secondary,last_observed_at').eq('user_id',userId).eq('day',day).order('metric').order('source'); if(error)throw error; return data??[];
 }
 export async function deleteVitalData(userId: string) {
  // First stop ingestion/delivery. Keep this stop even if deletion needs retry.
