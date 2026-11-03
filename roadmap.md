@@ -1,5 +1,8 @@
 # RxFingertip roadmap
 
+- [ ] Change #6A: server-verified owner switch, five modules, refreshed profile/session and module-specific home; EN/TE visibility tests.
+- [ ] Change #6B: chemist-only special-drug watch/purchases/reconciliation, existing invoice reuse, IST reminders/manual sharing, pending guidance, tests and phone verification. No migration/function/publication.
+
 - [x] Change #5: role-only public sharing, public invitation handoff, existing-RPC code requests and owner/manual-delivery pending guidance. 422 tests across 61 files pass (5,164 assertions); automatic TypeScript/build OK. Synthetic EN/TE 360/390 flows verify true/false/error requests, optional fields, invalid role/ref, signed-in welcome native/fallback/copy sharing, no overflow or page errors. No migration, function, package or publication changes.
 - [ ] Change #5 live acceptance: real deployed request receipt and owner-issued code delivery need owner review; verification used intercepted synthetic requests, not live request records. Physical phone native sharing remains unverified.
 
