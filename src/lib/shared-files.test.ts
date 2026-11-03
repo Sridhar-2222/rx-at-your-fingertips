@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import vm from "node:vm";
 import { SHARE_MAX_BYTES, SHARE_TTL_MS, destinationsFor, isFresh, shareFileOk } from "./shared-files";
 import { sharedUi } from "./shared-files-content";
+import { safeNext } from "./auth-content";
 
 test("a shared file is fresh for exactly one hour", () => {
   const now = 10_000_000;
@@ -110,4 +111,10 @@ test("service worker reports when nothing usable was shared or storage fails, an
   let responded = false;
   none.listeners.fetch({ request: { method: "POST", url: "https://app.test/api/other" }, respondWith: () => { responded = true; } });
   expect(responded).toBe(false);
+});
+
+test("a signed-out person who shares a file comes back to the receiving page after sign-in", () => {
+  expect(safeNext("/share-receive")).toBe("/share-receive");
+  expect(safeNext("/share-receive?status=ok")).toBeUndefined();
+  expect(safeNext("https://evil.example/share-receive")).toBeUndefined();
 });
