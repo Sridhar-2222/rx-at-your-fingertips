@@ -1,6 +1,6 @@
 // Regenerates docs/handover/issue-tracker.md from the page data: bun scripts/issue-tracker.ts
 import { writeFileSync } from "node:fs";
-import { pageIssues } from "../src/lib/page-issues";
+import { pageIssues, projectIssues } from "../src/lib/page-issues";
 import { pageRemedies, remedyUi } from "../src/lib/page-remediation";
 import { pendingPages, pendingRoles, type PendingId } from "../src/lib/page-pending";
 
@@ -24,5 +24,6 @@ for (const state of order) {
   }
   md += "\n";
 }
+md += "## Project-wide\n\n" + projectIssues.map((x) => `- [ ] ${x.en}\n`).join("") + "\n";
 writeFileSync(new URL("../docs/handover/issue-tracker.md", import.meta.url), md);
 console.log("wrote", ids.length, "issues");

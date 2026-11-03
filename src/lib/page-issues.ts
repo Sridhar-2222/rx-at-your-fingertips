@@ -349,3 +349,20 @@ export const pageIssues: Record<PendingId, { alternative: Text; issue: Text }> =
     ),
   },
 };
+
+/** Project-wide issues found on 3 Nov 2026; shown on the home pages and in the tracker document. */
+export const projectIssues: Text[] = [
+  p(
+    "Three database changes were made directly on the live Supabase on 2 Nov (HEIC/20 MB uploads, connect-contacts search, Vital Check device display) and are not saved in GitHub, so a rebuild would lose them.",
+    "2 నవంబర్‌న మూడు డేటాబేస్ మార్పులు నేరుగా లైవ్ Supabaseలో చేశారు (HEIC/20 MB అప్‌లోడ్‌లు, కాంటాక్ట్ శోధన, ఆరోగ్య తనిఖీ పరికర ప్రదర్శన); అవి GitHubలో లేవు, మళ్ళీ నిర్మిస్తే పోతాయి.",
+  ),
+  p(
+    "Leaked-password protection is turned off in Supabase Auth; turn it on in the Supabase dashboard under Authentication settings.",
+    "Supabase Authలో లీకైన పాస్‌వర్డ్ రక్షణ ఆఫ్‌లో ఉంది; Supabase డ్యాష్‌బోర్డ్‌లో Authentication సెట్టింగ్స్‌లో ఆన్ చేయాలి.",
+  ),
+  p(
+    "New features reach users only after this branch is merged and the app is published again from Lovable.",
+    "ఈ బ్రాంచ్ కలిపి Lovable నుండి యాప్‌ను మళ్ళీ ప్రచురించిన తర్వాతే కొత్త ఫీచర్లు వినియోగదారులకు చేరతాయి.",
+  ),
+];
+export const PROJECT_ISSUE_PAGES = ["/", "/pharmacy", "/dashboards"];

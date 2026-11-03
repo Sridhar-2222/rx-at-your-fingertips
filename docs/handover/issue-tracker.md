@@ -113,3 +113,9 @@ Generated from `src/lib/page-issues.ts` (run `bun scripts/issue-tracker.ts`). Th
   - Alternative before launch: Always create a new stock row for every received batch and merge later.
   - Pages: `/orders`
 
+## Project-wide
+
+- [ ] Three database changes were made directly on the live Supabase on 2 Nov (HEIC/20 MB uploads, connect-contacts search, Vital Check device display) and are not saved in GitHub, so a rebuild would lose them.
+- [ ] Leaked-password protection is turned off in Supabase Auth; turn it on in the Supabase dashboard under Authentication settings.
+- [ ] New features reach users only after this branch is merged and the app is published again from Lovable.
+

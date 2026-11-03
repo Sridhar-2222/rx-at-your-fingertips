@@ -3,7 +3,7 @@ import { useLang } from "@/lib/i18n";
 import { pendingItems, pendingUi as ui } from "@/lib/page-pending-content";
 import { pendingForPath, pendingSource, type PendingId } from "@/lib/page-pending";
 import { pageRemedies, remedyUi } from '@/lib/page-remediation';
-import { issueUi, pageIssues } from '@/lib/page-issues';
+import { issueUi, pageIssues, projectIssues, PROJECT_ISSUE_PAGES } from '@/lib/page-issues';
 
 export const REMEDIATION_URL = 'https://github.com/Sridhar-2222/rx-at-your-fingertips/blob/main/docs/handover/2026-11-02-page-remediation.md';
 
@@ -66,12 +66,13 @@ export function PagePending() {
             {rows(ids.slice(3))}
           </details>
         )}
-        {ids.length > 0 && (
+        {(ids.length > 0 || PROJECT_ISSUE_PAGES.includes(pathname)) && (
           <section className="space-y-2 border-t pt-3" data-page-issues>
             <h3 className="font-bold">{t(issueUi.issues)}</h3>
             <p className="text-xs text-muted-foreground">{t(issueUi.issuesNote)}</p>
             <ol className="list-decimal space-y-1 pl-5 text-sm leading-relaxed">
               {ids.map((id) => <li key={id}>{t(pageIssues[id].issue)}</li>)}
+              {PROJECT_ISSUE_PAGES.includes(pathname) && projectIssues.map((x) => <li key={x.en}>{t(x)}</li>)}
             </ol>
           </section>
         )}
