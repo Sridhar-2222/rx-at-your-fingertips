@@ -67,6 +67,7 @@ export const pendingPages: Record<string, readonly PendingId[]> = {
   "/stock": ["reader", "stockTest", "dateReports"],
   "/stock/checklist": ["reader", "stockTest"],
   "/stock/status": ["reader", "stockTest"],
+  "/business-setup": ["tenantSetup"],
   "/about": [],
   "/contact": [],
   "/privacy": [],

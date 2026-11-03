@@ -83,6 +83,15 @@ PGURL="postgres://postgres@localhost:54329/postgres" scripts/check-dry-run-atomi
 #    and empty pending-migrations.txt (see supabase/AGENTS.md).
 ```
 
-After applying, regenerate `src/integrations/supabase/types.ts` so the app sees the new columns and functions. No screen
-uses them yet; the next UI steps are: staff list shows suspended members with a Restore button, a Departments card on the
-owner home, and a Settings/Domain card for owners.
+After applying, regenerate `src/integrations/supabase/types.ts` from the live project (the new tables and functions were
+added to it by hand ahead of time, matching the migration).
+
+## 6. Screens
+
+- **/pharmacy → Team management**: a "Paused" badge plus Pause access / Restore access buttons, shown only where
+  `canChangeStatus` allows (same rules as the RPC). There is also a link to Business setup for owners and admins.
+- **/business-setup?b=<business>** (owners/admins): Departments (add, rename, switch off/on, tick the people in each) and
+  Your web address (request, status Waiting for check / Working / Check failed, remove).
+- **Before the migration is live** both sections show "Not switched on yet" and the pause buttons stay hidden
+  (`isNotLive` recognises PostgREST's missing function/table/column errors), so the existing staff list is unchanged.
+- Settings (`business_settings`) has no screen yet.

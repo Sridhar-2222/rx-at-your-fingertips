@@ -17,6 +17,8 @@ import { OwnerModuleSwitch } from "@/components/owner-module-switch";
 import { usePlatformOwner } from "@/hooks/use-platform-owner";
 import { moduleKind } from "@/lib/owner-module";
 import { SpecialDrugReminder } from "@/components/special-drug-reminder";
+import { canChangeStatus, isManagerRole, isNotLive } from "@/lib/tenant-admin";
+import { tenantUi } from "@/lib/tenant-admin-content";
 
 export const Route = createFileRoute("/_authenticated/pharmacy")({
   head: () => ({
@@ -156,6 +158,20 @@ function StaffList({ businessId, myRole, myId }: { businessId: string; myRole: s
       return data;
     },
   });
+  // Pause status comes from the tenant-foundation update; until it is live the column is missing and the
+  // pause buttons stay hidden (statuses.data === null), so the existing staff list keeps working unchanged.
+  const statuses = useQuery({
+    queryKey: ["staff-status", businessId],
+    enabled: isManager,
+    queryFn: async () => {
+      const { data, error } = await supabase.from("business_members").select("user_id, status").eq("business_id", businessId);
+      if (error) {
+        if (isNotLive(error)) return null;
+        throw error;
+      }
+      return new Map((data ?? []).map((r) => [r.user_id, r.status]));
+    },
+  });
   const [email, setEmail] = useState("");
   const [role, setRole] = useState<"staff" | "admin">("staff");
   const [err, setErr] = useState<ErrorKey | null>(null);
@@ -164,7 +180,7 @@ function StaffList({ businessId, myRole, myId }: { businessId: string; myRole: s
       const { error } = await fn();
       if (error) throw new Error(error.message);
     },
-    onSuccess: () => { setErr(null); setEmail(""); qc.invalidateQueries({ queryKey: ["staff", businessId] }); },
+    onSuccess: () => { setErr(null); setEmail(""); qc.invalidateQueries({ queryKey: ["staff", businessId] }); qc.invalidateQueries({ queryKey: ["staff-status", businessId] }); },
     onError: (e: Error) => setErr(errorKey(e.message)),
   });
 
@@ -174,14 +190,31 @@ function StaffList({ businessId, myRole, myId }: { businessId: string; myRole: s
       {staff.isLoading && <Loading />}
       {staff.error && <LoadFailed message={homeUi.staffLoadFailed} onRetry={() => staff.refetch()} />}
       <ul className="space-y-2">
-        {(staff.data ?? []).map((s) => (
-          <li key={s.user_id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3">
+        {(staff.data ?? []).map((s) => {
+          const paused = statuses.data?.get(s.user_id) === "suspended";
+          return (
+          <li key={s.user_id} className={`flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3 ${paused ? "border-destructive/60 bg-destructive/5" : ""}`}>
             <div className="min-w-0">
-              <p className="font-semibold">{s.full_name || s.email}</p>
+              <p className="font-semibold">
+                {s.full_name || s.email}
+                {paused && <span className="ml-2 rounded bg-destructive px-2 py-0.5 text-sm font-bold text-destructive-foreground">{t(tenantUi.suspended)}</span>}
+              </p>
               <p className="break-all text-sm text-muted-foreground">{s.email} · {t(roleText(s.role))}</p>
             </div>
             {isManager && s.role !== "owner" && s.user_id !== myId && (
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
+                {statuses.data && canChangeStatus(myRole, s.role, s.user_id === myId) && (
+                  <button
+                    disabled={run.isPending}
+                    onClick={() => {
+                      if (!paused && !window.confirm(t(tenantUi.confirmSuspend))) return;
+                      run.mutate(() => supabase.rpc("set_business_member_status", { p_business: businessId, p_user: s.user_id, p_status: paused ? "active" : "suspended" }));
+                    }}
+                    className={`min-h-11 rounded-lg border-2 px-3 text-sm font-semibold ${paused ? "border-primary text-primary" : "border-destructive text-destructive"}`}
+                  >
+                    {t(paused ? tenantUi.restore : tenantUi.suspend)}
+                  </button>
+                )}
                 {myRole === "owner" && (
                   <button onClick={() => run.mutate(() => supabase.rpc("set_business_member_role", { p_business: businessId, p_user: s.user_id, p_role: s.role === "admin" ? "staff" : "admin" }))} className="min-h-11 rounded-lg border-2 border-primary px-3 text-sm font-semibold text-primary">
                     {t(s.role === "admin" ? authUi.makeStaff : authUi.makeAdmin)}
@@ -195,7 +228,8 @@ function StaffList({ businessId, myRole, myId }: { businessId: string; myRole: s
               </div>
             )}
           </li>
-        ))}
+          );
+        })}
       </ul>
       {isManager && (
         <form onSubmit={(e) => { e.preventDefault(); run.mutate(() => supabase.rpc("add_business_member", { p_business: businessId, p_email: email, p_role: role })); }} className="space-y-2 rounded-lg bg-secondary p-3">
@@ -213,6 +247,11 @@ function StaffList({ businessId, myRole, myId }: { businessId: string; myRole: s
         </form>
       )}
       {err && <p role="alert" className="text-sm font-semibold text-destructive">{t(errorText[err])}</p>}
+      {isManagerRole(myRole) && (
+        <Link to="/business-setup" search={{ b: businessId }} className="inline-flex min-h-12 items-center rounded-xl border-2 border-primary px-4 font-bold text-primary">
+          {t(tenantUi.openSetup)}
+        </Link>
+      )}
     </div>
   );
 }

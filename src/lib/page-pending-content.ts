@@ -172,6 +172,13 @@ export const pendingItems = {
       "అంగీకారంతో నెలవారీ మందుల రీఫిల్ రిమైండర్లు, డెలివరీ తదుపరి సమాచారాన్ని పూర్తి చేయడం.",
     ),
   },
+  tenantSetup: {
+    status: "setup",
+    text: p(
+      "Departments, pausing staff access and your own web address are built but switched off until the owner approves the database update.",
+      "విభాగాలు, సిబ్బంది ప్రవేశం నిలిపివేయడం, మీ స్వంత వెబ్ చిరునామా తయారయ్యాయి; యజమాని డేటాబేస్ అప్‌డేట్‌కు అనుమతి ఇచ్చే వరకు ఆఫ్‌లో ఉంటాయి.",
+    ),
+  },
   departments: {
     status: "build",
     text: p(
@@ -284,6 +291,7 @@ export const pendingHow = {
   location: { who: ["claude", "outside"], how: p("Claude can build delivery requests and delivery status. Live tracking of a delivery needs a paid maps or tracking service from outside, which is optional for the pilot.", "Claude డెలివరీ అభ్యర్థనలు, డెలివరీ స్థితిని తయారు చేయగలదు. డెలివరీ ప్రత్యక్ష ట్రాకింగ్‌కు బయట చెల్లింపు maps లేదా tracking service కావాలి; పైలట్‌లో అది ఐచ్ఛికం.") },
   locationTest: { who: ["owner", "outside"], how: p("A patient and a chemist test sharing a confirmed location and a voice message on a real phone. Report anything that fails.", "రోగి, కెమిస్ట్ నిజమైన ఫోన్‌లో నిర్ధారించిన లొకేషన్, వాయిస్ సందేశం పంచుకోవడాన్ని పరీక్షించాలి. ఏదైనా పనిచేయకపోతే తెలియజేయండి.") },
   reminders: { who: ["outside", "owner", "claude"], how: p("WhatsApp reminders need a Meta-approved message template and the patient's verified phone number and opt-in. You manage the WhatsApp Business account. Claude builds the schedule and the opt-in.", "WhatsApp గుర్తుచేతలకు Meta ఆమోదించిన message template, రోగి నిర్ధారించిన ఫోన్ నంబర్, వారి అంగీకారం కావాలి. మీరు WhatsApp Business ఖాతాను నిర్వహించాలి. Claude షెడ్యూల్, అంగీకార సదుపాయాన్ని తయారు చేస్తుంది.") },
+  tenantSetup: { who: ["owner", "claude"], how: p("Approve applying supabase/migrations/20261103100000_tenant_foundation.sql to the live database (see docs/architecture/MULTI-TENANT.md). Claude then applies it, regenerates types and tests the page with test accounts. Web addresses also need the hosting decision and a DNS check by the Fingertip team.", "supabase/migrations/20261103100000_tenant_foundation.sql ను లైవ్ డేటాబేస్‌కు వర్తింపజేయడానికి అనుమతి ఇవ్వండి (docs/architecture/MULTI-TENANT.md చూడండి). తర్వాత Claude దాన్ని వర్తింపజేసి, టైప్‌లు మళ్ళీ తయారు చేసి, పరీక్ష ఖాతాలతో పేజీని పరీక్షిస్తుంది. వెబ్ చిరునామాలకు హోస్టింగ్ నిర్ణయం, Fingertip బృందం DNS తనిఖీ కూడా కావాలి.") },
   departments: { who: ["claude", "owner", "outside"], how: p("A large build. Tell Claude, department by department, which screens and sharing rules you want. Claude builds in stages. A hospital administrator should review each department's needs.", "ఇది పెద్ద పని. ప్రతి విభాగానికి ఏ పేజీలు, పంచుకునే నియమాలు కావాలో Claudeకు చెప్పండి. Claude దశలవారీగా తయారు చేస్తుంది. ప్రతి విభాగం అవసరాలను ఆసుపత్రి నిర్వాహకుడు సమీక్షించాలి.") },
   hospitalReports: { who: ["claude", "outside"], how: p("Builds on the departments work. A hospital accountant or administrator lists the reports needed, and Claude builds them from department records.", "విభాగాల పని తర్వాత దీన్ని తయారు చేయాలి. ఆసుపత్రి అకౌంటెంట్ లేదా నిర్వాహకుడు కావాల్సిన నివేదికలను జాబితా చేస్తారు. Claude విభాగాల రికార్డులతో వాటిని తయారు చేస్తుంది.") },
   doctorWorkflow: { who: ["claude", "outside"], how: p("Claude builds doctor to patient linking, consultation records and reminders. A doctor from the pilot reviews the fields, and a lawyer reviews how medical records are kept.", "Claude డాక్టర్–రోగి అనుసంధానం, కన్సల్టేషన్ రికార్డులు, గుర్తుచేతలను తయారు చేస్తుంది. పైలట్ డాక్టర్ ఫీల్డ్‌లను సమీక్షిస్తారు. వైద్య రికార్డులు ఉంచే విధానాన్ని న్యాయవాది సమీక్షిస్తారు.") },

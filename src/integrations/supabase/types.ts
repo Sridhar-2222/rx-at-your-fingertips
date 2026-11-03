@@ -124,18 +124,21 @@ export type Database = {
           business_id: string
           created_at: string
           role: string
+          status: string
           user_id: string
         }
         Insert: {
           business_id: string
           created_at?: string
           role: string
+          status?: string
           user_id: string
         }
         Update: {
           business_id?: string
           created_at?: string
           role?: string
+          status?: string
           user_id?: string
         }
         Relationships: [
@@ -156,6 +159,7 @@ export type Database = {
           kind: string
           legal_name: string
           phone_e164: string | null
+          status: string
         }
         Insert: {
           created_at?: string
@@ -164,6 +168,7 @@ export type Database = {
           kind: string
           legal_name: string
           phone_e164?: string | null
+          status?: string
         }
         Update: {
           created_at?: string
@@ -172,6 +177,58 @@ export type Database = {
           kind?: string
           legal_name?: string
           phone_e164?: string | null
+          status?: string
+        }
+        Relationships: []
+      }
+      business_domains: {
+        Row: {
+          business_id: string
+          created_at: string
+          domain_name: string
+          id: string
+          requested_by: string | null
+          verification_status: string
+          verified_at: string | null
+        }
+        Insert: {
+          business_id: string
+          created_at?: string
+          domain_name: string
+          id?: string
+          requested_by?: string | null
+          verification_status?: string
+          verified_at?: string | null
+        }
+        Update: {
+          business_id?: string
+          created_at?: string
+          domain_name?: string
+          id?: string
+          requested_by?: string | null
+          verification_status?: string
+          verified_at?: string | null
+        }
+        Relationships: []
+      }
+      business_settings: {
+        Row: {
+          business_id: string
+          settings: Json
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          business_id: string
+          settings?: Json
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          business_id?: string
+          settings?: Json
+          updated_at?: string
+          updated_by?: string | null
         }
         Relationships: []
       }
@@ -448,6 +505,33 @@ export type Database = {
         Update: {
           added_at?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      departments: {
+        Row: {
+          business_id: string
+          created_at: string
+          created_by: string | null
+          id: string
+          is_active: boolean
+          name: string
+        }
+        Insert: {
+          business_id: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_active?: boolean
+          name: string
+        }
+        Update: {
+          business_id?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_active?: boolean
+          name?: string
         }
         Relationships: []
       }
@@ -853,6 +937,30 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      member_departments: {
+        Row: {
+          assigned_by: string | null
+          business_id: string
+          created_at: string
+          department_id: string
+          user_id: string
+        }
+        Insert: {
+          assigned_by?: string | null
+          business_id: string
+          created_at?: string
+          department_id: string
+          user_id: string
+        }
+        Update: {
+          assigned_by?: string | null
+          business_id?: string
+          created_at?: string
+          department_id?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       order_items: {
         Row: {
@@ -2743,6 +2851,10 @@ export type Database = {
         }
         Returns: string
       }
+      in_department: {
+        Args: { p_business: string; p_department: string }
+        Returns: boolean
+      }
       is_active_trade_link: {
         Args: { p_chemist: string; p_distributor: string }
         Returns: boolean
@@ -2975,6 +3087,10 @@ export type Database = {
         }
         Returns: number
       }
+      remove_business_domain: {
+        Args: { p_business: string; p_domain_id: string }
+        Returns: string
+      }
       remove_business_member: {
         Args: { p_business: string; p_user: string }
         Returns: string
@@ -2982,6 +3098,10 @@ export type Database = {
       reply_care_inquiry: {
         Args: { p_id: string; p_reply: string }
         Returns: undefined
+      }
+      request_business_domain: {
+        Args: { p_business: string; p_domain: string }
+        Returns: string
       }
       request_pilot_access: {
         Args: {
@@ -2996,6 +3116,14 @@ export type Database = {
       request_trade_link: {
         Args: { p_chemist: string; p_distributor: string }
         Returns: string
+      }
+      resolve_business_domain: {
+        Args: { p_host: string }
+        Returns: {
+          business_id: string
+          kind: string
+          legal_name: string
+        }[]
       }
       respond_order: {
         Args: { p_items: Json; p_order: string; p_reject: boolean }
@@ -3037,6 +3165,15 @@ export type Database = {
         }
         Returns: string
       }
+      save_department: {
+        Args: {
+          p_active?: boolean
+          p_business: string
+          p_id: string | null
+          p_name: string
+        }
+        Returns: string
+      }
       send_care_inquiry: {
         Args: {
           p_contact: string
@@ -3064,6 +3201,14 @@ export type Database = {
         Args: { p_business: string; p_role: string; p_user: string }
         Returns: string
       }
+      set_business_member_status: {
+        Args: { p_business: string; p_status: string; p_user: string }
+        Returns: string
+      }
+      set_business_settings: {
+        Args: { p_business: string; p_settings: Json }
+        Returns: string
+      }
       set_care_listing_active: {
         Args: { p_active: boolean; p_id: string }
         Returns: undefined
@@ -3078,6 +3223,15 @@ export type Database = {
       }
       set_distributor_stock_visibility: {
         Args: { p_link: string; p_mode: string }
+        Returns: string
+      }
+      set_member_department: {
+        Args: {
+          p_assigned: boolean
+          p_business: string
+          p_department: string
+          p_user: string
+        }
         Returns: string
       }
       set_order_item_rates: {
