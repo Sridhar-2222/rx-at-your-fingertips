@@ -8,7 +8,33 @@ import {
   pendingSource,
 } from "./page-pending";
 import { pageRemedies, remedyUi } from "./page-remediation";
-import { pendingItems, pendingUi } from "./page-pending-content";
+import { pendingHow, pendingItems, pendingUi } from "./page-pending-content";
+
+test("every pending item has completion guidance, named helpers and both languages", () => {
+  for (const id of Object.keys(pendingItems) as (keyof typeof pendingItems)[]) {
+    const entry = pendingHow[id];
+    expect(entry).toBeDefined();
+    expect(entry.who.length).toBeGreaterThan(0);
+    for (const who of entry.who) expect(["claude", "owner", "outside"]).toContain(who);
+    expect(entry.how.en.trim().length).toBeGreaterThan(0);
+    expect(entry.how.te.trim().length).toBeGreaterThan(0);
+  }
+});
+
+test("sleep overnight testing is a patient-home test without removing existing checks", () => {
+  expect(pendingItems.sleepTest.status).toBe("test");
+  expect(pendingHow.sleepTest.who).toEqual(["owner"]);
+  expect(pendingForPath("/my-health")).toContain("sleepTest");
+  expect(pendingForPath("/my-health")).toContain("vitalScan");
+  expect(pendingForPath("/my-health")).toContain("vaultTest");
+});
+
+test("pilot-code setup guidance accompanies existing auth and welcome checks", () => {
+  expect(pendingItems.pilotCodes.status).toBe("setup");
+  expect(pendingHow.pilotCodes.who).toEqual(["claude", "owner", "outside"]);
+  expect(pendingForPath("/auth")).toEqual(["otp", "pilotCodes"]);
+  expect(pendingForPath("/welcome")).toEqual(["otp", "allVaultButtons", "pilotCodes"]);
+});
 
 test("each task has its own pending list; completed downloads are not labelled unbuilt", () => {
   expect(pendingForPath("/orders")).toContain("orderFile");
