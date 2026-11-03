@@ -175,6 +175,59 @@ export type Database = {
         }
         Relationships: []
       }
+      care_inquiries: {
+        Row: {
+          contact: string | null
+          created_at: string
+          id: string
+          kind: string
+          message: string
+          profile_id: string
+          rating: number | null
+          replied_at: string | null
+          reply: string | null
+          sender_id: string
+          status: string
+          topic: string
+        }
+        Insert: {
+          contact?: string | null
+          created_at?: string
+          id: string
+          kind: string
+          message: string
+          profile_id: string
+          rating?: number | null
+          replied_at?: string | null
+          reply?: string | null
+          sender_id: string
+          status?: string
+          topic: string
+        }
+        Update: {
+          contact?: string | null
+          created_at?: string
+          id?: string
+          kind?: string
+          message?: string
+          profile_id?: string
+          rating?: number | null
+          replied_at?: string | null
+          reply?: string | null
+          sender_id?: string
+          status?: string
+          topic?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "care_inquiries_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "care_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       care_listings: {
         Row: {
           active: boolean
@@ -749,6 +802,57 @@ export type Database = {
           verified_by?: string | null
         }
         Relationships: []
+      }
+      order_attachments: {
+        Row: {
+          chemist_id: string
+          created_at: string
+          file_name: string
+          file_path: string
+          id: string
+          mime_type: string
+          order_id: string
+          size_bytes: number
+          uploaded_by: string
+        }
+        Insert: {
+          chemist_id: string
+          created_at?: string
+          file_name: string
+          file_path: string
+          id: string
+          mime_type: string
+          order_id: string
+          size_bytes: number
+          uploaded_by: string
+        }
+        Update: {
+          chemist_id?: string
+          created_at?: string
+          file_name?: string
+          file_path?: string
+          id?: string
+          mime_type?: string
+          order_id?: string
+          size_bytes?: number
+          uploaded_by?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "order_attachments_chemist_id_fkey"
+            columns: ["chemist_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "order_attachments_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       order_items: {
         Row: {
@@ -2005,6 +2109,123 @@ export type Database = {
           },
         ]
       }
+      vital_deliveries: {
+        Row: {
+          claimed_at: string | null
+          day: string
+          delivered_at: string | null
+          status: string
+          user_id: string
+        }
+        Insert: {
+          claimed_at?: string | null
+          day: string
+          delivered_at?: string | null
+          status?: string
+          user_id: string
+        }
+        Update: {
+          claimed_at?: string | null
+          day?: string
+          delivered_at?: string | null
+          status?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      vital_preferences: {
+        Row: {
+          consent_version: string
+          consented_at: string | null
+          enabled: boolean
+          share_workflow: boolean
+          updated_at: string
+          user_id: string
+          whatsapp_daily: boolean
+          withdrawn_at: string | null
+        }
+        Insert: {
+          consent_version?: string
+          consented_at?: string | null
+          enabled?: boolean
+          share_workflow?: boolean
+          updated_at?: string
+          user_id: string
+          whatsapp_daily?: boolean
+          withdrawn_at?: string | null
+        }
+        Update: {
+          consent_version?: string
+          consented_at?: string | null
+          enabled?: boolean
+          share_workflow?: boolean
+          updated_at?: string
+          user_id?: string
+          whatsapp_daily?: boolean
+          withdrawn_at?: string | null
+        }
+        Relationships: []
+      }
+      vital_readings: {
+        Row: {
+          channel: string | null
+          created_at: string
+          device_label: string | null
+          external_id: string | null
+          id: string
+          method: string
+          metric: string
+          observed_at: string
+          origin: string | null
+          original_unit: string | null
+          original_value: number | null
+          review_status: string | null
+          source: string
+          unit: string
+          user_id: string
+          value: number
+          value_secondary: number | null
+        }
+        Insert: {
+          channel?: string | null
+          created_at?: string
+          device_label?: string | null
+          external_id?: string | null
+          id?: string
+          method: string
+          metric: string
+          observed_at: string
+          origin?: string | null
+          original_unit?: string | null
+          original_value?: number | null
+          review_status?: string | null
+          source: string
+          unit: string
+          user_id: string
+          value: number
+          value_secondary?: number | null
+        }
+        Update: {
+          channel?: string | null
+          created_at?: string
+          device_label?: string | null
+          external_id?: string | null
+          id?: string
+          method?: string
+          metric?: string
+          observed_at?: string
+          origin?: string | null
+          original_unit?: string | null
+          original_value?: number | null
+          review_status?: string | null
+          source?: string
+          unit?: string
+          user_id?: string
+          value?: number
+          value_secondary?: number | null
+        }
+        Relationships: []
+      }
       wa_contacts: {
         Row: {
           created_at: string
@@ -2232,7 +2453,25 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      vital_daily_reports: {
+        Row: {
+          channel: string | null
+          day: string | null
+          last_observed_at: string | null
+          latest: number | null
+          latest_secondary: number | null
+          maximum: number | null
+          method: string | null
+          metric: string | null
+          minimum: number | null
+          reading_count: number | null
+          review_status: string | null
+          source: string | null
+          unit: string | null
+          user_id: string | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       accept_trade_invite: {
@@ -2244,6 +2483,16 @@ export type Database = {
         Returns: string
       }
       am_directory_editor: { Args: never; Returns: boolean }
+      attach_order_file: {
+        Args: {
+          p_id: string
+          p_mime: string
+          p_name: string
+          p_order: string
+          p_path: string
+        }
+        Returns: string
+      }
       can_access_chemist_capture: { Args: { p_path: string }; Returns: boolean }
       can_access_prescription: { Args: { p_rx: string }; Returns: boolean }
       can_publish_videos: { Args: never; Returns: boolean }
@@ -2253,6 +2502,19 @@ export type Database = {
       }
       cancel_order: { Args: { p_order: string }; Returns: string }
       cancel_preorder: { Args: { p_id: string }; Returns: undefined }
+      care_feedback_summary: {
+        Args: { p_profiles: string[] }
+        Returns: {
+          average: number
+          profile_id: string
+          ratings: number
+        }[]
+      }
+      claim_vital_delivery: {
+        Args: { p_day: string; p_user: string }
+        Returns: boolean
+      }
+      close_care_inquiry: { Args: { p_id: string }; Returns: undefined }
       confirm_chemist_capture: {
         Args: { p_details: Json; p_id: string; p_verified: boolean }
         Returns: string
@@ -2524,6 +2786,10 @@ export type Database = {
         Args: { p_business: string; p_user: string }
         Returns: string
       }
+      reply_care_inquiry: {
+        Args: { p_id: string; p_reply: string }
+        Returns: undefined
+      }
       request_trade_link: {
         Args: { p_chemist: string; p_distributor: string }
         Returns: string
@@ -2565,6 +2831,18 @@ export type Database = {
           p_id: string
           p_operation: string
           p_photos: Json
+        }
+        Returns: string
+      }
+      send_care_inquiry: {
+        Args: {
+          p_contact: string
+          p_id: string
+          p_kind: string
+          p_message: string
+          p_profile: string
+          p_rating: number
+          p_topic: string
         }
         Returns: string
       }
