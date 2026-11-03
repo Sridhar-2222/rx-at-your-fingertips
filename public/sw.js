@@ -8,11 +8,24 @@ const VERSION = "rxf-v2";
 const SHELL = `${VERSION}-shell`;
 const ASSETS = `${VERSION}-assets`;
 const OFFLINE = "/offline"; // Cloudflare serves public/offline.html at /offline (/offline.html redirects there)
-const PRECACHE = [OFFLINE, "/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png"];
+const OFFLINE_ALT = "/offline.html"; // some hosts serve the page here instead (the published site returned 404 for /offline)
+const PRECACHE = [OFFLINE, OFFLINE_ALT, "/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png"];
 
+// Each file is cached on its own and a missing one is skipped. A single 404 must never stop the worker from
+// installing, because the share-target handler below only works while a worker is active.
 self.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(SHELL).then((c) => c.addAll(PRECACHE)).then(() => self.skipWaiting()));
+  event.waitUntil(
+    caches
+      .open(SHELL)
+      .then((c) => Promise.allSettled(PRECACHE.map((url) => c.add(url))))
+      .catch(() => undefined)
+      .then(() => self.skipWaiting()),
+  );
 });
+
+function offlinePage() {
+  return caches.match(OFFLINE).then((hit) => hit || caches.match(OFFLINE_ALT)).then((hit) => hit || new Response("Offline", { status: 503, headers: { "Content-Type": "text/plain" } }));
+}
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
@@ -76,7 +89,7 @@ self.addEventListener("fetch", (event) => {
   if (url.origin !== self.location.origin) return; // Supabase, fonts, etc. go straight to the network
 
   if (req.mode === "navigate") {
-    event.respondWith(fetch(req).catch(() => caches.match(OFFLINE)));
+    event.respondWith(fetch(req).catch(() => offlinePage()));
     return;
   }
 

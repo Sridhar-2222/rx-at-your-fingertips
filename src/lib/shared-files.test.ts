@@ -118,3 +118,21 @@ test("a signed-out person who shares a file comes back to the receiving page aft
   expect(safeNext("/share-receive?status=ok")).toBeUndefined();
   expect(safeNext("https://evil.example/share-receive")).toBeUndefined();
 });
+
+test("service worker still installs when the offline page is missing on the host", async () => {
+  const added: string[] = [];
+  const cache = { add: async (url: string) => { if (url === "/offline" || url === "/offline.html") throw new Error("404"); added.push(url); } };
+  let skipped = false;
+  const listeners: Record<string, (e: { waitUntil: (p: Promise<unknown>) => void }) => void> = {};
+  const ctx = {
+    self: { addEventListener: (n: string, f: (e: { waitUntil: (p: Promise<unknown>) => void }) => void) => { listeners[n] = f; }, location: { origin: "https://app.test" }, skipWaiting() { skipped = true; }, clients: { claim() {} } },
+    caches: { open: async () => cache, match: async () => undefined, keys: async () => [], delete: async () => true },
+    URL, Date, Response, indexedDB: {}, setTimeout,
+  };
+  vm.runInNewContext(readFileSync("public/sw.js", "utf8"), ctx);
+  let done: Promise<unknown> | undefined;
+  listeners.install({ waitUntil: (p) => { done = p; } });
+  await done;
+  expect(skipped).toBe(true);
+  expect(added).toContain("/manifest.webmanifest");
+});
