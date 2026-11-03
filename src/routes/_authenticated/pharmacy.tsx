@@ -59,6 +59,7 @@ function PharmacyPage() {
       <div className="mx-auto max-w-2xl space-y-6 px-4 py-8">
         <h1 className="text-3xl font-bold text-primary">{t(homeTitle(acct, members[0]?.businesses?.kind))}</h1>
         {acct && <p>{t(welcomeUi.accountType)}: <strong>{t(accountTypeLabel[acct])}</strong></p>}
+        {members.some((m) => m.role === "owner" || m.role === "admin") && <p className="rounded-xl border bg-secondary p-3 text-sm">{t(homeUi.ownerHelp)}</p>}
         {members.length === 0 ? (
           acct === "patient" || (!acct && skipped) ? (
             <section className="space-y-3 rounded-xl border bg-card p-4"><RoleTasks kind="patient" /></section>
