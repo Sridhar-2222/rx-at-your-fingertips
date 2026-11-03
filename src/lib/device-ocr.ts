@@ -104,7 +104,8 @@ export async function readDeviceDisplay(image: HTMLCanvasElement, instrument: In
       `const cancelChannel=new BroadcastChannel(${JSON.stringify(channelName)});cancelChannel.onmessage=e=>{if(e.data==='stop'){cancelChannel.close();self.close();}};cancelChannel.postMessage('ready');importScripts('https://cdn.jsdelivr.net/npm/tesseract.js@v7.0.0/dist/worker.min.js');`,
     ], { type: 'application/javascript' }));
     const creating = createWorker('eng', 1, { workerBlobURL: false, workerPath: bootstrapUrl, errorHandler: () => {} });
-    void creating.then(w => { if (cancelled) void w.terminate().catch(() => {}); }, () => {});
+    // createWorker has an internal initialization chain. Let that chain finish; the
+    // bootstrap closes it on early abort. Terminating in a .then here races setParameters.
     worker = await Promise.race([creating, aborted]);
     if (signal.aborted) { terminate(); throw Error('cancelled'); }
     await Promise.race([worker.setParameters({ tessedit_char_whitelist: '0123456789.,%/:°CFcfmgdlLSsPpOoRrYyAaDdIiBbHhgGMmUu', tessedit_pageseg_mode: PSM.SINGLE_BLOCK }), aborted]);
