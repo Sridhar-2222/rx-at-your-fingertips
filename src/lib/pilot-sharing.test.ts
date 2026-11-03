@@ -22,7 +22,7 @@ test("outgoing invitations omit ref and all sender/session data", () => {
 });
 test("incoming role parsing allows each role but not unrelated or private fields", () => {
   for (const role of SHARE_ROLES) expect(parseInvitation({ role, ref: "123", name: "secret" })).toEqual({ role, ref: "123" });
-  expect(parseInvitation({ role: "invalid", ref: "12345678", readings: "secret" })).toEqual({});
+  expect(parseInvitation({ role: "invalid", ref: "12345678", readings: "secret" })).toEqual({ role: undefined, ref: undefined });
 });
 test("referrals accept only three digits or the fixed non-private pilot label", () => {
   expect(parseReferral("012")).toBe("012"); expect(parseReferral("pilot")).toBe("pilot");

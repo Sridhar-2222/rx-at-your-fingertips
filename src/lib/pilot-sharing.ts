@@ -12,9 +12,9 @@ export function parseReferral(value: unknown): string | undefined {
   if (typeof value === "number" && Number.isInteger(value) && value >= 100 && value <= 999) return String(value);
   return typeof value === "string" && (/^\d{3}$/.test(value) || value === "pilot") ? value : undefined;
 }
-export function parseInvitation(search: Record<string, unknown>): { role?: ShareRole; ref?: string } {
+export function parseInvitation(search: Record<string, unknown>): { role?: ShareRole | undefined; ref?: string | undefined } {
   const role = parseShareRole(search["role"]), ref = parseReferral(search["ref"]);
-  return { ...(role ? { role } : {}), ...(ref ? { ref } : {}) };
+  return { role, ref };
 }
 export function buildShareLink(role: unknown): string {
   const url = new URL(PUBLISHED_APP_URL);
