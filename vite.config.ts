@@ -9,8 +9,12 @@ import { publicSupabaseDefines } from "./config/public-supabase";
 
 export default defineConfig({
   // Explicit public values survive deployments that have no VITE_* secret injection.
-  // Only the browser URL/key are defined; no server credentials enter the bundle.
-  vite: { define: publicSupabaseDefines(process.env) },
+  // Public pilot switch is committed here so preview and future published builds agree.
+  // No server credentials enter the bundle.
+  vite: { define: {
+    ...publicSupabaseDefines(process.env),
+    "import.meta.env.VITE_PILOT_DEVICE_ACCESS": JSON.stringify("enabled"),
+  } },
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this

@@ -94,3 +94,10 @@ Assumptions and choices made during autonomous work, so the owner can review or 
 - Welcome page has "Skip for now"; remembered per account on this phone only, nothing written to the account.
 - Signing out of a phone-only test account first warns that it ends that test space (it has no password to come back).
 - Limitation: a phone-only account cannot be recovered after sign-out, clearing browser data or on another phone.
+
+## 3 Nov 2026 — Pilot sign-in by numeric code (owner request)
+- Codes are numeric (digits only, maximum eight), issued by the owner in `pilot_access_codes` for the first approximately 50 pilot chemists/hospitals. The existing `pilot-access` function validates them; no function or database change was made.
+- Pilot mode is enabled by the public `import.meta.env.VITE_PILOT_DEVICE_ACCESS` definition in `vite.config.ts`, following this project's committed public build-configuration pattern. No secret or Lovable environment setting is required. This applies to preview and the next owner-approved publication; it does not change the live site until published.
+- Saved sign-ins and offline handling remain unchanged. Without a saved sign-in, the code box opens first; anonymous phone-only test accounts are now opt-in via the "No code? Continue as a test user" link and existing role/shop steps.
+- Email sign-in is kept collapsed for the owner. Code sign-ins reuse the existing session setter and go to the allowlisted `next` page or `/pharmacy`; they do not call `rememberPilotShop`.
+- The owner accepted that codes are guessable during the first-50 pilot and that wrong tries are limited per IP by the existing function. Use TEST data only; do not use this access for real patient data beyond the pilot. This is not production authentication.

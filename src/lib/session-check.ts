@@ -48,9 +48,9 @@ export async function checkSavedSignIn(): Promise<GateDecision> {
   }
 }
 
-/** On the pilot start page: what to do for this phone. A new test account is made only when there is truly none. */
-export function pilotStart(d: GateDecision, autoRole: string | null): "open-page" | "offline" | "make-account" | "ask-role" {
+/** Returning phones reuse their sign-in; new phones must choose code or opt-in test access. */
+export function pilotStart(d: GateDecision, _autoRole: string | null): "open-page" | "offline" | "ask-code" {
   if (d === "allow") return "open-page";
   if (d === "offline") return "offline";
-  return autoRole && autoRole !== "chemist" ? "make-account" : "ask-role";
+  return "ask-code";
 }

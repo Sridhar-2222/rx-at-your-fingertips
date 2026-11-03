@@ -24,11 +24,12 @@ export const authUi = {
   pilotNote: p("Pilot sign-in uses email. Mobile OTP is coming soon.", "పైలట్‌లో ఈమెయిల్‌తో లాగిన్. మొబైల్ OTP త్వరలో."),
   pilotDeviceAccess: p("Continue on this device (pilot)", "ఈ పరికరంలో కొనసాగండి (పైలట్)"),
   emailLater: p("Email sign-in (for later)", "ఈమెయిల్‌తో లాగిన్ (తర్వాత కోసం)"),
-  codeTitle: p("Enter your pilot code", "మీ పైలట్ కోడ్ ఇవ్వండి"),
+  codeTitle: p("Enter your pilot code", "మీ పైలట్ కోడ్ నమోదు చేయండి"),
   codeLabel: p("Pilot code", "పైలట్ కోడ్"),
-  codeEnter: p("Enter", "లోపలికి వెళ్ళండి"),
+  codeEnter: p("Open", "తెరవండి"),
   codeNote: p("Your code opens your own shop or health space on this phone. Do not share it.", "మీ కోడ్ ఈ ఫోన్‌లో మీ షాప్ లేదా ఆరోగ్య స్థలాన్ని తెరుస్తుంది. ఇతరులకు చెప్పకండి."),
-  codeWrong: p("That code is not right. Check and try again.", "ఆ కోడ్ సరైనది కాదు. చూసి మళ్ళీ ప్రయత్నించండి."),
+  codeWrong: p("Wrong code. Check and try again.", "కోడ్ తప్పు. సరిచూసి మళ్లీ ప్రయత్నించండి."),
+  noCode: p("No code? Continue as a test user", "కోడ్ లేదా? పరీక్ష వినియోగదారుగా కొనసాగండి"),
   codeTooMany: p("Too many wrong tries. Wait 15 minutes and try again.", "చాలా సార్లు తప్పు. 15 నిమిషాలు ఆగి మళ్ళీ ప్రయత్నించండి."),
   codeButton: p("Code", "కోడ్"),
   opening: p("Opening…", "తెరుస్తోంది…"),
@@ -134,7 +135,7 @@ export function roleText(role: string): L {
 /** Only private in-app pages may be a post-sign-in destination (no external or arbitrary URLs). */
 export const PRIVATE_PATHS = ["/pharmacy", "/shop-stock", "/orders", "/welcome", "/shortages", "/stock-import", "/my-health", "/learn", "/stock-moves", "/doctors", "/my-shops", "/patient-orders", "/directory-admin", "/my-medicines", "/rx-reading", "/stock-review", "/purchase-invoice", "/sales-bill", "/stock-records"] as const;
 export type PrivatePath = (typeof PRIVATE_PATHS)[number];
-/** Device-bound pilot access stays unavailable unless staging opts in explicitly. */
+/** Pilot access is available only when the public build switch explicitly opts in. */
 export function pilotDeviceAccessEnabled(value: unknown): boolean { return value === "enabled"; }
 export type PilotRole = "chemist" | "distributor" | "patient" | "hospital" | "doctor";
 /** Which kind of TEST account a private page needs, so the phone can open it directly. null = ask (one tap). */
@@ -146,7 +147,7 @@ export function roleForPath(path: string | undefined): PilotRole | null {
   if (p === "/directory-admin") return "hospital";
   return null;
 }
-/** Pilot codes are digits only (3–8). */
+/** Pilot codes are digits only, at most eight; the existing server validates issued codes. */
 export function normalizePilotCode(v: string): string { return v.replace(/\D/g, "").slice(0, 8); }
 export function safeNext(v: unknown): PrivatePath | undefined {
   return typeof v === "string" && (PRIVATE_PATHS as readonly string[]).includes(v) ? (v as PrivatePath) : undefined;
