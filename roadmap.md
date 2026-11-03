@@ -1,6 +1,7 @@
 # RxFingertip roadmap
 
-- [ ] Approved Vital Check device-display scan: local OCR/crop/review, provenance validation, separated daily reports and EN/TE; no migration, cloud reader change or publication. Real phone/device and external authenticated acceptance remain required.
+- [x] Approved Vital Check device-display scan implemented: local OCR/crop/review, provenance validation, separated daily reports and EN/TE. 383 Bun tests pass; automatic typecheck/build OK; synthetic EN390/TE360 crop/edit/confirm/idempotent retry/BP report/hide/withdrawal checks pass; actual Tesseract reads a synthetic 37.2 C display with public GET-only model downloads. No migration, auth/cloud reader change or publication.
+- [ ] Vital Check device-display acceptance: real Android/iOS OS pickers and all four physical device displays plus authenticated live save/readback need owner/device testing; external unmanaged auth prevents managed session testing here.
 
 - [x] Owner observations: one collapsed EN/TE SiteShell panel below eligible demo/role/pilot content; device-only account/guest namespaces, per-page editable notes, IST timestamps, all-notes/copy/share/exact Lovable and ChatGPT copy-open handoffs. 320 tests and automatic checks pass; EN390/TE360 browser checks cover save/update/reload/page isolation/all exports/native share success+cancel, exact popup/no opener, clipboard fallback/selectable text, storage denial/no false save, no overflow/min48 controls. Synthetic A/B/guest and patient/chemist task coverage pass. Real external-auth/device native sheets unverified; printing page excluded by source/allowlist but existing launch flag redirects before rendering. No publication.
 
