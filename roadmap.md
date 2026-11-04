@@ -115,3 +115,5 @@ Production migrations: all applied as of 30 Oct (owner-approved). New ones go in
 - [x] Returning pilot patients keep their sign-in; Continue as pilot patient; Welcome skip (1 Nov)
 
 - [ ] Share into the app (3 Nov): Android Share menu → Rx Fingertip → /share-receive → vault or purchase/sales capture. Written on GitHub; needs type/build check in Lovable and a real-phone test (installed app).
+
+- [x] Gemma reader: log Google error reasons; diagnose 502 (no publish)
