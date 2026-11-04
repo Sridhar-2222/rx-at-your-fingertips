@@ -20,6 +20,7 @@ select rule, coalesce(string_agg(distinct obj, ', '), '') as violations, count(o
   union all select 'every grant backed by an RLS policy', g.grantee || ':' || g.table_name || ':' || g.privilege_type from g
     where g.privilege_type in ('SELECT','INSERT','UPDATE','DELETE')
       and not exists (select 1 from policy_cmds pc where pc.tbl = g.table_name and pc.cmd = g.privilege_type and pc.role in (g.grantee, 'public'))
+      and not exists (select 1 from pg_class vc join pg_namespace vn on vn.oid = vc.relnamespace where vn.nspname = 'public' and vc.relname = g.table_name and vc.relkind = 'v' and 'security_invoker=true' = any(coalesce(vc.reloptions, '{}'))) -- security_invoker views apply the base table's RLS
   union all select 'anon executes only preview_join_code, am_directory_editor', f.proname from f
     where has_function_privilege('anon', f.oid, 'EXECUTE') and f.proname not in ('preview_join_code','am_directory_editor')
   union all select 'no trigger function executable by API roles', f.proname from f

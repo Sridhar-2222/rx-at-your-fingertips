@@ -15,6 +15,25 @@ export function detailsReady(kind:CaptureKind,d:CaptureDetails) {
 }
 /** Photo save never records inventory and a failure never advances the review. */
 export async function persistPhotoReview<T>(save:()=>Promise<T>, next:(draft:T)=>void) { const draft=await save(); next(draft); return draft; }
+
+/** A picker result is valid only for the current draft and, for product photos, the latest run on that side. */
+export type PhotoPickToken = { epoch:number; channel:string; run:number };
+export class PhotoPickGuard {
+ private epoch=0;
+ private runs=new Map<string,number>();
+ start(channel:string):PhotoPickToken {
+  const run=(this.runs.get(channel)??0)+1;
+  this.runs.set(channel,run);
+  return {epoch:this.epoch,channel,run};
+ }
+ accepts(token:PhotoPickToken):boolean {
+  return token.epoch===this.epoch && this.runs.get(token.channel)===token.run;
+ }
+ cancelAll():void {
+  this.epoch+=1;
+  this.runs.clear();
+ }
+}
 export function sameCaptureScope(a:{business_id:string;operation:string;created_by:string}, business:string,kind:CaptureKind,user:string) {return a.business_id===business && a.operation===kind && a.created_by===user;}
 export type CaptureDraftState = 'incomplete' | 'not-recorded' | 'recorded';
 export function captureDraftState(photoCount:number,status:string):CaptureDraftState {
@@ -47,6 +66,11 @@ export const captureUi={
  dismiss:p('OK','సరే'),
  lowMemory:p('If the phone says "low memory" after taking a photo: close other apps, or take the photo with the camera app first and then use Gallery / files.','ఫోటో తీసిన తర్వాత "తక్కువ మెమరీ" అని వస్తే: ఇతర యాప్‌లు మూసివేయండి, లేదా ముందు కెమెరా యాప్‌తో ఫోటో తీసి, తర్వాత గ్యాలరీ / ఫైళ్ళు వాడండి.'),
  noBack:p('Back label not applicable','వెనుక లేబుల్ వర్తించదు'), failed:p('Not saved. Your photos are still here. Check your connection and retry.','సేవ్ కాలేదు. మీ ఫోటోలు ఇక్కడే ఉన్నాయి. కనెక్షన్ చూసి మళ్ళీ ప్రయత్నించండి.'),
+ photoSaveFailed:p('A photo did not reach private storage. Both photos are still on this phone; retry Save photos & continue.','ఒక ఫోటో ప్రైవేట్ స్టోరేజ్‌కు చేరలేదు. రెండు ఫోటోలు ఈ ఫోన్‌లోనే ఉన్నాయి; ఫోటోలు సేవ్ చేసి కొనసాగండి మళ్ళీ నొక్కండి.'),
+ photosRequired:p('Front and back photos were not both saved. Go back, check both previews, then retry.','ముందు, వెనుక ఫోటోలు రెండూ సేవ్ కాలేదు. వెనక్కి వెళ్లి రెండు ప్రివ్యూలు చూసి మళ్ళీ ప్రయత్నించండి.'),
+ detailsRejected:p('Stock was not saved because one or more details were rejected. Check the highlighted fields and quantities.','ఒకటి లేదా ఎక్కువ వివరాలు సరిపోక స్టాక్ సేవ్ కాలేదు. చూపించిన ఫీల్డులు, పరిమాణాలు తనిఖీ చేయండి.'),
+ accessChanged:p('Stock was not saved because this session no longer has access to the selected shop. Reopen the shop and retry.','ఎంచుకున్న షాప్‌కు ఈ సెషన్‌కు ఇక అనుమతి లేక స్టాక్ సేవ్ కాలేదు. షాప్‌ను మళ్ళీ తెరిచి ప్రయత్నించండి.'),
+ reviewRequired:p('Stock was not saved because the review was incomplete. Check both photos, every detail and the confirmation box.','సమీక్ష పూర్తికాక స్టాక్ సేవ్ కాలేదు. రెండు ఫోటోలు, ప్రతి వివరం, నిర్ధారణ బాక్స్ తనిఖీ చేయండి.'),
  badFile:p('Use JPG, PNG, WebP, HEIC/HEIF or PDF. Photos up to 40 MB are shrunk automatically; PDFs up to 20 MB; 10 pages. Product labels must be photos.','JPG, PNG, WebP, HEIC/HEIF లేదా PDF వాడండి. 40 MB వరకు ఫోటోలు ఆటోమేటిక్‌గా చిన్నవి అవుతాయి; PDF 20 MB వరకు; 10 పేజీలు. ఉత్పత్తి లేబుల్స్ ఫోటోలు కావాలి.'),
  off:p('Photo reading is unavailable. Enter and check the details manually; nothing has been extracted or verified.','ఫోటో చదవడం అందుబాటులో లేదు. వివరాలు చేతితో నమోదు చేసి తనిఖీ చేయండి; ఏ వివరాలు చదవబడలేదు లేదా నిర్ధారించబడలేదు.'),
  verify:p('I checked every detail and quantity against the photo.','ప్రతి వివరం, పరిమాణం ఫోటోతో సరిచూశాను.'),
@@ -87,6 +111,18 @@ export function isAlreadyUploaded(error:{message?:string;error?:string;statusCod
  if(!error)return false;
  const text=`${error.message??''} ${error.error??''}`.toLowerCase();
  return String(error.statusCode??'')==='409'||text.includes('already exists')||text.includes('duplicate');
+}
+export type CaptureSaveProblem='photo'|'photos'|'details'|'access'|'review'|'unknown';
+/** Convert RPC/storage failures to safe, actionable UI categories without exposing database details. */
+export function captureSaveProblem(error:unknown):CaptureSaveProblem {
+ const e=error as {message?:unknown;error?:unknown;code?:unknown;statusCode?:unknown}|null;
+ const text=`${e?.message??''} ${e?.error??''} ${e?.code??''} ${e?.statusCode??''}`.toLowerCase();
+ if(text.includes('bad_photo')||text.includes('photo_missing')||text.includes('storage'))return 'photo';
+ if(text.includes('photos_required'))return 'photos';
+ if(['details_required','bad_qty','lines_required','invoice_required','name_required'].some(x=>text.includes(x)))return 'details';
+ if(text.includes('not_allowed')||text.includes('permission denied')||text.includes('row-level security')||text.includes('jwt'))return 'access';
+ if(text.includes('review_required'))return 'review';
+ return 'unknown';
 }
 /** On-device reading stops after this long, so a slow phone never keeps staff waiting. */
 export const READ_TIME_LIMIT_MS=90_000;

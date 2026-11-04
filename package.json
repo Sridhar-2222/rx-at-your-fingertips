@@ -9,7 +9,10 @@
     "build:dev": "vite build --mode development",
     "preview": "vite preview",
     "lint": "eslint .",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "test": "bun test src/lib",
+    "typecheck": "tsc --noEmit",
+    "check": "bun run test && bun run typecheck && bun run build"
   },
   "overrides": {
     "rolldown": "1.2.1"

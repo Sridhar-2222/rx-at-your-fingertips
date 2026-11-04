@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { applyReading, blankDetails, blankLine, captureDraftState, captureUi, detailsReady, draftUi, isAlreadyUploaded, matchEntry, missingForStock, readUi, unresolvedProductFields, type CaptureKind } from "./chemist-capture";
+import { PhotoPickGuard, applyReading, blankDetails, blankLine, captureDraftState, captureSaveProblem, captureUi, detailsReady, draftUi, isAlreadyUploaded, matchEntry, missingForStock, readUi, unresolvedProductFields, type CaptureKind } from "./chemist-capture";
 
 const stock = [{ id: "e1", product_name: "Dolo 650mg" }, { id: "e2", product_name: "Pan 40" }];
 
@@ -93,4 +93,37 @@ test("every capture message has Telugu", () => {
     expect(v.te.trim().length, k).toBeGreaterThan(0);
     expect(v.te, k).not.toBe(v.en);
   }
+});
+
+
+test("front and back picker results stay independent while a newer same-side result wins", () => {
+  const picks = new PhotoPickGuard();
+  const front = picks.start("front");
+  const back = picks.start("back");
+  expect(picks.accepts(front)).toBe(true);
+  expect(picks.accepts(back)).toBe(true);
+
+  const newerFront = picks.start("front");
+  expect(picks.accepts(front)).toBe(false);
+  expect(picks.accepts(newerFront)).toBe(true);
+  expect(picks.accepts(back)).toBe(true);
+});
+
+test("resetting a capture invalidates every pending picker result", () => {
+  const picks = new PhotoPickGuard();
+  const front = picks.start("front");
+  const back = picks.start("back");
+  picks.cancelAll();
+  expect(picks.accepts(front)).toBe(false);
+  expect(picks.accepts(back)).toBe(false);
+  expect(picks.accepts(picks.start("front"))).toBe(true);
+});
+
+test("save failures map to safe actionable categories", () => {
+  expect(captureSaveProblem({ message: "bad_photo" })).toBe("photo");
+  expect(captureSaveProblem({ message: "photos_required" })).toBe("photos");
+  expect(captureSaveProblem({ message: "bad_qty" })).toBe("details");
+  expect(captureSaveProblem({ message: "new row violates row-level security policy" })).toBe("access");
+  expect(captureSaveProblem({ message: "review_required" })).toBe("review");
+  expect(captureSaveProblem(new Error("network unavailable"))).toBe("unknown");
 });
