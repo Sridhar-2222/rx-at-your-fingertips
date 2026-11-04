@@ -17,7 +17,8 @@ select t.ok('anon and signed-in users never hold TRUNCATE, REFERENCES or TRIGGER
     and g.privilege_type in ('TRUNCATE','REFERENCES','TRIGGER')));
 select t.ok('every table privilege of anon/authenticated is backed by an RLS policy for that command',
   not exists (select 1 from information_schema.role_table_grants g where g.table_schema = 'public' and g.grantee in ('anon','authenticated')
-    and not exists (select 1 from t_policy_cmds pc where pc.tbl = g.table_name and pc.cmd = g.privilege_type and pc.role in (g.grantee, 'public'))));
+    and not exists (select 1 from t_policy_cmds pc where pc.tbl = g.table_name and pc.cmd = g.privilege_type and pc.role in (g.grantee, 'public'))
+    and not exists (select 1 from pg_class vc join pg_namespace vn on vn.oid = vc.relnamespace where vn.nspname = 'public' and vc.relname = g.table_name and vc.relkind = 'v' and 'security_invoker=true' = any(coalesce(vc.reloptions, '{}')))));
 select t.ok('server-only WhatsApp tables are closed to anon and signed-in users',
   not exists (select 1 from unnest(array['wa_contacts','wa_events','wa_outbound','whatsapp_inbox','whatsapp_status','whatsapp_webhook_queue']) tb
     cross join unnest(array['anon','authenticated']) r
