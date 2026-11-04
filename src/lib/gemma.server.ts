@@ -13,27 +13,47 @@ export type GemmaPart = { text: string } | { inline_data: { mime_type: string; d
 
 /** Request body for generateContent. Thinking is turned off ("minimal", per ai.google.dev/gemma/docs/core/gemma_on_gemini_api)
  *  so the bounded output budget goes to the answer; any thought parts are still dropped in extractGemmaText. */
+export const gemmaTiming = { pauseMs: GEMMA_RETRY_PAUSE_MS };
+
 export async function callGemma(parts: GemmaPart[], maxOutputTokens: number, maxChars?: number): Promise<string> {
   const key = gemmaKey();
   if (!key) throw new GemmaError("not_configured");
-  let res: Response;
-  try {
-    res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMMA_MODEL}:generateContent`, {
-      method: "POST",
-      headers: { "content-type": "application/json", "x-goog-api-key": key },
-      body: JSON.stringify({ contents: [{ role: "user", parts }], generationConfig: { maxOutputTokens, temperature: 0, thinkingConfig: { thinkingLevel: "minimal" } } }),
-      signal: AbortSignal.timeout(GEMMA_TIMEOUT_MS),
-    });
-  } catch (e) {
-    throw new GemmaError(e instanceof Error && (e.name === "TimeoutError" || e.name === "AbortError") ? "timeout" : "provider_error");
+  const body = JSON.stringify({ contents: [{ role: "user", parts }], generationConfig: { maxOutputTokens, temperature: 0, thinkingConfig: { thinkingLevel: "minimal" } } });
+  const deadline = Date.now() + GEMMA_TOTAL_BUDGET_MS;
+  let res: Response | null = null;
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    const waitMs = Math.min(GEMMA_TIMEOUT_MS, deadline - Date.now());
+    let outcome: number | "timeout";
+    try {
+      res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMMA_MODEL}:generateContent`, {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-goog-api-key": key },
+        body,
+        signal: AbortSignal.timeout(waitMs),
+      });
+      outcome = res.status;
+    } catch (e) {
+      if (!(e instanceof Error && (e.name === "TimeoutError" || e.name === "AbortError"))) throw new GemmaError("provider_error");
+      outcome = "timeout";
+      res = null;
+    }
+    if (outcome !== "timeout" && res?.ok) break;
+    const canRetry = gemmaShouldRetry(attempt, outcome) && deadline - Date.now() - gemmaTiming.pauseMs >= GEMMA_MIN_RETRY_MS;
+    if (outcome === "timeout") {
+      if (!canRetry) { console.error("[gemma] timed out"); throw new GemmaError("timeout"); }
+    } else if (res && !res.ok) {
+      const info = await providerErrorInfo(res);
+      console.error("[gemma] provider status", res.status, info.status, info.message, info.reasons.join(","));
+      if (!canRetry) {
+        if (res.status === 429) throw new GemmaError("quota");
+        if (res.status === 401 || res.status === 403 || (res.status === 400 && info.reasons.includes("API_KEY_INVALID"))) throw new GemmaError("not_configured");
+        throw new GemmaError("provider_error");
+      }
+    }
+    console.error("[gemma] retrying after", outcome);
+    await new Promise((r) => setTimeout(r, gemmaTiming.pauseMs));
   }
-  if (!res.ok) {
-    const info = await providerErrorInfo(res);
-    console.error("[gemma] provider status", res.status, info.status, info.message, info.reasons.join(","));
-    if (res.status === 429) throw new GemmaError("quota");
-    if (res.status === 401 || res.status === 403 || (res.status === 400 && info.reasons.includes("API_KEY_INVALID"))) throw new GemmaError("not_configured");
-    throw new GemmaError("provider_error");
-  }
+  if (!res) throw new GemmaError("provider_error");
   const raw = await res.text();
   if (raw.length > 400_000) { console.error("[gemma] unusable answer: truncated (too large)"); throw new GemmaError("truncated"); }
   let body: unknown;
