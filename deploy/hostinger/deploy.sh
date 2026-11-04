@@ -27,6 +27,7 @@ bun run test
 bun run typecheck
 NITRO_PRESET=node-server bun run build
 test -f .output/server/index.mjs
+printf '%s' "$STAMP" > .output/public/release.txt   # served at /release.txt; identifies this release
 
 echo "==> Switching current -> $NEW"
 ln -sfn "$NEW" "$APP/current.tmp" && mv -Tf "$APP/current.tmp" "$APP/current"
@@ -34,7 +35,9 @@ $RESTART
 
 ok=""
 for _ in $(seq 1 20); do
-  if curl -fsS -o /dev/null http://127.0.0.1:$PORT/; then ok=1; break; fi
+  # The answer must come from the NEW release (an old process can still be up for a moment after restart).
+  served="$(curl -fsS "http://127.0.0.1:$PORT/release.txt" 2>/dev/null || true)"
+  if [ "$served" = "$STAMP" ] && curl -fsS -o /dev/null "http://127.0.0.1:$PORT/"; then ok=1; break; fi
   sleep 1
 done
 if [ -z "$ok" ]; then
