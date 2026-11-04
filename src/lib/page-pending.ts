@@ -1,4 +1,5 @@
 import { pendingItems } from "./page-pending-content";
+import { featureFromPath } from "./features";
 export type PendingId = keyof typeof pendingItems;
 export const AUDIT_URL =
   "https://github.com/Sridhar-2222/rx-at-your-fingertips/blob/5ba9f2514173e9ab5df917f1aae02e4ae791a73b/docs/handover/2026-11-02-owner-feature-audit.md";
@@ -90,6 +91,10 @@ export function pendingForPath(pathname: string): readonly PendingId[] {
     return category && Object.hasOwn(pendingRoles, category) ? pendingRoles[category]! : [];
   }
   if (/^\/join\/[^/]+$/.test(path)) return ["otp", "contact"];
+  // A feature page shows what is pending on the screen it opens.
+  const feature = featureFromPath(path);
+  if (feature) return feature.to ? (pendingPages[feature.to] ?? []) : [];
+  if (path === "/features") return [];
   return pendingPages[path] ?? [];
 }
 export function pendingSource(id: PendingId): string {
