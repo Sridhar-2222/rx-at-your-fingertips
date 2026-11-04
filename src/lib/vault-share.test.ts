@@ -1,5 +1,12 @@
 import { expect, test } from "bun:test";
-import { daysLabel, SHARE_DAYS, timeLeft, timeLeftText, vsUi } from "./vault-share";
+import {
+	daysLabel,
+	SHARE_DAYS,
+	timeLeft,
+	timeLeftText,
+	viewedText,
+	vsUi,
+} from "./vault-share";
 
 test("every text has English and Telugu with the same placeholders", () => {
   for (const [k, v] of Object.entries(vsUi)) {
@@ -21,4 +28,15 @@ test("time left picks a readable unit and ends at expiry", () => {
   const en = (s: { en: string }) => s.en;
   expect(timeLeftText("2026-10-29T12:30:00Z", now, en)).toBe("ends in 2 h");
   expect(timeLeftText("2026-10-29T09:00:00Z", now, en)).toBeNull();
+});
+
+test("opened count reads 1 time / 2 times in both languages", () => {
+	const en = (s: { en: string }) => s.en;
+	const te = (s: { te: string }) => s.te;
+	expect(viewedText(1, en)).toBe("opened 1 time");
+	expect(viewedText(2, en)).toBe("opened 2 times");
+	expect(viewedText(12, en)).toBe("opened 12 times");
+	expect(viewedText(1, te)).toBe("{n} సారి తెరిచారు");
+	expect(viewedText(2, te)).toBe("{n} సార్లు తెరిచారు");
+	expect(viewedText(11, te)).toBe("11  సార్లు తెరిచారు");
 });

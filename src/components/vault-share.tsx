@@ -11,6 +11,7 @@ import {
   shareRequest,
   SHARED_URL_SECONDS,
   timeLeftText,
+  viewedText,
   vsUi,
   type ShareDays,
 } from "@/lib/vault-share";
@@ -63,9 +64,7 @@ export function RecordShares({ recordId }: { recordId: string }) {
           </p>
           <p>
             {timeLeftText(s.expires_at, now, t)} ·{" "}
-            {s.view_count > 0
-              ? t(vsUi.viewed).replace("{n}", String(s.view_count))
-              : t(vsUi.notViewed)}
+            {s.view_count > 0 ? viewedText(s.view_count, t) : t(vsUi.notViewed)}
           </p>
           <button
             type="button"

@@ -31,6 +31,7 @@ export const vsUi = {
   sharedWith: { en: "Shared with {shop}", te: "{shop}తో పంచుకున్నారు" },
   endsIn: { en: "ends in {t}", te: "{t}లో ముగుస్తుంది" },
   viewed: { en: "opened {n} times", te: "{n} సార్లు తెరిచారు" },
+  viewedOnce: { en: "opened {n} time", te: "{n} సారి తెరిచారు" },
   notViewed: { en: "not opened yet", te: "ఇంకా తెరవలేదు" },
   stop: { en: "Stop sharing", te: "పంచుకోవడం ఆపండి" },
   confirmStop: {
@@ -75,6 +76,11 @@ export function timeLeftText(expiresAt: string, now: number, t: (s: T) => string
   if (!r) return null;
   const u = r.unit === "d" ? vsUi.dayUnit : r.unit === "h" ? vsUi.hourUnit : vsUi.minuteUnit;
   return t(vsUi.endsIn).replace("{t}", t(u).replace("{n}", String(r.n)));
+}
+
+/** Openings read as "1 time" but "2 times"; the count never gets the wrong form. */
+export function viewedText(n: number, t: (s: T) => string): string {
+  return t(n === 1 ? vsUi.viewedOnce : vsUi.viewed).replace("{n}", String(n));
 }
 
 /** Signed URLs for shared files live only this long (seconds). */
