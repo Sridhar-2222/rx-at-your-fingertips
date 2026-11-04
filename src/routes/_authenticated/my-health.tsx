@@ -17,6 +17,9 @@ import { RefillReorder } from "@/components/refill-reorder";
 import { PickupAlerts } from "@/components/pickup-alerts";
 import { showReorder } from "@/lib/refill-reorder";
 import { mcUi } from "@/lib/med-card";
+import { ReachGrid } from "@/components/reach-grid";
+import { useReachKinds } from "@/hooks/use-reach-kinds";
+import { canOpenReach } from "@/lib/reach-access";
 
 export const Route = createFileRoute("/_authenticated/my-health")({
   head: () => ({
@@ -43,6 +46,7 @@ function HealthPage() {
     <SiteShell>
       <div className="mx-auto max-w-2xl space-y-6 px-4 py-6">
         <h1 className="text-3xl font-bold text-primary">{t(mUi.myHealth)}</h1>
+        <PatientReach />
         <PatientSearch />
         {!ready ? <Loading /> : session ? <div key={session.user.id} className="space-y-6"><PatientVault userId={session.user.id} compact /><VitalCheck userId={session.user.id} /><details className="border-t pt-2" onToggle={e => setMoreOpen(e.currentTarget.open)}><summary className="min-h-12 cursor-pointer py-3 font-semibold text-primary">{t(patientHomeUi.more)}</summary>{moreOpen && <div className="space-y-4 py-3">
           <Link to="/my-shops" className="flex min-h-12 items-center font-semibold text-primary underline">{t(psUi.myShops)} →</Link>
@@ -54,6 +58,13 @@ function HealthPage() {
       </div>
     </SiteShell>
   );
+}
+
+/** The patient's nine Reach buttons. Business staff using their personal vault here do not see them. */
+function PatientReach() {
+  const kinds = useReachKinds();
+  if (!kinds.data || !canOpenReach("patient", kinds.data.accountType, kinds.data.kinds)) return null;
+  return <ReachGrid kind="patient" />;
 }
 
 function Refills() {

@@ -1,0 +1,26 @@
+# /etc/systemd/system/rxfingertip.service
+# systemctl daemon-reload && systemctl enable --now rxfingertip
+[Unit]
+Description=Rx Fingertip / StockEasy AI web app (Node server built by deploy.sh)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=rxf
+Group=rxf
+WorkingDirectory=/var/www/rxfingertip/current
+# Server-only secrets (optional cloud photo reading). Never commit this file. See env.example.
+EnvironmentFile=-/etc/rxfingertip.env
+Environment=NODE_ENV=production
+Environment=HOST=127.0.0.1
+Environment=PORT=3000
+ExecStart=/usr/bin/node /var/www/rxfingertip/current/.output/server/index.mjs
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=full
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

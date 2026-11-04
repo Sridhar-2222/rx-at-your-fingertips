@@ -7,6 +7,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/lib/i18n";
 import { Loading, LoadFailed } from "@/components/net-status";
 import { RoleTasks } from "@/components/role-tasks";
+import { ReachGrid } from "@/components/reach-grid";
+import { reachUi } from "@/lib/reach-home";
 import { homeTitle, homeUi } from "@/lib/role-home";
 import { chemistHomeUi } from "@/lib/chemist-home-sections";
 import { legalUi } from "@/lib/legal-content";
@@ -67,7 +69,7 @@ function PharmacyPage() {
         {acct && <p>{t(welcomeUi.accountType)}: <strong>{t(accountTypeLabel[acct])}</strong></p>}
         {shownMembers.length === 0 ? (
           acct === "patient" || (!acct && skipped) ? (
-            <section className="space-y-3 rounded-xl border bg-card p-4"><RoleTasks kind="patient" /></section>
+            <section className="space-y-3 rounded-xl border bg-card p-4"><ReachGrid kind="patient" /><AllTasks kind="patient" /></section>
           ) : (
           <section role="status" className="space-y-3 rounded-xl border-2 border-accent bg-accent/15 p-4">
             <h2 className="text-xl font-bold">{t(welcomeUi.noWorkspace)}</h2>
@@ -84,7 +86,8 @@ function PharmacyPage() {
                 <p>{t(authUi.yourRole)}: <strong>{t(roleText(m.role))}</strong></p>
               </div>
               {m.businesses?.kind === "chemist" && <SpecialDrugReminder key={`${user.id}:${m.business_id}`} userId={user.id} businessId={m.business_id} />}
-              <RoleTasks kind={m.businesses?.kind} />
+              <ReachGrid kind={m.businesses?.kind} />
+              {m.businesses?.kind !== "clinic" && <AllTasks kind={m.businesses?.kind} />}
               <details className="group rounded-lg border p-3">
                 <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 text-lg font-bold [&::-webkit-details-marker]:hidden">
                   {t(chemistHomeUi.team)}
@@ -104,11 +107,26 @@ function PharmacyPage() {
           </summary>
           <div className="pt-2">
             <div className="pb-3"><OwnerModuleSwitch /></div>
+            {shownMembers.length > 0 && <Link to="/my-health" className="mb-3 flex min-h-12 items-center font-semibold text-primary underline">{t(reachUi.personalVault)} →</Link>}
             <ProfileCard userId={user.id} initialName={profile?.full_name ?? ""} initialPhone={profile?.phone ?? ""} email={profile?.email ?? user.email ?? ""} />
           </div>
         </details>
       </div>
     </SiteShell>
+  );
+}
+
+/** The previous full task list, kept one tap away under the Reach buttons. */
+function AllTasks({ kind }: { kind: string | null | undefined }) {
+  const { t } = useLang();
+  return (
+    <details className="group rounded-lg border p-3">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 font-bold [&::-webkit-details-marker]:hidden">
+        {t(reachUi.allTasks)}
+        <ChevronDown aria-hidden className="h-5 w-5 shrink-0 transition-transform group-open:rotate-180" />
+      </summary>
+      <div className="pt-3"><RoleTasks kind={kind} heading={false} /></div>
+    </details>
   );
 }
 

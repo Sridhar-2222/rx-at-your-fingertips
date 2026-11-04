@@ -1,0 +1,101 @@
+import { expect, test } from "bun:test";
+import { readFileSync } from "node:fs";
+import {
+  ALL_REACH_AREAS,
+  reachArea,
+  reachAreasFor,
+  reachColumns,
+  reachUi,
+  uncoveredTasks,
+} from "./reach-home";
+import { safeNext } from "./auth-content";
+
+const KINDS = ["chemist", "distributor", "hospital", "clinic", "patient"] as const;
+const TELUGU = /[ఀ-౿]/;
+const titles = (k: string) => reachAreasFor(k).map((a) => a.title.en);
+
+test("each role gets its own Reach buttons, in the agreed number and order", () => {
+  expect(titles("clinic")).toEqual(["Reach Your Patients"]);
+  expect(titles("hospital")).toEqual([
+    "Reach Your Patients",
+    "Reach Your Departments",
+    "Reach Your Accounts",
+  ]);
+  expect(titles("distributor")).toEqual(["Reach Your Chemists", "Reach Your Inventory"]);
+  expect(titles("chemist")).toEqual([
+    "Reach Patient",
+    "Reach Stockist",
+    "Reach Stock in Your Shop",
+    "Reach Invoicing",
+    "Reach Purchase Data",
+    "Reach Transactions Data",
+    "Reach Your Documents",
+    "Reach Stock Data & Reports",
+    "Reach Accounting",
+  ]);
+  expect(titles("patient")).toEqual([
+    "My Documents",
+    "Hospitals",
+    "Chemists",
+    "Personal Health",
+    "Health Support",
+    "Health Education",
+    "Health Records",
+    "Healthcare Services",
+    "Health Globe",
+  ]);
+});
+
+test("nine-button homes use a 3 × 3 grid; doctor has one full-width button", () => {
+  expect(reachColumns(reachAreasFor("chemist").length)).toBe(3);
+  expect(reachColumns(reachAreasFor("patient").length)).toBe(3);
+  expect(reachColumns(reachAreasFor("hospital").length)).toBe(3);
+  expect(reachColumns(reachAreasFor("distributor").length)).toBe(2);
+  expect(reachColumns(reachAreasFor("clinic").length)).toBe(1);
+});
+
+test("roles never share a Reach page, and ids are unique", () => {
+  const ids = ALL_REACH_AREAS.map((a) => a.id);
+  expect(new Set(ids).size).toBe(ids.length);
+  for (const k of KINDS) for (const a of reachAreasFor(k)) expect(a.kind).toBe(k);
+  expect(reachArea("doctor-patients")?.kind).toBe("clinic");
+  expect(reachArea("nope")).toBeNull();
+  expect(reachAreasFor("toString")).toEqual([]);
+  expect(reachAreasFor(null)).toEqual([]);
+});
+
+test("nothing from the old home is lost: every old task opens from a Reach page", () => {
+  for (const k of KINDS) expect(uncoveredTasks(k)).toEqual([]);
+});
+
+test("every linked item points at a screen that exists; Reach pages are allowed after sign-in", () => {
+  const tree = readFileSync(new URL("../routeTree.gen.ts", import.meta.url), "utf8");
+  for (const a of ALL_REACH_AREAS) {
+    expect(tree).toContain("fullPath: '/reach/$area'");
+    for (const i of a.items) if (i.to) expect(tree).toContain(`fullPath: '${i.to}'`);
+    expect(safeNext(`/reach/${a.id}`)).toBe(`/reach/${a.id}` as never);
+  }
+});
+
+test("every area has at least one working item and some honest Not-built-yet items exist", () => {
+  for (const a of ALL_REACH_AREAS.filter(
+    (x) => x.id !== "hospital-departments" && x.id !== "patient-globe",
+  ))
+    expect(a.items.some((i) => i.to)).toBe(true);
+  expect(ALL_REACH_AREAS.flatMap((a) => a.items).some((i) => !i.to)).toBe(true);
+});
+
+test("all Reach text has real Telugu and fits a 360px phone", () => {
+  for (const a of ALL_REACH_AREAS) {
+    expect(a.title.en.length).toBeLessThanOrEqual(28);
+    for (const s of [a.title, a.intro, ...a.items.flatMap((i) => [i.title, i.hint])]) {
+      expect(TELUGU.test(s.te)).toBe(true);
+      expect(s.te).not.toBe(s.en);
+    }
+    for (const i of a.items) {
+      expect(i.title.en.length).toBeLessThanOrEqual(28);
+      expect(i.hint.en.length).toBeLessThanOrEqual(60);
+    }
+  }
+  for (const s of Object.values(reachUi)) expect(TELUGU.test(s.te)).toBe(true);
+});

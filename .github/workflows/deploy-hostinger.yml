@@ -1,0 +1,45 @@
+# Manual deploy to the Hostinger VPS. Nothing runs until the owner adds the three repository secrets
+# (Settings → Secrets and variables → Actions) and presses "Run workflow".
+#   HOSTINGER_HOST     VPS IP or host name
+#   HOSTINGER_USER     deploy user on the VPS (rxf)
+#   HOSTINGER_SSH_KEY  private key whose public half is in ~rxf/.ssh/authorized_keys
+# The VPS runs deploy/hostinger/deploy.sh, which builds, checks and switches release, with automatic rollback.
+name: Deploy to Hostinger
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: "Branch to deploy"
+        required: true
+        default: main
+permissions:
+  contents: read
+concurrency:
+  group: deploy-hostinger
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check secrets are set
+        env:
+          H: ${{ secrets.HOSTINGER_HOST }}
+          U: ${{ secrets.HOSTINGER_USER }}
+          K: ${{ secrets.HOSTINGER_SSH_KEY }}
+        run: |
+          for v in H U K; do [ -n "${!v}" ] || { echo "Missing Hostinger secret; see deploy/hostinger/README.md"; exit 1; }; done
+      - name: Deploy over SSH
+        env:
+          HOST: ${{ secrets.HOSTINGER_HOST }}
+          USER: ${{ secrets.HOSTINGER_USER }}
+          KEY: ${{ secrets.HOSTINGER_SSH_KEY }}
+          BRANCH: ${{ inputs.branch }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/id_deploy && chmod 600 ~/.ssh/id_deploy
+          ssh-keyscan -H "$HOST" >> ~/.ssh/known_hosts 2>/dev/null
+          ssh -i ~/.ssh/id_deploy "$USER@$HOST" "bash -s -- '$BRANCH'" < deploy/hostinger/deploy.sh
+      - name: Check the public site
+        run: curl -fsS -o /dev/null -w "aipharmacy.in → HTTP %{http_code}\n" https://aipharmacy.in/

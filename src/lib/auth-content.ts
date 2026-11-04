@@ -133,7 +133,16 @@ export function roleText(role: string): L {
 }
 
 /** Only private in-app pages may be a post-sign-in destination (no external or arbitrary URLs). */
-export const PRIVATE_PATHS = ["/pharmacy", "/shop-stock", "/orders", "/welcome", "/shortages", "/stock-import", "/my-health", "/learn", "/stock-moves", "/doctors", "/my-shops", "/patient-orders", "/directory-admin", "/my-medicines", "/rx-reading", "/stock-review", "/purchase-invoice", "/sales-bill", "/stock-records", "/special-drugs", "/share-receive"] as const;
+export const PRIVATE_PATHS = ["/pharmacy", "/shop-stock", "/orders", "/welcome", "/shortages", "/stock-import", "/my-health", "/learn", "/stock-moves", "/doctors", "/my-shops", "/patient-orders", "/directory-admin", "/my-medicines", "/rx-reading", "/stock-review", "/purchase-invoice", "/sales-bill", "/stock-records", "/special-drugs", "/share-receive", "/business-analytics",
+  // Reach benefit pages (src/lib/reach-home.ts); a test keeps this list in step with the area ids.
+  "/reach/doctor-patients", "/reach/hospital-patients", "/reach/hospital-departments", "/reach/hospital-accounts",
+  "/reach/distributor-chemists", "/reach/distributor-inventory",
+  "/reach/chemist-patient", "/reach/chemist-stockist", "/reach/chemist-shop-stock", "/reach/chemist-invoicing",
+  "/reach/chemist-purchase", "/reach/chemist-transactions", "/reach/chemist-documents", "/reach/chemist-reports",
+  "/reach/chemist-accounting",
+  "/reach/patient-documents", "/reach/patient-hospitals", "/reach/patient-chemists", "/reach/patient-personal",
+  "/reach/patient-support", "/reach/patient-education", "/reach/patient-records", "/reach/patient-services",
+  "/reach/patient-globe"] as const;
 export type PrivatePath = (typeof PRIVATE_PATHS)[number];
 /** Pilot access is available only when the public build switch explicitly opts in. */
 export function pilotDeviceAccessEnabled(value: unknown): boolean { return value === "enabled"; }
@@ -143,6 +152,8 @@ export function roleForPath(path: string | undefined): PilotRole | null {
   const p = (path ?? "").split("?")[0];
   if (["/shop-stock", "/purchase-invoice", "/sales-bill", "/stock-records", "/stock-moves", "/shortages", "/stock-review", "/patient-orders", "/rx-reading", "/shop-poster"].includes(p!)) return "chemist";
   if (p === "/stock-import") return "distributor";
+  const reach = /^\/reach\/(doctor|hospital|distributor|chemist|patient)-/.exec(p ?? "");
+  if (reach) return reach[1] as PilotRole;
   if (["/my-health", "/my-medicines", "/my-shops"].includes(p!)) return "patient";
   if (p === "/directory-admin") return "hospital";
   return null;

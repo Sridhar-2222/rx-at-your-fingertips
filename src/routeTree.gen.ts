@@ -21,6 +21,7 @@ import { Route as LearnRouteImport } from './routes/learn'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as TermsRouteImport } from './routes/terms'
+import { Route as AuthenticatedBusinessAnalyticsRouteImport } from './routes/_authenticated/business-analytics'
 import { Route as AuthenticatedDirectoryAdminRouteImport } from './routes/_authenticated/directory-admin'
 import { Route as AuthenticatedMyHealthRouteImport } from './routes/_authenticated/my-health'
 import { Route as AuthenticatedMyMedicinesRouteImport } from './routes/_authenticated/my-medicines'
@@ -54,6 +55,7 @@ import { Route as RolesRoleRouteImport } from './routes/roles.$role'
 import { Route as StockIndexRouteImport } from './routes/stock.index'
 import { Route as StockChecklistRouteImport } from './routes/stock.checklist'
 import { Route as StockStatusRouteImport } from './routes/stock.status'
+import { Route as AuthenticatedReachAreaRouteImport } from './routes/_authenticated/reach.$area'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -114,6 +116,12 @@ const TermsRoute = TermsRouteImport.update({
   path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedBusinessAnalyticsRoute =
+  AuthenticatedBusinessAnalyticsRouteImport.update({
+    id: '/business-analytics',
+    path: '/business-analytics',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedDirectoryAdminRoute =
   AuthenticatedDirectoryAdminRouteImport.update({
     id: '/directory-admin',
@@ -289,6 +297,11 @@ const StockStatusRoute = StockStatusRouteImport.update({
   path: '/stock/status',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedReachAreaRoute = AuthenticatedReachAreaRouteImport.update({
+  id: '/reach/$area',
+  path: '/reach/$area',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -302,6 +315,7 @@ export interface FileRoutesByFullPath {
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
   '/terms': typeof TermsRoute
+  '/business-analytics': typeof AuthenticatedBusinessAnalyticsRoute
   '/directory-admin': typeof AuthenticatedDirectoryAdminRoute
   '/my-health': typeof AuthenticatedMyHealthRoute
   '/my-medicines': typeof AuthenticatedMyMedicinesRoute
@@ -335,6 +349,7 @@ export interface FileRoutesByFullPath {
   '/dashboards/': typeof DashboardsIndexRoute
   '/demo/': typeof DemoIndexRoute
   '/stock/': typeof StockIndexRoute
+  '/reach/$area': typeof AuthenticatedReachAreaRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -348,6 +363,7 @@ export interface FileRoutesByTo {
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
   '/terms': typeof TermsRoute
+  '/business-analytics': typeof AuthenticatedBusinessAnalyticsRoute
   '/directory-admin': typeof AuthenticatedDirectoryAdminRoute
   '/my-health': typeof AuthenticatedMyHealthRoute
   '/my-medicines': typeof AuthenticatedMyMedicinesRoute
@@ -381,6 +397,7 @@ export interface FileRoutesByTo {
   '/dashboards': typeof DashboardsIndexRoute
   '/demo': typeof DemoIndexRoute
   '/stock': typeof StockIndexRoute
+  '/reach/$area': typeof AuthenticatedReachAreaRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -396,6 +413,7 @@ export interface FileRoutesById {
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
   '/terms': typeof TermsRoute
+  '/_authenticated/business-analytics': typeof AuthenticatedBusinessAnalyticsRoute
   '/_authenticated/directory-admin': typeof AuthenticatedDirectoryAdminRoute
   '/_authenticated/my-health': typeof AuthenticatedMyHealthRoute
   '/_authenticated/my-medicines': typeof AuthenticatedMyMedicinesRoute
@@ -429,6 +447,7 @@ export interface FileRoutesById {
   '/dashboards/': typeof DashboardsIndexRoute
   '/demo/': typeof DemoIndexRoute
   '/stock/': typeof StockIndexRoute
+  '/_authenticated/reach/$area': typeof AuthenticatedReachAreaRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -444,6 +463,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/reset-password'
     | '/terms'
+    | '/business-analytics'
     | '/directory-admin'
     | '/my-health'
     | '/my-medicines'
@@ -477,6 +497,7 @@ export interface FileRouteTypes {
     | '/dashboards/'
     | '/demo/'
     | '/stock/'
+    | '/reach/$area'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -490,6 +511,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/reset-password'
     | '/terms'
+    | '/business-analytics'
     | '/directory-admin'
     | '/my-health'
     | '/my-medicines'
@@ -523,6 +545,7 @@ export interface FileRouteTypes {
     | '/dashboards'
     | '/demo'
     | '/stock'
+    | '/reach/$area'
   id:
     | '__root__'
     | '/'
@@ -537,6 +560,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/reset-password'
     | '/terms'
+    | '/_authenticated/business-analytics'
     | '/_authenticated/directory-admin'
     | '/_authenticated/my-health'
     | '/_authenticated/my-medicines'
@@ -570,6 +594,7 @@ export interface FileRouteTypes {
     | '/dashboards/'
     | '/demo/'
     | '/stock/'
+    | '/_authenticated/reach/$area'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -684,6 +709,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/terms'
       preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/business-analytics': {
+      id: '/_authenticated/business-analytics'
+      path: '/business-analytics'
+      fullPath: '/business-analytics'
+      preLoaderRoute: typeof AuthenticatedBusinessAnalyticsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/directory-admin': {
       id: '/_authenticated/directory-admin'
@@ -916,10 +948,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StockStatusRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/reach/$area': {
+      id: '/_authenticated/reach/$area'
+      path: '/reach/$area'
+      fullPath: '/reach/$area'
+      preLoaderRoute: typeof AuthenticatedReachAreaRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedBusinessAnalyticsRoute: typeof AuthenticatedBusinessAnalyticsRoute
   AuthenticatedDirectoryAdminRoute: typeof AuthenticatedDirectoryAdminRoute
   AuthenticatedMyHealthRoute: typeof AuthenticatedMyHealthRoute
   AuthenticatedMyMedicinesRoute: typeof AuthenticatedMyMedicinesRoute
@@ -941,9 +981,11 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedStockReportRoute: typeof AuthenticatedStockReportRoute
   AuthenticatedStockReviewRoute: typeof AuthenticatedStockReviewRoute
   AuthenticatedWelcomeRoute: typeof AuthenticatedWelcomeRoute
+  AuthenticatedReachAreaRoute: typeof AuthenticatedReachAreaRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedBusinessAnalyticsRoute: AuthenticatedBusinessAnalyticsRoute,
   AuthenticatedDirectoryAdminRoute: AuthenticatedDirectoryAdminRoute,
   AuthenticatedMyHealthRoute: AuthenticatedMyHealthRoute,
   AuthenticatedMyMedicinesRoute: AuthenticatedMyMedicinesRoute,
@@ -965,6 +1007,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedStockReportRoute: AuthenticatedStockReportRoute,
   AuthenticatedStockReviewRoute: AuthenticatedStockReviewRoute,
   AuthenticatedWelcomeRoute: AuthenticatedWelcomeRoute,
+  AuthenticatedReachAreaRoute: AuthenticatedReachAreaRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
