@@ -36,7 +36,7 @@ test("opened count reads 1 time / 2 times in both languages", () => {
 	expect(viewedText(1, en)).toBe("opened 1 time");
 	expect(viewedText(2, en)).toBe("opened 2 times");
 	expect(viewedText(12, en)).toBe("opened 12 times");
-	expect(viewedText(1, te)).toBe("{n} సారి తెరిచారు");
-	expect(viewedText(2, te)).toBe("{n} సార్లు తెరిచారు");
-	expect(viewedText(11, te)).toBe("11  సార్లు తెరిచారు");
+	expect(viewedText(1, te)).toBe("1 సారి తెరిచారు");
+	expect(viewedText(2, te)).toBe("2 సార్లు తెరిచారు");
+	expect(viewedText(11, te)).toBe("11 సార్లు తెరిచారు");
 });
