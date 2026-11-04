@@ -27,14 +27,38 @@ export async function callGemma(parts: GemmaPart[], maxOutputTokens: number, max
   } catch (e) {
     throw new GemmaError(e instanceof Error && (e.name === "TimeoutError" || e.name === "AbortError") ? "timeout" : "provider_error");
   }
-  if (res.status === 429) throw new GemmaError("quota");
-  if (res.status === 401 || res.status === 403) { console.error("[gemma] provider refused key", res.status); throw new GemmaError("not_configured"); }
-  if (!res.ok) { console.error("[gemma] provider status", res.status); throw new GemmaError("provider_error"); }
+  if (!res.ok) {
+    const info = await providerErrorInfo(res);
+    console.error("[gemma] provider status", res.status, info.status, info.message, info.reasons.join(","));
+    if (res.status === 429) throw new GemmaError("quota");
+    if (res.status === 401 || res.status === 403 || (res.status === 400 && info.reasons.includes("API_KEY_INVALID"))) throw new GemmaError("not_configured");
+    throw new GemmaError("provider_error");
+  }
   const raw = await res.text();
-  if (raw.length > 400_000) throw new GemmaError("truncated");
+  if (raw.length > 400_000) { console.error("[gemma] unusable answer: truncated (too large)"); throw new GemmaError("truncated"); }
   let body: unknown;
-  try { body = JSON.parse(raw); } catch { throw new GemmaError("bad_response"); }
-  return extractGemmaText(body, maxChars);
+  try { body = JSON.parse(raw); } catch { console.error("[gemma] unusable answer: bad_response (not JSON)"); throw new GemmaError("bad_response"); }
+  try {
+    return extractGemmaText(body, maxChars);
+  } catch (e) {
+    const b = body as { candidates?: { finishReason?: string }[]; promptFeedback?: { blockReason?: string } };
+    console.error("[gemma] unusable answer:", e instanceof GemmaError ? e.code : "error",
+      "finishReason", b?.candidates?.[0]?.finishReason ?? "none", "blockReason", b?.promptFeedback?.blockReason ?? "none");
+    throw e;
+  }
+}
+
+/** Google's error fields only (never request data or the key). */
+async function providerErrorInfo(res: Response): Promise<{ status: string; message: string; reasons: string[] }> {
+  try {
+    const d = JSON.parse(await res.text()) as { error?: { status?: string; message?: string; details?: { reason?: string }[] } };
+    const e = d.error ?? {};
+    return {
+      status: String(e.status ?? ""),
+      message: String(e.message ?? "").slice(0, 300),
+      reasons: (e.details ?? []).map((x) => x?.reason).filter((r): r is string => typeof r === "string"),
+    };
+  } catch { return { status: "", message: "", reasons: [] }; }
 }
 
 /** Supabase client acting AS the caller (RLS applies). Verifies the user with auth.getUser. */
