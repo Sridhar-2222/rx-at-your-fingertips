@@ -23,6 +23,7 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as AuthenticatedBusinessAnalyticsRouteImport } from './routes/_authenticated/business-analytics'
 import { Route as AuthenticatedDirectoryAdminRouteImport } from './routes/_authenticated/directory-admin'
+import { Route as AuthenticatedFeaturesRouteImport } from './routes/_authenticated/features'
 import { Route as AuthenticatedMyHealthRouteImport } from './routes/_authenticated/my-health'
 import { Route as AuthenticatedMyMedicinesRouteImport } from './routes/_authenticated/my-medicines'
 import { Route as AuthenticatedMyShopsRouteImport } from './routes/_authenticated/my-shops'
@@ -41,8 +42,6 @@ import { Route as AuthenticatedStockImportRouteImport } from './routes/_authenti
 import { Route as AuthenticatedStockMovesRouteImport } from './routes/_authenticated/stock-moves'
 import { Route as AuthenticatedStockRecordsRouteImport } from './routes/_authenticated/stock-records'
 import { Route as AuthenticatedStockReportRouteImport } from './routes/_authenticated/stock-report'
-import { Route as AuthenticatedFeaturesRouteImport } from './routes/_authenticated/features'
-import { Route as AuthenticatedFeatureRoleIdRouteImport } from './routes/_authenticated/feature.$role.$id'
 import { Route as AuthenticatedStockReviewRouteImport } from './routes/_authenticated/stock-review'
 import { Route as AuthenticatedWelcomeRouteImport } from './routes/_authenticated/welcome'
 import { Route as ApiGemmaExplainRouteImport } from './routes/api/gemma-explain'
@@ -58,6 +57,7 @@ import { Route as StockIndexRouteImport } from './routes/stock.index'
 import { Route as StockChecklistRouteImport } from './routes/stock.checklist'
 import { Route as StockStatusRouteImport } from './routes/stock.status'
 import { Route as AuthenticatedReachAreaRouteImport } from './routes/_authenticated/reach.$area'
+import { Route as AuthenticatedFeatureRoleIdRouteImport } from './routes/_authenticated/feature.$role.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -130,6 +130,11 @@ const AuthenticatedDirectoryAdminRoute =
     path: '/directory-admin',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedFeaturesRoute = AuthenticatedFeaturesRouteImport.update({
+  id: '/features',
+  path: '/features',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedMyHealthRoute = AuthenticatedMyHealthRouteImport.update({
   id: '/my-health',
   path: '/my-health',
@@ -228,16 +233,6 @@ const AuthenticatedStockReportRoute =
     path: '/stock-report',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const AuthenticatedFeaturesRoute = AuthenticatedFeaturesRouteImport.update({
-  id: '/features',
-  path: '/features',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedFeatureRoleIdRoute = AuthenticatedFeatureRoleIdRouteImport.update({
-  id: '/feature/$role/$id',
-  path: '/feature/$role/$id',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
 const AuthenticatedStockReviewRoute =
   AuthenticatedStockReviewRouteImport.update({
     id: '/stock-review',
@@ -314,6 +309,12 @@ const AuthenticatedReachAreaRoute = AuthenticatedReachAreaRouteImport.update({
   path: '/reach/$area',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedFeatureRoleIdRoute =
+  AuthenticatedFeatureRoleIdRouteImport.update({
+    id: '/feature/$role/$id',
+    path: '/feature/$role/$id',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -329,6 +330,7 @@ export interface FileRoutesByFullPath {
   '/terms': typeof TermsRoute
   '/business-analytics': typeof AuthenticatedBusinessAnalyticsRoute
   '/directory-admin': typeof AuthenticatedDirectoryAdminRoute
+  '/features': typeof AuthenticatedFeaturesRoute
   '/my-health': typeof AuthenticatedMyHealthRoute
   '/my-medicines': typeof AuthenticatedMyMedicinesRoute
   '/my-shops': typeof AuthenticatedMyShopsRoute
@@ -347,8 +349,6 @@ export interface FileRoutesByFullPath {
   '/stock-moves': typeof AuthenticatedStockMovesRoute
   '/stock-records': typeof AuthenticatedStockRecordsRoute
   '/stock-report': typeof AuthenticatedStockReportRoute
-  '/features': typeof AuthenticatedFeaturesRoute
-  '/feature/$role/$id': typeof AuthenticatedFeatureRoleIdRoute
   '/stock-review': typeof AuthenticatedStockReviewRoute
   '/welcome': typeof AuthenticatedWelcomeRoute
   '/api/gemma-explain': typeof ApiGemmaExplainRoute
@@ -364,6 +364,7 @@ export interface FileRoutesByFullPath {
   '/demo/': typeof DemoIndexRoute
   '/stock/': typeof StockIndexRoute
   '/reach/$area': typeof AuthenticatedReachAreaRoute
+  '/feature/$role/$id': typeof AuthenticatedFeatureRoleIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -379,6 +380,7 @@ export interface FileRoutesByTo {
   '/terms': typeof TermsRoute
   '/business-analytics': typeof AuthenticatedBusinessAnalyticsRoute
   '/directory-admin': typeof AuthenticatedDirectoryAdminRoute
+  '/features': typeof AuthenticatedFeaturesRoute
   '/my-health': typeof AuthenticatedMyHealthRoute
   '/my-medicines': typeof AuthenticatedMyMedicinesRoute
   '/my-shops': typeof AuthenticatedMyShopsRoute
@@ -397,8 +399,6 @@ export interface FileRoutesByTo {
   '/stock-moves': typeof AuthenticatedStockMovesRoute
   '/stock-records': typeof AuthenticatedStockRecordsRoute
   '/stock-report': typeof AuthenticatedStockReportRoute
-  '/features': typeof AuthenticatedFeaturesRoute
-  '/feature/$role/$id': typeof AuthenticatedFeatureRoleIdRoute
   '/stock-review': typeof AuthenticatedStockReviewRoute
   '/welcome': typeof AuthenticatedWelcomeRoute
   '/api/gemma-explain': typeof ApiGemmaExplainRoute
@@ -414,6 +414,7 @@ export interface FileRoutesByTo {
   '/demo': typeof DemoIndexRoute
   '/stock': typeof StockIndexRoute
   '/reach/$area': typeof AuthenticatedReachAreaRoute
+  '/feature/$role/$id': typeof AuthenticatedFeatureRoleIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -431,6 +432,7 @@ export interface FileRoutesById {
   '/terms': typeof TermsRoute
   '/_authenticated/business-analytics': typeof AuthenticatedBusinessAnalyticsRoute
   '/_authenticated/directory-admin': typeof AuthenticatedDirectoryAdminRoute
+  '/_authenticated/features': typeof AuthenticatedFeaturesRoute
   '/_authenticated/my-health': typeof AuthenticatedMyHealthRoute
   '/_authenticated/my-medicines': typeof AuthenticatedMyMedicinesRoute
   '/_authenticated/my-shops': typeof AuthenticatedMyShopsRoute
@@ -449,8 +451,6 @@ export interface FileRoutesById {
   '/_authenticated/stock-moves': typeof AuthenticatedStockMovesRoute
   '/_authenticated/stock-records': typeof AuthenticatedStockRecordsRoute
   '/_authenticated/stock-report': typeof AuthenticatedStockReportRoute
-  '/_authenticated/features': typeof AuthenticatedFeaturesRoute
-  '/_authenticated/feature/$role/$id': typeof AuthenticatedFeatureRoleIdRoute
   '/_authenticated/stock-review': typeof AuthenticatedStockReviewRoute
   '/_authenticated/welcome': typeof AuthenticatedWelcomeRoute
   '/api/gemma-explain': typeof ApiGemmaExplainRoute
@@ -466,6 +466,7 @@ export interface FileRoutesById {
   '/demo/': typeof DemoIndexRoute
   '/stock/': typeof StockIndexRoute
   '/_authenticated/reach/$area': typeof AuthenticatedReachAreaRoute
+  '/_authenticated/feature/$role/$id': typeof AuthenticatedFeatureRoleIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -483,6 +484,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/business-analytics'
     | '/directory-admin'
+    | '/features'
     | '/my-health'
     | '/my-medicines'
     | '/my-shops'
@@ -501,8 +503,6 @@ export interface FileRouteTypes {
     | '/stock-moves'
     | '/stock-records'
     | '/stock-report'
-    | '/features'
-    | '/feature/$role/$id'
     | '/stock-review'
     | '/welcome'
     | '/api/gemma-explain'
@@ -518,6 +518,7 @@ export interface FileRouteTypes {
     | '/demo/'
     | '/stock/'
     | '/reach/$area'
+    | '/feature/$role/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -533,6 +534,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/business-analytics'
     | '/directory-admin'
+    | '/features'
     | '/my-health'
     | '/my-medicines'
     | '/my-shops'
@@ -551,8 +553,6 @@ export interface FileRouteTypes {
     | '/stock-moves'
     | '/stock-records'
     | '/stock-report'
-    | '/features'
-    | '/feature/$role/$id'
     | '/stock-review'
     | '/welcome'
     | '/api/gemma-explain'
@@ -568,6 +568,7 @@ export interface FileRouteTypes {
     | '/demo'
     | '/stock'
     | '/reach/$area'
+    | '/feature/$role/$id'
   id:
     | '__root__'
     | '/'
@@ -584,6 +585,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/_authenticated/business-analytics'
     | '/_authenticated/directory-admin'
+    | '/_authenticated/features'
     | '/_authenticated/my-health'
     | '/_authenticated/my-medicines'
     | '/_authenticated/my-shops'
@@ -602,8 +604,6 @@ export interface FileRouteTypes {
     | '/_authenticated/stock-moves'
     | '/_authenticated/stock-records'
     | '/_authenticated/stock-report'
-    | '/_authenticated/features'
-    | '/_authenticated/feature/$role/$id'
     | '/_authenticated/stock-review'
     | '/_authenticated/welcome'
     | '/api/gemma-explain'
@@ -619,6 +619,7 @@ export interface FileRouteTypes {
     | '/demo/'
     | '/stock/'
     | '/_authenticated/reach/$area'
+    | '/_authenticated/feature/$role/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -748,6 +749,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDirectoryAdminRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/features': {
+      id: '/_authenticated/features'
+      path: '/features'
+      fullPath: '/features'
+      preLoaderRoute: typeof AuthenticatedFeaturesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/my-health': {
       id: '/_authenticated/my-health'
       path: '/my-health'
@@ -874,20 +882,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedStockReportRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/features': {
-      id: '/_authenticated/features'
-      path: '/features'
-      fullPath: '/features'
-      preLoaderRoute: typeof AuthenticatedFeaturesRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/feature/$role/$id': {
-      id: '/_authenticated/feature/$role/$id'
-      path: '/feature/$role/$id'
-      fullPath: '/feature/$role/$id'
-      preLoaderRoute: typeof AuthenticatedFeatureRoleIdRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
     '/_authenticated/stock-review': {
       id: '/_authenticated/stock-review'
       path: '/stock-review'
@@ -993,12 +987,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedReachAreaRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/feature/$role/$id': {
+      id: '/_authenticated/feature/$role/$id'
+      path: '/feature/$role/$id'
+      fullPath: '/feature/$role/$id'
+      preLoaderRoute: typeof AuthenticatedFeatureRoleIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedBusinessAnalyticsRoute: typeof AuthenticatedBusinessAnalyticsRoute
   AuthenticatedDirectoryAdminRoute: typeof AuthenticatedDirectoryAdminRoute
+  AuthenticatedFeaturesRoute: typeof AuthenticatedFeaturesRoute
   AuthenticatedMyHealthRoute: typeof AuthenticatedMyHealthRoute
   AuthenticatedMyMedicinesRoute: typeof AuthenticatedMyMedicinesRoute
   AuthenticatedMyShopsRoute: typeof AuthenticatedMyShopsRoute
@@ -1017,16 +1019,16 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedStockMovesRoute: typeof AuthenticatedStockMovesRoute
   AuthenticatedStockRecordsRoute: typeof AuthenticatedStockRecordsRoute
   AuthenticatedStockReportRoute: typeof AuthenticatedStockReportRoute
-  AuthenticatedFeaturesRoute: typeof AuthenticatedFeaturesRoute
-  AuthenticatedFeatureRoleIdRoute: typeof AuthenticatedFeatureRoleIdRoute
   AuthenticatedStockReviewRoute: typeof AuthenticatedStockReviewRoute
   AuthenticatedWelcomeRoute: typeof AuthenticatedWelcomeRoute
   AuthenticatedReachAreaRoute: typeof AuthenticatedReachAreaRoute
+  AuthenticatedFeatureRoleIdRoute: typeof AuthenticatedFeatureRoleIdRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedBusinessAnalyticsRoute: AuthenticatedBusinessAnalyticsRoute,
   AuthenticatedDirectoryAdminRoute: AuthenticatedDirectoryAdminRoute,
+  AuthenticatedFeaturesRoute: AuthenticatedFeaturesRoute,
   AuthenticatedMyHealthRoute: AuthenticatedMyHealthRoute,
   AuthenticatedMyMedicinesRoute: AuthenticatedMyMedicinesRoute,
   AuthenticatedMyShopsRoute: AuthenticatedMyShopsRoute,
@@ -1045,11 +1047,10 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedStockMovesRoute: AuthenticatedStockMovesRoute,
   AuthenticatedStockRecordsRoute: AuthenticatedStockRecordsRoute,
   AuthenticatedStockReportRoute: AuthenticatedStockReportRoute,
-  AuthenticatedFeaturesRoute: AuthenticatedFeaturesRoute,
-  AuthenticatedFeatureRoleIdRoute: AuthenticatedFeatureRoleIdRoute,
   AuthenticatedStockReviewRoute: AuthenticatedStockReviewRoute,
   AuthenticatedWelcomeRoute: AuthenticatedWelcomeRoute,
   AuthenticatedReachAreaRoute: AuthenticatedReachAreaRoute,
+  AuthenticatedFeatureRoleIdRoute: AuthenticatedFeatureRoleIdRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
