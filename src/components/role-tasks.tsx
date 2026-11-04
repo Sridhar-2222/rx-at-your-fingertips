@@ -2,7 +2,6 @@ import { Link } from "@tanstack/react-router";
 import { ChevronRight } from "lucide-react";
 import { useLang } from "@/lib/i18n";
 import { homeUi, tasksFor } from "@/lib/role-home";
-import { ChemistMenus } from "@/components/chemist-menus";
 import { featuresFor, isFeatureRole } from "@/lib/features";
 
 /** Big, thumb-sized task tiles for one workspace kind (or "patient"). Renders nothing for unknown kinds. */
@@ -16,7 +15,6 @@ export function RoleTasks({
   const { t } = useLang();
   const tasks = tasksFor(kind);
   if (tasks.length === 0) return null;
-  if (kind === "chemist") return <ChemistMenus />;
   if (!isFeatureRole(kind)) return null;
   const pages = featuresFor(kind);
   return (

@@ -332,6 +332,44 @@ const CHEMIST: ReachArea[] = [
           "ప్రిస్క్రిప్షన్ ఉంచి ప్రతి వరుస నిర్ధారించండి",
         ),
       ),
+      go(
+        "/doctors",
+        p("Doctors & hospitals", "డాక్టర్లు & ఆసుపత్రులు"),
+        p("Refer patients by specialty and town", "స్పెషాలిటీ, పట్టణం వారీగా రోగులను రిఫర్ చేయండి"),
+      ),
+      soon(
+        p("Add new patient", "కొత్త రోగిని చేర్చండి"),
+        p("Register a walk-in patient with consent", "అనుమతితో వచ్చిన రోగిని నమోదు చేయండి"),
+      ),
+      soon(
+        p("Patient history", "రోగి చరిత్ర"),
+        p(
+          "Past purchases and prescriptions per patient",
+          "ప్రతి రోగి గత కొనుగోళ్లు, ప్రిస్క్రిప్షన్లు",
+        ),
+      ),
+      soon(
+        p("Medicine reminders", "మందుల గుర్తుచేతలు"),
+        p("Refill and dose reminders for patients", "రోగులకు రీఫిల్, మోతాదు గుర్తుచేతలు"),
+      ),
+      soon(
+        p("Patient follow-up", "రోగి ఫాలో-అప్"),
+        p("Follow up after a sale or prescription", "అమ్మకం లేదా ప్రిస్క్రిప్షన్ తర్వాత ఫాలో-అప్"),
+      ),
+      soon(
+        p("WhatsApp to patients", "రోగులకు వాట్సాప్"),
+        p(
+          "Consent-based messages via WhatsApp Cloud API",
+          "వాట్సాప్ క్లౌడ్ API ద్వారా అనుమతితో సందేశాలు",
+        ),
+      ),
+      soon(
+        p("Rx medicine matching", "ప్రిస్క్రిప్షన్ మందుల సరిపోలిక"),
+        p(
+          "Read medicine names and match with your stock",
+          "మందుల పేర్లు చదివి మీ స్టాక్‌తో సరిపోల్చండి",
+        ),
+      ),
     ],
   },
   {
@@ -353,6 +391,14 @@ const CHEMIST: ReachArea[] = [
         "/orders",
         p("Orders to distributors", "డిస్ట్రిబ్యూటర్లకు ఆర్డర్లు"),
         p("Order, distributor stock, invitations", "ఆర్డర్, డిస్ట్రిబ్యూటర్ స్టాక్, ఆహ్వానాలు"),
+      ),
+      soon(
+        p("Stockist directory", "స్టాకిస్టుల జాబితా"),
+        p("Find and search stockists and distributors", "స్టాకిస్టులు, డిస్ట్రిబ్యూటర్లను వెతకండి"),
+      ),
+      soon(
+        p("WhatsApp to stockists", "స్టాకిస్టులకు వాట్సాప్"),
+        p("Send orders and messages on WhatsApp", "వాట్సాప్‌లో ఆర్డర్లు, సందేశాలు పంపండి"),
       ),
     ],
   },
@@ -408,6 +454,14 @@ const CHEMIST: ReachArea[] = [
         p("GST sales invoice", "GST అమ్మకాల ఇన్వాయిస్"),
         p("Printed GST bill for customers", "కస్టమర్లకు ప్రింట్ చేసిన GST బిల్లు"),
       ),
+      soon(
+        p("Customer details", "కస్టమర్ వివరాలు"),
+        p("Name and phone on the bill", "బిల్లుపై పేరు, ఫోన్"),
+      ),
+      soon(
+        p("Print & share invoice", "ఇన్వాయిస్ ప్రింట్ & షేర్"),
+        p("Print the bill or send it on WhatsApp", "బిల్లు ప్రింట్ చేయండి లేదా వాట్సాప్‌లో పంపండి"),
+      ),
     ],
   },
   {
@@ -432,6 +486,14 @@ const CHEMIST: ReachArea[] = [
         "/orders",
         p("Distributor bills", "డిస్ట్రిబ్యూటర్ బిల్లులు"),
         p("Bills received against your orders", "మీ ఆర్డర్లకు అందిన బిల్లులు"),
+      ),
+      go(
+        "/orders",
+        p("Returns to distributor", "డిస్ట్రిబ్యూటర్‌కు రిటర్నులు"),
+        p(
+          "Send near-expiry or damaged stock back for credit",
+          "గడువు దగ్గర లేదా పాడైన స్టాక్‌ను క్రెడిట్ కోసం తిరిగి పంపండి",
+        ),
       ),
     ],
   },
@@ -480,6 +542,13 @@ const CHEMIST: ReachArea[] = [
         p("Learning videos", "నేర్చుకునే వీడియోలు"),
         p("Short how-to clips in Telugu and English", "తెలుగు, ఇంగ్లీష్‌లో చిన్న వీడియోలు"),
       ),
+      soon(
+        p("Business documents", "వ్యాపార పత్రాలు"),
+        p(
+          "Licences, GST and supplier papers in one place",
+          "లైసెన్సులు, GST, సరఫరాదారు పత్రాలు ఒకే చోట",
+        ),
+      ),
     ],
   },
   {
@@ -509,6 +578,18 @@ const CHEMIST: ReachArea[] = [
         "/stock-records",
         p("Expiry list", "గడువు జాబితా"),
         p("Expired and near-expiry stock", "గడువు ముగిసిన, దగ్గర పడిన స్టాక్"),
+      ),
+      soon(
+        p("Fast-moving medicines", "వేగంగా అమ్ముడయ్యే మందులు"),
+        p("Top sellers by quantity", "పరిమాణం వారీగా ఎక్కువ అమ్ముడయ్యేవి"),
+      ),
+      soon(
+        p("Profit & margin report", "లాభం & మార్జిన్ రిపోర్ట్"),
+        p("Margin per product and per month", "ఉత్పత్తి, నెల వారీ మార్జిన్"),
+      ),
+      soon(
+        p("Download reports", "రిపోర్టులు డౌన్‌లోడ్"),
+        p("Save reports as Excel or PDF", "రిపోర్టులను Excel లేదా PDFగా సేవ్ చేయండి"),
       ),
     ],
   },

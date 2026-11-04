@@ -1,7 +1,7 @@
 // One page per feature, for every role, so each part can be checked and noted on its own during the pilot.
 // A feature page shows one feature, opens its existing screen (or says it is not built yet),
 // lists what is still pending for that screen, and carries the owner's observation notes.
-import { CHEMIST_MENUS, SCREEN_NAME, type MenuKey, type MenuPath } from "./chemist-menus";
+import { reachAreasFor, type ReachPath } from "./reach-home";
 import { tasksFor, type HomeKind } from "./role-home";
 
 type T = { en: string; te: string };
@@ -14,13 +14,19 @@ export type Feature = {
   title: T;
   hint: T | null;
   /** Existing screen this feature opens, or null when it is not built yet. */
-  to: MenuPath | null;
-  /** Chemist submenu the feature belongs to, so "back" returns there. */
-  menu: MenuKey | null;
+  to: ReachPath | null;
+  /** Chemist Reach page (area id) the feature belongs to, so "back" returns there. */
+  menu: string | null;
   menuTitle: T | null;
 };
 
-export const FEATURE_ROLES: FeatureRole[] = ["chemist", "distributor", "hospital", "clinic", "patient"];
+export const FEATURE_ROLES: FeatureRole[] = [
+  "chemist",
+  "distributor",
+  "hospital",
+  "clinic",
+  "patient",
+];
 
 export const roleName: Record<FeatureRole, T> = {
   chemist: p("Chemist", "కెమిస్ట్"),
@@ -39,16 +45,41 @@ export function slug(text: string): string {
     .replace(/^-+|-+$/g, "");
 }
 
+/** Names of the existing screens, shown on a feature page so people know where it leads. */
+const SCREEN_NAME: Record<ReachPath, T> = {
+  "/special-drugs": p("Special-drug records", "ప్రత్యేక మందుల రికార్డులు"),
+  "/shop-stock": p("Product photos", "ఉత్పత్తి ఫోటోలు"),
+  "/stock-moves": p("Purchase & sales", "కొనుగోలు & అమ్మకాలు"),
+  "/stock-review": p("Stock review", "స్టాక్ సమీక్ష"),
+  "/purchase-invoice": p("Purchase invoice", "కొనుగోలు ఇన్వాయిస్"),
+  "/sales-bill": p("Handwritten sales bill", "చేతిరాత అమ్మకాల బిల్లు"),
+  "/stock-records": p("Stock records & expiry", "స్టాక్ రికార్డులు & గడువు"),
+  "/shortages": p("Shortage list", "కొరత జాబితా"),
+  "/orders": p("Orders & bills", "ఆర్డర్లు & బిల్లులు"),
+  "/stock-import": p("Upload stock file", "స్టాక్ ఫైల్ అప్‌లోడ్"),
+  "/my-health": p("My personal vault", "నా వ్యక్తిగత వాల్ట్"),
+  "/directory": p("Hospital list", "ఆసుపత్రుల జాబితా"),
+  "/doctors": p("Find a doctor", "డాక్టర్‌ను వెతకండి"),
+  "/learn": p("Learning videos", "నేర్చుకునే వీడియోలు"),
+  "/patient-orders": p("Patient pre-orders", "రోగుల ప్రీ-ఆర్డర్లు"),
+  "/rx-reading": p("Prescription reading", "ప్రిస్క్రిప్షన్ చదవడం"),
+  "/my-shops": p("My chemist shops", "నా మెడికల్ షాపులు"),
+  "/my-medicines": p("My medicines card", "నా మందుల కార్డు"),
+  "/stock-report": p("Date-range report", "తేదీల వారీ నివేదిక"),
+  "/business-analytics": p("Business analytics", "వ్యాపార విశ్లేషణ"),
+};
+
+/** Chemist features: one per item on the nine chemist Reach pages (src/lib/reach-home.ts). */
 function chemistFeatures(): Feature[] {
-  return CHEMIST_MENUS.flatMap((m) =>
-    m.items.map((i) => ({
+  return reachAreasFor("chemist").flatMap((a) =>
+    a.items.map((i) => ({
       role: "chemist" as const,
-      id: `${m.key}-${slug(i.title.en)}`,
+      id: chemistFeatureId(a.id, i.title.en),
       title: i.title,
-      hint: null,
-      to: i.to,
-      menu: m.key,
-      menuTitle: m.title,
+      hint: i.hint,
+      to: i.to ?? null,
+      menu: a.id,
+      menuTitle: a.title,
     })),
   );
 }
@@ -81,7 +112,10 @@ export function featuresFor(role: string | null | undefined): Feature[] {
   return isFeatureRole(role) ? ALL[role] : [];
 }
 
-export function findFeature(role: string | null | undefined, id: string | null | undefined): Feature | null {
+export function findFeature(
+  role: string | null | undefined,
+  id: string | null | undefined,
+): Feature | null {
   return featuresFor(role).find((f) => f.id === id) ?? null;
 }
 
@@ -96,12 +130,12 @@ export function featureFromPath(pathname: string): Feature | null {
   return m ? findFeature(m[1], m[2]) : null;
 }
 
-/** The chemist feature for one submenu item. */
-export function chemistFeatureId(menu: MenuKey, title: string): string {
-  return `${menu}-${slug(title)}`;
+/** The chemist feature for one Reach page item: "chemist-invoicing" + "GST sales invoice" -> "invoicing-gst-sales-invoice". */
+export function chemistFeatureId(areaId: string, title: string): string {
+  return `${areaId.replace(/^chemist-/, "")}-${slug(title)}`;
 }
 
-export function screenName(to: MenuPath): T {
+export function screenName(to: ReachPath): T {
   return SCREEN_NAME[to];
 }
 

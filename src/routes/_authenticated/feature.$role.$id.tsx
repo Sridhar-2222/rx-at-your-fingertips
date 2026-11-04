@@ -28,7 +28,7 @@ function FeaturePage() {
       <div className="mx-auto max-w-2xl space-y-5 px-4 py-6">
         <nav className="-ml-2 flex flex-wrap items-center gap-x-3 gap-y-1">
           {feature?.menu ? (
-            <Link to="/pharmacy" hash={feature.menu} className={navLink}>
+            <Link to="/reach/$area" params={{ area: feature.menu }} className={navLink}>
               <ArrowLeft aria-hidden className="h-5 w-5" />
               {t(featureUi.backMenu)}
             </Link>

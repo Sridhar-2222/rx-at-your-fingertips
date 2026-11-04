@@ -1,13 +1,16 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState, type FormEvent } from "react";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, ChevronRight } from "lucide-react";
 import { SiteShell } from "@/components/site-shell";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/lib/i18n";
 import { Loading, LoadFailed } from "@/components/net-status";
 import { RoleTasks } from "@/components/role-tasks";
 import { ReachGrid } from "@/components/reach-grid";
+import { MedicineSearch } from "@/components/medicine-search";
+import { LocalVideoPlayer } from "@/components/local-video-player";
+import { featureUi } from "@/lib/features";
 import { reachUi } from "@/lib/reach-home";
 import { homeTitle, homeUi } from "@/lib/role-home";
 import { chemistHomeUi } from "@/lib/chemist-home-sections";
@@ -86,8 +89,23 @@ function PharmacyPage() {
                 <p>{t(authUi.yourRole)}: <strong>{t(roleText(m.role))}</strong></p>
               </div>
               {m.businesses?.kind === "chemist" && <SpecialDrugReminder key={`${user.id}:${m.business_id}`} userId={user.id} businessId={m.business_id} />}
-              <ReachGrid kind={m.businesses?.kind} />
-              {m.businesses?.kind !== "clinic" && <AllTasks kind={m.businesses?.kind} />}
+              {m.businesses?.kind === "chemist" ? (
+                // Chemist home: the nine Reach buttons (brief's labels) first, then search; no second task grid.
+                <div className="space-y-5">
+                  <ReachGrid kind="chemist" />
+                  <MedicineSearch />
+                  <Link to="/features" className="flex min-h-12 items-center justify-between gap-2 rounded-xl border-2 border-border px-4 font-bold text-primary hover:border-primary">
+                    {t(featureUi.allLink)}
+                    <ChevronRight aria-hidden className="h-5 w-5 shrink-0" />
+                  </Link>
+                  <LocalVideoPlayer />
+                </div>
+              ) : (
+                <>
+                  <ReachGrid kind={m.businesses?.kind} />
+                  {m.businesses?.kind !== "clinic" && <AllTasks kind={m.businesses?.kind} />}
+                </>
+              )}
               <details className="group rounded-lg border p-3">
                 <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 text-lg font-bold [&::-webkit-details-marker]:hidden">
                   {t(chemistHomeUi.team)}
