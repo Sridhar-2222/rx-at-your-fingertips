@@ -1,8 +1,9 @@
 # Hostinger VPS deployment (aipharmacy.in)
 
 Status on 4 Nov 2026: **not deployed.** No Hostinger access was available to the build session.
-Everything below was rehearsed on a local throwaway copy (build → release switch → health check →
-automatic rollback → manual rollback); it has **not** run on the VPS yet.
+The scripts were rehearsed in the build session against a local throwaway folder with a simulated
+`systemctl restart` (first deploy, second deploy, a deploy whose server never starts → automatic rollback,
+manual rollback to a named release): all four behaved as expected. They have **not** run on the VPS yet.
 
 The app stays on the same Supabase project (`fsftbvchnifshndssowe`) and the same code as Lovable.
 Hostinger only runs the web server; no database or secret moves.
