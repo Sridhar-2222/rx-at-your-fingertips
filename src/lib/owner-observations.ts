@@ -7,9 +7,11 @@ const tasks = new Set([
   "/pharmacy", "/my-health", "/my-shops", "/my-medicines", "/shop-stock", "/purchase-invoice", "/sales-bill",
   "/stock-records", "/stock-review", "/stock-report", "/stock-moves", "/stock-import", "/shortages",
   "/orders", "/patient-orders", "/rx-reading", "/directory", "/directory-admin", "/doctors", "/learn", "/welcome",
-  "/stock", "/stock/checklist", "/stock/status", "/dashboards", "/demo",
+  "/stock", "/stock/checklist", "/stock/status", "/dashboards", "/demo", "/features",
 ]);
 const rolePaths = /^\/(?:demo|roles|dashboards)\/(?:chemist|distributor|patient|hospital|doctor)$/;
+/** One page per feature (see features.ts): each keeps its own notes. */
+const featurePaths = /^\/feature\/(?:chemist|distributor|hospital|clinic|patient)\/[a-z0-9-]+$/;
 /** Pathname only: query strings and fragments are never stored or exported. */
 export function observationPath(value: string): string {
   const path = value.split(/[?#]/, 1)[0] ?? "";
@@ -17,7 +19,7 @@ export function observationPath(value: string): string {
 }
 export function showsObservations(path: string): boolean {
   const clean = observationPath(path);
-  return tasks.has(clean) || rolePaths.test(clean);
+  return tasks.has(clean) || rolePaths.test(clean) || featurePaths.test(clean);
 }
 export function observationsKey(userId: string | null): string {
   return userId ? `rxf-observations:v1:account:${encodeURIComponent(userId)}` : "rxf-observations:v1:guest";

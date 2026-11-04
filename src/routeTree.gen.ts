@@ -40,6 +40,8 @@ import { Route as AuthenticatedStockImportRouteImport } from './routes/_authenti
 import { Route as AuthenticatedStockMovesRouteImport } from './routes/_authenticated/stock-moves'
 import { Route as AuthenticatedStockRecordsRouteImport } from './routes/_authenticated/stock-records'
 import { Route as AuthenticatedStockReportRouteImport } from './routes/_authenticated/stock-report'
+import { Route as AuthenticatedFeaturesRouteImport } from './routes/_authenticated/features'
+import { Route as AuthenticatedFeatureRoleIdRouteImport } from './routes/_authenticated/feature.$role.$id'
 import { Route as AuthenticatedStockReviewRouteImport } from './routes/_authenticated/stock-review'
 import { Route as AuthenticatedWelcomeRouteImport } from './routes/_authenticated/welcome'
 import { Route as ApiGemmaExplainRouteImport } from './routes/api/gemma-explain'
@@ -218,6 +220,16 @@ const AuthenticatedStockReportRoute =
     path: '/stock-report',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedFeaturesRoute = AuthenticatedFeaturesRouteImport.update({
+  id: '/features',
+  path: '/features',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedFeatureRoleIdRoute = AuthenticatedFeatureRoleIdRouteImport.update({
+  id: '/feature/$role/$id',
+  path: '/feature/$role/$id',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedStockReviewRoute =
   AuthenticatedStockReviewRouteImport.update({
     id: '/stock-review',
@@ -321,6 +333,8 @@ export interface FileRoutesByFullPath {
   '/stock-moves': typeof AuthenticatedStockMovesRoute
   '/stock-records': typeof AuthenticatedStockRecordsRoute
   '/stock-report': typeof AuthenticatedStockReportRoute
+  '/features': typeof AuthenticatedFeaturesRoute
+  '/feature/$role/$id': typeof AuthenticatedFeatureRoleIdRoute
   '/stock-review': typeof AuthenticatedStockReviewRoute
   '/welcome': typeof AuthenticatedWelcomeRoute
   '/api/gemma-explain': typeof ApiGemmaExplainRoute
@@ -367,6 +381,8 @@ export interface FileRoutesByTo {
   '/stock-moves': typeof AuthenticatedStockMovesRoute
   '/stock-records': typeof AuthenticatedStockRecordsRoute
   '/stock-report': typeof AuthenticatedStockReportRoute
+  '/features': typeof AuthenticatedFeaturesRoute
+  '/feature/$role/$id': typeof AuthenticatedFeatureRoleIdRoute
   '/stock-review': typeof AuthenticatedStockReviewRoute
   '/welcome': typeof AuthenticatedWelcomeRoute
   '/api/gemma-explain': typeof ApiGemmaExplainRoute
@@ -415,6 +431,8 @@ export interface FileRoutesById {
   '/_authenticated/stock-moves': typeof AuthenticatedStockMovesRoute
   '/_authenticated/stock-records': typeof AuthenticatedStockRecordsRoute
   '/_authenticated/stock-report': typeof AuthenticatedStockReportRoute
+  '/_authenticated/features': typeof AuthenticatedFeaturesRoute
+  '/_authenticated/feature/$role/$id': typeof AuthenticatedFeatureRoleIdRoute
   '/_authenticated/stock-review': typeof AuthenticatedStockReviewRoute
   '/_authenticated/welcome': typeof AuthenticatedWelcomeRoute
   '/api/gemma-explain': typeof ApiGemmaExplainRoute
@@ -463,6 +481,8 @@ export interface FileRouteTypes {
     | '/stock-moves'
     | '/stock-records'
     | '/stock-report'
+    | '/features'
+    | '/feature/$role/$id'
     | '/stock-review'
     | '/welcome'
     | '/api/gemma-explain'
@@ -509,6 +529,8 @@ export interface FileRouteTypes {
     | '/stock-moves'
     | '/stock-records'
     | '/stock-report'
+    | '/features'
+    | '/feature/$role/$id'
     | '/stock-review'
     | '/welcome'
     | '/api/gemma-explain'
@@ -556,6 +578,8 @@ export interface FileRouteTypes {
     | '/_authenticated/stock-moves'
     | '/_authenticated/stock-records'
     | '/_authenticated/stock-report'
+    | '/_authenticated/features'
+    | '/_authenticated/feature/$role/$id'
     | '/_authenticated/stock-review'
     | '/_authenticated/welcome'
     | '/api/gemma-explain'
@@ -818,6 +842,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedStockReportRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/features': {
+      id: '/_authenticated/features'
+      path: '/features'
+      fullPath: '/features'
+      preLoaderRoute: typeof AuthenticatedFeaturesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/feature/$role/$id': {
+      id: '/_authenticated/feature/$role/$id'
+      path: '/feature/$role/$id'
+      fullPath: '/feature/$role/$id'
+      preLoaderRoute: typeof AuthenticatedFeatureRoleIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/stock-review': {
       id: '/_authenticated/stock-review'
       path: '/stock-review'
@@ -939,6 +977,8 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedStockMovesRoute: typeof AuthenticatedStockMovesRoute
   AuthenticatedStockRecordsRoute: typeof AuthenticatedStockRecordsRoute
   AuthenticatedStockReportRoute: typeof AuthenticatedStockReportRoute
+  AuthenticatedFeaturesRoute: typeof AuthenticatedFeaturesRoute
+  AuthenticatedFeatureRoleIdRoute: typeof AuthenticatedFeatureRoleIdRoute
   AuthenticatedStockReviewRoute: typeof AuthenticatedStockReviewRoute
   AuthenticatedWelcomeRoute: typeof AuthenticatedWelcomeRoute
 }
@@ -963,6 +1003,8 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedStockMovesRoute: AuthenticatedStockMovesRoute,
   AuthenticatedStockRecordsRoute: AuthenticatedStockRecordsRoute,
   AuthenticatedStockReportRoute: AuthenticatedStockReportRoute,
+  AuthenticatedFeaturesRoute: AuthenticatedFeaturesRoute,
+  AuthenticatedFeatureRoleIdRoute: AuthenticatedFeatureRoleIdRoute,
   AuthenticatedStockReviewRoute: AuthenticatedStockReviewRoute,
   AuthenticatedWelcomeRoute: AuthenticatedWelcomeRoute,
 }

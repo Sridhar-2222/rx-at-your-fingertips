@@ -16,6 +16,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { useLang } from "@/lib/i18n";
+import { chemistFeatureId, featureUi } from "@/lib/features";
 import { MedicineSearch } from "@/components/medicine-search";
 import { LocalVideoPlayer } from "@/components/local-video-player";
 import {
@@ -83,6 +84,13 @@ function Dashboard() {
           })}
         </ul>
       </nav>
+      <Link
+        to="/features"
+        className="flex min-h-12 items-center justify-between gap-2 rounded-xl border-2 border-border px-4 font-bold text-primary hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        {t(featureUi.allLink)}
+        <ChevronRight aria-hidden className="h-5 w-5 shrink-0" />
+      </Link>
       <LocalVideoPlayer />
     </div>
   );
@@ -125,32 +133,25 @@ function SubMenu({ menu }: { menu: ChemistMenu }) {
       <ul className="grid gap-2 sm:grid-cols-2">
         {menu.items.map((item) => (
           <li key={item.title.en}>
-            {item.to ? (
-              <Link
-                to={item.to}
-                className="flex min-h-16 items-center gap-3 rounded-xl border-2 border-primary/30 bg-background p-3 hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                <span className="min-w-0 flex-1">
-                  <span className="block text-lg font-bold leading-snug text-primary">{t(item.title)}</span>
-                  <span className="block text-sm leading-snug text-muted-foreground">
-                    {t(menuUi.opens)}: {t(SCREEN_NAME[item.to])}
-                  </span>
+            <Link
+              to="/feature/$role/$id"
+              params={{ role: "chemist", id: chemistFeatureId(menu.key, item.title.en) }}
+              className={
+                item.to
+                  ? "flex min-h-16 items-center gap-3 rounded-xl border-2 border-primary/30 bg-background p-3 hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  : "flex min-h-16 items-center gap-3 rounded-xl border-2 border-dashed border-border bg-muted/40 p-3 hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              }
+            >
+              <span className="min-w-0 flex-1">
+                <span className={item.to ? "block text-lg font-bold leading-snug text-primary" : "block text-lg font-bold leading-snug text-muted-foreground"}>
+                  {t(item.title)}
                 </span>
-                <ChevronRight aria-hidden className="h-5 w-5 shrink-0 text-primary" />
-              </Link>
-            ) : (
-              <div
-                aria-disabled="true"
-                className="flex min-h-16 items-center gap-3 rounded-xl border-2 border-dashed border-border bg-muted/40 p-3"
-              >
-                <span className="min-w-0 flex-1">
-                  <span className="block text-lg font-bold leading-snug text-muted-foreground">{t(item.title)}</span>
-                  <span className="block text-sm font-semibold leading-snug text-muted-foreground">
-                    {t(menuUi.notBuilt)}
-                  </span>
+                <span className="block text-sm leading-snug text-muted-foreground">
+                  {item.to ? `${t(menuUi.opens)}: ${t(SCREEN_NAME[item.to])}` : t(menuUi.notBuilt)}
                 </span>
-              </div>
-            )}
+              </span>
+              <ChevronRight aria-hidden className="h-5 w-5 shrink-0 text-primary" />
+            </Link>
           </li>
         ))}
       </ul>
