@@ -25,9 +25,9 @@ echo "==> Install, test, type check, build (Node server)"
 bun install --frozen-lockfile
 bun run test
 bun run typecheck
+printf '%s' "$STAMP" > public/release.txt   # built in, served at /release.txt: identifies this release
 NITRO_PRESET=node-server bun run build
 test -f .output/server/index.mjs
-printf '%s' "$STAMP" > .output/public/release.txt   # served at /release.txt; identifies this release
 
 echo "==> Switching current -> $NEW"
 ln -sfn "$NEW" "$APP/current.tmp" && mv -Tf "$APP/current.tmp" "$APP/current"
