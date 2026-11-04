@@ -117,3 +117,4 @@ Production migrations: all applied as of 30 Oct (owner-approved). New ones go in
 - [ ] Share into the app (3 Nov): Android Share menu → Rx Fingertip → /share-receive → vault or purchase/sales capture. Written on GitHub; needs type/build check in Lovable and a real-phone test (installed app).
 
 - [x] Gemma reader: log Google error reasons; diagnose 502 (no publish)
+- [x] Gemma reader: 90 s wait + one retry on 500/503/timeout (no publish)

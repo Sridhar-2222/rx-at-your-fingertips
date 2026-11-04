@@ -5,7 +5,18 @@ import type { ExplainInput } from "@/lib/date-report";
 import { validRange } from "@/lib/iso-date";
 
 export const GEMMA_MODEL = "gemma-4-31b-it";
-export const GEMMA_TIMEOUT_MS = 45_000;
+/** Longest wait for one Google attempt. */
+export const GEMMA_TIMEOUT_MS = 90_000;
+/** Whole server request budget (both attempts + pause), kept under the ~100 s edge proxy request limit. */
+export const GEMMA_TOTAL_BUDGET_MS = 98_000;
+/** Pause before the single retry. */
+export const GEMMA_RETRY_PAUSE_MS = 2_000;
+/** A retry is only started if at least this much of the budget is left. */
+export const GEMMA_MIN_RETRY_MS = 15_000;
+/** Retry exactly once, only for Google 500/503 or a timed-out first attempt; never 400/401/403/429. */
+export function gemmaShouldRetry(attempt: number, outcome: number | "timeout"): boolean {
+  return attempt === 1 && (outcome === 500 || outcome === 503 || outcome === "timeout");
+}
 export const MAX_READ_PHOTOS = 10;
 export const MAX_PRODUCT_PHOTOS = 2;
 export const MAX_PHOTO_BYTES = 4 * 1024 * 1024; // inline image limit; larger is rejected, never cut down

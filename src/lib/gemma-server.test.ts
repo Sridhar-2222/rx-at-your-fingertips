@@ -81,3 +81,41 @@ test("Google quota failure never retries through legacy OCR or another provider"
   await expect(callGemma([{ text: "x" }], 800)).rejects.toMatchObject({ code: "quota" });
   expect(calls).toEqual(["https://generativelanguage.googleapis.com/v1beta/models/gemma-4-31b-it:generateContent"]);
 });
+
+import { gemmaTiming } from "./gemma.server";
+import { GEMMA_TIMEOUT_MS, GEMMA_TOTAL_BUDGET_MS, gemmaShouldRetry } from "./gemma-core";
+const OK = () => new Response(JSON.stringify({ candidates: [{ finishReason: "STOP", content: { parts: [{ text: "OK" }] } }] }));
+test("timeout is 90 s per attempt and the whole budget stays under 100 s", () => {
+  expect(GEMMA_TIMEOUT_MS).toBe(90_000);
+  expect(GEMMA_TOTAL_BUDGET_MS).toBeLessThan(100_000);
+});
+test("retries exactly once after Google 500, then succeeds", async () => {
+  process.env["GEMINI_API_KEY"] = "test-google-key"; gemmaTiming.pauseMs = 1;
+  let n = 0;
+  globalThis.fetch = (async () => (++n === 1 ? new Response(JSON.stringify({ error: { status: "INTERNAL" } }), { status: 500 }) : OK())) as unknown as typeof fetch;
+  expect(await callGemma([{ text: "x" }], 50)).toBe("OK");
+  expect(n).toBe(2);
+});
+test("two 500s: only one retry, then provider_error", async () => {
+  process.env["GEMINI_API_KEY"] = "test-google-key"; gemmaTiming.pauseMs = 1;
+  let n = 0;
+  globalThis.fetch = (async () => { n++; return new Response("{}", { status: 500 }); }) as unknown as typeof fetch;
+  await expect(callGemma([{ text: "x" }], 50)).rejects.toMatchObject({ code: "provider_error" });
+  expect(n).toBe(2);
+});
+for (const status of [400, 401, 403, 429]) test(`no retry on ${status}`, async () => {
+  process.env["GEMINI_API_KEY"] = "test-google-key"; gemmaTiming.pauseMs = 1;
+  let n = 0;
+  globalThis.fetch = (async () => { n++; return new Response("{}", { status }); }) as unknown as typeof fetch;
+  await expect(callGemma([{ text: "x" }], 50)).rejects.toBeDefined();
+  expect(n).toBe(1);
+});
+test("400 API_KEY_INVALID maps to not_configured", async () => {
+  process.env["GEMINI_API_KEY"] = "test-google-key";
+  globalThis.fetch = (async () => new Response(JSON.stringify({ error: { status: "INVALID_ARGUMENT", details: [{ reason: "API_KEY_INVALID" }] } }), { status: 400 })) as unknown as typeof fetch;
+  await expect(callGemma([{ text: "x" }], 50)).rejects.toMatchObject({ code: "not_configured" });
+});
+test("retry rule: 500/503/timeout on first attempt only", () => {
+  expect(gemmaShouldRetry(1, 500)).toBe(true); expect(gemmaShouldRetry(1, 503)).toBe(true); expect(gemmaShouldRetry(1, "timeout")).toBe(true);
+  expect(gemmaShouldRetry(2, 500)).toBe(false); expect(gemmaShouldRetry(1, 429)).toBe(false); expect(gemmaShouldRetry(1, 400)).toBe(false);
+});
