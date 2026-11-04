@@ -3,7 +3,7 @@
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 import { resolveReaderAuthConfig } from '@/lib/automatic-photo-reading';
-import { extractGemmaText, GEMMA_MODEL, GEMMA_TIMEOUT_MS, GemmaError, gemmaStatus } from "@/lib/gemma-core";
+import { extractGemmaText, GEMMA_MIN_RETRY_MS, GEMMA_MODEL, GEMMA_RETRY_PAUSE_MS, GEMMA_TIMEOUT_MS, GEMMA_TOTAL_BUDGET_MS, GemmaError, gemmaShouldRetry, gemmaStatus } from "@/lib/gemma-core";
 
 export function gemmaKey(): string | null {
   return process.env["GEMMA_API_KEY"] || process.env["GEMINI_API_KEY"] || null;
@@ -56,12 +56,12 @@ export async function callGemma(parts: GemmaPart[], maxOutputTokens: number, max
   if (!res) throw new GemmaError("provider_error");
   const raw = await res.text();
   if (raw.length > 400_000) { console.error("[gemma] unusable answer: truncated (too large)"); throw new GemmaError("truncated"); }
-  let body: unknown;
-  try { body = JSON.parse(raw); } catch { console.error("[gemma] unusable answer: bad_response (not JSON)"); throw new GemmaError("bad_response"); }
+  let parsed: unknown;
+  try { parsed = JSON.parse(raw); } catch { console.error("[gemma] unusable answer: bad_response (not JSON)"); throw new GemmaError("bad_response"); }
   try {
-    return extractGemmaText(body, maxChars);
+    return extractGemmaText(parsed, maxChars);
   } catch (e) {
-    const b = body as { candidates?: { finishReason?: string }[]; promptFeedback?: { blockReason?: string } };
+    const b = parsed as { candidates?: { finishReason?: string }[]; promptFeedback?: { blockReason?: string } };
     console.error("[gemma] unusable answer:", e instanceof GemmaError ? e.code : "error",
       "finishReason", b?.candidates?.[0]?.finishReason ?? "none", "blockReason", b?.promptFeedback?.blockReason ?? "none");
     throw e;
