@@ -9,7 +9,8 @@ type T = { en: string; te: string };
 const p = (en: string, te: string): T => ({ en, te });
 
 /** Screens a Reach item may open: the existing task screens plus the analytics page. */
-export type ReachPath = TaskPath | "/business-analytics" | "/stock-report" | "/announcements";
+export type ReachPath =
+  TaskPath | "/business-analytics" | "/stock-report" | "/announcements" | "/stock-book";
 
 export type ReachIcon =
   | "users"
@@ -424,6 +425,14 @@ const CHEMIST: ReachArea[] = [
     ),
     items: [
       go(
+        "/stock-book",
+        p("Daily stock book", "రోజువారీ స్టాక్ పుస్తకం"),
+        p(
+          "Opening + purchases − sales = closing stock",
+          "ప్రారంభ + కొనుగోళ్లు − అమ్మకాలు = ముగింపు స్టాక్",
+        ),
+      ),
+      go(
         "/shop-stock",
         p("Product photos", "ఉత్పత్తి ఫోటోలు"),
         p(
@@ -572,6 +581,14 @@ const CHEMIST: ReachArea[] = [
       "ఏది తెప్పించాలి, ఏది గడువు దగ్గర, తేదీల వారీ మొత్తాలు.",
     ),
     items: [
+      go(
+        "/stock-book",
+        p("Daily stock book", "రోజువారీ స్టాక్ పుస్తకం"),
+        p(
+          "Opening + purchases − sales = closing stock",
+          "ప్రారంభ + కొనుగోళ్లు − అమ్మకాలు = ముగింపు స్టాక్",
+        ),
+      ),
       go(
         "/stock-review",
         p("Stock review", "స్టాక్ సమీక్ష"),

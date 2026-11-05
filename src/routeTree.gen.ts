@@ -39,6 +39,7 @@ import { Route as AuthenticatedShopPosterRouteImport } from './routes/_authentic
 import { Route as AuthenticatedShopStockRouteImport } from './routes/_authenticated/shop-stock'
 import { Route as AuthenticatedShortagesRouteImport } from './routes/_authenticated/shortages'
 import { Route as AuthenticatedSpecialDrugsRouteImport } from './routes/_authenticated/special-drugs'
+import { Route as AuthenticatedStockBookRouteImport } from './routes/_authenticated/stock-book'
 import { Route as AuthenticatedStockImportRouteImport } from './routes/_authenticated/stock-import'
 import { Route as AuthenticatedStockMovesRouteImport } from './routes/_authenticated/stock-moves'
 import { Route as AuthenticatedStockRecordsRouteImport } from './routes/_authenticated/stock-records'
@@ -217,6 +218,11 @@ const AuthenticatedSpecialDrugsRoute =
     path: '/special-drugs',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedStockBookRoute = AuthenticatedStockBookRouteImport.update({
+  id: '/stock-book',
+  path: '/stock-book',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedStockImportRoute =
   AuthenticatedStockImportRouteImport.update({
     id: '/stock-import',
@@ -353,6 +359,7 @@ export interface FileRoutesByFullPath {
   '/shop-stock': typeof AuthenticatedShopStockRoute
   '/shortages': typeof AuthenticatedShortagesRoute
   '/special-drugs': typeof AuthenticatedSpecialDrugsRoute
+  '/stock-book': typeof AuthenticatedStockBookRoute
   '/stock-import': typeof AuthenticatedStockImportRoute
   '/stock-moves': typeof AuthenticatedStockMovesRoute
   '/stock-records': typeof AuthenticatedStockRecordsRoute
@@ -404,6 +411,7 @@ export interface FileRoutesByTo {
   '/shop-stock': typeof AuthenticatedShopStockRoute
   '/shortages': typeof AuthenticatedShortagesRoute
   '/special-drugs': typeof AuthenticatedSpecialDrugsRoute
+  '/stock-book': typeof AuthenticatedStockBookRoute
   '/stock-import': typeof AuthenticatedStockImportRoute
   '/stock-moves': typeof AuthenticatedStockMovesRoute
   '/stock-records': typeof AuthenticatedStockRecordsRoute
@@ -457,6 +465,7 @@ export interface FileRoutesById {
   '/_authenticated/shop-stock': typeof AuthenticatedShopStockRoute
   '/_authenticated/shortages': typeof AuthenticatedShortagesRoute
   '/_authenticated/special-drugs': typeof AuthenticatedSpecialDrugsRoute
+  '/_authenticated/stock-book': typeof AuthenticatedStockBookRoute
   '/_authenticated/stock-import': typeof AuthenticatedStockImportRoute
   '/_authenticated/stock-moves': typeof AuthenticatedStockMovesRoute
   '/_authenticated/stock-records': typeof AuthenticatedStockRecordsRoute
@@ -510,6 +519,7 @@ export interface FileRouteTypes {
     | '/shop-stock'
     | '/shortages'
     | '/special-drugs'
+    | '/stock-book'
     | '/stock-import'
     | '/stock-moves'
     | '/stock-records'
@@ -561,6 +571,7 @@ export interface FileRouteTypes {
     | '/shop-stock'
     | '/shortages'
     | '/special-drugs'
+    | '/stock-book'
     | '/stock-import'
     | '/stock-moves'
     | '/stock-records'
@@ -613,6 +624,7 @@ export interface FileRouteTypes {
     | '/_authenticated/shop-stock'
     | '/_authenticated/shortages'
     | '/_authenticated/special-drugs'
+    | '/_authenticated/stock-book'
     | '/_authenticated/stock-import'
     | '/_authenticated/stock-moves'
     | '/_authenticated/stock-records'
@@ -874,6 +886,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedSpecialDrugsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/stock-book': {
+      id: '/_authenticated/stock-book'
+      path: '/stock-book'
+      fullPath: '/stock-book'
+      preLoaderRoute: typeof AuthenticatedStockBookRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/stock-import': {
       id: '/_authenticated/stock-import'
       path: '/stock-import'
@@ -1036,6 +1055,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedShopStockRoute: typeof AuthenticatedShopStockRoute
   AuthenticatedShortagesRoute: typeof AuthenticatedShortagesRoute
   AuthenticatedSpecialDrugsRoute: typeof AuthenticatedSpecialDrugsRoute
+  AuthenticatedStockBookRoute: typeof AuthenticatedStockBookRoute
   AuthenticatedStockImportRoute: typeof AuthenticatedStockImportRoute
   AuthenticatedStockMovesRoute: typeof AuthenticatedStockMovesRoute
   AuthenticatedStockRecordsRoute: typeof AuthenticatedStockRecordsRoute
@@ -1065,6 +1085,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedShopStockRoute: AuthenticatedShopStockRoute,
   AuthenticatedShortagesRoute: AuthenticatedShortagesRoute,
   AuthenticatedSpecialDrugsRoute: AuthenticatedSpecialDrugsRoute,
+  AuthenticatedStockBookRoute: AuthenticatedStockBookRoute,
   AuthenticatedStockImportRoute: AuthenticatedStockImportRoute,
   AuthenticatedStockMovesRoute: AuthenticatedStockMovesRoute,
   AuthenticatedStockRecordsRoute: AuthenticatedStockRecordsRoute,
