@@ -29,7 +29,8 @@ run() { # mode label, expected error text
   fresh; before="$(state)"
   case "$1" in
     f)  out=$(PGOPTIONS='-c client_min_messages=warning' psql "$T" -qAt -f "$root/supabase/tests/live-dry-run.sql" 2>&1 || true);;
-    c)  out=$(PGOPTIONS='-c client_min_messages=warning' psql "$T" -qAt -c "$(cat "$root/supabase/tests/live-dry-run.sql")" 2>&1 || true);;
+    # One batch via stdin: the file is a single DO statement, and Linux caps one command-line argument at 128 KB.
+    c)  out=$(PGOPTIONS='-c client_min_messages=warning' psql "$T" -qAt < "$root/supabase/tests/live-dry-run.sql" 2>&1 || true);;
     1f) out=$(PGOPTIONS='-c client_min_messages=warning' psql "$T" -qAt -1 -f "$root/supabase/tests/live-dry-run.sql" 2>&1 || true);;
     boom) out=$(PGOPTIONS='-c client_min_messages=warning' psql "$T" -qAt -f "$tmp/broken.sql" 2>&1 || true);;
   esac

@@ -7,3 +7,10 @@
  * Set to true at launch to bring back the QR image, the printable poster and the QR wording.
  */
 export const QR_JOIN_ENABLED: boolean = false;
+
+/**
+ * WhatsApp number of the Fingertip bot (digits only, with country code) used by "Link my WhatsApp".
+ * Now: the Meta TEST number from the owner's setup (Phone Number ID 1242742535598163), which only reaches
+ * allow-listed recipients. At launch: change to the verified business number.
+ */
+export const WHATSAPP_BOT_NUMBER: string = "15551455973";

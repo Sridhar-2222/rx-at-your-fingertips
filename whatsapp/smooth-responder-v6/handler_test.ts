@@ -1,0 +1,203 @@
+import { assertEquals } from "jsr:@std/assert@1";
+import { handle, sha256Hex, type Deps } from "./handler.ts";
+import { hmacHex, type BotStore } from "./bot.ts";
+
+function fake() {
+  const queue = new Map<number, { key: string; payload: unknown; status: string; attempts: number }>();
+  const events = new Map<string, boolean>(); const contacts = new Map<string, { opted_in: boolean; lang: "te" | "en" }>();
+  const out: { to: string; status: string; reply_to: string }[] = []; const inbox = new Set<string>(); const logs: string[] = [];
+  const bg: Promise<unknown>[] = []; let seq = 0;
+  const store: BotStore = {
+    async claimEvent(id) { if (events.get(id)) return false; events.set(id, false); return true; },
+    async finishEvent(id, _i, e) { events.set(id, !e); },
+    async getContact(n) { return contacts.get(n) ?? null; },
+    async upsertContact(n, c) { contacts.set(n, { opted_in: true, lang: "te", ...contacts.get(n), ...c }); },
+    async recordOutbound(o) { out.push(o); },
+    async applyStatus() {},
+  };
+  const deps: Deps = {
+    store, background: (p) => bg.push(p), log: (e) => logs.push(e),
+    async enqueue(key, payload) { for (const r of queue.values()) if (r.key === key) return "duplicate"; queue.set(++seq, { key, payload, status: "pending", attempts: 0 }); return { id: seq }; },
+    async claim(id) { const r = queue.get(id); if (!r || r.status !== "pending") return null; r.status = "processing"; return { id, payload: r.payload, attempts: r.attempts }; },
+    async pending() { return [...queue].filter(([, r]) => r.status === "pending").map(([i]) => i); },
+    async finish(id) { queue.get(id)!.status = "done"; },
+    async fail(id, a) { const r = queue.get(id)!; r.status = "pending"; r.attempts = a; },
+    async archive(p) { for (const e of (p as any).entry) for (const c of e.changes) for (const m of c.value.messages ?? []) inbox.add(m.id); },
+  };
+  return { deps, queue, out, contacts, inbox, logs, settle: () => Promise.all(bg) };
+}
+const SECRET = "test-app-secret";
+const envOf = (o: Record<string, string>) => (k: string) => o[k];
+const ENV = envOf({ WHATSAPP_APP_SECRET: SECRET, WHATSAPP_VERIFY_TOKEN: "vt" });
+const body = (id: string, text: string) => JSON.stringify({ entry: [{ changes: [{ value: { metadata: { phone_number_id: "1" }, messages: [{ id, from: "919000000001", type: "text", text: { body: text }, timestamp: "1792234791" }] } }] }] });
+async function post(f: ReturnType<typeof fake>, raw: string, env = ENV, sig?: string | null) {
+  const h: Record<string, string> = {};
+  const s = sig === undefined ? "sha256=" + (await hmacHex(SECRET, raw)) : sig;
+  if (s) h["x-hub-signature-256"] = s;
+  const r = await handle(new Request("https://x/functions/v1/smooth-responder", { method: "POST", body: raw, headers: h }), f.deps, env);
+  await f.settle(); return r.status;
+}
+
+Deno.test("GET challenge: right token echoes, wrong or missing token 403", async () => {
+  const f = fake();
+  const g = (t: string, env = ENV) => handle(new Request(`https://x/?hub.mode=subscribe&hub.verify_token=${t}&hub.challenge=987`), f.deps, env);
+  const ok = await g("vt"); assertEquals([ok.status, await ok.text()], [200, "987"]);
+  assertEquals((await g("nope")).status, 403);
+  assertEquals((await g("vt", envOf({}))).status, 403);
+});
+
+Deno.test("missing app secret rejects POST (fail-closed)", async () => {
+  const f = fake();
+  assertEquals(await post(f, body("m1", "hi"), envOf({ WHATSAPP_VERIFY_TOKEN: "vt" })), 503);
+  assertEquals(f.queue.size, 0);
+});
+
+Deno.test("unsigned and wrongly signed POSTs rejected, nothing stored", async () => {
+  const f = fake();
+  assertEquals(await post(f, body("m1", "hi"), ENV, null), 401);
+  assertEquals(await post(f, body("m1", "hi"), ENV, "sha256=" + (await hmacHex("other", body("m1", "hi")))), 401);
+  assertEquals(await post(f, body("m1", "hi"), ENV, "sha256=" + (await hmacHex(SECRET, body("m1", "hi") + " "))), 401);
+  assertEquals(f.queue.size, 0);
+});
+
+Deno.test("valid hi: ACK, queued, archived, Telugu menu recorded as dry run (no live send)", async () => {
+  const f = fake();
+  assertEquals(await post(f, body("m1", "hi")), 200);
+  assertEquals(f.queue.get(1)!.status, "done");
+  assertEquals(f.inbox.has("m1"), true);
+  assertEquals(f.out.length, 1); assertEquals(f.out[0].status, "dry_run");
+});
+
+Deno.test("duplicate webhook delivery processed once", async () => {
+  const f = fake(); const raw = body("m1", "hi");
+  await post(f, raw); assertEquals(await post(f, raw), 200);
+  assertEquals(f.queue.size, 1); assertEquals(f.out.length, 1);
+  assertEquals(f.logs.includes("duplicate_delivery"), true);
+  // same message id in a different envelope still replies once
+  await post(f, body("m1", "hi ")); assertEquals(f.out.length, 1);
+});
+
+Deno.test("STOP opts out; later messages get no reply; START opts back in", async () => {
+  const f = fake();
+  await post(f, body("m1", "STOP")); assertEquals(f.contacts.get("919000000001")!.opted_in, false); assertEquals(f.out.length, 1);
+  await post(f, body("m2", "hi")); assertEquals(f.out.length, 1);
+  await post(f, body("m3", "START")); assertEquals(f.contacts.get("919000000001")!.opted_in, true); assertEquals(f.out.length, 2);
+});
+
+Deno.test("live send stays off even with WA_LIVE_SEND unless recipient is allow-listed", async () => {
+  const f = fake(); let called = 0; const orig = globalThis.fetch;
+  globalThis.fetch = (() => { called++; return Promise.resolve(new Response('{"messages":[{"id":"x"}]}')); }) as typeof fetch;
+  try {
+    await post(f, body("m1", "hi"), envOf({ WHATSAPP_APP_SECRET: SECRET, WA_LIVE_SEND: "true", WHATSAPP_ACCESS_TOKEN: "t" }));
+    assertEquals(called, 0); assertEquals(f.out[0].status, "dry_run");
+  } finally { globalThis.fetch = orig; }
+});
+
+Deno.test("processing failure keeps row pending for retry; logs contain no phone or text", async () => {
+  const f = fake(); f.deps.archive = () => Promise.reject(new Error("db down"));
+  assertEquals(await post(f, body("m1", "hi")), 200);
+  assertEquals(f.queue.get(1)!.status, "pending"); assertEquals(f.queue.get(1)!.attempts, 1);
+  assertEquals(f.logs.join(" ").includes("919000000001"), false);
+});
+
+Deno.test("event key is body hash", async () => { assertEquals((await sha256Hex("a")).length, 64); });
+
+// Issue #9 cases: malformed headers, tampered bodies and exact raw-body handling.
+async function postBytes(f: ReturnType<typeof fake>, raw: Uint8Array<ArrayBuffer>, sig: string) {
+  const r = await handle(new Request("https://x/functions/v1/smooth-responder", { method: "POST", body: raw, headers: { "x-hub-signature-256": sig } }), f.deps, ENV);
+  await f.settle(); return r.status;
+}
+
+Deno.test("malformed signature headers rejected, nothing stored", async () => {
+  const f = fake(); const raw = body("m1", "hi"); const good = await hmacHex(SECRET, raw);
+  for (const s of ["sha256=", "sha256=xyz", "sha1=" + good, good, "sha256=" + good.slice(0, 63), "sha256=" + good + "00", "sha256=" + good.replace(/[0-9a-f]/, "g"), "SHA256=" + good]) {
+    assertEquals(await post(f, raw, ENV, s), 401, s);
+  }
+  assertEquals(f.queue.size, 0); assertEquals(f.out.length, 0);
+});
+
+Deno.test("uppercase hex of the correct signature is accepted", async () => {
+  const f = fake(); const raw = body("m1", "hi");
+  assertEquals(await post(f, raw, ENV, "sha256=" + (await hmacHex(SECRET, raw)).toUpperCase()), 200);
+});
+
+Deno.test("tampered body rejected: signature of the original does not cover a changed body", async () => {
+  const f = fake(); const raw = body("m1", "hi"); const sig = "sha256=" + (await hmacHex(SECRET, raw));
+  assertEquals(await post(f, raw.replace("919000000001", "919000000002"), ENV, sig), 401);
+  assertEquals(await post(f, JSON.stringify(JSON.parse(raw), null, 1), ENV, sig), 401); // same JSON, different bytes
+  assertEquals(f.queue.size, 0);
+});
+
+Deno.test("raw-body exactness: Telugu text signed as UTF-8 bytes is accepted and stored once", async () => {
+  const f = fake(); const raw = body("m1", "నమస్కారం");
+  const bytes = new TextEncoder().encode(raw);
+  assertEquals(await postBytes(f, bytes, "sha256=" + (await hmacHex(SECRET, bytes))), 200);
+  assertEquals(f.queue.size, 1);
+});
+
+Deno.test("raw-body exactness: invalid UTF-8 bytes rejected even with a valid signature over those bytes", async () => {
+  const f = fake(); const bytes = new Uint8Array([...new TextEncoder().encode(body("m1", "hi")), 0xff]);
+  assertEquals(await postBytes(f, bytes, "sha256=" + (await hmacHex(SECRET, bytes))), 400);
+  assertEquals(f.queue.size, 0);
+});
+
+Deno.test("signature check runs before JSON parsing: unsigned junk gets 401, not 400", async () => {
+  const f = fake();
+  assertEquals(await post(f, "not json", ENV, null), 401);
+  assertEquals(await post(f, "not json", ENV, "sha256=" + (await hmacHex(SECRET, "not json"))), 400);
+});
+
+Deno.test("logs never contain the app secret, signature or message text", async () => {
+  const f = fake(); const raw = body("m1", "secret medicine text");
+  await post(f, raw, ENV, "sha256=" + "0".repeat(64)); await post(f, raw);
+  const l = f.logs.join(" ");
+  for (const bad of [SECRET, "secret medicine text", await hmacHex(SECRET, raw), "919000000001"]) assertEquals(l.includes(bad), false, bad);
+});
+
+// ---- v6: account actions through the same webhook path ----
+import type { Ops, Pending } from "./ops.ts";
+function withOps(linked: boolean) {
+  const f = fake();
+  const st = { linked, pending: null as Pending | null, orders: 0, links: [] as string[] };
+  const ops: Ops = {
+    async whoami() { return { linked: st.linked, first_name: "Ravi" }; },
+    async claimLink(_n, c) { st.links.push(c); if (c === "123456") { st.linked = true; return "linked"; } return "bad_code"; },
+    async unlink() { st.linked = false; return true; },
+    async myShops() { return [{ business_id: "b1", shop_name: "TEST Medicals", phone: null }]; },
+    async submitPreorder() { st.orders++; },
+    async getPending() { return st.pending; },
+    async setPending(_n, p) { st.pending = p; },
+    async clearPending() { st.pending = null; },
+    async saveMedia() { return "saved"; },
+    newRequestId() { return "r1"; },
+  };
+  f.deps.ops = ops;
+  return { f, st };
+}
+
+Deno.test("v6: LINK, ORDER, YES flow through the signed webhook; replies stay dry-run", async () => {
+  const { f, st } = withOps(false);
+  await post(f, body("a1", "LINK 123456"));
+  assertEquals(st.linked, true);
+  await post(f, body("a2", "ORDER Dolo 650 x2"));
+  assertEquals(st.pending?.action, "order");
+  await post(f, body("a3", "YES"));
+  assertEquals(st.orders, 1);
+  assertEquals(f.out.length, 3);
+  assertEquals(f.out.every((o) => o.status === "dry_run"), true);
+});
+
+Deno.test("v6: unlinked number ordering gets link help, nothing pending, nothing ordered", async () => {
+  const { f, st } = withOps(false);
+  await post(f, body("b1", "ORDER Crocin"));
+  assertEquals([st.pending, st.orders], [null, 0]);
+  assertEquals(f.out.length, 1);
+});
+
+Deno.test("v6: STOP still opts out even for a linked number; later ORDER gets no reply", async () => {
+  const { f, st } = withOps(true);
+  await post(f, body("c1", "STOP"));
+  await post(f, body("c2", "ORDER Crocin"));
+  assertEquals(f.out.length, 1);
+  assertEquals(st.pending, null);
+});

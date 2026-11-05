@@ -69,6 +69,7 @@ const SCREEN_NAME: Record<ReachPath, T> = {
   "/business-analytics": p("Business analytics", "వ్యాపార విశ్లేషణ"),
   "/announcements": p("Health announcements", "ఆరోగ్య ప్రకటనలు"),
   "/stock-book": p("Daily stock book", "రోజువారీ స్టాక్ పుస్తకం"),
+  "/whatsapp-link": p("Use Fingertip on WhatsApp", "వాట్సాప్‌లో Fingertip వాడండి"),
 };
 
 /** Chemist features: one per item on the nine chemist Reach pages (src/lib/reach-home.ts). */

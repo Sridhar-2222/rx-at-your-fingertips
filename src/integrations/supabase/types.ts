@@ -2443,6 +2443,27 @@ export type Database = {
         }
         Relationships: []
       }
+      wa_links: {
+        Row: {
+          last_used_at: string | null
+          linked_at: string
+          user_id: string
+          wa_number: string
+        }
+        Insert: {
+          last_used_at?: string | null
+          linked_at?: string
+          user_id: string
+          wa_number: string
+        }
+        Update: {
+          last_used_at?: string | null
+          linked_at?: string
+          user_id?: string
+          wa_number?: string
+        }
+        Relationships: []
+      }
       wa_contacts: {
         Row: {
           created_at: string
@@ -2716,6 +2737,8 @@ export type Database = {
       }
     }
     Functions: {
+      create_wa_link_code: { Args: never; Returns: string }
+      unlink_my_whatsapp: { Args: never; Returns: boolean }
       accept_trade_invite: {
         Args: { p_chemist: string; p_code: string }
         Returns: string
