@@ -133,7 +133,7 @@ export function roleText(role: string): L {
 }
 
 /** Only private in-app pages may be a post-sign-in destination (no external or arbitrary URLs). */
-export const PRIVATE_PATHS = ["/pharmacy", "/shop-stock", "/orders", "/welcome", "/shortages", "/stock-import", "/my-health", "/learn", "/stock-moves", "/doctors", "/my-shops", "/patient-orders", "/directory-admin", "/my-medicines", "/rx-reading", "/stock-review", "/purchase-invoice", "/sales-bill", "/stock-records", "/special-drugs", "/share-receive", "/business-analytics",
+export const PRIVATE_PATHS = ["/pharmacy", "/shop-stock", "/orders", "/welcome", "/shortages", "/stock-import", "/my-health", "/learn", "/stock-moves", "/doctors", "/my-shops", "/patient-orders", "/directory-admin", "/my-medicines", "/rx-reading", "/stock-review", "/purchase-invoice", "/sales-bill", "/stock-records", "/special-drugs", "/share-receive", "/business-analytics", "/announcements",
   // Reach benefit pages (src/lib/reach-home.ts); a test keeps this list in step with the area ids.
   "/reach/doctor-patients", "/reach/hospital-patients", "/reach/hospital-departments", "/reach/hospital-accounts",
   "/reach/distributor-chemists", "/reach/distributor-inventory",

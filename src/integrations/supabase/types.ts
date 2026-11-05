@@ -175,6 +175,65 @@ export type Database = {
         }
         Relationships: []
       }
+      care_announcements: {
+        Row: {
+          body: string
+          business_id: string
+          contact_phone: string | null
+          created_at: string
+          created_by: string
+          ends_on: string
+          id: string
+          kind: string
+          starts_on: string
+          status: string
+          title: string
+          town: string | null
+          withdrawn_at: string | null
+          withdrawn_by: string | null
+        }
+        Insert: {
+          body: string
+          business_id: string
+          contact_phone?: string | null
+          created_at?: string
+          created_by: string
+          ends_on: string
+          id?: string
+          kind: string
+          starts_on: string
+          status?: string
+          title: string
+          town?: string | null
+          withdrawn_at?: string | null
+          withdrawn_by?: string | null
+        }
+        Update: {
+          body?: string
+          business_id?: string
+          contact_phone?: string | null
+          created_at?: string
+          created_by?: string
+          ends_on?: string
+          id?: string
+          kind?: string
+          starts_on?: string
+          status?: string
+          title?: string
+          town?: string | null
+          withdrawn_at?: string | null
+          withdrawn_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "care_announcements_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       care_inquiries: {
         Row: {
           contact: string | null
@@ -2686,6 +2745,10 @@ export type Database = {
       }
       can_access_chemist_capture: { Args: { p_path: string }; Returns: boolean }
       can_access_prescription: { Args: { p_rx: string }; Returns: boolean }
+      can_publish_announcements: {
+        Args: { p_business: string }
+        Returns: boolean
+      }
       can_publish_videos: { Args: never; Returns: boolean }
       can_read_shared_vault_object: {
         Args: { p_name: string }
@@ -2763,6 +2826,23 @@ export type Database = {
           full_name: string
           role: string
           user_id: string
+        }[]
+      }
+      list_care_announcements: {
+        Args: never
+        Returns: {
+          body: string
+          business_id: string
+          contact_phone: string
+          created_at: string
+          ends_on: string
+          id: string
+          kind: string
+          publisher: string
+          publisher_kind: string
+          starts_on: string
+          title: string
+          town: string
         }[]
       }
       list_care_profiles_for_review: {
@@ -2932,6 +3012,19 @@ export type Database = {
           business_id: string
           shop_name: string
         }[]
+      }
+      publish_care_announcement: {
+        Args: {
+          p_body: string
+          p_business: string
+          p_ends_on: string
+          p_kind: string
+          p_phone: string
+          p_starts_on: string
+          p_title: string
+          p_town: string
+        }
+        Returns: string
       }
       receive_order: {
         Args: { p_lines: Json; p_note: string; p_order: string }
@@ -3120,6 +3213,7 @@ export type Database = {
         Returns: string
       }
       take_back_return: { Args: { p_id: string }; Returns: number }
+      withdraw_care_announcement: { Args: { p_id: string }; Returns: undefined }
     }
     Enums: {
       [_ in never]: never

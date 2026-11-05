@@ -9,7 +9,7 @@ type T = { en: string; te: string };
 const p = (en: string, te: string): T => ({ en, te });
 
 /** Screens a Reach item may open: the existing task screens plus the analytics page. */
-export type ReachPath = TaskPath | "/business-analytics" | "/stock-report";
+export type ReachPath = TaskPath | "/business-analytics" | "/stock-report" | "/announcements";
 
 export type ReachIcon =
   | "users"
@@ -85,15 +85,18 @@ const DOCTOR: ReachArea[] = [
           "అనుమతి ఇచ్చిన మీ పేషెంట్లు, వారి సంప్రదింపు",
         ),
       ),
-      soon(
+      go(
+        "/announcements",
         p("Free OPD announcements", "ఉచిత OPD ప్రకటనలు"),
         p("Dates, timings and place of free OPD", "ఉచిత OPD తేదీలు, సమయాలు, స్థలం"),
       ),
-      soon(
+      go(
+        "/announcements",
         p("Health camps & campaigns", "హెల్త్ క్యాంపులు & ప్రచారాలు"),
         p("Seasonal, vaccination and awareness drives", "సీజనల్, టీకా, అవగాహన కార్యక్రమాలు"),
       ),
-      soon(
+      go(
+        "/announcements",
         p("Emergency declarations", "అత్యవసర ప్రకటనలు"),
         p(
           "Dated, marked notices by authorised doctors only",
@@ -141,6 +144,14 @@ const HOSPITAL: ReachArea[] = [
         "/directory",
         p("Referral directory", "రిఫరల్ డైరెక్టరీ"),
         p("Hospitals, labs and emergency services", "ఆసుపత్రులు, ల్యాబ్‌లు, అత్యవసర సేవలు"),
+      ),
+      go(
+        "/announcements",
+        p("Announcements", "ప్రకటనలు"),
+        p(
+          "Free OPD, camps, vaccination and emergency notices",
+          "ఉచిత OPD, క్యాంపులు, టీకాలు, అత్యవసర ప్రకటనలు",
+        ),
       ),
       soon(
         p("Patient registration", "పేషెంట్ నమోదు"),
@@ -765,7 +776,8 @@ const PATIENT: ReachArea[] = [
       "మీ ప్రాంతం, బయటి నుండి నమ్మదగిన ఆరోగ్య వార్తలు, హెచ్చరికలు.",
     ),
     items: [
-      soon(
+      go(
+        "/announcements",
         p("Health alerts near you", "మీ దగ్గర ఆరోగ్య హెచ్చరికలు"),
         p("Camps, free OPD and seasonal alerts", "క్యాంపులు, ఉచిత OPD, సీజనల్ హెచ్చరికలు"),
       ),

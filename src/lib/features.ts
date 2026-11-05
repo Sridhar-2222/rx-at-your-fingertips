@@ -67,6 +67,7 @@ const SCREEN_NAME: Record<ReachPath, T> = {
   "/my-medicines": p("My medicines card", "నా మందుల కార్డు"),
   "/stock-report": p("Date-range report", "తేదీల వారీ నివేదిక"),
   "/business-analytics": p("Business analytics", "వ్యాపార విశ్లేషణ"),
+  "/announcements": p("Health announcements", "ఆరోగ్య ప్రకటనలు"),
 };
 
 /** Chemist features: one per item on the nine chemist Reach pages (src/lib/reach-home.ts). */
