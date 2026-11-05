@@ -1,0 +1,69 @@
+<!doctype html><meta charset="utf-8"><script src="/tesseract.min.js"></script>
+<script type="module">
+import { enhanceForReading, readingScale } from "/enhance.js";
+const truth = await (await fetch("/truth.json")).json();
+const CONDS = ["clean", "foil", "dark", "tilt_blur", "small", "faint_foil"];
+function draw(item, cond, side) {
+  const small = cond === "small";
+  const W = small ? 640 : 1300, H = small ? 380 : 760, s = small ? 0.48 : 1;
+  const c = document.createElement("canvas"); c.width = W; c.height = H;
+  const x = c.getContext("2d");
+  // background
+  if (cond === "dark") { x.fillStyle = "#123a2a"; x.fillRect(0, 0, W, H); }
+  else if (cond === "foil" || cond === "faint_foil") {
+    const g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, "#b9bcc0"); g.addColorStop(0.5, "#e9ebee"); g.addColorStop(1, "#a9adb2");
+    x.fillStyle = g; x.fillRect(0, 0, W, H);
+    const r = x.createRadialGradient(W * 0.62, H * 0.35, 10, W * 0.62, H * 0.35, W * 0.35); r.addColorStop(0, "rgba(255,255,255,0.85)"); r.addColorStop(1, "rgba(255,255,255,0)");
+    x.fillStyle = r; x.fillRect(0, 0, W, H);
+  } else { x.fillStyle = "#fbfbf7"; x.fillRect(0, 0, W, H); }
+  const ink = cond === "dark" ? "#f4f4f4" : cond === "foil" ? "#3d4a6b" : cond === "faint_foil" ? "#7d838c" : "#1d1d1d";
+  if (cond === "tilt_blur") { x.translate(W / 2, H / 2); x.rotate(5 * Math.PI / 180); x.translate(-W / 2, -H / 2); }
+  if (cond === "tilt_blur") x.filter = "blur(1.3px)"; else if (cond === "foil" || cond === "faint_foil") x.filter = "blur(0.6px)";
+  x.fillStyle = ink; x.textBaseline = "top";
+  const line = (t, size, y, weight = "normal", font = "Arial") => { x.font = `${weight} ${Math.round(size * s)}px ${font}`; x.fillText(t, 50 * s, y * s); };
+  if (side === "front") {
+    line(item.name, 78, 60, "bold");
+    line(`${item.generic} ${item.strength}`, 36, 190);
+    line(`Each film coated tablet contains ${item.strength}`, 30, 260);
+    line(item.pack, 40, 330, "bold");
+    line("Rx only. Store below 25°C. Keep out of reach of children.", 26, 420);
+  } else {
+    line(`B.No. ${item.batch}`, 40, 80, "normal", "Courier New");
+    line("Mfg. Date 03/2025", 40, 150, "normal", "Courier New");
+    line(`Exp. Date ${item.exp}`, 40, 220, "normal", "Courier New");
+    line(`M.R.P. Rs. ${item.mrp} per strip of ${item.pack.toLowerCase()}`, 36, 300);
+    line("Incl. of all taxes. Mfd. by: TEST Pharma Ltd, Baddi (H.P.)", 28, 380);
+  }
+  x.filter = "none";
+  if (cond === "tilt_blur" || cond === "faint_foil") { // sensor noise
+    const d = x.getImageData(0, 0, W, H); for (let i = 0; i < d.data.length; i += 4) { const n = (Math.random() - 0.5) * 36; d.data[i] += n; d.data[i + 1] += n; d.data[i + 2] += n; } x.putImageData(d, 0, 0);
+  }
+  return c;
+}
+const toBlob = (c) => new Promise((r) => c.toBlob(r, "image/jpeg", 0.85));
+function scaled(src) {
+  const k = readingScale(src.width, src.height);
+  const c = document.createElement("canvas"); c.width = Math.round(src.width * k); c.height = Math.round(src.height * k);
+  const x = c.getContext("2d", { willReadFrequently: true }); x.imageSmoothingQuality = "high"; x.drawImage(src, 0, 0, c.width, c.height); return c;
+}
+function fromPixels(p) { const c = document.createElement("canvas"); c.width = p.width; c.height = p.height; c.getContext("2d").putImageData(new ImageData(p.data, p.width, p.height), 0, 0); return c; }
+window.runBench = async () => {
+  const worker = await Tesseract.createWorker("eng", 1, { workerPath: "/worker.min.js", corePath: "/core", langPath: "/lang", gzip: true, workerBlobURL: false });
+  const out = [];
+  for (const [i, item] of truth.entries()) for (const cond of CONDS) for (const side of ["front", "back"]) {
+    const canvas = draw(item, cond, side);
+    const jpeg = await toBlob(canvas);           // what the phone uploads/reads today
+    const reads = {};
+    let r = await worker.recognize(jpeg, { rotateAuto: true });
+    reads.baseline = { text: r.data.text, conf: r.data.confidence };
+    const img = await createImageBitmap(jpeg); const big = scaled(img);
+    const px = big.getContext("2d").getImageData(0, 0, big.width, big.height);
+    const clean = enhanceForReading({ width: px.width, height: px.height, data: px.data });
+    r = await worker.recognize(fromPixels(clean), { rotateAuto: true }); reads.enhanced = { text: r.data.text, conf: r.data.confidence };
+    out.push({ item: i, cond, side, reads });
+  }
+  await worker.terminate();
+  return out;
+};
+window.ready = true;
+</script>

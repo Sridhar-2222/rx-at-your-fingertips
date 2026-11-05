@@ -1,4 +1,5 @@
 import { parseInvoice, parseLabel } from "@/lib/label-reading";
+import { enhanceForReading, readingScale } from "@/lib/photo-enhance";
 import type { CaptureKind, CapturePhoto, ReadFields } from "@/lib/chemist-capture";
 
 export type LocalOcrProgress = {
@@ -40,14 +41,17 @@ const MIN_PRODUCT_CONFIDENCE = 25;
 const STRENGTH_RE =
   /\b\d+(?:\.\d+)?\s?(?:mg|mcg|µg|g|ml|iu|%)\b(?:\s*\/\s*\d+(?:\.\d+)?\s?(?:mg|mcg|µg|g|ml|iu|%))?/i;
 
+type PhotoRef = Pick<CapturePhoto, "side" | "name" | "type" | "path" | "size">;
+/** What the reader is given for one photo: the downloaded photo itself, or a cleaned-up canvas of it. */
+type Prepare = (blob: Blob) => Promise<Blob | HTMLCanvasElement>;
+
 /** Runs Tesseract in the browser. Photo bytes are downloaded through the caller's authenticated storage session. */
 export async function recognizeCapturePhotosLocally(
-  photos: readonly Pick<CapturePhoto, "side" | "name" | "type" | "path" | "size">[],
-  loadPhoto: (
-    photo: Pick<CapturePhoto, "side" | "name" | "type" | "path" | "size">,
-  ) => Promise<Blob>,
+  photos: readonly PhotoRef[],
+  loadPhoto: (photo: PhotoRef) => Promise<Blob>,
   onProgress?: (progress: LocalOcrProgress) => void,
   signal?: AbortSignal,
+  prepare?: Prepare,
 ): Promise<RecognizedPage[]> {
   if (photos.length === 0 || photos.length > MAX_PHOTOS) throw new LocalOcrError("too_many_photos");
   if (photos.some((photo) => !supportsLocalOcr(photo.type)))
@@ -79,7 +83,9 @@ export async function recognizeCapturePhotosLocally(
         throw new LocalOcrError("unsupported_format");
       if (blob.size > MAX_PHOTO_BYTES) throw new LocalOcrError("too_large");
 
-      const { data } = await worker.recognize(blob, { rotateAuto: true });
+      const image = prepare ? await prepare(blob) : blob;
+      if (signal?.aborted) throw new LocalOcrError("cancelled");
+      const { data } = await worker.recognize(image, { rotateAuto: true });
       recognized.push({ ...photo, text: data.text, confidence: data.confidence });
       onProgress?.({ stage: "recognizing", page: activePage, total: photos.length, percent: 100 });
     }
@@ -287,4 +293,81 @@ function validIso(year: number, month: number, day: number): string | null {
   )
     return null;
   return `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+}
+
+/** Browser only: the photo scaled for reading, with glare/uneven light flattened (photo-enhance.ts). Stays on the phone. */
+export async function prepareEnhancedPhoto(blob: Blob): Promise<HTMLCanvasElement> {
+  const bitmap = await createImageBitmap(blob);
+  try {
+    const k = readingScale(bitmap.width, bitmap.height);
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(bitmap.width * k));
+    canvas.height = Math.max(1, Math.round(bitmap.height * k));
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    if (!ctx) throw new LocalOcrError("unsupported_format");
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    const px = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    const clean = enhanceForReading({ width: px.width, height: px.height, data: px.data });
+    ctx.putImageData(new ImageData(new Uint8ClampedArray(clean.data), clean.width, clean.height), 0, 0);
+    return canvas;
+  } finally {
+    bitmap.close();
+  }
+}
+
+const PRODUCT_FIELDS = ["pack", "batch", "expiry_date", "mrp"] as const;
+const sameName = (a: string | null | undefined, b: string | null | undefined) =>
+  !!a && !!b && a.toLowerCase().replace(/[^a-z0-9]/g, "") === b.toLowerCase().replace(/[^a-z0-9]/g, "");
+
+/**
+ * Product photos: values read from the cleaned photo win; the original photo only fills fields left empty.
+ * Name and strength are kept together from one reading so a name is never paired with another reading's strength.
+ */
+export function mergeProductParses(primary: LocalOcrParse, fallback: LocalOcrParse): LocalOcrParse {
+  const p = primary.fields, f = fallback.fields;
+  const useFallbackName = !p.product_name && !!f.product_name;
+  const fields: ReadFields = {
+    product_name: (useFallbackName ? f.product_name : p.product_name) ?? null,
+    strength: useFallbackName
+      ? f.strength ?? null
+      : p.strength ?? (sameName(p.product_name, f.product_name) ? f.strength ?? null : null),
+  };
+  for (const k of PRODUCT_FIELDS) (fields as Record<string, unknown>)[k] = p[k] ?? f[k] ?? null;
+  const unclear: string[] = [];
+  if (!fields.product_name) unclear.push("product name");
+  if (!fields.pack) unclear.push("pack");
+  if (!fields.batch) unclear.push("batch");
+  if (!fields.expiry_date) unclear.push("expiry");
+  if (fields.mrp == null) unclear.push("MRP");
+  fields.unclear = unclear;
+  return {
+    fields,
+    unclear,
+    manualOnly: false,
+    hasSuggestions: Boolean(fields.product_name || fields.pack || fields.batch || fields.expiry_date || fields.mrp != null),
+  };
+}
+
+/**
+ * Chemist product photos, all on the phone: read the glare-corrected photo first; only if a field is still empty,
+ * also read the original photo and use it to fill just those fields. Each photo is downloaded once.
+ */
+export async function readProductPhotosLocally(
+  photos: readonly PhotoRef[],
+  loadPhoto: (photo: PhotoRef) => Promise<Blob>,
+  onProgress?: (progress: LocalOcrProgress) => void,
+  signal?: AbortSignal,
+  prepare: Prepare = prepareEnhancedPhoto,
+): Promise<LocalOcrParse> {
+  const cache = new Map<string, Promise<Blob>>();
+  const load = (photo: PhotoRef) => {
+    let hit = cache.get(photo.path);
+    if (!hit) { hit = loadPhoto(photo); cache.set(photo.path, hit); }
+    return hit;
+  };
+  const cleaned = mapLocalOcrToCapture("product", await recognizeCapturePhotosLocally(photos, load, onProgress, signal, prepare));
+  if (cleaned.unclear.length === 0) return cleaned;
+  const original = mapLocalOcrToCapture("product", await recognizeCapturePhotosLocally(photos, load, onProgress, signal));
+  return mergeProductParses(cleaned, original);
 }

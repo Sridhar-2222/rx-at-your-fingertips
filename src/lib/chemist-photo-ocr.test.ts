@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { mapLocalOcrToCapture, supportsLocalOcr, type RecognizedPage } from "./chemist-photo-ocr";
+import { mapLocalOcrToCapture, mergeProductParses, supportsLocalOcr, type RecognizedPage } from "./chemist-photo-ocr";
 
 test("local OCR accepts JPEG, PNG, and WebP only", () => {
   for (const type of ["image/jpeg", "image/png", "image/webp"])
@@ -113,4 +113,31 @@ test("short-name support does not accept tiny fragments or status text", () => {
     expect(result.fields.product_name).toBeNull();
     expect(result.unclear).toContain("product name");
   }
+});
+
+test("product photos: cleaned reading wins; the original reading only fills empty fields", () => {
+  const cleaned = mapLocalOcrToCapture("product", [
+    page("front", "Dolo 650\nParacetamol Tablets IP 650 mg\n15 Tablets"),
+    page("back", "B.No. DOBS3975\nExp. Date 02/2028"),
+  ]);
+  const original = mapLocalOcrToCapture("product", [
+    page("front", "Dolo 65O\nParacetamol Tablets IP 650 mg\n15 Tablets"),
+    page("back", "B.No. D0BS3975\nExp. Date 02/2028\nM.R.P. Rs. 33.60"),
+  ]);
+  expect(cleaned.unclear).toEqual(["MRP"]);
+  const merged = mergeProductParses(cleaned, original);
+  expect(merged.fields.batch).toBe("DOBS3975"); // from the cleaned reading, not the original's "D0BS3975"
+  expect(merged.fields.mrp).toBe(33.6); // only the original had it
+  expect(merged.unclear).toEqual([]);
+});
+
+test("product photos: name and strength are taken together from one reading", () => {
+  const noName = { fields: { product_name: null, strength: "40 mg", batch: "PT24117" }, unclear: ["product name"], manualOnly: false, hasSuggestions: true };
+  const named = { fields: { product_name: "Pantop", strength: "20 mg", batch: "XX" }, unclear: [], manualOnly: false, hasSuggestions: true };
+  const m = mergeProductParses(noName as never, named as never);
+  expect([m.fields.product_name, m.fields.strength, m.fields.batch]).toEqual(["Pantop", "20 mg", "PT24117"]);
+  const both = mergeProductParses({ ...named, fields: { ...named.fields, strength: null } } as never, { ...named, fields: { ...named.fields, product_name: "PANTOP" } } as never);
+  expect(both.fields.strength).toBe("20 mg"); // same name in both readings, so its strength may be used
+  const other = mergeProductParses({ ...named, fields: { ...named.fields, strength: null } } as never, { ...named, fields: { ...named.fields, product_name: "Pan-D" } } as never);
+  expect(other.fields.strength).toBeNull(); // a different name's strength is never borrowed
 });
