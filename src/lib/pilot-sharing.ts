@@ -62,10 +62,15 @@ export function shareMessage(lang: "en" | "te", role: unknown): string {
 export function whatsappShareUrl(lang: "en" | "te", role: unknown): string {
   return `https://wa.me/?text=${encodeURIComponent(shareMessage(lang, role))}`;
 }
+/** Column limits of public.pilot_access_requests (live CHECK constraints). */
+export const PILOT_LIMITS = { nameMin: 2, nameMax: 80, phoneMin: 6, phoneMax: 20, cityMax: 60 } as const;
 export function validatePilotRequest(values: { name: string; role: unknown; phone: string; city: string; ref?: unknown }) {
   const name = values.name.trim(), phone = values.phone.trim(), city = values.city.trim();
   const role = values.role === "other" ? "other" : parseShareRole(values.role);
-  if (!name || name.length > 120 || !role || phone.length > 40 || city.length > 120) return null;
+  // Same limits as the pilot_access_requests table, so a request the form accepts is never refused by the database.
+  if (name.length < PILOT_LIMITS.nameMin || name.length > PILOT_LIMITS.nameMax || !role) return null;
+  if (phone && (phone.length < PILOT_LIMITS.phoneMin || phone.length > PILOT_LIMITS.phoneMax)) return null;
+  if (city.length > PILOT_LIMITS.cityMax) return null;
   const ref = parseReferral(values.ref);
   return { p_name: name, p_role: role, ...(phone ? { p_phone: phone } : {}), ...(city ? { p_city: city } : {}), ...(ref ? { p_referred_by: ref } : {}) };
 }

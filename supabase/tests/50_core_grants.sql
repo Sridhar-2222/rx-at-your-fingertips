@@ -27,7 +27,7 @@ select t.ok('server-only WhatsApp tables are closed to anon and signed-in users'
 select t.ok('anon can execute only preview_join_code and am_directory_editor',
   not exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
     where n.nspname = 'public' and has_function_privilege('anon', p.oid, 'EXECUTE')
-      and p.proname not in ('preview_join_code','am_directory_editor')));
+      and p.proname not in ('preview_join_code','am_directory_editor','request_pilot_access')));
 select t.ok('no trigger function is executable by anon or signed-in users',
   not exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
     where n.nspname = 'public' and p.prorettype = 'trigger'::regtype

@@ -1,5 +1,7 @@
 -- Read-only privilege audit. Safe to run on production (one SELECT, changes nothing).
 -- Same rules as tests/50_core_grants.sql; each row is one rule with the objects that break it.
+-- request_pilot_access is allowed for anon on purpose: the sign-in page's access-request form is used before an
+-- account exists. It only inserts into pilot_access_requests (CHECK-limited, rate-limited) and returns a boolean.
 with policy_cmds as (
   select p.tablename::text tbl, r.role, c.cmd
   from pg_policies p
@@ -21,8 +23,8 @@ select rule, coalesce(string_agg(distinct obj, ', '), '') as violations, count(o
     where g.privilege_type in ('SELECT','INSERT','UPDATE','DELETE')
       and not exists (select 1 from policy_cmds pc where pc.tbl = g.table_name and pc.cmd = g.privilege_type and pc.role in (g.grantee, 'public'))
       and not exists (select 1 from pg_class vc join pg_namespace vn on vn.oid = vc.relnamespace where vn.nspname = 'public' and vc.relname = g.table_name and vc.relkind = 'v' and 'security_invoker=true' = any(coalesce(vc.reloptions, '{}'))) -- security_invoker views apply the base table's RLS
-  union all select 'anon executes only preview_join_code, am_directory_editor', f.proname from f
-    where has_function_privilege('anon', f.oid, 'EXECUTE') and f.proname not in ('preview_join_code','am_directory_editor')
+  union all select 'anon executes only preview_join_code, am_directory_editor, request_pilot_access', f.proname from f
+    where has_function_privilege('anon', f.oid, 'EXECUTE') and f.proname not in ('preview_join_code','am_directory_editor','request_pilot_access')
   union all select 'no trigger function executable by API roles', f.proname from f
     where f.prorettype = 'trigger'::regtype and (has_function_privilege('anon', f.oid, 'EXECUTE') or has_function_privilege('authenticated', f.oid, 'EXECUTE'))
   union all select 'order_items: party reads retained with RLS; anon and writes denied', 'anon SELECT'
@@ -47,7 +49,7 @@ select rule, coalesce(string_agg(distinct obj, ', '), '') as violations, count(o
   union all select 'all public tables have RLS on', c.relname from pg_class c join pg_namespace n on n.oid = c.relnamespace
     where n.nspname = 'public' and c.relkind = 'r' and not c.relrowsecurity
   union all select r, null from unnest(array['anon: SELECT only, on public-read tables only','no TRUNCATE/REFERENCES/TRIGGER for API roles',
-    'every grant backed by an RLS policy','anon executes only preview_join_code, am_directory_editor',
+    'every grant backed by an RLS policy','anon executes only preview_join_code, am_directory_editor, request_pilot_access',
     'no trigger function executable by API roles','all public tables have RLS on',
     'order_items: party reads retained with RLS; anon and writes denied',
     'stock/order read RPCs exist and are SECURITY DEFINER']) r

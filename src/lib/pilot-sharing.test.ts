@@ -39,7 +39,8 @@ test("WhatsApp fallback carries only the current-language invitation and public 
 });
 test("requests require a nonblank name", () => {
   expect(validatePilotRequest({ name: "  ", role: "chemist", phone: "", city: "" })).toBeNull();
-  expect(validatePilotRequest({ name: "S", role: "chemist", phone: "", city: "" })).toEqual({ p_name: "S", p_role: "chemist" });
+  expect(validatePilotRequest({ name: "S", role: "chemist", phone: "", city: "" })).toBeNull();
+  expect(validatePilotRequest({ name: "Sr", role: "chemist", phone: "", city: "" })).toEqual({ p_name: "Sr", p_role: "chemist" });
 });
 test("requests accept all six RPC roles and reject invalid roles", () => {
   for (const role of [...SHARE_ROLES, "other"]) expect(validatePilotRequest({ name: "Test", role, phone: "", city: "" })?.p_role).toBe(role);
@@ -51,9 +52,14 @@ test("phone and city are optional; supplied fields are trimmed and referral vali
 });
 test("form limits reject oversized values rather than silently truncating", () => {
   const values = { name: "Test", role: "chemist", phone: "", city: "" };
-  expect(validatePilotRequest({ ...values, name: "x".repeat(121) })).toBeNull();
-  expect(validatePilotRequest({ ...values, phone: "x".repeat(41) })).toBeNull();
-  expect(validatePilotRequest({ ...values, city: "x".repeat(121) })).toBeNull();
+  // Limits match the pilot_access_requests table, so the database never refuses an accepted form.
+  expect(validatePilotRequest({ ...values, name: "x".repeat(80) })).not.toBeNull();
+  expect(validatePilotRequest({ ...values, name: "x".repeat(81) })).toBeNull();
+  expect(validatePilotRequest({ ...values, phone: "9".repeat(20) })).not.toBeNull();
+  expect(validatePilotRequest({ ...values, phone: "9".repeat(21) })).toBeNull();
+  expect(validatePilotRequest({ ...values, phone: "12345" })).toBeNull();
+  expect(validatePilotRequest({ ...values, city: "x".repeat(60) })).not.toBeNull();
+  expect(validatePilotRequest({ ...values, city: "x".repeat(61) })).toBeNull();
 });
 test("only a true RPC result without an error is success", () => {
   expect(pilotRequestSucceeded(true, null)).toBe(true);
