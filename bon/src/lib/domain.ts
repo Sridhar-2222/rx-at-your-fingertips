@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { catalogueSchema } from "./business-page";
 
 export const industries = [
   "Healthcare",
@@ -93,6 +94,13 @@ export const memberSchema = z.object({
   department_id: z.union([z.uuid(), z.null()]).default(null),
 });
 export const resources = {
+  catalogue: {
+    title: "Product & service catalogue",
+    table: "bon_catalogue",
+    schema: catalogueSchema,
+    permission: "staff",
+    columns: ["name", "kind", "description", "price_paise"],
+  },
   contacts: {
     title: "Customers & suppliers",
     table: "bon_contacts",

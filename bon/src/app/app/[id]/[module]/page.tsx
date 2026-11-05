@@ -2,6 +2,7 @@ import { z } from "zod";
 import { notFound } from "next/navigation";
 import { Shell, modules } from "@/components/shell";
 import { Records, VaultUpload } from "@/components/records";
+import { BusinessProfileEditor } from "@/components/business-profile";
 import { pageTenant } from "@/lib/page-access";
 import {
   can,
@@ -31,6 +32,12 @@ export default async function Module({
     .single();
   if (error || !business) throw new Error("Business unavailable.");
   const title = modules.find(([key]) => key === module)![1];
+  let profile = null;
+  if (module === "profile") {
+    const result = await client.from("bon_profiles").select("name,description,location,phone,opening_hours").eq("business_id",id).maybeSingle();
+    if (result.error) throw new Error("Business profile unavailable. Please retry.");
+    profile = result.data;
+  }
   let stats: Record<string, number | null> | null = null;
   if (module === "dashboard") {
     const result = await client.rpc("bon_dashboard", { b: id });
@@ -56,6 +63,8 @@ export default async function Module({
           Your role does not include this module. Ask the business owner if you
           need access.
         </p>
+      ) : module === "profile" ? (
+        <BusinessProfileEditor key={id} id={id} writable={can(role,"staff")} initial={profile ?? {name:business.name,description:"",location:"",phone:"",opening_hours:""}} />
       ) : module === "dashboard" ? (
         <>
           <p className="muted">
@@ -111,7 +120,9 @@ export default async function Module({
       ) : isResource(module) ? (
         <>
           <p className="muted">
-            {module === "expenses"
+            {module === "catalogue"
+              ? "Private product and service drafts. Prices are displayed in rupees. These entries are not public and do not change stock. Editing, images, publication and customer enquiries are pending."
+              : module === "expenses"
               ? "Manual expense register. These entries are not a posted accounting ledger."
               : module === "orders"
                 ? "Draft quotations, sales and purchase records. Invoicing and stock posting are pending."

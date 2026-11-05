@@ -578,3 +578,36 @@ describe("record editing security and conflicts", () => {
     ).toBe(2700);
   });
 });
+
+describe("private business pages and catalogues", () => {
+  it("lets owners save profile drafts and product or service catalogue entries", async () => {
+    await as(users[0]);
+    await q("insert into bon_profiles(id,business_id,name) values($1,$1,'Draft Alpha')", [b1]);
+    await q("update bon_profiles set location='Karimnagar', opening_hours='9am to 7pm' where business_id=$1", [b1]);
+    await q("insert into bon_catalogue(business_id,name,kind,price_paise) values($1,'Installation','service',12500)", [b1]);
+    expect(await scalar("select location from bon_profiles where business_id=$1", [b1])).toBe('Karimnagar');
+  });
+  it("hides another business's drafts and rejects forged writes", async () => {
+    await as(users[1]);
+    expect(await scalar("select count(*) from bon_profiles where business_id=$1", [b1])).toBe(0);
+    expect(await scalar("select count(*) from bon_catalogue where business_id=$1", [b1])).toBe(0);
+    await expect(q("insert into bon_catalogue(business_id,name,kind,price_paise) values($1,'Forged','product',1)", [b1])).rejects.toThrow();
+    await q("update bon_profiles set name='Forged' where business_id=$1", [b1]);
+    await as(users[0]);
+    expect(await scalar("select name from bon_profiles where business_id=$1", [b1])).toBe('Draft Alpha');
+  });
+  it("allows staff to read drafts but prevents staff changes", async () => {
+    await as(users[2]);
+    expect(await scalar("select count(*) from bon_catalogue where business_id=$1", [b1])).toBe(1);
+    await expect(q("insert into bon_catalogue(business_id,name,kind,price_paise) values($1,'Staff item','product',1)", [b1])).rejects.toThrow();
+    await q("update bon_profiles set name='Staff edit' where business_id=$1", [b1]);
+    await as(users[0]);
+    expect(await scalar("select name from bon_profiles where business_id=$1", [b1])).toBe('Draft Alpha');
+    await expect(q("update bon_profiles set business_id=$1 where business_id=$2", [b2,b1])).rejects.toThrow();
+  });
+  it("does not expose drafts to anonymous visitors", async () => {
+    await db.exec("reset role; set role anon");
+    await expect(q("select * from bon_profiles")).rejects.toThrow();
+    await expect(q("select * from bon_catalogue")).rejects.toThrow();
+  });
+});

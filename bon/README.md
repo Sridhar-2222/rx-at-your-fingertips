@@ -134,3 +134,17 @@ database, apply this tested migration there, configure Auth/Storage and verify t
 real users in two businesses before inviting real customers.
 
 Customer and product editing uses column-specific UPDATE grants, tenant/role RLS, audit triggers and version checks to reject stale saves. No stock quantity or financial history is editable through these forms. This follow-up migration remains local-only until a separate BON database is available.
+
+## Business page and catalogue increment — 5 November 2026
+
+Added owner/admin-editable private business profile drafts (name, introduction,
+location, telephone and opening hours), with an in-app preview. Members can read
+only their own business drafts. The separate product/service catalogue stores
+names, descriptions and prices; it does not affect inventory. Catalogue entries
+are currently add-only. Both modules use caller-session access and database RLS;
+profile updates are audited, and tenant identity fields cannot be edited.
+
+The sample workspace now includes a business-page editor using temporary made-up
+information. Public publication, QR links, catalogue photos/videos and enquiries
+remain pending. This increment requires the new BON-only migration; it has not
+been applied to a hosted database. No real customer records were used.

@@ -2,6 +2,8 @@ import Link from "next/link";
 import { signOut } from "@/app/auth/actions";
 export const modules = [
   ["dashboard", "Overview"],
+  ["profile", "Business page"],
+  ["catalogue", "Product & service catalogue"],
   ["contacts", "Customers & suppliers"],
   ["orders", "Quotations & orders"],
   ["products", "Products"],

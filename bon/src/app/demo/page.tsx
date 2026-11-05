@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Header } from "@/components/shell";
+import { BusinessProfileEditor } from "@/components/business-profile";
 import { money } from "@/lib/domain";
 export default function Demo() {
   const [tab, setTab] = useState("Overview");
@@ -18,8 +19,11 @@ export default function Demo() {
     },
   ]);
   const [saved, setSaved] = useState(false);
+  const [catalogue, setCatalogue] = useState([{ name: "Sample storage unit", kind: "product", description: "A sample item for your catalogue.", price: "1500" }]);
   const tabs = [
     "Overview",
+    "Business page",
+    "Catalogue",
     "Customers & suppliers",
     "Quotations & orders",
     "Inventory",
@@ -57,7 +61,29 @@ export default function Demo() {
             Made-up data for exploration. Changes last only while this page is
             open. No private records, sign-in or database connection.
           </p>
-          {tab === "Overview" ? (
+          {tab === "Business page" ? (
+            <BusinessProfileEditor sample writable initial={{name:"Sample Horizon Trading",description:"Everyday supplies for local businesses.",location:"Sample location, Karimnagar",phone:"",opening_hours:"Monday–Saturday, 9 am–7 pm"}} />
+          ) : tab === "Catalogue" ? (
+            <div className="stack">
+              <form className="card" onSubmit={e => {
+                e.preventDefault(); const form=e.currentTarget; const data=new FormData(form);
+                setCatalogue(v => [...v, {name:String(data.get("name")).trim(),kind:String(data.get("kind")),description:String(data.get("description")),price:String(data.get("price"))}]);
+                form.reset(); setSaved(true);
+              }}>
+                <h2>Add a sample product or service</h2>
+                <div className="form-grid">
+                  <label>Item name<input name="name" required minLength={2} maxLength={120}/></label>
+                  <label>Item type<select name="kind"><option value="product">Product</option><option value="service">Service</option></select></label>
+                  <label>Description<input name="description" maxLength={300}/></label>
+                  <label>Price (₹)<input name="price" type="number" min="0" max="10000000" step="0.01" required/></label>
+                </div><button>Add sample item</button>
+                {saved && <p role="status" className="success">Added for this visit only. Nothing has been published.</p>}
+              </form>
+              <div className="cards">{catalogue.map((item,i) => <article className="card" key={i}>
+                <span className="pill">{item.kind}</span><h2>{item.name}</h2><p>{item.description}</p><strong>{money(Math.round(Number(item.price)*100))}</strong>
+              </article>)}</div>
+            </div>
+          ) : tab === "Overview" ? (
             <>
               <p className="muted">A calmer view of your daily business.</p>
               <div className="cards">

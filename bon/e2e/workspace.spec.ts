@@ -66,3 +66,27 @@ test("unauthenticated API writes fail and responses are private", async ({
   );
   expect(unauth.ok()).toBe(false);
 });
+
+test("business page sample can be edited without publishing", async ({ page }) => {
+  await page.goto('/demo');
+  await page.getByRole('link', { name: 'Business page', exact: true }).click();
+  await page.getByLabel('Business name', { exact: true }).fill('Sample Local Services');
+  await page.getByLabel('Location', { exact: true }).fill('Karimnagar');
+  await page.getByRole('button', { name: 'Update sample preview' }).click();
+  await expect(page.getByRole('heading', { name: 'Sample Local Services' })).toBeVisible();
+  await expect(page.getByRole('status')).toContainText('this visit only');
+  await page.reload();
+  await page.getByRole('link', { name: 'Business page', exact: true }).click();
+  await expect(page.getByLabel('Business name', { exact: true })).toHaveValue('Sample Horizon Trading');
+});
+
+test("sample catalogue accepts products and services", async ({page}) => {
+  await page.goto('/demo');
+  await page.getByRole('link', {name:'Catalogue',exact:true}).click();
+  await page.getByLabel('Item name',{exact:true}).fill('Sample installation');
+  await page.getByRole('combobox', {name:/Item type/}).selectOption('service');
+  await page.getByLabel('Price (₹)',{exact:true}).fill('250.50');
+  await page.getByRole('button',{name:'Add sample item'}).click();
+  await expect(page.getByRole('heading',{name:'Sample installation'})).toBeVisible();
+  await expect(page.getByRole('status')).toContainText('Nothing has been published');
+});

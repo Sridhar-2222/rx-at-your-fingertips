@@ -181,6 +181,8 @@ export function Records({
                   const choices =
                     key === "kind" && resource === "orders"
                       ? ["quotation", "sale", "purchase"]
+                      : key === "kind" && resource === "catalogue"
+                        ? ["product", "service"]
                       : options[key];
                   return (
                     <label key={key}>
@@ -214,6 +216,7 @@ export function Records({
                               "notes",
                               "address",
                               "department_id",
+                              "description",
                             ].includes(key)
                           }
                           type={
