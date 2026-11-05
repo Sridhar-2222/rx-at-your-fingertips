@@ -301,6 +301,9 @@ export function Records({
                     <th key={c}>{label(c)}</th>
                   ))}
                   {resource === "documents" && <th>File</th>}
+                  {writable && ["contacts", "products"].includes(resource) && (
+                    <th>Edit</th>
+                  )}
                   {resource === "members" && writable && <th>Access</th>}
                 </tr>
               </thead>
@@ -314,6 +317,18 @@ export function Records({
                           : String(row[c] ?? "—")}
                       </td>
                     ))}
+                    {writable &&
+                      ["contacts", "products"].includes(resource) && (
+                        <td>
+                          <EditRecord
+                            key={`${row.id}/${row.version}`}
+                            endpoint={endpoint}
+                            resource={resource as "contacts" | "products"}
+                            row={row}
+                            onSaved={() => setRevision((v) => v + 1)}
+                          />
+                        </td>
+                      )}
                     {resource === "documents" && (
                       <td>
                         <a
@@ -535,5 +550,152 @@ function Lookup({
         {error || "Up to 50 matches. Search to narrow the list."}
       </small>
     </span>
+  );
+}
+
+function EditRecord({
+  endpoint,
+  resource,
+  row,
+  onSaved,
+}: {
+  endpoint: string;
+  resource: "contacts" | "products";
+  row: Row;
+  onSaved: () => void;
+}) {
+  const [open, setOpen] = useState(false),
+    [busy, setBusy] = useState(false),
+    [error, setError] = useState("");
+  const dialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    if (open) dialog.current?.showModal();
+  }, [open]);
+  return (
+    <>
+      <button className="secondary" onClick={() => setOpen(true)}>
+        Edit
+      </button>
+      {open && (
+        <dialog
+          ref={dialog}
+          onCancel={(e) => {
+            if (busy) e.preventDefault();
+            else setOpen(false);
+          }}
+          aria-label={`Edit ${row.name}`}
+          style={{
+            position: "fixed",
+            inset: 0,
+            zIndex: 20,
+            maxWidth: 600,
+            width: "calc(100% - 32px)",
+            maxHeight: "90vh",
+            overflow: "auto",
+            border: "1px solid #aebec6",
+            borderRadius: 12,
+            whiteSpace: "normal",
+            boxShadow: "0 0 0 100vmax #152d3966",
+          }}
+        >
+          <h2>Edit {String(row.name)}</h2>
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault();
+              setBusy(true);
+              setError("");
+              const data: Row = Object.fromEntries(
+                new FormData(e.currentTarget),
+              );
+              try {
+                if (resource === "products") {
+                  const value = String(data.price_paise);
+                  if (!/^\d+(\.\d{1,2})?$/.test(value))
+                    throw new Error("Use at most two decimal places.");
+                  const [whole, part = ""] = value.split(".");
+                  data.price_paise =
+                    Number(whole) * 100 + Number(part.padEnd(2, "0"));
+                }
+                const result = await fetch(endpoint, {
+                  method: "PATCH",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({
+                    ...data,
+                    id: row.id,
+                    version: row.version,
+                  }),
+                });
+                if (!result.ok) throw new Error((await result.json()).error);
+                setOpen(false);
+                onSaved();
+              } catch (e) {
+                setError(
+                  e instanceof Error
+                    ? e.message
+                    : "Could not confirm the update. Reload records before retrying.",
+                );
+              } finally {
+                setBusy(false);
+              }
+            }}
+          >
+            <fieldset disabled={busy} style={{ border: 0, padding: 0 }}>
+              <div className="form-grid">
+                {resources[resource].columns.map((key) => (
+                  <label key={key}>
+                    {label(key)}
+                    {key === "kind" ? (
+                      <select name={key} defaultValue={String(row[key])}>
+                        {["customer", "supplier", "both"].map((kind) => (
+                          <option key={kind}>{kind}</option>
+                        ))}
+                      </select>
+                    ) : (
+                      <input
+                        name={key}
+                        type={
+                          key === "price_paise"
+                            ? "number"
+                            : key === "email"
+                              ? "email"
+                              : "text"
+                        }
+                        step={key === "price_paise" ? "0.01" : undefined}
+                        min={key === "price_paise" ? "0" : undefined}
+                        maxLength={key === "notes" ? 300 : 120}
+                        required={!["email", "phone", "notes"].includes(key)}
+                        defaultValue={
+                          key === "price_paise"
+                            ? Number(row[key]) / 100
+                            : String(row[key] ?? "")
+                        }
+                      />
+                    )}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+            {error && (
+              <p className="error" role="alert">
+                {error}
+              </p>
+            )}
+            <div className="links">
+              <button disabled={busy}>
+                {busy ? "Saving…" : "Save changes"}
+              </button>
+              <button
+                type="button"
+                className="secondary"
+                disabled={busy}
+                onClick={() => setOpen(false)}
+              >
+                Cancel
+              </button>
+            </div>
+          </form>
+        </dialog>
+      )}
+    </>
   );
 }

@@ -499,3 +499,82 @@ describe("private Vault and database security advisors", () => {
     }
   });
 });
+
+describe("record editing security and conflicts", () => {
+  it("allows CRM staff to correct contacts and audits the update", async () => {
+    await as(users[2]);
+    await q(
+      "update bon_contacts set phone='+91 9000000000',version=version+1 where id=$1",
+      [c1],
+    );
+    expect(
+      await scalar("select version from bon_contacts where id=$1", [c1]),
+    ).toBe(2);
+    await as(users[0]);
+    expect(
+      await scalar(
+        "select count(*) from bon_audit_events where entity_id=$1 and action='bon_contacts:UPDATE'",
+        [c1],
+      ),
+    ).toBe(1);
+  });
+  it("rejects stale record edits without losing newer changes", async () => {
+    await as(users[0]);
+    expect(
+      await q(
+        "update bon_contacts set phone='Stale',version=2 where id=$1 and version=1 returning id",
+        [c1],
+      ),
+    ).toHaveLength(0);
+    expect(
+      await scalar("select phone from bon_contacts where id=$1", [c1]),
+    ).toBe("+91 9000000000");
+    await expect(
+      q("update bon_contacts set phone='Bad version' where id=$1", [c1]),
+    ).rejects.toThrow();
+  });
+  it("cannot move an edited contact into another tenant", async () => {
+    await as(users[0]);
+    await expect(
+      q(
+        "update bon_contacts set business_id=$1,version=version+1 where id=$2",
+        [b2, c1],
+      ),
+    ).rejects.toThrow();
+  });
+  it("viewer edits affect no rows", async () => {
+    await as(users[3]);
+    expect(
+      await q(
+        "update bon_contacts set name='Viewer overwrite',version=version+1 where id=$1 returning id",
+        [c1],
+      ),
+    ).toHaveLength(0);
+  });
+  it("other tenant edits affect no rows", async () => {
+    await as(users[1]);
+    expect(
+      await q(
+        "update bon_contacts set name='Foreign overwrite',version=version+1 where id=$1 returning id",
+        [c1],
+      ),
+    ).toHaveLength(0);
+  });
+  it("product corrections require inventory permission", async () => {
+    await as(users[2]);
+    expect(
+      await q(
+        "update bon_products set price_paise=100,version=version+1 where id=$1 returning id",
+        [p1],
+      ),
+    ).toHaveLength(0);
+    await as(users[0]);
+    await q(
+      "update bon_products set price_paise=2700,version=version+1 where id=$1",
+      [p1],
+    );
+    expect(
+      await scalar("select price_paise from bon_products where id=$1", [p1]),
+    ).toBe(2700);
+  });
+});

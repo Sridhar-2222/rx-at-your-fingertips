@@ -154,3 +154,48 @@ export async function DELETE(request: Request, context: Context) {
     return failure(error);
   }
 }
+
+export async function PATCH(request: Request, context: Context) {
+  try {
+    checkOrigin(request);
+    const { id, resource } = await context.params;
+    if (
+      !z.uuid().safeParse(id).success ||
+      !["contacts", "products"].includes(resource)
+    )
+      throw new HttpError(404, "Editing is unavailable for this module.");
+    const definition = resources[resource as "contacts" | "products"];
+    const { client } = await tenant(id, definition.permission);
+    const body = await jsonBody(request);
+    const identity = z
+      .object({
+        id: z.uuid(),
+        version: z.number().int().min(1).max(2147483646),
+      })
+      .safeParse(body);
+    const values = definition.schema.safeParse(body);
+    if (!identity.success || !values.success)
+      throw new HttpError(400, "Check the record fields.");
+    const { data, error } = await client
+      .from(definition.table)
+      .update({ ...values.data, version: identity.data.version + 1 })
+      .eq("business_id", id)
+      .eq("id", identity.data.id)
+      .eq("version", identity.data.version)
+      .select("id")
+      .maybeSingle();
+    if (error)
+      throw new HttpError(
+        400,
+        "Could not update. Check fields, duplicate SKU and permissions.",
+      );
+    if (!data)
+      throw new HttpError(
+        409,
+        "This record changed or is unavailable. Reload the records before editing.",
+      );
+    return Response.json({ saved: true });
+  } catch (error) {
+    return failure(error);
+  }
+}

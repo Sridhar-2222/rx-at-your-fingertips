@@ -13,7 +13,7 @@ can copy `bon/` into a dedicated repository without healthcare source or history
 | Businesses                                             | Registration, business selection, industry setting, tenant membership                                      | Hosted BON database provisioning                                             |
 | Authentication                                         | Server-side Supabase sign-up/sign-in, email confirmation endpoint, cookie refresh, sign-out                | Real hosted account/SMTP acceptance test, password recovery, MFA             |
 | Staff                                                  | Six roles, owner-controlled membership, departments, remove access                                         | Email invitations, ownership transfer, custom permissions                    |
-| CRM                                                    | Customer/supplier register, validated entry, tenant-scoped lists and search                                | Edit/archive, CRM pipeline and activities                                    |
+| CRM                                                    | Customer/supplier register, validated entry, tenant-scoped lists/search and audited editing                | Archive, CRM pipeline and activities                                         |
 | Sales/purchases                                        | Draft quotations, sales and purchase orders with contact links and manually entered totals                 | Line items, taxes, issue/accept workflow, invoices, accounting/stock posting |
 | Inventory                                              | Products, warehouses, atomic receipts/issues, balances, immutable movements, retry keys, nonnegative stock | Reservations, transfers, cost valuation, import, industry fields             |
 | Expenses                                               | Manual expense register; finance-only access and totals                                                    | Approvals and posted accounting entries                                      |
@@ -132,3 +132,5 @@ No public BON deployment exists yet. Next operational step: select the Supabase
 organization, confirm any quoted hosting/project cost, create an independent
 database, apply this tested migration there, configure Auth/Storage and verify two
 real users in two businesses before inviting real customers.
+
+Customer and product editing uses column-specific UPDATE grants, tenant/role RLS, audit triggers and version checks to reject stale saves. No stock quantity or financial history is editable through these forms. This follow-up migration remains local-only until a separate BON database is available.

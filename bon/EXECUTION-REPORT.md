@@ -62,3 +62,16 @@ organization. One accessible organization was found:
 there would be separate from its existing healthcare project. Obtain the quote
 and required cost confirmation after that choice, then provision and run real
 integration checks. Never reuse the healthcare database.
+
+## Follow-up: customer and product editing (5 November 2026)
+
+Added correction forms, a validated PATCH endpoint, column-scoped UPDATE grants,
+role/tenant RLS, version-based conflict detection and audit triggers. Existing
+stock movements and financial history remain immutable. Both existing Supabase
+projects are confirmed by the owner as in use, so neither is repurposed for BON.
+
+Verification: 49 unit/API/database tests passed (including 35 database checks and
+5 mocked API-handler checks), production build passed, 4 existing browser/API
+regression tests passed, and npm audit returned zero known vulnerabilities.
+The new editing forms have not been exercised in a signed-in hosted browser;
+that acceptance test and the two local-only migrations await BON's own database.
