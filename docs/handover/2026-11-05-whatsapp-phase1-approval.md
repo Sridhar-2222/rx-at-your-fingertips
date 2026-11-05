@@ -1,7 +1,8 @@
 # WhatsApp Phase 1 — approved by owner 6 Nov 2026
 
 Prepared 5 Nov 2026; approved 6 Nov 2026. Status: migration **live** as `20261105185623_whatsapp_operations`
-(security audit 8/8 on live), branch merged to `main`, Edge Function deployed with live sending **off**. Step 4 below
+(security audit 8/8 on live), branch merged to `main`, Edge Function `smooth-responder` v6 deployed (version 9) with live sending **off**; Lovable published.
+`APP_PUBLIC_URL` not set yet (bot falls back to the project--…lovable.app address). Step 4 below
 (real number, `WA_LIVE_SEND`) is still waiting for the owner.
 
 WhatsApp becomes a second door into the **same** operations engine as the app. No separate chatbot, no AppSheet, no rebuild.
@@ -81,6 +82,9 @@ No existing table, function, policy or row is changed.
 ## Rollback plan
 
 1. **Bot:** redeploy `whatsapp/smooth-responder-v5` (unchanged in the repo) — instant, no data change.
+   Note (6 Nov): what was live before v6 was **not** v5 but an older ungated "Hello" bot (Edge Function version 8,
+   5 test messages, last 17 Oct). Its exact source is kept in `whatsapp/smooth-responder-live-v8/` for the record;
+   v5 is still the recommended rollback because it is gated and fails closed.
 2. **Database:** run `supabase/backups/20261105-whatsapp-phase1-rollback.sql` (drops the 4 new tables and 9 new functions).
    It does **not** delete what people saved or ordered (ordinary `patient_records` / `patient_preorders` rows and vault
    files stay with their owners); audit rows are kept.
