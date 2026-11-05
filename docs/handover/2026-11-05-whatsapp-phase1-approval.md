@@ -1,7 +1,8 @@
-# WhatsApp Phase 1 — for owner approval (nothing live yet)
+# WhatsApp Phase 1 — approved by owner 6 Nov 2026
 
-Prepared 5 Nov 2026. Branch `claude/stockeasy-ai-upgrade-deploy-kwyytz` only — **not merged to `main`**, not applied to the
-production database, Edge Function not deployed, live messaging not enabled.
+Prepared 5 Nov 2026; approved 6 Nov 2026. Status: migration **live** as `20261105185623_whatsapp_operations`
+(security audit 8/8 on live), branch merged to `main`, Edge Function deployed with live sending **off**. Step 4 below
+(real number, `WA_LIVE_SEND`) is still waiting for the owner.
 
 WhatsApp becomes a second door into the **same** operations engine as the app. No separate chatbot, no AppSheet, no rebuild.
 
@@ -18,7 +19,7 @@ WhatsApp becomes a second door into the **same** operations engine as the app. N
 **Privacy rule kept:** no photo is sent to any AI. Prescriptions sent on WhatsApp are stored for the person; the pharmacist
 confirms lines as today. Unlinked numbers get only menus/link instructions; their photos are not downloaded.
 
-## Proposed schema changes (`supabase/migrations/20261105020000_whatsapp_operations.sql`)
+## Schema changes (`supabase/migrations/20261105185623_whatsapp_operations.sql`)
 
 New tables (all RLS on):
 
