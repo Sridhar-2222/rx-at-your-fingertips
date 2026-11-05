@@ -1,20 +1,8 @@
 import Link from "next/link";
 import { signOut } from "@/app/auth/actions";
-export const modules = [
-  ["dashboard", "Overview"],
-  ["profile", "Business page"],
-  ["catalogue", "Product & service catalogue"],
-  ["contacts", "Customers & suppliers"],
-  ["orders", "Quotations & orders"],
-  ["products", "Products"],
-  ["warehouses", "Warehouses"],
-  ["inventory", "Stock movements"],
-  ["expenses", "Expenses"],
-  ["vault", "Customer Vault"],
-  ["members", "Staff & roles"],
-  ["departments", "Departments"],
-  ["roadmap", "More modules"],
-];
+import { moduleDefinitions, visibleModules } from "@/lib/workspace-home";
+import type { Role } from "@/lib/domain";
+export const modules = moduleDefinitions;
 export function Header({ signedIn = false }: { signedIn?: boolean }) {
   return (
     <header className="top">
@@ -41,10 +29,12 @@ export function Header({ signedIn = false }: { signedIn?: boolean }) {
 export function Shell({
   id,
   current,
+  role,
   children,
 }: {
   id: string;
   current: string;
+  role: Role;
   children: React.ReactNode;
 }) {
   return (
@@ -52,7 +42,7 @@ export function Shell({
       <Header signedIn />
       <div className="layout">
         <aside>
-          {modules.map(([path, label]) => (
+          {visibleModules(role).map(([path, label]) => (
             <Link
               key={path}
               className={current === path ? "active" : ""}

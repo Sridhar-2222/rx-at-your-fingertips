@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { WorkspaceHome } from "@/components/workspace-home";
+import { canOpenModule } from "@/lib/workspace-home";
 import { notFound } from "next/navigation";
 import { Shell, modules } from "@/components/shell";
 import { Records, VaultUpload } from "@/components/records";
@@ -9,8 +11,6 @@ import {
   resources,
   isResource,
   money,
-  industryExtensions,
-  type industries,
 } from "@/lib/domain";
 export const dynamic = "force-dynamic";
 export default async function Module({
@@ -44,11 +44,9 @@ export default async function Module({
     if (result.error) throw new Error("Summary unavailable.");
     stats = result.data;
   }
-  const limited =
-    (module === "expenses" && !can(role, "finance")) ||
-    (["members", "departments"].includes(module) && !can(role, "staff"));
+  const limited = !canOpenModule(role,module);
   return (
-    <Shell id={id} current={module}>
+    <Shell id={id} current={module} role={role}>
       <div className="row">
         <div>
           <p className="eyebrow">
@@ -89,33 +87,7 @@ export default async function Module({
               </div>
             ))}
           </div>
-          <div className="cards">
-            <div className="card">
-              <h2>Your next steps</h2>
-              <ol>
-                <li>Add your customers and suppliers.</li>
-                <li>Register products and warehouses.</li>
-                <li>Record stock received or issued.</li>
-                <li>Save draft orders and private documents.</li>
-              </ol>
-            </div>
-            <div className="card">
-              <h2>Common core, industry ready</h2>
-              <p className="muted">
-                The workspace uses your selected industry. Specialist workflows
-                below are planned and are not active.
-              </p>
-              {(
-                industryExtensions[
-                  business.industry as (typeof industries)[number]
-                ] || []
-              ).map((item) => (
-                <p key={item}>
-                  {item} <span className="pill">Planned</span>
-                </p>
-              ))}
-            </div>
-          </div>
+          <WorkspaceHome industry={business.industry} role={role} id={id}/>
         </>
       ) : isResource(module) ? (
         <>

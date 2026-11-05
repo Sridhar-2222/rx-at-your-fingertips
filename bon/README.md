@@ -148,3 +148,18 @@ The sample workspace now includes a business-page editor using temporary made-up
 information. Public publication, QR links, catalogue photos/videos and enquiries
 remain pending. This increment requires the new BON-only migration; it has not
 been applied to a hosted database. No real customer records were used.
+
+## Shared app and role homes — 6 November 2026
+
+One BON app now presents industry-specific priorities for all 12 approved
+business types and task homes for its six existing roles: owner, admin, manager,
+accountant, staff and viewer. The sidebar and page access check share the same
+module visibility rules; API authorization and database RLS still enforce access.
+Business type changes task priorities only, never permissions or data ownership.
+
+`/demo/workspaces` lets the owner explore industries and roles using synthetic
+content, without changing any real membership. Sample task links open the matching
+existing sample section. Specialist operations and automatic exception/evening
+reviews remain explicitly pending. Auditor/customer portals, branch-level and
+finer department permissions still require implementation; viewer is not presented
+as an implemented auditor role. These source changes are not a live deployment.

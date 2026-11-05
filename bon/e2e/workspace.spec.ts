@@ -90,3 +90,17 @@ test("sample catalogue accepts products and services", async ({page}) => {
   await expect(page.getByRole('heading',{name:'Sample installation'})).toBeVisible();
   await expect(page.getByRole('status')).toContainText('Nothing has been published');
 });
+
+test("business and role previews show appropriate tasks and working sample links",async({page})=>{
+  await page.goto('/demo/workspaces');
+  await page.getByLabel('Business type',{exact:true}).selectOption('Hotels');
+  await page.getByLabel('Sample role',{exact:true}).selectOption('staff');
+  await expect(page.getByRole('heading',{name:'Staff home',exact:true})).toBeVisible();
+  const home=page.getByRole('region',{name:'Your workspace'});
+  await expect(home.getByRole('link',{name:/Expenses/})).toHaveCount(0);
+  await expect(home.getByRole('link',{name:/Staff & roles/})).toHaveCount(0);
+  await page.getByText('Industry features still to build',{exact:true}).click();
+  await expect(page.getByText('Rooms and reservations — Pending',{exact:true})).toBeVisible();
+  await home.getByRole('link',{name:/Customers & suppliers/}).click();
+  await expect(page.getByRole('heading',{name:'Customers & suppliers',exact:true})).toBeVisible();
+});

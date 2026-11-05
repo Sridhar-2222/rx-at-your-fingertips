@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Header } from "@/components/shell";
 import { BusinessProfileEditor } from "@/components/business-profile";
 import { money } from "@/lib/domain";
@@ -30,9 +30,15 @@ export default function Demo() {
     "Customer Vault",
     "More modules",
   ];
+  useEffect(() => {
+    const section = new URLSearchParams(window.location.search).get("section");
+    const map: Record<string,string> = {dashboard:"Overview",profile:"Business page",catalogue:"Catalogue",contacts:"Customers & suppliers",orders:"Quotations & orders",products:"Inventory",warehouses:"Inventory",inventory:"Inventory",vault:"Customer Vault",expenses:"More modules",members:"More modules",departments:"More modules"};
+    if (section && map[section]) setTab(map[section]);
+  }, []);
   return (
     <>
       <Header />
+      <div className="welcome" style={{paddingBottom:0}}><Link href="/demo/workspaces">Explore business types and staff roles →</Link></div>
       <div className="layout">
         <aside>
           {tabs.map((t) => (
