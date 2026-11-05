@@ -21,7 +21,7 @@ import { gemmaErrors, gemmaUi, postGemma } from '@/lib/gemma-content';
 import { MetaAiReader } from './meta-ai-reader';
 import { AiRunGuard, photoSnapshot, type AiScope } from '@/lib/ai-run-guard';
 import { canStartCloudReading } from '@/lib/automatic-photo-reading';
-import { LocalOcrError, mapLocalOcrToCapture, recognizeCapturePhotosLocally, type LocalOcrProgress } from '@/lib/chemist-photo-ocr';
+import { LocalOcrError, mapLocalOcrToCapture, readProductPhotosLocally, recognizeCapturePhotosLocally, type LocalOcrProgress } from '@/lib/chemist-photo-ocr';
 import { pilotShopForEmail, reconnectPilotShop, rememberPilotShop, sessionState, SessionLostError, withReconnect } from '@/lib/pilot-session';
 type Path='/shop-stock'|'/purchase-invoice'|'/sales-bill';
 const pathFor=(k:CaptureKind):Path=>k==='product'?'/shop-stock':k==='purchase'?'/purchase-invoice':'/sales-bill';
@@ -94,8 +94,10 @@ function Flow({kind,biz,user,here}:{kind:CaptureKind;biz:string;user:string;here
   cancelAi(null,false);readAbort.current?.abort();const controller=new AbortController();readAbort.current=controller;const run=++readRun.current;setReadState('reading');setReadMsg(null);setReadProgress(null);setUnclear([]);setUnmatched([]);
   // Slow phone: stop after a time limit; staff type the details instead. A late result is ignored (run number moved on).
   const timer=setTimeout(()=>{if(run!==readRun.current)return;controller.abort();readRun.current+=1;setReadState('error');setReadProgress(null);setReadMsg(readUi.tooSlow);},READ_TIME_LIMIT_MS);
-  try{const recognized=await recognizeCapturePhotosLocally(photos,async photo=>{const {data,error}=await supabase.storage.from('chemist-captures').download(photo.path);if(error||!data)throw error??new Error('photo_download_failed');return data;},progress=>{if(run===readRun.current)setReadProgress(progress);},controller.signal);
-   if(run!==readRun.current||controller.signal.aborted)return;const mapped=mapLocalOcrToCapture(kind,recognized);const applied=applyReading(kind,dRef.current,mapped.fields,entries.data??[]);const remainingUnclear=kind==='product'?unresolvedProductFields(mapped.unclear,applied.details):mapped.unclear;setD(applied.details);setVerified(false);setUnclear(remainingUnclear.slice(0,20));setUnmatched(applied.unmatched);setReadState('done');setReadMsg(mapped.hasSuggestions?readUi.read:readUi.noText);
+  try{const load=async(photo:CapturePhoto)=>{const {data,error}=await supabase.storage.from('chemist-captures').download(photo.path);if(error||!data)throw error??new Error('photo_download_failed');return data;};const onProgress=(progress:LocalOcrProgress)=>{if(run===readRun.current)setReadProgress(progress);};
+   // Product photos: glare-corrected reading on the phone first, original photo only to fill empty fields.
+   const mapped=kind==='product'?await readProductPhotosLocally(photos,load,onProgress,controller.signal):mapLocalOcrToCapture(kind,await recognizeCapturePhotosLocally(photos,load,onProgress,controller.signal));
+   if(run!==readRun.current||controller.signal.aborted)return;const applied=applyReading(kind,dRef.current,mapped.fields,entries.data??[]);const remainingUnclear=kind==='product'?unresolvedProductFields(mapped.unclear,applied.details):mapped.unclear;setD(applied.details);setVerified(false);setUnclear(remainingUnclear.slice(0,20));setUnmatched(applied.unmatched);setReadState('done');setReadMsg(mapped.hasSuggestions?readUi.read:readUi.noText);
   }catch(error){if(run!==readRun.current||controller.signal.aborted)return;setReadState('error');setReadMsg(error instanceof LocalOcrError?(error.code==='unsupported_format'?readUi.unsupportedFormat:error.code==='too_large'?readUi.tooLarge:readUi.failed):readUi.failed);}
   finally{clearTimeout(timer);if(readAbort.current===controller)readAbort.current=null;}}
  /** Stop on-device reading at once (staff tapped Stop, or a save started); typed details stay as they are. */

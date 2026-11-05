@@ -1,0 +1,8 @@
+[
+ {"name":"Dolo 650","generic":"Paracetamol Tablets IP","strength":"650 mg","batch":"DOBS3975","exp":"02/2028","exp_iso":"2028-02-29","mrp":"33.60","pack":"15 Tablets"},
+ {"name":"Pantop 40","generic":"Pantoprazole Gastro-resistant Tablets IP","strength":"40 mg","batch":"PT24117","exp":"11/2027","exp_iso":"2027-11-30","mrp":"155.00","pack":"15 Tablets"},
+ {"name":"Ecosprin 75","generic":"Aspirin Gastro-resistant Tablets IP","strength":"75 mg","batch":"300025006","exp":"10/2026","exp_iso":"2026-10-31","mrp":"5.20","pack":"14 Tablets"},
+ {"name":"Azithral 500","generic":"Azithromycin Tablets IP","strength":"500 mg","batch":"AZ4K0921","exp":"06/2027","exp_iso":"2027-06-30","mrp":"119.50","pack":"3 Tablets"},
+ {"name":"Shelcal 500","generic":"Calcium with Vitamin D3 Tablets","strength":"500 mg","batch":"SHC25038","exp":"03/2027","exp_iso":"2027-03-31","mrp":"128.00","pack":"15 Tablets"},
+ {"name":"Benotiamine Plus","generic":"Benfotiamine and Methylcobalamin Tablets","strength":"150 mg","batch":"BTP31108","exp":"10/2026","exp_iso":"2026-10-31","mrp":"229.00","pack":"10 Tablets"}
+]
