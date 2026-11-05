@@ -1,5 +1,5 @@
 // WhatsApp Cloud API bot logic — pure, runtime-agnostic (WebCrypto), unit tested.
-// Message bodies never carry medicine names, patient data or prices: only menus and app links.
+// Unlinked numbers get only menus and app links. Account actions for LINKED numbers live in ops.ts (v6).
 
 export type Lang = "te" | "en";
 export type Intent = "menu" | "stop" | "start" | "lang_te" | "lang_en" | "search" | "chemist" | "distributor" | "patient" | "doctor" | "unknown";
@@ -36,7 +36,8 @@ export async function verifySignature(rawBody: string | Uint8Array<ArrayBuffer>,
   return timingSafeEqualStr(got.toLowerCase(), expected);
 }
 
-export type Inbound = { id: string; from: string; text: string; kind: string; phoneNumberId: string | null };
+export type Media = { id: string; mime: string; filename: string | null };
+export type Inbound = { id: string; from: string; text: string; kind: string; phoneNumberId: string | null; media?: Media };
 export type StatusEv = { id: string; status: string; at: string | null; error: string | null };
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -55,7 +56,12 @@ export function parsePayload(p: unknown): { messages: Inbound[]; statuses: Statu
         const text = kind === "text" ? String(m.text?.body ?? "")
           : kind === "interactive" ? String(m.interactive?.button_reply?.id ?? m.interactive?.list_reply?.id ?? "")
           : kind === "button" ? String(m.button?.payload ?? "") : "";
-        messages.push({ id: m.id, from: m.from, text: text.slice(0, 500), kind, phoneNumberId: pid });
+        // v6: photos and documents carry their media id so a LINKED person can choose to save them to their vault.
+        const md: Raw = kind === "image" ? m.image : kind === "document" ? m.document : null;
+        const media: Media | undefined = md && typeof md.id === "string" && /^[0-9A-Za-z_-]{1,100}$/.test(md.id)
+          ? { id: md.id, mime: String(md.mime_type ?? "").toLowerCase().split(";")[0]!.trim(), filename: typeof md.filename === "string" ? md.filename.slice(0, 120) : null }
+          : undefined;
+        messages.push({ id: m.id, from: m.from, text: text.slice(0, 500), kind, phoneNumberId: pid, ...(media ? { media } : {}) });
       }
       for (const s of (Array.isArray(v.statuses) ? v.statuses : []) as Raw[]) {
         if (typeof s?.id !== "string") continue;
@@ -94,14 +100,14 @@ export function replyFor(intent: Intent, lang: Lang, appUrl: string): string | n
     case "menu":
     case "unknown":
       return te
-        ? `Rx Fingertip కు స్వాగతం.\n1 – ఆసుపత్రి/సేవల శోధన\n2 – కెమిస్ట్\n3 – డిస్ట్రిబ్యూటర్\n4 – రోగి\n5 – డాక్టర్లు\nEnglish కోసం ENGLISH పంపండి. ఆపడానికి STOP.\nఆర్డర్లు, ఆరోగ్య వివరాలు యాప్‌లోనే: ${u("/")}`
-        : `Welcome to Rx Fingertip.\n1 – Search hospitals/services\n2 – Chemist\n3 – Distributor\n4 – Patient\n5 – Doctors\nSend TELUGU for Telugu. Send STOP to opt out.\nOrders and health details stay in the app: ${u("/")}`;
+        ? `Rx Fingertip కు స్వాగతం.\n1 – ఆసుపత్రి/సేవల శోధన\n2 – కెమిస్ట్\n3 – డిస్ట్రిబ్యూటర్\n4 – రోగి\n5 – డాక్టర్లు\nEnglish కోసం ENGLISH పంపండి. ఆపడానికి STOP.\nఇక్కడ మందులు ఆర్డర్ చేయడానికి లేదా ప్రిస్క్రిప్షన్ సేవ్ చేయడానికి ముందు మీ ఖాతాను లింక్ చేయండి: ${u("/whatsapp-link")}`
+        : `Welcome to Rx Fingertip.\n1 – Search hospitals/services\n2 – Chemist\n3 – Distributor\n4 – Patient\n5 – Doctors\nSend TELUGU for Telugu. Send STOP to opt out.\nTo order medicines or save prescriptions here, first link your account: ${u("/whatsapp-link")}`;
     case "lang_te": return replyFor("menu", "te", appUrl);
     case "lang_en": return replyFor("menu", "en", appUrl);
     case "search": return (te ? "యాప్‌లో వెతకండి: " : "Search in the app: ") + u(LINKS.search);
     case "chemist": return (te ? "కెమిస్ట్ పనులు యాప్‌లో: " : "Chemist tools in the app: ") + u(LINKS.chemist);
     case "distributor": return (te ? "డిస్ట్రిబ్యూటర్ పనులు యాప్‌లో: " : "Distributor tools in the app: ") + u(LINKS.distributor);
-    case "patient": return (te ? "రోగుల సేవలు యాప్‌లో. ఆరోగ్య వివరాలు WhatsApp లో పంపవద్దు: " : "Patient services in the app. Please don't send health details on WhatsApp: ") + u(LINKS.patient);
+    case "patient": return (te ? "రోగుల సేవలు. ఖాతా లింక్ చేయకముందు ఆరోగ్య వివరాలు WhatsApp లో పంపవద్దు. లింక్: " : "Patient services. Don't send health details here before linking your account. Link: ") + u("/whatsapp-link");
     case "doctor": return (te ? "డాక్టర్లు & ఆసుపత్రులు: " : "Doctors & hospitals: ") + u(LINKS.doctor);
   }
 }
@@ -137,7 +143,10 @@ export type BotStore = {
 };
 export type Sender = (body: unknown, phoneNumberId: string | null) => Promise<{ id: string | null; status: string; error: string | null }>;
 
-export async function processPayload(payload: unknown, store: BotStore, send: Sender, appUrl: string) {
+/** v6: account actions for linked numbers (ops.ts). Returns the reply, or undefined to fall back to the menu. */
+export type OpsHook = (m: Inbound, lang: Lang) => Promise<string | null | undefined>;
+
+export async function processPayload(payload: unknown, store: BotStore, send: Sender, appUrl: string, ops?: OpsHook) {
   const { messages, statuses } = parsePayload(payload);
   for (const s of statuses) await store.applyStatus(s);
   for (const m of messages) {
@@ -152,7 +161,9 @@ export async function processPayload(payload: unknown, store: BotStore, send: Se
       else await store.upsertContact(m.from, { lang });
       // Opted-out contacts get nothing except the one STOP confirmation.
       if (c && !c.opted_in && intent !== "start" && intent !== "stop") { await store.finishEvent(m.id, intent, null); continue; }
-      const text = replyFor(intent, lang, appUrl);
+      const base = intent === "stop" || intent === "start" || intent === "lang_te" || intent === "lang_en";
+      const handled = !base && ops ? await ops(m, lang) : undefined;
+      const text = handled !== undefined ? handled : replyFor(intent, lang, appUrl);
       if (text) {
         const r = await send({ messaging_product: "whatsapp", to: m.from, type: "text", text: { body: text, preview_url: false } }, m.phoneNumberId);
         await store.recordOutbound({ to: m.from, kind: "reply", reply_to: m.id, wa_message_id: r.id, status: r.status, error: r.error });

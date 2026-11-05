@@ -2506,6 +2506,66 @@ export type Database = {
         }
         Relationships: []
       }
+      wa_link_attempts: {
+        Row: {
+          at: string
+          id: number
+          wa_number: string
+        }
+        Insert: {
+          at?: string
+          id?: never
+          wa_number: string
+        }
+        Update: {
+          at?: string
+          id?: never
+          wa_number?: string
+        }
+        Relationships: []
+      }
+      wa_link_codes: {
+        Row: {
+          code: string
+          created_at: string
+          expires_at: string
+          user_id: string
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          expires_at: string
+          user_id: string
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          expires_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      wa_links: {
+        Row: {
+          last_used_at: string | null
+          linked_at: string
+          user_id: string
+          wa_number: string
+        }
+        Insert: {
+          last_used_at?: string | null
+          linked_at?: string
+          user_id: string
+          wa_number: string
+        }
+        Update: {
+          last_used_at?: string | null
+          linked_at?: string
+          user_id?: string
+          wa_number?: string
+        }
+        Relationships: []
+      }
       wa_outbound: {
         Row: {
           created_at: string
@@ -2542,6 +2602,27 @@ export type Database = {
           template_name?: string | null
           to_number?: string
           wa_message_id?: string | null
+        }
+        Relationships: []
+      }
+      wa_pending: {
+        Row: {
+          action: string
+          expires_at: string
+          payload: Json
+          wa_number: string
+        }
+        Insert: {
+          action: string
+          expires_at: string
+          payload?: Json
+          wa_number: string
+        }
+        Update: {
+          action?: string
+          expires_at?: string
+          payload?: Json
+          wa_number?: string
         }
         Relationships: []
       }
@@ -2778,6 +2859,7 @@ export type Database = {
         Returns: string
       }
       create_trade_invite: { Args: { p_distributor: string }; Returns: string }
+      create_wa_link_code: { Args: never; Returns: string }
       decide_return: {
         Args: {
           p_accept: boolean
@@ -3213,6 +3295,48 @@ export type Database = {
         Returns: string
       }
       take_back_return: { Args: { p_id: string }; Returns: number }
+      unlink_my_whatsapp: { Args: never; Returns: boolean }
+      wa_act_as: { Args: { p_number: string }; Returns: string }
+      wa_add_record: {
+        Args: {
+          p_kind: string
+          p_number: string
+          p_path: string
+          p_record: string
+          p_title: string
+        }
+        Returns: string
+      }
+      wa_claim_link: {
+        Args: { p_code: string; p_number: string }
+        Returns: string
+      }
+      wa_my_shops: {
+        Args: { p_number: string }
+        Returns: {
+          business_id: string
+          phone: string
+          shop_name: string
+        }[]
+      }
+      wa_submit_preorder: {
+        Args: {
+          p_business: string
+          p_items: Json
+          p_number: string
+          p_request: string
+        }
+        Returns: string
+      }
+      wa_unlink_number: { Args: { p_number: string }; Returns: boolean }
+      wa_whoami: {
+        Args: { p_number: string }
+        Returns: {
+          first_name: string
+          linked: boolean
+          user_id: string
+        }[]
+      }
       withdraw_care_announcement: { Args: { p_id: string }; Returns: undefined }
     }
     Enums: {

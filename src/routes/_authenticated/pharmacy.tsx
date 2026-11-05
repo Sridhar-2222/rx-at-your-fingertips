@@ -8,6 +8,7 @@ import { useLang } from "@/lib/i18n";
 import { Loading, LoadFailed } from "@/components/net-status";
 import { RoleTasks } from "@/components/role-tasks";
 import { ReachGrid } from "@/components/reach-grid";
+import { WaLinkedNotice } from "@/components/wa-linked-notice";
 import { MedicineSearch } from "@/components/medicine-search";
 import { LocalVideoPlayer } from "@/components/local-video-player";
 import { featureUi } from "@/lib/features";
@@ -70,6 +71,7 @@ function PharmacyPage() {
       <div className="mx-auto max-w-2xl space-y-6 px-4 py-8">
         <h1 className="text-3xl font-bold text-primary">{t(homeTitle(acct, shownMembers[0]?.businesses?.kind))}</h1>
         {acct && <p>{t(welcomeUi.accountType)}: <strong>{t(accountTypeLabel[acct])}</strong></p>}
+        <WaLinkedNotice userId={user.id} />
         {shownMembers.length === 0 ? (
           acct === "patient" || (!acct && skipped) ? (
             <section className="space-y-3 rounded-xl border bg-card p-4"><ReachGrid kind="patient" /><AllTasks kind="patient" /></section>

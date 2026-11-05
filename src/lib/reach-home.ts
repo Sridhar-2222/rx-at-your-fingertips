@@ -10,7 +10,12 @@ const p = (en: string, te: string): T => ({ en, te });
 
 /** Screens a Reach item may open: the existing task screens plus the analytics page. */
 export type ReachPath =
-  TaskPath | "/business-analytics" | "/stock-report" | "/announcements" | "/stock-book";
+  | TaskPath
+  | "/business-analytics"
+  | "/stock-report"
+  | "/announcements"
+  | "/stock-book"
+  | "/whatsapp-link";
 
 export type ReachIcon =
   | "users"
@@ -664,6 +669,14 @@ const PATIENT: ReachArea[] = [
           "అప్‌లోడ్ చేయండి, చూడండి, కొన్ని రోజులు పంచుకోండి",
         ),
       ),
+      go(
+        "/whatsapp-link",
+        p("Use on WhatsApp", "వాట్సాప్‌లో వాడండి"),
+        p(
+          "Order and save prescriptions by WhatsApp message",
+          "వాట్సాప్ సందేశంతో ఆర్డర్, ప్రిస్క్రిప్షన్ సేవ్",
+        ),
+      ),
     ],
   },
   {
@@ -694,6 +707,14 @@ const PATIENT: ReachArea[] = [
         "/my-shops",
         p("My chemist shops", "నా మెడికల్ షాపులు"),
         p("Join a shop with its code, send your list", "షాప్ కోడ్‌తో చేరి జాబితా పంపండి"),
+      ),
+      go(
+        "/whatsapp-link",
+        p("Use on WhatsApp", "వాట్సాప్‌లో వాడండి"),
+        p(
+          "Order and save prescriptions by WhatsApp message",
+          "వాట్సాప్ సందేశంతో ఆర్డర్, ప్రిస్క్రిప్షన్ సేవ్",
+        ),
       ),
     ],
   },

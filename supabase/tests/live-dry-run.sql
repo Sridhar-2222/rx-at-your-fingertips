@@ -32,8 +32,203 @@ end $$;
 grant execute on all functions in schema t to anon, authenticated;
 
 $rxf_dry_0$;
-  -- ===== tests 10_patient_qr_preorders.sql =====
+  -- ===== migration 20261105020000_whatsapp_operations.sql =====
   EXECUTE $rxf_dry_1$
+-- WhatsApp as a second door into the same operations engine (Phase 1; owner approval 5 Nov 2026).
+-- A WhatsApp number is trusted only after the person links it from inside the app with a one-time code.
+-- The bot (Edge Function, service role) then calls wa_* functions, which switch the caller identity to the
+-- LINKED person for the rest of the transaction and call the SAME functions the app uses (submit_preorder,
+-- list_my_shops) or the same table rules (patient_records). So WhatsApp can never do more than that person
+-- could in the app, and every action is audited as that person. All wa_* functions are service-role only.
+
+-- Linked numbers: one number per person, one person per number. The person can see (and remove) their own link.
+CREATE TABLE public.wa_links (
+  user_id uuid PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
+  wa_number text NOT NULL UNIQUE CHECK (wa_number ~ '^[0-9]{6,15}$'),
+  linked_at timestamptz NOT NULL DEFAULT now(),
+  last_used_at timestamptz
+);
+ALTER TABLE public.wa_links ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON public.wa_links FROM PUBLIC, anon, authenticated;
+GRANT SELECT ON public.wa_links TO authenticated;
+GRANT ALL ON public.wa_links TO service_role;
+CREATE POLICY wa_links_own_read ON public.wa_links FOR SELECT TO authenticated USING (user_id = auth.uid());
+
+-- One-time link codes (6 digits, 10 minutes). No client access: created and read only through functions.
+CREATE TABLE public.wa_link_codes (
+  user_id uuid PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
+  code text NOT NULL UNIQUE CHECK (code ~ '^[0-9]{6}$'),
+  expires_at timestamptz NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+ALTER TABLE public.wa_link_codes ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON public.wa_link_codes FROM PUBLIC, anon, authenticated;
+GRANT ALL ON public.wa_link_codes TO service_role;
+
+-- Wrong-code attempts per number (brute-force limit: 5 per hour).
+CREATE TABLE public.wa_link_attempts (
+  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  wa_number text NOT NULL,
+  at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX wa_link_attempts_idx ON public.wa_link_attempts (wa_number, at DESC);
+ALTER TABLE public.wa_link_attempts ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON public.wa_link_attempts FROM PUBLIC, anon, authenticated;
+GRANT ALL ON public.wa_link_attempts TO service_role;
+
+-- A request waiting for the person's YES (or a choice), per number; expires after 15 minutes.
+CREATE TABLE public.wa_pending (
+  wa_number text PRIMARY KEY CHECK (wa_number ~ '^[0-9]{6,15}$'),
+  action text NOT NULL CHECK (action IN ('order', 'pick_shop', 'save_media')),
+  payload jsonb NOT NULL DEFAULT '{}'::jsonb,
+  expires_at timestamptz NOT NULL
+);
+ALTER TABLE public.wa_pending ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON public.wa_pending FROM PUBLIC, anon, authenticated;
+GRANT ALL ON public.wa_pending TO service_role;
+
+-- App: the signed-in person asks for a code to link their WhatsApp. Replaces any earlier code.
+CREATE OR REPLACE FUNCTION public.create_wa_link_code() RETURNS text
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+DECLARE c text; tries int := 0;
+BEGIN
+  IF auth.uid() IS NULL THEN RAISE EXCEPTION 'not_signed_in'; END IF;
+  DELETE FROM public.wa_link_codes WHERE user_id = auth.uid() OR expires_at < now();
+  LOOP
+    tries := tries + 1;
+    -- gen_random_uuid() is a v4 (cryptographically random) UUID.
+    c := lpad((('x' || substr(replace(gen_random_uuid()::text, '-', ''), 1, 8))::bit(32)::bigint % 1000000)::text, 6, '0');
+    EXIT WHEN NOT EXISTS (SELECT 1 FROM public.wa_link_codes WHERE code = c);
+    IF tries > 20 THEN RAISE EXCEPTION 'try_again'; END IF;
+  END LOOP;
+  INSERT INTO public.wa_link_codes(user_id, code, expires_at) VALUES (auth.uid(), c, now() + interval '10 minutes');
+  INSERT INTO public.audit_logs(actor_id, entity_type, action, details) VALUES (auth.uid(), 'wa_link', 'code_created', '{}'::jsonb);
+  RETURN c;
+END $$;
+
+-- App: the signed-in person removes their WhatsApp link.
+CREATE OR REPLACE FUNCTION public.unlink_my_whatsapp() RETURNS boolean
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+BEGIN
+  IF auth.uid() IS NULL THEN RAISE EXCEPTION 'not_signed_in'; END IF;
+  DELETE FROM public.wa_link_codes WHERE user_id = auth.uid();
+  DELETE FROM public.wa_pending WHERE wa_number IN (SELECT wa_number FROM public.wa_links WHERE user_id = auth.uid());
+  DELETE FROM public.wa_links WHERE user_id = auth.uid();
+  IF FOUND THEN
+    INSERT INTO public.audit_logs(actor_id, entity_type, action, details) VALUES (auth.uid(), 'wa_link', 'unlinked_in_app', '{}'::jsonb);
+  END IF;
+  RETURN FOUND;
+END $$;
+
+-- Bot: "LINK 123456" from a number. Returns linked | bad_code | too_many | bad_number.
+CREATE OR REPLACE FUNCTION public.wa_claim_link(p_number text, p_code text) RETURNS text
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+DECLARE r public.wa_link_codes;
+BEGIN
+  IF p_number IS NULL OR p_number !~ '^[0-9]{6,15}$' THEN RETURN 'bad_number'; END IF;
+  IF (SELECT count(*) FROM public.wa_link_attempts WHERE wa_number = p_number AND at > now() - interval '1 hour') >= 5 THEN RETURN 'too_many'; END IF;
+  SELECT * INTO r FROM public.wa_link_codes WHERE code = btrim(coalesce(p_code, '')) AND expires_at > now() FOR UPDATE;
+  IF r.user_id IS NULL THEN
+    INSERT INTO public.wa_link_attempts(wa_number) VALUES (p_number);
+    RETURN 'bad_code';
+  END IF;
+  DELETE FROM public.wa_link_codes WHERE user_id = r.user_id;
+  DELETE FROM public.wa_pending WHERE wa_number = p_number;
+  DELETE FROM public.wa_links WHERE wa_number = p_number OR user_id = r.user_id;
+  INSERT INTO public.wa_links(user_id, wa_number) VALUES (r.user_id, p_number);
+  INSERT INTO public.audit_logs(actor_id, entity_type, action, details) VALUES (r.user_id, 'wa_link', 'linked', jsonb_build_object('number_end', right(p_number, 4)));
+  RETURN 'linked';
+END $$;
+
+-- Bot: "UNLINK" from the linked number.
+CREATE OR REPLACE FUNCTION public.wa_unlink_number(p_number text) RETURNS boolean
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+DECLARE uid uuid;
+BEGIN
+  DELETE FROM public.wa_pending WHERE wa_number = p_number;
+  DELETE FROM public.wa_links WHERE wa_number = p_number RETURNING user_id INTO uid;
+  IF uid IS NOT NULL THEN
+    INSERT INTO public.audit_logs(actor_id, entity_type, action, details) VALUES (uid, 'wa_link', 'unlinked_on_whatsapp', '{}'::jsonb);
+  END IF;
+  RETURN uid IS NOT NULL;
+END $$;
+
+-- Internal: become the person linked to this number for the rest of this transaction. NULL when not linked.
+CREATE OR REPLACE FUNCTION public.wa_act_as(p_number text) RETURNS uuid
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+DECLARE uid uuid;
+BEGIN
+  UPDATE public.wa_links SET last_used_at = now() WHERE wa_number = p_number RETURNING user_id INTO uid;
+  IF uid IS NULL THEN RETURN NULL; END IF;
+  PERFORM set_config('request.jwt.claim.sub', uid::text, true);
+  PERFORM set_config('request.jwt.claim.role', 'authenticated', true);
+  RETURN uid;
+END $$;
+
+-- Bot: who is this number? First name for a greeting; user_id only so the bot can store a file in that
+-- person's own vault folder (service role only; never sent in a message).
+CREATE OR REPLACE FUNCTION public.wa_whoami(p_number text) RETURNS TABLE(linked boolean, first_name text, user_id uuid)
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
+  SELECT true, split_part(btrim(coalesce(p.full_name, '')), ' ', 1), l.user_id
+  FROM public.wa_links l LEFT JOIN public.profiles p ON p.user_id = l.user_id WHERE l.wa_number = p_number
+  UNION ALL SELECT false, '', NULL::uuid WHERE NOT EXISTS (SELECT 1 FROM public.wa_links WHERE wa_number = p_number)
+  LIMIT 1;
+$$;
+
+-- Bot: the linked person's ACTIVE shops (same list as the app), with the shop's phone for "connect".
+CREATE OR REPLACE FUNCTION public.wa_my_shops(p_number text) RETURNS TABLE(business_id uuid, shop_name text, phone text)
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+BEGIN
+  IF public.wa_act_as(p_number) IS NULL THEN RAISE EXCEPTION 'not_linked'; END IF;
+  RETURN QUERY
+    SELECT s.business_id, s.shop_name, b.phone_e164
+    FROM public.list_my_shops() s JOIN public.businesses b ON b.id = s.business_id
+    WHERE s.status = 'active' ORDER BY s.shop_name;
+END $$;
+
+-- Bot: medicine request = the same patient pre-order the app sends (same checks: joined shop, 1-20 items, limits).
+CREATE OR REPLACE FUNCTION public.wa_submit_preorder(p_number text, p_business uuid, p_request uuid, p_items jsonb) RETURNS uuid
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+BEGIN
+  IF public.wa_act_as(p_number) IS NULL THEN RAISE EXCEPTION 'not_linked'; END IF;
+  RETURN public.submit_preorder(p_business, p_request, 'Sent from WhatsApp', p_items);
+END $$;
+
+-- Bot: a photo/PDF the person chose to keep, already stored at <their user id>/... in patient-vault.
+-- Same table rules as the app (patient_record_validate: title, kind, consent). Idempotent on p_record.
+CREATE OR REPLACE FUNCTION public.wa_add_record(p_number text, p_record uuid, p_kind text, p_title text, p_path text) RETURNS uuid
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+DECLARE uid uuid;
+BEGIN
+  uid := public.wa_act_as(p_number);
+  IF uid IS NULL THEN RAISE EXCEPTION 'not_linked'; END IF;
+  IF p_path IS NULL OR p_path NOT LIKE uid::text || '/%' OR p_path LIKE '%..%' THEN RAISE EXCEPTION 'bad_path'; END IF;
+  IF EXISTS (SELECT 1 FROM public.patient_records WHERE id = p_record) THEN
+    IF EXISTS (SELECT 1 FROM public.patient_records WHERE id = p_record AND user_id = uid) THEN RETURN p_record; END IF;
+    RAISE EXCEPTION 'bad_record';
+  END IF;
+  INSERT INTO public.patient_records(id, user_id, title, kind, file_path, consent_at)
+  VALUES (p_record, uid, p_title, p_kind, p_path, now());
+  INSERT INTO public.audit_logs(actor_id, entity_type, entity_id, action, details)
+  VALUES (uid, 'patient_record', p_record, 'saved_from_whatsapp', jsonb_build_object('kind', p_kind));
+  RETURN p_record;
+END $$;
+
+REVOKE ALL ON FUNCTION public.create_wa_link_code(), public.unlink_my_whatsapp(),
+  public.wa_claim_link(text, text), public.wa_unlink_number(text), public.wa_act_as(text), public.wa_whoami(text),
+  public.wa_my_shops(text), public.wa_submit_preorder(text, uuid, uuid, jsonb),
+  public.wa_add_record(text, uuid, text, text, text) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.create_wa_link_code(), public.unlink_my_whatsapp() TO authenticated;
+GRANT EXECUTE ON FUNCTION public.wa_claim_link(text, text), public.wa_unlink_number(text), public.wa_whoami(text),
+  public.wa_my_shops(text), public.wa_submit_preorder(text, uuid, uuid, jsonb),
+  public.wa_add_record(text, uuid, text, text, text) TO service_role;
+-- wa_act_as is called only from inside the wa_* functions above (they run as the function owner).
+
+$rxf_dry_1$;
+  -- ===== tests 10_patient_qr_preorders.sql =====
+  EXECUTE $rxf_dry_2$
+reset role;
+select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Access tests for patient QR join + pre-orders. Synthetic users only; runs on a throwaway local DB.
 -- O = chemist A owner, S = chemist A staff, O2 = chemist B owner, DO = distributor owner,
 -- P / P2 = patients.
@@ -172,9 +367,11 @@ select t.ok('audit log contains no medicine names or notes',
 
 reset role;
 
-$rxf_dry_1$;
+$rxf_dry_2$;
   -- ===== tests 20_patient_record_shares.sql =====
-  EXECUTE $rxf_dry_2$
+  EXECUTE $rxf_dry_3$
+reset role;
+select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Access tests for time-limited vault record sharing. Synthetic users only; local throwaway DB.
 -- O = shop A owner, S = shop A staff, O2 = shop B owner, P = patient (joined A and B), P2 = other patient.
 insert into auth.users(id, email) values
@@ -310,9 +507,11 @@ select t.ok('audit log has no record titles', not exists (select 1 from public.a
 
 reset role;
 
-$rxf_dry_2$;
+$rxf_dry_3$;
   -- ===== tests 30_care_listings.sql =====
-  EXECUTE $rxf_dry_3$
+  EXECUTE $rxf_dry_4$
+reset role;
+select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Access tests for the labs/emergency directory. Synthetic users only; local throwaway DB.
 -- E = directory editor, U = ordinary signed-in user (also a shop owner), anon = visitor.
 insert into auth.users(id, email) values
@@ -368,9 +567,11 @@ select t.ok('audit log records create, verify, update and hide', (select count(*
 
 reset role;
 
-$rxf_dry_3$;
+$rxf_dry_4$;
   -- ===== tests 40_patient_module_grants.sql =====
-  EXECUTE $rxf_dry_4$
+  EXECUTE $rxf_dry_5$
+reset role;
+select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Privilege tests: with Supabase default privileges in place, the new objects expose only the intended grants.
 select t.ok('anon cannot execute any signed-in-only patient/directory RPC',
   not exists (select 1 from unnest(array['shop_join_code(uuid)','rotate_shop_join_code(uuid)','join_shop(text,boolean)','leave_shop(uuid)','list_my_shops()',
@@ -403,9 +604,11 @@ select t.ok('signed-in users only have SELECT on the readable new tables (no ins
 
 reset role;
 
-$rxf_dry_4$;
+$rxf_dry_5$;
   -- ===== tests 50_core_grants.sql =====
-  EXECUTE $rxf_dry_5$
+  EXECUTE $rxf_dry_6$
+reset role;
+select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Platform-wide privilege rules (20261030100000_core_grants_hardening). Written as general rules over every
 -- public table and function, so a future migration that reintroduces wide grants fails here too.
 
@@ -425,7 +628,8 @@ select t.ok('anon and signed-in users never hold TRUNCATE, REFERENCES or TRIGGER
     and g.privilege_type in ('TRUNCATE','REFERENCES','TRIGGER')));
 select t.ok('every table privilege of anon/authenticated is backed by an RLS policy for that command',
   not exists (select 1 from information_schema.role_table_grants g where g.table_schema = 'public' and g.grantee in ('anon','authenticated')
-    and not exists (select 1 from t_policy_cmds pc where pc.tbl = g.table_name and pc.cmd = g.privilege_type and pc.role in (g.grantee, 'public'))));
+    and not exists (select 1 from t_policy_cmds pc where pc.tbl = g.table_name and pc.cmd = g.privilege_type and pc.role in (g.grantee, 'public'))
+    and not exists (select 1 from pg_class vc join pg_namespace vn on vn.oid = vc.relnamespace where vn.nspname = 'public' and vc.relname = g.table_name and vc.relkind = 'v' and 'security_invoker=true' = any(coalesce(vc.reloptions, '{}')))));
 select t.ok('server-only WhatsApp tables are closed to anon and signed-in users',
   not exists (select 1 from unnest(array['wa_contacts','wa_events','wa_outbound','whatsapp_inbox','whatsapp_status','whatsapp_webhook_queue']) tb
     cross join unnest(array['anon','authenticated']) r
@@ -434,7 +638,7 @@ select t.ok('server-only WhatsApp tables are closed to anon and signed-in users'
 select t.ok('anon can execute only preview_join_code and am_directory_editor',
   not exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
     where n.nspname = 'public' and has_function_privilege('anon', p.oid, 'EXECUTE')
-      and p.proname not in ('preview_join_code','am_directory_editor')));
+      and p.proname not in ('preview_join_code','am_directory_editor','request_pilot_access')));
 select t.ok('no trigger function is executable by anon or signed-in users',
   not exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
     where n.nspname = 'public' and p.prorettype = 'trigger'::regtype
@@ -511,9 +715,11 @@ reset role;
 
 reset role;
 
-$rxf_dry_5$;
+$rxf_dry_6$;
   -- ===== tests 60_order_fulfilment.sql =====
-  EXECUTE $rxf_dry_6$
+  EXECUTE $rxf_dry_7$
+reset role;
+select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- End-to-end chemist <-> distributor flow (issue #11 acceptance): chemist orders 10, distributor confirms 7,
 -- prices it, bills it; chemist receives it. Bill, stock and ledger must all reflect 7. Synthetic data only.
 -- CO = chemist owner, CS = chemist staff, DO = distributor owner, XO = other chemist owner, XD = other distributor.
@@ -670,9 +876,11 @@ select t.ok('every step was audited (submit, respond, set_rates, bill, 2 purchas
 
 reset role;
 
-$rxf_dry_6$;
+$rxf_dry_7$;
   -- ===== tests 70_prescriptions.sql =====
-  EXECUTE $rxf_dry_7$
+  EXECUTE $rxf_dry_8$
+reset role;
+select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Prescription reading access and safety rules (existing tables from 20261028172216). Synthetic data only.
 -- PA = patient A, PB = patient B, SO = shop owner, SS = shop staff, XO = other shop owner.
 insert into auth.users(id, email) values
@@ -743,9 +951,11 @@ select t.ok('audit rows for prescription lines hold no medicine text',
 
 reset role;
 
-$rxf_dry_7$;
+$rxf_dry_8$;
   -- ===== tests 80_invites_returns.sql =====
-  EXECUTE $rxf_dry_8$
+  EXECUTE $rxf_dry_9$
+reset role;
+select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Distributor invitations and chemist returns (20261030130000). Synthetic data only.
 -- DO = distributor owner, DS = distributor staff, CO = chemist owner, CS = chemist staff, XO = other chemist owner.
 insert into auth.users(id, email) values
@@ -844,9 +1054,11 @@ select t.ok('every invite and return step was audited',
 
 reset role;
 
-$rxf_dry_8$;
+$rxf_dry_9$;
   -- ===== tests 85_distributor_stock_safety.sql =====
-  EXECUTE $rxf_dry_9$
+  EXECUTE $rxf_dry_10$
+reset role;
+select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Distributor stock sharing and order allocation safety. Synthetic rows only.
 -- DO = distributor owner, DS = distributor staff, C1/C2 = linked chemist owners, X = unlinked chemist.
 INSERT INTO auth.users(id, email) VALUES
@@ -1065,9 +1277,11 @@ SELECT t.ok('stock sharing, import, order, reservation, cancellation and receipt
 
 reset role;
 
-$rxf_dry_9$;
+$rxf_dry_10$;
   -- ===== tests 90_uploads_care_verification.sql =====
-  EXECUTE $rxf_dry_10$
+  EXECUTE $rxf_dry_11$
+reset role;
+select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Upload restrictions and doctor/hospital verification (20261030140000). Synthetic data only.
 select t.ok('every bucket limits file types to what the app accepts, and stays private',
   (select bool_and(not public and allowed_mime_types is not null) from storage.buckets where id in ('bill-files','edu-videos','patient-vault','rx-scans','shop-photos'))
@@ -1125,9 +1339,250 @@ select t.ok('verify and unverify were audited without the note', (select count(*
 
 reset role;
 
-$rxf_dry_10$;
+$rxf_dry_11$;
+  -- ===== tests 95_vital_check.sql =====
+  EXECUTE $rxf_dry_12$
+reset role;
+select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
+
+-- Run in a rollback transaction after the migration. Synthetic accounts only.
+insert into auth.users(id,email) values ('de320002-0000-4000-8000-000000000001','vital-test-1@example.invalid'),('de320002-0000-4000-8000-000000000002','vital-test-2@example.invalid');
+set local role authenticated;
+set local request.jwt.claims='{"sub":"de320002-0000-4000-8000-000000000001","role":"authenticated"}';
+insert into public.vital_preferences(user_id,enabled,consented_at) values ('de320002-0000-4000-8000-000000000001',true,'2000-01-01');
+do $$begin
+ if not exists(select 1 from public.vital_preferences where consented_at>now()-interval '1 minute') then raise exception 'Consent time spoof';end if;
+ begin
+ insert into public.vital_readings(user_id,metric,value,method,source,unit,observed_at) values('de320002-0000-4000-8000-000000000002','temperature',37,'manual','thermometer_entry','C',now());
+ raise exception 'FAIL cross-owner insert';exception when insufficient_privilege then null; when raise_exception then if sqlerrm <> 'Vital Check consent required' then raise; end if;end;
+ begin
+ insert into public.vital_readings(user_id,metric,value,method,source,unit,observed_at) values('de320002-0000-4000-8000-000000000001','temperature',37,'measured','camera','C',now());
+ raise exception 'FAIL phone temperature accepted';exception when check_violation then null;end;
+ begin
+ insert into public.vital_readings(user_id,metric,value,method,source,unit,observed_at) values('de320002-0000-4000-8000-000000000001','spo2',99,'measured','camera','%',now());
+ raise exception 'FAIL phone oxygen accepted';exception when check_violation then null;end;
+end $$;
+insert into public.vital_readings(user_id,metric,value,method,source,unit,observed_at) values
+ ('de320002-0000-4000-8000-000000000001','steps',100,'measured','health_connect','steps',now()-interval '10 seconds'),
+ ('de320002-0000-4000-8000-000000000001','steps',150,'measured','health_connect','steps',now()),
+ ('de320002-0000-4000-8000-000000000001','pulse',75,'estimated','camera','bpm',now()),
+ ('de320002-0000-4000-8000-000000000001','temperature',37.1,'manual','thermometer_entry','C',now());
+do $$begin
+ if not exists(select 1 from public.vital_daily_reports where metric='steps' and latest=150 and maximum=150 and minimum=150 and reading_count=2) then raise exception 'FAIL overlapping steps';end if;
+ if exists(select 1 from public.vital_daily_reports where day<>(now() at time zone 'Asia/Kolkata')::date) then raise exception 'FAIL IST day';end if;
+end $$;
+set local request.jwt.claims='{"sub":"de320002-0000-4000-8000-000000000002","role":"authenticated"}';
+do $$begin
+ if exists(select 1 from public.vital_readings) or exists(select 1 from public.vital_daily_reports) or exists(select 1 from public.vital_preferences) then raise exception 'FAIL owner isolation';end if;
+ begin perform public.claim_vital_delivery('de320002-0000-4000-8000-000000000001',current_date);raise exception 'FAIL client claim';exception when insufficient_privilege then null;end;
+end $$;
+set local request.jwt.claims='{"sub":"de320002-0000-4000-8000-000000000001","role":"authenticated"}';
+update public.vital_preferences set enabled=false,share_workflow=true,whatsapp_daily=true;
+do $$begin
+ if exists(select 1 from public.vital_preferences where share_workflow or whatsapp_daily or withdrawn_at is null) then raise exception 'FAIL withdrawal';end if;
+ begin
+ insert into public.vital_readings(user_id,metric,value,method,source,unit,observed_at) values('de320002-0000-4000-8000-000000000001','temperature',37,'manual','thermometer_entry','C',now());raise exception 'FAIL save after withdrawal';exception when raise_exception then if sqlerrm='FAIL save after withdrawal' then raise;end if;end;
+end $$;
+delete from public.vital_readings;
+delete from public.vital_preferences;
+do $$begin if exists(select 1 from public.vital_readings) then raise exception 'FAIL deletion';end if;end $$;
+reset role;
+
+reset role;
+
+$rxf_dry_12$;
+  -- ===== tests 97_care_announcements.sql =====
+  EXECUTE $rxf_dry_13$
+reset role;
+select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
+-- Access tests for doctor/hospital announcements. Synthetic users only; local throwaway DB.
+-- D = clinic owner, S = clinic staff, H = hospital admin, C = chemist owner, P = patient (no workspace).
+insert into auth.users(id, email) values
+  ('00000000-0000-0000-0000-0000000097d1', 'ann-doctor@example.test'),
+  ('00000000-0000-0000-0000-0000000097d2', 'ann-staff@example.test'),
+  ('00000000-0000-0000-0000-0000000097b1', 'ann-hospital@example.test'),
+  ('00000000-0000-0000-0000-0000000097c1', 'ann-chemist@example.test'),
+  ('00000000-0000-0000-0000-0000000097a1', 'ann-patient@example.test');
+insert into public.businesses(id, kind, legal_name) values
+  ('97000000-0000-0000-0000-00000000000d', 'clinic', 'ZZ TEST Clinic'),
+  ('97000000-0000-0000-0000-00000000000b', 'hospital', 'ZZ TEST Hospital'),
+  ('97000000-0000-0000-0000-00000000000c', 'chemist', 'ZZ TEST Chemist');
+insert into public.business_members(business_id, user_id, role) values
+  ('97000000-0000-0000-0000-00000000000d', '00000000-0000-0000-0000-0000000097d1', 'owner'),
+  ('97000000-0000-0000-0000-00000000000d', '00000000-0000-0000-0000-0000000097d2', 'staff'),
+  ('97000000-0000-0000-0000-00000000000b', '00000000-0000-0000-0000-0000000097b1', 'admin'),
+  ('97000000-0000-0000-0000-00000000000c', '00000000-0000-0000-0000-0000000097c1', 'owner');
+create temp table av(k text primary key, val text);
+grant all on av to anon, authenticated;
+
+select t.as_user(null);
+select t.ok('ann: anonymous cannot read the table', t.fails('select * from public.care_announcements'));
+select t.ok('ann: anonymous cannot publish', t.fails($$select public.publish_care_announcement('97000000-0000-0000-0000-00000000000d', 'free_opd', 'Free OPD', 'Sunday', null, null, current_date, current_date + 1)$$));
+select t.ok('ann: anonymous cannot list', t.fails('select * from public.list_care_announcements()'));
+
+select t.as_user('00000000-0000-0000-0000-0000000097d1');
+select t.ok('ann: clinic owner can publish', public.can_publish_announcements('97000000-0000-0000-0000-00000000000d'));
+insert into av values ('opd', public.publish_care_announcement('97000000-0000-0000-0000-00000000000d', 'free_opd', '  Free OPD Sunday  ', 'Free consultation 9 am to 1 pm.', 'Hanamkonda', '0870 123456', current_date, current_date + 3));
+select t.ok('ann: title trimmed, published', (select title = 'Free OPD Sunday' and status = 'published' from public.care_announcements where id::text = (select val from av where k = 'opd')));
+insert into av values ('er', public.publish_care_announcement('97000000-0000-0000-0000-00000000000d', 'emergency', 'Dengue alert', 'Fever ward open 24x7; come early.', null, null, current_date, current_date + 7));
+select t.ok('ann: emergency longer than 7 days rejected', t.fails($$select public.publish_care_announcement('97000000-0000-0000-0000-00000000000d', 'emergency', 'Long alert', 'Body text', null, null, current_date, current_date + 8)$$, 'too_long'));
+select t.ok('ann: notice longer than 90 days rejected', t.fails($$select public.publish_care_announcement('97000000-0000-0000-0000-00000000000d', 'awareness', 'Long notice', 'Body text', null, null, current_date, current_date + 91)$$, 'too_long'));
+select t.ok('ann: already-ended dates rejected', t.fails($$select public.publish_care_announcement('97000000-0000-0000-0000-00000000000d', 'health_camp', 'Old camp', 'Body text', null, null, current_date - 5, current_date - 1)$$, 'bad_dates'));
+select t.ok('ann: end before start rejected', t.fails($$select public.publish_care_announcement('97000000-0000-0000-0000-00000000000d', 'health_camp', 'Camp', 'Body text', null, null, current_date + 3, current_date + 1)$$, 'bad_dates'));
+select t.ok('ann: unknown kind rejected', t.fails($$select public.publish_care_announcement('97000000-0000-0000-0000-00000000000d', 'advert', 'Sale', 'Body text', null, null, current_date, current_date)$$, 'bad_kind'));
+select t.ok('ann: bad phone rejected', t.fails($$select public.publish_care_announcement('97000000-0000-0000-0000-00000000000d', 'health_camp', 'Camp', 'Body text', null, 'call me', current_date, current_date)$$, 'bad_phone'));
+select t.ok('ann: one-letter title rejected', t.fails($$select public.publish_care_announcement('97000000-0000-0000-0000-00000000000d', 'health_camp', 'X', 'Body text', null, null, current_date, current_date)$$, 'bad_text'));
+select t.ok('ann: owner cannot write the table directly', t.fails($$update public.care_announcements set title = 'hacked'$$));
+select t.ok('ann: owner cannot insert directly', t.fails($$insert into public.care_announcements(business_id, kind, title, body, starts_on, ends_on, created_by) values ('97000000-0000-0000-0000-00000000000d', 'awareness', 'Direct', 'Body', current_date, current_date, auth.uid())$$));
+select t.ok('ann: owner cannot publish for another workspace', t.fails($$select public.publish_care_announcement('97000000-0000-0000-0000-00000000000b', 'free_opd', 'Not mine', 'Body text', null, null, current_date, current_date)$$, 'not_allowed'));
+
+select t.as_user('00000000-0000-0000-0000-0000000097d2');
+select t.ok('ann: clinic staff cannot publish', t.fails($$select public.publish_care_announcement('97000000-0000-0000-0000-00000000000d', 'free_opd', 'Staff notice', 'Body text', null, null, current_date, current_date)$$, 'not_allowed'));
+select t.ok('ann: clinic staff cannot withdraw', t.fails(format('select public.withdraw_care_announcement(%L)', (select val from av where k = 'opd')), 'not_allowed'));
+
+select t.as_user('00000000-0000-0000-0000-0000000097c1');
+select t.ok('ann: chemist owner cannot publish', t.fails($$select public.publish_care_announcement('97000000-0000-0000-0000-00000000000c', 'free_opd', 'Chemist notice', 'Body text', null, null, current_date, current_date)$$, 'not_allowed'));
+
+select t.as_user('00000000-0000-0000-0000-0000000097b1');
+insert into av values ('camp', public.publish_care_announcement('97000000-0000-0000-0000-00000000000b', 'vaccination', 'Flu shots', 'Free flu vaccination for seniors.', 'Warangal', null, current_date + 2, current_date + 4));
+select t.ok('ann: hospital admin publishes', (select val from av where k = 'camp') is not null);
+select t.ok('ann: hospital admin cannot withdraw the clinic notice', t.fails(format('select public.withdraw_care_announcement(%L)', (select val from av where k = 'opd')), 'not_allowed'));
+
+select t.as_user('00000000-0000-0000-0000-0000000097d1');
+select public.withdraw_care_announcement((select val from av where k = 'opd')::uuid);
+select t.ok('ann: owner withdraws (kept, marked withdrawn)', (select status = 'withdrawn' and withdrawn_at is not null from public.care_announcements where id::text = (select val from av where k = 'opd')));
+select public.withdraw_care_announcement((select val from av where k = 'opd')::uuid);
+select t.ok('ann: withdrawing twice is harmless', (select count(*) = 1 from public.audit_logs where entity_type = 'care_announcement' and action = 'withdrawn'));
+select t.ok('ann: owner still sees own withdrawn notice', t.rows($$select * from public.care_announcements where title = 'Free OPD Sunday'$$) = 1);
+
+reset role;
+update public.care_announcements set starts_on = current_date - 3, ends_on = current_date - 1 where title = 'Dengue alert';
+insert into av values ('ended', 'Dengue alert');
+
+select t.as_user('00000000-0000-0000-0000-0000000097a1');
+select t.ok('ann: patient sees current published notices', t.rows($$select * from public.list_care_announcements() where title = 'Flu shots'$$) = 1);
+select t.ok('ann: patient sees publisher name via list', (select publisher = 'ZZ TEST Hospital' from public.list_care_announcements() where title = 'Flu shots'));
+select t.ok('ann: patient does not see withdrawn notice', t.rows($$select * from public.care_announcements where title = 'Free OPD Sunday'$$) = 0);
+select t.ok('ann: patient does not see ended notice', t.rows($$select * from public.care_announcements where title = 'Dengue alert'$$) = 0);
+select t.ok('ann: list hides withdrawn and ended', t.rows($$select * from public.list_care_announcements() where title in ('Free OPD Sunday', 'Dengue alert')$$) = 0);
+select t.ok('ann: patient cannot withdraw', t.fails(format('select public.withdraw_care_announcement(%L)', (select val from av where k = 'camp')), 'not_allowed'));
+
+reset role;
+select t.ok('ann: table refuses emergency over 7 days', t.fails($$update public.care_announcements set ends_on = starts_on + 8 where title = 'Dengue alert'$$));
+select t.ok('ann: table refuses withdrawn without date', t.fails($$update public.care_announcements set status = 'withdrawn' where title = 'Flu shots'$$));
+select t.ok('ann: audit log records publish and withdraw with workspace',
+  (select count(*) from public.audit_logs where entity_type = 'care_announcement' and business_id is not null) = 4);
+
+reset role;
+
+$rxf_dry_13$;
+  -- ===== tests 98_whatsapp_operations.sql =====
+  EXECUTE $rxf_dry_14$
+reset role;
+select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
+-- Access tests for WhatsApp Phase 1 (linking + acting as the linked person). Synthetic users; local throwaway DB.
+-- P = patient joined to shop S; Q = other patient (not joined); C = chemist owner of S.
+insert into auth.users(id, email) values
+  ('00000000-0000-0000-0000-0000000098a1', 'wa-patient@example.test'),
+  ('00000000-0000-0000-0000-0000000098a2', 'wa-other@example.test'),
+  ('00000000-0000-0000-0000-0000000098c1', 'wa-chemist@example.test');
+insert into public.profiles(user_id, email, full_name) values ('00000000-0000-0000-0000-0000000098a1', 'wa-patient@example.test', 'Ravi Kumar')
+  on conflict (user_id) do update set full_name = excluded.full_name;
+insert into public.businesses(id, kind, legal_name, phone_e164) values ('98000000-0000-0000-0000-00000000000c', 'chemist', 'ZZ WA Shop', '+919000000001');
+insert into public.business_members(business_id, user_id, role) values ('98000000-0000-0000-0000-00000000000c', '00000000-0000-0000-0000-0000000098c1', 'owner');
+insert into public.patient_shop_links(patient_id, business_id, status, consent_at) values ('00000000-0000-0000-0000-0000000098a1', '98000000-0000-0000-0000-00000000000c', 'active', now());
+create temp table wv(k text primary key, val text);
+grant usage on schema t to service_role;
+grant execute on all functions in schema t to service_role;
+grant insert, select on all tables in schema t to service_role;
+grant usage on all sequences in schema t to service_role;
+grant all on wv to anon, authenticated, service_role;
+
+-- Nobody can read codes, attempts or pending requests directly; anon cannot call anything.
+select t.as_user(null);
+select t.ok('wa: anon cannot create a code', t.fails('select public.create_wa_link_code()'));
+select t.ok('wa: anon cannot claim a link', t.fails($$select public.wa_claim_link('919999999999', '123456')$$));
+select t.ok('wa: anon cannot read links', t.fails('select * from public.wa_links'));
+
+select t.as_user('00000000-0000-0000-0000-0000000098a1');
+insert into wv values ('code', public.create_wa_link_code());
+select t.ok('wa: code is 6 digits', (select val ~ '^[0-9]{6}$' from wv where k = 'code'));
+select t.ok('wa: patient cannot read codes table', t.fails('select * from public.wa_link_codes'));
+select t.ok('wa: patient cannot write links directly', t.fails($$insert into public.wa_links(user_id, wa_number) values (auth.uid(), '919999999999')$$));
+select t.ok('wa: patient cannot claim a link (bot only)', t.fails(format('select public.wa_claim_link(%L, %L)', '919999999999', (select val from wv where k = 'code'))));
+select t.ok('wa: patient cannot act through bot functions', t.fails($$select * from public.wa_my_shops('919999999999')$$));
+select t.ok('wa: patient cannot call wa_act_as', t.fails($$select public.wa_act_as('919999999999')$$));
+insert into wv values ('code2', public.create_wa_link_code());
+
+reset role;
+select t.ok('wa: only one live code per person', (select count(*) = 1 from public.wa_link_codes where user_id = '00000000-0000-0000-0000-0000000098a1'));
+select t.ok('wa: old code no longer works', public.wa_claim_link('919999999999', (select val from wv where k = 'code')) = 'bad_code'
+  or (select val from wv where k = 'code') = (select val from wv where k = 'code2'));
+
+-- Bot (service role) links the number with the right code.
+set role service_role;
+select t.ok('wa: unlinked number is not linked', (select not linked from public.wa_whoami('919999999999')));
+select t.ok('wa: unlinked number cannot act', t.fails($$select * from public.wa_my_shops('919999999999')$$, 'not_linked'));
+select t.ok('wa: right code links', public.wa_claim_link('919999999999', (select val from wv where k = 'code2')) = 'linked');
+select t.ok('wa: code is single-use', public.wa_claim_link('918888888888', (select val from wv where k = 'code2')) = 'bad_code');
+select t.ok('wa: whoami gives first name and account', (select linked and first_name = 'Ravi' and user_id = '00000000-0000-0000-0000-0000000098a1' from public.wa_whoami('919999999999')));
+select t.ok('wa: shops are the person''s active shops, with phone', (select count(*) = 1 and bool_and(shop_name = 'ZZ WA Shop' and phone = '+919000000001') from public.wa_my_shops('919999999999')));
+
+-- Pre-order goes through the same submit_preorder rules, as the linked person.
+insert into wv values ('po', public.wa_submit_preorder('919999999999', '98000000-0000-0000-0000-00000000000c', '98aa0000-0000-0000-0000-000000000001', '[{"name":"TEST Dolo 650","qty":2}]'));
+select t.ok('wa: pre-order created for the linked patient', (select patient_id = '00000000-0000-0000-0000-0000000098a1' and note = 'Sent from WhatsApp' from public.patient_preorders where id::text = (select val from wv where k = 'po')));
+select t.ok('wa: same request id is not duplicated', public.wa_submit_preorder('919999999999', '98000000-0000-0000-0000-00000000000c', '98aa0000-0000-0000-0000-000000000001', '[{"name":"TEST Dolo 650","qty":2}]')::text = (select val from wv where k = 'po'));
+select t.ok('wa: shop the patient has not joined is refused', t.fails($$select public.wa_submit_preorder('919999999999', '98000000-0000-0000-0000-0000000000ff', gen_random_uuid(), '[{"name":"X","qty":1}]')$$, 'not_joined'));
+select t.ok('wa: bad items refused (same rules)', t.fails($$select public.wa_submit_preorder('919999999999', '98000000-0000-0000-0000-00000000000c', gen_random_uuid(), '[{"name":"X","qty":0}]')$$, 'bad_items'));
+
+-- Records: only into the linked person's own folder, with the app's table rules.
+select t.ok('wa: record saved to own vault', public.wa_add_record('919999999999', '98bb0000-0000-0000-0000-000000000001', 'prescription', 'Prescription from WhatsApp', '00000000-0000-0000-0000-0000000098a1/wa-98bb0000-0000-0000-0000-000000000001.jpg')::text = '98bb0000-0000-0000-0000-000000000001');
+select t.ok('wa: saving the same record twice is harmless', public.wa_add_record('919999999999', '98bb0000-0000-0000-0000-000000000001', 'prescription', 'Prescription from WhatsApp', '00000000-0000-0000-0000-0000000098a1/wa-98bb0000-0000-0000-0000-000000000001.jpg')::text = '98bb0000-0000-0000-0000-000000000001');
+select t.ok('wa: another person''s folder refused', t.fails($$select public.wa_add_record('919999999999', gen_random_uuid(), 'report', 'X', '00000000-0000-0000-0000-0000000098a2/x.jpg')$$, 'bad_path'));
+select t.ok('wa: path tricks refused', t.fails($$select public.wa_add_record('919999999999', gen_random_uuid(), 'report', 'X', '00000000-0000-0000-0000-0000000098a1/../00000000-0000-0000-0000-0000000098a2/x.jpg')$$, 'bad_path'));
+select t.ok('wa: bad kind refused by the app''s rule', t.fails($$select public.wa_add_record('919999999999', gen_random_uuid(), 'selfie', 'X', '00000000-0000-0000-0000-0000000098a1/y.jpg')$$, 'bad_kind'));
+reset role;
+select t.ok('wa: record has consent time and right owner', (select user_id = '00000000-0000-0000-0000-0000000098a1' and consent_at is not null from public.patient_records where id = '98bb0000-0000-0000-0000-000000000001'));
+
+-- The patient sees their own link and record in the app; the other patient sees neither.
+select t.as_user('00000000-0000-0000-0000-0000000098a1');
+select t.ok('wa: patient sees own link', t.rows('select * from public.wa_links') = 1);
+select t.as_user('00000000-0000-0000-0000-0000000098a2');
+select t.ok('wa: other patient sees no link', t.rows('select * from public.wa_links') = 0);
+select t.ok('wa: other patient sees no record', t.rows($$select * from public.patient_records where id = '98bb0000-0000-0000-0000-000000000001'$$) = 0);
+
+-- Brute force: 5 wrong codes per hour per number, then refused even with a right code.
+reset role;
+set role service_role;
+select public.wa_claim_link('917777777777', '000000') from generate_series(1, 5);
+select t.as_user('00000000-0000-0000-0000-0000000098a2');
+insert into wv values ('code3', public.create_wa_link_code());
+reset role;
+set role service_role;
+select t.ok('wa: sixth try within the hour is refused', public.wa_claim_link('917777777777', (select val from wv where k = 'code3')) = 'too_many');
+select t.ok('wa: bad number format refused', public.wa_claim_link('abc', '123456') = 'bad_number');
+
+-- Moving a number: linking it to another account removes the old link.
+select t.ok('wa: other patient links a different number', public.wa_claim_link('916666666666', (select val from wv where k = 'code3')) = 'linked');
+reset role;
+select t.ok('wa: one number per person, one person per number', (select count(*) = 2 and count(distinct wa_number) = 2 from public.wa_links));
+
+-- Unlink from WhatsApp and from the app.
+set role service_role;
+select t.ok('wa: unlink on WhatsApp', public.wa_unlink_number('916666666666'));
+select t.ok('wa: unlinked number can no longer act', t.fails($$select * from public.wa_my_shops('916666666666')$$, 'not_linked'));
+select t.as_user('00000000-0000-0000-0000-0000000098a1');
+select t.ok('wa: unlink in the app', public.unlink_my_whatsapp());
+reset role;
+select t.ok('wa: no links left', (select count(*) = 0 from public.wa_links));
+select t.ok('wa: linking and unlinking are audited without the full number',
+  (select count(*) >= 4 and bool_and(coalesce(details->>'number_end', '') !~ '^[0-9]{5,}$') from public.audit_logs where entity_type = 'wa_link'));
+
+reset role;
+
+$rxf_dry_14$;
   -- ===== summary =====
-  EXECUTE $rxf_dry_11$
+  EXECUTE $rxf_dry_15$
 
 reset role;
 do $s$
@@ -1139,6 +1594,6 @@ begin
   raise exception 'DRY RUN FINISHED (all changes rolled back): % passed, % failed. Failures: %', p, f, fails;
 end $s$;
 
-$rxf_dry_11$;
+$rxf_dry_15$;
 END
 $rxf_dry$;

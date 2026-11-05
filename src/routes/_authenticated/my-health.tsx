@@ -8,6 +8,7 @@ import { mUi, refillDue } from "@/lib/modules";
 import { psUi } from "@/lib/patient-shops";
 import { VitalCheck } from "@/components/vital-check";
 import { PatientVault } from "@/components/patient-vault";
+import { WaLinkedNotice } from "@/components/wa-linked-notice";
 import { PatientCommunication } from "@/components/patient-communication";
 import { PatientSearch } from "@/components/patient-search";
 import { patientHomeUi } from "@/lib/patient-home";
@@ -48,7 +49,7 @@ function HealthPage() {
         <h1 className="text-3xl font-bold text-primary">{t(mUi.myHealth)}</h1>
         <PatientReach />
         <PatientSearch />
-        {!ready ? <Loading /> : session ? <div key={session.user.id} className="space-y-6"><PatientVault userId={session.user.id} compact /><VitalCheck userId={session.user.id} /><details className="border-t pt-2" onToggle={e => setMoreOpen(e.currentTarget.open)}><summary className="min-h-12 cursor-pointer py-3 font-semibold text-primary">{t(patientHomeUi.more)}</summary>{moreOpen && <div className="space-y-4 py-3">
+        {!ready ? <Loading /> : session ? <div key={session.user.id} className="space-y-6"><WaLinkedNotice userId={session.user.id} /><PatientVault userId={session.user.id} compact /><VitalCheck userId={session.user.id} /><details className="border-t pt-2" onToggle={e => setMoreOpen(e.currentTarget.open)}><summary className="min-h-12 cursor-pointer py-3 font-semibold text-primary">{t(patientHomeUi.more)}</summary>{moreOpen && <div className="space-y-4 py-3">
           <Link to="/my-shops" className="flex min-h-12 items-center font-semibold text-primary underline">{t(psUi.myShops)} →</Link>
           <Link to="/my-medicines" className="flex min-h-12 items-center font-semibold text-primary underline">{t(mcUi.open)} →</Link>
           <PatientCommunication userId={session.user.id} />

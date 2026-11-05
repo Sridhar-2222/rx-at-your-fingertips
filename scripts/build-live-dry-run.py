@@ -35,8 +35,13 @@ TAG = "rxf_dry"
 parts = [("helpers", helpers)]
 for f in mig:
     parts.append((f"migration {f.name}", f.read_text()))
+# A test file may wrap itself in begin; ... rollback; for standalone runs. Inside the single DO block those
+# lines cannot run (and are not needed: the whole block is rolled back), so they are dropped here.
+TX = re.compile(r"^\s*(begin|commit|rollback|start transaction)\s*;\s*$", re.I | re.M)
 for f in tests:
-    parts.append((f"tests {f.name}", f.read_text() + "\nreset role;\n"))
+    # Each file starts signed out, as it would in its own psql session (no identity leaks between files).
+    fresh = "reset role;\nselect set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);\n"
+    parts.append((f"tests {f.name}", fresh + TX.sub("", f.read_text()) + "\nreset role;\n"))
 parts.append(("summary", r"""
 reset role;
 do $s$

@@ -46,6 +46,7 @@ import { Route as AuthenticatedStockRecordsRouteImport } from './routes/_authent
 import { Route as AuthenticatedStockReportRouteImport } from './routes/_authenticated/stock-report'
 import { Route as AuthenticatedStockReviewRouteImport } from './routes/_authenticated/stock-review'
 import { Route as AuthenticatedWelcomeRouteImport } from './routes/_authenticated/welcome'
+import { Route as AuthenticatedWhatsappLinkRouteImport } from './routes/_authenticated/whatsapp-link'
 import { Route as ApiGemmaExplainRouteImport } from './routes/api/gemma-explain'
 import { Route as ApiGemmaReadRouteImport } from './routes/api/gemma-read'
 import { Route as ApiVitalDailyRouteImport } from './routes/api/vital-daily'
@@ -257,6 +258,12 @@ const AuthenticatedWelcomeRoute = AuthenticatedWelcomeRouteImport.update({
   path: '/welcome',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedWhatsappLinkRoute =
+  AuthenticatedWhatsappLinkRouteImport.update({
+    id: '/whatsapp-link',
+    path: '/whatsapp-link',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const ApiGemmaExplainRoute = ApiGemmaExplainRouteImport.update({
   id: '/api/gemma-explain',
   path: '/api/gemma-explain',
@@ -366,6 +373,7 @@ export interface FileRoutesByFullPath {
   '/stock-report': typeof AuthenticatedStockReportRoute
   '/stock-review': typeof AuthenticatedStockReviewRoute
   '/welcome': typeof AuthenticatedWelcomeRoute
+  '/whatsapp-link': typeof AuthenticatedWhatsappLinkRoute
   '/api/gemma-explain': typeof ApiGemmaExplainRoute
   '/api/gemma-read': typeof ApiGemmaReadRoute
   '/api/vital-daily': typeof ApiVitalDailyRoute
@@ -418,6 +426,7 @@ export interface FileRoutesByTo {
   '/stock-report': typeof AuthenticatedStockReportRoute
   '/stock-review': typeof AuthenticatedStockReviewRoute
   '/welcome': typeof AuthenticatedWelcomeRoute
+  '/whatsapp-link': typeof AuthenticatedWhatsappLinkRoute
   '/api/gemma-explain': typeof ApiGemmaExplainRoute
   '/api/gemma-read': typeof ApiGemmaReadRoute
   '/api/vital-daily': typeof ApiVitalDailyRoute
@@ -472,6 +481,7 @@ export interface FileRoutesById {
   '/_authenticated/stock-report': typeof AuthenticatedStockReportRoute
   '/_authenticated/stock-review': typeof AuthenticatedStockReviewRoute
   '/_authenticated/welcome': typeof AuthenticatedWelcomeRoute
+  '/_authenticated/whatsapp-link': typeof AuthenticatedWhatsappLinkRoute
   '/api/gemma-explain': typeof ApiGemmaExplainRoute
   '/api/gemma-read': typeof ApiGemmaReadRoute
   '/api/vital-daily': typeof ApiVitalDailyRoute
@@ -526,6 +536,7 @@ export interface FileRouteTypes {
     | '/stock-report'
     | '/stock-review'
     | '/welcome'
+    | '/whatsapp-link'
     | '/api/gemma-explain'
     | '/api/gemma-read'
     | '/api/vital-daily'
@@ -578,6 +589,7 @@ export interface FileRouteTypes {
     | '/stock-report'
     | '/stock-review'
     | '/welcome'
+    | '/whatsapp-link'
     | '/api/gemma-explain'
     | '/api/gemma-read'
     | '/api/vital-daily'
@@ -631,6 +643,7 @@ export interface FileRouteTypes {
     | '/_authenticated/stock-report'
     | '/_authenticated/stock-review'
     | '/_authenticated/welcome'
+    | '/_authenticated/whatsapp-link'
     | '/api/gemma-explain'
     | '/api/gemma-read'
     | '/api/vital-daily'
@@ -935,6 +948,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedWelcomeRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/whatsapp-link': {
+      id: '/_authenticated/whatsapp-link'
+      path: '/whatsapp-link'
+      fullPath: '/whatsapp-link'
+      preLoaderRoute: typeof AuthenticatedWhatsappLinkRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/api/gemma-explain': {
       id: '/api/gemma-explain'
       path: '/api/gemma-explain'
@@ -1062,6 +1082,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedStockReportRoute: typeof AuthenticatedStockReportRoute
   AuthenticatedStockReviewRoute: typeof AuthenticatedStockReviewRoute
   AuthenticatedWelcomeRoute: typeof AuthenticatedWelcomeRoute
+  AuthenticatedWhatsappLinkRoute: typeof AuthenticatedWhatsappLinkRoute
   AuthenticatedReachAreaRoute: typeof AuthenticatedReachAreaRoute
   AuthenticatedFeatureRoleIdRoute: typeof AuthenticatedFeatureRoleIdRoute
 }
@@ -1092,6 +1113,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedStockReportRoute: AuthenticatedStockReportRoute,
   AuthenticatedStockReviewRoute: AuthenticatedStockReviewRoute,
   AuthenticatedWelcomeRoute: AuthenticatedWelcomeRoute,
+  AuthenticatedWhatsappLinkRoute: AuthenticatedWhatsappLinkRoute,
   AuthenticatedReachAreaRoute: AuthenticatedReachAreaRoute,
   AuthenticatedFeatureRoleIdRoute: AuthenticatedFeatureRoleIdRoute,
 }
