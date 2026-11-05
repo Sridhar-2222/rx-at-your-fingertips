@@ -45,8 +45,15 @@ No existing table, function, policy or row is changed.
 - **Identity:** a phone number alone is never trusted. A number becomes "you" only after you, signed in, create a code and
   send it from that WhatsApp within 10 minutes. Codes are random (crypto UUID), single-use, replaced on each request.
   Brute force: 5 wrong codes per number per hour, then even a right code is refused.
-- **Least privilege:** the bot runs `wa_*` functions which switch identity to the linked person and then call the **app's
-  own** functions. RLS and checks apply as if the person used the app; WhatsApp cannot see or do more.
+- **Least privilege:** the bot runs `wa_*` functions which switch identity (`auth.uid()`) to the linked person and then
+  call the **app's own** functions. Precisely: the `wa_*` functions are SECURITY DEFINER, so table row-security (RLS) is
+  not what protects these calls — the protection is the identity checks inside `submit_preorder` / `list_my_shops`
+  (which use `auth.uid()` exactly as in the app) and, for `wa_add_record`, its own checks (own folder only, no `..`,
+  record id not someone else's) plus the existing `patient_record_validate` trigger. WhatsApp cannot see or do more than
+  the person could in the app.
+- **Code-sharing scam (added 6 Nov after review):** a person tricked into reading out their code would link the
+  trickster's number. Mitigations: a red "never tell this code to anyone" warning beside the code, and for 7 days after
+  linking both home screens (`/my-health`, `/pharmacy`) show "WhatsApp was linked: …1234 — Not you? Unlink it now".
 - **Confirmation:** orders need `YES`; saving a file needs an explicit choice (1/2/3); pending requests expire in 15 minutes.
 - **Takeover risk:** someone with the person's unlocked phone + app session could link — the same risk as the app itself.
   A number moved to a new account loses the old link automatically. Either side can unlink at any time.

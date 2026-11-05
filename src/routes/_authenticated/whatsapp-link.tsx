@@ -95,6 +95,14 @@ function WhatsAppLinkPage() {
                 {t(w.linkedAs)}: <b className="tabular-nums">{maskNumber(link.data.wa_number)}</b>{" "}
                 ✅
               </p>
+              <p className="text-sm text-muted-foreground">
+                {new Date(link.data.linked_at).toLocaleString("en-IN", {
+                  dateStyle: "medium",
+                  timeStyle: "short",
+                  timeZone: "Asia/Kolkata",
+                })}{" "}
+                — {t(w.notYou)}
+              </p>
               <button
                 type="button"
                 disabled={unlink.isPending}
@@ -114,6 +122,12 @@ function WhatsAppLinkPage() {
                   <p className="text-sm font-semibold text-muted-foreground">{t(w.yourCode)}</p>
                   <p className="text-4xl font-extrabold tracking-[0.3em] tabular-nums text-primary">
                     {code}
+                  </p>
+                  <p
+                    role="note"
+                    className="rounded-xl border-2 border-destructive bg-destructive/10 p-3 text-sm font-semibold text-destructive"
+                  >
+                    {t(w.neverShare)}
                   </p>
                   <a
                     href={linkMessageUrl(WHATSAPP_BOT_NUMBER, code)}

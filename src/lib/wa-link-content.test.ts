@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { linkMessageUrl, maskNumber, waLinkUi } from "./wa-link-content";
+import { isRecentLink, linkMessageUrl, maskNumber, waLinkUi } from "./wa-link-content";
 import { WHATSAPP_BOT_NUMBER } from "./launch-flags";
 import { commandOf } from "./wa-ops";
 
@@ -17,4 +17,14 @@ test("only the last four digits are ever shown", () => {
 
 test("all page text has real Telugu", () => {
   for (const s of Object.values(waLinkUi)) expect(/[ఀ-౿]/.test(s.te)).toBe(true);
+});
+
+test("a fresh link is flagged on the home screen for a week, then not", () => {
+  const now = new Date("2026-11-06T00:00:00Z");
+  expect(isRecentLink("2026-11-05T23:00:00Z", now)).toBe(true);
+  expect(isRecentLink("2026-10-30T00:00:01Z", now)).toBe(true);
+  expect(isRecentLink("2026-10-29T23:59:59Z", now)).toBe(false);
+  expect(isRecentLink("2026-11-07T00:00:00Z", now)).toBe(false);
+  expect(isRecentLink(null, now)).toBe(false);
+  expect(isRecentLink("not a date", now)).toBe(false);
 });

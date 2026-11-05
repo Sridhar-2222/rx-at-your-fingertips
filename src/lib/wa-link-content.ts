@@ -10,7 +10,29 @@ export function linkMessageUrl(botNumber: string, code: string): string {
   return `https://wa.me/${botNumber.replace(/[^0-9]/g, "")}?text=${encodeURIComponent(`LINK ${code}`)}`;
 }
 
+/** Days a fresh link is shown on the home screen, so a link the person did not make is noticed. */
+export const RECENT_LINK_DAYS = 7;
+
+/** True when the link was made within RECENT_LINK_DAYS (and not in the future). */
+export function isRecentLink(linkedAt: string | null | undefined, now: Date = new Date()): boolean {
+  if (!linkedAt) return false;
+  const at = Date.parse(linkedAt);
+  if (Number.isNaN(at)) return false;
+  const age = now.getTime() - at;
+  return age >= -60_000 && age <= RECENT_LINK_DAYS * 86_400_000;
+}
+
 export const waLinkUi = {
+  neverShare: p(
+    "Never tell this code to anyone — not the shop, not a caller, not a message. Anyone who sends it from their WhatsApp can order and save files as you.",
+    "ఈ కోడ్‌ను ఎవరికీ చెప్పకండి — షాప్‌కు కాదు, ఫోన్ చేసినవారికి కాదు, సందేశానికి కాదు. దాన్ని వారి వాట్సాప్ నుండి పంపిన ఎవరైనా మీ పేరుతో ఆర్డర్ చేయగలరు, ఫైళ్లు సేవ్ చేయగలరు.",
+  ),
+  recentLinked: p("WhatsApp was linked to your account", "మీ ఖాతాకు వాట్సాప్ లింక్ అయింది"),
+  notYou: p(
+    "Not you? Unlink it now.",
+    "మీరు చేయలేదా? ఇప్పుడే లింక్ తీసివేయండి.",
+  ),
+  manage: p("Check or unlink", "చూడండి లేదా తీసివేయండి"),
   title: p("Use Fingertip on WhatsApp", "వాట్సాప్‌లో Fingertip వాడండి"),
   intro: p(
     "Link your WhatsApp once. Then you can order medicines from your shop, save prescriptions and reports to your private vault, and contact your shop — by WhatsApp message.",
