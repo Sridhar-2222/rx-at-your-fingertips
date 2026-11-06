@@ -5,7 +5,7 @@ import { BackToHome } from "@/components/biz/biz-nav";
 import { useLang } from "@/lib/i18n";
 import { BIZ_ITEMS, bizUi } from "@/lib/biz";
 
-export const Route = createFileRoute("/_authenticated/biz/")({
+export const Route = createFileRoute("/_authenticated/biz")({
   head: () => ({ meta: [
     { title: "Business — Rx Fingertip" },
     { name: "description", content: "Shop sales, purchases, salaries, advances, expenses, attendance, daily summary and reminders." },

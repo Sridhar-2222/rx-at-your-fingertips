@@ -6,7 +6,7 @@ import { PRIVATE_PATHS, roleForPath } from "./auth-content";
 import { reachAreasFor } from "./reach-home";
 
 const tree = readFileSync(new URL("../routeTree.gen.ts", import.meta.url), "utf8");
-const detail = readFileSync(new URL("../routes/_authenticated/biz.$id.tsx", import.meta.url), "utf8");
+const detail = readFileSync(new URL("../routes/_authenticated/biz_.$id.tsx", import.meta.url), "utf8");
 const accounts = readFileSync(new URL("../components/biz/accounts.tsx", import.meta.url), "utf8");
 
 test("Business grid lists the 12 sub-features in the owner's order", () => {
@@ -14,8 +14,8 @@ test("Business grid lists the 12 sub-features in the owner's order", () => {
 });
 
 test("every /biz sub-feature id has a detail page", () => {
-  expect(tree).toContain("'/_authenticated/biz/$id'");
-  expect(tree).toContain("'/_authenticated/biz/'");
+  expect(tree).toContain("'/_authenticated/biz_/$id'");
+  expect(tree).toContain("'/_authenticated/biz'");
   for (const i of BIZ_ITEMS) {
     expect(bizItem(i.id)).not.toBeNull();
     expect(detail).toContain(`case "${i.screen.kind}"`);

@@ -8,7 +8,7 @@ import { BulkPage } from "@/components/biz/bulk-reminder";
 import { useLang } from "@/lib/i18n";
 import { bizItem, bizUi, type BizItem } from "@/lib/biz";
 
-export const Route = createFileRoute("/_authenticated/biz/$id")({
+export const Route = createFileRoute("/_authenticated/biz_/$id")({
   head: ({ params }) => {
     const title = `${bizItem(params.id)?.title.en ?? "Business"} — Rx Fingertip`;
     return { meta: [
