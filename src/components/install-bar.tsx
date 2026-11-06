@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { canInstall, onInstallChange, promptInstall } from "@/lib/pwa";
 import { useLang } from "@/lib/i18n";
+import { INSTALL_KEY, isStandalone, shouldShowInstall } from "@/lib/install-dismiss";
 
 const p = (en: string, te: string) => ({ en, te });
 const txt = {
@@ -8,20 +9,22 @@ const txt = {
   add: p("Add", "చేర్చండి"),
   later: p("Not now", "ఇప్పుడు కాదు"),
 };
-const KEY = "rxf-install-dismissed";
 
-/** Slim bar under the header, shown only when the phone can install the app. */
+function readStored(): string | null {
+  try { return localStorage.getItem(INSTALL_KEY); } catch { return null; }
+}
+function standaloneNow(): boolean {
+  let m = false;
+  try { m = window.matchMedia("(display-mode: standalone)").matches; } catch { /* old browser */ }
+  return isStandalone(m, (navigator as Navigator & { standalone?: boolean }).standalone);
+}
+
+/** Slim bar under the header, shown only when the phone can install the app, it is not installed, and "Not now" was not tapped in the last 30 days. */
 export function InstallBar() {
   const { t } = useLang();
   const [show, setShow] = useState(false);
   useEffect(() => {
-    let dismissed = false;
-    try {
-      dismissed = sessionStorage.getItem(KEY) === "1";
-    } catch {
-      // storage blocked: just show it
-    }
-    const update = () => setShow(!dismissed && canInstall());
+    const update = () => setShow(shouldShowInstall({ canInstall: canInstall(), standalone: standaloneNow(), stored: readStored() }));
     update();
     return onInstallChange(update);
   }, []);
@@ -37,11 +40,7 @@ export function InstallBar() {
         <button
           type="button"
           onClick={() => {
-            try {
-              sessionStorage.setItem(KEY, "1");
-            } catch {
-              // ignore
-            }
+            try { localStorage.setItem(INSTALL_KEY, String(Date.now())); } catch { /* ignore */ }
             setShow(false);
           }}
           className="min-h-11 px-2 text-sm underline"
