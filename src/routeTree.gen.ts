@@ -64,6 +64,8 @@ import { Route as RolesRoleRouteImport } from './routes/roles.$role'
 import { Route as StockIndexRouteImport } from './routes/stock.index'
 import { Route as StockChecklistRouteImport } from './routes/stock.checklist'
 import { Route as StockStatusRouteImport } from './routes/stock.status'
+import { Route as AuthenticatedBizIndexRouteImport } from './routes/_authenticated/biz.index'
+import { Route as AuthenticatedBizIdRouteImport } from './routes/_authenticated/biz.$id'
 import { Route as AuthenticatedReachAreaRouteImport } from './routes/_authenticated/reach.$area'
 import { Route as AuthenticatedFeatureRoleIdRouteImport } from './routes/_authenticated/feature.$role.$id'
 
@@ -357,6 +359,16 @@ const StockStatusRoute = StockStatusRouteImport.update({
   path: '/stock/status',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedBizIndexRoute = AuthenticatedBizIndexRouteImport.update({
+  id: '/biz/',
+  path: '/biz/',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedBizIdRoute = AuthenticatedBizIdRouteImport.update({
+  id: '/biz/$id',
+  path: '/biz/$id',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedReachAreaRoute = AuthenticatedReachAreaRouteImport.update({
   id: '/reach/$area',
   path: '/reach/$area',
@@ -424,7 +436,9 @@ export interface FileRoutesByFullPath {
   '/dashboards/': typeof DashboardsIndexRoute
   '/demo/': typeof DemoIndexRoute
   '/stock/': typeof StockIndexRoute
+  '/biz/$id': typeof AuthenticatedBizIdRoute
   '/reach/$area': typeof AuthenticatedReachAreaRoute
+  '/biz/': typeof AuthenticatedBizIndexRoute
   '/feature/$role/$id': typeof AuthenticatedFeatureRoleIdRoute
 }
 export interface FileRoutesByTo {
@@ -482,7 +496,9 @@ export interface FileRoutesByTo {
   '/dashboards': typeof DashboardsIndexRoute
   '/demo': typeof DemoIndexRoute
   '/stock': typeof StockIndexRoute
+  '/biz/$id': typeof AuthenticatedBizIdRoute
   '/reach/$area': typeof AuthenticatedReachAreaRoute
+  '/biz': typeof AuthenticatedBizIndexRoute
   '/feature/$role/$id': typeof AuthenticatedFeatureRoleIdRoute
 }
 export interface FileRoutesById {
@@ -542,7 +558,9 @@ export interface FileRoutesById {
   '/dashboards/': typeof DashboardsIndexRoute
   '/demo/': typeof DemoIndexRoute
   '/stock/': typeof StockIndexRoute
+  '/_authenticated/biz/$id': typeof AuthenticatedBizIdRoute
   '/_authenticated/reach/$area': typeof AuthenticatedReachAreaRoute
+  '/_authenticated/biz/': typeof AuthenticatedBizIndexRoute
   '/_authenticated/feature/$role/$id': typeof AuthenticatedFeatureRoleIdRoute
 }
 export interface FileRouteTypes {
@@ -602,7 +620,9 @@ export interface FileRouteTypes {
     | '/dashboards/'
     | '/demo/'
     | '/stock/'
+    | '/biz/$id'
     | '/reach/$area'
+    | '/biz/'
     | '/feature/$role/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -660,7 +680,9 @@ export interface FileRouteTypes {
     | '/dashboards'
     | '/demo'
     | '/stock'
+    | '/biz/$id'
     | '/reach/$area'
+    | '/biz'
     | '/feature/$role/$id'
   id:
     | '__root__'
@@ -719,7 +741,9 @@ export interface FileRouteTypes {
     | '/dashboards/'
     | '/demo/'
     | '/stock/'
+    | '/_authenticated/biz/$id'
     | '/_authenticated/reach/$area'
+    | '/_authenticated/biz/'
     | '/_authenticated/feature/$role/$id'
   fileRoutesById: FileRoutesById
 }
@@ -1137,6 +1161,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StockStatusRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/biz/': {
+      id: '/_authenticated/biz/'
+      path: '/biz'
+      fullPath: '/biz/'
+      preLoaderRoute: typeof AuthenticatedBizIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/biz/$id': {
+      id: '/_authenticated/biz/$id'
+      path: '/biz/$id'
+      fullPath: '/biz/$id'
+      preLoaderRoute: typeof AuthenticatedBizIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/reach/$area': {
       id: '/_authenticated/reach/$area'
       path: '/reach/$area'
@@ -1186,7 +1224,9 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedStockReviewRoute: typeof AuthenticatedStockReviewRoute
   AuthenticatedWelcomeRoute: typeof AuthenticatedWelcomeRoute
   AuthenticatedWhatsappLinkRoute: typeof AuthenticatedWhatsappLinkRoute
+  AuthenticatedBizIdRoute: typeof AuthenticatedBizIdRoute
   AuthenticatedReachAreaRoute: typeof AuthenticatedReachAreaRoute
+  AuthenticatedBizIndexRoute: typeof AuthenticatedBizIndexRoute
   AuthenticatedFeatureRoleIdRoute: typeof AuthenticatedFeatureRoleIdRoute
 }
 
@@ -1222,7 +1262,9 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedStockReviewRoute: AuthenticatedStockReviewRoute,
   AuthenticatedWelcomeRoute: AuthenticatedWelcomeRoute,
   AuthenticatedWhatsappLinkRoute: AuthenticatedWhatsappLinkRoute,
+  AuthenticatedBizIdRoute: AuthenticatedBizIdRoute,
   AuthenticatedReachAreaRoute: AuthenticatedReachAreaRoute,
+  AuthenticatedBizIndexRoute: AuthenticatedBizIndexRoute,
   AuthenticatedFeatureRoleIdRoute: AuthenticatedFeatureRoleIdRoute,
 }
 
