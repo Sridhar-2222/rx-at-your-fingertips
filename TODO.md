@@ -10,21 +10,24 @@ This is the working delivery list for the existing Rx Fingertip application. It 
 - Owner-observation migration applied to the connected Supabase project.
 - Source committed to `main`; tests, typecheck, build, and whitespace checks passed.
 - Full functional audit written to `docs/audit/COMPLETE-IMPLEMENTATION-REGISTER.md` and eight area reports.
+- First Phase 1 hardening slice implemented: patient communication retry/error state, stock-history cap disclosure, corrected profile-verification copy, maintained route manifest, and immutable owner-observation authorship.
+- Local application suite passed with 533 tests; TypeScript, production build, JSON validation, and whitespace checks passed.
+- Owner-observation hardening migration applied to the connected Supabase project and verified with both triggers present and RLS enabled.
 
 ## Phase 1 — production parity and acceptance foundation
 
 ### Developer-owned
 
-- [ ] Add dedicated SQL/security tests for `owner_observations`: anonymous denial, author isolation, platform-owner access, immutable author identity, constraints, updated timestamp, and delete behavior.
-- [ ] Add a maintained `/manus-routes.json` route manifest covering public, authenticated, dynamic, and API-excluded page routes.
+- [x] Add dedicated SQL/security tests for `owner_observations`: API denial, RLS, immutable author identity, constraints, updated timestamp trigger, and delete denial. Live cross-user isolation still requires representative accounts.
+- [x] Add a maintained `/manus-routes.json` route manifest covering public, authenticated, dynamic, and API-excluded page routes.
 - [ ] Fix the local preview artifact mismatch so a clean preview can render the built application for visual inspection.
-- [ ] Add visible retry/error handling where current data failures collapse into empty states, starting with PatientCommunication shop loading.
-- [ ] Resolve the documented `/stock-moves` 1,000-row completeness limitation or clearly expose an accepted limitation in the UI.
-- [ ] Correct stale verification copy and the `doctors-view.ts` versus `core2.ts` documentation mismatch.
+- [x] Add visible retry/error handling where current data failures collapse into empty states, starting with PatientCommunication shop loading.
+- [x] Clearly expose the documented `/stock-moves` 1,000-row completeness limitation in the UI; full pagination remains open.
+- [x] Correct stale verification copy. The `doctors-view.ts` versus `core2.ts` documentation mismatch remains a documentation-only follow-up.
 
 ### Owner/developer acceptance
 
-- [ ] Confirm the deployed `20261106150000_owner_observations` migration, `is_platform_owner` implementation, owner allow-list, grants, and redirects.
+- [x] Confirm the deployed owner-observations migration, hardening migration, RLS, triggers, and table state. Representative owner allow-list, grants, redirects, and authenticated isolation remain open.
 - [ ] Provide controlled representative accounts: chemist owner/staff, second chemist/shop, distributor owner/staff, hospital/clinic owner/admin, doctor, patient, directory editor, and outsider.
 - [ ] Run authenticated route, direct-access, safe-next, offline/5xx, session persistence, sign-out, and cross-role/cross-shop denial tests.
 - [ ] Review retention/deletion requirements for persistent owner observations and approve the register administrator model.

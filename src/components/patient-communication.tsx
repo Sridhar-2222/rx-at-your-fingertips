@@ -4,12 +4,15 @@ import { MapPin, Mic } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PatientAudioMessage } from "@/components/patient-audio-message";
 import { PatientLocationShare } from "@/components/patient-location-share";
+import { LoadFailed, Loading } from "@/components/net-status";
 import { useLang } from "@/lib/i18n";
 import { audioUi } from "@/lib/patient-audio-content";
 import { supabase } from "@/integrations/supabase/client";
 
 export function PatientCommunication({ userId }: { userId: string }) {
   const shops = useQuery({ queryKey: ["patient-communication-shops", userId], enabled: userId !== "pending", queryFn: async () => { const { data, error } = await supabase.rpc("list_my_shops"); if (error) throw error; return data ?? []; } });
+  if (shops.isLoading) return <Loading />;
+  if (shops.error) return <LoadFailed onRetry={() => shops.refetch()} />;
   const active = (shops.data ?? []).filter(s => s.status === "active");
   const scope = active.map(s => `${s.business_id}:${s.shop_name}`).join("|");
   return <CommunicationPanels key={`${userId}:${scope}`} shops={active} />;

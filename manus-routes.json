@@ -1,0 +1,287 @@
+{
+  "version": 1,
+  "generatedFrom": "src/routes",
+  "apiExcluded": true,
+  "notes": [
+    "This is a maintained inventory, not a production availability claim.",
+    "Authenticated routes still require session, role, workspace, RLS, storage, and provider acceptance."
+  ],
+  "routes": [
+    {
+      "path": "/announcements",
+      "kind": "authenticated",
+      "dynamic": false,
+      "source": "src/routes/_authenticated/announcements.tsx"
+    },
+    {
+      "path": "/business-analytics",
+      "kind": "authenticated",
+      "dynamic": false,
+      "source": "src/routes/_authenticated/business-analytics.tsx"
+    },
+    {
+      "path": "/directory-admin",
+      "kind": "authenticated",
+      "dynamic": false,
+      "source": "src/routes/_authenticated/directory-admin.tsx"
+    },
+    {
+      "path": "/feature/$role/$id",
+      "kind": "authenticated",
+      "dynamic": true,
+      "source": "src/routes/_authenticated/feature.$role.$id.tsx"
+    },
+    {
+      "path": "/features",
+      "kind": "authenticated",
+      "dynamic": false,
+      "source": "src/routes/_authenticated/features.tsx"
+    },
+    {
+      "path": "/improvement-register",
+      "kind": "authenticated",
+      "dynamic": false,
+      "source": "src/routes/_authenticated/improvement-register.tsx"
+    },
+    {
+      "path": "/my-health",
+      "kind": "authenticated",
+      "dynamic": false,
+      "source": "src/routes/_authenticated/my-health.tsx"
+    },
+    {
+      "path": "/my-medicines",
+      "kind": "authenticated",
+      "dynamic": false,
+      "source": "src/routes/_authenticated/my-medicines.tsx"
+    },
+    {
+      "path": "/my-shops",
+      "kind": "authenticated",
+      "dynamic": false,
+      "source": "src/routes/_authenticated/my-shops.tsx"
+    },
+    {
+      "path": "/orders",
+      "kind": "authenticated",
+      "dynamic": false,
+      "source": "src/routes/_authenticated/orders.tsx"
+    },
+    {
+      "path": "/patient-orders",
+      "kind": "authenticated",
+      "dynamic": false,
+      "source": "src/routes/_authenticated/patient-orders.tsx"
+    },
+    {
+      "path": "/pharmacy",
+      "kind": "authenticated",
+      "dynamic": false,
+      "source": "src/routes/_authenticated/pharmacy.tsx"
+    },
+    {
+      "path": "/reach/$area",
+      "kind": "authenticated",
+      "dynamic": true,
+      "source": "src/routes/_authenticated/reach.$area.tsx"
+    },
+    {
+      "path": "/rx-reading",
+      "kind": "authenticated",
+      "dynamic": false,
+      "source": "src/routes/_authenticated/rx-reading.tsx"
+    },
+    {
+      "path": "/share-receive",
+      "kind": "authenticated",
+      "dynamic": false,
+      "source": "src/routes/_authenticated/share-receive.tsx"
+    },
+    {
+      "path": "/shop-poster",
+      "kind": "authenticated",
+      "dynamic": false,
+      "source": "src/routes/_authenticated/shop-poster.tsx"
+    },
+    {
+      "path": "/shortages",
+      "kind": "authenticated",
+      "dynamic": false,
+      "source": "src/routes/_authenticated/shortages.tsx"
+    },
+    {
+      "path": "/special-drugs",
+      "kind": "authenticated",
+      "dynamic": false,
+      "source": "src/routes/_authenticated/special-drugs.tsx"
+    },
+    {
+      "path": "/stock-book",
+      "kind": "authenticated",
+      "dynamic": false,
+      "source": "src/routes/_authenticated/stock-book.tsx"
+    },
+    {
+      "path": "/stock-import",
+      "kind": "authenticated",
+      "dynamic": false,
+      "source": "src/routes/_authenticated/stock-import.tsx"
+    },
+    {
+      "path": "/stock-moves",
+      "kind": "authenticated",
+      "dynamic": false,
+      "source": "src/routes/_authenticated/stock-moves.tsx"
+    },
+    {
+      "path": "/stock-records",
+      "kind": "authenticated",
+      "dynamic": false,
+      "source": "src/routes/_authenticated/stock-records.tsx"
+    },
+    {
+      "path": "/stock-report",
+      "kind": "authenticated",
+      "dynamic": false,
+      "source": "src/routes/_authenticated/stock-report.tsx"
+    },
+    {
+      "path": "/stock-review",
+      "kind": "authenticated",
+      "dynamic": false,
+      "source": "src/routes/_authenticated/stock-review.tsx"
+    },
+    {
+      "path": "/welcome",
+      "kind": "authenticated",
+      "dynamic": false,
+      "source": "src/routes/_authenticated/welcome.tsx"
+    },
+    {
+      "path": "/whatsapp-link",
+      "kind": "authenticated",
+      "dynamic": false,
+      "source": "src/routes/_authenticated/whatsapp-link.tsx"
+    },
+    {
+      "path": "/",
+      "kind": "public",
+      "dynamic": false,
+      "source": "src/routes/index.tsx"
+    },
+    {
+      "path": "/about",
+      "kind": "public",
+      "dynamic": false,
+      "source": "src/routes/about.tsx"
+    },
+    {
+      "path": "/auth",
+      "kind": "public",
+      "dynamic": false,
+      "source": "src/routes/auth.tsx"
+    },
+    {
+      "path": "/contact",
+      "kind": "public",
+      "dynamic": false,
+      "source": "src/routes/contact.tsx"
+    },
+    {
+      "path": "/dashboards",
+      "kind": "public",
+      "dynamic": false,
+      "source": "src/routes/dashboards.index.tsx"
+    },
+    {
+      "path": "/dashboards/$role",
+      "kind": "public",
+      "dynamic": true,
+      "source": "src/routes/dashboards.$role.tsx"
+    },
+    {
+      "path": "/delete-account",
+      "kind": "public",
+      "dynamic": false,
+      "source": "src/routes/delete-account.tsx"
+    },
+    {
+      "path": "/demo",
+      "kind": "public",
+      "dynamic": false,
+      "source": "src/routes/demo.index.tsx"
+    },
+    {
+      "path": "/demo/$role",
+      "kind": "public",
+      "dynamic": true,
+      "source": "src/routes/demo.$role.tsx"
+    },
+    {
+      "path": "/directory",
+      "kind": "public",
+      "dynamic": false,
+      "source": "src/routes/directory.tsx"
+    },
+    {
+      "path": "/doctors",
+      "kind": "public",
+      "dynamic": false,
+      "source": "src/routes/doctors.tsx"
+    },
+    {
+      "path": "/join/$code",
+      "kind": "public",
+      "dynamic": true,
+      "source": "src/routes/join.$code.tsx"
+    },
+    {
+      "path": "/learn",
+      "kind": "public",
+      "dynamic": false,
+      "source": "src/routes/learn.tsx"
+    },
+    {
+      "path": "/privacy",
+      "kind": "public",
+      "dynamic": false,
+      "source": "src/routes/privacy.tsx"
+    },
+    {
+      "path": "/reset-password",
+      "kind": "public",
+      "dynamic": false,
+      "source": "src/routes/reset-password.tsx"
+    },
+    {
+      "path": "/roles/$role",
+      "kind": "public",
+      "dynamic": true,
+      "source": "src/routes/roles.$role.tsx"
+    },
+    {
+      "path": "/stock",
+      "kind": "public",
+      "dynamic": false,
+      "source": "src/routes/stock.index.tsx"
+    },
+    {
+      "path": "/stock/checklist",
+      "kind": "public",
+      "dynamic": false,
+      "source": "src/routes/stock.checklist.tsx"
+    },
+    {
+      "path": "/stock/status",
+      "kind": "public",
+      "dynamic": false,
+      "source": "src/routes/stock.status.tsx"
+    },
+    {
+      "path": "/terms",
+      "kind": "public",
+      "dynamic": false,
+      "source": "src/routes/terms.tsx"
+    }
+  ]
+}

@@ -189,7 +189,7 @@ Counts are inventory entries from the eight supplied audit result sets, preservi
 - `/stock-book` — **Partial.** Tested statement logic; live refresh/completeness pending.
 - `/purchase-invoice` — **Partial/pending.** Capture/RPC persistence; device/document/recovery/live E2E pending.
 - `/sales-bill` — **Partial.** Manual capture only; automatic handwritten OCR Not built/disabled.
-- `/stock-moves` — **Partial.** RPC and reader; live security run and >1,000-row completeness pending.
+- `/stock-moves` — **Partial.** RPC and reader; the UI now discloses the 1,000-row history cap. Pagination and live security/read-after-write acceptance remain pending.
 - `/rx-reading` — **Partial.** Manual review/storage/RLS; automatic prescription OCR disabled.
 - `/special-drugs` — **Partial/pending.** Records/reconciliation/manual share; live chemist and reminder workflow pending.
 
@@ -198,12 +198,12 @@ Counts are inventory entries from the eight supplied audit result sets, preservi
 - Daily stock book with date statement, search, CSV, print, workflow links — **Partial; pure arithmetic verified.**
 - Purchase invoice capture/private documents/local/optional consented cloud reading/confirmation — **Partial; live/device pending.**
 - Sales bill capture/manual lines/stock movements — **Partial; manual-only.**
-- Manual stock movements and invoice reader — **Partial; 1,000-row limitation open.**
+- Manual stock movements and invoice reader — **Partial; 1,000-row limitation explicitly disclosed in the UI, pagination remains open.**
 - Prescription reading/private or shop-scoped uploads/signed pages/manual transcription/review — **Partial; OCR disabled.**
 - OCR/label reading — **Partial bounded.** Conservative local product/purchase parsing exists; generic OCR adapter disabled; sales/prescription automatic OCR absent.
 - Special-drug records/reconciliation/attachments/history/manual WhatsApp link — **Partial; automatic reminders not implemented.**
 
-**Exact open work:** Android/desktop capture and real documents; save-refresh-reopen; recovery/failed-upload navigation; live two-account prescription privacy/signed URLs; special-drug reconciliation/attachments; resolve or explicitly accept `/stock-moves` 1,000-row limitation. Owner approves any OCR provider/data terms; clinical/pharmacy owner confirms each prescription line; automatic sales OCR and automatic WhatsApp reminders remain disabled/not built. Dependencies: Supabase/Auth/Storage/RLS/RPC, optional Gemma, future approved OCR provider, optional Meta/n8n secrets/template/consent, real devices/documents. Impossible: live production E2E, prescription OCR, automatic sales OCR, automatic reminders, production migration/RLS cannot be claimed.
+**Exact open work:** Android/desktop capture and real documents; save-refresh-reopen; recovery/failed-upload navigation; live two-account prescription privacy/signed URLs; special-drug reconciliation/attachments; add pagination if full `/stock-moves` history is required. The current 1,000-row cap is explicitly disclosed. Owner approves any OCR provider/data terms; clinical/pharmacy owner confirms each prescription line; automatic sales OCR and automatic WhatsApp reminders remain disabled/not built. Dependencies: Supabase/Auth/Storage/RLS/RPC, optional Gemma, future approved OCR provider, optional Meta/n8n secrets/template/consent, real devices/documents. Impossible: live production E2E, prescription OCR, automatic sales OCR, automatic reminders, production migration/RLS cannot be claimed.
 
 ### Area 07 — WhatsApp, sharing, videos, PWA, and patient communication
 
@@ -225,9 +225,9 @@ Counts are inventory entries from the eight supplied audit result sets, preservi
 - Learning videos and owner/admin publishing — **Partial/pending content/external storage.**
 - Patient audio message handoff — **Partial local-only; no in-app delivery/persistence.**
 - Patient location sharing handoff — **Partial browser API/local-only; no delivery confirmation.**
-- Patient communication panel and linked-shop lookup — **Partial; query failure currently collapses to empty experience rather than retry/error UI.**
+- Patient communication panel and linked-shop lookup — **Partial; loading and visible retry/error UI now exist, while live delivery remains unverified.**
 
-**Exact open work:** deploy/configure/test Edge Function, Meta webhook, secrets, `WA_LIVE_SEND`, approved recipients, rollback; publish rights-cleared videos and run `videos-wa-check.ts`; real-device PWA install/offline/share-target/signed-out return/destination upload; verify `/offline` versus `/offline.html` hosting; decide whether audio/location remain OS handoffs or require true in-app messaging with persistence/audit/retry/recipient semantics; add visible retry/error handling for `list_my_shops` if approved. Dependencies: Meta/WhatsApp, owner Edge Function, Supabase, HTTPS host, browser/OS permissions. Impossible: live WhatsApp, signed playback, PWA/device behavior, and in-app audio/location delivery cannot be claimed.
+**Exact open work:** deploy/configure/test Edge Function, Meta webhook, secrets, `WA_LIVE_SEND`, approved recipients, rollback; publish rights-cleared videos and run `videos-wa-check.ts`; real-device PWA install/offline/share-target/signed-out return/destination upload; verify `/offline` versus `/offline.html` hosting; decide whether audio/location remain OS handoffs or require true in-app messaging with persistence/audit/retry/recipient semantics. Dependencies: Meta/WhatsApp, owner Edge Function, Supabase, HTTPS host, browser/OS permissions. Impossible: live WhatsApp, signed playback, PWA/device behavior, and in-app audio/location delivery cannot be claimed.
 
 ### Area 08 — Authentication, permissions, database, owner register, and integrations
 
@@ -246,15 +246,15 @@ Counts are inventory entries from the eight supplied audit result sets, preservi
 - Client authenticated route gate and safe-next — **Logic verified; production authorization partial.**
 - Supabase browser client with RLS-oriented reads and security-definer RPC writes — **Design/evidence strong; deployed grants/isolation unverified.**
 - Guest owner observation localStorage workflow — **Logic/security hygiene verified.**
-- Persistent owner improvement register (`public.owner_observations`) — **Partial.** Migration/UI/CRUD exist; dedicated SQL/live deployment tests open.
+- Persistent owner improvement register (`public.owner_observations`) — **Partial.** Migration/UI/CRUD, dedicated local SQL checks, live RLS/triggers, and immutable authorship exist; representative-account isolation and owner allow-list acceptance remain open.
 - Platform-owner detection via `is_platform_owner` — **Partial.** Function/allow-list semantics not independently confirmed.
 - Owner module switching via `owner_switch_module` — **Partial; live RPC/RLS pending.**
 - Pilot access request via `request_pilot_access` — **Partial; owner must review and issue codes.**
-- Supabase migrations/RLS/grants/SQL security tests — **Partial deployment evidence.** Local-test design exists; production publication not proven.
+- Supabase migrations/RLS/grants/SQL security tests — **Partial deployment evidence.** Owner-observation RLS, triggers, and hardening migration are now verified in the connected project; full deployment parity and representative-account isolation remain open.
 - Optional Gemma AI server integration — **External/partial; secret/quota/network/provider pending.**
 - WhatsApp/Meta/n8n integrations — **External/partial; deployment and delivery pending.**
 
-**Exact open work:** run current local Postgres/RLS tests including owner-observations anon denial, author isolation, platform-owner access, immutable author, constraints, updated_at, delete denial; confirm `20261106150000_owner_observations.sql` in deployment; run synthetic live auth/route/API/owner-register/RLS smoke tests; verify `is_platform_owner` allow-list; test pilot deployment/rate limits/workspace/device behavior; test real email confirmation/password reset; verify environment variables, redirects, Edge Function deployment, secrets; owner decides observation retention/deletion. Dependencies: Supabase/Auth/PostgREST/RLS, pilot Edge Function/service role, email provider, hosted environment/redirects, Gemini/Gemma, Meta/n8n, browser share/clipboard/popup. Impossible: live auth, production RLS, migration publication, code/email/Gemma/Meta/n8n delivery, and every role business authorization cannot be claimed now.
+**Exact open work:** run representative-account author isolation, platform-owner access, and direct-route/RLS smoke tests; verify `is_platform_owner` allow-list; test pilot deployment/rate limits/workspace/device behavior; test real email confirmation/password reset; verify environment variables, redirects, Edge Function deployment, secrets; owner decides observation retention/deletion. Dedicated local SQL checks and the owner-observation migrations are complete, including live RLS and immutable-author trigger verification. Dependencies: Supabase/Auth/PostgREST/RLS, pilot Edge Function/service role, email provider, hosted environment/redirects, Gemini/Gemma, Meta/n8n, browser share/clipboard/popup. Impossible: live auth, every role business authorization, code/email/Gemma/Meta/n8n delivery cannot be claimed now.
 
 ## 5. Cross-cutting security and operational risks
 

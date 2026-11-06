@@ -71,6 +71,7 @@ function Moves({ biz }: { biz: string }) {
   const [f, setF] = useState<MoveForm>({ entry_id: "", kind: "sale", qty: "", rate: "", invoice: "", party: "", on: today() });
   const [err, setErr] = useState<MoveErr | "server" | null>(null);
   const [done, setDone] = useState<number | null>(null);
+  const pageLimit = 1000;
   const byId = useMemo(() => new Map((entries.data ?? []).map((e) => [e.id, e])), [entries.data]);
   const cur = byId.get(f.entry_id);
   const save = useMutation({
@@ -125,6 +126,7 @@ function Moves({ biz }: { biz: string }) {
       </section>
       <section className="space-y-2">
         <h2 className="text-xl font-bold">{t(c2.history)}</h2>
+        {(moves.data?.length ?? 0) >= pageLimit && <p role="note" className="rounded-lg bg-muted p-3 text-sm">{t(c2.historyLimit)}</p>}
         {!moves.data?.length ? <p className="text-sm">{t(c2.noHistory)}</p> : (
           <ul className="space-y-2">
             {moves.data.slice(0, 100).map((m) => (
