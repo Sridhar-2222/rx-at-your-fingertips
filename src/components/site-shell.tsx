@@ -19,6 +19,7 @@ import { ShopInboxBell } from "@/components/shop-inbox";
 import { InstallBar } from "@/components/install-bar";
 import { OwnerObservations } from "@/components/owner-observations";
 import { PagePending } from "@/components/page-pending";
+import { ServiceRegister } from "@/components/service-register";
 import { ShareFingertip } from "@/components/share-fingertip";
 import { OwnerModuleSwitch } from "@/components/owner-module-switch";
 
@@ -48,6 +49,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
       <InstallBar />
       <main className="flex-1">{children}</main>
       <PagePending />
+      <ServiceRegister />
       <OwnerObservations />
       <SignedInShare />
       <footer className="bg-primary text-primary-foreground">
@@ -155,3 +157,4 @@ function AccountButton() {
     </>
   );
 }
+

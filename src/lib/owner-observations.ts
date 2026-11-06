@@ -1,9 +1,12 @@
+import { featureFromPath } from "./features";
+import { reachArea } from "./reach-home";
 export const LOVABLE_OBSERVATIONS_URL = "https://lovable.dev/projects/f3e49536-7326-4203-921e-1eb222f08bb1";
 export const CHATGPT_OBSERVATIONS_URL = "https://chatgpt.com/";
 export const MAX_OBSERVATION_LENGTH = 20000;
 export type Observation = { path: string; text: string; savedAt: string };
 export type ObservationStore = Pick<Storage, "getItem" | "setItem">;
 const tasks = new Set([
+  "/stock-book", "/announcements", "/business-analytics", "/whatsapp-link", "/share-receive",
   "/pharmacy", "/my-health", "/my-shops", "/my-medicines", "/shop-stock", "/purchase-invoice", "/sales-bill",
   "/stock-records", "/stock-review", "/stock-report", "/stock-moves", "/stock-import", "/shortages",
   "/orders", "/patient-orders", "/rx-reading", "/directory", "/directory-admin", "/doctors", "/learn", "/welcome",
@@ -19,7 +22,7 @@ export function observationPath(value: string): string {
 }
 export function showsObservations(path: string): boolean {
   const clean = observationPath(path);
-  return tasks.has(clean) || rolePaths.test(clean) || featurePaths.test(clean);
+  return tasks.has(clean) || rolePaths.test(clean) || (featurePaths.test(clean) && !!featureFromPath(clean)) || (!!clean.match(/^\/reach\/([a-z0-9-]+)$/) && !!reachArea(clean.split("/")[2]));
 }
 export function observationsKey(userId: string | null): string {
   return userId ? `rxf-observations:v1:account:${encodeURIComponent(userId)}` : "rxf-observations:v1:guest";
