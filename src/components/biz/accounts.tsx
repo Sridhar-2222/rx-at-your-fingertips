@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRef, useState, type FormEvent } from "react";
-import { ChemistShopPage, btn, btn2, field } from "@/components/chemist-shop-page";
+import { ChemistShopPage, type ShellProps, btn, btn2, field } from "@/components/chemist-shop-page";
 import { Loading, LoadFailed } from "@/components/net-status";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/lib/i18n";
@@ -14,20 +14,21 @@ const ui = {
   title: p("Accounts", "ఖాతాలు"), intro: p("Money in and out of the shop, with the bill behind each entry.", "షాప్ డబ్బు లోపలికి, బయటికి — ప్రతి నమోదు వెనుక బిల్లుతో."),
   month: p("Month", "నెల"), add: p("Add entry", "నమోదు చేర్చండి"), date: p("Date", "తేదీ"), column: p("Column", "కాలమ్"), amount: p("Amount ₹", "మొత్తం ₹"), note: p("Short note", "చిన్న గమనిక"),
   staff: p("Staff member", "సిబ్బంది"), reason: p("Reason (needed for advances)", "కారణం (అడ్వాన్సుకు తప్పనిసరి)"),
-  bill: p("Supporting bill (optional)", "సహాయక బిల్లు (ఐచ్ఛికం)"), camera: p("Take photo", "ఫోటో తీయండి"), file: p("Choose file", "ఫైల్ ఎంచుకోండి"), attached: p("Bill attached (paper kept in shop)", "బిల్లు ఉంది (పేపర్ షాప్‌లో ఉంది)"),
+  bill: p("Supporting bill (optional)", "సహాయక బిల్లు (ఐచ్ఛికం)"), upload: p("Upload bill (photo / PDF)", "బిల్లు అప్‌లోడ్ (ఫోటో / PDF)"), billNeeded: p("Upload bill (photo / PDF) — needed for purchases", "బిల్లు అప్‌లోడ్ (ఫోటో / PDF) — కొనుగోళ్లకు అవసరం"), monthTotal: p("This month", "ఈ నెల"), camera: p("Take photo", "ఫోటో తీయండి"), file: p("Choose file", "ఫైల్ ఎంచుకోండి"), attached: p("Bill attached (paper kept in shop)", "బిల్లు ఉంది (పేపర్ షాప్‌లో ఉంది)"),
   askBill: p("Purchases: please add the purchase bill or tick “Bill attached”.", "కొనుగోళ్లు: కొనుగోలు బిల్లు చేర్చండి లేదా “బిల్లు ఉంది” టిక్ చేయండి."),
   storeBill: p("Upload store bill", "స్టోర్ బిల్లు అప్‌లోడ్"), storeHint: p("Bill chosen: pick the column, amount and date below, then save.", "బిల్లు ఎంచుకున్నారు: కింద కాలమ్, మొత్తం, తేదీ ఎంచుకుని సేవ్ చేయండి."),
   save: p("Save", "సేవ్"), saved: p("Saved.", "సేవ్ అయింది."), failed: p("Could not save. Check the details and try again.", "సేవ్ కాలేదు. వివరాలు చూసి మళ్ళీ ప్రయత్నించండి."),
   total: p("Total", "మొత్తం"), profit: p("Profit (Sales − costs, advances not counted)", "లాభం (అమ్మకాలు − ఖర్చులు, అడ్వాన్సులు లెక్కలో లేవు)"), outstanding: p("Staff advances outstanding", "బాకీ ఉన్న సిబ్బంది అడ్వాన్సులు"),
-  view: p("View bill", "బిల్లు చూడండి"), voidIt: p("Void", "రద్దు"), voidAsk: p("Reason for voiding this entry?", "ఈ నమోదు రద్దుకు కారణం?"), voided: p("voided", "రద్దు"),
+  view: p("Open bill", "బిల్లు తెరవండి"), voidIt: p("Void", "రద్దు"), voidAsk: p("Reason for voiding this entry?", "ఈ నమోదు రద్దుకు కారణం?"), voided: p("voided", "రద్దు"),
   advTitle: p("Staff advances", "సిబ్బంది అడ్వాన్సులు"), given: p("Given", "ఇచ్చినది"), recovered: p("Recovered", "తిరిగి వచ్చినది"), balance: p("Balance", "బాకీ"),
   recover: p("Record recovery", "తిరిగి వసూలు నమోదు"), salary: p("Deducted from salary", "జీతం నుండి కోత"), cash: p("Cash returned", "నగదు తిరిగి ఇచ్చారు"),
   mine: p("My advances", "నా అడ్వాన్సులు"), staffOnly: p("Only the owner or admin can see the shop accounts. Below are your own advances.", "షాప్ ఖాతాలు యజమాని లేదా అడ్మిన్ మాత్రమే చూడగలరు. కింద మీ స్వంత అడ్వాన్సులు."),
   givenBy: p("given by", "ఇచ్చినవారు"),
 };
 
-function AccountsPage() {
-  return <ChemistShopPage title={ui.title} intro={ui.intro}>{(shop, user) => isAdminRole(shop.role) ? <AdminAccounts shop={shop} user={user} /> : <MyAdvances shop={shop} user={user} />}</ChemistShopPage>;
+/** only = one account column (Business detail page); omitted = all columns + monthly profit. */
+export function AccountsPage({ back, top, only, title, intro }: ShellProps & { only?: AccountColumn; title?: { en: string; te: string }; intro?: { en: string; te: string } } = {}) {
+  return <ChemistShopPage title={title ?? ui.title} intro={intro ?? ui.intro} back={back} top={top}>{(shop, user) => isAdminRole(shop.role) ? <AdminAccounts shop={shop} user={user} only={only} /> : <MyAdvances shop={shop} user={user} />}</ChemistShopPage>;
 }
 
 function MyAdvances({ shop, user }: { shop: ChemistShop; user: string }) {
@@ -41,10 +42,10 @@ function MyAdvances({ shop, user }: { shop: ChemistShop; user: string }) {
       {q.data.rec.filter((r) => !r.voided_at).map((r) => <li key={r.id} className="rounded border p-2">{r.recovered_on} · −₹{Number(r.amount)} · {t(r.method === "salary" ? ui.salary : ui.cash)}</li>)}</ul></section>;
 }
 
-function AdminAccounts({ shop, user }: { shop: ChemistShop; user: string }) {
+function AdminAccounts({ shop, user, only }: { shop: ChemistShop; user: string; only?: AccountColumn }) {
   const { t } = useLang(); const qc = useQueryClient(); const biz = shop.business_id;
   const [month, setMonth] = useState(monthOf(todayIst()));
-  const [date, setDate] = useState(todayIst()), [col, setCol] = useState<AccountColumn>("sales"), [amount, setAmount] = useState(""), [note, setNote] = useState(""), [staff, setStaff] = useState("");
+  const [date, setDate] = useState(todayIst()), [col, setCol] = useState<AccountColumn>(only ?? "sales"), [amount, setAmount] = useState(""), [note, setNote] = useState(""), [staff, setStaff] = useState("");
   const [file, setFile] = useState<File | null>(null), [attached, setAttached] = useState(false), [fromStore, setFromStore] = useState(false);
   const [busy, setBusy] = useState(false), [msg, setMsg] = useState<"saved" | "failed" | null>(null);
   const storeInput = useRef<HTMLInputElement>(null), formRef = useRef<HTMLFormElement>(null), lock = useRef(false);
@@ -87,13 +88,13 @@ function AdminAccounts({ shop, user }: { shop: ChemistShop; user: string }) {
       {fromStore && file && <p role="status" className="rounded bg-accent/20 p-2 font-semibold">{t(ui.storeHint)} ({file.name})</p>}
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="space-y-1"><span>{t(ui.date)}</span><input type="date" required value={date} max={todayIst()} onChange={(e) => setDate(e.target.value)} className={field} /></label>
-        <label className="space-y-1"><span>{t(ui.column)}</span><select value={col} onChange={(e) => setCol(e.target.value as AccountColumn)} className={field}>{ACCOUNT_COLUMNS.map((c) => <option key={c} value={c}>{t(columnLabel[c])}</option>)}</select></label>
+        {!only && <label className="space-y-1"><span>{t(ui.column)}</span><select value={col} onChange={(e) => setCol(e.target.value as AccountColumn)} className={field}>{ACCOUNT_COLUMNS.map((c) => <option key={c} value={c}>{t(columnLabel[c])}</option>)}</select></label>}
         <label className="space-y-1"><span>{t(ui.amount)}</span><input inputMode="decimal" required value={amount} onChange={(e) => setAmount(e.target.value)} className={field} /></label>
         {col === "advances" && <label className="space-y-1"><span>{t(ui.staff)}</span><select required value={staff} onChange={(e) => setStaff(e.target.value)} className={field}><option value="">—</option>{staffList.map((s) => <option key={s.user_id} value={s.user_id}>{s.name}</option>)}</select></label>}
         <label className="space-y-1 sm:col-span-2"><span>{t(col === "advances" ? ui.reason : ui.note)}</span><input maxLength={200} value={note} placeholder={t(columnExample[col])} onChange={(e) => setNote(e.target.value)} className={field} /></label>
       </div>
       {col === "purchases" && !file && !attached && <p className="font-semibold text-accent-foreground">{t(ui.askBill)}</p>}
-      <fieldset className="space-y-2"><legend className="font-semibold">{t(ui.bill)}</legend>
+      <fieldset data-upload-bill className={`space-y-2 rounded-lg p-3 ${col === "purchases" ? "border-2 border-accent bg-accent/10" : "border"}`}><legend className="px-1 text-lg font-bold">🧾 {t(col === "purchases" ? ui.billNeeded : ui.upload)}</legend>
         <div className="flex flex-wrap gap-2">
           <label className={`${btn2} inline-flex cursor-pointer items-center`}>📷 {t(ui.camera)}<input type="file" accept="image/*" capture="environment" className="sr-only" onChange={(e) => { setFile(e.target.files?.[0] ?? null); e.target.value = ""; }} /></label>
           <label className={`${btn2} inline-flex cursor-pointer items-center`}>📄 {t(ui.file)}<input type="file" accept={BILL_ACCEPT} className="sr-only" onChange={(e) => { setFile(e.target.files?.[0] ?? null); e.target.value = ""; }} /></label>
@@ -105,12 +106,12 @@ function AdminAccounts({ shop, user }: { shop: ChemistShop; user: string }) {
       {msg && <p role="status" className={msg === "saved" ? "font-semibold text-primary" : "font-semibold text-destructive"}>{t(ui[msg])}</p>}
     </form>
 
-    <section className="grid gap-3 rounded-xl bg-secondary p-4 sm:grid-cols-2">
+    {only ? <p className="rounded-xl bg-secondary p-4 text-xl font-bold">{t(ui.monthTotal)} ({month}): ₹{totals[only]}</p> : <section className="grid gap-3 rounded-xl bg-secondary p-4 sm:grid-cols-2">
       <p className="text-lg font-bold">{t(ui.profit)}: ₹{profit(totals)}</p>
       <p className="text-lg font-bold">{t(ui.outstanding)}: ₹{outstanding}</p>
-    </section>
+    </section>}
 
-    <section className="grid gap-3 sm:grid-cols-2">{ACCOUNT_COLUMNS.map((c) => { const rows = entries.filter((e) => e.column_key === c); return <div key={c} className="space-y-2 rounded-xl border-2 p-3">
+    <section className={only ? "space-y-3" : "grid gap-3 sm:grid-cols-2"}>{(only ? [only] : ACCOUNT_COLUMNS).map((c) => { const rows = entries.filter((e) => e.column_key === c).sort((a, b) => b.entry_date.localeCompare(a.entry_date)); return <div key={c} className="space-y-2 rounded-xl border-2 p-3">
       <h3 className="flex justify-between font-bold"><span>{t(columnLabel[c])}</span><span>₹{totals[c]}</span></h3>
       {rows.length === 0 ? <p className="text-sm text-muted-foreground">{t(columnExample[c])}</p> : <ul className="space-y-1 text-sm">{rows.map((r) => <li key={r.id} className={`flex flex-wrap items-center gap-2 border-t pt-1 ${r.voided_at ? "line-through opacity-60" : ""}`}>
         <span>{r.entry_date.slice(8)}</span><b>₹{Number(r.amount)}</b><span className="min-w-0 flex-1 break-words">{r.note}{c === "advances" && ` · ${name(r.staff_user_id)}`}</span>
@@ -119,7 +120,7 @@ function AdminAccounts({ shop, user }: { shop: ChemistShop; user: string }) {
       </li>)}</ul>}
     </div>; })}</section>
 
-    <Advances biz={biz} user={user} staffList={staffList} balances={balances} rec={rec} adv={adv} busy={busy} run={run} voidEntry={voidEntry} />
+    {(!only || only === "advances") && <Advances biz={biz} user={user} staffList={staffList} balances={balances} rec={rec} adv={adv} busy={busy} run={run} voidEntry={voidEntry} />}
   </div>;
 }
 
