@@ -115,7 +115,7 @@ export function summaryText(s: DailySummary, shop: string, lang: "en" | "te"): s
     `${L(p("Advances given / recovered", "అడ్వాన్సులు ఇచ్చినవి / తిరిగి వచ్చినవి"))}: ${rs(s.advancesGiven)} / ${rs(s.advancesRecovered)}`,
     `${L(p("Cash in hand (estimate)", "చేతిలో నగదు (అంచనా)"))}: ${rs(s.cashInHand)}`,
     `${L(p("Staff present / absent", "సిబ్బంది హాజరు / గైర్హాజరు"))}: ${s.present} / ${s.absent}`,
-    `${L(p("Low stock / expiring in 30 days", "తక్కువ స్టాక్ / 30 రోజుల్లో గడువు"))}: ${s.lowStock} / ${s.expiringSoon}`,
+    `${L(p("Out of stock / expired or expiring in 30 days", "స్టాక్ లేదు / గడువు ముగిసినవి లేదా 30 రోజుల్లో"))}: ${s.lowStock} / ${s.expiringSoon}`,
   ];
   return lines.join("\n");
 }

@@ -62,7 +62,7 @@ export function ShopInboxBell() {
     >
       <Bell className="h-5 w-5" aria-hidden />
       {c.total > 0 && (
-        <span className="absolute -right-1 -top-1 min-w-5 rounded-full bg-destructive px-1 text-center text-xs font-bold leading-5 text-white">
+        <span className="absolute -right-1 -top-1 min-w-5 rounded-full bg-primary px-1 text-center text-xs font-bold leading-5 text-primary-foreground">
           {badgeText(c.total)}
         </span>
       )}
