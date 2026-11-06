@@ -19,7 +19,8 @@ export type ReachPath =
   | "/accounts"
   | "/attendance"
   | "/daily-summary"
-  | "/bulk-reminder";
+  | "/bulk-reminder"
+  | "/biz";
 
 export type ReachIcon =
   | "users"
@@ -646,24 +647,9 @@ const CHEMIST: ReachArea[] = [
         ),
       ),
       go(
-        "/accounts",
-        p("Accounts", "ఖాతాలు"),
-        p("Sales, purchases, expenses, advances, monthly profit", "అమ్మకాలు, కొనుగోళ్లు, ఖర్చులు, అడ్వాన్సులు, నెల లాభం"),
-      ),
-      go(
-        "/daily-summary",
-        p("Daily summary", "రోజువారీ సారాంశం"),
-        p("Today's numbers, share on WhatsApp", "ఈ రోజు లెక్కలు, వాట్సాప్‌లో పంచుకోండి"),
-      ),
-      go(
-        "/attendance",
-        p("Staff attendance", "సిబ్బంది హాజరు"),
-        p("From bills entered, plus owner marks", "నమోదైన బిల్లుల నుండి, యజమాని గుర్తింపులతో"),
-      ),
-      go(
-        "/bulk-reminder",
-        p("Bulk reminder", "బల్క్ రిమైండర్"),
-        p("Offers or videos to customers on WhatsApp", "కస్టమర్లకు వాట్సాప్‌లో ఆఫర్లు లేదా వీడియోలు"),
+        "/biz",
+        p("Business", "వ్యాపారం"),
+        p("Accounts, bills, attendance, daily summary, reminders", "ఖాతాలు, బిల్లులు, హాజరు, రోజువారీ సారాంశం, రిమైండర్లు"),
       ),
     ],
   },

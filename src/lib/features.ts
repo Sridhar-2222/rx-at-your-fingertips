@@ -74,6 +74,7 @@ const SCREEN_NAME: Record<ReachPath, T> = {
   "/attendance": p("Staff attendance", "సిబ్బంది హాజరు"),
   "/daily-summary": p("Daily summary", "రోజువారీ సారాంశం"),
   "/bulk-reminder": p("Bulk reminder", "బల్క్ రిమైండర్"),
+  "/biz": p("Business", "వ్యాపారం"),
 };
 
 /** Chemist features: one per item on the nine chemist Reach pages (src/lib/reach-home.ts). */

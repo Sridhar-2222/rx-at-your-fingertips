@@ -8,6 +8,7 @@ import { useLang } from "@/lib/i18n";
 import { Loading, LoadFailed } from "@/components/net-status";
 import { RoleTasks } from "@/components/role-tasks";
 import { ReachGrid } from "@/components/reach-grid";
+import { BusinessButton } from "@/components/biz/biz-nav";
 import { WaLinkedNotice } from "@/components/wa-linked-notice";
 import { MedicineSearch } from "@/components/medicine-search";
 import { LocalVideoPlayer } from "@/components/local-video-player";
@@ -95,6 +96,7 @@ function PharmacyPage() {
                 // Chemist home: the nine Reach buttons (brief's labels) first, then search; no second task grid.
                 <div className="space-y-5">
                   <ReachGrid kind="chemist" />
+                  <BusinessButton />
                   <MedicineSearch />
                   <Link to="/features" className="flex min-h-12 items-center justify-between gap-2 rounded-xl border-2 border-border px-4 font-bold text-primary hover:border-primary">
                     {t(featureUi.allLink)}
