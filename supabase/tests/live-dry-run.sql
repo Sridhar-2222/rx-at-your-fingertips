@@ -32,197 +32,40 @@ end $$;
 grant execute on all functions in schema t to anon, authenticated;
 
 $rxf_dry_0$;
-  -- ===== migration 20261105020000_whatsapp_operations.sql =====
+  -- ===== migration 20261106190000_storage_bucket_parity.sql =====
   EXECUTE $rxf_dry_1$
--- WhatsApp as a second door into the same operations engine (Phase 1; owner approval 5 Nov 2026).
--- A WhatsApp number is trusted only after the person links it from inside the app with a one-time code.
--- The bot (Edge Function, service role) then calls wa_* functions, which switch the caller identity to the
--- LINKED person for the rest of the transaction and call the SAME functions the app uses (submit_preorder,
--- list_my_shops) or the same table rules (patient_records). So WhatsApp can never do more than that person
--- could in the app, and every action is audited as that person. All wa_* functions are service-role only.
+-- Storage bucket parity (audit 6 Nov 2026). NOT YET APPLIED TO PRODUCTION: listed in
+-- supabase/tests/pending-migrations.txt; rename to the ledger version after an approved apply.
+--
+-- 1. chemist-captures (Photo Desk / purchase / sale photos) and account-bills (shop accounts) were
+--    created on the live project outside any migration, so a database rebuilt from this repo had
+--    no bucket for chemist photo capture. Create them here with the live settings (no-op on live).
+-- 2. shop-photos and chemist-captures were raised to 20 MB (shop-photos also HEIC/HEIF) on live outside migrations; record the same values.
+-- 3. account-bills accepted ANY file type on live. The app uploads only compressed photos or PDFs
+--    (src/lib/shop-accounts-data.ts uploadBill), so the server now enforces the same list,
+--    matching the rule that every bucket limits types to what the app accepts.
+-- No objects, rows or policies change.
+insert into storage.buckets(id, name, public, file_size_limit, allowed_mime_types)
+values
+  ('chemist-captures', 'chemist-captures', false, 20971520, array[
+    'application/msword','application/pdf','application/vnd.ms-excel',
+    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    'image/heic','image/heif','image/jpeg','image/png','image/webp','text/csv']),
+  ('account-bills', 'account-bills', false, 20971520, null)
+on conflict (id) do nothing;
 
--- Linked numbers: one number per person, one person per number. The person can see (and remove) their own link.
-CREATE TABLE public.wa_links (
-  user_id uuid PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
-  wa_number text NOT NULL UNIQUE CHECK (wa_number ~ '^[0-9]{6,15}$'),
-  linked_at timestamptz NOT NULL DEFAULT now(),
-  last_used_at timestamptz
-);
-ALTER TABLE public.wa_links ENABLE ROW LEVEL SECURITY;
-REVOKE ALL ON public.wa_links FROM PUBLIC, anon, authenticated;
-GRANT SELECT ON public.wa_links TO authenticated;
-GRANT ALL ON public.wa_links TO service_role;
-CREATE POLICY wa_links_own_read ON public.wa_links FOR SELECT TO authenticated USING (user_id = auth.uid());
+update storage.buckets
+set file_size_limit = 20971520,
+    allowed_mime_types = array['image/jpeg','image/png','image/webp','image/heic','image/heif']
+where id = 'shop-photos';
 
--- One-time link codes (6 digits, 10 minutes). No client access: created and read only through functions.
-CREATE TABLE public.wa_link_codes (
-  user_id uuid PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
-  code text NOT NULL UNIQUE CHECK (code ~ '^[0-9]{6}$'),
-  expires_at timestamptz NOT NULL,
-  created_at timestamptz NOT NULL DEFAULT now()
-);
-ALTER TABLE public.wa_link_codes ENABLE ROW LEVEL SECURITY;
-REVOKE ALL ON public.wa_link_codes FROM PUBLIC, anon, authenticated;
-GRANT ALL ON public.wa_link_codes TO service_role;
+update storage.buckets set file_size_limit = 20971520 where id = 'chemist-captures';
 
--- Wrong-code attempts per number (brute-force limit: 5 per hour).
-CREATE TABLE public.wa_link_attempts (
-  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-  wa_number text NOT NULL,
-  at timestamptz NOT NULL DEFAULT now()
-);
-CREATE INDEX wa_link_attempts_idx ON public.wa_link_attempts (wa_number, at DESC);
-ALTER TABLE public.wa_link_attempts ENABLE ROW LEVEL SECURITY;
-REVOKE ALL ON public.wa_link_attempts FROM PUBLIC, anon, authenticated;
-GRANT ALL ON public.wa_link_attempts TO service_role;
-
--- A request waiting for the person's YES (or a choice), per number; expires after 15 minutes.
-CREATE TABLE public.wa_pending (
-  wa_number text PRIMARY KEY CHECK (wa_number ~ '^[0-9]{6,15}$'),
-  action text NOT NULL CHECK (action IN ('order', 'pick_shop', 'save_media')),
-  payload jsonb NOT NULL DEFAULT '{}'::jsonb,
-  expires_at timestamptz NOT NULL
-);
-ALTER TABLE public.wa_pending ENABLE ROW LEVEL SECURITY;
-REVOKE ALL ON public.wa_pending FROM PUBLIC, anon, authenticated;
-GRANT ALL ON public.wa_pending TO service_role;
-
--- App: the signed-in person asks for a code to link their WhatsApp. Replaces any earlier code.
-CREATE OR REPLACE FUNCTION public.create_wa_link_code() RETURNS text
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
-DECLARE c text; tries int := 0;
-BEGIN
-  IF auth.uid() IS NULL THEN RAISE EXCEPTION 'not_signed_in'; END IF;
-  DELETE FROM public.wa_link_codes WHERE user_id = auth.uid() OR expires_at < now();
-  LOOP
-    tries := tries + 1;
-    -- gen_random_uuid() is a v4 (cryptographically random) UUID.
-    c := lpad((('x' || substr(replace(gen_random_uuid()::text, '-', ''), 1, 8))::bit(32)::bigint % 1000000)::text, 6, '0');
-    EXIT WHEN NOT EXISTS (SELECT 1 FROM public.wa_link_codes WHERE code = c);
-    IF tries > 20 THEN RAISE EXCEPTION 'try_again'; END IF;
-  END LOOP;
-  INSERT INTO public.wa_link_codes(user_id, code, expires_at) VALUES (auth.uid(), c, now() + interval '10 minutes');
-  INSERT INTO public.audit_logs(actor_id, entity_type, action, details) VALUES (auth.uid(), 'wa_link', 'code_created', '{}'::jsonb);
-  RETURN c;
-END $$;
-
--- App: the signed-in person removes their WhatsApp link.
-CREATE OR REPLACE FUNCTION public.unlink_my_whatsapp() RETURNS boolean
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
-BEGIN
-  IF auth.uid() IS NULL THEN RAISE EXCEPTION 'not_signed_in'; END IF;
-  DELETE FROM public.wa_link_codes WHERE user_id = auth.uid();
-  DELETE FROM public.wa_pending WHERE wa_number IN (SELECT wa_number FROM public.wa_links WHERE user_id = auth.uid());
-  DELETE FROM public.wa_links WHERE user_id = auth.uid();
-  IF FOUND THEN
-    INSERT INTO public.audit_logs(actor_id, entity_type, action, details) VALUES (auth.uid(), 'wa_link', 'unlinked_in_app', '{}'::jsonb);
-  END IF;
-  RETURN FOUND;
-END $$;
-
--- Bot: "LINK 123456" from a number. Returns linked | bad_code | too_many | bad_number.
-CREATE OR REPLACE FUNCTION public.wa_claim_link(p_number text, p_code text) RETURNS text
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
-DECLARE r public.wa_link_codes;
-BEGIN
-  IF p_number IS NULL OR p_number !~ '^[0-9]{6,15}$' THEN RETURN 'bad_number'; END IF;
-  IF (SELECT count(*) FROM public.wa_link_attempts WHERE wa_number = p_number AND at > now() - interval '1 hour') >= 5 THEN RETURN 'too_many'; END IF;
-  SELECT * INTO r FROM public.wa_link_codes WHERE code = btrim(coalesce(p_code, '')) AND expires_at > now() FOR UPDATE;
-  IF r.user_id IS NULL THEN
-    INSERT INTO public.wa_link_attempts(wa_number) VALUES (p_number);
-    RETURN 'bad_code';
-  END IF;
-  DELETE FROM public.wa_link_codes WHERE user_id = r.user_id;
-  DELETE FROM public.wa_pending WHERE wa_number = p_number;
-  DELETE FROM public.wa_links WHERE wa_number = p_number OR user_id = r.user_id;
-  INSERT INTO public.wa_links(user_id, wa_number) VALUES (r.user_id, p_number);
-  INSERT INTO public.audit_logs(actor_id, entity_type, action, details) VALUES (r.user_id, 'wa_link', 'linked', jsonb_build_object('number_end', right(p_number, 4)));
-  RETURN 'linked';
-END $$;
-
--- Bot: "UNLINK" from the linked number.
-CREATE OR REPLACE FUNCTION public.wa_unlink_number(p_number text) RETURNS boolean
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
-DECLARE uid uuid;
-BEGIN
-  DELETE FROM public.wa_pending WHERE wa_number = p_number;
-  DELETE FROM public.wa_links WHERE wa_number = p_number RETURNING user_id INTO uid;
-  IF uid IS NOT NULL THEN
-    INSERT INTO public.audit_logs(actor_id, entity_type, action, details) VALUES (uid, 'wa_link', 'unlinked_on_whatsapp', '{}'::jsonb);
-  END IF;
-  RETURN uid IS NOT NULL;
-END $$;
-
--- Internal: become the person linked to this number for the rest of this transaction. NULL when not linked.
-CREATE OR REPLACE FUNCTION public.wa_act_as(p_number text) RETURNS uuid
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
-DECLARE uid uuid;
-BEGIN
-  UPDATE public.wa_links SET last_used_at = now() WHERE wa_number = p_number RETURNING user_id INTO uid;
-  IF uid IS NULL THEN RETURN NULL; END IF;
-  PERFORM set_config('request.jwt.claim.sub', uid::text, true);
-  PERFORM set_config('request.jwt.claim.role', 'authenticated', true);
-  RETURN uid;
-END $$;
-
--- Bot: who is this number? First name for a greeting; user_id only so the bot can store a file in that
--- person's own vault folder (service role only; never sent in a message).
-CREATE OR REPLACE FUNCTION public.wa_whoami(p_number text) RETURNS TABLE(linked boolean, first_name text, user_id uuid)
-LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
-  SELECT true, split_part(btrim(coalesce(p.full_name, '')), ' ', 1), l.user_id
-  FROM public.wa_links l LEFT JOIN public.profiles p ON p.user_id = l.user_id WHERE l.wa_number = p_number
-  UNION ALL SELECT false, '', NULL::uuid WHERE NOT EXISTS (SELECT 1 FROM public.wa_links WHERE wa_number = p_number)
-  LIMIT 1;
-$$;
-
--- Bot: the linked person's ACTIVE shops (same list as the app), with the shop's phone for "connect".
-CREATE OR REPLACE FUNCTION public.wa_my_shops(p_number text) RETURNS TABLE(business_id uuid, shop_name text, phone text)
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
-BEGIN
-  IF public.wa_act_as(p_number) IS NULL THEN RAISE EXCEPTION 'not_linked'; END IF;
-  RETURN QUERY
-    SELECT s.business_id, s.shop_name, b.phone_e164
-    FROM public.list_my_shops() s JOIN public.businesses b ON b.id = s.business_id
-    WHERE s.status = 'active' ORDER BY s.shop_name;
-END $$;
-
--- Bot: medicine request = the same patient pre-order the app sends (same checks: joined shop, 1-20 items, limits).
-CREATE OR REPLACE FUNCTION public.wa_submit_preorder(p_number text, p_business uuid, p_request uuid, p_items jsonb) RETURNS uuid
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
-BEGIN
-  IF public.wa_act_as(p_number) IS NULL THEN RAISE EXCEPTION 'not_linked'; END IF;
-  RETURN public.submit_preorder(p_business, p_request, 'Sent from WhatsApp', p_items);
-END $$;
-
--- Bot: a photo/PDF the person chose to keep, already stored at <their user id>/... in patient-vault.
--- Same table rules as the app (patient_record_validate: title, kind, consent). Idempotent on p_record.
-CREATE OR REPLACE FUNCTION public.wa_add_record(p_number text, p_record uuid, p_kind text, p_title text, p_path text) RETURNS uuid
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
-DECLARE uid uuid;
-BEGIN
-  uid := public.wa_act_as(p_number);
-  IF uid IS NULL THEN RAISE EXCEPTION 'not_linked'; END IF;
-  IF p_path IS NULL OR p_path NOT LIKE uid::text || '/%' OR p_path LIKE '%..%' THEN RAISE EXCEPTION 'bad_path'; END IF;
-  IF EXISTS (SELECT 1 FROM public.patient_records WHERE id = p_record) THEN
-    IF EXISTS (SELECT 1 FROM public.patient_records WHERE id = p_record AND user_id = uid) THEN RETURN p_record; END IF;
-    RAISE EXCEPTION 'bad_record';
-  END IF;
-  INSERT INTO public.patient_records(id, user_id, title, kind, file_path, consent_at)
-  VALUES (p_record, uid, p_title, p_kind, p_path, now());
-  INSERT INTO public.audit_logs(actor_id, entity_type, entity_id, action, details)
-  VALUES (uid, 'patient_record', p_record, 'saved_from_whatsapp', jsonb_build_object('kind', p_kind));
-  RETURN p_record;
-END $$;
-
-REVOKE ALL ON FUNCTION public.create_wa_link_code(), public.unlink_my_whatsapp(),
-  public.wa_claim_link(text, text), public.wa_unlink_number(text), public.wa_act_as(text), public.wa_whoami(text),
-  public.wa_my_shops(text), public.wa_submit_preorder(text, uuid, uuid, jsonb),
-  public.wa_add_record(text, uuid, text, text, text) FROM PUBLIC, anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.create_wa_link_code(), public.unlink_my_whatsapp() TO authenticated;
-GRANT EXECUTE ON FUNCTION public.wa_claim_link(text, text), public.wa_unlink_number(text), public.wa_whoami(text),
-  public.wa_my_shops(text), public.wa_submit_preorder(text, uuid, uuid, jsonb),
-  public.wa_add_record(text, uuid, text, text, text) TO service_role;
--- wa_act_as is called only from inside the wa_* functions above (they run as the function owner).
+update storage.buckets
+set public = false,
+    allowed_mime_types = array['application/pdf','image/jpeg','image/png','image/webp','image/heic','image/heif']
+where id = 'account-bills';
 
 $rxf_dry_1$;
   -- ===== tests 10_patient_qr_preorders.sql =====
@@ -1287,7 +1130,7 @@ select t.ok('every bucket limits file types to what the app accepts, and stays p
   (select bool_and(not public and allowed_mime_types is not null) from storage.buckets where id in ('bill-files','edu-videos','patient-vault','rx-scans','shop-photos'))
   and (select allowed_mime_types = array['video/mp4','video/webm'] from storage.buckets where id = 'edu-videos')
   and (select not ('image/svg+xml' = any(allowed_mime_types)) and not ('text/html' = any(allowed_mime_types)) from storage.buckets where id = 'bill-files'));
-select t.ok('size limits unchanged', (select array_agg(file_size_limit order by id) = array[10485760, 52428800, 10485760, 10485760, 8388608]::bigint[]
+select t.ok('size limits match live (bills/rx 20 MB since 20261102114524, shop photos 20 MB since 20261106190000)', (select array_agg(file_size_limit order by id) = array[20971520, 52428800, 10485760, 20971520, 20971520]::bigint[]
   from storage.buckets where id in ('bill-files','edu-videos','patient-vault','rx-scans','shop-photos')));
 
 insert into auth.users(id, email) values
@@ -1581,8 +1424,75 @@ select t.ok('wa: linking and unlinking are audited without the full number',
 reset role;
 
 $rxf_dry_14$;
-  -- ===== summary =====
+  -- ===== tests 99_owner_observations.sql =====
   EXECUTE $rxf_dry_15$
+reset role;
+select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
+-- Focused security checks for the private owner improvement register.
+-- The local harness applies all migrations before loading this file.
+select t.ok('owner_observations exists', to_regclass('public.owner_observations') is not null);
+select t.ok('owner_observations has RLS enabled', c.relrowsecurity)
+from pg_class c join pg_namespace n on n.oid = c.relnamespace
+where n.nspname = 'public' and c.relname = 'owner_observations';
+
+select t.ok('anon cannot read owner_observations', not has_table_privilege('anon', 'public.owner_observations', 'SELECT'));
+select t.ok('anon cannot write owner_observations', not has_table_privilege('anon', 'public.owner_observations', 'INSERT'));
+select t.ok('authenticated cannot delete owner_observations', not has_table_privilege('authenticated', 'public.owner_observations', 'DELETE'));
+select t.ok('created_by is required', exists (
+  select 1 from information_schema.columns
+  where table_schema = 'public' and table_name = 'owner_observations'
+    and column_name = 'created_by' and is_nullable = 'NO'
+));
+select t.ok('owner observation constraints exist', (
+  select count(*) from pg_constraint c
+  join pg_class r on r.oid = c.conrelid
+  join pg_namespace n on n.oid = r.relnamespace
+  where n.nspname = 'public' and r.relname = 'owner_observations'
+) >= 8);
+select t.ok('updated timestamp trigger exists', exists (
+  select 1 from pg_trigger t
+  join pg_class r on r.oid = t.tgrelid
+  join pg_namespace n on n.oid = r.relnamespace
+  where n.nspname = 'public' and r.relname = 'owner_observations'
+    and t.tgname = 'owner_observations_touch'
+));
+select t.ok('author immutability trigger exists', exists (
+  select 1 from pg_trigger t
+  join pg_class r on r.oid = t.tgrelid
+  join pg_namespace n on n.oid = r.relnamespace
+  where n.nspname = 'public' and r.relname = 'owner_observations'
+    and t.tgname = 'owner_observations_author_immutable'
+));
+select t.ok('author trigger is not directly executable by authenticated', not has_function_privilege('authenticated', 'public.prevent_owner_observation_author_change()', 'EXECUTE'));
+select t.ok('owner observation policies exist', (
+  select count(*) from pg_policies
+  where schemaname = 'public' and tablename = 'owner_observations'
+) = 3);
+
+reset role;
+
+$rxf_dry_15$;
+  -- ===== tests 99a_storage_bucket_parity.sql =====
+  EXECUTE $rxf_dry_16$
+reset role;
+select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
+-- Storage bucket parity (20261106190000). Bucket metadata only, no users needed.
+select t.ok('chemist-captures bucket exists, private, 20 MB, no svg/html',
+  (select not public and file_size_limit = 20971520 and allowed_mime_types is not null
+     and not ('image/svg+xml' = any(allowed_mime_types)) and not ('text/html' = any(allowed_mime_types))
+   from storage.buckets where id = 'chemist-captures'));
+select t.ok('account-bills bucket exists, private, photos/PDF only',
+  (select not public and file_size_limit = 20971520
+     and allowed_mime_types = array['application/pdf','image/jpeg','image/png','image/webp','image/heic','image/heif']
+   from storage.buckets where id = 'account-bills'));
+select t.ok('every bucket is private and limits file types',
+  (select bool_and(not public and allowed_mime_types is not null) from storage.buckets));
+
+reset role;
+
+$rxf_dry_16$;
+  -- ===== summary =====
+  EXECUTE $rxf_dry_17$
 
 reset role;
 do $s$
@@ -1594,6 +1504,6 @@ begin
   raise exception 'DRY RUN FINISHED (all changes rolled back): % passed, % failed. Failures: %', p, f, fails;
 end $s$;
 
-$rxf_dry_15$;
+$rxf_dry_17$;
 END
 $rxf_dry$;
