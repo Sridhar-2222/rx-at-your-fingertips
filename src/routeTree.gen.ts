@@ -25,6 +25,7 @@ import { Route as AuthenticatedAnnouncementsRouteImport } from './routes/_authen
 import { Route as AuthenticatedBusinessAnalyticsRouteImport } from './routes/_authenticated/business-analytics'
 import { Route as AuthenticatedDirectoryAdminRouteImport } from './routes/_authenticated/directory-admin'
 import { Route as AuthenticatedFeaturesRouteImport } from './routes/_authenticated/features'
+import { Route as AuthenticatedImprovementRegisterRouteImport } from './routes/_authenticated/improvement-register'
 import { Route as AuthenticatedMyHealthRouteImport } from './routes/_authenticated/my-health'
 import { Route as AuthenticatedMyMedicinesRouteImport } from './routes/_authenticated/my-medicines'
 import { Route as AuthenticatedMyShopsRouteImport } from './routes/_authenticated/my-shops'
@@ -144,6 +145,12 @@ const AuthenticatedFeaturesRoute = AuthenticatedFeaturesRouteImport.update({
   path: '/features',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedImprovementRegisterRoute =
+  AuthenticatedImprovementRegisterRouteImport.update({
+    id: '/improvement-register',
+    path: '/improvement-register',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedMyHealthRoute = AuthenticatedMyHealthRouteImport.update({
   id: '/my-health',
   path: '/my-health',
@@ -352,6 +359,7 @@ export interface FileRoutesByFullPath {
   '/business-analytics': typeof AuthenticatedBusinessAnalyticsRoute
   '/directory-admin': typeof AuthenticatedDirectoryAdminRoute
   '/features': typeof AuthenticatedFeaturesRoute
+  '/improvement-register': typeof AuthenticatedImprovementRegisterRoute
   '/my-health': typeof AuthenticatedMyHealthRoute
   '/my-medicines': typeof AuthenticatedMyMedicinesRoute
   '/my-shops': typeof AuthenticatedMyShopsRoute
@@ -405,6 +413,7 @@ export interface FileRoutesByTo {
   '/business-analytics': typeof AuthenticatedBusinessAnalyticsRoute
   '/directory-admin': typeof AuthenticatedDirectoryAdminRoute
   '/features': typeof AuthenticatedFeaturesRoute
+  '/improvement-register': typeof AuthenticatedImprovementRegisterRoute
   '/my-health': typeof AuthenticatedMyHealthRoute
   '/my-medicines': typeof AuthenticatedMyMedicinesRoute
   '/my-shops': typeof AuthenticatedMyShopsRoute
@@ -460,6 +469,7 @@ export interface FileRoutesById {
   '/_authenticated/business-analytics': typeof AuthenticatedBusinessAnalyticsRoute
   '/_authenticated/directory-admin': typeof AuthenticatedDirectoryAdminRoute
   '/_authenticated/features': typeof AuthenticatedFeaturesRoute
+  '/_authenticated/improvement-register': typeof AuthenticatedImprovementRegisterRoute
   '/_authenticated/my-health': typeof AuthenticatedMyHealthRoute
   '/_authenticated/my-medicines': typeof AuthenticatedMyMedicinesRoute
   '/_authenticated/my-shops': typeof AuthenticatedMyShopsRoute
@@ -515,6 +525,7 @@ export interface FileRouteTypes {
     | '/business-analytics'
     | '/directory-admin'
     | '/features'
+    | '/improvement-register'
     | '/my-health'
     | '/my-medicines'
     | '/my-shops'
@@ -568,6 +579,7 @@ export interface FileRouteTypes {
     | '/business-analytics'
     | '/directory-admin'
     | '/features'
+    | '/improvement-register'
     | '/my-health'
     | '/my-medicines'
     | '/my-shops'
@@ -622,6 +634,7 @@ export interface FileRouteTypes {
     | '/_authenticated/business-analytics'
     | '/_authenticated/directory-admin'
     | '/_authenticated/features'
+    | '/_authenticated/improvement-register'
     | '/_authenticated/my-health'
     | '/_authenticated/my-medicines'
     | '/_authenticated/my-shops'
@@ -799,6 +812,13 @@ declare module '@tanstack/react-router' {
       path: '/features'
       fullPath: '/features'
       preLoaderRoute: typeof AuthenticatedFeaturesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/improvement-register': {
+      id: '/_authenticated/improvement-register'
+      path: '/improvement-register'
+      fullPath: '/improvement-register'
+      preLoaderRoute: typeof AuthenticatedImprovementRegisterRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/my-health': {
@@ -1061,6 +1081,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedBusinessAnalyticsRoute: typeof AuthenticatedBusinessAnalyticsRoute
   AuthenticatedDirectoryAdminRoute: typeof AuthenticatedDirectoryAdminRoute
   AuthenticatedFeaturesRoute: typeof AuthenticatedFeaturesRoute
+  AuthenticatedImprovementRegisterRoute: typeof AuthenticatedImprovementRegisterRoute
   AuthenticatedMyHealthRoute: typeof AuthenticatedMyHealthRoute
   AuthenticatedMyMedicinesRoute: typeof AuthenticatedMyMedicinesRoute
   AuthenticatedMyShopsRoute: typeof AuthenticatedMyShopsRoute
@@ -1092,6 +1113,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedBusinessAnalyticsRoute: AuthenticatedBusinessAnalyticsRoute,
   AuthenticatedDirectoryAdminRoute: AuthenticatedDirectoryAdminRoute,
   AuthenticatedFeaturesRoute: AuthenticatedFeaturesRoute,
+  AuthenticatedImprovementRegisterRoute: AuthenticatedImprovementRegisterRoute,
   AuthenticatedMyHealthRoute: AuthenticatedMyHealthRoute,
   AuthenticatedMyMedicinesRoute: AuthenticatedMyMedicinesRoute,
   AuthenticatedMyShopsRoute: AuthenticatedMyShopsRoute,

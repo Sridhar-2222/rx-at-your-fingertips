@@ -77,6 +77,9 @@ export function SiteShell({ children }: { children: ReactNode }) {
                 {t(label)}
               </Link>
             ))}
+            <Link to="/improvement-register" className="inline-flex min-h-11 items-center rounded-md px-3 underline-offset-4 hover:underline">
+              {t({ en: "Improvement register", te: "మెరుగుదల రిజిస్టర్" })}
+            </Link>
             </nav>
           </details>
           <p className="mt-3 px-3 text-sm opacity-80">{t(ui.footer)}</p>

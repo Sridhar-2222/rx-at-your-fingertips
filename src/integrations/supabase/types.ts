@@ -14,6 +14,57 @@ export type Database = {
   }
   public: {
     Tables: {
+      owner_observations: {
+        Row: {
+          id: string
+          created_by: string
+          route: string
+          department: string
+          service: string
+          observation: string
+          priority: string
+          status: string
+          responsibility: string
+          external_dependency: string | null
+          developer_response: string | null
+          resolution_notes: string | null
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          created_by: string
+          route: string
+          department?: string
+          service?: string
+          observation: string
+          priority?: string
+          status?: string
+          responsibility?: string
+          external_dependency?: string | null
+          developer_response?: string | null
+          resolution_notes?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          created_by?: string
+          route?: string
+          department?: string
+          service?: string
+          observation?: string
+          priority?: string
+          status?: string
+          responsibility?: string
+          external_dependency?: string | null
+          developer_response?: string | null
+          resolution_notes?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       audit_logs: {
         Row: {
           action: string
