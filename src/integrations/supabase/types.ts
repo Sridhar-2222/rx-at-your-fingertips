@@ -14,57 +14,6 @@ export type Database = {
   }
   public: {
     Tables: {
-      owner_observations: {
-        Row: {
-          id: string
-          created_by: string
-          route: string
-          department: string
-          service: string
-          observation: string
-          priority: string
-          status: string
-          responsibility: string
-          external_dependency: string | null
-          developer_response: string | null
-          resolution_notes: string | null
-          created_at: string
-          updated_at: string
-        }
-        Insert: {
-          id?: string
-          created_by: string
-          route: string
-          department?: string
-          service?: string
-          observation: string
-          priority?: string
-          status?: string
-          responsibility?: string
-          external_dependency?: string | null
-          developer_response?: string | null
-          resolution_notes?: string | null
-          created_at?: string
-          updated_at?: string
-        }
-        Update: {
-          id?: string
-          created_by?: string
-          route?: string
-          department?: string
-          service?: string
-          observation?: string
-          priority?: string
-          status?: string
-          responsibility?: string
-          external_dependency?: string | null
-          developer_response?: string | null
-          resolution_notes?: string | null
-          created_at?: string
-          updated_at?: string
-        }
-        Relationships: []
-      }
       audit_logs: {
         Row: {
           action: string
@@ -1177,6 +1126,57 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      owner_observations: {
+        Row: {
+          created_at: string
+          created_by: string
+          department: string
+          developer_response: string | null
+          external_dependency: string | null
+          id: string
+          observation: string
+          priority: string
+          resolution_notes: string | null
+          responsibility: string
+          route: string
+          service: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by: string
+          department?: string
+          developer_response?: string | null
+          external_dependency?: string | null
+          id?: string
+          observation: string
+          priority?: string
+          resolution_notes?: string | null
+          responsibility?: string
+          route: string
+          service?: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          department?: string
+          developer_response?: string | null
+          external_dependency?: string | null
+          id?: string
+          observation?: string
+          priority?: string
+          resolution_notes?: string | null
+          responsibility?: string
+          route?: string
+          service?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
       }
       party_payments: {
         Row: {
