@@ -15,7 +15,12 @@ export type ReachPath =
   | "/stock-report"
   | "/announcements"
   | "/stock-book"
-  | "/whatsapp-link";
+  | "/whatsapp-link"
+  | "/accounts"
+  | "/attendance"
+  | "/daily-summary"
+  | "/bulk-reminder"
+  | "/biz";
 
 export type ReachIcon =
   | "users"
@@ -631,7 +636,7 @@ const CHEMIST: ReachArea[] = [
     kind: "chemist",
     icon: "calculator",
     title: p("Reach Accounting", "అకౌంటింగ్‌ను చేరండి"),
-    intro: p("Distributor dues and payments.", "డిస్ట్రిబ్యూటర్ బాకీలు, చెల్లింపులు."),
+    intro: p("Shop accounts, staff and distributor dues.", "షాప్ ఖాతాలు, సిబ్బంది, డిస్ట్రిబ్యూటర్ బాకీలు."),
     items: [
       go(
         "/orders",
@@ -641,9 +646,10 @@ const CHEMIST: ReachArea[] = [
           "డిస్ట్రిబ్యూటర్ వారీ బిల్లు, చెల్లింపు, బాకీ",
         ),
       ),
-      soon(
-        p("Expenses & profit", "ఖర్చులు & లాభం"),
-        p("Shop expenses and monthly profit", "షాప్ ఖర్చులు, నెలవారీ లాభం"),
+      go(
+        "/biz",
+        p("Business", "వ్యాపారం"),
+        p("Accounts, bills, attendance, daily summary, reminders", "ఖాతాలు, బిల్లులు, హాజరు, రోజువారీ సారాంశం, రిమైండర్లు"),
       ),
     ],
   },

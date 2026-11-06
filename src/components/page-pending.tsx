@@ -1,7 +1,7 @@
 import { useLocation } from "@tanstack/react-router";
 import { useLang } from "@/lib/i18n";
 import { pendingHow, pendingItems, pendingWho, pendingUi as ui } from "@/lib/page-pending-content";
-import { pendingForPath, pendingSource, type PendingId } from "@/lib/page-pending";
+import { pendingForPath, type PendingId } from "@/lib/page-pending";
 import { pageRemedies, remedyUi } from '@/lib/page-remediation';
 
 export const REMEDIATION_URL = 'https://github.com/Sridhar-2222/rx-at-your-fingertips/blob/main/docs/handover/2026-11-02-page-remediation.md';
@@ -29,14 +29,7 @@ export function PagePending() {
                   <dd>{t(remedy[field])}</dd>
                 </div>)}
               </dl>}
-            <a
-              href={remedy?.state === 'source' ? REMEDIATION_URL + '#' + id.toLowerCase() : pendingSource(id)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="ml-2 inline-flex min-h-11 items-center font-semibold text-primary underline underline-offset-4"
-            >
-              {t('pr' in item && remedy?.state !== 'source' ? remedyUi.proposed : remedyUi.technical)}
-            </a>
+
             </details>
             <details>
               <summary className="min-h-12 cursor-pointer py-3 font-semibold text-primary">{t(ui.how)}</summary>
@@ -73,14 +66,7 @@ export function PagePending() {
             {rows(ids.slice(3))}
           </details>
         )}
-        <a
-          href={REMEDIATION_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex min-h-11 items-center text-sm font-semibold text-primary underline underline-offset-4"
-        >
-          {t(remedyUi.plan)}
-        </a>
+        <p className="text-sm text-muted-foreground">{t({ en: "Open an item above to read its guidance here. No GitHub sign-in is needed.", te: "సూచనలను ఇక్కడే చదవడానికి పైన అంశాన్ని తెరవండి. GitHub సైన్ ఇన్ అవసరం లేదు." })}</p>
       </div>
     </aside>
   );

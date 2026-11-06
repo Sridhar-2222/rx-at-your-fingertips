@@ -14,57 +14,6 @@ export type Database = {
   }
   public: {
     Tables: {
-      owner_observations: {
-        Row: {
-          id: string
-          created_by: string
-          route: string
-          department: string
-          service: string
-          observation: string
-          priority: string
-          status: string
-          responsibility: string
-          external_dependency: string | null
-          developer_response: string | null
-          resolution_notes: string | null
-          created_at: string
-          updated_at: string
-        }
-        Insert: {
-          id?: string
-          created_by: string
-          route: string
-          department?: string
-          service?: string
-          observation: string
-          priority?: string
-          status?: string
-          responsibility?: string
-          external_dependency?: string | null
-          developer_response?: string | null
-          resolution_notes?: string | null
-          created_at?: string
-          updated_at?: string
-        }
-        Update: {
-          id?: string
-          created_by?: string
-          route?: string
-          department?: string
-          service?: string
-          observation?: string
-          priority?: string
-          status?: string
-          responsibility?: string
-          external_dependency?: string | null
-          developer_response?: string | null
-          resolution_notes?: string | null
-          created_at?: string
-          updated_at?: string
-        }
-        Relationships: []
-      }
       audit_logs: {
         Row: {
           action: string
@@ -542,6 +491,51 @@ export type Database = {
             columns: ["business_id"]
             isOneToOne: false
             referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      customer_reminder_sends: {
+        Row: {
+          business_id: string
+          customer_id: string
+          id: string
+          kind: string
+          message: string
+          sent_at: string
+          sent_by: string
+        }
+        Insert: {
+          business_id: string
+          customer_id: string
+          id?: string
+          kind: string
+          message: string
+          sent_at?: string
+          sent_by?: string
+        }
+        Update: {
+          business_id?: string
+          customer_id?: string
+          id?: string
+          kind?: string
+          message?: string
+          sent_at?: string
+          sent_by?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "customer_reminder_sends_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "customer_reminder_sends_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "shop_customers"
             referencedColumns: ["id"]
           },
         ]
@@ -1178,6 +1172,57 @@ export type Database = {
           },
         ]
       }
+      owner_observations: {
+        Row: {
+          created_at: string
+          created_by: string
+          department: string
+          developer_response: string | null
+          external_dependency: string | null
+          id: string
+          observation: string
+          priority: string
+          resolution_notes: string | null
+          responsibility: string
+          route: string
+          service: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by: string
+          department?: string
+          developer_response?: string | null
+          external_dependency?: string | null
+          id?: string
+          observation: string
+          priority?: string
+          resolution_notes?: string | null
+          responsibility?: string
+          route: string
+          service?: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          department?: string
+          developer_response?: string | null
+          external_dependency?: string | null
+          id?: string
+          observation?: string
+          priority?: string
+          resolution_notes?: string | null
+          responsibility?: string
+          route?: string
+          service?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       party_payments: {
         Row: {
           amount: number
@@ -1805,6 +1850,165 @@ export type Database = {
         }
         Relationships: []
       }
+      shop_account_entries: {
+        Row: {
+          amount: number
+          bill_attached: boolean
+          bill_path: string | null
+          business_id: string
+          column_key: string
+          created_at: string
+          created_by: string
+          entry_date: string
+          id: string
+          note: string | null
+          staff_user_id: string | null
+          void_reason: string | null
+          voided_at: string | null
+          voided_by: string | null
+        }
+        Insert: {
+          amount: number
+          bill_attached?: boolean
+          bill_path?: string | null
+          business_id: string
+          column_key: string
+          created_at?: string
+          created_by?: string
+          entry_date: string
+          id?: string
+          note?: string | null
+          staff_user_id?: string | null
+          void_reason?: string | null
+          voided_at?: string | null
+          voided_by?: string | null
+        }
+        Update: {
+          amount?: number
+          bill_attached?: boolean
+          bill_path?: string | null
+          business_id?: string
+          column_key?: string
+          created_at?: string
+          created_by?: string
+          entry_date?: string
+          id?: string
+          note?: string | null
+          staff_user_id?: string | null
+          void_reason?: string | null
+          voided_at?: string | null
+          voided_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shop_account_entries_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      shop_advance_recoveries: {
+        Row: {
+          amount: number
+          business_id: string
+          created_at: string
+          created_by: string
+          id: string
+          method: string
+          note: string | null
+          recovered_on: string
+          staff_user_id: string
+          void_reason: string | null
+          voided_at: string | null
+          voided_by: string | null
+        }
+        Insert: {
+          amount: number
+          business_id: string
+          created_at?: string
+          created_by?: string
+          id?: string
+          method: string
+          note?: string | null
+          recovered_on: string
+          staff_user_id: string
+          void_reason?: string | null
+          voided_at?: string | null
+          voided_by?: string | null
+        }
+        Update: {
+          amount?: number
+          business_id?: string
+          created_at?: string
+          created_by?: string
+          id?: string
+          method?: string
+          note?: string | null
+          recovered_on?: string
+          staff_user_id?: string
+          void_reason?: string | null
+          voided_at?: string | null
+          voided_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shop_advance_recoveries_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      shop_customers: {
+        Row: {
+          business_id: string
+          created_at: string
+          created_by: string
+          id: string
+          name: string
+          patient_id: string | null
+          phone: string
+          void_reason: string | null
+          voided_at: string | null
+          voided_by: string | null
+        }
+        Insert: {
+          business_id: string
+          created_at?: string
+          created_by?: string
+          id?: string
+          name: string
+          patient_id?: string | null
+          phone: string
+          void_reason?: string | null
+          voided_at?: string | null
+          voided_by?: string | null
+        }
+        Update: {
+          business_id?: string
+          created_at?: string
+          created_by?: string
+          id?: string
+          name?: string
+          patient_id?: string | null
+          phone?: string
+          void_reason?: string | null
+          voided_at?: string | null
+          voided_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shop_customers_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       shop_join_codes: {
         Row: {
           business_id: string
@@ -2058,6 +2262,47 @@ export type Database = {
             columns: ["item_id"]
             isOneToOne: false
             referencedRelation: "special_watch_items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      staff_attendance_marks: {
+        Row: {
+          business_id: string
+          created_at: string
+          day: string
+          id: string
+          mark: string
+          marked_by: string
+          reason: string
+          staff_user_id: string
+        }
+        Insert: {
+          business_id: string
+          created_at?: string
+          day: string
+          id?: string
+          mark: string
+          marked_by: string
+          reason: string
+          staff_user_id: string
+        }
+        Update: {
+          business_id?: string
+          created_at?: string
+          day?: string
+          id?: string
+          mark?: string
+          marked_by?: string
+          reason?: string
+          staff_user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "staff_attendance_marks_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
             referencedColumns: ["id"]
           },
         ]
@@ -3117,6 +3362,16 @@ export type Database = {
           status: string
         }[]
       }
+      mark_staff_attendance: {
+        Args: {
+          p_business: string
+          p_day: string
+          p_mark: string
+          p_reason: string
+          p_staff: string
+        }
+        Returns: string
+      }
       member_role: { Args: { p_business: string }; Returns: string }
       new_join_code: { Args: never; Returns: string }
       open_shared_record: { Args: { p_share: string }; Returns: string }
@@ -3326,6 +3581,16 @@ export type Database = {
         Returns: string
       }
       shop_join_code: { Args: { p_business: string }; Returns: string }
+      staff_billing_activity: {
+        Args: { p_business: string; p_from: string; p_to: string }
+        Returns: {
+          bills: number
+          day: string
+          first_at: string
+          last_at: string
+          user_id: string
+        }[]
+      }
       submit_order: {
         Args: {
           p_chemist: string
@@ -3347,6 +3612,10 @@ export type Database = {
       }
       take_back_return: { Args: { p_id: string }; Returns: number }
       unlink_my_whatsapp: { Args: never; Returns: boolean }
+      void_shop_record: {
+        Args: { p_id: string; p_reason: string; p_table: string }
+        Returns: undefined
+      }
       wa_act_as: { Args: { p_number: string }; Returns: string }
       wa_add_record: {
         Args: {
