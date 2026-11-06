@@ -648,7 +648,7 @@ const CHEMIST: ReachArea[] = [
       go(
         "/accounts",
         p("Accounts", "ఖాతాలు"),
-        p("Sales, purchases, expenses, staff advances and monthly profit", "అమ్మకాలు, కొనుగోళ్లు, ఖర్చులు, సిబ్బంది అడ్వాన్సులు, నెలవారీ లాభం"),
+        p("Sales, purchases, expenses, advances, monthly profit", "అమ్మకాలు, కొనుగోళ్లు, ఖర్చులు, అడ్వాన్సులు, నెల లాభం"),
       ),
       go(
         "/daily-summary",
