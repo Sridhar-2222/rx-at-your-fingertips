@@ -42,7 +42,7 @@ function MyAdvances({ shop, user }: { shop: ChemistShop; user: string }) {
       {q.data.rec.filter((r) => !r.voided_at).map((r) => <li key={r.id} className="rounded border p-2">{r.recovered_on} · −₹{Number(r.amount)} · {t(r.method === "salary" ? ui.salary : ui.cash)}</li>)}</ul></section>;
 }
 
-function AdminAccounts({ shop, user, only }: { shop: ChemistShop; user: string; only?: AccountColumn }) {
+function AdminAccounts({ shop, user, only }: { shop: ChemistShop; user: string; only?: AccountColumn | undefined }) {
   const { t } = useLang(); const qc = useQueryClient(); const biz = shop.business_id;
   const [month, setMonth] = useState(monthOf(todayIst()));
   const [date, setDate] = useState(todayIst()), [col, setCol] = useState<AccountColumn>(only ?? "sales"), [amount, setAmount] = useState(""), [note, setNote] = useState(""), [staff, setStaff] = useState("");

@@ -13,7 +13,7 @@ export const field = "min-h-12 w-full min-w-0 rounded-lg border-2 border-input b
 export const btn = "min-h-12 rounded-lg bg-primary px-4 font-bold text-primary-foreground disabled:opacity-50";
 export const btn2 = "min-h-11 rounded-lg border-2 border-primary px-3 font-semibold text-primary disabled:opacity-50";
 
-export type ShellProps = { back?: ReactNode; top?: ReactNode };
+export type ShellProps = { back?: ReactNode | undefined; top?: ReactNode | undefined };
 
 /** Shared frame for the chemist money/staff pages: title, shop picker, then the page body for one shop. */
 export function ChemistShopPage({ title, intro, children, back, top }: ShellProps & { title: { en: string; te: string }; intro: { en: string; te: string }; children: (shop: ChemistShop, user: string) => ReactNode }) {
