@@ -1,5 +1,4 @@
--- Storage bucket parity (audit 6 Nov 2026). NOT YET APPLIED TO PRODUCTION: listed in
--- supabase/tests/pending-migrations.txt; rename to the ledger version after an approved apply.
+-- Storage bucket parity (audit 6 Nov 2026; owner approved applying on 6 Nov 2026).
 --
 -- 1. chemist-captures (Photo Desk / purchase / sale photos) and account-bills (shop accounts) were
 --    created on the live project outside any migration, so a database rebuilt from this repo had

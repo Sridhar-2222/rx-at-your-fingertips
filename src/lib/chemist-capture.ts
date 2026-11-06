@@ -2,9 +2,9 @@ export type CaptureKind = 'product' | 'purchase' | 'sale';
 export type CaptureStep = 'photos' | 'details' | 'history';
 export type CapturePhoto = { path: string; name: string; type: string; side: string; size: number };
 export type CaptureLine = { entry_id: string; product_name: string; quantity: string; rate: string; pack: string; batch: string; expiry_date: string; mrp: string };
-export type CaptureDetails = { product_name: string; pack: string; batch: string; expiry_date: string; mrp: string; quantity: string; bin: string; back_not_applicable: boolean; supplier: string; invoice: string; date: string; lines: CaptureLine[] };
+export type CaptureDetails = { product_name: string; brand: string; strength: string; ocr_text: string; pack: string; batch: string; expiry_date: string; mrp: string; quantity: string; bin: string; back_not_applicable: boolean; supplier: string; invoice: string; date: string; lines: CaptureLine[] };
 export const blankLine = (): CaptureLine => ({entry_id:'',product_name:'',quantity:'',rate:'',pack:'',batch:'',expiry_date:'',mrp:''});
-export const blankDetails = (): CaptureDetails => ({product_name:'',pack:'',batch:'',expiry_date:'',mrp:'',quantity:'',bin:'',back_not_applicable:false,supplier:'',invoice:'',date:'',lines:[blankLine()]});
+export const blankDetails = (): CaptureDetails => ({product_name:'',brand:'',strength:'',ocr_text:'',pack:'',batch:'',expiry_date:'',mrp:'',quantity:'',bin:'',back_not_applicable:false,supplier:'',invoice:'',date:'',lines:[blankLine()]});
 export function photoReady(kind: CaptureKind, photos: {side:string}[], noBack: boolean) {
  return kind === 'product' ? photos.some(p=>p.side==='front') && (noBack || photos.some(p=>p.side==='back')) : photos.length>0 && photos.length<=10;
 }
@@ -77,7 +77,7 @@ export const captureUi={
  record:p('Save to stock','స్టాక్‌లో సేవ్ చేయండి'),recorded:p('Saved to stock ✓','స్టాక్‌లో సేవ్ అయింది ✓'),
  recordedNext:p('Saved to stock ✓ Tap "Upload next" for the next one.','స్టాక్‌లో సేవ్ అయింది ✓ తదుపరి దానికి "తదుపరి అప్‌లోడ్" నొక్కండి.'),
  notInStock:p('Not in stock yet. Fill the details, tick the box and tap "Save to stock".','ఇంకా స్టాక్‌లో లేదు. వివరాలు నింపి, బాక్స్ టిక్ చేసి "స్టాక్‌లో సేవ్ చేయండి" నొక్కండి.'),
- notInStockShort:p('Not in stock yet','ఇంకా స్టాక్‌లో లేదు'),
+ notInStockShort:p('Not in stock yet','ఇంకా స్టాక్‌లో లేదు'),openStockRecords:p('Fix in Stock records','స్టాక్ రికార్డుల్లో సరిచేయండి'),
  fillToSave:p('To save to stock, fill:','స్టాక్‌లో సేవ్ చేయడానికి నింపండి:'),
  tickToSave:p('Tick the box "I checked every detail…" above the button.','బటన్ పైన ఉన్న "ప్రతి వివరం… సరిచూశాను" బాక్స్ టిక్ చేయండి.'),
  eachLinePurchase:p('every line: stock item or product name, and quantity','ప్రతి వరుస: స్టాక్ వస్తువు లేదా ఉత్పత్తి పేరు, పరిమాణం'),
@@ -88,7 +88,7 @@ export const captureUi={
  reconnecting:p('Reconnecting this phone to your shop…','ఈ ఫోన్‌ను మీ షాప్‌కు మళ్ళీ కలుపుతోంది…'),
  stock:p('Stock records & expiry','స్టాక్ రికార్డులు & గడువు'),moves:p('Movement history','కదలికల చరిత్ర'),empty:p('No saved drafts for this operation.','ఈ పనికి సేవ్ చేసిన డ్రాఫ్ట్‌లు లేవు.'),
  saveDetails:p('Save and finish later','సేవ్ చేసి తర్వాత పూర్తి చేయండి'),detailSaved:p('Saved for later. Not in stock yet: open it from "Saved drafts" and tap "Save to stock".','తర్వాత కోసం సేవ్ అయింది. ఇంకా స్టాక్‌లో లేదు: "సేవ్ చేసిన డ్రాఫ్ట్‌లు"లో తెరిచి "స్టాక్‌లో సేవ్ చేయండి" నొక్కండి.'),
- newLine:p('Add line','వరుస చేర్చండి'),existing:p('Stock item','స్టాక్ వస్తువు'),newItem:p('New product (purchase only)','కొత్త ఉత్పత్తి (కొనుగోలు మాత్రమే)'),name:p('Product name','ఉత్పత్తి పేరు'),pack:p('Pack','ప్యాక్'),batch:p('Batch','బ్యాచ్'),expiry:p('Expiry','గడువు'),mrp:p('MRP','ఎంఆర్‌పి'),quantity:p('Quantity','పరిమాణం'),bin:p('Bin','బిన్'),supplier:p('Supplier','సరఫరాదారు'),invoice:p('Invoice number','ఇన్వాయిస్ సంఖ్య'),date:p('Date','తేదీ'),rate:p('Rate','ధర'),original:p('Original photo','అసలు ఫోటో'),savedOnly:p('Photos saved. Now fill the details and tap "Save to stock".','ఫోటోలు సేవ్ అయ్యాయి. ఇప్పుడు వివరాలు నింపి "స్టాక్‌లో సేవ్ చేయండి" నొక్కండి.'),
+ newLine:p('Add line','వరుస చేర్చండి'),existing:p('Stock item','స్టాక్ వస్తువు'),newItem:p('New product (purchase only)','కొత్త ఉత్పత్తి (కొనుగోలు మాత్రమే)'),name:p('Product name','ఉత్పత్తి పేరు'),brand:p('Brand / company','బ్రాండ్ / కంపెనీ'),strength:p('Strength','శక్తి (స్ట్రెంత్)'),ocrText:p('Text read from the photo','ఫోటో నుండి చదివిన వచనం'),pack:p('Pack','ప్యాక్'),batch:p('Batch','బ్యాచ్'),expiry:p('Expiry','గడువు'),mrp:p('MRP','ఎంఆర్‌పి'),quantity:p('Quantity','పరిమాణం'),bin:p('Bin','బిన్'),supplier:p('Supplier','సరఫరాదారు'),invoice:p('Invoice number','ఇన్వాయిస్ సంఖ్య'),date:p('Date','తేదీ'),rate:p('Rate','ధర'),original:p('Original photo','అసలు ఫోటో'),savedOnly:p('Photos saved. Now fill the details and tap "Save to stock".','ఫోటోలు సేవ్ అయ్యాయి. ఇప్పుడు వివరాలు నింపి "స్టాక్‌లో సేవ్ చేయండి" నొక్కండి.'),
 };
 type T={en:string;te:string};
 /** What still stops "Save to stock", in plain words. Empty exactly when detailsReady(kind,d) and the check box is ticked. */
@@ -128,10 +128,14 @@ export function captureSaveProblem(error:unknown):CaptureSaveProblem {
 export const READ_TIME_LIMIT_MS=90_000;
 
 // ---------- Photo reading (suggestions only) ----------
+/** Stored label text is capped so a submission stays well under the 60 kB draft limit. */
+export const OCR_TEXT_LIMIT = 4000;
 type Num = number | string | null | undefined;
 type ReadLine = { product_name?: string | null; pack?: string | null; batch?: string | null; expiry_date?: string | null; mrp?: Num; quantity?: Num; rate?: Num };
 export type ReadFields = {
   product_name?: string | null; strength?: string | null; pack?: string | null; batch?: string | null; expiry_date?: string | null; mrp?: Num;
+  /** Raw text read on the phone, kept with the submission so a reviewer can compare it with the photo. */
+  extracted_text?: string | null;
   supplier?: string | null; invoice?: string | null; date?: string | null; lines?: ReadLine[]; unclear?: string[];
 };
 const str = (v: unknown) => (v == null ? '' : String(v).trim());
@@ -153,7 +157,7 @@ export function applyReading(kind: CaptureKind, d: CaptureDetails, f: ReadFields
   const keep = (cur: string, v: string) => (cur.trim() ? cur : v);
   if (kind === 'product') {
     const name = [str(f.product_name), str(f.strength)].filter(Boolean).join(' ').replace(/\s+/g, ' ');
-    return { details: { ...d, product_name: keep(d.product_name, name), pack: keep(d.pack, str(f.pack)), batch: keep(d.batch, str(f.batch)), expiry_date: keep(d.expiry_date, isoDate(f.expiry_date)), mrp: keep(d.mrp, num(f.mrp)) }, unmatched: [] };
+    return { details: { ...d, product_name: keep(d.product_name, name), strength: keep(d.strength ?? '', str(f.strength)), ocr_text: keep(d.ocr_text ?? '', str(f.extracted_text).slice(0, OCR_TEXT_LIMIT)), pack: keep(d.pack, str(f.pack)), batch: keep(d.batch, str(f.batch)), expiry_date: keep(d.expiry_date, isoDate(f.expiry_date)), mrp: keep(d.mrp, num(f.mrp)) }, unmatched: [] };
   }
   const typed = d.lines.filter((l) => l.entry_id || l.product_name.trim() || l.quantity.trim());
   const unmatched: string[] = [];

@@ -456,6 +456,10 @@ export type Database = {
           operation: string
           photos: Json
           recorded_at: string | null
+          review_note: string | null
+          review_state: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
           status: string
           updated_at: string
         }
@@ -469,6 +473,10 @@ export type Database = {
           operation: string
           photos?: Json
           recorded_at?: string | null
+          review_note?: string | null
+          review_state?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
           status?: string
           updated_at?: string
         }
@@ -482,6 +490,10 @@ export type Database = {
           operation?: string
           photos?: Json
           recorded_at?: string | null
+          review_note?: string | null
+          review_state?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
           status?: string
           updated_at?: string
         }
@@ -3126,6 +3138,7 @@ export type Database = {
         Args: { p_business: string }
         Returns: boolean
       }
+      can_review_capture: { Args: { p_business: string }; Returns: boolean }
       can_publish_videos: { Args: never; Returns: boolean }
       can_read_shared_vault_object: {
         Args: { p_name: string }
@@ -3204,6 +3217,24 @@ export type Database = {
           full_name: string
           role: string
           user_id: string
+        }[]
+      }
+      list_capture_reviews: {
+        Args: { p_state?: string }
+        Returns: {
+          business_id: string
+          details: Json
+          id: string
+          own_submission: boolean
+          photos: Json
+          recorded_at: string
+          review_note: string
+          review_state: string
+          reviewed_at: string
+          shop_name: string
+          stock: Json
+          submitted_by: string
+          submitter_name: string
         }[]
       }
       list_care_announcements: {
@@ -3488,6 +3519,10 @@ export type Database = {
       }
       respond_trade_link: {
         Args: { p_accept: boolean; p_link: string }
+        Returns: string
+      }
+      review_chemist_capture: {
+        Args: { p_approve: boolean; p_id: string; p_note?: string }
         Returns: string
       }
       revoke_record_share: { Args: { p_share: string }; Returns: undefined }

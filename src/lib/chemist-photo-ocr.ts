@@ -123,6 +123,7 @@ export function mapLocalOcrToCapture(
     const fields: ReadFields = {
       product_name: productName,
       strength,
+      extracted_text: allText.trim() ? allText.trim().slice(0, 4000) : null,
       pack: backFields.pack ?? frontFields.pack,
       batch: backFields.batch ?? frontFields.batch,
       expiry_date: backFields.expiry_date ?? frontFields.expiry_date,
@@ -332,6 +333,7 @@ export function mergeProductParses(primary: LocalOcrParse, fallback: LocalOcrPar
     strength: useFallbackName
       ? f.strength ?? null
       : p.strength ?? (sameName(p.product_name, f.product_name) ? f.strength ?? null : null),
+    extracted_text: p.extracted_text || f.extracted_text || null,
   };
   for (const k of PRODUCT_FIELDS) (fields as Record<string, unknown>)[k] = p[k] ?? f[k] ?? null;
   const unclear: string[] = [];

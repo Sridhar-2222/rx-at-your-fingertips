@@ -32,40 +32,142 @@ end $$;
 grant execute on all functions in schema t to anon, authenticated;
 
 $rxf_dry_0$;
-  -- ===== migration 20261106190000_storage_bucket_parity.sql =====
+  -- ===== migration 20261106200000_photo_desk_review.sql =====
   EXECUTE $rxf_dry_1$
--- Storage bucket parity (audit 6 Nov 2026). NOT YET APPLIED TO PRODUCTION: listed in
--- supabase/tests/pending-migrations.txt; rename to the ledger version after an approved apply.
+-- Photo Desk second-person review (handover pilot, owner request 6 Nov 2026).
+-- Rollback: supabase/backups/20261106-photo-desk-review-rollback.sql. Tests: supabase/tests/99b_photo_desk_review.sql.
 --
--- 1. chemist-captures (Photo Desk / purchase / sale photos) and account-bills (shop accounts) were
---    created on the live project outside any migration, so a database rebuilt from this repo had
---    no bucket for chemist photo capture. Create them here with the live settings (no-op on live).
--- 2. shop-photos and chemist-captures were raised to 20 MB (shop-photos also HEIC/HEIF) on live outside migrations; record the same values.
--- 3. account-bills accepted ANY file type on live. The app uploads only compressed photos or PDFs
---    (src/lib/shop-accounts-data.ts uploadBill), so the server now enforces the same list,
---    matching the rule that every bucket limits types to what the app accepts.
--- No objects, rows or policies change.
-insert into storage.buckets(id, name, public, file_size_limit, allowed_mime_types)
-values
-  ('chemist-captures', 'chemist-captures', false, 20971520, array[
-    'application/msword','application/pdf','application/vnd.ms-excel',
-    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-    'image/heic','image/heif','image/jpeg','image/png','image/webp','text/csv']),
-  ('account-bills', 'account-bills', false, 20971520, null)
-on conflict (id) do nothing;
+-- A product photo capture that a chemist confirms (status 'recorded') enters the review queue.
+-- An authorised reviewer approves it or requests a correction with a note.
+--   Reviewer = owner/admin of that shop, or a platform owner (platform_owners allow-list).
+--   Nobody can review their own submission (four-eyes rule).
+-- A correction request puts the linked stock row back to 'needs_review'. When the chemist fixes it and
+-- ticks "confirmed" again on /stock-records, the capture returns to the review queue automatically.
+-- Captures recorded before this migration keep review_state NULL (they were checked under the old rule).
+-- No existing rows are changed.
 
-update storage.buckets
-set file_size_limit = 20971520,
-    allowed_mime_types = array['image/jpeg','image/png','image/webp','image/heic','image/heif']
-where id = 'shop-photos';
+alter table public.chemist_capture_drafts
+  add column if not exists review_state text check (review_state in ('pending_review','approved','correction_requested')),
+  add column if not exists reviewed_by uuid,
+  add column if not exists reviewed_at timestamptz,
+  add column if not exists review_note text check (review_note is null or char_length(review_note) between 3 and 500);
 
-update storage.buckets set file_size_limit = 20971520 where id = 'chemist-captures';
+create index if not exists capture_drafts_review_idx on public.chemist_capture_drafts (review_state, recorded_at desc)
+  where review_state is not null;
 
-update storage.buckets
-set public = false,
-    allowed_mime_types = array['application/pdf','image/jpeg','image/png','image/webp','image/heic','image/heif']
-where id = 'account-bills';
+-- 1. A newly recorded product capture enters review.
+create or replace function public.capture_enter_review() returns trigger
+language plpgsql set search_path = public as $$
+begin
+  if new.operation = 'product' and new.status = 'recorded' and old.status is distinct from 'recorded' then
+    new.review_state := 'pending_review';
+    new.reviewed_by := null; new.reviewed_at := null; new.review_note := null;
+  end if;
+  return new;
+end $$;
+revoke all on function public.capture_enter_review() from public, anon, authenticated;
+drop trigger if exists capture_enter_review on public.chemist_capture_drafts;
+create trigger capture_enter_review before update on public.chemist_capture_drafts
+  for each row execute function public.capture_enter_review();
+
+-- 2. Who may review a shop's captures.
+create or replace function public.can_review_capture(p_business uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select auth.uid() is not null and (public.is_platform_owner() or public.is_business_admin(p_business));
+$$;
+revoke all on function public.can_review_capture(uuid) from public, anon;
+grant execute on function public.can_review_capture(uuid) to authenticated;
+
+-- Reviewers may view the photos of captures in review (read only; uploads still need the submitter and a draft).
+create or replace function public.can_review_capture_object(p_path text) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.chemist_capture_drafts d
+    where d.business_id::text = split_part(p_path, '/', 1) and d.id::text = split_part(p_path, '/', 2)
+      and d.status = 'recorded' and d.review_state is not null and public.can_review_capture(d.business_id));
+$$;
+revoke all on function public.can_review_capture_object(text) from public, anon;
+grant execute on function public.can_review_capture_object(text) to authenticated;
+drop policy if exists capture_photo_review_read on storage.objects;
+create policy capture_photo_review_read on storage.objects for select to authenticated
+  using (bucket_id = 'chemist-captures' and public.can_review_capture_object(name));
+
+-- 3. Review queue: only shops the caller may review. Shows the submitted details and the current stock row.
+create or replace function public.list_capture_reviews(p_state text default 'pending_review')
+returns table(id uuid, business_id uuid, shop_name text, submitted_by uuid, submitter_name text, own_submission boolean,
+              photos jsonb, details jsonb, recorded_at timestamptz, review_state text, review_note text,
+              reviewed_at timestamptz, stock jsonb)
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if auth.uid() is null then raise exception 'not_allowed'; end if;
+  if p_state not in ('pending_review','approved','correction_requested') then raise exception 'bad_state'; end if;
+  return query
+  select d.id, d.business_id, b.legal_name::text, d.created_by,
+         coalesce(nullif(btrim(p.full_name), ''), 'Staff')::text, d.created_by = auth.uid(),
+         d.photos, d.details, d.recorded_at, d.review_state, d.review_note, d.reviewed_at,
+         (select jsonb_build_object('id', e.id, 'product_name', e.product_name, 'pack', e.pack, 'batch', e.batch,
+                   'expiry_date', e.expiry_date, 'mrp', e.mrp, 'quantity', e.quantity, 'review_status', e.review_status)
+            from public.shop_stock_entries e
+           where e.business_id = d.business_id
+             and e.front_photo_path = (select x.value->>'path' from jsonb_array_elements(d.photos) x where x.value->>'side' = 'front' limit 1)
+           limit 1)
+    from public.chemist_capture_drafts d
+    join public.businesses b on b.id = d.business_id
+    left join public.profiles p on p.user_id = d.created_by
+   where d.operation = 'product' and d.status = 'recorded' and d.review_state = p_state
+     and public.can_review_capture(d.business_id)
+   order by d.recorded_at desc
+   limit 200;
+end $$;
+revoke all on function public.list_capture_reviews(text) from public, anon;
+grant execute on function public.list_capture_reviews(text) to authenticated;
+
+-- 4. Approve, or request a correction (note required). Audited; the note is not copied into the audit log.
+create or replace function public.review_chemist_capture(p_id uuid, p_approve boolean, p_note text default null)
+returns text language plpgsql security definer set search_path = public as $$
+declare
+  d public.chemist_capture_drafts; me uuid := auth.uid();
+  n text := nullif(btrim(coalesce(p_note, '')), ''); fp text; outcome text;
+begin
+  select * into d from public.chemist_capture_drafts where id = p_id for update;
+  if me is null or not found or not public.can_review_capture(d.business_id) then raise exception 'not_allowed'; end if;
+  if d.created_by = me then raise exception 'own_submission'; end if;
+  if d.review_state is distinct from 'pending_review' then raise exception 'not_pending'; end if;
+  if p_approve is null then raise exception 'bad_input'; end if;
+  if not p_approve and (n is null or char_length(n) < 3) then raise exception 'note_required'; end if;
+  if n is not null and char_length(n) > 500 then raise exception 'note_too_long'; end if;
+  outcome := case when p_approve then 'approved' else 'correction_requested' end;
+  update public.chemist_capture_drafts
+     set review_state = outcome, reviewed_by = me, reviewed_at = now(), review_note = n, updated_at = now()
+   where id = d.id;
+  if not p_approve then
+    select x.value->>'path' into fp from jsonb_array_elements(d.photos) x where x.value->>'side' = 'front' limit 1;
+    update public.shop_stock_entries set review_status = 'needs_review'
+     where business_id = d.business_id and front_photo_path = fp and review_status = 'verified';
+  end if;
+  insert into public.audit_logs(actor_id, business_id, entity_type, entity_id, action, details)
+  values (me, d.business_id, 'chemist_capture', d.id, 'review_' || outcome, '{}'::jsonb);
+  return outcome;
+end $$;
+revoke all on function public.review_chemist_capture(uuid, boolean, text) from public, anon;
+grant execute on function public.review_chemist_capture(uuid, boolean, text) to authenticated;
+
+-- 5. When the chemist re-confirms a corrected stock row, its capture goes back into review.
+create or replace function public.capture_resubmit_on_verify() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if new.review_status = 'verified' and old.review_status = 'needs_review' and new.front_photo_path is not null then
+    update public.chemist_capture_drafts d
+       set review_state = 'pending_review', updated_at = now()
+     where d.business_id = new.business_id and d.review_state = 'correction_requested'
+       and exists (select 1 from jsonb_array_elements(d.photos) x
+                    where x.value->>'side' = 'front' and x.value->>'path' = new.front_photo_path);
+  end if;
+  return null;
+end $$;
+revoke all on function public.capture_resubmit_on_verify() from public, anon, authenticated;
+drop trigger if exists capture_resubmit_on_verify on public.shop_stock_entries;
+create trigger capture_resubmit_on_verify after update of review_status on public.shop_stock_entries
+  for each row execute function public.capture_resubmit_on_verify();
 
 $rxf_dry_1$;
   -- ===== tests 10_patient_qr_preorders.sql =====
@@ -1130,7 +1232,7 @@ select t.ok('every bucket limits file types to what the app accepts, and stays p
   (select bool_and(not public and allowed_mime_types is not null) from storage.buckets where id in ('bill-files','edu-videos','patient-vault','rx-scans','shop-photos'))
   and (select allowed_mime_types = array['video/mp4','video/webm'] from storage.buckets where id = 'edu-videos')
   and (select not ('image/svg+xml' = any(allowed_mime_types)) and not ('text/html' = any(allowed_mime_types)) from storage.buckets where id = 'bill-files'));
-select t.ok('size limits match live (bills/rx 20 MB since 20261102114524, shop photos 20 MB since 20261106190000)', (select array_agg(file_size_limit order by id) = array[20971520, 52428800, 10485760, 20971520, 20971520]::bigint[]
+select t.ok('size limits match live (bills/rx 20 MB since 20261102114524, shop photos 20 MB since 20261106173648)', (select array_agg(file_size_limit order by id) = array[20971520, 52428800, 10485760, 20971520, 20971520]::bigint[]
   from storage.buckets where id in ('bill-files','edu-videos','patient-vault','rx-scans','shop-photos')));
 
 insert into auth.users(id, email) values
@@ -1476,7 +1578,7 @@ $rxf_dry_15$;
   EXECUTE $rxf_dry_16$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
--- Storage bucket parity (20261106190000). Bucket metadata only, no users needed.
+-- Storage bucket parity (20261106173648). Bucket metadata only, no users needed.
 select t.ok('chemist-captures bucket exists, private, 20 MB, no svg/html',
   (select not public and file_size_limit = 20971520 and allowed_mime_types is not null
      and not ('image/svg+xml' = any(allowed_mime_types)) and not ('text/html' = any(allowed_mime_types))
@@ -1491,8 +1593,99 @@ select t.ok('every bucket is private and limits file types',
 reset role;
 
 $rxf_dry_16$;
-  -- ===== summary =====
+  -- ===== tests 99b_photo_desk_review.sql =====
   EXECUTE $rxf_dry_17$
+reset role;
+select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
+-- Photo Desk second-person review (20261106200000). Synthetic data only.
+-- SO = shop owner, SS = shop staff (submitter), XO = other shop owner, PO = platform owner (not a member).
+insert into auth.users(id, email) values
+  ('00000000-0000-0000-0000-0000000009a1', 'pd-owner@example.test'),
+  ('00000000-0000-0000-0000-0000000009a2', 'pd-staff@example.test'),
+  ('00000000-0000-0000-0000-0000000009a3', 'pd-other@example.test'),
+  ('00000000-0000-0000-0000-0000000009a4', 'pd-platform@example.test');
+insert into public.platform_owners(user_id) values ('00000000-0000-0000-0000-0000000009a4');
+insert into public.businesses(id, kind, legal_name) values
+  ('90000000-0000-0000-0000-0000000000a1', 'chemist', 'ZZ Photo Desk Shop'),
+  ('90000000-0000-0000-0000-0000000000a2', 'chemist', 'ZZ Photo Desk Other');
+insert into public.business_members(business_id, user_id, role) values
+  ('90000000-0000-0000-0000-0000000000a1', '00000000-0000-0000-0000-0000000009a1', 'owner'),
+  ('90000000-0000-0000-0000-0000000000a1', '00000000-0000-0000-0000-0000000009a2', 'staff'),
+  ('90000000-0000-0000-0000-0000000000a2', '00000000-0000-0000-0000-0000000009a3', 'owner');
+-- Two product captures: one by staff, one by the owner. Photos exist in the private bucket.
+insert into public.chemist_capture_drafts(id, business_id, created_by, operation, photos, details) values
+  ('9d000000-0000-0000-0000-000000000001', '90000000-0000-0000-0000-0000000000a1', '00000000-0000-0000-0000-0000000009a2', 'product',
+   '[{"path":"90000000-0000-0000-0000-0000000000a1/9d000000-0000-0000-0000-000000000001/front.jpg","side":"front","name":"f","type":"image/jpeg","size":1}]', '{}'),
+  ('9d000000-0000-0000-0000-000000000002', '90000000-0000-0000-0000-0000000000a1', '00000000-0000-0000-0000-0000000009a1', 'product',
+   '[{"path":"90000000-0000-0000-0000-0000000000a1/9d000000-0000-0000-0000-000000000002/front.jpg","side":"front","name":"f","type":"image/jpeg","size":1}]', '{}');
+insert into storage.objects(bucket_id, name) values
+  ('chemist-captures', '90000000-0000-0000-0000-0000000000a1/9d000000-0000-0000-0000-000000000001/front.jpg'),
+  ('chemist-captures', '90000000-0000-0000-0000-0000000000a1/9d000000-0000-0000-0000-000000000002/front.jpg');
+
+select t.as_user('00000000-0000-0000-0000-0000000009a2');
+select t.ok('staff confirms a product capture',
+  public.confirm_chemist_capture('9d000000-0000-0000-0000-000000000001',
+    '{"product_name":"Dolo 650 mg","brand":"Micro Labs","strength":"650 mg","quantity":"10","back_not_applicable":"true"}'::jsonb, true) = 'recorded');
+select t.as_user('00000000-0000-0000-0000-0000000009a1');
+select t.ok('owner confirms own product capture',
+  public.confirm_chemist_capture('9d000000-0000-0000-0000-000000000002',
+    '{"product_name":"Pan 40","quantity":"5","back_not_applicable":"true"}'::jsonb, true) = 'recorded');
+reset role;
+select t.ok('recorded product captures enter review',
+  (select count(*) from public.chemist_capture_drafts where id::text like '9d000000%' and review_state = 'pending_review') = 2);
+
+select t.as_user('00000000-0000-0000-0000-0000000009a2');
+select t.ok('staff sees no review queue', t.rows('select * from public.list_capture_reviews()') = 0);
+select t.ok('staff cannot review', t.fails($$select public.review_chemist_capture('9d000000-0000-0000-0000-000000000001', true)$$, 'not_allowed'));
+select t.as_user('00000000-0000-0000-0000-0000000009a3');
+select t.ok('other shop owner sees no review queue', t.rows('select * from public.list_capture_reviews()') = 0);
+select t.ok('other shop owner cannot review', t.fails($$select public.review_chemist_capture('9d000000-0000-0000-0000-000000000001', true)$$, 'not_allowed'));
+select t.ok('other shop owner cannot open review photos', not public.can_review_capture_object('90000000-0000-0000-0000-0000000000a1/9d000000-0000-0000-0000-000000000001/front.jpg'));
+
+select t.as_user('00000000-0000-0000-0000-0000000009a1');
+select t.ok('owner sees both pending captures with stock rows',
+  t.rows('select * from public.list_capture_reviews() where stock is not null') = 2);
+select t.ok('owner can open review photos', public.can_review_capture_object('90000000-0000-0000-0000-0000000000a1/9d000000-0000-0000-0000-000000000001/front.jpg'));
+select t.ok('owner cannot review own submission', t.fails($$select public.review_chemist_capture('9d000000-0000-0000-0000-000000000002', true)$$, 'own_submission'));
+select t.ok('correction needs a note', t.fails($$select public.review_chemist_capture('9d000000-0000-0000-0000-000000000001', false, ' ')$$, 'note_required'));
+select t.ok('owner requests a correction',
+  public.review_chemist_capture('9d000000-0000-0000-0000-000000000001', false, 'Strength looks wrong, check the strip') = 'correction_requested');
+select t.ok('cannot review twice', t.fails($$select public.review_chemist_capture('9d000000-0000-0000-0000-000000000001', true)$$, 'not_pending'));
+reset role;
+select t.ok('correction puts the stock row back to needs_review',
+  (select review_status from public.shop_stock_entries where front_photo_path = '90000000-0000-0000-0000-0000000000a1/9d000000-0000-0000-0000-000000000001/front.jpg') = 'needs_review');
+
+select t.as_user('00000000-0000-0000-0000-0000000009a2');
+select t.ok('submitter sees the correction note on own capture',
+  (select review_note from public.chemist_capture_drafts where id = '9d000000-0000-0000-0000-000000000001') = 'Strength looks wrong, check the strip');
+update public.shop_stock_entries set product_name = 'Dolo 650', review_status = 'verified'
+ where front_photo_path = '90000000-0000-0000-0000-0000000000a1/9d000000-0000-0000-0000-000000000001/front.jpg';
+reset role;
+select t.ok('re-confirming the stock row sends the capture back to review',
+  (select review_state from public.chemist_capture_drafts where id = '9d000000-0000-0000-0000-000000000001') = 'pending_review');
+
+select t.as_user('00000000-0000-0000-0000-0000000009a4');
+select t.ok('platform owner sees the queue without shop membership', t.rows('select * from public.list_capture_reviews()') = 2);
+select t.ok('platform owner approves the owner''s own submission',
+  public.review_chemist_capture('9d000000-0000-0000-0000-000000000002', true) = 'approved');
+select t.ok('platform owner approves the corrected capture',
+  public.review_chemist_capture('9d000000-0000-0000-0000-000000000001', true, 'Fixed') = 'approved');
+reset role;
+select t.ok('reviews are audited without the note',
+  (select count(*) from public.audit_logs where entity_type = 'chemist_capture' and action like 'review_%'
+     and entity_id::text like '9d000000%' and details = '{}'::jsonb) = 3);
+select t.ok('bad state is refused', t.fails($$select * from public.list_capture_reviews('everything')$$));
+select t.ok('anon cannot list or review',
+  not has_function_privilege('anon', 'public.list_capture_reviews(text)', 'EXECUTE')
+  and not has_function_privilege('anon', 'public.review_chemist_capture(uuid, boolean, text)', 'EXECUTE'));
+select t.ok('authenticated cannot write review columns directly',
+  not has_table_privilege('authenticated', 'public.chemist_capture_drafts', 'UPDATE'));
+
+reset role;
+
+$rxf_dry_17$;
+  -- ===== summary =====
+  EXECUTE $rxf_dry_18$
 
 reset role;
 do $s$
@@ -1504,6 +1697,6 @@ begin
   raise exception 'DRY RUN FINISHED (all changes rolled back): % passed, % failed. Failures: %', p, f, fails;
 end $s$;
 
-$rxf_dry_17$;
+$rxf_dry_18$;
 END
 $rxf_dry$;
