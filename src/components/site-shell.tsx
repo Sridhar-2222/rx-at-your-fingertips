@@ -77,6 +77,9 @@ export function SiteShell({ children }: { children: ReactNode }) {
                 {t(label)}
               </Link>
             ))}
+            <Link to="/photo-review" className="inline-flex min-h-11 items-center rounded-md px-3 underline-offset-4 hover:underline">
+              {t({ en: "Photo Desk review", te: "ఫోటో డెస్క్ సమీక్ష" })}
+            </Link>
             <Link to="/improvement-register" className="inline-flex min-h-11 items-center rounded-md px-3 underline-offset-4 hover:underline">
               {t({ en: "Improvement register", te: "మెరుగుదల రిజిస్టర్" })}
             </Link>

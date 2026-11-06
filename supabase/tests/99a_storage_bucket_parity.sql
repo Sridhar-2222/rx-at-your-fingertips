@@ -1,4 +1,4 @@
--- Storage bucket parity (20261106190000). Bucket metadata only, no users needed.
+-- Storage bucket parity (20261106173648). Bucket metadata only, no users needed.
 select t.ok('chemist-captures bucket exists, private, 20 MB, no svg/html',
   (select not public and file_size_limit = 20971520 and allowed_mime_types is not null
      and not ('image/svg+xml' = any(allowed_mime_types)) and not ('text/html' = any(allowed_mime_types))

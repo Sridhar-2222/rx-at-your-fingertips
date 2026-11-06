@@ -44,6 +44,12 @@
       "source": "src/routes/_authenticated/improvement-register.tsx"
     },
     {
+      "path": "/photo-review",
+      "kind": "authenticated",
+      "dynamic": false,
+      "source": "src/routes/_authenticated/photo-review.tsx"
+    },
+    {
       "path": "/my-health",
       "kind": "authenticated",
       "dynamic": false,

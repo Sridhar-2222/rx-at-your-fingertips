@@ -3,7 +3,7 @@ select t.ok('every bucket limits file types to what the app accepts, and stays p
   (select bool_and(not public and allowed_mime_types is not null) from storage.buckets where id in ('bill-files','edu-videos','patient-vault','rx-scans','shop-photos'))
   and (select allowed_mime_types = array['video/mp4','video/webm'] from storage.buckets where id = 'edu-videos')
   and (select not ('image/svg+xml' = any(allowed_mime_types)) and not ('text/html' = any(allowed_mime_types)) from storage.buckets where id = 'bill-files'));
-select t.ok('size limits match live (bills/rx 20 MB since 20261102114524, shop photos 20 MB since 20261106190000)', (select array_agg(file_size_limit order by id) = array[20971520, 52428800, 10485760, 20971520, 20971520]::bigint[]
+select t.ok('size limits match live (bills/rx 20 MB since 20261102114524, shop photos 20 MB since 20261106173648)', (select array_agg(file_size_limit order by id) = array[20971520, 52428800, 10485760, 20971520, 20971520]::bigint[]
   from storage.buckets where id in ('bill-files','edu-videos','patient-vault','rx-scans','shop-photos')));
 
 insert into auth.users(id, email) values
