@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { ChemistShopPage, btn, field } from "@/components/chemist-shop-page";
+import { ChemistShopPage, type ShellProps, btn, field } from "@/components/chemist-shop-page";
 import { Loading, LoadFailed } from "@/components/net-status";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/lib/i18n";
@@ -16,7 +16,7 @@ const ui = {
 };
 const time = (ts: string | null) => ts ? new Date(ts).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Kolkata" }) : "";
 
-function AttendancePage() { return <ChemistShopPage title={ui.title} intro={ui.intro}>{(shop, user) => <Grid shop={shop} user={user} />}</ChemistShopPage>; }
+export function AttendancePage({ back, top }: ShellProps = {}) { return <ChemistShopPage title={ui.title} intro={ui.intro} back={back} top={top}>{(shop, user) => <Grid shop={shop} user={user} />}</ChemistShopPage>; }
 
 function Grid({ shop, user }: { shop: ChemistShop; user: string }) {
   const { t } = useLang(); const qc = useQueryClient(); const biz = shop.business_id; const admin = isAdminRole(shop.role); const today = todayIst();

@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { ChemistShopPage, btn, btn2, field } from "@/components/chemist-shop-page";
+import { ChemistShopPage, type ShellProps, btn, btn2, field } from "@/components/chemist-shop-page";
 import { Loading, LoadFailed } from "@/components/net-status";
 import { NotMember } from "@/components/task-nav";
 import { supabase } from "@/integrations/supabase/client";
@@ -19,7 +19,7 @@ const ui = {
   note: p("Cash in hand is an estimate: it assumes every entry that day was cash.", "చేతిలో నగదు అంచనా మాత్రమే: ఆ రోజు ప్రతి నమోదు నగదు అని భావిస్తుంది."),
 };
 
-function DailyPage() { return <ChemistShopPage title={ui.title} intro={ui.intro}>{(shop) => isAdminRole(shop.role) ? <Summary shop={shop} /> : <NotMember message={ui.admins} />}</ChemistShopPage>; }
+export function DailyPage({ back, top }: ShellProps = {}) { return <ChemistShopPage title={ui.title} intro={ui.intro} back={back} top={top}>{(shop) => isAdminRole(shop.role) ? <Summary shop={shop} /> : <NotMember message={ui.admins} />}</ChemistShopPage>; }
 
 function Summary({ shop }: { shop: ChemistShop }) {
   const { t, lang } = useLang(); const biz = shop.business_id; const today = todayIst();

@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
-import { ChemistShopPage, btn, btn2, field } from "@/components/chemist-shop-page";
+import { ChemistShopPage, type ShellProps, btn, btn2, field } from "@/components/chemist-shop-page";
 import { Loading, LoadFailed } from "@/components/net-status";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/lib/i18n";
@@ -25,7 +25,7 @@ const ui = {
   log: p("Recent sends", "ఇటీవల పంపినవి"), watchNote: p("The link opens the Videos page in Rx Fingertip.", "లింక్ Rx Fingertip వీడియోల పేజీని తెరుస్తుంది."),
 };
 
-function BulkPage() { return <ChemistShopPage title={ui.title} intro={ui.intro}>{(shop, user) => <Bulk shop={shop} user={user} />}</ChemistShopPage>; }
+export function BulkPage({ back, top }: ShellProps = {}) { return <ChemistShopPage title={ui.title} intro={ui.intro} back={back} top={top}>{(shop, user) => <Bulk shop={shop} user={user} />}</ChemistShopPage>; }
 
 function Bulk({ shop, user }: { shop: ChemistShop; user: string }) {
   const { t, lang } = useLang(); const qc = useQueryClient(); const biz = shop.business_id; const L = lang === "te" ? "te" : "en";
