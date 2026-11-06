@@ -15,7 +15,11 @@ export type ReachPath =
   | "/stock-report"
   | "/announcements"
   | "/stock-book"
-  | "/whatsapp-link";
+  | "/whatsapp-link"
+  | "/accounts"
+  | "/attendance"
+  | "/daily-summary"
+  | "/bulk-reminder";
 
 export type ReachIcon =
   | "users"
@@ -631,7 +635,7 @@ const CHEMIST: ReachArea[] = [
     kind: "chemist",
     icon: "calculator",
     title: p("Reach Accounting", "అకౌంటింగ్‌ను చేరండి"),
-    intro: p("Distributor dues and payments.", "డిస్ట్రిబ్యూటర్ బాకీలు, చెల్లింపులు."),
+    intro: p("Shop accounts, staff and distributor dues.", "షాప్ ఖాతాలు, సిబ్బంది, డిస్ట్రిబ్యూటర్ బాకీలు."),
     items: [
       go(
         "/orders",
@@ -641,9 +645,25 @@ const CHEMIST: ReachArea[] = [
           "డిస్ట్రిబ్యూటర్ వారీ బిల్లు, చెల్లింపు, బాకీ",
         ),
       ),
-      soon(
-        p("Expenses & profit", "ఖర్చులు & లాభం"),
-        p("Shop expenses and monthly profit", "షాప్ ఖర్చులు, నెలవారీ లాభం"),
+      go(
+        "/accounts",
+        p("Accounts", "ఖాతాలు"),
+        p("Sales, purchases, expenses, staff advances and monthly profit", "అమ్మకాలు, కొనుగోళ్లు, ఖర్చులు, సిబ్బంది అడ్వాన్సులు, నెలవారీ లాభం"),
+      ),
+      go(
+        "/daily-summary",
+        p("Daily summary", "రోజువారీ సారాంశం"),
+        p("Today's numbers, share on WhatsApp", "ఈ రోజు లెక్కలు, వాట్సాప్‌లో పంచుకోండి"),
+      ),
+      go(
+        "/attendance",
+        p("Staff attendance", "సిబ్బంది హాజరు"),
+        p("From bills entered, plus owner marks", "నమోదైన బిల్లుల నుండి, యజమాని గుర్తింపులతో"),
+      ),
+      go(
+        "/bulk-reminder",
+        p("Bulk reminder", "బల్క్ రిమైండర్"),
+        p("Offers or videos to customers on WhatsApp", "కస్టమర్లకు వాట్సాప్‌లో ఆఫర్లు లేదా వీడియోలు"),
       ),
     ],
   },
