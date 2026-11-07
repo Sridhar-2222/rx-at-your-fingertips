@@ -90,6 +90,8 @@ export const checkUi = {
   stopped: p("AI reading has stopped", "AI చదవడం ఆగింది"),
   retrying: p("Reader busy; trying again shortly…", "రీడర్ బిజీగా ఉంది; కాసేపట్లో మళ్లీ ప్రయత్నిస్తోంది…"),
   openPhoto: p("Open photo", "ఫోటో తెరవండి"),
+  edit: p("✎ Edit details", "✎ వివరాలు సరిచేయండి"),
+  hideEdit: p("Hide edit boxes", "సవరణ పెట్టెలు దాచండి"),
   readWithAi: p("Also read the labels with AI (free). Only product label photos are sent to Google's Gemma reader.", "లేబుళ్లను AIతో కూడా చదవండి (ఉచితం). ఉత్పత్తి లేబుల్ ఫోటోలు మాత్రమే Google Gemma రీడర్‌కు వెళ్తాయి."),
   goCheck: p("Check & confirm details", "వివరాలు తనిఖీ చేసి నిర్ధారించండి"),
 };

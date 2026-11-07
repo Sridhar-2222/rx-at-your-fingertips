@@ -49,6 +49,8 @@ function PhotoCheckPage() {
   );
 }
 
+/** Expiry as printed on strips: 2027-08-31 -> 08/2027. */
+const expiryShown = (v: string) => { const m = /^(\d{4})-(\d{2})-\d{2}$/.exec(v); return m ? `${m[2]}/${m[1]}` : v || "—"; };
 const pause = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
 
 function Table({ biz, user }: { biz: string; user: string }) {
@@ -59,6 +61,8 @@ function Table({ biz, user }: { biz: string; user: string }) {
   const [note, setNote] = useState<{ en: string; te: string } | null>(null);
   const [tick, setTick] = useState(0);
   const rowsRef = useRef<Row[]>([]);
+  const [open, setOpen] = useState<Set<string>>(new Set());
+  const toggle = (id: string) => setOpen((o) => { const n = new Set(o); if (n.has(id)) n.delete(id); else n.add(id); return n; });
   const running = useRef(false);
   const alive = useRef(true);
   useEffect(() => { rowsRef.current = rows ?? []; }, [rows]);
@@ -195,39 +199,82 @@ function Table({ biz, user }: { biz: string; user: string }) {
       <ol className="space-y-3">
         {rows.map((r, i) => {
           const missing = r.error === "missing" ? missingToConfirm(r.details) : [];
+          const detailFields = TABLE_FIELDS.filter((f) => f !== "quantity");
+          const filled = detailFields.some((f) => String(r.details[f] ?? "").trim());
+          // Boxes stay hidden unless the person opens them, or there is nothing read to show.
+          const editing = open.has(r.id) || ((r.status === "failed" || r.status === "none") && !filled) || missing.some((f) => f !== "quantity");
+          const busyRow = r.saving || r.status === "reading";
           return (
-            <li key={r.id} className="space-y-2 rounded-lg border-2 border-input p-3">
+            <li key={r.id} className="space-y-3 rounded-lg border-2 border-input p-3">
               <div className="flex items-start gap-3">
                 <Thumb path={r.photos.find((ph) => ph.side === "front")?.path ?? r.photos[0]!.path} label={`${i + 1}`} />
-                <div className="min-w-0 flex-1">
-                  <p className="font-bold">#{i + 1}</p>
-                  <p role="status" className={`text-sm font-semibold ${r.status === "failed" ? "text-destructive" : r.status === "done" ? "text-primary" : "text-muted-foreground"}`}>
-                    {t(u.status[r.status])}
+                <div className="min-w-0 flex-1 space-y-1">
+                  <p className="flex flex-wrap items-baseline gap-x-2">
+                    <span className="font-bold">#{i + 1}</span>
+                    <span role="status" className={`text-sm font-semibold ${r.status === "failed" ? "text-destructive" : r.status === "done" ? "text-primary" : "text-muted-foreground"}`}>
+                      {t(u.status[r.status])}
+                    </span>
                   </p>
+                  {r.status === "queued" || r.status === "reading" ? (
+                    <div aria-hidden className="space-y-2 pt-1">
+                      {[80, 60, 70].map((w) => <div key={w} className="h-3 animate-pulse rounded bg-muted" style={{ width: `${w}%` }} />)}
+                    </div>
+                  ) : filled ? (
+                    <dl className="text-sm leading-snug">
+                      <dt className="sr-only">{t(u.fields.product_name)}</dt>
+                      <dd className="break-words text-base font-bold">{String(r.details.product_name || "—")}</dd>
+                      {(["strength", "batch", "expiry_date", "mrp"] as const).map((f) => (
+                        <div key={f} className="flex gap-1">
+                          <dt className="text-muted-foreground">{t(u.fields[f])}:</dt>
+                          <dd className="min-w-0 break-words font-semibold">{f === "mrp" && r.details.mrp ? "₹" : ""}{f === "expiry_date" ? expiryShown(String(r.details[f] ?? "")) : String(r.details[f] || "—")}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  ) : null}
                   {(r.status === "none" || r.status === "failed") && (
-                    <Button size="sm" variant="outline" className="mt-1" onClick={() => void queue([r.id])}>{t(u.readOne)}</Button>
+                    <Button size="sm" variant="outline" onClick={() => void queue([r.id])}>{t(u.readOne)}</Button>
                   )}
                 </div>
               </div>
-              <div className="grid grid-cols-2 gap-2">
-                {TABLE_FIELDS.map((f) => (
-                  <label key={f} className={`block min-w-0 text-sm ${f === "product_name" ? "col-span-2" : ""}`}>
-                    <span className="font-semibold">{t(u.fields[f])}</span>
-                    <input
-                      className={`min-h-11 w-full min-w-0 rounded-lg border-2 bg-background px-2 ${missing.includes(f) ? "border-destructive" : "border-input"}`}
-                      type={f === "expiry_date" ? "date" : f === "mrp" || f === "quantity" ? "number" : "text"}
-                      inputMode={f === "mrp" || f === "quantity" ? "decimal" : undefined}
-                      value={String(r.details[f] ?? "")}
-                      disabled={r.saving || r.status === "reading"}
-                      onChange={(e) => edit(r.id, f, e.target.value)}
-                      onBlur={() => void persist(r.id)}
-                    />
-                  </label>
-                ))}
-              </div>
+              {editing && (
+                <div className="grid grid-cols-2 gap-2 rounded-lg bg-muted/50 p-2">
+                  {detailFields.map((f) => (
+                    <label key={f} className={`block min-w-0 text-sm ${f === "product_name" ? "col-span-2" : ""}`}>
+                      <span className="font-semibold">{t(u.fields[f])}</span>
+                      <input
+                        className={`min-h-11 w-full min-w-0 rounded-lg border-2 bg-background px-2 ${missing.includes(f) ? "border-destructive" : "border-input"}`}
+                        type={f === "expiry_date" ? "date" : f === "mrp" ? "number" : "text"}
+                        inputMode={f === "mrp" ? "decimal" : undefined}
+                        value={String(r.details[f] ?? "")}
+                        disabled={busyRow}
+                        onChange={(e) => edit(r.id, f, e.target.value)}
+                        onBlur={() => void persist(r.id)}
+                      />
+                    </label>
+                  ))}
+                </div>
+              )}
+              {r.status !== "queued" && r.status !== "reading" && (
+                <button type="button" className="text-sm font-semibold text-primary underline" onClick={() => toggle(r.id)}>
+                  {editing ? t(u.hideEdit) : t(u.edit)}
+                </button>
+              )}
               {missing.length > 0 && <p role="alert" className="text-sm font-semibold text-destructive">{t(u.needs)}: {missing.map((f) => t(u.fields[f])).join(", ")}</p>}
               {r.error === "save" && <p role="alert" className="text-sm font-semibold text-destructive">{t(u.saveFailed)}</p>}
-              <Button className="min-h-12 w-full" disabled={r.saving || r.status === "reading"} onClick={() => void confirm(r.id)}>{t(u.confirm)}</Button>
+              <div className="flex items-end gap-2">
+                <label className="block w-28 shrink-0 text-sm">
+                  <span className="font-semibold">{t(u.fields.quantity)}</span>
+                  <input
+                    className={`min-h-12 w-full rounded-lg border-2 bg-background px-2 text-lg ${missing.includes("quantity") ? "border-destructive" : "border-input"}`}
+                    type="number" inputMode="decimal" min="0"
+                    value={String(r.details.quantity ?? "")}
+                    disabled={busyRow}
+                    onChange={(e) => edit(r.id, "quantity", e.target.value)}
+                    onBlur={() => void persist(r.id)}
+                  />
+                </label>
+                <Button className="min-h-12 flex-1" disabled={busyRow} onClick={() => void confirm(r.id)}>{t(u.confirm)}</Button>
+              </div>
             </li>
           );
         })}
