@@ -9,6 +9,7 @@ import { Loading, LoadFailed } from "@/components/net-status";
 import { RoleTasks } from "@/components/role-tasks";
 import { ReachGrid } from "@/components/reach-grid";
 import { BusinessButton } from "@/components/biz/biz-nav";
+import { BusinessDocumentVault } from "@/components/business-document-vault";
 import { WaLinkedNotice } from "@/components/wa-linked-notice";
 import { MedicineSearch } from "@/components/medicine-search";
 import { LocalVideoPlayer } from "@/components/local-video-player";
@@ -52,7 +53,7 @@ async function loadMine() {
 }
 
 function PharmacyPage() {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const navigate = useNavigate();
   const q = useQuery({ queryKey: ["mine"], queryFn: loadMine });
   const owner = usePlatformOwner();
@@ -110,7 +111,13 @@ function PharmacyPage() {
                   {m.businesses?.kind !== "clinic" && <AllTasks kind={m.businesses?.kind} />}
                 </>
               )}
-              <details className="group rounded-lg border p-3">
+              {shownMembers.length > 0 && (
+          <details className="group rounded-lg border-2 border-primary/20 bg-card p-3">
+            <summary className="flex min-h-12 cursor-pointer items-center font-bold text-primary">{t({ en: "Business document Vault", te: "వ్యాపార పత్రాల వాల్ట్" })}</summary>
+            <div className="pt-3"><BusinessDocumentVault key={user.id} ownerId={user.id} lang={lang} /></div>
+          </details>
+        )}
+        <details className="group rounded-lg border p-3">
                 <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 text-lg font-bold [&::-webkit-details-marker]:hidden">
                   {t(chemistHomeUi.team)}
                   <ChevronDown aria-hidden className="h-5 w-5 shrink-0 transition-transform group-open:rotate-180" />
