@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { batchUi, canAddPhoto, consentFromText, MAX_PHOTOS_PER_PRODUCT, MAX_PRODUCTS, photoCount, readyGroups, sidesFor, type BatchGroup } from "./photo-batch";
+import { arrangeSelection, batchUi, canAddPhoto, inTakenOrder, consentFromText, MAX_PHOTOS_PER_PRODUCT, MAX_PRODUCTS, photoCount, readyGroups, sidesFor, type BatchGroup } from "./photo-batch";
 import { PRIVATE_PATHS } from "./auth-content";
 
 const g = (id: string, n: number): BatchGroup => ({ id, photoIds: Array.from({ length: n }, (_, i) => `${id}-${i}`) });
@@ -38,4 +38,33 @@ describe("grouping photos into products", () => {
 test("every batch text has Telugu and the page is a private sign-in destination", () => {
   for (const v of Object.values(batchUi)) expect(v.te.length).toBeGreaterThan(0);
   expect(PRIVATE_PATHS as readonly string[]).toContain("/photo-batch");
+});
+
+describe("many photos picked at once", () => {
+  let n = 0; const newId = () => `n${++n}`;
+  const ids = (k: number) => Array.from({ length: k }, (_, i) => `x${i}`);
+  test("90 photos, one per product, fill the empty current product first", () => {
+    const out = arrangeSelection([{ id: "cur", photoIds: [] }], ids(90), "one", newId)!;
+    expect(out.length).toBe(90);
+    expect(out[0]).toEqual({ id: "cur", photoIds: ["x0"] });
+  });
+  test("90 photos in pairs make 45 front/back products after a started product", () => {
+    const out = arrangeSelection([g("a", 2)], ids(90), "two", newId)!;
+    expect(out.length).toBe(46);
+    expect(out[1]!.photoIds).toEqual(["x0", "x1"]);
+    expect(out.every((x) => x.photoIds.length <= 2 || x.id === "a")).toBe(true);
+  });
+  test("an odd last photo becomes its own product", () => {
+    const out = arrangeSelection([], ids(5), "two", newId)!;
+    expect(out.map((x) => x.photoIds.length)).toEqual([2, 2, 1]);
+  });
+  test("refuses what does not fit", () => {
+    expect(arrangeSelection([], ids(MAX_PRODUCTS + 1), "one", newId)).toBeNull();
+    expect(arrangeSelection([g("a", 8)], ids(3), "current", newId)).toBeNull();
+    expect(arrangeSelection([g("a", 8)], ids(2), "current", newId)![0]!.photoIds.length).toBe(10);
+  });
+  test("gallery picks are put in the order they were taken", () => {
+    const f = [{ name: "IMG_3.jpg", lastModified: 30 }, { name: "IMG_10.jpg", lastModified: 10 }, { name: "IMG_2.jpg", lastModified: 10 }];
+    expect(inTakenOrder(f).map((x) => x.name)).toEqual(["IMG_2.jpg", "IMG_10.jpg", "IMG_3.jpg"]);
+  });
 });
