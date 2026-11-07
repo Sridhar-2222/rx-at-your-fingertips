@@ -15,9 +15,10 @@ import { compressImage, PHOTO } from "@/lib/image-compress";
 import { uploadExtension } from "@/lib/document-upload";
 import { blankDetails, isAlreadyUploaded, type CapturePhoto } from "@/lib/chemist-capture";
 import { captureKey, clearDraftLocal, loadDraft, saveDraftLocal, type StoredPhoto } from "@/lib/capture-store";
-import { checkUi, queuedMark } from "@/lib/photo-check";
+import { checkUi } from "@/lib/photo-check";
+import { compareUi } from "@/lib/reader-compare";
 import { startReading } from "@/lib/label-reader";
-import { arrangeSelection, batchUi as u, canAddPhoto, inParallel, READER_CHOICE_KEY, readerChoiceFrom, UPLOAD_AT_ONCE, type ReaderChoice, consentFromText, inTakenOrder, MAX_PHOTOS_PER_PRODUCT, photoCount, readyGroups, sidesFor, type Arrange, type BatchGroup } from "@/lib/photo-batch";
+import { arrangeSelection, batchUi as u, canAddPhoto, inParallel, markFor, READER_CHOICE_KEY, readerChoiceFrom, UPLOAD_AT_ONCE, type ReaderChoice, consentFromText, inTakenOrder, MAX_PHOTOS_PER_PRODUCT, photoCount, readyGroups, sidesFor, type Arrange, type BatchGroup } from "@/lib/photo-batch";
 
 export const Route = createFileRoute("/_authenticated/photo-batch")({ component: PhotoBatchPage });
 
@@ -273,7 +274,7 @@ function Batch({ biz, user }: { biz: string; user: string }) {
       // A few products go up at the same time; each product's AI reading starts as soon as it is saved,
       // while the rest are still uploading (shared background reader, lib/label-reader.ts).
       await inParallel(todo, UPLOAD_AT_ONCE, async (g) => {
-        const details = { ...blankDetails(), back_not_applicable: g.photoIds.length < 2, ...(reader !== "off" ? { ai: queuedMark(new Date(), reader) } : {}) };
+        const details = { ...blankDetails(), back_not_applicable: g.photoIds.length < 2, ...(markFor(reader) ? { ai: markFor(reader)! } : {}) };
         const save = async (photos: CapturePhoto[]) => {
           const { error } = await supabase.rpc("save_chemist_capture", { p_id: g.id, p_business: biz, p_operation: "product", p_photos: photos as never, p_details: JSON.parse(JSON.stringify(details)) });
           if (error) throw error;
@@ -397,7 +398,7 @@ function Batch({ biz, user }: { biz: string; user: string }) {
           <p className="text-sm">{t(u.consentHelp)}</p>
           <fieldset className="space-y-2 rounded-lg bg-muted p-3 text-sm">
             <legend className="font-semibold">{t(u.readerTitle)}</legend>
-            {([["claude", u.readerClaude], ["gemma", u.readerGemma], ["off", u.readerOff]] as const).map(([value, text]) => (
+            {([["claude", u.readerClaude], ["gemma", u.readerGemma], ["compare", compareUi.choice], ["off", u.readerOff]] as const).map(([value, text]) => (
               <label key={value} className="flex min-h-11 items-start gap-3">
                 <input type="radio" name="reader" className="mt-0.5 h-5 w-5 shrink-0" checked={reader === value} disabled={busy} onChange={() => chooseReader(value)} />
                 <span>{t(text)}</span>

@@ -2,15 +2,20 @@
 // then upload ALL of them only after one consent, typed or spoken ("yes", "upload", "అవును", "అప్‌లోడ్").
 // Each product becomes an ordinary product capture draft (save_chemist_capture), so details, reading, confirmation
 // and second-person review stay exactly as on /shop-stock. Pure logic here; the page is routes/_authenticated/photo-batch.tsx.
-import type { Reader } from "./photo-check";
+import { queuedMark, type AiMark, type Reader } from "./photo-check";
 
 const p = (en: string, te: string) => ({ en, te });
 
 /** The reader picked for a batch, remembered on this phone. Old saved "on" meant Gemma. */
-export type ReaderChoice = Reader | "off";
+export type ReaderChoice = Reader | "compare" | "off";
 export const READER_CHOICE_KEY = "rxf-batch-ai";
+/** The consent mark saved on each product for the chosen reader; none when the person chose no cloud AI. */
+export function markFor(choice: ReaderChoice, now = new Date()): AiMark | null {
+  if (choice === "off") return null;
+  return choice === "compare" ? { ...queuedMark(now, "claude"), compare: true } : queuedMark(now, choice);
+}
 export function readerChoiceFrom(stored: string | null): ReaderChoice {
-  return stored === "off" ? "off" : stored === "claude" ? "claude" : "gemma";
+  return stored === "off" || stored === "claude" || stored === "compare" ? stored : "gemma";
 }
 
 /** The database accepts at most 10 photos per capture draft (save_chemist_capture). */

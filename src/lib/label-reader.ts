@@ -6,12 +6,13 @@
 // or the person signs out. Closing the app pauses it; it carries on when Batch photos or Check & confirm is opened.
 import { supabase } from "@/integrations/supabase/client";
 import { applyReading, blankDetails, type CaptureDetails, type CapturePhoto, type ReadFields } from "./chemist-capture";
-import { postGemma } from "./gemma-content";
+import { postGemma, type GemmaResult } from "./gemma-content";
+import { agreedFields, missingReaders, type Reading, type Readings } from "./reader-compare";
 import type { GemmaErrorCode } from "./gemma-core";
-import { READ_LANES, READ_PAUSE_MS, READER_ROUTE, readerOf, readPaths, readQueue, stepAfterError, MAX_AUTO_ATTEMPTS, type AiMark, type AiStatus, type Reader } from "./photo-check";
+import { READ_LANES, READ_PAUSE_MS, READER_ROUTE, nextReader, readPaths, readQueue, stepAfterError, MAX_AUTO_ATTEMPTS, type AiMark, type AiStatus, type Reader } from "./photo-check";
 import { CLAUDE_MAX_PHOTOS } from "./claude-read-core";
 
-export type ReaderEvent = { id: string; status: AiStatus; mark?: AiMark; fields?: ReadFields };
+export type ReaderEvent = { id: string; status: AiStatus; mark?: AiMark; fields?: ReadFields; readings?: Readings };
 export type ReaderState = { user: string | null; biz: string | null; active: boolean; left: number; paused: GemmaErrorCode | null };
 
 type Draft = { id: string; photos: CapturePhoto[]; details: Record<string, unknown> };
@@ -123,8 +124,8 @@ async function loop(g: number, user: string, biz: string) {
     if (g !== gen) return;
     if (s.session?.user.id !== user) { stopReading(); return; }
     // Gemma: one product, then a pause. Claude: up to 3 Claude products together, then a short pause.
-    const reader = readerOf(due[0]!.details["ai"] as AiMark | undefined);
-    const batch = due.filter((d) => readerOf(d.details["ai"] as AiMark | undefined) === reader).slice(0, READ_LANES[reader]);
+    const reader = nextReader(due[0]!.details);
+    const batch = due.filter((d) => nextReader(d.details) === reader).slice(0, READ_LANES[reader]);
     const outcomes = await Promise.all(batch.map((d) => readOne(g, d, biz, reader)));
     if (g !== gen) return;
     const stop = outcomes.find((o): o is GemmaErrorCode => o !== "ok");
@@ -148,6 +149,7 @@ async function readOne(g: number, d: Draft, biz: string, reader: Reader): Promis
     emit({ id: d.id, status: "reading" });
     const res = await postGemma<{ fields: ReadFields }>(READER_ROUTE[reader], { draft: d.id, paths, consent: true });
     if (g !== gen) return "ok";
+    if (mark?.compare) return compareOutcome(d, biz, reader, mark, res);
     if (res.ok) {
       const m: AiMark = { ...(mark ?? { status: "done" }), status: "done", at: new Date().toISOString() };
       const saved = await saveOnLatest(d.id, biz, (x) => ({ ...(applyReading("product", x, res.data.fields, []).details as CaptureDetails), ai: m }));
@@ -173,4 +175,40 @@ async function readOne(g: number, d: Draft, biz: string, reader: Reader): Promis
     if (step.kind === "later") { waits.set(d.id, Date.now() + step.ms); emit({ id: d.id, status: "queued", mark: step.mark }); }
     else emit({ id: d.id, status: "failed", mark: step.mark });
     return "ok";
+}
+
+/**
+ * Comparison test: keep each reader's answer unchanged in details.readings (a failure counts as that reader's
+ * answer, with no quiet retries). Once both cloud readers have answered, fill only what they agree on.
+ */
+async function compareOutcome(d: Draft, biz: string, reader: Reader, mark: AiMark, res: GemmaResult<{ fields: ReadFields }>): Promise<"ok" | GemmaErrorCode> {
+  let record: Reading;
+  if (res.ok) record = { fields: res.data.fields };
+  else {
+    const step = stepAfterError(mark, res.error, busyTries.get(d.id) ?? 0);
+    if (step.kind === "stop") { emit({ id: d.id, status: "queued" }); return res.error; }
+    if (step.kind === "wait") {
+      busyTries.set(d.id, (busyTries.get(d.id) ?? 0) + 1);
+      waits.set(d.id, Date.now() + step.ms);
+      emit({ id: d.id, status: "queued" });
+      return "ok";
+    }
+    record = { failed: res.error };
+  }
+  busyTries.delete(d.id);
+  let readings: Readings = {};
+  let finished = false;
+  let agreed: ReadFields = {};
+  let m: AiMark = mark;
+  const saved = await saveOnLatest(d.id, biz, (x) => {
+    readings = { ...((x as { readings?: Readings }).readings ?? {}), [reader]: record };
+    finished = missingReaders(readings).length === 0;
+    if (!finished) return { ...x, readings } as typeof x;
+    agreed = agreedFields(readings);
+    m = { ...mark, status: "done", at: new Date().toISOString() };
+    return { ...(applyReading("product", x, agreed, []).details as CaptureDetails), readings, ai: m } as typeof x;
+  });
+  if (saved) waits.delete(d.id); else waits.set(d.id, Date.now() + SAVE_RETRY_MS);
+  emit(finished ? { id: d.id, status: "done", mark: m, fields: agreed, readings } : { id: d.id, status: "queued", readings });
+  return "ok";
 }

@@ -21,11 +21,12 @@ export const Route = createFileRoute("/api/claude-read")({
           if (body.consent !== true || typeof body.draft !== "string" || !/^[0-9a-f-]{36}$/i.test(body.draft) || !Array.isArray(body.paths)) throw new GemmaError("bad_input");
           const paths = body.paths as unknown[];
           if (paths.length < 1 || paths.length > CLAUDE_MAX_PHOTOS || paths.some((p) => typeof p !== "string" || p.length > 200)) throw new GemmaError("bad_input");
-          // The draft must be the caller's own product draft, still a draft, and chosen for the Claude reader.
+          // The draft must be the caller's own product draft, still a draft, and chosen for the Claude reader (or comparison).
           const { data: draft } = await supabase.from("chemist_capture_drafts").select("id,business_id,operation,status,photos,created_by,details").eq("id", body.draft).maybeSingle();
           if (!draft || draft.created_by !== userId || draft.status !== "draft" || draft.operation !== "product") throw new GemmaError("forbidden");
-          const ai = (draft.details as { ai?: { reader?: string } } | null)?.ai;
-          if (ai?.reader !== "claude") throw new GemmaError("forbidden");
+          const ai = (draft.details as { ai?: { reader?: string; compare?: boolean } } | null)?.ai;
+          // The person chose Claude, or chose the comparison test (which sends each label to both readers).
+          if (ai?.reader !== "claude" && ai?.compare !== true) throw new GemmaError("forbidden");
           if (!claudeKey()) throw new GemmaError("not_configured");
           const saved = new Set(((draft.photos as { path?: string }[] | null) ?? []).map((p) => p.path));
           const images: { mime: "image/jpeg" | "image/png" | "image/webp"; data: string }[] = [];

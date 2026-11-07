@@ -6,16 +6,23 @@
 // review still follows. Pure logic here; the page is routes/_authenticated/photo-check.tsx.
 import type { CapturePhoto } from "./chemist-capture";
 import type { GemmaErrorCode } from "./gemma-core";
+import { missingReaders, type Readings } from "./reader-compare";
 
 const p = (en: string, te: string) => ({ en, te });
 
 export type AiStatus = "queued" | "reading" | "done" | "failed" | "none";
 /** Which cloud reader the person chose: free Gemma (Google) or fast Claude Haiku 5.5 (Anthropic, paid). */
 export type Reader = "gemma" | "claude";
-export type AiMark = { status: "queued" | "done" | "failed"; consent_at?: string; at?: string; error?: string; attempts?: number; reader?: Reader; via?: "meta_ai" };
+export type AiMark = { status: "queued" | "done" | "failed"; consent_at?: string; at?: string; error?: string; attempts?: number; reader?: Reader; via?: "meta_ai"; compare?: boolean };
 
 /** Drafts marked before the choice existed were all Gemma. */
 export const readerOf = (mark: AiMark | undefined): Reader => (mark?.reader === "claude" ? "claude" : "gemma");
+/** The reader for the next read of a draft: a compare product goes to each cloud reader in turn. */
+export function nextReader(details: Record<string, unknown>): Reader {
+  const mark = details["ai"] as AiMark | undefined;
+  if (mark?.compare) return missingReaders(details["readings"] as Readings | undefined)[0] ?? readerOf(mark);
+  return readerOf(mark);
+}
 export const READER_ROUTE = { gemma: "/api/gemma-read", claude: "/api/claude-read" } as const;
 /** Gemma's free tier allows few reads a minute: one at a time with a pause. Claude reads 3 at once, nearly no pause. */
 export const READ_LANES: Record<Reader, number> = { gemma: 1, claude: 3 };

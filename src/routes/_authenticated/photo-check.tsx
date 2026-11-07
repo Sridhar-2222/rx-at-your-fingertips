@@ -11,6 +11,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { applyReading, blankDetails, type CaptureDetails, type CapturePhoto, type ReadFields } from "@/lib/chemist-capture";
 import { MetaAiBatch } from "@/components/chemist-capture/meta-ai-batch";
 import { metaUi } from "@/lib/meta-ai-reading";
+import { COMPARE_READERS, compareUi, normal, percent, scoreReaders, type Readings } from "@/lib/reader-compare";
 import { gemmaErrors } from "@/lib/gemma-content";
 import { onReaderEvent, onReaderState, startReading } from "@/lib/label-reader";
 import type { GemmaErrorCode } from "@/lib/gemma-core";
@@ -22,7 +23,7 @@ import {
 
 export const Route = createFileRoute("/_authenticated/photo-check")({ component: PhotoCheckPage });
 
-type Details = CaptureDetails & { ai?: AiMark };
+type Details = CaptureDetails & { ai?: AiMark; readings?: Readings };
 type Row = { id: string; photos: CapturePhoto[]; details: Details; status: AiStatus; saving: boolean; error: string };
 
 function PhotoCheckPage() {
@@ -104,15 +105,17 @@ function Table({ biz, user }: { biz: string; user: string }) {
       if (!alive.current) return;
       const current = rowsRef.current.find((r) => r.id === e.id);
       if (!current) { if (e.status === "reading") void load(); return; }
+      // The page's copy must carry the reader answers too, or a later save here would drop them.
+      const base: Details = e.readings ? { ...current.details, readings: e.readings } : current.details;
       if (e.fields) {
-        const filled = applyReading("product", current.details, e.fields, []).details as Details;
+        const filled = applyReading("product", base, e.fields, []).details as Details;
         const details: Details = e.mark ? { ...filled, ai: e.mark } : filled;
         patch(e.id, (r) => ({ ...r, details, status: "done" }));
         // Keeps anything typed here that was not saved yet, together with the reading.
         void saveDetails(current, details).catch(() => undefined);
         return;
       }
-      patch(e.id, (r) => ({ ...r, status: e.status, details: e.mark ? { ...r.details, ai: e.mark } : r.details }));
+      patch(e.id, (r) => ({ ...r, status: e.status, details: { ...r.details, ...(e.readings ? { readings: e.readings } : {}), ...(e.mark ? { ai: e.mark } : {}) } }));
     });
     return () => { offState(); offEvent(); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -126,8 +129,9 @@ function Table({ biz, user }: { biz: string; user: string }) {
       if (!row) continue;
       // The reader this product was meant for; otherwise the one chosen on Batch photos (Gemma when none).
       let choice: Reader = "gemma";
-      try { const c = readerChoiceFrom(localStorage.getItem(READER_CHOICE_KEY)); if (c !== "off") choice = c; } catch { /* storage blocked */ }
-      const details: Details = { ...row.details, ai: queuedMark(new Date(), row.details.ai?.reader ?? choice) };
+      try { const c = readerChoiceFrom(localStorage.getItem(READER_CHOICE_KEY)); if (c === "claude" || c === "gemma") choice = c; } catch { /* storage blocked */ }
+      const prev = row.details.ai;
+      const details: Details = { ...row.details, ai: { ...queuedMark(new Date(), prev?.reader ?? choice), ...(prev?.compare ? { compare: true } : {}) } };
       patch(id, (r) => ({ ...r, details, status: "queued" }));
       try { await saveDetails(row, details); } catch { /* the reader picks it up once the mark is saved */ }
     }
@@ -138,6 +142,13 @@ function Table({ biz, user }: { biz: string; user: string }) {
   function fillFromMeta(id: string, fields: ReadFields) {
     const row = rowsRef.current.find((r) => r.id === id);
     if (!row) return;
+    if (row.details.ai?.compare) {
+      // Comparison product: Meta AI's answer is kept as its own reading and scored; it fills nothing.
+      const details: Details = { ...row.details, readings: { ...(row.details.readings ?? {}), meta_ai: { fields } } };
+      patch(id, (r) => ({ ...r, details }));
+      void saveDetails(row, details).catch(() => undefined);
+      return;
+    }
     const filled = applyReading("product", row.details, fields, []).details as Details;
     const details: Details = row.details.ai ? { ...filled, ai: { ...row.details.ai, status: "done", via: "meta_ai", at: new Date().toISOString() } } : filled;
     patch(id, (r) => ({ ...r, details, status: details.ai ? "done" : r.status }));
@@ -172,6 +183,7 @@ function Table({ biz, user }: { biz: string; user: string }) {
         {note && <p role="status" className="rounded-lg border-2 border-primary bg-primary/5 p-3 font-semibold">{t(note)}</p>}
         <p className="rounded-lg border p-4">{t(u.empty)}</p>
         <Button asChild className="min-h-12 w-full"><Link to="/photo-batch">{t(u.toBatch)}</Link></Button>
+        <CompareResults biz={biz} refresh={note} />
       </div>
     );
   }
@@ -204,6 +216,22 @@ function Table({ biz, user }: { biz: string; user: string }) {
               </dl>
             ) : null}
             {r.status === "done" && <p className="text-xs text-muted-foreground">{t(u.status.done)}</p>}
+            {r.details.ai?.compare && (
+              <div className="space-y-1 rounded bg-muted/60 p-2 text-xs">
+                <p className="text-muted-foreground">{t(compareUi.fairNote)}</p>
+                {COMPARE_READERS.map((k) => {
+                  const rd = r.details.readings?.[k];
+                  if (!rd) return null;
+                  const n = "fields" in rd ? normal(rd.fields) : null;
+                  return (
+                    <p key={k} className="break-words">
+                      <span className="font-semibold">{t(compareUi.names[k])}:</span>{" "}
+                      {"fields" in rd ? [String(rd.fields.product_name ?? "—"), String(rd.fields.strength ?? ""), rd.fields.batch ? `B ${String(rd.fields.batch)}` : "", n?.expiry ? expiryShown(`${n.expiry}-01`) : "", rd.fields.mrp ? `₹${String(rd.fields.mrp)}` : ""].filter(Boolean).join(" · ") : t(compareUi.failedRead)}
+                    </p>
+                  );
+                })}
+              </div>
+            )}
             {(r.status === "failed" || r.status === "none") && (
               <Button size="sm" variant="outline" onClick={() => void queue([r.id])}>{t(u.tryAgain)}</Button>
             )}
@@ -263,7 +291,8 @@ function Table({ biz, user }: { biz: string; user: string }) {
       {(() => {
         // Products still without a name: kept-aside first, then never read, then waiting for the cloud reader.
         const order = (r: Row) => (r.status === "failed" ? 0 : r.status === "none" ? 1 : 2);
-        const unread = rows.filter((r) => !String(r.details.product_name ?? "").trim() && r.status !== "reading").sort((a, b) => order(a) - order(b));
+        // Comparison products stay listed until Meta AI's answer is pasted for them.
+        const unread = rows.filter((r) => r.status !== "reading" && (r.details.ai?.compare ? !r.details.readings?.meta_ai : !String(r.details.product_name ?? "").trim())).sort((a, b) => order(a) - order(b));
         if (!unread.length) return null;
         return (
           <details className="rounded-lg border-2 border-dashed border-primary p-3">
@@ -298,6 +327,7 @@ function Table({ biz, user }: { biz: string; user: string }) {
         </details>
       )}
 
+      <CompareResults biz={biz} refresh={note} />
       <p className="text-xs text-muted-foreground">{t(u.aiNote)}</p>
     </div>
   );
@@ -316,4 +346,45 @@ function Thumb({ path, label, small = false }: { path: string; label: string; sm
       <img src={url} alt="" loading="lazy" className={`${small ? "h-14 w-14" : "h-24 w-24"} rounded border object-cover`} />
     </a>
   ) : <div className={`${small ? "h-14 w-14" : "h-24 w-24"} shrink-0 rounded border bg-muted`} />;
+}
+
+/** Scores of the comparison test so far, from this shop's confirmed comparison products. */
+function CompareResults({ biz, refresh }: { biz: string; refresh: unknown }) {
+  const { t } = useLang();
+  const [scores, setScores] = useState<ReturnType<typeof scoreReaders> | null>(null);
+  const [count, setCount] = useState(0);
+  useEffect(() => {
+    let active = true;
+    void supabase.from("chemist_capture_drafts").select("details")
+      .eq("business_id", biz).eq("operation", "product").eq("status", "recorded").eq("details->ai->>compare", "true")
+      .order("recorded_at", { ascending: false }).limit(500)
+      .then(({ data, error }) => {
+        if (!active || error) return;
+        const rows = (data ?? []).map((d) => ({ details: (d.details as Record<string, unknown>) ?? {} }));
+        setCount(rows.length);
+        setScores(scoreReaders(rows));
+      });
+    return () => { active = false; };
+  }, [biz, refresh]);
+  if (!scores || count === 0) return null;
+  const ranked = COMPARE_READERS.filter((k) => scores[k].products > 0).sort((a, b) => percent(scores[b]) - percent(scores[a]));
+  return (
+    <section aria-label={t(compareUi.resultsTitle)} className="space-y-2 rounded-lg border-2 border-input p-3">
+      <h2 className="text-xl font-bold">{t(compareUi.resultsTitle)}</h2>
+      <p className="text-sm text-muted-foreground">{t(compareUi.resultsHint)}</p>
+      <table className="w-full text-sm">
+        <tbody>
+          {ranked.map((k) => (
+            <tr key={k} className="border-t">
+              <th scope="row" className="py-2 text-left font-semibold">{t(compareUi.names[k])}</th>
+              <td className="py-2 text-right text-lg font-bold">{percent(scores[k])}%</td>
+              <td className="py-2 pl-2 text-right text-muted-foreground">
+                {scores[k].right}/{scores[k].total} {t(compareUi.fieldsRight)} · {scores[k].products} {t(compareUi.products)}{scores[k].failed ? ` · ${scores[k].failed} ${t(compareUi.failures)}` : ""}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+  );
 }
