@@ -11,13 +11,13 @@ import { supabase } from "@/integrations/supabase/client";
 import { applyReading, blankDetails, type CaptureDetails, type CapturePhoto, type ReadFields } from "@/lib/chemist-capture";
 import { MetaAiBatch } from "@/components/chemist-capture/meta-ai-batch";
 import { metaUi } from "@/lib/meta-ai-reading";
-import { COMPARE_READERS, compareUi, normal, percent, scoreReaders, type Readings } from "@/lib/reader-compare";
+import { COMPARE_READERS, compareUi, normal, percent, perMinute, scoreReaders, secondsEach, type Readings } from "@/lib/reader-compare";
 import { gemmaErrors } from "@/lib/gemma-content";
 import { onReaderEvent, onReaderState, startReading } from "@/lib/label-reader";
 import type { GemmaErrorCode } from "@/lib/gemma-core";
 import { batchUi, READER_CHOICE_KEY, readerChoiceFrom } from "@/lib/photo-batch";
 import {
-  aiStatusOf, canConfirm, checkUi as u, retryQuietly, sectionOf, queuedMark, TABLE_FIELDS,
+  aiStatusOf, canConfirm, checkUi as u, READ_LANES, READ_PAUSE_MS, retryQuietly, sectionOf, queuedMark, TABLE_FIELDS,
   type AiMark, type AiStatus, type Reader, type RowFields,
 } from "@/lib/photo-check";
 
@@ -380,6 +380,8 @@ function CompareResults({ biz, refresh }: { biz: string; refresh: unknown }) {
               <td className="py-2 text-right text-lg font-bold">{percent(scores[k])}%</td>
               <td className="py-2 pl-2 text-right text-muted-foreground">
                 {scores[k].right}/{scores[k].total} {t(compareUi.fieldsRight)} · {scores[k].products} {t(compareUi.products)}{scores[k].failed ? ` · ${scores[k].failed} ${t(compareUi.failures)}` : ""}
+                <br />
+                {k === "meta_ai" ? t(compareUi.byHand) : secondsEach(scores[k]) === null ? "—" : `${secondsEach(scores[k])} ${t(compareUi.secEach)} · ~${perMinute(scores[k], READ_LANES[k], READ_PAUSE_MS[k])} ${t(compareUi.perMin)}`}
               </td>
             </tr>
           ))}

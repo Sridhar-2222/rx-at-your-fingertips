@@ -147,9 +147,10 @@ async function readOne(g: number, d: Draft, biz: string, reader: AutoReader): Pr
     }
 
     emit({ id: d.id, status: "reading" });
+    const started = Date.now();
     const res = reader === "phone_ocr" ? await readOnPhone(d, paths) : await postGemma<{ fields: ReadFields }>(READER_ROUTE[reader], { draft: d.id, paths, consent: true });
     if (g !== gen) return "ok";
-    if (mark?.compare) return compareOutcome(d, biz, reader, mark, res);
+    if (mark?.compare) return compareOutcome(d, biz, reader, mark, res, Date.now() - started);
     if (res.ok) {
       const m: AiMark = { ...(mark ?? { status: "done" }), status: "done", at: new Date().toISOString() };
       const saved = await saveOnLatest(d.id, biz, (x) => ({ ...(applyReading("product", x, res.data.fields, []).details as CaptureDetails), ai: m }));
@@ -181,9 +182,9 @@ async function readOne(g: number, d: Draft, biz: string, reader: AutoReader): Pr
  * Comparison test: keep each reader's answer unchanged in details.readings (a failure counts as that reader's
  * answer, with no quiet retries). Once both cloud readers have answered, fill only what they agree on.
  */
-async function compareOutcome(d: Draft, biz: string, reader: AutoReader, mark: AiMark, res: GemmaResult<{ fields: ReadFields }>): Promise<"ok" | GemmaErrorCode> {
+async function compareOutcome(d: Draft, biz: string, reader: AutoReader, mark: AiMark, res: GemmaResult<{ fields: ReadFields }>, ms: number): Promise<"ok" | GemmaErrorCode> {
   let record: Reading;
-  if (res.ok) record = { fields: res.data.fields };
+  if (res.ok) record = { fields: res.data.fields, ms }; // time from asking to answer, for the speed column
   else if (res.error === "not_configured") record = { skipped: "not_configured" }; // no key for this reader: left out of scores
   else {
     const step = stepAfterError(mark, res.error, busyTries.get(d.id) ?? 0);
@@ -194,7 +195,7 @@ async function compareOutcome(d: Draft, biz: string, reader: AutoReader, mark: A
       emit({ id: d.id, status: "queued" });
       return "ok";
     }
-    record = { failed: res.error };
+    record = { failed: res.error, ms };
   }
   busyTries.delete(d.id);
   let readings: Readings = {};

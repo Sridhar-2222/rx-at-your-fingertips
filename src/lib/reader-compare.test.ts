@@ -22,7 +22,7 @@ test("a reader that is not set up is left out of the scores, not counted as wron
   const s = scoreReaders([{ details: { product_name: "Pan 40", readings: { openai: { skipped: "not_configured" }, gvision: { fields: { product_name: "Pan 40" } } } } }]);
   expect(s.openai.products).toBe(0);
   expect(s.openai.skipped).toBe(1);
-  expect(s.gvision).toEqual({ products: 1, failed: 0, right: 1, total: 1, skipped: 0 });
+  expect(s.gvision).toEqual({ products: 1, failed: 0, right: 1, total: 1, skipped: 0, ms: 0, timed: 0 });
 });
 
 test("only details every reader agreed on are filled; disagreements stay empty", () => {
@@ -48,9 +48,9 @@ test("each reader is scored against what the chemist confirmed", () => {
     } } },
     { details: { product_name: "Not compared" } },
   ]);
-  expect(scores.claude).toEqual({ products: 2, failed: 0, right: 7, total: 7, skipped: 0 });
-  expect(scores.gemma).toEqual({ products: 2, failed: 1, right: 3, total: 7, skipped: 0 });
-  expect(scores.meta_ai).toEqual({ products: 1, failed: 0, right: 2, total: 4, skipped: 0 });
+  expect(scores.claude).toEqual({ products: 2, failed: 0, right: 7, total: 7, skipped: 0, ms: 0, timed: 0 });
+  expect(scores.gemma).toEqual({ products: 2, failed: 1, right: 3, total: 7, skipped: 0, ms: 0, timed: 0 });
+  expect(scores.meta_ai).toEqual({ products: 1, failed: 0, right: 2, total: 4, skipped: 0, ms: 0, timed: 0 });
   expect(percent(scores.gemma)).toBe(43);
 });
 
@@ -59,4 +59,17 @@ test("every comparison text has Telugu", () => {
     if (k === "names") for (const x of Object.values(v as Record<string, { te: string }>)) expect(x.te.length).toBeGreaterThan(0);
     else expect((v as { te: string }).te.length).toBeGreaterThan(0);
   }
+});
+
+test("speed: average seconds per product and products per minute allow for parallel reads and pauses", async () => {
+  const { perMinute, secondsEach } = await import("./reader-compare");
+  const s = scoreReaders([
+    { details: { product_name: "A", readings: { claude: { fields: { product_name: "A" }, ms: 2000 }, gemma: { fields: { product_name: "A" }, ms: 9000 } } } },
+    { details: { product_name: "B", readings: { claude: { fields: { product_name: "B" }, ms: 4000 }, gemma: { failed: "timeout", ms: 11000 }, meta_ai: { fields: { product_name: "B" } } } } },
+  ]);
+  expect(secondsEach(s.claude)).toBe(3);
+  expect(secondsEach(s.gemma)).toBe(10);
+  expect(secondsEach(s.meta_ai)).toBeNull();
+  expect(perMinute(s.claude, 3, 300)).toBe(55); // 3 at once, 3.3 s each round
+  expect(perMinute(s.gemma, 1, 4000)).toBe(4); // one at a time, 14 s each
 });

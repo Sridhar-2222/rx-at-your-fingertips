@@ -13,7 +13,7 @@ export type CompareReader = AutoReader | "meta_ai";
 export const AUTO_READERS: AutoReader[] = ["claude", "gemma", "openai", "gvision", "phone_ocr"];
 export const COMPARE_READERS: CompareReader[] = [...AUTO_READERS, "meta_ai"];
 /** skipped = that reader is not set up (no key): left out of the scores instead of counted as wrong. */
-export type Reading = { fields: ReadFields } | { failed: string } | { skipped: string };
+export type Reading = ({ fields: ReadFields } | { failed: string } | { skipped: string }) & { ms?: number };
 export type Readings = Partial<Record<CompareReader, Reading>>;
 
 /** The fields scored: name (with strength), batch, expiry month, MRP. Quantity is never on a label. */
@@ -68,8 +68,8 @@ export function agreedFields(readings: Readings): ReadFields {
   return out;
 }
 
-export type Score = { products: number; failed: number; right: number; total: number; skipped: number };
-const empty = (): Score => ({ products: 0, failed: 0, right: 0, total: 0, skipped: 0 });
+export type Score = { products: number; failed: number; right: number; total: number; skipped: number; ms: number; timed: number };
+const empty = (): Score => ({ products: 0, failed: 0, right: 0, total: 0, skipped: 0, ms: 0, timed: 0 });
 
 /**
  * Scores confirmed compare products. Truth is what the chemist confirmed; a field the chemist left empty is not
@@ -93,6 +93,7 @@ export function scoreReaders(products: { details: Record<string, unknown> }[]): 
       const s = out[r];
       s.products++;
       s.total += fields.length;
+      if (typeof reading.ms === "number" && reading.ms >= 0) { s.ms += reading.ms; s.timed++; }
       if (!ok(reading)) { s.failed++; continue; }
       const got = normal(reading.fields);
       for (const k of fields) if (got[k] === truth[k]) s.right++;
@@ -102,6 +103,14 @@ export function scoreReaders(products: { details: Record<string, unknown> }[]): 
 }
 
 export const percent = (s: Score) => (s.total ? Math.round((100 * s.right) / s.total) : 0);
+/** Average seconds one product took to read (null when not timed, e.g. Meta AI by hand). */
+export const secondsEach = (s: Score) => (s.timed ? Math.round(s.ms / s.timed / 100) / 10 : null);
+/** Products per minute when reading back to back, allowing for how many it reads at once and its pause. */
+export function perMinute(s: Score, lanes: number, pauseMs: number): number | null {
+  const each = secondsEach(s);
+  if (each === null) return null;
+  return Math.round((60 / (each + pauseMs / 1000)) * lanes);
+}
 
 export const compareUi = {
   choice: p(
@@ -128,4 +137,7 @@ export const compareUi = {
     gvision: p("Google Vision OCR", "Google Vision OCR"), phone_ocr: p("Phone OCR (free)", "ఫోన్ OCR (ఉచితం)"), meta_ai: p("Meta AI app", "Meta AI యాప్"),
   } as Record<CompareReader, { en: string; te: string }>,
   notSetUp: p("not set up", "సిద్ధం కాలేదు"),
+  secEach: p("s per product", "సె. ఒక్కో ఉత్పత్తికి"),
+  perMin: p("per minute", "నిమిషానికి"),
+  byHand: p("by hand", "చేతితో"),
 };
