@@ -1,4 +1,4 @@
--- Rollback for 20261107120000_claude_read_quota (removes the per-shop Claude share; the app then pauses Claude
+-- Rollback for 20261107114707_claude_read_quota (removes the per-shop Claude share; the app then pauses Claude
 -- reading as "not set up" because claim_claude_read is missing). Drops only the objects that migration created.
 drop function if exists public.set_claude_read_limit(uuid, integer);
 drop function if exists public.list_claude_read_shares();

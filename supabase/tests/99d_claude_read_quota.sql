@@ -1,4 +1,4 @@
--- Per-shop Claude reading share (20261107120000). Synthetic data only.
+-- Per-shop Claude reading share (20261107114707). Synthetic data only.
 -- S1 = staff of shop A, O2 = owner of shop B, PO = platform owner.
 insert into auth.users(id, email) values
   ('00000000-0000-0000-0000-0000000009c1', 'cq-staff@example.test'),
