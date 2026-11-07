@@ -1,0 +1,298 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { Camera, ImagePlus, Mic, Trash2 } from "lucide-react";
+import { SiteShell } from "@/components/site-shell";
+import { Button } from "@/components/ui/button";
+import { Loading, LoadFailed } from "@/components/net-status";
+import { BackHome, NotMember } from "@/components/task-nav";
+import { useMyShops, ShopPicker } from "@/hooks/use-my-shops";
+import { useSession } from "@/hooks/use-session";
+import { useLang } from "@/lib/i18n";
+import { supabase } from "@/integrations/supabase/client";
+import { compressImage, PHOTO } from "@/lib/image-compress";
+import { uploadExtension } from "@/lib/document-upload";
+import { blankDetails, isAlreadyUploaded, type CapturePhoto } from "@/lib/chemist-capture";
+import { captureKey, clearDraftLocal, loadDraft, saveDraftLocal, type StoredPhoto } from "@/lib/capture-store";
+import { batchUi as u, canAddPhoto, consentFromText, photoCount, readyGroups, sidesFor, type BatchGroup } from "@/lib/photo-batch";
+
+export const Route = createFileRoute("/_authenticated/photo-batch")({ component: PhotoBatchPage });
+
+type Recognition = {
+  lang: string; interimResults: boolean; maxAlternatives: number;
+  onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
+  onerror: (() => void) | null; onend: (() => void) | null;
+  start: () => void; stop: () => void;
+};
+function getRecognition(): (new () => Recognition) | null {
+  if (typeof window === "undefined") return null;
+  const w = window as unknown as { SpeechRecognition?: new () => Recognition; webkitSpeechRecognition?: new () => Recognition };
+  return w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null;
+}
+
+type Saved = { groups: BatchGroup[]; done: string[] };
+
+function PhotoBatchPage() {
+  const { t } = useLang();
+  const shops = useMyShops();
+  const { session, ready } = useSession();
+  const [picked, setPicked] = useState<string | null>(null);
+  const list = (shops.data ?? []).filter((s) => s.businesses?.kind === "chemist");
+  const biz = picked ?? list[0]?.business_id;
+  const user = session?.user.id;
+  return (
+    <SiteShell>
+      <main className="mx-auto max-w-3xl space-y-5 px-4 py-6">
+        <BackHome />
+        <h1 className="text-3xl font-bold text-primary">{t(u.title)}</h1>
+        <p className="text-muted-foreground">{t(u.intro)}</p>
+        {!ready || shops.isLoading ? <Loading /> : shops.error ? <LoadFailed onRetry={() => void shops.refetch()} /> : !biz || !user ? (
+          <NotMember message={u.noShop} />
+        ) : (
+          <>
+            <ShopPicker list={list} value={biz} onChange={setPicked} />
+            <Batch key={`${user}:${biz}`} biz={biz} user={user} />
+          </>
+        )}
+      </main>
+    </SiteShell>
+  );
+}
+
+function Batch({ biz, user }: { biz: string; user: string }) {
+  const { t, lang } = useLang();
+  const storeKey = captureKey(biz, "product-batch", user);
+  const [groups, setGroups] = useState<BatchGroup[]>([{ id: crypto.randomUUID(), photoIds: [] }]);
+  const [files, setFiles] = useState<Map<string, File>>(new Map());
+  const [done, setDone] = useState<string[]>([]);
+  const [loaded, setLoaded] = useState(false);
+  const [note, setNote] = useState<{ en: string; te: string } | null>(null);
+  const [reply, setReply] = useState("");
+  const [heard, setHeard] = useState("");
+  const [listening, setListening] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [progress, setProgress] = useState("");
+  const [finished, setFinished] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const rec = useRef<Recognition | null>(null);
+
+  // Restore an unsent batch kept on this phone.
+  useEffect(() => {
+    let active = true;
+    void loadDraft<Saved>(storeKey).then((v) => {
+      if (!active) return;
+      if (v && v.local.length) {
+        setGroups(v.details.groups.length ? v.details.groups : [{ id: crypto.randomUUID(), photoIds: [] }]);
+        setDone(v.details.done ?? []);
+        setFiles(new Map(v.local.map((p) => [p.id, p.file])));
+        setNote(u.restored);
+      }
+      setLoaded(true);
+    });
+    return () => { active = false; };
+  }, [storeKey]);
+
+  // Keep the batch on the phone after every change, so a closed browser loses nothing.
+  useEffect(() => {
+    if (!loaded || finished) return;
+    const local: StoredPhoto[] = groups.flatMap((g) => g.photoIds.flatMap((id) => {
+      const file = files.get(id);
+      return file ? [{ id, side: g.id, file }] : [];
+    }));
+    void saveDraftLocal<Saved>(storeKey, { id: storeKey, details: { groups, done }, local, pickingAt: null });
+  }, [loaded, finished, groups, files, done, storeKey]);
+
+  useEffect(() => () => { const r = rec.current; if (r) { r.onresult = null; r.onerror = null; r.onend = null; r.stop(); } }, []);
+
+  const total = photoCount(groups);
+  const products = readyGroups(groups).length;
+  const check = canAddPhoto(groups);
+
+  const groupsRef = useRef(groups);
+  useEffect(() => { groupsRef.current = groups; }, [groups]);
+
+  async function addFiles(list: FileList | null) {
+    if (!list?.length) return;
+    setNote(null);
+    for (const raw of Array.from(list)) {
+      if (canAddPhoto(groupsRef.current) !== "ok") break;
+      const file = await compressImage(raw, PHOTO);
+      const id = crypto.randomUUID();
+      setFiles((m) => new Map(m).set(id, file));
+      setGroups((gs) => {
+        const next = gs.map((g, i) => (i === gs.length - 1 ? { ...g, photoIds: [...g.photoIds, id] } : g));
+        groupsRef.current = next;
+        return next;
+      });
+    }
+  }
+
+  function nextProduct() {
+    setGroups((gs) => (gs[gs.length - 1]?.photoIds.length ? [...gs, { id: crypto.randomUUID(), photoIds: [] }] : gs));
+  }
+  function removePhoto(groupId: string, photoId: string) {
+    setGroups((gs) => gs.map((g) => (g.id === groupId ? { ...g, photoIds: g.photoIds.filter((x) => x !== photoId) } : g)));
+    setFiles((m) => { const n = new Map(m); n.delete(photoId); return n; });
+  }
+
+  function decide(text: string) {
+    const c = consentFromText(text);
+    if (c === "yes") void upload();
+    else setNote(c === "no" ? u.waiting : u.unclear);
+  }
+  function submit(e: FormEvent) { e.preventDefault(); decide(reply); }
+  function listen() {
+    const R = getRecognition();
+    if (!R) { setNote(u.noVoice); return; }
+    const r = new R();
+    rec.current = r;
+    r.lang = lang === "te" ? "te-IN" : "en-IN";
+    r.interimResults = false;
+    r.maxAlternatives = 1;
+    r.onresult = (e) => {
+      const said = e.results[0]?.[0]?.transcript ?? "";
+      setHeard(said);
+      setReply(said);
+      decide(said);
+    };
+    r.onerror = () => setNote(u.noVoice);
+    r.onend = () => setListening(false);
+    setListening(true);
+    setNote(null);
+    setHeard("");
+    try { r.start(); } catch { setListening(false); setNote(u.noVoice); }
+  }
+
+  async function uploadOnce(path: string, file: File) {
+    const bucket = supabase.storage.from("chemist-captures");
+    const up = await bucket.upload(path, file, { upsert: false, contentType: file.type });
+    if (!up.error || isAlreadyUploaded(up.error as { message?: string; error?: string; statusCode?: string })) return;
+    throw up.error;
+  }
+
+  // One consent uploads every product. Each product is its own draft, so a retry skips finished ones.
+  async function upload() {
+    if (busy) return;
+    setBusy(true); setFailed(false); setNote(null);
+    const todo = readyGroups(groups).filter((g) => !done.includes(g.id));
+    let n = 0;
+    try {
+      for (const g of todo) {
+        setProgress(`${++n}/${todo.length}`);
+        const details = { ...blankDetails(), back_not_applicable: g.photoIds.length < 2 };
+        const save = async (photos: CapturePhoto[]) => {
+          const { error } = await supabase.rpc("save_chemist_capture", { p_id: g.id, p_business: biz, p_operation: "product", p_photos: photos as never, p_details: JSON.parse(JSON.stringify(details)) });
+          if (error) throw error;
+        };
+        await save([]);
+        const sides = sidesFor(g.photoIds.length);
+        const photos: CapturePhoto[] = [];
+        for (const [i, pid] of g.photoIds.entries()) {
+          const file = files.get(pid);
+          if (!file) continue;
+          const path = `${biz}/${g.id}/${pid}.${uploadExtension(file.type)}`;
+          await uploadOnce(path, file);
+          photos.push({ path, name: file.name, type: file.type, side: sides[i]!, size: file.size });
+        }
+        await save(photos);
+        setDone((d) => [...d, g.id]);
+      }
+      await clearDraftLocal(storeKey);
+      setFinished(true);
+      setGroups([{ id: crypto.randomUUID(), photoIds: [] }]);
+      setFiles(new Map());
+      setDone([]);
+      setReply("");
+    } catch {
+      setFailed(true);
+    } finally {
+      setBusy(false);
+      setProgress("");
+    }
+  }
+
+  const thumbs = useMemo(() => new Map([...files].map(([id, f]) => [id, URL.createObjectURL(f)])), [files]);
+  useEffect(() => () => { for (const url of thumbs.values()) URL.revokeObjectURL(url); }, [thumbs]);
+
+  if (!loaded) return <Loading />;
+  if (finished) {
+    return (
+      <div role="status" className="space-y-3 rounded-lg border-2 border-primary bg-primary/5 p-4">
+        <p className="font-semibold">{t(u.done)}</p>
+        <Button asChild className="min-h-12 w-full"><Link to="/shop-stock">{t(u.openList)}</Link></Button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-5">
+      {note && <p role="status" className="rounded-lg border-2 border-accent bg-accent/15 p-3 font-semibold">{t(note)}</p>}
+      <p className="text-lg font-bold">{products} {t(u.product)} · {total} {t(u.photosOf)} {t(u.ready)}</p>
+
+      <ol className="space-y-4">
+        {groups.map((g, gi) => (
+          <li key={g.id} className="space-y-2 rounded-lg border-2 border-input p-3">
+            <p className="font-bold">{t(u.product)} {gi + 1}{done.includes(g.id) ? " ✓" : ""}</p>
+            <div className="grid grid-cols-3 gap-2">
+              {g.photoIds.map((pid, pi) => (
+                <div key={pid} className="relative">
+                  <img src={thumbs.get(pid)} alt={`${t(u.product)} ${gi + 1} · ${pi + 1}`} className="h-24 w-full rounded border object-cover" />
+                  {!busy && !done.includes(g.id) && (
+                    <button type="button" aria-label={t(u.remove)} onClick={() => removePhoto(g.id, pid)} className="absolute right-1 top-1 rounded-full bg-background/90 p-1">
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  )}
+                </div>
+              ))}
+            </div>
+          </li>
+        ))}
+      </ol>
+
+      {check === "product_full" && <p role="alert" className="font-semibold text-destructive">{t(u.productFull)}</p>}
+      {check === "batch_full" && <p role="alert" className="font-semibold text-destructive">{t(u.batchFull)}</p>}
+
+      <div className="grid grid-cols-2 gap-2">
+        <label className={`flex min-h-14 cursor-pointer items-center justify-center gap-2 rounded-lg bg-primary px-3 text-lg font-semibold text-primary-foreground ${busy || check !== "ok" ? "pointer-events-none opacity-50" : ""}`}>
+          <Camera /> {t(u.takePhoto)}
+          <input type="file" accept="image/*" capture="environment" className="sr-only" disabled={busy || check !== "ok"} onChange={(e) => { void addFiles(e.target.files); e.target.value = ""; }} />
+        </label>
+        <label className={`flex min-h-14 cursor-pointer items-center justify-center gap-2 rounded-lg border-2 border-input px-3 font-semibold ${busy || check !== "ok" ? "pointer-events-none opacity-50" : ""}`}>
+          <ImagePlus /> {t(u.fromGallery)}
+          <input type="file" accept="image/*" multiple className="sr-only" disabled={busy || check !== "ok"} onChange={(e) => { void addFiles(e.target.files); e.target.value = ""; }} />
+        </label>
+      </div>
+      <Button variant="outline" className="min-h-12 w-full text-lg" disabled={busy || !groups[groups.length - 1]?.photoIds.length} onClick={nextProduct}>
+        {t(u.nextProduct)} →
+      </Button>
+
+      {total > 0 && (
+        <section className="space-y-3 rounded-lg border-2 border-primary p-4">
+          <h2 className="text-xl font-bold">{t(u.consentTitle)} ({products} · {total})</h2>
+          <p className="text-sm">{t(u.consentHelp)}</p>
+          <form onSubmit={submit} className="flex gap-2">
+            <input
+              className="min-h-12 w-full min-w-0 rounded-lg border-2 border-input bg-background px-3"
+              value={reply}
+              placeholder={t(u.replyPlaceholder)}
+              disabled={busy}
+              onChange={(e) => setReply(e.target.value)}
+              aria-label={t(u.consentTitle)}
+            />
+            <Button type="submit" className="min-h-12" disabled={busy || !reply.trim()}>{t(u.send)}</Button>
+          </form>
+          <Button type="button" variant="outline" className="min-h-12 w-full" disabled={busy || listening} onClick={listen}>
+            <Mic /> {listening ? t(u.listening) : t(u.speak)}
+          </Button>
+          {heard && <p className="text-sm">{t(u.heard)}: “{heard}”</p>}
+          {busy && <p role="status" className="font-semibold">{t(u.uploading)} {progress}</p>}
+          {failed && (
+            <div role="alert" className="space-y-2">
+              <p className="font-semibold text-destructive">{t(u.failed)}</p>
+              <Button className="min-h-12 w-full" onClick={() => void upload()}>{t(u.retry)}</Button>
+            </div>
+          )}
+        </section>
+      )}
+    </div>
+  );
+}

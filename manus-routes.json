@@ -50,6 +50,12 @@
       "source": "src/routes/_authenticated/photo-review.tsx"
     },
     {
+      "path": "/photo-batch",
+      "kind": "authenticated",
+      "dynamic": false,
+      "source": "src/routes/_authenticated/photo-batch.tsx"
+    },
+    {
       "path": "/my-health",
       "kind": "authenticated",
       "dynamic": false,
