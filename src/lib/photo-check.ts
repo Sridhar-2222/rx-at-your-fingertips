@@ -10,7 +10,7 @@ import type { GemmaErrorCode } from "./gemma-core";
 const p = (en: string, te: string) => ({ en, te });
 
 export type AiStatus = "queued" | "reading" | "done" | "failed" | "none";
-export type AiMark = { status: "queued" | "done" | "failed"; consent_at?: string; at?: string; error?: string };
+export type AiMark = { status: "queued" | "done" | "failed"; consent_at?: string; at?: string; error?: string; attempts?: number };
 
 /** The reader state recorded on a draft's details. Drafts without a choice are "none" (never sent). */
 export function aiStatusOf(details: Record<string, unknown> | null | undefined): AiStatus {
@@ -43,6 +43,26 @@ export const RETRY_WAIT_MS = [15_000, 30_000, 60_000] as const;
 /** A short pause between products keeps the free tier's per-minute limit happy. */
 export const BETWEEN_READS_MS = 4_000;
 
+/** A label the reader could not use is tried again quietly, up to this many times in all (across visits). */
+export const MAX_AUTO_ATTEMPTS = 3;
+/** Wait before the next quiet try within the same visit: 1 minute, then 2. */
+export const QUIET_RETRY_MS = 60_000;
+
+/** On opening the page, a label that failed fewer than MAX_AUTO_ATTEMPTS times goes back in the queue by itself. */
+export function retryQuietly(mark: AiMark | undefined): boolean {
+  if (!mark || mark.status !== "failed") return false;
+  if (mark.error && planForError(mark.error as GemmaErrorCode) === "stop_all") return false;
+  return (mark.attempts ?? 1) < MAX_AUTO_ATTEMPTS;
+}
+
+export type Section = "ready" | "reading" | "aside";
+/** Ready: read by AI or already typed in. Reading: in the queue. Aside: could not be read; waits quietly for typing. */
+export function sectionOf(status: AiStatus, d: Partial<RowFields>): Section {
+  if (status === "queued" || status === "reading") return d.product_name?.trim() ? "ready" : "reading";
+  if (status === "done" || d.product_name?.trim()) return "ready";
+  return "aside";
+}
+
 export type RowFields = { product_name: string; strength: string; batch: string; expiry_date: string; mrp: string; quantity: string };
 export const TABLE_FIELDS: (keyof RowFields)[] = ["product_name", "strength", "batch", "expiry_date", "mrp", "quantity"];
 
@@ -53,6 +73,11 @@ export function missingToConfirm(d: Partial<RowFields>): (keyof RowFields)[] {
   const q = d.quantity?.trim() ?? "";
   if (q === "" || !Number.isFinite(Number(q)) || Number(q) < 0 || Number(q) > 1_000_000) out.push("quantity");
   return out;
+}
+
+/** Confirm is offered only when the row is complete; no error message is ever needed. */
+export function canConfirm(d: Partial<RowFields>): boolean {
+  return missingToConfirm(d).length === 0;
 }
 
 export const checkUi = {
@@ -91,6 +116,14 @@ export const checkUi = {
   retrying: p("Reader busy; trying again shortly…", "రీడర్ బిజీగా ఉంది; కాసేపట్లో మళ్లీ ప్రయత్నిస్తోంది…"),
   openPhoto: p("Open photo", "ఫోటో తెరవండి"),
   edit: p("✎ Edit details", "✎ వివరాలు సరిచేయండి"),
+  readyTitle: p("Ready to check", "తనిఖీకి సిద్ధం"),
+  readingTitle: p("Being read by AI", "AI చదువుతోంది"),
+  readingHint: p("These fill in by themselves while this page is open. Nothing to do.", "ఈ పేజీ తెరిచి ఉన్నంత వరకు ఇవి వాటంతట అవే నిండుతాయి. మీరు ఏమీ చేయనవసరం లేదు."),
+  asideTitle: p("Kept aside: could not be read", "పక్కన ఉంచినవి: చదవలేకపోయింది"),
+  asideHint: p("Type these when you have time, or try AI again. They wait here; nothing is lost.", "సమయం ఉన్నప్పుడు టైప్ చేయండి, లేదా AIతో మళ్లీ ప్రయత్నించండి. ఇవి ఇక్కడే ఉంటాయి; ఏదీ పోదు."),
+  tryAgain: p("Try AI again", "AIతో మళ్లీ ప్రయత్నించండి"),
+  confirmHint: p("Add product name and quantity to confirm", "నిర్ధారించడానికి ఉత్పత్తి పేరు, పరిమాణం జోడించండి"),
+  paused: p("AI reading is paused", "AI చదవడం ఆగింది"),
   hideEdit: p("Hide edit boxes", "సవరణ పెట్టెలు దాచండి"),
   readWithAi: p("Also read the labels with AI (free). Only product label photos are sent to Google's Gemma reader.", "లేబుళ్లను AIతో కూడా చదవండి (ఉచితం). ఉత్పత్తి లేబుల్ ఫోటోలు మాత్రమే Google Gemma రీడర్‌కు వెళ్తాయి."),
   goCheck: p("Check & confirm details", "వివరాలు తనిఖీ చేసి నిర్ధారించండి"),

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { aiStatusOf, checkUi, missingToConfirm, planForError, queuedMark, readPaths, TABLE_FIELDS } from "./photo-check";
+import { aiStatusOf, canConfirm, checkUi, MAX_AUTO_ATTEMPTS, retryQuietly, sectionOf, missingToConfirm, planForError, queuedMark, readPaths, TABLE_FIELDS } from "./photo-check";
 import { PRIVATE_PATHS } from "./auth-content";
 import { applyReading, blankDetails } from "./chemist-capture";
 
@@ -53,4 +53,28 @@ test("strength is not repeated when the name already carries it", () => {
   expect(r("Telma 40", "4 mg")).toBe("Telma 40 4 mg"); // a different number is still added
   expect(r("Calpol", "2.5 mg")).toBe("Calpol 2.5 mg");
   expect(r("Calpol 2.5", "2.5 mg")).toBe("Calpol 2.5");
+});
+
+describe("quiet handling of labels that could not be read", () => {
+  test("a failed label is retried quietly up to the limit, never after a quota or key stop", () => {
+    expect(retryQuietly({ status: "failed", error: "bad_response", attempts: 1 })).toBe(true);
+    expect(retryQuietly({ status: "failed", error: "bad_response" })).toBe(true);
+    expect(retryQuietly({ status: "failed", error: "bad_response", attempts: MAX_AUTO_ATTEMPTS })).toBe(false);
+    expect(retryQuietly({ status: "failed", error: "quota", attempts: 1 })).toBe(false);
+    expect(retryQuietly({ status: "done" })).toBe(false);
+    expect(retryQuietly(undefined)).toBe(false);
+  });
+  test("cards sort into ready, being read, and kept aside", () => {
+    expect(sectionOf("done", {})).toBe("ready");
+    expect(sectionOf("queued", {})).toBe("reading");
+    expect(sectionOf("reading", {})).toBe("reading");
+    expect(sectionOf("queued", { product_name: "Typed by staff" })).toBe("ready");
+    expect(sectionOf("failed", {})).toBe("aside");
+    expect(sectionOf("none", {})).toBe("aside");
+    expect(sectionOf("failed", { product_name: "Typed" })).toBe("ready");
+  });
+  test("confirm is offered only when complete", () => {
+    expect(canConfirm({ product_name: "Dolo 650", quantity: "10" })).toBe(true);
+    expect(canConfirm({ product_name: "Dolo 650", quantity: "" })).toBe(false);
+  });
 });

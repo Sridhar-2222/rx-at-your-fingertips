@@ -13,7 +13,7 @@ import { gemmaErrors, postGemma } from "@/lib/gemma-content";
 import type { GemmaErrorCode } from "@/lib/gemma-core";
 import { batchUi } from "@/lib/photo-batch";
 import {
-  aiStatusOf, BETWEEN_READS_MS, checkUi as u, missingToConfirm, planForError, queuedMark, readPaths, RETRY_WAIT_MS, TABLE_FIELDS,
+  aiStatusOf, BETWEEN_READS_MS, canConfirm, checkUi as u, MAX_AUTO_ATTEMPTS, QUIET_RETRY_MS, retryQuietly, sectionOf, missingToConfirm, planForError, queuedMark, readPaths, RETRY_WAIT_MS, TABLE_FIELDS,
   type AiMark, type AiStatus, type RowFields,
 } from "@/lib/photo-check";
 
@@ -80,7 +80,8 @@ function Table({ biz, user }: { biz: string; user: string }) {
     const next: Row[] = (data ?? [])
       .map((d) => ({ id: d.id, photos: (d.photos as unknown as CapturePhoto[]) ?? [], details: { ...blankDetails(), ...(d.details as object) } as Details }))
       .filter((d) => d.photos.length > 0)
-      .map((d) => ({ ...d, status: aiStatusOf(d.details as unknown as Record<string, unknown>), tries: 0, notBefore: 0, saving: false, error: "" }));
+      // Labels that could not be read are tried again quietly on each visit, up to MAX_AUTO_ATTEMPTS in all.
+      .map((d) => ({ ...d, status: retryQuietly(d.details.ai) ? ("queued" as AiStatus) : aiStatusOf(d.details as unknown as Record<string, unknown>), tries: 0, notBefore: 0, saving: false, error: "" }));
     setRows(next);
   }, [biz, user]);
   useEffect(() => { void load(); }, [load]);
@@ -112,13 +113,20 @@ function Table({ biz, user }: { biz: string; user: string }) {
     if (plan === "retry_later" && current.tries < RETRY_WAIT_MS.length) {
       const wait = RETRY_WAIT_MS[current.tries]!;
       patch(row.id, (r) => ({ ...r, status: "queued", tries: r.tries + 1, notBefore: Date.now() + wait }));
-      setNote(u.retrying);
       setTimeout(() => alive.current && setTick((n) => n + 1), wait + 100);
       return;
     }
-    const details: Details = { ...current.details, ai: { ...(current.details.ai ?? {}), status: "failed", at: new Date().toISOString(), error: res.error } };
-    patch(row.id, (r) => ({ ...r, details, status: "failed" }));
-    try { await saveDetails(current, details); } catch { /* shown as failed anyway */ }
+    // Could not use the answer: count the attempt and try again quietly later; after the limit, keep it aside.
+    const attempts = (current.details.ai?.attempts ?? 0) + 1;
+    const details: Details = { ...current.details, ai: { ...(current.details.ai ?? {}), status: "failed", at: new Date().toISOString(), error: res.error, attempts } };
+    if (attempts < MAX_AUTO_ATTEMPTS) {
+      const wait = QUIET_RETRY_MS * attempts;
+      patch(row.id, (r) => ({ ...r, details, status: "queued", tries: 0, notBefore: Date.now() + wait }));
+      setTimeout(() => alive.current && setTick((n) => n + 1), wait + 100);
+    } else {
+      patch(row.id, (r) => ({ ...r, details, status: "failed" }));
+    }
+    try { await saveDetails(current, details); } catch { /* the attempt count is saved next time */ }
   }
 
   useEffect(() => {
@@ -158,7 +166,7 @@ function Table({ biz, user }: { biz: string; user: string }) {
   async function confirm(id: string) {
     const row = rowsRef.current.find((r) => r.id === id);
     if (!row || row.saving) return;
-    if (missingToConfirm(row.details).length) { patch(id, (r) => ({ ...r, error: "missing" })); return; }
+    if (!canConfirm(row.details)) return;
     patch(id, (r) => ({ ...r, saving: true, error: "" }));
     const details: Details = { ...row.details, back_not_applicable: row.details.back_not_applicable || !row.photos.some((ph) => ph.side === "back") };
     const { error } = await supabase.rpc("confirm_chemist_capture", { p_id: id, p_details: JSON.parse(JSON.stringify(details)), p_verified: true });
@@ -179,111 +187,121 @@ function Table({ biz, user }: { biz: string; user: string }) {
     );
   }
 
-  const read = rows.filter((r) => r.status === "done").length;
-  const pending = rows.filter((r) => r.status === "queued" || r.status === "reading").length;
-  const unread = rows.filter((r) => r.status === "none" || r.status === "failed").map((r) => r.id);
+  const ready = rows.filter((r) => sectionOf(r.status, r.details) === "ready");
+  const reading = rows.filter((r) => sectionOf(r.status, r.details) === "reading");
+  const aside = rows.filter((r) => sectionOf(r.status, r.details) === "aside");
+
+  const card = (r: Row, editingDefault: boolean) => {
+    const detailFields = TABLE_FIELDS.filter((f) => f !== "quantity");
+    const filled = detailFields.some((f) => String(r.details[f] ?? "").trim());
+    const editing = open.has(r.id) || editingDefault;
+    const busyRow = r.saving || r.status === "reading";
+    const complete = canConfirm(r.details);
+    return (
+      <li key={r.id} className="space-y-3 rounded-lg border-2 border-input p-3">
+        <div className="flex items-start gap-3">
+          <Thumb path={r.photos.find((ph) => ph.side === "front")?.path ?? r.photos[0]!.path} label={String(r.details.product_name || "")} />
+          <div className="min-w-0 flex-1 space-y-1">
+            {filled ? (
+              <dl className="text-sm leading-snug">
+                <dt className="sr-only">{t(u.fields.product_name)}</dt>
+                <dd className="break-words text-base font-bold">{String(r.details.product_name || "—")}</dd>
+                {(["strength", "batch", "expiry_date", "mrp"] as const).map((f) => (
+                  <div key={f} className="flex gap-1">
+                    <dt className="text-muted-foreground">{t(u.fields[f])}:</dt>
+                    <dd className="min-w-0 break-words font-semibold">{f === "mrp" && r.details.mrp ? "₹" : ""}{f === "expiry_date" ? expiryShown(String(r.details[f] ?? "")) : String(r.details[f] || "—")}</dd>
+                  </div>
+                ))}
+              </dl>
+            ) : null}
+            {r.status === "done" && <p className="text-xs text-muted-foreground">{t(u.status.done)}</p>}
+            {(r.status === "failed" || r.status === "none") && (
+              <Button size="sm" variant="outline" onClick={() => void queue([r.id])}>{t(u.tryAgain)}</Button>
+            )}
+          </div>
+        </div>
+        {editing && (
+          <div className="grid grid-cols-2 gap-2 rounded-lg bg-muted/50 p-2">
+            {detailFields.map((f) => (
+              <label key={f} className={`block min-w-0 text-sm ${f === "product_name" ? "col-span-2" : ""}`}>
+                <span className="font-semibold">{t(u.fields[f])}</span>
+                <input
+                  className="min-h-11 w-full min-w-0 rounded-lg border-2 border-input bg-background px-2"
+                  type={f === "expiry_date" ? "date" : f === "mrp" ? "number" : "text"}
+                  inputMode={f === "mrp" ? "decimal" : undefined}
+                  value={String(r.details[f] ?? "")}
+                  disabled={busyRow}
+                  onChange={(e) => edit(r.id, f, e.target.value)}
+                  onBlur={() => void persist(r.id)}
+                />
+              </label>
+            ))}
+          </div>
+        )}
+        {!editingDefault && (
+          <button type="button" className="text-sm font-semibold text-primary underline" onClick={() => toggle(r.id)}>
+            {editing ? t(u.hideEdit) : t(u.edit)}
+          </button>
+        )}
+        {r.error === "save" && <p role="alert" className="text-sm font-semibold text-destructive">{t(u.saveFailed)}</p>}
+        <div className="flex items-end gap-2">
+          <label className="block w-28 shrink-0 text-sm">
+            <span className="font-semibold">{t(u.fields.quantity)}</span>
+            <input
+              className="min-h-12 w-full rounded-lg border-2 border-input bg-background px-2 text-lg"
+              type="number" inputMode="decimal" min="0"
+              value={String(r.details.quantity ?? "")}
+              disabled={busyRow}
+              onChange={(e) => edit(r.id, "quantity", e.target.value)}
+              onBlur={() => void persist(r.id)}
+            />
+          </label>
+          <Button className="min-h-12 flex-1" disabled={busyRow || !complete} onClick={() => void confirm(r.id)}>{t(u.confirm)}</Button>
+        </div>
+        {!complete && <p className="text-xs text-muted-foreground">{t(u.confirmHint)}</p>}
+      </li>
+    );
+  };
 
   return (
-    <div className="space-y-4">
-      <p className="text-lg font-bold">{rows.length} {t(u.waiting)} · {t(u.progress)}: {read}/{rows.length}</p>
-      {note && <p role="status" className="rounded-lg border-2 border-accent bg-accent/15 p-3 text-sm font-semibold">{t(note)}</p>}
-      {stopped && (
-        <div role="alert" className="space-y-2 rounded-lg border-2 border-destructive p-3">
-          <p className="font-semibold">{t(u.stopped)}: {t(gemmaErrors[stopped])}</p>
-        </div>
+    <div className="space-y-5">
+      <p className="text-lg font-bold">
+        {t(u.readyTitle)}: {ready.length} · {t(u.readingTitle)}: {reading.length}{aside.length ? ` · ${t(u.asideTitle).split(":")[0]}: ${aside.length}` : ""}
+      </p>
+      {note && <p role="status" className="rounded-lg border-2 border-primary bg-primary/5 p-3 text-sm font-semibold">{t(note)}</p>}
+      {stopped && <p role="status" className="rounded-lg bg-muted p-3 text-sm">{t(u.paused)}: {t(gemmaErrors[stopped])}</p>}
+
+      {reading.length > 0 && (
+        <section aria-label={t(u.readingTitle)} className="space-y-2 rounded-lg bg-muted/60 p-3">
+          <p className="font-semibold">{t(u.readingTitle)} ({reading.length})</p>
+          <p className="text-sm text-muted-foreground">{t(u.readingHint)}</p>
+          <div className="flex flex-wrap gap-2">
+            {reading.map((r) => <Thumb key={r.id} small path={r.photos.find((ph) => ph.side === "front")?.path ?? r.photos[0]!.path} label="" />)}
+          </div>
+        </section>
       )}
-      {unread.length > 0 && pending === 0 && (
-        <Button variant="outline" className="h-auto min-h-12 w-full whitespace-normal" onClick={() => void queue(unread)}>{t(u.readAll)} ({unread.length})</Button>
+
+      {ready.length > 0 && (
+        <section aria-label={t(u.readyTitle)} className="space-y-3">
+          <h2 className="text-xl font-bold">{t(u.readyTitle)} ({ready.length})</h2>
+          <ol className="space-y-3">{ready.map((r) => card(r, false))}</ol>
+        </section>
       )}
+
+      {aside.length > 0 && (
+        <details className="rounded-lg border-2 border-input p-3">
+          <summary className="min-h-11 cursor-pointer font-semibold">{t(u.asideTitle)} ({aside.length})</summary>
+          <p className="py-2 text-sm text-muted-foreground">{t(u.asideHint)}</p>
+          <ol className="space-y-3">{aside.map((r) => card(r, true))}</ol>
+        </details>
+      )}
+
       <p className="text-xs text-muted-foreground">{t(u.aiNote)}</p>
-      <ol className="space-y-3">
-        {rows.map((r, i) => {
-          const missing = r.error === "missing" ? missingToConfirm(r.details) : [];
-          const detailFields = TABLE_FIELDS.filter((f) => f !== "quantity");
-          const filled = detailFields.some((f) => String(r.details[f] ?? "").trim());
-          // Boxes stay hidden unless the person opens them, or there is nothing read to show.
-          const editing = open.has(r.id) || ((r.status === "failed" || r.status === "none") && !filled) || missing.some((f) => f !== "quantity");
-          const busyRow = r.saving || r.status === "reading";
-          return (
-            <li key={r.id} className="space-y-3 rounded-lg border-2 border-input p-3">
-              <div className="flex items-start gap-3">
-                <Thumb path={r.photos.find((ph) => ph.side === "front")?.path ?? r.photos[0]!.path} label={`${i + 1}`} />
-                <div className="min-w-0 flex-1 space-y-1">
-                  <p className="flex flex-wrap items-baseline gap-x-2">
-                    <span className="font-bold">#{i + 1}</span>
-                    <span role="status" className={`text-sm font-semibold ${r.status === "failed" ? "text-destructive" : r.status === "done" ? "text-primary" : "text-muted-foreground"}`}>
-                      {t(u.status[r.status])}
-                    </span>
-                  </p>
-                  {r.status === "queued" || r.status === "reading" ? (
-                    <div aria-hidden className="space-y-2 pt-1">
-                      {[80, 60, 70].map((w) => <div key={w} className="h-3 animate-pulse rounded bg-muted" style={{ width: `${w}%` }} />)}
-                    </div>
-                  ) : filled ? (
-                    <dl className="text-sm leading-snug">
-                      <dt className="sr-only">{t(u.fields.product_name)}</dt>
-                      <dd className="break-words text-base font-bold">{String(r.details.product_name || "—")}</dd>
-                      {(["strength", "batch", "expiry_date", "mrp"] as const).map((f) => (
-                        <div key={f} className="flex gap-1">
-                          <dt className="text-muted-foreground">{t(u.fields[f])}:</dt>
-                          <dd className="min-w-0 break-words font-semibold">{f === "mrp" && r.details.mrp ? "₹" : ""}{f === "expiry_date" ? expiryShown(String(r.details[f] ?? "")) : String(r.details[f] || "—")}</dd>
-                        </div>
-                      ))}
-                    </dl>
-                  ) : null}
-                  {(r.status === "none" || r.status === "failed") && (
-                    <Button size="sm" variant="outline" onClick={() => void queue([r.id])}>{t(u.readOne)}</Button>
-                  )}
-                </div>
-              </div>
-              {editing && (
-                <div className="grid grid-cols-2 gap-2 rounded-lg bg-muted/50 p-2">
-                  {detailFields.map((f) => (
-                    <label key={f} className={`block min-w-0 text-sm ${f === "product_name" ? "col-span-2" : ""}`}>
-                      <span className="font-semibold">{t(u.fields[f])}</span>
-                      <input
-                        className={`min-h-11 w-full min-w-0 rounded-lg border-2 bg-background px-2 ${missing.includes(f) ? "border-destructive" : "border-input"}`}
-                        type={f === "expiry_date" ? "date" : f === "mrp" ? "number" : "text"}
-                        inputMode={f === "mrp" ? "decimal" : undefined}
-                        value={String(r.details[f] ?? "")}
-                        disabled={busyRow}
-                        onChange={(e) => edit(r.id, f, e.target.value)}
-                        onBlur={() => void persist(r.id)}
-                      />
-                    </label>
-                  ))}
-                </div>
-              )}
-              {r.status !== "queued" && r.status !== "reading" && (
-                <button type="button" className="text-sm font-semibold text-primary underline" onClick={() => toggle(r.id)}>
-                  {editing ? t(u.hideEdit) : t(u.edit)}
-                </button>
-              )}
-              {missing.length > 0 && <p role="alert" className="text-sm font-semibold text-destructive">{t(u.needs)}: {missing.map((f) => t(u.fields[f])).join(", ")}</p>}
-              {r.error === "save" && <p role="alert" className="text-sm font-semibold text-destructive">{t(u.saveFailed)}</p>}
-              <div className="flex items-end gap-2">
-                <label className="block w-28 shrink-0 text-sm">
-                  <span className="font-semibold">{t(u.fields.quantity)}</span>
-                  <input
-                    className={`min-h-12 w-full rounded-lg border-2 bg-background px-2 text-lg ${missing.includes("quantity") ? "border-destructive" : "border-input"}`}
-                    type="number" inputMode="decimal" min="0"
-                    value={String(r.details.quantity ?? "")}
-                    disabled={busyRow}
-                    onChange={(e) => edit(r.id, "quantity", e.target.value)}
-                    onBlur={() => void persist(r.id)}
-                  />
-                </label>
-                <Button className="min-h-12 flex-1" disabled={busyRow} onClick={() => void confirm(r.id)}>{t(u.confirm)}</Button>
-              </div>
-            </li>
-          );
-        })}
-      </ol>
     </div>
   );
 }
 
-function Thumb({ path, label }: { path: string; label: string }) {
+function Thumb({ path, label, small = false }: { path: string; label: string; small?: boolean }) {
   const { t } = useLang();
   const [url, setUrl] = useState<string>();
   useEffect(() => {
@@ -293,7 +311,7 @@ function Thumb({ path, label }: { path: string; label: string }) {
   }, [path]);
   return url ? (
     <a href={url} target="_blank" rel="noreferrer" aria-label={`${t(u.openPhoto)} ${label}`} className="shrink-0">
-      <img src={url} alt="" loading="lazy" className="h-24 w-24 rounded border object-cover" />
+      <img src={url} alt="" loading="lazy" className={`${small ? "h-14 w-14" : "h-24 w-24"} rounded border object-cover`} />
     </a>
-  ) : <div className="h-24 w-24 shrink-0 rounded border bg-muted" />;
+  ) : <div className={`${small ? "h-14 w-14" : "h-24 w-24"} shrink-0 rounded border bg-muted`} />;
 }
