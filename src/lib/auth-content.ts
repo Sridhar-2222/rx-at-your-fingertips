@@ -153,14 +153,18 @@ export function roleText(role: string): L {
 export const PRIVATE_PATHS = ["/pharmacy", "/shop-stock", "/orders", "/welcome", "/shortages", "/stock-import", "/my-health", "/learn", "/stock-moves", "/doctors", "/my-shops", "/patient-orders", "/directory-admin", "/my-medicines", "/rx-reading", "/stock-review", "/purchase-invoice", "/sales-bill", "/stock-records", "/special-drugs", "/share-receive", "/business-analytics", "/announcements", "/stock-book", "/whatsapp-link", "/accounts", "/attendance", "/daily-summary", "/bulk-reminder", "/biz", "/photo-review", "/photo-batch", "/photo-check",
   "/biz/sales", "/biz/purchases", "/biz/salaries", "/biz/advances", "/biz/fixed", "/biz/maintenance", "/biz/variable", "/biz/misc", "/biz/attendance", "/biz/summary", "/biz/reminder", "/biz/monthly",
   // Reach benefit pages (src/lib/reach-home.ts); a test keeps this list in step with the area ids.
-  "/reach/doctor-patients", "/reach/hospital-patients", "/reach/hospital-departments", "/reach/hospital-accounts",
-  "/reach/distributor-chemists", "/reach/distributor-inventory",
-  "/reach/chemist-patient", "/reach/chemist-stockist", "/reach/chemist-shop-stock", "/reach/chemist-invoicing",
-  "/reach/chemist-purchase", "/reach/chemist-transactions", "/reach/chemist-documents", "/reach/chemist-reports",
-  "/reach/chemist-accounting",
-  "/reach/patient-documents", "/reach/patient-hospitals", "/reach/patient-chemists", "/reach/patient-personal",
-  "/reach/patient-support", "/reach/patient-education", "/reach/patient-records", "/reach/patient-services",
-  "/reach/patient-globe"] as const;
+  "/reach/doctor-profile", "/reach/doctor-announce", "/reach/doctor-videos", "/reach/doctor-referrals",
+  "/reach/doctor-patient-care", "/reach/doctor-documents",
+  "/reach/hospital-profile", "/reach/hospital-announce", "/reach/hospital-accounts", "/reach/hospital-videos",
+  "/reach/hospital-referrals", "/reach/hospital-patient-care", "/reach/hospital-departments",
+  "/reach/distributor-orders", "/reach/distributor-chemists", "/reach/distributor-dues", "/reach/distributor-stock",
+  "/reach/distributor-returns", "/reach/distributor-reports", "/reach/distributor-accounts", "/reach/distributor-learn",
+  "/reach/chemist-sell", "/reach/chemist-buy", "/reach/chemist-stock", "/reach/chemist-order",
+  "/reach/chemist-patients", "/reach/chemist-money", "/reach/chemist-reports", "/reach/chemist-staff",
+  "/reach/chemist-documents", "/reach/chemist-learn", "/help",
+  "/reach/patient-records", "/reach/patient-medicines", "/reach/patient-order", "/reach/patient-doctors",
+  "/reach/patient-hospitals", "/reach/patient-emergency", "/reach/patient-health", "/reach/patient-news",
+  "/my-records"] as const;
 export type PrivatePath = (typeof PRIVATE_PATHS)[number];
 /** Pilot access is available only when the public build switch explicitly opts in. */
 export function pilotDeviceAccessEnabled(value: unknown): boolean { return value === "enabled"; }

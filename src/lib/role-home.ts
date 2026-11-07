@@ -23,7 +23,8 @@ export type TaskPath =
   | "/patient-orders"
   | "/rx-reading"
   | "/my-shops"
-  | "/my-medicines";
+  | "/my-medicines"
+  | "/my-records";
 
 export type Task = { to: TaskPath; title: T; hint: T };
 
@@ -133,7 +134,7 @@ const T_ = {
     ),
   ),
   health: task(
-    "/my-health",
+    "/my-records",
     p("My medicines", "నా మందులు"),
     p(
       "Refill reminders and your prescription files",
