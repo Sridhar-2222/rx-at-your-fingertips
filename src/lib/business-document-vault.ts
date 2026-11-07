@@ -79,10 +79,12 @@ export async function saveBusinessDocument(document: BusinessDocument): Promise<
   const db = await openDb();
   try {
     await new Promise<void>((resolve, reject) => {
-      const request = db.transaction(STORE, "readwrite").objectStore(STORE).put(document);
-      request.onsuccess = () => resolve();
+      const tx = db.transaction(STORE, "readwrite");
+      const request = tx.objectStore(STORE).put(document);
       request.onerror = () => reject(request.error ?? new Error("local_save_failed"));
-      request.onabort = () => reject(new Error("local_save_failed"));
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error ?? new Error("local_save_failed"));
+      tx.onabort = () => reject(new Error("local_save_failed"));
     });
   } finally { db.close(); }
 }
