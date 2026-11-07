@@ -20,6 +20,8 @@ test("vault share needs chosen active shop and consent for that recipient and du
   expect(shareRequest({ recipient: "s1", shops, days: 1, consentFor: consentKey("s1", 1) })).toEqual({ business: "s1", days: 1 });
 });
 test("all five homes reach the personal vault", () => {
-  for (const k of ["chemist", "distributor", "hospital", "clinic", "patient"])
+  for (const k of ["chemist", "distributor", "hospital", "clinic"])
     expect(tasksFor(k).some((x) => x.to === "/my-health")).toBe(true);
+  // Patients' vault moved off their button home (/my-health) to /my-records on 8 Nov 2026.
+  expect(tasksFor("patient").some((x) => x.to === "/my-records")).toBe(true);
 });

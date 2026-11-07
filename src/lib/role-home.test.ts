@@ -27,7 +27,8 @@ test("each of the five roles gets its own task tiles", () => {
   expect(paths("distributor")).toEqual(["/orders", "/stock-import", "/my-health", "/learn"]);
   expect(paths("hospital")).toEqual(["/doctors", "/directory", "/my-health", "/learn"]);
   expect(paths("clinic")).toEqual(["/doctors", "/directory", "/my-health", "/learn"]);
-  expect(paths("patient")).toEqual(["/my-health", "/my-shops", "/my-medicines", "/doctors", "/directory", "/learn"]);
+  // Patients: /my-health is the button home (8 Nov 2026); records, vital check and refills are on /my-records.
+  expect(paths("patient")).toEqual(["/my-records", "/my-shops", "/my-medicines", "/doctors", "/directory", "/learn"]);
 });
 
 test("unknown or missing kinds show no tiles instead of guessing", () => {

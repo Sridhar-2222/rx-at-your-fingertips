@@ -35,21 +35,20 @@ test("each role gets its own Reach buttons, in the agreed number and order", () 
     "Learn",
   ]);
   expect(titles("patient")).toEqual([
-    "My Documents",
-    "Hospitals",
-    "Chemists",
-    "Personal Health",
-    "Health Support",
-    "Health Education",
-    "Health Records",
-    "Healthcare Services",
-    "Health Globe",
+    "My Records",
+    "Medicines",
+    "Order",
+    "Doctors",
+    "Hospitals & Labs",
+    "Emergency",
+    "Health Check",
+    "Health News",
   ]);
 });
 
 test("ten chemist buttons use 2 × 5; nine-button homes 3 × 3; doctor one full-width button", () => {
   expect(reachColumns(reachAreasFor("chemist").length)).toBe(2);
-  expect(reachColumns(reachAreasFor("patient").length)).toBe(3);
+  expect(reachColumns(reachAreasFor("patient").length)).toBe(2);
   expect(reachColumns(reachAreasFor("hospital").length)).toBe(3);
   expect(reachColumns(reachAreasFor("distributor").length)).toBe(2);
   expect(reachColumns(reachAreasFor("clinic").length)).toBe(1);
@@ -106,6 +105,8 @@ test("old chemist Reach links open their new button", () => {
   expect(reachArea("chemist-shop-stock")?.id).toBe("chemist-stock");
   expect(reachArea("chemist-accounting")?.id).toBe("chemist-money");
   expect(reachArea("chemist-documents")?.id).toBe("chemist-documents");
+  expect(reachArea("patient-globe")?.id).toBe("patient-news");
+  expect(reachArea("patient-documents")?.id).toBe("patient-records");
 });
 
 test("button pages show names only: explanations are kept for the Help page", () => {

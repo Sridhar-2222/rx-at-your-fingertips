@@ -23,7 +23,8 @@ export type ReachPath =
   | "/biz"
   | "/photo-batch"
   | "/photo-check"
-  | "/shop-poster";
+  | "/shop-poster"
+  | "/my-records";
 
 export type ReachIcon =
   | "users"
@@ -631,35 +632,89 @@ export const LEGACY_REACH: Record<string, string> = {
   "chemist-purchase": "chemist-buy",
   "chemist-transactions": "chemist-buy",
   "chemist-accounting": "chemist-money",
+  "patient-documents": "patient-records",
+  "patient-chemists": "patient-order",
+  "patient-personal": "patient-health",
+  "patient-support": "patient-emergency",
+  "patient-education": "patient-news",
+  "patient-services": "patient-doctors",
+  "patient-globe": "patient-news",
 };
 
-// ---------- Patient: NINE buttons (3 × 3) ----------
+// ---------- Patient: EIGHT buttons (owner plan 8 Nov 2026: one page, buttons only, 2 × 4) ----------
 const PATIENT: ReachArea[] = [
   {
-    id: "patient-documents",
+    id: "patient-records",
     kind: "patient",
-    icon: "file-text",
-    title: p("My Documents", "నా పత్రాలు"),
+    icon: "folder",
+    title: p("My Records", "నా రికార్డులు"),
     intro: p(
-      "Your private prescriptions and reports. Only you can see them.",
-      "మీ ప్రైవేట్ ప్రిస్క్రిప్షన్లు, రిపోర్టులు. మీరు మాత్రమే చూడగలరు.",
+      "Your prescriptions and reports, private to you.",
+      "మీ ప్రిస్క్రిప్షన్లు, రిపోర్టులు, మీకు మాత్రమే.",
     ),
     items: [
       go(
-        "/my-health",
-        p("My health vault", "నా ఆరోగ్య వాల్ట్"),
+        "/my-records",
+        p("Saved records", "సేవ్ చేసిన రికార్డులు"),
         p(
-          "Upload, view and share for a few days",
-          "అప్‌లోడ్ చేయండి, చూడండి, కొన్ని రోజులు పంచుకోండి",
+          "Photos and PDFs of prescriptions and reports",
+          "ప్రిస్క్రిప్షన్లు, రిపోర్టుల ఫోటోలు మరియు PDFలు",
         ),
       ),
       go(
         "/whatsapp-link",
-        p("Use on WhatsApp", "వాట్సాప్‌లో వాడండి"),
+        p("On WhatsApp", "వాట్సాప్‌లో"),
+        p("Send records and orders from WhatsApp", "వాట్సాప్ నుండి రికార్డులు, ఆర్డర్లు పంపండి"),
+      ),
+    ],
+  },
+  {
+    id: "patient-medicines",
+    kind: "patient",
+    icon: "pill",
+    title: p("Medicines", "మందులు"),
+    intro: p("What you take and when to refill.", "మీరు వాడే మందులు, ఎప్పుడు తెచ్చుకోవాలి."),
+    items: [
+      go(
+        "/my-medicines",
+        p("My medicines", "నా మందులు"),
+        p("Your medicine card", "మీ మందుల కార్డు"),
+      ),
+      go(
+        "/my-records",
+        p("Refill reminders", "రీఫిల్ గుర్తుచేతలు"),
+        p("Know before a medicine runs out", "మందు అయిపోకముందే తెలుసుకోండి"),
+      ),
+    ],
+  },
+  {
+    id: "patient-order",
+    kind: "patient",
+    icon: "shopping-cart",
+    title: p("Order", "ఆర్డర్"),
+    intro: p("Order medicines from your chemist.", "మీ కెమిస్ట్ నుండి మందులు ఆర్డర్ చేయండి."),
+    items: [
+      go(
+        "/my-shops",
+        p("My shops & orders", "నా షాపులు & ఆర్డర్లు"),
         p(
-          "Order and save prescriptions by WhatsApp message",
-          "వాట్సాప్ సందేశంతో ఆర్డర్, ప్రిస్క్రిప్షన్ సేవ్",
+          "Send an order to a shop you joined, or join one",
+          "మీరు చేరిన షాప్‌కు ఆర్డర్ పంపండి, లేదా షాప్‌లో చేరండి",
         ),
+      ),
+    ],
+  },
+  {
+    id: "patient-doctors",
+    kind: "patient",
+    icon: "stethoscope",
+    title: p("Doctors", "డాక్టర్లు"),
+    intro: p("Find a doctor near you.", "మీ దగ్గర డాక్టర్‌ను కనుగొనండి."),
+    items: [
+      go(
+        "/doctors",
+        p("Find a doctor", "డాక్టర్‌ను వెతకండి"),
+        p("Search by specialty or town", "స్పెషాలిటీ లేదా పట్టణం ద్వారా వెతకండి"),
       ),
     ],
   },
@@ -667,145 +722,66 @@ const PATIENT: ReachArea[] = [
     id: "patient-hospitals",
     kind: "patient",
     icon: "hospital",
-    title: p("Hospitals", "ఆసుపత్రులు"),
-    intro: p("Hospitals near you by town.", "పట్టణం వారీగా మీ దగ్గర ఆసుపత్రులు."),
+    title: p("Hospitals & Labs", "ఆసుపత్రులు & ల్యాబ్‌లు"),
+    intro: p("Hospitals, labs and blood banks.", "ఆసుపత్రులు, ల్యాబ్‌లు, బ్లడ్ బ్యాంకులు."),
     items: [
       go(
         "/directory",
-        p("Hospital list", "ఆసుపత్రుల జాబితా"),
-        p("Telangana hospitals by town", "పట్టణం వారీగా తెలంగాణ ఆసుపత్రులు"),
+        p("Hospitals & labs", "ఆసుపత్రులు & ల్యాబ్‌లు"),
+        p("By town and district", "పట్టణం, జిల్లా వారీగా"),
       ),
     ],
   },
   {
-    id: "patient-chemists",
-    kind: "patient",
-    icon: "store",
-    title: p("Chemists", "మెడికల్ షాపులు"),
-    intro: p(
-      "Join your chemist shop and send your medicine list.",
-      "మీ మెడికల్ షాప్‌లో చేరి మందుల జాబితా పంపండి.",
-    ),
-    items: [
-      go(
-        "/my-shops",
-        p("My chemist shops", "నా మెడికల్ షాపులు"),
-        p("Join a shop with its code, send your list", "షాప్ కోడ్‌తో చేరి జాబితా పంపండి"),
-      ),
-      go(
-        "/whatsapp-link",
-        p("Use on WhatsApp", "వాట్సాప్‌లో వాడండి"),
-        p(
-          "Order and save prescriptions by WhatsApp message",
-          "వాట్సాప్ సందేశంతో ఆర్డర్, ప్రిస్క్రిప్షన్ సేవ్",
-        ),
-      ),
-    ],
-  },
-  {
-    id: "patient-personal",
-    kind: "patient",
-    icon: "heart-pulse",
-    title: p("Personal Health", "వ్యక్తిగత ఆరోగ్యం"),
-    intro: p("Your readings, medicines and refills.", "మీ రీడింగ్‌లు, మందులు, రీఫిల్స్."),
-    items: [
-      go(
-        "/my-health",
-        p("Vital check & refills", "వైటల్ చెక్ & రీఫిల్స్"),
-        p("BP, sugar, sleep and refill reminders", "BP, షుగర్, నిద్ర, రీఫిల్ గుర్తుచేతలు"),
-      ),
-      go(
-        "/my-medicines",
-        p("My medicines card", "నా మందుల కార్డు"),
-        p("Show, print or share your medicines", "మీ మందులు చూపండి, ప్రింట్ చేయండి, పంచుకోండి"),
-      ),
-    ],
-  },
-  {
-    id: "patient-support",
+    id: "patient-emergency",
     kind: "patient",
     icon: "life-buoy",
-    title: p("Health Support", "ఆరోగ్య సహాయం"),
-    intro: p(
-      "Labs, ambulance, blood banks and emergency numbers.",
-      "ల్యాబ్‌లు, అంబులెన్స్, బ్లడ్ బ్యాంక్‌లు, అత్యవసర నంబర్లు.",
-    ),
+    title: p("Emergency", "అత్యవసరం"),
+    intro: p("Help numbers and emergency services.", "సహాయ నంబర్లు, అత్యవసర సేవలు."),
     items: [
       go(
         "/directory",
-        p("Labs & emergency", "ల్యాబ్‌లు & అత్యవసరం"),
-        p("Use the Labs and Emergency tabs", "ల్యాబ్‌లు, అత్యవసరం ట్యాబ్‌లు వాడండి"),
-      ),
-    ],
-  },
-  {
-    id: "patient-education",
-    kind: "patient",
-    icon: "graduation-cap",
-    title: p("Health Education", "ఆరోగ్య విద్య"),
-    intro: p("Short videos from verified publishers.", "ధృవీకరించిన ప్రచురణకర్తల చిన్న వీడియోలు."),
-    items: [
-      go(
-        "/learn",
-        p("Learning videos", "నేర్చుకునే వీడియోలు"),
-        p("Short clips in Telugu and English", "తెలుగు, ఇంగ్లీష్‌లో చిన్న వీడియోలు"),
-      ),
-    ],
-  },
-  {
-    id: "patient-records",
-    kind: "patient",
-    icon: "clipboard",
-    title: p("Health Records", "ఆరోగ్య రికార్డులు"),
-    intro: p("Your saved records and medicine history.", "మీ సేవ్ చేసిన రికార్డులు, మందుల చరిత్ర."),
-    items: [
-      go(
-        "/my-health",
-        p("Saved records", "సేవ్ చేసిన రికార్డులు"),
-        p("Prescriptions, reports and readings", "ప్రిస్క్రిప్షన్లు, రిపోర్టులు, రీడింగ్‌లు"),
-      ),
-      go(
-        "/my-medicines",
-        p("Medicine history", "మందుల చరిత్ర"),
-        p("Your current medicines list", "మీ ప్రస్తుత మందుల జాబితా"),
-      ),
-    ],
-  },
-  {
-    id: "patient-services",
-    kind: "patient",
-    icon: "stethoscope",
-    title: p("Healthcare Services", "వైద్య సేవలు"),
-    intro: p("Doctors and hospitals by specialty.", "స్పెషాలిటీ వారీగా డాక్టర్లు, ఆసుపత్రులు."),
-    items: [
-      go(
-        "/doctors",
-        p("Find a doctor", "డాక్టర్‌ను వెతకండి"),
+        p("Emergency numbers", "అత్యవసర నంబర్లు"),
         p(
-          "Doctors and hospitals by specialty and town",
-          "స్పెషాలిటీ, పట్టణం వారీగా డాక్టర్లు, ఆసుపత్రులు",
+          "Ambulance 108, police 100, fire 101 and nearby services",
+          "అంబులెన్స్ 108, పోలీస్ 100, ఫైర్ 101, దగ్గరలోని సేవలు",
         ),
       ),
     ],
   },
   {
-    id: "patient-globe",
+    id: "patient-health",
     kind: "patient",
-    icon: "globe",
-    title: p("Health Globe", "హెల్త్ గ్లోబ్"),
-    intro: p(
-      "Trusted health news and alerts from your area and beyond.",
-      "మీ ప్రాంతం, బయటి నుండి నమ్మదగిన ఆరోగ్య వార్తలు, హెచ్చరికలు.",
-    ),
+    icon: "heart-pulse",
+    title: p("Health Check", "ఆరోగ్య పరీక్ష"),
+    intro: p("Your BP, sugar and sleep.", "మీ BP, షుగర్, నిద్ర."),
+    items: [
+      go(
+        "/my-records",
+        p("Vital check", "వైటల్ చెక్"),
+        p("Record BP, sugar or a device photo", "BP, షుగర్ లేదా పరికరం ఫోటో నమోదు చేయండి"),
+      ),
+    ],
+  },
+  {
+    id: "patient-news",
+    kind: "patient",
+    icon: "megaphone",
+    title: p("Health News", "ఆరోగ్య వార్తలు"),
+    intro: p("Camps, alerts and short videos.", "క్యాంపులు, ప్రకటనలు, చిన్న వీడియోలు."),
     items: [
       go(
         "/announcements",
-        p("Health alerts near you", "మీ దగ్గర ఆరోగ్య హెచ్చరికలు"),
-        p("Camps, free OPD and seasonal alerts", "క్యాంపులు, ఉచిత OPD, సీజనల్ హెచ్చరికలు"),
+        p("Alerts near you", "మీ దగ్గర ప్రకటనలు"),
+        p(
+          "Free OPD, camps, vaccination and emergencies",
+          "ఉచిత OPD, క్యాంపులు, టీకాలు, అత్యవసరాలు",
+        ),
       ),
+      go("/learn", p("Videos", "వీడియోలు"), p("Short health videos", "చిన్న ఆరోగ్య వీడియోలు")),
       soon(
         p("World health updates", "ప్రపంచ ఆరోగ్య వార్తలు"),
-        p("Verified public-health updates", "ధృవీకరించిన ప్రజారోగ్య వార్తలు"),
+        p("Health news from around the world", "ప్రపంచవ్యాప్తంగా ఆరోగ్య వార్తలు"),
       ),
     ],
   },
@@ -858,6 +834,7 @@ export const reachUi = {
   unknownPage: p("This page does not exist.", "ఈ పేజీ లేదు."),
   personalVault: p("My personal vault", "నా వ్యక్తిగత వాల్ట్"),
   help: p("Help", "సహాయం"),
+  myRecords: p("My records", "నా రికార్డులు"),
   helpTitle: p("What each button does", "ప్రతి బటన్ ఏమి చేస్తుంది"),
   notBuiltNote: p(
     "Items marked “Not built yet” are planned; they do not save or send anything today.",

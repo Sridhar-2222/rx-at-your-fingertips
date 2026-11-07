@@ -158,9 +158,9 @@ export const PRIVATE_PATHS = ["/pharmacy", "/shop-stock", "/orders", "/welcome",
   "/reach/chemist-sell", "/reach/chemist-buy", "/reach/chemist-stock", "/reach/chemist-order",
   "/reach/chemist-patients", "/reach/chemist-money", "/reach/chemist-reports", "/reach/chemist-staff",
   "/reach/chemist-documents", "/reach/chemist-learn", "/help",
-  "/reach/patient-documents", "/reach/patient-hospitals", "/reach/patient-chemists", "/reach/patient-personal",
-  "/reach/patient-support", "/reach/patient-education", "/reach/patient-records", "/reach/patient-services",
-  "/reach/patient-globe"] as const;
+  "/reach/patient-records", "/reach/patient-medicines", "/reach/patient-order", "/reach/patient-doctors",
+  "/reach/patient-hospitals", "/reach/patient-emergency", "/reach/patient-health", "/reach/patient-news",
+  "/my-records"] as const;
 export type PrivatePath = (typeof PRIVATE_PATHS)[number];
 /** Pilot access is available only when the public build switch explicitly opts in. */
 export function pilotDeviceAccessEnabled(value: unknown): boolean { return value === "enabled"; }
