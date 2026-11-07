@@ -43,6 +43,11 @@ export const Route = createFileRoute("/api/claude-read")({
             if (total > MAX_TOTAL_BYTES) throw new GemmaError("bad_input");
             images.push({ mime: blob.type as "image/jpeg", data: toBase64(new Uint8Array(await blob.arrayBuffer())) });
           }
+          // Takes one read from this shop's monthly share (counted in the database, as the caller). Refused when used up.
+          const { data: allowed, error: claimError } = await supabase.rpc("claim_claude_read", { p_draft: draft.id });
+          // The counter not installed yet (app published before the database change): pause, do not misreport.
+          if (claimError) throw new GemmaError(claimError.code === "PGRST202" ? "not_configured" : "forbidden");
+          if (allowed !== true) throw new GemmaError("shop_limit");
           const fields = claudeFields(await callClaudeRead(images));
           return Response.json({ ok: true, kind: "product", fields }, { headers: { "cache-control": "no-store" } });
         } catch (e) {

@@ -3521,6 +3521,16 @@ export type Database = {
         Args: { p_accept: boolean; p_link: string }
         Returns: string
       }
+      claim_claude_read: { Args: { p_draft: string }; Returns: boolean }
+      list_claude_read_shares: {
+        Args: never
+        Returns: { business_id: string; monthly_limit: number; shop_name: string; used: number }[]
+      }
+      my_claude_read_share: {
+        Args: { p_business: string }
+        Returns: { monthly_limit: number; used: number }[]
+      }
+      set_claude_read_limit: { Args: { p_business: string; p_limit: number }; Returns: number }
       review_chemist_capture: {
         Args: { p_approve: boolean; p_id: string; p_note?: string }
         Returns: string

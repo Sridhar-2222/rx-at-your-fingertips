@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { ClaudeShares } from "@/components/claude-shares";
 import { SiteShell } from "@/components/site-shell";
 import { BackHome } from "@/components/task-nav";
 import { Button } from "@/components/ui/button";
@@ -48,6 +49,7 @@ function PhotoReviewPage() {
         ) : (
           <ul className="space-y-4">{list.data?.map((r) => <ReviewCard key={r.id} row={r} onDone={() => list.refetch()} />)}</ul>
         )}
+        <ClaudeShares />
       </main>
     </SiteShell>
   );

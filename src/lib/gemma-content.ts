@@ -31,6 +31,7 @@ export const gemmaErrors: Record<GemmaErrorCode, { en: string; te: string }> = {
   bad_response: p("Gemma's answer was not usable, so nothing was filled.", "Gemma జవాబు ఉపయోగపడలేదు, ఏమీ నింపలేదు."),
   timeout: p("Gemma took too long. Try again or type the details.", "Gemma చాలా సమయం తీసుకుంది. మళ్ళీ ప్రయత్నించండి లేదా టైప్ చేయండి."),
   unchecked_numbers: p("The explanation used numbers that are not in this report, so it was not shown. Use the report above, or try again.", "వివరణలో ఈ నివేదికలో లేని సంఖ్యలు ఉన్నాయి, అందుకే చూపలేదు. పై నివేదికనే వాడండి, లేదా మళ్ళీ ప్రయత్నించండి."),
+  shop_limit: p("This shop's monthly share of fast Claude reading is used up. Choose Gemma (free) or the Meta AI app for the rest.", "ఈ షాప్ నెలవారీ వేగవంతమైన Claude చదవడం వాటా అయిపోయింది. మిగతావాటికి Gemma (ఉచితం) లేదా Meta AI యాప్ ఎంచుకోండి."),
   provider_error: p("Gemma is not reachable now. Type the details.", "Gemma ఇప్పుడు అందుబాటులో లేదు. వివరాలు టైప్ చేయండి."),
 };
 

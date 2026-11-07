@@ -17,6 +17,7 @@ import { blankDetails, isAlreadyUploaded, type CapturePhoto } from "@/lib/chemis
 import { captureKey, clearDraftLocal, loadDraft, saveDraftLocal, type StoredPhoto } from "@/lib/capture-store";
 import { checkUi } from "@/lib/photo-check";
 import { compareUi } from "@/lib/reader-compare";
+import { shareLeft, shareUi } from "@/lib/claude-share";
 import { startReading } from "@/lib/label-reader";
 import { arrangeSelection, batchUi as u, canAddPhoto, inParallel, markFor, READER_CHOICE_KEY, readerChoiceFrom, UPLOAD_AT_ONCE, type ReaderChoice, consentFromText, inTakenOrder, MAX_PHOTOS_PER_PRODUCT, photoCount, readyGroups, sidesFor, type Arrange, type BatchGroup } from "@/lib/photo-batch";
 
@@ -103,6 +104,13 @@ function Batch({ biz, user }: { biz: string; user: string }) {
   const [reader, setReader] = useState<ReaderChoice>(() => { try { return readerChoiceFrom(localStorage.getItem(READER_CHOICE_KEY)); } catch { return "gemma"; } });
   function chooseReader(r: ReaderChoice) { setReader(r); try { localStorage.setItem(READER_CHOICE_KEY, r); } catch { /* storage blocked */ } }
   const aiRead = reader !== "off";
+  // This shop's Claude share for the month (none shown when the counter is not installed yet).
+  const [share, setShare] = useState<{ used: number; monthly_limit: number } | null>(null);
+  useEffect(() => {
+    let active = true;
+    void supabase.rpc("my_claude_read_share", { p_business: biz }).then(({ data }) => { if (active) setShare(data?.[0] ?? null); });
+    return () => { active = false; };
+  }, [biz, finished]);
   const rec = useRef<Recognition | null>(null);
   // Labels chosen for AI earlier (e.g. before the app was closed) carry on reading as soon as this page opens.
   useEffect(() => { startReading(user, biz); }, [user, biz]);
@@ -401,9 +409,12 @@ function Batch({ biz, user }: { biz: string; user: string }) {
             {([["claude", u.readerClaude], ["gemma", u.readerGemma], ["compare", compareUi.choice], ["off", u.readerOff]] as const).map(([value, text]) => (
               <label key={value} className="flex min-h-11 items-start gap-3">
                 <input type="radio" name="reader" className="mt-0.5 h-5 w-5 shrink-0" checked={reader === value} disabled={busy} onChange={() => chooseReader(value)} />
-                <span>{t(text)}</span>
+                <span>{t(text)}{value === "claude" && share ? <><br /><b>{shareLeft(share.used, share.monthly_limit)} {t(shareUi.left)}</b></> : null}</span>
               </label>
             ))}
+            {(reader === "claude" || reader === "compare") && share && shareLeft(share.used, share.monthly_limit) === 0 && (
+              <p role="status" className="font-semibold">{t(shareUi.usedUp)}</p>
+            )}
             <p className="text-muted-foreground">{t(u.readerNote)}</p>
           </fieldset>
           <form onSubmit={submit} className="flex gap-2">

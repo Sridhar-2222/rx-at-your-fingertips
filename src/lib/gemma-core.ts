@@ -28,11 +28,11 @@ export const GEMMA_MIME = new Set(["image/jpeg", "image/png", "image/webp"]);
 
 export type GemmaErrorCode =
   | "unauthorized" | "forbidden" | "bad_input" | "not_configured" | "quota"
-  | "blocked" | "truncated" | "bad_response" | "timeout" | "provider_error" | "unchecked_numbers";
+  | "blocked" | "truncated" | "bad_response" | "timeout" | "provider_error" | "unchecked_numbers" | "shop_limit";
 
 export const gemmaStatus: Record<GemmaErrorCode, number> = {
   unauthorized: 401, forbidden: 403, bad_input: 400, not_configured: 503, quota: 429,
-  blocked: 422, truncated: 502, bad_response: 502, timeout: 504, provider_error: 502, unchecked_numbers: 422,
+  blocked: 422, truncated: 502, bad_response: 502, timeout: 504, provider_error: 502, unchecked_numbers: 422, shop_limit: 429,
 };
 
 export class GemmaError extends Error {

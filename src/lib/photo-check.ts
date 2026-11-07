@@ -50,7 +50,7 @@ export function readPaths(photos: CapturePhoto[]): string[] {
 export type ErrorPlan = "stop_all" | "retry_later" | "skip_row";
 /** What the table does after a reader error: stop for everyone, wait and retry the same product, or give up on it. */
 export function planForError(code: GemmaErrorCode): ErrorPlan {
-  if (code === "not_configured" || code === "quota" || code === "unauthorized") return "stop_all";
+  if (code === "not_configured" || code === "quota" || code === "unauthorized" || code === "shop_limit") return "stop_all";
   if (code === "timeout" || code === "provider_error") return "retry_later";
   return "skip_row";
 }
@@ -148,6 +148,7 @@ export const checkUi = {
     not_configured: p("the reader is not set up yet (its key is missing or has no credit). Photos are safe; type, or use another reader.", "రీడర్ ఇంకా సిద్ధం కాలేదు (కీ లేదు లేదా క్రెడిట్ లేదు). ఫోటోలు సురక్షితం; టైప్ చేయండి లేదా వేరే రీడర్ వాడండి."),
     quota: p("today's free limit is used up. It carries on when you open this page later.", "ఈ రోజు ఉచిత పరిమితి అయిపోయింది. తర్వాత ఈ పేజీ తెరిచినప్పుడు కొనసాగుతుంది."),
     unauthorized: p("please sign in again.", "దయచేసి మళ్ళీ సైన్ ఇన్ చేయండి."),
+    shop_limit: p("this shop's monthly share of Claude reading is used up. Photos are safe; choose Gemma (free) or the Meta AI app for the rest.", "ఈ షాప్ నెలవారీ Claude చదవడం వాటా అయిపోయింది. ఫోటోలు సురక్షితం; మిగతావాటికి Gemma (ఉచితం) లేదా Meta AI యాప్ ఎంచుకోండి."),
   } as Record<string, { en: string; te: string }>,
   confirm: p("✓ Confirm", "✓ నిర్ధారించండి"),
   confirmed: p("Saved to stock. It now waits for the reviewer.", "స్టాక్‌లో సేవ్ అయింది. ఇప్పుడు సమీక్షకుడి కోసం వేచి ఉంది."),
