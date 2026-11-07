@@ -46,7 +46,7 @@ migration versions cannot be reordered.
 | Chemist reviews/corrects | PASS (code) | editable fields; OCR only fills empty fields |
 | Chemist confirms | PASS (code) | `confirm_chemist_capture` refuses unless the confirm box is ticked |
 | Submission history | PASS (own drafts) | History step lists the person's own drafts per shop |
-| Authorised reviewer approves or requests correction | BUILT, live DB apply pending | `/photo-review` + migration `20261106200000_photo_desk_review.sql` (24 SQL tests). Shop owner/admin or platform owner reviews, never the submitter |
+| Authorised reviewer approves or requests correction | BUILT, database LIVE (7 Nov) | `/photo-review` + migration `20261106200000_photo_desk_review.sql` (24 SQL tests). Shop owner/admin or platform owner reviews, never the submitter |
 | Fields: name, brand, strength, pack, image ref, extracted text, date, review status | PASS (code) | brand and strength fields added; the on-phone read text is stored (max 4,000 characters) and shown to the reviewer |
 | Pilot data separate from production | PARTIAL | pilot users get their own pilot businesses (tenant = `business_id`), but there is no explicit pilot flag to filter or purge |
 
@@ -57,7 +57,7 @@ security benefit.
 
 ## Still open
 
-1. Apply `20261106200000_photo_desk_review.sql` to live (the approval prompt timed out once).
+1. Database part of the reviewer step is live (owner ran it in the SQL Editor on 7 Nov; all columns, functions, triggers and the photo policy verified). Still to do: add its row (version 20261106200000) to `supabase_migrations.schema_migrations` so the ledger matches the repo.
 2. Merge this branch to `main` so Lovable publishes the new screens.
 3. Add an explicit pilot flag on businesses if pilot data must be filtered or purged separately.
 4. Turn on leaked-password protection in Supabase Auth settings.
