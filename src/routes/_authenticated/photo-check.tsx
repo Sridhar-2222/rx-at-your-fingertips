@@ -8,14 +8,16 @@ import { useMyShops, ShopPicker } from "@/hooks/use-my-shops";
 import { useSession } from "@/hooks/use-session";
 import { useLang } from "@/lib/i18n";
 import { supabase } from "@/integrations/supabase/client";
-import { applyReading, blankDetails, type CaptureDetails, type CapturePhoto } from "@/lib/chemist-capture";
+import { applyReading, blankDetails, type CaptureDetails, type CapturePhoto, type ReadFields } from "@/lib/chemist-capture";
+import { MetaAiBatch } from "@/components/chemist-capture/meta-ai-batch";
+import { metaUi } from "@/lib/meta-ai-reading";
 import { gemmaErrors } from "@/lib/gemma-content";
 import { onReaderEvent, onReaderState, startReading } from "@/lib/label-reader";
 import type { GemmaErrorCode } from "@/lib/gemma-core";
-import { batchUi } from "@/lib/photo-batch";
+import { batchUi, READER_CHOICE_KEY, readerChoiceFrom } from "@/lib/photo-batch";
 import {
   aiStatusOf, canConfirm, checkUi as u, retryQuietly, sectionOf, queuedMark, TABLE_FIELDS,
-  type AiMark, type AiStatus, type RowFields,
+  type AiMark, type AiStatus, type Reader, type RowFields,
 } from "@/lib/photo-check";
 
 export const Route = createFileRoute("/_authenticated/photo-check")({ component: PhotoCheckPage });
@@ -122,11 +124,24 @@ function Table({ biz, user }: { biz: string; user: string }) {
     for (const id of ids) {
       const row = rowsRef.current.find((r) => r.id === id);
       if (!row) continue;
-      const details: Details = { ...row.details, ai: queuedMark() };
+      // The reader this product was meant for; otherwise the one chosen on Batch photos (Gemma when none).
+      let choice: Reader = "gemma";
+      try { const c = readerChoiceFrom(localStorage.getItem(READER_CHOICE_KEY)); if (c !== "off") choice = c; } catch { /* storage blocked */ }
+      const details: Details = { ...row.details, ai: queuedMark(new Date(), row.details.ai?.reader ?? choice) };
       patch(id, (r) => ({ ...r, details, status: "queued" }));
       try { await saveDetails(row, details); } catch { /* the reader picks it up once the mark is saved */ }
     }
     startReading(user, biz);
+  }
+
+  // Answers pasted back from the person's own Meta AI app: fill only empty fields, and stop any cloud reading of it.
+  function fillFromMeta(id: string, fields: ReadFields) {
+    const row = rowsRef.current.find((r) => r.id === id);
+    if (!row) return;
+    const filled = applyReading("product", row.details, fields, []).details as Details;
+    const details: Details = row.details.ai ? { ...filled, ai: { ...row.details.ai, status: "done", via: "meta_ai", at: new Date().toISOString() } } : filled;
+    patch(id, (r) => ({ ...r, details, status: details.ai ? "done" : r.status }));
+    void saveDetails(row, details).catch(() => undefined);
   }
 
   function edit(id: string, field: keyof RowFields, value: string) {
@@ -243,7 +258,20 @@ function Table({ biz, user }: { biz: string; user: string }) {
         {t(u.readyTitle)}: {ready.length} · {t(u.readingTitle)}: {reading.length}{aside.length ? ` · ${t(u.asideTitle).split(":")[0]}: ${aside.length}` : ""}
       </p>
       {note && <p role="status" className="rounded-lg border-2 border-primary bg-primary/5 p-3 text-sm font-semibold">{t(note)}</p>}
-      {stopped && <p role="status" className="rounded-lg bg-muted p-3 text-sm">{t(u.paused)}: {t(gemmaErrors[stopped])}</p>}
+      {stopped && <p role="status" className="rounded-lg bg-muted p-3 text-sm">{t(u.paused)}: {t(u.pausedWhy[stopped] ?? gemmaErrors[stopped])}</p>}
+
+      {(() => {
+        // Products still without a name: kept-aside first, then never read, then waiting for the cloud reader.
+        const order = (r: Row) => (r.status === "failed" ? 0 : r.status === "none" ? 1 : 2);
+        const unread = rows.filter((r) => !String(r.details.product_name ?? "").trim() && r.status !== "reading").sort((a, b) => order(a) - order(b));
+        if (!unread.length) return null;
+        return (
+          <details className="rounded-lg border-2 border-dashed border-primary p-3">
+            <summary className="min-h-11 cursor-pointer font-semibold text-primary">{t(metaUi.batchTitle)} ({unread.length})</summary>
+            <MetaAiBatch items={unread.map((r) => ({ id: r.id, path: r.photos.find((ph) => ph.side === "front")?.path ?? r.photos[0]!.path }))} onFill={fillFromMeta} />
+          </details>
+        );
+      })()}
 
       {reading.length > 0 && (
         <section aria-label={t(u.readingTitle)} className="space-y-2 rounded-lg bg-muted/60 p-3">

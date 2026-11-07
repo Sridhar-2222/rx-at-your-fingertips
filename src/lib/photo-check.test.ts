@@ -38,7 +38,7 @@ test("confirm needs a product name and a quantity of 0 or more", () => {
 
 test("every table text has Telugu and the page is a private sign-in destination", () => {
   for (const [k, v] of Object.entries(checkUi)) {
-    if (k === "fields" || k === "status") for (const x of Object.values(v as Record<string, { te: string }>)) expect(x.te.length).toBeGreaterThan(0);
+    if (k === "fields" || k === "status" || k === "pausedWhy") for (const x of Object.values(v as Record<string, { te: string }>)) expect(x.te.length).toBeGreaterThan(0);
     else expect((v as { te: string }).te.length).toBeGreaterThan(0);
   }
   for (const f of TABLE_FIELDS) expect(checkUi.fields[f].en.length).toBeGreaterThan(0);

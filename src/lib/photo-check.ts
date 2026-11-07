@@ -10,7 +10,16 @@ import type { GemmaErrorCode } from "./gemma-core";
 const p = (en: string, te: string) => ({ en, te });
 
 export type AiStatus = "queued" | "reading" | "done" | "failed" | "none";
-export type AiMark = { status: "queued" | "done" | "failed"; consent_at?: string; at?: string; error?: string; attempts?: number };
+/** Which cloud reader the person chose: free Gemma (Google) or fast Claude Haiku 5.5 (Anthropic, paid). */
+export type Reader = "gemma" | "claude";
+export type AiMark = { status: "queued" | "done" | "failed"; consent_at?: string; at?: string; error?: string; attempts?: number; reader?: Reader; via?: "meta_ai" };
+
+/** Drafts marked before the choice existed were all Gemma. */
+export const readerOf = (mark: AiMark | undefined): Reader => (mark?.reader === "claude" ? "claude" : "gemma");
+export const READER_ROUTE = { gemma: "/api/gemma-read", claude: "/api/claude-read" } as const;
+/** Gemma's free tier allows few reads a minute: one at a time with a pause. Claude reads 3 at once, nearly no pause. */
+export const READ_LANES: Record<Reader, number> = { gemma: 1, claude: 3 };
+export const READ_PAUSE_MS: Record<Reader, number> = { gemma: 4_000, claude: 300 };
 
 /** The reader state recorded on a draft's details. Drafts without a choice are "none" (never sent). */
 export function aiStatusOf(details: Record<string, unknown> | null | undefined): AiStatus {
@@ -20,8 +29,8 @@ export function aiStatusOf(details: Record<string, unknown> | null | undefined):
 }
 
 /** Marks a draft as chosen for AI reading, at the moment the person said yes. */
-export function queuedMark(now = new Date()): AiMark {
-  return { status: "queued", consent_at: now.toISOString() };
+export function queuedMark(now = new Date(), reader: Reader = "gemma"): AiMark {
+  return { status: "queued", consent_at: now.toISOString(), reader };
 }
 
 /** The photos sent for one product: front first, then back; at most 2 (the reader's product limit), images only. */
@@ -127,7 +136,12 @@ export const checkUi = {
   } as Record<AiStatus, { en: string; te: string }>,
   readOne: p("Read with AI", "AIతో చదవండి"),
   readAll: p("Read all unread with AI", "చదవనివన్నీ AIతో చదవండి"),
-  aiNote: p("Only product label photos are sent to Google's free Gemma reader. Prescriptions and bills are never sent.", "ఉత్పత్తి లేబుల్ ఫోటోలు మాత్రమే Google ఉచిత Gemma రీడర్‌కు వెళ్తాయి. ప్రిస్క్రిప్షన్లు, బిల్లులు ఎప్పుడూ పంపబడవు."),
+  aiNote: p("Only product label photos are sent to the reader you chose (Google Gemma, free, or Anthropic Claude Haiku, paid). Prescriptions and bills are never sent.", "మీరు ఎంచుకున్న రీడర్‌కు (Google Gemma ఉచితం, లేదా Anthropic Claude Haiku చెల్లింపు) ఉత్పత్తి లేబుల్ ఫోటోలు మాత్రమే వెళ్తాయి. ప్రిస్క్రిప్షన్లు, బిల్లులు ఎప్పుడూ పంపబడవు."),
+  pausedWhy: {
+    not_configured: p("the reader is not set up yet (its key is missing or has no credit). Photos are safe; type, or use another reader.", "రీడర్ ఇంకా సిద్ధం కాలేదు (కీ లేదు లేదా క్రెడిట్ లేదు). ఫోటోలు సురక్షితం; టైప్ చేయండి లేదా వేరే రీడర్ వాడండి."),
+    quota: p("today's free limit is used up. It carries on when you open this page later.", "ఈ రోజు ఉచిత పరిమితి అయిపోయింది. తర్వాత ఈ పేజీ తెరిచినప్పుడు కొనసాగుతుంది."),
+    unauthorized: p("please sign in again.", "దయచేసి మళ్ళీ సైన్ ఇన్ చేయండి."),
+  } as Record<string, { en: string; te: string }>,
   confirm: p("✓ Confirm", "✓ నిర్ధారించండి"),
   confirmed: p("Saved to stock. It now waits for the reviewer.", "స్టాక్‌లో సేవ్ అయింది. ఇప్పుడు సమీక్షకుడి కోసం వేచి ఉంది."),
   needs: p("Needed before confirming", "నిర్ధారించే ముందు అవసరం"),

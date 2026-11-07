@@ -2,7 +2,16 @@
 // then upload ALL of them only after one consent, typed or spoken ("yes", "upload", "అవును", "అప్‌లోడ్").
 // Each product becomes an ordinary product capture draft (save_chemist_capture), so details, reading, confirmation
 // and second-person review stay exactly as on /shop-stock. Pure logic here; the page is routes/_authenticated/photo-batch.tsx.
+import type { Reader } from "./photo-check";
+
 const p = (en: string, te: string) => ({ en, te });
+
+/** The reader picked for a batch, remembered on this phone. Old saved "on" meant Gemma. */
+export type ReaderChoice = Reader | "off";
+export const READER_CHOICE_KEY = "rxf-batch-ai";
+export function readerChoiceFrom(stored: string | null): ReaderChoice {
+  return stored === "off" ? "off" : stored === "claude" ? "claude" : "gemma";
+}
 
 /** The database accepts at most 10 photos per capture draft (save_chemist_capture). */
 export const MAX_PHOTOS_PER_PRODUCT = 10;
@@ -151,5 +160,10 @@ export const batchUi = {
   retry: p("Upload again", "మళ్లీ అప్‌లోడ్ చేయండి"),
   restored: p("Your unsent batch photos were restored.", "పంపని బ్యాచ్ ఫోటోలు తిరిగి వచ్చాయి."),
   noShop: p("No chemist shop on this account.", "ఈ ఖాతాలో కెమిస్ట్ షాప్ లేదు."),
+  readerTitle: p("Read the labels with", "లేబుళ్లను ఎవరితో చదవాలి"),
+  readerClaude: p("Claude Haiku: fast (about 2–3 minutes for 100 products), small cost (about ₹5 per 100). Photos go to Anthropic.", "Claude Haiku: వేగంగా (100 ఉత్పత్తులకు సుమారు 2–3 నిమిషాలు), చిన్న ఖర్చు (100కి సుమారు ₹5). ఫోటోలు Anthropicకు వెళ్తాయి."),
+  readerGemma: p("Gemma: free, slower (one product at a time). Photos go to Google.", "Gemma: ఉచితం, నెమ్మదిగా (ఒక్కోసారి ఒక ఉత్పత్తి). ఫోటోలు Googleకు వెళ్తాయి."),
+  readerOff: p("No cloud AI: I will type, or use my Meta AI app on Check & confirm.", "క్లౌడ్ AI వద్దు: నేను టైప్ చేస్తాను, లేదా తనిఖీ పేజీలో నా Meta AI యాప్ వాడతాను."),
+  readerNote: p("Only product label photos are sent. Nothing goes into stock until you confirm.", "ఉత్పత్తి లేబుల్ ఫోటోలు మాత్రమే పంపబడతాయి. మీరు నిర్ధారించే వరకు ఏదీ స్టాక్‌లోకి వెళ్ళదు."),
   openBatch: p("Many products? Use Batch photos", "చాలా ఉత్పత్తులా? బ్యాచ్ ఫోటోలు వాడండి"),
 };

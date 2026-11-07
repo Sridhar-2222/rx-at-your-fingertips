@@ -56,6 +56,7 @@ import { Route as AuthenticatedStockReportRouteImport } from './routes/_authenti
 import { Route as AuthenticatedStockReviewRouteImport } from './routes/_authenticated/stock-review'
 import { Route as AuthenticatedWelcomeRouteImport } from './routes/_authenticated/welcome'
 import { Route as AuthenticatedWhatsappLinkRouteImport } from './routes/_authenticated/whatsapp-link'
+import { Route as ApiClaudeReadRouteImport } from './routes/api/claude-read'
 import { Route as ApiGemmaExplainRouteImport } from './routes/api/gemma-explain'
 import { Route as ApiGemmaReadRouteImport } from './routes/api/gemma-read'
 import { Route as ApiVitalDailyRouteImport } from './routes/api/vital-daily'
@@ -323,6 +324,11 @@ const AuthenticatedWhatsappLinkRoute =
     path: '/whatsapp-link',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const ApiClaudeReadRoute = ApiClaudeReadRouteImport.update({
+  id: '/api/claude-read',
+  path: '/api/claude-read',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiGemmaExplainRoute = ApiGemmaExplainRouteImport.update({
   id: '/api/gemma-explain',
   path: '/api/gemma-explain',
@@ -447,6 +453,7 @@ export interface FileRoutesByFullPath {
   '/stock-review': typeof AuthenticatedStockReviewRoute
   '/welcome': typeof AuthenticatedWelcomeRoute
   '/whatsapp-link': typeof AuthenticatedWhatsappLinkRoute
+  '/api/claude-read': typeof ApiClaudeReadRoute
   '/api/gemma-explain': typeof ApiGemmaExplainRoute
   '/api/gemma-read': typeof ApiGemmaReadRoute
   '/api/vital-daily': typeof ApiVitalDailyRoute
@@ -510,6 +517,7 @@ export interface FileRoutesByTo {
   '/stock-review': typeof AuthenticatedStockReviewRoute
   '/welcome': typeof AuthenticatedWelcomeRoute
   '/whatsapp-link': typeof AuthenticatedWhatsappLinkRoute
+  '/api/claude-read': typeof ApiClaudeReadRoute
   '/api/gemma-explain': typeof ApiGemmaExplainRoute
   '/api/gemma-read': typeof ApiGemmaReadRoute
   '/api/vital-daily': typeof ApiVitalDailyRoute
@@ -575,6 +583,7 @@ export interface FileRoutesById {
   '/_authenticated/stock-review': typeof AuthenticatedStockReviewRoute
   '/_authenticated/welcome': typeof AuthenticatedWelcomeRoute
   '/_authenticated/whatsapp-link': typeof AuthenticatedWhatsappLinkRoute
+  '/api/claude-read': typeof ApiClaudeReadRoute
   '/api/gemma-explain': typeof ApiGemmaExplainRoute
   '/api/gemma-read': typeof ApiGemmaReadRoute
   '/api/vital-daily': typeof ApiVitalDailyRoute
@@ -640,6 +649,7 @@ export interface FileRouteTypes {
     | '/stock-review'
     | '/welcome'
     | '/whatsapp-link'
+    | '/api/claude-read'
     | '/api/gemma-explain'
     | '/api/gemma-read'
     | '/api/vital-daily'
@@ -703,6 +713,7 @@ export interface FileRouteTypes {
     | '/stock-review'
     | '/welcome'
     | '/whatsapp-link'
+    | '/api/claude-read'
     | '/api/gemma-explain'
     | '/api/gemma-read'
     | '/api/vital-daily'
@@ -767,6 +778,7 @@ export interface FileRouteTypes {
     | '/_authenticated/stock-review'
     | '/_authenticated/welcome'
     | '/_authenticated/whatsapp-link'
+    | '/api/claude-read'
     | '/api/gemma-explain'
     | '/api/gemma-read'
     | '/api/vital-daily'
@@ -797,6 +809,7 @@ export interface RootRouteChildren {
   PrivacyRoute: typeof PrivacyRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   TermsRoute: typeof TermsRoute
+  ApiClaudeReadRoute: typeof ApiClaudeReadRoute
   ApiGemmaExplainRoute: typeof ApiGemmaExplainRoute
   ApiGemmaReadRoute: typeof ApiGemmaReadRoute
   ApiVitalDailyRoute: typeof ApiVitalDailyRoute
@@ -1142,6 +1155,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedWhatsappLinkRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/api/claude-read': {
+      id: '/api/claude-read'
+      path: '/api/claude-read'
+      fullPath: '/api/claude-read'
+      preLoaderRoute: typeof ApiClaudeReadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/gemma-explain': {
       id: '/api/gemma-explain'
       path: '/api/gemma-explain'
@@ -1348,6 +1368,7 @@ const rootRouteChildren: RootRouteChildren = {
   PrivacyRoute: PrivacyRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   TermsRoute: TermsRoute,
+  ApiClaudeReadRoute: ApiClaudeReadRoute,
   ApiGemmaExplainRoute: ApiGemmaExplainRoute,
   ApiGemmaReadRoute: ApiGemmaReadRoute,
   ApiVitalDailyRoute: ApiVitalDailyRoute,

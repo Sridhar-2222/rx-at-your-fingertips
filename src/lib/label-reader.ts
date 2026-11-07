@@ -1,6 +1,6 @@
 // Background label reader (owner request 7 Nov 2026): reads queued product drafts one at a time while the app is
 // open on ANY screen, starting as soon as each product finishes uploading. It uses the same server route as before
-// (/api/gemma-read, called as the signed-in person: RLS + can_access_chemist_capture, never service role), so the
+// (/api/gemma-read, or /api/claude-read when the person chose Claude Haiku; called as the signed-in person: RLS + can_access_chemist_capture, never service role), so the
 // rules are unchanged: only drafts the person chose for AI, only label photos, only empty fields are filled, and
 // nothing reaches stock until a person taps Confirm. One reader per person + shop; it stops when either changes
 // or the person signs out. Closing the app pauses it; it carries on when Batch photos or Check & confirm is opened.
@@ -8,7 +8,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { applyReading, blankDetails, type CaptureDetails, type CapturePhoto, type ReadFields } from "./chemist-capture";
 import { postGemma } from "./gemma-content";
 import type { GemmaErrorCode } from "./gemma-core";
-import { BETWEEN_READS_MS, readPaths, readQueue, stepAfterError, MAX_AUTO_ATTEMPTS, type AiMark, type AiStatus } from "./photo-check";
+import { READ_LANES, READ_PAUSE_MS, READER_ROUTE, readerOf, readPaths, readQueue, stepAfterError, MAX_AUTO_ATTEMPTS, type AiMark, type AiStatus, type Reader } from "./photo-check";
+import { CLAUDE_MAX_PHOTOS } from "./claude-read-core";
 
 export type ReaderEvent = { id: string; status: AiStatus; mark?: AiMark; fields?: ReadFields };
 export type ReaderState = { user: string | null; biz: string | null; active: boolean; left: number; paused: GemmaErrorCode | null };
@@ -118,49 +119,58 @@ async function loop(g: number, user: string, biz: string) {
       await sleep(Math.max(1_000, Math.min(...queue.map((d) => waits.get(d.id) ?? now)) - now + 100));
       continue;
     }
-    const d = due[0]!;
     const { data: s } = await supabase.auth.getSession();
     if (g !== gen) return;
     if (s.session?.user.id !== user) { stopReading(); return; }
+    // Gemma: one product, then a pause. Claude: up to 3 Claude products together, then a short pause.
+    const reader = readerOf(due[0]!.details["ai"] as AiMark | undefined);
+    const batch = due.filter((d) => readerOf(d.details["ai"] as AiMark | undefined) === reader).slice(0, READ_LANES[reader]);
+    const outcomes = await Promise.all(batch.map((d) => readOne(g, d, biz, reader)));
+    if (g !== gen) return;
+    const stop = outcomes.find((o): o is GemmaErrorCode => o !== "ok");
+    if (stop) { setState({ paused: stop }); return; }
+    await sleep(READ_PAUSE_MS[reader]);
+  }
+}
 
-    const paths = readPaths(d.photos);
+/** Reads one draft and saves the outcome. Returns "ok", or the error code that must pause all reading. */
+async function readOne(g: number, d: Draft, biz: string, reader: Reader): Promise<"ok" | GemmaErrorCode> {
+    const paths = readPaths(d.photos).slice(0, reader === "claude" ? CLAUDE_MAX_PHOTOS : undefined);
     const mark = d.details["ai"] as AiMark | undefined;
     if (!paths.length) {
       // No label photo to send (e.g. only a PDF): keep it aside for typing.
       const m: AiMark = { ...(mark ?? { status: "failed" }), status: "failed", error: "bad_response", attempts: MAX_AUTO_ATTEMPTS, at: new Date().toISOString() };
       if (!(await saveOnLatest(d.id, biz, (x) => ({ ...x, ai: m })))) waits.set(d.id, Date.now() + SAVE_RETRY_MS);
       emit({ id: d.id, status: "failed", mark: m });
-      continue;
+      return "ok";
     }
 
     emit({ id: d.id, status: "reading" });
-    const res = await postGemma<{ fields: ReadFields }>("/api/gemma-read", { draft: d.id, paths, consent: true });
-    if (g !== gen) return;
+    const res = await postGemma<{ fields: ReadFields }>(READER_ROUTE[reader], { draft: d.id, paths, consent: true });
+    if (g !== gen) return "ok";
     if (res.ok) {
       const m: AiMark = { ...(mark ?? { status: "done" }), status: "done", at: new Date().toISOString() };
       const saved = await saveOnLatest(d.id, biz, (x) => ({ ...(applyReading("product", x, res.data.fields, []).details as CaptureDetails), ai: m }));
       if (saved) waits.delete(d.id); else waits.set(d.id, Date.now() + SAVE_RETRY_MS);
       busyTries.delete(d.id);
       emit({ id: d.id, status: "done", mark: m, fields: res.data.fields });
-    } else {
-      const step = stepAfterError(mark, res.error, busyTries.get(d.id) ?? 0);
-      if (step.kind === "stop") {
-        emit({ id: d.id, status: "queued" });
-        setState({ paused: res.error });
-        return;
-      }
-      if (step.kind === "wait") {
-        busyTries.set(d.id, (busyTries.get(d.id) ?? 0) + 1);
-        waits.set(d.id, Date.now() + step.ms);
-        emit({ id: d.id, status: "queued" });
-      } else {
-        busyTries.delete(d.id);
-        const saved = await saveOnLatest(d.id, biz, (x) => ({ ...x, ai: step.mark }));
-        if (!saved) waits.set(d.id, Date.now() + SAVE_RETRY_MS);
-        if (step.kind === "later") { waits.set(d.id, Date.now() + step.ms); emit({ id: d.id, status: "queued", mark: step.mark }); }
-        else emit({ id: d.id, status: "failed", mark: step.mark });
-      }
+      return "ok";
     }
-    await sleep(BETWEEN_READS_MS);
-  }
+    const step = stepAfterError(mark, res.error, busyTries.get(d.id) ?? 0);
+    if (step.kind === "stop") {
+      emit({ id: d.id, status: "queued" });
+      return res.error;
+    }
+    if (step.kind === "wait") {
+      busyTries.set(d.id, (busyTries.get(d.id) ?? 0) + 1);
+      waits.set(d.id, Date.now() + step.ms);
+      emit({ id: d.id, status: "queued" });
+      return "ok";
+    }
+    busyTries.delete(d.id);
+    const saved = await saveOnLatest(d.id, biz, (x) => ({ ...x, ai: step.mark }));
+    if (!saved) waits.set(d.id, Date.now() + SAVE_RETRY_MS);
+    if (step.kind === "later") { waits.set(d.id, Date.now() + step.ms); emit({ id: d.id, status: "queued", mark: step.mark }); }
+    else emit({ id: d.id, status: "failed", mark: step.mark });
+    return "ok";
 }

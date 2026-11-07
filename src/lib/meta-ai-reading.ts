@@ -1,6 +1,7 @@
-// Free photo reading through the chemist's OWN Meta AI in WhatsApp (owner request, 5 Nov 2026).
-// Meta offers no API for the consumer Meta AI, so the app hands over instead: it shares the saved photo plus a
-// fixed instruction to WhatsApp, the person sends it to the Meta AI chat, copies the reply and pastes it here.
+// Free photo reading through the chemist's OWN Meta AI (owner requests 5 and 7 Nov 2026): the Meta AI app on the
+// phone screen first, WhatsApp's Meta AI chat as a fallback. Meta offers no API for the consumer Meta AI, so the
+// app hands over instead: it shares the saved photos plus a fixed instruction through the phone's share list, the
+// person picks the Meta AI app (or WhatsApp → Meta AI), sends, copies the reply and pastes it here.
 // The reply is parsed strictly; "?" or anything unclear becomes an empty field to check. Results only fill EMPTY
 // fields (applyReading) and nothing is saved until the person confirms, exactly like the other readers.
 // Only for product labels and purchase bills: sales slips and prescriptions can carry patient names.
@@ -147,22 +148,68 @@ export function parseMetaReply(kind: MetaKind, text: string): MetaParse {
   };
 }
 
+/** Products sent to Meta AI in one go (one label photo each). Kept small so the reply stays in order and readable. */
+export const META_BATCH_MAX = 5;
+
+/** One instruction for several label photos; the reply comes back as numbered blocks #1, #2, … */
+export function metaBatchPrompt(n: number): string {
+  return [
+    `I am sending ${n} photos of medicine labels, one medicine per photo, in order 1 to ${n}.`,
+    "For EACH photo reply with its number and these lines, in exactly this format and with no other words:",
+    "#1",
+    "PRODUCT: <name with strength>",
+    "PACK: <pack size>",
+    "BATCH: <batch number>",
+    "EXPIRY: <MM/YYYY>",
+    "MRP: <number only>",
+    `Then #2, and so on up to #${n}. Write ? for anything you cannot read clearly. Do not guess.`,
+  ].join("\n");
+}
+
+/**
+ * Splits a numbered Meta AI reply into one strict product reading per photo (index 0 = photo 1).
+ * A missing or unreadable block gives ok=false for that photo only; numbers outside 1..n are ignored.
+ */
+export function parseMetaBatch(text: string, n: number): MetaParse[] {
+  const blocks = new Map<number, string[]>();
+  let current: number | null = null;
+  for (const raw of text.replace(/\r/g, "").split("\n")) {
+    const line = raw.replace(/[*_`]+/g, "").trim();
+    // A block starts with "#2", "2.", "2", "Photo 2", or "2. PRODUCT: …" (number followed by a field).
+    const head = /^(#|no\.?|photo|image|medicine)?\s*(\d{1,2})\s*[.):\-]?\s*(.*)$/i.exec(line);
+    const k = head ? Number(head[2]) : 0;
+    const looksLikeHead = !!head && (!!head[1] || head[3] === "" || /^[A-Za-z ]{2,20}:/.test(head[3]!));
+    if (looksLikeHead && !(k >= 1 && k <= n)) { current = null; continue; } // e.g. "#7" when 5 were sent: ignore it
+    if (looksLikeHead) {
+      current = k;
+      if (!blocks.has(k)) blocks.set(k, []);
+      if (head![3]) blocks.get(k)!.push(head![3]);
+      continue;
+    }
+    if (current !== null) blocks.get(current)!.push(line);
+  }
+  return Array.from({ length: n }, (_, i) => {
+    const b = blocks.get(i + 1);
+    return b ? parseMetaReply("product", b.join("\n")) : { fields: {}, items: 0, unclear: [], ok: false };
+  });
+}
+
 /** Opens WhatsApp with the instruction typed in (the person then attaches the photo and picks Meta AI). */
 export function whatsappTextLink(text: string): string {
   return `https://wa.me/?text=${encodeURIComponent(text)}`;
 }
 
 export const metaUi = {
-  title: p("Read free with Meta AI (WhatsApp)", "Meta AI (వాట్సాప్)తో ఉచితంగా చదవండి"),
+  title: p("Read free with Meta AI (app or WhatsApp)", "Meta AI (యాప్ లేదా వాట్సాప్)తో ఉచితంగా చదవండి"),
   how: p(
-    "1. Tap Send: choose WhatsApp, then the Meta AI chat, and send.  2. Copy Meta AI's reply.  3. Paste it below and tap Fill.",
-    "1. పంపండి నొక్కి: వాట్సాప్, తర్వాత Meta AI చాట్ ఎంచుకుని పంపండి.  2. Meta AI జవాబు కాపీ చేయండి.  3. కింద పేస్ట్ చేసి నింపండి నొక్కండి.",
+    "1. Tap Send: choose the Meta AI app (or WhatsApp, then the Meta AI chat) and send.  2. Copy Meta AI's reply.  3. Paste it below and tap Fill.",
+    "1. పంపండి నొక్కి: Meta AI యాప్ (లేదా వాట్సాప్, తర్వాత Meta AI చాట్) ఎంచుకుని పంపండి.  2. Meta AI జవాబు కాపీ చేయండి.  3. కింద పేస్ట్ చేసి నింపండి నొక్కండి.",
   ),
   privacy: p(
-    "The photo goes to Meta from your own WhatsApp. Use it only for medicine labels and supplier bills, never for patient papers.",
-    "ఫోటో మీ స్వంత వాట్సాప్ నుండి Metaకు వెళ్తుంది. మందుల లేబుళ్ళు, సరఫరాదారు బిల్లులకు మాత్రమే వాడండి, పేషెంట్ పత్రాలకు ఎప్పుడూ వద్దు.",
+    "The photo goes to Meta from your own Meta AI app or WhatsApp. Use it only for medicine labels and supplier bills, never for patient papers.",
+    "ఫోటో మీ స్వంత Meta AI యాప్ లేదా వాట్సాప్ నుండి Metaకు వెళ్తుంది. మందుల లేబుళ్ళు, సరఫరాదారు బిల్లులకు మాత్రమే వాడండి, పేషెంట్ పత్రాలకు ఎప్పుడూ వద్దు.",
   ),
-  send: p("Send photo to WhatsApp", "ఫోటోను వాట్సాప్‌కు పంపండి"),
+  send: p("Send photo to Meta AI", "ఫోటోను Meta AIకి పంపండి"),
   preparing: p("Preparing photo…", "ఫోటో సిద్ధం చేస్తోంది…"),
   copyPrompt: p("Copy instruction only", "సూచన మాత్రమే కాపీ చేయండి"),
   copied: p(
@@ -170,8 +217,8 @@ export const metaUi = {
     "సూచన కాపీ అయింది. వాట్సాప్‌లో Meta AI తెరిచి, పేస్ట్ చేసి, బిల్లు ఫోటో జత చేయండి.",
   ),
   noShare: p(
-    "This phone cannot share the photo directly. WhatsApp opens with the instruction: choose Meta AI and attach the photo from your gallery.",
-    "ఈ ఫోన్ ఫోటోను నేరుగా పంపలేదు. వాట్సాప్ సూచనతో తెరుచుకుంటుంది: Meta AI ఎంచుకుని గ్యాలరీ నుండి ఫోటో జత చేయండి.",
+    "This phone cannot share the photo directly. The instruction is copied and WhatsApp opens: choose Meta AI and attach the photo from your gallery (or paste the instruction in the Meta AI app).",
+    "ఈ ఫోన్ ఫోటోను నేరుగా పంపలేదు. సూచన కాపీ అయింది, వాట్సాప్ తెరుచుకుంటుంది: Meta AI ఎంచుకుని గ్యాలరీ నుండి ఫోటో జత చేయండి (లేదా Meta AI యాప్‌లో సూచన పేస్ట్ చేయండి).",
   ),
   savePhotosFirst: p(
     "Save the photos first, then send them.",
@@ -189,6 +236,20 @@ export const metaUi = {
     "This does not look like Meta AI's reply in the asked format. Copy the whole reply and paste again.",
     "ఇది అడిగిన ఆకారంలో Meta AI జవాబులా లేదు. పూర్తి జవాబు కాపీ చేసి మళ్ళీ పేస్ట్ చేయండి.",
   ),
+  batchTitle: p("Read free with my Meta AI app", "నా Meta AI యాప్‌తో ఉచితంగా చదవండి"),
+  batchHow: p(
+    "Up to 5 products at a time. 1. Tap Send and pick the Meta AI app in the share list. 2. When it answers, copy the whole reply. 3. Paste it here and tap Fill. The numbers below match the photo order.",
+    "ఒకసారి 5 ఉత్పత్తుల వరకు. 1. పంపండి నొక్కి షేర్ జాబితాలో Meta AI యాప్ ఎంచుకోండి. 2. జవాబు వచ్చాక పూర్తి జవాబు కాపీ చేయండి. 3. ఇక్కడ పేస్ట్ చేసి నింపండి నొక్కండి. కింది సంఖ్యలు ఫోటోల క్రమం.",
+  ),
+  batchSend: p("Send these photos to Meta AI", "ఈ ఫోటోలను Meta AIకి పంపండి"),
+  batchCannotShare: p(
+    "This phone cannot share several photos to another app. Use Claude or Gemma, or the Meta AI button on each product's page.",
+    "ఈ ఫోన్ చాలా ఫోటోలను వేరే యాప్‌కు పంపలేదు. Claude లేదా Gemma వాడండి, లేదా ప్రతి ఉత్పత్తి పేజీలోని Meta AI బటన్ వాడండి.",
+  ),
+  batchFilled: p("Filled", "నింపాం"),
+  batchOf: p("of", "లో"),
+  batchMissing: p("No usable answer for photo", "ఈ ఫోటోకు సరైన జవాబు లేదు"),
+  batchNext: p("Next 5 products", "తదుపరి 5 ఉత్పత్తులు"),
   onlyEmpty: p(
     "Only empty fields are filled; what you typed is kept.",
     "ఖాళీ ఫీల్డ్‌లు మాత్రమే నింపుతాం; మీరు టైప్ చేసినవి అలాగే ఉంటాయి.",
