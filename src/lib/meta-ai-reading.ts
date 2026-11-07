@@ -149,7 +149,7 @@ export function parseMetaReply(kind: MetaKind, text: string): MetaParse {
 }
 
 /** Products sent to Meta AI in one go (one label photo each). Kept small so the reply stays in order and readable. */
-export const META_BATCH_MAX = 5;
+export const META_BATCH_MAX = 10; // owner checked on a real phone, 7 Nov 2026: the Meta AI app takes 10 photos at once
 
 /** One instruction for several label photos; the reply comes back as numbered blocks #1, #2, … */
 export function metaBatchPrompt(n: number): string {
@@ -238,8 +238,8 @@ export const metaUi = {
   ),
   batchTitle: p("Read free with my Meta AI app", "నా Meta AI యాప్‌తో ఉచితంగా చదవండి"),
   batchHow: p(
-    "Up to 5 products at a time. 1. Tap Send and pick the Meta AI app in the share list. 2. When it answers, copy the whole reply. 3. Paste it here and tap Fill. The numbers below match the photo order.",
-    "ఒకసారి 5 ఉత్పత్తుల వరకు. 1. పంపండి నొక్కి షేర్ జాబితాలో Meta AI యాప్ ఎంచుకోండి. 2. జవాబు వచ్చాక పూర్తి జవాబు కాపీ చేయండి. 3. ఇక్కడ పేస్ట్ చేసి నింపండి నొక్కండి. కింది సంఖ్యలు ఫోటోల క్రమం.",
+    "Up to 10 products at a time. 1. Tap Send and pick the Meta AI app in the share list. 2. When it answers, copy the whole reply. 3. Paste it here and tap Fill. The numbers below match the photo order.",
+    "ఒకసారి 10 ఉత్పత్తుల వరకు. 1. పంపండి నొక్కి షేర్ జాబితాలో Meta AI యాప్ ఎంచుకోండి. 2. జవాబు వచ్చాక పూర్తి జవాబు కాపీ చేయండి. 3. ఇక్కడ పేస్ట్ చేసి నింపండి నొక్కండి. కింది సంఖ్యలు ఫోటోల క్రమం.",
   ),
   batchSend: p("Send these photos to Meta AI", "ఈ ఫోటోలను Meta AIకి పంపండి"),
   batchCannotShare: p(
@@ -249,7 +249,7 @@ export const metaUi = {
   batchFilled: p("Filled", "నింపాం"),
   batchOf: p("of", "లో"),
   batchMissing: p("No usable answer for photo", "ఈ ఫోటోకు సరైన జవాబు లేదు"),
-  batchNext: p("Next 5 products", "తదుపరి 5 ఉత్పత్తులు"),
+  batchNext: p("Next 10 products", "తదుపరి 10 ఉత్పత్తులు"),
   onlyEmpty: p(
     "Only empty fields are filled; what you typed is kept.",
     "ఖాళీ ఫీల్డ్‌లు మాత్రమే నింపుతాం; మీరు టైప్ చేసినవి అలాగే ఉంటాయి.",

@@ -7,7 +7,7 @@ test("the batch instruction numbers the photos and asks for the strict format", 
   expect(t).toContain("#1");
   expect(t).toContain("up to #3");
   expect(t).toContain("Do not guess");
-  expect(META_BATCH_MAX).toBe(5);
+  expect(META_BATCH_MAX).toBe(10);
 });
 
 test("a numbered reply fills each product in order; ? stays empty", () => {
@@ -45,4 +45,11 @@ test("missing blocks and numbers beyond the photos sent are left out, never shif
   const s = parseMetaBatch("#1\nPRODUCT: Calpol\nPACK: 2 bottles\nMRP: 3\n", 3);
   expect(s[0]!.fields).toMatchObject({ product_name: "Calpol", pack: "2 bottles", mrp: "3" });
   expect(s[1]!.ok).toBe(false);
+});
+
+test("ten photos in one reply, including #10, each land on their own product", () => {
+  const reply = Array.from({ length: 10 }, (_, i) => `#${i + 1}\nPRODUCT: Med ${i + 1}\nMRP: ${10 + i}`).join("\n");
+  const r = parseMetaBatch(reply, META_BATCH_MAX);
+  expect(r.map((x) => x.fields.product_name)).toEqual(Array.from({ length: 10 }, (_, i) => `Med ${i + 1}`));
+  expect(r[9]!.fields.mrp).toBe("19");
 });

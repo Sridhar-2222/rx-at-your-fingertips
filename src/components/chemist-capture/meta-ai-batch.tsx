@@ -9,7 +9,7 @@ type Item = { id: string; path: string };
 type Msg = { en: string; te: string };
 
 /**
- * Free reading of several product labels with the chemist's own Meta AI app: one share of up to 5 label photos with a
+ * Free reading of several product labels with the chemist's own Meta AI app: one share of up to 10 label photos with a
  * numbered instruction, one pasted reply. The app makes no AI call. Each product's answer goes to onFill, which fills
  * only empty fields; nothing reaches stock until the person confirms that product.
  */

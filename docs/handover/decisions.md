@@ -142,4 +142,4 @@ Assumptions and choices made during autonomous work, so the owner can review or 
 - Owner asked to "try both Meta AI of mobile screen, not of WhatsApp. Then also Claude Haiku."
 - Decision: product label photos may be read by Claude Haiku 5.5 (Anthropic API, paid, roughly ₹4–5 per 100 products) when the chemist picks it on Batch photos. Gemma stays free and remains an option; neither falls back to the other.
 - Needs: ANTHROPIC_API_KEY in Lovable app secrets; Play Data safety form to list Anthropic (product label photos, optional) alongside Google.
-- Meta AI: the Check & confirm page can share up to 5 label photos to the person's own Meta AI app and fill from the pasted reply. Whether the Meta AI app accepts several shared photos at once must be tried on a real phone.
+- Meta AI: the Check & confirm page shares up to 10 label photos to the person's own Meta AI app and fills from the pasted reply. Owner confirmed on a real phone that the Meta AI app accepts 10 photos at once.
