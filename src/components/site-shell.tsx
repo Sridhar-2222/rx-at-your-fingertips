@@ -1,4 +1,5 @@
 import { Link, useNavigate } from "@tanstack/react-router";
+import { businessUi } from "@/lib/business-identity";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { isDeviceAccount, rememberPilotShop } from "@/lib/pilot-session";
@@ -86,6 +87,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
             </nav>
           </details>
           <p className="mt-3 px-3 text-sm opacity-80">{t(ui.footer)}</p>
+          <p className="mt-1 px-3 text-xs opacity-80">{t(businessUi.footer)}</p>
         </div>
       </footer>
     </div>
