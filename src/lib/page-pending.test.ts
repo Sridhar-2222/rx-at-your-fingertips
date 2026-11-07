@@ -33,7 +33,7 @@ test("pilot-code setup guidance accompanies existing auth and welcome checks", (
   expect(pendingItems.pilotCodes.status).toBe("setup");
   expect(pendingHow.pilotCodes.who).toEqual(["claude", "owner", "outside"]);
   expect(pendingForPath("/auth")).toEqual(["otp", "pilotCodes", "pilotRequests"]);
-  expect(pendingForPath("/welcome")).toEqual(["otp", "allVaultButtons", "pilotCodes", "pilotRequests"]);
+  expect(pendingForPath("/welcome")).toEqual(["otp", "pilotCodes", "pilotRequests"]);
 });
 
 test("owner code issuance is setup guidance, not automatic request processing", () => {
@@ -99,3 +99,9 @@ test("all labels are bilingual and each pending list has valid unique items", ()
   expect(shell.indexOf("<PagePending />")).toBeGreaterThan(shell.indexOf("</main>"));
 });
 
+
+test("fixes finished on 7 Nov 2026 no longer show as pending anywhere", async () => {
+  const { pendingPages, pendingRoles } = await import("./page-pending");
+  const done = ["recovery", "captureNext", "dateReports", "shareRecipient", "allVaultButtons", "searchAccess", "receiptBatch"];
+  for (const list of [...Object.values(pendingPages), ...Object.values(pendingRoles)]) for (const d of done) expect(list as readonly string[]).not.toContain(d);
+});

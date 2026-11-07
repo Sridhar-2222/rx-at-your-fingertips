@@ -100,3 +100,9 @@ describe("the selected reader is always one that works", () => {
     expect(pickReader("openai", { openai: false, claude: false, gemma: false })).toBe("off");
   });
 });
+
+test("WhatsApp bill help has Telugu", async () => {
+  const { documentUploadUi } = await import("./document-upload-content");
+  expect(documentUploadUi.whatsappBills.te.length).toBeGreaterThan(0);
+  expect(documentUploadUi.whatsappBills.en).toContain("Share");
+});

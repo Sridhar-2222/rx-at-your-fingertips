@@ -1,6 +1,10 @@
 const p = (en: string, te: string) => ({ en, te });
 export const documentUploadUi = {
   button: p("Upload document", "పత్రం అప్‌లోడ్ చేయండి"),
+  whatsappBills: p(
+    "Bill on WhatsApp? Open it in WhatsApp, tap Share and choose Rx Fingertip. Or save it on this phone first, then choose Gallery or Upload document.",
+    "బిల్లు WhatsAppలో ఉందా? WhatsAppలో తెరిచి, షేర్ నొక్కి Rx Fingertip ఎంచుకోండి. లేదా ముందు ఈ ఫోన్‌లో సేవ్ చేసి, గ్యాలరీ లేదా పత్రం అప్‌లోడ్ ఎంచుకోండి.",
+  ),
   hint: p(
     "PDF, Word (.doc/.docx), Excel (.xls/.xlsx) or CSV. Choose a saved file from your phone.",
     "PDF, Word (.doc/.docx), Excel (.xls/.xlsx) లేదా CSV. ఫోన్‌లో సేవ్ చేసిన ఫైల్ ఎంచుకోండి.",
