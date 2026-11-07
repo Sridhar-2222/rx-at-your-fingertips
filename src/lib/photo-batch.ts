@@ -7,7 +7,7 @@ const p = (en: string, te: string) => ({ en, te });
 /** The database accepts at most 10 photos per capture draft (save_chemist_capture). */
 export const MAX_PHOTOS_PER_PRODUCT = 10;
 /** Keeps one batch to what a phone can hold and upload in one sitting. */
-export const MAX_PRODUCTS = 60;
+export const MAX_PRODUCTS = 100;
 
 export type BatchGroup = { id: string; photoIds: string[] };
 
@@ -32,6 +32,37 @@ export function canAddPhoto(groups: BatchGroup[]): AddCheck {
   if (last && last.photoIds.length >= MAX_PHOTOS_PER_PRODUCT) return "product_full";
   if (readyGroups(groups).length >= MAX_PRODUCTS && (!last || last.photoIds.length === 0)) return "batch_full";
   return "ok";
+}
+
+export type Arrange = "one" | "two" | "current";
+
+/**
+ * Puts photos picked together (e.g. 90 from the gallery or Files) into products.
+ * "one": one product per photo; "two": front + back pairs in order (an odd last photo becomes its own product);
+ * "current": all into the product being photographed (only when they fit in it).
+ * New products start after the current one unless it is still empty. Returns null when they do not fit.
+ */
+export function arrangeSelection(groups: BatchGroup[], photoIds: string[], mode: Arrange, newId: () => string): BatchGroup[] | null {
+  if (!photoIds.length) return groups;
+  const base = groups.length ? groups : [{ id: newId(), photoIds: [] }];
+  const last = base[base.length - 1]!;
+  if (mode === "current") {
+    if (last.photoIds.length + photoIds.length > MAX_PHOTOS_PER_PRODUCT) return null;
+    return [...base.slice(0, -1), { ...last, photoIds: [...last.photoIds, ...photoIds] }];
+  }
+  const size = mode === "one" ? 1 : 2;
+  const chunks: string[][] = [];
+  for (let i = 0; i < photoIds.length; i += size) chunks.push(photoIds.slice(i, i + size));
+  const keepLast = last.photoIds.length > 0;
+  const head = keepLast ? base : base.slice(0, -1);
+  const added = chunks.map((ids, i) => ({ id: i === 0 && !keepLast ? last.id : newId(), photoIds: ids }));
+  if (readyGroups(head).length + added.length > MAX_PRODUCTS) return null;
+  return [...head, ...added];
+}
+
+/** Gallery pickers do not promise an order; sort by when each photo was taken so front/back pairs stay together. */
+export function inTakenOrder<T extends { lastModified: number; name: string }>(files: T[]): T[] {
+  return [...files].sort((a, b) => a.lastModified - b.lastModified || a.name.localeCompare(b.name, undefined, { numeric: true }));
 }
 
 const norm = (s: string) =>
@@ -65,7 +96,21 @@ export const batchUi = {
   photosOf: p("photos", "ఫోటోలు"),
   ready: p("ready on this phone", "ఈ ఫోన్‌లో సిద్ధంగా ఉన్నాయి"),
   productFull: p("10 photos is the most for one product. Tap Next product.", "ఒక ఉత్పత్తికి గరిష్ఠం 10 ఫోటోలు. తదుపరి ఉత్పత్తి నొక్కండి."),
-  batchFull: p("60 products is the most for one batch. Upload these first.", "ఒక బ్యాచ్‌కు గరిష్ఠం 60 ఉత్పత్తులు. ముందు వీటిని అప్‌లోడ్ చేయండి."),
+  batchFull: p("100 products is the most for one batch. Upload these first.", "ఒక బ్యాచ్‌కు గరిష్ఠం 100 ఉత్పత్తులు. ముందు వీటిని అప్‌లోడ్ చేయండి."),
+  fromFiles: p("Choose many: Gallery, Photos, Files", "చాలా ఎంచుకోండి: గ్యాలరీ, ఫోటోలు, ఫైల్స్"),
+  arrangeTitle: p("How are these photos arranged?", "ఈ ఫోటోలు ఎలా ఉన్నాయి?"),
+  picked: p("photos picked", "ఫోటోలు ఎంచుకున్నారు"),
+  arrangeOne: p("One photo per product", "ఒక్కో ఉత్పత్తికి ఒక ఫోటో"),
+  arrangeTwo: p("Two photos per product (front, then back)", "ఒక్కో ఉత్పత్తికి రెండు ఫోటోలు (ముందు, తర్వాత వెనుక)"),
+  arrangeCurrent: p("All for the product I am on now", "ఇప్పుడున్న ఉత్పత్తికే అన్నీ"),
+  makesProducts: p("products", "ఉత్పత్తులు"),
+  cancel: p("Cancel", "రద్దు"),
+  tooMany: p("That is more than this batch can hold (100 products, 10 photos each). Pick fewer or upload these first.", "ఈ బ్యాచ్‌లో పట్టే దానికంటే ఎక్కువ (100 ఉత్పత్తులు, ఒక్కోదానికి 10 ఫోటోలు). తక్కువ ఎంచుకోండి లేదా ముందు ఇవి అప్‌లోడ్ చేయండి."),
+  preparing: p("Preparing photos", "ఫోటోలు సిద్ధం చేస్తోంది"),
+  shareHelp: p(
+    "Photos in Google Photos, WhatsApp or another app? Select them there, tap Share, then choose Rx Fingertip → Product photos (batch). Works when Rx Fingertip is added to the home screen.",
+    "ఫోటోలు Google Photos, WhatsApp లేదా వేరే యాప్‌లో ఉన్నాయా? అక్కడే ఎంచుకుని, షేర్ నొక్కి, Rx Fingertip → ఉత్పత్తి ఫోటోలు (బ్యాచ్) ఎంచుకోండి. Rx Fingertip హోమ్ స్క్రీన్‌కి జోడించినప్పుడు పనిచేస్తుంది.",
+  ),
   consentTitle: p("Upload all?", "అన్నీ అప్‌లోడ్ చేయాలా?"),
   consentHelp: p(
     "Type “yes” or “upload” and tap Send, or tap the microphone and say it. Say or type “no” to wait.",
