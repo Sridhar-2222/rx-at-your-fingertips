@@ -6,6 +6,7 @@ type T = { en: string; te: string };
 const p = (en: string, te: string): T => ({ en, te });
 
 export type TaskPath =
+  | "/customer-vault"
   | "/special-drugs"
   | "/shop-stock"
   | "/stock-moves"
@@ -140,6 +141,14 @@ const T_ = {
       "రీఫిల్ గుర్తుచేతలు, మీ ప్రిస్క్రిప్షన్ ఫైళ్ళు",
     ),
   ),
+  customerVault: task(
+    "/customer-vault",
+    p("Customer vault", "కస్టమర్ వాల్ట్"),
+    p(
+      "Customers' prescriptions, bills, reports; searchable",
+      "కస్టమర్ ప్రిస్క్రిప్షన్లు, బిల్లులు, రిపోర్టులు; వెతకవచ్చు",
+    ),
+  ),
   personal: task(
     "/my-health",
     p("My personal vault", "నా వ్యక్తిగత వాల్ట్"),
@@ -188,10 +197,10 @@ const T_ = {
 export type HomeKind = "chemist" | "distributor" | "hospital" | "clinic" | "patient";
 
 const TASKS: Record<HomeKind, Task[]> = {
-  chemist: [T_.stock, T_.purchaseBill, T_.salesBill, T_.records, T_.review, T_.moves, T_.short, T_.ordersChem, T_.patientOrders, T_.rx, T_.personal, T_.learn, T_.special],
-  distributor: [T_.ordersDist, T_.import, T_.personal, T_.learn],
-  hospital: [T_.hospProfile, T_.dir, T_.personal, T_.learn],
-  clinic: [T_.docProfile, T_.dir, T_.personal, T_.learn],
+  chemist: [T_.stock, T_.purchaseBill, T_.salesBill, T_.records, T_.review, T_.moves, T_.short, T_.ordersChem, T_.patientOrders, T_.customerVault, T_.rx, T_.personal, T_.learn, T_.special],
+  distributor: [T_.ordersDist, T_.import, T_.customerVault, T_.personal, T_.learn],
+  hospital: [T_.hospProfile, T_.dir, T_.customerVault, T_.personal, T_.learn],
+  clinic: [T_.docProfile, T_.dir, T_.customerVault, T_.personal, T_.learn],
   patient: [T_.health, T_.myShops, T_.medCard, T_.docFind, T_.dir, T_.learn],
 };
 

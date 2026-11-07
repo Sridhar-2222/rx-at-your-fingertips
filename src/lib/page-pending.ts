@@ -4,7 +4,8 @@ export type PendingId = keyof typeof pendingItems;
 export const AUDIT_URL =
   "https://github.com/Sridhar-2222/rx-at-your-fingertips/blob/5ba9f2514173e9ab5df917f1aae02e4ae791a73b/docs/handover/2026-11-02-owner-feature-audit.md";
 /** Finished and verified in the app on 7 Nov 2026 (the prepared PRs 54, 56, 60–64 were already covered by later work):
- *  recovery, captureNext, dateReports, shareRecipient, allVaultButtons, searchAccess, receiptBatch; and pilotCodes (replaced by
+ *  recovery, captureNext, dateReports, shareRecipient, allVaultButtons, searchAccess, receiptBatch; patientFiles (built as
+ *  the universal customer vault, /customer-vault); and pilotCodes (replaced by
  *  email one-time-code sign-in the same day). Their entries stay in
  *  page-pending-content.ts as history but are no longer shown on any page. */
 export const pendingRoles: Record<string, readonly PendingId[]> = {
@@ -13,7 +14,6 @@ export const pendingRoles: Record<string, readonly PendingId[]> = {
     "tradeTest",
     "reader",
     "salesReader",
-    "patientFiles",
     "prescription",
     "reminders"
   ],
@@ -27,7 +27,7 @@ export const pendingRoles: Record<string, readonly PendingId[]> = {
     "otp",
     "contact"
   ],
-  doctor: ["doctorWorkflow", "patientFiles", "otp", "contact"],
+  doctor: ["doctorWorkflow", "otp", "contact"],
 };
 const overview: readonly PendingId[] = ["orderFile", "prescription", "departments", "otp"];
 export const pendingPages: Record<string, readonly PendingId[]> = {
@@ -58,7 +58,7 @@ export const pendingPages: Record<string, readonly PendingId[]> = {
   ],
   "/my-shops": ["otp", "contact", "location", "locationTest"],
   "/my-medicines": ["reminders", "location"],
-  "/patient-orders": ["patientFiles", "reminders", "contact", "otp"],
+  "/patient-orders": ["reminders", "contact", "otp"],
   "/rx-reading": ["prescription", "phone"],
   "/doctors": ["doctorWorkflow", "departments", "hospitalInfo", "feedback"],
   "/directory": ["hospitalInfo", "searchAi", "feedback"],

@@ -27,6 +27,7 @@ import { Route as AuthenticatedAttendanceRouteImport } from './routes/_authentic
 import { Route as AuthenticatedBizRouteImport } from './routes/_authenticated/biz'
 import { Route as AuthenticatedBulkReminderRouteImport } from './routes/_authenticated/bulk-reminder'
 import { Route as AuthenticatedBusinessAnalyticsRouteImport } from './routes/_authenticated/business-analytics'
+import { Route as AuthenticatedCustomerVaultRouteImport } from './routes/_authenticated/customer-vault'
 import { Route as AuthenticatedDailySummaryRouteImport } from './routes/_authenticated/daily-summary'
 import { Route as AuthenticatedDirectoryAdminRouteImport } from './routes/_authenticated/directory-admin'
 import { Route as AuthenticatedFeaturesRouteImport } from './routes/_authenticated/features'
@@ -166,6 +167,12 @@ const AuthenticatedBusinessAnalyticsRoute =
   AuthenticatedBusinessAnalyticsRouteImport.update({
     id: '/business-analytics',
     path: '/business-analytics',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedCustomerVaultRoute =
+  AuthenticatedCustomerVaultRouteImport.update({
+    id: '/customer-vault',
+    path: '/customer-vault',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedDailySummaryRoute =
@@ -442,6 +449,7 @@ export interface FileRoutesByFullPath {
   '/biz': typeof AuthenticatedBizRoute
   '/bulk-reminder': typeof AuthenticatedBulkReminderRoute
   '/business-analytics': typeof AuthenticatedBusinessAnalyticsRoute
+  '/customer-vault': typeof AuthenticatedCustomerVaultRoute
   '/daily-summary': typeof AuthenticatedDailySummaryRoute
   '/directory-admin': typeof AuthenticatedDirectoryAdminRoute
   '/features': typeof AuthenticatedFeaturesRoute
@@ -509,6 +517,7 @@ export interface FileRoutesByTo {
   '/biz': typeof AuthenticatedBizRoute
   '/bulk-reminder': typeof AuthenticatedBulkReminderRoute
   '/business-analytics': typeof AuthenticatedBusinessAnalyticsRoute
+  '/customer-vault': typeof AuthenticatedCustomerVaultRoute
   '/daily-summary': typeof AuthenticatedDailySummaryRoute
   '/directory-admin': typeof AuthenticatedDirectoryAdminRoute
   '/features': typeof AuthenticatedFeaturesRoute
@@ -578,6 +587,7 @@ export interface FileRoutesById {
   '/_authenticated/biz': typeof AuthenticatedBizRoute
   '/_authenticated/bulk-reminder': typeof AuthenticatedBulkReminderRoute
   '/_authenticated/business-analytics': typeof AuthenticatedBusinessAnalyticsRoute
+  '/_authenticated/customer-vault': typeof AuthenticatedCustomerVaultRoute
   '/_authenticated/daily-summary': typeof AuthenticatedDailySummaryRoute
   '/_authenticated/directory-admin': typeof AuthenticatedDirectoryAdminRoute
   '/_authenticated/features': typeof AuthenticatedFeaturesRoute
@@ -647,6 +657,7 @@ export interface FileRouteTypes {
     | '/biz'
     | '/bulk-reminder'
     | '/business-analytics'
+    | '/customer-vault'
     | '/daily-summary'
     | '/directory-admin'
     | '/features'
@@ -714,6 +725,7 @@ export interface FileRouteTypes {
     | '/biz'
     | '/bulk-reminder'
     | '/business-analytics'
+    | '/customer-vault'
     | '/daily-summary'
     | '/directory-admin'
     | '/features'
@@ -782,6 +794,7 @@ export interface FileRouteTypes {
     | '/_authenticated/biz'
     | '/_authenticated/bulk-reminder'
     | '/_authenticated/business-analytics'
+    | '/_authenticated/customer-vault'
     | '/_authenticated/daily-summary'
     | '/_authenticated/directory-admin'
     | '/_authenticated/features'
@@ -989,6 +1002,13 @@ declare module '@tanstack/react-router' {
       path: '/business-analytics'
       fullPath: '/business-analytics'
       preLoaderRoute: typeof AuthenticatedBusinessAnalyticsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/customer-vault': {
+      id: '/_authenticated/customer-vault'
+      path: '/customer-vault'
+      fullPath: '/customer-vault'
+      preLoaderRoute: typeof AuthenticatedCustomerVaultRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/daily-summary': {
@@ -1337,6 +1357,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedBizRoute: typeof AuthenticatedBizRoute
   AuthenticatedBulkReminderRoute: typeof AuthenticatedBulkReminderRoute
   AuthenticatedBusinessAnalyticsRoute: typeof AuthenticatedBusinessAnalyticsRoute
+  AuthenticatedCustomerVaultRoute: typeof AuthenticatedCustomerVaultRoute
   AuthenticatedDailySummaryRoute: typeof AuthenticatedDailySummaryRoute
   AuthenticatedDirectoryAdminRoute: typeof AuthenticatedDirectoryAdminRoute
   AuthenticatedFeaturesRoute: typeof AuthenticatedFeaturesRoute
@@ -1378,6 +1399,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedBizRoute: AuthenticatedBizRoute,
   AuthenticatedBulkReminderRoute: AuthenticatedBulkReminderRoute,
   AuthenticatedBusinessAnalyticsRoute: AuthenticatedBusinessAnalyticsRoute,
+  AuthenticatedCustomerVaultRoute: AuthenticatedCustomerVaultRoute,
   AuthenticatedDailySummaryRoute: AuthenticatedDailySummaryRoute,
   AuthenticatedDirectoryAdminRoute: AuthenticatedDirectoryAdminRoute,
   AuthenticatedFeaturesRoute: AuthenticatedFeaturesRoute,

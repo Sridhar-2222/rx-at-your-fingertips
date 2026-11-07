@@ -66,6 +66,10 @@ export const legalUi = {
       "మీ ఆరోగ్య రికార్డులు మీకు మాత్రమే. మీరు 1, 3 లేదా 7 రోజులు షేర్ చేస్తేనే షాప్ చూడగలదు; ఎప్పుడైనా ఆపవచ్చు.",
     ),
     p(
+      "If you join a shop, clinic, hospital or distributor with its code, it can keep your prescriptions, bills and reports privately for you. Only its staff and you can open them, and photos are read on the staff member's phone, not by an AI service. If you leave, your name is hidden from it and no new files are added.",
+      "మీరు కోడ్‌తో షాప్, క్లినిక్, ఆసుపత్రి లేదా డిస్ట్రిబ్యూటర్‌లో చేరితే, అది మీ ప్రిస్క్రిప్షన్లు, బిల్లులు, రిపోర్టులు మీ కోసం ప్రైవేట్‌గా ఉంచగలదు. దాని సిబ్బంది, మీరు మాత్రమే తెరవగలరు; ఫోటోలు సిబ్బంది ఫోన్‌లోనే చదవబడతాయి, AI సేవకు కాదు. మీరు వైదొలగితే మీ పేరు దాచబడుతుంది, కొత్త ఫైళ్ళు చేర్చబడవు.",
+    ),
+    p(
       "Shop records are seen only by that shop's staff and, for orders and bills, by the linked partner shop.",
       "షాప్ రికార్డులు ఆ షాప్ సిబ్బందికి, ఆర్డర్లు మరియు బిల్లుల కోసం లింక్ అయిన భాగస్వామి షాప్‌కు మాత్రమే కనిపిస్తాయి.",
     ),

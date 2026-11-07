@@ -1,0 +1,12 @@
+{
+  "name": "universal-customer-vault",
+  "version": "1.0.0",
+  "description": "Business-neutral customer file vault for Supabase: consent-based joining, private files, on-phone OCR, optional consented AI summaries.",
+  "type": "module",
+  "main": "src/index.ts",
+  "license": "UNLICENSED",
+  "private": true,
+  "scripts": { "test": "bun test tests" },
+  "peerDependencies": { "tesseract.js": ">=5", "@anthropic-ai/sdk": ">=1" },
+  "peerDependenciesMeta": { "@anthropic-ai/sdk": { "optional": true } }
+}

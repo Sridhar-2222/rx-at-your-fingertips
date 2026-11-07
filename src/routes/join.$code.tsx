@@ -19,10 +19,10 @@ export const Route = createFileRoute("/join/$code")({
   ssr: false,
   head: () => ({
     meta: [
-      { title: "Join a chemist shop — Rx Fingertip" },
+      { title: "Join a shop, clinic or hospital — Rx Fingertip" },
       {
         name: "description",
-        content: "Join your chemist shop on Rx Fingertip to send medicine lists before you visit.",
+        content: "Join your chemist shop, clinic or hospital on Rx Fingertip: send medicine lists and keep your files with them.",
       },
       { name: "robots", content: "noindex" },
     ],

@@ -160,3 +160,9 @@ Assumptions and choices made during autonomous work, so the owner can review or 
 - Live data at the switch: 2 pilot shops with records (Shop 33: 3 stock rows, 19 captures; Mega Pharmacy: 2 and 8), each on one shared pilot account; ~10 pilot sign-ins in 14 days. Records stay with the shops.
 - Codes retired on the server (pilot-access answers 410). Phones already signed in keep their session, so each shop adds its people's emails as staff from a phone still signed in. If a shop loses every signed-in phone first, Claude can add its owner by SQL on request.
 - Owner setup (free): put {{ .Token }} in the Supabase "Magic Link" and "Confirm signup" email templates so emails carry the 6-digit code; consider a free custom SMTP (Supabase's built-in email sends only a few per hour).
+
+## 7 Nov 2026: Universal Customer Vault (Rx Fingertip version + separate generic version)
+
+- Owner: "download it and make one compatible for our file and keep one generic separate and use best of OCR and AI. I give you every authorization. I give you complete freedom to choose."
+- "It" = the prepared chemist patient vault (branch claude/chemist-patient-vault, 2 Nov) and the owner's recorded next step "same vault for ALL business partners". The Drive zip "vault-v1-complete-FIXED-V2.zip" is only a placeholder Google Doc (no files inside).
+- Choices made: (1) open the vault and customer joining to chemist, distributor, hospital, clinic; pre-orders stay chemist-only. (2) OCR on the phone for every photo (free, private); text kept for search; kind/date/title suggested and checked by a person. (3) No cloud AI on customer health files in Rx Fingertip: Google's free tier may use inputs; paid AI only in the generic package and only with the customer's separate AI consent, enforced by the database. (4) Join consent text now names file keeping.

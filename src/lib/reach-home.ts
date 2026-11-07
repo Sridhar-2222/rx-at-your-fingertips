@@ -72,6 +72,11 @@ const DOCTOR: ReachArea[] = [
     ),
     items: [
       go(
+        "/customer-vault",
+        p("Customer vault", "కస్టమర్ వాల్ట్"),
+        p("Customers' files kept privately; search inside them", "కస్టమర్ ఫైళ్ళు ప్రైవేట్‌గా; వాటిలో వెతకండి"),
+      ),
+      go(
         "/doctors",
         p("My doctor profile", "నా డాక్టర్ ప్రొఫైల్"),
         p("Timings, specialty and phone patients see", "పేషెంట్లు చూసే సమయాలు, స్పెషాలిటీ, ఫోన్"),
@@ -138,6 +143,11 @@ const HOSPITAL: ReachArea[] = [
     title: p("Reach Your Patients", "మీ పేషెంట్లను చేరండి"),
     intro: p("Patient-facing services of your hospital.", "మీ ఆసుపత్రి పేషెంట్ సేవలు."),
     items: [
+      go(
+        "/customer-vault",
+        p("Customer vault", "కస్టమర్ వాల్ట్"),
+        p("Customers' files kept privately; search inside them", "కస్టమర్ ఫైళ్ళు ప్రైవేట్‌గా; వాటిలో వెతకండి"),
+      ),
       go(
         "/doctors",
         p("Hospital profile", "ఆసుపత్రి ప్రొఫైల్"),
@@ -257,6 +267,11 @@ const DISTRIBUTOR: ReachArea[] = [
       "లింక్ అయిన మీ కెమిస్టులు, వారి ఆర్డర్లు, బిల్లులు, బాకీలు.",
     ),
     items: [
+      go(
+        "/customer-vault",
+        p("Customer vault", "కస్టమర్ వాల్ట్"),
+        p("Customers' files kept privately; search inside them", "కస్టమర్ ఫైళ్ళు ప్రైవేట్‌గా; వాటిలో వెతకండి"),
+      ),
       go(
         "/orders",
         p("Orders received", "అందిన ఆర్డర్లు"),
@@ -554,6 +569,11 @@ const CHEMIST: ReachArea[] = [
       "ప్రిస్క్రిప్షన్లు, మీ ప్రైవేట్ ఫైళ్ళు, వీడియోలు.",
     ),
     items: [
+      go(
+        "/customer-vault",
+        p("Customer vault", "కస్టమర్ వాల్ట్"),
+        p("Customers' files kept privately; search inside them", "కస్టమర్ ఫైళ్ళు ప్రైవేట్‌గా; వాటిలో వెతకండి"),
+      ),
       go(
         "/rx-reading",
         p("Stored prescriptions", "ఉంచిన ప్రిస్క్రిప్షన్లు"),

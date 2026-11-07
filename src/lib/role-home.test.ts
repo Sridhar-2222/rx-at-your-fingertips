@@ -19,14 +19,15 @@ test("each of the five roles gets its own task tiles", () => {
     "/shortages",
     "/orders",
     "/patient-orders",
+    "/customer-vault",
     "/rx-reading",
     "/my-health",
     "/learn",
     "/special-drugs",
   ]);
-  expect(paths("distributor")).toEqual(["/orders", "/stock-import", "/my-health", "/learn"]);
-  expect(paths("hospital")).toEqual(["/doctors", "/directory", "/my-health", "/learn"]);
-  expect(paths("clinic")).toEqual(["/doctors", "/directory", "/my-health", "/learn"]);
+  expect(paths("distributor")).toEqual(["/orders", "/stock-import", "/customer-vault", "/my-health", "/learn"]);
+  expect(paths("hospital")).toEqual(["/doctors", "/directory", "/customer-vault", "/my-health", "/learn"]);
+  expect(paths("clinic")).toEqual(["/doctors", "/directory", "/customer-vault", "/my-health", "/learn"]);
   expect(paths("patient")).toEqual(["/my-health", "/my-shops", "/my-medicines", "/doctors", "/directory", "/learn"]);
 });
 

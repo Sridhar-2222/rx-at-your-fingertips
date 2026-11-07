@@ -47,6 +47,7 @@ export function slug(text: string): string {
 
 /** Names of the existing screens, shown on a feature page so people know where it leads. */
 const SCREEN_NAME: Record<ReachPath, T> = {
+  "/customer-vault": p("Customer vault", "కస్టమర్ వాల్ట్"),
   "/special-drugs": p("Special-drug records", "ప్రత్యేక మందుల రికార్డులు"),
   "/shop-stock": p("Product photos", "ఉత్పత్తి ఫోటోలు"),
   "/stock-moves": p("Purchase & sales", "కొనుగోలు & అమ్మకాలు"),

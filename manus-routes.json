@@ -62,6 +62,12 @@
       "source": "src/routes/_authenticated/photo-check.tsx"
     },
     {
+      "path": "/customer-vault",
+      "kind": "authenticated",
+      "dynamic": false,
+      "source": "src/routes/_authenticated/customer-vault.tsx"
+    },
+    {
       "path": "/my-health",
       "kind": "authenticated",
       "dynamic": false,

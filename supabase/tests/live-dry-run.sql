@@ -68,7 +68,8 @@ insert into v values ('code', public.shop_join_code('10000000-0000-0000-0000-000
 select t.ok('owner gets an 8-letter code', (select val ~ '^[A-HJ-NP-Z2-9]{8}$' from v where k = 'code'));
 select t.ok('second call returns the same code', public.shop_join_code('10000000-0000-0000-0000-00000000000a') = (select val from v where k = 'code'));
 select t.as_user('00000000-0000-0000-0000-0000000000d1');
-select t.ok('distributor cannot have a patient join code', t.fails($$select public.shop_join_code('10000000-0000-0000-0000-00000000000d')$$, 'not_chemist'));
+-- Universal customer vault (7 Nov 2026): every business kind may now have a customer join code.
+select t.ok('distributor can now have a customer join code', public.shop_join_code('10000000-0000-0000-0000-00000000000d') ~ '^[A-HJ-NP-Z2-9]{8}$');
 select t.as_user('00000000-0000-0000-0000-0000000000b1');
 select t.ok('other shop owner cannot read shop A code', t.fails($$select public.shop_join_code('10000000-0000-0000-0000-00000000000a')$$, 'not_allowed'));
 select t.as_user('00000000-0000-0000-0000-0000000000c1');
