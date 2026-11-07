@@ -38,8 +38,8 @@ select t.ok('changing the phone resets verification', (select verification_statu
 select public.set_care_listing_active((select val from cv where k = 'er')::uuid, false);
 
 select t.as_user(null);
-select t.ok('anonymous sees the active lab', t.rows($$select * from public.care_listings where name = 'TEST Diagnostics'$$) = 1);
-select t.ok('anonymous does not see a hidden listing', t.rows($$select * from public.care_listings where name = 'TEST General Casualty'$$) = 0);
+select t.ok('anonymous sees the active lab', t.rows($$select id from public.care_listings where name = 'TEST Diagnostics'$$) = 1);
+select t.ok('anonymous does not see a hidden listing', t.rows($$select id from public.care_listings where name = 'TEST General Casualty'$$) = 0);
 select t.as_user('00000000-0000-0000-0000-0000000003e1');
 select t.ok('editor still sees hidden listing', t.rows($$select * from public.care_listings where name = 'TEST General Casualty'$$) = 1);
 select t.ok('editing a missing listing rejected', t.fails($$select public.set_care_listing_active(gen_random_uuid(), true)$$, 'not_found'));

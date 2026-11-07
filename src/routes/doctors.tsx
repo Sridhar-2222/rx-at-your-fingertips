@@ -28,7 +28,9 @@ export const Route = createFileRoute("/doctors")({
 });
 
 const input = "min-h-12 w-full min-w-0 rounded-lg border-2 border-input bg-background px-3";
-type Prof = { id: string; owner_id: string; kind: "doctor" | "hospital"; name: string; specialty: string | null; town: string; district: string; phone: string | null; timings: string | null; about: string | null; emergency: boolean; insurance_desk: string | null; lab_pickup: string | null; published: boolean; verification_status: string; updated_at: string };
+type Prof = { id: string; owner_id?: string; kind: "doctor" | "hospital"; name: string; specialty: string | null; town: string; district: string; phone: string | null; timings: string | null; about: string | null; emergency: boolean; insurance_desk: string | null; lab_pickup: string | null; published: boolean; verification_status: string; updated_at: string };
+// Visitors cannot read owner_id (20261107030000), so the public list never asks for it; only "my profile" does.
+const PUBLIC_COLS = "id, kind, name, specialty, town, district, phone, timings, about, emergency, insurance_desk, lab_pickup, published, verification_status, updated_at";
 const COLS = "id, owner_id, kind, name, specialty, town, district, phone, timings, about, emergency, insurance_desk, lab_pickup, published, verification_status, updated_at";
 
 function DoctorsPage() {
@@ -37,7 +39,7 @@ function DoctorsPage() {
   const [q, setQ] = useState(""); const [district, setDistrict] = useState(""); const [kind, setKind] = useState("");
   const rows = useQuery({
     queryKey: ["care-profiles"],
-    queryFn: async () => { const { data, error } = await supabase.from("care_profiles").select(COLS).eq("published", true).order("name").limit(1000); if (error) throw error; return data as Prof[]; },
+    queryFn: async () => { const { data, error } = await supabase.from("care_profiles").select(PUBLIC_COLS).eq("published", true).order("name").limit(1000); if (error) throw error; return data as Prof[]; },
   });
   const all = rows.data ?? [];
   const districts = useMemo(() => [...new Set(all.map((r) => r.district))].sort(), [all]);

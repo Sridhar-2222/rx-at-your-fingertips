@@ -46,9 +46,9 @@ try {
   ok("cannot create profile for someone else", !!(await A.c.from("care_profiles").insert({ ...p, kind: "hospital", owner_id: B.id })).error);
   ok("bad phone rejected", !!(await B.c.from("care_profiles").insert({ ...p, owner_id: B.id, phone: "call me" })).error);
   ok("cannot self-verify on create", ((await B.c.from("care_profiles").insert({ ...p, owner_id: B.id, verification_status: "verified" }).select("verification_status").single()).data?.verification_status) === "unverified");
-  ok("draft hidden from public", ((await anonC.from("care_profiles").select("id").eq("owner_id", A.id)).data ?? []).length === 0);
+  ok("draft hidden from public", ((await anonC.from("care_profiles").select("id").eq("name", p.name)).data ?? []).length === 0);
   ok("cannot self-verify on edit", ((await A.c.from("care_profiles").update({ verification_status: "verified", published: true }).eq("owner_id", A.id).select("verification_status, published").single()).data?.verification_status) === "unverified");
-  ok("read-after-write: published visible to public", ((await anonC.from("care_profiles").select("name").eq("owner_id", A.id)).data ?? [])[0]?.name === p.name);
+  ok("read-after-write: published visible to public", ((await anonC.from("care_profiles").select("name").eq("name", p.name)).data ?? [])[0]?.name === p.name);
   ok("other user cannot edit it", ((await B.c.from("care_profiles").update({ name: "Hacked" }).eq("owner_id", A.id).select("id")).data ?? []).length === 0);
   ok("other user cannot delete it", ((await B.c.from("care_profiles").delete().eq("owner_id", A.id).select("id")).data ?? []).length === 0);
   ok("anonymous cannot create", !!(await anonC.from("care_profiles").insert({ ...p, owner_id: A.id })).error);

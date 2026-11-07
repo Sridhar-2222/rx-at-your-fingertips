@@ -32,8 +32,26 @@ end $$;
 grant execute on all functions in schema t to anon, authenticated;
 
 $rxf_dry_0$;
-  -- ===== tests 10_patient_qr_preorders.sql =====
+  -- ===== migration 20261107030000_hide_internal_ids_from_visitors.sql =====
   EXECUTE $rxf_dry_1$
+-- Hide internal account ids and editor notes from signed-out visitors (Lovable security scan, 7 Nov 2026).
+-- The public directory itself (names, towns, phone numbers people call, timings, verification badge) stays public.
+-- care_profiles: visitors no longer see owner_id (the doctor's/hospital's login account id).
+-- care_listings: visitors no longer see created_by / verified_by (directory editor account ids) or verified_note.
+-- Signed-in users and RLS policies are unchanged. No rows change.
+revoke select on public.care_profiles from anon;
+grant select (id, kind, name, specialty, town, district, phone, timings, about, emergency, insurance_desk,
+              lab_pickup, published, verification_status, created_at, updated_at)
+  on public.care_profiles to anon;
+
+revoke select on public.care_listings from anon;
+grant select (id, kind, name, district, town, address, phone, open_24x7, home_collection, services, timings,
+              verification_status, verified_at, active, created_at, updated_at)
+  on public.care_listings to anon;
+
+$rxf_dry_1$;
+  -- ===== tests 10_patient_qr_preorders.sql =====
+  EXECUTE $rxf_dry_2$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Access tests for patient QR join + pre-orders. Synthetic users only; runs on a throwaway local DB.
@@ -174,9 +192,9 @@ select t.ok('audit log contains no medicine names or notes',
 
 reset role;
 
-$rxf_dry_1$;
+$rxf_dry_2$;
   -- ===== tests 20_patient_record_shares.sql =====
-  EXECUTE $rxf_dry_2$
+  EXECUTE $rxf_dry_3$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Access tests for time-limited vault record sharing. Synthetic users only; local throwaway DB.
@@ -314,9 +332,9 @@ select t.ok('audit log has no record titles', not exists (select 1 from public.a
 
 reset role;
 
-$rxf_dry_2$;
+$rxf_dry_3$;
   -- ===== tests 30_care_listings.sql =====
-  EXECUTE $rxf_dry_3$
+  EXECUTE $rxf_dry_4$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Access tests for the labs/emergency directory. Synthetic users only; local throwaway DB.
@@ -359,8 +377,8 @@ select t.ok('changing the phone resets verification', (select verification_statu
 select public.set_care_listing_active((select val from cv where k = 'er')::uuid, false);
 
 select t.as_user(null);
-select t.ok('anonymous sees the active lab', t.rows($$select * from public.care_listings where name = 'TEST Diagnostics'$$) = 1);
-select t.ok('anonymous does not see a hidden listing', t.rows($$select * from public.care_listings where name = 'TEST General Casualty'$$) = 0);
+select t.ok('anonymous sees the active lab', t.rows($$select id from public.care_listings where name = 'TEST Diagnostics'$$) = 1);
+select t.ok('anonymous does not see a hidden listing', t.rows($$select id from public.care_listings where name = 'TEST General Casualty'$$) = 0);
 select t.as_user('00000000-0000-0000-0000-0000000003e1');
 select t.ok('editor still sees hidden listing', t.rows($$select * from public.care_listings where name = 'TEST General Casualty'$$) = 1);
 select t.ok('editing a missing listing rejected', t.fails($$select public.set_care_listing_active(gen_random_uuid(), true)$$, 'not_found'));
@@ -374,9 +392,9 @@ select t.ok('audit log records create, verify, update and hide', (select count(*
 
 reset role;
 
-$rxf_dry_3$;
+$rxf_dry_4$;
   -- ===== tests 40_patient_module_grants.sql =====
-  EXECUTE $rxf_dry_4$
+  EXECUTE $rxf_dry_5$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Privilege tests: with Supabase default privileges in place, the new objects expose only the intended grants.
@@ -411,9 +429,9 @@ select t.ok('signed-in users only have SELECT on the readable new tables (no ins
 
 reset role;
 
-$rxf_dry_4$;
+$rxf_dry_5$;
   -- ===== tests 50_core_grants.sql =====
-  EXECUTE $rxf_dry_5$
+  EXECUTE $rxf_dry_6$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Platform-wide privilege rules (20261030100000_core_grants_hardening). Written as general rules over every
@@ -522,9 +540,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_5$;
+$rxf_dry_6$;
   -- ===== tests 60_order_fulfilment.sql =====
-  EXECUTE $rxf_dry_6$
+  EXECUTE $rxf_dry_7$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- End-to-end chemist <-> distributor flow (issue #11 acceptance): chemist orders 10, distributor confirms 7,
@@ -683,9 +701,9 @@ select t.ok('every step was audited (submit, respond, set_rates, bill, 2 purchas
 
 reset role;
 
-$rxf_dry_6$;
+$rxf_dry_7$;
   -- ===== tests 70_prescriptions.sql =====
-  EXECUTE $rxf_dry_7$
+  EXECUTE $rxf_dry_8$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Prescription reading access and safety rules (existing tables from 20261028172216). Synthetic data only.
@@ -758,9 +776,9 @@ select t.ok('audit rows for prescription lines hold no medicine text',
 
 reset role;
 
-$rxf_dry_7$;
+$rxf_dry_8$;
   -- ===== tests 80_invites_returns.sql =====
-  EXECUTE $rxf_dry_8$
+  EXECUTE $rxf_dry_9$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Distributor invitations and chemist returns (20261030130000). Synthetic data only.
@@ -861,9 +879,9 @@ select t.ok('every invite and return step was audited',
 
 reset role;
 
-$rxf_dry_8$;
+$rxf_dry_9$;
   -- ===== tests 85_distributor_stock_safety.sql =====
-  EXECUTE $rxf_dry_9$
+  EXECUTE $rxf_dry_10$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Distributor stock sharing and order allocation safety. Synthetic rows only.
@@ -1084,9 +1102,9 @@ SELECT t.ok('stock sharing, import, order, reservation, cancellation and receipt
 
 reset role;
 
-$rxf_dry_9$;
+$rxf_dry_10$;
   -- ===== tests 90_uploads_care_verification.sql =====
-  EXECUTE $rxf_dry_10$
+  EXECUTE $rxf_dry_11$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Upload restrictions and doctor/hospital verification (20261030140000). Synthetic data only.
@@ -1146,9 +1164,9 @@ select t.ok('verify and unverify were audited without the note', (select count(*
 
 reset role;
 
-$rxf_dry_10$;
+$rxf_dry_11$;
   -- ===== tests 95_vital_check.sql =====
-  EXECUTE $rxf_dry_11$
+  EXECUTE $rxf_dry_12$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 
@@ -1197,9 +1215,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_11$;
+$rxf_dry_12$;
   -- ===== tests 97_care_announcements.sql =====
-  EXECUTE $rxf_dry_12$
+  EXECUTE $rxf_dry_13$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Access tests for doctor/hospital announcements. Synthetic users only; local throwaway DB.
@@ -1282,9 +1300,9 @@ select t.ok('ann: audit log records publish and withdraw with workspace',
 
 reset role;
 
-$rxf_dry_12$;
+$rxf_dry_13$;
   -- ===== tests 98_whatsapp_operations.sql =====
-  EXECUTE $rxf_dry_13$
+  EXECUTE $rxf_dry_14$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Access tests for WhatsApp Phase 1 (linking + acting as the linked person). Synthetic users; local throwaway DB.
@@ -1387,9 +1405,9 @@ select t.ok('wa: linking and unlinking are audited without the full number',
 
 reset role;
 
-$rxf_dry_13$;
+$rxf_dry_14$;
   -- ===== tests 99_owner_observations.sql =====
-  EXECUTE $rxf_dry_14$
+  EXECUTE $rxf_dry_15$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Focused security checks for the private owner improvement register.
@@ -1435,9 +1453,9 @@ select t.ok('owner observation policies exist', (
 
 reset role;
 
-$rxf_dry_14$;
+$rxf_dry_15$;
   -- ===== tests 99a_storage_bucket_parity.sql =====
-  EXECUTE $rxf_dry_15$
+  EXECUTE $rxf_dry_16$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Storage bucket parity (20261106173648). Bucket metadata only, no users needed.
@@ -1454,9 +1472,9 @@ select t.ok('every bucket is private and limits file types',
 
 reset role;
 
-$rxf_dry_15$;
+$rxf_dry_16$;
   -- ===== tests 99b_photo_desk_review.sql =====
-  EXECUTE $rxf_dry_16$
+  EXECUTE $rxf_dry_17$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Photo Desk second-person review (20261106200000). Synthetic data only.
@@ -1545,9 +1563,37 @@ select t.ok('authenticated cannot write review columns directly',
 
 reset role;
 
-$rxf_dry_16$;
+$rxf_dry_17$;
+  -- ===== tests 99c_hide_internal_ids.sql =====
+  EXECUTE $rxf_dry_18$
+reset role;
+select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
+-- Signed-out visitors see the public directory but not internal account ids or editor notes (20261107030000).
+select t.ok('visitors cannot read care_profiles.owner_id', not has_column_privilege('anon', 'public.care_profiles', 'owner_id', 'SELECT'));
+select t.ok('visitors can read public profile fields incl. phone',
+  has_column_privilege('anon', 'public.care_profiles', 'name', 'SELECT') and has_column_privilege('anon', 'public.care_profiles', 'phone', 'SELECT')
+  and has_column_privilege('anon', 'public.care_profiles', 'verification_status', 'SELECT'));
+select t.ok('visitors cannot read listing editor ids or note',
+  not has_column_privilege('anon', 'public.care_listings', 'created_by', 'SELECT')
+  and not has_column_privilege('anon', 'public.care_listings', 'verified_by', 'SELECT')
+  and not has_column_privilege('anon', 'public.care_listings', 'verified_note', 'SELECT'));
+select t.ok('visitors can read public listing fields incl. phone',
+  has_column_privilege('anon', 'public.care_listings', 'phone', 'SELECT') and has_column_privilege('anon', 'public.care_listings', 'verified_at', 'SELECT'));
+select t.ok('signed-in users keep owner_id (own profile editor)', has_column_privilege('authenticated', 'public.care_profiles', 'owner_id', 'SELECT'));
+-- The exact column lists the app uses for visitors still work.
+set role anon;
+select t.ok('public doctors query works for visitors',
+  t.rows('select id, kind, name, specialty, town, district, phone, timings, about, emergency, insurance_desk, lab_pickup, published, verification_status, updated_at from public.care_profiles where published') >= 0);
+select t.ok('public listings query works for visitors',
+  t.rows('select id, kind, name, district, town, address, phone, open_24x7, home_collection, services, timings, verification_status, verified_at, active from public.care_listings') >= 0);
+select t.ok('visitors selecting owner_id are refused', t.fails('select owner_id from public.care_profiles'));
+reset role;
+
+reset role;
+
+$rxf_dry_18$;
   -- ===== summary =====
-  EXECUTE $rxf_dry_17$
+  EXECUTE $rxf_dry_19$
 
 reset role;
 do $s$
@@ -1559,6 +1605,6 @@ begin
   raise exception 'DRY RUN FINISHED (all changes rolled back): % passed, % failed. Failures: %', p, f, fails;
 end $s$;
 
-$rxf_dry_17$;
+$rxf_dry_19$;
 END
 $rxf_dry$;
