@@ -18,7 +18,7 @@ import { pendingForPath, pendingPages } from "./page-pending";
 
 const TELUGU = /[ఀ-౿]/;
 
-test("every item on the nine chemist Reach pages has its own feature page", () => {
+test("every item on the ten chemist Reach pages has its own feature page", () => {
   const ids = featuresFor("chemist").map((f) => f.id);
   const items = reachAreasFor("chemist").flatMap((a) =>
     a.items.map((i) => chemistFeatureId(a.id, i.title.en)),
@@ -65,10 +65,10 @@ test("each feature page keeps its own observation notes", () => {
 test("a feature page lists what is pending on the screen it opens", () => {
   const current = findFeature(
     "chemist",
-    chemistFeatureId("chemist-shop-stock", "Stock records & expiry"),
+    chemistFeatureId("chemist-stock", "Expiry"),
   )!;
   expect(pendingForPath(featurePath(current))).toEqual(pendingPages["/stock-records"]!);
-  const gst = findFeature("chemist", chemistFeatureId("chemist-invoicing", "GST sales invoice"))!;
+  const gst = findFeature("chemist", chemistFeatureId("chemist-sell", "GST invoice"))!;
   expect(gst.to).toBeNull();
   expect(pendingForPath(featurePath(gst))).toEqual([]);
 });

@@ -30,6 +30,7 @@ import { Route as AuthenticatedBusinessAnalyticsRouteImport } from './routes/_au
 import { Route as AuthenticatedDailySummaryRouteImport } from './routes/_authenticated/daily-summary'
 import { Route as AuthenticatedDirectoryAdminRouteImport } from './routes/_authenticated/directory-admin'
 import { Route as AuthenticatedFeaturesRouteImport } from './routes/_authenticated/features'
+import { Route as AuthenticatedHelpRouteImport } from './routes/_authenticated/help'
 import { Route as AuthenticatedImprovementRegisterRouteImport } from './routes/_authenticated/improvement-register'
 import { Route as AuthenticatedMyHealthRouteImport } from './routes/_authenticated/my-health'
 import { Route as AuthenticatedMyMedicinesRouteImport } from './routes/_authenticated/my-medicines'
@@ -183,6 +184,11 @@ const AuthenticatedDirectoryAdminRoute =
 const AuthenticatedFeaturesRoute = AuthenticatedFeaturesRouteImport.update({
   id: '/features',
   path: '/features',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedHelpRoute = AuthenticatedHelpRouteImport.update({
+  id: '/help',
+  path: '/help',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedImprovementRegisterRoute =
@@ -445,6 +451,7 @@ export interface FileRoutesByFullPath {
   '/daily-summary': typeof AuthenticatedDailySummaryRoute
   '/directory-admin': typeof AuthenticatedDirectoryAdminRoute
   '/features': typeof AuthenticatedFeaturesRoute
+  '/help': typeof AuthenticatedHelpRoute
   '/improvement-register': typeof AuthenticatedImprovementRegisterRoute
   '/my-health': typeof AuthenticatedMyHealthRoute
   '/my-medicines': typeof AuthenticatedMyMedicinesRoute
@@ -512,6 +519,7 @@ export interface FileRoutesByTo {
   '/daily-summary': typeof AuthenticatedDailySummaryRoute
   '/directory-admin': typeof AuthenticatedDirectoryAdminRoute
   '/features': typeof AuthenticatedFeaturesRoute
+  '/help': typeof AuthenticatedHelpRoute
   '/improvement-register': typeof AuthenticatedImprovementRegisterRoute
   '/my-health': typeof AuthenticatedMyHealthRoute
   '/my-medicines': typeof AuthenticatedMyMedicinesRoute
@@ -581,6 +589,7 @@ export interface FileRoutesById {
   '/_authenticated/daily-summary': typeof AuthenticatedDailySummaryRoute
   '/_authenticated/directory-admin': typeof AuthenticatedDirectoryAdminRoute
   '/_authenticated/features': typeof AuthenticatedFeaturesRoute
+  '/_authenticated/help': typeof AuthenticatedHelpRoute
   '/_authenticated/improvement-register': typeof AuthenticatedImprovementRegisterRoute
   '/_authenticated/my-health': typeof AuthenticatedMyHealthRoute
   '/_authenticated/my-medicines': typeof AuthenticatedMyMedicinesRoute
@@ -650,6 +659,7 @@ export interface FileRouteTypes {
     | '/daily-summary'
     | '/directory-admin'
     | '/features'
+    | '/help'
     | '/improvement-register'
     | '/my-health'
     | '/my-medicines'
@@ -717,6 +727,7 @@ export interface FileRouteTypes {
     | '/daily-summary'
     | '/directory-admin'
     | '/features'
+    | '/help'
     | '/improvement-register'
     | '/my-health'
     | '/my-medicines'
@@ -785,6 +796,7 @@ export interface FileRouteTypes {
     | '/_authenticated/daily-summary'
     | '/_authenticated/directory-admin'
     | '/_authenticated/features'
+    | '/_authenticated/help'
     | '/_authenticated/improvement-register'
     | '/_authenticated/my-health'
     | '/_authenticated/my-medicines'
@@ -1010,6 +1022,13 @@ declare module '@tanstack/react-router' {
       path: '/features'
       fullPath: '/features'
       preLoaderRoute: typeof AuthenticatedFeaturesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/help': {
+      id: '/_authenticated/help'
+      path: '/help'
+      fullPath: '/help'
+      preLoaderRoute: typeof AuthenticatedHelpRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/improvement-register': {
@@ -1340,6 +1359,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedDailySummaryRoute: typeof AuthenticatedDailySummaryRoute
   AuthenticatedDirectoryAdminRoute: typeof AuthenticatedDirectoryAdminRoute
   AuthenticatedFeaturesRoute: typeof AuthenticatedFeaturesRoute
+  AuthenticatedHelpRoute: typeof AuthenticatedHelpRoute
   AuthenticatedImprovementRegisterRoute: typeof AuthenticatedImprovementRegisterRoute
   AuthenticatedMyHealthRoute: typeof AuthenticatedMyHealthRoute
   AuthenticatedMyMedicinesRoute: typeof AuthenticatedMyMedicinesRoute
@@ -1381,6 +1401,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedDailySummaryRoute: AuthenticatedDailySummaryRoute,
   AuthenticatedDirectoryAdminRoute: AuthenticatedDirectoryAdminRoute,
   AuthenticatedFeaturesRoute: AuthenticatedFeaturesRoute,
+  AuthenticatedHelpRoute: AuthenticatedHelpRoute,
   AuthenticatedImprovementRegisterRoute: AuthenticatedImprovementRegisterRoute,
   AuthenticatedMyHealthRoute: AuthenticatedMyHealthRoute,
   AuthenticatedMyMedicinesRoute: AuthenticatedMyMedicinesRoute,

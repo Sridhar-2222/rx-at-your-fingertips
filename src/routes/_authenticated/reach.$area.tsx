@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ChevronRight, Clock } from "lucide-react";
+import { ChevronRight } from "lucide-react";
+import { HelpLink } from "@/components/help-link";
 import { SiteShell } from "@/components/site-shell";
 import { BackHome, NotMember } from "@/components/task-nav";
 import { Loading, LoadFailed } from "@/components/net-status";
@@ -58,63 +59,36 @@ function ReachPage() {
     );
 
   const Icon = REACH_ICONS[area.icon];
-  const hasSoon = area.items.some((i) => !i.to);
+  // Buttons only: built actions with their name; explanations live on /help, unbuilt ones stay hidden.
+  const ready = area.items.filter((i) => i.to);
   return (
     <SiteShell>
       <div className="mx-auto max-w-2xl space-y-5 px-4 py-6">
-        <BackHome />
+        <div className="flex items-center justify-between gap-2">
+          <BackHome />
+          <HelpLink />
+        </div>
         <header className="flex items-center gap-3">
           <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
             <Icon aria-hidden className="h-8 w-8" />
           </span>
-          <div className="min-w-0">
-            <h1 className="text-2xl font-bold leading-tight text-primary sm:text-3xl">
-              {t(area.title)}
-            </h1>
-            <p className="text-muted-foreground">{t(area.intro)}</p>
-          </div>
+          <h1 className="min-w-0 text-3xl font-bold leading-tight text-primary">{t(area.title)}</h1>
         </header>
-        <ul className="grid gap-2 sm:grid-cols-2">
-          {area.items.map((item) => (
+        <ul className="grid gap-3 sm:grid-cols-2">
+          {ready.map((item) => (
             <li key={item.title.en}>
-              {item.to ? (
-                <Link
-                  to={item.to}
-                  className="flex min-h-16 items-center gap-3 rounded-xl border-2 border-primary/30 bg-background p-3 hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                >
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-lg font-bold leading-snug text-primary">
-                      {t(item.title)}
-                    </span>
-                    <span className="block text-sm leading-snug text-muted-foreground">
-                      {t(item.hint)}
-                    </span>
-                  </span>
-                  <ChevronRight aria-hidden className="h-5 w-5 shrink-0 text-primary" />
-                </Link>
-              ) : (
-                <div
-                  aria-disabled
-                  className="flex min-h-16 items-center gap-3 rounded-xl border-2 border-dashed bg-muted/40 p-3"
-                >
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-lg font-bold leading-snug text-muted-foreground">
-                      {t(item.title)}
-                    </span>
-                    <span className="block text-sm leading-snug text-muted-foreground">
-                      {t(item.hint)}
-                    </span>
-                  </span>
-                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-secondary px-2 py-1 text-xs font-semibold">
-                    <Clock aria-hidden className="h-3.5 w-3.5" />
-                    {t(reachUi.notBuilt)}
-                  </span>
-                </div>
-              )}
+              <Link
+                to={item.to!}
+                className="flex min-h-16 items-center gap-3 rounded-2xl border-2 border-primary/30 bg-background px-4 py-3 hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <span className="min-w-0 flex-1 text-xl font-bold leading-snug text-primary">
+                  {t(item.title)}
+                </span>
+                <ChevronRight aria-hidden className="h-6 w-6 shrink-0 text-primary" />
+              </Link>
             </li>
           ))}
         </ul>
-        {hasSoon && <p className="text-sm text-muted-foreground">{t(reachUi.notBuiltNote)}</p>}
       </div>
     </SiteShell>
   );

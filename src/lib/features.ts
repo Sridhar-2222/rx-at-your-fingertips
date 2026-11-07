@@ -75,9 +75,12 @@ const SCREEN_NAME: Record<ReachPath, T> = {
   "/daily-summary": p("Daily summary", "రోజువారీ సారాంశం"),
   "/bulk-reminder": p("Bulk reminder", "బల్క్ రిమైండర్"),
   "/biz": p("Business", "వ్యాపారం"),
+  "/photo-batch": p("Batch photos", "బ్యాచ్ ఫోటోలు"),
+  "/photo-check": p("Check & confirm", "తనిఖీ & నిర్ధారణ"),
+  "/shop-poster": p("Shop join poster", "షాప్ జాయిన్ పోస్టర్"),
 };
 
-/** Chemist features: one per item on the nine chemist Reach pages (src/lib/reach-home.ts). */
+/** Chemist features: one per item on the ten chemist Reach pages (src/lib/reach-home.ts). */
 function chemistFeatures(): Feature[] {
   return reachAreasFor("chemist").flatMap((a) =>
     a.items.map((i) => ({

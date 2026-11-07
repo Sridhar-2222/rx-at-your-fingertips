@@ -155,9 +155,9 @@ export const PRIVATE_PATHS = ["/pharmacy", "/shop-stock", "/orders", "/welcome",
   // Reach benefit pages (src/lib/reach-home.ts); a test keeps this list in step with the area ids.
   "/reach/doctor-patients", "/reach/hospital-patients", "/reach/hospital-departments", "/reach/hospital-accounts",
   "/reach/distributor-chemists", "/reach/distributor-inventory",
-  "/reach/chemist-patient", "/reach/chemist-stockist", "/reach/chemist-shop-stock", "/reach/chemist-invoicing",
-  "/reach/chemist-purchase", "/reach/chemist-transactions", "/reach/chemist-documents", "/reach/chemist-reports",
-  "/reach/chemist-accounting",
+  "/reach/chemist-sell", "/reach/chemist-buy", "/reach/chemist-stock", "/reach/chemist-order",
+  "/reach/chemist-patients", "/reach/chemist-money", "/reach/chemist-reports", "/reach/chemist-staff",
+  "/reach/chemist-documents", "/reach/chemist-learn", "/help",
   "/reach/patient-documents", "/reach/patient-hospitals", "/reach/patient-chemists", "/reach/patient-personal",
   "/reach/patient-support", "/reach/patient-education", "/reach/patient-records", "/reach/patient-services",
   "/reach/patient-globe"] as const;

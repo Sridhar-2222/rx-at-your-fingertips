@@ -23,15 +23,16 @@ test("each role gets its own Reach buttons, in the agreed number and order", () 
   ]);
   expect(titles("distributor")).toEqual(["Reach Your Chemists", "Reach Your Inventory"]);
   expect(titles("chemist")).toEqual([
-    "Reach Patient",
-    "Reach Stockist",
-    "Reach Stock in Your Shop",
-    "Reach Invoicing",
-    "Reach Purchase Data",
-    "Reach Transactions Data",
-    "Reach Your Documents",
-    "Reach Stock Data & Reports",
-    "Reach Accounting",
+    "Sell",
+    "Buy",
+    "Stock",
+    "Order",
+    "Patients",
+    "Money",
+    "Reports",
+    "Staff",
+    "Documents",
+    "Learn",
   ]);
   expect(titles("patient")).toEqual([
     "My Documents",
@@ -46,8 +47,8 @@ test("each role gets its own Reach buttons, in the agreed number and order", () 
   ]);
 });
 
-test("nine-button homes use a 3 × 3 grid; doctor has one full-width button", () => {
-  expect(reachColumns(reachAreasFor("chemist").length)).toBe(3);
+test("ten chemist buttons use 2 × 5; nine-button homes 3 × 3; doctor one full-width button", () => {
+  expect(reachColumns(reachAreasFor("chemist").length)).toBe(2);
   expect(reachColumns(reachAreasFor("patient").length)).toBe(3);
   expect(reachColumns(reachAreasFor("hospital").length)).toBe(3);
   expect(reachColumns(reachAreasFor("distributor").length)).toBe(2);
@@ -98,4 +99,24 @@ test("all Reach text has real Telugu and fits a 360px phone", () => {
     }
   }
   for (const s of Object.values(reachUi)) expect(TELUGU.test(s.te)).toBe(true);
+});
+
+test("old chemist Reach links open their new button", () => {
+  expect(reachArea("chemist-invoicing")?.id).toBe("chemist-sell");
+  expect(reachArea("chemist-shop-stock")?.id).toBe("chemist-stock");
+  expect(reachArea("chemist-accounting")?.id).toBe("chemist-money");
+  expect(reachArea("chemist-documents")?.id).toBe("chemist-documents");
+});
+
+test("button pages show names only: explanations are kept for the Help page", () => {
+  const page = readFileSync(
+    new URL("../routes/_authenticated/reach.$area.tsx", import.meta.url),
+    "utf8",
+  );
+  expect(page).not.toContain("area.intro");
+  expect(page).not.toContain("item.hint");
+  expect(page).toContain("<HelpLink />");
+  const help = readFileSync(new URL("../routes/_authenticated/help.tsx", import.meta.url), "utf8");
+  expect(help).toContain("a.intro");
+  expect(help).toContain("i.hint");
 });

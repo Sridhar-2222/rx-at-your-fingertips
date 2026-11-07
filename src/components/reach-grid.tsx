@@ -20,6 +20,7 @@ import {
   Stethoscope,
   Store,
   Truck,
+  UserCog,
   Users,
   Wallet,
   type LucideIcon,
@@ -51,6 +52,7 @@ export const REACH_ICONS: Record<ReachIcon, LucideIcon> = {
   clipboard: ClipboardList,
   stethoscope: Stethoscope,
   globe: Globe,
+  "user-cog": UserCog,
 };
 
 const COLS = { 1: "grid-cols-1", 2: "grid-cols-2", 3: "grid-cols-3" } as const;

@@ -20,7 +20,10 @@ export type ReachPath =
   | "/attendance"
   | "/daily-summary"
   | "/bulk-reminder"
-  | "/biz";
+  | "/biz"
+  | "/photo-batch"
+  | "/photo-check"
+  | "/shop-poster";
 
 export type ReachIcon =
   | "users"
@@ -44,7 +47,8 @@ export type ReachIcon =
   | "graduation-cap"
   | "clipboard"
   | "stethoscope"
-  | "globe";
+  | "globe"
+  | "user-cog";
 
 export type ReachItem = { title: T; hint: T; to?: ReachPath };
 export type ReachArea = {
@@ -326,257 +330,204 @@ const DISTRIBUTOR: ReachArea[] = [
   },
 ];
 
-// ---------- Chemist: NINE buttons (3 × 3) ----------
+// ---------- Chemist: TEN buttons (owner plan 8 Nov 2026: one page, buttons only, 2 × 5) ----------
+// Short one-word buttons; each opens its actions. Hints are shown only on the Help page (/help).
 const CHEMIST: ReachArea[] = [
   {
-    id: "chemist-patient",
-    kind: "chemist",
-    icon: "users",
-    title: p("Reach Patient", "పేషెంట్‌ను చేరండి"),
-    intro: p(
-      "Patients who joined your shop and their medicine lists.",
-      "మీ షాప్‌లో చేరిన పేషెంట్లు, వారి మందుల జాబితాలు.",
-    ),
-    items: [
-      go(
-        "/patient-orders",
-        p("Patient pre-orders", "రోగుల ప్రీ-ఆర్డర్లు"),
-        p(
-          "Shop code, medicine lists, shared prescriptions",
-          "షాప్ కోడ్, మందుల జాబితాలు, పంచుకున్న ప్రిస్క్రిప్షన్లు",
-        ),
-      ),
-      go(
-        "/rx-reading",
-        p("Prescription reading", "ప్రిస్క్రిప్షన్ చదవడం"),
-        p(
-          "Store a prescription and confirm each line",
-          "ప్రిస్క్రిప్షన్ ఉంచి ప్రతి వరుస నిర్ధారించండి",
-        ),
-      ),
-      go(
-        "/doctors",
-        p("Doctors & hospitals", "డాక్టర్లు & ఆసుపత్రులు"),
-        p("Refer patients by specialty and town", "స్పెషాలిటీ, పట్టణం వారీగా రోగులను రిఫర్ చేయండి"),
-      ),
-      soon(
-        p("Add new patient", "కొత్త రోగిని చేర్చండి"),
-        p("Register a walk-in patient with consent", "అనుమతితో వచ్చిన రోగిని నమోదు చేయండి"),
-      ),
-      soon(
-        p("Patient history", "రోగి చరిత్ర"),
-        p(
-          "Past purchases and prescriptions per patient",
-          "ప్రతి రోగి గత కొనుగోళ్లు, ప్రిస్క్రిప్షన్లు",
-        ),
-      ),
-      soon(
-        p("Medicine reminders", "మందుల గుర్తుచేతలు"),
-        p("Refill and dose reminders for patients", "రోగులకు రీఫిల్, మోతాదు గుర్తుచేతలు"),
-      ),
-      soon(
-        p("Patient follow-up", "రోగి ఫాలో-అప్"),
-        p("Follow up after a sale or prescription", "అమ్మకం లేదా ప్రిస్క్రిప్షన్ తర్వాత ఫాలో-అప్"),
-      ),
-      soon(
-        p("WhatsApp to patients", "రోగులకు వాట్సాప్"),
-        p(
-          "Consent-based messages via WhatsApp Cloud API",
-          "వాట్సాప్ క్లౌడ్ API ద్వారా అనుమతితో సందేశాలు",
-        ),
-      ),
-      soon(
-        p("Rx medicine matching", "ప్రిస్క్రిప్షన్ మందుల సరిపోలిక"),
-        p(
-          "Read medicine names and match with your stock",
-          "మందుల పేర్లు చదివి మీ స్టాక్‌తో సరిపోల్చండి",
-        ),
-      ),
-    ],
-  },
-  {
-    id: "chemist-stockist",
-    kind: "chemist",
-    icon: "truck",
-    title: p("Reach Stockist", "స్టాకిస్ట్‌ను చేరండి"),
-    intro: p(
-      "Order from your distributors and track what is short.",
-      "మీ డిస్ట్రిబ్యూటర్ల నుండి ఆర్డర్, కొరత ట్రాక్.",
-    ),
-    items: [
-      go(
-        "/shortages",
-        p("Shortage list", "కొరత జాబితా"),
-        p("Note what is short and order it", "తక్కువ ఉన్నవి నమోదు చేసి ఆర్డర్ చేయండి"),
-      ),
-      go(
-        "/orders",
-        p("Orders to distributors", "డిస్ట్రిబ్యూటర్లకు ఆర్డర్లు"),
-        p("Order, distributor stock, invitations", "ఆర్డర్, డిస్ట్రిబ్యూటర్ స్టాక్, ఆహ్వానాలు"),
-      ),
-      soon(
-        p("Stockist directory", "స్టాకిస్టుల జాబితా"),
-        p("Find and search stockists and distributors", "స్టాకిస్టులు, డిస్ట్రిబ్యూటర్లను వెతకండి"),
-      ),
-      soon(
-        p("WhatsApp to stockists", "స్టాకిస్టులకు వాట్సాప్"),
-        p("Send orders and messages on WhatsApp", "వాట్సాప్‌లో ఆర్డర్లు, సందేశాలు పంపండి"),
-      ),
-    ],
-  },
-  {
-    id: "chemist-shop-stock",
-    kind: "chemist",
-    icon: "pill",
-    title: p("Reach Stock in Your Shop", "మీ షాప్ స్టాక్‌ను చేరండి"),
-    intro: p(
-      "Photograph products and keep shelf stock right.",
-      "ఉత్పత్తుల ఫోటోలు తీసి షెల్ఫ్ స్టాక్ సరిగ్గా ఉంచండి.",
-    ),
-    items: [
-      go(
-        "/stock-book",
-        p("Daily stock book", "రోజువారీ స్టాక్ పుస్తకం"),
-        p(
-          "Opening + purchases − sales = closing stock",
-          "ప్రారంభ + కొనుగోళ్లు − అమ్మకాలు = ముగింపు స్టాక్",
-        ),
-      ),
-      go(
-        "/shop-stock",
-        p("Product photos", "ఉత్పత్తి ఫోటోలు"),
-        p(
-          "Label photos, then product, batch, expiry, MRP",
-          "లేబుల్ ఫోటోలు, తర్వాత ఉత్పత్తి, బ్యాచ్, గడువు, MRP",
-        ),
-      ),
-      go(
-        "/stock-records",
-        p("Stock records & expiry", "స్టాక్ రికార్డులు & గడువు"),
-        p(
-          "Find stock, expiry list, weekly shelf count",
-          "స్టాక్ వెతకండి, గడువు జాబితా, వారపు షెల్ఫ్ లెక్క",
-        ),
-      ),
-      go(
-        "/special-drugs",
-        p("Special-drug records", "ప్రత్యేక మందుల రికార్డులు"),
-        p("Reconcile purchases with bills", "కొనుగోళ్లను బిల్లులతో సరిపోల్చండి"),
-      ),
-    ],
-  },
-  {
-    id: "chemist-invoicing",
+    id: "chemist-sell",
     kind: "chemist",
     icon: "receipt",
-    title: p("Reach Invoicing", "ఇన్వాయిసింగ్‌ను చేరండి"),
-    intro: p("Sales bills of your shop.", "మీ షాప్ అమ్మకాల బిల్లులు."),
+    title: p("Sell", "అమ్మకం"),
+    intro: p("Make a bill for a customer.", "కస్టమర్‌కు బిల్లు చేయండి."),
     items: [
       go(
         "/sales-bill",
-        p("Handwritten sales bill", "చేతిరాత అమ్మకాల బిల్లు"),
+        p("Sales slip", "సేల్స్ స్లిప్"),
+        p("Write a sale; stock goes down by itself", "అమ్మకం రాయండి; స్టాక్ దానంతట అదే తగ్గుతుంది"),
+      ),
+      go(
+        "/patient-orders",
+        p("Patient orders", "పేషెంట్ ఆర్డర్లు"),
         p(
-          "Bill photos, then items and quantities sold",
-          "బిల్లు ఫోటోలు, తర్వాత అమ్మిన వస్తువులు, పరిమాణాలు",
+          "Orders patients sent from phone or WhatsApp",
+          "పేషెంట్లు ఫోన్ లేదా వాట్సాప్ నుండి పంపిన ఆర్డర్లు",
         ),
       ),
       soon(
-        p("GST sales invoice", "GST అమ్మకాల ఇన్వాయిస్"),
-        p("Printed GST bill for customers", "కస్టమర్లకు ప్రింట్ చేసిన GST బిల్లు"),
+        p("GST invoice", "GST ఇన్వాయిస్"),
+        p("Invoice with CGST, SGST and IGST checks", "CGST, SGST, IGST తనిఖీలతో ఇన్వాయిస్"),
       ),
       soon(
-        p("Customer details", "కస్టమర్ వివరాలు"),
-        p("Name and phone on the bill", "బిల్లుపై పేరు, ఫోన్"),
-      ),
-      soon(
-        p("Print & share invoice", "ఇన్వాయిస్ ప్రింట్ & షేర్"),
-        p("Print the bill or send it on WhatsApp", "బిల్లు ప్రింట్ చేయండి లేదా వాట్సాప్‌లో పంపండి"),
+        p("Print & share", "ప్రింట్ & షేర్"),
+        p("Print or WhatsApp the bill", "బిల్లును ప్రింట్ లేదా వాట్సాప్ చేయండి"),
       ),
     ],
   },
   {
-    id: "chemist-purchase",
+    id: "chemist-buy",
     kind: "chemist",
     icon: "shopping-cart",
-    title: p("Reach Purchase Data", "కొనుగోలు డేటాను చేరండి"),
+    title: p("Buy", "కొనుగోలు"),
     intro: p(
-      "Distributor invoices and purchase entries.",
-      "డిస్ట్రిబ్యూటర్ ఇన్వాయిసులు, కొనుగోలు నమోదులు.",
+      "Enter what you bought from distributors.",
+      "డిస్ట్రిబ్యూటర్ల నుండి కొన్నది నమోదు చేయండి.",
     ),
     items: [
       go(
         "/purchase-invoice",
-        p("Purchase invoice", "కొనుగోలు ఇన్వాయిస్"),
-        p(
-          "Bill photos, then supplier, invoice and items",
-          "బిల్లు ఫోటోలు, తర్వాత సరఫరాదారు, ఇన్వాయిస్, వస్తువులు",
-        ),
+        p("Purchase bill", "కొనుగోలు బిల్లు"),
+        p("Add a distributor bill to your stock", "డిస్ట్రిబ్యూటర్ బిల్లును స్టాక్‌లో చేర్చండి"),
       ),
       go(
         "/orders",
         p("Distributor bills", "డిస్ట్రిబ్యూటర్ బిల్లులు"),
-        p("Bills received against your orders", "మీ ఆర్డర్లకు అందిన బిల్లులు"),
+        p("Bills sent to you and what is still due", "మీకు వచ్చిన బిల్లులు, ఇంకా బాకీ ఉన్నది"),
       ),
       go(
         "/orders",
-        p("Returns to distributor", "డిస్ట్రిబ్యూటర్‌కు రిటర్నులు"),
+        p("Returns", "రిటర్న్‌లు"),
         p(
-          "Send near-expiry or damaged stock back for credit",
-          "గడువు దగ్గర లేదా పాడైన స్టాక్‌ను క్రెడిట్ కోసం తిరిగి పంపండి",
+          "Send items back to a distributor for credit",
+          "క్రెడిట్ కోసం సరుకు డిస్ట్రిబ్యూటర్‌కు తిరిగి పంపండి",
         ),
       ),
-    ],
-  },
-  {
-    id: "chemist-transactions",
-    kind: "chemist",
-    icon: "arrow-left-right",
-    title: p("Reach Transactions Data", "లావాదేవీల డేటాను చేరండి"),
-    intro: p("Every purchase, sale and count in order.", "ప్రతి కొనుగోలు, అమ్మకం, లెక్క క్రమంగా."),
-    items: [
       go(
         "/stock-moves",
-        p("Purchase & sales", "కొనుగోలు & అమ్మకాలు"),
+        p("Purchases & sales", "కొనుగోళ్లు & అమ్మకాలు"),
+        p("Every stock movement, day by day", "ప్రతి స్టాక్ కదలిక, రోజువారీగా"),
+      ),
+      soon(
+        p("Bill photo reading", "బిల్లు ఫోటో చదవడం"),
         p(
-          "Daily sales, purchase entry, closing stock",
-          "రోజువారీ అమ్మకాలు, కొనుగోలు నమోదు, ముగింపు స్టాక్",
+          "A bill photo is read; you check it against the paper",
+          "బిల్లు ఫోటో చదువుతుంది; మీరు కాగితంతో సరిచూస్తారు",
         ),
       ),
     ],
   },
   {
-    id: "chemist-documents",
+    id: "chemist-stock",
     kind: "chemist",
-    icon: "folder",
-    title: p("Reach Your Documents", "మీ పత్రాలను చేరండి"),
-    intro: p(
-      "Prescriptions, your private files and how-to videos.",
-      "ప్రిస్క్రిప్షన్లు, మీ ప్రైవేట్ ఫైళ్ళు, వీడియోలు.",
-    ),
+    icon: "boxes",
+    title: p("Stock", "స్టాక్"),
+    intro: p("See and correct what is on your shelves.", "మీ అరలలో ఉన్నది చూసి సరిచేయండి."),
+    items: [
+      go(
+        "/stock-book",
+        p("Stock book", "స్టాక్ బుక్"),
+        p(
+          "Opening, purchases, sales and closing",
+          "ప్రారంభ నిల్వ, కొనుగోళ్లు, అమ్మకాలు, ముగింపు నిల్వ",
+        ),
+      ),
+      go(
+        "/shop-stock",
+        p("Products", "ఉత్పత్తులు"),
+        p(
+          "Add or count the products in your shop",
+          "మీ షాప్‌లో ఉత్పత్తులు చేర్చండి లేదా లెక్కించండి",
+        ),
+      ),
+      go(
+        "/photo-batch",
+        p("Product photos", "ఉత్పత్తి ఫోటోలు"),
+        p("Many product photos at once, read for you", "ఒకేసారి చాలా ఫోటోలు, మీ కోసం చదువుతుంది"),
+      ),
+      go(
+        "/photo-check",
+        p("Check & confirm", "తనిఖీ & నిర్ధారణ"),
+        p("Confirm what was read from the photos", "ఫోటోల నుండి చదివినది నిర్ధారించండి"),
+      ),
+      go(
+        "/stock-records",
+        p("Expiry", "ఎక్స్‌పైరీ"),
+        p("Items close to expiry and their value", "ఎక్స్‌పైరీకి దగ్గరగా ఉన్నవి, వాటి విలువ"),
+      ),
+      go(
+        "/special-drugs",
+        p("Special drugs", "ప్రత్యేక మందులు"),
+        p("Register for scheduled medicines", "షెడ్యూల్డ్ మందుల రిజిస్టర్"),
+      ),
+    ],
+  },
+  {
+    id: "chemist-order",
+    kind: "chemist",
+    icon: "truck",
+    title: p("Order", "ఆర్డర్"),
+    intro: p("Order from your distributors.", "మీ డిస్ట్రిబ్యూటర్ల నుండి ఆర్డర్ చేయండి."),
+    items: [
+      go("/shortages", p("Shortage list", "కొరత జాబితా"), p("What is running out", "అయిపోతున్నవి")),
+      go(
+        "/orders",
+        p("Send & track orders", "ఆర్డర్ పంపండి & చూడండి"),
+        p(
+          "Order from distributors and see the status",
+          "డిస్ట్రిబ్యూటర్ల నుండి ఆర్డర్ చేసి స్థితి చూడండి",
+        ),
+      ),
+      soon(
+        p("Stockist directory", "స్టాకిస్ట్ డైరెక్టరీ"),
+        p("Find distributors near you", "మీ దగ్గర డిస్ట్రిబ్యూటర్లను కనుగొనండి"),
+      ),
+    ],
+  },
+  {
+    id: "chemist-patients",
+    kind: "chemist",
+    icon: "users",
+    title: p("Patients", "పేషెంట్లు"),
+    intro: p("Serve and remind your patients.", "మీ పేషెంట్లకు సేవ చేయండి, గుర్తు చేయండి."),
     items: [
       go(
         "/rx-reading",
-        p("Stored prescriptions", "ఉంచిన ప్రిస్క్రిప్షన్లు"),
-        p("Shop prescriptions and confirmed lines", "షాప్ ప్రిస్క్రిప్షన్లు, నిర్ధారించిన వరుసలు"),
-      ),
-      go(
-        "/my-health",
-        p("My personal vault", "నా వ్యక్తిగత వాల్ట్"),
+        p("Read prescription", "ప్రిస్క్రిప్షన్ చదవండి"),
         p(
-          "Your own private files (not shop records)",
-          "మీ స్వంత ప్రైవేట్ ఫైళ్ళు (షాప్ రికార్డులు కావు)",
+          "Photo of a prescription; you confirm each line",
+          "ప్రిస్క్రిప్షన్ ఫోటో; ప్రతి లైన్ మీరు నిర్ధారిస్తారు",
         ),
       ),
       go(
-        "/learn",
-        p("Learning videos", "నేర్చుకునే వీడియోలు"),
-        p("Short how-to clips in Telugu and English", "తెలుగు, ఇంగ్లీష్‌లో చిన్న వీడియోలు"),
+        "/patient-orders",
+        p("Pre-orders", "ప్రీ-ఆర్డర్లు"),
+        p(
+          "Shop code, medicine lists, shared records",
+          "షాప్ కోడ్, మందుల జాబితాలు, షేర్ చేసిన రికార్డులు",
+        ),
+      ),
+      go(
+        "/shop-poster",
+        p("Join poster", "జాయిన్ పోస్టర్"),
+        p("Patients join your shop by scanning", "పేషెంట్లు స్కాన్ చేసి మీ షాప్‌లో చేరతారు"),
       ),
       soon(
-        p("Business documents", "వ్యాపార పత్రాలు"),
+        p("Patient history", "పేషెంట్ చరిత్ర"),
+        p("Past purchases of one patient", "ఒక పేషెంట్ గత కొనుగోళ్లు"),
+      ),
+    ],
+  },
+  {
+    id: "chemist-money",
+    kind: "chemist",
+    icon: "wallet",
+    title: p("Money", "డబ్బు"),
+    intro: p("Today's money, accounts and dues.", "ఈరోజు డబ్బు, ఖాతాలు, బాకీలు."),
+    items: [
+      go(
+        "/biz",
+        p("Today & accounts", "ఈరోజు & ఖాతాలు"),
+        p("Sales, expenses, cash and monthly summary", "అమ్మకాలు, ఖర్చులు, నగదు, నెలవారీ సారాంశం"),
+      ),
+      go(
+        "/orders",
+        p("Dues", "బాకీలు"),
+        p("What you owe distributors", "డిస్ట్రిబ్యూటర్లకు మీరు ఇవ్వాల్సింది"),
+      ),
+      soon(
+        p("Profit & GST", "లాభం & GST"),
         p(
-          "Licences, GST and supplier papers in one place",
-          "లైసెన్సులు, GST, సరఫరాదారు పత్రాలు ఒకే చోట",
+          "Profit and loss, balance sheet, GST to pay",
+          "లాభనష్టాలు, బ్యాలెన్స్ షీట్, చెల్లించాల్సిన GST",
         ),
       ),
     ],
@@ -585,75 +536,102 @@ const CHEMIST: ReachArea[] = [
     id: "chemist-reports",
     kind: "chemist",
     icon: "bar-chart",
-    title: p("Reach Stock Data & Reports", "స్టాక్ డేటా & రిపోర్టులను చేరండి"),
-    intro: p(
-      "What to reorder, what is expiring, and date-range totals.",
-      "ఏది తెప్పించాలి, ఏది గడువు దగ్గర, తేదీల వారీ మొత్తాలు.",
-    ),
+    title: p("Reports", "రిపోర్టులు"),
+    intro: p("Numbers for any period.", "ఏ కాలానికైనా లెక్కలు."),
     items: [
       go(
-        "/stock-book",
-        p("Daily stock book", "రోజువారీ స్టాక్ పుస్తకం"),
-        p(
-          "Opening + purchases − sales = closing stock",
-          "ప్రారంభ + కొనుగోళ్లు − అమ్మకాలు = ముగింపు స్టాక్",
-        ),
+        "/stock-report",
+        p("Stock report", "స్టాక్ రిపోర్ట్"),
+        p("Purchases, sales and balance for any dates", "ఏ తేదీలకైనా కొనుగోళ్లు, అమ్మకాలు, నిల్వ"),
       ),
       go(
         "/stock-review",
-        p("Stock review", "స్టాక్ సమీక్ష"),
-        p(
-          "Reorder, count, hold or re-photograph, and why",
-          "ఏది తెప్పించాలి, లెక్కించాలి, ఆపాలి, మళ్ళీ ఫోటో — ఎందుకో",
-        ),
+        p("Stock check", "స్టాక్ తనిఖీ"),
+        p("Where counts and records differ", "లెక్క, రికార్డు తేడా ఉన్న చోట్లు"),
       ),
+      soon(
+        p("Fast movers", "వేగంగా అమ్ముడయ్యేవి"),
+        p("Medicines that sell fastest", "వేగంగా అమ్ముడయ్యే మందులు"),
+      ),
+      soon(p("Margin", "మార్జిన్"), p("Profit margin by medicine", "మందు వారీగా లాభ మార్జిన్")),
+    ],
+  },
+  {
+    id: "chemist-staff",
+    kind: "chemist",
+    icon: "user-cog",
+    title: p("Staff", "సిబ్బంది"),
+    intro: p("People who work in your shop.", "మీ షాప్‌లో పనిచేసేవారు."),
+    items: [
       go(
-        "/stock-report",
-        p("Date-range report", "తేదీల వారీ రిపోర్ట్"),
-        p("Purchases and sales between two dates", "రెండు తేదీల మధ్య కొనుగోళ్లు, అమ్మకాలు"),
-      ),
-      go(
-        "/stock-records",
-        p("Expiry list", "గడువు జాబితా"),
-        p("Expired and near-expiry stock", "గడువు ముగిసిన, దగ్గర పడిన స్టాక్"),
-      ),
-      soon(
-        p("Fast-moving medicines", "వేగంగా అమ్ముడయ్యే మందులు"),
-        p("Top sellers by quantity", "పరిమాణం వారీగా ఎక్కువ అమ్ముడయ్యేవి"),
-      ),
-      soon(
-        p("Profit & margin report", "లాభం & మార్జిన్ రిపోర్ట్"),
-        p("Margin per product and per month", "ఉత్పత్తి, నెల వారీ మార్జిన్"),
-      ),
-      soon(
-        p("Download reports", "రిపోర్టులు డౌన్‌లోడ్"),
-        p("Save reports as Excel or PDF", "రిపోర్టులను Excel లేదా PDFగా సేవ్ చేయండి"),
+        "/biz",
+        p("Attendance & advances", "హాజరు & అడ్వాన్సులు"),
+        p("Attendance, advances and salaries", "హాజరు, అడ్వాన్సులు, జీతాలు"),
       ),
     ],
   },
   {
-    id: "chemist-accounting",
+    id: "chemist-documents",
     kind: "chemist",
-    icon: "calculator",
-    title: p("Reach Accounting", "అకౌంటింగ్‌ను చేరండి"),
-    intro: p("Shop accounts, staff and distributor dues.", "షాప్ ఖాతాలు, సిబ్బంది, డిస్ట్రిబ్యూటర్ బాకీలు."),
+    icon: "folder",
+    title: p("Documents", "పత్రాలు"),
+    intro: p("Papers kept safely.", "భద్రంగా ఉంచిన పత్రాలు."),
     items: [
       go(
-        "/orders",
-        p("Bills & dues ledger", "బిల్లులు & బాకీల లెడ్జర్"),
-        p(
-          "Billed, paid and outstanding per distributor",
-          "డిస్ట్రిబ్యూటర్ వారీ బిల్లు, చెల్లింపు, బాకీ",
-        ),
+        "/rx-reading",
+        p("Prescriptions", "ప్రిస్క్రిప్షన్లు"),
+        p("Prescriptions your shop stored", "మీ షాప్ దాచిన ప్రిస్క్రిప్షన్లు"),
       ),
       go(
-        "/biz",
-        p("Business", "వ్యాపారం"),
-        p("Accounts, bills, attendance, daily summary, reminders", "ఖాతాలు, బిల్లులు, హాజరు, రోజువారీ సారాంశం, రిమైండర్లు"),
+        "/my-health",
+        p("My health", "నా ఆరోగ్యం"),
+        p("Your own private health records", "మీ సొంత ప్రైవేట్ ఆరోగ్య రికార్డులు"),
+      ),
+      soon(
+        p("Shop documents", "షాప్ పత్రాలు"),
+        p(
+          "Licences and papers with renewal reminders",
+          "లైసెన్సులు, పత్రాలు, రెన్యువల్ గుర్తుచేతలతో",
+        ),
+      ),
+    ],
+  },
+  {
+    id: "chemist-learn",
+    kind: "chemist",
+    icon: "graduation-cap",
+    title: p("Learn", "నేర్చుకోండి"),
+    intro: p("Doctors, videos and health alerts.", "డాక్టర్లు, వీడియోలు, ఆరోగ్య ప్రకటనలు."),
+    items: [
+      go(
+        "/doctors",
+        p("Doctors", "డాక్టర్లు"),
+        p("Doctors and hospitals near you", "మీ దగ్గర డాక్టర్లు, ఆసుపత్రులు"),
+      ),
+      go(
+        "/learn",
+        p("Videos", "వీడియోలు"),
+        p("Short learning videos", "చిన్న నేర్చుకునే వీడియోలు"),
+      ),
+      go(
+        "/announcements",
+        p("Health alerts", "ఆరోగ్య ప్రకటనలు"),
+        p("Free OPD, camps and emergency notices", "ఉచిత OPD, క్యాంపులు, అత్యవసర ప్రకటనలు"),
       ),
     ],
   },
 ];
+
+/** Old chemist Reach pages (before 8 Nov 2026) open their new button, so saved links keep working. */
+export const LEGACY_REACH: Record<string, string> = {
+  "chemist-patient": "chemist-patients",
+  "chemist-stockist": "chemist-order",
+  "chemist-shop-stock": "chemist-stock",
+  "chemist-invoicing": "chemist-sell",
+  "chemist-purchase": "chemist-buy",
+  "chemist-transactions": "chemist-buy",
+  "chemist-accounting": "chemist-money",
+};
 
 // ---------- Patient: NINE buttons (3 × 3) ----------
 const PATIENT: ReachArea[] = [
@@ -849,7 +827,8 @@ export function reachAreasFor(kind: string | null | undefined): ReachArea[] {
 }
 
 export function reachArea(id: string | null | undefined): ReachArea | null {
-  return ALL_REACH_AREAS.find((a) => a.id === id) ?? null;
+  const key = id && Object.hasOwn(LEGACY_REACH, id) ? LEGACY_REACH[id] : id;
+  return ALL_REACH_AREAS.find((a) => a.id === key) ?? null;
 }
 
 /**
@@ -863,9 +842,9 @@ export function uncoveredTasks(kind: HomeKind): string[] {
     .filter((to) => !reachable.has(to) && !(to === "/my-health" && kind !== "patient"));
 }
 
-/** Grid columns: 1 button = full width, 2 = two columns, otherwise three columns (3×3 for nine). */
+/** Grid columns: 1 button = full width; 3, 6 or 9 buttons in three columns; any other count in two (2 × 5 for ten). */
 export function reachColumns(count: number): 1 | 2 | 3 {
-  return count <= 1 ? 1 : count === 2 ? 2 : 3;
+  return count <= 1 ? 1 : count % 3 === 0 ? 3 : 2;
 }
 
 export const reachUi = {
@@ -878,6 +857,8 @@ export const reachUi = {
   ),
   unknownPage: p("This page does not exist.", "ఈ పేజీ లేదు."),
   personalVault: p("My personal vault", "నా వ్యక్తిగత వాల్ట్"),
+  help: p("Help", "సహాయం"),
+  helpTitle: p("What each button does", "ప్రతి బటన్ ఏమి చేస్తుంది"),
   notBuiltNote: p(
     "Items marked “Not built yet” are planned; they do not save or send anything today.",
     "“ఇంకా సిద్ధం కాలేదు” అని ఉన్నవి ప్రణాళికలో ఉన్నాయి; ఇవి ఈరోజు ఏదీ సేవ్ చేయవు, పంపవు.",

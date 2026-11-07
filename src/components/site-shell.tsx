@@ -21,6 +21,7 @@ import { InstallBar } from "@/components/install-bar";
 import { OwnerObservations } from "@/components/owner-observations";
 import { PagePending } from "@/components/page-pending";
 import { ShareFingertip } from "@/components/share-fingertip";
+import { usePlatformOwner } from "@/hooks/use-platform-owner";
 import { OwnerModuleSwitch } from "@/components/owner-module-switch";
 import { ReadingPill } from "@/components/reading-pill";
 import { stopReading } from "@/lib/label-reader";
@@ -51,9 +52,13 @@ export function SiteShell({ children }: { children: ReactNode }) {
       <InstallBar />
       <ReadingPill />
       <main className="flex-1">{children}</main>
-      <PagePending />
-      <OwnerObservations />
-      <SignedInShare />
+      {/* Owner plan 8 Nov 2026: working pages show buttons only. Pending lists, observation notes and the
+          share panel are owner tools, so only the platform owner sees them. */}
+      <OwnerOnly>
+        <PagePending />
+        <OwnerObservations />
+        <SignedInShare />
+      </OwnerOnly>
       <footer className="bg-primary text-primary-foreground">
         <div className="mx-auto max-w-5xl px-4 py-6">
           <details className="group">
@@ -95,6 +100,12 @@ export function SiteShell({ children }: { children: ReactNode }) {
       </footer>
     </div>
   );
+}
+
+/** Renders its children only for the platform owner (UI only; data access is unchanged). */
+function OwnerOnly({ children }: { children: ReactNode }) {
+  const { isOwner } = usePlatformOwner();
+  return isOwner ? <>{children}</> : null;
 }
 
 /** Available on welcome and every signed-in home without reading account data into an invitation. */
