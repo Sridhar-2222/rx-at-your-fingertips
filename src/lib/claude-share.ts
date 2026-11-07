@@ -17,12 +17,12 @@ export function parseShare(text: string): number | null {
 }
 
 export const shareUi = {
-  left: p("left this month for this shop", "ఈ నెల ఈ షాప్‌కు మిగిలినవి"),
-  usedUp: p("This shop's Claude share for this month is used up: choose Gemma or no cloud AI.", "ఈ నెల ఈ షాప్ Claude వాటా అయిపోయింది: Gemma లేదా క్లౌడ్ AI వద్దు ఎంచుకోండి."),
-  title: p("Claude reading: each shop's monthly share", "Claude చదవడం: ప్రతి షాప్ నెలవారీ వాటా"),
+  left: p("paid reads left this month for this shop", "ఈ నెల ఈ షాప్‌కు మిగిలిన చెల్లింపు చదువులు"),
+  usedUp: p("This shop's paid reading share for this month is used up: choose Gemma or no cloud AI.", "ఈ నెల ఈ షాప్ చెల్లింపు చదవడం వాటా అయిపోయింది: Gemma లేదా క్లౌడ్ AI వద్దు ఎంచుకోండి."),
+  title: p("Paid AI reading (OpenAI, Claude): each shop's monthly share", "చెల్లింపు AI చదవడం (OpenAI, Claude): ప్రతి షాప్ నెలవారీ వాటా"),
   hint: p(
-    "All shops use your one Anthropic credit. Each shop may read up to its limit each month (India time); 0 turns Claude off for that shop. About ₹5 per 100 products.",
-    "అన్ని షాపులు మీ ఒకే Anthropic క్రెడిట్ వాడతాయి. ప్రతి షాప్ నెలకు తన పరిమితి వరకు చదవవచ్చు (భారత కాలం); 0 అంటే ఆ షాప్‌కు Claude ఆపు. 100 ఉత్పత్తులకు సుమారు ₹5.",
+    "All shops use your one paid credit (OpenAI or Anthropic). Each shop may read up to its limit each month (India time); 0 turns paid reading off for that shop. About ₹5 per 100 products.",
+    "అన్ని షాపులు మీ ఒకే చెల్లింపు క్రెడిట్ (OpenAI లేదా Anthropic) వాడతాయి. ప్రతి షాప్ నెలకు తన పరిమితి వరకు చదవవచ్చు (భారత కాలం); 0 అంటే ఆ షాప్‌కు చెల్లింపు చదవడం ఆపు. 100 ఉత్పత్తులకు సుమారు ₹5.",
   ),
   used: p("used", "వాడినవి"),
   limit: p("Monthly limit", "నెలవారీ పరిమితి"),

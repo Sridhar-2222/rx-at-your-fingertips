@@ -34,8 +34,10 @@ test("each draft remembers the reader the person chose; old marks stay with Gemm
   expect(readerOf({ status: "queued" })).toBe("gemma");
   expect(READER_ROUTE.claude).toBe("/api/claude-read");
   expect(READ_LANES.gemma).toBe(1);
-  expect(readerChoiceFrom("on")).toBe("gemma");
-  expect(readerChoiceFrom(null)).toBe("gemma");
+  expect(readerChoiceFrom("on")).toBe("openai");
+  expect(readerChoiceFrom(null)).toBe("openai");
+  expect(readerChoiceFrom("gemma")).toBe("gemma");
+  expect(readerOf(queuedMark(new Date(), "openai"))).toBe("openai");
   expect(readerChoiceFrom("claude")).toBe("claude");
   expect(readerChoiceFrom("off")).toBe("off");
 });

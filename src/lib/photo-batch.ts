@@ -6,7 +6,8 @@ import { queuedMark, type AiMark, type Reader } from "./photo-check";
 
 const p = (en: string, te: string) => ({ en, te });
 
-/** The reader picked for a batch, remembered on this phone. Old saved "on" meant Gemma. */
+/** The reader picked for a batch, remembered on this phone. OpenAI is the default (owner decision 7 Nov 2026),
+ *  also for phones that only had the old on/off switch; an explicit Gemma, Claude or "off" choice is kept. */
 export type ReaderChoice = Reader | "compare" | "off";
 export const READER_CHOICE_KEY = "rxf-batch-ai";
 /** The consent mark saved on each product for the chosen reader; none when the person chose no cloud AI. */
@@ -15,7 +16,7 @@ export function markFor(choice: ReaderChoice, now = new Date()): AiMark | null {
   return choice === "compare" ? { ...queuedMark(now, "claude"), compare: true } : queuedMark(now, choice);
 }
 export function readerChoiceFrom(stored: string | null): ReaderChoice {
-  return stored === "off" || stored === "claude" || stored === "compare" ? stored : "gemma";
+  return stored === "off" || stored === "claude" || stored === "gemma" || stored === "compare" ? stored : "openai";
 }
 
 /** The database accepts at most 10 photos per capture draft (save_chemist_capture). */
@@ -166,6 +167,7 @@ export const batchUi = {
   restored: p("Your unsent batch photos were restored.", "పంపని బ్యాచ్ ఫోటోలు తిరిగి వచ్చాయి."),
   noShop: p("No chemist shop on this account.", "ఈ ఖాతాలో కెమిస్ట్ షాప్ లేదు."),
   readerTitle: p("Read the labels with", "లేబుళ్లను ఎవరితో చదవాలి"),
+  readerOpenai: p("OpenAI: fast, small cost. Photos go to OpenAI.", "OpenAI: వేగంగా, చిన్న ఖర్చు. ఫోటోలు OpenAIకి వెళ్తాయి."),
   readerClaude: p("Claude Haiku: fast (about 2–3 minutes for 100 products), small cost (about ₹5 per 100). Photos go to Anthropic.", "Claude Haiku: వేగంగా (100 ఉత్పత్తులకు సుమారు 2–3 నిమిషాలు), చిన్న ఖర్చు (100కి సుమారు ₹5). ఫోటోలు Anthropicకు వెళ్తాయి."),
   readerGemma: p("Gemma: free, slower (one product at a time). Photos go to Google.", "Gemma: ఉచితం, నెమ్మదిగా (ఒక్కోసారి ఒక ఉత్పత్తి). ఫోటోలు Googleకు వెళ్తాయి."),
   readerOff: p("No cloud AI: I will type, or use my Meta AI app on Check & confirm.", "క్లౌడ్ AI వద్దు: నేను టైప్ చేస్తాను, లేదా తనిఖీ పేజీలో నా Meta AI యాప్ వాడతాను."),

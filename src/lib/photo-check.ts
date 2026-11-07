@@ -11,12 +11,12 @@ import { missingReaders, type AutoReader, type Readings } from "./reader-compare
 const p = (en: string, te: string) => ({ en, te });
 
 export type AiStatus = "queued" | "reading" | "done" | "failed" | "none";
-/** Which cloud reader the person chose: free Gemma (Google) or fast Claude Haiku 5.5 (Anthropic, paid). */
-export type Reader = "gemma" | "claude";
+/** Which cloud reader the person chose: OpenAI (paid, the owner's default from 7 Nov 2026), Claude Haiku 5.5 (Anthropic, paid) or free Gemma (Google). */
+export type Reader = "gemma" | "claude" | "openai";
 export type AiMark = { status: "queued" | "done" | "failed"; consent_at?: string; at?: string; error?: string; attempts?: number; reader?: Reader; via?: "meta_ai"; compare?: boolean };
 
 /** Drafts marked before the choice existed were all Gemma. */
-export const readerOf = (mark: AiMark | undefined): Reader => (mark?.reader === "claude" ? "claude" : "gemma");
+export const readerOf = (mark: AiMark | undefined): Reader => (mark?.reader === "claude" || mark?.reader === "openai" ? mark.reader : "gemma");
 /** The reader for the next read of a draft: a compare product goes to each cloud reader in turn. */
 export function nextReader(details: Record<string, unknown>): AutoReader {
   const mark = details["ai"] as AiMark | undefined;
@@ -144,12 +144,12 @@ export const checkUi = {
   } as Record<AiStatus, { en: string; te: string }>,
   readOne: p("Read with AI", "AIతో చదవండి"),
   readAll: p("Read all unread with AI", "చదవనివన్నీ AIతో చదవండి"),
-  aiNote: p("Only product label photos are sent to the reader you chose (Google Gemma, free, or Anthropic Claude Haiku, paid). Prescriptions and bills are never sent.", "మీరు ఎంచుకున్న రీడర్‌కు (Google Gemma ఉచితం, లేదా Anthropic Claude Haiku చెల్లింపు) ఉత్పత్తి లేబుల్ ఫోటోలు మాత్రమే వెళ్తాయి. ప్రిస్క్రిప్షన్లు, బిల్లులు ఎప్పుడూ పంపబడవు."),
+  aiNote: p("Only product label photos are sent to the reader you chose (OpenAI or Anthropic Claude Haiku, paid, or Google Gemma, free). Prescriptions and bills are never sent.", "మీరు ఎంచుకున్న రీడర్‌కు (OpenAI లేదా Anthropic Claude Haiku చెల్లింపు, లేదా Google Gemma ఉచితం) ఉత్పత్తి లేబుల్ ఫోటోలు మాత్రమే వెళ్తాయి. ప్రిస్క్రిప్షన్లు, బిల్లులు ఎప్పుడూ పంపబడవు."),
   pausedWhy: {
     not_configured: p("the reader is not set up yet (its key is missing or has no credit). Photos are safe; type, or use another reader.", "రీడర్ ఇంకా సిద్ధం కాలేదు (కీ లేదు లేదా క్రెడిట్ లేదు). ఫోటోలు సురక్షితం; టైప్ చేయండి లేదా వేరే రీడర్ వాడండి."),
     quota: p("today's free limit is used up. It carries on when you open this page later.", "ఈ రోజు ఉచిత పరిమితి అయిపోయింది. తర్వాత ఈ పేజీ తెరిచినప్పుడు కొనసాగుతుంది."),
     unauthorized: p("please sign in again.", "దయచేసి మళ్ళీ సైన్ ఇన్ చేయండి."),
-    shop_limit: p("this shop's monthly share of Claude reading is used up. Photos are safe; choose Gemma (free) or the Meta AI app for the rest.", "ఈ షాప్ నెలవారీ Claude చదవడం వాటా అయిపోయింది. ఫోటోలు సురక్షితం; మిగతావాటికి Gemma (ఉచితం) లేదా Meta AI యాప్ ఎంచుకోండి."),
+    shop_limit: p("this shop's monthly share of paid AI reading is used up. Photos are safe; choose Gemma (free) or the Meta AI app for the rest.", "ఈ షాప్ నెలవారీ చెల్లింపు AI చదవడం వాటా అయిపోయింది. ఫోటోలు సురక్షితం; మిగతావాటికి Gemma (ఉచితం) లేదా Meta AI యాప్ ఎంచుకోండి."),
   } as Record<string, { en: string; te: string }>,
   confirm: p("✓ Confirm", "✓ నిర్ధారించండి"),
   confirmed: p("Saved to stock. It now waits for the reviewer.", "స్టాక్‌లో సేవ్ అయింది. ఇప్పుడు సమీక్షకుడి కోసం వేచి ఉంది."),

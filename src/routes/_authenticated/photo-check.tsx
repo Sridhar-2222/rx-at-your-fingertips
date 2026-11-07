@@ -129,7 +129,7 @@ function Table({ biz, user }: { biz: string; user: string }) {
       if (!row) continue;
       // The reader this product was meant for; otherwise the one chosen on Batch photos (Gemma when none).
       let choice: Reader = "gemma";
-      try { const c = readerChoiceFrom(localStorage.getItem(READER_CHOICE_KEY)); if (c === "claude" || c === "gemma") choice = c; } catch { /* storage blocked */ }
+      try { const c = readerChoiceFrom(localStorage.getItem(READER_CHOICE_KEY)); if (c === "openai" || c === "claude" || c === "gemma") choice = c; } catch { /* storage blocked */ }
       const prev = row.details.ai;
       const details: Details = { ...row.details, ai: { ...queuedMark(new Date(), prev?.reader ?? choice), ...(prev?.compare ? { compare: true } : {}) } };
       patch(id, (r) => ({ ...r, details, status: "queued" }));

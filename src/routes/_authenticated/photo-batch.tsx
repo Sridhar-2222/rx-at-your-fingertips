@@ -101,7 +101,7 @@ function Batch({ biz, user }: { biz: string; user: string }) {
   const [finished, setFinished] = useState(false);
   const [failed, setFailed] = useState(false);
   // Reading the labels with AI is the person's choice, remembered on this phone (default: on).
-  const [reader, setReader] = useState<ReaderChoice>(() => { try { return readerChoiceFrom(localStorage.getItem(READER_CHOICE_KEY)); } catch { return "gemma"; } });
+  const [reader, setReader] = useState<ReaderChoice>(() => { try { return readerChoiceFrom(localStorage.getItem(READER_CHOICE_KEY)); } catch { return "openai"; } });
   function chooseReader(r: ReaderChoice) { setReader(r); try { localStorage.setItem(READER_CHOICE_KEY, r); } catch { /* storage blocked */ } }
   const aiRead = reader !== "off";
   // This shop's Claude share for the month (none shown when the counter is not installed yet).
@@ -406,13 +406,13 @@ function Batch({ biz, user }: { biz: string; user: string }) {
           <p className="text-sm">{t(u.consentHelp)}</p>
           <fieldset className="space-y-2 rounded-lg bg-muted p-3 text-sm">
             <legend className="font-semibold">{t(u.readerTitle)}</legend>
-            {([["claude", u.readerClaude], ["gemma", u.readerGemma], ["compare", compareUi.choice], ["off", u.readerOff]] as const).map(([value, text]) => (
+            {([["openai", u.readerOpenai], ["claude", u.readerClaude], ["gemma", u.readerGemma], ["compare", compareUi.choice], ["off", u.readerOff]] as const).map(([value, text]) => (
               <label key={value} className="flex min-h-11 items-start gap-3">
                 <input type="radio" name="reader" className="mt-0.5 h-5 w-5 shrink-0" checked={reader === value} disabled={busy} onChange={() => chooseReader(value)} />
-                <span>{t(text)}{value === "claude" && share ? <><br /><b>{shareLeft(share.used, share.monthly_limit)} {t(shareUi.left)}</b></> : null}</span>
+                <span>{t(text)}{(value === "openai" || value === "claude") && share ? <><br /><b>{shareLeft(share.used, share.monthly_limit)} {t(shareUi.left)}</b></> : null}</span>
               </label>
             ))}
-            {(reader === "claude" || reader === "compare") && share && shareLeft(share.used, share.monthly_limit) === 0 && (
+            {(reader === "openai" || reader === "claude" || reader === "compare") && share && shareLeft(share.used, share.monthly_limit) === 0 && (
               <p role="status" className="font-semibold">{t(shareUi.usedUp)}</p>
             )}
             <p className="text-muted-foreground">{t(u.readerNote)}</p>
