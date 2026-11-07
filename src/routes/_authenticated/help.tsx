@@ -36,7 +36,9 @@ function HelpPage() {
       </SiteShell>
     );
   const { accountType, kinds } = q.data;
-  const areas = ALL_REACH_AREAS.filter((a) => canOpenReach(a.kind, accountType, kinds));
+  const areas = ALL_REACH_AREAS.filter(
+    (a) => canOpenReach(a.kind, accountType, kinds) && a.items.some((i) => i.to),
+  );
   return (
     <SiteShell>
       <div className="mx-auto max-w-2xl space-y-6 px-4 py-6">

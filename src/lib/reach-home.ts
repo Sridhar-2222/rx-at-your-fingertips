@@ -64,36 +64,84 @@ export type ReachArea = {
 const go = (to: ReachPath, title: T, hint: T): ReachItem => ({ to, title, hint });
 const soon = (title: T, hint: T): ReachItem => ({ title, hint });
 
-// ---------- Practicing doctor (workspace kind "clinic"): ONE button ----------
+// ---------- Doctor (workspace kind "clinic"), hospital, distributor (owner plan 8 Nov 2026: buttons only) ----------
+// A button whose actions are all "Not built yet" is hidden (visibleReachAreas) until one of them works.
 const DOCTOR: ReachArea[] = [
   {
-    id: "doctor-patients",
+    id: "doctor-profile",
     kind: "clinic",
-    icon: "users",
-    title: p("Reach Your Patients", "మీ పేషెంట్లను చేరండి"),
-    intro: p(
-      "Everything you share with patients, in one place. Patient messages need the patient's consent.",
-      "పేషెంట్లతో మీరు పంచుకునేవన్నీ ఒకే చోట. పేషెంట్ సందేశాలకు పేషెంట్ అనుమతి అవసరం.",
-    ),
+    icon: "stethoscope",
+    title: p("Profile", "ప్రొఫైల్"),
+    intro: p("What patients see about you.", "మీ గురించి పేషెంట్లు చూసేది."),
     items: [
       go(
         "/doctors",
-        p("My doctor profile", "నా డాక్టర్ ప్రొఫైల్"),
+        p("My profile", "నా ప్రొఫైల్"),
         p("Timings, specialty and phone patients see", "పేషెంట్లు చూసే సమయాలు, స్పెషాలిటీ, ఫోన్"),
       ),
+    ],
+  },
+  {
+    id: "doctor-announce",
+    kind: "clinic",
+    icon: "megaphone",
+    title: p("Announce", "ప్రకటన"),
+    intro: p(
+      "Tell patients about free OPD, camps and emergencies.",
+      "ఉచిత OPD, క్యాంపులు, అత్యవసరాల గురించి పేషెంట్లకు చెప్పండి.",
+    ),
+    items: [
+      go(
+        "/announcements",
+        p("New notice", "కొత్త ప్రకటన"),
+        p(
+          "Free OPD, camps, vaccination; emergencies need a tick",
+          "ఉచిత OPD, క్యాంపులు, టీకాలు; అత్యవసరానికి టిక్ అవసరం",
+        ),
+      ),
+    ],
+  },
+  {
+    id: "doctor-videos",
+    kind: "clinic",
+    icon: "graduation-cap",
+    title: p("Videos", "వీడియోలు"),
+    intro: p("Short health videos for patients.", "పేషెంట్ల కోసం చిన్న ఆరోగ్య వీడియోలు."),
+    items: [
       go(
         "/learn",
-        p("Patient education clips", "పేషెంట్ విద్యా వీడియోలు"),
-        p("Publish short approved health videos", "ఆమోదించిన చిన్న ఆరోగ్య వీడియోలు ప్రచురించండి"),
+        p("Publish video", "వీడియో ప్రచురించండి"),
+        p("Upload short approved health videos", "ఆమోదించిన చిన్న ఆరోగ్య వీడియోలు అప్‌లోడ్ చేయండి"),
       ),
+    ],
+  },
+  {
+    id: "doctor-referrals",
+    kind: "clinic",
+    icon: "hospital",
+    title: p("Referrals", "రిఫరల్స్"),
+    intro: p(
+      "Hospitals and labs to refer patients to.",
+      "పేషెంట్లను పంపడానికి ఆసుపత్రులు, ల్యాబ్‌లు.",
+    ),
+    items: [
       go(
         "/directory",
-        p("Hospital referrals", "ఆసుపత్రి రిఫరల్స్"),
+        p("Hospitals & labs", "ఆసుపత్రులు & ల్యాబ్‌లు"),
         p(
           "Hospitals, labs and emergency services by town",
           "పట్టణం వారీగా ఆసుపత్రులు, ల్యాబ్‌లు, అత్యవసర సేవలు",
         ),
       ),
+    ],
+  },
+  {
+    id: "doctor-patient-care",
+    kind: "clinic",
+    icon: "users",
+    title: p("Patients", "పేషెంట్లు"),
+    intro: p("Your consenting patients.", "అనుమతి ఇచ్చిన మీ పేషెంట్లు."),
+    items: [
       soon(
         p("Patient directory", "పేషెంట్ డైరెక్టరీ"),
         p(
@@ -101,47 +149,37 @@ const DOCTOR: ReachArea[] = [
           "అనుమతి ఇచ్చిన మీ పేషెంట్లు, వారి సంప్రదింపు",
         ),
       ),
-      go(
-        "/announcements",
-        p("Free OPD announcements", "ఉచిత OPD ప్రకటనలు"),
-        p("Dates, timings and place of free OPD", "ఉచిత OPD తేదీలు, సమయాలు, స్థలం"),
-      ),
-      go(
-        "/announcements",
-        p("Health camps & campaigns", "హెల్త్ క్యాంపులు & ప్రచారాలు"),
-        p("Seasonal, vaccination and awareness drives", "సీజనల్, టీకా, అవగాహన కార్యక్రమాలు"),
-      ),
-      go(
-        "/announcements",
-        p("Emergency declarations", "అత్యవసర ప్రకటనలు"),
-        p(
-          "Dated, marked notices by authorised doctors only",
-          "అధికారం ఉన్న డాక్టర్లు మాత్రమే, తేదీతో గుర్తించిన ప్రకటనలు",
-        ),
-      ),
       soon(
         p("Follow-up & appointments", "ఫాలో-అప్ & అపాయింట్‌మెంట్లు"),
         p("Reminders and appointment messages", "గుర్తుచేతలు, అపాయింట్‌మెంట్ సందేశాలు"),
       ),
+    ],
+  },
+  {
+    id: "doctor-documents",
+    kind: "clinic",
+    icon: "folder",
+    title: p("Documents", "పత్రాలు"),
+    intro: p("Your papers kept safely.", "మీ పత్రాలు భద్రంగా."),
+    items: [
       soon(
-        p("WhatsApp to patients", "పేషెంట్లకు వాట్సాప్"),
+        p("Clinic documents", "క్లినిక్ పత్రాలు"),
         p(
-          "Consent-based messages via WhatsApp Cloud API",
-          "వాట్సాప్ క్లౌడ్ API ద్వారా అనుమతితో సందేశాలు",
+          "Registration and licences with renewal reminders",
+          "రిజిస్ట్రేషన్, లైసెన్సులు, రెన్యువల్ గుర్తుచేతలతో",
         ),
       ),
     ],
   },
 ];
 
-// ---------- Hospital: THREE buttons ----------
 const HOSPITAL: ReachArea[] = [
   {
-    id: "hospital-patients",
+    id: "hospital-profile",
     kind: "hospital",
-    icon: "users",
-    title: p("Reach Your Patients", "మీ పేషెంట్లను చేరండి"),
-    intro: p("Patient-facing services of your hospital.", "మీ ఆసుపత్రి పేషెంట్ సేవలు."),
+    icon: "building",
+    title: p("Profile", "ప్రొఫైల్"),
+    intro: p("What patients see about your hospital.", "మీ ఆసుపత్రి గురించి పేషెంట్లు చూసేది."),
     items: [
       go(
         "/doctors",
@@ -151,24 +189,88 @@ const HOSPITAL: ReachArea[] = [
           "స్పెషాలిటీలు, 24×7 అత్యవసరం, ఇన్సూరెన్స్ డెస్క్",
         ),
       ),
+    ],
+  },
+  {
+    id: "hospital-announce",
+    kind: "hospital",
+    icon: "megaphone",
+    title: p("Announce", "ప్రకటన"),
+    intro: p(
+      "Free OPD, camps, vaccination and emergencies.",
+      "ఉచిత OPD, క్యాంపులు, టీకాలు, అత్యవసరాలు.",
+    ),
+    items: [
+      go(
+        "/announcements",
+        p("New notice", "కొత్త ప్రకటన"),
+        p(
+          "Free OPD, camps, vaccination; emergencies need a tick",
+          "ఉచిత OPD, క్యాంపులు, టీకాలు; అత్యవసరానికి టిక్ అవసరం",
+        ),
+      ),
+    ],
+  },
+  {
+    id: "hospital-accounts",
+    kind: "hospital",
+    icon: "wallet",
+    title: p("Accounts", "ఖాతాలు"),
+    intro: p("Money in and out of your hospital.", "మీ ఆసుపత్రిలో వచ్చే, పోయే డబ్బు."),
+    items: [
+      go(
+        "/business-analytics",
+        p("Business reports", "వ్యాపార రిపోర్టులు"),
+        p("Excel/CSV: income, expenses, profit, dues", "Excel/CSV: ఆదాయం, ఖర్చులు, లాభం, బాకీలు"),
+      ),
+      soon(
+        p("Profit & GST", "లాభం & GST"),
+        p(
+          "Profit and loss, balance sheet, GST to pay",
+          "లాభనష్టాలు, బ్యాలెన్స్ షీట్, చెల్లించాల్సిన GST",
+        ),
+      ),
+      soon(
+        p("Billing & collections", "బిల్లింగ్ & వసూళ్ళు"),
+        p("Patient bills and receipts in the app", "యాప్‌లో పేషెంట్ బిల్లులు, రసీదులు"),
+      ),
+    ],
+  },
+  {
+    id: "hospital-videos",
+    kind: "hospital",
+    icon: "graduation-cap",
+    title: p("Videos", "వీడియోలు"),
+    intro: p("Short health videos for patients.", "పేషెంట్ల కోసం చిన్న ఆరోగ్య వీడియోలు."),
+    items: [
       go(
         "/learn",
-        p("Patient education clips", "పేషెంట్ విద్యా వీడియోలు"),
-        p("Publish short approved health videos", "ఆమోదించిన చిన్న ఆరోగ్య వీడియోలు ప్రచురించండి"),
+        p("Publish video", "వీడియో ప్రచురించండి"),
+        p("Upload short approved health videos", "ఆమోదించిన చిన్న ఆరోగ్య వీడియోలు అప్‌లోడ్ చేయండి"),
       ),
+    ],
+  },
+  {
+    id: "hospital-referrals",
+    kind: "hospital",
+    icon: "hospital",
+    title: p("Referrals", "రిఫరల్స్"),
+    intro: p("Other hospitals and labs.", "ఇతర ఆసుపత్రులు, ల్యాబ్‌లు."),
+    items: [
       go(
         "/directory",
         p("Referral directory", "రిఫరల్ డైరెక్టరీ"),
         p("Hospitals, labs and emergency services", "ఆసుపత్రులు, ల్యాబ్‌లు, అత్యవసర సేవలు"),
       ),
-      go(
-        "/announcements",
-        p("Announcements", "ప్రకటనలు"),
-        p(
-          "Free OPD, camps, vaccination and emergency notices",
-          "ఉచిత OPD, క్యాంపులు, టీకాలు, అత్యవసర ప్రకటనలు",
-        ),
-      ),
+    ],
+  },
+  {
+    id: "hospital-patient-care",
+    kind: "hospital",
+    icon: "users",
+    title: p("Patients", "పేషెంట్లు"),
+    intro: p("Registration, appointments and admissions.", "నమోదు, అపాయింట్‌మెంట్లు, అడ్మిషన్లు."),
+    items: [
       soon(
         p("Patient registration", "పేషెంట్ నమోదు"),
         p("Register new patients with consent", "అనుమతితో కొత్త పేషెంట్ల నమోదు"),
@@ -181,20 +283,16 @@ const HOSPITAL: ReachArea[] = [
         p("Admissions & discharge", "అడ్మిషన్ & డిశ్చార్జ్"),
         p("Admit, transfer and discharge summary", "అడ్మిట్, బదిలీ, డిశ్చార్జ్ సారాంశం"),
       ),
-      soon(
-        p("Records & follow-up", "రికార్డులు & ఫాలో-అప్"),
-        p("Patient records and follow-up reminders", "పేషెంట్ రికార్డులు, ఫాలో-అప్ గుర్తుచేతలు"),
-      ),
     ],
   },
   {
     id: "hospital-departments",
     kind: "hospital",
-    icon: "building",
-    title: p("Reach Your Departments", "మీ విభాగాలను చేరండి"),
+    icon: "clipboard",
+    title: p("Departments", "విభాగాలు"),
     intro: p(
-      "Each department will get its own page and staff permissions.",
-      "ప్రతి విభాగానికి సొంత పేజీ, సిబ్బంది అనుమతులు ఉంటాయి.",
+      "Each department with its own page and staff.",
+      "ప్రతి విభాగానికి సొంత పేజీ, సిబ్బంది.",
     ),
     items: [
       soon(
@@ -206,126 +304,150 @@ const HOSPITAL: ReachArea[] = [
         p("Beds, admissions and ward rounds", "బెడ్లు, అడ్మిషన్లు, వార్డు రౌండ్లు"),
       ),
       soon(
-        p("Pharmacy", "ఫార్మసీ"),
-        p("Hospital pharmacy stock and issues", "ఆసుపత్రి ఫార్మసీ స్టాక్, జారీ"),
-      ),
-      soon(
         p("Laboratory", "ల్యాబొరేటరీ"),
         p("Test orders and reports", "పరీక్ష ఆర్డర్లు, రిపోర్టులు"),
-      ),
-      soon(
-        p("Radiology", "రేడియాలజీ"),
-        p("Scan orders and reports", "స్కాన్ ఆర్డర్లు, రిపోర్టులు"),
-      ),
-      soon(
-        p("Nursing", "నర్సింగ్"),
-        p("Shifts, care notes and handovers", "షిఫ్టులు, సంరక్షణ నోట్లు, హ్యాండోవర్"),
-      ),
-    ],
-  },
-  {
-    id: "hospital-accounts",
-    kind: "hospital",
-    icon: "wallet",
-    title: p("Reach Your Accounts", "మీ ఖాతాలను చేరండి"),
-    intro: p(
-      "Upload your billing, collection and expense files to see reports.",
-      "రిపోర్టుల కోసం మీ బిల్లింగ్, వసూళ్ళు, ఖర్చుల ఫైళ్ళు అప్‌లోడ్ చేయండి.",
-    ),
-    items: [
-      go(
-        "/business-analytics",
-        p("Business reports", "వ్యాపార రిపోర్టులు"),
-        p("Excel/CSV: income, expenses, profit, dues", "Excel/CSV: ఆదాయం, ఖర్చులు, లాభం, బాకీలు"),
-      ),
-      soon(
-        p("Billing & collections", "బిల్లింగ్ & వసూళ్ళు"),
-        p("Patient bills and receipts in the app", "యాప్‌లో పేషెంట్ బిల్లులు, రసీదులు"),
-      ),
-      soon(
-        p("Supplier payments", "సరఫరాదారు చెల్లింపులు"),
-        p("Pay and track supplier dues", "సరఫరాదారు బాకీలు చెల్లించి ట్రాక్ చేయండి"),
       ),
     ],
   },
 ];
 
-// ---------- Distributor: TWO buttons ----------
 const DISTRIBUTOR: ReachArea[] = [
   {
-    id: "distributor-chemists",
+    id: "distributor-orders",
     kind: "distributor",
-    icon: "store",
-    title: p("Reach Your Chemists", "మీ కెమిస్టులను చేరండి"),
-    intro: p(
-      "Your linked chemists, their orders, bills and dues.",
-      "లింక్ అయిన మీ కెమిస్టులు, వారి ఆర్డర్లు, బిల్లులు, బాకీలు.",
-    ),
+    icon: "clipboard",
+    title: p("Orders", "ఆర్డర్లు"),
+    intro: p("Orders from your chemists.", "మీ కెమిస్టుల నుండి ఆర్డర్లు."),
     items: [
       go(
         "/orders",
-        p("Orders received", "అందిన ఆర్డర్లు"),
-        p("Confirm, price and bill chemist orders", "కెమిస్ట్ ఆర్డర్లు నిర్ధారించి, ధర, బిల్లు"),
-      ),
-      go(
-        "/orders",
-        p("Chemists & invitations", "కెమిస్టులు & ఆహ్వానాలు"),
-        p("Linked chemists and invite codes", "లింక్ అయిన కెమిస్టులు, ఆహ్వాన కోడ్‌లు"),
-      ),
-      go(
-        "/orders",
-        p("Outstanding & payments", "బాకీలు & చెల్లింపులు"),
+        p("New orders", "కొత్త ఆర్డర్లు"),
         p(
-          "Chemist-wise ledger, payments, returns",
-          "కెమిస్ట్ వారీ లెడ్జర్, చెల్లింపులు, రిటర్నులు",
+          "Confirm quantities, set rates and bill",
+          "పరిమాణాలు నిర్ధారించి, ధరలు పెట్టి బిల్లు చేయండి",
         ),
-      ),
-      go(
-        "/stock-import",
-        p("Stock shown to chemists", "కెమిస్టులకు చూపే స్టాక్"),
-        p("Choose what each chemist can see", "ప్రతి కెమిస్ట్ ఏమి చూడాలో ఎంచుకోండి"),
-      ),
-      go(
-        "/business-analytics",
-        p("Chemist-wise sales history", "కెమిస్ట్ వారీ అమ్మకాల చరిత్ర"),
-        p("From your uploaded sales file", "మీరు అప్‌లోడ్ చేసిన అమ్మకాల ఫైల్ నుండి"),
-      ),
-      soon(
-        p("Deliveries tracking", "డెలివరీ ట్రాకింగ్"),
-        p("Dispatch and delivery status", "పంపిణీ, డెలివరీ స్థితి"),
       ),
     ],
   },
   {
-    id: "distributor-inventory",
+    id: "distributor-chemists",
+    kind: "distributor",
+    icon: "store",
+    title: p("Chemists", "కెమిస్టులు"),
+    intro: p("Chemists linked to you.", "మీతో లింక్ అయిన కెమిస్టులు."),
+    items: [
+      go(
+        "/orders",
+        p("My chemists & invites", "నా కెమిస్టులు & ఆహ్వానాలు"),
+        p("Linked chemists and invite codes", "లింక్ అయిన కెమిస్టులు, ఆహ్వాన కోడ్‌లు"),
+      ),
+    ],
+  },
+  {
+    id: "distributor-dues",
+    kind: "distributor",
+    icon: "wallet",
+    title: p("Dues", "బాకీలు"),
+    intro: p("Money to collect from chemists.", "కెమిస్టుల నుండి వసూలు చేయాల్సిన డబ్బు."),
+    items: [
+      go(
+        "/orders",
+        p("Outstanding & payments", "బాకీలు & చెల్లింపులు"),
+        p(
+          "Who owes what; record payments received",
+          "ఎవరు ఎంత బాకీ; అందిన చెల్లింపులు నమోదు చేయండి",
+        ),
+      ),
+    ],
+  },
+  {
+    id: "distributor-stock",
     kind: "distributor",
     icon: "boxes",
-    title: p("Reach Your Inventory", "మీ ఇన్వెంటరీని చేరండి"),
-    intro: p("Your stock files and business analytics.", "మీ స్టాక్ ఫైళ్ళు, వ్యాపార విశ్లేషణ."),
+    title: p("Stock", "స్టాక్"),
+    intro: p("Stock your chemists can see.", "మీ కెమిస్టులు చూడగల స్టాక్."),
     items: [
       go(
         "/stock-import",
-        p("Current stock upload", "ప్రస్తుత స్టాక్ అప్‌లోడ్"),
-        p("Excel or CSV stock list, past imports", "Excel లేదా CSV స్టాక్ జాబితా, గత దిగుమతులు"),
+        p("Upload stock", "స్టాక్ అప్‌లోడ్"),
+        p(
+          "Excel or CSV from your billing software",
+          "మీ బిల్లింగ్ సాఫ్ట్‌వేర్ నుండి Excel లేదా CSV",
+        ),
       ),
+      soon(
+        p("Batch & expiry alerts", "బ్యాచ్ & ఎక్స్‌పైరీ హెచ్చరికలు"),
+        p("Near-expiry batches in your stock", "మీ స్టాక్‌లో ఎక్స్‌పైరీకి దగ్గర బ్యాచ్‌లు"),
+      ),
+    ],
+  },
+  {
+    id: "distributor-returns",
+    kind: "distributor",
+    icon: "arrow-left-right",
+    title: p("Returns", "రిటర్న్‌లు"),
+    intro: p("Returns sent by chemists.", "కెమిస్టులు పంపిన రిటర్న్‌లు."),
+    items: [
+      go(
+        "/orders",
+        p("Returns to decide", "నిర్ణయించాల్సిన రిటర్న్‌లు"),
+        p("Accept with credit, or reject", "క్రెడిట్‌తో అంగీకరించండి, లేదా తిరస్కరించండి"),
+      ),
+    ],
+  },
+  {
+    id: "distributor-reports",
+    kind: "distributor",
+    icon: "bar-chart",
+    title: p("Reports", "రిపోర్టులు"),
+    intro: p("Business numbers from your files.", "మీ ఫైళ్ల నుండి వ్యాపార లెక్కలు."),
+    items: [
       go(
         "/business-analytics",
         p("Business analytics", "వ్యాపార విశ్లేషణ"),
-        p("3, 6, 12 months or custom: profit, movement", "3, 6, 12 నెలలు లేదా ఎంపిక: లాభం, కదలిక"),
+        p("Income, expenses and profit from your files", "మీ ఫైళ్ల నుండి ఆదాయం, ఖర్చులు, లాభం"),
       ),
-      go(
-        "/orders",
-        p("Returns & adjustments", "రిటర్నులు & సర్దుబాట్లు"),
-        p("Chemist returns and credit notes", "కెమిస్ట్ రిటర్నులు, క్రెడిట్ నోట్లు"),
+    ],
+  },
+  {
+    id: "distributor-accounts",
+    kind: "distributor",
+    icon: "calculator",
+    title: p("Accounts", "ఖాతాలు"),
+    intro: p("GST books for your business.", "మీ వ్యాపారానికి GST పుస్తకాలు."),
+    items: [
+      soon(
+        p("Profit & GST", "లాభం & GST"),
+        p(
+          "Profit and loss, balance sheet, GST to pay",
+          "లాభనష్టాలు, బ్యాలెన్స్ షీట్, చెల్లించాల్సిన GST",
+        ),
       ),
       soon(
-        p("Batch & expiry alerts", "బ్యాచ్ & గడువు హెచ్చరికలు"),
-        p("Near-expiry stock by batch", "బ్యాచ్ వారీ గడువు దగ్గర స్టాక్"),
+        p("Bill photo reading", "బిల్లు ఫోటో చదవడం"),
+        p(
+          "A bill photo is read; you check it against the paper",
+          "బిల్లు ఫోటో చదువుతుంది; మీరు కాగితంతో సరిచూస్తారు",
+        ),
       ),
+    ],
+  },
+  {
+    id: "distributor-learn",
+    kind: "distributor",
+    icon: "graduation-cap",
+    title: p("Learn", "నేర్చుకోండి"),
+    intro: p("Videos and health alerts.", "వీడియోలు, ఆరోగ్య ప్రకటనలు."),
+    items: [
       go(
         "/learn",
-        p("Learning videos", "నేర్చుకునే వీడియోలు"),
-        p("Short how-to clips in Telugu and English", "తెలుగు, ఇంగ్లీష్‌లో చిన్న వీడియోలు"),
+        p("Videos", "వీడియోలు"),
+        p("Short learning videos", "చిన్న నేర్చుకునే వీడియోలు"),
+      ),
+      go(
+        "/announcements",
+        p("Health alerts", "ఆరోగ్య ప్రకటనలు"),
+        p("Free OPD, camps and emergency notices", "ఉచిత OPD, క్యాంపులు, అత్యవసర ప్రకటనలు"),
       ),
     ],
   },
@@ -639,6 +761,9 @@ export const LEGACY_REACH: Record<string, string> = {
   "patient-education": "patient-news",
   "patient-services": "patient-doctors",
   "patient-globe": "patient-news",
+  "doctor-patients": "doctor-profile",
+  "hospital-patients": "hospital-profile",
+  "distributor-inventory": "distributor-stock",
 };
 
 // ---------- Patient: EIGHT buttons (owner plan 8 Nov 2026: one page, buttons only, 2 × 4) ----------
@@ -800,6 +925,11 @@ export const ALL_REACH_AREAS: ReachArea[] = Object.values(AREAS).flat();
 /** The Reach buttons for one role; unknown kinds get none (no guessing). */
 export function reachAreasFor(kind: string | null | undefined): ReachArea[] {
   return kind && Object.hasOwn(AREAS, kind) ? AREAS[kind as HomeKind] : [];
+}
+
+/** The buttons shown: an area appears once at least one of its actions works (owner plan 8 Nov 2026). */
+export function visibleReachAreas(kind: string | null | undefined): ReachArea[] {
+  return reachAreasFor(kind).filter((a) => a.items.some((i) => i.to));
 }
 
 export function reachArea(id: string | null | undefined): ReachArea | null {

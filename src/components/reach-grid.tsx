@@ -26,7 +26,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { useLang } from "@/lib/i18n";
-import { reachAreasFor, reachColumns, type ReachIcon } from "@/lib/reach-home";
+import { reachColumns, visibleReachAreas, type ReachIcon } from "@/lib/reach-home";
 import { homeUi } from "@/lib/role-home";
 
 export const REACH_ICONS: Record<ReachIcon, LucideIcon> = {
@@ -60,7 +60,7 @@ const COLS = { 1: "grid-cols-1", 2: "grid-cols-2", 3: "grid-cols-3" } as const;
 /** The role's Reach buttons as a grid of large tiles (3 × 3 for nine, one full-width tile for the doctor). */
 export function ReachGrid({ kind }: { kind: string | null | undefined }) {
   const { t } = useLang();
-  const areas = reachAreasFor(kind);
+  const areas = visibleReachAreas(kind);
   if (areas.length === 0) return null;
   const cols = reachColumns(areas.length);
   const single = cols === 1;
