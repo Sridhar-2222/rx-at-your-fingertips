@@ -16,7 +16,8 @@ import { uploadExtension } from "@/lib/document-upload";
 import { blankDetails, isAlreadyUploaded, type CapturePhoto } from "@/lib/chemist-capture";
 import { captureKey, clearDraftLocal, loadDraft, saveDraftLocal, type StoredPhoto } from "@/lib/capture-store";
 import { checkUi, queuedMark } from "@/lib/photo-check";
-import { arrangeSelection, batchUi as u, canAddPhoto, consentFromText, inTakenOrder, MAX_PHOTOS_PER_PRODUCT, photoCount, readyGroups, sidesFor, type Arrange, type BatchGroup } from "@/lib/photo-batch";
+import { startReading } from "@/lib/label-reader";
+import { arrangeSelection, batchUi as u, canAddPhoto, inParallel, UPLOAD_AT_ONCE, consentFromText, inTakenOrder, MAX_PHOTOS_PER_PRODUCT, photoCount, readyGroups, sidesFor, type Arrange, type BatchGroup } from "@/lib/photo-batch";
 
 export const Route = createFileRoute("/_authenticated/photo-batch")({ component: PhotoBatchPage });
 
@@ -101,6 +102,8 @@ function Batch({ biz, user }: { biz: string; user: string }) {
   const [aiRead, setAiRead] = useState(() => { try { return localStorage.getItem("rxf-batch-ai") !== "off"; } catch { return true; } });
   function chooseAi(on: boolean) { setAiRead(on); try { localStorage.setItem("rxf-batch-ai", on ? "on" : "off"); } catch { /* storage blocked */ } }
   const rec = useRef<Recognition | null>(null);
+  // Labels chosen for AI earlier (e.g. before the app was closed) carry on reading as soon as this page opens.
+  useEffect(() => { startReading(user, biz); }, [user, biz]);
 
   // Restore an unsent batch kept on this phone.
   useEffect(() => {
@@ -264,9 +267,11 @@ function Batch({ biz, user }: { biz: string; user: string }) {
     setBusy(true); setFailed(false); setNote(null);
     const todo = readyGroups(groups).filter((g) => !done.includes(g.id));
     let n = 0;
+    setProgress(`0/${todo.length}`);
     try {
-      for (const g of todo) {
-        setProgress(`${++n}/${todo.length}`);
+      // A few products go up at the same time; each product's AI reading starts as soon as it is saved,
+      // while the rest are still uploading (shared background reader, lib/label-reader.ts).
+      await inParallel(todo, UPLOAD_AT_ONCE, async (g) => {
         const details = { ...blankDetails(), back_not_applicable: g.photoIds.length < 2, ...(aiRead ? { ai: queuedMark() } : {}) };
         const save = async (photos: CapturePhoto[]) => {
           const { error } = await supabase.rpc("save_chemist_capture", { p_id: g.id, p_business: biz, p_operation: "product", p_photos: photos as never, p_details: JSON.parse(JSON.stringify(details)) });
@@ -284,7 +289,9 @@ function Batch({ biz, user }: { biz: string; user: string }) {
         }
         await save(photos);
         setDone((d) => [...d, g.id]);
-      }
+        setProgress(`${++n}/${todo.length}`);
+        if (aiRead) startReading(user, biz);
+      });
       await Promise.all([...files.keys()].map((id) => clearDraftLocal(photoKey(id))));
       await clearDraftLocal(storeKey);
       for (const url of thumbs.values()) URL.revokeObjectURL(url);

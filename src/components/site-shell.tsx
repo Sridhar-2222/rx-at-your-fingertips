@@ -22,6 +22,8 @@ import { OwnerObservations } from "@/components/owner-observations";
 import { PagePending } from "@/components/page-pending";
 import { ShareFingertip } from "@/components/share-fingertip";
 import { OwnerModuleSwitch } from "@/components/owner-module-switch";
+import { ReadingPill } from "@/components/reading-pill";
+import { stopReading } from "@/lib/label-reader";
 
 export function SiteShell({ children }: { children: ReactNode }) {
   const { t, toggle, lang } = useLang();
@@ -47,6 +49,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
         </div>
       </header>
       <InstallBar />
+      <ReadingPill />
       <main className="flex-1">{children}</main>
       <PagePending />
       <OwnerObservations />
@@ -148,6 +151,7 @@ function AccountButton() {
           qc.clear();
           // "local": only this phone. Pilot shops share one account across phones, so a global sign-out would log out every phone.
           rememberPilotShop(null); // signed out on purpose: do not reconnect this phone by itself
+          stopReading();
           await supabase.auth.signOut({ scope: "local" });
           navigate({ to: "/", replace: true });
         }}

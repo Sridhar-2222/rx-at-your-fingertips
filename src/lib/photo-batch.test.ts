@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { arrangeSelection, batchUi, canAddPhoto, inTakenOrder, consentFromText, MAX_PHOTOS_PER_PRODUCT, MAX_PRODUCTS, photoCount, readyGroups, sidesFor, type BatchGroup } from "./photo-batch";
+import { arrangeSelection, batchUi, canAddPhoto, inParallel, inTakenOrder, UPLOAD_AT_ONCE, consentFromText, MAX_PHOTOS_PER_PRODUCT, MAX_PRODUCTS, photoCount, readyGroups, sidesFor, type BatchGroup } from "./photo-batch";
 import { PRIVATE_PATHS } from "./auth-content";
 
 const g = (id: string, n: number): BatchGroup => ({ id, photoIds: Array.from({ length: n }, (_, i) => `${id}-${i}`) });
@@ -66,5 +66,21 @@ describe("many photos picked at once", () => {
   test("gallery picks are put in the order they were taken", () => {
     const f = [{ name: "IMG_3.jpg", lastModified: 30 }, { name: "IMG_10.jpg", lastModified: 10 }, { name: "IMG_2.jpg", lastModified: 10 }];
     expect(inTakenOrder(f).map((x) => x.name)).toEqual(["IMG_2.jpg", "IMG_10.jpg", "IMG_3.jpg"]);
+  });
+});
+
+describe("uploading a few products at the same time", () => {
+  const tick = () => new Promise((ok) => setTimeout(ok, 1));
+  test("never runs more than the limit at once and finishes everything", async () => {
+    let now = 0, most = 0; const seen: number[] = [];
+    await inParallel([1, 2, 3, 4, 5, 6, 7], UPLOAD_AT_ONCE, async (x) => { now++; most = Math.max(most, now); await tick(); seen.push(x); now--; });
+    expect(most).toBe(UPLOAD_AT_ONCE);
+    expect(seen.sort()).toEqual([1, 2, 3, 4, 5, 6, 7]);
+  });
+  test("after a failure nothing new starts, running ones finish, and the error comes back", async () => {
+    const seen: number[] = [];
+    const run = inParallel([1, 2, 3, 4, 5, 6], 2, async (x) => { await tick(); if (x === 2) throw new Error("net"); seen.push(x); });
+    await expect(run).rejects.toThrow("net");
+    expect(seen).toEqual([1, 3]);
   });
 });

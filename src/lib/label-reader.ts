@@ -1,0 +1,166 @@
+// Background label reader (owner request 7 Nov 2026): reads queued product drafts one at a time while the app is
+// open on ANY screen, starting as soon as each product finishes uploading. It uses the same server route as before
+// (/api/gemma-read, called as the signed-in person: RLS + can_access_chemist_capture, never service role), so the
+// rules are unchanged: only drafts the person chose for AI, only label photos, only empty fields are filled, and
+// nothing reaches stock until a person taps Confirm. One reader per person + shop; it stops when either changes
+// or the person signs out. Closing the app pauses it; it carries on when Batch photos or Check & confirm is opened.
+import { supabase } from "@/integrations/supabase/client";
+import { applyReading, blankDetails, type CaptureDetails, type CapturePhoto, type ReadFields } from "./chemist-capture";
+import { postGemma } from "./gemma-content";
+import type { GemmaErrorCode } from "./gemma-core";
+import { BETWEEN_READS_MS, readPaths, readQueue, stepAfterError, MAX_AUTO_ATTEMPTS, type AiMark, type AiStatus } from "./photo-check";
+
+export type ReaderEvent = { id: string; status: AiStatus; mark?: AiMark; fields?: ReadFields };
+export type ReaderState = { user: string | null; biz: string | null; active: boolean; left: number; paused: GemmaErrorCode | null };
+
+type Draft = { id: string; photos: CapturePhoto[]; details: Record<string, unknown> };
+
+let gen = 0;
+let runningGen = -1;
+let scope = { user: null as string | null, biz: null as string | null };
+let state: ReaderState = { user: null, biz: null, active: false, left: 0, paused: null };
+const waits = new Map<string, number>();
+const busyTries = new Map<string, number>();
+const events = new Set<(e: ReaderEvent) => void>();
+const states = new Set<(s: ReaderState) => void>();
+let wake: (() => void) | null = null;
+
+function setState(s: Partial<ReaderState>) {
+  state = { ...state, ...s };
+  for (const f of states) f(state);
+}
+function emit(e: ReaderEvent) { for (const f of events) f(e); }
+
+/** Sleep that a new start (e.g. "Try AI again" or a fresh upload) can cut short. */
+function sleep(ms: number) {
+  return new Promise<void>((ok) => {
+    const mine = () => { clearTimeout(t); if (wake === mine) wake = null; ok(); };
+    const t = setTimeout(mine, ms);
+    wake = mine;
+  });
+}
+
+export function onReaderEvent(f: (e: ReaderEvent) => void) { events.add(f); return () => { events.delete(f); }; }
+export function onReaderState(f: (s: ReaderState) => void) { states.add(f); f(state); return () => { states.delete(f); }; }
+export function readerState() { return state; }
+
+/** Starts (or nudges) the reader for this person and shop. Safe to call often. */
+export function startReading(user: string, biz: string) {
+  if (scope.user !== user || scope.biz !== biz) {
+    gen++;
+    wake?.(); // ends the old shop's sleep so it exits at once
+    scope = { user, biz };
+    waits.clear();
+    busyTries.clear();
+    setState({ user, biz, active: false, left: 0, paused: null });
+  } else if (state.paused) {
+    setState({ paused: null });
+  }
+  if (runningGen === gen) { wake?.(); return; }
+  const g = gen;
+  runningGen = g;
+  void loop(g, user, biz).finally(() => { if (runningGen === g) runningGen = -1; });
+}
+
+/** Stops reading at once (sign-out, other account). Drafts keep their queued mark and are read later. */
+export function stopReading() {
+  gen++;
+  scope = { user: null, biz: null };
+  wake?.();
+  setState({ user: null, biz: null, active: false, left: 0, paused: null });
+}
+
+async function loadQueue(user: string, biz: string): Promise<Draft[] | null> {
+  const { data, error } = await supabase
+    .from("chemist_capture_drafts")
+    .select("id, photos, details, created_at")
+    .eq("business_id", biz).eq("operation", "product").eq("created_by", user).eq("status", "draft")
+    .order("created_at", { ascending: true }).limit(200);
+  if (error) return null;
+  return readQueue((data ?? []).map((d) => ({ id: d.id, photos: (d.photos as unknown as CapturePhoto[]) ?? [], details: (d.details as Record<string, unknown>) ?? {} })));
+}
+
+/** Saves onto the draft as it is NOW in the database, so typing done meanwhile is kept (only empty fields fill). */
+async function saveOnLatest(id: string, biz: string, change: (d: CaptureDetails & { ai?: AiMark }) => CaptureDetails & { ai?: AiMark }): Promise<boolean> {
+  try {
+    const { data, error } = await supabase.from("chemist_capture_drafts").select("photos, details, status").eq("id", id).maybeSingle();
+    if (error) return false;
+    if (!data || data.status !== "draft") return true; // confirmed or removed meanwhile: nothing to save
+    const details = change({ ...blankDetails(), ...(data.details as object) });
+    const res = await supabase.rpc("save_chemist_capture", {
+      p_id: id, p_business: biz, p_operation: "product", p_photos: data.photos as never, p_details: JSON.parse(JSON.stringify(details)),
+    });
+    return !res.error;
+  } catch {
+    return false;
+  }
+}
+/** When a save did not reach the database, wait before that product comes round again (no repeat reads). */
+const SAVE_RETRY_MS = 60_000;
+
+async function loop(g: number, user: string, biz: string) {
+  let emptyLoadFails = 0;
+  while (g === gen) {
+    const queue = await loadQueue(user, biz);
+    if (g !== gen) return;
+    if (!queue) {
+      // No internet: try again in a while, quietly.
+      if (++emptyLoadFails > 5) { setState({ active: false }); return; }
+      await sleep(30_000);
+      continue;
+    }
+    emptyLoadFails = 0;
+    setState({ active: queue.length > 0, left: queue.length });
+    if (!queue.length) return;
+    const now = Date.now();
+    const due = queue.filter((d) => (waits.get(d.id) ?? 0) <= now);
+    if (!due.length) {
+      await sleep(Math.max(1_000, Math.min(...queue.map((d) => waits.get(d.id) ?? now)) - now + 100));
+      continue;
+    }
+    const d = due[0]!;
+    const { data: s } = await supabase.auth.getSession();
+    if (g !== gen) return;
+    if (s.session?.user.id !== user) { stopReading(); return; }
+
+    const paths = readPaths(d.photos);
+    const mark = d.details["ai"] as AiMark | undefined;
+    if (!paths.length) {
+      // No label photo to send (e.g. only a PDF): keep it aside for typing.
+      const m: AiMark = { ...(mark ?? { status: "failed" }), status: "failed", error: "bad_response", attempts: MAX_AUTO_ATTEMPTS, at: new Date().toISOString() };
+      if (!(await saveOnLatest(d.id, biz, (x) => ({ ...x, ai: m })))) waits.set(d.id, Date.now() + SAVE_RETRY_MS);
+      emit({ id: d.id, status: "failed", mark: m });
+      continue;
+    }
+
+    emit({ id: d.id, status: "reading" });
+    const res = await postGemma<{ fields: ReadFields }>("/api/gemma-read", { draft: d.id, paths, consent: true });
+    if (g !== gen) return;
+    if (res.ok) {
+      const m: AiMark = { ...(mark ?? { status: "done" }), status: "done", at: new Date().toISOString() };
+      const saved = await saveOnLatest(d.id, biz, (x) => ({ ...(applyReading("product", x, res.data.fields, []).details as CaptureDetails), ai: m }));
+      if (saved) waits.delete(d.id); else waits.set(d.id, Date.now() + SAVE_RETRY_MS);
+      busyTries.delete(d.id);
+      emit({ id: d.id, status: "done", mark: m, fields: res.data.fields });
+    } else {
+      const step = stepAfterError(mark, res.error, busyTries.get(d.id) ?? 0);
+      if (step.kind === "stop") {
+        emit({ id: d.id, status: "queued" });
+        setState({ paused: res.error });
+        return;
+      }
+      if (step.kind === "wait") {
+        busyTries.set(d.id, (busyTries.get(d.id) ?? 0) + 1);
+        waits.set(d.id, Date.now() + step.ms);
+        emit({ id: d.id, status: "queued" });
+      } else {
+        busyTries.delete(d.id);
+        const saved = await saveOnLatest(d.id, biz, (x) => ({ ...x, ai: step.mark }));
+        if (!saved) waits.set(d.id, Date.now() + SAVE_RETRY_MS);
+        if (step.kind === "later") { waits.set(d.id, Date.now() + step.ms); emit({ id: d.id, status: "queued", mark: step.mark }); }
+        else emit({ id: d.id, status: "failed", mark: step.mark });
+      }
+    }
+    await sleep(BETWEEN_READS_MS);
+  }
+}

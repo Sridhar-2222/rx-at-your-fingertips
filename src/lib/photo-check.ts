@@ -55,6 +55,26 @@ export function retryQuietly(mark: AiMark | undefined): boolean {
   return (mark.attempts ?? 1) < MAX_AUTO_ATTEMPTS;
 }
 
+export type ErrorStep =
+  | { kind: "stop" } // quota or key problem: pause all reading until the page is opened again
+  | { kind: "wait"; ms: number } // reader busy or slow: same product again after a growing wait (not counted)
+  | { kind: "later"; ms: number; mark: AiMark } // answer not usable: counted, tried again quietly later
+  | { kind: "aside"; mark: AiMark }; // tried MAX_AUTO_ATTEMPTS times: kept aside for typing
+/** One rule for every reader (page or background): what happens to a product after a reader error. */
+export function stepAfterError(mark: AiMark | undefined, code: GemmaErrorCode, busyTries: number, now = new Date()): ErrorStep {
+  const plan = planForError(code);
+  if (plan === "stop_all") return { kind: "stop" };
+  if (plan === "retry_later" && busyTries < RETRY_WAIT_MS.length) return { kind: "wait", ms: RETRY_WAIT_MS[busyTries]! };
+  const attempts = (mark?.attempts ?? 0) + 1;
+  const next: AiMark = { ...(mark ?? { status: "failed" }), status: "failed", at: now.toISOString(), error: code, attempts };
+  return attempts < MAX_AUTO_ATTEMPTS ? { kind: "later", ms: QUIET_RETRY_MS * attempts, mark: next } : { kind: "aside", mark: next };
+}
+
+/** Drafts the background reader works on, oldest first: chosen for AI and not yet read (or due a quiet retry). */
+export function readQueue<T extends { id: string; photos: CapturePhoto[]; details: Record<string, unknown> }>(drafts: T[]): T[] {
+  return drafts.filter((d) => d.photos.length > 0 && (aiStatusOf(d.details) === "queued" || retryQuietly(d.details["ai"] as AiMark | undefined)));
+}
+
 export type Section = "ready" | "reading" | "aside";
 /** Ready: read by AI or already typed in. Reading: in the queue. Aside: could not be read; waits quietly for typing. */
 export function sectionOf(status: AiStatus, d: Partial<RowFields>): Section {
@@ -118,13 +138,16 @@ export const checkUi = {
   edit: p("✎ Edit details", "✎ వివరాలు సరిచేయండి"),
   readyTitle: p("Ready to check", "తనిఖీకి సిద్ధం"),
   readingTitle: p("Being read by AI", "AI చదువుతోంది"),
-  readingHint: p("These fill in by themselves while this page is open. Nothing to do.", "ఈ పేజీ తెరిచి ఉన్నంత వరకు ఇవి వాటంతట అవే నిండుతాయి. మీరు ఏమీ చేయనవసరం లేదు."),
+  readingHint: p("These fill in by themselves while the app is open, even on other screens. Nothing to do.", "యాప్ తెరిచి ఉన్నంత వరకు, వేరే స్క్రీన్‌లో ఉన్నా, ఇవి వాటంతట అవే నిండుతాయి. మీరు ఏమీ చేయనవసరం లేదు."),
   asideTitle: p("Kept aside: could not be read", "పక్కన ఉంచినవి: చదవలేకపోయింది"),
   asideHint: p("Type these when you have time, or try AI again. They wait here; nothing is lost.", "సమయం ఉన్నప్పుడు టైప్ చేయండి, లేదా AIతో మళ్లీ ప్రయత్నించండి. ఇవి ఇక్కడే ఉంటాయి; ఏదీ పోదు."),
   tryAgain: p("Try AI again", "AIతో మళ్లీ ప్రయత్నించండి"),
   confirmHint: p("Add product name and quantity to confirm", "నిర్ధారించడానికి ఉత్పత్తి పేరు, పరిమాణం జోడించండి"),
   paused: p("AI reading is paused", "AI చదవడం ఆగింది"),
   hideEdit: p("Hide edit boxes", "సవరణ పెట్టెలు దాచండి"),
+  background: p("AI is reading labels in the background", "AI నేపథ్యంలో లేబుళ్లు చదువుతోంది"),
+  left: p("left", "మిగిలాయి"),
+  openCheck: p("Open", "తెరవండి"),
   readWithAi: p("Also read the labels with AI (free). Only product label photos are sent to Google's Gemma reader.", "లేబుళ్లను AIతో కూడా చదవండి (ఉచితం). ఉత్పత్తి లేబుల్ ఫోటోలు మాత్రమే Google Gemma రీడర్‌కు వెళ్తాయి."),
   goCheck: p("Check & confirm details", "వివరాలు తనిఖీ చేసి నిర్ధారించండి"),
 };

@@ -8,19 +8,20 @@ import { useMyShops, ShopPicker } from "@/hooks/use-my-shops";
 import { useSession } from "@/hooks/use-session";
 import { useLang } from "@/lib/i18n";
 import { supabase } from "@/integrations/supabase/client";
-import { applyReading, blankDetails, type CaptureDetails, type CapturePhoto, type ReadFields } from "@/lib/chemist-capture";
-import { gemmaErrors, postGemma } from "@/lib/gemma-content";
+import { applyReading, blankDetails, type CaptureDetails, type CapturePhoto } from "@/lib/chemist-capture";
+import { gemmaErrors } from "@/lib/gemma-content";
+import { onReaderEvent, onReaderState, startReading } from "@/lib/label-reader";
 import type { GemmaErrorCode } from "@/lib/gemma-core";
 import { batchUi } from "@/lib/photo-batch";
 import {
-  aiStatusOf, BETWEEN_READS_MS, canConfirm, checkUi as u, MAX_AUTO_ATTEMPTS, QUIET_RETRY_MS, retryQuietly, sectionOf, missingToConfirm, planForError, queuedMark, readPaths, RETRY_WAIT_MS, TABLE_FIELDS,
+  aiStatusOf, canConfirm, checkUi as u, retryQuietly, sectionOf, queuedMark, TABLE_FIELDS,
   type AiMark, type AiStatus, type RowFields,
 } from "@/lib/photo-check";
 
 export const Route = createFileRoute("/_authenticated/photo-check")({ component: PhotoCheckPage });
 
 type Details = CaptureDetails & { ai?: AiMark };
-type Row = { id: string; photos: CapturePhoto[]; details: Details; status: AiStatus; tries: number; notBefore: number; saving: boolean; error: string };
+type Row = { id: string; photos: CapturePhoto[]; details: Details; status: AiStatus; saving: boolean; error: string };
 
 function PhotoCheckPage() {
   const { t } = useLang();
@@ -51,7 +52,6 @@ function PhotoCheckPage() {
 
 /** Expiry as printed on strips: 2027-08-31 -> 08/2027. */
 const expiryShown = (v: string) => { const m = /^(\d{4})-(\d{2})-\d{2}$/.exec(v); return m ? `${m[2]}/${m[1]}` : v || "—"; };
-const pause = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
 
 function Table({ biz, user }: { biz: string; user: string }) {
   const { t } = useLang();
@@ -59,11 +59,9 @@ function Table({ biz, user }: { biz: string; user: string }) {
   const [loadError, setLoadError] = useState(false);
   const [stopped, setStopped] = useState<GemmaErrorCode | null>(null);
   const [note, setNote] = useState<{ en: string; te: string } | null>(null);
-  const [tick, setTick] = useState(0);
   const rowsRef = useRef<Row[]>([]);
   const [open, setOpen] = useState<Set<string>>(new Set());
   const toggle = (id: string) => setOpen((o) => { const n = new Set(o); if (n.has(id)) n.delete(id); else n.add(id); return n; });
-  const running = useRef(false);
   const alive = useRef(true);
   useEffect(() => { rowsRef.current = rows ?? []; }, [rows]);
   // Set on every mount (React may mount twice), cleared on unmount, so late answers are never dropped while open.
@@ -81,7 +79,7 @@ function Table({ biz, user }: { biz: string; user: string }) {
       .map((d) => ({ id: d.id, photos: (d.photos as unknown as CapturePhoto[]) ?? [], details: { ...blankDetails(), ...(d.details as object) } as Details }))
       .filter((d) => d.photos.length > 0)
       // Labels that could not be read are tried again quietly on each visit, up to MAX_AUTO_ATTEMPTS in all.
-      .map((d) => ({ ...d, status: retryQuietly(d.details.ai) ? ("queued" as AiStatus) : aiStatusOf(d.details as unknown as Record<string, unknown>), tries: 0, notBefore: 0, saving: false, error: "" }));
+      .map((d) => ({ ...d, status: retryQuietly(d.details.ai) ? ("queued" as AiStatus) : aiStatusOf(d.details as unknown as Record<string, unknown>), saving: false, error: "" }));
     setRows(next);
   }, [biz, user]);
   useEffect(() => { void load(); }, [load]);
@@ -95,53 +93,28 @@ function Table({ biz, user }: { biz: string; user: string }) {
     if (error) throw error;
   }
 
-  // Reads queued products one at a time. Answers fill only empty fields of the row as it is now.
-  async function readOne(row: Row) {
-    patch(row.id, (r) => ({ ...r, status: "reading" }));
-    const res = await postGemma<{ fields: ReadFields }>("/api/gemma-read", { draft: row.id, paths: readPaths(row.photos), consent: true });
-    if (!alive.current) return;
-    const current = rowsRef.current.find((r) => r.id === row.id) ?? row;
-    if (res.ok) {
-      const filled = applyReading("product", current.details, res.data.fields, []).details as Details;
-      const details: Details = { ...filled, ai: { ...(current.details.ai ?? {}), status: "done", at: new Date().toISOString() } };
-      patch(row.id, (r) => ({ ...r, details, status: "done" }));
-      try { await saveDetails(current, details); } catch { /* kept on screen; saved again on confirm */ }
-      return;
-    }
-    const plan = planForError(res.error);
-    if (plan === "stop_all") { setStopped(res.error); patch(row.id, (r) => ({ ...r, status: "queued" })); return; }
-    if (plan === "retry_later" && current.tries < RETRY_WAIT_MS.length) {
-      const wait = RETRY_WAIT_MS[current.tries]!;
-      patch(row.id, (r) => ({ ...r, status: "queued", tries: r.tries + 1, notBefore: Date.now() + wait }));
-      setTimeout(() => alive.current && setTick((n) => n + 1), wait + 100);
-      return;
-    }
-    // Could not use the answer: count the attempt and try again quietly later; after the limit, keep it aside.
-    const attempts = (current.details.ai?.attempts ?? 0) + 1;
-    const details: Details = { ...current.details, ai: { ...(current.details.ai ?? {}), status: "failed", at: new Date().toISOString(), error: res.error, attempts } };
-    if (attempts < MAX_AUTO_ATTEMPTS) {
-      const wait = QUIET_RETRY_MS * attempts;
-      patch(row.id, (r) => ({ ...r, details, status: "queued", tries: 0, notBefore: Date.now() + wait }));
-      setTimeout(() => alive.current && setTick((n) => n + 1), wait + 100);
-    } else {
-      patch(row.id, (r) => ({ ...r, details, status: "failed" }));
-    }
-    try { await saveDetails(current, details); } catch { /* the attempt count is saved next time */ }
-  }
-
+  // Reading itself runs in the shared background reader (lib/label-reader.ts), so it carries on on other screens.
+  // This page starts it, and fills its cards as answers arrive. Answers fill only fields still empty here.
   useEffect(() => {
-    if (!rows || stopped || running.current) return;
-    const now = Date.now();
-    const next = rows.find((r) => r.status === "queued" && r.notBefore <= now);
-    if (!next) return;
-    running.current = true;
-    void (async () => {
-      try { await readOne(next); await pause(BETWEEN_READS_MS); }
-      finally { running.current = false; if (alive.current) setTick((n) => n + 1); }
-    })();
-    // readOne reads the latest rows through rowsRef; rerun on every change or tick.
+    startReading(user, biz);
+    const offState = onReaderState((s) => setStopped(s.user === user && s.biz === biz ? s.paused : null));
+    const offEvent = onReaderEvent((e) => {
+      if (!alive.current) return;
+      const current = rowsRef.current.find((r) => r.id === e.id);
+      if (!current) { if (e.status === "reading") void load(); return; }
+      if (e.fields) {
+        const filled = applyReading("product", current.details, e.fields, []).details as Details;
+        const details: Details = e.mark ? { ...filled, ai: e.mark } : filled;
+        patch(e.id, (r) => ({ ...r, details, status: "done" }));
+        // Keeps anything typed here that was not saved yet, together with the reading.
+        void saveDetails(current, details).catch(() => undefined);
+        return;
+      }
+      patch(e.id, (r) => ({ ...r, status: e.status, details: e.mark ? { ...r.details, ai: e.mark } : r.details }));
+    });
+    return () => { offState(); offEvent(); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [rows, stopped, tick]);
+  }, [user, biz]);
 
   // An explicit tap is the person's consent to send that product's label photos to the reader.
   async function queue(ids: string[]) {
@@ -150,9 +123,10 @@ function Table({ biz, user }: { biz: string; user: string }) {
       const row = rowsRef.current.find((r) => r.id === id);
       if (!row) continue;
       const details: Details = { ...row.details, ai: queuedMark() };
-      patch(id, (r) => ({ ...r, details, status: "queued", tries: 0, notBefore: 0 }));
-      try { await saveDetails(row, details); } catch { /* still read now; mark saved with the result */ }
+      patch(id, (r) => ({ ...r, details, status: "queued" }));
+      try { await saveDetails(row, details); } catch { /* the reader picks it up once the mark is saved */ }
     }
+    startReading(user, biz);
   }
 
   function edit(id: string, field: keyof RowFields, value: string) {

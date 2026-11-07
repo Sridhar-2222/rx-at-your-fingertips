@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { aiStatusOf, canConfirm, checkUi, MAX_AUTO_ATTEMPTS, retryQuietly, sectionOf, missingToConfirm, planForError, queuedMark, readPaths, TABLE_FIELDS } from "./photo-check";
+import { aiStatusOf, canConfirm, checkUi, MAX_AUTO_ATTEMPTS, readQueue, retryQuietly, sectionOf, stepAfterError, missingToConfirm, planForError, queuedMark, readPaths, TABLE_FIELDS } from "./photo-check";
 import { PRIVATE_PATHS } from "./auth-content";
 import { applyReading, blankDetails } from "./chemist-capture";
 
@@ -76,5 +76,39 @@ describe("quiet handling of labels that could not be read", () => {
   test("confirm is offered only when complete", () => {
     expect(canConfirm({ product_name: "Dolo 650", quantity: "10" })).toBe(true);
     expect(canConfirm({ product_name: "Dolo 650", quantity: "" })).toBe(false);
+  });
+});
+
+describe("one error rule for the background reader", () => {
+  const now = new Date("2026-11-07T10:00:00Z");
+  test("quota or key problems pause everything", () => {
+    expect(stepAfterError(undefined, "quota", 0, now)).toEqual({ kind: "stop" });
+    expect(stepAfterError(undefined, "not_configured", 0, now)).toEqual({ kind: "stop" });
+  });
+  test("a busy reader waits longer each time, without counting an attempt", () => {
+    expect(stepAfterError(undefined, "timeout", 0, now)).toEqual({ kind: "wait", ms: 15_000 });
+    expect(stepAfterError(undefined, "provider_error", 2, now)).toEqual({ kind: "wait", ms: 60_000 });
+  });
+  test("unusable answers are counted, retried quietly, then kept aside", () => {
+    const first = stepAfterError(queuedMark(now), "bad_response", 0, now);
+    expect(first.kind).toBe("later");
+    if (first.kind !== "later") return;
+    expect(first.mark).toMatchObject({ status: "failed", attempts: 1, error: "bad_response", consent_at: now.toISOString() });
+    const last = stepAfterError({ ...first.mark, attempts: MAX_AUTO_ATTEMPTS - 1 }, "bad_response", 0, now);
+    expect(last.kind).toBe("aside");
+    // after three busy waits the same product counts as an attempt
+    expect(stepAfterError(undefined, "timeout", 3, now).kind).toBe("later");
+  });
+  test("the queue holds only chosen, unread drafts with photos, oldest first", () => {
+    const d = (id: string, details: Record<string, unknown>, photos = [ph("front")]) => ({ id, details, photos });
+    const q = readQueue([
+      d("a", { ai: { status: "queued" } }),
+      d("b", {}),
+      d("c", { ai: { status: "done" } }),
+      d("d", { ai: { status: "failed", error: "bad_response", attempts: 1 } }),
+      d("e", { ai: { status: "failed", error: "bad_response", attempts: MAX_AUTO_ATTEMPTS } }),
+      d("f", { ai: { status: "queued" } }, []),
+    ]);
+    expect(q.map((x) => x.id)).toEqual(["a", "d"]);
   });
 });

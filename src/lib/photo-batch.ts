@@ -34,6 +34,26 @@ export function canAddPhoto(groups: BatchGroup[]): AddCheck {
   return "ok";
 }
 
+/** Products uploaded at the same time: about three times faster on shop internet, still gentle on a budget phone. */
+export const UPLOAD_AT_ONCE = 3;
+
+/**
+ * Runs work for each item with at most `limit` running at once. After the first failure no new item starts;
+ * the ones already running finish, then the first error is thrown (finished items stay finished).
+ */
+export async function inParallel<T>(items: T[], limit: number, work: (item: T) => Promise<void>): Promise<void> {
+  let next = 0;
+  let failure: { error: unknown } | null = null;
+  const lane = async () => {
+    while (!failure && next < items.length) {
+      const item = items[next++]!;
+      try { await work(item); } catch (error) { failure ??= { error }; }
+    }
+  };
+  await Promise.all(Array.from({ length: Math.max(1, Math.min(limit, items.length)) }, lane));
+  if (failure) throw (failure as { error: unknown }).error;
+}
+
 export type Arrange = "one" | "two" | "current";
 
 /**
