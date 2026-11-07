@@ -156,7 +156,10 @@ export function matchEntry(name: string, entries: { id: string; product_name: st
 export function applyReading(kind: CaptureKind, d: CaptureDetails, f: ReadFields, entries: { id: string; product_name: string }[]): { details: CaptureDetails; unmatched: string[] } {
   const keep = (cur: string, v: string) => (cur.trim() ? cur : v);
   if (kind === 'product') {
-    const name = [str(f.product_name), str(f.strength)].filter(Boolean).join(' ').replace(/\s+/g, ' ');
+    // Add the strength to the name only when the name does not already carry it ("Pan 40" + "40 mg" stays "Pan 40").
+    const base = str(f.product_name), strength = str(f.strength), digits = strength.match(/\d+(?:\.\d+)?/)?.[0] ?? '';
+    const already = !!digits && new RegExp(`(^|[^0-9.])${digits.replace('.', '\\.')}([^0-9]|$)`).test(base);
+    const name = (already ? [base] : [base, strength]).filter(Boolean).join(' ').replace(/\s+/g, ' ');
     return { details: { ...d, product_name: keep(d.product_name, name), strength: keep(d.strength ?? '', str(f.strength)), ocr_text: keep(d.ocr_text ?? '', str(f.extracted_text).slice(0, OCR_TEXT_LIMIT)), pack: keep(d.pack, str(f.pack)), batch: keep(d.batch, str(f.batch)), expiry_date: keep(d.expiry_date, isoDate(f.expiry_date)), mrp: keep(d.mrp, num(f.mrp)) }, unmatched: [] };
   }
   const typed = d.lines.filter((l) => l.entry_id || l.product_name.trim() || l.quantity.trim());

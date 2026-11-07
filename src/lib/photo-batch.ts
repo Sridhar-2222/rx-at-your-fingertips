@@ -125,7 +125,7 @@ export const batchUi = {
   waiting: p("OK, nothing uploaded. Your photos stay on this phone.", "సరే, ఏదీ అప్‌లోడ్ కాలేదు. ఫోటోలు ఈ ఫోన్‌లోనే ఉన్నాయి."),
   noVoice: p("Voice is not available on this phone or needs internet. Please type instead.", "ఈ ఫోన్‌లో వాయిస్ అందుబాటులో లేదు లేదా ఇంటర్నెట్ కావాలి. దయచేసి టైప్ చేయండి."),
   uploading: p("Uploading", "అప్‌లోడ్ అవుతోంది"),
-  done: p("All uploaded. Open Product photos → History to fill in each product.", "అన్నీ అప్‌లోడ్ అయ్యాయి. ప్రతి ఉత్పత్తి వివరాల కోసం ఉత్పత్తి ఫోటోలు → చరిత్ర తెరవండి."),
+  done: p("All uploaded. Check each product's details and confirm.", "అన్నీ అప్‌లోడ్ అయ్యాయి. ప్రతి ఉత్పత్తి వివరాలు తనిఖీ చేసి నిర్ధారించండి."),
   openList: p("Open Product photos", "ఉత్పత్తి ఫోటోలు తెరవండి"),
   failed: p("Upload stopped. Check the internet and tap Upload again; finished products are not uploaded twice.", "అప్‌లోడ్ ఆగింది. ఇంటర్నెట్ చూసి మళ్లీ అప్‌లోడ్ నొక్కండి; పూర్తయినవి మళ్లీ అప్‌లోడ్ కావు."),
   retry: p("Upload again", "మళ్లీ అప్‌లోడ్ చేయండి"),
