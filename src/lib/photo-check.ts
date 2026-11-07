@@ -1,0 +1,95 @@
+// "Check & confirm" table for product photo drafts (owner request 7 Nov 2026).
+// After a batch upload the labels are read with the app's existing cloud reader (/api/gemma-read, Google Gemma,
+// free tier) one product at a time, and each row fills in as its answer arrives. Reading needs the person's
+// explicit choice, recorded on each draft as details.ai = { status: "queued", consent_at }. Only empty fields
+// are filled; nothing reaches stock until a person taps Confirm (confirm_chemist_capture), and the Photo Desk
+// review still follows. Pure logic here; the page is routes/_authenticated/photo-check.tsx.
+import type { CapturePhoto } from "./chemist-capture";
+import type { GemmaErrorCode } from "./gemma-core";
+
+const p = (en: string, te: string) => ({ en, te });
+
+export type AiStatus = "queued" | "reading" | "done" | "failed" | "none";
+export type AiMark = { status: "queued" | "done" | "failed"; consent_at?: string; at?: string; error?: string };
+
+/** The reader state recorded on a draft's details. Drafts without a choice are "none" (never sent). */
+export function aiStatusOf(details: Record<string, unknown> | null | undefined): AiStatus {
+  const ai = details?.["ai"] as AiMark | undefined;
+  if (!ai || typeof ai !== "object") return "none";
+  return ai.status === "queued" || ai.status === "done" || ai.status === "failed" ? ai.status : "none";
+}
+
+/** Marks a draft as chosen for AI reading, at the moment the person said yes. */
+export function queuedMark(now = new Date()): AiMark {
+  return { status: "queued", consent_at: now.toISOString() };
+}
+
+/** The photos sent for one product: front first, then back; at most 2 (the reader's product limit), images only. */
+export function readPaths(photos: CapturePhoto[]): string[] {
+  const images = photos.filter((ph) => ph.type.startsWith("image/"));
+  const order = (s: string) => (s === "front" ? 0 : s === "back" ? 1 : 2);
+  return [...images].sort((a, b) => order(a.side) - order(b.side)).slice(0, 2).map((ph) => ph.path);
+}
+
+export type ErrorPlan = "stop_all" | "retry_later" | "skip_row";
+/** What the table does after a reader error: stop for everyone, wait and retry the same product, or give up on it. */
+export function planForError(code: GemmaErrorCode): ErrorPlan {
+  if (code === "not_configured" || code === "quota" || code === "unauthorized") return "stop_all";
+  if (code === "timeout" || code === "provider_error") return "retry_later";
+  return "skip_row";
+}
+/** Waiting before a retry grows with each try; after 3 tries the product is left for typing. */
+export const RETRY_WAIT_MS = [15_000, 30_000, 60_000] as const;
+/** A short pause between products keeps the free tier's per-minute limit happy. */
+export const BETWEEN_READS_MS = 4_000;
+
+export type RowFields = { product_name: string; strength: string; batch: string; expiry_date: string; mrp: string; quantity: string };
+export const TABLE_FIELDS: (keyof RowFields)[] = ["product_name", "strength", "batch", "expiry_date", "mrp", "quantity"];
+
+/** What still blocks Confirm: the database needs a product name and a quantity of 0 or more. */
+export function missingToConfirm(d: Partial<RowFields>): (keyof RowFields)[] {
+  const out: (keyof RowFields)[] = [];
+  if (!d.product_name?.trim()) out.push("product_name");
+  const q = d.quantity?.trim() ?? "";
+  if (q === "" || !Number.isFinite(Number(q)) || Number(q) < 0 || Number(q) > 1_000_000) out.push("quantity");
+  return out;
+}
+
+export const checkUi = {
+  title: p("Check & confirm", "తనిఖీ చేసి నిర్ధారించండి"),
+  intro: p(
+    "Each product's label is read by AI and its row fills in by itself. Check each row against its photo, fix anything wrong, add the quantity, then tap ✓ Confirm. Nothing goes into stock until you confirm.",
+    "ప్రతి ఉత్పత్తి లేబుల్‌ను AI చదువుతుంది, దాని వరుస దానంతట అదే నిండుతుంది. ప్రతి వరుసను ఫోటోతో సరిచూడండి, తప్పు ఉంటే సరిచేయండి, పరిమాణం జోడించి ✓ నిర్ధారించండి నొక్కండి. మీరు నిర్ధారించే వరకు ఏదీ స్టాక్‌లోకి వెళ్ళదు.",
+  ),
+  empty: p("No product photos are waiting. Add some with Batch photos.", "వేచి ఉన్న ఉత్పత్తి ఫోటోలు లేవు. బ్యాచ్ ఫోటోలతో జోడించండి."),
+  toBatch: p("Batch photos", "బ్యాచ్ ఫోటోలు"),
+  waiting: p("waiting", "వేచి ఉన్నాయి"),
+  progress: p("Read by AI", "AI చదివింది"),
+  fields: {
+    product_name: p("Product", "ఉత్పత్తి"),
+    strength: p("Strength", "శక్తి"),
+    batch: p("Batch", "బ్యాచ్"),
+    expiry_date: p("Expiry", "గడువు"),
+    mrp: p("MRP", "ఎంఆర్‌పి"),
+    quantity: p("Qty", "పరిమాణం"),
+  } as Record<keyof RowFields, { en: string; te: string }>,
+  status: {
+    queued: p("Waiting to read…", "చదవడానికి వేచి ఉంది…"),
+    reading: p("Reading…", "చదువుతోంది…"),
+    done: p("Read by AI: check it", "AI చదివింది: సరిచూడండి"),
+    failed: p("Could not read: please type", "చదవలేకపోయింది: టైప్ చేయండి"),
+    none: p("Not read: type, or tap Read with AI", "చదవలేదు: టైప్ చేయండి లేదా AIతో చదవండి నొక్కండి"),
+  } as Record<AiStatus, { en: string; te: string }>,
+  readOne: p("Read with AI", "AIతో చదవండి"),
+  readAll: p("Read all unread with AI", "చదవనివన్నీ AIతో చదవండి"),
+  aiNote: p("Only product label photos are sent to Google's free Gemma reader. Prescriptions and bills are never sent.", "ఉత్పత్తి లేబుల్ ఫోటోలు మాత్రమే Google ఉచిత Gemma రీడర్‌కు వెళ్తాయి. ప్రిస్క్రిప్షన్లు, బిల్లులు ఎప్పుడూ పంపబడవు."),
+  confirm: p("✓ Confirm", "✓ నిర్ధారించండి"),
+  confirmed: p("Saved to stock. It now waits for the reviewer.", "స్టాక్‌లో సేవ్ అయింది. ఇప్పుడు సమీక్షకుడి కోసం వేచి ఉంది."),
+  needs: p("Needed before confirming", "నిర్ధారించే ముందు అవసరం"),
+  saveFailed: p("Could not save. Check the internet and try again.", "సేవ్ కాలేదు. ఇంటర్నెట్ చూసి మళ్లీ ప్రయత్నించండి."),
+  stopped: p("AI reading has stopped", "AI చదవడం ఆగింది"),
+  retrying: p("Reader busy; trying again shortly…", "రీడర్ బిజీగా ఉంది; కాసేపట్లో మళ్లీ ప్రయత్నిస్తోంది…"),
+  openPhoto: p("Open photo", "ఫోటో తెరవండి"),
+  readWithAi: p("Also read the labels with AI (free). Only product label photos are sent to Google's Gemma reader.", "లేబుళ్లను AIతో కూడా చదవండి (ఉచితం). ఉత్పత్తి లేబుల్ ఫోటోలు మాత్రమే Google Gemma రీడర్‌కు వెళ్తాయి."),
+  goCheck: p("Check & confirm details", "వివరాలు తనిఖీ చేసి నిర్ధారించండి"),
+};

@@ -15,6 +15,7 @@ import { compressImage, PHOTO } from "@/lib/image-compress";
 import { uploadExtension } from "@/lib/document-upload";
 import { blankDetails, isAlreadyUploaded, type CapturePhoto } from "@/lib/chemist-capture";
 import { captureKey, clearDraftLocal, loadDraft, saveDraftLocal, type StoredPhoto } from "@/lib/capture-store";
+import { checkUi, queuedMark } from "@/lib/photo-check";
 import { arrangeSelection, batchUi as u, canAddPhoto, consentFromText, inTakenOrder, MAX_PHOTOS_PER_PRODUCT, photoCount, readyGroups, sidesFor, type Arrange, type BatchGroup } from "@/lib/photo-batch";
 
 export const Route = createFileRoute("/_authenticated/photo-batch")({ component: PhotoBatchPage });
@@ -96,6 +97,9 @@ function Batch({ biz, user }: { biz: string; user: string }) {
   const [progress, setProgress] = useState("");
   const [finished, setFinished] = useState(false);
   const [failed, setFailed] = useState(false);
+  // Reading the labels with AI is the person's choice, remembered on this phone (default: on).
+  const [aiRead, setAiRead] = useState(() => { try { return localStorage.getItem("rxf-batch-ai") !== "off"; } catch { return true; } });
+  function chooseAi(on: boolean) { setAiRead(on); try { localStorage.setItem("rxf-batch-ai", on ? "on" : "off"); } catch { /* storage blocked */ } }
   const rec = useRef<Recognition | null>(null);
 
   // Restore an unsent batch kept on this phone.
@@ -263,7 +267,7 @@ function Batch({ biz, user }: { biz: string; user: string }) {
     try {
       for (const g of todo) {
         setProgress(`${++n}/${todo.length}`);
-        const details = { ...blankDetails(), back_not_applicable: g.photoIds.length < 2 };
+        const details = { ...blankDetails(), back_not_applicable: g.photoIds.length < 2, ...(aiRead ? { ai: queuedMark() } : {}) };
         const save = async (photos: CapturePhoto[]) => {
           const { error } = await supabase.rpc("save_chemist_capture", { p_id: g.id, p_business: biz, p_operation: "product", p_photos: photos as never, p_details: JSON.parse(JSON.stringify(details)) });
           if (error) throw error;
@@ -304,7 +308,8 @@ function Batch({ biz, user }: { biz: string; user: string }) {
     return (
       <div role="status" className="space-y-3 rounded-lg border-2 border-primary bg-primary/5 p-4">
         <p className="font-semibold">{t(u.done)}</p>
-        <Button asChild className="min-h-12 w-full"><Link to="/shop-stock">{t(u.openList)}</Link></Button>
+        <Button asChild className="min-h-12 w-full text-lg"><Link to="/photo-check">{t(checkUi.goCheck)} →</Link></Button>
+        <Button asChild variant="outline" className="min-h-12 w-full"><Link to="/shop-stock">{t(u.openList)}</Link></Button>
       </div>
     );
   }
@@ -382,6 +387,10 @@ function Batch({ biz, user }: { biz: string; user: string }) {
         <section className="space-y-3 rounded-lg border-2 border-primary p-4">
           <h2 className="text-xl font-bold">{t(u.consentTitle)} ({products} · {total})</h2>
           <p className="text-sm">{t(u.consentHelp)}</p>
+          <label className="flex items-start gap-3 rounded-lg bg-muted p-3 text-sm">
+            <input type="checkbox" className="mt-0.5 h-5 w-5 shrink-0" checked={aiRead} disabled={busy} onChange={(e) => chooseAi(e.target.checked)} />
+            <span>{t(checkUi.readWithAi)}</span>
+          </label>
           <form onSubmit={submit} className="flex gap-2">
             <input
               className="min-h-12 w-full min-w-0 rounded-lg border-2 border-input bg-background px-3"
