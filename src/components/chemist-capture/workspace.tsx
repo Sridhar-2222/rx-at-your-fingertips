@@ -23,6 +23,7 @@ import { AiRunGuard, photoSnapshot, type AiScope } from '@/lib/ai-run-guard';
 import { canStartCloudReading } from '@/lib/automatic-photo-reading';
 import { LocalOcrError, mapLocalOcrToCapture, readProductPhotosLocally, recognizeCapturePhotosLocally, type LocalOcrProgress } from '@/lib/chemist-photo-ocr';
 import { chemistReviewLabel, type ReviewState } from '@/lib/photo-review';
+import { batchUi } from '@/lib/photo-batch';
 import { pilotShopForEmail, reconnectPilotShop, rememberPilotShop, sessionState, SessionLostError, withReconnect } from '@/lib/pilot-session';
 type Path='/shop-stock'|'/purchase-invoice'|'/sales-bill';
 const pathFor=(k:CaptureKind):Path=>k==='product'?'/shop-stock':k==='purchase'?'/purchase-invoice':'/sales-bill';
@@ -46,7 +47,7 @@ export function ChemistCaptureWorkspace({kind}:{kind:CaptureKind}) {
   void reconnectPilotShop().then(ok=>{setReconnect(ok?'idle':'failed');if(ok)void refetchShops();});},[ready,session,reconnect,refetchShops]);
  const retryShops=async()=>{if(await sessionState()==='gone')await reconnectPilotShop();void refetchShops();};
  return <SiteShell><main className="mx-auto max-w-3xl space-y-5 px-4 py-6"><BackHome/><h1 className="text-3xl font-bold text-primary">{t(captureTitles[kind])}</h1>
- <nav aria-label="Chemist tasks" className="grid grid-cols-3 gap-2">{(['product','purchase','sale'] as const).map(k=><Button key={k} asChild variant={k===kind?'default':'outline'} className="h-auto min-h-12 whitespace-normal px-2 text-center"><Link to={pathFor(k)}>{t(captureTitles[k])}</Link></Button>)}</nav>
+ <nav aria-label="Chemist tasks" className="grid grid-cols-3 gap-2">{(['product','purchase','sale'] as const).map(k=><Button key={k} asChild variant={k===kind?'default':'outline'} className="h-auto min-h-12 whitespace-normal px-2 text-center"><Link to={pathFor(k)}>{t(captureTitles[k])}</Link></Button>)}</nav>{kind==='product'&&<Button asChild variant="secondary" className="h-auto min-h-12 w-full whitespace-normal"><Link to="/photo-batch">📸 {t(batchUi.openBatch)}</Link></Button>}
  {!ready?<Loading/>:!session?(reconnect==='failed'?<SignedOut here={here} text={u.signedOutPage}/>:<p role="status" className="font-semibold">{t(u.reconnecting)}</p>):shops.isLoading?<Loading/>:shops.error?<LoadFailed onRetry={()=>void retryShops()}/>:!biz?<NotMember message={{en:'No chemist shop on this session.',te:'ఈ సెషన్‌లో కెమిస్ట్ షాప్ లేదు.'}}/>:<><ShopPicker list={list} value={biz} onChange={setPicked}/><Flow key={`${session.user.id}:${biz}:${kind}`} kind={kind} biz={biz} user={session.user.id} here={here}/></>}
  </main></SiteShell>;
 }
