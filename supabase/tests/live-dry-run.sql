@@ -32,146 +32,8 @@ end $$;
 grant execute on all functions in schema t to anon, authenticated;
 
 $rxf_dry_0$;
-  -- ===== migration 20261106200000_photo_desk_review.sql =====
-  EXECUTE $rxf_dry_1$
--- Photo Desk second-person review (handover pilot, owner request 6 Nov 2026).
--- Rollback: supabase/backups/20261106-photo-desk-review-rollback.sql. Tests: supabase/tests/99b_photo_desk_review.sql.
---
--- A product photo capture that a chemist confirms (status 'recorded') enters the review queue.
--- An authorised reviewer approves it or requests a correction with a note.
---   Reviewer = owner/admin of that shop, or a platform owner (platform_owners allow-list).
---   Nobody can review their own submission (four-eyes rule).
--- A correction request puts the linked stock row back to 'needs_review'. When the chemist fixes it and
--- ticks "confirmed" again on /stock-records, the capture returns to the review queue automatically.
--- Captures recorded before this migration keep review_state NULL (they were checked under the old rule).
--- No existing rows are changed.
-
-alter table public.chemist_capture_drafts
-  add column if not exists review_state text check (review_state in ('pending_review','approved','correction_requested')),
-  add column if not exists reviewed_by uuid,
-  add column if not exists reviewed_at timestamptz,
-  add column if not exists review_note text check (review_note is null or char_length(review_note) between 3 and 500);
-
-create index if not exists capture_drafts_review_idx on public.chemist_capture_drafts (review_state, recorded_at desc)
-  where review_state is not null;
-
--- 1. A newly recorded product capture enters review.
-create or replace function public.capture_enter_review() returns trigger
-language plpgsql set search_path = public as $$
-begin
-  if new.operation = 'product' and new.status = 'recorded' and old.status is distinct from 'recorded' then
-    new.review_state := 'pending_review';
-    new.reviewed_by := null; new.reviewed_at := null; new.review_note := null;
-  end if;
-  return new;
-end $$;
-revoke all on function public.capture_enter_review() from public, anon, authenticated;
-drop trigger if exists capture_enter_review on public.chemist_capture_drafts;
-create trigger capture_enter_review before update on public.chemist_capture_drafts
-  for each row execute function public.capture_enter_review();
-
--- 2. Who may review a shop's captures.
-create or replace function public.can_review_capture(p_business uuid) returns boolean
-language sql stable security definer set search_path = public as $$
-  select auth.uid() is not null and (public.is_platform_owner() or public.is_business_admin(p_business));
-$$;
-revoke all on function public.can_review_capture(uuid) from public, anon;
-grant execute on function public.can_review_capture(uuid) to authenticated;
-
--- Reviewers may view the photos of captures in review (read only; uploads still need the submitter and a draft).
-create or replace function public.can_review_capture_object(p_path text) returns boolean
-language sql stable security definer set search_path = public as $$
-  select exists (select 1 from public.chemist_capture_drafts d
-    where d.business_id::text = split_part(p_path, '/', 1) and d.id::text = split_part(p_path, '/', 2)
-      and d.status = 'recorded' and d.review_state is not null and public.can_review_capture(d.business_id));
-$$;
-revoke all on function public.can_review_capture_object(text) from public, anon;
-grant execute on function public.can_review_capture_object(text) to authenticated;
-drop policy if exists capture_photo_review_read on storage.objects;
-create policy capture_photo_review_read on storage.objects for select to authenticated
-  using (bucket_id = 'chemist-captures' and public.can_review_capture_object(name));
-
--- 3. Review queue: only shops the caller may review. Shows the submitted details and the current stock row.
-create or replace function public.list_capture_reviews(p_state text default 'pending_review')
-returns table(id uuid, business_id uuid, shop_name text, submitted_by uuid, submitter_name text, own_submission boolean,
-              photos jsonb, details jsonb, recorded_at timestamptz, review_state text, review_note text,
-              reviewed_at timestamptz, stock jsonb)
-language plpgsql stable security definer set search_path = public as $$
-begin
-  if auth.uid() is null then raise exception 'not_allowed'; end if;
-  if p_state not in ('pending_review','approved','correction_requested') then raise exception 'bad_state'; end if;
-  return query
-  select d.id, d.business_id, b.legal_name::text, d.created_by,
-         coalesce(nullif(btrim(p.full_name), ''), 'Staff')::text, d.created_by = auth.uid(),
-         d.photos, d.details, d.recorded_at, d.review_state, d.review_note, d.reviewed_at,
-         (select jsonb_build_object('id', e.id, 'product_name', e.product_name, 'pack', e.pack, 'batch', e.batch,
-                   'expiry_date', e.expiry_date, 'mrp', e.mrp, 'quantity', e.quantity, 'review_status', e.review_status)
-            from public.shop_stock_entries e
-           where e.business_id = d.business_id
-             and e.front_photo_path = (select x.value->>'path' from jsonb_array_elements(d.photos) x where x.value->>'side' = 'front' limit 1)
-           limit 1)
-    from public.chemist_capture_drafts d
-    join public.businesses b on b.id = d.business_id
-    left join public.profiles p on p.user_id = d.created_by
-   where d.operation = 'product' and d.status = 'recorded' and d.review_state = p_state
-     and public.can_review_capture(d.business_id)
-   order by d.recorded_at desc
-   limit 200;
-end $$;
-revoke all on function public.list_capture_reviews(text) from public, anon;
-grant execute on function public.list_capture_reviews(text) to authenticated;
-
--- 4. Approve, or request a correction (note required). Audited; the note is not copied into the audit log.
-create or replace function public.review_chemist_capture(p_id uuid, p_approve boolean, p_note text default null)
-returns text language plpgsql security definer set search_path = public as $$
-declare
-  d public.chemist_capture_drafts; me uuid := auth.uid();
-  n text := nullif(btrim(coalesce(p_note, '')), ''); fp text; outcome text;
-begin
-  select * into d from public.chemist_capture_drafts where id = p_id for update;
-  if me is null or not found or not public.can_review_capture(d.business_id) then raise exception 'not_allowed'; end if;
-  if d.created_by = me then raise exception 'own_submission'; end if;
-  if d.review_state is distinct from 'pending_review' then raise exception 'not_pending'; end if;
-  if p_approve is null then raise exception 'bad_input'; end if;
-  if not p_approve and (n is null or char_length(n) < 3) then raise exception 'note_required'; end if;
-  if n is not null and char_length(n) > 500 then raise exception 'note_too_long'; end if;
-  outcome := case when p_approve then 'approved' else 'correction_requested' end;
-  update public.chemist_capture_drafts
-     set review_state = outcome, reviewed_by = me, reviewed_at = now(), review_note = n, updated_at = now()
-   where id = d.id;
-  if not p_approve then
-    select x.value->>'path' into fp from jsonb_array_elements(d.photos) x where x.value->>'side' = 'front' limit 1;
-    update public.shop_stock_entries set review_status = 'needs_review'
-     where business_id = d.business_id and front_photo_path = fp and review_status = 'verified';
-  end if;
-  insert into public.audit_logs(actor_id, business_id, entity_type, entity_id, action, details)
-  values (me, d.business_id, 'chemist_capture', d.id, 'review_' || outcome, '{}'::jsonb);
-  return outcome;
-end $$;
-revoke all on function public.review_chemist_capture(uuid, boolean, text) from public, anon;
-grant execute on function public.review_chemist_capture(uuid, boolean, text) to authenticated;
-
--- 5. When the chemist re-confirms a corrected stock row, its capture goes back into review.
-create or replace function public.capture_resubmit_on_verify() returns trigger
-language plpgsql security definer set search_path = public as $$
-begin
-  if new.review_status = 'verified' and old.review_status = 'needs_review' and new.front_photo_path is not null then
-    update public.chemist_capture_drafts d
-       set review_state = 'pending_review', updated_at = now()
-     where d.business_id = new.business_id and d.review_state = 'correction_requested'
-       and exists (select 1 from jsonb_array_elements(d.photos) x
-                    where x.value->>'side' = 'front' and x.value->>'path' = new.front_photo_path);
-  end if;
-  return null;
-end $$;
-revoke all on function public.capture_resubmit_on_verify() from public, anon, authenticated;
-drop trigger if exists capture_resubmit_on_verify on public.shop_stock_entries;
-create trigger capture_resubmit_on_verify after update of review_status on public.shop_stock_entries
-  for each row execute function public.capture_resubmit_on_verify();
-
-$rxf_dry_1$;
   -- ===== tests 10_patient_qr_preorders.sql =====
-  EXECUTE $rxf_dry_2$
+  EXECUTE $rxf_dry_1$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Access tests for patient QR join + pre-orders. Synthetic users only; runs on a throwaway local DB.
@@ -312,9 +174,9 @@ select t.ok('audit log contains no medicine names or notes',
 
 reset role;
 
-$rxf_dry_2$;
+$rxf_dry_1$;
   -- ===== tests 20_patient_record_shares.sql =====
-  EXECUTE $rxf_dry_3$
+  EXECUTE $rxf_dry_2$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Access tests for time-limited vault record sharing. Synthetic users only; local throwaway DB.
@@ -452,9 +314,9 @@ select t.ok('audit log has no record titles', not exists (select 1 from public.a
 
 reset role;
 
-$rxf_dry_3$;
+$rxf_dry_2$;
   -- ===== tests 30_care_listings.sql =====
-  EXECUTE $rxf_dry_4$
+  EXECUTE $rxf_dry_3$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Access tests for the labs/emergency directory. Synthetic users only; local throwaway DB.
@@ -512,9 +374,9 @@ select t.ok('audit log records create, verify, update and hide', (select count(*
 
 reset role;
 
-$rxf_dry_4$;
+$rxf_dry_3$;
   -- ===== tests 40_patient_module_grants.sql =====
-  EXECUTE $rxf_dry_5$
+  EXECUTE $rxf_dry_4$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Privilege tests: with Supabase default privileges in place, the new objects expose only the intended grants.
@@ -549,9 +411,9 @@ select t.ok('signed-in users only have SELECT on the readable new tables (no ins
 
 reset role;
 
-$rxf_dry_5$;
+$rxf_dry_4$;
   -- ===== tests 50_core_grants.sql =====
-  EXECUTE $rxf_dry_6$
+  EXECUTE $rxf_dry_5$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Platform-wide privilege rules (20261030100000_core_grants_hardening). Written as general rules over every
@@ -660,9 +522,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_6$;
+$rxf_dry_5$;
   -- ===== tests 60_order_fulfilment.sql =====
-  EXECUTE $rxf_dry_7$
+  EXECUTE $rxf_dry_6$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- End-to-end chemist <-> distributor flow (issue #11 acceptance): chemist orders 10, distributor confirms 7,
@@ -821,9 +683,9 @@ select t.ok('every step was audited (submit, respond, set_rates, bill, 2 purchas
 
 reset role;
 
-$rxf_dry_7$;
+$rxf_dry_6$;
   -- ===== tests 70_prescriptions.sql =====
-  EXECUTE $rxf_dry_8$
+  EXECUTE $rxf_dry_7$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Prescription reading access and safety rules (existing tables from 20261028172216). Synthetic data only.
@@ -896,9 +758,9 @@ select t.ok('audit rows for prescription lines hold no medicine text',
 
 reset role;
 
-$rxf_dry_8$;
+$rxf_dry_7$;
   -- ===== tests 80_invites_returns.sql =====
-  EXECUTE $rxf_dry_9$
+  EXECUTE $rxf_dry_8$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Distributor invitations and chemist returns (20261030130000). Synthetic data only.
@@ -999,9 +861,9 @@ select t.ok('every invite and return step was audited',
 
 reset role;
 
-$rxf_dry_9$;
+$rxf_dry_8$;
   -- ===== tests 85_distributor_stock_safety.sql =====
-  EXECUTE $rxf_dry_10$
+  EXECUTE $rxf_dry_9$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Distributor stock sharing and order allocation safety. Synthetic rows only.
@@ -1222,9 +1084,9 @@ SELECT t.ok('stock sharing, import, order, reservation, cancellation and receipt
 
 reset role;
 
-$rxf_dry_10$;
+$rxf_dry_9$;
   -- ===== tests 90_uploads_care_verification.sql =====
-  EXECUTE $rxf_dry_11$
+  EXECUTE $rxf_dry_10$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Upload restrictions and doctor/hospital verification (20261030140000). Synthetic data only.
@@ -1284,9 +1146,9 @@ select t.ok('verify and unverify were audited without the note', (select count(*
 
 reset role;
 
-$rxf_dry_11$;
+$rxf_dry_10$;
   -- ===== tests 95_vital_check.sql =====
-  EXECUTE $rxf_dry_12$
+  EXECUTE $rxf_dry_11$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 
@@ -1335,9 +1197,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_12$;
+$rxf_dry_11$;
   -- ===== tests 97_care_announcements.sql =====
-  EXECUTE $rxf_dry_13$
+  EXECUTE $rxf_dry_12$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Access tests for doctor/hospital announcements. Synthetic users only; local throwaway DB.
@@ -1420,9 +1282,9 @@ select t.ok('ann: audit log records publish and withdraw with workspace',
 
 reset role;
 
-$rxf_dry_13$;
+$rxf_dry_12$;
   -- ===== tests 98_whatsapp_operations.sql =====
-  EXECUTE $rxf_dry_14$
+  EXECUTE $rxf_dry_13$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Access tests for WhatsApp Phase 1 (linking + acting as the linked person). Synthetic users; local throwaway DB.
@@ -1525,9 +1387,9 @@ select t.ok('wa: linking and unlinking are audited without the full number',
 
 reset role;
 
-$rxf_dry_14$;
+$rxf_dry_13$;
   -- ===== tests 99_owner_observations.sql =====
-  EXECUTE $rxf_dry_15$
+  EXECUTE $rxf_dry_14$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Focused security checks for the private owner improvement register.
@@ -1573,9 +1435,9 @@ select t.ok('owner observation policies exist', (
 
 reset role;
 
-$rxf_dry_15$;
+$rxf_dry_14$;
   -- ===== tests 99a_storage_bucket_parity.sql =====
-  EXECUTE $rxf_dry_16$
+  EXECUTE $rxf_dry_15$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Storage bucket parity (20261106173648). Bucket metadata only, no users needed.
@@ -1592,9 +1454,9 @@ select t.ok('every bucket is private and limits file types',
 
 reset role;
 
-$rxf_dry_16$;
+$rxf_dry_15$;
   -- ===== tests 99b_photo_desk_review.sql =====
-  EXECUTE $rxf_dry_17$
+  EXECUTE $rxf_dry_16$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Photo Desk second-person review (20261106200000). Synthetic data only.
@@ -1683,9 +1545,9 @@ select t.ok('authenticated cannot write review columns directly',
 
 reset role;
 
-$rxf_dry_17$;
+$rxf_dry_16$;
   -- ===== summary =====
-  EXECUTE $rxf_dry_18$
+  EXECUTE $rxf_dry_17$
 
 reset role;
 do $s$
@@ -1697,6 +1559,6 @@ begin
   raise exception 'DRY RUN FINISHED (all changes rolled back): % passed, % failed. Failures: %', p, f, fails;
 end $s$;
 
-$rxf_dry_18$;
+$rxf_dry_17$;
 END
 $rxf_dry$;
