@@ -84,3 +84,19 @@ describe("uploading a few products at the same time", () => {
     expect(seen).toEqual([1, 3]);
   });
 });
+
+describe("the selected reader is always one that works", () => {
+  test("paid readers without a key cannot be selected; free Gemma is used until a key is added", async () => {
+    const { pickReader } = await import("./photo-batch");
+    const today = { openai: false, claude: false, gemma: true };
+    expect(pickReader("openai", today)).toBe("gemma");
+    expect(pickReader("claude", today)).toBe("gemma");
+    expect(pickReader("openai", { ...today, openai: true })).toBe("openai"); // switches on by itself once the key is added
+    expect(pickReader("openai", { ...today, claude: true })).toBe("claude");
+    expect(pickReader("gemma", { openai: true, claude: true, gemma: true })).toBe("gemma"); // an explicit choice is kept
+    expect(pickReader("off", today)).toBe("off");
+    expect(pickReader("compare", today)).toBe("compare");
+    expect(pickReader("openai", null)).toBe("openai"); // offline: shown as saved
+    expect(pickReader("openai", { openai: false, claude: false, gemma: false })).toBe("off");
+  });
+});

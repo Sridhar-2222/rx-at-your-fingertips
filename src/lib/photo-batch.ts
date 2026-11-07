@@ -15,6 +15,19 @@ export function markFor(choice: ReaderChoice, now = new Date()): AiMark | null {
   if (choice === "off") return null;
   return choice === "compare" ? { ...queuedMark(now, "claude"), compare: true } : queuedMark(now, choice);
 }
+export type ReaderStatus = Partial<Record<Reader, boolean>>;
+/** Preference order when nothing usable was chosen: the owner's choice OpenAI, then Claude, then free Gemma. */
+export const READER_ORDER: Reader[] = ["openai", "claude", "gemma"];
+/**
+ * The reader shown as selected. A paid reader whose key is not set up yet cannot be picked: the first working
+ * reader is selected instead (so today free Gemma, and OpenAI by itself once its key is added). "off" and
+ * "compare" stay as chosen. When the status is unknown (offline), the saved choice is shown unchanged.
+ */
+export function pickReader(choice: ReaderChoice, status: ReaderStatus | null): ReaderChoice {
+  if (!status || choice === "off" || choice === "compare") return choice;
+  if (status[choice]) return choice;
+  return READER_ORDER.find((r) => status[r]) ?? "off";
+}
 export function readerChoiceFrom(stored: string | null): ReaderChoice {
   return stored === "off" || stored === "claude" || stored === "gemma" || stored === "compare" ? stored : "openai";
 }
@@ -167,6 +180,7 @@ export const batchUi = {
   restored: p("Your unsent batch photos were restored.", "పంపని బ్యాచ్ ఫోటోలు తిరిగి వచ్చాయి."),
   noShop: p("No chemist shop on this account.", "ఈ ఖాతాలో కెమిస్ట్ షాప్ లేదు."),
   readerTitle: p("Read the labels with", "లేబుళ్లను ఎవరితో చదవాలి"),
+  notSetUp: p("not set up yet", "ఇంకా సిద్ధం కాలేదు"),
   readerOpenai: p("OpenAI: fast, small cost. Photos go to OpenAI.", "OpenAI: వేగంగా, చిన్న ఖర్చు. ఫోటోలు OpenAIకి వెళ్తాయి."),
   readerClaude: p("Claude Haiku: fast (about 2–3 minutes for 100 products), small cost (about ₹5 per 100). Photos go to Anthropic.", "Claude Haiku: వేగంగా (100 ఉత్పత్తులకు సుమారు 2–3 నిమిషాలు), చిన్న ఖర్చు (100కి సుమారు ₹5). ఫోటోలు Anthropicకు వెళ్తాయి."),
   readerGemma: p("Gemma: free, slower (one product at a time). Photos go to Google.", "Gemma: ఉచితం, నెమ్మదిగా (ఒక్కోసారి ఒక ఉత్పత్తి). ఫోటోలు Googleకు వెళ్తాయి."),

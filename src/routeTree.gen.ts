@@ -60,6 +60,7 @@ import { Route as ApiClaudeReadRouteImport } from './routes/api/claude-read'
 import { Route as ApiGemmaExplainRouteImport } from './routes/api/gemma-explain'
 import { Route as ApiGemmaReadRouteImport } from './routes/api/gemma-read'
 import { Route as ApiOpenaiReadRouteImport } from './routes/api/openai-read'
+import { Route as ApiReaderStatusRouteImport } from './routes/api/reader-status'
 import { Route as ApiVisionReadRouteImport } from './routes/api/vision-read'
 import { Route as ApiVitalDailyRouteImport } from './routes/api/vital-daily'
 import { Route as DashboardsIndexRouteImport } from './routes/dashboards.index'
@@ -346,6 +347,11 @@ const ApiOpenaiReadRoute = ApiOpenaiReadRouteImport.update({
   path: '/api/openai-read',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiReaderStatusRoute = ApiReaderStatusRouteImport.update({
+  id: '/api/reader-status',
+  path: '/api/reader-status',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiVisionReadRoute = ApiVisionReadRouteImport.update({
   id: '/api/vision-read',
   path: '/api/vision-read',
@@ -469,6 +475,7 @@ export interface FileRoutesByFullPath {
   '/api/gemma-explain': typeof ApiGemmaExplainRoute
   '/api/gemma-read': typeof ApiGemmaReadRoute
   '/api/openai-read': typeof ApiOpenaiReadRoute
+  '/api/reader-status': typeof ApiReaderStatusRoute
   '/api/vision-read': typeof ApiVisionReadRoute
   '/api/vital-daily': typeof ApiVitalDailyRoute
   '/dashboards/$role': typeof DashboardsRoleRoute
@@ -535,6 +542,7 @@ export interface FileRoutesByTo {
   '/api/gemma-explain': typeof ApiGemmaExplainRoute
   '/api/gemma-read': typeof ApiGemmaReadRoute
   '/api/openai-read': typeof ApiOpenaiReadRoute
+  '/api/reader-status': typeof ApiReaderStatusRoute
   '/api/vision-read': typeof ApiVisionReadRoute
   '/api/vital-daily': typeof ApiVitalDailyRoute
   '/dashboards/$role': typeof DashboardsRoleRoute
@@ -603,6 +611,7 @@ export interface FileRoutesById {
   '/api/gemma-explain': typeof ApiGemmaExplainRoute
   '/api/gemma-read': typeof ApiGemmaReadRoute
   '/api/openai-read': typeof ApiOpenaiReadRoute
+  '/api/reader-status': typeof ApiReaderStatusRoute
   '/api/vision-read': typeof ApiVisionReadRoute
   '/api/vital-daily': typeof ApiVitalDailyRoute
   '/dashboards/$role': typeof DashboardsRoleRoute
@@ -671,6 +680,7 @@ export interface FileRouteTypes {
     | '/api/gemma-explain'
     | '/api/gemma-read'
     | '/api/openai-read'
+    | '/api/reader-status'
     | '/api/vision-read'
     | '/api/vital-daily'
     | '/dashboards/$role'
@@ -737,6 +747,7 @@ export interface FileRouteTypes {
     | '/api/gemma-explain'
     | '/api/gemma-read'
     | '/api/openai-read'
+    | '/api/reader-status'
     | '/api/vision-read'
     | '/api/vital-daily'
     | '/dashboards/$role'
@@ -804,6 +815,7 @@ export interface FileRouteTypes {
     | '/api/gemma-explain'
     | '/api/gemma-read'
     | '/api/openai-read'
+    | '/api/reader-status'
     | '/api/vision-read'
     | '/api/vital-daily'
     | '/dashboards/$role'
@@ -837,6 +849,7 @@ export interface RootRouteChildren {
   ApiGemmaExplainRoute: typeof ApiGemmaExplainRoute
   ApiGemmaReadRoute: typeof ApiGemmaReadRoute
   ApiOpenaiReadRoute: typeof ApiOpenaiReadRoute
+  ApiReaderStatusRoute: typeof ApiReaderStatusRoute
   ApiVisionReadRoute: typeof ApiVisionReadRoute
   ApiVitalDailyRoute: typeof ApiVitalDailyRoute
   DashboardsRoleRoute: typeof DashboardsRoleRoute
@@ -1209,6 +1222,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiOpenaiReadRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/reader-status': {
+      id: '/api/reader-status'
+      path: '/api/reader-status'
+      fullPath: '/api/reader-status'
+      preLoaderRoute: typeof ApiReaderStatusRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/vision-read': {
       id: '/api/vision-read'
       path: '/api/vision-read'
@@ -1412,6 +1432,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiGemmaExplainRoute: ApiGemmaExplainRoute,
   ApiGemmaReadRoute: ApiGemmaReadRoute,
   ApiOpenaiReadRoute: ApiOpenaiReadRoute,
+  ApiReaderStatusRoute: ApiReaderStatusRoute,
   ApiVisionReadRoute: ApiVisionReadRoute,
   ApiVitalDailyRoute: ApiVitalDailyRoute,
   DashboardsRoleRoute: DashboardsRoleRoute,

@@ -19,7 +19,7 @@ import { checkUi } from "@/lib/photo-check";
 import { compareUi } from "@/lib/reader-compare";
 import { shareLeft, shareUi } from "@/lib/claude-share";
 import { startReading } from "@/lib/label-reader";
-import { arrangeSelection, batchUi as u, canAddPhoto, inParallel, markFor, READER_CHOICE_KEY, readerChoiceFrom, UPLOAD_AT_ONCE, type ReaderChoice, consentFromText, inTakenOrder, MAX_PHOTOS_PER_PRODUCT, photoCount, readyGroups, sidesFor, type Arrange, type BatchGroup } from "@/lib/photo-batch";
+import { arrangeSelection, batchUi as u, canAddPhoto, inParallel, markFor, pickReader, READER_CHOICE_KEY, readerChoiceFrom, UPLOAD_AT_ONCE, type ReaderChoice, type ReaderStatus, consentFromText, inTakenOrder, MAX_PHOTOS_PER_PRODUCT, photoCount, readyGroups, sidesFor, type Arrange, type BatchGroup } from "@/lib/photo-batch";
 
 export const Route = createFileRoute("/_authenticated/photo-batch")({ component: PhotoBatchPage });
 
@@ -101,8 +101,24 @@ function Batch({ biz, user }: { biz: string; user: string }) {
   const [finished, setFinished] = useState(false);
   const [failed, setFailed] = useState(false);
   // Reading the labels with AI is the person's choice, remembered on this phone (default: on).
-  const [reader, setReader] = useState<ReaderChoice>(() => { try { return readerChoiceFrom(localStorage.getItem(READER_CHOICE_KEY)); } catch { return "openai"; } });
-  function chooseReader(r: ReaderChoice) { setReader(r); try { localStorage.setItem(READER_CHOICE_KEY, r); } catch { /* storage blocked */ } }
+  const [saved, setSaved] = useState<ReaderChoice>(() => { try { return readerChoiceFrom(localStorage.getItem(READER_CHOICE_KEY)); } catch { return "openai"; } });
+  function chooseReader(r: ReaderChoice) { setSaved(r); try { localStorage.setItem(READER_CHOICE_KEY, r); } catch { /* storage blocked */ } }
+  // Which readers have their key set up (yes/no only). Until a paid key is added, free Gemma is selected.
+  const [status, setStatus] = useState<ReaderStatus | null>(null);
+  useEffect(() => {
+    let active = true;
+    void (async () => {
+      try {
+        const token = (await supabase.auth.getSession()).data.session?.access_token;
+        if (!token) return;
+        const res = await fetch("/api/reader-status", { headers: { authorization: `Bearer ${token}` } });
+        const json = (await res.json().catch(() => null)) as { ok?: boolean; readers?: ReaderStatus } | null;
+        if (active && json?.ok && json.readers) setStatus(json.readers);
+      } catch { /* offline: the saved choice is shown unchanged */ }
+    })();
+    return () => { active = false; };
+  }, []);
+  const reader = pickReader(saved, status);
   const aiRead = reader !== "off";
   // This shop's Claude share for the month (none shown when the counter is not installed yet).
   const [share, setShare] = useState<{ used: number; monthly_limit: number } | null>(null);
@@ -408,8 +424,8 @@ function Batch({ biz, user }: { biz: string; user: string }) {
             <legend className="font-semibold">{t(u.readerTitle)}</legend>
             {([["openai", u.readerOpenai], ["claude", u.readerClaude], ["gemma", u.readerGemma], ["compare", compareUi.choice], ["off", u.readerOff]] as const).map(([value, text]) => (
               <label key={value} className="flex min-h-11 items-start gap-3">
-                <input type="radio" name="reader" className="mt-0.5 h-5 w-5 shrink-0" checked={reader === value} disabled={busy} onChange={() => chooseReader(value)} />
-                <span>{t(text)}{(value === "openai" || value === "claude") && share ? <><br /><b>{shareLeft(share.used, share.monthly_limit)} {t(shareUi.left)}</b></> : null}</span>
+                <input type="radio" name="reader" className="mt-0.5 h-5 w-5 shrink-0" checked={reader === value} disabled={busy || (!!status && (value === "openai" || value === "claude") && !status[value])} onChange={() => chooseReader(value)} />
+                <span>{t(text)}{status && (value === "openai" || value === "claude") && !status[value] ? <><br /><i>{t(u.notSetUp)}</i></> : null}{(value === "openai" || value === "claude") && share && status?.[value] ? <><br /><b>{shareLeft(share.used, share.monthly_limit)} {t(shareUi.left)}</b></> : null}</span>
               </label>
             ))}
             {(reader === "openai" || reader === "claude" || reader === "compare") && share && shareLeft(share.used, share.monthly_limit) === 0 && (
