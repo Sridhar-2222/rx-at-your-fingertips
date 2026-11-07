@@ -97,7 +97,7 @@ export const batchUi = {
   ready: p("ready on this phone", "ఈ ఫోన్‌లో సిద్ధంగా ఉన్నాయి"),
   productFull: p("10 photos is the most for one product. Tap Next product.", "ఒక ఉత్పత్తికి గరిష్ఠం 10 ఫోటోలు. తదుపరి ఉత్పత్తి నొక్కండి."),
   batchFull: p("100 products is the most for one batch. Upload these first.", "ఒక బ్యాచ్‌కు గరిష్ఠం 100 ఉత్పత్తులు. ముందు వీటిని అప్‌లోడ్ చేయండి."),
-  fromFiles: p("Choose many from gallery / Files", "గ్యాలరీ / ఫైల్స్ నుండి చాలా ఎంచుకోండి"),
+  fromFiles: p("Choose many: Gallery, Photos, Files", "చాలా ఎంచుకోండి: గ్యాలరీ, ఫోటోలు, ఫైల్స్"),
   arrangeTitle: p("How are these photos arranged?", "ఈ ఫోటోలు ఎలా ఉన్నాయి?"),
   picked: p("photos picked", "ఫోటోలు ఎంచుకున్నారు"),
   arrangeOne: p("One photo per product", "ఒక్కో ఉత్పత్తికి ఒక ఫోటో"),
@@ -107,6 +107,10 @@ export const batchUi = {
   cancel: p("Cancel", "రద్దు"),
   tooMany: p("That is more than this batch can hold (100 products, 10 photos each). Pick fewer or upload these first.", "ఈ బ్యాచ్‌లో పట్టే దానికంటే ఎక్కువ (100 ఉత్పత్తులు, ఒక్కోదానికి 10 ఫోటోలు). తక్కువ ఎంచుకోండి లేదా ముందు ఇవి అప్‌లోడ్ చేయండి."),
   preparing: p("Preparing photos", "ఫోటోలు సిద్ధం చేస్తోంది"),
+  shareHelp: p(
+    "Photos in Google Photos, WhatsApp or another app? Select them there, tap Share, then choose Rx Fingertip → Product photos (batch). Works when Rx Fingertip is added to the home screen.",
+    "ఫోటోలు Google Photos, WhatsApp లేదా వేరే యాప్‌లో ఉన్నాయా? అక్కడే ఎంచుకుని, షేర్ నొక్కి, Rx Fingertip → ఉత్పత్తి ఫోటోలు (బ్యాచ్) ఎంచుకోండి. Rx Fingertip హోమ్ స్క్రీన్‌కి జోడించినప్పుడు పనిచేస్తుంది.",
+  ),
   consentTitle: p("Upload all?", "అన్నీ అప్‌లోడ్ చేయాలా?"),
   consentHelp: p(
     "Type “yes” or “upload” and tap Send, or tap the microphone and say it. Say or type “no” to wait.",

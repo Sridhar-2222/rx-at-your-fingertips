@@ -4,7 +4,7 @@
 //    fails do they see the offline page.
 //  - Built files under /assets/ have content hashes in their names, so they are cached once and reused.
 //  - Nothing else is touched: no Supabase/API calls, no private data, no other sites are ever cached.
-const VERSION = "rxf-v2";
+const VERSION = "rxf-v3";
 const SHELL = `${VERSION}-shell`;
 const ASSETS = `${VERSION}-assets`;
 const OFFLINE = "/offline"; // Cloudflare serves public/offline.html at /offline (/offline.html redirects there)
@@ -40,7 +40,8 @@ self.addEventListener("activate", (event) => {
 // (IndexedDB, one hour) and the person is sent to /share-receive to choose where they go. Nothing is uploaded here.
 const SHARE_DB = "rxf-share";
 const SHARE_STORE = "files";
-const SHARE_MAX_FILES = 10;
+const SHARE_MAX_FILES = 100; // batch photos (Photo Desk) accept up to 100; other pages still take at most 10
+const SHARE_MAX_TOTAL_BYTES = 600 * 1024 * 1024;
 const SHARE_MAX_BYTES = 20 * 1024 * 1024;
 
 function shareOpen() {
@@ -58,7 +59,11 @@ async function receiveShare(request) {
   try {
     const form = await request.formData();
     const files = form.getAll("files").filter((f) => typeof f === "object" && f && "size" in f && "name" in f);
-    const usable = files.filter((f) => f.size > 0 && f.size <= SHARE_MAX_BYTES).slice(0, SHARE_MAX_FILES);
+    let total = 0;
+    const usable = files
+      .filter((f) => f.size > 0 && f.size <= SHARE_MAX_BYTES)
+      .slice(0, SHARE_MAX_FILES)
+      .filter((f) => (total += f.size) <= SHARE_MAX_TOTAL_BYTES);
     if (!usable.length) return Response.redirect("/share-receive?status=none", 303);
     const db = await shareOpen();
     await new Promise((resolve, reject) => {

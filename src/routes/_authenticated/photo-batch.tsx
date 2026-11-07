@@ -4,6 +4,8 @@ import { Camera, ImagePlus, Mic, Trash2 } from "lucide-react";
 import { SiteShell } from "@/components/site-shell";
 import { Button } from "@/components/ui/button";
 import { Loading, LoadFailed } from "@/components/net-status";
+import { SharedFilesBanner } from "@/components/shared-files-banner";
+import { SHARE_IMAGE_TYPES } from "@/lib/shared-files";
 import { BackHome, NotMember } from "@/components/task-nav";
 import { useMyShops, ShopPicker } from "@/hooks/use-my-shops";
 import { useSession } from "@/hooks/use-session";
@@ -151,7 +153,7 @@ function Batch({ biz, user }: { biz: string; user: string }) {
   }
 
   /** Camera (one photo) goes into the current product. */
-  async function addFiles(list: FileList | null) {
+  async function addFiles(list: FileList | File[] | null) {
     if (!list?.length) return;
     setNote(null);
     for (const raw of Array.from(list)) {
@@ -168,11 +170,12 @@ function Batch({ biz, user }: { biz: string; user: string }) {
   // Many photos picked from the gallery or Files: ask how they are arranged, then split them into products.
   const [pending, setPending] = useState<File[] | null>(null);
   const [preparing, setPreparing] = useState("");
-  function pickMany(list: FileList | null) {
+  function pickMany(list: FileList | File[] | null) {
     if (!list?.length) return;
     setNote(null);
-    const files = inTakenOrder(Array.from(list));
-    if (files.length === 1) { void addFiles(list); return; }
+    const files = inTakenOrder(Array.from(list).filter((f) => f.type.startsWith("image/") || SHARE_IMAGE_TYPES.includes(f.type)));
+    if (!files.length) return;
+    if (files.length === 1) { void addFiles(files); return; }
     setPending(files);
   }
   const fits = (mode: Arrange) => !!pending && arrangeSelection(groupsRef.current, pending.map((_, i) => `p${i}`), mode, () => "x") !== null;
@@ -344,6 +347,8 @@ function Batch({ biz, user }: { biz: string; user: string }) {
           <input type="file" accept="image/*" multiple className="sr-only" disabled={busy || !!preparing || check === "batch_full"} onChange={(e) => { pickMany(e.target.files); e.target.value = ""; }} />
         </label>
       </div>
+      {/* Photos shared from Google Photos, WhatsApp, Gallery, Files... via the phone's Share menu. */}
+      {!pending && !preparing && !busy && <SharedFilesBanner max={100} onUse={(shared) => pickMany(shared)} />}
       {preparing && <p role="status" className="font-semibold">{t(u.preparing)} {preparing}</p>}
       {pending && (
         <section role="dialog" aria-label={t(u.arrangeTitle)} className="space-y-3 rounded-lg border-2 border-primary bg-primary/5 p-4">
@@ -368,6 +373,7 @@ function Batch({ biz, user }: { biz: string; user: string }) {
           <Button variant="ghost" className="w-full" onClick={() => setPending(null)}>{t(u.cancel)}</Button>
         </section>
       )}
+      <p className="rounded-lg bg-muted p-3 text-sm">{t(u.shareHelp)}</p>
       <Button variant="outline" className="min-h-12 w-full text-lg" disabled={busy || !!preparing || !groups[groups.length - 1]?.photoIds.length} onClick={nextProduct}>
         {t(u.nextProduct)} →
       </Button>
