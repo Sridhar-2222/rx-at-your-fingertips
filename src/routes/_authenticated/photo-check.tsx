@@ -226,7 +226,7 @@ function Table({ biz, user }: { biz: string; user: string }) {
                   return (
                     <p key={k} className="break-words">
                       <span className="font-semibold">{t(compareUi.names[k])}:</span>{" "}
-                      {"fields" in rd ? [String(rd.fields.product_name ?? "—"), String(rd.fields.strength ?? ""), rd.fields.batch ? `B ${String(rd.fields.batch)}` : "", n?.expiry ? expiryShown(`${n.expiry}-01`) : "", rd.fields.mrp ? `₹${String(rd.fields.mrp)}` : ""].filter(Boolean).join(" · ") : t(compareUi.failedRead)}
+                      {"fields" in rd ? [String(rd.fields.product_name ?? "—"), String(rd.fields.strength ?? ""), rd.fields.batch ? `B ${String(rd.fields.batch)}` : "", n?.expiry ? expiryShown(`${n.expiry}-01`) : "", rd.fields.mrp ? `₹${String(rd.fields.mrp)}` : ""].filter(Boolean).join(" · ") : "failed" in rd ? t(compareUi.failedRead) : t(compareUi.notSetUp)}
                     </p>
                   );
                 })}
@@ -385,6 +385,11 @@ function CompareResults({ biz, refresh }: { biz: string; refresh: unknown }) {
           ))}
         </tbody>
       </table>
+      {COMPARE_READERS.some((k) => scores[k].skipped > 0 && scores[k].products === 0) && (
+        <p className="text-sm text-muted-foreground">
+          {t(compareUi.notSetUp)}: {COMPARE_READERS.filter((k) => scores[k].skipped > 0 && scores[k].products === 0).map((k) => t(compareUi.names[k])).join(", ")}
+        </p>
+      )}
     </section>
   );
 }

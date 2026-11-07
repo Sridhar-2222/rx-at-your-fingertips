@@ -12,10 +12,17 @@ test("names compare the same however the strength is written", () => {
   expect(normal({ mrp: 33.6 }).mrp).toBe("33.60");
 });
 
-test("both cloud readers run on each compare product, then stop", () => {
-  expect(missingReaders(undefined)).toEqual(["claude", "gemma"]);
-  expect(missingReaders({ claude: { failed: "timeout" } })).toEqual(["gemma"]);
-  expect(missingReaders({ claude: { fields: {} }, gemma: { fields: {} } })).toEqual([]);
+test("every automatic reader runs once on each compare product, then stops", () => {
+  expect(missingReaders(undefined)).toEqual(["claude", "gemma", "openai", "gvision", "phone_ocr"]);
+  expect(missingReaders({ claude: { failed: "timeout" }, openai: { skipped: "not_configured" } })).toEqual(["gemma", "gvision", "phone_ocr"]);
+  expect(missingReaders({ claude: { fields: {} }, gemma: { fields: {} }, openai: { fields: {} }, gvision: { fields: {} }, phone_ocr: { failed: "bad_response" } })).toEqual([]);
+});
+
+test("a reader that is not set up is left out of the scores, not counted as wrong", () => {
+  const s = scoreReaders([{ details: { product_name: "Pan 40", readings: { openai: { skipped: "not_configured" }, gvision: { fields: { product_name: "Pan 40" } } } } }]);
+  expect(s.openai.products).toBe(0);
+  expect(s.openai.skipped).toBe(1);
+  expect(s.gvision).toEqual({ products: 1, failed: 0, right: 1, total: 1, skipped: 0 });
 });
 
 test("only details every reader agreed on are filled; disagreements stay empty", () => {
@@ -41,9 +48,9 @@ test("each reader is scored against what the chemist confirmed", () => {
     } } },
     { details: { product_name: "Not compared" } },
   ]);
-  expect(scores.claude).toEqual({ products: 2, failed: 0, right: 7, total: 7 });
-  expect(scores.gemma).toEqual({ products: 2, failed: 1, right: 3, total: 7 });
-  expect(scores.meta_ai).toEqual({ products: 1, failed: 0, right: 2, total: 4 });
+  expect(scores.claude).toEqual({ products: 2, failed: 0, right: 7, total: 7, skipped: 0 });
+  expect(scores.gemma).toEqual({ products: 2, failed: 1, right: 3, total: 7, skipped: 0 });
+  expect(scores.meta_ai).toEqual({ products: 1, failed: 0, right: 2, total: 4, skipped: 0 });
   expect(percent(scores.gemma)).toBe(43);
 });
 

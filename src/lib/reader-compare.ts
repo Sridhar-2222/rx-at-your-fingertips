@@ -4,15 +4,16 @@
 // agrees; anything they disagree on stays empty for the chemist to type from the photo. When the product is
 // confirmed, each reading is scored against the confirmed values. Pure logic; tested in reader-compare.test.ts.
 import type { ReadFields } from "./chemist-capture";
-import type { Reader } from "./photo-check";
 
 const p = (en: string, te: string) => ({ en, te });
 
-export type CompareReader = Reader | "meta_ai";
-export const COMPARE_READERS: CompareReader[] = ["claude", "gemma", "meta_ai"];
-/** The cloud readers that read every compare product by themselves. Meta AI is added by hand (paste). */
-export const AUTO_READERS: Reader[] = ["claude", "gemma"];
-export type Reading = { fields: ReadFields } | { failed: string };
+/** Readers that read every compare product by themselves (cloud ones on the server, phone_ocr on this phone). */
+export type AutoReader = "claude" | "gemma" | "openai" | "gvision" | "phone_ocr";
+export type CompareReader = AutoReader | "meta_ai";
+export const AUTO_READERS: AutoReader[] = ["claude", "gemma", "openai", "gvision", "phone_ocr"];
+export const COMPARE_READERS: CompareReader[] = [...AUTO_READERS, "meta_ai"];
+/** skipped = that reader is not set up (no key): left out of the scores instead of counted as wrong. */
+export type Reading = { fields: ReadFields } | { failed: string } | { skipped: string };
 export type Readings = Partial<Record<CompareReader, Reading>>;
 
 /** The fields scored: name (with strength), batch, expiry month, MRP. Quantity is never on a label. */
@@ -45,7 +46,7 @@ export function normal(f: ReadFields): Record<Scored, string> {
 const ok = (r: Reading | undefined): r is { fields: ReadFields } => !!r && "fields" in r;
 
 /** Readers still to run on a compare product, in order. */
-export function missingReaders(readings: Readings | undefined): Reader[] {
+export function missingReaders(readings: Readings | undefined): AutoReader[] {
   return AUTO_READERS.filter((r) => !readings?.[r]);
 }
 
@@ -67,15 +68,15 @@ export function agreedFields(readings: Readings): ReadFields {
   return out;
 }
 
-export type Score = { products: number; failed: number; right: number; total: number };
-const empty = (): Score => ({ products: 0, failed: 0, right: 0, total: 0 });
+export type Score = { products: number; failed: number; right: number; total: number; skipped: number };
+const empty = (): Score => ({ products: 0, failed: 0, right: 0, total: 0, skipped: 0 });
 
 /**
  * Scores confirmed compare products. Truth is what the chemist confirmed; a field the chemist left empty is not
  * scored. A reader that failed, or left a field empty that the chemist filled, gets that field wrong.
  */
 export function scoreReaders(products: { details: Record<string, unknown> }[]): Record<CompareReader, Score> {
-  const out = { claude: empty(), gemma: empty(), meta_ai: empty() } as Record<CompareReader, Score>;
+  const out = Object.fromEntries(COMPARE_READERS.map((r) => [r, empty()])) as Record<CompareReader, Score>;
   for (const pr of products) {
     const readings = pr.details["readings"] as Readings | undefined;
     if (!readings) continue;
@@ -88,6 +89,7 @@ export function scoreReaders(products: { details: Record<string, unknown> }[]): 
     for (const r of COMPARE_READERS) {
       const reading = readings[r];
       if (!reading) continue;
+      if ("skipped" in reading) { out[r].skipped++; continue; }
       const s = out[r];
       s.products++;
       s.total += fields.length;
@@ -103,8 +105,8 @@ export const percent = (s: Score) => (s.total ? Math.round((100 * s.right) / s.t
 
 export const compareUi = {
   choice: p(
-    "Compare readers (test about 20 products): each label goes to BOTH Google (Gemma) and Anthropic (Claude Haiku); you can also paste Meta AI's answer on Check & confirm.",
-    "రీడర్లను పోల్చండి (సుమారు 20 ఉత్పత్తుల పరీక్ష): ప్రతి లేబుల్ Google (Gemma), Anthropic (Claude Haiku) రెండింటికీ వెళ్తుంది; తనిఖీ పేజీలో Meta AI జవాబు కూడా పేస్ట్ చేయవచ్చు.",
+    "Compare readers (test about 20 products): each label goes to Anthropic (Claude), Google (Gemma and Cloud Vision) and OpenAI, and is also read on this phone; you can paste Meta AI's answer on Check & confirm. Uses the shop's paid share 3 times per product.",
+    "రీడర్లను పోల్చండి (సుమారు 20 ఉత్పత్తుల పరీక్ష): ప్రతి లేబుల్ Anthropic (Claude), Google (Gemma, Cloud Vision), OpenAIకి వెళ్తుంది, ఈ ఫోన్‌లో కూడా చదవబడుతుంది; తనిఖీ పేజీలో Meta AI జవాబు పేస్ట్ చేయవచ్చు. ఒక్కో ఉత్పత్తికి షాప్ చెల్లింపు వాటా 3 సార్లు వాడుతుంది.",
   ),
   fairNote: p(
     "Comparison product: only details all readers agreed on are filled. Type the rest from the photo; every reader is scored against what you confirm.",
@@ -121,5 +123,9 @@ export const compareUi = {
   fieldsRight: p("fields right", "సరైన వివరాలు"),
   failures: p("not read", "చదవలేదు"),
   none: p("No compared products confirmed yet.", "పోల్చిన ఉత్పత్తులు ఇంకా నిర్ధారించలేదు."),
-  names: { claude: p("Claude Haiku", "Claude Haiku"), gemma: p("Gemma", "Gemma"), meta_ai: p("Meta AI app", "Meta AI యాప్") } as Record<CompareReader, { en: string; te: string }>,
+  names: {
+    claude: p("Claude Haiku", "Claude Haiku"), gemma: p("Gemma", "Gemma"), openai: p("OpenAI", "OpenAI"),
+    gvision: p("Google Vision OCR", "Google Vision OCR"), phone_ocr: p("Phone OCR (free)", "ఫోన్ OCR (ఉచితం)"), meta_ai: p("Meta AI app", "Meta AI యాప్"),
+  } as Record<CompareReader, { en: string; te: string }>,
+  notSetUp: p("not set up", "సిద్ధం కాలేదు"),
 };

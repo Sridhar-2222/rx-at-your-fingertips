@@ -74,8 +74,8 @@ export const legalUi = {
       "యాప్ నడిపే సేవలు: Supabase (డేటాబేస్, సైన్-ఇన్, సింగపూర్), Lovable మరియు Cloudflare (హోస్టింగ్), Google Fonts (అక్షరాలు).",
     ),
     p(
-      "Optional label reading for shops: only if staff choose it, photos of medicine labels (and, for Gemma, supplier bills) are sent to Google (Gemma) or Anthropic (Claude Haiku) to suggest the printed details. Prescriptions, sales bills and patient records are never sent. Staff may also share label photos from their own Meta AI app; the app itself sends nothing to Meta.",
-      "షాపులకు ఐచ్ఛిక లేబుల్ చదవడం: సిబ్బంది ఎంచుకుంటేనే, మందుల లేబుల్ ఫోటోలు (Gemma కోసం సరఫరాదారు బిల్లులు కూడా) ముద్రించిన వివరాలు సూచించడానికి Google (Gemma) లేదా Anthropic (Claude Haiku)కు పంపబడతాయి. ప్రిస్క్రిప్షన్లు, అమ్మకాల బిల్లులు, రోగి రికార్డులు ఎప్పుడూ పంపబడవు. సిబ్బంది తమ స్వంత Meta AI యాప్ నుండి లేబుల్ ఫోటోలు పంచుకోవచ్చు; యాప్ స్వయంగా Metaకు ఏదీ పంపదు.",
+      "Optional label reading for shops: only if staff choose it, photos of medicine labels (and, for Gemma, supplier bills) are sent to Google (Gemma) or Anthropic (Claude Haiku) to suggest the printed details; during a reader comparison test, also to OpenAI and Google Cloud Vision. Prescriptions, sales bills and patient records are never sent. Staff may also share label photos from their own Meta AI app; the app itself sends nothing to Meta.",
+      "షాపులకు ఐచ్ఛిక లేబుల్ చదవడం: సిబ్బంది ఎంచుకుంటేనే, మందుల లేబుల్ ఫోటోలు (Gemma కోసం సరఫరాదారు బిల్లులు కూడా) ముద్రించిన వివరాలు సూచించడానికి Google (Gemma) లేదా Anthropic (Claude Haiku)కు పంపబడతాయి; రీడర్ పోలిక పరీక్ష సమయంలో OpenAI, Google Cloud Visionకు కూడా. ప్రిస్క్రిప్షన్లు, అమ్మకాల బిల్లులు, రోగి రికార్డులు ఎప్పుడూ పంపబడవు. సిబ్బంది తమ స్వంత Meta AI యాప్ నుండి లేబుల్ ఫోటోలు పంచుకోవచ్చు; యాప్ స్వయంగా Metaకు ఏదీ పంపదు.",
     ),
   ],
   securityTitle: p("Security", "భద్రత"),

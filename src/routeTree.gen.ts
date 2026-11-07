@@ -59,6 +59,8 @@ import { Route as AuthenticatedWhatsappLinkRouteImport } from './routes/_authent
 import { Route as ApiClaudeReadRouteImport } from './routes/api/claude-read'
 import { Route as ApiGemmaExplainRouteImport } from './routes/api/gemma-explain'
 import { Route as ApiGemmaReadRouteImport } from './routes/api/gemma-read'
+import { Route as ApiOpenaiReadRouteImport } from './routes/api/openai-read'
+import { Route as ApiVisionReadRouteImport } from './routes/api/vision-read'
 import { Route as ApiVitalDailyRouteImport } from './routes/api/vital-daily'
 import { Route as DashboardsIndexRouteImport } from './routes/dashboards.index'
 import { Route as DashboardsRoleRouteImport } from './routes/dashboards.$role'
@@ -339,6 +341,16 @@ const ApiGemmaReadRoute = ApiGemmaReadRouteImport.update({
   path: '/api/gemma-read',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiOpenaiReadRoute = ApiOpenaiReadRouteImport.update({
+  id: '/api/openai-read',
+  path: '/api/openai-read',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiVisionReadRoute = ApiVisionReadRouteImport.update({
+  id: '/api/vision-read',
+  path: '/api/vision-read',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiVitalDailyRoute = ApiVitalDailyRouteImport.update({
   id: '/api/vital-daily',
   path: '/api/vital-daily',
@@ -456,6 +468,8 @@ export interface FileRoutesByFullPath {
   '/api/claude-read': typeof ApiClaudeReadRoute
   '/api/gemma-explain': typeof ApiGemmaExplainRoute
   '/api/gemma-read': typeof ApiGemmaReadRoute
+  '/api/openai-read': typeof ApiOpenaiReadRoute
+  '/api/vision-read': typeof ApiVisionReadRoute
   '/api/vital-daily': typeof ApiVitalDailyRoute
   '/dashboards/$role': typeof DashboardsRoleRoute
   '/demo/$role': typeof DemoRoleRoute
@@ -520,6 +534,8 @@ export interface FileRoutesByTo {
   '/api/claude-read': typeof ApiClaudeReadRoute
   '/api/gemma-explain': typeof ApiGemmaExplainRoute
   '/api/gemma-read': typeof ApiGemmaReadRoute
+  '/api/openai-read': typeof ApiOpenaiReadRoute
+  '/api/vision-read': typeof ApiVisionReadRoute
   '/api/vital-daily': typeof ApiVitalDailyRoute
   '/dashboards/$role': typeof DashboardsRoleRoute
   '/demo/$role': typeof DemoRoleRoute
@@ -586,6 +602,8 @@ export interface FileRoutesById {
   '/api/claude-read': typeof ApiClaudeReadRoute
   '/api/gemma-explain': typeof ApiGemmaExplainRoute
   '/api/gemma-read': typeof ApiGemmaReadRoute
+  '/api/openai-read': typeof ApiOpenaiReadRoute
+  '/api/vision-read': typeof ApiVisionReadRoute
   '/api/vital-daily': typeof ApiVitalDailyRoute
   '/dashboards/$role': typeof DashboardsRoleRoute
   '/demo/$role': typeof DemoRoleRoute
@@ -652,6 +670,8 @@ export interface FileRouteTypes {
     | '/api/claude-read'
     | '/api/gemma-explain'
     | '/api/gemma-read'
+    | '/api/openai-read'
+    | '/api/vision-read'
     | '/api/vital-daily'
     | '/dashboards/$role'
     | '/demo/$role'
@@ -716,6 +736,8 @@ export interface FileRouteTypes {
     | '/api/claude-read'
     | '/api/gemma-explain'
     | '/api/gemma-read'
+    | '/api/openai-read'
+    | '/api/vision-read'
     | '/api/vital-daily'
     | '/dashboards/$role'
     | '/demo/$role'
@@ -781,6 +803,8 @@ export interface FileRouteTypes {
     | '/api/claude-read'
     | '/api/gemma-explain'
     | '/api/gemma-read'
+    | '/api/openai-read'
+    | '/api/vision-read'
     | '/api/vital-daily'
     | '/dashboards/$role'
     | '/demo/$role'
@@ -812,6 +836,8 @@ export interface RootRouteChildren {
   ApiClaudeReadRoute: typeof ApiClaudeReadRoute
   ApiGemmaExplainRoute: typeof ApiGemmaExplainRoute
   ApiGemmaReadRoute: typeof ApiGemmaReadRoute
+  ApiOpenaiReadRoute: typeof ApiOpenaiReadRoute
+  ApiVisionReadRoute: typeof ApiVisionReadRoute
   ApiVitalDailyRoute: typeof ApiVitalDailyRoute
   DashboardsRoleRoute: typeof DashboardsRoleRoute
   DemoRoleRoute: typeof DemoRoleRoute
@@ -1176,6 +1202,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiGemmaReadRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/openai-read': {
+      id: '/api/openai-read'
+      path: '/api/openai-read'
+      fullPath: '/api/openai-read'
+      preLoaderRoute: typeof ApiOpenaiReadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/vision-read': {
+      id: '/api/vision-read'
+      path: '/api/vision-read'
+      fullPath: '/api/vision-read'
+      preLoaderRoute: typeof ApiVisionReadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/vital-daily': {
       id: '/api/vital-daily'
       path: '/api/vital-daily'
@@ -1371,6 +1411,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiClaudeReadRoute: ApiClaudeReadRoute,
   ApiGemmaExplainRoute: ApiGemmaExplainRoute,
   ApiGemmaReadRoute: ApiGemmaReadRoute,
+  ApiOpenaiReadRoute: ApiOpenaiReadRoute,
+  ApiVisionReadRoute: ApiVisionReadRoute,
   ApiVitalDailyRoute: ApiVitalDailyRoute,
   DashboardsRoleRoute: DashboardsRoleRoute,
   DemoRoleRoute: DemoRoleRoute,

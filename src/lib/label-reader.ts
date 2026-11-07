@@ -7,7 +7,7 @@
 import { supabase } from "@/integrations/supabase/client";
 import { applyReading, blankDetails, type CaptureDetails, type CapturePhoto, type ReadFields } from "./chemist-capture";
 import { postGemma, type GemmaResult } from "./gemma-content";
-import { agreedFields, missingReaders, type Reading, type Readings } from "./reader-compare";
+import { agreedFields, missingReaders, type AutoReader, type Reading, type Readings } from "./reader-compare";
 import type { GemmaErrorCode } from "./gemma-core";
 import { READ_LANES, READ_PAUSE_MS, READER_ROUTE, nextReader, readPaths, readQueue, stepAfterError, MAX_AUTO_ATTEMPTS, type AiMark, type AiStatus, type Reader } from "./photo-check";
 import { CLAUDE_MAX_PHOTOS } from "./claude-read-core";
@@ -135,8 +135,8 @@ async function loop(g: number, user: string, biz: string) {
 }
 
 /** Reads one draft and saves the outcome. Returns "ok", or the error code that must pause all reading. */
-async function readOne(g: number, d: Draft, biz: string, reader: Reader): Promise<"ok" | GemmaErrorCode> {
-    const paths = readPaths(d.photos).slice(0, reader === "claude" ? CLAUDE_MAX_PHOTOS : undefined);
+async function readOne(g: number, d: Draft, biz: string, reader: AutoReader): Promise<"ok" | GemmaErrorCode> {
+    const paths = readPaths(d.photos).slice(0, reader === "gemma" ? undefined : CLAUDE_MAX_PHOTOS);
     const mark = d.details["ai"] as AiMark | undefined;
     if (!paths.length) {
       // No label photo to send (e.g. only a PDF): keep it aside for typing.
@@ -147,7 +147,7 @@ async function readOne(g: number, d: Draft, biz: string, reader: Reader): Promis
     }
 
     emit({ id: d.id, status: "reading" });
-    const res = await postGemma<{ fields: ReadFields }>(READER_ROUTE[reader], { draft: d.id, paths, consent: true });
+    const res = reader === "phone_ocr" ? await readOnPhone(d, paths) : await postGemma<{ fields: ReadFields }>(READER_ROUTE[reader], { draft: d.id, paths, consent: true });
     if (g !== gen) return "ok";
     if (mark?.compare) return compareOutcome(d, biz, reader, mark, res);
     if (res.ok) {
@@ -181,9 +181,10 @@ async function readOne(g: number, d: Draft, biz: string, reader: Reader): Promis
  * Comparison test: keep each reader's answer unchanged in details.readings (a failure counts as that reader's
  * answer, with no quiet retries). Once both cloud readers have answered, fill only what they agree on.
  */
-async function compareOutcome(d: Draft, biz: string, reader: Reader, mark: AiMark, res: GemmaResult<{ fields: ReadFields }>): Promise<"ok" | GemmaErrorCode> {
+async function compareOutcome(d: Draft, biz: string, reader: AutoReader, mark: AiMark, res: GemmaResult<{ fields: ReadFields }>): Promise<"ok" | GemmaErrorCode> {
   let record: Reading;
   if (res.ok) record = { fields: res.data.fields };
+  else if (res.error === "not_configured") record = { skipped: "not_configured" }; // no key for this reader: left out of scores
   else {
     const step = stepAfterError(mark, res.error, busyTries.get(d.id) ?? 0);
     if (step.kind === "stop") { emit({ id: d.id, status: "queued" }); return res.error; }
@@ -211,4 +212,22 @@ async function compareOutcome(d: Draft, biz: string, reader: Reader, mark: AiMar
   if (saved) waits.delete(d.id); else waits.set(d.id, Date.now() + SAVE_RETRY_MS);
   emit(finished ? { id: d.id, status: "done", mark: m, fields: agreed, readings } : { id: d.id, status: "queued", readings });
   return "ok";
+}
+
+/** The phone's own OCR (Tesseract, loaded only when needed) on the saved label photos, with the app's label rules. */
+async function readOnPhone(d: Draft, paths: string[]): Promise<GemmaResult<{ fields: ReadFields }>> {
+  try {
+    const { readProductPhotosLocally } = await import("./chemist-photo-ocr");
+    const photos = d.photos.filter((ph) => paths.includes(ph.path));
+    const parsed = await readProductPhotosLocally(photos, async (ph) => {
+      const { data, error } = await supabase.storage.from("chemist-captures").createSignedUrl(ph.path, 120);
+      if (error || !data?.signedUrl) throw new Error("photo");
+      return (await fetch(data.signedUrl)).blob();
+    });
+    if (!parsed.hasSuggestions) return { ok: false, error: "bad_response" };
+    const { labelOnly } = await import("./other-readers-core");
+    return { ok: true, data: { fields: labelOnly(parsed.fields) } };
+  } catch {
+    return { ok: false, error: "bad_response" };
+  }
 }

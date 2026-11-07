@@ -6,7 +6,7 @@
 // review still follows. Pure logic here; the page is routes/_authenticated/photo-check.tsx.
 import type { CapturePhoto } from "./chemist-capture";
 import type { GemmaErrorCode } from "./gemma-core";
-import { missingReaders, type Readings } from "./reader-compare";
+import { missingReaders, type AutoReader, type Readings } from "./reader-compare";
 
 const p = (en: string, te: string) => ({ en, te });
 
@@ -18,15 +18,16 @@ export type AiMark = { status: "queued" | "done" | "failed"; consent_at?: string
 /** Drafts marked before the choice existed were all Gemma. */
 export const readerOf = (mark: AiMark | undefined): Reader => (mark?.reader === "claude" ? "claude" : "gemma");
 /** The reader for the next read of a draft: a compare product goes to each cloud reader in turn. */
-export function nextReader(details: Record<string, unknown>): Reader {
+export function nextReader(details: Record<string, unknown>): AutoReader {
   const mark = details["ai"] as AiMark | undefined;
   if (mark?.compare) return missingReaders(details["readings"] as Readings | undefined)[0] ?? readerOf(mark);
   return readerOf(mark);
 }
-export const READER_ROUTE = { gemma: "/api/gemma-read", claude: "/api/claude-read" } as const;
-/** Gemma's free tier allows few reads a minute: one at a time with a pause. Claude reads 3 at once, nearly no pause. */
-export const READ_LANES: Record<Reader, number> = { gemma: 1, claude: 3 };
-export const READ_PAUSE_MS: Record<Reader, number> = { gemma: 4_000, claude: 300 };
+export const READER_ROUTE = { gemma: "/api/gemma-read", claude: "/api/claude-read", openai: "/api/openai-read", gvision: "/api/vision-read" } as const;
+/** Gemma's free tier allows few reads a minute: one at a time with a pause. Paid readers read 3 at once; the
+ *  phone's own OCR one at a time (it is heavy for a budget phone). */
+export const READ_LANES: Record<AutoReader, number> = { gemma: 1, claude: 3, openai: 3, gvision: 3, phone_ocr: 1 };
+export const READ_PAUSE_MS: Record<AutoReader, number> = { gemma: 4_000, claude: 300, openai: 300, gvision: 300, phone_ocr: 300 };
 
 /** The reader state recorded on a draft's details. Drafts without a choice are "none" (never sent). */
 export function aiStatusOf(details: Record<string, unknown> | null | undefined): AiStatus {
