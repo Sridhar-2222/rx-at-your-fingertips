@@ -38,3 +38,6 @@ test("share cancellation is terminal without deleting saved text", () => {
 test("handoffs use exact existing project and ChatGPT URLs, without invented prompt parameters", () => {
   expect(LOVABLE_OBSERVATIONS_URL).toBe("https://lovable.dev/projects/f3e49536-7326-4203-921e-1eb222f08bb1"); expect(CHATGPT_OBSERVATIONS_URL).toBe("https://chatgpt.com/");
 });
+test("the change-request box also shows on the photo pages", () => {
+  for (const path of ["/photo-batch", "/photo-check", "/photo-review"]) expect(showsObservations(path)).toBe(true);
+});
