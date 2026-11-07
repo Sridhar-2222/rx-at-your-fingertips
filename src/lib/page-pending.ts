@@ -38,6 +38,8 @@ export const pendingPages: Record<string, readonly PendingId[]> = {
   "/shop-stock": ["reader", "recovery", "captureNext", "phone", "stockTest"],
   "/purchase-invoice": ["reader", "recovery", "captureNext", "phone", "stockTest"],
   "/sales-bill": ["salesReader", "recovery", "captureNext", "phone", "stockTest"],
+  "/photo-batch": ["reader", "phone"],
+  "/photo-check": ["reader", "stockTest"],
   "/stock-records": ["stockTest", "dateReports", "phone"],
   "/stock-moves": ["stockTest", "dateReports"],
   "/stock-review": ["stockTest", "reader", "dateReports"],
