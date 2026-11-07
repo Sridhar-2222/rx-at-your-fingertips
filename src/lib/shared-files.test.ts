@@ -29,7 +29,7 @@ test("only photos and supported documents up to 20 MB are accepted, including An
 
 test("destinations exist only where the receiving page can really take the file", () => {
   expect(destinationsFor("patient").map((d) => d.to)).toEqual(["/my-health"]);
-  expect(destinationsFor("chemist").map((d) => d.to)).toEqual(["/purchase-invoice", "/sales-bill"]);
+  expect(destinationsFor("chemist").map((d) => d.to)).toEqual(["/photo-batch", "/purchase-invoice", "/sales-bill"]);
   for (const role of ["distributor", "hospital", "doctor", "", null, undefined]) expect(destinationsFor(role)).toEqual([]);
   for (const d of [...destinationsFor("patient"), ...destinationsFor("chemist")]) {
     expect(d.title.en.length).toBeGreaterThan(0);
@@ -135,4 +135,15 @@ test("service worker still installs when the offline page is missing on the host
   await done;
   expect(skipped).toBe(true);
   expect(added).toContain("/manifest.webmanifest");
+});
+
+test("service worker keeps up to 100 shared photos (Google Photos, WhatsApp, Gallery, Files) for batch photos", async () => {
+  const store: Record<string, unknown>[] = [];
+  const { listeners, redirects } = loadSw(store);
+  let answer: Promise<unknown> | undefined;
+  const photos = Array.from({ length: 120 }, (_, i) => ({ name: `IMG_${i}.jpg`, size: 3 * 1024 * 1024, type: "image/jpeg" }));
+  listeners.fetch({ request: post(photos), respondWith: (p) => { answer = p; } });
+  await answer;
+  expect(store.length).toBe(100);
+  expect(redirects).toEqual(["303 /share-receive?status=ok"]);
 });

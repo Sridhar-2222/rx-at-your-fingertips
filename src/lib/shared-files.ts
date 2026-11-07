@@ -6,7 +6,7 @@ import { DOCUMENT_TYPES, normalizeUpload, uploadMime } from "./document-upload";
 export const SHARE_DB = "rxf-share";
 export const SHARE_STORE = "files";
 export const SHARE_TTL_MS = 60 * 60 * 1000;
-export const SHARE_MAX_FILES = 10;
+export const SHARE_MAX_FILES = 100;
 export const SHARE_MAX_BYTES = 20 * 1024 * 1024;
 export const SHARE_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/heic", "image/heif"];
 export const SHARE_ALLOWED_TYPES = [...SHARE_IMAGE_TYPES, ...DOCUMENT_TYPES];
@@ -14,7 +14,7 @@ export const SHARE_ALLOWED_TYPES = [...SHARE_IMAGE_TYPES, ...DOCUMENT_TYPES];
 export type SharedFile = { id: number; at: number; file: File };
 
 type T = { en: string; te: string };
-export type ShareDestination = { to: "/my-health" | "/purchase-invoice" | "/sales-bill"; title: T; hint: T };
+export type ShareDestination = { to: "/my-health" | "/photo-batch" | "/purchase-invoice" | "/sales-bill"; title: T; hint: T };
 
 /** True when a stored file is still inside its one-hour window. */
 export function isFresh(at: number, now: number): boolean {
@@ -40,6 +40,11 @@ export function destinationsFor(accountType: string | null | undefined): ShareDe
   }
   if (accountType === "chemist") {
     return [
+      {
+        to: "/photo-batch",
+        title: { en: "Product photos (batch)", te: "ఉత్పత్తి ఫోటోలు (బ్యాచ్)" },
+        hint: { en: "Many product photos at once, from Google Photos, WhatsApp, Gallery or Files", te: "Google Photos, WhatsApp, గ్యాలరీ లేదా ఫైల్స్ నుండి చాలా ఉత్పత్తి ఫోటోలు ఒకేసారి" },
+      },
       {
         to: "/purchase-invoice",
         title: { en: "Purchase invoice", te: "కొనుగోలు ఇన్వాయిస్" },
