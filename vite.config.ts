@@ -13,7 +13,7 @@ export default defineConfig({
   // No server credentials enter the bundle.
   vite: { define: {
     ...publicSupabaseDefines(process.env),
-    "import.meta.env.VITE_PILOT_DEVICE_ACCESS": JSON.stringify("enabled"),
+    "import.meta.env.VITE_PILOT_DEVICE_ACCESS": JSON.stringify("disabled"), // pilot codes retired 7 Nov 2026: email OTP sign-in
   } },
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).

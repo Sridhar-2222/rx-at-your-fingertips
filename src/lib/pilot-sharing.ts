@@ -31,7 +31,7 @@ export const sharingUi = {
   copy: { en: "Copy link", te: "లింక్ కాపీ చేయండి" },
   copied: { en: "Link copied.", te: "లింక్ కాపీ అయింది." },
   copyFailed: { en: "Could not copy. Select the link below to copy it.", te: "కాపీ కాలేదు. కింద లింక్‌ను ఎంచుకుని కాపీ చేయండి." },
-  message: { en: "Fingertip is an app for chemists, distributors, hospitals, doctors and patients. Sign in with a pilot code, or ask for one.", te: "Fingertip కెమిస్ట్‌లు, డిస్ట్రిబ్యూటర్లు, ఆసుపత్రులు, డాక్టర్లు, రోగుల కోసం ఒక యాప్. పైలట్ కోడ్‌తో లాగిన్ అవ్వండి లేదా కోడ్ కోసం అడగండి." },
+  message: { en: "Fingertip is an app for chemists, distributors, hospitals, doctors and patients. Sign in with your email: we send a one-time code, no password needed.", te: "Fingertip కెమిస్ట్‌లు, డిస్ట్రిబ్యూటర్లు, ఆసుపత్రులు, డాక్టర్లు, రోగుల కోసం ఒక యాప్. మీ ఈమెయిల్‌తో లాగిన్ అవ్వండి: ఒకసారి వాడే కోడ్ పంపుతాం, పాస్‌వర్డ్ అవసరం లేదు." },
   ask: { en: "Don't have a code? Ask for one", te: "కోడ్ లేదా? ఒక కోడ్ అడగండి" },
   name: { en: "Name (required)", te: "పేరు (తప్పనిసరి)" },
   role: { en: "Business type", te: "వ్యాపార రకం" },

@@ -153,3 +153,10 @@ Assumptions and choices made during autonomous work, so the owner can review or 
 - Already in the app, often stronger: 62 receipt rows never guessed from a name (receiveTarget), 60 capture recovery (DraftStoreQueue, photos/step kept), 54 Next before upload and separate gallery/document pickers, 56 date reports (/stock-report and /stock-book), 61 video player and medicine search, 63 explicit recipient + consent for sharing, 64 personal vault on every role home.
 - Added the one missing piece: WhatsApp bill help text on purchase and sales capture pages. Pending lists no longer show the seven finished items.
 - The seven old pull requests can be closed on GitHub without merging.
+
+## 7 Nov 2026: pilot codes replaced by email one-time-code sign-in
+
+- Owner: "replace pilot codes with proper sign-in"; chose "For pilot, OTP only". Email OTP chosen because it is free; SMS OTP needs a paid provider and Indian DLT registration (can be added later with signInWithOtp({phone})).
+- Live data at the switch: 2 pilot shops with records (Shop 33: 3 stock rows, 19 captures; Mega Pharmacy: 2 and 8), each on one shared pilot account; ~10 pilot sign-ins in 14 days. Records stay with the shops.
+- Codes retired on the server (pilot-access answers 410). Phones already signed in keep their session, so each shop adds its people's emails as staff from a phone still signed in. If a shop loses every signed-in phone first, Claude can add its owner by SQL on request.
+- Owner setup (free): put {{ .Token }} in the Supabase "Magic Link" and "Confirm signup" email templates so emails carry the 6-digit code; consider a free custom SMTP (Supabase's built-in email sends only a few per hour).

@@ -1,6 +1,23 @@
 const p = (en: string, te: string) => ({ en, te });
 
 export const authUi = {
+  otpTitle: p("Sign in", "లాగిన్"),
+  otpIntro: p("Type your email. We send a 6-digit code; no password needed.", "మీ ఈమెయిల్ టైప్ చేయండి. 6 అంకెల కోడ్ పంపుతాం; పాస్‌వర్డ్ అవసరం లేదు."),
+  otpName: p("Your name (first time only)", "మీ పేరు (మొదటిసారి మాత్రమే)"),
+  otpSend: p("Send code", "కోడ్ పంపండి"),
+  otpSent: p("Code sent to", "కోడ్ పంపాం:"),
+  otpCheck: p("Open the email and type the code here. (If the email has a sign-in button instead, tap it on this phone.)", "ఈమెయిల్ తెరిచి కోడ్ ఇక్కడ టైప్ చేయండి. (ఈమెయిల్‌లో లాగిన్ బటన్ ఉంటే, ఈ ఫోన్‌లోనే నొక్కండి.)"),
+  otpCode: p("6-digit code", "6 అంకెల కోడ్"),
+  otpVerify: p("Sign in", "లాగిన్"),
+  otpWrong: p("That code is wrong or has expired. Check the latest email, or send a new code.", "కోడ్ తప్పు లేదా గడువు ముగిసింది. తాజా ఈమెయిల్ చూడండి, లేదా కొత్త కోడ్ పంపండి."),
+  otpTooMany: p("Too many codes asked for just now. Wait a few minutes, then try again.", "ఇప్పుడే చాలా కోడ్‌లు అడిగారు. కొన్ని నిమిషాలు ఆగి మళ్ళీ ప్రయత్నించండి."),
+  otpBadEmail: p("Check the email address.", "ఈమెయిల్ చిరునామా సరిచూడండి."),
+  otpFailed: p("Could not sign in. Check the internet and try again.", "లాగిన్ కాలేదు. ఇంటర్నెట్ చూసి మళ్ళీ ప్రయత్నించండి."),
+  otpResend: p("Send a new code", "కొత్త కోడ్ పంపండి"),
+  otpResendIn: p("New code possible in", "కొత్త కోడ్ ఇంకా"),
+  otpOtherEmail: p("Use another email", "వేరే ఈమెయిల్ వాడండి"),
+  otpSpam: p("Not in the inbox? Look in Spam or Promotions.", "ఇన్‌బాక్స్‌లో లేదా? Spam లేదా Promotions చూడండి."),
+  otpShopNote: p("Shop staff: after your first sign-in, ask your shop owner to add your email under My pharmacy → Staff. Your shop's records stay the same.", "షాప్ సిబ్బంది: మొదటి లాగిన్ తర్వాత, మీ షాప్ యజమానిని My pharmacy → Staffలో మీ ఈమెయిల్ జోడించమని అడగండి. షాప్ రికార్డులు అలాగే ఉంటాయి."),
   privatePrompt: { en: "This page has private shop or personal data. Sign in to continue — everything else in the app is open without login.", te: "ఈ పేజీలో షాప్ లేదా వ్యక్తిగత ప్రైవేట్ సమాచారం ఉంది. కొనసాగడానికి సైన్ ఇన్ చేయండి — యాప్‌లో మిగతావన్నీ లాగిన్ లేకుండా తెరవచ్చు." },
   backHome: { en: "Back to home", te: "హోమ్‌కు తిరిగి" },
   signIn: p("Sign in", "లాగిన్"),
@@ -163,4 +180,21 @@ export function roleForPath(path: string | undefined): PilotRole | null {
 export function normalizePilotCode(v: string): string { return v.replace(/\D/g, "").slice(0, 8); }
 export function safeNext(v: unknown): PrivatePath | undefined {
   return typeof v === "string" && (PRIVATE_PATHS as readonly string[]).includes(v) ? (v as PrivatePath) : undefined;
+}
+
+/** OTP codes are 6 digits by default (Supabase allows up to 10): keep digits only. */
+export function normalizeOtp(text: string): string { return text.replace(/\D/g, "").slice(0, 10); }
+export const validOtp = (code: string) => /^\d{6,10}$/.test(code);
+export const validEmail = (email: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim());
+/** Seconds before another code may be sent (Supabase refuses repeats within about a minute). */
+export const OTP_RESEND_SECONDS = 60;
+export type OtpProblem = "wrong" | "too_many" | "bad_email" | "failed";
+/** Supabase auth error → what to tell the person. Only status and well-known codes are used. */
+export function otpProblem(e: { status?: number; code?: string; message?: string } | null | undefined): OtpProblem {
+  if (!e) return "failed";
+  if (e.status === 429 || e.code === "over_email_send_rate_limit" || e.code === "over_request_rate_limit") return "too_many";
+  if (e.code === "otp_expired" || e.code === "otp_disabled" || /expired|invalid/i.test(e.message ?? "") && e.status === 403) return "wrong";
+  if (e.code === "email_address_invalid" || e.code === "validation_failed") return "bad_email";
+  if (e.status === 403 || e.status === 401) return "wrong";
+  return "failed";
 }

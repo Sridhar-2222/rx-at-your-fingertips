@@ -1,15 +1,17 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { SiteShell } from "@/components/site-shell";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
-import { isPilotShop, rememberPilotShop } from "@/lib/pilot-session";
-import { checkSavedSignIn, pilotStart } from "@/lib/session-check";
+import { checkSavedSignIn } from "@/lib/session-check";
 import { useLang } from "@/lib/i18n";
-import { authUi, normalizePilotCode, pilotDeviceAccessEnabled, roleForPath, safeNext, type PilotRole } from "@/lib/auth-content";
+import { authUi, normalizeOtp, OTP_RESEND_SECONDS, otpProblem, safeNext, validEmail, validOtp, type OtpProblem } from "@/lib/auth-content";
 import { PilotAccessRequest } from "@/components/pilot-access-request";
 import { invitedRole, parseInvitation } from "@/lib/pilot-sharing";
 
+// Sign-in with a one-time code sent by email (owner decision 7 Nov 2026: "replace pilot codes with proper sign-in",
+// "For pilot, OTP only"). Replaces the guessable pilot codes (101/102/"open directly"), which the server no longer
+// accepts. Each person has their own account; shop records belong to the shop, and owners add staff by email.
 export const Route = createFileRoute("/auth")({
   validateSearch: (s: Record<string, unknown>): { next?: string; role?: import("@/lib/pilot-sharing").ShareRole | undefined; ref?: string | undefined } => {
     const n = safeNext(s["next"]);
@@ -18,7 +20,7 @@ export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
       { title: "Sign in — Rx Fingertip" },
-      { name: "description", content: "Sign in to Rx Fingertip with your pilot code, or request access for your business or personal space." },
+      { name: "description", content: "Sign in to Rx Fingertip with a one-time code sent to your email, or request access for your business or personal space." },
       { property: "og:title", content: "Sign in — Rx Fingertip" },
       { property: "og:description", content: "Telugu-first sign-in for pharmacy staff." },
       { property: "og:type", content: "website" },
@@ -28,241 +30,160 @@ export const Route = createFileRoute("/auth")({
   component: AuthPage,
 });
 
-type Mode = "signin" | "signup" | "forgot";
 const input = "min-h-12 w-full rounded-lg border-2 border-input bg-background px-3 text-base focus:border-primary focus:outline-none";
+const problemText = { wrong: authUi.otpWrong, too_many: authUi.otpTooMany, bad_email: authUi.otpBadEmail, failed: authUi.otpFailed } satisfies Record<OtpProblem, unknown>;
 
 function AuthPage() {
   const { t } = useLang();
   const navigate = useNavigate();
   const { next, role: invited, ref: referral } = Route.useSearch();
   const dest = next ?? "/pharmacy";
-  const pilotAccessEnabled = pilotDeviceAccessEnabled(import.meta.env["VITE_PILOT_DEVICE_ACCESS"]);
-  const [mode, setMode] = useState<Mode>("signin");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [name, setName] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [msg, setMsg] = useState<string | null>(null);
-  const [err, setErr] = useState<string | null>(null);
-
-  async function submit(e: FormEvent) {
-    e.preventDefault();
-    setBusy(true);
-    setErr(null);
-    setMsg(null);
-    try {
-      if (mode === "signin") {
-        const { error } = await supabase.auth.signInWithPassword({ email, password });
-        if (error) throw error;
-        navigate({ to: dest });
-      } else if (mode === "signup") {
-        const { data, error } = await supabase.auth.signUp({
-          email,
-          password,
-          options: { emailRedirectTo: window.location.origin + dest, data: { full_name: name } },
-        });
-        if (error) throw error;
-        if (data.session) navigate({ to: dest });
-        else setMsg(t(authUi.checkEmail));
-      } else {
-        const { error } = await supabase.auth.resetPasswordForEmail(email, {
-          redirectTo: window.location.origin + "/reset-password",
-        });
-        if (error) throw error;
-        setMsg(t(authUi.resetSent));
-      }
-    } catch (e) {
-      setErr(e instanceof Error ? e.message : String(e));
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  // Code sign-in first; phone-only TEST accounts remain an explicit opt-in.
-  const autoRole = roleForPath(next);
-  const [opening, setOpening] = useState(pilotAccessEnabled);
-  const [step, setStep] = useState<"code" | "role" | "shop">("code");
-  const [code, setCode] = useState("");
-  async function submitCode(e: FormEvent) {
-    e.preventDefault();
-    if (busy || !code) return;
-    await enter({ code }, null);
-  }
-  function openAs(role: PilotRole) {
-    if (role === "chemist" && step === "role") return setStep("shop");
-    return enter({ device: true, role }, role);
-  }
-  async function enter(body: Record<string, unknown>, role: PilotRole | null, retry = true): Promise<void> {
-    setBusy(true);
-    setOpening(true);
-    setErr(null);
-    try {
-      const { data, error } = await supabase.functions.invoke("pilot-access", { body });
-      if (error) {
-        const st = (error as { context?: { status?: number } }).context?.status;
-        if (st === 503 && retry) {
-          await new Promise((r) => setTimeout(r, 1500));
-          return enter(body, role, false);
-        }
-        const status = (error as { context?: { status?: number } }).context?.status;
-        setErr(t(status === 429 ? authUi.codeTooMany : status === 401 && role === null ? authUi.codeWrong : authUi.pilotAccessFailed));
-        setOpening(false);
-        return;
-      }
-      const s = await supabase.auth.setSession({ access_token: data.access_token, refresh_token: data.refresh_token });
-      if (s.error) throw s.error;
-      // Remember a shared pilot shop on this phone, so a dropped sign-in can be restored on the photo pages.
-      if (role !== null) rememberPilotShop(isPilotShop(body["shop"]) ? body["shop"] : null);
-      navigate({ to: next ?? (role === "patient" ? "/my-health" : "/pharmacy"), replace: true });
-    } catch {
-      setErr(t(authUi.pilotAccessFailed));
-      setOpening(false);
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  // Returning phone: wait for its saved sign-in and reuse it; never auto-create a new account.
-  // With no internet the saved sign-in is kept and the person gets "Try again".
+  const [checking, setChecking] = useState(true);
   const [offline, setOffline] = useState(false);
-  async function startPilot() {
-    setOpening(true);
-    setOffline(false);
-    const action = pilotStart(await checkSavedSignIn(), autoRole);
-    if (action === "open-page") return navigate({ to: dest, replace: true });
-    if (action === "offline") { setOffline(true); setOpening(false); return; }
-    setStep("code");
-    setOpening(false);
-  }
-  useEffect(() => {
-    if (!pilotAccessEnabled) return;
-    void startPilot();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  const [step, setStep] = useState<"email" | "code">("email");
+  const [email, setEmail] = useState("");
+  const [name, setName] = useState("");
+  const [code, setCode] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState<OtpProblem | null>(null);
+  const [wait, setWait] = useState(0);
 
-  const title = mode === "signin" ? authUi.signIn : mode === "signup" ? authUi.signUp : authUi.sendReset;
+  // A phone that is already signed in goes straight on; no internet keeps the saved sign-in ("Try again"),
+  // never treated as signed out. A sign-in link from the email also lands here and is picked up the same way.
+  async function checkSaved() {
+    setChecking(true);
+    setOffline(false);
+    const d = await checkSavedSignIn();
+    if (d === "allow") return navigate({ to: dest, replace: true });
+    if (d === "offline") setOffline(true);
+    setChecking(false);
+  }
+  useEffect(() => { void checkSaved(); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, []);
+  useEffect(() => {
+    if (wait <= 0) return;
+    const h = setTimeout(() => setWait((w) => w - 1), 1000);
+    return () => clearTimeout(h);
+  }, [wait]);
+  useEffect(() => {
+    // The email's sign-in link (if the template has one) signs in in the background: follow it.
+    const { data } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === "SIGNED_IN" && session) void navigate({ to: dest, replace: true });
+    });
+    return () => data.subscription.unsubscribe();
+  }, [dest, navigate]);
+
+  async function sendCode(e?: FormEvent) {
+    e?.preventDefault();
+    if (busy || wait > 0) return;
+    if (!validEmail(email)) { setProblem("bad_email"); return; }
+    setBusy(true);
+    setProblem(null);
+    try {
+      const { error } = await supabase.auth.signInWithOtp({
+        email: email.trim().toLowerCase(),
+        options: {
+          shouldCreateUser: true,
+          emailRedirectTo: `${window.location.origin}/auth${next ? `?next=${encodeURIComponent(next)}` : ""}`,
+          ...(name.trim() ? { data: { full_name: name.trim() } } : {}),
+        },
+      });
+      if (error) { setProblem(otpProblem(error as { status?: number; code?: string; message?: string })); return; }
+      setStep("code");
+      setCode("");
+      setWait(OTP_RESEND_SECONDS);
+    } catch {
+      setProblem("failed");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function verify(e: FormEvent) {
+    e.preventDefault();
+    if (busy || !validOtp(code)) return;
+    setBusy(true);
+    setProblem(null);
+    try {
+      const { data, error } = await supabase.auth.verifyOtp({ email: email.trim().toLowerCase(), token: code, type: "email" });
+      if (error || !data.session) { setProblem(error ? otpProblem(error as { status?: number; code?: string; message?: string }) : "wrong"); return; }
+      navigate({ to: dest, replace: true });
+    } catch {
+      setProblem("failed");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <SiteShell>
       <div className="mx-auto max-w-sm space-y-5 px-4 py-8">
-        <h1 className="text-3xl font-bold text-primary">{t(pilotAccessEnabled ? (step === "code" ? authUi.codeTitle : step === "shop" ? authUi.shopTitle : authUi.whoTitle) : title)}</h1>
+        <h1 className="text-3xl font-bold text-primary">{t(authUi.otpTitle)}</h1>
         {invited && <p className="font-semibold" role="status">{t(invitedRole[invited])}</p>}
-        {next && !pilotAccessEnabled && (
+        {next && (
           <div role="status" className="space-y-2 rounded-lg border-2 border-accent bg-accent/15 p-3">
             <p className="font-semibold">{t(authUi.privatePrompt)}</p>
             <Link to="/" className="inline-flex min-h-11 items-center font-semibold text-primary underline">← {t(authUi.backHome)}</Link>
           </div>
         )}
-        {pilotAccessEnabled && opening && !err && <p role="status" className="text-lg font-semibold">{t(authUi.opening)}</p>}
-        {pilotAccessEnabled && !opening && !offline && step === "code" && (
-          <div className="space-y-3">
-            <form onSubmit={submitCode} className="space-y-3">
-              <label className="block space-y-2">
-                <span className="font-semibold">{t(authUi.codeLabel)}</span>
-                <input className={`${input} min-h-14 text-2xl`} inputMode="numeric" pattern="[0-9]*" maxLength={8}
-                  autoComplete="off" value={code} onChange={(e) => setCode(normalizePilotCode(e.target.value))} required disabled={busy} />
-              </label>
-              <Button type="submit" disabled={busy || !code} className="min-h-14 w-full text-xl font-bold">
-                {busy ? t(authUi.opening) : t(authUi.codeEnter)}
-              </Button>
-            </form>
-            <Button type="button" variant="link" disabled={busy} onClick={() => { setErr(null); setStep("role"); }}
-              className="min-h-12 h-auto w-full whitespace-normal text-base underline">
-              {t(authUi.noCode)}
-            </Button>
-          </div>
-        )}
-        {pilotAccessEnabled && !opening && !offline && step === "shop" && (
-          <div className="space-y-3">
-            <p className="text-sm">{t(authUi.shopNote)}</p>
-            {([["33", authUi.shop33], ["mega", authUi.shopMega]] as const).map(([shop, label]) => (
-              <button key={shop} type="button" disabled={busy} onClick={() => void enter({ shop }, "chemist")}
-                className="min-h-16 w-full rounded-xl bg-primary px-4 text-left text-xl font-bold text-primary-foreground disabled:opacity-60">
-                {t(label)} →
-              </button>
-            ))}
-            <button type="button" disabled={busy} onClick={() => void enter({ device: true, role: "chemist" }, "chemist")}
-              className="min-h-12 w-full rounded-xl border-2 border-primary px-4 text-left font-semibold text-primary disabled:opacity-60">
-              {t(authUi.shopOther)}
-            </button>
-            <button type="button" onClick={() => setStep("role")} className="min-h-11 font-semibold text-primary underline">← {t(authUi.back)}</button>
-          </div>
-        )}
-        {pilotAccessEnabled && offline && (
+        {checking && !offline && <p role="status" className="text-lg font-semibold">{t(authUi.opening)}</p>}
+        {offline && (
           <div role="alert" className="space-y-3">
             <p className="rounded-xl border-2 border-accent bg-accent/15 p-4 text-lg font-semibold">{t(authUi.offlineKeep)}</p>
-            <button type="button" onClick={() => void startPilot()}
-              className="min-h-14 w-full rounded-xl bg-primary px-4 text-lg font-bold text-primary-foreground">{t(authUi.tryAgain)}</button>
+            <button type="button" onClick={() => void checkSaved()} className="min-h-14 w-full rounded-xl bg-primary px-4 text-lg font-bold text-primary-foreground">{t(authUi.tryAgain)}</button>
           </div>
         )}
-        {pilotAccessEnabled && !opening && !offline && step === "role" && (          <div className="space-y-3">
-            <button type="button" disabled={busy} onClick={() => void openAs("patient")}
-              className="min-h-16 w-full rounded-xl bg-accent px-4 text-left text-xl font-bold text-accent-foreground disabled:opacity-60">
-              {t(authUi.continuePatient)} →
-              <span className="block text-sm font-semibold">{t(authUi.continuePatientNote)}</span>
-            </button>
-            <p className="text-sm">{t(authUi.whoNote)}</p>
-            {([
-              ["chemist", authUi.roleChemist], ["distributor", authUi.roleDistributor], ["patient", authUi.rolePatient],
-              ["hospital", authUi.roleHospital], ["doctor", authUi.roleDoctor],
-            ] as const).map(([role, label]) => (
-              <button key={role} type="button" disabled={busy} onClick={() => void openAs(role)}
-                className="min-h-14 w-full rounded-xl bg-primary px-4 text-left text-lg font-bold text-primary-foreground disabled:opacity-60">
-                {t(label)} →
+
+        {!checking && !offline && step === "email" && (
+          <form onSubmit={sendCode} className="space-y-4">
+            <p>{t(authUi.otpIntro)}</p>
+            <label className="block space-y-1">
+              <span className="font-semibold">{t(authUi.email)}</span>
+              <input className={input} type="email" inputMode="email" value={email} onChange={(e) => { setEmail(e.target.value); setProblem(null); }} required autoComplete="email" disabled={busy} />
+            </label>
+            <label className="block space-y-1">
+              <span className="font-semibold">{t(authUi.otpName)}</span>
+              <input className={input} value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" disabled={busy} />
+            </label>
+            <Button type="submit" disabled={busy || !email.trim()} className="min-h-14 w-full text-xl font-bold">
+              {busy ? t(authUi.wait) : t(authUi.otpSend)}
+            </Button>
+          </form>
+        )}
+
+        {!checking && !offline && step === "code" && (
+          <div className="space-y-4">
+            <p role="status" className="font-semibold">{t(authUi.otpSent)} <span className="break-all">{email.trim().toLowerCase()}</span></p>
+            <p className="text-sm">{t(authUi.otpCheck)}</p>
+            <form onSubmit={verify} className="space-y-3">
+              <label className="block space-y-2">
+                <span className="font-semibold">{t(authUi.otpCode)}</span>
+                <input className={`${input} min-h-14 text-center text-2xl tracking-widest`} inputMode="numeric" pattern="[0-9]*" autoComplete="one-time-code"
+                  maxLength={10} value={code} onChange={(e) => { setCode(normalizeOtp(e.target.value)); setProblem(null); }} required disabled={busy} />
+              </label>
+              <Button type="submit" disabled={busy || !validOtp(code)} className="min-h-14 w-full text-xl font-bold">
+                {busy ? t(authUi.wait) : t(authUi.otpVerify)}
+              </Button>
+            </form>
+            <p className="text-sm text-muted-foreground">{t(authUi.otpSpam)}</p>
+            <div className="flex flex-col gap-1">
+              <button type="button" disabled={busy || wait > 0} onClick={() => void sendCode()} className="min-h-11 text-left font-semibold text-primary underline disabled:no-underline disabled:opacity-60">
+                {wait > 0 ? `${t(authUi.otpResendIn)} ${wait}s` : t(authUi.otpResend)}
               </button>
-            ))}
+              <button type="button" disabled={busy} onClick={() => { setStep("email"); setProblem(null); }} className="min-h-11 text-left font-semibold text-primary underline">
+                {t(authUi.otpOtherEmail)}
+              </button>
+            </div>
           </div>
         )}
-        {err && <p role="alert" className="rounded-lg bg-destructive/10 p-3 text-sm font-semibold text-destructive">{err}</p>}
-        {msg && <p role="status" className="rounded-lg border-2 border-accent bg-accent/15 p-3 text-sm font-semibold">{msg}</p>}
+
+        {problem && <p role="alert" className="rounded-lg bg-destructive/10 p-3 text-sm font-semibold text-destructive">{t(problemText[problem])}</p>}
+        {!checking && !offline && <p className="rounded-lg bg-secondary p-3 text-sm">{t(authUi.otpShopNote)}</p>}
         <PilotAccessRequest invited={invited} referral={referral} />
-        <EmailBlock collapsed={pilotAccessEnabled} label={t(authUi.emailLater)}>
-        {!pilotAccessEnabled && <>
-        {/* No phone-only accounts in this build: patients can still look around with the synthetic demo (nothing saved). */}
-        <Link to="/demo/$role" params={{ role: "patient" }}
-          className="flex min-h-14 w-full items-center rounded-xl bg-accent px-4 text-lg font-bold text-accent-foreground">
+        {/* Patients can still look around with the synthetic demo (nothing saved). */}
+        <Link to="/demo/$role" params={{ role: "patient" }} className="flex min-h-12 w-full items-center rounded-xl border-2 border-accent px-4 font-bold">
           {t(authUi.pilotDemoPatient)} →
         </Link>
-        <p className="rounded-lg bg-secondary p-3 text-sm">{t(authUi.pilotNote)}</p>
-        </>}
-        <form onSubmit={submit} className="space-y-4">
-          {mode === "signup" && (
-            <label className="block space-y-1">
-              <span className="font-semibold">{t(authUi.fullName)}</span>
-              <input className={input} value={name} onChange={(e) => setName(e.target.value)} required autoComplete="name" />
-            </label>
-          )}
-          <label className="block space-y-1">
-            <span className="font-semibold">{t(authUi.email)}</span>
-            <input className={input} type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" />
-          </label>
-          {mode !== "forgot" && (
-            <label className="block space-y-1">
-              <span className="font-semibold">{t(mode === "signup" ? authUi.newPassword : authUi.password)}</span>
-              <input className={input} type="password" minLength={mode === "signup" ? 8 : undefined} value={password} onChange={(e) => setPassword(e.target.value)} required autoComplete={mode === "signup" ? "new-password" : "current-password"} />
-            </label>
-          )}
-          <button disabled={busy} className="min-h-12 w-full rounded-xl bg-primary px-4 text-lg font-bold text-primary-foreground disabled:opacity-60">
-            {busy ? t(authUi.wait) : t(title)}
-          </button>
-        </form>
-        <div className="flex flex-col gap-1">
-          {mode !== "signin" && <button onClick={() => setMode("signin")} className="min-h-11 text-left font-semibold text-primary underline">{t(authUi.haveAccount)}</button>}
-          {mode !== "signup" && <button onClick={() => setMode("signup")} className="min-h-11 text-left font-semibold text-primary underline">{t(authUi.noAccount)}</button>}
-          {mode === "signin" && <button onClick={() => setMode("forgot")} className="min-h-11 text-left font-semibold text-primary underline">{t(authUi.forgot)}</button>}
-        </div>
-        </EmailBlock>
       </div>
     </SiteShell>
-  );
-}
-
-/** During the pilot, email sign-in is kept but folded away under one line; otherwise it shows as usual. */
-function EmailBlock({ collapsed, label, children }: { collapsed: boolean; label: string; children: ReactNode }) {
-  if (!collapsed) return <>{children}</>;
-  return (
-    <details className="rounded-xl border p-3">
-      <summary className="flex min-h-11 cursor-pointer items-center font-semibold text-muted-foreground">{label}</summary>
-      <div className="space-y-5 pt-3">{children}</div>
-    </details>
   );
 }

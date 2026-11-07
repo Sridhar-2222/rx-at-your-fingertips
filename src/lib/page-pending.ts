@@ -4,7 +4,8 @@ export type PendingId = keyof typeof pendingItems;
 export const AUDIT_URL =
   "https://github.com/Sridhar-2222/rx-at-your-fingertips/blob/5ba9f2514173e9ab5df917f1aae02e4ae791a73b/docs/handover/2026-11-02-owner-feature-audit.md";
 /** Finished and verified in the app on 7 Nov 2026 (the prepared PRs 54, 56, 60–64 were already covered by later work):
- *  recovery, captureNext, dateReports, shareRecipient, allVaultButtons, searchAccess, receiptBatch. Their entries stay in
+ *  recovery, captureNext, dateReports, shareRecipient, allVaultButtons, searchAccess, receiptBatch; and pilotCodes (replaced by
+ *  email one-time-code sign-in the same day). Their entries stay in
  *  page-pending-content.ts as history but are no longer shown on any page. */
 export const pendingRoles: Record<string, readonly PendingId[]> = {
   chemist: [
@@ -64,8 +65,8 @@ export const pendingPages: Record<string, readonly PendingId[]> = {
   "/directory-admin": ["hospitalInfo", "feedback"],
   "/learn": [ "videoTest"],
   "/shop-poster": ["otp", "contact"],
-  "/welcome": ["otp", "pilotCodes", "pilotRequests"],
-  "/auth": ["otp", "pilotCodes", "pilotRequests"],
+  "/welcome": ["otp", "pilotRequests"],
+  "/auth": ["otp", "pilotRequests"],
   "/reset-password": ["otp"],
   "/stock": ["reader", "stockTest"],
   "/stock/checklist": ["reader", "stockTest"],

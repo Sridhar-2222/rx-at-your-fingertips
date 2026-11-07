@@ -30,10 +30,9 @@ test("sleep overnight testing is a patient-home test without removing existing c
 });
 
 test("pilot-code setup guidance accompanies existing auth and welcome checks", () => {
-  expect(pendingItems.pilotCodes.status).toBe("setup");
-  expect(pendingHow.pilotCodes.who).toEqual(["claude", "owner", "outside"]);
-  expect(pendingForPath("/auth")).toEqual(["otp", "pilotCodes", "pilotRequests"]);
-  expect(pendingForPath("/welcome")).toEqual(["otp", "pilotCodes", "pilotRequests"]);
+  // Pilot codes were replaced by email one-time-code sign-in on 7 Nov 2026; they no longer show as pending.
+  expect(pendingForPath("/auth")).toEqual(["otp", "pilotRequests"]);
+  expect(pendingForPath("/welcome")).toEqual(["otp", "pilotRequests"]);
 });
 
 test("owner code issuance is setup guidance, not automatic request processing", () => {
