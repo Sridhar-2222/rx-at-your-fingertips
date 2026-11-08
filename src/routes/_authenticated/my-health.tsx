@@ -1,3 +1,4 @@
+import { VaultButton } from "@/components/vault-button";
 import { createFileRoute } from "@tanstack/react-router";
 import { PasswordHint } from "@/components/password-hint";
 import { VideoPlayerBox } from "@/components/video-player-box";
@@ -55,6 +56,7 @@ function HealthPage() {
           <>
             <SayIt kind="patient" />
             <ReachGrid kind="patient" />
+            <VaultButton />
             <PatientSearch />
             <VideoPlayerBox />
             <PasswordHint />

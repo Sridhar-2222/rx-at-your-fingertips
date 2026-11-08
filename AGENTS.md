@@ -81,3 +81,4 @@
 - Opening a vertical link keeps the phone in it (localStorage `rxf-app`); `/` then opens that app, the workspace home
   shows only that department's workspaces (`membersForVertical`, never empty), Welcome pre-picks the type.
   Footer "Switch app (all departments)" clears it. Code: `src/lib/verticals.ts`, `src/components/vertical-app.tsx`.
+- Vault button in every app (owner, 8 Nov 2026): VaultButton on every home (vertical app pages, /pharmacy business homes, /my-health) opens public /vault (src/lib/vault-hub.ts), which lists existing private pages only: GST invoice, Profit & GST books (business apps) and My health records (all; patient app shows only this). "Forward Vault on WhatsApp" shares the /vault link (patient text omits GST). No new data or permissions.

@@ -1,3 +1,4 @@
+import { VaultButton } from "@/components/vault-button";
 import { useVertical } from "@/lib/use-vertical";
 import { membersForVertical } from "@/lib/verticals";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
@@ -85,7 +86,8 @@ function PharmacyPage() {
         <WaLinkedNotice userId={user.id} />
         {shownMembers.length === 0 ? (
           acct === "patient" || (!acct && skipped) ? (
-            <section className="space-y-3 rounded-xl border bg-card p-4"><ReachGrid kind="patient" /></section>
+            <section className="space-y-3 rounded-xl border bg-card p-4"><ReachGrid kind="patient" />
+                  <VaultButton /></section>
           ) : (
           <section role="status" className="space-y-3 rounded-xl border-2 border-accent bg-accent/15 p-4">
             <h2 className="text-xl font-bold">{t(welcomeUi.noWorkspace)}</h2>
@@ -108,6 +110,7 @@ function PharmacyPage() {
                 <div className="space-y-5">
                   <SayIt kind="chemist" businessId={m.business_id} />
                   <ReachGrid kind="chemist" />
+                  <VaultButton />
                   <MedicineSearch />
                   <VideoPlayerBox />
                   <PasswordHint />
@@ -117,6 +120,7 @@ function PharmacyPage() {
                 <div className="space-y-5">
                   <SayIt kind={m.businesses?.kind ?? ""} businessId={m.business_id} />
                   <ReachGrid kind={m.businesses?.kind} />
+                  <VaultButton />
                   <VideoPlayerBox />
                   <PasswordHint />
                 </div>
