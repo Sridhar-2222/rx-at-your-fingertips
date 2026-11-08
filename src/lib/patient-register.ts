@@ -309,6 +309,7 @@ export function patientShareText(
     note: string | null;
   },
   lang: "en" | "te",
+  by?: string,
 ): string {
   const L = (x: T) => (lang === "te" ? x.te : x.en);
   const cond = r.conditions.map((id) => {
@@ -317,6 +318,7 @@ export function patientShareText(
   });
   const b = bmi(String(r.height_cm ?? ""), String(r.weight_kg ?? ""));
   return [
+    by?.trim() ? by.trim() : "",
     `${L(prUi.title)}: ${r.name ?? "—"}`,
     [
       r.age != null ? `${L(prUi.age)}: ${r.age}` : "",

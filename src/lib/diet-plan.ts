@@ -260,8 +260,20 @@ export const dietUi = {
   ),
   sendToPatient: p("Send to patient (WhatsApp)", "పేషెంట్‌కి పంపండి (WhatsApp)"),
   chartHeader: p("Diet chart", "ఆహార చార్ట్"),
+  from: p("From", "నుండి"),
   doctorTip: p(
     "Doctors: choose for the patient during the consultation, check Meta AI's plan, correct it, then share it with the patient.",
     "డాక్టర్లు: సంప్రదింపులో పేషెంట్ కోసం ఎంచుకుని, Meta AI ప్లాన్‌ను చూసి, సరిచేసి, పేషెంట్‌కి పంపండి.",
   ),
 };
+
+/** Name of the hospital or doctor that sends a chart (from the register link); plain text, short. */
+export function senderName(v: unknown): string | undefined {
+  if (typeof v !== "string") return undefined;
+  const t = v
+    .replace(/[<>\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 80);
+  return t || undefined;
+}
