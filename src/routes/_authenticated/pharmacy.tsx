@@ -1,4 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { PasswordHint } from "@/components/password-hint";
 import { shareText, shareUi, staffAdded, staffInvite } from "@/lib/share-text";
 import { Share2 } from "lucide-react";
 import { VideoPlayerBox } from "@/components/video-player-box";
@@ -104,6 +105,7 @@ function PharmacyPage() {
                   <ReachGrid kind="chemist" />
                   <MedicineSearch />
                   <VideoPlayerBox />
+                  <PasswordHint />
                 </div>
               ) : (
                 // Owner plan 8 Nov 2026: buttons only; every task is under a button (tests), so no second list.
@@ -111,6 +113,7 @@ function PharmacyPage() {
                   <SayIt kind={m.businesses?.kind ?? ""} businessId={m.business_id} />
                   <ReachGrid kind={m.businesses?.kind} />
                   <VideoPlayerBox />
+                  <PasswordHint />
                 </div>
               )}
               <details className="group rounded-lg border p-3">
