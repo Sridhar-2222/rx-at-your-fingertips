@@ -27,6 +27,7 @@ export type ReachPath =
   | "/my-records"
   | "/gst-books"
   | "/diet-plan"
+  | "/patient-register"
   | "/gst-invoice";
 
 export type ReachIcon =
@@ -150,11 +151,12 @@ const DOCTOR: ReachArea[] = [
         p("Diet plan for a patient", "పేషెంట్‌కి ఆహార ప్రణాళిక"),
         p("Draft with Meta AI, check, then share", "Meta AIతో తయారు చేసి, సరిచూసి, పంపండి"),
       ),
-      soon(
-        p("Patient directory", "పేషెంట్ డైరెక్టరీ"),
+      go(
+        "/patient-register",
+        p("Patient register", "పేషెంట్ రిజిస్టర్"),
         p(
-          "Your consenting patients and their contact",
-          "అనుమతి ఇచ్చిన మీ పేషెంట్లు, వారి సంప్రదింపు",
+          "Save patients by voice or typing; diet charts",
+          "వాయిస్ లేదా టైప్‌తో పేషెంట్ల నమోదు; ఆహార చార్ట్‌లు",
         ),
       ),
       soon(
@@ -285,9 +287,13 @@ const HOSPITAL: ReachArea[] = [
         p("Diet plan for a patient", "పేషెంట్‌కి ఆహార ప్రణాళిక"),
         p("Draft with Meta AI, check, then share", "Meta AIతో తయారు చేసి, సరిచూసి, పంపండి"),
       ),
-      soon(
-        p("Patient registration", "పేషెంట్ నమోదు"),
-        p("Register new patients with consent", "అనుమతితో కొత్త పేషెంట్ల నమోదు"),
+      go(
+        "/patient-register",
+        p("Patient register", "పేషెంట్ రిజిస్టర్"),
+        p(
+          "Save patients by voice or typing; diet charts",
+          "వాయిస్ లేదా టైప్‌తో పేషెంట్ల నమోదు; ఆహార చార్ట్‌లు",
+        ),
       ),
       soon(
         p("Appointments", "అపాయింట్‌మెంట్లు"),
@@ -618,6 +624,14 @@ const CHEMIST: ReachArea[] = [
     title: p("Patients", "పేషెంట్లు"),
     intro: p("Serve and remind your patients.", "మీ పేషెంట్లకు సేవ చేయండి, గుర్తు చేయండి."),
     items: [
+      go(
+        "/patient-register",
+        p("Patient register", "పేషెంట్ రిజిస్టర్"),
+        p(
+          "Save patients by voice or typing; diet charts",
+          "వాయిస్ లేదా టైప్‌తో పేషెంట్ల నమోదు; ఆహార చార్ట్‌లు",
+        ),
+      ),
       go(
         "/rx-reading",
         p("Read prescription", "ప్రిస్క్రిప్షన్ చదవండి"),
