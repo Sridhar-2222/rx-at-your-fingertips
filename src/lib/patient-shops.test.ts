@@ -111,3 +111,18 @@ test("QR code renders as SVG", () => {
   expect(svg.startsWith("<svg")).toBe(true);
   expect(svg).toContain("<path");
 });
+
+import { preorderItems } from "./patient-shops";
+test("a request can be just a prescription; empty rows are skipped", () => {
+  const blank = { name: "", qty: "1" };
+  expect(preorderItems([blank], "", true, "As per prescription")).toEqual({
+    items: [{ name: "As per prescription", qty: 1 }],
+  });
+  expect(preorderItems([blank], "", false, "x")).toEqual({ error: "bad_items" });
+  expect(preorderItems([{ name: "Dolo 650", qty: "2" }, blank], "", false, "x")).toEqual({
+    items: [{ name: "Dolo 650", qty: 2 }],
+  });
+  expect(preorderItems([{ name: "Dolo 650", qty: "0" }], "", true, "x")).toEqual({
+    error: "bad_items",
+  });
+});

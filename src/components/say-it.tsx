@@ -6,7 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/lib/i18n";
 import { compressImage, DOCUMENT } from "@/lib/image-compress";
 import { normalizeUpload, normalizeUploadsAsync } from "@/lib/document-upload";
-import { automaticTitle, uploadVault, vaultIdentity } from "@/lib/patient-vault";
+import { savePrescriptionAndShare } from "@/lib/rx-share";
 import { mUi, vaultFileOk } from "@/lib/modules";
 import { daysLabel, SHARE_DAYS, type ShareDays } from "@/lib/vault-share";
 import {
@@ -215,59 +215,7 @@ export function SayIt({ kind }: { kind: string }) {
     setBusy(true);
     setMsg(null);
     try {
-      const { data: auth } = await supabase.auth.getUser();
-      const user = auth.user?.id;
-      if (!user) throw new Error("signed_out");
-      const now = Date.now();
-      await uploadVault(
-        {
-          user,
-          file: photo,
-          consent: true,
-          kind: "prescription",
-          title: automaticTitle(t(mUi.prescription), now),
-          date: "",
-          now,
-        },
-        {
-          active: () => true,
-          authorize: async () => (await supabase.auth.getUser()).data.user?.id ?? null,
-          prepare: (f) => compressImage(f, DOCUMENT),
-          find: async (id) => {
-            const { data, error } = await supabase
-              .from("patient_records")
-              .select("id,title,kind,record_date,file_path,created_at")
-              .eq("user_id", user)
-              .eq("id", id)
-              .maybeSingle();
-            if (error) throw error;
-            return data;
-          },
-          upload: async (path, small) => {
-            const { error } = await supabase.storage
-              .from("patient-vault")
-              .upload(path, small, { contentType: small.type, upsert: false });
-            if (error && !/already exists|duplicate/i.test(error.message)) throw error;
-          },
-          insert: async (row) => {
-            const { error } = await supabase.from("patient_records").insert(row);
-            if (error) throw error;
-          },
-          remove: async (path) => {
-            await supabase.storage.from("patient-vault").remove([path]);
-          },
-          stage: () => {},
-        },
-      );
-      // Same id the upload used (content-derived), so a repeat send shares the existing record.
-      const record = await vaultIdentity(user, await normalizeUpload(photo).arrayBuffer());
-      const { error } = await supabase.rpc("share_record", {
-        p_record: record,
-        p_business: shop.business_id,
-        p_days: days,
-        p_consent: true,
-      });
-      if (error) throw error;
+      await savePrescriptionAndShare(photo, shop.business_id, days, t(mUi.prescription));
       const ok = fill(t(u.rxSent), { shop: shop.shop_name });
       setDone(ok);
       speak(ok, lang);

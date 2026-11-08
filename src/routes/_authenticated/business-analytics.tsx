@@ -134,7 +134,6 @@ function Analytics() {
           {t(baUi.chooseFile)}
           <input
             type="file"
-            accept=".csv,.xlsx,text/csv"
             onChange={(e) => void onFile(e.target.files?.[0])}
             className="mt-1 block w-full min-w-0 text-sm"
           />

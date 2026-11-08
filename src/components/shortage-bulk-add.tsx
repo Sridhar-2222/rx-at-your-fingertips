@@ -128,7 +128,6 @@ export function ShortageBulkAdd({ biz }: { biz: string }) {
             <FileUp aria-hidden size={18} /> {t(u.file)}
             <input
               type="file"
-              accept=".xlsx,.csv,.txt,text/csv,text/plain,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
               className="sr-only"
               aria-label={t(u.file)}
               onChange={(e) => {

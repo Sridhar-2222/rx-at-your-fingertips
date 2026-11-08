@@ -30,7 +30,8 @@ test("every account column has a detail page with an upload-bill control", () =>
   for (const c of ACCOUNT_COLUMNS) expect(BIZ_ITEMS.find((i) => i.id === c)?.example?.en.startsWith("e.g.")).toBe(true);
   expect(detail).toContain("only={item.screen.column}");
   expect(accounts).toContain("data-upload-bill");
-  expect(accounts).toContain('capture="environment"');
+  // Camera, Gallery and Any file come from the shared UploadChoices (owner, 8 Nov 2026).
+  expect(accounts).toContain("<UploadChoices");
   expect(accounts).toContain("Upload bill (photo / PDF)");
 });
 
