@@ -3,7 +3,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { CommandRunner, useTeamCommands } from "@/components/team-commands";
 import { matchCommand, tcUi, type TeamCommand } from "@/lib/team-commands";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Camera, FolderOpen, MapPin, Mic, Phone, Search, Send, X } from "lucide-react";
+import { Camera, FolderOpen, ImagePlus, MapPin, Mic, Phone, Search, Send, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/lib/i18n";
 import { compressImage, DOCUMENT } from "@/lib/image-compress";
@@ -89,6 +89,8 @@ export function SayIt({ kind, businessId }: { kind: string; businessId?: string 
   const rec = useRef<Recognition | null>(null);
   const camera = useRef<HTMLInputElement>(null);
   const fromPhone = useRef<HTMLInputElement>(null);
+  // Gallery = accept image/*: phones then open the photo gallery, where WhatsApp photos are (owner, 8 Nov 2026).
+  const gallery = useRef<HTMLInputElement>(null);
 
   const shops = useQuery({
     queryKey: ["patient-shops"],
@@ -308,7 +310,7 @@ export function SayIt({ kind, businessId }: { kind: string; businessId?: string 
       <p className="text-sm text-muted-foreground">
         {t(patient ? u.hintPatient : kind === "visitor" ? u.hintVisitor : u.hintBusiness)}
       </p>
-      <div className={`grid gap-2 ${patient ? "grid-cols-2" : "grid-cols-1"}`}>
+      <div className={`grid gap-2 ${patient ? "grid-cols-3" : "grid-cols-1"}`}>
         <button
           type="button"
           onClick={listen}
@@ -329,6 +331,13 @@ export function SayIt({ kind, businessId }: { kind: string; businessId?: string 
             </button>
             <button
               type="button"
+              onClick={() => gallery.current?.click()}
+              className={`${btn} min-h-14 border-2 border-primary text-primary`}
+            >
+              <ImagePlus aria-hidden className="h-6 w-6" /> {t(u.gallery)}
+            </button>
+            <button
+              type="button"
               onClick={() => fromPhone.current?.click()}
               className={`${btn} min-h-14 border-2 border-primary text-primary`}
             >
@@ -345,6 +354,19 @@ export function SayIt({ kind, businessId }: { kind: string; businessId?: string 
           capture="environment"
           className="sr-only"
           aria-label={t(u.photo)}
+          onChange={(e) => {
+            void pickPhoto(e.target.files?.[0]);
+            e.target.value = "";
+          }}
+        />
+      )}
+      {patient && (
+        <input
+          ref={gallery}
+          type="file"
+          accept="image/*"
+          className="sr-only"
+          aria-label={t(u.gallery)}
           onChange={(e) => {
             void pickPhoto(e.target.files?.[0]);
             e.target.value = "";
@@ -509,13 +531,20 @@ export function SayIt({ kind, businessId }: { kind: string; businessId?: string 
               ) : (
                 <div className="space-y-2">
                   <p className="font-semibold">{t(u.needPhoto)}</p>
-                  <div className="grid grid-cols-2 gap-2">
+                  <div className="grid grid-cols-3 gap-2">
                     <button
                       type="button"
                       onClick={() => camera.current?.click()}
                       className={`${btn} border-2 border-primary text-primary`}
                     >
                       <Camera aria-hidden className="h-5 w-5" /> {t(u.camera)}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => gallery.current?.click()}
+                      className={`${btn} border-2 border-primary text-primary`}
+                    >
+                      <ImagePlus aria-hidden className="h-5 w-5" /> {t(u.gallery)}
                     </button>
                     <button
                       type="button"
