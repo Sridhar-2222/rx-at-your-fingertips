@@ -337,7 +337,9 @@ export function SayIt({ kind }: { kind: string }) {
       aria-label={t(u.title)}
     >
       <h2 className="text-xl font-bold text-primary">{t(u.title)}</h2>
-      <p className="text-sm text-muted-foreground">{t(patient ? u.hintPatient : u.hintBusiness)}</p>
+      <p className="text-sm text-muted-foreground">
+        {t(patient ? u.hintPatient : kind === "visitor" ? u.hintVisitor : u.hintBusiness)}
+      </p>
       <div className={`grid gap-2 ${patient ? "grid-cols-2" : "grid-cols-1"}`}>
         <button
           type="button"

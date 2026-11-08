@@ -513,6 +513,10 @@ export const sayUi = {
     'Tap the mic and say what you need: "Send my prescription to Sai Medicals", "Order Dolo 650 2 strips", "Lab near me".',
     'మైక్ నొక్కి మీకు కావాల్సింది చెప్పండి: "నా ప్రిస్క్రిప్షన్ సాయి మెడికల్స్‌కి పంపు", "Dolo 650 2 ఆర్డర్", "దగ్గరలో ల్యాబ్".',
   ),
+  hintVisitor: p(
+    'Tap the mic and ask: "Apollo hospital address", "Dolo 650 uses", "Lab near me".',
+    'మైక్ నొక్కి అడగండి: "అపోలో ఆసుపత్రి చిరునామా", "Dolo 650 ఉపయోగాలు", "దగ్గరలో ల్యాబ్".',
+  ),
   hintBusiness: p(
     'Tap the mic and say the job: "GST invoice", "Shortage list", "Stock". The right page opens.',
     'మైక్ నొక్కి పని చెప్పండి: "GST ఇన్వాయిస్", "కొరత జాబితా", "స్టాక్". సరైన పేజీ తెరుచుకుంటుంది.',
