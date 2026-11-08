@@ -1,4 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { VideoPlayerBox } from "@/components/video-player-box";
 import { SayIt } from "@/components/say-it";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState, type FormEvent } from "react";
@@ -100,12 +101,14 @@ function PharmacyPage() {
                   <SayIt kind="chemist" />
                   <ReachGrid kind="chemist" />
                   <MedicineSearch />
+                  <VideoPlayerBox />
                 </div>
               ) : (
                 // Owner plan 8 Nov 2026: buttons only; every task is under a button (tests), so no second list.
                 <div className="space-y-5">
                   <SayIt kind={m.businesses?.kind ?? ""} />
                   <ReachGrid kind={m.businesses?.kind} />
+                  <VideoPlayerBox />
                 </div>
               )}
               <details className="group rounded-lg border p-3">
