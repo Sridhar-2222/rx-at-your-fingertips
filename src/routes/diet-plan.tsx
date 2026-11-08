@@ -11,6 +11,11 @@ export const Route = createFileRoute("/diet-plan")({
   validateSearch: (s: Record<string, unknown>) => ({
     c: typeof s["c"] === "string" ? s["c"] : undefined,
     a: typeof s["a"] === "string" ? s["a"] : undefined,
+    // From the patient register: food habit, sex, weight, height (no name or phone).
+    f: typeof s["f"] === "string" ? s["f"] : undefined,
+    s: typeof s["s"] === "string" ? s["s"] : undefined,
+    w: typeof s["w"] === "string" ? s["w"] : undefined,
+    h: typeof s["h"] === "string" ? s["h"] : undefined,
   }),
   head: () => ({
     meta: [
@@ -31,11 +36,11 @@ const btn =
 
 function DietPlanPage() {
   const { t, lang } = useLang();
-  const { c, a } = Route.useSearch();
+  const { c, a, f, s: sex, w, h } = Route.useSearch();
   const [condition, setCondition] = useState(c && CONDITIONS.some((x) => x.id === c) ? c : "");
   // From the patient register: condition (c) and age group (a) only — never the patient's name or phone.
   const [age, setAge] = useState(a && AGE_GROUPS.some((x) => x.id === a) ? a : "adult");
-  const [food, setFood] = useState("veg");
+  const [food, setFood] = useState(f && FOOD_TYPES.some((x) => x.id === f) ? f : "veg");
   const [answerLang, setAnswerLang] = useState<"te" | "en">(lang === "te" ? "te" : "en");
   const [msg, setMsg] = useState<{ en: string; te: string } | null>(null);
   const [answer, setAnswer] = useState("");
@@ -43,7 +48,15 @@ function DietPlanPage() {
     if (c && CONDITIONS.some((x) => x.id === c)) setCondition(c);
   }, [c]);
 
-  const question = dietPrompt({ condition, age, food, lang: answerLang });
+  const question = dietPrompt({
+    condition,
+    age,
+    food,
+    lang: answerLang,
+    sex,
+    weightKg: w,
+    heightCm: h,
+  });
   const cond = CONDITIONS.find((x) => x.id === condition);
 
   async function copy() {
@@ -82,6 +95,12 @@ function DietPlanPage() {
           <Utensils aria-hidden className="h-7 w-7" /> {t(u.title)}
         </h1>
         <p>{t(u.intro)}</p>
+        {(sex || w || h) && (
+          <p className="rounded-lg bg-secondary p-2 text-sm">
+            {t(u.fromRecord)}{" "}
+            {[sex, w ? `${w} kg` : "", h ? `${h} cm` : ""].filter(Boolean).join(" · ")}
+          </p>
+        )}
 
         <fieldset className="space-y-2">
           <legend className="font-bold">{t(u.condition)}</legend>

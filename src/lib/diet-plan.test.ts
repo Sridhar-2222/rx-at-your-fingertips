@@ -5,8 +5,12 @@ describe("diet plan question for Meta AI", () => {
   test("built only from the choices, with the safety line and language", () => {
     const q = dietPrompt({ condition: "diabetes", age: "senior", food: "veg", lang: "te" })!;
     expect(q).toContain(
-      "vegetarian diet plan for an older adult aged 60 or more with Type 2 diabetes",
+      "precise 7-day South Indian (Telugu home food) vegetarian diet plan for an older adult aged 60 or more with Type 2 diabetes.",
     );
+    expect(q).toContain("Day 1 to Day 7");
+    expect(q).toContain("exact quantity in grams or ml AND a household measure");
+    expect(q).toContain("daily calorie and protein target");
+    expect(q).toContain("weekly grocery list");
     expect(q).toContain("Follow your doctor's advice");
     expect(q).toContain("Reply in Telugu");
     expect(q).toContain("Do not mention medicine doses");
@@ -36,4 +40,19 @@ describe("spotting a diet question in Say it", () => {
     expect(conditionIn("food for bp")).toBe("bp");
     expect(conditionIn("healthy food")).toBeNull();
   });
+});
+
+test("from the patient record: sex, weight, height and BMI, never a name", () => {
+  const q = dietPrompt({
+    condition: "bp",
+    age: "adult",
+    food: "nonveg",
+    lang: "en",
+    sex: "male",
+    weightKg: "70",
+    heightCm: "165",
+  })!;
+  expect(q).toContain(
+    "non-vegetarian diet plan for an adult man with high blood pressure (hypertension) (weight 70 kg, height 165 cm, BMI 25.7).",
+  );
 });

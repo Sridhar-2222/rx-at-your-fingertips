@@ -132,7 +132,15 @@ export const FOOD_TYPES: { id: string; label: T; ask: string }[] = [
   { id: "nonveg", label: p("Non-veg", "మాంసాహారం"), ask: "non-vegetarian" },
 ];
 
-export type DietChoice = { condition: string; age: string; food: string; lang: "te" | "en" };
+export type DietChoice = {
+  condition: string;
+  age: string;
+  food: string;
+  lang: "te" | "en";
+  sex?: string | undefined;
+  weightKg?: string | undefined;
+  heightCm?: string | undefined;
+};
 
 /** The fixed question for Meta AI. Only the choices go in: never a name, phone, record or other personal detail. */
 export function dietPrompt(c: DietChoice): string | null {
@@ -141,10 +149,24 @@ export function dietPrompt(c: DietChoice): string | null {
   const food = FOOD_TYPES.find((x) => x.id === c.food);
   if (!cond || !age || !food) return null;
   const language = c.lang === "te" ? "Telugu (simple words)" : "simple English";
+  // Body details only when known (from the patient register): never a name, phone or record.
+  const sex = c.sex === "female" ? " woman" : c.sex === "male" ? " man" : "";
+  const h = Number(c.heightCm),
+    w = Number(c.weightKg);
+  const body = [
+    w > 0 ? `weight ${w} kg` : "",
+    h > 0 ? `height ${h} cm` : "",
+    w > 0 && h > 0 ? `BMI ${Math.round((w / (h / 100) ** 2) * 10) / 10}` : "",
+  ]
+    .filter(Boolean)
+    .join(", ");
   return [
-    `Give a simple one-day South Indian (Telugu home food) ${food.ask} diet plan for ${age.ask} with ${cond.ask}.`,
-    "Use common local foods and household measures (cups, rotis, idlis).",
-    "Format: Early morning, Breakfast, Mid-morning, Lunch, Evening snack, Dinner; then Foods to avoid; then 3 tips.",
+    `Make a precise 7-day South Indian (Telugu home food) ${food.ask} diet plan for ${age.ask}${sex} with ${cond.ask}${body ? ` (${body})` : ""}.`,
+    "At the top, state the daily calorie and protein target you chose for this person.",
+    "For each day, Day 1 to Day 7, list: Early morning, Breakfast, Mid-morning, Lunch, Evening snack, Dinner, Bedtime.",
+    "Give every item an exact quantity in grams or ml AND a household measure, e.g. 2 idlis (about 120 g), 1 cup dal (150 ml), 1 medium roti (40 g).",
+    "Use foods easily available in Telangana and Andhra Pradesh; do not repeat the same main dish on two days in a row.",
+    "After the 7 days add: foods to avoid, water per day, a weekly grocery list with amounts, and 3 tips.",
     "General guidance only. Do not mention medicine doses. End with: Follow your doctor's advice; check with your doctor before changing your diet.",
     `Reply in ${language}.`,
   ].join("\n");
@@ -197,12 +219,13 @@ export function isDietQuestion(text: string): boolean {
 export const dietUi = {
   title: p("Diet plan", "ఆహార ప్రణాళిక"),
   intro: p(
-    "Choose a few things and send the question to your Meta AI app. It writes a simple day plan with local food.",
-    "కొన్ని ఎంచుకుని ప్రశ్నను మీ Meta AI యాప్‌కి పంపండి. అది స్థానిక ఆహారంతో ఒక రోజు ప్లాన్ రాస్తుంది.",
+    "Choose a few things and send the question to your Meta AI app. It writes a 7-day plan with local food and exact quantities.",
+    "కొన్ని ఎంచుకుని ప్రశ్నను మీ Meta AI యాప్‌కి పంపండి. అది స్థానిక ఆహారంతో, ఖచ్చితమైన పరిమాణాలతో 7 రోజుల ప్లాన్ రాస్తుంది.",
   ),
   condition: p("Health condition", "ఆరోగ్య సమస్య"),
   age: p("Age group", "వయస్సు"),
   food: p("Food habit", "ఆహార అలవాటు"),
+  fromRecord: p("From the patient record:", "పేషెంట్ రికార్డు నుండి:"),
   language: p("Answer language", "జవాబు భాష"),
   send: p("Send to Meta AI", "Meta AI కి పంపండి"),
   copy: p("Copy question", "ప్రశ్న కాపీ చేయండి"),
