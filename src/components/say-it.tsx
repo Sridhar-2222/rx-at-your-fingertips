@@ -13,7 +13,10 @@ import {
   chatGptUrl,
   fill,
   googleUrl,
+  justdialUrl,
   mapsUrl,
+  saveTown,
+  savedTown,
   PLACE_NAME,
   sayUi as u,
   understand,
@@ -74,6 +77,10 @@ export function SayIt({ kind }: { kind: string }) {
   const [photo, setPhoto] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState<string | null>(null);
+  const [town, setTown] = useState("");
+  useEffect(() => {
+    setTown(savedTown());
+  }, []);
   const rec = useRef<Recognition | null>(null);
   const camera = useRef<HTMLInputElement>(null);
 
@@ -392,6 +399,14 @@ export function SayIt({ kind }: { kind: string }) {
               >
                 <MapPin aria-hidden className="h-5 w-5" /> {t(u.openMap)}
               </a>
+              <a
+                href={justdialUrl(PLACE_NAME[plan.place].en, town)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`${btn} w-full border-2 border-primary text-primary`}
+              >
+                {t(u.justdial)} · {town}
+              </a>
             </>
           )}
           {plan.t === "open" && (
@@ -416,6 +431,14 @@ export function SayIt({ kind }: { kind: string }) {
                   className={`${btn} border-2 border-primary text-primary`}
                 >
                   {t(u.chatgpt)}
+                </a>
+                <a
+                  href={justdialUrl(plan.text, town)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`${btn} col-span-2 border-2 border-primary text-primary`}
+                >
+                  {t(u.justdial)} · {town}
                 </a>
               </div>
             </>
@@ -509,6 +532,20 @@ export function SayIt({ kind }: { kind: string }) {
             </>
           )}
         </div>
+      )}
+      {plan && (plan.t === "near" || plan.t === "ask") && (
+        <label className="block text-sm font-semibold">
+          {t(u.town)}
+          <input
+            value={town}
+            onChange={(e) => {
+              setTown(e.target.value);
+              saveTown(e.target.value);
+            }}
+            maxLength={40}
+            className="mt-1 min-h-11 w-full min-w-0 rounded-lg border-2 border-input bg-background px-3"
+          />
+        </label>
       )}
       {done && (
         <p role="status" className="rounded-lg bg-secondary p-3 font-semibold">

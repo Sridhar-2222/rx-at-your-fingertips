@@ -78,3 +78,14 @@ describe("helpers", () => {
     expect(matchShop("sai", SHOPS)).toEqual(SHOPS[0]!);
   });
 });
+
+import { justdialUrl } from "./say-it";
+test("Justdial links use the town and the search words", () => {
+  expect(justdialUrl("hospitals", "Karimnagar")).toBe(
+    "https://www.justdial.com/Karimnagar/Hospitals",
+  );
+  expect(justdialUrl("blood bank", "warangal")).toBe(
+    "https://www.justdial.com/Warangal/Blood-Bank",
+  );
+  expect(justdialUrl("", "")).toBe("https://www.justdial.com/Karimnagar");
+});
