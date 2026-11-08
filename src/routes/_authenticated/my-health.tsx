@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { VideoPlayerBox } from "@/components/video-player-box";
 import { SayIt } from "@/components/say-it";
 import { SiteShell } from "@/components/site-shell";
 import { useLang } from "@/lib/i18n";
@@ -54,6 +55,7 @@ function HealthPage() {
             <SayIt kind="patient" />
             <ReachGrid kind="patient" />
             <PatientSearch />
+            <VideoPlayerBox />
           </>
         ) : (
           <HealthSpace />

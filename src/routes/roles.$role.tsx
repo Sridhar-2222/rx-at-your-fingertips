@@ -1,4 +1,5 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { VideoPlayerBox } from "@/components/video-player-box";
 import { ArrowLeft, LogIn } from "lucide-react";
 import { ReachGrid } from "@/components/reach-grid";
 import { authUi } from "@/lib/auth-content";
@@ -43,6 +44,7 @@ function RolePage() {
         </Link>
         <h1 className="text-3xl font-bold text-primary">{t(r.name)}</h1>
         <ReachGrid kind={role === "doctor" ? "clinic" : role} />
+        <VideoPlayerBox />
         <Link
           to="/auth"
           className="flex min-h-14 items-center justify-center gap-2 rounded-xl bg-primary text-lg font-bold text-primary-foreground"
