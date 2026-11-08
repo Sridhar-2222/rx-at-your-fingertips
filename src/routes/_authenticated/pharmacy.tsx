@@ -1,3 +1,5 @@
+import { useVertical } from "@/lib/use-vertical";
+import { membersForVertical } from "@/lib/verticals";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { PasswordHint } from "@/components/password-hint";
 import { shareText, shareUi, staffAdded, staffInvite } from "@/lib/share-text";
@@ -58,6 +60,7 @@ function PharmacyPage() {
   const navigate = useNavigate();
   const q = useQuery({ queryKey: ["mine"], queryFn: loadMine });
   const owner = usePlatformOwner();
+  const app = useVertical();
   const skipped = welcomeSkipped(q.data?.user.id);
   const patientHome = !!q.data && usesPatientHome(q.data.profile?.account_type, q.data.members.length, skipped);
   const needsWelcome = !!q.data && askWelcome({ accountType: q.data.profile?.account_type, memberships: q.data.members.length, skipped });
@@ -67,7 +70,9 @@ function PharmacyPage() {
   if (q.error || !q.data) return <SiteShell><LoadFailed className="p-8" onRetry={() => q.refetch()} /></SiteShell>;
   const { user, profile, members } = q.data;
   const acct = profile?.account_type as AccountType | null | undefined;
-  const shownMembers = owner.isOwner && moduleKind(acct) ? members.filter((m) => m.businesses?.kind === moduleKind(acct)) : members;
+  const ownerMembers = owner.isOwner && moduleKind(acct) ? members.filter((m) => m.businesses?.kind === moduleKind(acct)) : members;
+  // In a separate app (e.g. Rx Chemist) only that department's workspaces show.
+  const shownMembers = membersForVertical(ownerMembers, app);
 
   return (
     <SiteShell>

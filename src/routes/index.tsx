@@ -9,6 +9,7 @@ import { useLang } from "@/lib/i18n";
 import { demoUi } from "@/lib/demo-content";
 import { invitedRole, parseInvitation } from "@/lib/pilot-sharing";
 import { authUi } from "@/lib/auth-content";
+import { savedVertical } from "@/lib/verticals";
 
 export const Route = createFileRoute("/")({
   validateSearch: (search: Record<string, unknown>) => parseInvitation(search),
@@ -50,6 +51,12 @@ function Index() {
   const invitation = Route.useSearch();
   useEffect(() => {
     let live = true;
+    // A phone kept in one separate app (e.g. /chemist) opens that app, not the all-in-one page.
+    const app = savedVertical();
+    if (app && !invitation.role) {
+      void navigate({ to: `/${app}`, replace: true });
+      return;
+    }
     void supabase.auth.getSession().then(({ data }) => {
       if (live && data.session && !invitation.role)
         void navigate({ to: "/pharmacy", replace: true });

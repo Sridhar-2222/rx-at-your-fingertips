@@ -25,16 +25,19 @@ import { usePlatformOwner } from "@/hooks/use-platform-owner";
 import { OwnerModuleSwitch } from "@/components/owner-module-switch";
 import { ReadingPill } from "@/components/reading-pill";
 import { stopReading } from "@/lib/label-reader";
+import { useVertical } from "@/lib/use-vertical";
+import { saveVertical, verticalName, verticalUi } from "@/lib/verticals";
 
 export function SiteShell({ children }: { children: ReactNode }) {
   const { t, toggle, lang } = useLang();
+  const app = useVertical();
   return (
     <div lang={lang} className="flex min-h-screen flex-col bg-background text-foreground">
       <header className="sticky top-0 z-20 bg-primary text-primary-foreground">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-2 px-4 py-3 sm:gap-3">
           <Link to="/" className="flex min-h-11 min-w-0 items-center gap-2 font-display text-lg font-bold leading-tight sm:text-xl">
             <span aria-hidden className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-accent text-accent-foreground">Rx</span>
-            Rx Fingertip
+            {app ? t(verticalName[app]) : "Rx Fingertip"}
           </Link>
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <AccountButton />
@@ -61,6 +64,15 @@ export function SiteShell({ children }: { children: ReactNode }) {
       </OwnerOnly>
       <footer className="bg-primary text-primary-foreground">
         <div className="mx-auto max-w-5xl px-4 py-6">
+          {app && (
+            <button
+              type="button"
+              onClick={() => { saveVertical(null); window.location.assign("/"); }}
+              className="mb-2 inline-flex min-h-11 items-center rounded-md px-3 font-semibold underline"
+            >
+              {t(verticalUi.switchApp)}
+            </button>
+          )}
           <details className="group">
             <summary className="min-h-11 cursor-pointer font-semibold">{t(ui.moreLinks)}</summary>
             <nav className="flex flex-wrap gap-2 pt-2">
@@ -77,6 +89,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
               ["/directory", mUi.dirTitle],
               ["/dashboards", dashUi.navDash],
               ["/stock", stockUi.navStock],
+              ["/apps", verticalUi.appsTitle],
               ["/about", ui.navAbout],
               ["/contact", ui.navContact],
               ["/privacy", ui.navPrivacy],
