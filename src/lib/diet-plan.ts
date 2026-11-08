@@ -231,6 +231,12 @@ export const dietUi = {
     "Only the condition, age group and food habit go to Meta AI, from your own Meta AI app. No name or record is sent.",
     "సమస్య, వయస్సు, ఆహార అలవాటు మాత్రమే మీ స్వంత Meta AI యాప్ నుండి Metaకు వెళ్తాయి. పేరు లేదా రికార్డు పంపబడదు.",
   ),
+  answerLabel: p(
+    "Meta AI's answer (paste here to send it on)",
+    "Meta AI జవాబు (ముందుకు పంపడానికి ఇక్కడ పేస్ట్ చేయండి)",
+  ),
+  sendToPatient: p("Send to patient (WhatsApp)", "పేషెంట్‌కి పంపండి (WhatsApp)"),
+  chartHeader: p("Diet chart", "ఆహార చార్ట్"),
   doctorTip: p(
     "Doctors: choose for the patient during the consultation, check Meta AI's plan, correct it, then share it with the patient.",
     "డాక్టర్లు: సంప్రదింపులో పేషెంట్ కోసం ఎంచుకుని, Meta AI ప్లాన్‌ను చూసి, సరిచేసి, పేషెంట్‌కి పంపండి.",

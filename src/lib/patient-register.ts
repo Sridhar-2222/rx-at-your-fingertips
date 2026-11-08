@@ -252,3 +252,46 @@ export const prUi = {
     weight: p("Weight should be 1–400 kg.", "బరువు 1–400 కిలోలు ఉండాలి."),
   } satisfies Record<RowProblem, T>,
 };
+
+/** Text for sharing one patient's register entry with a colleague or the patient (staff choose the contact). */
+export function patientShareText(
+  r: {
+    name: string | null;
+    age: number | null;
+    sex: Sex | null;
+    phone: string | null;
+    conditions: string[];
+    height_cm: number | null;
+    weight_kg: number | null;
+    note: string | null;
+  },
+  lang: "en" | "te",
+): string {
+  const L = (x: T) => (lang === "te" ? x.te : x.en);
+  const cond = r.conditions.map((id) => {
+    const c = CONDITIONS.find((x) => x.id === id);
+    return c ? L(c.label) : id;
+  });
+  const b = bmi(String(r.height_cm ?? ""), String(r.weight_kg ?? ""));
+  return [
+    `${L(prUi.title)}: ${r.name ?? "—"}`,
+    [
+      r.age != null ? `${L(prUi.age)}: ${r.age}` : "",
+      r.sex ? `${L(prUi.sex)}: ${L(prUi[r.sex])}` : "",
+      r.phone ? `${L(prUi.phone)}: ${r.phone}` : "",
+    ]
+      .filter(Boolean)
+      .join(" · "),
+    cond.length ? `${L(prUi.conditions)}: ${cond.join(", ")}` : "",
+    [
+      r.height_cm ? `${r.height_cm} cm` : "",
+      r.weight_kg ? `${r.weight_kg} kg` : "",
+      b !== null ? `BMI ${b}` : "",
+    ]
+      .filter(Boolean)
+      .join(" · "),
+    r.note ? `${L(prUi.note)}: ${r.note}` : "",
+  ]
+    .filter(Boolean)
+    .join("\n");
+}

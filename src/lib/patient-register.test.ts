@@ -83,3 +83,26 @@ describe("saving rules", () => {
     ]);
   });
 });
+
+import { patientShareText } from "./patient-register";
+import { staffAdded, staffInvite } from "./share-text";
+test("share texts carry what staff need and nothing else", () => {
+  const txt = patientShareText(
+    {
+      name: "Ravi",
+      age: 55,
+      sex: "male",
+      phone: null,
+      conditions: ["diabetes", "bp"],
+      height_cm: 165,
+      weight_kg: 70,
+      note: null,
+    },
+    "en",
+  );
+  expect(txt).toBe(
+    "Patient register: Ravi\nAge (years): 55 · Sex: Male\nHealth conditions: Diabetes (sugar), High BP\n165 cm · 70 kg · BMI 25.7",
+  );
+  expect(staffInvite("Shop 33", "en")).toContain("https://rx-fingertip.lovable.app/auth");
+  expect(staffAdded("Shop 33", "a@b.in", "en")).toContain("sign in with a@b.in");
+});

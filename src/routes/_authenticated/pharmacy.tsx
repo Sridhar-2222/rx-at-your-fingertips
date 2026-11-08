@@ -1,4 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { shareText, shareUi, staffAdded, staffInvite } from "@/lib/share-text";
+import { Share2 } from "lucide-react";
 import { VideoPlayerBox } from "@/components/video-player-box";
 import { SayIt } from "@/components/say-it";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -117,7 +119,7 @@ function PharmacyPage() {
                   <ChevronDown aria-hidden className="h-5 w-5 shrink-0 transition-transform group-open:rotate-180" />
                 </summary>
                 <div className="pt-2">
-                  <StaffList businessId={m.business_id} myRole={m.role} myId={user.id} />
+                  <StaffList businessId={m.business_id} myRole={m.role} myId={user.id} shopName={m.businesses?.legal_name ?? ""} />
                 </div>
               </details>
             </section>
@@ -171,8 +173,9 @@ function ProfileCard({ userId, initialName, initialPhone, email }: { userId: str
   );
 }
 
-function StaffList({ businessId, myRole, myId }: { businessId: string; myRole: string; myId: string }) {
-  const { t } = useLang();
+function StaffList({ businessId, myRole, myId, shopName }: { businessId: string; myRole: string; myId: string; shopName: string }) {
+  const { t, lang } = useLang();
+  const [added, setAdded] = useState<string | null>(null);
   const qc = useQueryClient();
   const isManager = myRole === "owner" || myRole === "admin";
   const staff = useQuery({
@@ -191,7 +194,7 @@ function StaffList({ businessId, myRole, myId }: { businessId: string; myRole: s
       const { error } = await fn();
       if (error) throw new Error(error.message);
     },
-    onSuccess: () => { setErr(null); setEmail(""); qc.invalidateQueries({ queryKey: ["staff", businessId] }); },
+    onSuccess: () => { setErr(null); setAdded(email.trim() || null); setEmail(""); qc.invalidateQueries({ queryKey: ["staff", businessId] }); },
     onError: (e: Error) => setErr(errorKey(e.message)),
   });
 
@@ -237,6 +240,15 @@ function StaffList({ businessId, myRole, myId }: { businessId: string; myRole: s
             )}
             <button disabled={run.isPending} className="min-h-12 flex-1 rounded-lg bg-primary px-4 font-bold text-primary-foreground">{t(authUi.add)}</button>
           </div>
+          {/* Share (owner, 8 Nov 2026): invite before they have an account; after adding, send the sign-in steps. */}
+          <button type="button" onClick={() => void shareText(staffInvite(shopName, lang === "te" ? "te" : "en"))} className="flex min-h-12 w-full items-center justify-center gap-2 rounded-lg border-2 border-primary font-bold text-primary">
+            <Share2 aria-hidden className="h-5 w-5" /> {t(shareUi.inviteStaff)}
+          </button>
+          {added && (
+            <button type="button" onClick={() => void shareText(staffAdded(shopName, added, lang === "te" ? "te" : "en"))} className="flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-accent font-bold text-accent-foreground">
+              <Share2 aria-hidden className="h-5 w-5" /> {t(shareUi.sendSignIn)} · {added}
+            </button>
+          )}
         </form>
       )}
       {err && <p role="alert" className="text-sm font-semibold text-destructive">{t(errorText[err])}</p>}
