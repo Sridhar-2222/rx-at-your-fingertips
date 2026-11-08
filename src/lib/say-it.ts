@@ -531,7 +531,8 @@ export const sayUi = {
   go: p("Go", "వెళ్ళు"),
   photo: p("Prescription photo", "ప్రిస్క్రిప్షన్ ఫోటో"),
   camera: p("Camera", "కెమెరా"),
-  fromPhone: p("From phone / WhatsApp", "ఫోన్ / WhatsApp నుండి"),
+  fromPhone: p("PDF / Files", "PDF / ఫైల్స్"),
+  gallery: p("Gallery", "గ్యాలరీ"),
   badFile: p("Choose a photo or a PDF (up to 10 MB).", "ఫోటో లేదా PDF ఎంచుకోండి (10 MB వరకు)."),
   photoReady: p(
     "Photo ready. Say or pick the shop.",
