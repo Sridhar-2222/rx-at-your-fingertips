@@ -1,5 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
+import { savedVertical } from "@/lib/verticals";
 import { useQueryClient } from "@tanstack/react-query";
 import { SiteShell } from "@/components/site-shell";
 import { supabase } from "@/integrations/supabase/client";
@@ -26,6 +27,8 @@ function Welcome() {
   const navigate = useNavigate();
   const qc = useQueryClient();
   const [type, setType] = useState<AccountType | null>(null);
+  // Signed up from a separate app (e.g. /chemist): that type is already chosen; the person can still change it.
+  useEffect(() => { const v = savedVertical(); if (v) setType((cur) => cur ?? v); }, []);
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<ErrorKey | null>(null);

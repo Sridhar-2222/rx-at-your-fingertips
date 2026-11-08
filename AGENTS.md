@@ -71,3 +71,13 @@
 - Patient register food habit (owner, 8 Nov 2026; LIVE as 20261108072431_patient_register_food): food veg|egg|nonveg, optional, counts as a detail. Voice understands veg/non veg/egg (en/te). Diet plan is now a precise 7-day plan (dietPrompt: daily kcal+protein target, 7 meals a day with grams/ml AND household measures, no same main dish on consecutive days, foods to avoid, water, weekly grocery list); from the register it also passes f, s, w, h (food, sex, weight, height; never name/phone).
 - Team commands (owner approved 8 Nov 2026; LIVE as 20261108075106_team_commands): per-business named Meta AI instructions (name, instruction, needs_photos, answer_lang te|en|hi|te+en). Members read/use; owner/admin add/edit/delete. /commands page (STARTERS per role: diet plan, discharge advice, check product details, explain to patient, read order list) + Say it chips; a spoken name (matchCommand) opens CommandRunner with the rest as details; photos up to 10 via UploadChoices; navigator.share({files,text}), copy fallback. Buttons: chemist Staff, hospital/doctor Patients, distributor Reports.
 - Password sign-in (owner, 8 Nov 2026: "easiest to repeatedly log in and give access to others"): /auth has Email code | Password (choice remembered per phone); /set-password (updateUser, min 8, reauth message); PasswordHint on homes until a password is used on this phone (localStorage rxf-password-set). Staff invite/sign-in texts mention setting a password. Email OTP stays for first sign-in and resets.
+
+## Separate apps per department (8 Nov 2026)
+- Owner: "split the app ... one for chemist, distributor, patient, practising doctor"; "Hospital as its own app";
+  "I should be able to forward each vertical for separate operation".
+- One system underneath (same sign-in, data and RLS). Each vertical has its own forwardable link
+  (`/chemist`, `/distributor`, `/patient`, `/doctor`, `/hospital`), its own install manifest (`public/apps/*.webmanifest`),
+  its own header name ("Rx Chemist"…) and only its own buttons. `/apps` lists all five with Forward/Copy.
+- Opening a vertical link keeps the phone in it (localStorage `rxf-app`); `/` then opens that app, the workspace home
+  shows only that department's workspaces (`membersForVertical`, never empty), Welcome pre-picks the type.
+  Footer "Switch app (all departments)" clears it. Code: `src/lib/verticals.ts`, `src/components/vertical-app.tsx`.

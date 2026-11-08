@@ -12,13 +12,19 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AboutRouteImport } from './routes/about'
+import { Route as AppsRouteImport } from './routes/apps'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as ChemistRouteImport } from './routes/chemist'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as DeleteAccountRouteImport } from './routes/delete-account'
 import { Route as DietPlanRouteImport } from './routes/diet-plan'
 import { Route as DirectoryRouteImport } from './routes/directory'
+import { Route as DistributorRouteImport } from './routes/distributor'
+import { Route as DoctorRouteImport } from './routes/doctor'
 import { Route as DoctorsRouteImport } from './routes/doctors'
+import { Route as HospitalRouteImport } from './routes/hospital'
 import { Route as LearnRouteImport } from './routes/learn'
+import { Route as PatientRouteImport } from './routes/patient'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as TermsRouteImport } from './routes/terms'
@@ -98,9 +104,19 @@ const AboutRoute = AboutRouteImport.update({
   path: '/about',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AppsRoute = AppsRouteImport.update({
+  id: '/apps',
+  path: '/apps',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ChemistRoute = ChemistRouteImport.update({
+  id: '/chemist',
+  path: '/chemist',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ContactRoute = ContactRouteImport.update({
@@ -123,14 +139,34 @@ const DirectoryRoute = DirectoryRouteImport.update({
   path: '/directory',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DistributorRoute = DistributorRouteImport.update({
+  id: '/distributor',
+  path: '/distributor',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DoctorRoute = DoctorRouteImport.update({
+  id: '/doctor',
+  path: '/doctor',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DoctorsRoute = DoctorsRouteImport.update({
   id: '/doctors',
   path: '/doctors',
   getParentRoute: () => rootRouteImport,
 } as any)
+const HospitalRoute = HospitalRouteImport.update({
+  id: '/hospital',
+  path: '/hospital',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LearnRoute = LearnRouteImport.update({
   id: '/learn',
   path: '/learn',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PatientRoute = PatientRouteImport.update({
+  id: '/patient',
+  path: '/patient',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivacyRoute = PrivacyRouteImport.update({
@@ -477,13 +513,19 @@ const AuthenticatedFeatureRoleIdRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/apps': typeof AppsRoute
   '/auth': typeof AuthRoute
+  '/chemist': typeof ChemistRoute
   '/contact': typeof ContactRoute
   '/delete-account': typeof DeleteAccountRoute
   '/diet-plan': typeof DietPlanRoute
   '/directory': typeof DirectoryRoute
+  '/distributor': typeof DistributorRoute
+  '/doctor': typeof DoctorRoute
   '/doctors': typeof DoctorsRoute
+  '/hospital': typeof HospitalRoute
   '/learn': typeof LearnRoute
+  '/patient': typeof PatientRoute
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
   '/terms': typeof TermsRoute
@@ -552,13 +594,19 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/apps': typeof AppsRoute
   '/auth': typeof AuthRoute
+  '/chemist': typeof ChemistRoute
   '/contact': typeof ContactRoute
   '/delete-account': typeof DeleteAccountRoute
   '/diet-plan': typeof DietPlanRoute
   '/directory': typeof DirectoryRoute
+  '/distributor': typeof DistributorRoute
+  '/doctor': typeof DoctorRoute
   '/doctors': typeof DoctorsRoute
+  '/hospital': typeof HospitalRoute
   '/learn': typeof LearnRoute
+  '/patient': typeof PatientRoute
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
   '/terms': typeof TermsRoute
@@ -629,13 +677,19 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/about': typeof AboutRoute
+  '/apps': typeof AppsRoute
   '/auth': typeof AuthRoute
+  '/chemist': typeof ChemistRoute
   '/contact': typeof ContactRoute
   '/delete-account': typeof DeleteAccountRoute
   '/diet-plan': typeof DietPlanRoute
   '/directory': typeof DirectoryRoute
+  '/distributor': typeof DistributorRoute
+  '/doctor': typeof DoctorRoute
   '/doctors': typeof DoctorsRoute
+  '/hospital': typeof HospitalRoute
   '/learn': typeof LearnRoute
+  '/patient': typeof PatientRoute
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
   '/terms': typeof TermsRoute
@@ -706,13 +760,19 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/about'
+    | '/apps'
     | '/auth'
+    | '/chemist'
     | '/contact'
     | '/delete-account'
     | '/diet-plan'
     | '/directory'
+    | '/distributor'
+    | '/doctor'
     | '/doctors'
+    | '/hospital'
     | '/learn'
+    | '/patient'
     | '/privacy'
     | '/reset-password'
     | '/terms'
@@ -781,13 +841,19 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/about'
+    | '/apps'
     | '/auth'
+    | '/chemist'
     | '/contact'
     | '/delete-account'
     | '/diet-plan'
     | '/directory'
+    | '/distributor'
+    | '/doctor'
     | '/doctors'
+    | '/hospital'
     | '/learn'
+    | '/patient'
     | '/privacy'
     | '/reset-password'
     | '/terms'
@@ -857,13 +923,19 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/about'
+    | '/apps'
     | '/auth'
+    | '/chemist'
     | '/contact'
     | '/delete-account'
     | '/diet-plan'
     | '/directory'
+    | '/distributor'
+    | '/doctor'
     | '/doctors'
+    | '/hospital'
     | '/learn'
+    | '/patient'
     | '/privacy'
     | '/reset-password'
     | '/terms'
@@ -934,13 +1006,19 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AboutRoute: typeof AboutRoute
+  AppsRoute: typeof AppsRoute
   AuthRoute: typeof AuthRoute
+  ChemistRoute: typeof ChemistRoute
   ContactRoute: typeof ContactRoute
   DeleteAccountRoute: typeof DeleteAccountRoute
   DietPlanRoute: typeof DietPlanRoute
   DirectoryRoute: typeof DirectoryRoute
+  DistributorRoute: typeof DistributorRoute
+  DoctorRoute: typeof DoctorRoute
   DoctorsRoute: typeof DoctorsRoute
+  HospitalRoute: typeof HospitalRoute
   LearnRoute: typeof LearnRoute
+  PatientRoute: typeof PatientRoute
   PrivacyRoute: typeof PrivacyRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   TermsRoute: typeof TermsRoute
@@ -985,11 +1063,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AboutRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/apps': {
+      id: '/apps'
+      path: '/apps'
+      fullPath: '/apps'
+      preLoaderRoute: typeof AppsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/auth': {
       id: '/auth'
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/chemist': {
+      id: '/chemist'
+      path: '/chemist'
+      fullPath: '/chemist'
+      preLoaderRoute: typeof ChemistRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/contact': {
@@ -1020,6 +1112,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DirectoryRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/distributor': {
+      id: '/distributor'
+      path: '/distributor'
+      fullPath: '/distributor'
+      preLoaderRoute: typeof DistributorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/doctor': {
+      id: '/doctor'
+      path: '/doctor'
+      fullPath: '/doctor'
+      preLoaderRoute: typeof DoctorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/doctors': {
       id: '/doctors'
       path: '/doctors'
@@ -1027,11 +1133,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DoctorsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/hospital': {
+      id: '/hospital'
+      path: '/hospital'
+      fullPath: '/hospital'
+      preLoaderRoute: typeof HospitalRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/learn': {
       id: '/learn'
       path: '/learn'
       fullPath: '/learn'
       preLoaderRoute: typeof LearnRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/patient': {
+      id: '/patient'
+      path: '/patient'
+      fullPath: '/patient'
+      preLoaderRoute: typeof PatientRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privacy': {
@@ -1588,13 +1708,19 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AboutRoute: AboutRoute,
+  AppsRoute: AppsRoute,
   AuthRoute: AuthRoute,
+  ChemistRoute: ChemistRoute,
   ContactRoute: ContactRoute,
   DeleteAccountRoute: DeleteAccountRoute,
   DietPlanRoute: DietPlanRoute,
   DirectoryRoute: DirectoryRoute,
+  DistributorRoute: DistributorRoute,
+  DoctorRoute: DoctorRoute,
   DoctorsRoute: DoctorsRoute,
+  HospitalRoute: HospitalRoute,
   LearnRoute: LearnRoute,
+  PatientRoute: PatientRoute,
   PrivacyRoute: PrivacyRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   TermsRoute: TermsRoute,
