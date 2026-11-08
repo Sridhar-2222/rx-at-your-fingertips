@@ -2,11 +2,11 @@ const p = (en: string, te: string) => ({ en, te });
 
 export const authUi = {
   otpTitle: p("Sign in", "లాగిన్"),
-  otpIntro: p("Type your email. We send a 6-digit code; no password needed.", "మీ ఈమెయిల్ టైప్ చేయండి. 6 అంకెల కోడ్ పంపుతాం; పాస్‌వర్డ్ అవసరం లేదు."),
+  otpIntro: p("First time on this phone: type your email. We email you a sign-in link (or a 6-digit code). After that, set a password.", "ఈ ఫోన్‌లో మొదటిసారి: మీ ఈమెయిల్ టైప్ చేయండి. లాగిన్ లింక్ (లేదా 6 అంకెల కోడ్) ఈమెయిల్ చేస్తాం. తర్వాత పాస్‌వర్డ్ పెట్టండి."),
   otpName: p("Your name (first time only)", "మీ పేరు (మొదటిసారి మాత్రమే)"),
-  otpSend: p("Send code", "కోడ్ పంపండి"),
-  otpSent: p("Code sent to", "కోడ్ పంపాం:"),
-  otpCheck: p("Open the email and type the code here. (If the email has a sign-in button instead, tap it on this phone.)", "ఈమెయిల్ తెరిచి కోడ్ ఇక్కడ టైప్ చేయండి. (ఈమెయిల్‌లో లాగిన్ బటన్ ఉంటే, ఈ ఫోన్‌లోనే నొక్కండి.)"),
+  otpSend: p("Send sign-in email", "లాగిన్ ఈమెయిల్ పంపండి"),
+  otpSent: p("Email sent to", "ఈమెయిల్ పంపాం:"),
+  otpCheck: p("Open the newest email on this phone. Press and hold the \"Log In\" link → Copy link → paste it in this browser's address bar. (Tapping it may open Gmail's own browser and sign you in there instead.) If the email shows a code, type it below.", "ఈ ఫోన్‌లో తాజా ఈమెయిల్ తెరవండి. \"Log In\" లింక్‌ను నొక్కి పట్టుకోండి → Copy link → ఈ బ్రౌజర్ అడ్రస్ బార్‌లో పేస్ట్ చేయండి. (నేరుగా నొక్కితే Gmail లోపలి బ్రౌజర్‌లో లాగిన్ అవుతుంది.) ఈమెయిల్‌లో కోడ్ ఉంటే, కింద టైప్ చేయండి."),
   otpCode: p("6-digit code", "6 అంకెల కోడ్"),
   otpVerify: p("Sign in", "లాగిన్"),
   otpWrong: p("That code is wrong or has expired. Check the latest email, or send a new code.", "కోడ్ తప్పు లేదా గడువు ముగిసింది. తాజా ఈమెయిల్ చూడండి, లేదా కొత్త కోడ్ పంపండి."),

@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { PW_SET_KEY, pwProblem, pwUi, type PwProblem } from "@/lib/password-signin";
-import { useEffect, useState, type FormEvent } from "react";
+import { afterEmailSignIn, PW_SET_KEY, pwProblem, pwUi, type PwProblem } from "@/lib/password-signin";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { SiteShell } from "@/components/site-shell";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
@@ -55,6 +55,17 @@ function AuthPage() {
   const [password, setPassword] = useState("");
   const [showPw, setShowPw] = useState(false);
   const [pwErr, setPwErr] = useState<PwProblem | null>(null);
+  // Arrived from the email's sign-in link (tokens in the address), captured before the client clears them.
+  const [fromLink] = useState(() => typeof window !== "undefined" && /access_token|token_hash|[?&]code=/.test(window.location.hash + window.location.search));
+  const viaPassword = useRef(false);
+  // After an email sign-in, this phone sets a password once, so the next sign-in needs no email.
+  function goAfterEmail() {
+    let set = false;
+    try { set = localStorage.getItem(PW_SET_KEY) === "yes"; } catch { /* storage blocked */ }
+    const g = afterEmailSignIn(dest, set);
+    if (g.next) void navigate({ to: "/set-password", search: { next: g.next }, replace: true });
+    else void navigate({ to: dest, replace: true });
+  }
   function pickMode(m: "code" | "password") {
     setMode(m); setProblem(null); setPwErr(null);
     try { localStorage.setItem("rxf-signin-mode", m); } catch { /* storage blocked */ }
@@ -64,6 +75,7 @@ function AuthPage() {
     if (busy) return;
     if (!validEmail(email)) { setProblem("bad_email"); return; }
     setBusy(true); setProblem(null); setPwErr(null);
+    viaPassword.current = true;
     try {
       const { data, error } = await supabase.auth.signInWithPassword({ email: email.trim().toLowerCase(), password });
       if (error || !data.session) { setPwErr(pwProblem(error as { code?: string; message?: string } | null)); return; }
@@ -78,7 +90,7 @@ function AuthPage() {
     setChecking(true);
     setOffline(false);
     const d = await checkSavedSignIn();
-    if (d === "allow") return navigate({ to: dest, replace: true });
+    if (d === "allow") return fromLink ? goAfterEmail() : navigate({ to: dest, replace: true });
     if (d === "offline") setOffline(true);
     setChecking(false);
   }
@@ -91,9 +103,10 @@ function AuthPage() {
   useEffect(() => {
     // The email's sign-in link (if the template has one) signs in in the background: follow it.
     const { data } = supabase.auth.onAuthStateChange((event, session) => {
-      if (event === "SIGNED_IN" && session) void navigate({ to: dest, replace: true });
+      if (event === "SIGNED_IN" && session && !viaPassword.current) goAfterEmail();
     });
     return () => data.subscription.unsubscribe();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dest, navigate]);
 
   async function sendCode(e?: FormEvent) {
@@ -130,7 +143,7 @@ function AuthPage() {
     try {
       const { data, error } = await supabase.auth.verifyOtp({ email: email.trim().toLowerCase(), token: code, type: "email" });
       if (error || !data.session) { setProblem(error ? otpProblem(error as { status?: number; code?: string; message?: string }) : "wrong"); return; }
-      navigate({ to: dest, replace: true });
+      goAfterEmail();
     } catch {
       setProblem("failed");
     } finally {
