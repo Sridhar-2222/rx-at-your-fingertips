@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { CommandRunner, useTeamCommands } from "@/components/team-commands";
+import { matchCommand, tcUi, type TeamCommand } from "@/lib/team-commands";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Camera, FolderOpen, MapPin, Mic, Phone, Search, Send, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -63,7 +65,7 @@ const chip = (on: boolean) =>
   `min-h-11 rounded-full border-2 px-3 text-sm font-semibold ${on ? "border-primary bg-primary text-primary-foreground" : "border-primary text-primary"}`;
 
 /** One window for every role: speak, type or (patients) add a prescription photo; the app does the rest. */
-export function SayIt({ kind }: { kind: string }) {
+export function SayIt({ kind, businessId }: { kind: string; businessId?: string }) {
   const { t, lang } = useLang();
   const navigate = useNavigate();
   const qc = useQueryClient();
@@ -78,6 +80,8 @@ export function SayIt({ kind }: { kind: string }) {
   const [photo, setPhoto] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState<string | null>(null);
+  const teamCmds = useTeamCommands(businessId);
+  const [cmdRun, setCmdRun] = useState<{ cmd: TeamCommand; details: string } | null>(null);
   const [town, setTown] = useState("");
   useEffect(() => {
     setTown(savedTown());
@@ -128,6 +132,15 @@ export function SayIt({ kind }: { kind: string }) {
     setHeard(clean);
     setDone(null);
     setMsg(null);
+    // The team's own commands come first ("7-day diet plan for diabetes", "check all 10 products in Telugu").
+    const custom = matchCommand(clean, teamCmds.data ?? []);
+    if (custom) {
+      setPlan(null);
+      setCmdRun(custom);
+      speak(custom.cmd.name, lang);
+      return;
+    }
+    setCmdRun(null);
     const what = understand(clean, kind, active);
     setPlan(what);
     if (what.t === "send_rx" || what.t === "order") setShop(what.shop);
@@ -363,6 +376,40 @@ export function SayIt({ kind }: { kind: string }) {
           {t(u.go)}
         </button>
       </form>
+      {(teamCmds.data?.length ?? 0) > 0 && (
+        <div className="flex flex-wrap items-center gap-2">
+          {teamCmds.data!.map((c) => (
+            <button
+              key={c.id}
+              type="button"
+              onClick={() => {
+                setPlan(null);
+                setCmdRun({ cmd: c, details: "" });
+              }}
+              className="min-h-11 rounded-full border-2 border-primary px-3 text-sm font-semibold text-primary"
+            >
+              {c.needs_photos ? "📷 " : "▶ "}
+              {c.name}
+            </button>
+          ))}
+        </div>
+      )}
+      {businessId && (
+        <Link
+          to="/commands"
+          search={{ run: undefined }}
+          className="inline-block text-sm font-semibold text-primary underline"
+        >
+          ⚙ {t(tcUi.title)}
+        </Link>
+      )}
+      {cmdRun && (
+        <CommandRunner
+          key={cmdRun.cmd.id + cmdRun.details}
+          cmd={cmdRun.cmd}
+          initialDetails={cmdRun.details}
+        />
+      )}
       {heard && (
         <p className="text-sm">
           <span className="text-muted-foreground">{t(u.heard)}</span> “{heard}”

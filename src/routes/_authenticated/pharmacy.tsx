@@ -100,7 +100,7 @@ function PharmacyPage() {
                 // Chemist home (owner plan 8 Nov 2026): ten buttons only, then medicine search. Business is under
                 // Money and Staff, videos under Learn, explanations on /help; every old screen stays reachable.
                 <div className="space-y-5">
-                  <SayIt kind="chemist" />
+                  <SayIt kind="chemist" businessId={m.business_id} />
                   <ReachGrid kind="chemist" />
                   <MedicineSearch />
                   <VideoPlayerBox />
@@ -108,7 +108,7 @@ function PharmacyPage() {
               ) : (
                 // Owner plan 8 Nov 2026: buttons only; every task is under a button (tests), so no second list.
                 <div className="space-y-5">
-                  <SayIt kind={m.businesses?.kind ?? ""} />
+                  <SayIt kind={m.businesses?.kind ?? ""} businessId={m.business_id} />
                   <ReachGrid kind={m.businesses?.kind} />
                   <VideoPlayerBox />
                 </div>

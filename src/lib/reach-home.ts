@@ -28,6 +28,7 @@ export type ReachPath =
   | "/gst-books"
   | "/diet-plan"
   | "/patient-register"
+  | "/commands"
   | "/gst-invoice";
 
 export type ReachIcon =
@@ -146,6 +147,14 @@ const DOCTOR: ReachArea[] = [
     title: p("Patients", "పేషెంట్లు"),
     intro: p("Your consenting patients.", "అనుమతి ఇచ్చిన మీ పేషెంట్లు."),
     items: [
+      go(
+        "/commands",
+        p("Team commands", "బృంద ఆదేశాలు"),
+        p(
+          "Your own Meta AI instructions, by voice or tap",
+          "మీ స్వంత Meta AI సూచనలు, వాయిస్ లేదా నొక్కి",
+        ),
+      ),
       go(
         "/diet-plan",
         p("Diet plan for a patient", "పేషెంట్‌కి ఆహార ప్రణాళిక"),
@@ -282,6 +291,14 @@ const HOSPITAL: ReachArea[] = [
     title: p("Patients", "పేషెంట్లు"),
     intro: p("Registration, appointments and admissions.", "నమోదు, అపాయింట్‌మెంట్లు, అడ్మిషన్లు."),
     items: [
+      go(
+        "/commands",
+        p("Team commands", "బృంద ఆదేశాలు"),
+        p(
+          "Your own Meta AI instructions, by voice or tap",
+          "మీ స్వంత Meta AI సూచనలు, వాయిస్ లేదా నొక్కి",
+        ),
+      ),
       go(
         "/diet-plan",
         p("Diet plan for a patient", "పేషెంట్‌కి ఆహార ప్రణాళిక"),
@@ -422,6 +439,14 @@ const DISTRIBUTOR: ReachArea[] = [
     title: p("Reports", "రిపోర్టులు"),
     intro: p("Business numbers from your files.", "మీ ఫైళ్ల నుండి వ్యాపార లెక్కలు."),
     items: [
+      go(
+        "/commands",
+        p("Team commands", "బృంద ఆదేశాలు"),
+        p(
+          "Your own Meta AI instructions, by voice or tap",
+          "మీ స్వంత Meta AI సూచనలు, వాయిస్ లేదా నొక్కి",
+        ),
+      ),
       go(
         "/business-analytics",
         p("Business analytics", "వ్యాపార విశ్లేషణ"),
@@ -717,6 +742,14 @@ const CHEMIST: ReachArea[] = [
     title: p("Staff", "సిబ్బంది"),
     intro: p("People who work in your shop.", "మీ షాప్‌లో పనిచేసేవారు."),
     items: [
+      go(
+        "/commands",
+        p("Team commands", "బృంద ఆదేశాలు"),
+        p(
+          "Your own Meta AI instructions, by voice or tap",
+          "మీ స్వంత Meta AI సూచనలు, వాయిస్ లేదా నొక్కి",
+        ),
+      ),
       go(
         "/biz",
         p("Attendance & advances", "హాజరు & అడ్వాన్సులు"),
