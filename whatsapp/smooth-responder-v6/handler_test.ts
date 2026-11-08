@@ -162,6 +162,7 @@ function withOps(linked: boolean) {
   const ops: Ops = {
     async whoami() { return { linked: st.linked, first_name: "Ravi" }; },
     async claimLink(_n, c) { st.links.push(c); if (c === "123456") { st.linked = true; return "linked"; } return "bad_code"; },
+    async shopByCode(c) { return c === "UETJ9F6X" ? "Shop 33 (Pilot)" : null; },
     async unlink() { st.linked = false; return true; },
     async myShops() { return [{ business_id: "b1", shop_name: "TEST Medicals", phone: null }]; },
     async submitPreorder() { st.orders++; },

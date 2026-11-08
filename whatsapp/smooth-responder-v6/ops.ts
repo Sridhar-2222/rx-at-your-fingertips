@@ -16,6 +16,8 @@ export type RecordKind = "prescription" | "report" | "other";
 export type Ops = {
   whoami(n: string): Promise<{ linked: boolean; first_name: string }>;
   claimLink(n: string, code: string): Promise<"linked" | "bad_code" | "too_many" | "bad_number">;
+  /** Shop name for a patient join code (the app's public code check), or null when the code is not active. */
+  shopByCode(code: string): Promise<string | null>;
   unlink(n: string): Promise<boolean>;
   myShops(n: string): Promise<Shop[]>;
   submitPreorder(n: string, businessId: string, request: string, items: OrderItem[]): Promise<void>;
@@ -31,6 +33,7 @@ export const VAULT_MIME = ["image/jpeg", "image/png", "image/webp", "image/heic"
 
 export type Cmd =
   | { t: "link"; code: string }
+  | { t: "join"; code: string }
   | { t: "unlink" }
   | { t: "order"; items: OrderItem[] }
   | { t: "shop" }
@@ -45,6 +48,9 @@ export function commandOf(text: string): Cmd {
   const low = s.toLowerCase();
   const link = /^(?:link|లింక్)\s*[:#-]?\s*(\d{6})$/i.exec(s);
   if (link) return { t: "link", code: link[1]! };
+  // Shop join code from a chemist's poster or WhatsApp share: 8 letters/digits (with both), e.g. UETJ-9F6X.
+  const join = /^(?:join|code|shop code|చేరండి|కోడ్)?\s*[:#-]?\s*([a-z0-9]{4})[\s-]?([a-z0-9]{4})$/i.exec(s);
+  if (join && /\d/.test(join[1]! + join[2]!) && /[a-z]/i.test(join[1]! + join[2]!)) return { t: "join", code: (join[1]! + join[2]!).toUpperCase() };
   if (/^(unlink|అన్‌లింక్)$/i.test(low)) return { t: "unlink" };
   if (/^(yes|y|ok|confirm|అవును|సరే)$/i.test(low)) return { t: "yes" };
   if (/^(no|n|cancel|వద్దు|రద్దు)$/i.test(low)) return { t: "no" };
@@ -117,6 +123,15 @@ export async function handleOps(m: Inbound, lang: Lang, appUrl: string, ops: Ops
     }
     if (r === "too_many") return T(lang, "చాలా తప్పు ప్రయత్నాలు. ఒక గంట తర్వాత యాప్‌లో కొత్త కోడ్ తీసుకోండి.", "Too many wrong tries. Get a new code in the app after an hour.");
     return T(lang, "కోడ్ సరిగా లేదు లేదా గడువు ముగిసింది. యాప్‌లో కొత్త కోడ్ తీసుకోండి.", "That code is wrong or expired. Get a new code in the app.");
+  }
+
+  if (cmd.t === "join") {
+    // Joining needs the person's own sign-in, so WhatsApp only checks the code and sends the app link.
+    const shop = await ops.shopByCode(cmd.code);
+    if (!shop) return T(lang, "ఈ షాప్ కోడ్ కనబడలేదు. షాప్‌ను సరైన కోడ్ అడగండి.", "That shop code was not found. Ask the shop for the right code.");
+    return T(lang,
+      `${shop} లో చేరడానికి ఈ లింక్ నొక్కి సైన్ ఇన్ చేయండి:\n${base}/join/${cmd.code}`,
+      `To join ${shop}, tap this link and sign in:\n${base}/join/${cmd.code}`);
   }
 
   const me = await ops.whoami(m.from);
