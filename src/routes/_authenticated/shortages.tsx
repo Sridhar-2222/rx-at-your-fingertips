@@ -9,6 +9,7 @@ import { useLang } from "@/lib/i18n";
 import { mUi } from "@/lib/modules";
 import { classifyStockFreshness, formatStockTimestamp, visibleReportedQuantity, type StockFreshness } from "@/lib/stock-freshness";
 import { ShopPicker, useMyShops } from "@/hooks/use-my-shops";
+import { ShortageBulkAdd } from "@/components/shortage-bulk-add";
 
 export const Route = createFileRoute("/_authenticated/shortages")({
   head: () => ({
@@ -128,6 +129,7 @@ function Shortages({ biz }: { biz: string }) {
         {err && <p role="alert" className="text-destructive">{err}</p>}
         <button disabled={add.isPending} className="min-h-12 w-full rounded-xl bg-primary font-bold text-primary-foreground">{t(mUi.add)}</button>
       </form>
+      <ShortageBulkAdd biz={biz} />
 
       {items.isLoading && <Loading />}
       {items.error && <LoadFailed message={mUi.loadFailed} onRetry={() => items.refetch()} />}
