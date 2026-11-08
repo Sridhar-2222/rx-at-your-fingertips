@@ -49,6 +49,7 @@ describe("say it: patients", () => {
     expect(understand("what is the use of metformin", "patient")).toEqual({
       t: "ask",
       text: "what is the use of metformin",
+      to: "gemini",
     });
   });
 });
@@ -88,4 +89,50 @@ test("Justdial links use the town and the search words", () => {
     "https://www.justdial.com/Warangal/Blood-Bank",
   );
   expect(justdialUrl("", "")).toBe("https://www.justdial.com/Karimnagar");
+});
+
+describe("master search: each question goes to the right site", () => {
+  test("addresses and phone numbers → Justdial", () => {
+    expect(understand("Sai Medicals address", "patient")).toMatchObject({
+      t: "ask",
+      to: "justdial",
+    });
+    expect(understand("apollo hospital phone number", "patient")).toMatchObject({
+      t: "ask",
+      to: "justdial",
+    });
+    expect(understand("సాయి మెడికల్స్ చిరునామా", "patient")).toMatchObject({
+      t: "ask",
+      to: "justdial",
+    });
+  });
+  test("medicine questions → Gemini", () => {
+    expect(understand("Dolo 650 side effects", "patient")).toMatchObject({
+      t: "ask",
+      to: "gemini",
+    });
+    expect(understand("pantoprazole 40 mg", "patient")).toMatchObject({ t: "ask", to: "gemini" });
+    expect(understand("azithromycin brand names", "chemist")).toMatchObject({
+      t: "ask",
+      to: "gemini",
+    });
+    expect(understand("Dolo 650 ఉపయోగాలు", "patient")).toMatchObject({ t: "ask", to: "gemini" });
+  });
+  test("anything else → Google; a button name still opens its page", () => {
+    expect(understand("weather tomorrow", "patient")).toMatchObject({ t: "ask", to: "google" });
+    expect(understand("medicines", "patient")).toMatchObject({ t: "open" });
+  });
+});
+test("Gemini link is Google's AI answer page", async () => {
+  const { geminiUrl } = await import("./say-it");
+  expect(geminiUrl("dolo 650 uses")).toBe(
+    "https://www.google.com/search?udm=50&q=dolo%20650%20uses",
+  );
+});
+test("Justdial looks up the name, not the word 'address'", async () => {
+  const { addressSubject } = await import("./say-it");
+  expect(addressSubject("Sai Medicals address")).toBe("Sai Medicals");
+  expect(addressSubject("phone number of Apollo hospital")).toBe("Apollo hospital");
+  expect(addressSubject("where is Prathima hospital")).toBe("Prathima hospital");
+  expect(addressSubject("సాయి మెడికల్స్ చిరునామా")).toBe("సాయి మెడికల్స్");
 });
