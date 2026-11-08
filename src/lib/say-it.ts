@@ -526,6 +526,9 @@ export const sayUi = {
   typeHere: p("Or type here", "లేదా ఇక్కడ టైప్ చేయండి"),
   go: p("Go", "వెళ్ళు"),
   photo: p("Prescription photo", "ప్రిస్క్రిప్షన్ ఫోటో"),
+  camera: p("Camera", "కెమెరా"),
+  fromPhone: p("From phone / WhatsApp", "ఫోన్ / WhatsApp నుండి"),
+  badFile: p("Choose a photo or a PDF (up to 10 MB).", "ఫోటో లేదా PDF ఎంచుకోండి (10 MB వరకు)."),
   photoReady: p(
     "Photo ready. Say or pick the shop.",
     "ఫోటో సిద్ధం. షాప్ పేరు చెప్పండి లేదా ఎంచుకోండి.",

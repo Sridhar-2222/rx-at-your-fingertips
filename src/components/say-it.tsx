@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Camera, MapPin, Mic, Phone, Search, Send, X } from "lucide-react";
+import { Camera, FolderOpen, MapPin, Mic, Phone, Search, Send, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/lib/i18n";
 import { compressImage, DOCUMENT } from "@/lib/image-compress";
-import { normalizeUpload } from "@/lib/document-upload";
+import { normalizeUpload, normalizeUploadsAsync } from "@/lib/document-upload";
 import { automaticTitle, uploadVault, vaultIdentity } from "@/lib/patient-vault";
 import { mUi, vaultFileOk } from "@/lib/modules";
 import { daysLabel, SHARE_DAYS, type ShareDays } from "@/lib/vault-share";
@@ -84,6 +84,7 @@ export function SayIt({ kind }: { kind: string }) {
   }, []);
   const rec = useRef<Recognition | null>(null);
   const camera = useRef<HTMLInputElement>(null);
+  const fromPhone = useRef<HTMLInputElement>(null);
 
   const shops = useQuery({
     queryKey: ["patient-shops"],
@@ -191,11 +192,12 @@ export function SayIt({ kind }: { kind: string }) {
     run(text, true);
   }
 
-  function pickPhoto(f: File | undefined) {
+  async function pickPhoto(f: File | undefined) {
     if (!f) return;
-    const file = normalizeUpload(f);
+    // WhatsApp/Downloads files often have no type: read it from the file itself.
+    const file = (await normalizeUploadsAsync([f]))[0] ?? normalizeUpload(f);
     if (!vaultFileOk(file)) {
-      setMsg(u.failed);
+      setMsg(u.badFile);
       return;
     }
     setPhoto(file);
@@ -344,19 +346,29 @@ export function SayIt({ kind }: { kind: string }) {
         <button
           type="button"
           onClick={listen}
+          style={patient ? { gridColumn: "1 / -1" } : undefined}
           aria-pressed={listening}
           className={`${btn} min-h-16 text-lg ${listening ? "animate-pulse bg-destructive text-destructive-foreground" : "bg-primary text-primary-foreground"}`}
         >
           <Mic aria-hidden className="h-6 w-6" /> {t(listening ? u.listening : u.speak)}
         </button>
         {patient && (
-          <button
-            type="button"
-            onClick={() => camera.current?.click()}
-            className={`${btn} min-h-16 border-2 border-primary text-primary`}
-          >
-            <Camera aria-hidden className="h-6 w-6" /> {t(u.photo)}
-          </button>
+          <>
+            <button
+              type="button"
+              onClick={() => camera.current?.click()}
+              className={`${btn} min-h-14 border-2 border-primary text-primary`}
+            >
+              <Camera aria-hidden className="h-6 w-6" /> {t(u.camera)}
+            </button>
+            <button
+              type="button"
+              onClick={() => fromPhone.current?.click()}
+              className={`${btn} min-h-14 border-2 border-primary text-primary`}
+            >
+              <FolderOpen aria-hidden className="h-6 w-6" /> {t(u.fromPhone)}
+            </button>
+          </>
         )}
       </div>
       {patient && (
@@ -368,7 +380,19 @@ export function SayIt({ kind }: { kind: string }) {
           className="sr-only"
           aria-label={t(u.photo)}
           onChange={(e) => {
-            pickPhoto(e.target.files?.[0]);
+            void pickPhoto(e.target.files?.[0]);
+            e.target.value = "";
+          }}
+        />
+      )}
+      {patient && (
+        <input
+          ref={fromPhone}
+          type="file"
+          className="sr-only"
+          aria-label={t(u.fromPhone)}
+          onChange={(e) => {
+            void pickPhoto(e.target.files?.[0]);
             e.target.value = "";
           }}
         />
@@ -483,13 +507,25 @@ export function SayIt({ kind }: { kind: string }) {
               {photo ? (
                 <p className="text-sm">📷 {photo.name || t(u.photo)}</p>
               ) : (
-                <button
-                  type="button"
-                  onClick={() => camera.current?.click()}
-                  className={`${btn} w-full border-2 border-primary text-primary`}
-                >
-                  <Camera aria-hidden className="h-5 w-5" /> {t(u.needPhoto)}
-                </button>
+                <div className="space-y-2">
+                  <p className="font-semibold">{t(u.needPhoto)}</p>
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => camera.current?.click()}
+                      className={`${btn} border-2 border-primary text-primary`}
+                    >
+                      <Camera aria-hidden className="h-5 w-5" /> {t(u.camera)}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => fromPhone.current?.click()}
+                      className={`${btn} border-2 border-primary text-primary`}
+                    >
+                      <FolderOpen aria-hidden className="h-5 w-5" /> {t(u.fromPhone)}
+                    </button>
+                  </div>
+                </div>
               )}
               <p className="text-xs text-muted-foreground">{t(u.rxConsent)}</p>
               <div className="grid grid-cols-2 gap-2">
