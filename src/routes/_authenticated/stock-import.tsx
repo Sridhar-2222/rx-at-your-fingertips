@@ -100,7 +100,7 @@ function Importer({ biz }: { biz: string }) {
   return (
     <section className="space-y-4">
       <label className="block font-semibold">{t(mUi.chooseFile)}
-        <input type="file" accept=".csv,.xlsx,text/csv" onChange={(e) => onFile(e.target.files?.[0])} className="mt-1 block w-full min-w-0 text-sm" />
+        <input type="file" onChange={(e) => onFile(e.target.files?.[0])} className="mt-1 block w-full min-w-0 text-sm" />
       </label>
       {err && <p role="alert" className="text-destructive">{err}</p>}
       {ok && <p role="status" className="rounded-xl bg-secondary p-3 font-semibold">{t(mUi.published)}</p>}

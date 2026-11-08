@@ -8,8 +8,11 @@ import { PatientLocationShare } from "@/components/patient-location-share";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/lib/i18n";
+import { UploadChoices } from "@/components/upload-choices";
+import { savePrescriptionAndShare } from "@/lib/rx-share";
+import { mUi, vaultFileOk } from "@/lib/modules";
 import {
-  buildPreorder,
+  preorderItems,
   buildShopJoin,
   normalizeCode,
   parseItems,
@@ -27,10 +30,15 @@ export const Route = createFileRoute("/_authenticated/my-shops")({
       { title: "My chemist shops — Rx Fingertip" },
       {
         name: "description",
-        content: "Browse patient services without a shop code; optionally join a pharmacy with consent or share your captured location.",
+        content:
+          "Browse patient services without a shop code; optionally join a pharmacy with consent or share your captured location.",
       },
       { property: "og:title", content: "My chemist shops — Rx Fingertip" },
-      { property: "og:description", content: "Patient browsing, optional pharmacy joining and confirmed capture-only location sharing on Rx Fingertip." },
+      {
+        property: "og:description",
+        content:
+          "Patient browsing, optional pharmacy joining and confirmed capture-only location sharing on Rx Fingertip.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -62,15 +70,25 @@ function MyShopsPage() {
           <Button asChild className="min-h-14 h-auto whitespace-normal py-3 text-base">
             <Link to="/my-health">← {t(psUi.patientHome)}</Link>
           </Button>
-          <Button asChild variant="outline" className="min-h-12 h-auto whitespace-normal py-3 text-base">
+          <Button
+            asChild
+            variant="outline"
+            className="min-h-12 h-auto whitespace-normal py-3 text-base"
+          >
             <Link to="/directory">{t(psUi.browse)} →</Link>
           </Button>
         </nav>
         <PickupAlerts showViewLink={false} />
         <PatientLocationShare shops={active} />
         <section className="space-y-3 border-t pt-3">
-          <Button type="button" variant="ghost" aria-expanded={joinOpen} aria-controls="optional-pharmacy-join"
-            onClick={() => setJoinOpen(open => !open)} className="min-h-12 h-auto w-full justify-start whitespace-normal text-left text-base">
+          <Button
+            type="button"
+            variant="ghost"
+            aria-expanded={joinOpen}
+            aria-controls="optional-pharmacy-join"
+            onClick={() => setJoinOpen((open) => !open)}
+            className="min-h-12 h-auto w-full justify-start whitespace-normal text-left text-base"
+          >
             {t(psUi.joinOptional)} {joinOpen ? "−" : "+"}
           </Button>
           <div id="optional-pharmacy-join">{joinOpen && <JoinForm />}</div>
@@ -169,7 +187,8 @@ function JoinForm() {
           {msg.text}
         </p>
       )}
-      <Button type="submit"
+      <Button
+        type="submit"
         disabled={join.isPending || !consent || !code.trim()}
         className="min-h-12 w-full rounded-xl bg-primary font-bold text-primary-foreground disabled:opacity-50"
       >
@@ -231,13 +250,16 @@ function PreorderForm({ shops }: { shops: Shop[] }) {
   const [biz, setBiz] = useState(shops[0]!.business_id);
   const [lines, setLines] = useState<PreorderLine[]>([blank()]);
   const [note, setNote] = useState("");
+  const [rx, setRx] = useState<File | null>(null);
   const [request, setRequest] = useState(() => crypto.randomUUID());
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const shopId = shops.some((s) => s.business_id === biz) ? biz : shops[0]!.business_id;
   const send = useMutation({
     mutationFn: async () => {
-      const r = buildPreorder(lines, note);
+      const r = preorderItems(lines, note, !!rx, t(psUi.asPerRx));
       if ("error" in r) throw new Error(r.error);
+      // Prescription first: saved privately and shared with this shop for 3 days (patient's own consent).
+      if (rx) await savePrescriptionAndShare(rx, shopId, 3, t(mUi.prescription));
       const { error } = await supabase.rpc("submit_preorder", {
         p_business: shopId,
         p_request: request,
@@ -249,6 +271,7 @@ function PreorderForm({ shops }: { shops: Shop[] }) {
     onSuccess: () => {
       setLines([blank()]);
       setNote("");
+      setRx(null);
       setRequest(crypto.randomUUID());
       setMsg({ ok: true, text: t(psUi.sent) });
       qc.invalidateQueries({ queryKey: ["patient-preorders"] });
@@ -322,6 +345,28 @@ function PreorderForm({ shops }: { shops: Shop[] }) {
           {t(psUi.addLine)}
         </button>
       )}
+      <div className="space-y-2 rounded-lg border-2 border-dashed border-primary p-3">
+        <p className="font-semibold">{t(psUi.rxAttach)}</p>
+        <UploadChoices
+          disabled={send.isPending}
+          onFiles={(files) => {
+            const f = files[0];
+            if (f && vaultFileOk(f)) {
+              setRx(f);
+              setMsg(null);
+            } else setMsg({ ok: false, text: t(psUi.rxBad) });
+          }}
+        />
+        {rx && (
+          <p className="text-sm">
+            ✓ {rx.name}{" "}
+            <button type="button" className="underline" onClick={() => setRx(null)}>
+              ×
+            </button>
+          </p>
+        )}
+        <p className="text-xs text-muted-foreground">{t(psUi.rxAttachNote)}</p>
+      </div>
       <label className="block font-semibold">
         {t(psUi.note)}
         <textarea

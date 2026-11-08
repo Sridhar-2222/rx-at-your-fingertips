@@ -81,7 +81,10 @@ export const psUi = {
     en: "Browse and use your own health space without joining a pharmacy. Joining is optional.",
     te: "మెడికల్ షాప్‌లో చేరకుండానే వెతకండి, మీ ఆరోగ్య స్థలాన్ని వాడండి. షాప్‌లో చేరడం ఐచ్ఛికం.",
   },
-  patientHome: { en: "Back to my health — search and upload", te: "నా ఆరోగ్యానికి తిరిగి — వెతకండి, అప్‌లోడ్ చేయండి" },
+  patientHome: {
+    en: "Back to my health — search and upload",
+    te: "నా ఆరోగ్యానికి తిరిగి — వెతకండి, అప్‌లోడ్ చేయండి",
+  },
   browse: { en: "Browse hospitals and emergency services", te: "ఆసుపత్రులు, అత్యవసర సేవలు చూడండి" },
   joinOptional: { en: "Join a pharmacy (optional)", te: "మెడికల్ షాప్‌లో చేరండి (ఐచ్ఛికం)" },
   joinTitle: { en: "Join a chemist shop", te: "మెడికల్ షాప్‌లో చేరండి" },
@@ -103,7 +106,10 @@ export const psUi = {
     te: "ఈ షాప్ నుండి వైదొలగాలా? ఓపెన్ ప్రీ-ఆర్డర్లు రద్దవుతాయి, షాప్ మీ పేరు/ఫోన్ ఇక చూడదు.",
   },
   left: { en: "Left", te: "వైదొలిగారు" },
-  noShops: { en: "No linked pharmacies. You can still search and use your own private documents.", te: "లింక్ చేసిన మెడికల్ షాపులు లేవు. అయినా వెతకవచ్చు, మీ సొంత ప్రైవేట్ పత్రాలను వాడవచ్చు." },
+  noShops: {
+    en: "No linked pharmacies. You can still search and use your own private documents.",
+    te: "లింక్ చేసిన మెడికల్ షాపులు లేవు. అయినా వెతకవచ్చు, మీ సొంత ప్రైవేట్ పత్రాలను వాడవచ్చు.",
+  },
   preorderTitle: {
     en: "Send a medicine list (pre-order)",
     te: "మందుల జాబితా పంపండి (ప్రీ-ఆర్డర్)",
@@ -120,6 +126,16 @@ export const psUi = {
   note: { en: "Note for the shop (optional)", te: "షాప్‌కు గమనిక (ఐచ్ఛికం)" },
   send: { en: "Send pre-order", te: "ప్రీ-ఆర్డర్ పంపండి" },
   sent: { en: "Sent. The shop will mark it ready.", te: "పంపబడింది. షాప్ సిద్ధమని గుర్తిస్తుంది." },
+  rxAttach: { en: "Prescription (optional)", te: "ప్రిస్క్రిప్షన్ (ఐచ్ఛికం)" },
+  rxAttachNote: {
+    en: "Sending saves it in your private records and lets only this shop see it for 3 days.",
+    te: "పంపితే ఇది మీ ప్రైవేట్ రికార్డుల్లో సేవ్ అవుతుంది, 3 రోజులు ఈ షాప్ మాత్రమే చూడగలదు.",
+  },
+  asPerRx: { en: "Medicines as per prescription", te: "ప్రిస్క్రిప్షన్ ప్రకారం మందులు" },
+  rxBad: {
+    en: "Choose a photo or a PDF (up to 10 MB).",
+    te: "ఫోటో లేదా PDF ఎంచుకోండి (10 MB వరకు).",
+  },
   myPreorders: { en: "My pre-orders", te: "నా ప్రీ-ఆర్డర్లు" },
   cancel: { en: "Cancel", te: "రద్దు చేయండి" },
   confirmCancel: { en: "Cancel this pre-order?", te: "ఈ ప్రీ-ఆర్డర్ రద్దు చేయాలా?" },
@@ -210,9 +226,10 @@ export function normalizeCode(raw: string): string | null {
   return CODE_RE.test(c) ? c : null;
 }
 /** Only an explicitly consented, valid invitation may be sent to the existing join RPC. */
-export function buildShopJoin(raw: string, consent: boolean):
-  | { p_code: string; p_consent: true }
-  | { error: "consent_required" | "bad_code" } {
+export function buildShopJoin(
+  raw: string,
+  consent: boolean,
+): { p_code: string; p_consent: true } | { error: "consent_required" | "bad_code" } {
   if (!consent) return { error: "consent_required" };
   const code = normalizeCode(raw);
   return code ? { p_code: code, p_consent: true } : { error: "bad_code" };
@@ -243,6 +260,24 @@ export function buildPreorder(
   }
   if (items.length < 1 || items.length > 20) return { error: "bad_items" };
   return { items };
+}
+
+/**
+ * Items for a medicine request when a prescription may be attached (owner, 8 Nov 2026): rows without a name are
+ * skipped, and a request with only a prescription becomes one line "As per prescription" so the shop sees it.
+ */
+export function preorderItems(
+  lines: PreorderLine[],
+  note: string,
+  hasPrescription: boolean,
+  asPerPrescription: string,
+): { items: PreorderItem[] } | { error: "bad_items" | "text_too_long" } {
+  const named = lines.filter((l) => l.name.trim());
+  if (named.length === 0 && hasPrescription) {
+    if (note.trim().length > 300) return { error: "text_too_long" };
+    return { items: [{ name: asPerPrescription.slice(0, 120), qty: 1 }] };
+  }
+  return buildPreorder(named.length ? named : lines, note);
 }
 
 /** Next allowed shop actions for a pre-order status (mirrors respond_preorder in the database). */

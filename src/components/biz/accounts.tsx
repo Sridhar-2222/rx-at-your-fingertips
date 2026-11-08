@@ -1,4 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { UploadChoices } from "@/components/upload-choices";
 import { useRef, useState, type FormEvent } from "react";
 import { ChemistShopPage, type ShellProps, btn, btn2, field } from "@/components/chemist-shop-page";
 import { Loading, LoadFailed } from "@/components/net-status";
@@ -80,7 +81,7 @@ function AdminAccounts({ shop, user, only }: { shop: ChemistShop; user: string; 
     <div className="flex flex-wrap items-end gap-3">
       <label className="space-y-1"><span className="font-semibold">{t(ui.month)}</span><input type="month" value={month} onChange={(e) => e.target.value && setMonth(e.target.value)} className={field} /></label>
       <button type="button" className={btn2} onClick={() => storeInput.current?.click()}>🧾 {t(ui.storeBill)}</button>
-      <input ref={storeInput} type="file" accept={BILL_ACCEPT} className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) { setFile(f); setFromStore(true); formRef.current?.scrollIntoView({ behavior: "smooth" }); } e.target.value = ""; }} />
+      <input ref={storeInput} type="file" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) { setFile(f); setFromStore(true); formRef.current?.scrollIntoView({ behavior: "smooth" }); } e.target.value = ""; }} />
     </div>
 
     <form ref={formRef} onSubmit={submit} className="space-y-3 rounded-xl border-2 border-primary/30 p-4">
@@ -95,10 +96,7 @@ function AdminAccounts({ shop, user, only }: { shop: ChemistShop; user: string; 
       </div>
       {col === "purchases" && !file && !attached && <p className="font-semibold text-accent-foreground">{t(ui.askBill)}</p>}
       <fieldset data-upload-bill className={`space-y-2 rounded-lg p-3 ${col === "purchases" ? "border-2 border-accent bg-accent/10" : "border"}`}><legend className="px-1 text-lg font-bold">🧾 {t(col === "purchases" ? ui.billNeeded : ui.upload)}</legend>
-        <div className="flex flex-wrap gap-2">
-          <label className={`${btn2} inline-flex cursor-pointer items-center`}>📷 {t(ui.camera)}<input type="file" accept="image/*" capture="environment" className="sr-only" onChange={(e) => { setFile(e.target.files?.[0] ?? null); e.target.value = ""; }} /></label>
-          <label className={`${btn2} inline-flex cursor-pointer items-center`}>📄 {t(ui.file)}<input type="file" accept={BILL_ACCEPT} className="sr-only" onChange={(e) => { setFile(e.target.files?.[0] ?? null); e.target.value = ""; }} /></label>
-        </div>
+        <UploadChoices onFiles={(files) => setFile(files[0] ?? null)} />
         {file && <p className="text-sm">✓ {file.name} <button type="button" className="underline" onClick={() => setFile(null)}>×</button></p>}
         <label className="flex items-center gap-2"><input type="checkbox" className="h-6 w-6" checked={attached} onChange={(e) => setAttached(e.target.checked)} />{t(ui.attached)}</label>
       </fieldset>
