@@ -9,6 +9,7 @@ import { AGE_GROUPS, CONDITIONS, dietPrompt, dietUi as u, FOOD_TYPES } from "@/l
 export const Route = createFileRoute("/diet-plan")({
   validateSearch: (s: Record<string, unknown>) => ({
     c: typeof s["c"] === "string" ? s["c"] : undefined,
+    a: typeof s["a"] === "string" ? s["a"] : undefined,
   }),
   head: () => ({
     meta: [
@@ -29,9 +30,10 @@ const btn =
 
 function DietPlanPage() {
   const { t, lang } = useLang();
-  const { c } = Route.useSearch();
+  const { c, a } = Route.useSearch();
   const [condition, setCondition] = useState(c && CONDITIONS.some((x) => x.id === c) ? c : "");
-  const [age, setAge] = useState("adult");
+  // From the patient register: condition (c) and age group (a) only — never the patient's name or phone.
+  const [age, setAge] = useState(a && AGE_GROUPS.some((x) => x.id === a) ? a : "adult");
   const [food, setFood] = useState("veg");
   const [answerLang, setAnswerLang] = useState<"te" | "en">(lang === "te" ? "te" : "en");
   const [msg, setMsg] = useState<{ en: string; te: string } | null>(null);
