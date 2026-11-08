@@ -151,7 +151,7 @@ export function roleText(role: string): L {
 
 /** Only private in-app pages may be a post-sign-in destination (no external or arbitrary URLs). */
 export const PRIVATE_PATHS = [
-  "/patient-register","/pharmacy", "/shop-stock", "/orders", "/welcome", "/shortages", "/stock-import", "/my-health", "/learn", "/stock-moves", "/doctors", "/my-shops", "/patient-orders", "/directory-admin", "/my-medicines", "/rx-reading", "/stock-review", "/purchase-invoice", "/sales-bill", "/stock-records", "/special-drugs", "/share-receive", "/business-analytics", "/announcements", "/stock-book", "/whatsapp-link", "/accounts", "/attendance", "/daily-summary", "/bulk-reminder", "/biz", "/photo-review", "/photo-batch", "/photo-check",
+  "/patient-register", "/commands","/pharmacy", "/shop-stock", "/orders", "/welcome", "/shortages", "/stock-import", "/my-health", "/learn", "/stock-moves", "/doctors", "/my-shops", "/patient-orders", "/directory-admin", "/my-medicines", "/rx-reading", "/stock-review", "/purchase-invoice", "/sales-bill", "/stock-records", "/special-drugs", "/share-receive", "/business-analytics", "/announcements", "/stock-book", "/whatsapp-link", "/accounts", "/attendance", "/daily-summary", "/bulk-reminder", "/biz", "/photo-review", "/photo-batch", "/photo-check",
   "/biz/sales", "/biz/purchases", "/biz/salaries", "/biz/advances", "/biz/fixed", "/biz/maintenance", "/biz/variable", "/biz/misc", "/biz/attendance", "/biz/summary", "/biz/reminder", "/biz/monthly",
   // Reach benefit pages (src/lib/reach-home.ts); a test keeps this list in step with the area ids.
   "/reach/doctor-profile", "/reach/doctor-announce", "/reach/doctor-videos", "/reach/doctor-referrals",
