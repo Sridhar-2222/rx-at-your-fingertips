@@ -7,14 +7,13 @@ import {
   META_PROMPT,
   metaUi,
   parseMetaReply,
-  whatsappTextLink,
   type MetaKind,
 } from "@/lib/meta-ai-reading";
 
 type Msg = { en: string; te: string };
 
 /**
- * Free reading with the chemist's own Meta AI in WhatsApp: share photo + fixed instruction, paste the reply back.
+ * Free reading with the chemist's own Meta AI app (the only cloud reader on this screen): share photo + fixed instruction, paste the reply back.
  * Never shown for sales slips (patient names). Parsed values go to onFill, which fills only empty fields.
  */
 export function MetaAiReader({
@@ -69,14 +68,13 @@ export function MetaAiReader({
         setMsg(null);
       } else {
         await copyPrompt();
-        window.open(whatsappTextLink(prompt), "_blank", "noopener");
         setMsg(metaUi.noShare);
       }
     } catch (e) {
-      // Share sheet closed by the person is not an error; anything else falls back to the text link.
+      // Share list closed by the person is not an error; otherwise copy the instruction for the Meta AI app.
       if ((e as Error)?.name === "AbortError") setMsg(null);
       else {
-        window.open(whatsappTextLink(prompt), "_blank", "noopener");
+        await copyPrompt();
         setMsg(metaUi.noShare);
       }
     } finally {

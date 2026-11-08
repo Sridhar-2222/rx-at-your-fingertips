@@ -200,25 +200,25 @@ export function whatsappTextLink(text: string): string {
 }
 
 export const metaUi = {
-  title: p("Read free with Meta AI (app or WhatsApp)", "Meta AI (యాప్ లేదా వాట్సాప్)తో ఉచితంగా చదవండి"),
+  title: p("Read free with the Meta AI app", "Meta AI యాప్‌తో ఉచితంగా చదవండి"),
   how: p(
-    "1. Tap Send: choose the Meta AI app (or WhatsApp, then the Meta AI chat) and send.  2. Copy Meta AI's reply.  3. Paste it below and tap Fill.",
-    "1. పంపండి నొక్కి: Meta AI యాప్ (లేదా వాట్సాప్, తర్వాత Meta AI చాట్) ఎంచుకుని పంపండి.  2. Meta AI జవాబు కాపీ చేయండి.  3. కింద పేస్ట్ చేసి నింపండి నొక్కండి.",
+    "1. Tap Send and choose Meta AI in the list.  2. Copy Meta AI's reply.  3. Paste it below and tap Fill. Tip: long-press Meta AI in the list and choose Pin, so it is always first.",
+    "1. పంపండి నొక్కి, జాబితాలో Meta AI ఎంచుకోండి.  2. Meta AI జవాబు కాపీ చేయండి.  3. కింద పేస్ట్ చేసి నింపండి నొక్కండి. సూచన: జాబితాలో Meta AIని నొక్కి పట్టి Pin ఎంచుకోండి, అప్పుడు అది ఎప్పుడూ మొదట ఉంటుంది.",
   ),
   privacy: p(
-    "The photo goes to Meta from your own Meta AI app or WhatsApp. Use it only for medicine labels and supplier bills, never for patient papers.",
-    "ఫోటో మీ స్వంత Meta AI యాప్ లేదా వాట్సాప్ నుండి Metaకు వెళ్తుంది. మందుల లేబుళ్ళు, సరఫరాదారు బిల్లులకు మాత్రమే వాడండి, పేషెంట్ పత్రాలకు ఎప్పుడూ వద్దు.",
+    "The photo goes to Meta from your own Meta AI app. Use it only for medicine labels and supplier bills, never for patient papers.",
+    "ఫోటో మీ స్వంత Meta AI యాప్ నుండి Metaకు వెళ్తుంది. మందుల లేబుళ్ళు, సరఫరాదారు బిల్లులకు మాత్రమే వాడండి, పేషెంట్ పత్రాలకు ఎప్పుడూ వద్దు.",
   ),
   send: p("Send photo to Meta AI", "ఫోటోను Meta AIకి పంపండి"),
   preparing: p("Preparing photo…", "ఫోటో సిద్ధం చేస్తోంది…"),
   copyPrompt: p("Copy instruction only", "సూచన మాత్రమే కాపీ చేయండి"),
   copied: p(
-    "Instruction copied. In WhatsApp open Meta AI, paste it and attach the bill photo.",
-    "సూచన కాపీ అయింది. వాట్సాప్‌లో Meta AI తెరిచి, పేస్ట్ చేసి, బిల్లు ఫోటో జత చేయండి.",
+    "Instruction copied. Open the Meta AI app, paste it and attach the photo.",
+    "సూచన కాపీ అయింది. Meta AI యాప్ తెరిచి, పేస్ట్ చేసి, ఫోటో జత చేయండి.",
   ),
   noShare: p(
-    "This phone cannot share the photo directly. The instruction is copied and WhatsApp opens: choose Meta AI and attach the photo from your gallery (or paste the instruction in the Meta AI app).",
-    "ఈ ఫోన్ ఫోటోను నేరుగా పంపలేదు. సూచన కాపీ అయింది, వాట్సాప్ తెరుచుకుంటుంది: Meta AI ఎంచుకుని గ్యాలరీ నుండి ఫోటో జత చేయండి (లేదా Meta AI యాప్‌లో సూచన పేస్ట్ చేయండి).",
+    "This phone cannot share the photo directly. The instruction is copied: open the Meta AI app, paste it and attach the photo from your gallery.",
+    "ఈ ఫోన్ ఫోటోను నేరుగా పంపలేదు. సూచన కాపీ అయింది: Meta AI యాప్ తెరిచి, పేస్ట్ చేసి, గ్యాలరీ నుండి ఫోటో జత చేయండి.",
   ),
   savePhotosFirst: p(
     "Save the photos first, then send them.",
