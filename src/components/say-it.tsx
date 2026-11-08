@@ -134,6 +134,11 @@ export function SayIt({ kind }: { kind: string }) {
     if (what.t === "open") {
       speak(fill(t(u.opening), { page: t(what.title) }), lang);
       void navigate({ to: what.to as never });
+    } else if (what.t === "diet") {
+      void navigate({
+        to: "/diet-plan" as never,
+        search: { c: what.condition ?? undefined } as never,
+      });
     } else if (what.t === "join") {
       void navigate({ to: "/join/$code" as never, params: { code: what.code } as never });
     } else if (what.t === "ask" && what.text) {

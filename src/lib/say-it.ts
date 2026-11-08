@@ -2,6 +2,7 @@
 // Pure rules (English, Telugu, common Hinglish words) — no AI and nothing leaves the phone here. Actions that change
 // data (send a prescription, send an order) are only proposed; the person confirms with a tap.
 import { parseItems } from "./wa-ops";
+import { conditionIn, isDietQuestion } from "./diet-plan";
 import { reachAreasFor, type ReachPath } from "./reach-home";
 
 type T = { en: string; te: string };
@@ -19,6 +20,7 @@ export type Understood =
   | { t: "order"; items: { name: string; qty: number }[]; shop: SayShop | null }
   | { t: "join"; code: string }
   | { t: "emergency" }
+  | { t: "diet"; condition: string | null }
   | { t: "near"; place: PlaceKind }
   | { t: "open"; to: ReachPath; title: T }
   | { t: "ask"; text: string; to: AskTarget };
@@ -371,6 +373,8 @@ export function understand(raw: string, kind: string, shops: SayShop[] = []): Un
   const text = norm(raw);
   if (!text) return { t: "ask", text: "", to: "google" };
   if (has(text, EMERGENCY)) return { t: "emergency" };
+  // "diet for diabetes", "షుగర్ ఉన్నవారికి ఆహారం" → Diet plan page (Meta AI), condition picked when said.
+  if (isDietQuestion(text)) return { t: "diet", condition: conditionIn(text) };
 
   const join =
     /(?:^|\s)(?:join|code|shop code|చేరండి|కోడ్)?\s*([a-z0-9]{4})\s?([a-z0-9]{4})$/i.exec(text);

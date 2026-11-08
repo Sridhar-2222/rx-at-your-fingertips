@@ -69,8 +69,15 @@ test("each role gets its own Reach buttons, in the agreed number and order", () 
 
 test("only buttons with a working action are shown, in a grid that fits them", () => {
   const shown = (k: string) => visibleReachAreas(k).map((a) => a.title.en);
-  expect(shown("clinic")).toEqual(["Profile", "Announce", "Videos", "Referrals"]);
-  expect(shown("hospital")).toEqual(["Profile", "Announce", "Accounts", "Videos", "Referrals"]);
+  expect(shown("clinic")).toEqual(["Profile", "Announce", "Videos", "Referrals", "Patients"]);
+  expect(shown("hospital")).toEqual([
+    "Profile",
+    "Announce",
+    "Accounts",
+    "Videos",
+    "Referrals",
+    "Patients",
+  ]);
   expect(shown("distributor")).toEqual([
     "Orders",
     "Chemists",

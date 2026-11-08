@@ -80,6 +80,7 @@ const SCREEN_NAME: Record<ReachPath, T> = {
   "/shop-poster": p("Shop join poster", "షాప్ జాయిన్ పోస్టర్"),
   "/my-records": p("My records", "నా రికార్డులు"),
   "/gst-books": p("Profit & GST", "లాభం & GST"),
+  "/diet-plan": p("Diet plan", "ఆహార ప్రణాళిక"),
   "/gst-invoice": p("GST invoice", "GST ఇన్వాయిస్"),
 };
 
