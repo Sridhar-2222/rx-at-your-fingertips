@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { shareText, shareUi } from "@/lib/share-text";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { Mic, Pencil, Trash2, Utensils } from "lucide-react";
+import { Mic, Pencil, Share2, Trash2, Utensils } from "lucide-react";
 import { SiteShell } from "@/components/site-shell";
 import { Loading, LoadFailed } from "@/components/net-status";
 import { BackHome, NotMember } from "@/components/task-nav";
@@ -15,6 +16,7 @@ import {
   blankPatient,
   bmi,
   formProblem,
+  patientShareText,
   parseSpokenPatient,
   prUi as u,
   toRow,
@@ -414,6 +416,13 @@ function Register({ biz, canDelete }: { biz: string; canDelete: boolean }) {
               )}
               {r.note && <p className="text-sm italic">{r.note}</p>}
               <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => void shareText(patientShareText(r, lang === "te" ? "te" : "en"))}
+                  className="inline-flex min-h-11 items-center gap-1 rounded-lg border-2 border-primary px-3 font-semibold text-primary"
+                >
+                  <Share2 aria-hidden className="h-4 w-4" /> {t(shareUi.share)}
+                </button>
                 <Link
                   to="/diet-plan"
                   search={{ c: r.conditions[0], a: ageGroup(r.age) }}

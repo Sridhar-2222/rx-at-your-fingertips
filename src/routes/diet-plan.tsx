@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
+import { shareText } from "@/lib/share-text";
 import { createFileRoute } from "@tanstack/react-router";
-import { Copy, Send, Utensils } from "lucide-react";
+import { Copy, Send, Share2, Utensils } from "lucide-react";
 import { SiteShell } from "@/components/site-shell";
 import { BackHome } from "@/components/task-nav";
 import { useLang } from "@/lib/i18n";
@@ -37,6 +38,7 @@ function DietPlanPage() {
   const [food, setFood] = useState("veg");
   const [answerLang, setAnswerLang] = useState<"te" | "en">(lang === "te" ? "te" : "en");
   const [msg, setMsg] = useState<{ en: string; te: string } | null>(null);
+  const [answer, setAnswer] = useState("");
   useEffect(() => {
     if (c && CONDITIONS.some((x) => x.id === c)) setCondition(c);
   }, [c]);
@@ -190,6 +192,29 @@ function DietPlanPage() {
           </details>
         )}
 
+        {/* Send the checked plan on (owner, 8 Nov 2026): staff/doctor paste Meta AI's answer, correct it, share it. */}
+        <label className="block space-y-1 font-semibold">
+          {t(u.answerLabel)}
+          <textarea
+            value={answer}
+            onChange={(e) => setAnswer(e.target.value)}
+            rows={6}
+            maxLength={6000}
+            className="mt-1 w-full min-w-0 rounded-lg border-2 border-input bg-background p-2 font-normal"
+          />
+        </label>
+        <button
+          type="button"
+          disabled={!answer.trim()}
+          onClick={() =>
+            void shareText(
+              `${t(u.chartHeader)}${cond ? ` — ${t(cond.label)}` : ""}\n\n${answer.trim()}\n\n${t(u.general)}`,
+            )
+          }
+          className={`${btn} w-full bg-accent text-accent-foreground`}
+        >
+          <Share2 aria-hidden className="h-5 w-5" /> {t(u.sendToPatient)}
+        </button>
         <p className="rounded-lg bg-muted p-3 text-sm">{t(u.general)}</p>
         <p className="text-sm text-muted-foreground">{t(u.privacy)}</p>
         <p className="text-sm text-muted-foreground">{t(u.doctorTip)}</p>
