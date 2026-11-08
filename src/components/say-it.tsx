@@ -1,0 +1,526 @@
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useNavigate } from "@tanstack/react-router";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { Camera, MapPin, Mic, Phone, Search, Send, X } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { useLang } from "@/lib/i18n";
+import { compressImage, DOCUMENT } from "@/lib/image-compress";
+import { normalizeUpload } from "@/lib/document-upload";
+import { automaticTitle, uploadVault, vaultIdentity } from "@/lib/patient-vault";
+import { mUi, vaultFileOk } from "@/lib/modules";
+import { daysLabel, SHARE_DAYS, type ShareDays } from "@/lib/vault-share";
+import {
+  chatGptUrl,
+  fill,
+  googleUrl,
+  mapsUrl,
+  PLACE_NAME,
+  sayUi as u,
+  understand,
+  type SayShop,
+  type Understood,
+} from "@/lib/say-it";
+
+type Recognition = {
+  lang: string;
+  interimResults: boolean;
+  maxAlternatives: number;
+  onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
+  onerror: (() => void) | null;
+  onend: (() => void) | null;
+  start: () => void;
+  stop: () => void;
+};
+function getRecognition(): (new () => Recognition) | null {
+  if (typeof window === "undefined") return null;
+  const w = window as unknown as {
+    SpeechRecognition?: new () => Recognition;
+    webkitSpeechRecognition?: new () => Recognition;
+  };
+  return w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null;
+}
+/** Reads a short line aloud in the app language (guidance). Silently skipped where the phone has no voice. */
+function speak(text: string, lang: string) {
+  try {
+    const s = window.speechSynthesis;
+    if (!s) return;
+    s.cancel();
+    const m = new SpeechSynthesisUtterance(text);
+    m.lang = lang === "te" ? "te-IN" : "en-IN";
+    s.speak(m);
+  } catch {
+    /* no voice on this phone */
+  }
+}
+
+const btn =
+  "inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-4 font-bold disabled:opacity-50";
+const chip = (on: boolean) =>
+  `min-h-11 rounded-full border-2 px-3 text-sm font-semibold ${on ? "border-primary bg-primary text-primary-foreground" : "border-primary text-primary"}`;
+
+/** One window for every role: speak, type or (patients) add a prescription photo; the app does the rest. */
+export function SayIt({ kind }: { kind: string }) {
+  const { t, lang } = useLang();
+  const navigate = useNavigate();
+  const qc = useQueryClient();
+  const patient = kind === "patient";
+  const [text, setText] = useState("");
+  const [heard, setHeard] = useState("");
+  const [listening, setListening] = useState(false);
+  const [msg, setMsg] = useState<{ en: string; te: string } | null>(null);
+  const [plan, setPlan] = useState<Understood | null>(null);
+  const [shop, setShop] = useState<SayShop | null>(null);
+  const [days, setDays] = useState<ShareDays>(3);
+  const [photo, setPhoto] = useState<File | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState<string | null>(null);
+  const rec = useRef<Recognition | null>(null);
+  const camera = useRef<HTMLInputElement>(null);
+
+  const shops = useQuery({
+    queryKey: ["patient-shops"],
+    enabled: patient,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("list_my_shops");
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+  const active: SayShop[] = (shops.data ?? [])
+    .filter((s) => s.status === "active")
+    .map((s) => ({ business_id: s.business_id, shop_name: s.shop_name }));
+
+  useEffect(
+    () => () => {
+      const r = rec.current;
+      if (r) {
+        r.onresult = null;
+        r.onerror = null;
+        r.onend = null;
+        r.stop();
+      }
+    },
+    [],
+  );
+
+  function run(said: string) {
+    const clean = said.trim();
+    if (!clean) return;
+    setHeard(clean);
+    setDone(null);
+    setMsg(null);
+    const what = understand(clean, kind, active);
+    setPlan(what);
+    if (what.t === "send_rx" || what.t === "order") setShop(what.shop);
+    if (what.t === "open") {
+      speak(fill(t(u.opening), { page: t(what.title) }), lang);
+      void navigate({ to: what.to as never });
+    } else if (what.t === "join") {
+      void navigate({ to: "/join/$code" as never, params: { code: what.code } as never });
+    } else if (what.t === "emergency") speak(t(u.emergency), lang);
+    else if (what.t === "near") speak(fill(t(u.near), { place: t(PLACE_NAME[what.place]) }), lang);
+    else if (what.t === "send_rx")
+      speak(
+        what.shop
+          ? fill(t(u.sendRxQ), { shop: what.shop.shop_name, days: t(daysLabel[days]) })
+          : t(u.pickShop),
+        lang,
+      );
+    else if (what.t === "order")
+      speak(what.shop ? fill(t(u.orderQ), { shop: what.shop.shop_name }) : t(u.pickShop), lang);
+  }
+
+  function listen() {
+    const R = getRecognition();
+    if (!R) {
+      setMsg(u.noVoice);
+      return;
+    }
+    if (listening) {
+      rec.current?.stop();
+      return;
+    }
+    const r = new R();
+    r.lang = lang === "te" ? "te-IN" : "en-IN";
+    r.interimResults = false;
+    r.maxAlternatives = 1;
+    r.onresult = (e) => {
+      const said = e.results[0]?.[0]?.transcript ?? "";
+      setText(said);
+      run(said);
+    };
+    r.onerror = () => setMsg(u.voiceFailed);
+    r.onend = () => setListening(false);
+    rec.current = r;
+    setMsg(null);
+    setListening(true);
+    try {
+      r.start();
+    } catch {
+      setListening(false);
+      setMsg(u.voiceFailed);
+    }
+  }
+
+  function submit(e: FormEvent) {
+    e.preventDefault();
+    run(text);
+  }
+
+  function pickPhoto(f: File | undefined) {
+    if (!f) return;
+    const file = normalizeUpload(f);
+    if (!vaultFileOk(file)) {
+      setMsg(u.failed);
+      return;
+    }
+    setPhoto(file);
+    setDone(null);
+    // A photo on its own means "send this prescription"; the shop is said or picked next.
+    if (!plan || plan.t !== "send_rx") {
+      setPlan({ t: "send_rx", shop: active.length === 1 ? active[0]! : null });
+      setShop(active.length === 1 ? active[0]! : null);
+    }
+    speak(t(u.photoReady), lang);
+  }
+
+  async function sendRx() {
+    if (!shop || !photo || busy) return;
+    setBusy(true);
+    setMsg(null);
+    try {
+      const { data: auth } = await supabase.auth.getUser();
+      const user = auth.user?.id;
+      if (!user) throw new Error("signed_out");
+      const now = Date.now();
+      await uploadVault(
+        {
+          user,
+          file: photo,
+          consent: true,
+          kind: "prescription",
+          title: automaticTitle(t(mUi.prescription), now),
+          date: "",
+          now,
+        },
+        {
+          active: () => true,
+          authorize: async () => (await supabase.auth.getUser()).data.user?.id ?? null,
+          prepare: (f) => compressImage(f, DOCUMENT),
+          find: async (id) => {
+            const { data, error } = await supabase
+              .from("patient_records")
+              .select("id,title,kind,record_date,file_path,created_at")
+              .eq("user_id", user)
+              .eq("id", id)
+              .maybeSingle();
+            if (error) throw error;
+            return data;
+          },
+          upload: async (path, small) => {
+            const { error } = await supabase.storage
+              .from("patient-vault")
+              .upload(path, small, { contentType: small.type, upsert: false });
+            if (error && !/already exists|duplicate/i.test(error.message)) throw error;
+          },
+          insert: async (row) => {
+            const { error } = await supabase.from("patient_records").insert(row);
+            if (error) throw error;
+          },
+          remove: async (path) => {
+            await supabase.storage.from("patient-vault").remove([path]);
+          },
+          stage: () => {},
+        },
+      );
+      // Same id the upload used (content-derived), so a repeat send shares the existing record.
+      const record = await vaultIdentity(user, await normalizeUpload(photo).arrayBuffer());
+      const { error } = await supabase.rpc("share_record", {
+        p_record: record,
+        p_business: shop.business_id,
+        p_days: days,
+        p_consent: true,
+      });
+      if (error) throw error;
+      const ok = fill(t(u.rxSent), { shop: shop.shop_name });
+      setDone(ok);
+      speak(ok, lang);
+      setPhoto(null);
+      setPlan(null);
+      void qc.invalidateQueries({ queryKey: ["my-record-shares"] });
+    } catch {
+      setMsg(u.failed);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function sendOrder() {
+    if (!shop || busy || plan?.t !== "order") return;
+    setBusy(true);
+    setMsg(null);
+    try {
+      const { error } = await supabase.rpc("submit_preorder", {
+        p_business: shop.business_id,
+        p_request: crypto.randomUUID(),
+        p_note: "",
+        p_items: plan.items,
+      });
+      if (error) throw error;
+      const ok = fill(t(u.orderSent), { shop: shop.shop_name });
+      setDone(ok);
+      speak(ok, lang);
+      setPlan(null);
+    } catch {
+      setMsg(u.failed);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const shopPicker = (
+    <div className="space-y-2">
+      {active.length === 0 ? (
+        <p>
+          {t(u.noShops)}{" "}
+          <a href="/my-shops" className="font-semibold text-primary underline">
+            {t(u.myShops)}
+          </a>
+        </p>
+      ) : (
+        <>
+          {!shop && <p className="font-semibold">{t(u.pickShop)}</p>}
+          <div className="flex flex-wrap gap-2">
+            {active.map((s) => (
+              <button
+                key={s.business_id}
+                type="button"
+                onClick={() => setShop(s)}
+                className={chip(shop?.business_id === s.business_id)}
+              >
+                {s.shop_name}
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+    </div>
+  );
+
+  return (
+    <section
+      className="space-y-3 rounded-2xl border-2 border-primary bg-card p-4"
+      aria-label={t(u.title)}
+    >
+      <h2 className="text-xl font-bold text-primary">{t(u.title)}</h2>
+      <p className="text-sm text-muted-foreground">{t(patient ? u.hintPatient : u.hintBusiness)}</p>
+      <div className={`grid gap-2 ${patient ? "grid-cols-2" : "grid-cols-1"}`}>
+        <button
+          type="button"
+          onClick={listen}
+          aria-pressed={listening}
+          className={`${btn} min-h-16 text-lg ${listening ? "animate-pulse bg-destructive text-destructive-foreground" : "bg-primary text-primary-foreground"}`}
+        >
+          <Mic aria-hidden className="h-6 w-6" /> {t(listening ? u.listening : u.speak)}
+        </button>
+        {patient && (
+          <button
+            type="button"
+            onClick={() => camera.current?.click()}
+            className={`${btn} min-h-16 border-2 border-primary text-primary`}
+          >
+            <Camera aria-hidden className="h-6 w-6" /> {t(u.photo)}
+          </button>
+        )}
+      </div>
+      {patient && (
+        <input
+          ref={camera}
+          type="file"
+          accept="image/*"
+          capture="environment"
+          className="sr-only"
+          aria-label={t(u.photo)}
+          onChange={(e) => {
+            pickPhoto(e.target.files?.[0]);
+            e.target.value = "";
+          }}
+        />
+      )}
+      <form onSubmit={submit} className="flex gap-2">
+        <input
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          placeholder={t(u.typeHere)}
+          aria-label={t(u.typeHere)}
+          maxLength={200}
+          className="min-h-12 min-w-0 flex-1 rounded-lg border-2 border-input bg-background px-3"
+        />
+        <button type="submit" className={`${btn} bg-accent text-accent-foreground`}>
+          {t(u.go)}
+        </button>
+      </form>
+      {heard && (
+        <p className="text-sm">
+          <span className="text-muted-foreground">{t(u.heard)}</span> “{heard}”
+        </p>
+      )}
+
+      {plan && (
+        <div className="space-y-3 rounded-xl border-2 border-accent bg-accent/10 p-3">
+          {plan.t === "emergency" && (
+            <>
+              <p className="text-lg font-bold">{t(u.emergency)}</p>
+              <a
+                href="tel:108"
+                className={`${btn} w-full bg-destructive text-destructive-foreground`}
+              >
+                <Phone aria-hidden className="h-5 w-5" /> {t(u.call108)}
+              </a>
+            </>
+          )}
+          {plan.t === "near" && (
+            <>
+              <p className="font-semibold">
+                {fill(t(u.near), { place: t(PLACE_NAME[plan.place]) })}
+              </p>
+              <a
+                href={mapsUrl(plan.place)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`${btn} w-full bg-primary text-primary-foreground`}
+              >
+                <MapPin aria-hidden className="h-5 w-5" /> {t(u.openMap)}
+              </a>
+            </>
+          )}
+          {plan.t === "open" && (
+            <p className="font-semibold">{fill(t(u.opening), { page: t(plan.title) })}</p>
+          )}
+          {plan.t === "ask" && plan.text && (
+            <>
+              <p className="font-semibold">{t(u.ask)}</p>
+              <div className="grid grid-cols-2 gap-2">
+                <a
+                  href={googleUrl(plan.text)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`${btn} bg-primary text-primary-foreground`}
+                >
+                  <Search aria-hidden className="h-5 w-5" /> {t(u.google)}
+                </a>
+                <a
+                  href={chatGptUrl(plan.text)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`${btn} border-2 border-primary text-primary`}
+                >
+                  {t(u.chatgpt)}
+                </a>
+              </div>
+            </>
+          )}
+          {plan.t === "send_rx" && (
+            <>
+              {shopPicker}
+              {shop && (
+                <p className="font-semibold">
+                  {fill(t(u.sendRxQ), { shop: shop.shop_name, days: t(daysLabel[days]) })}
+                </p>
+              )}
+              <div className="flex flex-wrap gap-2">
+                {SHARE_DAYS.map((d) => (
+                  <button
+                    key={d}
+                    type="button"
+                    onClick={() => setDays(d)}
+                    className={chip(days === d)}
+                  >
+                    {t(daysLabel[d])}
+                  </button>
+                ))}
+              </div>
+              {photo ? (
+                <p className="text-sm">📷 {photo.name || t(u.photo)}</p>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => camera.current?.click()}
+                  className={`${btn} w-full border-2 border-primary text-primary`}
+                >
+                  <Camera aria-hidden className="h-5 w-5" /> {t(u.needPhoto)}
+                </button>
+              )}
+              <p className="text-xs text-muted-foreground">{t(u.rxConsent)}</p>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  disabled={!shop || !photo || busy}
+                  onClick={() => void sendRx()}
+                  className={`${btn} bg-primary text-primary-foreground`}
+                >
+                  <Send aria-hidden className="h-5 w-5" /> {t(busy ? u.sending : u.send)}
+                </button>
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => {
+                    setPlan(null);
+                    setPhoto(null);
+                  }}
+                  className={`${btn} border-2`}
+                >
+                  <X aria-hidden className="h-5 w-5" /> {t(u.cancel)}
+                </button>
+              </div>
+            </>
+          )}
+          {plan.t === "order" && (
+            <>
+              <ul className="list-inside list-disc">
+                {plan.items.map((i, k) => (
+                  <li key={k}>
+                    <b>{i.name}</b> × {i.qty}
+                  </li>
+                ))}
+              </ul>
+              {shopPicker}
+              {shop && (
+                <p className="font-semibold">{fill(t(u.orderQ), { shop: shop.shop_name })}</p>
+              )}
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  disabled={!shop || busy}
+                  onClick={() => void sendOrder()}
+                  className={`${btn} bg-primary text-primary-foreground`}
+                >
+                  <Send aria-hidden className="h-5 w-5" /> {t(busy ? u.sending : u.send)}
+                </button>
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => setPlan(null)}
+                  className={`${btn} border-2`}
+                >
+                  <X aria-hidden className="h-5 w-5" /> {t(u.cancel)}
+                </button>
+              </div>
+            </>
+          )}
+        </div>
+      )}
+      {done && (
+        <p role="status" className="rounded-lg bg-secondary p-3 font-semibold">
+          {done}
+        </p>
+      )}
+      {msg && (
+        <p role="alert" className="font-semibold text-destructive">
+          {t(msg)}
+        </p>
+      )}
+      <p className="text-xs text-muted-foreground">{t(u.privacy)}</p>
+    </section>
+  );
+}
