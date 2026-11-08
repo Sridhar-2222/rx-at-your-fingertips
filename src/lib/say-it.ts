@@ -11,6 +11,9 @@ export type SayShop = { business_id: string; shop_name: string };
 export type PlaceKind =
   "hospital" | "lab" | "pharmacy" | "doctor" | "blood bank" | "scan centre" | "ambulance";
 
+/** Where a free question goes: addresses/phones → Justdial, medicines → Gemini (Google AI), anything else → Google. */
+export type AskTarget = "justdial" | "gemini" | "google";
+
 export type Understood =
   | { t: "send_rx"; shop: SayShop | null }
   | { t: "order"; items: { name: string; qty: number }[]; shop: SayShop | null }
@@ -18,7 +21,7 @@ export type Understood =
   | { t: "emergency" }
   | { t: "near"; place: PlaceKind }
   | { t: "open"; to: ReachPath; title: T }
-  | { t: "ask"; text: string };
+  | { t: "ask"; text: string; to: AskTarget };
 
 /** Telugu/Hindi words (any letter outside plain English) are matched inside the text, not as whole words. */
 const NON_ASCII = /[^\u0020-\u007E]/;
@@ -261,10 +264,112 @@ export function spokenQty(segment: string): string {
   return words.join(" ");
 }
 
+const ADDRESS = [
+  "address",
+  "addresses",
+  "location",
+  "located",
+  "where is",
+  "contact",
+  "phone number",
+  "mobile number",
+  "number of",
+  "timings",
+  "timing",
+  "open now",
+  "directions",
+  "route to",
+  "near",
+  "nearby",
+  "nearest",
+  "చిరునామా",
+  "అడ్రస్",
+  "ఎక్కడ",
+  "ఫోన్ నంబర్",
+  "నంబర్",
+  "దారి",
+  "సమయాలు",
+  "पता",
+  "कहाँ",
+  "कहां",
+  "नंबर",
+];
+const DRUG = [
+  "medicine",
+  "medicines",
+  "tablet",
+  "tablets",
+  "tab",
+  "syrup",
+  "capsule",
+  "capsules",
+  "injection",
+  "drug",
+  "drugs",
+  "dose",
+  "dosage",
+  "side effect",
+  "side effects",
+  "uses",
+  "use of",
+  "used for",
+  "composition",
+  "salt",
+  "generic",
+  "brand",
+  "brands",
+  "substitute",
+  "alternative",
+  "price",
+  "cost",
+  "mrp",
+  "interaction",
+  "overdose",
+  "contraindication",
+  "మందు",
+  "మందులు",
+  "టాబ్లెట్",
+  "సిరప్",
+  "ఇంజెక్షన్",
+  "డోస్",
+  "దుష్ప్రభావాలు",
+  "సైడ్ ఎఫెక్ట్స్",
+  "ఉపయోగాలు",
+  "ధర",
+  "బ్రాండ్",
+  "दवा",
+  "दवाई",
+  "गोली",
+  "खुराक",
+  "साइड इफेक्ट",
+  "उपयोग",
+  "कीमत",
+];
+/** What to look up on Justdial: the place/name without "address", "phone number", "where is"… */
+export function addressSubject(q: string): string {
+  let out = ` ${q} `;
+  for (const w of [...ADDRESS].sort((x, y) => y.length - x.length)) {
+    const re = NON_ASCII.test(w)
+      ? new RegExp(w, "gi")
+      : new RegExp(`\\s${w.replace(/ /g, "\\s+")}(?=\\s)`, "gi");
+    out = out.replace(re, " ");
+  }
+  out = out
+    .replace(/\s(of|for|the|ka|ki|ke|కి|కు|का|की)\s/gi, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  return out || q.trim();
+}
+
+/** A medicine question: medicine words, or a strength like 650 mg / 5 ml. */
+export function isDrugQuestion(text: string): boolean {
+  return has(text, DRUG) || /\b\d+(\.\d+)?\s?(mg|mcg|ml|gm|g|iu)\b/i.test(text);
+}
+
 /** Spoken/typed text → what to do. `kind` is the person's role (patient, chemist, hospital, clinic, distributor). */
 export function understand(raw: string, kind: string, shops: SayShop[] = []): Understood {
   const text = norm(raw);
-  if (!text) return { t: "ask", text: "" };
+  if (!text) return { t: "ask", text: "", to: "google" };
   if (has(text, EMERGENCY)) return { t: "emergency" };
 
   const join =
@@ -298,9 +403,29 @@ export function understand(raw: string, kind: string, shops: SayShop[] = []): Un
     if (place) return { t: "near", place: place[0] };
   }
 
+  // Master search: an address or a medicine question goes straight to the right site, before page names.
+  const q = raw.trim().slice(0, 200);
+  const page = exactAction(text, kind);
+  if (page) return { t: "open", ...page };
+  if (has(text, ADDRESS)) return { t: "ask", text: q, to: "justdial" };
+  if (isDrugQuestion(text)) return { t: "ask", text: q, to: "gemini" };
   const open = bestAction(text, kind);
   if (open) return { t: "open", ...open };
-  return { t: "ask", text: raw.trim().slice(0, 200) };
+  return { t: "ask", text: q, to: "google" };
+}
+
+/** A button or button group named exactly as said ("Medicines", "Shortage list"): its first working page. */
+export function exactAction(text: string, kind: string): { to: ReachPath; title: T } | null {
+  const said = norm(text);
+  for (const area of reachAreasFor(kind)) {
+    for (const item of area.items)
+      if (item.to && (norm(item.title.en) === said || norm(item.title.te) === said))
+        return { to: item.to, title: item.title };
+    const first = area.items.find((i) => i.to);
+    if (first?.to && (norm(area.title.en) === said || norm(area.title.te) === said))
+      return { to: first.to, title: area.title };
+  }
+  return null;
 }
 
 /** The role's button whose name best matches what was said (all words of a short name, or most of a long one). */
@@ -335,7 +460,9 @@ export function bestAction(text: string, kind: string): { to: ReachPath; title: 
 export const mapsUrl = (place: PlaceKind) =>
   `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${place} near me`)}`;
 export const googleUrl = (q: string) => `https://www.google.com/search?q=${encodeURIComponent(q)}`;
-export const chatGptUrl = (q: string) => `https://chatgpt.com/?q=${encodeURIComponent(q)}`;
+/** Gemini answer for a medicine question: Google's AI Mode (Gemini), no sign-in needed. */
+export const geminiUrl = (q: string) =>
+  `https://www.google.com/search?udm=50&q=${encodeURIComponent(q)}`;
 /** Justdial listing for a search in a town, e.g. ("hospitals", "Karimnagar") → justdial.com/Karimnagar/Hospitals. */
 export function justdialUrl(q: string, town: string): string {
   const slug = (x: string) =>
@@ -445,7 +572,8 @@ export const sayUi = {
   open: p("Open", "తెరవండి"),
   ask: p("Look it up:", "వెతకండి:"),
   google: p("Google", "Google"),
-  chatgpt: p("ChatGPT", "ChatGPT"),
+  gemini: p("Gemini (Google AI)", "Gemini (Google AI)"),
+  sendingTo: p("Opening {site}…", "{site} తెరుస్తోంది…"),
   justdial: p("Justdial", "Justdial"),
   town: p("Town for Justdial", "Justdial కోసం ఊరు"),
   failed: p(

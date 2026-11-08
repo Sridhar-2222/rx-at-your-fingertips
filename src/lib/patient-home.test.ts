@@ -5,8 +5,9 @@ import { googleSearchUrl } from "./web-search";
 test("Google shortcut opens its homepage without patient query or details", () => {
   expect(patientSearchShortcuts.google).toBe("https://www.google.com/");
 });
-test("ChatGPT shortcut opens external access without patient query or details", () => {
-  expect(patientSearchShortcuts.chatgpt).toBe("https://chatgpt.com/");
+test("Justdial shortcut opens its homepage without patient query or details (ChatGPT removed, owner 8 Nov 2026)", () => {
+  expect(patientSearchShortcuts.justdial).toBe("https://www.justdial.com/");
+  expect(Object.keys(patientSearchShortcuts)).not.toContain("chatgpt");
 });
 
 test("medicine search reuses Google without asserting inventory", () => {

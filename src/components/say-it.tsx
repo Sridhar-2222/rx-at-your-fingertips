@@ -10,7 +10,8 @@ import { automaticTitle, uploadVault, vaultIdentity } from "@/lib/patient-vault"
 import { mUi, vaultFileOk } from "@/lib/modules";
 import { daysLabel, SHARE_DAYS, type ShareDays } from "@/lib/vault-share";
 import {
-  chatGptUrl,
+  addressSubject,
+  geminiUrl,
   fill,
   googleUrl,
   justdialUrl,
@@ -110,7 +111,17 @@ export function SayIt({ kind }: { kind: string }) {
     [],
   );
 
-  function run(said: string) {
+  const askUrl = (to: "justdial" | "gemini" | "google", q: string) =>
+    to === "justdial"
+      ? justdialUrl(addressSubject(q), town)
+      : to === "gemini"
+        ? geminiUrl(q)
+        : googleUrl(q);
+  const siteName = (to: "justdial" | "gemini" | "google") =>
+    t(to === "justdial" ? u.justdial : to === "gemini" ? u.gemini : u.google);
+
+  /** fromTap: typed + Go (a tap) may open a new tab; after speaking phones block new tabs, so the same tab is used. */
+  function run(said: string, fromTap = false) {
     const clean = said.trim();
     if (!clean) return;
     setHeard(clean);
@@ -124,6 +135,12 @@ export function SayIt({ kind }: { kind: string }) {
       void navigate({ to: what.to as never });
     } else if (what.t === "join") {
       void navigate({ to: "/join/$code" as never, params: { code: what.code } as never });
+    } else if (what.t === "ask" && what.text) {
+      // Master search: go straight to the right site (Justdial / Gemini / Google). Back returns to the app.
+      speak(fill(t(u.sendingTo), { site: siteName(what.to) }), lang);
+      const url = askUrl(what.to, what.text);
+      if (fromTap) window.open(url, "_blank", "noopener,noreferrer");
+      else window.setTimeout(() => window.location.assign(url), 900);
     } else if (what.t === "emergency") speak(t(u.emergency), lang);
     else if (what.t === "near") speak(fill(t(u.near), { place: t(PLACE_NAME[what.place]) }), lang);
     else if (what.t === "send_rx")
@@ -171,7 +188,7 @@ export function SayIt({ kind }: { kind: string }) {
 
   function submit(e: FormEvent) {
     e.preventDefault();
-    run(text);
+    run(text, true);
   }
 
   function pickPhoto(f: File | undefined) {
@@ -414,32 +431,30 @@ export function SayIt({ kind }: { kind: string }) {
           )}
           {plan.t === "ask" && plan.text && (
             <>
-              <p className="font-semibold">{t(u.ask)}</p>
+              <p className="font-semibold">{fill(t(u.sendingTo), { site: siteName(plan.to) })}</p>
+              <a
+                href={askUrl(plan.to, plan.text)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`${btn} w-full bg-primary text-primary-foreground`}
+              >
+                <Search aria-hidden className="h-5 w-5" /> {siteName(plan.to)}
+                {plan.to === "justdial" ? ` · ${town}` : ""}
+              </a>
               <div className="grid grid-cols-2 gap-2">
-                <a
-                  href={googleUrl(plan.text)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={`${btn} bg-primary text-primary-foreground`}
-                >
-                  <Search aria-hidden className="h-5 w-5" /> {t(u.google)}
-                </a>
-                <a
-                  href={chatGptUrl(plan.text)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={`${btn} border-2 border-primary text-primary`}
-                >
-                  {t(u.chatgpt)}
-                </a>
-                <a
-                  href={justdialUrl(plan.text, town)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={`${btn} col-span-2 border-2 border-primary text-primary`}
-                >
-                  {t(u.justdial)} · {town}
-                </a>
+                {(["justdial", "gemini", "google"] as const)
+                  .filter((to) => to !== plan.to)
+                  .map((to) => (
+                    <a
+                      key={to}
+                      href={askUrl(to, plan.text)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={`${btn} border-2 border-primary text-sm text-primary`}
+                    >
+                      {siteName(to)}
+                    </a>
+                  ))}
               </div>
             </>
           )}

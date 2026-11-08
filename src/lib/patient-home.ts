@@ -2,8 +2,8 @@ export const patientHomeUi = {
   search: { en: "Find medicine, hospital or emergency service", te: "మందు, ఆసుపత్రి లేదా అత్యవసర సేవ వెతకండి" },
   placeholder: { en: "Medicine, hospital, emergency…", te: "మందు, ఆసుపత్రి, అత్యవసరం…" },
   googleShortcut: { en: "Google Search", te: "Googleలో వెతకండి" },
-  chatgptShortcut: { en: "ChatGPT (OpenAI)", te: "ChatGPT (OpenAI)" },
-  externalSearchNote: { en: "Opens Google or ChatGPT in a separate tab.", te: "Google లేదా ChatGPT వేరే ట్యాబ్‌లో తెరుచుకుంటుంది." },
+  justdialShortcut: { en: "Justdial (addresses & phones)", te: "Justdial (చిరునామాలు & ఫోన్లు)" },
+  externalSearchNote: { en: "Opens Google or Justdial in a separate tab.", te: "Google లేదా Justdial వేరే ట్యాబ్‌లో తెరుచుకుంటుంది." },
   upload: { en: "Upload prescription / report", te: "ప్రిస్క్రిప్షన్ / రిపోర్ట్ అప్‌లోడ్" },
   more: { en: "More / help", te: "మరిన్ని / సహాయం" },
   medicine: { en: "Medicine — Google results", te: "మందు — Google ఫలితాలు" },
@@ -16,7 +16,7 @@ export const patientHomeUi = {
 /** Plain external access: never append a patient's query or details. */
 export const patientSearchShortcuts = {
   google: "https://www.google.com/",
-  chatgpt: "https://chatgpt.com/",
+  justdial: "https://www.justdial.com/",
 } as const;
 
 /** Keep useful names/towns, but don't filter out all listings for a category-only request. */

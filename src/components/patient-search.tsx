@@ -21,7 +21,7 @@ export function PatientSearch() {
           <a href={patientSearchShortcuts.google} target="_blank" rel="noopener noreferrer"><span>{t(patientHomeUi.googleShortcut)}</span><ExternalLink className="size-4 shrink-0" aria-hidden /></a>
         </Button>
         <Button asChild variant="outline" className="h-auto min-h-12 min-w-0 whitespace-normal px-2 py-2 text-sm">
-          <a href={patientSearchShortcuts.chatgpt} target="_blank" rel="noopener noreferrer"><span>{t(patientHomeUi.chatgptShortcut)}</span><ExternalLink className="size-4 shrink-0" aria-hidden /></a>
+          <a href={patientSearchShortcuts.justdial} target="_blank" rel="noopener noreferrer"><span>{t(patientHomeUi.justdialShortcut)}</span><ExternalLink className="size-4 shrink-0" aria-hidden /></a>
         </Button>
       </div>
       <p className="text-sm text-muted-foreground">{t(patientHomeUi.externalSearchNote)}</p>
