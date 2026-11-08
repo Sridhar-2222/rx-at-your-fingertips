@@ -1,3 +1,4 @@
+import { HospitalDeskButton } from "@/components/hospital-desk-button";
 import { VaultButton } from "@/components/vault-button";
 import { useVertical } from "@/lib/use-vertical";
 import { membersForVertical } from "@/lib/verticals";
@@ -119,6 +120,7 @@ function PharmacyPage() {
                 // Owner plan 8 Nov 2026: buttons only; every task is under a button (tests), so no second list.
                 <div className="space-y-5">
                   <SayIt kind={m.businesses?.kind ?? ""} businessId={m.business_id} />
+                  {(m.businesses?.kind === "hospital" || m.businesses?.kind === "clinic") && <HospitalDeskButton />}
                   <ReachGrid kind={m.businesses?.kind} />
                   <VaultButton />
                   <VideoPlayerBox />

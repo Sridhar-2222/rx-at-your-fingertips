@@ -42,6 +42,7 @@ import { Route as AuthenticatedFeaturesRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedGstBooksRouteImport } from './routes/_authenticated/gst-books'
 import { Route as AuthenticatedGstInvoiceRouteImport } from './routes/_authenticated/gst-invoice'
 import { Route as AuthenticatedHelpRouteImport } from './routes/_authenticated/help'
+import { Route as AuthenticatedHospitalDeskRouteImport } from './routes/_authenticated/hospital-desk'
 import { Route as AuthenticatedImprovementRegisterRouteImport } from './routes/_authenticated/improvement-register'
 import { Route as AuthenticatedMyHealthRouteImport } from './routes/_authenticated/my-health'
 import { Route as AuthenticatedMyMedicinesRouteImport } from './routes/_authenticated/my-medicines'
@@ -260,6 +261,12 @@ const AuthenticatedHelpRoute = AuthenticatedHelpRouteImport.update({
   path: '/help',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedHospitalDeskRoute =
+  AuthenticatedHospitalDeskRouteImport.update({
+    id: '/hospital-desk',
+    path: '/hospital-desk',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedImprovementRegisterRoute =
   AuthenticatedImprovementRegisterRouteImport.update({
     id: '/improvement-register',
@@ -549,6 +556,7 @@ export interface FileRoutesByFullPath {
   '/gst-books': typeof AuthenticatedGstBooksRoute
   '/gst-invoice': typeof AuthenticatedGstInvoiceRoute
   '/help': typeof AuthenticatedHelpRoute
+  '/hospital-desk': typeof AuthenticatedHospitalDeskRoute
   '/improvement-register': typeof AuthenticatedImprovementRegisterRoute
   '/my-health': typeof AuthenticatedMyHealthRoute
   '/my-medicines': typeof AuthenticatedMyMedicinesRoute
@@ -631,6 +639,7 @@ export interface FileRoutesByTo {
   '/gst-books': typeof AuthenticatedGstBooksRoute
   '/gst-invoice': typeof AuthenticatedGstInvoiceRoute
   '/help': typeof AuthenticatedHelpRoute
+  '/hospital-desk': typeof AuthenticatedHospitalDeskRoute
   '/improvement-register': typeof AuthenticatedImprovementRegisterRoute
   '/my-health': typeof AuthenticatedMyHealthRoute
   '/my-medicines': typeof AuthenticatedMyMedicinesRoute
@@ -715,6 +724,7 @@ export interface FileRoutesById {
   '/_authenticated/gst-books': typeof AuthenticatedGstBooksRoute
   '/_authenticated/gst-invoice': typeof AuthenticatedGstInvoiceRoute
   '/_authenticated/help': typeof AuthenticatedHelpRoute
+  '/_authenticated/hospital-desk': typeof AuthenticatedHospitalDeskRoute
   '/_authenticated/improvement-register': typeof AuthenticatedImprovementRegisterRoute
   '/_authenticated/my-health': typeof AuthenticatedMyHealthRoute
   '/_authenticated/my-medicines': typeof AuthenticatedMyMedicinesRoute
@@ -799,6 +809,7 @@ export interface FileRouteTypes {
     | '/gst-books'
     | '/gst-invoice'
     | '/help'
+    | '/hospital-desk'
     | '/improvement-register'
     | '/my-health'
     | '/my-medicines'
@@ -881,6 +892,7 @@ export interface FileRouteTypes {
     | '/gst-books'
     | '/gst-invoice'
     | '/help'
+    | '/hospital-desk'
     | '/improvement-register'
     | '/my-health'
     | '/my-medicines'
@@ -964,6 +976,7 @@ export interface FileRouteTypes {
     | '/_authenticated/gst-books'
     | '/_authenticated/gst-invoice'
     | '/_authenticated/help'
+    | '/_authenticated/hospital-desk'
     | '/_authenticated/improvement-register'
     | '/_authenticated/my-health'
     | '/_authenticated/my-medicines'
@@ -1284,6 +1297,13 @@ declare module '@tanstack/react-router' {
       path: '/help'
       fullPath: '/help'
       preLoaderRoute: typeof AuthenticatedHelpRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/hospital-desk': {
+      id: '/_authenticated/hospital-desk'
+      path: '/hospital-desk'
+      fullPath: '/hospital-desk'
+      preLoaderRoute: typeof AuthenticatedHospitalDeskRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/improvement-register': {
@@ -1639,6 +1659,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedGstBooksRoute: typeof AuthenticatedGstBooksRoute
   AuthenticatedGstInvoiceRoute: typeof AuthenticatedGstInvoiceRoute
   AuthenticatedHelpRoute: typeof AuthenticatedHelpRoute
+  AuthenticatedHospitalDeskRoute: typeof AuthenticatedHospitalDeskRoute
   AuthenticatedImprovementRegisterRoute: typeof AuthenticatedImprovementRegisterRoute
   AuthenticatedMyHealthRoute: typeof AuthenticatedMyHealthRoute
   AuthenticatedMyMedicinesRoute: typeof AuthenticatedMyMedicinesRoute
@@ -1687,6 +1708,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedGstBooksRoute: AuthenticatedGstBooksRoute,
   AuthenticatedGstInvoiceRoute: AuthenticatedGstInvoiceRoute,
   AuthenticatedHelpRoute: AuthenticatedHelpRoute,
+  AuthenticatedHospitalDeskRoute: AuthenticatedHospitalDeskRoute,
   AuthenticatedImprovementRegisterRoute: AuthenticatedImprovementRegisterRoute,
   AuthenticatedMyHealthRoute: AuthenticatedMyHealthRoute,
   AuthenticatedMyMedicinesRoute: AuthenticatedMyMedicinesRoute,
