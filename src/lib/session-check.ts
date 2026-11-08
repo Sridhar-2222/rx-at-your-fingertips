@@ -4,7 +4,10 @@
 // returning patient was asked to set everything up again.
 import { supabase } from "@/integrations/supabase/client";
 
-export type AuthErr = { name?: string | undefined; status?: number | undefined; message?: string | undefined } | null | undefined;
+export type AuthErr =
+  | { name?: string | undefined; status?: number | undefined; message?: string | undefined }
+  | null
+  | undefined;
 
 /** allow: open the page. signin: there is no usable sign-in. offline: could not check — keep the saved sign-in. */
 export type GateDecision = "allow" | "signin" | "offline";
@@ -25,7 +28,8 @@ export function gateDecision(r: {
   userError?: AuthErr;
   online?: boolean | undefined;
 }): GateDecision {
-  if (!r.hasSession) return isTransientAuthError(r.sessionError) || r.online === false ? "offline" : "signin";
+  if (!r.hasSession)
+    return isTransientAuthError(r.sessionError) || r.online === false ? "offline" : "signin";
   if (r.hasUser) return "allow";
   // Saved sign-in exists but the check failed because of the network: keep it, pages show their own "try again".
   if (isTransientAuthError(r.userError) || r.online === false) return "allow";
@@ -36,20 +40,47 @@ export function gateDecision(r: {
  * Waits for the saved sign-in to load (and refresh if it expired), then confirms it with the server.
  * getSession() reads the phone's storage first, so a returning user is never sent away before it has loaded.
  */
+/** How long a server-confirmed sign-in is trusted for page changes. The database checks every request anyway (RLS). */
+export const CONFIRMED_FOR_MS = 5 * 60 * 1000;
+let confirmed: { token: string; at: number } | null = null;
+/** True when this exact sign-in was confirmed by the server a short while ago (no new round trip needed). */
+export function recentlyConfirmed(
+  c: { token: string; at: number } | null,
+  token: string,
+  now: number,
+): boolean {
+  return !!c && c.token === token && now - c.at >= 0 && now - c.at < CONFIRMED_FOR_MS;
+}
+
 export async function checkSavedSignIn(): Promise<GateDecision> {
   const online = typeof navigator === "undefined" ? undefined : navigator.onLine;
   try {
     const s = await supabase.auth.getSession();
-    if (!s.data.session) return gateDecision({ hasSession: false, sessionError: s.error, hasUser: false, online });
+    if (!s.data.session) {
+      confirmed = null;
+      return gateDecision({ hasSession: false, sessionError: s.error, hasUser: false, online });
+    }
+    // Page changes were blank on slow phones while each one waited for the server: reuse a fresh confirmation.
+    const token = s.data.session.access_token;
+    if (recentlyConfirmed(confirmed, token, Date.now())) return "allow";
     const u = await supabase.auth.getUser();
+    confirmed = u.data.user ? { token, at: Date.now() } : null;
     return gateDecision({ hasSession: true, hasUser: !!u.data.user, userError: u.error, online });
   } catch (e) {
-    return gateDecision({ hasSession: false, sessionError: { name: (e as Error)?.name }, hasUser: false, online: false });
+    return gateDecision({
+      hasSession: false,
+      sessionError: { name: (e as Error)?.name },
+      hasUser: false,
+      online: false,
+    });
   }
 }
 
 /** Returning phones reuse their sign-in; new phones must choose code or opt-in test access. */
-export function pilotStart(d: GateDecision, _autoRole: string | null): "open-page" | "offline" | "ask-code" {
+export function pilotStart(
+  d: GateDecision,
+  _autoRole: string | null,
+): "open-page" | "offline" | "ask-code" {
   if (d === "allow") return "open-page";
   if (d === "offline") return "offline";
   return "ask-code";

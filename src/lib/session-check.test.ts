@@ -1,5 +1,11 @@
-import { expect, test } from "bun:test";
-import { gateDecision, isTransientAuthError, pilotStart } from "./session-check";
+import { describe, expect, test } from "bun:test";
+import {
+  CONFIRMED_FOR_MS,
+  gateDecision,
+  isTransientAuthError,
+  pilotStart,
+  recentlyConfirmed,
+} from "./session-check";
 
 const net = { name: "AuthRetryableFetchError", status: 0 };
 const rejected = { name: "AuthApiError", status: 403 };
@@ -38,4 +44,16 @@ test("all returning pilot roles keep saved-session and offline outcomes", () => 
     expect(pilotStart("allow", role)).toBe("open-page");
     expect(pilotStart("offline", role)).toBe("offline");
   }
+});
+
+describe("recent sign-in confirmation (faster page changes)", () => {
+  test("same sign-in confirmed a moment ago is reused", () => {
+    expect(recentlyConfirmed({ token: "a", at: 1000 }, "a", 1000 + 60_000)).toBe(true);
+  });
+  test("a different or old sign-in is checked again", () => {
+    expect(recentlyConfirmed({ token: "a", at: 1000 }, "b", 2000)).toBe(false);
+    expect(recentlyConfirmed({ token: "a", at: 1000 }, "a", 1000 + CONFIRMED_FOR_MS)).toBe(false);
+    expect(recentlyConfirmed(null, "a", 2000)).toBe(false);
+    expect(recentlyConfirmed({ token: "a", at: 5000 }, "a", 1000)).toBe(false);
+  });
 });
