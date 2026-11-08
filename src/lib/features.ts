@@ -79,6 +79,8 @@ const SCREEN_NAME: Record<ReachPath, T> = {
   "/photo-check": p("Check & confirm", "తనిఖీ & నిర్ధారణ"),
   "/shop-poster": p("Shop join poster", "షాప్ జాయిన్ పోస్టర్"),
   "/my-records": p("My records", "నా రికార్డులు"),
+  "/gst-books": p("Profit & GST", "లాభం & GST"),
+  "/gst-invoice": p("GST invoice", "GST ఇన్వాయిస్"),
 };
 
 /** Chemist features: one per item on the ten chemist Reach pages (src/lib/reach-home.ts). */
