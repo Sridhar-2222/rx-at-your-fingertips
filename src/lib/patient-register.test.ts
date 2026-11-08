@@ -115,3 +115,18 @@ test("food habit by voice and on the shared text", () => {
   expect(toRow({ ...blankPatient(), food: "egg" })).toMatchObject({ food: "egg" });
   expect(formProblem({ ...blankPatient(), food: "veg" }, true)).toBeNull();
 });
+
+test("shared patient text starts with the hospital or doctor's name", () => {
+  const r = {
+    name: "Ravi",
+    age: 55,
+    sex: null,
+    phone: null,
+    conditions: [],
+    height_cm: null,
+    weight_kg: null,
+    note: null,
+  };
+  expect(patientShareText(r, "en", "Dr Rao Clinic").split("\n")[0]).toBe("Dr Rao Clinic");
+  expect(patientShareText(r, "en").split("\n")[0]).toBe("Patient register: Ravi");
+});

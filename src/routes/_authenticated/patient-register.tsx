@@ -1,3 +1,5 @@
+import { useVertical } from "@/lib/use-vertical";
+import { verticalKind } from "@/lib/verticals";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { shareText, shareUi } from "@/lib/share-text";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -54,12 +56,20 @@ function PatientRegisterPage() {
   const { t } = useLang();
   const shops = useMyShops();
   const [picked, setPicked] = useState<string | null>(null);
-  const list = (shops.data ?? []).filter((s) => KINDS.includes(s.businesses?.kind ?? ""));
+  const app = useVertical();
+  // In Rx Hospital only hospitals show, in Rx Doctor only clinics, in Rx Chemist only shops.
+  const appKind = app ? verticalKind[app] : null;
+  const all = (shops.data ?? []).filter((s) => KINDS.includes(s.businesses?.kind ?? ""));
+  const inApp = appKind ? all.filter((s) => s.businesses?.kind === appKind) : all;
+  const list = inApp.length ? inApp : all;
   const shop = list.find((s) => s.business_id === picked) ?? list[0];
   return (
     <SiteShell>
       <div className="mx-auto max-w-2xl space-y-5 px-4 py-6">
         <BackHome />
+        {shop?.businesses?.legal_name && (
+          <p className="text-xl font-bold">{shop.businesses.legal_name}</p>
+        )}
         <h1 className="text-3xl font-bold text-primary">{t(u.title)}</h1>
         <p>{t(u.intro)}</p>
         {shops.isLoading ? (
@@ -74,6 +84,7 @@ function PatientRegisterPage() {
             <Register
               key={shop.business_id}
               biz={shop.business_id}
+              bizName={shop.businesses?.legal_name ?? ""}
               canDelete={shop.role === "owner" || shop.role === "admin"}
             />
           </>
@@ -93,7 +104,15 @@ type Recognition = {
   stop: () => void;
 };
 
-function Register({ biz, canDelete }: { biz: string; canDelete: boolean }) {
+function Register({
+  biz,
+  bizName,
+  canDelete,
+}: {
+  biz: string;
+  bizName: string;
+  canDelete: boolean;
+}) {
   const { t, lang } = useLang();
   const qc = useQueryClient();
   const [f, setF] = useState<PatientForm>(blankPatient());
@@ -437,7 +456,9 @@ function Register({ biz, canDelete }: { biz: string; canDelete: boolean }) {
               <div className="flex flex-wrap gap-2">
                 <button
                   type="button"
-                  onClick={() => void shareText(patientShareText(r, lang === "te" ? "te" : "en"))}
+                  onClick={() =>
+                    void shareText(patientShareText(r, lang === "te" ? "te" : "en", bizName))
+                  }
                   className="inline-flex min-h-11 items-center gap-1 rounded-lg border-2 border-primary px-3 font-semibold text-primary"
                 >
                   <Share2 aria-hidden className="h-4 w-4" /> {t(shareUi.share)}
@@ -451,6 +472,7 @@ function Register({ biz, canDelete }: { biz: string; canDelete: boolean }) {
                     s: r.sex ?? undefined,
                     w: r.weight_kg != null ? String(r.weight_kg) : undefined,
                     h: r.height_cm != null ? String(r.height_cm) : undefined,
+                    by: bizName || undefined,
                   }}
                   className="inline-flex min-h-11 items-center gap-1 rounded-lg bg-primary px-3 font-semibold text-primary-foreground"
                 >

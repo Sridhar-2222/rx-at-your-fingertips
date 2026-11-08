@@ -5,7 +5,14 @@ import { Copy, Send, Share2, Utensils } from "lucide-react";
 import { SiteShell } from "@/components/site-shell";
 import { BackHome } from "@/components/task-nav";
 import { useLang } from "@/lib/i18n";
-import { AGE_GROUPS, CONDITIONS, dietPrompt, dietUi as u, FOOD_TYPES } from "@/lib/diet-plan";
+import {
+  AGE_GROUPS,
+  CONDITIONS,
+  dietPrompt,
+  dietUi as u,
+  FOOD_TYPES,
+  senderName,
+} from "@/lib/diet-plan";
 
 export const Route = createFileRoute("/diet-plan")({
   validateSearch: (s: Record<string, unknown>) => ({
@@ -16,6 +23,8 @@ export const Route = createFileRoute("/diet-plan")({
     s: typeof s["s"] === "string" ? s["s"] : undefined,
     w: typeof s["w"] === "string" ? s["w"] : undefined,
     h: typeof s["h"] === "string" ? s["h"] : undefined,
+    // The hospital or doctor sending the chart (from the patient register).
+    by: senderName(s["by"]),
   }),
   head: () => ({
     meta: [
@@ -36,7 +45,7 @@ const btn =
 
 function DietPlanPage() {
   const { t, lang } = useLang();
-  const { c, a, f, s: sex, w, h } = Route.useSearch();
+  const { c, a, f, s: sex, w, h, by } = Route.useSearch();
   const [condition, setCondition] = useState(c && CONDITIONS.some((x) => x.id === c) ? c : "");
   // From the patient register: condition (c) and age group (a) only — never the patient's name or phone.
   const [age, setAge] = useState(a && AGE_GROUPS.some((x) => x.id === a) ? a : "adult");
@@ -91,6 +100,7 @@ function DietPlanPage() {
     <SiteShell>
       <div className="mx-auto max-w-2xl space-y-5 px-4 py-6">
         <BackHome />
+        {by && <p className="text-xl font-bold">{by}</p>}
         <h1 className="flex items-center gap-2 text-3xl font-bold text-primary">
           <Utensils aria-hidden className="h-7 w-7" /> {t(u.title)}
         </h1>
@@ -227,7 +237,7 @@ function DietPlanPage() {
           disabled={!answer.trim()}
           onClick={() =>
             void shareText(
-              `${t(u.chartHeader)}${cond ? ` — ${t(cond.label)}` : ""}\n\n${answer.trim()}\n\n${t(u.general)}`,
+              `${by ? `${by}\n` : ""}${t(u.chartHeader)}${cond ? ` — ${t(cond.label)}` : ""}\n\n${answer.trim()}\n\n${t(u.general)}`,
             )
           }
           className={`${btn} w-full bg-accent text-accent-foreground`}

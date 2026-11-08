@@ -56,3 +56,11 @@ test("from the patient record: sex, weight, height and BMI, never a name", () =>
     "non-vegetarian diet plan for an adult man with high blood pressure (hypertension) (weight 70 kg, height 165 cm, BMI 25.7).",
   );
 });
+
+import { senderName } from "./diet-plan";
+test("sender name on a diet chart is short plain text", () => {
+  expect(senderName("  Sri Sai   Hospital ")).toBe("Sri Sai Hospital");
+  expect(senderName("<b>x</b>")).toBe("b x /b");
+  expect(senderName("a".repeat(200))?.length).toBe(80);
+  expect(senderName(5)).toBeUndefined();
+});
