@@ -23,6 +23,14 @@ export function pwProblem(e: { code?: string; message?: string } | null | undefi
 }
 export const PW_SET_KEY = "rxf-password-set";
 
+/** Where to go right after an email sign-in: set a password first (once per phone), then the page asked for. */
+export function afterEmailSignIn(
+  dest: string,
+  passwordSet: boolean,
+): { to: string; next?: string } {
+  return passwordSet ? { to: dest } : { to: "/set-password", next: dest };
+}
+
 export const pwUi = {
   tabCode: p("Email code", "ఈమెయిల్ కోడ్"),
   tabPassword: p("Password", "పాస్‌వర్డ్"),
@@ -49,6 +57,12 @@ export const pwUi = {
     "Password saved. Next time choose Password on the sign-in page.",
     "పాస్‌వర్డ్ సేవ్ అయింది. తదుపరి సైన్-ఇన్ పేజీలో పాస్‌వర్డ్ ఎంచుకోండి.",
   ),
+  firstStep: p(
+    "You are signed in. Set a password now, so next time you sign in with email + password and no email is needed.",
+    "మీరు లాగిన్ అయ్యారు. ఇప్పుడే పాస్‌వర్డ్ పెట్టండి; తర్వాత ఈమెయిల్ + పాస్‌వర్డ్‌తో లాగిన్, ఈమెయిల్ అవసరం లేదు.",
+  ),
+  continue: p("Continue to the app →", "యాప్‌కి వెళ్ళండి →"),
+  later: p("Later", "తర్వాత"),
   hint: p("🔑 Set a password for quick sign-in", "🔑 త్వరిత సైన్-ఇన్ కోసం పాస్‌వర్డ్ పెట్టండి"),
   keep: p(
     "Keep it private. Each staff member sets their own password.",

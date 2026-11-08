@@ -17,3 +17,9 @@ test("server errors become plain messages", () => {
   ).toBe("short");
   expect(pwProblem(null)).toBe("failed");
 });
+
+import { afterEmailSignIn } from "./password-signin";
+test("after an email sign-in, a phone without a password sets one first", () => {
+  expect(afterEmailSignIn("/pharmacy", false)).toEqual({ to: "/set-password", next: "/pharmacy" });
+  expect(afterEmailSignIn("/pharmacy", true)).toEqual({ to: "/pharmacy" });
+});

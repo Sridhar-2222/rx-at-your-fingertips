@@ -1,10 +1,11 @@
 import { useState, type FormEvent } from "react";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { KeyRound } from "lucide-react";
 import { SiteShell } from "@/components/site-shell";
 import { BackHome } from "@/components/task-nav";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/lib/i18n";
+import { safeNext } from "@/lib/auth-content";
 import {
   newPasswordProblem,
   PW_SET_KEY,
@@ -14,6 +15,10 @@ import {
 } from "@/lib/password-signin";
 
 export const Route = createFileRoute("/_authenticated/set-password")({
+  validateSearch: (s: Record<string, unknown>): { next?: string | undefined } => {
+    const n = safeNext(s["next"]);
+    return n ? { next: n } : {};
+  },
   head: () => ({ meta: [{ title: "Set my password — Rx Fingertip" }] }),
   component: SetPasswordPage,
 });
@@ -23,6 +28,9 @@ const input =
 
 function SetPasswordPage() {
   const { t } = useLang();
+  const { next } = Route.useSearch();
+  const navigate = useNavigate();
+  const goOn = () => void navigate({ to: next ?? "/pharmacy", replace: true });
   const [a, setA] = useState("");
   const [b, setB] = useState("");
   const [show, setShow] = useState(false);
@@ -65,6 +73,14 @@ function SetPasswordPage() {
         <h1 className="flex items-center gap-2 text-3xl font-bold text-primary">
           <KeyRound aria-hidden className="h-7 w-7" /> {t(u.setTitle)}
         </h1>
+        {next && !done && (
+          <p
+            role="status"
+            className="rounded-lg border-2 border-primary bg-primary/10 p-3 font-semibold"
+          >
+            ✅ {t(u.firstStep)}
+          </p>
+        )}
         <p>{t(u.setIntro)}</p>
         <form onSubmit={(e) => void save(e)} className="space-y-3">
           <label className="block space-y-1">
@@ -112,6 +128,19 @@ function SetPasswordPage() {
           <p role="status" className="rounded-lg bg-secondary p-3 font-semibold">
             ✅ {t(u.saved)}
           </p>
+        )}
+        {(done || next) && (
+          <button
+            type="button"
+            onClick={goOn}
+            className={
+              done
+                ? "min-h-14 w-full rounded-xl bg-primary text-xl font-bold text-primary-foreground"
+                : "min-h-11 w-full font-semibold text-primary underline"
+            }
+          >
+            {t(done ? u.continue : u.later)}
+          </button>
         )}
         {problem && (
           <p
