@@ -22,6 +22,7 @@ import {
   toRow,
   type PatientForm,
   type Sex,
+  type Food,
 } from "@/lib/patient-register";
 
 export const Route = createFileRoute("/_authenticated/patient-register")({
@@ -35,6 +36,7 @@ type Row = {
   phone: string | null;
   age: number | null;
   sex: Sex | null;
+  food: Food | null;
   conditions: string[];
   height_cm: number | null;
   weight_kg: number | null;
@@ -109,7 +111,7 @@ function Register({ biz, canDelete }: { biz: string; canDelete: boolean }) {
     queryFn: async () => {
       const { data, error } = await db()
         .from("patient_register")
-        .select("id,name,phone,age,sex,conditions,height_cm,weight_kg,note,created_at")
+        .select("id,name,phone,age,sex,food,conditions,height_cm,weight_kg,note,created_at")
         .eq("business_id", biz)
         .order("created_at", { ascending: false })
         .limit(500);
@@ -282,6 +284,22 @@ function Register({ biz, canDelete }: { biz: string; canDelete: boolean }) {
           </div>
         </fieldset>
         <fieldset className="space-y-2">
+          <legend className="font-semibold">{t(u.food)}</legend>
+          <div className="flex flex-wrap gap-2">
+            {(["veg", "egg", "nonveg"] as const).map((x) => (
+              <button
+                key={x}
+                type="button"
+                aria-pressed={f.food === x}
+                onClick={() => set("food", f.food === x ? "" : x)}
+                className={chip(f.food === x)}
+              >
+                {t(u[x])}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+        <fieldset className="space-y-2">
           <legend className="font-semibold">{t(u.conditions)}</legend>
           <div className="flex flex-wrap gap-2">
             {CONDITIONS.map((c) => (
@@ -399,6 +417,7 @@ function Register({ biz, canDelete }: { biz: string; canDelete: boolean }) {
                 {r.name || "—"}
                 {r.age != null && <span className="font-normal"> · {r.age}</span>}
                 {r.sex && <span className="font-normal"> · {t(u[r.sex])}</span>}
+                {r.food && <span className="font-normal"> · {t(u[r.food])}</span>}
                 {r.phone && <span className="font-normal text-muted-foreground"> · {r.phone}</span>}
               </p>
               {r.conditions.length > 0 && (
@@ -425,7 +444,14 @@ function Register({ biz, canDelete }: { biz: string; canDelete: boolean }) {
                 </button>
                 <Link
                   to="/diet-plan"
-                  search={{ c: r.conditions[0], a: ageGroup(r.age) }}
+                  search={{
+                    c: r.conditions[0],
+                    a: ageGroup(r.age),
+                    f: r.food ?? undefined,
+                    s: r.sex ?? undefined,
+                    w: r.weight_kg != null ? String(r.weight_kg) : undefined,
+                    h: r.height_cm != null ? String(r.height_cm) : undefined,
+                  }}
                   className="inline-flex min-h-11 items-center gap-1 rounded-lg bg-primary px-3 font-semibold text-primary-foreground"
                 >
                   <Utensils aria-hidden className="h-4 w-4" /> {t(u.diet)}
@@ -440,6 +466,7 @@ function Register({ biz, canDelete }: { biz: string; canDelete: boolean }) {
                       phone: r.phone ?? "",
                       age: r.age != null ? String(r.age) : "",
                       sex: r.sex ?? "",
+                      food: r.food ?? "",
                       conditions: r.conditions,
                       height_cm: r.height_cm != null ? String(r.height_cm) : "",
                       weight_kg: r.weight_kg != null ? String(r.weight_kg) : "",

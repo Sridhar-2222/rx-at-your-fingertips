@@ -38,3 +38,6 @@ select t.ok('another shop could not edit', (select name = 'Ravi' from public.pat
 select t.ok('owner sees both rows', (select count(*) = 2 from public.patient_register));
 delete from public.patient_register where id = '9e000000-0000-0000-0000-00000000f001';
 select t.ok('owner can delete', (select count(*) = 1 from public.patient_register));
+select t.as_user('00000000-0000-0000-0000-00000000f9e1');
+select t.ok('food habit alone is enough', not t.fails($$insert into public.patient_register(business_id, food) values ('90000000-0000-0000-0000-00000000f0e1', 'veg')$$));
+select t.ok('unknown food habit refused', t.fails($$insert into public.patient_register(business_id, food) values ('90000000-0000-0000-0000-00000000f0e1', 'vegan')$$));

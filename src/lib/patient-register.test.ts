@@ -106,3 +106,12 @@ test("share texts carry what staff need and nothing else", () => {
   expect(staffInvite("Shop 33", "en")).toContain("https://rx-fingertip.lovable.app/auth");
   expect(staffAdded("Shop 33", "a@b.in", "en")).toContain("sign in with a@b.in");
 });
+
+test("food habit by voice and on the shared text", () => {
+  expect(parseSpokenPatient("Ravi 55 male non veg sugar").food).toBe("nonveg");
+  expect(parseSpokenPatient("Ravi 55 male non veg sugar").name).toBe("Ravi");
+  expect(parseSpokenPatient("లక్ష్మి 60 శాకాహారం").food).toBe("veg");
+  expect(parseSpokenPatient("Anil eggetarian").food).toBe("egg");
+  expect(toRow({ ...blankPatient(), food: "egg" })).toMatchObject({ food: "egg" });
+  expect(formProblem({ ...blankPatient(), food: "veg" }, true)).toBeNull();
+});

@@ -7,11 +7,13 @@ type T = { en: string; te: string };
 const p = (en: string, te: string): T => ({ en, te });
 
 export type Sex = "female" | "male" | "other";
+export type Food = "veg" | "egg" | "nonveg";
 export type PatientForm = {
   name: string;
   phone: string;
   age: string;
   sex: Sex | "";
+  food: Food | "";
   conditions: string[];
   height_cm: string;
   weight_kg: string;
@@ -22,6 +24,7 @@ export const blankPatient = (): PatientForm => ({
   phone: "",
   age: "",
   sex: "",
+  food: "",
   conditions: [],
   height_cm: "",
   weight_kg: "",
@@ -57,6 +60,27 @@ const NUM: Record<string, string> = {
   తొమ్మిది: "9",
   పది: "10",
 };
+const NONVEG = [
+  "non veg",
+  "non-veg",
+  "nonveg",
+  "non vegetarian",
+  "non-vegetarian",
+  "మాంసాహారం",
+  "నాన్ వెజ్",
+  "मांसाहारी",
+];
+const EGG = ["eggetarian", "egg", "eggs", "గుడ్డు", "గుడ్లు", "अंडा"];
+const VEG = [
+  "veg",
+  "vegetarian",
+  "pure veg",
+  "శాకాహారం",
+  "శాకాహారి",
+  "శాఖాహారం",
+  "वेज",
+  "शाकाहारी",
+];
 const MALE = ["male", "man", "boy", "gents", "పురుషుడు", "మగ", "అబ్బాయి", "पुरुष"];
 const FEMALE = [
   "female",
@@ -109,6 +133,9 @@ export function parseSpokenPatient(raw: string, base: PatientForm = blankPatient
     if (lone && Number(lone[1]) <= 120) out.age = lone[1]!;
   }
 
+  if (has(low, NONVEG)) out.food = "nonveg";
+  else if (has(low, EGG)) out.food = "egg";
+  else if (has(low, VEG)) out.food = "veg";
   if (has(low, FEMALE)) out.sex = "female";
   else if (has(low, MALE)) out.sex = "male";
 
@@ -125,7 +152,16 @@ export function parseSpokenPatient(raw: string, base: PatientForm = blankPatient
       if (
         /\d/.test(w) ||
         STOP.test(w) ||
-        has(` ${w.toLowerCase()} `, [...MALE, ...FEMALE]) ||
+        has(` ${w.toLowerCase()} `, [
+          ...MALE,
+          ...FEMALE,
+          ...VEG,
+          ...EGG,
+          "non",
+          "non-veg",
+          "nonveg",
+          "మాంసాహారం",
+        ]) ||
         conditionsIn(w).length
       )
         break;
@@ -161,7 +197,8 @@ export function formProblem(f: PatientForm, consent: boolean): RowProblem | null
     f.conditions.length ||
     f.height_cm.trim() ||
     f.weight_kg.trim() ||
-    f.note.trim();
+    f.note.trim() ||
+    f.food;
   if (!any) return "nothing";
   if (f.age && !(Number.isInteger(Number(f.age)) && Number(f.age) >= 0 && Number(f.age) <= 120))
     return "age";
@@ -180,6 +217,7 @@ export function toRow(f: PatientForm) {
     phone: t(f.phone),
     age: f.age ? Number(f.age) : null,
     sex: f.sex || null,
+    food: f.food || null,
     conditions: f.conditions,
     height_cm: f.height_cm ? Number(f.height_cm) : null,
     weight_kg: f.weight_kg ? Number(f.weight_kg) : null,
@@ -208,6 +246,10 @@ export const prUi = {
   phone: p("Phone", "ఫోన్"),
   age: p("Age (years)", "వయస్సు (సంవత్సరాలు)"),
   sex: p("Sex", "లింగం"),
+  food: p("Food habit", "ఆహార అలవాటు"),
+  veg: p("Vegetarian", "శాకాహారం"),
+  egg: p("Veg + egg", "శాకాహారం + గుడ్డు"),
+  nonveg: p("Non-veg", "మాంసాహారం"),
   female: p("Female", "స్త్రీ"),
   male: p("Male", "పురుషుడు"),
   other: p("Other", "ఇతర"),
@@ -259,6 +301,7 @@ export function patientShareText(
     name: string | null;
     age: number | null;
     sex: Sex | null;
+    food?: Food | null;
     phone: string | null;
     conditions: string[];
     height_cm: number | null;
@@ -278,6 +321,7 @@ export function patientShareText(
     [
       r.age != null ? `${L(prUi.age)}: ${r.age}` : "",
       r.sex ? `${L(prUi.sex)}: ${L(prUi[r.sex])}` : "",
+      r.food ? `${L(prUi.food)}: ${L(prUi[r.food])}` : "",
       r.phone ? `${L(prUi.phone)}: ${r.phone}` : "",
     ]
       .filter(Boolean)
