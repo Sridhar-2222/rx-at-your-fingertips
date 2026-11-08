@@ -336,6 +336,39 @@ export const mapsUrl = (place: PlaceKind) =>
   `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${place} near me`)}`;
 export const googleUrl = (q: string) => `https://www.google.com/search?q=${encodeURIComponent(q)}`;
 export const chatGptUrl = (q: string) => `https://chatgpt.com/?q=${encodeURIComponent(q)}`;
+/** Justdial listing for a search in a town, e.g. ("hospitals", "Karimnagar") → justdial.com/Karimnagar/Hospitals. */
+export function justdialUrl(q: string, town: string): string {
+  const slug = (x: string) =>
+    x
+      .trim()
+      .replace(/[^\p{L}\p{N}\s&]/gu, " ")
+      .replace(/\s+/g, "-")
+      .replace(/^-|-$/g, "");
+  const cap = (x: string) =>
+    x.replace(/(^|-)(\p{L})/gu, (_, d: string, c: string) => d + c.toUpperCase());
+  const t = cap(slug(town || DEFAULT_TOWN)),
+    what = cap(slug(q));
+  return what
+    ? `https://www.justdial.com/${encodeURIComponent(t)}/${encodeURIComponent(what)}`
+    : `https://www.justdial.com/${encodeURIComponent(t)}`;
+}
+/** Pilot town; each phone can change it (remembered on the phone only). */
+export const DEFAULT_TOWN = "Karimnagar";
+export const TOWN_KEY = "rxf-town";
+export function savedTown(): string {
+  try {
+    return localStorage.getItem(TOWN_KEY)?.trim() || DEFAULT_TOWN;
+  } catch {
+    return DEFAULT_TOWN;
+  }
+}
+export function saveTown(town: string) {
+  try {
+    localStorage.setItem(TOWN_KEY, town.trim().slice(0, 40));
+  } catch {
+    /* storage blocked */
+  }
+}
 
 export const PLACE_NAME: Record<PlaceKind, T> = {
   hospital: p("hospitals", "ఆసుపత్రులు"),
@@ -413,6 +446,8 @@ export const sayUi = {
   ask: p("Look it up:", "వెతకండి:"),
   google: p("Google", "Google"),
   chatgpt: p("ChatGPT", "ChatGPT"),
+  justdial: p("Justdial", "Justdial"),
+  town: p("Town for Justdial", "Justdial కోసం ఊరు"),
   failed: p(
     "Could not send. Check the internet and try again.",
     "పంపలేకపోయాం. ఇంటర్నెట్ చూసి మళ్ళీ ప్రయత్నించండి.",

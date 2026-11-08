@@ -126,7 +126,9 @@ function Flow({kind,biz,user,here}:{kind:CaptureKind;biz:string;user:string;here
   if(!aiGuard.current.accept(run.token,aiScopeRef.current()))return;setAiBusy(false);setAiOptIn(false);
   if(!res.ok){setAiMsg(gemmaErrors[res.error]);return;}
   const applied=applyReading(kind,dRef.current,res.data.fields,entries.data??[]);setD(applied.details);setVerified(false);setUnclear(kind==='product'?unresolvedProductFields(['product name','pack','batch','expiry','MRP'],applied.details):[]);setUnmatched(applied.unmatched);setAiMsg(gemmaUi.done);}
- useEffect(()=>{if(step!=='details'||recorded||local.length>0||!photos.length||readFor.current===`${id}:${photoSnap}`)return;if(kind!=='product'&&!entries.data)return;readFor.current=`${id}:${photoSnap}`;void readPhotos();
+ // Phone reading no longer starts by itself (owner, 8 Nov 2026): on low-memory phones it crashed the page (white screen)
+ // and the restored draft started it again. It runs only when the chemist taps the button below.
+ useEffect(()=>{if(step!=='details'||recorded||local.length>0||!photos.length||readFor.current===`${id}:${photoSnap}`)return;if(kind!=='product'&&!entries.data)return;readFor.current=`${id}:${photoSnap}`;
  // eslint-disable-next-line react-hooks/exhaustive-deps
  },[step,id,recorded,photoSnap,local.length,entries.data]);
  const all=[...photos.map(p=>({key:p.path,side:p.side,name:p.name,type:p.type,path:p.path,file:undefined as File|undefined})),...local.map(p=>({key:p.id,side:p.side,name:p.file.name,type:p.file.type,path:undefined,file:p.file}))];

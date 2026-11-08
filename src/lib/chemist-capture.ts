@@ -181,7 +181,7 @@ export const readUi = {
   downloading: p('Downloading a saved photo…', 'సేవ్ చేసిన ఫోటోను డౌన్‌లోడ్ చేస్తోంది…'),
   recognizing: p('Reading text on this device…', 'ఈ పరికరంలో వచనాన్ని చదువుతోంది…'),
   read: p('Read on this device. These are suggestions: check every value against the photo.', 'ఈ పరికరంలో చదివింది. ఇవి సూచనలు మాత్రమే: ప్రతి విలువను ఫోటోతో సరిచూడండి.'),
-  again: p('Read photos again', 'ఫోటోలు మళ్ళీ చదవండి'),
+  again: p('Read the photo on this phone (slow)', 'ఈ ఫోన్‌లో ఫోటో చదవండి (నెమ్మదిగా)'),
   unclear: p('Not clear, please check:', 'స్పష్టంగా లేదు, తనిఖీ చేయండి:'),
   unmatched: p('Not found in stock, pick the item:', 'స్టాక్‌లో దొరకలేదు, వస్తువును ఎంచుకోండి:'),
   fieldUnclear: p('Not read clearly — check the photo or enter this manually.', 'స్పష్టంగా చదవలేదు — ఫోటోను తనిఖీ చేయండి లేదా చేతితో నమోదు చేయండి.'),
