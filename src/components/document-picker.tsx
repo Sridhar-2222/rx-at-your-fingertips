@@ -1,6 +1,6 @@
 import { FileUp } from "lucide-react";
 import { useLang } from "@/lib/i18n";
-import { DOCUMENT_ACCEPT, normalizeUploads } from "@/lib/document-upload";
+import { normalizeUploadsAsync } from "@/lib/document-upload";
 import { documentUploadUi as ui } from "@/lib/document-upload-content";
 export function DocumentPicker({
   onFiles,
@@ -21,15 +21,20 @@ export function DocumentPicker({
         {t(ui.button)}
         <input
           type="file"
-          accept={DOCUMENT_ACCEPT}
+          // No type filter (owner, 8 Nov 2026): WhatsApp and Downloads files often carry no type or a wrong one,
+          // and a filter greys them out. Every file can be chosen; the real type is read from the file itself
+          // and each page still refuses what it cannot use, with a clear message.
           multiple={multiple}
           disabled={disabled}
           className="sr-only"
           aria-label={t(ui.button)}
           onChange={(e) => {
-            const files = normalizeUploads(e.target.files);
-            if (files.length) onFiles(files);
+            // Copy first: clearing the input empties its live file list.
+            const picked = Array.from(e.target.files ?? []);
             e.target.value = "";
+            void normalizeUploadsAsync(picked).then((files) => {
+              if (files.length) onFiles(files);
+            });
           }}
         />
       </label>

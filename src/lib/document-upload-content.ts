@@ -6,8 +6,8 @@ export const documentUploadUi = {
     "బిల్లు WhatsAppలో ఉందా? WhatsAppలో తెరిచి, షేర్ నొక్కి Rx Fingertip ఎంచుకోండి. లేదా ముందు ఈ ఫోన్‌లో సేవ్ చేసి, గ్యాలరీ లేదా పత్రం అప్‌లోడ్ ఎంచుకోండి.",
   ),
   hint: p(
-    "PDF, Word (.doc/.docx), Excel (.xls/.xlsx) or CSV. Choose a saved file from your phone.",
-    "PDF, Word (.doc/.docx), Excel (.xls/.xlsx) లేదా CSV. ఫోన్‌లో సేవ్ చేసిన ఫైల్ ఎంచుకోండి.",
+    "Any file on your phone: WhatsApp, Downloads or Documents. Photos, PDF, Word, Excel or CSV can be used.",
+    "ఫోన్‌లోని ఏ ఫైల్ అయినా: WhatsApp, డౌన్‌లోడ్స్ లేదా డాక్యుమెంట్స్. ఫోటోలు, PDF, Word, Excel లేదా CSV వాడవచ్చు.",
   ),
   formats: p(
     "Use a photo, PDF, Word, Excel or CSV file under 10 MB.",
