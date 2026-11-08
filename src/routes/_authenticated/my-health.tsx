@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { SayIt } from "@/components/say-it";
 import { SiteShell } from "@/components/site-shell";
 import { useLang } from "@/lib/i18n";
 import { mUi } from "@/lib/modules";
@@ -50,6 +51,7 @@ function HealthPage() {
           <LoadFailed onRetry={() => kinds.refetch()} />
         ) : patient ? (
           <>
+            <SayIt kind="patient" />
             <ReachGrid kind="patient" />
             <PatientSearch />
           </>

@@ -1,4 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { SayIt } from "@/components/say-it";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState, type FormEvent } from "react";
 import { ChevronDown } from "lucide-react";
@@ -96,12 +97,16 @@ function PharmacyPage() {
                 // Chemist home (owner plan 8 Nov 2026): ten buttons only, then medicine search. Business is under
                 // Money and Staff, videos under Learn, explanations on /help; every old screen stays reachable.
                 <div className="space-y-5">
+                  <SayIt kind="chemist" />
                   <ReachGrid kind="chemist" />
                   <MedicineSearch />
                 </div>
               ) : (
                 // Owner plan 8 Nov 2026: buttons only; every task is under a button (tests), so no second list.
-                <ReachGrid kind={m.businesses?.kind} />
+                <div className="space-y-5">
+                  <SayIt kind={m.businesses?.kind ?? ""} />
+                  <ReachGrid kind={m.businesses?.kind} />
+                </div>
               )}
               <details className="group rounded-lg border p-3">
                 <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 text-lg font-bold [&::-webkit-details-marker]:hidden">
