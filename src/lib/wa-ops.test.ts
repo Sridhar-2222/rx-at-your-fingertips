@@ -18,6 +18,7 @@ function fakeOps(opts: { linked?: boolean; shops?: { business_id: string; shop_n
   const ops: Ops = {
     async whoami() { return { linked: state.linked, first_name: state.linked ? "Ravi" : "" }; },
     async claimLink(_n, code) { if (code === state.code) { state.linked = true; return "linked"; } return "bad_code"; },
+    async shopByCode(code) { return code === "UETJ9F6X" ? "Shop 33 (Pilot)" : null; },
     async unlink() { state.linked = false; return true; },
     async myShops() { if (!state.linked) throw new Error("not_linked"); return shops; },
     async submitPreorder(_n, biz, request, items) { state.orders.push({ biz, request, items }); },
@@ -147,4 +148,14 @@ test("ops logic matches the smooth-responder v6 copy", async () => {
   const a = await Bun.file(new URL("./wa-ops.ts", import.meta.url)).text();
   const b = await Bun.file(new URL("../../whatsapp/smooth-responder-v6/ops.ts", import.meta.url)).text();
   expect(a).toBe(b.replace('from "./bot.ts";', 'from "./wa-bot";'));
+});
+
+test("a shop code sent on WhatsApp gets the app join link (linked or not)", async () => {
+  expect(commandOf("UETJ-9F6X")).toEqual({ t: "join", code: "UETJ9F6X" });
+  expect(commandOf("join uetj9f6x")).toEqual({ t: "join", code: "UETJ9F6X" });
+  expect(commandOf("medicine")).toEqual({ t: "other" });
+  expect(commandOf("12345678")).toEqual({ t: "other" });
+  const { ops } = fakeOps({ linked: false });
+  expect(await say(ops, "UETJ-9F6X")).toBe(`To join Shop 33 (Pilot), tap this link and sign in:\n${APP}/join/UETJ9F6X`);
+  expect(await say(ops, "ABCD-1234")).toBe("That shop code was not found. Ask the shop for the right code.");
 });

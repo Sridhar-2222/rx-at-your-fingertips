@@ -135,6 +135,7 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
       return { linked: !!row?.linked, first_name: row?.first_name ?? "" };
     },
     async claimLink(n, code) { return must(await db.rpc("wa_claim_link", { p_number: n, p_code: code })).data; },
+    async shopByCode(code) { return (must(await db.rpc("preview_join_code", { p_code: code })).data ?? [])[0]?.shop_name ?? null; },
     async unlink(n) { return !!must(await db.rpc("wa_unlink_number", { p_number: n })).data; },
     async myShops(n) { return must(await db.rpc("wa_my_shops", { p_number: n })).data ?? []; },
     async submitPreorder(n, biz, request, items) { must(await db.rpc("wa_submit_preorder", { p_number: n, p_business: biz, p_request: request, p_items: items })); },
