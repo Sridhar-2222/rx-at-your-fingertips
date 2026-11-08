@@ -30,6 +30,8 @@ import { Route as AuthenticatedBusinessAnalyticsRouteImport } from './routes/_au
 import { Route as AuthenticatedDailySummaryRouteImport } from './routes/_authenticated/daily-summary'
 import { Route as AuthenticatedDirectoryAdminRouteImport } from './routes/_authenticated/directory-admin'
 import { Route as AuthenticatedFeaturesRouteImport } from './routes/_authenticated/features'
+import { Route as AuthenticatedGstBooksRouteImport } from './routes/_authenticated/gst-books'
+import { Route as AuthenticatedGstInvoiceRouteImport } from './routes/_authenticated/gst-invoice'
 import { Route as AuthenticatedHelpRouteImport } from './routes/_authenticated/help'
 import { Route as AuthenticatedImprovementRegisterRouteImport } from './routes/_authenticated/improvement-register'
 import { Route as AuthenticatedMyHealthRouteImport } from './routes/_authenticated/my-health'
@@ -185,6 +187,16 @@ const AuthenticatedDirectoryAdminRoute =
 const AuthenticatedFeaturesRoute = AuthenticatedFeaturesRouteImport.update({
   id: '/features',
   path: '/features',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedGstBooksRoute = AuthenticatedGstBooksRouteImport.update({
+  id: '/gst-books',
+  path: '/gst-books',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedGstInvoiceRoute = AuthenticatedGstInvoiceRouteImport.update({
+  id: '/gst-invoice',
+  path: '/gst-invoice',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedHelpRoute = AuthenticatedHelpRouteImport.update({
@@ -457,6 +469,8 @@ export interface FileRoutesByFullPath {
   '/daily-summary': typeof AuthenticatedDailySummaryRoute
   '/directory-admin': typeof AuthenticatedDirectoryAdminRoute
   '/features': typeof AuthenticatedFeaturesRoute
+  '/gst-books': typeof AuthenticatedGstBooksRoute
+  '/gst-invoice': typeof AuthenticatedGstInvoiceRoute
   '/help': typeof AuthenticatedHelpRoute
   '/improvement-register': typeof AuthenticatedImprovementRegisterRoute
   '/my-health': typeof AuthenticatedMyHealthRoute
@@ -526,6 +540,8 @@ export interface FileRoutesByTo {
   '/daily-summary': typeof AuthenticatedDailySummaryRoute
   '/directory-admin': typeof AuthenticatedDirectoryAdminRoute
   '/features': typeof AuthenticatedFeaturesRoute
+  '/gst-books': typeof AuthenticatedGstBooksRoute
+  '/gst-invoice': typeof AuthenticatedGstInvoiceRoute
   '/help': typeof AuthenticatedHelpRoute
   '/improvement-register': typeof AuthenticatedImprovementRegisterRoute
   '/my-health': typeof AuthenticatedMyHealthRoute
@@ -597,6 +613,8 @@ export interface FileRoutesById {
   '/_authenticated/daily-summary': typeof AuthenticatedDailySummaryRoute
   '/_authenticated/directory-admin': typeof AuthenticatedDirectoryAdminRoute
   '/_authenticated/features': typeof AuthenticatedFeaturesRoute
+  '/_authenticated/gst-books': typeof AuthenticatedGstBooksRoute
+  '/_authenticated/gst-invoice': typeof AuthenticatedGstInvoiceRoute
   '/_authenticated/help': typeof AuthenticatedHelpRoute
   '/_authenticated/improvement-register': typeof AuthenticatedImprovementRegisterRoute
   '/_authenticated/my-health': typeof AuthenticatedMyHealthRoute
@@ -668,6 +686,8 @@ export interface FileRouteTypes {
     | '/daily-summary'
     | '/directory-admin'
     | '/features'
+    | '/gst-books'
+    | '/gst-invoice'
     | '/help'
     | '/improvement-register'
     | '/my-health'
@@ -737,6 +757,8 @@ export interface FileRouteTypes {
     | '/daily-summary'
     | '/directory-admin'
     | '/features'
+    | '/gst-books'
+    | '/gst-invoice'
     | '/help'
     | '/improvement-register'
     | '/my-health'
@@ -807,6 +829,8 @@ export interface FileRouteTypes {
     | '/_authenticated/daily-summary'
     | '/_authenticated/directory-admin'
     | '/_authenticated/features'
+    | '/_authenticated/gst-books'
+    | '/_authenticated/gst-invoice'
     | '/_authenticated/help'
     | '/_authenticated/improvement-register'
     | '/_authenticated/my-health'
@@ -1034,6 +1058,20 @@ declare module '@tanstack/react-router' {
       path: '/features'
       fullPath: '/features'
       preLoaderRoute: typeof AuthenticatedFeaturesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/gst-books': {
+      id: '/_authenticated/gst-books'
+      path: '/gst-books'
+      fullPath: '/gst-books'
+      preLoaderRoute: typeof AuthenticatedGstBooksRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/gst-invoice': {
+      id: '/_authenticated/gst-invoice'
+      path: '/gst-invoice'
+      fullPath: '/gst-invoice'
+      preLoaderRoute: typeof AuthenticatedGstInvoiceRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/help': {
@@ -1378,6 +1416,8 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedDailySummaryRoute: typeof AuthenticatedDailySummaryRoute
   AuthenticatedDirectoryAdminRoute: typeof AuthenticatedDirectoryAdminRoute
   AuthenticatedFeaturesRoute: typeof AuthenticatedFeaturesRoute
+  AuthenticatedGstBooksRoute: typeof AuthenticatedGstBooksRoute
+  AuthenticatedGstInvoiceRoute: typeof AuthenticatedGstInvoiceRoute
   AuthenticatedHelpRoute: typeof AuthenticatedHelpRoute
   AuthenticatedImprovementRegisterRoute: typeof AuthenticatedImprovementRegisterRoute
   AuthenticatedMyHealthRoute: typeof AuthenticatedMyHealthRoute
@@ -1421,6 +1461,8 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedDailySummaryRoute: AuthenticatedDailySummaryRoute,
   AuthenticatedDirectoryAdminRoute: AuthenticatedDirectoryAdminRoute,
   AuthenticatedFeaturesRoute: AuthenticatedFeaturesRoute,
+  AuthenticatedGstBooksRoute: AuthenticatedGstBooksRoute,
+  AuthenticatedGstInvoiceRoute: AuthenticatedGstInvoiceRoute,
   AuthenticatedHelpRoute: AuthenticatedHelpRoute,
   AuthenticatedImprovementRegisterRoute: AuthenticatedImprovementRegisterRoute,
   AuthenticatedMyHealthRoute: AuthenticatedMyHealthRoute,

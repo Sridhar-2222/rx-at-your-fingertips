@@ -63,14 +63,11 @@ test("each feature page keeps its own observation notes", () => {
 });
 
 test("a feature page lists what is pending on the screen it opens", () => {
-  const current = findFeature(
-    "chemist",
-    chemistFeatureId("chemist-stock", "Expiry"),
-  )!;
+  const current = findFeature("chemist", chemistFeatureId("chemist-stock", "Expiry"))!;
   expect(pendingForPath(featurePath(current))).toEqual(pendingPages["/stock-records"]!);
-  const gst = findFeature("chemist", chemistFeatureId("chemist-sell", "GST invoice"))!;
-  expect(gst.to).toBeNull();
-  expect(pendingForPath(featurePath(gst))).toEqual([]);
+  const soon = findFeature("chemist", chemistFeatureId("chemist-sell", "Print & share"))!;
+  expect(soon.to).toBeNull();
+  expect(pendingForPath(featurePath(soon))).toEqual([]);
 });
 
 test("new text has real Telugu", () => {

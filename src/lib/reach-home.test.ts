@@ -78,6 +78,7 @@ test("only buttons with a working action are shown, in a grid that fits them", (
     "Stock",
     "Returns",
     "Reports",
+    "Accounts",
     "Learn",
   ]);
   expect(visibleReachAreas("chemist").length).toBe(10);

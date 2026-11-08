@@ -24,7 +24,9 @@ export type ReachPath =
   | "/photo-batch"
   | "/photo-check"
   | "/shop-poster"
-  | "/my-records";
+  | "/my-records"
+  | "/gst-books"
+  | "/gst-invoice";
 
 export type ReachIcon =
   | "users"
@@ -223,7 +225,8 @@ const HOSPITAL: ReachArea[] = [
         p("Business reports", "వ్యాపార రిపోర్టులు"),
         p("Excel/CSV: income, expenses, profit, dues", "Excel/CSV: ఆదాయం, ఖర్చులు, లాభం, బాకీలు"),
       ),
-      soon(
+      go(
+        "/gst-books",
         p("Profit & GST", "లాభం & GST"),
         p(
           "Profit and loss, balance sheet, GST to pay",
@@ -416,7 +419,8 @@ const DISTRIBUTOR: ReachArea[] = [
     title: p("Accounts", "ఖాతాలు"),
     intro: p("GST books for your business.", "మీ వ్యాపారానికి GST పుస్తకాలు."),
     items: [
-      soon(
+      go(
+        "/gst-books",
         p("Profit & GST", "లాభం & GST"),
         p(
           "Profit and loss, balance sheet, GST to pay",
@@ -476,7 +480,8 @@ const CHEMIST: ReachArea[] = [
           "పేషెంట్లు ఫోన్ లేదా వాట్సాప్ నుండి పంపిన ఆర్డర్లు",
         ),
       ),
-      soon(
+      go(
+        "/gst-invoice",
         p("GST invoice", "GST ఇన్వాయిస్"),
         p("Invoice with CGST, SGST and IGST checks", "CGST, SGST, IGST తనిఖీలతో ఇన్వాయిస్"),
       ),
@@ -646,7 +651,8 @@ const CHEMIST: ReachArea[] = [
         p("Dues", "బాకీలు"),
         p("What you owe distributors", "డిస్ట్రిబ్యూటర్లకు మీరు ఇవ్వాల్సింది"),
       ),
-      soon(
+      go(
+        "/gst-books",
         p("Profit & GST", "లాభం & GST"),
         p(
           "Profit and loss, balance sheet, GST to pay",
