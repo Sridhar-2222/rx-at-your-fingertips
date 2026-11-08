@@ -26,6 +26,7 @@ export type ReachPath =
   | "/shop-poster"
   | "/my-records"
   | "/gst-books"
+  | "/diet-plan"
   | "/gst-invoice";
 
 export type ReachIcon =
@@ -144,6 +145,11 @@ const DOCTOR: ReachArea[] = [
     title: p("Patients", "పేషెంట్లు"),
     intro: p("Your consenting patients.", "అనుమతి ఇచ్చిన మీ పేషెంట్లు."),
     items: [
+      go(
+        "/diet-plan",
+        p("Diet plan for a patient", "పేషెంట్‌కి ఆహార ప్రణాళిక"),
+        p("Draft with Meta AI, check, then share", "Meta AIతో తయారు చేసి, సరిచూసి, పంపండి"),
+      ),
       soon(
         p("Patient directory", "పేషెంట్ డైరెక్టరీ"),
         p(
@@ -274,6 +280,11 @@ const HOSPITAL: ReachArea[] = [
     title: p("Patients", "పేషెంట్లు"),
     intro: p("Registration, appointments and admissions.", "నమోదు, అపాయింట్‌మెంట్లు, అడ్మిషన్లు."),
     items: [
+      go(
+        "/diet-plan",
+        p("Diet plan for a patient", "పేషెంట్‌కి ఆహార ప్రణాళిక"),
+        p("Draft with Meta AI, check, then share", "Meta AIతో తయారు చేసి, సరిచూసి, పంపండి"),
+      ),
       soon(
         p("Patient registration", "పేషెంట్ నమోదు"),
         p("Register new patients with consent", "అనుమతితో కొత్త పేషెంట్ల నమోదు"),
@@ -892,6 +903,14 @@ const PATIENT: ReachArea[] = [
         p("Vital check", "వైటల్ చెక్"),
         p("Record BP, sugar or a device photo", "BP, షుగర్ లేదా పరికరం ఫోటో నమోదు చేయండి"),
       ),
+      go(
+        "/diet-plan",
+        p("Diet plan", "ఆహార ప్రణాళిక"),
+        p(
+          "Food plan for a health condition, by Meta AI",
+          "ఆరోగ్య సమస్యకు ఆహార ప్లాన్, Meta AI ద్వారా",
+        ),
+      ),
     ],
   },
   {
@@ -956,7 +975,7 @@ export function uncoveredTasks(kind: HomeKind): string[] {
 
 /** Grid columns: 1 button = full width; 3, 6 or 9 buttons in three columns; any other count in two (2 × 5 for ten). */
 export function reachColumns(count: number): 1 | 2 | 3 {
-  return count <= 1 ? 1 : count % 3 === 0 ? 3 : 2;
+  return count <= 1 ? 1 : count === 3 ? 3 : 2;
 }
 
 export const reachUi = {

@@ -136,3 +136,13 @@ test("Justdial looks up the name, not the word 'address'", async () => {
   expect(addressSubject("where is Prathima hospital")).toBe("Prathima hospital");
   expect(addressSubject("సాయి మెడికల్స్ చిరునామా")).toBe("సాయి మెడికల్స్");
 });
+
+test("diet questions open the Diet plan with the condition picked", () => {
+  expect(understand("diet for diabetes", "patient")).toEqual({ t: "diet", condition: "diabetes" });
+  expect(understand("షుగర్ ఉన్నవారికి ఆహారం", "visitor")).toEqual({
+    t: "diet",
+    condition: "diabetes",
+  });
+  expect(understand("what to eat in typhoid", "clinic")).toEqual({ t: "diet", condition: "fever" });
+  expect(understand("healthy food ideas", "patient")).toEqual({ t: "diet", condition: null });
+});
