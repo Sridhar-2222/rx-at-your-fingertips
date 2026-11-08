@@ -1,4 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { PW_SET_KEY, pwProblem, pwUi, type PwProblem } from "@/lib/password-signin";
 import { useEffect, useState, type FormEvent } from "react";
 import { SiteShell } from "@/components/site-shell";
 import { Button } from "@/components/ui/button";
@@ -47,6 +48,29 @@ function AuthPage() {
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<OtpProblem | null>(null);
   const [wait, setWait] = useState(0);
+  // Password sign-in (owner, 8 Nov 2026): remembered on this phone once chosen.
+  const [mode, setMode] = useState<"code" | "password">(() => {
+    try { return localStorage.getItem("rxf-signin-mode") === "password" ? "password" : "code"; } catch { return "code"; }
+  });
+  const [password, setPassword] = useState("");
+  const [showPw, setShowPw] = useState(false);
+  const [pwErr, setPwErr] = useState<PwProblem | null>(null);
+  function pickMode(m: "code" | "password") {
+    setMode(m); setProblem(null); setPwErr(null);
+    try { localStorage.setItem("rxf-signin-mode", m); } catch { /* storage blocked */ }
+  }
+  async function signInPassword(e: FormEvent) {
+    e.preventDefault();
+    if (busy) return;
+    if (!validEmail(email)) { setProblem("bad_email"); return; }
+    setBusy(true); setProblem(null); setPwErr(null);
+    try {
+      const { data, error } = await supabase.auth.signInWithPassword({ email: email.trim().toLowerCase(), password });
+      if (error || !data.session) { setPwErr(pwProblem(error as { code?: string; message?: string } | null)); return; }
+      try { localStorage.setItem(PW_SET_KEY, "yes"); } catch { /* storage blocked */ }
+      navigate({ to: dest, replace: true });
+    } catch { setPwErr("failed"); } finally { setBusy(false); }
+  }
 
   // A phone that is already signed in goes straight on; no internet keeps the saved sign-in ("Try again"),
   // never treated as signed out. A sign-in link from the email also lands here and is picked up the same way.
@@ -134,6 +158,35 @@ function AuthPage() {
         )}
 
         {!checking && !offline && step === "email" && (
+          <div role="group" className="grid grid-cols-2 gap-2">
+            {(["code", "password"] as const).map((m) => (
+              <button key={m} type="button" aria-pressed={mode === m} onClick={() => pickMode(m)}
+                className={`min-h-12 rounded-xl border-2 font-bold ${mode === m ? "border-primary bg-primary text-primary-foreground" : "border-primary text-primary"}`}>
+                {t(m === "code" ? pwUi.tabCode : pwUi.tabPassword)}
+              </button>
+            ))}
+          </div>
+        )}
+        {!checking && !offline && step === "email" && mode === "password" && (
+          <form onSubmit={(e) => void signInPassword(e)} className="space-y-4">
+            <p>{t(pwUi.passwordIntro)}</p>
+            <label className="block space-y-1">
+              <span className="font-semibold">{t(authUi.email)}</span>
+              <input className={input} type="email" inputMode="email" value={email} onChange={(e) => { setEmail(e.target.value); setProblem(null); setPwErr(null); }} required autoComplete="email" disabled={busy} />
+            </label>
+            <label className="block space-y-1">
+              <span className="font-semibold">{t(pwUi.password)}</span>
+              <input className={input} type={showPw ? "text" : "password"} value={password} onChange={(e) => { setPassword(e.target.value); setPwErr(null); }} required autoComplete="current-password" disabled={busy} />
+            </label>
+            <button type="button" onClick={() => setShowPw(!showPw)} className="min-h-11 font-semibold text-primary underline">{t(showPw ? pwUi.hide : pwUi.show)}</button>
+            <Button type="submit" disabled={busy || !email.trim() || !password} className="min-h-14 w-full text-xl font-bold">
+              {busy ? t(authUi.wait) : t(pwUi.signIn)}
+            </Button>
+            {pwErr && <p role="alert" className="rounded-lg bg-destructive/10 p-3 text-sm font-semibold text-destructive">{t(pwUi.problems[pwErr])}</p>}
+          </form>
+        )}
+
+        {!checking && !offline && step === "email" && mode === "code" && (
           <form onSubmit={sendCode} className="space-y-4">
             <p>{t(authUi.otpIntro)}</p>
             <label className="block space-y-1">
