@@ -3,8 +3,8 @@ export type CaptureStep = 'photos' | 'details' | 'history';
 export type CapturePhoto = { path: string; name: string; type: string; side: string; size: number };
 export type CaptureLine = { entry_id: string; product_name: string; quantity: string; rate: string; pack: string; batch: string; expiry_date: string; mrp: string };
 export type CaptureDetails = { product_name: string; brand: string; strength: string; ocr_text: string; pack: string; batch: string; expiry_date: string; mrp: string; quantity: string; bin: string; back_not_applicable: boolean; supplier: string; invoice: string; date: string; lines: CaptureLine[] };
-export const blankLine = (): CaptureLine => ({entry_id:'',product_name:'',quantity:'',rate:'',pack:'',batch:'',expiry_date:'',mrp:''});
-export const blankDetails = (): CaptureDetails => ({product_name:'',brand:'',strength:'',ocr_text:'',pack:'',batch:'',expiry_date:'',mrp:'',quantity:'',bin:'',back_not_applicable:false,supplier:'',invoice:'',date:'',lines:[blankLine()]});
+export const blankLine = (): CaptureLine => ({entry_id:'',product_name:'',quantity:'1',rate:'',pack:'',batch:'',expiry_date:'',mrp:''});
+export const blankDetails = (): CaptureDetails => ({product_name:'',brand:'',strength:'',ocr_text:'',pack:'',batch:'',expiry_date:'',mrp:'',quantity:'1',bin:'',back_not_applicable:false,supplier:'',invoice:'',date:'',lines:[blankLine()]});
 export function photoReady(kind: CaptureKind, photos: {side:string}[], noBack: boolean) {
  return kind === 'product' ? photos.some(p=>p.side==='front') && (noBack || photos.some(p=>p.side==='back')) : photos.length>0 && photos.length<=10;
 }
@@ -162,13 +162,14 @@ export function applyReading(kind: CaptureKind, d: CaptureDetails, f: ReadFields
     const name = (already ? [base] : [base, strength]).filter(Boolean).join(' ').replace(/\s+/g, ' ');
     return { details: { ...d, product_name: keep(d.product_name, name), strength: keep(d.strength ?? '', str(f.strength)), ocr_text: keep(d.ocr_text ?? '', str(f.extracted_text).slice(0, OCR_TEXT_LIMIT)), pack: keep(d.pack, str(f.pack)), batch: keep(d.batch, str(f.batch)), expiry_date: keep(d.expiry_date, isoDate(f.expiry_date)), mrp: keep(d.mrp, num(f.mrp)) }, unmatched: [] };
   }
-  const typed = d.lines.filter((l) => l.entry_id || l.product_name.trim() || l.quantity.trim());
+  // Quantity starts at 1 (owner, 8 Nov 2026), so only a chosen item or a typed name counts as typed by hand.
+  const typed = d.lines.filter((l) => l.entry_id || l.product_name.trim());
   const unmatched: string[] = [];
   const read = (f.lines ?? []).slice(0, 60).map((l) => {
     const name = str(l.product_name);
     const entry_id = matchEntry(name, entries);
     if (!entry_id && name) unmatched.push(name);
-    return { ...blankLine(), entry_id, product_name: name, quantity: num(l.quantity), rate: num(l.rate), pack: str(l.pack), batch: str(l.batch), expiry_date: isoDate(l.expiry_date), mrp: num(l.mrp) };
+    return { ...blankLine(), entry_id, product_name: name, quantity: num(l.quantity) || '1', rate: num(l.rate), pack: str(l.pack), batch: str(l.batch), expiry_date: isoDate(l.expiry_date), mrp: num(l.mrp) };
   });
   return {
     details: { ...d, supplier: keep(d.supplier, str(f.supplier)), invoice: keep(d.invoice, str(f.invoice)), date: keep(d.date, isoDate(f.date)), lines: typed.length ? d.lines : read.length ? read : d.lines },
