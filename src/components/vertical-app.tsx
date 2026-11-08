@@ -1,3 +1,4 @@
+import { HospitalDeskButton } from "@/components/hospital-desk-button";
 import { VaultButton } from "@/components/vault-button";
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
@@ -74,6 +75,7 @@ export function VerticalApp({ v }: { v: Vertical }) {
         <SayIt kind={kind} />
         <ReachGrid kind={kind} />
         <VaultButton />
+        {(v === "hospital" || v === "doctor") && <HospitalDeskButton />}
         <Link
           to="/auth"
           className="flex min-h-14 items-center justify-center gap-2 rounded-xl bg-primary text-lg font-bold text-primary-foreground"
