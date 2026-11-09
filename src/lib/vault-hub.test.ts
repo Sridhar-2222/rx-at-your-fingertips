@@ -3,12 +3,13 @@ import { readFileSync } from "node:fs";
 import { vaultForwardText, vaultItemsFor } from "./vault-hub";
 
 test("vault shows business books only in business apps; every page exists", () => {
-  expect(vaultItemsFor(true).map((i) => i.to)).toEqual(["/my-records"]);
+  expect(vaultItemsFor(true).map((i) => i.to)).toEqual(["/my-records", "/vault/saved"]);
   expect(vaultItemsFor(false).map((i) => i.to)).toEqual([
     "/gst-invoice",
     "/gst-purchase",
     "/gst-books",
     "/my-records",
+    "/vault/saved",
   ]);
   const tree = readFileSync("src/routeTree.gen.ts", "utf8");
   for (const i of vaultItemsFor(false)) expect(tree).toContain(`'${i.to}'`);

@@ -33,14 +33,19 @@ describe("Save to Vault", () => {
     expect(CATEGORIES).toContain("Other");
     for (const c of CATEGORIES) expect(c.length).toBeLessThanOrEqual(40);
   });
-  test("Fingertip Customer appears in the phone's Share menu and the worker receives it", () => {
-    const m = JSON.parse(readFileSync(new URL("../../public/apps/customer.webmanifest", import.meta.url), "utf8"));
+  test("Rx Vault (not Fingertip Customer) appears in the phone's Share menu and the worker receives it", () => {
+    const customer = JSON.parse(readFileSync(new URL("../../public/apps/customer.webmanifest", import.meta.url), "utf8"));
+    expect(customer.share_target).toBeUndefined();
+    const m = JSON.parse(readFileSync(new URL("../../public/apps/vault.webmanifest", import.meta.url), "utf8"));
     expect(m.share_target.action).toBe("/vault-save");
     expect(m.share_target.method).toBe("POST");
     expect(m.share_target.params.url).toBe("url");
     expect(m.share_target.params.files[0].accept).toContain("*/*");
     const sw = readFileSync(new URL("../../public/sw.js", import.meta.url), "utf8");
     expect(sw).toContain('shareUrl.pathname === "/vault-save"');
-    expect(sw).toContain("/customer-app/save?status=ok");
+    expect(sw).toContain("/vault/save?status=ok");
+    expect(sw).not.toContain("/customer-app/save");
+    const tree = readFileSync(new URL("../routeTree.gen.ts", import.meta.url), "utf8");
+    for (const r of ["'/vault/save'", "'/vault/saved'", "'/customer-app/save'"]) expect(tree).toContain(r);
   });
 });

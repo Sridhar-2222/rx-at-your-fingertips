@@ -4,7 +4,7 @@
 //    fails do they see the offline page.
 //  - Built files under /assets/ have content hashes in their names, so they are cached once and reused.
 //  - Nothing else is touched: no Supabase/API calls, no private data, no other sites are ever cached.
-const VERSION = "rxf-v4";
+const VERSION = "rxf-v5";
 const SHELL = `${VERSION}-shell`;
 const ASSETS = `${VERSION}-assets`;
 const OFFLINE = "/offline"; // Cloudflare serves public/offline.html at /offline (/offline.html redirects there)
@@ -82,8 +82,8 @@ async function receiveShare(request) {
   }
 }
 
-// Save to Vault (Fingertip Customer's share target, POST /vault-save): a shared link, text and/or files are kept in
-// this browser only (IndexedDB rxf-vault-save, one hour) and the person chooses a category on /customer-app/save.
+// Save to Vault (Rx Vault's share target, POST /vault-save): a shared link, text and/or files are kept in
+// this browser only (IndexedDB rxf-vault-save, one hour) and the person chooses a category on /vault/save.
 // Nothing is uploaded here; files later stay on the phone, links and notes go to the person's own Vault as text.
 const VSAVE_DB = "rxf-vault-save";
 const VSAVE_MAX_FILES = 20;
@@ -102,7 +102,7 @@ async function receiveVaultSave(request) {
     const s = (k) => { const v = form.get(k); return typeof v === "string" ? v.slice(0, 4000) : ""; };
     const files = form.getAll("files").filter((f) => typeof f === "object" && f && "size" in f && f.size > 0 && f.size <= VSAVE_MAX_BYTES).slice(0, VSAVE_MAX_FILES);
     const entry = { at: Date.now(), title: s("title"), text: s("text"), url: s("url"), files: files.map((f) => ({ name: f.name, type: f.type, blob: f })) };
-    if (!entry.title && !entry.text && !entry.url && !entry.files.length) return Response.redirect("/customer-app/save?status=none", 303);
+    if (!entry.title && !entry.text && !entry.url && !entry.files.length) return Response.redirect("/vault/save?status=none", 303);
     const db = await vsaveOpen();
     await new Promise((resolve, reject) => {
       const tx = db.transaction("shares", "readwrite");
@@ -110,9 +110,9 @@ async function receiveVaultSave(request) {
       tx.oncomplete = resolve; tx.onerror = () => reject(tx.error); tx.onabort = () => reject(tx.error);
     });
     db.close();
-    return Response.redirect("/customer-app/save?status=ok", 303);
+    return Response.redirect("/vault/save?status=ok", 303);
   } catch (e) {
-    return Response.redirect("/customer-app/save?status=failed", 303);
+    return Response.redirect("/vault/save?status=failed", 303);
   }
 }
 

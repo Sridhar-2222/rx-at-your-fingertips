@@ -5,7 +5,7 @@ type T = { en: string; te: string };
 const p = (en: string, te: string): T => ({ en, te });
 
 export type VaultItem = {
-  to: "/gst-invoice" | "/gst-purchase" | "/gst-books" | "/my-records";
+  to: "/gst-invoice" | "/gst-purchase" | "/gst-books" | "/my-records" | "/vault/saved";
   label: T;
   note: T;
   business: boolean;
@@ -39,6 +39,15 @@ export const VAULT_ITEMS: VaultItem[] = [
     note: p(
       "Prescriptions and reports, private to you.",
       "ప్రిస్క్రిప్షన్లు, రిపోర్టులు — మీకు మాత్రమే.",
+    ),
+    business: false,
+  },
+  {
+    to: "/vault/saved",
+    label: p("Saved links & notes", "సేవ్ చేసిన లింకులు & నోట్స్"),
+    note: p(
+      "From WhatsApp, Instagram, YouTube or any app: Share → Rx Vault. Searchable.",
+      "WhatsApp, Instagram, YouTube లేదా ఏ యాప్ నుండైనా: Share → Rx Vault. వెతకవచ్చు.",
     ),
     business: false,
   },

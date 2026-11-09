@@ -2,7 +2,7 @@
   "id": "/vault",
   "name": "Rx Vault",
   "short_name": "Rx Vault",
-  "description": "Rx Fingertip Vault: GST bills, profit & GST books and health records in one place. Telugu and English.",
+  "description": "Rx Vault: GST bills, profit & GST books, health records, and links, notes and files you save from WhatsApp or any app. Telugu and English.",
   "lang": "te",
   "dir": "ltr",
   "start_url": "/vault?source=app",
@@ -35,5 +35,23 @@
       "type": "image/png",
       "purpose": "maskable"
     }
-  ]
+  ],
+  "share_target": {
+    "action": "/vault-save",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url",
+      "files": [
+        {
+          "name": "files",
+          "accept": [
+            "*/*"
+          ]
+        }
+      ]
+    }
+  }
 }
