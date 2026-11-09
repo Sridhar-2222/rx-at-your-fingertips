@@ -8,6 +8,7 @@ import { SiteShell } from "@/components/site-shell";
 import { Loading, LoadFailed } from "@/components/net-status";
 import { PhonePapers } from "@/components/phone-papers";
 import { CustomerOrders, OrderForm } from "@/components/biz-orders";
+import { VaultButton } from "@/components/vault-button";
 import { orderUi } from "@/lib/biz-orders";
 import { AddToHome, useAppManifest } from "@/components/app-install";
 import { useSession } from "@/hooks/use-session";
@@ -34,6 +35,7 @@ function CustomerAppPage() {
     <SiteShell>
       <main className="mx-auto max-w-2xl space-y-6 px-4 py-6">
         <h1 className="text-3xl font-bold text-primary">{t(u.customerApp)}</h1>
+        <VaultButton />
         <MyCard />
         <form onSubmit={(e) => { e.preventDefault(); const c = cleanCode(code); if (c) void navigate({ to: "/customer-app/join/$code", params: { code: c } }); }}
           className="space-y-2 rounded-2xl border-2 bg-card p-4">
