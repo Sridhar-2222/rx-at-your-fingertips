@@ -1,7 +1,7 @@
 // Rx Vault → Saved links & notes (owner, 9 Nov 2026: Save to Vault lives in the separate Rx Vault app).
 // Links and notes are the person's own (customer_vault.saved_items, owner only); files stay on this phone.
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ChevronLeft, Lock } from "lucide-react";
+import { ChevronLeft, Lock, MessageCircle } from "lucide-react";
 import { SiteShell } from "@/components/site-shell";
 import { AddToHome, useAppManifest } from "@/components/app-install";
 import { VaultSaved } from "@/components/vault-saved";
@@ -29,6 +29,10 @@ function VaultSavedPage() {
           <Lock aria-hidden className="h-7 w-7" /> {t(vaultUi.title)}
         </h1>
         {session && <VaultSaved shelf={shelfFor(session.user.id, "vault")} />}
+        <Link to="/whatsapp-link" className="flex min-h-12 items-center gap-2 rounded-xl border-2 border-[#25D366] px-4 font-semibold">
+          <MessageCircle aria-hidden className="h-5 w-5 shrink-0 text-[#128C7E]" />
+          {t({ en: "Save by forwarding on WhatsApp: link your number once →", te: "WhatsApp లో ఫార్వర్డ్ చేసి సేవ్ చేయండి: మీ నంబర్‌ను ఒకసారి లింక్ చేయండి →" })}
+        </Link>
         <AddToHome />
       </main>
     </SiteShell>
