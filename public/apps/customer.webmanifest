@@ -1,0 +1,38 @@
+{
+  "id": "/customer-app",
+  "name": "Fingertip Customer",
+  "short_name": "FT Customer",
+  "description": "One app for everything you buy: your shops, bills and papers. Telugu and English.",
+  "lang": "te",
+  "dir": "ltr",
+  "start_url": "/customer-app?source=app",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f5fcf9",
+  "theme_color": "#043b4c",
+  "categories": [
+    "shopping",
+    "finance"
+  ],
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
