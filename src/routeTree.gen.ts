@@ -96,6 +96,8 @@ import { Route as StockStatusRouteImport } from './routes/stock.status'
 import { Route as AuthenticatedBizIdRouteImport } from './routes/_authenticated/biz_.$id'
 import { Route as AuthenticatedCustomerAppSaveRouteImport } from './routes/_authenticated/customer-app_.save'
 import { Route as AuthenticatedReachAreaRouteImport } from './routes/_authenticated/reach.$area'
+import { Route as AuthenticatedVaultSaveRouteImport } from './routes/_authenticated/vault_.save'
+import { Route as AuthenticatedVaultSavedRouteImport } from './routes/_authenticated/vault_.saved'
 import { Route as AuthenticatedCustomerAppJoinCodeRouteImport } from './routes/_authenticated/customer-app_.join.$code'
 import { Route as AuthenticatedFeatureRoleIdRouteImport } from './routes/_authenticated/feature.$role.$id'
 
@@ -557,6 +559,16 @@ const AuthenticatedReachAreaRoute = AuthenticatedReachAreaRouteImport.update({
   path: '/reach/$area',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedVaultSaveRoute = AuthenticatedVaultSaveRouteImport.update({
+  id: '/vault_/save',
+  path: '/vault/save',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedVaultSavedRoute = AuthenticatedVaultSavedRouteImport.update({
+  id: '/vault_/saved',
+  path: '/vault/saved',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedCustomerAppJoinCodeRoute =
   AuthenticatedCustomerAppJoinCodeRouteImport.update({
     id: '/customer-app_/join/$code',
@@ -657,6 +669,8 @@ export interface FileRoutesByFullPath {
   '/biz/$id': typeof AuthenticatedBizIdRoute
   '/customer-app/save': typeof AuthenticatedCustomerAppSaveRoute
   '/reach/$area': typeof AuthenticatedReachAreaRoute
+  '/vault/save': typeof AuthenticatedVaultSaveRoute
+  '/vault/saved': typeof AuthenticatedVaultSavedRoute
   '/customer-app/join/$code': typeof AuthenticatedCustomerAppJoinCodeRoute
   '/feature/$role/$id': typeof AuthenticatedFeatureRoleIdRoute
 }
@@ -747,6 +761,8 @@ export interface FileRoutesByTo {
   '/biz/$id': typeof AuthenticatedBizIdRoute
   '/customer-app/save': typeof AuthenticatedCustomerAppSaveRoute
   '/reach/$area': typeof AuthenticatedReachAreaRoute
+  '/vault/save': typeof AuthenticatedVaultSaveRoute
+  '/vault/saved': typeof AuthenticatedVaultSavedRoute
   '/customer-app/join/$code': typeof AuthenticatedCustomerAppJoinCodeRoute
   '/feature/$role/$id': typeof AuthenticatedFeatureRoleIdRoute
 }
@@ -839,6 +855,8 @@ export interface FileRoutesById {
   '/_authenticated/biz_/$id': typeof AuthenticatedBizIdRoute
   '/_authenticated/customer-app_/save': typeof AuthenticatedCustomerAppSaveRoute
   '/_authenticated/reach/$area': typeof AuthenticatedReachAreaRoute
+  '/_authenticated/vault_/save': typeof AuthenticatedVaultSaveRoute
+  '/_authenticated/vault_/saved': typeof AuthenticatedVaultSavedRoute
   '/_authenticated/customer-app_/join/$code': typeof AuthenticatedCustomerAppJoinCodeRoute
   '/_authenticated/feature/$role/$id': typeof AuthenticatedFeatureRoleIdRoute
 }
@@ -931,6 +949,8 @@ export interface FileRouteTypes {
     | '/biz/$id'
     | '/customer-app/save'
     | '/reach/$area'
+    | '/vault/save'
+    | '/vault/saved'
     | '/customer-app/join/$code'
     | '/feature/$role/$id'
   fileRoutesByTo: FileRoutesByTo
@@ -1021,6 +1041,8 @@ export interface FileRouteTypes {
     | '/biz/$id'
     | '/customer-app/save'
     | '/reach/$area'
+    | '/vault/save'
+    | '/vault/saved'
     | '/customer-app/join/$code'
     | '/feature/$role/$id'
   id:
@@ -1112,6 +1134,8 @@ export interface FileRouteTypes {
     | '/_authenticated/biz_/$id'
     | '/_authenticated/customer-app_/save'
     | '/_authenticated/reach/$area'
+    | '/_authenticated/vault_/save'
+    | '/_authenticated/vault_/saved'
     | '/_authenticated/customer-app_/join/$code'
     | '/_authenticated/feature/$role/$id'
   fileRoutesById: FileRoutesById
@@ -1767,6 +1791,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedReachAreaRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/vault_/save': {
+      id: '/_authenticated/vault_/save'
+      path: '/vault/save'
+      fullPath: '/vault/save'
+      preLoaderRoute: typeof AuthenticatedVaultSaveRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/vault_/saved': {
+      id: '/_authenticated/vault_/saved'
+      path: '/vault/saved'
+      fullPath: '/vault/saved'
+      preLoaderRoute: typeof AuthenticatedVaultSavedRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/customer-app_/join/$code': {
       id: '/_authenticated/customer-app_/join/$code'
       path: '/customer-app/join/$code'
@@ -1835,6 +1873,8 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedBizIdRoute: typeof AuthenticatedBizIdRoute
   AuthenticatedCustomerAppSaveRoute: typeof AuthenticatedCustomerAppSaveRoute
   AuthenticatedReachAreaRoute: typeof AuthenticatedReachAreaRoute
+  AuthenticatedVaultSaveRoute: typeof AuthenticatedVaultSaveRoute
+  AuthenticatedVaultSavedRoute: typeof AuthenticatedVaultSavedRoute
   AuthenticatedCustomerAppJoinCodeRoute: typeof AuthenticatedCustomerAppJoinCodeRoute
   AuthenticatedFeatureRoleIdRoute: typeof AuthenticatedFeatureRoleIdRoute
 }
@@ -1890,6 +1930,8 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedBizIdRoute: AuthenticatedBizIdRoute,
   AuthenticatedCustomerAppSaveRoute: AuthenticatedCustomerAppSaveRoute,
   AuthenticatedReachAreaRoute: AuthenticatedReachAreaRoute,
+  AuthenticatedVaultSaveRoute: AuthenticatedVaultSaveRoute,
+  AuthenticatedVaultSavedRoute: AuthenticatedVaultSavedRoute,
   AuthenticatedCustomerAppJoinCodeRoute: AuthenticatedCustomerAppJoinCodeRoute,
   AuthenticatedFeatureRoleIdRoute: AuthenticatedFeatureRoleIdRoute,
 }
