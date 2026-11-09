@@ -55,13 +55,24 @@ export async function addSaved(x: { url: string | null; title: string | null; no
   const { error } = await db().from("saved_items").insert({ kind, url: x.url, title: x.title, note: x.note?.trim() || null, category: x.category, source: x.source });
   if (error) throw new Error(error.message.includes("saved_limit") ? "saved_limit" : error.message);
 }
+/** Many links at once (WhatsApp chat import), 200 per request. Returns how many were saved. */
+export async function addSavedMany(items: { url: string; title: string | null; note: string | null; category: string; source: string | null }[]): Promise<number> {
+  let saved = 0;
+  for (let i = 0; i < items.length; i += 200) {
+    const rows = items.slice(i, i + 200).map((x) => ({ kind: "link", url: x.url, title: x.title, note: x.note?.trim() || null, category: x.category, source: x.source }));
+    const { error } = await db().from("saved_items").insert(rows);
+    if (error) throw new Error(error.message.includes("saved_limit") ? "saved_limit" : error.message);
+    saved += rows.length;
+  }
+  return saved;
+}
 export async function removeSaved(id: string) {
   const { error } = await db().from("saved_items").delete().eq("id", id);
   if (error) throw new Error(error.message);
 }
 
 // ---- What the phone's Share menu handed over (kept by the service worker for one hour) ----
-export type PendingShare = { title: string; text: string; url: string; files: File[]; at: number };
+export type PendingShare = { title: string; text: string; url: string; files: File[]; at: number; dropped?: number };
 const PENDING_DB = "rxf-vault-save";
 export const PENDING_TTL_MS = 60 * 60 * 1000;
 function openPending(): Promise<IDBDatabase> {
@@ -75,14 +86,14 @@ function openPending(): Promise<IDBDatabase> {
 /** The newest fresh share, or null. */
 export async function readPendingShare(now = Date.now()): Promise<PendingShare | null> {
   const d = await openPending();
-  const all = await new Promise<{ at: number; title?: string; text?: string; url?: string; files?: { name: string; type: string; blob: Blob }[] }[]>((ok, bad) => {
+  const all = await new Promise<{ at: number; dropped?: number; title?: string; text?: string; url?: string; files?: { name: string; type: string; blob: Blob }[] }[]>((ok, bad) => {
     const r = d.transaction("shares", "readonly").objectStore("shares").getAll();
     r.onsuccess = () => ok(r.result ?? []); r.onerror = () => bad(r.error);
   });
   d.close();
   const fresh = all.filter((s) => now - s.at >= 0 && now - s.at < PENDING_TTL_MS).sort((a, b) => b.at - a.at)[0];
   if (!fresh) return null;
-  return { at: fresh.at, title: fresh.title ?? "", text: fresh.text ?? "", url: fresh.url ?? "",
+  return { at: fresh.at, dropped: fresh.dropped ?? 0, title: fresh.title ?? "", text: fresh.text ?? "", url: fresh.url ?? "",
     files: (fresh.files ?? []).map((f) => new File([f.blob], f.name || "file", { type: f.type || f.blob.type })) };
 }
 export async function clearPendingShares(): Promise<void> {

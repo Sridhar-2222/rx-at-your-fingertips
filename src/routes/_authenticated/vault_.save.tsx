@@ -9,6 +9,8 @@ import { useAppManifest } from "@/components/app-install";
 import { useSession } from "@/hooks/use-session";
 import { useLang } from "@/lib/i18n";
 import { addPapers, isBlockedFile, shelfFor, sizeText } from "@/lib/phone-papers";
+import { WhatsAppImport } from "@/components/whatsapp-import";
+import { readWhatsAppExport, waImportUi, type WhatsAppExport } from "@/lib/whatsapp-export";
 import { addSaved, CATEGORIES, clearPendingShares, extractUrl, readPendingShare, saveUi as u, sourceOf, titleFrom, type PendingShare } from "@/lib/vault-save";
 
 export const Route = createFileRoute("/_authenticated/vault_/save")({
@@ -26,7 +28,15 @@ function SavePage() {
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<{ en: string; te: string } | string | null>(null);
-  useEffect(() => { readPendingShare().then(setShare).catch(() => setShare(null)); }, []);
+  // A WhatsApp "Export chat" share is recognised and imported as a whole (links, photos, videos, chat text).
+  const [exp, setExp] = useState<WhatsAppExport | null | undefined>(undefined);
+  useEffect(() => {
+    readPendingShare().then(async (s) => {
+      const e = s && s.files.length ? await readWhatsAppExport(s.files).catch(() => null) : null;
+      setExp(e ? { ...e, dropped: e.dropped + (s?.dropped ?? 0) } : null);
+      setShare(s);
+    }).catch(() => { setExp(null); setShare(null); });
+  }, []);
   const url = share ? share.url || extractUrl(share.text) : null;
   const title = share ? titleFrom(share) : null;
   const words = share ? share.text.replace(/https?:\/\/[^\s]+/gi, "").trim() : "";
@@ -52,7 +62,9 @@ function SavePage() {
     <SiteShell>
       <main className="mx-auto max-w-md space-y-5 px-4 py-6">
         <h1 className="text-3xl font-bold text-primary">{t(u.title)}</h1>
-        {share === undefined ? <Loading /> : !share ? (
+        {share === undefined || exp === undefined ? (<><Loading /><p className="text-sm text-muted-foreground">{t(waImportUi.reading)}</p></>) : exp && session ? (
+          <WhatsAppImport exp={exp} shelf={shelfFor(session.user.id, "vault")} onDone={() => { void clearPendingShares().finally(() => navigate({ to: "/vault/saved", replace: true })); }} />
+        ) : !share ? (
           <p className="rounded-xl bg-secondary p-4 font-semibold">{t(u.nothing)}</p>
         ) : (
           <form onSubmit={(e) => { e.preventDefault(); void save(); }} className="space-y-4 rounded-2xl border-2 bg-card p-4">
