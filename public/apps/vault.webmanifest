@@ -1,0 +1,39 @@
+{
+  "id": "/vault",
+  "name": "Rx Vault",
+  "short_name": "Rx Vault",
+  "description": "Rx Fingertip Vault: GST bills, profit & GST books and health records in one place. Telugu and English.",
+  "lang": "te",
+  "dir": "ltr",
+  "start_url": "/vault?source=app",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f5fcf9",
+  "theme_color": "#043b4c",
+  "categories": [
+    "business",
+    "finance",
+    "health"
+  ],
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
