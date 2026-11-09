@@ -1,34 +1,32 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { ChevronRight, Lock, Share2 } from "lucide-react";
+import { ChevronRight, HeartPulse, Lock, Share2, Store, UserRound } from "lucide-react";
 import { SiteShell } from "@/components/site-shell";
 import { BackHome } from "@/components/task-nav";
 import { useLang } from "@/lib/i18n";
 import { shareText } from "@/lib/share-text";
 import { useVertical } from "@/lib/use-vertical";
-import { vaultForwardText, vaultItemsFor, vaultUi as u } from "@/lib/vault-hub";
+import { doorsFor, GST_ITEMS, showGst, VAULT_BRAND, vaultForwardText, vaultUi as u, type DoorId } from "@/lib/vault-hub";
 import { canInstall, onInstallChange, promptInstall } from "@/lib/pwa";
 import { savedVertical, verticalManifest } from "@/lib/verticals";
 
-/** Rx Vault installs as its own home-screen app (owner, 9 Nov 2026). */
+/** Fingertip Vault installs as its own home-screen app (owner, 9 Nov 2026). */
 export const VAULT_MANIFEST = "/apps/vault.webmanifest";
-const installTxt = {
-  add: { en: "📲 Add Rx Vault to home screen", te: "📲 Rx Vault ను హోమ్ స్క్రీన్‌కు చేర్చండి" },
-  how: { en: "In Chrome: menu ⋮ → Add to Home screen → Add.", te: "Chrome లో: మెనూ ⋮ → Add to Home screen → Add." },
-};
 function setManifest(href: string) {
   const link = typeof document === "undefined" ? null : document.querySelector<HTMLLinkElement>('link[rel="manifest"]');
   if (link && link.getAttribute("href") !== href) link.setAttribute("href", href);
 }
+const DOOR_ICON: Record<DoorId, typeof Store> = { customer: UserRound, business: Store, patient: HeartPulse };
 
-// One Vault page for every app; each item opens an existing private page (sign-in asked there).
+// One Vault for everyone (homes, street vendors, kirana, big businesses): three doors to existing private pages
+// (sign-in is asked there). GST is an optional fold for businesses that have GST.
 export const Route = createFileRoute("/vault")({
   head: () => ({
     meta: [
-      { title: "Rx Vault — Rx Fingertip" },
+      { title: "Fingertip Vault" },
       {
         name: "description",
-        content: "GST bills, profit & GST books and health records, kept safe in one place.",
+        content: "A free, safe place for everyone: your links, photos, videos and bills; your business; your health papers.",
       },
     ],
   }),
@@ -38,9 +36,9 @@ export const Route = createFileRoute("/vault")({
 function VaultPage() {
   const { t, lang } = useLang();
   const app = useVertical();
-  const items = vaultItemsFor(app === "patient");
+  const doors = doorsFor(app);
   const origin = typeof window !== "undefined" ? window.location.origin : undefined;
-  // While the Vault page is open, "Add to Home screen" installs Rx Vault; leaving restores this phone's app.
+  // While the Vault page is open, "Add to Home screen" installs Fingertip Vault; leaving restores this phone's app.
   useEffect(() => {
     setManifest(VAULT_MANIFEST);
     return () => setManifest(verticalManifest(savedVertical()));
@@ -54,44 +52,63 @@ function VaultPage() {
   }, []);
   const standalone = typeof window !== "undefined" && (() => { try { return window.matchMedia("(display-mode: standalone)").matches; } catch { return false; } })();
   return (
-    <SiteShell>
+    <SiteShell brand={VAULT_BRAND}>
       <div className="mx-auto max-w-2xl space-y-5 px-4 py-6">
-        <BackHome />
+        {!standalone && <BackHome />}
         <h1 className="flex items-center gap-2 text-3xl font-bold text-primary">
           <Lock aria-hidden className="h-7 w-7" /> {t(u.title)}
         </h1>
         <p>{t(u.intro)}</p>
         <ul className="space-y-3">
-          {items.map((i) => (
-            <li key={i.to}>
-              <Link
-                to={i.to}
-                className="flex min-h-16 items-center justify-between gap-3 rounded-xl border-2 border-primary/30 bg-card p-4 hover:border-primary"
-              >
-                <span>
-                  <span className="block text-lg font-bold text-primary">{t(i.label)}</span>
-                  <span className="block text-sm text-muted-foreground">{t(i.note)}</span>
-                </span>
-                <ChevronRight aria-hidden className="h-6 w-6 shrink-0 text-primary" />
-              </Link>
-            </li>
-          ))}
+          {doors.map((d) => {
+            const Icon = DOOR_ICON[d.id];
+            return (
+              <li key={d.id} className="rounded-2xl border-2 border-primary/30 bg-card hover:border-primary">
+                <Link to={d.to} className="flex min-h-24 items-center gap-3 p-4">
+                  <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-primary/10 text-primary"><Icon aria-hidden className="h-8 w-8" /></span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-xl font-bold text-primary">{t(d.label)}</span>
+                    <span className="block text-sm text-muted-foreground">{t(d.note)}</span>
+                  </span>
+                  <ChevronRight aria-hidden className="h-6 w-6 shrink-0 text-primary" />
+                </Link>
+                {d.more?.map((m) => (
+                  <Link key={m.to} to={m.to} className="flex min-h-12 items-center justify-between gap-2 border-t px-4 font-semibold text-primary">
+                    {t(m.label)} <ChevronRight aria-hidden className="h-5 w-5" />
+                  </Link>
+                ))}
+              </li>
+            );
+          })}
         </ul>
+        {showGst(app) && (
+          <details className="rounded-xl border-2 border-dashed border-primary/30 p-3">
+            <summary className="min-h-11 cursor-pointer py-2 font-semibold">{t(u.gstTitle)}</summary>
+            <ul className="mt-2 space-y-2">
+              {GST_ITEMS.map((i) => (
+                <li key={i.to}>
+                  <Link to={i.to} className="flex min-h-14 items-center justify-between gap-3 rounded-lg bg-secondary px-3">
+                    <span><span className="block font-bold">{t(i.label)}</span><span className="block text-sm text-muted-foreground">{t(i.note)}</span></span>
+                    <ChevronRight aria-hidden className="h-5 w-5 shrink-0" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
         <p className="text-sm text-muted-foreground">{t(u.signIn)}</p>
         {!standalone && (
           <div className="space-y-2">
             <button type="button" onClick={() => { if (installable) void promptInstall(); else setShowHow(true); }}
               className="flex min-h-14 w-full items-center justify-center rounded-xl border-2 border-primary px-4 text-lg font-bold text-primary">
-              {t(installTxt.add)}
+              {t(u.install)}
             </button>
-            {showHow && <p className="rounded-lg bg-secondary p-3 text-sm">{t(installTxt.how)}</p>}
+            {showHow && <p className="rounded-lg bg-secondary p-3 text-sm">{t(u.installHow)}</p>}
           </div>
         )}
         <button
           type="button"
-          onClick={() =>
-            void shareText(vaultForwardText(lang === "te" ? "te" : "en", origin, app === "patient"))
-          }
+          onClick={() => void shareText(vaultForwardText(lang === "te" ? "te" : "en", origin))}
           className="flex min-h-14 w-full items-center justify-center gap-2 rounded-xl bg-[#25D366] px-4 text-lg font-bold text-white"
         >
           <Share2 aria-hidden className="h-5 w-5" /> {t(u.forward)}

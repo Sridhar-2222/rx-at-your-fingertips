@@ -1,8 +1,8 @@
 {
   "id": "/vault",
-  "name": "Rx Vault",
-  "short_name": "Rx Vault",
-  "description": "Rx Vault: GST bills, profit & GST books, health records, and links, notes and files you save from WhatsApp or any app. Telugu and English.",
+  "name": "Fingertip Vault",
+  "short_name": "Fingertip Vault",
+  "description": "Fingertip Vault: a free, safe place for everyone — homes, street vendors, kirana shops and big businesses. Customer vault (links, photos, videos, files; WhatsApp, Instagram, YouTube), Business vault (QR, customers, orders and quotes) and Patient vault. Telugu and English.",
   "lang": "te",
   "dir": "ltr",
   "start_url": "/vault?source=app",
@@ -12,25 +12,25 @@
   "background_color": "#f5fcf9",
   "theme_color": "#043b4c",
   "categories": [
+    "productivity",
     "business",
-    "finance",
-    "health"
+    "lifestyle"
   ],
   "icons": [
     {
-      "src": "/icons/icon-192.png",
+      "src": "/icons/vault-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/icons/icon-512.png",
+      "src": "/icons/vault-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/icons/icon-maskable-512.png",
+      "src": "/icons/vault-maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"

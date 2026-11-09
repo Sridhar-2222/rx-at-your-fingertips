@@ -46,7 +46,7 @@ function CustomerAppPage() {
           </div>
         </form>
         <Link to="/vault/saved" className="flex min-h-14 items-center gap-2 rounded-xl border-2 border-primary/30 px-4 font-bold text-primary">
-          <Lock aria-hidden className="h-5 w-5" />{t({ en: "Saved links & notes → Rx Vault", te: "సేవ్ చేసిన లింకులు & నోట్స్ → Rx Vault" })}
+          <Lock aria-hidden className="h-5 w-5" />{t({ en: "Saved links & notes → Fingertip Vault", te: "సేవ్ చేసిన లింకులు & నోట్స్ → Fingertip Vault" })}
         </Link>
         <MyBusinesses />
         <CustomerOrders />

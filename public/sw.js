@@ -82,7 +82,7 @@ async function receiveShare(request) {
   }
 }
 
-// Save to Vault (Rx Vault's share target, POST /vault-save): a shared link, text and/or files are kept in
+// Save to Vault (Fingertip Vault's share target, POST /vault-save): a shared link, text and/or files are kept in
 // this browser only (IndexedDB rxf-vault-save, one hour) and the person chooses a category on /vault/save.
 // Nothing is uploaded here; files later stay on the phone, links and notes go to the person's own Vault as text.
 const VSAVE_DB = "rxf-vault-save";
