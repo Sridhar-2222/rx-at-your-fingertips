@@ -1,5 +1,6 @@
 // Fingertip Customer (owner, 9 Nov 2026): one app for anyone who buys from many businesses. Join by QR or code
 // (always with consent), see each business with its logo, leave any time. Papers stay on the phone.
+import { VAULT_BRAND } from "@/lib/vault-hub";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -8,6 +9,8 @@ import { SiteShell } from "@/components/site-shell";
 import { Loading, LoadFailed } from "@/components/net-status";
 import { PhonePapers } from "@/components/phone-papers";
 import { CustomerOrders, OrderForm } from "@/components/biz-orders";
+import { CustomerCatalog } from "@/components/biz-catalog";
+import { catUi } from "@/lib/biz-catalog";
 import { VaultButton } from "@/components/vault-button";
 import { orderUi } from "@/lib/biz-orders";
 import { AddToHome, useAppManifest } from "@/components/app-install";
@@ -32,7 +35,7 @@ function CustomerAppPage() {
   const [code, setCode] = useState("");
   const [papers, setPapers] = useState(false);
   return (
-    <SiteShell>
+    <SiteShell brand={VAULT_BRAND}>
       <main className="mx-auto max-w-2xl space-y-6 px-4 py-6">
         <h1 className="text-3xl font-bold text-primary">{t(u.customerApp)}</h1>
         <VaultButton />
@@ -94,6 +97,7 @@ function MyBusinesses() {
   const list = useQuery({ queryKey: ["biz-app", "joined"], queryFn: myJoinedBusinesses });
   const [ask, setAsk] = useState<string | null>(null);
   const [ordering, setOrdering] = useState<string | null>(null);
+  const [browsing, setBrowsing] = useState<string | null>(null);
   const leave = useMutation({ mutationFn: leaveBusiness, onSuccess: () => { setAsk(null); void qc.invalidateQueries({ queryKey: ["biz-app", "joined"] }); } });
   return (
     <section className="space-y-3">
@@ -112,8 +116,11 @@ function MyBusinesses() {
                 </div>
                 {b.phone && <a href={`https://wa.me/${waNumber(b.phone)}`} target="_blank" rel="noopener" className="shrink-0 rounded-lg border-2 border-[#25D366] px-3 py-2 text-sm font-semibold">WhatsApp</a>}
               </div>
-              {ordering === b.id ? <OrderForm biz={b} onDone={() => setOrdering(null)} /> : (
-                <button type="button" onClick={() => setOrdering(b.id)} className="min-h-12 w-full rounded-xl bg-primary font-bold text-primary-foreground">{t(orderUi.order)}</button>
+              {ordering === b.id ? <OrderForm biz={b} onDone={() => setOrdering(null)} /> : browsing === b.id ? <CustomerCatalog biz={b} onDone={() => setBrowsing(null)} /> : (
+                <div className="grid grid-cols-2 gap-2">
+                  <button type="button" onClick={() => setBrowsing(b.id)} className="min-h-12 rounded-xl border-2 border-primary font-bold text-primary">{t(catUi.title)}</button>
+                  <button type="button" onClick={() => setOrdering(b.id)} className="min-h-12 rounded-xl bg-primary font-bold text-primary-foreground">{t(orderUi.order)}</button>
+                </div>
               )}
               {ask === b.id ? (
                 <div className="space-y-2 rounded-lg bg-secondary p-2">

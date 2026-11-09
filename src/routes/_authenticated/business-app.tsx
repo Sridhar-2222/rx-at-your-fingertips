@@ -1,16 +1,19 @@
 // Fingertip Business (owner, 9 Nov 2026): ONE app for every seller, roadside vendor to multi-million builder,
 // told apart by tags. Name + logo on everything. Customers join only by agreeing (Customer app). Files stay on the
 // phone; invitations go from the business's own WhatsApp. Shared Vault database (lib/biz-app.ts).
+import { VAULT_BRAND } from "@/lib/vault-hub";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, BookOpen, FolderOpen, QrCode, Receipt, Settings, ShoppingBag, Truck, Users } from "lucide-react";
+import { ArrowLeft, BookOpen, FolderOpen, LayoutGrid, QrCode, Receipt, Settings, ShoppingBag, Truck, Users } from "lucide-react";
 import qrcode from "qrcode-generator";
 import { SiteShell } from "@/components/site-shell";
 import { Loading, LoadFailed } from "@/components/net-status";
 import { PhonePapers } from "@/components/phone-papers";
 import { BusinessOrders } from "@/components/biz-orders";
 import { VaultButton } from "@/components/vault-button";
+import { BusinessCatalog } from "@/components/biz-catalog";
+import { catUi } from "@/lib/biz-catalog";
 import { AddToHome, useAppManifest } from "@/components/app-install";
 import { useSession } from "@/hooks/use-session";
 import { useLang } from "@/lib/i18n";
@@ -23,7 +26,7 @@ export const Route = createFileRoute("/_authenticated/business-app")({
 });
 
 const input = "min-h-12 w-full min-w-0 rounded-lg border-2 border-input bg-background px-3";
-type View = "home" | "customers" | "orders" | "qr" | "papers" | "settings";
+type View = "home" | "customers" | "catalog" | "orders" | "qr" | "papers" | "settings";
 
 function BusinessAppPage() {
   const { t } = useLang();
@@ -33,7 +36,7 @@ function BusinessAppPage() {
   const [adding, setAdding] = useState(false);
   const biz = (list.data ?? []).find((b) => b.id === picked) ?? list.data?.[0];
   return (
-    <SiteShell>
+    <SiteShell brand={VAULT_BRAND}>
       <main className="mx-auto max-w-2xl space-y-5 px-4 py-6">
         {list.isLoading ? <Loading /> : list.error ? <LoadFailed onRetry={() => void list.refetch()} /> : !biz || adding ? (
           <>
@@ -68,6 +71,7 @@ function BusinessHome({ biz, onAdd }: { biz: Business; onAdd: () => void }) {
   const manager = biz.role === "owner" || biz.role === "admin";
   const tiles: { v: View | null; icon: typeof Users; label: { en: string; te: string } }[] = [
     { v: "customers", icon: Users, label: u.customers },
+    { v: "catalog", icon: LayoutGrid, label: catUi.title },
     { v: "orders", icon: ShoppingBag, label: u.orders },
     { v: null, icon: Receipt, label: u.bills },
     { v: null, icon: BookOpen, label: u.khata },
@@ -108,6 +112,7 @@ function BusinessHome({ biz, onAdd }: { biz: Business; onAdd: () => void }) {
           <button type="button" onClick={() => setView("home")} className="flex min-h-11 items-center gap-2 font-semibold"><ArrowLeft aria-hidden className="h-5 w-5" />{biz.name}</button>
           {view === "customers" && <Customers biz={biz} />}
           {view === "orders" && <BusinessOrders biz={biz} />}
+          {view === "catalog" && <CatalogView biz={biz} />}
           {view === "qr" && <QrCard biz={biz} />}
           {view === "papers" && <BizPapers biz={biz} />}
           {view === "settings" && <ProfileForm biz={biz} onDone={() => setView("home")} />}
@@ -115,6 +120,12 @@ function BusinessHome({ biz, onAdd }: { biz: Business; onAdd: () => void }) {
       )}
     </div>
   );
+}
+
+function CatalogView({ biz }: { biz: Business }) {
+  const code = useCode(biz);
+  const origin = typeof window !== "undefined" ? window.location.origin : undefined;
+  return <BusinessCatalog biz={biz} joinUrl={code.data ? joinLink(code.data, origin) : null} />;
 }
 
 function BizPapers({ biz }: { biz: Business }) {
