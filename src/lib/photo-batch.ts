@@ -39,6 +39,15 @@ export const MAX_PRODUCTS = 100;
 
 export type BatchGroup = { id: string; photoIds: string[] };
 
+/** Resolve every side before uploading anything; a missing back photo must never be silently skipped. */
+export function productFiles<T>(group: BatchGroup, files: ReadonlyMap<string, T>): T[] {
+  return group.photoIds.map((id) => {
+    const file = files.get(id);
+    if (file === undefined) throw new Error("missing_photo");
+    return file;
+  });
+}
+
 /** Side names for a product's photos in capture order: front, back, then extra. */
 export function sidesFor(count: number): string[] {
   return Array.from({ length: count }, (_, i) => (i === 0 ? "front" : i === 1 ? "back" : "extra"));
@@ -176,13 +185,18 @@ export const batchUi = {
   done: p("All uploaded. Check each product's details and confirm.", "అన్నీ అప్‌లోడ్ అయ్యాయి. ప్రతి ఉత్పత్తి వివరాలు తనిఖీ చేసి నిర్ధారించండి."),
   openList: p("Open Product photos", "ఉత్పత్తి ఫోటోలు తెరవండి"),
   failed: p("Upload stopped. Check the internet and tap Upload again; finished products are not uploaded twice.", "అప్‌లోడ్ ఆగింది. ఇంటర్నెట్ చూసి మళ్లీ అప్‌లోడ్ నొక్కండి; పూర్తయినవి మళ్లీ అప్‌లోడ్ కావు."),
+  missingPhoto: p("A selected photo is missing from this phone. Check the product previews and add that photo again before uploading.", "ఎంచుకున్న ఫోటో ఈ ఫోన్‌లో లేదు. ఉత్పత్తి ఫోటోలు చూసి, అప్‌లోడ్ చేసే ముందు ఆ ఫోటోను మళ్లీ జోడించండి."),
+  prepareFailed: p("Could not prepare this photo. Keep the originals, check phone storage and choose it again. Photos already prepared are still listed.", "ఈ ఫోటోను సిద్ధం చేయలేకపోయాం. అసలు ఫోటోలు ఉంచి, ఫోన్ నిల్వ చూసి మళ్లీ ఎంచుకోండి. సిద్ధమైన ఫోటోలు జాబితాలో ఉన్నాయి."),
+  uploadedProduct: p("This product is already uploaded. Tap Next product to add another photo.", "ఈ ఉత్పత్తి ఇప్పటికే అప్‌లోడ్ అయింది. మరో ఫోటో జోడించడానికి తదుపరి ఉత్పత్తి నొక్కండి."),
+  replaceMissing: p("Choose this photo again", "ఈ ఫోటోను మళ్లీ ఎంచుకోండి"),
+  localSaveFailed: p("Could not keep these photos safely on this phone. Keep the originals, check free storage and try again before closing the app.", "ఈ ఫోటోలను ఈ ఫోన్‌లో సురక్షితంగా ఉంచలేకపోయాం. అసలు ఫోటోలు ఉంచి, ఖాళీ నిల్వ చూసి యాప్ మూసే ముందు మళ్లీ ప్రయత్నించండి."),
   retry: p("Upload again", "మళ్లీ అప్‌లోడ్ చేయండి"),
   restored: p("Your unsent batch photos were restored.", "పంపని బ్యాచ్ ఫోటోలు తిరిగి వచ్చాయి."),
   noShop: p("No chemist shop on this account.", "ఈ ఖాతాలో కెమిస్ట్ షాప్ లేదు."),
   readerTitle: p("Read the labels with", "లేబుళ్లను ఎవరితో చదవాలి"),
   notSetUp: p("not set up yet", "ఇంకా సిద్ధం కాలేదు"),
   readerOpenai: p("OpenAI: fast, small cost. Photos go to OpenAI.", "OpenAI: వేగంగా, చిన్న ఖర్చు. ఫోటోలు OpenAIకి వెళ్తాయి."),
-  readerClaude: p("Claude Haiku: fast (about 2–3 minutes for 100 products), small cost (about ₹5 per 100). Photos go to Anthropic.", "Claude Haiku: వేగంగా (100 ఉత్పత్తులకు సుమారు 2–3 నిమిషాలు), చిన్న ఖర్చు (100కి సుమారు ₹5). ఫోటోలు Anthropicకు వెళ్తాయి."),
+  readerClaude: p("Claude Haiku: paid reading. Photos go to Anthropic.", "Claude Haiku: చెల్లింపు చదవడం. ఫోటోలు Anthropicకు వెళ్తాయి."),
   readerGemma: p("Gemma: free, slower (one product at a time). Photos go to Google.", "Gemma: ఉచితం, నెమ్మదిగా (ఒక్కోసారి ఒక ఉత్పత్తి). ఫోటోలు Googleకు వెళ్తాయి."),
   readerOff: p("No cloud AI: I will type, or use my Meta AI app on Check & confirm.", "క్లౌడ్ AI వద్దు: నేను టైప్ చేస్తాను, లేదా తనిఖీ పేజీలో నా Meta AI యాప్ వాడతాను."),
   readerNote: p("Only product label photos are sent. Nothing goes into stock until you confirm.", "ఉత్పత్తి లేబుల్ ఫోటోలు మాత్రమే పంపబడతాయి. మీరు నిర్ధారించే వరకు ఏదీ స్టాక్‌లోకి వెళ్ళదు."),

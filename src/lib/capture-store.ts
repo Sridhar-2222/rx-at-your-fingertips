@@ -59,9 +59,9 @@ export async function loadDraft<D>(key: string): Promise<StoredDraft<D> | null> 
   if (!v || Date.now() - v.savedAt > MAX_AGE_MS) return null;
   return v;
 }
-export async function saveDraftLocal<D>(key: string, v: Omit<StoredDraft<D>, "savedAt">): Promise<void> {
+export async function saveDraftLocal<D>(key: string, v: Omit<StoredDraft<D>, "savedAt">): Promise<boolean> {
   const snapshot = { ...v, savedAt: Date.now() };
-  await operations.run(key, () => tx("readwrite", (s) => s.put(snapshot, key)));
+  return (await operations.run(key, () => tx("readwrite", (s) => s.put(snapshot, key)))) !== null;
 }
 export async function clearDraftLocal(key: string): Promise<void> {
   await operations.run(key, () => tx("readwrite", (s) => s.delete(key)));

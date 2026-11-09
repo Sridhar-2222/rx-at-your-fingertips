@@ -11,6 +11,7 @@ import { agreedFields, missingReaders, type AutoReader, type Reading, type Readi
 import type { GemmaErrorCode } from "./gemma-core";
 import { READ_LANES, READ_PAUSE_MS, READER_ROUTE, nextReader, readPaths, readQueue, stepAfterError, MAX_AUTO_ATTEMPTS, type AiMark, type AiStatus, type Reader } from "./photo-check";
 import { CLAUDE_MAX_PHOTOS } from "./claude-read-core";
+import { loadProductDrafts } from "./product-drafts";
 
 export type ReaderEvent = { id: string; status: AiStatus; mark?: AiMark; fields?: ReadFields; readings?: Readings };
 export type ReaderState = { user: string | null; biz: string | null; active: boolean; left: number; paused: GemmaErrorCode | null };
@@ -73,13 +74,12 @@ export function stopReading() {
 }
 
 async function loadQueue(user: string, biz: string): Promise<Draft[] | null> {
-  const { data, error } = await supabase
-    .from("chemist_capture_drafts")
-    .select("id, photos, details, created_at")
-    .eq("business_id", biz).eq("operation", "product").eq("created_by", user).eq("status", "draft")
-    .order("created_at", { ascending: true }).limit(200);
-  if (error) return null;
-  return readQueue((data ?? []).map((d) => ({ id: d.id, photos: (d.photos as unknown as CapturePhoto[]) ?? [], details: (d.details as Record<string, unknown>) ?? {} })));
+  try {
+    const data = await loadProductDrafts(supabase, biz, user);
+    return readQueue(data.map((d) => ({ id: d.id, photos: (d.photos as unknown as CapturePhoto[]) ?? [], details: (d.details as Record<string, unknown>) ?? {} })));
+  } catch {
+    return null;
+  }
 }
 
 /** Saves onto the draft as it is NOW in the database, so typing done meanwhile is kept (only empty fields fill). */

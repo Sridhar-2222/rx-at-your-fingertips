@@ -19,7 +19,7 @@ import { checkUi } from "@/lib/photo-check";
 import { compareUi } from "@/lib/reader-compare";
 import { shareLeft, shareUi } from "@/lib/claude-share";
 import { startReading } from "@/lib/label-reader";
-import { arrangeSelection, batchUi as u, canAddPhoto, inParallel, markFor, pickReader, READER_CHOICE_KEY, readerChoiceFrom, UPLOAD_AT_ONCE, type ReaderChoice, type ReaderStatus, consentFromText, inTakenOrder, MAX_PHOTOS_PER_PRODUCT, photoCount, readyGroups, sidesFor, type Arrange, type BatchGroup } from "@/lib/photo-batch";
+import { arrangeSelection, batchUi as u, canAddPhoto, inParallel, markFor, pickReader, productFiles, READER_CHOICE_KEY, readerChoiceFrom, UPLOAD_AT_ONCE, type ReaderChoice, type ReaderStatus, consentFromText, inTakenOrder, MAX_PHOTOS_PER_PRODUCT, photoCount, readyGroups, sidesFor, type Arrange, type BatchGroup } from "@/lib/photo-batch";
 
 export const Route = createFileRoute("/_authenticated/photo-batch")({ component: PhotoBatchPage });
 
@@ -97,6 +97,8 @@ function Batch({ biz, user }: { biz: string; user: string }) {
   const [heard, setHeard] = useState("");
   const [listening, setListening] = useState(false);
   const [busy, setBusy] = useState(false);
+  const uploading = useRef(false);
+  const picking = useRef(false);
   const [progress, setProgress] = useState("");
   const [finished, setFinished] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -146,12 +148,14 @@ function Batch({ biz, user }: { biz: string; user: string }) {
           if (file) { restored.set(id, file); pics.set(id, await makeThumb(file)); }
         }
         if (!active) return;
-        // Photos that could not be read back are dropped from their product.
-        setGroups(v.details.groups.map((g) => ({ ...g, photoIds: g.photoIds.filter((id) => restored.has(id)) })));
+        // Keep missing sides visible and block uploading until the person replaces or removes them.
+        setGroups(v.details.groups);
         setDone(v.details.done ?? []);
         setFiles(restored);
         setThumbs(pics);
-        if (restored.size) setNote(u.restored);
+        const missing = v.details.groups.some((g) => !(v.details.done ?? []).includes(g.id) && g.photoIds.some((id) => !restored.has(id)));
+        if (missing) setNote(u.missingPhoto);
+        else if (restored.size) setNote(u.restored);
       }
       if (active) setLoaded(true);
     })();
@@ -161,7 +165,7 @@ function Batch({ biz, user }: { biz: string; user: string }) {
   // Keep the batch on the phone after every change, so a closed browser loses nothing.
   useEffect(() => {
     if (!loaded || finished) return;
-    void saveDraftLocal<Saved>(storeKey, { id: storeKey, details: { groups, done }, local: [], pickingAt: null });
+    void saveDraftLocal<Saved>(storeKey, { id: storeKey, details: { groups, done }, local: [], pickingAt: null }).then((kept) => { if (!kept) setNote(u.localSaveFailed); });
   }, [loaded, finished, groups, done, storeKey]);
 
   useEffect(() => () => { const r = rec.current; if (r) { r.onresult = null; r.onerror = null; r.onend = null; r.stop(); } }, []);
@@ -174,11 +178,10 @@ function Batch({ biz, user }: { biz: string; user: string }) {
   useEffect(() => { groupsRef.current = groups; }, [groups]);
 
   /** Shrinks one photo and keeps it on this phone; returns its id. */
-  async function keepPhoto(raw: File): Promise<string> {
+  async function keepPhoto(raw: File, id: string = crypto.randomUUID()): Promise<string> {
     const file = await compressImage(raw, PHOTO);
-    const id = crypto.randomUUID();
     const photo: StoredPhoto = { id, side: "batch", file };
-    await saveDraftLocal(photoKey(id), { id, details: {}, local: [photo], pickingAt: null });
+    if (!await saveDraftLocal(photoKey(id), { id, details: {}, local: [photo], pickingAt: null })) throw new Error("local_storage");
     const thumb = await makeThumb(file);
     setThumbs((m) => new Map(m).set(id, thumb));
     setFiles((m) => new Map(m).set(id, file));
@@ -187,9 +190,12 @@ function Batch({ biz, user }: { biz: string; user: string }) {
 
   /** Camera (one photo) goes into the current product. */
   async function addFiles(list: FileList | File[] | null) {
-    if (!list?.length) return;
+    if (!list?.length || picking.current || uploading.current || done.includes(groupsRef.current.at(-1)?.id ?? "")) return;
+    const selected = Array.from(list);
+    picking.current = true;
+    setPreparing("1/1");
     setNote(null);
-    for (const raw of Array.from(list)) {
+    try { for (const raw of selected) {
       if (canAddPhoto(groupsRef.current) !== "ok") break;
       const id = await keepPhoto(raw);
       setGroups((gs) => {
@@ -197,7 +203,8 @@ function Batch({ biz, user }: { biz: string; user: string }) {
         groupsRef.current = next;
         return next;
       });
-    }
+    } } catch (e) { setNote(e instanceof Error && e.message === "local_storage" ? u.localSaveFailed : u.prepareFailed); }
+    finally { picking.current = false; setPreparing(""); }
   }
 
   // Many photos picked from the gallery or Files: ask how they are arranged, then split them into products.
@@ -208,27 +215,25 @@ function Batch({ biz, user }: { biz: string; user: string }) {
     setNote(null);
     const files = inTakenOrder(Array.from(list).filter((f) => f.type.startsWith("image/") || SHARE_IMAGE_TYPES.includes(f.type)));
     if (!files.length) return;
-    if (files.length === 1) { void addFiles(files); return; }
+    if (files.length === 1 && !done.includes(groupsRef.current.at(-1)?.id ?? "")) { void addFiles(files); return; }
     setPending(files);
   }
   const fits = (mode: Arrange) => !!pending && arrangeSelection(groupsRef.current, pending.map((_, i) => `p${i}`), mode, () => "x") !== null;
   async function arrange(mode: Arrange) {
+    if (picking.current || uploading.current || (mode === "current" && done.includes(groupsRef.current.at(-1)?.id ?? ""))) return;
     const files = pending;
     setPending(null);
     if (!files) return;
     const ids: string[] = files.map(() => crypto.randomUUID());
     const plan = arrangeSelection(groupsRef.current, ids, mode, () => crypto.randomUUID());
     if (!plan) { setNote(u.tooMany); return; }
+    picking.current = true;
     const kept = new Set<string>();
     try {
       for (const [i, raw] of files.entries()) {
         setPreparing(`${i + 1}/${files.length}`);
-        const file = await compressImage(raw, PHOTO);
         const id = ids[i]!;
-        await saveDraftLocal(photoKey(id), { id, details: {}, local: [{ id, side: "batch", file }], pickingAt: null });
-        const thumb = await makeThumb(file);
-        setThumbs((m) => new Map(m).set(id, thumb));
-        setFiles((m) => new Map(m).set(id, file));
+        await keepPhoto(raw, id);
         kept.add(id);
         // Show (and save) products as their photos become ready, so an interruption keeps what is done.
         const next = plan
@@ -237,13 +242,22 @@ function Batch({ biz, user }: { biz: string; user: string }) {
         groupsRef.current = next;
         setGroups(next);
       }
-    } finally {
+    } catch (e) { setNote(e instanceof Error && e.message === "local_storage" ? u.localSaveFailed : u.prepareFailed); }
+    finally {
+      picking.current = false;
       setPreparing("");
     }
   }
 
   function nextProduct() {
     setGroups((gs) => (gs[gs.length - 1]?.photoIds.length ? [...gs, { id: crypto.randomUUID(), photoIds: [] }] : gs));
+  }
+  async function replaceMissing(id: string, file: File | undefined) {
+    if (!file || picking.current || uploading.current) return;
+    picking.current = true; setPreparing("1/1");
+    try { await keepPhoto(file, id); setNote(u.restored); }
+    catch (e) { setNote(e instanceof Error && e.message === "local_storage" ? u.localSaveFailed : u.prepareFailed); }
+    finally { picking.current = false; setPreparing(""); }
   }
   function removePhoto(groupId: string, photoId: string) {
     setGroups((gs) => gs.map((g) => (g.id === groupId ? { ...g, photoIds: g.photoIds.filter((x) => x !== photoId) } : g)));
@@ -289,15 +303,18 @@ function Batch({ biz, user }: { biz: string; user: string }) {
 
   // One consent uploads every product. Each product is its own draft, so a retry skips finished ones.
   async function upload() {
-    if (busy) return;
+    if (uploading.current || picking.current || preparing || pending) return;
+    uploading.current = true;
     setBusy(true); setFailed(false); setNote(null);
     const todo = readyGroups(groups).filter((g) => !done.includes(g.id));
     let n = 0;
     setProgress(`0/${todo.length}`);
     try {
+      // Validate the complete batch before creating a server draft or clearing any local originals.
+      const uploads = todo.map((g) => ({ group: g, files: productFiles(g, files) }));
       // A few products go up at the same time; each product's AI reading starts as soon as it is saved,
       // while the rest are still uploading (shared background reader, lib/label-reader.ts).
-      await inParallel(todo, UPLOAD_AT_ONCE, async (g) => {
+      await inParallel(uploads, UPLOAD_AT_ONCE, async ({ group: g, files: originals }) => {
         const details = { ...blankDetails(), back_not_applicable: g.photoIds.length < 2, ...(markFor(reader) ? { ai: markFor(reader)! } : {}) };
         const save = async (photos: CapturePhoto[]) => {
           const { error } = await supabase.rpc("save_chemist_capture", { p_id: g.id, p_business: biz, p_operation: "product", p_photos: photos as never, p_details: JSON.parse(JSON.stringify(details)) });
@@ -307,8 +324,7 @@ function Batch({ biz, user }: { biz: string; user: string }) {
         const sides = sidesFor(g.photoIds.length);
         const photos: CapturePhoto[] = [];
         for (const [i, pid] of g.photoIds.entries()) {
-          const file = files.get(pid);
-          if (!file) continue;
+          const file = originals[i]!;
           const path = `${biz}/${g.id}/${pid}.${uploadExtension(file.type)}`;
           await uploadOnce(path, file);
           photos.push({ path, name: file.name, type: file.type, side: sides[i]!, size: file.size });
@@ -327,9 +343,11 @@ function Batch({ biz, user }: { biz: string; user: string }) {
       setFiles(new Map());
       setDone([]);
       setReply("");
-    } catch {
+    } catch (error) {
       setFailed(true);
+      if (error instanceof Error && error.message === "missing_photo") setNote(u.missingPhoto);
     } finally {
+      uploading.current = false;
       setBusy(false);
       setProgress("");
     }
@@ -360,6 +378,10 @@ function Batch({ biz, user }: { biz: string; user: string }) {
               {g.photoIds.map((pid, pi) => (
                 <div key={pid} className="relative">
                   <img src={thumbs.get(pid)} alt={`${t(u.product)} ${gi + 1} · ${pi + 1}`} className="h-24 w-full rounded border object-cover" loading="lazy" decoding="async" />
+                  {!files.has(pid) && !done.includes(g.id) && <label className="mt-1 flex min-h-12 cursor-pointer items-center rounded border-2 border-input p-2 text-sm font-semibold">
+                    {t(u.replaceMissing)}
+                    <input type="file" accept="image/*" className="sr-only" disabled={busy || !!preparing} onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ""; void replaceMissing(pid, file); }} />
+                  </label>}
                   {!busy && !done.includes(g.id) && (
                     <button type="button" aria-label={t(u.remove)} onClick={() => removePhoto(g.id, pid)} className="absolute right-1 top-1 rounded-full bg-background/90 p-1">
                       <Trash2 className="h-4 w-4" />
@@ -376,9 +398,9 @@ function Batch({ biz, user }: { biz: string; user: string }) {
       {check === "batch_full" && <p role="alert" className="font-semibold text-destructive">{t(u.batchFull)}</p>}
 
       <div className="grid grid-cols-2 gap-2">
-        <label className={`flex min-h-14 cursor-pointer items-center justify-center gap-2 rounded-lg bg-primary px-3 text-lg font-semibold text-primary-foreground ${busy || check !== "ok" ? "pointer-events-none opacity-50" : ""}`}>
+        <label className={`flex min-h-14 cursor-pointer items-center justify-center gap-2 rounded-lg bg-primary px-3 text-lg font-semibold text-primary-foreground ${busy || preparing || pending || done.includes(groups.at(-1)?.id ?? "") || check !== "ok" ? "pointer-events-none opacity-50" : ""}`}>
           <Camera /> {t(u.takePhoto)}
-          <input type="file" accept="image/*" capture="environment" className="sr-only" disabled={busy || check !== "ok"} onChange={(e) => { void addFiles(e.target.files); e.target.value = ""; }} />
+          <input type="file" accept="image/*" capture="environment" className="sr-only" disabled={busy || !!preparing || !!pending || done.includes(groups.at(-1)?.id ?? "") || check !== "ok"} onChange={(e) => { void addFiles(e.target.files); e.target.value = ""; }} />
         </label>
         <label className={`flex min-h-14 cursor-pointer items-center justify-center gap-2 rounded-lg border-2 border-input px-3 text-center font-semibold ${busy || preparing || check === "batch_full" ? "pointer-events-none opacity-50" : ""}`}>
           <ImagePlus /> {t(u.fromFiles)}
@@ -402,7 +424,7 @@ function Batch({ biz, user }: { biz: string; user: string }) {
               {t(u.arrangeTwo)} → {Math.ceil(pending.length / 2)} {t(u.makesProducts)}
             </Button>
           )}
-          {pending.length <= MAX_PHOTOS_PER_PRODUCT && fits("current") && (
+          {pending.length <= MAX_PHOTOS_PER_PRODUCT && !done.includes(groups.at(-1)?.id ?? "") && fits("current") && (
             <Button variant="outline" className="h-auto min-h-12 w-full whitespace-normal" onClick={() => void arrange("current")}>
               {t(u.arrangeCurrent)}
             </Button>
@@ -412,6 +434,7 @@ function Batch({ biz, user }: { biz: string; user: string }) {
         </section>
       )}
       <p className="rounded-lg bg-muted p-3 text-sm">{t(u.shareHelp)}</p>
+      {done.includes(groups.at(-1)?.id ?? "") && <p role="status">{t(u.uploadedProduct)}</p>}
       <Button variant="outline" className="min-h-12 w-full text-lg" disabled={busy || !!preparing || !groups[groups.length - 1]?.photoIds.length} onClick={nextProduct}>
         {t(u.nextProduct)} →
       </Button>
@@ -438,13 +461,13 @@ function Batch({ biz, user }: { biz: string; user: string }) {
               className="min-h-12 w-full min-w-0 rounded-lg border-2 border-input bg-background px-3"
               value={reply}
               placeholder={t(u.replyPlaceholder)}
-              disabled={busy}
+              disabled={busy || !!preparing || !!pending}
               onChange={(e) => setReply(e.target.value)}
               aria-label={t(u.consentTitle)}
             />
-            <Button type="submit" className="min-h-12" disabled={busy || !reply.trim()}>{t(u.send)}</Button>
+            <Button type="submit" className="min-h-12" disabled={busy || !!preparing || !!pending || !reply.trim()}>{t(u.send)}</Button>
           </form>
-          <Button type="button" variant="outline" className="min-h-12 w-full" disabled={busy || listening} onClick={listen}>
+          <Button type="button" variant="outline" className="min-h-12 w-full" disabled={busy || !!preparing || !!pending || listening} onClick={listen}>
             <Mic /> {listening ? t(u.listening) : t(u.speak)}
           </Button>
           {heard && <p className="text-sm">{t(u.heard)}: “{heard}”</p>}
