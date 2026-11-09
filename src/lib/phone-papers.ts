@@ -3,7 +3,7 @@
 // storage (IndexedDB), never uploaded; the cloud keeps text records only. Shared from the phone with the phone's
 // Share list (WhatsApp, Google Drive backup). One shelf per person + business, so two accounts never mix.
 
-export type Paper = { id: string; shelf: string; name: string; type: string; size: number; added: number; blob: Blob };
+export type Paper = { id: string; shelf: string; name: string; type: string; size: number; added: number; blob: Blob; category?: string; note?: string };
 export type PaperInfo = Omit<Paper, "blob">;
 
 const DB = "fingertip-papers";
@@ -50,13 +50,13 @@ export function safeOpenType(p: { name: string; type: string }): string | null {
 }
 
 /** Keeps the safe files; returns how many were kept and the names refused. */
-export async function addPapers(shelf: string, files: File[]): Promise<{ kept: number; refused: string[] }> {
+export async function addPapers(shelf: string, files: File[], meta: { category?: string; note?: string } = {}): Promise<{ kept: number; refused: string[] }> {
   let kept = 0;
   const refused: string[] = [];
   for (const f of files) {
     if (isBlockedFile(f)) { refused.push(f.name || "file"); continue; }
     const id = crypto.randomUUID();
-    await tx("readwrite", (s) => s.put({ id, shelf, name: f.name || "file", type: f.type || "application/octet-stream", size: f.size, added: Date.now(), blob: f } satisfies Paper));
+    await tx("readwrite", (s) => s.put({ id, shelf, name: f.name || "file", type: f.type || "application/octet-stream", size: f.size, added: Date.now(), blob: f, ...(meta.category ? { category: meta.category } : {}), ...(meta.note?.trim() ? { note: meta.note.trim().slice(0, 2000) } : {}) } satisfies Paper));
     kept++;
   }
   return { kept, refused };

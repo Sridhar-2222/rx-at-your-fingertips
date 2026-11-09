@@ -94,6 +94,7 @@ import { Route as StockIndexRouteImport } from './routes/stock.index'
 import { Route as StockChecklistRouteImport } from './routes/stock.checklist'
 import { Route as StockStatusRouteImport } from './routes/stock.status'
 import { Route as AuthenticatedBizIdRouteImport } from './routes/_authenticated/biz_.$id'
+import { Route as AuthenticatedCustomerAppSaveRouteImport } from './routes/_authenticated/customer-app_.save'
 import { Route as AuthenticatedReachAreaRouteImport } from './routes/_authenticated/reach.$area'
 import { Route as AuthenticatedCustomerAppJoinCodeRouteImport } from './routes/_authenticated/customer-app_.join.$code'
 import { Route as AuthenticatedFeatureRoleIdRouteImport } from './routes/_authenticated/feature.$role.$id'
@@ -545,6 +546,12 @@ const AuthenticatedBizIdRoute = AuthenticatedBizIdRouteImport.update({
   path: '/biz/$id',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedCustomerAppSaveRoute =
+  AuthenticatedCustomerAppSaveRouteImport.update({
+    id: '/customer-app_/save',
+    path: '/customer-app/save',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedReachAreaRoute = AuthenticatedReachAreaRouteImport.update({
   id: '/reach/$area',
   path: '/reach/$area',
@@ -648,6 +655,7 @@ export interface FileRoutesByFullPath {
   '/demo/': typeof DemoIndexRoute
   '/stock/': typeof StockIndexRoute
   '/biz/$id': typeof AuthenticatedBizIdRoute
+  '/customer-app/save': typeof AuthenticatedCustomerAppSaveRoute
   '/reach/$area': typeof AuthenticatedReachAreaRoute
   '/customer-app/join/$code': typeof AuthenticatedCustomerAppJoinCodeRoute
   '/feature/$role/$id': typeof AuthenticatedFeatureRoleIdRoute
@@ -737,6 +745,7 @@ export interface FileRoutesByTo {
   '/demo': typeof DemoIndexRoute
   '/stock': typeof StockIndexRoute
   '/biz/$id': typeof AuthenticatedBizIdRoute
+  '/customer-app/save': typeof AuthenticatedCustomerAppSaveRoute
   '/reach/$area': typeof AuthenticatedReachAreaRoute
   '/customer-app/join/$code': typeof AuthenticatedCustomerAppJoinCodeRoute
   '/feature/$role/$id': typeof AuthenticatedFeatureRoleIdRoute
@@ -828,6 +837,7 @@ export interface FileRoutesById {
   '/demo/': typeof DemoIndexRoute
   '/stock/': typeof StockIndexRoute
   '/_authenticated/biz_/$id': typeof AuthenticatedBizIdRoute
+  '/_authenticated/customer-app_/save': typeof AuthenticatedCustomerAppSaveRoute
   '/_authenticated/reach/$area': typeof AuthenticatedReachAreaRoute
   '/_authenticated/customer-app_/join/$code': typeof AuthenticatedCustomerAppJoinCodeRoute
   '/_authenticated/feature/$role/$id': typeof AuthenticatedFeatureRoleIdRoute
@@ -919,6 +929,7 @@ export interface FileRouteTypes {
     | '/demo/'
     | '/stock/'
     | '/biz/$id'
+    | '/customer-app/save'
     | '/reach/$area'
     | '/customer-app/join/$code'
     | '/feature/$role/$id'
@@ -1008,6 +1019,7 @@ export interface FileRouteTypes {
     | '/demo'
     | '/stock'
     | '/biz/$id'
+    | '/customer-app/save'
     | '/reach/$area'
     | '/customer-app/join/$code'
     | '/feature/$role/$id'
@@ -1098,6 +1110,7 @@ export interface FileRouteTypes {
     | '/demo/'
     | '/stock/'
     | '/_authenticated/biz_/$id'
+    | '/_authenticated/customer-app_/save'
     | '/_authenticated/reach/$area'
     | '/_authenticated/customer-app_/join/$code'
     | '/_authenticated/feature/$role/$id'
@@ -1740,6 +1753,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedBizIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/customer-app_/save': {
+      id: '/_authenticated/customer-app_/save'
+      path: '/customer-app/save'
+      fullPath: '/customer-app/save'
+      preLoaderRoute: typeof AuthenticatedCustomerAppSaveRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/reach/$area': {
       id: '/_authenticated/reach/$area'
       path: '/reach/$area'
@@ -1813,6 +1833,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedWelcomeRoute: typeof AuthenticatedWelcomeRoute
   AuthenticatedWhatsappLinkRoute: typeof AuthenticatedWhatsappLinkRoute
   AuthenticatedBizIdRoute: typeof AuthenticatedBizIdRoute
+  AuthenticatedCustomerAppSaveRoute: typeof AuthenticatedCustomerAppSaveRoute
   AuthenticatedReachAreaRoute: typeof AuthenticatedReachAreaRoute
   AuthenticatedCustomerAppJoinCodeRoute: typeof AuthenticatedCustomerAppJoinCodeRoute
   AuthenticatedFeatureRoleIdRoute: typeof AuthenticatedFeatureRoleIdRoute
@@ -1867,6 +1888,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedWelcomeRoute: AuthenticatedWelcomeRoute,
   AuthenticatedWhatsappLinkRoute: AuthenticatedWhatsappLinkRoute,
   AuthenticatedBizIdRoute: AuthenticatedBizIdRoute,
+  AuthenticatedCustomerAppSaveRoute: AuthenticatedCustomerAppSaveRoute,
   AuthenticatedReachAreaRoute: AuthenticatedReachAreaRoute,
   AuthenticatedCustomerAppJoinCodeRoute: AuthenticatedCustomerAppJoinCodeRoute,
   AuthenticatedFeatureRoleIdRoute: AuthenticatedFeatureRoleIdRoute,

@@ -7,6 +7,7 @@ import { FolderOpen, Store } from "lucide-react";
 import { SiteShell } from "@/components/site-shell";
 import { Loading, LoadFailed } from "@/components/net-status";
 import { PhonePapers } from "@/components/phone-papers";
+import { VaultSaved } from "@/components/vault-saved";
 import { AddToHome, useAppManifest } from "@/components/app-install";
 import { useSession } from "@/hooks/use-session";
 import { BizBadge } from "@/components/biz-badge";
@@ -41,6 +42,7 @@ function CustomerAppPage() {
             <button disabled={!cleanCode(code)} className="min-h-12 shrink-0 rounded-lg bg-primary px-4 font-bold text-primary-foreground disabled:opacity-50">{t(u.find)}</button>
           </div>
         </form>
+        {session && <VaultSaved shelf={shelfFor(session.user.id, "customer")} />}
         <MyBusinesses />
         <section className="space-y-3">
           <button type="button" onClick={() => setPapers(!papers)} className="flex min-h-12 w-full items-center gap-2 rounded-xl border-2 border-primary/30 px-4 font-bold">
