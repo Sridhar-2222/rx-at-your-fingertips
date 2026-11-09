@@ -6,7 +6,9 @@ import { isDeviceAccount, rememberPilotShop } from "@/lib/pilot-session";
 import { useSession } from "@/hooks/use-session";
 import { authUi, pilotDeviceAccessEnabled } from "@/lib/auth-content";
 import type { ReactNode } from "react";
-import { LogOut } from "lucide-react";
+import { LogOut, UserRound } from "lucide-react";
+import { useState } from "react";
+import { accountLabel, accountsUi, clearCurrentSignInOnly, forgetAccount, savedAccounts, switchToAccount } from "@/lib/saved-accounts";
 import { ui } from "@/lib/content";
 import { stockUi } from "@/lib/stock-content";
 import { dashUi } from "@/lib/dashboard-content";
@@ -166,25 +168,85 @@ function AccountButton() {
       <OwnerModuleSwitch header />
       <ShopInboxBell />
       <Link to="/pharmacy" className="hidden min-h-11 items-center px-2 text-sm font-semibold underline sm:inline-flex">{t(authUi.myPharmacy)}</Link>
-      <button
-        type="button"
-        onClick={async () => {
-          // A phone-only test account has no password: signing out ends it for good, so say so plainly first.
-          if (isDeviceAccount(session.user.email) && !window.confirm(t(authUi.signOutDeviceConfirm))) return;
-          await qc.cancelQueries();
-          qc.clear();
-          // "local": only this phone. Pilot shops share one account across phones, so a global sign-out would log out every phone.
-          rememberPilotShop(null); // signed out on purpose: do not reconnect this phone by itself
-          stopReading();
-          await supabase.auth.signOut({ scope: "local" });
-          navigate({ to: "/", replace: true });
-        }}
-        aria-label={t(authUi.signOut)}
-        className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-accent px-3 text-sm font-bold text-accent-foreground"
-      >
-        <LogOut aria-hidden className="h-4 w-4" />
-        <span className="hidden sm:inline">{t(authUi.signOut)}</span>
-      </button>
+      <AccountMenu session={session} />
     </>
   );
 }
+
+/**
+ * Account menu (owner, 9 Nov 2026): switch between the accounts used on this phone with one tap (no password),
+ * add another, or sign out. Sign out always asks first: a single tap on the old icon-only button signed people out
+ * by mistake and they had to sign in again.
+ */
+function AccountMenu({ session }: { session: NonNullable<ReturnType<typeof useSession>["session"]> }) {
+  const { t } = useLang();
+  const navigate = useNavigate();
+  const qc = useQueryClient();
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState<string | null>(null);
+  const others = savedAccounts().filter((a) => a.id !== session.user.id);
+  const me = accountLabel({ name: String((session.user.user_metadata as Record<string, unknown> | undefined)?.["full_name"] ?? ""), email: session.user.email ?? "" });
+
+  async function leaveThisAccount() {
+    await qc.cancelQueries();
+    qc.clear();
+    rememberPilotShop(null);
+    stopReading();
+  }
+  async function switchTo(id: string, email: string) {
+    if (busy) return;
+    setBusy(true); setNote(null);
+    await leaveThisAccount();
+    const r = await switchToAccount(id);
+    setBusy(false);
+    if (r === "ok") { navigate({ to: "/", replace: true }); return; }
+    setNote(t(accountsUi.switchFailed));
+    void email;
+    clearCurrentSignInOnly();
+    window.location.assign("/auth");
+  }
+  async function signOut() {
+    const ask = isDeviceAccount(session.user.email) ? t(authUi.signOutDeviceConfirm) : t(accountsUi.confirmSignOut);
+    if (!window.confirm(ask)) return;
+    await leaveThisAccount();
+    forgetAccount(session.user.id);
+    // "local": only this phone. Pilot shops share one account across phones, so a global sign-out would log out every phone.
+    await supabase.auth.signOut({ scope: "local" });
+    navigate({ to: "/", replace: true });
+  }
+  async function addAccount() {
+    // Keeps this account remembered AND valid: signOut would end its session on the server, so only this phone's
+    // current sign-in is cleared, then the page reloads on the sign-in screen. The new account is added next to it.
+    await leaveThisAccount();
+    clearCurrentSignInOnly();
+    window.location.assign("/auth");
+  }
+
+  return (
+    <details className="relative">
+      <summary aria-label={t(accountsUi.menu)} title={t(accountsUi.menu)}
+        className="flex min-h-11 min-w-11 cursor-pointer list-none items-center justify-center rounded-full border-2 border-accent px-2 text-accent [&::-webkit-details-marker]:hidden">
+        <UserRound aria-hidden className="h-5 w-5" />
+      </summary>
+      <div className="absolute right-0 z-30 mt-2 w-72 max-w-[calc(100vw-2rem)] space-y-2 rounded-xl border bg-background p-3 text-foreground shadow-lg">
+        <p className="text-xs text-muted-foreground">{t(accountsUi.signedInAs)}</p>
+        <p className="break-all font-bold">{me}</p>
+        {others.map((a) => (
+          <button key={a.id} type="button" disabled={busy} onClick={() => void switchTo(a.id, a.email)}
+            className="flex min-h-12 w-full items-center gap-2 rounded-lg border-2 border-primary px-3 text-left font-semibold text-primary disabled:opacity-60">
+            <UserRound aria-hidden className="h-4 w-4 shrink-0" /><span className="min-w-0 break-all">{t(accountsUi.switchTo)}: {accountLabel(a)}</span>
+          </button>
+        ))}
+        {note && <p role="alert" className="text-sm font-semibold text-destructive">{note}</p>}
+        <button type="button" disabled={busy} onClick={() => void addAccount()} className="min-h-11 w-full rounded-lg px-3 text-left text-sm font-semibold underline">
+          {t(accountsUi.addAccount)}
+        </button>
+        <button type="button" disabled={busy} onClick={() => void signOut()}
+          className="flex min-h-11 w-full items-center gap-2 rounded-lg px-3 text-left text-sm font-semibold text-destructive">
+          <LogOut aria-hidden className="h-4 w-4" />{t(accountsUi.signOut)}
+        </button>
+      </div>
+    </details>
+  );
+}
+
