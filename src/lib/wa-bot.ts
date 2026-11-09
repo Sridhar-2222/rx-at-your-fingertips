@@ -37,7 +37,8 @@ export async function verifySignature(rawBody: string | Uint8Array<ArrayBuffer>,
 }
 
 export type Media = { id: string; mime: string; filename: string | null };
-export type Inbound = { id: string; from: string; text: string; kind: string; phoneNumberId: string | null; media?: Media };
+/** v7: forwarded = WhatsApp marked the message as forwarded (context.forwarded / frequently_forwarded). */
+export type Inbound = { id: string; from: string; text: string; kind: string; phoneNumberId: string | null; media?: Media; forwarded?: boolean };
 export type StatusEv = { id: string; status: string; at: string | null; error: string | null };
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -61,7 +62,9 @@ export function parsePayload(p: unknown): { messages: Inbound[]; statuses: Statu
         const media: Media | undefined = md && typeof md.id === "string" && /^[0-9A-Za-z_-]{1,100}$/.test(md.id)
           ? { id: md.id, mime: String(md.mime_type ?? "").toLowerCase().split(";")[0]!.trim(), filename: typeof md.filename === "string" ? md.filename.slice(0, 120) : null }
           : undefined;
-        messages.push({ id: m.id, from: m.from, text: text.slice(0, 500), kind, phoneNumberId: pid, ...(media ? { media } : {}) });
+        // v7: up to 4000 characters so forwarded links and notes arrive whole (WhatsApp allows 4096).
+        const forwarded = m.context?.forwarded === true || m.context?.frequently_forwarded === true;
+        messages.push({ id: m.id, from: m.from, text: text.slice(0, 4000), kind, phoneNumberId: pid, ...(media ? { media } : {}), ...(forwarded ? { forwarded: true } : {}) });
       }
       for (const s of (Array.isArray(v.statuses) ? v.statuses : []) as Raw[]) {
         if (typeof s?.id !== "string") continue;

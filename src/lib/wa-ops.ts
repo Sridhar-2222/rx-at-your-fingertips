@@ -1,5 +1,7 @@
 // v6 account actions on WhatsApp (Phase 1): link, order (patient pre-order), save photo/PDF to the vault, connect
-// to my shop, unlink. Pure logic: every database/media call goes through the Ops interface, which the Edge Function
+// to my shop, unlink. v7 (owner, 9 Nov 2026: "build forward-to-save from our WhatsApp number"): a linked person
+// forwards (or types) a message with links, or forwards any text, and it is saved to their Rx Vault → Saved
+// (customer_vault.saved_items, text only) through wa_save_items; a number reply then sets the category. Pure logic: every database/media call goes through the Ops interface, which the Edge Function
 // implements with the service-role wa_* functions (they act AS the linked person, using the app's own rules).
 // Privacy: nothing here sends any photo to AI. Replies only go back to the same verified number and only echo what
 // that person sent or their own shop names. Sensitive actions wait for YES or an explicit choice.
@@ -10,7 +12,8 @@ export type OrderItem = { name: string; qty: number };
 export type Pending =
   | { action: "pick_shop"; items: OrderItem[] }
   | { action: "order"; business_id: string; shop_name: string; items: OrderItem[]; request: string }
-  | { action: "save_media"; media_id: string; mime: string };
+  | { action: "save_media"; media_id: string; mime: string }
+  | { action: "item_category"; ids: string[] };
 export type RecordKind = "prescription" | "report" | "other";
 
 export type Ops = {
@@ -26,7 +29,54 @@ export type Ops = {
   clearPending(n: string): Promise<void>;
   saveMedia(n: string, mediaId: string, mime: string, kind: RecordKind): Promise<"saved" | "too_big" | "bad_type" | "not_configured">;
   newRequestId(): string;
+  /** v7: saves links/notes to the linked person's Rx Vault → Saved; links already there are skipped. */
+  saveItems(n: string, items: SavedInput[]): Promise<{ ids: string[]; duplicates: number }>;
+  /** v7: sets the category of the person's own items (others' ids are ignored). Returns how many changed. */
+  setItemCategory(n: string, ids: string[], category: string): Promise<number>;
 };
+
+// ---- v7 forward-to-save -------------------------------------------------------------------------------------------
+export type SavedInput = { kind: "link" | "note"; url: string | null; title: string | null; note: string | null; source: string | null };
+/** Same list and order as the app (src/lib/vault-save.ts CATEGORIES; a bun test keeps them equal). */
+export const SAVE_CATEGORIES = ["Medicine information", "Bills & receipts", "Warranty", "Offers", "Recipes", "Learning", "Family", "Travel", "Work", "Home", "Other"] as const;
+export const MAX_LINKS = 10;
+const URL_RE = /https?:\/\/[^\s<>"'`]+/gi;
+/** Every web link in a message, once each, trailing punctuation removed, at most MAX_LINKS. */
+export function linksIn(text: string): string[] {
+  const out: string[] = [];
+  for (const raw of text.match(URL_RE) ?? []) {
+    const u = raw.replace(/[).,!?;:*_~]+$/, "");
+    if (u.length <= 2000 && !out.includes(u)) out.push(u);
+    if (out.length === MAX_LINKS) break;
+  }
+  return out;
+}
+/** Which app or site a link came from (same rules as the app's sourceOf; a bun test keeps them equal). */
+export function sourceOf(url: string | null | undefined): string | null {
+  if (!url) return null;
+  let host = "";
+  try { host = new URL(url).hostname.replace(/^www\.|^m\./, "").toLowerCase(); } catch { return null; }
+  const map: [RegExp, string][] = [
+    [/(^|\.)instagram\.com$/, "Instagram"], [/(^|\.)(youtube\.com|youtu\.be)$/, "YouTube"], [/(^|\.)(facebook\.com|fb\.watch)$/, "Facebook"],
+    [/(^|\.)(wa\.me|whatsapp\.com)$/, "WhatsApp"], [/(^|\.)(x\.com|twitter\.com)$/, "X"], [/(^|\.)(maps\.app\.goo\.gl|maps\.google\.com)$/, "Google Maps"],
+    [/(^|\.)sharechat\.com$/, "ShareChat"], [/(^|\.)linkedin\.com$/, "LinkedIn"], [/(^|\.)amazon\.(in|com)$/, "Amazon"], [/(^|\.)flipkart\.com$/, "Flipkart"],
+  ];
+  for (const [re, name] of map) if (re.test(host)) return name;
+  return host.slice(0, 40) || null;
+}
+/** What a message saves: each link (title = the words around it), else the text as a note. */
+export function itemsFrom(text: string, asNote: boolean): SavedInput[] {
+  const links = linksIn(text);
+  const words = text.replace(URL_RE, " ").replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim();
+  if (links.length) {
+    const title = words.split("\n")[0]!.trim().slice(0, 200);
+    const more = words.length > title.length ? words.slice(0, 2000) : null;
+    return links.map((url) => ({ kind: "link", url, title: title || sourceOf(url), note: more ? `WhatsApp: ${more}`.slice(0, 2000) : "WhatsApp", source: sourceOf(url) }));
+  }
+  if (asNote && words) return [{ kind: "note", url: null, title: null, note: words.slice(0, 2000), source: "WhatsApp" }];
+  return [];
+}
+const categoryMenu = (lang: Lang) => SAVE_CATEGORIES.map((c, i) => `${i + 1} – ${c}`).join("\n") + T(lang, "\n(సంఖ్య పంపకపోతే Other లో ఉంటుంది.)", "\n(No reply keeps it in Other.)");
 
 /** Files the vault accepts from WhatsApp (subset of the patient-vault bucket types). */
 export const VAULT_MIME = ["image/jpeg", "image/png", "image/webp", "image/heic", "image/heif", "application/pdf"];
@@ -40,6 +90,7 @@ export type Cmd =
   | { t: "yes" }
   | { t: "no" }
   | { t: "pick"; n: number }
+  | { t: "note"; text: string }
   | { t: "help" }
   | { t: "other" };
 
@@ -57,6 +108,8 @@ export function commandOf(text: string): Cmd {
   if (/^(shop|my shop|connect|associate|chemist shop|షాప్)$/i.test(low)) return { t: "shop" };
   if (/^(help|menu|hi|hello|namaste|నమస్తే|హాయ్)$/i.test(low)) return { t: "help" };
   if (/^\d{1,2}$/.test(s)) return { t: "pick", n: Number(s) };
+  const note = /^(?:save|note|keep|సేవ్|నోట్)\s*[:\-]?\s+([\s\S]+)$/i.exec(s);
+  if (note) return { t: "note", text: note[1]!.trim() };
   const order = /^(?:order|medicine|medicines|need|ఆర్డర్|మందులు)\s*[:\-]?\s*([\s\S]+)$/i.exec(s);
   if (order) return { t: "order", items: parseItems(order[1]!) };
   return { t: "other" };
@@ -96,8 +149,8 @@ export function linkHelp(lang: Lang, appUrl: string): string {
 export function linkedMenu(lang: Lang, name: string): string {
   const hi = name ? T(lang, `నమస్తే ${name}.`, `Hi ${name}.`) : T(lang, "నమస్తే.", "Hi.");
   return `${hi}\n` + T(lang,
-    "• ORDER Dolo 650 x2, Pan 40 – మీ షాప్‌కు మందుల అభ్యర్థన\n• ప్రిస్క్రిప్షన్/రిపోర్ట్ ఫోటో లేదా PDF పంపండి – మీ ప్రైవేట్ వాల్ట్‌లో సేవ్\n• SHOP – మీ మెడికల్ షాప్‌ను సంప్రదించండి\n• UNLINK – ఈ నంబర్ లింక్ తీసివేయండి",
-    "• ORDER Dolo 650 x2, Pan 40 – request medicines from your shop\n• Send a prescription/report photo or PDF – save it to your private vault\n• SHOP – contact your chemist shop\n• UNLINK – remove this number's link");
+    "• ఏ లింక్ లేదా సందేశాన్నైనా ఇక్కడ ఫార్వర్డ్ చేయండి – Rx Vault → Saved లో సేవ్\n• ORDER Dolo 650 x2, Pan 40 – మీ షాప్‌కు మందుల అభ్యర్థన\n• ప్రిస్క్రిప్షన్/రిపోర్ట్ ఫోటో లేదా PDF పంపండి – మీ ప్రైవేట్ వాల్ట్‌లో సేవ్\n• SHOP – మీ మెడికల్ షాప్‌ను సంప్రదించండి\n• UNLINK – ఈ నంబర్ లింక్ తీసివేయండి",
+    "• Forward any link or message here – saved to Rx Vault → Saved\n• ORDER Dolo 650 x2, Pan 40 – request medicines from your shop\n• Send a prescription/report photo or PDF – save it to your private vault\n• SHOP – contact your chemist shop\n• UNLINK – remove this number's link");
 }
 
 async function confirmOrder(n: string, shop: Shop, items: OrderItem[], lang: Lang, ops: Ops): Promise<string> {
@@ -136,13 +189,31 @@ export async function handleOps(m: Inbound, lang: Lang, appUrl: string, ops: Ops
 
   const me = await ops.whoami(m.from);
   if (!me.linked) {
-    if (m.media || cmd.t === "order" || cmd.t === "shop" || cmd.t === "unlink" || cmd.t === "yes") return linkHelp(lang, base);
+    if (m.media || cmd.t === "order" || cmd.t === "shop" || cmd.t === "unlink" || cmd.t === "yes" || cmd.t === "note" || (cmd.t === "other" && (m.forwarded || linksIn(m.text).length))) return linkHelp(lang, base);
     return undefined;
   }
 
   if (cmd.t === "unlink") {
     await ops.unlink(m.from);
     return T(lang, "ఈ నంబర్ లింక్ తీసివేశాం. మళ్ళీ కావాలంటే యాప్‌లో లింక్ చేయండి.", "This number is no longer linked. You can link it again from the app.");
+  }
+
+  // v7: forward-to-save. Links in any ordinary message, SAVE <text>, or forwarded text → Rx Vault → Saved.
+  if (!m.media && (cmd.t === "note" || (cmd.t === "other" && (linksIn(m.text).length > 0 || m.forwarded)))) {
+    const items = cmd.t === "note" ? itemsFrom(cmd.text, true) : itemsFrom(m.text, Boolean(m.forwarded));
+    if (!items.length) return linkedMenu(lang, me.first_name);
+    let r: { ids: string[]; duplicates: number };
+    try { r = await ops.saveItems(m.from, items); } catch (e) {
+      if (String((e as Error).message).includes("saved_limit")) return T(lang, `మీ వాల్ట్‌లో 10 000 అంశాలు ఉన్నాయి. పాతవి తీసివేయండి: ${base}/vault/saved`, `Your Vault has 10 000 saved items. Remove old ones: ${base}/vault/saved`);
+      throw e;
+    }
+    const where = `${base}/vault/saved`;
+    if (!r.ids.length) return T(lang, `ఇది ఇప్పటికే మీ Rx Vault లో ఉంది: ${where}`, `Already in your Rx Vault: ${where}`);
+    await ops.setPending(m.from, { action: "item_category", ids: r.ids });
+    const first = items.find((x) => x.kind === "note") ? T(lang, "నోట్", "Note") : (items[0]!.title ?? items[0]!.url ?? "").slice(0, 80);
+    const head = r.ids.length === 1 ? T(lang, `Rx Vault లో సేవ్ అయింది ✅ ${first}`, `Saved to Rx Vault ✅ ${first}`) : T(lang, `${r.ids.length} లింకులు Rx Vault లో సేవ్ అయ్యాయి ✅`, `${r.ids.length} links saved to Rx Vault ✅`);
+    const dup = r.duplicates ? T(lang, ` (${r.duplicates} ఇప్పటికే ఉన్నాయి)`, ` (${r.duplicates} already there)`) : "";
+    return `${head}${dup}\n${T(lang, "విభాగం? సంఖ్య పంపండి:", "Category? Reply a number:")}\n${categoryMenu(lang)}\n${where}`;
   }
 
   if (m.media) {
@@ -170,6 +241,14 @@ export async function handleOps(m: Inbound, lang: Lang, appUrl: string, ops: Ops
     if (r === "too_big") return T(lang, "ఫైల్ 10 MB కంటే పెద్దది. చిన్నది పంపండి.", "The file is over 10 MB. Send a smaller one.");
     if (r === "bad_type") return T(lang, "ఫోటో (JPG/PNG) లేదా PDF మాత్రమే సేవ్ చేయగలం.", "Only photos (JPG/PNG) or PDF can be saved.");
     return T(lang, "ఇప్పుడు సేవ్ చేయలేకపోయాం. యాప్‌లో అప్‌లోడ్ చేయండి.", `Could not save right now. Please upload it in the app: ${base}/my-health`);
+  }
+
+  if (cmd.t === "pick" && pending?.action === "item_category") {
+    const category = SAVE_CATEGORIES[cmd.n - 1];
+    if (!category) return T(lang, `1 నుండి ${SAVE_CATEGORIES.length} వరకు సంఖ్య పంపండి.`, `Reply a number from 1 to ${SAVE_CATEGORIES.length}.`);
+    await ops.setItemCategory(m.from, pending.ids, category);
+    await ops.clearPending(m.from);
+    return T(lang, `విభాగం: ${category} ✅ ${base}/vault/saved`, `Category: ${category} ✅ ${base}/vault/saved`);
   }
 
   if (cmd.t === "pick" && pending?.action === "pick_shop") {

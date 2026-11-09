@@ -179,6 +179,7 @@ function WhatsAppLinkPage() {
         <section className="space-y-2 rounded-2xl border bg-card p-4">
           <h2 className="text-lg font-bold text-primary">{t(w.whatTitle)}</h2>
           <ul className="list-disc space-y-1 pl-5">
+            <li>{t(w.whatForward)}</li>
             <li>{t(w.whatOrder)}</li>
             <li>{t(w.whatPhoto)}</li>
             <li>{t(w.whatShop)}</li>

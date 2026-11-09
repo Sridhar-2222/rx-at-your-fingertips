@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
-import { commandOf, handleOps, parseItems, type Ops, type Pending } from "./wa-ops";
+import { commandOf, handleOps, itemsFrom, linksIn, parseItems, SAVE_CATEGORIES, sourceOf, type Ops, type Pending } from "./wa-ops";
+import { CATEGORIES, sourceOf as appSourceOf } from "./vault-save";
 import { parsePayload, processPayload, type BotStore } from "./wa-bot";
 
 const APP = "https://rx-fingertip.lovable.app";
@@ -11,6 +12,7 @@ function fakeOps(opts: { linked?: boolean; shops?: { business_id: string; shop_n
     pending: null as Pending | null,
     orders: [] as { biz: string; request: string; items: unknown }[],
     saved: [] as { media: string; kind: string }[],
+    items: [] as { id: string; url: string | null; note: string | null; title: string | null; source: string | null; kind: string; category: string }[],
     code: "123456",
   };
   const shops = opts.shops ?? [{ business_id: "b1", shop_name: "TEST Medicals", phone: "+91 90000 00001" }];
@@ -27,6 +29,16 @@ function fakeOps(opts: { linked?: boolean; shops?: { business_id: string; shop_n
     async clearPending() { state.pending = null; },
     async saveMedia(_n, media, _mime, kind) { if (opts.save === "not_configured") return "not_configured"; state.saved.push({ media, kind }); return "saved"; },
     newRequestId() { return `req-${++rid}`; },
+    async saveItems(_n, items) {
+      if (!state.linked) throw new Error("not_linked");
+      const ids: string[] = []; let duplicates = 0;
+      for (const x of items) {
+        if (x.kind === "link" && state.items.some((s) => s.url === x.url)) { duplicates++; continue; }
+        const id = `item-${state.items.length + 1}`; ids.push(id); state.items.push({ id, ...x, category: "Other" });
+      }
+      return { ids, duplicates };
+    },
+    async setItemCategory(_n, ids, category) { let c = 0; for (const s of state.items) if (ids.includes(s.id)) { s.category = category; c++; } return c; },
   };
   return { ops, state };
 }
@@ -144,9 +156,9 @@ test("bot passes media through and lets account actions answer; STOP still wins"
   expect(sent[1]).toContain("You will not get more messages");
 });
 
-test("ops logic matches the smooth-responder v6 copy", async () => {
+test("ops logic matches the smooth-responder v7 copy", async () => {
   const a = await Bun.file(new URL("./wa-ops.ts", import.meta.url)).text();
-  const b = await Bun.file(new URL("../../whatsapp/smooth-responder-v6/ops.ts", import.meta.url)).text();
+  const b = await Bun.file(new URL("../../whatsapp/smooth-responder-v7/ops.ts", import.meta.url)).text();
   expect(a).toBe(b.replace('from "./bot.ts";', 'from "./wa-bot";'));
 });
 
@@ -158,4 +170,91 @@ test("a shop code sent on WhatsApp gets the app join link (linked or not)", asyn
   const { ops } = fakeOps({ linked: false });
   expect(await say(ops, "UETJ-9F6X")).toBe(`To join Shop 33 (Pilot), tap this link and sign in:\n${APP}/join/UETJ9F6X`);
   expect(await say(ops, "ABCD-1234")).toBe("That shop code was not found. Ask the shop for the right code.");
+});
+
+// ---- v7 forward-to-save ----
+test("links in a message: each once, punctuation trimmed, at most 10", () => {
+  expect(linksIn("See https://youtu.be/a1, and https://youtu.be/a1. Also (https://maps.app.goo.gl/x)")).toEqual(["https://youtu.be/a1", "https://maps.app.goo.gl/x"]);
+  expect(linksIn(Array.from({ length: 15 }, (_, i) => `https://e.com/${i}`).join(" "))).toHaveLength(10);
+  expect(linksIn("no links here")).toEqual([]);
+});
+test("categories and link sources are the same as the app's", () => {
+  expect([...SAVE_CATEGORIES]).toEqual([...CATEGORIES]);
+  for (const u of ["https://www.instagram.com/reel/x/", "https://youtu.be/a", "https://m.facebook.com/p", "https://wa.me/91", "https://x.com/a", "https://maps.app.goo.gl/x", "https://www.amazon.in/d", "https://shop.example.org/a", "not a url"]) expect(sourceOf(u)).toBe(appSourceOf(u));
+});
+test("what a message saves: title from the words around the link; forwarded text as a note", () => {
+  expect(itemsFrom("Sugar tips\nwatch https://youtu.be/a1", false)).toEqual([{ kind: "link", url: "https://youtu.be/a1", title: "Sugar tips", note: "WhatsApp: Sugar tips\nwatch", source: "YouTube" }]);
+  expect(itemsFrom("https://youtu.be/a1", false)[0]).toMatchObject({ title: "YouTube", note: "WhatsApp" });
+  expect(itemsFrom("Gas cylinder booked", true)).toEqual([{ kind: "note", url: null, title: null, note: "Gas cylinder booked", source: "WhatsApp" }]);
+  expect(itemsFrom("Gas cylinder booked", false)).toEqual([]);
+});
+test("linked: a forwarded link is saved to Rx Vault, then a number sets the category", async () => {
+  const { ops, state } = fakeOps();
+  const r = await say(ops, "Diabetes diet https://www.youtube.com/watch?v=abc", { forwarded: true });
+  expect(r).toContain("Saved to Rx Vault ✅ Diabetes diet");
+  expect(r).toContain("1 – Medicine information");
+  expect(r).toContain(`${APP}/vault/saved`);
+  expect(state.items).toHaveLength(1);
+  expect(state.items[0]).toMatchObject({ url: "https://www.youtube.com/watch?v=abc", source: "YouTube", category: "Other" });
+  expect(state.pending).toEqual({ action: "item_category", ids: ["item-1"] });
+  expect(await say(ops, "12")).toBe("Reply a number from 1 to 11.");
+  expect(await say(ops, "1")).toBe(`Category: Medicine information ✅ ${APP}/vault/saved`);
+  expect(state.items[0]!.category).toBe("Medicine information");
+  expect(state.pending).toBeNull();
+});
+test("linked: a typed message with links is saved too (not only forwards); repeats are skipped", async () => {
+  const { ops, state } = fakeOps();
+  expect(await say(ops, "https://maps.app.goo.gl/x https://youtu.be/q")).toContain("2 links saved to Rx Vault ✅");
+  expect(await say(ops, "https://youtu.be/q")).toBe(`Already in your Rx Vault: ${APP}/vault/saved`);
+  expect(await say(ops, "again https://youtu.be/q https://e.com/new")).toContain("(1 already there)");
+  expect(state.items).toHaveLength(3);
+});
+test("linked: forwarded text and SAVE <text> become notes; ordinary chat does not", async () => {
+  const { ops, state } = fakeOps();
+  expect(await say(ops, "Doctor said: walk 30 minutes daily", { forwarded: true })).toContain("Saved to Rx Vault ✅ Note");
+  expect(await say(ops, "SAVE gas booked 9 Nov")).toContain("Saved to Rx Vault ✅ Note");
+  expect(await say(ops, "what time do you open")).toContain("Forward any link or message here");
+  expect(state.items.map((i) => i.note)).toEqual(["Doctor said: walk 30 minutes daily", "gas booked 9 Nov"]);
+});
+test("unlinked: forwarding a link or SAVE only gets link instructions; nothing is stored", async () => {
+  const { ops, state } = fakeOps({ linked: false });
+  expect(await say(ops, "https://youtu.be/a", { forwarded: true })).toContain("/whatsapp-link");
+  expect(await say(ops, "SAVE something")).toContain("/whatsapp-link");
+  expect(await say(ops, "hello there", { forwarded: true })).toContain("/whatsapp-link");
+  expect(state.items).toEqual([]);
+});
+test("orders and the vault photo choice still work next to forward-to-save", async () => {
+  const { ops, state } = fakeOps();
+  await say(ops, "", { media: { id: "M1", mime: "image/jpeg", filename: null } });
+  expect(await say(ops, "1")).toContain("Saved to your vault");
+  expect(state.saved).toEqual([{ media: "M1", kind: "prescription" }]);
+  expect(await say(ops, "ORDER Dolo 650 x2")).toContain("Send to TEST Medicals?");
+});
+test("WhatsApp's forwarded mark and long messages arrive whole", () => {
+  const long = "x ".repeat(1500) + "https://youtu.be/end";
+  const payload = { entry: [{ changes: [{ value: { metadata: { phone_number_id: "p" }, messages: [
+    { id: "w1", from: ME, type: "text", text: { body: long }, context: { forwarded: true } },
+    { id: "w2", from: ME, type: "text", text: { body: "hi" }, context: { frequently_forwarded: true } },
+    { id: "w3", from: ME, type: "text", text: { body: "hi" } },
+  ] } }] }] };
+  const { messages } = parsePayload(payload);
+  expect(messages[0]!.forwarded).toBe(true);
+  expect(messages[0]!.text.endsWith("https://youtu.be/end")).toBe(true);
+  expect(messages[1]!.forwarded).toBe(true);
+  expect(messages[2]!.forwarded).toBeUndefined();
+});
+test("end to end: a forwarded link payload is saved and answered", async () => {
+  const payload = { entry: [{ changes: [{ value: { metadata: { phone_number_id: "p" }, messages: [{ id: "e1", from: ME, type: "text", text: { body: "Offer https://www.flipkart.com/x" }, context: { forwarded: true } }] } }] }] };
+  const sent: string[] = [];
+  const store: BotStore = { async claimEvent() { return true; }, async finishEvent() {}, async getContact() { return { opted_in: true, lang: "en" }; }, async upsertContact() {}, async recordOutbound() {}, async applyStatus() {} };
+  const { ops, state } = fakeOps();
+  await processPayload(payload, store, async (b) => { sent.push((b as { text: { body: string } }).text.body); return { id: null, status: "dry_run", error: null }; }, APP, (m, lang) => handleOps(m, lang, APP, ops));
+  expect(state.items[0]).toMatchObject({ url: "https://www.flipkart.com/x", source: "Flipkart", title: "Offer" });
+  expect(sent[0]).toContain("Saved to Rx Vault ✅ Offer");
+});
+test("Telugu replies for forward-to-save", async () => {
+  const { ops } = fakeOps();
+  const r = await handleOps(msg("https://youtu.be/t", { forwarded: true }), "te", APP, ops);
+  expect(r).toContain("Rx Vault లో సేవ్ అయింది ✅");
+  expect(r).toContain("విభాగం? సంఖ్య పంపండి:");
 });
