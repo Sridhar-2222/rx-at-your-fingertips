@@ -45,24 +45,33 @@ export function matches(item: { title?: string | null; note?: string | null; url
 
 // ---- Cloud (text only, owner only) ----
 const db = () => (supabase as unknown as SupabaseClient).schema("customer_vault");
+/** Everything the person saved (up to the 10 000 limit), newest first, read 1000 at a time. */
 export async function listSaved(): Promise<SavedItem[]> {
-  const { data, error } = await db().from("saved_items").select("id, kind, url, title, note, category, source, created_at").order("created_at", { ascending: false }).limit(1000);
-  if (error) throw new Error(error.message);
-  return (data ?? []) as SavedItem[];
+  const out: SavedItem[] = [];
+  for (let from = 0; from < SAVED_LIMIT; from += 1000) {
+    const { data, error } = await db().from("saved_items").select("id, kind, url, title, note, category, source, created_at").order("created_at", { ascending: false }).order("id").range(from, from + 999);
+    if (error) throw new Error(error.message);
+    out.push(...((data ?? []) as SavedItem[]));
+    if (!data || data.length < 1000) break;
+  }
+  return out;
 }
+/** Same limit as the database trigger (customer_vault.saved_items_limit). */
+export const SAVED_LIMIT = 10000;
 export async function addSaved(x: { url: string | null; title: string | null; note: string | null; category: string; source: string | null }) {
   const kind = x.url ? "link" : "note";
   const { error } = await db().from("saved_items").insert({ kind, url: x.url, title: x.title, note: x.note?.trim() || null, category: x.category, source: x.source });
   if (error) throw new Error(error.message.includes("saved_limit") ? "saved_limit" : error.message);
 }
-/** Many links at once (WhatsApp chat import), 200 per request. Returns how many were saved. */
-export async function addSavedMany(items: { url: string; title: string | null; note: string | null; category: string; source: string | null }[]): Promise<number> {
+/** Many links at once (WhatsApp chat, Instagram, YouTube imports), 200 per request. Returns how many were saved. */
+export async function addSavedMany(items: { url: string; title: string | null; note: string | null; category: string; source: string | null }[], onProgress?: (saved: number) => void): Promise<number> {
   let saved = 0;
   for (let i = 0; i < items.length; i += 200) {
     const rows = items.slice(i, i + 200).map((x) => ({ kind: "link", url: x.url, title: x.title, note: x.note?.trim() || null, category: x.category, source: x.source }));
     const { error } = await db().from("saved_items").insert(rows);
     if (error) throw new Error(error.message.includes("saved_limit") ? "saved_limit" : error.message);
     saved += rows.length;
+    onProgress?.(saved);
   }
   return saved;
 }
