@@ -16,10 +16,9 @@ describe("pilot photos", () => {
     expect(mergeReadings({ product_name: "", batch: "G12", mrp: null }, { product_name: "Pan 40", batch: "X", mrp: 120 }))
       .toEqual({ product_name: "Pan 40", batch: "G12", mrp: 120 });
   });
-  test("busy cloud waits; every other failure goes to the phone reader", () => {
-    expect(waitForCloud("timeout")).toBe(true);
-    expect(waitForCloud("provider_error")).toBe(true);
-    for (const c of ["not_configured", "quota", "bad_response", "blocked"] as const) expect(waitForCloud(c)).toBe(false);
+  test("busy or over-limit cloud waits; every other failure goes to the phone reader", () => {
+    for (const c of ["timeout", "provider_error", "quota"] as const) expect(waitForCloud(c)).toBe(true);
+    for (const c of ["not_configured", "bad_response", "blocked"] as const) expect(waitForCloud(c)).toBe(false);
   });
   test("phone OCR is skipped on phones with less than 3 GB", () => {
     expect(phoneCanRead(2)).toBe(false);

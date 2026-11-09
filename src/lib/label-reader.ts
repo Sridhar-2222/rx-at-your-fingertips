@@ -12,7 +12,7 @@ import type { GemmaErrorCode } from "./gemma-core";
 import { READ_LANES, READ_PAUSE_MS, READER_ROUTE, nextReader, readPaths, readQueue, stepAfterError, MAX_AUTO_ATTEMPTS, type AiMark, type AiStatus, type Reader } from "./photo-check";
 import { CLAUDE_MAX_PHOTOS } from "./claude-read-core";
 import { loadProductDrafts } from "./product-drafts";
-import { POOR_PHOTO, mergeReadings, phoneCanRead, readEnough, waitForCloud } from "./photo-pilot";
+import { CLOUD_DOWN_WAIT_MS, POOR_PHOTO, mergeReadings, phoneCanRead, readEnough, waitForCloud } from "./photo-pilot";
 
 export type ReaderEvent = { id: string; status: AiStatus; mark?: AiMark; fields?: ReadFields; readings?: Readings };
 export type ReaderState = { user: string | null; biz: string | null; active: boolean; left: number; paused: GemmaErrorCode | null };
@@ -251,14 +251,23 @@ async function pilotOutcome(g: number, d: Draft, biz: string, mark: AiMark, path
   const first = res.ok ? res.data.fields : null;
   let fields: ReadFields = first ?? {};
   let via: AiMark["via"] = "gemma";
+  // A photo is "poor" only when a reader actually looked at it and found no name.
+  let looked = res.ok;
   if (!readEnough(first)) {
     const mem = typeof navigator !== "undefined" ? (navigator as Navigator & { deviceMemory?: number }).deviceMemory : undefined;
     if (phoneCanRead(mem)) {
       emit({ id: d.id, status: "reading" });
       const second = await readOnPhone(d, paths);
       if (g !== gen) return "ok";
+      looked = true;
       if (second.ok) { fields = mergeReadings(first, second.data.fields); via = "phone_ocr"; }
     }
+  }
+  if (!readEnough(fields) && !looked) {
+    // The cloud could not answer and this phone cannot read: keep it waiting, never ask for a retake.
+    waits.set(d.id, Date.now() + CLOUD_DOWN_WAIT_MS);
+    emit({ id: d.id, status: "queued" });
+    return "ok";
   }
   const now = new Date().toISOString();
   const { error: _old, ...clean } = mark;

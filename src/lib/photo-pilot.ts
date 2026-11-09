@@ -36,10 +36,12 @@ export function mergeReadings(first: ReadFields | null | undefined, second: Read
   return out as ReadFields;
 }
 
-/** Busy or slow cloud answers wait and try again; anything else goes straight to the second reader. */
+/** Busy, slow or over the free per-minute limit: wait and ask the cloud again; anything else goes to the second reader. */
 export function waitForCloud(code: GemmaErrorCode): boolean {
-  return code === "timeout" || code === "provider_error";
+  return code === "timeout" || code === "provider_error" || code === "quota";
 }
+/** When the cloud could not answer and this phone cannot read either, the photo waits this long and is tried again. */
+export const CLOUD_DOWN_WAIT_MS = 5 * 60_000;
 
 /**
  * The phone's own OCR is heavy: skip it on phones that report under 3 GB of memory (it crashed some budget phones).
