@@ -8,7 +8,7 @@ const tasks = new Set([
   "/stock-records", "/stock-review", "/stock-report", "/stock-moves", "/stock-import", "/shortages",
   "/orders", "/patient-orders", "/rx-reading", "/directory", "/directory-admin", "/doctors", "/learn", "/welcome",
   "/stock", "/stock/checklist", "/stock/status", "/dashboards", "/demo", "/features",
-  "/photo-batch", "/photo-check", "/photo-review",
+  "/photo-pilot", "/photo-batch", "/photo-check", "/photo-review",
 ]);
 const rolePaths = /^\/(?:demo|roles|dashboards)\/(?:chemist|distributor|patient|hospital|doctor)$/;
 /** One page per feature (see features.ts): each keeps its own notes. */

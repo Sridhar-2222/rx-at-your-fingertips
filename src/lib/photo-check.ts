@@ -13,7 +13,7 @@ const p = (en: string, te: string) => ({ en, te });
 export type AiStatus = "queued" | "reading" | "done" | "failed" | "none";
 /** Which cloud reader the person chose: OpenAI (paid, the owner's default from 7 Nov 2026), Claude Haiku 5.5 (Anthropic, paid) or free Gemma (Google). */
 export type Reader = "gemma" | "claude" | "openai";
-export type AiMark = { status: "queued" | "done" | "failed"; consent_at?: string; at?: string; error?: string; attempts?: number; reader?: Reader; via?: "meta_ai"; compare?: boolean };
+export type AiMark = { status: "queued" | "done" | "failed"; consent_at?: string; at?: string; error?: string; attempts?: number; reader?: Reader; via?: "meta_ai" | "gemma" | "phone_ocr"; compare?: boolean; pilot?: boolean };
 
 /** Drafts marked before the choice existed were all Gemma. */
 export const readerOf = (mark: AiMark | undefined): Reader => (mark?.reader === "claude" || mark?.reader === "openai" ? mark.reader : "gemma");

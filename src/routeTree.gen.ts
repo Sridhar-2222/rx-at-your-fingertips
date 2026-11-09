@@ -54,6 +54,7 @@ import { Route as AuthenticatedPatientRegisterRouteImport } from './routes/_auth
 import { Route as AuthenticatedPharmacyRouteImport } from './routes/_authenticated/pharmacy'
 import { Route as AuthenticatedPhotoBatchRouteImport } from './routes/_authenticated/photo-batch'
 import { Route as AuthenticatedPhotoCheckRouteImport } from './routes/_authenticated/photo-check'
+import { Route as AuthenticatedPhotoPilotRouteImport } from './routes/_authenticated/photo-pilot'
 import { Route as AuthenticatedPhotoReviewRouteImport } from './routes/_authenticated/photo-review'
 import { Route as AuthenticatedPurchaseInvoiceRouteImport } from './routes/_authenticated/purchase-invoice'
 import { Route as AuthenticatedRxReadingRouteImport } from './routes/_authenticated/rx-reading'
@@ -326,6 +327,11 @@ const AuthenticatedPhotoCheckRoute = AuthenticatedPhotoCheckRouteImport.update({
   path: '/photo-check',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedPhotoPilotRoute = AuthenticatedPhotoPilotRouteImport.update({
+  id: '/photo-pilot',
+  path: '/photo-pilot',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedPhotoReviewRoute =
   AuthenticatedPhotoReviewRouteImport.update({
     id: '/photo-review',
@@ -568,6 +574,7 @@ export interface FileRoutesByFullPath {
   '/pharmacy': typeof AuthenticatedPharmacyRoute
   '/photo-batch': typeof AuthenticatedPhotoBatchRoute
   '/photo-check': typeof AuthenticatedPhotoCheckRoute
+  '/photo-pilot': typeof AuthenticatedPhotoPilotRoute
   '/photo-review': typeof AuthenticatedPhotoReviewRoute
   '/purchase-invoice': typeof AuthenticatedPurchaseInvoiceRoute
   '/rx-reading': typeof AuthenticatedRxReadingRoute
@@ -651,6 +658,7 @@ export interface FileRoutesByTo {
   '/pharmacy': typeof AuthenticatedPharmacyRoute
   '/photo-batch': typeof AuthenticatedPhotoBatchRoute
   '/photo-check': typeof AuthenticatedPhotoCheckRoute
+  '/photo-pilot': typeof AuthenticatedPhotoPilotRoute
   '/photo-review': typeof AuthenticatedPhotoReviewRoute
   '/purchase-invoice': typeof AuthenticatedPurchaseInvoiceRoute
   '/rx-reading': typeof AuthenticatedRxReadingRoute
@@ -736,6 +744,7 @@ export interface FileRoutesById {
   '/_authenticated/pharmacy': typeof AuthenticatedPharmacyRoute
   '/_authenticated/photo-batch': typeof AuthenticatedPhotoBatchRoute
   '/_authenticated/photo-check': typeof AuthenticatedPhotoCheckRoute
+  '/_authenticated/photo-pilot': typeof AuthenticatedPhotoPilotRoute
   '/_authenticated/photo-review': typeof AuthenticatedPhotoReviewRoute
   '/_authenticated/purchase-invoice': typeof AuthenticatedPurchaseInvoiceRoute
   '/_authenticated/rx-reading': typeof AuthenticatedRxReadingRoute
@@ -821,6 +830,7 @@ export interface FileRouteTypes {
     | '/pharmacy'
     | '/photo-batch'
     | '/photo-check'
+    | '/photo-pilot'
     | '/photo-review'
     | '/purchase-invoice'
     | '/rx-reading'
@@ -904,6 +914,7 @@ export interface FileRouteTypes {
     | '/pharmacy'
     | '/photo-batch'
     | '/photo-check'
+    | '/photo-pilot'
     | '/photo-review'
     | '/purchase-invoice'
     | '/rx-reading'
@@ -988,6 +999,7 @@ export interface FileRouteTypes {
     | '/_authenticated/pharmacy'
     | '/_authenticated/photo-batch'
     | '/_authenticated/photo-check'
+    | '/_authenticated/photo-pilot'
     | '/_authenticated/photo-review'
     | '/_authenticated/purchase-invoice'
     | '/_authenticated/rx-reading'
@@ -1383,6 +1395,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPhotoCheckRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/photo-pilot': {
+      id: '/_authenticated/photo-pilot'
+      path: '/photo-pilot'
+      fullPath: '/photo-pilot'
+      preLoaderRoute: typeof AuthenticatedPhotoPilotRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/photo-review': {
       id: '/_authenticated/photo-review'
       path: '/photo-review'
@@ -1671,6 +1690,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedPharmacyRoute: typeof AuthenticatedPharmacyRoute
   AuthenticatedPhotoBatchRoute: typeof AuthenticatedPhotoBatchRoute
   AuthenticatedPhotoCheckRoute: typeof AuthenticatedPhotoCheckRoute
+  AuthenticatedPhotoPilotRoute: typeof AuthenticatedPhotoPilotRoute
   AuthenticatedPhotoReviewRoute: typeof AuthenticatedPhotoReviewRoute
   AuthenticatedPurchaseInvoiceRoute: typeof AuthenticatedPurchaseInvoiceRoute
   AuthenticatedRxReadingRoute: typeof AuthenticatedRxReadingRoute
@@ -1720,6 +1740,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedPharmacyRoute: AuthenticatedPharmacyRoute,
   AuthenticatedPhotoBatchRoute: AuthenticatedPhotoBatchRoute,
   AuthenticatedPhotoCheckRoute: AuthenticatedPhotoCheckRoute,
+  AuthenticatedPhotoPilotRoute: AuthenticatedPhotoPilotRoute,
   AuthenticatedPhotoReviewRoute: AuthenticatedPhotoReviewRoute,
   AuthenticatedPurchaseInvoiceRoute: AuthenticatedPurchaseInvoiceRoute,
   AuthenticatedRxReadingRoute: AuthenticatedRxReadingRoute,
