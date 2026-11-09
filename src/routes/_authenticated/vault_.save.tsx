@@ -1,6 +1,7 @@
 // Save to Vault (owner, 9 Nov 2026): what the phone's Share menu sent (WhatsApp, Instagram, YouTube, Gallery, Files)
-// arrives here via the service worker (POST /vault-save; Rx Vault's share target). The person picks a category, adds a note and saves:
+// arrives here via the service worker (POST /vault-save; Fingertip Vault's share target). The person picks a category, adds a note and saves:
 // links and text go to their own Vault as small text (owner only); files stay on this phone.
+import { VAULT_BRAND } from "@/lib/vault-hub";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { SiteShell } from "@/components/site-shell";
@@ -16,7 +17,7 @@ import { readWhatsAppExport, waImportUi, type WhatsAppExport } from "@/lib/whats
 import { addSaved, CATEGORIES, clearPendingShares, extractUrl, readPendingShare, saveUi as u, sourceOf, titleFrom, type PendingShare } from "@/lib/vault-save";
 
 export const Route = createFileRoute("/_authenticated/vault_/save")({
-  head: () => ({ meta: [{ title: "Save to Vault — Rx Vault" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "Save to Vault — Fingertip Vault" }, { name: "robots", content: "noindex" }] }),
   component: SavePage,
 });
 
@@ -68,7 +69,7 @@ function SavePage() {
   }
 
   return (
-    <SiteShell>
+    <SiteShell brand={VAULT_BRAND}>
       <main className="mx-auto max-w-md space-y-5 px-4 py-6">
         <h1 className="text-3xl font-bold text-primary">{t(u.title)}</h1>
         {share === undefined || exp === undefined ? (<><Loading /><p className="text-sm text-muted-foreground">{t(waImportUi.reading)}</p></>) : exp && session ? (

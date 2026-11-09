@@ -1,5 +1,5 @@
 // Save to Vault (owner, 9 Nov 2026: "Create save to vault from WhatsApp and any app"). The phone's Share menu sends
-// links, text and files to the Rx Vault app (manifest share_target -> service worker POST /vault-save ->
+// links, text and files to the Fingertip Vault app (manifest share_target -> service worker POST /vault-save ->
 // /vault/save). Links and notes are kept as small text in the cloud (customer_vault.saved_items, owner only);
 // files stay on the phone (lib/phone-papers.ts) with the same category and note. Everything is searchable.
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -124,12 +124,12 @@ export const saveUi = {
   files: p("Files (kept on this phone)", "ఫైల్స్ (ఈ ఫోన్‌లో ఉంటాయి)"),
   search: p("Search saved things", "సేవ్ చేసినవి వెతకండి"),
   all: p("All", "అన్నీ"),
-  emptySaved: p("Nothing saved yet. In WhatsApp or Instagram tap Share → Rx Vault, or paste a link below.", "ఇంకా ఏమీ సేవ్ కాలేదు. WhatsApp లేదా Instagram లో Share → Rx Vault నొక్కండి, లేదా కింద లింక్ పేస్ట్ చేయండి."),
+  emptySaved: p("Nothing saved yet. In WhatsApp or Instagram tap Share → Fingertip Vault, or paste a link below.", "ఇంకా ఏమీ సేవ్ కాలేదు. WhatsApp లేదా Instagram లో Share → Fingertip Vault నొక్కండి, లేదా కింద లింక్ పేస్ట్ చేయండి."),
   pasteLink: p("Paste a link or write a note", "లింక్ పేస్ట్ చేయండి లేదా నోట్ రాయండి"),
   add: p("Save", "సేవ్"),
   remove: p("Remove", "తీసివేయండి"),
   failed: p("Could not save. Check the internet and try again.", "సేవ్ కాలేదు. ఇంటర్నెట్ చూసి మళ్లీ ప్రయత్నించండి."),
   limit: p("Your Vault has 10 000 saved items. Remove old ones to save more.", "మీ వాల్ట్‌లో 10 000 అంశాలు ఉన్నాయి. మరిన్ని సేవ్ చేయడానికి పాతవి తీసివేయండి."),
   onPhone: p("on this phone", "ఈ ఫోన్‌లో"),
-  howTo: p("Tip: install Rx Vault (Add to home screen), then it appears in the Share menu of WhatsApp, Instagram, YouTube and Gallery.", "చిట్కా: Rx Vault ని ఇన్‌స్టాల్ చేయండి (హోమ్ స్క్రీన్‌కు చేర్చండి), అప్పుడు WhatsApp, Instagram, YouTube, గ్యాలరీ Share మెనూలో కనిపిస్తుంది."),
+  howTo: p("Tip: install Fingertip Vault (Add to home screen), then it appears in the Share menu of WhatsApp, Instagram, YouTube and Gallery.", "చిట్కా: Fingertip Vault ని ఇన్‌స్టాల్ చేయండి (హోమ్ స్క్రీన్‌కు చేర్చండి), అప్పుడు WhatsApp, Instagram, YouTube, గ్యాలరీ Share మెనూలో కనిపిస్తుంది."),
 };
