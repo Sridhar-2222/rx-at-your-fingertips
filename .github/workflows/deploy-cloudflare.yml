@@ -15,16 +15,17 @@ concurrency:
 jobs:
   deploy:
     name: Test, build and deploy
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    env:
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-      VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
-      VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
     steps:
       - name: Check out main
         uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
 
       - name: Set up Bun
         uses: oven-sh/setup-bun@v2
@@ -34,8 +35,36 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
+      # The existing config/public-supabase.ts contains the browser-safe
+      # project configuration. No private Supabase key is required here.
       - name: Run tests, typecheck and production build
         run: bun run check
 
+      - name: Verify the production Worker identity
+        run: |
+          node -e 'const c = require("./.output/server/wrangler.json"); if (c.name !== "tanstack-start-ts") { throw new Error("Unexpected Worker name; refusing production deployment"); }'
+
       - name: Deploy prebuilt Worker
-        run: npx nitro deploy --prebuilt
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::error::Both CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID must be saved in repository secrets."
+            exit 1
+          fi
+          if [ "$CLOUDFLARE_ACCOUNT_ID" != "6a226ed911702a9e4dd1aec004e4a7ed" ]; then
+            echo "::error::The Cloudflare account ID does not match the existing Rx production account."
+            exit 1
+          fi
+          npx nitro deploy --prebuilt
+
+      - name: Check the deployed HTTPS pages
+        run: |
+          for path in / /auth /apps; do
+            curl --fail --silent --show-error --location \
+              --retry 3 --retry-delay 5 --retry-all-errors \
+              --max-time 45 --output /dev/null \
+              "https://tanstack-start-ts.sridharrenukunta91.workers.dev${path}"
+          done
+          echo "Production HTTPS checks passed."
