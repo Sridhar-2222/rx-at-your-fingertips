@@ -7,6 +7,8 @@ import { FolderOpen, Lock, Store } from "lucide-react";
 import { SiteShell } from "@/components/site-shell";
 import { Loading, LoadFailed } from "@/components/net-status";
 import { PhonePapers } from "@/components/phone-papers";
+import { CustomerOrders, OrderForm } from "@/components/biz-orders";
+import { orderUi } from "@/lib/biz-orders";
 import { AddToHome, useAppManifest } from "@/components/app-install";
 import { useSession } from "@/hooks/use-session";
 import { BizBadge } from "@/components/biz-badge";
@@ -45,6 +47,7 @@ function CustomerAppPage() {
           <Lock aria-hidden className="h-5 w-5" />{t({ en: "Saved links & notes → Rx Vault", te: "సేవ్ చేసిన లింకులు & నోట్స్ → Rx Vault" })}
         </Link>
         <MyBusinesses />
+        <CustomerOrders />
         <section className="space-y-3">
           <button type="button" onClick={() => setPapers(!papers)} className="flex min-h-12 w-full items-center gap-2 rounded-xl border-2 border-primary/30 px-4 font-bold">
             <FolderOpen aria-hidden className="h-5 w-5 text-primary" />{t(u.papers)}
@@ -88,6 +91,7 @@ function MyBusinesses() {
   const qc = useQueryClient();
   const list = useQuery({ queryKey: ["biz-app", "joined"], queryFn: myJoinedBusinesses });
   const [ask, setAsk] = useState<string | null>(null);
+  const [ordering, setOrdering] = useState<string | null>(null);
   const leave = useMutation({ mutationFn: leaveBusiness, onSuccess: () => { setAsk(null); void qc.invalidateQueries({ queryKey: ["biz-app", "joined"] }); } });
   return (
     <section className="space-y-3">
@@ -106,6 +110,9 @@ function MyBusinesses() {
                 </div>
                 {b.phone && <a href={`https://wa.me/${waNumber(b.phone)}`} target="_blank" rel="noopener" className="shrink-0 rounded-lg border-2 border-[#25D366] px-3 py-2 text-sm font-semibold">WhatsApp</a>}
               </div>
+              {ordering === b.id ? <OrderForm biz={b} onDone={() => setOrdering(null)} /> : (
+                <button type="button" onClick={() => setOrdering(b.id)} className="min-h-12 w-full rounded-xl bg-primary font-bold text-primary-foreground">{t(orderUi.order)}</button>
+              )}
               {ask === b.id ? (
                 <div className="space-y-2 rounded-lg bg-secondary p-2">
                   <p className="text-sm">{t(u.leaveAsk)}</p>
