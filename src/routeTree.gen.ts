@@ -35,7 +35,9 @@ import { Route as AuthenticatedAttendanceRouteImport } from './routes/_authentic
 import { Route as AuthenticatedBizRouteImport } from './routes/_authenticated/biz'
 import { Route as AuthenticatedBulkReminderRouteImport } from './routes/_authenticated/bulk-reminder'
 import { Route as AuthenticatedBusinessAnalyticsRouteImport } from './routes/_authenticated/business-analytics'
+import { Route as AuthenticatedBusinessAppRouteImport } from './routes/_authenticated/business-app'
 import { Route as AuthenticatedCommandsRouteImport } from './routes/_authenticated/commands'
+import { Route as AuthenticatedCustomerAppRouteImport } from './routes/_authenticated/customer-app'
 import { Route as AuthenticatedDailySummaryRouteImport } from './routes/_authenticated/daily-summary'
 import { Route as AuthenticatedDirectoryAdminRouteImport } from './routes/_authenticated/directory-admin'
 import { Route as AuthenticatedFeaturesRouteImport } from './routes/_authenticated/features'
@@ -93,6 +95,7 @@ import { Route as StockChecklistRouteImport } from './routes/stock.checklist'
 import { Route as StockStatusRouteImport } from './routes/stock.status'
 import { Route as AuthenticatedBizIdRouteImport } from './routes/_authenticated/biz_.$id'
 import { Route as AuthenticatedReachAreaRouteImport } from './routes/_authenticated/reach.$area'
+import { Route as AuthenticatedCustomerAppJoinCodeRouteImport } from './routes/_authenticated/customer-app_.join.$code'
 import { Route as AuthenticatedFeatureRoleIdRouteImport } from './routes/_authenticated/feature.$role.$id'
 
 const IndexRoute = IndexRouteImport.update({
@@ -227,11 +230,23 @@ const AuthenticatedBusinessAnalyticsRoute =
     path: '/business-analytics',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedBusinessAppRoute =
+  AuthenticatedBusinessAppRouteImport.update({
+    id: '/business-app',
+    path: '/business-app',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedCommandsRoute = AuthenticatedCommandsRouteImport.update({
   id: '/commands',
   path: '/commands',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedCustomerAppRoute =
+  AuthenticatedCustomerAppRouteImport.update({
+    id: '/customer-app',
+    path: '/customer-app',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedDailySummaryRoute =
   AuthenticatedDailySummaryRouteImport.update({
     id: '/daily-summary',
@@ -535,6 +550,12 @@ const AuthenticatedReachAreaRoute = AuthenticatedReachAreaRouteImport.update({
   path: '/reach/$area',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedCustomerAppJoinCodeRoute =
+  AuthenticatedCustomerAppJoinCodeRouteImport.update({
+    id: '/customer-app_/join/$code',
+    path: '/customer-app/join/$code',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedFeatureRoleIdRoute =
   AuthenticatedFeatureRoleIdRouteImport.update({
     id: '/feature/$role/$id',
@@ -568,7 +589,9 @@ export interface FileRoutesByFullPath {
   '/biz': typeof AuthenticatedBizRoute
   '/bulk-reminder': typeof AuthenticatedBulkReminderRoute
   '/business-analytics': typeof AuthenticatedBusinessAnalyticsRoute
+  '/business-app': typeof AuthenticatedBusinessAppRoute
   '/commands': typeof AuthenticatedCommandsRoute
+  '/customer-app': typeof AuthenticatedCustomerAppRoute
   '/daily-summary': typeof AuthenticatedDailySummaryRoute
   '/directory-admin': typeof AuthenticatedDirectoryAdminRoute
   '/features': typeof AuthenticatedFeaturesRoute
@@ -626,6 +649,7 @@ export interface FileRoutesByFullPath {
   '/stock/': typeof StockIndexRoute
   '/biz/$id': typeof AuthenticatedBizIdRoute
   '/reach/$area': typeof AuthenticatedReachAreaRoute
+  '/customer-app/join/$code': typeof AuthenticatedCustomerAppJoinCodeRoute
   '/feature/$role/$id': typeof AuthenticatedFeatureRoleIdRoute
 }
 export interface FileRoutesByTo {
@@ -654,7 +678,9 @@ export interface FileRoutesByTo {
   '/biz': typeof AuthenticatedBizRoute
   '/bulk-reminder': typeof AuthenticatedBulkReminderRoute
   '/business-analytics': typeof AuthenticatedBusinessAnalyticsRoute
+  '/business-app': typeof AuthenticatedBusinessAppRoute
   '/commands': typeof AuthenticatedCommandsRoute
+  '/customer-app': typeof AuthenticatedCustomerAppRoute
   '/daily-summary': typeof AuthenticatedDailySummaryRoute
   '/directory-admin': typeof AuthenticatedDirectoryAdminRoute
   '/features': typeof AuthenticatedFeaturesRoute
@@ -712,6 +738,7 @@ export interface FileRoutesByTo {
   '/stock': typeof StockIndexRoute
   '/biz/$id': typeof AuthenticatedBizIdRoute
   '/reach/$area': typeof AuthenticatedReachAreaRoute
+  '/customer-app/join/$code': typeof AuthenticatedCustomerAppJoinCodeRoute
   '/feature/$role/$id': typeof AuthenticatedFeatureRoleIdRoute
 }
 export interface FileRoutesById {
@@ -742,7 +769,9 @@ export interface FileRoutesById {
   '/_authenticated/biz': typeof AuthenticatedBizRoute
   '/_authenticated/bulk-reminder': typeof AuthenticatedBulkReminderRoute
   '/_authenticated/business-analytics': typeof AuthenticatedBusinessAnalyticsRoute
+  '/_authenticated/business-app': typeof AuthenticatedBusinessAppRoute
   '/_authenticated/commands': typeof AuthenticatedCommandsRoute
+  '/_authenticated/customer-app': typeof AuthenticatedCustomerAppRoute
   '/_authenticated/daily-summary': typeof AuthenticatedDailySummaryRoute
   '/_authenticated/directory-admin': typeof AuthenticatedDirectoryAdminRoute
   '/_authenticated/features': typeof AuthenticatedFeaturesRoute
@@ -800,6 +829,7 @@ export interface FileRoutesById {
   '/stock/': typeof StockIndexRoute
   '/_authenticated/biz_/$id': typeof AuthenticatedBizIdRoute
   '/_authenticated/reach/$area': typeof AuthenticatedReachAreaRoute
+  '/_authenticated/customer-app_/join/$code': typeof AuthenticatedCustomerAppJoinCodeRoute
   '/_authenticated/feature/$role/$id': typeof AuthenticatedFeatureRoleIdRoute
 }
 export interface FileRouteTypes {
@@ -830,7 +860,9 @@ export interface FileRouteTypes {
     | '/biz'
     | '/bulk-reminder'
     | '/business-analytics'
+    | '/business-app'
     | '/commands'
+    | '/customer-app'
     | '/daily-summary'
     | '/directory-admin'
     | '/features'
@@ -888,6 +920,7 @@ export interface FileRouteTypes {
     | '/stock/'
     | '/biz/$id'
     | '/reach/$area'
+    | '/customer-app/join/$code'
     | '/feature/$role/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -916,7 +949,9 @@ export interface FileRouteTypes {
     | '/biz'
     | '/bulk-reminder'
     | '/business-analytics'
+    | '/business-app'
     | '/commands'
+    | '/customer-app'
     | '/daily-summary'
     | '/directory-admin'
     | '/features'
@@ -974,6 +1009,7 @@ export interface FileRouteTypes {
     | '/stock'
     | '/biz/$id'
     | '/reach/$area'
+    | '/customer-app/join/$code'
     | '/feature/$role/$id'
   id:
     | '__root__'
@@ -1003,7 +1039,9 @@ export interface FileRouteTypes {
     | '/_authenticated/biz'
     | '/_authenticated/bulk-reminder'
     | '/_authenticated/business-analytics'
+    | '/_authenticated/business-app'
     | '/_authenticated/commands'
+    | '/_authenticated/customer-app'
     | '/_authenticated/daily-summary'
     | '/_authenticated/directory-admin'
     | '/_authenticated/features'
@@ -1061,6 +1099,7 @@ export interface FileRouteTypes {
     | '/stock/'
     | '/_authenticated/biz_/$id'
     | '/_authenticated/reach/$area'
+    | '/_authenticated/customer-app_/join/$code'
     | '/_authenticated/feature/$role/$id'
   fileRoutesById: FileRoutesById
 }
@@ -1288,11 +1327,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedBusinessAnalyticsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/business-app': {
+      id: '/_authenticated/business-app'
+      path: '/business-app'
+      fullPath: '/business-app'
+      preLoaderRoute: typeof AuthenticatedBusinessAppRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/commands': {
       id: '/_authenticated/commands'
       path: '/commands'
       fullPath: '/commands'
       preLoaderRoute: typeof AuthenticatedCommandsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/customer-app': {
+      id: '/_authenticated/customer-app'
+      path: '/customer-app'
+      fullPath: '/customer-app'
+      preLoaderRoute: typeof AuthenticatedCustomerAppRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/daily-summary': {
@@ -1694,6 +1747,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedReachAreaRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/customer-app_/join/$code': {
+      id: '/_authenticated/customer-app_/join/$code'
+      path: '/customer-app/join/$code'
+      fullPath: '/customer-app/join/$code'
+      preLoaderRoute: typeof AuthenticatedCustomerAppJoinCodeRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/feature/$role/$id': {
       id: '/_authenticated/feature/$role/$id'
       path: '/feature/$role/$id'
@@ -1711,7 +1771,9 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedBizRoute: typeof AuthenticatedBizRoute
   AuthenticatedBulkReminderRoute: typeof AuthenticatedBulkReminderRoute
   AuthenticatedBusinessAnalyticsRoute: typeof AuthenticatedBusinessAnalyticsRoute
+  AuthenticatedBusinessAppRoute: typeof AuthenticatedBusinessAppRoute
   AuthenticatedCommandsRoute: typeof AuthenticatedCommandsRoute
+  AuthenticatedCustomerAppRoute: typeof AuthenticatedCustomerAppRoute
   AuthenticatedDailySummaryRoute: typeof AuthenticatedDailySummaryRoute
   AuthenticatedDirectoryAdminRoute: typeof AuthenticatedDirectoryAdminRoute
   AuthenticatedFeaturesRoute: typeof AuthenticatedFeaturesRoute
@@ -1752,6 +1814,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedWhatsappLinkRoute: typeof AuthenticatedWhatsappLinkRoute
   AuthenticatedBizIdRoute: typeof AuthenticatedBizIdRoute
   AuthenticatedReachAreaRoute: typeof AuthenticatedReachAreaRoute
+  AuthenticatedCustomerAppJoinCodeRoute: typeof AuthenticatedCustomerAppJoinCodeRoute
   AuthenticatedFeatureRoleIdRoute: typeof AuthenticatedFeatureRoleIdRoute
 }
 
@@ -1762,7 +1825,9 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedBizRoute: AuthenticatedBizRoute,
   AuthenticatedBulkReminderRoute: AuthenticatedBulkReminderRoute,
   AuthenticatedBusinessAnalyticsRoute: AuthenticatedBusinessAnalyticsRoute,
+  AuthenticatedBusinessAppRoute: AuthenticatedBusinessAppRoute,
   AuthenticatedCommandsRoute: AuthenticatedCommandsRoute,
+  AuthenticatedCustomerAppRoute: AuthenticatedCustomerAppRoute,
   AuthenticatedDailySummaryRoute: AuthenticatedDailySummaryRoute,
   AuthenticatedDirectoryAdminRoute: AuthenticatedDirectoryAdminRoute,
   AuthenticatedFeaturesRoute: AuthenticatedFeaturesRoute,
@@ -1803,6 +1868,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedWhatsappLinkRoute: AuthenticatedWhatsappLinkRoute,
   AuthenticatedBizIdRoute: AuthenticatedBizIdRoute,
   AuthenticatedReachAreaRoute: AuthenticatedReachAreaRoute,
+  AuthenticatedCustomerAppJoinCodeRoute: AuthenticatedCustomerAppJoinCodeRoute,
   AuthenticatedFeatureRoleIdRoute: AuthenticatedFeatureRoleIdRoute,
 }
 
