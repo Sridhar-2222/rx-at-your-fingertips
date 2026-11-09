@@ -35,16 +35,28 @@ export const getGst = (book: string, from: string, to: string) =>
   rpc<GstRow[]>("gst_summary", { p_book: book, p_from: from, p_to: to });
 export const setGstin = (business: string, gstin: string) =>
   rpc<null>("set_business_gstin", { p_business: business, p_gstin: gstin });
-export const saveInvoice = (book: string, payload: unknown) =>
+/** source "ocr" = read from a bill photo: the database then posts it only with p_confirm (the "I checked" tick). */
+export const saveInvoice = (book: string, payload: unknown, source: "manual" | "ocr" = "manual") =>
   rpc<string>("save_invoice", {
     p_book: book,
     p_invoice: payload,
-    p_source: "manual",
+    p_source: source,
     p_document: null,
     p_id: null,
   });
-export const postInvoice = (id: string) =>
-  rpc<string>("post_invoice", { p_invoice: id, p_confirm: false });
+export const postInvoice = (id: string, confirm = false) =>
+  rpc<string>("post_invoice", { p_invoice: id, p_confirm: confirm });
+export const attachInvoiceFile = (invoice: string, file: string) =>
+  rpc<null>("attach_invoice_file", { p_invoice: invoice, p_file: file });
+
+/** Keeps a bill photo in the business's private Vault folder (b/<business>/...); returns its file id. */
+export async function saveBillPhoto(businessId: string, file: Blob): Promise<string> {
+  const ext = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
+  const path = `b/${businessId}/${crypto.randomUUID()}.${ext}`;
+  const up = await supabase.storage.from("customer-vault").upload(path, file, { contentType: file.type || "image/jpeg", upsert: false });
+  if (up.error) throw new Error("upload_failed");
+  return rpc<string>("add_business_file", { p_business: businessId, p_file_path: path, p_mime: file.type || "image/jpeg", p_size: file.size });
+}
 
 export type InvoiceRow = {
   id: string;
@@ -54,12 +66,12 @@ export type InvoiceRow = {
   status: string;
   issues: string[];
 };
-export async function recentInvoices(book: string): Promise<InvoiceRow[]> {
+export async function recentInvoices(book: string, kind: "sale" | "purchase" = "sale"): Promise<InvoiceRow[]> {
   const { data, error } = await vaultDb()
     .from("invoices")
     .select("id, number, invoice_date, total_paise, status, issues")
     .eq("book_id", book)
-    .eq("kind", "sale")
+    .eq("kind", kind)
     .order("created_at", { ascending: false })
     .limit(10);
   if (error) throw new Error(error.message);
@@ -67,11 +79,12 @@ export async function recentInvoices(book: string): Promise<InvoiceRow[]> {
 }
 
 /** Which message to show for a Vault error. */
-export type VaultErr = "ownerFirst" | "notAllowed" | "badGstin" | "hasIssues" | "failed";
+export type VaultErr = "ownerFirst" | "notAllowed" | "badGstin" | "hasIssues" | "confirmRequired" | "failed";
 export function vaultErr(message: string): VaultErr {
   if (message.includes("owner_must_open_first")) return "ownerFirst";
   if (message.includes("not_allowed")) return "notAllowed";
   if (message.includes("bad_gstin")) return "badGstin";
   if (message.includes("has_issues")) return "hasIssues";
+  if (message.includes("confirm_required")) return "confirmRequired";
   return "failed";
 }

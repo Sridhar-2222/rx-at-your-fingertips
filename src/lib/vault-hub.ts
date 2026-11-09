@@ -5,7 +5,7 @@ type T = { en: string; te: string };
 const p = (en: string, te: string): T => ({ en, te });
 
 export type VaultItem = {
-  to: "/gst-invoice" | "/gst-books" | "/my-records";
+  to: "/gst-invoice" | "/gst-purchase" | "/gst-books" | "/my-records";
   label: T;
   note: T;
   business: boolean;
@@ -16,6 +16,12 @@ export const VAULT_ITEMS: VaultItem[] = [
     to: "/gst-invoice",
     label: p("GST invoice", "GST ఇన్వాయిస్"),
     note: p("Make and keep GST bills.", "GST బిల్లులు తయారు చేసి భద్రపరచండి."),
+    business: true,
+  },
+  {
+    to: "/gst-purchase",
+    label: p("Purchase bill", "కొనుగోలు బిల్లు"),
+    note: p("Photo of a supplier's bill, read for you.", "సరఫరాదారు బిల్లు ఫోటో, మీ కోసం చదువుతుంది."),
     business: true,
   },
   {

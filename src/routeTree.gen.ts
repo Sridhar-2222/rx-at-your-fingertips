@@ -41,6 +41,7 @@ import { Route as AuthenticatedDirectoryAdminRouteImport } from './routes/_authe
 import { Route as AuthenticatedFeaturesRouteImport } from './routes/_authenticated/features'
 import { Route as AuthenticatedGstBooksRouteImport } from './routes/_authenticated/gst-books'
 import { Route as AuthenticatedGstInvoiceRouteImport } from './routes/_authenticated/gst-invoice'
+import { Route as AuthenticatedGstPurchaseRouteImport } from './routes/_authenticated/gst-purchase'
 import { Route as AuthenticatedHelpRouteImport } from './routes/_authenticated/help'
 import { Route as AuthenticatedHospitalDeskRouteImport } from './routes/_authenticated/hospital-desk'
 import { Route as AuthenticatedImprovementRegisterRouteImport } from './routes/_authenticated/improvement-register'
@@ -78,6 +79,7 @@ import { Route as ApiGemmaExplainRouteImport } from './routes/api/gemma-explain'
 import { Route as ApiGemmaReadRouteImport } from './routes/api/gemma-read'
 import { Route as ApiOpenaiReadRouteImport } from './routes/api/openai-read'
 import { Route as ApiReaderStatusRouteImport } from './routes/api/reader-status'
+import { Route as ApiVaultBillReadRouteImport } from './routes/api/vault-bill-read'
 import { Route as ApiVisionReadRouteImport } from './routes/api/vision-read'
 import { Route as ApiVitalDailyRouteImport } from './routes/api/vital-daily'
 import { Route as DashboardsIndexRouteImport } from './routes/dashboards.index'
@@ -257,6 +259,12 @@ const AuthenticatedGstInvoiceRoute = AuthenticatedGstInvoiceRouteImport.update({
   path: '/gst-invoice',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedGstPurchaseRoute =
+  AuthenticatedGstPurchaseRouteImport.update({
+    id: '/gst-purchase',
+    path: '/gst-purchase',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedHelpRoute = AuthenticatedHelpRouteImport.update({
   id: '/help',
   path: '/help',
@@ -457,6 +465,11 @@ const ApiReaderStatusRoute = ApiReaderStatusRouteImport.update({
   path: '/api/reader-status',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiVaultBillReadRoute = ApiVaultBillReadRouteImport.update({
+  id: '/api/vault-bill-read',
+  path: '/api/vault-bill-read',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiVisionReadRoute = ApiVisionReadRouteImport.update({
   id: '/api/vision-read',
   path: '/api/vision-read',
@@ -561,6 +574,7 @@ export interface FileRoutesByFullPath {
   '/features': typeof AuthenticatedFeaturesRoute
   '/gst-books': typeof AuthenticatedGstBooksRoute
   '/gst-invoice': typeof AuthenticatedGstInvoiceRoute
+  '/gst-purchase': typeof AuthenticatedGstPurchaseRoute
   '/help': typeof AuthenticatedHelpRoute
   '/hospital-desk': typeof AuthenticatedHospitalDeskRoute
   '/improvement-register': typeof AuthenticatedImprovementRegisterRoute
@@ -598,6 +612,7 @@ export interface FileRoutesByFullPath {
   '/api/gemma-read': typeof ApiGemmaReadRoute
   '/api/openai-read': typeof ApiOpenaiReadRoute
   '/api/reader-status': typeof ApiReaderStatusRoute
+  '/api/vault-bill-read': typeof ApiVaultBillReadRoute
   '/api/vision-read': typeof ApiVisionReadRoute
   '/api/vital-daily': typeof ApiVitalDailyRoute
   '/dashboards/$role': typeof DashboardsRoleRoute
@@ -645,6 +660,7 @@ export interface FileRoutesByTo {
   '/features': typeof AuthenticatedFeaturesRoute
   '/gst-books': typeof AuthenticatedGstBooksRoute
   '/gst-invoice': typeof AuthenticatedGstInvoiceRoute
+  '/gst-purchase': typeof AuthenticatedGstPurchaseRoute
   '/help': typeof AuthenticatedHelpRoute
   '/hospital-desk': typeof AuthenticatedHospitalDeskRoute
   '/improvement-register': typeof AuthenticatedImprovementRegisterRoute
@@ -682,6 +698,7 @@ export interface FileRoutesByTo {
   '/api/gemma-read': typeof ApiGemmaReadRoute
   '/api/openai-read': typeof ApiOpenaiReadRoute
   '/api/reader-status': typeof ApiReaderStatusRoute
+  '/api/vault-bill-read': typeof ApiVaultBillReadRoute
   '/api/vision-read': typeof ApiVisionReadRoute
   '/api/vital-daily': typeof ApiVitalDailyRoute
   '/dashboards/$role': typeof DashboardsRoleRoute
@@ -731,6 +748,7 @@ export interface FileRoutesById {
   '/_authenticated/features': typeof AuthenticatedFeaturesRoute
   '/_authenticated/gst-books': typeof AuthenticatedGstBooksRoute
   '/_authenticated/gst-invoice': typeof AuthenticatedGstInvoiceRoute
+  '/_authenticated/gst-purchase': typeof AuthenticatedGstPurchaseRoute
   '/_authenticated/help': typeof AuthenticatedHelpRoute
   '/_authenticated/hospital-desk': typeof AuthenticatedHospitalDeskRoute
   '/_authenticated/improvement-register': typeof AuthenticatedImprovementRegisterRoute
@@ -768,6 +786,7 @@ export interface FileRoutesById {
   '/api/gemma-read': typeof ApiGemmaReadRoute
   '/api/openai-read': typeof ApiOpenaiReadRoute
   '/api/reader-status': typeof ApiReaderStatusRoute
+  '/api/vault-bill-read': typeof ApiVaultBillReadRoute
   '/api/vision-read': typeof ApiVisionReadRoute
   '/api/vital-daily': typeof ApiVitalDailyRoute
   '/dashboards/$role': typeof DashboardsRoleRoute
@@ -817,6 +836,7 @@ export interface FileRouteTypes {
     | '/features'
     | '/gst-books'
     | '/gst-invoice'
+    | '/gst-purchase'
     | '/help'
     | '/hospital-desk'
     | '/improvement-register'
@@ -854,6 +874,7 @@ export interface FileRouteTypes {
     | '/api/gemma-read'
     | '/api/openai-read'
     | '/api/reader-status'
+    | '/api/vault-bill-read'
     | '/api/vision-read'
     | '/api/vital-daily'
     | '/dashboards/$role'
@@ -901,6 +922,7 @@ export interface FileRouteTypes {
     | '/features'
     | '/gst-books'
     | '/gst-invoice'
+    | '/gst-purchase'
     | '/help'
     | '/hospital-desk'
     | '/improvement-register'
@@ -938,6 +960,7 @@ export interface FileRouteTypes {
     | '/api/gemma-read'
     | '/api/openai-read'
     | '/api/reader-status'
+    | '/api/vault-bill-read'
     | '/api/vision-read'
     | '/api/vital-daily'
     | '/dashboards/$role'
@@ -986,6 +1009,7 @@ export interface FileRouteTypes {
     | '/_authenticated/features'
     | '/_authenticated/gst-books'
     | '/_authenticated/gst-invoice'
+    | '/_authenticated/gst-purchase'
     | '/_authenticated/help'
     | '/_authenticated/hospital-desk'
     | '/_authenticated/improvement-register'
@@ -1023,6 +1047,7 @@ export interface FileRouteTypes {
     | '/api/gemma-read'
     | '/api/openai-read'
     | '/api/reader-status'
+    | '/api/vault-bill-read'
     | '/api/vision-read'
     | '/api/vital-daily'
     | '/dashboards/$role'
@@ -1065,6 +1090,7 @@ export interface RootRouteChildren {
   ApiGemmaReadRoute: typeof ApiGemmaReadRoute
   ApiOpenaiReadRoute: typeof ApiOpenaiReadRoute
   ApiReaderStatusRoute: typeof ApiReaderStatusRoute
+  ApiVaultBillReadRoute: typeof ApiVaultBillReadRoute
   ApiVisionReadRoute: typeof ApiVisionReadRoute
   ApiVitalDailyRoute: typeof ApiVitalDailyRoute
   DashboardsRoleRoute: typeof DashboardsRoleRoute
@@ -1302,6 +1328,13 @@ declare module '@tanstack/react-router' {
       path: '/gst-invoice'
       fullPath: '/gst-invoice'
       preLoaderRoute: typeof AuthenticatedGstInvoiceRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/gst-purchase': {
+      id: '/_authenticated/gst-purchase'
+      path: '/gst-purchase'
+      fullPath: '/gst-purchase'
+      preLoaderRoute: typeof AuthenticatedGstPurchaseRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/help': {
@@ -1563,6 +1596,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiReaderStatusRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/vault-bill-read': {
+      id: '/api/vault-bill-read'
+      path: '/api/vault-bill-read'
+      fullPath: '/api/vault-bill-read'
+      preLoaderRoute: typeof ApiVaultBillReadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/vision-read': {
       id: '/api/vision-read'
       path: '/api/vision-read'
@@ -1677,6 +1717,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedFeaturesRoute: typeof AuthenticatedFeaturesRoute
   AuthenticatedGstBooksRoute: typeof AuthenticatedGstBooksRoute
   AuthenticatedGstInvoiceRoute: typeof AuthenticatedGstInvoiceRoute
+  AuthenticatedGstPurchaseRoute: typeof AuthenticatedGstPurchaseRoute
   AuthenticatedHelpRoute: typeof AuthenticatedHelpRoute
   AuthenticatedHospitalDeskRoute: typeof AuthenticatedHospitalDeskRoute
   AuthenticatedImprovementRegisterRoute: typeof AuthenticatedImprovementRegisterRoute
@@ -1727,6 +1768,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedFeaturesRoute: AuthenticatedFeaturesRoute,
   AuthenticatedGstBooksRoute: AuthenticatedGstBooksRoute,
   AuthenticatedGstInvoiceRoute: AuthenticatedGstInvoiceRoute,
+  AuthenticatedGstPurchaseRoute: AuthenticatedGstPurchaseRoute,
   AuthenticatedHelpRoute: AuthenticatedHelpRoute,
   AuthenticatedHospitalDeskRoute: AuthenticatedHospitalDeskRoute,
   AuthenticatedImprovementRegisterRoute: AuthenticatedImprovementRegisterRoute,
@@ -1793,6 +1835,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiGemmaReadRoute: ApiGemmaReadRoute,
   ApiOpenaiReadRoute: ApiOpenaiReadRoute,
   ApiReaderStatusRoute: ApiReaderStatusRoute,
+  ApiVaultBillReadRoute: ApiVaultBillReadRoute,
   ApiVisionReadRoute: ApiVisionReadRoute,
   ApiVitalDailyRoute: ApiVitalDailyRoute,
   DashboardsRoleRoute: DashboardsRoleRoute,

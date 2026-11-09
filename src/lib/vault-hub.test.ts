@@ -6,6 +6,7 @@ test("vault shows business books only in business apps; every page exists", () =
   expect(vaultItemsFor(true).map((i) => i.to)).toEqual(["/my-records"]);
   expect(vaultItemsFor(false).map((i) => i.to)).toEqual([
     "/gst-invoice",
+    "/gst-purchase",
     "/gst-books",
     "/my-records",
   ]);

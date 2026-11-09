@@ -30,7 +30,8 @@ export type ReachPath =
   | "/diet-plan"
   | "/patient-register"
   | "/commands"
-  | "/gst-invoice";
+  | "/gst-invoice"
+  | "/gst-purchase";
 
 export type ReachIcon =
   | "users"
@@ -544,6 +545,11 @@ const CHEMIST: ReachArea[] = [
       "డిస్ట్రిబ్యూటర్ల నుండి కొన్నది నమోదు చేయండి.",
     ),
     items: [
+      go(
+        "/gst-purchase",
+        p("Purchase bill (GST)", "కొనుగోలు బిల్లు (GST)"),
+        p("Supplier bill photo, read for you, into Profit & GST", "సరఫరాదారు బిల్లు ఫోటో, చదివి లాభం & GST లోకి"),
+      ),
       go(
         "/purchase-invoice",
         p("Purchase bill", "కొనుగోలు బిల్లు"),
