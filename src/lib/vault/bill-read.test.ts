@@ -44,3 +44,26 @@ describe("reading a supplier GST bill", () => {
     expect(billPrompt()).toContain("Never guess");
   });
 });
+
+describe("reading with the phone's own AI app", () => {
+  test("the instruction asks for JSON only", async () => {
+    const { phoneAppPrompt } = await import("./bill-read");
+    expect(phoneAppPrompt()).toContain("ONLY the JSON");
+  });
+  test("a pasted answer with words and code fences around it is understood", async () => {
+    const { readAppReply } = await import("./bill-read");
+    const reply = 'Sure! Here is the bill:\n```json\n{"supplier":"Sai Pharma","number":"SPD/1","date":"07-11-2026","total":"1,120.00","items":[{"description":"Pan 40","qty":2,"rate":500,"gst_rate":12}],"cgst":60,"sgst":60}\n```\nHope this helps.';
+    const b = readAppReply(reply)!;
+    expect(b.supplier).toBe("Sai Pharma");
+    expect(b.date).toBe("2026-11-07");
+    expect(b.totalPaise).toBe(112000);
+    expect(b.items[0]!.ratePaise).toBe(50000);
+  });
+  test("curly quotes from phone keyboards are fixed; nonsense gives nothing", async () => {
+    const { readAppReply } = await import("./bill-read");
+    expect(readAppReply('{“supplier”: “X”, “total”: 10}')!.supplier).toBe("X");
+    expect(readAppReply("I cannot read this image.")).toBeNull();
+    expect(readAppReply("{}")).toBeNull();
+    expect(readAppReply("{not json}")).toBeNull();
+  });
+});

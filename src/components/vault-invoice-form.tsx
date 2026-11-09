@@ -4,7 +4,7 @@
 // ticks "I checked these details against the paper bill" (the database enforces it: post_invoice p_confirm).
 import { useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Camera, ImagePlus } from "lucide-react";
+import { Camera, ImagePlus, Share2 } from "lucide-react";
 import { useLang } from "@/lib/i18n";
 import { formatINR } from "@/lib/vault/accounting";
 import {
@@ -27,7 +27,7 @@ import {
   type VaultBook,
 } from "@/lib/vault/vault-data";
 import { issueText, vaultUi } from "@/lib/vault/vault-content";
-import { billUseful, type BillRead } from "@/lib/vault/bill-read";
+import { billUseful, phoneAppPrompt, readAppReply, type BillRead } from "@/lib/vault/bill-read";
 import { postGemma } from "@/lib/gemma-content";
 import { compressImage, DOCUMENT } from "@/lib/image-compress";
 import type { MyShop } from "@/hooks/use-my-shops";
@@ -63,6 +63,13 @@ export const billUi = {
   tickFirst: pp("Tick “I checked…” before posting a photo-read bill.", "ఫోటో నుండి చదివిన బిల్లు పోస్ట్ చేసే ముందు “సరిచూశాను” టిక్ చేయండి."),
   askChecked: pp("Did you check this bill against the paper? Post it?", "ఈ బిల్లును కాగితంతో సరిచూశారా? పోస్ట్ చేయాలా?"),
   recentBills: pp("Recent purchase bills", "ఇటీవలి కొనుగోలు బిల్లులు"),
+  orApp: pp("Or read it free with your phone's AI app", "లేదా మీ ఫోన్ AI యాప్‌తో ఉచితంగా చదవండి"),
+  shareApp: pp("Send to Meta AI / Gemini / ChatGPT / Claude", "Meta AI / Gemini / ChatGPT / Claude కి పంపండి"),
+  shareHint: pp("Pick your AI app, send, then copy its whole answer and paste it below.", "మీ AI యాప్ ఎంచుకుని పంపండి, దాని పూర్తి జవాబు కాపీ చేసి కింద పేస్ట్ చేయండి."),
+  copied: pp("Instruction copied. Open your AI app, attach the bill photo, paste and send.", "సూచన కాపీ అయింది. AI యాప్ తెరిచి, బిల్లు ఫోటో జత చేసి, పేస్ట్ చేసి పంపండి."),
+  pasteHere: pp("Paste the AI app's answer here", "AI యాప్ జవాబు ఇక్కడ పేస్ట్ చేయండి"),
+  fillAnswer: pp("Fill from the answer", "జవాబు నుండి నింపండి"),
+  badAnswer: pp("That answer has no bill details. Copy the app's whole answer and paste again.", "ఆ జవాబులో బిల్లు వివరాలు లేవు. యాప్ పూర్తి జవాబు కాపీ చేసి మళ్లీ పేస్ట్ చేయండి."),
 };
 
 type ItemText = { description: string; qty: string; rate: string; gst: number };
@@ -86,6 +93,9 @@ export function InvoiceForm({ shop, book, kind = "sale" }: { shop: MyShop; book:
   const [readNote, setReadNote] = useState<{ en: string; te: string } | null>(null);
   const [unclear, setUnclear] = useState<string[]>([]);
   const [checked, setChecked] = useState(false);
+  const [photoFile, setPhotoFile] = useState<File | null>(null);
+  const [answer, setAnswer] = useState("");
+  const [engine, setEngine] = useState<"gemma" | "phone_app">("gemma");
   const camera = useRef<HTMLInputElement>(null);
   const gallery = useRef<HTMLInputElement>(null);
   const purchase = kind === "purchase";
@@ -106,9 +116,26 @@ export function InvoiceForm({ shop, book, kind = "sale" }: { shop: MyShop; book:
     setReading(true); setReadNote(null);
     const r = await postGemma<{ bill: BillRead }>("/api/vault-bill-read", { file: id, consent: true });
     setReading(false);
-    if (r.ok && billUseful(r.data.bill)) { fillFrom(r.data.bill); setReadNote(billUi.read); return; }
+    if (r.ok && billUseful(r.data.bill)) { fillFrom(r.data.bill); setEngine("gemma"); setReadNote(billUi.read); return; }
     setReadNote(!r.ok && (r.error === "quota" || r.error === "timeout" || r.error === "provider_error") ? billUi.busy
       : !r.ok && r.error === "not_configured" ? billUi.notSetUp : billUi.notRead);
+  }
+  // Free option 2: the phone's own AI app. The app makes no AI call; the person sends and pastes back.
+  async function sendToApp() {
+    const text = phoneAppPrompt();
+    try {
+      if (photoFile && typeof navigator.canShare === "function" && navigator.canShare({ files: [photoFile], text })) {
+        await navigator.share({ files: [photoFile], text });
+        setReadNote(billUi.shareHint);
+        return;
+      }
+    } catch { /* cancelled or not allowed: fall back to copying */ }
+    try { await navigator.clipboard.writeText(text); setReadNote(billUi.copied); } catch { setReadNote(billUi.copied); }
+  }
+  function fillFromAnswer() {
+    const b = readAppReply(answer);
+    if (!b) { setReadNote(billUi.badAnswer); return; }
+    fillFrom(b); setEngine("phone_app"); setReadNote(billUi.read); setAnswer("");
   }
   async function takePhoto(list: File[]) {
     const raw = list[0];
@@ -119,6 +146,7 @@ export function InvoiceForm({ shop, book, kind = "sale" }: { shop: MyShop; book:
       const file = await compressImage(raw, DOCUMENT);
       if (photoUrl) URL.revokeObjectURL(photoUrl);
       setPhotoUrl(URL.createObjectURL(file));
+      setPhotoFile(file);
       const id = await saveBillPhoto(book.businessId, file);
       setFileId(id);
       await readFile(id);
@@ -173,7 +201,7 @@ export function InvoiceForm({ shop, book, kind = "sale" }: { shop: MyShop; book:
   const save = useMutation({
     mutationFn: async () => {
       const ocr = !!fileId;
-      const id = await saveInvoice(book.bookId, toPayload(draft, ocr ? { engine: "gemma", unclear } : undefined), ocr ? "ocr" : "manual");
+      const id = await saveInvoice(book.bookId, toPayload(draft, ocr ? { engine, unclear } : undefined), ocr ? "ocr" : "manual");
       if (fileId) await attachInvoiceFile(id, fileId);
       if (manager) await postInvoice(id, ocr ? checked : false);
       return id;
@@ -185,7 +213,7 @@ export function InvoiceForm({ shop, book, kind = "sale" }: { shop: MyShop; book:
       setNumber("");
       setItems([blankItem()]);
       setTax({ cgst: "", sgst: "", igst: "", total: "" });
-      setFileId(null); setUnclear([]); setChecked(false); setReadNote(null);
+      setFileId(null); setUnclear([]); setChecked(false); setReadNote(null); setPhotoFile(null); setAnswer(""); setEngine("gemma");
       if (photoUrl) URL.revokeObjectURL(photoUrl);
       setPhotoUrl(null);
       qc.invalidateQueries({ queryKey: ["vault-invoices", book.bookId] });
@@ -249,6 +277,21 @@ export function InvoiceForm({ shop, book, kind = "sale" }: { shop: MyShop; book:
               <button type="button" onClick={() => void readFile(fileId)} className="min-h-11 rounded-lg border-2 border-primary px-3 text-sm font-semibold text-primary">{t(billUi.readAgain)}</button>
             )}
             {unclear.length > 0 && <p className="text-sm font-semibold text-destructive">{t(billUi.checkRed)}</p>}
+            {fileId && !reading && (
+              <div className="space-y-2 border-t pt-2">
+                <p className="text-sm font-semibold">{t(billUi.orApp)}</p>
+                <button type="button" onClick={() => void sendToApp()} className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border-2 border-primary px-3 text-sm font-bold text-primary">
+                  <Share2 aria-hidden className="h-5 w-5 shrink-0" />{t(billUi.shareApp)}
+                </button>
+                <label className="block text-sm font-semibold">
+                  {t(billUi.pasteHere)}
+                  <textarea value={answer} onChange={(e) => setAnswer(e.target.value)} rows={3} maxLength={20000} className="mt-1 w-full rounded-lg border-2 border-input bg-background p-2 font-mono text-xs" />
+                </label>
+                {answer.trim() && (
+                  <button type="button" onClick={fillFromAnswer} className="min-h-12 w-full rounded-xl bg-primary font-bold text-primary-foreground">{t(billUi.fillAnswer)}</button>
+                )}
+              </div>
+            )}
           </section>
         )}
         <label className="block font-semibold">

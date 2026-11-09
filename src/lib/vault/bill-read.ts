@@ -103,3 +103,28 @@ export function toBillRead(raw: Record<string, unknown>): BillRead {
 export function billUseful(b: BillRead): boolean {
   return !!(b.supplier || b.number || b.totalPaise || b.items.length);
 }
+
+// ---- Free option 2: the phone's own AI app (Meta AI, Gemini, ChatGPT, Claude…), owner 9 Nov 2026 ----------------
+// The app makes no AI call here: the photo and this instruction go to the AI app the person picks from the phone's
+// Share list, and the person pastes the app's answer back. It is cleaned by the same toBillRead (nothing invented).
+
+/** The instruction sent with the photo to the person's own AI app. */
+export function phoneAppPrompt(): string {
+  return `${billPrompt()} Reply with ONLY the JSON object, nothing before or after it.`;
+}
+
+/** Finds the JSON object in a pasted AI-app answer (code fences and extra words around it are ignored). */
+export function readAppReply(text: string): BillRead | null {
+  const body = text.match(/```(?:json)?\s*([\s\S]*?)```/i)?.[1] ?? text;
+  const start = body.indexOf("{");
+  const end = body.lastIndexOf("}");
+  if (start < 0 || end <= start) return null;
+  try {
+    const v = JSON.parse(body.slice(start, end + 1).replace(/[“”]/g, '"')) as unknown;
+    if (!v || typeof v !== "object" || Array.isArray(v)) return null;
+    const bill = toBillRead(v as Record<string, unknown>);
+    return billUseful(bill) ? bill : null;
+  } catch {
+    return null;
+  }
+}
