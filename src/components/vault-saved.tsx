@@ -1,12 +1,14 @@
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ExternalLink, FileText, ImageIcon, MessageCircle, Search, StickyNote, Trash2, Video } from "lucide-react";
+import { Download, ExternalLink, FileText, ImageIcon, MessageCircle, Search, StickyNote, Trash2, Video } from "lucide-react";
 import { Loading, LoadFailed } from "@/components/net-status";
 import { useLang } from "@/lib/i18n";
 import { addPapers, getPaper, kindOf, listPapers, removePaper, safeOpenType, type PaperInfo } from "@/lib/phone-papers";
 import { UploadChoices } from "@/components/upload-choices";
 import { PaperViewer, viewableInline } from "@/components/paper-viewer";
 import { WhatsAppImport } from "@/components/whatsapp-import";
+import { SocialImport } from "@/components/social-import";
+import { socialUi } from "@/lib/social-import";
 import { readWhatsAppExport, waImportUi, type WhatsAppExport } from "@/lib/whatsapp-export";
 import { addSaved, CATEGORIES, extractUrl, listSaved, matches, removeSaved, saveUi as u, sourceOf, titleFrom, type SavedItem } from "@/lib/vault-save";
 
@@ -27,6 +29,8 @@ export function VaultSaved({ shelf }: { shelf: string }) {
   const [fileMsg, setFileMsg] = useState<string | null>(null);
   const [wa, setWa] = useState<WhatsAppExport | null | "reading" | "not">(null);
   const [waOpen, setWaOpen] = useState(false);
+  const [socialOpen, setSocialOpen] = useState(false);
+  const [limit, setLimit] = useState(200);
   const refreshPhone = () => void qc.invalidateQueries({ queryKey: ["vault-saved-phone", shelf] });
 
   // Camera photo / video, gallery or any file: kept on this phone with the chosen category (and the note typed).
@@ -102,6 +106,11 @@ export function VaultSaved({ shelf }: { shelf: string }) {
             </div>
           )
         )}
+        <button type="button" onClick={() => setSocialOpen(!socialOpen)} aria-expanded={socialOpen}
+          className="flex min-h-12 w-full items-center gap-2 rounded-xl border-2 border-primary/30 px-4 font-bold">
+          <Download aria-hidden className="h-5 w-5 text-primary" /> {t(socialUi.title)}
+        </button>
+        {socialOpen && <SocialImport onDone={() => setSocialOpen(false)} />}
       </div>
       {rows.length > 0 && (
         <>
@@ -123,7 +132,7 @@ export function VaultSaved({ shelf }: { shelf: string }) {
         <p className="text-sm text-muted-foreground">{t(u.emptySaved)}</p>
       ) : (
         <ul className="divide-y rounded-xl border">
-          {shown.map((r) => (
+          {shown.slice(0, limit).map((r) => (
             <li key={r.key} className="flex items-start gap-3 px-3 py-3">
               {r.url ? <ExternalLink aria-hidden className="mt-1 h-5 w-5 shrink-0 text-primary" /> : r.paper ? (kindOf(r.paper) === "video" ? <Video aria-hidden className="mt-1 h-5 w-5 shrink-0 text-primary" /> : kindOf(r.paper) === "photo" ? <ImageIcon aria-hidden className="mt-1 h-5 w-5 shrink-0 text-primary" /> : <FileText aria-hidden className="mt-1 h-5 w-5 shrink-0 text-primary" />) : <StickyNote aria-hidden className="mt-1 h-5 w-5 shrink-0 text-primary" />}
               <div className="min-w-0 flex-1">
@@ -145,6 +154,11 @@ export function VaultSaved({ shelf }: { shelf: string }) {
             </li>
           ))}
         </ul>
+      )}
+      {shown.length > limit && (
+        <button type="button" onClick={() => setLimit(limit + 200)} className="min-h-12 w-full rounded-xl border-2 border-primary/30 font-bold">
+          {t({ en: `Show more (${shown.length - limit} more)`, te: `మరిన్ని చూపండి (ఇంకా ${shown.length - limit})` })}
+        </button>
       )}
       <p className="text-xs text-muted-foreground">{t(u.howTo)}</p>
     </section>

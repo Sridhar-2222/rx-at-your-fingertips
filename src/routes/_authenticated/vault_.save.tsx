@@ -10,6 +10,8 @@ import { useSession } from "@/hooks/use-session";
 import { useLang } from "@/lib/i18n";
 import { addPapers, isBlockedFile, shelfFor, sizeText } from "@/lib/phone-papers";
 import { WhatsAppImport } from "@/components/whatsapp-import";
+import { SocialImport } from "@/components/social-import";
+import { collect, readExportFiles, type Found } from "@/lib/social-import";
 import { readWhatsAppExport, waImportUi, type WhatsAppExport } from "@/lib/whatsapp-export";
 import { addSaved, CATEGORIES, clearPendingShares, extractUrl, readPendingShare, saveUi as u, sourceOf, titleFrom, type PendingShare } from "@/lib/vault-save";
 
@@ -30,10 +32,17 @@ function SavePage() {
   const [err, setErr] = useState<{ en: string; te: string } | string | null>(null);
   // A WhatsApp "Export chat" share is recognised and imported as a whole (links, photos, videos, chat text).
   const [exp, setExp] = useState<WhatsAppExport | null | undefined>(undefined);
+  // An Instagram / Google Takeout export shared from the Files app is recognised too (links only).
+  const [social, setSocial] = useState<{ found: Found; skippedBig: number } | null>(null);
   useEffect(() => {
     readPendingShare().then(async (s) => {
       const e = s && s.files.length ? await readWhatsAppExport(s.files).catch(() => null) : null;
       setExp(e ? { ...e, dropped: e.dropped + (s?.dropped ?? 0) } : null);
+      if (!e && s && s.files.some((f) => /\.(zip|json|csv|html?)$/i.test(f.name))) {
+        const r = await readExportFiles(s.files).catch(() => null);
+        const found = r ? collect(r.entries) : null;
+        if (found?.items.length) setSocial({ found, skippedBig: r!.skippedBig });
+      }
       setShare(s);
     }).catch(() => { setExp(null); setShare(null); });
   }, []);
@@ -64,6 +73,8 @@ function SavePage() {
         <h1 className="text-3xl font-bold text-primary">{t(u.title)}</h1>
         {share === undefined || exp === undefined ? (<><Loading /><p className="text-sm text-muted-foreground">{t(waImportUi.reading)}</p></>) : exp && session ? (
           <WhatsAppImport exp={exp} shelf={shelfFor(session.user.id, "vault")} onDone={() => { void clearPendingShares().finally(() => navigate({ to: "/vault/saved", replace: true })); }} />
+        ) : social ? (
+          <SocialImport initial={social} onDone={() => { void clearPendingShares().finally(() => navigate({ to: "/vault/saved", replace: true })); }} />
         ) : !share ? (
           <p className="rounded-xl bg-secondary p-4 font-semibold">{t(u.nothing)}</p>
         ) : (
