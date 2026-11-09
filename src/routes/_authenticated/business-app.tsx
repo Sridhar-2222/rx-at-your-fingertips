@@ -9,6 +9,7 @@ import qrcode from "qrcode-generator";
 import { SiteShell } from "@/components/site-shell";
 import { Loading, LoadFailed } from "@/components/net-status";
 import { PhonePapers } from "@/components/phone-papers";
+import { BusinessOrders } from "@/components/biz-orders";
 import { AddToHome, useAppManifest } from "@/components/app-install";
 import { useSession } from "@/hooks/use-session";
 import { useLang } from "@/lib/i18n";
@@ -21,7 +22,7 @@ export const Route = createFileRoute("/_authenticated/business-app")({
 });
 
 const input = "min-h-12 w-full min-w-0 rounded-lg border-2 border-input bg-background px-3";
-type View = "home" | "customers" | "qr" | "papers" | "settings";
+type View = "home" | "customers" | "orders" | "qr" | "papers" | "settings";
 
 function BusinessAppPage() {
   const { t } = useLang();
@@ -66,7 +67,7 @@ function BusinessHome({ biz, onAdd }: { biz: Business; onAdd: () => void }) {
   const manager = biz.role === "owner" || biz.role === "admin";
   const tiles: { v: View | null; icon: typeof Users; label: { en: string; te: string } }[] = [
     { v: "customers", icon: Users, label: u.customers },
-    { v: null, icon: ShoppingBag, label: u.orders },
+    { v: "orders", icon: ShoppingBag, label: u.orders },
     { v: null, icon: Receipt, label: u.bills },
     { v: null, icon: BookOpen, label: u.khata },
     { v: null, icon: Truck, label: u.suppliers },
@@ -104,6 +105,7 @@ function BusinessHome({ biz, onAdd }: { biz: Business; onAdd: () => void }) {
         <section className="space-y-4">
           <button type="button" onClick={() => setView("home")} className="flex min-h-11 items-center gap-2 font-semibold"><ArrowLeft aria-hidden className="h-5 w-5" />{biz.name}</button>
           {view === "customers" && <Customers biz={biz} />}
+          {view === "orders" && <BusinessOrders biz={biz} />}
           {view === "qr" && <QrCard biz={biz} />}
           {view === "papers" && <BizPapers biz={biz} />}
           {view === "settings" && <ProfileForm biz={biz} onDone={() => setView("home")} />}
