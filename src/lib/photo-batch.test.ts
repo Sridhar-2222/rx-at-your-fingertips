@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { arrangeSelection, batchUi, canAddPhoto, inParallel, inTakenOrder, UPLOAD_AT_ONCE, consentFromText, MAX_PHOTOS_PER_PRODUCT, MAX_PRODUCTS, photoCount, readyGroups, sidesFor, type BatchGroup } from "./photo-batch";
 import { PRIVATE_PATHS } from "./auth-content";
+import { productFiles } from "./photo-batch";
 
 const g = (id: string, n: number): BatchGroup => ({ id, photoIds: Array.from({ length: n }, (_, i) => `${id}-${i}`) });
 
@@ -17,6 +18,13 @@ describe("consent from a typed or spoken reply", () => {
 });
 
 describe("grouping photos into products", () => {
+  test("both sides must be present before an upload can begin", () => {
+    const group = { id: "product-1", photoIds: ["front", "back"] };
+    const files = new Map([["front", "front bytes"]]);
+    expect(() => productFiles(group, files)).toThrow("missing_photo");
+    files.set("back", "back bytes");
+    expect(productFiles(group, files)).toEqual(["front bytes", "back bytes"]);
+  });
   test("sides are front, back, then extra", () => {
     expect(sidesFor(1)).toEqual(["front"]);
     expect(sidesFor(4)).toEqual(["front", "back", "extra", "extra"]);

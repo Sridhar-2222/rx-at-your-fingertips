@@ -8,6 +8,7 @@ import { useMyShops, ShopPicker } from "@/hooks/use-my-shops";
 import { useSession } from "@/hooks/use-session";
 import { useLang } from "@/lib/i18n";
 import { supabase } from "@/integrations/supabase/client";
+import { loadProductDrafts } from "@/lib/product-drafts";
 import { applyReading, blankDetails, type CaptureDetails, type CapturePhoto, type ReadFields } from "@/lib/chemist-capture";
 import { MetaAiBatch } from "@/components/chemist-capture/meta-ai-batch";
 import { metaUi } from "@/lib/meta-ai-reading";
@@ -72,12 +73,10 @@ function Table({ biz, user }: { biz: string; user: string }) {
 
   const load = useCallback(async () => {
     setLoadError(false);
-    const { data, error } = await supabase
-      .from("chemist_capture_drafts")
-      .select("id, photos, details, created_at")
-      .eq("business_id", biz).eq("operation", "product").eq("created_by", user).eq("status", "draft")
-      .order("created_at", { ascending: true }).limit(200);
-    if (error) { setLoadError(true); return; }
+    let data;
+    try { data = await loadProductDrafts(supabase, biz, user); }
+    catch { setLoadError(true); return; }
+    if (!alive.current) return;
     const next: Row[] = (data ?? [])
       .map((d) => ({ id: d.id, photos: (d.photos as unknown as CapturePhoto[]) ?? [], details: { ...blankDetails(), ...(d.details as object) } as Details }))
       .filter((d) => d.photos.length > 0)

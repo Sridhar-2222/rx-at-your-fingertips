@@ -5,6 +5,21 @@ import { blankDetails } from "./chemist-capture";
 
 globalThis.indexedDB = memoryDB;
 
+test("local save reports success only after storage commits", async () => {
+  const key = captureKey("commit-result", "product", "staff");
+  expect(await saveDraftLocal(key, { id: "kept", details: {}, local: [], pickingAt: null })).toBe(true);
+  expect((await loadDraft(key))?.id).toBe("kept");
+  await clearDraftLocal(key);
+});
+
+test("blocked local storage is reported instead of promising a restored photo", async () => {
+  const previous = globalThis.indexedDB;
+  try {
+    Object.defineProperty(globalThis, "indexedDB", { configurable: true, writable: true, value: undefined });
+    expect(await saveDraftLocal("blocked-test", { id: "lost", details: {}, local: [], pickingAt: null })).toBe(false);
+  } finally { globalThis.indexedDB = previous; }
+});
+
 test("a picker opened shortly before a restart counts as interrupted", () => {
   const now = 1_000_000_000;
   expect(wasInterrupted(now - 60_000, now)).toBe(true);

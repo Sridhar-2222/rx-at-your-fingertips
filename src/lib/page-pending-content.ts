@@ -50,15 +50,15 @@ export const pendingItems = {
   phone: {
     status: "test",
     text: p(
-      "Check photos, PDF, Word and Excel documents from Android gallery, Downloads and saved WhatsApp files.",
-      "ఆండ్రాయిడ్ గ్యాలరీ, డౌన్‌లోడ్స్, సేవ్ చేసిన WhatsApp ఫైళ్ళ నుంచి ఫోటోలు, PDF, Word, Excel పత్రాలను పరీక్షించడం.",
+      "Check camera, gallery, Downloads and WhatsApp files on Android. For product batches, test both photo sides, missing-photo replacement, blocked phone storage and interrupted upload/retry.",
+      "ఆండ్రాయిడ్‌లో కెమెరా, గ్యాలరీ, డౌన్‌లోడ్స్, WhatsApp ఫైళ్ళను పరీక్షించండి. ఉత్పత్తి బ్యాచ్‌లలో రెండు వైపుల ఫోటోలు, పోయిన ఫోటోను మళ్లీ ఎంచుకోవడం, ఫోన్ నిల్వ సమస్య, ఆగిన అప్‌లోడ్‌ను మళ్లీ చేయడం పరీక్షించండి.",
     ),
   },
   reader: {
     status: "setup",
     text: p(
-      "Free Gemma reads labels automatically and the Meta AI app works by share and paste. Still to do: run Compare readers on about 20 real medicine packs, and add a paid OpenAI or Claude key only if you decide to.",
-      "ఉచిత Gemma లేబుళ్లను స్వయంగా చదువుతుంది, Meta AI యాప్ షేర్-పేస్ట్‌తో పనిచేస్తుంది. ఇంకా చేయాల్సింది: సుమారు 20 నిజమైన మందుల ప్యాక్‌లతో రీడర్ పోలిక నడపడం, మీరు నిర్ణయిస్తేనే చెల్లింపు OpenAI లేదా Claude కీ జోడించడం.",
+      "Label reading needs a configured reader; the Meta AI app uses share and paste. Test accuracy on real packs, including blurred, rotated and multiple-product photos. AI suggestions always need checking before stock confirmation.",
+      "లేబుళ్లు చదవడానికి సిద్ధమైన రీడర్ కావాలి; Meta AI యాప్‌లో షేర్ చేసి సమాధానం పేస్ట్ చేయాలి. మసకగా, తిరిగిన, ఒకటి కంటే ఎక్కువ ఉత్పత్తులు ఉన్న నిజమైన ఫోటోలతో ఖచ్చితత్వాన్ని పరీక్షించండి. స్టాక్ నిర్ధారణకు ముందు AI సూచనలను ఎప్పుడూ సరిచూడాలి.",
     ),
   },
   recovery: {
