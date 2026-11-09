@@ -95,6 +95,7 @@ export type InvoiceLine = {
   free: number | null;
   mrp: number | null;
   rate: number | null;
+  amount: number | null;
   unreadable: (keyof Omit<InvoiceLine, "raw_text" | "unreadable">)[];
 };
 
@@ -103,7 +104,7 @@ export type InvoiceLine = {
  * Expected order: qty [free] name [pack] batch expiry mrp rate. If the row does not fit that shape the
  * unclear parts are left empty for the person to fill - amounts are never invented.
  */
-export function parseInvoiceLine(raw: string): InvoiceLine {
+export function parseInvoiceLine(raw: string, options?: { pharmacyTable?: boolean }): InvoiceLine {
   const text = raw
     .replace(/[|,;\t]+/g, " ")
     .replace(/\s+/g, " ")
@@ -118,6 +119,7 @@ export function parseInvoiceLine(raw: string): InvoiceLine {
     free: null,
     mrp: null,
     rate: null,
+    amount: null,
     unreadable: [],
   };
   let rest = text;
@@ -126,7 +128,7 @@ export function parseInvoiceLine(raw: string): InvoiceLine {
     out.expiry_date = parseExpiry(expM[0]);
     rest = rest.slice(0, expM.index) + " # " + rest.slice(expM.index! + expM[0].length);
   }
-  const lead = rest.match(/^(\d{1,5})(?:\s+(\d{1,4}))?\s+(?=\D)/);
+  const lead = rest.match(/^(\d{1,5})(?:\s+(\d{1,4}(?:\.\d+)?))?\s+(?=\D)/);
   if (lead) {
     out.qty = Number(lead[1]);
     out.free = lead[2] !== undefined ? Number(lead[2]) : null;
@@ -137,10 +139,28 @@ export function parseInvoiceLine(raw: string): InvoiceLine {
     out.pack = packM[0];
     rest = rest.replace(packM[0], " ");
   }
-  const [before, after = ""] = rest.split(" # ");
+  const split = rest.split(" # ");
+  let before = split[0] ?? "";
+  const after = split[1] ?? "";
   const tail = (after || "").trim().split(/\s+/).filter(Boolean);
-  const amounts = tail.filter((x) => /^\d{1,6}(\.\d{1,2})?$/.test(x)).map(Number);
-  if (amounts.length >= 2) {
+  let amounts = tail.filter((x) => /^\d{1,6}(\.\d{1,2})?$/.test(x)).map(Number);
+  if (options?.pharmacyTable && !expM) {
+    const endAmounts = before.match(/\s+(\d{1,6}(?:\.\d{1,2})?)\s+(\d{1,6}(?:\.\d{1,2})?)$/);
+    if (endAmounts) {
+      amounts = [Number(endAmounts[1]), Number(endAmounts[2])];
+      before = before.slice(0, endAmounts.index).trim();
+    }
+  }
+  if (options?.pharmacyTable && expM && amounts.length >= 4) {
+    out.qty = amounts[0]! > 0 ? amounts[0]! : null;
+    out.free = amounts[1]! >= 0 ? amounts[1]! : null;
+    out.mrp = amounts[2]! > 0 ? amounts[2]! : null;
+    out.rate = amounts[3]! > 0 ? amounts[3]! : null;
+    out.amount = amounts[4]! > 0 ? amounts[4]! : null;
+  } else if (options?.pharmacyTable && !expM && amounts.length >= 2) {
+    out.rate = amounts[0]! > 0 ? amounts[0]! : null;
+    out.amount = amounts[1]! > 0 ? amounts[1]! : null;
+  } else if (amounts.length >= 2) {
     out.mrp = Math.max(amounts[0]!, amounts[1]!);
     out.rate = Math.min(amounts[0]!, amounts[1]!);
   }
@@ -148,16 +168,26 @@ export function parseInvoiceLine(raw: string): InvoiceLine {
   const isBatch = (w: string) =>
     /^(?=.*\d)(?=.*[a-z])[a-z0-9\-/]{3,20}$/i.test(w) && !/^\d+(mg|ml|mcg|g)$/i.test(w);
   let bIdx = -1;
-  for (let i = words.length - 1; i >= 0; i--)
-    if (isBatch(words[i]!)) {
-      bIdx = i;
-      break;
-    }
+  if (options?.pharmacyTable) {
+    const last = words.at(-1);
+    if (last && /^\d{4,8}$/.test(last)) bIdx = words.length - 1;
+  }
+  if (bIdx < 0)
+    for (let i = words.length - 1; i >= 0; i--)
+      if (isBatch(words[i]!)) {
+        bIdx = i;
+        break;
+      }
   if (bIdx > 0) {
     out.batch = words[bIdx]!.toUpperCase();
     words.splice(bIdx, 1);
   }
-  const name = words
+  let nameWords = words;
+  if (options?.pharmacyTable) {
+    if (nameWords.length > 1 && /^[A-Z]{2,4}$/.test(nameWords[0]!)) nameWords = nameWords.slice(1);
+    while (nameWords.length > 1 && /^\d{1,3}'?s?$/i.test(nameWords.at(-1)!)) nameWords = nameWords.slice(0, -1);
+  }
+  const name = nameWords
     .join(" ")
     .replace(/[^\p{L}\p{N}\s\-+]/gu, " ")
     .replace(/\s+/g, " ")
@@ -173,12 +203,13 @@ export function parseInvoice(text: string): InvoiceLine[] {
   // Summary rows (totals, taxes, discounts) are not medicines.
   const SUMMARY =
     /^\s*(?:sub\s?total|total|grand\s?total|net\s?(?:amount|payable)?|c?s?gst|igst|tax|discount|round\s?off|amount|balance|less|add)\b/i;
+  const pharmacyTable = /(?:product\s+name.*(?:batch|rate|amount)|qty\s+free.*product\s+name|product\s+name.*pack.*exp)/i.test(text);
   return text
     .split(/\r?\n/)
     .map((l) => l.trim())
     .filter((l) => l.length > 0 && /\d/.test(l) && /\p{L}/u.test(l) && !SUMMARY.test(l))
     .slice(0, 100)
-    .map(parseInvoiceLine);
+    .map((line) => parseInvoiceLine(line, { pharmacyTable }));
 }
 
 /** OCR lines whose confidence is below the threshold keep only their raw text; nothing is extracted from them. */
@@ -198,6 +229,7 @@ export function ocrToInvoiceLines(
         free: null,
         mrp: null,
         rate: null,
+        amount: null,
         unreadable: ["product_name", "batch", "expiry_date", "qty", "rate"],
       };
     }

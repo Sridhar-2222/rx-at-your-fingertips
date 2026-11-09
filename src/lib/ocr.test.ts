@@ -217,6 +217,41 @@ describe("invoice rows", () => {
       ).map((l) => l.product_name),
     ).toEqual(["TEST DOLO 650 TAB"]);
   });
+  test("distributor table rows parse quantity, MRP, rate and amount after expiry", () => {
+    const rows = parseInvoice(
+      "PRODUCT NAME PACK BATCH EXP QTY FREE M.R.P RATE AMOUNT GST% HSN\n" +
+        "STE KMB6 200ML 1S 26003 11/27 10.0 0.0 187.97 63.00 630.00 5 185\n" +
+        "CAM MAGRUT D3 TAB 10 GT26452 10/27 10.0 0.0 299.00 65.00 650.00 5 0",
+    );
+    expect(rows).toHaveLength(2);
+    expect(rows[0]).toMatchObject({
+      product_name: "KMB6 200ML",
+      batch: "26003",
+      expiry_date: "2027-11-30",
+      qty: 10,
+      free: 0,
+      mrp: 187.97,
+      rate: 63,
+      amount: 630,
+    });
+    expect(rows[1]).toMatchObject({
+      product_name: "MAGRUT D3 TAB",
+      batch: "GT26452",
+      expiry_date: "2027-10-31",
+      qty: 10,
+      rate: 65,
+      amount: 650,
+    });
+  });
+  test("chemist table rows without expiry keep rate separate from amount", () => {
+    const rows = parseInvoice(
+      "QTY FREE PRODUCT NAME BATCH RATE AMOUNT\n" +
+        "4 0.0 SOMPRAZ-40 STHI445A 139.43 557.72\n" +
+        "6 0.0 DYTOR-10MG 6GK0435 88.77 532.62",
+    );
+    expect(rows[0]).toMatchObject({ product_name: "SOMPRAZ-40", batch: "STHI445A", qty: 4, rate: 139.43, amount: 557.72, mrp: null });
+    expect(rows[1]).toMatchObject({ product_name: "DYTOR-10MG", batch: "6GK0435", qty: 6, rate: 88.77, amount: 532.62, mrp: null });
+  });
   test("OCR invoice: unclear line keeps only raw text", async () => {
     const lines = ocrToInvoiceLines(await fixtureOcr(FIXTURE_INVOICE).read([]));
     expect(lines[0]).toMatchObject({ qty: 10, rate: 24.1, batch: "DL4521" });
