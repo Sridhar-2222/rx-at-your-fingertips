@@ -1,4 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { VaultButton } from "@/components/vault-button";
 import { useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { SayIt } from "@/components/say-it";
@@ -114,6 +115,7 @@ function Index() {
             </li>
           </ul>
         </nav>
+        <VaultButton />
         <Link
           to="/demo"
           className="flex min-h-12 items-center justify-center rounded-xl border-2 border-primary font-bold text-primary"
