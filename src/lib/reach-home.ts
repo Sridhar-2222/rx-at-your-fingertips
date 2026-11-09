@@ -507,12 +507,12 @@ const CHEMIST: ReachArea[] = [
     kind: "chemist",
     icon: "receipt",
     title: p("Sell", "అమ్మకం"),
-    intro: p("Make a bill for a customer.", "కస్టమర్‌కు బిల్లు చేయండి."),
+    intro: p("Record a sales slip or make a GST invoice.", "అమ్మకాల స్లిప్ నమోదు చేయండి లేదా GST ఇన్వాయిస్ చేయండి."),
     items: [
       go(
         "/sales-bill",
         p("Sales slip", "సేల్స్ స్లిప్"),
-        p("Write a sale; stock goes down by itself", "అమ్మకం రాయండి; స్టాక్ దానంతట అదే తగ్గుతుంది"),
+        p("Photo → enter items → check total → confirm sale", "ఫోటో, వస్తువులు నమోదు, మొత్తం తనిఖీ, నిర్ధారణ తర్వాత స్టాక్ తగ్గుతుంది"),
       ),
       go(
         "/patient-orders",
@@ -1043,3 +1043,4 @@ export const reachUi = {
     "“ఇంకా సిద్ధం కాలేదు” అని ఉన్నవి ప్రణాళికలో ఉన్నాయి; ఇవి ఈరోజు ఏదీ సేవ్ చేయవు, పంపవు.",
   ),
 };
+
