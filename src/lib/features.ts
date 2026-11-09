@@ -85,6 +85,7 @@ const SCREEN_NAME: Record<ReachPath, T> = {
   "/patient-register": p("Patient register", "పేషెంట్ రిజిస్టర్"),
   "/commands": p("Team commands", "బృంద ఆదేశాలు"),
   "/gst-invoice": p("GST invoice", "GST ఇన్వాయిస్"),
+  "/gst-purchase": p("Purchase bill", "కొనుగోలు బిల్లు"),
 };
 
 /** Chemist features: one per item on the ten chemist Reach pages (src/lib/reach-home.ts). */

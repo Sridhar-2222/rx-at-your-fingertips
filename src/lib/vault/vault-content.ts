@@ -96,7 +96,7 @@ const ISSUES: Record<string, T> = {
     "Same state needs CGST + SGST; another state needs IGST.",
     "అదే రాష్ట్రమైతే CGST + SGST; వేరే రాష్ట్రమైతే IGST.",
   ),
-  bad_gstin: p("The customer GSTIN is not valid.", "కస్టమర్ GSTIN సరైనది కాదు."),
+  bad_gstin: p("The GSTIN is not valid (check every letter and digit).", "GSTIN సరైనది కాదు (ప్రతి అక్షరం, అంకె సరిచూడండి)."),
   duplicate_number: p(
     "An invoice with this number is already posted.",
     "ఈ నంబర్‌తో ఇన్వాయిస్ ఇప్పటికే పోస్ట్ అయింది.",
