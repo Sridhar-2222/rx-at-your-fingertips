@@ -129,6 +129,8 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   useEffect(() => {
     registerServiceWorker();
+    // Remember each account used on this phone, so switching needs no password (lib/saved-accounts.ts).
+    void import("@/lib/saved-accounts").then((m) => m.startRememberingAccounts());
   }, []);
 
   return (
