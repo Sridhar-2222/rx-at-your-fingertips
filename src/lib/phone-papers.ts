@@ -29,14 +29,37 @@ function tx<T>(mode: IDBTransactionMode, run: (s: IDBObjectStore) => IDBRequest<
 
 export const shelfFor = (userId: string, scope: string) => `${userId}:${scope}`;
 
-export async function addPapers(shelf: string, files: File[]): Promise<number> {
-  let n = 0;
+// ---- Malware safety (owner question, 9 Nov 2026) --------------------------------------------------------------
+// 1. Programs and script files are never kept (an .apk or .exe forwarded on WhatsApp must not sit in the app).
+// 2. Only plain, safe kinds open INSIDE the app (photos, PDF, plain text). Anything else (Word, Excel, zip…) goes
+//    to the phone's Share list for its own app to open. A web page (.html) or .svg opened from a blob would run
+//    inside this site, next to the sign-in, so those are blocked entirely.
+const BLOCKED_EXT = /\.(apk|aab|xapk|apks|exe|msi|bat|cmd|com|scr|pif|cpl|dll|jar|js|mjs|vbs|vbe|wsf|ps1|psm1|sh|bash|py|php|pl|rb|html?|xhtml|xht|shtml|svgz?|xml|xsl|hta|mht|mhtml|lnk|reg|iso|img|dmg|appimage|deb|rpm)$/i;
+const BLOCKED_TYPE = /(javascript|ecmascript|x-msdownload|x-msdos|x-executable|x-sh|x-python|html|svg|xml|android\.package-archive|java-archive|x-ms-installer)/i;
+export function isBlockedFile(f: { name: string; type: string }): boolean {
+  return BLOCKED_EXT.test(f.name.trim()) || BLOCKED_TYPE.test(f.type);
+}
+/** The type a file may be opened with inside the app, or null = share only (opened by another app). */
+export function safeOpenType(p: { name: string; type: string }): string | null {
+  if (isBlockedFile(p)) return null;
+  const n = p.name.toLowerCase(), t = p.type.toLowerCase();
+  if (/^image\/(jpeg|png|webp|gif|heic|heif)$/.test(t) || /\.(jpe?g|png|webp|gif|heic|heif)$/.test(n)) return t.startsWith("image/") ? t : "image/jpeg";
+  if (t === "application/pdf" || n.endsWith(".pdf")) return "application/pdf";
+  if (t === "text/plain" || n.endsWith(".txt")) return "text/plain";
+  return null;
+}
+
+/** Keeps the safe files; returns how many were kept and the names refused. */
+export async function addPapers(shelf: string, files: File[]): Promise<{ kept: number; refused: string[] }> {
+  let kept = 0;
+  const refused: string[] = [];
   for (const f of files) {
+    if (isBlockedFile(f)) { refused.push(f.name || "file"); continue; }
     const id = crypto.randomUUID();
     await tx("readwrite", (s) => s.put({ id, shelf, name: f.name || "file", type: f.type || "application/octet-stream", size: f.size, added: Date.now(), blob: f } satisfies Paper));
-    n++;
+    kept++;
   }
-  return n;
+  return { kept, refused };
 }
 export async function listPapers(shelf: string): Promise<PaperInfo[]> {
   const all = await tx<Paper[]>("readonly", (s) => s.index("shelf").getAll(shelf));

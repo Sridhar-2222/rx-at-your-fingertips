@@ -55,3 +55,27 @@ describe("Fingertip Business & Customer apps", () => {
     expect(PRIVATE_PATHS as readonly string[]).toContain("/customer-app");
   });
 });
+
+describe("papers: malware safety", () => {
+  test("programs, installers and web pages are never kept", async () => {
+    const { isBlockedFile } = await import("./phone-papers");
+    for (const name of ["WhatsApp Update.apk", "setup.exe", "run.bat", "invoice.html", "logo.svg", "macro.js", "x.vbs", "game.xapk", "a.HTM"])
+      expect(isBlockedFile({ name, type: "" })).toBe(true);
+    expect(isBlockedFile({ name: "bill", type: "text/html" })).toBe(true);
+    expect(isBlockedFile({ name: "app", type: "application/vnd.android.package-archive" })).toBe(true);
+    for (const name of ["bill.jpg", "report.pdf", "stock.xlsx", "letter.docx", "DOC-2026-WA0001.pdf", "notes.txt"])
+      expect(isBlockedFile({ name, type: "" })).toBe(false);
+  });
+  test("only photos, PDF and plain text open inside the app; others go to the phone's own apps", async () => {
+    const { safeOpenType } = await import("./phone-papers");
+    expect(safeOpenType({ name: "a.jpg", type: "image/jpeg" })).toBe("image/jpeg");
+    expect(safeOpenType({ name: "a.pdf", type: "" })).toBe("application/pdf");
+    expect(safeOpenType({ name: "n.txt", type: "text/plain" })).toBe("text/plain");
+    expect(safeOpenType({ name: "s.xlsx", type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" })).toBeNull();
+    expect(safeOpenType({ name: "w.docx", type: "" })).toBeNull();
+    expect(safeOpenType({ name: "evil.svg", type: "image/svg+xml" })).toBeNull();
+    expect(safeOpenType({ name: "page.html", type: "text/html" })).toBeNull();
+    // A disguised page: harmless name, dangerous type.
+    expect(safeOpenType({ name: "bill.pdf", type: "text/html" })).toBeNull();
+  });
+});
