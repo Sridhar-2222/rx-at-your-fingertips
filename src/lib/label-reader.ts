@@ -12,6 +12,7 @@ import type { GemmaErrorCode } from "./gemma-core";
 import { READ_LANES, READ_PAUSE_MS, READER_ROUTE, nextReader, readPaths, readQueue, stepAfterError, MAX_AUTO_ATTEMPTS, type AiMark, type AiStatus, type Reader } from "./photo-check";
 import { CLAUDE_MAX_PHOTOS } from "./claude-read-core";
 import { loadProductDrafts } from "./product-drafts";
+import { CLOUD_DOWN_WAIT_MS, POOR_PHOTO, mergeReadings, phoneCanRead, readEnough, waitForCloud } from "./photo-pilot";
 
 export type ReaderEvent = { id: string; status: AiStatus; mark?: AiMark; fields?: ReadFields; readings?: Readings };
 export type ReaderState = { user: string | null; biz: string | null; active: boolean; left: number; paused: GemmaErrorCode | null };
@@ -151,6 +152,7 @@ async function readOne(g: number, d: Draft, biz: string, reader: AutoReader): Pr
     const res = reader === "phone_ocr" ? await readOnPhone(d, paths) : await postGemma<{ fields: ReadFields }>(READER_ROUTE[reader], { draft: d.id, paths, consent: true });
     if (g !== gen) return "ok";
     if (mark?.compare) return compareOutcome(d, biz, reader, mark, res, Date.now() - started);
+    if (mark?.pilot) return pilotOutcome(g, d, biz, mark, paths, res);
     if (res.ok) {
       const m: AiMark = { ...(mark ?? { status: "done" }), status: "done", at: new Date().toISOString() };
       const saved = await saveOnLatest(d.id, biz, (x) => ({ ...(applyReading("product", x, res.data.fields, []).details as CaptureDetails), ai: m }));
@@ -231,4 +233,49 @@ async function readOnPhone(d: Draft, paths: string[]): Promise<GemmaResult<{ fie
   } catch {
     return { ok: false, error: "bad_response" };
   }
+}
+
+/**
+ * Pilot photos: first reader Gemma (free cloud); when it gives no product name, or fails for any reason other than
+ * being busy, the phone's own OCR is the second reader. Neither = poor photo, listed for a retake. Records which
+ * reader worked (ai.via) so the owner can see it. Never pauses the other photos.
+ */
+async function pilotOutcome(g: number, d: Draft, biz: string, mark: AiMark, paths: string[], res: GemmaResult<{ fields: ReadFields }>): Promise<"ok"> {
+  if (!res.ok && waitForCloud(res.error) && (busyTries.get(d.id) ?? 0) < 3) {
+    busyTries.set(d.id, (busyTries.get(d.id) ?? 0) + 1);
+    waits.set(d.id, Date.now() + 20_000 * (busyTries.get(d.id) ?? 1));
+    emit({ id: d.id, status: "queued" });
+    return "ok";
+  }
+  busyTries.delete(d.id);
+  const first = res.ok ? res.data.fields : null;
+  let fields: ReadFields = first ?? {};
+  let via: AiMark["via"] = "gemma";
+  // A photo is "poor" only when a reader actually looked at it and found no name.
+  let looked = res.ok;
+  if (!readEnough(first)) {
+    const mem = typeof navigator !== "undefined" ? (navigator as Navigator & { deviceMemory?: number }).deviceMemory : undefined;
+    if (phoneCanRead(mem)) {
+      emit({ id: d.id, status: "reading" });
+      const second = await readOnPhone(d, paths);
+      if (g !== gen) return "ok";
+      looked = true;
+      if (second.ok) { fields = mergeReadings(first, second.data.fields); via = "phone_ocr"; }
+    }
+  }
+  if (!readEnough(fields) && !looked) {
+    // The cloud could not answer and this phone cannot read: keep it waiting, never ask for a retake.
+    waits.set(d.id, Date.now() + CLOUD_DOWN_WAIT_MS);
+    emit({ id: d.id, status: "queued" });
+    return "ok";
+  }
+  const now = new Date().toISOString();
+  const { error: _old, ...clean } = mark;
+  const m: AiMark = readEnough(fields)
+    ? { ...clean, status: "done", via, at: now }
+    : { ...mark, status: "failed", error: POOR_PHOTO, attempts: MAX_AUTO_ATTEMPTS, at: now, ...(res.ok ? {} : { first_error: res.error }) } as AiMark;
+  const saved = await saveOnLatest(d.id, biz, (x) => ({ ...(applyReading("product", x, fields, []).details as CaptureDetails), ai: m }));
+  if (saved) waits.delete(d.id); else waits.set(d.id, Date.now() + SAVE_RETRY_MS);
+  emit({ id: d.id, status: m.status === "done" ? "done" : "failed", mark: m, fields });
+  return "ok";
 }

@@ -21,6 +21,7 @@ export type ReachPath =
   | "/daily-summary"
   | "/bulk-reminder"
   | "/biz"
+  | "/photo-pilot"
   | "/photo-batch"
   | "/photo-check"
   | "/shop-poster"
@@ -597,6 +598,11 @@ const CHEMIST: ReachArea[] = [
           "Add or count the products in your shop",
           "మీ షాప్‌లో ఉత్పత్తులు చేర్చండి లేదా లెక్కించండి",
         ),
+      ),
+      go(
+        "/photo-pilot",
+        p("Quick photos", "త్వరిత ఫోటోలు"),
+        p("Take photos only; reading happens by itself", "ఫోటోలు తీయండి చాలు; చదవడం దానంతట అదే"),
       ),
       go(
         "/photo-batch",
