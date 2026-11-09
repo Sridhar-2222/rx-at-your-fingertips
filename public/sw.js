@@ -4,7 +4,7 @@
 //    fails do they see the offline page.
 //  - Built files under /assets/ have content hashes in their names, so they are cached once and reused.
 //  - Nothing else is touched: no Supabase/API calls, no private data, no other sites are ever cached.
-const VERSION = "rxf-v5";
+const VERSION = "rxf-v6";
 const SHELL = `${VERSION}-shell`;
 const ASSETS = `${VERSION}-assets`;
 const OFFLINE = "/offline"; // Cloudflare serves public/offline.html at /offline (/offline.html redirects there)
@@ -86,8 +86,10 @@ async function receiveShare(request) {
 // this browser only (IndexedDB rxf-vault-save, one hour) and the person chooses a category on /vault/save.
 // Nothing is uploaded here; files later stay on the phone, links and notes go to the person's own Vault as text.
 const VSAVE_DB = "rxf-vault-save";
-const VSAVE_MAX_FILES = 20;
-const VSAVE_MAX_BYTES = 50 * 1024 * 1024;
+// A WhatsApp "Export chat" can carry hundreds of photos and videos: up to 1000 files, 200 MB each, 1 GB in all.
+const VSAVE_MAX_FILES = 1000;
+const VSAVE_MAX_BYTES = 200 * 1024 * 1024;
+const VSAVE_MAX_TOTAL = 1024 * 1024 * 1024;
 function vsaveOpen() {
   return new Promise((resolve, reject) => {
     const req = indexedDB.open(VSAVE_DB, 1);
@@ -100,8 +102,14 @@ async function receiveVaultSave(request) {
   try {
     const form = await request.formData();
     const s = (k) => { const v = form.get(k); return typeof v === "string" ? v.slice(0, 4000) : ""; };
-    const files = form.getAll("files").filter((f) => typeof f === "object" && f && "size" in f && f.size > 0 && f.size <= VSAVE_MAX_BYTES).slice(0, VSAVE_MAX_FILES);
-    const entry = { at: Date.now(), title: s("title"), text: s("text"), url: s("url"), files: files.map((f) => ({ name: f.name, type: f.type, blob: f })) };
+    const all = form.getAll("files").filter((f) => typeof f === "object" && f && "size" in f && f.size > 0);
+    const files = [];
+    let total = 0;
+    for (const f of all) {
+      if (files.length >= VSAVE_MAX_FILES || f.size > VSAVE_MAX_BYTES || total + f.size > VSAVE_MAX_TOTAL) continue;
+      files.push(f); total += f.size;
+    }
+    const entry = { at: Date.now(), title: s("title"), text: s("text"), url: s("url"), dropped: all.length - files.length, files: files.map((f) => ({ name: f.name, type: f.type, blob: f })) };
     if (!entry.title && !entry.text && !entry.url && !entry.files.length) return Response.redirect("/vault/save?status=none", 303);
     const db = await vsaveOpen();
     await new Promise((resolve, reject) => {

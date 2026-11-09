@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
-import { FileText, ImageIcon, Sheet, Share2, Trash2, File as FileIcon } from "lucide-react";
+import { FileText, ImageIcon, Sheet, Share2, Trash2, Video, File as FileIcon } from "lucide-react";
 import { UploadChoices } from "@/components/upload-choices";
+import { PaperViewer, viewableInline } from "@/components/paper-viewer";
 import { useLang } from "@/lib/i18n";
 import { addPapers, getPaper, kindOf, listPapers, removePaper, safeOpenType, shelfBytes, sizeText, type PaperInfo } from "@/lib/phone-papers";
 
@@ -17,7 +18,7 @@ const ui = {
   using: p("Using", "వాడుతోంది"),
   refused: p("Not kept (programs and web pages can carry viruses):", "ఉంచలేదు (ప్రోగ్రామ్‌లు, వెబ్ పేజీల్లో వైరస్ ఉండవచ్చు):"),
 };
-const ICON = { photo: ImageIcon, pdf: FileText, sheet: Sheet, doc: FileText, file: FileIcon } as const;
+const ICON = { photo: ImageIcon, video: Video, pdf: FileText, sheet: Sheet, doc: FileText, file: FileIcon } as const;
 
 /** Universal uploads kept on the phone: Camera · Gallery · Any file / WhatsApp, then open, share or remove. */
 export function PhonePapers({ shelf }: { shelf: string }) {
@@ -25,6 +26,7 @@ export function PhonePapers({ shelf }: { shelf: string }) {
   const [list, setList] = useState<PaperInfo[]>([]);
   const [err, setErr] = useState<string | null>(null);
   const [ask, setAsk] = useState<string | null>(null);
+  const [view, setView] = useState<string | null>(null);
   const load = useCallback(() => { listPapers(shelf).then(setList).catch(() => setList([])); }, [shelf]);
   useEffect(load, [load]);
 
@@ -58,7 +60,7 @@ export function PhonePapers({ shelf }: { shelf: string }) {
 
   return (
     <div className="space-y-3">
-      <UploadChoices onFiles={(f) => void add(f)} multiple />
+      <UploadChoices onFiles={(f) => void add(f)} multiple video />
       <p className="text-xs text-muted-foreground">{t(ui.onPhone)}</p>
       {err && <p role="alert" className="font-semibold text-destructive">{err}</p>}
       {list.length === 0 ? <p className="text-muted-foreground">{t(ui.empty)}</p> : (
@@ -68,9 +70,10 @@ export function PhonePapers({ shelf }: { shelf: string }) {
             {list.map((x) => {
               const Icon = ICON[kindOf(x)];
               return (
-                <li key={x.id} className="flex items-center gap-3 px-3 py-2">
+                <li key={x.id} className="px-3 py-2">
+                <div className="flex items-center gap-3">
                   <Icon aria-hidden className="h-5 w-5 shrink-0 text-primary" />
-                  <button type="button" onClick={() => void openIt(x.id)} className="min-w-0 flex-1 text-left">
+                  <button type="button" aria-expanded={viewableInline(x) ? view === x.id : undefined} onClick={() => { if (viewableInline(x)) setView(view === x.id ? null : x.id); else void openIt(x.id); }} className="min-w-0 flex-1 text-left">
                     <span className="block truncate font-semibold">{x.name}</span>
                     <span className="block text-xs text-muted-foreground">{new Date(x.added).toLocaleDateString("en-IN")} · {sizeText(x.size)}</span>
                   </button>
@@ -85,6 +88,8 @@ export function PhonePapers({ shelf }: { shelf: string }) {
                       <button type="button" aria-label={t(ui.remove)} onClick={() => setAsk(x.id)} className="grid h-10 w-10 place-items-center rounded-lg border"><Trash2 aria-hidden className="h-4 w-4" /></button>
                     </span>
                   )}
+                </div>
+                {view === x.id && <div className="mt-2"><PaperViewer id={x.id} name={x.name} /></div>}
                 </li>
               );
             })}

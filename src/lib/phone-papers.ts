@@ -49,6 +49,17 @@ export function safeOpenType(p: { name: string; type: string }): string | null {
   return null;
 }
 
+/** Video or audio that may PLAY inside the app (in a <video>/<audio> element, never opened as a page), or null. */
+export function playType(p: { name: string; type: string }): { type: string; media: "video" | "audio" } | null {
+  if (isBlockedFile(p)) return null;
+  const n = p.name.toLowerCase(), t = p.type.toLowerCase();
+  if (/^video\/(mp4|webm|3gpp|quicktime|x-m4v)$/.test(t)) return { type: t, media: "video" };
+  if (!t.startsWith("audio/") && /\.(mp4|m4v|webm|3gp|mov)$/.test(n)) return { type: n.endsWith(".webm") ? "video/webm" : n.endsWith(".3gp") ? "video/3gpp" : n.endsWith(".mov") ? "video/quicktime" : "video/mp4", media: "video" };
+  if (/^audio\/(ogg|opus|mpeg|mp4|aac|amr|webm|x-m4a)$/.test(t)) return { type: t, media: "audio" };
+  if (/\.(opus|ogg|mp3|m4a|aac|amr)$/.test(n)) return { type: n.endsWith(".mp3") ? "audio/mpeg" : n.endsWith(".m4a") ? "audio/mp4" : n.endsWith(".aac") ? "audio/aac" : n.endsWith(".amr") ? "audio/amr" : "audio/ogg", media: "audio" };
+  return null;
+}
+
 /** Keeps the safe files; returns how many were kept and the names refused. */
 export async function addPapers(shelf: string, files: File[], meta: { category?: string; note?: string } = {}): Promise<{ kept: number; refused: string[] }> {
   let kept = 0;
@@ -76,8 +87,9 @@ export function sizeText(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 /** A short label for the file kind, from its type or name. */
-export function kindOf(p: Pick<PaperInfo, "type" | "name">): "photo" | "pdf" | "sheet" | "doc" | "file" {
+export function kindOf(p: Pick<PaperInfo, "type" | "name">): "photo" | "video" | "pdf" | "sheet" | "doc" | "file" {
   const t = p.type.toLowerCase(), n = p.name.toLowerCase();
+  if (t.startsWith("video/") || /\.(mp4|m4v|webm|3gp|mov)$/.test(n)) return "video";
   if (t.startsWith("image/") || /\.(jpe?g|png|webp|heic|heif)$/.test(n)) return "photo";
   if (t === "application/pdf" || n.endsWith(".pdf")) return "pdf";
   if (/sheet|excel|csv/.test(t) || /\.(xlsx?|csv)$/.test(n)) return "sheet";
