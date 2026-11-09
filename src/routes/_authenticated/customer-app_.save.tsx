@@ -37,7 +37,7 @@ function SavePage() {
     if (!share || !session) return;
     setBusy(true); setErr(null);
     try {
-      if (url || words || (!files.length && note.trim())) {
+      if (url || words || (!files.length && (note.trim() || title))) {
         await addSaved({ url, title, note: [words && !url ? words : "", note].filter(Boolean).join("\n").slice(0, 2000) || (url ? null : title), category, source: sourceOf(url) });
       }
       if (files.length) await addPapers(shelfFor(session.user.id, "customer"), files, { category, note: [title, note].filter(Boolean).join(" — ") });
@@ -78,7 +78,7 @@ function SavePage() {
             <label className="block font-semibold">{t(u.note)}
               <textarea value={note} onChange={(e) => setNote(e.target.value)} maxLength={2000} rows={3} className="mt-1 w-full rounded-lg border-2 border-input bg-background p-2" />
             </label>
-            <button disabled={busy || (!url && !words && !files.length && !note.trim())} className="min-h-14 w-full rounded-xl bg-primary text-lg font-bold text-primary-foreground disabled:opacity-50">{t(u.save)}</button>
+            <button disabled={busy || (!url && !words && !files.length && !note.trim() && !title)} className="min-h-14 w-full rounded-xl bg-primary text-lg font-bold text-primary-foreground disabled:opacity-50">{t(u.save)}</button>
             {err && <p role="alert" className="font-semibold text-destructive">{typeof err === "string" ? err : t(err)}</p>}
           </form>
         )}
