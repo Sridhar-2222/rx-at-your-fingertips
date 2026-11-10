@@ -231,7 +231,7 @@ BEGIN
  IF payload->>'tax_type'='igst' THEN c:=0;s:=0;ig:=(calc->>'tax')::bigint;
  ELSE c:=(calc->>'tax')::bigint/2;s:=c;ig:=0; END IF;
  SELECT jsonb_agg(jsonb_build_object('description',x->>'description','qty',x->'qty','rate',x->'rate','discount',x->'discount','gst_rate',x->'tax','unit',x->'unit')) INTO lines FROM jsonb_array_elements(calc->'items') x;
- i:=customer_vault.save_invoice(b,jsonb_build_object('kind',payload->>'kind','number',payload->>'number','date',v.entry_date,'due_date',payload->>'due_date','party',(SELECT jsonb_build_object('name',name,'gstin',gstin,'phone',phone) FROM customer_vault.parties WHERE id=v.party_id),'items',lines,'cgst',c,'sgst',s,'igst',ig,'total',(calc->>'final')::bigint,'ocr',payload->'ocr'),CASE WHEN payload ? 'ocr' THEN 'ocr' ELSE 'manual' END);
+ i:=customer_vault.save_invoice(b,jsonb_build_object('kind',payload->>'kind','number',payload->>'number','date',v.entry_date,'due_date',payload->>'due_date','party',(SELECT jsonb_build_object('name',name,'gstin',gstin,'phone',phone) FROM customer_vault.parties WHERE id=v.party_id),'items',lines,'cgst',c,'sgst',s,'igst',ig,'total',(calc->>'final')::bigint,'ocr',coalesce(payload->'ocr','{}'::jsonb)),CASE WHEN payload ? 'ocr' THEN 'ocr' ELSE 'manual' END);
  IF (SELECT party_id FROM customer_vault.invoices WHERE id=i)<>v.party_id THEN RAISE EXCEPTION 'ambiguous_party'; END IF;
  IF payload->>'file' IS NOT NULL THEN PERFORM customer_vault.attach_invoice_file(i,(payload->>'file')::uuid); END IF;
  UPDATE customer_vault.invoices SET bill_discount_paise=coalesce((payload->>'bill_discount')::bigint,0) WHERE id=i;
