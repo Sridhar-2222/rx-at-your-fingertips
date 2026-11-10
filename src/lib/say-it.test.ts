@@ -168,3 +168,15 @@ test("unknown requests remain search proposals; no guessed app destination", () 
     t: "ask", text: "purple elephant dancing", to: "google",
   });
 });
+
+test("the spoken examples on each business home open that role's real tasks in both languages", async () => {
+  const { ROLE_VOICE_EXAMPLES, sayHint } = await import("./say-it");
+  for (const [kind, examples] of Object.entries(ROLE_VOICE_EXAMPLES)) {
+    for (const example of examples) {
+      for (const phrase of [example.en, example.te]) {
+        expect(understand(phrase, kind).t).toBe("open");
+      }
+    }
+    expect(sayHint(kind).te).toMatch(/[ఀ-౿]/);
+  }
+});
