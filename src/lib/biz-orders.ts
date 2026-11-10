@@ -1,6 +1,6 @@
 // Orders & Quotes, step 3 of the universal Business & Customer apps (owner, 9 Nov 2026). Customer → order;
 // business → quote (prices); customer → accept / decline; business → ready → done. Database: customer_vault.biz_orders,
-// changed only through checked functions (migration 20261109170000). Messages go from people's own WhatsApp.
+// changed only through checked functions (migration 20261109161348). Messages go from people's own WhatsApp.
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 

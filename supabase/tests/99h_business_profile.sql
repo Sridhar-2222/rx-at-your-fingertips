@@ -1,4 +1,4 @@
--- Universal Business & Customer apps, step 1 (20261109140000). Synthetic data only.
+-- Universal Business & Customer apps, step 1 (20261109142001). Synthetic data only.
 -- O = owner of business A, S = staff of A, C = customer who joins A, Z = stranger, X = owner of business B.
 reset role;
 insert into auth.users(id, email) values
