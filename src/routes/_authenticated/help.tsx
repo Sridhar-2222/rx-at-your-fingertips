@@ -6,6 +6,7 @@ import { REACH_ICONS } from "@/components/reach-grid";
 import { useReachKinds } from "@/hooks/use-reach-kinds";
 import { useLang } from "@/lib/i18n";
 import { ALL_REACH_AREAS, reachUi } from "@/lib/reach-home";
+import { areaBenefit, itemBenefit } from "@/lib/benefit-navigation";
 import { canOpenReach } from "@/lib/reach-access";
 
 export const Route = createFileRoute("/_authenticated/help")({
@@ -57,13 +58,13 @@ function HelpPage() {
                 <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary/10">
                   <Icon aria-hidden className="h-6 w-6" />
                 </span>
-                <h2 className="text-xl font-bold">{t(a.title)}</h2>
+                <h2 className="text-xl font-bold">{t(areaBenefit(a))}</h2>
               </Link>
               <p>{t(a.intro)}</p>
               <ul className="space-y-1.5 pl-1">
                 {ready.map((i) => (
                   <li key={i.title.en}>
-                    <strong>{t(i.title)}</strong>: {t(i.hint)}
+                    <strong>{t(itemBenefit(i))}</strong>: {t(i.hint)}
                   </li>
                 ))}
               </ul>

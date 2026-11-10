@@ -1,3 +1,5 @@
+import { HomeAction } from "@/components/home-action";
+import { benefitUi } from "@/lib/benefit-navigation";
 import { HospitalDeskButton } from "@/components/hospital-desk-button";
 import { VaultButton } from "@/components/vault-button";
 import { useVertical } from "@/lib/use-vertical";
@@ -109,17 +111,17 @@ function PharmacyPage() {
                 // Chemist home (owner plan 8 Nov 2026): ten buttons only, then medicine search. Business is under
                 // Money and Staff, videos under Learn, explanations on /help; every old screen stays reachable.
                 <div className="space-y-5">
-                  <SayIt kind="chemist" businessId={m.business_id} />
+                  <HomeAction title={benefitUi.ask} icon="voice"><SayIt kind="chemist" businessId={m.business_id} /></HomeAction>
                   <ReachGrid kind="chemist" />
                   <VaultButton />
-                  <MedicineSearch />
+                  <HomeAction title={benefitUi.findMedicine}><MedicineSearch /></HomeAction>
                   <VideoPlayerBox />
                   <PasswordHint />
                 </div>
               ) : (
                 // Owner plan 8 Nov 2026: buttons only; every task is under a button (tests), so no second list.
                 <div className="space-y-5">
-                  <SayIt kind={m.businesses?.kind ?? ""} businessId={m.business_id} />
+                  <HomeAction title={benefitUi.ask} icon="voice"><SayIt kind={m.businesses?.kind ?? ""} businessId={m.business_id} /></HomeAction>
                   {(m.businesses?.kind === "hospital" || m.businesses?.kind === "clinic") && <HospitalDeskButton />}
                   <ReachGrid kind={m.businesses?.kind} />
                   <VaultButton />

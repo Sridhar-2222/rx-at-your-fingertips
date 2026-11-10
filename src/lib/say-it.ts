@@ -3,6 +3,7 @@
 // data (send a prescription, send an order) are only proposed; the person confirms with a tap.
 import { parseItems } from "./wa-ops";
 import { conditionIn, isDietQuestion } from "./diet-plan";
+import { areaBenefit, itemBenefit, itemSearch, type OrderTask, type HealthTask } from "./benefit-navigation";
 import { reachAreasFor, type ReachPath } from "./reach-home";
 
 type T = { en: string; te: string };
@@ -22,7 +23,7 @@ export type Understood =
   | { t: "emergency" }
   | { t: "diet"; condition: string | null }
   | { t: "near"; place: PlaceKind }
-  | { t: "open"; to: ReachPath; title: T }
+  | { t: "open"; to: ReachPath; title: T; search?: { task?: OrderTask | HealthTask } }
   | { t: "ask"; text: string; to: AskTarget };
 
 /** Telugu/Hindi words (any letter outside plain English) are matched inside the text, not as whole words. */
@@ -419,15 +420,15 @@ export function understand(raw: string, kind: string, shops: SayShop[] = []): Un
 }
 
 /** A button or button group named exactly as said ("Medicines", "Shortage list"): its first working page. */
-export function exactAction(text: string, kind: string): { to: ReachPath; title: T } | null {
+export function exactAction(text: string, kind: string): { to: ReachPath; title: T; search?: { task?: OrderTask | HealthTask } } | null {
   const said = norm(text);
   for (const area of reachAreasFor(kind)) {
     for (const item of area.items)
-      if (item.to && (norm(item.title.en) === said || norm(item.title.te) === said))
-        return { to: item.to, title: item.title };
+      if (item.to && [item.title.en, item.title.te, itemBenefit(item).en, itemBenefit(item).te].some((name) => norm(name) === said))
+        return { to: item.to, title: item.title, search: itemSearch(area, item) };
     const first = area.items.find((i) => i.to);
-    if (first?.to && (norm(area.title.en) === said || norm(area.title.te) === said))
-      return { to: first.to, title: area.title };
+    if (first?.to && [area.title.en, area.title.te, areaBenefit(area).en, areaBenefit(area).te].some((name) => norm(name) === said))
+      return { to: first.to, title: area.title, search: itemSearch(area, first) };
   }
   return null;
 }
@@ -600,3 +601,4 @@ export const sayUi = {
 };
 export const fill = (s: string, v: Record<string, string>) =>
   s.replace(/\{(\w+)\}/g, (_, k: string) => v[k] ?? "");
+

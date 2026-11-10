@@ -1,3 +1,4 @@
+import { benefitUi, type HealthTask } from "@/lib/benefit-navigation";
 import { Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
@@ -23,21 +24,30 @@ const today = () => new Date().toISOString().slice(0, 10);
 
 /** The full health space: records, vital check, refills and more. Patients reach it from My Records;
  * business staff use it as their personal vault. */
-export function HealthSpace({ showSearch = true }: { showSearch?: boolean }) {
+export function HealthSpace({ showSearch = true, task = "records" }: { showSearch?: boolean; task?: HealthTask }) {
   const { t } = useLang();
   const [moreOpen, setMoreOpen] = useState(false);
   const { session, ready } = useSession();
   return (
     <div className="space-y-6">
-      {showSearch && <PatientSearch />}
+      <nav aria-label={t(benefitUi.choose)} className="grid grid-cols-2 gap-2">
+        {(["records", "health", "reminders", "more"] as const).map((value) => (
+          <Link key={value} to="/my-records" search={{ task: value }} aria-current={task === value ? "page" : undefined}
+            className={`flex min-h-14 items-center justify-center rounded-xl border px-3 py-2 text-center font-semibold focus-visible:ring-2 focus-visible:ring-ring ${task === value ? "bg-primary text-primary-foreground" : "bg-card text-primary"}`}>
+            {t(benefitUi[value])}
+          </Link>
+        ))}
+      </nav>
+      {showSearch && task === "more" && <PatientSearch />}
       {!ready ? (
         <Loading />
       ) : session ? (
         <div key={session.user.id} className="space-y-6">
           <WaLinkedNotice userId={session.user.id} />
-          <PatientVault userId={session.user.id} compact />
-          <VitalCheck userId={session.user.id} />
-          <details className="border-t pt-2" onToggle={(e) => setMoreOpen(e.currentTarget.open)}>
+          {task === "records" && <PatientVault userId={session.user.id} compact />}
+          {task === "health" && <VitalCheck userId={session.user.id} />}
+          {task === "reminders" && <Refills />}
+          {task === "more" && <details open className="border-t pt-2" onToggle={(e) => setMoreOpen(e.currentTarget.open)}>
             <summary className="min-h-12 cursor-pointer py-3 font-semibold text-primary">
               {t(patientHomeUi.more)}
             </summary>
@@ -65,7 +75,7 @@ export function HealthSpace({ showSearch = true }: { showSearch?: boolean }) {
                 </details>
               </div>
             )}
-          </details>
+          </details>}
         </div>
       ) : (
         <LoadFailed onRetry={() => window.location.reload()} />
@@ -244,3 +254,4 @@ function Refills() {
     </section>
   );
 }
+

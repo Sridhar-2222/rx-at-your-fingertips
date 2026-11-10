@@ -38,8 +38,8 @@ export function SiteShell({ children, brand }: { children: ReactNode; brand?: Sh
   return (
     <div lang={lang} className="flex min-h-screen flex-col bg-background text-foreground">
       <header className="sticky top-0 z-20 bg-primary text-primary-foreground">
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-2 px-4 py-3 sm:gap-3">
-          <Link to={brand?.to ?? "/"} className="flex min-h-11 min-w-0 items-center gap-2 font-display text-lg font-bold leading-tight sm:text-xl">
+        <div className="mx-auto flex max-w-3xl items-center justify-between gap-2 px-4 py-3 sm:gap-3">
+          <Link to={brand?.to ?? "/"} className="flex min-h-11 min-w-0 items-center gap-2 font-display text-base font-bold leading-tight sm:text-xl">
             <span aria-hidden className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-accent text-accent-foreground">{brand ? <Lock className="h-5 w-5" /> : "Rx"}</span>
             {brand ? t(brand.name) : app ? t(verticalName[app]) : "Rx Fingertip"}
           </Link>
@@ -251,4 +251,5 @@ function AccountMenu({ session }: { session: NonNullable<ReturnType<typeof useSe
     </details>
   );
 }
+
 

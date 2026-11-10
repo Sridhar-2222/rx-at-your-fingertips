@@ -1,3 +1,5 @@
+import { HomeAction } from "@/components/home-action";
+import { benefitUi } from "@/lib/benefit-navigation";
 import { HospitalDeskButton } from "@/components/hospital-desk-button";
 import { VaultButton } from "@/components/vault-button";
 import { useEffect, useState } from "react";
@@ -72,7 +74,7 @@ export function VerticalApp({ v }: { v: Vertical }) {
           <h1 className="text-3xl font-bold text-primary">{t(verticalName[v])}</h1>
           <p>{t(verticalBlurb[v])}</p>
         </div>
-        <SayIt kind={kind} />
+        <HomeAction title={benefitUi.ask} icon="voice"><SayIt kind={kind} /></HomeAction>
         <ReachGrid kind={kind} />
         <VaultButton />
         {(v === "hospital" || v === "doctor") && <HospitalDeskButton />}
@@ -89,3 +91,4 @@ export function VerticalApp({ v }: { v: Vertical }) {
     </SiteShell>
   );
 }
+

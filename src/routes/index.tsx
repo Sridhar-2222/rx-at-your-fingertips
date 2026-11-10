@@ -1,3 +1,5 @@
+import { HomeAction } from "@/components/home-action";
+import { benefitUi } from "@/lib/benefit-navigation";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { VaultButton } from "@/components/vault-button";
 import { useEffect } from "react";
@@ -84,7 +86,7 @@ function Index() {
       )}
       <div className="mx-auto max-w-2xl space-y-5 px-4 py-6">
         <h1 className="text-2xl font-bold text-primary">{t(ui.tagline)}</h1>
-        <SayIt kind="visitor" />
+        <HomeAction title={benefitUi.ask} icon="voice"><SayIt kind="visitor" /></HomeAction>
         <nav aria-label={t(ui.chooseRole)}>
           <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3">
             {ROLE_IDS.map((id) => {

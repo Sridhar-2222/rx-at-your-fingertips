@@ -148,7 +148,7 @@ export function SayIt({ kind, businessId }: { kind: string; businessId?: string 
     if (what.t === "send_rx" || what.t === "order") setShop(what.shop);
     if (what.t === "open") {
       speak(fill(t(u.opening), { page: t(what.title) }), lang);
-      void navigate({ to: what.to as never });
+      void navigate({ to: what.to as never, search: what.search as never });
     } else if (what.t === "diet") {
       void navigate({
         to: "/diet-plan" as never,
@@ -643,3 +643,4 @@ export function SayIt({ kind, businessId }: { kind: string; businessId?: string 
     </section>
   );
 }
+

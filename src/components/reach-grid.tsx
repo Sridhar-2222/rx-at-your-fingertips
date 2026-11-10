@@ -27,6 +27,7 @@ import {
 } from "lucide-react";
 import { useLang } from "@/lib/i18n";
 import { reachColumns, visibleReachAreas, type ReachIcon } from "@/lib/reach-home";
+import { areaBenefit, benefitUi, itemSearch } from "@/lib/benefit-navigation";
 import { homeUi } from "@/lib/role-home";
 
 export const REACH_ICONS: Record<ReachIcon, LucideIcon> = {
@@ -62,19 +63,23 @@ export function ReachGrid({ kind }: { kind: string | null | undefined }) {
   const { t } = useLang();
   const areas = visibleReachAreas(kind);
   if (areas.length === 0) return null;
-  const cols = reachColumns(areas.length);
+  const cols = areas.length === 1 ? 1 : 2;
   const single = cols === 1;
   return (
     <nav aria-label={t(homeUi.whatToDo)}>
-      <ul className={`grid gap-2 sm:gap-3 ${COLS[cols]}`}>
+      <h2 className="mb-3 text-lg font-semibold text-muted-foreground">{t(benefitUi.choose)}</h2>
+      <ul className={`grid gap-3 ${COLS[cols]}`}>
         {areas.map((a) => {
           const Icon = REACH_ICONS[a.icon];
+          const actions = a.items.filter((i) => i.to);
+          const direct = actions.length === 1 ? actions[0] : null;
           return (
             <li key={a.id} className="min-w-0">
               <Link
-                to="/reach/$area"
+                to={direct?.to ?? "/reach/$area"}
+                search={direct ? itemSearch(a, direct) : {}}
                 params={{ area: a.id }}
-                className={`flex h-full flex-col items-center justify-center gap-2 rounded-2xl border-2 border-primary/30 bg-background text-center shadow-sm transition hover:border-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${single ? "min-h-40 p-6" : "min-h-28 p-2 sm:min-h-32 sm:p-3"}`}
+                className={`flex h-full flex-col items-center justify-center gap-2 rounded-2xl border border-primary/15 bg-card text-center shadow-sm transition hover:border-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${single ? "min-h-40 p-6" : "min-h-36 p-3 sm:min-h-40 sm:p-4"}`}
               >
                 <span
                   className={`flex items-center justify-center rounded-full bg-primary/10 text-primary ${single ? "h-16 w-16" : "h-11 w-11 sm:h-12 sm:w-12"}`}
@@ -82,9 +87,9 @@ export function ReachGrid({ kind }: { kind: string | null | undefined }) {
                   <Icon aria-hidden className={single ? "h-9 w-9" : "h-6 w-6"} />
                 </span>
                 <span
-                  className={`block break-words font-bold leading-tight text-primary ${single ? "text-2xl" : "text-[0.8rem] sm:text-base"}`}
+                  className={`block break-words font-bold leading-tight text-primary ${single ? "text-2xl" : "text-base sm:text-lg"}`}
                 >
-                  {t(a.title)}
+                  {t(areaBenefit(a))}
                 </span>
               </Link>
             </li>
@@ -94,3 +99,4 @@ export function ReachGrid({ kind }: { kind: string | null | undefined }) {
     </nav>
   );
 }
+

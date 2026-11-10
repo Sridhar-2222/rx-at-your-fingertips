@@ -8,6 +8,7 @@ import { REACH_ICONS } from "@/components/reach-grid";
 import { useReachKinds } from "@/hooks/use-reach-kinds";
 import { useLang } from "@/lib/i18n";
 import { reachArea, reachUi } from "@/lib/reach-home";
+import { areaBenefit, itemBenefit, itemSearch } from "@/lib/benefit-navigation";
 import { canOpenReach } from "@/lib/reach-access";
 
 export const Route = createFileRoute("/_authenticated/reach/$area")({
@@ -72,17 +73,18 @@ function ReachPage() {
           <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
             <Icon aria-hidden className="h-8 w-8" />
           </span>
-          <h1 className="min-w-0 text-3xl font-bold leading-tight text-primary">{t(area.title)}</h1>
+          <h1 className="min-w-0 text-3xl font-bold leading-tight text-primary">{t(areaBenefit(area))}</h1>
         </header>
-        <ul className="grid gap-3 sm:grid-cols-2">
+        <ul className="grid gap-3">
           {ready.map((item) => (
             <li key={item.title.en}>
               <Link
                 to={item.to!}
-                className="flex min-h-16 items-center gap-3 rounded-2xl border-2 border-primary/30 bg-background px-4 py-3 hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                search={itemSearch(area, item)}
+                className="flex min-h-20 items-center gap-3 rounded-2xl border border-primary/20 bg-background px-4 py-3 hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <span className="min-w-0 flex-1 text-xl font-bold leading-snug text-primary">
-                  {t(item.title)}
+                  {t(itemBenefit(item))}
                 </span>
                 <ChevronRight aria-hidden className="h-6 w-6 shrink-0 text-primary" />
               </Link>
