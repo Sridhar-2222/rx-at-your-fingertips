@@ -14,6 +14,8 @@ import { telHref } from "@/lib/modules";
 import { c2, defaultProfileKind, doctorEmptyState, filterProfiles, showsProfileEditor, profileErrText, validateProfile, type ProfileErr, type ProfileForm } from "@/lib/core2";
 
 export const Route = createFileRoute("/doctors")({
+  validateSearch: (s: Record<string, unknown>): { edit?: "doctor" | "hospital" } =>
+    s.edit === "doctor" || s.edit === "hospital" ? { edit: s.edit } : {},
   head: () => ({
     meta: [
       { title: "Doctors & hospital profiles — Rx Fingertip" },
@@ -36,15 +38,29 @@ const COLS = "id, owner_id, kind, name, specialty, town, district, phone, timing
 function DoctorsPage() {
   const { t } = useLang();
   const { session } = useSession();
+  const { edit } = Route.useSearch();
   const [q, setQ] = useState(""); const [district, setDistrict] = useState(""); const [kind, setKind] = useState("");
   const rows = useQuery({
     queryKey: ["care-profiles"],
+    enabled: !edit,
     queryFn: async () => { const { data, error } = await supabase.from("care_profiles").select(PUBLIC_COLS).eq("published", true).order("name").limit(1000); if (error) throw error; return data as Prof[]; },
   });
   const all = rows.data ?? [];
   const districts = useMemo(() => [...new Set(all.map((r) => r.district))].sort(), [all]);
   const hits = filterProfiles(all, q, district).filter((r) => !kind || r.kind === kind);
   const ver = useProfileVerifications(all.map((r) => r.id));
+  if (edit) return (
+    <SiteShell>
+      <div className="mx-auto max-w-2xl space-y-4 px-4 py-6">
+        <BackHome />
+        <h1 className="text-3xl font-bold text-primary">{t(edit === "hospital"
+          ? { en: "Let patients find my hospital", te: "మా ఆసుపత్రి వివరాలు చూపించండి" }
+          : { en: "Let patients find me", te: "పేషెంట్లకు నా వివరాలు చూపించండి" })}</h1>
+        {session ? <MyProfile key={session.user.id + edit} userId={session.user.id} fixedKind={edit} /> :
+          <Link to="/auth" search={{ next: "/doctors" }} className="inline-flex min-h-12 items-center rounded-xl border-2 border-primary px-4 font-bold text-primary">{t(c2.manage)}</Link>}
+      </div>
+    </SiteShell>
+  );
   return (
     <SiteShell>
       <div className="mx-auto max-w-3xl space-y-4 px-4 py-6">
@@ -109,20 +125,24 @@ function Card({ r, verifiedAt }: { r: Prof; verifiedAt: string | null }) {
 
 const blank: ProfileForm = { kind: "doctor", name: "", specialty: "", town: "", district: "", phone: "", timings: "", about: "", emergency: false, insurance_desk: "", lab_pickup: "" };
 
-function MyProfile({ userId }: { userId: string }) {
+function MyProfile({ userId, fixedKind }: { userId: string; fixedKind?: "doctor" | "hospital" }) {
+  const { t } = useLang();
   const mine = useQuery({ queryKey: ["care-mine", userId], queryFn: async () => { const { data, error } = await supabase.from("care_profiles").select(COLS).eq("owner_id", userId); if (error) throw error; return data as Prof[]; } });
   const acct = useQuery({ queryKey: ["account-type", userId], queryFn: async () => { const { data, error } = await supabase.from("profiles").select("account_type").eq("user_id", userId).maybeSingle(); if (error) throw error; return (data?.account_type ?? null) as string | null; } });
-  if (mine.isLoading || acct.isLoading) return null;
-  if (!showsProfileEditor(acct.data, mine.data?.length ?? 0)) return null;
-  return <ProfileEditor userId={userId} mine={mine.data ?? []} startKind={defaultProfileKind(acct.data)} />;
+  if (mine.isLoading || acct.isLoading) return <Loading />;
+  if (mine.error || acct.error) return <LoadFailed onRetry={() => { void mine.refetch(); void acct.refetch(); }} />;
+  if (!showsProfileEditor(acct.data, mine.data?.length ?? 0)) return fixedKind
+    ? <p role="status">{t({ en: "A doctor or hospital account is needed to manage a public profile.", te: "పబ్లిక్ వివరాలను మార్చడానికి డాక్టర్ లేదా ఆసుపత్రి ఖాతా అవసరం." })}</p> : null;
+  return <ProfileEditor userId={userId} mine={mine.data ?? []} startKind={fixedKind ?? defaultProfileKind(acct.data)} fixedKind={fixedKind} />;
 }
 
-function ProfileEditor({ userId, mine, startKind }: { userId: string; mine: Prof[]; startKind: "doctor" | "hospital" }) {
+function ProfileEditor({ userId, mine, startKind, fixedKind }: { userId: string; mine: Prof[]; startKind: "doctor" | "hospital"; fixedKind?: "doctor" | "hospital" }) {
   const { t } = useLang();
   const qc = useQueryClient();
   const [kind, setKind] = useState<"doctor" | "hospital">(startKind);
   const existing = mine.find((p) => p.kind === kind);
   const [f, setF] = useState<ProfileForm>(blank); const [pub, setPub] = useState(false);
+  const [preview, setPreview] = useState(false);
   const [err, setErr] = useState<ProfileErr | "server" | null>(null); const [ok, setOk] = useState(false);
   useEffect(() => {
     const e = existing;
@@ -133,10 +153,11 @@ function ProfileEditor({ userId, mine, startKind }: { userId: string; mine: Prof
     mutationFn: async () => {
       const n = (s: string) => s.trim() || null;
       const row = { name: f.name.trim(), specialty: n(f.specialty), town: f.town.trim(), district: f.district.trim(), phone: n(f.phone), timings: n(f.timings), about: n(f.about), emergency: f.emergency, insurance_desk: n(f.insurance_desk), lab_pickup: n(f.lab_pickup), published: pub };
-      const r = existing ? await supabase.from("care_profiles").update(row).eq("id", existing.id) : await supabase.from("care_profiles").insert({ ...row, kind, owner_id: userId });
+      const r = existing ? await supabase.from("care_profiles").update(row).eq("id", existing.id).select(COLS).single() : await supabase.from("care_profiles").insert({ ...row, kind, owner_id: userId }).select(COLS).single();
       if (r.error) throw r.error;
+      if (!r.data) throw new Error("Profile was not saved");
     },
-    onSuccess: () => { setOk(true); qc.invalidateQueries({ queryKey: ["care-mine"] }); qc.invalidateQueries({ queryKey: ["care-profiles"] }); },
+    onSuccess: () => { setOk(true); setPreview(true); qc.invalidateQueries({ queryKey: ["care-mine"] }); qc.invalidateQueries({ queryKey: ["care-profiles"] }); },
     onError: () => setErr("server"),
   });
   const submit = (e: FormEvent) => { e.preventDefault(); setOk(false); const v = validateProfile(f); setErr(v); if (!v) save.mutate(); };
@@ -146,27 +167,39 @@ function ProfileEditor({ userId, mine, startKind }: { userId: string; mine: Prof
         : <input className={input} value={String(f[k])} onChange={(e) => setF({ ...f, [k]: e.target.value })} />}
     </label>
   );
+  if (preview && ok) return (
+    <section className="space-y-3 rounded-2xl border-2 bg-card p-4">
+      <p role="status" className="font-bold text-primary">{t(c2.profileSaved)}</p>
+      <p>{t(pub ? { en: "Visible to patients", te: "పేషెంట్లకు కనిపిస్తుంది" } : { en: "Private draft — only you can see it", te: "ప్రైవేట్ ముసాయిదా — మీకు మాత్రమే కనిపిస్తుంది" })}</p>
+      <ul><Card r={{ ...f, id: existing?.id ?? "", published: pub, verification_status: "unverified", updated_at: "" }} verifiedAt={null} /></ul>
+      <button type="button" onClick={() => { setPreview(false); setOk(false); }} className="min-h-12 w-full rounded-xl border-2 border-primary px-4 font-bold text-primary">{t({ en: "Change details", te: "వివరాలు మార్చండి" })}</button>
+      <Link to="/doctors" search={{}} className="inline-flex min-h-12 items-center font-bold text-primary">{t({ en: "See public profiles", te: "పబ్లిక్ వివరాలు చూడండి" })}</Link>
+    </section>
+  );
   return (
-    <form onSubmit={submit} noValidate className="space-y-2 rounded-2xl border-2 bg-card p-4">
+    <form onSubmit={submit} noValidate className="rounded-2xl border-2 bg-card p-4">
+      <fieldset disabled={save.isPending} className="space-y-2">
       <h2 className="text-xl font-bold">{t(c2.myProfile)}</h2>
       <p className="text-sm">{t(c2.ownNote)}</p>
-      <div className="grid grid-cols-2 gap-2">
+      {!fixedKind && <div className="grid grid-cols-2 gap-2">
         {(["doctor", "hospital"] as const).map((k) => (
           <button key={k} type="button" aria-pressed={kind === k} onClick={() => setKind(k)} className={`min-h-12 rounded-lg border-2 border-primary font-bold ${kind === k ? "bg-primary text-primary-foreground" : "text-primary"}`}>{t(c2[k])}</button>
         ))}
-      </div>
-      {field("name", c2.name)}{field("specialty", c2.specialty)}
+      </div>}
+      {field("name", c2.name)}
+      {!fixedKind && field("specialty", c2.specialty)}
       <div className="grid grid-cols-2 gap-2"><div className="min-w-0">{field("town", c2.town)}</div><div className="min-w-0">{field("district", c2.district)}</div></div>
       {field("phone", c2.phone)}{field("timings", c2.timings)}
-      {kind === "hospital" && <>
+      {!fixedKind && kind === "hospital" && <>
         <label className="flex min-h-11 items-center gap-2"><input type="checkbox" className="h-5 w-5" checked={f.emergency} onChange={(e) => setF({ ...f, emergency: e.target.checked })} />{t(c2.emergency)}</label>
         {field("insurance_desk", c2.insurance)}{field("lab_pickup", c2.lab)}
       </>}
-      {field("about", c2.about, true)}
+      {!fixedKind && field("about", c2.about, true)}
       <label className="flex min-h-11 items-center gap-2"><input type="checkbox" className="h-5 w-5" checked={pub} onChange={(e) => setPub(e.target.checked)} />{t(c2.published)}</label>
       {err && <p role="alert" className="text-destructive">{err === "server" ? t(c2.profileSaveFailed) : t(profileErrText[err])}</p>}
       {ok && <p role="status" className="font-bold text-primary">✓ {t(c2.profileSaved)}</p>}
-      <button type="submit" disabled={save.isPending} className="min-h-12 w-full rounded-xl bg-accent font-bold text-accent-foreground disabled:opacity-60">{t(c2.saveProfile)}</button>
+      <button type="submit" disabled={save.isPending} className="min-h-12 w-full rounded-xl bg-accent font-bold text-accent-foreground disabled:opacity-60">{t(fixedKind ? { en: "Save and see my card", te: "సేవ్ చేసి నా కార్డు చూడండి" } : c2.saveProfile)}</button>
+      </fieldset>
     </form>
   );
 }
