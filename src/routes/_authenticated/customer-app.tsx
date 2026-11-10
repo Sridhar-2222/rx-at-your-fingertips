@@ -8,6 +8,8 @@ import { SiteShell } from "@/components/site-shell";
 import { Loading, LoadFailed } from "@/components/net-status";
 import { PhonePapers } from "@/components/phone-papers";
 import { CustomerOrders, OrderForm } from "@/components/biz-orders";
+import { CustomerKhata } from "@/components/khata-space";
+import { ku } from "@/lib/vault/khata-content";
 import { VaultButton } from "@/components/vault-button";
 import { orderUi } from "@/lib/biz-orders";
 import { AddToHome, useAppManifest } from "@/components/app-install";
@@ -94,6 +96,7 @@ function MyBusinesses() {
   const list = useQuery({ queryKey: ["biz-app", "joined"], queryFn: myJoinedBusinesses });
   const [ask, setAsk] = useState<string | null>(null);
   const [ordering, setOrdering] = useState<string | null>(null);
+  const [account, setAccount] = useState<string | null>(null);
   const leave = useMutation({ mutationFn: leaveBusiness, onSuccess: () => { setAsk(null); void qc.invalidateQueries({ queryKey: ["biz-app", "joined"] }); } });
   return (
     <section className="space-y-3">
@@ -115,6 +118,8 @@ function MyBusinesses() {
               {ordering === b.id ? <OrderForm biz={b} onDone={() => setOrdering(null)} /> : (
                 <button type="button" onClick={() => setOrdering(b.id)} className="min-h-12 w-full rounded-xl bg-primary font-bold text-primary-foreground">{t(orderUi.order)}</button>
               )}
+              <button type="button" aria-expanded={account === b.id} onClick={() => setAccount(account === b.id ? null : b.id)} className="min-h-12 w-full rounded-xl border-2 border-primary/30 font-bold">{t(ku.myAccount)}</button>
+              {account === b.id && <CustomerKhata business={b.id} />}
               {ask === b.id ? (
                 <div className="space-y-2 rounded-lg bg-secondary p-2">
                   <p className="text-sm">{t(u.leaveAsk)}</p>

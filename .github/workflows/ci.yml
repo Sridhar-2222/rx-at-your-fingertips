@@ -41,3 +41,8 @@ jobs:
         env:
           PGURL: postgres://postgres@localhost:5432/postgres
         run: bash scripts/local-db-test.sh
+      - name: Same tests with staged (not yet live) migrations included
+        env:
+          PGURL: postgres://postgres@localhost:5432/postgres
+          INCLUDE_PENDING: "1"
+        run: bash scripts/local-db-test.sh

@@ -39,7 +39,10 @@ export type VoiceDraft={kind:'bill'|'receipt'|'payment'|null;side:'sale'|'purcha
 export function parseKhataVoice(raw:string):VoiceDraft {
  const s=raw.normalize('NFC').trim();const out:VoiceDraft={kind:null,side:null,party:'',amount:null,account:'',items:[],terms:null,unknown:s};
  const item=/^(\d+(?:\.\d{1,3})?)\s*(kg|కిలోలు?|కేజీ|g|ltr|లీటర్లు?)\s+(.+?)\s+(?:at|రేటు)\s+(\d+(?:\.\d{1,2})?)(?:\s+(?:discount|డిస్కౌంట్)\s+(\d+(?:\.\d{1,2})?)\s*(percent|%|శాతం|rupees|రూపాయలు))?$/i.exec(s);
- if(item){const rate=toPaise(item[4]??'');if(rate!=null){out.items=[{description:item[3]??'',qty:Number(item[1]),unit:item[2],ratePaise:rate,gstRate:0,...(item[5]?/percent|%|శాతం/i.test(item[6]??'')?{discountPercent:Number(item[5])}:{discountPaise:toPaise(item[5])??undefined}:{})}];out.unknown='';}return out;}
+ if(item){const rate=toPaise(item[4]??'');if(rate!=null){const line:KhataLine={description:item[3]??'',qty:Number(item[1]),ratePaise:rate,gstRate:0};
+   if(item[2])line.unit=item[2];
+   if(item[5]){if(/percent|%|శాతం/i.test(item[6]??''))line.discountPercent=Number(item[5]);else{const d=toPaise(item[5]);if(d!=null)line.discountPaise=d;}}
+   out.items=[line];out.unknown='';}return out;}
  const sale=/^(.+?)\s+(credit sale|cash sale|క్రెడిట్ అమ్మకం|నగదు అమ్మకం)\s+(\d+(?:\.\d{1,2})?)$/i.exec(s);
  if(sale){out.kind='bill';out.side='sale';out.party=sale[1]??'';out.amount=toPaise(sale[3]??'');out.terms=/credit|క్రెడిట్/i.test(sale[2]??'')?'credit':'cash';out.unknown='';return out;}
  const receipt=/^(.+?)\s+దగ్గర\s+(\d+(?:\.\d{1,2})?)\s+వచ్చింది$/.exec(s)??/^received\s+(\d+(?:\.\d{1,2})?)\s+from\s+(.+?)$/i.exec(s);

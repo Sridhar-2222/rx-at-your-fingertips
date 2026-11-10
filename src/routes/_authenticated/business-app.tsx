@@ -10,6 +10,7 @@ import { SiteShell } from "@/components/site-shell";
 import { Loading, LoadFailed } from "@/components/net-status";
 import { PhonePapers } from "@/components/phone-papers";
 import { BusinessOrders } from "@/components/biz-orders";
+import { KhataSpace } from "@/components/khata-space";
 import { VaultButton } from "@/components/vault-button";
 import { AddToHome, useAppManifest } from "@/components/app-install";
 import { useSession } from "@/hooks/use-session";
@@ -23,7 +24,7 @@ export const Route = createFileRoute("/_authenticated/business-app")({
 });
 
 const input = "min-h-12 w-full min-w-0 rounded-lg border-2 border-input bg-background px-3";
-type View = "home" | "customers" | "orders" | "qr" | "papers" | "settings";
+type View = "home" | "customers" | "orders" | "bills" | "khata" | "suppliers" | "qr" | "papers" | "settings";
 
 function BusinessAppPage() {
   const { t } = useLang();
@@ -69,9 +70,9 @@ function BusinessHome({ biz, onAdd }: { biz: Business; onAdd: () => void }) {
   const tiles: { v: View | null; icon: typeof Users; label: { en: string; te: string } }[] = [
     { v: "customers", icon: Users, label: u.customers },
     { v: "orders", icon: ShoppingBag, label: u.orders },
-    { v: null, icon: Receipt, label: u.bills },
-    { v: null, icon: BookOpen, label: u.khata },
-    { v: null, icon: Truck, label: u.suppliers },
+    { v: "bills", icon: Receipt, label: u.bills },
+    { v: "khata", icon: BookOpen, label: u.khata },
+    { v: "suppliers", icon: Truck, label: u.suppliers },
     { v: "papers", icon: FolderOpen, label: u.papers },
     { v: "qr", icon: QrCode, label: u.qr },
     ...(manager ? [{ v: "settings" as View, icon: Settings, label: u.settings }] : []),
@@ -108,6 +109,7 @@ function BusinessHome({ biz, onAdd }: { biz: Business; onAdd: () => void }) {
           <button type="button" onClick={() => setView("home")} className="flex min-h-11 items-center gap-2 font-semibold"><ArrowLeft aria-hidden className="h-5 w-5" />{biz.name}</button>
           {view === "customers" && <Customers biz={biz} />}
           {view === "orders" && <BusinessOrders biz={biz} />}
+          {(view === "bills" || view === "khata" || view === "suppliers") && <KhataSpace key={view} biz={biz} section={view} />}
           {view === "qr" && <QrCard biz={biz} />}
           {view === "papers" && <BizPapers biz={biz} />}
           {view === "settings" && <ProfileForm biz={biz} onDone={() => setView("home")} />}
