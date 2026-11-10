@@ -2,9 +2,8 @@
 -- Reuses the existing journal, invoice, party and account engine. No public/storage changes.
 BEGIN;
 ALTER TABLE customer_vault.invoices ADD COLUMN bill_discount_paise bigint NOT NULL DEFAULT 0 CHECK(bill_discount_paise>=0);
-DROP INDEX customer_vault.invoices_sale_number;
-DROP INDEX customer_vault.invoices_purchase_number;
-CREATE UNIQUE INDEX invoices_party_number_live ON customer_vault.invoices(book_id,party_id,kind,upper(number)) WHERE status<>'cancelled';
+-- The existing number rules stay as they are: a posted SALE number is unique in the whole book (GST serial numbers),
+-- a posted PURCHASE number is unique per supplier (indexes invoices_sale_number / invoices_purchase_number).
 CREATE TABLE customer_vault.khata_events (
  id uuid PRIMARY KEY, business_id uuid NOT NULL REFERENCES customer_vault.businesses(id),
  book_id uuid NOT NULL REFERENCES customer_vault.books(id), kind text NOT NULL,
@@ -111,7 +110,7 @@ BEGIN
   END IF;
   IF p.gstin IS NOT NULL AND NOT customer_vault.gstin_valid(p.gstin) THEN out := array_append(out, 'bad_gstin'); END IF;
   IF EXISTS (SELECT 1 FROM customer_vault.invoices x WHERE x.book_id = i.book_id AND x.kind = i.kind AND x.status = 'posted' AND x.id <> i.id
-             AND upper(x.number) = upper(i.number) AND x.party_id = i.party_id) THEN
+             AND upper(x.number) = upper(i.number) AND (i.kind = 'sale' OR x.party_id = i.party_id)) THEN
     out := array_append(out, 'duplicate_number');
   END IF;
   RETURN (SELECT coalesce(array_agg(DISTINCT u ORDER BY u), '{}') FROM unnest(out) u);
@@ -223,7 +222,7 @@ BEGIN
  IF v.account_id IS NOT NULL THEN SELECT ledger_accounts.code INTO code FROM customer_vault.ledger_accounts WHERE id=v.account_id AND book_id=b; END IF;
  IF v.kind='bill' THEN
  IF party_kind IS NULL OR payload->>'kind' NOT IN ('sale','purchase') OR (payload->>'kind'='sale' AND party_kind<>'customer') OR (payload->>'kind'='purchase' AND party_kind<>'supplier') OR payload->>'terms' NOT IN ('cash','credit') THEN RAISE EXCEPTION 'wrong_party'; END IF;
- IF EXISTS(SELECT 1 FROM customer_vault.invoices x WHERE x.book_id=b AND x.party_id=v.party_id AND x.kind=payload->>'kind' AND upper(x.number)=upper(btrim(payload->>'number')) AND x.status<>'cancelled') THEN RAISE EXCEPTION 'duplicate_number'; END IF;
+ IF EXISTS(SELECT 1 FROM customer_vault.invoices x WHERE x.book_id=b AND (payload->>'kind'='sale' OR x.party_id=v.party_id) AND x.kind=payload->>'kind' AND upper(x.number)=upper(btrim(payload->>'number')) AND x.status<>'cancelled') THEN RAISE EXCEPTION 'duplicate_number'; END IF;
  calc:=customer_vault.khata_calculate(payload->'items',coalesce((payload->>'bill_discount')::bigint,0),coalesce((payload->>'round_off')::bigint,0));
  SELECT gstin IS NOT NULL INTO isgst FROM customer_vault.businesses WHERE id=v.business_id;
  IF NOT isgst AND (calc->>'tax')::bigint<>0 THEN RAISE EXCEPTION 'no_gstin'; END IF;

@@ -33,7 +33,7 @@ export const advanceLeft=(paid:number,allocations:number[])=>{const left=paid-al
 export const billStatus=(final:number,outstanding:number)=>outstanding===0?'paid':outstanding===final?'unpaid':'part-paid';
 export const dueGroup=(due:string,today:string)=>due<today?'overdue':due===today?'today':'coming';
 export function duplicateEntry(rows:{id:string;kind:string;party_id:string|null;account_id:string|null;entry_date:string;amount_paise:number;voided?:boolean}[],v:Omit<(typeof rows)[number],'id'>){return rows.find(r=>!r.voided&&r.kind===v.kind&&r.party_id===v.party_id&&r.account_id===v.account_id&&r.entry_date===v.entry_date&&r.amount_paise===v.amount_paise)??null;}
-export function isSetupMissing(error:unknown){const e=error as {code?:string;message?:string};return e?.code==='PGRST202'||e?.code==='42883'||/could not find.*khata_|function.*khata_.*does not exist/i.test(e?.message??'');}
+export function isSetupMissing(error:unknown){const e=error as {code?:string;message?:string};return e?.code==='PGRST202'||e?.code==='42883'||(e?.code==='42501'&&/khata_/i.test(e?.message??''))||/could not find.*khata_|function.*khata_.*does not exist/i.test(e?.message??'');}
 export type VoiceDraft={kind:'bill'|'receipt'|'payment'|null;side:'sale'|'purchase'|null;party:string;amount:number|null;account:string;items:KhataLine[];terms:'cash'|'credit'|null;unknown:string};
 /** Strict proposed fields only. No account or identity is inferred, and the person reviews everything. */
 export function parseKhataVoice(raw:string):VoiceDraft {
