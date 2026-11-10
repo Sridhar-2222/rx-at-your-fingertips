@@ -160,3 +160,14 @@ Assumptions and choices made during autonomous work, so the owner can review or 
 - Live data at the switch: 2 pilot shops with records (Shop 33: 3 stock rows, 19 captures; Mega Pharmacy: 2 and 8), each on one shared pilot account; ~10 pilot sign-ins in 14 days. Records stay with the shops.
 - Codes retired on the server (pilot-access answers 410). Phones already signed in keep their session, so each shop adds its people's emails as staff from a phone still signed in. If a shop loses every signed-in phone first, Claude can add its owner by SQL on request.
 - Owner setup (free): put {{ .Token }} in the Supabase "Magic Link" and "Confirm signup" email templates so emails carry the 6-digit code; consider a free custom SMTP (Supabase's built-in email sends only a few per hour).
+
+
+## 10 November 2026 — benefit-first Fingertip redesign
+
+Owner approved two tracks: remake the entire app's usability around outcomes ordinary WhatsApp users understand, then check and correct each feature individually. This supersedes the earlier one-word button requirement.
+
+Implemented in this pass: benefit labels across the five existing roles; larger two-column home buttons; direct links for single-action buttons; voice/search opened only on demand; consistent Back and Home controls; separate orders/new order/dues/returns/linked-shops/stock-sharing views; separate saved records/health readings/refill reminders views; check-before-send order summary. Original area/feature IDs and records remain intact.
+
+Verification: 830 library tests pass, TypeScript passes, production build checked. Browser/phone acceptance remains unverified: the preview browser could not connect to the executor's local service. No live business records or messages were created for testing.
+
+Next acceptance: review each benefit from sign-in through entry, confirmation, saved result, retrieval and Back. Check chemist purchase invoice and photo stock first, then distributor order/bill/dues, patient records/refill, doctor and hospital work. Do not label an integration working merely because its button exists.

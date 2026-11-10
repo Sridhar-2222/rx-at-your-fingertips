@@ -1,3 +1,5 @@
+import { HomeAction } from "@/components/home-action";
+import { benefitUi } from "@/lib/benefit-navigation";
 import { VaultButton } from "@/components/vault-button";
 import { createFileRoute } from "@tanstack/react-router";
 import { PasswordHint } from "@/components/password-hint";
@@ -54,10 +56,10 @@ function HealthPage() {
           <LoadFailed onRetry={() => kinds.refetch()} />
         ) : patient ? (
           <>
-            <SayIt kind="patient" />
+            <HomeAction title={benefitUi.ask} icon="voice"><SayIt kind="patient" /></HomeAction>
             <ReachGrid kind="patient" />
             <VaultButton />
-            <PatientSearch />
+            <HomeAction title={benefitUi.findCare}><PatientSearch /></HomeAction>
             <VideoPlayerBox />
             <PasswordHint />
           </>

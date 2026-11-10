@@ -1,4 +1,5 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { ORDER_TASKS, orderTask, benefitUi, type OrderTask } from "@/lib/benefit-navigation";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 import { downloadOrder } from "@/lib/trade-export";
@@ -17,6 +18,7 @@ import {
 import { classifyStockFreshness, formatStockTimestamp, visibleReportedQuantity, type StockFreshness } from "@/lib/stock-freshness";
 
 export const Route = createFileRoute("/_authenticated/orders")({
+  validateSearch: (s: Record<string, unknown>): { task?: OrderTask } => ({ task: orderTask(s["task"]) }),
   head: () => ({
     meta: [
       { title: "Orders — Rx Fingertip" },
@@ -83,6 +85,7 @@ function errMsg(t: (x: { en: string; te: string }) => string, e: unknown, fallba
 
 function OrdersPage() {
   const { t } = useLang();
+  const requestedTask = Route.useSearch().task;
   const shops = useQuery({
     queryKey: ["my-shops-kind"],
     queryFn: async () => {
@@ -96,11 +99,12 @@ function OrdersPage() {
   if (shops.error) return <SiteShell><LoadFailed className="p-8" message={orUi.loadFailed} onRetry={() => shops.refetch()} /></SiteShell>;
   const list = shops.data!.filter((s) => s.businesses?.kind === "chemist" || s.businesses?.kind === "distributor");
   const cur = list.find((s) => s.business_id === picked) ?? list[0];
+  const task = orderTask(requestedTask, cur?.businesses?.kind);
   return (
     <SiteShell>
       <div className="mx-auto max-w-2xl space-y-5 px-4 py-6">
         <BackHome />
-        <h1 className="text-3xl font-bold text-primary">{t(orUi.title)}</h1>
+        <h1 className="text-3xl font-bold text-primary">{t(ORDER_TASKS[task])}</h1>
         {!cur ? (
           <NotMember message={shops.data!.length ? orUi.wrongKind : orUi.noShop} />
         ) : (
@@ -112,10 +116,18 @@ function OrdersPage() {
             ) : (
               <p className="text-lg font-semibold">{cur.businesses?.legal_name}</p>
             )}
+            <nav aria-label={t(benefitUi.choose)} className="grid grid-cols-2 gap-2">
+              {(Object.keys(ORDER_TASKS) as OrderTask[]).filter((value) => cur.businesses?.kind === "chemist" ? value !== "stock" : value !== "new").map((value) => (
+                <Link key={value} to="/orders" search={{ task: value }} aria-current={task === value ? "page" : undefined}
+                  className={`flex min-h-14 items-center justify-center rounded-xl border px-3 py-2 text-center font-semibold focus-visible:ring-2 focus-visible:ring-ring ${task === value ? "bg-primary text-primary-foreground" : "bg-card text-primary"}`}>
+                  {t(ORDER_TASKS[value])}
+                </Link>
+              ))}
+            </nav>
             {cur.businesses?.kind === "chemist"
-              ? <ChemistView key={cur.business_id} shop={cur} />
-              : <DistributorView key={cur.business_id} shop={cur} />}
-            <p className="rounded-lg bg-muted p-3 text-sm text-muted-foreground">{t(orUi.billLater)}</p>
+              ? <ChemistView key={cur.business_id} shop={cur} task={task} />
+              : <DistributorView key={cur.business_id} shop={cur} task={task} />}
+
           </>
         )}
       </div>
@@ -205,7 +217,7 @@ function CancelOrderButton({ order, biz }: { order: string; biz: string }) {
   );
 }
 
-function ChemistView({ shop }: { shop: Shop }) {
+function ChemistView({ shop, task }: { shop: Shop; task: OrderTask }) {
   const { t } = useLang();
   const qc = useQueryClient();
   const biz = shop.business_id;
@@ -228,8 +240,13 @@ function ChemistView({ shop }: { shop: Shop }) {
 
   return (
     <div className="space-y-5">
-      <NewOrder biz={biz} active={active} />
-      <section className={card} aria-labelledby="sent-h">
+      {links.isLoading && <Loading />}
+      {links.error && <LoadFailed onRetry={() => links.refetch()} />}
+      {task === "new" && !links.isLoading && !links.error && <>
+        <NewOrder biz={biz} active={active} />
+        {active.length === 0 && <Link to="/orders" search={{ task: "partners" }} className={btn + " flex items-center justify-center"}>{t(ORDER_TASKS.partners)}</Link>}
+      </>}
+      {task === "orders" && <section className={card} aria-labelledby="sent-h">
         <h2 id="sent-h" className="text-xl font-bold text-primary">{t(orUi.sentOrders)}</h2>
         {orders.isLoading && <Loading />}
         {orders.error && <LoadFailed message={orUi.loadFailed} onRetry={() => orders.refetch()} />}
@@ -258,10 +275,11 @@ function ChemistView({ shop }: { shop: Shop }) {
             </li>
           ))}
         </ul>
-      </section>
-      <LedgerSection biz={biz} side="chemist" partners={active} />
-      <ReturnsSection biz={biz} side="chemist" partners={active} />
-      <section className={card} aria-labelledby="dist-h">
+      </section>}
+      {task === "orders" && <Link to="/orders" search={{ task: "new" }} className={btn + " flex items-center justify-center"}>{t(ORDER_TASKS.new)}</Link>}
+      {task === "dues" && <LedgerSection biz={biz} side="chemist" partners={active} />}
+      {task === "returns" && <ReturnsSection biz={biz} side="chemist" partners={active} />}
+      {task === "partners" && <section className={card} aria-labelledby="dist-h">
         <h2 id="dist-h" className="text-xl font-bold text-primary">{t(orUi.distributors)}</h2>
         {links.data?.length === 0 && <p>{t(orUi.noLinks)}</p>}
         <ul className="space-y-2">
@@ -279,7 +297,7 @@ function ChemistView({ shop }: { shop: Shop }) {
             {linkMsg && <p role="status" className="font-semibold">{linkMsg}</p>}
           </form>
         )}
-      </section>
+      </section>}
     </div>
   );
 }
@@ -294,6 +312,7 @@ function NewOrder({ biz, active }: { biz: string; active: LinkRow[] }) {
   const [errs, setErrs] = useState<Record<number, LineErr>>({});
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [reqId, setReqId] = useState(() => crypto.randomUUID());
+  const [reviewed, setReviewed] = useState(false);
   const distId = dist || active[0]?.partner_id || "";
   const stockSearch = activeLine === null ? "" : (lines[activeLine]?.product_name ?? "").trim();
   const stock = useQuery({
@@ -314,6 +333,7 @@ function NewOrder({ biz, active }: { biz: string; active: LinkRow[] }) {
       if (error) throw error;
     },
     onSuccess: () => {
+      setReviewed(false);
       setMsg({ ok: true, text: t(orUi.sent) });
       setLines([{ product_name: "", qty: "" }]); setActiveLine(null); setNote(""); setReqId(crypto.randomUUID());
       qc.invalidateQueries({ queryKey: ["orders", biz] });
@@ -324,7 +344,9 @@ function NewOrder({ biz, active }: { biz: string; active: LinkRow[] }) {
     e.preventDefault(); setMsg(null);
     const v = validateLines(lines);
     if (!v.ok) { setErrs(v.errors); if (v.empty && !Object.keys(v.errors).length) setMsg({ ok: false, text: t(orUi.needItem) }); return; }
-    setErrs({}); m.mutate(v.items);
+    setErrs({});
+    if (!reviewed) { setReviewed(true); return; }
+    m.mutate(v.items);
   };
   const set = (i: number, k: "product_name" | "qty", val: string) => setLines((ls) => ls.map((l, j) =>
     j === i ? k === "product_name" ? { ...l, product_name: val, inventory_id: undefined } : { ...l, qty: val } : l));
@@ -340,6 +362,7 @@ function NewOrder({ biz, active }: { biz: string; active: LinkRow[] }) {
         <p role="status" className="rounded-lg border-2 border-accent bg-accent/15 p-3">{t(orUi.needLink)}</p>
       ) : (
         <form onSubmit={submit} className="space-y-3" noValidate>
+          <div hidden={reviewed} className="space-y-3">
           <label className="block space-y-1">
             <span className="font-semibold">{t(orUi.pickDist)}</span>
             <select value={distId} onChange={(e) => { setDist(e.target.value); setActiveLine(null); setLines((ls) => ls.map((l) => ({ ...l, inventory_id: undefined }))); }} className={input}>
@@ -392,7 +415,15 @@ function NewOrder({ biz, active }: { biz: string; active: LinkRow[] }) {
             <span className="font-semibold">{t(orUi.note)}</span>
             <textarea value={note} maxLength={500} onChange={(e) => setNote(e.target.value)} className={`${input} py-2`} rows={2} />
           </label>
-          <button className={`${btn} w-full`} disabled={m.isPending}>{m.isPending ? t(orUi.sending) : t(orUi.submit)}</button>
+          </div>
+          {reviewed && <section aria-label={t(benefitUi.review)} className="space-y-3 rounded-xl bg-secondary p-4">
+            <h3 className="text-lg font-bold">{t(benefitUi.review)}</h3>
+            <p className="font-semibold">{active.find((d) => d.partner_id === distId)?.partner_name}</p>
+            <ul className="divide-y">{lines.filter((line) => line.product_name.trim()).map((line, i) => <li key={i} className="flex justify-between gap-3 py-2"><span>{line.product_name}</span><strong>{line.qty}</strong></li>)}</ul>
+            {note.trim() && <p>{note}</p>}
+            <button type="button" disabled={m.isPending} className="min-h-12 rounded-xl border px-4 font-semibold" onClick={() => setReviewed(false)}>{t(benefitUi.edit)}</button>
+          </section>}
+          <button className={`${btn} w-full`} disabled={m.isPending}>{m.isPending ? t(orUi.sending) : t(reviewed ? benefitUi.send : benefitUi.review)}</button>
           {msg && <p role={msg.ok ? "status" : "alert"} className={`font-semibold ${msg.ok ? "text-primary" : "text-destructive"}`}>{msg.text}</p>}
         </form>
       )}
@@ -400,7 +431,7 @@ function NewOrder({ biz, active }: { biz: string; active: LinkRow[] }) {
   );
 }
 
-function DistributorView({ shop }: { shop: Shop }) {
+function DistributorView({ shop, task }: { shop: Shop; task: OrderTask }) {
   const { t } = useLang();
   const qc = useQueryClient();
   const biz = shop.business_id;
@@ -422,7 +453,7 @@ function DistributorView({ shop }: { shop: Shop }) {
   const respondErr = respond.error ? errMsg(t, respond.error, orUi.sendFailed) : null;
   return (
     <div className="space-y-5">
-      <section className={card} aria-labelledby="inbox-h">
+      {task === "orders" && <section className={card} aria-labelledby="inbox-h">
         <h2 id="inbox-h" className="text-xl font-bold text-primary">{t(orUi.inbox)}</h2>
         {orders.isLoading && <Loading />}
         {orders.error && <LoadFailed message={orUi.loadFailed} onRetry={() => orders.refetch()} />}
@@ -430,11 +461,13 @@ function DistributorView({ shop }: { shop: Shop }) {
         <ul className="space-y-3">
           {orders.data?.map((o) => <IncomingOrder key={o.id} o={o} from={names[o.chemist_id] ?? "—"} biz={biz} />)}
         </ul>
-      </section>
-      <LedgerSection biz={biz} side="distributor" partners={(links.data ?? []).filter((l) => l.status === "active")} />
-      <ReturnsSection biz={biz} side="distributor" partners={(links.data ?? []).filter((l) => l.status === "active")} />
-      <InvitePanel biz={biz} isAdmin={isAdmin} bizName={shop.businesses?.legal_name ?? ""} />
-      <section className={card} aria-labelledby="chem-h">
+      </section>}
+      {links.isLoading && <Loading />}
+      {links.error && <LoadFailed onRetry={() => links.refetch()} />}
+      {task === "dues" && <LedgerSection biz={biz} side="distributor" partners={(links.data ?? []).filter((l) => l.status === "active")} />}
+      {task === "returns" && <ReturnsSection biz={biz} side="distributor" partners={(links.data ?? []).filter((l) => l.status === "active")} />}
+      {task === "partners" && <InvitePanel biz={biz} isAdmin={isAdmin} bizName={shop.businesses?.legal_name ?? ""} />}
+      {task === "partners" && <section className={card} aria-labelledby="chem-h">
         <h2 id="chem-h" className="text-xl font-bold text-primary">{t(orUi.chemists)}</h2>
         <div className="rounded-lg bg-muted p-3">
           <p className="text-sm">{t(orUi.myCode)}</p>
@@ -459,10 +492,12 @@ function DistributorView({ shop }: { shop: Shop }) {
           ))}
         </ul>
         {respondErr && <p role="alert" className="font-semibold text-destructive">{respondErr}</p>}
-      </section>
-      <DistributorSnapshot biz={biz} />
-      <StockSharingPanel biz={biz} isAdmin={isAdmin} />
-      <AuditTimeline biz={biz} isAdmin={isAdmin} />
+      </section>}
+      {task === "stock" && <>
+        <DistributorSnapshot biz={biz} />
+        <StockSharingPanel biz={biz} isAdmin={isAdmin} />
+        <AuditTimeline biz={biz} isAdmin={isAdmin} />
+      </>}
     </div>
   );
 }
