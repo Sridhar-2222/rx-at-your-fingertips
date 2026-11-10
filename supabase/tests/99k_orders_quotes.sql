@@ -1,4 +1,4 @@
--- Orders & Quotes (20261109170000). Synthetic data only.
+-- Orders & Quotes (20261109161348). Synthetic data only.
 -- O = owner of business A, S = staff of A, C = customer joined to A, D = customer who left A, Z = stranger, X = owner of B.
 reset role;
 insert into auth.users(id, email) values

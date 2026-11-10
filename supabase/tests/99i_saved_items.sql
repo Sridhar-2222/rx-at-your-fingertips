@@ -1,4 +1,4 @@
--- Save to Vault (20261109150000). Synthetic data only. A = owner, B = someone else, S = a business A joined.
+-- Save to Vault (20261109144006). Synthetic data only. A = owner, B = someone else, S = a business A joined.
 reset role;
 insert into auth.users(id, email) values
   ('00000000-0000-0000-0000-0000000c5001', 'sv-a@example.test'),

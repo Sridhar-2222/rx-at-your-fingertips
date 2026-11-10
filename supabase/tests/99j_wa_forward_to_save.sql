@@ -1,4 +1,4 @@
--- WhatsApp forward-to-save (20261109160000). Synthetic data only. A = linked person, B = someone else (linked too).
+-- WhatsApp forward-to-save (20261109153359). Synthetic data only. A = linked person, B = someone else (linked too).
 reset role;
 insert into auth.users(id, email) values
   ('00000000-0000-0000-0000-0000000f5001', 'fs-a@example.test'),
