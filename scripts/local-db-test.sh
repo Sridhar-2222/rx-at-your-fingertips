@@ -17,6 +17,9 @@ T="${PGURL%/*}/$DB"
 run() { psql "$T" -qAt -v ON_ERROR_STOP=1 -f "$1" >/dev/null || { echo "FAILED applying $1" >&2; exit 1; }; }
 run "$root/supabase/tests/00_local_stubs.sql"
 for f in "$root"/supabase/migrations/*.sql; do run "$f"; done
+if [ "${INCLUDE_PENDING:-0}" = "1" ]; then
+  for f in "$root"/supabase/pending/*.sql; do [ ! -e "$f" ] || run "$f"; done
+fi
 echo "Applied $(ls "$root"/supabase/migrations/*.sql | wc -l) migrations"
 audit="$(psql "$T" -qAt -v ON_ERROR_STOP=1 -f "$root/supabase/tests/security-audit.sql")"
 [ -n "$audit" ] || { echo "FAIL metadata security audit returned no rules" >&2; exit 1; }
