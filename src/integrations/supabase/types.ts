@@ -507,6 +507,61 @@ export type Database = {
           },
         ]
       }
+      claude_read_limits: {
+        Row: {
+          business_id: string
+          monthly_limit: number
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          business_id: string
+          monthly_limit: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          business_id?: string
+          monthly_limit?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "claude_read_limits_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: true
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      claude_read_usage: {
+        Row: {
+          business_id: string
+          month: string
+          reads: number
+        }
+        Insert: {
+          business_id: string
+          month: string
+          reads?: number
+        }
+        Update: {
+          business_id?: string
+          month?: string
+          reads?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "claude_read_usage_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       customer_reminder_sends: {
         Row: {
           business_id: string
@@ -548,6 +603,42 @@ export type Database = {
             columns: ["customer_id"]
             isOneToOne: false
             referencedRelation: "shop_customers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      department_staff: {
+        Row: {
+          business_id: string
+          created_at: string
+          department_id: string
+          user_id: string
+        }
+        Insert: {
+          business_id: string
+          created_at?: string
+          department_id: string
+          user_id: string
+        }
+        Update: {
+          business_id?: string
+          created_at?: string
+          department_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "department_staff_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "department_staff_department_id_fkey"
+            columns: ["department_id"]
+            isOneToOne: false
+            referencedRelation: "hospital_departments"
             referencedColumns: ["id"]
           },
         ]
@@ -864,6 +955,201 @@ export type Database = {
           uploaded_by?: string
         }
         Relationships: []
+      }
+      hospital_departments: {
+        Row: {
+          active: boolean
+          business_id: string
+          created_at: string
+          id: string
+          kind: string
+          name: string
+          phone: string | null
+        }
+        Insert: {
+          active?: boolean
+          business_id: string
+          created_at?: string
+          id?: string
+          kind: string
+          name: string
+          phone?: string | null
+        }
+        Update: {
+          active?: boolean
+          business_id?: string
+          created_at?: string
+          id?: string
+          kind?: string
+          name?: string
+          phone?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hospital_departments_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      hospital_orders: {
+        Row: {
+          business_id: string
+          created_at: string
+          created_by: string
+          done_at: string | null
+          done_by: string | null
+          id: string
+          item: string
+          kind: string
+          qty: number | null
+          result_note: string | null
+          result_path: string | null
+          status: string
+          visit_id: string
+        }
+        Insert: {
+          business_id: string
+          created_at?: string
+          created_by?: string
+          done_at?: string | null
+          done_by?: string | null
+          id?: string
+          item: string
+          kind: string
+          qty?: number | null
+          result_note?: string | null
+          result_path?: string | null
+          status?: string
+          visit_id: string
+        }
+        Update: {
+          business_id?: string
+          created_at?: string
+          created_by?: string
+          done_at?: string | null
+          done_by?: string | null
+          id?: string
+          item?: string
+          kind?: string
+          qty?: number | null
+          result_note?: string | null
+          result_path?: string | null
+          status?: string
+          visit_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hospital_orders_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hospital_orders_visit_id_fkey"
+            columns: ["visit_id"]
+            isOneToOne: false
+            referencedRelation: "hospital_visits"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      hospital_visits: {
+        Row: {
+          admitted_at: string | null
+          advice: string | null
+          bed: string | null
+          business_id: string
+          complaints: string | null
+          created_at: string
+          created_by: string
+          department_id: string
+          diagnosis: string | null
+          discharge_summary: string | null
+          discharged_at: string | null
+          doctor_id: string | null
+          follow_up: string | null
+          id: string
+          ip_notes: Json
+          medicines: Json
+          patient_id: string
+          status: string
+          token: number
+          updated_at: string
+          visit_date: string
+        }
+        Insert: {
+          admitted_at?: string | null
+          advice?: string | null
+          bed?: string | null
+          business_id: string
+          complaints?: string | null
+          created_at?: string
+          created_by?: string
+          department_id: string
+          diagnosis?: string | null
+          discharge_summary?: string | null
+          discharged_at?: string | null
+          doctor_id?: string | null
+          follow_up?: string | null
+          id?: string
+          ip_notes?: Json
+          medicines?: Json
+          patient_id: string
+          status?: string
+          token?: number
+          updated_at?: string
+          visit_date?: string
+        }
+        Update: {
+          admitted_at?: string | null
+          advice?: string | null
+          bed?: string | null
+          business_id?: string
+          complaints?: string | null
+          created_at?: string
+          created_by?: string
+          department_id?: string
+          diagnosis?: string | null
+          discharge_summary?: string | null
+          discharged_at?: string | null
+          doctor_id?: string | null
+          follow_up?: string | null
+          id?: string
+          ip_notes?: Json
+          medicines?: Json
+          patient_id?: string
+          status?: string
+          token?: number
+          updated_at?: string
+          visit_date?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hospital_visits_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hospital_visits_department_id_fkey"
+            columns: ["department_id"]
+            isOneToOne: false
+            referencedRelation: "hospital_departments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hospital_visits_patient_id_fkey"
+            columns: ["patient_id"]
+            isOneToOne: false
+            referencedRelation: "patient_register"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       master_products: {
         Row: {
@@ -1510,6 +1796,71 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      patient_register: {
+        Row: {
+          age: number | null
+          business_id: string
+          conditions: string[]
+          consent_at: string
+          consent_by: string
+          created_at: string
+          created_by: string
+          food: string | null
+          height_cm: number | null
+          id: string
+          name: string | null
+          note: string | null
+          phone: string | null
+          sex: string | null
+          updated_at: string
+          weight_kg: number | null
+        }
+        Insert: {
+          age?: number | null
+          business_id: string
+          conditions?: string[]
+          consent_at?: string
+          consent_by?: string
+          created_at?: string
+          created_by?: string
+          food?: string | null
+          height_cm?: number | null
+          id?: string
+          name?: string | null
+          note?: string | null
+          phone?: string | null
+          sex?: string | null
+          updated_at?: string
+          weight_kg?: number | null
+        }
+        Update: {
+          age?: number | null
+          business_id?: string
+          conditions?: string[]
+          consent_at?: string
+          consent_by?: string
+          created_at?: string
+          created_by?: string
+          food?: string | null
+          height_cm?: number | null
+          id?: string
+          name?: string | null
+          note?: string | null
+          phone?: string | null
+          sex?: string | null
+          updated_at?: string
+          weight_kg?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "patient_register_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       patient_shop_links: {
         Row: {
@@ -2550,6 +2901,50 @@ export type Database = {
           },
         ]
       }
+      team_commands: {
+        Row: {
+          answer_lang: string | null
+          business_id: string
+          created_at: string
+          created_by: string
+          id: string
+          instruction: string
+          name: string
+          needs_photos: boolean
+          updated_at: string
+        }
+        Insert: {
+          answer_lang?: string | null
+          business_id: string
+          created_at?: string
+          created_by?: string
+          id?: string
+          instruction: string
+          name: string
+          needs_photos?: boolean
+          updated_at?: string
+        }
+        Update: {
+          answer_lang?: string | null
+          business_id?: string
+          created_at?: string
+          created_by?: string
+          id?: string
+          instruction?: string
+          name?: string
+          needs_photos?: boolean
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "team_commands_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       telangana_healthcare_directory: {
         Row: {
           approved_insurance: string | null
@@ -3138,12 +3533,15 @@ export type Database = {
         Args: { p_business: string }
         Returns: boolean
       }
-      can_review_capture: { Args: { p_business: string }; Returns: boolean }
       can_publish_videos: { Args: never; Returns: boolean }
       can_read_shared_vault_object: {
         Args: { p_name: string }
         Returns: boolean
       }
+      can_review_capture: { Args: { p_business: string }; Returns: boolean }
+      can_review_capture_object: { Args: { p_path: string }; Returns: boolean }
+      can_see_visit: { Args: { p_visit: string }; Returns: boolean }
+      can_treat_visit: { Args: { p_visit: string }; Returns: boolean }
       cancel_order: { Args: { p_order: string }; Returns: string }
       cancel_preorder: { Args: { p_id: string }; Returns: undefined }
       care_feedback_summary: {
@@ -3154,10 +3552,13 @@ export type Database = {
           ratings: number
         }[]
       }
+      claim_claude_read: { Args: { p_draft: string }; Returns: boolean }
       claim_vital_delivery: {
         Args: { p_day: string; p_user: string }
         Returns: boolean
       }
+      claude_read_limit_of: { Args: { p_business: string }; Returns: number }
+      claude_read_month: { Args: never; Returns: string }
       close_care_inquiry: { Args: { p_id: string }; Returns: undefined }
       confirm_chemist_capture: {
         Args: { p_details: Json; p_id: string; p_verified: boolean }
@@ -3188,6 +3589,10 @@ export type Database = {
           phone: string
         }[]
       }
+      hospital_file_ok: {
+        Args: { p_name: string; p_write: boolean }
+        Returns: boolean
+      }
       import_distributor_stock: {
         Args: {
           p_distributor: string
@@ -3197,12 +3602,18 @@ export type Database = {
         }
         Returns: string
       }
+      in_department: { Args: { p_department: string }; Returns: boolean }
+      in_department_kind: {
+        Args: { p_business: string; p_kind: string }
+        Returns: boolean
+      }
       is_active_trade_link: {
         Args: { p_chemist: string; p_distributor: string }
         Returns: boolean
       }
       is_business_admin: { Args: { p_business: string }; Returns: boolean }
       is_business_member: { Args: { p_business: string }; Returns: boolean }
+      is_hospital_manager: { Args: { p_business: string }; Returns: boolean }
       is_platform_owner: { Args: never; Returns: boolean }
       join_shop: {
         Args: { p_code: string; p_consent: boolean }
@@ -3268,6 +3679,15 @@ export type Database = {
           town: string
           updated_at: string
           verified_at: string
+        }[]
+      }
+      list_claude_read_shares: {
+        Args: never
+        Returns: {
+          business_id: string
+          monthly_limit: number
+          shop_name: string
+          used: number
         }[]
       }
       list_distributor_stock_for_chemist: {
@@ -3404,6 +3824,13 @@ export type Database = {
         Returns: string
       }
       member_role: { Args: { p_business: string }; Returns: string }
+      my_claude_read_share: {
+        Args: { p_business: string }
+        Returns: {
+          monthly_limit: number
+          used: number
+        }[]
+      }
       new_join_code: { Args: never; Returns: string }
       open_shared_record: { Args: { p_share: string }; Returns: string }
       order_bill_totals: {
@@ -3521,16 +3948,6 @@ export type Database = {
         Args: { p_accept: boolean; p_link: string }
         Returns: string
       }
-      claim_claude_read: { Args: { p_draft: string }; Returns: boolean }
-      list_claude_read_shares: {
-        Args: never
-        Returns: { business_id: string; monthly_limit: number; shop_name: string; used: number }[]
-      }
-      my_claude_read_share: {
-        Args: { p_business: string }
-        Returns: { monthly_limit: number; used: number }[]
-      }
-      set_claude_read_limit: { Args: { p_business: string; p_limit: number }; Returns: number }
       review_chemist_capture: {
         Args: { p_approve: boolean; p_id: string; p_note?: string }
         Returns: string
@@ -3601,6 +4018,10 @@ export type Database = {
       set_care_profile_verified: {
         Args: { p_note: string; p_profile: string; p_verified: boolean }
         Returns: undefined
+      }
+      set_claude_read_limit: {
+        Args: { p_business: string; p_limit: number }
+        Returns: number
       }
       set_distributor_stock_visibility: {
         Args: { p_link: string; p_mode: string }
@@ -3683,6 +4104,14 @@ export type Database = {
           phone: string
           shop_name: string
         }[]
+      }
+      wa_save_items: {
+        Args: { p_items: Json; p_number: string }
+        Returns: Json
+      }
+      wa_set_saved_category: {
+        Args: { p_category: string; p_ids: string[]; p_number: string }
+        Returns: number
       }
       wa_submit_preorder: {
         Args: {

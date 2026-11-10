@@ -1,5 +1,11 @@
 # RxFingertip roadmap
 
+## Universal accounting steps 4–5 (10 Nov 2026, preview only)
+- [ ] Extend the existing Customer Vault engine for calculated bills, allocations/advances, returns, openings, named money accounts, corrections and audited reminders; prepare SQL offline only.
+- [ ] Build Bills, Khata / Payments and Suppliers workflows plus the active-linked customer's read-only statements, bilingual review/capture and exact balance drill-downs.
+- [ ] Run local SQL isolation/formula/acceptance tests and Bun tests; verify preview setup-missing state and synthetic flows; update both AGENTS files and release/rollback notes.
+- [ ] Live activation and real-device acceptance: waits for owner-applied SQL and owner review; no publication authorized.
+
 - [ ] Secure GEMINI_API_KEY request (3 Nov): reopen the owner's secure entry form; no application-code edits or publication for this request.
 - [ ] Approved optional Lovable AI business-message drafter: paused at owner's secret-only request; gateway enabled and SDK installed, no feature code implemented yet.
 
