@@ -4,7 +4,7 @@ import { areaBenefit, itemBenefit, itemSearch } from "./benefit-navigation";
 export type JobSlice = {
   id: string;
   title: { en: string; te: string };
-  to?: ReachPath | "/hospital-desk";
+  to?: ReachPath | "/hospital-desk" | undefined;
   search: { task?: import("./benefit-navigation").OrderTask | import("./benefit-navigation").HealthTask; edit?: "hospital" | "doctor"; tab?: "departments" | "op" | "lab" | "radiology" | "pharmacy" | "ip" | "followups" };
 };
 export type SliceGroup = { id: string; title: { en: string; te: string }; jobs: JobSlice[] };

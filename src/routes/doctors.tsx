@@ -15,7 +15,7 @@ import { c2, defaultProfileKind, doctorEmptyState, filterProfiles, showsProfileE
 
 export const Route = createFileRoute("/doctors")({
   validateSearch: (s: Record<string, unknown>): { edit?: "doctor" | "hospital" } =>
-    s.edit === "doctor" || s.edit === "hospital" ? { edit: s.edit } : {},
+    s["edit"] === "doctor" || s["edit"] === "hospital" ? { edit: s["edit"] } : {},
   head: () => ({
     meta: [
       { title: "Doctors & hospital profiles — Rx Fingertip" },
@@ -125,7 +125,7 @@ function Card({ r, verifiedAt }: { r: Prof; verifiedAt: string | null }) {
 
 const blank: ProfileForm = { kind: "doctor", name: "", specialty: "", town: "", district: "", phone: "", timings: "", about: "", emergency: false, insurance_desk: "", lab_pickup: "" };
 
-function MyProfile({ userId, fixedKind }: { userId: string; fixedKind?: "doctor" | "hospital" }) {
+function MyProfile({ userId, fixedKind }: { userId: string; fixedKind?: "doctor" | "hospital" | undefined }) {
   const { t } = useLang();
   const mine = useQuery({ queryKey: ["care-mine", userId], queryFn: async () => { const { data, error } = await supabase.from("care_profiles").select(COLS).eq("owner_id", userId); if (error) throw error; return data as Prof[]; } });
   const acct = useQuery({ queryKey: ["account-type", userId], queryFn: async () => { const { data, error } = await supabase.from("profiles").select("account_type").eq("user_id", userId).maybeSingle(); if (error) throw error; return (data?.account_type ?? null) as string | null; } });
@@ -136,7 +136,7 @@ function MyProfile({ userId, fixedKind }: { userId: string; fixedKind?: "doctor"
   return <ProfileEditor userId={userId} mine={mine.data ?? []} startKind={fixedKind ?? defaultProfileKind(acct.data)} fixedKind={fixedKind} />;
 }
 
-function ProfileEditor({ userId, mine, startKind, fixedKind }: { userId: string; mine: Prof[]; startKind: "doctor" | "hospital"; fixedKind?: "doctor" | "hospital" }) {
+function ProfileEditor({ userId, mine, startKind, fixedKind }: { userId: string; mine: Prof[]; startKind: "doctor" | "hospital"; fixedKind?: "doctor" | "hospital" | undefined }) {
   const { t } = useLang();
   const qc = useQueryClient();
   const [kind, setKind] = useState<"doctor" | "hospital">(startKind);
