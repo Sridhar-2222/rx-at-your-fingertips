@@ -44,7 +44,14 @@ const GUIDES: Record<string, T> = {
   "/learn": p("Choose a video and press Play. Use the player's sound and pause controls. You can also open a video from this phone.", "వీడియో ఎంచుకుని Play నొక్కండి. ప్లేయర్‌లో శబ్దం, ఆపే బటన్లు వాడండి. ఈ ఫోన్‌లోని వీడియో కూడా తెరవవచ్చు."),
 };
 
-export function pageGuide(path: string): T {
+export function pageGuide(path: string, search = ""): T {
+  const query = new URLSearchParams(search);
+  if (path === "/doctors" && (query.get("edit") === "hospital" || query.get("edit") === "doctor")) {
+    return p(
+      "Sign in if asked. Enter the name, town, district, phone and opening hours. Choose Show publicly only if patients should see these details. Check them, then tap Save and see my card. Review the saved card; use Change details to correct it.",
+      "అడిగితే లాగిన్ చేయండి. పేరు, ఊరు, జిల్లా, ఫోన్, పనిచేసే సమయాలు నమోదు చేయండి. పేషెంట్లకు కనిపించాలంటే మాత్రమే అందరికీ చూపించు ఎంచుకోండి. సరిచూసి సేవ్ చేసి నా కార్డు చూడండి నొక్కండి. సేవ్ అయిన కార్డు చూడండి. తప్పులుంటే వివరాలు మార్చండి నొక్కండి."
+    );
+  }
   if (path === "/" || /^\/(chemist|distributor|patient|doctor|hospital|pharmacy|my-health)$/.test(path) || path.startsWith("/reach/") || path.startsWith("/roles/")) return HOME;
   if (/^\/(photo-|purchase-invoice$|sales-bill$|shop-stock$|rx-reading$)/.test(path)) return PHOTO;
   return GUIDES[path] ?? DEFAULT;
