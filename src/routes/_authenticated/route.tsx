@@ -1,3 +1,4 @@
+import { privateTask } from "@/lib/benefit-navigation";
 import { createFileRoute, Outlet, redirect, useRouter, type ErrorComponentProps } from "@tanstack/react-router";
 import { SiteShell } from "@/components/site-shell";
 import { checkSavedSignIn } from "@/lib/session-check";
@@ -18,7 +19,8 @@ export const Route = createFileRoute("/_authenticated")({
     const d = await checkSavedSignIn();
     if (d === "allow") return;
     if (d === "offline") throw new SignInCheckOffline();
-    throw redirect({ to: "/auth", search: { next: location.pathname } });
+    const task = privateTask(location.pathname, (location.search as Record<string, unknown>)["task"]);
+    throw redirect({ to: "/auth", search: { next: location.pathname, ...(task ? { task } : {}) } });
   },
   errorComponent: GateError,
   component: () => <Outlet />,

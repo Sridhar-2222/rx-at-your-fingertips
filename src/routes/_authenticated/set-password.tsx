@@ -1,3 +1,4 @@
+import { privateTask } from "@/lib/benefit-navigation";
 import { useState, type FormEvent } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { KeyRound } from "lucide-react";
@@ -15,9 +16,10 @@ import {
 } from "@/lib/password-signin";
 
 export const Route = createFileRoute("/_authenticated/set-password")({
-  validateSearch: (s: Record<string, unknown>): { next?: string | undefined } => {
+  validateSearch: (s: Record<string, unknown>): { next?: string | undefined; task?: string } => {
     const n = safeNext(s["next"]);
-    return n ? { next: n } : {};
+    const task = privateTask(n, s["task"]);
+    return n ? { next: n, ...(task ? { task } : {}) } : {};
   },
   head: () => ({ meta: [{ title: "Set my password — Rx Fingertip" }] }),
   component: SetPasswordPage,
@@ -28,9 +30,9 @@ const input =
 
 function SetPasswordPage() {
   const { t } = useLang();
-  const { next } = Route.useSearch();
+  const { next, task } = Route.useSearch();
   const navigate = useNavigate();
-  const goOn = () => void navigate({ to: next ?? "/pharmacy", replace: true });
+  const goOn = () => void navigate({ to: next ?? "/pharmacy", search: task ? { task } : {}, replace: true });
   const [a, setA] = useState("");
   const [b, setB] = useState("");
   const [show, setShow] = useState(false);

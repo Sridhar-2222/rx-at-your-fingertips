@@ -171,3 +171,5 @@ Implemented in this pass: benefit labels across the five existing roles; larger 
 Verification: 830 library tests pass, TypeScript passes, production build checked. Browser/phone acceptance remains unverified: the preview browser could not connect to the executor's local service. No live business records or messages were created for testing.
 
 Next acceptance: review each benefit from sign-in through entry, confirmation, saved result, retrieval and Back. Check chemist purchase invoice and photo stock first, then distributor order/bill/dues, patient records/refill, doctor and hospital work. Do not label an integration working merely because its button exists.
+
+Live public-page check after publication: the new Telugu/English benefit buttons render. It exposed a sign-in handoff issue: task query choices were dropped by the private-page gate. Follow-up preserves only allowlisted order/records intents through sign-in, email links and the optional set-password step; arbitrary queries remain rejected. Auth itself is unchanged. Private save/financial workflows still require authenticated acceptance.

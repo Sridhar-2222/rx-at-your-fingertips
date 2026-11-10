@@ -152,3 +152,11 @@ export function itemSearch(area: ReachArea, item: ReachItem): { task?: OrderTask
   }
   return {};
 }
+
+/** Only these UI intents may survive sign-in. No arbitrary query strings or destinations. */
+export function privateTask(path: unknown, value: unknown): OrderTask | HealthTask | undefined {
+  if (typeof value !== "string") return undefined;
+  if (path === "/orders" && Object.hasOwn(ORDER_TASKS, value)) return value as OrderTask;
+  if (path === "/my-records" && ["records", "health", "reminders", "more"].includes(value)) return value as HealthTask;
+  return undefined;
+}

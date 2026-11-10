@@ -1,3 +1,4 @@
+import { privateTask } from "@/lib/benefit-navigation";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { afterEmailSignIn, PW_SET_KEY, pwProblem, pwUi, type PwProblem } from "@/lib/password-signin";
 import { useEffect, useRef, useState, type FormEvent } from "react";
@@ -14,9 +15,10 @@ import { invitedRole, parseInvitation } from "@/lib/pilot-sharing";
 // "For pilot, OTP only"). Replaces the guessable pilot codes (101/102/"open directly"), which the server no longer
 // accepts. Each person has their own account; shop records belong to the shop, and owners add staff by email.
 export const Route = createFileRoute("/auth")({
-  validateSearch: (s: Record<string, unknown>): { next?: string; role?: import("@/lib/pilot-sharing").ShareRole | undefined; ref?: string | undefined } => {
+  validateSearch: (s: Record<string, unknown>): { next?: string; task?: string; role?: import("@/lib/pilot-sharing").ShareRole | undefined; ref?: string | undefined } => {
     const n = safeNext(s["next"]);
-    return { ...(n ? { next: n } : {}), ...parseInvitation(s) };
+    const task = privateTask(n, s["task"]);
+    return { ...(n ? { next: n } : {}), ...(task ? { task } : {}), ...parseInvitation(s) };
   },
   head: () => ({
     meta: [
@@ -37,7 +39,7 @@ const problemText = { wrong: authUi.otpWrong, too_many: authUi.otpTooMany, bad_e
 function AuthPage() {
   const { t } = useLang();
   const navigate = useNavigate();
-  const { next, role: invited, ref: referral } = Route.useSearch();
+  const { next, task, role: invited, ref: referral } = Route.useSearch();
   const dest = next ?? "/pharmacy";
   const [checking, setChecking] = useState(true);
   const [offline, setOffline] = useState(false);
@@ -63,8 +65,8 @@ function AuthPage() {
     let set = false;
     try { set = localStorage.getItem(PW_SET_KEY) === "yes"; } catch { /* storage blocked */ }
     const g = afterEmailSignIn(dest, set);
-    if (g.next) void navigate({ to: "/set-password", search: { next: g.next }, replace: true });
-    else void navigate({ to: dest, replace: true });
+    if (g.next) void navigate({ to: "/set-password", search: { next: g.next, ...(task ? { task } : {}) }, replace: true });
+    else void navigate({ to: dest, search: task ? { task } : {}, replace: true });
   }
   function pickMode(m: "code" | "password") {
     setMode(m); setProblem(null); setPwErr(null);
@@ -80,7 +82,7 @@ function AuthPage() {
       const { data, error } = await supabase.auth.signInWithPassword({ email: email.trim().toLowerCase(), password });
       if (error || !data.session) { setPwErr(pwProblem(error as { code?: string; message?: string } | null)); return; }
       try { localStorage.setItem(PW_SET_KEY, "yes"); } catch { /* storage blocked */ }
-      navigate({ to: dest, replace: true });
+      navigate({ to: dest, search: task ? { task } : {}, replace: true });
     } catch { setPwErr("failed"); } finally { setBusy(false); }
   }
 
@@ -90,7 +92,7 @@ function AuthPage() {
     setChecking(true);
     setOffline(false);
     const d = await checkSavedSignIn();
-    if (d === "allow") return fromLink ? goAfterEmail() : navigate({ to: dest, replace: true });
+    if (d === "allow") return fromLink ? goAfterEmail() : navigate({ to: dest, search: task ? { task } : {}, replace: true });
     if (d === "offline") setOffline(true);
     setChecking(false);
   }
@@ -120,7 +122,7 @@ function AuthPage() {
         email: email.trim().toLowerCase(),
         options: {
           shouldCreateUser: true,
-          emailRedirectTo: `${window.location.origin}/auth${next ? `?next=${encodeURIComponent(next)}` : ""}`,
+          emailRedirectTo: `${window.location.origin}/auth${next ? `?${new URLSearchParams({ next, ...(task ? { task } : {}) }).toString()}` : ""}`,
           ...(name.trim() ? { data: { full_name: name.trim() } } : {}),
         },
       });

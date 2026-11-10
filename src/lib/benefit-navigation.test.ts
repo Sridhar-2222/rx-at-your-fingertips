@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { ALL_REACH_AREAS, reachArea } from "./reach-home";
-import { areaBenefit, itemBenefit, itemSearch, orderTask, healthTask } from "./benefit-navigation";
+import { areaBenefit, itemBenefit, itemSearch, orderTask, healthTask, privateTask } from "./benefit-navigation";
 import { exactAction } from "./say-it";
 
 test("every existing role menu has a short English and Telugu benefit without changing saved IDs", () => {
@@ -47,4 +47,13 @@ test("spoken old names and new benefit names both find the existing work screen"
   expect(exactAction("Find expiring medicines", "chemist")?.to).toBe("/stock-records");
   expect(exactAction("Collect my dues", "distributor")?.search).toEqual({ task: "dues" });
   expect(exactAction("Remind me to refill", "patient")?.search).toEqual({ task: "reminders" });
+});
+
+test("sign-in keeps only an allowlisted task for its matching private page", () => {
+  expect(privateTask("/orders", "dues")).toBe("dues");
+  expect(privateTask("/my-records", "reminders")).toBe("reminders");
+  expect(privateTask("/orders", "reminders")).toBeUndefined();
+  expect(privateTask("/pharmacy", "dues")).toBeUndefined();
+  expect(privateTask("https://example.com", "dues")).toBeUndefined();
+  expect(privateTask("/orders", "__proto__")).toBeUndefined();
 });
