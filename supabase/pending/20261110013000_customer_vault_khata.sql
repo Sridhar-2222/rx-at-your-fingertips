@@ -1,6 +1,10 @@
 -- 10 Nov 2026. OFFLINE staged migration; never applied by this task.
 -- Reuses the existing journal, invoice, party and account engine. No public/storage changes.
 BEGIN;
+ALTER TABLE customer_vault.invoices ADD COLUMN bill_discount_paise bigint NOT NULL DEFAULT 0 CHECK(bill_discount_paise>=0);
+DROP INDEX customer_vault.invoices_sale_number;
+DROP INDEX customer_vault.invoices_purchase_number;
+CREATE UNIQUE INDEX invoices_party_number_live ON customer_vault.invoices(book_id,party_id,kind,upper(number)) WHERE status<>'cancelled';
 CREATE TABLE customer_vault.khata_events (
  id uuid PRIMARY KEY, business_id uuid NOT NULL REFERENCES customer_vault.businesses(id),
  book_id uuid NOT NULL REFERENCES customer_vault.books(id), kind text NOT NULL,
@@ -84,6 +88,34 @@ CREATE POLICY khata_alloc_read ON customer_vault.khata_allocations FOR SELECT TO
 CREATE POLICY khata_customer_read ON customer_vault.khata_customer_accounts FOR SELECT TO authenticated USING (
  customer_vault.is_member(business_id) OR (customer_id=auth.uid() AND customer_vault.is_linked_customer(business_id,auth.uid())));
 CREATE POLICY khata_reminders_read ON customer_vault.khata_reminders FOR SELECT TO authenticated USING(customer_vault.is_member(business_id));
+
+CREATE OR REPLACE FUNCTION customer_vault.invoice_issues(p_invoice uuid) RETURNS text[]
+LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = customer_vault AS $$
+DECLARE i customer_vault.invoices; p customer_vault.parties; out text[] := '{}'; n int; items bigint; expected bigint; all_rated boolean; my_state text;
+BEGIN
+  SELECT * INTO i FROM customer_vault.invoices WHERE id = p_invoice;
+  SELECT * INTO p FROM customer_vault.parties WHERE id = i.party_id;
+  SELECT count(*), coalesce(sum(taxable_paise), 0), bool_and(gst_rate IS NOT NULL),
+         coalesce(sum(round(taxable_paise * coalesce(gst_rate, 0) / 100)), 0)::bigint
+    INTO n, items, all_rated, expected FROM customer_vault.invoice_items WHERE invoice_id = p_invoice;
+  IF n = 0 THEN out := array_append(out, 'no_items'); END IF;
+  IF n > 0 AND items <> i.taxable_paise THEN out := array_append(out, 'items_total_mismatch'); END IF;
+  IF abs(i.round_off_paise + i.bill_discount_paise) > 100 THEN out := array_append(out, 'items_total_mismatch'); END IF;
+  IF i.cgst_paise <> i.sgst_paise THEN out := array_append(out, 'cgst_sgst_differ'); END IF;
+  IF i.igst_paise > 0 AND (i.cgst_paise > 0 OR i.sgst_paise > 0) THEN out := array_append(out, 'igst_with_cgst'); END IF;
+  IF n > 0 AND all_rated AND abs(expected - (i.cgst_paise + i.sgst_paise + i.igst_paise)) > 100 THEN out := array_append(out, 'tax_rate_mismatch'); END IF;
+  SELECT left(b.gstin, 2) INTO my_state FROM customer_vault.books k JOIN customer_vault.businesses b ON b.id = k.business_id WHERE k.id = i.book_id;
+  IF my_state IS NOT NULL AND p.state_code IS NOT NULL THEN
+    IF my_state = p.state_code AND i.igst_paise > 0 THEN out := array_append(out, 'wrong_tax_type'); END IF;
+    IF my_state <> p.state_code AND (i.cgst_paise > 0 OR i.sgst_paise > 0) THEN out := array_append(out, 'wrong_tax_type'); END IF;
+  END IF;
+  IF p.gstin IS NOT NULL AND NOT customer_vault.gstin_valid(p.gstin) THEN out := array_append(out, 'bad_gstin'); END IF;
+  IF EXISTS (SELECT 1 FROM customer_vault.invoices x WHERE x.book_id = i.book_id AND x.kind = i.kind AND x.status = 'posted' AND x.id <> i.id
+             AND upper(x.number) = upper(i.number) AND x.party_id = i.party_id) THEN
+    out := array_append(out, 'duplicate_number');
+  END IF;
+  RETURN (SELECT coalesce(array_agg(DISTINCT u ORDER BY u), '{}') FROM unnest(out) u);
+END $$;
 
 -- Exact line calculations; invoice storage and posting still use the existing engine.
 CREATE FUNCTION customer_vault.khata_calculate(p_items jsonb,p_bill_discount bigint DEFAULT 0,p_round bigint DEFAULT 0) RETURNS jsonb
@@ -177,7 +209,7 @@ BEGIN
 END $$;
 
 CREATE FUNCTION customer_vault.khata_post(p_event uuid,p_confirm boolean DEFAULT false) RETURNS uuid LANGUAGE plpgsql SECURITY DEFINER SET search_path=customer_vault AS $$
-DECLARE v customer_vault.khata_events; b uuid; i uuid; j uuid; a jsonb; calc jsonb; payload jsonb; lines jsonb; c bigint; s bigint; ig bigint; disc bigint; amount bigint; inv customer_vault.invoices; party_kind text; code text; other text; target uuid; cashpay uuid; returned numeric; item jsonb; qty numeric; credit bigint:=0; gross bigint; isgst boolean;
+DECLARE v customer_vault.khata_events; b uuid; i uuid; j uuid; a jsonb; calc jsonb; payload jsonb; lines jsonb; c bigint; s bigint; ig bigint; disc bigint; amount bigint; inv customer_vault.invoices; party_kind text; code text; other text; target uuid; cashpay uuid; returned numeric; return_base bigint:=0; return_tax bigint:=0; part_base bigint; part_tax bigint; item jsonb; qty numeric; credit bigint:=0; gross bigint; isgst boolean;
 BEGIN
  SELECT * INTO v FROM customer_vault.khata_events WHERE id=p_event;
  IF v.id IS NULL OR auth.uid() IS NULL OR coalesce(customer_vault.member_role(v.business_id),'') NOT IN ('owner','admin') THEN RAISE EXCEPTION 'not_allowed'; END IF;
@@ -199,16 +231,11 @@ BEGIN
  IF payload->>'tax_type'='igst' THEN c:=0;s:=0;ig:=(calc->>'tax')::bigint;
  ELSE c:=(calc->>'tax')::bigint/2;s:=c;ig:=0; END IF;
  SELECT jsonb_agg(jsonb_build_object('description',x->>'description','qty',x->'qty','rate',x->'rate','discount',x->'discount','gst_rate',x->'tax','unit',x->'unit')) INTO lines FROM jsonb_array_elements(calc->'items') x;
- i:=customer_vault.save_invoice(b,jsonb_build_object('kind',payload->>'kind','number',payload->>'number','date',v.entry_date,'due_date',payload->>'due_date','party',(SELECT jsonb_build_object('name',name,'gstin',gstin,'phone',phone) FROM customer_vault.parties WHERE id=v.party_id),'items',lines,'cgst',c,'sgst',s,'igst',ig,'total',(calc->>'subtotal')::bigint+coalesce((payload->>'round_off')::bigint,0),'ocr',payload->'ocr'),CASE WHEN payload ? 'ocr' THEN 'ocr' ELSE 'manual' END);
+ i:=customer_vault.save_invoice(b,jsonb_build_object('kind',payload->>'kind','number',payload->>'number','date',v.entry_date,'due_date',payload->>'due_date','party',(SELECT jsonb_build_object('name',name,'gstin',gstin,'phone',phone) FROM customer_vault.parties WHERE id=v.party_id),'items',lines,'cgst',c,'sgst',s,'igst',ig,'total',(calc->>'final')::bigint,'ocr',payload->'ocr'),CASE WHEN payload ? 'ocr' THEN 'ocr' ELSE 'manual' END);
  IF (SELECT party_id FROM customer_vault.invoices WHERE id=i)<>v.party_id THEN RAISE EXCEPTION 'ambiguous_party'; END IF;
  IF payload->>'file' IS NOT NULL THEN PERFORM customer_vault.attach_invoice_file(i,(payload->>'file')::uuid); END IF;
+ UPDATE customer_vault.invoices SET bill_discount_paise=coalesce((payload->>'bill_discount')::bigint,0) WHERE id=i;
  j:=customer_vault.post_invoice(i,true); amount:=(calc->>'final')::bigint;
- -- Optional bill discount is a separate balanced adjustment to the same posted bill entry.
- disc:=coalesce((payload->>'bill_discount')::bigint,0);
- IF disc>0 THEN
- other:=CASE WHEN party_kind='customer' THEN 'RECEIVABLES' ELSE 'PAYABLES' END;
- PERFORM customer_vault.khata_journal(b,v.entry_date,CASE WHEN party_kind='customer' THEN jsonb_build_array(jsonb_build_object('account','DISCOUNT','debit',disc,'credit',0),jsonb_build_object('account',other,'debit',0,'credit',disc)) ELSE jsonb_build_array(jsonb_build_object('account',other,'debit',disc,'credit',0),jsonb_build_object('account','PURCHASES','debit',0,'credit',disc)) END,v.party_id);
- END IF;
  ELSIF v.kind IN ('receipt','payment','income','expense','opening_customer','opening_supplier','opening_account','transfer') THEN
  IF amount<=0 THEN RAISE EXCEPTION 'bad_amount'; END IF;
  IF v.kind IN ('receipt','payment') THEN
@@ -232,7 +259,7 @@ BEGIN
  j:=customer_vault.khata_journal(b,v.entry_date,lines,v.party_id);
  ELSIF v.kind='return' THEN
  SELECT * INTO inv FROM customer_vault.invoices WHERE id=(payload->>'invoice')::uuid AND book_id=b FOR UPDATE;
- IF inv.id IS NULL OR inv.status<>'posted' OR inv.party_id IS DISTINCT FROM v.party_id OR customer_vault.khata_outstanding(inv.id)=0 THEN RAISE EXCEPTION 'bad_invoice'; END IF;
+ IF inv.id IS NULL OR inv.status<>'posted' OR inv.party_id IS DISTINCT FROM v.party_id THEN RAISE EXCEPTION 'bad_invoice'; END IF;
  IF jsonb_typeof(payload->'items')<>'array' OR jsonb_array_length(payload->'items') NOT BETWEEN 1 AND 40 THEN RAISE EXCEPTION 'bad_items'; END IF;
  FOR a IN SELECT * FROM jsonb_array_elements(payload->'items') LOOP
  SELECT to_jsonb(it) INTO item FROM customer_vault.invoice_items it WHERE it.invoice_id=inv.id AND it.line_no=(a->>'line')::int;
@@ -241,13 +268,20 @@ BEGIN
  IF item IS NULL OR qty IS NULL OR qty<=0 OR qty+returned>(item->>'qty')::numeric OR (SELECT count(*) FROM jsonb_array_elements(payload->'items') z WHERE z->>'line'=a->>'line')<>1 THEN RAISE EXCEPTION 'over_return'; END IF;
  -- Cumulative rounding prevents multiple partial returns creating extra paise.
  gross:=(item->>'taxable_paise')::bigint+round((item->>'taxable_paise')::numeric*coalesce((item->>'gst_rate')::numeric,0)/100);
- credit:=credit+round(gross*(qty+returned)/(item->>'qty')::numeric)-round(gross*returned/(item->>'qty')::numeric);
+ part_base:=round((item->>'taxable_paise')::numeric*(qty+returned)/(item->>'qty')::numeric)-round((item->>'taxable_paise')::numeric*returned/(item->>'qty')::numeric);
+ part_tax:=round(gross*(qty+returned)/(item->>'qty')::numeric)-round(gross*returned/(item->>'qty')::numeric)-part_base;
+ return_base:=return_base+part_base; return_tax:=return_tax+part_tax; credit:=credit+part_base+part_tax;
  END LOOP;
- IF credit>customer_vault.khata_outstanding(inv.id) THEN RAISE EXCEPTION 'more_than_due'; END IF;
+
+ IF credit>customer_vault.khata_outstanding(inv.id) THEN RAISE EXCEPTION 'return_refund_required'; END IF;
  amount:=credit;i:=inv.id;
  other:=CASE inv.kind WHEN 'sale' THEN 'RECEIVABLES' ELSE 'PAYABLES' END;
  -- Reverse tax and taxable in proportion to returned quantities, then balance rounding.
- lines:=CASE inv.kind WHEN 'sale' THEN jsonb_build_array(jsonb_build_object('account','SALES','debit',credit,'credit',0),jsonb_build_object('account',other,'debit',0,'credit',credit)) ELSE jsonb_build_array(jsonb_build_object('account',other,'debit',credit,'credit',0),jsonb_build_object('account','PURCHASES','debit',0,'credit',credit)) END;
+ c:=CASE WHEN inv.igst_paise>0 THEN 0 ELSE return_tax/2 END; s:=CASE WHEN inv.igst_paise>0 THEN 0 ELSE return_tax-c END; ig:=CASE WHEN inv.igst_paise>0 THEN return_tax ELSE 0 END;
+ lines:=jsonb_build_array(jsonb_build_object('account',other,'debit',CASE inv.kind WHEN 'purchase' THEN credit ELSE 0 END,'credit',CASE inv.kind WHEN 'sale' THEN credit ELSE 0 END));
+ FOR a IN SELECT * FROM jsonb_array_elements(jsonb_build_array(jsonb_build_object('account',CASE inv.kind WHEN 'sale' THEN 'SALES' ELSE 'PURCHASES' END,'value',return_base),jsonb_build_object('account',CASE inv.kind WHEN 'sale' THEN 'OUTPUT_CGST' ELSE 'INPUT_CGST' END,'value',c),jsonb_build_object('account',CASE inv.kind WHEN 'sale' THEN 'OUTPUT_SGST' ELSE 'INPUT_SGST' END,'value',s),jsonb_build_object('account',CASE inv.kind WHEN 'sale' THEN 'OUTPUT_IGST' ELSE 'INPUT_IGST' END,'value',ig))) LOOP
+ IF (a->>'value')::bigint>0 THEN lines:=lines||jsonb_build_array(jsonb_build_object('account',a->>'account','debit',CASE inv.kind WHEN 'sale' THEN (a->>'value')::bigint ELSE 0 END,'credit',CASE inv.kind WHEN 'purchase' THEN (a->>'value')::bigint ELSE 0 END)); END IF;
+ END LOOP;
  j:=customer_vault.khata_journal(b,v.entry_date,lines,v.party_id);
  ELSIF v.kind='allocate' THEN
  target:=(payload->>'payment')::uuid;
@@ -333,6 +367,7 @@ BEGIN
  IF p_replacement IS NOT NULL AND NOT EXISTS(SELECT 1 FROM customer_vault.khata_events e WHERE e.id=p_replacement AND e.business_id=v.business_id AND e.kind=v.kind AND e.party_id IS NOT DISTINCT FROM v.party_id AND e.status='draft') THEN RAISE EXCEPTION 'bad_replacement'; END IF;
  IF v.entry_id IS NOT NULL THEN j:=customer_vault.reverse_entry(v.entry_id,v.entry_date); END IF;
  IF v.kind='bill' THEN
+ IF EXISTS(SELECT 1 FROM customer_vault.khata_events e WHERE e.invoice_id=v.invoice_id AND e.kind='return' AND customer_vault.khata_live(e.id)) THEN RAISE EXCEPTION 'void_returns_first'; END IF;
  -- release allocations: receipts remain party advances, never lost or posted twice.
  UPDATE customer_vault.khata_allocations SET released_by=v.id WHERE invoice_id=v.invoice_id AND released_by IS NULL;
  UPDATE customer_vault.invoices SET status='cancelled' WHERE id=v.invoice_id AND status='posted';
