@@ -1,11 +1,13 @@
 // "Say it" window: one place to speak, type or snap a photo, and the app works out what the person wants.
 // Pure rules (English, Telugu, common Hinglish words) — no AI and nothing leaves the phone here. Actions that change
 // data (send a prescription, send an order) are only proposed; the person confirms with a tap.
+import { sliceGroups, type JobSlice } from "./job-slices";
 import { parseItems } from "./wa-ops";
 import { conditionIn, isDietQuestion } from "./diet-plan";
-import { areaBenefit, itemBenefit, itemSearch, type OrderTask, type HealthTask } from "./benefit-navigation";
+import { areaBenefit, itemBenefit, itemSearch } from "./benefit-navigation";
 import { reachAreasFor, type ReachPath } from "./reach-home";
 
+type AppAction = { to: ReachPath | "/hospital-desk"; title: T; search?: JobSlice["search"] };
 type T = { en: string; te: string };
 const p = (en: string, te: string): T => ({ en, te });
 
@@ -23,7 +25,7 @@ export type Understood =
   | { t: "emergency" }
   | { t: "diet"; condition: string | null }
   | { t: "near"; place: PlaceKind }
-  | { t: "open"; to: ReachPath; title: T; search?: { task?: OrderTask | HealthTask } }
+  | ({ t: "open" } & AppAction)
   | { t: "ask"; text: string; to: AskTarget };
 
 /** Telugu/Hindi words (any letter outside plain English) are matched inside the text, not as whole words. */
@@ -377,6 +379,9 @@ export function understand(raw: string, kind: string, shops: SayShop[] = []): Un
   // "diet for diabetes", "షుగర్ ఉన్నవారికి ఆహారం" → Diet plan page (Meta AI), condition picked when said.
   if (isDietQuestion(text)) return { t: "diet", condition: conditionIn(text) };
 
+  const page = exactAction(text, kind);
+  if (page) return { t: "open", ...page };
+
   const join =
     /(?:^|\s)(?:join|code|shop code|చేరండి|కోడ్)?\s*([a-z0-9]{4})\s?([a-z0-9]{4})$/i.exec(text);
   if (
@@ -410,8 +415,6 @@ export function understand(raw: string, kind: string, shops: SayShop[] = []): Un
 
   // Master search: an address or a medicine question goes straight to the right site, before page names.
   const q = raw.trim().slice(0, 200);
-  const page = exactAction(text, kind);
-  if (page) return { t: "open", ...page };
   if (has(text, ADDRESS)) return { t: "ask", text: q, to: "justdial" };
   if (isDrugQuestion(text)) return { t: "ask", text: q, to: "gemini" };
   const open = bestAction(text, kind);
@@ -420,8 +423,18 @@ export function understand(raw: string, kind: string, shops: SayShop[] = []): Un
 }
 
 /** A button or button group named exactly as said ("Medicines", "Shortage list"): its first working page. */
-export function exactAction(text: string, kind: string): { to: ReachPath; title: T; search?: { task?: OrderTask | HealthTask } } | null {
+export function exactAction(text: string, kind: string): AppAction | null {
   const said = norm(text);
+  // Browser transcripts often add polite navigation words around the visible button name.
+  const command = said
+    .replace(/^(please\s+)?(open|show|go to)\s+/, "")
+    .replace(/\s+(please|తెరవండి|తెరువు|చూపించండి)$/, "").trim();
+  for (const group of sliceGroups(kind)) {
+    const job = group.jobs.find((j) => j.to && [j.title.en, j.title.te].some((name) => [said, command].includes(norm(name))));
+    const first = group.jobs.find((j) => j.to);
+    const chosen = job ?? (first && [group.title.en, group.title.te].some((name) => [said, command].includes(norm(name))) ? first : null);
+    if (chosen?.to) return { to: chosen.to, title: chosen.title, search: chosen.search };
+  }
   for (const area of reachAreasFor(kind)) {
     for (const item of area.items)
       if (item.to && [item.title.en, item.title.te, itemBenefit(item).en, itemBenefit(item).te].some((name) => norm(name) === said))
@@ -434,15 +447,15 @@ export function exactAction(text: string, kind: string): { to: ReachPath; title:
 }
 
 /** The role's button whose name best matches what was said (all words of a short name, or most of a long one). */
-export function bestAction(text: string, kind: string): { to: ReachPath; title: T } | null {
+export function bestAction(text: string, kind: string): AppAction | null {
   const said = norm(text);
   const saidWords = new Set(said.split(" "));
-  let best: { to: ReachPath; title: T } | null = null,
+  let best: AppAction | null = null,
     bestScore = 0;
   for (const area of reachAreasFor(kind)) {
     for (const item of area.items) {
       if (!item.to) continue;
-      for (const name of [item.title.en, item.title.te, area.title.en, area.title.te]) {
+      for (const name of [item.title.en, item.title.te, itemBenefit(item).en, itemBenefit(item).te, area.title.en, area.title.te]) {
         const words = norm(name)
           .split(" ")
           .filter((w) => w.length > 1 && w !== "&" && w !== "and");
@@ -453,7 +466,7 @@ export function bestAction(text: string, kind: string): { to: ReachPath; title: 
         const score =
           hit / words.length + (name === item.title.en || name === item.title.te ? 0.01 : 0);
         if (hit > 0 && score >= 0.5 && score > bestScore) {
-          best = { to: item.to, title: item.title };
+          best = exactAction(itemBenefit(item).en, kind) ?? { to: item.to, title: item.title, search: itemSearch(area, item) };
           bestScore = score;
         }
       }
@@ -586,7 +599,9 @@ export const sayUi = {
   ask: p("Look it up:", "వెతకండి:"),
   google: p("Google", "Google"),
   gemini: p("Gemini (Google AI)", "Gemini (Google AI)"),
-  sendingTo: p("Opening {site}…", "{site} తెరుస్తోంది…"),
+  sendingTo: p("Search {site}", "{site}లో వెతకండి"),
+  noTask: p("I could not match an app task. Try a button name, or choose a job on this page.", "యాప్ పని గుర్తించలేకపోయాను. బటన్ పేరు చెప్పండి లేదా ఈ పేజీలో పని ఎంచుకోండి."),
+  outside: p("Search outside the app (optional)", "యాప్ బయట వెతకండి (ఐచ్ఛికం)"),
   justdial: p("Justdial", "Justdial"),
   town: p("Town for Justdial", "Justdial కోసం ఊరు"),
   failed: p(

@@ -146,3 +146,25 @@ test("diet questions open the Diet plan with the condition picked", () => {
   expect(understand("what to eat in typhoid", "clinic")).toEqual({ t: "diet", condition: "fever" });
   expect(understand("healthy food ideas", "patient")).toEqual({ t: "diet", condition: null });
 });
+
+test("spoken slice names retain their page intent instead of becoming a web lookup", () => {
+  expect(understand("please open update hospital details", "hospital")).toMatchObject({
+    t: "open", to: "/doctors", search: { edit: "hospital" },
+  });
+  expect(understand("ఆసుపత్రి వివరాలు మార్చండి", "hospital")).toMatchObject({
+    t: "open", to: "/doctors", search: { edit: "hospital" },
+  });
+  expect(understand("open complete a lab test", "hospital")).toMatchObject({
+    t: "open", to: "/hospital-desk", search: { tab: "lab" },
+  });
+  expect(understand("Order my medicines", "patient")).toMatchObject({ t: "open", to: "/my-shops" });
+  expect(understand("please open collect my dues", "distributor")).toMatchObject({
+    t: "open", to: "/orders", search: { task: "dues" },
+  });
+});
+
+test("unknown requests remain search proposals; no guessed app destination", () => {
+  expect(understand("purple elephant dancing", "hospital")).toEqual({
+    t: "ask", text: "purple elephant dancing", to: "google",
+  });
+});

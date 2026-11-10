@@ -127,8 +127,8 @@ export function SayIt({ kind, businessId }: { kind: string; businessId?: string 
   const siteName = (to: "justdial" | "gemini" | "google") =>
     t(to === "justdial" ? u.justdial : to === "gemini" ? u.gemini : u.google);
 
-  /** fromTap: typed + Go (a tap) may open a new tab; after speaking phones block new tabs, so the same tab is used. */
-  function run(said: string, fromTap = false) {
+  /** Speech can navigate inside the app; an outside search always needs its own explicit tap. */
+  function run(said: string) {
     const clean = said.trim();
     if (!clean) return;
     setHeard(clean);
@@ -157,11 +157,8 @@ export function SayIt({ kind, businessId }: { kind: string; businessId?: string 
     } else if (what.t === "join") {
       void navigate({ to: "/join/$code" as never, params: { code: what.code } as never });
     } else if (what.t === "ask" && what.text) {
-      // Master search: go straight to the right site (Justdial / Gemini / Google). Back returns to the app.
-      speak(fill(t(u.sendingTo), { site: siteName(what.to) }), lang);
-      const url = askUrl(what.to, what.text);
-      if (fromTap) window.open(url, "_blank", "noopener,noreferrer");
-      else window.setTimeout(() => window.location.assign(url), 900);
+      setMsg(u.noTask);
+      speak(t(u.noTask), lang);
     } else if (what.t === "emergency") speak(t(u.emergency), lang);
     else if (what.t === "near") speak(fill(t(u.near), { place: t(PLACE_NAME[what.place]) }), lang);
     else if (what.t === "send_rx")
@@ -209,7 +206,7 @@ export function SayIt({ kind, businessId }: { kind: string; businessId?: string 
 
   function submit(e: FormEvent) {
     e.preventDefault();
-    run(text, true);
+    run(text);
   }
 
   async function pickPhoto(f: File | undefined) {
@@ -478,7 +475,8 @@ export function SayIt({ kind, businessId }: { kind: string; businessId?: string 
             <p className="font-semibold">{fill(t(u.opening), { page: t(plan.title) })}</p>
           )}
           {plan.t === "ask" && plan.text && (
-            <>
+            <details>
+              <summary className="min-h-12 cursor-pointer py-3 font-semibold">{t(u.outside)}</summary>
               <p className="font-semibold">{fill(t(u.sendingTo), { site: siteName(plan.to) })}</p>
               <a
                 href={askUrl(plan.to, plan.text)}
@@ -504,7 +502,7 @@ export function SayIt({ kind, businessId }: { kind: string; businessId?: string 
                     </a>
                   ))}
               </div>
-            </>
+            </details>
           )}
           {plan.t === "send_rx" && (
             <>
