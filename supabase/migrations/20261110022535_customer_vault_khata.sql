@@ -1,4 +1,6 @@
--- 10 Nov 2026. OFFLINE staged migration; never applied by this task.
+-- 10 Nov 2026. Khata accounting. LIVE 10 Nov 2026 as 20261110022535_customer_vault_khata (applied on the owner's
+-- instruction; every function body, table column, index, policy and grant fingerprint-checked against this file).
+-- Rollback: supabase/backups/20261110-khata-rollback.sql.
 -- Reuses the existing journal, invoice, party and account engine. No public/storage changes.
 BEGIN;
 ALTER TABLE customer_vault.invoices ADD COLUMN bill_discount_paise bigint NOT NULL DEFAULT 0 CHECK(bill_discount_paise>=0);
