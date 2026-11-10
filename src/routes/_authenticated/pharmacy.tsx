@@ -74,7 +74,7 @@ function PharmacyPage() {
   if (q.error || !q.data) return <SiteShell><LoadFailed className="p-8" onRetry={() => q.refetch()} /></SiteShell>;
   const { user, profile, members } = q.data;
   const acct = profile?.account_type as AccountType | null | undefined;
-  const ownerMembers = owner.isOwner && moduleKind(acct) ? members.filter((m) => m.businesses?.kind === moduleKind(acct)) : members;
+  const ownerMembers = !app && owner.isOwner && moduleKind(acct) ? members.filter((m) => m.businesses?.kind === moduleKind(acct)) : members;
   // In a separate app (e.g. Rx Chemist) only that department's workspaces show.
   const shownMembers = membersForVertical(ownerMembers, app);
 

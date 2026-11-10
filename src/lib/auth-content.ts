@@ -151,6 +151,8 @@ export function roleText(role: string): L {
 
 /** Only private in-app pages may be a post-sign-in destination (no external or arbitrary URLs). */
 export const PRIVATE_PATHS = [
+  // Explicit app homes are also safe sign-in return destinations.
+  "/chemist", "/distributor", "/patient", "/doctor", "/hospital",
   "/patient-register", "/commands", "/set-password","/pharmacy", "/shop-stock", "/orders", "/welcome", "/shortages", "/stock-import", "/my-health", "/learn", "/stock-moves", "/doctors", "/my-shops", "/patient-orders", "/directory-admin", "/my-medicines", "/rx-reading", "/stock-review", "/purchase-invoice", "/sales-bill", "/stock-records", "/special-drugs", "/share-receive", "/business-analytics", "/announcements", "/stock-book", "/whatsapp-link", "/accounts", "/attendance", "/daily-summary", "/bulk-reminder", "/biz", "/photo-review", "/photo-pilot", "/photo-batch", "/photo-check",
   "/biz/sales", "/biz/purchases", "/biz/salaries", "/biz/advances", "/biz/fixed", "/biz/maintenance", "/biz/variable", "/biz/misc", "/biz/attendance", "/biz/summary", "/biz/reminder", "/biz/monthly",
   // Reach benefit pages (src/lib/reach-home.ts); a test keeps this list in step with the area ids.
@@ -203,3 +205,4 @@ export function otpProblem(e: { status?: number; code?: string; message?: string
   if (e.status === 403 || e.status === 401) return "wrong";
   return "failed";
 }
+

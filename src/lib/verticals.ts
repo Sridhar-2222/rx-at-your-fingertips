@@ -72,7 +72,7 @@ export function verticalForwardText(v: Vertical, lang: "en" | "te", origin?: str
     : `${n} app — ${b}\nOpen this link and sign in:\n${url}\n(Add it to your home screen: menu ⋮ → Add to Home screen)`;
 }
 
-/** Which of a person's workspaces this app shows: only the vertical's kind (all if none match, so nobody is stuck). */
+/** Which of a person's workspaces this app shows: only the vertical's kind. Missing membership must never open another department. */
 export function membersForVertical<M extends { businesses?: { kind?: string | null } | null }>(
   members: M[],
   v: Vertical | null,
@@ -80,7 +80,7 @@ export function membersForVertical<M extends { businesses?: { kind?: string | nu
   const kind = v ? verticalKind[v] : null;
   if (!kind) return members;
   const mine = members.filter((m) => m.businesses?.kind === kind);
-  return mine.length ? mine : members;
+  return mine;
 }
 
 const KEY = "rxf-app";
@@ -128,3 +128,4 @@ export const verticalUi = {
   ),
   open: p("Open", "తెరవండి"),
 };
+

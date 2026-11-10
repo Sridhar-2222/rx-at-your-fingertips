@@ -1,3 +1,4 @@
+import { benefitUi } from "@/lib/benefit-navigation";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { businessUi } from "@/lib/business-identity";
 import { useQueryClient } from "@tanstack/react-query";
@@ -28,7 +29,7 @@ import { OwnerModuleSwitch } from "@/components/owner-module-switch";
 import { ReadingPill } from "@/components/reading-pill";
 import { stopReading } from "@/lib/label-reader";
 import { useVertical } from "@/lib/use-vertical";
-import { saveVertical, verticalName, verticalUi } from "@/lib/verticals";
+import { saveVertical, verticalName, verticalPath, verticalUi } from "@/lib/verticals";
 
 /** brand: shown instead of "Rx Fingertip" (e.g. Fingertip Vault on the vault pages). */
 export type ShellBrand = { name: { en: string; te: string }; to: "/vault" };
@@ -154,6 +155,7 @@ export function DocPage({ title, children }: { title: string; children: ReactNod
 
 function AccountButton() {
   const { t } = useLang();
+  const app = useVertical();
   const { session, ready } = useSession();
   const navigate = useNavigate();
   const qc = useQueryClient();
@@ -161,7 +163,7 @@ function AccountButton() {
   const pilot = pilotDeviceAccessEnabled(import.meta.env["VITE_PILOT_DEVICE_ACCESS"]);
   if (!session)
     return (
-      <Link to="/auth" className="inline-flex min-h-11 items-center whitespace-nowrap rounded-full bg-accent px-4 text-sm font-bold text-accent-foreground">
+      <Link to="/auth" search={app ? { next: verticalPath(app) } : {}} className="inline-flex min-h-11 items-center whitespace-nowrap rounded-full bg-accent px-4 text-sm font-bold text-accent-foreground">
         {t(pilot ? authUi.openStart : authUi.signIn)}
       </Link>
     );
@@ -169,7 +171,7 @@ function AccountButton() {
     <>
       <OwnerModuleSwitch header />
       <ShopInboxBell />
-      <Link to="/pharmacy" className="hidden min-h-11 items-center px-2 text-sm font-semibold underline sm:inline-flex">{t(authUi.myPharmacy)}</Link>
+      <Link to={app ? verticalPath(app) : "/pharmacy"} className="hidden min-h-11 items-center px-2 text-sm font-semibold underline sm:inline-flex">{t(benefitUi.home)}</Link>
       <AccountMenu session={session} />
     </>
   );

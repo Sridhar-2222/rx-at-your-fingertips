@@ -3,6 +3,7 @@ import { ArrowLeft, House } from "lucide-react";
 import { useSession } from "@/hooks/use-session";
 import { useLang } from "@/lib/i18n";
 import { benefitUi } from "@/lib/benefit-navigation";
+import { verticalPath } from "@/lib/verticals";
 import { useVertical } from "@/lib/use-vertical";
 import { homeUi } from "@/lib/role-home";
 
@@ -11,15 +12,16 @@ export function BackHome() {
   const { t } = useLang();
   const router = useRouter();
   const app = useVertical();
+  const home = app ? verticalPath(app) : "/pharmacy";
   const { session, ready } = useSession();
   if (!ready || !session) return null;
   return (
     <nav aria-label={t(benefitUi.back)} className="flex items-center gap-2">
-      <button type="button" onClick={() => { if (router.history.canGoBack()) router.history.back(); else void router.navigate({ to: app === "patient" ? "/my-health" : "/pharmacy" }); }} className="inline-flex min-h-12 items-center gap-2 rounded-xl border bg-card px-3 font-semibold text-primary focus-visible:ring-2 focus-visible:ring-ring">
+      <button type="button" onClick={() => { if (router.history.canGoBack()) router.history.back(); else void router.navigate({ to: home }); }} className="inline-flex min-h-12 items-center gap-2 rounded-xl border bg-card px-3 font-semibold text-primary focus-visible:ring-2 focus-visible:ring-ring">
         <ArrowLeft aria-hidden className="h-5 w-5" />{t(benefitUi.back)}
       </button>
     <Link
-      to={app === "patient" ? "/my-health" : "/pharmacy"}
+      to={home}
       className="-ml-2 inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 font-semibold text-primary underline-offset-4 hover:underline"
     >
       <House aria-hidden className="h-5 w-5" />

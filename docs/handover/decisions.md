@@ -173,3 +173,8 @@ Verification: 830 library tests pass, TypeScript passes, production build checke
 Next acceptance: review each benefit from sign-in through entry, confirmation, saved result, retrieval and Back. Check chemist purchase invoice and photo stock first, then distributor order/bill/dues, patient records/refill, doctor and hospital work. Do not label an integration working merely because its button exists.
 
 Live public-page check after publication: the new Telugu/English benefit buttons render. It exposed a sign-in handoff issue: task query choices were dropped by the private-page gate. Follow-up preserves only allowlisted order/records intents through sign-in, email links and the optional set-password step; arbitrary queries remain rejected. Auth itself is unchanged. Private save/financial workflows still require authenticated acceptance.
+
+
+## 10 November 2026 — separate role links for existing signed-in accounts
+
+Owner reported every forwardable role link landed on the pharmacy. VerticalApp was sending every signed-in business user to /pharmacy, and membersForVertical returned unrelated memberships when the selected kind was absent. Removed the automatic redirect; each role URL stays on its own menu for signed-in and signed-out visitors. Sign-in returns to that explicit role URL. Header and task Home use the selected role URL. Workspace selection no longer falls back to a different department; selecting a role does not change account type or permissions. An explicit vertical also takes precedence over the platform owner's all-in-one module filter.

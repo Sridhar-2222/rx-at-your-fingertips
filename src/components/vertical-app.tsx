@@ -3,13 +3,13 @@ import { benefitUi } from "@/lib/benefit-navigation";
 import { HospitalDeskButton } from "@/components/hospital-desk-button";
 import { VaultButton } from "@/components/vault-button";
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "@tanstack/react-router";
+import { Link } from "@tanstack/react-router";
 import { Copy, LogIn, Share2 } from "lucide-react";
 import { SiteShell } from "@/components/site-shell";
 import { SayIt } from "@/components/say-it";
 import { ReachGrid } from "@/components/reach-grid";
 import { VideoPlayerBox } from "@/components/video-player-box";
-import { supabase } from "@/integrations/supabase/client";
+import { useSession } from "@/hooks/use-session";
 import { authUi } from "@/lib/auth-content";
 import { useLang } from "@/lib/i18n";
 import { shareText } from "@/lib/share-text";
@@ -21,6 +21,7 @@ import {
   verticalName,
   verticalUi as u,
   verticalUrl,
+  verticalPath,
   type Vertical,
 } from "@/lib/verticals";
 
@@ -51,21 +52,13 @@ export function ForwardApp({ v, compact = false }: { v: Vertical; compact?: bool
   );
 }
 
-/** One vertical's own app: its name, its buttons only, sign-in, and forward. Signed-in people go to their home. */
+/** One vertical's own app: its name, its buttons only, sign-in, and forward. Signed-in people stay in the chosen app. */
 export function VerticalApp({ v }: { v: Vertical }) {
   const { t } = useLang();
-  const navigate = useNavigate();
-  useEffect(() => {
-    saveVertical(v);
-    let live = true;
-    void supabase.auth.getSession().then(({ data }) => {
-      if (live && data.session)
-        void navigate({ to: v === "patient" ? "/my-health" : "/pharmacy", replace: true });
-    });
-    return () => {
-      live = false;
-    };
-  }, [v, navigate]);
+  const { session, ready } = useSession();
+  // This URL is the selected app home, including when the person is already signed in.
+  // Choosing a role never changes account type or grants access to its business records.
+  useEffect(() => { saveVertical(v); }, [v]);
   const kind = verticalKind[v] ?? "patient";
   return (
     <SiteShell>
@@ -78,12 +71,13 @@ export function VerticalApp({ v }: { v: Vertical }) {
         <ReachGrid kind={kind} />
         <VaultButton />
         {(v === "hospital" || v === "doctor") && <HospitalDeskButton />}
-        <Link
+        {ready && !session && <Link
           to="/auth"
+          search={{ next: verticalPath(v) }}
           className="flex min-h-14 items-center justify-center gap-2 rounded-xl bg-primary text-lg font-bold text-primary-foreground"
         >
           <LogIn className="h-5 w-5" aria-hidden /> {t(authUi.signIn)}
-        </Link>
+        </Link>}
         <VideoPlayerBox />
         <p className="rounded-lg bg-secondary p-3 text-sm">{t(u.install)}</p>
         <ForwardApp v={v} />

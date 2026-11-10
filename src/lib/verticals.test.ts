@@ -1,12 +1,13 @@
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
-import { ACCOUNT_TYPES } from "./auth-content";
+import { ACCOUNT_TYPES, safeNext } from "./auth-content";
 import {
   isVertical,
   membersForVertical,
   VERTICALS,
   verticalForwardText,
   verticalManifest,
+  verticalPath,
 } from "./verticals";
 
 test("five separate apps, one per account type, each with its own install", () => {
@@ -28,9 +29,21 @@ test("forward text carries the app's own link", () => {
   expect(verticalForwardText("doctor", "te")).toContain("Rx డాక్టర్");
 });
 
-test("a separate app shows only its department's workspaces, never nothing", () => {
+test("a separate app never falls back to another department's workspaces", () => {
   const ms = [{ businesses: { kind: "chemist" } }, { businesses: { kind: "clinic" } }];
   expect(membersForVertical(ms, "doctor")).toEqual([{ businesses: { kind: "clinic" } }]);
-  expect(membersForVertical(ms, "distributor")).toEqual(ms);
+  expect(membersForVertical(ms, "distributor")).toEqual([]);
+  expect(membersForVertical(ms, "hospital")).toEqual([]);
   expect(membersForVertical(ms, null)).toEqual(ms);
+});
+
+
+test("each role survives sign-in and Home as its own forwardable app", () => {
+  const paths = VERTICALS.map(verticalPath);
+  expect(new Set(paths).size).toBe(5);
+  for (const v of VERTICALS) {
+    expect(safeNext(verticalPath(v))).toBe(`/${v}`);
+    expect(verticalForwardText(v, "en")).toContain(verticalPath(v));
+  }
+  expect(safeNext("//example.com/distributor")).toBeUndefined();
 });
