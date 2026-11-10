@@ -1,3 +1,4 @@
+import { PageAudio } from "@/components/page-audio";
 import { benefitUi } from "@/lib/benefit-navigation";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { businessUi } from "@/lib/business-identity";
@@ -57,6 +58,7 @@ export function SiteShell({ children, brand }: { children: ReactNode; brand?: Sh
           </div>
         </div>
       </header>
+      <PageAudio />
       <InstallBar />
       <ReadingPill />
       <main className="flex-1">{children}</main>

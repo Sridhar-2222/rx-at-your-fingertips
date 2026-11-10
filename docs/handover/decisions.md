@@ -178,3 +178,10 @@ Live public-page check after publication: the new Telugu/English benefit buttons
 ## 10 November 2026 — separate role links for existing signed-in accounts
 
 Owner reported every forwardable role link landed on the pharmacy. VerticalApp was sending every signed-in business user to /pharmacy, and membersForVertical returned unrelated memberships when the selected kind was absent. Removed the automatic redirect; each role URL stays on its own menu for signed-in and signed-out visitors. Sign-in returns to that explicit role URL. Header and task Home use the selected role URL. Workspace selection no longer falls back to a different department; selecting a role does not change account type or permissions. An explicit vertical also takes precedence over the platform owner's all-in-one module filter.
+
+
+## 10 November 2026 — optional audio help on every SiteShell page
+
+Owner requested both spoken instructions and operating tasks by audio. Added one collapsed PageAudio panel under the header on every shared-shell page, including all five roles. Tell me how reads route-specific Telugu/English guidance using browser speech synthesis; the same steps remain visible as text. Let me speak uses browser speech recognition, with explicit microphone start, Stop and a 25-second bound. Exact unique visible button names or labelled field-name + value phrases become proposals. A person must tap Do this before a field changes or any button is activated; existing review/save/permission logic remains in place. Duplicate/unclear targets are refused. Password and sign-in-code dictation is excluded.
+
+Speech stops on route, query, language, account change, closing the panel, hiding the tab or unmount. A form edit, workspace switch or changed main content invalidates a pending proposal. No audio or transcripts are persisted by the app and no AI model is called; browser speech services may process recognition. Missing speech support gives a readable fallback. Voice availability, pronunciation, field entry and full jobs require phone acceptance; do not claim every form supports voice or every button can execute without a confirmation tap.
