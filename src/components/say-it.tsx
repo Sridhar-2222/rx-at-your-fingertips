@@ -22,6 +22,7 @@ import {
   savedTown,
   PLACE_NAME,
   sayUi as u,
+  sayHint,
   understand,
   type SayShop,
   type Understood,
@@ -305,7 +306,7 @@ export function SayIt({ kind, businessId }: { kind: string; businessId?: string 
     >
       <h2 className="text-xl font-bold text-primary">{t(u.title)}</h2>
       <p className="text-sm text-muted-foreground">
-        {t(patient ? u.hintPatient : kind === "visitor" ? u.hintVisitor : u.hintBusiness)}
+        {t(sayHint(kind))}
       </p>
       <div className={`grid gap-2 ${patient ? "grid-cols-3" : "grid-cols-1"}`}>
         <button

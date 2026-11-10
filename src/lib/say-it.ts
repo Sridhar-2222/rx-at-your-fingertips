@@ -617,3 +617,27 @@ export const sayUi = {
 export const fill = (s: string, v: Record<string, string>) =>
   s.replace(/\{(\w+)\}/g, (_, k: string) => v[k] ?? "");
 
+
+/** Examples must belong to the selected role and resolve to real task buttons. */
+export const ROLE_VOICE_EXAMPLES: Record<string, readonly T[]> = {
+  hospital: [
+    p("Update hospital details", "ఆసుపత్రి వివరాలు మార్చండి"),
+    p("Complete a lab test", "ల్యాబ్ పరీక్ష పూర్తి చేయండి"),
+  ],
+  clinic: [
+    p("Update my public details", "నా వివరాలు మార్చండి"),
+    p("Add or find a patient", "పేషెంట్ చేర్చండి, వెతకండి"),
+  ],
+  distributor: [
+    p("Collect my dues", "నా బాకీలు వసూలు"),
+    p("Share my stock file", "నా సరుకు ఫైల్ పంచండి"),
+  ],
+};
+export function sayHint(kind: string): T {
+  const examples = ROLE_VOICE_EXAMPLES[kind];
+  if (examples) return p(
+    "Tap the mic and say a task: " + examples.map((x) => "“" + x.en + "”").join(", ") + ".",
+    "మైక్ నొక్కి పని చెప్పండి: " + examples.map((x) => "“" + x.te + "”").join(", ") + ".",
+  );
+  return kind === "patient" ? sayUi.hintPatient : kind === "visitor" ? sayUi.hintVisitor : sayUi.hintBusiness;
+}

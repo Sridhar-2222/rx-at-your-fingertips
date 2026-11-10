@@ -36,3 +36,15 @@ test("passwords, passcodes and sign-in codes stay manual", () => {
     expect(matchAudio(`${label} 123456`, [], [{ label }])).toBeNull();
   }
 });
+
+test("profile audio explains the selected details job instead of unrelated file uploads", () => {
+  for (const edit of ["hospital", "doctor"]) {
+    const guide = pageGuide("/doctors", "?edit=" + edit);
+    expect(guide.en).toContain("Save and see my card");
+    expect(guide.en).toContain("Show publicly");
+    expect(guide.en).not.toContain("photo or file");
+    expect(guide.te).toContain("కార్డు");
+  }
+  expect(pageGuide("/doctors", "?edit=unknown")).toEqual(pageGuide("/doctors"));
+  expect(pageGuide("/hospital", "?edit=hospital")).toEqual(pageGuide("/hospital"));
+});

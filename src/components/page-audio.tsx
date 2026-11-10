@@ -47,7 +47,7 @@ export function PageAudio() {
   const location = useLocation();
   const { session } = useSession();
   const scope = `${location.pathname}${location.searchStr}:${lang}:${session?.user.id ?? "guest"}`;
-  const guide = t(pageGuide(location.pathname));
+  const guide = t(pageGuide(location.pathname, location.searchStr));
   const [sound, setSound] = useState(false);
   const [voice, setVoice] = useState(false);
   const [reading, setReading] = useState(false);
