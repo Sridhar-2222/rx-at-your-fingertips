@@ -30,6 +30,8 @@ done <<< "$audit"
 fails=0
 for f in "$root"/supabase/tests/[1-9]*.sql; do
   [ -e "$f" ] || continue
+  # 99l tests the staged Khata migration (supabase/pending); it only runs when that migration was applied above.
+  if [ "${INCLUDE_PENDING:-0}" != "1" ] && [[ "$f" == *99l_khata_accounts.sql ]]; then echo "SKIP $(basename "$f") (run with INCLUDE_PENDING=1)"; continue; fi
   out="$(psql "$T" -qAt -v ON_ERROR_STOP=1 -f "$f" 2>&1)" || { echo "$out"; echo "ERROR in $f"; exit 1; }
   echo "$out" | grep -E "^(PASS|FAIL)" || true
   fails=$((fails + $(echo "$out" | grep -c "^FAIL" || true)))
