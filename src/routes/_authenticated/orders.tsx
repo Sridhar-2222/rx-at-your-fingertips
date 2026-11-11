@@ -11,6 +11,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/lib/i18n";
 import { BillInfo, LedgerSection } from "@/components/bills-ledger";
 import { PriceAndBill, ReceiveOrder, ReceivedInfo, type FulfilItem } from "@/components/order-fulfilment";
+import { OrderOutcomePanel } from "@/components/order-outcome";
 import { AcceptInvite, InvitePanel, ReturnsSection } from "@/components/returns-invites";
 import {
   answerStatus, isShopCode, lineErrText, linkStatusText, orderLineReceiptQty, orderLineState, orUi, rpcErrText, statusText, validateLines, type Line, type LineErr, type OrderLineState,
@@ -187,7 +188,7 @@ const input = "min-h-12 w-full rounded-lg border-2 border-input bg-background px
 function Pill({ s, map }: { s: string; map: Record<string, { en: string; te: string }> }) {
   const { t } = useLang();
   const tone = s === "accepted" || s === "active" ? "bg-primary text-primary-foreground" : s === "submitted" || s === "pending" || s === "part_fulfilled" ? "bg-accent text-accent-foreground" : "bg-muted text-muted-foreground";
-  return <span className={`inline-block shrink-0 rounded-full px-2.5 py-0.5 text-xs font-bold ${tone}`}>{map[s] ? t(map[s]) : s}</span>;
+  return <span className={`inline-block max-w-[60%] rounded-2xl px-2.5 py-0.5 text-center text-xs font-bold ${tone}`}>{map[s] ? t(map[s]) : s}</span>;
 }
 
 function CancelOrderButton({ order, biz }: { order: string; biz: string }) {
@@ -255,7 +256,7 @@ function ChemistView({ shop, task }: { shop: Shop; task: OrderTask }) {
           {orders.data?.map((o) => (
             <li key={o.id} className="rounded-lg border p-3">
               <div className="flex items-start justify-between gap-2">
-                <p className="font-semibold">{t(orUi.to)}: {names[o.distributor_id] ?? "—"}</p>
+                <p className="min-w-0 break-words font-semibold">{t(orUi.to)}: {names[o.distributor_id] ?? "—"}</p>
                 <Pill s={displayOrderStatus(o)} map={statusText} />
               </div>
               <p className="text-xs text-muted-foreground">{new Date(o.created_at).toLocaleString()}</p>
@@ -272,6 +273,9 @@ function ChemistView({ shop, task }: { shop: Shop; task: OrderTask }) {
               {billOf(o) && <BillInfo bill={billOf(o)!} />}
               {receiptOf(o) ? <ReceivedInfo at={receiptOf(o)!.received_at} /> : o.status === "billed" && <ReceiveOrder order={o.id} biz={biz} items={o.order_items} />}
               {["submitted", "accepted", "part_fulfilled"].includes(o.status) && !billOf(o) && <CancelOrderButton order={o.id} biz={biz} />}
+              <OrderOutcomePanel orderId={o.id} biz={biz} status={o.status} createdAt={o.created_at} shopName={shop.businesses?.legal_name ?? ""} distributorName={names[o.distributor_id] ?? "—"}
+                items={o.order_items.map((i) => ({ id: i.id, product_name: i.product_name, requested_qty: Number(i.requested_qty), confirmed_qty: i.confirmed_qty === null ? null : Number(i.confirmed_qty) }))}
+                receiptLines={receiptOf(o)?.order_receipt_lines} hasReceipt={!!receiptOf(o)} />
             </li>
           ))}
         </ul>
