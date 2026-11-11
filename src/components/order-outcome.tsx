@@ -67,15 +67,13 @@ export function OrderOutcomePanel({
       if (e1) throw e1;
       if ((count ?? 0) > 0) return "already" as const;
       const { data: u } = await supabase.auth.getUser();
-      const { error } = await supabase
-        .from("shortage_items")
-        .insert(
-          missedShortageRows(orderId, o).map((r) => ({
-            ...r,
-            business_id: biz,
-            created_by: u.user!.id,
-          })),
-        );
+      const { error } = await supabase.from("shortage_items").insert(
+        missedShortageRows(orderId, o).map((r) => ({
+          ...r,
+          business_id: biz,
+          created_by: u.user!.id,
+        })),
+      );
       if (error) throw error;
       return "added" as const;
     },
