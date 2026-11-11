@@ -141,3 +141,54 @@ test("product photos: name and strength are taken together from one reading", ()
   const other = mergeProductParses({ ...named, fields: { ...named.fields, strength: null } } as never, { ...named, fields: { ...named.fields, product_name: "Pan-D" } } as never);
   expect(other.fields.strength).toBeNull(); // a different name's strength is never borrowed
 });
+
+// Rules added after the 11 Nov 2026 trial on 20 real shop photos (values below are made up).
+import { combineRotatedParses, nameFromKnownProducts, MIN_NAME_CONFIDENCE } from "./chemist-photo-ocr";
+import { packFromLabel, parseLabel } from "./label-reading";
+
+const pg = (text: string, confidence: number, side: "front" | "back" = "front") =>
+  ({ side, name: "p.jpg", type: "image/jpeg", path: "p-" + side, size: 1, text, confidence }) as RecognizedPage;
+
+test("a name is not guessed from a page read with low confidence; labelled values still are", () => {
+  const text = "Baron No\nB.No.: ZT250365A\nMFD.: 11/2025 EXP.: 10/2027\nM.R.P. RS.: 384.38 FOR 10 CAPSULES";
+  const low = mapLocalOcrToCapture("product", [pg(text, MIN_NAME_CONFIDENCE - 1), pg(text, MIN_NAME_CONFIDENCE - 1, "back")]);
+  expect(low.fields.product_name).toBeNull();
+  expect(low.unclear).toContain("product name");
+  expect([low.fields.batch, low.fields.expiry_date, low.fields.mrp, low.fields.pack]).toEqual(["ZT250365A", "2027-10-31", 384.38, "10 CAPSULES"]);
+  const high = mapLocalOcrToCapture("product", [pg("Zentac 10\n" + text, MIN_NAME_CONFIDENCE + 5)]);
+  expect(high.fields.product_name).toBe("Zentac 10");
+});
+
+test("stamped formats from real strips are read", () => {
+  expect(parseLabel("B.NO. ZVM25001 MFG.DATE JAN.2025\nEXPIRYDATE DEC.2026 M.R.P.Rs.97.50\nFOR 10 TABS. INCLUSIVE OF ALL TAXES")).toMatchObject({ batch: "ZVM25001", expiry_date: "2026-12-31", mrp: 97.5, pack: "10 TABS" });
+  expect(parseLabel("RS.146.89 FOR 10 TABS.\nB.NO.6ZN0629 MFD.MAR.26 EXP.FEB.29")).toMatchObject({ batch: "6ZN0629", expiry_date: "2029-02-28", mrp: 146.89, pack: "10 TABS" });
+  expect(parseLabel("B.No.:ZTH2592A Mfg.Dt.:08/2026 Exp.Dt.:07/2028 M.R.P.Rs.312.00 (Incl.of all taxes) per 10 Tablets")).toMatchObject({ batch: "ZTH2592A", expiry_date: "2028-07-31", mrp: 312, pack: "10 Tablets" });
+});
+
+test("a price that runs into letters is not taken as the MRP", () => {
+  expect(parseLabel("B.No ZTH0952A M.R.P.Rs.30CH").mrp).toBeNull();
+});
+
+test("pack is never taken from a strength, a dose or a stray 'N x M'", () => {
+  for (const t of ["Racecadotril IP 100 mg q.s. 4 g", "Each 5 ml contains Paracetamol 250 mg", "2 x 5", "3 X34 wxy", "Aciclovir 400 mg in a flavoured base 55g"]) expect(packFromLabel(t)).toBeNull();
+  expect(packFromLabel("1 x 10 Tablets")).toBe("1 x 10");
+  expect(packFromLabel("PER 30 TABS.INCL.OF ALL TAXES")).toBe("30 TABS");
+  expect(packFromLabel("Syrup 100 ml")).toBe("100 ml");
+  expect(packFromLabel("Net Qty: 15 g")).toBe("Net Qty: 15 g");
+});
+
+test("a pack already in the shop's stock list is named from the text that was read", () => {
+  const known = ["Zivir", "Zivir 400 DT", "Zentac 10", "AB"];
+  expect(nameFromKnownProducts("xx ZIVIR-400 DT zz Dispersible", known)).toBe("Zivir 400 DT");
+  expect(nameFromKnownProducts("nothing here", known)).toBeNull();
+  expect(nameFromKnownProducts("AB cd", known)).toBeNull(); // too short to trust
+});
+
+test("rotations: the name comes from the most confident reading, other fields from whoever found them", () => {
+  const upright = mapLocalOcrToCapture("product", [pg("garbled", 30), pg("B.No. ZX1234 Exp. 05/2027 M.R.P. Rs. 50.00 for 10 tabs", 30, "back")]);
+  const sideways = mapLocalOcrToCapture("product", [pg("Zentac 10\nTablets IP", 72)]);
+  const both = combineRotatedParses([upright, sideways]);
+  expect(both.fields.product_name).toBe("Zentac 10");
+  expect([both.fields.batch, both.fields.expiry_date, both.fields.mrp]).toEqual(["ZX1234", "2027-05-31", 50]);
+  expect(both.unclear).toEqual([]);
+});
