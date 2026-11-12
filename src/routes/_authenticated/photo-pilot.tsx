@@ -7,7 +7,7 @@ import { Camera, ImagePlus } from "lucide-react";
 import { SiteShell } from "@/components/site-shell";
 import { Button } from "@/components/ui/button";
 import { Loading, LoadFailed } from "@/components/net-status";
-import { BackHome, NotMember } from "@/components/task-nav";
+import { NotMember } from "@/components/task-nav";
 import { useMyShops, ShopPicker } from "@/hooks/use-my-shops";
 import { useSession } from "@/hooks/use-session";
 import { usePlatformOwner } from "@/hooks/use-platform-owner";
@@ -34,8 +34,6 @@ function PhotoPilotPage() {
   return (
     <SiteShell>
       <main className="mx-auto max-w-3xl space-y-5 px-4 py-6">
-        <BackHome />
-        <h1 className="text-3xl font-bold text-primary">{t(u.title)}</h1>
         {!ready || shops.isLoading ? <Loading /> : shops.error ? <LoadFailed onRetry={() => void shops.refetch()} /> : !biz || !user ? (
           <NotMember message={{ en: "Join a chemist shop to take product photos.", te: "ఉత్పత్తి ఫోటోల కోసం ఒక కెమిస్ట్ షాప్‌లో చేరండి." }} />
         ) : (
@@ -57,7 +55,6 @@ function Pilot({ biz, user }: { biz: string; user: string }) {
   const sessionKey = `${PILOT_SESSION_KEY}:${user}:${biz}`;
   const localKey = (id: string) => `${captureKey(biz, "product-pilot", user)}:${id}`;
   const [items, setItems] = useState<Item[]>([]);
-  const [ended, setEnded] = useState(false);
   const [busy, setBusy] = useState(false);
   const queue = useRef<string[]>([]);
   const running = useRef(0);
@@ -140,7 +137,7 @@ function Pilot({ biz, user }: { biz: string; user: string }) {
   }
 
   function retake(id: string) { retakeFor.current = id; camera.current?.click(); }
-  function newSession() { for (const x of items) if (x.thumb) URL.revokeObjectURL(x.thumb); setItems([]); saveIds([]); setEnded(false); }
+  function newSession() { for (const x of items) if (x.thumb) URL.revokeObjectURL(x.thumb); setItems([]); saveIds([]); }
 
   const c = countStates(items.map((x) => x.state));
   const redo = items.filter((x) => x.state === "redo");
@@ -150,39 +147,30 @@ function Pilot({ biz, user }: { biz: string; user: string }) {
     <div className="space-y-5">
       <input ref={camera} type="file" accept="image/*" capture="environment" hidden onChange={(e) => { const f = Array.from(e.target.files ?? []); e.target.value = ""; void addPhotos(f); }} />
       <input ref={gallery} type="file" accept="image/*" multiple hidden onChange={(e) => { const f = Array.from(e.target.files ?? []); e.target.value = ""; void addPhotos(f); }} />
-      {!ended ? (
-        <>
-          <button type="button" onClick={() => { retakeFor.current = null; camera.current?.click(); }} disabled={busy}
-            className="flex min-h-40 w-full flex-col items-center justify-center gap-3 rounded-3xl bg-primary text-2xl font-bold text-primary-foreground active:scale-[.98] disabled:opacity-60">
-            <Camera aria-hidden className="h-12 w-12" />{t(u.take)}
-          </button>
-          <div className="flex items-center justify-between gap-3">
-            <Button type="button" variant="outline" onClick={() => gallery.current?.click()} disabled={busy}><ImagePlus aria-hidden className="mr-2 h-5 w-5" />{t(u.gallery)}</Button>
-            <p className="text-lg font-semibold" aria-live="polite">{t(u.taken)}: {items.length}</p>
-          </div>
-          <p className="text-xs text-muted-foreground">{t(u.consent)}</p>
-          {items.length > 0 && <Button type="button" size="lg" className="w-full" variant="secondary" onClick={() => setEnded(true)}>{t(u.end)}</Button>}
-        </>
-      ) : (
+      <button type="button" onClick={() => { retakeFor.current = null; camera.current?.click(); }} disabled={busy}
+        className="flex min-h-40 w-full flex-col items-center justify-center gap-3 rounded-3xl bg-primary text-2xl font-bold text-primary-foreground active:scale-[.98] disabled:opacity-60">
+        <Camera aria-hidden className="h-12 w-12" />{t(u.take)}
+      </button>
+      <Button type="button" variant="outline" size="lg" className="w-full" onClick={() => gallery.current?.click()} disabled={busy}><ImagePlus aria-hidden className="mr-2 h-5 w-5" />{t(u.gallery)}</Button>
+      {items.length > 0 && (
         <>
           <ul className="grid grid-cols-2 gap-3 text-center" aria-live="polite">
-            <li className="rounded-2xl bg-muted p-4"><p className="text-3xl font-bold">{c.read}</p><p>{t(u.read)}</p></li>
+            <li className="rounded-2xl bg-green-100 p-4 text-green-900"><p className="text-3xl font-bold">{c.read}</p><p>{t(u.read)}</p></li>
             <li className="rounded-2xl bg-muted p-4"><p className="text-3xl font-bold">{c.reading + c.saving}</p><p>{t(u.reading)}</p></li>
           </ul>
-          {redo.length > 0 ? (
-            <section className="space-y-3">
-              <h2 className="text-xl font-bold text-destructive">{t(u.redo)} ({redo.length})</h2>
+          {redo.length > 0 && (
+            <section className="space-y-3 rounded-2xl bg-red-100 p-3" role="status">
+              <h2 className="text-xl font-bold text-red-900">{t(u.redo)} ({redo.length})</h2>
               <ul className="grid grid-cols-2 gap-3">
                 {redo.map((x) => (
-                  <li key={x.id} className="space-y-2 rounded-2xl border p-2">
+                  <li key={x.id} className="space-y-2 rounded-2xl bg-white p-2">
                     {x.thumb ? <img src={x.thumb} alt="" className="aspect-square w-full rounded-xl object-cover" /> : <div className="aspect-square w-full rounded-xl bg-muted" />}
-                    <Button type="button" className="w-full" onClick={() => retake(x.id)} disabled={busy}><Camera aria-hidden className="mr-2 h-4 w-4" />{t(u.retake)}</Button>
+                    <Button type="button" className="min-h-12 w-full" onClick={() => retake(x.id)} disabled={busy}><Camera aria-hidden className="mr-2 h-4 w-4" />{t(u.retake)}</Button>
                   </li>
                 ))}
               </ul>
             </section>
-          ) : c.reading + c.saving === 0 ? <p className="text-lg font-semibold text-primary">{t(u.allRead)}</p> : null}
-          {c.reading + c.saving > 0 && <p className="text-muted-foreground">{t(u.carryOn)}</p>}
+          )}
           {isOwner && Object.keys(readers).length > 0 && (
             <p className="rounded-xl border border-dashed p-3 text-xs text-muted-foreground">{t(u.readers)}: {Object.entries(readers).map(([k, n]) => `${k} ${n}`).join(" · ")}</p>
           )}
@@ -192,6 +180,7 @@ function Pilot({ biz, user }: { biz: string; user: string }) {
           </div>
         </>
       )}
+      <Link to="/simple" className="block py-3 text-center text-muted-foreground underline">{t(u.back)}</Link>
     </div>
   );
 }

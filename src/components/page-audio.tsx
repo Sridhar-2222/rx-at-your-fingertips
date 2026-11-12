@@ -158,7 +158,7 @@ export function PageAudio() {
     }
   }
   const btn = "inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl border border-primary/25 bg-background px-3 py-2 font-semibold text-primary disabled:opacity-50";
-  if (location.pathname === "/") return null;
+  if (["/", "/simple", "/photo-pilot"].includes(location.pathname)) return null; // buttons-only screens
   return (
     <details className="mx-auto w-full max-w-2xl px-4" onToggle={(e) => { if (!e.currentTarget.open) { stop(); setPending(null); setNote(""); } }}>
       <summary className="flex min-h-12 cursor-pointer items-center gap-2 py-2 font-semibold text-primary"><Volume2 aria-hidden className="h-5 w-5" />{t(u.title)}</summary>
