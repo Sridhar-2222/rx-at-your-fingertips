@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { Building2, LogIn, Pill, Stethoscope, Truck, User } from "lucide-react";
+import { Building2, Pill, Stethoscope, Truck, User } from "lucide-react";
 import { SiteShell } from "@/components/site-shell";
 import { roles, ui, type RoleId } from "@/lib/content";
 import { useLang } from "@/lib/i18n";
@@ -83,9 +83,8 @@ function Index() {
         </section>
       )}
       <div className="mx-auto max-w-2xl space-y-5 px-4 py-6">
-        <h1 className="text-2xl font-bold text-primary">{t(ui.tagline)}</h1>
         <nav aria-label={t(ui.chooseRole)}>
-          <ul className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-3">
+          <ul className="grid grid-cols-2 gap-3">
             {HOME_ROLES.map((id) => {
               const Icon = roleIcons[id];
               return (
@@ -102,17 +101,6 @@ function Index() {
                 </li>
               );
             })}
-            <li className="min-w-0">
-              <Link
-                to="/auth"
-                className={`${tile} border-primary bg-primary text-primary-foreground hover:bg-primary/90`}
-              >
-                <span className="flex h-11 w-11 items-center justify-center rounded-full bg-primary-foreground/15 sm:h-12 sm:w-12">
-                  <LogIn aria-hidden className="h-6 w-6" />
-                </span>
-                <span className="block font-bold leading-tight">{t(authUi.signIn)}</span>
-              </Link>
-            </li>
           </ul>
         </nav>
       </div>

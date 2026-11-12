@@ -80,6 +80,7 @@ export function SiteShell({ children, brand }: { children: ReactNode; brand?: Sh
               {t(verticalUi.switchApp)}
             </button>
           )}
+          <OwnerOnly>
           <details className="group">
             <summary className="min-h-11 cursor-pointer font-semibold">{t(ui.moreLinks)}</summary>
             <nav className="flex flex-wrap gap-2 pt-2">
@@ -114,7 +115,11 @@ export function SiteShell({ children, brand }: { children: ReactNode; brand?: Sh
             </Link>
             </nav>
           </details>
-          <p className="mt-3 px-3 text-sm opacity-80">{t(ui.footer)}</p>
+          </OwnerOnly>
+          <nav className="flex gap-2 text-sm">
+            <Link to="/privacy" className="inline-flex min-h-11 items-center px-3 underline">{t(ui.navPrivacy)}</Link>
+            <Link to="/terms" className="inline-flex min-h-11 items-center px-3 underline">{t(ui.navTerms)}</Link>
+          </nav>
           <p className="mt-1 px-3 text-xs opacity-80">{t(businessUi.footer)}</p>
         </div>
       </footer>
