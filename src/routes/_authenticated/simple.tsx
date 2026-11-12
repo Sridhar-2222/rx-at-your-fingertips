@@ -3,7 +3,7 @@
 // go into the order are listed as "Not uploaded". Stock photos use the existing quick-photo flow (/photo-pilot).
 import { createFileRoute, Link, Navigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Camera, ClipboardList, Loader2 } from "lucide-react";
 import { SiteShell } from "@/components/site-shell";
 import { useMyShops } from "@/hooks/use-my-shops";
@@ -13,7 +13,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { compressImage, PHOTO } from "@/lib/image-compress";
 import { clearPending, keepPending, loadPending, type PendingShortage } from "@/lib/simple-store";
 import {
-  missingFromNote, notUploaded, orderBadge, orderItems, orderNote, simpleUi as u, type SimpleLine,
+  answerItems, missingFromNote, notUploaded, orderBadge, orderItems, orderNote, simpleUi as u, type SimpleLine,
 } from "@/lib/simple";
 
 export const Route = createFileRoute("/_authenticated/simple")({ component: SimplePage });
@@ -25,7 +25,9 @@ const big =
 function SimplePage() {
   const shops = useMyShops();
   const { session, ready } = useSession();
-  const shop = (shops.data ?? []).find((s) => s.businesses?.kind === "chemist")?.business_id;
+  const list = shops.data ?? [];
+  const shop = list.find((s) => s.businesses?.kind === "chemist")?.business_id;
+  const dist = list.find((s) => s.businesses?.kind === "distributor")?.business_id;
   const user = session?.user.id;
   return (
     <SiteShell>
@@ -34,6 +36,8 @@ function SimplePage() {
           <Loader2 className="mx-auto size-10 animate-spin text-primary" aria-label="…" />
         ) : shop && user ? (
           <Simple key={`${user}:${shop}`} shop={shop} user={user} />
+        ) : dist && user ? (
+          <DistributorSimple key={`${user}:${dist}`} shop={dist} />
         ) : (
           <Navigate to="/pharmacy" replace />
         )}
@@ -217,5 +221,97 @@ function MyOrders({ shop }: { shop: string }) {
         );
       })}
     </section>
+  );
+}
+
+type PartyItem = { id: string; order_id: string; product_name: string; requested_qty: number; confirmed_qty: number | null };
+
+/** Distributor: new chemist orders, one tap per line (Supply / Not available), then Confirm. */
+function DistributorSimple({ shop }: { shop: string }) {
+  const { t } = useLang();
+  const [flash, setFlash] = useState<Flash | null>(null);
+  const orders = useQuery({
+    queryKey: ["simple-dist-orders", shop],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("orders").select("id, chemist_id, status, note, created_at")
+        .eq("distributor_id", shop).order("created_at", { ascending: false }).limit(30);
+      if (error) throw error;
+      const rows = data ?? [];
+      const { data: links } = await supabase.rpc("list_trade_links", { p_business: shop });
+      const names = new Map((links ?? []).map((l) => [l.partner_id, l.partner_name]));
+      if (!rows.length) return [];
+      const { data: items, error: e2 } = await supabase.rpc("list_order_items_for_party", { p_business: shop, p_order_ids: rows.map((r) => r.id) });
+      if (e2) throw e2;
+      return rows.map((r) => ({ ...r, from: names.get(r.chemist_id) ?? "", items: ((items ?? []) as PartyItem[]).filter((i) => i.order_id === r.id) }));
+    },
+    refetchInterval: 30_000,
+  });
+  const open = (orders.data ?? []).filter((o) => o.status === "submitted");
+  const done = (orders.data ?? []).filter((o) => o.status !== "submitted").slice(0, 10);
+  return (
+    <>
+      {flash && (
+        <div role="status" className={`rounded-2xl p-4 text-lg font-semibold ${flash.tone === "ok" ? "bg-green-100 text-green-900" : "bg-red-100 text-red-900"}`}>{flash.text}</div>
+      )}
+      <h1 className="text-2xl font-bold text-primary">{t(u.incoming)}</h1>
+      {orders.isLoading ? <Loader2 className="mx-auto size-10 animate-spin text-primary" /> : !open.length && <p className="text-lg">{t(u.noNew)}</p>}
+      {open.map((o) => <IncomingOrder key={o.id} order={o} shop={shop} onDone={setFlash} />)}
+      {!!done.length && (
+        <section className="space-y-2 pt-2">
+          <h2 className="text-xl font-bold text-primary">{t(u.answered)}</h2>
+          {done.map((o) => {
+            const b = orderBadge(o.status);
+            return (
+              <div key={o.id} className="flex items-center justify-between gap-2 rounded-2xl border p-3">
+                <span>{o.from} · {o.items.length}</span>
+                <span className="rounded-full bg-muted px-3 py-1 text-sm font-bold">{t(u[b])}</span>
+              </div>
+            );
+          })}
+        </section>
+      )}
+      <Link to="/pharmacy" className="block py-4 text-center text-base text-muted-foreground underline">{t(u.more)}</Link>
+    </>
+  );
+}
+
+function IncomingOrder({ order, shop, onDone }: {
+  order: { id: string; from: string; note: string | null; created_at: string; items: PartyItem[] };
+  shop: string; onDone: (f: Flash) => void;
+}) {
+  const { t } = useLang();
+  const qc = useQueryClient();
+  const [off, setOff] = useState<Set<string>>(new Set());
+  const missing = missingFromNote(order.note);
+  const save = useMutation({
+    mutationFn: async () => {
+      const { error } = await supabase.rpc("respond_order", { p_order: order.id, p_reject: false, p_items: answerItems(order.items, off) });
+      if (error) throw error;
+    },
+    onSuccess: () => { onDone({ tone: "ok", text: t(u.orderConfirmed) }); void qc.invalidateQueries({ queryKey: ["simple-dist-orders", shop] }); },
+    onError: () => onDone({ tone: "bad", text: t(u.confirmFailed) }),
+  });
+  const toggle = (id: string, unavailable: boolean) => setOff((s) => { const n = new Set(s); if (unavailable) n.add(id); else n.delete(id); return n; });
+  return (
+    <div className="space-y-3 rounded-2xl border-2 border-primary/30 p-3">
+      <p className="text-lg font-bold">{order.from}</p>
+      <ul className="space-y-2">
+        {order.items.map((i) => (
+          <li key={i.id} className="space-y-1">
+            <p className="text-lg">{i.product_name} × {Number(i.requested_qty)}</p>
+            <div className="grid grid-cols-2 gap-2">
+              <button type="button" onClick={() => toggle(i.id, false)}
+                className={`min-h-12 rounded-xl text-lg font-bold ${off.has(i.id) ? "border" : "bg-green-600 text-white"}`}>{t(u.supply)}</button>
+              <button type="button" onClick={() => toggle(i.id, true)}
+                className={`min-h-12 rounded-xl text-lg font-bold ${off.has(i.id) ? "bg-red-600 text-white" : "border"}`}>{t(u.unavailable)}</button>
+            </div>
+          </li>
+        ))}
+      </ul>
+      {!!missing.length && <p className="text-sm text-red-800"><b>{t(u.notUploaded)}:</b> {missing.join(", ")}</p>}
+      <button type="button" className={big} disabled={save.isPending} onClick={() => save.mutate()}>
+        {save.isPending ? <Loader2 className="size-8 animate-spin" /> : t(u.confirm)}
+      </button>
+    </div>
   );
 }

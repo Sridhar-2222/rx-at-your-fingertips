@@ -66,6 +66,9 @@ export const simpleUi = {
   notUploaded: p("Not uploaded", "అప్‌లోడ్ కాలేదు"), notSupplied: p("Not supplied", "సరఫరా చేయలేదు"),
   noneRead: p("Nothing could be read. Take the photo again.", "ఏదీ చదవలేకపోయాం. మళ్లీ ఫోటో తీయండి."),
   pending: p("Last photo not sent", "చివరి ఫోటో పంపలేదు"), notSetUp: p("Reading is not set up yet", "చదవడం ఇంకా సెటప్ కాలేదు"),
+  incoming: p("New orders", "కొత్త ఆర్డర్లు"), supply: p("Supply", "సరఫరా"), confirm: p("Confirm", "నిర్ధారించండి"),
+  orderConfirmed: p("Order confirmed", "ఆర్డర్ నిర్ధారించాం"), confirmFailed: p("Not saved. Try again.", "సేవ్ కాలేదు. మళ్లీ ప్రయత్నించండి."),
+  noNew: p("No new orders", "కొత్త ఆర్డర్లు లేవు"), answered: p("Answered", "జవాబు ఇచ్చినవి"),
   missingQty: p("Quantity not visible — stock kept at 0 for review", "పరిమాణం కనిపించలేదు — తనిఖీ కోసం స్టాక్ 0గా ఉంచాం"),
 };
 /** "Not uploaded: a; b" is kept in the order note so the list is still there when the order is reopened. */
@@ -86,4 +89,9 @@ export function orderBadge(status: string): OrderBadge {
   if (status === "part_fulfilled") return "partial";
   if (status === "rejected" || status === "cancelled") return "notSupplied";
   return "confirmed";
+}
+
+/** Distributor answer: each line is fully supplied or not available (0). */
+export function answerItems(items: { id: string; requested_qty: number }[], unavailable: Set<string>) {
+  return items.map((i) => ({ id: i.id, confirmed_qty: unavailable.has(i.id) ? 0 : Number(i.requested_qty) }));
 }

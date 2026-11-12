@@ -26,3 +26,8 @@ describe("simple shortage list", () => {
     expect(orderBadge("rejected")).toBe("notSupplied");
   });
 });
+import { answerItems } from "./simple";
+test("distributor answer: not available lines get 0, others full quantity", () => {
+  expect(answerItems([{ id: "a", requested_qty: 10 }, { id: "b", requested_qty: 3 }], new Set(["b"])))
+    .toEqual([{ id: "a", confirmed_qty: 10 }, { id: "b", confirmed_qty: 0 }]);
+});

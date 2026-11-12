@@ -90,7 +90,7 @@ function Index() {
               const Icon = roleIcons[id];
               return (
                 <li key={id} className="min-w-0">
-                  {id === "chemist" ? (
+                  {id === "chemist" || id === "distributor" ? (
                     <Link to="/simple" className={tile}>
                       <RoleTile Icon={Icon} name={t(roles[id].name)} />
                     </Link>
