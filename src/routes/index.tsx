@@ -1,15 +1,10 @@
-import { HomeAction } from "@/components/home-action";
-import { benefitUi } from "@/lib/benefit-navigation";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { VaultButton } from "@/components/vault-button";
 import { useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { SayIt } from "@/components/say-it";
 import { Building2, LogIn, Pill, Stethoscope, Truck, User } from "lucide-react";
 import { SiteShell } from "@/components/site-shell";
-import { ROLE_IDS, roles, ui, type RoleId } from "@/lib/content";
+import { roles, ui, type RoleId } from "@/lib/content";
 import { useLang } from "@/lib/i18n";
-import { demoUi } from "@/lib/demo-content";
 import { invitedRole, parseInvitation } from "@/lib/pilot-sharing";
 import { authUi } from "@/lib/auth-content";
 import { savedVertical } from "@/lib/verticals";
@@ -44,8 +39,11 @@ export const roleIcons: Record<RoleId, typeof Pill> = {
   doctor: Stethoscope,
 };
 
+/** Pilot home shows only these roles; other role pages stay reachable by URL. */
+const HOME_ROLES: RoleId[] = ["chemist", "distributor"];
+
 const tile =
-  "flex h-full min-h-28 flex-col items-center justify-center gap-2 rounded-2xl border-2 border-primary/30 bg-background p-3 text-center shadow-sm transition hover:border-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+  "flex h-full min-h-32 flex-col items-center justify-center gap-2 rounded-2xl border-2 border-primary/30 bg-background p-3 text-center shadow-sm transition hover:border-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 /** Opening page (owner, 8 Nov 2026): buttons only. Signed-in people go straight to their own button home. */
 function Index() {
@@ -86,10 +84,9 @@ function Index() {
       )}
       <div className="mx-auto max-w-2xl space-y-5 px-4 py-6">
         <h1 className="text-2xl font-bold text-primary">{t(ui.tagline)}</h1>
-        <HomeAction title={benefitUi.ask} icon="voice"><SayIt kind="visitor" /></HomeAction>
         <nav aria-label={t(ui.chooseRole)}>
-          <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3">
-            {ROLE_IDS.map((id) => {
+          <ul className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-3">
+            {HOME_ROLES.map((id) => {
               const Icon = roleIcons[id];
               return (
                 <li key={id} className="min-w-0">
@@ -117,13 +114,6 @@ function Index() {
             </li>
           </ul>
         </nav>
-        <VaultButton />
-        <Link
-          to="/demo"
-          className="flex min-h-12 items-center justify-center rounded-xl border-2 border-primary font-bold text-primary"
-        >
-          {t(demoUi.enter)}
-        </Link>
       </div>
     </SiteShell>
   );
