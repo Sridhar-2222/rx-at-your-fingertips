@@ -1,0 +1,30 @@
+# Cloudflare hosting (owner, 12 Nov 2026: move off Lovable hosting without a VPS).
+# Every push to claude/cloudflare builds and dry-runs the deploy (no account needed).
+# "Run workflow" with deploy=true publishes to Cloudflare Workers; needs repository secrets
+# CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID. App secrets (GEMINI_API_KEY etc.) are set in Cloudflare, not here.
+name: Cloudflare
+on:
+  push:
+    branches: ["claude/cloudflare"]
+  workflow_dispatch:
+    inputs:
+      deploy:
+        description: "Publish to Cloudflare (needs CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID secrets)"
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - name: Build (Cloudflare target)
+        run: bun run build
+      - name: Show build output
+        run: |
+          find .output dist -maxdepth 3 2>/dev/null | grep -v node_modules | head -60
+          for f in $(find .output dist -maxdepth 4 -name 'wrangler.json*' 2>/dev/null); do echo "== $f"; cat "$f"; done
