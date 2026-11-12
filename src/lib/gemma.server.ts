@@ -20,6 +20,7 @@ export const gemmaTiming = { pauseMs: GEMMA_RETRY_PAUSE_MS };
 export async function callGemma(parts: GemmaPart[], maxOutputTokens: number, maxChars?: number, model: string = GEMMA_MODEL): Promise<string> {
   const key = gemmaKey();
   if (!key) throw new GemmaError("not_configured");
+  // Gemini 2.x takes thinkingBudget; Gemma and Gemini 3.x take thinkingLevel.
   const thinkingConfig = model.startsWith("gemini-2") ? { thinkingBudget: 0 } : { thinkingLevel: "minimal" };
   const json = model.startsWith("gemini") ? { responseMimeType: "application/json" } : {};
   const body = JSON.stringify({ contents: [{ role: "user", parts }], generationConfig: { maxOutputTokens, temperature: 0, thinkingConfig, ...json } });

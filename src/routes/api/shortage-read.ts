@@ -6,7 +6,18 @@ import { parseSimpleLines, SHORTAGE_PROMPT } from "@/lib/simple";
 // Shortage-book photo -> lines (owner, 12 Nov 2026). Google Gemini Flash for speed and handwriting, same Google key.
 // The photo comes straight from the phone in this request and is NOT stored anywhere; only a member of the chemist
 // shop may send one. If the request fails, the phone still has the photo and the person taps Try again.
-const MODEL = () => process.env["SHORTAGE_READ_MODEL"] || "gemini-2.5-flash";
+// Google's list (checked 12 Nov 2026): 3.8 Flash is the recommended current model; 2.5 Flash is only open to keys that
+// used it before. Try each in turn when a model is not available to this key (provider_error), never on quota/key errors.
+const MODELS = () => [process.env["SHORTAGE_READ_MODEL"], "gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-2.5-flash"]
+  .filter((m, i, a): m is string => !!m && a.indexOf(m) === i);
+async function readWithFallback(parts: Parameters<typeof callGemma>[0]): Promise<string> {
+  let last: unknown;
+  for (const model of MODELS()) {
+    try { return await callGemma(parts, 6000, undefined, model); }
+    catch (e) { last = e; if (!(e instanceof GemmaError && e.code === "provider_error")) throw e; }
+  }
+  throw last;
+}
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export const Route = createFileRoute("/api/shortage-read")({
@@ -25,9 +36,8 @@ export const Route = createFileRoute("/api/shortage-read")({
           const { data: member } = await supabase.rpc("is_business_member", { p_business: shop });
           if (member !== true) throw new GemmaError("forbidden");
           if (!gemmaKey()) throw new GemmaError("not_configured");
-          const out = await callGemma(
-            [{ text: SHORTAGE_PROMPT }, { inline_data: { mime_type: photo.type, data: toBase64(new Uint8Array(await photo.arrayBuffer())) } }],
-            6000, undefined, MODEL());
+          const out = await readWithFallback(
+            [{ text: SHORTAGE_PROMPT }, { inline_data: { mime_type: photo.type, data: toBase64(new Uint8Array(await photo.arrayBuffer())) } }]);
           const lines = parseSimpleLines(parseJsonObject(out)["lines"]);
           return Response.json({ ok: true, lines }, { headers: { "cache-control": "no-store" } });
         } catch (e) {

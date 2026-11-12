@@ -98,10 +98,11 @@ function Simple({ shop, user }: { shop: string; user: string }) {
         setFlash({ tone: "bad", text: t(u.noneRead), list: missing });
         return;
       }
-      const { error } = await supabase.rpc("submit_order", {
+      const { data: orderId, error } = await supabase.rpc("submit_order", {
         p_chemist: shop, p_distributor: distributor, p_request: job.id, p_note: orderNote(missing), p_items: items,
       });
       if (error) { setFlash({ tone: "bad", text: t(u.failed), retry: true }); return; }
+      if (orderId) await attachPhoto(shop, orderId, job.file); // the distributor sees the paper list; never blocks the order
       await clearPending(user, shop);
       setFlash({ tone: "ok", text: t(u.sent).replace("{n}", String(items.length)), list: missing });
       void qc.invalidateQueries({ queryKey: ["simple-orders", shop] });
@@ -224,6 +225,30 @@ function MyOrders({ shop }: { shop: string }) {
   );
 }
 
+/** Keep the shortage photo with the order (bucket order-files, path chemist/order/id.jpg). Failure is ignored. */
+async function attachPhoto(shop: string, order: string, file: Blob) {
+  try {
+    const id = crypto.randomUUID();
+    const path = `${shop}/${order}/${id}.jpg`;
+    const up = await supabase.storage.from("order-files").upload(path, file, { contentType: "image/jpeg", upsert: false });
+    if (up.error) return;
+    await supabase.rpc("attach_order_file", { p_id: id, p_order: order, p_path: path, p_name: "shortage-list.jpg", p_mime: "image/jpeg" });
+  } catch { /* the order is already placed */ }
+}
+
+/** Signed links (10 min) to the shortage photos of these orders, for the distributor. */
+async function orderPhotos(orderIds: string[]): Promise<Map<string, string[]>> {
+  const out = new Map<string, string[]>();
+  if (!orderIds.length) return out;
+  const { data } = await supabase.from("order_attachments").select("order_id, file_path, mime_type").in("order_id", orderIds);
+  for (const a of data ?? []) {
+    if (!a.mime_type.startsWith("image/")) continue;
+    const { data: s } = await supabase.storage.from("order-files").createSignedUrl(a.file_path, 600);
+    if (s?.signedUrl) out.set(a.order_id, [...(out.get(a.order_id) ?? []), s.signedUrl]);
+  }
+  return out;
+}
+
 type PartyItem = { id: string; order_id: string; product_name: string; requested_qty: number; confirmed_qty: number | null };
 
 /** Distributor: new chemist orders, one tap per line (Supply / Not available), then Confirm. */
@@ -242,7 +267,8 @@ function DistributorSimple({ shop }: { shop: string }) {
       if (!rows.length) return [];
       const { data: items, error: e2 } = await supabase.rpc("list_order_items_for_party", { p_business: shop, p_order_ids: rows.map((r) => r.id) });
       if (e2) throw e2;
-      return rows.map((r) => ({ ...r, from: names.get(r.chemist_id) ?? "", items: ((items ?? []) as PartyItem[]).filter((i) => i.order_id === r.id) }));
+      const photos = await orderPhotos(rows.filter((r) => r.status === "submitted").map((r) => r.id));
+      return rows.map((r) => ({ ...r, from: names.get(r.chemist_id) ?? "", photos: photos.get(r.id) ?? [], items: ((items ?? []) as PartyItem[]).filter((i) => i.order_id === r.id) }));
     },
     refetchInterval: 30_000,
   });
@@ -276,7 +302,7 @@ function DistributorSimple({ shop }: { shop: string }) {
 }
 
 function IncomingOrder({ order, shop, onDone }: {
-  order: { id: string; from: string; note: string | null; created_at: string; items: PartyItem[] };
+  order: { id: string; from: string; note: string | null; created_at: string; items: PartyItem[]; photos: string[] };
   shop: string; onDone: (f: Flash) => void;
 }) {
   const { t } = useLang();
@@ -295,6 +321,9 @@ function IncomingOrder({ order, shop, onDone }: {
   return (
     <div className="space-y-3 rounded-2xl border-2 border-primary/30 p-3">
       <p className="text-lg font-bold">{order.from}</p>
+      {order.photos.map((src) => (
+        <a key={src} href={src} target="_blank" rel="noreferrer"><img src={src} alt="" className="max-h-72 w-full rounded-xl border object-contain" /></a>
+      ))}
       <ul className="space-y-2">
         {order.items.map((i) => (
           <li key={i.id} className="space-y-1">
