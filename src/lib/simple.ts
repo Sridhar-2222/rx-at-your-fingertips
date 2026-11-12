@@ -6,11 +6,11 @@ export function parseSimpleLines(value: unknown): SimpleLine[] {
   if (!Array.isArray(value) || value.length > 100) throw new Error("bad_response");
   return value.map((v) => {
     const r = v && typeof v === "object" ? v as Record<string, unknown> : {};
-    const confidence = typeof r.confidence === "number" && Number.isFinite(r.confidence) ? Math.max(0, Math.min(1, r.confidence)) : 0;
-    const quantity = typeof r.quantity === "number" && Number.isFinite(r.quantity) && r.quantity > 0 && r.quantity <= 100000 ? r.quantity : null;
-    const name = text(r.name);
-    const unclear = r.unclear !== false || confidence < MIN_CONFIDENCE || !name || /\?|unclear|unreadable/i.test(name);
-    return { name: unclear ? "" : name, quantity, confidence, unclear, raw: text(r.raw, 500) };
+    const confidence = typeof r["confidence"] === "number" && Number.isFinite(r["confidence"]) ? Math.max(0, Math.min(1, r["confidence"])) : 0;
+    const quantity = typeof r["quantity"] === "number" && Number.isFinite(r["quantity"]) && r["quantity"] > 0 && r["quantity"] <= 100000 ? r["quantity"] : null;
+    const name = text(r["name"]);
+    const unclear = r["unclear"] !== false || confidence < MIN_CONFIDENCE || !name || /\?|unclear|unreadable/i.test(name);
+    return { name: unclear ? "" : name, quantity, confidence, unclear, raw: text(r["raw"], 500) };
   });
 }
 export function sendableLines(lines: SimpleLine[]) { return lines.filter(l => !l.unclear && l.confidence >= MIN_CONFIDENCE && !!l.name.trim()); }
@@ -40,7 +40,7 @@ export function parseStockRead(value: unknown): StockRead {
   const r = value && typeof value === "object" ? value as Record<string, unknown> : {};
   const field = (key: string, max = 60) => {
     const v = r[key] && typeof r[key] === "object" ? r[key] as Record<string, unknown> : {};
-    return v.unclear === false && typeof v.confidence === "number" && v.confidence >= MIN_CONFIDENCE ? text(v.value, max) : "";
+    return v["unclear"] === false && typeof v["confidence"] === "number" && v["confidence"] >= MIN_CONFIDENCE ? text(v["value"], max) : "";
   };
   const number = (key: string) => { const v = field(key); return /^\d+(\.\d{1,2})?$/.test(v) && Number(v) <= 1000000 ? Number(v) : null; };
   const date = field("expiry");
