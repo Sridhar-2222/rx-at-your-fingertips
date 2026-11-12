@@ -25,11 +25,10 @@ jobs:
       - name: Build (Cloudflare target)
         run: bun run build
       - name: Check the Worker bundle (dry run, no account needed)
-        working-directory: .output/server
+        # The build writes .wrangler/deploy/config.json, which points Wrangler at .output/server/wrangler.json.
         run: npx -y wrangler@4 deploy --dry-run --name rx-fingertip --outdir /tmp/cf-dry
       - name: Publish to Cloudflare
         if: github.event_name == 'workflow_dispatch' && inputs.deploy
-        working-directory: .output/server
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
