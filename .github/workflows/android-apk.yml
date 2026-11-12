@@ -23,7 +23,7 @@ jobs:
       - name: Install Capacitor
         run: |
           npm init -y >/dev/null
-          npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
+          npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @pantrist/capacitor-plugin-ml-kit-text-recognition@7
       - name: Generate Android project
         run: npx cap add android
       - name: Camera and file permissions
@@ -31,6 +31,11 @@ jobs:
           m=android/app/src/main/AndroidManifest.xml
           sed -i 's#<uses-permission android:name="android.permission.INTERNET" />#<uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-feature android:name="android.hardware.camera" android:required="false" />#' "$m"
           grep -q CAMERA "$m"
+          # ML Kit text model downloads with the app from the Play Store (plugin README).
+          sed -i 's#<application#<application#; s#</application>#    <meta-data android:name="com.google.mlkit.vision.DEPENDENCIES" android:value="ocr" />\n    </application>#' "$m"
+          grep -q mlkit.vision.DEPENDENCIES "$m"
+      - name: Show native plugins
+        run: grep -rho '@CapacitorPlugin(name = "[^"]*"' node_modules/@pantrist || true
       - name: Build debug APK
         run: |
           npx cap sync android

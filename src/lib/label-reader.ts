@@ -4,6 +4,7 @@
 // rules are unchanged: only drafts the person chose for AI, only label photos, only empty fields are filled, and
 // nothing reaches stock until a person taps Confirm. One reader per person + shop; it stops when either changes
 // or the person signs out. Closing the app pauses it; it carries on when Batch photos or Check & confirm is opened.
+import { hasNativeOcr } from "./native-ocr";
 import { supabase } from "@/integrations/supabase/client";
 import { applyReading, blankDetails, type CaptureDetails, type CapturePhoto, type ReadFields } from "./chemist-capture";
 import { postGemma, type GemmaResult } from "./gemma-content";
@@ -255,7 +256,7 @@ async function pilotOutcome(g: number, d: Draft, biz: string, mark: AiMark, path
   let looked = res.ok;
   if (!readEnough(first)) {
     const mem = typeof navigator !== "undefined" ? (navigator as Navigator & { deviceMemory?: number }).deviceMemory : undefined;
-    if (phoneCanRead(mem)) {
+    if (phoneCanRead(mem) || hasNativeOcr()) {
       emit({ id: d.id, status: "reading" });
       const second = await readOnPhone(d, paths);
       if (g !== gen) return "ok";

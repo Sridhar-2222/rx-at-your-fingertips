@@ -1,3 +1,4 @@
+import { hasNativeOcr, nativeOcrText } from "./native-ocr";
 import { parseInvoice, parseLabel } from "@/lib/label-reading";
 import { enhanceForReading, readingScale } from "@/lib/photo-enhance";
 import type { CaptureKind, CapturePhoto, ReadFields } from "@/lib/chemist-capture";
@@ -36,6 +37,7 @@ export function supportsLocalOcr(type: string): boolean {
 const MAX_PHOTOS = 10;
 const MAX_PHOTO_BYTES = 20 * 1024 * 1024;
 const MIN_PAGE_CONFIDENCE = 45;
+const NATIVE_CONFIDENCE = 80;
 /** Pack photos (curved, glossy) read with lower page confidence than paper; every value is still reviewed by a person. */
 const MIN_PRODUCT_CONFIDENCE = 25;
 const STRENGTH_RE =
@@ -58,6 +60,23 @@ export async function recognizeCapturePhotosLocally(
     throw new LocalOcrError("unsupported_format");
   if (photos.some((photo) => photo.size > MAX_PHOTO_BYTES)) throw new LocalOcrError("too_large");
   if (signal?.aborted) throw new LocalOcrError("cancelled");
+
+  // Inside the Android app: Google ML Kit on the phone (fast, offline). Falls back to Tesseract per photo.
+  if (hasNativeOcr()) {
+    const pages: RecognizedPage[] = [];
+    for (let index = 0; index < photos.length; index += 1) {
+      if (signal?.aborted) throw new LocalOcrError("cancelled");
+      const photo = photos[index]!;
+      onProgress?.({ stage: "recognizing", page: index + 1, total: photos.length, percent: 0 });
+      const blob = await loadPhoto(photo);
+      const text = await nativeOcrText(blob);
+      if (text === null) { pages.length = 0; break; }
+      // ML Kit gives no page score; text it returns is treated as a normal-quality read.
+      pages.push({ ...photo, text, confidence: text.trim() ? NATIVE_CONFIDENCE : 0 });
+      onProgress?.({ stage: "recognizing", page: index + 1, total: photos.length, percent: 100 });
+    }
+    if (pages.length === photos.length) return pages;
+  }
 
   const { createWorker } = await import("tesseract.js");
   let activePage = 1;
