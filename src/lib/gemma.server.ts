@@ -15,17 +15,21 @@ export type GemmaPart = { text: string } | { inline_data: { mime_type: string; d
  *  so the bounded output budget goes to the answer; any thought parts are still dropped in extractGemmaText. */
 export const gemmaTiming = { pauseMs: GEMMA_RETRY_PAUSE_MS };
 
-export async function callGemma(parts: GemmaPart[], maxOutputTokens: number, maxChars?: number): Promise<string> {
+/** Same Google key and retry rules; `model` lets the shortage-list reader use a faster Gemini Flash model
+ *  (owner, 12 Nov 2026: "use the best one and increase the speed"). Gemini 2.x takes thinkingBudget, not thinkingLevel. */
+export async function callGemma(parts: GemmaPart[], maxOutputTokens: number, maxChars?: number, model: string = GEMMA_MODEL): Promise<string> {
   const key = gemmaKey();
   if (!key) throw new GemmaError("not_configured");
-  const body = JSON.stringify({ contents: [{ role: "user", parts }], generationConfig: { maxOutputTokens, temperature: 0, thinkingConfig: { thinkingLevel: "minimal" } } });
+  const thinkingConfig = model.startsWith("gemini-2") ? { thinkingBudget: 0 } : { thinkingLevel: "minimal" };
+  const json = model.startsWith("gemini") ? { responseMimeType: "application/json" } : {};
+  const body = JSON.stringify({ contents: [{ role: "user", parts }], generationConfig: { maxOutputTokens, temperature: 0, thinkingConfig, ...json } });
   const deadline = Date.now() + GEMMA_TOTAL_BUDGET_MS;
   let res: Response | null = null;
   for (let attempt = 1; attempt <= 2; attempt++) {
     const waitMs = Math.min(GEMMA_TIMEOUT_MS, deadline - Date.now());
     let outcome: number | "timeout";
     try {
-      res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMMA_MODEL}:generateContent`, {
+      res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
         method: "POST",
         headers: { "content-type": "application/json", "x-goog-api-key": key },
         body,

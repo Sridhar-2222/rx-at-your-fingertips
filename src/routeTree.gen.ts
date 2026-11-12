@@ -58,6 +58,7 @@ import { Route as AuthenticatedPharmacyRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedPhotoBatchRouteImport } from './routes/_authenticated/photo-batch'
 import { Route as AuthenticatedPhotoCheckRouteImport } from './routes/_authenticated/photo-check'
 import { Route as AuthenticatedPhotoPilotRouteImport } from './routes/_authenticated/photo-pilot'
+import { Route as AuthenticatedSimpleRouteImport } from './routes/_authenticated/simple'
 import { Route as AuthenticatedPhotoReviewRouteImport } from './routes/_authenticated/photo-review'
 import { Route as AuthenticatedPurchaseInvoiceRouteImport } from './routes/_authenticated/purchase-invoice'
 import { Route as AuthenticatedRxReadingRouteImport } from './routes/_authenticated/rx-reading'
@@ -79,6 +80,7 @@ import { Route as AuthenticatedWhatsappLinkRouteImport } from './routes/_authent
 import { Route as ApiClaudeReadRouteImport } from './routes/api/claude-read'
 import { Route as ApiGemmaExplainRouteImport } from './routes/api/gemma-explain'
 import { Route as ApiGemmaReadRouteImport } from './routes/api/gemma-read'
+import { Route as ApiShortageReadRouteImport } from './routes/api/shortage-read'
 import { Route as ApiOpenaiReadRouteImport } from './routes/api/openai-read'
 import { Route as ApiReaderStatusRouteImport } from './routes/api/reader-status'
 import { Route as ApiVaultBillReadRouteImport } from './routes/api/vault-bill-read'
@@ -358,6 +360,11 @@ const AuthenticatedPhotoPilotRoute = AuthenticatedPhotoPilotRouteImport.update({
   path: '/photo-pilot',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedSimpleRoute = AuthenticatedSimpleRouteImport.update({
+  id: '/simple',
+  path: '/simple',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedPhotoReviewRoute =
   AuthenticatedPhotoReviewRouteImport.update({
     id: '/photo-review',
@@ -471,6 +478,11 @@ const ApiGemmaExplainRoute = ApiGemmaExplainRouteImport.update({
 const ApiGemmaReadRoute = ApiGemmaReadRouteImport.update({
   id: '/api/gemma-read',
   path: '/api/gemma-read',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiShortageReadRoute = ApiShortageReadRouteImport.update({
+  id: '/api/shortage-read',
+  path: '/api/shortage-read',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiOpenaiReadRoute = ApiOpenaiReadRouteImport.update({
@@ -631,6 +643,7 @@ export interface FileRoutesByFullPath {
   '/photo-batch': typeof AuthenticatedPhotoBatchRoute
   '/photo-check': typeof AuthenticatedPhotoCheckRoute
   '/photo-pilot': typeof AuthenticatedPhotoPilotRoute
+  '/simple': typeof AuthenticatedSimpleRoute
   '/photo-review': typeof AuthenticatedPhotoReviewRoute
   '/purchase-invoice': typeof AuthenticatedPurchaseInvoiceRoute
   '/rx-reading': typeof AuthenticatedRxReadingRoute
@@ -652,6 +665,7 @@ export interface FileRoutesByFullPath {
   '/api/claude-read': typeof ApiClaudeReadRoute
   '/api/gemma-explain': typeof ApiGemmaExplainRoute
   '/api/gemma-read': typeof ApiGemmaReadRoute
+  '/api/shortage-read': typeof ApiShortageReadRoute
   '/api/openai-read': typeof ApiOpenaiReadRoute
   '/api/reader-status': typeof ApiReaderStatusRoute
   '/api/vault-bill-read': typeof ApiVaultBillReadRoute
@@ -723,6 +737,7 @@ export interface FileRoutesByTo {
   '/photo-batch': typeof AuthenticatedPhotoBatchRoute
   '/photo-check': typeof AuthenticatedPhotoCheckRoute
   '/photo-pilot': typeof AuthenticatedPhotoPilotRoute
+  '/simple': typeof AuthenticatedSimpleRoute
   '/photo-review': typeof AuthenticatedPhotoReviewRoute
   '/purchase-invoice': typeof AuthenticatedPurchaseInvoiceRoute
   '/rx-reading': typeof AuthenticatedRxReadingRoute
@@ -744,6 +759,7 @@ export interface FileRoutesByTo {
   '/api/claude-read': typeof ApiClaudeReadRoute
   '/api/gemma-explain': typeof ApiGemmaExplainRoute
   '/api/gemma-read': typeof ApiGemmaReadRoute
+  '/api/shortage-read': typeof ApiShortageReadRoute
   '/api/openai-read': typeof ApiOpenaiReadRoute
   '/api/reader-status': typeof ApiReaderStatusRoute
   '/api/vault-bill-read': typeof ApiVaultBillReadRoute
@@ -817,6 +833,7 @@ export interface FileRoutesById {
   '/_authenticated/photo-batch': typeof AuthenticatedPhotoBatchRoute
   '/_authenticated/photo-check': typeof AuthenticatedPhotoCheckRoute
   '/_authenticated/photo-pilot': typeof AuthenticatedPhotoPilotRoute
+  '/_authenticated/simple': typeof AuthenticatedSimpleRoute
   '/_authenticated/photo-review': typeof AuthenticatedPhotoReviewRoute
   '/_authenticated/purchase-invoice': typeof AuthenticatedPurchaseInvoiceRoute
   '/_authenticated/rx-reading': typeof AuthenticatedRxReadingRoute
@@ -838,6 +855,7 @@ export interface FileRoutesById {
   '/api/claude-read': typeof ApiClaudeReadRoute
   '/api/gemma-explain': typeof ApiGemmaExplainRoute
   '/api/gemma-read': typeof ApiGemmaReadRoute
+  '/api/shortage-read': typeof ApiShortageReadRoute
   '/api/openai-read': typeof ApiOpenaiReadRoute
   '/api/reader-status': typeof ApiReaderStatusRoute
   '/api/vault-bill-read': typeof ApiVaultBillReadRoute
@@ -911,6 +929,7 @@ export interface FileRouteTypes {
     | '/photo-batch'
     | '/photo-check'
     | '/photo-pilot'
+    | '/simple'
     | '/photo-review'
     | '/purchase-invoice'
     | '/rx-reading'
@@ -932,6 +951,7 @@ export interface FileRouteTypes {
     | '/api/claude-read'
     | '/api/gemma-explain'
     | '/api/gemma-read'
+    | '/api/shortage-read'
     | '/api/openai-read'
     | '/api/reader-status'
     | '/api/vault-bill-read'
@@ -1003,6 +1023,7 @@ export interface FileRouteTypes {
     | '/photo-batch'
     | '/photo-check'
     | '/photo-pilot'
+    | '/simple'
     | '/photo-review'
     | '/purchase-invoice'
     | '/rx-reading'
@@ -1024,6 +1045,7 @@ export interface FileRouteTypes {
     | '/api/claude-read'
     | '/api/gemma-explain'
     | '/api/gemma-read'
+    | '/api/shortage-read'
     | '/api/openai-read'
     | '/api/reader-status'
     | '/api/vault-bill-read'
@@ -1096,6 +1118,7 @@ export interface FileRouteTypes {
     | '/_authenticated/photo-batch'
     | '/_authenticated/photo-check'
     | '/_authenticated/photo-pilot'
+    | '/_authenticated/simple'
     | '/_authenticated/photo-review'
     | '/_authenticated/purchase-invoice'
     | '/_authenticated/rx-reading'
@@ -1117,6 +1140,7 @@ export interface FileRouteTypes {
     | '/api/claude-read'
     | '/api/gemma-explain'
     | '/api/gemma-read'
+    | '/api/shortage-read'
     | '/api/openai-read'
     | '/api/reader-status'
     | '/api/vault-bill-read'
@@ -1164,6 +1188,7 @@ export interface RootRouteChildren {
   ApiClaudeReadRoute: typeof ApiClaudeReadRoute
   ApiGemmaExplainRoute: typeof ApiGemmaExplainRoute
   ApiGemmaReadRoute: typeof ApiGemmaReadRoute
+  ApiShortageReadRoute: typeof ApiShortageReadRoute
   ApiOpenaiReadRoute: typeof ApiOpenaiReadRoute
   ApiReaderStatusRoute: typeof ApiReaderStatusRoute
   ApiVaultBillReadRoute: typeof ApiVaultBillReadRoute
@@ -1525,6 +1550,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPhotoPilotRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/simple': {
+      id: '/_authenticated/simple'
+      path: '/simple'
+      fullPath: '/simple'
+      preLoaderRoute: typeof AuthenticatedSimpleRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/photo-review': {
       id: '/_authenticated/photo-review'
       path: '/photo-review'
@@ -1670,6 +1702,13 @@ declare module '@tanstack/react-router' {
       path: '/api/gemma-read'
       fullPath: '/api/gemma-read'
       preLoaderRoute: typeof ApiGemmaReadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/shortage-read': {
+      id: '/api/shortage-read'
+      path: '/api/shortage-read'
+      fullPath: '/api/shortage-read'
+      preLoaderRoute: typeof ApiShortageReadRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/openai-read': {
@@ -1852,6 +1891,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedPhotoBatchRoute: typeof AuthenticatedPhotoBatchRoute
   AuthenticatedPhotoCheckRoute: typeof AuthenticatedPhotoCheckRoute
   AuthenticatedPhotoPilotRoute: typeof AuthenticatedPhotoPilotRoute
+  AuthenticatedSimpleRoute: typeof AuthenticatedSimpleRoute
   AuthenticatedPhotoReviewRoute: typeof AuthenticatedPhotoReviewRoute
   AuthenticatedPurchaseInvoiceRoute: typeof AuthenticatedPurchaseInvoiceRoute
   AuthenticatedRxReadingRoute: typeof AuthenticatedRxReadingRoute
@@ -1909,6 +1949,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedPhotoBatchRoute: AuthenticatedPhotoBatchRoute,
   AuthenticatedPhotoCheckRoute: AuthenticatedPhotoCheckRoute,
   AuthenticatedPhotoPilotRoute: AuthenticatedPhotoPilotRoute,
+  AuthenticatedSimpleRoute: AuthenticatedSimpleRoute,
   AuthenticatedPhotoReviewRoute: AuthenticatedPhotoReviewRoute,
   AuthenticatedPurchaseInvoiceRoute: AuthenticatedPurchaseInvoiceRoute,
   AuthenticatedRxReadingRoute: AuthenticatedRxReadingRoute,
@@ -1963,6 +2004,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiClaudeReadRoute: ApiClaudeReadRoute,
   ApiGemmaExplainRoute: ApiGemmaExplainRoute,
   ApiGemmaReadRoute: ApiGemmaReadRoute,
+  ApiShortageReadRoute: ApiShortageReadRoute,
   ApiOpenaiReadRoute: ApiOpenaiReadRoute,
   ApiReaderStatusRoute: ApiReaderStatusRoute,
   ApiVaultBillReadRoute: ApiVaultBillReadRoute,

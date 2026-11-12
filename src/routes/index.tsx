@@ -60,7 +60,7 @@ function Index() {
     }
     void supabase.auth.getSession().then(({ data }) => {
       if (live && data.session && !invitation.role)
-        void navigate({ to: "/pharmacy", replace: true });
+        void navigate({ to: "/simple", replace: true });
     });
     return () => {
       live = false;
@@ -90,14 +90,15 @@ function Index() {
               const Icon = roleIcons[id];
               return (
                 <li key={id} className="min-w-0">
-                  <Link to="/roles/$role" params={{ role: id }} className={tile}>
-                    <span className="flex h-11 w-11 items-center justify-center rounded-full bg-primary/10 text-primary sm:h-12 sm:w-12">
-                      <Icon aria-hidden className="h-6 w-6" />
-                    </span>
-                    <span className="block break-words font-bold leading-tight text-primary">
-                      {t(roles[id].name)}
-                    </span>
-                  </Link>
+                  {id === "chemist" ? (
+                    <Link to="/simple" className={tile}>
+                      <RoleTile Icon={Icon} name={t(roles[id].name)} />
+                    </Link>
+                  ) : (
+                    <Link to="/roles/$role" params={{ role: id }} className={tile}>
+                      <RoleTile Icon={Icon} name={t(roles[id].name)} />
+                    </Link>
+                  )}
                 </li>
               );
             })}
@@ -116,5 +117,16 @@ function Index() {
         </nav>
       </div>
     </SiteShell>
+  );
+}
+
+function RoleTile({ Icon, name }: { Icon: typeof Pill; name: string }) {
+  return (
+    <>
+      <span className="flex h-11 w-11 items-center justify-center rounded-full bg-primary/10 text-primary sm:h-12 sm:w-12">
+        <Icon aria-hidden className="h-6 w-6" />
+      </span>
+      <span className="block break-words font-bold leading-tight text-primary">{name}</span>
+    </>
   );
 }

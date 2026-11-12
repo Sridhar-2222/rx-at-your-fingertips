@@ -1,14 +1,27 @@
-import type { SimpleKind, SimpleLine, StockRead, UploadState } from "./simple";
-export type SimplePhoto = { id: string; file: File; upload: UploadState; path?: string; lines?: SimpleLine[]; stock?: StockRead; saved?: boolean; quality?: boolean };
-export type SimpleJob = { id: string; kind: SimpleKind; photos: SimplePhoto[]; distributor: string; orders: { request: string; id?: string; photoIds: string[]; items: { product_name: string; qty: number }[]; attached?: boolean }[] };
+// Shortage photos waiting to be sent stay on this phone (IndexedDB) until the order is placed, so a failed
+// upload never loses the photo; "Send again" resends the same photo with the same request id (no duplicate order).
+export type PendingShortage = { id: string; shop: string; file: Blob; distributor?: string };
+const DB = "rxf-simple", STORE = "pending";
 function open(): Promise<IDBDatabase> {
-  return new Promise((resolve, reject) => { const r = indexedDB.open("rxf-simple", 1); r.onupgradeneeded = () => r.result.createObjectStore("jobs"); r.onsuccess = () => resolve(r.result); r.onerror = () => reject(new Error("local_storage")); });
+  return new Promise((resolve, reject) => {
+    const r = indexedDB.open(DB, 2);
+    r.onupgradeneeded = () => { if (!r.result.objectStoreNames.contains(STORE)) r.result.createObjectStore(STORE); };
+    r.onsuccess = () => resolve(r.result);
+    r.onerror = () => reject(new Error("local_storage"));
+  });
 }
-export async function localJob(key: string, value?: SimpleJob): Promise<SimpleJob | null> {
+async function run<T>(mode: IDBTransactionMode, fn: (s: IDBObjectStore) => IDBRequest): Promise<T> {
   const db = await open();
-  try { return await new Promise((resolve, reject) => {
-    const tx = db.transaction("jobs", value ? "readwrite" : "readonly");
-    const r = value ? tx.objectStore("jobs").put(value, key) : tx.objectStore("jobs").get(key);
-    tx.oncomplete = () => resolve(value ?? r.result ?? null); tx.onerror = tx.onabort = () => reject(new Error("local_storage"));
-  }); } finally { db.close(); }
+  try {
+    return await new Promise<T>((resolve, reject) => {
+      const tx = db.transaction(STORE, mode);
+      const req = fn(tx.objectStore(STORE));
+      tx.oncomplete = () => resolve(req.result as T);
+      tx.onerror = tx.onabort = () => reject(new Error("local_storage"));
+    });
+  } finally { db.close(); }
 }
+const key = (user: string, shop: string) => `${user}:${shop}`;
+export const keepPending = (user: string, p: PendingShortage) => run<IDBValidKey>("readwrite", (s) => s.put(p, key(user, p.shop)));
+export const loadPending = (user: string, shop: string) => run<PendingShortage | undefined>("readonly", (s) => s.get(key(user, shop)));
+export const clearPending = (user: string, shop: string) => run<undefined>("readwrite", (s) => s.delete(key(user, shop)));

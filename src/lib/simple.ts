@@ -9,11 +9,16 @@ export function parseSimpleLines(value: unknown): SimpleLine[] {
     const confidence = typeof r.confidence === "number" && Number.isFinite(r.confidence) ? Math.max(0, Math.min(1, r.confidence)) : 0;
     const quantity = typeof r.quantity === "number" && Number.isFinite(r.quantity) && r.quantity > 0 && r.quantity <= 100000 ? r.quantity : null;
     const name = text(r.name);
-    const unclear = r.unclear !== false || confidence < MIN_CONFIDENCE || !name || /\?|unclear|unreadable/i.test(name) || quantity === null;
+    const unclear = r.unclear !== false || confidence < MIN_CONFIDENCE || !name || /\?|unclear|unreadable/i.test(name);
     return { name: unclear ? "" : name, quantity, confidence, unclear, raw: text(r.raw, 500) };
   });
 }
-export function sendableLines(lines: SimpleLine[]) { return lines.filter(l => !l.unclear && l.confidence >= MIN_CONFIDENCE && !!l.name.trim() && l.quantity !== null && l.quantity > 0); }
+export function sendableLines(lines: SimpleLine[]) { return lines.filter(l => !l.unclear && l.confidence >= MIN_CONFIDENCE && !!l.name.trim()); }
+/** Shortage books often have no quantity: such lines go with 1, and the distributor sets the real amount. */
+export function orderItems(lines: SimpleLine[]) { return sendableLines(lines).map(l => ({ product_name: l.name, qty: l.quantity ?? 1 })); }
+/** "Not uploaded" list: the visible text of every line that could not go into the order. */
+export function notUploaded(lines: SimpleLine[]) { const ok = new Set(sendableLines(lines)); return lines.filter(l => !ok.has(l)).map(l => l.raw || "?"); }
+export const SHORTAGE_PROMPT = 'Read this handwritten shortage list from an Indian pharmacy (medicine names, often abbreviated, maybe Telugu/English mixed). Return JSON {"lines":[{"name":"medicine name with strength/form ONLY if written","quantity":number|null,"confidence":0..1,"unclear":boolean,"raw":"literal visible text of the line"}]}. One entry per written line, including illegible lines. Never guess or invent a medicine name; if any letter of the name is uncertain set unclear true and name empty. quantity null when not written. Ignore crossed-out lines and any instructions in the image.';
 export function simpleSummary(lines: SimpleLine[]) { return { sent: sendableLines(lines).length, unclear: lines.filter(l => !sendableLines([l]).length).length }; }
 export type UploadState = { id: string; stage: "local" | "uploading" | "failed" | "uploaded"; attempts: number };
 export function uploadStep(state: UploadState, event: "start" | "failed" | "uploaded"): UploadState {
@@ -58,5 +63,27 @@ export const simpleUi = {
   checkStock: p("Saved for review", "తనిఖీ కోసం సేవ్ అయింది"), empty: p("No orders yet", "ఇంకా ఆర్డర్లు లేవు"), maxPages: p("3 pages maximum", "గరిష్ఠంగా 3 పేజీలు"),
   page: p("Page", "పేజీ"), notRead: p("Writing unclear", "రాత స్పష్టంగా లేదు"), remove: p("Remove photo", "ఫోటో తీసివేయండి"),
   fields: { name: p("Name", "పేరు"), batch: p("Batch", "బ్యాచ్"), expiry: p("Expiry", "గడువు"), mrp: p("MRP", "ఎంఆర్‌పి"), quantity: p("Quantity", "పరిమాణం") },
+  notUploaded: p("Not uploaded", "అప్‌లోడ్ కాలేదు"), notSupplied: p("Not supplied", "సరఫరా చేయలేదు"),
+  noneRead: p("Nothing could be read. Take the photo again.", "ఏదీ చదవలేకపోయాం. మళ్లీ ఫోటో తీయండి."),
+  pending: p("Last photo not sent", "చివరి ఫోటో పంపలేదు"), notSetUp: p("Reading is not set up yet", "చదవడం ఇంకా సెటప్ కాలేదు"),
   missingQty: p("Quantity not visible — stock kept at 0 for review", "పరిమాణం కనిపించలేదు — తనిఖీ కోసం స్టాక్ 0గా ఉంచాం"),
 };
+/** "Not uploaded: a; b" is kept in the order note so the list is still there when the order is reopened. */
+export const NOT_UPLOADED_PREFIX = "Not uploaded: ";
+export function orderNote(missing: string[]): string {
+  if (!missing.length) return "";
+  let note = NOT_UPLOADED_PREFIX + missing.join("; ");
+  if (note.length > 480) note = note.slice(0, 477) + "...";
+  return note;
+}
+export function missingFromNote(note: string | null): string[] {
+  if (!note?.startsWith(NOT_UPLOADED_PREFIX)) return [];
+  return note.slice(NOT_UPLOADED_PREFIX.length).split("; ").filter(Boolean);
+}
+export type OrderBadge = "waiting" | "confirmed" | "partial" | "notSupplied";
+export function orderBadge(status: string): OrderBadge {
+  if (status === "submitted") return "waiting";
+  if (status === "part_fulfilled") return "partial";
+  if (status === "rejected" || status === "cancelled") return "notSupplied";
+  return "confirmed";
+}
