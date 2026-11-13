@@ -40,7 +40,6 @@ function PhotoCheckPage() {
       <main className="mx-auto max-w-3xl space-y-5 px-4 py-6">
         <BackHome />
         <h1 className="text-3xl font-bold text-primary">{t(u.title)}</h1>
-        <p className="text-muted-foreground">{t(u.intro)}</p>
         {!ready || shops.isLoading ? <Loading /> : shops.error ? <LoadFailed onRetry={() => void shops.refetch()} /> : !biz || !user ? (
           <NotMember message={batchUi.noShop} />
         ) : (

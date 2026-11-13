@@ -42,7 +42,6 @@ function MovesPage() {
       <div className="mx-auto max-w-2xl space-y-5 px-4 py-6">
         <BackHome />
         <h1 className="text-3xl font-bold text-primary">{t(c2.movesTitle)}</h1>
-        <p>{t(c2.movesIntro)}</p>
         {shops.isLoading ? <Loading /> : shops.error ? <LoadFailed message={mUi.loadFailed} onRetry={() => shops.refetch()} /> : !biz ? (
           <NotMember message={mUi.noShop} />
         ) : (

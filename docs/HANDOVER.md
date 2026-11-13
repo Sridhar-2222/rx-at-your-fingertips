@@ -6,7 +6,7 @@ where they stopped before ending. The owner (Sridhar) decides priorities and app
 ## Baton (only one helper changes code at a time)
 | Holder | Since | Task | Branch |
 | --- | --- | --- | --- |
-| Claude | 13 Nov 2026 | Next: task 5 (remove instruction text under More) | claude/simple-chemist |
+| Claude (new account) | 13 Nov 2026 | Task 5 PR open; next C19 /photo-check | claude/more-pages-buttons-only |
 
 To take the baton: check the holder above has written "released" in the log below (or 24 h have passed with no log
 entry), then put your name here in the same commit as your first change.
@@ -32,7 +32,7 @@ entry), then put your name here in the same commit as your first change.
 | 2 | Sign-in emails: Brevo domain rxfinger.com + GoDaddy DNS + Supabase SMTP + `{{ .Token }}` in templates | Manus, owner pastes SMTP key | Open |
 | 3 | Simple screens: chemist/distributor switch; Link distributor / My code; "Type it" for unclear lines; partial qty | Claude | Done 13 Nov (needs Publish + phone test) |
 | 4 | Test the loop with +chem/+dist (photo → order → confirm), stock photos, Android test app | Manus | Waiting on 2 |
-| 5 | Remove instruction text from pages under "More" | Claude or Codex | Open |
+| 5 | Remove instruction text from pages under "More" | Claude | PR open (needs merge + Publish) |
 | 6 | Order-confirmed notification to chemist (Android) | Claude or Codex | Open |
 | 6b | Before cleanup: map each live app to its database; Manus Supabase connector read-only; Manus GitHub = Sridhar-2222 read-only (ChatGPT review) | ChatGPT reviews, Manus checks, owner approves | Open |
 | 7 | Cleanup: delete items marked Remove in the owner's accounts doc, only after 6b | Owner | Waiting approval |
@@ -98,6 +98,7 @@ Helpers merge to `main` on green Checks. Only the owner publishes (Lovable Publi
 - Sai Stock is a separate live app on a different Supabase (zpbpacxsmztxtgnvigto) — do not touch.
 
 ## Log (newest first)
+- 13 Nov 2026 · Claude (new account; previous account out of credits, baton taken over) · Task 5: removed intro/instruction paragraphs from /biz, /patient-orders, /patient-register, /photo-check, /shortages, /stock-moves, /stock-book. Kept privacy/consent/estimate notes on /photo-batch, /stock-import, /stock-review, /business-analytics, /whatsapp-link. Text keys left in lib (still used by /help). 854 tests, typecheck, build pass. Manus: check those 7 pages on phone show title + buttons only. Next: C19 Check & Confirm on /photo-check.
 - 13 Nov 2026 · Claude · Tested ChatGPT's Care PRs. #197 (P03 pending join opens after sign-in): OK to merge, comment left. #198 (P02 video row): changes requested — VideoPlayerBox is already folded, wrapper adds a second tap and a wrong label. ChatGPT reports Paperclip /api/health is up; dashboard needs sign-in (owner).
 - 13 Nov 2026 · Claude · Owner approved the loop split and asked for the plan remade in full: added `docs/CLIPS.md` (role definitions, 76 clips + 5 foundation, lead and status each). Update a clip's status there in the same commit that changes it.
 - 13 Nov 2026 · Claude · Owner asked for a split on merit, not deference. Plan now split by loops: Trade (Chemist + Distributor + Business vault) = Claude; Care (Patient + Doctor + Hospital + Customer vault) = ChatGPT; Owner/Admin joint; each tests the other. Claude's next clip: stock Check & confirm (/photo-check).

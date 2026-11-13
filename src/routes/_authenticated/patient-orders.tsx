@@ -46,7 +46,6 @@ function PatientOrdersPage() {
     <SiteShell>
       <div className="mx-auto max-w-2xl space-y-6 px-4 py-6">
         <h1 className="text-3xl font-bold text-primary">{t(psUi.shopTitle)}</h1>
-        <p className="text-muted-foreground">{t(psUi.shopIntro)}</p>
         {mine.isPending && <p aria-live="polite">{t(psUi.loading)}</p>}
         {mine.error && <LoadError onRetry={() => mine.refetch()} />}
         {mine.data && !biz && <p>{t(psUi.noChemist)}</p>}

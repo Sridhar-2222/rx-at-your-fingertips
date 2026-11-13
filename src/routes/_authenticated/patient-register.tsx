@@ -71,7 +71,6 @@ function PatientRegisterPage() {
           <p className="text-xl font-bold">{shop.businesses.legal_name}</p>
         )}
         <h1 className="text-3xl font-bold text-primary">{t(u.title)}</h1>
-        <p>{t(u.intro)}</p>
         {shops.isLoading ? (
           <Loading />
         ) : shops.error ? (
