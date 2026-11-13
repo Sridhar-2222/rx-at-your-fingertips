@@ -58,7 +58,6 @@ import { Route as AuthenticatedPharmacyRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedPhotoBatchRouteImport } from './routes/_authenticated/photo-batch'
 import { Route as AuthenticatedPhotoCheckRouteImport } from './routes/_authenticated/photo-check'
 import { Route as AuthenticatedPhotoPilotRouteImport } from './routes/_authenticated/photo-pilot'
-import { Route as AuthenticatedSimpleRouteImport } from './routes/_authenticated/simple'
 import { Route as AuthenticatedPhotoReviewRouteImport } from './routes/_authenticated/photo-review'
 import { Route as AuthenticatedPurchaseInvoiceRouteImport } from './routes/_authenticated/purchase-invoice'
 import { Route as AuthenticatedRxReadingRouteImport } from './routes/_authenticated/rx-reading'
@@ -68,6 +67,7 @@ import { Route as AuthenticatedShareReceiveRouteImport } from './routes/_authent
 import { Route as AuthenticatedShopPosterRouteImport } from './routes/_authenticated/shop-poster'
 import { Route as AuthenticatedShopStockRouteImport } from './routes/_authenticated/shop-stock'
 import { Route as AuthenticatedShortagesRouteImport } from './routes/_authenticated/shortages'
+import { Route as AuthenticatedSimpleRouteImport } from './routes/_authenticated/simple'
 import { Route as AuthenticatedSpecialDrugsRouteImport } from './routes/_authenticated/special-drugs'
 import { Route as AuthenticatedStockBookRouteImport } from './routes/_authenticated/stock-book'
 import { Route as AuthenticatedStockImportRouteImport } from './routes/_authenticated/stock-import'
@@ -80,9 +80,9 @@ import { Route as AuthenticatedWhatsappLinkRouteImport } from './routes/_authent
 import { Route as ApiClaudeReadRouteImport } from './routes/api/claude-read'
 import { Route as ApiGemmaExplainRouteImport } from './routes/api/gemma-explain'
 import { Route as ApiGemmaReadRouteImport } from './routes/api/gemma-read'
-import { Route as ApiShortageReadRouteImport } from './routes/api/shortage-read'
 import { Route as ApiOpenaiReadRouteImport } from './routes/api/openai-read'
 import { Route as ApiReaderStatusRouteImport } from './routes/api/reader-status'
+import { Route as ApiShortageReadRouteImport } from './routes/api/shortage-read'
 import { Route as ApiVaultBillReadRouteImport } from './routes/api/vault-bill-read'
 import { Route as ApiVisionReadRouteImport } from './routes/api/vision-read'
 import { Route as ApiVitalDailyRouteImport } from './routes/api/vital-daily'
@@ -98,6 +98,7 @@ import { Route as StockStatusRouteImport } from './routes/stock.status'
 import { Route as AuthenticatedBizIdRouteImport } from './routes/_authenticated/biz_.$id'
 import { Route as AuthenticatedCustomerAppSaveRouteImport } from './routes/_authenticated/customer-app_.save'
 import { Route as AuthenticatedReachAreaRouteImport } from './routes/_authenticated/reach.$area'
+import { Route as AuthenticatedVaultHomeRouteImport } from './routes/_authenticated/vault_.home'
 import { Route as AuthenticatedVaultSaveRouteImport } from './routes/_authenticated/vault_.save'
 import { Route as AuthenticatedVaultSavedRouteImport } from './routes/_authenticated/vault_.saved'
 import { Route as AuthenticatedCustomerAppJoinCodeRouteImport } from './routes/_authenticated/customer-app_.join.$code'
@@ -360,11 +361,6 @@ const AuthenticatedPhotoPilotRoute = AuthenticatedPhotoPilotRouteImport.update({
   path: '/photo-pilot',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedSimpleRoute = AuthenticatedSimpleRouteImport.update({
-  id: '/simple',
-  path: '/simple',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
 const AuthenticatedPhotoReviewRoute =
   AuthenticatedPhotoReviewRouteImport.update({
     id: '/photo-review',
@@ -412,6 +408,11 @@ const AuthenticatedShopStockRoute = AuthenticatedShopStockRouteImport.update({
 const AuthenticatedShortagesRoute = AuthenticatedShortagesRouteImport.update({
   id: '/shortages',
   path: '/shortages',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedSimpleRoute = AuthenticatedSimpleRouteImport.update({
+  id: '/simple',
+  path: '/simple',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedSpecialDrugsRoute =
@@ -480,11 +481,6 @@ const ApiGemmaReadRoute = ApiGemmaReadRouteImport.update({
   path: '/api/gemma-read',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiShortageReadRoute = ApiShortageReadRouteImport.update({
-  id: '/api/shortage-read',
-  path: '/api/shortage-read',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ApiOpenaiReadRoute = ApiOpenaiReadRouteImport.update({
   id: '/api/openai-read',
   path: '/api/openai-read',
@@ -493,6 +489,11 @@ const ApiOpenaiReadRoute = ApiOpenaiReadRouteImport.update({
 const ApiReaderStatusRoute = ApiReaderStatusRouteImport.update({
   id: '/api/reader-status',
   path: '/api/reader-status',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiShortageReadRoute = ApiShortageReadRouteImport.update({
+  id: '/api/shortage-read',
+  path: '/api/shortage-read',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiVaultBillReadRoute = ApiVaultBillReadRouteImport.update({
@@ -571,6 +572,11 @@ const AuthenticatedReachAreaRoute = AuthenticatedReachAreaRouteImport.update({
   path: '/reach/$area',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedVaultHomeRoute = AuthenticatedVaultHomeRouteImport.update({
+  id: '/vault_/home',
+  path: '/vault/home',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedVaultSaveRoute = AuthenticatedVaultSaveRouteImport.update({
   id: '/vault_/save',
   path: '/vault/save',
@@ -643,7 +649,6 @@ export interface FileRoutesByFullPath {
   '/photo-batch': typeof AuthenticatedPhotoBatchRoute
   '/photo-check': typeof AuthenticatedPhotoCheckRoute
   '/photo-pilot': typeof AuthenticatedPhotoPilotRoute
-  '/simple': typeof AuthenticatedSimpleRoute
   '/photo-review': typeof AuthenticatedPhotoReviewRoute
   '/purchase-invoice': typeof AuthenticatedPurchaseInvoiceRoute
   '/rx-reading': typeof AuthenticatedRxReadingRoute
@@ -653,6 +658,7 @@ export interface FileRoutesByFullPath {
   '/shop-poster': typeof AuthenticatedShopPosterRoute
   '/shop-stock': typeof AuthenticatedShopStockRoute
   '/shortages': typeof AuthenticatedShortagesRoute
+  '/simple': typeof AuthenticatedSimpleRoute
   '/special-drugs': typeof AuthenticatedSpecialDrugsRoute
   '/stock-book': typeof AuthenticatedStockBookRoute
   '/stock-import': typeof AuthenticatedStockImportRoute
@@ -665,9 +671,9 @@ export interface FileRoutesByFullPath {
   '/api/claude-read': typeof ApiClaudeReadRoute
   '/api/gemma-explain': typeof ApiGemmaExplainRoute
   '/api/gemma-read': typeof ApiGemmaReadRoute
-  '/api/shortage-read': typeof ApiShortageReadRoute
   '/api/openai-read': typeof ApiOpenaiReadRoute
   '/api/reader-status': typeof ApiReaderStatusRoute
+  '/api/shortage-read': typeof ApiShortageReadRoute
   '/api/vault-bill-read': typeof ApiVaultBillReadRoute
   '/api/vision-read': typeof ApiVisionReadRoute
   '/api/vital-daily': typeof ApiVitalDailyRoute
@@ -683,6 +689,7 @@ export interface FileRoutesByFullPath {
   '/biz/$id': typeof AuthenticatedBizIdRoute
   '/customer-app/save': typeof AuthenticatedCustomerAppSaveRoute
   '/reach/$area': typeof AuthenticatedReachAreaRoute
+  '/vault/home': typeof AuthenticatedVaultHomeRoute
   '/vault/save': typeof AuthenticatedVaultSaveRoute
   '/vault/saved': typeof AuthenticatedVaultSavedRoute
   '/customer-app/join/$code': typeof AuthenticatedCustomerAppJoinCodeRoute
@@ -737,7 +744,6 @@ export interface FileRoutesByTo {
   '/photo-batch': typeof AuthenticatedPhotoBatchRoute
   '/photo-check': typeof AuthenticatedPhotoCheckRoute
   '/photo-pilot': typeof AuthenticatedPhotoPilotRoute
-  '/simple': typeof AuthenticatedSimpleRoute
   '/photo-review': typeof AuthenticatedPhotoReviewRoute
   '/purchase-invoice': typeof AuthenticatedPurchaseInvoiceRoute
   '/rx-reading': typeof AuthenticatedRxReadingRoute
@@ -747,6 +753,7 @@ export interface FileRoutesByTo {
   '/shop-poster': typeof AuthenticatedShopPosterRoute
   '/shop-stock': typeof AuthenticatedShopStockRoute
   '/shortages': typeof AuthenticatedShortagesRoute
+  '/simple': typeof AuthenticatedSimpleRoute
   '/special-drugs': typeof AuthenticatedSpecialDrugsRoute
   '/stock-book': typeof AuthenticatedStockBookRoute
   '/stock-import': typeof AuthenticatedStockImportRoute
@@ -759,9 +766,9 @@ export interface FileRoutesByTo {
   '/api/claude-read': typeof ApiClaudeReadRoute
   '/api/gemma-explain': typeof ApiGemmaExplainRoute
   '/api/gemma-read': typeof ApiGemmaReadRoute
-  '/api/shortage-read': typeof ApiShortageReadRoute
   '/api/openai-read': typeof ApiOpenaiReadRoute
   '/api/reader-status': typeof ApiReaderStatusRoute
+  '/api/shortage-read': typeof ApiShortageReadRoute
   '/api/vault-bill-read': typeof ApiVaultBillReadRoute
   '/api/vision-read': typeof ApiVisionReadRoute
   '/api/vital-daily': typeof ApiVitalDailyRoute
@@ -777,6 +784,7 @@ export interface FileRoutesByTo {
   '/biz/$id': typeof AuthenticatedBizIdRoute
   '/customer-app/save': typeof AuthenticatedCustomerAppSaveRoute
   '/reach/$area': typeof AuthenticatedReachAreaRoute
+  '/vault/home': typeof AuthenticatedVaultHomeRoute
   '/vault/save': typeof AuthenticatedVaultSaveRoute
   '/vault/saved': typeof AuthenticatedVaultSavedRoute
   '/customer-app/join/$code': typeof AuthenticatedCustomerAppJoinCodeRoute
@@ -833,7 +841,6 @@ export interface FileRoutesById {
   '/_authenticated/photo-batch': typeof AuthenticatedPhotoBatchRoute
   '/_authenticated/photo-check': typeof AuthenticatedPhotoCheckRoute
   '/_authenticated/photo-pilot': typeof AuthenticatedPhotoPilotRoute
-  '/_authenticated/simple': typeof AuthenticatedSimpleRoute
   '/_authenticated/photo-review': typeof AuthenticatedPhotoReviewRoute
   '/_authenticated/purchase-invoice': typeof AuthenticatedPurchaseInvoiceRoute
   '/_authenticated/rx-reading': typeof AuthenticatedRxReadingRoute
@@ -843,6 +850,7 @@ export interface FileRoutesById {
   '/_authenticated/shop-poster': typeof AuthenticatedShopPosterRoute
   '/_authenticated/shop-stock': typeof AuthenticatedShopStockRoute
   '/_authenticated/shortages': typeof AuthenticatedShortagesRoute
+  '/_authenticated/simple': typeof AuthenticatedSimpleRoute
   '/_authenticated/special-drugs': typeof AuthenticatedSpecialDrugsRoute
   '/_authenticated/stock-book': typeof AuthenticatedStockBookRoute
   '/_authenticated/stock-import': typeof AuthenticatedStockImportRoute
@@ -855,9 +863,9 @@ export interface FileRoutesById {
   '/api/claude-read': typeof ApiClaudeReadRoute
   '/api/gemma-explain': typeof ApiGemmaExplainRoute
   '/api/gemma-read': typeof ApiGemmaReadRoute
-  '/api/shortage-read': typeof ApiShortageReadRoute
   '/api/openai-read': typeof ApiOpenaiReadRoute
   '/api/reader-status': typeof ApiReaderStatusRoute
+  '/api/shortage-read': typeof ApiShortageReadRoute
   '/api/vault-bill-read': typeof ApiVaultBillReadRoute
   '/api/vision-read': typeof ApiVisionReadRoute
   '/api/vital-daily': typeof ApiVitalDailyRoute
@@ -873,6 +881,7 @@ export interface FileRoutesById {
   '/_authenticated/biz_/$id': typeof AuthenticatedBizIdRoute
   '/_authenticated/customer-app_/save': typeof AuthenticatedCustomerAppSaveRoute
   '/_authenticated/reach/$area': typeof AuthenticatedReachAreaRoute
+  '/_authenticated/vault_/home': typeof AuthenticatedVaultHomeRoute
   '/_authenticated/vault_/save': typeof AuthenticatedVaultSaveRoute
   '/_authenticated/vault_/saved': typeof AuthenticatedVaultSavedRoute
   '/_authenticated/customer-app_/join/$code': typeof AuthenticatedCustomerAppJoinCodeRoute
@@ -929,7 +938,6 @@ export interface FileRouteTypes {
     | '/photo-batch'
     | '/photo-check'
     | '/photo-pilot'
-    | '/simple'
     | '/photo-review'
     | '/purchase-invoice'
     | '/rx-reading'
@@ -939,6 +947,7 @@ export interface FileRouteTypes {
     | '/shop-poster'
     | '/shop-stock'
     | '/shortages'
+    | '/simple'
     | '/special-drugs'
     | '/stock-book'
     | '/stock-import'
@@ -951,9 +960,9 @@ export interface FileRouteTypes {
     | '/api/claude-read'
     | '/api/gemma-explain'
     | '/api/gemma-read'
-    | '/api/shortage-read'
     | '/api/openai-read'
     | '/api/reader-status'
+    | '/api/shortage-read'
     | '/api/vault-bill-read'
     | '/api/vision-read'
     | '/api/vital-daily'
@@ -969,6 +978,7 @@ export interface FileRouteTypes {
     | '/biz/$id'
     | '/customer-app/save'
     | '/reach/$area'
+    | '/vault/home'
     | '/vault/save'
     | '/vault/saved'
     | '/customer-app/join/$code'
@@ -1023,7 +1033,6 @@ export interface FileRouteTypes {
     | '/photo-batch'
     | '/photo-check'
     | '/photo-pilot'
-    | '/simple'
     | '/photo-review'
     | '/purchase-invoice'
     | '/rx-reading'
@@ -1033,6 +1042,7 @@ export interface FileRouteTypes {
     | '/shop-poster'
     | '/shop-stock'
     | '/shortages'
+    | '/simple'
     | '/special-drugs'
     | '/stock-book'
     | '/stock-import'
@@ -1045,9 +1055,9 @@ export interface FileRouteTypes {
     | '/api/claude-read'
     | '/api/gemma-explain'
     | '/api/gemma-read'
-    | '/api/shortage-read'
     | '/api/openai-read'
     | '/api/reader-status'
+    | '/api/shortage-read'
     | '/api/vault-bill-read'
     | '/api/vision-read'
     | '/api/vital-daily'
@@ -1063,6 +1073,7 @@ export interface FileRouteTypes {
     | '/biz/$id'
     | '/customer-app/save'
     | '/reach/$area'
+    | '/vault/home'
     | '/vault/save'
     | '/vault/saved'
     | '/customer-app/join/$code'
@@ -1118,7 +1129,6 @@ export interface FileRouteTypes {
     | '/_authenticated/photo-batch'
     | '/_authenticated/photo-check'
     | '/_authenticated/photo-pilot'
-    | '/_authenticated/simple'
     | '/_authenticated/photo-review'
     | '/_authenticated/purchase-invoice'
     | '/_authenticated/rx-reading'
@@ -1128,6 +1138,7 @@ export interface FileRouteTypes {
     | '/_authenticated/shop-poster'
     | '/_authenticated/shop-stock'
     | '/_authenticated/shortages'
+    | '/_authenticated/simple'
     | '/_authenticated/special-drugs'
     | '/_authenticated/stock-book'
     | '/_authenticated/stock-import'
@@ -1140,9 +1151,9 @@ export interface FileRouteTypes {
     | '/api/claude-read'
     | '/api/gemma-explain'
     | '/api/gemma-read'
-    | '/api/shortage-read'
     | '/api/openai-read'
     | '/api/reader-status'
+    | '/api/shortage-read'
     | '/api/vault-bill-read'
     | '/api/vision-read'
     | '/api/vital-daily'
@@ -1158,6 +1169,7 @@ export interface FileRouteTypes {
     | '/_authenticated/biz_/$id'
     | '/_authenticated/customer-app_/save'
     | '/_authenticated/reach/$area'
+    | '/_authenticated/vault_/home'
     | '/_authenticated/vault_/save'
     | '/_authenticated/vault_/saved'
     | '/_authenticated/customer-app_/join/$code'
@@ -1188,9 +1200,9 @@ export interface RootRouteChildren {
   ApiClaudeReadRoute: typeof ApiClaudeReadRoute
   ApiGemmaExplainRoute: typeof ApiGemmaExplainRoute
   ApiGemmaReadRoute: typeof ApiGemmaReadRoute
-  ApiShortageReadRoute: typeof ApiShortageReadRoute
   ApiOpenaiReadRoute: typeof ApiOpenaiReadRoute
   ApiReaderStatusRoute: typeof ApiReaderStatusRoute
+  ApiShortageReadRoute: typeof ApiShortageReadRoute
   ApiVaultBillReadRoute: typeof ApiVaultBillReadRoute
   ApiVisionReadRoute: typeof ApiVisionReadRoute
   ApiVitalDailyRoute: typeof ApiVitalDailyRoute
@@ -1550,13 +1562,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPhotoPilotRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/simple': {
-      id: '/_authenticated/simple'
-      path: '/simple'
-      fullPath: '/simple'
-      preLoaderRoute: typeof AuthenticatedSimpleRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
     '/_authenticated/photo-review': {
       id: '/_authenticated/photo-review'
       path: '/photo-review'
@@ -1618,6 +1623,13 @@ declare module '@tanstack/react-router' {
       path: '/shortages'
       fullPath: '/shortages'
       preLoaderRoute: typeof AuthenticatedShortagesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/simple': {
+      id: '/_authenticated/simple'
+      path: '/simple'
+      fullPath: '/simple'
+      preLoaderRoute: typeof AuthenticatedSimpleRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/special-drugs': {
@@ -1704,13 +1716,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiGemmaReadRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/shortage-read': {
-      id: '/api/shortage-read'
-      path: '/api/shortage-read'
-      fullPath: '/api/shortage-read'
-      preLoaderRoute: typeof ApiShortageReadRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/api/openai-read': {
       id: '/api/openai-read'
       path: '/api/openai-read'
@@ -1723,6 +1728,13 @@ declare module '@tanstack/react-router' {
       path: '/api/reader-status'
       fullPath: '/api/reader-status'
       preLoaderRoute: typeof ApiReaderStatusRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/shortage-read': {
+      id: '/api/shortage-read'
+      path: '/api/shortage-read'
+      fullPath: '/api/shortage-read'
+      preLoaderRoute: typeof ApiShortageReadRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/vault-bill-read': {
@@ -1830,6 +1842,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedReachAreaRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/vault_/home': {
+      id: '/_authenticated/vault_/home'
+      path: '/vault/home'
+      fullPath: '/vault/home'
+      preLoaderRoute: typeof AuthenticatedVaultHomeRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/vault_/save': {
       id: '/_authenticated/vault_/save'
       path: '/vault/save'
@@ -1891,7 +1910,6 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedPhotoBatchRoute: typeof AuthenticatedPhotoBatchRoute
   AuthenticatedPhotoCheckRoute: typeof AuthenticatedPhotoCheckRoute
   AuthenticatedPhotoPilotRoute: typeof AuthenticatedPhotoPilotRoute
-  AuthenticatedSimpleRoute: typeof AuthenticatedSimpleRoute
   AuthenticatedPhotoReviewRoute: typeof AuthenticatedPhotoReviewRoute
   AuthenticatedPurchaseInvoiceRoute: typeof AuthenticatedPurchaseInvoiceRoute
   AuthenticatedRxReadingRoute: typeof AuthenticatedRxReadingRoute
@@ -1901,6 +1919,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedShopPosterRoute: typeof AuthenticatedShopPosterRoute
   AuthenticatedShopStockRoute: typeof AuthenticatedShopStockRoute
   AuthenticatedShortagesRoute: typeof AuthenticatedShortagesRoute
+  AuthenticatedSimpleRoute: typeof AuthenticatedSimpleRoute
   AuthenticatedSpecialDrugsRoute: typeof AuthenticatedSpecialDrugsRoute
   AuthenticatedStockBookRoute: typeof AuthenticatedStockBookRoute
   AuthenticatedStockImportRoute: typeof AuthenticatedStockImportRoute
@@ -1913,6 +1932,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedBizIdRoute: typeof AuthenticatedBizIdRoute
   AuthenticatedCustomerAppSaveRoute: typeof AuthenticatedCustomerAppSaveRoute
   AuthenticatedReachAreaRoute: typeof AuthenticatedReachAreaRoute
+  AuthenticatedVaultHomeRoute: typeof AuthenticatedVaultHomeRoute
   AuthenticatedVaultSaveRoute: typeof AuthenticatedVaultSaveRoute
   AuthenticatedVaultSavedRoute: typeof AuthenticatedVaultSavedRoute
   AuthenticatedCustomerAppJoinCodeRoute: typeof AuthenticatedCustomerAppJoinCodeRoute
@@ -1949,7 +1969,6 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedPhotoBatchRoute: AuthenticatedPhotoBatchRoute,
   AuthenticatedPhotoCheckRoute: AuthenticatedPhotoCheckRoute,
   AuthenticatedPhotoPilotRoute: AuthenticatedPhotoPilotRoute,
-  AuthenticatedSimpleRoute: AuthenticatedSimpleRoute,
   AuthenticatedPhotoReviewRoute: AuthenticatedPhotoReviewRoute,
   AuthenticatedPurchaseInvoiceRoute: AuthenticatedPurchaseInvoiceRoute,
   AuthenticatedRxReadingRoute: AuthenticatedRxReadingRoute,
@@ -1959,6 +1978,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedShopPosterRoute: AuthenticatedShopPosterRoute,
   AuthenticatedShopStockRoute: AuthenticatedShopStockRoute,
   AuthenticatedShortagesRoute: AuthenticatedShortagesRoute,
+  AuthenticatedSimpleRoute: AuthenticatedSimpleRoute,
   AuthenticatedSpecialDrugsRoute: AuthenticatedSpecialDrugsRoute,
   AuthenticatedStockBookRoute: AuthenticatedStockBookRoute,
   AuthenticatedStockImportRoute: AuthenticatedStockImportRoute,
@@ -1971,6 +1991,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedBizIdRoute: AuthenticatedBizIdRoute,
   AuthenticatedCustomerAppSaveRoute: AuthenticatedCustomerAppSaveRoute,
   AuthenticatedReachAreaRoute: AuthenticatedReachAreaRoute,
+  AuthenticatedVaultHomeRoute: AuthenticatedVaultHomeRoute,
   AuthenticatedVaultSaveRoute: AuthenticatedVaultSaveRoute,
   AuthenticatedVaultSavedRoute: AuthenticatedVaultSavedRoute,
   AuthenticatedCustomerAppJoinCodeRoute: AuthenticatedCustomerAppJoinCodeRoute,
@@ -2004,9 +2025,9 @@ const rootRouteChildren: RootRouteChildren = {
   ApiClaudeReadRoute: ApiClaudeReadRoute,
   ApiGemmaExplainRoute: ApiGemmaExplainRoute,
   ApiGemmaReadRoute: ApiGemmaReadRoute,
-  ApiShortageReadRoute: ApiShortageReadRoute,
   ApiOpenaiReadRoute: ApiOpenaiReadRoute,
   ApiReaderStatusRoute: ApiReaderStatusRoute,
+  ApiShortageReadRoute: ApiShortageReadRoute,
   ApiVaultBillReadRoute: ApiVaultBillReadRoute,
   ApiVisionReadRoute: ApiVisionReadRoute,
   ApiVitalDailyRoute: ApiVitalDailyRoute,
