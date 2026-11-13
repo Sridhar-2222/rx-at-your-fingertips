@@ -98,6 +98,7 @@ Helpers merge to `main` on green Checks. Only the owner publishes (Lovable Publi
 - Sai Stock is a separate live app on a different Supabase (zpbpacxsmztxtgnvigto) — do not touch.
 
 ## Log (newest first)
+- 13 Nov 2026 · Claude · Tested ChatGPT's Care PRs. #197 (P03 pending join opens after sign-in): OK to merge, comment left. #198 (P02 video row): changes requested — VideoPlayerBox is already folded, wrapper adds a second tap and a wrong label. ChatGPT reports Paperclip /api/health is up; dashboard needs sign-in (owner).
 - 13 Nov 2026 · Claude · Owner approved the loop split and asked for the plan remade in full: added `docs/CLIPS.md` (role definitions, 76 clips + 5 foundation, lead and status each). Update a clip's status there in the same commit that changes it.
 - 13 Nov 2026 · Claude · Owner asked for a split on merit, not deference. Plan now split by loops: Trade (Chemist + Distributor + Business vault) = Claude; Care (Patient + Doctor + Hospital + Customer vault) = ChatGPT; Owner/Admin joint; each tests the other. Claude's next clip: stock Check & confirm (/photo-check).
 - 13 Nov 2026 · Claude · Replaced the two-track section with one merged plan after ChatGPT's 82-clip proposal: ChatGPT leads Chemist, Patient/Vault, Owner; Claude leads Distributor, Hospital, Doctor and the shared foundation. Two open owner decisions listed (screen style, publishing). Claude's next clip: Distributor stock import (/stock-import) diagnose.
