@@ -43,7 +43,7 @@ entry), then put your name here in the same commit as your first change.
 ## Six-role plan — split by connected loops (13 Nov 2026, replaces both earlier proposals; owner to confirm)
 
 Principle: roles that depend on each other stay with one lead, so a whole loop can be built, tested and fixed without waiting on
-the other helper. Each lead tests the other's finished clips. Clip ids (C01…) come from ChatGPT's 82-clip list.
+the other helper. Each lead tests the other's finished clips. **Every clip with its id, screen and status is in `docs/CLIPS.md`** (chemist ids C01–C18 are ChatGPT's).
 
 | Loop | Roles and features | Lead | Why |
 | --- | --- | --- | --- |
@@ -98,6 +98,7 @@ Helpers merge to `main` on green Checks. Only the owner publishes (Lovable Publi
 - Sai Stock is a separate live app on a different Supabase (zpbpacxsmztxtgnvigto) — do not touch.
 
 ## Log (newest first)
+- 13 Nov 2026 · Claude · Owner approved the loop split and asked for the plan remade in full: added `docs/CLIPS.md` (role definitions, 76 clips + 5 foundation, lead and status each). Update a clip's status there in the same commit that changes it.
 - 13 Nov 2026 · Claude · Owner asked for a split on merit, not deference. Plan now split by loops: Trade (Chemist + Distributor + Business vault) = Claude; Care (Patient + Doctor + Hospital + Customer vault) = ChatGPT; Owner/Admin joint; each tests the other. Claude's next clip: stock Check & confirm (/photo-check).
 - 13 Nov 2026 · Claude · Replaced the two-track section with one merged plan after ChatGPT's 82-clip proposal: ChatGPT leads Chemist, Patient/Vault, Owner; Claude leads Distributor, Hospital, Doctor and the shared foundation. Two open owner decisions listed (screen style, publishing). Claude's next clip: Distributor stock import (/stock-import) diagnose.
 - 13 Nov 2026 · Claude · Owner asked for a six-role plan split between Claude and ChatGPT. Added the two-track section above (A: Chemist, Distributor, Patient, Android; B: Doctor, Hospital, Vault). Track B waits for ChatGPT/Codex to accept here.
