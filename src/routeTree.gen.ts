@@ -98,6 +98,7 @@ import { Route as StockStatusRouteImport } from './routes/stock.status'
 import { Route as AuthenticatedBizIdRouteImport } from './routes/_authenticated/biz_.$id'
 import { Route as AuthenticatedCustomerAppSaveRouteImport } from './routes/_authenticated/customer-app_.save'
 import { Route as AuthenticatedReachAreaRouteImport } from './routes/_authenticated/reach.$area'
+import { Route as AuthenticatedVaultDocumentsRouteImport } from './routes/_authenticated/vault_.documents'
 import { Route as AuthenticatedVaultHomeRouteImport } from './routes/_authenticated/vault_.home'
 import { Route as AuthenticatedVaultSaveRouteImport } from './routes/_authenticated/vault_.save'
 import { Route as AuthenticatedVaultSavedRouteImport } from './routes/_authenticated/vault_.saved'
@@ -572,6 +573,12 @@ const AuthenticatedReachAreaRoute = AuthenticatedReachAreaRouteImport.update({
   path: '/reach/$area',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedVaultDocumentsRoute =
+  AuthenticatedVaultDocumentsRouteImport.update({
+    id: '/vault_/documents',
+    path: '/vault/documents',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedVaultHomeRoute = AuthenticatedVaultHomeRouteImport.update({
   id: '/vault_/home',
   path: '/vault/home',
@@ -689,6 +696,7 @@ export interface FileRoutesByFullPath {
   '/biz/$id': typeof AuthenticatedBizIdRoute
   '/customer-app/save': typeof AuthenticatedCustomerAppSaveRoute
   '/reach/$area': typeof AuthenticatedReachAreaRoute
+  '/vault/documents': typeof AuthenticatedVaultDocumentsRoute
   '/vault/home': typeof AuthenticatedVaultHomeRoute
   '/vault/save': typeof AuthenticatedVaultSaveRoute
   '/vault/saved': typeof AuthenticatedVaultSavedRoute
@@ -784,6 +792,7 @@ export interface FileRoutesByTo {
   '/biz/$id': typeof AuthenticatedBizIdRoute
   '/customer-app/save': typeof AuthenticatedCustomerAppSaveRoute
   '/reach/$area': typeof AuthenticatedReachAreaRoute
+  '/vault/documents': typeof AuthenticatedVaultDocumentsRoute
   '/vault/home': typeof AuthenticatedVaultHomeRoute
   '/vault/save': typeof AuthenticatedVaultSaveRoute
   '/vault/saved': typeof AuthenticatedVaultSavedRoute
@@ -881,6 +890,7 @@ export interface FileRoutesById {
   '/_authenticated/biz_/$id': typeof AuthenticatedBizIdRoute
   '/_authenticated/customer-app_/save': typeof AuthenticatedCustomerAppSaveRoute
   '/_authenticated/reach/$area': typeof AuthenticatedReachAreaRoute
+  '/_authenticated/vault_/documents': typeof AuthenticatedVaultDocumentsRoute
   '/_authenticated/vault_/home': typeof AuthenticatedVaultHomeRoute
   '/_authenticated/vault_/save': typeof AuthenticatedVaultSaveRoute
   '/_authenticated/vault_/saved': typeof AuthenticatedVaultSavedRoute
@@ -978,6 +988,7 @@ export interface FileRouteTypes {
     | '/biz/$id'
     | '/customer-app/save'
     | '/reach/$area'
+    | '/vault/documents'
     | '/vault/home'
     | '/vault/save'
     | '/vault/saved'
@@ -1073,6 +1084,7 @@ export interface FileRouteTypes {
     | '/biz/$id'
     | '/customer-app/save'
     | '/reach/$area'
+    | '/vault/documents'
     | '/vault/home'
     | '/vault/save'
     | '/vault/saved'
@@ -1169,6 +1181,7 @@ export interface FileRouteTypes {
     | '/_authenticated/biz_/$id'
     | '/_authenticated/customer-app_/save'
     | '/_authenticated/reach/$area'
+    | '/_authenticated/vault_/documents'
     | '/_authenticated/vault_/home'
     | '/_authenticated/vault_/save'
     | '/_authenticated/vault_/saved'
@@ -1842,6 +1855,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedReachAreaRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/vault_/documents': {
+      id: '/_authenticated/vault_/documents'
+      path: '/vault/documents'
+      fullPath: '/vault/documents'
+      preLoaderRoute: typeof AuthenticatedVaultDocumentsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/vault_/home': {
       id: '/_authenticated/vault_/home'
       path: '/vault/home'
@@ -1932,6 +1952,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedBizIdRoute: typeof AuthenticatedBizIdRoute
   AuthenticatedCustomerAppSaveRoute: typeof AuthenticatedCustomerAppSaveRoute
   AuthenticatedReachAreaRoute: typeof AuthenticatedReachAreaRoute
+  AuthenticatedVaultDocumentsRoute: typeof AuthenticatedVaultDocumentsRoute
   AuthenticatedVaultHomeRoute: typeof AuthenticatedVaultHomeRoute
   AuthenticatedVaultSaveRoute: typeof AuthenticatedVaultSaveRoute
   AuthenticatedVaultSavedRoute: typeof AuthenticatedVaultSavedRoute
@@ -1991,6 +2012,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedBizIdRoute: AuthenticatedBizIdRoute,
   AuthenticatedCustomerAppSaveRoute: AuthenticatedCustomerAppSaveRoute,
   AuthenticatedReachAreaRoute: AuthenticatedReachAreaRoute,
+  AuthenticatedVaultDocumentsRoute: AuthenticatedVaultDocumentsRoute,
   AuthenticatedVaultHomeRoute: AuthenticatedVaultHomeRoute,
   AuthenticatedVaultSaveRoute: AuthenticatedVaultSaveRoute,
   AuthenticatedVaultSavedRoute: AuthenticatedVaultSavedRoute,
