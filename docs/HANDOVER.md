@@ -6,7 +6,7 @@ where they stopped before ending. The owner (Sridhar) decides priorities and app
 ## Baton (only one helper changes code at a time)
 | Holder | Since | Task | Branch |
 | --- | --- | --- | --- |
-| Claude | 13 Nov 2026 | Simple-screen fixes 1–4 | claude/simple-chemist |
+| Claude | 13 Nov 2026 | Next: task 5 (remove instruction text under More) | claude/simple-chemist |
 
 To take the baton: check the holder above has written "released" in the log below (or 24 h have passed with no log
 entry), then put your name here in the same commit as your first change.
@@ -29,7 +29,7 @@ entry), then put your name here in the same commit as your first change.
 | --- | --- | --- | --- |
 | 1 | Hostinger VPS inside check before 15 Nov (Browser terminal, read-only) | Owner (Cloudflare blocks agents) | Open |
 | 2 | Sign-in emails: Brevo domain rxfinger.com + GoDaddy DNS + Supabase SMTP + `{{ .Token }}` in templates | Manus, owner pastes SMTP key | Open |
-| 3 | Simple screens: chemist/distributor switch; Link distributor / My code; "Type it" for unclear lines; partial qty | Claude or Codex (code) | Claude working |
+| 3 | Simple screens: chemist/distributor switch; Link distributor / My code; "Type it" for unclear lines; partial qty | Claude | Done 13 Nov (needs Publish + phone test) |
 | 4 | Test the loop with +chem/+dist (photo → order → confirm), stock photos, Android test app | Manus | Waiting on 2 |
 | 5 | Remove instruction text from pages under "More" | Claude or Codex | Open |
 | 6 | Order-confirmed notification to chemist (Android) | Claude or Codex | Open |
@@ -47,4 +47,5 @@ entry), then put your name here in the same commit as your first change.
 - Sai Stock is a separate live app on a different Supabase (zpbpacxsmztxtgnvigto) — do not touch.
 
 ## Log (newest first)
+- 13 Nov 2026 · Claude · Task 3 done and merged: role switch, Link distributor / My code (create_trade_invite / accept_trade_invite), "Type it" sends typed lines as a new order, distributor quantity box (respond_order partial). Checks green. Owner must Publish. Next: task 5. Also from ChatGPT review: keep google-places-search and Manus's Supabase connector (read-only if possible) until verified.
 - 13 Nov 2026 · Claude · Created this board. Holding the baton for task 3. Next step: chemist/distributor switch on /simple.
