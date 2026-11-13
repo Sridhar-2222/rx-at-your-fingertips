@@ -6,7 +6,7 @@
 // or the person signs out. Closing the app pauses it; it carries on when Batch photos or Check & confirm is opened.
 import { hasNativeOcr } from "./native-ocr";
 import { supabase } from "@/integrations/supabase/client";
-import { applyReading, blankDetails, type CaptureDetails, type CapturePhoto, type ReadFields } from "./chemist-capture";
+import { applyReading, blankDetails, readStillCurrent, type CaptureDetails, type CapturePhoto, type ReadFields } from "./chemist-capture";
 import { postGemma, type GemmaResult } from "./gemma-content";
 import { agreedFields, missingReaders, type AutoReader, type Reading, type Readings } from "./reader-compare";
 import type { GemmaErrorCode } from "./gemma-core";
@@ -84,12 +84,14 @@ async function loadQueue(user: string, biz: string): Promise<Draft[] | null> {
   }
 }
 
-/** Saves onto the draft as it is NOW in the database, so typing done meanwhile is kept (only empty fields fill). */
-async function saveOnLatest(id: string, biz: string, change: (d: CaptureDetails & { ai?: AiMark }) => CaptureDetails & { ai?: AiMark }): Promise<boolean> {
+/** Saves onto the draft as it is NOW in the database, so typing done meanwhile is kept (only empty fields fill).
+ *  With `paths`, a reading of photos that were since retaken is dropped ("stale") instead of saved. */
+async function saveOnLatest(id: string, biz: string, change: (d: CaptureDetails & { ai?: AiMark }) => CaptureDetails & { ai?: AiMark }, paths?: string[]): Promise<boolean | "stale"> {
   try {
     const { data, error } = await supabase.from("chemist_capture_drafts").select("photos, details, status").eq("id", id).maybeSingle();
     if (error) return false;
     if (!data || data.status !== "draft") return true; // confirmed or removed meanwhile: nothing to save
+    if (!readStillCurrent(paths, data.photos as unknown as CapturePhoto[])) return "stale"; // retaken meanwhile
     const details = change({ ...blankDetails(), ...(data.details as object) });
     const res = await supabase.rpc("save_chemist_capture", {
       p_id: id, p_business: biz, p_operation: "product", p_photos: data.photos as never, p_details: JSON.parse(JSON.stringify(details)),
@@ -156,9 +158,10 @@ async function readOne(g: number, d: Draft, biz: string, reader: AutoReader): Pr
     if (mark?.pilot) return pilotOutcome(g, d, biz, mark, paths, res);
     if (res.ok) {
       const m: AiMark = { ...(mark ?? { status: "done" }), status: "done", at: new Date().toISOString() };
-      const saved = await saveOnLatest(d.id, biz, (x) => ({ ...(applyReading("product", x, res.data.fields, []).details as CaptureDetails), ai: m }));
+      const saved = await saveOnLatest(d.id, biz, (x) => ({ ...(applyReading("product", x, res.data.fields, []).details as CaptureDetails), ai: m }), paths);
       if (saved) waits.delete(d.id); else waits.set(d.id, Date.now() + SAVE_RETRY_MS);
       busyTries.delete(d.id);
+      if (saved === "stale") return "ok";
       emit({ id: d.id, status: "done", mark: m, fields: res.data.fields });
       return "ok";
     }
@@ -275,8 +278,9 @@ async function pilotOutcome(g: number, d: Draft, biz: string, mark: AiMark, path
   const m: AiMark = readEnough(fields)
     ? { ...clean, status: "done", via, at: now }
     : { ...mark, status: "failed", error: POOR_PHOTO, attempts: MAX_AUTO_ATTEMPTS, at: now, ...(res.ok ? {} : { first_error: res.error }) } as AiMark;
-  const saved = await saveOnLatest(d.id, biz, (x) => ({ ...(applyReading("product", x, fields, []).details as CaptureDetails), ai: m }));
+  const saved = await saveOnLatest(d.id, biz, (x) => ({ ...(applyReading("product", x, fields, []).details as CaptureDetails), ai: m }), paths);
   if (saved) waits.delete(d.id); else waits.set(d.id, Date.now() + SAVE_RETRY_MS);
+  if (saved === "stale") return "ok";
   emit({ id: d.id, status: m.status === "done" ? "done" : "failed", mark: m, fields });
   return "ok";
 }

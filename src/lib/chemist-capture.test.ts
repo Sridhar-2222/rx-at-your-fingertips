@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { PhotoPickGuard, applyReading, blankDetails, blankLine, captureDraftState, captureSaveProblem, captureUi, detailsReady, draftUi, isAlreadyUploaded, matchEntry, missingForStock, readUi, unresolvedProductFields, type CaptureKind } from "./chemist-capture";
+import { PhotoPickGuard, applyReading, readStillCurrent, blankDetails, blankLine, captureDraftState, captureSaveProblem, captureUi, detailsReady, draftUi, isAlreadyUploaded, matchEntry, missingForStock, readUi, unresolvedProductFields, type CaptureKind } from "./chemist-capture";
 
 const stock = [{ id: "e1", product_name: "Dolo 650mg" }, { id: "e2", product_name: "Pan 40" }];
 
@@ -126,4 +126,11 @@ test("save failures map to safe actionable categories", () => {
   expect(captureSaveProblem({ message: "new row violates row-level security policy" })).toBe("access");
   expect(captureSaveProblem({ message: "review_required" })).toBe("review");
   expect(captureSaveProblem(new Error("network unavailable"))).toBe("unknown");
+});
+
+test("late reading after a retake (#203)", () => {
+    expect(readStillCurrent(["b/c/old.jpg"], [{ path: "b/c/new.jpg" }])).toBe(false);
+    expect(readStillCurrent(["b/c/new.jpg"], [{ path: "b/c/new.jpg" }])).toBe(true);
+    expect(readStillCurrent(undefined, [{ path: "x" }])).toBe(true);
+    expect(readStillCurrent(["a"], null)).toBe(false);
 });

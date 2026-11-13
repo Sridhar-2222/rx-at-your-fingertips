@@ -6,7 +6,7 @@ where they stopped before ending. The owner (Sridhar) decides priorities and app
 ## Baton (only one helper changes code at a time)
 | Holder | Since | Task | Branch |
 | --- | --- | --- | --- |
-| Claude (new account) | 13 Nov 2026 | Task 5 PR open; next C19 /photo-check | claude/more-pages-buttons-only |
+| Claude (new account) | 13 Nov 2026 | Issue #203 PR open; next: 25-product shelf check | claude/trade-order-reliability |
 
 To take the baton: check the holder above has written "released" in the log below (or 24 h have passed with no log
 entry), then put your name here in the same commit as your first change.
@@ -98,6 +98,7 @@ Helpers merge to `main` on green Checks. Only the owner publishes (Lovable Publi
 - Sai Stock is a separate live app on a different Supabase (zpbpacxsmztxtgnvigto) — do not touch.
 
 ## Log (newest first)
+- 13 Nov 2026 · Claude · Issue #203 (order + shelf-photo reliability), client-only, no migration. Server already had: submit_order idempotent per request id + rejects unlinked distributor; attach_order_file idempotent. Fixed: (1) typed order keeps one request id until success; (2) order photo path/id = pending photo id, failed attach shows "Order sent — photo not attached" and Send again only attaches (order not re-sent); (3) remembered distributor used only if still linked (links refetched before send); (4) /photo-pilot upload path fixed per photo, retake gets new photo id; (5) New session keeps photos still saving/reading; (6) label reader drops a reading whose photos were retaken meanwhile (readStillCurrent). 860 tests, typecheck, build pass. Manus: test #203 section B and C on phone after Publish. Old retaken photo objects stay in storage (immutable; not deleted). Next: C19 / 25-product shelf check.
 - 13 Nov 2026 · Claude (new account; previous account out of credits, baton taken over) · Task 5: removed intro/instruction paragraphs from /biz, /patient-orders, /patient-register, /photo-check, /shortages, /stock-moves, /stock-book. Kept privacy/consent/estimate notes on /photo-batch, /stock-import, /stock-review, /business-analytics, /whatsapp-link. Text keys left in lib (still used by /help). 854 tests, typecheck, build pass. Manus: check those 7 pages on phone show title + buttons only. Next: C19 Check & Confirm on /photo-check.
 - 13 Nov 2026 · Claude · Tested ChatGPT's Care PRs. #197 (P03 pending join opens after sign-in): OK to merge, comment left. #198 (P02 video row): changes requested — VideoPlayerBox is already folded, wrapper adds a second tap and a wrong label. ChatGPT reports Paperclip /api/health is up; dashboard needs sign-in (owner).
 - 13 Nov 2026 · Claude · Owner approved the loop split and asked for the plan remade in full: added `docs/CLIPS.md` (role definitions, 76 clips + 5 foundation, lead and status each). Update a clip's status there in the same commit that changes it.

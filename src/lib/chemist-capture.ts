@@ -197,3 +197,11 @@ export const readUi = {
   stopped: p('Reading stopped. Type the details.', 'చదవడం ఆపాం. వివరాలు టైప్ చేయండి.'),
   tooSlow: p('Reading took too long on this phone, so it was stopped. Type the details.', 'ఈ ఫోన్‌లో చదవడానికి చాలా సమయం పట్టింది, అందుకే ఆపాం. వివరాలు టైప్ చేయండి.'),
 };
+
+/** A reading belongs to the photos it read. After a retake the draft holds new photos, so an older reading that
+ *  finishes late must not fill the new draft (#203). True when every read path is still on the draft. */
+export function readStillCurrent(readPaths: string[] | undefined, photos: { path: string }[] | null | undefined): boolean {
+  if (!readPaths || !readPaths.length) return true;
+  const now = new Set((photos ?? []).map((ph) => ph.path));
+  return readPaths.every((p) => now.has(p));
+}
