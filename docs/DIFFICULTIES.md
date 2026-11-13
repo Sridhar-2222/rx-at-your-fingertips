@@ -50,3 +50,11 @@ Plain list of what blocked or slowed the work and what is still unproven. Update
   owner's browser (Claude in Chrome on the laptop) or hPanel Browser terminal.
 - A Claude agent inside Paperclip is a separate Claude Code CLI on the VPS (adapter claude_local), signed in with the
   owner's Claude subscription (`claude` login or `paperclipai agent claude-login`); it is not this chat. No API credits needed.
+
+## Sign-in codes come from Supabase's built-in sender (13 Nov 2026)
+Auth logs: every code/link email is sent from noreply@mail.app.supabase.io, so the Brevo custom SMTP was never switched on.
+The built-in sender is limited to a few emails an hour and often lands in spam; that is why 6-digit codes arrive late or not at all.
+Owner steps (no keys in chat): Supabase → Authentication → Emails → SMTP Settings → Enable custom SMTP: host smtp-relay.brevo.com,
+port 587, user = Brevo SMTP login, password = Brevo SMTP key, sender noreply@rxfinger.com (domain must show Authenticated in Brevo).
+Then Authentication → Emails → Templates: "Magic Link" and "Confirm signup" must contain {{ .Token }}. Then Rate limits → raise
+"emails per hour" (e.g. 30). Test: send a code to sridharrenukunta91+chem@gmail.com from /auth.

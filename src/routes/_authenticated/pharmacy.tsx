@@ -6,6 +6,7 @@ import { useVertical } from "@/lib/use-vertical";
 import { membersForVertical } from "@/lib/verticals";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { PasswordHint } from "@/components/password-hint";
+import { ownerUi } from "@/lib/owner-home";
 import { shareText, shareUi, staffAdded, staffInvite } from "@/lib/share-text";
 import { Share2 } from "lucide-react";
 import { VideoPlayerBox } from "@/components/video-player-box";
@@ -100,7 +101,10 @@ function PharmacyPage() {
           </section>
           )
         ) : (
-          shownMembers.map((m) => (
+          <>
+          {/* Owner dashboard (13 Nov 2026): all of this person's businesses in twelve sections, one login. */}
+          {shownMembers.some((m) => m.role === "owner" || m.role === "admin") && <Link to="/owner" className="flex min-h-16 items-center justify-center rounded-2xl bg-primary px-4 text-xl font-bold text-primary-foreground">{t(ownerUi.open)}</Link>}
+          {shownMembers.map((m) => (
             <section key={m.business_id} className="space-y-4 rounded-xl border bg-card p-4">
               <div>
                 <h2 className="text-2xl font-bold text-primary">{m.businesses?.legal_name}</h2>
@@ -139,7 +143,8 @@ function PharmacyPage() {
                 </div>
               </details>
             </section>
-          ))
+          ))}
+          </>
         )}
         <details className="group rounded-lg border p-3">
           <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 text-lg font-bold [&::-webkit-details-marker]:hidden">
