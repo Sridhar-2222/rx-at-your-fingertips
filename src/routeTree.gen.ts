@@ -98,6 +98,8 @@ import { Route as StockChecklistRouteImport } from './routes/stock.checklist'
 import { Route as StockStatusRouteImport } from './routes/stock.status'
 import { Route as AuthenticatedBizIdRouteImport } from './routes/_authenticated/biz_.$id'
 import { Route as AuthenticatedCustomerAppSaveRouteImport } from './routes/_authenticated/customer-app_.save'
+import { Route as AuthenticatedOwnerIndexRouteImport } from './routes/_authenticated/owner.index'
+import { Route as AuthenticatedOwnerSectionRouteImport } from './routes/_authenticated/owner.$section'
 import { Route as AuthenticatedReachAreaRouteImport } from './routes/_authenticated/reach.$area'
 import { Route as AuthenticatedVaultSaveRouteImport } from './routes/_authenticated/vault_.save'
 import { Route as AuthenticatedVaultSavedRouteImport } from './routes/_authenticated/vault_.saved'
@@ -572,6 +574,17 @@ const AuthenticatedCustomerAppSaveRoute =
     path: '/customer-app/save',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedOwnerIndexRoute = AuthenticatedOwnerIndexRouteImport.update({
+  id: '/owner/',
+  path: '/owner/',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedOwnerSectionRoute =
+  AuthenticatedOwnerSectionRouteImport.update({
+    id: '/owner/$section',
+    path: '/owner/$section',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedReachAreaRoute = AuthenticatedReachAreaRouteImport.update({
   id: '/reach/$area',
   path: '/reach/$area',
@@ -689,9 +702,11 @@ export interface FileRoutesByFullPath {
   '/stock/': typeof StockIndexRoute
   '/biz/$id': typeof AuthenticatedBizIdRoute
   '/customer-app/save': typeof AuthenticatedCustomerAppSaveRoute
+  '/owner/$section': typeof AuthenticatedOwnerSectionRoute
   '/reach/$area': typeof AuthenticatedReachAreaRoute
   '/vault/save': typeof AuthenticatedVaultSaveRoute
   '/vault/saved': typeof AuthenticatedVaultSavedRoute
+  '/owner/': typeof AuthenticatedOwnerIndexRoute
   '/customer-app/join/$code': typeof AuthenticatedCustomerAppJoinCodeRoute
   '/feature/$role/$id': typeof AuthenticatedFeatureRoleIdRoute
 }
@@ -784,9 +799,11 @@ export interface FileRoutesByTo {
   '/stock': typeof StockIndexRoute
   '/biz/$id': typeof AuthenticatedBizIdRoute
   '/customer-app/save': typeof AuthenticatedCustomerAppSaveRoute
+  '/owner/$section': typeof AuthenticatedOwnerSectionRoute
   '/reach/$area': typeof AuthenticatedReachAreaRoute
   '/vault/save': typeof AuthenticatedVaultSaveRoute
   '/vault/saved': typeof AuthenticatedVaultSavedRoute
+  '/owner': typeof AuthenticatedOwnerIndexRoute
   '/customer-app/join/$code': typeof AuthenticatedCustomerAppJoinCodeRoute
   '/feature/$role/$id': typeof AuthenticatedFeatureRoleIdRoute
 }
@@ -881,9 +898,11 @@ export interface FileRoutesById {
   '/stock/': typeof StockIndexRoute
   '/_authenticated/biz_/$id': typeof AuthenticatedBizIdRoute
   '/_authenticated/customer-app_/save': typeof AuthenticatedCustomerAppSaveRoute
+  '/_authenticated/owner/$section': typeof AuthenticatedOwnerSectionRoute
   '/_authenticated/reach/$area': typeof AuthenticatedReachAreaRoute
   '/_authenticated/vault_/save': typeof AuthenticatedVaultSaveRoute
   '/_authenticated/vault_/saved': typeof AuthenticatedVaultSavedRoute
+  '/_authenticated/owner/': typeof AuthenticatedOwnerIndexRoute
   '/_authenticated/customer-app_/join/$code': typeof AuthenticatedCustomerAppJoinCodeRoute
   '/_authenticated/feature/$role/$id': typeof AuthenticatedFeatureRoleIdRoute
 }
@@ -978,9 +997,11 @@ export interface FileRouteTypes {
     | '/stock/'
     | '/biz/$id'
     | '/customer-app/save'
+    | '/owner/$section'
     | '/reach/$area'
     | '/vault/save'
     | '/vault/saved'
+    | '/owner/'
     | '/customer-app/join/$code'
     | '/feature/$role/$id'
   fileRoutesByTo: FileRoutesByTo
@@ -1073,9 +1094,11 @@ export interface FileRouteTypes {
     | '/stock'
     | '/biz/$id'
     | '/customer-app/save'
+    | '/owner/$section'
     | '/reach/$area'
     | '/vault/save'
     | '/vault/saved'
+    | '/owner'
     | '/customer-app/join/$code'
     | '/feature/$role/$id'
   id:
@@ -1169,9 +1192,11 @@ export interface FileRouteTypes {
     | '/stock/'
     | '/_authenticated/biz_/$id'
     | '/_authenticated/customer-app_/save'
+    | '/_authenticated/owner/$section'
     | '/_authenticated/reach/$area'
     | '/_authenticated/vault_/save'
     | '/_authenticated/vault_/saved'
+    | '/_authenticated/owner/'
     | '/_authenticated/customer-app_/join/$code'
     | '/_authenticated/feature/$role/$id'
   fileRoutesById: FileRoutesById
@@ -1842,6 +1867,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedCustomerAppSaveRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/owner/': {
+      id: '/_authenticated/owner/'
+      path: '/owner'
+      fullPath: '/owner/'
+      preLoaderRoute: typeof AuthenticatedOwnerIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/owner/$section': {
+      id: '/_authenticated/owner/$section'
+      path: '/owner/$section'
+      fullPath: '/owner/$section'
+      preLoaderRoute: typeof AuthenticatedOwnerSectionRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/reach/$area': {
       id: '/_authenticated/reach/$area'
       path: '/reach/$area'
@@ -1932,9 +1971,11 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedWhatsappLinkRoute: typeof AuthenticatedWhatsappLinkRoute
   AuthenticatedBizIdRoute: typeof AuthenticatedBizIdRoute
   AuthenticatedCustomerAppSaveRoute: typeof AuthenticatedCustomerAppSaveRoute
+  AuthenticatedOwnerSectionRoute: typeof AuthenticatedOwnerSectionRoute
   AuthenticatedReachAreaRoute: typeof AuthenticatedReachAreaRoute
   AuthenticatedVaultSaveRoute: typeof AuthenticatedVaultSaveRoute
   AuthenticatedVaultSavedRoute: typeof AuthenticatedVaultSavedRoute
+  AuthenticatedOwnerIndexRoute: typeof AuthenticatedOwnerIndexRoute
   AuthenticatedCustomerAppJoinCodeRoute: typeof AuthenticatedCustomerAppJoinCodeRoute
   AuthenticatedFeatureRoleIdRoute: typeof AuthenticatedFeatureRoleIdRoute
 }
@@ -1991,9 +2032,11 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedWhatsappLinkRoute: AuthenticatedWhatsappLinkRoute,
   AuthenticatedBizIdRoute: AuthenticatedBizIdRoute,
   AuthenticatedCustomerAppSaveRoute: AuthenticatedCustomerAppSaveRoute,
+  AuthenticatedOwnerSectionRoute: AuthenticatedOwnerSectionRoute,
   AuthenticatedReachAreaRoute: AuthenticatedReachAreaRoute,
   AuthenticatedVaultSaveRoute: AuthenticatedVaultSaveRoute,
   AuthenticatedVaultSavedRoute: AuthenticatedVaultSavedRoute,
+  AuthenticatedOwnerIndexRoute: AuthenticatedOwnerIndexRoute,
   AuthenticatedCustomerAppJoinCodeRoute: AuthenticatedCustomerAppJoinCodeRoute,
   AuthenticatedFeatureRoleIdRoute: AuthenticatedFeatureRoleIdRoute,
 }
