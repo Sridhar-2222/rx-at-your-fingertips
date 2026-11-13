@@ -40,41 +40,49 @@ entry), then put your name here in the same commit as your first change.
 | 9 | Play Store release (needs android.keystore) | Claude/Codex after owner finds key | Blocked |
 | 10 | Move hosting to Cloudflare (docs/hosting/CLOUDFLARE.md) | Owner + any helper | Later |
 
-## Six-role plan, split between Claude and ChatGPT/Codex (owner request, 13 Nov 2026)
+## Six-role plan — merged from Claude's and ChatGPT's proposals (13 Nov 2026; owner to confirm)
 
-Two tracks, so both can code at the same time. One baton per track. Manus tests both.
-Method for every feature (one small slice at a time): **diagnose** (open the screen, list what breaks or is wordy) ->
-**fix** (buttons only, flash messages, own branch, green Checks) -> **report** (one log line here; Manus tests).
+Roles: Chemist, Distributor, Patient, Hospital, Doctor, Owner/Admin (sixth role per ChatGPT's plan; Vault sits under Patient/Customer).
+ChatGPT's list has 82 clips (C01… etc.); clip ids from that list are used in log entries.
 
-### Track A — Claude: trade and patient loop (branch prefix `claude/`)
-| Role | Features, in order | State |
+| Lead | Roles | Branch prefix |
 | --- | --- | --- |
-| 1. Chemist | Order (shortage photo -> order) · Stock (stock photo, Check & confirm) · Buy (purchase bill photo) · Sell (sales slip, GST invoice) · Patients (register, pre-orders, Rx reading) · Money (dues, khata) · Reports (stock book, stock report) · Staff · Documents · Learn | Order + Stock simplified; rest to do |
-| 2. Distributor | Orders (confirm / partial) · Chemists (My code, links) · Stock (import, sharing) · Dues (bills, payments, ledger) · Returns · Reports · Accounts · Learn | Orders + Chemists simplified; rest to do |
-| 3. Patient | Order (join shop, pre-order) · Medicines (refills, card) · My Records (vault upload/share) · Doctors · Hospitals & Labs · Emergency · Health Check (Vital Check, diet) · Health News | Hidden from home; to simplify |
-Also Track A: Android app (ML Kit, background re-upload, notifications, Play release), photo reading (/api/shortage-read, label reader).
+| ChatGPT/Codex | Chemist, Patient (+ Vault), Owner/Admin | `codex/` |
+| Claude | Distributor, Hospital, Doctor; shared foundation (sign-in/OTP, GitHub checks, deploy, Android app, photo-reading server routes) | `claude/` |
 
-### Track B — ChatGPT/Codex: care and Vault (branch prefix `codex/`)
-| Role | Features, in order | State |
-| --- | --- | --- |
-| 4. Doctor | Profile · Announce · Patient care (register, diet plan, commands) · Referrals · Videos · Documents | Hidden from home; to simplify |
-| 5. Hospital | Profile · Departments (Hospital desk: OP, Emergency, IP, Lab, Radiology, Pharmacy) · Patient care · Announce · Accounts · Referrals · Videos | Hidden from home; to simplify |
-| 6. Vault (Business + Customer) | Customer vault (saved links, WhatsApp/Instagram/YouTube import) · Business app (profile, customers, join code) · Orders & Quotes · Bills / Khata / Suppliers · GST invoice, purchase bill photo, GST books | Database verified 13 Nov; screens never walked through |
+Clip cycle: diagnose -> fix (smallest change) -> test -> merge on green Checks -> owner publishes -> verify live -> one log line.
+Statuses: Not inspected / Works (tested) / Fixed, needs publish / Fixed, verified live / Blocked (say by what).
 
-### Rules between the tracks
-- Stay in your own role's files. Shared files — `site-shell.tsx`, `i18n.tsx`, `content.ts`, `auth*`, `routes/index.tsx`,
-  `routeTree.gen.ts`, `supabase/migrations/`, `android-shell/`, workflows — change only after writing "shared: <file>" in the log,
-  and merge that change the same day.
-- Database changes (migrations): one at a time, announced in the log first; never applied to live without the owner's OK.
-- A role comes back onto the home page only after its first three features pass Manus's test.
-- If one helper is out of credits, the other may take the next slice of the idle track after 24 h (log it).
-- "Sixth role" is taken to be the Vault (Business + Customer); the owner may correct this.
+### Already done by Claude on 12–13 Nov — test and mark, do not rebuild
+- C11–C13 chemist shortage list -> order -> distributor confirmation: `/simple`, `/api/shortage-read` (merged; needs phone test)
+- C05–C06 stock photos and label reading: `/photo-pilot` simplified; ML Kit in the Android shell (merged; needs phone test)
+- Distributor: incoming orders, Supply / Not available / partial qty, My code (merged; needs phone test)
+- Chemist/distributor linking by code; role switch for accounts with both shops
+Claude hands the chemist half of `src/routes/_authenticated/simple.tsx` to the Chemist lead; the `DistributorSimple`, `IncomingOrder`
+and `MyCode` components in that file stay with Claude. Say "shared: simple.tsx" in the log before editing it.
 
-### Batons
-| Track | Holder | Next slice |
-| --- | --- | --- |
-| A | Claude | Chemist -> Stock: simplify Check & confirm (/photo-check) |
-| B | ChatGPT/Codex (to accept in the log) | Vault -> Customer vault: diagnose /vault and /vault/saved, report only |
+### Two points the owner must settle (they conflict between the plans)
+1. **Screen style.** Owner's rule of 12 Nov: buttons only, no instruction text, no voice-guidance bar, flash messages; chemist home =
+   two buttons + More. ChatGPT's plan: eight benefit buttons, benefit text first, optional voice instructions. Until the owner says
+   otherwise the 12 Nov rule stands and `/simple` stays the chemist home.
+2. **Deploying.** "Deploy" = the owner presses Publish in Lovable. Helpers merge to `main` on green Checks; nobody else publishes.
+
+### Order
+| Phase | Work | Lead | State |
+| --- | --- | --- | --- |
+| 1 | Sign-in codes (Brevo + GoDaddy + Supabase SMTP), GitHub access for Codex and Manus, checks | Claude; owner does DNS and pastes the SMTP key | Blocked on owner |
+| 2 | Chemist C01–C04, then test C05–C13 | ChatGPT | Open |
+| 3 | Distributor: stock import, bills, dues/ledger, returns | Claude | Orders done; rest open |
+| 4 | Patient onboarding, medicine search, reminders, Vault | ChatGPT | Open |
+| 5 | Hospital and Doctor | Claude | Open |
+| 6 | Owner controls, security, Android release | Joint | Open |
+
+### Rules between the leads
+- Stay in your roles' files. Shared files — `site-shell.tsx`, `i18n.tsx`, `content.ts`, `auth*`, `routes/index.tsx`, `simple.tsx`,
+  `routeTree.gen.ts`, `supabase/migrations/`, `android-shell/`, workflows — only after "shared: <file>" in the log; merge the same day.
+- Migrations: one at a time, announced first; never applied to live without the owner's OK.
+- One checkpoint place: this file's log. Issue #195 (older checkpoint issue) gets a one-line pointer here, not a second copy.
+- If a lead is out of credits for 24 h, the other may take that lead's next clip (log it).
 
 ## Key facts (don't re-discover)
 - Code: GitHub Sridhar-2222/rx-at-your-fingertips (main syncs to Lovable automatically).
@@ -85,6 +93,7 @@ Also Track A: Android app (ML Kit, background re-upload, notifications, Play rel
 - Sai Stock is a separate live app on a different Supabase (zpbpacxsmztxtgnvigto) — do not touch.
 
 ## Log (newest first)
+- 13 Nov 2026 · Claude · Replaced the two-track section with one merged plan after ChatGPT's 82-clip proposal: ChatGPT leads Chemist, Patient/Vault, Owner; Claude leads Distributor, Hospital, Doctor and the shared foundation. Two open owner decisions listed (screen style, publishing). Claude's next clip: Distributor stock import (/stock-import) diagnose.
 - 13 Nov 2026 · Claude · Owner asked for a six-role plan split between Claude and ChatGPT. Added the two-track section above (A: Chemist, Distributor, Patient, Android; B: Doctor, Hospital, Vault). Track B waits for ChatGPT/Codex to accept here.
 - 13 Nov 2026 · Claude · Owner asked Claude to repair Paperclip. Claude cannot reach the VPS (workspace network blocks it; no SSH key) and Claude in Chrome was not connected (owner on phone). Diagnosis from Paperclip docs: "not invokable" = agent paused / error / pending approval / terminated; Resume that falls back to paused usually = budget hard-stop or a failing adapter login (codex_local needs `codex login` on the VPS). VPS must be renewed (Paperclip lives there). Next: owner opens this chat on the laptop with Claude in Chrome so Claude can work in the Paperclip UI.
 - 13 Nov 2026 · Claude · Owner asked for one plan combining Claude + ChatGPT: protect (Hostinger, Sai Stock DB owner) → sign-in emails → Publish → test → fix → verify dependencies (6b) → clean up → next features. Order of the tasks table above follows it.
