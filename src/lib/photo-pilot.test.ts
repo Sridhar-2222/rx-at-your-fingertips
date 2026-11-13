@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { countStates, mergeReadings, phoneCanRead, pilotMark, pilotState, POOR_PHOTO, readEnough, readerCounts, waitForCloud } from "./photo-pilot";
+import { countStates, keepOnNewSession, pilotPhotoPath, mergeReadings, phoneCanRead, pilotMark, pilotState, POOR_PHOTO, readEnough, readerCounts, waitForCloud } from "./photo-pilot";
 import { readQueue } from "./photo-check";
 
 describe("pilot photos", () => {
@@ -45,5 +45,16 @@ describe("pilot photos", () => {
     const poor = { id: "a", photos: photo, details: { ai: { status: "failed", error: POOR_PHOTO, attempts: 3, pilot: true } } };
     const again = { id: "b", photos: photo, details: { ai: pilotMark() } };
     expect(readQueue([poor, again]).map((d) => d.id)).toEqual(["b"]);
+  });
+});
+
+describe("pilot photo reliability (#203)", () => {
+  test("retry reuses the same file path; a retake (new photo id) gets a new one", () => {
+    expect(pilotPhotoPath("b", "c", "p1", "jpg")).toBe("b/c/p1.jpg");
+    expect(pilotPhotoPath("b", "c", "p1", "jpg")).not.toBe(pilotPhotoPath("b", "c", "p2", "jpg"));
+  });
+  test("new session keeps photos that are still saving or being read", () => {
+    const xs = [{ id: "a", state: "saving" as const }, { id: "b", state: "reading" as const }, { id: "c", state: "read" as const }, { id: "d", state: "redo" as const }];
+    expect(keepOnNewSession(xs).map((x) => x.id)).toEqual(["a", "b"]);
   });
 });

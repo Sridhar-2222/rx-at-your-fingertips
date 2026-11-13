@@ -100,3 +100,9 @@ export const pilotUi = {
   confirm: p("Check & confirm", "తనిఖీ & నిర్ధారణ"),
   readers: p("Readers (owner only)", "రీడర్లు (యజమానికి మాత్రమే)"),
 };
+
+/** Upload path of one kept photo. The photo id (not the product id) names the file, so a retry after a lost answer
+ *  reuses the same object and a retake gets a new one (#203). */
+export const pilotPhotoPath = (biz: string, captureId: string, photoId: string, ext: string) => `${biz}/${captureId}/${photoId}.${ext}`;
+/** "New session" keeps photos still saving or being read, so none drop out of sight before they finish (#203). */
+export const keepOnNewSession = <T extends { state: PilotState }>(items: T[]): T[] => items.filter((x) => x.state === "saving" || x.state === "reading");

@@ -19,7 +19,7 @@ import { blankDetails, isAlreadyUploaded, type CapturePhoto } from "@/lib/chemis
 import { captureKey, clearDraftLocal, loadDraft, saveDraftLocal } from "@/lib/capture-store";
 import { onReaderEvent, startReading } from "@/lib/label-reader";
 import type { AiMark } from "@/lib/photo-check";
-import { PILOT_SESSION_KEY, PILOT_UPLOAD_AT_ONCE, countStates, pilotMark, pilotState, pilotUi as u, readerCounts, type PilotState } from "@/lib/photo-pilot";
+import { keepOnNewSession, pilotPhotoPath, PILOT_SESSION_KEY, PILOT_UPLOAD_AT_ONCE, countStates, pilotMark, pilotState, pilotUi as u, readerCounts, type PilotState } from "@/lib/photo-pilot";
 
 export const Route = createFileRoute("/_authenticated/photo-pilot")({ component: PhotoPilotPage });
 
@@ -70,7 +70,8 @@ function Pilot({ biz, user }: { biz: string; user: string }) {
     const kept = await loadDraft<Record<string, never>>(localKey(id));
     const file = kept?.local[0]?.file;
     if (!file) return;
-    const path = `${biz}/${id}/${crypto.randomUUID()}.${uploadExtension(file.type)}`;
+    // Same photo -> same path on every retry; a retake keeps a new photo id (older drafts used the capture id).
+    const path = pilotPhotoPath(biz, id, kept.local[0]!.id, uploadExtension(file.type));
     const up = await supabase.storage.from("chemist-captures").upload(path, file, { upsert: false, contentType: file.type });
     if (up.error && !isAlreadyUploaded(up.error as { message?: string; error?: string; statusCode?: string })) throw up.error;
     const photos: CapturePhoto[] = [{ path, name: file.name, type: file.type, side: "front", size: file.size }];
@@ -123,7 +124,8 @@ function Pilot({ biz, user }: { biz: string; user: string }) {
         retakeFor.current = null;
         const id = replace ?? crypto.randomUUID();
         const file = await compressImage(raw, PHOTO);
-        if (!(await saveDraftLocal(localKey(id), { id, details: {}, local: [{ id, side: "front", file }], pickingAt: null }))) continue;
+        const photoId = crypto.randomUUID();
+        if (!(await saveDraftLocal(localKey(id), { id, details: {}, local: [{ id: photoId, side: "front", file }], pickingAt: null }))) continue;
         const thumb = URL.createObjectURL(file);
         setItems((xs) => {
           const next = replace ? xs.map((x) => (x.id === id ? { id, thumb, state: "saving" as const } : x)) : [...xs, { id, thumb, state: "saving" as const }];
@@ -137,7 +139,11 @@ function Pilot({ biz, user }: { biz: string; user: string }) {
   }
 
   function retake(id: string) { retakeFor.current = id; camera.current?.click(); }
-  function newSession() { for (const x of items) if (x.thumb) URL.revokeObjectURL(x.thumb); setItems([]); saveIds([]); }
+  function newSession() {
+    const keep = keepOnNewSession(items);
+    for (const x of items) if (x.thumb && !keep.includes(x)) URL.revokeObjectURL(x.thumb);
+    setItems(keep); saveIds(keep.map((x) => x.id));
+  }
 
   const c = countStates(items.map((x) => x.state));
   const redo = items.filter((x) => x.state === "redo");

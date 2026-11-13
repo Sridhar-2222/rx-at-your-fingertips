@@ -1,6 +1,7 @@
 // Shortage photos waiting to be sent stay on this phone (IndexedDB) until the order is placed, so a failed
 // upload never loses the photo; "Send again" resends the same photo with the same request id (no duplicate order).
-export type PendingShortage = { id: string; shop: string; file: Blob; distributor?: string };
+/** order/sent are set once the order is placed but the photo is not yet attached: retry then only attaches. */
+export type PendingShortage = { id: string; shop: string; file: Blob; distributor?: string; order?: string; sent?: number };
 const DB = "rxf-simple", STORE = "pending";
 function open(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {

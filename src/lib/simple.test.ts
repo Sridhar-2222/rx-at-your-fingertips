@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { missingFromNote, notUploaded, orderBadge, orderItems, orderNote, parseSimpleLines } from "./simple";
+import { alreadyStored, missingFromNote, notUploaded, orderBadge, orderItems, orderNote, orderPhotoPath, parseSimpleLines, pickDistributor } from "./simple";
 
 describe("simple shortage list", () => {
   const lines = parseSimpleLines([
@@ -39,4 +39,24 @@ test("distributor can supply part of a line, never more than asked", () => {
 test("typed missing items: name and optional quantity per line", () => {
   expect(typedItems("Azithral 500 x 2\nPan D\n\nDolo 650")).toEqual([
     { product_name: "Azithral 500", qty: 2 }, { product_name: "Pan D", qty: 1 }, { product_name: "Dolo 650", qty: 1 }]);
+});
+
+describe("order retry safety (#203)", () => {
+
+  test("photo path is fixed by the photo id, so retries reuse one file", () => {
+    expect(orderPhotoPath("s1", "o1", "p1")).toBe("s1/o1/p1.jpg");
+    expect(orderPhotoPath("s1", "o1", "p1")).toBe(orderPhotoPath("s1", "o1", "p1"));
+  });
+  test("storage 'already exists' on retry counts as uploaded; other errors do not", () => {
+    expect(alreadyStored({ statusCode: "409", message: "Duplicate" })).toBe(true);
+    expect(alreadyStored({ message: "The resource already exists" })).toBe(true);
+    expect(alreadyStored({ statusCode: "403", message: "new row violates row-level security policy" })).toBe(false);
+    expect(alreadyStored(null)).toBe(false);
+  });
+  test("a remembered distributor is used only while still linked", () => {
+    expect(pickDistributor("d1", ["d1", "d2"])).toBe("d1");
+    expect(pickDistributor("gone", ["d1", "d2"])).toBeUndefined();
+    expect(pickDistributor("gone", ["d2"])).toBe("d2");
+    expect(pickDistributor(null, [])).toBeUndefined();
+  });
 });

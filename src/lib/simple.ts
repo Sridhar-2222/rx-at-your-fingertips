@@ -48,6 +48,18 @@ export function parseStockRead(value: unknown): StockRead {
   const out = { name: field("name", 200), batch: field("batch"), expiry, mrp: number("mrp"), quantity: number("quantity") };
   return { ...out, unclear: Object.entries(out).filter(([,v]) => v === "" || v === null).map(([key]) => key) };
 }
+/** Order photo path is fixed by the photo's own id, so a retry never stores a second copy (issue #203). */
+export const orderPhotoPath = (shop: string, order: string, photoId: string) => `${shop}/${order}/${photoId}.jpg`;
+/** A storage "already exists" answer on retry means the earlier upload worked. */
+export function alreadyStored(e: { message?: string; statusCode?: string | number } | null | undefined): boolean {
+  if (!e) return false;
+  return String(e.statusCode ?? "") === "409" || /already exists|duplicate/i.test(e.message ?? "");
+}
+/** Use the remembered distributor only while it is still an active link; otherwise the only link, else ask. */
+export function pickDistributor(chosen: string | null | undefined, active: string[]): string | undefined {
+  if (chosen && active.includes(chosen)) return chosen;
+  return active.length === 1 ? active[0] : undefined;
+}
 const p = (en: string, te: string) => ({ en, te });
 export const simpleUi = {
   title: p("My shop", "నా షాప్"), shortage: p("Send shortage list", "కొరత జాబితా పంపండి"), stock: p("Add stock photo", "స్టాక్ ఫోటో చేర్చండి"), more: p("More", "మరిన్ని"),
@@ -65,7 +77,7 @@ export const simpleUi = {
   fields: { name: p("Name", "పేరు"), batch: p("Batch", "బ్యాచ్"), expiry: p("Expiry", "గడువు"), mrp: p("MRP", "ఎంఆర్‌పి"), quantity: p("Quantity", "పరిమాణం") },
   notUploaded: p("Not uploaded", "అప్‌లోడ్ కాలేదు"), notSupplied: p("Not supplied", "సరఫరా చేయలేదు"),
   noneRead: p("Nothing could be read. Take the photo again.", "ఏదీ చదవలేకపోయాం. మళ్లీ ఫోటో తీయండి."),
-  pending: p("Last photo not sent", "చివరి ఫోటో పంపలేదు"), notSetUp: p("Reading is not set up yet", "చదవడం ఇంకా సెటప్ కాలేదు"),
+  pending: p("Last photo not sent", "చివరి ఫోటో పంపలేదు"), photoMissing: p("Order sent — photo not attached. Send again", "ఆర్డర్ పంపాం — ఫోటో జత కాలేదు. మళ్లీ పంపండి"), notSetUp: p("Reading is not set up yet", "చదవడం ఇంకా సెటప్ కాలేదు"),
   incoming: p("New orders", "కొత్త ఆర్డర్లు"), supply: p("Supply", "సరఫరా"), confirm: p("Confirm", "నిర్ధారించండి"),
   orderConfirmed: p("Order confirmed", "ఆర్డర్ నిర్ధారించాం"), confirmFailed: p("Not saved. Try again.", "సేవ్ కాలేదు. మళ్లీ ప్రయత్నించండి."),
   noNew: p("No new orders", "కొత్త ఆర్డర్లు లేవు"), answered: p("Answered", "జవాబు ఇచ్చినవి"),

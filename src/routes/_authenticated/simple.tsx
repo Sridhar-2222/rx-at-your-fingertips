@@ -15,6 +15,7 @@ import { compressImage, PHOTO } from "@/lib/image-compress";
 import { clearPending, keepPending, loadPending, type PendingShortage } from "@/lib/simple-store";
 import {
   answerItems, inviteText, missingFromNote, notUploaded, typedItems, orderBadge, orderItems, orderNote, simpleUi as u, type SimpleLine,
+  alreadyStored, orderPhotoPath, pickDistributor,
 } from "@/lib/simple";
 
 export const Route = createFileRoute("/_authenticated/simple")({ component: SimplePage });
@@ -64,16 +65,19 @@ function Simple({ shop, user }: { shop: string; user: string }) {
   const [lastDist, setLastDist] = useState<string | null>(null);
   const [typing, setTyping] = useState(false);
   const [typed, setTyped] = useState("");
+  // One request id per typed list: a retry after a lost answer returns the same order, never a second one.
+  const typedReq = useRef<string>(crypto.randomUUID());
 
   async function sendTyped() {
     const items = typedItems(typed);
     const list = links.data ?? [];
-    const distributor = lastDist ?? (list.length === 1 ? list[0]!.partner_id : undefined);
+    const distributor = pickDistributor(lastDist, list.map((l) => l.partner_id));
     if (!items.length || !distributor) return;
     setBusy(true);
-    const { error } = await supabase.rpc("submit_order", { p_chemist: shop, p_distributor: distributor, p_request: crypto.randomUUID(), p_note: "", p_items: items });
+    const { error } = await supabase.rpc("submit_order", { p_chemist: shop, p_distributor: distributor, p_request: typedReq.current, p_note: "", p_items: items });
     setBusy(false);
     if (error) { setFlash({ tone: "bad", text: t(u.failed) }); return; }
+    typedReq.current = crypto.randomUUID();
     setTyping(false); setTyped("");
     setFlash({ tone: "ok", text: t(u.sent).replace("{n}", String(items.length)) });
     void qc.invalidateQueries({ queryKey: ["simple-orders", shop] });
@@ -97,10 +101,18 @@ function Simple({ shop, user }: { shop: string; user: string }) {
     setBusy(true);
     setFlash(null);
     try {
-      const list = links.data ?? (await links.refetch()).data ?? [];
-      const distributor = p.distributor ?? (list.length === 1 ? list[0]!.partner_id : undefined);
+      // Order already placed earlier; only the photo is missing.
+      if (p.order) {
+        if (!(await attachPhoto(shop, p.order, p.id, p.file))) { setFlash({ tone: "bad", text: t(u.photoMissing), retry: true }); return; }
+        await clearPending(user, shop);
+        setFlash({ tone: "ok", text: t(u.sent).replace("{n}", String(p.sent ?? 0)) });
+        void qc.invalidateQueries({ queryKey: ["simple-orders", shop] });
+        return;
+      }
+      const list = (await links.refetch()).data ?? links.data ?? [];
       if (!list.length) { setFlash({ tone: "bad", text: t(u.noDistributor) }); return; }
-      if (!distributor) { setChoose(p); return; }
+      const distributor = pickDistributor(p.distributor, list.map((l) => l.partner_id));
+      if (!distributor) { const { distributor: _gone, ...rest } = p; void _gone; setChoose(rest); return; }
       const job = { ...p, distributor };
       await keepPending(user, job);
       const { data: s } = await supabase.auth.getSession();
@@ -128,7 +140,13 @@ function Simple({ shop, user }: { shop: string; user: string }) {
         p_chemist: shop, p_distributor: distributor, p_request: job.id, p_note: orderNote(missing), p_items: items,
       });
       if (error) { setFlash({ tone: "bad", text: t(u.failed), retry: true }); return; }
-      if (orderId) await attachPhoto(shop, orderId, job.file); // the distributor sees the paper list; never blocks the order
+      // The order stands either way; a missing photo is shown and retried, never hidden.
+      if (orderId && !(await attachPhoto(shop, orderId, job.id, job.file))) {
+        await keepPending(user, { ...job, order: orderId, sent: items.length }).catch(() => {});
+        setFlash({ tone: "bad", text: t(u.photoMissing), retry: true, list: missing });
+        void qc.invalidateQueries({ queryKey: ["simple-orders", shop] });
+        return;
+      }
       await clearPending(user, shop);
       setFlash({ tone: "ok", text: t(u.sent).replace("{n}", String(items.length)), list: missing });
       void qc.invalidateQueries({ queryKey: ["simple-orders", shop] });
@@ -264,15 +282,16 @@ function MyOrders({ shop }: { shop: string }) {
   );
 }
 
-/** Keep the shortage photo with the order (bucket order-files, path chemist/order/id.jpg). Failure is ignored. */
-async function attachPhoto(shop: string, order: string, file: Blob) {
+/** Keep the shortage photo with the order (bucket order-files, path chemist/order/<photo id>.jpg).
+ *  The photo id is the pending job id, so retries reuse one file and one attachment row. True when attached. */
+async function attachPhoto(shop: string, order: string, photoId: string, file: Blob): Promise<boolean> {
   try {
-    const id = crypto.randomUUID();
-    const path = `${shop}/${order}/${id}.jpg`;
+    const path = orderPhotoPath(shop, order, photoId);
     const up = await supabase.storage.from("order-files").upload(path, file, { contentType: "image/jpeg", upsert: false });
-    if (up.error) return;
-    await supabase.rpc("attach_order_file", { p_id: id, p_order: order, p_path: path, p_name: "shortage-list.jpg", p_mime: "image/jpeg" });
-  } catch { /* the order is already placed */ }
+    if (up.error && !alreadyStored(up.error as { message?: string; statusCode?: string })) return false;
+    const { error } = await supabase.rpc("attach_order_file", { p_id: photoId, p_order: order, p_path: path, p_name: "shortage-list.jpg", p_mime: "image/jpeg" });
+    return !error;
+  } catch { return false; }
 }
 
 /** Signed links (10 min) to the shortage photos of these orders, for the distributor. */
