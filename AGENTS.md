@@ -7,6 +7,11 @@
 >
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
+
+> [!IMPORTANT]
+> Several AI helpers (Claude, ChatGPT/Codex, Manus) take turns on this project. Before any work, read
+> `docs/HANDOVER.md` (baton, rules, next tasks) and `docs/DIFFICULTIES.md`; before stopping, update the
+> HANDOVER log. No destructive actions, publishing or deploying without the owner's written OK.
 <!-- LOVABLE:END -->
 
 - All visible landing/role text lives in src/lib/content.ts as {en, te} pairs, read via useLang() — keeps Telugu/English in sync and testable (bun test src/lib).
