@@ -29,3 +29,17 @@ Plain list of what blocked or slowed the work and what is still unproven. Update
 - Order-confirmed notification to the chemist.
 - Play Store release build (needs item 2).
 - Own domain for the app.
+
+## Decisions and checks (13 Nov 2026)
+- **One Supabase project stays** (`fsftbvchnifshndssowe`, auto-named "sridharrenukunta91@gmail.com's Project"; owner to rename it
+  "Rx Fingertip" in Project Settings → General). Rx Fingertip uses schema `public`, the Vault uses schema `customer_vault`;
+  same sign-in for both. No second project: it would split user accounts and break `open_fingertip_business`.
+- **Vault database check (Claude, 13 Nov):** all 66 migrations in the repo are live and match one-to-one; all 35 Vault
+  functions the app calls exist and signed-in users may run them; storage bucket `customer-vault` exists (private) with
+  read/upload/delete policies; Vault SQL access tests pass in CI on every push. Data is almost empty (3 businesses,
+  0 documents, 0 invoices, 0 khata entries).
+- **Not yet proven:** Vault sign-in, file upload and download on a real phone (needs item 3 above, after sign-in emails work).
+- **Helpers:** Claude writes all code and database changes; Manus tests in the browser; ChatGPT reviews only.
+- **Sign-in emails:** Supabase now requires custom SMTP before email templates can be edited; Brevo will not send from a
+  Gmail address. Plan: authenticate rxfinger.com in Brevo (GoDaddy DNS), sender noreply@rxfinger.com, then add
+  `{{ .Token }}` to Confirm sign up + Magic Link templates. Owner pastes the SMTP key himself.
