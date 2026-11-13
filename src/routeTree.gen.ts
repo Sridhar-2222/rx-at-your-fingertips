@@ -101,6 +101,8 @@ import { Route as AuthenticatedCustomerAppSaveRouteImport } from './routes/_auth
 import { Route as AuthenticatedOwnerIndexRouteImport } from './routes/_authenticated/owner.index'
 import { Route as AuthenticatedOwnerSectionRouteImport } from './routes/_authenticated/owner.$section'
 import { Route as AuthenticatedReachAreaRouteImport } from './routes/_authenticated/reach.$area'
+import { Route as AuthenticatedVaultDocumentsRouteImport } from './routes/_authenticated/vault_.documents'
+import { Route as AuthenticatedVaultHomeRouteImport } from './routes/_authenticated/vault_.home'
 import { Route as AuthenticatedVaultSaveRouteImport } from './routes/_authenticated/vault_.save'
 import { Route as AuthenticatedVaultSavedRouteImport } from './routes/_authenticated/vault_.saved'
 import { Route as AuthenticatedCustomerAppJoinCodeRouteImport } from './routes/_authenticated/customer-app_.join.$code'
@@ -590,6 +592,17 @@ const AuthenticatedReachAreaRoute = AuthenticatedReachAreaRouteImport.update({
   path: '/reach/$area',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedVaultDocumentsRoute =
+  AuthenticatedVaultDocumentsRouteImport.update({
+    id: '/vault_/documents',
+    path: '/vault/documents',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedVaultHomeRoute = AuthenticatedVaultHomeRouteImport.update({
+  id: '/vault_/home',
+  path: '/vault/home',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedVaultSaveRoute = AuthenticatedVaultSaveRouteImport.update({
   id: '/vault_/save',
   path: '/vault/save',
@@ -704,6 +717,8 @@ export interface FileRoutesByFullPath {
   '/customer-app/save': typeof AuthenticatedCustomerAppSaveRoute
   '/owner/$section': typeof AuthenticatedOwnerSectionRoute
   '/reach/$area': typeof AuthenticatedReachAreaRoute
+  '/vault/documents': typeof AuthenticatedVaultDocumentsRoute
+  '/vault/home': typeof AuthenticatedVaultHomeRoute
   '/vault/save': typeof AuthenticatedVaultSaveRoute
   '/vault/saved': typeof AuthenticatedVaultSavedRoute
   '/owner/': typeof AuthenticatedOwnerIndexRoute
@@ -801,6 +816,8 @@ export interface FileRoutesByTo {
   '/customer-app/save': typeof AuthenticatedCustomerAppSaveRoute
   '/owner/$section': typeof AuthenticatedOwnerSectionRoute
   '/reach/$area': typeof AuthenticatedReachAreaRoute
+  '/vault/documents': typeof AuthenticatedVaultDocumentsRoute
+  '/vault/home': typeof AuthenticatedVaultHomeRoute
   '/vault/save': typeof AuthenticatedVaultSaveRoute
   '/vault/saved': typeof AuthenticatedVaultSavedRoute
   '/owner': typeof AuthenticatedOwnerIndexRoute
@@ -900,6 +917,8 @@ export interface FileRoutesById {
   '/_authenticated/customer-app_/save': typeof AuthenticatedCustomerAppSaveRoute
   '/_authenticated/owner/$section': typeof AuthenticatedOwnerSectionRoute
   '/_authenticated/reach/$area': typeof AuthenticatedReachAreaRoute
+  '/_authenticated/vault_/documents': typeof AuthenticatedVaultDocumentsRoute
+  '/_authenticated/vault_/home': typeof AuthenticatedVaultHomeRoute
   '/_authenticated/vault_/save': typeof AuthenticatedVaultSaveRoute
   '/_authenticated/vault_/saved': typeof AuthenticatedVaultSavedRoute
   '/_authenticated/owner/': typeof AuthenticatedOwnerIndexRoute
@@ -999,6 +1018,8 @@ export interface FileRouteTypes {
     | '/customer-app/save'
     | '/owner/$section'
     | '/reach/$area'
+    | '/vault/documents'
+    | '/vault/home'
     | '/vault/save'
     | '/vault/saved'
     | '/owner/'
@@ -1096,6 +1117,8 @@ export interface FileRouteTypes {
     | '/customer-app/save'
     | '/owner/$section'
     | '/reach/$area'
+    | '/vault/documents'
+    | '/vault/home'
     | '/vault/save'
     | '/vault/saved'
     | '/owner'
@@ -1194,6 +1217,8 @@ export interface FileRouteTypes {
     | '/_authenticated/customer-app_/save'
     | '/_authenticated/owner/$section'
     | '/_authenticated/reach/$area'
+    | '/_authenticated/vault_/documents'
+    | '/_authenticated/vault_/home'
     | '/_authenticated/vault_/save'
     | '/_authenticated/vault_/saved'
     | '/_authenticated/owner/'
@@ -1888,6 +1913,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedReachAreaRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/vault_/documents': {
+      id: '/_authenticated/vault_/documents'
+      path: '/vault/documents'
+      fullPath: '/vault/documents'
+      preLoaderRoute: typeof AuthenticatedVaultDocumentsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/vault_/home': {
+      id: '/_authenticated/vault_/home'
+      path: '/vault/home'
+      fullPath: '/vault/home'
+      preLoaderRoute: typeof AuthenticatedVaultHomeRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/vault_/save': {
       id: '/_authenticated/vault_/save'
       path: '/vault/save'
@@ -1973,6 +2012,8 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedCustomerAppSaveRoute: typeof AuthenticatedCustomerAppSaveRoute
   AuthenticatedOwnerSectionRoute: typeof AuthenticatedOwnerSectionRoute
   AuthenticatedReachAreaRoute: typeof AuthenticatedReachAreaRoute
+  AuthenticatedVaultDocumentsRoute: typeof AuthenticatedVaultDocumentsRoute
+  AuthenticatedVaultHomeRoute: typeof AuthenticatedVaultHomeRoute
   AuthenticatedVaultSaveRoute: typeof AuthenticatedVaultSaveRoute
   AuthenticatedVaultSavedRoute: typeof AuthenticatedVaultSavedRoute
   AuthenticatedOwnerIndexRoute: typeof AuthenticatedOwnerIndexRoute
@@ -2034,6 +2075,8 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedCustomerAppSaveRoute: AuthenticatedCustomerAppSaveRoute,
   AuthenticatedOwnerSectionRoute: AuthenticatedOwnerSectionRoute,
   AuthenticatedReachAreaRoute: AuthenticatedReachAreaRoute,
+  AuthenticatedVaultDocumentsRoute: AuthenticatedVaultDocumentsRoute,
+  AuthenticatedVaultHomeRoute: AuthenticatedVaultHomeRoute,
   AuthenticatedVaultSaveRoute: AuthenticatedVaultSaveRoute,
   AuthenticatedVaultSavedRoute: AuthenticatedVaultSavedRoute,
   AuthenticatedOwnerIndexRoute: AuthenticatedOwnerIndexRoute,
