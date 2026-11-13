@@ -43,3 +43,10 @@ Plain list of what blocked or slowed the work and what is still unproven. Update
 - **Sign-in emails:** Supabase now requires custom SMTP before email templates can be edited; Brevo will not send from a
   Gmail address. Plan: authenticate rxfinger.com in Brevo (GoDaddy DNS), sender noreply@rxfinger.com, then add
   `{{ .Token }}` to Confirm sign up + Magic Link templates. Owner pastes the SMTP key himself.
+
+## 13 Nov 2026 — Paperclip
+- Paperclip runs on the Hostinger VPS (srv1982295). Earlier "let it expire" advice is withdrawn: renew it.
+- Claude cannot reach the VPS from its cloud workspace (proxy blocks the host; no SSH key) — work must go through the
+  owner's browser (Claude in Chrome on the laptop) or hPanel Browser terminal.
+- A Claude agent inside Paperclip is a separate Claude Code CLI on the VPS (adapter claude_local), signed in with the
+  owner's Claude subscription (`claude` login or `paperclipai agent claude-login`); it is not this chat. No API credits needed.
