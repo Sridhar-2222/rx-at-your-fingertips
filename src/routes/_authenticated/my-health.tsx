@@ -60,7 +60,7 @@ function HealthPage() {
             <ReachGrid kind="patient" />
             <VaultButton />
             <HomeAction title={benefitUi.findCare}><PatientSearch /></HomeAction>
-            <VideoPlayerBox />
+            <HomeAction title={{ en: "Watch health videos", te: "ఆరోగ్య వీడియోలు చూడండి" }}><VideoPlayerBox /></HomeAction>
             <PasswordHint />
           </>
         ) : (
