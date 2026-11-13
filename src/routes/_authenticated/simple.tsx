@@ -9,11 +9,12 @@ import { SiteShell } from "@/components/site-shell";
 import { useMyShops } from "@/hooks/use-my-shops";
 import { useSession } from "@/hooks/use-session";
 import { useLang } from "@/lib/i18n";
+import { shareText } from "@/lib/share-text";
 import { supabase } from "@/integrations/supabase/client";
 import { compressImage, PHOTO } from "@/lib/image-compress";
 import { clearPending, keepPending, loadPending, type PendingShortage } from "@/lib/simple-store";
 import {
-  answerItems, missingFromNote, notUploaded, orderBadge, orderItems, orderNote, simpleUi as u, type SimpleLine,
+  answerItems, inviteText, missingFromNote, notUploaded, typedItems, orderBadge, orderItems, orderNote, simpleUi as u, type SimpleLine,
 } from "@/lib/simple";
 
 export const Route = createFileRoute("/_authenticated/simple")({ component: SimplePage });
@@ -29,15 +30,22 @@ function SimplePage() {
   const shop = list.find((s) => s.businesses?.kind === "chemist")?.business_id;
   const dist = list.find((s) => s.businesses?.kind === "distributor")?.business_id;
   const user = session?.user.id;
+  const [role, setRoleState] = useState<"chemist" | "distributor">(() => {
+    try { return localStorage.getItem("rxf-simple-role") === "distributor" ? "distributor" : "chemist"; } catch { return "chemist"; }
+  });
+  const setRole = (r: "chemist" | "distributor") => { setRoleState(r); try { localStorage.setItem("rxf-simple-role", r); } catch { /* ignore */ } };
   return (
     <SiteShell>
       <main className="mx-auto max-w-md space-y-5 px-4 py-6">
         {!ready || shops.isLoading ? (
           <Loader2 className="mx-auto size-10 animate-spin text-primary" aria-label="…" />
-        ) : shop && user ? (
-          <Simple key={`${user}:${shop}`} shop={shop} user={user} />
-        ) : dist && user ? (
-          <DistributorSimple key={`${user}:${dist}`} shop={dist} />
+        ) : (shop || dist) && user ? (
+          <>
+            {shop && dist && <RoleSwitch role={role} onChange={setRole} />}
+            {shop && (role === "chemist" || !dist)
+              ? <Simple key={`${user}:${shop}`} shop={shop} user={user} />
+              : <DistributorSimple key={`${user}:${dist}`} shop={dist!} />}
+          </>
         ) : (
           <Navigate to="/pharmacy" replace />
         )}
@@ -53,6 +61,23 @@ function Simple({ shop, user }: { shop: string; user: string }) {
   const [flash, setFlash] = useState<Flash | null>(null);
   const [busy, setBusy] = useState(false);
   const [choose, setChoose] = useState<PendingShortage | null>(null);
+  const [lastDist, setLastDist] = useState<string | null>(null);
+  const [typing, setTyping] = useState(false);
+  const [typed, setTyped] = useState("");
+
+  async function sendTyped() {
+    const items = typedItems(typed);
+    const list = links.data ?? [];
+    const distributor = lastDist ?? (list.length === 1 ? list[0]!.partner_id : undefined);
+    if (!items.length || !distributor) return;
+    setBusy(true);
+    const { error } = await supabase.rpc("submit_order", { p_chemist: shop, p_distributor: distributor, p_request: crypto.randomUUID(), p_note: "", p_items: items });
+    setBusy(false);
+    if (error) { setFlash({ tone: "bad", text: t(u.failed) }); return; }
+    setTyping(false); setTyped("");
+    setFlash({ tone: "ok", text: t(u.sent).replace("{n}", String(items.length)) });
+    void qc.invalidateQueries({ queryKey: ["simple-orders", shop] });
+  }
 
   const links = useQuery({
     queryKey: ["simple-links", shop],
@@ -91,6 +116,7 @@ function Simple({ shop, user }: { shop: string; user: string }) {
         setFlash({ tone: "bad", text: t(body?.error === "not_configured" ? u.notSetUp : u.failed), retry: body?.error !== "not_configured" });
         return;
       }
+      setLastDist(distributor);
       const items = orderItems(body.lines);
       const missing = notUploaded(body.lines);
       if (!items.length) {
@@ -144,6 +170,18 @@ function Simple({ shop, user }: { shop: string; user: string }) {
               <ul className="list-disc pl-5">{flash.list.map((x, i) => <li key={i}>{x}</li>)}</ul>
             </div>
           )}
+          {!!flash.list?.length && !typing && (
+            <button type="button" onClick={() => { setTyped(flash.list!.join("\n")); setTyping(true); }}
+              className="min-h-14 w-full rounded-xl border-2 border-current bg-white text-xl font-bold">{t(u.typeIt)}</button>
+          )}
+          {typing && (
+            <div className="space-y-2">
+              <textarea value={typed} onChange={(e) => setTyped(e.target.value)} rows={5}
+                className="w-full rounded-xl border p-3 text-lg font-normal text-foreground" />
+              <button type="button" onClick={() => void sendTyped()} disabled={busy || !typedItems(typed).length}
+                className="min-h-14 w-full rounded-xl bg-primary text-xl font-bold text-primary-foreground">{t(u.send)}</button>
+            </div>
+          )}
           {flash.retry && (
             <button type="button" onClick={() => void retry()} disabled={busy} className="min-h-14 w-full rounded-xl bg-red-700 text-xl font-bold text-white">
               {t(u.retry)}
@@ -176,6 +214,7 @@ function Simple({ shop, user }: { shop: string; user: string }) {
         </>
       )}
 
+      {links.data && <LinkDistributor shop={shop} first={!links.data.length} onLinked={() => void links.refetch()} />}
       <MyOrders shop={shop} />
       <Link to="/pharmacy" className="block py-4 text-center text-base text-muted-foreground underline">{t(u.more)}</Link>
     </>
@@ -279,6 +318,7 @@ function DistributorSimple({ shop }: { shop: string }) {
       {flash && (
         <div role="status" className={`rounded-2xl p-4 text-lg font-semibold ${flash.tone === "ok" ? "bg-green-100 text-green-900" : "bg-red-100 text-red-900"}`}>{flash.text}</div>
       )}
+      <MyCode shop={shop} />
       <h1 className="text-2xl font-bold text-primary">{t(u.incoming)}</h1>
       {orders.isLoading ? <Loader2 className="mx-auto size-10 animate-spin text-primary" /> : !open.length && <p className="text-lg">{t(u.noNew)}</p>}
       {open.map((o) => <IncomingOrder key={o.id} order={o} shop={shop} onDone={setFlash} />)}
@@ -308,10 +348,11 @@ function IncomingOrder({ order, shop, onDone }: {
   const { t } = useLang();
   const qc = useQueryClient();
   const [off, setOff] = useState<Set<string>>(new Set());
+  const [qty, setQty] = useState<Record<string, number>>({});
   const missing = missingFromNote(order.note);
   const save = useMutation({
     mutationFn: async () => {
-      const { error } = await supabase.rpc("respond_order", { p_order: order.id, p_reject: false, p_items: answerItems(order.items, off) });
+      const { error } = await supabase.rpc("respond_order", { p_order: order.id, p_reject: false, p_items: answerItems(order.items, off, qty) });
       if (error) throw error;
     },
     onSuccess: () => { onDone({ tone: "ok", text: t(u.orderConfirmed) }); void qc.invalidateQueries({ queryKey: ["simple-dist-orders", shop] }); },
@@ -327,7 +368,13 @@ function IncomingOrder({ order, shop, onDone }: {
       <ul className="space-y-2">
         {order.items.map((i) => (
           <li key={i.id} className="space-y-1">
-            <p className="text-lg">{i.product_name} × {Number(i.requested_qty)}</p>
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-lg">{i.product_name}</p>
+              <input type="number" inputMode="numeric" min={0} max={Number(i.requested_qty)} disabled={off.has(i.id)}
+                value={off.has(i.id) ? 0 : (qty[i.id] ?? Number(i.requested_qty))}
+                onChange={(e) => setQty((q) => ({ ...q, [i.id]: Number(e.target.value) }))}
+                className="h-12 w-20 rounded-xl border text-center text-lg" aria-label={i.product_name} />
+            </div>
             <div className="grid grid-cols-2 gap-2">
               <button type="button" onClick={() => toggle(i.id, false)}
                 className={`min-h-12 rounded-xl text-lg font-bold ${off.has(i.id) ? "border" : "bg-green-600 text-white"}`}>{t(u.supply)}</button>
@@ -341,6 +388,74 @@ function IncomingOrder({ order, shop, onDone }: {
       <button type="button" className={big} disabled={save.isPending} onClick={() => save.mutate()}>
         {save.isPending ? <Loader2 className="size-8 animate-spin" /> : t(u.confirm)}
       </button>
+    </div>
+  );
+}
+
+function RoleSwitch({ role, onChange }: { role: "chemist" | "distributor"; onChange: (r: "chemist" | "distributor") => void }) {
+  const { t } = useLang();
+  const b = (on: boolean) => `min-h-12 rounded-xl text-lg font-bold ${on ? "bg-primary text-primary-foreground" : "border"}`;
+  return (
+    <div className="grid grid-cols-2 gap-2">
+      <button type="button" className={b(role === "chemist")} onClick={() => onChange("chemist")}>{t(u.asChemist)}</button>
+      <button type="button" className={b(role === "distributor")} onClick={() => onChange("distributor")}>{t(u.asDistributor)}</button>
+    </div>
+  );
+}
+
+/** Chemist enters the distributor's code (accept_trade_invite). Big when no distributor is linked yet, small otherwise. */
+function LinkDistributor({ shop, first, onLinked }: { shop: string; first: boolean; onLinked: () => void }) {
+  const { t } = useLang();
+  const [open, setOpen] = useState(first);
+  const [code, setCode] = useState("");
+  const [msg, setMsg] = useState<Flash | null>(null);
+  const [busy, setBusy] = useState(false);
+  async function link() {
+    setBusy(true);
+    const { error } = await supabase.rpc("accept_trade_invite", { p_chemist: shop, p_code: code });
+    setBusy(false);
+    if (error) { setMsg({ tone: "bad", text: t(error.message.includes("already_linked") ? u.linked : u.badCode) }); return; }
+    setMsg({ tone: "ok", text: t(u.linked) }); setCode(""); setOpen(false); onLinked();
+  }
+  return (
+    <div className="space-y-2">
+      {msg && <p className={`rounded-xl p-3 text-lg font-semibold ${msg.tone === "ok" ? "bg-green-100 text-green-900" : "bg-red-100 text-red-900"}`}>{msg.text}</p>}
+      {open ? (
+        <div className="flex gap-2">
+          <input value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder={t(u.code)} autoCapitalize="characters"
+            className="h-14 min-w-0 flex-1 rounded-xl border px-3 text-xl tracking-widest" />
+          <button type="button" onClick={() => void link()} disabled={busy || code.trim().length < 4}
+            className="h-14 rounded-xl bg-primary px-5 text-xl font-bold text-primary-foreground">{t(u.link)}</button>
+        </div>
+      ) : (
+        <button type="button" onClick={() => setOpen(true)} className="w-full py-2 text-center text-base text-muted-foreground underline">{t(u.linkDistributor)}</button>
+      )}
+    </div>
+  );
+}
+
+/** Distributor makes a 14-day code (create_trade_invite) and sends it to a chemist. */
+function MyCode({ shop }: { shop: string }) {
+  const { t, lang } = useLang();
+  const [code, setCode] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false);
+  async function make() {
+    setFailed(false);
+    const { data, error } = await supabase.rpc("create_trade_invite", { p_distributor: shop });
+    if (error || !data) { setFailed(true); return; }
+    setCode(data);
+  }
+  if (!code) return (
+    <div className="space-y-1">
+      {failed && <p className="rounded-xl bg-red-100 p-3 text-lg font-semibold text-red-900">{t(u.confirmFailed)}</p>}
+      <button type="button" onClick={() => void make()} className="w-full py-2 text-center text-base text-muted-foreground underline">{t(u.myCode)}</button>
+    </div>
+  );
+  return (
+    <div className="space-y-2 rounded-2xl border-2 border-primary/30 p-3 text-center">
+      <p className="text-4xl font-bold tracking-[0.3em]">{code}</p>
+      <button type="button" onClick={() => void shareText(inviteText(code, lang))}
+        className="min-h-14 w-full rounded-xl bg-primary text-xl font-bold text-primary-foreground">{t(u.shareCode)}</button>
     </div>
   );
 }

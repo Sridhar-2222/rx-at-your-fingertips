@@ -31,3 +31,12 @@ test("distributor answer: not available lines get 0, others full quantity", () =
   expect(answerItems([{ id: "a", requested_qty: 10 }, { id: "b", requested_qty: 3 }], new Set(["b"])))
     .toEqual([{ id: "a", confirmed_qty: 10 }, { id: "b", confirmed_qty: 0 }]);
 });
+import { typedItems } from "./simple";
+test("distributor can supply part of a line, never more than asked", () => {
+  expect(answerItems([{ id: "a", requested_qty: 10 }], new Set(), { a: 4 })).toEqual([{ id: "a", confirmed_qty: 4 }]);
+  expect(answerItems([{ id: "a", requested_qty: 10 }], new Set(), { a: 99 })).toEqual([{ id: "a", confirmed_qty: 10 }]);
+});
+test("typed missing items: name and optional quantity per line", () => {
+  expect(typedItems("Azithral 500 x 2\nPan D\n\nDolo 650")).toEqual([
+    { product_name: "Azithral 500", qty: 2 }, { product_name: "Pan D", qty: 1 }, { product_name: "Dolo 650", qty: 1 }]);
+});

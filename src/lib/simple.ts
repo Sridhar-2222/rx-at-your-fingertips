@@ -69,6 +69,11 @@ export const simpleUi = {
   incoming: p("New orders", "కొత్త ఆర్డర్లు"), supply: p("Supply", "సరఫరా"), confirm: p("Confirm", "నిర్ధారించండి"),
   orderConfirmed: p("Order confirmed", "ఆర్డర్ నిర్ధారించాం"), confirmFailed: p("Not saved. Try again.", "సేవ్ కాలేదు. మళ్లీ ప్రయత్నించండి."),
   noNew: p("No new orders", "కొత్త ఆర్డర్లు లేవు"), answered: p("Answered", "జవాబు ఇచ్చినవి"),
+  asChemist: p("Chemist", "కెమిస్ట్"), asDistributor: p("Distributor", "డిస్ట్రిబ్యూటర్"),
+  linkDistributor: p("Link distributor", "డిస్ట్రిబ్యూటర్‌ను జతచేయండి"), code: p("Code", "కోడ్"), link: p("Link", "జతచేయండి"),
+  linked: p("Distributor linked", "డిస్ట్రిబ్యూటర్ జతయ్యారు"), badCode: p("Code not valid", "కోడ్ సరైనది కాదు"),
+  myCode: p("My code", "నా కోడ్"), shareCode: p("Send on WhatsApp", "WhatsApp లో పంపండి"),
+  typeIt: p("Type it", "టైప్ చేయండి"), send: p("Send", "పంపండి"),
   missingQty: p("Quantity not visible — stock kept at 0 for review", "పరిమాణం కనిపించలేదు — తనిఖీ కోసం స్టాక్ 0గా ఉంచాం"),
 };
 /** "Not uploaded: a; b" is kept in the order note so the list is still there when the order is reopened. */
@@ -92,6 +97,22 @@ export function orderBadge(status: string): OrderBadge {
 }
 
 /** Distributor answer: each line is fully supplied or not available (0). */
-export function answerItems(items: { id: string; requested_qty: number }[], unavailable: Set<string>) {
-  return items.map((i) => ({ id: i.id, confirmed_qty: unavailable.has(i.id) ? 0 : Number(i.requested_qty) }));
+export function answerItems(items: { id: string; requested_qty: number }[], unavailable: Set<string>, qty: Record<string, number> = {}) {
+  return items.map((i) => {
+    if (unavailable.has(i.id)) return { id: i.id, confirmed_qty: 0 };
+    const want = Number(i.requested_qty);
+    const q = qty[i.id];
+    return { id: i.id, confirmed_qty: q === undefined || !Number.isFinite(q) ? want : Math.max(0, Math.min(want, Math.floor(q))) };
+  });
 }
+/** Typed missing items, one per line: "name" or "name x qty"; quantity defaults to 1. */
+export function typedItems(text: string): { product_name: string; qty: number }[] {
+  return text.split(/\n+/).map((l) => l.trim()).filter(Boolean).slice(0, 50).map((l) => {
+    const m = /^(.*?)\s*[×x*]\s*(\d{1,4})$/i.exec(l); // "Dolo 650" stays a name; "Dolo 650 x 10" = 10
+    const name = (m ? m[1] : l).trim().slice(0, 120);
+    return { product_name: name, qty: m ? Math.max(1, Number(m[2])) : 1 };
+  }).filter((i) => i.product_name.length > 1);
+}
+export const inviteText = (code: string, lang: "en" | "te") => lang === "te"
+  ? `Rx Fingertip లో నా షాప్‌తో జతకావడానికి: యాప్ తెరిచి "డిస్ట్రిబ్యూటర్‌ను జతచేయండి" నొక్కి ఈ కోడ్ వేయండి: ${code}\nhttps://rx-fingertip.lovable.app`
+  : `To link with me on Rx Fingertip: open the app, tap "Link distributor" and enter this code: ${code}\nhttps://rx-fingertip.lovable.app`;
