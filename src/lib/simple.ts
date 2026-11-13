@@ -73,7 +73,7 @@ export const simpleUi = {
   linkDistributor: p("Link distributor", "డిస్ట్రిబ్యూటర్‌ను జతచేయండి"), code: p("Code", "కోడ్"), link: p("Link", "జతచేయండి"),
   linked: p("Distributor linked", "డిస్ట్రిబ్యూటర్ జతయ్యారు"), badCode: p("Code not valid", "కోడ్ సరైనది కాదు"),
   myCode: p("My code", "నా కోడ్"), shareCode: p("Send on WhatsApp", "WhatsApp లో పంపండి"),
-  typeIt: p("Type it", "టైప్ చేయండి"), send: p("Send", "పంపండి"),
+  typeIt: p("Type it", "టైప్ చేయండి"),
   missingQty: p("Quantity not visible — stock kept at 0 for review", "పరిమాణం కనిపించలేదు — తనిఖీ కోసం స్టాక్ 0గా ఉంచాం"),
 };
 /** "Not uploaded: a; b" is kept in the order note so the list is still there when the order is reopened. */
@@ -109,7 +109,7 @@ export function answerItems(items: { id: string; requested_qty: number }[], unav
 export function typedItems(text: string): { product_name: string; qty: number }[] {
   return text.split(/\n+/).map((l) => l.trim()).filter(Boolean).slice(0, 50).map((l) => {
     const m = /^(.*?)\s*[×x*]\s*(\d{1,4})$/i.exec(l); // "Dolo 650" stays a name; "Dolo 650 x 10" = 10
-    const name = (m ? m[1] : l).trim().slice(0, 120);
+    const name = (m?.[1] ?? l).trim().slice(0, 120);
     return { product_name: name, qty: m ? Math.max(1, Number(m[2])) : 1 };
   }).filter((i) => i.product_name.length > 1);
 }
