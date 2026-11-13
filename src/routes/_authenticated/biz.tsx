@@ -21,7 +21,6 @@ function BizHome() {
   return <SiteShell><div className="mx-auto max-w-3xl space-y-5 px-4 py-6">
     <BackToHome />
     <h1 className="text-3xl font-bold text-primary">{t(bizUi.business)}</h1>
-    <p>{t(bizUi.intro)}</p>
     <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3">
       {BIZ_ITEMS.map((i) => { const Icon = REACH_ICONS[i.icon]; return <li key={i.id} className="min-w-0">
         <Link to="/biz/$id" params={{ id: i.id }} className="flex h-full min-h-32 flex-col items-center justify-center gap-1 rounded-2xl border-2 border-primary/30 bg-background p-2 text-center shadow-sm hover:border-primary hover:bg-primary/5">

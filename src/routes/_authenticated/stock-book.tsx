@@ -101,7 +101,6 @@ function StockBookPage() {
             <h1 className="text-2xl font-bold leading-tight text-primary sm:text-3xl">
               {t(sbUi.title)}
             </h1>
-            <p className="text-muted-foreground print:hidden">{t(sbUi.intro)}</p>
           </div>
         </header>
         <p className="rounded-xl bg-primary/10 p-3 text-center text-lg font-bold text-primary">
