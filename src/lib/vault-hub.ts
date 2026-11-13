@@ -60,6 +60,8 @@ export function vaultForwardText(lang: "en" | "te", origin = "https://rx-fingert
 }
 
 export const vaultUi = {
+  home: p("Open my Vault", "నా వాల్ట్ తెరవండి"),
+  documents: p("My documents", "నా పత్రాలు"),
   button: p("Vault", "వాల్ట్"),
   title: p("Fingertip Vault", "ఫింగర్‌టిప్ వాల్ట్"),
   intro: p(

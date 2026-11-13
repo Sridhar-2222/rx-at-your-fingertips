@@ -8,6 +8,7 @@ const p = (en: string, te: string): T => ({ en, te });
 export type VaultMode = "personal" | "business";
 export type VaultHomeTo =
   | "/vault/save"
+  | "/vault/documents"
   | "/vault/saved"
   | "/accounts"
   | "/customer-app"
@@ -48,7 +49,7 @@ export const VAULT_HOME_BUTTONS: VaultHomeButton[] = [
     modes: BOTH,
     label: p("Save my files", "నా ఫైల్స్ భద్రపరచండి"),
     hint: p("Photos, PDFs, bills, receipts and documents — one or many at a time.", "ఫోటోలు, PDF, బిల్లులు, రసీదులు, పత్రాలు — ఒకటి లేదా చాలా ఒకేసారి."),
-    to: "/vault/save",
+    to: "/vault/documents",
   },
   {
     id: "find",

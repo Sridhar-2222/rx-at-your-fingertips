@@ -59,6 +59,11 @@ function VaultPage() {
           <Lock aria-hidden className="h-7 w-7" /> {t(u.title)}
         </h1>
         <p>{t(u.intro)}</p>
+        {/* Generic Vault (PR #202): its home and document pages, reachable by visible buttons. */}
+        <div className="grid grid-cols-2 gap-3">
+          <Link to="/vault/home" className="flex min-h-16 items-center justify-center rounded-2xl bg-primary px-3 text-center text-lg font-bold text-primary-foreground">{t(u.home)}</Link>
+          <Link to="/vault/documents" className="flex min-h-16 items-center justify-center rounded-2xl border-2 border-primary px-3 text-center text-lg font-bold text-primary">{t(u.documents)}</Link>
+        </div>
         <ul className="space-y-3">
           {doors.map((d) => {
             const Icon = DOOR_ICON[d.id];
