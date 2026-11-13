@@ -251,3 +251,57 @@ export const docUi = {
     over_limit: p("More than 20 at once — send in the next batch", "ఒకేసారి 20 కంటే ఎక్కువ — తర్వాత బ్యాచ్‌లో పంపండి"),
   } satisfies Record<BatchProblem, T>,
 };
+
+/** OCR answer from the existing Gemma bill reader (src/lib/vault/bill-read.ts) → a document needing review.
+ *  A field the reader listed as unclear, or could not read at all, gets a low confidence so it is never trusted. */
+export function billToDoc(
+  bill: { supplier?: string; date?: string; totalPaise?: number; unclear?: string[] },
+  meta: { id: string; key: string; name: string; savedAt: number; category?: string },
+): VaultDoc {
+  const unclear = new Set((bill.unclear ?? []).map((u) => u.toLowerCase()));
+  const conf = (key: string, present: boolean) => (present && !unclear.has(key) ? 0.95 : 0.3);
+  const supplier = (bill.supplier ?? "").trim();
+  const date = (bill.date ?? "").trim();
+  const total = Number(bill.totalPaise ?? 0);
+  return {
+    id: meta.id,
+    key: meta.key,
+    name: meta.name,
+    savedAt: meta.savedAt,
+    extracted: {
+      supplier: { value: supplier, confidence: conf("supplier", supplier.length > 0) },
+      date: { value: date, confidence: conf("date", /^\d{4}-\d{2}-\d{2}$/.test(date)) },
+      amountPaise: { value: total, confidence: conf("total", total > 0) },
+      category: { value: meta.category ?? "bills", confidence: 0.95 },
+    },
+    corrected: {},
+    accepted: [],
+  };
+}
+
+/** A document a person typed in themselves: already checked, so it is verified without OCR. */
+export function manualDoc(input: {
+  id: string;
+  key: string;
+  name: string;
+  savedAt: number;
+  amountPaise: number;
+  supplier?: string;
+  date?: string;
+  category?: string;
+}): VaultDoc {
+  return {
+    id: input.id,
+    key: input.key,
+    name: input.name,
+    savedAt: input.savedAt,
+    extracted: {
+      supplier: { value: input.supplier ?? "", confidence: 1 },
+      date: { value: input.date ?? "", confidence: 1 },
+      amountPaise: { value: input.amountPaise, confidence: 1 },
+      category: { value: input.category ?? "bills", confidence: 1 },
+    },
+    corrected: {},
+    accepted: ["supplier", "date", "amountPaise", "category"],
+  };
+}

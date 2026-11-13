@@ -9,7 +9,7 @@ import { useSession } from "@/hooks/use-session";
 import { useLang } from "@/lib/i18n";
 import { VAULT_BRAND } from "@/lib/vault-hub";
 import { addPapers, isBlockedFile, listPapers, shelfFor, sizeText, type PaperInfo } from "@/lib/phone-papers";
-import { checkBatch, contentKey, docUi, fileKey, MAX_BATCH } from "@/lib/vault/doc-workflow";
+import { checkBatch, contentKey, docUi, fileKey, MAX_BATCH, manualDoc, verifiedTotals, type VaultDoc } from "@/lib/vault/doc-workflow";
 
 export const Route = createFileRoute("/_authenticated/vault_/documents")({
   head: () => ({ meta: [{ title: "My documents — Fingertip Vault" }, { name: "robots", content: "noindex" }] }),
@@ -17,6 +17,33 @@ export const Route = createFileRoute("/_authenticated/vault_/documents")({
 });
 
 const SHELF_SCOPE = "vault-documents";
+const docsKey = (userId: string) => `rxf-vault-docs:${userId}`;
+
+function readDocs(userId: string): VaultDoc[] {
+  if (!userId) return [];
+  try {
+    const raw = window.localStorage.getItem(docsKey(userId));
+    const list = raw ? (JSON.parse(raw) as unknown) : [];
+    return Array.isArray(list) ? (list as VaultDoc[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeDocs(userId: string, docs: VaultDoc[]) {
+  try {
+    window.localStorage.setItem(docsKey(userId), JSON.stringify(docs.slice(0, 2000)));
+  } catch {
+    /* storage full or blocked: the entries stay in memory for this visit */
+  }
+}
+
+/** "1,234.50" or "₹ 99" → paise; anything else → null. */
+function rupeesToPaise(text: string): number | null {
+  const clean = text.replace(/[₹,\s]/g, "");
+  if (!/^\d+(\.\d{1,2})?$/.test(clean)) return null;
+  return Math.round(Number(clean) * 100);
+}
 
 function DocumentsPage() {
   const { t } = useLang();
@@ -29,6 +56,34 @@ function DocumentsPage() {
   const [kept, setKept] = useState<number | null>(null);
   const [refused, setRefused] = useState<{ name: string; reason: string }[]>([]);
   const [dups, setDups] = useState<string[]>([]);
+  const [docs, setDocs] = useState<VaultDoc[]>([]);
+  const [amountFor, setAmountFor] = useState<string | null>(null);
+  const [amountText, setAmountText] = useState("");
+  const [amountErr, setAmountErr] = useState(false);
+
+  useEffect(() => {
+    setDocs(readDocs(userId));
+  }, [userId]);
+
+  const totals = useMemo(() => verifiedTotals(docs), [docs]);
+  const docByPaper = useMemo(() => new Map(docs.map((d) => [d.id, d])), [docs]);
+
+  function saveAmount(paper: PaperInfo) {
+    const paise = rupeesToPaise(amountText);
+    if (paise === null || paise <= 0) {
+      setAmountErr(true);
+      return;
+    }
+    const next = [
+      ...docs.filter((d) => d.id !== paper.id),
+      manualDoc({ id: paper.id, key: paper.id, name: paper.name, savedAt: paper.added, amountPaise: paise, category: paper.category ?? "bills" }),
+    ];
+    setDocs(next);
+    writeDocs(userId, next);
+    setAmountFor(null);
+    setAmountText("");
+    setAmountErr(false);
+  }
 
   async function load() {
     if (shelf) setPapers(await listPapers(shelf));
@@ -157,9 +212,58 @@ function DocumentsPage() {
                   {sizeText(p.size)} · {new Date(p.added).toLocaleDateString()}
                   {isBlockedFile(p) ? ` · ${t(docUi.refused)}` : ""}
                 </p>
+                {docByPaper.has(p.id) ? (
+                  <p className="mt-1 text-sm font-semibold text-primary">
+                    {t(docUi.verified)}: ₹{(Number(docByPaper.get(p.id)?.corrected.amountPaise ?? docByPaper.get(p.id)?.extracted.amountPaise?.value ?? 0) / 100).toFixed(2)}
+                  </p>
+                ) : amountFor === p.id ? (
+                  <div className="mt-2 flex flex-wrap items-center gap-2">
+                    <input
+                      value={amountText}
+                      onChange={(e) => {
+                        setAmountText(e.target.value);
+                        setAmountErr(false);
+                      }}
+                      inputMode="decimal"
+                      placeholder="₹"
+                      aria-label="amount"
+                      className={`min-h-11 w-32 rounded-lg border-2 px-2 ${amountErr ? "border-destructive" : "border-primary/30"}`}
+                    />
+                    <button type="button" onClick={() => saveAmount(p)} className="min-h-11 rounded-lg bg-primary px-3 font-semibold text-primary-foreground">
+                      {t(docUi.verified)}
+                    </button>
+                    <button type="button" onClick={() => { setAmountFor(null); setAmountErr(false); }} className="min-h-11 rounded-lg border-2 border-primary/30 px-3">
+                      ✕
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAmountFor(p.id);
+                      setAmountText("");
+                      setAmountErr(false);
+                    }}
+                    className="mt-2 min-h-11 rounded-lg border-2 border-primary/40 px-3 text-sm font-semibold text-primary"
+                  >
+                    + {t({ en: "Amount on this bill", te: "ఈ బిల్లు మొత్తం" })}
+                  </button>
+                )}
               </li>
             ))}
           </ul>
+        )}
+
+        {totals.counted.length > 0 && (
+          <div className="rounded-xl border-2 border-primary/40 bg-primary/5 p-3">
+            <p className="text-sm font-semibold">{t(docUi.verifiedTotal)}</p>
+            <p className="text-2xl font-bold text-primary">₹{(totals.totalPaise / 100).toFixed(2)}</p>
+            <p className="text-xs text-muted-foreground">
+              {t({ en: "Documents counted", te: "లెక్కించిన పత్రాలు" })}: {totals.counted.length}
+              {totals.skippedDuplicate.length > 0 ? ` · ${t(docUi.duplicate)}: ${totals.skippedDuplicate.length}` : ""}
+            </p>
+            <p className="text-xs text-muted-foreground">{t(docUi.notCounted)}</p>
+          </div>
         )}
       </div>
     </SiteShell>
