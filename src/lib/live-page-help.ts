@@ -54,3 +54,18 @@ export function uploadAction(intent: "camera" | "gallery" | "file", labels: read
   const matches = labels.flatMap((label, i) => pattern.test(label) ? [i] : []);
   return matches.length === 1 ? matches[0]! : null;
 }
+
+export function captureVoiceState(s: {
+  signedOut: boolean; error: boolean; busy: boolean; recorded: boolean;
+  step: string; hasFiles: boolean; consent: boolean; pending: boolean;
+  verified: boolean; missing: boolean;
+}): VoiceState {
+  if (s.signedOut) return "signed-out";
+  if (s.busy) return "busy";
+  if (s.error) return "error";
+  if (s.recorded) return "saved";
+  if (s.step === "photos") return !s.hasFiles ? "choose-file" : !s.consent ? "consent" : "upload-ready";
+  if (s.step === "history") return "review";
+  if (s.pending || s.missing) return "review";
+  return s.verified ? "confirm-ready" : "verify";
+}
