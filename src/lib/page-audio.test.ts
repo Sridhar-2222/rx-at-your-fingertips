@@ -48,3 +48,9 @@ test("profile audio explains the selected details job instead of unrelated file 
   expect(pageGuide("/doctors", "?edit=unknown")).toEqual(pageGuide("/doctors"));
   expect(pageGuide("/hospital", "?edit=hospital")).toEqual(pageGuide("/hospital"));
 });
+
+test("feature IDs open only a unique checklist destination", () => {
+ expect(matchAudio("C05", [{label:"C05 Open feature"}], [])).toEqual({type:"action",index:0});
+ expect(matchAudio("C18", [{label:"C18 Stock book"},{label:"C18 Stock report"}], [])).toBeNull();
+ expect(matchAudio("C01", [{label:"C010 Open feature"}], [])).toBeNull();
+});
