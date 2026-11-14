@@ -65,6 +65,11 @@ export type AudioMatch = { type: "action"; index: number } | { type: "field"; in
 export function matchAudio(text: string, actions: readonly AudioChoice[], fields: readonly AudioChoice[]): AudioMatch {
   const said = norm(text).replace(/^(click|tap|open|నొక్కండి|తెరవండి)\s+/, "");
   if (!said) return null;
+  if (/^[cdvprhof]\\d{2}$/.test(said)) {
+    const clips = actions.flatMap((a, index) => norm(a.label).startsWith(said + " ") ? [index] : []);
+    if (clips.length === 1) return { type: "action", index: clips[0]! };
+    return null;
+  }
   const matches = actions.map((a, index) => ({ index, label: norm(a.label) })).filter((a) => a.label && a.label === said);
   if (matches.length === 1) return { type: "action", index: matches[0]!.index };
   if (matches.length > 1) return null;
