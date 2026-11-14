@@ -44,7 +44,7 @@ export function HealthSpace({ showSearch = true, task = "records" }: { showSearc
       ) : session ? (
         <div key={session.user.id} className="space-y-6">
           <WaLinkedNotice userId={session.user.id} />
-          {task === "records" && <PatientVault userId={session.user.id} compact />}
+          {task === "records" && <PatientVault userId={session.user.id} compact initiallyOpen initialKind="report" />}
           {task === "health" && <VitalCheck userId={session.user.id} />}
           {task === "reminders" && <Refills />}
           {task === "more" && <details open className="border-t pt-2" onToggle={(e) => setMoreOpen(e.currentTarget.open)}>
