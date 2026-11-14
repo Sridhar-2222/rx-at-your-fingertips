@@ -15,7 +15,6 @@ import { useLang } from "@/lib/i18n";
 import { shareText } from "@/lib/share-text";
 import {
   saveVertical,
-  verticalBlurb,
   verticalForwardText,
   verticalKind,
   verticalName,
@@ -65,7 +64,6 @@ export function VerticalApp({ v }: { v: Vertical }) {
       <div className="mx-auto max-w-2xl space-y-5 px-4 py-6">
         <div className="space-y-1">
           <h1 className="text-3xl font-bold text-primary">{t(verticalName[v])}</h1>
-          <p>{t(verticalBlurb[v])}</p>
         </div>
         <HomeAction title={benefitUi.ask} icon="voice"><SayIt kind={kind} /></HomeAction>
         <ReachGrid kind={kind} />
@@ -79,7 +77,6 @@ export function VerticalApp({ v }: { v: Vertical }) {
           <LogIn className="h-5 w-5" aria-hidden /> {t(authUi.signIn)}
         </Link>}
         <VideoPlayerBox />
-        <p className="rounded-lg bg-secondary p-3 text-sm">{t(u.install)}</p>
         <ForwardApp v={v} />
       </div>
     </SiteShell>
