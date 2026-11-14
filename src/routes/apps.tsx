@@ -17,6 +17,7 @@ function AppsPage() {
       <div className="mx-auto max-w-2xl space-y-5 px-4 py-6">
         <h1 className="text-3xl font-bold text-primary">{t(u.appsTitle)}</h1>
         <p>{t(u.appsIntro)}</p>
+        <Link to="/feature-checks" className="flex min-h-14 items-center justify-center rounded-xl bg-primary px-4 font-bold text-primary-foreground">{t({ en: "Test each small feature", te: "ఒక్కో చిన్న పని తనిఖీ చేయండి" })}</Link>
         {VERTICALS.map((v) => (
           <section key={v} className="space-y-3 rounded-xl border-2 bg-card p-4">
             <div className="flex items-start justify-between gap-3">
