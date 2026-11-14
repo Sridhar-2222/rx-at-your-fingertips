@@ -6,6 +6,12 @@ Statuses: **Built** (merged, needs phone test) · **Exists** (older screen, to d
 **Blocked** · **Done** (verified live). Statuses below are from code reading on 13 Nov 2026, not from live tests.
 Screen rule (owner, 12 Nov): buttons only, benefit-named labels, no instruction text, flash messages.
 
+## Current acceptance checkpoint — 14 Nov 2026
+- All 81 IDs have a clickable index at /feature-checks after this branch is published; /apps links to it.
+- Shared voice helper: optional Ask for help, speech or typing, live-state answers on capture screens, confirmed visible actions. Implementation tested in CI; Android microphone/Telugu speech and authenticated workflows remain unverified.
+- Published browser check: /chemist, /distributor, /patient, /doctor, /hospital and /vault load. New upload buttons were not visible. /purchase-invoice and /photo-pilot redirect to sign-in; private work was not exercised.
+- No clip is promoted to Done based only on source edits, CI, or a landing page loading. Original statuses below remain the dated baseline.
+
 ## Role definitions
 | Role | Who | The one thing they come for |
 | --- | --- | --- |
