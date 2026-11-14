@@ -26,8 +26,8 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { useLang } from "@/lib/i18n";
-import { reachColumns, visibleReachAreas, type ReachIcon } from "@/lib/reach-home";
-import { areaBenefit, benefitUi, itemSearch } from "@/lib/benefit-navigation";
+import { type ReachIcon } from "@/lib/reach-home";
+import { benefitUi } from "@/lib/benefit-navigation";
 import { sliceGroups } from "@/lib/job-slices";
 import { homeUi } from "@/lib/role-home";
 
@@ -57,39 +57,24 @@ export const REACH_ICONS: Record<ReachIcon, LucideIcon> = {
   "user-cog": UserCog,
 };
 
-const COLS = { 1: "grid-cols-1", 2: "grid-cols-2", 3: "grid-cols-3" } as const;
-
-/** Small jobs are visible separately; unbuilt jobs stay in an optional planning fold. */
+/** Home shows groups; each group has its own URL and job page. */
 export function ReachGrid({ kind }: { kind: string | null | undefined }) {
   const { t } = useLang();
-  const groups = sliceGroups(kind);
+  const groups = sliceGroups(kind).filter((group) => group.jobs.some((job) => job.to));
   if (!groups.length) return null;
   return (
-    <nav aria-label={t(homeUi.whatToDo)} className="space-y-5">
+    <nav aria-label={t(homeUi.whatToDo)} className="space-y-3">
       <h2 className="text-lg font-semibold text-muted-foreground">{t(benefitUi.choose)}</h2>
-      {groups.map((group) => {
-        const ready = group.jobs.filter((job) => job.to);
-        const planned = group.jobs.filter((job) => !job.to);
-        return (
-          <section key={group.id} aria-labelledby={group.id + "-heading"} className="space-y-2">
-            <h3 id={group.id + "-heading"} className="font-bold text-primary">{t(group.title)}</h3>
-            <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-              {ready.map((job) => (
-                <li key={job.id} className="min-w-0">
-                  <Link to={job.to!} search={job.search}
-                    className="flex min-h-16 h-full items-center rounded-xl border-2 border-primary/20 bg-card px-4 py-3 text-lg font-semibold text-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                    {t(job.title)}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-            {planned.length > 0 && <details className="rounded-xl border p-3 text-sm">
-              <summary className="min-h-11 cursor-pointer py-2 font-semibold">{t({ en: "Planned jobs", te: "తరువాత సిద్ధం చేసే పనులు" })} ({planned.length})</summary>
-              <ul className="space-y-2">{planned.map((job) => <li key={job.id}>{t(job.title)} · {t({ en: "Not built yet", te: "ఇంకా సిద్ధం కాలేదు" })}</li>)}</ul>
-            </details>}
-          </section>
-        );
-      })}
+      <ul className="grid grid-cols-2 gap-3">
+        {groups.map((group) => (
+          <li key={group.id} className="min-w-0">
+            <Link to="/jobs/$group" params={{ group: group.id }}
+              className="flex min-h-24 h-full items-center justify-center rounded-xl border-2 border-primary/20 bg-card px-3 py-4 text-center text-lg font-semibold text-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              {t(group.title)}
+            </Link>
+          </li>
+        ))}
+      </ul>
     </nav>
   );
 }
