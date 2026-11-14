@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AppsRouteImport } from './routes/apps'
+import { Route as FeatureChecksRouteImport } from './routes/feature-checks'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ChemistRouteImport } from './routes/chemist'
 import { Route as ContactRouteImport } from './routes/contact'
@@ -128,6 +129,11 @@ const AboutRoute = AboutRouteImport.update({
 const AppsRoute = AppsRouteImport.update({
   id: '/apps',
   path: '/apps',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FeatureChecksRoute = FeatureChecksRouteImport.update({
+  id: '/feature-checks',
+  path: '/feature-checks',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthRoute = AuthRouteImport.update({
@@ -648,6 +654,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/apps': typeof AppsRoute
+  '/feature-checks': typeof FeatureChecksRoute
   '/auth': typeof AuthRoute
   '/chemist': typeof ChemistRoute
   '/contact': typeof ContactRoute
@@ -750,6 +757,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/apps': typeof AppsRoute
+  '/feature-checks': typeof FeatureChecksRoute
   '/auth': typeof AuthRoute
   '/chemist': typeof ChemistRoute
   '/contact': typeof ContactRoute
@@ -854,6 +862,7 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/about': typeof AboutRoute
   '/apps': typeof AppsRoute
+  '/feature-checks': typeof FeatureChecksRoute
   '/auth': typeof AuthRoute
   '/chemist': typeof ChemistRoute
   '/contact': typeof ContactRoute
@@ -958,6 +967,7 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/apps'
+    | '/feature-checks'
     | '/auth'
     | '/chemist'
     | '/contact'
@@ -1060,6 +1070,7 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/apps'
+    | '/feature-checks'
     | '/auth'
     | '/chemist'
     | '/contact'
@@ -1163,6 +1174,7 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/about'
     | '/apps'
+    | '/feature-checks'
     | '/auth'
     | '/chemist'
     | '/contact'
@@ -1267,6 +1279,7 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AboutRoute: typeof AboutRoute
   AppsRoute: typeof AppsRoute
+  FeatureChecksRoute: typeof FeatureChecksRoute
   AuthRoute: typeof AuthRoute
   ChemistRoute: typeof ChemistRoute
   ContactRoute: typeof ContactRoute
@@ -1333,6 +1346,13 @@ declare module '@tanstack/react-router' {
       path: '/apps'
       fullPath: '/apps'
       preLoaderRoute: typeof AppsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/feature-checks': {
+      id: '/feature-checks'
+      path: '/feature-checks'
+      fullPath: '/feature-checks'
+      preLoaderRoute: typeof FeatureChecksRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth': {
@@ -2153,6 +2173,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AboutRoute: AboutRoute,
   AppsRoute: AppsRoute,
+  FeatureChecksRoute: FeatureChecksRoute,
   AuthRoute: AuthRoute,
   ChemistRoute: ChemistRoute,
   ContactRoute: ContactRoute,
