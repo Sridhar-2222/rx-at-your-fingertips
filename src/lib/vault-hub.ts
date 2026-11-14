@@ -59,7 +59,10 @@ export function vaultForwardText(lang: "en" | "te", origin = "https://rx-fingert
     : `Fingertip Vault — a free, safe place for everyone: your links, photos, videos and bills; your business; your health papers.\nOpen and sign in:\n${url}`;
 }
 
+export const POCKETKEEPER_URL = "https://pocketkeeper-insight-hub.lovable.app/";
+
 export const vaultUi = {
+  pocketkeeper: p("Open Pocketkeeper / Bharose ↗", "Pocketkeeper / Bharose తెరవండి ↗"),
   home: p("Open my Vault", "నా వాల్ట్ తెరవండి"),
   documents: p("My documents", "నా పత్రాలు"),
   button: p("Vault", "వాల్ట్"),
