@@ -33,7 +33,7 @@ function PhotoPilotPage() {
   const user = session?.user.id;
   return (
     <SiteShell>
-      <main className="mx-auto max-w-3xl space-y-5 px-4 py-6">
+      <main data-voice-state={!ready || shops.isLoading ? "loading" : shops.error ? "error" : !user ? "signed-out" : !biz ? "no-shop" : undefined} className="mx-auto max-w-3xl space-y-5 px-4 py-6">
         {!ready || shops.isLoading ? <Loading /> : shops.error ? <LoadFailed onRetry={() => void shops.refetch()} /> : !biz || !user ? (
           <NotMember setupTo="/welcome" message={{ en: "Join a chemist shop to take product photos.", te: "ఉత్పత్తి ఫోటోల కోసం ఒక కెమిస్ట్ షాప్‌లో చేరండి." }} />
         ) : (
