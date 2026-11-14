@@ -39,7 +39,7 @@ function SimplePage() {
   const setRole = (r: "chemist" | "distributor") => { setRoleState(r); try { localStorage.setItem("rxf-simple-role", r); } catch { /* ignore */ } };
   return (
     <SiteShell>
-      <main className="mx-auto max-w-md space-y-5 px-4 py-6">
+      <main data-voice-state={!ready || shops.isLoading ? "loading" : shops.error ? "error" : !user ? "signed-out" : !shop && !dist ? "no-shop" : undefined} className="mx-auto max-w-md space-y-5 px-4 py-6">
         <BackHome />
         {!ready || shops.isLoading ? (
           <Loader2 className="mx-auto size-10 animate-spin text-primary" aria-label="…" />
