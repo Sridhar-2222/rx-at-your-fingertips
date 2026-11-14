@@ -1,10 +1,12 @@
 // Simple chemist screen (owner, 12 Nov 2026): buttons only. Shortage list = one photo -> read by Gemini Flash
 // (/api/shortage-read) -> order to the linked distributor. Feedback is only a flash message. Lines that could not
 // go into the order are listed as "Not uploaded". Stock photos use the existing quick-photo flow (/photo-pilot).
-import { createFileRoute, Link, Navigate } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Camera, ClipboardList, Loader2 } from "lucide-react";
+import { LoadFailed } from "@/components/net-status";
+import { BackHome, NotMember } from "@/components/task-nav";
 import { SiteShell } from "@/components/site-shell";
 import { useMyShops } from "@/hooks/use-my-shops";
 import { useSession } from "@/hooks/use-session";
@@ -38,8 +40,11 @@ function SimplePage() {
   return (
     <SiteShell>
       <main className="mx-auto max-w-md space-y-5 px-4 py-6">
+        <BackHome />
         {!ready || shops.isLoading ? (
           <Loader2 className="mx-auto size-10 animate-spin text-primary" aria-label="…" />
+        ) : shops.error ? (
+          <LoadFailed onRetry={() => void shops.refetch()} />
         ) : (shop || dist) && user ? (
           <>
             {shop && dist && <RoleSwitch role={role} onChange={setRole} />}
@@ -48,7 +53,7 @@ function SimplePage() {
               : <DistributorSimple key={`${user}:${dist}`} shop={dist!} />}
           </>
         ) : (
-          <Navigate to="/pharmacy" replace />
+          <NotMember setupTo="/welcome" message={{ en: "No pharmacy or distributor is linked to this sign-in. Set up your shop, or use the account button to switch to your existing shop account.", te: "ఈ లాగిన్‌కు ఫార్మసీ లేదా డిస్ట్రిబ్యూటర్ లింక్ కాలేదు. షాప్ సెటప్ చేయండి లేదా ఖాతా బటన్‌తో మీ షాప్ ఖాతాకు మారండి." }} />
         )}
       </main>
     </SiteShell>
@@ -59,6 +64,7 @@ function Simple({ shop, user }: { shop: string; user: string }) {
   const { t } = useLang();
   const qc = useQueryClient();
   const camera = useRef<HTMLInputElement>(null);
+  const gallery = useRef<HTMLInputElement>(null);
   const [flash, setFlash] = useState<Flash | null>(null);
   const [busy, setBusy] = useState(false);
   const [choose, setChoose] = useState<PendingShortage | null>(null);
@@ -225,6 +231,14 @@ function Simple({ shop, user }: { shop: string; user: string }) {
           </button>
           <input ref={camera} type="file" accept="image/*" capture="environment" hidden
             onChange={(e) => { const f = e.target.files; void picked(f).finally(() => { e.target.value = ""; }); }} />
+          <button type="button" className="min-h-14 w-full rounded-xl border-2 border-primary px-4 text-lg font-bold text-primary" disabled={busy} onClick={() => gallery.current?.click()}>
+            {t({ en: "Upload shortage photo from gallery", te: "గ్యాలరీ నుండి కొరత ఫోటో అప్‌లోడ్ చేయండి" })}
+          </button>
+          <input ref={gallery} type="file" accept="image/*" hidden
+            onChange={(e) => { const f = e.target.files; void picked(f).finally(() => { e.target.value = ""; }); }} />
+          <Link to="/purchase-invoice" className="flex min-h-14 items-center justify-center rounded-xl border-2 border-primary px-4 text-lg font-bold text-primary">
+            {t({ en: "Upload purchase bill", te: "కొనుగోలు బిల్లు అప్‌లోడ్ చేయండి" })}
+          </Link>
           <Link to="/photo-pilot" className={big}>
             <Camera className="size-8" />
             {t(u.stock)}

@@ -32,13 +32,13 @@ export function BackHome() {
 }
 
 /** A "you are not in a shop of this kind" message that also says what to do next. */
-export function NotMember({ message }: { message: { en: string; te: string } }) {
+export function NotMember({ message, setupTo = "/pharmacy" }: { message: { en: string; te: string }; setupTo?: "/pharmacy" | "/welcome" }) {
   const { t } = useLang();
   return (
     <div role="status" className="space-y-3 rounded-xl border-2 border-accent bg-accent/15 p-4">
       <p>{t(message)}</p>
       <Link
-        to="/pharmacy"
+        to={setupTo}
         className="inline-flex min-h-12 items-center rounded-xl bg-primary px-4 py-2 font-bold text-primary-foreground"
       >
         {t(homeUi.goSetup)}
