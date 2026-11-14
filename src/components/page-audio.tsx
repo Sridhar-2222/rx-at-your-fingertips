@@ -83,7 +83,7 @@ export function PageAudio() {
     const hide = () => { if (document.hidden) { stop(); setPending(null); } };
     // A shop switch or an edited form invalidates an earlier spoken proposal.
     const main = document.querySelector("main");
-    const changed = () => { revision.current++; setPending(null); setChoices([]); };
+    const changed = () => { revision.current++; stop(); setPending(null); setChoices([]); setNote(""); };
     const observer = new MutationObserver(changed);
     if (main) {
       observer.observe(main, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["disabled", "aria-disabled", "aria-label", "hidden", "data-voice-state", "open", "aria-hidden", "inert"] });
