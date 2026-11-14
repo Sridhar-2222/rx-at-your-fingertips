@@ -65,6 +65,17 @@ export function ReachGrid({ kind }: { kind: string | null | undefined }) {
   return (
     <nav aria-label={t(homeUi.whatToDo)} className="space-y-3">
       <h2 className="text-lg font-semibold text-muted-foreground">{t(benefitUi.choose)}</h2>
+      {kind === "chemist" && <div className="grid gap-2">
+        {([
+          ["/photo-pilot", { en: "Upload stock photos", te: "స్టాక్ ఫోటోలు అప్‌లోడ్ చేయండి" }],
+          ["/purchase-invoice", { en: "Upload purchase bill", te: "కొనుగోలు బిల్లు అప్‌లోడ్ చేయండి" }],
+          ["/simple", { en: "Upload shortage-list photo", te: "కొరత జాబితా ఫోటో అప్‌లోడ్ చేయండి" }],
+        ] as const).map(([to, label]) => (
+          <Link key={to} to={to} className="flex min-h-16 items-center rounded-xl bg-primary px-4 py-3 text-lg font-bold text-primary-foreground">
+            {t(label)}
+          </Link>
+        ))}
+      </div>}
       <ul className="grid grid-cols-2 gap-3">
         {groups.map((group) => (
           <li key={group.id} className="min-w-0">
