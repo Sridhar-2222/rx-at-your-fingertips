@@ -178,7 +178,7 @@ function AccountButton() {
     <>
       <OwnerModuleSwitch header />
       <ShopInboxBell />
-      <Link to={app ? verticalPath(app) : "/pharmacy"} className="hidden min-h-11 items-center px-2 text-sm font-semibold underline sm:inline-flex">{t(benefitUi.home)}</Link>
+      <Link to={app ? verticalPath(app) : "/pharmacy"} className="inline-flex min-h-11 items-center px-2 text-sm font-semibold underline">{t(benefitUi.home)}</Link>
       <AccountMenu session={session} />
     </>
   );
