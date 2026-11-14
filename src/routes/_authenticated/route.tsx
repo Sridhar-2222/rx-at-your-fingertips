@@ -1,5 +1,5 @@
 import { privateTask } from "@/lib/benefit-navigation";
-import { createFileRoute, Outlet, redirect, useRouter, type ErrorComponentProps } from "@tanstack/react-router";
+import { createFileRoute, Link, Outlet, redirect, useRouter, type ErrorComponentProps } from "@tanstack/react-router";
 import { SiteShell } from "@/components/site-shell";
 import { checkSavedSignIn } from "@/lib/session-check";
 import { authUi } from "@/lib/auth-content";
@@ -36,6 +36,7 @@ function GateError({ error }: ErrorComponentProps) {
         <p className="rounded-xl border-2 border-accent bg-accent/15 p-4 text-lg font-semibold">
           {offline ? t(authUi.offlineKeep) : t(authUi.pilotAccessFailed)}
         </p>
+        <Link to="/" className="flex min-h-12 items-center justify-center rounded-xl border-2 border-primary font-bold text-primary">{t(authUi.backHome)}</Link>
         <button type="button" onClick={() => void router.invalidate()}
           className="min-h-14 w-full rounded-xl bg-primary px-4 text-lg font-bold text-primary-foreground">
           {t(authUi.tryAgain)}
