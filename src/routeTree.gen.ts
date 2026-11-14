@@ -84,6 +84,7 @@ import { Route as ApiGemmaReadRouteImport } from './routes/api/gemma-read'
 import { Route as ApiOpenaiReadRouteImport } from './routes/api/openai-read'
 import { Route as ApiReaderStatusRouteImport } from './routes/api/reader-status'
 import { Route as ApiShortageReadRouteImport } from './routes/api/shortage-read'
+import { Route as ApiVaultAskRouteImport } from './routes/api/vault-ask'
 import { Route as ApiVaultBillReadRouteImport } from './routes/api/vault-bill-read'
 import { Route as ApiVisionReadRouteImport } from './routes/api/vision-read'
 import { Route as ApiVitalDailyRouteImport } from './routes/api/vital-daily'
@@ -101,6 +102,7 @@ import { Route as AuthenticatedCustomerAppSaveRouteImport } from './routes/_auth
 import { Route as AuthenticatedOwnerIndexRouteImport } from './routes/_authenticated/owner.index'
 import { Route as AuthenticatedOwnerSectionRouteImport } from './routes/_authenticated/owner.$section'
 import { Route as AuthenticatedReachAreaRouteImport } from './routes/_authenticated/reach.$area'
+import { Route as AuthenticatedVaultAskRouteImport } from './routes/_authenticated/vault_.ask'
 import { Route as AuthenticatedVaultDocumentsRouteImport } from './routes/_authenticated/vault_.documents'
 import { Route as AuthenticatedVaultHomeRouteImport } from './routes/_authenticated/vault_.home'
 import { Route as AuthenticatedVaultSaveRouteImport } from './routes/_authenticated/vault_.save'
@@ -505,6 +507,11 @@ const ApiShortageReadRoute = ApiShortageReadRouteImport.update({
   path: '/api/shortage-read',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiVaultAskRoute = ApiVaultAskRouteImport.update({
+  id: '/api/vault-ask',
+  path: '/api/vault-ask',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiVaultBillReadRoute = ApiVaultBillReadRouteImport.update({
   id: '/api/vault-bill-read',
   path: '/api/vault-bill-read',
@@ -590,6 +597,11 @@ const AuthenticatedOwnerSectionRoute =
 const AuthenticatedReachAreaRoute = AuthenticatedReachAreaRouteImport.update({
   id: '/reach/$area',
   path: '/reach/$area',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedVaultAskRoute = AuthenticatedVaultAskRouteImport.update({
+  id: '/vault_/ask',
+  path: '/vault/ask',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedVaultDocumentsRoute =
@@ -701,6 +713,7 @@ export interface FileRoutesByFullPath {
   '/api/openai-read': typeof ApiOpenaiReadRoute
   '/api/reader-status': typeof ApiReaderStatusRoute
   '/api/shortage-read': typeof ApiShortageReadRoute
+  '/api/vault-ask': typeof ApiVaultAskRoute
   '/api/vault-bill-read': typeof ApiVaultBillReadRoute
   '/api/vision-read': typeof ApiVisionReadRoute
   '/api/vital-daily': typeof ApiVitalDailyRoute
@@ -717,6 +730,7 @@ export interface FileRoutesByFullPath {
   '/customer-app/save': typeof AuthenticatedCustomerAppSaveRoute
   '/owner/$section': typeof AuthenticatedOwnerSectionRoute
   '/reach/$area': typeof AuthenticatedReachAreaRoute
+  '/vault/ask': typeof AuthenticatedVaultAskRoute
   '/vault/documents': typeof AuthenticatedVaultDocumentsRoute
   '/vault/home': typeof AuthenticatedVaultHomeRoute
   '/vault/save': typeof AuthenticatedVaultSaveRoute
@@ -800,6 +814,7 @@ export interface FileRoutesByTo {
   '/api/openai-read': typeof ApiOpenaiReadRoute
   '/api/reader-status': typeof ApiReaderStatusRoute
   '/api/shortage-read': typeof ApiShortageReadRoute
+  '/api/vault-ask': typeof ApiVaultAskRoute
   '/api/vault-bill-read': typeof ApiVaultBillReadRoute
   '/api/vision-read': typeof ApiVisionReadRoute
   '/api/vital-daily': typeof ApiVitalDailyRoute
@@ -816,6 +831,7 @@ export interface FileRoutesByTo {
   '/customer-app/save': typeof AuthenticatedCustomerAppSaveRoute
   '/owner/$section': typeof AuthenticatedOwnerSectionRoute
   '/reach/$area': typeof AuthenticatedReachAreaRoute
+  '/vault/ask': typeof AuthenticatedVaultAskRoute
   '/vault/documents': typeof AuthenticatedVaultDocumentsRoute
   '/vault/home': typeof AuthenticatedVaultHomeRoute
   '/vault/save': typeof AuthenticatedVaultSaveRoute
@@ -901,6 +917,7 @@ export interface FileRoutesById {
   '/api/openai-read': typeof ApiOpenaiReadRoute
   '/api/reader-status': typeof ApiReaderStatusRoute
   '/api/shortage-read': typeof ApiShortageReadRoute
+  '/api/vault-ask': typeof ApiVaultAskRoute
   '/api/vault-bill-read': typeof ApiVaultBillReadRoute
   '/api/vision-read': typeof ApiVisionReadRoute
   '/api/vital-daily': typeof ApiVitalDailyRoute
@@ -917,6 +934,7 @@ export interface FileRoutesById {
   '/_authenticated/customer-app_/save': typeof AuthenticatedCustomerAppSaveRoute
   '/_authenticated/owner/$section': typeof AuthenticatedOwnerSectionRoute
   '/_authenticated/reach/$area': typeof AuthenticatedReachAreaRoute
+  '/_authenticated/vault_/ask': typeof AuthenticatedVaultAskRoute
   '/_authenticated/vault_/documents': typeof AuthenticatedVaultDocumentsRoute
   '/_authenticated/vault_/home': typeof AuthenticatedVaultHomeRoute
   '/_authenticated/vault_/save': typeof AuthenticatedVaultSaveRoute
@@ -1002,6 +1020,7 @@ export interface FileRouteTypes {
     | '/api/openai-read'
     | '/api/reader-status'
     | '/api/shortage-read'
+    | '/api/vault-ask'
     | '/api/vault-bill-read'
     | '/api/vision-read'
     | '/api/vital-daily'
@@ -1018,6 +1037,7 @@ export interface FileRouteTypes {
     | '/customer-app/save'
     | '/owner/$section'
     | '/reach/$area'
+    | '/vault/ask'
     | '/vault/documents'
     | '/vault/home'
     | '/vault/save'
@@ -1101,6 +1121,7 @@ export interface FileRouteTypes {
     | '/api/openai-read'
     | '/api/reader-status'
     | '/api/shortage-read'
+    | '/api/vault-ask'
     | '/api/vault-bill-read'
     | '/api/vision-read'
     | '/api/vital-daily'
@@ -1117,6 +1138,7 @@ export interface FileRouteTypes {
     | '/customer-app/save'
     | '/owner/$section'
     | '/reach/$area'
+    | '/vault/ask'
     | '/vault/documents'
     | '/vault/home'
     | '/vault/save'
@@ -1201,6 +1223,7 @@ export interface FileRouteTypes {
     | '/api/openai-read'
     | '/api/reader-status'
     | '/api/shortage-read'
+    | '/api/vault-ask'
     | '/api/vault-bill-read'
     | '/api/vision-read'
     | '/api/vital-daily'
@@ -1217,6 +1240,7 @@ export interface FileRouteTypes {
     | '/_authenticated/customer-app_/save'
     | '/_authenticated/owner/$section'
     | '/_authenticated/reach/$area'
+    | '/_authenticated/vault_/ask'
     | '/_authenticated/vault_/documents'
     | '/_authenticated/vault_/home'
     | '/_authenticated/vault_/save'
@@ -1253,6 +1277,7 @@ export interface RootRouteChildren {
   ApiOpenaiReadRoute: typeof ApiOpenaiReadRoute
   ApiReaderStatusRoute: typeof ApiReaderStatusRoute
   ApiShortageReadRoute: typeof ApiShortageReadRoute
+  ApiVaultAskRoute: typeof ApiVaultAskRoute
   ApiVaultBillReadRoute: typeof ApiVaultBillReadRoute
   ApiVisionReadRoute: typeof ApiVisionReadRoute
   ApiVitalDailyRoute: typeof ApiVitalDailyRoute
@@ -1794,6 +1819,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiShortageReadRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/vault-ask': {
+      id: '/api/vault-ask'
+      path: '/api/vault-ask'
+      fullPath: '/api/vault-ask'
+      preLoaderRoute: typeof ApiVaultAskRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/vault-bill-read': {
       id: '/api/vault-bill-read'
       path: '/api/vault-bill-read'
@@ -1913,6 +1945,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedReachAreaRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/vault_/ask': {
+      id: '/_authenticated/vault_/ask'
+      path: '/vault/ask'
+      fullPath: '/vault/ask'
+      preLoaderRoute: typeof AuthenticatedVaultAskRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/vault_/documents': {
       id: '/_authenticated/vault_/documents'
       path: '/vault/documents'
@@ -2012,6 +2051,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedCustomerAppSaveRoute: typeof AuthenticatedCustomerAppSaveRoute
   AuthenticatedOwnerSectionRoute: typeof AuthenticatedOwnerSectionRoute
   AuthenticatedReachAreaRoute: typeof AuthenticatedReachAreaRoute
+  AuthenticatedVaultAskRoute: typeof AuthenticatedVaultAskRoute
   AuthenticatedVaultDocumentsRoute: typeof AuthenticatedVaultDocumentsRoute
   AuthenticatedVaultHomeRoute: typeof AuthenticatedVaultHomeRoute
   AuthenticatedVaultSaveRoute: typeof AuthenticatedVaultSaveRoute
@@ -2075,6 +2115,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedCustomerAppSaveRoute: AuthenticatedCustomerAppSaveRoute,
   AuthenticatedOwnerSectionRoute: AuthenticatedOwnerSectionRoute,
   AuthenticatedReachAreaRoute: AuthenticatedReachAreaRoute,
+  AuthenticatedVaultAskRoute: AuthenticatedVaultAskRoute,
   AuthenticatedVaultDocumentsRoute: AuthenticatedVaultDocumentsRoute,
   AuthenticatedVaultHomeRoute: AuthenticatedVaultHomeRoute,
   AuthenticatedVaultSaveRoute: AuthenticatedVaultSaveRoute,
@@ -2114,6 +2155,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiOpenaiReadRoute: ApiOpenaiReadRoute,
   ApiReaderStatusRoute: ApiReaderStatusRoute,
   ApiShortageReadRoute: ApiShortageReadRoute,
+  ApiVaultAskRoute: ApiVaultAskRoute,
   ApiVaultBillReadRoute: ApiVaultBillReadRoute,
   ApiVisionReadRoute: ApiVisionReadRoute,
   ApiVitalDailyRoute: ApiVitalDailyRoute,

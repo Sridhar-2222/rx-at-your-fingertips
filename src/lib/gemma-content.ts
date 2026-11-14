@@ -38,7 +38,7 @@ export const gemmaErrors: Record<GemmaErrorCode, { en: string; te: string }> = {
 export type GemmaResult<T> = { ok: true; data: T } | { ok: false; error: GemmaErrorCode };
 const CODES = new Set(Object.keys(gemmaErrors));
 /** Calls our own server route with the signed-in user's token. */
-export async function postGemma<T>(path: "/api/gemma-read" | "/api/gemma-explain" | "/api/claude-read" | "/api/openai-read" | "/api/vision-read" | "/api/vault-bill-read", body: unknown, signal?: AbortSignal): Promise<GemmaResult<T>> {
+export async function postGemma<T>(path: "/api/gemma-read" | "/api/gemma-explain" | "/api/claude-read" | "/api/openai-read" | "/api/vision-read" | "/api/vault-bill-read" | "/api/vault-ask", body: unknown, signal?: AbortSignal): Promise<GemmaResult<T>> {
   const { data } = await supabase.auth.getSession();
   const token = data.session?.access_token;
   if (!token) return { ok: false, error: "unauthorized" };

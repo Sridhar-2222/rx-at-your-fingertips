@@ -9,6 +9,7 @@ export type VaultMode = "personal" | "business";
 export type VaultHomeTo =
   | "/vault/save"
   | "/vault/documents"
+  | "/vault/ask"
   | "/vault/saved"
   | "/accounts"
   | "/customer-app"
@@ -24,6 +25,8 @@ export type VaultHomeButton = {
   hint: T;
   /** Present only when a working screen exists today. */
   to?: VaultHomeTo;
+  /** In My Business Vault this screen opens instead of `to` (e.g. business khata vs personal accounts). */
+  toBusiness?: VaultHomeTo;
 };
 
 export const VAULT_MODES: { id: VaultMode; label: T; note: T }[] = [
@@ -65,14 +68,16 @@ export const VAULT_HOME_BUTTONS: VaultHomeButton[] = [
     modes: BOTH,
     label: p("My accounts", "నా లెక్కలు"),
     hint: p("Purchases, sales, payments, balances and simple totals.", "కొనుగోళ్లు, అమ్మకాలు, చెల్లింపులు, బాకీలు, సాధారణ మొత్తాలు."),
-    to: "/accounts",
+    to: "/customer-app",
+    toBusiness: "/business-app",
   },
   {
     id: "videos",
     n: 4,
     modes: BOTH,
     label: p("My videos", "నా వీడియోలు"),
-    hint: p("Save video links and open YouTube links. Coming soon.", "వీడియో లింకులు భద్రపరచి YouTube లింకులు తెరవండి. త్వరలో."),
+    hint: p("Saved video links; import from YouTube and Instagram.", "సేవ్ చేసిన వీడియో లింకులు; YouTube, Instagram నుండి తీసుకురండి."),
+    to: "/vault/saved",
   },
   {
     id: "products",
@@ -118,14 +123,16 @@ export const VAULT_HOME_BUTTONS: VaultHomeButton[] = [
     n: 10,
     modes: BIZ,
     label: p("Share and promote", "పంచుకోండి, ప్రచారం చేయండి"),
-    hint: p("Share your catalogue or a video link on WhatsApp. Coming soon.", "మీ కేటలాగ్ లేదా వీడియో లింకును WhatsAppలో పంచుకోండి. త్వరలో."),
+    hint: p("Your shop QR and invite link to share on WhatsApp.", "WhatsAppలో పంచుకోవడానికి మీ షాప్ QR, ఆహ్వాన లింకు."),
+    to: "/business-app",
   },
   {
     id: "ask",
     n: 11,
     modes: BOTH,
     label: p("Ask my Vault", "నా వాల్ట్‌ను అడగండి"),
-    hint: p("Ask a question about your saved files and accounts. Coming soon.", "మీ ఫైల్స్, లెక్కల గురించి ప్రశ్న అడగండి. త్వరలో."),
+    hint: p("Ask about your saved items; free AI answers only with your permission.", "మీ సేవ్ చేసిన అంశాల గురించి అడగండి; మీ అనుమతితో మాత్రమే ఉచిత AI సమాధానం."),
+    to: "/vault/ask",
   },
   {
     id: "profile",
@@ -139,7 +146,7 @@ export const VAULT_HOME_BUTTONS: VaultHomeButton[] = [
 
 /** The buttons for one mode, in home-screen order. Personal sees the shared buttons; business sees all twelve. */
 export const buttonsFor = (mode: VaultMode): VaultHomeButton[] =>
-  VAULT_HOME_BUTTONS.filter((b) => b.modes.includes(mode));
+  VAULT_HOME_BUTTONS.filter((b) => b.modes.includes(mode)).map((b) => (mode === "business" && b.toBusiness ? { ...b, to: b.toBusiness } : b));
 
 /** A button is usable only when a working screen is linked; planned buttons are shown but not opened. */
 export const isReady = (b: VaultHomeButton): b is VaultHomeButton & { to: VaultHomeTo } => !!b.to;
