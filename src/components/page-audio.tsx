@@ -103,6 +103,7 @@ export function PageAudio() {
       online: navigator.onLine,
       hasAlert: Array.from(main?.querySelectorAll<HTMLElement>('[role="alert"]') ?? []).some(visible),
       requiredMissing: fields.some(({ element }) => element.required && !element.validity.valid),
+      statusText: Array.from(main?.querySelectorAll<HTMLElement>('[role="status"]') ?? []).filter(visible).map((e) => e.innerText.trim()).filter(Boolean).join(" ").slice(0, 300),
     }, pageGuide(location.pathname, location.searchStr)));
   }
   function speakText(text: string) {
