@@ -18,12 +18,12 @@ import { patientHomeUi } from "@/lib/patient-home";
 import { automaticTitle, createVaultRun, readVaultConsent, writeVaultConsent, writtenUploadDate, uploadVault, VaultUploadError, validDocumentDate, type VaultRecord, type UploadStage } from "@/lib/patient-vault";
 
 const input = "min-h-12 w-full min-w-0 rounded-lg border-2 border-input bg-background px-3";
-export function PatientVault({ userId, compact = false }: { userId: string; compact?: boolean }) {
+export function PatientVault({ userId, compact = false, initiallyOpen = false, initialKind = "prescription" }: { userId: string; compact?: boolean; initiallyOpen?: boolean; initialKind?: "prescription" | "report" }) {
   const { t } = useLang(); const qc = useQueryClient();
-  const [uploadOpen, setUploadOpen] = useState(!compact);
+  const [uploadOpen, setUploadOpen] = useState(initiallyOpen || !compact);
   const [consent, setConsent] = useState(false); const consentRef = useRef(false);
   const [selected, setSelected] = useState<File | null>(null);
-  const [kind, setKind] = useState<"prescription" | "report">("prescription");
+  const [kind, setKind] = useState<"prescription" | "report">(initialKind);
   const [stage, setStage] = useState<UploadStage | null>(null);
   const [status, setStatus] = useState<"success" | "duplicate" | null>(null);
   const [error, setError] = useState<keyof typeof vaultUi | "fileBad" | null>(null);
@@ -79,7 +79,7 @@ export function PatientVault({ userId, compact = false }: { userId: string; comp
     <label className="flex min-h-12 items-start gap-3 font-semibold"><input type="checkbox" className="mt-1 size-6 shrink-0" checked={consent} disabled={!!stage} onChange={e => { const yes = e.target.checked; consentRef.current = yes; setConsent(yes); try { writeVaultConsent(window.localStorage, userId, yes); } catch { /* consent remains valid for this visit */ } if (yes && selected) void start(selected, true); }} />{t(vaultUi.consent)}</label>
     <SharedFilesBanner max={1} disabled={!!stage || !!selected} onUse={files => choose(files[0])} />
     <input ref={camera} type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" capture="environment" className="sr-only" aria-label={t(vaultUi.camera)} disabled={!!stage || !!selected} onChange={e => { choose(e.target.files?.[0]); e.target.value = ""; }} />
-    <input ref={picker} type="file" className="sr-only" aria-label={t(vaultUi.gallery)} disabled={!!stage || !!selected} onChange={e => { choose(e.target.files?.[0]); e.target.value = ""; }} />
+    <input ref={picker} type="file" accept="image/*" className="sr-only" aria-label={t(vaultUi.gallery)} disabled={!!stage || !!selected} onChange={e => { choose(e.target.files?.[0]); e.target.value = ""; }} />
     <div className="grid grid-cols-2 gap-2"><Button disabled={!!stage || !!selected} onClick={() => camera.current?.click()} className="h-auto min-h-14 whitespace-normal px-2 py-3 font-bold"><Camera />{t(vaultUi.camera)}</Button><Button variant="outline" disabled={!!stage || !!selected} onClick={() => picker.current?.click()} className="h-auto min-h-14 whitespace-normal px-2 py-3 font-bold"><Files />{t(vaultUi.gallery)}</Button></div>
     <DocumentPicker disabled={!!stage || !!selected} onFiles={files => choose(files[0])} />
     {selected && <p className="break-all text-sm">{selected.name}</p>}
