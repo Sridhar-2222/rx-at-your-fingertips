@@ -16,6 +16,7 @@ import { netUi } from "../lib/net-content";
 import { OfflineBanner } from "../components/net-status";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { registerServiceWorker } from "../lib/pwa";
+import { VoiceAssistant } from "../components/voice-assistant";
 
 function NotFoundComponent() {
   const { t } = useLang();
@@ -139,6 +140,7 @@ function RootComponent() {
       <LangProvider>
         <OfflineBanner />
         <Outlet />
+        <VoiceAssistant />
       </LangProvider>
     </QueryClientProvider>
   );

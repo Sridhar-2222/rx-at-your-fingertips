@@ -1,5 +1,12 @@
 # RxFingertip roadmap
 
+## Floating voice assistant and bulk expiry photos (14 Nov 2026, preview only)
+- [ ] Global voice/text controls, consented fallbacks, strict actions and review.
+- [ ] Private command logs, owner settings, atomic AI allowance and SQL-only reports.
+- [ ] Durable photo jobs, resumable uploads, manual/duplicate review and expiry exports.
+- [ ] Run focused and existing tests; check mobile preview and record limitations.
+- [ ] Closed-app queue activation waits for an external scheduler; no publication authorized.
+
 ## Universal accounting steps 4–5 (10 Nov 2026, preview only)
 - [ ] Extend the existing Customer Vault engine for calculated bills, allocations/advances, returns, openings, named money accounts, corrections and audited reminders; prepare SQL offline only.
 - [ ] Build Bills, Khata / Payments and Suppliers workflows plus the active-linked customer's read-only statements, bilingual review/capture and exact balance drill-downs.
