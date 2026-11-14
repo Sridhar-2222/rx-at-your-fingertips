@@ -119,3 +119,9 @@ Helpers merge to `main` on green Checks. Only the owner publishes (Lovable Publi
 - 13 Nov 2026 · Claude · Owner asked for one plan combining Claude + ChatGPT: protect (Hostinger, Sai Stock DB owner) → sign-in emails → Publish → test → fix → verify dependencies (6b) → clean up → next features. Order of the tasks table above follows it.
 - 13 Nov 2026 · Claude · Task 3 done and merged: role switch, Link distributor / My code (create_trade_invite / accept_trade_invite), "Type it" sends typed lines as a new order, distributor quantity box (respond_order partial). Checks green. Owner must Publish. Next: task 5. Also from ChatGPT review: keep google-places-search and Manus's Supabase connector (read-only if possible) until verified.
 - 13 Nov 2026 · Claude · Created this board. Holding the baton for task 3. Next step: chemist/distributor switch on /simple.
+
+## 14 Nov 2026 — Claude: voice assistant stage 1 (database answers)
+- Lovable ran out of credits after adding the floating mic (src/components/voice-assistant.tsx); work continued via GitHub.
+- Added src/lib/voice-answers.ts (+ tests) and voice-answer-data.ts: spoken questions for expiry, stock <product>, sales/purchase today/yesterday/this month, due/balance <party>, last payment/order <party> are answered from SQL only and spoken back (en/te). Shop picker in the panel when the person has several shops; ambiguous party names show "Which one?" buttons.
+- Live migration 20261114043805_voice_assistant_reports (read-only functions, see supabase/AGENTS.md). Not yet tested on a phone by the owner.
+- Next (approved plan .lovable/plan.md): Gemini fallbacks for voice/intent/photo, then the bulk photo job + expiry report page with Excel/PDF/WhatsApp.

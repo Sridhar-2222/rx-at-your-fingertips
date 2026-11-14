@@ -4,6 +4,9 @@ import { Mic, Square, X, Languages } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useLang } from "@/lib/i18n";
 import { useSession } from "@/hooks/use-session";
+import { useMyShops } from "@/hooks/use-my-shops";
+import { parseQuestion, type VoiceQuestion } from "@/lib/voice-answers";
+import { answerQuestion } from "@/lib/voice-answer-data";
 import { VOICE_WAIT_MS, voiceChoices, voiceUi as u, type VoiceLanguage } from "@/lib/voice-assistant";
 
 type Recognition = {
@@ -34,6 +37,12 @@ export function VoiceAssistant() {
   const [listening, setListening] = useState(false);
   const [choices, setChoices] = useState<Target[]>([]);
   const [pending, setPending] = useState<Target | null>(null);
+  const shops = useMyShops();
+  const shopList = (session ? shops.data ?? [] : []).filter((m) => ["chemist", "distributor"].includes(m.businesses?.kind ?? ""));
+  const [shopId, setShopId] = useState("");
+  const shop = shopList.find((m) => m.business_id === shopId)?.business_id ?? shopList[0]?.business_id ?? "";
+  const [asked, setAsked] = useState<VoiceQuestion | null>(null);
+  const [parties, setParties] = useState<{ id: string; name: string }[]>([]);
   const recognition = useRef<Recognition | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const press = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -50,7 +59,7 @@ export function VoiceAssistant() {
   }
   useEffect(() => {
     setLanguage(lang === "te" ? "te-IN" : "en-IN");
-    setOpen(false); setText(""); setNote(""); setPending(null); setChoices([]);
+    setOpen(false); setText(""); setNote(""); setPending(null); setChoices([]); setParties([]); setAsked(null);
     const hide = () => { if (document.hidden) { stop(); setPending(null); setChoices([]); } };
     document.addEventListener("visibilitychange", hide);
     return () => { stop(); if (press.current) clearTimeout(press.current); document.removeEventListener("visibilitychange", hide); };
@@ -63,7 +72,21 @@ export function VoiceAssistant() {
     speech.lang = language;
     window.speechSynthesis.speak(speech);
   }
+  async function ask(q: VoiceQuestion, pickedId?: string) {
+    const te = lang === "te" || language === "te-IN";
+    setParties([]); setChoices([]); setPending(null); setAsked(q);
+    setNote(te ? "చూస్తున్నాను…" : "Checking…");
+    try {
+      const r = await answerQuestion(q, shop, te, pickedId);
+      if (r.choices?.length) setParties(r.choices);
+      speak(r.text);
+    } catch {
+      speak(te ? "ఇప్పుడు చూడలేకపోయాను. మళ్ళీ ప్రయత్నించండి." : "Couldn't check right now. Please try again.");
+    }
+  }
   function resolve(command: string) {
+    const q = shop ? parseQuestion(command) : null;
+    if (q) { void ask(q); return; }
     setPending(null); const available = targets();
     const found = voiceChoices(command, available);
     const matched = available.filter(a => found.some(f => f.id === a.id));
@@ -105,6 +128,8 @@ export function VoiceAssistant() {
       {listening && <p role="status">{t(u.listening)}</p>}
       <form onSubmit={e => { e.preventDefault(); stop(); resolve(text); }} className="space-y-2"><label className="block text-sm" htmlFor="voice-command">{t(u.command)}</label><input id="voice-command" autoComplete="off" value={text} onChange={e => setText(e.target.value)} maxLength={300} className="min-h-14 w-full rounded-md border border-input bg-background px-3" /><Button className={`${tap} w-full`} type="submit" disabled={!text.trim()}>{t(u.go)}</Button></form>
       {note && <p role="status" className="my-3 text-sm">{note}</p>}
+      {shopList.length > 1 && <select aria-label="Shop" value={shop} onChange={e => setShopId(e.target.value)} className="mt-2 min-h-14 w-full rounded-md border border-input bg-background px-3">{shopList.map(m => <option key={m.business_id} value={m.business_id}>{m.businesses?.legal_name}</option>)}</select>}
+      {parties.length > 0 && asked && <div className="grid grid-cols-2 gap-2">{parties.map(p => <Button key={p.id} variant="outline" className={tap} onClick={() => void ask(asked, p.id)}>{p.name}</Button>)}</div>}
       {choices.length > 0 && <div className="grid grid-cols-2 gap-2">{choices.map(c => <Button key={c.id} variant="outline" className={tap} onClick={() => { setChoices([]); setPending(c); }}>{c.label}</Button>)}</div>}
       {pending && <div className="mt-3 space-y-2"><p className="font-semibold">{pending.label}</p><div className="flex gap-2"><Button className={`${tap} flex-1`} onClick={confirm}>{t(u.confirm)}</Button><Button className={`${tap} flex-1`} variant="outline" onClick={() => setPending(null)}>{t(u.cancel)}</Button></div></div>}
       <p className="mt-3 text-xs text-muted-foreground">{t(u.privacy)}</p>
