@@ -13,7 +13,6 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AppsRouteImport } from './routes/apps'
-import { Route as JobsGroupRouteImport } from './routes/jobs.$group'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ChemistRouteImport } from './routes/chemist'
 import { Route as ContactRouteImport } from './routes/contact'
@@ -93,6 +92,7 @@ import { Route as DashboardsIndexRouteImport } from './routes/dashboards.index'
 import { Route as DashboardsRoleRouteImport } from './routes/dashboards.$role'
 import { Route as DemoIndexRouteImport } from './routes/demo.index'
 import { Route as DemoRoleRouteImport } from './routes/demo.$role'
+import { Route as JobsGroupRouteImport } from './routes/jobs.$group'
 import { Route as JoinCodeRouteImport } from './routes/join.$code'
 import { Route as RolesRoleRouteImport } from './routes/roles.$role'
 import { Route as StockIndexRouteImport } from './routes/stock.index'
@@ -128,11 +128,6 @@ const AboutRoute = AboutRouteImport.update({
 const AppsRoute = AppsRouteImport.update({
   id: '/apps',
   path: '/apps',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const JobsGroupRoute = JobsGroupRouteImport.update({
-  id: '/jobs/$group',
-  path: '/jobs/$group',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthRoute = AuthRouteImport.update({
@@ -553,6 +548,11 @@ const DemoRoleRoute = DemoRoleRouteImport.update({
   path: '/demo/$role',
   getParentRoute: () => rootRouteImport,
 } as any)
+const JobsGroupRoute = JobsGroupRouteImport.update({
+  id: '/jobs/$group',
+  path: '/jobs/$group',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const JoinCodeRoute = JoinCodeRouteImport.update({
   id: '/join/$code',
   path: '/join/$code',
@@ -648,7 +648,6 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/apps': typeof AppsRoute
-  '/jobs/$group': typeof JobsGroupRoute
   '/auth': typeof AuthRoute
   '/chemist': typeof ChemistRoute
   '/contact': typeof ContactRoute
@@ -726,6 +725,7 @@ export interface FileRoutesByFullPath {
   '/api/vital-daily': typeof ApiVitalDailyRoute
   '/dashboards/$role': typeof DashboardsRoleRoute
   '/demo/$role': typeof DemoRoleRoute
+  '/jobs/$group': typeof JobsGroupRoute
   '/join/$code': typeof JoinCodeRoute
   '/roles/$role': typeof RolesRoleRoute
   '/stock/checklist': typeof StockChecklistRoute
@@ -750,7 +750,6 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/apps': typeof AppsRoute
-  '/jobs/$group': typeof JobsGroupRoute
   '/auth': typeof AuthRoute
   '/chemist': typeof ChemistRoute
   '/contact': typeof ContactRoute
@@ -828,6 +827,7 @@ export interface FileRoutesByTo {
   '/api/vital-daily': typeof ApiVitalDailyRoute
   '/dashboards/$role': typeof DashboardsRoleRoute
   '/demo/$role': typeof DemoRoleRoute
+  '/jobs/$group': typeof JobsGroupRoute
   '/join/$code': typeof JoinCodeRoute
   '/roles/$role': typeof RolesRoleRoute
   '/stock/checklist': typeof StockChecklistRoute
@@ -854,7 +854,6 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/about': typeof AboutRoute
   '/apps': typeof AppsRoute
-  '/jobs/$group': typeof JobsGroupRoute
   '/auth': typeof AuthRoute
   '/chemist': typeof ChemistRoute
   '/contact': typeof ContactRoute
@@ -932,6 +931,7 @@ export interface FileRoutesById {
   '/api/vital-daily': typeof ApiVitalDailyRoute
   '/dashboards/$role': typeof DashboardsRoleRoute
   '/demo/$role': typeof DemoRoleRoute
+  '/jobs/$group': typeof JobsGroupRoute
   '/join/$code': typeof JoinCodeRoute
   '/roles/$role': typeof RolesRoleRoute
   '/stock/checklist': typeof StockChecklistRoute
@@ -958,7 +958,6 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/apps'
-    | '/jobs/$group'
     | '/auth'
     | '/chemist'
     | '/contact'
@@ -1036,6 +1035,7 @@ export interface FileRouteTypes {
     | '/api/vital-daily'
     | '/dashboards/$role'
     | '/demo/$role'
+    | '/jobs/$group'
     | '/join/$code'
     | '/roles/$role'
     | '/stock/checklist'
@@ -1060,7 +1060,6 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/apps'
-    | '/jobs/$group'
     | '/auth'
     | '/chemist'
     | '/contact'
@@ -1138,6 +1137,7 @@ export interface FileRouteTypes {
     | '/api/vital-daily'
     | '/dashboards/$role'
     | '/demo/$role'
+    | '/jobs/$group'
     | '/join/$code'
     | '/roles/$role'
     | '/stock/checklist'
@@ -1163,7 +1163,6 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/about'
     | '/apps'
-    | '/jobs/$group'
     | '/auth'
     | '/chemist'
     | '/contact'
@@ -1241,6 +1240,7 @@ export interface FileRouteTypes {
     | '/api/vital-daily'
     | '/dashboards/$role'
     | '/demo/$role'
+    | '/jobs/$group'
     | '/join/$code'
     | '/roles/$role'
     | '/stock/checklist'
@@ -1267,7 +1267,6 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AboutRoute: typeof AboutRoute
   AppsRoute: typeof AppsRoute
-  JobsGroupRoute: typeof JobsGroupRoute
   AuthRoute: typeof AuthRoute
   ChemistRoute: typeof ChemistRoute
   ContactRoute: typeof ContactRoute
@@ -1296,6 +1295,7 @@ export interface RootRouteChildren {
   ApiVitalDailyRoute: typeof ApiVitalDailyRoute
   DashboardsRoleRoute: typeof DashboardsRoleRoute
   DemoRoleRoute: typeof DemoRoleRoute
+  JobsGroupRoute: typeof JobsGroupRoute
   JoinCodeRoute: typeof JoinCodeRoute
   RolesRoleRoute: typeof RolesRoleRoute
   StockChecklistRoute: typeof StockChecklistRoute
@@ -1333,13 +1333,6 @@ declare module '@tanstack/react-router' {
       path: '/apps'
       fullPath: '/apps'
       preLoaderRoute: typeof AppsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/jobs/$group': {
-      id: '/jobs/$group'
-      path: '/jobs/$group'
-      fullPath: '/jobs/$group'
-      preLoaderRoute: typeof JobsGroupRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth': {
@@ -1895,6 +1888,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DemoRoleRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/jobs/$group': {
+      id: '/jobs/$group'
+      path: '/jobs/$group'
+      fullPath: '/jobs/$group'
+      preLoaderRoute: typeof JobsGroupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/join/$code': {
       id: '/join/$code'
       path: '/join/$code'
@@ -2153,7 +2153,6 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AboutRoute: AboutRoute,
   AppsRoute: AppsRoute,
-  JobsGroupRoute: JobsGroupRoute,
   AuthRoute: AuthRoute,
   ChemistRoute: ChemistRoute,
   ContactRoute: ContactRoute,
@@ -2182,6 +2181,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiVitalDailyRoute: ApiVitalDailyRoute,
   DashboardsRoleRoute: DashboardsRoleRoute,
   DemoRoleRoute: DemoRoleRoute,
+  JobsGroupRoute: JobsGroupRoute,
   JoinCodeRoute: JoinCodeRoute,
   RolesRoleRoute: RolesRoleRoute,
   StockChecklistRoute: StockChecklistRoute,
