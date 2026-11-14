@@ -29,3 +29,16 @@ test("hospital basic details and department work open the selected job", () => {
   expect(desk.jobs.every((j) => j.to === "/hospital-desk")).toBe(true);
   expect(sliceGroups("patient").some((g) => g.id.endsWith("-desk-slices"))).toBe(false);
 });
+
+test("separate group URLs identify one role and preserve every working job", () => {
+  const groups = ["chemist", "distributor", "patient", "clinic", "hospital"].flatMap(sliceGroups);
+  expect(new Set(groups.map((group) => group.id)).size).toBe(groups.length);
+  for (const group of groups) {
+    expect(group.id).toMatch(/^[a-z0-9-]+$/);
+    expect(group.title.en.length).toBeGreaterThan(0);
+    expect(group.title.te).toMatch(/[ఀ-౿]/);
+    for (const job of group.jobs.filter((item) => item.to)) {
+      expect(job.to!.startsWith("/")).toBe(true);
+    }
+  }
+});
