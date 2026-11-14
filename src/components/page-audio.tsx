@@ -1,3 +1,4 @@
+import { voiceShortcut, type VoiceDestination } from "@/lib/voice-shortcuts";
 import { useEffect, useRef, useState } from "react";
 import { useLocation } from "@tanstack/react-router";
 import { Mic, Square, Volume2 } from "lucide-react";
@@ -14,7 +15,7 @@ type Recognition = {
 };
 type SpeechWindow = Window & { SpeechRecognition?: new () => Recognition; webkitSpeechRecognition?: new () => Recognition };
 type Field = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
-type Pending = { element: HTMLElement; label: string; value?: string; revision: number };
+type Pending = { element: HTMLElement; label: string; value?: string; focus?: boolean; revision: number };
 const visible = (e: HTMLElement) => e.isConnected && e.getClientRects().length > 0 && !e.closest("[hidden],[inert],[aria-hidden='true']");
 const enabled = (e: HTMLElement) => !e.matches(":disabled,[aria-disabled='true']") && !e.closest("[aria-disabled='true']") && !(e.tagName === "LABEL" && e.querySelector("input:disabled"));
 const nameOf = (e: HTMLElement) => (e.getAttribute("aria-label") || e.textContent || "").replace(/\s+/g, " ").trim();
@@ -55,6 +56,7 @@ export function PageAudio() {
   const [note, setNote] = useState("");
   const [question, setQuestion] = useState("");
   const [choices, setChoices] = useState<Pending[]>([]);
+  const [destinations, setDestinations] = useState<VoiceDestination[]>([]);
   const [pending, setPending] = useState<Pending | null>(null);
   const recognition = useRef<Recognition | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -79,11 +81,11 @@ export function PageAudio() {
     setSound("speechSynthesis" in window && "SpeechSynthesisUtterance" in window);
     const w = window as SpeechWindow;
     setVoice(!!(w.SpeechRecognition ?? w.webkitSpeechRecognition));
-    setPending(null); setNote(""); setQuestion(""); setChoices([]);
+    setPending(null); setNote(""); setQuestion(""); setChoices([]); setDestinations([]);
     const hide = () => { if (document.hidden) { stop(); setPending(null); } };
     // A shop switch or an edited form invalidates an earlier spoken proposal.
     const main = document.querySelector("main");
-    const changed = () => { revision.current++; stop(); setPending(null); setChoices([]); setNote(""); };
+    const changed = () => { revision.current++; stop(); setPending(null); setChoices([]); setDestinations([]); setNote(""); };
     const observer = new MutationObserver(changed);
     if (main) {
       observer.observe(main, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["disabled", "aria-disabled", "aria-label", "hidden", "data-voice-state", "open", "aria-hidden", "inert"] });
@@ -120,7 +122,7 @@ export function PageAudio() {
     window.speechSynthesis.speak(utterance);
   }
   function tellMe() {
-    stop(); setPending(null); setChoices([]);
+    stop(); setPending(null); setChoices([]); setDestinations([]);
     const answer = currentGuide();
     setNote(answer); speakText(answer);
   }
@@ -134,13 +136,33 @@ export function PageAudio() {
     setNote(t(liveUi.choose)); speakText(t(liveUi.choose));
   }
   function ask(said: string) {
-    stop(); setPending(null); setChoices([]); setNote("");
+    stop(); setPending(null); setChoices([]); setDestinations([]); setNote("");
     const intent = helpIntent(said);
     const { actions, fields } = available();
     // Exact visible control names take precedence over broad help keywords.
     const match = matchAudio(said, actions, fields);
     if (match?.type === "action" && actions[match.index]) { propose(actions[match.index]!); return; }
     if (match?.type === "field" && fields[match.index]) { propose(fields[match.index]!, match.value); return; }
+    const shortcut = voiceShortcut(said);
+    if (shortcut?.kind === "email-field") {
+      const emails = fields.filter(({element}) => element instanceof HTMLInputElement && element.type === "email");
+      if (emails.length === 1) {
+        setPending({ ...emails[0]!, focus: true, revision: revision.current });
+        const message = t({en:"Tap Do this to enter your email address. I will not guess which account you want.",te:"మీ ఈమెయిల్ నమోదు చేయడానికి ఈ పని చేయండి నొక్కండి. మీ ఖాతాను ఊహించను."});
+        setNote(message); speakText(message);
+      } else {
+        const message=t({en:"Open Sign-in to enter your email address.",te:"ఈమెయిల్ నమోదు చేయడానికి లాగిన్ తెరవండి."});
+        setDestinations([{href:"/auth",label:{en:"Open sign-in",te:"లాగిన్ తెరవండి"}}]);setNote(message);speakText(message);
+      }
+      return;
+    }
+    if (shortcut) {
+      setDestinations(shortcut.links);
+      const message = t(shortcut.kind === "mail"
+        ? {en:"Choose your mailbox below. It opens separately; return here to enter the code. This helper cannot read your inbox.",te:"కింద మీ మెయిల్ ఎంచుకోండి. వేరుగా తెరుస్తుంది; కోడ్ నమోదు చేయడానికి ఇక్కడికి తిరిగి రండి. ఈ సహాయకుడు మీ మెయిల్ చదవలేడు."}
+        : {en:"Tap the page button below to open it.",te:"పేజీ తెరవడానికి కింద బటన్ నొక్కండి."});
+      setNote(message); speakText(message); return;
+    }
     if (intent === "next") { tellMe(); return; }
     if (intent === "options") { showChoices(); return; }
     if (intent === "camera" || intent === "gallery" || intent === "file") {
@@ -175,8 +197,12 @@ export function PageAudio() {
   }
   function confirm() {
     const proposed = pending;
-    stop(); setPending(null); setChoices([]);
+    stop(); setPending(null); setChoices([]); setDestinations([]);
     if (!proposed || proposed.revision !== revision.current || !visible(proposed.element) || !enabled(proposed.element)) { setNote(t(u.changed)); return; }
+    if (proposed.focus) {
+      if (fieldName(proposed.element as Field) !== proposed.label) { setNote(t(u.changed)); return; }
+      proposed.element.scrollIntoView({block:"center"}); proposed.element.focus(); return;
+    }
     if (proposed.value === undefined) {
       if (nameOf(proposed.element) !== proposed.label) { setNote(t(u.changed)); return; }
       proposed.element.scrollIntoView({ block: "center" });
@@ -200,7 +226,7 @@ export function PageAudio() {
   }
   const btn = "inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl border border-primary/25 bg-background px-3 py-2 font-semibold text-primary disabled:opacity-50";
   return (
-    <details className="mx-auto w-full max-w-2xl px-4" onToggle={(e) => { if (!e.currentTarget.open) { stop(); setPending(null); setNote(""); setQuestion(""); setChoices([]); } }}>
+    <details className="mx-auto w-full max-w-2xl px-4" onToggle={(e) => { if (!e.currentTarget.open) { stop(); setPending(null); setNote(""); setQuestion(""); setChoices([]); setDestinations([]); } }}>
       <summary className="flex min-h-12 cursor-pointer items-center gap-2 py-2 font-semibold text-primary"><Volume2 aria-hidden className="h-5 w-5" />{t(liveUi.title)}</summary>
       <div className="mb-3 space-y-3 rounded-2xl border bg-secondary/50 p-3">
         <div className="flex flex-wrap gap-2">
@@ -221,7 +247,7 @@ export function PageAudio() {
         </form>
         {!!choices.length && <ul className="max-h-64 space-y-2 overflow-auto">{choices.map((choice, index) =>
           <li key={index}><button type="button" className={btn} onClick={() => {
-            if (choice.revision !== revision.current || !visible(choice.element) || !enabled(choice.element)) { setChoices([]); setNote(t(u.changed)); return; }
+            if (choice.revision !== revision.current || !visible(choice.element) || !enabled(choice.element)) { setChoices([]); setDestinations([]); setNote(t(u.changed)); return; }
             stop(); propose(choice);
           }}>{choice.label}</button></li>)}</ul>}
         <p className="text-sm text-muted-foreground">{t(u.start)}</p>
@@ -231,6 +257,10 @@ export function PageAudio() {
           <p className="font-semibold">{t(u.check)} {pending.label}{pending.value !== undefined ? `: ${pending.value}` : ""}</p>
           <div className="flex gap-2"><button type="button" onClick={confirm} className={btn}>{t(u.confirm)}</button><button type="button" onClick={() => setPending(null)} className={btn}>{t(u.cancel)}</button></div>
         </div>}
+        {!!destinations.length && <div className="flex flex-wrap gap-2">{destinations.map(destination =>
+          <a key={destination.href} href={destination.href} target={destination.external ? "_blank" : undefined}
+            rel={destination.external ? "noopener noreferrer" : undefined} onClick={stop} className={btn}>{t(destination.label)}</a>
+        )}</div>}
         {note && <p role="status" className="font-semibold">{note}</p>}
         <p className="text-xs text-muted-foreground">{t(u.browser)}</p>
       </div>
