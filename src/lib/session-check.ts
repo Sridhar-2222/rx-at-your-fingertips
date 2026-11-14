@@ -3,6 +3,7 @@
 // refresh sent the phone to /auth, and in the pilot that silently made a brand-new empty patient account, so a
 // returning patient was asked to set everything up again.
 import { supabase } from "@/integrations/supabase/client";
+import { authWait } from "./auth-wait";
 
 export type AuthErr =
   | { name?: string | undefined; status?: number | undefined; message?: string | undefined }
@@ -55,7 +56,7 @@ export function recentlyConfirmed(
 export async function checkSavedSignIn(): Promise<GateDecision> {
   const online = typeof navigator === "undefined" ? undefined : navigator.onLine;
   try {
-    const s = await supabase.auth.getSession();
+    const s = await authWait(supabase.auth.getSession());
     if (!s.data.session) {
       confirmed = null;
       return gateDecision({ hasSession: false, sessionError: s.error, hasUser: false, online });
@@ -63,7 +64,7 @@ export async function checkSavedSignIn(): Promise<GateDecision> {
     // Page changes were blank on slow phones while each one waited for the server: reuse a fresh confirmation.
     const token = s.data.session.access_token;
     if (recentlyConfirmed(confirmed, token, Date.now())) return "allow";
-    const u = await supabase.auth.getUser();
+    const u = await authWait(supabase.auth.getUser());
     confirmed = u.data.user ? { token, at: Date.now() } : null;
     return gateDecision({ hasSession: true, hasUser: !!u.data.user, userError: u.error, online });
   } catch (e) {
