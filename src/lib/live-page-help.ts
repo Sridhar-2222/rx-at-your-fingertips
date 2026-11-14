@@ -1,4 +1,4 @@
-export type VoiceState = "loading" | "signed-out" | "no-shop" | "error" | "busy" | "choose-file" | "consent" | "upload-ready" | "review" | "verify" | "confirm-ready" | "saved";
+export type VoiceState = "loading" | "signed-out" | "no-shop" | "error" | "busy" | "choose-file" | "consent" | "upload-ready" | "missing-photo" | "review" | "verify" | "confirm-ready" | "saved";
 type Text = { en: string; te: string };
 const p = (en: string, te: string): Text => ({ en, te });
 export const liveUi = {
@@ -22,6 +22,7 @@ const STATES: Record<VoiceState, Text> = {
   busy: p("The page is preparing, uploading or reading. Wait for it to finish. Do not send the same job again while it is busy.", "పేజీ సిద్ధం చేస్తోంది, అప్‌లోడ్ చేస్తోంది లేదా చదువుతోంది. పూర్తయ్యే వరకు వేచి ఉండండి. అదే పని మళ్ళీ పంపవద్దు."),
   "choose-file": p("Choose Camera, Gallery or Upload document. For a WhatsApp bill or PDF, choose Upload document and select it from your phone. Then review the selected file.", "కెమెరా, గ్యాలరీ లేదా డాక్యుమెంట్ అప్‌లోడ్ ఎంచుకోండి. WhatsApp బిల్లు లేదా PDF కోసం డాక్యుమెంట్ అప్‌లోడ్ ఎంచుకుని ఫోన్ నుండి తీసుకోండి. తర్వాత ఎంచుకున్న ఫైల్ సరిచూడండి."),
   consent: p("A file is selected. Read the storage consent and tick it yourself if you agree. Then use the page's upload or continue button.", "ఫైల్ ఎంచుకున్నారు. దాచే అనుమతి చదివి ఒప్పుకుంటే మీరే టిక్ చేయండి. తర్వాత అప్‌లోడ్ లేదా కొనసాగించే బటన్ వాడండి."),
+  "missing-photo": p("A required photo is still missing. Check the front and back photo requirements before continuing.", "అవసరమైన ఫోటో ఇంకా లేదు. కొనసాగించే ముందు ముందు, వెనుక ఫోటోల అవసరం సరిచూడండి."),
   "upload-ready": p("Your file is ready for the upload step. Review the preview and use the page's continue button. Uploading a bill does not yet confirm its items into stock.", "ఫైల్ అప్‌లోడ్‌కు సిద్ధంగా ఉంది. ప్రివ్యూ సరిచూసి కొనసాగించే బటన్ వాడండి. బిల్లు అప్‌లోడ్ మాత్రమే స్టాక్‌లో వస్తువులను నిర్ధారించదు."),
   review: p("Review every bill line against the original. Correct product names, quantities and prices. Upload any pending photos first; only checked details should be confirmed.", "అసలు బిల్లుతో ప్రతి లైన్ సరిచూడండి. వస్తువుల పేర్లు, పరిమాణాలు, ధరలు సవరించండి. పెండింగ్ ఫోటోలు ముందుగా అప్‌లోడ్ చేయండి; సరిచూసిన వివరాలే నిర్ధారించండి."),
   verify: p("Review the details and tick the checked-details box yourself when they match the bill. The helper will not certify them for you.", "బిల్లుతో వివరాలు సరిపోతే సరిచూశాననే బాక్స్ మీరే టిక్ చేయండి. సహాయకుడు మీ బదులు నిర్ధారించడు."),
@@ -59,13 +60,13 @@ export function uploadAction(intent: "camera" | "gallery" | "file", labels: read
 export function captureVoiceState(s: {
   signedOut: boolean; error: boolean; busy: boolean; recorded: boolean;
   step: string; hasFiles: boolean; consent: boolean; pending: boolean;
-  verified: boolean; missing: boolean;
+  verified: boolean; missing: boolean; readyToUpload: boolean;
 }): VoiceState {
   if (s.signedOut) return "signed-out";
   if (s.busy) return "busy";
   if (s.error) return "error";
   if (s.recorded) return "saved";
-  if (s.step === "photos") return !s.hasFiles ? "choose-file" : !s.consent ? "consent" : "upload-ready";
+  if (s.step === "photos") return !s.hasFiles ? "choose-file" : !s.readyToUpload ? "missing-photo" : !s.consent ? "consent" : "upload-ready";
   if (s.step === "history") return "review";
   if (s.pending || s.missing) return "review";
   return s.verified ? "confirm-ready" : "verify";
