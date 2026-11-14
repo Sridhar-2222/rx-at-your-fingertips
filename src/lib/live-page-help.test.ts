@@ -1,9 +1,10 @@
 import { test, expect } from "bun:test";
 import { captureVoiceState, liveGuidance, voiceState, helpIntent, uploadAction } from "./live-page-help";
 const fallback={en:"General",te:"సాధారణ"};
-const base={signedOut:false,error:false,busy:false,recorded:false,step:"photos",hasFiles:false,consent:false,pending:false,verified:false,missing:false};
+const base={signedOut:false,error:false,busy:false,recorded:false,step:"photos",hasFiles:false,consent:false,pending:false,verified:false,missing:false,readyToUpload:true};
 test("capture guidance follows actual upload and confirmation states",()=>{
  expect(captureVoiceState(base)).toBe("choose-file");
+ expect(captureVoiceState({...base,hasFiles:true,readyToUpload:false})).toBe("missing-photo");
  expect(captureVoiceState({...base,hasFiles:true})).toBe("consent");
  expect(captureVoiceState({...base,hasFiles:true,consent:true})).toBe("upload-ready");
  expect(captureVoiceState({...base,step:"details",pending:true})).toBe("review");
