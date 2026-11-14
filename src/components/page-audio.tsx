@@ -99,7 +99,7 @@ export function PageAudio() {
       .filter(visible).at(-1);
     const fields = available().fields;
     return t(liveGuidance({
-      state: voiceState(tagged?.dataset.voiceState),
+      state: voiceState(tagged?.dataset['voiceState']),
       online: navigator.onLine,
       hasAlert: Array.from(main?.querySelectorAll<HTMLElement>('[role="alert"]') ?? []).some(visible),
       requiredMissing: fields.some(({ element }) => element.required && !element.validity.valid),
