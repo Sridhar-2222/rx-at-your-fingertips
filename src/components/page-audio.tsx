@@ -125,7 +125,6 @@ export function PageAudio() {
   }
   function propose(item: { element: HTMLElement; label: string }, value?: string) {
     setPending({ ...item, ...(value === undefined ? {} : { value }), revision: revision.current });
-    item.element.scrollIntoView({ block: "center", behavior: "smooth" });
     speakText(t(u.check) + " " + item.label + (value === undefined ? "" : ": " + value));
   }
   function showChoices() {
@@ -179,6 +178,7 @@ export function PageAudio() {
     if (!proposed || proposed.revision !== revision.current || !visible(proposed.element) || !enabled(proposed.element)) { setNote(t(u.changed)); return; }
     if (proposed.value === undefined) {
       if (nameOf(proposed.element) !== proposed.label) { setNote(t(u.changed)); return; }
+      proposed.element.scrollIntoView({ block: "center" });
       proposed.element.click();
     } else {
       const element = proposed.element as Field;
