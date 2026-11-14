@@ -26,7 +26,7 @@ function FeatureChecks() {
         <h3 className="text-lg font-bold">{f.id} · {f.title}</h3>
         <p className="text-sm font-semibold">{t(f.status==="not-built"?{en:"Not built",te:"ఇంకా నిర్మించలేదు"}:f.status==="blocked"?{en:"Setup or implementation needed",te:"సెటప్ లేదా నిర్మాణం అవసరం"}:{en:"Needs end-to-end verification",te:"పూర్తి పని తనిఖీ అవసరం"})}</p>
         <p className="text-sm text-muted-foreground">{f.note}</p>
-        <div className="flex flex-wrap gap-2">{f.links.map(link=><a key={link.href} href={link.href} className="inline-flex min-h-12 items-center rounded-xl bg-primary px-4 py-2 font-bold text-primary-foreground">{f.links.length===1?t({en:"Open feature",te:"పని తెరవండి"}):link.label}</a>)}</div>
+        <div className="flex flex-wrap gap-2">{f.links.map(link=><a key={link.href} href={link.href} aria-label={f.id + " " + link.label} className="inline-flex min-h-12 items-center rounded-xl bg-primary px-4 py-2 font-bold text-primary-foreground">{f.links.length===1?t({en:"Open feature",te:"పని తెరవండి"}):link.label}</a>)}</div>
       </li>)}</ul>
     </section>)}
   </div></SiteShell>;
