@@ -31,12 +31,13 @@ const STATES: Record<VoiceState, Text> = {
 export function voiceState(value: string | undefined): VoiceState | undefined {
   return value && Object.hasOwn(STATES, value) ? value as VoiceState : undefined;
 }
-export type LiveSnapshot = { state?: VoiceState | undefined; online: boolean; hasAlert: boolean; requiredMissing: boolean };
+export type LiveSnapshot = { state?: VoiceState | undefined; online: boolean; hasAlert: boolean; requiredMissing: boolean; statusText?: string };
 export function liveGuidance(snapshot: LiveSnapshot, fallback: Text): Text {
   if (!snapshot.online) return liveUi.offline;
   if (snapshot.state) return STATES[snapshot.state];
   if (snapshot.hasAlert) return liveUi.alert;
   if (snapshot.requiredMissing) return liveUi.required;
+  if (snapshot.statusText?.trim()) return p("The page currently reports: " + snapshot.statusText.slice(0, 300), "పేజీలో ప్రస్తుతం చూపేది: " + snapshot.statusText.slice(0, 300));
   return fallback;
 }
 export function helpIntent(text: string): "next" | "options" | "camera" | "gallery" | "file" | null {
