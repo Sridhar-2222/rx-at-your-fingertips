@@ -34,3 +34,9 @@ test("help supports English and Telugu enquiries without broad action guessing",
  expect(uploadAction("file",["Save","Continue"])).toBeNull();
  expect(uploadAction("gallery",["గ్యాలరీ"])).toBe(0);
 });
+
+test("generic live status is quoted as a page report, never a backend guarantee",()=>{
+ const reply=liveGuidance({online:true,hasAlert:false,requiredMissing:false,statusText:"Waiting for upload"},fallback);
+ expect(reply.en).toBe("The page currently reports: Waiting for upload");
+ expect(liveGuidance({online:true,hasAlert:false,requiredMissing:false,statusText:"x".repeat(500)},fallback).en.length).toBeLessThan(350);
+});
