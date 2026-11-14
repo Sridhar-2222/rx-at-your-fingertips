@@ -862,6 +862,11 @@ const PATIENT: ReachArea[] = [
     items: [
       go(
         "/my-records",
+        p("Upload report", "రిపోర్ట్ అప్‌లోడ్ చేయండి"),
+        p("Take a photo or choose a report from your phone", "ఫోటో తీయండి లేదా ఫోన్ నుండి రిపోర్ట్ ఎంచుకోండి"),
+      ),
+      go(
+        "/my-records",
         p("Saved records", "సేవ్ చేసిన రికార్డులు"),
         p(
           "Photos and PDFs of prescriptions and reports",
