@@ -6,7 +6,7 @@ import { BackHome } from "@/components/task-nav";
 import { useLang } from "@/lib/i18n";
 import { shareText } from "@/lib/share-text";
 import { useVertical } from "@/lib/use-vertical";
-import { doorsFor, GST_ITEMS, showGst, VAULT_BRAND, vaultForwardText, vaultUi as u, type DoorId } from "@/lib/vault-hub";
+import { doorsFor, GST_ITEMS, POCKETKEEPER_URL, showGst, VAULT_BRAND, vaultForwardText, vaultUi as u, type DoorId } from "@/lib/vault-hub";
 import { canInstall, onInstallChange, promptInstall } from "@/lib/pwa";
 import { savedVertical, verticalManifest } from "@/lib/verticals";
 
@@ -64,6 +64,7 @@ function VaultPage() {
           <Link to="/vault/home" className="flex min-h-16 items-center justify-center rounded-2xl bg-primary px-3 text-center text-lg font-bold text-primary-foreground">{t(u.home)}</Link>
           <Link to="/vault/documents" className="flex min-h-16 items-center justify-center rounded-2xl border-2 border-primary px-3 text-center text-lg font-bold text-primary">{t(u.documents)}</Link>
         </div>
+        <a href={POCKETKEEPER_URL} className="flex min-h-16 items-center justify-center rounded-2xl border-2 border-primary px-3 text-center text-lg font-bold text-primary">{t(u.pocketkeeper)}</a>
         <ul className="space-y-3">
           {doors.map((d) => {
             const Icon = DOOR_ICON[d.id];
