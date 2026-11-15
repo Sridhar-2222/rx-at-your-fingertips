@@ -1,5 +1,6 @@
-import { privateTask } from "@/lib/benefit-navigation";
-import { createFileRoute, Link, Outlet, redirect, useRouter, type ErrorComponentProps } from "@tanstack/react-router";
+import { createFileRoute, Link, Outlet, useLocation, useRouter, type ErrorComponentProps } from "@tanstack/react-router";
+import { GuestBrowse } from "@/components/guest-browse";
+import { browsingAccess, guestInformationalPath, mayMountPrivateScreen } from "@/lib/guest-browsing";
 import { SiteShell } from "@/components/site-shell";
 import { checkSavedSignIn } from "@/lib/session-check";
 import { authUi } from "@/lib/auth-content";
@@ -13,18 +14,21 @@ class SignInCheckOffline extends Error {
 
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
-  // Waits for the phone's saved sign-in to load before deciding. Only a missing or rejected sign-in goes to /auth;
-  // a network problem keeps the saved sign-in and shows "Try again" (so the pilot never makes a new empty account).
-  beforeLoad: async ({ location }) => {
+  // Keep the saved-session/offline checks. Guests get an isolated browsing view, never private child components.
+  beforeLoad: async () => {
     const d = await checkSavedSignIn();
-    if (d === "allow") return;
     if (d === "offline") throw new SignInCheckOffline();
-    const task = privateTask(location.pathname, (location.search as Record<string, unknown>)["task"]);
-    throw redirect({ to: "/auth", search: { next: location.pathname, ...(task ? { task } : {}) } });
+    return { browsingAccess: browsingAccess(d) };
   },
   errorComponent: GateError,
-  component: () => <Outlet />,
+  component: BrowsingBoundary,
 });
+
+function BrowsingBoundary() {
+  const context = Route.useRouteContext();
+  const { pathname } = useLocation();
+  return mayMountPrivateScreen(context.browsingAccess) || guestInformationalPath(pathname) ? <Outlet /> : <GuestBrowse />;
+}
 
 function GateError({ error }: ErrorComponentProps) {
   const { t } = useLang();

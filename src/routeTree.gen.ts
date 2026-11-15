@@ -13,7 +13,6 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AppsRouteImport } from './routes/apps'
-import { Route as FeatureChecksRouteImport } from './routes/feature-checks'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ChemistRouteImport } from './routes/chemist'
 import { Route as ContactRouteImport } from './routes/contact'
@@ -23,6 +22,7 @@ import { Route as DirectoryRouteImport } from './routes/directory'
 import { Route as DistributorRouteImport } from './routes/distributor'
 import { Route as DoctorRouteImport } from './routes/doctor'
 import { Route as DoctorsRouteImport } from './routes/doctors'
+import { Route as FeatureChecksRouteImport } from './routes/feature-checks'
 import { Route as HospitalRouteImport } from './routes/hospital'
 import { Route as LearnRouteImport } from './routes/learn'
 import { Route as PatientRouteImport } from './routes/patient'
@@ -131,11 +131,6 @@ const AppsRoute = AppsRouteImport.update({
   path: '/apps',
   getParentRoute: () => rootRouteImport,
 } as any)
-const FeatureChecksRoute = FeatureChecksRouteImport.update({
-  id: '/feature-checks',
-  path: '/feature-checks',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
@@ -179,6 +174,11 @@ const DoctorRoute = DoctorRouteImport.update({
 const DoctorsRoute = DoctorsRouteImport.update({
   id: '/doctors',
   path: '/doctors',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FeatureChecksRoute = FeatureChecksRouteImport.update({
+  id: '/feature-checks',
+  path: '/feature-checks',
   getParentRoute: () => rootRouteImport,
 } as any)
 const HospitalRoute = HospitalRouteImport.update({
@@ -654,7 +654,6 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/apps': typeof AppsRoute
-  '/feature-checks': typeof FeatureChecksRoute
   '/auth': typeof AuthRoute
   '/chemist': typeof ChemistRoute
   '/contact': typeof ContactRoute
@@ -664,6 +663,7 @@ export interface FileRoutesByFullPath {
   '/distributor': typeof DistributorRoute
   '/doctor': typeof DoctorRoute
   '/doctors': typeof DoctorsRoute
+  '/feature-checks': typeof FeatureChecksRoute
   '/hospital': typeof HospitalRoute
   '/learn': typeof LearnRoute
   '/patient': typeof PatientRoute
@@ -757,7 +757,6 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/apps': typeof AppsRoute
-  '/feature-checks': typeof FeatureChecksRoute
   '/auth': typeof AuthRoute
   '/chemist': typeof ChemistRoute
   '/contact': typeof ContactRoute
@@ -767,6 +766,7 @@ export interface FileRoutesByTo {
   '/distributor': typeof DistributorRoute
   '/doctor': typeof DoctorRoute
   '/doctors': typeof DoctorsRoute
+  '/feature-checks': typeof FeatureChecksRoute
   '/hospital': typeof HospitalRoute
   '/learn': typeof LearnRoute
   '/patient': typeof PatientRoute
@@ -862,7 +862,6 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/about': typeof AboutRoute
   '/apps': typeof AppsRoute
-  '/feature-checks': typeof FeatureChecksRoute
   '/auth': typeof AuthRoute
   '/chemist': typeof ChemistRoute
   '/contact': typeof ContactRoute
@@ -872,6 +871,7 @@ export interface FileRoutesById {
   '/distributor': typeof DistributorRoute
   '/doctor': typeof DoctorRoute
   '/doctors': typeof DoctorsRoute
+  '/feature-checks': typeof FeatureChecksRoute
   '/hospital': typeof HospitalRoute
   '/learn': typeof LearnRoute
   '/patient': typeof PatientRoute
@@ -967,7 +967,6 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/apps'
-    | '/feature-checks'
     | '/auth'
     | '/chemist'
     | '/contact'
@@ -977,6 +976,7 @@ export interface FileRouteTypes {
     | '/distributor'
     | '/doctor'
     | '/doctors'
+    | '/feature-checks'
     | '/hospital'
     | '/learn'
     | '/patient'
@@ -1070,7 +1070,6 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/apps'
-    | '/feature-checks'
     | '/auth'
     | '/chemist'
     | '/contact'
@@ -1080,6 +1079,7 @@ export interface FileRouteTypes {
     | '/distributor'
     | '/doctor'
     | '/doctors'
+    | '/feature-checks'
     | '/hospital'
     | '/learn'
     | '/patient'
@@ -1174,7 +1174,6 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/about'
     | '/apps'
-    | '/feature-checks'
     | '/auth'
     | '/chemist'
     | '/contact'
@@ -1184,6 +1183,7 @@ export interface FileRouteTypes {
     | '/distributor'
     | '/doctor'
     | '/doctors'
+    | '/feature-checks'
     | '/hospital'
     | '/learn'
     | '/patient'
@@ -1279,7 +1279,6 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AboutRoute: typeof AboutRoute
   AppsRoute: typeof AppsRoute
-  FeatureChecksRoute: typeof FeatureChecksRoute
   AuthRoute: typeof AuthRoute
   ChemistRoute: typeof ChemistRoute
   ContactRoute: typeof ContactRoute
@@ -1289,6 +1288,7 @@ export interface RootRouteChildren {
   DistributorRoute: typeof DistributorRoute
   DoctorRoute: typeof DoctorRoute
   DoctorsRoute: typeof DoctorsRoute
+  FeatureChecksRoute: typeof FeatureChecksRoute
   HospitalRoute: typeof HospitalRoute
   LearnRoute: typeof LearnRoute
   PatientRoute: typeof PatientRoute
@@ -1346,13 +1346,6 @@ declare module '@tanstack/react-router' {
       path: '/apps'
       fullPath: '/apps'
       preLoaderRoute: typeof AppsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/feature-checks': {
-      id: '/feature-checks'
-      path: '/feature-checks'
-      fullPath: '/feature-checks'
-      preLoaderRoute: typeof FeatureChecksRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth': {
@@ -1416,6 +1409,13 @@ declare module '@tanstack/react-router' {
       path: '/doctors'
       fullPath: '/doctors'
       preLoaderRoute: typeof DoctorsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/feature-checks': {
+      id: '/feature-checks'
+      path: '/feature-checks'
+      fullPath: '/feature-checks'
+      preLoaderRoute: typeof FeatureChecksRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/hospital': {
@@ -2173,7 +2173,6 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AboutRoute: AboutRoute,
   AppsRoute: AppsRoute,
-  FeatureChecksRoute: FeatureChecksRoute,
   AuthRoute: AuthRoute,
   ChemistRoute: ChemistRoute,
   ContactRoute: ContactRoute,
@@ -2183,6 +2182,7 @@ const rootRouteChildren: RootRouteChildren = {
   DistributorRoute: DistributorRoute,
   DoctorRoute: DoctorRoute,
   DoctorsRoute: DoctorsRoute,
+  FeatureChecksRoute: FeatureChecksRoute,
   HospitalRoute: HospitalRoute,
   LearnRoute: LearnRoute,
   PatientRoute: PatientRoute,

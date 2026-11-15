@@ -1,5 +1,10 @@
 # RxFingertip roadmap
 
+## Guest browsing usability (15 Nov 2026, preview only)
+- [ ] Open existing feature URLs without sign-in redirects, keeping private screens unmounted for guests.
+- [ ] Add bilingual action-time sign-in prompts and check guest navigation, photos and privacy boundaries.
+- [ ] Run library tests and automatic build checks; no database changes or publication.
+
 ## Floating voice assistant and bulk expiry photos (14 Nov 2026, preview only)
 - [ ] Global voice/text controls, consented fallbacks, strict actions and review.
 - [ ] Private command logs, owner settings, atomic AI allowance and SQL-only reports.

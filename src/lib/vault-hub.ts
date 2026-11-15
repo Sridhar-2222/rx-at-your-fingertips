@@ -73,7 +73,7 @@ export const vaultUi = {
   ),
   gstTitle: p("GST bills and books (only if your business has GST)", "GST బిల్లులు, పుస్తకాలు (మీ వ్యాపారానికి GST ఉంటేనే)"),
   forward: p("Forward Vault on WhatsApp", "వాల్ట్‌ను WhatsAppలో పంపండి"),
-  signIn: p("Sign in needed to open", "తెరవడానికి లాగిన్ అవసరం"),
+  signIn: p("Browse freely. Sign in to see or save private records.", "స్వేచ్ఛగా చూడండి. ప్రైవేట్ రికార్డులు చూడటానికి లేదా దాచడానికి లాగిన్ అవ్వండి."),
   install: p("📲 Add Fingertip Vault to home screen", "📲 ఫింగర్‌టిప్ వాల్ట్‌ను హోమ్ స్క్రీన్‌కు చేర్చండి"),
   installHow: p("In Chrome: menu ⋮ → Add to Home screen → Add.", "Chrome లో: మెనూ ⋮ → Add to Home screen → Add."),
 };
