@@ -1,9 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation, useRouter } from "@tanstack/react-router";
-import { ArrowLeft, LogIn } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { SiteShell } from "@/components/site-shell";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { UploadChoices } from "@/components/upload-choices";
 import { ReachGrid } from "@/components/reach-grid";
 import { useLang } from "@/lib/i18n";
@@ -22,7 +21,7 @@ function GuestPage({ path }: { path: string }) {
   const { t } = useLang();
   const router = useRouter();
   const location = useLocation();
-  const [prompt, setPrompt] = useState(false);
+  const [note, setNote] = useState("");
   const [photos, setPhotos] = useState<File[]>([]);
   const [urls, setUrls] = useState<string[]>([]);
   useEffect(() => {
@@ -31,7 +30,7 @@ function GuestPage({ path }: { path: string }) {
     return () => next.forEach((url) => URL.revokeObjectURL(url));
   }, [photos]);
   const action = guestActionKind(path);
-  const request = () => { if (guestAction(action) === "sign-in") setPrompt(true); };
+  const request = () => { if (guestAction(action) === "sign-in") setNote(t({ en: "Demo mode: this action is shown for testing only. Nothing is saved or sent.", te: "డెమో మోడ్: ఈ పని పరీక్ష కోసం మాత్రమే చూపబడింది. ఏదీ సేవ్ లేదా పంపబడదు." })); };
   const actionText = action === "order" ? u.order : action === "message" ? u.send : action === "mutation" ? u.change : action === "read" ? u.read : u.save;
   const links = guestLinks(path);
   const task = privateTask(path, (location.search as Record<string, unknown>)["task"]);
@@ -63,17 +62,9 @@ function GuestPage({ path }: { path: string }) {
           {photos.length > 0 && <><ul>{photos.map((photo, i) => <li key={i} className="break-all text-sm">{photo.name}</li>)}</ul><Button variant="outline" className="min-h-14" onClick={() => setPhotos([])}>{t(u.remove)}</Button></>}
         </div>}
         <Button className="h-auto min-h-14 w-full whitespace-normal text-lg" onClick={request}>{t(actionText)}</Button>
+      {note && <p role="status" className="rounded-xl border-2 border-accent bg-accent/15 p-4 font-semibold">{note}</p>}
       </>}
       <Button asChild variant="link" className="min-h-14"><Link to="/features">{t({ en: "All features", te: "అన్ని ఫీచర్లు" })}</Link></Button>
     </div>
-    <Dialog open={prompt} onOpenChange={setPrompt}>
-      <DialogContent className="max-w-md">
-        <DialogTitle>{t(u.signIn)}</DialogTitle>
-        <DialogDescription>{t(u.prompt)}</DialogDescription>
-        <Button asChild className="min-h-14"><Link to="/auth" search={{ next: path, ...(task ? { task } : {}) }}><LogIn aria-hidden />{t(u.signIn)}</Link></Button>
-        <Button variant="outline" className="min-h-14" onClick={() => setPrompt(false)}>{t(u.continue)}</Button>
-        <Button variant="ghost" className="min-h-14" onClick={() => setPrompt(false)}>{t(u.back)}</Button>
-      </DialogContent>
-    </Dialog>
   </SiteShell>;
 }
