@@ -4078,6 +4078,48 @@ export type Database = {
       }
       take_back_return: { Args: { p_id: string }; Returns: number }
       unlink_my_whatsapp: { Args: never; Returns: boolean }
+      voice_expiry_by_month: {
+        Args: { p_business: string }
+        Returns: {
+          expiry_month: string
+          mrp_value: number
+          pcs: number
+          products: number
+        }[]
+      }
+      voice_expiry_summary: {
+        Args: { p_business: string }
+        Returns: {
+          mrp_value: number
+          pcs: number
+          products: number
+          segment: string
+          sort_order: number
+          unknown_value_rows: number
+        }[]
+      }
+      voice_movement_totals: {
+        Args: { p_business: string; p_from: string; p_to: string }
+        Returns: {
+          kind: string
+          lines: number
+          pcs: number
+          unknown_rate_lines: number
+          value: number
+        }[]
+      }
+      voice_product_stock: {
+        Args: { p_business: string; p_name: string }
+        Returns: {
+          batch: string
+          bin: string
+          expiry_date: string
+          mrp: number
+          pack: string
+          product_name: string
+          quantity: number
+        }[]
+      }
       void_shop_record: {
         Args: { p_id: string; p_reason: string; p_table: string }
         Returns: undefined
