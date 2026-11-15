@@ -16,11 +16,11 @@ export const Route = createFileRoute("/_authenticated")({
   // Waits for the phone's saved sign-in to load before deciding. Only a missing or rejected sign-in goes to /auth;
   // a network problem keeps the saved sign-in and shows "Try again" (so the pilot never makes a new empty account).
   beforeLoad: async ({ location }) => {
+    // Public preview mode: let people browse every app page without an account.
+    // Supabase RLS and server handlers continue to protect private reads and writes.
     const d = await checkSavedSignIn();
-    if (d === "allow") return;
-    if (d === "offline") throw new SignInCheckOffline();
-    const task = privateTask(location.pathname, (location.search as Record<string, unknown>)["task"]);
-    throw redirect({ to: "/auth", search: { next: location.pathname, ...(task ? { task } : {}) } });
+    if (d === "offline" || d === "allow") return;
+    void location;
   },
   errorComponent: GateError,
   component: () => <Outlet />,
