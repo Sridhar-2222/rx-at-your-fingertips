@@ -6,7 +6,7 @@ where they stopped before ending. The owner (Sridhar) decides priorities and app
 ## Baton (only one helper changes code at a time)
 | Holder | Since | Task | Branch |
 | --- | --- | --- | --- |
-| Codex | 17 Nov 2026 | Benefit-first entry for the existing Android app | claude/benefit-first-android-home |
+| Available | 17 Nov 2026 | PR #246 ready for owner review; release blocked on non-Lovable host and Play upload key | — |
 
 To take the baton: check the holder above has written "released" in the log below (or 24 h have passed with no log
 entry), then put your name here in the same commit as your first change.
@@ -134,4 +134,5 @@ Helpers merge to `main` on green Checks. Only the owner publishes (Lovable Publi
 - Baton taken after more than 24 hours without a newer holder log.
 - Changed the existing first screen to present one clear benefit for each of the five audiences (patient, chemist, distributor, doctor, hospital), then carry the same benefit wording onto each role page. Existing destinations and data flows are reused; no database or backend change, and no Lovable editor/chat used.
 - This is source work only. The Android shell still loads the current hosted app at rx-fingertip.lovable.app. Replacing that host and producing a production Play build remain blocked on the approved non-Lovable hosting target and the existing Android upload key. No publish or deployment was done.
-- Next: review pull request and checks; confirm the replacement hosting target and locate/reset the Play upload key before release.
+- Checks: app and database GitHub Actions passed for PR #246. The Android APK workflow did not run because the Android shell was not changed.
+- Baton released. Next: owner review of PR #246; to finish independently of Lovable hosting, configure a replacement host and the matching Android app origin, then build/sign the Play release with the existing upload key.
