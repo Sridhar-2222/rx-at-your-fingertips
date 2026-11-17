@@ -51,7 +51,7 @@ export const ui = {
 
 export const roles: Record<RoleId, { name: T; summary: T; features: { title: T; desc: T; to?: AppRoute }[] }> = {
   chemist: {
-    name: { en: "Chemist", te: "కెమిస్ట్" },
+    name: { en: "Chemist (Any shop)", te: "కెమిస్ట్ (ఏ షాపైనా)" },
     summary: {
       en: "Keep your shelf in control, order from distributors and track what you owe.",
       te: "మీ స్టాక్‌ను నియంత్రణలో ఉంచండి, డిస్ట్రిబ్యూటర్ల నుండి ఆర్డర్ చేయండి, బాకీ ట్రాక్ చేయండి.",
@@ -71,7 +71,7 @@ export const roles: Record<RoleId, { name: T; summary: T; features: { title: T; 
     ],
   },
   distributor: {
-    name: { en: "Distributor", te: "డిస్ట్రిబ్యూటర్" },
+    name: { en: "Distributor (Wholesaler)", te: "డిస్ట్రిబ్యూటర్ (హోల్‌సేల్)" },
     summary: {
       en: "Receive chemist orders, send bills and keep party accounts clear.",
       te: "కెమిస్టుల ఆర్డర్లు స్వీకరించండి, బిల్లులు పంపండి, పార్టీ ఖాతాలు స్పష్టంగా ఉంచండి.",
@@ -85,7 +85,7 @@ export const roles: Record<RoleId, { name: T; summary: T; features: { title: T; 
     ],
   },
   patient: {
-    name: { en: "Patient", te: "రోగి" },
+    name: { en: "Patient (Customer)", te: "రోగి (కస్టమర్)" },
     summary: {
       en: "Find your medicines, remember refills and keep health records in one place.",
       te: "మీ మందులు కనుగొనండి, రీఫిల్స్ గుర్తుంచుకోండి, ఆరోగ్య రికార్డులను ఒకే చోట ఉంచండి.",

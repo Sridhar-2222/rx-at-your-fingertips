@@ -24,9 +24,9 @@ export const verticalKind: Record<
 };
 
 export const verticalName: Record<Vertical, T> = {
-  chemist: p("Rx Chemist", "Rx కెమిస్ట్"),
-  distributor: p("Rx Distributor", "Rx డిస్ట్రిబ్యూటర్"),
-  patient: p("Rx Patient", "Rx పేషెంట్"),
+  chemist: p("Rx Chemist (Any shop)", "Rx కెమిస్ట్ (ఏ షాపైనా)"),
+  distributor: p("Rx Distributor (Wholesaler)", "Rx డిస్ట్రిబ్యూటర్ (హోల్‌సేల్)"),
+  patient: p("Rx Patient (Customer)", "Rx పేషెంట్ (కస్టమర్)"),
   doctor: p("Rx Doctor", "Rx డాక్టర్"),
   hospital: p("Rx Hospital", "Rx ఆసుపత్రి"),
 };
