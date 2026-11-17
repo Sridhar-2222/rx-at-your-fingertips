@@ -49,6 +49,14 @@ export const ui = {
   langAria: { en: "Switch to Telugu", te: "Switch to English" },
 } satisfies Record<string, T>;
 
+export const roleBenefit: Record<RoleId, T> = {
+  patient: { en: "Request medicines from my chemist", te: "నా మెడికల్ షాప్‌కు మందులు అడగండి" },
+  chemist: { en: "Keep patients supplied and spot expiry", te: "రోగులకు మందులు అందించి, గడువు దగ్గరవి గుర్తించండి" },
+  distributor: { en: "Fill shop orders and send bills", te: "షాప్ ఆర్డర్లు సరఫరా చేసి బిల్లులు పంపండి" },
+  doctor: { en: "Help patients find my clinic", te: "రోగులు నా క్లినిక్‌ను కనుగొనండి" },
+  hospital: { en: "Help patients find our services", te: "రోగులు మా సేవలను కనుగొనండి" },
+};
+
 export const roles: Record<RoleId, { name: T; summary: T; features: { title: T; desc: T; to?: AppRoute }[] }> = {
   chemist: {
     name: { en: "Chemist (Any shop)", te: "కెమిస్ట్ (ఏ షాపైనా)" },
