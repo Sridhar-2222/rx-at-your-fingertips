@@ -3,7 +3,7 @@ import { useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Building2, Pill, Stethoscope, Truck, User } from "lucide-react";
 import { SiteShell } from "@/components/site-shell";
-import { roles, ui, type RoleId } from "@/lib/content";
+import { roleBenefit, roles, ui, type RoleId } from "@/lib/content";
 import { useLang } from "@/lib/i18n";
 import { invitedRole, parseInvitation } from "@/lib/pilot-sharing";
 import { authUi } from "@/lib/auth-content";
@@ -39,11 +39,11 @@ export const roleIcons: Record<RoleId, typeof Pill> = {
   doctor: Stethoscope,
 };
 
-/** Pilot home shows only these roles; other role pages stay reachable by URL. */
-const HOME_ROLES: RoleId[] = ["chemist", "distributor"];
+/** The first screen presents the value for every audience before asking them to choose a role. */
+const HOME_ROLES: RoleId[] = ["patient", "chemist", "distributor", "doctor", "hospital"];
 
 const tile =
-  "flex h-full min-h-32 flex-col items-center justify-center gap-2 rounded-2xl border-2 border-primary/30 bg-background p-3 text-center shadow-sm transition hover:border-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+  "flex h-full min-h-36 flex-col items-center justify-center gap-2 rounded-2xl border-2 border-primary/30 bg-background p-3 text-center shadow-sm transition hover:border-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 /** Opening page (owner, 8 Nov 2026): buttons only. Signed-in people go straight to their own button home. */
 function Index() {
@@ -89,15 +89,13 @@ function Index() {
               const Icon = roleIcons[id];
               return (
                 <li key={id} className="min-w-0">
-                  {id === "chemist" || id === "distributor" ? (
-                    <Link to="/simple" className={tile}>
-                      <RoleTile Icon={Icon} name={t(roles[id].name)} />
-                    </Link>
-                  ) : (
-                    <Link to="/roles/$role" params={{ role: id }} className={tile}>
-                      <RoleTile Icon={Icon} name={t(roles[id].name)} />
-                    </Link>
-                  )}
+                  <Link to="/roles/$role" params={{ role: id }} className={tile}>
+                    <RoleTile
+                      Icon={Icon}
+                      benefit={t(roleBenefit[id])}
+                      audience={t(roles[id].name)}
+                    />
+                  </Link>
                 </li>
               );
             })}
@@ -108,13 +106,14 @@ function Index() {
   );
 }
 
-function RoleTile({ Icon, name }: { Icon: typeof Pill; name: string }) {
+function RoleTile({ Icon, benefit, audience }: { Icon: typeof Pill; benefit: string; audience: string }) {
   return (
     <>
       <span className="flex h-11 w-11 items-center justify-center rounded-full bg-primary/10 text-primary sm:h-12 sm:w-12">
         <Icon aria-hidden className="h-6 w-6" />
       </span>
-      <span className="block break-words font-bold leading-tight text-primary">{name}</span>
+      <span className="block break-words font-bold leading-tight text-primary">{benefit}</span>
+      <span className="block text-xs font-semibold text-muted-foreground">{audience}</span>
     </>
   );
 }

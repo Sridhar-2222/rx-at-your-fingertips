@@ -4,7 +4,7 @@ import { ArrowLeft, LogIn } from "lucide-react";
 import { ReachGrid } from "@/components/reach-grid";
 import { authUi } from "@/lib/auth-content";
 import { SiteShell } from "@/components/site-shell";
-import { ROLE_IDS, roles, ui, isRoleId } from "@/lib/content";
+import { ROLE_IDS, roleBenefit, roles, ui, isRoleId } from "@/lib/content";
 import { useLang } from "@/lib/i18n";
 
 export const Route = createFileRoute("/roles/$role")({
@@ -18,7 +18,7 @@ export const Route = createFileRoute("/roles/$role")({
         meta: [{ title: "Unavailable — Rx Fingertip" }, { name: "robots", content: "noindex" }],
       };
     const r = roles[loaderData.role];
-    const title = `Rx Fingertip for ${r.name.en}s`;
+    const title = `Rx Fingertip — ${roleBenefit[loaderData.role].en}`;
     return {
       meta: [
         { title },
@@ -42,7 +42,7 @@ function RolePage() {
         <Link to="/" className="inline-flex min-h-11 items-center gap-1 font-semibold text-primary">
           <ArrowLeft className="h-4 w-4" aria-hidden /> {t(ui.backHome)}
         </Link>
-        <h1 className="text-3xl font-bold text-primary">{t(r.name)}</h1>
+        <h1 className="text-3xl font-bold text-primary">{t(roleBenefit[role])}</h1>
         <ReachGrid kind={role === "doctor" ? "clinic" : role} />
         <VideoPlayerBox />
         <Link
@@ -59,7 +59,7 @@ function RolePage() {
               params={{ role: id }}
               className="inline-flex min-h-11 items-center rounded-full border-2 border-primary px-4 font-semibold text-primary"
             >
-              {t(roles[id].name)}
+              {t(roleBenefit[id])}
             </Link>
           ))}
         </div>
