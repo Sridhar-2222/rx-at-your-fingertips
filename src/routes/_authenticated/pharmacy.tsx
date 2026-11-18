@@ -11,6 +11,7 @@ import { shareText, shareUi, staffAdded, staffInvite } from "@/lib/share-text";
 import { Share2 } from "lucide-react";
 import { VideoPlayerBox } from "@/components/video-player-box";
 import { SayIt } from "@/components/say-it";
+import { listUi } from "@/lib/morning-list";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState, type FormEvent } from "react";
 import { ChevronDown } from "lucide-react";
@@ -110,6 +111,7 @@ function PharmacyPage() {
                 <h2 className="text-2xl font-bold text-primary">{m.businesses?.legal_name}</h2>
                 <p>{t(authUi.yourRole)}: <strong>{t(roleText(m.role))}</strong></p>
               </div>
+              {(m.businesses?.kind === "chemist" || m.businesses?.kind === "distributor") && <Link to="/today" className="flex min-h-14 items-center justify-center rounded-2xl border-2 border-primary px-4 text-lg font-bold text-primary">📋 {t(listUi.open)}</Link>}
               {m.businesses?.kind === "chemist" && <SpecialDrugReminder key={`${user.id}:${m.business_id}`} userId={user.id} businessId={m.business_id} />}
               {m.businesses?.kind === "chemist" ? (
                 // Chemist home (owner plan 8 Nov 2026): ten buttons only, then medicine search. Business is under
