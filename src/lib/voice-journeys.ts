@@ -367,5 +367,10 @@ export const deskUi = {
   privacy: p("Your voice is turned into words by the phone's browser (it may use Google's speech service). Fingertip keeps no recording. Nothing is done until you tap the button.",
     "మీ మాటను ఫోన్ బ్రౌజర్ అక్షరాలుగా మారుస్తుంది (గూగుల్ స్పీచ్ సేవ వాడవచ్చు). ఫింగర్‌టిప్ రికార్డింగ్ ఉంచదు. మీరు బటన్ నొక్కే వరకు ఏ పనీ జరగదు."),
   another: p("Another task", "ఇంకో పని"),
+  onlineAsk: p("To understand your voice, this phone's browser sends it to Google's speech service (not kept by Fingertip). Use voice?",
+    "మీ మాట అర్థం చేసుకోవడానికి ఈ ఫోన్ బ్రౌజర్ దాన్ని గూగుల్ స్పీచ్ సేవకు పంపుతుంది (ఫింగర్‌టిప్ ఉంచదు). వాయిస్ వాడాలా?"),
+  onlineYes: p("Yes, use voice", "అవును, వాయిస్ వాడండి"), onlineNo: p("No, I'll type", "వద్దు, టైప్ చేస్తాను"),
+  noVoice: p("This phone has no speaking voice for this language, so questions are shown as text. To hear Telugu: phone Settings → Text-to-speech → Google → install Telugu.",
+    "ఈ ఫోన్‌లో ఈ భాషకు మాట్లాడే వాయిస్ లేదు, అందుకే ప్రశ్నలు అక్షరాలుగా చూపిస్తాము. తెలుగు వినాలంటే: ఫోన్ సెట్టింగ్స్ → టెక్స్ట్-టు-స్పీచ్ → గూగుల్ → తెలుగు ఇన్‌స్టాల్ చేయండి."),
   languageLabel: p("Voice language", "వాయిస్ భాష"),
 };

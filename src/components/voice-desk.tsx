@@ -22,6 +22,21 @@ function recognizer(): (new () => Recognition) | null {
   return w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null;
 }
 
+// Browser speech on Android may send the voice to Google to turn it into words (not on-device), so listening starts
+// only after the person chooses it once; typing and tap choices always work. Choice kept on this phone.
+const ONLINE_KEY = "rxf-voice-online";
+type Online = "ask" | "yes" | "no";
+function readOnline(): Online { try { const v = localStorage.getItem(ONLINE_KEY); return v === "yes" || v === "no" ? v : "ask"; } catch { return "ask"; } }
+function saveOnline(v: Online) { try { localStorage.setItem(ONLINE_KEY, v); } catch { /* private mode */ } }
+/** Does this phone have a speaking voice for the language? (Telugu is often missing.) */
+function hasVoice(lang: string): boolean | null {
+  if (typeof window === "undefined" || !window.speechSynthesis?.getVoices) return null;
+  const all = window.speechSynthesis.getVoices();
+  if (!all.length) return null; // not loaded yet: unknown
+  const code = lang.slice(0, 2).toLowerCase();
+  return all.some((v) => v.lang.toLowerCase().replace("_", "-").startsWith(code));
+}
+
 const big = "min-h-14 rounded-xl px-4 text-lg font-bold disabled:opacity-50";
 
 export function VoiceDesk({ roles, mine }: { roles: Role[]; mine: MyShop[] }) {
@@ -41,13 +56,15 @@ export function VoiceDesk({ roles, mine }: { roles: Role[]; mine: MyShop[] }) {
   const [tick, setTick] = useState(false);
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState<{ say: string; share?: string; open?: string } | null>(null);
+  const [online, setOnline] = useState<Online>("ask");
+  const [voiceOk, setVoiceOk] = useState<boolean | null>(null);
   const rec = useRef<Recognition | null>(null);
   const epoch = useRef(0);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const l = lang === "te" ? "te" : "en";
   // Speech callbacks run after later renders: they read the current state from here, never from an old closure.
-  const live = useRef({ j, step, draft, shops, voice, speakOn });
-  live.current = { j, step, draft, shops, voice, speakOn };
+  const live = useRef({ j, step, draft, shops, voice, speakOn, online, voiceOk });
+  live.current = { j, step, draft, shops, voice, speakOn, online, voiceOk };
 
   function stopListening() {
     epoch.current++;
@@ -58,6 +75,14 @@ export function VoiceDesk({ roles, mine }: { roles: Role[]; mine: MyShop[] }) {
   }
   function stopAll() { stopListening(); if (typeof window !== "undefined") window.speechSynthesis?.cancel(); }
   useEffect(() => { setVoice(lang === "te" ? "te-IN" : "en-IN"); }, [lang]);
+  useEffect(() => { setOnline(readOnline()); }, []);
+  useEffect(() => {
+    const check = () => setVoiceOk(hasVoice(voice));
+    check();
+    const synth = typeof window !== "undefined" ? window.speechSynthesis : undefined;
+    synth?.addEventListener?.("voiceschanged", check);
+    return () => synth?.removeEventListener?.("voiceschanged", check);
+  }, [voice]);
   useEffect(() => {
     const hide = () => { if (document.hidden) stopAll(); };
     document.addEventListener("visibilitychange", hide);
@@ -68,18 +93,23 @@ export function VoiceDesk({ roles, mine }: { roles: Role[]; mine: MyShop[] }) {
   function say(text: string, thenListen: boolean) {
     setNote(text);
     const synth = typeof window !== "undefined" ? window.speechSynthesis : undefined;
-    const { speakOn: on, voice: v } = live.current;
-    if (!on || !synth || !text) { if (thenListen && on) listen(); return; }
+    const { speakOn: on, voice: v, voiceOk: ok, online: may } = live.current;
+    const autoListen = thenListen && may === "yes";
+    // No speaking voice for this language on this phone: show the words only (an English voice would garble Telugu).
+    if (!on || !synth || !text || ok === false) { if (autoListen) listen(); return; }
     synth.cancel();
     const s = new SpeechSynthesisUtterance(text);
     s.lang = v;
     const mine = epoch.current;
-    s.onend = () => { if (thenListen && mine === epoch.current) listen(); };
+    s.onend = () => { if (autoListen && mine === epoch.current) listen(); };
     synth.speak(s);
   }
 
+  function allowOnline(v: Online) { setOnline(v); live.current.online = v; saveOnline(v); if (v === "yes") listen(); }
+
   function listen() {
     stopListening();
+    if (live.current.online !== "yes") { if (live.current.online === "ask") setOnline("ask"); return; }
     const Ctor = recognizer();
     if (!Ctor) { setNote(t(u.noMic)); return; }
     const mine = epoch.current;
@@ -187,6 +217,16 @@ export function VoiceDesk({ roles, mine }: { roles: Role[]; mine: MyShop[] }) {
         </label>
       </div>
 
+      {online === "ask" && recognizer() && (
+        <section className="space-y-2 rounded-xl border-2 border-primary/40 bg-secondary p-3">
+          <p className="font-semibold">{t(u.onlineAsk)}</p>
+          <div className="grid grid-cols-2 gap-2">
+            <button type="button" onClick={() => allowOnline("yes")} className={`${big} bg-primary text-base text-primary-foreground`}>{t(u.onlineYes)}</button>
+            <button type="button" onClick={() => allowOnline("no")} className={`${big} border-2 text-base`}>{t(u.onlineNo)}</button>
+          </div>
+        </section>
+      )}
+      {speakOn && voiceOk === false && <p role="status" className="rounded-lg bg-secondary p-3 text-sm">{t(u.noVoice)}</p>}
       {!j ? (
         <section className="space-y-3">
           <h2 className="text-xl font-bold">{t(u.pick)}</h2>
@@ -229,7 +269,7 @@ export function VoiceDesk({ roles, mine }: { roles: Role[]; mine: MyShop[] }) {
             <>
               <p className="text-2xl font-bold">{t(cur.ask)}</p>
               {cur.hint && <p className="text-sm text-muted-foreground">{t(cur.hint)}</p>}
-              <button type="button" onClick={listening ? stopListening : listen} className={`${big} flex w-full items-center justify-center gap-2 ${listening ? "bg-destructive text-white" : "bg-primary text-primary-foreground"}`}>
+              <button type="button" onClick={listening ? stopListening : online === "yes" ? listen : () => setOnline("ask")} className={`${big} flex w-full items-center justify-center gap-2 ${listening ? "bg-destructive text-white" : "bg-primary text-primary-foreground"}`}>
                 {listening ? <Square aria-hidden /> : <Mic aria-hidden />}{t(listening ? u.stop : u.speak)}
               </button>
               {listening && <p role="status" className="font-semibold">{t(u.listening)}</p>}
