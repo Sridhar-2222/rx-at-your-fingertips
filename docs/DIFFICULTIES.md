@@ -61,7 +61,7 @@ Then Authentication → Emails → Templates: "Magic Link" and "Confirm signup" 
 
 
 ## Voice AI — 18 Nov 2026
-- Paid, Telugu-first provider not yet field-validated. Sarvam's docs currently list Saaras v4 Telugu/English support and codemix, Bulbul v4 Flash Telugu TTS, plus Sarvam-105B Conversations/tool calling. Rates are time-sensitive and must be rechecked before activation.
+- Paid voice providers are deferred by owner direction (19 Nov 2026). First choice is the Android on-device recognizer and Android system TTS, but free/offline Telugu availability must be checked on each device; it is not assumed.
 - Android's generic SpeechRecognizer can use remote services; on-device recognition is optional and runtime availability-dependent. Do not describe voice as private/offline unless the selected on-device service is confirmed on that device.
 - No Sarvam API key/account, server-side adapter, configured retention, consent text, or phone accuracy run has been confirmed. Never put a key in Git or browser code. Do not send patient/health audio until retention/disclosure is verified and the user explicitly opts into cloud processing.
 - The app currently has spoken confirmations and Ask for help; neither is a complete voice-driven transaction. No claim of end-to-end voice functionality until an existing save/send route succeeds and the saved result is reloaded on a real phone.
@@ -74,3 +74,7 @@ Then Authentication → Emails → Templates: "Magic Link" and "Confirm signup" 
 - Staff task assignment requires authorized staff roles; do not infer productivity or record ambient audio.
 - Monitoring/reminders require actual scheduler/notification support and user-selected scope/frequency/quiet hours; local reminder state is not proof of delivery.
 - No feature code, database, paid usage or phone checks were performed in this planning update.
+
+- The platform recognizer can stream audio remotely; EXTRA_PREFER_OFFLINE may have no effect. Use createOnDeviceSpeechRecognizer only when available and verify te-IN support; otherwise type or clearly disclose a remote phone recognition option. Speech model downloads may consume mobile data.
+- Native TTS locale support is device-dependent. Check te-IN availability and fall back to readable text; do not claim Telugu spoken support from locale labels alone.
+- General free AI interpretation is separate from free speech recognition. Existing Gemma routes have restricted inputs; do not repurpose them for patient or business private data without a reviewed route and policy.
