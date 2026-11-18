@@ -200,6 +200,38 @@ The Chemist experience should feel like a quiet, reliable shop assistant who can
 - Voice reminder and monitoring are separate choices with frequency, quiet hours, source scope, device, and pause/stop controls. A one-time prompt may enable the specific recurring task the user confirms, not permission for unrelated future messages or writes.
 - Let a chemist begin with one photo or one day's records and see the result before asking for more. Respect "not now" without blocking the app. After repeated dismissal, reduce prompts. Provide data export/delete paths already supported; do not claim a control works until tested.
 
+### Daily Chemist management and motivation coach
+This is part of the morning workday assistant, not a separate course or business dashboard. It should help a shop owner or staff member learn one practical skill, apply it to a real task, and see whether the action helped. Adapt later to Distributor operations, Hospital department leadership, and Doctor clinic administration.
+
+**Optional setup:** ask the chemist which outcomes matter most: fewer stock-outs, less expiry loss, better customer follow-up, clearer daily accounts, stronger staff coordination, or growing local awareness. Ask preferred language (Telugu/English), voice/text, quiet hours, prompt frequency, and whether to include business data. They may skip; the app still opens. A chosen goal is a preference, not permission to access every record.
+
+**Morning pattern (keep to about five minutes and no more than one coach action):**
+1. Read the top urgent items from complete, current, role-authorized records.
+2. Give one short, bilingual micro-lesson tied to the shop's selected goal or today's work.
+3. Offer one small practice action the chemist can finish now; show its expected benefit and the evidence needed.
+4. Ask whether to open, remind later, or skip. Never shame or keep prompting after skip.
+
+**Five practical skill tracks:**
+- People and motivation: a two-minute shift huddle; agree who handles counter, orders and callbacks; provide a clear handover; recognize a completed task. Let the owner assign the task; do not score staff from mic use, sales attribution or hidden monitoring.
+- Customer communication: listen, confirm the requested medicine, explain availability honestly, provide a realistic update time, and close the loop. Draft a customer update only for a permitted, opted-in contact; show the exact wording and recipient. Never market medicines to patients or expose diagnoses/prescriptions.
+- Accounting basics: distinguish sales from cash received, expenses, supplier dues and outstanding customer balances. Read exact totals only from complete saved records for a named period. Teach a simple daily check and link to the source bills; never label turnover as profit or infer a cash mismatch from missing entries.
+- Inventory management: review recorded stock-outs and repeated shortages, batch expiry, slow movement and supplier lead time. Teach the idea of a reorder point or small shelf check, show the data used and its freshness, then offer a draft list. Do not change stock or place an order until the chemist checks and confirms.
+- Ethical local marketing and administration: keep shop hours/contact/service information accurate, improve discoverability, prepare a truthful health-service notice or seasonal shop reminder, and keep opening/closing, bill filing, staff permission and delivery-confirmation tasks tidy. Content is a draft; no campaign or message is sent without approval. Legal/compliance prompts must link to a reviewed current source, otherwise say they are not available.
+
+**Busy vs. quiet day:** when the counter is busy, the assistant stays brief and keeps the current transaction in front; it offers to defer coaching. On quiet days it can offer a three-minute skill practice: reconcile one sample day's entries, review a few known expiry batches, rehearse a clear customer update, or plan tomorrow's huddle. It should not imply the business is failing or promise to generate customers.
+
+**Through-day nudges:** nudge only when a saved event creates a clear next step (for example, a distributor confirmed an order, a promised delivery is overdue, a consented customer update is due, or a staff handover remains incomplete). Respect chosen quiet hours and a daily cap. Every suggestion states its source and updated time. If data is sparse/stale, offer one optional input with a concrete reason: “A photo of today's shortage notes can help prepare tomorrow's follow-ups. Add now / later / skip.” Accept voice, photo, file, manual entry or skip. Begin with one day/photo; show useful output before asking for a larger dataset.
+
+**Weekly learning loop:** if there is sufficient complete data, show one private, non-judgmental trend against the chemist's own prior period (such as recorded stock-outs or unreviewed invoices), note coverage and missing days, and offer a skill to improve it. Do not compare independent shops or staff. If there is not enough data, state what is missing and provide a no-data exercise instead.
+
+**Example morning dialogue:**
+App: “Good morning. Two customer updates and one distributor reply are waiting. Your records show four near-expiry batches, last checked Monday. Today’s two-minute tip: confirm who will check each batch and mark the result. Shall I open the first customer update, start the expiry review, or keep today’s list?”
+Chemist: “Expiry review after lunch.”
+App: “I can remind you at 2 PM. Keep this reminder?”
+Only after confirmation does the app save the reminder. It does not silently message customers, assign staff or update stock.
+
+**Success measure:** the chemist says the brief saved time or helped complete a useful task; the action opens the real route, uses a trustworthy source, and the result can be retrieved after reload. Track only aggregate usage needed for product improvement and never retain ambient audio.
+
 ### Weekly acceptance clips to add/refresh
 Chemist: morning brief; customer availability draft; staff handover; exact account summary; shortage response; expiry review; seasonal requisition draft; quiet-day checklist; end-of-day handover; voice reminder consent; add-data-in-context prompt. Each micro-feature must name the real app route, exact phone steps, expected saved result, reload/read-after-write check, Telugu/English check, camera/files/back check, evidence note, blocker, owner and next action. Use only the existing six acceptance statuses. Anything without a real route/handler must be marked Not built in its details.
 
