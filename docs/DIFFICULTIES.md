@@ -78,3 +78,11 @@ Then Authentication → Emails → Templates: "Magic Link" and "Confirm signup" 
 - The platform recognizer can stream audio remotely; EXTRA_PREFER_OFFLINE may have no effect. Use createOnDeviceSpeechRecognizer only when available and verify te-IN support; otherwise type or clearly disclose a remote phone recognition option. Speech model downloads may consume mobile data.
 - Native TTS locale support is device-dependent. Check te-IN availability and fall back to readable text; do not claim Telugu spoken support from locale labels alone.
 - General free AI interpretation is separate from free speech recognition. Existing Gemma routes have restricted inputs; do not repurpose them for patient or business private data without a reviewed route and policy.
+
+
+## Daily Chemist coaching — 19 Nov 2026
+- Management, motivation, accounting, inventory, customer communication, ethical marketing and administration coaching is designed as one short, optional morning lesson plus one actionable practice, not a new course or dashboard.
+- Financial and inventory tips depend on complete, fresh records. Missing or partial data must be disclosed; no profit, cash mismatch, expiry count or seasonal demand is inferred from incomplete data.
+- Customer-facing marketing and follow-up require approved content, an authorized recipient and consent; no medicine promotion or health-data disclosure.
+- Staff coaching uses explicit tasks/roles only. No ambient audio or performance scoring.
+- Coaching remains unbuilt in the running app; this is a handover plan update only.
