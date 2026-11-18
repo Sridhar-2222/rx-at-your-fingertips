@@ -12,6 +12,7 @@ import { useMyShops, ShopPicker } from "@/hooks/use-my-shops";
 import { useSession } from "@/hooks/use-session";
 import { usePlatformOwner } from "@/hooks/use-platform-owner";
 import { useLang } from "@/lib/i18n";
+import { speakConfirm } from "@/lib/voice-confirm";
 import { supabase } from "@/integrations/supabase/client";
 import { compressImage, PHOTO } from "@/lib/image-compress";
 import { uploadExtension } from "@/lib/document-upload";
@@ -50,7 +51,7 @@ function PhotoPilotPage() {
 type Item = { id: string; thumb: string | null; state: PilotState; mark?: AiMark | undefined };
 
 function Pilot({ biz, user }: { biz: string; user: string }) {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const { isOwner } = usePlatformOwner();
   const sessionKey = `${PILOT_SESSION_KEY}:${user}:${biz}`;
   const localKey = (id: string) => `${captureKey(biz, "product-pilot", user)}:${id}`;
@@ -148,6 +149,18 @@ function Pilot({ biz, user }: { biz: string; user: string }) {
   const c = countStates(items.map((x) => x.state));
   const redo = items.filter((x) => x.state === "redo");
   const readers = readerCounts(items.map((x) => x.mark));
+  // Voice Confirm: speak once when a batch finishes uploading, and when photos need retaking.
+  const pending = c.saving;
+  const lastPending = useRef(0);
+  const lastRedo = useRef(0);
+  useEffect(() => {
+    if (lastPending.current > 0 && pending === 0 && items.length > 0) speakConfirm("photos_uploaded", { count: items.length - redo.length }, lang);
+    lastPending.current = pending;
+  }, [pending, items.length, redo.length, lang]);
+  useEffect(() => {
+    if (redo.length > lastRedo.current) speakConfirm("photos_retake", { count: redo.length }, lang);
+    lastRedo.current = redo.length;
+  }, [redo.length, lang]);
 
   return (
     <div className="space-y-5">

@@ -6,6 +6,7 @@ import { Loading, LoadFailed } from "@/components/net-status";
 import { BackHome, NotMember } from "@/components/task-nav";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/lib/i18n";
+import { speakConfirm } from "@/lib/voice-confirm";
 import { mUi } from "@/lib/modules";
 import { classifyStockFreshness, formatStockTimestamp, visibleReportedQuantity, type StockFreshness } from "@/lib/stock-freshness";
 import { ShopPicker, useMyShops } from "@/hooks/use-my-shops";
@@ -59,7 +60,7 @@ function ShortagesPage() {
 }
 
 function Shortages({ biz }: { biz: string }) {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const qc = useQueryClient();
   const [name, setName] = useState(""); const [qty, setQty] = useState("1"); const [note, setNote] = useState("");
   const [err, setErr] = useState<string | null>(null); const [msg, setMsg] = useState<string | null>(null);
@@ -112,8 +113,13 @@ function Shortages({ biz }: { biz: string }) {
       if (error) throw error;
       await setStatus.mutateAsync({ ids: openItems.slice(0, 100).map((i) => i.id), status: "ordered" });
     },
-    onSuccess: () => { setMsg(t(mUi.orderSent)); setRequestId(crypto.randomUUID()); qc.invalidateQueries({ queryKey: ["orders"] }); },
-    onError: () => setErr(t(mUi.saveFailed)),
+    onSuccess: () => {
+      setMsg(t(mUi.orderSent));
+      const d = dist || links.data?.[0]?.partner_id;
+      speakConfirm("order_sent", { count: Math.min(openItems.length, 100), name: links.data?.find((l) => l.partner_id === d)?.partner_name }, lang);
+      setRequestId(crypto.randomUUID()); qc.invalidateQueries({ queryKey: ["orders"] });
+    },
+    onError: () => { setErr(t(mUi.saveFailed)); speakConfirm("order_failed", {}, lang); },
   });
   const submit = (e: FormEvent) => { e.preventDefault(); add.mutate(); };
   const label = (s: string) => t(s === "open" ? mUi.open : s === "ordered" ? mUi.ordered : mUi.done);
