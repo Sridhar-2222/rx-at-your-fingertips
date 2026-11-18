@@ -58,3 +58,10 @@ Owner steps (no keys in chat): Supabase → Authentication → Emails → SMTP S
 port 587, user = Brevo SMTP login, password = Brevo SMTP key, sender noreply@rxfinger.com (domain must show Authenticated in Brevo).
 Then Authentication → Emails → Templates: "Magic Link" and "Confirm signup" must contain {{ .Token }}. Then Rate limits → raise
 "emails per hour" (e.g. 30). Test: send a code to sridharrenukunta91+chem@gmail.com from /auth.
+
+
+## Voice AI — 18 Nov 2026
+- Paid, Telugu-first provider not yet field-validated. Sarvam's docs currently list Saaras v4 Telugu/English support and codemix, Bulbul v4 Flash Telugu TTS, plus Sarvam-105B Conversations/tool calling. Rates are time-sensitive and must be rechecked before activation.
+- Android's generic SpeechRecognizer can use remote services; on-device recognition is optional and runtime availability-dependent. Do not describe voice as private/offline unless the selected on-device service is confirmed on that device.
+- No Sarvam API key/account, server-side adapter, configured retention, consent text, or phone accuracy run has been confirmed. Never put a key in Git or browser code. Do not send patient/health audio until retention/disclosure is verified and the user explicitly opts into cloud processing.
+- The app currently has spoken confirmations and Ask for help; neither is a complete voice-driven transaction. No claim of end-to-end voice functionality until an existing save/send route succeeds and the saved result is reloaded on a real phone.
