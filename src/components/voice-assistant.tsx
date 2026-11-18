@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useLocation } from "@tanstack/react-router";
+import { Link, useLocation } from "@tanstack/react-router";
 import { Mic, Square, X, Languages } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useLang } from "@/lib/i18n";
@@ -132,6 +132,7 @@ export function VoiceAssistant() {
       {parties.length > 0 && asked && <div className="grid grid-cols-2 gap-2">{parties.map(p => <Button key={p.id} variant="outline" className={tap} onClick={() => void ask(asked, p.id)}>{p.name}</Button>)}</div>}
       {choices.length > 0 && <div className="grid grid-cols-2 gap-2">{choices.map(c => <Button key={c.id} variant="outline" className={tap} onClick={() => { setChoices([]); setPending(c); }}>{c.label}</Button>)}</div>}
       {pending && <div className="mt-3 space-y-2"><p className="font-semibold">{pending.label}</p><div className="flex gap-2"><Button className={`${tap} flex-1`} onClick={confirm}>{t(u.confirm)}</Button><Button className={`${tap} flex-1`} variant="outline" onClick={() => setPending(null)}>{t(u.cancel)}</Button></div></div>}
+      {session && location.pathname !== "/talk" && <Link to="/talk" onClick={() => { stop(); setOpen(false); }} className="mt-3 flex min-h-14 items-center justify-center rounded-md border-2 border-primary px-3 text-center font-bold text-primary">{t(u.talk)}</Link>}
       <p className="mt-3 text-xs text-muted-foreground">{t(u.privacy)}</p>
     </section>}
     <Button className="ml-auto flex h-14 w-14 rounded-full" aria-label={t(u.title)} title={t(u.title)}
