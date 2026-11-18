@@ -65,3 +65,12 @@ Then Authentication → Emails → Templates: "Magic Link" and "Confirm signup" 
 - Android's generic SpeechRecognizer can use remote services; on-device recognition is optional and runtime availability-dependent. Do not describe voice as private/offline unless the selected on-device service is confirmed on that device.
 - No Sarvam API key/account, server-side adapter, configured retention, consent text, or phone accuracy run has been confirmed. Never put a key in Git or browser code. Do not send patient/health audio until retention/disclosure is verified and the user explicitly opts into cloud processing.
 - The app currently has spoken confirmations and Ask for help; neither is a complete voice-driven transaction. No claim of end-to-end voice functionality until an existing save/send route succeeds and the saved result is reloaded on a real phone.
+
+
+## Chemist proactive voice day — 19 Nov 2026
+- The morning queue depends on source data freshness and completeness; no estimates from absent records, no totals from partial reads, and no repeated prompts after dismissal.
+- Seasonal requisition suggestions are unbuilt and must be explicitly marked as such until tested with sufficient shop-specific history and supplier lead-time data. Weather or illness trends are not connected.
+- Patient outreach requires existing authorization/consent, approved recipient/channel, and a visible draft confirmation; no automatic marketing or patient-data disclosure.
+- Staff task assignment requires authorized staff roles; do not infer productivity or record ambient audio.
+- Monitoring/reminders require actual scheduler/notification support and user-selected scope/frequency/quiet hours; local reminder state is not proof of delivery.
+- No feature code, database, paid usage or phone checks were performed in this planning update.
