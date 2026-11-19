@@ -68,7 +68,7 @@ export const TOPICS: readonly Topic[] = [
   { id: "tomorrow", icon: "🌙", title: p("Prepare for tomorrow", "రేపటికి సిద్ధం"),
     first: p("What is happening tomorrow?", "రేపు ఏముంది?"),
     options: [
-      { id: "doctor_visit", label: p("Doctor visit", "డాక్టర్ దగ్గరికి"), answer: p("Keep ready: your prescription, medicine strips, test reports, your sugar or BP notes, and your questions. Go a little early.", "సిద్ధం చేసుకోండి: ప్రిస్క్రిప్షన్, మందుల స్ట్రిప్‌లు, పరీక్ష రిపోర్టులు, షుగర్ లేదా బీపీ నోట్స్, మీ ప్రశ్నలు. కొంచెం ముందే వెళ్ళండి.") },
+      { id: "doctor_visit", label: p("Doctor visit", "డాక్టర్ దగ్గరికి"), answer: p("Keep ready: your prescription, medicine strips, test reports, your sugar or BP notes, and your questions. Go a little early.", "సిద్ధం చేసుకోండి: ప్రిస్క్రిప్షన్, మందుల స్ట్రిప్‌లు, పరీక్ష రిపోర్టులు, షుగర్ లేదా బీపీ నోట్స్, మీ ప్రశ్నలు. కొంచెం ముందే వెళ్ళండి."), link: { to: "/appointments", label: p("My appointments", "నా అపాయింట్‌మెంట్లు") } },
       { id: "refill", label: p("Medicines running out", "మందులు అయిపోతున్నాయి"), answer: p("Order today so they are ready tomorrow. Take the old strip or prescription to the shop.", "రేపటికి సిద్ధంగా ఉండేలా ఈ రోజే ఆర్డర్ చేయండి. పాత స్ట్రిప్ లేదా ప్రిస్క్రిప్షన్ షాపుకు తీసుకెళ్ళండి."), link: { to: "/talk", label: p("Order by voice", "మాటతో ఆర్డర్") } },
       { id: "normal", label: p("A normal day", "మామూలు రోజు"), answer: p("Plan your meals and medicine times, keep water nearby, and try a short walk if your doctor allows. Sleep well tonight.", "భోజనం, మందుల సమయాలు ముందే ప్లాన్ చేసుకోండి, నీళ్ళు దగ్గర పెట్టుకోండి, డాక్టర్ అనుమతిస్తే కొంచెం నడవండి. ఈ రాత్రి బాగా నిద్రపోండి.") },
     ] },
