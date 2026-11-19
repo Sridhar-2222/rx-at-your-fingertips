@@ -1,4 +1,5 @@
 import { RoleFeatureTools } from '@/components/role-feature-tools';
+import { ChemistMorningCoach } from "@/components/chemist-morning-coach";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ArrowLeft, Lock } from "lucide-react";
 import { SiteShell } from "@/components/site-shell";
@@ -8,6 +9,7 @@ import { useLang } from "@/lib/i18n";
 import { safeNext } from "@/lib/auth-content";
 
 export const Route = createFileRoute("/demo/$role")({
+  validateSearch: (search: Record<string, unknown>) => ({ coach: search.coach === true || search.coach === "true" }),
   beforeLoad: ({ params }) => {
     if (!isRoleId(params.role)) throw notFound();
   },
@@ -26,9 +28,22 @@ export const Route = createFileRoute("/demo/$role")({
 
 function DemoRole() {
   const { role } = Route.useParams();
+  const { coach } = Route.useSearch();
   const { t } = useLang();
   if (!isRoleId(role)) return null;
   const d = demoFor(role);
+  if (coach && role === "chemist") {
+    return (
+      <SiteShell>
+        <main className="mx-auto max-w-2xl space-y-4 px-4 py-6">
+          <Link to="/demo/$role" params={{ role: "chemist" }} className="inline-flex min-h-11 items-center gap-1 font-semibold text-primary">
+            <ArrowLeft className="h-4 w-4" aria-hidden /> {t(demoUi.back)}
+          </Link>
+          <ChemistMorningCoach />
+        </main>
+      </SiteShell>
+    );
+  }
   return (
     <SiteShell>
       <div className="mx-auto max-w-3xl px-4 py-6">
@@ -41,6 +56,16 @@ function DemoRole() {
         <h1 className="mt-4 text-2xl font-bold text-primary">{t(roles[role].name)}</h1>
 
         <RoleFeatureTools role={role} />
+        {role === "chemist" && (
+          <Link
+            to="/demo/$role"
+            params={{ role: "chemist" }}
+            search={{ coach: true }}
+            className="flex min-h-14 items-center justify-center rounded-xl bg-primary px-4 text-center text-lg font-bold text-primary-foreground"
+          >
+            {t({ en: "Open morning coach — no sign-in", te: "ఉదయపు కోచ్ తెరవండి — సైన్ ఇన్ అవసరం లేదు" })}
+          </Link>
+        )}
 
         <ul className="mt-4 grid grid-cols-3 gap-2">
           {d.stats.map((s) => (
