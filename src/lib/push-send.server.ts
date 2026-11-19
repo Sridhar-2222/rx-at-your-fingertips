@@ -12,6 +12,19 @@ async function same(a: string, b: string) {
   const [x, y] = await Promise.all([d(a), d(b)]); let m = 0; for (let i = 0; i < x.length; i++) m |= x[i]! ^ y[i]!; return m === 0;
 }
 
+/** Which settings are missing or look wrong (names only). */
+export function setupProblems(x: { secret?: string | undefined; pub: string | null; rawPub?: string | undefined; priv?: string | undefined; url: string; service?: string | undefined }): string[] {
+  const out: string[] = [];
+  if (!x.secret) out.push("PUSH_CRON_SECRET");
+  if (!x.rawPub) out.push("VAPID_PUBLIC_KEY");
+  else if (!x.pub) out.push("VAPID_PUBLIC_KEY (looks wrong: should be the long ~87-character value)");
+  if (!x.priv) out.push("VAPID_PRIVATE_KEY");
+  else if (!/^[A-Za-z0-9_-]{40,50}$/.test(x.priv)) out.push("VAPID_PRIVATE_KEY (looks wrong: should be the short ~43-character value)");
+  if (!x.url) out.push("SUPABASE_URL");
+  if (!x.service) out.push("SUPABASE_SERVICE_ROLE_KEY");
+  return out;
+}
+
 export function pushPublicKey(): string | null {
   const k = process.env["VAPID_PUBLIC_KEY"];
   return k && /^[A-Za-z0-9_-]{80,100}$/.test(k) ? k : null;
@@ -20,9 +33,16 @@ export function pushPublicKey(): string | null {
 export async function sendDueReminders(request: Request): Promise<Response> {
   const env = process.env;
   const secret = env["PUSH_CRON_SECRET"], pub = pushPublicKey(), priv = env["VAPID_PRIVATE_KEY"], subject = env["VAPID_SUBJECT"] || "mailto:support@rxfinger.com";
-  if (!secret || !pub || !priv || !env["SUPABASE_URL"] || !env["SUPABASE_SERVICE_ROLE_KEY"]) return no(503, "not_configured");
-  if (!(await same(secret, request.headers.get("authorization")?.replace(/^Bearer /, "") ?? ""))) return no(401, "unauthorized");
-  const db = createClient(env["SUPABASE_URL"]!, env["SUPABASE_SERVICE_ROLE_KEY"]!, { auth: { persistSession: false, autoRefreshToken: false } });
+  // The project's public Supabase address is not a secret; use the app's own when SUPABASE_URL is not set.
+  const url = env["SUPABASE_URL"] || (import.meta.env["VITE_SUPABASE_URL"] as string | undefined) || "";
+  const missing = setupProblems({ secret, pub, rawPub: env["VAPID_PUBLIC_KEY"], priv, url, service: env["SUPABASE_SERVICE_ROLE_KEY"] });
+  if (missing.length) {
+    // Names only (never values) — and only to the scheduler holding the right secret, or when the secret itself is missing.
+    const ok = !!secret && (await same(secret, request.headers.get("authorization")?.replace(/^Bearer /, "") ?? ""));
+    return Response.json({ error: "not_configured", ...(ok || !secret ? { missing } : {}) }, { status: 503, headers: { "cache-control": "no-store" } });
+  }
+  if (!(await same(secret!, request.headers.get("authorization")?.replace(/^Bearer /, "") ?? ""))) return no(401, "unauthorized");
+  const db = createClient(url, env["SUPABASE_SERVICE_ROLE_KEY"]!, { auth: { persistSession: false, autoRefreshToken: false } });
   const now = Date.now(), { day } = istNow(now);
 
   const { data: subs, error } = await db.from("push_subscriptions").select("id, user_id, endpoint, p256dh, auth, lang").order("user_id").limit(2000);
@@ -49,7 +69,7 @@ export async function sendDueReminders(request: Request): Promise<Response> {
     if (claim.error) continue;
     for (const s of (subs ?? []).filter((x) => x.user_id === u)) {
       try {
-        const status = await sendPush({ endpoint: s.endpoint, p256dh: s.p256dh, auth: s.auth }, message(due.slot, due.count, s.lang === "en" ? "en" : "te"), { publicKey: pub, privateKey: priv, subject });
+        const status = await sendPush({ endpoint: s.endpoint, p256dh: s.p256dh, auth: s.auth }, message(due.slot, due.count, s.lang === "en" ? "en" : "te"), { publicKey: pub!, privateKey: priv!, subject });
         if (status === 404 || status === 410) { gone++; await db.from("push_subscriptions").delete().eq("id", s.id); }
         else if (status >= 200 && status < 300) { sentCount++; await db.from("push_subscriptions").update({ last_ok_at: new Date().toISOString(), fail_count: 0 }).eq("id", s.id); }
         else { failed++; await db.from("push_subscriptions").update({ fail_count: 1 }).eq("id", s.id); }
