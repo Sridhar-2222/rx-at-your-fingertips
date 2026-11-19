@@ -38,6 +38,8 @@ import { Route as AuthenticatedBizRouteImport } from './routes/_authenticated/bi
 import { Route as AuthenticatedBulkReminderRouteImport } from './routes/_authenticated/bulk-reminder'
 import { Route as AuthenticatedBusinessAnalyticsRouteImport } from './routes/_authenticated/business-analytics'
 import { Route as AuthenticatedBusinessAppRouteImport } from './routes/_authenticated/business-app'
+import { Route as AuthenticatedCaregiverRouteImport } from './routes/_authenticated/caregiver'
+import { Route as AuthenticatedCaregiversRouteImport } from './routes/_authenticated/caregivers'
 import { Route as AuthenticatedCommandsRouteImport } from './routes/_authenticated/commands'
 import { Route as AuthenticatedCompanionRouteImport } from './routes/_authenticated/companion'
 import { Route as AuthenticatedCustomerAppRouteImport } from './routes/_authenticated/customer-app'
@@ -119,6 +121,7 @@ import { Route as AuthenticatedVaultDocumentsRouteImport } from './routes/_authe
 import { Route as AuthenticatedVaultHomeRouteImport } from './routes/_authenticated/vault_.home'
 import { Route as AuthenticatedVaultSaveRouteImport } from './routes/_authenticated/vault_.save'
 import { Route as AuthenticatedVaultSavedRouteImport } from './routes/_authenticated/vault_.saved'
+import { Route as AuthenticatedCaregiverJoinCodeRouteImport } from './routes/_authenticated/caregiver_.join.$code'
 import { Route as AuthenticatedCustomerAppJoinCodeRouteImport } from './routes/_authenticated/customer-app_.join.$code'
 import { Route as AuthenticatedFeatureRoleIdRouteImport } from './routes/_authenticated/feature.$role.$id'
 
@@ -271,6 +274,16 @@ const AuthenticatedBusinessAppRoute =
     path: '/business-app',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedCaregiverRoute = AuthenticatedCaregiverRouteImport.update({
+  id: '/caregiver',
+  path: '/caregiver',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedCaregiversRoute = AuthenticatedCaregiversRouteImport.update({
+  id: '/caregivers',
+  path: '/caregivers',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedCommandsRoute = AuthenticatedCommandsRouteImport.update({
   id: '/commands',
   path: '/commands',
@@ -699,6 +712,12 @@ const AuthenticatedVaultSavedRoute = AuthenticatedVaultSavedRouteImport.update({
   path: '/vault/saved',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedCaregiverJoinCodeRoute =
+  AuthenticatedCaregiverJoinCodeRouteImport.update({
+    id: '/caregiver_/join/$code',
+    path: '/caregiver/join/$code',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedCustomerAppJoinCodeRoute =
   AuthenticatedCustomerAppJoinCodeRouteImport.update({
     id: '/customer-app_/join/$code',
@@ -741,6 +760,8 @@ export interface FileRoutesByFullPath {
   '/bulk-reminder': typeof AuthenticatedBulkReminderRoute
   '/business-analytics': typeof AuthenticatedBusinessAnalyticsRoute
   '/business-app': typeof AuthenticatedBusinessAppRoute
+  '/caregiver': typeof AuthenticatedCaregiverRoute
+  '/caregivers': typeof AuthenticatedCaregiversRoute
   '/commands': typeof AuthenticatedCommandsRoute
   '/companion': typeof AuthenticatedCompanionRoute
   '/customer-app': typeof AuthenticatedCustomerAppRoute
@@ -822,6 +843,7 @@ export interface FileRoutesByFullPath {
   '/vault/save': typeof AuthenticatedVaultSaveRoute
   '/vault/saved': typeof AuthenticatedVaultSavedRoute
   '/owner/': typeof AuthenticatedOwnerIndexRoute
+  '/caregiver/join/$code': typeof AuthenticatedCaregiverJoinCodeRoute
   '/customer-app/join/$code': typeof AuthenticatedCustomerAppJoinCodeRoute
   '/feature/$role/$id': typeof AuthenticatedFeatureRoleIdRoute
 }
@@ -854,6 +876,8 @@ export interface FileRoutesByTo {
   '/bulk-reminder': typeof AuthenticatedBulkReminderRoute
   '/business-analytics': typeof AuthenticatedBusinessAnalyticsRoute
   '/business-app': typeof AuthenticatedBusinessAppRoute
+  '/caregiver': typeof AuthenticatedCaregiverRoute
+  '/caregivers': typeof AuthenticatedCaregiversRoute
   '/commands': typeof AuthenticatedCommandsRoute
   '/companion': typeof AuthenticatedCompanionRoute
   '/customer-app': typeof AuthenticatedCustomerAppRoute
@@ -935,6 +959,7 @@ export interface FileRoutesByTo {
   '/vault/save': typeof AuthenticatedVaultSaveRoute
   '/vault/saved': typeof AuthenticatedVaultSavedRoute
   '/owner': typeof AuthenticatedOwnerIndexRoute
+  '/caregiver/join/$code': typeof AuthenticatedCaregiverJoinCodeRoute
   '/customer-app/join/$code': typeof AuthenticatedCustomerAppJoinCodeRoute
   '/feature/$role/$id': typeof AuthenticatedFeatureRoleIdRoute
 }
@@ -969,6 +994,8 @@ export interface FileRoutesById {
   '/_authenticated/bulk-reminder': typeof AuthenticatedBulkReminderRoute
   '/_authenticated/business-analytics': typeof AuthenticatedBusinessAnalyticsRoute
   '/_authenticated/business-app': typeof AuthenticatedBusinessAppRoute
+  '/_authenticated/caregiver': typeof AuthenticatedCaregiverRoute
+  '/_authenticated/caregivers': typeof AuthenticatedCaregiversRoute
   '/_authenticated/commands': typeof AuthenticatedCommandsRoute
   '/_authenticated/companion': typeof AuthenticatedCompanionRoute
   '/_authenticated/customer-app': typeof AuthenticatedCustomerAppRoute
@@ -1050,6 +1077,7 @@ export interface FileRoutesById {
   '/_authenticated/vault_/save': typeof AuthenticatedVaultSaveRoute
   '/_authenticated/vault_/saved': typeof AuthenticatedVaultSavedRoute
   '/_authenticated/owner/': typeof AuthenticatedOwnerIndexRoute
+  '/_authenticated/caregiver_/join/$code': typeof AuthenticatedCaregiverJoinCodeRoute
   '/_authenticated/customer-app_/join/$code': typeof AuthenticatedCustomerAppJoinCodeRoute
   '/_authenticated/feature/$role/$id': typeof AuthenticatedFeatureRoleIdRoute
 }
@@ -1084,6 +1112,8 @@ export interface FileRouteTypes {
     | '/bulk-reminder'
     | '/business-analytics'
     | '/business-app'
+    | '/caregiver'
+    | '/caregivers'
     | '/commands'
     | '/companion'
     | '/customer-app'
@@ -1165,6 +1195,7 @@ export interface FileRouteTypes {
     | '/vault/save'
     | '/vault/saved'
     | '/owner/'
+    | '/caregiver/join/$code'
     | '/customer-app/join/$code'
     | '/feature/$role/$id'
   fileRoutesByTo: FileRoutesByTo
@@ -1197,6 +1228,8 @@ export interface FileRouteTypes {
     | '/bulk-reminder'
     | '/business-analytics'
     | '/business-app'
+    | '/caregiver'
+    | '/caregivers'
     | '/commands'
     | '/companion'
     | '/customer-app'
@@ -1278,6 +1311,7 @@ export interface FileRouteTypes {
     | '/vault/save'
     | '/vault/saved'
     | '/owner'
+    | '/caregiver/join/$code'
     | '/customer-app/join/$code'
     | '/feature/$role/$id'
   id:
@@ -1311,6 +1345,8 @@ export interface FileRouteTypes {
     | '/_authenticated/bulk-reminder'
     | '/_authenticated/business-analytics'
     | '/_authenticated/business-app'
+    | '/_authenticated/caregiver'
+    | '/_authenticated/caregivers'
     | '/_authenticated/commands'
     | '/_authenticated/companion'
     | '/_authenticated/customer-app'
@@ -1392,6 +1428,7 @@ export interface FileRouteTypes {
     | '/_authenticated/vault_/save'
     | '/_authenticated/vault_/saved'
     | '/_authenticated/owner/'
+    | '/_authenticated/caregiver_/join/$code'
     | '/_authenticated/customer-app_/join/$code'
     | '/_authenticated/feature/$role/$id'
   fileRoutesById: FileRoutesById
@@ -1644,6 +1681,20 @@ declare module '@tanstack/react-router' {
       path: '/business-app'
       fullPath: '/business-app'
       preLoaderRoute: typeof AuthenticatedBusinessAppRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/caregiver': {
+      id: '/_authenticated/caregiver'
+      path: '/caregiver'
+      fullPath: '/caregiver'
+      preLoaderRoute: typeof AuthenticatedCaregiverRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/caregivers': {
+      id: '/_authenticated/caregivers'
+      path: '/caregivers'
+      fullPath: '/caregivers'
+      preLoaderRoute: typeof AuthenticatedCaregiversRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/commands': {
@@ -2213,6 +2264,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedVaultSavedRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/caregiver_/join/$code': {
+      id: '/_authenticated/caregiver_/join/$code'
+      path: '/caregiver/join/$code'
+      fullPath: '/caregiver/join/$code'
+      preLoaderRoute: typeof AuthenticatedCaregiverJoinCodeRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/customer-app_/join/$code': {
       id: '/_authenticated/customer-app_/join/$code'
       path: '/customer-app/join/$code'
@@ -2239,6 +2297,8 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedBulkReminderRoute: typeof AuthenticatedBulkReminderRoute
   AuthenticatedBusinessAnalyticsRoute: typeof AuthenticatedBusinessAnalyticsRoute
   AuthenticatedBusinessAppRoute: typeof AuthenticatedBusinessAppRoute
+  AuthenticatedCaregiverRoute: typeof AuthenticatedCaregiverRoute
+  AuthenticatedCaregiversRoute: typeof AuthenticatedCaregiversRoute
   AuthenticatedCommandsRoute: typeof AuthenticatedCommandsRoute
   AuthenticatedCompanionRoute: typeof AuthenticatedCompanionRoute
   AuthenticatedCustomerAppRoute: typeof AuthenticatedCustomerAppRoute
@@ -2299,6 +2359,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedVaultSaveRoute: typeof AuthenticatedVaultSaveRoute
   AuthenticatedVaultSavedRoute: typeof AuthenticatedVaultSavedRoute
   AuthenticatedOwnerIndexRoute: typeof AuthenticatedOwnerIndexRoute
+  AuthenticatedCaregiverJoinCodeRoute: typeof AuthenticatedCaregiverJoinCodeRoute
   AuthenticatedCustomerAppJoinCodeRoute: typeof AuthenticatedCustomerAppJoinCodeRoute
   AuthenticatedFeatureRoleIdRoute: typeof AuthenticatedFeatureRoleIdRoute
 }
@@ -2312,6 +2373,8 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedBulkReminderRoute: AuthenticatedBulkReminderRoute,
   AuthenticatedBusinessAnalyticsRoute: AuthenticatedBusinessAnalyticsRoute,
   AuthenticatedBusinessAppRoute: AuthenticatedBusinessAppRoute,
+  AuthenticatedCaregiverRoute: AuthenticatedCaregiverRoute,
+  AuthenticatedCaregiversRoute: AuthenticatedCaregiversRoute,
   AuthenticatedCommandsRoute: AuthenticatedCommandsRoute,
   AuthenticatedCompanionRoute: AuthenticatedCompanionRoute,
   AuthenticatedCustomerAppRoute: AuthenticatedCustomerAppRoute,
@@ -2372,6 +2435,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedVaultSaveRoute: AuthenticatedVaultSaveRoute,
   AuthenticatedVaultSavedRoute: AuthenticatedVaultSavedRoute,
   AuthenticatedOwnerIndexRoute: AuthenticatedOwnerIndexRoute,
+  AuthenticatedCaregiverJoinCodeRoute: AuthenticatedCaregiverJoinCodeRoute,
   AuthenticatedCustomerAppJoinCodeRoute: AuthenticatedCustomerAppJoinCodeRoute,
   AuthenticatedFeatureRoleIdRoute: AuthenticatedFeatureRoleIdRoute,
 }

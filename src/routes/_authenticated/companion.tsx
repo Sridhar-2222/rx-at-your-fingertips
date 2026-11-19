@@ -12,6 +12,7 @@ import { postGemma } from "@/lib/gemma-content";
 import { sortMeds, type CardMed } from "@/lib/med-card";
 import { pfUi } from "@/lib/patient-profile";
 import { pdUi } from "@/lib/patient-day";
+import { cgUi } from "@/lib/caregivers";
 import { compUi as u, TOPICS, type Option, type Topic } from "@/lib/companion";
 
 export const Route = createFileRoute("/_authenticated/companion")({
@@ -113,6 +114,10 @@ function CompanionPage() {
             <div className="grid grid-cols-2 gap-2">
               <Link to="/my-day" className="flex min-h-14 items-center justify-center rounded-xl bg-primary px-2 text-center font-bold text-primary-foreground">{t(pdUi.open)}</Link>
               <Link to="/my-profile" className="flex min-h-14 items-center justify-center rounded-xl border-2 border-primary px-2 text-center font-bold text-primary">{t(pfUi.open)}</Link>
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <Link to="/caregivers" className="flex min-h-12 items-center justify-center rounded-xl border-2 border-primary/40 px-2 text-center text-sm font-bold">{t(cgUi.open)}</Link>
+              <Link to="/caregiver" className="flex min-h-12 items-center justify-center rounded-xl border-2 border-primary/40 px-2 text-center text-sm font-bold">🤲 {t(cgUi.caringFor)}</Link>
             </div>
             <ul className="grid grid-cols-2 gap-3">
               {TOPICS.map((x) => (
