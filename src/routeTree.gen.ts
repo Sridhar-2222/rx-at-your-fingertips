@@ -38,6 +38,7 @@ import { Route as AuthenticatedBulkReminderRouteImport } from './routes/_authent
 import { Route as AuthenticatedBusinessAnalyticsRouteImport } from './routes/_authenticated/business-analytics'
 import { Route as AuthenticatedBusinessAppRouteImport } from './routes/_authenticated/business-app'
 import { Route as AuthenticatedCommandsRouteImport } from './routes/_authenticated/commands'
+import { Route as AuthenticatedCompanionRouteImport } from './routes/_authenticated/companion'
 import { Route as AuthenticatedCustomerAppRouteImport } from './routes/_authenticated/customer-app'
 import { Route as AuthenticatedDailySummaryRouteImport } from './routes/_authenticated/daily-summary'
 import { Route as AuthenticatedDirectoryAdminRouteImport } from './routes/_authenticated/directory-admin'
@@ -82,6 +83,7 @@ import { Route as AuthenticatedTodayRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedWelcomeRouteImport } from './routes/_authenticated/welcome'
 import { Route as AuthenticatedWhatsappLinkRouteImport } from './routes/_authenticated/whatsapp-link'
 import { Route as ApiClaudeReadRouteImport } from './routes/api/claude-read'
+import { Route as ApiCompanionRouteImport } from './routes/api/companion'
 import { Route as ApiGemmaExplainRouteImport } from './routes/api/gemma-explain'
 import { Route as ApiGemmaReadRouteImport } from './routes/api/gemma-read'
 import { Route as ApiOpenaiReadRouteImport } from './routes/api/openai-read'
@@ -260,6 +262,11 @@ const AuthenticatedBusinessAppRoute =
 const AuthenticatedCommandsRoute = AuthenticatedCommandsRouteImport.update({
   id: '/commands',
   path: '/commands',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedCompanionRoute = AuthenticatedCompanionRouteImport.update({
+  id: '/companion',
+  path: '/companion',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedCustomerAppRoute =
@@ -501,6 +508,11 @@ const ApiClaudeReadRoute = ApiClaudeReadRouteImport.update({
   path: '/api/claude-read',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiCompanionRoute = ApiCompanionRouteImport.update({
+  id: '/api/companion',
+  path: '/api/companion',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiGemmaExplainRoute = ApiGemmaExplainRouteImport.update({
   id: '/api/gemma-explain',
   path: '/api/gemma-explain',
@@ -691,6 +703,7 @@ export interface FileRoutesByFullPath {
   '/business-analytics': typeof AuthenticatedBusinessAnalyticsRoute
   '/business-app': typeof AuthenticatedBusinessAppRoute
   '/commands': typeof AuthenticatedCommandsRoute
+  '/companion': typeof AuthenticatedCompanionRoute
   '/customer-app': typeof AuthenticatedCustomerAppRoute
   '/daily-summary': typeof AuthenticatedDailySummaryRoute
   '/directory-admin': typeof AuthenticatedDirectoryAdminRoute
@@ -735,6 +748,7 @@ export interface FileRoutesByFullPath {
   '/welcome': typeof AuthenticatedWelcomeRoute
   '/whatsapp-link': typeof AuthenticatedWhatsappLinkRoute
   '/api/claude-read': typeof ApiClaudeReadRoute
+  '/api/companion': typeof ApiCompanionRoute
   '/api/gemma-explain': typeof ApiGemmaExplainRoute
   '/api/gemma-read': typeof ApiGemmaReadRoute
   '/api/openai-read': typeof ApiOpenaiReadRoute
@@ -796,6 +810,7 @@ export interface FileRoutesByTo {
   '/business-analytics': typeof AuthenticatedBusinessAnalyticsRoute
   '/business-app': typeof AuthenticatedBusinessAppRoute
   '/commands': typeof AuthenticatedCommandsRoute
+  '/companion': typeof AuthenticatedCompanionRoute
   '/customer-app': typeof AuthenticatedCustomerAppRoute
   '/daily-summary': typeof AuthenticatedDailySummaryRoute
   '/directory-admin': typeof AuthenticatedDirectoryAdminRoute
@@ -840,6 +855,7 @@ export interface FileRoutesByTo {
   '/welcome': typeof AuthenticatedWelcomeRoute
   '/whatsapp-link': typeof AuthenticatedWhatsappLinkRoute
   '/api/claude-read': typeof ApiClaudeReadRoute
+  '/api/companion': typeof ApiCompanionRoute
   '/api/gemma-explain': typeof ApiGemmaExplainRoute
   '/api/gemma-read': typeof ApiGemmaReadRoute
   '/api/openai-read': typeof ApiOpenaiReadRoute
@@ -903,6 +919,7 @@ export interface FileRoutesById {
   '/_authenticated/business-analytics': typeof AuthenticatedBusinessAnalyticsRoute
   '/_authenticated/business-app': typeof AuthenticatedBusinessAppRoute
   '/_authenticated/commands': typeof AuthenticatedCommandsRoute
+  '/_authenticated/companion': typeof AuthenticatedCompanionRoute
   '/_authenticated/customer-app': typeof AuthenticatedCustomerAppRoute
   '/_authenticated/daily-summary': typeof AuthenticatedDailySummaryRoute
   '/_authenticated/directory-admin': typeof AuthenticatedDirectoryAdminRoute
@@ -947,6 +964,7 @@ export interface FileRoutesById {
   '/_authenticated/welcome': typeof AuthenticatedWelcomeRoute
   '/_authenticated/whatsapp-link': typeof AuthenticatedWhatsappLinkRoute
   '/api/claude-read': typeof ApiClaudeReadRoute
+  '/api/companion': typeof ApiCompanionRoute
   '/api/gemma-explain': typeof ApiGemmaExplainRoute
   '/api/gemma-read': typeof ApiGemmaReadRoute
   '/api/openai-read': typeof ApiOpenaiReadRoute
@@ -1010,6 +1028,7 @@ export interface FileRouteTypes {
     | '/business-analytics'
     | '/business-app'
     | '/commands'
+    | '/companion'
     | '/customer-app'
     | '/daily-summary'
     | '/directory-admin'
@@ -1054,6 +1073,7 @@ export interface FileRouteTypes {
     | '/welcome'
     | '/whatsapp-link'
     | '/api/claude-read'
+    | '/api/companion'
     | '/api/gemma-explain'
     | '/api/gemma-read'
     | '/api/openai-read'
@@ -1115,6 +1135,7 @@ export interface FileRouteTypes {
     | '/business-analytics'
     | '/business-app'
     | '/commands'
+    | '/companion'
     | '/customer-app'
     | '/daily-summary'
     | '/directory-admin'
@@ -1159,6 +1180,7 @@ export interface FileRouteTypes {
     | '/welcome'
     | '/whatsapp-link'
     | '/api/claude-read'
+    | '/api/companion'
     | '/api/gemma-explain'
     | '/api/gemma-read'
     | '/api/openai-read'
@@ -1221,6 +1243,7 @@ export interface FileRouteTypes {
     | '/_authenticated/business-analytics'
     | '/_authenticated/business-app'
     | '/_authenticated/commands'
+    | '/_authenticated/companion'
     | '/_authenticated/customer-app'
     | '/_authenticated/daily-summary'
     | '/_authenticated/directory-admin'
@@ -1265,6 +1288,7 @@ export interface FileRouteTypes {
     | '/_authenticated/welcome'
     | '/_authenticated/whatsapp-link'
     | '/api/claude-read'
+    | '/api/companion'
     | '/api/gemma-explain'
     | '/api/gemma-read'
     | '/api/openai-read'
@@ -1321,6 +1345,7 @@ export interface RootRouteChildren {
   TermsRoute: typeof TermsRoute
   VaultRoute: typeof VaultRoute
   ApiClaudeReadRoute: typeof ApiClaudeReadRoute
+  ApiCompanionRoute: typeof ApiCompanionRoute
   ApiGemmaExplainRoute: typeof ApiGemmaExplainRoute
   ApiGemmaReadRoute: typeof ApiGemmaReadRoute
   ApiOpenaiReadRoute: typeof ApiOpenaiReadRoute
@@ -1545,6 +1570,13 @@ declare module '@tanstack/react-router' {
       path: '/commands'
       fullPath: '/commands'
       preLoaderRoute: typeof AuthenticatedCommandsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/companion': {
+      id: '/_authenticated/companion'
+      path: '/companion'
+      fullPath: '/companion'
+      preLoaderRoute: typeof AuthenticatedCompanionRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/customer-app': {
@@ -1855,6 +1887,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiClaudeReadRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/companion': {
+      id: '/api/companion'
+      path: '/api/companion'
+      fullPath: '/api/companion'
+      preLoaderRoute: typeof ApiCompanionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/gemma-explain': {
       id: '/api/gemma-explain'
       path: '/api/gemma-explain'
@@ -2084,6 +2123,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedBusinessAnalyticsRoute: typeof AuthenticatedBusinessAnalyticsRoute
   AuthenticatedBusinessAppRoute: typeof AuthenticatedBusinessAppRoute
   AuthenticatedCommandsRoute: typeof AuthenticatedCommandsRoute
+  AuthenticatedCompanionRoute: typeof AuthenticatedCompanionRoute
   AuthenticatedCustomerAppRoute: typeof AuthenticatedCustomerAppRoute
   AuthenticatedDailySummaryRoute: typeof AuthenticatedDailySummaryRoute
   AuthenticatedDirectoryAdminRoute: typeof AuthenticatedDirectoryAdminRoute
@@ -2150,6 +2190,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedBusinessAnalyticsRoute: AuthenticatedBusinessAnalyticsRoute,
   AuthenticatedBusinessAppRoute: AuthenticatedBusinessAppRoute,
   AuthenticatedCommandsRoute: AuthenticatedCommandsRoute,
+  AuthenticatedCompanionRoute: AuthenticatedCompanionRoute,
   AuthenticatedCustomerAppRoute: AuthenticatedCustomerAppRoute,
   AuthenticatedDailySummaryRoute: AuthenticatedDailySummaryRoute,
   AuthenticatedDirectoryAdminRoute: AuthenticatedDirectoryAdminRoute,
@@ -2233,6 +2274,7 @@ const rootRouteChildren: RootRouteChildren = {
   TermsRoute: TermsRoute,
   VaultRoute: VaultRoute,
   ApiClaudeReadRoute: ApiClaudeReadRoute,
+  ApiCompanionRoute: ApiCompanionRoute,
   ApiGemmaExplainRoute: ApiGemmaExplainRoute,
   ApiGemmaReadRoute: ApiGemmaReadRoute,
   ApiOpenaiReadRoute: ApiOpenaiReadRoute,
