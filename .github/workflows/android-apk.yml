@@ -3,7 +3,7 @@ name: Android test app
 on:
   workflow_dispatch:
   push:
-    branches: [main, "claude/**"]
+    branches: [main, "claude/**", "codex/health-connect-apk"]
     paths: ["android-shell/**", ".github/workflows/android-apk.yml"]
 permissions:
   contents: read
