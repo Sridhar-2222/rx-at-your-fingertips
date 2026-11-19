@@ -3,7 +3,8 @@ import { istNow, message, plan, type PlanDose, type PlanMed, type Profile } from
 import { sendPush } from "./web-push";
 // Medicine reminders sender (owner, 19 Nov 2026, step 7c). Called every 15 minutes by the scheduler with
 // Authorization: Bearer PUSH_CRON_SECRET. Credentials are deployment secrets only (never VITE_*):
-// VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT, PUSH_CRON_SECRET, SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY.
+// VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT, PUSH_CRON_SECRET, RXF_SERVICE_KEY (Supabase secret key;
+// SUPABASE_SERVICE_ROLE_KEY also accepted). SUPABASE_URL falls back to the app's public VITE_SUPABASE_URL.
 // It reads only what the reminder needs (times, today's ticks, reminder choices); the message names no medicine.
 
 const no = (status: number, error: string) => Response.json({ error }, { status, headers: { "cache-control": "no-store" } });
@@ -21,7 +22,7 @@ export function setupProblems(x: { secret?: string | undefined; pub: string | nu
   if (!x.priv) out.push("VAPID_PRIVATE_KEY");
   else if (!/^[A-Za-z0-9_-]{40,50}$/.test(x.priv)) out.push("VAPID_PRIVATE_KEY (looks wrong: should be the short ~43-character value)");
   if (!x.url) out.push("SUPABASE_URL");
-  if (!x.service) out.push("SUPABASE_SERVICE_ROLE_KEY");
+  if (!x.service) out.push("RXF_SERVICE_KEY");
   return out;
 }
 
@@ -35,14 +36,16 @@ export async function sendDueReminders(request: Request): Promise<Response> {
   const secret = env["PUSH_CRON_SECRET"], pub = pushPublicKey(), priv = env["VAPID_PRIVATE_KEY"], subject = env["VAPID_SUBJECT"] || "mailto:support@rxfinger.com";
   // The project's public Supabase address is not a secret; use the app's own when SUPABASE_URL is not set.
   const url = env["SUPABASE_URL"] || (import.meta.env["VITE_SUPABASE_URL"] as string | undefined) || "";
-  const missing = setupProblems({ secret, pub, rawPub: env["VAPID_PUBLIC_KEY"], priv, url, service: env["SUPABASE_SERVICE_ROLE_KEY"] });
+  // Lovable reserves the SUPABASE_ prefix for its own secrets, so the owner's key may be saved as RXF_SERVICE_KEY.
+  const service = env["RXF_SERVICE_KEY"] || env["SUPABASE_SERVICE_ROLE_KEY"];
+  const missing = setupProblems({ secret, pub, rawPub: env["VAPID_PUBLIC_KEY"], priv, url, service });
   if (missing.length) {
     // Names only (never values) — and only to the scheduler holding the right secret, or when the secret itself is missing.
     const ok = !!secret && (await same(secret, request.headers.get("authorization")?.replace(/^Bearer /, "") ?? ""));
     return Response.json({ error: "not_configured", ...(ok || !secret ? { missing } : {}) }, { status: 503, headers: { "cache-control": "no-store" } });
   }
   if (!(await same(secret!, request.headers.get("authorization")?.replace(/^Bearer /, "") ?? ""))) return no(401, "unauthorized");
-  const db = createClient(url, env["SUPABASE_SERVICE_ROLE_KEY"]!, { auth: { persistSession: false, autoRefreshToken: false } });
+  const db = createClient(url, service!, { auth: { persistSession: false, autoRefreshToken: false } });
   const now = Date.now(), { day } = istNow(now);
 
   const { data: subs, error } = await db.from("push_subscriptions").select("id, user_id, endpoint, p256dh, auth, lang").order("user_id").limit(2000);

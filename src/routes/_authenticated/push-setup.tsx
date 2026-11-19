@@ -46,7 +46,7 @@ function PushSetup() {
             <Row name="PUSH_CRON_SECRET" value={k.cron} where="BOTH: Lovable → Secrets, AND GitHub → repository → Settings → Secrets and variables → Actions → New repository secret" />
           </ol>
         )}
-        <p className="text-sm">Also needed in Lovable Secrets (may already exist for the daily health report): SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY. After saving, press Publish once so the server sees the new secrets.</p>
+        <p className="text-sm">Also needed in Lovable Secrets: RXF_SERVICE_KEY = the Supabase "secret" key (Supabase → Project Settings → API Keys → Secret keys → copy). Lovable does not allow names starting with SUPABASE_. After saving, press Publish once so the server sees the new secrets.</p>
       </main>
     </SiteShell>
   );
