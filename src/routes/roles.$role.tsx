@@ -44,6 +44,16 @@ function RolePage() {
         </Link>
         <h1 className="text-3xl font-bold text-primary">{t(roleBenefit[role])}</h1>
         <ReachGrid kind={role === "doctor" ? "clinic" : role} />
+        {role === "chemist" && (
+          <Link
+            to="/demo/$role"
+            params={{ role: "chemist" }}
+            search={{ coach: true }}
+            className="flex min-h-14 items-center justify-center rounded-xl border-2 border-primary bg-card px-4 text-center text-lg font-bold text-primary"
+          >
+            {t({ en: "Try the morning coach — no sign-in", te: "ఉదయపు కోచ్ ప్రయత్నించండి — సైన్ ఇన్ అవసరం లేదు" })}
+          </Link>
+        )}
         <VideoPlayerBox />
         <Link
           to="/auth"
