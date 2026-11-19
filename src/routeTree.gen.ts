@@ -49,6 +49,7 @@ import { Route as AuthenticatedGstPurchaseRouteImport } from './routes/_authenti
 import { Route as AuthenticatedHelpRouteImport } from './routes/_authenticated/help'
 import { Route as AuthenticatedHospitalDeskRouteImport } from './routes/_authenticated/hospital-desk'
 import { Route as AuthenticatedImprovementRegisterRouteImport } from './routes/_authenticated/improvement-register'
+import { Route as AuthenticatedMedicineTimesRouteImport } from './routes/_authenticated/medicine-times'
 import { Route as AuthenticatedMyHealthRouteImport } from './routes/_authenticated/my-health'
 import { Route as AuthenticatedMyMedicinesRouteImport } from './routes/_authenticated/my-medicines'
 import { Route as AuthenticatedMyRecordsRouteImport } from './routes/_authenticated/my-records'
@@ -323,6 +324,12 @@ const AuthenticatedImprovementRegisterRoute =
   AuthenticatedImprovementRegisterRouteImport.update({
     id: '/improvement-register',
     path: '/improvement-register',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedMedicineTimesRoute =
+  AuthenticatedMedicineTimesRouteImport.update({
+    id: '/medicine-times',
+    path: '/medicine-times',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedMyHealthRoute = AuthenticatedMyHealthRouteImport.update({
@@ -714,6 +721,7 @@ export interface FileRoutesByFullPath {
   '/help': typeof AuthenticatedHelpRoute
   '/hospital-desk': typeof AuthenticatedHospitalDeskRoute
   '/improvement-register': typeof AuthenticatedImprovementRegisterRoute
+  '/medicine-times': typeof AuthenticatedMedicineTimesRoute
   '/my-health': typeof AuthenticatedMyHealthRoute
   '/my-medicines': typeof AuthenticatedMyMedicinesRoute
   '/my-records': typeof AuthenticatedMyRecordsRoute
@@ -821,6 +829,7 @@ export interface FileRoutesByTo {
   '/help': typeof AuthenticatedHelpRoute
   '/hospital-desk': typeof AuthenticatedHospitalDeskRoute
   '/improvement-register': typeof AuthenticatedImprovementRegisterRoute
+  '/medicine-times': typeof AuthenticatedMedicineTimesRoute
   '/my-health': typeof AuthenticatedMyHealthRoute
   '/my-medicines': typeof AuthenticatedMyMedicinesRoute
   '/my-records': typeof AuthenticatedMyRecordsRoute
@@ -930,6 +939,7 @@ export interface FileRoutesById {
   '/_authenticated/help': typeof AuthenticatedHelpRoute
   '/_authenticated/hospital-desk': typeof AuthenticatedHospitalDeskRoute
   '/_authenticated/improvement-register': typeof AuthenticatedImprovementRegisterRoute
+  '/_authenticated/medicine-times': typeof AuthenticatedMedicineTimesRoute
   '/_authenticated/my-health': typeof AuthenticatedMyHealthRoute
   '/_authenticated/my-medicines': typeof AuthenticatedMyMedicinesRoute
   '/_authenticated/my-records': typeof AuthenticatedMyRecordsRoute
@@ -1039,6 +1049,7 @@ export interface FileRouteTypes {
     | '/help'
     | '/hospital-desk'
     | '/improvement-register'
+    | '/medicine-times'
     | '/my-health'
     | '/my-medicines'
     | '/my-records'
@@ -1146,6 +1157,7 @@ export interface FileRouteTypes {
     | '/help'
     | '/hospital-desk'
     | '/improvement-register'
+    | '/medicine-times'
     | '/my-health'
     | '/my-medicines'
     | '/my-records'
@@ -1254,6 +1266,7 @@ export interface FileRouteTypes {
     | '/_authenticated/help'
     | '/_authenticated/hospital-desk'
     | '/_authenticated/improvement-register'
+    | '/_authenticated/medicine-times'
     | '/_authenticated/my-health'
     | '/_authenticated/my-medicines'
     | '/_authenticated/my-records'
@@ -1647,6 +1660,13 @@ declare module '@tanstack/react-router' {
       path: '/improvement-register'
       fullPath: '/improvement-register'
       preLoaderRoute: typeof AuthenticatedImprovementRegisterRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/medicine-times': {
+      id: '/_authenticated/medicine-times'
+      path: '/medicine-times'
+      fullPath: '/medicine-times'
+      preLoaderRoute: typeof AuthenticatedMedicineTimesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/my-health': {
@@ -2134,6 +2154,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedHelpRoute: typeof AuthenticatedHelpRoute
   AuthenticatedHospitalDeskRoute: typeof AuthenticatedHospitalDeskRoute
   AuthenticatedImprovementRegisterRoute: typeof AuthenticatedImprovementRegisterRoute
+  AuthenticatedMedicineTimesRoute: typeof AuthenticatedMedicineTimesRoute
   AuthenticatedMyHealthRoute: typeof AuthenticatedMyHealthRoute
   AuthenticatedMyMedicinesRoute: typeof AuthenticatedMyMedicinesRoute
   AuthenticatedMyRecordsRoute: typeof AuthenticatedMyRecordsRoute
@@ -2201,6 +2222,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedHelpRoute: AuthenticatedHelpRoute,
   AuthenticatedHospitalDeskRoute: AuthenticatedHospitalDeskRoute,
   AuthenticatedImprovementRegisterRoute: AuthenticatedImprovementRegisterRoute,
+  AuthenticatedMedicineTimesRoute: AuthenticatedMedicineTimesRoute,
   AuthenticatedMyHealthRoute: AuthenticatedMyHealthRoute,
   AuthenticatedMyMedicinesRoute: AuthenticatedMyMedicinesRoute,
   AuthenticatedMyRecordsRoute: AuthenticatedMyRecordsRoute,
