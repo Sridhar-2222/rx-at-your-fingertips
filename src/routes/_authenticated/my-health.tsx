@@ -1,10 +1,11 @@
 import { HomeAction } from "@/components/home-action";
 import { benefitUi } from "@/lib/benefit-navigation";
 import { VaultButton } from "@/components/vault-button";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { PasswordHint } from "@/components/password-hint";
 import { VideoPlayerBox } from "@/components/video-player-box";
 import { SayIt } from "@/components/say-it";
+import { compUi } from "@/lib/companion";
 import { SiteShell } from "@/components/site-shell";
 import { useLang } from "@/lib/i18n";
 import { mUi } from "@/lib/modules";
@@ -56,6 +57,7 @@ function HealthPage() {
           <LoadFailed onRetry={() => kinds.refetch()} />
         ) : patient ? (
           <>
+            <Link to="/companion" className="flex min-h-16 items-center justify-center rounded-2xl bg-primary px-4 text-xl font-bold text-primary-foreground">{t(compUi.open)}</Link>
             <HomeAction title={benefitUi.ask} icon="voice"><SayIt kind="patient" /></HomeAction>
             <ReachGrid kind="patient" />
             <VaultButton />
