@@ -70,6 +70,7 @@ import { Route as AuthenticatedPhotoCheckRouteImport } from './routes/_authentic
 import { Route as AuthenticatedPhotoPilotRouteImport } from './routes/_authenticated/photo-pilot'
 import { Route as AuthenticatedPhotoReviewRouteImport } from './routes/_authenticated/photo-review'
 import { Route as AuthenticatedPurchaseInvoiceRouteImport } from './routes/_authenticated/purchase-invoice'
+import { Route as AuthenticatedPushSetupRouteImport } from './routes/_authenticated/push-setup'
 import { Route as AuthenticatedRxReadingRouteImport } from './routes/_authenticated/rx-reading'
 import { Route as AuthenticatedSalesBillRouteImport } from './routes/_authenticated/sales-bill'
 import { Route as AuthenticatedSetPasswordRouteImport } from './routes/_authenticated/set-password'
@@ -95,6 +96,8 @@ import { Route as ApiCompanionRouteImport } from './routes/api/companion'
 import { Route as ApiGemmaExplainRouteImport } from './routes/api/gemma-explain'
 import { Route as ApiGemmaReadRouteImport } from './routes/api/gemma-read'
 import { Route as ApiOpenaiReadRouteImport } from './routes/api/openai-read'
+import { Route as ApiPushKeyRouteImport } from './routes/api/push-key'
+import { Route as ApiPushSendRouteImport } from './routes/api/push-send'
 import { Route as ApiReaderStatusRouteImport } from './routes/api/reader-status'
 import { Route as ApiShortageReadRouteImport } from './routes/api/shortage-read'
 import { Route as ApiVaultAskRouteImport } from './routes/api/vault-ask'
@@ -446,6 +449,11 @@ const AuthenticatedPurchaseInvoiceRoute =
     path: '/purchase-invoice',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedPushSetupRoute = AuthenticatedPushSetupRouteImport.update({
+  id: '/push-setup',
+  path: '/push-setup',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedRxReadingRoute = AuthenticatedRxReadingRouteImport.update({
   id: '/rx-reading',
   path: '/rx-reading',
@@ -577,6 +585,16 @@ const ApiGemmaReadRoute = ApiGemmaReadRouteImport.update({
 const ApiOpenaiReadRoute = ApiOpenaiReadRouteImport.update({
   id: '/api/openai-read',
   path: '/api/openai-read',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPushKeyRoute = ApiPushKeyRouteImport.update({
+  id: '/api/push-key',
+  path: '/api/push-key',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPushSendRoute = ApiPushSendRouteImport.update({
+  id: '/api/push-send',
+  path: '/api/push-send',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiReaderStatusRoute = ApiReaderStatusRouteImport.update({
@@ -792,6 +810,7 @@ export interface FileRoutesByFullPath {
   '/photo-pilot': typeof AuthenticatedPhotoPilotRoute
   '/photo-review': typeof AuthenticatedPhotoReviewRoute
   '/purchase-invoice': typeof AuthenticatedPurchaseInvoiceRoute
+  '/push-setup': typeof AuthenticatedPushSetupRoute
   '/rx-reading': typeof AuthenticatedRxReadingRoute
   '/sales-bill': typeof AuthenticatedSalesBillRoute
   '/set-password': typeof AuthenticatedSetPasswordRoute
@@ -817,6 +836,8 @@ export interface FileRoutesByFullPath {
   '/api/gemma-explain': typeof ApiGemmaExplainRoute
   '/api/gemma-read': typeof ApiGemmaReadRoute
   '/api/openai-read': typeof ApiOpenaiReadRoute
+  '/api/push-key': typeof ApiPushKeyRoute
+  '/api/push-send': typeof ApiPushSendRoute
   '/api/reader-status': typeof ApiReaderStatusRoute
   '/api/shortage-read': typeof ApiShortageReadRoute
   '/api/vault-ask': typeof ApiVaultAskRoute
@@ -908,6 +929,7 @@ export interface FileRoutesByTo {
   '/photo-pilot': typeof AuthenticatedPhotoPilotRoute
   '/photo-review': typeof AuthenticatedPhotoReviewRoute
   '/purchase-invoice': typeof AuthenticatedPurchaseInvoiceRoute
+  '/push-setup': typeof AuthenticatedPushSetupRoute
   '/rx-reading': typeof AuthenticatedRxReadingRoute
   '/sales-bill': typeof AuthenticatedSalesBillRoute
   '/set-password': typeof AuthenticatedSetPasswordRoute
@@ -933,6 +955,8 @@ export interface FileRoutesByTo {
   '/api/gemma-explain': typeof ApiGemmaExplainRoute
   '/api/gemma-read': typeof ApiGemmaReadRoute
   '/api/openai-read': typeof ApiOpenaiReadRoute
+  '/api/push-key': typeof ApiPushKeyRoute
+  '/api/push-send': typeof ApiPushSendRoute
   '/api/reader-status': typeof ApiReaderStatusRoute
   '/api/shortage-read': typeof ApiShortageReadRoute
   '/api/vault-ask': typeof ApiVaultAskRoute
@@ -1026,6 +1050,7 @@ export interface FileRoutesById {
   '/_authenticated/photo-pilot': typeof AuthenticatedPhotoPilotRoute
   '/_authenticated/photo-review': typeof AuthenticatedPhotoReviewRoute
   '/_authenticated/purchase-invoice': typeof AuthenticatedPurchaseInvoiceRoute
+  '/_authenticated/push-setup': typeof AuthenticatedPushSetupRoute
   '/_authenticated/rx-reading': typeof AuthenticatedRxReadingRoute
   '/_authenticated/sales-bill': typeof AuthenticatedSalesBillRoute
   '/_authenticated/set-password': typeof AuthenticatedSetPasswordRoute
@@ -1051,6 +1076,8 @@ export interface FileRoutesById {
   '/api/gemma-explain': typeof ApiGemmaExplainRoute
   '/api/gemma-read': typeof ApiGemmaReadRoute
   '/api/openai-read': typeof ApiOpenaiReadRoute
+  '/api/push-key': typeof ApiPushKeyRoute
+  '/api/push-send': typeof ApiPushSendRoute
   '/api/reader-status': typeof ApiReaderStatusRoute
   '/api/shortage-read': typeof ApiShortageReadRoute
   '/api/vault-ask': typeof ApiVaultAskRoute
@@ -1144,6 +1171,7 @@ export interface FileRouteTypes {
     | '/photo-pilot'
     | '/photo-review'
     | '/purchase-invoice'
+    | '/push-setup'
     | '/rx-reading'
     | '/sales-bill'
     | '/set-password'
@@ -1169,6 +1197,8 @@ export interface FileRouteTypes {
     | '/api/gemma-explain'
     | '/api/gemma-read'
     | '/api/openai-read'
+    | '/api/push-key'
+    | '/api/push-send'
     | '/api/reader-status'
     | '/api/shortage-read'
     | '/api/vault-ask'
@@ -1260,6 +1290,7 @@ export interface FileRouteTypes {
     | '/photo-pilot'
     | '/photo-review'
     | '/purchase-invoice'
+    | '/push-setup'
     | '/rx-reading'
     | '/sales-bill'
     | '/set-password'
@@ -1285,6 +1316,8 @@ export interface FileRouteTypes {
     | '/api/gemma-explain'
     | '/api/gemma-read'
     | '/api/openai-read'
+    | '/api/push-key'
+    | '/api/push-send'
     | '/api/reader-status'
     | '/api/shortage-read'
     | '/api/vault-ask'
@@ -1377,6 +1410,7 @@ export interface FileRouteTypes {
     | '/_authenticated/photo-pilot'
     | '/_authenticated/photo-review'
     | '/_authenticated/purchase-invoice'
+    | '/_authenticated/push-setup'
     | '/_authenticated/rx-reading'
     | '/_authenticated/sales-bill'
     | '/_authenticated/set-password'
@@ -1402,6 +1436,8 @@ export interface FileRouteTypes {
     | '/api/gemma-explain'
     | '/api/gemma-read'
     | '/api/openai-read'
+    | '/api/push-key'
+    | '/api/push-send'
     | '/api/reader-status'
     | '/api/shortage-read'
     | '/api/vault-ask'
@@ -1460,6 +1496,8 @@ export interface RootRouteChildren {
   ApiGemmaExplainRoute: typeof ApiGemmaExplainRoute
   ApiGemmaReadRoute: typeof ApiGemmaReadRoute
   ApiOpenaiReadRoute: typeof ApiOpenaiReadRoute
+  ApiPushKeyRoute: typeof ApiPushKeyRoute
+  ApiPushSendRoute: typeof ApiPushSendRoute
   ApiReaderStatusRoute: typeof ApiReaderStatusRoute
   ApiShortageReadRoute: typeof ApiShortageReadRoute
   ApiVaultAskRoute: typeof ApiVaultAskRoute
@@ -1907,6 +1945,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPurchaseInvoiceRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/push-setup': {
+      id: '/_authenticated/push-setup'
+      path: '/push-setup'
+      fullPath: '/push-setup'
+      preLoaderRoute: typeof AuthenticatedPushSetupRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/rx-reading': {
       id: '/_authenticated/rx-reading'
       path: '/rx-reading'
@@ -2080,6 +2125,20 @@ declare module '@tanstack/react-router' {
       path: '/api/openai-read'
       fullPath: '/api/openai-read'
       preLoaderRoute: typeof ApiOpenaiReadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/push-key': {
+      id: '/api/push-key'
+      path: '/api/push-key'
+      fullPath: '/api/push-key'
+      preLoaderRoute: typeof ApiPushKeyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/push-send': {
+      id: '/api/push-send'
+      path: '/api/push-send'
+      fullPath: '/api/push-send'
+      preLoaderRoute: typeof ApiPushSendRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/reader-status': {
@@ -2329,6 +2388,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedPhotoPilotRoute: typeof AuthenticatedPhotoPilotRoute
   AuthenticatedPhotoReviewRoute: typeof AuthenticatedPhotoReviewRoute
   AuthenticatedPurchaseInvoiceRoute: typeof AuthenticatedPurchaseInvoiceRoute
+  AuthenticatedPushSetupRoute: typeof AuthenticatedPushSetupRoute
   AuthenticatedRxReadingRoute: typeof AuthenticatedRxReadingRoute
   AuthenticatedSalesBillRoute: typeof AuthenticatedSalesBillRoute
   AuthenticatedSetPasswordRoute: typeof AuthenticatedSetPasswordRoute
@@ -2405,6 +2465,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedPhotoPilotRoute: AuthenticatedPhotoPilotRoute,
   AuthenticatedPhotoReviewRoute: AuthenticatedPhotoReviewRoute,
   AuthenticatedPurchaseInvoiceRoute: AuthenticatedPurchaseInvoiceRoute,
+  AuthenticatedPushSetupRoute: AuthenticatedPushSetupRoute,
   AuthenticatedRxReadingRoute: AuthenticatedRxReadingRoute,
   AuthenticatedSalesBillRoute: AuthenticatedSalesBillRoute,
   AuthenticatedSetPasswordRoute: AuthenticatedSetPasswordRoute,
@@ -2470,6 +2531,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiGemmaExplainRoute: ApiGemmaExplainRoute,
   ApiGemmaReadRoute: ApiGemmaReadRoute,
   ApiOpenaiReadRoute: ApiOpenaiReadRoute,
+  ApiPushKeyRoute: ApiPushKeyRoute,
+  ApiPushSendRoute: ApiPushSendRoute,
   ApiReaderStatusRoute: ApiReaderStatusRoute,
   ApiShortageReadRoute: ApiShortageReadRoute,
   ApiVaultAskRoute: ApiVaultAskRoute,

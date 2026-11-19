@@ -2,6 +2,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { SiteShell } from "@/components/site-shell";
+import { PhoneReminders } from "@/components/phone-reminders";
 import { Loading, LoadFailed } from "@/components/net-status";
 import { MedicineToday, TimesEditor, useMedsAndLog } from "@/components/medicine-today";
 import { useLang } from "@/lib/i18n";
@@ -46,6 +47,7 @@ function MedicineTimesPage() {
             </ul>
           )}
         </section>
+        <PhoneReminders />
         <p className="text-sm text-muted-foreground">{t(u.rule)}</p>
       </main>
     </SiteShell>

@@ -5,6 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { Volume2 } from "lucide-react";
 import { SiteShell } from "@/components/site-shell";
+import { PhoneReminders } from "@/components/phone-reminders";
 import { Loading } from "@/components/net-status";
 import { speakNow } from "@/components/medicine-today";
 import { supabase } from "@/integrations/supabase/client";
@@ -67,6 +68,7 @@ function MyDayPage() {
           </ul>
         )}
         {q.data?.failed && <p role="alert" className="text-sm text-destructive">{t(u.unread)} <button type="button" onClick={() => void q.refetch()} className="underline">↻</button></p>}
+        <PhoneReminders />
         <p className="text-xs text-muted-foreground">{t(u.rule)}</p>
       </main>
     </SiteShell>
