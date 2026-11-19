@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Home, RotateCcw, Square, Volume2, VolumeX, ArrowLeft, Sparkles } from "lucide-react";
 import { SiteShell } from "@/components/site-shell";
+import { MedicineToday } from "@/components/medicine-today";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/lib/i18n";
 import { postGemma } from "@/lib/gemma-content";
@@ -127,6 +128,7 @@ function CompanionPage() {
               <>
                 <p className={`rounded-lg p-3 text-xl ${opt.danger ? "bg-destructive/10 font-semibold" : "bg-secondary"}`} role="status">{t(opt.answer)}</p>
                 {opt.danger && <a href="tel:108" className={`${big} flex items-center justify-center bg-destructive text-white`}>📞 108</a>}
+                {opt.id === "today" && <MedicineToday onSay={speak} />}
                 {opt.id === "list" && (
                   meds.isLoading ? <p>…</p> : !medsText.length ? (
                     <p>{t(u.noMeds)} <Link to="/my-medicines" className="font-semibold underline">{t(u.myMeds)}</Link></p>
