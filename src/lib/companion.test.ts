@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { aiPrompt, aiSafe, isDanger, TOPICS, validAiRequest } from "./companion";
 
 describe("patient companion content", () => {
-  it("has the 8 owner buttons, each with options in English and Telugu", () => {
-    expect(TOPICS.map((t) => t.id)).toEqual(["morning", "meals", "medicines", "glucose", "doctor", "encourage", "review", "tomorrow"]);
+  it("has the 8 owner buttons plus Find my information, each with options in English and Telugu", () => {
+    expect(TOPICS.map((t) => t.id)).toEqual(["morning", "meals", "medicines", "glucose", "doctor", "encourage", "review", "tomorrow", "find"]);
     for (const t of TOPICS) {
       expect(t.options.length).toBeGreaterThanOrEqual(2);
       for (const o of t.options) { expect(o.answer.en).toBeTruthy(); expect(o.answer.te).toBeTruthy(); }

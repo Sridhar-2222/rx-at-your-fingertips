@@ -7,7 +7,7 @@
 export type T = { en: string; te: string };
 const p = (en: string, te: string): T => ({ en, te });
 
-export type TopicId = "morning" | "meals" | "medicines" | "glucose" | "doctor" | "encourage" | "review" | "tomorrow";
+export type TopicId = "morning" | "meals" | "medicines" | "glucose" | "doctor" | "encourage" | "review" | "tomorrow" | "find";
 export type Option = { id: string; label: T; answer: T; danger?: boolean; link?: { to: string; label: T } };
 export type Topic = { id: TopicId; icon: string; title: T; first: T; options: Option[] };
 
@@ -71,6 +71,14 @@ export const TOPICS: readonly Topic[] = [
       { id: "doctor_visit", label: p("Doctor visit", "డాక్టర్ దగ్గరికి"), answer: p("Keep ready: your prescription, medicine strips, test reports, your sugar or BP notes, and your questions. Go a little early.", "సిద్ధం చేసుకోండి: ప్రిస్క్రిప్షన్, మందుల స్ట్రిప్‌లు, పరీక్ష రిపోర్టులు, షుగర్ లేదా బీపీ నోట్స్, మీ ప్రశ్నలు. కొంచెం ముందే వెళ్ళండి."), link: { to: "/appointments", label: p("My appointments", "నా అపాయింట్‌మెంట్లు") } },
       { id: "refill", label: p("Medicines running out", "మందులు అయిపోతున్నాయి"), answer: p("Order today so they are ready tomorrow. Take the old strip or prescription to the shop.", "రేపటికి సిద్ధంగా ఉండేలా ఈ రోజే ఆర్డర్ చేయండి. పాత స్ట్రిప్ లేదా ప్రిస్క్రిప్షన్ షాపుకు తీసుకెళ్ళండి."), link: { to: "/talk", label: p("Order by voice", "మాటతో ఆర్డర్") } },
       { id: "normal", label: p("A normal day", "మామూలు రోజు"), answer: p("Plan your meals and medicine times, keep water nearby, and try a short walk if your doctor allows. Sleep well tonight.", "భోజనం, మందుల సమయాలు ముందే ప్లాన్ చేసుకోండి, నీళ్ళు దగ్గర పెట్టుకోండి, డాక్టర్ అనుమతిస్తే కొంచెం నడవండి. ఈ రాత్రి బాగా నిద్రపోండి.") },
+    ] },
+  { id: "find", icon: "🔎", title: p("Find my information", "నా ఆరోగ్య వివరాలు"),
+    first: p("What do you want to find? Medicines, sugar readings or past appointments?", "మందులు, షుగర్ రీడింగులు లేదా గత అపాయింట్‌మెంట్లు — ఏవి కావాలి?"),
+    options: [
+      { id: "medicines", label: p("My medicines", "నా మందులు"), answer: p("Here are your medicines and what you recorded.", "మీ మందులు, మీరు నమోదు చేసినవి ఇవి."), link: { to: "/my-info?c=medicines", label: p("Open my medicines", "నా మందులు తెరవండి") } },
+      { id: "readings", label: p("Sugar and BP readings", "షుగర్, బీపీ రీడింగ్‌లు"), answer: p("Here are the readings you saved.", "మీరు సేవ్ చేసిన రీడింగ్‌లు ఇవి."), link: { to: "/my-info?c=readings", label: p("Open my readings", "నా రీడింగ్‌లు తెరవండి") } },
+      { id: "appointments", label: p("Appointments and tests", "అపాయింట్‌మెంట్లు, పరీక్షలు"), answer: p("Here are your appointments and tests, past and coming.", "మీ గత, రాబోయే అపాయింట్‌మెంట్లు, పరీక్షలు ఇవి."), link: { to: "/my-info?c=appointments", label: p("Open my appointments", "నా అపాయింట్‌మెంట్లు తెరవండి") } },
+      { id: "records", label: p("Reports and records", "రిపోర్టులు, రికార్డులు"), answer: p("Here are the reports and records you saved.", "మీరు సేవ్ చేసిన రిపోర్టులు, రికార్డులు ఇవి."), link: { to: "/my-info?c=records", label: p("Open my records", "నా రికార్డులు తెరవండి") } },
     ] },
 ];
 
