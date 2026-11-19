@@ -85,4 +85,6 @@ Then Authentication → Emails → Templates: "Magic Link" and "Confirm signup" 
 - Financial and inventory tips depend on complete, fresh records. Missing or partial data must be disclosed; no profit, cash mismatch, expiry count or seasonal demand is inferred from incomplete data.
 - Customer-facing marketing and follow-up require approved content, an authorized recipient and consent; no medicine promotion or health-data disclosure.
 - Staff coaching uses explicit tasks/roles only. No ambient audio or performance scoring.
-- Coaching remains unbuilt in the running app; this is a handover plan update only.
+- Guest planner code now exists on branch codex/voice-workflows-2026-11-18 but is not published. It is a local template planner, not AI-generated or connected to shop records. It depends on Android keyboard voice typing and the device's TTS availability; these are unverified on the owner's phone.
+
+- Direct in-app microphone capture is not included. The first guest planner focuses the textarea so the Android keyboard microphone can dictate; keyboard dictation availability/privacy depends on phone settings. System TTS may lack Telugu voice data and then cannot read aloud. Acceptance is Unchecked until tested live.
