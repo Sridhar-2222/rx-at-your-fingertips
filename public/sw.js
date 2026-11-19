@@ -4,7 +4,7 @@
 //    fails do they see the offline page.
 //  - Built files under /assets/ have content hashes in their names, so they are cached once and reused.
 //  - Nothing else is touched: no Supabase/API calls, no private data, no other sites are ever cached.
-const VERSION = "rxf-v6";
+const VERSION = "rxf-v7";
 const SHELL = `${VERSION}-shell`;
 const ASSETS = `${VERSION}-assets`;
 const OFFLINE = "/offline"; // Cloudflare serves public/offline.html at /offline (/offline.html redirects there)
@@ -158,4 +158,24 @@ self.addEventListener("fetch", (event) => {
       ),
     );
   }
+});
+
+// Medicine reminders (step 7c). The server sends only a title, a short text and an in-app path; no medicine names.
+self.addEventListener("push", (event) => {
+  let d = {};
+  try { d = event.data ? event.data.json() : {}; } catch { d = {}; }
+  const title = typeof d.title === "string" ? d.title.slice(0, 80) : "Rx Fingertip";
+  const url = typeof d.url === "string" && d.url.startsWith("/") ? d.url : "/my-day";
+  event.waitUntil(self.registration.showNotification(title, {
+    body: typeof d.body === "string" ? d.body.slice(0, 200) : "",
+    icon: "/icons/icon-192.png", badge: "/icons/icon-192.png", tag: "rxf-medicine", renotify: true, data: { url },
+  }));
+});
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const url = event.notification.data && typeof event.notification.data.url === "string" ? event.notification.data.url : "/my-day";
+  event.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
+    for (const c of list) if ("focus" in c) { c.navigate(url); return c.focus(); }
+    return self.clients.openWindow(url);
+  }));
 });
