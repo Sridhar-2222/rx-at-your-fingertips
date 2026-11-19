@@ -6,7 +6,7 @@ where they stopped before ending. The owner (Sridhar) decides priorities and app
 ## Baton (only one helper changes code at a time)
 | Holder | Since | Task | Branch |
 | --- | --- | --- | --- |
-| Available | 19 Nov 2026 | Patient steps 1-6 live; next (plan): phone notifications, caregiver link, patient morning/evening lists | — |
+| Claude | 19 Nov 2026 | Patient step 7a: My day (no DB change); PR open | claude/patient-day |
 
 To take the baton: check the holder above has written "released" in the log below (or 24 h have passed with no log
 entry), then put your name here in the same commit as your first change.
@@ -98,6 +98,7 @@ Helpers merge to `main` on green Checks. Only the owner publishes (Lovable Publi
 - Sai Stock is a separate live app on a different Supabase (zpbpacxsmztxtgnvigto) — do not touch.
 
 ## Log (newest first)
+- 19 Nov 2026 · Claude · Step 6 merged (#257) after the owner ran its migration (verified). Step 7a on claude/patient-day: /my-day morning/evening list, no DB change; 1011 tests pass. Needs owner OK to merge + publish. Still to plan: phone notifications (web push keys) and caregiver link (consent + DB).
 - 19 Nov 2026 · Claude · Step 5 merged (#256) + published on owner's "Publish 5". Step 6 on claude/patient-profile: migration 20261119110000 (pending; local DB tests pass incl. 99p) + /my-profile. Owner ran the migration in the SQL Editor; verified live + ledger row; then merged + published.
 - 19 Nov 2026 · Claude · Step 4 merged (#255) after the owner ran its migration (verified). Step 5 on claude/find-my-info: /my-info + companion "Find my information"; no DB change; 999 tests, typecheck, build pass; phone-size walk-through OK. Needs owner OK to merge + publish.
 - 19 Nov 2026 · Claude · Step 3 merged (#254) after the owner ran its migration in the SQL Editor (verified). Step 4 on claude/appointments: migration 20261119090000 (pending; local DB tests pass incl. 99o) + /appointments + calendar file + companion tomorrow list. Owner ran the migration in the SQL Editor; verified live + ledger row; then merged + published.

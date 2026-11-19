@@ -11,6 +11,7 @@ import { useLang } from "@/lib/i18n";
 import { postGemma } from "@/lib/gemma-content";
 import { sortMeds, type CardMed } from "@/lib/med-card";
 import { pfUi } from "@/lib/patient-profile";
+import { pdUi } from "@/lib/patient-day";
 import { compUi as u, TOPICS, type Option, type Topic } from "@/lib/companion";
 
 export const Route = createFileRoute("/_authenticated/companion")({
@@ -109,7 +110,10 @@ function CompanionPage() {
         {!topic ? (
           <section className="space-y-3">
             <h2 className="text-xl font-bold">{t(u.pick)}</h2>
-            <Link to="/my-profile" className="block text-right font-semibold underline">{t(pfUi.open)}</Link>
+            <div className="grid grid-cols-2 gap-2">
+              <Link to="/my-day" className="flex min-h-14 items-center justify-center rounded-xl bg-primary px-2 text-center font-bold text-primary-foreground">{t(pdUi.open)}</Link>
+              <Link to="/my-profile" className="flex min-h-14 items-center justify-center rounded-xl border-2 border-primary px-2 text-center font-bold text-primary">{t(pfUi.open)}</Link>
+            </div>
             <ul className="grid grid-cols-2 gap-3">
               {TOPICS.map((x) => (
                 <li key={x.id}><button type="button" onClick={() => openTopic(x)} className="flex min-h-24 w-full flex-col items-center justify-center gap-1 rounded-2xl border-2 border-primary/30 bg-card p-3 text-center font-bold">
