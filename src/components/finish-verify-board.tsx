@@ -60,6 +60,22 @@ const items: AcceptanceItem[] = [
     next: "Run the single-item save/reopen check on Android; capture the slip and stock result.",
   },
   {
+    id: "chemist-morning-coach", role: "Chemist",
+    title: c("Daily shop coach · plans on this phone", "రోజువారీ షాప్ కోచ్ · ఈ ఫోన్‌లో ప్లాన్లు"),
+    benefit: c("Explore staff, customer, accounts, stock, marketing and administration plans without sign-in.", "సైన్ ఇన్ లేకుండా సిబ్బంది, కస్టమర్, ఖాతాలు, స్టాక్, మార్కెటింగ్, నిర్వహణ ప్లాన్లు చూడండి."),
+    routes: [{ href: "/demo/chemist?coach=true", label: c("Open no-sign-in coach", "సైన్ ఇన్ లేని కోచ్ తెరవండి") }],
+    steps: [
+      c("Open the Chemist role page while signed out. Tap the morning coach, choose a plan area, focus the box, then use the phone keyboard microphone or type a short test plan. Do not enter patient names or health details.", "లాగిన్ కాకుండా కెమిస్ట్ పాత్ర పేజీ తెరవండి. ఉదయపు కోచ్ నొక్కి, ప్లాన్ విభాగం ఎంచుకుని, బాక్స్ నొక్కి ఫోన్ కీబోర్డ్ మైక్‌తో మాట్లాడండి లేదా చిన్న టెస్ట్ ప్లాన్ టైప్ చేయండి. రోగి పేరు లేదా ఆరోగ్య వివరాలు నమోదు చేయవద్దు."),
+      c("Tap Save plan and Read aloud. Use Back, reopen the coach, switch English/Telugu, reload, and confirm the plan remains only in this phone's browser. Camera and file picker are not used on this page.", "ప్లాన్ సేవ్ చేయండి, చదివి వినిపించండి నొక్కండి. Back వాడి, కోచ్ మళ్లీ తెరిచి, ఇంగ్లీష్/తెలుగు మార్చి, రీలోడ్ చేసి ప్లాన్ ఈ ఫోన్ బ్రౌజర్‌లోనే ఉందో చూడండి. ఈ పేజీలో కెమెరా, ఫైల్ ఎంపిక ఉపయోగించబడవు."),
+    ],
+    saved: c("One editable plan per selected area, stored in this browser only; it is not synced to shop records. Templates are not AI-generated and do not read live business data.", "ఎంచుకున్న విభాగానికి సవరించగల ఒక ప్లాన్ ఈ బ్రౌజర్‌లోనే సేవ్ అవుతుంది; షాప్ రికార్డులకు సింక్ కాదు. నమూనాలు AIతో రూపొందినవి కావు, లైవ్ వ్యాపార డేటా చదవవు."),
+    reload: c("Save, leave the coach, reopen /demo/chemist?coach=true, reload, and confirm the same plan text remains. Delete it and verify it disappears.", "సేవ్ చేసి కోచ్ నుంచి బయటకు వెళ్లి /demo/chemist?coach=true మళ్లీ తెరిచి రీలోడ్ చేయండి; అదే ప్లాన్ ఉందో చూడండి. తొలగించి కనిపించదని నిర్ధారించండి."),
+    build: c("Free local-only planning pilot. Uses Android keyboard dictation and device speech synthesis when available. Live AI suggestions, shop data, recurring reminders, camera and files are not built here.", "ఉచిత, ఫోన్‌లోనే ఉండే ప్లానింగ్ పైలట్. అందుబాటులో ఉంటే ఆండ్రాయిడ్ కీబోర్డ్ డిక్టేషన్, ఫోన్ స్పీచ్ సింథసిస్ వాడుతుంది. లైవ్ AI సూచనలు, షాప్ డేటా, పునరావృత రిమైండర్లు, కెమెరా, ఫైళ్లు ఇక్కడ నిర్మించలేదు."),
+    blocker: "Not published or phone-verified; device keyboard dictation and Telugu read-aloud vary by phone.",
+    owner: "Chemist owner + Codex",
+    next: "Publish only after repository checks; then try one plan on the owner's Android and record dictation, TTS, local save/reload and Back results.",
+  },
+  {
     id: "shared-access", role: "Shared",
     title: c("Guest browsing and shared access", "గెస్ట్ బ్రౌజింగ్, భాగస్వామ్య ప్రవేశం"),
     benefit: c("Explore role screens without being forced into unreliable sign-in.", "నమ్మదగని లాగిన్‌లో చిక్కుకోకుండా పాత్రల స్క్రీన్‌లను చూడండి."),
