@@ -77,6 +77,8 @@ import { Route as AuthenticatedStockMovesRouteImport } from './routes/_authentic
 import { Route as AuthenticatedStockRecordsRouteImport } from './routes/_authenticated/stock-records'
 import { Route as AuthenticatedStockReportRouteImport } from './routes/_authenticated/stock-report'
 import { Route as AuthenticatedStockReviewRouteImport } from './routes/_authenticated/stock-review'
+import { Route as AuthenticatedTalkRouteImport } from './routes/_authenticated/talk'
+import { Route as AuthenticatedTodayRouteImport } from './routes/_authenticated/today'
 import { Route as AuthenticatedWelcomeRouteImport } from './routes/_authenticated/welcome'
 import { Route as AuthenticatedWhatsappLinkRouteImport } from './routes/_authenticated/whatsapp-link'
 import { Route as ApiClaudeReadRouteImport } from './routes/api/claude-read'
@@ -473,6 +475,16 @@ const AuthenticatedStockReviewRoute =
     path: '/stock-review',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedTalkRoute = AuthenticatedTalkRouteImport.update({
+  id: '/talk',
+  path: '/talk',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedTodayRoute = AuthenticatedTodayRouteImport.update({
+  id: '/today',
+  path: '/today',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedWelcomeRoute = AuthenticatedWelcomeRouteImport.update({
   id: '/welcome',
   path: '/welcome',
@@ -718,6 +730,8 @@ export interface FileRoutesByFullPath {
   '/stock-records': typeof AuthenticatedStockRecordsRoute
   '/stock-report': typeof AuthenticatedStockReportRoute
   '/stock-review': typeof AuthenticatedStockReviewRoute
+  '/talk': typeof AuthenticatedTalkRoute
+  '/today': typeof AuthenticatedTodayRoute
   '/welcome': typeof AuthenticatedWelcomeRoute
   '/whatsapp-link': typeof AuthenticatedWhatsappLinkRoute
   '/api/claude-read': typeof ApiClaudeReadRoute
@@ -821,6 +835,8 @@ export interface FileRoutesByTo {
   '/stock-records': typeof AuthenticatedStockRecordsRoute
   '/stock-report': typeof AuthenticatedStockReportRoute
   '/stock-review': typeof AuthenticatedStockReviewRoute
+  '/talk': typeof AuthenticatedTalkRoute
+  '/today': typeof AuthenticatedTodayRoute
   '/welcome': typeof AuthenticatedWelcomeRoute
   '/whatsapp-link': typeof AuthenticatedWhatsappLinkRoute
   '/api/claude-read': typeof ApiClaudeReadRoute
@@ -926,6 +942,8 @@ export interface FileRoutesById {
   '/_authenticated/stock-records': typeof AuthenticatedStockRecordsRoute
   '/_authenticated/stock-report': typeof AuthenticatedStockReportRoute
   '/_authenticated/stock-review': typeof AuthenticatedStockReviewRoute
+  '/_authenticated/talk': typeof AuthenticatedTalkRoute
+  '/_authenticated/today': typeof AuthenticatedTodayRoute
   '/_authenticated/welcome': typeof AuthenticatedWelcomeRoute
   '/_authenticated/whatsapp-link': typeof AuthenticatedWhatsappLinkRoute
   '/api/claude-read': typeof ApiClaudeReadRoute
@@ -1031,6 +1049,8 @@ export interface FileRouteTypes {
     | '/stock-records'
     | '/stock-report'
     | '/stock-review'
+    | '/talk'
+    | '/today'
     | '/welcome'
     | '/whatsapp-link'
     | '/api/claude-read'
@@ -1134,6 +1154,8 @@ export interface FileRouteTypes {
     | '/stock-records'
     | '/stock-report'
     | '/stock-review'
+    | '/talk'
+    | '/today'
     | '/welcome'
     | '/whatsapp-link'
     | '/api/claude-read'
@@ -1238,6 +1260,8 @@ export interface FileRouteTypes {
     | '/_authenticated/stock-records'
     | '/_authenticated/stock-report'
     | '/_authenticated/stock-review'
+    | '/_authenticated/talk'
+    | '/_authenticated/today'
     | '/_authenticated/welcome'
     | '/_authenticated/whatsapp-link'
     | '/api/claude-read'
@@ -1796,6 +1820,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedStockReviewRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/talk': {
+      id: '/_authenticated/talk'
+      path: '/talk'
+      fullPath: '/talk'
+      preLoaderRoute: typeof AuthenticatedTalkRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/today': {
+      id: '/_authenticated/today'
+      path: '/today'
+      fullPath: '/today'
+      preLoaderRoute: typeof AuthenticatedTodayRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/welcome': {
       id: '/_authenticated/welcome'
       path: '/welcome'
@@ -2085,6 +2123,8 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedStockRecordsRoute: typeof AuthenticatedStockRecordsRoute
   AuthenticatedStockReportRoute: typeof AuthenticatedStockReportRoute
   AuthenticatedStockReviewRoute: typeof AuthenticatedStockReviewRoute
+  AuthenticatedTalkRoute: typeof AuthenticatedTalkRoute
+  AuthenticatedTodayRoute: typeof AuthenticatedTodayRoute
   AuthenticatedWelcomeRoute: typeof AuthenticatedWelcomeRoute
   AuthenticatedWhatsappLinkRoute: typeof AuthenticatedWhatsappLinkRoute
   AuthenticatedBizIdRoute: typeof AuthenticatedBizIdRoute
@@ -2149,6 +2189,8 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedStockRecordsRoute: AuthenticatedStockRecordsRoute,
   AuthenticatedStockReportRoute: AuthenticatedStockReportRoute,
   AuthenticatedStockReviewRoute: AuthenticatedStockReviewRoute,
+  AuthenticatedTalkRoute: AuthenticatedTalkRoute,
+  AuthenticatedTodayRoute: AuthenticatedTodayRoute,
   AuthenticatedWelcomeRoute: AuthenticatedWelcomeRoute,
   AuthenticatedWhatsappLinkRoute: AuthenticatedWhatsappLinkRoute,
   AuthenticatedBizIdRoute: AuthenticatedBizIdRoute,

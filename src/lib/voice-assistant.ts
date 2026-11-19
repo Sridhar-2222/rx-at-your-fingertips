@@ -4,7 +4,8 @@ const p = (en: string, te: string) => ({ en, te });
 export const voiceUi = {
   title: p("Voice assistant", "వాయిస్ సహాయకుడు"),
   start: p("Speak", "చెప్పండి"), stop: p("Stop", "ఆపండి"),
-  close: p("Close", "మూసివేయండి"), language: p("Voice language", "వాయిస్ భాష"),
+  close: p("Close", "మూసివేయండి"),
+  talk: p("Talk step by step (order, patient, prescription…)", "దశలవారీగా మాట్లాడండి (ఆర్డర్, పేషెంట్, ప్రిస్క్రిప్షన్…)"), language: p("Voice language", "వాయిస్ భాష"),
   listening: p("Listening…", "వింటున్నాను…"),
   type: p("Couldn't hear you — please type.", "వినిపించలేదు — దయచేసి టైప్ చేయండి."),
   command: p("What do you need?", "ఏం కావాలి?"), go: p("Find action", "పని కనుగొనండి"),
