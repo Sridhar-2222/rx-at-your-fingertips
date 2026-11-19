@@ -32,6 +32,7 @@ import { Route as TermsRouteImport } from './routes/terms'
 import { Route as VaultRouteImport } from './routes/vault'
 import { Route as AuthenticatedAccountsRouteImport } from './routes/_authenticated/accounts'
 import { Route as AuthenticatedAnnouncementsRouteImport } from './routes/_authenticated/announcements'
+import { Route as AuthenticatedAppointmentsRouteImport } from './routes/_authenticated/appointments'
 import { Route as AuthenticatedAttendanceRouteImport } from './routes/_authenticated/attendance'
 import { Route as AuthenticatedBizRouteImport } from './routes/_authenticated/biz'
 import { Route as AuthenticatedBulkReminderRouteImport } from './routes/_authenticated/bulk-reminder'
@@ -231,6 +232,12 @@ const AuthenticatedAnnouncementsRoute =
   AuthenticatedAnnouncementsRouteImport.update({
     id: '/announcements',
     path: '/announcements',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedAppointmentsRoute =
+  AuthenticatedAppointmentsRouteImport.update({
+    id: '/appointments',
+    path: '/appointments',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedAttendanceRoute = AuthenticatedAttendanceRouteImport.update({
@@ -710,6 +717,7 @@ export interface FileRoutesByFullPath {
   '/vault': typeof VaultRoute
   '/accounts': typeof AuthenticatedAccountsRoute
   '/announcements': typeof AuthenticatedAnnouncementsRoute
+  '/appointments': typeof AuthenticatedAppointmentsRoute
   '/attendance': typeof AuthenticatedAttendanceRoute
   '/biz': typeof AuthenticatedBizRoute
   '/bulk-reminder': typeof AuthenticatedBulkReminderRoute
@@ -819,6 +827,7 @@ export interface FileRoutesByTo {
   '/vault': typeof VaultRoute
   '/accounts': typeof AuthenticatedAccountsRoute
   '/announcements': typeof AuthenticatedAnnouncementsRoute
+  '/appointments': typeof AuthenticatedAppointmentsRoute
   '/attendance': typeof AuthenticatedAttendanceRoute
   '/biz': typeof AuthenticatedBizRoute
   '/bulk-reminder': typeof AuthenticatedBulkReminderRoute
@@ -930,6 +939,7 @@ export interface FileRoutesById {
   '/vault': typeof VaultRoute
   '/_authenticated/accounts': typeof AuthenticatedAccountsRoute
   '/_authenticated/announcements': typeof AuthenticatedAnnouncementsRoute
+  '/_authenticated/appointments': typeof AuthenticatedAppointmentsRoute
   '/_authenticated/attendance': typeof AuthenticatedAttendanceRoute
   '/_authenticated/biz': typeof AuthenticatedBizRoute
   '/_authenticated/bulk-reminder': typeof AuthenticatedBulkReminderRoute
@@ -1041,6 +1051,7 @@ export interface FileRouteTypes {
     | '/vault'
     | '/accounts'
     | '/announcements'
+    | '/appointments'
     | '/attendance'
     | '/biz'
     | '/bulk-reminder'
@@ -1150,6 +1161,7 @@ export interface FileRouteTypes {
     | '/vault'
     | '/accounts'
     | '/announcements'
+    | '/appointments'
     | '/attendance'
     | '/biz'
     | '/bulk-reminder'
@@ -1260,6 +1272,7 @@ export interface FileRouteTypes {
     | '/vault'
     | '/_authenticated/accounts'
     | '/_authenticated/announcements'
+    | '/_authenticated/appointments'
     | '/_authenticated/attendance'
     | '/_authenticated/biz'
     | '/_authenticated/bulk-reminder'
@@ -1553,6 +1566,13 @@ declare module '@tanstack/react-router' {
       path: '/announcements'
       fullPath: '/announcements'
       preLoaderRoute: typeof AuthenticatedAnnouncementsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/appointments': {
+      id: '/_authenticated/appointments'
+      path: '/appointments'
+      fullPath: '/appointments'
+      preLoaderRoute: typeof AuthenticatedAppointmentsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/attendance': {
@@ -2156,6 +2176,7 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAccountsRoute: typeof AuthenticatedAccountsRoute
   AuthenticatedAnnouncementsRoute: typeof AuthenticatedAnnouncementsRoute
+  AuthenticatedAppointmentsRoute: typeof AuthenticatedAppointmentsRoute
   AuthenticatedAttendanceRoute: typeof AuthenticatedAttendanceRoute
   AuthenticatedBizRoute: typeof AuthenticatedBizRoute
   AuthenticatedBulkReminderRoute: typeof AuthenticatedBulkReminderRoute
@@ -2225,6 +2246,7 @@ interface AuthenticatedRouteRouteChildren {
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAccountsRoute: AuthenticatedAccountsRoute,
   AuthenticatedAnnouncementsRoute: AuthenticatedAnnouncementsRoute,
+  AuthenticatedAppointmentsRoute: AuthenticatedAppointmentsRoute,
   AuthenticatedAttendanceRoute: AuthenticatedAttendanceRoute,
   AuthenticatedBizRoute: AuthenticatedBizRoute,
   AuthenticatedBulkReminderRoute: AuthenticatedBulkReminderRoute,
