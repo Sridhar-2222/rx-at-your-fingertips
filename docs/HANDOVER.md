@@ -6,7 +6,7 @@ where they stopped before ending. The owner (Sridhar) decides priorities and app
 ## Baton (only one helper changes code at a time)
 | Holder | Since | Task | Branch |
 | --- | --- | --- | --- |
-| Claude | 19 Nov 2026 | Patient step 7a: My day (no DB change); PR open | claude/patient-day |
+| Claude | 19 Nov 2026 | Step 7c phone notifications (owner sets keys in Lovable secrets) | claude/push-notifications |
 
 To take the baton: check the holder above has written "released" in the log below (or 24 h have passed with no log
 entry), then put your name here in the same commit as your first change.
@@ -98,6 +98,8 @@ Helpers merge to `main` on green Checks. Only the owner publishes (Lovable Publi
 - Sai Stock is a separate live app on a different Supabase (zpbpacxsmztxtgnvigto) — do not touch.
 
 ## Log (newest first)
+- 19 Nov 2026 · Claude · Owner: "Both caregiver and notifications". Caregiver link built on claude/caregiver-link: migration 20261119130000 (pending; local DB tests pass incl. 99q: patient/carer/stranger isolation, stop really stops) + /caregivers, /caregiver/join/$code, /caregiver. Owner ran the migration in the SQL Editor; verified live + ledger row; then merged + published. Notifications next (needs VAPID keys set by the owner in Lovable secrets; never in chat).
+- 19 Nov 2026 · Claude · Step 7a merged (#258) + published on owner's "Publish 7". Patient Fingertip now has: companion (9 topics), medicine times + ticks, sugar/BP entry, appointments + calendar file, Find my information, My profile, My day. All four new tables live and verified (owner ran SQL Editor). Baton released. Next (owner to choose): phone notifications (web push; needs VAPID keys in Lovable secrets + a scheduled sender) or caregiver link (consent table + RLS).
 - 19 Nov 2026 · Claude · Step 6 merged (#257) after the owner ran its migration (verified). Step 7a on claude/patient-day: /my-day morning/evening list, no DB change; 1011 tests pass. Needs owner OK to merge + publish. Still to plan: phone notifications (web push keys) and caregiver link (consent + DB).
 - 19 Nov 2026 · Claude · Step 5 merged (#256) + published on owner's "Publish 5". Step 6 on claude/patient-profile: migration 20261119110000 (pending; local DB tests pass incl. 99p) + /my-profile. Owner ran the migration in the SQL Editor; verified live + ledger row; then merged + published.
 - 19 Nov 2026 · Claude · Step 4 merged (#255) after the owner ran its migration (verified). Step 5 on claude/find-my-info: /my-info + companion "Find my information"; no DB change; 999 tests, typecheck, build pass; phone-size walk-through OK. Needs owner OK to merge + publish.
