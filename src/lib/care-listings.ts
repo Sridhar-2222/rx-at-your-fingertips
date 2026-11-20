@@ -84,6 +84,7 @@ export const LISTING_KINDS = [
   "blood_bank",
   "pharmacy_24x7",
   "transport",
+  "heavy_vehicle",
 ] as const;
 export type ListingKind = (typeof LISTING_KINDS)[number];
 export const kindLabel: Record<ListingKind, T> = {
@@ -92,12 +93,13 @@ export const kindLabel: Record<ListingKind, T> = {
   ambulance: { en: "Ambulance", te: "అంబులెన్స్" },
   blood_bank: { en: "Blood bank", te: "బ్లడ్ బ్యాంక్" },
   pharmacy_24x7: { en: "24-hour pharmacy", te: "24 గంటల ఫార్మసీ" },
-  transport: { en: "Patient transport (auto / vehicle)", te: "రోగుల రవాణా (ఆటో / వాహనం)" },
+  transport: { en: "Village auto (route & timings)", te: "గ్రామ ఆటో (రూట్ & సమయాలు)" },
+  heavy_vehicle: { en: "Heavy / goods vehicle", te: "భారీ / సరుకు వాహనం" },
 };
 export const GROUPS = {
   labs: ["lab"],
   emergency: ["emergency", "ambulance", "blood_bank", "pharmacy_24x7"],
-  transport: ["transport"],
+  transport: ["transport", "heavy_vehicle"],
 } as const satisfies Record<string, readonly ListingKind[]>;
 export type Group = keyof typeof GROUPS;
 
@@ -107,11 +109,13 @@ export const AMBULANCE_LINES: { number: string; label: T }[] = [
   { number: "102", label: { en: "Mother & child vehicle — free", te: "తల్లి & బిడ్డ వాహనం — ఉచితం" } },
 ];
 export const sideUi = {
-  button: { en: "Ambulance", te: "అంబులెన్స్" },
-  title: { en: "Ambulance & transport", te: "అంబులెన్స్ & రవాణా" },
+  button: { en: "Transport", te: "రవాణా" },
+  title: { en: "Transport", te: "రవాణా" },
   ambulances: { en: "Private ambulances", te: "ప్రైవేట్ అంబులెన్స్‌లు" },
-  transport: { en: "Transport vehicles (autos) for patients", te: "రోగుల కోసం వాహనాలు (ఆటోలు)" },
-  notAmbulance: { en: "Not an ambulance. In an emergency call 108 first.", te: "ఇది అంబులెన్స్ కాదు. అత్యవసరమైతే ముందు 108కి కాల్ చేయండి." },
+  transport: { en: "Village autos — routes & timings", te: "గ్రామ ఆటోలు — రూట్లు & సమయాలు" },
+  heavy: { en: "Heavy & goods vehicles", te: "భారీ & సరుకు వాహనాలు" },
+  emergencyHead: { en: "Ambulance & hospital emergency", te: "అంబులెన్స్ & ఆసుపత్రి అత్యవసరం" },
+  notAmbulance: { en: "Not an ambulance. For a medical emergency call 108.", te: "ఇది అంబులెన్స్ కాదు. వైద్య అత్యవసరానికి 108కి కాల్ చేయండి." },
   none: { en: "None listed yet.", te: "ఇంకా ఎవరూ లేరు." },
   call: { en: "Call", te: "కాల్" },
   night: { en: "24 hours", te: "24 గంటలు" },

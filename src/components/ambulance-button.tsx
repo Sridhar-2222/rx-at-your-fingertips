@@ -2,14 +2,14 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Link } from "@tanstack/react-router";
-import { Ambulance, Car, Hospital, Phone, X } from "lucide-react";
+import { Ambulance, Car, Hospital, Phone, Truck, X } from "lucide-react";
 import { useCareListings } from "@/hooks/use-care-listings";
 import { useLang } from "@/lib/i18n";
 import { telHref } from "@/lib/modules";
 import { AMBULANCE_LINES, EMERGENCY_FACILITY_TYPES, emergencyHospitals, sideList, sideUi as u, type DirHospital, type Listing } from "@/lib/care-listings";
 
-/** Red side button on every page (owner, 20 Nov 2026): ambulance first (108, 102, private ambulances), then
- *  transport vehicles for patients. Only Call buttons: no booking, nothing saved. Listings are the public
+/** Transport side button on every page (owner, 20 Nov 2026: "it is a transport page where autos, heavy vehicles
+ *  and hospital emergency numbers are part"): autos, heavy/goods vehicles, then ambulance + hospital emergency. Only Call buttons: no booking, nothing saved. Listings are the public
  *  directory (care_listings, editor-maintained, verification shown). */
 export function AmbulanceButton() {
   const { t } = useLang();
@@ -21,9 +21,12 @@ export function AmbulanceButton() {
       {open && (
         <section aria-label={t(u.title)} className="absolute bottom-0 left-2 max-h-[75dvh] w-80 max-w-[calc(100vw-1rem)] overflow-y-auto rounded-2xl border bg-background p-3 shadow-xl">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="font-display text-lg font-semibold text-destructive">{t(u.title)}</h2>
+            <h2 className="font-display text-lg font-semibold text-primary">{t(u.title)}</h2>
             <button type="button" aria-label={t(u.close)} onClick={() => setOpen(false)} className="grid h-12 w-12 place-items-center rounded-full"><X /></button>
           </div>
+          <Group icon={<Car aria-hidden className="h-5 w-5" />} title={t(u.transport)} rows={sideList(rows, "transport")} loading={data.isPending} link="transport" />
+          <Group icon={<Truck aria-hidden className="h-5 w-5" />} title={t(u.heavy)} rows={sideList(rows, "heavy_vehicle")} loading={data.isPending} link="transport" />
+          <h3 className="mt-5 border-t pt-3 font-display text-base font-semibold text-destructive">{t(u.emergencyHead)}</h3>
           <ul className="mt-2 space-y-2">
             {AMBULANCE_LINES.map((l) => (
               <li key={l.number}>
@@ -36,12 +39,11 @@ export function AmbulanceButton() {
           <Group icon={<Ambulance aria-hidden className="h-5 w-5" />} title={t(u.ambulances)} rows={sideList(rows, "ambulance")} loading={data.isPending} link="emergency" />
           <Group icon={<Hospital aria-hidden className="h-5 w-5" />} title={t(u.hospitals)} rows={sideList(rows, "emergency")} loading={data.isPending} link="emergency" hideEmpty />
           <HospitalNumbers />
-          <Group icon={<Car aria-hidden className="h-5 w-5" />} title={t(u.transport)} note={t(u.notAmbulance)} rows={sideList(rows, "transport")} loading={data.isPending} link="transport" />
         </section>
       )}
       <button type="button" aria-label={t(u.title)} title={t(u.title)} onClick={() => setOpen((v) => !v)}
-        className="flex min-h-14 items-center gap-1 rounded-r-2xl bg-destructive py-2 pl-2 pr-3 text-xs font-bold text-destructive-foreground shadow-lg">
-        <Ambulance aria-hidden className="h-6 w-6" /><span className="sr-only sm:not-sr-only">{t(u.button)}</span>
+        className="flex min-h-14 items-center gap-1 rounded-r-2xl bg-primary py-2 pl-2 pr-3 text-xs font-bold text-primary-foreground shadow-lg">
+        <Car aria-hidden className="h-6 w-6" /><span className="sr-only sm:not-sr-only">{t(u.button)}</span>
       </button>
     </div>
   );
@@ -61,6 +63,7 @@ function Group({ icon, title, note, rows, loading, link, hideEmpty }: { icon: Re
               <div className="min-w-0 flex-1">
                 <p className="break-words font-semibold">{r.name}</p>
                 <p className="text-xs text-muted-foreground">{r.town}{r.open_24x7 ? ` · ${t(u.night)}` : ""}{r.verification_status !== "verified" ? ` · ${t(u.unverified)}` : ""}</p>
+                {(r.services || r.timings) && <p className="text-xs">{[r.services, r.timings].filter(Boolean).join(" · ")}</p>}
               </div>
               <a href={telHref(r.phone ?? "") ?? undefined} className="flex min-h-11 shrink-0 items-center gap-1 rounded-lg bg-primary px-3 font-bold text-primary-foreground"><Phone aria-hidden className="h-4 w-4" />{t(u.call)}</a>
             </li>
