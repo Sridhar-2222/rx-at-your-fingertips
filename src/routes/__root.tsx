@@ -17,6 +17,7 @@ import { OfflineBanner } from "../components/net-status";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { registerServiceWorker } from "../lib/pwa";
 import { VoiceAssistant } from "../components/voice-assistant";
+import { AmbulanceButton } from "../components/ambulance-button";
 
 function NotFoundComponent() {
   const { t } = useLang();
@@ -141,6 +142,7 @@ function RootComponent() {
         <OfflineBanner />
         <Outlet />
         <VoiceAssistant />
+        <AmbulanceButton />
       </LangProvider>
     </QueryClientProvider>
   );
