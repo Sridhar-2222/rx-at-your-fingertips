@@ -8,7 +8,7 @@ import { isDeviceAccount, rememberPilotShop } from "@/lib/pilot-session";
 import { useSession } from "@/hooks/use-session";
 import { authUi, pilotDeviceAccessEnabled } from "@/lib/auth-content";
 import type { ReactNode } from "react";
-import { Lock, LogOut, UserRound } from "lucide-react";
+import { Car, Lock, LogOut, UserRound } from "lucide-react";
 import { useState } from "react";
 import { accountLabel, accountsUi, clearCurrentSignInOnly, forgetAccount, savedAccounts, switchToAccount } from "@/lib/saved-accounts";
 import { ui } from "@/lib/content";
@@ -33,16 +33,16 @@ import { useVertical } from "@/lib/use-vertical";
 import { saveVertical, verticalName, verticalPath, verticalUi } from "@/lib/verticals";
 
 /** brand: shown instead of "Rx Fingertip" (e.g. Fingertip Vault on the vault pages). */
-export type ShellBrand = { name: { en: string; te: string }; to: "/vault" };
+export type ShellBrand = { name: { en: string; te: string }; to: "/vault" | "/transport" };
 export function SiteShell({ children, brand }: { children: ReactNode; brand?: ShellBrand }) {
   const { t, toggle, lang } = useLang();
   const app = useVertical();
   return (
     <div lang={lang} className="flex min-h-screen flex-col bg-background text-foreground">
-      <header className="sticky top-0 z-20 bg-primary text-primary-foreground">
+      <header className="sticky top-0 z-20 border-b border-border bg-background/90 text-foreground backdrop-blur">
         <div className="mx-auto flex max-w-3xl items-center justify-between gap-2 px-4 py-3 sm:gap-3">
           <Link to={brand?.to ?? (app ? verticalPath(app) : "/apps")} className="flex min-h-11 min-w-0 items-center gap-2 font-display text-base font-bold leading-tight sm:text-xl">
-            <span aria-hidden className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-accent text-accent-foreground">{brand ? <Lock className="h-5 w-5" /> : "Rx"}</span>
+            <span aria-hidden className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-accent text-accent-foreground">{brand ? (brand.to === "/transport" ? <Car className="h-5 w-5" /> : <Lock className="h-5 w-5" />) : "Rx"}</span>
             {brand ? t(brand.name) : app ? t(verticalName[app]) : "Rx Fingertip"}
           </Link>
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
@@ -69,7 +69,7 @@ export function SiteShell({ children, brand }: { children: ReactNode; brand?: Sh
         <OwnerObservations />
         <SignedInShare />
       </OwnerOnly>
-      <footer className="bg-primary text-primary-foreground">
+      <footer className="border-t border-border bg-secondary/60 text-muted-foreground">
         <div className="mx-auto max-w-5xl px-4 py-6">
           {app && (
             <button
