@@ -112,11 +112,12 @@ export function VoiceAssistant() {
     }
     pageActions(command);
   }
-  // Own saved photos only (RLS capture_read_own); read-only; short signed links.
+  // Saved photos (staff: own; owners/admins: whole shop); read-only; short signed links.
   async function showPhotos(f: PhotoFind, te: boolean) {
     setHits([]); setNote(te ? "ఫోటోలు వెతుకుతున్నాను…" : "Looking for photos…");
-    const { data, error } = await supabase.from("chemist_capture_drafts").select("id,operation,created_at,photos,details")
-      .eq("business_id", shop).in("operation", ["product", "purchase"]).order("created_at", { ascending: false }).limit(500);
+    // find_capture_photos: own captures for staff; the whole shop's product/bill captures for owners/admins (20261120090000).
+    const rpc = supabase.rpc as unknown as (fn: string, args: Record<string, unknown>) => Promise<{ data: unknown; error: unknown }>;
+    const { data, error } = await rpc("find_capture_photos", { p_business: shop });
     if (error) { setNote(""); speak(te ? "ఇప్పుడు చూడలేకపోయాను. మళ్ళీ ప్రయత్నించండి." : "Couldn't check right now. Please try again."); return; }
     const found = findPhotos((data ?? []) as unknown as FoundDraft[], f.what, f.words);
     const withUrls = await Promise.all(found.map(async (h) => {
