@@ -23,6 +23,24 @@ describe("voice AI mapping", () => {
     expect(q && "product" in q && q.product.length <= 60 && !q.product.includes("<")).toBe(true);
   });
   test("prompt caps the text", () => {
-    expect(voiceAiPrompt("a".repeat(1000)).length).toBeLessThan(1600);
+    expect(voiceAiPrompt("a".repeat(1000)).length - voiceAiPrompt("").length).toBeLessThanOrEqual(302);
+  });
+});
+
+import { toVoiceIntent, VOICE_PAGES } from "./voice-ai";
+describe("voice AI pages", () => {
+  test("open a known page", () => {
+    expect(toVoiceIntent({ kind: "open", page: "quick_photos" })).toMatchObject({ type: "open", page: { path: "/photo-pilot" } });
+  });
+  test("unknown page refused", () => {
+    expect(toVoiceIntent({ kind: "open", page: "admin" })).toBeNull();
+    expect(toVoiceIntent({ kind: "open", page: "/etc/passwd" })).toBeNull();
+  });
+  test("questions still work", () => {
+    expect(toVoiceIntent({ kind: "expiry" })).toEqual({ type: "question", question: { kind: "expiry" } });
+  });
+  test("ids unique, paths internal", () => {
+    expect(new Set(VOICE_PAGES.map((p) => p.id)).size).toBe(VOICE_PAGES.length);
+    expect(VOICE_PAGES.every((p) => p.path.startsWith("/") && !p.path.startsWith("//"))).toBe(true);
   });
 });
