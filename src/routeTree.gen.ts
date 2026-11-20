@@ -104,6 +104,7 @@ import { Route as ApiVaultAskRouteImport } from './routes/api/vault-ask'
 import { Route as ApiVaultBillReadRouteImport } from './routes/api/vault-bill-read'
 import { Route as ApiVisionReadRouteImport } from './routes/api/vision-read'
 import { Route as ApiVitalDailyRouteImport } from './routes/api/vital-daily'
+import { Route as ApiVoiceUnderstandRouteImport } from './routes/api/voice-understand'
 import { Route as DashboardsIndexRouteImport } from './routes/dashboards.index'
 import { Route as DashboardsRoleRouteImport } from './routes/dashboards.$role'
 import { Route as DemoIndexRouteImport } from './routes/demo.index'
@@ -627,6 +628,11 @@ const ApiVitalDailyRoute = ApiVitalDailyRouteImport.update({
   path: '/api/vital-daily',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiVoiceUnderstandRoute = ApiVoiceUnderstandRouteImport.update({
+  id: '/api/voice-understand',
+  path: '/api/voice-understand',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DashboardsIndexRoute = DashboardsIndexRouteImport.update({
   id: '/dashboards/',
   path: '/dashboards/',
@@ -844,6 +850,7 @@ export interface FileRoutesByFullPath {
   '/api/vault-bill-read': typeof ApiVaultBillReadRoute
   '/api/vision-read': typeof ApiVisionReadRoute
   '/api/vital-daily': typeof ApiVitalDailyRoute
+  '/api/voice-understand': typeof ApiVoiceUnderstandRoute
   '/dashboards/$role': typeof DashboardsRoleRoute
   '/demo/$role': typeof DemoRoleRoute
   '/jobs/$group': typeof JobsGroupRoute
@@ -963,6 +970,7 @@ export interface FileRoutesByTo {
   '/api/vault-bill-read': typeof ApiVaultBillReadRoute
   '/api/vision-read': typeof ApiVisionReadRoute
   '/api/vital-daily': typeof ApiVitalDailyRoute
+  '/api/voice-understand': typeof ApiVoiceUnderstandRoute
   '/dashboards/$role': typeof DashboardsRoleRoute
   '/demo/$role': typeof DemoRoleRoute
   '/jobs/$group': typeof JobsGroupRoute
@@ -1084,6 +1092,7 @@ export interface FileRoutesById {
   '/api/vault-bill-read': typeof ApiVaultBillReadRoute
   '/api/vision-read': typeof ApiVisionReadRoute
   '/api/vital-daily': typeof ApiVitalDailyRoute
+  '/api/voice-understand': typeof ApiVoiceUnderstandRoute
   '/dashboards/$role': typeof DashboardsRoleRoute
   '/demo/$role': typeof DemoRoleRoute
   '/jobs/$group': typeof JobsGroupRoute
@@ -1205,6 +1214,7 @@ export interface FileRouteTypes {
     | '/api/vault-bill-read'
     | '/api/vision-read'
     | '/api/vital-daily'
+    | '/api/voice-understand'
     | '/dashboards/$role'
     | '/demo/$role'
     | '/jobs/$group'
@@ -1324,6 +1334,7 @@ export interface FileRouteTypes {
     | '/api/vault-bill-read'
     | '/api/vision-read'
     | '/api/vital-daily'
+    | '/api/voice-understand'
     | '/dashboards/$role'
     | '/demo/$role'
     | '/jobs/$group'
@@ -1444,6 +1455,7 @@ export interface FileRouteTypes {
     | '/api/vault-bill-read'
     | '/api/vision-read'
     | '/api/vital-daily'
+    | '/api/voice-understand'
     | '/dashboards/$role'
     | '/demo/$role'
     | '/jobs/$group'
@@ -1504,6 +1516,7 @@ export interface RootRouteChildren {
   ApiVaultBillReadRoute: typeof ApiVaultBillReadRoute
   ApiVisionReadRoute: typeof ApiVisionReadRoute
   ApiVitalDailyRoute: typeof ApiVitalDailyRoute
+  ApiVoiceUnderstandRoute: typeof ApiVoiceUnderstandRoute
   DashboardsRoleRoute: typeof DashboardsRoleRoute
   DemoRoleRoute: typeof DemoRoleRoute
   JobsGroupRoute: typeof JobsGroupRoute
@@ -2183,6 +2196,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiVitalDailyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/voice-understand': {
+      id: '/api/voice-understand'
+      path: '/api/voice-understand'
+      fullPath: '/api/voice-understand'
+      preLoaderRoute: typeof ApiVoiceUnderstandRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/dashboards/': {
       id: '/dashboards/'
       path: '/dashboards'
@@ -2539,6 +2559,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiVaultBillReadRoute: ApiVaultBillReadRoute,
   ApiVisionReadRoute: ApiVisionReadRoute,
   ApiVitalDailyRoute: ApiVitalDailyRoute,
+  ApiVoiceUnderstandRoute: ApiVoiceUnderstandRoute,
   DashboardsRoleRoute: DashboardsRoleRoute,
   DemoRoleRoute: DemoRoleRoute,
   JobsGroupRoute: JobsGroupRoute,
