@@ -9,7 +9,7 @@ import { filterDirectory, isVerified, mUi, telHref, type DirRow } from "@/lib/mo
 import { CareListings } from "@/components/care-listings";
 import { clUi } from "@/lib/care-listings";
 
-const TABS = ["hospitals", "labs", "emergency"] as const;
+const TABS = ["hospitals", "labs", "emergency", "transport"] as const;
 type Tab = (typeof TABS)[number];
 
 export const Route = createFileRoute("/directory")({
@@ -33,12 +33,12 @@ export const Route = createFileRoute("/directory")({
 function DirectoryPage() {
   const { t } = useLang();
   const { tab = "hospitals", q = "" } = Route.useSearch();
-  const label = { hospitals: clUi.tabHospitals, labs: clUi.tabLabs, emergency: clUi.tabEmergency } as const;
+  const label = { hospitals: clUi.tabHospitals, labs: clUi.tabLabs, emergency: clUi.tabEmergency, transport: clUi.tabTransport } as const;
   return (
     <SiteShell>
       <div className="mx-auto max-w-3xl space-y-4 px-4 py-6">
         <h1 className="text-3xl font-bold text-primary">{t(mUi.dirTitle)}</h1>
-        <nav aria-label={t(mUi.dirTitle)} className="grid grid-cols-3 gap-1 rounded-xl bg-muted p-1">
+        <nav aria-label={t(mUi.dirTitle)} className="grid grid-cols-4 gap-1 rounded-xl bg-muted p-1">
           {TABS.map((k) => (
             <Link key={k} to="/directory" search={k === "hospitals" ? {} : { tab: k }} aria-current={tab === k ? "page" : undefined}
               className={`flex min-h-11 items-center justify-center rounded-lg text-sm font-bold ${tab === k ? "bg-background text-primary shadow" : ""} ${k === "emergency" ? "text-destructive" : ""}`}>

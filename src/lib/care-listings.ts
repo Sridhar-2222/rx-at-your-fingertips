@@ -5,6 +5,7 @@ export const clUi = {
   tabHospitals: { en: "Hospitals", te: "ఆసుపత్రులు" },
   tabLabs: { en: "Labs", te: "ల్యాబ్‌లు" },
   tabEmergency: { en: "Emergency", te: "అత్యవసరం" },
+  tabTransport: { en: "Transport", te: "రవాణా" },
   labsIntro: {
     en: 'Diagnostic labs and collection centres. "Verified" means our team phoned and confirmed the details.',
     te: 'డయాగ్నస్టిక్ ల్యాబ్‌లు, సేకరణ కేంద్రాలు. "నిర్ధారించబడింది" అంటే మా బృందం ఫోన్ చేసి వివరాలు నిర్ధారించింది.',
@@ -82,6 +83,7 @@ export const LISTING_KINDS = [
   "ambulance",
   "blood_bank",
   "pharmacy_24x7",
+  "transport",
 ] as const;
 export type ListingKind = (typeof LISTING_KINDS)[number];
 export const kindLabel: Record<ListingKind, T> = {
@@ -90,12 +92,42 @@ export const kindLabel: Record<ListingKind, T> = {
   ambulance: { en: "Ambulance", te: "అంబులెన్స్" },
   blood_bank: { en: "Blood bank", te: "బ్లడ్ బ్యాంక్" },
   pharmacy_24x7: { en: "24-hour pharmacy", te: "24 గంటల ఫార్మసీ" },
+  transport: { en: "Patient transport (auto / vehicle)", te: "రోగుల రవాణా (ఆటో / వాహనం)" },
 };
 export const GROUPS = {
   labs: ["lab"],
   emergency: ["emergency", "ambulance", "blood_bank", "pharmacy_24x7"],
+  transport: ["transport"],
 } as const satisfies Record<string, readonly ListingKind[]>;
 export type Group = keyof typeof GROUPS;
+
+/** Side button (owner, 20 Nov 2026): ambulance first, then transport vehicles. Fixed national numbers. */
+export const AMBULANCE_LINES: { number: string; label: T }[] = [
+  { number: "108", label: { en: "Ambulance — free, any emergency", te: "అంబులెన్స్ — ఉచితం, ఏ అత్యవసరమైనా" } },
+  { number: "102", label: { en: "Mother & child vehicle — free", te: "తల్లి & బిడ్డ వాహనం — ఉచితం" } },
+];
+export const sideUi = {
+  button: { en: "Ambulance", te: "అంబులెన్స్" },
+  title: { en: "Ambulance & transport", te: "అంబులెన్స్ & రవాణా" },
+  ambulances: { en: "Private ambulances", te: "ప్రైవేట్ అంబులెన్స్‌లు" },
+  transport: { en: "Transport vehicles (autos) for patients", te: "రోగుల కోసం వాహనాలు (ఆటోలు)" },
+  notAmbulance: { en: "Not an ambulance. In an emergency call 108 first.", te: "ఇది అంబులెన్స్ కాదు. అత్యవసరమైతే ముందు 108కి కాల్ చేయండి." },
+  none: { en: "None listed yet.", te: "ఇంకా ఎవరూ లేరు." },
+  call: { en: "Call", te: "కాల్" },
+  night: { en: "24 hours", te: "24 గంటలు" },
+  unverified: { en: "Not verified — confirm on the phone", te: "నిర్ధారించలేదు — ఫోన్‌లో అడగండి" },
+  all: { en: "See all", te: "అన్నీ చూడండి" },
+  close: { en: "Close", te: "మూసివేయండి" },
+};
+
+/** Active listings of one kind with a phone, verified first, then 24-hour, then by name. */
+export function sideList(rows: readonly Listing[], kind: ListingKind, limit = 8): Listing[] {
+  return rows
+    .filter((r) => r.active && r.kind === kind && !!r.phone)
+    .sort((a, b) => Number(b.verification_status === "verified") - Number(a.verification_status === "verified")
+      || Number(b.open_24x7) - Number(a.open_24x7) || a.name.localeCompare(b.name))
+    .slice(0, limit);
+}
 
 /** National emergency numbers in India (fixed content, not from the database). */
 export const HELPLINES: { number: string; label: T }[] = [

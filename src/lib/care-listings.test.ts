@@ -127,3 +127,19 @@ test("dates and errors", () => {
   expect(listingErrorText("ERROR: note_required").en).toContain("how you confirmed");
   expect(listingErrorText("weird").en).toBe(listingErrors.generic!.en);
 });
+
+import { sideList, AMBULANCE_LINES } from "./care-listings";
+test("side button: 108 first, transport kind exists, verified and 24h first, phone required", () => {
+  expect(AMBULANCE_LINES[0]?.number).toBe("108");
+  expect(LISTING_KINDS).toContain("transport");
+  const base = { district: "Karimnagar", town: "Karimnagar", address: null, home_collection: false, services: null, timings: null, verified_at: null, active: true };
+  const rows = [
+    { ...base, id: "1", kind: "transport", name: "B auto", phone: "9000000001", open_24x7: false, verification_status: "unverified" },
+    { ...base, id: "2", kind: "transport", name: "A auto", phone: "9000000002", open_24x7: true, verification_status: "unverified" },
+    { ...base, id: "3", kind: "transport", name: "C auto", phone: "9000000003", open_24x7: false, verification_status: "verified", verified_at: "2026-11-01" },
+    { ...base, id: "4", kind: "transport", name: "No phone", phone: null, open_24x7: true, verification_status: "verified" },
+    { ...base, id: "5", kind: "ambulance", name: "Amb", phone: "9000000005", open_24x7: true, verification_status: "unverified" },
+  ];
+  expect(sideList(rows, "transport").map((r) => r.id)).toEqual(["3", "2", "1"]);
+  expect(sideList(rows, "ambulance").map((r) => r.id)).toEqual(["5"]);
+});

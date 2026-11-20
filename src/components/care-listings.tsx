@@ -9,6 +9,7 @@ import {
   clUi,
   filterListings,
   GROUPS,
+  sideUi,
   HELPLINES,
   kindLabel,
   shortDate,
@@ -84,12 +85,12 @@ export function CareListings({ group, initialQuery = "" }: { group: Group; initi
   const sel = "min-h-12 w-full min-w-0 rounded-lg border-2 border-input bg-background px-3";
   return (
     <div className="space-y-4">
-      {group === "emergency" && <Helplines />}
+      {(group === "emergency" || group === "transport") && <Helplines />}
       <p
         role="note"
         className="rounded-xl border-2 border-accent bg-accent/15 p-3 text-sm font-semibold"
       >
-        {t(group === "labs" ? clUi.labsIntro : clUi.emergencyIntro)}
+        {t(group === "labs" ? clUi.labsIntro : group === "transport" ? sideUi.notAmbulance : clUi.emergencyIntro)}
       </p>
       <input
         type="search"
