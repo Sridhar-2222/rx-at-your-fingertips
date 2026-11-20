@@ -7,6 +7,7 @@ import { useSession } from "@/hooks/use-session";
 import { useMyShops } from "@/hooks/use-my-shops";
 import { parseQuestion, type VoiceQuestion } from "@/lib/voice-answers";
 import { answerQuestion } from "@/lib/voice-answer-data";
+import { postGemma } from "@/lib/gemma-content";
 import { VOICE_WAIT_MS, voiceChoices, voiceUi as u, type VoiceLanguage } from "@/lib/voice-assistant";
 
 type Recognition = {
@@ -84,9 +85,20 @@ export function VoiceAssistant() {
       speak(te ? "ఇప్పుడు చూడలేకపోయాను. మళ్ళీ ప్రయత్నించండి." : "Couldn't check right now. Please try again.");
     }
   }
-  function resolve(command: string) {
+  async function resolve(command: string) {
     const q = shop ? parseQuestion(command) : null;
     if (q) { void ask(q); return; }
+    // Fixed rules did not understand: free Gemini Flash turns the words into a known read-only question (no shop data sent).
+    if (shop && command.trim()) {
+      const te = lang === "te" || language === "te-IN";
+      setNote(te ? "అర్థం చేసుకుంటున్నాను…" : "Understanding…");
+      const r = await postGemma<{ question: VoiceQuestion | null }>("/api/voice-understand", { text: command.trim().slice(0, 300) });
+      setNote("");
+      if (r.ok && r.data.question) { void ask(r.data.question); return; }
+    }
+    pageActions(command);
+  }
+  function pageActions(command: string) {
     setPending(null); const available = targets();
     const found = voiceChoices(command, available);
     const matched = available.filter(a => found.some(f => f.id === a.id));
@@ -106,7 +118,7 @@ export function VoiceAssistant() {
       if (current !== epoch.current) return;
       const said = e.results[0]?.[0]?.transcript?.trim() ?? "";
       if (!said) { fallback(); return; }
-      received = true; stop(); setText(said); resolve(said);
+      received = true; stop(); setText(said); void resolve(said);
     };
     r.onerror = fallback;
     r.onend = () => { if (!received) fallback(); };
@@ -126,7 +138,7 @@ export function VoiceAssistant() {
       {showLanguage && <div className="mt-2 grid grid-cols-3 gap-1">{([['te-IN', 'తెలుగు'], ['hi-IN', 'हिन्दी'], ['en-IN', 'English']] as const).map(([code, label]) => <Button key={code} className={tap} variant={language === code ? "default" : "outline"} onClick={() => { stop(); setLanguage(code); setShowLanguage(false); }}>{label}</Button>)}</div>}
       <div className="my-3 flex gap-2"><Button className={`${tap} flex-1`} onClick={listening ? stop : listen}>{listening ? <Square /> : <Mic />}{t(listening ? u.stop : u.start)}</Button></div>
       {listening && <p role="status">{t(u.listening)}</p>}
-      <form onSubmit={e => { e.preventDefault(); stop(); resolve(text); }} className="space-y-2"><label className="block text-sm" htmlFor="voice-command">{t(u.command)}</label><input id="voice-command" autoComplete="off" value={text} onChange={e => setText(e.target.value)} maxLength={300} className="min-h-14 w-full rounded-md border border-input bg-background px-3" /><Button className={`${tap} w-full`} type="submit" disabled={!text.trim()}>{t(u.go)}</Button></form>
+      <form onSubmit={e => { e.preventDefault(); stop(); void resolve(text); }} className="space-y-2"><label className="block text-sm" htmlFor="voice-command">{t(u.command)}</label><input id="voice-command" autoComplete="off" value={text} onChange={e => setText(e.target.value)} maxLength={300} className="min-h-14 w-full rounded-md border border-input bg-background px-3" /><Button className={`${tap} w-full`} type="submit" disabled={!text.trim()}>{t(u.go)}</Button></form>
       {note && <p role="status" className="my-3 text-sm">{note}</p>}
       {shopList.length > 1 && <select aria-label="Shop" value={shop} onChange={e => setShopId(e.target.value)} className="mt-2 min-h-14 w-full rounded-md border border-input bg-background px-3">{shopList.map(m => <option key={m.business_id} value={m.business_id}>{m.businesses?.legal_name}</option>)}</select>}
       {parties.length > 0 && asked && <div className="grid grid-cols-2 gap-2">{parties.map(p => <Button key={p.id} variant="outline" className={tap} onClick={() => void ask(asked, p.id)}>{p.name}</Button>)}</div>}
