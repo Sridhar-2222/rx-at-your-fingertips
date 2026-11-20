@@ -8,7 +8,9 @@ import { useMyShops } from "@/hooks/use-my-shops";
 import { parseQuestion, type VoiceQuestion } from "@/lib/voice-answers";
 import { answerQuestion } from "@/lib/voice-answer-data";
 import { postGemma } from "@/lib/gemma-content";
-import type { VoiceIntent } from "@/lib/voice-ai";
+import type { VoiceIntent, PhotoFind } from "@/lib/voice-ai";
+import { findPhotos, type FoundDraft, type PhotoHit } from "@/lib/photo-find";
+import { supabase } from "@/integrations/supabase/client";
 import { VOICE_WAIT_MS, voiceChoices, voiceUi as u, type VoiceLanguage } from "@/lib/voice-assistant";
 
 type Recognition = {
@@ -45,6 +47,7 @@ export function VoiceAssistant() {
   const [shopId, setShopId] = useState("");
   const shop = shopList.find((m) => m.business_id === shopId)?.business_id ?? shopList[0]?.business_id ?? "";
   const [asked, setAsked] = useState<VoiceQuestion | null>(null);
+  const [hits, setHits] = useState<(PhotoHit & { url: string | null })[]>([]);
   const [parties, setParties] = useState<{ id: string; name: string }[]>([]);
   const recognition = useRef<Recognition | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -62,7 +65,7 @@ export function VoiceAssistant() {
   }
   useEffect(() => {
     setLanguage(lang === "te" ? "te-IN" : "en-IN");
-    setOpen(false); setText(""); setNote(""); setPending(null); setChoices([]); setParties([]); setAsked(null);
+    setOpen(false); setText(""); setNote(""); setPending(null); setChoices([]); setParties([]); setAsked(null); setHits([]);
     const hide = () => { if (document.hidden) { stop(); setPending(null); setChoices([]); } };
     document.addEventListener("visibilitychange", hide);
     return () => { stop(); if (press.current) clearTimeout(press.current); document.removeEventListener("visibilitychange", hide); };
@@ -99,6 +102,7 @@ export function VoiceAssistant() {
       setNote("");
       const intent = r.ok ? r.data.intent : null;
       if (intent?.type === "question" && shop) { void ask(intent.question); return; }
+      if (intent?.type === "find" && shop) { void showPhotos(intent.find, te); return; }
       if (intent?.type === "open") {
         speak(te ? `${intent.page.te} తెరుస్తున్నాను` : `Opening ${intent.page.en}`);
         setOpen(false);
@@ -107,6 +111,26 @@ export function VoiceAssistant() {
       }
     }
     pageActions(command);
+  }
+  // Saved photos (staff: own; owners/admins: whole shop); read-only; short signed links.
+  async function showPhotos(f: PhotoFind, te: boolean) {
+    setHits([]); setNote(te ? "ఫోటోలు వెతుకుతున్నాను…" : "Looking for photos…");
+    // find_capture_photos: own captures for staff; the whole shop's product/bill captures for owners/admins (20261120090000).
+    const rpc = supabase.rpc as unknown as (fn: string, args: Record<string, unknown>) => Promise<{ data: unknown; error: unknown }>;
+    const { data, error } = await rpc("find_capture_photos", { p_business: shop });
+    if (error) { setNote(""); speak(te ? "ఇప్పుడు చూడలేకపోయాను. మళ్ళీ ప్రయత్నించండి." : "Couldn't check right now. Please try again."); return; }
+    const found = findPhotos((data ?? []) as unknown as FoundDraft[], f.what, f.words);
+    const withUrls = await Promise.all(found.map(async (h) => {
+      const path = h.paths[0];
+      if (!path) return { ...h, url: null };
+      const { data: signed } = await supabase.storage.from("chemist-captures").createSignedUrl(path, 300);
+      return { ...h, url: signed?.signedUrl ?? null };
+    }));
+    setNote(""); setHits(withUrls);
+    const first = withUrls[0];
+    speak(!first ? (te ? `${f.words} ఫోటో దొరకలేదు.` : `No saved photo found for ${f.words}.`)
+      : te ? `${withUrls.length} ఫోటోలు దొరికాయి. మొదటిది: ${first.title}. ${first.lines.join(", ")}`
+           : `Found ${withUrls.length}. First: ${first.title}. ${first.lines.join(", ")}`);
   }
   function pageActions(command: string) {
     setPending(null); const available = targets();
@@ -152,6 +176,10 @@ export function VoiceAssistant() {
       {note && <p role="status" className="my-3 text-sm">{note}</p>}
       {shopList.length > 1 && <select aria-label="Shop" value={shop} onChange={e => setShopId(e.target.value)} className="mt-2 min-h-14 w-full rounded-md border border-input bg-background px-3">{shopList.map(m => <option key={m.business_id} value={m.business_id}>{m.businesses?.legal_name}</option>)}</select>}
       {parties.length > 0 && asked && <div className="grid grid-cols-2 gap-2">{parties.map(p => <Button key={p.id} variant="outline" className={tap} onClick={() => void ask(asked, p.id)}>{p.name}</Button>)}</div>}
+      {hits.length > 0 && <ul className="mt-2 grid grid-cols-2 gap-2">{hits.map(h => <li key={h.id} className="overflow-hidden rounded-xl border bg-card">
+        {h.url ? <a href={h.url} target="_blank" rel="noopener noreferrer"><img src={h.url} alt={h.title} className="h-28 w-full object-cover" /></a> : <div className="h-28 bg-secondary" />}
+        <div className="p-2 text-xs"><p className="break-words font-semibold">{h.title}</p>{h.lines.map(l => <p key={l} className="text-muted-foreground">{l}</p>)}<p className="text-muted-foreground">{h.created_at.slice(0, 10)}</p></div>
+      </li>)}</ul>}
       {choices.length > 0 && <div className="grid grid-cols-2 gap-2">{choices.map(c => <Button key={c.id} variant="outline" className={tap} onClick={() => { setChoices([]); setPending(c); }}>{c.label}</Button>)}</div>}
       {pending && <div className="mt-3 space-y-2"><p className="font-semibold">{pending.label}</p><div className="flex gap-2"><Button className={`${tap} flex-1`} onClick={confirm}>{t(u.confirm)}</Button><Button className={`${tap} flex-1`} variant="outline" onClick={() => setPending(null)}>{t(u.cancel)}</Button></div></div>}
       {session && location.pathname !== "/talk" && <Link to="/talk" onClick={() => { stop(); setOpen(false); }} className="mt-3 flex min-h-14 items-center justify-center rounded-md border-2 border-primary px-3 text-center font-bold text-primary">{t(u.talk)}</Link>}
