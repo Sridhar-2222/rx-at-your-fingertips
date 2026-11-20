@@ -118,7 +118,26 @@ export const sideUi = {
   unverified: { en: "Not verified — confirm on the phone", te: "నిర్ధారించలేదు — ఫోన్‌లో అడగండి" },
   all: { en: "See all", te: "అన్నీ చూడండి" },
   close: { en: "Close", te: "మూసివేయండి" },
+  hospitals: { en: "Hospitals — call for emergency", te: "ఆసుపత్రులు — అత్యవసరానికి కాల్ చేయండి" },
+  hospitalsNote: { en: "Hospital phone numbers from the public directory. Ask for casualty / emergency when they answer.", te: "పబ్లిక్ డైరెక్టరీ నుండి ఆసుపత్రి నంబర్లు. ఫోన్ ఎత్తగానే క్యాజువాలిటీ / అత్యవసర విభాగం అడగండి." },
+  district: { en: "District", te: "జిల్లా" },
+  searchHospital: { en: "Hospital or town", te: "ఆసుపత్రి లేదా ఊరు" },
+  more: { en: "Show more", te: "ఇంకా చూపించు" },
+  failed: { en: "Could not load. Check the internet.", te: "లోడ్ కాలేదు. ఇంటర్నెట్ చూడండి." },
 };
+
+/** Hospitals that usually take emergencies, from telangana_healthcare_directory (clinics left out). */
+export const EMERGENCY_FACILITY_TYPES = ["Government Hospital", "Medical College Hospital", "Multi-Specialty Hospital", "Hospital", "Specialty Hospital", "Government Maternity Hospital", "Nursing Home"] as const;
+export type DirHospital = { id: string | number; hospital_name: string; city_or_mandal: string | null; district: string | null; contact_number: string | null; facility_type: string | null; verification_status: string | null };
+const TYPE_RANK: Record<string, number> = { "Government Hospital": 0, "Medical College Hospital": 0, "Multi-Specialty Hospital": 1, "Hospital": 2, "Specialty Hospital": 2, "Government Maternity Hospital": 3, "Nursing Home": 4 };
+/** Phone required; every typed word must match name/town/type; government and big hospitals first. */
+export function emergencyHospitals(rows: readonly DirHospital[], q: string): DirHospital[] {
+  const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+  return rows
+    .filter((r) => !!r.contact_number?.trim())
+    .filter((r) => { const h = `${r.hospital_name} ${r.city_or_mandal ?? ""} ${r.facility_type ?? ""}`.toLowerCase(); return words.every((w) => h.includes(w)); })
+    .sort((a, b) => (TYPE_RANK[a.facility_type ?? ""] ?? 9) - (TYPE_RANK[b.facility_type ?? ""] ?? 9) || a.hospital_name.localeCompare(b.hospital_name));
+}
 
 /** Active listings of one kind with a phone, verified first, then 24-hour, then by name. */
 export function sideList(rows: readonly Listing[], kind: ListingKind, limit = 8): Listing[] {
