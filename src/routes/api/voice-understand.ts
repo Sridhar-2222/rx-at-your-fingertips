@@ -1,9 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { GemmaError, parseJsonObject } from "@/lib/gemma-core";
 import { callBestFree, gemmaFail, gemmaKey, userClient } from "@/lib/gemma.server";
-import { toVoiceQuestion, VOICE_AI_MAX, voiceAiPrompt } from "@/lib/voice-ai";
+import { toVoiceIntent, VOICE_AI_MAX, voiceAiPrompt } from "@/lib/voice-ai";
 
-// Voice AI: words -> one known read-only question (see lib/voice-ai.ts). Signed-in only; only the person's own
+// Voice AI: words -> one known read-only question or one known page to open (see lib/voice-ai.ts). Signed-in only; only the person's own
 // question text is sent to Google's free model; no shop data. Nothing is stored. The answer is fetched on the
 // phone through the existing RLS-checked voice_* RPCs.
 export const Route = createFileRoute("/api/voice-understand")({
@@ -22,7 +22,7 @@ export const Route = createFileRoute("/api/voice-understand")({
           const out = await callBestFree([{ text: voiceAiPrompt(text) }], 200, 1000);
           let parsed: unknown = null;
           try { parsed = parseJsonObject(out); } catch { parsed = null; }
-          return Response.json({ ok: true, question: toVoiceQuestion(parsed) }, { headers: { "cache-control": "no-store" } });
+          return Response.json({ ok: true, intent: toVoiceIntent(parsed) }, { headers: { "cache-control": "no-store" } });
         } catch (e) {
           return gemmaFail(e);
         }

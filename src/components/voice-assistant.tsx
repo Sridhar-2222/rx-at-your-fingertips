@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useLocation } from "@tanstack/react-router";
+import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { Mic, Square, X, Languages } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useLang } from "@/lib/i18n";
@@ -8,6 +8,7 @@ import { useMyShops } from "@/hooks/use-my-shops";
 import { parseQuestion, type VoiceQuestion } from "@/lib/voice-answers";
 import { answerQuestion } from "@/lib/voice-answer-data";
 import { postGemma } from "@/lib/gemma-content";
+import type { VoiceIntent } from "@/lib/voice-ai";
 import { VOICE_WAIT_MS, voiceChoices, voiceUi as u, type VoiceLanguage } from "@/lib/voice-assistant";
 
 type Recognition = {
@@ -29,6 +30,7 @@ function targets(): Target[] {
 export function VoiceAssistant() {
   const { t, lang } = useLang();
   const location = useLocation();
+  const navigate = useNavigate();
   const { session } = useSession();
   const [open, setOpen] = useState(false);
   const [showLanguage, setShowLanguage] = useState(false);
@@ -89,12 +91,20 @@ export function VoiceAssistant() {
     const q = shop ? parseQuestion(command) : null;
     if (q) { void ask(q); return; }
     // Fixed rules did not understand: free Gemini Flash turns the words into a known read-only question (no shop data sent).
-    if (shop && command.trim()) {
+    // It may also pick one known page to open (opening changes nothing; the page keeps its own checks).
+    if (command.trim()) {
       const te = lang === "te" || language === "te-IN";
       setNote(te ? "అర్థం చేసుకుంటున్నాను…" : "Understanding…");
-      const r = await postGemma<{ question: VoiceQuestion | null }>("/api/voice-understand", { text: command.trim().slice(0, 300) });
+      const r = await postGemma<{ intent: VoiceIntent | null }>("/api/voice-understand", { text: command.trim().slice(0, 300) });
       setNote("");
-      if (r.ok && r.data.question) { void ask(r.data.question); return; }
+      const intent = r.ok ? r.data.intent : null;
+      if (intent?.type === "question" && shop) { void ask(intent.question); return; }
+      if (intent?.type === "open") {
+        speak(te ? `${intent.page.te} తెరుస్తున్నాను` : `Opening ${intent.page.en}`);
+        setOpen(false);
+        void navigate({ to: intent.page.path });
+        return;
+      }
     }
     pageActions(command);
   }

@@ -17,9 +17,49 @@ export function voiceAiPrompt(text: string): string {
     '{"kind":"balance","party":"<person or business name>"} — how much someone owes / dues',
     '{"kind":"last_payment","party":"<name>"} — when someone last paid',
     '{"kind":"last_order","party":"<name>"} — someone\'s last order',
-    '{"kind":"none"} — anything else (greetings, actions, medical advice, unclear).',
+    '{"kind":"open","page":"<page id>"} — the person wants to OPEN / GO TO a screen. Page ids:',
+    ...VOICE_PAGES.map((p) => `  ${p.id}: ${p.about}`),
+    '{"kind":"none"} — anything else (greetings, other actions, medical advice, unclear).',
     "Write product and party names in English letters as spoken, without words like stock, dues, how much.",
   ].join("\n");
+}
+
+/** Screens the voice AI may open (owner, 20 Nov 2026: "open page for uploading photos"). Opening a page changes
+ *  nothing by itself; every page keeps its own sign-in, role checks and confirm buttons. */
+export const VOICE_PAGES = [
+  { id: "quick_photos", path: "/photo-pilot", en: "Quick photos", te: "త్వరిత ఫోటోలు", about: "take / upload product photos quickly (stock photos)" },
+  { id: "batch_photos", path: "/photo-batch", en: "Batch photos", te: "ఎక్కువ ఫోటోలు", about: "upload many product photos at once from gallery / WhatsApp" },
+  { id: "check_photos", path: "/photo-check", en: "Check & confirm", te: "చూసి నిర్ధారించండి", about: "check and confirm products read from photos" },
+  { id: "purchase_bill", path: "/purchase-invoice", en: "Purchase bill", te: "కొనుగోలు బిల్లు", about: "enter or photograph a purchase bill / invoice from a supplier" },
+  { id: "sales_slip", path: "/sales-bill", en: "Sales slip", te: "అమ్మకం స్లిప్", about: "enter a sale / handwritten sales slip" },
+  { id: "shop_stock", path: "/shop-stock", en: "Shop stock", te: "షాప్ స్టాక్", about: "see or count stock, opening stock" },
+  { id: "stock_book", path: "/stock-book", en: "Daily stock book", te: "రోజువారీ స్టాక్ పుస్తకం", about: "daily stock statement opening/closing" },
+  { id: "orders", path: "/orders", en: "Orders", te: "ఆర్డర్లు", about: "orders to distributors / from chemists, dues, returns" },
+  { id: "shortages", path: "/shortages", en: "Shortage list", te: "కొరత జాబితా", about: "shortage book / items to order" },
+  { id: "today", path: "/today", en: "Today's list", te: "ఈరోజు జాబితా", about: "today's to-do list, expiries, reminders" },
+  { id: "gst_invoice", path: "/gst-invoice", en: "GST invoice", te: "GST ఇన్వాయిస్", about: "make a GST sales invoice / bill" },
+  { id: "gst_books", path: "/gst-books", en: "Profit & GST books", te: "లాభం & GST పుస్తకాలు", about: "profit, GST accounts and reports" },
+  { id: "vault", path: "/vault", en: "Vault", te: "వాల్ట్", about: "vault: saved documents, links, bills, photos" },
+  { id: "saved", path: "/vault/saved", en: "Saved links & files", te: "సేవ్ చేసినవి", about: "saved links, notes, WhatsApp imports" },
+  { id: "patient_register", path: "/patient-register", en: "Patient register", te: "రోగుల రిజిస్టర్", about: "add or find a patient" },
+  { id: "my_records", path: "/my-records", en: "My records", te: "నా రికార్డులు", about: "patient's own health records, prescriptions, reports" },
+  { id: "medicine_times", path: "/medicine-times", en: "Medicine times", te: "మందుల సమయాలు", about: "patient's medicine times and today's doses" },
+  { id: "readings", path: "/my-readings", en: "Sugar & BP", te: "షుగర్ & BP", about: "record sugar or blood pressure" },
+  { id: "appointments", path: "/appointments", en: "Appointments", te: "అపాయింట్‌మెంట్లు", about: "doctor visits and tests" },
+  { id: "business_analytics", path: "/business-analytics", en: "Business analytics", te: "వ్యాపార విశ్లేషణ", about: "sales/profit analysis from Excel" },
+  { id: "help", path: "/help", en: "Help", te: "సహాయం", about: "help / how to use" },
+] as const;
+export type VoicePage = (typeof VOICE_PAGES)[number];
+export type VoiceIntent = { type: "question"; question: VoiceQuestion } | { type: "open"; page: VoicePage };
+
+/** Question or page; null for anything else. */
+export function toVoiceIntent(o: unknown, now = new Date()): VoiceIntent | null {
+  if (o && typeof o === "object" && (o as Record<string, unknown>)["kind"] === "open") {
+    const page = VOICE_PAGES.find((p) => p.id === (o as Record<string, unknown>)["page"]);
+    return page ? { type: "open", page } : null;
+  }
+  const question = toVoiceQuestion(o, now);
+  return question ? { type: "question", question } : null;
 }
 
 const KINDS = new Set(["expiry", "stock", "totals", "balance", "last_payment", "last_order"]);
