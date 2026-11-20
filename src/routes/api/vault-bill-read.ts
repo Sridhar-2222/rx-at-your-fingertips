@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { GemmaError, GEMMA_MIME, MAX_PHOTO_BYTES, parseJsonObject, toBase64 } from "@/lib/gemma-core";
-import { callGemma, gemmaFail, gemmaKey, userClient } from "@/lib/gemma.server";
+import { callBestFree, gemmaFail, gemmaKey, userClient } from "@/lib/gemma.server";
 import { billPrompt, toBillRead } from "@/lib/vault/bill-read";
 
 // Reads ONE supplier bill photo already saved in the Vault (owner decision 9 Nov 2026: free Gemma for Vault bills).
@@ -29,7 +29,7 @@ export const Route = createFileRoute("/api/vault-bill-read")({
           const { data: blob, error } = await supabase.storage.from("customer-vault").download(row.file_path);
           if (error || !blob) throw new GemmaError("forbidden");
           if (!GEMMA_MIME.has(blob.type) || blob.size <= 0 || blob.size > MAX_PHOTO_BYTES) throw new GemmaError("bad_input");
-          const out = await callGemma(
+          const out = await callBestFree(
             [{ text: billPrompt() }, { inline_data: { mime_type: blob.type, data: toBase64(new Uint8Array(await blob.arrayBuffer())) } }],
             6000,
           );

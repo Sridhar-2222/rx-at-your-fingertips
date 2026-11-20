@@ -112,3 +112,18 @@ export function gemmaFail(e: unknown): Response {
   if (!(e instanceof GemmaError)) console.error("[gemma] unexpected", e instanceof Error ? e.message : "error");
   return Response.json({ ok: false, error: code }, { status: gemmaStatus[code], headers: { "cache-control": "no-store" } });
 }
+
+/** Best free Google model first (owner, 20 Nov 2026: "no card or cash; use one of the premium services"):
+ *  Gemini Flash on the same free key, then Flash-Lite, then Gemma. Moves on only when a model is not open to this
+ *  key (provider_error); quota, key, timeout and bad answers stop as before. FREE_AI_MODEL overrides the first try. */
+export const freeModels = (first = process.env["FREE_AI_MODEL"]) =>
+  [first, "gemini-3.8-flash", "gemini-3.5-flash-lite", GEMMA_MODEL].filter((m, i, a): m is string => !!m && a.indexOf(m) === i);
+
+export async function callBestFree(parts: GemmaPart[], maxOutputTokens: number, maxChars?: number): Promise<string> {
+  let last: unknown;
+  for (const model of freeModels()) {
+    try { return await callGemma(parts, maxOutputTokens, maxChars, model); }
+    catch (e) { last = e; if (!(e instanceof GemmaError && e.code === "provider_error")) throw e; }
+  }
+  throw last;
+}
