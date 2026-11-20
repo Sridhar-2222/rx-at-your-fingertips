@@ -143,3 +143,11 @@ test("side button: 108 first, transport kind exists, verified and 24h first, pho
   expect(sideList(rows, "transport").map((r) => r.id)).toEqual(["3", "2", "1"]);
   expect(sideList(rows, "ambulance").map((r) => r.id)).toEqual(["5"]);
 });
+
+import { emergencyHospitals } from "./care-listings";
+test("emergency hospitals: phone required, government first, words filter", () => {
+  const h = (id: string, name: string, type: string, phone: string | null, town = "Karimnagar") => ({ id, hospital_name: name, city_or_mandal: town, district: "Karimnagar", contact_number: phone, facility_type: type, verification_status: "unverified" });
+  const rows = [h("1", "Apollo Reach", "Multi-Specialty Hospital", "0878111"), h("2", "Govt Hospital", "Government Hospital", "0878222"), h("3", "No Phone", "Hospital", null), h("4", "Sai Nursing", "Nursing Home", "0878333", "Huzurabad")];
+  expect(emergencyHospitals(rows, "").map((r) => r.id)).toEqual(["2", "1", "4"]);
+  expect(emergencyHospitals(rows, "huzurabad").map((r) => r.id)).toEqual(["4"]);
+});

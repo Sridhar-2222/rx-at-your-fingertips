@@ -1,10 +1,12 @@
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
 import { Link } from "@tanstack/react-router";
-import { Ambulance, Car, Phone, X } from "lucide-react";
+import { Ambulance, Car, Hospital, Phone, X } from "lucide-react";
 import { useCareListings } from "@/hooks/use-care-listings";
 import { useLang } from "@/lib/i18n";
 import { telHref } from "@/lib/modules";
-import { AMBULANCE_LINES, sideList, sideUi as u, type Listing } from "@/lib/care-listings";
+import { AMBULANCE_LINES, EMERGENCY_FACILITY_TYPES, emergencyHospitals, sideList, sideUi as u, type DirHospital, type Listing } from "@/lib/care-listings";
 
 /** Red side button on every page (owner, 20 Nov 2026): ambulance first (108, 102, private ambulances), then
  *  transport vehicles for patients. Only Call buttons: no booking, nothing saved. Listings are the public
@@ -32,6 +34,8 @@ export function AmbulanceButton() {
             ))}
           </ul>
           <Group icon={<Ambulance aria-hidden className="h-5 w-5" />} title={t(u.ambulances)} rows={sideList(rows, "ambulance")} loading={data.isPending} link="emergency" />
+          <Group icon={<Hospital aria-hidden className="h-5 w-5" />} title={t(u.hospitals)} rows={sideList(rows, "emergency")} loading={data.isPending} link="emergency" hideEmpty />
+          <HospitalNumbers />
           <Group icon={<Car aria-hidden className="h-5 w-5" />} title={t(u.transport)} note={t(u.notAmbulance)} rows={sideList(rows, "transport")} loading={data.isPending} link="transport" />
         </section>
       )}
@@ -43,8 +47,9 @@ export function AmbulanceButton() {
   );
 }
 
-function Group({ icon, title, note, rows, loading, link }: { icon: React.ReactNode; title: string; note?: string; rows: Listing[]; loading: boolean; link: "emergency" | "transport" }) {
+function Group({ icon, title, note, rows, loading, link, hideEmpty }: { icon: React.ReactNode; title: string; note?: string; rows: Listing[]; loading: boolean; link: "emergency" | "transport"; hideEmpty?: boolean }) {
   const { t } = useLang();
+  if (hideEmpty && !loading && rows.length === 0) return null;
   return (
     <div className="mt-4">
       <h3 className="flex items-center gap-2 font-semibold">{icon}{title}</h3>
@@ -63,6 +68,66 @@ function Group({ icon, title, note, rows, loading, link }: { icon: React.ReactNo
         </ul>
       )}
       <Link to="/directory" search={{ tab: link }} className="mt-1 inline-block text-sm font-semibold underline">{t(u.all)}</Link>
+    </div>
+  );
+}
+
+const DISTRICT_KEY = "rxf-emergency-district";
+function savedDistrict(): string { try { return localStorage.getItem(DISTRICT_KEY) || "Karimnagar"; } catch { return "Karimnagar"; } }
+
+/** Hospital phone numbers by district from the public Telangana directory (read only). */
+function HospitalNumbers() {
+  const { t } = useLang();
+  const [district, setDistrict] = useState(savedDistrict);
+  const [q, setQ] = useState("");
+  const [limit, setLimit] = useState(10);
+  const districts = useQuery({
+    queryKey: ["emergency-districts"],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("telangana_healthcare_directory").select("district").limit(3000);
+      if (error) throw error;
+      return [...new Set((data ?? []).map((r) => r.district).filter((d): d is string => !!d))].sort();
+    },
+    staleTime: 3_600_000,
+  });
+  const list = useQuery({
+    queryKey: ["emergency-hospitals", district],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("telangana_healthcare_directory")
+        .select("id, hospital_name, city_or_mandal, district, contact_number, facility_type, verification_status")
+        .eq("district", district).in("facility_type", [...EMERGENCY_FACILITY_TYPES]).limit(1000);
+      if (error) throw error;
+      return (data ?? []) as DirHospital[];
+    },
+    staleTime: 600_000,
+  });
+  const hits = emergencyHospitals(list.data ?? [], q);
+  const sel = "min-h-11 w-full rounded-lg border-2 border-input bg-background px-2 text-sm";
+  return (
+    <div className="mt-4">
+      <h3 className="flex items-center gap-2 font-semibold"><Hospital aria-hidden className="h-5 w-5" />{t(u.hospitals)}</h3>
+      <p className="text-xs text-muted-foreground">{t(u.hospitalsNote)}</p>
+      <div className="mt-2 grid grid-cols-2 gap-2">
+        <select aria-label={t(u.district)} value={district} className={sel}
+          onChange={(e) => { setDistrict(e.target.value); setLimit(10); try { localStorage.setItem(DISTRICT_KEY, e.target.value); } catch { /* private mode */ } }}>
+          {(districts.data?.length ? districts.data : [district]).map((d) => <option key={d} value={d}>{d}</option>)}
+        </select>
+        <input type="search" value={q} onChange={(e) => { setQ(e.target.value); setLimit(10); }} placeholder={t(u.searchHospital)} aria-label={t(u.searchHospital)} className={sel} />
+      </div>
+      {list.isPending ? <p className="py-2 text-sm">…</p> : list.isError ? <p className="py-2 text-sm text-destructive">{t(u.failed)}</p> : hits.length === 0 ? <p className="py-2 text-sm text-muted-foreground">{t(u.none)}</p> : (
+        <ul className="mt-1 space-y-1">
+          {hits.slice(0, limit).map((h) => (
+            <li key={h.id} className="flex items-center gap-2 rounded-xl border p-2 text-sm">
+              <div className="min-w-0 flex-1">
+                <p className="break-words font-semibold">{h.hospital_name}</p>
+                <p className="text-xs text-muted-foreground">{[h.city_or_mandal, h.facility_type].filter(Boolean).join(" · ")}{h.verification_status !== "verified" ? ` · ${t(u.unverified)}` : ""}</p>
+              </div>
+              <a href={telHref(h.contact_number ?? "") ?? undefined} className="flex min-h-11 shrink-0 items-center gap-1 rounded-lg bg-primary px-3 font-bold text-primary-foreground"><Phone aria-hidden className="h-4 w-4" />{t(u.call)}</a>
+            </li>
+          ))}
+        </ul>
+      )}
+      {hits.length > limit && <button type="button" onClick={() => setLimit((n) => n + 10)} className="mt-1 min-h-11 text-sm font-semibold underline">{t(u.more)}</button>}
     </div>
   );
 }
