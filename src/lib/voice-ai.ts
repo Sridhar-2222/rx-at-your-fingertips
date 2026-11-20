@@ -17,6 +17,7 @@ export function voiceAiPrompt(text: string): string {
     '{"kind":"balance","party":"<person or business name>"} — how much someone owes / dues',
     '{"kind":"last_payment","party":"<name>"} — when someone last paid',
     '{"kind":"last_order","party":"<name>"} — someone\'s last order',
+    '{"kind":"find_photo","what":"product"|"bill"|"any","words":"<names to look for>"} — show saved PHOTOS: a product photo (medicine name, batch) or a purchase bill photo (supplier / agency name, bill number). words = only the names/numbers, in English letters.',
     '{"kind":"open","page":"<page id>"} — the person wants to OPEN / GO TO a screen. Page ids:',
     ...VOICE_PAGES.map((p) => `  ${p.id}: ${p.about}`),
     '{"kind":"none"} — anything else (greetings, other actions, medical advice, unclear).',
@@ -50,10 +51,17 @@ export const VOICE_PAGES = [
   { id: "help", path: "/help", en: "Help", te: "సహాయం", about: "help / how to use" },
 ] as const;
 export type VoicePage = (typeof VOICE_PAGES)[number];
-export type VoiceIntent = { type: "question"; question: VoiceQuestion } | { type: "open"; page: VoicePage };
+export type PhotoFind = { what: "product" | "bill" | "any"; words: string };
+export type VoiceIntent = { type: "question"; question: VoiceQuestion } | { type: "open"; page: VoicePage } | { type: "find"; find: PhotoFind };
 
 /** Question or page; null for anything else. */
 export function toVoiceIntent(o: unknown, now = new Date()): VoiceIntent | null {
+  if (o && typeof o === "object" && (o as Record<string, unknown>)["kind"] === "find_photo") {
+    const r = o as Record<string, unknown>;
+    const what = r["what"] === "product" || r["what"] === "bill" ? r["what"] : "any";
+    const words = name(r["words"]);
+    return words.length >= 2 ? { type: "find", find: { what, words } } : null;
+  }
   if (o && typeof o === "object" && (o as Record<string, unknown>)["kind"] === "open") {
     const page = VOICE_PAGES.find((p) => p.id === (o as Record<string, unknown>)["page"]);
     return page ? { type: "open", page } : null;

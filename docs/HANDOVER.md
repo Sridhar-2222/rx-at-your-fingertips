@@ -98,6 +98,7 @@ Helpers merge to `main` on green Checks. Only the owner publishes (Lovable Publi
 - Sai Stock is a separate live app on a different Supabase (zpbpacxsmztxtgnvigto) — do not touch.
 
 ## Log (newest first)
+- 20 Nov 2026 · Claude · PR #267 (voice opens pages) merged + published. Branch claude/voice-find-photos: "find photos by voice" for own product photos and purchase bills (lib/photo-find.ts). 1040 tests, build pass. Waiting owner OK. Limit: shows only photos the signed-in person uploaded (existing RLS).
 - 20 Nov 2026 · Claude · PR #266 (voice AI questions) merged + published. Branch claude/voice-open-pages: voice AI can also open one of 21 known pages (VOICE_PAGES, e.g. "open page for uploading photos" -> /photo-pilot); navigation only. Tests + build pass. Waiting owner OK.
 - 20 Nov 2026 · Claude · PR #265 (Gemini Flash free reader) merged + published. Owner: "Start voice AI". Branch claude/voice-ai: /api/voice-understand + lib/voice-ai.ts; voice assistant falls back to free Gemini Flash to map any wording to a known read-only question. 1031 tests, build pass. Waiting owner OK to merge + publish. Not yet tried with the real Google key.
 - 20 Nov 2026 · Claude · Premium step 1 (business_plans) applied live + merged + published, but owner then said forget customer plans (left unused: all Free, nothing reads it). Owner has no card/cash: branch claude/gemini-flash-free makes label + bill reading try free Gemini 3.8 Flash first, then Flash-Lite, then Gemma (same free Google key). Waiting owner OK to merge + publish.
