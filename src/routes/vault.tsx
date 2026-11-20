@@ -6,7 +6,7 @@ import { BackHome } from "@/components/task-nav";
 import { useLang } from "@/lib/i18n";
 import { shareText } from "@/lib/share-text";
 import { useVertical } from "@/lib/use-vertical";
-import { doorsFor, GST_ITEMS, POCKETKEEPER_URL, showGst, VAULT_BRAND, vaultForwardText, vaultUi as u, type DoorId } from "@/lib/vault-hub";
+import { doorsFor, GST_ITEMS, showGst, VAULT_BRAND, vaultForwardText, vaultUi as u, type DoorId } from "@/lib/vault-hub";
 import { canInstall, onInstallChange, promptInstall } from "@/lib/pwa";
 import { savedVertical, verticalManifest } from "@/lib/verticals";
 
@@ -55,34 +55,32 @@ function VaultPage() {
     <SiteShell brand={VAULT_BRAND}>
       <div className="mx-auto max-w-2xl space-y-5 px-4 py-6">
         {!standalone && <BackHome />}
-        <h1 className="flex items-center gap-2 text-3xl font-bold text-primary">
+        <h1 className="flex items-center gap-2 font-display text-4xl font-semibold leading-tight">
           <Lock aria-hidden className="h-7 w-7" /> {t(u.title)}
         </h1>
-        <p>{t(u.intro)}</p>
-        {/* Generic Vault (PR #202): its home and document pages, reachable by visible buttons. */}
+        {/* Clean Bharo-Se-Arch style (owner, 20 Nov 2026): big cards, titles only, no instruction text. */}
         <div className="grid grid-cols-2 gap-3">
-          <Link to="/vault/home" className="flex min-h-16 items-center justify-center rounded-2xl bg-primary px-3 text-center text-lg font-bold text-primary-foreground">{t(u.home)}</Link>
-          <Link to="/vault/documents" className="flex min-h-16 items-center justify-center rounded-2xl border-2 border-primary px-3 text-center text-lg font-bold text-primary">{t(u.documents)}</Link>
+          <Link to="/vault/home" className="flex min-h-16 items-center justify-center rounded-full bg-primary px-4 text-center text-lg font-semibold text-primary-foreground shadow-lg shadow-primary/20">{t(u.home)}</Link>
+          <Link to="/vault/documents" className="flex min-h-16 items-center justify-center rounded-full border border-border bg-card px-4 text-center text-lg font-semibold">{t(u.documents)}</Link>
         </div>
-        <a href={POCKETKEEPER_URL} className="flex min-h-16 items-center justify-center rounded-2xl border-2 border-primary px-3 text-center text-lg font-bold text-primary">{t(u.pocketkeeper)}</a>
-        <ul className="space-y-3">
-          {doors.map((d) => {
+        <ul className="grid gap-3 sm:grid-cols-3">
+          {doors.map((d, i) => {
             const Icon = DOOR_ICON[d.id];
+            const tone = ["bg-primary/10 text-primary", "bg-accent/15 text-accent-foreground", "bg-mint text-mint-foreground"][i % 3];
             return (
-              <li key={d.id} className="rounded-2xl border-2 border-primary/30 bg-card hover:border-primary">
-                <Link to={d.to} className="flex min-h-24 items-center gap-3 p-4">
-                  <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-primary/10 text-primary"><Icon aria-hidden className="h-8 w-8" /></span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-xl font-bold text-primary">{t(d.label)}</span>
-                    <span className="block text-sm text-muted-foreground">{t(d.note)}</span>
-                  </span>
-                  <ChevronRight aria-hidden className="h-6 w-6 shrink-0 text-primary" />
+              <li key={d.id} className="rounded-3xl border bg-card shadow-sm">
+                <Link to={d.to} className="flex min-h-24 items-center gap-4 p-5">
+                  <span className={`grid size-14 shrink-0 place-items-center rounded-2xl ${tone}`}><Icon aria-hidden className="h-7 w-7" /></span>
+                  <span className="min-w-0 flex-1 font-display text-xl font-semibold">{t(d.label)}</span>
+                  <ChevronRight aria-hidden className="h-5 w-5 shrink-0 text-muted-foreground" />
                 </Link>
-                {d.more?.map((m) => (
-                  <Link key={m.to} to={m.to} className="flex min-h-12 items-center justify-between gap-2 border-t px-4 font-semibold text-primary">
-                    {t(m.label)} <ChevronRight aria-hidden className="h-5 w-5" />
-                  </Link>
-                ))}
+                {d.more?.length ? (
+                  <div className="flex flex-wrap gap-2 px-5 pb-4">
+                    {d.more.map((m) => (
+                      <Link key={m.to} to={m.to} className="rounded-full bg-secondary px-3 py-1.5 text-sm font-semibold">{t(m.label)}</Link>
+                    ))}
+                  </div>
+                ) : null}
               </li>
             );
           })}
@@ -102,7 +100,6 @@ function VaultPage() {
             </ul>
           </details>
         )}
-        <p className="text-sm text-muted-foreground">{t(u.signIn)}</p>
         {!standalone && (
           <div className="space-y-2">
             <button type="button" onClick={() => { if (installable) void promptInstall(); else setShowHow(true); }}
