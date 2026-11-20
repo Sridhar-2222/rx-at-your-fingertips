@@ -1,0 +1,39 @@
+{
+  "id": "/transport",
+  "name": "Rx Transport",
+  "short_name": "Rx Transport",
+  "description": "Village autos with routes and timings, heavy and goods vehicles, 108 ambulance and hospital emergency numbers. Telugu and English.",
+  "lang": "te",
+  "dir": "ltr",
+  "start_url": "/transport?source=app",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f8f4ec",
+  "theme_color": "#2e2a83",
+  "categories": [
+    "travel",
+    "medical",
+    "lifestyle"
+  ],
+  "icons": [
+    {
+      "src": "/icons/transport-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/transport-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/transport-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

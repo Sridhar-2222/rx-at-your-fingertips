@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Link } from "@tanstack/react-router";
-import { Ambulance, Car, Hospital, Phone, Truck, X } from "lucide-react";
+import { Ambulance, Car, Hospital, Phone, Truck } from "lucide-react";
 import { useCareListings } from "@/hooks/use-care-listings";
 import { useLang } from "@/lib/i18n";
 import { telHref } from "@/lib/modules";
@@ -11,40 +11,29 @@ import { AMBULANCE_LINES, EMERGENCY_FACILITY_TYPES, emergencyHospitals, sideList
 /** Transport side button on every page (owner, 20 Nov 2026: "it is a transport page where autos, heavy vehicles
  *  and hospital emergency numbers are part"): autos, heavy/goods vehicles, then ambulance + hospital emergency. Only Call buttons: no booking, nothing saved. Listings are the public
  *  directory (care_listings, editor-maintained, verification shown). */
-export function AmbulanceButton() {
+/** Rx Transport app content (owner, 20 Nov 2026: "develop the transport app as a separate app"): village autos,
+ *  heavy/goods vehicles, then ambulance and hospital emergency numbers. Call buttons only; nothing saved. */
+export function TransportContent() {
   const { t } = useLang();
-  const [open, setOpen] = useState(false);
   const data = useCareListings();
   const rows = data.data ?? [];
   return (
-    <div className="fixed bottom-24 left-0 z-50">
-      {open && (
-        <section aria-label={t(u.title)} className="absolute bottom-0 left-2 max-h-[75dvh] w-80 max-w-[calc(100vw-1rem)] overflow-y-auto rounded-2xl border bg-background p-3 shadow-xl">
-          <div className="flex items-center justify-between gap-2">
-            <h2 className="font-display text-lg font-semibold text-primary">{t(u.title)}</h2>
-            <button type="button" aria-label={t(u.close)} onClick={() => setOpen(false)} className="grid h-12 w-12 place-items-center rounded-full"><X /></button>
-          </div>
-          <Group icon={<Car aria-hidden className="h-5 w-5" />} title={t(u.transport)} rows={sideList(rows, "transport")} loading={data.isPending} link="transport" />
-          <Group icon={<Truck aria-hidden className="h-5 w-5" />} title={t(u.heavy)} rows={sideList(rows, "heavy_vehicle")} loading={data.isPending} link="transport" />
-          <h3 className="mt-5 border-t pt-3 font-display text-base font-semibold text-destructive">{t(u.emergencyHead)}</h3>
-          <ul className="mt-2 space-y-2">
-            {AMBULANCE_LINES.map((l) => (
-              <li key={l.number}>
-                <a href={telHref(l.number) ?? undefined} className="flex min-h-14 items-center gap-3 rounded-xl bg-destructive px-3 font-bold text-destructive-foreground">
-                  <Phone aria-hidden className="h-5 w-5 shrink-0" /><span className="text-2xl">{l.number}</span><span className="text-sm">{t(l.label)}</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-          <Group icon={<Ambulance aria-hidden className="h-5 w-5" />} title={t(u.ambulances)} rows={sideList(rows, "ambulance")} loading={data.isPending} link="emergency" />
-          <Group icon={<Hospital aria-hidden className="h-5 w-5" />} title={t(u.hospitals)} rows={sideList(rows, "emergency")} loading={data.isPending} link="emergency" hideEmpty />
-          <HospitalNumbers />
-        </section>
-      )}
-      <button type="button" aria-label={t(u.title)} title={t(u.title)} onClick={() => setOpen((v) => !v)}
-        className="flex min-h-14 items-center gap-1 rounded-r-2xl bg-primary py-2 pl-2 pr-3 text-xs font-bold text-primary-foreground shadow-lg">
-        <Car aria-hidden className="h-6 w-6" /><span className="sr-only sm:not-sr-only">{t(u.button)}</span>
-      </button>
+    <div>
+      <Group icon={<Car aria-hidden className="h-5 w-5" />} title={t(u.transport)} rows={sideList(rows, "transport", 50)} loading={data.isPending} link="transport" />
+      <Group icon={<Truck aria-hidden className="h-5 w-5" />} title={t(u.heavy)} rows={sideList(rows, "heavy_vehicle", 50)} loading={data.isPending} link="transport" />
+      <h2 className="mt-6 border-t pt-4 font-display text-xl font-semibold text-destructive">{t(u.emergencyHead)}</h2>
+      <ul className="mt-2 space-y-2">
+        {AMBULANCE_LINES.map((l) => (
+          <li key={l.number}>
+            <a href={telHref(l.number) ?? undefined} className="flex min-h-14 items-center gap-3 rounded-xl bg-destructive px-3 font-bold text-destructive-foreground">
+              <Phone aria-hidden className="h-5 w-5 shrink-0" /><span className="text-2xl">{l.number}</span><span className="text-sm">{t(l.label)}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <Group icon={<Ambulance aria-hidden className="h-5 w-5" />} title={t(u.ambulances)} rows={sideList(rows, "ambulance", 30)} loading={data.isPending} link="emergency" />
+      <Group icon={<Hospital aria-hidden className="h-5 w-5" />} title={t(u.hospitals)} rows={sideList(rows, "emergency", 30)} loading={data.isPending} link="emergency" hideEmpty />
+      <HospitalNumbers />
     </div>
   );
 }
