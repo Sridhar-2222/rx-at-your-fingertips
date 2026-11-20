@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { GemmaError, GEMMA_MIME, MAX_PHOTO_BYTES, MAX_PRODUCT_PHOTOS, MAX_READ_PHOTOS, MAX_TOTAL_BYTES, parseJsonObject, readPrompt, toBase64, toReadFields } from "@/lib/gemma-core";
-import { callGemma, gemmaFail, gemmaKey, userClient, type GemmaPart } from "@/lib/gemma.server";
+import { callBestFree, gemmaFail, gemmaKey, userClient, type GemmaPart } from "@/lib/gemma.server";
 
 // Optional cloud reading of SAVED product-pack / purchase-invoice photos. Sales bills are never accepted.
 export const Route = createFileRoute("/api/gemma-read")({
@@ -42,7 +42,7 @@ export const Route = createFileRoute("/api/gemma-read")({
             if (total > MAX_TOTAL_BYTES) throw new GemmaError("bad_input");
             parts.push({ inline_data: { mime_type: blob.type, data: toBase64(new Uint8Array(await blob.arrayBuffer())) } });
           }
-          const out = await callGemma(parts, kind === "product" ? 800 : 6000);
+          const out = await callBestFree(parts, kind === "product" ? 800 : 6000);
           const fields = toReadFields(kind, parseJsonObject(out));
           return Response.json({ ok: true, kind, fields }, { headers: { "cache-control": "no-store" } });
         } catch (e) {
