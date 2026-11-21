@@ -442,10 +442,22 @@ select t.ok('server-only WhatsApp tables are closed to anon and signed-in users'
     cross join unnest(array['anon','authenticated']) r
     where has_table_privilege(r, 'public.' || tb, 'SELECT') or has_table_privilege(r, 'public.' || tb, 'INSERT')
        or has_table_privilege(r, 'public.' || tb, 'UPDATE') or has_table_privilege(r, 'public.' || tb, 'DELETE')));
-select t.ok('anon can execute only preview_join_code and am_directory_editor',
+select t.ok('anon executes only explicitly allowed RPCs',
   not exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
     where n.nspname = 'public' and has_function_privilege('anon', p.oid, 'EXECUTE')
-      and p.proname not in ('preview_join_code','am_directory_editor','request_pilot_access')));
+      and p.proname not in ('preview_join_code','am_directory_editor','request_pilot_access')
+      and not exists (
+        select 1 from unnest(array[
+          'public.ka_trips(text)',
+          'public.ka_post_trip(text,text,numeric,numeric,text)',
+          'public.ka_move_trip(text,uuid,numeric,numeric)',
+          'public.ka_cancel_trip(text,uuid)',
+          'public.ka_announcements(text)',
+          'public.ka_announce(text,text,text,timestamptz,text)',
+          'public.ka_cancel_announcement(text,uuid)'
+        ]) as transport(signature)
+        where to_regprocedure(transport.signature) = p.oid
+      )));
 select t.ok('no trigger function is executable by anon or signed-in users',
   not exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
     where n.nspname = 'public' and p.prorettype = 'trigger'::regtype
