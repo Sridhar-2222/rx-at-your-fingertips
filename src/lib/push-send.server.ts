@@ -202,3 +202,40 @@ export async function notifyPreorderPatient(callerId: string, preorderId: string
   }
   return Response.json({ ok: true, sent: ok }, { headers: { "cache-control": "no-store" } });
 }
+
+/**
+ * Business app Orders & Quotes: tell the other side through our own phone notification (Rule 00: never WhatsApp).
+ * The caller must be the order's customer or a member of its business. The text names no items and no amounts.
+ */
+export async function notifyBizOrder(callerId: string, orderId: string): Promise<Response> {
+  const c = pushConfig();
+  if (c.missing.length) return no(503, "not_configured");
+  if (!/^[0-9a-f-]{36}$/i.test(orderId)) return no(400, "bad_request");
+  const db = serviceDb(c);
+  const cv = db.schema("customer_vault");
+  const o = await cv.from("biz_orders").select("id, business_id, customer_id, number, status").eq("id", orderId).maybeSingle();
+  if (o.error) return no(503, "load_failed");
+  if (!o.data) return no(404, "gone");
+  const members = await cv.from("business_members").select("user_id").eq("business_id", o.data.business_id).limit(20);
+  if (members.error) return no(503, "load_failed");
+  const staff = (members.data ?? []).map((m) => m.user_id as string);
+  const fromCustomer = o.data.customer_id === callerId;
+  if (!fromCustomer && !staff.includes(callerId)) return no(403, "not_allowed");
+  const to = fromCustomer ? staff : [o.data.customer_id as string];
+  const [biz, subs] = await Promise.all([
+    cv.from("businesses").select("name").eq("id", o.data.business_id).maybeSingle(),
+    to.length ? db.from("push_subscriptions").select("id, endpoint, p256dh, auth, lang").in("user_id", to).limit(20) : Promise.resolve({ data: [], error: null }),
+  ]);
+  if (subs.error) return no(503, "load_failed");
+  if (!subs.data?.length) return Response.json({ ok: true, sent: 0, reason: "no_phone_alerts" }, { headers: { "cache-control": "no-store" } });
+  const name = String(biz.data?.name ?? "").slice(0, 60);
+  let ok = 0;
+  for (const s of subs.data) {
+    const te = s.lang !== "en";
+    const msg = fromCustomer
+      ? { title: `🧾 ${te ? "కొత్త ఆర్డర్" : "New order"} #${o.data.number}`, body: te ? "కస్టమర్ ఆర్డర్ పంపారు. చూడడానికి నొక్కండి." : "A customer sent an order. Tap to see it.", url: "/business-app" }
+      : { title: `🏪 ${name || (te ? "మీ షాప్" : "Your shop")}`, body: te ? `ఆర్డర్ #${o.data.number} పై జవాబు వచ్చింది. చూడడానికి నొక్కండి.` : `Order #${o.data.number} has an update. Tap to see it.`, url: "/customer-app" };
+    if ((await deliver(db, c, s as Sub & { id: string }, { ...msg, tag: `rxf-biz-${o.data.id}` })) === "ok") ok++;
+  }
+  return Response.json({ ok: true, sent: ok }, { headers: { "cache-control": "no-store" } });
+}

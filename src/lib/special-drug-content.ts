@@ -20,7 +20,7 @@ export const specialUi = {
   invalid: p("Check product, category, invoice, supplier, date and quantity. Future dates are not allowed.", "ఉత్పత్తి, వర్గం, ఇన్వాయిస్, సరఫరాదారు, తేదీ, పరిమాణం సరిచూడండి. భవిష్యత్తు తేదీలు వద్దు."),
   failed: p("Could not save. Retry after checking the records.", "సేవ్ కాలేదు. రికార్డులు సరిచూసి మళ్లీ ప్రయత్నించండి."), changed: p("This record changed on another phone. Reload and enter the quantity again.", "ఈ రికార్డు మరో ఫోన్‌లో మారింది. మళ్లీ లోడ్ చేసి పరిమాణం నమోదు చేయండి."),
   saved: p("Saved. Quantities are your confirmed entries.", "సేవ్ అయింది. పరిమాణాలు మీరు నిర్ధారించి నమోదు చేసినవి."),
-  saving: p("Saving…", "సేవ్ చేస్తోంది…"), share: p("Share list on WhatsApp", "జాబితాను WhatsAppలో పంచుకోండి"), view: p("Open invoice attachment", "ఇన్వాయిస్ పత్రం తెరవండి"), reminderFailed: p("Reminder shown, but its date could not be saved.", "గుర్తుచేత చూపించాం, కానీ దాని తేదీ సేవ్ కాలేదు."),
+  saving: p("Saving…", "సేవ్ చేస్తోంది…"), share: p("Copy list", "జాబితా కాపీ చేయండి"), view: p("Open invoice attachment", "ఇన్వాయిస్ పత్రం తెరవండి"), reminderFailed: p("Reminder shown, but its date could not be saved.", "గుర్తుచేత చూపించాం, కానీ దాని తేదీ సేవ్ కాలేదు."),
 };
 export const specialCategoryLabels = {
   schedule_h: p("Schedule H", "Schedule H"), schedule_h1: p("Schedule H1", "Schedule H1"), schedule_x: p("Schedule X", "Schedule X"), narcotic: p("Narcotic", "నార్కోటిక్"), other: p("Other", "ఇతర"),

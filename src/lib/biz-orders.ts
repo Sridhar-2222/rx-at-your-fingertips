@@ -1,6 +1,6 @@
 // Orders & Quotes, step 3 of the universal Business & Customer apps (owner, 9 Nov 2026). Customer → order;
 // business → quote (prices); customer → accept / decline; business → ready → done. Database: customer_vault.biz_orders,
-// changed only through checked functions (migration 20261109161348). Messages go from people's own WhatsApp.
+// changed only through checked functions (migration 20261109161348). The other side gets our own phone alert (Rule 00: no WhatsApp).
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -152,8 +152,8 @@ export const orderUi = {
   cancelAsk: p("Cancel this order?", "ఈ ఆర్డర్ రద్దు చేయాలా?"),
   yes: p("Yes, cancel", "అవును, రద్దు"),
   no: p("No", "వద్దు"),
-  tellCustomer: p("Tell the customer on WhatsApp", "కస్టమర్‌కు WhatsApp లో చెప్పండి"),
-  tellShop: p("Tell the shop on WhatsApp", "షాప్‌కు WhatsApp లో చెప్పండి"),
+  tellCustomer: p("The customer's phone gets an alert to open the app.", "కస్టమర్ ఫోన్‌కు యాప్ తెరవమని అలర్ట్ వెళ్తుంది."),
+  tellShop: p("The shop's phone gets an alert to open the app.", "షాప్ ఫోన్‌కు యాప్ తెరవమని అలర్ట్ వెళ్తుంది."),
   order: p("Order", "ఆర్డర్"),
   placeOrder: p("Send order", "ఆర్డర్ పంపండి"),
   orderSent: p("Order sent. The shop will reply with prices.", "ఆర్డర్ పంపాం. షాప్ ధరలతో జవాబు ఇస్తుంది."),
