@@ -181,27 +181,20 @@ type ShopOrder = {
 };
 
 function OrderRow({ o, business }: { o: ShopOrder; business: string }) {
-  const { t, lang } = useLang();
+  const { t } = useLang();
   const qc = useQueryClient();
   const [reply, setReply] = useState("");
   const [noteOpen, setNoteOpen] = useState(false);
-  // Owner, 21 Nov 2026 (one tap): "Ready" also opens WhatsApp to the patient with the message filled in. The
-  // window is opened during the tap (phones block it later) and only pointed at WhatsApp once the shop's answer is saved.
-  const tell = (status: string): Window | null => {
-    if (status !== "ready" || !o.patient_phone || typeof window === "undefined") return null;
-    return window.open("", "_blank");
-  };
-  const readyText = () => [
-    lang === "te" ? "నమస్తే. మీ మందులు సిద్ధంగా ఉన్నాయి. వచ్చి తీసుకెళ్ళండి." : "Hello. Your medicines are ready. Please come and collect them.",
-    ...parseItems(o.items).map((it) => `• ${it.name} × ${it.qty}`),
-    reply.trim(),
-  ].filter(Boolean).join("\n");
-  const waTo = (phone: string, text: string) => {
-    const d = phone.replace(/\D/g, ""), n = d.length === 10 ? `91${d}` : d;
-    return `https://wa.me/${n}?text=${encodeURIComponent(text)}`;
+  // Owner, 21 Nov 2026: WhatsApp may not carry medicine orders (Commerce Policy), so after the shop answers, the
+  // patient gets our own phone notification instead — no medicine names, nothing sent through WhatsApp.
+  const notifyPatient = async () => {
+    try {
+      const { data } = await supabase.auth.getSession();
+      await fetch("/api/push-order-update", { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${data.session?.access_token ?? ""}` }, body: JSON.stringify({ preorder: o.id }) });
+    } catch { /* the patient still sees the answer in the app */ }
   };
   const act = useMutation({
-    mutationFn: async ({ status }: { status: string; w: Window | null }) => {
+    mutationFn: async (status: string) => {
       const { error } = await supabase.rpc("respond_preorder", {
         p_id: o.id,
         p_status: status,
@@ -209,8 +202,7 @@ function OrderRow({ o, business }: { o: ShopOrder; business: string }) {
       });
       if (error) throw new Error(error.message);
     },
-    onSuccess: (_d, v) => { if (v.w && o.patient_phone) v.w.location.href = waTo(o.patient_phone, readyText()); setReply(""); setNoteOpen(false); },
-    onError: (_e, v) => v.w?.close(),
+    onSuccess: (_d, status) => { if (status === "ready" || status === "unavailable") void notifyPatient(); setReply(""); setNoteOpen(false); },
     onSettled: () => qc.invalidateQueries({ queryKey: ["shop-preorders", business] }),
   });
   const actions = shopActions(o.status);
@@ -274,7 +266,7 @@ function OrderRow({ o, business }: { o: ShopOrder; business: string }) {
                 key={a}
                 type="button"
                 disabled={act.isPending}
-                onClick={() => act.mutate({ status: a, w: tell(a) })}
+                onClick={() => act.mutate(a)}
                 className={`min-h-11 flex-1 rounded-lg border-2 px-3 text-sm font-semibold ${a === "unavailable" ? "" : "border-primary bg-primary text-primary-foreground"}`}
               >
                 {t(label[a])}

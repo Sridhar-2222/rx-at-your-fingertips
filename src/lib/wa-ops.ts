@@ -1,4 +1,4 @@
-// v6 account actions on WhatsApp (Phase 1): link, order (patient pre-order), save photo/PDF to the vault, connect
+// v8 = v7 without in-chat medicine orders (WhatsApp Commerce Policy). v6 account actions on WhatsApp (Phase 1): link, order (patient pre-order), save photo/PDF to the vault, connect
 // to my shop, unlink. v7 (owner, 9 Nov 2026: "build forward-to-save from our WhatsApp number"): a linked person
 // forwards (or types) a message with links, or forwards any text, and it is saved to their Rx Vault → Saved
 // (customer_vault.saved_items, text only) through wa_save_items; a number reply then sets the category. Pure logic: every database/media call goes through the Ops interface, which the Edge Function
@@ -134,7 +134,13 @@ export function parseItems(text: string): OrderItem[] {
 }
 
 const T = (lang: Lang, te: string, en: string) => (lang === "te" ? te : en);
-const list = (items: OrderItem[]) => items.map((i, k) => `${k + 1}. ${i.name} × ${i.qty}`).join("\n");
+/** v8 (owner, 21 Nov 2026): WhatsApp's Commerce Policy prohibits buying/selling medicines in a chat, so the bot never
+ * takes, confirms or updates a medicine order. It only points to the app's order page. */
+export function orderInApp(lang: Lang, appUrl: string): string {
+  return T(lang,
+    `WhatsApp లో మందుల ఆర్డర్ తీసుకోలేం (WhatsApp నియమం). యాప్‌లో 🎤 నొక్కి మీ మందులు చెప్పండి: ${appUrl}/my-shops`,
+    `Medicine orders can't be taken on WhatsApp (WhatsApp's rule). Order in the app — tap 🎤 and say your medicines: ${appUrl}/my-shops`);
+}
 const waLink = (phone: string | null) => {
   const d = (phone ?? "").replace(/[^0-9]/g, "");
   return d.length >= 10 ? `https://wa.me/${d}` : null;
@@ -149,16 +155,10 @@ export function linkHelp(lang: Lang, appUrl: string): string {
 export function linkedMenu(lang: Lang, name: string): string {
   const hi = name ? T(lang, `నమస్తే ${name}.`, `Hi ${name}.`) : T(lang, "నమస్తే.", "Hi.");
   return `${hi}\n` + T(lang,
-    "• ఏ లింక్ లేదా సందేశాన్నైనా ఇక్కడ ఫార్వర్డ్ చేయండి – Rx Vault → Saved లో సేవ్\n• ORDER Dolo 650 x2, Pan 40 – మీ షాప్‌కు మందుల అభ్యర్థన\n• ప్రిస్క్రిప్షన్/రిపోర్ట్ ఫోటో లేదా PDF పంపండి – మీ ప్రైవేట్ వాల్ట్‌లో సేవ్\n• SHOP – మీ మెడికల్ షాప్‌ను సంప్రదించండి\n• UNLINK – ఈ నంబర్ లింక్ తీసివేయండి",
-    "• Forward any link or message here – saved to Rx Vault → Saved\n• ORDER Dolo 650 x2, Pan 40 – request medicines from your shop\n• Send a prescription/report photo or PDF – save it to your private vault\n• SHOP – contact your chemist shop\n• UNLINK – remove this number's link");
+    "• ఏ లింక్ లేదా సందేశాన్నైనా ఇక్కడ ఫార్వర్డ్ చేయండి – Rx Vault → Saved లో సేవ్\n• మందుల ఆర్డర్ యాప్‌లో మాత్రమే (WhatsApp లో మందుల ఆర్డర్ అనుమతి లేదు)\n• ప్రిస్క్రిప్షన్/రిపోర్ట్ ఫోటో లేదా PDF పంపండి – మీ ప్రైవేట్ వాల్ట్‌లో సేవ్\n• SHOP – మీ మెడికల్ షాప్‌ను సంప్రదించండి\n• UNLINK – ఈ నంబర్ లింక్ తీసివేయండి",
+    "• Forward any link or message here – saved to Rx Vault → Saved\n• Medicine orders: in the app only (WhatsApp does not allow medicine orders)\n• Send a prescription/report photo or PDF – save it to your private vault\n• SHOP – contact your chemist shop\n• UNLINK – remove this number's link");
 }
 
-async function confirmOrder(n: string, shop: Shop, items: OrderItem[], lang: Lang, ops: Ops): Promise<string> {
-  await ops.setPending(n, { action: "order", business_id: shop.business_id, shop_name: shop.shop_name, items, request: ops.newRequestId() });
-  return T(lang,
-    `${shop.shop_name} కు పంపాలా?\n${list(items)}\nపంపడానికి YES, రద్దుకు NO.`,
-    `Send to ${shop.shop_name}?\n${list(items)}\nReply YES to send or NO to cancel.`);
-}
 
 /**
  * Handles one message. Returns the reply text, or undefined when this is not an account action
@@ -189,7 +189,8 @@ export async function handleOps(m: Inbound, lang: Lang, appUrl: string, ops: Ops
 
   const me = await ops.whoami(m.from);
   if (!me.linked) {
-    if (m.media || cmd.t === "order" || cmd.t === "shop" || cmd.t === "unlink" || cmd.t === "yes" || cmd.t === "note" || (cmd.t === "other" && (m.forwarded || linksIn(m.text).length))) return linkHelp(lang, base);
+    if (cmd.t === "order") return orderInApp(lang, base);
+    if (m.media || cmd.t === "shop" || cmd.t === "unlink" || cmd.t === "yes" || cmd.t === "note" || (cmd.t === "other" && (m.forwarded || linksIn(m.text).length))) return linkHelp(lang, base);
     return undefined;
   }
 
@@ -251,36 +252,15 @@ export async function handleOps(m: Inbound, lang: Lang, appUrl: string, ops: Ops
     return T(lang, `విభాగం: ${category} ✅ ${base}/vault/saved`, `Category: ${category} ✅ ${base}/vault/saved`);
   }
 
-  if (cmd.t === "pick" && pending?.action === "pick_shop") {
-    const shops = await ops.myShops(m.from);
-    const shop = shops[cmd.n - 1];
-    if (!shop) return T(lang, `1 నుండి ${shops.length} వరకు సంఖ్య పంపండి.`, `Reply a number from 1 to ${shops.length}.`);
-    return confirmOrder(m.from, shop, pending.items, lang, ops);
-  }
-
-  if (cmd.t === "yes") {
-    if (pending?.action !== "order") return T(lang, "నిర్ధారించడానికి ఏమీ లేదు.", "Nothing waiting for YES.");
-    try {
-      await ops.submitPreorder(m.from, pending.business_id, pending.request, pending.items);
-    } catch (e) {
-      const msg = String((e as Error).message);
-      await ops.clearPending(m.from);
-      if (msg.includes("too_many_open")) return T(lang, "ఈ షాప్‌లో ఇప్పటికే 5 అభ్యర్థనలు తెరిచి ఉన్నాయి. షాప్ జవాబు కోసం వేచి ఉండండి.", "You already have 5 open requests at this shop. Please wait for the shop to reply.");
-      if (msg.includes("not_joined")) return T(lang, `మీరు ఈ షాప్‌లో చేరలేదు: ${base}/my-shops`, `You are not joined to this shop: ${base}/my-shops`);
-      return T(lang, "పంపలేకపోయాం. మళ్ళీ ప్రయత్నించండి లేదా యాప్ వాడండి.", "Could not send. Try again or use the app.");
-    }
+  // v8: orders left over from v7 are never sent from WhatsApp; the person is pointed to the app.
+  if ((cmd.t === "pick" && pending?.action === "pick_shop") || (cmd.t === "yes" && pending?.action === "order")) {
     await ops.clearPending(m.from);
-    return T(lang, `${pending.shop_name} కు పంపాం ✅ షాప్ యాప్‌లో జవాబు ఇస్తుంది: ${base}/my-shops`, `Sent to ${pending.shop_name} ✅ The shop will reply in the app: ${base}/my-shops`);
+    return orderInApp(lang, base);
   }
 
-  if (cmd.t === "order") {
-    if (cmd.items.length === 0) return T(lang, "మందుల పేర్లు రాయండి, ఉదా. ORDER Dolo 650 x2, Pan 40", "Write the medicines, e.g. ORDER Dolo 650 x2, Pan 40");
-    const shops = await ops.myShops(m.from);
-    if (shops.length === 0) return T(lang, `మీరు ఇంకా ఏ మెడికల్ షాప్‌లోనూ చేరలేదు. యాప్‌లో షాప్ కోడ్‌తో చేరండి: ${base}/my-shops`, `You have not joined a chemist shop yet. Join one with its shop code in the app: ${base}/my-shops`);
-    if (shops.length === 1) return confirmOrder(m.from, shops[0]!, cmd.items, lang, ops);
-    await ops.setPending(m.from, { action: "pick_shop", items: cmd.items });
-    return T(lang, "ఏ షాప్‌కు?\n", "Which shop?\n") + shops.map((s, i) => `${i + 1} – ${s.shop_name}`).join("\n");
-  }
+  if (cmd.t === "yes") return T(lang, "నిర్ధారించడానికి ఏమీ లేదు.", "Nothing waiting for YES.");
+
+  if (cmd.t === "order") return orderInApp(lang, base);
 
   if (cmd.t === "shop") {
     const shops = await ops.myShops(m.from);
