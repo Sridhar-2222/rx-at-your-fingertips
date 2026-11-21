@@ -237,7 +237,7 @@ function Table({ biz, user }: { biz: string; user: string }) {
               </div>
             )}
             {(r.status === "failed" || r.status === "none") && (
-              <Button size="sm" variant="outline" onClick={() => void queue([r.id])}>{t(u.tryAgain)}</Button>
+              <Button size="sm" variant="outline" onClick={() => void queue([r.id])}>{t(r.status === "none" ? { en: "Read with AI", te: "AIతో చదవండి" } : u.tryAgain)}</Button>
             )}
           </div>
         </div>

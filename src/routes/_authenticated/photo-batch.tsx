@@ -16,7 +16,7 @@ import { uploadExtension } from "@/lib/document-upload";
 import { blankDetails, isAlreadyUploaded, type CapturePhoto } from "@/lib/chemist-capture";
 import { captureKey, clearDraftLocal, loadDraft, saveDraftLocal, type StoredPhoto } from "@/lib/capture-store";
 import { startReading } from "@/lib/label-reader";
-import { arrangeSelection, batchUi as u, inParallel, markFor, productFiles, UPLOAD_AT_ONCE, inTakenOrder, MAX_PHOTOS_PER_PRODUCT, readyGroups, sidesFor, type Arrange, type BatchGroup } from "@/lib/photo-batch";
+import { arrangeSelection, batchUi as u, inParallel, productFiles, UPLOAD_AT_ONCE, inTakenOrder, MAX_PHOTOS_PER_PRODUCT, readyGroups, sidesFor, type Arrange, type BatchGroup } from "@/lib/photo-batch";
 
 export const Route = createFileRoute("/_authenticated/photo-batch")({
   validateSearch: (search: Record<string, unknown>): { shop?: string } =>
@@ -85,7 +85,6 @@ function Batch({ biz, user }: { biz: string; user: string }) {
   const [note, setNote] = useState<{ en: string; te: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const uploading = useRef(false);
-  const lastReadChoice = useRef(false);
   const picking = useRef(false);
   const [progress, setProgress] = useState("");
   const [finished, setFinished] = useState(false);
@@ -223,11 +222,10 @@ function Batch({ biz, user }: { biz: string; user: string }) {
     throw up.error;
   }
 
-  // One consent uploads every product. Each product is its own draft, so a retry skips finished ones.
-  async function uploadBatch(readWithGemini = false) {
+  // Each product is saved as a draft for later review. A retry skips finished ones.
+  async function uploadBatch() {
     if (uploading.current || picking.current || preparing || pending || !products) return;
     uploading.current = true;
-    lastReadChoice.current = readWithGemini;
     setBusy(true); setFailed(false); setNote(null);
     const todo = readyGroups(groups).filter((g) => !done.includes(g.id));
     let n = 0;
@@ -235,11 +233,8 @@ function Batch({ biz, user }: { biz: string; user: string }) {
     try {
       // Validate the complete batch before creating a server draft or clearing any local originals.
       const uploads = todo.map((g) => ({ group: g, files: productFiles(g, files) }));
-      // A few products go up at the same time; each product's AI reading starts as soon as it is saved,
-      // while the rest are still uploading (shared background reader, lib/label-reader.ts).
       await inParallel(uploads, UPLOAD_AT_ONCE, async ({ group: g, files: originals }) => {
-        const ai = readWithGemini ? markFor("gemma") : null;
-        const details = { ...blankDetails(), back_not_applicable: g.photoIds.length < 2, ...(ai ? { ai } : {}) };
+        const details = { ...blankDetails(), back_not_applicable: g.photoIds.length < 2 };
         const save = async (photos: CapturePhoto[]) => {
           const { error } = await supabase.rpc("save_chemist_capture", { p_id: g.id, p_business: biz, p_operation: "product", p_photos: photos as never, p_details: JSON.parse(JSON.stringify(details)) });
           if (error) throw error;
@@ -256,7 +251,6 @@ function Batch({ biz, user }: { biz: string; user: string }) {
         await save(photos);
         setDone((d) => [...d, g.id]);
         setProgress(`${++n}/${todo.length}`);
-        if (readWithGemini) startReading(user, biz);
       });
       await Promise.all([...files.keys()].map((id) => clearDraftLocal(photoKey(id))));
       await clearDraftLocal(storeKey);
@@ -280,10 +274,9 @@ function Batch({ biz, user }: { biz: string; user: string }) {
   if (!loaded) return <Loading />;
   const blocked = busy || !!preparing || !!pending;
   const camera = { en: "Take photo", te: "ఫోటో తీయండి" };
-  const gallery = { en: "Photos", te: "ఫోటోలు" };
+  const gallery = { en: "Gallery", te: "గ్యాలరీ" };
   const results = { en: "Results", te: "ఫలితాలు" };
   const upload = { en: "Upload", te: "అప్‌లోడ్" };
-  const read = { en: "Upload & read with Google AI", te: "అప్‌లోడ్ చేసి Google AIతో చదవండి" };
   const retakeLabel = { en: "Retake", te: "మళ్లీ తీయండి" };
   const picker = "flex min-h-14 cursor-pointer items-center justify-center gap-2 rounded-lg border-2 border-input px-3 text-center font-semibold focus-within:ring-2 focus-within:ring-ring";
 
@@ -292,8 +285,11 @@ function Batch({ biz, user }: { biz: string; user: string }) {
       {note && <p role="status" className="rounded-lg border p-2">{t(note)}</p>}
       {finished ? (
         <>
-          <p role="status" className="font-semibold">{t({ en: "Uploaded", te: "అప్‌లోడ్ అయింది" })}</p>
-          <Button className="min-h-14 w-full" onClick={() => setFinished(false)}>{t(u.addMore)}</Button>
+          <p role="status" className="text-xl font-bold text-primary">{t({ en: "Photos saved", te: "ఫోటోలు సేవ్ అయ్యాయి" })}</p>
+          <Button asChild className="min-h-14 w-full">
+            <Link to="/chemist">{t({ en: "Done", te: "పూర్తయింది" })}</Link>
+          </Button>
+          <Button variant="outline" className="min-h-12 w-full" onClick={() => setFinished(false)}>{t(u.addMore)}</Button>
         </>
       ) : (
         <>
@@ -309,14 +305,9 @@ function Batch({ biz, user }: { biz: string; user: string }) {
                 onChange={(e) => { pickMany(e.target.files); e.target.value = ""; }} />
             </label>
           </div>
-          <Button className="min-h-14 w-full" disabled={blocked || !products} onClick={() => void uploadBatch(failed && lastReadChoice.current)}>
+          <Button className="min-h-14 w-full" disabled={blocked || !products} onClick={() => void uploadBatch()}>
             {busy ? `${t(u.uploading)} ${progress}` : t(failed ? u.retry : upload)}
           </Button>
-          {products > 0 && !failed && (
-            <Button variant="outline" className="min-h-12 w-full" disabled={blocked} onClick={() => void uploadBatch(true)}>
-              {t(read)}
-            </Button>
-          )}
           {!blocked && <SharedFilesBanner max={100} onUse={(shared) => pickMany(shared)} />}
           {preparing && <p role="status">{t(u.preparing)} {preparing}</p>}
           {failed && <p role="alert">{t({ en: "Upload incomplete", te: "అప్‌లోడ్ పూర్తి కాలేదు" })}</p>}
