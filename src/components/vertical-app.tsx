@@ -1,3 +1,4 @@
+import { batchUi } from "@/lib/photo-batch";
 import { HomeAction } from "@/components/home-action";
 import { benefitUi } from "@/lib/benefit-navigation";
 import { HospitalDeskButton } from "@/components/hospital-desk-button";
@@ -66,6 +67,7 @@ export function VerticalApp({ v }: { v: Vertical }) {
           <h1 className="text-3xl font-bold text-primary">{t(verticalName[v])}</h1>
         </div>
         <HomeAction title={benefitUi.ask} icon="voice"><SayIt kind={kind} /></HomeAction>
+        {v === "chemist" && session && <Link to="/photo-batch" className="flex min-h-14 items-center justify-center rounded-2xl border-2 border-primary px-4 text-lg font-bold text-primary">{t(batchUi.title)}</Link>}
         <ReachGrid kind={kind} />
         <VaultButton />
         {(v === "hospital" || v === "doctor") && <HospitalDeskButton />}
