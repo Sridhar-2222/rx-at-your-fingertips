@@ -18,6 +18,7 @@ export function GuestBrowse() {
 }
 
 const chemistSignIn = new Map<string, { en: string; te: string }>([
+  ["/special-drugs", { en: "Sign in to view special products", te: "ప్రత్యేక వర్గం మందులు చూడటానికి లాగిన్" }],
   ["/purchase-invoice", { en: "Sign in to upload bill", te: "బిల్లు అప్‌లోడ్ చేయడానికి లాగిన్" }],
   ["/sales-bill", { en: "Sign in to record sale", te: "అమ్మకం నమోదు చేయడానికి లాగిన్" }],
   ["/shortages", { en: "Sign in to order stock", te: "స్టాక్ ఆర్డర్ చేయడానికి లాగిన్" }],
