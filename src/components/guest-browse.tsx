@@ -17,6 +17,14 @@ export function GuestBrowse() {
   return <GuestPage key={location.href} path={location.pathname} />;
 }
 
+const chemistSignIn = new Map<string, { en: string; te: string }>([
+  ["/purchase-invoice", { en: "Sign in to upload bill", te: "బిల్లు అప్‌లోడ్ చేయడానికి లాగిన్" }],
+  ["/sales-bill", { en: "Sign in to record sale", te: "అమ్మకం నమోదు చేయడానికి లాగిన్" }],
+  ["/shortages", { en: "Sign in to order stock", te: "స్టాక్ ఆర్డర్ చేయడానికి లాగిన్" }],
+  ["/stock-records", { en: "Sign in to find stock", te: "స్టాక్ వెతకడానికి లాగిన్" }],
+  ["/rx-reading", { en: "Sign in to read prescription", te: "ప్రిస్క్రిప్షన్ చదవడానికి లాగిన్" }],
+]);
+
 function GuestPage({ path }: { path: string }) {
   const { t } = useLang();
   const router = useRouter();
@@ -32,11 +40,22 @@ function GuestPage({ path }: { path: string }) {
   const action = guestActionKind(path);
   const request = () => { if (guestAction(action) === "sign-in") setNote(t({ en: "Demo mode: this action is shown for testing only. Nothing is saved or sent.", te: "డెమో మోడ్: ఈ పని పరీక్ష కోసం మాత్రమే చూపబడింది. ఏదీ సేవ్ లేదా పంపబడదు." })); };
   const actionText = action === "order" ? u.order : action === "message" ? u.send : action === "mutation" ? u.change : action === "read" ? u.read : u.save;
+  const signIn = chemistSignIn.get(path);
+  if (signIn) return (
+    <SiteShell>
+      <div className="mx-auto max-w-md space-y-3 px-4 py-6">
+        <Button asChild variant="ghost" className="min-h-12"><Link to="/chemist"><ArrowLeft aria-hidden />{t(u.back)}</Link></Button>
+        <Button asChild className="min-h-14 w-full">
+          <Link to="/auth" search={{ next: path }}>{t(signIn)}</Link>
+        </Button>
+      </div>
+    </SiteShell>
+  );
   if (path === "/photo-batch") return (
     <SiteShell>
       <main className="mx-auto max-w-md space-y-3 px-4 py-6">
         <Button asChild variant="ghost" className="min-h-12"><Link to="/chemist"><ArrowLeft aria-hidden />{t(u.back)}</Link></Button>
-        <UploadChoices onFiles={(files) => setPhotos((previous) => [...previous, ...files.filter((file) => file.type.startsWith("image/"))].slice(0, 4))} disabled={photos.length >= 4} />
+        <UploadChoices showHint={false} multiple onFiles={(files) => setPhotos((previous) => [...previous, ...files.filter((file) => file.type.startsWith("image/"))].slice(0, 4))} disabled={photos.length >= 4} />
         <Button asChild className="min-h-14 w-full">
           <Link to="/auth" search={{ next: "/photo-batch" }}>{t({ en: "Sign in to upload", te: "అప్‌లోడ్ చేయడానికి లాగిన్ అవ్వండి" })}</Link>
         </Button>
