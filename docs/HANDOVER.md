@@ -163,3 +163,5 @@ Helpers merge to `main` on green Checks. Only the owner publishes (Lovable Publi
 - This is source work only. The Android shell still loads the current hosted app at rx-fingertip.lovable.app. Replacing that host and producing a production Play build remain blocked on the approved non-Lovable hosting target and the existing Android upload key. No publish or deployment was done.
 - Checks: app and database GitHub Actions passed for PR #246. The Android APK workflow did not run because the Android shell was not changed.
 - Baton released. Next: owner review of PR #246; to finish independently of Lovable hosting, configure a replacement host and the matching Android app origin, then build/sign the Play release with the existing upload key.
+
+- 21 Nov 2026, Codex (released): Verified the live chemist invitation led to sign-in and offered the patient demo first. Branch `codex/chemist-guest-entry` adds a direct chemist guest action and corrects invitation copy. Private capture routes still require sign-in. Next: check CI, merge and publish after owner approval, then retest the live chemist link.
