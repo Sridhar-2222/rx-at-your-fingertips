@@ -2673,8 +2673,80 @@ reset role;
 reset role;
 
 $rxf_dry_37$;
-  -- ===== summary =====
+  -- ===== tests 99x_transport_driver_announcements.sql =====
   EXECUTE $rxf_dry_38$
+reset role;
+select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
+-- Driver announcements (20261121120000). Synthetic data only.
+insert into auth.users(id, email) values
+  ('00000000-0000-0000-0000-000000000e01', 'announce-driver@example.test'),
+  ('00000000-0000-0000-0000-000000000e02', 'announce-rider@example.test');
+select t.ok('visitors cannot read announcements', not has_table_privilege('anon', 'public.transport_driver_announcements', 'SELECT'));
+select t.as_user('00000000-0000-0000-0000-000000000e01');
+insert into public.transport_driver_announcements(from_place, to_place, leaves_at, phone) values ('Manakondur', 'Karimnagar', now() + interval '30 minutes', '9000000001');
+select t.ok('driver announces a trip', (select count(*) from public.transport_driver_announcements where from_place = 'Manakondur') = 1);
+select t.ok('start time too far ahead refused', t.fails($$insert into public.transport_driver_announcements(from_place, to_place, leaves_at) values ('A1', 'B1', now() + interval '2 days')$$, 'bad_time'));
+select t.ok('start time in the past refused', t.fails($$insert into public.transport_driver_announcements(from_place, to_place, leaves_at) values ('A1', 'B1', now() - interval '1 hour')$$, 'bad_time'));
+insert into public.transport_driver_announcements(from_place, to_place, leaves_at) values ('Huzurabad', 'Karimnagar', now() + interval '1 hour');
+insert into public.transport_driver_announcements(from_place, to_place, leaves_at) values ('Jammikunta', 'Huzurabad', now() + interval '2 hours');
+select t.ok('fourth open announcement refused', t.fails($$insert into public.transport_driver_announcements(from_place, to_place, leaves_at) values ('X1', 'Y1', now() + interval '3 hours')$$, 'too_many_open'));
+select t.ok('cannot announce for someone else', t.fails($$insert into public.transport_driver_announcements(user_id, from_place, to_place, leaves_at) values ('00000000-0000-0000-0000-000000000e02', 'Fake', 'Fake', now())$$, 'row-level security'));
+select t.as_user('00000000-0000-0000-0000-000000000e02');
+select t.ok('others see open announcements', (select count(*) from public.transport_driver_announcements where from_place in ('Manakondur', 'Huzurabad', 'Jammikunta')) = 3);
+update public.transport_driver_announcements set status = 'cancelled' where from_place = 'Manakondur';
+select t.ok('others cannot cancel it', (select status from public.transport_driver_announcements where from_place = 'Manakondur') = 'open');
+select t.ok('others cannot change the time', t.fails($$update public.transport_driver_announcements set leaves_at = now() where from_place = 'Manakondur'$$, ''));
+reset role;
+update public.transport_driver_announcements set leaves_at = now() - interval '31 minutes' where from_place = 'Huzurabad';
+select t.as_user('00000000-0000-0000-0000-000000000e02');
+select t.ok('old announcements disappear', (select count(*) from public.transport_driver_announcements where from_place = 'Huzurabad') = 0);
+select t.as_user('00000000-0000-0000-0000-000000000e01');
+update public.transport_driver_announcements set status = 'cancelled' where from_place = 'Jammikunta';
+select t.ok('driver cancels own announcement', (select status from public.transport_driver_announcements where from_place = 'Jammikunta') = 'cancelled');
+reset role;
+
+reset role;
+
+$rxf_dry_38$;
+  -- ===== tests 99y_transport_no_login.sql =====
+  EXECUTE $rxf_dry_39$
+reset role;
+select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
+-- Karimnagar Auto without sign-in (20261121130000). Synthetic data only. Visitors (anon) act through ka_* functions.
+select t.as_user(null);
+select t.ok('visitors still cannot read trip table', t.fails($$select * from public.transport_trip_requests$$, ''));
+select t.ok('visitors cannot read announcement table', t.fails($$select * from public.transport_driver_announcements$$, ''));
+select t.ok('bad phone key refused', t.fails($$select public.ka_post_trip('short', 'Vedira', 18.4, 79.1, null)$$, 'bad_device'));
+select t.ok('passenger posts without sign-in', public.ka_post_trip(repeat('a', 64), 'Vedira', 18.412345, 79.112345, '9000000001') is not null);
+select public.ka_post_trip(repeat('a', 64), 'Gundi', 18.4, 79.1, null);
+select t.ok('third open trip refused', t.fails($$select public.ka_post_trip(repeat('a', 64), 'Kothapally', 18.4, 79.1, null)$$, 'too_many_open'));
+select t.ok('outside India refused', t.fails($$select public.ka_post_trip(repeat('b', 64), 'Far', 51.5, -0.1, null)$$, ''));
+select t.ok('another phone sees the trip, not as its own', (select count(*) from public.ka_trips(repeat('b', 64)) where to_place = 'Vedira' and not mine) = 1);
+select t.ok('owner phone sees it as its own', (select mine from public.ka_trips(repeat('a', 64)) where to_place = 'Vedira'));
+select t.ok('phone key never comes back', (select count(*) from information_schema.routines where routine_name = 'ka_trips') = 1
+  and not exists (select 1 from public.ka_trips(repeat('b', 64)) t2 where t2.to_place = repeat('a', 64)));
+select t.ok('another phone cannot cancel it', not public.ka_cancel_trip(repeat('b', 64), (select id from public.ka_trips(repeat('a', 64)) where to_place = 'Vedira')));
+reset role;
+update public.transport_trip_requests set located_at = now() - interval '1 minute' where to_place = 'Vedira' and user_id is null;
+select t.as_user(null);
+select t.ok('owner phone moves its pin', public.ka_move_trip(repeat('a', 64), (select id from public.ka_trips(repeat('a', 64)) where to_place = 'Vedira'), 18.5, 79.2));
+select t.ok('owner phone cancels', public.ka_cancel_trip(repeat('a', 64), (select id from public.ka_trips(repeat('a', 64)) where to_place = 'Vedira')));
+select t.ok('cancelled trip gone from list', (select count(*) from public.ka_trips(repeat('b', 64)) where to_place = 'Vedira') = 0);
+select t.ok('driver announces without sign-in', public.ka_announce(repeat('c', 64), 'Vedira', 'Renikunta', now() + interval '30 minutes', null) is not null);
+select t.ok('announcement time checked', t.fails($$select public.ka_announce(repeat('c', 64), 'A1', 'B1', now() + interval '3 days', null)$$, 'bad_time'));
+select public.ka_announce(repeat('c', 64), 'Gundi', 'Renikunta', now() + interval '1 hour', null);
+select public.ka_announce(repeat('c', 64), 'Jammikunta', 'Renikunta', now() + interval '2 hours', null);
+select t.ok('fourth announcement refused', t.fails($$select public.ka_announce(repeat('c', 64), 'X1', 'Y1', now() + interval '3 hours', null)$$, 'too_many_open'));
+select t.ok('others see announcements', (select count(*) from public.ka_announcements(repeat('d', 64)) where to_place = 'Renikunta' and not mine) = 3);
+select t.ok('others cannot cancel an announcement', not public.ka_cancel_announcement(repeat('d', 64), (select id from public.ka_announcements(repeat('c', 64)) where from_place = 'Gundi')));
+select t.ok('driver cancels own announcement', public.ka_cancel_announcement(repeat('c', 64), (select id from public.ka_announcements(repeat('c', 64)) where from_place = 'Gundi')));
+reset role;
+
+reset role;
+
+$rxf_dry_39$;
+  -- ===== summary =====
+  EXECUTE $rxf_dry_40$
 
 reset role;
 do $s$
@@ -2686,6 +2758,6 @@ begin
   raise exception 'DRY RUN FINISHED (all changes rolled back): % passed, % failed. Failures: %', p, f, fails;
 end $s$;
 
-$rxf_dry_38$;
+$rxf_dry_40$;
 END
 $rxf_dry$;
