@@ -21,7 +21,11 @@ import { shareLeft, shareUi } from "@/lib/claude-share";
 import { startReading } from "@/lib/label-reader";
 import { arrangeSelection, batchUi as u, canAddPhoto, inParallel, markFor, pickReader, productFiles, READER_CHOICE_KEY, readerChoiceFrom, UPLOAD_AT_ONCE, type ReaderChoice, type ReaderStatus, consentFromText, inTakenOrder, MAX_PHOTOS_PER_PRODUCT, photoCount, readyGroups, sidesFor, type Arrange, type BatchGroup } from "@/lib/photo-batch";
 
-export const Route = createFileRoute("/_authenticated/photo-batch")({ component: PhotoBatchPage });
+export const Route = createFileRoute("/_authenticated/photo-batch")({
+  validateSearch: (search: Record<string, unknown>): { shop?: string } =>
+    typeof search.shop === "string" ? { shop: search.shop } : {},
+  component: PhotoBatchPage,
+});
 
 type Recognition = {
   lang: string; interimResults: boolean; maxAlternatives: number;
@@ -60,14 +64,15 @@ function PhotoBatchPage() {
   const { session, ready } = useSession();
   const [picked, setPicked] = useState<string | null>(null);
   const list = (shops.data ?? []).filter((s) => s.businesses?.kind === "chemist");
-  const biz = picked ?? list[0]?.business_id;
+  const { shop } = Route.useSearch();
+  const selected = picked ?? shop;
+  const biz = list.find((member) => member.business_id === selected)?.business_id ?? list[0]?.business_id;
   const user = session?.user.id;
   return (
     <SiteShell>
       <main className="mx-auto max-w-3xl space-y-5 px-4 py-6">
         <BackHome />
         <h1 className="text-3xl font-bold text-primary">{t(u.title)}</h1>
-        <p className="text-muted-foreground">{t(u.intro)}</p>
         {!ready || shops.isLoading ? <Loading /> : shops.error ? <LoadFailed onRetry={() => void shops.refetch()} /> : !biz || !user ? (
           <NotMember message={u.noShop} />
         ) : (
@@ -171,7 +176,8 @@ function Batch({ biz, user }: { biz: string; user: string }) {
   useEffect(() => () => { const r = rec.current; if (r) { r.onresult = null; r.onerror = null; r.onend = null; r.stop(); } }, []);
 
   const total = photoCount(groups);
-  const products = readyGroups(groups).length;
+  const products = readyGroups(groups).filter((group) => !done.includes(group.id)).length;
+  const waitingPhotos = photoCount(groups.filter((group) => !done.includes(group.id)));
   const check = canAddPhoto(groups);
 
   const groupsRef = useRef(groups);
@@ -359,8 +365,8 @@ function Batch({ biz, user }: { biz: string; user: string }) {
     return (
       <div role="status" className="space-y-3 rounded-lg border-2 border-primary bg-primary/5 p-4">
         <p className="font-semibold">{t(u.done)}</p>
-        <Button asChild className="min-h-12 w-full text-lg"><Link to="/photo-check">{t(checkUi.goCheck)} →</Link></Button>
-        <Button asChild variant="outline" className="min-h-12 w-full"><Link to="/shop-stock">{t(u.openList)}</Link></Button>
+        <Button asChild className="min-h-12 w-full text-lg"><Link to="/photo-check" search={{ shop: biz }}>{t(checkUi.goCheck)} →</Link></Button>
+        <Button variant="outline" className="min-h-12 w-full" onClick={() => setFinished(false)}>{t(u.addMore)}</Button>
       </div>
     );
   }
@@ -368,7 +374,11 @@ function Batch({ biz, user }: { biz: string; user: string }) {
   return (
     <div className="space-y-5">
       {note && <p role="status" className="rounded-lg border-2 border-accent bg-accent/15 p-3 font-semibold">{t(note)}</p>}
-      <p className="text-lg font-bold">{products} {t(u.product)} · {total} {t(u.photosOf)} {t(u.ready)}</p>
+      <p className="text-lg font-bold">{products} {t(u.waitingProducts)} · {waitingPhotos} {t(u.photosOf)}</p>
+
+      <Button asChild variant="outline" className="min-h-12 w-full">
+        <Link to="/photo-check" search={{ shop: biz }}>{t(checkUi.goCheck)} →</Link>
+      </Button>
 
       <ol className="space-y-4">
         {groups.map((g, gi) => (
@@ -441,7 +451,7 @@ function Batch({ biz, user }: { biz: string; user: string }) {
 
       {total > 0 && (
         <section className="space-y-3 rounded-lg border-2 border-primary p-4">
-          <h2 className="text-xl font-bold">{t(u.consentTitle)} ({products} · {total})</h2>
+          <h2 className="text-xl font-bold">{t(u.consentTitle)} ({products} · {waitingPhotos})</h2>
           <p className="text-sm">{t(u.consentHelp)}</p>
           <fieldset className="space-y-2 rounded-lg bg-muted p-3 text-sm">
             <legend className="font-semibold">{t(u.readerTitle)}</legend>
@@ -456,6 +466,9 @@ function Batch({ biz, user }: { biz: string; user: string }) {
             )}
             <p className="text-muted-foreground">{t(u.readerNote)}</p>
           </fieldset>
+          <Button type="button" className="min-h-12 w-full" disabled={busy || !!preparing || !!pending || listening || !products} onClick={() => void upload()}>
+            {t(u.uploadAll)}
+          </Button>
           <form onSubmit={submit} className="flex gap-2">
             <input
               className="min-h-12 w-full min-w-0 rounded-lg border-2 border-input bg-background px-3"
