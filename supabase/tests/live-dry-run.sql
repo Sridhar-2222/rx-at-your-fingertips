@@ -80,8 +80,125 @@ create trigger tda_check before insert on public.transport_driver_announcements 
 revoke all on function public.tda_check() from public, anon, authenticated;
 
 $rxf_dry_1$;
-  -- ===== tests 10_patient_qr_preorders.sql =====
+  -- ===== migration 20261121130000_transport_no_login.sql =====
   EXECUTE $rxf_dry_2$
+-- Karimnagar Auto without sign-in (owner, 21 Nov 2026: "Everyone is illiterate, most of them at least" — email codes
+-- and passwords do not work). The phone keeps a long random key of its own (never shown); the database keeps only its
+-- SHA-256. Everything goes through the functions below, which anyone with the app may call. The tables keep their
+-- signed-in rules; visitors get no direct access to them.
+alter table public.transport_trip_requests alter column user_id drop not null;
+alter table public.transport_trip_requests add column if not exists device_hash text;
+alter table public.transport_driver_announcements alter column user_id drop not null;
+alter table public.transport_driver_announcements add column if not exists device_hash text;
+create index if not exists transport_trip_requests_device on public.transport_trip_requests (device_hash) where device_hash is not null;
+create index if not exists transport_driver_announcements_device on public.transport_driver_announcements (device_hash) where device_hash is not null;
+
+create or replace function public.ka_device(p_key text) returns text language plpgsql immutable as $$
+begin
+  if p_key is null or p_key !~ '^[0-9a-f]{64}$' then raise exception 'bad_device'; end if;
+  return encode(sha256(convert_to(p_key, 'UTF8')), 'hex');
+end $$;
+
+-- Passengers waiting (open, unexpired). `mine` marks this phone's own.
+create or replace function public.ka_trips(p_key text)
+returns table (id uuid, to_place text, lat numeric, lng numeric, phone text, created_at timestamptz, located_at timestamptz, expires_at timestamptz, mine boolean)
+language sql stable security definer set search_path = public as $$
+  select r.id, r.to_place, r.lat, r.lng, r.phone, r.created_at, r.located_at, r.expires_at,
+         coalesce(r.device_hash = public.ka_device(p_key), false)
+    from public.transport_trip_requests r
+   where r.status = 'open' and r.expires_at > now()
+   order by r.created_at desc limit 300;
+$$;
+
+create or replace function public.ka_post_trip(p_key text, p_to text, p_lat numeric, p_lng numeric, p_phone text)
+returns uuid language plpgsql security definer set search_path = public as $$
+declare d text := public.ka_device(p_key); new_id uuid;
+begin
+  if (select count(*) from public.transport_trip_requests where device_hash = d and status = 'open' and expires_at > now()) >= 2 then
+    raise exception 'too_many_open';
+  end if;
+  if (select count(*) from public.transport_trip_requests where created_at > now() - interval '1 minute') >= 60 then
+    raise exception 'busy';
+  end if;
+  insert into public.transport_trip_requests (user_id, device_hash, to_place, lat, lng, phone)
+  values (null, d, btrim(p_to), round(p_lat, 4), round(p_lng, 4), nullif(btrim(p_phone), ''))
+  returning id into new_id;
+  return new_id;
+end $$;
+
+create or replace function public.ka_move_trip(p_key text, p_id uuid, p_lat numeric, p_lng numeric)
+returns boolean language plpgsql security definer set search_path = public as $$
+declare n int;
+begin
+  if p_lat is null or p_lng is null or p_lat not between 6 and 38 or p_lng not between 68 and 98 then raise exception 'bad_location'; end if;
+  update public.transport_trip_requests set lat = round(p_lat, 4), lng = round(p_lng, 4), located_at = now()
+   where id = p_id and device_hash = public.ka_device(p_key) and status = 'open' and expires_at > now()
+     and located_at <= now() - interval '10 seconds';
+  get diagnostics n = row_count;
+  return n > 0;
+end $$;
+
+create or replace function public.ka_cancel_trip(p_key text, p_id uuid)
+returns boolean language plpgsql security definer set search_path = public as $$
+declare n int;
+begin
+  update public.transport_trip_requests set status = 'cancelled'
+   where id = p_id and device_hash = public.ka_device(p_key) and status = 'open';
+  get diagnostics n = row_count;
+  return n > 0;
+end $$;
+
+-- Driver announcements, from 30 minutes ago on, soonest first.
+create or replace function public.ka_announcements(p_key text)
+returns table (id uuid, from_place text, to_place text, leaves_at timestamptz, phone text, created_at timestamptz, mine boolean)
+language sql stable security definer set search_path = public as $$
+  select a.id, a.from_place, a.to_place, a.leaves_at, a.phone, a.created_at,
+         coalesce(a.device_hash = public.ka_device(p_key), false)
+    from public.transport_driver_announcements a
+   where a.status = 'open' and a.leaves_at > now() - interval '30 minutes'
+   order by a.leaves_at asc limit 300;
+$$;
+
+create or replace function public.ka_announce(p_key text, p_from text, p_to text, p_leaves_at timestamptz, p_phone text)
+returns uuid language plpgsql security definer set search_path = public as $$
+declare d text := public.ka_device(p_key); new_id uuid;
+begin
+  if (select count(*) from public.transport_driver_announcements
+       where device_hash = d and status = 'open' and leaves_at > now() - interval '30 minutes') >= 3 then
+    raise exception 'too_many_open';
+  end if;
+  if (select count(*) from public.transport_driver_announcements where created_at > now() - interval '1 minute') >= 60 then
+    raise exception 'busy';
+  end if;
+  insert into public.transport_driver_announcements (user_id, device_hash, from_place, to_place, leaves_at, phone)
+  values (null, d, btrim(p_from), btrim(p_to), p_leaves_at, nullif(btrim(p_phone), ''))
+  returning id into new_id;
+  return new_id;
+end $$;
+
+create or replace function public.ka_cancel_announcement(p_key text, p_id uuid)
+returns boolean language plpgsql security definer set search_path = public as $$
+declare n int;
+begin
+  update public.transport_driver_announcements set status = 'cancelled'
+   where id = p_id and device_hash = public.ka_device(p_key) and status = 'open';
+  get diagnostics n = row_count;
+  return n > 0;
+end $$;
+
+revoke all on function public.ka_device(text) from public, anon, authenticated;
+revoke all on function public.ka_trips(text), public.ka_post_trip(text, text, numeric, numeric, text),
+  public.ka_move_trip(text, uuid, numeric, numeric), public.ka_cancel_trip(text, uuid),
+  public.ka_announcements(text), public.ka_announce(text, text, text, timestamptz, text),
+  public.ka_cancel_announcement(text, uuid) from public;
+grant execute on function public.ka_trips(text), public.ka_post_trip(text, text, numeric, numeric, text),
+  public.ka_move_trip(text, uuid, numeric, numeric), public.ka_cancel_trip(text, uuid),
+  public.ka_announcements(text), public.ka_announce(text, text, text, timestamptz, text),
+  public.ka_cancel_announcement(text, uuid) to anon, authenticated;
+
+$rxf_dry_2$;
+  -- ===== tests 10_patient_qr_preorders.sql =====
+  EXECUTE $rxf_dry_3$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Access tests for patient QR join + pre-orders. Synthetic users only; runs on a throwaway local DB.
@@ -222,9 +339,9 @@ select t.ok('audit log contains no medicine names or notes',
 
 reset role;
 
-$rxf_dry_2$;
+$rxf_dry_3$;
   -- ===== tests 20_patient_record_shares.sql =====
-  EXECUTE $rxf_dry_3$
+  EXECUTE $rxf_dry_4$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Access tests for time-limited vault record sharing. Synthetic users only; local throwaway DB.
@@ -362,9 +479,9 @@ select t.ok('audit log has no record titles', not exists (select 1 from public.a
 
 reset role;
 
-$rxf_dry_3$;
+$rxf_dry_4$;
   -- ===== tests 30_care_listings.sql =====
-  EXECUTE $rxf_dry_4$
+  EXECUTE $rxf_dry_5$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Access tests for the labs/emergency directory. Synthetic users only; local throwaway DB.
@@ -422,9 +539,9 @@ select t.ok('audit log records create, verify, update and hide', (select count(*
 
 reset role;
 
-$rxf_dry_4$;
+$rxf_dry_5$;
   -- ===== tests 40_patient_module_grants.sql =====
-  EXECUTE $rxf_dry_5$
+  EXECUTE $rxf_dry_6$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Privilege tests: with Supabase default privileges in place, the new objects expose only the intended grants.
@@ -459,9 +576,9 @@ select t.ok('signed-in users only have SELECT on the readable new tables (no ins
 
 reset role;
 
-$rxf_dry_5$;
+$rxf_dry_6$;
   -- ===== tests 50_core_grants.sql =====
-  EXECUTE $rxf_dry_6$
+  EXECUTE $rxf_dry_7$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Platform-wide privilege rules (20261030100000_core_grants_hardening). Written as general rules over every
@@ -570,9 +687,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_6$;
+$rxf_dry_7$;
   -- ===== tests 60_order_fulfilment.sql =====
-  EXECUTE $rxf_dry_7$
+  EXECUTE $rxf_dry_8$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- End-to-end chemist <-> distributor flow (issue #11 acceptance): chemist orders 10, distributor confirms 7,
@@ -731,9 +848,9 @@ select t.ok('every step was audited (submit, respond, set_rates, bill, 2 purchas
 
 reset role;
 
-$rxf_dry_7$;
+$rxf_dry_8$;
   -- ===== tests 70_prescriptions.sql =====
-  EXECUTE $rxf_dry_8$
+  EXECUTE $rxf_dry_9$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Prescription reading access and safety rules (existing tables from 20261028172216). Synthetic data only.
@@ -806,9 +923,9 @@ select t.ok('audit rows for prescription lines hold no medicine text',
 
 reset role;
 
-$rxf_dry_8$;
+$rxf_dry_9$;
   -- ===== tests 80_invites_returns.sql =====
-  EXECUTE $rxf_dry_9$
+  EXECUTE $rxf_dry_10$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Distributor invitations and chemist returns (20261030130000). Synthetic data only.
@@ -909,9 +1026,9 @@ select t.ok('every invite and return step was audited',
 
 reset role;
 
-$rxf_dry_9$;
+$rxf_dry_10$;
   -- ===== tests 85_distributor_stock_safety.sql =====
-  EXECUTE $rxf_dry_10$
+  EXECUTE $rxf_dry_11$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Distributor stock sharing and order allocation safety. Synthetic rows only.
@@ -1132,9 +1249,9 @@ SELECT t.ok('stock sharing, import, order, reservation, cancellation and receipt
 
 reset role;
 
-$rxf_dry_10$;
+$rxf_dry_11$;
   -- ===== tests 90_uploads_care_verification.sql =====
-  EXECUTE $rxf_dry_11$
+  EXECUTE $rxf_dry_12$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Upload restrictions and doctor/hospital verification (20261030140000). Synthetic data only.
@@ -1194,9 +1311,9 @@ select t.ok('verify and unverify were audited without the note', (select count(*
 
 reset role;
 
-$rxf_dry_11$;
+$rxf_dry_12$;
   -- ===== tests 95_vital_check.sql =====
-  EXECUTE $rxf_dry_12$
+  EXECUTE $rxf_dry_13$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 
@@ -1245,9 +1362,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_12$;
+$rxf_dry_13$;
   -- ===== tests 97_care_announcements.sql =====
-  EXECUTE $rxf_dry_13$
+  EXECUTE $rxf_dry_14$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Access tests for doctor/hospital announcements. Synthetic users only; local throwaway DB.
@@ -1330,9 +1447,9 @@ select t.ok('ann: audit log records publish and withdraw with workspace',
 
 reset role;
 
-$rxf_dry_13$;
+$rxf_dry_14$;
   -- ===== tests 98_whatsapp_operations.sql =====
-  EXECUTE $rxf_dry_14$
+  EXECUTE $rxf_dry_15$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Access tests for WhatsApp Phase 1 (linking + acting as the linked person). Synthetic users; local throwaway DB.
@@ -1435,9 +1552,9 @@ select t.ok('wa: linking and unlinking are audited without the full number',
 
 reset role;
 
-$rxf_dry_14$;
+$rxf_dry_15$;
   -- ===== tests 99_owner_observations.sql =====
-  EXECUTE $rxf_dry_15$
+  EXECUTE $rxf_dry_16$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Focused security checks for the private owner improvement register.
@@ -1483,9 +1600,9 @@ select t.ok('owner observation policies exist', (
 
 reset role;
 
-$rxf_dry_15$;
+$rxf_dry_16$;
   -- ===== tests 99a_storage_bucket_parity.sql =====
-  EXECUTE $rxf_dry_16$
+  EXECUTE $rxf_dry_17$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Storage bucket parity (20261106173648). Bucket metadata only, no users needed.
@@ -1502,9 +1619,9 @@ select t.ok('every bucket is private and limits file types',
 
 reset role;
 
-$rxf_dry_16$;
+$rxf_dry_17$;
   -- ===== tests 99b_photo_desk_review.sql =====
-  EXECUTE $rxf_dry_17$
+  EXECUTE $rxf_dry_18$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Photo Desk second-person review (20261106200000). Synthetic data only.
@@ -1593,9 +1710,9 @@ select t.ok('authenticated cannot write review columns directly',
 
 reset role;
 
-$rxf_dry_17$;
+$rxf_dry_18$;
   -- ===== tests 99c_hide_internal_ids.sql =====
-  EXECUTE $rxf_dry_18$
+  EXECUTE $rxf_dry_19$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Signed-out visitors see the public directory but not internal account ids or editor notes (20261107030000).
@@ -1621,9 +1738,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_18$;
+$rxf_dry_19$;
   -- ===== tests 99d_claude_read_quota.sql =====
-  EXECUTE $rxf_dry_19$
+  EXECUTE $rxf_dry_20$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Per-shop Claude reading share (20261107114707). Synthetic data only.
@@ -1680,9 +1797,9 @@ select t.ok('shop B share untouched', not exists (select 1 from public.claude_re
 
 reset role;
 
-$rxf_dry_19$;
+$rxf_dry_20$;
   -- ===== tests 99e_patient_register.sql =====
-  EXECUTE $rxf_dry_20$
+  EXECUTE $rxf_dry_21$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Patient register (20261108064727). Synthetic data only.
@@ -1731,9 +1848,9 @@ select t.ok('unknown food habit refused', t.fails($$insert into public.patient_r
 
 reset role;
 
-$rxf_dry_20$;
+$rxf_dry_21$;
   -- ===== tests 99f_team_commands.sql =====
-  EXECUTE $rxf_dry_21$
+  EXECUTE $rxf_dry_22$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Team commands (20261108075106). Synthetic data only. S = staff of A, O = owner of A, X = owner of B.
@@ -1775,9 +1892,9 @@ select t.ok('cmd: owner deletes', (select count(*) = 0 from public.team_commands
 
 reset role;
 
-$rxf_dry_21$;
+$rxf_dry_22$;
   -- ===== tests 99g_hospital_departments.sql =====
-  EXECUTE $rxf_dry_22$
+  EXECUTE $rxf_dry_23$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Hospital departments, visits and orders (20261108140000). Synthetic data only.
@@ -1899,9 +2016,9 @@ select t.ok('owner sees all orders', (select count(*) = 2 from public.hospital_o
 
 reset role;
 
-$rxf_dry_22$;
+$rxf_dry_23$;
   -- ===== tests 99h_business_profile.sql =====
-  EXECUTE $rxf_dry_23$
+  EXECUTE $rxf_dry_24$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Universal Business & Customer apps, step 1 (20261109142001). Synthetic data only.
@@ -1985,9 +2102,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_23$;
+$rxf_dry_24$;
   -- ===== tests 99i_saved_items.sql =====
-  EXECUTE $rxf_dry_24$
+  EXECUTE $rxf_dry_25$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Save to Vault (20261109144006). Synthetic data only. A = owner, B = someone else, S = a business A joined.
@@ -2024,9 +2141,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_24$;
+$rxf_dry_25$;
   -- ===== tests 99j_wa_forward_to_save.sql =====
-  EXECUTE $rxf_dry_25$
+  EXECUTE $rxf_dry_26$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- WhatsApp forward-to-save (20261109153359). Synthetic data only. A = linked person, B = someone else (linked too).
@@ -2078,9 +2195,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_25$;
+$rxf_dry_26$;
   -- ===== tests 99k_orders_quotes.sql =====
-  EXECUTE $rxf_dry_26$
+  EXECUTE $rxf_dry_27$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Orders & Quotes (20261109161348). Synthetic data only.
@@ -2185,9 +2302,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_26$;
+$rxf_dry_27$;
   -- ===== tests 99l_khata_accounts.sql =====
-  EXECUTE $rxf_dry_27$
+  EXECUTE $rxf_dry_28$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Synthetic, LOCAL ONLY. Staged migration must be included by INCLUDE_PENDING=1.
@@ -2289,9 +2406,9 @@ select t.ok('khata SELECT-only grants match every new table policy',not exists(s
 
 reset role;
 
-$rxf_dry_27$;
+$rxf_dry_28$;
   -- ===== tests 99m_patient_medicine_times.sql =====
-  EXECUTE $rxf_dry_28$
+  EXECUTE $rxf_dry_29$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Patient medicine times + dose log (20261119050000). Synthetic data only.
@@ -2338,9 +2455,9 @@ select t.ok('deleting the medicine removes its doses', (select count(*) = 0 from
 
 reset role;
 
-$rxf_dry_28$;
+$rxf_dry_29$;
   -- ===== tests 99n_patient_typed_readings.sql =====
-  EXECUTE $rxf_dry_29$
+  EXECUTE $rxf_dry_30$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Typed / spoken sugar and BP readings (20261119070000). Synthetic data only.
@@ -2379,9 +2496,9 @@ select t.ok('another patient sees none of it', (select count(*) = 0 from public.
 
 reset role;
 
-$rxf_dry_29$;
+$rxf_dry_30$;
   -- ===== tests 99o_patient_appointments.sql =====
-  EXECUTE $rxf_dry_30$
+  EXECUTE $rxf_dry_31$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Patient appointments (20261119090000). Synthetic data only.
@@ -2417,9 +2534,9 @@ select t.ok('owner can delete', (select count(*) = 1 from public.patient_appoint
 
 reset role;
 
-$rxf_dry_30$;
+$rxf_dry_31$;
   -- ===== tests 99p_patient_profile.sql =====
-  EXECUTE $rxf_dry_31$
+  EXECUTE $rxf_dry_32$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Patient profile (20261119110000). Synthetic data only.
@@ -2454,9 +2571,9 @@ select t.ok('another person changed nothing', (select count(*) = 1 and bool_and(
 
 reset role;
 
-$rxf_dry_31$;
+$rxf_dry_32$;
   -- ===== tests 99q_patient_caregivers.sql =====
-  EXECUTE $rxf_dry_32$
+  EXECUTE $rxf_dry_33$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Caregiver link (20261119130000). Synthetic data only. P = patient, C = caregiver, X = stranger.
@@ -2519,9 +2636,9 @@ select t.ok('patient cannot accept own invite', t.fails($$select public.accept_c
 
 reset role;
 
-$rxf_dry_32$;
+$rxf_dry_33$;
   -- ===== tests 99r_push_reminders.sql =====
-  EXECUTE $rxf_dry_33$
+  EXECUTE $rxf_dry_34$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Phone reminders (20261119150000). Synthetic data only.
@@ -2547,9 +2664,9 @@ select t.ok('owner can turn reminders off (delete)', (select count(*) = 0 from p
 
 reset role;
 
-$rxf_dry_33$;
+$rxf_dry_34$;
   -- ===== tests 99s_business_plans.sql =====
-  EXECUTE $rxf_dry_34$
+  EXECUTE $rxf_dry_35$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Free / Premium plan per business (20261120073000). Synthetic data only.
@@ -2592,9 +2709,9 @@ select t.ok('plan changes are audited', (select count(*) from public.audit_logs 
 
 reset role;
 
-$rxf_dry_34$;
+$rxf_dry_35$;
   -- ===== tests 99t_owner_find_capture_photos.sql =====
-  EXECUTE $rxf_dry_35$
+  EXECUTE $rxf_dry_36$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Owners find staff photos (20261120090000). Synthetic data only.
@@ -2637,9 +2754,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_35$;
+$rxf_dry_36$;
   -- ===== tests 99u_care_transport.sql =====
-  EXECUTE $rxf_dry_36$
+  EXECUTE $rxf_dry_37$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Patient transport listings (20261120110000). Synthetic data only.
@@ -2658,9 +2775,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_36$;
+$rxf_dry_37$;
   -- ===== tests 99v_transport_trips.sql =====
-  EXECUTE $rxf_dry_37$
+  EXECUTE $rxf_dry_38$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Transport trip requests (20261121060000). Synthetic data only.
@@ -2690,9 +2807,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_37$;
+$rxf_dry_38$;
   -- ===== tests 99w_transport_trip_live_location.sql =====
-  EXECUTE $rxf_dry_38$
+  EXECUTE $rxf_dry_39$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Live trip location (20261121100000). Synthetic data only.
@@ -2720,9 +2837,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_38$;
+$rxf_dry_39$;
   -- ===== tests 99x_transport_driver_announcements.sql =====
-  EXECUTE $rxf_dry_39$
+  EXECUTE $rxf_dry_40$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Driver announcements (20261121120000). Synthetic data only.
@@ -2755,9 +2872,46 @@ reset role;
 
 reset role;
 
-$rxf_dry_39$;
+$rxf_dry_40$;
+  -- ===== tests 99y_transport_no_login.sql =====
+  EXECUTE $rxf_dry_41$
+reset role;
+select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
+-- Karimnagar Auto without sign-in (20261121130000). Synthetic data only. Visitors (anon) act through ka_* functions.
+select t.as_user(null);
+select t.ok('visitors still cannot read trip table', t.fails($$select * from public.transport_trip_requests$$, ''));
+select t.ok('visitors cannot read announcement table', t.fails($$select * from public.transport_driver_announcements$$, ''));
+select t.ok('bad phone key refused', t.fails($$select public.ka_post_trip('short', 'Vedira', 18.4, 79.1, null)$$, 'bad_device'));
+select t.ok('passenger posts without sign-in', public.ka_post_trip(repeat('a', 64), 'Vedira', 18.412345, 79.112345, '9000000001') is not null);
+select public.ka_post_trip(repeat('a', 64), 'Gundi', 18.4, 79.1, null);
+select t.ok('third open trip refused', t.fails($$select public.ka_post_trip(repeat('a', 64), 'Kothapally', 18.4, 79.1, null)$$, 'too_many_open'));
+select t.ok('outside India refused', t.fails($$select public.ka_post_trip(repeat('b', 64), 'Far', 51.5, -0.1, null)$$, ''));
+select t.ok('another phone sees the trip, not as its own', (select count(*) from public.ka_trips(repeat('b', 64)) where to_place = 'Vedira' and not mine) = 1);
+select t.ok('owner phone sees it as its own', (select mine from public.ka_trips(repeat('a', 64)) where to_place = 'Vedira'));
+select t.ok('phone key never comes back', (select count(*) from information_schema.routines where routine_name = 'ka_trips') = 1
+  and not exists (select 1 from public.ka_trips(repeat('b', 64)) t2 where t2.to_place = repeat('a', 64)));
+select t.ok('another phone cannot cancel it', not public.ka_cancel_trip(repeat('b', 64), (select id from public.ka_trips(repeat('a', 64)) where to_place = 'Vedira')));
+reset role;
+update public.transport_trip_requests set located_at = now() - interval '1 minute' where to_place = 'Vedira' and user_id is null;
+select t.as_user(null);
+select t.ok('owner phone moves its pin', public.ka_move_trip(repeat('a', 64), (select id from public.ka_trips(repeat('a', 64)) where to_place = 'Vedira'), 18.5, 79.2));
+select t.ok('owner phone cancels', public.ka_cancel_trip(repeat('a', 64), (select id from public.ka_trips(repeat('a', 64)) where to_place = 'Vedira')));
+select t.ok('cancelled trip gone from list', (select count(*) from public.ka_trips(repeat('b', 64)) where to_place = 'Vedira') = 0);
+select t.ok('driver announces without sign-in', public.ka_announce(repeat('c', 64), 'Vedira', 'Renikunta', now() + interval '30 minutes', null) is not null);
+select t.ok('announcement time checked', t.fails($$select public.ka_announce(repeat('c', 64), 'A1', 'B1', now() + interval '3 days', null)$$, 'bad_time'));
+select public.ka_announce(repeat('c', 64), 'Gundi', 'Renikunta', now() + interval '1 hour', null);
+select public.ka_announce(repeat('c', 64), 'Jammikunta', 'Renikunta', now() + interval '2 hours', null);
+select t.ok('fourth announcement refused', t.fails($$select public.ka_announce(repeat('c', 64), 'X1', 'Y1', now() + interval '3 hours', null)$$, 'too_many_open'));
+select t.ok('others see announcements', (select count(*) from public.ka_announcements(repeat('d', 64)) where to_place = 'Renikunta' and not mine) = 3);
+select t.ok('others cannot cancel an announcement', not public.ka_cancel_announcement(repeat('d', 64), (select id from public.ka_announcements(repeat('c', 64)) where from_place = 'Gundi')));
+select t.ok('driver cancels own announcement', public.ka_cancel_announcement(repeat('c', 64), (select id from public.ka_announcements(repeat('c', 64)) where from_place = 'Gundi')));
+reset role;
+
+reset role;
+
+$rxf_dry_41$;
   -- ===== summary =====
-  EXECUTE $rxf_dry_40$
+  EXECUTE $rxf_dry_42$
 
 reset role;
 do $s$
@@ -2769,6 +2923,6 @@ begin
   raise exception 'DRY RUN FINISHED (all changes rolled back): % passed, % failed. Failures: %', p, f, fails;
 end $s$;
 
-$rxf_dry_40$;
+$rxf_dry_42$;
 END
 $rxf_dry$;
