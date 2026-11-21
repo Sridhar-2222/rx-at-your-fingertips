@@ -32,6 +32,23 @@ function GuestPage({ path }: { path: string }) {
   const action = guestActionKind(path);
   const request = () => { if (guestAction(action) === "sign-in") setNote(t({ en: "Demo mode: this action is shown for testing only. Nothing is saved or sent.", te: "డెమో మోడ్: ఈ పని పరీక్ష కోసం మాత్రమే చూపబడింది. ఏదీ సేవ్ లేదా పంపబడదు." })); };
   const actionText = action === "order" ? u.order : action === "message" ? u.send : action === "mutation" ? u.change : action === "read" ? u.read : u.save;
+  if (path === "/photo-batch") return (
+    <SiteShell>
+      <main className="mx-auto max-w-md space-y-3 px-4 py-6">
+        <Button asChild variant="ghost" className="min-h-12"><Link to="/chemist"><ArrowLeft aria-hidden />{t(u.back)}</Link></Button>
+        <UploadChoices onFiles={(files) => setPhotos((previous) => [...previous, ...files.filter((file) => file.type.startsWith("image/"))].slice(0, 4))} disabled={photos.length >= 4} />
+        <Button asChild className="min-h-14 w-full">
+          <Link to="/auth" search={{ next: "/photo-batch" }}>{t({ en: "Sign in to upload", te: "అప్‌లోడ్ చేయడానికి లాగిన్ అవ్వండి" })}</Link>
+        </Button>
+        {urls.length > 0 && (
+          <div className="grid grid-cols-2 gap-2">
+            {urls.map((url) => <img key={url} src={url} alt={t(u.photo)} className="h-24 w-full rounded object-cover" />)}
+            <Button variant="outline" onClick={() => setPhotos([])}>{t(u.remove)}</Button>
+          </div>
+        )}
+      </main>
+    </SiteShell>
+  );
   const links = guestLinks(path);
   const task = privateTask(path, (location.search as Record<string, unknown>)["task"]);
   return <SiteShell>
