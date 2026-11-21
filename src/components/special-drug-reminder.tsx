@@ -25,9 +25,7 @@ export function SpecialDrugReminder({ businessId, userId }: { businessId: string
   if (query.error) return <LoadFailed onRetry={() => query.refetch()} />;
   if (!due || !query.data) return null;
   return <aside role="status" className="space-y-2 rounded-lg border-2 border-accent bg-accent/15 p-4">
-    <p className="text-lg font-bold">{t(specialReminderText(query.data.length))}</p>
-    <p className="text-sm">{t(specialUi.manual)}</p>
-    <Button asChild className="min-h-12 h-auto whitespace-normal"><Link to="/special-drugs">{t(specialUi.subtitle)}</Link></Button>
+    <Button asChild className="min-h-12 h-auto w-full whitespace-normal"><Link to="/special-drugs" search={{ shop: businessId }}>{t(specialReminderText(query.data.length))}</Link></Button>
     {stampFailed && <p className="text-sm" role="alert">{t(specialUi.reminderFailed)}</p>}
   </aside>;
 }
