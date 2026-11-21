@@ -7,6 +7,7 @@ import { tradeExportUi } from "@/lib/trade-export-content";
 import { SiteShell } from "@/components/site-shell";
 import { Loading, LoadFailed } from "@/components/net-status";
 import { BackHome, NotMember } from "@/components/task-nav";
+import { SayList } from "@/components/say-list";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/lib/i18n";
 import { BillInfo, LedgerSection } from "@/components/bills-ledger";
@@ -362,6 +363,8 @@ function NewOrder({ biz, active }: { biz: string; active: LinkRow[] }) {
         <p role="status" className="rounded-lg border-2 border-accent bg-accent/15 p-3">{t(orUi.needLink)}</p>
       ) : (
         <form onSubmit={submit} className="space-y-3" noValidate>
+          {!reviewed && <SayList title={{ en: "🎤 Say the whole order", te: "🎤 ఆర్డర్ మొత్తం చెప్పండి" }} action={{ en: "👀 Check and send", te: "👀 చూసి పంపండి" }}
+            onAction={(said) => { setMsg(null); setErrs({}); setLines(said.map((x) => ({ product_name: x.name, qty: String(x.qty) }))); setActiveLine(null); setReviewed(true); return true; }} />}
           <div hidden={reviewed} className="space-y-3">
           <label className="block space-y-1">
             <span className="font-semibold">{t(orUi.pickDist)}</span>
