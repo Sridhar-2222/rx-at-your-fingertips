@@ -72,10 +72,19 @@ function Index() {
         <section className="border-b bg-secondary">
           <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3">
             <p className="font-semibold">{t(invitedRole[invitation.role])}</p>
+            {invitation.role === "chemist" && (
+              <Link
+                to="/demo/$role"
+                params={{ role: "chemist" }}
+                className="inline-flex min-h-12 items-center rounded-lg bg-primary px-4 font-semibold text-primary-foreground"
+              >
+                {t({ en: "Open chemist tools as a guest", te: "లాగిన్ లేకుండా కెమిస్ట్ టూల్స్ చూడండి" })} →
+              </Link>
+            )}
             <Link
               to="/auth"
               search={invitation}
-              className="inline-flex min-h-12 items-center rounded-lg bg-primary px-4 font-semibold text-primary-foreground"
+              className="inline-flex min-h-12 items-center rounded-lg border border-primary px-4 font-semibold text-primary"
             >
               {t(authUi.codeEnter)} →
             </Link>
