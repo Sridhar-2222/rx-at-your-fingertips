@@ -32,8 +32,34 @@ end $$;
 grant execute on all functions in schema t to anon, authenticated;
 
 $rxf_dry_0$;
-  -- ===== tests 10_patient_qr_preorders.sql =====
+  -- ===== migration 20261121100000_transport_trip_live_location.sql =====
   EXECUTE $rxf_dry_1$
+-- Live location for trip requests (owner, 21 Nov 2026: "enable live location"). While the passenger keeps the app open,
+-- their phone moves the pin so the auto driver finds them. Only the passenger's own OPEN, unexpired request; only
+-- lat/lng (rounded to about 10 m) and the time; at most one move per 10 seconds. Nothing else about the row can change.
+alter table public.transport_trip_requests add column if not exists located_at timestamptz not null default now();
+
+create or replace function public.ttr_move(p_id uuid, p_lat numeric, p_lng numeric) returns boolean
+language plpgsql security definer set search_path = public as $$
+declare n int;
+begin
+  if auth.uid() is null then raise exception 'not_signed_in'; end if;
+  if p_lat is null or p_lng is null or p_lat not between 6 and 38 or p_lng not between 68 and 98 then
+    raise exception 'bad_location';
+  end if;
+  update public.transport_trip_requests
+     set lat = round(p_lat, 4), lng = round(p_lng, 4), located_at = now()
+   where id = p_id and user_id = auth.uid() and status = 'open' and expires_at > now()
+     and located_at <= now() - interval '10 seconds';
+  get diagnostics n = row_count;
+  return n > 0;
+end $$;
+revoke all on function public.ttr_move(uuid, numeric, numeric) from public, anon, authenticated;
+grant execute on function public.ttr_move(uuid, numeric, numeric) to authenticated;
+
+$rxf_dry_1$;
+  -- ===== tests 10_patient_qr_preorders.sql =====
+  EXECUTE $rxf_dry_2$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Access tests for patient QR join + pre-orders. Synthetic users only; runs on a throwaway local DB.
@@ -174,9 +200,9 @@ select t.ok('audit log contains no medicine names or notes',
 
 reset role;
 
-$rxf_dry_1$;
+$rxf_dry_2$;
   -- ===== tests 20_patient_record_shares.sql =====
-  EXECUTE $rxf_dry_2$
+  EXECUTE $rxf_dry_3$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Access tests for time-limited vault record sharing. Synthetic users only; local throwaway DB.
@@ -314,9 +340,9 @@ select t.ok('audit log has no record titles', not exists (select 1 from public.a
 
 reset role;
 
-$rxf_dry_2$;
+$rxf_dry_3$;
   -- ===== tests 30_care_listings.sql =====
-  EXECUTE $rxf_dry_3$
+  EXECUTE $rxf_dry_4$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Access tests for the labs/emergency directory. Synthetic users only; local throwaway DB.
@@ -374,9 +400,9 @@ select t.ok('audit log records create, verify, update and hide', (select count(*
 
 reset role;
 
-$rxf_dry_3$;
+$rxf_dry_4$;
   -- ===== tests 40_patient_module_grants.sql =====
-  EXECUTE $rxf_dry_4$
+  EXECUTE $rxf_dry_5$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Privilege tests: with Supabase default privileges in place, the new objects expose only the intended grants.
@@ -411,9 +437,9 @@ select t.ok('signed-in users only have SELECT on the readable new tables (no ins
 
 reset role;
 
-$rxf_dry_4$;
+$rxf_dry_5$;
   -- ===== tests 50_core_grants.sql =====
-  EXECUTE $rxf_dry_5$
+  EXECUTE $rxf_dry_6$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Platform-wide privilege rules (20261030100000_core_grants_hardening). Written as general rules over every
@@ -522,9 +548,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_5$;
+$rxf_dry_6$;
   -- ===== tests 60_order_fulfilment.sql =====
-  EXECUTE $rxf_dry_6$
+  EXECUTE $rxf_dry_7$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- End-to-end chemist <-> distributor flow (issue #11 acceptance): chemist orders 10, distributor confirms 7,
@@ -683,9 +709,9 @@ select t.ok('every step was audited (submit, respond, set_rates, bill, 2 purchas
 
 reset role;
 
-$rxf_dry_6$;
+$rxf_dry_7$;
   -- ===== tests 70_prescriptions.sql =====
-  EXECUTE $rxf_dry_7$
+  EXECUTE $rxf_dry_8$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Prescription reading access and safety rules (existing tables from 20261028172216). Synthetic data only.
@@ -758,9 +784,9 @@ select t.ok('audit rows for prescription lines hold no medicine text',
 
 reset role;
 
-$rxf_dry_7$;
+$rxf_dry_8$;
   -- ===== tests 80_invites_returns.sql =====
-  EXECUTE $rxf_dry_8$
+  EXECUTE $rxf_dry_9$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Distributor invitations and chemist returns (20261030130000). Synthetic data only.
@@ -861,9 +887,9 @@ select t.ok('every invite and return step was audited',
 
 reset role;
 
-$rxf_dry_8$;
+$rxf_dry_9$;
   -- ===== tests 85_distributor_stock_safety.sql =====
-  EXECUTE $rxf_dry_9$
+  EXECUTE $rxf_dry_10$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Distributor stock sharing and order allocation safety. Synthetic rows only.
@@ -1084,9 +1110,9 @@ SELECT t.ok('stock sharing, import, order, reservation, cancellation and receipt
 
 reset role;
 
-$rxf_dry_9$;
+$rxf_dry_10$;
   -- ===== tests 90_uploads_care_verification.sql =====
-  EXECUTE $rxf_dry_10$
+  EXECUTE $rxf_dry_11$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Upload restrictions and doctor/hospital verification (20261030140000). Synthetic data only.
@@ -1146,9 +1172,9 @@ select t.ok('verify and unverify were audited without the note', (select count(*
 
 reset role;
 
-$rxf_dry_10$;
+$rxf_dry_11$;
   -- ===== tests 95_vital_check.sql =====
-  EXECUTE $rxf_dry_11$
+  EXECUTE $rxf_dry_12$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 
@@ -1197,9 +1223,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_11$;
+$rxf_dry_12$;
   -- ===== tests 97_care_announcements.sql =====
-  EXECUTE $rxf_dry_12$
+  EXECUTE $rxf_dry_13$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Access tests for doctor/hospital announcements. Synthetic users only; local throwaway DB.
@@ -1282,9 +1308,9 @@ select t.ok('ann: audit log records publish and withdraw with workspace',
 
 reset role;
 
-$rxf_dry_12$;
+$rxf_dry_13$;
   -- ===== tests 98_whatsapp_operations.sql =====
-  EXECUTE $rxf_dry_13$
+  EXECUTE $rxf_dry_14$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Access tests for WhatsApp Phase 1 (linking + acting as the linked person). Synthetic users; local throwaway DB.
@@ -1387,9 +1413,9 @@ select t.ok('wa: linking and unlinking are audited without the full number',
 
 reset role;
 
-$rxf_dry_13$;
+$rxf_dry_14$;
   -- ===== tests 99_owner_observations.sql =====
-  EXECUTE $rxf_dry_14$
+  EXECUTE $rxf_dry_15$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Focused security checks for the private owner improvement register.
@@ -1435,9 +1461,9 @@ select t.ok('owner observation policies exist', (
 
 reset role;
 
-$rxf_dry_14$;
+$rxf_dry_15$;
   -- ===== tests 99a_storage_bucket_parity.sql =====
-  EXECUTE $rxf_dry_15$
+  EXECUTE $rxf_dry_16$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Storage bucket parity (20261106173648). Bucket metadata only, no users needed.
@@ -1454,9 +1480,9 @@ select t.ok('every bucket is private and limits file types',
 
 reset role;
 
-$rxf_dry_15$;
+$rxf_dry_16$;
   -- ===== tests 99b_photo_desk_review.sql =====
-  EXECUTE $rxf_dry_16$
+  EXECUTE $rxf_dry_17$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Photo Desk second-person review (20261106200000). Synthetic data only.
@@ -1545,9 +1571,9 @@ select t.ok('authenticated cannot write review columns directly',
 
 reset role;
 
-$rxf_dry_16$;
+$rxf_dry_17$;
   -- ===== tests 99c_hide_internal_ids.sql =====
-  EXECUTE $rxf_dry_17$
+  EXECUTE $rxf_dry_18$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Signed-out visitors see the public directory but not internal account ids or editor notes (20261107030000).
@@ -1573,9 +1599,1108 @@ reset role;
 
 reset role;
 
-$rxf_dry_17$;
+$rxf_dry_18$;
+  -- ===== tests 99d_claude_read_quota.sql =====
+  EXECUTE $rxf_dry_19$
+reset role;
+select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
+-- Per-shop Claude reading share (20261107114707). Synthetic data only.
+-- S1 = staff of shop A, O2 = owner of shop B, PO = platform owner.
+insert into auth.users(id, email) values
+  ('00000000-0000-0000-0000-0000000009c1', 'cq-staff@example.test'),
+  ('00000000-0000-0000-0000-0000000009c2', 'cq-other@example.test'),
+  ('00000000-0000-0000-0000-0000000009c3', 'cq-platform@example.test');
+insert into public.platform_owners(user_id) values ('00000000-0000-0000-0000-0000000009c3');
+insert into public.businesses(id, kind, legal_name) values
+  ('90000000-0000-0000-0000-0000000000c1', 'chemist', 'ZZ Quota Shop A'),
+  ('90000000-0000-0000-0000-0000000000c2', 'chemist', 'ZZ Quota Shop B');
+insert into public.business_members(business_id, user_id, role) values
+  ('90000000-0000-0000-0000-0000000000c1', '00000000-0000-0000-0000-0000000009c1', 'staff'),
+  ('90000000-0000-0000-0000-0000000000c2', '00000000-0000-0000-0000-0000000009c2', 'owner');
+insert into public.chemist_capture_drafts(id, business_id, created_by, operation, photos, details) values
+  ('9c000000-0000-0000-0000-000000000001', '90000000-0000-0000-0000-0000000000c1', '00000000-0000-0000-0000-0000000009c1', 'product', '[]', '{}'),
+  ('9c000000-0000-0000-0000-000000000002', '90000000-0000-0000-0000-0000000000c1', '00000000-0000-0000-0000-0000000009c1', 'purchase', '[]', '{}');
+
+select t.ok('tables are closed to signed-in users and visitors',
+  not has_table_privilege('authenticated', 'public.claude_read_usage', 'SELECT')
+  and not has_table_privilege('authenticated', 'public.claude_read_usage', 'UPDATE')
+  and not has_table_privilege('authenticated', 'public.claude_read_limits', 'INSERT')
+  and not has_table_privilege('anon', 'public.claude_read_usage', 'SELECT'));
+select t.ok('visitors cannot claim reads', not has_function_privilege('anon', 'public.claim_claude_read(uuid)', 'EXECUTE'));
+
+select t.as_user('00000000-0000-0000-0000-0000000009c1');
+select t.ok('default share is 500 with nothing used', (select used = 0 and monthly_limit = 500 from public.my_claude_read_share('90000000-0000-0000-0000-0000000000c1')));
+select t.ok('staff claims a read for own product draft', public.claim_claude_read('9c000000-0000-0000-0000-000000000001'));
+select t.ok('use is counted', (select used from public.my_claude_read_share('90000000-0000-0000-0000-0000000000c1')) = 1);
+select t.ok('purchase drafts cannot use Claude', t.fails($$select public.claim_claude_read('9c000000-0000-0000-0000-000000000002')$$, 'not_allowed'));
+select t.ok('staff cannot set limits', t.fails($$select public.set_claude_read_limit('90000000-0000-0000-0000-0000000000c1', 9999)$$, 'not_allowed'));
+select t.ok('staff cannot list all shops', t.fails('select * from public.list_claude_read_shares()', 'not_allowed'));
+select t.ok('staff cannot read the counter table', t.fails('select * from public.claude_read_usage'));
+select t.ok('staff cannot see another shop share', t.fails($$select * from public.my_claude_read_share('90000000-0000-0000-0000-0000000000c2')$$, 'not_allowed'));
+
+select t.as_user('00000000-0000-0000-0000-0000000009c2');
+select t.ok('another shop cannot claim on this shop draft', t.fails($$select public.claim_claude_read('9c000000-0000-0000-0000-000000000001')$$, 'not_allowed'));
+
+select t.as_user('00000000-0000-0000-0000-0000000009c3');
+select t.ok('platform owner sets shop A to 2 a month', public.set_claude_read_limit('90000000-0000-0000-0000-0000000000c1', 2) = 2);
+select t.ok('limit must be sensible', t.fails($$select public.set_claude_read_limit('90000000-0000-0000-0000-0000000000c1', -1)$$, 'bad_limit'));
+select t.ok('platform owner sees both shops with use and limit',
+  (select count(*) from public.list_claude_read_shares() where shop_name like 'ZZ Quota%') = 2
+  and (select used = 1 and monthly_limit = 2 from public.list_claude_read_shares() where business_id = '90000000-0000-0000-0000-0000000000c1'));
+
+select t.as_user('00000000-0000-0000-0000-0000000009c1');
+select t.ok('second read fits the share', public.claim_claude_read('9c000000-0000-0000-0000-000000000001'));
+select t.ok('third read is refused once the share is used', not public.claim_claude_read('9c000000-0000-0000-0000-000000000001'));
+select t.ok('refused reads are not counted', (select used from public.my_claude_read_share('90000000-0000-0000-0000-0000000000c1')) = 2);
+reset role;
+select t.ok('limit change is audited', (select count(*) from public.audit_logs where entity_type = 'claude_read_limit' and business_id = '90000000-0000-0000-0000-0000000000c1') = 1);
+select t.ok('shop B share untouched', not exists (select 1 from public.claude_read_usage where business_id = '90000000-0000-0000-0000-0000000000c2'));
+
+reset role;
+
+$rxf_dry_19$;
+  -- ===== tests 99e_patient_register.sql =====
+  EXECUTE $rxf_dry_20$
+reset role;
+select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
+-- Patient register (20261108064727). Synthetic data only.
+-- S1 = staff of hospital A, O1 = owner of hospital A, X2 = owner of shop B.
+insert into auth.users(id, email) values
+  ('00000000-0000-0000-0000-00000000f9e1', 'pr-staff@example.test'),
+  ('00000000-0000-0000-0000-00000000f9e2', 'pr-owner@example.test'),
+  ('00000000-0000-0000-0000-00000000f9e3', 'pr-other@example.test');
+insert into public.businesses(id, kind, legal_name) values
+  ('90000000-0000-0000-0000-00000000f0e1', 'hospital', 'ZZ Register Hospital A'),
+  ('90000000-0000-0000-0000-00000000f0e2', 'chemist', 'ZZ Register Shop B');
+insert into public.business_members(business_id, user_id, role) values
+  ('90000000-0000-0000-0000-00000000f0e1', '00000000-0000-0000-0000-00000000f9e1', 'staff'),
+  ('90000000-0000-0000-0000-00000000f0e1', '00000000-0000-0000-0000-00000000f9e2', 'owner'),
+  ('90000000-0000-0000-0000-00000000f0e2', '00000000-0000-0000-0000-00000000f9e3', 'owner');
+
+select t.ok('visitors have no access', not has_table_privilege('anon', 'public.patient_register', 'SELECT')
+  and not has_table_privilege('anon', 'public.patient_register', 'INSERT'));
+select t.ok('RLS is on', (select relrowsecurity from pg_class where oid = 'public.patient_register'::regclass));
+
+select t.as_user('00000000-0000-0000-0000-00000000f9e1');
+select t.ok('staff registers a patient with only a name', not t.fails($$insert into public.patient_register(id, business_id, name) values ('9e000000-0000-0000-0000-00000000f001', '90000000-0000-0000-0000-00000000f0e1', 'Ravi')$$));
+select t.ok('consent is recorded as the staff member', (select consent_by = '00000000-0000-0000-0000-00000000f9e1' and consent_at is not null from public.patient_register where id = '9e000000-0000-0000-0000-00000000f001'));
+select t.ok('every detail optional but one is needed', t.fails($$insert into public.patient_register(business_id) values ('90000000-0000-0000-0000-00000000f0e1')$$));
+select t.ok('conditions and age alone are enough', not t.fails($$insert into public.patient_register(business_id, conditions, age) values ('90000000-0000-0000-0000-00000000f0e1', '{diabetes,bp}', 55)$$));
+select t.ok('bad values refused', t.fails($$insert into public.patient_register(business_id, age) values ('90000000-0000-0000-0000-00000000f0e1', 300)$$));
+select t.ok('cannot register for another shop', t.fails($$insert into public.patient_register(business_id, name) values ('90000000-0000-0000-0000-00000000f0e2', 'X')$$));
+select t.ok('cannot record consent as someone else', t.fails($$insert into public.patient_register(business_id, name, consent_by) values ('90000000-0000-0000-0000-00000000f0e1', 'Y', '00000000-0000-0000-0000-00000000f9e2')$$));
+update public.patient_register set weight_kg = 70, consent_by = '00000000-0000-0000-0000-00000000f9e2' where id = '9e000000-0000-0000-0000-00000000f001';
+select t.ok('staff edits details; consent record unchanged', (select weight_kg = 70 and consent_by = '00000000-0000-0000-0000-00000000f9e1' from public.patient_register where id = '9e000000-0000-0000-0000-00000000f001'));
+delete from public.patient_register where id = '9e000000-0000-0000-0000-00000000f001';
+select t.ok('staff cannot delete', (select count(*) = 1 from public.patient_register where id = '9e000000-0000-0000-0000-00000000f001'));
+
+select t.as_user('00000000-0000-0000-0000-00000000f9e3');
+select t.ok('another shop sees nothing', (select count(*) = 0 from public.patient_register));
+update public.patient_register set name = 'hack';
+
+select t.as_user('00000000-0000-0000-0000-00000000f9e2');
+select t.ok('another shop could not edit', (select name = 'Ravi' from public.patient_register where id = '9e000000-0000-0000-0000-00000000f001'));
+select t.ok('owner sees both rows', (select count(*) = 2 from public.patient_register));
+delete from public.patient_register where id = '9e000000-0000-0000-0000-00000000f001';
+select t.ok('owner can delete', (select count(*) = 1 from public.patient_register));
+select t.as_user('00000000-0000-0000-0000-00000000f9e1');
+select t.ok('food habit alone is enough', not t.fails($$insert into public.patient_register(business_id, food) values ('90000000-0000-0000-0000-00000000f0e1', 'veg')$$));
+select t.ok('unknown food habit refused', t.fails($$insert into public.patient_register(business_id, food) values ('90000000-0000-0000-0000-00000000f0e1', 'vegan')$$));
+
+reset role;
+
+$rxf_dry_20$;
+  -- ===== tests 99f_team_commands.sql =====
+  EXECUTE $rxf_dry_21$
+reset role;
+select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
+-- Team commands (20261108075106). Synthetic data only. S = staff of A, O = owner of A, X = owner of B.
+insert into auth.users(id, email) values
+  ('00000000-0000-0000-0000-00000000fa01', 'tc-staff@example.test'),
+  ('00000000-0000-0000-0000-00000000fa02', 'tc-owner@example.test'),
+  ('00000000-0000-0000-0000-00000000fa03', 'tc-other@example.test');
+insert into public.businesses(id, kind, legal_name) values
+  ('90000000-0000-0000-0000-00000000fa01', 'chemist', 'ZZ Commands Shop A'),
+  ('90000000-0000-0000-0000-00000000fa02', 'hospital', 'ZZ Commands Hospital B');
+insert into public.business_members(business_id, user_id, role) values
+  ('90000000-0000-0000-0000-00000000fa01', '00000000-0000-0000-0000-00000000fa01', 'staff'),
+  ('90000000-0000-0000-0000-00000000fa01', '00000000-0000-0000-0000-00000000fa02', 'owner'),
+  ('90000000-0000-0000-0000-00000000fa02', '00000000-0000-0000-0000-00000000fa03', 'owner');
+
+select t.ok('cmd: visitors have no access', not has_table_privilege('anon', 'public.team_commands', 'SELECT'));
+
+select t.as_user('00000000-0000-0000-0000-00000000fa02');
+select t.ok('cmd: owner creates a command', not t.fails($$insert into public.team_commands(id, business_id, name, instruction, needs_photos) values ('9f000000-0000-0000-0000-00000000fa01', '90000000-0000-0000-0000-00000000fa01', 'Check products', 'List brand, salt, MRP for each photo', true)$$));
+select t.ok('cmd: same name twice refused', t.fails($$insert into public.team_commands(business_id, name, instruction) values ('90000000-0000-0000-0000-00000000fa01', 'Check products', 'x')$$));
+select t.ok('cmd: empty instruction refused', t.fails($$insert into public.team_commands(business_id, name, instruction) values ('90000000-0000-0000-0000-00000000fa01', 'Empty', '  ')$$));
+select t.ok('cmd: owner cannot add to another shop', t.fails($$insert into public.team_commands(business_id, name, instruction) values ('90000000-0000-0000-0000-00000000fa02', 'X', 'x')$$));
+
+select t.as_user('00000000-0000-0000-0000-00000000fa01');
+select t.ok('cmd: staff sees the team command', (select count(*) = 1 from public.team_commands));
+select t.ok('cmd: staff cannot create', t.fails($$insert into public.team_commands(business_id, name, instruction) values ('90000000-0000-0000-0000-00000000fa01', 'Mine', 'x')$$));
+update public.team_commands set instruction = 'changed';
+delete from public.team_commands;
+select t.ok('cmd: staff cannot change or delete', (select instruction = 'List brand, salt, MRP for each photo' from public.team_commands));
+
+select t.as_user('00000000-0000-0000-0000-00000000fa03');
+select t.ok('cmd: another shop sees nothing', (select count(*) = 0 from public.team_commands));
+
+select t.as_user('00000000-0000-0000-0000-00000000fa02');
+update public.team_commands set instruction = 'Check every product';
+select t.ok('cmd: owner edits', (select instruction = 'Check every product' from public.team_commands));
+delete from public.team_commands;
+select t.ok('cmd: owner deletes', (select count(*) = 0 from public.team_commands));
+
+reset role;
+
+$rxf_dry_21$;
+  -- ===== tests 99g_hospital_departments.sql =====
+  EXECUTE $rxf_dry_22$
+reset role;
+select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
+-- Hospital departments, visits and orders (20261108140000). Synthetic data only.
+-- O = owner of hospital H, D = doctor in OP, L = lab staff, N = staff with no department, X = owner of hospital Y.
+insert into auth.users(id, email) values
+  ('00000000-0000-0000-0000-00000000f1a1', 'hd-owner@example.test'),
+  ('00000000-0000-0000-0000-00000000f1a2', 'hd-doctor@example.test'),
+  ('00000000-0000-0000-0000-00000000f1a3', 'hd-lab@example.test'),
+  ('00000000-0000-0000-0000-00000000f1a4', 'hd-none@example.test'),
+  ('00000000-0000-0000-0000-00000000f1a5', 'hd-other@example.test');
+insert into public.businesses(id, kind, legal_name) values
+  ('90000000-0000-0000-0000-00000000f1b1', 'hospital', 'ZZ Dept Hospital H'),
+  ('90000000-0000-0000-0000-00000000f1b2', 'hospital', 'ZZ Dept Hospital Y'),
+  ('90000000-0000-0000-0000-00000000f1b3', 'chemist', 'ZZ Dept Shop C');
+insert into public.business_members(business_id, user_id, role) values
+  ('90000000-0000-0000-0000-00000000f1b1', '00000000-0000-0000-0000-00000000f1a1', 'owner'),
+  ('90000000-0000-0000-0000-00000000f1b1', '00000000-0000-0000-0000-00000000f1a2', 'staff'),
+  ('90000000-0000-0000-0000-00000000f1b1', '00000000-0000-0000-0000-00000000f1a3', 'staff'),
+  ('90000000-0000-0000-0000-00000000f1b1', '00000000-0000-0000-0000-00000000f1a4', 'staff'),
+  ('90000000-0000-0000-0000-00000000f1b2', '00000000-0000-0000-0000-00000000f1a5', 'owner'),
+  ('90000000-0000-0000-0000-00000000f1b3', '00000000-0000-0000-0000-00000000f1a1', 'owner');
+
+select t.ok('visitors have no access', not has_table_privilege('anon', 'public.hospital_visits', 'SELECT')
+  and not has_table_privilege('anon', 'public.hospital_orders', 'SELECT')
+  and not has_table_privilege('anon', 'public.hospital_departments', 'SELECT'));
+select t.ok('RLS is on', (select bool_and(relrowsecurity) from pg_class where oid in (
+  'public.hospital_departments'::regclass, 'public.department_staff'::regclass,
+  'public.hospital_visits'::regclass, 'public.hospital_orders'::regclass)));
+
+-- Owner sets up departments and staff.
+select t.as_user('00000000-0000-0000-0000-00000000f1a1');
+select t.ok('owner adds OP, Lab and IP', not t.fails($$insert into public.hospital_departments(id, business_id, kind, name) values
+  ('d0000000-0000-0000-0000-00000000f101', '90000000-0000-0000-0000-00000000f1b1', 'op', 'OP'),
+  ('d0000000-0000-0000-0000-00000000f102', '90000000-0000-0000-0000-00000000f1b1', 'lab', 'Lab'),
+  ('d0000000-0000-0000-0000-00000000f103', '90000000-0000-0000-0000-00000000f1b1', 'ip', 'Ward A'),
+  ('d0000000-0000-0000-0000-00000000f104', '90000000-0000-0000-0000-00000000f1b1', 'pharmacy', 'Pharmacy')$$));
+select t.ok('a chemist shop cannot have departments', t.fails($$insert into public.hospital_departments(business_id, kind, name)
+  values ('90000000-0000-0000-0000-00000000f1b3', 'op', 'OP')$$));
+select t.ok('owner places doctor in OP and lab staff in Lab', not t.fails($$insert into public.department_staff(department_id, user_id, business_id) values
+  ('d0000000-0000-0000-0000-00000000f101', '00000000-0000-0000-0000-00000000f1a2', '90000000-0000-0000-0000-00000000f1b2'),
+  ('d0000000-0000-0000-0000-00000000f102', '00000000-0000-0000-0000-00000000f1a3', '90000000-0000-0000-0000-00000000f1b1')$$));
+select t.ok('business is taken from the department, not the request',
+  (select business_id = '90000000-0000-0000-0000-00000000f1b1' from public.department_staff
+   where user_id = '00000000-0000-0000-0000-00000000f1a2'));
+select t.ok('cannot place someone who is not staff', t.fails($$insert into public.department_staff(department_id, user_id, business_id)
+  values ('d0000000-0000-0000-0000-00000000f101', '00000000-0000-0000-0000-00000000f1a5', '90000000-0000-0000-0000-00000000f1b1')$$));
+insert into public.patient_register(id, business_id, name, age) values
+  ('9e000000-0000-0000-0000-00000000f1c1', '90000000-0000-0000-0000-00000000f1b1', 'Test Patient', 50);
+
+-- Staff without a department cannot set things up or see visits.
+select t.as_user('00000000-0000-0000-0000-00000000f1a4');
+select t.ok('staff cannot add departments', t.fails($$insert into public.hospital_departments(business_id, kind, name)
+  values ('90000000-0000-0000-0000-00000000f1b1', 'other', 'X')$$));
+select t.ok('staff cannot place people', t.fails($$insert into public.department_staff(department_id, user_id, business_id)
+  values ('d0000000-0000-0000-0000-00000000f101', '00000000-0000-0000-0000-00000000f1a4', '90000000-0000-0000-0000-00000000f1b1')$$));
+select t.ok('staff without OP cannot open an OP visit', t.fails($$insert into public.hospital_visits(business_id, department_id, patient_id)
+  values ('90000000-0000-0000-0000-00000000f1b1', 'd0000000-0000-0000-0000-00000000f101', '9e000000-0000-0000-0000-00000000f1c1')$$));
+
+-- Doctor in OP: tokens, consultation, orders.
+select t.as_user('00000000-0000-0000-0000-00000000f1a2');
+select t.ok('OP doctor opens two visits', not t.fails($$insert into public.hospital_visits(id, business_id, department_id, patient_id, token) values
+  ('a0000000-0000-0000-0000-00000000f1d1', '90000000-0000-0000-0000-00000000f1b1', 'd0000000-0000-0000-0000-00000000f101', '9e000000-0000-0000-0000-00000000f1c1', 99),
+  ('a0000000-0000-0000-0000-00000000f1d2', '90000000-0000-0000-0000-00000000f1b1', 'd0000000-0000-0000-0000-00000000f101', '9e000000-0000-0000-0000-00000000f1c1', 99)$$));
+select t.ok('tokens are 1 and 2 whatever was sent', (select array_agg(token order by token) = '{1,2}' from public.hospital_visits
+  where department_id = 'd0000000-0000-0000-0000-00000000f101'));
+select t.ok('patient from another hospital refused', t.fails($$insert into public.hospital_visits(business_id, department_id, patient_id)
+  values ('90000000-0000-0000-0000-00000000f1b2', 'd0000000-0000-0000-0000-00000000f101', '9e000000-0000-0000-0000-00000000f1c1')$$));
+update public.hospital_visits set doctor_id = auth.uid(), diagnosis = 'Fever', status = 'done', token = 50
+  where id = 'a0000000-0000-0000-0000-00000000f1d1';
+select t.ok('doctor saves the consultation; token cannot change',
+  (select diagnosis = 'Fever' and token = 1 from public.hospital_visits where id = 'a0000000-0000-0000-0000-00000000f1d1'));
+select t.ok('doctor orders a lab test and a medicine', not t.fails($$insert into public.hospital_orders(id, visit_id, kind, item, status) values
+  ('b0000000-0000-0000-0000-00000000f1e1', 'a0000000-0000-0000-0000-00000000f1d1', 'lab', 'CBC', 'done'),
+  ('b0000000-0000-0000-0000-00000000f1e2', 'a0000000-0000-0000-0000-00000000f1d1', 'pharmacy', 'Dolo 650', 'ordered')$$));
+select t.ok('new orders always start as ordered', (select status = 'ordered' and business_id = '90000000-0000-0000-0000-00000000f1b1'
+  from public.hospital_orders where id = 'b0000000-0000-0000-0000-00000000f1e1'));
+
+-- Lab staff: sees lab orders and their visit, not pharmacy orders.
+select t.as_user('00000000-0000-0000-0000-00000000f1a3');
+select t.ok('lab sees only lab orders', (select array_agg(item) = '{CBC}' from public.hospital_orders));
+select t.ok('lab sees the visit of its order only', (select count(*) = 1 from public.hospital_visits));
+update public.hospital_orders set status = 'done', result_note = 'Hb 13' where id = 'b0000000-0000-0000-0000-00000000f1e1';
+select t.ok('lab marks the test done; done_by recorded', (select status = 'done' and done_by = '00000000-0000-0000-0000-00000000f1a3'
+  and done_at is not null from public.hospital_orders where id = 'b0000000-0000-0000-0000-00000000f1e1'));
+select t.ok('result file path must be this order''s folder', t.fails($$update public.hospital_orders set result_path = 'x/y/z.pdf'
+  where id = 'b0000000-0000-0000-0000-00000000f1e1'$$));
+update public.hospital_visits set diagnosis = 'changed by lab' where id = 'a0000000-0000-0000-0000-00000000f1d1';
+select t.ok('lab cannot rewrite the consultation', (select diagnosis from public.hospital_visits
+  where id = 'a0000000-0000-0000-0000-00000000f1d1') = 'Fever');
+select t.ok('lab may read the result file of its order', public.hospital_file_ok(
+  '90000000-0000-0000-0000-00000000f1b1/b0000000-0000-0000-0000-00000000f1e1/r.pdf', true));
+select t.ok('no file for pharmacy orders', not public.hospital_file_ok(
+  '90000000-0000-0000-0000-00000000f1b1/b0000000-0000-0000-0000-00000000f1e2/r.pdf', true));
+
+-- Staff with no department and another hospital see nothing.
+select t.as_user('00000000-0000-0000-0000-00000000f1a4');
+select t.ok('staff without a department see no visits or orders',
+  (select count(*) = 0 from public.hospital_visits) and (select count(*) = 0 from public.hospital_orders));
+select t.as_user('00000000-0000-0000-0000-00000000f1a5');
+select t.ok('another hospital sees nothing', (select count(*) = 0 from public.hospital_visits)
+  and (select count(*) = 0 from public.hospital_departments where business_id = '90000000-0000-0000-0000-00000000f1b1'));
+select t.ok('another hospital cannot read result files', not public.hospital_file_ok(
+  '90000000-0000-0000-0000-00000000f1b1/b0000000-0000-0000-0000-00000000f1e1/r.pdf', false));
+
+-- Owner admits to IP and discharges; owner sees all.
+select t.as_user('00000000-0000-0000-0000-00000000f1a1');
+update public.hospital_visits set department_id = 'd0000000-0000-0000-0000-00000000f103', status = 'admitted', bed = 'A-3'
+  where id = 'a0000000-0000-0000-0000-00000000f1d2';
+select t.ok('admission records the time', (select admitted_at is not null and bed = 'A-3' from public.hospital_visits
+  where id = 'a0000000-0000-0000-0000-00000000f1d2'));
+select t.ok('cannot move a visit to another hospital''s department', t.fails($$update public.hospital_visits
+  set department_id = (select id from public.hospital_departments where business_id = '90000000-0000-0000-0000-00000000f1b2' limit 1)
+  where id = 'a0000000-0000-0000-0000-00000000f1d2'$$) or not exists (select 1 from public.hospital_departments
+  where business_id = '90000000-0000-0000-0000-00000000f1b2'));
+update public.hospital_visits set status = 'discharged', discharge_summary = 'Stable' where id = 'a0000000-0000-0000-0000-00000000f1d2';
+select t.ok('discharge records the time', (select discharged_at is not null from public.hospital_visits
+  where id = 'a0000000-0000-0000-0000-00000000f1d2'));
+select t.ok('owner sees all orders', (select count(*) = 2 from public.hospital_orders));
+
+reset role;
+
+$rxf_dry_22$;
+  -- ===== tests 99h_business_profile.sql =====
+  EXECUTE $rxf_dry_23$
+reset role;
+select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
+-- Universal Business & Customer apps, step 1 (20261109142001). Synthetic data only.
+-- O = owner of business A, S = staff of A, C = customer who joins A, Z = stranger, X = owner of business B.
+reset role;
+insert into auth.users(id, email) values
+  ('00000000-0000-0000-0000-0000000bf001', 'bp-owner@example.test'),
+  ('00000000-0000-0000-0000-0000000bf002', 'bp-staff@example.test'),
+  ('00000000-0000-0000-0000-0000000bf003', 'bp-customer@example.test'),
+  ('00000000-0000-0000-0000-0000000bf004', 'bp-stranger@example.test'),
+  ('00000000-0000-0000-0000-0000000bf005', 'bp-other@example.test');
+
+-- O creates business A (existing function) and gets its join code.
+select t.as_user('00000000-0000-0000-0000-0000000bf001');
+create temp table bp_ids(k text primary key, v text);
+grant all on bp_ids to authenticated, anon;
+insert into bp_ids values ('a', customer_vault.create_business('ZZ Sai Kirana', null)::text);
+insert into bp_ids values ('code', customer_vault.business_join_code((select v::uuid from bp_ids where k = 'a')));
+select t.ok('bp: owner sets profile with tags, logo, phone, area', not t.fails($$select customer_vault.set_business_profile(
+  (select v::uuid from bp_ids where k = 'a'), 'Sai Kirana Stores', array['Kirana', ' kirana ', 'Vegetables', ''],
+  'data:image/png;base64,iVBORw0KGgo=', '+91 98765 43210', 'Mukarampura, Karimnagar')$$));
+select t.ok('bp: tags trimmed, repeats removed ignoring case', (select tags = array['Kirana', 'Vegetables'] from customer_vault.businesses where id = (select v::uuid from bp_ids where k = 'a')));
+select t.ok('bp: name, phone, area saved', (select name = 'Sai Kirana Stores' and phone = '+91 98765 43210' and area = 'Mukarampura, Karimnagar' from customer_vault.businesses where id = (select v::uuid from bp_ids where k = 'a')));
+select t.ok('bp: a logo that is not a small image is refused', t.fails($$select customer_vault.set_business_profile((select v::uuid from bp_ids where k = 'a'), 'Sai Kirana Stores', '{}', 'https://evil.example/logo.png', null, null)$$));
+select t.ok('bp: a huge logo is refused', t.fails($$select customer_vault.set_business_profile((select v::uuid from bp_ids where k = 'a'), 'Sai Kirana Stores', '{}', 'data:image/png;base64,' || repeat('A', 9000), null, null)$$));
+select t.ok('bp: more than 8 tags refused', t.fails($$select customer_vault.set_business_profile((select v::uuid from bp_ids where k = 'a'), 'Sai Kirana Stores', array['a','b','c','d','e','f','g','h','i'], null, null, null)$$, 'too_many_tags'));
+select t.ok('bp: empty name refused', t.fails($$select customer_vault.set_business_profile((select v::uuid from bp_ids where k = 'a'), ' ', '{}', null, null, null)$$, 'bad_name'));
+
+-- Staff cannot change the profile.
+reset role;
+insert into customer_vault.business_members(business_id, user_id, role) values ((select v::uuid from bp_ids where k = 'a'), '00000000-0000-0000-0000-0000000bf002', 'staff');
+select t.as_user('00000000-0000-0000-0000-0000000bf002');
+select t.ok('bp: staff cannot change the profile', t.fails($$select customer_vault.set_business_profile((select v::uuid from bp_ids where k = 'a'), 'Hacked', '{}', null, null, null)$$, 'not_allowed'));
+
+-- Another business owner cannot change A, nor list A's customers.
+select t.as_user('00000000-0000-0000-0000-0000000bf005');
+select t.ok('bp: another owner cannot change A', t.fails($$select customer_vault.set_business_profile((select v::uuid from bp_ids where k = 'a'), 'Hacked', '{}', null, null, null)$$, 'not_allowed'));
+select t.ok('bp: another owner cannot list A''s customers', t.fails($$select * from customer_vault.business_customers((select v::uuid from bp_ids where k = 'a'))$$, 'not_allowed'));
+
+-- Visitors see nothing; a signed-in person previews by code before agreeing.
+select t.as_user(null);
+select t.ok('bp: visitors cannot preview', t.fails($$select * from customer_vault.preview_business('X')$$));
+select t.as_user('00000000-0000-0000-0000-0000000bf003');
+select t.ok('bp: customer previews name, logo, tags by code', (select business_name = 'Sai Kirana Stores' and tags = array['Kirana', 'Vegetables'] and logo like 'data:image/png%' from customer_vault.preview_business((select v from bp_ids where k = 'code'))));
+select t.ok('bp: wrong code previews nothing', t.rows($$select * from customer_vault.preview_business('NOPE99')$$) = 0);
+select t.ok('bp: customer saves own name card', not t.fails($$select customer_vault.set_my_customer_profile('Meena Rao', '98765 11111')$$));
+select t.ok('bp: customer sees own card', (select display_name = 'Meena Rao' from customer_vault.customer_profiles where user_id = '00000000-0000-0000-0000-0000000bf003'));
+
+-- Before joining, the business cannot see the customer's card.
+select t.as_user('00000000-0000-0000-0000-0000000bf001');
+select t.ok('bp: business cannot see a non-customer''s card', (select count(*) = 0 from customer_vault.customer_profiles where user_id = '00000000-0000-0000-0000-0000000bf003'));
+select t.ok('bp: customer list empty before anyone joins', t.rows($$select * from customer_vault.business_customers((select v::uuid from bp_ids where k = 'a'))$$) = 0);
+
+-- Customer joins with consent (existing function); now the business sees the card.
+select t.as_user('00000000-0000-0000-0000-0000000bf003');
+select t.ok('bp: joining without consent refused', t.fails($$select customer_vault.link_business((select v from bp_ids where k = 'code'), false)$$, 'consent_required'));
+select t.ok('bp: customer joins with consent', not t.fails($$select customer_vault.link_business((select v from bp_ids where k = 'code'), true)$$));
+select t.ok('bp: customer sees the business they joined (with logo)', (select count(*) = 1 from customer_vault.businesses where id = (select v::uuid from bp_ids where k = 'a') and logo is not null));
+select t.as_user('00000000-0000-0000-0000-0000000bf001');
+select t.ok('bp: owner lists the customer with name and phone', (select display_name = 'Meena Rao' and phone = '98765 11111' from customer_vault.business_customers((select v::uuid from bp_ids where k = 'a'))));
+select t.as_user('00000000-0000-0000-0000-0000000bf002');
+select t.ok('bp: staff can see the customer list', t.rows($$select * from customer_vault.business_customers((select v::uuid from bp_ids where k = 'a'))$$) = 1);
+
+-- A stranger and another business never see the customer's card.
+select t.as_user('00000000-0000-0000-0000-0000000bf004');
+select t.ok('bp: stranger cannot see the customer card', (select count(*) = 0 from customer_vault.customer_profiles where user_id = '00000000-0000-0000-0000-0000000bf003'));
+select t.as_user('00000000-0000-0000-0000-0000000bf005');
+select t.ok('bp: other business cannot see the customer card', (select count(*) = 0 from customer_vault.customer_profiles where user_id = '00000000-0000-0000-0000-0000000bf003'));
+
+-- Customer leaves: the business loses the card and the list entry at once.
+select t.as_user('00000000-0000-0000-0000-0000000bf003');
+select t.ok('bp: customer leaves the business', not t.fails($$select customer_vault.unlink_business((select v::uuid from bp_ids where k = 'a'))$$));
+select t.as_user('00000000-0000-0000-0000-0000000bf001');
+select t.ok('bp: after leaving, the card is hidden', (select count(*) = 0 from customer_vault.customer_profiles where user_id = '00000000-0000-0000-0000-0000000bf003'));
+select t.ok('bp: after leaving, not in the customer list', t.rows($$select * from customer_vault.business_customers((select v::uuid from bp_ids where k = 'a'))$$) = 0);
+
+-- Nobody writes the tables directly.
+select t.ok('bp: no direct writes to customer cards', t.fails($$insert into customer_vault.customer_profiles(user_id, display_name) values ('00000000-0000-0000-0000-0000000bf001', 'x')$$));
+select t.ok('bp: no direct writes to business tags', t.fails($$update customer_vault.businesses set tags = array['x'] where id = (select v::uuid from bp_ids where k = 'a')$$));
+reset role;
+
+reset role;
+
+$rxf_dry_23$;
+  -- ===== tests 99i_saved_items.sql =====
+  EXECUTE $rxf_dry_24$
+reset role;
+select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
+-- Save to Vault (20261109144006). Synthetic data only. A = owner, B = someone else, S = a business A joined.
+reset role;
+insert into auth.users(id, email) values
+  ('00000000-0000-0000-0000-0000000c5001', 'sv-a@example.test'),
+  ('00000000-0000-0000-0000-0000000c5002', 'sv-b@example.test');
+
+select t.as_user('00000000-0000-0000-0000-0000000c5001');
+select t.ok('sv: save a reel link with category and note', not t.fails($$insert into customer_vault.saved_items(kind, url, title, note, category, source) values ('link', 'https://www.instagram.com/reel/abc123/', 'Sugar control tips', 'Ask the pharmacist', 'Medicine information', 'Instagram')$$));
+select t.ok('sv: save a plain note', not t.fails($$insert into customer_vault.saved_items(kind, note, category) values ('note', 'Gas cylinder booked 9 Nov', 'Home')$$));
+select t.ok('sv: a non-web link is refused', t.fails($$insert into customer_vault.saved_items(kind, url) values ('link', 'javascript:alert(1)')$$));
+select t.ok('sv: a link item needs a link', t.fails($$insert into customer_vault.saved_items(kind, note) values ('link', 'x')$$));
+select t.ok('sv: an empty note is refused', t.fails($$insert into customer_vault.saved_items(kind, note) values ('note', '  ')$$));
+select t.ok('sv: cannot save into someone else''s vault', t.fails($$insert into customer_vault.saved_items(owner_id, kind, note) values ('00000000-0000-0000-0000-0000000c5002', 'note', 'x')$$));
+select t.ok('sv: owner sees own items', (select count(*) = 2 from customer_vault.saved_items));
+update customer_vault.saved_items set category = 'Health' where kind = 'note';
+select t.ok('sv: owner can change the category', (select count(*) = 1 from customer_vault.saved_items where category = 'Health'));
+
+select t.as_user('00000000-0000-0000-0000-0000000c5002');
+select t.ok('sv: someone else sees nothing', (select count(*) = 0 from customer_vault.saved_items));
+update customer_vault.saved_items set note = 'hacked';
+delete from customer_vault.saved_items;
+select t.as_user('00000000-0000-0000-0000-0000000c5001');
+select t.ok('sv: someone else could not change or delete', (select count(*) = 2 from customer_vault.saved_items where coalesce(note, '') <> 'hacked'));
+
+select t.as_user(null);
+select t.ok('sv: visitors see nothing', t.fails($$select count(*) from customer_vault.saved_items$$));
+
+select t.as_user('00000000-0000-0000-0000-0000000c5001');
+delete from customer_vault.saved_items where kind = 'note';
+select t.ok('sv: owner deletes', (select count(*) = 1 from customer_vault.saved_items));
+reset role;
+
+reset role;
+
+$rxf_dry_24$;
+  -- ===== tests 99j_wa_forward_to_save.sql =====
+  EXECUTE $rxf_dry_25$
+reset role;
+select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
+-- WhatsApp forward-to-save (20261109153359). Synthetic data only. A = linked person, B = someone else (linked too).
+reset role;
+insert into auth.users(id, email) values
+  ('00000000-0000-0000-0000-0000000f5001', 'fs-a@example.test'),
+  ('00000000-0000-0000-0000-0000000f5002', 'fs-b@example.test');
+insert into public.wa_links(user_id, wa_number) values
+  ('00000000-0000-0000-0000-0000000f5001', '919000005001'),
+  ('00000000-0000-0000-0000-0000000f5002', '919000005002');
+create temp table fs(k text primary key, val jsonb);
+grant all on fs to anon, authenticated, service_role;
+grant usage on schema t to service_role;
+grant execute on all functions in schema t to service_role;
+
+-- Only the bot (service role) can save: visitors and signed-in people cannot call these functions.
+select t.as_user(null);
+select t.ok('fs: visitors cannot save', t.fails($$select public.wa_save_items('919000005001', '[{"kind":"note","note":"x"}]')$$));
+select t.as_user('00000000-0000-0000-0000-0000000f5002');
+select t.ok('fs: a signed-in person cannot save as someone else', t.fails($$select public.wa_save_items('919000005001', '[{"kind":"note","note":"x"}]')$$));
+select t.ok('fs: a signed-in person cannot set categories', t.fails($$select public.wa_set_saved_category('919000005001', '{}'::uuid[], 'Other')$$));
+
+reset role;
+set role service_role;
+select t.ok('fs: an unlinked number cannot save', t.fails($$select public.wa_save_items('919000009999', '[{"kind":"note","note":"x"}]')$$));
+insert into fs values ('r1', public.wa_save_items('919000005001', '[
+  {"kind":"link","url":"https://www.youtube.com/watch?v=abc","title":"Sugar tips","note":"WhatsApp","source":"YouTube"},
+  {"kind":"link","url":"https://maps.app.goo.gl/xyz","title":"Clinic","note":"WhatsApp","source":"Google Maps"}]'));
+select t.ok('fs: two links saved', (select jsonb_array_length(val->'ids') = 2 and (val->>'duplicates')::int = 0 from fs where k = 'r1'));
+insert into fs values ('r2', public.wa_save_items('919000005001', '[{"kind":"link","url":"https://www.youtube.com/watch?v=abc","title":"again"}, {"kind":"note","note":"Gas booked 9 Nov","source":"WhatsApp"}]'));
+select t.ok('fs: a link already saved is skipped; the note is saved', (select jsonb_array_length(val->'ids') = 1 and (val->>'duplicates')::int = 1 from fs where k = 'r2'));
+select t.ok('fs: a non-web link is refused', t.fails($$select public.wa_save_items('919000005001', '[{"kind":"link","url":"javascript:alert(1)"}]')$$));
+select t.ok('fs: an empty note is refused', t.fails($$select public.wa_save_items('919000005001', '[{"kind":"note","note":"  "}]')$$));
+select t.ok('fs: more than 10 items are refused', t.fails(format('select public.wa_save_items(%L, %L)', '919000005001', (select jsonb_agg(jsonb_build_object('kind','note','note','n'||g)) from generate_series(1, 11) g))));
+select t.ok('fs: a bad category is refused', t.fails(format('select public.wa_set_saved_category(%L, %L::uuid[], %L)', '919000005001', (select array_agg(x)::text from jsonb_array_elements_text((select val->'ids' from fs where k = 'r1')) x), 'Hacked')));
+select t.ok('fs: category set on own items', (select public.wa_set_saved_category('919000005001', (select array_agg(x::uuid) from jsonb_array_elements_text((select val->'ids' from fs where k = 'r1')) x), 'Medicine information') = 2));
+select t.ok('fs: B cannot change A''s items', (select public.wa_set_saved_category('919000005002', (select array_agg(x::uuid) from jsonb_array_elements_text((select val->'ids' from fs where k = 'r1')) x), 'Other') = 0));
+reset role;
+
+select t.as_user('00000000-0000-0000-0000-0000000f5001');
+select t.ok('fs: A sees the 3 items in their own Saved, links in the chosen category', (select count(*) = 3 and count(*) filter (where category = 'Medicine information') = 2 from customer_vault.saved_items));
+select t.ok('fs: source kept', (select count(*) = 1 from customer_vault.saved_items where source = 'Google Maps'));
+select t.as_user('00000000-0000-0000-0000-0000000f5002');
+select t.ok('fs: B sees none of A''s items', (select count(*) = 0 from customer_vault.saved_items));
+reset role;
+set role service_role;
+select t.ok('fs: the bot can wait for a category choice', not t.fails($$insert into public.wa_pending(wa_number, action, payload, expires_at) values ('919000005001', 'item_category', '{"ids":[]}', now() + interval '15 minutes')$$));
+reset role;
+
+reset role;
+
+$rxf_dry_25$;
+  -- ===== tests 99k_orders_quotes.sql =====
+  EXECUTE $rxf_dry_26$
+reset role;
+select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
+-- Orders & Quotes (20261109161348). Synthetic data only.
+-- O = owner of business A, S = staff of A, C = customer joined to A, D = customer who left A, Z = stranger, X = owner of B.
+reset role;
+insert into auth.users(id, email) values
+  ('00000000-0000-0000-0000-0000000e0001', 'oq-owner@example.test'),
+  ('00000000-0000-0000-0000-0000000e0002', 'oq-staff@example.test'),
+  ('00000000-0000-0000-0000-0000000e0003', 'oq-customer@example.test'),
+  ('00000000-0000-0000-0000-0000000e0004', 'oq-left@example.test'),
+  ('00000000-0000-0000-0000-0000000e0005', 'oq-stranger@example.test'),
+  ('00000000-0000-0000-0000-0000000e0006', 'oq-other-owner@example.test');
+create temp table oq(k text primary key, v text);
+grant all on oq to authenticated, anon;
+
+select t.as_user('00000000-0000-0000-0000-0000000e0001');
+insert into oq values ('a', customer_vault.create_business('ZZ Ravi Hardware', null)::text);
+insert into oq values ('code', customer_vault.business_join_code((select v::uuid from oq where k = 'a')));
+select t.as_user('00000000-0000-0000-0000-0000000e0006');
+insert into oq values ('b', customer_vault.create_business('ZZ Other Shop', null)::text);
+reset role;
+insert into customer_vault.business_members(business_id, user_id, role) values ((select v::uuid from oq where k = 'a'), '00000000-0000-0000-0000-0000000e0002', 'staff');
+select t.as_user('00000000-0000-0000-0000-0000000e0003');
+select customer_vault.link_business((select v from oq where k = 'code'), true);
+select t.as_user('00000000-0000-0000-0000-0000000e0004');
+select customer_vault.link_business((select v from oq where k = 'code'), true);
+select customer_vault.unlink_business((select v::uuid from oq where k = 'a'));
+
+-- Visitors and strangers cannot order; nobody writes the table directly.
+select t.as_user(null);
+select t.ok('oq: visitors cannot order', t.fails($$select customer_vault.place_order((select v::uuid from oq where k = 'a'), '[{"name":"Cement","qty":1}]')$$));
+select t.as_user('00000000-0000-0000-0000-0000000e0005');
+select t.ok('oq: a stranger (not joined) cannot order', t.fails($$select customer_vault.place_order((select v::uuid from oq where k = 'a'), '[{"name":"Cement","qty":1}]')$$, 'not_joined'));
+select t.as_user('00000000-0000-0000-0000-0000000e0004');
+select t.ok('oq: a customer who left cannot order', t.fails($$select customer_vault.place_order((select v::uuid from oq where k = 'a'), '[{"name":"Cement","qty":1}]')$$, 'not_joined'));
+
+-- C orders. Items are checked; prices sent by a customer are dropped.
+select t.as_user('00000000-0000-0000-0000-0000000e0003');
+select t.ok('oq: customer cannot write the table directly', t.fails($$insert into customer_vault.biz_orders(business_id, customer_id, number, started_by, status, lines, created_by) values ((select v::uuid from oq where k = 'a'), auth.uid(), 99, 'customer', 'done', '[{"name":"x","qty":1}]', auth.uid())$$));
+select t.ok('oq: an empty order is refused', t.fails($$select customer_vault.place_order((select v::uuid from oq where k = 'a'), '[]')$$, 'no_items'));
+select t.ok('oq: zero quantity is refused', t.fails($$select customer_vault.place_order((select v::uuid from oq where k = 'a'), '[{"name":"Cement","qty":0}]')$$, 'bad_qty'));
+select t.ok('oq: a blank item name is refused', t.fails($$select customer_vault.place_order((select v::uuid from oq where k = 'a'), '[{"name":"  ","qty":1}]')$$, 'bad_item'));
+insert into oq values ('o1', customer_vault.place_order((select v::uuid from oq where k = 'a'), '[{"name":" Cement bag ","qty":10,"unit":"bag","price_paise":1}, {"name":"Sand","qty":1.5,"unit":"ton"}]', 'Deliver Monday')::text);
+select t.ok('oq: order saved as requested, number 1, names trimmed, customer prices dropped',
+  (select status = 'requested' and number = 1 and started_by = 'customer' and lines->0->>'name' = 'Cement bag' and not (lines->0 ? 'price_paise') and total_paise is null and note = 'Deliver Monday'
+   from customer_vault.biz_orders where id = (select v::uuid from oq where k = 'o1')));
+insert into oq values ('o2', customer_vault.place_order((select v::uuid from oq where k = 'a'), '[{"name":"Paint","qty":2}]')::text);
+select t.ok('oq: next order is number 2', (select number = 2 from customer_vault.biz_orders where id = (select v::uuid from oq where k = 'o2')));
+select t.ok('oq: customer cannot quote their own order', t.fails($$select customer_vault.quote_order((select v::uuid from oq where k = 'o1'), '[{"name":"Cement bag","qty":10,"price_paise":1}]')$$, 'not_allowed'));
+select t.ok('oq: customer cannot mark done', t.fails($$select customer_vault.set_order_status((select v::uuid from oq where k = 'o1'), 'done')$$, 'not_allowed'));
+select t.ok('oq: customer cannot accept before a quote', t.fails($$select customer_vault.answer_quote((select v::uuid from oq where k = 'o1'), true)$$, 'wrong_status'));
+
+-- Others see nothing.
+select t.as_user('00000000-0000-0000-0000-0000000e0005');
+select t.ok('oq: a stranger sees no orders', (select count(*) = 0 from customer_vault.biz_orders));
+select t.as_user('00000000-0000-0000-0000-0000000e0006');
+select t.ok('oq: another business sees no orders of A', (select count(*) = 0 from customer_vault.biz_orders));
+select t.ok('oq: another business cannot quote A''s order', t.fails($$select customer_vault.quote_order((select v::uuid from oq where k = 'o1'), '[{"name":"Cement bag","qty":10,"price_paise":1}]')$$, 'not_allowed'));
+
+-- Staff of A prices it; the total is worked out by the database.
+select t.as_user('00000000-0000-0000-0000-0000000e0002');
+select t.ok('oq: staff sees both orders', (select count(*) = 2 from customer_vault.biz_orders));
+select t.ok('oq: every line needs a price', t.fails($$select customer_vault.quote_order((select v::uuid from oq where k = 'o1'), '[{"name":"Cement bag","qty":10,"price_paise":42000},{"name":"Sand","qty":1.5}]')$$, 'price_needed'));
+select t.ok('oq: a negative price is refused', t.fails($$select customer_vault.quote_order((select v::uuid from oq where k = 'o1'), '[{"name":"Cement bag","qty":10,"price_paise":-1}]')$$, 'bad_price'));
+select t.ok('oq: a past "valid until" is refused', t.fails($$select customer_vault.quote_order((select v::uuid from oq where k = 'o1'), '[{"name":"Cement bag","qty":10,"price_paise":42000}]', null, current_date - 1)$$, 'bad_date'));
+select t.ok('oq: quote total = 10 × 420 + 1.5 × 1800 = 6900 rupees',
+  (select customer_vault.quote_order((select v::uuid from oq where k = 'o1'), '[{"name":"Cement bag","qty":10,"unit":"bag","price_paise":42000},{"name":"Sand","qty":1.5,"unit":"ton","price_paise":180000}]', 'Delivery free', current_date + 7) = 690000));
+select t.ok('oq: order is quoted with the reply and date', (select status = 'quoted' and total_paise = 690000 and reply = 'Delivery free' and valid_until = current_date + 7 from customer_vault.biz_orders where id = (select v::uuid from oq where k = 'o1')));
+select t.ok('oq: staff cannot mark a quote done before the customer accepts', t.fails($$select customer_vault.set_order_status((select v::uuid from oq where k = 'o1'), 'done')$$, 'wrong_status'));
+
+-- C accepts; A marks ready and done.
+select t.as_user('00000000-0000-0000-0000-0000000e0003');
+select t.ok('oq: customer sees the quote', (select total_paise = 690000 from customer_vault.biz_orders where id = (select v::uuid from oq where k = 'o1')));
+select t.ok('oq: customer accepts', (select customer_vault.answer_quote((select v::uuid from oq where k = 'o1'), true) = 'accepted'));
+select t.ok('oq: customer cannot cancel after accepting', t.fails($$select customer_vault.set_order_status((select v::uuid from oq where k = 'o1'), 'cancelled')$$, 'wrong_status'));
+select t.ok('oq: customer cancels the other (still requested) order', (select customer_vault.set_order_status((select v::uuid from oq where k = 'o2'), 'cancelled') = 'cancelled'));
+select t.as_user('00000000-0000-0000-0000-0000000e0001');
+select t.ok('oq: owner cannot re-quote an accepted order', t.fails($$select customer_vault.quote_order((select v::uuid from oq where k = 'o1'), '[{"name":"x","qty":1,"price_paise":1}]')$$, 'wrong_status'));
+select t.ok('oq: owner marks ready, then done', (select customer_vault.set_order_status((select v::uuid from oq where k = 'o1'), 'ready') = 'ready' and customer_vault.set_order_status((select v::uuid from oq where k = 'o1'), 'done') = 'done'));
+select t.ok('oq: a done order cannot be cancelled', t.fails($$select customer_vault.set_order_status((select v::uuid from oq where k = 'o1'), 'cancelled')$$, 'wrong_status'));
+select t.ok('oq: an unknown status is refused', t.fails($$select customer_vault.set_order_status((select v::uuid from oq where k = 'o2'), 'paid')$$));
+select t.ok('oq: cancelled by the customer is recorded', (select cancelled_by = 'customer' from customer_vault.biz_orders where id = (select v::uuid from oq where k = 'o2')));
+
+-- A sends a quote straight to C; not to someone who left or never joined.
+select t.ok('oq: quote straight to a joined customer', not t.fails($$insert into oq values ('q1', customer_vault.create_quote((select v::uuid from oq where k = 'a'), '00000000-0000-0000-0000-0000000e0003', '[{"name":"Tiles 2x2","qty":120,"unit":"box","price_paise":65000}]', null, null)::text)$$));
+select t.ok('oq: that quote is number 3, started by the business', (select number = 3 and started_by = 'business' and status = 'quoted' and total_paise = 7800000 from customer_vault.biz_orders where id = (select v::uuid from oq where k = 'q1')));
+select t.ok('oq: no quote to a customer who left', t.fails($$select customer_vault.create_quote((select v::uuid from oq where k = 'a'), '00000000-0000-0000-0000-0000000e0004', '[{"name":"x","qty":1,"price_paise":1}]')$$, 'not_joined'));
+select t.ok('oq: no quote to a stranger', t.fails($$select customer_vault.create_quote((select v::uuid from oq where k = 'a'), '00000000-0000-0000-0000-0000000e0005', '[{"name":"x","qty":1,"price_paise":1}]')$$, 'not_joined'));
+select t.as_user('00000000-0000-0000-0000-0000000e0006');
+select t.ok('oq: another business cannot quote A''s customers in A''s name', t.fails($$select customer_vault.create_quote((select v::uuid from oq where k = 'a'), '00000000-0000-0000-0000-0000000e0003', '[{"name":"x","qty":1,"price_paise":1}]')$$, 'not_allowed'));
+
+-- An expired quote cannot be accepted, but can be declined.
+reset role;
+update customer_vault.biz_orders set valid_until = current_date - 1 where id = (select v::uuid from oq where k = 'q1');
+select t.as_user('00000000-0000-0000-0000-0000000e0003');
+select t.ok('oq: an expired quote cannot be accepted', t.fails($$select customer_vault.answer_quote((select v::uuid from oq where k = 'q1'), true)$$, 'quote_expired'));
+select t.ok('oq: an expired quote can be declined', (select customer_vault.answer_quote((select v::uuid from oq where k = 'q1'), false) = 'declined'));
+select t.ok('oq: customer sees all three of their orders', (select count(*) = 3 from customer_vault.biz_orders));
+select t.as_user('00000000-0000-0000-0000-0000000e0004');
+select t.ok('oq: the customer who left sees none of C''s orders', (select count(*) = 0 from customer_vault.biz_orders));
+reset role;
+
+reset role;
+
+$rxf_dry_26$;
+  -- ===== tests 99l_khata_accounts.sql =====
+  EXECUTE $rxf_dry_27$
+reset role;
+select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
+-- Synthetic, LOCAL ONLY. Staged migration must be included by INCLUDE_PENDING=1.
+DO $$ BEGIN IF to_regclass('customer_vault.khata_events') IS NULL THEN RAISE NOTICE 'Khata staged migration not included'; END IF; END $$;
+-- This test runs only when the staged migration has been included.
+\if :{?KHATA_SKIP}
+\else
+reset role;
+insert into auth.users(id,email) values
+ ('00000000-0000-0000-0000-0000000f0001','kh-owner@example.test'),('00000000-0000-0000-0000-0000000f0002','kh-staff@example.test'),
+ ('00000000-0000-0000-0000-0000000f0003','kh-customer@example.test'),('00000000-0000-0000-0000-0000000f0004','kh-other-customer@example.test'),('00000000-0000-0000-0000-0000000f0005','kh-other-owner@example.test');
+create temp table kh(k text primary key,v text);grant all on kh to authenticated,anon;
+select t.as_user('00000000-0000-0000-0000-0000000f0001');
+insert into kh values('a',customer_vault.create_business('ZZ Khata test',null));
+insert into kh values('book',customer_vault.business_book((select v::uuid from kh where k='a')));
+insert into kh values('code',customer_vault.business_join_code((select v::uuid from kh where k='a')));
+insert into kh values('customer',customer_vault.save_party((select v::uuid from kh where k='book'),'customer','Test buyer',null,'9999999999'));
+insert into kh values('supplier',customer_vault.save_party((select v::uuid from kh where k='book'),'supplier','Test supplier'));
+reset role;
+update customer_vault.businesses set gstin='36ABCDE1234F1Z5' where id=(select v::uuid from kh where k='a');
+insert into customer_vault.business_members values((select v::uuid from kh where k='a'),'00000000-0000-0000-0000-0000000f0002','staff');
+insert into kh select code,id::text from customer_vault.ledger_accounts where book_id=(select v::uuid from kh where k='book') and code in ('CASH','BANK');
+select t.as_user('00000000-0000-0000-0000-0000000f0003');select customer_vault.link_business((select v from kh where k='code'),true);
+select t.as_user('00000000-0000-0000-0000-0000000f0004');select customer_vault.link_business((select v from kh where k='code'),true);
+select t.as_user('00000000-0000-0000-0000-0000000f0005');insert into kh values('b',customer_vault.create_business('ZZ Khata other',null));
+select t.ok('khata other business cannot read setup',t.fails($$select customer_vault.khata_setup((select v::uuid from kh where k='a'))$$,'not_allowed'));
+select t.as_user(null);select t.ok('khata anon no read',t.fails('select * from customer_vault.khata_events','permission denied'));
+select t.ok('khata anon no write RPC',t.fails($$select customer_vault.khata_setup((select v::uuid from kh where k='a'))$$));
+select t.as_user('00000000-0000-0000-0000-0000000f0001');
+select customer_vault.khata_link_customer((select v::uuid from kh where k='a'),(select v::uuid from kh where k='customer'),'00000000-0000-0000-0000-0000000f0003');
+-- Helpers for test calls, never installed outside pg_temp.
+reset role;
+create function pg_temp.ks(k text,kind text,payload jsonb) returns uuid language plpgsql as $$ declare i uuid:=gen_random_uuid();begin insert into kh values(k,i::text);return customer_vault.khata_save((select v::uuid from kh where kh.k='a'),i,kind,'2026-11-10',payload);end $$;
+grant execute on function pg_temp.ks(text,text,jsonb) to authenticated;
+select t.as_user('00000000-0000-0000-0000-0000000f0002');
+select pg_temp.ks('draft','receipt',jsonb_build_object('party',(select v from kh where k='customer'),'account',(select v from kh where k='CASH'),'amount',1));
+select t.ok('khata staff saves draft only',t.fails($$select customer_vault.khata_post((select v::uuid from kh where k='draft'),true)$$,'not_allowed'));
+select t.ok('khata no direct writes',t.fails($$insert into customer_vault.khata_events default values$$,'permission denied'));
+select t.as_user('00000000-0000-0000-0000-0000000f0001');
+select pg_temp.ks('opening','opening_customer',jsonb_build_object('party',(select v from kh where k='customer'),'amount',100000));select customer_vault.khata_post((select v::uuid from kh where k='opening'),true);
+select pg_temp.ks('cashopen','opening_account',jsonb_build_object('account',(select v from kh where k='CASH'),'amount',200000));select customer_vault.khata_post((select v::uuid from kh where k='cashopen'),true);
+select pg_temp.ks('bill','bill',jsonb_build_object('party',(select v from kh where k='customer'),'kind','sale','number','K1','terms','credit','due_date','2026-11-10','items','[{"description":"Rice","qty":10,"rate":12000,"discount_percent":5,"tax":12}]'::jsonb));
+select t.ok('khata review excluded from balances',(select sum(amount_paise)=100000 from customer_vault.khata_statement((select v::uuid from kh where k='a'),(select v::uuid from kh where k='customer'),'customer','0001-01-01','9999-12-31')));
+select customer_vault.khata_post((select v::uuid from kh where k='bill'),true);
+insert into kh select 'invoice',invoice_id::text from customer_vault.khata_events where id=(select v::uuid from kh where k='bill');
+select t.ok('khata exact final 1276.80',(select total_paise=127680 and taxable_paise=114000 and cgst_paise+sgst_paise+igst_paise=13680 from customer_vault.invoices where id=(select v::uuid from kh where k='invoice')));
+select pg_temp.ks('r1','receipt',jsonb_build_object('party',(select v from kh where k='customer'),'account',(select v from kh where k='CASH'),'amount',50000,'allocations',jsonb_build_array(jsonb_build_object('invoice',(select v from kh where k='invoice'),'amount',50000))));select customer_vault.khata_post((select v::uuid from kh where k='r1'),true);
+select pg_temp.ks('r2','receipt',jsonb_build_object('party',(select v from kh where k='customer'),'account',(select v from kh where k='BANK'),'amount',30000,'allocations',jsonb_build_array(jsonb_build_object('invoice',(select v from kh where k='invoice'),'amount',30000))));select customer_vault.khata_post((select v::uuid from kh where k='r2'),true);
+select t.ok('khata two receipts outstanding 476.80',(select sum(amount_paise)=47680 from customer_vault.khata_bill_rows((select v::uuid from kh where k='a'),(select v::uuid from kh where k='invoice'))));
+select pg_temp.ks('return','return',jsonb_build_object('party',(select v from kh where k='customer'),'invoice',(select v from kh where k='invoice'),'items','[{"line":1,"qty":1}]'::jsonb));select customer_vault.khata_post((select v::uuid from kh where k='return'),true);
+select t.ok('khata one unit return is 127.68',(select amount_paise=12768 from customer_vault.khata_events where id=(select v::uuid from kh where k='return')));
+select t.ok('khata outstanding drilldown 349.12',(select sum(amount_paise)=34912 from customer_vault.khata_bill_rows((select v::uuid from kh where k='a'),(select v::uuid from kh where k='invoice'))));
+select t.ok('khata customer closing drilldown 1349.12',(select sum(amount_paise)=134912 from customer_vault.khata_statement((select v::uuid from kh where k='a'),(select v::uuid from kh where k='customer'),'customer','0001-01-01','9999-12-31')));
+select t.ok('khata cash 2500',(select debit_paise-credit_paise=250000 from customer_vault.account_totals((select v::uuid from kh where k='book'),'0001-01-01','9999-12-31') where code='CASH'));
+select t.ok('khata bank 300',(select debit_paise-credit_paise=30000 from customer_vault.account_totals((select v::uuid from kh where k='book'),'0001-01-01','9999-12-31') where code='BANK'));
+select t.ok('khata reminder is due',(select count(*)=1 from customer_vault.khata_due((select v::uuid from kh where k='a'),'2026-11-10')));
+select pg_temp.ks('r3','receipt',jsonb_build_object('party',(select v from kh where k='customer'),'account',(select v from kh where k='CASH'),'amount',34912,'allocations',jsonb_build_array(jsonb_build_object('invoice',(select v from kh where k='invoice'),'amount',34912))));select customer_vault.khata_post((select v::uuid from kh where k='r3'),true);
+select t.ok('khata paid reminder stops',(select count(*)=0 from customer_vault.khata_due((select v::uuid from kh where k='a'),'2026-11-10')));
+select t.ok('khata only opening 1000 remains',(select sum(amount_paise)=100000 from customer_vault.khata_statement((select v::uuid from kh where k='a'),(select v::uuid from kh where k='customer'),'customer','0001-01-01','9999-12-31')));
+select t.ok('khata idempotent save returns same ID',(select customer_vault.khata_save(business_id,id,kind,entry_date,payload)=id from customer_vault.khata_events where id=(select v::uuid from kh where k='r3')));
+select t.ok('khata repeated post is idempotent',customer_vault.khata_post((select v::uuid from kh where k='r3'),true)=(select v::uuid from kh where k='r3'));
+select t.ok('khata conflicting idempotency refused',t.fails($$select customer_vault.khata_save((select v::uuid from kh where k='a'),(select v::uuid from kh where k='r3'),'receipt','2026-11-10','{}')$$,'idempotency_conflict'));
+select t.ok('khata duplicate receipt needs override',t.fails($$select customer_vault.khata_save((select v::uuid from kh where k='a'),gen_random_uuid(),'receipt','2026-11-10',jsonb_build_object('party',(select v from kh where k='customer'),'account',(select v from kh where k='CASH'),'amount',34912))$$,'duplicate_entry'));
+select pg_temp.ks('dup','bill',(select payload from customer_vault.khata_events where id=(select v::uuid from kh where k='bill')));
+select t.ok('khata duplicate bill number refused',t.fails($$select customer_vault.khata_post((select v::uuid from kh where k='dup'),true)$$,'duplicate_number'));
+-- Supplier acceptance mirrored.
+select pg_temp.ks('so','opening_supplier',jsonb_build_object('party',(select v from kh where k='supplier'),'amount',100000));select customer_vault.khata_post((select v::uuid from kh where k='so'),true);
+select pg_temp.ks('sb','bill',jsonb_build_object('party',(select v from kh where k='supplier'),'kind','purchase','number','S1','terms','credit','due_date','2026-11-10','items','[{"description":"Rice","qty":10,"rate":12000,"discount_percent":5,"tax":12}]'::jsonb));select customer_vault.khata_post((select v::uuid from kh where k='sb'),true);
+insert into kh select 'si',invoice_id::text from customer_vault.khata_events where id=(select v::uuid from kh where k='sb');
+select pg_temp.ks('sp1','payment',jsonb_build_object('party',(select v from kh where k='supplier'),'account',(select v from kh where k='CASH'),'amount',50000,'allocations',jsonb_build_array(jsonb_build_object('invoice',(select v from kh where k='si'),'amount',50000))));select customer_vault.khata_post((select v::uuid from kh where k='sp1'),true);
+select pg_temp.ks('sp2','payment',jsonb_build_object('party',(select v from kh where k='supplier'),'account',(select v from kh where k='BANK'),'amount',30000,'allocations',jsonb_build_array(jsonb_build_object('invoice',(select v from kh where k='si'),'amount',30000))));select customer_vault.khata_post((select v::uuid from kh where k='sp2'),true);
+select pg_temp.ks('sr','return',jsonb_build_object('party',(select v from kh where k='supplier'),'invoice',(select v from kh where k='si'),'items','[{"line":1,"qty":1}]'::jsonb));select customer_vault.khata_post((select v::uuid from kh where k='sr'),true);
+select t.ok('khata supplier outstanding 349.12',(select sum(amount_paise)=34912 from customer_vault.khata_bill_rows((select v::uuid from kh where k='a'),(select v::uuid from kh where k='si'))));
+select t.ok('khata supplier closing 1349.12',(select sum(amount_paise)=134912 from customer_vault.khata_statement((select v::uuid from kh where k='a'),(select v::uuid from kh where k='supplier'),'supplier','0001-01-01','9999-12-31')));
+select pg_temp.ks('sp3','payment',jsonb_build_object('party',(select v from kh where k='supplier'),'account',(select v from kh where k='CASH'),'amount',34912,'allocations',jsonb_build_array(jsonb_build_object('invoice',(select v from kh where k='si'),'amount',34912))));select customer_vault.khata_post((select v::uuid from kh where k='sp3'),true);
+select t.ok('khata supplier paid opening remains',(select sum(amount_paise)=100000 from customer_vault.khata_statement((select v::uuid from kh where k='a'),(select v::uuid from kh where k='supplier'),'supplier','0001-01-01','9999-12-31')));
+-- Isolation after real posting.
+select t.as_user('00000000-0000-0000-0000-0000000f0003');
+select t.ok('khata customer safe own account',(customer_vault.khata_customer_view((select v::uuid from kh where k='a'))->>'party')=(select v from kh where k='customer'));
+select t.ok('khata customer cannot see cash ledger',t.fails($$select customer_vault.account_totals((select v::uuid from kh where k='book'),'0001-01-01','9999-12-31')$$,'not_allowed'));
+select t.ok('khata customer cannot read suppliers',(select count(*)=0 from customer_vault.khata_events where kind in ('payment','opening_supplier','opening_account')));
+select t.as_user('00000000-0000-0000-0000-0000000f0004');
+select t.ok('khata another customer has no account',(customer_vault.khata_customer_view((select v::uuid from kh where k='a'))->>'party') is null);
+select t.ok('khata another customer no bill drilldown',t.fails($$select customer_vault.khata_bill_rows((select v::uuid from kh where k='a'),(select v::uuid from kh where k='invoice'))$$,'not_allowed'));
+select t.as_user('00000000-0000-0000-0000-0000000f0005');
+select t.ok('khata other business events invisible',(select count(*)=0 from customer_vault.khata_events));
+select t.as_user('00000000-0000-0000-0000-0000000f0001');
+-- Cash transfer is balanced and neither income nor expense.
+select pg_temp.ks('transfer','transfer',jsonb_build_object('account',(select v from kh where k='CASH'),'to_account',(select v from kh where k='BANK'),'amount',10000));select customer_vault.khata_post((select v::uuid from kh where k='transfer'),true);
+select t.ok('khata transfer exactly 2 asset lines',(select count(*)=2 and sum(l.debit_paise)=10000 and sum(l.credit_paise)=10000 and bool_and(a.type='asset') from customer_vault.journal_lines l join customer_vault.ledger_accounts a on a.id=l.account_id where l.entry_id=(select entry_id from customer_vault.khata_events where id=(select v::uuid from kh where k='transfer'))));
+select t.ok('khata void requires reason',t.fails($$select customer_vault.khata_void((select v::uuid from kh where k='transfer'),'')$$,'reason_required'));
+select pg_temp.ks('replacement','transfer',jsonb_build_object('account',(select v from kh where k='CASH'),'to_account',(select v from kh where k='BANK'),'amount',5000));
+select customer_vault.khata_void((select v::uuid from kh where k='transfer'),'Correct amount',(select v::uuid from kh where k='replacement'));
+select t.ok('khata void replacement history',(select count(*)=1 from customer_vault.khata_history where event_id=(select v::uuid from kh where k='transfer') and action='void' and replacement_id=(select v::uuid from kh where k='replacement')));
+select t.ok('khata posted entries append only',t.fails($$update customer_vault.khata_events set amount_paise=0 where id=(select v::uuid from kh where k='bill')$$,'permission denied'));
+reset role;
+select t.ok('khata SELECT-only grants match every new table policy',not exists(select 1 from information_schema.role_table_grants where table_schema='customer_vault' and table_name like 'khata_%' and grantee in ('anon','authenticated') and (grantee='anon' or privilege_type<>'SELECT')));
+\endif
+
+reset role;
+
+$rxf_dry_27$;
+  -- ===== tests 99m_patient_medicine_times.sql =====
+  EXECUTE $rxf_dry_28$
+reset role;
+select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
+-- Patient medicine times + dose log (20261119050000). Synthetic data only.
+-- P1 and P2 are two patients.
+insert into auth.users(id, email) values
+  ('00000000-0000-0000-0000-00000000fd71', 'mt-p1@example.test'),
+  ('00000000-0000-0000-0000-00000000fd72', 'mt-p2@example.test');
+
+select t.ok('visitors have no access to dose log', not has_table_privilege('anon', 'public.patient_dose_log', 'SELECT')
+  and not has_table_privilege('anon', 'public.patient_dose_log', 'INSERT'));
+select t.ok('RLS is on', (select relrowsecurity from pg_class where oid = 'public.patient_dose_log'::regclass));
+
+select t.as_user('00000000-0000-0000-0000-00000000fd71');
+select t.ok('old-style medicine (no times) still saves', not t.fails($$insert into public.patient_medicines(id, user_id, name) values ('fd700000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-00000000fd71', 'Tablet A')$$));
+select t.ok('times, food, prescriber and dates save', not t.fails($$update public.patient_medicines set times = '{morning,night}', food = 'after_food', prescriber = 'Dr Rao', start_on = current_date, end_on = current_date + 30 where id = 'fd700000-0000-0000-0000-000000000001'$$));
+select t.ok('unknown time slot refused', t.fails($$update public.patient_medicines set times = '{midnight}' where id = 'fd700000-0000-0000-0000-000000000001'$$));
+select t.ok('unknown food rule refused', t.fails($$update public.patient_medicines set food = 'sometimes' where id = 'fd700000-0000-0000-0000-000000000001'$$));
+select t.ok('end before start refused', t.fails($$update public.patient_medicines set start_on = current_date, end_on = current_date - 1 where id = 'fd700000-0000-0000-0000-000000000001'$$));
+
+select t.ok('marks a dose taken today', not t.fails($$insert into public.patient_dose_log(medicine_id, day, slot, status) values ('fd700000-0000-0000-0000-000000000001', (now() at time zone 'Asia/Kolkata')::date, 'morning', 'taken')$$));
+select t.ok('owner is the caller', (select user_id = '00000000-0000-0000-0000-00000000fd71' from public.patient_dose_log limit 1));
+select t.ok('same slot twice is refused (update instead)', t.fails($$insert into public.patient_dose_log(medicine_id, day, slot, status) values ('fd700000-0000-0000-0000-000000000001', (now() at time zone 'Asia/Kolkata')::date, 'morning', 'unsure')$$));
+update public.patient_dose_log set status = 'unsure', slot = 'night', day = day - 1 where slot = 'morning';
+select t.ok('answer changes; day and slot stay', (select status = 'unsure' and slot = 'morning' and day = (now() at time zone 'Asia/Kolkata')::date from public.patient_dose_log));
+insert into public.patient_dose_log(medicine_id, day, slot, status) values ('fd700000-0000-0000-0000-000000000001', (now() at time zone 'Asia/Kolkata')::date, 'morning', 'taken')
+  on conflict (medicine_id, day, slot) do update set status = excluded.status;
+select t.ok('the app''s upsert (insert or update) changes the same row', (select count(*) = 1 and bool_and(status = 'taken') from public.patient_dose_log));
+update public.patient_dose_log set status = 'unsure';
+select t.ok('future day refused', t.fails($$insert into public.patient_dose_log(medicine_id, day, slot, status) values ('fd700000-0000-0000-0000-000000000001', (now() at time zone 'Asia/Kolkata')::date + 1, 'night', 'taken')$$));
+select t.ok('older than 7 days refused', t.fails($$insert into public.patient_dose_log(medicine_id, day, slot, status) values ('fd700000-0000-0000-0000-000000000001', (now() at time zone 'Asia/Kolkata')::date - 8, 'night', 'taken')$$));
+select t.ok('bad status refused', t.fails($$insert into public.patient_dose_log(medicine_id, day, slot, status) values ('fd700000-0000-0000-0000-000000000001', (now() at time zone 'Asia/Kolkata')::date, 'night', 'double')$$));
+select t.ok('cannot write as someone else', t.fails($$insert into public.patient_dose_log(user_id, medicine_id, day, slot, status) values ('00000000-0000-0000-0000-00000000fd72', 'fd700000-0000-0000-0000-000000000001', (now() at time zone 'Asia/Kolkata')::date, 'night', 'taken')$$));
+
+select t.as_user('00000000-0000-0000-0000-00000000fd72');
+select t.ok('another patient sees no doses', (select count(*) = 0 from public.patient_dose_log));
+select t.ok('another patient cannot log on my medicine', t.fails($$insert into public.patient_dose_log(medicine_id, day, slot, status) values ('fd700000-0000-0000-0000-000000000001', (now() at time zone 'Asia/Kolkata')::date, 'night', 'taken')$$));
+update public.patient_dose_log set status = 'taken';
+delete from public.patient_dose_log;
+
+select t.as_user('00000000-0000-0000-0000-00000000fd71');
+select t.ok('another patient changed nothing', (select count(*) = 1 and bool_and(status = 'unsure') from public.patient_dose_log));
+delete from public.patient_medicines where id = 'fd700000-0000-0000-0000-000000000001';
+select t.ok('deleting the medicine removes its doses', (select count(*) = 0 from public.patient_dose_log));
+
+reset role;
+
+$rxf_dry_28$;
+  -- ===== tests 99n_patient_typed_readings.sql =====
+  EXECUTE $rxf_dry_29$
+reset role;
+select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
+-- Typed / spoken sugar and BP readings (20261119070000). Synthetic data only.
+insert into auth.users(id, email) values
+  ('00000000-0000-0000-0000-00000000fe71', 'tr-p1@example.test'),
+  ('00000000-0000-0000-0000-00000000fe72', 'tr-p2@example.test');
+
+select t.as_user('00000000-0000-0000-0000-00000000fe71');
+select t.ok('without Vital Check consent nothing saves', t.fails($$insert into public.vital_readings(user_id, metric, value, unit, method, source, origin, channel, review_status, original_value, original_unit, observed_at)
+  values ('00000000-0000-0000-0000-00000000fe71', 'glucose', 142, 'mg/dL', 'manual', 'meter_entry', 'manual', 'typed', 'confirmed', 142, 'mg/dL', now())$$));
+insert into public.vital_preferences(user_id, enabled) values ('00000000-0000-0000-0000-00000000fe71', true);
+
+select t.ok('typed sugar with meal context saves', not t.fails($$insert into public.vital_readings(user_id, metric, value, unit, method, source, origin, channel, review_status, original_value, original_unit, meal_context, observed_at)
+  values ('00000000-0000-0000-0000-00000000fe71', 'glucose', 142, 'mg/dL', 'manual', 'meter_entry', 'manual', 'typed', 'confirmed', 142, 'mg/dL', 'after_meal', now())$$));
+select t.ok('typed sugar in mmol/L saves', not t.fails($$insert into public.vital_readings(user_id, metric, value, unit, method, source, origin, channel, review_status, original_value, original_unit, observed_at)
+  values ('00000000-0000-0000-0000-00000000fe71', 'glucose', 7.8, 'mmol/L', 'manual', 'meter_entry', 'manual', 'typed', 'confirmed', 7.8, 'mmol/L', now() - interval '3 hours')$$));
+select t.ok('typed BP saves', not t.fails($$insert into public.vital_readings(user_id, metric, value, value_secondary, unit, method, source, origin, channel, review_status, original_value, original_unit, observed_at)
+  values ('00000000-0000-0000-0000-00000000fe71', 'bp', 138, 88, 'mmHg', 'manual', 'meter_entry', 'manual', 'typed', 'confirmed', 138, 'mmHg', now())$$));
+select t.ok('impossible sugar refused', t.fails($$insert into public.vital_readings(user_id, metric, value, unit, method, source, origin, channel, review_status, original_value, original_unit, observed_at)
+  values ('00000000-0000-0000-0000-00000000fe71', 'glucose', 5000, 'mg/dL', 'manual', 'meter_entry', 'manual', 'typed', 'confirmed', 5000, 'mg/dL', now())$$));
+select t.ok('BP with lower top number refused', t.fails($$insert into public.vital_readings(user_id, metric, value, value_secondary, unit, method, source, origin, channel, review_status, original_value, original_unit, observed_at)
+  values ('00000000-0000-0000-0000-00000000fe71', 'bp', 80, 120, 'mmHg', 'manual', 'meter_entry', 'manual', 'typed', 'confirmed', 80, 'mmHg', now())$$));
+select t.ok('unconfirmed (no read-back) refused', t.fails($$insert into public.vital_readings(user_id, metric, value, unit, method, source, origin, channel, review_status, original_value, original_unit, observed_at)
+  values ('00000000-0000-0000-0000-00000000fe71', 'glucose', 120, 'mg/dL', 'manual', 'meter_entry', 'manual', 'typed', 'not_required', 120, 'mg/dL', now())$$));
+select t.ok('meal context only on sugar', t.fails($$insert into public.vital_readings(user_id, metric, value, value_secondary, unit, method, source, origin, channel, review_status, original_value, original_unit, meal_context, observed_at)
+  values ('00000000-0000-0000-0000-00000000fe71', 'bp', 130, 80, 'mmHg', 'manual', 'meter_entry', 'manual', 'typed', 'confirmed', 130, 'mmHg', 'fasting', now())$$));
+select t.ok('older than 2 days refused', t.fails($$insert into public.vital_readings(user_id, metric, value, unit, method, source, origin, channel, review_status, original_value, original_unit, observed_at)
+  values ('00000000-0000-0000-0000-00000000fe71', 'glucose', 120, 'mg/dL', 'manual', 'meter_entry', 'manual', 'typed', 'confirmed', 120, 'mg/dL', now() - interval '3 days')$$));
+select t.ok('existing photo-read sugar path still works', not t.fails($$insert into public.vital_readings(user_id, metric, value, unit, method, source, origin, channel, review_status, original_value, original_unit, observed_at)
+  values ('00000000-0000-0000-0000-00000000fe71', 'glucose', 110, 'mg/dL', 'measured', 'glucometer_display', 'device', 'photo_ocr', 'confirmed', 110, 'mg/dL', now())$$));
+select t.ok('cannot save for another patient', t.fails($$insert into public.vital_readings(user_id, metric, value, unit, method, source, origin, channel, review_status, original_value, original_unit, observed_at)
+  values ('00000000-0000-0000-0000-00000000fe72', 'glucose', 120, 'mg/dL', 'manual', 'meter_entry', 'manual', 'typed', 'confirmed', 120, 'mg/dL', now())$$));
+
+select t.as_user('00000000-0000-0000-0000-00000000fe72');
+select t.ok('another patient sees none of it', (select count(*) = 0 from public.vital_readings));
+
+reset role;
+
+$rxf_dry_29$;
+  -- ===== tests 99o_patient_appointments.sql =====
+  EXECUTE $rxf_dry_30$
+reset role;
+select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
+-- Patient appointments (20261119090000). Synthetic data only.
+insert into auth.users(id, email) values
+  ('00000000-0000-0000-0000-00000000fe81', 'ap-p1@example.test'),
+  ('00000000-0000-0000-0000-00000000fe82', 'ap-p2@example.test');
+
+select t.ok('visitors have no access', not has_table_privilege('anon', 'public.patient_appointments', 'SELECT')
+  and not has_table_privilege('anon', 'public.patient_appointments', 'INSERT'));
+select t.ok('RLS is on', (select relrowsecurity from pg_class where oid = 'public.patient_appointments'::regclass));
+
+select t.as_user('00000000-0000-0000-0000-00000000fe81');
+select t.ok('adds a doctor visit', not t.fails($$insert into public.patient_appointments(id, kind, title, place, starts_at, purpose, prepare)
+  values ('fe800000-0000-0000-0000-000000000001', 'doctor', 'Dr Rao', 'City Clinic', now() + interval '1 day', 'Sugar review', 'Bring sugar notes')$$));
+select t.ok('owner is the caller', (select user_id = '00000000-0000-0000-0000-00000000fe81' from public.patient_appointments));
+select t.ok('adds a test with only the needed fields', not t.fails($$insert into public.patient_appointments(kind, title, starts_at) values ('test', 'HbA1c', now() + interval '10 days')$$));
+select t.ok('empty title refused', t.fails($$insert into public.patient_appointments(kind, title, starts_at) values ('test', '  ', now())$$));
+select t.ok('unknown kind refused', t.fails($$insert into public.patient_appointments(kind, title, starts_at) values ('surgery', 'X', now())$$));
+select t.ok('far future refused', t.fails($$insert into public.patient_appointments(kind, title, starts_at) values ('doctor', 'X', now() + interval '3 years')$$));
+select t.ok('cannot add for someone else', t.fails($$insert into public.patient_appointments(user_id, kind, title, starts_at) values ('00000000-0000-0000-0000-00000000fe82', 'doctor', 'X', now())$$));
+update public.patient_appointments set status = 'done', user_id = '00000000-0000-0000-0000-00000000fe82' where id = 'fe800000-0000-0000-0000-000000000001';
+select t.ok('status changes; owner stays', (select status = 'done' and user_id = '00000000-0000-0000-0000-00000000fe81' from public.patient_appointments where id = 'fe800000-0000-0000-0000-000000000001'));
+
+select t.as_user('00000000-0000-0000-0000-00000000fe82');
+select t.ok('another patient sees none', (select count(*) = 0 from public.patient_appointments));
+update public.patient_appointments set title = 'hack';
+delete from public.patient_appointments;
+
+select t.as_user('00000000-0000-0000-0000-00000000fe81');
+select t.ok('another patient changed nothing', (select count(*) = 2 and bool_and(title <> 'hack') from public.patient_appointments));
+delete from public.patient_appointments where kind = 'test';
+select t.ok('owner can delete', (select count(*) = 1 from public.patient_appointments));
+
+reset role;
+
+$rxf_dry_30$;
+  -- ===== tests 99p_patient_profile.sql =====
+  EXECUTE $rxf_dry_31$
+reset role;
+select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
+-- Patient profile (20261119110000). Synthetic data only.
+insert into auth.users(id, email) values
+  ('00000000-0000-0000-0000-00000000fe91', 'pf-p1@example.test'),
+  ('00000000-0000-0000-0000-00000000fe92', 'pf-p2@example.test');
+
+select t.ok('visitors have no access', not has_table_privilege('anon', 'public.patient_profile', 'SELECT')
+  and not has_table_privilege('anon', 'public.patient_profile', 'INSERT'));
+select t.ok('RLS is on', (select relrowsecurity from pg_class where oid = 'public.patient_profile'::regclass));
+
+select t.as_user('00000000-0000-0000-0000-00000000fe91');
+select t.ok('starts with only a name', not t.fails($$insert into public.patient_profile(preferred_name) values ('Lakshmamma')$$));
+select t.ok('owner is the caller', (select user_id = '00000000-0000-0000-0000-00000000fe91' from public.patient_profile));
+select t.ok('upsert of a section works', not t.fails($$insert into public.patient_profile(user_id, food, budget, conditions, breakfast_at) values ('00000000-0000-0000-0000-00000000fe91', 'veg', 'low', '{diabetes,bp}', '08:00')
+  on conflict (user_id) do update set food = excluded.food, budget = excluded.budget, conditions = excluded.conditions, breakfast_at = excluded.breakfast_at$$));
+select t.ok('earlier section kept after a later one', (select preferred_name = 'Lakshmamma' and food = 'veg' and conditions = '{diabetes,bp}' from public.patient_profile));
+select t.ok('bad food refused', t.fails($$update public.patient_profile set food = 'junk'$$));
+select t.ok('bad phone refused', t.fails($$update public.patient_profile set emergency_phone = 'call me'$$));
+select t.ok('bad condition id refused', t.fails($$update public.patient_profile set conditions = '{"<script>"}'$$));
+select t.ok('birth year in the future refused', t.fails($$update public.patient_profile set birth_year = 2090$$));
+select t.ok('cannot create a row for someone else', t.fails($$insert into public.patient_profile(user_id, preferred_name) values ('00000000-0000-0000-0000-00000000fe92', 'X')$$));
+update public.patient_profile set user_id = '00000000-0000-0000-0000-00000000fe92';
+select t.ok('owner cannot be changed', (select user_id = '00000000-0000-0000-0000-00000000fe91' from public.patient_profile));
+
+select t.as_user('00000000-0000-0000-0000-00000000fe92');
+select t.ok('another person sees nothing', (select count(*) = 0 from public.patient_profile));
+update public.patient_profile set preferred_name = 'hack';
+delete from public.patient_profile;
+select t.as_user('00000000-0000-0000-0000-00000000fe91');
+select t.ok('another person changed nothing', (select count(*) = 1 and bool_and(preferred_name = 'Lakshmamma') from public.patient_profile));
+
+reset role;
+
+$rxf_dry_31$;
+  -- ===== tests 99q_patient_caregivers.sql =====
+  EXECUTE $rxf_dry_32$
+reset role;
+select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
+-- Caregiver link (20261119130000). Synthetic data only. P = patient, C = caregiver, X = stranger.
+insert into auth.users(id, email) values
+  ('00000000-0000-0000-0000-00000000fea1', 'cg-patient@example.test'),
+  ('00000000-0000-0000-0000-00000000fea2', 'cg-carer@example.test'),
+  ('00000000-0000-0000-0000-00000000fea3', 'cg-stranger@example.test');
+create temp table cg(code text, link uuid);
+grant all on cg to authenticated;
+
+select t.ok('visitors cannot read links or call invites', not has_table_privilege('anon', 'public.patient_caregivers', 'SELECT')
+  and not has_function_privilege('anon', 'public.create_caregiver_invite(text, boolean, boolean, boolean)', 'EXECUTE')
+  and not has_function_privilege('anon', 'public.caregiver_view(uuid)', 'EXECUTE'));
+select t.ok('no direct writes for signed-in users', not has_table_privilege('authenticated', 'public.patient_caregivers', 'INSERT')
+  and not has_table_privilege('authenticated', 'public.patient_caregivers', 'UPDATE') and not has_table_privilege('authenticated', 'public.patient_caregivers', 'DELETE'));
+
+-- Patient data
+select t.as_user('00000000-0000-0000-0000-00000000fea1');
+insert into public.patient_profile(preferred_name) values ('Lakshmamma');
+insert into public.patient_medicines(id, user_id, name, times) values ('fea00000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-00000000fea1', 'Tablet A', '{morning}');
+insert into public.patient_dose_log(medicine_id, day, slot, status) values ('fea00000-0000-0000-0000-000000000001', (now() at time zone 'Asia/Kolkata')::date, 'morning', 'taken');
+insert into public.patient_appointments(kind, title, starts_at) values ('doctor', 'Dr Rao', now() + interval '1 day');
+select t.ok('must share at least one thing', t.fails($$select public.create_caregiver_invite('Son', false, false, false)$$));
+insert into cg(code) select public.create_caregiver_invite('Son Ravi', true, true, false);
+select t.ok('invite code made', (select length(code) = 8 from cg));
+
+select t.as_user('00000000-0000-0000-0000-00000000fea2');
+select t.ok('carer previews: name and what is shared, nothing else', (select patient_name = 'Lakshmamma' and see_doses and see_appointments and not see_readings
+  from public.preview_caregiver_invite((select code from cg))));
+select t.ok('carer sees nothing before accepting', (select count(*) = 0 from public.patient_caregivers));
+select t.ok('cannot view before accepting', t.fails($$select public.caregiver_view((select id from public.patient_caregivers limit 1))$$));
+update cg set link = public.accept_caregiver_invite((select code from cg));
+select t.ok('accepted: link is active', (select status = 'active' and code is null from public.patient_caregivers where id = (select link from cg)));
+select t.ok('code cannot be used twice', t.fails($$select public.accept_caregiver_invite((select code from cg))$$));
+select t.ok('carer lists the patient', (select count(*) = 1 and bool_and(patient_name = 'Lakshmamma') from public.caregiver_patients()));
+select t.ok('carer sees ticks and appointments', (select (v->'doses'->0->>'status') = 'taken' and jsonb_array_length(v->'appointments') = 1 and (v->'medicines'->0->>'name') = 'Tablet A'
+  from (select public.caregiver_view((select link from cg)) v) x));
+select t.ok('readings not shared → not in the view', (select not (public.caregiver_view((select link from cg)) ? 'readings')));
+select t.ok('carer cannot read patient tables directly', (select count(*) = 0 from public.patient_medicines) and (select count(*) = 0 from public.patient_dose_log)
+  and (select count(*) = 0 from public.patient_appointments) and (select count(*) = 0 from public.patient_profile));
+select t.ok('carer cannot change permissions', t.fails($$select public.set_caregiver_permissions((select link from cg), true, true, true)$$));
+
+select t.as_user('00000000-0000-0000-0000-00000000fea3');
+select t.ok('stranger cannot view', t.fails($$select public.caregiver_view((select link from cg))$$));
+select t.ok('stranger cannot end it', t.fails($$select public.end_caregiver((select link from cg))$$));
+select t.ok('stranger sees no links', (select count(*) = 0 from public.patient_caregivers));
+
+select t.as_user('00000000-0000-0000-0000-00000000fea1');
+select public.set_caregiver_permissions((select link from cg), false, true, false);
+select t.as_user('00000000-0000-0000-0000-00000000fea2');
+select t.ok('patient turned ticks off → carer no longer sees them', (select not (public.caregiver_view((select link from cg)) ? 'doses')));
+select t.as_user('00000000-0000-0000-0000-00000000fea1');
+select public.end_caregiver((select link from cg));
+select t.ok('patient stopped sharing', (select status = 'ended' from public.patient_caregivers where id = (select link from cg)));
+select t.as_user('00000000-0000-0000-0000-00000000fea2');
+select t.ok('after stop, carer cannot view', t.fails($$select public.caregiver_view((select link from cg))$$));
+select t.ok('after stop, patient not listed', (select count(*) = 0 from public.caregiver_patients()));
+select t.as_user('00000000-0000-0000-0000-00000000fea1');
+select t.ok('patient cannot accept own invite', t.fails($$select public.accept_caregiver_invite(public.create_caregiver_invite('Me', true, false, false))$$));
+
+reset role;
+
+$rxf_dry_32$;
+  -- ===== tests 99r_push_reminders.sql =====
+  EXECUTE $rxf_dry_33$
+reset role;
+select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
+-- Phone reminders (20261119150000). Synthetic data only.
+insert into auth.users(id, email) values
+  ('00000000-0000-0000-0000-00000000feb1', 'pr-p1@example.test'),
+  ('00000000-0000-0000-0000-00000000feb2', 'pr-p2@example.test');
+select t.ok('visitors have no access', not has_table_privilege('anon', 'public.push_subscriptions', 'SELECT') and not has_table_privilege('anon', 'public.push_subscriptions', 'INSERT'));
+select t.ok('nobody but the server touches the sent log', not has_table_privilege('authenticated', 'public.push_sent', 'SELECT') and not has_table_privilege('authenticated', 'public.push_sent', 'INSERT'));
+select t.as_user('00000000-0000-0000-0000-00000000feb1');
+select t.ok('saves own subscription', not t.fails($$insert into public.push_subscriptions(endpoint, p256dh, auth) values ('https://fcm.googleapis.com/fcm/send/abc', repeat('A', 87), repeat('B', 22))$$));
+select t.ok('non-https endpoint refused', t.fails($$insert into public.push_subscriptions(endpoint, p256dh, auth) values ('http://evil.example/x', repeat('A', 87), repeat('B', 22))$$));
+select t.ok('bad key refused', t.fails($$insert into public.push_subscriptions(endpoint, p256dh, auth) values ('https://fcm.googleapis.com/fcm/send/def', 'short', repeat('B', 22))$$));
+select t.ok('cannot save for someone else', t.fails($$insert into public.push_subscriptions(user_id, endpoint, p256dh, auth) values ('00000000-0000-0000-0000-00000000feb2', 'https://fcm.googleapis.com/fcm/send/ghi', repeat('A', 87), repeat('B', 22))$$));
+update public.push_subscriptions set endpoint = 'https://evil.example/x', user_id = '00000000-0000-0000-0000-00000000feb2';
+select t.ok('endpoint and owner cannot be changed', (select endpoint = 'https://fcm.googleapis.com/fcm/send/abc' and user_id = '00000000-0000-0000-0000-00000000feb1' from public.push_subscriptions));
+select t.as_user('00000000-0000-0000-0000-00000000feb2');
+select t.ok('another person sees nothing', (select count(*) = 0 from public.push_subscriptions));
+delete from public.push_subscriptions;
+select t.as_user('00000000-0000-0000-0000-00000000feb1');
+select t.ok('another person deleted nothing', (select count(*) = 1 from public.push_subscriptions));
+delete from public.push_subscriptions;
+select t.ok('owner can turn reminders off (delete)', (select count(*) = 0 from public.push_subscriptions));
+
+reset role;
+
+$rxf_dry_33$;
+  -- ===== tests 99s_business_plans.sql =====
+  EXECUTE $rxf_dry_34$
+reset role;
+select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
+-- Free / Premium plan per business (20261120073000). Synthetic data only.
+insert into auth.users(id, email) values
+  ('00000000-0000-0000-0000-000000009b51', 'bp-staff@example.test'),
+  ('00000000-0000-0000-0000-000000009b52', 'bp-other@example.test'),
+  ('00000000-0000-0000-0000-000000009b53', 'bp-platform@example.test');
+insert into public.platform_owners(user_id) values ('00000000-0000-0000-0000-000000009b53');
+insert into public.businesses(id, kind, legal_name) values
+  ('90000000-0000-0000-0000-0000000000d1', 'chemist', 'ZZ Plan Shop A'),
+  ('90000000-0000-0000-0000-0000000000d2', 'distributor', 'ZZ Plan Dist B');
+insert into public.business_members(business_id, user_id, role) values
+  ('90000000-0000-0000-0000-0000000000d1', '00000000-0000-0000-0000-000000009b51', 'staff'),
+  ('90000000-0000-0000-0000-0000000000d2', '00000000-0000-0000-0000-000000009b52', 'owner');
+
+select t.ok('plan table closed to clients',
+  not has_table_privilege('authenticated', 'public.business_plans', 'SELECT')
+  and not has_table_privilege('authenticated', 'public.business_plans', 'INSERT')
+  and not has_table_privilege('anon', 'public.business_plans', 'SELECT'));
+select t.ok('plan_of is internal only', not has_function_privilege('authenticated', 'public.business_plan_of(uuid)', 'EXECUTE'));
+select t.ok('visitors cannot read plans', not has_function_privilege('anon', 'public.my_business_plan(uuid)', 'EXECUTE'));
+
+select t.as_user('00000000-0000-0000-0000-000000009b51');
+select t.ok('new shop is free', (select plan from public.my_business_plan('90000000-0000-0000-0000-0000000000d1')) = 'free');
+select t.ok('member cannot read another shop plan', t.fails($$select * from public.my_business_plan('90000000-0000-0000-0000-0000000000d2')$$, 'not_allowed'));
+select t.ok('member cannot set plan', t.fails($$select public.set_business_plan('90000000-0000-0000-0000-0000000000d1', 'premium')$$, 'not_allowed'));
+select t.ok('member cannot list plans', t.fails($$select * from public.list_business_plans()$$, 'not_allowed'));
+
+select t.as_user('00000000-0000-0000-0000-000000009b53');
+select t.ok('owner sets premium', public.set_business_plan('90000000-0000-0000-0000-0000000000d1', 'premium') = 'premium');
+select t.ok('bad plan refused', t.fails($$select public.set_business_plan('90000000-0000-0000-0000-0000000000d1', 'gold')$$, 'bad_plan'));
+select t.ok('expired premium counts as free', public.set_business_plan('90000000-0000-0000-0000-0000000000d2', 'premium', date '2020-01-01') = 'premium'
+  and (select plan from public.list_business_plans() where business_id = '90000000-0000-0000-0000-0000000000d2') = 'free');
+select t.ok('owner lists both', (select count(*) from public.list_business_plans() where business_name like 'ZZ Plan%') = 2);
+
+select t.as_user('00000000-0000-0000-0000-000000009b51');
+select t.ok('member now sees premium', (select plan from public.my_business_plan('90000000-0000-0000-0000-0000000000d1')) = 'premium');
+reset role;
+select t.ok('plan changes are audited', (select count(*) from public.audit_logs where entity_type = 'business_plan') = 2);
+
+reset role;
+
+$rxf_dry_34$;
+  -- ===== tests 99t_owner_find_capture_photos.sql =====
+  EXECUTE $rxf_dry_35$
+reset role;
+select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
+-- Owners find staff photos (20261120090000). Synthetic data only.
+insert into auth.users(id, email) values
+  ('00000000-0000-0000-0000-000000000b61', 'fp-owner@example.test'),
+  ('00000000-0000-0000-0000-000000000b62', 'fp-staff@example.test'),
+  ('00000000-0000-0000-0000-000000000b63', 'fp-staff2@example.test'),
+  ('00000000-0000-0000-0000-000000000b64', 'fp-other@example.test');
+insert into public.businesses(id, kind, legal_name) values
+  ('90000000-0000-0000-0000-000000000b61', 'chemist', 'ZZ Find Shop'),
+  ('90000000-0000-0000-0000-000000000b62', 'chemist', 'ZZ Find Other');
+insert into public.business_members(business_id, user_id, role) values
+  ('90000000-0000-0000-0000-000000000b61', '00000000-0000-0000-0000-000000000b61', 'owner'),
+  ('90000000-0000-0000-0000-000000000b61', '00000000-0000-0000-0000-000000000b62', 'staff'),
+  ('90000000-0000-0000-0000-000000000b61', '00000000-0000-0000-0000-000000000b63', 'staff'),
+  ('90000000-0000-0000-0000-000000000b62', '00000000-0000-0000-0000-000000000b64', 'owner');
+insert into public.chemist_capture_drafts(id, business_id, created_by, operation, photos, details) values
+  ('9b600000-0000-0000-0000-000000000001', '90000000-0000-0000-0000-000000000b61', '00000000-0000-0000-0000-000000000b62', 'product', '[]', '{"product_name":"Dolo 650"}'),
+  ('9b600000-0000-0000-0000-000000000002', '90000000-0000-0000-0000-000000000b61', '00000000-0000-0000-0000-000000000b62', 'purchase', '[]', '{"supplier":"Ramesh"}'),
+  ('9b600000-0000-0000-0000-000000000003', '90000000-0000-0000-0000-000000000b61', '00000000-0000-0000-0000-000000000b62', 'sale', '[]', '{}'),
+  ('9b600000-0000-0000-0000-000000000004', '90000000-0000-0000-0000-000000000b61', '00000000-0000-0000-0000-000000000b63', 'product', '[]', '{"product_name":"Pan 40"}');
+insert into storage.objects(bucket_id, name) values
+  ('chemist-captures', '90000000-0000-0000-0000-000000000b61/9b600000-0000-0000-0000-000000000001/front.jpg'),
+  ('chemist-captures', '90000000-0000-0000-0000-000000000b61/9b600000-0000-0000-0000-000000000003/front.jpg');
+
+select t.ok('visitors cannot call', not has_function_privilege('anon', 'public.find_capture_photos(uuid)', 'EXECUTE'));
+select t.as_user('00000000-0000-0000-0000-000000000b61');
+select t.ok('owner finds staff product + bill, not sale slip', (select count(*) from public.find_capture_photos('90000000-0000-0000-0000-000000000b61')) = 3
+  and not exists (select 1 from public.find_capture_photos('90000000-0000-0000-0000-000000000b61') where operation = 'sale'));
+select t.ok('owner sees staff product photo file', (select count(*) from storage.objects where name like '90000000-0000-0000-0000-000000000b61/9b600000-0000-0000-0000-000000000001/%') = 1);
+select t.ok('owner cannot see sale slip file', (select count(*) from storage.objects where name like '90000000-0000-0000-0000-000000000b61/9b600000-0000-0000-0000-000000000003/%') = 0);
+select t.ok('drafts table policy unchanged for owner', (select count(*) from public.chemist_capture_drafts where business_id = '90000000-0000-0000-0000-000000000b61') = 0);
+select t.as_user('00000000-0000-0000-0000-000000000b63');
+select t.ok('staff finds only own', (select count(*) from public.find_capture_photos('90000000-0000-0000-0000-000000000b61')) = 1);
+select t.ok('staff cannot see other staff photo file', (select count(*) from storage.objects where name like '90000000-0000-0000-0000-000000000b61/9b600000-0000-0000-0000-000000000001/%') = 0);
+select t.as_user('00000000-0000-0000-0000-000000000b64');
+select t.ok('other shop owner refused', t.fails($$select * from public.find_capture_photos('90000000-0000-0000-0000-000000000b61')$$, 'not_allowed'));
+select t.ok('other shop owner sees no files', (select count(*) from storage.objects where name like '90000000-0000-0000-0000-000000000b61/%') = 0);
+reset role;
+
+reset role;
+
+$rxf_dry_35$;
+  -- ===== tests 99u_care_transport.sql =====
+  EXECUTE $rxf_dry_36$
+reset role;
+select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
+-- Patient transport listings (20261120110000). Synthetic data only.
+insert into auth.users(id, email) values
+  ('00000000-0000-0000-0000-000000000c71', 'tr-editor@example.test'),
+  ('00000000-0000-0000-0000-000000000c72', 'tr-user@example.test');
+insert into public.directory_editors(user_id) values ('00000000-0000-0000-0000-000000000c71');
+select t.as_user('00000000-0000-0000-0000-000000000c71');
+select t.ok('editor adds a transport vehicle', public.save_care_listing(null, 'transport', 'ZZ Village Auto', 'Karimnagar', 'Manakondur', null, '9000000071', true, false, 'Auto, 3 seats', 'Night on call') is not null);
+select t.ok('editor adds a heavy vehicle', public.save_care_listing(null, 'heavy_vehicle', 'ZZ Tractor', 'Karimnagar', 'Manakondur', null, '9000000072', false, false, 'Tractor trolley', null) is not null);
+select t.ok('unknown kind still refused', t.fails($$select public.save_care_listing(null, 'taxi', 'ZZ X', 'Karimnagar', 'K', null, null, false, false, null, null)$$, 'bad_kind'));
+select t.as_user('00000000-0000-0000-0000-000000000c72');
+select t.ok('non-editor cannot add transport', t.fails($$select public.save_care_listing(null, 'transport', 'ZZ Y', 'Karimnagar', 'K', null, null, false, false, null, null)$$, 'not_allowed'));
+select t.ok('signed-in users see active transport', (select count(*) from public.care_listings where kind = 'transport' and name = 'ZZ Village Auto') = 1);
+reset role;
+
+reset role;
+
+$rxf_dry_36$;
+  -- ===== tests 99v_transport_trips.sql =====
+  EXECUTE $rxf_dry_37$
+reset role;
+select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
+-- Transport trip requests (20261121060000). Synthetic data only.
+insert into auth.users(id, email) values
+  ('00000000-0000-0000-0000-000000000d81', 'trip-passenger@example.test'),
+  ('00000000-0000-0000-0000-000000000d82', 'trip-driver@example.test');
+select t.ok('visitors cannot read trips', not has_table_privilege('anon', 'public.transport_trip_requests', 'SELECT'));
+select t.as_user('00000000-0000-0000-0000-000000000d81');
+insert into public.transport_trip_requests(to_place, lat, lng, phone) values ('Manakondur', 18.4386, 79.1288, '9000000081');
+select t.ok('passenger posts a trip', (select count(*) from public.transport_trip_requests) = 1);
+insert into public.transport_trip_requests(to_place, lat, lng) values ('Huzurabad', 18.4386, 79.1288);
+select t.ok('third open trip refused', t.fails($$insert into public.transport_trip_requests(to_place, lat, lng) values ('X Village', 18.43, 79.12)$$, 'too_many_open'));
+select t.ok('cannot post for someone else', t.fails($$insert into public.transport_trip_requests(user_id, to_place, lat, lng) values ('00000000-0000-0000-0000-000000000d82', 'Fake', 18.4, 79.1)$$, 'row-level security'));
+select t.ok('location outside India refused', t.fails($$insert into public.transport_trip_requests(to_place, lat, lng) values ('Far', 51.5, -0.1)$$, ''));
+select t.as_user('00000000-0000-0000-0000-000000000d82');
+select t.ok('driver sees open trips', (select count(*) from public.transport_trip_requests where to_place = 'Manakondur') = 1);
+update public.transport_trip_requests set status = 'taken' where to_place = 'Manakondur';
+select t.ok('driver cannot change a passenger trip', (select status from public.transport_trip_requests where to_place = 'Manakondur') = 'open');
+reset role;
+update public.transport_trip_requests set created_at = now() - interval '1 hour', expires_at = now() - interval '1 minute' where to_place = 'Manakondur';
+select t.as_user('00000000-0000-0000-0000-000000000d82');
+select t.ok('expired trips disappear', (select count(*) from public.transport_trip_requests where to_place = 'Manakondur') = 0);
+select t.as_user('00000000-0000-0000-0000-000000000d81');
+update public.transport_trip_requests set status = 'cancelled' where to_place = 'Huzurabad';
+select t.ok('passenger cancels own trip', (select status from public.transport_trip_requests where to_place = 'Huzurabad') = 'cancelled');
+reset role;
+
+reset role;
+
+$rxf_dry_37$;
+  -- ===== tests 99w_transport_trip_live_location.sql =====
+  EXECUTE $rxf_dry_38$
+reset role;
+select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
+-- Live trip location (20261121100000). Synthetic data only.
+insert into auth.users(id, email) values
+  ('00000000-0000-0000-0000-000000000d91', 'live-passenger@example.test'),
+  ('00000000-0000-0000-0000-000000000d92', 'live-other@example.test');
+select t.ok('visitors cannot move pins', not has_function_privilege('anon', 'public.ttr_move(uuid, numeric, numeric)', 'EXECUTE'));
+select t.as_user('00000000-0000-0000-0000-000000000d91');
+insert into public.transport_trip_requests(to_place, lat, lng) values ('Thimmapur', 18.4000, 79.1000);
+reset role;
+update public.transport_trip_requests set located_at = now() - interval '1 minute' where to_place = 'Thimmapur';
+select t.as_user('00000000-0000-0000-0000-000000000d92');
+select t.ok('someone else cannot move my pin', not public.ttr_move((select id from public.transport_trip_requests where to_place = 'Thimmapur'), 18.5, 79.2));
+select t.as_user('00000000-0000-0000-0000-000000000d91');
+select t.ok('outside India refused', t.fails($$select public.ttr_move((select id from public.transport_trip_requests where to_place = 'Thimmapur'), 51.5, -0.1)$$, 'bad_location'));
+select t.ok('passenger moves own pin', public.ttr_move((select id from public.transport_trip_requests where to_place = 'Thimmapur'), 18.412345, 79.112345));
+select t.ok('pin rounded to 4 places', (select lat = 18.4123 and lng = 79.1123 from public.transport_trip_requests where to_place = 'Thimmapur'));
+select t.ok('second move within 10 s ignored', not public.ttr_move((select id from public.transport_trip_requests where to_place = 'Thimmapur'), 18.42, 79.12));
+select t.ok('columns still not directly writable', t.fails($$update public.transport_trip_requests set lat = 18.3 where to_place = 'Thimmapur'$$, ''));
+reset role;
+update public.transport_trip_requests set status = 'cancelled', located_at = now() - interval '1 minute' where to_place = 'Thimmapur';
+select t.as_user('00000000-0000-0000-0000-000000000d91');
+select t.ok('cancelled trip pin does not move', not public.ttr_move((select id from public.transport_trip_requests where to_place = 'Thimmapur'), 18.43, 79.13));
+reset role;
+
+reset role;
+
+$rxf_dry_38$;
   -- ===== summary =====
-  EXECUTE $rxf_dry_18$
+  EXECUTE $rxf_dry_39$
 
 reset role;
 do $s$
@@ -1587,6 +2712,6 @@ begin
   raise exception 'DRY RUN FINISHED (all changes rolled back): % passed, % failed. Failures: %', p, f, fails;
 end $s$;
 
-$rxf_dry_18$;
+$rxf_dry_39$;
 END
 $rxf_dry$;
