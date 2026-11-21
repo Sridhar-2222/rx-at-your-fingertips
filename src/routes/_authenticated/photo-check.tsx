@@ -220,6 +220,13 @@ function Table({ biz, user }: { biz: string; user: string }) {
               </dl>
             ) : null}
             {r.status === "done" && <p className="text-xs text-muted-foreground">{t(u.status.done)}</p>}
+            {r.status === "reading" && <p role="status" className="text-sm font-semibold">⏳ {t({ en: "Reading…", te: "చదువుతోంది…" })}</p>}
+            {r.status === "failed" && !filled && (
+              <p role="alert" className="text-sm font-semibold text-destructive">
+                ❌ {t({ en: "Couldn't read. Retake the photo or type the name.", te: "చదవలేకపోయింది. ఫోటో మళ్లీ తీయండి లేదా పేరు టైప్ చేయండి." })}
+                {readReason(r.details.ai) && <span className="block text-xs font-normal text-muted-foreground">({readReason(r.details.ai)})</span>}
+              </p>
+            )}
             {r.details.ai?.compare && (
               <div className="space-y-1 rounded bg-muted/60 p-2 text-xs">
                 <p className="text-muted-foreground">{t(compareUi.fairNote)}</p>
@@ -406,4 +413,10 @@ function CompareResults({ biz, refresh }: { biz: string; refresh: unknown }) {
       )}
     </section>
   );
+}
+
+/** The reader's own reason, shown small so the owner can tell a blurry photo from a reader/key problem. */
+function readReason(ai: { error?: string; first_error?: string } | undefined): string {
+  const x = ai as { error?: string; first_error?: string } | undefined;
+  return [x?.error, x?.first_error].filter(Boolean).join(" · ");
 }
