@@ -2,6 +2,8 @@ import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Loading, LoadFailed } from "@/components/net-status";
 import { useLang } from "@/lib/i18n";
+import { OnlineAsk, useListen } from "@/components/speech-input";
+import { parsePatient } from "@/lib/patient-say";
 import { shareText } from "@/lib/share-text";
 import {
   medicineLine,
@@ -68,6 +70,13 @@ export function OpDesk({
   const [nn, setNn] = useState({ name: "", age: "", sex: "" });
   const [consent, setConsent] = useState(false);
   const [err, setErr] = useState(false);
+  const { lang: sayLang } = useLang();
+  // Say "Ravi Kumar 45 male" → name, age and sex filled in; the consent tick and the Token tap stay with the person.
+  const hear = useListen(sayLang === "te" ? "te" : "en", (said) => {
+    if (!said) return;
+    const x = parsePatient(said);
+    setNn({ name: x.name, age: x.age, sex: x.sex });
+  });
   const today = todayIST();
   const patients = usePatients(h);
   const queue = useQuery({
@@ -182,6 +191,11 @@ export function OpDesk({
               </button>
             ))}
             <p className="pt-2 font-semibold">{t(u.quickPatient)}</p>
+            <button type="button" onClick={hear.listening ? hear.stop : hear.listen}
+              className={`${outline} w-full min-h-12 ${hear.listening ? "bg-primary text-primary-foreground" : ""}`}>
+              🎤 {t({ en: "Say name, age, male/female", te: "పేరు, వయసు, మగ/ఆడ చెప్పండి" })}
+            </button>
+            <OnlineAsk v={hear} />
             <div className="grid grid-cols-3 gap-2">
               <input
                 className={`${input} col-span-3`}
