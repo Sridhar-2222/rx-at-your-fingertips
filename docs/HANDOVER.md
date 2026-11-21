@@ -98,6 +98,7 @@ Helpers merge to `main` on green Checks. Only the owner publishes (Lovable Publi
 - Sai Stock is a separate live app on a different Supabase (zpbpacxsmztxtgnvigto) — do not touch.
 
 ## Log (newest first)
+- 21 Nov 2026 · Claude · #273 (light colours, simple transport tiles) merged + published. Branch claude/transport-voice: trip voice + location for village autos (migration 20261121060000 NOT applied; needs owner OK). Chemist voice assistant hidden on /transport.
 - 21 Nov 2026 · Claude · #272 merged + published. Owner: too much text, dark colours, details only after login. Branch claude/simple-light: lighter palette app-wide; /transport simplified to 4 tiles, lists behind sign-in (108/102 always open). Separate transport app still waits for Rapid Ride GitHub link. Waiting owner OK.
 - 20 Nov 2026 · Claude · #271 (transport kinds) merged + published, migration 20261120120000 LIVE. Owner: transport must be a SEPARATE app and dark colours look ugly. Branch claude/transport-app: removed the side button from every page; new public /transport app (Rx Transport, own manifest + icons, WhatsApp forward); light header/footer app-wide. Waiting owner OK.
 - 20 Nov 2026 · Claude · #270 merged + published; migration 20261120110000 (transport kind) APPLIED LIVE on owner OK. Branch claude/transport-page: side button becomes Transport (village autos with route/timings, heavy/goods vehicles, then ambulance + hospital emergency). Migration 20261120120000 (heavy_vehicle kind) NOT yet applied — needs owner OK.

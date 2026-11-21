@@ -4,6 +4,7 @@ import { Ambulance, ArrowLeft, Car, Hospital, Phone, Truck } from "lucide-react"
 import { SiteShell } from "@/components/site-shell";
 import { useAppManifest } from "@/components/app-install";
 import { Group, HospitalNumbers } from "@/components/transport-content";
+import { TripVoice, TripsWaiting } from "@/components/transport-trips";
 import { useCareListings } from "@/hooks/use-care-listings";
 import { useSession } from "@/hooks/use-session";
 import { useLang } from "@/lib/i18n";
@@ -55,12 +56,21 @@ function TransportPage() {
   if (open)
     return (
       <SiteShell brand={BRAND}>
-        <Detail tile={open} signedIn={!!session} ready={ready} back={() => setOpen(null)} />
+        <Detail
+          tile={open}
+          signedIn={!!session}
+          userId={session?.user.id ?? ""}
+          ready={ready}
+          back={() => setOpen(null)}
+        />
       </SiteShell>
     );
   return (
     <SiteShell brand={BRAND}>
-      <div className="mx-auto grid max-w-md grid-cols-2 gap-4 px-4 py-8">
+      <div className="mx-auto max-w-md px-4 pt-6">
+        {session && <TripVoice userId={session.user.id} />}
+      </div>
+      <div className="mx-auto grid max-w-md grid-cols-2 gap-4 px-4 py-6">
         {TILES.map(({ id, label, tone, Icon }) => (
           <button
             key={id}
@@ -80,11 +90,13 @@ function TransportPage() {
 function Detail({
   tile,
   signedIn,
+  userId,
   ready,
   back,
 }: {
   tile: Tile;
   signedIn: boolean;
+  userId: string;
   ready: boolean;
   back: () => void;
 }) {
@@ -129,13 +141,28 @@ function Detail({
         </Link>
       ) : tile === "hospital" ? (
         <HospitalNumbers />
+      ) : tile === "auto" ? (
+        <>
+          <h2 className="font-display text-2xl font-semibold">
+            {t(p("Passengers waiting", "వేచి ఉన్న ప్రయాణికులు"))}
+          </h2>
+          <TripsWaiting userId={userId} />
+          <h2 className="pt-4 font-display text-2xl font-semibold">{t(p("Autos", "ఆటోలు"))}</h2>
+          <Group
+            icon={null}
+            title=""
+            rows={sideList(rows, "transport", 50)}
+            loading={data.isPending}
+            link="transport"
+          />
+        </>
       ) : (
         <Group
           icon={null}
           title=""
           rows={sideList(
             rows,
-            tile === "auto" ? "transport" : tile === "goods" ? "heavy_vehicle" : "ambulance",
+            tile === "goods" ? "heavy_vehicle" : "ambulance",
             50,
           )}
           loading={data.isPending}
