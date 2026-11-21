@@ -98,6 +98,8 @@ import { Route as ApiGemmaExplainRouteImport } from './routes/api/gemma-explain'
 import { Route as ApiGemmaReadRouteImport } from './routes/api/gemma-read'
 import { Route as ApiOpenaiReadRouteImport } from './routes/api/openai-read'
 import { Route as ApiPushKeyRouteImport } from './routes/api/push-key'
+import { Route as ApiPushAckRouteImport } from './routes/api/push-ack'
+import { Route as ApiPushTestRouteImport } from './routes/api/push-test'
 import { Route as ApiPushSendRouteImport } from './routes/api/push-send'
 import { Route as ApiReaderStatusRouteImport } from './routes/api/reader-status'
 import { Route as ApiShortageReadRouteImport } from './routes/api/shortage-read'
@@ -599,6 +601,16 @@ const ApiPushKeyRoute = ApiPushKeyRouteImport.update({
   path: '/api/push-key',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPushAckRoute = ApiPushAckRouteImport.update({
+  id: '/api/push-ack',
+  path: '/api/push-ack',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPushTestRoute = ApiPushTestRouteImport.update({
+  id: '/api/push-test',
+  path: '/api/push-test',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPushSendRoute = ApiPushSendRouteImport.update({
   id: '/api/push-send',
   path: '/api/push-send',
@@ -850,6 +862,8 @@ export interface FileRoutesByFullPath {
   '/api/gemma-read': typeof ApiGemmaReadRoute
   '/api/openai-read': typeof ApiOpenaiReadRoute
   '/api/push-key': typeof ApiPushKeyRoute
+  '/api/push-ack': typeof ApiPushAckRoute
+  '/api/push-test': typeof ApiPushTestRoute
   '/api/push-send': typeof ApiPushSendRoute
   '/api/reader-status': typeof ApiReaderStatusRoute
   '/api/shortage-read': typeof ApiShortageReadRoute
@@ -971,6 +985,8 @@ export interface FileRoutesByTo {
   '/api/gemma-read': typeof ApiGemmaReadRoute
   '/api/openai-read': typeof ApiOpenaiReadRoute
   '/api/push-key': typeof ApiPushKeyRoute
+  '/api/push-ack': typeof ApiPushAckRoute
+  '/api/push-test': typeof ApiPushTestRoute
   '/api/push-send': typeof ApiPushSendRoute
   '/api/reader-status': typeof ApiReaderStatusRoute
   '/api/shortage-read': typeof ApiShortageReadRoute
@@ -1094,6 +1110,8 @@ export interface FileRoutesById {
   '/api/gemma-read': typeof ApiGemmaReadRoute
   '/api/openai-read': typeof ApiOpenaiReadRoute
   '/api/push-key': typeof ApiPushKeyRoute
+  '/api/push-ack': typeof ApiPushAckRoute
+  '/api/push-test': typeof ApiPushTestRoute
   '/api/push-send': typeof ApiPushSendRoute
   '/api/reader-status': typeof ApiReaderStatusRoute
   '/api/shortage-read': typeof ApiShortageReadRoute
@@ -1217,6 +1235,8 @@ export interface FileRouteTypes {
     | '/api/gemma-read'
     | '/api/openai-read'
     | '/api/push-key'
+    | '/api/push-ack'
+    | '/api/push-test'
     | '/api/push-send'
     | '/api/reader-status'
     | '/api/shortage-read'
@@ -1338,6 +1358,8 @@ export interface FileRouteTypes {
     | '/api/gemma-read'
     | '/api/openai-read'
     | '/api/push-key'
+    | '/api/push-ack'
+    | '/api/push-test'
     | '/api/push-send'
     | '/api/reader-status'
     | '/api/shortage-read'
@@ -1460,6 +1482,8 @@ export interface FileRouteTypes {
     | '/api/gemma-read'
     | '/api/openai-read'
     | '/api/push-key'
+    | '/api/push-ack'
+    | '/api/push-test'
     | '/api/push-send'
     | '/api/reader-status'
     | '/api/shortage-read'
@@ -1522,6 +1546,8 @@ export interface RootRouteChildren {
   ApiGemmaReadRoute: typeof ApiGemmaReadRoute
   ApiOpenaiReadRoute: typeof ApiOpenaiReadRoute
   ApiPushKeyRoute: typeof ApiPushKeyRoute
+  ApiPushAckRoute: typeof ApiPushAckRoute
+  ApiPushTestRoute: typeof ApiPushTestRoute
   ApiPushSendRoute: typeof ApiPushSendRoute
   ApiReaderStatusRoute: typeof ApiReaderStatusRoute
   ApiShortageReadRoute: typeof ApiShortageReadRoute
@@ -2167,6 +2193,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPushKeyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/push-ack': {
+      id: '/api/push-ack'
+      path: '/api/push-ack'
+      fullPath: '/api/push-ack'
+      preLoaderRoute: typeof ApiPushAckRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/push-test': {
+      id: '/api/push-test'
+      path: '/api/push-test'
+      fullPath: '/api/push-test'
+      preLoaderRoute: typeof ApiPushTestRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/push-send': {
       id: '/api/push-send'
       path: '/api/push-send'
@@ -2573,6 +2613,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiGemmaReadRoute: ApiGemmaReadRoute,
   ApiOpenaiReadRoute: ApiOpenaiReadRoute,
   ApiPushKeyRoute: ApiPushKeyRoute,
+  ApiPushAckRoute: ApiPushAckRoute,
+  ApiPushTestRoute: ApiPushTestRoute,
   ApiPushSendRoute: ApiPushSendRoute,
   ApiReaderStatusRoute: ApiReaderStatusRoute,
   ApiShortageReadRoute: ApiShortageReadRoute,
