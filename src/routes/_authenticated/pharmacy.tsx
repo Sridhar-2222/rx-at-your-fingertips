@@ -1,3 +1,4 @@
+import { batchUi } from "@/lib/photo-batch";
 import { HomeAction } from "@/components/home-action";
 import { benefitUi } from "@/lib/benefit-navigation";
 import { HospitalDeskButton } from "@/components/hospital-desk-button";
@@ -118,6 +119,7 @@ function PharmacyPage() {
                 // Money and Staff, videos under Learn, explanations on /help; every old screen stays reachable.
                 <div className="space-y-5">
                   <HomeAction title={benefitUi.ask} icon="voice"><SayIt kind="chemist" businessId={m.business_id} /></HomeAction>
+                  <Link to="/photo-batch" search={{ shop: m.business_id }} className="flex min-h-14 items-center justify-center rounded-2xl border-2 border-primary px-4 text-lg font-bold text-primary">{t(batchUi.title)}</Link>
                   <ReachGrid kind="chemist" />
                   <VaultButton />
                   <HomeAction title={benefitUi.findMedicine}><MedicineSearch /></HomeAction>

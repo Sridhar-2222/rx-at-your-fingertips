@@ -140,7 +140,10 @@ export function consentFromText(text: string): Consent {
 }
 
 export const batchUi = {
-  title: p("Batch photos", "బ్యాచ్ ఫోటోలు"),
+  title: p("Product Gallery", "మందుల ఫోటో గ్యాలరీ"),
+  uploadAll: p("Upload all", "అన్నీ అప్‌లోడ్ చేయండి"),
+  addMore: p("Add more product photos", "మరిన్ని మందుల ఫోటోలు జోడించండి"),
+  waitingProducts: p("products waiting to upload", "ఉత్పత్తులు అప్‌లోడ్‌కు సిద్ధంగా ఉన్నాయి"),
   intro: p(
     "Take photos of many products first. Nothing leaves this phone until you say or type “yes” to upload. Then fill in each product's details from the list on Product photos.",
     "ముందు చాలా ఉత్పత్తుల ఫోటోలు తీయండి. మీరు “అవును” అని చెప్పే లేదా టైప్ చేసే వరకు ఏదీ ఈ ఫోన్ దాటదు. తర్వాత ఉత్పత్తి ఫోటోలు పేజీలోని జాబితా నుండి ప్రతి ఉత్పత్తి వివరాలు నింపండి.",
