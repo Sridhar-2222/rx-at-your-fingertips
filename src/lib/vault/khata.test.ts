@@ -24,5 +24,5 @@ describe('voice is proposed, never guessed',()=>{
 });
 test('duplicate tuple requires explicit override',()=>{const r={id:'x',kind:'receipt',party_id:'p',account_id:'a',entry_date:'2026-11-10',amount_paise:50000};expect(duplicateEntry([r],r)?.id).toBe('x');expect(duplicateEntry([{...r,voided:true}],r)).toBeNull();});
 test('due classes by exact date',()=>{expect(dueGroup('2026-11-09','2026-11-10')).toBe('overdue');expect(dueGroup('2026-11-10','2026-11-10')).toBe('today');expect(dueGroup('2026-11-11','2026-11-10')).toBe('coming');});
-test('WhatsApp encoded, not automatically sent',()=>expect(reminderUrl('919999999999','₹349.12 & బాకీ')).toBe('https://wa.me/919999999999?text='+encodeURIComponent('₹349.12 & బాకీ')));
+test('payment reminder opens SMS, never WhatsApp (Rule 00)',()=>{expect(reminderUrl('919999999999','₹349.12 & బాకీ')).toBe('sms:+919999999999?body='+encodeURIComponent('₹349.12 & బాకీ'));expect(reminderUrl('','x')).toBe('sms:?body=x');});
 test('missing setup only, network errors are not swallowed',()=>{expect(isSetupMissing({code:'PGRST202'})).toBe(true);expect(isSetupMissing({message:'network failed'})).toBe(false);});

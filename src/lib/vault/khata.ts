@@ -51,4 +51,5 @@ export function parseKhataVoice(raw:string):VoiceDraft {
  if(payment){out.kind='payment';out.party=payment[1]??'';out.amount=toPaise(payment[2]??'');out.account=payment[3]??'';out.unknown='';}return out;
 }
 export function reminderText(name:string,number:string,amount:number,date:string,lang:'en'|'te'){return lang==='te'?`${name}: బిల్లు ${number}, బాకీ ${formatINR(amount)}. చెల్లింపు తేదీ ${date}. ధన్యవాదాలు.`:`${name}: Bill ${number}, outstanding ${formatINR(amount)}. Payment date ${date}. Thank you.`;}
-export const reminderUrl=(phone:string,text:string)=>`https://wa.me/${phone.replace(/\D/g,'')}?text=${encodeURIComponent(text)}`;
+// Rule 00: payment reminders never go on WhatsApp. They open the phone's normal SMS app with the text filled in.
+export const reminderUrl=(phone:string,text:string)=>`sms:${phone.replace(/\D/g,'')?'+'+phone.replace(/\D/g,''):''}?body=${encodeURIComponent(text)}`;

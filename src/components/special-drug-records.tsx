@@ -119,7 +119,7 @@ export function SpecialDrugRecords({ biz, user }: { biz: string; user: string })
     <section className="space-y-3">
       <h2 className="text-xl font-bold">{t(ui.open)}</h2>
       {!data.open.length && <p>{t(ui.empty)}</p>}
-      {data.open.length > 0 && <Button asChild variant="outline" className="min-h-12 h-auto whitespace-normal"><a href={`https://wa.me/?text=${encodeURIComponent(openListText(data.open, lang))}`} target="_blank" rel="noopener noreferrer">{t(ui.share)}</a></Button>}
+      {data.open.length > 0 && <Button type="button" variant="outline" className="min-h-12 h-auto whitespace-normal" onClick={() => void navigator.clipboard?.writeText(openListText(data.open, lang)).catch(() => undefined)}>{t(ui.share)}</Button>}
       <ul className="space-y-3">{data.open.map((row) => <li key={row.id} className="space-y-3 rounded-lg border p-3">
         <h3 className="break-words text-lg font-bold">{row.product_name}</h3><p className="break-words text-sm">{row.invoice_no} · {row.supplier} · {row.bought_on}</p>
         <dl className="grid grid-cols-2 gap-2">{([[ui.bought, row.qty_bought], [ui.billed, row.qty_billed], [ui.returned, row.qty_returned], [ui.unaccounted, remaining(row)]] as const).map(([label, value]) => <div key={label.en}><dt className="text-sm">{t(label)}</dt><dd className="font-bold">{value}</dd></div>)}</dl>

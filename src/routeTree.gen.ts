@@ -99,6 +99,7 @@ import { Route as ApiGemmaReadRouteImport } from './routes/api/gemma-read'
 import { Route as ApiOpenaiReadRouteImport } from './routes/api/openai-read'
 import { Route as ApiPushKeyRouteImport } from './routes/api/push-key'
 import { Route as ApiPushOrderUpdateRouteImport } from './routes/api/push-order-update'
+import { Route as ApiPushBizOrderRouteImport } from './routes/api/push-biz-order'
 import { Route as ApiPushAckRouteImport } from './routes/api/push-ack'
 import { Route as ApiPushTestRouteImport } from './routes/api/push-test'
 import { Route as ApiPushSendRouteImport } from './routes/api/push-send'
@@ -607,6 +608,11 @@ const ApiPushOrderUpdateRoute = ApiPushOrderUpdateRouteImport.update({
   path: '/api/push-order-update',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPushBizOrderRoute = ApiPushBizOrderRouteImport.update({
+  id: '/api/push-biz-order',
+  path: '/api/push-biz-order',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPushAckRoute = ApiPushAckRouteImport.update({
   id: '/api/push-ack',
   path: '/api/push-ack',
@@ -869,6 +875,7 @@ export interface FileRoutesByFullPath {
   '/api/openai-read': typeof ApiOpenaiReadRoute
   '/api/push-key': typeof ApiPushKeyRoute
   '/api/push-order-update': typeof ApiPushOrderUpdateRoute
+  '/api/push-biz-order': typeof ApiPushBizOrderRoute
   '/api/push-ack': typeof ApiPushAckRoute
   '/api/push-test': typeof ApiPushTestRoute
   '/api/push-send': typeof ApiPushSendRoute
@@ -993,6 +1000,7 @@ export interface FileRoutesByTo {
   '/api/openai-read': typeof ApiOpenaiReadRoute
   '/api/push-key': typeof ApiPushKeyRoute
   '/api/push-order-update': typeof ApiPushOrderUpdateRoute
+  '/api/push-biz-order': typeof ApiPushBizOrderRoute
   '/api/push-ack': typeof ApiPushAckRoute
   '/api/push-test': typeof ApiPushTestRoute
   '/api/push-send': typeof ApiPushSendRoute
@@ -1119,6 +1127,7 @@ export interface FileRoutesById {
   '/api/openai-read': typeof ApiOpenaiReadRoute
   '/api/push-key': typeof ApiPushKeyRoute
   '/api/push-order-update': typeof ApiPushOrderUpdateRoute
+  '/api/push-biz-order': typeof ApiPushBizOrderRoute
   '/api/push-ack': typeof ApiPushAckRoute
   '/api/push-test': typeof ApiPushTestRoute
   '/api/push-send': typeof ApiPushSendRoute
@@ -1245,6 +1254,7 @@ export interface FileRouteTypes {
     | '/api/openai-read'
     | '/api/push-key'
     | '/api/push-order-update'
+    | '/api/push-biz-order'
     | '/api/push-ack'
     | '/api/push-test'
     | '/api/push-send'
@@ -1369,6 +1379,7 @@ export interface FileRouteTypes {
     | '/api/openai-read'
     | '/api/push-key'
     | '/api/push-order-update'
+    | '/api/push-biz-order'
     | '/api/push-ack'
     | '/api/push-test'
     | '/api/push-send'
@@ -1494,6 +1505,7 @@ export interface FileRouteTypes {
     | '/api/openai-read'
     | '/api/push-key'
     | '/api/push-order-update'
+    | '/api/push-biz-order'
     | '/api/push-ack'
     | '/api/push-test'
     | '/api/push-send'
@@ -1559,6 +1571,7 @@ export interface RootRouteChildren {
   ApiOpenaiReadRoute: typeof ApiOpenaiReadRoute
   ApiPushKeyRoute: typeof ApiPushKeyRoute
   ApiPushOrderUpdateRoute: typeof ApiPushOrderUpdateRoute
+  ApiPushBizOrderRoute: typeof ApiPushBizOrderRoute
   ApiPushAckRoute: typeof ApiPushAckRoute
   ApiPushTestRoute: typeof ApiPushTestRoute
   ApiPushSendRoute: typeof ApiPushSendRoute
@@ -2213,6 +2226,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPushOrderUpdateRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/push-biz-order': {
+      id: '/api/push-biz-order'
+      path: '/api/push-biz-order'
+      fullPath: '/api/push-biz-order'
+      preLoaderRoute: typeof ApiPushBizOrderRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/push-ack': {
       id: '/api/push-ack'
       path: '/api/push-ack'
@@ -2634,6 +2654,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiOpenaiReadRoute: ApiOpenaiReadRoute,
   ApiPushKeyRoute: ApiPushKeyRoute,
   ApiPushOrderUpdateRoute: ApiPushOrderUpdateRoute,
+  ApiPushBizOrderRoute: ApiPushBizOrderRoute,
   ApiPushAckRoute: ApiPushAckRoute,
   ApiPushTestRoute: ApiPushTestRoute,
   ApiPushSendRoute: ApiPushSendRoute,

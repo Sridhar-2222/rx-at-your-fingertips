@@ -106,7 +106,7 @@ type VisitBits = {
   medicines: Medicine[];
   follow_up: string | null;
 };
-/** Prescription text for WhatsApp / printing, headed with the hospital's name. */
+/** Prescription text for printing / the phone share list, headed with the hospital's name. */
 export function prescriptionText(
   hospital: string,
   pt: PatientBits,
@@ -261,7 +261,7 @@ export const ui = {
     "Saved. Tests went to Lab/Radiology and medicines to Pharmacy.",
     "సేవ్ అయింది. పరీక్షలు ల్యాబ్/రేడియాలజీకి, మందులు ఫార్మసీకి వెళ్ళాయి.",
   ),
-  sendRx: p("Send prescription (WhatsApp)", "ప్రిస్క్రిప్షన్ పంపండి (WhatsApp)"),
+  sendRx: p("Print / share prescription", "ప్రిస్క్రిప్షన్ ప్రింట్ / షేర్"),
   admit: p("Admit to IP", "IP లో అడ్మిట్ చేయండి"),
   ward: p("Ward", "వార్డు"),
   bed: p("Bed", "బెడ్"),
@@ -291,9 +291,9 @@ export const ui = {
     "డిశ్చార్జ్ సారాంశం (Meta AI డ్రాఫ్ట్ పేస్ట్ చేసి తనిఖీ చేయండి)",
   ),
   discharge: p("Discharge", "డిశ్చార్జ్ చేయండి"),
-  sendSummary: p("Send summary (WhatsApp)", "సారాంశం పంపండి (WhatsApp)"),
+  sendSummary: p("Print / share summary", "సారాంశం ప్రింట్ / షేర్"),
   dueFollowUps: p("Follow-ups from today", "ఈ రోజు నుండి ఫాలో-అప్‌లు"),
-  remind: p("Remind (WhatsApp)", "గుర్తు చేయండి (WhatsApp)"),
+  remind: p("Remind (SMS)", "గుర్తు చేయండి (SMS)"),
   failed: p(
     "Could not save. Check the internet and try again.",
     "సేవ్ కాలేదు. ఇంటర్నెట్ చూసి మళ్ళీ ప్రయత్నించండి.",

@@ -56,7 +56,7 @@ export async function runJourney(id: JourneyId, d: Draft, lang: "en" | "te"): Pr
       const from = shop?.label ? (te ? ` — ${shop.label}` : ` — ${shop.label}`) : "";
       const msg = reminderMessage(name, amount, lang) + from;
       const phone = typeof d.phone === "string" ? d.phone : "";
-      return { say: te ? "వాట్సాప్ తెరుస్తున్నాను. అక్కడ పంపండి నొక్కండి." : "Opening WhatsApp. Tap send there.", open: phone ? reminderUrl("91" + phone, msg) : `https://wa.me/?text=${encodeURIComponent(msg)}` };
+      return { say: te ? "SMS తెరుస్తున్నాను. అక్కడ పంపండి నొక్కండి." : "Opening SMS. Tap send there.", open: reminderUrl(phone ? "91" + phone : "", msg) };
     }
     case "register": {
       if (!shop) throw new Error("no_shop");

@@ -2,22 +2,27 @@
 // customer's list (CustomerOrders). All changes go through lib/biz-orders.ts (checked database functions).
 import { useId, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { MessageCircle } from "lucide-react";
 import { Loading, LoadFailed } from "@/components/net-status";
 import { LinesEditor, emptyRow, linesFrom, rowsFrom, type Row } from "@/components/order-lines";
 import { useLang } from "@/lib/i18n";
-import { businessCustomers, waNumber, type Business, type Joined } from "@/lib/biz-app";
+import { supabase } from "@/integrations/supabase/client";
+import { businessCustomers, type Business, type Joined } from "@/lib/biz-app";
 import {
   answerQuote, bucketOf, businessActions, businessNames, businessOrders, createQuote, customerActions, isExpired, lineTotal, myOrders,
-  orderError, orderMessage, orderRef, orderUi as u, placeOrder, qtyText, quoteMessage, quoteOrder, rupees, setOrderStatus, STATUS_TEXT,
+  orderError, orderRef, orderUi as u, placeOrder, qtyText, quoteOrder, rupees, setOrderStatus, STATUS_TEXT,
   type Bucket, type Order,
 } from "@/lib/biz-orders";
 
 type T = { en: string; te: string };
 const input = "min-h-12 w-full min-w-0 rounded-lg border-2 border-input bg-background px-3";
-const origin = () => (typeof window !== "undefined" ? window.location.origin : undefined);
-const openWa = (phone: string | null | undefined, text: string) =>
-  window.open(`https://wa.me/${waNumber(phone)}?text=${encodeURIComponent(text)}`, "_blank", "noopener");
+// Rule 00 (owner, 21 Nov 2026): orders, quotes and prices never go on WhatsApp. The other side gets our own phone
+// notification automatically (no items, no amounts); they open the app to see it.
+const notifyOther = async (orderId: string) => {
+  try {
+    const { data } = await supabase.auth.getSession();
+    await fetch("/api/push-biz-order", { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${data.session?.access_token ?? ""}` }, body: JSON.stringify({ order: orderId }) });
+  } catch { /* they still see it in the app */ }
+};
 const tone: Record<string, string> = {
   requested: "bg-amber-100 text-amber-900", quoted: "bg-sky-100 text-sky-900", accepted: "bg-emerald-100 text-emerald-900",
   ready: "bg-emerald-200 text-emerald-950", done: "bg-secondary", declined: "bg-secondary", cancelled: "bg-secondary",
@@ -121,15 +126,14 @@ function BusinessOrder({ biz, o, phone, justQuoted, onMoved }: { biz: Business; 
   const refresh = () => void qc.invalidateQueries({ queryKey: ["biz-orders", biz.id] });
   const quote = useMutation({
     mutationFn: () => { const l = linesFrom(rows, true); if (!l) throw new Error("price_needed"); return quoteOrder(o.id, l, reply, until || null); },
-    onSuccess: () => { setErr(null); setEditing(false); onMoved("quoted"); refresh(); },
+    onSuccess: () => { setErr(null); setEditing(false); onMoved("quoted"); refresh(); void notifyOther(o.id); },
     onError: (e) => setErr(orderError((e as Error).message)),
   });
   const move = useMutation({
     mutationFn: (s: "ready" | "done" | "cancelled") => setOrderStatus(o.id, s),
-    onSuccess: (s) => { setErr(null); setAsk(false); onMoved(s as Order["status"]); refresh(); },
+    onSuccess: (s) => { setErr(null); setAsk(false); onMoved(s as Order["status"]); refresh(); if (s !== "done") void notifyOther(o.id); },
     onError: (e) => setErr(orderError((e as Error).message)),
   });
-  const lang2 = lang === "te" ? "te" : "en";
   return (
     <div className="space-y-3 border-t p-3">
       {o.note && <p className="rounded-lg bg-secondary p-2 text-sm">“{o.note}”</p>}
@@ -154,11 +158,6 @@ function BusinessOrder({ biz, o, phone, justQuoted, onMoved }: { biz: Business; 
         {acts.includes("ready") && <button type="button" disabled={move.isPending} onClick={() => move.mutate("ready")} className="min-h-12 flex-1 rounded-xl bg-primary px-3 font-bold text-primary-foreground">{t(u.ready)}</button>}
         {acts.includes("done") && <button type="button" disabled={move.isPending} onClick={() => move.mutate("done")} className="min-h-12 flex-1 rounded-xl bg-primary px-3 font-bold text-primary-foreground">{t(u.done)}</button>}
       </div>
-      {o.status === "quoted" && !editing && phone && (
-        <button type="button" onClick={() => openWa(phone, quoteMessage(o, biz.name, lang2, origin()))} className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#25D366] font-bold text-white">
-          <MessageCircle aria-hidden className="h-5 w-5" /> {t(u.tellCustomer)}
-        </button>
-      )}
       {acts.includes("cancel") && (ask ? (
         <div className="grid grid-cols-2 gap-2 rounded-lg bg-secondary p-2">
           <p className="col-span-2 text-sm font-semibold">{t(u.cancelAsk)}</p>
@@ -192,7 +191,7 @@ function NewQuote({ biz, onDone }: { biz: Business; onDone: () => void }) {
       if (!o) throw new Error("not_found");
       return o;
     },
-    onSuccess: (o) => { setErr(null); setMade(o); },
+    onSuccess: (o) => { setErr(null); setMade(o); void notifyOther(o.id); },
     onError: (e) => setErr(orderError((e as Error).message)),
   });
   const phone = customers.data?.find((c) => c.customer_id === cust)?.phone ?? null;
@@ -200,7 +199,7 @@ function NewQuote({ biz, onDone }: { biz: Business; onDone: () => void }) {
     return (
       <div className="space-y-2 rounded-2xl border-2 bg-card p-4">
         <p role="status" className="font-semibold">✓ {t(u.quoteSent)}</p>
-        {phone && <button type="button" onClick={() => openWa(phone, quoteMessage(made, biz.name, lang === "te" ? "te" : "en", origin()))} className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#25D366] font-bold text-white"><MessageCircle aria-hidden className="h-5 w-5" /> {t(u.tellCustomer)}</button>}
+        <p className="text-sm">📲 {t(u.tellCustomer)}</p>
         <button type="button" onClick={onDone} className="min-h-12 w-full rounded-xl border-2 font-bold">OK</button>
       </div>
     );
@@ -244,6 +243,7 @@ export function OrderForm({ biz, onDone }: { biz: Joined; onDone: () => void }) 
       const mine = await myOrders();
       void qc.setQueryData(["my-orders"], mine);
       const o = mine.find((x) => x.id === id);
+      if (id) void notifyOther(id);
       return { number: o?.number ?? 0, lines: l, note: note.trim() || null };
     },
     onSuccess: (s) => { setErr(null); setSent(s); },
@@ -253,7 +253,7 @@ export function OrderForm({ biz, onDone }: { biz: Joined; onDone: () => void }) 
     return (
       <div className="space-y-2 rounded-xl bg-secondary p-3">
         <p role="status" className="font-semibold">✓ {t(u.orderSent)}</p>
-        {biz.phone && <button type="button" onClick={() => openWa(biz.phone, orderMessage({ number: sent.number, lines: sent.lines!, note: sent.note }, biz.name, lang === "te" ? "te" : "en", origin()))} className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#25D366] font-bold text-white"><MessageCircle aria-hidden className="h-5 w-5" /> {t(u.tellShop)}</button>}
+        <p className="text-sm">📲 {t(u.tellShop)}</p>
         <button type="button" onClick={onDone} className="min-h-12 w-full rounded-xl border-2 font-bold">OK</button>
       </div>
     );
@@ -314,8 +314,8 @@ function CustomerOrder({ o }: { o: Order }) {
   const [ask, setAsk] = useState(false);
   const [err, setErr] = useState<T | null>(null);
   const refresh = () => void qc.invalidateQueries({ queryKey: ["my-orders"] });
-  const answer = useMutation({ mutationFn: (yes: boolean) => answerQuote(o.id, yes), onSuccess: () => { setErr(null); refresh(); }, onError: (e) => setErr(orderError((e as Error).message)) });
-  const cancel = useMutation({ mutationFn: () => setOrderStatus(o.id, "cancelled"), onSuccess: () => { setErr(null); setAsk(false); refresh(); }, onError: (e) => setErr(orderError((e as Error).message)) });
+  const answer = useMutation({ mutationFn: (yes: boolean) => answerQuote(o.id, yes), onSuccess: () => { setErr(null); refresh(); void notifyOther(o.id); }, onError: (e) => setErr(orderError((e as Error).message)) });
+  const cancel = useMutation({ mutationFn: () => setOrderStatus(o.id, "cancelled"), onSuccess: () => { setErr(null); setAsk(false); refresh(); void notifyOther(o.id); }, onError: (e) => setErr(orderError((e as Error).message)) });
   return (
     <div className="space-y-3 border-t p-3">
       <LinesTable o={o} />

@@ -168,7 +168,7 @@ function Admitted({ h, v, p }: { h: Hospital; v: Visit; p: PatientRow | undefine
   );
 }
 
-/** Follow-ups: visits with a follow-up date from today, with a WhatsApp reminder. */
+/** Follow-ups: visits with a follow-up date from today, with an SMS reminder (Rule 00: no WhatsApp). */
 export function FollowUps({ h }: { h: Hospital }) {
   const { t, lang } = useLang();
   const patients = usePatients(h);
@@ -223,11 +223,7 @@ export function FollowUps({ h }: { h: Hospital }) {
               type="button"
               onClick={() => {
                 if (phone.length >= 10)
-                  window.open(
-                    `https://wa.me/${phone.length === 10 ? `91${phone}` : phone}?text=${encodeURIComponent(text)}`,
-                    "_blank",
-                    "noopener,noreferrer",
-                  );
+                  window.location.href = `sms:+${phone.length === 10 ? `91${phone}` : phone}?body=${encodeURIComponent(text)}`;
                 else void shareText(text);
               }}
               className={outline}
