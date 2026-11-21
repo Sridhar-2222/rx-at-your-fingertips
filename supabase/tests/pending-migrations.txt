@@ -1,2 +1,0 @@
-20261121120000_transport_driver_announcements.sql
-20261121130000_transport_no_login.sql
