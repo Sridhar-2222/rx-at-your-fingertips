@@ -1,4 +1,4 @@
--- Custom medicine reminders (20261121130000). Synthetic data only.
+-- Custom medicine reminders (20261121132928). Synthetic data only.
 insert into auth.users(id, email) values
   ('00000000-0000-0000-0000-00000000fe21', 'cr-p1@example.test'),
   ('00000000-0000-0000-0000-00000000fe22', 'cr-p2@example.test');
