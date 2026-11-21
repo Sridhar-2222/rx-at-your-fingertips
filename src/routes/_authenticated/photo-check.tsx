@@ -24,7 +24,7 @@ import {
 
 export const Route = createFileRoute("/_authenticated/photo-check")({
   validateSearch: (search: Record<string, unknown>): { shop?: string } =>
-    typeof search.shop === "string" ? { shop: search.shop } : {},
+    typeof search["shop"] === "string" ? { shop: search["shop"] } : {},
   component: PhotoCheckPage,
 });
 
