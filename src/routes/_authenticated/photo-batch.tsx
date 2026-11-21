@@ -16,6 +16,7 @@ import { uploadExtension } from "@/lib/document-upload";
 import { blankDetails, isAlreadyUploaded, type CapturePhoto } from "@/lib/chemist-capture";
 import { captureKey, clearDraftLocal, loadDraft, saveDraftLocal, type StoredPhoto } from "@/lib/capture-store";
 import { startReading } from "@/lib/label-reader";
+import { pilotMark } from "@/lib/photo-pilot";
 import { arrangeSelection, batchUi as u, inParallel, productFiles, UPLOAD_AT_ONCE, inTakenOrder, MAX_PHOTOS_PER_PRODUCT, readyGroups, sidesFor, type Arrange, type BatchGroup } from "@/lib/photo-batch";
 
 export const Route = createFileRoute("/_authenticated/photo-batch")({
@@ -234,7 +235,8 @@ function Batch({ biz, user }: { biz: string; user: string }) {
       // Validate the complete batch before creating a server draft or clearing any local originals.
       const uploads = todo.map((g) => ({ group: g, files: productFiles(g, files) }));
       await inParallel(uploads, UPLOAD_AT_ONCE, async ({ group: g, files: originals }) => {
-        const details = { ...blankDetails(), back_not_applicable: g.photoIds.length < 2 };
+        // Tapping Upload is the go-ahead: each product is read straight away (no second tap on Results).
+        const details = { ...blankDetails(), back_not_applicable: g.photoIds.length < 2, ai: pilotMark() };
         const save = async (photos: CapturePhoto[]) => {
           const { error } = await supabase.rpc("save_chemist_capture", { p_id: g.id, p_business: biz, p_operation: "product", p_photos: photos as never, p_details: JSON.parse(JSON.stringify(details)) });
           if (error) throw error;
@@ -257,6 +259,7 @@ function Batch({ biz, user }: { biz: string; user: string }) {
       for (const url of thumbs.values()) URL.revokeObjectURL(url);
       setThumbs(new Map());
       setFinished(true);
+      startReading(user, biz);
       setGroups([{ id: crypto.randomUUID(), photoIds: [] }]);
       setFiles(new Map());
       setDone([]);
@@ -286,8 +289,9 @@ function Batch({ biz, user }: { biz: string; user: string }) {
       {finished ? (
         <>
           <p role="status" className="text-xl font-bold text-primary">{t({ en: "Photos saved", te: "ఫోటోలు సేవ్ అయ్యాయి" })}</p>
+          <p className="text-sm">{t({ en: "Reading now. See each result below the photo.", te: "ఇప్పుడు చదువుతోంది. ప్రతి ఫోటో కింద ఫలితం చూడండి." })}</p>
           <Button asChild className="min-h-14 w-full">
-            <Link to="/chemist">{t({ en: "Done", te: "పూర్తయింది" })}</Link>
+            <Link to="/photo-check" search={{ shop: biz }}>{t({ en: "See what was read →", te: "ఏమి చదివిందో చూడండి →" })}</Link>
           </Button>
           <Button variant="outline" className="min-h-12 w-full" onClick={() => setFinished(false)}>{t(u.addMore)}</Button>
         </>

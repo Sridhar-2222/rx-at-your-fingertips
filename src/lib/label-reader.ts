@@ -155,7 +155,9 @@ async function readOne(g: number, d: Draft, biz: string, reader: AutoReader): Pr
     const res = reader === "phone_ocr" ? await readOnPhone(d, paths) : await postGemma<{ fields: ReadFields }>(READER_ROUTE[reader], { draft: d.id, paths, consent: true });
     if (g !== gen) return "ok";
     if (mark?.compare) return compareOutcome(d, biz, reader, mark, res, Date.now() - started);
-    if (mark?.pilot) return pilotOutcome(g, d, biz, mark, paths, res);
+    // Every normal read now follows the same simple rule: no product name = not "done".
+    // The phone's own reader tries next; if that also finds nothing, it is listed for a retake/typing.
+    if (!mark?.compare && reader !== "phone_ocr") return pilotOutcome(g, d, biz, mark ?? { status: "queued" }, paths, res);
     if (res.ok) {
       const m: AiMark = { ...(mark ?? { status: "done" }), status: "done", at: new Date().toISOString() };
       const saved = await saveOnLatest(d.id, biz, (x) => ({ ...(applyReading("product", x, res.data.fields, []).details as CaptureDetails), ai: m }), paths);
