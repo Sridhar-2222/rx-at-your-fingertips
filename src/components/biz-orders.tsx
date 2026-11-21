@@ -5,6 +5,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Loading, LoadFailed } from "@/components/net-status";
 import { LinesEditor, emptyRow, linesFrom, rowsFrom, type Row } from "@/components/order-lines";
 import { useLang } from "@/lib/i18n";
+import { SayList } from "@/components/say-list";
 import { supabase } from "@/integrations/supabase/client";
 import { businessCustomers, type Business, type Joined } from "@/lib/biz-app";
 import {
@@ -260,6 +261,8 @@ export function OrderForm({ biz, onDone }: { biz: Joined; onDone: () => void }) 
   }
   return (
     <form onSubmit={(e) => { e.preventDefault(); save.mutate(); }} className="space-y-3 rounded-xl bg-secondary p-3">
+      <SayList title={{ en: "🎤 Say your whole order", te: "🎤 ఆర్డర్ మొత్తం చెప్పండి" }} action={{ en: "Put in the order", te: "ఆర్డర్‌లో చేర్చండి" }}
+        onAction={(said) => { setRows([...rows.filter((r) => r.name.trim()), ...said.map((x) => ({ ...emptyRow(), name: x.name, qty: String(x.qty) }))]); return true; }} />
       <LinesEditor rows={rows} setRows={setRows} priced={false} />
       <label className="block font-semibold">{t(u.note)}<textarea value={note} onChange={(e) => setNote(e.target.value)} maxLength={1000} rows={2} className={`${input} py-2`} /></label>
       <div className="grid grid-cols-2 gap-2">

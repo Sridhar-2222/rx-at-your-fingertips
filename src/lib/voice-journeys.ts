@@ -201,7 +201,7 @@ const askShop: Journey = {
 const remind: Journey = {
   id: "remind", roles: ["chemist", "distributor"],
   title: p("Payment reminder", "బాకీ గుర్తు చేయండి"),
-  benefit: p("A polite reminder from your own WhatsApp — no typing.", "మీ వాట్సాప్ నుండి మర్యాదగా గుర్తు — టైపింగ్ అక్కర్లేదు."),
+  benefit: p("A polite SMS reminder from your own phone — no typing.", "మీ ఫోన్ నుండి మర్యాదగా SMS గుర్తు — టైపింగ్ అక్కర్లేదు."),
   steps: [
     { key: "shop", ask: p("From which shop?", "ఏ షాపు తరఫున?"), choices: "shops", skip: (d) => typeof d.shop === "object" && d.shop !== null,
       take: (_s, d, picked) => (picked ? { draft: { ...d, shop: picked } } : { again: p("Please tap or say the shop's name.", "షాపు పేరు చెప్పండి లేదా నొక్కండి.") }) },
@@ -209,15 +209,15 @@ const remind: Journey = {
       take: (said, d) => (said.trim().length >= 2 ? { draft: { ...d, name: clip(said, 80) } } : { again: ANSWER_TOO_SHORT }) },
     { key: "amount", ask: p("How much is due, in rupees?", "ఎంత బాకీ, రూపాయలలో?"),
       take: (said, d) => { const a = amountIn(said); return a ? { draft: { ...d, amount: a } } : { again: p("Please say the amount, like five thousand.", "మొత్తం చెప్పండి, ఉదా: ఐదు వేలు.") }; } },
-    { key: "phone", ask: p("Their WhatsApp number? Or say No to choose the contact yourself.", "వారి వాట్సాప్ నంబర్? లేదంటే “లేదు” అని చెప్పి కాంటాక్ట్ మీరే ఎంచుకోండి."), optional: true,
+    { key: "phone", ask: p("Their phone number? Or say No to choose the contact yourself.", "వారి ఫోన్ నంబర్? లేదంటే “లేదు” అని చెప్పి కాంటాక్ట్ మీరే ఎంచుకోండి."), optional: true,
       take: (said, d) => { if (saidNo(said)) return { draft: { ...d, phone: "" } }; const n = phoneIn(said); return n ? { draft: { ...d, phone: n } } : { again: p("Please say the 10-digit number.", "10 అంకెల నంబర్ చెప్పండి.") }; } },
   ],
   review: (d, l) => [
     (l === "te" ? "ఎవరికి: " : "To: ") + text(d, "name"),
     (l === "te" ? "బాకీ: " : "Due: ") + rupees(Number(d.amount ?? 0)),
-    (l === "te" ? "నంబర్: " : "Number: ") + (text(d, "phone") || (l === "te" ? "వాట్సాప్‌లో ఎంచుకుంటారు" : "you pick in WhatsApp")),
+    (l === "te" ? "నంబర్: " : "Number: ") + (text(d, "phone") || (l === "te" ? "SMSలో ఎంచుకుంటారు" : "you pick in SMS")),
   ],
-  doIt: p("Open WhatsApp", "వాట్సాప్ తెరవండి"),
+  doIt: p("Open SMS", "SMS తెరవండి"),
 };
 
 const register: Journey = {
@@ -273,7 +273,7 @@ const register: Journey = {
 const prescription: Journey = {
   id: "prescription", roles: ["clinic", "hospital"],
   title: p("Prescription by voice", "వాయిస్‌తో ప్రిస్క్రిప్షన్"),
-  benefit: p("Dictate; the patient gets a clear typed copy on WhatsApp.", "చెప్పండి; పేషెంట్‌కు స్పష్టమైన కాపీ వాట్సాప్‌లో."),
+  benefit: p("Dictate; print or share a clear typed copy.", "చెప్పండి; స్పష్టమైన టైప్ కాపీ ప్రింట్ లేదా షేర్ చేయండి."),
   steps: [
     { key: "shop", ask: p("Which clinic or hospital?", "ఏ క్లినిక్ లేదా ఆసుపత్రి?"), choices: "shops", skip: (d) => typeof d.shop === "object" && d.shop !== null,
       take: (_s, d, picked) => (picked ? { draft: { ...d, shop: picked } } : { again: p("Please tap or say the name.", "పేరు చెప్పండి లేదా నొక్కండి.") }) },
@@ -298,7 +298,7 @@ const prescription: Journey = {
       take: (said, d) => { if (saidNo(said)) return { draft: { ...d, days: null } }; const n = amountIn(said); return n && n <= 365 ? { draft: { ...d, days: Math.round(n) } } : { again: p("Please say the number of days.", "రోజుల సంఖ్య చెప్పండి.") }; } },
   ],
   review: (d, l) => prescriptionLines(d, l),
-  doIt: p("Share on WhatsApp", "వాట్సాప్‌లో పంపండి"),
+  doIt: p("Print / share", "ప్రింట్ / షేర్"),
   tick: p("I checked every medicine and dose.", "ప్రతి మందు, మోతాదు నేను సరిచూశాను."),
 };
 
@@ -315,7 +315,7 @@ export function prescriptionLines(d: Draft, l: "en" | "te"): string[] {
   ];
 }
 
-/** The polite reminder text sent from the person's own WhatsApp. */
+/** The polite reminder text sent by SMS from the person's own phone. */
 export function reminderMessage(name: string, amount: number, l: "en" | "te"): string {
   return l === "te"
     ? `నమస్తే ${name} గారు, మీ బాకీ ${rupees(amount)} ఉంది. వీలైనప్పుడు చెల్లించండి. ధన్యవాదాలు.`

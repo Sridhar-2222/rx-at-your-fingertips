@@ -10,6 +10,7 @@ import { SiteShell } from "@/components/site-shell";
 import { Loading, LoadFailed } from "@/components/net-status";
 import { PhonePapers } from "@/components/phone-papers";
 import { BusinessOrders } from "@/components/biz-orders";
+import { businessOrders } from "@/lib/biz-orders";
 import { KhataSpace } from "@/components/khata-space";
 import { VaultButton } from "@/components/vault-button";
 import { AddToHome, useAppManifest } from "@/components/app-install";
@@ -67,6 +68,9 @@ function BusinessHome({ biz, onAdd }: { biz: Business; onAdd: () => void }) {
   const { t } = useLang();
   const [view, setView] = useState<View>("home");
   const manager = biz.role === "owner" || biz.role === "admin";
+  // Orders waiting for this business (new, or accepted and not yet ready): shown on the tile and as one line on top.
+  const orders = useQuery({ queryKey: ["biz-orders", biz.id], queryFn: () => businessOrders(biz.id) });
+  const waiting = (orders.data ?? []).filter((o) => o.status === "requested" || o.status === "accepted").length;
   const tiles: { v: View | null; icon: typeof Users; label: { en: string; te: string } }[] = [
     { v: "customers", icon: Users, label: u.customers },
     { v: "orders", icon: ShoppingBag, label: u.orders },
@@ -88,13 +92,18 @@ function BusinessHome({ biz, onAdd }: { biz: Business; onAdd: () => void }) {
       </header>
       {view === "home" ? (
         <>
+          {waiting > 0 && (
+            <button type="button" onClick={() => setView("orders")} className="min-h-14 w-full rounded-2xl bg-primary p-3 text-left text-lg font-bold text-primary-foreground">
+              🔔 {t({ en: `${waiting} order${waiting > 1 ? "s" : ""} waiting — tap to answer`, te: `${waiting} ఆర్డర్లు వేచి ఉన్నాయి — జవాబు ఇవ్వడానికి నొక్కండి` })}
+            </button>
+          )}
           <ul className="grid grid-cols-2 gap-3">
             {tiles.map((x) => (
               <li key={x.label.en}>
                 <button type="button" disabled={!x.v} onClick={() => x.v && setView(x.v)}
                   className="flex min-h-28 w-full flex-col items-start justify-center gap-2 rounded-2xl border-2 border-primary/20 bg-card p-4 text-left disabled:opacity-55">
                   <x.icon aria-hidden className="h-7 w-7 text-primary" />
-                  <span className="font-bold">{t(x.label)}</span>
+                  <span className="font-bold">{t(x.label)}{x.v === "orders" && waiting > 0 ? ` (${waiting})` : ""}</span>
                   {!x.v && <span className="rounded-full bg-secondary px-2 py-0.5 text-xs font-semibold">{t(u.soon)}</span>}
                 </button>
               </li>
@@ -222,6 +231,12 @@ function ProfileForm({ biz, onDone }: { biz?: Business; onDone: (id: string) => 
       <label className="block font-semibold">{t(u.name)}
         <input value={name} onChange={(e) => setName(e.target.value)} required minLength={2} maxLength={120} className={input} />
       </label>
+      {!biz && (
+        <label className="block font-semibold">{t(u.phone)}<input value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" maxLength={16} className={input} /></label>
+      )}
+      <details open={!!biz} className="space-y-4">
+      <summary className="min-h-11 cursor-pointer font-semibold">{t({ en: "More (logo, type of business, area)", te: "మరిన్ని (లోగో, వ్యాపార రకం, ప్రాంతం)" })}</summary>
+      <div className="space-y-4 pt-2">
       <div className="space-y-2">
         <p className="font-semibold">{t(u.logo)}</p>
         <div className="flex items-center gap-3">
@@ -249,9 +264,11 @@ function ProfileForm({ biz, onDone }: { biz?: Business; onDone: (id: string) => 
         </div>
       </div>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <label className="block font-semibold">{t(u.phone)}<input value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" maxLength={16} className={input} /></label>
+        {biz && <label className="block font-semibold">{t(u.phone)}<input value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" maxLength={16} className={input} /></label>}
         <label className="block font-semibold">{t(u.area)}<input value={area} onChange={(e) => setArea(e.target.value)} maxLength={80} className={input} /></label>
       </div>
+      </div>
+      </details>
       <button disabled={save.isPending || name.trim().length < 2} className="min-h-12 w-full rounded-xl bg-primary text-lg font-bold text-primary-foreground disabled:opacity-50">{t(biz ? u.save : u.create)}</button>
       {msg && <p role="status" className="font-semibold">{t(msg)}</p>}
     </form>
