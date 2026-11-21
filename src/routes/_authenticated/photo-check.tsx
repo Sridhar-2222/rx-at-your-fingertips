@@ -22,7 +22,11 @@ import {
   type AiMark, type AiStatus, type Reader, type RowFields,
 } from "@/lib/photo-check";
 
-export const Route = createFileRoute("/_authenticated/photo-check")({ component: PhotoCheckPage });
+export const Route = createFileRoute("/_authenticated/photo-check")({
+  validateSearch: (search: Record<string, unknown>): { shop?: string } =>
+    typeof search.shop === "string" ? { shop: search.shop } : {},
+  component: PhotoCheckPage,
+});
 
 type Details = CaptureDetails & { ai?: AiMark; readings?: Readings };
 type Row = { id: string; photos: CapturePhoto[]; details: Details; status: AiStatus; saving: boolean; error: string };
@@ -33,7 +37,9 @@ function PhotoCheckPage() {
   const { session, ready } = useSession();
   const [picked, setPicked] = useState<string | null>(null);
   const list = (shops.data ?? []).filter((s) => s.businesses?.kind === "chemist");
-  const biz = picked ?? list[0]?.business_id;
+  const { shop } = Route.useSearch();
+  const selected = picked ?? shop;
+  const biz = list.find((member) => member.business_id === selected)?.business_id ?? list[0]?.business_id;
   const user = session?.user.id;
   return (
     <SiteShell>
@@ -180,7 +186,7 @@ function Table({ biz, user }: { biz: string; user: string }) {
       <div className="space-y-3">
         {note && <p role="status" className="rounded-lg border-2 border-primary bg-primary/5 p-3 font-semibold">{t(note)}</p>}
         <p className="rounded-lg border p-4">{t(u.empty)}</p>
-        <Button asChild className="min-h-12 w-full"><Link to="/photo-batch">{t(u.toBatch)}</Link></Button>
+        <Button asChild className="min-h-12 w-full"><Link to="/photo-batch" search={{ shop: biz }}>{t(u.toBatch)}</Link></Button>
         <CompareResults biz={biz} refresh={note} />
       </div>
     );
