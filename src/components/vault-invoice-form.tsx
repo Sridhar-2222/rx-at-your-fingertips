@@ -2,7 +2,7 @@
 // (Vault → Purchase bill). A purchase bill can be filled from a photo read by free Google Gemma (owner decision 9 Nov
 // 2026); the photo stays in the business's private Vault folder and a photo-read bill is posted only after the person
 // ticks "I checked these details against the paper bill" (the database enforces it: post_invoice p_confirm).
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Camera, ImagePlus, Share2 } from "lucide-react";
 import { useLang } from "@/lib/i18n";
@@ -31,6 +31,11 @@ import { billUseful, phoneAppPrompt, readAppReply, type BillRead } from "@/lib/v
 import { postGemma } from "@/lib/gemma-content";
 import { compressImage, DOCUMENT } from "@/lib/image-compress";
 import type { MyShop } from "@/hooks/use-my-shops";
+import { SayList } from "@/components/say-list";
+import { supabase } from "@/integrations/supabase/client";
+import { matchLines } from "@/lib/stock-say";
+import { nextNumber, rateFromMrp } from "@/lib/invoice-say";
+import type { SpokenLine } from "@/lib/spoken-list";
 
 const RATES = [0, 5, 12, 18, 28];
 const input = "min-h-12 w-full min-w-0 rounded-lg border-2 border-input bg-background px-3";
@@ -193,11 +198,40 @@ export function InvoiceForm({ shop, book, kind = "sale" }: { shop: MyShop; book:
   }
   const setItem = (i: number, patch: Partial<ItemText>) =>
     setItems(items.map((x, j) => (j === i ? { ...x, ...patch } : x)));
+  // Sale bills: taxes and total follow the items by themselves (no "Fill tax" tap). They can still be typed over.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { if (!purchase) fillTax(); }, [purchase, items, gstin, book.gstin]);
 
   const recent = useQuery({
     queryKey: ["vault-invoices", book.bookId, kind],
     queryFn: () => recentInvoices(book.bookId, kind),
   });
+  // Sale bills: the next bill number is filled in from the last one.
+  useEffect(() => {
+    if (!purchase && !number && recent.data) setNumber(nextNumber(recent.data[0]?.number));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [purchase, recent.data]);
+  // Say the items: "Dolo 650 2, Pan 40 1" → item rows; the rate comes from the stock MRP (before tax), to check.
+  const stock = useQuery({
+    queryKey: ["invoice-stock", shop.business_id],
+    enabled: !purchase,
+    queryFn: async () => {
+      const { data, error } = await supabase.from("shop_stock_entries").select("id, product_name, batch, quantity, mrp").eq("business_id", shop.business_id).limit(1000);
+      if (error) throw error;
+      return (data ?? []).map((r) => ({ ...r, quantity: Number(r.quantity), mrp: r.mrp == null ? null : Number(r.mrp) }));
+    },
+  });
+  function sayItems(lines: SpokenLine[]): boolean {
+    const rows = stock.data ?? [];
+    const made = matchLines(lines, rows, "sale").map(({ line, row }): ItemText => {
+      const gst = blankItem().gst;
+      const mrp = row ? rows.find((r) => r.id === row.id)?.mrp : null;
+      return { description: row?.product_name ?? line.name, qty: String(line.qty), rate: rateFromMrp(mrp, gst), gst };
+    });
+    const kept = items.filter((x) => x.description.trim());
+    setItems([...kept, ...made]);
+    return true;
+  }
   const save = useMutation({
     mutationFn: async () => {
       const ocr = !!fileId;
@@ -293,6 +327,9 @@ export function InvoiceForm({ shop, book, kind = "sale" }: { shop: MyShop; book:
               </div>
             )}
           </section>
+        )}
+        {!purchase && (
+          <SayList title={{ en: "🎤 Say the items", te: "🎤 వస్తువులు చెప్పండి" }} action={{ en: "Add to bill", te: "బిల్లులో చేర్చండి" }} onAction={sayItems} />
         )}
         <label className="block font-semibold">
           {t(purchase ? billUi.supplier : vaultUi.customer)}
@@ -395,6 +432,7 @@ export function InvoiceForm({ shop, book, kind = "sale" }: { shop: MyShop; book:
         >
           {t(vaultUi.addItem)}
         </button>
+{purchase && (
         <button
           type="button"
           onClick={fillTax}
@@ -402,6 +440,7 @@ export function InvoiceForm({ shop, book, kind = "sale" }: { shop: MyShop; book:
         >
           {t(vaultUi.fillTax)}
         </button>
+        )}
         <div className="grid grid-cols-3 gap-2">
           {(["cgst", "sgst", "igst"] as const).map((k) => (
             <label key={k} className="block min-w-0 font-semibold">
