@@ -23,7 +23,7 @@ import { arrangeSelection, batchUi as u, canAddPhoto, inParallel, markFor, pickR
 
 export const Route = createFileRoute("/_authenticated/photo-batch")({
   validateSearch: (search: Record<string, unknown>): { shop?: string } =>
-    typeof search.shop === "string" ? { shop: search.shop } : {},
+    typeof search["shop"] === "string" ? { shop: search["shop"] } : {},
   component: PhotoBatchPage,
 });
 
