@@ -12,9 +12,10 @@ import { Loading, LoadFailed } from "@/components/net-status";
 import { speakNow } from "@/components/medicine-today";
 import { turnOnReminders } from "@/components/phone-reminders";
 import { useLang } from "@/lib/i18n";
-import { afterMark, SLOTS, type Med, type Slot } from "@/lib/medicine-times";
+import { afterMark, FOOD_NAME, SLOT_NAME, SLOTS, type Med, type Slot } from "@/lib/medicine-times";
 import { timeLabel } from "@/lib/push-plan";
 import { blank, EARLIER, QUICK_TIMES, qrUi as u, savedSay, summary, toRow, WEEKDAY, type Draft, type Saved } from "@/lib/quick-reminder";
+import { batchRow, matchSaved, nice, parseBatch, type Parsed } from "@/lib/reminder-batch";
 import { indiaToday } from "@/lib/voice-answers";
 import { deskUi, saidNo, saidYes } from "@/lib/voice-journeys";
 
@@ -39,7 +40,7 @@ export function useReminderMeds() {
 const ONLINE_KEY = "rxf-voice-online";
 const readOnline = () => { try { return localStorage.getItem(ONLINE_KEY); } catch { return null; } };
 type Rec = { lang: string; continuous: boolean; interimResults: boolean; onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null; onerror: (() => void) | null; onend: (() => void) | null; start(): void; abort(): void };
-function useListen(l: "en" | "te", onHeard: (s: string) => void) {
+function useListen(l: "en" | "te", onHeard: (s: string) => void, long = false) {
   const [listening, setListening] = useState(false);
   const [askOnline, setAskOnline] = useState(false);
   const [noMic, setNoMic] = useState(false);
@@ -52,13 +53,18 @@ function useListen(l: "en" | "te", onHeard: (s: string) => void) {
     if (!C) { setNoMic(true); return; }
     rec.current?.abort();
     const r = new C(); rec.current = r;
-    r.lang = l === "te" ? "te-IN" : "en-IN"; r.continuous = false; r.interimResults = false;
-    r.onresult = (e) => { setListening(false); onHeard(e.results[0]?.[0]?.transcript?.trim() ?? ""); };
+    r.lang = l === "te" ? "te-IN" : "en-IN"; r.continuous = long; r.interimResults = false;
+    r.onresult = (e) => {
+      if (!long) setListening(false);
+      const all = Array.from(e.results as ArrayLike<ArrayLike<{ transcript: string }>>).map((x) => x[0]?.transcript ?? "").join(", ");
+      onHeard((long ? all : e.results[0]?.[0]?.transcript ?? "").trim());
+    };
     r.onerror = () => setListening(false); r.onend = () => setListening(false);
     try { r.start(); setListening(true); } catch { setListening(false); }
   }
+  function stop() { rec.current?.abort(); setListening(false); }
   function allow(v: "yes" | "no") { try { localStorage.setItem(ONLINE_KEY, v); } catch { /* private mode */ } setAskOnline(false); if (v === "yes") listen(); }
-  return { listen, listening, askOnline, allow, noMic };
+  return { listen, stop, listening, askOnline, allow, noMic };
 }
 function OnlineAsk({ v }: { v: ReturnType<typeof useListen> }) {
   const { t } = useLang();
@@ -267,6 +273,67 @@ export function AskTaken({ medicineId, slot, onDone }: { medicineId: string; slo
       <OnlineAsk v={v} />
       {said && <p className="text-sm text-muted-foreground">“{said}”</p>}
       {mark.isError && <p role="alert" className="text-destructive">{t(u.failed)}</p>}
+    </section>
+  );
+}
+
+/** All medicines in one go: say or type "Dolo morning, Telma afternoon, Acitrom 9 pm" → check the list → Save all. */
+export function SayAllReminders({ onSaved }: { onSaved?: () => void }) {
+  const { t, lang } = useLang();
+  const l = lang === "te" ? "te" : "en";
+  const qc = useQueryClient();
+  const saved = useReminderMeds();
+  const [text, setText] = useState("");
+  const [list, setList] = useState<Parsed[] | null>(null);
+  const [flash, setFlash] = useState<string | null>(null);
+  const v = useListen(l, (said) => { if (said) { setText(said); setList(parseBatch(said)); setFlash(null); } }, true);
+  const line = (p: Parsed) => [p.time ? timeLabel(p.time, l) : p.slots.map((x) => t(SLOT_NAME[x])).join(", ") || t(u.noTime), p.food ? t(FOOD_NAME[p.food]) : ""].filter(Boolean).join(" · ");
+  const save = useMutation({
+    mutationFn: async (items: Parsed[]) => {
+      for (const p of items) {
+        const row = batchRow(p), old = matchSaved(p, saved.data ?? []);
+        const { name, ...rest } = row;
+        const { error } = old
+          ? await db().from("patient_medicines").update(rest).eq("id", old.id)
+          : await db().from("patient_medicines").insert({ ...rest, name });
+        if (error) throw error;
+      }
+      await turnOnReminders(l).catch(() => "off");
+      return items.length;
+    },
+    onSuccess: (n) => {
+      const msg = l === "te" ? `${n} మందులకు రిమైండర్లు పెట్టాను ✅` : `Reminders set for ${n} medicines ✅`;
+      setFlash(msg); speakNow(msg, l); setList(null); setText("");
+      void qc.invalidateQueries({ queryKey: ["reminder-meds"] }); void qc.invalidateQueries({ queryKey: ["med-times"] });
+      onSaved?.();
+    },
+    onError: () => setFlash(t(u.failed)),
+  });
+  return (
+    <section className="space-y-3 rounded-2xl border-2 border-primary bg-card p-3">
+      <h2 className="text-2xl font-bold text-primary">{t(u.sayAll)}</h2>
+      <button type="button" onClick={v.listening ? v.stop : v.listen} className={`${big} w-full border-2 border-primary ${v.listening ? "bg-primary text-primary-foreground" : "text-primary"}`}>
+        {v.listening ? t(u.stopListening) : t(u.speakAll)}
+      </button>
+      <OnlineAsk v={v} />
+      <textarea value={text} onChange={(e) => { setText(e.target.value); setFlash(null); }} rows={2} placeholder={t(u.allExample)} aria-label={t(u.sayAll)} maxLength={1000} className="w-full rounded-xl border-2 border-input bg-background p-3 text-lg" />
+      {!list && text.trim() && <button type="button" onClick={() => setList(parseBatch(text))} className={`${big} w-full border-2`}>{t(u.check)}</button>}
+      {list && (
+        list.length ? (
+          <>
+            <ul className="space-y-2">
+              {list.map((p, i) => (
+                <li key={i} className="flex items-center gap-2 rounded-xl border-2 p-2">
+                  <div className="min-w-0 flex-1"><p className="text-lg font-bold break-words">💊 {nice(p.name)}</p><p className="text-sm">{line(p)}</p></div>
+                  <button type="button" aria-label={t(u.cancel)} onClick={() => setList(list.filter((_, j) => j !== i))} className="min-h-11 min-w-11 rounded-lg border-2 font-bold">✕</button>
+                </li>
+              ))}
+            </ul>
+            <button type="button" disabled={save.isPending} onClick={() => save.mutate(list)} className={`${big} w-full bg-primary text-primary-foreground disabled:opacity-50`}>{t(u.saveAll)} ({list.length})</button>
+          </>
+        ) : <p className="font-semibold">{t(u.notUnderstood)}</p>
+      )}
+      {flash && <p role="status" className="text-lg font-bold text-primary">{flash}</p>}
     </section>
   );
 }
