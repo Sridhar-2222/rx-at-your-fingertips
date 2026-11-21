@@ -1,4 +1,3 @@
-import { batchUi } from "@/lib/photo-batch";
 import { HomeAction } from "@/components/home-action";
 import { benefitUi } from "@/lib/benefit-navigation";
 import { HospitalDeskButton } from "@/components/hospital-desk-button";
@@ -52,6 +51,15 @@ export function ForwardApp({ v, compact = false }: { v: Vertical; compact?: bool
   );
 }
 
+const chemistJobs = [
+  { to: "/photo-batch", label: { en: "Product photos", te: "మందుల ఫోటోలు" } },
+  { to: "/purchase-invoice", label: { en: "Upload purchase bill", te: "కొనుగోలు బిల్లు అప్‌లోడ్" } },
+  { to: "/sales-bill", label: { en: "Record sale", te: "అమ్మకం నమోదు" } },
+  { to: "/shortages", label: { en: "Order missing stock", te: "కొరత మందులు ఆర్డర్" } },
+  { to: "/stock-records", label: { en: "Find stock", te: "స్టాక్ వెతకండి" } },
+  { to: "/rx-reading", label: { en: "Read prescription", te: "ప్రిస్క్రిప్షన్ చదవండి" } },
+] as const;
+
 /** One vertical's own app: its name, its buttons only, sign-in, and forward. Signed-in people stay in the chosen app. */
 export function VerticalApp({ v }: { v: Vertical }) {
   const { t } = useLang();
@@ -59,6 +67,17 @@ export function VerticalApp({ v }: { v: Vertical }) {
   // This URL is the selected app home, including when the person is already signed in.
   // Choosing a role never changes account type or grants access to its business records.
   useEffect(() => { saveVertical(v); }, [v]);
+  if (v === "chemist") return (
+    <SiteShell>
+      <nav aria-label={t(verticalName.chemist)} className="mx-auto grid max-w-2xl grid-cols-2 gap-3 px-4 py-6">
+        {chemistJobs.map(({ to, label }) => (
+          <Link key={to} to={to} className="flex min-h-20 items-center justify-center rounded-xl border-2 border-primary px-3 text-center font-bold text-primary focus-visible:ring-2 focus-visible:ring-ring">
+            {t(label)}
+          </Link>
+        ))}
+      </nav>
+    </SiteShell>
+  );
   const kind = verticalKind[v] ?? "patient";
   return (
     <SiteShell>
@@ -67,7 +86,6 @@ export function VerticalApp({ v }: { v: Vertical }) {
           <h1 className="text-3xl font-bold text-primary">{t(verticalName[v])}</h1>
         </div>
         <HomeAction title={benefitUi.ask} icon="voice"><SayIt kind={kind} /></HomeAction>
-        {v === "chemist" && session && <Link to="/photo-batch" className="flex min-h-14 items-center justify-center rounded-2xl border-2 border-primary px-4 text-lg font-bold text-primary">{t(batchUi.title)}</Link>}
         <ReachGrid kind={kind} />
         <VaultButton />
         {(v === "hospital" || v === "doctor") && <HospitalDeskButton />}
