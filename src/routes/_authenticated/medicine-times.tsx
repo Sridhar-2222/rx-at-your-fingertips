@@ -6,7 +6,7 @@ import { useState } from "react";
 import { SiteShell } from "@/components/site-shell";
 import { PhoneReminders } from "@/components/phone-reminders";
 import { MedicineToday } from "@/components/medicine-today";
-import { AskTaken, MyReminders, QuickReminder } from "@/components/quick-reminder";
+import { AskTaken, MyReminders, QuickReminder, SayAllReminders } from "@/components/quick-reminder";
 import { useLang } from "@/lib/i18n";
 import { mtUi as u } from "@/lib/medicine-times";
 
@@ -28,6 +28,7 @@ function MedicineTimesPage() {
     <SiteShell>
       <main className="mx-auto max-w-2xl space-y-5 px-4 py-6">
         {ask && askSlot && <AskTaken medicineId={ask} slot={askSlot} onDone={() => void navigate({ to: "/medicine-times", search: {}, replace: true })} />}
+        <SayAllReminders onSaved={() => setSaved((n) => n + 1)} />
         <QuickReminder onSaved={() => setSaved((n) => n + 1)} />
         <MyReminders />
         <section className="space-y-2">
