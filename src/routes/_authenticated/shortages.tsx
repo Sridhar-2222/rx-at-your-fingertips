@@ -7,10 +7,13 @@ import { BackHome, NotMember } from "@/components/task-nav";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/lib/i18n";
 import { speakConfirm } from "@/lib/voice-confirm";
+import { speakNow } from "@/components/medicine-today";
 import { mUi } from "@/lib/modules";
 import { classifyStockFreshness, formatStockTimestamp, visibleReportedQuantity, type StockFreshness } from "@/lib/stock-freshness";
 import { ShopPicker, useMyShops } from "@/hooks/use-my-shops";
 import { ShortageBulkAdd } from "@/components/shortage-bulk-add";
+import { SayList } from "@/components/say-list";
+import type { SpokenLine } from "@/lib/spoken-list";
 
 export const Route = createFileRoute("/_authenticated/shortages")({
   head: () => ({
@@ -65,6 +68,7 @@ function Shortages({ biz }: { biz: string }) {
   const [name, setName] = useState(""); const [qty, setQty] = useState("1"); const [note, setNote] = useState("");
   const [err, setErr] = useState<string | null>(null); const [msg, setMsg] = useState<string | null>(null);
   const [dist, setDist] = useState("");
+  const [added, setAdded] = useState<string | null>(null);
   const [requestId, setRequestId] = useState(() => crypto.randomUUID());
   const items = useQuery({
     queryKey: ["shortages", biz],
@@ -121,10 +125,27 @@ function Shortages({ biz }: { biz: string }) {
     },
     onError: () => { setErr(t(mUi.saveFailed)); speakConfirm("order_failed", {}, lang); },
   });
+  const addMany = useMutation({
+    mutationFn: async (lines: SpokenLine[]) => {
+      const { data: u } = await supabase.auth.getUser();
+      if (!u.user) throw new Error("signed_out");
+      const { error } = await supabase.from("shortage_items").insert(lines.map((l) => ({ business_id: biz, product_name: l.name, qty: l.qty, note: null, created_by: u.user!.id })));
+      if (error) throw error;
+      return lines.length;
+    },
+    onSuccess: (n) => {
+      const text = lang === "te" ? `${n} మందులు షార్టేజ్ లిస్ట్‌లో చేర్చాను ✅` : `Added ${n} to the shortage list ✅`;
+      setAdded(text); speakNow(text, lang === "te" ? "te" : "en"); qc.invalidateQueries({ queryKey: ["shortages", biz] });
+    },
+    onError: () => setErr(t(mUi.saveFailed)),
+  });
   const submit = (e: FormEvent) => { e.preventDefault(); add.mutate(); };
   const label = (s: string) => t(s === "open" ? mUi.open : s === "ordered" ? mUi.ordered : mUi.done);
   return (
     <section className="space-y-4">
+      <SayList title={{ en: "🎤 Say the shortage list", te: "🎤 షార్టేజ్ లిస్ట్ చెప్పండి" }} action={{ en: "✅ Add all", te: "✅ అన్నీ చేర్చు" }}
+        busy={addMany.isPending} onAction={async (lines) => { setErr(null); setAdded(null); try { await addMany.mutateAsync(lines); return true; } catch { return false; } }} />
+      {added && <p role="status" className="text-lg font-bold text-primary">{added}</p>}
       <form onSubmit={submit} className="space-y-3 rounded-2xl border-2 bg-card p-4">
         <label className="block font-semibold">{t(mUi.medicine)}<input value={name} onChange={(e) => setName(e.target.value)} maxLength={200} required className={input} /></label>
         <div className="grid grid-cols-2 gap-2">

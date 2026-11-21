@@ -3,7 +3,7 @@
 //  - QuickReminder: name (optional, type or speak) → tap a time → Save. Save also switches reminders on.
 //  - MyReminders: every saved medicine; one tap on a time sets its reminder; Change / Stop.
 //  - AskTaken: opened from a reminder (?ask=<medicine>&slot=<slot>): asks aloud, Yes / Not yet, or answer by voice.
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { Mic } from "lucide-react";
@@ -17,7 +17,8 @@ import { timeLabel } from "@/lib/push-plan";
 import { blank, EARLIER, QUICK_TIMES, qrUi as u, savedSay, summary, toRow, WEEKDAY, type Draft, type Saved } from "@/lib/quick-reminder";
 import { batchRow, matchSaved, nice, parseBatch, type Parsed } from "@/lib/reminder-batch";
 import { indiaToday } from "@/lib/voice-answers";
-import { deskUi, saidNo, saidYes } from "@/lib/voice-journeys";
+import { saidNo, saidYes } from "@/lib/voice-journeys";
+import { OnlineAsk, useListen } from "@/components/speech-input";
 
 const db = () => supabase as unknown as SupabaseClient;
 const COLS = "id, name, dose, times, food, prescriber, start_on, end_on, take_at, remind_at, repeat, weekday, remind_note";
@@ -34,51 +35,6 @@ export function useReminderMeds() {
       return ((data ?? []) as RMed[]).map((m) => ({ ...m, times: m.times ?? [] }));
     },
   });
-}
-
-// ---------- speech (same one-time online-speech choice as the other voice screens) ----------
-const ONLINE_KEY = "rxf-voice-online";
-const readOnline = () => { try { return localStorage.getItem(ONLINE_KEY); } catch { return null; } };
-type Rec = { lang: string; continuous: boolean; interimResults: boolean; onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null; onerror: (() => void) | null; onend: (() => void) | null; start(): void; abort(): void };
-function useListen(l: "en" | "te", onHeard: (s: string) => void, long = false) {
-  const [listening, setListening] = useState(false);
-  const [askOnline, setAskOnline] = useState(false);
-  const [noMic, setNoMic] = useState(false);
-  const rec = useRef<Rec | null>(null);
-  useEffect(() => () => rec.current?.abort(), []);
-  function listen() {
-    if (readOnline() !== "yes") { setAskOnline(true); return; }
-    const w = window as Window & { SpeechRecognition?: new () => Rec; webkitSpeechRecognition?: new () => Rec };
-    const C = w.SpeechRecognition ?? w.webkitSpeechRecognition;
-    if (!C) { setNoMic(true); return; }
-    rec.current?.abort();
-    const r = new C(); rec.current = r;
-    r.lang = l === "te" ? "te-IN" : "en-IN"; r.continuous = long; r.interimResults = false;
-    r.onresult = (e) => {
-      if (!long) setListening(false);
-      const all = Array.from(e.results as ArrayLike<ArrayLike<{ transcript: string }>>).map((x) => x[0]?.transcript ?? "").join(", ");
-      onHeard((long ? all : e.results[0]?.[0]?.transcript ?? "").trim());
-    };
-    r.onerror = () => setListening(false); r.onend = () => setListening(false);
-    try { r.start(); setListening(true); } catch { setListening(false); }
-  }
-  function stop() { rec.current?.abort(); setListening(false); }
-  function allow(v: "yes" | "no") { try { localStorage.setItem(ONLINE_KEY, v); } catch { /* private mode */ } setAskOnline(false); if (v === "yes") listen(); }
-  return { listen, stop, listening, askOnline, allow, noMic };
-}
-function OnlineAsk({ v }: { v: ReturnType<typeof useListen> }) {
-  const { t } = useLang();
-  if (v.noMic) return <p className="text-sm">{t(deskUi.noMic)}</p>;
-  if (!v.askOnline) return null;
-  return (
-    <div className="space-y-2 rounded-xl border-2 p-2">
-      <p className="text-sm font-semibold">{t(deskUi.onlineAsk)}</p>
-      <div className="grid grid-cols-2 gap-2">
-        <button type="button" onClick={() => v.allow("yes")} className="min-h-12 rounded-lg bg-primary font-bold text-primary-foreground">{t(deskUi.onlineYes)}</button>
-        <button type="button" onClick={() => v.allow("no")} className="min-h-12 rounded-lg border-2 font-bold">{t(deskUi.onlineNo)}</button>
-      </div>
-    </div>
-  );
 }
 
 /** Time chips + "Other time". */
