@@ -38,7 +38,7 @@ export function SiteShell({ children, brand }: { children: ReactNode; brand?: Sh
   const { t, toggle, lang } = useLang();
   const app = useVertical();
   const { pathname } = useLocation();
-  const captureOnly = pathname === "/photo-batch";
+  const focusedPage = pathname === "/photo-batch" || pathname === "/chemist";
   return (
     <div lang={lang} className="flex min-h-screen flex-col bg-background text-foreground">
       <header className="sticky top-0 z-20 border-b border-border bg-background/90 text-foreground backdrop-blur">
@@ -60,9 +60,9 @@ export function SiteShell({ children, brand }: { children: ReactNode; brand?: Sh
           </div>
         </div>
       </header>
-      {!captureOnly && <><PageAudio /><InstallBar /><ReadingPill /></>}
-      {captureOnly ? <div className="flex-1">{children}</div> : <main className="flex-1">{children}</main>}
-      {!captureOnly && <>
+      {!focusedPage && <><PageAudio /><InstallBar /><ReadingPill /></>}
+      {pathname === "/photo-batch" ? <div className="flex-1">{children}</div> : <main className="flex-1">{children}</main>}
+      {!focusedPage && <>
       {/* Owner plan 8 Nov 2026: working pages show buttons only. Pending lists, observation notes and the
           share panel are owner tools, so only the platform owner sees them. */}
       <OwnerOnly>
