@@ -152,7 +152,6 @@ function Shortages({ biz }: { biz: string }) {
       </ul>
 
       <div className="space-y-2 rounded-2xl border-2 border-accent p-4">
-        <p className="text-sm text-muted-foreground">{t(mUi.manualOrderHint)}</p>
         {links.data?.length === 0 ? (
           <p>{t(mUi.noLinks)} <Link to="/orders" className="font-semibold text-primary underline">→</Link></p>
         ) : (
@@ -195,7 +194,6 @@ function Lookup({ biz }: { biz: string }) {
   return (
     <section className="space-y-2">
       <h2 className="text-xl font-bold text-primary">{t(mUi.lookup)}</h2>
-      <p className="text-sm text-muted-foreground">{t(mUi.lookupHint)}</p>
       <input type="search" value={q} onChange={(e) => setQ(e.target.value)} aria-label={t(mUi.lookup)} className={input} />
       {res.error && <LoadFailed message={mUi.loadFailed} onRetry={() => res.refetch()} />}
       {res.data?.length === 0 && q.trim().length >= 2 && <p>{t(mUi.stockNoMatches)}</p>}
