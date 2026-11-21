@@ -168,3 +168,5 @@ Helpers merge to `main` on green Checks. Only the owner publishes (Lovable Publi
 - 21 Nov 2026 · Claude · Owner: "enable live location" for Karimnagar Auto (separate app, karimnagar-auto repo, reads this DB). Migration 20261121100000_transport_trip_live_location adds `transport_trip_requests.located_at` and security-definer `ttr_move(id, lat, lng)` (own open unexpired trip only, India bounds, rounded 4 dp, max one move per 10 s; columns stay not directly writable). Test 99w; dry run on live 8/8 PASS (rolled back). Applied to live 21 Nov 2026 14:07 IST on owner OK ("Apply and merge and publish"); verified anon cannot execute, authenticated can.
 
 - 21 Nov 2026, Codex (released): simplified signed-in Product Gallery to photo, upload and results actions, with pending photo retakes below and a separate results summary. Google AI remains an explicit upload choice. Verify CI and signed-in phone flow before publishing.
+
+- 21 Nov 2026, Codex (released): `/chemist` now has six bilingual links directly to existing job screens, with general shell panels hidden. Branch `codex/chemist-six-jobs`. Check CI and obtain publication approval before live verification.
