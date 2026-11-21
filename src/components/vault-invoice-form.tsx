@@ -78,7 +78,8 @@ export const billUi = {
 };
 
 type ItemText = { description: string; qty: string; rate: string; gst: number };
-const blankItem = (): ItemText => ({ description: "", qty: "1", rate: "", gst: 12 });
+// Owner, 22 Nov 2026: new lines start at 5% (most medicines since the Sept 2025 GST change); change per line.
+const blankItem = (): ItemText => ({ description: "", qty: "1", rate: "", gst: 5 });
 
 export function InvoiceForm({ shop, book, kind = "sale" }: { shop: MyShop; book: VaultBook; kind?: InvoiceKind }) {
   const { t } = useLang();
