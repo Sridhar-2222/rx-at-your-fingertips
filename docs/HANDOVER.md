@@ -165,3 +165,5 @@ Helpers merge to `main` on green Checks. Only the owner publishes (Lovable Publi
 - Baton released. Next: owner review of PR #246; to finish independently of Lovable hosting, configure a replacement host and the matching Android app origin, then build/sign the Play release with the existing upload key.
 
 - 21 Nov 2026, Codex (released): Product Gallery reuses the existing phone batch queue and shop review. Added chemist home links, pending counts, direct upload consent, and same-shop navigation between gallery and review. Branch `codex/product-gallery`. Next: CI and live phone acceptance with a test chemist account after owner publication approval.
+
+- 21 Nov 2026, Codex (released): simplified signed-in Product Gallery to photo, upload and results actions, with pending photo retakes below and a separate results summary. Google AI remains an explicit upload choice. Verify CI and signed-in phone flow before publishing.
