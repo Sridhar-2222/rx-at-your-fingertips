@@ -76,7 +76,11 @@ export function VaultSaved({ shelf }: { shelf: string }) {
   return (
     <section className="space-y-3">
       <h2 className="text-xl font-bold">{t(u.saved)} {rows.length ? `(${rows.length})` : ""}</h2>
-      <form onSubmit={(e) => { e.preventDefault(); if (text.trim()) add.mutate(); }} className="space-y-2 rounded-xl bg-secondary p-3">
+      <details className="rounded-xl bg-secondary">
+        <summary className="min-h-12 cursor-pointer px-4 py-3 font-bold">
+          {t({ en: "Add to Vault", te: "వాల్ట్‌లో దాచండి" })}
+        </summary>
+        <form onSubmit={(e) => { e.preventDefault(); if (text.trim()) add.mutate(); }} className="space-y-2 rounded-xl bg-secondary p-3">
         <textarea value={text} onChange={(e) => setText(e.target.value)} rows={2} maxLength={2000} placeholder={t(u.pasteLink)} aria-label={t(u.pasteLink)} className="w-full rounded-lg border-2 border-input bg-background p-2" />
         <div className="flex gap-2">
           <select value={newCat} onChange={(e) => setNewCat(e.target.value)} aria-label={t(u.category)} className="min-h-12 min-w-0 flex-1 rounded-lg border-2 border-input bg-background px-2">
@@ -85,9 +89,10 @@ export function VaultSaved({ shelf }: { shelf: string }) {
           <button disabled={!text.trim() || add.isPending} className="min-h-12 shrink-0 rounded-lg bg-primary px-4 font-bold text-primary-foreground disabled:opacity-50">{t(u.add)}</button>
         </div>
         {add.error && <p role="alert" className="text-sm font-semibold text-destructive">{t((add.error as Error).message === "saved_limit" ? u.limit : u.failed)}</p>}
-        <UploadChoices onFiles={(f) => void keepFiles(f)} multiple video />
+        <UploadChoices onFiles={(f) => void keepFiles(f)} multiple />
         {fileMsg && <p role="alert" className="text-sm font-semibold text-destructive">{fileMsg}</p>}
-      </form>
+        </form>
+      </details>
       <div className="space-y-2">
         <button type="button" onClick={() => setWaOpen(!waOpen)} aria-expanded={waOpen}
           className="flex min-h-12 w-full items-center gap-2 rounded-xl border-2 border-[#25D366] px-4 font-bold">
@@ -160,7 +165,6 @@ export function VaultSaved({ shelf }: { shelf: string }) {
           {t({ en: `Show more (${shown.length - limit} more)`, te: `మరిన్ని చూపండి (ఇంకా ${shown.length - limit})` })}
         </button>
       )}
-      <p className="text-xs text-muted-foreground">{t(u.howTo)}</p>
     </section>
   );
 }
