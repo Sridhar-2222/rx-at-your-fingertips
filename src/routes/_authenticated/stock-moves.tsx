@@ -10,6 +10,9 @@ import { useLang } from "@/lib/i18n";
 import { mUi } from "@/lib/modules";
 import { ShopPicker, useMyShops } from "@/hooks/use-my-shops";
 import { InvoiceReader } from "@/components/invoice-reader";
+import { SayList } from "@/components/say-list";
+import { matchLines } from "@/lib/stock-say";
+import type { SpokenLine } from "@/lib/spoken-list";
 import { c2, calcTotal, moveErrText, nonMoving, validateMove, type CalcLine, type MoveErr, type MoveForm, type MoveKind } from "@/lib/core2";
 
 export const Route = createFileRoute("/_authenticated/stock-moves")({
@@ -50,7 +53,7 @@ function MovesPage() {
             <Moves key={biz} biz={biz} />
           </>
         )}
-        <Calculator />
+        <details className="rounded-2xl border-2 p-3"><summary className="min-h-11 cursor-pointer font-bold">🧮 {t(c2.calc)}</summary><Calculator /></details>
       </div>
     </SiteShell>
   );
@@ -89,8 +92,13 @@ function Moves({ biz }: { biz: string }) {
   // A new shop can start from an invoice: the reader creates the stock rows.
   if (!entries.data?.length) return <><p role="status" className="rounded-xl bg-muted p-4">{t(c2.noItems)}</p><InvoiceReader biz={biz} entries={[]} /></>;
   const kinds: MoveKind[] = ["sale", "purchase", "adjust"];
+  const rows = entries.data.map((e) => ({ ...e, quantity: Number(e.quantity) }));
   return (
     <>
+      <SayMoves biz={biz} rows={rows} onSaved={() => { qc.invalidateQueries({ queryKey: ["moves", biz] }); qc.invalidateQueries({ queryKey: ["moves-entries", biz] }); }} />
+      <details className="rounded-2xl border-2 p-3">
+      <summary className="min-h-11 cursor-pointer text-lg font-bold">{t(sm.more)}</summary>
+      <div className="space-y-5 pt-3">
       <InvoiceReader biz={biz} entries={entries.data.map((e) => ({ ...e, quantity: Number(e.quantity) }))} />
       <form onSubmit={submit} noValidate className="space-y-2 rounded-2xl border-2 bg-card p-4">
         <div role="group" className="grid grid-cols-3 gap-2">
@@ -138,7 +146,55 @@ function Moves({ biz }: { biz: string }) {
           </ul>
         )}
       </section>
+      </div>
+      </details>
     </>
+  );
+}
+
+const p = (en: string, te: string) => ({ en, te });
+const sm = {
+  sold: p("🛒 Sold", "🛒 అమ్మాను"), bought: p("📦 Bought", "📦 కొన్నాను"),
+  saySold: p("Say what you sold", "ఏమి అమ్మారో చెప్పండి"), sayBought: p("Say what came in", "ఏమి వచ్చిందో చెప్పండి"),
+  saveAll: p("Save all", "అన్నీ సేవ్ చేయండి"), notFound: p("Not in your stock", "మీ స్టాక్‌లో లేదు"),
+  notEnough: p("Not enough stock", "స్టాక్ సరిపోదు"), failed: p("Could not save", "సేవ్ కాలేదు"),
+  more: p("More (one by one, history, calculator)", "మరిన్ని (ఒక్కొక్కటి, చరిత్ర, కాలిక్యులేటర్)"),
+};
+
+/** One sentence → many stock moves. Unknown names are shown, never guessed into a wrong row. */
+function SayMoves({ biz, rows, onSaved }: { biz: string; rows: { id: string; product_name: string; batch: string | null; quantity: number }[]; onSaved: () => void }) {
+  const { t } = useLang();
+  const [kind, setKind] = useState<"sale" | "purchase">("sale");
+  const [busy, setBusy] = useState(false);
+  const [report, setReport] = useState<{ ok: string[]; bad: string[] } | null>(null);
+  async function saveAll(lines: SpokenLine[]): Promise<boolean> {
+    setBusy(true); setReport(null);
+    const ok: string[] = [], bad: string[] = [];
+    for (const m of matchLines(lines, rows, kind)) {
+      if (!m.row) { bad.push(`${m.line.name} — ${t(sm.notFound)}`); continue; }
+      const { data, error } = await supabase.rpc("record_stock_movement", { p_entry: m.row.id, p_kind: kind, p_qty: m.line.qty, p_rate: null as unknown as number, p_invoice: "", p_party: "", p_on: today() });
+      if (error) bad.push(`${m.row.product_name} — ${t(error.message.includes("not_enough") ? sm.notEnough : sm.failed)}`);
+      else ok.push(`${m.row.product_name}${m.row.batch ? ` · ${m.row.batch}` : ""} ${kind === "sale" ? "−" : "+"}${m.line.qty} → ${Number(data)}`);
+    }
+    setBusy(false); setReport({ ok, bad }); if (ok.length) onSaved();
+    return bad.length === 0;
+  }
+  return (
+    <div className="space-y-2">
+      <div role="group" className="grid grid-cols-2 gap-2">
+        {(["sale", "purchase"] as const).map((k) => (
+          <button key={k} type="button" aria-pressed={kind === k} onClick={() => { setKind(k); setReport(null); }}
+            className={`min-h-14 rounded-xl border-2 border-primary text-lg font-bold ${kind === k ? "bg-primary text-primary-foreground" : "text-primary"}`}>{t(k === "sale" ? sm.sold : sm.bought)}</button>
+        ))}
+      </div>
+      <SayList key={kind} title={kind === "sale" ? sm.saySold : sm.sayBought} action={sm.saveAll} busy={busy} onAction={saveAll} />
+      {report && (
+        <ul aria-live="polite" className="space-y-1 rounded-xl bg-muted p-3">
+          {report.ok.map((x) => <li key={x} className="font-semibold">✅ {x}</li>)}
+          {report.bad.map((x) => <li key={x} className="font-semibold text-destructive">❌ {x}</li>)}
+        </ul>
+      )}
+    </div>
   );
 }
 

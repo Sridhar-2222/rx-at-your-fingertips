@@ -9,6 +9,8 @@ import { BackHome, NotMember } from "@/components/task-nav";
 import { supabase } from "@/integrations/supabase/client";
 import { lrUi, parseLabel } from "@/lib/label-reading";
 import { useLang } from "@/lib/i18n";
+import { OnlineAsk, useListen } from "@/components/speech-input";
+import { norm } from "@/lib/stock-say";
 import {
   bandText, checkPhoto, checkResult, emptyForm, expiryBand, fieldErrText, photoErrText, photoPath, resultText, ss2, ssUi,
   UPLOAD_MAX_BYTES, validateStock, weekStart, type FieldErr, type PhotoErr, type StockForm,
@@ -99,12 +101,27 @@ function StockWorkspace({ businessId, initialSearch }: { businessId: string; ini
             className={`min-h-12 rounded-lg font-bold ${tab === id ? "bg-primary text-primary-foreground" : "text-primary"}`}>{t(label)}</button>
         ))}
       </div>
+      {entries.data && tab !== "expiry" && <ExpirySoon entries={entries.data} onOpen={() => setTab("expiry")} />}
       {entries.isLoading && <Loading />}
       {entries.error && <LoadFailed message={ssUi.loadFailed} onRetry={() => entries.refetch()} />}
       {tab === "stock" && <StockTab businessId={businessId} entries={entries.data ?? []} loaded={!!entries.data} initialSearch={initialSearch} />}
       {tab === "expiry" && <ExpiryTab entries={entries.data ?? []} loaded={!!entries.data} />}
       {tab === "check" && <CheckTab businessId={businessId} entries={entries.data ?? []} loaded={!!entries.data} />}
     </>
+  );
+}
+
+/** One line on top: how many are expired or expire within 30 days; one tap opens the list. */
+function ExpirySoon({ entries, onOpen }: { entries: Entry[]; onOpen: () => void }) {
+  const { t } = useLang();
+  const d = today();
+  const n = (b: string) => entries.filter((e) => e.quantity > 0 && e.expiry_date && expiryBand(e.expiry_date, d) === b).length;
+  const gone = n("expired"), soon = n("d30");
+  if (!gone && !soon) return null;
+  return (
+    <button type="button" onClick={onOpen} className="min-h-12 w-full rounded-xl bg-destructive/10 p-3 text-left font-bold text-destructive">
+      ⚠️ {t({ en: `${gone} expired · ${soon} expire in 30 days — tap to see`, te: `${gone} గడువు దాటాయి · ${soon} 30 రోజుల్లో — చూడడానికి నొక్కండి` })}
+    </button>
   );
 }
 
@@ -124,6 +141,8 @@ function StockTab({ businessId, entries, loaded, initialSearch }: { businessId: 
   const [, setFormKey] = useState(0);
   const [search, setSearch] = useState(initialSearch);
   const [onlyReview, setOnlyReview] = useState(false);
+  const { lang } = useLang();
+  const v = useListen(lang === "te" ? "te" : "en", (said) => { if (said) setSearch(norm(said)); });
   const q = search.trim().toLowerCase();
   const shown = entries.filter((e) => (!onlyReview || e.review_status === "needs_review") && (!q || [e.product_name, e.batch, e.bin, e.pack].some((v) => v?.toLowerCase().includes(q))));
   const d = today();
@@ -131,7 +150,12 @@ function StockTab({ businessId, entries, loaded, initialSearch }: { businessId: 
     <>
       {editing && <EntryForm key={editing.id} businessId={businessId} entry={editing} onDone={() => { setEditing(null); setFormKey((k) => k + 1); }} />}
       <section className="space-y-3">
-        <input type="search" aria-label={t(ssUi.search)} placeholder={t(ssUi.search)} value={search} onChange={(e) => setSearch(e.target.value)} className="min-h-12 w-full rounded-lg border-2 border-input bg-background px-3" />
+        <div className="flex gap-2">
+          <input type="search" aria-label={t(ssUi.search)} placeholder={t(ssUi.search)} value={search} onChange={(e) => setSearch(e.target.value)} className="min-h-12 min-w-0 flex-1 rounded-lg border-2 border-input bg-background px-3" />
+          <button type="button" aria-label={t({ en: "Say the medicine name", te: "మందు పేరు చెప్పండి" })} onClick={v.listening ? v.stop : v.listen}
+            className={`min-h-12 min-w-12 rounded-lg border-2 border-primary text-xl ${v.listening ? "bg-primary text-primary-foreground" : ""}`}>🎤</button>
+        </div>
+        <OnlineAsk v={v} />
         <label className="flex min-h-11 items-center gap-2 font-semibold">
           <input type="checkbox" className="h-5 w-5" checked={onlyReview} onChange={(e) => setOnlyReview(e.target.checked)} /> {t(ss2.onlyReview)}
         </label>
