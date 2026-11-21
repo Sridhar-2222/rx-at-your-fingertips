@@ -170,3 +170,5 @@ Helpers merge to `main` on green Checks. Only the owner publishes (Lovable Publi
 - 21 Nov 2026, Codex (released): simplified signed-in Product Gallery to photo, upload and results actions, with pending photo retakes below and a separate results summary. Google AI remains an explicit upload choice. Verify CI and signed-in phone flow before publishing.
 
 - 21 Nov 2026, Codex (released): `/chemist` now has six bilingual links directly to existing job screens, with general shell panels hidden. Branch `codex/chemist-six-jobs`. Check CI and obtain publication approval before live verification.
+
+- 21 Nov 2026, Codex (released): replaced generic signed-out previews behind five Chemist job buttons with direct, job-specific sign-in and a return to the selected route. Hid shared shell panels on all six jobs and removed picker/shortage tips. Verify CI and phone acceptance before publishing.

@@ -31,12 +31,14 @@ export function UploadChoices({
   multiple = false,
   disabled = false,
   video = false,
+  showHint = true,
 }: {
   onFiles: (files: File[]) => void;
   multiple?: boolean;
   disabled?: boolean;
   /** Adds a "Video" camera button and lets the gallery pick videos too. */
   video?: boolean;
+  showHint?: boolean;
 }) {
   const { t } = useLang();
   const take = (list: FileList | null, input: HTMLInputElement) => {
@@ -99,7 +101,7 @@ export function UploadChoices({
           />
         </label>
       </div>
-      <p className="text-xs text-muted-foreground">{t(video ? uploadChoicesUi.hintVideo : uploadChoicesUi.hint)}</p>
+      {showHint && <p className="text-xs text-muted-foreground">{t(video ? uploadChoicesUi.hintVideo : uploadChoicesUi.hint)}</p>}
     </div>
   );
 }
