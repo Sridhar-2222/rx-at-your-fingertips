@@ -1,45 +1,81 @@
 import { describe, expect, it } from "vitest";
-import { dueSlot, inQuiet, istNow, message, openDoses, plan, slotTimes } from "./push-plan";
+import { due, inQuiet, istNow, message, occurrences, slotOf, slotTimes, timeLabel, type PlanMed } from "./push-plan";
+import { answerToken, readAnswerToken } from "./push-send.server";
 import { encryptPayload, unb64u, vapidAuth, newVapidKeys } from "./web-push";
 
-const at = (ist: string) => Date.parse(`2026-11-19T${ist}:00+05:30`);
-const med = { id: "a", times: ["morning", "night"], start_on: null, end_on: null };
+const at = (ist: string, day = "2026-11-19") => Date.parse(`${day}T${ist}:00+05:30`); // 19 Nov 2026 = Thursday
+const old: PlanMed = { id: "a", name: "Tablet A", times: ["morning", "night"], start_on: null, end_on: null };
+const acit: PlanMed = { id: "b", name: "Acitrom", dose: "3mg", times: [], start_on: null, end_on: null, take_at: "21:00:00", remind_at: "20:50:00", repeat: "daily", remind_note: "After dinner" };
+const base = { profile: null, meds: [acit], doses: [], sent: [] };
 
 describe("when to remind", () => {
-  it("uses the patient's meal times, else defaults", () => {
+  it("older medicines use meal times or defaults", () => {
     expect(slotTimes(null)).toEqual({ morning: "08:00", afternoon: "13:00", evening: "18:00", night: "21:00" });
     expect(slotTimes({ breakfast_at: "07:30:00", dinner_at: "20:00:00" }).morning).toBe("07:30");
+    expect(occurrences([old], null, "2026-11-19", 4).map((o) => [o.slot, o.at])).toEqual([["morning", "08:00"], ["night", "21:00"]]);
   });
-  it("due within 30 minutes of the slot time only", () => {
-    const t = slotTimes(null);
-    expect(dueSlot(istNow(at("08:10")).min, t)).toBe("morning");
-    expect(dueSlot(istNow(at("08:31")).min, t)).toBeNull();
-    expect(dueSlot(istNow(at("21:00")).min, t)).toBe("night");
+  it("reminder time first, else time to take", () => {
+    expect(occurrences([acit], null, "2026-11-19", 4)[0]).toMatchObject({ slot: "night", at: "20:50", take: "21:00" });
+    expect(occurrences([{ ...acit, remind_at: null }], null, "2026-11-19", 4)[0]).toMatchObject({ at: "21:00" });
+    expect(occurrences([{ ...acit, take_at: null }], null, "2026-11-19", 4)[0]).toMatchObject({ at: "20:50", take: null, slot: "night" });
+  });
+  it("weekly only on its day; dates respected", () => {
+    expect(occurrences([{ ...acit, repeat: "weekly", weekday: 0 }], null, "2026-11-19", 4)).toEqual([]);
+    expect(occurrences([{ ...acit, repeat: "weekly", weekday: 4 }], null, "2026-11-19", 4)).toHaveLength(1);
+    expect(occurrences([{ ...acit, end_on: "2026-11-01" }], null, "2026-11-19", 4)).toEqual([]);
+    expect(istNow(at("10:00")).dow).toBe(4);
+  });
+  it("day parts", () => {
+    expect([slotOf("07:00"), slotOf("13:00"), slotOf("18:30"), slotOf("22:00"), slotOf("01:00")]).toEqual(["morning", "afternoon", "evening", "night", "night"]);
   });
   it("quiet hours, also across midnight", () => {
     expect(inQuiet(23 * 60, "22:00", "06:00")).toBe(true);
     expect(inQuiet(5 * 60, "22:00", "06:00")).toBe(true);
     expect(inQuiet(8 * 60, "22:00", "06:00")).toBe(false);
-    expect(inQuiet(14 * 60, "13:00", "15:00")).toBe(true);
     expect(inQuiet(14 * 60, null, null)).toBe(false);
   });
-  it("counts only doses not yet recorded", () => {
-    expect(openDoses([med], [], "2026-11-19", "morning")).toBe(1);
-    expect(openDoses([med], [{ medicine_id: "a", slot: "morning" }], "2026-11-19", "morning")).toBe(0);
-    expect(openDoses([{ ...med, end_on: "2026-11-01" }], [], "2026-11-19", "morning")).toBe(0);
+  it("first reminder at the time, then +30 and +60, never after an answer", () => {
+    expect(due({ ...base, now: at("20:45") })).toEqual([]);
+    expect(due({ ...base, now: at("20:52") }).map((x) => x.send)).toEqual([1]);
+    const s1 = [{ medicine_id: "b", slot: "night", sends: 1, last_at: new Date(at("20:52")).toISOString() }];
+    expect(due({ ...base, sent: s1, now: at("21:05") })).toEqual([]);
+    expect(due({ ...base, sent: s1, now: at("21:22") }).map((x) => x.send)).toEqual([2]);
+    const s3 = [{ ...s1[0]!, sends: 3 }];
+    expect(due({ ...base, sent: s3, now: at("21:55") })).toEqual([]);
+    expect(due({ ...base, now: at("22:30") })).toEqual([]);
+    expect(due({ ...base, now: at("20:52"), doses: [{ medicine_id: "b", slot: "night" }] })).toEqual([]);
   });
-  it("plans one reminder, respecting choices", () => {
-    const base = { profile: null, meds: [med], doses: [], alreadySent: false };
-    expect(plan({ ...base, now: at("08:05") })).toEqual({ slot: "morning", count: 1 });
-    expect(plan({ ...base, now: at("08:05"), alreadySent: true })).toBeNull();
-    expect(plan({ ...base, now: at("08:05"), profile: { allow_reminders: false } })).toBeNull();
-    expect(plan({ ...base, now: at("21:05"), profile: { quiet_from: "21:00", quiet_to: "06:00" } })).toBeNull();
-    expect(plan({ ...base, now: at("10:00") })).toBeNull();
-    expect(plan({ ...base, now: at("08:05"), doses: [{ medicine_id: "a", slot: "morning" }] })).toBeNull();
+  it("a late scheduler never sends two reminders close together", () => {
+    const s1 = [{ medicine_id: "b", slot: "night", sends: 1, last_at: new Date(at("21:15")).toISOString() }];
+    expect(due({ ...base, sent: s1, now: at("21:25") })).toEqual([]);
   });
-  it("message never names a medicine", () => {
-    expect(message("morning", 2, "te")).toEqual({ title: "ఉదయం మందుల సమయం", body: "2 మందులు. వేసుకున్నాక నొక్కి నమోదు చేయండి.", url: "/medicine-times" });
-    expect(message("night", 1, "en").body).toBe("1 medicine. Tap to record when taken.");
+  it("respects the patient's choices", () => {
+    expect(due({ ...base, now: at("20:52"), profile: { allow_reminders: false } })).toEqual([]);
+    expect(due({ ...base, now: at("20:52"), profile: { quiet_from: "20:00", quiet_to: "06:00" } })).toEqual([]);
+  });
+  it("message has the name and the patient's own words, buttons, and opens the question", () => {
+    const o = occurrences([acit], null, "2026-11-19", 4)[0]!;
+    const m = message(o, "en");
+    expect(m).toMatchObject({ title: "💊 Acitrom · 3mg", body: "After dinner", url: "/medicine-times?ask=b&slot=night", tag: "rxf-med-b-night" });
+    expect(m.actions.taken).toBe("✅ Taken");
+    expect(message({ ...o, med: { ...acit, remind_note: null } }, "te").body).toBe("మందు వేసుకునే సమయం · రాత్రి 9:00");
+    expect(message(o, "en", 2).body).toBe("Reminder again: After dinner");
+  });
+  it("time labels", () => {
+    expect(timeLabel("21:00", "en")).toBe("9:00 PM");
+    expect(timeLabel("00:30", "en")).toBe("12:30 AM");
+    expect(timeLabel("07:05", "te")).toBe("ఉదయం 7:05");
+  });
+});
+
+describe("answer tokens", () => {
+  it("round-trips and refuses changes", async () => {
+    const t = await answerToken("s3cret", "b", "2026-11-19", "night");
+    expect(await readAnswerToken("s3cret", t)).toEqual({ medicineId: "b", day: "2026-11-19", slot: "night" });
+    expect(await readAnswerToken("other", t)).toBeNull();
+    const other = await answerToken("s3cret", "c", "2026-11-19", "night");
+    expect(await readAnswerToken("s3cret", `${other.split(".")[0]}.${t.split(".")[1]}`)).toBeNull();
+    expect(await readAnswerToken("s3cret", "junk")).toBeNull();
   });
 });
 

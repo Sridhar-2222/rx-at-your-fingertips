@@ -4,7 +4,7 @@
 //    fails do they see the offline page.
 //  - Built files under /assets/ have content hashes in their names, so they are cached once and reused.
 //  - Nothing else is touched: no Supabase/API calls, no private data, no other sites are ever cached.
-const VERSION = "rxf-v7";
+const VERSION = "rxf-v8";
 const SHELL = `${VERSION}-shell`;
 const ASSETS = `${VERSION}-assets`;
 const OFFLINE = "/offline"; // Cloudflare serves public/offline.html at /offline (/offline.html redirects there)
@@ -160,22 +160,40 @@ self.addEventListener("fetch", (event) => {
   }
 });
 
-// Medicine reminders (step 7c). The server sends only a title, a short text and an in-app path; no medicine names.
+// Medicine reminders (step 7c; owner 21 Nov 2026: medicine name + own words on the lock screen, and the reminder
+// stays until the patient answers). The server sends title, text, an in-app path, a tag, button names and a signed
+// answer token for one dose. "Taken" records that dose through /api/push-ack; "Later" just closes it (the next
+// reminder comes 30 minutes later, at most 3). Tapping the reminder opens the app, which asks aloud.
+const str = (v, max) => (typeof v === "string" ? v.slice(0, max) : "");
 self.addEventListener("push", (event) => {
   let d = {};
   try { d = event.data ? event.data.json() : {}; } catch { d = {}; }
-  const title = typeof d.title === "string" ? d.title.slice(0, 80) : "Rx Fingertip";
+  const title = str(d.title, 80) || "Rx Fingertip";
   const url = typeof d.url === "string" && d.url.startsWith("/") ? d.url : "/my-day";
+  const answer = str(d.answer, 300);
+  const a = d.actions && typeof d.actions === "object" ? d.actions : {};
   event.waitUntil(self.registration.showNotification(title, {
-    body: typeof d.body === "string" ? d.body.slice(0, 200) : "",
-    icon: "/icons/icon-192.png", badge: "/icons/icon-192.png", tag: "rxf-medicine", renotify: true, data: { url },
+    body: str(d.body, 200), icon: "/icons/icon-192.png", badge: "/icons/icon-192.png",
+    tag: str(d.tag, 120) || "rxf-medicine", renotify: true, requireInteraction: true, vibrate: [300, 150, 300],
+    data: { url, answer },
+    actions: answer ? [{ action: "taken", title: str(a.taken, 40) || "✅ Taken" }, { action: "later", title: str(a.later, 40) || "⏰ Later" }] : [],
   }));
 });
-self.addEventListener("notificationclick", (event) => {
-  event.notification.close();
-  const url = event.notification.data && typeof event.notification.data.url === "string" ? event.notification.data.url : "/my-day";
-  event.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
+function openApp(url) {
+  return self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
     for (const c of list) if ("focus" in c) { c.navigate(url); return c.focus(); }
     return self.clients.openWindow(url);
-  }));
+  });
+}
+self.addEventListener("notificationclick", (event) => {
+  const n = event.notification, data = n.data || {};
+  const url = typeof data.url === "string" ? data.url : "/my-day";
+  n.close();
+  if ((event.action === "taken" || event.action === "later") && data.answer) {
+    event.waitUntil(fetch("/api/push-ack", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ answer: data.answer, action: event.action }) })
+      .then((r) => { if (!r.ok && event.action === "taken") return openApp(url); })
+      .catch(() => (event.action === "taken" ? openApp(url) : undefined)));
+    return;
+  }
+  event.waitUntil(openApp(url));
 });
