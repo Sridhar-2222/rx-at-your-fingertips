@@ -65,7 +65,7 @@ test("order text: quantities in common shapes, max 20 items, nothing invented", 
 
 test("unlinked number: account actions only get link instructions; photos are not stored", async () => {
   const { ops, state } = fakeOps({ linked: false });
-  expect(await say(ops, "ORDER Dolo 650")).toContain("/whatsapp-link");
+  expect(await say(ops, "ORDER Dolo 650")).toContain("/my-shops");
   expect(await say(ops, "", { media: { id: "M1", mime: "image/jpeg", filename: null } })).toContain("/whatsapp-link");
   expect(state.pending).toBeNull();
   expect(state.saved).toEqual([]);
@@ -78,41 +78,28 @@ test("linking: right code links and shows the menu; wrong code refused", async (
   expect(state.linked).toBe(false);
   const r = await say(ops, "LINK 123456");
   expect(r).toContain("Linked ✅");
-  expect(r).toContain("ORDER");
+  expect(r).not.toContain("ORDER");
+  expect(r).toContain("app only");
   expect(state.linked).toBe(true);
 });
 
-test("order with one shop: confirm first, YES sends once with a stable request id", async () => {
-  const { ops, state } = fakeOps();
-  const ask = await say(ops, "ORDER Dolo 650 x2, Pan 40");
-  expect(ask).toContain("Send to TEST Medicals?");
-  expect(ask).toContain("1. Dolo 650 × 2");
-  expect(state.orders).toEqual([]);
-  expect(await say(ops, "YES")).toContain("Sent to TEST Medicals ✅");
-  expect(state.orders).toEqual([{ biz: "b1", request: "req-1", items: [{ name: "Dolo 650", qty: 2 }, { name: "Pan 40", qty: 1 }] }]);
-  expect(await say(ops, "YES")).toContain("Nothing waiting");
-  expect(state.orders.length).toBe(1);
-});
-
-test("order with several shops: pick a shop, then confirm; NO cancels", async () => {
+test("v8: medicine orders are never taken, confirmed or sent on WhatsApp (Commerce Policy)", async () => {
   const { ops, state } = fakeOps({ shops: [{ business_id: "b1", shop_name: "TEST A", phone: null }, { business_id: "b2", shop_name: "TEST B", phone: null }] });
-  expect(await say(ops, "ORDER Crocin")).toBe("Which shop?\n1 – TEST A\n2 – TEST B");
-  expect(await say(ops, "5")).toContain("from 1 to 2");
-  expect(await say(ops, "2")).toContain("Send to TEST B?");
-  expect(await say(ops, "NO")).toBe("Cancelled.");
+  const r = await say(ops, "ORDER Dolo 650 x2, Pan 40");
+  expect(r).toContain("can't be taken on WhatsApp");
+  expect(r).toContain("/my-shops");
+  expect(r).not.toContain("Dolo");
+  expect(await say(ops, "YES")).toContain("Nothing waiting");
   expect(state.orders).toEqual([]);
+  expect(state.pending).toBeNull();
 });
 
-test("order with no joined shop points to joining in the app", async () => {
-  const { ops } = fakeOps({ shops: [] });
-  expect(await say(ops, "ORDER Crocin")).toContain("/my-shops");
-});
-
-test("shop errors from the engine become plain messages", async () => {
-  const { ops } = fakeOps();
-  ops.submitPreorder = async () => { throw new Error("too_many_open"); };
-  await say(ops, "ORDER Crocin");
-  expect(await say(ops, "YES")).toContain("5 open requests");
+test("v8: an order left waiting from v7 is cleared and pointed to the app, never sent", async () => {
+  const { ops, state } = fakeOps();
+  state.pending = { action: "order", business_id: "b1", shop_name: "TEST", items: [{ name: "Crocin", qty: 1 }], request: "r" };
+  expect(await say(ops, "YES")).toContain("/my-shops");
+  expect(state.orders).toEqual([]);
+  expect(state.pending).toBeNull();
 });
 
 test("photo/PDF: asks what it is, saves only after a choice, never to AI", async () => {
@@ -158,7 +145,7 @@ test("bot passes media through and lets account actions answer; STOP still wins"
 
 test("ops logic matches the smooth-responder v7 copy", async () => {
   const a = await Bun.file(new URL("./wa-ops.ts", import.meta.url)).text();
-  const b = await Bun.file(new URL("../../whatsapp/smooth-responder-v7/ops.ts", import.meta.url)).text();
+  const b = await Bun.file(new URL("../../whatsapp/smooth-responder-v8/ops.ts", import.meta.url)).text();
   expect(a).toBe(b.replace('from "./bot.ts";', 'from "./wa-bot";'));
 });
 
@@ -228,7 +215,7 @@ test("orders and the vault photo choice still work next to forward-to-save", asy
   await say(ops, "", { media: { id: "M1", mime: "image/jpeg", filename: null } });
   expect(await say(ops, "1")).toContain("Saved to your vault");
   expect(state.saved).toEqual([{ media: "M1", kind: "prescription" }]);
-  expect(await say(ops, "ORDER Dolo 650 x2")).toContain("Send to TEST Medicals?");
+  expect(await say(ops, "ORDER Dolo 650 x2")).toContain("/my-shops");
 });
 test("WhatsApp's forwarded mark and long messages arrive whole", () => {
   const long = "x ".repeat(1500) + "https://youtu.be/end";

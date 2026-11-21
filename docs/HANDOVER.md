@@ -12,6 +12,8 @@ To take the baton: check the holder above has written "released" in the log belo
 entry), then put your name here in the same commit as your first change.
 
 ## Rules for every helper
+00. HARD RULE (owner, 21 Nov 2026): WhatsApp must never carry medicine orders, order updates, bills, receipts,
+   payments or medicine lists (WhatsApp Commerce Policy). Use the app and our own phone notifications instead.
 0. Owner's motto (21 Nov 2026): every feature must work in 1–2 taps or one spoken sentence. The app does the
    splitting and filling; the person only checks and taps once. Extras go under "More". First things first.
 1. Read this file, `docs/DIFFICULTIES.md` and `AGENTS.md` before doing anything.
@@ -100,6 +102,7 @@ Helpers merge to `main` on green Checks. Only the owner publishes (Lovable Publi
 - Sai Stock is a separate live app on a different Supabase (zpbpacxsmztxtgnvigto) — do not touch.
 
 ## Log (newest first)
+- 21 Nov 2026 · Claude · Owner reminded: WhatsApp forbids medicine orders/transactions ("fix WhatsApp rule"). Branch claude/whatsapp-medicine-rule: bot v8 (ORDER → app link only, menu without ORDER; needs owner OK to DEPLOY the edge function), /patient-orders Ready/Not available → our own phone notification via /api/push-order-update (no medicine names) instead of WhatsApp, hard rule 00 here + AGENTS.md + whatsapp/AGENTS.md. Other wa.me handoffs listed in AGENTS.md for review. No DB change.
 - 21 Nov 2026 · Claude · Owner "Make everything automated, simplified, page by page". Field-count audit of all signed-in pages; plan sent to owner (patients → chemist daily → GST bills → Business/Customer apps → hospital). Batch 1 on claude/simplify-batch1: appointments in one sentence + calendar button, patient "say your medicines" → one-tap send, chemist "Ready" → WhatsApp to patient. No DB change. Waiting owner OK to merge + publish. Next batch: chemist stock-moves / stock-records / special drugs, then GST bills.
 - 21 Nov 2026 · Claude · Owner "Publish both": #287 + #288 merged, main checks green, published; reminder job = 200 (users 1). Not yet confirmed on a real phone (owner to tap 🔔 test on /medicine-times).
 - 21 Nov 2026 · Claude · Owner: same "one sentence" idea for chemists ("do whatever you think is better"). Branch claude/chemist-one-shot (on top of claude/reminders-one-shot, #287): SayList on /shortages (say the list → Add all) and /orders new order (say the order → review → Send); lib/spoken-list.ts; owner motto added as rule 0. No DB change. Waiting owner OK to merge + publish (#287 first). Next idea: sales by voice (touches stock, needs extra checks), patient order "Ready" in one tap.

@@ -98,6 +98,7 @@ import { Route as ApiGemmaExplainRouteImport } from './routes/api/gemma-explain'
 import { Route as ApiGemmaReadRouteImport } from './routes/api/gemma-read'
 import { Route as ApiOpenaiReadRouteImport } from './routes/api/openai-read'
 import { Route as ApiPushKeyRouteImport } from './routes/api/push-key'
+import { Route as ApiPushOrderUpdateRouteImport } from './routes/api/push-order-update'
 import { Route as ApiPushAckRouteImport } from './routes/api/push-ack'
 import { Route as ApiPushTestRouteImport } from './routes/api/push-test'
 import { Route as ApiPushSendRouteImport } from './routes/api/push-send'
@@ -601,6 +602,11 @@ const ApiPushKeyRoute = ApiPushKeyRouteImport.update({
   path: '/api/push-key',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPushOrderUpdateRoute = ApiPushOrderUpdateRouteImport.update({
+  id: '/api/push-order-update',
+  path: '/api/push-order-update',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPushAckRoute = ApiPushAckRouteImport.update({
   id: '/api/push-ack',
   path: '/api/push-ack',
@@ -862,6 +868,7 @@ export interface FileRoutesByFullPath {
   '/api/gemma-read': typeof ApiGemmaReadRoute
   '/api/openai-read': typeof ApiOpenaiReadRoute
   '/api/push-key': typeof ApiPushKeyRoute
+  '/api/push-order-update': typeof ApiPushOrderUpdateRoute
   '/api/push-ack': typeof ApiPushAckRoute
   '/api/push-test': typeof ApiPushTestRoute
   '/api/push-send': typeof ApiPushSendRoute
@@ -985,6 +992,7 @@ export interface FileRoutesByTo {
   '/api/gemma-read': typeof ApiGemmaReadRoute
   '/api/openai-read': typeof ApiOpenaiReadRoute
   '/api/push-key': typeof ApiPushKeyRoute
+  '/api/push-order-update': typeof ApiPushOrderUpdateRoute
   '/api/push-ack': typeof ApiPushAckRoute
   '/api/push-test': typeof ApiPushTestRoute
   '/api/push-send': typeof ApiPushSendRoute
@@ -1110,6 +1118,7 @@ export interface FileRoutesById {
   '/api/gemma-read': typeof ApiGemmaReadRoute
   '/api/openai-read': typeof ApiOpenaiReadRoute
   '/api/push-key': typeof ApiPushKeyRoute
+  '/api/push-order-update': typeof ApiPushOrderUpdateRoute
   '/api/push-ack': typeof ApiPushAckRoute
   '/api/push-test': typeof ApiPushTestRoute
   '/api/push-send': typeof ApiPushSendRoute
@@ -1235,6 +1244,7 @@ export interface FileRouteTypes {
     | '/api/gemma-read'
     | '/api/openai-read'
     | '/api/push-key'
+    | '/api/push-order-update'
     | '/api/push-ack'
     | '/api/push-test'
     | '/api/push-send'
@@ -1358,6 +1368,7 @@ export interface FileRouteTypes {
     | '/api/gemma-read'
     | '/api/openai-read'
     | '/api/push-key'
+    | '/api/push-order-update'
     | '/api/push-ack'
     | '/api/push-test'
     | '/api/push-send'
@@ -1482,6 +1493,7 @@ export interface FileRouteTypes {
     | '/api/gemma-read'
     | '/api/openai-read'
     | '/api/push-key'
+    | '/api/push-order-update'
     | '/api/push-ack'
     | '/api/push-test'
     | '/api/push-send'
@@ -1546,6 +1558,7 @@ export interface RootRouteChildren {
   ApiGemmaReadRoute: typeof ApiGemmaReadRoute
   ApiOpenaiReadRoute: typeof ApiOpenaiReadRoute
   ApiPushKeyRoute: typeof ApiPushKeyRoute
+  ApiPushOrderUpdateRoute: typeof ApiPushOrderUpdateRoute
   ApiPushAckRoute: typeof ApiPushAckRoute
   ApiPushTestRoute: typeof ApiPushTestRoute
   ApiPushSendRoute: typeof ApiPushSendRoute
@@ -2193,6 +2206,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPushKeyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/push-order-update': {
+      id: '/api/push-order-update'
+      path: '/api/push-order-update'
+      fullPath: '/api/push-order-update'
+      preLoaderRoute: typeof ApiPushOrderUpdateRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/push-ack': {
       id: '/api/push-ack'
       path: '/api/push-ack'
@@ -2613,6 +2633,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiGemmaReadRoute: ApiGemmaReadRoute,
   ApiOpenaiReadRoute: ApiOpenaiReadRoute,
   ApiPushKeyRoute: ApiPushKeyRoute,
+  ApiPushOrderUpdateRoute: ApiPushOrderUpdateRoute,
   ApiPushAckRoute: ApiPushAckRoute,
   ApiPushTestRoute: ApiPushTestRoute,
   ApiPushSendRoute: ApiPushSendRoute,

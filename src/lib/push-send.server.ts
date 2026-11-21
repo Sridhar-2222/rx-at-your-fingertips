@@ -165,3 +165,40 @@ export async function answerReminder(request: Request): Promise<Response> {
   );
   return error ? no(503, "save_failed") : Response.json({ ok: true }, { headers: { "cache-control": "no-store" } });
 }
+
+/** Shop marked a patient's request (owner, 21 Nov 2026: WhatsApp may not carry medicine orders, so the patient
+ * gets our own phone notification instead). Only a member of that shop, only for a request it has answered
+ * (ready / unavailable), and the text names no medicine. */
+export async function notifyPreorderPatient(callerId: string, preorderId: string): Promise<Response> {
+  const c = pushConfig();
+  if (c.missing.length) return no(503, "not_configured");
+  if (!/^[0-9a-f-]{36}$/i.test(preorderId)) return no(400, "bad_request");
+  const db = serviceDb(c);
+  const po = await db.from("patient_preorders").select("id, patient_id, business_id, status").eq("id", preorderId).maybeSingle();
+  if (po.error) return no(503, "load_failed");
+  if (!po.data) return no(404, "gone");
+  const mem = await db.from("business_members").select("user_id").eq("business_id", po.data.business_id).eq("user_id", callerId).maybeSingle();
+  if (mem.error) return no(503, "load_failed");
+  if (!mem.data) return no(403, "not_member");
+  if (po.data.status !== "ready" && po.data.status !== "unavailable") return no(409, "not_answered");
+  const [biz, subs] = await Promise.all([
+    db.from("businesses").select("legal_name").eq("id", po.data.business_id).maybeSingle(),
+    db.from("push_subscriptions").select("id, endpoint, p256dh, auth, lang").eq("user_id", po.data.patient_id).limit(5),
+  ]);
+  if (subs.error) return no(503, "load_failed");
+  if (!subs.data?.length) return Response.json({ ok: true, sent: 0, reason: "patient_has_no_reminders" }, { headers: { "cache-control": "no-store" } });
+  const shop = (biz.data?.legal_name ?? "").slice(0, 60);
+  const ready = po.data.status === "ready";
+  let ok = 0;
+  for (const s of subs.data) {
+    const te = s.lang !== "en";
+    const msg = {
+      title: `🏪 ${shop || (te ? "మీ షాప్" : "Your shop")}`,
+      body: ready ? (te ? "మీ ఆర్డర్ సిద్ధంగా ఉంది. చూడడానికి నొక్కండి." : "Your order is ready. Tap to see it.")
+        : (te ? "మీ ఆర్డర్‌పై షాప్ జవాబు ఇచ్చింది. చూడడానికి నొక్కండి." : "Your shop replied to your order. Tap to see it."),
+      url: "/my-shops", tag: `rxf-order-${po.data.id}`,
+    };
+    if ((await deliver(db, c, s as Sub & { id: string }, msg)) === "ok") ok++;
+  }
+  return Response.json({ ok: true, sent: ok }, { headers: { "cache-control": "no-store" } });
+}
