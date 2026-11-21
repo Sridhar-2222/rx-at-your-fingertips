@@ -9,6 +9,8 @@ import { SiteShell } from "@/components/site-shell";
 import { SayIt } from "@/components/say-it";
 import { ReachGrid } from "@/components/reach-grid";
 import { VideoPlayerBox } from "@/components/video-player-box";
+import { SpecialDrugReminder } from "@/components/special-drug-reminder";
+import { useMyShops } from "@/hooks/use-my-shops";
 import { useSession } from "@/hooks/use-session";
 import { authUi } from "@/lib/auth-content";
 import { useLang } from "@/lib/i18n";
@@ -58,7 +60,19 @@ const chemistJobs = [
   { to: "/shortages", label: { en: "Order missing stock", te: "కొరత మందులు ఆర్డర్" } },
   { to: "/stock-records", label: { en: "Find stock", te: "స్టాక్ వెతకండి" } },
   { to: "/rx-reading", label: { en: "Read prescription", te: "ప్రిస్క్రిప్షన్ చదవండి" } },
+  { to: "/special-drugs", label: { en: "Special category products", te: "ప్రత్యేక వర్గం మందులు" } },
 ] as const;
+
+function ChemistSpecialReminders({ userId }: { userId: string }) {
+  const shops = useMyShops();
+  return (
+    <div className="mx-auto max-w-2xl space-y-2 px-4">
+      {shops.data?.filter((shop) => shop.businesses?.kind === "chemist").map((shop) => (
+        <SpecialDrugReminder key={shop.business_id} businessId={shop.business_id} userId={userId} />
+      ))}
+    </div>
+  );
+}
 
 /** One vertical's own app: its name, its buttons only, sign-in, and forward. Signed-in people stay in the chosen app. */
 export function VerticalApp({ v }: { v: Vertical }) {
@@ -76,6 +90,7 @@ export function VerticalApp({ v }: { v: Vertical }) {
           </Link>
         ))}
       </nav>
+      {session && <ChemistSpecialReminders key={session.user.id} userId={session.user.id} />}
     </SiteShell>
   );
   const kind = verticalKind[v] ?? "patient";
