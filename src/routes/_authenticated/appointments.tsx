@@ -8,6 +8,8 @@ import { Loading, LoadFailed } from "@/components/net-status";
 import { speakNow } from "@/components/medicine-today";
 import { apDb, useAppointments } from "@/components/appointments-panel";
 import { useLang } from "@/lib/i18n";
+import { OnlineAsk, useListen } from "@/components/speech-input";
+import { parseAppointment } from "@/lib/appointment-say";
 import {
   addDays, apUi as u, formProblem, ics, istDay, KIND_NAME, KINDS, readBack, spokenDay, timeText, toConfirm, toInstant, upcoming,
   type Appt, type Form,
@@ -20,6 +22,10 @@ export const Route = createFileRoute("/_authenticated/appointments")({
 
 const big = "min-h-14 rounded-xl px-4 text-lg font-bold";
 const input = "mt-1 min-h-12 w-full rounded-lg border-2 border-input bg-background px-3";
+const sayUi = {
+  speak: { en: "🎤 Tap and say: Dr Rao tomorrow 10 am", te: "🎤 నొక్కి చెప్పండి: రేపు ఉదయం 10కి డాక్టర్ రావు" },
+  example: { en: "Blood test Monday 8:30 at Vijaya lab", te: "సోమవారం ఉదయం 8:30 రక్త పరీక్ష విజయ ల్యాబ్‌లో" },
+};
 const blank = (): Form => ({ kind: "doctor", title: "", place: "", date: addDays(istDay(Date.now()), 1), time: "10:00", purpose: "", prepare: "" });
 
 function addToCalendar(a: Appt) {
@@ -38,24 +44,37 @@ function AppointmentsPage() {
   const [open, setOpen] = useState(false);
   const [review, setReview] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
+  const [said, setSaid] = useState("");
+  const [savedAppt, setSavedAppt] = useState<Appt | null>(null);
   const today = istDay(Date.now());
   const set = (patch: Partial<Form>) => { setF({ ...f, ...patch }); setReview(false); setMsg(null); };
 
   const save = useMutation({
     mutationFn: async () => {
-      const { error } = await apDb().from("patient_appointments").insert({
+      const { data, error } = await apDb().from("patient_appointments").insert({
         kind: f.kind, title: f.title.trim(), place: f.place.trim() || null, starts_at: toInstant(f.date, f.time),
         purpose: f.purpose.trim() || null, prepare: f.prepare.trim() || null,
-      });
+      }).select("id, kind, title, place, starts_at, purpose, prepare, status").single();
       if (error) throw error;
+      return data as Appt;
     },
-    onSuccess: () => { setF(blank()); setReview(false); setOpen(false); setMsg(t(u.saved)); speakNow(t(u.saved), l); void qc.invalidateQueries({ queryKey: ["appointments"] }); },
+    onSuccess: (a) => { setF(blank()); setReview(false); setOpen(false); setSaid(""); setSavedAppt(a); setMsg(t(u.saved)); speakNow(t(u.saved), l); void qc.invalidateQueries({ queryKey: ["appointments"] }); },
     onError: () => setMsg(t(u.failed)),
   });
   const mark = useMutation({
     mutationFn: async (v: { id: string; status: "done" | "cancelled" }) => { const { error } = await apDb().from("patient_appointments").update({ status: v.status }).eq("id", v.id); if (error) throw error; },
     onSuccess: () => void qc.invalidateQueries({ queryKey: ["appointments"] }),
   });
+
+  // One sentence → filled form → straight to the read-back when name and day are there (owner, 21 Nov 2026).
+  function fromSaid(text: string) {
+    const got = parseAppointment(text, today);
+    const next: Form = { ...blank(), ...got, title: got.title ?? (got.kind ? t(KIND_NAME[got.kind]) : "") };
+    setF(next); setOpen(true); setMsg(null); setSavedAppt(null);
+    if (next.title && got.date && !formProblem(next)) { setReview(true); speakNow(readBack(next, l), l); }
+    else { setReview(false); const m = t(!next.title ? u.needTitle : u.needDate); setMsg(m); speakNow(m, l); }
+  }
+  const v = useListen(l, (s) => { if (s) { setSaid(s); fromSaid(s); } });
 
   function check() {
     const p = formProblem(f);
@@ -69,8 +88,19 @@ function AppointmentsPage() {
     <SiteShell>
       <main className="mx-auto max-w-2xl space-y-5 px-4 py-6">
         <h1 className="text-3xl font-bold text-primary">{t(u.title)}</h1>
+        <section className="space-y-2 rounded-2xl border-2 border-primary bg-card p-3">
+          <button type="button" onClick={v.listen} className={`${big} w-full ${v.listening ? "bg-primary/70" : "bg-primary"} text-primary-foreground`}>{t(sayUi.speak)}</button>
+          <OnlineAsk v={v} />
+          <div className="flex gap-2">
+            <input value={said} onChange={(e) => setSaid(e.target.value)} placeholder={t(sayUi.example)} aria-label={t(sayUi.speak)} className={`${input} mt-0 min-w-0 flex-1`} />
+            <button type="button" disabled={!said.trim()} onClick={() => fromSaid(said)} className="min-h-12 rounded-lg border-2 border-primary px-3 font-bold text-primary disabled:opacity-40">{t(u.check)}</button>
+          </div>
+        </section>
+        {savedAppt && (
+          <button type="button" onClick={() => addToCalendar(savedAppt)} className={`${big} flex w-full items-center justify-center gap-2 border-2 border-primary text-primary`}><CalendarPlus aria-hidden className="h-6 w-6" />{t(u.calendar)}</button>
+        )}
         {!open ? (
-          <button type="button" onClick={() => { setOpen(true); speakNow(t(u.what), l); }} className={`${big} w-full bg-primary text-primary-foreground`}>＋ {t(u.add)}</button>
+          <button type="button" onClick={() => { setOpen(true); setSavedAppt(null); speakNow(t(u.what), l); }} className="min-h-12 w-full rounded-xl border-2 font-semibold">＋ {t(u.add)}</button>
         ) : (
           <section className="space-y-3 rounded-2xl border-2 bg-card p-4">
             <p className="text-xl font-semibold">{t(u.what)}</p>

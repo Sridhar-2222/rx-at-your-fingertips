@@ -6,7 +6,7 @@ where they stopped before ending. The owner (Sridhar) decides priorities and app
 ## Baton (only one helper changes code at a time)
 | Holder | Since | Task | Branch |
 | --- | --- | --- | --- |
-| Claude | 21 Nov 2026 | Quick medicine reminders (2 taps, name on lock screen, Taken button) | claude/custom-reminders |
+| Claude | 21 Nov 2026 | Simplify page by page (owner plan: patients → chemist → GST → Business/Customer → hospital) | claude/simplify-batch1 |
 
 To take the baton: check the holder above has written "released" in the log below (or 24 h have passed with no log
 entry), then put your name here in the same commit as your first change.
@@ -100,6 +100,8 @@ Helpers merge to `main` on green Checks. Only the owner publishes (Lovable Publi
 - Sai Stock is a separate live app on a different Supabase (zpbpacxsmztxtgnvigto) — do not touch.
 
 ## Log (newest first)
+- 21 Nov 2026 · Claude · Owner "Make everything automated, simplified, page by page". Field-count audit of all signed-in pages; plan sent to owner (patients → chemist daily → GST bills → Business/Customer apps → hospital). Batch 1 on claude/simplify-batch1: appointments in one sentence + calendar button, patient "say your medicines" → one-tap send, chemist "Ready" → WhatsApp to patient. No DB change. Waiting owner OK to merge + publish. Next batch: chemist stock-moves / stock-records / special drugs, then GST bills.
+- 21 Nov 2026 · Claude · Owner "Publish both": #287 + #288 merged, main checks green, published; reminder job = 200 (users 1). Not yet confirmed on a real phone (owner to tap 🔔 test on /medicine-times).
 - 21 Nov 2026 · Claude · Owner: same "one sentence" idea for chemists ("do whatever you think is better"). Branch claude/chemist-one-shot (on top of claude/reminders-one-shot, #287): SayList on /shortages (say the list → Add all) and /orders new order (say the order → review → Send); lib/spoken-list.ts; owner motto added as rule 0. No DB change. Waiting owner OK to merge + publish (#287 first). Next idea: sales by voice (touches stock, needs extra checks), patient order "Ready" in one tap.
 - 21 Nov 2026 · Claude · #286 merged + published after migration 20261121132928 applied live on owner OK (verified); workflow run after publish = 200 (users 1). Owner then asked for "one shot" entry of all medicines. Branch claude/reminders-one-shot: SayAllReminders + lib/reminder-batch.ts (no DB change). Waiting owner OK to merge + publish. Owner has not yet confirmed the test reminder arrived on his phone.
 - 21 Nov 2026 · Claude · Reminders now WORK end to end on the server: owner reset PUSH_CRON_SECRET (Lovable + GitHub, same value) and RXF_SERVICE_KEY (was the publishable key → "permission denied"); published; workflow run = status 200; owner's phone subscribed (1 row in push_subscriptions). Owner then asked for a simpler, automated flow ("a single button or two clicks"). Branch claude/custom-reminders: migration 20261121132928 (applied LIVE on owner OK, verified), one reminder per medicine with name + own words, ✅ Taken / ⏰ Later buttons, up to 3 reminders, test button, 2-tap add on /medicine-times. Not tested with a real DB or phone yet (no local Postgres/npm here: CI runs them). Next: CI green → owner OK → apply migration → merge → publish → test on owner's phone with Acitrom.

@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState, type FormEvent } from "react";
+import { SayList } from "@/components/say-list";
 import { SiteShell } from "@/components/site-shell";
 import { LoadError } from "@/components/load-error";
 import { PickupAlerts } from "@/components/pickup-alerts";
@@ -255,8 +256,8 @@ function PreorderForm({ shops }: { shops: Shop[] }) {
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const shopId = shops.some((s) => s.business_id === biz) ? biz : shops[0]!.business_id;
   const send = useMutation({
-    mutationFn: async () => {
-      const r = preorderItems(lines, note, !!rx, t(psUi.asPerRx));
+    mutationFn: async (said?: PreorderLine[]) => {
+      const r = preorderItems(said ?? lines, note, !!rx, t(psUi.asPerRx));
       if ("error" in r) throw new Error(r.error);
       // Prescription first: saved privately and shared with this shop for 3 days (patient's own consent).
       if (rx) await savePrescriptionAndShare(rx, shopId, 3, t(mUi.prescription));
@@ -281,10 +282,21 @@ function PreorderForm({ shops }: { shops: Shop[] }) {
   const set = (i: number, p: Partial<PreorderLine>) =>
     setLines(lines.map((l, j) => (j === i ? { ...l, ...p } : l)));
   return (
+    <>
+    {/* Owner, 21 Nov 2026: say the whole list → check → one tap sends it to the shop. */}
+    <SayList
+      title={{ en: "🎤 Say your medicines", te: "🎤 మీ మందులు చెప్పండి" }}
+      action={{ en: "📤 Send to my shop", te: "📤 నా షాప్‌కు పంపు" }}
+      busy={send.isPending}
+      onAction={async (said) => {
+        setMsg(null);
+        try { await send.mutateAsync(said.map((x) => ({ name: x.name, qty: String(x.qty) }))); return true; } catch { return false; }
+      }}
+    />
     <form
       onSubmit={(e: FormEvent) => {
         e.preventDefault();
-        send.mutate();
+        send.mutate(undefined);
       }}
       className="space-y-3 rounded-2xl border-2 bg-card p-4"
     >
@@ -392,6 +404,8 @@ function PreorderForm({ shops }: { shops: Shop[] }) {
         {t(psUi.send)}
       </button>
     </form>
+    {msg?.ok && <p role="status" className="text-lg font-bold text-primary">{msg.text}</p>}
+    </>
   );
 }
 
