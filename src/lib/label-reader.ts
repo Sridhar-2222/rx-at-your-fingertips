@@ -157,7 +157,7 @@ async function readOne(g: number, d: Draft, biz: string, reader: AutoReader): Pr
     if (mark?.compare) return compareOutcome(d, biz, reader, mark, res, Date.now() - started);
     // Every normal read now follows the same simple rule: no product name = not "done".
     // The phone's own reader tries next; if that also finds nothing, it is listed for a retake/typing.
-    if (!mark?.compare && reader !== "phone_ocr") return pilotOutcome(g, d, biz, mark ?? { status: "queued", reader }, paths, res);
+    if (!mark?.compare && reader !== "phone_ocr") return pilotOutcome(g, d, biz, mark ?? { status: "queued" }, paths, res);
     if (res.ok) {
       const m: AiMark = { ...(mark ?? { status: "done" }), status: "done", at: new Date().toISOString() };
       const saved = await saveOnLatest(d.id, biz, (x) => ({ ...(applyReading("product", x, res.data.fields, []).details as CaptureDetails), ai: m }), paths);
