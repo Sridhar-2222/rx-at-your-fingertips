@@ -38,7 +38,7 @@ export function SiteShell({ children, brand }: { children: ReactNode; brand?: Sh
   const { t, toggle, lang } = useLang();
   const app = useVertical();
   const { pathname } = useLocation();
-  const focusedPage = pathname === "/photo-batch" || pathname === "/chemist";
+  const focusedPage = ["/chemist", "/photo-batch", "/purchase-invoice", "/sales-bill", "/shortages", "/stock-records", "/rx-reading"].includes(pathname);
   return (
     <div lang={lang} className="flex min-h-screen flex-col bg-background text-foreground">
       <header className="sticky top-0 z-20 border-b border-border bg-background/90 text-foreground backdrop-blur">
