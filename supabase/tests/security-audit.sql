@@ -23,8 +23,21 @@ select rule, coalesce(string_agg(distinct obj, ', '), '') as violations, count(o
     where g.privilege_type in ('SELECT','INSERT','UPDATE','DELETE')
       and not exists (select 1 from policy_cmds pc where pc.tbl = g.table_name and pc.cmd = g.privilege_type and pc.role in (g.grantee, 'public'))
       and not exists (select 1 from pg_class vc join pg_namespace vn on vn.oid = vc.relnamespace where vn.nspname = 'public' and vc.relname = g.table_name and vc.relkind = 'v' and 'security_invoker=true' = any(coalesce(vc.reloptions, '{}'))) -- security_invoker views apply the base table's RLS
-  union all select 'anon executes only preview_join_code, am_directory_editor, request_pilot_access', f.proname from f
+  union all select 'anon executes only explicitly allowed RPCs', f.proname from f
     where has_function_privilege('anon', f.oid, 'EXECUTE') and f.proname not in ('preview_join_code','am_directory_editor','request_pilot_access')
+      -- The no-login transport migration grants these exact signatures. Keep helpers and overloads private.
+      and not exists (
+        select 1 from unnest(array[
+          'public.ka_trips(text)',
+          'public.ka_post_trip(text,text,numeric,numeric,text)',
+          'public.ka_move_trip(text,uuid,numeric,numeric)',
+          'public.ka_cancel_trip(text,uuid)',
+          'public.ka_announcements(text)',
+          'public.ka_announce(text,text,text,timestamptz,text)',
+          'public.ka_cancel_announcement(text,uuid)'
+        ]) as transport(signature)
+        where to_regprocedure(transport.signature) = f.oid
+      )
   union all select 'no trigger function executable by API roles', f.proname from f
     where f.prorettype = 'trigger'::regtype and (has_function_privilege('anon', f.oid, 'EXECUTE') or has_function_privilege('authenticated', f.oid, 'EXECUTE'))
   union all select 'order_items: party reads retained with RLS; anon and writes denied', 'anon SELECT'
@@ -49,7 +62,7 @@ select rule, coalesce(string_agg(distinct obj, ', '), '') as violations, count(o
   union all select 'all public tables have RLS on', c.relname from pg_class c join pg_namespace n on n.oid = c.relnamespace
     where n.nspname = 'public' and c.relkind = 'r' and not c.relrowsecurity
   union all select r, null from unnest(array['anon: SELECT only, on public-read tables only','no TRUNCATE/REFERENCES/TRIGGER for API roles',
-    'every grant backed by an RLS policy','anon executes only preview_join_code, am_directory_editor, request_pilot_access',
+    'every grant backed by an RLS policy','anon executes only explicitly allowed RPCs',
     'no trigger function executable by API roles','all public tables have RLS on',
     'order_items: party reads retained with RLS; anon and writes denied',
     'stock/order read RPCs exist and are SECURITY DEFINER']) r
