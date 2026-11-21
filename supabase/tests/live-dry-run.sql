@@ -2777,8 +2777,10 @@ select t.ok('one row per phone', (select count(*) from public.ka_members() where
 select t.ok('bad role refused', t.fails($$select public.ka_join(repeat('7', 64), 'pilot', 'Zqtest', 'ZQT')$$, 'bad_role'));
 select t.ok('bad letters refused', t.fails($$select public.ka_join(repeat('7', 64), 'driver', 'Zqtest', 'Z1')$$, 'bad_name'));
 select t.ok('bad phone key refused', t.fails($$select public.ka_join('nope', 'driver', 'Zqtest', 'ZQT')$$, 'bad_device'));
-select t.ok('list shows no phone key', (select count(*) from information_schema.columns where table_name = 'transport_members' and column_name = 'device_hash') = 1
-  and not exists (select 1 from public.ka_members() m where m.code is null));
+select t.ok('list shows no phone key', not exists (
+  select 1 from public.ka_members() m
+  where m.code is null or to_jsonb(m) - array['role', 'name', 'code'] <> '{}'::jsonb
+));
 reset role;
 
 reset role;
