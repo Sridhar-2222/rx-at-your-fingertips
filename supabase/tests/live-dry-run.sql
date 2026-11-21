@@ -442,10 +442,22 @@ select t.ok('server-only WhatsApp tables are closed to anon and signed-in users'
     cross join unnest(array['anon','authenticated']) r
     where has_table_privilege(r, 'public.' || tb, 'SELECT') or has_table_privilege(r, 'public.' || tb, 'INSERT')
        or has_table_privilege(r, 'public.' || tb, 'UPDATE') or has_table_privilege(r, 'public.' || tb, 'DELETE')));
-select t.ok('anon can execute only preview_join_code and am_directory_editor',
+select t.ok('anon executes only explicitly allowed RPCs',
   not exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
     where n.nspname = 'public' and has_function_privilege('anon', p.oid, 'EXECUTE')
-      and p.proname not in ('preview_join_code','am_directory_editor','request_pilot_access')));
+      and p.proname not in ('preview_join_code','am_directory_editor','request_pilot_access')
+      and not exists (
+        select 1 from unnest(array[
+          'public.ka_trips(text)',
+          'public.ka_post_trip(text,text,numeric,numeric,text)',
+          'public.ka_move_trip(text,uuid,numeric,numeric)',
+          'public.ka_cancel_trip(text,uuid)',
+          'public.ka_announcements(text)',
+          'public.ka_announce(text,text,text,timestamptz,text)',
+          'public.ka_cancel_announcement(text,uuid)'
+        ]) as transport(signature)
+        where to_regprocedure(transport.signature) = p.oid
+      )));
 select t.ok('no trigger function is executable by anon or signed-in users',
   not exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
     where n.nspname = 'public' and p.prorettype = 'trigger'::regtype
@@ -2745,8 +2757,35 @@ reset role;
 reset role;
 
 $rxf_dry_39$;
-  -- ===== summary =====
+  -- ===== tests 99z_transport_members.sql =====
   EXECUTE $rxf_dry_40$
+reset role;
+select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
+-- Karimnagar Auto members (20261121140000). Synthetic data only.
+select t.as_user(null);
+select t.ok('visitors cannot read the members table', t.fails($$select * from public.transport_members$$, ''));
+select t.ok('traveler code', public.ka_join(repeat('1', 64), 'traveler', 'Zqtest One', 'ZQT') = 'TR ZQT');
+select t.ok('patient code', public.ka_join(repeat('2', 64), 'patient', 'Zqtest Two', 'ZQT') = 'PA ZQT');
+select t.ok('driver code', public.ka_join(repeat('3', 64), 'driver', 'Zqtest Three', 'ZQT') = 'DR ZQT');
+select t.ok('second same driver name gets 2', public.ka_join(repeat('4', 64), 'driver', 'Zqtest Four', 'zqt') = 'DR ZQT 2');
+select t.ok('third gets 3', public.ka_join(repeat('5', 64), 'driver', 'Zqtest Five', 'ZQT') = 'DR ZQT 3');
+select t.ok('same phone again keeps its code', public.ka_join(repeat('4', 64), 'driver', 'Zqtest Four B', 'ZQT') = 'DR ZQT 2');
+select t.ok('name change saved', (select name from public.ka_me(repeat('4', 64))) = 'Zqtest Four B');
+select t.ok('role change gives a new code', public.ka_join(repeat('1', 64), 'driver', 'Zqtest One', 'ZQT') = 'DR ZQT 4');
+select t.ok('freed code reused', public.ka_join(repeat('6', 64), 'traveler', 'Zqtest Six', 'ZQT') = 'TR ZQT');
+select t.ok('one row per phone', (select count(*) from public.ka_members() where code like '% ZQT%') = 6);
+select t.ok('bad role refused', t.fails($$select public.ka_join(repeat('7', 64), 'pilot', 'Zqtest', 'ZQT')$$, 'bad_role'));
+select t.ok('bad letters refused', t.fails($$select public.ka_join(repeat('7', 64), 'driver', 'Zqtest', 'Z1')$$, 'bad_name'));
+select t.ok('bad phone key refused', t.fails($$select public.ka_join('nope', 'driver', 'Zqtest', 'ZQT')$$, 'bad_device'));
+select t.ok('list shows no phone key', (select count(*) from information_schema.columns where table_name = 'transport_members' and column_name = 'device_hash') = 1
+  and not exists (select 1 from public.ka_members() m where m.code is null));
+reset role;
+
+reset role;
+
+$rxf_dry_40$;
+  -- ===== summary =====
+  EXECUTE $rxf_dry_41$
 
 reset role;
 do $s$
@@ -2758,6 +2797,6 @@ begin
   raise exception 'DRY RUN FINISHED (all changes rolled back): % passed, % failed. Failures: %', p, f, fails;
 end $s$;
 
-$rxf_dry_40$;
+$rxf_dry_41$;
 END
 $rxf_dry$;
