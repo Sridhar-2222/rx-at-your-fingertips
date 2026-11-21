@@ -16,6 +16,6 @@ select t.ok('bad letters refused', t.fails($$select public.ka_join(repeat('7', 6
 select t.ok('bad phone key refused', t.fails($$select public.ka_join('nope', 'driver', 'Zqtest', 'ZQT')$$, 'bad_device'));
 select t.ok('list shows no phone key', not exists (
   select 1 from public.ka_members() m
-  where m.code is null or to_jsonb(m) - array['role', 'name', 'code'] <> '{}'::jsonb
+  where m.code is null or to_jsonb(m) - array['role', 'name', 'code', 'joined_at'] <> '{}'::jsonb
 ));
 reset role;
