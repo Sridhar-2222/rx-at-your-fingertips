@@ -1,6 +1,6 @@
 import { PageAudio } from "@/components/page-audio";
 import { benefitUi } from "@/lib/benefit-navigation";
-import { Link, useNavigate } from "@tanstack/react-router";
+import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { businessUi } from "@/lib/business-identity";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -37,6 +37,8 @@ export type ShellBrand = { name: { en: string; te: string }; to: "/vault" | "/tr
 export function SiteShell({ children, brand }: { children: ReactNode; brand?: ShellBrand }) {
   const { t, toggle, lang } = useLang();
   const app = useVertical();
+  const { pathname } = useLocation();
+  const captureOnly = pathname === "/photo-batch";
   return (
     <div lang={lang} className="flex min-h-screen flex-col bg-background text-foreground">
       <header className="sticky top-0 z-20 border-b border-border bg-background/90 text-foreground backdrop-blur">
@@ -58,10 +60,9 @@ export function SiteShell({ children, brand }: { children: ReactNode; brand?: Sh
           </div>
         </div>
       </header>
-      <PageAudio />
-      <InstallBar />
-      <ReadingPill />
-      <main className="flex-1">{children}</main>
+      {!captureOnly && <><PageAudio /><InstallBar /><ReadingPill /></>}
+      {captureOnly ? <div className="flex-1">{children}</div> : <main className="flex-1">{children}</main>}
+      {!captureOnly && <>
       {/* Owner plan 8 Nov 2026: working pages show buttons only. Pending lists, observation notes and the
           share panel are owner tools, so only the platform owner sees them. */}
       <OwnerOnly>
@@ -123,6 +124,7 @@ export function SiteShell({ children, brand }: { children: ReactNode; brand?: Sh
           <p className="mt-1 px-3 text-xs opacity-80">{t(businessUi.footer)}</p>
         </div>
       </footer>
+      </>}
     </div>
   );
 }

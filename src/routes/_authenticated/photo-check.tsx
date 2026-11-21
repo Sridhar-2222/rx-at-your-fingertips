@@ -286,9 +286,17 @@ function Table({ biz, user }: { biz: string; user: string }) {
 
   return (
     <div className="space-y-5">
-      <p className="text-lg font-bold">
-        {t(u.readyTitle)}: {ready.length} · {t(u.readingTitle)}: {reading.length}{aside.length ? ` · ${t(u.asideTitle).split(":")[0]}: ${aside.length}` : ""}
-      </p>
+      <dl className="divide-y rounded-lg border">
+        {([[u.readyTitle, ready.length], [u.readingTitle, reading.length],
+          [{ en: "Needs attention", te: "పరిశీలించాల్సినవి" }, aside.length]] as const).map(([label, count]) => (
+          <div key={label.en} className="flex justify-between px-3 py-2">
+            <dt>{t(label)}</dt><dd className="font-bold tabular-nums">{count}</dd>
+          </div>
+        ))}
+      </dl>
+      <Button asChild variant="outline" className="min-h-12 w-full">
+        <Link to="/photo-batch" search={{ shop: biz }}>{t(u.toBatch)}</Link>
+      </Button>
       {note && <p role="status" className="rounded-lg border-2 border-primary bg-primary/5 p-3 text-sm font-semibold">{t(note)}</p>}
       {stopped && <p role="status" className="rounded-lg bg-muted p-3 text-sm">{t(u.paused)}: {t(u.pausedWhy[stopped] ?? gemmaErrors[stopped])}</p>}
 
