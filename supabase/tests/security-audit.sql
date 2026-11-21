@@ -34,7 +34,10 @@ select rule, coalesce(string_agg(distinct obj, ', '), '') as violations, count(o
           'public.ka_cancel_trip(text,uuid)',
           'public.ka_announcements(text)',
           'public.ka_announce(text,text,text,timestamptz,text)',
-          'public.ka_cancel_announcement(text,uuid)'
+          'public.ka_cancel_announcement(text,uuid)',
+          'public.ka_join(text,text,text,text)',
+          'public.ka_me(text)',
+          'public.ka_members()'
         ]) as transport(signature)
         where to_regprocedure(transport.signature) = f.oid
       )
