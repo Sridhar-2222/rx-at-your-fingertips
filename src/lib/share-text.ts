@@ -1,6 +1,7 @@
-// Send a short text through the phone's Share list (WhatsApp, SMS, email…); without one, open WhatsApp with it.
+// Send a short text through the phone's Share list (the person picks the app); without one, copy it (Rule 00:
+// prescriptions, bills and medicine lists are never pushed into WhatsApp by the app).
 // The person chooses the contact; nothing is sent by the app itself.
-export async function shareText(text: string): Promise<"shared" | "whatsapp" | "cancelled"> {
+export async function shareText(text: string): Promise<"shared" | "copied" | "cancelled"> {
   try {
     if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
       await navigator.share({ text });
@@ -9,8 +10,8 @@ export async function shareText(text: string): Promise<"shared" | "whatsapp" | "
   } catch (e) {
     if ((e as Error)?.name === "AbortError") return "cancelled";
   }
-  window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
-  return "whatsapp";
+  try { await navigator.clipboard?.writeText(text); } catch { /* nothing more to do */ }
+  return "copied";
 }
 
 type T = { en: string; te: string };
