@@ -10,11 +10,14 @@ import { useLang } from "@/lib/i18n";
 import { mUi } from "@/lib/modules";
 import { ShopPicker, useMyShops } from "@/hooks/use-my-shops";
 import { InvoiceReader } from "@/components/invoice-reader";
+import { JobTabs, jobFrom } from "@/components/job-tabs";
 import { SayList } from "@/components/say-list";
 import { matchLines } from "@/lib/stock-say";
 import type { SpokenLine } from "@/lib/spoken-list";
 import { c2, calcTotal, moveErrText, nonMoving, validateMove, type CalcLine, type MoveErr, type MoveForm, type MoveKind } from "@/lib/core2";
 
+const MOVE_JOBS = ["say", "bill", "one", "history"] as const;
+type MoveJob = (typeof MOVE_JOBS)[number];
 export const Route = createFileRoute("/_authenticated/stock-moves")({
   head: () => ({
     meta: [
@@ -26,6 +29,7 @@ export const Route = createFileRoute("/_authenticated/stock-moves")({
       { name: "twitter:card", content: "summary" },
     ],
   }),
+  validateSearch: jobFrom(MOVE_JOBS),
   component: MovesPage,
 });
 
@@ -40,6 +44,7 @@ function MovesPage() {
   const [picked, setPicked] = useState<string | null>(null);
   const list = (shops.data ?? []).filter((s) => s.businesses?.kind === "chemist");
   const biz = picked ?? list[0]?.business_id;
+  const job: MoveJob = Route.useSearch().job ?? "say";
   return (
     <SiteShell>
       <div className="mx-auto max-w-2xl space-y-5 px-4 py-6">
@@ -50,16 +55,23 @@ function MovesPage() {
         ) : (
           <>
             <ShopPicker list={list} value={biz} onChange={setPicked} />
-            <Moves key={biz} biz={biz} />
+            {/* One screen, one job */}
+            <JobTabs to="/stock-moves" current={job} jobs={[
+              { id: "say", label: { en: "🎤 Say sold / bought", te: "🎤 అమ్మినవి / కొన్నవి చెప్పండి" } },
+              { id: "bill", label: { en: "📷 Supplier bill", te: "📷 సరఫరాదారు బిల్లు" } },
+              { id: "one", label: { en: "One by one", te: "ఒక్కొక్కటి" } },
+              { id: "history", label: { en: "History", te: "చరిత్ర" } },
+            ]} />
+            <Moves key={biz} biz={biz} job={job} />
           </>
         )}
-        <details className="rounded-2xl border-2 p-3"><summary className="min-h-11 cursor-pointer font-bold">🧮 {t(c2.calc)}</summary><Calculator /></details>
+        {job === "one" && <details className="rounded-2xl border-2 p-3"><summary className="min-h-11 cursor-pointer font-bold">🧮 {t(c2.calc)}</summary><Calculator /></details>}
       </div>
     </SiteShell>
   );
 }
 
-function Moves({ biz }: { biz: string }) {
+function Moves({ biz, job }: { biz: string; job: MoveJob }) {
   const { t } = useLang();
   const qc = useQueryClient();
   const entries = useQuery({
@@ -95,12 +107,9 @@ function Moves({ biz }: { biz: string }) {
   const rows = entries.data.map((e) => ({ ...e, quantity: Number(e.quantity) }));
   return (
     <>
-      <SayMoves biz={biz} rows={rows} onSaved={() => { qc.invalidateQueries({ queryKey: ["moves", biz] }); qc.invalidateQueries({ queryKey: ["moves-entries", biz] }); }} />
-      <details className="rounded-2xl border-2 p-3">
-      <summary className="min-h-11 cursor-pointer text-lg font-bold">{t(sm.more)}</summary>
-      <div className="space-y-5 pt-3">
-      <InvoiceReader biz={biz} entries={entries.data.map((e) => ({ ...e, quantity: Number(e.quantity) }))} />
-      <form onSubmit={submit} noValidate className="space-y-2 rounded-2xl border-2 bg-card p-4">
+      {job === "say" && <SayMoves biz={biz} rows={rows} onSaved={() => { qc.invalidateQueries({ queryKey: ["moves", biz] }); qc.invalidateQueries({ queryKey: ["moves-entries", biz] }); }} />}
+      {job === "bill" && <InvoiceReader biz={biz} entries={rows} />}
+      {job === "one" && <form onSubmit={submit} noValidate className="space-y-2 rounded-2xl border-2 bg-card p-4">
         <div role="group" className="grid grid-cols-3 gap-2">
           {kinds.map((k) => (
             <button key={k} type="button" aria-pressed={f.kind === k} onClick={() => setF({ ...f, kind: k })}
@@ -124,7 +133,8 @@ function Moves({ biz }: { biz: string }) {
         {err && <p role="alert" className="text-destructive">{err === "server" ? t(netUi.saveFailed) : t(moveErrText[err])}</p>}
         {done !== null && <p role="status" className="font-bold text-primary">{t(c2.saved)} {done}</p>}
         <button type="submit" disabled={save.isPending} className="min-h-12 w-full rounded-xl bg-accent font-bold text-accent-foreground disabled:opacity-60">{t(c2.save)}</button>
-      </form>
+      </form>}
+      {job === "history" && <>
       <section className="space-y-2">
         <h2 className="text-xl font-bold">{t(c2.nonMoving)}</h2>
         {stale.length === 0 ? <p className="text-sm">{t(c2.nonMovingNone)}</p> : (
@@ -146,8 +156,7 @@ function Moves({ biz }: { biz: string }) {
           </ul>
         )}
       </section>
-      </div>
-      </details>
+      </>}
     </>
   );
 }
@@ -158,7 +167,6 @@ const sm = {
   saySold: p("Say what you sold", "ఏమి అమ్మారో చెప్పండి"), sayBought: p("Say what came in", "ఏమి వచ్చిందో చెప్పండి"),
   saveAll: p("Save all", "అన్నీ సేవ్ చేయండి"), notFound: p("Not in your stock", "మీ స్టాక్‌లో లేదు"),
   notEnough: p("Not enough stock", "స్టాక్ సరిపోదు"), failed: p("Could not save", "సేవ్ కాలేదు"),
-  more: p("More (one by one, history, calculator)", "మరిన్ని (ఒక్కొక్కటి, చరిత్ర, కాలిక్యులేటర్)"),
 };
 
 /** One sentence → many stock moves. Unknown names are shown, never guessed into a wrong row. */
