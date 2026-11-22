@@ -56,7 +56,14 @@ type Shop = { business_id: string; shop_name: string; status: string };
 
 function MyShopsPage() {
   const { t } = useLang();
-  const [joinOpen, setJoinOpen] = useState(false);
+  const [joinOpen, setJoinOpen] = useState(() => {
+    try {
+      const pending = window.sessionStorage.getItem(PENDING_CODE_KEY);
+      return !!pending && !!normalizeCode(pending);
+    } catch {
+      return false;
+    }
+  });
   const shops = useQuery({
     queryKey: ["patient-shops"],
     queryFn: async () => {

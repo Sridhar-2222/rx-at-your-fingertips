@@ -50,15 +50,15 @@ function JoinPage() {
     },
   });
 
-  // Keep the code across sign-in so /my-shops can offer to finish joining.
+  // Only retain a code after the server confirms it belongs to a shop. A code with valid\n  // formatting is not necessarily a valid invitation.
   useEffect(() => {
-    if (!code || !ready || session) return;
+    if (!code || !ready || session || !shop.data) return;
     try {
       window.sessionStorage.setItem(PENDING_CODE_KEY, code);
     } catch {
       /* storage blocked: user can type the code */
     }
-  }, [code, ready, session]);
+  }, [code, ready, session, shop.data]);
 
   async function join() {
     if (!code) return;
