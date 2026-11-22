@@ -66,7 +66,6 @@ function DoctorsPage() {
       <div className="mx-auto max-w-3xl space-y-4 px-4 py-6">
         <BackHome />
         <h1 className="text-3xl font-bold text-primary">{t(c2.docTitle)}</h1>
-        <p role="note" className="rounded-xl border-2 border-accent bg-accent/15 p-3 text-sm font-semibold">{t(c2.docIntro)}</p>
         <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t(c2.search)} aria-label={t(c2.search)} className={input} />
         <div className="grid grid-cols-2 gap-2">
           <select aria-label={t(c2.district)} className={input} value={district} onChange={(e) => setDistrict(e.target.value)}>
