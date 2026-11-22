@@ -30,7 +30,7 @@ export function BulkPage({ back, top }: ShellProps = {}) { return <ChemistShopPa
 function Bulk({ shop, user }: { shop: ChemistShop; user: string }) {
   const { t, lang } = useLang(); const qc = useQueryClient(); const biz = shop.business_id; const L = lang === "te" ? "te" : "en";
   const [name, setName] = useState(""), [phone, setPhone] = useState(""), [paste, setPaste] = useState(""), [bad, setBad] = useState<string[]>([]), [dups, setDups] = useState<string[]>([]);
-  const [sel, setSel] = useState<Set<string>>(new Set()), [kind, setKind] = useState<"discount" | "video">("discount");
+  const [sel, setSel] = useState<Set<string>>(new Set()), [kind, setKind] = useState<"discount" | "video">("video");
   const [offer, setOffer] = useState<Offer>({ text: "", kind: "percent", value: 10, validUntil: todayIst() }), [video, setVideo] = useState("");
   const [queue, setQueue] = useState<{ id: string; name: string; phone: string }[] | null>(null), [idx, setIdx] = useState(0), [sentNow, setSentNow] = useState(false);
   const [busy, setBusy] = useState(false), [err, setErr] = useState<string | null>(null);
@@ -95,7 +95,7 @@ function Bulk({ shop, user }: { shop: ChemistShop; user: string }) {
     </section>
 
     <section className="space-y-3 rounded-xl border-2 p-4"><h2 className="text-xl font-bold">{t(ui.type)}</h2>
-      <div className="flex gap-2">{(["discount", "video"] as const).map((k) => <button key={k} type="button" aria-pressed={kind === k} onClick={() => setKind(k)} className={kind === k ? btn : btn2}>{t(ui[k])}</button>)}</div>
+      {/* v9 Meta-safe (owner, 22 Nov 2026): no discount offers on WhatsApp (medicine promotion); health videos only. */}
       {kind === "discount" ? <div className="grid gap-2 sm:grid-cols-2">
         <input maxLength={200} placeholder={t(ui.offerText)} value={offer.text} onChange={(e) => setOffer({ ...offer, text: e.target.value })} className={`${field} sm:col-span-2`} />
         <select value={offer.kind} onChange={(e) => setOffer({ ...offer, kind: e.target.value as Offer["kind"] })} className={field}><option value="percent">{t(ui.percent)}</option><option value="rupees">{t(ui.rupees)}</option></select>

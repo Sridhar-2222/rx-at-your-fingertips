@@ -103,8 +103,8 @@ export function replyFor(intent: Intent, lang: Lang, appUrl: string): string | n
     case "menu":
     case "unknown":
       return te
-        ? `Rx Fingertip కు స్వాగతం.\n1 – ఆసుపత్రి/సేవల శోధన\n2 – కెమిస్ట్\n3 – డిస్ట్రిబ్యూటర్\n4 – రోగి\n5 – డాక్టర్లు\nEnglish కోసం ENGLISH పంపండి. ఆపడానికి STOP.\nమందుల ఆర్డర్ యాప్‌లో మాత్రమే. ఇక్కడ లింక్‌లు లేదా ప్రిస్క్రిప్షన్ సేవ్ చేయడానికి ముందు మీ ఖాతాను లింక్ చేయండి: ${u("/whatsapp-link")}`
-        : `Welcome to Rx Fingertip.\n1 – Search hospitals/services\n2 – Chemist\n3 – Distributor\n4 – Patient\n5 – Doctors\nSend TELUGU for Telugu. Send STOP to opt out.\nMedicine orders are in the app only. To save links or prescriptions here, first link your account: ${u("/whatsapp-link")}`;
+        ? `Rx Fingertip కు స్వాగతం.\n1 – ఆసుపత్రి/సేవల శోధన\n2 – కెమిస్ట్\n3 – డిస్ట్రిబ్యూటర్\n4 – రోగి\n5 – డాక్టర్లు\nEnglish కోసం ENGLISH పంపండి. ఆపడానికి STOP.\nఇక్కడ లింక్‌లు సేవ్ చేయడానికి ముందు మీ ఖాతాను లింక్ చేయండి: ${u("/whatsapp-link")}`
+        : `Welcome to Rx Fingertip.\n1 – Search hospitals/services\n2 – Chemist\n3 – Distributor\n4 – Patient\n5 – Doctors\nSend TELUGU for Telugu. Send STOP to opt out.\nTo save links here, first link your account: ${u("/whatsapp-link")}`;
     case "lang_te": return replyFor("menu", "te", appUrl);
     case "lang_en": return replyFor("menu", "en", appUrl);
     case "search": return (te ? "యాప్‌లో వెతకండి: " : "Search in the app: ") + u(LINKS.search);
@@ -115,10 +115,10 @@ export function replyFor(intent: Intent, lang: Lang, appUrl: string): string | n
   }
 }
 
-// Utility alert templates (must be created and approved in Meta before live use). Params: short order/bill reference only.
+// Utility alert templates (must be created and approved in Meta before live use). v9: no order or bill templates —
+// orders, bills and payments never go on WhatsApp (Rule 00); only a neutral "open the app" notice with a short ref.
 export const ALERT_TEMPLATES = {
-  order_update: { category: "UTILITY", params: ["order_ref", "status_word"] },
-  bill_ready: { category: "UTILITY", params: ["bill_ref"] },
+  app_notice: { category: "UTILITY", params: ["ref"] },
 } as const;
 export type AlertName = keyof typeof ALERT_TEMPLATES;
 

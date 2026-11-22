@@ -41,7 +41,7 @@ function Summary({ shop }: { shop: ChemistShop }) {
     <pre className="whitespace-pre-wrap rounded-xl bg-secondary p-4 font-sans text-base">{text}</pre>
     <p className="text-sm">{t(ui.note)}</p>
     <div className="flex flex-wrap gap-2">
-      <a href={waShareLink(text)} target="_blank" rel="noopener noreferrer" className={`${btn} inline-flex items-center`}>{t(ui.share)}</a>
+      {/* v9 Meta-safe: sales totals are not sent to WhatsApp from the app; Copy only. */}
       <button type="button" className={btn2} onClick={() => void navigator.clipboard?.writeText(text).then(() => setCopied(true))}>{t(ui.copy)}</button>
       {copied && <span role="status" className="self-center font-semibold text-primary">{t(ui.copied)}</span>}
     </div>
