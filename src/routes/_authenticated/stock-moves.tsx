@@ -10,7 +10,7 @@ import { useLang } from "@/lib/i18n";
 import { mUi } from "@/lib/modules";
 import { ShopPicker, useMyShops } from "@/hooks/use-my-shops";
 import { InvoiceReader } from "@/components/invoice-reader";
-import { JobTabs, jobFrom } from "@/components/job-tabs";
+import { JobNext, JobTabs, jobFrom } from "@/components/job-tabs";
 import { SayList } from "@/components/say-list";
 import { matchLines } from "@/lib/stock-say";
 import type { SpokenLine } from "@/lib/spoken-list";
@@ -45,6 +45,7 @@ function MovesPage() {
   const list = (shops.data ?? []).filter((s) => s.businesses?.kind === "chemist");
   const biz = picked ?? list[0]?.business_id;
   const job: MoveJob = Route.useSearch().job ?? "say";
+  const JOBS = [ { id: "say", label: { en: "🎤 Say sold / bought", te: "🎤 అమ్మినవి / కొన్నవి చెప్పండి" } }, { id: "bill", label: { en: "📷 Supplier bill", te: "📷 సరఫరాదారు బిల్లు" } }, { id: "one", label: { en: "One by one", te: "ఒక్కొక్కటి" } }, { id: "history", label: { en: "History", te: "చరిత్ర" } }, ];
   return (
     <SiteShell>
       <div className="mx-auto max-w-2xl space-y-5 px-4 py-6">
@@ -56,16 +57,12 @@ function MovesPage() {
           <>
             <ShopPicker list={list} value={biz} onChange={setPicked} />
             {/* One screen, one job */}
-            <JobTabs to="/stock-moves" current={job} jobs={[
-              { id: "say", label: { en: "🎤 Say sold / bought", te: "🎤 అమ్మినవి / కొన్నవి చెప్పండి" } },
-              { id: "bill", label: { en: "📷 Supplier bill", te: "📷 సరఫరాదారు బిల్లు" } },
-              { id: "one", label: { en: "One by one", te: "ఒక్కొక్కటి" } },
-              { id: "history", label: { en: "History", te: "చరిత్ర" } },
-            ]} />
+            <JobTabs to="/stock-moves" current={job} jobs={JOBS} />
             <Moves key={biz} biz={biz} job={job} />
           </>
         )}
         {job === "one" && <details className="rounded-2xl border-2 p-3"><summary className="min-h-11 cursor-pointer font-bold">🧮 {t(c2.calc)}</summary><Calculator /></details>}
+        {biz && <JobNext to="/stock-moves" current={job} jobs={JOBS} />}
       </div>
     </SiteShell>
   );

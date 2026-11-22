@@ -24,3 +24,17 @@ export const jobFrom = <T extends string>(ids: readonly T[]) => (s: Record<strin
   const v = s["job"];
   return typeof v === "string" && (ids as readonly string[]).includes(v) ? { job: v as T } : {};
 };
+
+/** Page by page: a big "Next →" at the bottom that opens the following job; nothing after the last one. */
+export function JobNext<T extends string>({ to, jobs, current }: { to: string; jobs: Job<T>[]; current: T }) {
+  const { t } = useLang();
+  const i = jobs.findIndex((j) => j.id === current);
+  const next = i >= 0 ? jobs[i + 1] : undefined;
+  if (!next) return null;
+  return (
+    <Link to={to} search={{ job: next.id } as never} onClick={() => window.scrollTo({ top: 0 })}
+      className="flex min-h-14 w-full items-center justify-center rounded-xl bg-primary px-4 text-lg font-bold text-primary-foreground">
+      {t({ en: "Next", te: "తర్వాత" })}: {t(next.label)} →
+    </Link>
+  );
+}
