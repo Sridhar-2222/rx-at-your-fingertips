@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { MessageCircle } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -13,6 +14,8 @@ import { isRecentLink, maskNumber, waLinkUi as w } from "@/lib/wa-link-content";
  */
 export function WaLinkedNotice({ userId }: { userId: string }) {
   const { t } = useLang();
+  const key = `rxf-wa-link-ok-${userId}`;
+  const [ok, setOk] = useState(() => { try { return localStorage.getItem(key); } catch { return null; } });
   const q = useQuery({
     queryKey: ["wa-link", userId],
     queryFn: async () => {
@@ -25,7 +28,9 @@ export function WaLinkedNotice({ userId }: { userId: string }) {
     },
     retry: false,
   });
-  if (!q.data || !isRecentLink(q.data.linked_at)) return null;
+  // "Yes, it's me" hides the notice for this link on this phone; a new link (other time) shows it again.
+  if (!q.data || !isRecentLink(q.data.linked_at) || ok === q.data.linked_at) return null;
+  const confirm = () => { try { localStorage.setItem(key, q.data!.linked_at); } catch { /* shows again next time */ } setOk(q.data!.linked_at); };
   return (
     <div
       role="status"
@@ -43,6 +48,9 @@ export function WaLinkedNotice({ userId }: { userId: string }) {
         >
           {t(w.manage)} →
         </Link>
+        <button type="button" onClick={confirm} className="ml-3 inline-flex min-h-12 items-center rounded-lg border-2 border-primary px-3 font-semibold text-primary">
+          {t({ en: "Yes, it's me", te: "అవును, నేనే" })}
+        </button>
       </div>
     </div>
   );

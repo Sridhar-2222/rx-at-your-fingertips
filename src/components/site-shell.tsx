@@ -45,7 +45,8 @@ export function SiteShell({ children, brand }: { children: ReactNode; brand?: Sh
         <div className="mx-auto flex max-w-3xl items-center justify-between gap-2 px-4 py-3 sm:gap-3">
           <Link to={brand?.to ?? (app ? verticalPath(app) : "/apps")} className="flex min-h-11 min-w-0 items-center gap-2 font-display text-base font-bold leading-tight sm:text-xl">
             <span aria-hidden className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-accent text-accent-foreground">{brand ? (brand.to === "/transport" ? <Car className="h-5 w-5" /> : <Lock className="h-5 w-5" />) : "Rx"}</span>
-            {brand ? t(brand.name) : app ? t(verticalName[app]) : "Rx Fingertip"}
+            {/* Wraps inside its own space on small phones instead of running under the bell (owner screenshot 22 Nov). */}
+            <span className="min-w-0 [overflow-wrap:anywhere]">{brand ? t(brand.name) : app ? t(verticalName[app]) : "Rx Fingertip"}</span>
           </Link>
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <AccountButton />
@@ -66,9 +67,13 @@ export function SiteShell({ children, brand }: { children: ReactNode; brand?: Sh
       {/* Owner plan 8 Nov 2026: working pages show buttons only. Pending lists, observation notes and the
           share panel are owner tools, so only the platform owner sees them. */}
       <OwnerOnly>
-        <PagePending />
-        <OwnerObservations />
-        <SignedInShare />
+        {/* Folded (owner, 22 Nov 2026): the owner sees each page as users do; notes open on tap. */}
+        <details className="mx-auto max-w-3xl px-4 pb-4">
+          <summary className="min-h-11 cursor-pointer py-2 text-sm font-semibold text-muted-foreground">{t({ en: "Owner notes for this page (only you see this)", te: "ఈ పేజీపై యజమాని నోట్స్ (మీకు మాత్రమే)" })}</summary>
+          <PagePending />
+          <OwnerObservations />
+          <SignedInShare />
+        </details>
       </OwnerOnly>
       <footer className="border-t border-border bg-secondary/60 text-muted-foreground">
         <div className="mx-auto max-w-5xl px-4 py-6">
@@ -180,7 +185,7 @@ function AccountButton() {
     <>
       <OwnerModuleSwitch header />
       <ShopInboxBell />
-      <Link to={app ? verticalPath(app) : "/apps"} className="inline-flex min-h-11 items-center px-2 text-sm font-semibold underline">{t(benefitUi.home)}</Link>
+      <Link to={app ? verticalPath(app) : "/apps"} className="hidden min-h-11 items-center px-2 text-sm font-semibold underline sm:inline-flex">{t(benefitUi.home)}</Link>
       <AccountMenu session={session} />
     </>
   );
