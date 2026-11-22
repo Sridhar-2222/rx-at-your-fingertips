@@ -239,3 +239,46 @@ export async function notifyBizOrder(callerId: string, orderId: string): Promise
   }
   return Response.json({ ok: true, sent: ok }, { headers: { "cache-control": "no-store" } });
 }
+
+/**
+ * Chemist ⇄ distributor orders: a new order alerts the distributor's staff; an answer alerts the chemist's staff.
+ * Own phone alert only (Rule 00), naming the other business but no medicines. Caller must belong to one side.
+ * A new order is found as the caller's latest submitted order to that distributor in the last 10 minutes.
+ */
+export async function notifyTradeOrder(callerId: string, input: { order?: string; chemist?: string; distributor?: string }): Promise<Response> {
+  const c = pushConfig();
+  if (c.missing.length) return no(503, "not_configured");
+  const uuid = /^[0-9a-f-]{36}$/i;
+  const db = serviceDb(c);
+  let q = db.from("orders").select("id, chemist_id, distributor_id, status");
+  if (input.order && uuid.test(input.order)) q = q.eq("id", input.order);
+  else if (input.chemist && input.distributor && uuid.test(input.chemist) && uuid.test(input.distributor))
+    q = q.eq("chemist_id", input.chemist).eq("distributor_id", input.distributor).eq("status", "submitted")
+      .gte("created_at", new Date(Date.now() - 10 * 60_000).toISOString()).order("created_at", { ascending: false });
+  else return no(400, "bad_request");
+  const o = await q.limit(1).maybeSingle();
+  if (o.error) return no(503, "load_failed");
+  if (!o.data) return no(404, "gone");
+  const mem = await db.from("business_members").select("user_id, business_id").in("business_id", [o.data.chemist_id, o.data.distributor_id]).limit(40);
+  if (mem.error) return no(503, "load_failed");
+  const mine = (mem.data ?? []).find((m) => m.user_id === callerId);
+  if (!mine) return no(403, "not_allowed");
+  const fromChemist = mine.business_id === o.data.chemist_id;
+  const toBiz = fromChemist ? o.data.distributor_id : o.data.chemist_id;
+  const to = (mem.data ?? []).filter((m) => m.business_id === toBiz).map((m) => m.user_id as string);
+  const [name, subs] = await Promise.all([
+    db.from("businesses").select("legal_name").eq("id", fromChemist ? o.data.chemist_id : o.data.distributor_id).maybeSingle(),
+    to.length ? db.from("push_subscriptions").select("id, endpoint, p256dh, auth, lang").in("user_id", to).limit(20) : Promise.resolve({ data: [], error: null }),
+  ]);
+  if (subs.error) return no(503, "load_failed");
+  const who = String(name.data?.legal_name ?? "").slice(0, 60);
+  let ok = 0;
+  for (const s of subs.data ?? []) {
+    const te = s.lang !== "en";
+    const msg = fromChemist
+      ? { title: `📦 ${te ? "కొత్త ఆర్డర్" : "New order"}${who ? ` · ${who}` : ""}`, body: te ? "ఆర్డర్ వచ్చింది. జవాబు ఇవ్వడానికి నొక్కండి." : "A chemist sent an order. Tap to answer.", url: "/orders" }
+      : { title: `🚚 ${who || (te ? "డిస్ట్రిబ్యూటర్" : "Distributor")}`, body: te ? "మీ ఆర్డర్‌కు జవాబు వచ్చింది. చూడడానికి నొక్కండి." : "Your order was answered. Tap to see it.", url: "/orders" };
+    if ((await deliver(db, c, s as Sub & { id: string }, { ...msg, tag: `rxf-trade-${o.data.id}` })) === "ok") ok++;
+  }
+  return Response.json({ ok: true, sent: ok }, { headers: { "cache-control": "no-store" } });
+}

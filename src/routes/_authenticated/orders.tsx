@@ -84,6 +84,14 @@ function errMsg(t: (x: { en: string; te: string }) => string, e: unknown, fallba
   return t((k && rpcErrText[k]) || fallback);
 }
 
+/** The other side gets our own phone alert (no medicines); a failed alert never blocks the order. */
+async function tellOther(body: Record<string, string>) {
+  try {
+    const { data } = await supabase.auth.getSession();
+    await fetch("/api/push-trade-order", { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${data.session?.access_token ?? ""}` }, body: JSON.stringify(body) });
+  } catch { /* they still see it in the app */ }
+}
+
 function OrdersPage() {
   const { t } = useLang();
   const requestedTask = Route.useSearch().task;
@@ -338,6 +346,7 @@ function NewOrder({ biz, active }: { biz: string; active: LinkRow[] }) {
       setMsg({ ok: true, text: t(orUi.sent) });
       setLines([{ product_name: "", qty: "" }]); setActiveLine(null); setNote(""); setReqId(crypto.randomUUID());
       qc.invalidateQueries({ queryKey: ["orders", biz] });
+      void tellOther({ chemist: biz, distributor: distId });
     },
     onError: (e) => setMsg({ ok: false, text: errMsg(t, e, orUi.sendFailed) }),
   });
@@ -454,6 +463,9 @@ function DistributorView({ shop, task }: { shop: Shop; task: OrderTask }) {
     },
   });
   const respondErr = respond.error ? errMsg(t, respond.error, orUi.sendFailed) : null;
+  // Orders waiting for an answer come first, newest first within each group.
+  const inbox = [...(orders.data ?? [])].sort((a, b) => Number(b.status === "submitted") - Number(a.status === "submitted"));
+  const waiting = inbox.filter((o) => o.status === "submitted").length;
   return (
     <div className="space-y-5">
       {task === "orders" && <section className={card} aria-labelledby="inbox-h">
@@ -461,8 +473,9 @@ function DistributorView({ shop, task }: { shop: Shop; task: OrderTask }) {
         {orders.isLoading && <Loading />}
         {orders.error && <LoadFailed message={orUi.loadFailed} onRetry={() => orders.refetch()} />}
         {orders.data?.length === 0 && <p>{t(orUi.noOrders)}</p>}
+        {waiting > 0 && <p role="status" className="rounded-xl bg-primary p-3 text-lg font-bold text-primary-foreground">🔔 {t({ en: `${waiting} order${waiting > 1 ? "s" : ""} waiting — answer below`, te: `${waiting} ఆర్డర్లు వేచి ఉన్నాయి — కింద జవాబు ఇవ్వండి` })}</p>}
         <ul className="space-y-3">
-          {orders.data?.map((o) => <IncomingOrder key={o.id} o={o} from={names[o.chemist_id] ?? "—"} biz={biz} />)}
+          {inbox.map((o) => <IncomingOrder key={o.id} o={o} from={names[o.chemist_id] ?? "—"} biz={biz} />)}
         </ul>
       </section>}
       {links.isLoading && <Loading />}
@@ -653,7 +666,7 @@ function IncomingOrder({ o, from, biz }: { o: Order; from: string; biz: string }
       const { error } = await supabase.rpc("respond_order", { p_order: o.id, p_reject: reject, p_items: parsed.map((p) => ({ id: p.id, confirmed_qty: p.confirmed })) });
       if (error) throw error;
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["orders", biz] }),
+    onSuccess: () => { void qc.invalidateQueries({ queryKey: ["orders", biz] }); void tellOther({ order: o.id }); },
     onError: (e) => setErr(errMsg(t, e, orUi.sendFailed)),
   });
   return (
