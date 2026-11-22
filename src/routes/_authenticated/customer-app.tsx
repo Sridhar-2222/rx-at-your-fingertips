@@ -36,14 +36,14 @@ function CustomerAppPage() {
   const navigate = useNavigate();
   const [code, setCode] = useState("");
   const [papers, setPapers] = useState(false);
-  const job = Route.useSearch().job ?? "shops";
+  const job = Route.useSearch().job;
   const JOBS = [ { id: "shops", label: { en: "My shops", te: "నా షాపులు" } }, { id: "orders", label: { en: "My orders", te: "నా ఆర్డర్లు" } }, { id: "join", label: { en: "Join a shop", te: "షాప్‌లో చేరండి" } }, { id: "more", label: { en: "More", te: "మరిన్ని" } }, ];
   return (
     <SiteShell>
       <main className="mx-auto max-w-2xl space-y-6 px-4 py-6">
-        <h1 className="text-3xl font-bold text-primary">{t(u.customerApp)}</h1>
+
         {/* One screen, one job: Shops (order from them) · My orders · Join · More */}
-        <JobTabs to="/customer-app" current={job} jobs={JOBS} />
+        <JobTabs to="/customer-app" current={job} jobs={JOBS} title={u.customerApp} />
         {job === "shops" && <MyBusinesses />}
         {job === "orders" && <CustomerOrders />}
         {job === "join" && <form onSubmit={(e) => { e.preventDefault(); const c = cleanCode(code); if (c) void navigate({ to: "/customer-app/join/$code", params: { code: c } }); }}

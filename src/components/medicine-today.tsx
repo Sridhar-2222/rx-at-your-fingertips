@@ -67,7 +67,7 @@ export function MedicineToday({ onSay }: { onSay?: (text: string) => void }) {
   if (q.isLoading) return <Loading />;
   if (q.error) return <LoadFailed onRetry={() => void q.refetch()} />;
   const { meds, log, day } = q.data!;
-  if (!meds.length) return <p className="text-lg">{t(u.none)} <Link to="/my-records" className="font-semibold underline">{t(u.addMeds)}</Link></p>;
+  if (!meds.length) return <p className="text-lg">{t(u.none)} <Link to="/my-records" search={{ task: "reminders" }} className="font-semibold underline">{t(u.addMeds)}</Link></p>;
   const due = dueToday(meds, log, day);
   const missing = withoutTimes(meds);
   return (
