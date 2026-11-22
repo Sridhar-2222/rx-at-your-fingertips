@@ -245,7 +245,7 @@ export async function notifyBizOrder(callerId: string, orderId: string): Promise
  * Own phone alert only (Rule 00), naming the other business but no medicines. Caller must belong to one side.
  * A new order is found as the caller's latest submitted order to that distributor in the last 10 minutes.
  */
-export async function notifyTradeOrder(callerId: string, input: { order?: string; chemist?: string; distributor?: string }): Promise<Response> {
+export async function notifyTradeOrder(callerId: string, input: { order?: string | undefined; chemist?: string | undefined; distributor?: string | undefined }): Promise<Response> {
   const c = pushConfig();
   if (c.missing.length) return no(503, "not_configured");
   const uuid = /^[0-9a-f-]{36}$/i;
