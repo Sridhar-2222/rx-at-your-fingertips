@@ -43,6 +43,14 @@ function RolePage() {
           <ArrowLeft className="h-4 w-4" aria-hidden /> {t(ui.backHome)}
         </Link>
         <h1 className="text-3xl font-bold text-primary">{t(roleBenefit[role])}</h1>
+        {/* Owner, 22 Nov 2026: every one of the 5 roles can be tried without sign-in (sample data, nothing saved). */}
+        <Link
+          to="/demo/$role"
+          params={{ role }}
+          className="flex min-h-14 items-center justify-center rounded-xl border-2 border-accent bg-accent/15 px-4 text-center text-lg font-bold"
+        >
+          {t({ en: "Try it now — no sign-in (sample data)", te: "ఇప్పుడే చూడండి — లాగిన్ అవసరం లేదు (నమూనా డేటా)" })} →
+        </Link>
         <ReachGrid kind={role === "doctor" ? "clinic" : role} />
         <VideoPlayerBox />
         <Link
