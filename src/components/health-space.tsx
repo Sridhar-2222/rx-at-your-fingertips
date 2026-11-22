@@ -90,6 +90,16 @@ export function HealthSpace({ showSearch = true, task }: { showSearch?: boolean;
       ) : (
         <LoadFailed onRetry={() => window.location.reload()} />
       )}
+      {task && task !== "more" && (() => {
+        const order = ["records", "health", "reminders", "more"] as const;
+        const next = order[order.indexOf(task) + 1]!;
+        return (
+          <Link to="/my-records" search={{ task: next }} onClick={() => window.scrollTo({ top: 0 })}
+            className="flex min-h-14 w-full items-center justify-center rounded-xl bg-primary px-4 text-lg font-bold text-primary-foreground">
+            {t({ en: "Next", te: "తర్వాత" })}: {t(benefitUi[next])} →
+          </Link>
+        );
+      })()}
     </div>
   );
 }
