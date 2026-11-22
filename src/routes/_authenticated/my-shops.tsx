@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState, type FormEvent } from "react";
 import { SayList } from "@/components/say-list";
-import { JobTabs, jobFrom } from "@/components/job-tabs";
+import { JobNext, JobTabs, jobFrom } from "@/components/job-tabs";
 import { SiteShell } from "@/components/site-shell";
 import { LoadError } from "@/components/load-error";
 import { PickupAlerts } from "@/components/pickup-alerts";
@@ -69,15 +69,12 @@ function MyShopsPage() {
   const search = Route.useSearch();
   // One screen, one job: Order (default once a shop is joined), My orders, My shops.
   const job: ShopJob = search.job ?? (shops.isSuccess && active.length === 0 ? "shops" : "order");
+  const JOBS = [ { id: "order", label: { en: "Order medicines", te: "మందులు ఆర్డర్" } }, { id: "orders", label: { en: "My orders", te: "నా ఆర్డర్లు" } }, { id: "shops", label: { en: "My shops", te: "నా షాపులు" } }, ];
   return (
     <SiteShell>
       <div className="mx-auto max-w-2xl space-y-6 px-4 py-6">
         <h1 className="text-3xl font-bold text-primary">{t(psUi.myShops)}</h1>
-        <JobTabs to="/my-shops" current={job} jobs={[
-          { id: "order", label: { en: "Order medicines", te: "మందులు ఆర్డర్" } },
-          { id: "orders", label: { en: "My orders", te: "నా ఆర్డర్లు" } },
-          { id: "shops", label: { en: "My shops", te: "నా షాపులు" } },
-        ]} />
+        <JobTabs to="/my-shops" current={job} jobs={JOBS} />
         {job === "order" && (active.length > 0 ? <PreorderForm shops={active} /> : shops.isSuccess && (
           <p className="rounded-xl bg-muted p-3 font-semibold">{t({ en: "Join a shop first: tap My shops.", te: "ముందు ఒక షాప్‌లో చేరండి: నా షాపులు నొక్కండి." })}</p>
         ))}
@@ -121,6 +118,7 @@ function MyShopsPage() {
           </ul>
         </section>
         </>}
+        <JobNext to="/my-shops" current={job} jobs={JOBS} />
       </div>
     </SiteShell>
   );
