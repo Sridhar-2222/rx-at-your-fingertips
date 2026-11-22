@@ -1,4 +1,4 @@
-// v9 (owner, 22 Nov 2026: "take out what Meta may object to"): no medicine orders, prescriptions, shop contact or
+// v10: numbers with nothing waiting go to the front desk. v9 (owner, 22 Nov 2026: "take out what Meta may object to"): no medicine orders, prescriptions, shop contact or
 // bills on WhatsApp at all — those are pointed to the app. v8 = v7 without in-chat medicine orders (WhatsApp Commerce Policy). v6 account actions on WhatsApp (Phase 1): link, order (patient pre-order), save photo/PDF to the vault, connect
 // to my shop, unlink. v7 (owner, 9 Nov 2026: "build forward-to-save from our WhatsApp number"): a linked person
 // forwards (or types) a message with links, or forwards any text, and it is saved to their Rx Vault → Saved
@@ -256,6 +256,8 @@ export async function handleOps(m: Inbound, lang: Lang, appUrl: string, ops: Ops
   // v9: no chemist-shop contact over WhatsApp; shops are in the app.
   if (cmd.t === "shop") return T(lang, `మీ షాపులు యాప్‌లో: ${base}/my-shops`, `Your shops are in the app: ${base}/my-shops`);
 
-  if (cmd.t === "help" || cmd.t === "other" || cmd.t === "pick") return linkedMenu(lang, me.first_name);
+  // v10: a number with nothing waiting is the front-desk menu choice — the base bot answers it.
+  if (cmd.t === "pick") return undefined;
+  if (cmd.t === "help" || cmd.t === "other") return linkedMenu(lang, me.first_name);
   return undefined;
 }

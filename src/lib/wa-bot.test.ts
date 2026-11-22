@@ -19,7 +19,9 @@ test("POST signature must match app secret", async () => {
 test("hi opens menu, STOP opts out, numbers deep-link", () => {
   expect(intentOf("Hi")).toBe("menu");
   expect(intentOf("STOP")).toBe("stop");
-  expect(intentOf("1")).toBe("search");
+  expect(intentOf("1")).toBe("patient");
+  expect(intentOf("7")).toBe("search");
+  expect(intentOf("6")).toBe("business");
   expect(replyFor("chemist", "en", "https://app.x")).toContain("https://app.x/roles/chemist");
   expect(replyFor("menu", "te", "https://app.x")).toContain("STOP");
 });
@@ -59,6 +61,21 @@ test("duplicate deliveries reply once; opted-out users get no menu", async () =>
 
 test("bot logic matches the smooth-responder v7 copy", async () => {
   const a = await Bun.file(new URL("./wa-bot.ts", import.meta.url)).text();
-  const b = await Bun.file(new URL("../../whatsapp/smooth-responder-v9/bot.ts", import.meta.url)).text();
+  const b = await Bun.file(new URL("../../whatsapp/smooth-responder-v10/bot.ts", import.meta.url)).text();
   expect(a).toBe(b);
+});
+
+test("v10 front desk: one question, a number gives the right app page and the group is remembered", async () => {
+  const menu = replyFor("menu", "en", "https://app.x")!;
+  expect(menu).toContain("Who are you?");
+  expect(menu).not.toMatch(/medicine|prescription|order/i);
+  expect(replyFor("hospital", "te", "https://app.x")).toContain("https://app.x/roles/hospital");
+  expect(replyFor("business", "en", "https://app.x")).toContain("https://app.x/business-app");
+  const saved: unknown[] = [];
+  const store: BotStore = { async claimEvent() { return true; }, async finishEvent() {}, async getContact() { return { opted_in: true, lang: "en" }; }, async upsertContact(_n, c) { saved.push(c); }, async recordOutbound() {}, async applyStatus() {} };
+  const payload = { entry: [{ changes: [{ value: { metadata: { phone_number_id: "p" }, messages: [{ id: "x", from: "919000000001", type: "text", text: { body: "2" } }] } }] }] };
+  const sent: string[] = [];
+  await processPayload(payload, store, async (b) => { sent.push((b as { text: { body: string } }).text.body); return { id: null, status: "dry_run", error: null }; }, "https://app.x");
+  expect(sent[0]).toContain("/roles/chemist");
+  expect(saved.some((c) => (c as { segment?: string }).segment === "chemist")).toBe(true);
 });
