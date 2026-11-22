@@ -36,9 +36,18 @@ export function JobTabs<T extends string>({ to, jobs, current, title }: { to: st
   );
 }
 
-/** Kept for old call sites; the owner wants Back to the menu, not a Next chain. */
-export function JobNext<T extends string>(_: { to: string; jobs: Job<T>[]; current: T | undefined }) {
-  return null;
+/** Owner, 22 Nov 2026: each opened page has "← Back" on top and "Next →" at the bottom (the next job alone). */
+export function JobNext<T extends string>({ to, jobs, current }: { to: string; jobs: Job<T>[]; current: T | undefined }) {
+  const { t } = useLang();
+  const i = jobs.findIndex((j) => j.id === current);
+  const next = i >= 0 ? jobs[i + 1] : undefined;
+  if (!next) return null;
+  return (
+    <Link to={to} search={{ job: next.id } as never} onClick={() => window.scrollTo({ top: 0 })}
+      className="flex min-h-14 w-full items-center justify-center rounded-xl bg-primary px-4 text-lg font-bold text-primary-foreground">
+      {t({ en: "Next", te: "తర్వాత" })}: {t(next.label)} →
+    </Link>
+  );
 }
 
 /** Reads ?job= safely: only a known job id, else undefined (= show the menu). */
