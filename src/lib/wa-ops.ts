@@ -1,4 +1,5 @@
-// v8 = v7 without in-chat medicine orders (WhatsApp Commerce Policy). v6 account actions on WhatsApp (Phase 1): link, order (patient pre-order), save photo/PDF to the vault, connect
+// v9 (owner, 22 Nov 2026: "take out what Meta may object to"): no medicine orders, prescriptions, shop contact or
+// bills on WhatsApp at all — those are pointed to the app. v8 = v7 without in-chat medicine orders (WhatsApp Commerce Policy). v6 account actions on WhatsApp (Phase 1): link, order (patient pre-order), save photo/PDF to the vault, connect
 // to my shop, unlink. v7 (owner, 9 Nov 2026: "build forward-to-save from our WhatsApp number"): a linked person
 // forwards (or types) a message with links, or forwards any text, and it is saved to their Rx Vault → Saved
 // (customer_vault.saved_items, text only) through wa_save_items; a number reply then sets the category. Pure logic: every database/media call goes through the Ops interface, which the Edge Function
@@ -137,14 +138,13 @@ const T = (lang: Lang, te: string, en: string) => (lang === "te" ? te : en);
 /** v8 (owner, 21 Nov 2026): WhatsApp's Commerce Policy prohibits buying/selling medicines in a chat, so the bot never
  * takes, confirms or updates a medicine order. It only points to the app's order page. */
 export function orderInApp(lang: Lang, appUrl: string): string {
-  return T(lang,
-    `WhatsApp లో మందుల ఆర్డర్ తీసుకోలేం (WhatsApp నియమం). యాప్‌లో 🎤 నొక్కి మీ మందులు చెప్పండి: ${appUrl}/my-shops`,
-    `Medicine orders can't be taken on WhatsApp (WhatsApp's rule). Order in the app — tap 🎤 and say your medicines: ${appUrl}/my-shops`);
+  return T(lang, `ఇది యాప్‌లో మాత్రమే చేయవచ్చు: ${appUrl}`, `This is done in the app only: ${appUrl}`);
 }
-const waLink = (phone: string | null) => {
-  const d = (phone ?? "").replace(/[^0-9]/g, "");
-  return d.length >= 10 ? `https://wa.me/${d}` : null;
-};
+
+/** v9: documents (prescriptions, reports, bills) are added in the app, not sent on WhatsApp. */
+export function docsInApp(lang: Lang, appUrl: string): string {
+  return T(lang, `ఫోటోలు, పత్రాలు యాప్‌లో చేర్చండి: ${appUrl}/my-records?task=records`, `Please add photos and documents in the app: ${appUrl}/my-records?task=records`);
+}
 
 export function linkHelp(lang: Lang, appUrl: string): string {
   return T(lang,
@@ -155,8 +155,8 @@ export function linkHelp(lang: Lang, appUrl: string): string {
 export function linkedMenu(lang: Lang, name: string): string {
   const hi = name ? T(lang, `నమస్తే ${name}.`, `Hi ${name}.`) : T(lang, "నమస్తే.", "Hi.");
   return `${hi}\n` + T(lang,
-    "• ఏ లింక్ లేదా సందేశాన్నైనా ఇక్కడ ఫార్వర్డ్ చేయండి – Rx Vault → Saved లో సేవ్\n• మందుల ఆర్డర్ యాప్‌లో మాత్రమే (WhatsApp లో మందుల ఆర్డర్ అనుమతి లేదు)\n• ప్రిస్క్రిప్షన్/రిపోర్ట్ ఫోటో లేదా PDF పంపండి – మీ ప్రైవేట్ వాల్ట్‌లో సేవ్\n• SHOP – మీ మెడికల్ షాప్‌ను సంప్రదించండి\n• UNLINK – ఈ నంబర్ లింక్ తీసివేయండి",
-    "• Forward any link or message here – saved to Rx Vault → Saved\n• Medicine orders: in the app only (WhatsApp does not allow medicine orders)\n• Send a prescription/report photo or PDF – save it to your private vault\n• SHOP – contact your chemist shop\n• UNLINK – remove this number's link");
+    "• ఏ లింక్ లేదా సందేశాన్నైనా ఇక్కడ ఫార్వర్డ్ చేయండి – Rx Vault → Saved లో సేవ్\n• UNLINK – ఈ నంబర్ లింక్ తీసివేయండి",
+    "• Forward any link or message here – saved to Rx Vault → Saved\n• UNLINK – remove this number's link");
 }
 
 
@@ -190,7 +190,8 @@ export async function handleOps(m: Inbound, lang: Lang, appUrl: string, ops: Ops
   const me = await ops.whoami(m.from);
   if (!me.linked) {
     if (cmd.t === "order") return orderInApp(lang, base);
-    if (m.media || cmd.t === "shop" || cmd.t === "unlink" || cmd.t === "yes" || cmd.t === "note" || (cmd.t === "other" && (m.forwarded || linksIn(m.text).length))) return linkHelp(lang, base);
+    if (m.media) return docsInApp(lang, base);
+    if (cmd.t === "shop" || cmd.t === "unlink" || cmd.t === "yes" || cmd.t === "note" || (cmd.t === "other" && (m.forwarded || linksIn(m.text).length))) return linkHelp(lang, base);
     return undefined;
   }
 
@@ -217,13 +218,8 @@ export async function handleOps(m: Inbound, lang: Lang, appUrl: string, ops: Ops
     return `${head}${dup}\n${T(lang, "విభాగం? సంఖ్య పంపండి:", "Category? Reply a number:")}\n${categoryMenu(lang)}\n${where}`;
   }
 
-  if (m.media) {
-    if (!VAULT_MIME.includes(m.media.mime)) return T(lang, "ఫోటో (JPG/PNG) లేదా PDF మాత్రమే సేవ్ చేయగలం.", "Only photos (JPG/PNG) or PDF can be saved.");
-    await ops.setPending(m.from, { action: "save_media", media_id: m.media.id, mime: m.media.mime });
-    return T(lang,
-      "మీ ప్రైవేట్ ఆరోగ్య వాల్ట్‌లో ఇలా సేవ్ చేయాలా?\n1 – ప్రిస్క్రిప్షన్\n2 – రిపోర్ట్\n3 – ఇతరం\nవద్దంటే NO. (దీనిని ఏ AI చదవదు; మీరు మాత్రమే చూడగలరు.)",
-      "Save this to your private health vault as:\n1 – Prescription\n2 – Report\n3 – Other\nReply NO to discard. (No AI reads it; only you can see it.)");
-  }
+  // v9: photos and PDFs (prescriptions, reports, bills) are never taken on WhatsApp; they are added in the app.
+  if (m.media) return docsInApp(lang, base);
 
   const pending = await ops.getPending(m.from);
 
@@ -234,14 +230,9 @@ export async function handleOps(m: Inbound, lang: Lang, appUrl: string, ops: Ops
   }
 
   if (cmd.t === "pick" && pending?.action === "save_media") {
-    const kind: RecordKind | null = cmd.n === 1 ? "prescription" : cmd.n === 2 ? "report" : cmd.n === 3 ? "other" : null;
-    if (!kind) return T(lang, "1, 2 లేదా 3 పంపండి.", "Reply 1, 2 or 3.");
-    const r = await ops.saveMedia(m.from, pending.media_id, pending.mime, kind);
+    // v9: a photo left waiting from v8 is not saved from WhatsApp any more.
     await ops.clearPending(m.from);
-    if (r === "saved") return T(lang, `మీ వాల్ట్‌లో సేవ్ అయింది. యాప్‌లో చూడండి లేదా షాప్‌తో పంచుకోండి: ${base}/my-health`, `Saved to your vault. View it or share it with your shop in the app: ${base}/my-health`);
-    if (r === "too_big") return T(lang, "ఫైల్ 10 MB కంటే పెద్దది. చిన్నది పంపండి.", "The file is over 10 MB. Send a smaller one.");
-    if (r === "bad_type") return T(lang, "ఫోటో (JPG/PNG) లేదా PDF మాత్రమే సేవ్ చేయగలం.", "Only photos (JPG/PNG) or PDF can be saved.");
-    return T(lang, "ఇప్పుడు సేవ్ చేయలేకపోయాం. యాప్‌లో అప్‌లోడ్ చేయండి.", `Could not save right now. Please upload it in the app: ${base}/my-health`);
+    return docsInApp(lang, base);
   }
 
   if (cmd.t === "pick" && pending?.action === "item_category") {
@@ -262,14 +253,8 @@ export async function handleOps(m: Inbound, lang: Lang, appUrl: string, ops: Ops
 
   if (cmd.t === "order") return orderInApp(lang, base);
 
-  if (cmd.t === "shop") {
-    const shops = await ops.myShops(m.from);
-    if (shops.length === 0) return T(lang, `మీరు ఇంకా ఏ షాప్‌లోనూ చేరలేదు: ${base}/my-shops`, `You have not joined a shop yet: ${base}/my-shops`);
-    return shops.map((s) => {
-      const l = waLink(s.phone);
-      return `${s.shop_name}: ${l ?? T(lang, "ఫోన్ నమోదు కాలేదు", "phone not listed")}`;
-    }).join("\n");
-  }
+  // v9: no chemist-shop contact over WhatsApp; shops are in the app.
+  if (cmd.t === "shop") return T(lang, `మీ షాపులు యాప్‌లో: ${base}/my-shops`, `Your shops are in the app: ${base}/my-shops`);
 
   if (cmd.t === "help" || cmd.t === "other" || cmd.t === "pick") return linkedMenu(lang, me.first_name);
   return undefined;

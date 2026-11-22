@@ -196,7 +196,7 @@ export function VoiceDesk({ roles, mine }: { roles: Role[]; mine: MyShop[] }) {
 
   async function share(text: string) {
     try { if (navigator.share) { await navigator.share({ text }); return; } } catch { return; }
-    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener");
+    try { await navigator.clipboard?.writeText(text); } catch { /* nothing more */ }
   }
 
   const cur = j && step >= 0 ? j.steps[step] : null;

@@ -22,8 +22,8 @@ export const mcUi = {
   print: { en: "Print", te: "ప్రింట్" },
   share: { en: "Share as text", te: "టెక్స్ట్‌గా పంపండి" },
   copied: {
-    en: "Copied. Paste it into WhatsApp or SMS.",
-    te: "కాపీ అయింది. WhatsApp లేదా SMS లో పేస్ట్ చేయండి.",
+    en: "Copied. Paste it into SMS or any app.",
+    te: "కాపీ అయింది. SMS లేదా ఏ యాప్‌లోనైనా పేస్ట్ చేయండి.",
   },
   back: { en: "Back", te: "వెనక్కి" },
   open: { en: "My medicines card", te: "నా మందుల కార్డు" },

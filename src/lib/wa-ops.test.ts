@@ -65,8 +65,8 @@ test("order text: quantities in common shapes, max 20 items, nothing invented", 
 
 test("unlinked number: account actions only get link instructions; photos are not stored", async () => {
   const { ops, state } = fakeOps({ linked: false });
-  expect(await say(ops, "ORDER Dolo 650")).toContain("/my-shops");
-  expect(await say(ops, "", { media: { id: "M1", mime: "image/jpeg", filename: null } })).toContain("/whatsapp-link");
+  expect(await say(ops, "ORDER Dolo 650")).toContain("app only");
+  expect(await say(ops, "", { media: { id: "M1", mime: "image/jpeg", filename: null } })).toContain("/my-records");
   expect(state.pending).toBeNull();
   expect(state.saved).toEqual([]);
   expect(await say(ops, "hi")).toBeUndefined(); // base menu answers
@@ -79,15 +79,14 @@ test("linking: right code links and shows the menu; wrong code refused", async (
   const r = await say(ops, "LINK 123456");
   expect(r).toContain("Linked ✅");
   expect(r).not.toContain("ORDER");
-  expect(r).toContain("app only");
+  expect(r).not.toMatch(/medicine|prescription/i);
   expect(state.linked).toBe(true);
 });
 
 test("v8: medicine orders are never taken, confirmed or sent on WhatsApp (Commerce Policy)", async () => {
   const { ops, state } = fakeOps({ shops: [{ business_id: "b1", shop_name: "TEST A", phone: null }, { business_id: "b2", shop_name: "TEST B", phone: null }] });
   const r = await say(ops, "ORDER Dolo 650 x2, Pan 40");
-  expect(r).toContain("can't be taken on WhatsApp");
-  expect(r).toContain("/my-shops");
+  expect(r).toContain("app only");
   expect(r).not.toContain("Dolo");
   expect(await say(ops, "YES")).toContain("Nothing waiting");
   expect(state.orders).toEqual([]);
@@ -97,34 +96,27 @@ test("v8: medicine orders are never taken, confirmed or sent on WhatsApp (Commer
 test("v8: an order left waiting from v7 is cleared and pointed to the app, never sent", async () => {
   const { ops, state } = fakeOps();
   state.pending = { action: "order", business_id: "b1", shop_name: "TEST", items: [{ name: "Crocin", qty: 1 }], request: "r" };
-  expect(await say(ops, "YES")).toContain("/my-shops");
+  expect(await say(ops, "YES")).toContain("app only");
   expect(state.orders).toEqual([]);
   expect(state.pending).toBeNull();
 });
 
-test("photo/PDF: asks what it is, saves only after a choice, never to AI", async () => {
+test("v9: photos and PDFs are never taken on WhatsApp; they are added in the app", async () => {
   const { ops, state } = fakeOps();
-  const ask = await say(ops, "", { media: { id: "M9", mime: "image/jpeg", filename: null } });
-  expect(ask).toContain("1 – Prescription");
-  expect(ask).toContain("No AI reads it");
+  expect(await say(ops, "", { media: { id: "M9", mime: "image/jpeg", filename: null } })).toContain("/my-records");
+  expect(await say(ops, "", { media: { id: "D1", mime: "application/pdf", filename: "r.pdf" } })).toContain("/my-records");
   expect(state.saved).toEqual([]);
-  expect(await say(ops, "7")).toBe("Reply 1, 2 or 3.");
-  expect(await say(ops, "1")).toContain("Saved to your vault");
-  expect(state.saved).toEqual([{ media: "M9", kind: "prescription" }]);
+  expect(state.pending).toBeNull();
+  state.pending = { action: "save_media", media_id: "OLD", mime: "image/jpeg" } as Pending;
+  expect(await say(ops, "1")).toContain("/my-records");
+  expect(state.saved).toEqual([]);
   expect(state.pending).toBeNull();
 });
 
-test("unsupported files are refused; a failed save says so and points to the app", async () => {
-  const { ops, state } = fakeOps({ save: "not_configured" });
-  expect(await say(ops, "", { media: { id: "V1", mime: "video/mp4", filename: null } })).toContain("Only photos");
-  expect(state.pending).toBeNull();
-  await say(ops, "", { media: { id: "D1", mime: "application/pdf", filename: "r.pdf" } });
-  expect(await say(ops, "2")).toContain("Could not save right now");
-});
-
-test("SHOP gives a WhatsApp link to the patient's own shop; UNLINK removes the link", async () => {
+test("v9: SHOP points to the app, no shop contact on WhatsApp; UNLINK removes the link", async () => {
   const { ops, state } = fakeOps();
-  expect(await say(ops, "SHOP")).toBe("TEST Medicals: https://wa.me/919000000001");
+  expect(await say(ops, "SHOP")).toContain("/my-shops");
+  expect(await say(ops, "SHOP")).not.toContain("wa.me");
   expect(await say(ops, "UNLINK")).toContain("no longer linked");
   expect(state.linked).toBe(false);
 });
@@ -139,13 +131,13 @@ test("bot passes media through and lets account actions answer; STOP still wins"
   const store: BotStore = { async claimEvent() { return true; }, async finishEvent() {}, async getContact() { return { opted_in: true, lang: "en" }; }, async upsertContact() {}, async recordOutbound() {}, async applyStatus() {} };
   const { ops } = fakeOps();
   await processPayload(payload, store, async (b) => { sent.push((b as { text: { body: string } }).text.body); return { id: null, status: "dry_run", error: null }; }, APP, (m, lang) => handleOps(m, lang, APP, ops));
-  expect(sent[0]).toContain("1 – Prescription");
+  expect(sent[0]).toContain("/my-records");
   expect(sent[1]).toContain("You will not get more messages");
 });
 
-test("ops logic matches the smooth-responder v7 copy", async () => {
+test("ops logic matches the smooth-responder v9 copy", async () => {
   const a = await Bun.file(new URL("./wa-ops.ts", import.meta.url)).text();
-  const b = await Bun.file(new URL("../../whatsapp/smooth-responder-v8/ops.ts", import.meta.url)).text();
+  const b = await Bun.file(new URL("../../whatsapp/smooth-responder-v9/ops.ts", import.meta.url)).text();
   expect(a).toBe(b.replace('from "./bot.ts";', 'from "./wa-bot";'));
 });
 
@@ -210,12 +202,11 @@ test("unlinked: forwarding a link or SAVE only gets link instructions; nothing i
   expect(await say(ops, "hello there", { forwarded: true })).toContain("/whatsapp-link");
   expect(state.items).toEqual([]);
 });
-test("orders and the vault photo choice still work next to forward-to-save", async () => {
+test("v9: orders and photos go to the app next to forward-to-save", async () => {
   const { ops, state } = fakeOps();
-  await say(ops, "", { media: { id: "M1", mime: "image/jpeg", filename: null } });
-  expect(await say(ops, "1")).toContain("Saved to your vault");
-  expect(state.saved).toEqual([{ media: "M1", kind: "prescription" }]);
-  expect(await say(ops, "ORDER Dolo 650 x2")).toContain("/my-shops");
+  expect(await say(ops, "", { media: { id: "M1", mime: "image/jpeg", filename: null } })).toContain("/my-records");
+  expect(state.saved).toEqual([]);
+  expect(await say(ops, "ORDER Dolo 650 x2")).toContain("app only");
 });
 test("WhatsApp's forwarded mark and long messages arrive whole", () => {
   const long = "x ".repeat(1500) + "https://youtu.be/end";
@@ -244,4 +235,12 @@ test("Telugu replies for forward-to-save", async () => {
   const r = await handleOps(msg("https://youtu.be/t", { forwarded: true }), "te", APP, ops);
   expect(r).toContain("Rx Vault లో సేవ్ అయింది ✅");
   expect(r).toContain("విభాగం? సంఖ్య పంపండి:");
+});
+
+import { docsInApp, linkedMenu, orderInApp } from "./wa-ops";
+test("v9: nothing medicine-related is offered on WhatsApp", () => {
+  for (const l of ["en", "te"] as const) {
+    const all = [orderInApp(l, "https://x"), linkedMenu(l, "A"), docsInApp(l, "https://x")].join(" ");
+    expect(all).not.toMatch(/medicine|prescription|మందు|ప్రిస్క్రిప్షన్|SHOP/i);
+  }
 });

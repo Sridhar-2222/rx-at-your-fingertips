@@ -25,8 +25,8 @@ test("hi opens menu, STOP opts out, numbers deep-link", () => {
 });
 
 test("alerts carry only short refs; status never downgrades", () => {
-  expect(() => buildAlert("919999999999", "order_update", ["Paracetamol 650 for Ravi, fever"], "en")).toThrow();
-  expect(buildAlert("919999999999", "bill_ready", ["B-102"], "te").template.name).toBe("bill_ready");
+  expect(() => buildAlert("919999999999", "app_notice", ["Paracetamol 650 for Ravi, fever"], "en")).toThrow();
+  expect(buildAlert("919999999999", "app_notice", ["B-102"], "te").template.name).toBe("app_notice");
   expect(nextStatus("read", "sent")).toBe("read");
   expect(nextStatus("sent", "delivered")).toBe("delivered");
 });
@@ -59,6 +59,6 @@ test("duplicate deliveries reply once; opted-out users get no menu", async () =>
 
 test("bot logic matches the smooth-responder v7 copy", async () => {
   const a = await Bun.file(new URL("./wa-bot.ts", import.meta.url)).text();
-  const b = await Bun.file(new URL("../../whatsapp/smooth-responder-v8/bot.ts", import.meta.url)).text();
+  const b = await Bun.file(new URL("../../whatsapp/smooth-responder-v9/bot.ts", import.meta.url)).text();
   expect(a).toBe(b);
 });

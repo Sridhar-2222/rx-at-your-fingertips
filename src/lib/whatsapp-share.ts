@@ -10,10 +10,10 @@ export function waShareUrl(text: string): string {
 export function patientJoinMessage(shopName: string, joinLink: string): string {
   return [
     `${shopName} — Rx Fingertip`,
-    `మా షాప్‌లో చేరడానికి ఈ లింక్ తెరవండి. మందులు ముందుగా ఆర్డర్ చేయవచ్చు:`,
+    `మా షాప్‌లో చేరడానికి ఈ లింక్ తెరవండి:`,
     joinLink,
     "",
-    `Open this link to join our shop and pre-order medicines:`,
+    `Open this link to join our shop on Rx Fingertip:`,
     joinLink,
   ].join("\n");
 }
