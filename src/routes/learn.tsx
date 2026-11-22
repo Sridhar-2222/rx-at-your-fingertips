@@ -51,7 +51,6 @@ function LearnPage() {
       <div className="mx-auto max-w-3xl space-y-4 px-4 py-6">
         <BackHome />
         <h1 className="text-3xl font-bold text-primary">{t(vUi.title)}</h1>
-        <p role="note" className="rounded-xl border-2 border-accent bg-accent/15 p-3 text-sm font-semibold">{t(vUi.intro)}</p>
         <LocalVideoPlayer />
         <LowDataSwitch />
         <div role="group" aria-label={t(vUi.category)} className="flex flex-wrap gap-2">

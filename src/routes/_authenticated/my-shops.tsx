@@ -87,7 +87,6 @@ function MyShopsPage() {
         ))}
         {job === "orders" && <><PickupAlerts showViewLink={false} /><MyPreorders /></>}
         {job === "shops" && <>
-        <p className="text-muted-foreground">{t(psUi.myShopsIntro)}</p>
         <nav className="flex flex-col gap-3">
           <Button asChild className="min-h-14 h-auto whitespace-normal py-3 text-base">
             <Link to="/my-health">← {t(psUi.patientHome)}</Link>
@@ -313,17 +312,21 @@ function PreorderForm({ shops }: { shops: Shop[] }) {
         try { await send.mutateAsync(said.map((x) => ({ name: x.name, qty: String(x.qty) }))); return true; } catch { return false; }
       }}
     />
+    {msg && (
+      <p role={msg.ok ? "status" : "alert"} className={msg.ok ? "rounded-xl bg-primary/10 p-3 font-bold text-primary" : "font-semibold text-destructive"}>
+        {msg.text}
+      </p>
+    )}
+    {/* Owner, 22 Nov 2026: one box is enough; typing line by line, a prescription photo and a note are folded. */}
+    <details className="rounded-2xl border-2 bg-card">
+    <summary className="min-h-12 cursor-pointer px-4 py-3 font-semibold text-primary">{t({ en: "✏️ Type one by one / add prescription photo", te: "✏️ ఒక్కొక్కటి టైప్ / ప్రిస్క్రిప్షన్ ఫోటో" })}</summary>
     <form
       onSubmit={(e: FormEvent) => {
         e.preventDefault();
         send.mutate(undefined);
       }}
-      className="space-y-3 rounded-2xl border-2 bg-card p-4"
+      className="space-y-3 p-4 pt-0"
     >
-      <h2 className="text-xl font-bold text-primary">{t(psUi.preorderTitle)}</h2>
-      <p role="note" className="rounded-lg bg-accent/15 p-2 text-sm">
-        {t(psUi.preorderHint)}
-      </p>
       {shops.length > 1 && (
         <label className="block font-semibold">
           {t(psUi.shop)}
@@ -397,7 +400,6 @@ function PreorderForm({ shops }: { shops: Shop[] }) {
             </button>
           </p>
         )}
-        <p className="text-xs text-muted-foreground">{t(psUi.rxAttachNote)}</p>
       </div>
       <label className="block font-semibold">
         {t(psUi.note)}
@@ -409,14 +411,6 @@ function PreorderForm({ shops }: { shops: Shop[] }) {
           className={`${input} py-2`}
         />
       </label>
-      {msg && (
-        <p
-          role={msg.ok ? "status" : "alert"}
-          className={msg.ok ? "font-semibold text-primary" : "text-destructive"}
-        >
-          {msg.text}
-        </p>
-      )}
       <button
         disabled={send.isPending}
         className="min-h-12 w-full rounded-xl bg-primary font-bold text-primary-foreground disabled:opacity-50"
@@ -424,7 +418,7 @@ function PreorderForm({ shops }: { shops: Shop[] }) {
         {t(psUi.send)}
       </button>
     </form>
-    {msg?.ok && <p role="status" className="text-lg font-bold text-primary">{msg.text}</p>}
+    </details>
     </>
   );
 }

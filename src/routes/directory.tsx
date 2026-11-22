@@ -73,7 +73,6 @@ function HospitalList({ initialQuery = "" }: { initialQuery?: string }) {
   const sel = "min-h-12 w-full min-w-0 rounded-lg border-2 border-input bg-background px-3";
   return (
       <div className="space-y-4">
-        <p role="note" className="rounded-xl border-2 border-accent bg-accent/15 p-3 text-sm font-semibold">{t(mUi.dirIntro)}</p>
         <p className="text-sm font-bold text-destructive">{t(mUi.emergencyNote)}</p>
         <input type="search" value={q} onChange={(e) => { setQ(e.target.value); setLimit(30); }} placeholder={t(mUi.searchDir)} aria-label={t(mUi.searchDir)} className={sel} />
         <div className="grid grid-cols-2 gap-2">
