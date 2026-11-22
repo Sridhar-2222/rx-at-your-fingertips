@@ -4,6 +4,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { FolderOpen, Lock, Store } from "lucide-react";
+import { JobTabs, jobFrom } from "@/components/job-tabs";
 import { SiteShell } from "@/components/site-shell";
 import { Loading, LoadFailed } from "@/components/net-status";
 import { PhonePapers } from "@/components/phone-papers";
@@ -19,8 +20,10 @@ import { useLang } from "@/lib/i18n";
 import { shelfFor } from "@/lib/phone-papers";
 import { bizUi as u, cleanCode, leaveBusiness, myCard, myJoinedBusinesses, setMyCard, waNumber, type Joined } from "@/lib/biz-app";
 
+const CUSTOMER_JOBS = ["shops", "orders", "join", "more"] as const;
 export const Route = createFileRoute("/_authenticated/customer-app")({
   head: () => ({ meta: [{ title: "Fingertip Customer" }, { name: "robots", content: "noindex" }] }),
+  validateSearch: jobFrom(CUSTOMER_JOBS),
   component: CustomerAppPage,
 });
 
@@ -33,25 +36,34 @@ function CustomerAppPage() {
   const navigate = useNavigate();
   const [code, setCode] = useState("");
   const [papers, setPapers] = useState(false);
+  const job = Route.useSearch().job ?? "shops";
   return (
     <SiteShell>
       <main className="mx-auto max-w-2xl space-y-6 px-4 py-6">
         <h1 className="text-3xl font-bold text-primary">{t(u.customerApp)}</h1>
-        <VaultButton />
-        <MyCard />
-        <form onSubmit={(e) => { e.preventDefault(); const c = cleanCode(code); if (c) void navigate({ to: "/customer-app/join/$code", params: { code: c } }); }}
+        {/* One screen, one job: Shops (order from them) · My orders · Join · More */}
+        <JobTabs to="/customer-app" current={job} jobs={[
+          { id: "shops", label: { en: "My shops", te: "నా షాపులు" } },
+          { id: "orders", label: { en: "My orders", te: "నా ఆర్డర్లు" } },
+          { id: "join", label: { en: "Join a shop", te: "షాప్‌లో చేరండి" } },
+          { id: "more", label: { en: "More", te: "మరిన్ని" } },
+        ]} />
+        {job === "shops" && <MyBusinesses />}
+        {job === "orders" && <CustomerOrders />}
+        {job === "join" && <form onSubmit={(e) => { e.preventDefault(); const c = cleanCode(code); if (c) void navigate({ to: "/customer-app/join/$code", params: { code: c } }); }}
           className="space-y-2 rounded-2xl border-2 bg-card p-4">
           <h2 className="text-xl font-bold">{t(u.joinTitle)}</h2>
           <div className="flex gap-2">
             <input value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} maxLength={12} placeholder={t(u.enterCode)} aria-label={t(u.enterCode)} className={`${input} font-mono uppercase tracking-widest`} />
             <button disabled={!cleanCode(code)} className="min-h-12 shrink-0 rounded-lg bg-primary px-4 font-bold text-primary-foreground disabled:opacity-50">{t(u.find)}</button>
           </div>
-        </form>
+        </form>}
+        {job === "more" && <>
+        <VaultButton />
+        <MyCard />
         <Link to="/vault/saved" className="flex min-h-14 items-center gap-2 rounded-xl border-2 border-primary/30 px-4 font-bold text-primary">
           <Lock aria-hidden className="h-5 w-5" />{t({ en: "Saved links & notes → Fingertip Vault", te: "సేవ్ చేసిన లింకులు & నోట్స్ → Fingertip Vault" })}
         </Link>
-        <MyBusinesses />
-        <CustomerOrders />
         <section className="space-y-3">
           <button type="button" onClick={() => setPapers(!papers)} className="flex min-h-12 w-full items-center gap-2 rounded-xl border-2 border-primary/30 px-4 font-bold">
             <FolderOpen aria-hidden className="h-5 w-5 text-primary" />{t(u.papers)}
@@ -59,6 +71,7 @@ function CustomerAppPage() {
           {papers && session && <PhonePapers shelf={shelfFor(session.user.id, "customer")} />}
         </section>
         <AddToHome />
+        </>}
       </main>
     </SiteShell>
   );
