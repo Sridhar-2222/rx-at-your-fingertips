@@ -2,7 +2,10 @@
 // Unlinked numbers get only menus and app links. Account actions for LINKED numbers live in ops.ts (v6).
 
 export type Lang = "te" | "en";
-export type Intent = "menu" | "stop" | "start" | "lang_te" | "lang_en" | "search" | "chemist" | "distributor" | "patient" | "doctor" | "unknown";
+export type Intent = "menu" | "stop" | "start" | "lang_te" | "lang_en" | "search" | "chemist" | "distributor" | "patient" | "doctor" | "hospital" | "business" | "unknown";
+/** v10 front desk: who the person says they are (stored on wa_contacts.segment, server-only). */
+export type Segment = "patient" | "chemist" | "distributor" | "doctor" | "hospital" | "business" | "visitor";
+export const SEGMENT_OF: Partial<Record<Intent, Segment>> = { patient: "patient", chemist: "chemist", distributor: "distributor", doctor: "doctor", hospital: "hospital", business: "business", search: "visitor" };
 
 export function verifyChallenge(q: URLSearchParams, token: string | undefined): string | null {
   if (!token) return null;
@@ -84,15 +87,22 @@ export function intentOf(text: string): Intent {
   if (/^(hi|hello|hey|menu|namaste|నమస్తే|హాయ్|0)$/.test(s)) return "menu";
   if (s === "lang_te" || s === "తెలుగు" || s === "telugu") return "lang_te";
   if (s === "lang_en" || s === "english") return "lang_en";
-  if (s === "1" || s === "search") return "search";
-  if (s === "2" || s === "chemist") return "chemist";
-  if (s === "3" || s === "distributor") return "distributor";
-  if (s === "4" || s === "patient") return "patient";
-  if (s === "5" || s === "doctor") return "doctor";
+  // v10 front desk numbers (owner, 22 Nov 2026): who are you? → your own app page.
+  if (s === "1" || /^(patient|family|రోగి|పేషెంట్|కుటుంబం)$/.test(s)) return "patient";
+  if (s === "2" || /^(chemist|pharmacy|medical shop|మెడికల్ షాప్|కెమిస్ట్)$/.test(s)) return "chemist";
+  if (s === "3" || /^(distributor|wholesale|డిస్ట్రిబ్యూటర్)$/.test(s)) return "distributor";
+  if (s === "4" || /^(doctor|clinic|డాక్టర్|క్లినిక్)$/.test(s)) return "doctor";
+  if (s === "5" || /^(hospital|ఆసుపత్రి|హాస్పిటల్)$/.test(s)) return "hospital";
+  if (s === "6" || /^(business|kirana|store|వ్యాపారం|దుకాణం)$/.test(s)) return "business";
+  if (s === "7" || /^(search|find|ambulance|108|వెతకండి)$/.test(s)) return "search";
   return "unknown";
 }
 
-const LINKS = { search: "/directory", chemist: "/roles/chemist", distributor: "/roles/distributor", patient: "/roles/patient", doctor: "/doctors" } as const;
+const LINKS = { search: "/directory", chemist: "/roles/chemist", distributor: "/roles/distributor", patient: "/roles/patient", doctor: "/roles/doctor", hospital: "/roles/hospital", business: "/business-app" } as const;
+const NAMES = {
+  patient: ["రోగి / కుటుంబం", "Patient / family"], chemist: ["మెడికల్ షాప్", "Medical shop"], distributor: ["డిస్ట్రిబ్యూటర్", "Distributor"],
+  doctor: ["డాక్టర్ / క్లినిక్", "Doctor / clinic"], hospital: ["ఆసుపత్రి", "Hospital"], business: ["ఇతర షాప్ / వ్యాపారం", "Other shop / business"], search: ["ఆసుపత్రి, అంబులెన్స్ వెతకడం", "Find hospital / ambulance"],
+} as const;
 
 export function replyFor(intent: Intent, lang: Lang, appUrl: string): string | null {
   const te = lang === "te";
@@ -102,16 +112,18 @@ export function replyFor(intent: Intent, lang: Lang, appUrl: string): string | n
     case "start":
     case "menu":
     case "unknown":
+      // v10 front desk: one question, one number reply.
       return te
-        ? `Rx Fingertip కు స్వాగతం.\n1 – ఆసుపత్రి/సేవల శోధన\n2 – కెమిస్ట్\n3 – డిస్ట్రిబ్యూటర్\n4 – రోగి\n5 – డాక్టర్లు\nEnglish కోసం ENGLISH పంపండి. ఆపడానికి STOP.\nఇక్కడ లింక్‌లు సేవ్ చేయడానికి ముందు మీ ఖాతాను లింక్ చేయండి: ${u("/whatsapp-link")}`
-        : `Welcome to Rx Fingertip.\n1 – Search hospitals/services\n2 – Chemist\n3 – Distributor\n4 – Patient\n5 – Doctors\nSend TELUGU for Telugu. Send STOP to opt out.\nTo save links here, first link your account: ${u("/whatsapp-link")}`;
+        ? `Rx Fingertip కు స్వాగతం 🙏\nమీరు ఎవరు? ఒక సంఖ్య పంపండి:\n1 – ${NAMES.patient[0]}\n2 – ${NAMES.chemist[0]}\n3 – ${NAMES.distributor[0]}\n4 – ${NAMES.doctor[0]}\n5 – ${NAMES.hospital[0]}\n6 – ${NAMES.business[0]}\n7 – ${NAMES.search[0]}\nEnglish కోసం ENGLISH. ఆపడానికి STOP.`
+        : `Welcome to Rx Fingertip 🙏\nWho are you? Reply one number:\n1 – ${NAMES.patient[1]}\n2 – ${NAMES.chemist[1]}\n3 – ${NAMES.distributor[1]}\n4 – ${NAMES.doctor[1]}\n5 – ${NAMES.hospital[1]}\n6 – ${NAMES.business[1]}\n7 – ${NAMES.search[1]}\nSend TELUGU for Telugu. Send STOP to opt out.`;
     case "lang_te": return replyFor("menu", "te", appUrl);
     case "lang_en": return replyFor("menu", "en", appUrl);
-    case "search": return (te ? "యాప్‌లో వెతకండి: " : "Search in the app: ") + u(LINKS.search);
-    case "chemist": return (te ? "కెమిస్ట్ పనులు యాప్‌లో: " : "Chemist tools in the app: ") + u(LINKS.chemist);
-    case "distributor": return (te ? "డిస్ట్రిబ్యూటర్ పనులు యాప్‌లో: " : "Distributor tools in the app: ") + u(LINKS.distributor);
-    case "patient": return (te ? "రోగుల సేవలు. ఖాతా లింక్ చేయకముందు ఆరోగ్య వివరాలు WhatsApp లో పంపవద్దు. లింక్: " : "Patient services. Don't send health details here before linking your account. Link: ") + u("/whatsapp-link");
-    case "doctor": return (te ? "డాక్టర్లు & ఆసుపత్రులు: " : "Doctors & hospitals: ") + u(LINKS.doctor);
+    case "search": case "patient": case "chemist": case "distributor": case "doctor": case "hospital": case "business": {
+      const name = NAMES[intent][te ? 0 : 1];
+      return te
+        ? `✅ ${name}\nమీ యాప్ ఇక్కడ తెరవండి (ఉచితం):\n${u(LINKS[intent])}\nమెనూ కోసం 0 పంపండి.`
+        : `✅ ${name}\nOpen your app here (free):\n${u(LINKS[intent])}\nSend 0 for the menu.`;
+    }
   }
 }
 
@@ -140,7 +152,7 @@ export type BotStore = {
   claimEvent(id: string, from: string, kind: string): Promise<boolean>; // false = already processed
   finishEvent(id: string, intent: string, error: string | null): Promise<void>;
   getContact(n: string): Promise<{ opted_in: boolean; lang: Lang } | null>;
-  upsertContact(n: string, c: { opted_in?: boolean; lang?: Lang }): Promise<void>;
+  upsertContact(n: string, c: { opted_in?: boolean; lang?: Lang; segment?: Segment; segment_at?: string }): Promise<void>;
   recordOutbound(o: { to: string; kind: string; reply_to: string; wa_message_id: string | null; status: string; error: string | null }): Promise<void>;
   applyStatus(s: StatusEv): Promise<void>;
 };
@@ -162,6 +174,9 @@ export async function processPayload(payload: unknown, store: BotStore, send: Se
       if (intent === "stop") await store.upsertContact(m.from, { opted_in: false, lang });
       else if (intent === "start" || !c) await store.upsertContact(m.from, { opted_in: true, lang });
       else await store.upsertContact(m.from, { lang });
+      // v10: remember who they said they are, so the team can see the groups (server-only column).
+      const seg = SEGMENT_OF[intent];
+      if (seg && !(c && !c.opted_in)) await store.upsertContact(m.from, { segment: seg, segment_at: new Date().toISOString() });
       // Opted-out contacts get nothing except the one STOP confirmation.
       if (c && !c.opted_in && intent !== "start" && intent !== "stop") { await store.finishEvent(m.id, intent, null); continue; }
       const base = intent === "stop" || intent === "start" || intent === "lang_te" || intent === "lang_en";
