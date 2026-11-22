@@ -63,27 +63,22 @@ export function PatientVault({ userId, compact = false, initiallyOpen = false, i
       if (guard.accepts(token)) setError(e instanceof VaultUploadError ? e.code === "file" ? "fileBad" : e.code === "date" ? "badDate" : e.code === "cleanup" ? "cleanup" : "failed" : "failed");
     } finally { if (guard.accepts(token)) setStage(null); guard.finish(token); }
   }
+  // Owner, 22 Nov 2026: tapping "Take photo" or "Choose file" is the go-ahead to keep it privately; no extra tick.
+  function agree() { consentRef.current = true; setConsent(true); try { writeVaultConsent(window.localStorage, userId, true); } catch { /* valid for this visit */ } }
   function choose(file: File | undefined) {
     if (!file || stage) return; file = normalizeUpload(file); setStatus(null); setError(null);
     if (!vaultFileOk(file)) { setSelected(null); setError("fileBad"); return; }
     setSelected(file); void start(file, consentRef.current);
   }
-  return <section className="space-y-4" aria-labelledby="vault-title">
-    {compact ? <h2 id="vault-title"><Button aria-expanded={uploadOpen} disabled={!!stage} onClick={() => setUploadOpen(!uploadOpen)} className="h-auto min-h-16 w-full whitespace-normal px-3 py-3 text-lg font-bold"><FileText />{t(patientHomeUi.upload)}</Button></h2> : <h2 id="vault-title" className="text-2xl font-bold text-primary">{t(mUi.vault)}</h2>}
+  return <section className="space-y-4" aria-label={t(mUi.vault)}>
+    {!compact && <h2 className="text-2xl font-bold text-primary">{t(mUi.vault)}</h2>}
+    {/* Owner, 22 Nov 2026 ("nothing more, nothing else"): two buttons only — Take photo, Choose file. */}
     <div hidden={!uploadOpen} className="space-y-4">
-    <div className="grid grid-cols-2 gap-2" role="group" aria-label={t(mUi.kind)}>
-      {(["prescription", "report"] as const).map(value => <Button key={value} variant={kind === value ? "default" : "outline"} aria-pressed={kind === value} disabled={!!stage || !!selected} onClick={() => setKind(value)} className="h-auto min-h-16 whitespace-normal px-2 py-3 text-lg font-bold"><FileText />{t(value === "report" ? mUi.report : mUi.prescription)}</Button>)}
-    </div>
-    <p className="text-sm text-muted-foreground">{t(vaultUi.privacy)}</p>
-    {compact && <p className="text-sm text-muted-foreground">{t(patientHomeUi.assistance)}</p>}
-    <label className="flex min-h-12 items-start gap-3 font-semibold"><input type="checkbox" className="mt-1 size-6 shrink-0" checked={consent} disabled={!!stage} onChange={e => { const yes = e.target.checked; consentRef.current = yes; setConsent(yes); try { writeVaultConsent(window.localStorage, userId, yes); } catch { /* consent remains valid for this visit */ } if (yes && selected) void start(selected, true); }} />{t(vaultUi.consent)}</label>
     <SharedFilesBanner max={1} disabled={!!stage || !!selected} onUse={files => choose(files[0])} />
     <input ref={camera} type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" capture="environment" className="sr-only" aria-label={t(vaultUi.camera)} disabled={!!stage || !!selected} onChange={e => { choose(e.target.files?.[0]); e.target.value = ""; }} />
-    <input ref={picker} type="file" accept="image/*" className="sr-only" aria-label={t(vaultUi.gallery)} disabled={!!stage || !!selected} onChange={e => { choose(e.target.files?.[0]); e.target.value = ""; }} />
-    <div className="grid grid-cols-2 gap-2"><Button disabled={!!stage || !!selected} onClick={() => camera.current?.click()} className="h-auto min-h-14 whitespace-normal px-2 py-3 font-bold"><Camera />{t(vaultUi.camera)}</Button><Button variant="outline" disabled={!!stage || !!selected} onClick={() => picker.current?.click()} className="h-auto min-h-14 whitespace-normal px-2 py-3 font-bold"><Files />{t(vaultUi.gallery)}</Button></div>
-    <DocumentPicker disabled={!!stage || !!selected} onFiles={files => choose(files[0])} />
+    <input ref={picker} type="file" accept="image/*,application/pdf" className="sr-only" aria-label={t(vaultUi.gallery)} disabled={!!stage || !!selected} onChange={e => { choose(e.target.files?.[0]); e.target.value = ""; }} />
+    <div className="grid gap-3"><Button disabled={!!stage || !!selected} onClick={() => { agree(); camera.current?.click(); }} className="h-auto min-h-16 whitespace-normal px-2 py-3 text-xl font-bold"><Camera />{t(vaultUi.camera)}</Button><Button variant="outline" disabled={!!stage || !!selected} onClick={() => { agree(); picker.current?.click(); }} className="h-auto min-h-16 whitespace-normal px-2 py-3 text-xl font-bold"><Files />{t({ en: "Choose file", te: "ఫైల్ ఎంచుకోండి" })}</Button></div>
     {selected && <p className="break-all text-sm">{selected.name}</p>}
-    {selected && !consent && <p role="status">{t(vaultUi.waiting)}</p>}
     {stage && <div role="status" aria-live="polite"><Loading /><p>{t(vaultUi[stage])}</p><progress aria-label={t(vaultUi[stage])} className="w-full" /></div>}
     {status && <p role="status" className="flex items-center gap-2 font-semibold text-primary"><CheckCircle2 className="size-5 shrink-0" />{t(vaultUi[status])}</p>}
     {error && <p role="alert" className="text-destructive">{error === "fileBad" ? t(mUi.fileBad) : t(vaultUi[error])}</p>}
