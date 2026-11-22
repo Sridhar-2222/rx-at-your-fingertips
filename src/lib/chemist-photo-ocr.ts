@@ -20,6 +20,9 @@ export type LocalOcrParse = {
   unclear: string[];
   manualOnly: boolean;
   hasSuggestions: boolean;
+  /** Product photos: reader confidence (0-100) of the best page used, and of the page the name came from. */
+  confidence?: number;
+  nameConfidence?: number;
 };
 
 export class LocalOcrError extends Error {
@@ -40,6 +43,16 @@ const MIN_PAGE_CONFIDENCE = 45;
 const NATIVE_CONFIDENCE = 80;
 /** Pack photos (curved, glossy) read with lower page confidence than paper; every value is still reviewed by a person. */
 const MIN_PRODUCT_CONFIDENCE = 25;
+/**
+ * A product NAME is guessed from the first readable line only when the page was read at least this confidently.
+ * On real strips (trial of 11 Nov 2026: 20 shop photos) every name guessed below this was wrong. Below it the
+ * name is suggested only when the text contains a product the shop already stocks (nameFromKnownProducts);
+ * otherwise the field is left for the person to type.
+ * Batch, expiry and MRP keep the lower bar because they are only taken after their printed label.
+ */
+export const MIN_NAME_CONFIDENCE = 65;
+/** Below this, the photo is also read turned sideways/upside down (strips are often photographed that way). */
+const ROTATE_BELOW_CONFIDENCE = 55;
 const STRENGTH_RE =
   /\b\d+(?:\.\d+)?\s?(?:mg|mcg|µg|g|ml|iu|%)\b(?:\s*\/\s*\d+(?:\.\d+)?\s?(?:mg|mcg|µg|g|ml|iu|%))?/i;
 
@@ -136,8 +149,9 @@ export function mapLocalOcrToCapture(
     const frontFields = front ? parseLabel(front.text) : emptyLabelFields();
     const backFields = back ? parseLabel(back.text) : emptyLabelFields();
     const frontText = front?.text ?? "";
-    const strength = frontText.match(STRENGTH_RE)?.[0]?.replace(/\s+/g, " ").trim() ?? null;
-    const productName = firstProductLine(frontText, strength);
+    const nameOk = !!front && front.confidence >= MIN_NAME_CONFIDENCE;
+    const strength = nameOk ? frontText.match(STRENGTH_RE)?.[0]?.replace(/\s+/g, " ").trim() ?? null : null;
+    const productName = nameOk ? firstProductLine(frontText, strength) : null;
 
     const fields: ReadFields = {
       product_name: productName,
@@ -159,6 +173,8 @@ export function mapLocalOcrToCapture(
       fields,
       unclear,
       manualOnly: false,
+      confidence: Math.max(0, ...readablePages.map((page) => page.confidence)),
+      nameConfidence: productName ? front!.confidence : 0,
       hasSuggestions: Boolean(
         fields.product_name ||
         fields.pack ||
@@ -366,8 +382,67 @@ export function mergeProductParses(primary: LocalOcrParse, fallback: LocalOcrPar
     fields,
     unclear,
     manualOnly: false,
+    confidence: Math.max(primary.confidence ?? 0, fallback.confidence ?? 0),
+    nameConfidence: (useFallbackName ? fallback.nameConfidence : primary.nameConfidence) ?? 0,
     hasSuggestions: Boolean(fields.product_name || fields.pack || fields.batch || fields.expiry_date || fields.mrp != null),
   };
+}
+
+/**
+ * Combines readings of the same photos at different rotations. The name (with its strength) comes from the
+ * rotation that read its page most confidently; each other field from the most confident rotation that found it.
+ */
+export function combineRotatedParses(parses: readonly LocalOcrParse[]): LocalOcrParse {
+  const byConf = [...parses].sort((a, b) => (b.confidence ?? 0) - (a.confidence ?? 0));
+  const named = [...parses].filter((x) => x.fields.product_name).sort((a, b) => (b.nameConfidence ?? 0) - (a.nameConfidence ?? 0))[0];
+  const fields: ReadFields = {
+    product_name: named?.fields.product_name ?? null,
+    strength: named?.fields.strength ?? null,
+    extracted_text: byConf.map((x) => x.fields.extracted_text).find(Boolean) ?? null,
+  };
+  for (const k of PRODUCT_FIELDS) (fields as Record<string, unknown>)[k] = byConf.map((x) => x.fields[k]).find((v) => v != null && v !== "") ?? null;
+  const unclear: string[] = [];
+  if (!fields.product_name) unclear.push("product name");
+  if (!fields.pack) unclear.push("pack");
+  if (!fields.batch) unclear.push("batch");
+  if (!fields.expiry_date) unclear.push("expiry");
+  if (fields.mrp == null) unclear.push("MRP");
+  fields.unclear = unclear;
+  return {
+    fields, unclear, manualOnly: false,
+    confidence: byConf[0]?.confidence ?? 0,
+    nameConfidence: named?.nameConfidence ?? 0,
+    hasSuggestions: Boolean(fields.product_name || fields.pack || fields.batch || fields.expiry_date || fields.mrp != null),
+  };
+}
+
+const squash = (x: string) => x.toLowerCase().replace(/[^a-z0-9]/g, "");
+/**
+ * The known product whose name appears in the text that was read (ignoring case, spaces and punctuation).
+ * Names shorter than 5 letters/digits are ignored; the longest match wins, so "Acivir 400 DT" beats "Acivir".
+ */
+export function nameFromKnownProducts(text: string | null | undefined, known: readonly string[]): string | null {
+  const hay = squash(text ?? "");
+  let best: string | null = null;
+  for (const name of known) {
+    const k = squash(name);
+    if (k.length >= 5 && hay.includes(k) && (!best || k.length > squash(best).length)) best = name.trim();
+  }
+  return best;
+}
+
+/** Browser only: the cleaned photo turned by 90, 180 or 270 degrees. */
+export function rotateCanvas(src: HTMLCanvasElement, degrees: 90 | 180 | 270): HTMLCanvasElement {
+  const swap = degrees !== 180;
+  const out = document.createElement("canvas");
+  out.width = swap ? src.height : src.width;
+  out.height = swap ? src.width : src.height;
+  const ctx = out.getContext("2d");
+  if (!ctx) throw new LocalOcrError("unsupported_format");
+  ctx.translate(out.width / 2, out.height / 2);
+  ctx.rotate((degrees * Math.PI) / 180);
+  ctx.drawImage(src, -src.width / 2, -src.height / 2);
+  return out;
 }
 
 /**
@@ -380,6 +455,8 @@ export async function readProductPhotosLocally(
   onProgress?: (progress: LocalOcrProgress) => void,
   signal?: AbortSignal,
   prepare: Prepare = prepareEnhancedPhoto,
+  /** Product names the shop already stocks; used to name a pack whose text was read but not confidently. */
+  knownNames: readonly string[] = [],
 ): Promise<LocalOcrParse> {
   const cache = new Map<string, Promise<Blob>>();
   const load = (photo: PhotoRef) => {
@@ -388,7 +465,29 @@ export async function readProductPhotosLocally(
     return hit;
   };
   const cleaned = mapLocalOcrToCapture("product", await recognizeCapturePhotosLocally(photos, load, onProgress, signal, prepare));
-  if (cleaned.unclear.length === 0) return cleaned;
+  const settled = (x: LocalOcrParse) => x.unclear.length === 0 && (x.confidence ?? 0) >= ROTATE_BELOW_CONFIDENCE;
+  const texts: (string | null | undefined)[] = [cleaned.fields.extracted_text];
+  const withKnownName = (x: LocalOcrParse): LocalOcrParse => {
+    if (x.fields.product_name || knownNames.length === 0) return x;
+    const name = nameFromKnownProducts(texts.filter(Boolean).join("\n"), knownNames);
+    if (!name) return x;
+    const unclear = x.unclear.filter((u) => u !== "product name");
+    return { ...x, fields: { ...x.fields, product_name: name, unclear }, unclear, hasSuggestions: true };
+  };
+  if (settled(cleaned)) return cleaned;
   const original = mapLocalOcrToCapture("product", await recognizeCapturePhotosLocally(photos, load, onProgress, signal));
-  return mergeProductParses(cleaned, original);
+  texts.push(original.fields.extracted_text);
+  let best = mergeProductParses(cleaned, original);
+  if (prepare !== prepareEnhancedPhoto) return withKnownName(best); // rotation needs the cleaned canvas (browser only)
+  // Strips are often photographed sideways or upside down, and the stamped batch/expiry block frequently runs in
+  // a different direction from the brand name. Read the other three rotations until every field is settled.
+  const tried = [best];
+  for (const degrees of [270, 90, 180] as const) {
+    if (settled(best)) break;
+    const turned: Prepare = async (blob) => rotateCanvas(await prepareEnhancedPhoto(blob), degrees);
+    const next = mapLocalOcrToCapture("product", await recognizeCapturePhotosLocally(photos, load, onProgress, signal, turned));
+    tried.push(next); texts.push(next.fields.extracted_text);
+    best = combineRotatedParses(tried);
+  }
+  return withKnownName(best);
 }

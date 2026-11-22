@@ -56,16 +56,17 @@ export function parseLabel(text: string): LabelFields {
       ?.toUpperCase() ?? null;
   const expTxt =
     s.match(
-      /\b(?:exp(?:iry)?|use before|best before)\b[\s.:\-]*(?:date\b)?[\s.:\-]*(\d{4}\s?[/.-]\s?\d{1,2}\b|[A-Za-z]{3,9}[\s.\-']*\d{2,4}|\d{1,2}\s?[/.-]\s?\d{2,4})/i,
+      // "Exp.", "Expiry Date", and the run-together stamps "EXPIRYDATE", "EXP.DT." seen on real strips.
+      /\b(?:exp(?:iry)?[\s.]*d(?:ate|t)\b|exp(?:iry)?\b|use before\b|best before\b)[\s.:\-]*(\d{4}\s?[/.-]\s?\d{1,2}\b|[A-Za-z]{3,9}[\s.\-']*\d{2,4}|\d{1,2}\s?[/.-]\s?\d{2,4})/i,
     )?.[1] ?? null;
   const mrpTxt =
     s.match(
-      /\bm\.?\s?r\.?\s?p\.?\s*(?:rs\.?|₹|inr)?\s*[.:]?\s*(?:rs\.?|₹)?\s*(\d{1,6}(?:\.\d{1,2})?)/i,
-    )?.[1] ?? null;
-  const pack =
-    s.match(
-      /\b(?:strip|pack|bottle|box)\s+of\s+\d{1,4}\s*(?:tab(?:let)?s?|cap(?:sule)?s?|ml|g)?\b|\b\d{1,3}\s?x\s?\d{1,4}\b|\b\d{1,4}\s?(?:'s|tabs?|caps?)\b|\b\d{1,4}\s?(?:tablets?|capsules?|softgels?|sachets?|ampoules?|vials?)\b|\b\d{1,4}\s?(?:ml|g|gm|gms|grams?)\b/i,
-    )?.[0] ?? null;
+      /\bm\.?\s?r\.?\s?p\.?\s*(?:rs\.?|₹|inr)?\s*[.:]?\s*(?:rs\.?|₹)?\s*(\d{1,6}(?:\.\d{1,2})?)(?![A-Za-z0-9])/i,
+    )?.[1] ??
+    // Stamps that print the price without the label next to it: "RS.146.89 FOR 10 TABS." (two decimals required).
+    s.match(/\brs\.?\s*(\d{1,6}\.\d{2})\s*(?:for|per)\s+\d{1,4}\b/i)?.[1] ??
+    null;
+  const pack = packFromLabel(s);
   // Name: first chunk before any labelled field, must contain 3+ letters.
   const head = text
     .split(/\r?\n/)[0]!
@@ -245,6 +246,32 @@ export function invoiceLineReady(l: { product_name: string; qty: string; rate: s
     Number(l.qty) > 0 &&
     /^\d{1,7}(\.\d{1,2})?$/.test(l.rate.trim())
   );
+}
+
+const UNIT = "(?:tab(?:let)?s?|cap(?:sule)?s?|softgels?|sachets?|ampoules?|vials?)";
+/**
+ * Pack size, most trustworthy wording first. A bare weight such as "4 g" or "500 mg" is the strength or the
+ * composition, not the pack, so grams count only after "net"/"pack"/"contents", and millilitres only as a
+ * two-digit-or-more volume that is not a dose ("each 5 ml contains").
+ */
+export function packFromLabel(s: string): string | null {
+  const tries: RegExp[] = [
+    new RegExp(`\\b(?:for|per)\\s+\\d{1,4}\\s*${UNIT}\\b`, "i"),
+    new RegExp(`\\b(?:strip|pack|bottle|box)\\s+of\\s+\\d{1,4}\\s*(?:${UNIT}|ml|g)?\\b`, "i"),
+    // "1 x 10", "10x10", "3 x 15": a bare "N x M" is believed only in the shapes cartons really print,
+    // because misread foil often produces stray pairs such as "2 x 5" or "3 X34".
+    /\b(?:1\s?x\s?\d{1,3}|\d{1,2}\s?x\s?(?:10|14|15|20|30))\b/i,
+    new RegExp(`\\b\\d{1,4}\\s?(?:'s|${UNIT})\\b`, "i"),
+    /\b(?:net\s*(?:wt|weight|qty|quantity|contents?|vol(?:ume)?)?|pack(?:\s*size)?|contents?)[\s.:\-]*\d{1,4}\s?(?:ml|g|gm|gms|grams?)\b/i,
+  ];
+  for (const re of tries) {
+    const m = s.match(re)?.[0];
+    if (m) return m.replace(/^(?:for|per)\s+/i, "").trim();
+  }
+  const ml = [...s.matchAll(/\b(\d{2,4})\s?ml\b(?!\s*(?:contains?|provides?))/gi)].find(
+    (m) => !/\b(?:each|per|every)\s*$/i.test(s.slice(Math.max(0, m.index! - 8), m.index!)),
+  );
+  return ml ? ml[0].trim() : null;
 }
 
 const normName = (s: string) =>

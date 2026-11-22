@@ -20,3 +20,15 @@ cp scripts/ocr-bench/{bench.html,truth.json} $D/ && cp scripts/ocr-bench/{run.cj
 bun run /tmp/ocrbench/score.ts
 ```
 To test real photos: add them with their correct values to `truth.json` and load them instead of `draw()`.
+
+## Real shop photos, 11 Nov 2026 (20 photos of 18 packs, 94 fields; photos not in the repo)
+| Reader | Correct | Left empty | Wrong |
+| --- | --- | --- | --- |
+| Before (single upright read) | 7 | 53 | 34 |
+| After: name only from a confident page, pack/expiry/MRP rules, other rotations when unclear | 18 | 75 | 1 |
+| After, when the pack is already in the shop's stock list | +8 names, all correct | | |
+
+The synthetic set above does not represent real foil strips (sideways text, embossed foil, faint dot-matrix stamps,
+rubber bands, two packs in one frame). The one remaining wrong value is a pack count misread as "40 TABS" for 10.
+Names are the weak point of on-phone reading: they are suggested only above `MIN_NAME_CONFIDENCE` or when the text
+matches a product the shop already stocks (`nameFromKnownProducts`).
