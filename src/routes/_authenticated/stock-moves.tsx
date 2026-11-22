@@ -44,21 +44,21 @@ function MovesPage() {
   const [picked, setPicked] = useState<string | null>(null);
   const list = (shops.data ?? []).filter((s) => s.businesses?.kind === "chemist");
   const biz = picked ?? list[0]?.business_id;
-  const job: MoveJob = Route.useSearch().job ?? "say";
+  const job: MoveJob | undefined = Route.useSearch().job;
   const JOBS = [ { id: "say", label: { en: "🎤 Say sold / bought", te: "🎤 అమ్మినవి / కొన్నవి చెప్పండి" } }, { id: "bill", label: { en: "📷 Supplier bill", te: "📷 సరఫరాదారు బిల్లు" } }, { id: "one", label: { en: "One by one", te: "ఒక్కొక్కటి" } }, { id: "history", label: { en: "History", te: "చరిత్ర" } }, ];
   return (
     <SiteShell>
       <div className="mx-auto max-w-2xl space-y-5 px-4 py-6">
-        <BackHome />
-        <h1 className="text-3xl font-bold text-primary">{t(c2.movesTitle)}</h1>
+        {!job && <BackHome />}
+
         {shops.isLoading ? <Loading /> : shops.error ? <LoadFailed message={mUi.loadFailed} onRetry={() => shops.refetch()} /> : !biz ? (
           <NotMember message={mUi.noShop} />
         ) : (
           <>
             <ShopPicker list={list} value={biz} onChange={setPicked} />
             {/* One screen, one job */}
-            <JobTabs to="/stock-moves" current={job} jobs={JOBS} />
-            <Moves key={biz} biz={biz} job={job} />
+            <JobTabs to="/stock-moves" current={job} jobs={JOBS} title={c2.movesTitle} />
+            {job && <Moves key={biz} biz={biz} job={job} />}
           </>
         )}
         {job === "one" && <details className="rounded-2xl border-2 p-3"><summary className="min-h-11 cursor-pointer font-bold">🧮 {t(c2.calc)}</summary><Calculator /></details>}

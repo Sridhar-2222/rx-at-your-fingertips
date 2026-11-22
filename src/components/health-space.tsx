@@ -24,26 +24,36 @@ const today = () => new Date().toISOString().slice(0, 10);
 
 /** The full health space: records, vital check, refills and more. Patients reach it from My Records;
  * business staff use it as their personal vault. */
-export function HealthSpace({ showSearch = true, task = "records" }: { showSearch?: boolean; task?: HealthTask }) {
+export function HealthSpace({ showSearch = true, task }: { showSearch?: boolean; task?: HealthTask | undefined }) {
   const { t } = useLang();
   const [moreOpen, setMoreOpen] = useState(false);
   const { session, ready } = useSession();
   return (
     <div className="space-y-6">
-      <nav aria-label={t(benefitUi.choose)} className="grid grid-cols-2 gap-2">
-        {(["records", "health", "reminders", "more"] as const).map((value) => (
-          <Link key={value} to="/my-records" search={{ task: value }} aria-current={task === value ? "page" : undefined}
-            className={`flex min-h-14 items-center justify-center rounded-xl border px-3 py-2 text-center font-semibold focus-visible:ring-2 focus-visible:ring-ring ${task === value ? "bg-primary text-primary-foreground" : "bg-card text-primary"}`}>
-            {t(benefitUi[value])}
+      {/* Page flip (owner, 22 Nov 2026): the menu shows only the buttons; a tapped one opens alone, with Back. */}
+      {!task ? (
+        <nav aria-label={t(benefitUi.choose)} className="grid gap-3">
+          {(["records", "health", "reminders", "more"] as const).map((value) => (
+            <Link key={value} to="/my-records" search={{ task: value }}
+              className="flex min-h-16 items-center justify-between rounded-2xl border-2 border-primary bg-card px-5 text-xl font-bold text-primary">
+              <span>{t(benefitUi[value])}</span><span aria-hidden>→</span>
+            </Link>
+          ))}
+        </nav>
+      ) : (
+        <div className="space-y-3">
+          <Link to="/my-records" search={{}} className="inline-flex min-h-12 items-center gap-2 rounded-xl border-2 border-primary px-4 font-bold text-primary">
+            ← {t({ en: "Back", te: "వెనక్కి" })}
           </Link>
-        ))}
-      </nav>
+          <h1 className="text-3xl font-bold text-primary">{t(benefitUi[task])}</h1>
+        </div>
+      )}
       {showSearch && task === "more" && <PatientSearch />}
       {!ready ? (
         <Loading />
       ) : session ? (
         <div key={session.user.id} className="space-y-6">
-          <WaLinkedNotice userId={session.user.id} />
+          {!task && <WaLinkedNotice userId={session.user.id} />}
           {task === "records" && <PatientVault userId={session.user.id} compact initiallyOpen initialKind="report" />}
           {task === "health" && <VitalCheck userId={session.user.id} />}
           {task === "reminders" && <Refills />}

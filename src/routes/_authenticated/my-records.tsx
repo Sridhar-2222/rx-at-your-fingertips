@@ -8,7 +8,7 @@ import { benefitUi, healthTask, type HealthTask } from "@/lib/benefit-navigation
 import { reachUi } from "@/lib/reach-home";
 
 export const Route = createFileRoute("/_authenticated/my-records")({
-  validateSearch: (s: Record<string, unknown>): { task?: HealthTask } => ({ task: healthTask(s["task"]) }),
+  validateSearch: (s: Record<string, unknown>): { task?: HealthTask } => (s["task"] == null ? {} : { task: healthTask(s["task"]) }),
   head: () => ({
     meta: [
       { title: "My records — Rx Fingertip" },
@@ -25,15 +25,15 @@ export const Route = createFileRoute("/_authenticated/my-records")({
 /** The patient's records, vital check and refills (moved off the button-only home, 8 Nov 2026). */
 function RecordsPage() {
   const { t } = useLang();
-  const task = healthTask(Route.useSearch().task);
+  const raw = Route.useSearch().task;
+  const task = raw ? healthTask(raw) : undefined;
   return (
     <SiteShell>
       <div className="mx-auto max-w-2xl space-y-6 px-4 py-6">
-        <div className="flex items-center justify-between gap-2">
+        {!task && <div className="flex items-center justify-between gap-2">
           <BackHome />
           <HelpLink />
-        </div>
-        <h1 className="text-3xl font-bold text-primary">{t(benefitUi[task])}</h1>
+        </div>}
         <HealthSpace showSearch={false} task={task} />
       </div>
     </SiteShell>
