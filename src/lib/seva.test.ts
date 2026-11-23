@@ -41,7 +41,7 @@ describe("seva", () => {
   });
 
   test("seed catalog has no medicine", () => {
-    const sql = readFileSync(new URL("../../supabase/migrations/20261123190000_seva_generic.sql", import.meta.url), "utf8");
+    const sql = readFileSync(new URL("../../supabase/migrations/20261123132122_seva_generic.sql", import.meta.url), "utf8");
     const seed = sql.slice(sql.indexOf("insert into public.seva_items"), sql.indexOf("on conflict do nothing;", sql.indexOf("insert into public.seva_items")));
     expect(seed.length).toBeGreaterThan(100);
     expect(seed).not.toMatch(/medic|pharma|drug|tablet/i);

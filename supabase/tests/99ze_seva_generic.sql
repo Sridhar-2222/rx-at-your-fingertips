@@ -1,4 +1,4 @@
--- Fingertip Seva generic kinds (20261123190000). Synthetic data only.
+-- Fingertip Seva generic kinds (20261123132122). Synthetic data only.
 select t.as_user(null);
 select t.ok('catalog has 4 kinds', jsonb_array_length(public.seva_catalog()) = 4);
 select t.ok('jobs has employer/employee', (select k->>'a_en' from jsonb_array_elements(public.seva_catalog()) k where k->>'id' = 'jobs') = 'Employer: hiring');
