@@ -14,6 +14,7 @@ import { ShopPicker, useMyShops } from "@/hooks/use-my-shops";
 import { ShortageBulkAdd } from "@/components/shortage-bulk-add";
 import { SayList } from "@/components/say-list";
 import { ShortagePhotoRead } from "@/components/shortage-photo-read";
+import { OrderSplit } from "@/components/order-split";
 import type { SpokenLine } from "@/lib/spoken-list";
 
 export const Route = createFileRoute("/_authenticated/shortages")({
@@ -145,6 +146,7 @@ function Shortages({ biz }: { biz: string }) {
   return (
     <section className="space-y-4">
       <ShortagePhotoRead biz={biz} />
+      <OrderSplit biz={biz} items={openItems.slice(0, 200).map((i) => ({ id: i.id, product_name: i.product_name, qty: Number(i.qty) || 1 }))} links={links.data ?? []} />
       <details className="rounded-2xl border-2 bg-card p-3">
       <summary aria-label="More" className="flex min-h-12 cursor-pointer list-none items-center justify-center text-3xl">➕</summary>
       <div className="mt-3 space-y-4">
