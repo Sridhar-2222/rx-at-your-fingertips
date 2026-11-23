@@ -3,6 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 import { downloadOrder } from "@/lib/trade-export";
+import { BillsExport } from "@/components/bills-export";
 import { tradeExportUi } from "@/lib/trade-export-content";
 import { SiteShell } from "@/components/site-shell";
 import { Loading, LoadFailed } from "@/components/net-status";
@@ -286,6 +287,7 @@ function ChemistView({ shop, task }: { shop: Shop; task: OrderTask }) {
         </ul>
       </section>}
       {task === "orders" && <Link to="/orders" search={{ task: "new" }} className={btn + " flex items-center justify-center"}>{t(ORDER_TASKS.new)}</Link>}
+      {task === "dues" && <BillsExport biz={biz} side="chemist" names={names} />}
       {task === "dues" && <LedgerSection biz={biz} side="chemist" partners={active} />}
       {task === "returns" && <ReturnsSection biz={biz} side="chemist" partners={active} />}
       {task === "partners" && <section className={card} aria-labelledby="dist-h">
@@ -480,6 +482,7 @@ function DistributorView({ shop, task }: { shop: Shop; task: OrderTask }) {
       </section>}
       {links.isLoading && <Loading />}
       {links.error && <LoadFailed onRetry={() => links.refetch()} />}
+      {task === "dues" && <BillsExport biz={biz} side="distributor" names={names} />}
       {task === "dues" && <LedgerSection biz={biz} side="distributor" partners={(links.data ?? []).filter((l) => l.status === "active")} />}
       {task === "returns" && <ReturnsSection biz={biz} side="distributor" partners={(links.data ?? []).filter((l) => l.status === "active")} />}
       {task === "partners" && <InvitePanel biz={biz} isAdmin={isAdmin} bizName={shop.businesses?.legal_name ?? ""} />}
