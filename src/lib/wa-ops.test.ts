@@ -137,7 +137,7 @@ test("bot passes media through and lets account actions answer; STOP still wins"
 
 test("ops logic matches the smooth-responder v9 copy", async () => {
   const a = await Bun.file(new URL("./wa-ops.ts", import.meta.url)).text();
-  const b = await Bun.file(new URL("../../whatsapp/smooth-responder-v10/ops.ts", import.meta.url)).text();
+  const b = await Bun.file(new URL("../../whatsapp/smooth-responder-v11/ops.ts", import.meta.url)).text();
   expect(a).toBe(b.replace('from "./bot.ts";', 'from "./wa-bot";'));
 });
 
