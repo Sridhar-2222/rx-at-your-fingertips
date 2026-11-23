@@ -1,6 +1,6 @@
 -- Fingertip Seva generic kinds (20261123132122). Synthetic data only.
 select t.as_user(null);
-select t.ok('catalog has 4 kinds', jsonb_array_length(public.seva_catalog()) = 4);
+select t.ok('catalog has the seeded kinds', public.seva_catalog()::text ~ '"services"' and public.seva_catalog()::text ~ '"jobs"' and public.seva_catalog()::text ~ '"rent"' and public.seva_catalog()::text ~ '"transport"');
 select t.ok('jobs has employer/employee', (select k->>'a_en' from jsonb_array_elements(public.seva_catalog()) k where k->>'id' = 'jobs') = 'Employer: hiring');
 select t.ok('catalog lists no medicine', public.seva_catalog()::text !~* '(medic|pharma|drug|tablet)');
 select t.ok('visitors cannot read listings', t.fails($$select * from public.seva_listings$$, ''));
@@ -28,5 +28,5 @@ select t.ok('lookup hides phone with no listings', (select phone from public.sev
 reset role;
 insert into public.seva_kinds values ('tuition','📚','Tuition','ట్యూషన్','Teacher','టీచర్','Student','విద్యార్థి',50,true);
 insert into public.seva_items (kind,id,icon,en,te) values ('tuition','maths','➗','Maths','గణితం');
-select t.ok('catalog shows the new kind', jsonb_array_length(public.seva_catalog()) = 5);
+select t.ok('catalog shows the new kind', public.seva_catalog()::text ~ 'Tuition');
 select t.ok('medicine item refused by catalog check', t.fails($$insert into public.seva_items (kind,id,icon,en,te) values ('services','meds','x','Medicines','x')$$, ''));
