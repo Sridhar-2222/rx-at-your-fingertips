@@ -200,7 +200,7 @@ export async function handleSeva(m: Inbound, lang: Lang, appUrl: string, sv: Sev
         return peopleText(lang, k, it, show, await sv.people(k.id, it.id, show), base);
       }
       // List me: a number from the list, or a typed name for an own item.
-            let label = it ? `${it.icon} ${nm(it, lang)}` : "";
+      let label = it ? `${it.icon} ${nm(it, lang)}` : "";
       try {
         if (it) await sv.list(m.from, k.id, it.id, seva.side, true);
         else {

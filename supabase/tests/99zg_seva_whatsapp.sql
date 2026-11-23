@@ -1,4 +1,4 @@
--- Fingertip Seva on WhatsApp (20261123150000). Synthetic data only. Calls run as the owner role; grants checked below.
+-- Fingertip Seva on WhatsApp (20261123144108). Synthetic data only. Calls run as the owner role; grants checked below.
 reset role;
 select t.ok('anon cannot join via WhatsApp function', not has_function_privilege('anon', 'public.seva_wa_join(text,text,text,text)', 'execute'));
 select t.ok('signed-in cannot use free today', not has_function_privilege('authenticated', 'public.seva_free_today(text,boolean)', 'execute'));

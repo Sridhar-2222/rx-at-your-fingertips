@@ -167,3 +167,13 @@ test("Seva logic matches the smooth-responder v11 copy", async () => {
   const b = await Bun.file(new URL("../../whatsapp/smooth-responder-v11/seva.ts", import.meta.url)).text();
   expect(a).toBe(b.replace('"./bot.ts"', '"./wa-bot"'));
 });
+
+test("HOTEL still opens the hotel app (kept from live version 33) and is not swallowed by Seva", async () => {
+  const { sv } = fake();
+  const sent: unknown[] = [];
+  const store: BotStore = { async claimEvent() { return true; }, async finishEvent() {}, async getContact() { return { opted_in: true, lang: "en" }; }, async upsertContact() {}, async recordOutbound() {}, async applyStatus() {} };
+  const msg = { entry: [{ changes: [{ value: { metadata: { phone_number_id: "p" }, messages: [{ id: "h", from: "919000000081", type: "text", text: { body: "hotel" } }] } }] }] };
+  await processPayload(msg, store, async (b) => { sent.push(b); return { id: null, status: "dry_run", error: null }; }, APP, async (m, lang) => handleSeva(m, lang, APP, sv));
+  expect(JSON.stringify(sent[0])).toContain("fingertip-easy-hotel");
+  expect((sent[0] as { type: string }).type).toBe("interactive");
+});
