@@ -4,12 +4,13 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, BookOpen, FolderOpen, QrCode, Receipt, Settings, ShoppingBag, Truck, Users } from "lucide-react";
+import { ArrowLeft, BookOpen, FolderOpen, Lock, QrCode, Receipt, Settings, ShoppingBag, Truck, Users } from "lucide-react";
 import qrcode from "qrcode-generator";
 import { SiteShell } from "@/components/site-shell";
 import { Loading, LoadFailed } from "@/components/net-status";
 import { PhonePapers } from "@/components/phone-papers";
 import { BusinessOrders } from "@/components/biz-orders";
+import { BusinessVaults } from "@/components/biz-vaults";
 import { businessOrders } from "@/lib/biz-orders";
 import { KhataSpace } from "@/components/khata-space";
 import { VaultButton } from "@/components/vault-button";
@@ -25,7 +26,7 @@ export const Route = createFileRoute("/_authenticated/business-app")({
 });
 
 const input = "min-h-12 w-full min-w-0 rounded-lg border-2 border-input bg-background px-3";
-type View = "home" | "customers" | "orders" | "bills" | "khata" | "suppliers" | "qr" | "papers" | "settings";
+type View = "home" | "vaults" | "customers" | "orders" | "bills" | "khata" | "suppliers" | "qr" | "papers" | "settings";
 
 function BusinessAppPage() {
   const { t } = useLang();
@@ -78,6 +79,7 @@ function BusinessHome({ biz, onAdd }: { biz: Business; onAdd: () => void }) {
     { v: "khata", icon: BookOpen, label: u.khata },
     { v: "suppliers", icon: Truck, label: u.suppliers },
     { v: "papers", icon: FolderOpen, label: u.papers },
+    { v: "vaults", icon: Lock, label: { en: "Customer vaults", te: "కస్టమర్ వాల్ట్‌లు" } },
     { v: "qr", icon: QrCode, label: u.qr },
     ...(manager ? [{ v: "settings" as View, icon: Settings, label: u.settings }] : []),
   ];
@@ -121,6 +123,7 @@ function BusinessHome({ biz, onAdd }: { biz: Business; onAdd: () => void }) {
           {(view === "bills" || view === "khata" || view === "suppliers") && <KhataSpace key={view} biz={biz} section={view} />}
           {view === "qr" && <QrCard biz={biz} />}
           {view === "papers" && <BizPapers biz={biz} />}
+          {view === "vaults" && <BusinessVaults biz={biz} />}
           {view === "settings" && <ProfileForm biz={biz} onDone={() => setView("home")} />}
         </section>
       )}

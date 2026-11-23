@@ -115,6 +115,8 @@ import { Route as DashboardsIndexRouteImport } from './routes/dashboards.index'
 import { Route as DashboardsRoleRouteImport } from './routes/dashboards.$role'
 import { Route as DemoIndexRouteImport } from './routes/demo.index'
 import { Route as DemoRoleRouteImport } from './routes/demo.$role'
+import { Route as VaultJoinCodeRouteImport } from './routes/vault_.join.$code'
+import { Route as VaultClaimCodeRouteImport } from './routes/vault_.claim.$code'
 import { Route as JobsGroupRouteImport } from './routes/jobs.$group'
 import { Route as JoinCodeRouteImport } from './routes/join.$code'
 import { Route as RolesRoleRouteImport } from './routes/roles.$role'
@@ -131,6 +133,7 @@ import { Route as AuthenticatedVaultDocumentsRouteImport } from './routes/_authe
 import { Route as AuthenticatedVaultHomeRouteImport } from './routes/_authenticated/vault_.home'
 import { Route as AuthenticatedVaultSaveRouteImport } from './routes/_authenticated/vault_.save'
 import { Route as AuthenticatedVaultSavedRouteImport } from './routes/_authenticated/vault_.saved'
+import { Route as AuthenticatedVaultShopsRouteImport } from './routes/_authenticated/vault_.shops'
 import { Route as AuthenticatedCaregiverJoinCodeRouteImport } from './routes/_authenticated/caregiver_.join.$code'
 import { Route as AuthenticatedCustomerAppJoinCodeRouteImport } from './routes/_authenticated/customer-app_.join.$code'
 import { Route as AuthenticatedFeatureRoleIdRouteImport } from './routes/_authenticated/feature.$role.$id'
@@ -689,6 +692,16 @@ const DemoRoleRoute = DemoRoleRouteImport.update({
   path: '/demo/$role',
   getParentRoute: () => rootRouteImport,
 } as any)
+const VaultJoinCodeRoute = VaultJoinCodeRouteImport.update({
+  id: '/vault_/join/$code',
+  path: '/vault/join/$code',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VaultClaimCodeRoute = VaultClaimCodeRouteImport.update({
+  id: '/vault_/claim/$code',
+  path: '/vault/claim/$code',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const JobsGroupRoute = JobsGroupRouteImport.update({
   id: '/jobs/$group',
   path: '/jobs/$group',
@@ -770,6 +783,11 @@ const AuthenticatedVaultSaveRoute = AuthenticatedVaultSaveRouteImport.update({
 const AuthenticatedVaultSavedRoute = AuthenticatedVaultSavedRouteImport.update({
   id: '/vault_/saved',
   path: '/vault/saved',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedVaultShopsRoute = AuthenticatedVaultShopsRouteImport.update({
+  id: '/vault_/shops',
+  path: '/vault/shops',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedCaregiverJoinCodeRoute =
@@ -895,6 +913,8 @@ export interface FileRoutesByFullPath {
   '/api/voice-understand': typeof ApiVoiceUnderstandRoute
   '/dashboards/$role': typeof DashboardsRoleRoute
   '/demo/$role': typeof DemoRoleRoute
+  '/vault/join/$code': typeof VaultJoinCodeRoute
+  '/vault/claim/$code': typeof VaultClaimCodeRoute
   '/jobs/$group': typeof JobsGroupRoute
   '/join/$code': typeof JoinCodeRoute
   '/roles/$role': typeof RolesRoleRoute
@@ -912,6 +932,7 @@ export interface FileRoutesByFullPath {
   '/vault/home': typeof AuthenticatedVaultHomeRoute
   '/vault/save': typeof AuthenticatedVaultSaveRoute
   '/vault/saved': typeof AuthenticatedVaultSavedRoute
+  '/vault/shops': typeof AuthenticatedVaultShopsRoute
   '/owner/': typeof AuthenticatedOwnerIndexRoute
   '/caregiver/join/$code': typeof AuthenticatedCaregiverJoinCodeRoute
   '/customer-app/join/$code': typeof AuthenticatedCustomerAppJoinCodeRoute
@@ -1021,6 +1042,8 @@ export interface FileRoutesByTo {
   '/api/voice-understand': typeof ApiVoiceUnderstandRoute
   '/dashboards/$role': typeof DashboardsRoleRoute
   '/demo/$role': typeof DemoRoleRoute
+  '/vault/join/$code': typeof VaultJoinCodeRoute
+  '/vault/claim/$code': typeof VaultClaimCodeRoute
   '/jobs/$group': typeof JobsGroupRoute
   '/join/$code': typeof JoinCodeRoute
   '/roles/$role': typeof RolesRoleRoute
@@ -1038,6 +1061,7 @@ export interface FileRoutesByTo {
   '/vault/home': typeof AuthenticatedVaultHomeRoute
   '/vault/save': typeof AuthenticatedVaultSaveRoute
   '/vault/saved': typeof AuthenticatedVaultSavedRoute
+  '/vault/shops': typeof AuthenticatedVaultShopsRoute
   '/owner': typeof AuthenticatedOwnerIndexRoute
   '/caregiver/join/$code': typeof AuthenticatedCaregiverJoinCodeRoute
   '/customer-app/join/$code': typeof AuthenticatedCustomerAppJoinCodeRoute
@@ -1149,6 +1173,8 @@ export interface FileRoutesById {
   '/api/voice-understand': typeof ApiVoiceUnderstandRoute
   '/dashboards/$role': typeof DashboardsRoleRoute
   '/demo/$role': typeof DemoRoleRoute
+  '/vault_/join/$code': typeof VaultJoinCodeRoute
+  '/vault_/claim/$code': typeof VaultClaimCodeRoute
   '/jobs/$group': typeof JobsGroupRoute
   '/join/$code': typeof JoinCodeRoute
   '/roles/$role': typeof RolesRoleRoute
@@ -1166,6 +1192,7 @@ export interface FileRoutesById {
   '/_authenticated/vault_/home': typeof AuthenticatedVaultHomeRoute
   '/_authenticated/vault_/save': typeof AuthenticatedVaultSaveRoute
   '/_authenticated/vault_/saved': typeof AuthenticatedVaultSavedRoute
+  '/_authenticated/vault_/shops': typeof AuthenticatedVaultShopsRoute
   '/_authenticated/owner/': typeof AuthenticatedOwnerIndexRoute
   '/_authenticated/caregiver_/join/$code': typeof AuthenticatedCaregiverJoinCodeRoute
   '/_authenticated/customer-app_/join/$code': typeof AuthenticatedCustomerAppJoinCodeRoute
@@ -1277,6 +1304,8 @@ export interface FileRouteTypes {
     | '/api/voice-understand'
     | '/dashboards/$role'
     | '/demo/$role'
+    | '/vault/join/$code'
+    | '/vault/claim/$code'
     | '/jobs/$group'
     | '/join/$code'
     | '/roles/$role'
@@ -1294,6 +1323,7 @@ export interface FileRouteTypes {
     | '/vault/home'
     | '/vault/save'
     | '/vault/saved'
+    | '/vault/shops'
     | '/owner/'
     | '/caregiver/join/$code'
     | '/customer-app/join/$code'
@@ -1403,6 +1433,8 @@ export interface FileRouteTypes {
     | '/api/voice-understand'
     | '/dashboards/$role'
     | '/demo/$role'
+    | '/vault/join/$code'
+    | '/vault/claim/$code'
     | '/jobs/$group'
     | '/join/$code'
     | '/roles/$role'
@@ -1420,6 +1452,7 @@ export interface FileRouteTypes {
     | '/vault/home'
     | '/vault/save'
     | '/vault/saved'
+    | '/vault/shops'
     | '/owner'
     | '/caregiver/join/$code'
     | '/customer-app/join/$code'
@@ -1530,6 +1563,8 @@ export interface FileRouteTypes {
     | '/api/voice-understand'
     | '/dashboards/$role'
     | '/demo/$role'
+    | '/vault_/join/$code'
+    | '/vault_/claim/$code'
     | '/jobs/$group'
     | '/join/$code'
     | '/roles/$role'
@@ -1547,6 +1582,7 @@ export interface FileRouteTypes {
     | '/_authenticated/vault_/home'
     | '/_authenticated/vault_/save'
     | '/_authenticated/vault_/saved'
+    | '/_authenticated/vault_/shops'
     | '/_authenticated/owner/'
     | '/_authenticated/caregiver_/join/$code'
     | '/_authenticated/customer-app_/join/$code'
@@ -1597,6 +1633,8 @@ export interface RootRouteChildren {
   ApiVoiceUnderstandRoute: typeof ApiVoiceUnderstandRoute
   DashboardsRoleRoute: typeof DashboardsRoleRoute
   DemoRoleRoute: typeof DemoRoleRoute
+  VaultJoinCodeRoute: typeof VaultJoinCodeRoute
+  VaultClaimCodeRoute: typeof VaultClaimCodeRoute
   JobsGroupRoute: typeof JobsGroupRoute
   JoinCodeRoute: typeof JoinCodeRoute
   RolesRoleRoute: typeof RolesRoleRoute
@@ -2351,6 +2389,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DemoRoleRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/vault_/join/$code': {
+      id: '/vault_/join/$code'
+      path: '/vault/join/$code'
+      fullPath: '/vault/join/$code'
+      preLoaderRoute: typeof VaultJoinCodeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/vault_/claim/$code': {
+      id: '/vault_/claim/$code'
+      path: '/vault/claim/$code'
+      fullPath: '/vault/claim/$code'
+      preLoaderRoute: typeof VaultClaimCodeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/jobs/$group': {
       id: '/jobs/$group'
       path: '/jobs/$group'
@@ -2463,6 +2515,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedVaultSavedRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/vault_/shops': {
+      id: '/_authenticated/vault_/shops'
+      path: '/vault/shops'
+      fullPath: '/vault/shops'
+      preLoaderRoute: typeof AuthenticatedVaultShopsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/caregiver_/join/$code': {
       id: '/_authenticated/caregiver_/join/$code'
       path: '/caregiver/join/$code'
@@ -2558,6 +2617,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedVaultHomeRoute: typeof AuthenticatedVaultHomeRoute
   AuthenticatedVaultSaveRoute: typeof AuthenticatedVaultSaveRoute
   AuthenticatedVaultSavedRoute: typeof AuthenticatedVaultSavedRoute
+  AuthenticatedVaultShopsRoute: typeof AuthenticatedVaultShopsRoute
   AuthenticatedOwnerIndexRoute: typeof AuthenticatedOwnerIndexRoute
   AuthenticatedCaregiverJoinCodeRoute: typeof AuthenticatedCaregiverJoinCodeRoute
   AuthenticatedCustomerAppJoinCodeRoute: typeof AuthenticatedCustomerAppJoinCodeRoute
@@ -2635,6 +2695,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedVaultHomeRoute: AuthenticatedVaultHomeRoute,
   AuthenticatedVaultSaveRoute: AuthenticatedVaultSaveRoute,
   AuthenticatedVaultSavedRoute: AuthenticatedVaultSavedRoute,
+  AuthenticatedVaultShopsRoute: AuthenticatedVaultShopsRoute,
   AuthenticatedOwnerIndexRoute: AuthenticatedOwnerIndexRoute,
   AuthenticatedCaregiverJoinCodeRoute: AuthenticatedCaregiverJoinCodeRoute,
   AuthenticatedCustomerAppJoinCodeRoute: AuthenticatedCustomerAppJoinCodeRoute,
@@ -2688,6 +2749,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiVoiceUnderstandRoute: ApiVoiceUnderstandRoute,
   DashboardsRoleRoute: DashboardsRoleRoute,
   DemoRoleRoute: DemoRoleRoute,
+  VaultJoinCodeRoute: VaultJoinCodeRoute,
+  VaultClaimCodeRoute: VaultClaimCodeRoute,
   JobsGroupRoute: JobsGroupRoute,
   JoinCodeRoute: JoinCodeRoute,
   RolesRoleRoute: RolesRoleRoute,

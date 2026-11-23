@@ -7,7 +7,7 @@ type T = { en: string; te: string };
 const p = (en: string, te: string): T => ({ en, te });
 
 export type DoorId = "customer" | "business" | "patient";
-export type VaultLink = { to: "/vault/saved" | "/customer-app" | "/business-app" | "/my-records"; label: T };
+export type VaultLink = { to: "/vault/saved" | "/vault/shops" | "/customer-app" | "/business-app" | "/my-records"; label: T };
 export type VaultDoor = { id: DoorId; to: VaultLink["to"]; label: T; note: T; more?: VaultLink[] };
 
 export const VAULT_DOORS: VaultDoor[] = [
@@ -19,7 +19,10 @@ export const VAULT_DOORS: VaultDoor[] = [
       "Keep links, notes, photos, videos and files. Bring in WhatsApp, Instagram and YouTube. Bills, quotes and orders from shops you joined.",
       "లింకులు, నోట్స్, ఫోటోలు, వీడియోలు, ఫైల్స్ ఉంచుకోండి. WhatsApp, Instagram, YouTube నుండి తీసుకురండి. మీరు చేరిన షాపుల బిల్లులు, కోట్‌లు, ఆర్డర్లు.",
     ),
-    more: [{ to: "/customer-app", label: p("My shops & orders", "నా షాపులు & ఆర్డర్లు") }],
+    more: [
+      { to: "/vault/shops", label: p("From my shops", "నా షాపుల నుండి") },
+      { to: "/customer-app", label: p("My shops & orders", "నా షాపులు & ఆర్డర్లు") },
+    ],
   },
   {
     id: "business",
