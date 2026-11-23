@@ -100,6 +100,7 @@ export const printUi = {
   reading: p("Reading the list…", "జాబితా చదువుతోంది…"),
   heading: p("List name (optional)", "జాబితా పేరు (ఐచ్ఛికం)"),
   copy: p("Copy", "కాపీ"),
+  share: p("Share (WhatsApp…)", "షేర్ (WhatsApp…)"),
   copied: p("Copied", "కాపీ అయింది"),
   print: p("Print / PDF", "ప్రింట్ / PDF"),
   again: p("New photo", "కొత్త ఫోటో"),

@@ -12,7 +12,6 @@ import { printCounts, printLines, printText, printUi as u, toShortageRows, type 
 type Msg = { en: string; te: string };
 const big =
   "flex min-h-16 cursor-pointer items-center justify-center gap-2 rounded-2xl bg-primary px-3 text-lg font-bold text-primary-foreground active:scale-[0.98]";
-const ghost = "min-h-12 rounded-xl border-2 border-primary px-3 font-bold text-primary disabled:opacity-50";
 const PRINT_CSS =
   "@media print{body *{visibility:hidden!important}#shortage-print,#shortage-print *{visibility:visible!important}#shortage-print{position:absolute;left:0;top:0;width:100%;padding:16px;font-size:14pt;white-space:pre-wrap}}";
 
@@ -23,7 +22,6 @@ export function ShortagePhotoRead({ biz }: { biz?: string | undefined }) {
   const [url, setUrl] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [text, setText] = useState("");
-  const [heading, setHeading] = useState("");
   const [read, setRead] = useState<PrintRead | null>(null);
   const [msg, setMsg] = useState<{ m: Msg; bad: boolean; retry?: boolean } | null>(null);
   const [armed, setArmed] = useState(false);
@@ -73,7 +71,7 @@ export function ShortagePhotoRead({ biz }: { biz?: string | undefined }) {
   }
 
   async function copy() {
-    const out = printText(text, heading);
+    const out = printText(text, "");
     if (!out) return;
     try { await navigator.clipboard.writeText(out); setMsg({ m: u.copied, bad: false }); }
     catch { setMsg({ m: u.failed, bad: true }); }
@@ -103,61 +101,60 @@ export function ShortagePhotoRead({ biz }: { biz?: string | undefined }) {
     }
   }
 
+  async function share() {
+    const out = printText(text, "");
+    if (!out) return;
+    try {
+      if (typeof navigator.share === "function") { await navigator.share({ text: out }); return; }
+    } catch (e) {
+      if ((e as Error)?.name === "AbortError") return;
+    }
+    await copy();
+  }
+
   const c = printCounts(text);
+  const icon = "flex min-h-16 items-center justify-center rounded-2xl border-2 border-primary text-3xl disabled:opacity-40";
   return (
-    <section className="space-y-3 rounded-2xl border-2 border-primary bg-card p-4">
+    <section className="space-y-3">
       <style>{PRINT_CSS}</style>
-      <h2 className="text-xl font-bold text-primary">{t(u.photoTitle)}</h2>
       <div className="grid grid-cols-2 gap-2">
-        <label className={big}>
-          {t(u.camera)}
+        <label className={big + " min-h-24 text-5xl"} aria-label={t(u.camera)}>
+          📷
           <input type="file" accept="image/*" capture="environment" className="sr-only" disabled={busy}
             onChange={(e) => { const fl = e.target.files; void picked(fl).finally(() => { e.target.value = ""; }); }} />
         </label>
-        <label className={big}>
-          {t(u.gallery)}
+        <label className={big + " min-h-24 text-5xl"} aria-label={t(u.gallery)}>
+          🖼️
           <input type="file" accept="image/*" className="sr-only" disabled={busy}
             onChange={(e) => { const fl = e.target.files; void picked(fl).finally(() => { e.target.value = ""; }); }} />
         </label>
       </div>
-      {busy && <p role="status" className="flex items-center gap-2 font-semibold"><Loader2 className="h-5 w-5 animate-spin" aria-hidden /> {t(u.reading)}</p>}
-      {url && (
-        <a href={url} target="_blank" rel="noopener" className="block overflow-hidden rounded-xl border bg-black">
-          <img src={url} alt="" className="mx-auto max-h-[28rem] w-full object-contain" />
-        </a>
-      )}
+      {busy && <p role="status" aria-label={t(u.reading)} className="flex justify-center"><Loader2 className="h-10 w-10 animate-spin text-primary" aria-hidden /></p>}
       {msg && (
-        <div role="status" className={`rounded-xl p-3 font-semibold ${msg.bad ? "bg-amber-100 text-amber-900" : "bg-emerald-100 text-emerald-900"}`}>
-          {t(msg.m)}
-          {msg.retry && file && <button type="button" onClick={() => void readPhoto(file)} className={`${ghost} ml-2`}>{t(u.tryAgain)}</button>}
+        <div role="status" className={`flex items-center justify-between gap-2 rounded-xl p-3 font-semibold ${msg.bad ? "bg-amber-100 text-amber-900" : "bg-emerald-100 text-emerald-900"}`}>
+          <span>{t(msg.m)}</span>
+          {msg.retry && file && <button type="button" aria-label={t(u.tryAgain)} onClick={() => void readPhoto(file)} className="min-h-11 min-w-11 rounded-lg border-2 border-current text-xl">🔄</button>}
         </div>
       )}
       {read && (
         <div className="space-y-2">
-          <input value={heading} onChange={(e) => setHeading(e.target.value)} placeholder={t(u.heading)} maxLength={80}
-            className="min-h-12 w-full rounded-lg border-2 border-input bg-background px-3" />
-          <textarea value={text} onChange={(e) => { setText(e.target.value); setArmed(false); }} rows={Math.min(24, Math.max(6, c.items + 1))}
-            spellCheck={false} className="w-full rounded-lg border-2 border-input bg-background p-3 font-mono text-base leading-8" />
-          <p className="text-sm font-semibold" role="status">
-            {c.items} {t(u.items)}
-            {c.check > 0 && <span className="text-amber-700"> · {c.check} {t(u.toCheck)}</span>}
-            {c.qty > 0 && <span className="text-amber-700"> · {c.qty} {t(u.qtyMissing)}</span>}
-            {read.skipped > 0 && <span> · {read.skipped} {t(u.skipped)}</span>}
-          </p>
-          {read.personal && <p role="status" className="text-sm">{t(u.personal)}</p>}
-          {read.cutOff && <p role="status" className="text-sm text-amber-700">{t(u.cutOff)}</p>}
-          <div className="grid grid-cols-2 gap-2">
-            <button type="button" onClick={() => void copy()} disabled={!c.items} className={ghost}>{t(u.copy)}</button>
-            <button type="button" onClick={() => window.print()} disabled={!c.items} className={ghost}>{t(u.print)}</button>
+          <div className="grid grid-cols-4 gap-2">
+            <button type="button" aria-label={t(u.share)} onClick={() => void share()} disabled={!c.items} className={icon}>📤</button>
+            <button type="button" aria-label={t(u.copy)} onClick={() => void copy()} disabled={!c.items} className={icon}>📋</button>
+            <button type="button" aria-label={t(u.print)} onClick={() => window.print()} disabled={!c.items} className={icon}>🖨️</button>
+            {biz
+              ? <button type="button" aria-label={t(u.addAll)} onClick={() => void addAll()} disabled={busy || !c.items} className={icon + " bg-primary text-primary-foreground"}>✅</button>
+              : <span />}
           </div>
-          {biz && (
-            <button type="button" onClick={() => void addAll()} disabled={busy || !c.items}
-              className="min-h-14 w-full rounded-xl bg-primary text-lg font-bold text-primary-foreground disabled:opacity-50">
-              {t(u.addAll)} ({c.items})
-            </button>
-          )}
-          <pre id="shortage-print" className="hidden print:block">{printText(text, heading)}</pre>
+          <textarea value={text} onChange={(e) => { setText(e.target.value); setArmed(false); }} rows={Math.min(30, Math.max(6, c.items + 1))}
+            spellCheck={false} aria-label={t(u.photoTitle)} className="w-full rounded-lg border-2 border-input bg-background p-3 font-mono text-base leading-8" />
+          <pre id="shortage-print" className="hidden print:block">{printText(text, "")}</pre>
         </div>
+      )}
+      {url && (
+        <a href={url} target="_blank" rel="noopener" className="block overflow-hidden rounded-xl border bg-black">
+          <img src={url} alt="" className="mx-auto max-h-[28rem] w-full object-contain" />
+        </a>
       )}
     </section>
   );

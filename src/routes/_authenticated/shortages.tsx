@@ -145,6 +145,9 @@ function Shortages({ biz }: { biz: string }) {
   return (
     <section className="space-y-4">
       <ShortagePhotoRead biz={biz} />
+      <details className="rounded-2xl border-2 bg-card p-3">
+      <summary aria-label="More" className="flex min-h-12 cursor-pointer list-none items-center justify-center text-3xl">➕</summary>
+      <div className="mt-3 space-y-4">
       <SayList title={{ en: "🎤 Say the shortage list", te: "🎤 షార్టేజ్ లిస్ట్ చెప్పండి" }} action={{ en: "✅ Add all", te: "✅ అన్నీ చేర్చు" }}
         busy={addMany.isPending} onAction={async (lines) => { setErr(null); setAdded(null); try { await addMany.mutateAsync(lines); return true; } catch { return false; } }} />
       {added && <p role="status" className="text-lg font-bold text-primary">{added}</p>}
@@ -158,6 +161,8 @@ function Shortages({ biz }: { biz: string }) {
         <button disabled={add.isPending} className="min-h-12 w-full rounded-xl bg-primary font-bold text-primary-foreground">{t(mUi.add)}</button>
       </form>
       <ShortageBulkAdd biz={biz} />
+      </div>
+      </details>
 
       {items.isLoading && <Loading />}
       {items.error && <LoadFailed message={mUi.loadFailed} onRetry={() => items.refetch()} />}
