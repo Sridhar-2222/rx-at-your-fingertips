@@ -2,21 +2,32 @@
 // The phone keeps a random key (same idea as Karimnagar Auto); the database stores only its SHA-256 (ka_device).
 // Services are a fixed, non-medical list (rule 00) and must match the CHECK in 20261123113814_seva_directory.sql.
 
-export const SERVICES = [
-  { id: "tailor", icon: "🧵", en: "Tailor", te: "దర్జీ" },
-  { id: "auto", icon: "🛺", en: "Auto", te: "ఆటో" },
-  { id: "labour", icon: "👷", en: "Labour", te: "కూలీ" },
-  { id: "repair", icon: "🔧", en: "Repair", te: "రిపేర్" },
-  { id: "cleaning", icon: "🧹", en: "Cleaning", te: "శుభ్రత" },
-  { id: "electrician", icon: "💡", en: "Electrician", te: "ఎలక్ట్రీషియన్" },
-  { id: "plumber", icon: "🚰", en: "Plumber", te: "ప్లంబర్" },
-  { id: "cook", icon: "🍳", en: "Cook", te: "వంటవారు" },
-  { id: "driver", icon: "🚗", en: "Driver", te: "డ్రైవర్" },
-  { id: "other", icon: "➕", en: "Other", te: "ఇతర" },
-] as const;
-export type ServiceId = (typeof SERVICES)[number]["id"];
-export const MAX_OFFERS = 6;
-export const serviceById = (id: string) => SERVICES.find((s) => s.id === id);
+// Kinds and items come from the database (seva_catalog), so new ones need no code change.
+export type SevaItem = { id: string; icon: string; en: string; te: string };
+export type SevaKind = SevaItem & { a_en: string; a_te: string; b_en: string; b_te: string; items: SevaItem[] };
+export type Side = "a" | "b";
+export const other = (s: Side): Side => (s === "a" ? "b" : "a");
+
+/** seva_catalog() JSON → kinds; anything malformed is dropped. */
+export function parseCatalog(v: unknown): SevaKind[] {
+  if (!Array.isArray(v)) return [];
+  const str = (x: unknown) => (typeof x === "string" ? x : "");
+  const item = (x: Record<string, unknown>): SevaItem => ({ id: str(x.id), icon: str(x.icon), en: str(x.en), te: str(x.te) });
+  return v.filter((k): k is Record<string, unknown> => !!k && typeof k === "object" && typeof (k as { id?: unknown }).id === "string")
+    .map((k) => ({
+      ...item(k), a_en: str(k.a_en), a_te: str(k.a_te), b_en: str(k.b_en), b_te: str(k.b_te),
+      items: Array.isArray(k.items) ? (k.items as Record<string, unknown>[]).filter((i) => i && typeof i.id === "string").map(item) : [],
+    }));
+}
+
+/** "jobs:driver:b" → readable label using the catalog; unknown parts are kept as written. */
+export function listingLabel(tag: string, kinds: SevaKind[], te: boolean): string {
+  const [k, i, side] = tag.split(":");
+  const kind = kinds.find((x) => x.id === k);
+  const it = kind?.items.find((x) => x.id === i);
+  const sideText = kind ? (side === "a" ? (te ? kind.a_te : kind.a_en) : (te ? kind.b_te : kind.b_en)) : side ?? "";
+  return `${it?.icon ?? ""} ${it ? (te ? it.te : it.en) : i ?? ""} · ${sideText}`.trim();
+}
 
 const KEY = "rxf-seva-key";
 /** This phone's secret key: 64 hex characters, made once and kept on the phone. */
@@ -47,21 +58,16 @@ export function cleanPhone(raw: string): string | null {
   return s.slice(0, 16);
 }
 
-export function toggleOffer(list: string[], id: string): string[] {
-  if (list.includes(id)) return list.filter((x) => x !== id);
-  return list.length >= MAX_OFFERS ? list : [...list, id];
-}
 
 /** Can this profile be switched to available? */
-export function readyToOffer(offers: string[], phone: string): boolean {
-  return offers.length > 0 && cleanPhone(phone) !== null;
-}
 
 /** Error code from a Supabase/Postgres error message → short bilingual text. */
 export function sevaError(message: string | undefined): { en: string; te: string } {
   const m = message ?? "";
   if (m.includes("bad_name")) return { en: "Type your name (2–40 letters).", te: "మీ పేరు రాయండి (2–40 అక్షరాలు)." };
   if (m.includes("busy")) return { en: "Busy. Try again in a minute.", te: "రద్దీగా ఉంది. ఒక నిమిషం తర్వాత ప్రయత్నించండి." };
+  if (m.includes("need_phone")) return { en: "Add your phone first (👤).", te: "ముందు మీ ఫోన్ చేర్చండి (👤)." };
+  if (m.includes("too_many")) return { en: "Too many listings. Remove some first.", te: "చాలా ఎక్కువ. కొన్ని తీసేయండి." };
   if (m.includes("not_joined")) return { en: "Tap ▶ Start first.", te: "ముందు ▶ ప్రారంభించండి నొక్కండి." };
   return { en: "Could not save. Check the internet and try again.", te: "సేవ్ కాలేదు. ఇంటర్నెట్ చూసి మళ్లీ ప్రయత్నించండి." };
 }
@@ -88,4 +94,9 @@ export const sevaUi = {
   notFound: p("No one with this code.", "ఈ కోడ్‌తో ఎవరూ లేరు."),
   share: p("📤 Share my code", "📤 నా కోడ్ పంపండి"),
   km: p("km", "కి.మీ"),
+  me: p("👤 Me", "👤 నేను"),
+  listMe: p("➕ List me here", "➕ నన్ను ఇక్కడ చేర్చండి"),
+  listed: p("✅ Listed — tap to remove", "✅ చేర్చారు — తీసేయడానికి నొక్కండి"),
+  iAm: p("I am", "నేను"),
+  myListings: p("My listings", "నా జాబితాలు"),
 };

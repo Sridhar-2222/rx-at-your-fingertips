@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
-import { cleanPhone, deviceKey, MAX_OFFERS, normalizeCode, readyToOffer, SERVICES, toggleOffer } from "./seva";
+import { cleanPhone, deviceKey, listingLabel, normalizeCode, other, parseCatalog } from "./seva";
 
 describe("seva", () => {
   test("device key is made once and kept", () => {
@@ -23,23 +23,27 @@ describe("seva", () => {
     expect(cleanPhone("98765 43210")).toBe("9876543210");
     expect(cleanPhone("+91 98765-43210")).toBe("+919876543210");
     expect(cleanPhone("12345")).toBe(null);
-    expect(readyToOffer(["tailor"], "9876543210")).toBe(true);
-    expect(readyToOffer([], "9876543210")).toBe(false);
-    expect(readyToOffer(["tailor"], "")).toBe(false);
   });
 
-  test("offers toggle with a limit", () => {
-    let l: string[] = [];
-    for (const s of SERVICES) l = toggleOffer(l, s.id);
-    expect(l.length).toBe(MAX_OFFERS);
-    expect(toggleOffer(l, l[0]!)).not.toContain(l[0]);
+  test("catalog parsing and labels", () => {
+    const kinds = parseCatalog([
+      { id: "jobs", icon: "💼", en: "Jobs", te: "ఉద్యోగాలు", a_en: "Employer: hiring", a_te: "యజమాని", b_en: "Employee: want work", b_te: "ఉద్యోగి",
+        items: [{ id: "driver", icon: "🚗", en: "Driver", te: "డ్రైవర్" }, null] },
+      null, { nope: 1 },
+    ]);
+    expect(kinds.length).toBe(1);
+    expect(kinds[0]!.items.length).toBe(1);
+    expect(listingLabel("jobs:driver:a", kinds, false)).toBe("🚗 Driver · Employer: hiring");
+    expect(listingLabel("jobs:driver:b", kinds, true)).toBe("🚗 డ్రైవర్ · ఉద్యోగి");
+    expect(listingLabel("rent:room:a", kinds, false)).toBe("room · a");
+    expect(other("a")).toBe("b");
+    expect(parseCatalog("x")).toEqual([]);
   });
 
-  test("service list matches the database CHECK and has no medicine", () => {
-    const sql = readFileSync(new URL("../../supabase/migrations/20261123113814_seva_directory.sql", import.meta.url), "utf8");
-    const m = sql.match(/offers <@ array\[([^\]]+)\]/);
-    const ids = (m?.[1] ?? "").split(",").map((x) => x.trim().replace(/'/g, ""));
-    expect(ids).toEqual(SERVICES.map((s) => s.id));
-    expect(ids.join(" ")).not.toMatch(/medic|pharm|drug/);
+  test("seed catalog has no medicine", () => {
+    const sql = readFileSync(new URL("../../supabase/migrations/20261123132122_seva_generic.sql", import.meta.url), "utf8");
+    const seed = sql.slice(sql.indexOf("insert into public.seva_items"), sql.indexOf("on conflict do nothing;", sql.indexOf("insert into public.seva_items")));
+    expect(seed.length).toBeGreaterThan(100);
+    expect(seed).not.toMatch(/medic|pharma|drug|tablet/i);
   });
 });

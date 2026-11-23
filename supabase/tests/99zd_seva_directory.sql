@@ -15,7 +15,8 @@ select public.seva_update(repeat('b', 64), '{tailor}', '9876500000', 'Far', true
 select t.ok('offers de-duplicated', (select offers from public.seva_me(repeat('a', 64))) = '{auto,tailor}');
 select t.ok('find returns both tailors, nearest first', (select array_agg(name order by km) from public.seva_find('tailor', 18.4386, 79.1290)) = '{"Zqseva One B","Zqseva Two"}');
 select t.ok('find by other service', (select count(*) from public.seva_find('auto', null, null) where name like 'Zqseva%') = 1);
-select t.ok('lookup shows phone while available', (select phone from public.seva_lookup((select code from public.seva_me(repeat('a', 64))))) = '9876543210');
+select public.seva_listing_set(repeat('a', 64), 'services', 'tailor', 'a', true);
+select t.ok('lookup shows phone while listed', (select phone from public.seva_lookup((select code from public.seva_me(repeat('a', 64))))) = '9876543210');
 select public.seva_update(repeat('b', 64), '{tailor}', '9876500000', 'Far', false, null, null);
 select t.ok('unavailable not found', not exists (select 1 from public.seva_find('tailor', null, null) where name = 'Zqseva Two'));
 select t.ok('lookup hides phone when unavailable', (select phone from public.seva_lookup((select code from public.seva_me(repeat('b', 64))))) is null);
