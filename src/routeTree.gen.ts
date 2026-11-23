@@ -97,13 +97,13 @@ import { Route as ApiCompanionRouteImport } from './routes/api/companion'
 import { Route as ApiGemmaExplainRouteImport } from './routes/api/gemma-explain'
 import { Route as ApiGemmaReadRouteImport } from './routes/api/gemma-read'
 import { Route as ApiOpenaiReadRouteImport } from './routes/api/openai-read'
+import { Route as ApiPushAckRouteImport } from './routes/api/push-ack'
+import { Route as ApiPushBizOrderRouteImport } from './routes/api/push-biz-order'
 import { Route as ApiPushKeyRouteImport } from './routes/api/push-key'
 import { Route as ApiPushOrderUpdateRouteImport } from './routes/api/push-order-update'
-import { Route as ApiPushBizOrderRouteImport } from './routes/api/push-biz-order'
-import { Route as ApiPushTradeOrderRouteImport } from './routes/api/push-trade-order'
-import { Route as ApiPushAckRouteImport } from './routes/api/push-ack'
-import { Route as ApiPushTestRouteImport } from './routes/api/push-test'
 import { Route as ApiPushSendRouteImport } from './routes/api/push-send'
+import { Route as ApiPushTestRouteImport } from './routes/api/push-test'
+import { Route as ApiPushTradeOrderRouteImport } from './routes/api/push-trade-order'
 import { Route as ApiReaderStatusRouteImport } from './routes/api/reader-status'
 import { Route as ApiShortageReadRouteImport } from './routes/api/shortage-read'
 import { Route as ApiVaultAskRouteImport } from './routes/api/vault-ask'
@@ -599,6 +599,16 @@ const ApiOpenaiReadRoute = ApiOpenaiReadRouteImport.update({
   path: '/api/openai-read',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPushAckRoute = ApiPushAckRouteImport.update({
+  id: '/api/push-ack',
+  path: '/api/push-ack',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPushBizOrderRoute = ApiPushBizOrderRouteImport.update({
+  id: '/api/push-biz-order',
+  path: '/api/push-biz-order',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPushKeyRoute = ApiPushKeyRouteImport.update({
   id: '/api/push-key',
   path: '/api/push-key',
@@ -609,19 +619,9 @@ const ApiPushOrderUpdateRoute = ApiPushOrderUpdateRouteImport.update({
   path: '/api/push-order-update',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiPushBizOrderRoute = ApiPushBizOrderRouteImport.update({
-  id: '/api/push-biz-order',
-  path: '/api/push-biz-order',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiPushTradeOrderRoute = ApiPushTradeOrderRouteImport.update({
-  id: '/api/push-trade-order',
-  path: '/api/push-trade-order',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiPushAckRoute = ApiPushAckRouteImport.update({
-  id: '/api/push-ack',
-  path: '/api/push-ack',
+const ApiPushSendRoute = ApiPushSendRouteImport.update({
+  id: '/api/push-send',
+  path: '/api/push-send',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPushTestRoute = ApiPushTestRouteImport.update({
@@ -629,9 +629,9 @@ const ApiPushTestRoute = ApiPushTestRouteImport.update({
   path: '/api/push-test',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiPushSendRoute = ApiPushSendRouteImport.update({
-  id: '/api/push-send',
-  path: '/api/push-send',
+const ApiPushTradeOrderRoute = ApiPushTradeOrderRouteImport.update({
+  id: '/api/push-trade-order',
+  path: '/api/push-trade-order',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiReaderStatusRoute = ApiReaderStatusRouteImport.update({
@@ -879,13 +879,13 @@ export interface FileRoutesByFullPath {
   '/api/gemma-explain': typeof ApiGemmaExplainRoute
   '/api/gemma-read': typeof ApiGemmaReadRoute
   '/api/openai-read': typeof ApiOpenaiReadRoute
+  '/api/push-ack': typeof ApiPushAckRoute
+  '/api/push-biz-order': typeof ApiPushBizOrderRoute
   '/api/push-key': typeof ApiPushKeyRoute
   '/api/push-order-update': typeof ApiPushOrderUpdateRoute
-  '/api/push-biz-order': typeof ApiPushBizOrderRoute
-  '/api/push-trade-order': typeof ApiPushTradeOrderRoute
-  '/api/push-ack': typeof ApiPushAckRoute
-  '/api/push-test': typeof ApiPushTestRoute
   '/api/push-send': typeof ApiPushSendRoute
+  '/api/push-test': typeof ApiPushTestRoute
+  '/api/push-trade-order': typeof ApiPushTradeOrderRoute
   '/api/reader-status': typeof ApiReaderStatusRoute
   '/api/shortage-read': typeof ApiShortageReadRoute
   '/api/vault-ask': typeof ApiVaultAskRoute
@@ -1005,13 +1005,13 @@ export interface FileRoutesByTo {
   '/api/gemma-explain': typeof ApiGemmaExplainRoute
   '/api/gemma-read': typeof ApiGemmaReadRoute
   '/api/openai-read': typeof ApiOpenaiReadRoute
+  '/api/push-ack': typeof ApiPushAckRoute
+  '/api/push-biz-order': typeof ApiPushBizOrderRoute
   '/api/push-key': typeof ApiPushKeyRoute
   '/api/push-order-update': typeof ApiPushOrderUpdateRoute
-  '/api/push-biz-order': typeof ApiPushBizOrderRoute
-  '/api/push-trade-order': typeof ApiPushTradeOrderRoute
-  '/api/push-ack': typeof ApiPushAckRoute
-  '/api/push-test': typeof ApiPushTestRoute
   '/api/push-send': typeof ApiPushSendRoute
+  '/api/push-test': typeof ApiPushTestRoute
+  '/api/push-trade-order': typeof ApiPushTradeOrderRoute
   '/api/reader-status': typeof ApiReaderStatusRoute
   '/api/shortage-read': typeof ApiShortageReadRoute
   '/api/vault-ask': typeof ApiVaultAskRoute
@@ -1133,13 +1133,13 @@ export interface FileRoutesById {
   '/api/gemma-explain': typeof ApiGemmaExplainRoute
   '/api/gemma-read': typeof ApiGemmaReadRoute
   '/api/openai-read': typeof ApiOpenaiReadRoute
+  '/api/push-ack': typeof ApiPushAckRoute
+  '/api/push-biz-order': typeof ApiPushBizOrderRoute
   '/api/push-key': typeof ApiPushKeyRoute
   '/api/push-order-update': typeof ApiPushOrderUpdateRoute
-  '/api/push-biz-order': typeof ApiPushBizOrderRoute
-  '/api/push-trade-order': typeof ApiPushTradeOrderRoute
-  '/api/push-ack': typeof ApiPushAckRoute
-  '/api/push-test': typeof ApiPushTestRoute
   '/api/push-send': typeof ApiPushSendRoute
+  '/api/push-test': typeof ApiPushTestRoute
+  '/api/push-trade-order': typeof ApiPushTradeOrderRoute
   '/api/reader-status': typeof ApiReaderStatusRoute
   '/api/shortage-read': typeof ApiShortageReadRoute
   '/api/vault-ask': typeof ApiVaultAskRoute
@@ -1261,13 +1261,13 @@ export interface FileRouteTypes {
     | '/api/gemma-explain'
     | '/api/gemma-read'
     | '/api/openai-read'
+    | '/api/push-ack'
+    | '/api/push-biz-order'
     | '/api/push-key'
     | '/api/push-order-update'
-    | '/api/push-biz-order'
-    | '/api/push-trade-order'
-    | '/api/push-ack'
-    | '/api/push-test'
     | '/api/push-send'
+    | '/api/push-test'
+    | '/api/push-trade-order'
     | '/api/reader-status'
     | '/api/shortage-read'
     | '/api/vault-ask'
@@ -1387,13 +1387,13 @@ export interface FileRouteTypes {
     | '/api/gemma-explain'
     | '/api/gemma-read'
     | '/api/openai-read'
+    | '/api/push-ack'
+    | '/api/push-biz-order'
     | '/api/push-key'
     | '/api/push-order-update'
-    | '/api/push-biz-order'
-    | '/api/push-trade-order'
-    | '/api/push-ack'
-    | '/api/push-test'
     | '/api/push-send'
+    | '/api/push-test'
+    | '/api/push-trade-order'
     | '/api/reader-status'
     | '/api/shortage-read'
     | '/api/vault-ask'
@@ -1514,13 +1514,13 @@ export interface FileRouteTypes {
     | '/api/gemma-explain'
     | '/api/gemma-read'
     | '/api/openai-read'
+    | '/api/push-ack'
+    | '/api/push-biz-order'
     | '/api/push-key'
     | '/api/push-order-update'
-    | '/api/push-biz-order'
-    | '/api/push-trade-order'
-    | '/api/push-ack'
-    | '/api/push-test'
     | '/api/push-send'
+    | '/api/push-test'
+    | '/api/push-trade-order'
     | '/api/reader-status'
     | '/api/shortage-read'
     | '/api/vault-ask'
@@ -1581,13 +1581,13 @@ export interface RootRouteChildren {
   ApiGemmaExplainRoute: typeof ApiGemmaExplainRoute
   ApiGemmaReadRoute: typeof ApiGemmaReadRoute
   ApiOpenaiReadRoute: typeof ApiOpenaiReadRoute
+  ApiPushAckRoute: typeof ApiPushAckRoute
+  ApiPushBizOrderRoute: typeof ApiPushBizOrderRoute
   ApiPushKeyRoute: typeof ApiPushKeyRoute
   ApiPushOrderUpdateRoute: typeof ApiPushOrderUpdateRoute
-  ApiPushBizOrderRoute: typeof ApiPushBizOrderRoute
-  ApiPushTradeOrderRoute: typeof ApiPushTradeOrderRoute
-  ApiPushAckRoute: typeof ApiPushAckRoute
-  ApiPushTestRoute: typeof ApiPushTestRoute
   ApiPushSendRoute: typeof ApiPushSendRoute
+  ApiPushTestRoute: typeof ApiPushTestRoute
+  ApiPushTradeOrderRoute: typeof ApiPushTradeOrderRoute
   ApiReaderStatusRoute: typeof ApiReaderStatusRoute
   ApiShortageReadRoute: typeof ApiShortageReadRoute
   ApiVaultAskRoute: typeof ApiVaultAskRoute
@@ -2225,6 +2225,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiOpenaiReadRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/push-ack': {
+      id: '/api/push-ack'
+      path: '/api/push-ack'
+      fullPath: '/api/push-ack'
+      preLoaderRoute: typeof ApiPushAckRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/push-biz-order': {
+      id: '/api/push-biz-order'
+      path: '/api/push-biz-order'
+      fullPath: '/api/push-biz-order'
+      preLoaderRoute: typeof ApiPushBizOrderRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/push-key': {
       id: '/api/push-key'
       path: '/api/push-key'
@@ -2239,25 +2253,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPushOrderUpdateRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/push-biz-order': {
-      id: '/api/push-biz-order'
-      path: '/api/push-biz-order'
-      fullPath: '/api/push-biz-order'
-      preLoaderRoute: typeof ApiPushBizOrderRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/push-trade-order': {
-      id: '/api/push-trade-order'
-      path: '/api/push-trade-order'
-      fullPath: '/api/push-trade-order'
-      preLoaderRoute: typeof ApiPushTradeOrderRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/push-ack': {
-      id: '/api/push-ack'
-      path: '/api/push-ack'
-      fullPath: '/api/push-ack'
-      preLoaderRoute: typeof ApiPushAckRouteImport
+    '/api/push-send': {
+      id: '/api/push-send'
+      path: '/api/push-send'
+      fullPath: '/api/push-send'
+      preLoaderRoute: typeof ApiPushSendRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/push-test': {
@@ -2267,11 +2267,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPushTestRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/push-send': {
-      id: '/api/push-send'
-      path: '/api/push-send'
-      fullPath: '/api/push-send'
-      preLoaderRoute: typeof ApiPushSendRouteImport
+    '/api/push-trade-order': {
+      id: '/api/push-trade-order'
+      path: '/api/push-trade-order'
+      fullPath: '/api/push-trade-order'
+      preLoaderRoute: typeof ApiPushTradeOrderRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/reader-status': {
@@ -2672,13 +2672,13 @@ const rootRouteChildren: RootRouteChildren = {
   ApiGemmaExplainRoute: ApiGemmaExplainRoute,
   ApiGemmaReadRoute: ApiGemmaReadRoute,
   ApiOpenaiReadRoute: ApiOpenaiReadRoute,
+  ApiPushAckRoute: ApiPushAckRoute,
+  ApiPushBizOrderRoute: ApiPushBizOrderRoute,
   ApiPushKeyRoute: ApiPushKeyRoute,
   ApiPushOrderUpdateRoute: ApiPushOrderUpdateRoute,
-  ApiPushBizOrderRoute: ApiPushBizOrderRoute,
-  ApiPushTradeOrderRoute: ApiPushTradeOrderRoute,
-  ApiPushAckRoute: ApiPushAckRoute,
-  ApiPushTestRoute: ApiPushTestRoute,
   ApiPushSendRoute: ApiPushSendRoute,
+  ApiPushTestRoute: ApiPushTestRoute,
+  ApiPushTradeOrderRoute: ApiPushTradeOrderRoute,
   ApiReaderStatusRoute: ApiReaderStatusRoute,
   ApiShortageReadRoute: ApiShortageReadRoute,
   ApiVaultAskRoute: ApiVaultAskRoute,
