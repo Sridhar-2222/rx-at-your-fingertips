@@ -20,6 +20,7 @@ export const Route = createFileRoute("/seva")({
 });
 
 const db = () => supabase as unknown as SupabaseClient;
+const BRAND = { name: { en: "Fingertip Seva", te: "ఫింగర్‌టిప్ సేవ" }, to: "/seva" as const };
 type Me = { code: string; name: string; phone: string | null; area: string | null; offers: string[]; available: boolean };
 type Person = { code: string; name: string; area: string | null; phone: string | null; km?: number | null };
 type Job = "menu" | "need" | "offer" | "code";
@@ -43,7 +44,7 @@ function SevaPage() {
   useEffect(() => { void load(); }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <SiteShell>
+    <SiteShell brand={BRAND}>
       <main className="mx-auto max-w-md space-y-4 px-4 py-5">
         {job !== "menu" && <button type="button" onClick={() => setJob("menu")} className="min-h-11 font-semibold text-primary">{t(u.back)}</button>}
         {loading ? <p className="flex justify-center"><Loader2 className="h-8 w-8 animate-spin text-primary" aria-hidden /></p>
