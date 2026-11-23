@@ -39,7 +39,12 @@ select t.ok('anon executes only explicitly allowed RPCs',
           'public.ka_cancel_announcement(text,uuid)',
           'public.ka_join(text,text,text,text)',
           'public.ka_me(text)',
-          'public.ka_members()'
+          'public.ka_members()',
+          'public.seva_join(text,text)',
+          'public.seva_me(text)',
+          'public.seva_update(text,text[],text,text,boolean,numeric,numeric)',
+          'public.seva_find(text,numeric,numeric)',
+          'public.seva_lookup(text)'
         ]) as transport(signature)
         where to_regprocedure(transport.signature) = p.oid
       )));
