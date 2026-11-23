@@ -18,7 +18,7 @@ import { addFile, addNote, listVaults, newCode, openByPhone, setVault, startVaul
 const input = "min-h-12 w-full min-w-0 rounded-lg border-2 border-input bg-background px-3";
 const big = "flex min-h-16 w-full items-center rounded-2xl border-2 border-primary/20 bg-card px-4 text-left text-lg font-bold";
 const origin = () => (typeof window !== "undefined" ? window.location.origin : undefined);
-type Page = { kind: "menu" } | { kind: "phone" } | { kind: "switches" } | { kind: "invite" } | { kind: "list" } | { kind: "vault"; id: string; fresh?: { code: string } };
+type Page = { kind: "menu" } | { kind: "phone" } | { kind: "switches" } | { kind: "invite" } | { kind: "list" } | { kind: "vault"; id: string; fresh?: { code: string } | undefined };
 
 export function BusinessVaults({ biz }: { biz: Business }) {
   const { t } = useLang();
@@ -179,7 +179,7 @@ function VaultList({ biz, onOpen }: { biz: Business; onOpen: (id: string) => voi
   );
 }
 
-function VaultPage({ biz, id, fresh }: { biz: Business; id: string; fresh?: { code: string } }) {
+function VaultPage({ biz, id, fresh }: { biz: Business; id: string; fresh?: { code: string } | undefined }) {
   const { t, lang } = useLang();
   const qc = useQueryClient();
   const manager = biz.role === "owner" || biz.role === "admin";
