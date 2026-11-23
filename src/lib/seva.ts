@@ -66,6 +66,8 @@ export function sevaError(message: string | undefined): { en: string; te: string
   const m = message ?? "";
   if (m.includes("bad_name")) return { en: "Type your name (2–40 letters).", te: "మీ పేరు రాయండి (2–40 అక్షరాలు)." };
   if (m.includes("busy")) return { en: "Busy. Try again in a minute.", te: "రద్దీగా ఉంది. ఒక నిమిషం తర్వాత ప్రయత్నించండి." };
+  if (m.includes("not_allowed")) return { en: "Medicines cannot be listed here.", te: "మందులు ఇక్కడ పెట్టలేరు." };
+  if (m.includes("bad_label")) return { en: "Type 2–40 letters.", te: "2–40 అక్షరాలు రాయండి." };
   if (m.includes("need_phone")) return { en: "Add your phone first (👤).", te: "ముందు మీ ఫోన్ చేర్చండి (👤)." };
   if (m.includes("too_many")) return { en: "Too many listings. Remove some first.", te: "చాలా ఎక్కువ. కొన్ని తీసేయండి." };
   if (m.includes("not_joined")) return { en: "Tap ▶ Start first.", te: "ముందు ▶ ప్రారంభించండి నొక్కండి." };
@@ -99,4 +101,7 @@ export const sevaUi = {
   listed: p("✅ Listed — tap to remove", "✅ చేర్చారు — తీసేయడానికి నొక్కండి"),
   iAm: p("I am", "నేను"),
   myListings: p("My listings", "నా జాబితాలు"),
+  addOwn: p("✍️ Add your own", "✍️ మీదే చేర్చండి"),
+  ownPlaceholder: p("e.g. Wedding decoration", "ఉదా: పెళ్లి అలంకరణ"),
+  add: p("➕ Add", "➕ చేర్చు"),
 };

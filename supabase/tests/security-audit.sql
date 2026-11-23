@@ -47,7 +47,8 @@ select rule, coalesce(string_agg(distinct obj, ', '), '') as violations, count(o
           'public.seva_profile(text,text,text,numeric,numeric)',
           'public.seva_listing_set(text,text,text,text,boolean)',
           'public.seva_my_listings(text)',
-          'public.seva_people(text,text,text,numeric,numeric)'
+          'public.seva_people(text,text,text,numeric,numeric)',
+          'public.seva_add_item(text,text,text,text)'
         ]) as transport(signature)
         where to_regprocedure(transport.signature) = f.oid
       )

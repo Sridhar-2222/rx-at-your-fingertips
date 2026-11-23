@@ -69,7 +69,8 @@ function SevaPage() {
           : view.v === "code" ? <CodeLookup kinds={kinds} />
           : !kind ? null
           : view.v === "kind" ? <ChooseSide kind={kind} go={(side) => setView({ v: "items", kind: kind.id, side })} />
-          : view.v === "items" ? <ChooseItem kind={kind} side={view.side} mine={mine} go={(item) => setView({ v: "item", kind: kind.id, side: view.side, item })} />
+          : view.v === "items" ? <ChooseItem kind={kind} side={view.side} mine={mine} keyHex={key} me={me} onChanged={load}
+              goMe={() => setView({ v: "me" })} go={(item) => setView({ v: "item", kind: kind.id, side: view.side, item })} />
           : <ItemPage keyHex={key} me={me} kind={kind} side={view.side} itemId={view.item} mine={mine} onChanged={load} goMe={() => setView({ v: "me" })} />}
       </main>
     </SiteShell>
@@ -137,9 +138,24 @@ function ChooseSide({ kind, go }: { kind: SevaKind; go: (s: Side) => void }) {
   );
 }
 
-function ChooseItem({ kind, side, mine, go }: { kind: SevaKind; side: Side; mine: Listing[]; go: (item: string) => void }) {
-  const { lang } = useLang();
+function ChooseItem({ kind, side, mine, go, keyHex, me, onChanged, goMe }: {
+  kind: SevaKind; side: Side; mine: Listing[]; go: (item: string) => void; keyHex: string; me: Me; onChanged: () => Promise<void>; goMe: () => void;
+}) {
+  const { t, lang } = useLang();
   const te = lang === "te";
+  const [open, setOpen] = useState(false);
+  const [label, setLabel] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  async function addOwn() {
+    if (!me.phone) { goMe(); return; }
+    setBusy(true); setErr(null);
+    const { data, error } = await db().rpc("seva_add_item", { p_key: keyHex, p_kind: kind.id, p_label: label.trim(), p_side: side });
+    setBusy(false);
+    if (error || typeof data !== "string") { setErr(t(sevaError(error?.message))); return; }
+    await onChanged();
+    go(data);
+  }
   return (
     <section className="space-y-3">
       <h1 className="text-center text-xl font-bold">{kind.icon} {sideText(kind, side, te)}</h1>
@@ -152,7 +168,16 @@ function ChooseItem({ kind, side, mine, go }: { kind: SevaKind; side: Side; mine
             </button>
           );
         })}
+        <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className={tile + " border-dashed"}>{t(u.addOwn)}</button>
       </div>
+      {open && (
+        <div className="space-y-2">
+          <input value={label} onChange={(e) => setLabel(e.target.value)} maxLength={40} placeholder={t(u.ownPlaceholder)} aria-label={t(u.addOwn)} className={input} />
+          <button type="button" disabled={busy || label.trim().length < 2} onClick={() => void addOwn()} className={bigBtn}>{busy ? "…" : `${t(u.add)} · ${sideText(kind, side, te)}`}</button>
+          {!me.phone && <p role="status" className="text-sm">{t(u.phoneShown)}</p>}
+          {err && <p role="alert" className="font-semibold text-destructive">{err}</p>}
+        </div>
+      )}
     </section>
   );
 }
