@@ -30,6 +30,7 @@ import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as TransportRouteImport } from './routes/transport'
+import { Route as SevaRouteImport } from './routes/seva'
 import { Route as VaultRouteImport } from './routes/vault'
 import { Route as AuthenticatedAccountsRouteImport } from './routes/_authenticated/accounts'
 import { Route as AuthenticatedAnnouncementsRouteImport } from './routes/_authenticated/announcements'
@@ -235,6 +236,11 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
 const TermsRoute = TermsRouteImport.update({
   id: '/terms',
   path: '/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SevaRoute = SevaRouteImport.update({
+  id: '/seva',
+  path: '/seva',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TransportRoute = TransportRouteImport.update({
@@ -829,6 +835,7 @@ export interface FileRoutesByFullPath {
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
   '/terms': typeof TermsRoute
+  '/seva': typeof SevaRoute
   '/transport': typeof TransportRoute
   '/vault': typeof VaultRoute
   '/accounts': typeof AuthenticatedAccountsRoute
@@ -958,6 +965,7 @@ export interface FileRoutesByTo {
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
   '/terms': typeof TermsRoute
+  '/seva': typeof SevaRoute
   '/transport': typeof TransportRoute
   '/vault': typeof VaultRoute
   '/accounts': typeof AuthenticatedAccountsRoute
@@ -1089,6 +1097,7 @@ export interface FileRoutesById {
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
   '/terms': typeof TermsRoute
+  '/seva': typeof SevaRoute
   '/transport': typeof TransportRoute
   '/vault': typeof VaultRoute
   '/_authenticated/accounts': typeof AuthenticatedAccountsRoute
@@ -1220,6 +1229,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/reset-password'
     | '/terms'
+    | '/seva'
     | '/transport'
     | '/vault'
     | '/accounts'
@@ -1349,6 +1359,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/reset-password'
     | '/terms'
+    | '/seva'
     | '/transport'
     | '/vault'
     | '/accounts'
@@ -1479,6 +1490,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/reset-password'
     | '/terms'
+    | '/seva'
     | '/transport'
     | '/vault'
     | '/_authenticated/accounts'
@@ -1610,6 +1622,7 @@ export interface RootRouteChildren {
   PrivacyRoute: typeof PrivacyRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   TermsRoute: typeof TermsRoute
+  SevaRoute: typeof SevaRoute
   TransportRoute: typeof TransportRoute
   VaultRoute: typeof VaultRoute
   ApiClaudeReadRoute: typeof ApiClaudeReadRoute
@@ -1785,6 +1798,13 @@ declare module '@tanstack/react-router' {
       path: '/terms'
       fullPath: '/terms'
       preLoaderRoute: typeof TermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/seva': {
+      id: '/seva'
+      path: '/seva'
+      fullPath: '/seva'
+      preLoaderRoute: typeof SevaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/transport': {
@@ -2726,6 +2746,7 @@ const rootRouteChildren: RootRouteChildren = {
   PrivacyRoute: PrivacyRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   TermsRoute: TermsRoute,
+  SevaRoute: SevaRoute,
   TransportRoute: TransportRoute,
   VaultRoute: VaultRoute,
   ApiClaudeReadRoute: ApiClaudeReadRoute,
