@@ -13,6 +13,7 @@ import { classifyStockFreshness, formatStockTimestamp, visibleReportedQuantity, 
 import { ShopPicker, useMyShops } from "@/hooks/use-my-shops";
 import { ShortageBulkAdd } from "@/components/shortage-bulk-add";
 import { SayList } from "@/components/say-list";
+import { ShortagePhotoRead } from "@/components/shortage-photo-read";
 import type { SpokenLine } from "@/lib/spoken-list";
 
 export const Route = createFileRoute("/_authenticated/shortages")({
@@ -143,6 +144,7 @@ function Shortages({ biz }: { biz: string }) {
   const label = (s: string) => t(s === "open" ? mUi.open : s === "ordered" ? mUi.ordered : mUi.done);
   return (
     <section className="space-y-4">
+      <ShortagePhotoRead biz={biz} />
       <SayList title={{ en: "🎤 Say the shortage list", te: "🎤 షార్టేజ్ లిస్ట్ చెప్పండి" }} action={{ en: "✅ Add all", te: "✅ అన్నీ చేర్చు" }}
         busy={addMany.isPending} onAction={async (lines) => { setErr(null); setAdded(null); try { await addMany.mutateAsync(lines); return true; } catch { return false; } }} />
       {added && <p role="status" className="text-lg font-bold text-primary">{added}</p>}
