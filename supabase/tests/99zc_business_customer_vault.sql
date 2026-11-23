@@ -1,4 +1,4 @@
--- Customer vaults opened by a business (20261123020000). Synthetic data only.
+-- Customer vaults opened by a business (20261123023313). Synthetic data only.
 -- O = owner of business A, S = staff of A, C = customer, D = second customer (joins A), Z = stranger, X = owner of B.
 reset role;
 insert into auth.users(id, email) values

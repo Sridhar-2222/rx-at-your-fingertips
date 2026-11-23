@@ -1,4 +1,4 @@
-// Customer vaults opened by a business: data calls (database 20261123020000, rules in lib/biz-vault-core.ts).
+// Customer vaults opened by a business: data calls (database 20261123023313, rules in lib/biz-vault-core.ts).
 // Clients only SELECT through RLS; every change goes through the checked customer_vault functions.
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";

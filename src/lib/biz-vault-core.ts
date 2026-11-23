@@ -1,4 +1,4 @@
-// Customer vaults opened by a business (owner, 23 Nov 2026; database 20261123020000). Pure rules and texts only, so
+// Customer vaults opened by a business (owner, 23 Nov 2026; database 20261123023313). Pure rules and texts only, so
 // they can be tested without the app. Data calls live in lib/biz-vault.ts.
 //
 // HARD RULE 00 (WhatsApp Commerce Policy): the message a business sends names only the shop, "your vault is ready"
