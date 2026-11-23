@@ -1,0 +1,32 @@
+-- Fingertip Seva generic kinds (20261123190000). Synthetic data only.
+select t.as_user(null);
+select t.ok('catalog has 4 kinds', jsonb_array_length(public.seva_catalog()) = 4);
+select t.ok('jobs has employer/employee', (select k->>'a_en' from jsonb_array_elements(public.seva_catalog()) k where k->>'id' = 'jobs') = 'Employer: hiring');
+select t.ok('catalog lists no medicine', public.seva_catalog()::text !~* '(medic|pharma|drug|tablet)');
+select t.ok('visitors cannot read listings', t.fails($$select * from public.seva_listings$$, ''));
+select t.ok('visitors cannot change catalog', t.fails($$insert into public.seva_kinds values ('x','x','x','x','x','x','x','x')$$, ''));
+select public.seva_join(repeat('e', 64), 'Zqgen Employer');
+select public.seva_join(repeat('f', 64), 'Zqgen Worker');
+select t.ok('listing needs phone', t.fails($$select public.seva_listing_set(repeat('e', 64), 'jobs', 'driver', 'a', true)$$, 'need_phone'));
+select public.seva_profile(repeat('e', 64), '9876511111', 'Bus stand', 18.43, 79.13);
+select public.seva_profile(repeat('f', 64), '9876522222', 'Market', 18.44, 79.14);
+select t.ok('bad item refused', t.fails($$select public.seva_listing_set(repeat('e', 64), 'jobs', 'medicine', 'a', true)$$, 'bad_item'));
+select t.ok('bad side refused', t.fails($$select public.seva_listing_set(repeat('e', 64), 'jobs', 'driver', 'c', true)$$, 'bad_side'));
+select public.seva_listing_set(repeat('e', 64), 'jobs', 'driver', 'a', true);
+select public.seva_listing_set(repeat('f', 64), 'jobs', 'driver', 'b', true);
+select public.seva_listing_set(repeat('f', 64), 'services', 'tailor', 'a', true);
+select t.ok('employee finds employer', (select name from public.seva_people('jobs', 'driver', 'a', null, null) where name like 'Zqgen%') = 'Zqgen Employer');
+select t.ok('employer finds employee', (select name from public.seva_people('jobs', 'driver', 'b', null, null) where name like 'Zqgen%') = 'Zqgen Worker');
+select t.ok('same person on two kinds', (select count(*) from public.seva_my_listings(repeat('f', 64))) = 2);
+select t.ok('lookup shows listings', (select offers from public.seva_lookup((select code from public.seva_me(repeat('f', 64))))) = '{services:tailor:a,jobs:driver:b}'
+  or (select offers from public.seva_lookup((select code from public.seva_me(repeat('f', 64))))) = '{jobs:driver:b,services:tailor:a}');
+select public.seva_listing_set(repeat('f', 64), 'jobs', 'driver', 'b', false);
+select t.ok('remove listing', not exists (select 1 from public.seva_people('jobs', 'driver', 'b', null, null) where name = 'Zqgen Worker'));
+select public.seva_profile(repeat('f', 64), '', 'Market', null, null);
+select t.ok('clearing phone removes all listings', (select count(*) from public.seva_my_listings(repeat('f', 64))) = 0);
+select t.ok('lookup hides phone with no listings', (select phone from public.seva_lookup((select code from public.seva_me(repeat('f', 64))))) is null);
+reset role;
+insert into public.seva_kinds values ('tuition','📚','Tuition','ట్యూషన్','Teacher','టీచర్','Student','విద్యార్థి',50,true);
+insert into public.seva_items (kind,id,icon,en,te) values ('tuition','maths','➗','Maths','గణితం');
+select t.ok('catalog shows the new kind', jsonb_array_length(public.seva_catalog()) = 5);
+select t.ok('medicine item refused by catalog check', t.fails($$insert into public.seva_items (kind,id,icon,en,te) values ('services','meds','x','Medicines','x')$$, ''));
