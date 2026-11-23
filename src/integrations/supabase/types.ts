@@ -148,6 +148,38 @@ export type Database = {
           },
         ]
       }
+      business_plans: {
+        Row: {
+          business_id: string
+          plan: string
+          premium_until: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          business_id: string
+          plan?: string
+          premium_until?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          business_id?: string
+          plan?: string
+          premium_until?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "business_plans_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: true
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       businesses: {
         Row: {
           created_at: string
@@ -1575,36 +1607,197 @@ export type Database = {
           },
         ]
       }
-      patient_medicines: {
+      patient_appointments: {
         Row: {
           created_at: string
-          dose: string | null
-          every_days: number
           id: string
-          last_refill: string
-          name: string
+          kind: string
+          place: string | null
+          prepare: string | null
+          purpose: string | null
+          starts_at: string
+          status: string
+          title: string
           updated_at: string
           user_id: string
         }
         Insert: {
           created_at?: string
-          dose?: string | null
-          every_days?: number
           id?: string
-          last_refill?: string
-          name: string
+          kind: string
+          place?: string | null
+          prepare?: string | null
+          purpose?: string | null
+          starts_at: string
+          status?: string
+          title: string
           updated_at?: string
           user_id?: string
         }
         Update: {
           created_at?: string
+          id?: string
+          kind?: string
+          place?: string | null
+          prepare?: string | null
+          purpose?: string | null
+          starts_at?: string
+          status?: string
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      patient_caregivers: {
+        Row: {
+          accepted_at: string | null
+          caregiver_id: string | null
+          code: string | null
+          created_at: string
+          ended_at: string | null
+          expires_at: string
+          id: string
+          label: string
+          last_viewed_at: string | null
+          patient_id: string
+          see_appointments: boolean
+          see_doses: boolean
+          see_readings: boolean
+          status: string
+        }
+        Insert: {
+          accepted_at?: string | null
+          caregiver_id?: string | null
+          code?: string | null
+          created_at?: string
+          ended_at?: string | null
+          expires_at?: string
+          id?: string
+          label: string
+          last_viewed_at?: string | null
+          patient_id?: string
+          see_appointments?: boolean
+          see_doses?: boolean
+          see_readings?: boolean
+          status?: string
+        }
+        Update: {
+          accepted_at?: string | null
+          caregiver_id?: string | null
+          code?: string | null
+          created_at?: string
+          ended_at?: string | null
+          expires_at?: string
+          id?: string
+          label?: string
+          last_viewed_at?: string | null
+          patient_id?: string
+          see_appointments?: boolean
+          see_doses?: boolean
+          see_readings?: boolean
+          status?: string
+        }
+        Relationships: []
+      }
+      patient_dose_log: {
+        Row: {
+          day: string
+          id: string
+          medicine_id: string
+          noted_at: string
+          slot: string
+          status: string
+          user_id: string
+        }
+        Insert: {
+          day: string
+          id?: string
+          medicine_id: string
+          noted_at?: string
+          slot: string
+          status: string
+          user_id?: string
+        }
+        Update: {
+          day?: string
+          id?: string
+          medicine_id?: string
+          noted_at?: string
+          slot?: string
+          status?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "patient_dose_log_medicine_id_fkey"
+            columns: ["medicine_id"]
+            isOneToOne: false
+            referencedRelation: "patient_medicines"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      patient_medicines: {
+        Row: {
+          created_at: string
+          dose: string | null
+          end_on: string | null
+          every_days: number
+          food: string | null
+          id: string
+          last_refill: string
+          name: string
+          prescriber: string | null
+          remind_at: string | null
+          remind_note: string | null
+          repeat: string
+          start_on: string | null
+          take_at: string | null
+          times: string[]
+          updated_at: string
+          user_id: string
+          weekday: number | null
+        }
+        Insert: {
+          created_at?: string
           dose?: string | null
+          end_on?: string | null
           every_days?: number
+          food?: string | null
+          id?: string
+          last_refill?: string
+          name: string
+          prescriber?: string | null
+          remind_at?: string | null
+          remind_note?: string | null
+          repeat?: string
+          start_on?: string | null
+          take_at?: string | null
+          times?: string[]
+          updated_at?: string
+          user_id?: string
+          weekday?: number | null
+        }
+        Update: {
+          created_at?: string
+          dose?: string | null
+          end_on?: string | null
+          every_days?: number
+          food?: string | null
           id?: string
           last_refill?: string
           name?: string
+          prescriber?: string | null
+          remind_at?: string | null
+          remind_note?: string | null
+          repeat?: string
+          start_on?: string | null
+          take_at?: string | null
+          times?: string[]
           updated_at?: string
           user_id?: string
+          weekday?: number | null
         }
         Relationships: []
       }
@@ -1683,6 +1876,117 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      patient_profile: {
+        Row: {
+          allergies: string | null
+          allow_reminders: boolean
+          big_text: boolean
+          birth_year: number | null
+          breakfast_at: string | null
+          budget: string | null
+          chemist_name: string | null
+          conditions: string[]
+          contact_by: string | null
+          created_at: string
+          dinner_at: string | null
+          doctor_food_rules: string | null
+          doctor_name: string | null
+          emergency_name: string | null
+          emergency_phone: string | null
+          food: string | null
+          has_helper: boolean
+          helper_name: string | null
+          helper_phone: string | null
+          hospital_name: string | null
+          lunch_at: string | null
+          mobility: string | null
+          preferred_name: string | null
+          pregnant: boolean | null
+          quiet_from: string | null
+          quiet_to: string | null
+          sleep_at: string | null
+          slow_speech: boolean
+          speak_everything: boolean
+          town: string | null
+          updated_at: string
+          user_id: string
+          usual_meals: string | null
+          wake_at: string | null
+        }
+        Insert: {
+          allergies?: string | null
+          allow_reminders?: boolean
+          big_text?: boolean
+          birth_year?: number | null
+          breakfast_at?: string | null
+          budget?: string | null
+          chemist_name?: string | null
+          conditions?: string[]
+          contact_by?: string | null
+          created_at?: string
+          dinner_at?: string | null
+          doctor_food_rules?: string | null
+          doctor_name?: string | null
+          emergency_name?: string | null
+          emergency_phone?: string | null
+          food?: string | null
+          has_helper?: boolean
+          helper_name?: string | null
+          helper_phone?: string | null
+          hospital_name?: string | null
+          lunch_at?: string | null
+          mobility?: string | null
+          preferred_name?: string | null
+          pregnant?: boolean | null
+          quiet_from?: string | null
+          quiet_to?: string | null
+          sleep_at?: string | null
+          slow_speech?: boolean
+          speak_everything?: boolean
+          town?: string | null
+          updated_at?: string
+          user_id?: string
+          usual_meals?: string | null
+          wake_at?: string | null
+        }
+        Update: {
+          allergies?: string | null
+          allow_reminders?: boolean
+          big_text?: boolean
+          birth_year?: number | null
+          breakfast_at?: string | null
+          budget?: string | null
+          chemist_name?: string | null
+          conditions?: string[]
+          contact_by?: string | null
+          created_at?: string
+          dinner_at?: string | null
+          doctor_food_rules?: string | null
+          doctor_name?: string | null
+          emergency_name?: string | null
+          emergency_phone?: string | null
+          food?: string | null
+          has_helper?: boolean
+          helper_name?: string | null
+          helper_phone?: string | null
+          hospital_name?: string | null
+          lunch_at?: string | null
+          mobility?: string | null
+          preferred_name?: string | null
+          pregnant?: boolean | null
+          quiet_from?: string | null
+          quiet_to?: string | null
+          sleep_at?: string | null
+          slow_speech?: boolean
+          speak_everything?: boolean
+          town?: string | null
+          updated_at?: string
+          user_id?: string
+          usual_meals?: string | null
+          wake_at?: string | null
+        }
+        Relationships: []
       }
       patient_record_share_opens: {
         Row: {
@@ -2209,6 +2513,98 @@ export type Database = {
           phone?: string | null
           preferred_lang?: string
           updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      push_dose_sent: {
+        Row: {
+          day: string
+          last_at: string
+          medicine_id: string
+          sends: number
+          slot: string
+          user_id: string
+        }
+        Insert: {
+          day: string
+          last_at?: string
+          medicine_id: string
+          sends?: number
+          slot: string
+          user_id: string
+        }
+        Update: {
+          day?: string
+          last_at?: string
+          medicine_id?: string
+          sends?: number
+          slot?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "push_dose_sent_medicine_id_fkey"
+            columns: ["medicine_id"]
+            isOneToOne: false
+            referencedRelation: "patient_medicines"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      push_sent: {
+        Row: {
+          day: string
+          sent_at: string
+          slot: string
+          user_id: string
+        }
+        Insert: {
+          day: string
+          sent_at?: string
+          slot: string
+          user_id: string
+        }
+        Update: {
+          day?: string
+          sent_at?: string
+          slot?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      push_subscriptions: {
+        Row: {
+          auth: string
+          created_at: string
+          endpoint: string
+          fail_count: number
+          id: string
+          lang: string
+          last_ok_at: string | null
+          p256dh: string
+          user_id: string
+        }
+        Insert: {
+          auth: string
+          created_at?: string
+          endpoint: string
+          fail_count?: number
+          id?: string
+          lang?: string
+          last_ok_at?: string | null
+          p256dh: string
+          user_id?: string
+        }
+        Update: {
+          auth?: string
+          created_at?: string
+          endpoint?: string
+          fail_count?: number
+          id?: string
+          lang?: string
+          last_ok_at?: string | null
+          p256dh?: string
           user_id?: string
         }
         Relationships: []
@@ -3029,6 +3425,114 @@ export type Database = {
           },
         ]
       }
+      transport_driver_announcements: {
+        Row: {
+          created_at: string
+          device_hash: string | null
+          from_place: string
+          id: string
+          leaves_at: string
+          phone: string | null
+          status: string
+          to_place: string
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          device_hash?: string | null
+          from_place: string
+          id?: string
+          leaves_at: string
+          phone?: string | null
+          status?: string
+          to_place: string
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          device_hash?: string | null
+          from_place?: string
+          id?: string
+          leaves_at?: string
+          phone?: string | null
+          status?: string
+          to_place?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      transport_members: {
+        Row: {
+          code: string
+          created_at: string
+          device_hash: string
+          id: string
+          name: string
+          role: string
+          updated_at: string
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          device_hash: string
+          id?: string
+          name: string
+          role: string
+          updated_at?: string
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          device_hash?: string
+          id?: string
+          name?: string
+          role?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      transport_trip_requests: {
+        Row: {
+          created_at: string
+          device_hash: string | null
+          expires_at: string
+          id: string
+          lat: number
+          lng: number
+          located_at: string
+          phone: string | null
+          status: string
+          to_place: string
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          device_hash?: string | null
+          expires_at?: string
+          id?: string
+          lat: number
+          lng: number
+          located_at?: string
+          phone?: string | null
+          status?: string
+          to_place: string
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          device_hash?: string | null
+          expires_at?: string
+          id?: string
+          lat?: number
+          lng?: number
+          located_at?: string
+          phone?: string | null
+          status?: string
+          to_place?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       vital_deliveries: {
         Row: {
           claimed_at: string | null
@@ -3093,6 +3597,7 @@ export type Database = {
           device_label: string | null
           external_id: string | null
           id: string
+          meal_context: string | null
           method: string
           metric: string
           observed_at: string
@@ -3112,6 +3617,7 @@ export type Database = {
           device_label?: string | null
           external_id?: string | null
           id?: string
+          meal_context?: string | null
           method: string
           metric: string
           observed_at: string
@@ -3131,6 +3637,7 @@ export type Database = {
           device_label?: string | null
           external_id?: string | null
           id?: string
+          meal_context?: string | null
           method?: string
           metric?: string
           observed_at?: string
@@ -3153,6 +3660,8 @@ export type Database = {
           last_inbound_at: string | null
           opted_in: boolean
           opted_out_at: string | null
+          segment: string | null
+          segment_at: string | null
           updated_at: string
           wa_number: string
         }
@@ -3162,6 +3671,8 @@ export type Database = {
           last_inbound_at?: string | null
           opted_in?: boolean
           opted_out_at?: string | null
+          segment?: string | null
+          segment_at?: string | null
           updated_at?: string
           wa_number: string
         }
@@ -3171,6 +3682,8 @@ export type Database = {
           last_inbound_at?: string | null
           opted_in?: boolean
           opted_out_at?: string | null
+          segment?: string | null
+          segment_at?: string | null
           updated_at?: string
           wa_number?: string
         }
@@ -3500,6 +4013,7 @@ export type Database = {
       }
     }
     Functions: {
+      accept_caregiver_invite: { Args: { p_code: string }; Returns: string }
       accept_trade_invite: {
         Args: { p_chemist: string; p_code: string }
         Returns: string
@@ -3527,8 +4041,13 @@ export type Database = {
         }
         Returns: string
       }
+      business_plan_of: { Args: { p_business: string }; Returns: string }
       can_access_chemist_capture: { Args: { p_path: string }; Returns: boolean }
       can_access_prescription: { Args: { p_rx: string }; Returns: boolean }
+      can_owner_view_capture_object: {
+        Args: { p_path: string }
+        Returns: boolean
+      }
       can_publish_announcements: {
         Args: { p_business: string }
         Returns: boolean
@@ -3552,6 +4071,19 @@ export type Database = {
           ratings: number
         }[]
       }
+      caregiver_display_name: { Args: { p_user: string }; Returns: string }
+      caregiver_patients: {
+        Args: never
+        Returns: {
+          accepted_at: string
+          link_id: string
+          patient_name: string
+          see_appointments: boolean
+          see_doses: boolean
+          see_readings: boolean
+        }[]
+      }
+      caregiver_view: { Args: { p_link: string }; Returns: Json }
       claim_claude_read: { Args: { p_draft: string }; Returns: boolean }
       claim_vital_delivery: {
         Args: { p_day: string; p_user: string }
@@ -3562,6 +4094,15 @@ export type Database = {
       close_care_inquiry: { Args: { p_id: string }; Returns: undefined }
       confirm_chemist_capture: {
         Args: { p_details: Json; p_id: string; p_verified: boolean }
+        Returns: string
+      }
+      create_caregiver_invite: {
+        Args: {
+          p_appointments: boolean
+          p_doses: boolean
+          p_label: string
+          p_readings: boolean
+        }
         Returns: string
       }
       create_my_workspace: {
@@ -3578,6 +4119,18 @@ export type Database = {
           p_note: string
         }
         Returns: string
+      }
+      end_caregiver: { Args: { p_id: string }; Returns: undefined }
+      find_capture_photos: {
+        Args: { p_business: string }
+        Returns: {
+          created_at: string
+          details: Json
+          id: string
+          operation: string
+          own: boolean
+          photos: Json
+        }[]
       }
       get_connect_contacts: {
         Args: { p_limit?: number; p_search?: string }
@@ -3619,7 +4172,102 @@ export type Database = {
         Args: { p_code: string; p_consent: boolean }
         Returns: string
       }
+      ka_announce: {
+        Args: {
+          p_from: string
+          p_key: string
+          p_leaves_at: string
+          p_phone: string
+          p_to: string
+        }
+        Returns: string
+      }
+      ka_announcements: {
+        Args: { p_key: string }
+        Returns: {
+          created_at: string
+          from_place: string
+          id: string
+          leaves_at: string
+          mine: boolean
+          phone: string
+          to_place: string
+        }[]
+      }
+      ka_cancel_announcement: {
+        Args: { p_id: string; p_key: string }
+        Returns: boolean
+      }
+      ka_cancel_trip: {
+        Args: { p_id: string; p_key: string }
+        Returns: boolean
+      }
+      ka_device: { Args: { p_key: string }; Returns: string }
+      ka_join: {
+        Args: {
+          p_key: string
+          p_letters: string
+          p_name: string
+          p_role: string
+        }
+        Returns: string
+      }
+      ka_me: {
+        Args: { p_key: string }
+        Returns: {
+          code: string
+          name: string
+          role: string
+        }[]
+      }
+      ka_members: {
+        Args: never
+        Returns: {
+          code: string
+          joined_at: string
+          name: string
+          role: string
+        }[]
+      }
+      ka_move_trip: {
+        Args: { p_id: string; p_key: string; p_lat: number; p_lng: number }
+        Returns: boolean
+      }
+      ka_post_trip: {
+        Args: {
+          p_key: string
+          p_lat: number
+          p_lng: number
+          p_phone: string
+          p_to: string
+        }
+        Returns: string
+      }
+      ka_trips: {
+        Args: { p_key: string }
+        Returns: {
+          created_at: string
+          expires_at: string
+          id: string
+          lat: number
+          lng: number
+          located_at: string
+          mine: boolean
+          phone: string
+          to_place: string
+        }[]
+      }
       leave_shop: { Args: { p_business: string }; Returns: undefined }
+      list_business_plans: {
+        Args: never
+        Returns: {
+          business_id: string
+          business_name: string
+          kind: string
+          plan: string
+          premium_until: string
+        }[]
+      }
       list_business_staff: {
         Args: { p_business: string }
         Returns: {
@@ -3824,6 +4472,13 @@ export type Database = {
         Returns: string
       }
       member_role: { Args: { p_business: string }; Returns: string }
+      my_business_plan: {
+        Args: { p_business: string }
+        Returns: {
+          plan: string
+          premium_until: string
+        }[]
+      }
       my_claude_read_share: {
         Args: { p_business: string }
         Returns: {
@@ -3850,6 +4505,16 @@ export type Database = {
           credited: number
           outstanding: number
           paid: number
+        }[]
+      }
+      preview_caregiver_invite: {
+        Args: { p_code: string }
+        Returns: {
+          label: string
+          patient_name: string
+          see_appointments: boolean
+          see_doses: boolean
+          see_readings: boolean
         }[]
       }
       preview_join_code: {
@@ -4007,6 +4672,10 @@ export type Database = {
         Args: { p_business: string; p_role: string; p_user: string }
         Returns: string
       }
+      set_business_plan: {
+        Args: { p_business: string; p_plan: string; p_until?: string }
+        Returns: string
+      }
       set_care_listing_active: {
         Args: { p_active: boolean; p_id: string }
         Returns: undefined
@@ -4017,6 +4686,15 @@ export type Database = {
       }
       set_care_profile_verified: {
         Args: { p_note: string; p_profile: string; p_verified: boolean }
+        Returns: undefined
+      }
+      set_caregiver_permissions: {
+        Args: {
+          p_appointments: boolean
+          p_doses: boolean
+          p_id: string
+          p_readings: boolean
+        }
         Returns: undefined
       }
       set_claude_read_limit: {
@@ -4077,6 +4755,10 @@ export type Database = {
         Returns: string
       }
       take_back_return: { Args: { p_id: string }; Returns: number }
+      ttr_move: {
+        Args: { p_id: string; p_lat: number; p_lng: number }
+        Returns: boolean
+      }
       unlink_my_whatsapp: { Args: never; Returns: boolean }
       voice_expiry_by_month: {
         Args: { p_business: string }
