@@ -1,6 +1,6 @@
 // Fingertip Seva (owner, 23 Nov 2026): everyone gets a code (KNR-1234), offers and/or needs services, no sign-in.
 // The phone keeps a random key (same idea as Karimnagar Auto); the database stores only its SHA-256 (ka_device).
-// Services are a fixed, non-medical list (rule 00) and must match the CHECK in 20261123120000_seva_directory.sql.
+// Services are a fixed, non-medical list (rule 00) and must match the CHECK in 20261123113814_seva_directory.sql.
 
 export const SERVICES = [
   { id: "tailor", icon: "🧵", en: "Tailor", te: "దర్జీ" },

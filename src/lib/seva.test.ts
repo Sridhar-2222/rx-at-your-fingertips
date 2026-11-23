@@ -36,7 +36,7 @@ describe("seva", () => {
   });
 
   test("service list matches the database CHECK and has no medicine", () => {
-    const sql = readFileSync(new URL("../../supabase/migrations/20261123120000_seva_directory.sql", import.meta.url), "utf8");
+    const sql = readFileSync(new URL("../../supabase/migrations/20261123113814_seva_directory.sql", import.meta.url), "utf8");
     const m = sql.match(/offers <@ array\[([^\]]+)\]/);
     const ids = (m?.[1] ?? "").split(",").map((x) => x.trim().replace(/'/g, ""));
     expect(ids).toEqual(SERVICES.map((s) => s.id));

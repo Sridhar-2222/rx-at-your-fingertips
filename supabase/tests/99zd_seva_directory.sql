@@ -1,4 +1,4 @@
--- Fingertip Seva directory (20261123120000). Synthetic data only.
+-- Fingertip Seva directory (20261123113814). Synthetic data only.
 select t.as_user(null);
 select t.ok('visitors cannot read the seva table', t.fails($$select * from public.seva_members$$, ''));
 select t.ok('join gives a KNR code', public.seva_join(repeat('a', 64), 'Zqseva One') ~ '^KNR-[0-9]{4}$');
