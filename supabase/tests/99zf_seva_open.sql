@@ -1,4 +1,4 @@
--- Fingertip Seva open catalog (20261123200000). Synthetic data only.
+-- Fingertip Seva open catalog (20261123133619). Synthetic data only.
 select t.as_user(null);
 select t.ok('supply and anything kinds', public.seva_catalog()::text ~ '"supply"' and public.seva_catalog()::text ~ '"anything"');
 select t.ok('hospital job exists', public.seva_catalog()::text ~ 'Hospital staff');
