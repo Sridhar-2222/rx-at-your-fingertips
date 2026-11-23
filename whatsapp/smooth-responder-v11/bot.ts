@@ -1,0 +1,216 @@
+// v11: front desk adds 8 – Fingertip Seva (seva.ts); the group is remembered only when no other part answered.
+// WhatsApp Cloud API bot logic — pure, runtime-agnostic (WebCrypto), unit tested.
+// Unlinked numbers get only menus and app links. Account actions for LINKED numbers live in ops.ts (v6).
+
+export type Lang = "te" | "en";
+export type Intent = "menu" | "stop" | "start" | "lang_te" | "lang_en" | "search" | "chemist" | "distributor" | "patient" | "doctor" | "hospital" | "business" | "hotel" | "unknown";
+/** v10 front desk: who the person says they are (stored on wa_contacts.segment, server-only). */
+export type Segment = "patient" | "chemist" | "distributor" | "doctor" | "hospital" | "business" | "visitor";
+export const SEGMENT_OF: Partial<Record<Intent, Segment>> = { patient: "patient", chemist: "chemist", distributor: "distributor", doctor: "doctor", hospital: "hospital", business: "business", search: "visitor" };
+
+export function verifyChallenge(q: URLSearchParams, token: string | undefined): string | null {
+  if (!token) return null;
+  if (q.get("hub.mode") !== "subscribe") return null;
+  if (!timingSafeEqualStr(q.get("hub.verify_token") ?? "", token)) return null;
+  const c = q.get("hub.challenge");
+  return c && /^[A-Za-z0-9_-]{1,200}$/.test(c) ? c : null;
+}
+
+function timingSafeEqualStr(a: string, b: string): boolean {
+  if (a.length !== b.length) return false;
+  let r = 0;
+  for (let i = 0; i < a.length; i++) r |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return r === 0;
+}
+
+// HMAC over the exact bytes Meta signed. A string is encoded as UTF-8; pass the raw bytes when you have them.
+export async function hmacHex(secret: string, body: string | Uint8Array<ArrayBuffer>): Promise<string> {
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const bytes = typeof body === "string" ? new TextEncoder().encode(body) : body;
+  const sig = await crypto.subtle.sign("HMAC", key, bytes);
+  return [...new Uint8Array(sig)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+// Fails closed: no secret, no header, or a header that is not exactly "sha256=" + 64 hex digits is rejected.
+export async function verifySignature(rawBody: string | Uint8Array<ArrayBuffer>, header: string | null, appSecret: string | undefined): Promise<boolean> {
+  if (!appSecret || !header) return false;
+  const got = /^sha256=([0-9a-fA-F]{64})$/.exec(header.trim())?.[1];
+  if (!got) return false;
+  const expected = await hmacHex(appSecret, rawBody);
+  return timingSafeEqualStr(got.toLowerCase(), expected);
+}
+
+export type Media = { id: string; mime: string; filename: string | null };
+/** v7: forwarded = WhatsApp marked the message as forwarded (context.forwarded / frequently_forwarded). */
+export type Inbound = { id: string; from: string; text: string; kind: string; phoneNumberId: string | null; media?: Media; forwarded?: boolean };
+export type StatusEv = { id: string; status: string; at: string | null; error: string | null };
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Raw = any;
+export function parsePayload(p: unknown): { messages: Inbound[]; statuses: StatusEv[] } {
+  const messages: Inbound[] = []; const statuses: StatusEv[] = [];
+  const entries: Raw[] = (p as Raw)?.entry;
+  if (!Array.isArray(entries)) return { messages, statuses };
+  for (const e of entries) {
+    for (const ch of (Array.isArray(e?.changes) ? e.changes : []) as Raw[]) {
+      const v: Raw = ch?.value ?? {};
+      const pid: string | null = typeof v.metadata?.phone_number_id === "string" ? v.metadata.phone_number_id : null;
+      for (const m of (Array.isArray(v.messages) ? v.messages : []) as Raw[]) {
+        if (typeof m?.id !== "string" || typeof m.from !== "string" || !/^\d{6,15}$/.test(m.from)) continue;
+        const kind = String(m.type ?? "unknown");
+        const text = kind === "text" ? String(m.text?.body ?? "")
+          : kind === "interactive" ? String(m.interactive?.button_reply?.id ?? m.interactive?.list_reply?.id ?? "")
+          : kind === "button" ? String(m.button?.payload ?? "") : "";
+        // v6: photos and documents carry their media id so a LINKED person can choose to save them to their vault.
+        const md: Raw = kind === "image" ? m.image : kind === "document" ? m.document : null;
+        const media: Media | undefined = md && typeof md.id === "string" && /^[0-9A-Za-z_-]{1,100}$/.test(md.id)
+          ? { id: md.id, mime: String(md.mime_type ?? "").toLowerCase().split(";")[0]!.trim(), filename: typeof md.filename === "string" ? md.filename.slice(0, 120) : null }
+          : undefined;
+        // v7: up to 4000 characters so forwarded links and notes arrive whole (WhatsApp allows 4096).
+        const forwarded = m.context?.forwarded === true || m.context?.frequently_forwarded === true;
+        messages.push({ id: m.id, from: m.from, text: text.slice(0, 4000), kind, phoneNumberId: pid, ...(media ? { media } : {}), ...(forwarded ? { forwarded: true } : {}) });
+      }
+      for (const s of (Array.isArray(v.statuses) ? v.statuses : []) as Raw[]) {
+        if (typeof s?.id !== "string") continue;
+        const err: Raw = Array.isArray(s.errors) ? s.errors[0] : null;
+        const ts = Number(s.timestamp);
+        statuses.push({ id: s.id, status: String(s.status ?? ""), at: Number.isFinite(ts) && ts > 0 ? new Date(ts * 1000).toISOString() : null, error: err ? `${err.code ?? ""} ${err.title ?? ""}`.trim() : null });
+      }
+    }
+  }
+  return { messages, statuses };
+}
+
+export function intentOf(text: string): Intent {
+  const s = text.trim().toLowerCase();
+  if (/^(stop|unsubscribe|ఆపు|ఆపండి)$/.test(s)) return "stop";
+  if (/^(start|subscribe)$/.test(s)) return "start";
+  if (/^(hi|hello|hey|menu|namaste|నమస్తే|హాయ్|0)$/.test(s)) return "menu";
+  if (s === "lang_te" || s === "తెలుగు" || s === "telugu") return "lang_te";
+  if (s === "lang_en" || s === "english") return "lang_en";
+  // v10 front desk numbers (owner, 22 Nov 2026): who are you? → your own app page.
+  if (s === "1" || /^(patient|family|రోగి|పేషెంట్|కుటుంబం)$/.test(s)) return "patient";
+  if (s === "2" || /^(chemist|pharmacy|medical shop|మెడికల్ షాప్|కెమిస్ట్)$/.test(s)) return "chemist";
+  if (s === "3" || /^(distributor|wholesale|డిస్ట్రిబ్యూటర్)$/.test(s)) return "distributor";
+  if (s === "4" || /^(doctor|clinic|డాక్టర్|క్లినిక్)$/.test(s)) return "doctor";
+  if (s === "5" || /^(hospital|ఆసుపత్రి|హాస్పిటల్)$/.test(s)) return "hospital";
+  if (s === "6" || /^(business|kirana|store|వ్యాపారం|దుకాణం)$/.test(s)) return "business";
+  if (s === "7" || /^(search|find|ambulance|108|వెతకండి)$/.test(s)) return "search";
+  // Kept from the live bot (version 33, deployed outside GitHub): HOTEL opens the Fingertip Easy Hotel app.
+  if (s === "hotel" || s === "హోటల్") return "hotel";
+  return "unknown";
+}
+
+const HOTEL_APP_URL = "https://fingertip-easy-hotel.sridharrenukunta91.chatgpt.site";
+
+const LINKS = { search: "/directory", chemist: "/roles/chemist", distributor: "/roles/distributor", patient: "/roles/patient", doctor: "/roles/doctor", hospital: "/roles/hospital", business: "/business-app" } as const;
+const NAMES = {
+  patient: ["రోగి / కుటుంబం", "Patient / family"], chemist: ["మెడికల్ షాప్", "Medical shop"], distributor: ["డిస్ట్రిబ్యూటర్", "Distributor"],
+  doctor: ["డాక్టర్ / క్లినిక్", "Doctor / clinic"], hospital: ["ఆసుపత్రి", "Hospital"], business: ["ఇతర షాప్ / వ్యాపారం", "Other shop / business"], search: ["ఆసుపత్రి, అంబులెన్స్ వెతకడం", "Find hospital / ambulance"],
+} as const;
+
+export function replyFor(intent: Intent, lang: Lang, appUrl: string): string | null {
+  const te = lang === "te";
+  const u = (p: string) => `${appUrl.replace(/\/$/, "")}${p}`;
+  switch (intent) {
+    case "stop": return te ? "మీకు ఇక సందేశాలు రావు. మళ్ళీ కావాలంటే START పంపండి." : "You will not get more messages. Send START to opt back in.";
+    case "start":
+    case "menu":
+    case "unknown":
+      // v10 front desk: one question, one number reply.
+      return te
+        ? `Rx Fingertip కు స్వాగతం 🙏\nమీరు ఎవరు? ఒక సంఖ్య పంపండి:\n1 – ${NAMES.patient[0]}\n2 – ${NAMES.chemist[0]}\n3 – ${NAMES.distributor[0]}\n4 – ${NAMES.doctor[0]}\n5 – ${NAMES.hospital[0]}\n6 – ${NAMES.business[0]}\n7 – ${NAMES.search[0]}\n8 – 🤝 ఫింగర్‌టిప్ సేవ (పని, సేవలు, అద్దె, రవాణా)\nEnglish కోసం ENGLISH. ఆపడానికి STOP.`
+        : `Welcome to Rx Fingertip 🙏\nWho are you? Reply one number:\n1 – ${NAMES.patient[1]}\n2 – ${NAMES.chemist[1]}\n3 – ${NAMES.distributor[1]}\n4 – ${NAMES.doctor[1]}\n5 – ${NAMES.hospital[1]}\n6 – ${NAMES.business[1]}\n7 – ${NAMES.search[1]}\n8 – 🤝 Fingertip Seva (work, services, rent, transport)\nSend TELUGU for Telugu. Send STOP to opt out.`;
+    case "hotel": return (te ? "Fingertip Easy Hotel యాప్ తెరవండి: " : "Open Fingertip Easy Hotel: ") + HOTEL_APP_URL;
+    case "lang_te": return replyFor("menu", "te", appUrl);
+    case "lang_en": return replyFor("menu", "en", appUrl);
+    case "search": case "patient": case "chemist": case "distributor": case "doctor": case "hospital": case "business": {
+      const name = NAMES[intent][te ? 0 : 1];
+      return te
+        ? `✅ ${name}\nమీ యాప్ ఇక్కడ తెరవండి (ఉచితం):\n${u(LINKS[intent])}\nమెనూ కోసం 0 పంపండి.`
+        : `✅ ${name}\nOpen your app here (free):\n${u(LINKS[intent])}\nSend 0 for the menu.`;
+    }
+  }
+}
+
+// Utility alert templates (must be created and approved in Meta before live use). v9: no order or bill templates —
+// orders, bills and payments never go on WhatsApp (Rule 00); only a neutral "open the app" notice with a short ref.
+export const ALERT_TEMPLATES = {
+  app_notice: { category: "UTILITY", params: ["ref"] },
+} as const;
+export type AlertName = keyof typeof ALERT_TEMPLATES;
+
+export function buildAlert(to: string, name: AlertName, params: string[], lang: Lang) {
+  const def = ALERT_TEMPLATES[name];
+  if (!/^\d{6,15}$/.test(to)) throw new Error("bad_number");
+  if (params.length !== def.params.length || params.some((p) => !/^[A-Za-z0-9 \-#/]{1,40}$/.test(p))) throw new Error("bad_params");
+  return { messaging_product: "whatsapp", to, type: "template", template: { name, language: { code: lang === "te" ? "te" : "en" }, components: [{ type: "body", parameters: params.map((text) => ({ type: "text", text })) }] } };
+}
+
+const RANK: Record<string, number> = { dry_run: 0, accepted: 1, sent: 2, delivered: 3, read: 4, failed: 5 };
+export function nextStatus(cur: string, incoming: string): string {
+  if (!(incoming in RANK)) return cur;
+  return (RANK[incoming] ?? 0) > (RANK[cur] ?? 0) ? incoming : cur;
+}
+
+// Orchestration with injectable storage/sender so it can be exercised without Meta.
+export type BotStore = {
+  claimEvent(id: string, from: string, kind: string): Promise<boolean>; // false = already processed
+  finishEvent(id: string, intent: string, error: string | null): Promise<void>;
+  getContact(n: string): Promise<{ opted_in: boolean; lang: Lang } | null>;
+  upsertContact(n: string, c: { opted_in?: boolean; lang?: Lang; segment?: Segment; segment_at?: string }): Promise<void>;
+  recordOutbound(o: { to: string; kind: string; reply_to: string; wa_message_id: string | null; status: string; error: string | null }): Promise<void>;
+  applyStatus(s: StatusEv): Promise<void>;
+};
+export type Sender = (body: unknown, phoneNumberId: string | null) => Promise<{ id: string | null; status: string; error: string | null }>;
+
+/** v6: account actions for linked numbers (ops.ts). Returns the reply, or undefined to fall back to the menu. */
+export type OpsHook = (m: Inbound, lang: Lang) => Promise<string | null | undefined>;
+
+export async function processPayload(payload: unknown, store: BotStore, send: Sender, appUrl: string, ops?: OpsHook) {
+  const { messages, statuses } = parsePayload(payload);
+  for (const s of statuses) await store.applyStatus(s);
+  for (const m of messages) {
+    if (!(await store.claimEvent(m.id, m.from, m.kind))) continue;
+    const intent = intentOf(m.text);
+    try {
+      const c = await store.getContact(m.from);
+      let lang: Lang = c?.lang ?? "te";
+      if (intent === "lang_te") lang = "te"; if (intent === "lang_en") lang = "en";
+      if (intent === "stop") await store.upsertContact(m.from, { opted_in: false, lang });
+      else if (intent === "start" || !c) await store.upsertContact(m.from, { opted_in: true, lang });
+      else await store.upsertContact(m.from, { lang });
+      // Opted-out contacts get nothing except the one STOP confirmation.
+      if (c && !c.opted_in && intent !== "start" && intent !== "stop") { await store.finishEvent(m.id, intent, null); continue; }
+      const base = intent === "stop" || intent === "start" || intent === "lang_te" || intent === "lang_en" || intent === "hotel";
+      const handled = !base && ops ? await ops(m, lang) : undefined;
+      // v10: remember who they said they are, so the team can see the groups (server-only column).
+      // v11: only when the front desk answered (a "1" inside a Seva step is not "patient").
+      const seg = SEGMENT_OF[intent];
+      if (seg && handled === undefined) await store.upsertContact(m.from, { segment: seg, segment_at: new Date().toISOString() });
+      const text = handled !== undefined ? handled : replyFor(intent, lang, appUrl);
+      if (text) {
+        const target = { messaging_product: "whatsapp", to: m.from };
+        const textReply = { ...target, type: "text", text: { body: text, preview_url: false } };
+        let r = intent === "hotel"
+          ? await send({
+            ...target, type: "interactive", interactive: {
+              type: "cta_url",
+              body: { text: lang === "te" ? "Fingertip Easy Hotel తెరవండి. అవసరమైతే మీ ChatGPT ఖాతాతో సైన్ ఇన్ చేయండి." : "Open Fingertip Easy Hotel. Sign in with your ChatGPT account if prompted." },
+              action: { name: "cta_url", parameters: { display_text: "Open Hotel App", url: HOTEL_APP_URL } },
+            },
+          }, m.phoneNumberId)
+          : await send(textReply, m.phoneNumberId);
+        if (intent === "hotel" && r.status === "failed" && /^4\d\d /.test(r.error ?? "")) {
+          r = await send(textReply, m.phoneNumberId);
+        }
+        await store.recordOutbound({ to: m.from, kind: "reply", reply_to: m.id, wa_message_id: r.id, status: r.status, error: r.error });
+      }
+      await store.finishEvent(m.id, intent, null);
+    } catch (e) {
+      await store.finishEvent(m.id, intent, String((e as Error).message).slice(0, 300));
+      throw e;
+    }
+  }
+  return { messages: messages.length, statuses: statuses.length };
+}
