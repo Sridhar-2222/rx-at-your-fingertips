@@ -59,9 +59,9 @@ test("duplicate deliveries reply once; opted-out users get no menu", async () =>
   expect(out.length).toBe(2);
 });
 
-test("bot logic matches the smooth-responder v7 copy", async () => {
+test("bot logic matches the smooth-responder v12 copy", async () => {
   const a = await Bun.file(new URL("./wa-bot.ts", import.meta.url)).text();
-  const b = await Bun.file(new URL("../../whatsapp/smooth-responder-v11/bot.ts", import.meta.url)).text();
+  const b = await Bun.file(new URL("../../whatsapp/smooth-responder-v12/bot.ts", import.meta.url)).text();
   expect(a).toBe(b);
 });
 
@@ -79,3 +79,22 @@ test("v10 front desk: one question, a number gives the right app page and the gr
   expect(sent[0]).toContain("/roles/chemist");
   expect(saved.some((c) => (c as { segment?: string }).segment === "chemist")).toBe(true);
 });
+
+test("DEMO and D1–D4 give the demo shop in both languages", () => {
+    expect(intentOf("demo")).toBe("demo");
+    expect(intentOf("DEMO")).toBe("demo");
+    expect(intentOf("d1")).toBe("demo_1");
+    expect(intentOf("D 4")).toBe("demo_4");
+    expect(intentOf("d5")).toBe("unknown");
+    expect(replyFor("demo", "te", "https://x")).toContain("లక్ష్మి సిల్క్స్");
+    expect(replyFor("demo_1", "en", "https://x")).toContain("Pochampally");
+    expect(replyFor("demo_4", "en", "https://x")).toContain("owner");
+  });
+test("demo words skip the linked-number actions", async () => {
+    const sent: unknown[] = [];
+    const store = { claimEvent: async () => true, finishEvent: async () => {}, getContact: async () => ({ opted_in: true, lang: "en" as const }), upsertContact: async () => {}, recordOutbound: async () => {}, applyStatus: async () => {} };
+    const ops = async () => "vault reply";
+    const payload = { entry: [{ changes: [{ value: { metadata: { phone_number_id: "1" }, messages: [{ id: "m1", from: "919000000000", type: "text", text: { body: "DEMO" } }] } }] }] };
+    await processPayload(payload, store, async (b) => { sent.push(b); return { id: "w", status: "accepted", error: null }; }, "https://x", ops);
+    expect(JSON.stringify(sent[0])).toContain("Lakshmi Silks");
+  });

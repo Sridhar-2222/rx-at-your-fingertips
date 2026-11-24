@@ -3,7 +3,7 @@
 // Unlinked numbers get only menus and app links. Account actions for LINKED numbers live in ops.ts (v6).
 
 export type Lang = "te" | "en";
-export type Intent = "menu" | "stop" | "start" | "lang_te" | "lang_en" | "search" | "chemist" | "distributor" | "patient" | "doctor" | "hospital" | "business" | "hotel" | "unknown";
+export type Intent = "menu" | "stop" | "start" | "lang_te" | "lang_en" | "search" | "chemist" | "distributor" | "patient" | "doctor" | "hospital" | "business" | "hotel" | "demo" | "demo_1" | "demo_2" | "demo_3" | "demo_4" | "unknown";
 /** v10 front desk: who the person says they are (stored on wa_contacts.segment, server-only). */
 export type Segment = "patient" | "chemist" | "distributor" | "doctor" | "hospital" | "business" | "visitor";
 export const SEGMENT_OF: Partial<Record<Intent, Segment>> = { patient: "patient", chemist: "chemist", distributor: "distributor", doctor: "doctor", hospital: "hospital", business: "business", search: "visitor" };
@@ -98,6 +98,9 @@ export function intentOf(text: string): Intent {
   if (s === "7" || /^(search|find|ambulance|108|వెతకండి)$/.test(s)) return "search";
   // Kept from the live bot (version 33, deployed outside GitHub): HOTEL opens the Fingertip Easy Hotel app.
   if (s === "hotel" || s === "హోటల్") return "hotel";
+  // v12 demo shop (owner, 25 Nov 2026): a pretend sari shop so family can try the business bot. Example data only.
+  if (/^(demo|డెమో|shop demo)$/.test(s)) return "demo";
+  const d = /^d\s*([1-4])$/.exec(s); if (d) return `demo_${d[1]}` as Intent;
   return "unknown";
 }
 
@@ -108,6 +111,24 @@ const NAMES = {
   patient: ["రోగి / కుటుంబం", "Patient / family"], chemist: ["మెడికల్ షాప్", "Medical shop"], distributor: ["డిస్ట్రిబ్యూటర్", "Distributor"],
   doctor: ["డాక్టర్ / క్లినిక్", "Doctor / clinic"], hospital: ["ఆసుపత్రి", "Hospital"], business: ["ఇతర షాప్ / వ్యాపారం", "Other shop / business"], search: ["ఆసుపత్రి, అంబులెన్స్ వెతకడం", "Find hospital / ambulance"],
 } as const;
+
+const DEMO = {
+  te: {
+    demo: "🛍️ లక్ష్మి సిల్క్స్ (డెమో షాప్) కు స్వాగతం\nఒకటి పంపండి:\nD1 – పట్టు చీరలు\nD2 – కాటన్ చీరలు\nD3 – సమయం, అడ్రస్\nD4 – యజమానితో మాట్లాడండి\n(ఇది డెమో మాత్రమే. ధరలు ఉదాహరణలు.)",
+    demo_1: "పట్టు చీరలు:\n• పోచంపల్లి పట్టు – ₹4,800 (చేనేత, 6 మీ)\n• కంచి పట్టు – ₹9,500 (జరీ అంచు)\n• ధర్మవరం పట్టు – ₹6,200\nకావాలంటే D4 పంపండి. మెనూ: DEMO",
+    demo_2: "కాటన్ చీరలు:\n• గద్వాల్ కాటన్ – ₹1,450\n• మంగళగిరి కాటన్ – ₹980\n• నారాయణపేట – ₹1,200\nకావాలంటే D4 పంపండి. మెనూ: DEMO",
+    demo_3: "సమయం: ఉదయం 10 – రాత్రి 9 (ప్రతిరోజు)\nఅడ్రస్: మెయిన్ రోడ్, కరీంనగర్ (డెమో)\nమెనూ: DEMO",
+    demo_4: "✅ మీ అభ్యర్థన యజమానికి పంపాము. వారు మీకు కాల్ చేస్తారు.\n(డెమో: నిజమైన షాప్‌లో ఇది యజమాని ఫోన్‌కు వెళ్తుంది.)\nమెనూ: DEMO",
+  },
+  en: {
+    demo: "🛍️ Welcome to Lakshmi Silks (demo shop)\nReply one:\nD1 – Silk sarees\nD2 – Cotton sarees\nD3 – Timings and address\nD4 – Talk to the owner\n(Demo only. Prices are examples.)",
+    demo_1: "Silk sarees:\n• Pochampally silk – ₹4,800 (handloom, 6 m)\n• Kanchi silk – ₹9,500 (zari border)\n• Dharmavaram silk – ₹6,200\nWant one? Send D4. Menu: DEMO",
+    demo_2: "Cotton sarees:\n• Gadwal cotton – ₹1,450\n• Mangalagiri cotton – ₹980\n• Narayanpet – ₹1,200\nWant one? Send D4. Menu: DEMO",
+    demo_3: "Open 10 am – 9 pm, every day\nAddress: Main Road, Karimnagar (demo)\nMenu: DEMO",
+    demo_4: "✅ Your request has gone to the owner. They will call you.\n(Demo: in a real shop this goes to the owner's phone.)\nMenu: DEMO",
+  },
+} as const;
+export const isDemo = (i: Intent) => i === "demo" || i.startsWith("demo_");
 
 export function replyFor(intent: Intent, lang: Lang, appUrl: string): string | null {
   const te = lang === "te";
@@ -121,6 +142,7 @@ export function replyFor(intent: Intent, lang: Lang, appUrl: string): string | n
       return te
         ? `Rx Fingertip కు స్వాగతం 🙏\nమీరు ఎవరు? ఒక సంఖ్య పంపండి:\n1 – ${NAMES.patient[0]}\n2 – ${NAMES.chemist[0]}\n3 – ${NAMES.distributor[0]}\n4 – ${NAMES.doctor[0]}\n5 – ${NAMES.hospital[0]}\n6 – ${NAMES.business[0]}\n7 – ${NAMES.search[0]}\n8 – 🤝 ఫింగర్‌టిప్ సేవ (పని, సేవలు, అద్దె, రవాణా)\nEnglish కోసం ENGLISH. ఆపడానికి STOP.`
         : `Welcome to Rx Fingertip 🙏\nWho are you? Reply one number:\n1 – ${NAMES.patient[1]}\n2 – ${NAMES.chemist[1]}\n3 – ${NAMES.distributor[1]}\n4 – ${NAMES.doctor[1]}\n5 – ${NAMES.hospital[1]}\n6 – ${NAMES.business[1]}\n7 – ${NAMES.search[1]}\n8 – 🤝 Fingertip Seva (work, services, rent, transport)\nSend TELUGU for Telugu. Send STOP to opt out.`;
+    case "demo": case "demo_1": case "demo_2": case "demo_3": case "demo_4": return DEMO[lang][intent];
     case "hotel": return (te ? "Fingertip Easy Hotel యాప్ తెరవండి: " : "Open Fingertip Easy Hotel: ") + HOTEL_APP_URL;
     case "lang_te": return replyFor("menu", "te", appUrl);
     case "lang_en": return replyFor("menu", "en", appUrl);
@@ -182,7 +204,7 @@ export async function processPayload(payload: unknown, store: BotStore, send: Se
       else await store.upsertContact(m.from, { lang });
       // Opted-out contacts get nothing except the one STOP confirmation.
       if (c && !c.opted_in && intent !== "start" && intent !== "stop") { await store.finishEvent(m.id, intent, null); continue; }
-      const base = intent === "stop" || intent === "start" || intent === "lang_te" || intent === "lang_en" || intent === "hotel";
+      const base = intent === "stop" || intent === "start" || intent === "lang_te" || intent === "lang_en" || intent === "hotel" || isDemo(intent);
       const handled = !base && ops ? await ops(m, lang) : undefined;
       // v10: remember who they said they are, so the team can see the groups (server-only column).
       // v11: only when the front desk answered (a "1" inside a Seva step is not "patient").
