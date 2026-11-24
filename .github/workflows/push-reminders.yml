@@ -1,9 +1,8 @@
 # Medicine reminders (owner, 19 Nov 2026, step 7c): every 15 minutes, ask the published app to send any reminders
 # that are due. Does nothing until the owner adds the PUSH_CRON_SECRET repository secret. No other secret is used.
 name: push-reminders
+# 24 Nov 2026: the 15-minute timer moved to Supabase (pg_cron job rxf-push-reminders); this stays for a manual run.
 on:
-  schedule:
-    - cron: "*/15 * * * *"
   workflow_dispatch:
 permissions:
   contents: read
