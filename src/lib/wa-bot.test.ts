@@ -98,3 +98,11 @@ test("demo words skip the linked-number actions", async () => {
     await processPayload(payload, store, async (b) => { sent.push(b); return { id: "w", status: "accepted", error: null }; }, "https://x", ops);
     expect(JSON.stringify(sent[0])).toContain("Lakshmi Silks");
   });
+
+test("v12 hospital demo: HDEMO and H1–H5", () => {
+  expect(intentOf("HDEMO")).toBe("hdemo");
+  expect(intentOf("h3")).toBe("hdemo_3");
+  expect(intentOf("h6")).toBe("unknown");
+  expect(replyFor("hdemo", "en", "https://x")).toContain("Sri Sai Hospital");
+  expect(replyFor("hdemo_5", "te", "https://x")).toContain("108");
+});

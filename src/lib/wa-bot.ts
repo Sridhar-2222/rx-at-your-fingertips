@@ -3,7 +3,7 @@
 // Unlinked numbers get only menus and app links. Account actions for LINKED numbers live in ops.ts (v6).
 
 export type Lang = "te" | "en";
-export type Intent = "menu" | "stop" | "start" | "lang_te" | "lang_en" | "search" | "chemist" | "distributor" | "patient" | "doctor" | "hospital" | "business" | "hotel" | "demo" | "demo_1" | "demo_2" | "demo_3" | "demo_4" | "unknown";
+export type Intent = "menu" | "stop" | "start" | "lang_te" | "lang_en" | "search" | "chemist" | "distributor" | "patient" | "doctor" | "hospital" | "business" | "hotel" | "demo" | "demo_1" | "demo_2" | "demo_3" | "demo_4" | "hdemo" | "hdemo_1" | "hdemo_2" | "hdemo_3" | "hdemo_4" | "hdemo_5" | "unknown";
 /** v10 front desk: who the person says they are (stored on wa_contacts.segment, server-only). */
 export type Segment = "patient" | "chemist" | "distributor" | "doctor" | "hospital" | "business" | "visitor";
 export const SEGMENT_OF: Partial<Record<Intent, Segment>> = { patient: "patient", chemist: "chemist", distributor: "distributor", doctor: "doctor", hospital: "hospital", business: "business", search: "visitor" };
@@ -101,6 +101,8 @@ export function intentOf(text: string): Intent {
   // v12 demo shop (owner, 25 Nov 2026): a pretend sari shop so family can try the business bot. Example data only.
   if (/^(demo|డెమో|shop demo)$/.test(s)) return "demo";
   const d = /^d\s*([1-4])$/.exec(s); if (d) return `demo_${d[1]}` as Intent;
+  if (/^(hdemo|hospital demo|ఆసుపత్రి డెమో)$/.test(s)) return "hdemo";
+  const h = /^h\s*([1-5])$/.exec(s); if (h) return `hdemo_${h[1]}` as Intent;
   return "unknown";
 }
 
@@ -128,7 +130,25 @@ const DEMO = {
     demo_4: "✅ Your request has gone to the owner. They will call you.\n(Demo: in a real shop this goes to the owner's phone.)\nMenu: DEMO",
   },
 } as const;
-export const isDemo = (i: Intent) => i === "demo" || i.startsWith("demo_");
+const HDEMO = {
+  te: {
+    hdemo: "🏥 శ్రీ సాయి హాస్పిటల్ (డెమో) కు స్వాగతం\nఒకటి పంపండి:\nH1 – డాక్టర్లు, సమయాలు\nH2 – సేవలు, ధరలు\nH3 – హెల్త్ ప్యాకేజీలు\nH4 – అపాయింట్‌మెంట్ బుక్ చేయండి\nH5 – అడ్రస్, ఎమర్జెన్సీ\n(డెమో మాత్రమే. ధరలు ఉదాహరణలు.)",
+    hdemo_1: "డాక్టర్లు:\n• డా. రవి – ఎముకలు – సోమ, బుధ, శని 10–1\n• డా. లత – గైనకాలజీ – ప్రతిరోజు 11–2\n• డా. కిరణ్ – జనరల్ మెడిసిన్ – ప్రతిరోజు 9–1, 5–8\n• డా. సుమ – పిల్లలు – సోమ–శని 10–1\nOP ఫీజు: ₹300 (7 రోజుల్లో మళ్ళీ ఉచితం)\nబుక్ చేయడానికి H4. మెనూ: HDEMO",
+    hdemo_2: "సేవలు, ధరలు (అంచనా):\n• OP కన్సల్టేషన్ – ₹300\n• రక్త పరీక్ష (CBP) – ₹250\n• షుగర్ పరీక్ష – ₹80\n• ఎక్స్‌రే – ₹400\n• అల్ట్రాసౌండ్ – ₹1,200\n• ECG – ₹300\nతుది బిల్లు డాక్టర్ సలహాపై ఆధారపడి ఉంటుంది. మెనూ: HDEMO",
+    hdemo_3: "హెల్త్ ప్యాకేజీలు:\n• బేసిక్ చెకప్ – ₹999 (రక్తం, షుగర్, యూరిన్, డాక్టర్ చూడటం)\n• ఫుల్ బాడీ – ₹2,499 (బేసిక్ + లివర్, కిడ్నీ, థైరాయిడ్, ECG)\n• సీనియర్ సిటిజన్ – ₹3,499 (ఫుల్ బాడీ + ఎక్స్‌రే, అల్ట్రాసౌండ్)\nబుక్ చేయడానికి H4. మెనూ: HDEMO",
+    hdemo_4: "✅ మీ అపాయింట్‌మెంట్ అభ్యర్థన రిసెప్షన్‌కు పంపాము. వారు 15 నిమిషాల్లో కాల్ చేసి సమయం నిర్ధారిస్తారు.\n(డెమో: నిజమైన హాస్పిటల్‌లో ఇది రిసెప్షన్ ఫోన్‌కు వెళ్తుంది.)\nమెనూ: HDEMO",
+    hdemo_5: "అడ్రస్: మెయిన్ రోడ్, కరీంనగర్ (డెమో)\nOP: ఉదయం 9 – రాత్రి 8\n🚨 ఎమర్జెన్సీ అయితే వెంటనే 108 కి కాల్ చేయండి.\nమెనూ: HDEMO",
+  },
+  en: {
+    hdemo: "🏥 Welcome to Sri Sai Hospital (demo)\nReply one:\nH1 – Doctors and timings\nH2 – Services and costs\nH3 – Health packages\nH4 – Book an appointment\nH5 – Address and emergency\n(Demo only. Prices are examples.)",
+    hdemo_1: "Doctors:\n• Dr. Ravi – Orthopaedics – Mon, Wed, Sat 10–1\n• Dr. Latha – Gynaecology – daily 11–2\n• Dr. Kiran – General medicine – daily 9–1, 5–8\n• Dr. Suma – Children – Mon–Sat 10–1\nOP fee: ₹300 (free review within 7 days)\nTo book, send H4. Menu: HDEMO",
+    hdemo_2: "Services and costs (estimates):\n• OP consultation – ₹300\n• Blood test (CBP) – ₹250\n• Sugar test – ₹80\n• X-ray – ₹400\n• Ultrasound – ₹1,200\n• ECG – ₹300\nThe final bill depends on the doctor's advice. Menu: HDEMO",
+    hdemo_3: "Health packages:\n• Basic check-up – ₹999 (blood, sugar, urine, doctor visit)\n• Full body – ₹2,499 (basic + liver, kidney, thyroid, ECG)\n• Senior citizen – ₹3,499 (full body + X-ray, ultrasound)\nTo book, send H4. Menu: HDEMO",
+    hdemo_4: "✅ Your appointment request has gone to reception. They will call you within 15 minutes to confirm a time.\n(Demo: in a real hospital this goes to the reception phone.)\nMenu: HDEMO",
+    hdemo_5: "Address: Main Road, Karimnagar (demo)\nOP: 9 am – 8 pm\n🚨 In an emergency, call 108 right away.\nMenu: HDEMO",
+  },
+} as const;
+export const isDemo = (i: Intent) => i === "demo" || i.startsWith("demo_") || i === "hdemo" || i.startsWith("hdemo_");
 
 export function replyFor(intent: Intent, lang: Lang, appUrl: string): string | null {
   const te = lang === "te";
@@ -143,6 +163,7 @@ export function replyFor(intent: Intent, lang: Lang, appUrl: string): string | n
         ? `Rx Fingertip కు స్వాగతం 🙏\nమీరు ఎవరు? ఒక సంఖ్య పంపండి:\n1 – ${NAMES.patient[0]}\n2 – ${NAMES.chemist[0]}\n3 – ${NAMES.distributor[0]}\n4 – ${NAMES.doctor[0]}\n5 – ${NAMES.hospital[0]}\n6 – ${NAMES.business[0]}\n7 – ${NAMES.search[0]}\n8 – 🤝 ఫింగర్‌టిప్ సేవ (పని, సేవలు, అద్దె, రవాణా)\nEnglish కోసం ENGLISH. ఆపడానికి STOP.`
         : `Welcome to Rx Fingertip 🙏\nWho are you? Reply one number:\n1 – ${NAMES.patient[1]}\n2 – ${NAMES.chemist[1]}\n3 – ${NAMES.distributor[1]}\n4 – ${NAMES.doctor[1]}\n5 – ${NAMES.hospital[1]}\n6 – ${NAMES.business[1]}\n7 – ${NAMES.search[1]}\n8 – 🤝 Fingertip Seva (work, services, rent, transport)\nSend TELUGU for Telugu. Send STOP to opt out.`;
     case "demo": case "demo_1": case "demo_2": case "demo_3": case "demo_4": return DEMO[lang][intent];
+    case "hdemo": case "hdemo_1": case "hdemo_2": case "hdemo_3": case "hdemo_4": case "hdemo_5": return HDEMO[lang][intent];
     case "hotel": return (te ? "Fingertip Easy Hotel యాప్ తెరవండి: " : "Open Fingertip Easy Hotel: ") + HOTEL_APP_URL;
     case "lang_te": return replyFor("menu", "te", appUrl);
     case "lang_en": return replyFor("menu", "en", appUrl);
