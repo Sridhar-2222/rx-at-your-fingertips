@@ -122,6 +122,7 @@ import { Route as RolesRoleRouteImport } from './routes/roles.$role'
 import { Route as StockIndexRouteImport } from './routes/stock.index'
 import { Route as StockChecklistRouteImport } from './routes/stock.checklist'
 import { Route as StockStatusRouteImport } from './routes/stock.status'
+import { Route as TalkBizRouteImport } from './routes/talk.$biz'
 import { Route as AuthenticatedBizIdRouteImport } from './routes/_authenticated/biz_.$id'
 import { Route as AuthenticatedCustomerAppSaveRouteImport } from './routes/_authenticated/customer-app_.save'
 import { Route as AuthenticatedOwnerIndexRouteImport } from './routes/_authenticated/owner.index'
@@ -728,6 +729,11 @@ const StockStatusRoute = StockStatusRouteImport.update({
   path: '/stock/status',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TalkBizRoute = TalkBizRouteImport.update({
+  id: '/talk/$biz',
+  path: '/talk/$biz',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedBizIdRoute = AuthenticatedBizIdRouteImport.update({
   id: '/biz_/$id',
   path: '/biz/$id',
@@ -925,6 +931,7 @@ export interface FileRoutesByFullPath {
   '/roles/$role': typeof RolesRoleRoute
   '/stock/checklist': typeof StockChecklistRoute
   '/stock/status': typeof StockStatusRoute
+  '/talk/$biz': typeof TalkBizRoute
   '/dashboards/': typeof DashboardsIndexRoute
   '/demo/': typeof DemoIndexRoute
   '/stock/': typeof StockIndexRoute
@@ -1055,6 +1062,7 @@ export interface FileRoutesByTo {
   '/roles/$role': typeof RolesRoleRoute
   '/stock/checklist': typeof StockChecklistRoute
   '/stock/status': typeof StockStatusRoute
+  '/talk/$biz': typeof TalkBizRoute
   '/dashboards': typeof DashboardsIndexRoute
   '/demo': typeof DemoIndexRoute
   '/stock': typeof StockIndexRoute
@@ -1187,6 +1195,7 @@ export interface FileRoutesById {
   '/roles/$role': typeof RolesRoleRoute
   '/stock/checklist': typeof StockChecklistRoute
   '/stock/status': typeof StockStatusRoute
+  '/talk/$biz': typeof TalkBizRoute
   '/dashboards/': typeof DashboardsIndexRoute
   '/demo/': typeof DemoIndexRoute
   '/stock/': typeof StockIndexRoute
@@ -1319,6 +1328,7 @@ export interface FileRouteTypes {
     | '/roles/$role'
     | '/stock/checklist'
     | '/stock/status'
+    | '/talk/$biz'
     | '/dashboards/'
     | '/demo/'
     | '/stock/'
@@ -1449,6 +1459,7 @@ export interface FileRouteTypes {
     | '/roles/$role'
     | '/stock/checklist'
     | '/stock/status'
+    | '/talk/$biz'
     | '/dashboards'
     | '/demo'
     | '/stock'
@@ -1580,6 +1591,7 @@ export interface FileRouteTypes {
     | '/roles/$role'
     | '/stock/checklist'
     | '/stock/status'
+    | '/talk/$biz'
     | '/dashboards/'
     | '/demo/'
     | '/stock/'
@@ -1651,6 +1663,7 @@ export interface RootRouteChildren {
   RolesRoleRoute: typeof RolesRoleRoute
   StockChecklistRoute: typeof StockChecklistRoute
   StockStatusRoute: typeof StockStatusRoute
+  TalkBizRoute: typeof TalkBizRoute
   DashboardsIndexRoute: typeof DashboardsIndexRoute
   DemoIndexRoute: typeof DemoIndexRoute
   StockIndexRoute: typeof StockIndexRoute
@@ -2451,6 +2464,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StockStatusRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/talk/$biz': {
+      id: '/talk/$biz'
+      path: '/talk/$biz'
+      fullPath: '/talk/$biz'
+      preLoaderRoute: typeof TalkBizRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/biz_/$id': {
       id: '/_authenticated/biz_/$id'
       path: '/biz/$id'
@@ -2775,6 +2795,7 @@ const rootRouteChildren: RootRouteChildren = {
   RolesRoleRoute: RolesRoleRoute,
   StockChecklistRoute: StockChecklistRoute,
   StockStatusRoute: StockStatusRoute,
+  TalkBizRoute: TalkBizRoute,
   DashboardsIndexRoute: DashboardsIndexRoute,
   DemoIndexRoute: DemoIndexRoute,
   StockIndexRoute: StockIndexRoute,
