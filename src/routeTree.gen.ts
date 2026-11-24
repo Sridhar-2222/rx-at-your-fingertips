@@ -28,9 +28,9 @@ import { Route as LearnRouteImport } from './routes/learn'
 import { Route as PatientRouteImport } from './routes/patient'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as SevaRouteImport } from './routes/seva'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as TransportRouteImport } from './routes/transport'
-import { Route as SevaRouteImport } from './routes/seva'
 import { Route as VaultRouteImport } from './routes/vault'
 import { Route as AuthenticatedAccountsRouteImport } from './routes/_authenticated/accounts'
 import { Route as AuthenticatedAnnouncementsRouteImport } from './routes/_authenticated/announcements'
@@ -116,8 +116,6 @@ import { Route as DashboardsIndexRouteImport } from './routes/dashboards.index'
 import { Route as DashboardsRoleRouteImport } from './routes/dashboards.$role'
 import { Route as DemoIndexRouteImport } from './routes/demo.index'
 import { Route as DemoRoleRouteImport } from './routes/demo.$role'
-import { Route as VaultJoinCodeRouteImport } from './routes/vault_.join.$code'
-import { Route as VaultClaimCodeRouteImport } from './routes/vault_.claim.$code'
 import { Route as JobsGroupRouteImport } from './routes/jobs.$group'
 import { Route as JoinCodeRouteImport } from './routes/join.$code'
 import { Route as RolesRoleRouteImport } from './routes/roles.$role'
@@ -135,6 +133,8 @@ import { Route as AuthenticatedVaultHomeRouteImport } from './routes/_authentica
 import { Route as AuthenticatedVaultSaveRouteImport } from './routes/_authenticated/vault_.save'
 import { Route as AuthenticatedVaultSavedRouteImport } from './routes/_authenticated/vault_.saved'
 import { Route as AuthenticatedVaultShopsRouteImport } from './routes/_authenticated/vault_.shops'
+import { Route as VaultClaimCodeRouteImport } from './routes/vault_.claim.$code'
+import { Route as VaultJoinCodeRouteImport } from './routes/vault_.join.$code'
 import { Route as AuthenticatedCaregiverJoinCodeRouteImport } from './routes/_authenticated/caregiver_.join.$code'
 import { Route as AuthenticatedCustomerAppJoinCodeRouteImport } from './routes/_authenticated/customer-app_.join.$code'
 import { Route as AuthenticatedFeatureRoleIdRouteImport } from './routes/_authenticated/feature.$role.$id'
@@ -233,14 +233,14 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
   path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
-const TermsRoute = TermsRouteImport.update({
-  id: '/terms',
-  path: '/terms',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const SevaRoute = SevaRouteImport.update({
   id: '/seva',
   path: '/seva',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TransportRoute = TransportRouteImport.update({
@@ -698,16 +698,6 @@ const DemoRoleRoute = DemoRoleRouteImport.update({
   path: '/demo/$role',
   getParentRoute: () => rootRouteImport,
 } as any)
-const VaultJoinCodeRoute = VaultJoinCodeRouteImport.update({
-  id: '/vault_/join/$code',
-  path: '/vault/join/$code',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const VaultClaimCodeRoute = VaultClaimCodeRouteImport.update({
-  id: '/vault_/claim/$code',
-  path: '/vault/claim/$code',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const JobsGroupRoute = JobsGroupRouteImport.update({
   id: '/jobs/$group',
   path: '/jobs/$group',
@@ -796,6 +786,16 @@ const AuthenticatedVaultShopsRoute = AuthenticatedVaultShopsRouteImport.update({
   path: '/vault/shops',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const VaultClaimCodeRoute = VaultClaimCodeRouteImport.update({
+  id: '/vault_/claim/$code',
+  path: '/vault/claim/$code',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VaultJoinCodeRoute = VaultJoinCodeRouteImport.update({
+  id: '/vault_/join/$code',
+  path: '/vault/join/$code',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedCaregiverJoinCodeRoute =
   AuthenticatedCaregiverJoinCodeRouteImport.update({
     id: '/caregiver_/join/$code',
@@ -834,8 +834,8 @@ export interface FileRoutesByFullPath {
   '/patient': typeof PatientRoute
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
-  '/terms': typeof TermsRoute
   '/seva': typeof SevaRoute
+  '/terms': typeof TermsRoute
   '/transport': typeof TransportRoute
   '/vault': typeof VaultRoute
   '/accounts': typeof AuthenticatedAccountsRoute
@@ -920,8 +920,6 @@ export interface FileRoutesByFullPath {
   '/api/voice-understand': typeof ApiVoiceUnderstandRoute
   '/dashboards/$role': typeof DashboardsRoleRoute
   '/demo/$role': typeof DemoRoleRoute
-  '/vault/join/$code': typeof VaultJoinCodeRoute
-  '/vault/claim/$code': typeof VaultClaimCodeRoute
   '/jobs/$group': typeof JobsGroupRoute
   '/join/$code': typeof JoinCodeRoute
   '/roles/$role': typeof RolesRoleRoute
@@ -940,6 +938,8 @@ export interface FileRoutesByFullPath {
   '/vault/save': typeof AuthenticatedVaultSaveRoute
   '/vault/saved': typeof AuthenticatedVaultSavedRoute
   '/vault/shops': typeof AuthenticatedVaultShopsRoute
+  '/vault/claim/$code': typeof VaultClaimCodeRoute
+  '/vault/join/$code': typeof VaultJoinCodeRoute
   '/owner/': typeof AuthenticatedOwnerIndexRoute
   '/caregiver/join/$code': typeof AuthenticatedCaregiverJoinCodeRoute
   '/customer-app/join/$code': typeof AuthenticatedCustomerAppJoinCodeRoute
@@ -964,8 +964,8 @@ export interface FileRoutesByTo {
   '/patient': typeof PatientRoute
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
-  '/terms': typeof TermsRoute
   '/seva': typeof SevaRoute
+  '/terms': typeof TermsRoute
   '/transport': typeof TransportRoute
   '/vault': typeof VaultRoute
   '/accounts': typeof AuthenticatedAccountsRoute
@@ -1050,8 +1050,6 @@ export interface FileRoutesByTo {
   '/api/voice-understand': typeof ApiVoiceUnderstandRoute
   '/dashboards/$role': typeof DashboardsRoleRoute
   '/demo/$role': typeof DemoRoleRoute
-  '/vault/join/$code': typeof VaultJoinCodeRoute
-  '/vault/claim/$code': typeof VaultClaimCodeRoute
   '/jobs/$group': typeof JobsGroupRoute
   '/join/$code': typeof JoinCodeRoute
   '/roles/$role': typeof RolesRoleRoute
@@ -1070,6 +1068,8 @@ export interface FileRoutesByTo {
   '/vault/save': typeof AuthenticatedVaultSaveRoute
   '/vault/saved': typeof AuthenticatedVaultSavedRoute
   '/vault/shops': typeof AuthenticatedVaultShopsRoute
+  '/vault/claim/$code': typeof VaultClaimCodeRoute
+  '/vault/join/$code': typeof VaultJoinCodeRoute
   '/owner': typeof AuthenticatedOwnerIndexRoute
   '/caregiver/join/$code': typeof AuthenticatedCaregiverJoinCodeRoute
   '/customer-app/join/$code': typeof AuthenticatedCustomerAppJoinCodeRoute
@@ -1096,8 +1096,8 @@ export interface FileRoutesById {
   '/patient': typeof PatientRoute
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
-  '/terms': typeof TermsRoute
   '/seva': typeof SevaRoute
+  '/terms': typeof TermsRoute
   '/transport': typeof TransportRoute
   '/vault': typeof VaultRoute
   '/_authenticated/accounts': typeof AuthenticatedAccountsRoute
@@ -1182,8 +1182,6 @@ export interface FileRoutesById {
   '/api/voice-understand': typeof ApiVoiceUnderstandRoute
   '/dashboards/$role': typeof DashboardsRoleRoute
   '/demo/$role': typeof DemoRoleRoute
-  '/vault_/join/$code': typeof VaultJoinCodeRoute
-  '/vault_/claim/$code': typeof VaultClaimCodeRoute
   '/jobs/$group': typeof JobsGroupRoute
   '/join/$code': typeof JoinCodeRoute
   '/roles/$role': typeof RolesRoleRoute
@@ -1202,6 +1200,8 @@ export interface FileRoutesById {
   '/_authenticated/vault_/save': typeof AuthenticatedVaultSaveRoute
   '/_authenticated/vault_/saved': typeof AuthenticatedVaultSavedRoute
   '/_authenticated/vault_/shops': typeof AuthenticatedVaultShopsRoute
+  '/vault_/claim/$code': typeof VaultClaimCodeRoute
+  '/vault_/join/$code': typeof VaultJoinCodeRoute
   '/_authenticated/owner/': typeof AuthenticatedOwnerIndexRoute
   '/_authenticated/caregiver_/join/$code': typeof AuthenticatedCaregiverJoinCodeRoute
   '/_authenticated/customer-app_/join/$code': typeof AuthenticatedCustomerAppJoinCodeRoute
@@ -1228,8 +1228,8 @@ export interface FileRouteTypes {
     | '/patient'
     | '/privacy'
     | '/reset-password'
-    | '/terms'
     | '/seva'
+    | '/terms'
     | '/transport'
     | '/vault'
     | '/accounts'
@@ -1314,8 +1314,6 @@ export interface FileRouteTypes {
     | '/api/voice-understand'
     | '/dashboards/$role'
     | '/demo/$role'
-    | '/vault/join/$code'
-    | '/vault/claim/$code'
     | '/jobs/$group'
     | '/join/$code'
     | '/roles/$role'
@@ -1334,6 +1332,8 @@ export interface FileRouteTypes {
     | '/vault/save'
     | '/vault/saved'
     | '/vault/shops'
+    | '/vault/claim/$code'
+    | '/vault/join/$code'
     | '/owner/'
     | '/caregiver/join/$code'
     | '/customer-app/join/$code'
@@ -1358,8 +1358,8 @@ export interface FileRouteTypes {
     | '/patient'
     | '/privacy'
     | '/reset-password'
-    | '/terms'
     | '/seva'
+    | '/terms'
     | '/transport'
     | '/vault'
     | '/accounts'
@@ -1444,8 +1444,6 @@ export interface FileRouteTypes {
     | '/api/voice-understand'
     | '/dashboards/$role'
     | '/demo/$role'
-    | '/vault/join/$code'
-    | '/vault/claim/$code'
     | '/jobs/$group'
     | '/join/$code'
     | '/roles/$role'
@@ -1464,6 +1462,8 @@ export interface FileRouteTypes {
     | '/vault/save'
     | '/vault/saved'
     | '/vault/shops'
+    | '/vault/claim/$code'
+    | '/vault/join/$code'
     | '/owner'
     | '/caregiver/join/$code'
     | '/customer-app/join/$code'
@@ -1489,8 +1489,8 @@ export interface FileRouteTypes {
     | '/patient'
     | '/privacy'
     | '/reset-password'
-    | '/terms'
     | '/seva'
+    | '/terms'
     | '/transport'
     | '/vault'
     | '/_authenticated/accounts'
@@ -1575,8 +1575,6 @@ export interface FileRouteTypes {
     | '/api/voice-understand'
     | '/dashboards/$role'
     | '/demo/$role'
-    | '/vault_/join/$code'
-    | '/vault_/claim/$code'
     | '/jobs/$group'
     | '/join/$code'
     | '/roles/$role'
@@ -1595,6 +1593,8 @@ export interface FileRouteTypes {
     | '/_authenticated/vault_/save'
     | '/_authenticated/vault_/saved'
     | '/_authenticated/vault_/shops'
+    | '/vault_/claim/$code'
+    | '/vault_/join/$code'
     | '/_authenticated/owner/'
     | '/_authenticated/caregiver_/join/$code'
     | '/_authenticated/customer-app_/join/$code'
@@ -1621,8 +1621,8 @@ export interface RootRouteChildren {
   PatientRoute: typeof PatientRoute
   PrivacyRoute: typeof PrivacyRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
-  TermsRoute: typeof TermsRoute
   SevaRoute: typeof SevaRoute
+  TermsRoute: typeof TermsRoute
   TransportRoute: typeof TransportRoute
   VaultRoute: typeof VaultRoute
   ApiClaudeReadRoute: typeof ApiClaudeReadRoute
@@ -1646,8 +1646,6 @@ export interface RootRouteChildren {
   ApiVoiceUnderstandRoute: typeof ApiVoiceUnderstandRoute
   DashboardsRoleRoute: typeof DashboardsRoleRoute
   DemoRoleRoute: typeof DemoRoleRoute
-  VaultJoinCodeRoute: typeof VaultJoinCodeRoute
-  VaultClaimCodeRoute: typeof VaultClaimCodeRoute
   JobsGroupRoute: typeof JobsGroupRoute
   JoinCodeRoute: typeof JoinCodeRoute
   RolesRoleRoute: typeof RolesRoleRoute
@@ -1656,6 +1654,8 @@ export interface RootRouteChildren {
   DashboardsIndexRoute: typeof DashboardsIndexRoute
   DemoIndexRoute: typeof DemoIndexRoute
   StockIndexRoute: typeof StockIndexRoute
+  VaultClaimCodeRoute: typeof VaultClaimCodeRoute
+  VaultJoinCodeRoute: typeof VaultJoinCodeRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1793,18 +1793,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/terms': {
-      id: '/terms'
-      path: '/terms'
-      fullPath: '/terms'
-      preLoaderRoute: typeof TermsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/seva': {
       id: '/seva'
       path: '/seva'
       fullPath: '/seva'
       preLoaderRoute: typeof SevaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/transport': {
@@ -2409,20 +2409,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DemoRoleRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/vault_/join/$code': {
-      id: '/vault_/join/$code'
-      path: '/vault/join/$code'
-      fullPath: '/vault/join/$code'
-      preLoaderRoute: typeof VaultJoinCodeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/vault_/claim/$code': {
-      id: '/vault_/claim/$code'
-      path: '/vault/claim/$code'
-      fullPath: '/vault/claim/$code'
-      preLoaderRoute: typeof VaultClaimCodeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/jobs/$group': {
       id: '/jobs/$group'
       path: '/jobs/$group'
@@ -2541,6 +2527,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/vault/shops'
       preLoaderRoute: typeof AuthenticatedVaultShopsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/vault_/claim/$code': {
+      id: '/vault_/claim/$code'
+      path: '/vault/claim/$code'
+      fullPath: '/vault/claim/$code'
+      preLoaderRoute: typeof VaultClaimCodeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/vault_/join/$code': {
+      id: '/vault_/join/$code'
+      path: '/vault/join/$code'
+      fullPath: '/vault/join/$code'
+      preLoaderRoute: typeof VaultJoinCodeRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/_authenticated/caregiver_/join/$code': {
       id: '/_authenticated/caregiver_/join/$code'
@@ -2745,8 +2745,8 @@ const rootRouteChildren: RootRouteChildren = {
   PatientRoute: PatientRoute,
   PrivacyRoute: PrivacyRoute,
   ResetPasswordRoute: ResetPasswordRoute,
-  TermsRoute: TermsRoute,
   SevaRoute: SevaRoute,
+  TermsRoute: TermsRoute,
   TransportRoute: TransportRoute,
   VaultRoute: VaultRoute,
   ApiClaudeReadRoute: ApiClaudeReadRoute,
@@ -2770,8 +2770,6 @@ const rootRouteChildren: RootRouteChildren = {
   ApiVoiceUnderstandRoute: ApiVoiceUnderstandRoute,
   DashboardsRoleRoute: DashboardsRoleRoute,
   DemoRoleRoute: DemoRoleRoute,
-  VaultJoinCodeRoute: VaultJoinCodeRoute,
-  VaultClaimCodeRoute: VaultClaimCodeRoute,
   JobsGroupRoute: JobsGroupRoute,
   JoinCodeRoute: JoinCodeRoute,
   RolesRoleRoute: RolesRoleRoute,
@@ -2780,6 +2778,8 @@ const rootRouteChildren: RootRouteChildren = {
   DashboardsIndexRoute: DashboardsIndexRoute,
   DemoIndexRoute: DemoIndexRoute,
   StockIndexRoute: StockIndexRoute,
+  VaultClaimCodeRoute: VaultClaimCodeRoute,
+  VaultJoinCodeRoute: VaultJoinCodeRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
