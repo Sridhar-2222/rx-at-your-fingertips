@@ -9,7 +9,7 @@ create or replace function public.rxf_push_reminders_tick() returns void
 language plpgsql security definer set search_path = public as $$
 declare s text;
 begin
-  select decrypted_secret into s from vault.decrypted_secrets where name = 'push_cron_secret' limit 1;
+  select decrypted_secret into s from vault.decrypted_secrets where lower(name) = 'push_cron_secret' order by created_at desc limit 1;
   if s is null or s = '' then return; end if;
   perform net.http_post(
     url := 'https://rx-fingertip.lovable.app/api/push-send',
