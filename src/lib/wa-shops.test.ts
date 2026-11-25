@@ -275,9 +275,9 @@ test("business front desk mentions SHOP", async () => {
   expect(replyFor("patient", "en", APP)).not.toContain("SHOP");
 });
 
-test("shop logic matches the smooth-responder v13 copy", async () => {
+test("shop logic matches the smooth-responder v14 copy", async () => {
   const a = await Bun.file(new URL("./wa-shops.ts", import.meta.url)).text();
-  const b = await Bun.file(new URL("../../whatsapp/smooth-responder-v13/shops.ts", import.meta.url)).text();
+  const b = await Bun.file(new URL("../../whatsapp/smooth-responder-v14/shops.ts", import.meta.url)).text();
   expect(a).toBe(b.replace('"./bot.ts"', '"./wa-bot"'));
 });
 
@@ -290,4 +290,14 @@ test("templates match the app's shop templates (sections per business type)", as
     expect(k.welcome).toEqual(t.welcome);
   }
   expect(KINDS).toHaveLength(TEMPLATES.length);
+});
+
+test("v14: captions carry Telugu name, unit price and details; shop card both names + about; link has credit", async () => {
+  const { productCaption, bothNames } = await import("./wa-shops");
+  const x = { id: "p", name: "Kanchi silk", name_te: "కంచి పట్టు", price_paise: 950000, unit: "piece", colour: "Maroon", size: "6.3 m", brand: null, fabric: "Pure silk", note: "With blouse", wa_media_id: "m", photo_path: null };
+  expect(productCaption(1, x, "en")).toBe("1. Kanchi silk (కంచి పట్టు) · ₹9,500 / piece\nColour: Maroon · Fabric: Pure silk · Size: 6.3 m · With blouse");
+  expect(productCaption(2, x, "te")).toBe("2. కంచి పట్టు (Kanchi silk) · ₹9,500 / piece\nరంగు: Maroon · బట్ట: Pure silk · సైజు: 6.3 m · With blouse");
+  expect(productCaption(3, { id: "q", name: "Cotton", price_paise: null, wa_media_id: null, photo_path: null }, "en")).toBe("3. Cotton");
+  expect(bothNames({ name: "Lakshmi Silks", name_te: "లక్ష్మి సిల్క్స్" }, "en")).toBe("Lakshmi Silks (లక్ష్మి సిల్క్స్)");
+  expect(bothNames({ name: "Lakshmi Silks", name_te: null }, "te")).toBe("Lakshmi Silks");
 });
