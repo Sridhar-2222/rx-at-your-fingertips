@@ -83,6 +83,15 @@ export const OLD_APP_HOME = {
 export const oldAppHome = (v: string): string =>
   (OLD_APP_HOME as Record<string, string>)[v] ?? "/";
 
+/** One home-screen install per app (plan step 3). Orders & Transport installs as Transport for now. */
+export const APP_MANIFEST: Record<AppId, string> = {
+  business: "/apps/business.webmanifest",
+  "customer-vault": "/apps/vault.webmanifest",
+  care: "/apps/care.webmanifest",
+  "patient-vault": "/apps/patient-vault.webmanifest",
+  "orders-transport": "/apps/transport.webmanifest",
+};
+
 export const homeUi = {
   signIn: p("Sign in", "సైన్ ఇన్"),
   apps: p("Our apps", "మా యాప్‌లు"),

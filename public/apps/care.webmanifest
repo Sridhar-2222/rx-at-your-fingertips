@@ -1,0 +1,38 @@
+{
+  "id": "/pharmacy",
+  "name": "Rx Fingertip Care",
+  "short_name": "Rx Care",
+  "description": "Hospitals, clinics and pharmacies: patients, emergency, doctors. Telugu and English.",
+  "lang": "te",
+  "dir": "ltr",
+  "start_url": "/pharmacy?source=app",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f4faf9",
+  "theme_color": "#2e7d74",
+  "categories": [
+    "business",
+    "finance"
+  ],
+  "icons": [
+    {
+      "src": "/icons/care-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/care-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/care-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

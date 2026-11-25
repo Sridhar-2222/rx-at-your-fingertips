@@ -4,6 +4,7 @@ import { benefitUi } from "@/lib/benefit-navigation";
 import { HospitalDeskButton } from "@/components/hospital-desk-button";
 import { VaultButton } from "@/components/vault-button";
 import { useVertical } from "@/lib/use-vertical";
+import { useAppManifest } from "@/components/app-install";
 import { membersForVertical } from "@/lib/verticals";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { PasswordHint } from "@/components/password-hint";
@@ -68,6 +69,7 @@ function PharmacyPage() {
   const q = useQuery({ queryKey: ["mine"], queryFn: loadMine });
   const owner = usePlatformOwner();
   const app = useVertical();
+  useAppManifest("/apps/care.webmanifest"); // Five apps, step 3: installs as "Rx Fingertip Care"
   const skipped = welcomeSkipped(q.data?.user.id);
   const patientHome = !!q.data && usesPatientHome(q.data.profile?.account_type, q.data.members.length, skipped);
   const needsWelcome = !!q.data && askWelcome({ accountType: q.data.profile?.account_type, memberships: q.data.members.length, skipped });
