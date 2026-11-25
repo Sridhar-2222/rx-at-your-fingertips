@@ -334,7 +334,7 @@ function EntryForm({ businessId, entry, onDone }: { businessId: string; entry: E
   const [photoErr, setPhotoErr] = useState<{ front: PhotoErr | null; back: PhotoErr | null }>({ front: null, back: null });
   const [confirmed, setConfirmed] = useState(entry?.review_status === "verified");
   const [errors, setErrors] = useState<Partial<Record<keyof StockForm, FieldErr>>>({});
-  const [msg, setMsg] = useState<"saved" | "failed" | "upload" | null>(null);
+  const [msg, setMsg] = useState<"saved" | "ownerCheck" | "failed" | "upload" | null>(null);
   const save = useMutation({
     mutationFn: async (row: ReturnType<typeof validateStock> & { ok: true }) => {
       const id = entry?.id ?? crypto.randomUUID();
@@ -348,12 +348,20 @@ function EntryForm({ businessId, entry, onDone }: { businessId: string; entry: E
         paths[`${side}_photo_path`] = path;
       }
       const data = { ...row.row, ...paths, review_status: confirmed ? "verified" : "needs_review" };
-      const r = entry
-        ? await supabase.from("shop_stock_entries").update(data).eq("id", entry.id).select("id").single()
-        : await supabase.from("shop_stock_entries").insert({ ...data, id, business_id: businessId }).select("id").single();
+      const write = (d: typeof data) => entry
+        ? supabase.from("shop_stock_entries").update(d).eq("id", entry.id).select("id").single()
+        : supabase.from("shop_stock_entries").insert({ ...d, id, business_id: businessId }).select("id").single();
+      let r = await write(data);
+      // Security fix 25 Nov 2026: only the owner/admin marks stock "checked". A staff tick saves it for the owner's check.
+      if (r.error && /verify_needs_owner/.test(r.error.message ?? "")) {
+        r = await write({ ...data, review_status: "needs_review" });
+        if (r.error) throw r.error;
+        return "ownerCheck" as const;
+      }
       if (r.error) throw r.error;
+      return "saved" as const;
     },
-    onSuccess: async () => { await qc.invalidateQueries({ queryKey: ["shop-stock", businessId] }); setMsg("saved"); setTimeout(onDone, 600); },
+    onSuccess: async (how) => { await qc.invalidateQueries({ queryKey: ["shop-stock", businessId] }); setMsg(how); setTimeout(onDone, how === "saved" ? 600 : 2500); },
     onError: (e: Error & { upload?: boolean }) => setMsg(e.upload ? "upload" : "failed"),
   });
   // Shrink right away (2200 px keeps label text readable), so a big camera photo is never refused or held in memory.
@@ -402,6 +410,7 @@ function EntryForm({ businessId, entry, onDone }: { businessId: string; entry: E
       {msg === "failed" && <p role="alert" className="font-semibold text-destructive">{t(ssUi.saveFailed)}</p>}
       {msg === "upload" && <p role="alert" className="font-semibold text-destructive">{t(ss2.uploadFailed)}</p>}
       {msg === "saved" && <p role="status" className="font-semibold text-primary">✓ {t(ssUi.saved)}</p>}
+      {msg === "ownerCheck" && <p role="status" className="font-semibold text-primary">✓ {t({ en: "Saved. The owner will mark it checked.", te: "సేవ్ అయింది. యజమాని తనిఖీ చేసినట్లు గుర్తిస్తారు." })}</p>}
       <div className="flex gap-2">
         <button disabled={save.isPending} className="min-h-12 flex-1 rounded-lg bg-primary px-5 font-bold text-primary-foreground disabled:opacity-60">{t(save.isPending ? ((front || back) ? ss2.uploading : ssUi.saving) : ssUi.save)}</button>
         {entry && <button type="button" onClick={onDone} className="min-h-12 rounded-lg border-2 border-primary px-5 font-bold text-primary">{t(ssUi.cancel)}</button>}
