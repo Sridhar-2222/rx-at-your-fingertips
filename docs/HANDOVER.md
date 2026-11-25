@@ -223,3 +223,4 @@ Helpers merge to `main` on green Checks. Only the owner publishes (Lovable Publi
 - 25 Nov 2026 · Claude · Bot v12 + HDEMO demo hospital (H1 doctors, H2 services and costs, H3 packages, H4 appointment request = confirmation only, H5 address + call 108). Example data. Not deployed yet.
 - 25 Nov 2026 · Claude · HDEMO hospital demo DEPLOYED on owner OK ("merge and deploy") as smooth-responder version 40. PR #326 merged.
 - 25 Nov 2026 · Claude · /talk/$biz voice page (public): browser speech-to-text + speechSynthesis (free), answers only from src/lib/talk-desk.ts fixed facts (hdemo demo hospital), safety first (emergency → 108, no medicine advice), nothing stored. Tests talk-desk.test.ts. Bot link not added yet.
+- 25 Nov 2026 · Claude · Colours: soft teal and white (owner pick). Only :root tokens in src/styles.css changed.
