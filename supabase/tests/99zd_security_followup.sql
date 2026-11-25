@@ -1,4 +1,4 @@
--- Security follow-up (20261125095054 + 20261125120000). Synthetic data only.
+-- Security follow-up (20261125095054 + 20261125102048). Synthetic data only.
 -- O = owner of shop A, S = staff of A.
 reset role;
 insert into auth.users(id, email) values
