@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { readFileSync } from "node:fs";
-import { FIVE_APPS, homeFor, OLD_APP_HOME, oldAppHome, ORDERS_TRANSPORT } from "./five-apps";
+import { existsSync, readFileSync } from "node:fs";
+import { APP_MANIFEST, FIVE_APPS, homeFor, OLD_APP_HOME, oldAppHome, ORDERS_TRANSPORT } from "./five-apps";
 
 const tree = readFileSync(new URL("../routeTree.gen.ts", import.meta.url), "utf8");
 const exists = (to: string) => tree.includes(`'${to}'`) || tree.includes(`"${to}"`);
@@ -51,5 +51,16 @@ describe("five apps home", () => {
     }
     for (const f of ["apps.tsx", "roles.$role.tsx"])
       expect(readFileSync(new URL(`../routes/${f}`, import.meta.url), "utf8")).toContain("throw redirect");
+  });
+  test("each app installs from its own manifest, with icons that exist (step 3)", () => {
+    for (const a of FIVE_APPS) {
+      const m = JSON.parse(readFileSync(new URL(`../../public${APP_MANIFEST[a.id]}`, import.meta.url), "utf8"));
+      const start = String(m.start_url).split("?")[0];
+      if (a.id === "orders-transport") expect(start).toBe("/transport");
+      else expect(start).toBe(a.to);
+      expect(m.name.length).toBeGreaterThan(0);
+      for (const i of m.icons) expect(existsSync(new URL(`../../public${i.src}`, import.meta.url))).toBe(true);
+    }
+    expect(new Set(Object.values(APP_MANIFEST)).size).toBe(5);
   });
 });

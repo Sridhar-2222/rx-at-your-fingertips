@@ -1,6 +1,7 @@
 import { HomeAction } from "@/components/home-action";
 import { benefitUi } from "@/lib/benefit-navigation";
 import { VaultButton } from "@/components/vault-button";
+import { useAppManifest } from "@/components/app-install";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PasswordHint } from "@/components/password-hint";
 import { VideoPlayerBox } from "@/components/video-player-box";
@@ -42,6 +43,7 @@ export const Route = createFileRoute("/_authenticated/my-health")({
  * on /my-records. Business staff opening their personal vault here keep the full health space. */
 function HealthPage() {
   const { t } = useLang();
+  useAppManifest("/apps/patient-vault.webmanifest"); // Five apps, step 3: installs as "Patient Vault"
   const kinds = useReachKinds();
   const patient = !!kinds.data && canOpenReach("patient", kinds.data.accountType, kinds.data.kinds);
   return (

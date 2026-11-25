@@ -1,0 +1,38 @@
+{
+  "id": "/my-health",
+  "name": "Patient Vault",
+  "short_name": "Patient Vault",
+  "description": "Your health records, medicine reminders, sugar and BP, appointments. Telugu and English.",
+  "lang": "te",
+  "dir": "ltr",
+  "start_url": "/my-health?source=app",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fffaf2",
+  "theme_color": "#2e7d74",
+  "categories": [
+    "business",
+    "finance"
+  ],
+  "icons": [
+    {
+      "src": "/icons/patient-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/patient-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/patient-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

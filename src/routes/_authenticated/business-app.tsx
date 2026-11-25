@@ -1,10 +1,12 @@
 // Fingertip Business (owner, 9 Nov 2026): ONE app for every seller, roadside vendor to multi-million builder,
 // told apart by tags. Name + logo on everything. Customers join only by agreeing (Customer app). Files stay on the
 // phone; invitations go from the business's own WhatsApp. Shared Vault database (lib/biz-app.ts).
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { supabase } from "@/integrations/supabase/client";
 import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, BookOpen, FolderOpen, Lock, QrCode, Receipt, Settings, ShoppingBag, Truck, Users } from "lucide-react";
+import { ArrowLeft, BookOpen, FolderOpen, Lock, QrCode, Receipt, Settings, ShoppingBag, Store, Truck, Users } from "lucide-react";
 import qrcode from "qrcode-generator";
 import { SiteShell } from "@/components/site-shell";
 import { Loading, LoadFailed } from "@/components/net-status";
@@ -58,6 +60,15 @@ function BusinessAppPage() {
   );
 }
 
+/** The word of the BharoSearch shop this person owns (first one), or null. */
+async function myCatalogue(): Promise<string | null> {
+  const { data: u1 } = await supabase.auth.getUser();
+  if (!u1.user) return null;
+  const r = await (supabase as unknown as SupabaseClient).from("bs_shops").select("word").eq("owner_id", u1.user.id).order("name").limit(1);
+  if (r.error) throw r.error;
+  return (r.data?.[0] as { word?: string } | undefined)?.word ?? null;
+}
+
 function Logo({ biz, size = 56 }: { biz: Pick<Business, "logo" | "name">; size?: number }) {
   return biz.logo
     ? <img src={biz.logo} alt="" width={size} height={size} className="shrink-0 rounded-xl border bg-white object-cover" style={{ width: size, height: size }} />
@@ -71,14 +82,18 @@ function BusinessHome({ biz, onAdd }: { biz: Business; onAdd: () => void }) {
   // Orders waiting for this business (new, or accepted and not yet ready): shown on the tile and as one line on top.
   const orders = useQuery({ queryKey: ["biz-orders", biz.id], queryFn: () => businessOrders(biz.id) });
   const waiting = (orders.data ?? []).filter((o) => o.status === "requested" || o.status === "accepted").length;
-  const tiles: { v: View | null; icon: typeof Users; label: { en: string; te: string } }[] = [
+  // Five apps, step 3 (owner, 25 Nov 2026): the shop catalogue (BharoSearch /shop) is the first tile. It opens this
+  // person's own catalogue at Edit (Requests and Customers are tabs there); without one, the list of shops.
+  const myShop = useQuery({ queryKey: ["bs-my-shop"], queryFn: myCatalogue });
+  const tiles: { v: View | null; to?: string; icon: typeof Users; label: { en: string; te: string } }[] = [
+    { v: null, to: "catalogue", icon: Store, label: { en: "Catalogue", te: "క్యాటలాగ్" } },
     { v: "customers", icon: Users, label: u.customers },
+    { v: "vaults", icon: Lock, label: { en: "Give a vault", te: "వాల్ట్ ఇవ్వండి" } },
+    { v: "khata", icon: BookOpen, label: u.khata },
     { v: "orders", icon: ShoppingBag, label: u.orders },
     { v: "bills", icon: Receipt, label: u.bills },
-    { v: "khata", icon: BookOpen, label: u.khata },
     { v: "suppliers", icon: Truck, label: u.suppliers },
     { v: "papers", icon: FolderOpen, label: u.papers },
-    { v: "vaults", icon: Lock, label: { en: "Customer vaults", te: "కస్టమర్ వాల్ట్‌లు" } },
     { v: "qr", icon: QrCode, label: u.qr },
     ...(manager ? [{ v: "settings" as View, icon: Settings, label: u.settings }] : []),
   ];
@@ -101,12 +116,19 @@ function BusinessHome({ biz, onAdd }: { biz: Business; onAdd: () => void }) {
           <ul className="grid grid-cols-2 gap-3">
             {tiles.map((x) => (
               <li key={x.label.en}>
+                {x.to ? (
+                  <Link {...(myShop.data ? { to: "/shop/$word" as const, params: { word: myShop.data }, search: { tab: "edit" as const } } : { to: "/shop" as const })} className="flex min-h-28 w-full flex-col items-start justify-center gap-2 rounded-2xl border-2 border-primary bg-primary/5 p-4 text-left">
+                    <x.icon aria-hidden className="h-7 w-7 text-primary" />
+                    <span className="font-bold">{t(x.label)}</span>
+                  </Link>
+                ) : (
                 <button type="button" disabled={!x.v} onClick={() => x.v && setView(x.v)}
                   className="flex min-h-28 w-full flex-col items-start justify-center gap-2 rounded-2xl border-2 border-primary/20 bg-card p-4 text-left disabled:opacity-55">
                   <x.icon aria-hidden className="h-7 w-7 text-primary" />
                   <span className="font-bold">{t(x.label)}{x.v === "orders" && waiting > 0 ? ` (${waiting})` : ""}</span>
                   {!x.v && <span className="rounded-full bg-secondary px-2 py-0.5 text-xs font-semibold">{t(u.soon)}</span>}
                 </button>
+                )}
               </li>
             ))}
           </ul>
