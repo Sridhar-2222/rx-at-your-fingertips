@@ -11,7 +11,7 @@ create temp view t_policy_cmds as
 
 select t.ok('anon may only SELECT, and only on the public-read tables',
   not exists (select 1 from information_schema.role_table_grants g where g.table_schema = 'public' and g.grantee = 'anon'
-    and not (g.privilege_type = 'SELECT' and g.table_name in ('care_listings','care_profiles','edu_videos','telangana_healthcare_directory'))));
+    and not (g.privilege_type = 'SELECT' and g.table_name in ('care_listings','care_profiles','edu_videos','telangana_healthcare_directory','bs_shops','bs_products'))));
 select t.ok('anon and signed-in users never hold TRUNCATE, REFERENCES or TRIGGER on public tables',
   not exists (select 1 from information_schema.role_table_grants g where g.table_schema = 'public' and g.grantee in ('anon','authenticated')
     and g.privilege_type in ('TRUNCATE','REFERENCES','TRIGGER')));

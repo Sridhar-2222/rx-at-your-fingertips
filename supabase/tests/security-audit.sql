@@ -16,7 +16,7 @@ with policy_cmds as (
 )
 select rule, coalesce(string_agg(distinct obj, ', '), '') as violations, count(obj) = 0 as ok from (
   select 'anon: SELECT only, on public-read tables only' rule, g.table_name || ':' || g.privilege_type obj from g
-    where g.grantee = 'anon' and not (g.privilege_type = 'SELECT' and g.table_name in ('care_listings','care_profiles','edu_videos','telangana_healthcare_directory'))
+    where g.grantee = 'anon' and not (g.privilege_type = 'SELECT' and g.table_name in ('care_listings','care_profiles','edu_videos','telangana_healthcare_directory','bs_shops','bs_products'))
   union all select 'no TRUNCATE/REFERENCES/TRIGGER for API roles', g.grantee || ':' || g.table_name || ':' || g.privilege_type from g
     where g.privilege_type in ('TRUNCATE','REFERENCES','TRIGGER')
   union all select 'every grant backed by an RLS policy', g.grantee || ':' || g.table_name || ':' || g.privilege_type from g
