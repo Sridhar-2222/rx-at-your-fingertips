@@ -8,7 +8,7 @@ import { Loader2 } from "lucide-react";
 import { SiteShell } from "@/components/site-shell";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/lib/i18n";
-import { cleanWord, errorText, template, TEMPLATES, validWord, type Kind } from "@/lib/bs-shop";
+import { cleanWord, errorText, names, template, TEMPLATES, validWord, type Kind } from "@/lib/bs-shop";
 
 export const Route = createFileRoute("/shop/")({
   head: () => ({ meta: [{ title: "BharoSearch Shop" }, { name: "description", content: "Shops near you: catalogue, prices and one-tap requests." }] }),
@@ -17,7 +17,7 @@ export const Route = createFileRoute("/shop/")({
 
 const db = () => supabase as unknown as SupabaseClient;
 export const SHOP_BRAND = { name: { en: "BharoSearch Shop", te: "భరోసెర్చ్ షాప్" }, to: "/shop" as const };
-type Shop = { id: string; word: string; name: string; kind: string; area: string | null; active: boolean; owner_id: string | null };
+type Shop = { id: string; word: string; name: string; name_te: string | null; kind: string; area: string | null; active: boolean; owner_id: string | null };
 const input = "min-h-12 w-full rounded-xl border-2 border-input bg-background px-3 text-lg";
 const bigBtn = "min-h-14 w-full rounded-2xl bg-primary text-lg font-bold text-primary-foreground disabled:opacity-50";
 
@@ -30,7 +30,7 @@ function ShopHome() {
   const [uid, setUid] = useState<string | null>(null);
 
   async function load() {
-    const { data } = await db().from("bs_shops").select("id,word,name,kind,area,active,owner_id").order("name");
+    const { data } = await db().from("bs_shops").select("id,word,name,name_te,kind,area,active,owner_id").order("name");
     setShops((data as Shop[] | null) ?? []);
   }
   useEffect(() => {
@@ -52,7 +52,7 @@ function ShopHome() {
             <h2 className="text-lg font-semibold">{t({ en: "My shop", te: "నా షాప్" })}</h2>
             {mine.map((s) => (
               <Link key={s.id} to="/shop/$word" params={{ word: s.word }} search={{ tab: "edit" }} className="block rounded-2xl border-2 border-primary bg-card p-4 text-lg font-bold">
-                ✏️ {s.name}
+                ✏️ {names(s, te).main}
               </Link>
             ))}
           </section>
@@ -66,7 +66,8 @@ function ShopHome() {
                 return (
                   <Link key={s.id} to="/shop/$word" params={{ word: s.word }} className="flex min-h-28 flex-col items-center justify-center gap-1 rounded-3xl border-2 border-primary/20 bg-card p-3 text-center shadow-sm active:scale-[0.98]">
                     <span className="text-3xl" aria-hidden>{tp.icon}</span>
-                    <span className="text-base font-bold">{s.name}</span>
+                    <span className="text-base font-bold">{names(s, te).main}</span>
+                    {names(s, te).other && <span className="text-xs font-semibold text-muted-foreground">{names(s, te).other}</span>}
                     <span className="text-xs text-muted-foreground">{te ? tp.name.te : tp.name.en}{s.area ? ` · ${s.area}` : ""}</span>
                   </Link>
                 );
