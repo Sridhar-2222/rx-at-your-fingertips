@@ -12,11 +12,11 @@ export const other = (s: Side): Side => (s === "a" ? "b" : "a");
 export function parseCatalog(v: unknown): SevaKind[] {
   if (!Array.isArray(v)) return [];
   const str = (x: unknown) => (typeof x === "string" ? x : "");
-  const item = (x: Record<string, unknown>): SevaItem => ({ id: str(x.id), icon: str(x.icon), en: str(x.en), te: str(x.te) });
+  const item = (x: Record<string, unknown>): SevaItem => ({ id: str(x["id"]), icon: str(x["icon"]), en: str(x["en"]), te: str(x["te"]) });
   return v.filter((k): k is Record<string, unknown> => !!k && typeof k === "object" && typeof (k as { id?: unknown }).id === "string")
     .map((k) => ({
-      ...item(k), a_en: str(k.a_en), a_te: str(k.a_te), b_en: str(k.b_en), b_te: str(k.b_te),
-      items: Array.isArray(k.items) ? (k.items as Record<string, unknown>[]).filter((i) => i && typeof i.id === "string").map(item) : [],
+      ...item(k), a_en: str(k["a_en"]), a_te: str(k["a_te"]), b_en: str(k["b_en"]), b_te: str(k["b_te"]),
+      items: Array.isArray(k["items"]) ? (k["items"] as Record<string, unknown>[]).filter((i) => i && typeof i["id"] === "string").map(item) : [],
     }));
 }
 
