@@ -69,6 +69,20 @@ export function homeFor(kinds: (string | null | undefined)[]): string {
   return "/my-health";
 }
 
+/**
+ * Old separate-app links (/chemist, /distributor, /patient, /doctor, /hospital and /roles/<same>) open the right one
+ * of the five apps (plan step 2). Pharmacies, clinics and hospitals are in Care; distributors in Orders & Transport.
+ */
+export const OLD_APP_HOME = {
+  chemist: "/pharmacy",
+  distributor: "/orders-transport",
+  patient: "/my-health",
+  doctor: "/pharmacy",
+  hospital: "/pharmacy",
+} as const satisfies Record<string, string>;
+export const oldAppHome = (v: string): string =>
+  (OLD_APP_HOME as Record<string, string>)[v] ?? "/";
+
 export const homeUi = {
   signIn: p("Sign in", "సైన్ ఇన్"),
   apps: p("Our apps", "మా యాప్‌లు"),

@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/button";
 import { UploadChoices } from "@/components/upload-choices";
 import { ReachGrid } from "@/components/reach-grid";
 import { useLang } from "@/lib/i18n";
-import { ROLE_IDS, roles } from "@/lib/content";
 import { privateTask } from "@/lib/benefit-navigation";
 import { guestAction, guestActionKind, guestHasPhoto, guestLinks, guestTitle, guestUi as u } from "@/lib/guest-browsing";
 
@@ -45,7 +44,7 @@ function GuestPage({ path }: { path: string }) {
   if (signIn) return (
     <SiteShell>
       <div className="mx-auto max-w-md space-y-3 px-4 py-6">
-        <Button asChild variant="ghost" className="min-h-12"><Link to="/chemist"><ArrowLeft aria-hidden />{t(u.back)}</Link></Button>
+        <Button asChild variant="ghost" className="min-h-12"><Link to="/"><ArrowLeft aria-hidden />{t(u.back)}</Link></Button>
         <Button asChild className="min-h-14 w-full">
           <Link to="/auth" search={{ next: path }}>{t(signIn)}</Link>
         </Button>
@@ -55,7 +54,7 @@ function GuestPage({ path }: { path: string }) {
   if (path === "/photo-batch") return (
     <SiteShell>
       <main className="mx-auto max-w-md space-y-3 px-4 py-6">
-        <Button asChild variant="ghost" className="min-h-12"><Link to="/chemist"><ArrowLeft aria-hidden />{t(u.back)}</Link></Button>
+        <Button asChild variant="ghost" className="min-h-12"><Link to="/"><ArrowLeft aria-hidden />{t(u.back)}</Link></Button>
         <UploadChoices showHint={false} multiple onFiles={(files) => setPhotos((previous) => [...previous, ...files.filter((file) => file.type.startsWith("image/"))].slice(0, 4))} disabled={photos.length >= 4} />
         <Button asChild className="min-h-14 w-full">
           <Link to="/auth" search={{ next: "/photo-batch" }}>{t({ en: "Sign in to upload", te: "అప్‌లోడ్ చేయడానికి లాగిన్ అవ్వండి" })}</Link>
@@ -74,13 +73,13 @@ function GuestPage({ path }: { path: string }) {
   return <SiteShell>
     <div className="mx-auto max-w-2xl space-y-5 px-4 py-6">
       <nav className="flex flex-wrap gap-2">
-        <Button variant="ghost" className="min-h-14" onClick={() => window.history.length > 1 ? router.history.back() : void router.navigate({ to: "/apps" })}><ArrowLeft aria-hidden />{t(u.back)}</Button>
-        <Button asChild variant="outline" className="min-h-14"><Link to="/apps">{t(u.apps)}</Link></Button>
+        <Button variant="ghost" className="min-h-14" onClick={() => window.history.length > 1 ? router.history.back() : void router.navigate({ to: "/" })}><ArrowLeft aria-hidden />{t(u.back)}</Button>
+        <Button asChild variant="outline" className="min-h-14"><Link to="/">{t(u.apps)}</Link></Button>
       </nav>
       <h1 className="break-words text-3xl font-bold text-primary">{t(guestTitle(path))}</h1>
       <p className="text-sm font-semibold text-muted-foreground">{t(u.guest)}</p>
       <p className="text-muted-foreground">{t(u.private)}</p>
-      {path === "/pharmacy" ? <div className="grid grid-cols-2 gap-3">{ROLE_IDS.map((role) => <Button key={role} asChild variant="outline" className="h-auto min-h-20 whitespace-normal text-lg"><Link to={`/${role}`}>{t(roles[role].name)}</Link></Button>)}</div> : null}
+      {path === "/pharmacy" ? <Button asChild className="min-h-14 w-full text-lg"><Link to="/auth" search={{ next: "/pharmacy" }}>{t({ en: "Sign in", te: "సైన్ ఇన్" })}</Link></Button> : null}
       {path === "/my-health" && <ReachGrid kind="patient" />}
       {links.length > 0 && <nav className="grid grid-cols-2 gap-3">{links.map((link) => <Button asChild key={link.to + link.label.en} variant="outline" className="h-auto min-h-20 whitespace-normal text-lg"><Link to={link.to} search={link.search}>{t(link.label)}</Link></Button>)}</nav>}
       {path !== "/pharmacy" && !path.startsWith("/reach/") && path !== "/biz" && <>

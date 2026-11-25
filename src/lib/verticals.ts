@@ -86,13 +86,17 @@ export function membersForVertical<M extends { businesses?: { kind?: string | nu
 const KEY = "rxf-app";
 /** Fired when this phone's app changes, so the header updates at once. */
 export const APP_EVENT = "rxf-app-change";
+/**
+ * Five apps (owner, 25 Nov 2026; docs/PLAN-5-APPS.md step 2): phones are no longer kept in one separate app.
+ * A value saved earlier is forgotten here, so headers, Home links and installs all use the five-app home.
+ */
 export function savedVertical(): Vertical | null {
   try {
-    const v = localStorage.getItem(KEY);
-    return isVertical(v) ? v : null;
+    if (localStorage.getItem(KEY) !== null) localStorage.removeItem(KEY);
   } catch {
-    return null;
+    /* storage blocked: nothing saved */
   }
+  return null;
 }
 /** Points the page's install manifest at this app (or the all-in-one app). */
 export function manifestFor(v: Vertical | null): void {

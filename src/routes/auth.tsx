@@ -247,10 +247,6 @@ function AuthPage() {
         {problem && <p role="alert" className="rounded-lg bg-destructive/10 p-3 text-sm font-semibold text-destructive">{t(problemText[problem])}</p>}
         {!checking && !offline && <p className="rounded-lg bg-secondary p-3 text-sm">{t(authUi.otpShopNote)}</p>}
         <PilotAccessRequest invited={invited} referral={referral} />
-        {/* Patients can still look around with the synthetic demo (nothing saved). */}
-        <Link to="/demo/$role" params={{ role: "patient" }} className="flex min-h-12 w-full items-center rounded-xl border-2 border-accent px-4 font-bold">
-          {t(authUi.pilotDemoPatient)} →
-        </Link>
       </div>
     </SiteShell>
   );

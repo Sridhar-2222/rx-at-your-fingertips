@@ -1,16 +1,10 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { VerticalApp } from "@/components/vertical-app";
-import { verticalBlurb, verticalName } from "@/lib/verticals";
+import { createFileRoute, redirect } from "@tanstack/react-router";
+import { oldAppHome } from "@/lib/five-apps";
 
-// The separate chemist app (owner, 8 Nov 2026): a forwardable link with its own name and home-screen install.
+// Five apps (owner, 25 Nov 2026; docs/PLAN-5-APPS.md step 2): the separate chemist app is hidden. Old links and
+// home-screen icons open the right one of the five apps. The old page (components/vertical-app.tsx) is kept, not deleted.
 export const Route = createFileRoute("/chemist")({
-  head: () => ({
-    meta: [
-      { title: verticalName.chemist.en },
-      { name: "description", content: verticalBlurb.chemist.en },
-      { property: "og:title", content: verticalName.chemist.en },
-      { property: "og:description", content: verticalBlurb.chemist.en },
-    ],
-  }),
-  component: () => <VerticalApp v="chemist" />,
+  beforeLoad: () => {
+    throw redirect({ to: oldAppHome("chemist"), replace: true });
+  },
 });

@@ -43,7 +43,7 @@ export function SiteShell({ children, brand }: { children: ReactNode; brand?: Sh
     <div lang={lang} className="flex min-h-screen flex-col bg-background text-foreground">
       <header className="sticky top-0 z-20 border-b border-border bg-background/90 text-foreground backdrop-blur">
         <div className="mx-auto flex max-w-3xl items-center justify-between gap-2 px-4 py-3 sm:gap-3">
-          <Link to={brand?.to ?? (app ? verticalPath(app) : "/apps")} className="flex min-h-11 min-w-0 items-center gap-2 font-display text-base font-bold leading-tight sm:text-xl">
+          <Link to={brand?.to ?? (app ? verticalPath(app) : "/")} className="flex min-h-11 min-w-0 items-center gap-2 font-display text-base font-bold leading-tight sm:text-xl">
             <span aria-hidden className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-accent text-accent-foreground">{brand ? (brand.to === "/transport" ? <Car className="h-5 w-5" /> : brand.to === "/seva" ? <span className="text-lg">🤝</span> : brand.to === "/shop" ? <span className="text-lg">🛍️</span> : <Lock className="h-5 w-5" />) : "Rx"}</span>
             {/* Wraps inside its own space on small phones instead of running under the bell (owner screenshot 22 Nov). */}
             <span className="min-w-0 [overflow-wrap:anywhere]">{brand ? t(brand.name) : app ? t(verticalName[app]) : "Rx Fingertip"}</span>
@@ -104,7 +104,6 @@ export function SiteShell({ children, brand }: { children: ReactNode; brand?: Sh
               ["/directory", mUi.dirTitle],
               ["/dashboards", dashUi.navDash],
               ["/stock", stockUi.navStock],
-              ["/apps", verticalUi.appsTitle],
               ["/about", ui.navAbout],
               ["/contact", ui.navContact],
               ["/privacy", ui.navPrivacy],
@@ -186,7 +185,7 @@ function AccountButton() {
     <>
       <OwnerModuleSwitch header />
       <ShopInboxBell />
-      <Link to={app ? verticalPath(app) : "/apps"} className="hidden min-h-11 items-center px-2 text-sm font-semibold underline sm:inline-flex">{t(benefitUi.home)}</Link>
+      <Link to={app ? verticalPath(app) : "/"} className="hidden min-h-11 items-center px-2 text-sm font-semibold underline sm:inline-flex">{t(benefitUi.home)}</Link>
       <AccountMenu session={session} />
     </>
   );
