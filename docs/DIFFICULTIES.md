@@ -58,3 +58,10 @@ Owner steps (no keys in chat): Supabase → Authentication → Emails → SMTP S
 port 587, user = Brevo SMTP login, password = Brevo SMTP key, sender noreply@rxfinger.com (domain must show Authenticated in Brevo).
 Then Authentication → Emails → Templates: "Magic Link" and "Confirm signup" must contain {{ .Token }}. Then Rate limits → raise
 "emails per hour" (e.g. 30). Test: send a code to sridharrenukunta91+chem@gmail.com from /auth.
+
+## SQL tests need Supabase extensions since 24–25 Nov 2026
+scripts/local-db-test.sh (and the GitHub "database tests" job on postgres:16) stops at 20261124160000_push_reminders_cron
+(pg_cron, pg_net, vault) and 20261125095054 (extensions.gen_random_bytes). Local workaround used on 25 Nov: a scratch copy where
+that one migration is replaced by `create schema extensions` + pgcrypto + an extensions.gen_random_bytes wrapper, and the script
+keeps going after a failure. Proper fix (open): stub pg_cron/pg_net/vault and the extensions schema in supabase/tests/00_local_stubs.sql.
+Known failures on main after that: public bucket bs-photos vs the "every bucket is private" test; 99b and 99zd stop at verify_needs_owner.
