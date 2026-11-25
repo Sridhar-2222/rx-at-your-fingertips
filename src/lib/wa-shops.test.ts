@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { cleanWord, dayText, endingSoon, goodWord, handleShops, maybeShopWord, parseCaption, pickSection, suggestWord, type Kept, type MyProduct, type Product, type ShopCard, type ShopMe, type ShopOps, type ShopState } from "./wa-shops";
+import { shopsWelcome, cleanWord, dayText, endingSoon, goodWord, handleShops, maybeShopWord, parseCaption, pickSection, suggestWord, type Kept, type MyProduct, type Product, type ShopCard, type ShopMe, type ShopOps, type ShopState } from "./wa-shops";
 import { outBody, processPayload, type BotStore, type Inbound, type Out } from "./wa-bot";
 import type { SevaState } from "./wa-seva";
 
@@ -7,7 +7,7 @@ const APP = "https://app.x";
 const OWNER = "919800000001";
 const CUST = "919800000009";
 
-function fake(opts: { check?: Kept["check"]; other?: boolean; keep?: "not_configured" } = {}) {
+function fake(opts: { check?: Kept["check"]; other?: boolean; keep?: "not_configured"; noPage?: boolean } = {}) {
   const db = {
     state: new Map<string, ShopState>(),
     shops: [] as (ShopCard & { active: boolean })[],
@@ -58,6 +58,7 @@ function fake(opts: { check?: Kept["check"]; other?: boolean; keep?: "not_config
       return { owner_wa: s.owner_wa, shop_name: s.name, product: p.name };
     },
     photoUrl(path) { return `https://db.x/storage/v1/object/public/bs-photos/${path}`; },
+    pageUrl(word) { return opts.noPage ? null : `${APP}/shop/${word}`; },
   };
   return { db, sh };
 }
@@ -290,4 +291,18 @@ test("templates match the app's shop templates (sections per business type)", as
     expect(k.welcome).toEqual(t.welcome);
   }
   expect(KINDS).toHaveLength(TEMPLATES.length);
+});
+
+test("shops-only bot (BharoSearch project): no web page links, own welcome", async () => {
+  const { sh } = fake({ noPage: true });
+  const done = txt(await makeShop(sh));
+  expect(done).toContain("https://wa.me/917842449808?text=LAKSHMI");
+  expect(done).not.toContain("/shop/");
+  expect(txt(await say(sh, OWNER, "3"))).not.toContain("Shop page");
+  const off = fake({ noPage: true, keep: "not_configured" });
+  await makeShop(off.sh);
+  expect(txt(await photo(off.sh, OWNER, "Kanchi silk 9500"))).toBe("Adding photos on WhatsApp opens soon.");
+  expect(shopsWelcome()).toContain("SHOP");
+  expect(shopsWelcome()).toContain("భరోసెర్చ్");
+  expect(shopsWelcome()).not.toMatch(/medicine|మందు|order/i);
 });

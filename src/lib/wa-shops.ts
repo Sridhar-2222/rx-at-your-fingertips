@@ -49,7 +49,15 @@ export type ShopOps = {
   request(customer: string, product: string): Promise<{ owner_wa: string | null; shop_name: string; product: string }>;
   /** Public link of a photo added in the app (bs-photos bucket). */
   photoUrl(path: string): string;
+  /** The shop's web page, or null when this bot has no web app (BharoSearch project). */
+  pageUrl(word: string): string | null;
 };
+
+/** Welcome for a shops-only bot (BharoSearch number): both languages, nothing else on offer. */
+export function shopsWelcome(): string {
+  return "🛍️ భరోసెర్చ్ – వాట్సాప్‌లో షాపులు\nషాప్ చూడటానికి: షాప్ పదం పంపండి (ఉదా: LAKSHMI)\nమీ ఉచిత షాప్ చేయడానికి: SHOP\nమీ షాప్ మెనూ: MYSHOP\n\n"
+    + "🛍️ BharoSearch – shops on WhatsApp\nSee a shop: send its shop word (e.g. LAKSHMI)\nMake your own free shop: send SHOP\nYour shop menu: MYSHOP";
+}
 
 const T = (lang: Lang, te: string, en: string) => (lang === "te" ? te : en);
 type P = { en: string; te: string };
@@ -146,10 +154,10 @@ function ownerMenu(lang: Lang, me: ShopMe, soon: number): string {
 }
 
 const waLink = (bot: string, word: string) => `https://wa.me/${bot}?text=${encodeURIComponent(word)}`;
-function linkText(lang: Lang, word: string, bot: string, base: string): string {
+function linkText(lang: Lang, word: string, bot: string, page: string | null): string {
   return T(lang,
-    `🔗 కస్టమర్లు ఈ నంబర్‌కు ${word} పంపితే మీ షాప్ చూస్తారు.\nఈ లింక్ పంచండి: ${waLink(bot, word)}\nషాప్ పేజీ (QR పోస్టర్ ఇక్కడ): ${base}/shop/${word}`,
-    `🔗 Customers send ${word} to this number to see your shop.\nShare this link: ${waLink(bot, word)}\nShop page (QR poster there): ${base}/shop/${word}`);
+    `🔗 కస్టమర్లు ఈ నంబర్‌కు ${word} పంపితే మీ షాప్ చూస్తారు.\nఈ లింక్ పంచండి: ${waLink(bot, word)}${page ? `\nషాప్ పేజీ (QR పోస్టర్ ఇక్కడ): ${page}` : ""}`,
+    `🔗 Customers send ${word} to this number to see your shop.\nShare this link: ${waLink(bot, word)}${page ? `\nShop page (QR poster there): ${page}` : ""}`);
 }
 function kindsText(lang: Lang): string {
   return `${T(lang, "మీ షాప్ రకం? సంఖ్య పంపండి:", "What kind of shop? Reply a number:")}\n${KINDS.map((k, i) => `${i + 1} – ${k.icon} ${lang === "te" ? k.name.te : k.name.en}`).join("\n")}`;
@@ -165,8 +173,7 @@ const medRefused = (lang: Lang) => T(lang,
   "This product can't be added here (no medicines on WhatsApp). Send a photo of another product.");
 
 /** Replies to one message, or undefined when this is not for the shop chat (the other bot parts answer it). */
-export async function handleShops(m: Inbound, lang: Lang, appUrl: string, sh: ShopOps): Promise<string | Out[] | undefined> {
-  const base = appUrl.replace(/\/$/, "");
+export async function handleShops(m: Inbound, lang: Lang, _appUrl: string, sh: ShopOps): Promise<string | Out[] | undefined> {
 
   // ---- Owner sends a photo: add a product ----
   if (m.media) {
@@ -179,7 +186,11 @@ export async function handleShops(m: Inbound, lang: Lang, appUrl: string, sh: Sh
     const kept = await sh.keepPhoto(m.media.id, m.media.mime, m.phoneNumberId);
     if (kept === "too_big") return T(lang, "ఫోటో 5 MB కంటే పెద్దది. చిన్న ఫోటో పంపండి.", "The photo is over 5 MB. Send a smaller photo.");
     if (kept === "bad_type") return T(lang, "JPG లేదా PNG ఫోటో మాత్రమే.", "Only JPG or PNG photos.");
-    if (kept === "not_configured") return T(lang, "ఫోటోలు చేర్చడం త్వరలో. ఇప్పటికి యాప్‌లో చేర్చండి: ", "Adding photos on WhatsApp opens soon. For now add them in the app: ") + `${base}/shop/${me.word}`;
+    if (kept === "not_configured") {
+      const page = sh.pageUrl(me.word);
+      return page ? T(lang, "ఫోటోలు చేర్చడం త్వరలో. ఇప్పటికి యాప్‌లో చేర్చండి: ", "Adding photos on WhatsApp opens soon. For now add them in the app: ") + page
+        : T(lang, "వాట్సాప్‌లో ఫోటోలు చేర్చడం త్వరలో.", "Adding photos on WhatsApp opens soon.");
+    }
     if (kept.check === "medicine") return medRefused(lang);
     const { name, price } = parseCaption(caption);
     if (!cleanText(name, 80)) {
@@ -306,7 +317,7 @@ export async function handleShops(m: Inbound, lang: Lang, appUrl: string, sh: Sh
       await sh.setState(m.from, { step: "owner" });
       return T(lang,
         `🎉 మీ షాప్ ${word} సిద్ధం!\n`,
-        `🎉 Your shop ${word} is ready!\n`) + linkText(lang, word, sh.botNumber, base) + "\n" + T(lang,
+        `🎉 Your shop ${word} is ready!\n`) + linkText(lang, word, sh.botNumber, sh.pageUrl(word)) + "\n" + T(lang,
         "➕ వస్తువు చేర్చడానికి: ఫోటోతో పేరు, ధర పంపండి (ఉదా: పోచంపల్లి పట్టు 4800).\nMYSHOP – మీ మెనూ",
         "➕ To add a product: send a photo with name and price (e.g. Pochampally silk 4800).\nMYSHOP – your menu");
     }
@@ -319,7 +330,7 @@ export async function handleShops(m: Inbound, lang: Lang, appUrl: string, sh: Sh
         return `📥 ${T(lang, "కస్టమర్ అభ్యర్థనలు", "Customer requests")}\n${reqs.map((r, i) => {
           const who = r.customer_wa ? `+${r.customer_wa}` : (r.phone ?? T(lang, "యాప్ కస్టమర్", "app customer"));
           return `${i + 1}. ${r.product ?? "—"} · ${who} · ${dayText(r.created_at)}${r.customer_wa ? `\n   💬 https://wa.me/${r.customer_wa}` : ""}`;
-        }).join("\n")}\n${T(lang, "అన్నీ యాప్‌లో", "All in the app")}: ${base}/shop/${me.word}?tab=edit\n0 – ${T(lang, "మెనూ", "Menu")}`;
+        }).join("\n")}${sh.pageUrl(me.word) ? `\n${T(lang, "అన్నీ యాప్‌లో", "All in the app")}: ${sh.pageUrl(me.word)}?tab=edit` : ""}\n0 – ${T(lang, "మెనూ", "Menu")}`;
       }
       if (n === 2) {
         const list = (await sh.myProducts(m.from)).filter((x) => x.active).slice(0, 20);
@@ -332,7 +343,7 @@ export async function handleShops(m: Inbound, lang: Lang, appUrl: string, sh: Sh
           return `${i + 1}. ${x.name}${x.price_paise != null ? ` ${rupees(x.price_paise)}` : ""}${when}`;
         }).join("\n")}\n${T(lang, "షాప్ నుండి తీసివేయడానికి ఆ సంఖ్య పంపండి. 0 – మెనూ", "Send a number to take it off the shop. 0 – Menu")}`;
       }
-      if (n === 3) return linkText(lang, me.word, sh.botNumber, base);
+      if (n === 3) return linkText(lang, me.word, sh.botNumber, sh.pageUrl(me.word));
       return showOwner(me);
     }
     case "remove": {

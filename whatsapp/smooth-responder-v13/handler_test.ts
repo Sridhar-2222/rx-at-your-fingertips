@@ -247,6 +247,7 @@ Deno.test("v13: a shop owner's photo becomes a product (not a Vault paper); a cu
     async products() { return [{ id: "p1", name: "Pochampally silk", price_paise: 480000, wa_media_id: "M1", photo_path: null }]; },
     async request() { return { owner_wa: "919000000001", shop_name: "Lakshmi Silks", product: "Pochampally silk" }; },
     photoUrl(p) { return `https://db.x/${p}`; },
+    pageUrl(w) { return `https://app.x/shop/${w}`; },
   };
   f.deps.shops = shops;
   const img = JSON.stringify({ entry: [{ changes: [{ value: { metadata: { phone_number_id: "1" }, messages: [{ id: "s-img", from: "919000000001", type: "image", image: { id: "IN1", mime_type: "image/jpeg", caption: "Pochampally silk 4800" }, timestamp: "1792234791" }] } }] }] });
@@ -259,4 +260,14 @@ Deno.test("v13: a shop owner's photo becomes a product (not a Vault paper); a cu
   // one heading + one photo + one "reply a number" line, all dry-run
   assertEquals(f.out.filter((o) => o.reply_to.startsWith("s-word")).length, 3);
   assertEquals(f.out.every((o) => o.status === "dry_run"), true);
+});
+
+Deno.test("v13: a shops-only bot answers anything else with its own welcome (fallback), not the Rx menu", async () => {
+  const f = fake();
+  f.deps.fallback = () => "BHARO WELCOME";
+  await post(f, body("w1", "hello there"));
+  assertEquals(f.out.length, 1);
+  const g = fake();
+  await post(g, body("w2", "hello there"));
+  assertEquals(g.out.length, 1);
 });

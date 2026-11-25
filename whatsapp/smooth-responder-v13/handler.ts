@@ -26,6 +26,8 @@ export type Deps = {
   seva?: SevaOps;
   /** v13: BharoSearch shops in chat (optional so older deps still work). */
   shops?: ShopOps;
+  /** Last answer when no part took the message (the BharoSearch bot's welcome; unset = Rx Fingertip front desk). */
+  fallback?: (m: Parameters<typeof handleOps>[0], lang: Lang) => string | undefined;
   background(p: Promise<unknown>): void;
   log(event: string, data?: Record<string, unknown>): void;
 };
@@ -69,13 +71,16 @@ export async function processRow(id: number, deps: Deps, env: Env) {
     const ops = deps.ops;
     const seva = deps.seva;
     const shops = deps.shops;
-    const hook = ops || seva || shops ? async (m: Parameters<typeof handleOps>[0], lang: Lang) => {
+    const fallback = deps.fallback;
+    const hook = ops || seva || shops || fallback ? async (m: Parameters<typeof handleOps>[0], lang: Lang) => {
       // v13: shops first (owner photos, SHOP / MYSHOP, shop words); it steps aside while another step is waiting.
       const b = shops ? await handleShops(m, lang, appUrl, shops) : undefined;
       if (b !== undefined) return b;
       const s = seva ? await handleSeva(m, lang, appUrl, seva) : undefined;
       if (s !== undefined) return s;
-      return ops ? handleOps(m, lang, appUrl, ops) : undefined;
+      const o = ops ? await handleOps(m, lang, appUrl, ops) : undefined;
+      if (o !== undefined) return o;
+      return fallback ? fallback(m, lang) : undefined;
     } : undefined;
     const r = await processPayload(row.payload, deps.store, makeSender(env, deps.log), appUrl, hook);
     await deps.finish(id);
@@ -341,6 +346,11 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
       if (!row) throw new Error("not_found");
       log("shop_request");
       return row;
+    },
+    // BS_PAGE_BASE "none" = no web page for shops (BharoSearch project); default = this app's /shop pages.
+    pageUrl(word) {
+      const b = env?.("BS_PAGE_BASE") ?? (env?.("APP_PUBLIC_URL") || DEFAULT_APP_URL);
+      return b === "none" ? null : `${b.replace(/\/$/, "")}/shop/${word}`;
     },
     photoUrl(path) {
       const base = (env?.("SUPABASE_URL") ?? "").replace(/\/$/, "");
