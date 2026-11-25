@@ -46,6 +46,7 @@ export const rupees = (paise: number | null) => paise == null ? "" : "₹" + (pa
 
 export function errorText(msg: string, te: boolean): string {
   if (msg.includes("medicine_not_allowed")) return te ? "మందులు ఇక్కడ చేర్చలేము. వేరే వస్తువు చేర్చండి." : "Medicines can't be added here. Please add another product.";
+  if (msg.includes("too_many_customers")) return te ? "5000 కస్టమర్ల పరిమితి దాటింది." : "This shop already has 5000 customers.";
   if (msg.includes("too_many_products")) return te ? "300 వస్తువుల పరిమితి దాటింది." : "This shop already has 300 products.";
   if (msg.includes("too_many_requests")) return te ? "చాలా అభ్యర్థనలు ఉన్నాయి. షాప్ కాల్ కోసం వేచి ఉండండి." : "You have many open requests. Wait for the shop to call.";
   if (msg.includes("duplicate key") || msg.includes("bs_shops_word_key")) return te ? "ఈ షాప్ పదం ఇప్పటికే ఉంది." : "That shop word is already taken.";
@@ -55,3 +56,34 @@ export function errorText(msg: string, te: boolean): string {
 
 export const waShop = (word: string) => `https://wa.me/917842449808?text=${encodeURIComponent(word)}`;
 export const shopUrl = (origin: string, word: string) => `${origin.replace(/\/$/, "")}/shop/${word}`;
+
+const RUPEE_WORDS = /\b(rs\.?|rupees?|రూపాయలు|రూపాయి)\b/gi;
+/** Spoken product: "red silk blouse piece 350 rupees" → { name: "red silk blouse piece", price: "350" }.
+ *  The last number (or the number next to rupees/₹) is the price; everything else is the name. */
+export function parseProductSpeech(s: string): { name: string; price: string } {
+  const text = s.replace(/₹\s*/g, " ₹").replace(/\s+/g, " ").trim();
+  const withRupee = /₹(\d[\d,]*(?:\.\d{1,2})?)|(\d[\d,]*(?:\.\d{1,2})?)\s*(?:rs\.?|rupees?|రూపాయలు|రూపాయి)/i.exec(text);
+  const nums = [...text.matchAll(/\d[\d,]*(?:\.\d{1,2})?/g)];
+  const priceMatch: string = withRupee ? (withRupee[1] ?? withRupee[2] ?? "") : nums.length ? nums[nums.length - 1]![0] : "";
+  let name = text;
+  if (withRupee) name = name.replace(withRupee[0], " ");
+  else if (priceMatch) name = name.replace(new RegExp(`${priceMatch.replace(/[.,]/g, "\\$&")}(?!.*\\d)`), " ");
+  name = name.replace(RUPEE_WORDS, " ").replace(/₹/g, " ").replace(/\b(price|ధర)\b/gi, " ").replace(/\s+/g, " ").trim();
+  return { name, price: priceMatch.replace(/,/g, "") };
+}
+
+/** Spoken customer: "Sridhar 55 Karimnagar 98765 43210" → name, age (1–120), place, phone (10 digits, spaces allowed). */
+export function parseCustomerSpeech(s: string): { name: string; age: string; place: string; phone: string } {
+  let text = s.replace(/[,.]/g, " ").replace(/\s+/g, " ").trim();
+  let phone = "";
+  const ph = /(?:\+?91[\s-]?)?((?:\d[\s-]?){10})(?!\d)/.exec(text);
+  if (ph) { const digits = ph[1]!.replace(/\D/g, ""); if (/^[6-9]\d{9}$/.test(digits)) { phone = digits; text = text.replace(ph[0], " "); } }
+  let age = "";
+  const ag = /\b(\d{1,3})\s*(?:years?|yrs?|ఏళ్ళు|సంవత్సరాలు)?\b/i.exec(text);
+  if (ag && Number(ag[1]) >= 1 && Number(ag[1]) <= 120) { age = ag[1]!; text = text.replace(ag[0], " "); }
+  text = text.replace(/\b(age|phone|number|ఫోన్|నంబర్|వయసు)\b/gi, " ").replace(/\s+/g, " ").trim();
+  const words = text.split(" ").filter(Boolean);
+  const name = words.length > 1 ? words.slice(0, -1).join(" ") : (words[0] ?? "");
+  const place = words.length > 1 ? words[words.length - 1]! : "";
+  return { name, age, place, phone };
+}
