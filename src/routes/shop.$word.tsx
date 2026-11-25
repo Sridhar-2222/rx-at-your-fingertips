@@ -112,15 +112,16 @@ function Catalogue({ shop, products, uid }: { shop: Shop; products: Product[]; u
   const [q, setQ] = useState("");
   const [open, setOpen] = useState<Product | null>(null);
   const label = (s: string) => { const m = tp.sections.find((x) => x.en === s); return m ? (te ? m.te : m.en) : s; };
-  const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+  const words = q.toLowerCase().split(/\s+/).filter((w) => w.length > 1).map((w) => (w.length > 4 ? w.replace(/(es|s)$/, "") : w));
   const shown = products.filter((p) => (!section || p.section === section)
-    && words.every((w) => [p.name, p.colour, p.fabric, p.note].join(" ").toLowerCase().includes(w)));
+    && words.every((w) => [p.name, p.section, p.colour, p.fabric, p.note].join(" ").toLowerCase().includes(w)));
 
   if (open) return <ProductView shop={shop} product={open} uid={uid} onBack={() => setOpen(null)} />;
   if (products.length === 0) return <p className="text-center text-muted-foreground">{t({ en: "No products yet.", te: "ఇంకా వస్తువులు లేవు." })}</p>;
   return (
     <section className="space-y-3">
-      <input className={input} value={q} onChange={(e) => setQ(e.target.value)} placeholder={t({ en: "🔎 Search colour or name", te: "🔎 రంగు లేదా పేరు వెతకండి" })} />
+      <SpeakButton label={t({ en: "🎤 Say what you want, e.g. silk saree Venkatagiri", te: "🎤 కావలసింది చెప్పండి, ఉదా: వెంకటగిరి పట్టు చీర" })} onHeard={(h) => setQ(h)} />
+      <input className={input} value={q} onChange={(e) => setQ(e.target.value)} placeholder={t({ en: "🔎 Search name, colour, fabric", te: "🔎 పేరు, రంగు, బట్ట వెతకండి" })} />
       <div className="flex flex-wrap gap-2">
         <button type="button" onClick={() => setSection(null)} className={`min-h-11 rounded-full border-2 px-4 ${section === null ? "border-primary bg-primary/10 font-bold" : ""}`}>{t({ en: "All", te: "అన్నీ" })}</button>
         {sections.map((s) => (
