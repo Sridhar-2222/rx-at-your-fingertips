@@ -157,3 +157,29 @@ begin
 end $$;
 revoke execute on function public.bs_set_owner(uuid, text) from public, anon;
 grant execute on function public.bs_set_owner(uuid, text) to authenticated;
+
+-- Owner's own customer list (owner, 25 Nov 2026: "customer data ... filled through voice: Sridhar 55, Karimnagar,
+-- phone number, and then the search option"). Only that shop's owner and the admin can see or change it.
+create table public.bs_customers (
+  id uuid primary key default gen_random_uuid(),
+  shop_id uuid not null references public.bs_shops(id) on delete cascade,
+  name text not null check (char_length(name) between 1 and 60),
+  age int check (age is null or age between 1 and 120),
+  place text check (place is null or char_length(place) <= 60),
+  phone text check (phone is null or phone ~ '^[0-9+ -]{6,20}$'),
+  note text check (note is null or char_length(note) <= 200),
+  created_at timestamptz not null default now()
+);
+create index bs_customers_shop_idx on public.bs_customers(shop_id, name);
+alter table public.bs_customers enable row level security;
+create policy bs_customers_own on public.bs_customers for all to authenticated
+  using (public.bs_is_owner(shop_id) or (select public.is_platform_owner()))
+  with check (public.bs_is_owner(shop_id) or (select public.is_platform_owner()));
+revoke all on public.bs_customers from anon;
+grant select, insert, update, delete on public.bs_customers to authenticated;
+create or replace function public.bs_customer_limit() returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  if (select count(*) from public.bs_customers where shop_id = new.shop_id) >= 5000 then raise exception 'too_many_customers'; end if;
+  return new;
+end $$;
+create trigger bs_customers_limit before insert on public.bs_customers for each row execute function public.bs_customer_limit();

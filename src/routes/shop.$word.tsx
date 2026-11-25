@@ -9,13 +9,14 @@ import { SiteShell } from "@/components/site-shell";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/lib/i18n";
 import { compressImage, PHOTO } from "@/lib/image-compress";
-import { errorText, looksLikeMedicine, rupees, rupeesToPaise, template, waShop } from "@/lib/bs-shop";
+import { errorText, looksLikeMedicine, parseCustomerSpeech, parseProductSpeech, rupees, rupeesToPaise, template, waShop } from "@/lib/bs-shop";
+import { OnlineAsk, useListen } from "@/components/speech-input";
 
-type Tab = "catalogue" | "mine" | "edit" | "requests";
+type Tab = "catalogue" | "mine" | "edit" | "requests" | "customers";
 export const Route = createFileRoute("/shop/$word")({
   validateSearch: (s: Record<string, unknown>): { tab?: Tab } => {
     const t = s["tab"];
-    return t === "mine" || t === "edit" || t === "requests" || t === "catalogue" ? { tab: t } : {};
+    return t === "mine" || t === "edit" || t === "requests" || t === "catalogue" || t === "customers" ? { tab: t } : {};
   },
   head: () => ({ meta: [{ title: "BharoSearch Shop" }] }),
   component: ShopPage,
@@ -70,7 +71,7 @@ function ShopPage() {
   const tabs: [Tab, { en: string; te: string }][] = [
     ["catalogue", { en: "🛍️ Catalogue", te: "🛍️ కేటలాగ్" }],
     ...(uid ? [["mine", { en: "📝 My requests", te: "📝 నా అభ్యర్థనలు" }] as [Tab, { en: string; te: string }]] : []),
-    ...(canEdit ? [["edit", { en: "✏️ Edit", te: "✏️ మార్చండి" }], ["requests", { en: "📞 Requests", te: "📞 అభ్యర్థనలు" }]] as [Tab, { en: string; te: string }][] : []),
+    ...(canEdit ? [["edit", { en: "✏️ Edit", te: "✏️ మార్చండి" }], ["requests", { en: "📞 Requests", te: "📞 అభ్యర్థనలు" }], ["customers", { en: "👥 Customers", te: "👥 కస్టమర్లు" }]] as [Tab, { en: string; te: string }][] : []),
   ];
   return (
     <SiteShell brand={BRAND}>
@@ -91,6 +92,7 @@ function ShopPage() {
         {tab === "mine" && uid && <MyRequests shop={shop} products={products} />}
         {tab === "edit" && canEdit && <Edit shop={shop} products={products} onChange={load} />}
         {tab === "requests" && canEdit && <ShopRequests shop={shop} products={products} />}
+        {tab === "customers" && canEdit && <Customers shop={shop} />}
         <a href={waShop(shop.word)} className="block text-center text-sm text-primary underline">{t({ en: "Open on WhatsApp", te: "వాట్సాప్‌లో తెరవండి" })}</a>
       </main>
     </SiteShell>
@@ -306,6 +308,7 @@ function Edit({ shop, products, onChange }: { shop: Shop; products: Product[]; o
           <input className={input} value={newSection} onChange={(e) => setNewSection(e.target.value.slice(0, 40))} placeholder={t({ en: "＋ New section (own name)", te: "＋ కొత్త విభాగం (మీ పేరు)" })} />
           <button type="button" onClick={() => { const n = newSection.trim(); if (n) { setF({ ...f, section: n }); setNewSection(""); } }} className="min-h-12 rounded-xl border-2 border-primary px-3 font-semibold">{t({ en: "Use", te: "వాడండి" })}</button>
         </div>
+        <SpeakButton label={t({ en: "🎤 Say name and price", te: "🎤 పేరు, ధర చెప్పండి" })} onHeard={(h) => { const r = parseProductSpeech(h); setF((x) => ({ ...x, name: r.name || x.name, price: r.price || x.price })); }} />
         <input className={input} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} placeholder={t({ en: "Name, e.g. Red silk blouse piece", te: "పేరు, ఉదా: ఎరుపు పట్టు బ్లౌజ్ పీస్" })} />
         <input className={input} inputMode="decimal" value={f.price} onChange={(e) => setF({ ...f, price: e.target.value })} placeholder={t({ en: "Price ₹", te: "ధర ₹" })} />
         {tp.fields.includes("colour") && <input className={input} value={f.colour} onChange={(e) => setF({ ...f, colour: e.target.value })} placeholder={t({ en: "Colour", te: "రంగు" })} />}
@@ -332,6 +335,86 @@ function Edit({ shop, products, onChange }: { shop: Shop; products: Product[]; o
           </li>
         ))}
       </ul>
+    </section>
+  );
+}
+
+function SpeakButton({ label, onHeard }: { label: string; onHeard: (s: string) => void }) {
+  const { lang, t } = useLang();
+  const v = useListen(lang === "te" ? "te" : "en", onHeard);
+  return (
+    <div className="space-y-1">
+      <button type="button" onClick={() => (v.listening ? v.stop() : v.listen())} className={`min-h-14 w-full rounded-2xl border-2 border-primary text-lg font-bold ${v.listening ? "animate-pulse bg-primary/15" : ""}`}>
+        {v.listening ? t({ en: "Listening… tap to stop", te: "వింటున్నాను… ఆపడానికి నొక్కండి" }) : label}
+      </button>
+      <OnlineAsk v={v} />
+    </div>
+  );
+}
+
+type Cust = { id: string; name: string; age: number | null; place: string | null; phone: string | null; note: string | null };
+function Customers({ shop }: { shop: Shop }) {
+  const { t, lang } = useLang();
+  const te = lang === "te";
+  const blank = { id: "", name: "", age: "", place: "", phone: "", note: "" };
+  const [f, setF] = useState(blank);
+  const [rows, setRows] = useState<Cust[] | null>(null);
+  const [q, setQ] = useState("");
+  const [msg, setMsg] = useState("");
+  async function load() {
+    const r = await db().from("bs_customers").select("id,name,age,place,phone,note").eq("shop_id", shop.id).order("created_at", { ascending: false }).limit(1000);
+    setRows((r.data as Cust[] | null) ?? []);
+  }
+  useEffect(() => { void load(); }, [shop.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  async function save() {
+    const age = f.age.trim() ? Number(f.age) : null;
+    if (!f.name.trim()) { setMsg(t({ en: "Say or type the name.", te: "పేరు చెప్పండి లేదా రాయండి." })); return; }
+    if (age != null && !(age >= 1 && age <= 120)) { setMsg(t({ en: "Age should be 1 to 120.", te: "వయసు 1–120 మధ్య ఉండాలి." })); return; }
+    if (f.phone.trim() && !/^[0-9+ -]{6,20}$/.test(f.phone.trim())) { setMsg(t({ en: "Check the phone number.", te: "ఫోన్ నంబర్ చూడండి." })); return; }
+    const row = { shop_id: shop.id, name: f.name.trim(), age, place: f.place.trim() || null, phone: f.phone.trim() || null, note: f.note.trim() || null };
+    const r = f.id ? await db().from("bs_customers").update(row).eq("id", f.id) : await db().from("bs_customers").insert(row);
+    if (r.error) { setMsg(errorText(r.error.message, te)); return; }
+    setF(blank); setMsg(t({ en: "Saved ✅", te: "సేవ్ అయింది ✅" })); await load();
+  }
+  async function remove(c: Cust) {
+    if (!window.confirm(t({ en: `Remove ${c.name}?`, te: `${c.name} తీసేయాలా?` }))) return;
+    await db().from("bs_customers").delete().eq("id", c.id); await load();
+  }
+  const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+  const shown = (rows ?? []).filter((c) => words.every((w) => [c.name, c.place, c.phone, c.note, c.age].join(" ").toLowerCase().includes(w)));
+  return (
+    <section className="space-y-4">
+      <div className="space-y-3 rounded-3xl border-2 border-primary/30 bg-card p-4">
+        <h2 className="text-lg font-bold">{f.id ? t({ en: "✏️ Change customer", te: "✏️ కస్టమర్ మార్చండి" }) : t({ en: "➕ Add customer", te: "➕ కస్టమర్ చేర్చండి" })}</h2>
+        <SpeakButton label={t({ en: "🎤 Say: name, age, place, phone", te: "🎤 చెప్పండి: పేరు, వయసు, ఊరు, ఫోన్" })} onHeard={(h) => { const r = parseCustomerSpeech(h); setF((x) => ({ ...x, name: r.name || x.name, age: r.age || x.age, place: r.place || x.place, phone: r.phone || x.phone })); }} />
+        <input className={input} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} placeholder={t({ en: "Name", te: "పేరు" })} />
+        <div className="grid grid-cols-2 gap-2">
+          <input className={input} inputMode="numeric" value={f.age} onChange={(e) => setF({ ...f, age: e.target.value.replace(/\D/g, "").slice(0, 3) })} placeholder={t({ en: "Age", te: "వయసు" })} />
+          <input className={input} value={f.place} onChange={(e) => setF({ ...f, place: e.target.value })} placeholder={t({ en: "Place", te: "ఊరు" })} />
+        </div>
+        <input className={input} inputMode="tel" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} placeholder={t({ en: "Phone", te: "ఫోన్" })} />
+        <input className={input} value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })} placeholder={t({ en: "Note (likes, size…)", te: "గమనిక (ఇష్టాలు, సైజు…)" })} />
+        <button type="button" onClick={save} className={bigBtn}>{t({ en: "Save", te: "సేవ్" })}</button>
+        {msg && <p role="status">{msg}</p>}
+      </div>
+      <SpeakButton label={t({ en: "🎤 Search by voice", te: "🎤 మాటతో వెతకండి" })} onHeard={(h) => setQ(h)} />
+      <input className={input} value={q} onChange={(e) => setQ(e.target.value)} placeholder={t({ en: "🔎 Search name, place, phone", te: "🔎 పేరు, ఊరు, ఫోన్ వెతకండి" })} />
+      {rows === null ? <p className="flex justify-center"><Loader2 className="h-8 w-8 animate-spin text-primary" /></p> : (
+        <ul className="space-y-2">
+          <li className="text-sm text-muted-foreground">{t({ en: `${shown.length} of ${rows.length}`, te: `${rows.length} లో ${shown.length}` })}</li>
+          {shown.map((c) => (
+            <li key={c.id} className="space-y-1 rounded-2xl border bg-card p-3">
+              <p className="font-bold">{c.name}{c.age ? `, ${c.age}` : ""}{c.place ? ` · ${c.place}` : ""}</p>
+              {c.note && <p className="text-sm text-muted-foreground">{c.note}</p>}
+              <div className="flex gap-2">
+                {c.phone && <a href={`tel:${c.phone}`} className="flex min-h-11 flex-1 items-center justify-center gap-1 rounded-xl bg-primary font-bold text-primary-foreground"><Phone className="h-4 w-4" /> {c.phone}</a>}
+                <button type="button" onClick={() => { setF({ id: c.id, name: c.name, age: c.age ? String(c.age) : "", place: c.place ?? "", phone: c.phone ?? "", note: c.note ?? "" }); window.scrollTo({ top: 0, behavior: "smooth" }); }} className="min-h-11 rounded-xl border-2 px-3">✏️</button>
+                <button type="button" onClick={() => remove(c)} className="min-h-11 rounded-xl border-2 px-3">🗑️</button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
     </section>
   );
 }
