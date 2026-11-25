@@ -119,6 +119,187 @@ export type Database = {
           },
         ]
       }
+      bs_customers: {
+        Row: {
+          age: number | null
+          created_at: string
+          id: string
+          name: string
+          note: string | null
+          phone: string | null
+          place: string | null
+          shop_id: string
+        }
+        Insert: {
+          age?: number | null
+          created_at?: string
+          id?: string
+          name: string
+          note?: string | null
+          phone?: string | null
+          place?: string | null
+          shop_id: string
+        }
+        Update: {
+          age?: number | null
+          created_at?: string
+          id?: string
+          name?: string
+          note?: string | null
+          phone?: string | null
+          place?: string | null
+          shop_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bs_customers_shop_id_fkey"
+            columns: ["shop_id"]
+            isOneToOne: false
+            referencedRelation: "bs_shops"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      bs_products: {
+        Row: {
+          active: boolean
+          colour: string | null
+          created_at: string
+          fabric: string | null
+          id: string
+          name: string
+          note: string | null
+          photo_path: string | null
+          price_paise: number | null
+          section: string
+          shop_id: string
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          colour?: string | null
+          created_at?: string
+          fabric?: string | null
+          id?: string
+          name: string
+          note?: string | null
+          photo_path?: string | null
+          price_paise?: number | null
+          section: string
+          shop_id: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          colour?: string | null
+          created_at?: string
+          fabric?: string | null
+          id?: string
+          name?: string
+          note?: string | null
+          photo_path?: string | null
+          price_paise?: number | null
+          section?: string
+          shop_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bs_products_shop_id_fkey"
+            columns: ["shop_id"]
+            isOneToOne: false
+            referencedRelation: "bs_shops"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      bs_requests: {
+        Row: {
+          created_at: string
+          customer_id: string
+          customer_name: string | null
+          id: string
+          note: string | null
+          phone: string | null
+          product_id: string | null
+          shop_id: string
+          status: string
+        }
+        Insert: {
+          created_at?: string
+          customer_id?: string
+          customer_name?: string | null
+          id?: string
+          note?: string | null
+          phone?: string | null
+          product_id?: string | null
+          shop_id: string
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          customer_id?: string
+          customer_name?: string | null
+          id?: string
+          note?: string | null
+          phone?: string | null
+          product_id?: string | null
+          shop_id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bs_requests_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "bs_products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bs_requests_shop_id_fkey"
+            columns: ["shop_id"]
+            isOneToOne: false
+            referencedRelation: "bs_shops"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      bs_shops: {
+        Row: {
+          active: boolean
+          area: string | null
+          created_at: string
+          id: string
+          kind: string
+          name: string
+          owner_id: string | null
+          owner_phone: string | null
+          word: string
+        }
+        Insert: {
+          active?: boolean
+          area?: string | null
+          created_at?: string
+          id?: string
+          kind?: string
+          name: string
+          owner_id?: string | null
+          owner_phone?: string | null
+          word: string
+        }
+        Update: {
+          active?: boolean
+          area?: string | null
+          created_at?: string
+          id?: string
+          kind?: string
+          name?: string
+          owner_id?: string | null
+          owner_phone?: string | null
+          word?: string
+        }
+        Relationships: []
+      }
       business_members: {
         Row: {
           business_id: string
@@ -2609,6 +2790,183 @@ export type Database = {
         }
         Relationships: []
       }
+      seva_items: {
+        Row: {
+          active: boolean
+          created_by: string | null
+          en: string
+          icon: string
+          id: string
+          kind: string
+          sort: number
+          te: string
+        }
+        Insert: {
+          active?: boolean
+          created_by?: string | null
+          en: string
+          icon: string
+          id: string
+          kind: string
+          sort?: number
+          te: string
+        }
+        Update: {
+          active?: boolean
+          created_by?: string | null
+          en?: string
+          icon?: string
+          id?: string
+          kind?: string
+          sort?: number
+          te?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "seva_items_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "seva_members"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "seva_items_kind_fkey"
+            columns: ["kind"]
+            isOneToOne: false
+            referencedRelation: "seva_kinds"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      seva_kinds: {
+        Row: {
+          a_en: string
+          a_te: string
+          active: boolean
+          b_en: string
+          b_te: string
+          en: string
+          icon: string
+          id: string
+          sort: number
+          te: string
+        }
+        Insert: {
+          a_en: string
+          a_te: string
+          active?: boolean
+          b_en: string
+          b_te: string
+          en: string
+          icon: string
+          id: string
+          sort?: number
+          te: string
+        }
+        Update: {
+          a_en?: string
+          a_te?: string
+          active?: boolean
+          b_en?: string
+          b_te?: string
+          en?: string
+          icon?: string
+          id?: string
+          sort?: number
+          te?: string
+        }
+        Relationships: []
+      }
+      seva_listings: {
+        Row: {
+          created_at: string
+          item: string
+          kind: string
+          member_id: string
+          side: string
+        }
+        Insert: {
+          created_at?: string
+          item: string
+          kind: string
+          member_id: string
+          side: string
+        }
+        Update: {
+          created_at?: string
+          item?: string
+          kind?: string
+          member_id?: string
+          side?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "seva_listings_kind_item_fkey"
+            columns: ["kind", "item"]
+            isOneToOne: false
+            referencedRelation: "seva_items"
+            referencedColumns: ["kind", "id"]
+          },
+          {
+            foreignKeyName: "seva_listings_member_id_fkey"
+            columns: ["member_id"]
+            isOneToOne: false
+            referencedRelation: "seva_members"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      seva_members: {
+        Row: {
+          area: string | null
+          available: boolean
+          code: string
+          created_at: string
+          device_hash: string
+          free_until: string | null
+          id: string
+          lat: number | null
+          lng: number | null
+          name: string
+          offers: string[]
+          phone: string | null
+          updated_at: string
+          via: string
+        }
+        Insert: {
+          area?: string | null
+          available?: boolean
+          code: string
+          created_at?: string
+          device_hash: string
+          free_until?: string | null
+          id?: string
+          lat?: number | null
+          lng?: number | null
+          name: string
+          offers?: string[]
+          phone?: string | null
+          updated_at?: string
+          via?: string
+        }
+        Update: {
+          area?: string | null
+          available?: boolean
+          code?: string
+          created_at?: string
+          device_hash?: string
+          free_until?: string | null
+          id?: string
+          lat?: number | null
+          lng?: number | null
+          name?: string
+          offers?: string[]
+          phone?: string | null
+          updated_at?: string
+          via?: string
+        }
+        Relationships: []
+      }
       shop_account_entries: {
         Row: {
           amount: number
@@ -4041,6 +4399,12 @@ export type Database = {
         }
         Returns: string
       }
+      bs_is_owner: { Args: { p_shop: string }; Returns: boolean }
+      bs_photo_ok: { Args: { p_name: string }; Returns: boolean }
+      bs_set_owner: {
+        Args: { p_email: string; p_shop: string }
+        Returns: string
+      }
       business_plan_of: { Args: { p_business: string }; Returns: string }
       can_access_chemist_capture: { Args: { p_path: string }; Returns: boolean }
       can_access_prescription: { Args: { p_rx: string }; Returns: boolean }
@@ -4619,6 +4983,7 @@ export type Database = {
       }
       revoke_record_share: { Args: { p_share: string }; Returns: undefined }
       rotate_shop_join_code: { Args: { p_business: string }; Returns: string }
+      rxf_push_reminders_tick: { Args: never; Returns: undefined }
       save_care_listing: {
         Args: {
           p_address: string
@@ -4708,6 +5073,133 @@ export type Database = {
       set_order_item_rates: {
         Args: { p_items: Json; p_order: string }
         Returns: undefined
+      }
+      seva_add_item: {
+        Args: { p_key: string; p_kind: string; p_label: string; p_side: string }
+        Returns: string
+      }
+      seva_bad_words: { Args: { p: string }; Returns: boolean }
+      seva_catalog: { Args: never; Returns: Json }
+      seva_find: {
+        Args: { p_lat: number; p_lng: number; p_service: string }
+        Returns: {
+          area: string
+          code: string
+          km: number
+          name: string
+          phone: string
+        }[]
+      }
+      seva_free_today: {
+        Args: { p_key: string; p_on: boolean }
+        Returns: string
+      }
+      seva_join: { Args: { p_key: string; p_name: string }; Returns: string }
+      seva_listing_set: {
+        Args: {
+          p_item: string
+          p_key: string
+          p_kind: string
+          p_on: boolean
+          p_side: string
+        }
+        Returns: undefined
+      }
+      seva_lookup: {
+        Args: { p_code: string }
+        Returns: {
+          area: string
+          available: boolean
+          code: string
+          name: string
+          offers: string[]
+          phone: string
+        }[]
+      }
+      seva_me: {
+        Args: { p_key: string }
+        Returns: {
+          area: string
+          available: boolean
+          code: string
+          name: string
+          offers: string[]
+          phone: string
+        }[]
+      }
+      seva_my_listings: {
+        Args: { p_key: string }
+        Returns: {
+          item: string
+          kind: string
+          side: string
+        }[]
+      }
+      seva_people: {
+        Args: {
+          p_item: string
+          p_kind: string
+          p_lat: number
+          p_lng: number
+          p_side: string
+        }
+        Returns: {
+          area: string
+          code: string
+          km: number
+          name: string
+          phone: string
+        }[]
+      }
+      seva_profile: {
+        Args: {
+          p_area: string
+          p_key: string
+          p_lat: number
+          p_lng: number
+          p_phone: string
+        }
+        Returns: undefined
+      }
+      seva_update: {
+        Args: {
+          p_area: string
+          p_available: boolean
+          p_key: string
+          p_lat: number
+          p_lng: number
+          p_offers: string[]
+          p_phone: string
+        }
+        Returns: undefined
+      }
+      seva_wa_join: {
+        Args: { p_area: string; p_key: string; p_name: string; p_phone: string }
+        Returns: string
+      }
+      seva_wa_me: {
+        Args: { p_key: string }
+        Returns: {
+          area: string
+          code: string
+          free_today: boolean
+          name: string
+        }[]
+      }
+      seva_wa_people: {
+        Args: {
+          p_item: string
+          p_kind: string
+          p_limit: number
+          p_side: string
+        }
+        Returns: {
+          area: string
+          code: string
+          free_today: boolean
+          name: string
+          phone: string
+        }[]
       }
       share_is_live: {
         Args: {
