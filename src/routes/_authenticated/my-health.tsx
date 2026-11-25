@@ -1,7 +1,7 @@
 import { HomeAction } from "@/components/home-action";
 import { benefitUi } from "@/lib/benefit-navigation";
-import { VaultButton } from "@/components/vault-button";
 import { useAppManifest } from "@/components/app-install";
+import { PATIENT_VAULT_TITLE, VAULT_DOORS_FOR_PATIENT } from "@/lib/patient-vault-home";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PasswordHint } from "@/components/password-hint";
 import { VideoPlayerBox } from "@/components/video-player-box";
@@ -50,7 +50,7 @@ function HealthPage() {
     <SiteShell>
       <div className="mx-auto max-w-2xl space-y-6 px-4 py-6">
         <div className="flex items-start justify-between gap-3">
-          <h1 className="text-3xl font-bold text-primary">{t(mUi.myHealth)}</h1>
+          <h1 className="text-3xl font-bold text-primary">{t(patient ? PATIENT_VAULT_TITLE : mUi.myHealth)}</h1>
           <HelpLink />
         </div>
         {kinds.isLoading ? (
@@ -62,7 +62,17 @@ function HealthPage() {
             <Link to="/companion" className="flex min-h-16 items-center justify-center rounded-2xl bg-primary px-4 text-xl font-bold text-primary-foreground">{t(compUi.open)}</Link>
             <HomeAction title={benefitUi.ask} icon="voice"><SayIt kind="patient" /></HomeAction>
             <ReachGrid kind="patient" />
-            <VaultButton />
+            {/* Five apps, step 5: the Customer Vault doors sit with the health tiles (one Patient Vault). */}
+            <ul className="grid grid-cols-2 gap-3">
+              {VAULT_DOORS_FOR_PATIENT.map((d) => (
+                <li key={d.id}>
+                  <Link to={d.to} className="flex min-h-24 flex-col items-center justify-center gap-1 rounded-2xl border-2 border-primary/20 bg-[#fff4e3] p-3 text-center font-bold text-primary">
+                    <span aria-hidden className="text-3xl leading-none">{d.emoji}</span>
+                    {t(d.label)}
+                  </Link>
+                </li>
+              ))}
+            </ul>
             <HomeAction title={benefitUi.findCare}><PatientSearch /></HomeAction>
             <VideoPlayerBox />
             <PasswordHint />
