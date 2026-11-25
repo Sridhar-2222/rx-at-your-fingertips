@@ -1,5 +1,6 @@
 // BharoSearch Shop home (owner, 25 Nov 2026): every open shop as a big tile; the admin (platform owner) also gets
 // "New shop", owner-by-email, shop word and on/off. Data rules in supabase/AGENTS.md (bs_*).
+import { AddToHome, useAppManifest } from "@/components/app-install";
 import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -21,6 +22,7 @@ const input = "min-h-12 w-full rounded-xl border-2 border-input bg-background px
 const bigBtn = "min-h-14 w-full rounded-2xl bg-primary text-lg font-bold text-primary-foreground disabled:opacity-50";
 
 function ShopHome() {
+  useAppManifest("/apps/shop.webmanifest");
   const { t, lang } = useLang();
   const te = lang === "te";
   const [shops, setShops] = useState<Shop[] | null>(null);
@@ -42,6 +44,7 @@ function ShopHome() {
   const mine = shops?.filter((s) => uid && s.owner_id === uid) ?? [];
   return (
     <SiteShell brand={SHOP_BRAND}>
+      <AddToHome />
       <main className="mx-auto max-w-xl space-y-5 p-4">
         <h1 className="text-2xl font-bold text-primary">{t({ en: "Shops", te: "షాపులు" })}</h1>
         {mine.length > 0 && (

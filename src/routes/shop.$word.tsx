@@ -1,6 +1,7 @@
 // One BharoSearch shop (owner, 25 Nov 2026). Tabs: Catalogue (everyone) · My requests (signed-in customer) ·
 // Edit and Requests (shop owner or admin). Products: photo (bs-photos/<shop id>/...), name, price, section from the
 // shop's template, colour/fabric/note. Medicines are refused per product (here and in the database).
+import { useAppManifest } from "@/components/app-install";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -32,6 +33,7 @@ const bigBtn = "min-h-14 w-full rounded-2xl bg-primary text-lg font-bold text-pr
 const photoUrl = (path: string | null) => path ? supabase.storage.from("bs-photos").getPublicUrl(path).data.publicUrl : null;
 
 function ShopPage() {
+  useAppManifest("/apps/shop.webmanifest");
   const { word } = Route.useParams();
   const search = Route.useSearch();
   const { t, lang } = useLang();

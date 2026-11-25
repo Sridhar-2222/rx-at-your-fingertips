@@ -247,7 +247,7 @@ function AccountMenu({ session }: { session: NonNullable<ReturnType<typeof useSe
         className="flex min-h-11 min-w-11 cursor-pointer list-none items-center justify-center rounded-full border-2 border-accent px-2 text-accent [&::-webkit-details-marker]:hidden">
         <UserRound aria-hidden className="h-5 w-5" />
       </summary>
-      <div className="absolute right-0 z-30 mt-2 w-72 max-w-[calc(100vw-2rem)] space-y-2 rounded-xl border bg-background p-3 text-foreground shadow-lg">
+      <div className="fixed inset-x-4 top-20 z-30 space-y-2 sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-72 rounded-xl border bg-background p-3 text-foreground shadow-lg">
         <p className="text-xs text-muted-foreground">{t(accountsUi.signedInAs)}</p>
         <p className="break-all font-bold">{me}</p>
         {others.map((a) => (
