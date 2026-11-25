@@ -164,7 +164,7 @@ test("inside the bot: a Seva '1' is not stored as the patient group, and the fro
 
 test("Seva logic matches the smooth-responder v11 copy", async () => {
   const a = await Bun.file(new URL("./wa-seva.ts", import.meta.url)).text();
-  const b = await Bun.file(new URL("../../whatsapp/smooth-responder-v13/seva.ts", import.meta.url)).text();
+  const b = await Bun.file(new URL("../../whatsapp/smooth-responder-v14/seva.ts", import.meta.url)).text();
   expect(a).toBe(b.replace('"./bot.ts"', '"./wa-bot"'));
 });
 

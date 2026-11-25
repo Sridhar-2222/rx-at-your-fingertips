@@ -1,3 +1,5 @@
+// v14 (owner, 25 Nov 2026: "Yes make bot update"): product photos also show the Telugu name, unit price and details
+// (colour, fabric, size, brand, note); the shop card shows both names and the about line; shop links carry the credit.
 // v13 (owner, 25 Nov 2026, PLAN-NEXT "Next build 1"): BharoSearch shops in chat.
 // Owner: SHOP → name → area → type → shop word → shop ready; a photo with "name price" adds a product (photo kept in
 // Meta's media storage for 30 days, re-send before it ends); MYSHOP → requests, my products, my shop link.
@@ -9,8 +11,9 @@ import type { Inbound, Lang, Out } from "./wa-bot";
 
 export type Kind = "matching" | "sarees" | "kirana" | "furniture" | "hotel" | "tailor" | "other";
 export type ShopMe = { id: string; word: string; name: string; kind: string; area: string | null; active: boolean };
-export type ShopCard = { id: string; word: string; name: string; kind: string; area: string | null; owner_wa: string | null };
-export type Product = { id: string; name: string; price_paise: number | null; wa_media_id: string | null; photo_path: string | null };
+export type ShopCard = { id: string; word: string; name: string; name_te?: string | null; about?: string | null; kind: string; area: string | null; owner_wa: string | null };
+export type Product = { id: string; name: string; name_te?: string | null; price_paise: number | null; unit?: string | null; colour?: string | null; fabric?: string | null;
+  size?: string | null; brand?: string | null; note?: string | null; wa_media_id: string | null; photo_path: string | null };
 export type MyProduct = { id: string; section: string; name: string; price_paise: number | null; wa_media_expires: string | null; active: boolean };
 export type Req = { id: string; product: string | null; customer_wa: string | null; phone: string | null; status: string; created_at: string };
 /** keepPhoto: the photo is downloaded once, checked, and uploaded to Meta's media storage (30 days). */
@@ -124,6 +127,23 @@ export function pickSection(kind: string, caption: string): string {
   return (hit ?? k.sections[0]!).en;
 }
 
+/** Same order and labels as the app's product page (src/lib/bs-shop.ts FIELD_LABEL). */
+const DETAIL: [keyof Product, P][] = [["colour", p("Colour", "రంగు")], ["fabric", p("Fabric", "బట్ట")], ["size", p("Size", "సైజు")], ["brand", p("Brand", "బ్రాండ్")]];
+export const CREDIT = p("Made with Fingertip · BharoSearch", "Fingertip · భరోసెర్చ్ తో తయారైంది");
+/** Both names when they differ: the reader's language first. */
+export function bothNames(x: { name: string; name_te?: string | null }, lang: Lang): string {
+  const tel = x.name_te?.trim();
+  if (!tel || tel === x.name.trim()) return tel || x.name;
+  return lang === "te" ? `${tel} (${x.name})` : `${x.name} (${tel})`;
+}
+/** Photo caption: "1. Kanchi silk (కంచి పట్టు) · ₹9,500 / metre" then the filled details on one line (max 1000 chars). */
+export function productCaption(n: number, x: Product, lang: Lang): string {
+  const price = x.price_paise != null ? ` · ${rupees(x.price_paise)}${x.unit?.trim() ? ` / ${x.unit.trim()}` : ""}` : "";
+  const details = DETAIL.map(([k, l]) => { const v = String(x[k] ?? "").trim(); return v ? `${lang === "te" ? l.te : l.en}: ${v}` : ""; }).filter(Boolean);
+  if (x.note?.trim()) details.push(x.note.trim());
+  return (`${n}. ${bothNames(x, lang)}${price}` + (details.length ? `\n${details.join(" · ")}` : "")).slice(0, 1000);
+}
+
 export const rupees = (paise: number | null) => (paise == null ? "" : "₹" + (paise / 100).toLocaleString("en-IN", { maximumFractionDigits: 2 }));
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 /** India date "24 Dec". */
@@ -149,7 +169,7 @@ const waLink = (bot: string, word: string) => `https://wa.me/${bot}?text=${encod
 function linkText(lang: Lang, word: string, bot: string, base: string): string {
   return T(lang,
     `🔗 కస్టమర్లు ఈ నంబర్‌కు ${word} పంపితే మీ షాప్ చూస్తారు.\nఈ లింక్ పంచండి: ${waLink(bot, word)}\nషాప్ పేజీ (QR పోస్టర్ ఇక్కడ): ${base}/shop/${word}`,
-    `🔗 Customers send ${word} to this number to see your shop.\nShare this link: ${waLink(bot, word)}\nShop page (QR poster there): ${base}/shop/${word}`);
+    `🔗 Customers send ${word} to this number to see your shop.\nShare this link: ${waLink(bot, word)}\nShop page (QR poster there): ${base}/shop/${word}`) + `\n— ${lang === "te" ? CREDIT.te : CREDIT.en}`;
 }
 function kindsText(lang: Lang): string {
   return `${T(lang, "మీ షాప్ రకం? సంఖ్య పంపండి:", "What kind of shop? Reply a number:")}\n${KINDS.map((k, i) => `${i + 1} – ${k.icon} ${lang === "te" ? k.name.te : k.name.en}`).join("\n")}`;
@@ -239,7 +259,7 @@ export async function handleShops(m: Inbound, lang: Lang, appUrl: string, sh: Sh
   async function showShop(card: ShopCard): Promise<string | Out[]> {
     const secs = (await sh.sections(card.id)).map((s) => s.section);
     const k = kindOf(card.kind);
-    const head = `${k.icon} ${card.name}${card.area ? ` · ${card.area}` : ""}`;
+    const head = `${k.icon} ${bothNames(card, lang)}${card.area ? ` · ${card.area}` : ""}${card.about?.trim() ? `\n${card.about.trim()}` : ""}`;
     if (!secs.length) {
       await sh.clearState(m.from);
       return `${head}\n${T(lang, "ఇంకా వస్తువులు లేవు. త్వరలో చూడండి.", "No products yet. Please check again soon.")}`;
@@ -261,7 +281,7 @@ export async function handleShops(m: Inbound, lang: Lang, appUrl: string, sh: Sh
     await sh.setState(m.from, { step: "items", shop, word, sections, section, offset: offset + list.length, ids: all });
     const out: Out[] = head ? [{ text: head }] : [];
     list.forEach((x, i) => {
-      const caption = `${ids.length + i + 1}. ${x.name}${x.price_paise != null ? ` · ${rupees(x.price_paise)}` : ""}`;
+      const caption = productCaption(ids.length + i + 1, x, lang);
       if (x.wa_media_id) out.push({ image: { id: x.wa_media_id, caption } });
       else if (x.photo_path) out.push({ image: { link: sh.photoUrl(x.photo_path), caption } });
       else out.push({ text: caption });
