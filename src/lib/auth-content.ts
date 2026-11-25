@@ -186,6 +186,7 @@ export function roleForPath(path: string | undefined): PilotRole | null {
 /** Pilot codes are digits only, at most eight; the existing server validates issued codes. */
 export function normalizePilotCode(v: string): string { return v.replace(/\D/g, "").slice(0, 8); }
 export function safeNext(v: unknown): PrivatePath | undefined {
+  if (typeof v === "string" && /^\/shop(\/[A-Z0-9]{3,12})?$/.test(v)) return v as PrivatePath; // BharoSearch Shop pages (public pages that return after sign-in)
   return typeof v === "string" && (PRIVATE_PATHS as readonly string[]).includes(v) ? (v as PrivatePath) : undefined;
 }
 

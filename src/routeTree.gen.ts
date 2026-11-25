@@ -119,6 +119,8 @@ import { Route as DemoRoleRouteImport } from './routes/demo.$role'
 import { Route as JobsGroupRouteImport } from './routes/jobs.$group'
 import { Route as JoinCodeRouteImport } from './routes/join.$code'
 import { Route as RolesRoleRouteImport } from './routes/roles.$role'
+import { Route as ShopIndexRouteImport } from './routes/shop.index'
+import { Route as ShopWordRouteImport } from './routes/shop.$word'
 import { Route as StockIndexRouteImport } from './routes/stock.index'
 import { Route as StockChecklistRouteImport } from './routes/stock.checklist'
 import { Route as StockStatusRouteImport } from './routes/stock.status'
@@ -714,6 +716,16 @@ const RolesRoleRoute = RolesRoleRouteImport.update({
   path: '/roles/$role',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ShopIndexRoute = ShopIndexRouteImport.update({
+  id: '/shop/',
+  path: '/shop/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ShopWordRoute = ShopWordRouteImport.update({
+  id: '/shop/$word',
+  path: '/shop/$word',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const StockIndexRoute = StockIndexRouteImport.update({
   id: '/stock/',
   path: '/stock/',
@@ -929,11 +941,13 @@ export interface FileRoutesByFullPath {
   '/jobs/$group': typeof JobsGroupRoute
   '/join/$code': typeof JoinCodeRoute
   '/roles/$role': typeof RolesRoleRoute
+  '/shop/$word': typeof ShopWordRoute
   '/stock/checklist': typeof StockChecklistRoute
   '/stock/status': typeof StockStatusRoute
   '/talk/$biz': typeof TalkBizRoute
   '/dashboards/': typeof DashboardsIndexRoute
   '/demo/': typeof DemoIndexRoute
+  '/shop/': typeof ShopIndexRoute
   '/stock/': typeof StockIndexRoute
   '/biz/$id': typeof AuthenticatedBizIdRoute
   '/customer-app/save': typeof AuthenticatedCustomerAppSaveRoute
@@ -1060,11 +1074,13 @@ export interface FileRoutesByTo {
   '/jobs/$group': typeof JobsGroupRoute
   '/join/$code': typeof JoinCodeRoute
   '/roles/$role': typeof RolesRoleRoute
+  '/shop/$word': typeof ShopWordRoute
   '/stock/checklist': typeof StockChecklistRoute
   '/stock/status': typeof StockStatusRoute
   '/talk/$biz': typeof TalkBizRoute
   '/dashboards': typeof DashboardsIndexRoute
   '/demo': typeof DemoIndexRoute
+  '/shop': typeof ShopIndexRoute
   '/stock': typeof StockIndexRoute
   '/biz/$id': typeof AuthenticatedBizIdRoute
   '/customer-app/save': typeof AuthenticatedCustomerAppSaveRoute
@@ -1193,11 +1209,13 @@ export interface FileRoutesById {
   '/jobs/$group': typeof JobsGroupRoute
   '/join/$code': typeof JoinCodeRoute
   '/roles/$role': typeof RolesRoleRoute
+  '/shop/$word': typeof ShopWordRoute
   '/stock/checklist': typeof StockChecklistRoute
   '/stock/status': typeof StockStatusRoute
   '/talk/$biz': typeof TalkBizRoute
   '/dashboards/': typeof DashboardsIndexRoute
   '/demo/': typeof DemoIndexRoute
+  '/shop/': typeof ShopIndexRoute
   '/stock/': typeof StockIndexRoute
   '/_authenticated/biz_/$id': typeof AuthenticatedBizIdRoute
   '/_authenticated/customer-app_/save': typeof AuthenticatedCustomerAppSaveRoute
@@ -1326,11 +1344,13 @@ export interface FileRouteTypes {
     | '/jobs/$group'
     | '/join/$code'
     | '/roles/$role'
+    | '/shop/$word'
     | '/stock/checklist'
     | '/stock/status'
     | '/talk/$biz'
     | '/dashboards/'
     | '/demo/'
+    | '/shop/'
     | '/stock/'
     | '/biz/$id'
     | '/customer-app/save'
@@ -1457,11 +1477,13 @@ export interface FileRouteTypes {
     | '/jobs/$group'
     | '/join/$code'
     | '/roles/$role'
+    | '/shop/$word'
     | '/stock/checklist'
     | '/stock/status'
     | '/talk/$biz'
     | '/dashboards'
     | '/demo'
+    | '/shop'
     | '/stock'
     | '/biz/$id'
     | '/customer-app/save'
@@ -1589,11 +1611,13 @@ export interface FileRouteTypes {
     | '/jobs/$group'
     | '/join/$code'
     | '/roles/$role'
+    | '/shop/$word'
     | '/stock/checklist'
     | '/stock/status'
     | '/talk/$biz'
     | '/dashboards/'
     | '/demo/'
+    | '/shop/'
     | '/stock/'
     | '/_authenticated/biz_/$id'
     | '/_authenticated/customer-app_/save'
@@ -1661,11 +1685,13 @@ export interface RootRouteChildren {
   JobsGroupRoute: typeof JobsGroupRoute
   JoinCodeRoute: typeof JoinCodeRoute
   RolesRoleRoute: typeof RolesRoleRoute
+  ShopWordRoute: typeof ShopWordRoute
   StockChecklistRoute: typeof StockChecklistRoute
   StockStatusRoute: typeof StockStatusRoute
   TalkBizRoute: typeof TalkBizRoute
   DashboardsIndexRoute: typeof DashboardsIndexRoute
   DemoIndexRoute: typeof DemoIndexRoute
+  ShopIndexRoute: typeof ShopIndexRoute
   StockIndexRoute: typeof StockIndexRoute
   VaultClaimCodeRoute: typeof VaultClaimCodeRoute
   VaultJoinCodeRoute: typeof VaultJoinCodeRoute
@@ -2443,6 +2469,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RolesRoleRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/shop/': {
+      id: '/shop/'
+      path: '/shop'
+      fullPath: '/shop/'
+      preLoaderRoute: typeof ShopIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/shop/$word': {
+      id: '/shop/$word'
+      path: '/shop/$word'
+      fullPath: '/shop/$word'
+      preLoaderRoute: typeof ShopWordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/stock/': {
       id: '/stock/'
       path: '/stock'
@@ -2793,11 +2833,13 @@ const rootRouteChildren: RootRouteChildren = {
   JobsGroupRoute: JobsGroupRoute,
   JoinCodeRoute: JoinCodeRoute,
   RolesRoleRoute: RolesRoleRoute,
+  ShopWordRoute: ShopWordRoute,
   StockChecklistRoute: StockChecklistRoute,
   StockStatusRoute: StockStatusRoute,
   TalkBizRoute: TalkBizRoute,
   DashboardsIndexRoute: DashboardsIndexRoute,
   DemoIndexRoute: DemoIndexRoute,
+  ShopIndexRoute: ShopIndexRoute,
   StockIndexRoute: StockIndexRoute,
   VaultClaimCodeRoute: VaultClaimCodeRoute,
   VaultJoinCodeRoute: VaultJoinCodeRoute,
