@@ -159,8 +159,9 @@ export function buildStatement(
 /** CSV for Excel / sharing: one row per product plus a total row. */
 export function statementCsv(s: SbStatement): string {
   const esc = (v: string | number | null) => {
-    const t = v === null ? "" : String(v);
-    return /[",\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t;
+    let t = v === null ? "" : String(v);
+    if (typeof v === "string" && /^[\s\u0000-\u001f]*[=+@-]/u.test(t)) t = "'" + t;
+    return /[",\n']/.test(t) ? `"${t.replace(/"/g, '""')}"` : t;
   };
   const head = [
     "Product",
