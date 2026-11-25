@@ -1,10 +1,10 @@
 import { batchUi } from "@/lib/photo-batch";
 import { HomeAction } from "@/components/home-action";
 import { benefitUi } from "@/lib/benefit-navigation";
-import { HospitalDeskButton } from "@/components/hospital-desk-button";
 import { VaultButton } from "@/components/vault-button";
 import { useVertical } from "@/lib/use-vertical";
 import { useAppManifest } from "@/components/app-install";
+import { CareTiles } from "@/components/care-tiles";
 import { membersForVertical } from "@/lib/verticals";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { PasswordHint } from "@/components/password-hint";
@@ -114,6 +114,8 @@ function PharmacyPage() {
                 <h2 className="text-2xl font-bold text-primary">{m.businesses?.legal_name}</h2>
                 <p>{t(authUi.yourRole)}: <strong>{t(roleText(m.role))}</strong></p>
               </div>
+              {/* Five apps, step 4: Rx Fingertip Care tiles for hospitals, clinics and pharmacies. */}
+              <CareTiles kind={m.businesses?.kind} shop={m.businesses?.legal_name ?? ""} />
               {(m.businesses?.kind === "chemist" || m.businesses?.kind === "distributor") && <Link to="/today" className="flex min-h-14 items-center justify-center rounded-2xl border-2 border-primary px-4 text-lg font-bold text-primary">📋 {t(listUi.open)}</Link>}
               {m.businesses?.kind === "chemist" && <SpecialDrugReminder key={`${user.id}:${m.business_id}`} userId={user.id} businessId={m.business_id} />}
               {m.businesses?.kind === "chemist" ? (
@@ -131,7 +133,6 @@ function PharmacyPage() {
                 // Owner plan 8 Nov 2026: buttons only; every task is under a button (tests), so no second list.
                 <div className="space-y-5">
                   <HomeAction title={benefitUi.ask} icon="voice"><SayIt kind={m.businesses?.kind ?? ""} businessId={m.business_id} /></HomeAction>
-                  {(m.businesses?.kind === "hospital" || m.businesses?.kind === "clinic") && <HospitalDeskButton />}
                   <ReachGrid kind={m.businesses?.kind} />
                   <VideoPlayerBox />
                   <PasswordHint />
