@@ -28,3 +28,22 @@ test("bs-shop voice parsing", () => {
   expect(parseCustomerSpeech("Rajitha Reddy, 42 years, Huzurabad, phone 9123456789")).toEqual({ name: "Rajitha Reddy", age: "42", place: "Huzurabad", phone: "9123456789" });
   expect(parseCustomerSpeech("Lakshmi").name).toBe("Lakshmi");
 });
+
+import { detailLines, FIELD_LABEL, names, priceText, shareText } from "./bs-shop";
+test("bs-shop details, names and sharing", () => {
+  expect(names({ name: "Silk saree", name_te: "పట్టు చీర" }, true)).toEqual({ main: "పట్టు చీర", other: "Silk saree" });
+  expect(names({ name: "Silk saree", name_te: "పట్టు చీర" }, false)).toEqual({ main: "Silk saree", other: "పట్టు చీర" });
+  expect(names({ name: "Silk saree", name_te: "" }, true)).toEqual({ main: "Silk saree", other: null });
+  const p = { name: "Rice", price_paise: 6000, brand: "India Gate", unit: "1 kg", note: "New stock", colour: "x" };
+  expect(detailLines(p, template("kirana").fields, false)).toEqual(["Brand: India Gate", "Per 1 kg", "New stock"]);
+  expect(detailLines(p, template("kirana").fields, true)[0]).toBe("బ్రాండ్: India Gate");
+  expect(priceText(6000, "1 kg")).toBe("₹60 / 1 kg");
+  expect(priceText(null, "kg")).toBe("");
+  for (const t of TEMPLATES) for (const f of t.fields) expect(FIELD_LABEL[f].te.length > 0).toBe(true);
+  const shop = { name: "Lakshmi Silks", name_te: "లక్ష్మి సిల్క్స్", area: "Kaman", word: "LAKSHMI" };
+  const s = shareText(shop, "https://x/shop/LAKSHMI?p=1", false, { name: "Silk saree", name_te: "పట్టు చీర", price_paise: 480000 });
+  expect(s).toContain("Lakshmi Silks (లక్ష్మి సిల్క్స్) · Kaman");
+  expect(s).toContain("Silk saree (పట్టు చీర) · ₹4,800");
+  expect(s).toContain("Made with Fingertip");
+  expect(shareText(shop, "https://x/shop/LAKSHMI", true)).toContain("wa.me/917842449808?text=LAKSHMI");
+});

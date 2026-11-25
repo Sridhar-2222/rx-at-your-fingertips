@@ -10,14 +10,15 @@ import { SiteShell } from "@/components/site-shell";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/lib/i18n";
 import { compressImage, PHOTO } from "@/lib/image-compress";
-import { errorText, looksLikeMedicine, parseCustomerSpeech, parseProductSpeech, rupees, rupeesToPaise, template, waShop } from "@/lib/bs-shop";
+import { CREDIT, detailLines, errorText, FIELD_LABEL, forward, looksLikeMedicine, names, parseCustomerSpeech, parseProductSpeech, priceText, productUrl, rupees, rupeesToPaise, shareText, shopUrl, template, waShop, type Field } from "@/lib/bs-shop";
 import { OnlineAsk, useListen } from "@/components/speech-input";
 
 type Tab = "catalogue" | "mine" | "edit" | "requests" | "customers";
 export const Route = createFileRoute("/shop/$word")({
-  validateSearch: (s: Record<string, unknown>): { tab?: Tab } => {
+  validateSearch: (s: Record<string, unknown>): { tab?: Tab; p?: string } => {
     const t = s["tab"];
-    return t === "mine" || t === "edit" || t === "requests" || t === "catalogue" || t === "customers" ? { tab: t } : {};
+    const p = typeof s["p"] === "string" && /^[0-9a-f-]{36}$/i.test(s["p"]) ? s["p"] : undefined;
+    return { ...(t === "mine" || t === "edit" || t === "requests" || t === "catalogue" || t === "customers" ? { tab: t } : {}), ...(p ? { p } : {}) };
   },
   head: () => ({ meta: [{ title: "BharoSearch Shop" }] }),
   component: ShopPage,
@@ -25,8 +26,9 @@ export const Route = createFileRoute("/shop/$word")({
 
 const db = () => supabase as unknown as SupabaseClient;
 const BRAND = { name: { en: "BharoSearch Shop", te: "భరోసెర్చ్ షాప్" }, to: "/shop" as const };
-type Shop = { id: string; word: string; name: string; kind: string; area: string | null; owner_id: string | null; owner_phone: string | null; active: boolean };
-type Product = { id: string; section: string; name: string; price_paise: number | null; colour: string | null; fabric: string | null; note: string | null; photo_path: string | null; active: boolean };
+type Shop = { id: string; word: string; name: string; name_te: string | null; about: string | null; kind: string; area: string | null; owner_id: string | null; owner_phone: string | null; active: boolean };
+type Product = { id: string; section: string; name: string; name_te: string | null; price_paise: number | null; colour: string | null; fabric: string | null; size: string | null; brand: string | null; unit: string | null; note: string | null; photo_path: string | null; active: boolean };
+const P_COLS = "id,section,name,name_te,price_paise,colour,fabric,size,brand,unit,note,photo_path,active";
 type Req = { id: string; product_id: string | null; customer_name: string | null; phone: string | null; note: string | null; status: string; created_at: string };
 const input = "min-h-12 w-full rounded-xl border-2 border-input bg-background px-3 text-lg";
 const bigBtn = "min-h-14 w-full rounded-2xl bg-primary text-lg font-bold text-primary-foreground disabled:opacity-50";
@@ -45,10 +47,10 @@ function ShopPage() {
   const [tab, setTab] = useState<Tab>(search.tab ?? "catalogue");
 
   async function load() {
-    const s = await db().from("bs_shops").select("id,word,name,kind,area,owner_id,owner_phone,active").eq("word", word.toUpperCase()).maybeSingle();
+    const s = await db().from("bs_shops").select("id,word,name,name_te,about,kind,area,owner_id,owner_phone,active").eq("word", word.toUpperCase()).maybeSingle();
     setShop((s.data as Shop | null) ?? null);
     if (s.data) {
-      const p = await db().from("bs_products").select("id,section,name,price_paise,colour,fabric,note,photo_path,active").eq("shop_id", (s.data as Shop).id).order("created_at", { ascending: false });
+      const p = await db().from("bs_products").select(P_COLS).eq("shop_id", (s.data as Shop).id).order("created_at", { ascending: false });
       setProducts((p.data as Product[] | null) ?? []);
     }
   }
@@ -78,11 +80,7 @@ function ShopPage() {
   return (
     <SiteShell brand={BRAND}>
       <main className="mx-auto max-w-xl space-y-4 p-4">
-        <header className="text-center">
-          <p className="text-4xl" aria-hidden>{tp.icon}</p>
-          <h1 className="text-2xl font-bold text-primary">{shop.name}</h1>
-          <p className="text-sm text-muted-foreground">{te ? tp.welcome.te : tp.welcome.en}{shop.area ? ` · ${shop.area}` : ""}</p>
-        </header>
+        <ShopHeader shop={shop} />
         {tabs.length > 1 && (
           <div className="grid grid-cols-2 gap-2">
             {tabs.map(([id, label]) => (
@@ -90,18 +88,19 @@ function ShopPage() {
             ))}
           </div>
         )}
-        {tab === "catalogue" && <Catalogue shop={shop} products={products.filter((p) => p.active)} uid={uid} />}
+        {tab === "catalogue" && <Catalogue shop={shop} products={products.filter((p) => p.active)} uid={uid} openId={search.p} />}
         {tab === "mine" && uid && <MyRequests shop={shop} products={products} />}
         {tab === "edit" && canEdit && <Edit shop={shop} products={products} onChange={load} />}
         {tab === "requests" && canEdit && <ShopRequests shop={shop} products={products} />}
         {tab === "customers" && canEdit && <Customers shop={shop} />}
         <a href={waShop(shop.word)} className="block text-center text-sm text-primary underline">{t({ en: "Open on WhatsApp", te: "వాట్సాప్‌లో తెరవండి" })}</a>
+        <Link to="/shop" className="block pb-2 text-center text-xs text-muted-foreground">— {t(CREDIT)}</Link>
       </main>
     </SiteShell>
   );
 }
 
-function Catalogue({ shop, products, uid }: { shop: Shop; products: Product[]; uid: string | null }) {
+function Catalogue({ shop, products, uid, openId }: { shop: Shop; products: Product[]; uid: string | null; openId?: string | undefined }) {
   const { t, lang } = useLang();
   const te = lang === "te";
   const tp = template(shop.kind);
@@ -113,17 +112,24 @@ function Catalogue({ shop, products, uid }: { shop: Shop; products: Product[]; u
   const [section, setSection] = useState<string | null>(null);
   const [q, setQ] = useState("");
   const [open, setOpen] = useState<Product | null>(null);
+  // A forwarded product link (?p=<id>) opens that product once the catalogue has loaded.
+  const [opened, setOpened] = useState(false);
+  useEffect(() => {
+    if (opened || !openId) return;
+    const hit = products.find((p) => p.id === openId);
+    if (hit) { setOpen(hit); setOpened(true); }
+  }, [products, openId, opened]);
   const label = (s: string) => { const m = tp.sections.find((x) => x.en === s); return m ? (te ? m.te : m.en) : s; };
   const words = q.toLowerCase().split(/\s+/).filter((w) => w.length > 1).map((w) => (w.length > 4 ? w.replace(/(es|s)$/, "") : w));
   const shown = products.filter((p) => (!section || p.section === section)
-    && words.every((w) => [p.name, p.section, p.colour, p.fabric, p.note].join(" ").toLowerCase().includes(w)));
+    && words.every((w) => [p.name, p.name_te, p.section, p.colour, p.fabric, p.size, p.brand, p.unit, p.note].join(" ").toLowerCase().includes(w)));
 
   if (open) return <ProductView shop={shop} product={open} uid={uid} onBack={() => setOpen(null)} />;
   if (products.length === 0) return <p className="text-center text-muted-foreground">{t({ en: "No products yet.", te: "ఇంకా వస్తువులు లేవు." })}</p>;
   return (
     <section className="space-y-3">
       <SpeakButton label={t({ en: "🎤 Say what you want, e.g. silk saree Venkatagiri", te: "🎤 కావలసింది చెప్పండి, ఉదా: వెంకటగిరి పట్టు చీర" })} onHeard={(h) => setQ(h)} />
-      <input className={input} value={q} onChange={(e) => setQ(e.target.value)} placeholder={t({ en: "🔎 Search name, colour, fabric", te: "🔎 పేరు, రంగు, బట్ట వెతకండి" })} />
+      <input className={input} value={q} onChange={(e) => setQ(e.target.value)} placeholder={t({ en: "🔎 Search name, colour, size, brand", te: "🔎 పేరు, రంగు, సైజు, బ్రాండ్ వెతకండి" })} />
       <div className="flex flex-wrap gap-2">
         <button type="button" onClick={() => setSection(null)} className={`min-h-11 rounded-full border-2 px-4 ${section === null ? "border-primary bg-primary/10 font-bold" : ""}`}>{t({ en: "All", te: "అన్నీ" })}</button>
         {sections.map((s) => (
@@ -136,9 +142,11 @@ function Catalogue({ shop, products, uid }: { shop: Shop; products: Product[]; u
             {photoUrl(p.photo_path) ? <img src={photoUrl(p.photo_path)!} alt="" loading="lazy" className="aspect-square w-full object-cover" />
               : <div className="grid aspect-square w-full place-items-center bg-secondary text-4xl" aria-hidden>{tp.icon}</div>}
             <div className="p-2">
-              <p className="font-semibold leading-tight">{p.name}</p>
-              <p className="text-primary">{rupees(p.price_paise)}</p>
-              {p.colour && <p className="text-xs text-muted-foreground">{p.colour}</p>}
+              <p className="font-semibold leading-tight">{names(p, te).main}</p>
+              {names(p, te).other && <div className="text-xs leading-tight text-muted-foreground">{names(p, te).other}</div>}
+              <p className="text-primary">{priceText(p.price_paise, p.unit)}</p>
+              {detailLines(p, tp.fields.filter((f) => f !== "unit" && f !== "note"), te)[0] && <div className="text-xs text-muted-foreground">{detailLines(p, tp.fields.filter((f) => f !== "unit" && f !== "note"), te)[0]}</div>}
+              <div className="mt-1 truncate text-[11px] text-muted-foreground">🏪 {names(shop, te).main}</div>
             </div>
           </button>
         ))}
@@ -165,10 +173,18 @@ function ProductView({ shop, product: p, uid, onBack }: { shop: Shop; product: P
   return (
     <section className="space-y-3">
       <button type="button" onClick={onBack} className="min-h-11 font-semibold text-primary">← {t({ en: "Back", te: "వెనక్కి" })}</button>
+      <div className="text-sm font-semibold text-muted-foreground">🏪 {names(shop, te).main}{shop.area ? ` · ${shop.area}` : ""}</div>
       {photoUrl(p.photo_path) && <img src={photoUrl(p.photo_path)!} alt="" className="w-full rounded-2xl" />}
-      <h2 className="text-xl font-bold">{p.name}</h2>
-      <p className="text-2xl text-primary">{rupees(p.price_paise)}</p>
-      <p className="text-base text-muted-foreground">{[p.colour, p.fabric, p.note].filter(Boolean).join(" · ")}</p>
+      <h2 className="text-xl font-bold">{names(p, te).main}</h2>
+      {names(p, te).other && <div className="-mt-2 text-base text-muted-foreground">{names(p, te).other}</div>}
+      <p className="text-2xl text-primary">{priceText(p.price_paise, p.unit)}</p>
+      {detailLines(p, template(shop.kind).fields, te).length > 0 && (
+        <ul className="space-y-1 rounded-2xl bg-secondary/60 p-3 text-base">
+          {detailLines(p, template(shop.kind).fields, te).map((l) => <li key={l}>{l}</li>)}
+        </ul>
+      )}
+      <ShareButton text={() => shareText(shop, productUrl(window.location.origin, shop.word, p.id), te, p)} title={p.name}
+        label={t({ en: "📤 Forward this product", te: "📤 ఈ వస్తువు పంపండి" })} />
       {sent ? <p className="rounded-2xl bg-secondary p-4 text-lg">✅ {t({ en: "Request sent. The shop will call you.", te: "అభ్యర్థన పంపాము. షాప్ మీకు కాల్ చేస్తుంది." })}</p>
         : !uid ? <Link to="/auth" search={{ next: `/shop/${shop.word}` }} className={`${bigBtn} grid place-items-center`}>{t({ en: "Sign in to say “I want this”", te: "“నాకు ఇది కావాలి” చెప్పడానికి లాగిన్ అవ్వండి" })}</Link>
         : (
@@ -242,7 +258,7 @@ function Edit({ shop, products, onChange }: { shop: Shop; products: Product[]; o
   const { t, lang } = useLang();
   const te = lang === "te";
   const tp = template(shop.kind);
-  const blank = { id: "", section: tp.sections[0]!.en, name: "", price: "", colour: "", fabric: "", note: "", photo_path: null as string | null };
+  const blank = { id: "", section: tp.sections[0]!.en, name: "", name_te: "", price: "", colour: "", fabric: "", size: "", brand: "", unit: "", note: "", photo_path: null as string | null };
   const [f, setF] = useState(blank);
   const [file, setFile] = useState<File | null>(null);
   const [msg, setMsg] = useState("");
@@ -254,14 +270,15 @@ function Edit({ shop, products, onChange }: { shop: Shop; products: Product[]; o
 
   function pick(e: React.ChangeEvent<HTMLInputElement>) { const x = e.target.files?.[0]; if (x) setFile(x); e.target.value = ""; }
   function editOf(p: Product) {
-    setF({ id: p.id, section: p.section, name: p.name, price: p.price_paise == null ? "" : String(p.price_paise / 100), colour: p.colour ?? "", fabric: p.fabric ?? "", note: p.note ?? "", photo_path: p.photo_path });
+    setF({ id: p.id, section: p.section, name: p.name, name_te: p.name_te ?? "", price: p.price_paise == null ? "" : String(p.price_paise / 100), colour: p.colour ?? "", fabric: p.fabric ?? "", size: p.size ?? "", brand: p.brand ?? "", unit: p.unit ?? "", note: p.note ?? "", photo_path: p.photo_path });
     setFile(null); setMsg(""); window.scrollTo({ top: 0, behavior: "smooth" });
   }
   async function save() {
     const price = rupeesToPaise(f.price);
     if (f.name.trim().length < 2) { setMsg(t({ en: "Enter the product name.", te: "వస్తువు పేరు రాయండి." })); return; }
     if (Number.isNaN(price)) { setMsg(t({ en: "Price should be a number, like 4800.", te: "ధర సంఖ్యగా ఉండాలి, ఉదా: 4800." })); return; }
-    if (looksLikeMedicine(f.name, f.section, f.note, f.fabric)) { setMsg(errorText("medicine_not_allowed", te)); return; }
+    if (f.name_te.trim() && f.name_te.trim().length < 2) { setMsg(t({ en: "Telugu name is too short.", te: "తెలుగు పేరు చాలా చిన్నది." })); return; }
+    if (looksLikeMedicine(f.name, f.name_te, f.section, f.note, f.fabric, f.colour, f.size, f.brand, f.unit)) { setMsg(errorText("medicine_not_allowed", te)); return; }
     setBusy(true);
     let photo_path = f.photo_path;
     if (file) {
@@ -271,7 +288,8 @@ function Edit({ shop, products, onChange }: { shop: Shop; products: Product[]; o
       if (up.error) { setBusy(false); setMsg(errorText(up.error.message, te)); return; }
       photo_path = path;
     }
-    const row = { shop_id: shop.id, section: f.section, name: f.name.trim(), price_paise: price, colour: f.colour.trim() || null, fabric: f.fabric.trim() || null, note: f.note.trim() || null, photo_path };
+    const opt = (v: string) => v.trim() || null;
+    const row = { shop_id: shop.id, section: f.section, name: f.name.trim(), name_te: opt(f.name_te), price_paise: price, colour: opt(f.colour), fabric: opt(f.fabric), size: opt(f.size), brand: opt(f.brand), unit: opt(f.unit), note: opt(f.note), photo_path };
     const r = f.id ? await db().from("bs_products").update(row).eq("id", f.id) : await db().from("bs_products").insert(row);
     setBusy(false);
     if (r.error) { setMsg(errorText(r.error.message, te)); return; }
@@ -290,6 +308,7 @@ function Edit({ shop, products, onChange }: { shop: Shop; products: Product[]; o
 
   return (
     <section className="space-y-4">
+      <ShopDetails shop={shop} onChange={onChange} />
       <div className="space-y-3 rounded-3xl border-2 border-primary/30 bg-card p-4">
         <h2 className="text-lg font-bold">{f.id ? t({ en: "✏️ Change product", te: "✏️ వస్తువు మార్చండి" }) : t({ en: "➕ Add product", te: "➕ వస్తువు చేర్చండి" })}</h2>
         {preview && <img src={preview} alt="" className="max-h-64 w-full rounded-2xl object-cover" />}
@@ -312,11 +331,12 @@ function Edit({ shop, products, onChange }: { shop: Shop; products: Product[]; o
           <button type="button" onClick={() => { const n = newSection.trim(); if (n) { setF({ ...f, section: n }); setNewSection(""); } }} className="min-h-12 rounded-xl border-2 border-primary px-3 font-semibold">{t({ en: "Use", te: "వాడండి" })}</button>
         </div>
         <SpeakButton label={t({ en: "🎤 Say name and price", te: "🎤 పేరు, ధర చెప్పండి" })} onHeard={(h) => { const r = parseProductSpeech(h); setF((x) => ({ ...x, name: r.name || x.name, price: r.price || x.price })); }} />
-        <input className={input} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} placeholder={t({ en: "Name, e.g. Red silk blouse piece", te: "పేరు, ఉదా: ఎరుపు పట్టు బ్లౌజ్ పీస్" })} />
+        <input className={input} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value.slice(0, 80) })} placeholder={t({ en: "Name in English, e.g. Red silk blouse piece", te: "ఇంగ్లీష్ పేరు, ఉదా: Red silk blouse piece" })} />
+        <input className={input} value={f.name_te} onChange={(e) => setF({ ...f, name_te: e.target.value.slice(0, 80) })} placeholder={t({ en: "Name in Telugu (optional), e.g. ఎరుపు పట్టు బ్లౌజ్ పీస్", te: "తెలుగు పేరు (ఐచ్ఛికం), ఉదా: ఎరుపు పట్టు బ్లౌజ్ పీస్" })} />
         <input className={input} inputMode="decimal" value={f.price} onChange={(e) => setF({ ...f, price: e.target.value })} placeholder={t({ en: "Price ₹", te: "ధర ₹" })} />
-        {tp.fields.includes("colour") && <input className={input} value={f.colour} onChange={(e) => setF({ ...f, colour: e.target.value })} placeholder={t({ en: "Colour", te: "రంగు" })} />}
-        {tp.fields.includes("fabric") && <input className={input} value={f.fabric} onChange={(e) => setF({ ...f, fabric: e.target.value })} placeholder={t({ en: "Fabric", te: "బట్ట" })} />}
-        <input className={input} value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })} placeholder={t({ en: "Note (size, length…)", te: "గమనిక (సైజు, పొడవు…)" })} />
+        {tp.fields.map((k: Field) => (
+          <input key={k} className={input} value={f[k]} onChange={(e) => setF({ ...f, [k]: e.target.value.slice(0, FIELD_LABEL[k].max) })} placeholder={t(FIELD_LABEL[k].hint)} />
+        ))}
         <button type="button" disabled={busy} onClick={save} className={bigBtn}>{busy ? "…" : t({ en: "Save", te: "సేవ్" })}</button>
         {f.id && <button type="button" onClick={() => { setF(blank); setFile(null); }} className="min-h-11 w-full font-semibold text-primary">{t({ en: "Cancel change", te: "మార్పు రద్దు" })}</button>}
         {msg && <p className="text-base" role="status">{msg}</p>}
@@ -327,8 +347,9 @@ function Edit({ shop, products, onChange }: { shop: Shop; products: Product[]; o
           <li key={p.id} className="flex items-center gap-3 rounded-2xl border bg-card p-2">
             {photoUrl(p.photo_path) ? <img src={photoUrl(p.photo_path)!} alt="" className="h-16 w-16 rounded-xl object-cover" /> : <span className="grid h-16 w-16 place-items-center rounded-xl bg-secondary text-2xl" aria-hidden>{tp.icon}</span>}
             <div className="min-w-0 flex-1">
-              <p className="font-semibold leading-tight">{p.name}</p>
-              <p className="text-sm text-muted-foreground">{rupees(p.price_paise)} {p.active ? "" : t({ en: "· hidden", te: "· దాచారు" })}</p>
+              <p className="font-semibold leading-tight">{names(p, te).main}</p>
+              {names(p, te).other && <div className="text-xs text-muted-foreground">{names(p, te).other}</div>}
+              <p className="text-sm text-muted-foreground">{priceText(p.price_paise, p.unit)} {p.active ? "" : t({ en: "· hidden", te: "· దాచారు" })}</p>
             </div>
             <div className="flex flex-col gap-1">
               <button type="button" onClick={() => editOf(p)} className="min-h-9 rounded-lg border px-2 text-sm">✏️</button>
@@ -419,5 +440,77 @@ function Customers({ shop }: { shop: Shop }) {
         </ul>
       )}
     </section>
+  );
+}
+
+/** Shop name in both languages, area, about line, Call and Forward — on every tab, so customers always know whose catalogue it is. */
+function ShopHeader({ shop }: { shop: Shop }) {
+  const { t, lang } = useLang();
+  const te = lang === "te";
+  const tp = template(shop.kind);
+  const n = names(shop, te);
+  return (
+    <header className="space-y-2 text-center">
+      <p className="text-4xl" aria-hidden>{tp.icon}</p>
+      <h1 className="text-2xl font-bold text-primary">{n.main}</h1>
+      {n.other && <div className="-mt-1 text-base font-semibold text-muted-foreground">{n.other}</div>}
+      <div className="text-sm text-muted-foreground">{shop.about?.trim() || (te ? tp.welcome.te : tp.welcome.en)}{shop.area ? ` · ${shop.area}` : ""}</div>
+      <div className="grid grid-cols-2 gap-2">
+        {shop.owner_phone
+          ? <a href={`tel:${shop.owner_phone}`} className="flex min-h-12 items-center justify-center gap-1 rounded-xl border-2 border-primary font-bold"><Phone className="h-4 w-4" /> {t({ en: "Call shop", te: "షాప్‌కు కాల్" })}</a>
+          : <a href={waShop(shop.word)} className="flex min-h-12 items-center justify-center rounded-xl border-2 border-primary font-bold">💬 WhatsApp</a>}
+        <ShareButton text={() => shareText(shop, shopUrl(window.location.origin, shop.word), te)} title={shop.name}
+          label={t({ en: "📤 Forward shop", te: "📤 షాప్ పంపండి" })} compact />
+      </div>
+    </header>
+  );
+}
+
+function ShareButton({ text, title, label, compact }: { text: () => string; title: string; label: string; compact?: boolean }) {
+  const { t } = useLang();
+  const [done, setDone] = useState("");
+  async function go() {
+    const how = await forward(text(), title);
+    setDone(how === "cancelled" ? "" : t({ en: "Ready to send ✅", te: "పంపడానికి సిద్ధం ✅" }));
+    setTimeout(() => setDone(""), 3000);
+  }
+  return (
+    <button type="button" onClick={go} className={compact ? "min-h-12 rounded-xl bg-primary font-bold text-primary-foreground" : bigBtn}>
+      {done || label}
+    </button>
+  );
+}
+
+/** The owner edits the shop's own details (name in both languages, area, phone, about). Word, owner and on/off stay admin-only. */
+function ShopDetails({ shop, onChange }: { shop: Shop; onChange: () => Promise<void> }) {
+  const { t, lang } = useLang();
+  const te = lang === "te";
+  const [open, setOpen] = useState(false);
+  const [f, setF] = useState({ name: shop.name, name_te: shop.name_te ?? "", area: shop.area ?? "", owner_phone: shop.owner_phone ?? "", about: shop.about ?? "" });
+  const [msg, setMsg] = useState("");
+  async function save() {
+    if (f.name.trim().length < 2) { setMsg(t({ en: "Enter the shop name.", te: "షాప్ పేరు రాయండి." })); return; }
+    if (f.name_te.trim() && f.name_te.trim().length < 2) { setMsg(t({ en: "Telugu name is too short.", te: "తెలుగు పేరు చాలా చిన్నది." })); return; }
+    if (f.owner_phone.trim() && !/^[0-9+ -]{6,20}$/.test(f.owner_phone.trim())) { setMsg(t({ en: "Check the phone number.", te: "ఫోన్ నంబర్ చూడండి." })); return; }
+    const opt = (v: string) => v.trim() || null;
+    const r = await db().from("bs_shops").update({ name: f.name.trim(), name_te: opt(f.name_te), area: opt(f.area), owner_phone: opt(f.owner_phone), about: opt(f.about) }).eq("id", shop.id);
+    if (r.error) { setMsg(errorText(r.error.message, te)); return; }
+    setMsg(t({ en: "Saved ✅", te: "సేవ్ అయింది ✅" })); setOpen(false); await onChange();
+  }
+  if (!open) return <button type="button" onClick={() => setOpen(true)} className="min-h-12 w-full rounded-2xl border-2 border-primary font-bold">🏪 {t({ en: "Edit shop details", te: "షాప్ వివరాలు మార్చండి" })}{msg ? ` · ${msg}` : ""}</button>;
+  return (
+    <div className="space-y-2 rounded-3xl border-2 border-primary/30 bg-card p-4">
+      <h2 className="text-lg font-bold">🏪 {t({ en: "Shop details", te: "షాప్ వివరాలు" })}</h2>
+      <input className={input} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value.slice(0, 60) })} placeholder={t({ en: "Shop name in English", te: "ఇంగ్లీష్‌లో షాప్ పేరు" })} />
+      <input className={input} value={f.name_te} onChange={(e) => setF({ ...f, name_te: e.target.value.slice(0, 60) })} placeholder={t({ en: "Shop name in Telugu", te: "తెలుగులో షాప్ పేరు" })} />
+      <input className={input} value={f.area} onChange={(e) => setF({ ...f, area: e.target.value.slice(0, 60) })} placeholder={t({ en: "Area / town", te: "ఏరియా / ఊరు" })} />
+      <input className={input} inputMode="tel" value={f.owner_phone} onChange={(e) => setF({ ...f, owner_phone: e.target.value.slice(0, 20) })} placeholder={t({ en: "Shop phone (customers can call)", te: "షాప్ ఫోన్ (కస్టమర్లు కాల్ చేయడానికి)" })} />
+      <input className={input} value={f.about} onChange={(e) => setF({ ...f, about: e.target.value.slice(0, 200) })} placeholder={t({ en: "One line about the shop", te: "షాప్ గురించి ఒక వాక్యం" })} />
+      <div className="grid grid-cols-2 gap-2">
+        <button type="button" onClick={save} className={bigBtn}>{t({ en: "Save", te: "సేవ్" })}</button>
+        <button type="button" onClick={() => setOpen(false)} className="min-h-14 rounded-2xl border-2 font-bold">{t({ en: "Close", te: "మూసివేయి" })}</button>
+      </div>
+      {msg && <p role="status">{msg}</p>}
+    </div>
   );
 }
