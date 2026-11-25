@@ -13,7 +13,6 @@ import { BusinessOrders } from "@/components/biz-orders";
 import { BusinessVaults } from "@/components/biz-vaults";
 import { businessOrders } from "@/lib/biz-orders";
 import { KhataSpace } from "@/components/khata-space";
-import { VaultButton } from "@/components/vault-button";
 import { AddToHome, useAppManifest } from "@/components/app-install";
 import { useSession } from "@/hooks/use-session";
 import { useLang } from "@/lib/i18n";
@@ -111,7 +110,6 @@ function BusinessHome({ biz, onAdd }: { biz: Business; onAdd: () => void }) {
               </li>
             ))}
           </ul>
-          <VaultButton />
           <AddToHome />
           {manager && <button type="button" onClick={onAdd} className="min-h-11 text-sm font-semibold underline">{t(u.newBiz)}</button>}
         </>

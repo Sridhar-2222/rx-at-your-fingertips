@@ -16,7 +16,7 @@ function JobsPage() {
   const match = VERTICALS.flatMap((v) =>
     sliceGroups(verticalKind[v] ?? "patient").map((group) => ({ v, group })),
   ).find(({ group }) => group.id === id);
-  const home = match ? verticalPath(match.v) : "/apps";
+  const home = match ? verticalPath(match.v) : "/";
   const ready = match?.group.jobs.filter((job) => job.to) ?? [];
   const planned = match?.group.jobs.filter((job) => !job.to) ?? [];
   return (

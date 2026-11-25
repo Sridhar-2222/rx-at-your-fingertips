@@ -1,16 +1,10 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { VerticalApp } from "@/components/vertical-app";
-import { verticalBlurb, verticalName } from "@/lib/verticals";
+import { createFileRoute, redirect } from "@tanstack/react-router";
+import { oldAppHome } from "@/lib/five-apps";
 
-// The separate hospital app (owner, 8 Nov 2026): a forwardable link with its own name and home-screen install.
+// Five apps (owner, 25 Nov 2026; docs/PLAN-5-APPS.md step 2): the separate hospital app is hidden. Old links and
+// home-screen icons open the right one of the five apps. The old page (components/vertical-app.tsx) is kept, not deleted.
 export const Route = createFileRoute("/hospital")({
-  head: () => ({
-    meta: [
-      { title: verticalName.hospital.en },
-      { name: "description", content: verticalBlurb.hospital.en },
-      { property: "og:title", content: verticalName.hospital.en },
-      { property: "og:description", content: verticalBlurb.hospital.en },
-    ],
-  }),
-  component: () => <VerticalApp v="hospital" />,
+  beforeLoad: () => {
+    throw redirect({ to: oldAppHome("hospital"), replace: true });
+  },
 });

@@ -121,7 +121,6 @@ function PharmacyPage() {
                   <HomeAction title={benefitUi.ask} icon="voice"><SayIt kind="chemist" businessId={m.business_id} /></HomeAction>
                   <Link to="/photo-batch" search={{ shop: m.business_id }} className="flex min-h-14 items-center justify-center rounded-2xl border-2 border-primary px-4 text-lg font-bold text-primary">{t(batchUi.title)}</Link>
                   <ReachGrid kind="chemist" />
-                  <VaultButton />
                   <HomeAction title={benefitUi.findMedicine}><MedicineSearch /></HomeAction>
                   <VideoPlayerBox />
                   <PasswordHint />
@@ -132,7 +131,6 @@ function PharmacyPage() {
                   <HomeAction title={benefitUi.ask} icon="voice"><SayIt kind={m.businesses?.kind ?? ""} businessId={m.business_id} /></HomeAction>
                   {(m.businesses?.kind === "hospital" || m.businesses?.kind === "clinic") && <HospitalDeskButton />}
                   <ReachGrid kind={m.businesses?.kind} />
-                  <VaultButton />
                   <VideoPlayerBox />
                   <PasswordHint />
                 </div>
