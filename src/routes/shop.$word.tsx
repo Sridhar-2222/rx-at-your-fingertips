@@ -242,6 +242,8 @@ function Edit({ shop, products, onChange }: { shop: Shop; products: Product[]; o
   const [file, setFile] = useState<File | null>(null);
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
+  const [newSection, setNewSection] = useState("");
+  const ownSections = [...new Set([...products.map((p) => p.section), f.section])].filter((x) => !tp.sections.some((s) => s.en === x));
   const camRef = useRef<HTMLInputElement>(null);
   const galRef = useRef<HTMLInputElement>(null);
 
@@ -296,6 +298,13 @@ function Edit({ shop, products, onChange }: { shop: Shop; products: Product[]; o
           {tp.sections.map((s) => (
             <button key={s.en} type="button" onClick={() => setF({ ...f, section: s.en })} className={`min-h-11 rounded-full border-2 px-4 ${f.section === s.en ? "border-primary bg-primary/10 font-bold" : ""}`}>{te ? s.te : s.en}</button>
           ))}
+          {ownSections.map((s) => (
+            <button key={s} type="button" onClick={() => setF({ ...f, section: s })} className={`min-h-11 rounded-full border-2 px-4 ${f.section === s ? "border-primary bg-primary/10 font-bold" : ""}`}>{s}</button>
+          ))}
+        </div>
+        <div className="flex gap-2">
+          <input className={input} value={newSection} onChange={(e) => setNewSection(e.target.value.slice(0, 40))} placeholder={t({ en: "＋ New section (own name)", te: "＋ కొత్త విభాగం (మీ పేరు)" })} />
+          <button type="button" onClick={() => { const n = newSection.trim(); if (n) { setF({ ...f, section: n }); setNewSection(""); } }} className="min-h-12 rounded-xl border-2 border-primary px-3 font-semibold">{t({ en: "Use", te: "వాడండి" })}</button>
         </div>
         <input className={input} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} placeholder={t({ en: "Name, e.g. Red silk blouse piece", te: "పేరు, ఉదా: ఎరుపు పట్టు బ్లౌజ్ పీస్" })} />
         <input className={input} inputMode="decimal" value={f.price} onChange={(e) => setF({ ...f, price: e.target.value })} placeholder={t({ en: "Price ₹", te: "ధర ₹" })} />
