@@ -1,4 +1,4 @@
--- BharoSearch shops on WhatsApp (20261125140000). Synthetic data only. Bot calls run as the owner role (= service role
+-- BharoSearch shops on WhatsApp (20261125180841, file was 20261125140000). Synthetic data only. Bot calls run as the owner role (= service role
 -- path); visitors and signed-in people must not reach the bs_wa_* functions.
 reset role;
 select t.ok('anon cannot create shop via bot', not has_function_privilege('anon', 'public.bs_wa_create_shop(text,text,text,text,text)', 'execute'));
