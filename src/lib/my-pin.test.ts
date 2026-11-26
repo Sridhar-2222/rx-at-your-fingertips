@@ -23,7 +23,7 @@ test("freshSignIn: only within 10 minutes of the email sign-in", () => {
 });
 test("unlock is per person", () => { expect(unlockKey("a")).not.toBe(unlockKey("b")); });
 test("database: PINs never readable, lock after 5, handovers use the customer's PIN", () => {
-  const sql = readFileSync("supabase/migrations/20261126120000_my_pin.sql", "utf8");
+  const sql = readFileSync("supabase/migrations/20261126045953_my_pin.sql", "utf8");
   expect(sql).toContain("revoke all on public.user_pins from public, anon, authenticated");
   expect(sql).toContain("revoke execute on function public.pin_of(uuid) from public, anon, authenticated");
   expect(sql).toMatch(/unlock_fails \+ 1 >= 5 then now\(\) \+ interval '15 minutes'/);

@@ -1,7 +1,7 @@
 // Permanent personal PIN (owner, 26 Nov 2026, "like Rapido"): made by the company after the first email sign-in,
 // shown on the person's screen, used to open the app on that phone and told to the other party for every handover.
 // Email code is still needed once per new phone (the PIN is told to delivery people, so it cannot guard an account
-// alone). Database: supabase/migrations/20261126120000_my_pin.sql (my_pin, check_my_pin).
+// alone). Database: supabase/migrations/20261126045953_my_pin.sql (my_pin, check_my_pin).
 export type UnlockResult = { ok: true } | { ok: false; reason: "wrong" | "locked" | "failed"; left?: number };
 
 const p = (en: string, te: string) => ({ en, te });
