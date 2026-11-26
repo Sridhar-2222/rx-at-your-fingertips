@@ -1,4 +1,5 @@
 import { captureVoiceState } from "@/lib/live-page-help";
+import { BillScanPanel } from '@/components/bill-scan-panel';
 import { SaleStockPicker } from './sale-stock-picker';
 import { saleEntryIssues, saleTotalPaise, saleUi } from '@/lib/sale-entry';
 import { fetchAllExact } from '@/lib/paginate';
@@ -54,7 +55,7 @@ export function ChemistCaptureWorkspace({kind}:{kind:CaptureKind}) {
  const retryShops=async()=>{if(await sessionState()==='gone')await reconnectPilotShop();void refetchShops();};
  return <SiteShell><main data-voice-state={!ready || shops.isLoading ? "loading" : !session ? "signed-out" : shops.error ? "error" : !biz ? "no-shop" : undefined} className="mx-auto max-w-3xl space-y-5 px-4 py-6"><BackHome/><h1 className="text-3xl font-bold text-primary">{t(captureTitles[kind])}</h1>
  {/* Page flip (owner, 22 Nov 2026): this page does its one job; the other two capture pages are reached from the chemist menu. */}{kind==='product'&&<div className="grid grid-cols-2 gap-2"><Button asChild variant="secondary" className="h-auto min-h-12 whitespace-normal"><Link to="/photo-batch">📸 {t(batchUi.openBatch)}</Link></Button><Button asChild variant="secondary" className="h-auto min-h-12 whitespace-normal"><Link to="/photo-check">✓ {t(checkUi.title)}</Link></Button></div>}
- {!ready?<Loading/>:!session?(reconnect==='failed'?<SignedOut here={here} text={u.signedOutPage}/>:<p role="status" className="font-semibold">{t(u.reconnecting)}</p>):shops.isLoading?<Loading/>:shops.error?<LoadFailed onRetry={()=>void retryShops()}/>:!biz?<NotMember setupTo="/welcome" message={{en:'No chemist shop on this session.',te:'ఈ సెషన్‌లో కెమిస్ట్ షాప్ లేదు.'}}/>:<><ShopPicker list={list} value={biz} onChange={setPicked}/><Flow key={`${session.user.id}:${biz}:${kind}`} kind={kind} biz={biz} user={session.user.id} here={here}/></>}
+ {!ready?<Loading/>:!session?(reconnect==='failed'?<SignedOut here={here} text={u.signedOutPage}/>:<p role="status" className="font-semibold">{t(u.reconnecting)}</p>):shops.isLoading?<Loading/>:shops.error?<LoadFailed onRetry={()=>void retryShops()}/>:!biz?<NotMember setupTo="/welcome" message={{en:'No chemist shop on this session.',te:'ఈ సెషన్‌లో కెమిస్ట్ షాప్ లేదు.'}}/>:<><ShopPicker list={list} value={biz} onChange={setPicked}/>{/* Bill photos from the gallery → total (owner, 26 Nov 2026; bill pages only). */}{(kind==='sale'||kind==='purchase')&&<BillScanPanel kind={kind}/>}<Flow key={`${session.user.id}:${biz}:${kind}`} kind={kind} biz={biz} user={session.user.id} here={here}/></>}
  </main></SiteShell>;
 }
 function Preview({file,path,name,type}:{file?:File|undefined;path?:string|undefined;name:string;type:string}) {
