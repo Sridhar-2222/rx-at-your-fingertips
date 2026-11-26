@@ -45,7 +45,7 @@ describe("voice AI pages", () => {
   });
 });
 
-test("voice 'scan bills' opens the bill scan page", () => {
-  const i = toVoiceIntent({ kind: "open", page: "scan_bills" });
+test("voice 'photo bills' opens the photo bills page", () => {
+  const i = toVoiceIntent({ kind: "open", page: "photo_bills" });
   expect(i && i.type === "open" && i.page.path).toBe("/gst-purchase");
 });

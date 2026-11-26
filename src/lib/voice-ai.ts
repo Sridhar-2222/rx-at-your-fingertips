@@ -32,7 +32,7 @@ export const VOICE_PAGES = [
   { id: "batch_photos", path: "/photo-batch", en: "Batch photos", te: "ఎక్కువ ఫోటోలు", about: "upload many product photos at once from gallery / WhatsApp" },
   { id: "check_photos", path: "/photo-check", en: "Check & confirm", te: "చూసి నిర్ధారించండి", about: "check and confirm products read from photos" },
   { id: "purchase_bill", path: "/purchase-invoice", en: "Purchase bill", te: "కొనుగోలు బిల్లు", about: "enter or photograph a purchase bill / invoice from a supplier" },
-  { id: "scan_bills", path: "/gst-purchase", en: "Scan bills", te: "బిల్లులు స్కాన్", about: "scan several supplier bills at once (photos), see totals and which bills to check" },
+  { id: "photo_bills", path: "/gst-purchase", en: "Photo bills", te: "బిల్లుల ఫోటోలు", about: "take live camera photos or pick gallery photos of supplier bills, see totals and which bills to check" },
   { id: "sales_slip", path: "/sales-bill", en: "Sales slip", te: "అమ్మకం స్లిప్", about: "enter a sale / handwritten sales slip" },
   { id: "shop_stock", path: "/shop-stock", en: "Shop stock", te: "షాప్ స్టాక్", about: "see or count stock, opening stock" },
   { id: "stock_book", path: "/stock-book", en: "Daily stock book", te: "రోజువారీ స్టాక్ పుస్తకం", about: "daily stock statement opening/closing" },

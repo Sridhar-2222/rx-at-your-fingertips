@@ -1,4 +1,4 @@
-// Scan several purchase bills at once (owner decision: user-friendly end to end). Each photo is kept in the business's
+// Photo bills: several purchase bills at once (owner decision: user-friendly end to end). Each photo is kept in the business's
 // private Vault folder, read by the free Google reader through /api/vault-bill-read, and added up with the same rules
 // as lib/bill-totals.ts. Nothing is posted here: the person still checks each bill in the form below and posts it there.
 import { useState } from "react";
@@ -13,10 +13,10 @@ import { fromBillRead, spokenSummary, totalBills, type BillTotals } from "@/lib/
 
 const p = (en: string, te: string) => ({ en, te });
 const ui = {
-  title: p("Scan several bills", "అనేక బిల్లులు స్కాన్ చేయండి"),
+  title: p("Photo bills", "బిల్లుల ఫోటోలు"),
   hint: p(
-    "Take photos of the supplier bills, one after another. Each bill is read and added up here. Check the marked bills, then post them below.",
-    "సరఫరాదారు బిల్లుల ఫోటోలు ఒకదాని తర్వాత ఒకటి తీయండి. ప్రతి బిల్లు ఇక్కడ చదివి కలుపబడుతుంది. గుర్తు పెట్టిన బిల్లులు చూసి, తర్వాత కింద పోస్ట్ చేయండి.",
+    "Take live photos with the camera, or pick gallery photos, one bill at a time. Each bill is read and added up here. Check the marked bills, then post them below.",
+    "కెమెరాతో నేరుగా ఫోటో తీయండి, లేదా గ్యాలరీ ఫోటోలు ఎంచుకోండి, ఒకసారి ఒక బిల్లు. ప్రతి బిల్లు ఇక్కడ చదివి కలుపబడుతుంది. గుర్తు పెట్టిన బిల్లులు చూసి, తర్వాత కింద పోస్ట్ చేయండి.",
   ),
   reading: p("Reading bill {n} of {m}…", "బిల్లు {n}/{m} చదువుతోంది…"),
   total: p("Total of the bills read", "చదివిన బిల్లుల మొత్తం"),
@@ -43,7 +43,7 @@ export function BillScan({ shop: _shop, book }: { shop: MyShop; book: VaultBook 
   const [busy, setBusy] = useState<{ n: number; m: number } | null>(null);
   const [totals, setTotals] = useState<BillTotals | null>(null);
 
-  async function scan(files: File[]) {
+  async function readPhotos(files: File[]) {
     const list = files.slice(0, 20);
     if (!list.length || busy) return;
     const start = rows.length;
@@ -77,7 +77,7 @@ export function BillScan({ shop: _shop, book }: { shop: MyShop; book: VaultBook 
     <section className="space-y-4 rounded-2xl border-2 border-primary/30 bg-card p-4">
       <h2 className="text-xl font-bold text-primary">{t(ui.title)}</h2>
       <p className="text-base text-muted-foreground">{t(ui.hint)}</p>
-      <UploadChoices multiple showHint={false} disabled={!!busy} onFiles={(f) => void scan(f)} />
+      <UploadChoices multiple showHint={false} disabled={!!busy} onFiles={(f) => void readPhotos(f)} />
       {busy && <p className="font-semibold">{t(ui.reading).replace("{n}", String(busy.n)).replace("{m}", String(busy.m))}</p>}
 
       {rows.length > 0 && (
