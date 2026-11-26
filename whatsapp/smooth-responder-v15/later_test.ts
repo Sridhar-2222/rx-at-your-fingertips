@@ -20,6 +20,7 @@ function fake() {
     },
     async confirm() { booked.push(d!); const x = d!; d = null; calls.push("confirm"); return x; },
     async cancel() { const k = d ? 1 : booked.length; d = null; calls.push("cancel"); return k; },
+    async drop() { const k = d ? 1 : 0; d = null; calls.push("drop"); return k; },
     async list() { return booked; },
   };
   return { ops, calls, booked, get draft() { return d; } };
@@ -62,5 +63,6 @@ Deno.test("past time is refused; రద్దు stops; no draft and no LATER �
   const r = await handleLater(msg({ text: "28/12 7" }), "te", f.ops);                               // more than 7 days → parse null → asks again
   assert(r?.[0]?.text?.includes("ఎప్పుడు"));
   assert((await handleLater(msg({ text: "రద్దు" }), "te", f.ops))?.[0]?.text?.includes("ఆపాం"));
+  assertEquals(f.calls.includes("cancel"), false);   // stopping a draft never cancels bookings already made
   assertEquals(await handleLater(msg({ text: "hello" }), "te", f.ops), undefined);
 });

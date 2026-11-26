@@ -16,7 +16,10 @@ export type LaterOps = {
   set(n: string, patch: Record<string, unknown>): Promise<Draft>;
   /** Draft → booked. Throws "incomplete", "bad_time" or "too_many". */
   confirm(n: string): Promise<Draft>;
+  /** Cancel the draft and every upcoming booking. */
   cancel(n: string): Promise<number>;
+  /** Stop only the booking being filled in (bookings already made stay). */
+  drop(n: string): Promise<number>;
   list(n: string): Promise<Draft[]>;
   now(): number;
 };
@@ -141,8 +144,8 @@ export async function handleLater(m: Inbound & { later?: LaterHint }, lang: Lang
   }
   d = d!;
 
-  if (isCancel(text)) { await ops.cancel(n); return say(lang, "❌ ముందు బుకింగ్ ఆపాం.", "❌ Booking stopped."); }
-  if (isBack(text)) { await ops.cancel(n); return undefined; }
+  if (isCancel(text)) { await ops.drop(n); return say(lang, "❌ ముందు బుకింగ్ ఆపాం.", "❌ Booking stopped."); }
+  if (isBack(text)) { await ops.drop(n); return undefined; }
 
   const step = stepOf(d);
   if (m.kind === "location" && m.loc && step === "from") {
@@ -162,12 +165,12 @@ export async function handleLater(m: Inbound & { later?: LaterHint }, lang: Lang
     return ask(lang, await ops.set(n, step === "to" ? { destination: key } : { pickup_place: key }), now);
   }
   // confirm
-  if (text === "2") { await ops.cancel(n); return say(lang, "❌ సరే, బుక్ చేయలేదు.", "❌ OK, not booked."); }
+  if (text === "2") { await ops.drop(n); return say(lang, "❌ సరే, బుక్ చేయలేదు.", "❌ OK, not booked."); }
   if (text === "1" || /^(yes|ok|అవును|సరే)$/i.test(text)) {
     try { d = await ops.confirm(n); } catch (e) {
       const msg = String((e as Error).message);
       if (msg.includes("too_many")) return say(lang, "మీకు ఇప్పటికే 3 బుకింగ్స్ ఉన్నాయి. \"నా బుకింగ్స్\" పంపి చూడండి.", "You already have 3 bookings. Send MY BOOKINGS to see them.");
-      if (msg.includes("bad_time")) { await ops.cancel(n); return say(lang, "⚠️ ఆ సమయం దాటిపోయింది. మళ్ళీ LATER పంపి కొత్త సమయం ఎంచుకోండి.", "⚠️ That time has passed. Send LATER again and pick a new time."); }
+      if (msg.includes("bad_time")) { await ops.drop(n); return say(lang, "⚠️ ఆ సమయం దాటిపోయింది. మళ్ళీ LATER పంపి కొత్త సమయం ఎంచుకోండి.", "⚠️ That time has passed. Send LATER again and pick a new time."); }
       throw e;
     }
     return say(lang,

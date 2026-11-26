@@ -548,6 +548,7 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
       return d;
     },
     async cancel(n) { return Number(must(await db.rpc("auto_later_cancel_svc", { p_phone: n })).data ?? 0); },
+    async drop(n) { return Number(must(await db.rpc("auto_later_drop_svc", { p_phone: n })).data ?? 0); },
     async list(n) { return ((must(await db.rpc("auto_later_list_svc", { p_phone: n })).data ?? []) as Record<string, unknown>[]).map(draftOf).filter((x): x is Draft => !!x); },
   };
   return {
