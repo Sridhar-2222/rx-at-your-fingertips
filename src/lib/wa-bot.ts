@@ -1,3 +1,4 @@
+// v15: autos in chat (autos.ts): AUTO, voice notes and location pins book an auto; the menu says so.
 // v13: BharoSearch shops in chat (shops.ts): photo captions reach the hook, and a hook may answer with several
 //      messages (Out[]: product photos, and an alert to the shop owner's number).
 // v11: front desk adds 8 – Fingertip Seva (seva.ts); the group is remembered only when no other part answered.
@@ -44,7 +45,9 @@ export async function verifySignature(rawBody: string | Uint8Array<ArrayBuffer>,
 
 export type Media = { id: string; mime: string; filename: string | null; caption?: string };
 /** v7: forwarded = WhatsApp marked the message as forwarded (context.forwarded / frequently_forwarded). */
-export type Inbound = { id: string; from: string; text: string; kind: string; phoneNumberId: string | null; media?: Media; forwarded?: boolean };
+/** v15: loc = a shared location pin (autos); audio voice notes carry their media id in media. */
+export type Inbound = { id: string; from: string; text: string; kind: string; phoneNumberId: string | null; media?: Media; forwarded?: boolean;
+  loc?: { lat: number; lng: number } };
 export type StatusEv = { id: string; status: string; at: string | null; error: string | null };
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -64,14 +67,17 @@ export function parsePayload(p: unknown): { messages: Inbound[]; statuses: Statu
           : kind === "interactive" ? String(m.interactive?.button_reply?.id ?? m.interactive?.list_reply?.id ?? "")
           : kind === "button" ? String(m.button?.payload ?? "") : "";
         // v6: photos and documents carry their media id so a LINKED person can choose to save them to their vault.
-        const md: Raw = kind === "image" ? m.image : kind === "document" ? m.document : null;
+        const md: Raw = kind === "image" ? m.image : kind === "document" ? m.document : kind === "audio" ? m.audio : null;
         const media: Media | undefined = md && typeof md.id === "string" && /^[0-9A-Za-z_-]{1,100}$/.test(md.id)
           ? { id: md.id, mime: String(md.mime_type ?? "").toLowerCase().split(";")[0]!.trim(), filename: typeof md.filename === "string" ? md.filename.slice(0, 120) : null,
             ...(typeof md.caption === "string" && md.caption.trim() ? { caption: md.caption.slice(0, 1000) } : {}) }
           : undefined;
         // v7: up to 4000 characters so forwarded links and notes arrive whole (WhatsApp allows 4096).
         const forwarded = m.context?.forwarded === true || m.context?.frequently_forwarded === true;
-        messages.push({ id: m.id, from: m.from, text: text.slice(0, 4000), kind, phoneNumberId: pid, ...(media ? { media } : {}), ...(forwarded ? { forwarded: true } : {}) });
+        // v15: a location pin (for autos), only when both numbers are real coordinates.
+        const la = Number(m.location?.latitude), lo = Number(m.location?.longitude);
+        const loc = kind === "location" && Number.isFinite(la) && Number.isFinite(lo) && Math.abs(la) <= 90 && Math.abs(lo) <= 180 ? { lat: la, lng: lo } : undefined;
+        messages.push({ id: m.id, from: m.from, text: text.slice(0, 4000), kind, phoneNumberId: pid, ...(media ? { media } : {}), ...(forwarded ? { forwarded: true } : {}), ...(loc ? { loc } : {}) });
       }
       for (const s of (Array.isArray(v.statuses) ? v.statuses : []) as Raw[]) {
         if (typeof s?.id !== "string") continue;
@@ -163,8 +169,8 @@ export function replyFor(intent: Intent, lang: Lang, appUrl: string): string | n
     case "unknown":
       // v10 front desk: one question, one number reply.
       return te
-        ? `Rx Fingertip కు స్వాగతం 🙏\nమీరు ఎవరు? ఒక సంఖ్య పంపండి:\n1 – ${NAMES.patient[0]}\n2 – ${NAMES.chemist[0]}\n3 – ${NAMES.distributor[0]}\n4 – ${NAMES.doctor[0]}\n5 – ${NAMES.hospital[0]}\n6 – ${NAMES.business[0]}\n7 – ${NAMES.search[0]}\n8 – 🤝 ఫింగర్‌టిప్ సేవ (పని, సేవలు, అద్దె, రవాణా)\nEnglish కోసం ENGLISH. ఆపడానికి STOP.`
-        : `Welcome to Rx Fingertip 🙏\nWho are you? Reply one number:\n1 – ${NAMES.patient[1]}\n2 – ${NAMES.chemist[1]}\n3 – ${NAMES.distributor[1]}\n4 – ${NAMES.doctor[1]}\n5 – ${NAMES.hospital[1]}\n6 – ${NAMES.business[1]}\n7 – ${NAMES.search[1]}\n8 – 🤝 Fingertip Seva (work, services, rent, transport)\nSend TELUGU for Telugu. Send STOP to opt out.`;
+        ? `Rx Fingertip కు స్వాగతం 🙏\nమీరు ఎవరు? ఒక సంఖ్య పంపండి:\n1 – ${NAMES.patient[0]}\n2 – ${NAMES.chemist[0]}\n3 – ${NAMES.distributor[0]}\n4 – ${NAMES.doctor[0]}\n5 – ${NAMES.hospital[0]}\n6 – ${NAMES.business[0]}\n7 – ${NAMES.search[0]}\n8 – 🤝 ఫింగర్‌టిప్ సేవ (పని, సేవలు, అద్దె, రవాణా)\n🛺 ఆటో కావాలంటే AUTO అని పంపండి లేదా ఎక్కడికి వెళ్ళాలో వాయిస్ మెసేజ్ పంపండి.\nEnglish కోసం ENGLISH. ఆపడానికి STOP.`
+        : `Welcome to Rx Fingertip 🙏\nWho are you? Reply one number:\n1 – ${NAMES.patient[1]}\n2 – ${NAMES.chemist[1]}\n3 – ${NAMES.distributor[1]}\n4 – ${NAMES.doctor[1]}\n5 – ${NAMES.hospital[1]}\n6 – ${NAMES.business[1]}\n7 – ${NAMES.search[1]}\n8 – 🤝 Fingertip Seva (work, services, rent, transport)\n🛺 Need an auto? Send AUTO, or a voice note saying where to go.\nSend TELUGU for Telugu. Send STOP to opt out.`;
     case "demo": case "demo_1": case "demo_2": case "demo_3": case "demo_4": return DEMO[lang][intent];
     case "hdemo": case "hdemo_1": case "hdemo_2": case "hdemo_3": case "hdemo_4": case "hdemo_5": return HDEMO[lang][intent];
     case "hotel": return (te ? "Fingertip Easy Hotel యాప్ తెరవండి: " : "Open Fingertip Easy Hotel: ") + HOTEL_APP_URL;
@@ -211,7 +217,8 @@ export type BotStore = {
 export type Sender = (body: unknown, phoneNumberId: string | null) => Promise<{ id: string | null; status: string; error: string | null }>;
 
 /** v13: one outgoing message. `to` defaults to the sender; an image goes by Meta media id or a public https link. */
-export type Out = { to?: string; text?: string; image?: { id?: string; link?: string; caption?: string } };
+/** v15: askLocation = the text goes with WhatsApp's "Send location" button. */
+export type Out = { to?: string; text?: string; image?: { id?: string; link?: string; caption?: string }; askLocation?: boolean };
 /** v6: account actions for linked numbers (ops.ts). Returns the reply, or undefined to fall back to the menu.
  *  v13: or several messages (Out[]), sent in order. */
 export type OpsHook = (m: Inbound, lang: Lang) => Promise<string | Out[] | null | undefined>;
@@ -228,6 +235,9 @@ export function outBody(o: Out, from: string): Record<string, unknown> | null {
     return { ...target, type: "image", image: { ...img, ...(o.image.caption ? { caption: o.image.caption.slice(0, 1000) } : {}) } };
   }
   if (!o.text) return null;
+  if (o.askLocation) {
+    return { ...target, type: "interactive", interactive: { type: "location_request_message", body: { text: o.text.slice(0, 1024) }, action: { name: "send_location" } } };
+  }
   return { ...target, type: "text", text: { body: o.text.slice(0, 4096), preview_url: false } };
 }
 
