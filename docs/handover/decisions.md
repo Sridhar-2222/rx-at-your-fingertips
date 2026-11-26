@@ -208,3 +208,9 @@ Split (one owner per file, to avoid clashes):
 Interface (fixed): `read-bill` returns `{ok, bill:{kind:"sale"|"purchase"|"not_a_bill", bill_no, bill_date, supplier, items:[{name,qty,amount}], total, unsure, unclear}}`. `not_a_bill` means the photo is a product or medicine label, a shelf, a prescription or anything else; it is never counted.
 
 Rules: no product photos on bill pages; nothing about bills or totals goes to WhatsApp; Session B may not edit the function or the totals module, and Session A may not edit `android-shell/` or the bill pages.
+
+## 26 Nov 2026 — status at end of session (bill work)
+- DONE (Session A): read-bill v2 live (sales, purchase, not_a_bill; JWT required). bill-totals.ts keeps sales and purchases apart and counts non-bills. Tests: Deno parser 7, bun 1195 passing, tsc clean.
+- DONE (dummy set, scratchpad/dummy-bills): D1–D5 sales (D5 deliberately does not add up), P1 purchase, X1 product label (must be rejected). expected.json has each expected kind and total; the totals run gives sales Rs 411.50, purchase Rs 330, one non-bill, one items_mismatch flag.
+- WAITING FOR OWNER, tomorrow: live photo test (needs a signed-in login and the real photos); accuracy on 10–20 real handwritten bills; staff notice about Gemini; merge of the driver-app PIN card; choice of the Android publish date.
+- WAITING FOR SESSION B: gallery, voice and upload panel on `claude/bill-phone`.
