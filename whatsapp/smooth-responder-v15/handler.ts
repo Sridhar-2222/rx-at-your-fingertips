@@ -1,5 +1,5 @@
 // smooth-responder v15 — v14 plus autos in chat (autos.ts): AUTO / voice note / location pin book an auto from the auto app's
-// drivers; the database timer (auto_wa_kick_svc) wakes POST /auto-news (x-auto-notify = AUTO_NOTIFY_SECRET) for ride news.
+// drivers; the database timer (auto_wa_kick_svc) POSTs with x-auto-notify = its Vault key (checked by auto_wa_key_ok) for ride news.
 // smooth-responder v14 — v13 plus catalogue details in shop messages (shops.ts; bs_wa_shop / bs_wa_products return more columns).
 // smooth-responder v13 — v12 plus BharoSearch shops in chat (shops.ts): SHOP / MYSHOP / shop words / owner photos.
 // Product photos are copied to Meta's media storage (30 days); a free Google check refuses medicine photos.
@@ -33,6 +33,8 @@ export type Deps = {
   /** v15: autos in chat, and the ride news the timer asks us to send. */
   autos?: AutoOps;
   autoNews?(): Promise<{ news: AutoNews; phoneNumberId: string | null }[]>;
+  /** v15: is this the timer's key? (Vault fingertip_bot_secret, compared inside the database.) */
+  newsKeyOk?(key: string): Promise<boolean>;
   background(p: Promise<unknown>): void;
   log(event: string, data?: Record<string, unknown>): void;
 };
@@ -97,13 +99,6 @@ export async function processRow(id: number, deps: Deps, env: Env) {
   }
 }
 
-/** Constant-time compare (hash both, compare digests). */
-export async function sameText(a: string, b: string): Promise<boolean> {
-  const [x, y] = await Promise.all([sha256Hex(a), sha256Hex(b)]);
-  let d = 0; for (let i = 0; i < x.length; i++) d |= x.charCodeAt(i) ^ y.charCodeAt(i);
-  return d === 0 && a.length === b.length;
-}
-
 /** v15: send each ride's news once (the database marks it told when it hands it over). */
 export async function sendAutoNews(deps: Deps, env: Env) {
   if (!deps.autoNews) return;
@@ -130,11 +125,11 @@ export async function handle(req: Request, deps: Deps, env: Env): Promise<Respon
     return c ? new Response(c, { status: 200, headers: { "content-type": "text/plain" } }) : new Response("forbidden", { status: 403 });
   }
   if (req.method !== "POST") return new Response("method not allowed", { status: 405 });
-  // v15: ride news from the database timer (not from Meta). Needs AUTO_NOTIFY_SECRET (≥32 chars) on both sides.
+  // v15: ride news from the database timer (not from Meta). The key is checked against the database's Vault key.
   const newsKey = req.headers.get("x-auto-notify");
   if (newsKey !== null) {
-    const want = env("AUTO_NOTIFY_SECRET") ?? "";
-    if (want.length < 32 || !(await sameText(newsKey, want))) { deps.log("auto_news_rejected"); return new Response("forbidden", { status: 403 }); }
+    const ok = newsKey.length >= 32 && newsKey.length <= 200 && !!deps.newsKeyOk && await deps.newsKeyOk(newsKey).catch(() => false);
+    if (!ok) { deps.log("auto_news_rejected"); return new Response("forbidden", { status: 403 }); }
     deps.background(sendAutoNews(deps, env));
     return new Response("ok");
   }
@@ -429,6 +424,7 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
   };
   return {
     store, ops, seva, shops: shopsOps, autos, background, log,
+    async newsKeyOk(key) { return must(await db.rpc("auto_wa_key_ok", { p_key: key })).data === true; },
     async autoNews() {
       const rows = (must(await db.rpc("auto_wa_due_svc")).data ?? []) as AutoNews[];
       const out: { news: AutoNews; phoneNumberId: string | null }[] = [];

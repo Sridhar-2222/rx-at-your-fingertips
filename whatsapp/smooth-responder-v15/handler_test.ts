@@ -261,16 +261,17 @@ Deno.test("v13: a shop owner's photo becomes a product (not a Vault paper); a cu
   assertEquals(f.out.every((o) => o.status === "dry_run"), true);
 });
 
-Deno.test("v15: ride news route needs AUTO_NOTIFY_SECRET; sends each news once, dry-run unless allowed", async () => {
+Deno.test("v15: ride news route needs the database key; sends each news once, dry-run unless allowed", async () => {
   const f = fake();
   const key = "k".repeat(40);
   let handed = 0;
   f.deps.autoNews = async () => handed++ ? [] : [{ phoneNumberId: "1", news: { ride_id: "r1", phone: "918008365262", event: "CONFIRMED", ride_code: "4821",
     destination_name: "KAMAN", driver_name: "Sai", driver_name_te: null, auto_number: "TS02TEST01", driver_phone: "919885035970" } }];
-  const env = envOf({ WHATSAPP_APP_SECRET: SECRET, AUTO_NOTIFY_SECRET: key });
+  f.deps.newsKeyOk = async (k) => k === key;
+  const env = envOf({ WHATSAPP_APP_SECRET: SECRET });
   const req = (h: string | null) => new Request("https://x/functions/v1/smooth-responder", { method: "POST", headers: h === null ? {} : { "x-auto-notify": h }, body: "{}" });
   assertEquals((await handle(req("wrong"), f.deps, env)).status, 403);
-  assertEquals((await handle(req(key), f.deps, envOf({ WHATSAPP_APP_SECRET: SECRET, AUTO_NOTIFY_SECRET: "short" }))).status, 403);
+  assertEquals((await handle(req("short"), f.deps, env)).status, 403);
   assertEquals((await handle(req(null), f.deps, env)).status, 401);   // no news header → normal Meta path → bad signature
   assertEquals((await handle(req(key), f.deps, env)).status, 200);
   await f.settle();
