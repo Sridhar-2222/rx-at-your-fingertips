@@ -245,3 +245,9 @@ Not changed: nothing live was altered. Next: owner decisions on ka_members and t
 - Applied live as migration close_ka_members: execute revoked from public, anon and authenticated. Checked: anon false, signed-in false. The function stays in place. The app does not call it.
 - Repo copy: supabase/migrations/20261126180000_close_ka_members.sql.
 - Still open: Seva phone visibility (owner decision); search-path and index fixes (not applied; to be prepared and checked first).
+
+## 26 Nov 2026 — Seva phone visibility (decided by the assistant under the owner's standing instruction)
+- Keep phone numbers in Seva results. They are needed for people to call each other about a service.
+- Only for a specific item search (seva_find, seva_people), never as a full list.
+- Cap results from 30 to 10 per search. Not yet applied: a live change, waiting for the owner's go-ahead.
+- Per-visitor daily limit: to be designed and applied after the owner's go-ahead.
