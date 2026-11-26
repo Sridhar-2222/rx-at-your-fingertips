@@ -1,3 +1,5 @@
+// v16 (owner, 26 Nov 2026: "every service by voice", Gemini): a voice note is heard first (VoiceHook) and then handled
+//      exactly like the words it became; the person sees "🎤 I heard: …" so they can correct it.
 // v15: autos in chat (autos.ts): AUTO, voice notes and location pins book an auto; the menu says so.
 // v13: BharoSearch shops in chat (shops.ts): photo captions reach the hook, and a hook may answer with several
 //      messages (Out[]: product photos, and an alert to the shop owner's number).
@@ -222,6 +224,17 @@ export type Out = { to?: string; text?: string; image?: { id?: string; link?: st
 /** v6: account actions for linked numbers (ops.ts). Returns the reply, or undefined to fall back to the menu.
  *  v13: or several messages (Out[]), sent in order. */
 export type OpsHook = (m: Inbound, lang: Lang) => Promise<string | Out[] | null | undefined>;
+/** v16: a voice note → what was heard and what to treat it as ("say"). null = voice is not set up (old behaviour).
+ *  say "" = nothing understood. */
+export type VoiceHook = (m: Inbound) => Promise<{ heard: string; say: string } | null>;
+
+/** v16: "🎤 I heard: …" (the person can correct it), or the "could not hear" reply. */
+export function heardText(lang: Lang, heard: string): string {
+  const h = heard.replace(/\s+/g, " ").trim().slice(0, 300);
+  return h
+    ? (lang === "te" ? `🎤 మీరు చెప్పింది: "${h}"` : `🎤 I heard: "${h}"`)
+    : (lang === "te" ? "🎤 క్షమించండి, వినిపించలేదు. మళ్ళీ చెప్పండి లేదా టైప్ చేయండి. మెనూ కోసం 0." : "🎤 Sorry, I could not hear that. Please say it again or type it. Send 0 for the menu.");
+}
 
 /** v13: Meta message body for one Out (null when it has nothing valid to send). */
 export function outBody(o: Out, from: string): Record<string, unknown> | null {
@@ -241,11 +254,35 @@ export function outBody(o: Out, from: string): Record<string, unknown> | null {
   return { ...target, type: "text", text: { body: o.text.slice(0, 4096), preview_url: false } };
 }
 
-export async function processPayload(payload: unknown, store: BotStore, send: Sender, appUrl: string, ops?: OpsHook) {
+export async function processPayload(payload: unknown, store: BotStore, send: Sender, appUrl: string, ops?: OpsHook, voice?: VoiceHook) {
   const { messages, statuses } = parsePayload(payload);
   for (const s of statuses) await store.applyStatus(s);
-  for (const m of messages) {
-    if (!(await store.claimEvent(m.id, m.from, m.kind))) continue;
+  for (const m0 of messages) {
+    if (!(await store.claimEvent(m0.id, m0.from, m0.kind))) continue;
+    let m = m0;
+    // v16: hear a voice note first (only for contacts who have not opted out), then treat it as the words it became.
+    if (voice && m.kind === "audio" && m.media) {
+      const c0 = await store.getContact(m.from);
+      const v = !c0 || c0.opted_in ? await voice(m).catch(() => null) : null;
+      if (v) {
+        const lang0: Lang = c0?.lang ?? "te";
+        const echo = await send({ messaging_product: "whatsapp", to: m.from, type: "text", text: { body: heardText(lang0, v.say ? v.heard || v.say : ""), preview_url: false } }, m.phoneNumberId);
+        await store.recordOutbound({ to: m.from, kind: "reply", reply_to: `${m.id}#heard`, wa_message_id: echo.id, status: echo.status, error: echo.error });
+        if (!v.say) { await store.upsertContact(m.from, c0 ? {} : { opted_in: true, lang: lang0 }); await store.finishEvent(m.id, "voice_unheard", null); continue; }
+        if (v.say === "LATER") {
+          // Advance booking is not built yet: say so plainly instead of booking an auto for right now.
+          const later = lang0 === "te"
+            ? "🕒 ముందుగా (రేపు / తర్వాత) బుక్ చేయడం త్వరలో వస్తుంది. ఇప్పటికి, ఆటో కావాల్సిన సమయానికి AUTO పంపండి."
+            : "🕒 Booking for a later time is coming soon. For now, send AUTO when you need the auto.";
+          const r = await send({ messaging_product: "whatsapp", to: m.from, type: "text", text: { body: later, preview_url: false } }, m.phoneNumberId);
+          await store.recordOutbound({ to: m.from, kind: "reply", reply_to: m.id, wa_message_id: r.id, status: r.status, error: r.error });
+          await store.upsertContact(m.from, c0 ? {} : { opted_in: true, lang: lang0 });
+          await store.finishEvent(m.id, "voice_later", null); continue;
+        }
+        const { media: _heard, ...rest } = m;
+        m = { ...rest, kind: "text", text: v.say.slice(0, 4000) };
+      }
+    }
     const intent = intentOf(m.text);
     try {
       const c = await store.getContact(m.from);

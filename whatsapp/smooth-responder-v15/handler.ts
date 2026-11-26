@@ -1,3 +1,5 @@
+// smooth-responder v16 — v15 plus voice for every service (owner, 26 Nov 2026): a voice note is heard by Gemini
+// (GEMINI_API_KEY; audio + a short instruction, no phone numbers) and handled as the words it became (bot.ts VoiceHook).
 // smooth-responder v15 — v14 plus autos in chat (autos.ts): AUTO / voice note / location pin book an auto from the auto app's
 // drivers; the database timer (auto_wa_kick_svc) POSTs with x-auto-notify = its Vault key (checked by auto_wa_key_ok) for ride news.
 // smooth-responder v14 — v13 plus catalogue details in shop messages (shops.ts; bs_wa_shop / bs_wa_products return more columns).
@@ -8,7 +10,7 @@
 // smooth-responder v7 — v6 plus forward-to-save (links and notes → Rx Vault → Saved via wa_save_items).
 // v6 — v5 plus account actions for LINKED numbers (ops.ts) through the service-role wa_* functions.
 // Still fail-closed, idempotent, queued, and live replies OFF by default (WA_LIVE_SEND + WA_TEST_RECIPIENTS).
-import { nextStatus, parsePayload, processPayload, verifyChallenge, verifySignature, type BotStore, type Lang, type Sender } from "./bot.ts";
+import { nextStatus, parsePayload, processPayload, verifyChallenge, verifySignature, type BotStore, type Lang, type Sender, type VoiceHook } from "./bot.ts";
 import { handleOps, VAULT_MIME, type Ops, type Pending } from "./ops.ts";
 import { handleSeva, phoneOf, type SevaKind, type SevaOps, type SevaState } from "./seva.ts";
 import { handleShops, type Kept, type ShopOps, type ShopState } from "./shops.ts";
@@ -37,6 +39,8 @@ export type Deps = {
   newsKeyOk?(key: string): Promise<boolean>;
   /** v15 (26 Nov): the owner's reply list on /auto-live (wa_reply_ok: wa_reply_allow, or "answer everyone"). */
   replyOk?(n: string): Promise<boolean>;
+  /** v16: voice notes → words (Gemini). Optional: without it voice notes go to autos as before. */
+  voice?: VoiceHook;
   background(p: Promise<unknown>): void;
   log(event: string, data?: Record<string, unknown>): void;
 };
@@ -44,6 +48,23 @@ export type Deps = {
 export const MAX_BODY = 1_000_000;
 export const MAX_ATTEMPTS = 8;
 export const DEFAULT_APP_URL = "https://project--f3e49536-7326-4203-921e-1eb222f08bb1.lovable.app";
+
+/** v16: how Gemini turns a voice note into the bot's own words (say). The bot then handles it like typed text. */
+export const VOICE_PROMPT = [
+  "You are the ears of a WhatsApp helper bot in Karimnagar, Telangana, India. The audio is a voice note in Telugu, English or a mix.",
+  'Reply with JSON only: {"heard": "<the exact words, in the script they were spoken>", "say": "<what the bot should treat it as>"}.',
+  "Rules for say:",
+  "- Only a number (ఒకటి, రెండు, మూడు, three, 5 ...): the digits only, e.g. \"2\".",
+  "- Wants an auto / ride now: \"ఆటో\" plus the destination if named, using exactly one of: కోతిరాంపూర్, అలుగునూరు, బస్ స్టాండ్, సివిల్ హాస్పిటల్, కమాన్, హుస్నాబాద్. Example: \"బస్ స్టాండ్ ఆటో\".",
+  "- Only names one of those places (e.g. telling where they are now): just that place name, e.g. \"కమాన్\".",
+  "- Wants an auto for a later time (tomorrow, evening, at 7 ...): \"LATER\".",
+  "- Cancel / stop this ride or step: \"రద్దు\".",
+  "- Hello / menu / help: \"0\". English: \"ENGLISH\". Telugu: \"TELUGU\". Stop all messages: \"STOP\".",
+  "- Workers, services, house rent, transport, join Seva: \"SEVA\". Make my shop: \"SHOP\". My shop: \"MYSHOP\". Demo shop: \"DEMO\". Hospital demo: \"HDEMO\". Hotel: \"HOTEL\".",
+  "- Medicines, tablets, prescriptions, medical bills or payments: \"order medicine\".",
+  "- Anything else (a name, an area, a product with price, a reply): the heard words as they are.",
+  "- If nothing clear was said: heard \"\" and say \"\".",
+].join("\n");
 
 export async function sha256Hex(s: string): Promise<string> {
   const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
@@ -94,7 +115,7 @@ export async function processRow(id: number, deps: Deps, env: Env) {
       if (s !== undefined) return s;
       return ops ? handleOps(m, lang, appUrl, ops) : undefined;
     } : undefined;
-    const r = await processPayload(row.payload, deps.store, makeSender(env, deps.log, deps.replyOk), appUrl, hook);
+    const r = await processPayload(row.payload, deps.store, makeSender(env, deps.log, deps.replyOk), appUrl, hook, deps.voice);
     await deps.finish(id);
     deps.log("processed", { id, ...r });
   } catch (e) {
@@ -435,8 +456,41 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
       } catch { log("auto_voice_error"); return ""; }
     },
   };
+  // v16: voice for every service. Gemini hears the note and says what the bot should treat it as (the bot's own words).
+  // Only the audio and this instruction are sent: no phone number, no name. Notes over ~1 MB (about a minute) are not sent.
+  const voice: VoiceHook = async (m) => {
+    const key = (env?.("GEMINI_API_KEY") ?? env?.("GEMMA_API_KEY") ?? "").trim();
+    const token = env?.("WHATSAPP_ACCESS_TOKEN");
+    if (!key || !token || !m.media) return null;
+    const info = await metaGet(m.media.id, token);
+    if ((info.file_size ?? 0) > 1_000_000) return { heard: "", say: "" };
+    const file = await fetch(info.url!, { headers: { Authorization: `Bearer ${token}` } });
+    if (!file.ok) return null;
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    if (bytes.length > 1_000_000) return { heard: "", say: "" };
+    let bin = ""; for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    const mime = String(info.mime_type ?? m.media.mime ?? "audio/ogg").split(";")[0]!.trim() || "audio/ogg";
+    for (const model of [env?.("VOICE_AI_MODEL"), "gemini-3-flash-preview", "gemini-3.8-flash", "gemini-3.5-flash"].filter((x, i, a): x is string => !!x && a.indexOf(x) === i)) {
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+          method: "POST", headers: { "content-type": "application/json", "x-goog-api-key": key }, signal: AbortSignal.timeout(25_000),
+          body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: VOICE_PROMPT }, { inline_data: { mime_type: mime, data: btoa(bin) } }] }],
+            generationConfig: { maxOutputTokens: 400, temperature: 0, responseMimeType: "application/json" } }),
+        });
+        if (!res.ok) { log("voice_status", { model, status: res.status }); continue; }
+        // deno-lint-ignore no-explicit-any
+        const j = await res.json() as any;
+        const txt = String((j?.candidates?.[0]?.content?.parts ?? []).filter((x: { thought?: boolean }) => !x.thought).map((x: { text?: string }) => x.text ?? "").join("")).trim();
+        const o = JSON.parse(txt.replace(/^```(?:json)?|```$/g, "").trim()) as { heard?: unknown; say?: unknown };
+        const heard = String(o.heard ?? "").trim().slice(0, 500), say = String(o.say ?? "").trim().slice(0, 500);
+        log("voice_heard", { model, heard_chars: heard.length, understood: !!say });
+        return { heard, say };
+      } catch { log("voice_error", { model }); }
+    }
+    return null;
+  };
   return {
-    store, ops, seva, shops: shopsOps, autos, background, log,
+    store, ops, seva, shops: shopsOps, autos, voice, background, log,
     async replyOk(n) { return must(await db.rpc("wa_reply_ok", { p_number: n })).data === true; },
     async newsKeyOk(key) { return must(await db.rpc("auto_wa_key_ok", { p_key: key })).data === true; },
     async autoNews() {

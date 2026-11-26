@@ -111,6 +111,28 @@ Deno.test("owner's reply list (wa_reply_ok) lets a number get live replies; a fa
   } finally { globalThis.fetch = orig; }
 });
 
+Deno.test("v16 voice: a voice note is heard, echoed, then handled like typed words; unheard and LATER get one plain reply", async () => {
+  const audio = (id: string) => JSON.stringify({ entry: [{ changes: [{ value: { metadata: { phone_number_id: "1" }, messages: [{ id, from: "919000000001", type: "audio", audio: { id: "AUD1", mime_type: "audio/ogg; codecs=opus" }, timestamp: "1792234791" }] } }] }] });
+  const f = fake(); const seen: string[] = [];
+  f.deps.voice = (m) => { seen.push(m.kind); return Promise.resolve(m.id === "v1" ? { heard: "నమస్తే", say: "0" } : m.id === "v2" ? { heard: "", say: "" } : { heard: "రేపు ఉదయం ఆటో", say: "LATER" }); };
+  await post(f, audio("v1"));
+  assertEquals(f.out.map((o) => o.reply_to), ["v1#heard", "v1"]);           // echo, then the menu for "0"
+  await post(f, audio("v2"));
+  assertEquals(f.out.filter((o) => o.reply_to.startsWith("v2")).length, 1); // only "could not hear"
+  await post(f, audio("v3"));
+  assertEquals(f.out.filter((o) => o.reply_to.startsWith("v3")).map((o) => o.reply_to), ["v3#heard", "v3"]); // echo + "later is coming soon"
+  assertEquals(seen, ["audio", "audio", "audio"]);
+  assertEquals(f.out.every((o) => o.status === "dry_run"), true);
+});
+
+Deno.test("v16 voice: opted-out numbers are not sent to the voice service", async () => {
+  const f = fake(); let calls = 0;
+  f.deps.voice = () => { calls++; return Promise.resolve({ heard: "x", say: "0" }); };
+  await post(f, body("s1", "STOP"));
+  await post(f, JSON.stringify({ entry: [{ changes: [{ value: { metadata: { phone_number_id: "1" }, messages: [{ id: "a1", from: "919000000001", type: "audio", audio: { id: "AUD2", mime_type: "audio/ogg" }, timestamp: "1792234791" }] } }] }] }));
+  assertEquals(calls, 0);
+});
+
 Deno.test("processing failure keeps row pending for retry; logs contain no phone or text", async () => {
   const f = fake(); f.deps.archive = () => Promise.reject(new Error("db down"));
   assertEquals(await post(f, body("m1", "hi")), 200);
