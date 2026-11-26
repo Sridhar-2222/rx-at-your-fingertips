@@ -5,6 +5,7 @@ import { HelpLink } from "@/components/help-link";
 import { VaultShop } from "@/components/vault-shop";
 import { useLang } from "@/lib/i18n";
 import { InvoiceForm } from "@/components/vault-invoice-form";
+import { BillScan } from "@/components/bill-scan";
 
 export const Route = createFileRoute("/_authenticated/gst-purchase")({
   head: () => ({
@@ -31,7 +32,12 @@ function GstPurchasePage() {
         </div>
         <h1 className="text-3xl font-bold text-primary">{t(title)}</h1>
         <VaultShop>
-          {(shop, book) => <InvoiceForm key={book.bookId} shop={shop} book={book} kind="purchase" />}
+          {(shop, book) => (
+            <>
+              <BillScan shop={shop} book={book} />
+              <InvoiceForm key={book.bookId} shop={shop} book={book} kind="purchase" />
+            </>
+          )}
         </VaultShop>
       </div>
     </SiteShell>
