@@ -251,3 +251,9 @@ Not changed: nothing live was altered. Next: owner decisions on ka_members and t
 - Only for a specific item search (seva_find, seva_people), never as a full list.
 - Cap results from 30 to 10 per search. Not yet applied: a live change, waiting for the owner's go-ahead.
 - Per-visitor daily limit: to be designed and applied after the owner's go-ahead.
+
+## 26 Nov 2026 — scam guard: migration applied, PR #364 merged; bot v18 NOT yet deployed
+- Owner approved "apply and merge". Migration `wa_guard` applied live (checked: table closed to clients, owner functions for signed-in users only, bot functions service-role only).
+- PR #364 merged to main. Repo code only; the live bot is still v17 (version 59) until v18 is deployed. The live bot does not call the new functions yet, so nothing changes for users until then.
+- Bot v18 deploy is blocked here: the nine files (~160 KB) contain invisible characters (8 lines in autos.ts) that cannot be sent reliably by hand, and no Supabase command-line tool or login is available in this session.
+- To finish: deploy the nine files from `whatsapp/smooth-responder-v18/` (verify_jwt false), then run the endpoint checks (wrong verify token 403, unsigned POST 401, wrong x-auto-notify 403) and a byte comparison. Rollback target: `whatsapp/smooth-responder-v15` (live v17).
