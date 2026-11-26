@@ -78,7 +78,9 @@ export function totalBills(
       const items = (b.items ?? []).map((i) => paise(i.amount));
       if (items.length && items.every((a) => a != null)) {
         const sum = items.reduce<number>((s, a) => s + (a as number), 0);
-        if (Math.abs(sum - (paise(b.total) as number)) > 100) reasons.push("items_differ");
+        const t = paise(b.total) as number;
+        // Allow ₹1 or 0.5% of the total for rounding of tax and round-off.
+        if (Math.abs(sum - t) > Math.max(100, Math.round(t * 0.005))) reasons.push("items_differ");
       }
     }
 
@@ -141,7 +143,7 @@ export function spokenSummary(r: BillTotals, lang: "te" | "en"): string {
 export function fromBillRead(b: {
   number: string;
   date: string;
-  items: { qty: number; ratePaise: number }[];
+  items: { qty: number; ratePaise: number; gstRate?: number | null }[];
   totalPaise: number;
   unclear: string[];
 }): ReadBill {
@@ -151,7 +153,8 @@ export function fromBillRead(b: {
     items: b.items.map((i) => ({
       name: "",
       qty: i.qty,
-      amount: Math.round(i.qty * i.ratePaise) / 100,
+      // Rate is before tax; the bill total includes GST, so the line is priced with its GST too.
+      amount: Math.round((i.qty * i.ratePaise * (1 + (i.gstRate ?? 0) / 100))) / 100,
     })),
     total: b.totalPaise > 0 ? b.totalPaise / 100 : null,
     unsure: b.unclear.length > 0,

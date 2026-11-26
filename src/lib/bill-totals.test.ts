@@ -68,3 +68,12 @@ test("a read purchase bill becomes a total with its unclear fields flagged", () 
   expect(r.byDay).toEqual({ "2026-11-20": 280 });
   expect(r.needsCheck[0]!.reasons).toEqual(["unsure", "items_differ"]);
 });
+
+test("taxed lines add up to the grand total, so a normal GST bill is not flagged", () => {
+  const r = totalBills(
+    [fromBillRead({ number: "G-1", date: "2026-11-20", items: [{ qty: 10, ratePaise: 8500, gstRate: 12 }, { qty: 5, ratePaise: 12000, gstRate: 5 }], totalPaise: 95200 + 63000, unclear: [] })],
+    { now: NOW },
+  );
+  expect(r.needsCheck).toEqual([]);
+  expect(r.total).toBe(1582);
+});
