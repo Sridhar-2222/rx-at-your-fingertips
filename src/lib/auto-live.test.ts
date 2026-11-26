@@ -24,3 +24,15 @@ test("the screen never asks for codes or PINs", async () => {
   const screen = await Bun.file(new URL("../routes/_authenticated/auto-live.tsx", import.meta.url)).text();
   expect(screen).not.toMatch(/pair_code|ride_code|key_hash/);
 });
+test("people: invites, numbers and plain errors", async () => {
+  const { driverInvite, customerInvite, waNumber, waSend, addError, APK_URL, BOOK_URL } = await import("./auto-live");
+  expect(waNumber("98850 35970")).toBe("919885035970");
+  expect(waNumber("+91 98850-35970")).toBe("919885035970");
+  const d = driverInvite("Sai", "919885035970", "556631");
+  expect(d).toContain("9885035970"); expect(d).toContain("556631"); expect(d).toContain(APK_URL);
+  expect(customerInvite("Lavanya")).toContain(BOOK_URL);
+  expect(waSend("9885035970", "a b")).toBe("https://wa.me/919885035970?text=a%20b");
+  expect(addError("ERROR: already_added").en).toContain("Already added");
+  // Rule 00: the messages never mention medicines.
+  expect(d + customerInvite("x")).not.toMatch(/medicine|మందు|order|bill/i);
+});
