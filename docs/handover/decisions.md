@@ -228,3 +228,15 @@ Keep:
 Leave out: reading the person's other chats, calls or SMS; any claim that we stop scammers in general.
 
 Whole Android app: not built in one step. Session B keeps the Android shell and adds only the native features listed above. Session A keeps bot and server work. No whole-app Android build is started until the bill features are merged.
+
+## 26 Nov 2026 — read-only security and performance check of the live project (no changes made)
+
+Advisors (security): 236 signed-in and 41 public SECURITY DEFINER functions; 52 tables with RLS on but no policy (by design for closed tables); 2 functions with a mutable search_path (ka_device, auto_wa_event); leaked-password protection off.
+Advisors (performance): 59 foreign keys without an index; 56 RLS policies that re-evaluate auth per row (auth_rls_initplan); 67 unused indexes; 1 duplicate index; 1 table with overlapping permissive policies.
+
+Public functions reviewed:
+- Key-checked (phone key or token, with refusals): auto_*, ka_* (except ka_members), seva_join/update/profile/listing_set/add_item. By design.
+- Public by design, no key: seva_catalog (the category list), seva_find and seva_people (return member phones and distance to anyone). Owner to decide whether phone numbers stay visible to anonymous searchers and whether to add a per-visitor limit.
+- Needs action: ka_members (lists up to 2,000 transport members' names, codes and joined dates to anyone). The app does not call it. Proposed fix: revoke execute from anon and authenticated. Needs owner OK.
+
+Not changed: nothing live was altered. Next: owner decisions on ka_members and the Seva phone exposure; then fix the search_path items and index advisories in a migration after review.
