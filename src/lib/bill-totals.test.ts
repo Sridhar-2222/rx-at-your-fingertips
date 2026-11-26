@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { spokenSummary, totalBills, type ReadBill } from "./bill-totals";
+import { fromBillRead, spokenSummary, totalBills, type ReadBill } from "./bill-totals";
 
 const NOW = Date.parse("2026-11-26T12:00:00+05:30");
 const bill = (b: Partial<ReadBill>): ReadBill => ({
@@ -57,4 +57,14 @@ test("spoken summary in Telugu and English", () => {
   expect(spokenSummary(r, "en")).toBe("2 bills, total 1250 rupees. Please check 1 bill. 1 day has no bills.");
   expect(spokenSummary(r, "te")).toBe("2 బిల్లులు, మొత్తం 1250 రూపాయలు. 1 బిల్లులు ఒకసారి చూడండి. 1 రోజులు బిల్లులు లేవు.");
   expect(spokenSummary(totalBills([]), "te")).toBe("బిల్లులు ఏవీ లేవు.");
+});
+
+test("a read purchase bill becomes a total with its unclear fields flagged", () => {
+  const r = totalBills(
+    [fromBillRead({ number: "INV-9", date: "2026-11-20", items: [{ qty: 2, ratePaise: 12050 }], totalPaise: 28000, unclear: ["gst"] })],
+    { now: NOW },
+  );
+  expect(r.total).toBe(280);
+  expect(r.byDay).toEqual({ "2026-11-20": 280 });
+  expect(r.needsCheck[0]!.reasons).toEqual(["unsure", "items_differ"]);
 });

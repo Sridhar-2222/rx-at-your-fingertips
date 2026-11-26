@@ -133,3 +133,27 @@ export function spokenSummary(r: BillTotals, lang: "te" | "en"): string {
   if (gaps) parts.push(`${gaps} ${gaps === 1 ? "day has" : "days have"} no bills.`);
   return parts.join(" ");
 }
+
+/**
+ * Turns a purchase bill read by /api/vault-bill-read (BillRead, paise) into the ReadBill shape used above.
+ * Items are priced as qty × rate (before tax); the bill total is the grand total. Unclear fields make the bill unsure.
+ */
+export function fromBillRead(b: {
+  number: string;
+  date: string;
+  items: { qty: number; ratePaise: number }[];
+  totalPaise: number;
+  unclear: string[];
+}): ReadBill {
+  return {
+    bill_no: b.number.trim() || null,
+    bill_date: b.date || null,
+    items: b.items.map((i) => ({
+      name: "",
+      qty: i.qty,
+      amount: Math.round(i.qty * i.ratePaise) / 100,
+    })),
+    total: b.totalPaise > 0 ? b.totalPaise / 100 : null,
+    unsure: b.unclear.length > 0,
+  };
+}
