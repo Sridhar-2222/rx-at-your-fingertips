@@ -6,10 +6,22 @@ where they stopped before ending. The owner (Sridhar) decides priorities and app
 ## Baton (only one helper changes code at a time)
 | Holder | Since | Task | Branch |
 | --- | --- | --- | --- |
-| Claude | 25 Nov 2026 | PLAN-NEXT build 1: BharoSearch shops on WhatsApp (bot v13 + migration, waiting owner OK) | claude/whatsapp-shops |
+| — (free) | 26 Nov 2026 | Claude RELEASED (all work merged: #343, #344). ChatGPT/Codex may take it for its lane below. | — |
 
 To take the baton: check the holder above has written "released" in the log below (or 24 h have passed with no log
 entry), then put your name here in the same commit as your first change.
+
+## Lanes (owner, 26 Nov 2026 — who does what, so helpers never edit the same files)
+| Lane | Helper | Work | Rule |
+| --- | --- | --- | --- |
+| CI + acceptance | ChatGPT/Codex | `.github/workflows/`, permanent acceptance tests (incl. WhatsApp signature/verify-token tests), five-role journey tests | Draft PRs only; owner approves merge |
+| Care | ChatGPT/Codex | Patient, doctor, hospital screens; **step 5B** (hospital/pharmacy hands papers into the Patient Vault) | Draft PRs only; any migration is written but NOT applied (Claude applies on owner OK) |
+| Trade | Claude | Chemist ↔ distributor shortage/order loop, order-confirmed notification, business/catalogue apps | Merge on owner OK |
+| Platform | Claude | Sign-in emails (Brevo/SMTP), WhatsApp bot (whatsapp/), auto app, **every live database change and every deploy** (Claude has the Supabase connector) | Only on owner's written OK |
+
+- Take the baton (table above) before changing code, in the same commit as the first change; write "released" in the log when done.
+- Shared files (`site-shell.tsx`, `i18n.tsx`, `content.ts`, `auth*`, `routes/index.tsx`, `routeTree.gen.ts`, `supabase/migrations/`, workflows): announce "shared: <file>" in the log first.
+- GitHub Checks: as of 26 Nov every run on main fails in ~3 s (runners not started — private-repo billing). Until the owner fixes billing, each helper runs locally before a PR: `bun test src/lib`, `npx tsc --noEmit`, `npx vite build`, and Deno tests for whatsapp/ changes, and pastes the results in the PR.
 
 ## Rules for every helper
 00. HARD RULE (owner, 21 Nov 2026): WhatsApp must never carry medicine orders, order updates, bills, receipts,
@@ -31,7 +43,7 @@ entry), then put your name here in the same commit as your first change.
 ## Next tasks (top = most urgent)
 | # | Task | Who can do it | State |
 | --- | --- | --- | --- |
-| 1 | Hostinger VPS hosts Paperclip (https://srv1982295.hstgr.cloud, page title "Paperclip", seen 13 Nov): RENEW before 15 Nov; inside check still useful | Owner | Renew — do not let expire |
+| 1 | Hostinger VPS hosts Paperclip (https://srv1982295.hstgr.cloud) | Owner | Done — renewed 26 Nov |
 | 1b | Paperclip RXF-1 blocked: assignee (ChatGPT agent) not invokable; recovery action 00ccf35d-… Diagnose in Paperclip UI (agent status, budget, Test environment, last run error); add a claude_local agent on the VPS (Claude Code CLI logged in with the owner's subscription), then reassign RXF-1 via the board recovery action | Owner + Claude via Claude in Chrome (laptop) | Open |
 | 2 | Sign-in emails: Brevo domain rxfinger.com + GoDaddy DNS + Supabase SMTP + `{{ .Token }}` in templates | Manus, owner pastes SMTP key | Open |
 | 3 | Simple screens: chemist/distributor switch; Link distributor / My code; "Type it" for unclear lines; partial qty | Claude | Done 13 Nov (needs Publish + phone test) |
@@ -102,6 +114,7 @@ Helpers merge to `main` on green Checks. Only the owner publishes (Lovable Publi
 - Sai Stock is a separate live app on a different Supabase (zpbpacxsmztxtgnvigto) — do not touch.
 
 ## Log (newest first)
+- 26 Nov 2026 · Claude · RELEASED the baton (all merged: #343 catalogue details, #344 bot v14 = live version 49). Owner asked to record lanes: ChatGPT/Codex = CI + acceptance tests + Care (patient/doctor/hospital, step 5B), draft PRs only; Claude = Trade (chemist/distributor) + Platform (sign-in emails, bot, auto app, all live DB changes and deploys). Found: every Checks run on main fails in ~3 s (private-repo billing), so local checks are pasted into PRs until fixed. Hostinger renewed by owner (task 1 done).
 - 25 Nov 2026 · Claude · Owner "Yes make bot update" + "And make redeploy": migration 20261125184212_bs_wa_details LIVE (rolled-back test: both names, about, unit and details returned; anon blocked). Bot v14 DEPLOYED as smooth-responder version 49 (live files = repo v14 byte-for-byte; 403/401/401). WhatsApp product photos now show Telugu + English names, unit price and details; shop card shows both names + about; shop link carries the credit. Rollback = v13 (version 48).
 - 25 Nov 2026 · Claude · Owner "apply and merge": catalogue migration applied LIVE as 20261125183612_bs_catalogue_details (verified: 4 product + 2 shop columns, 1 shop / 0 products unchanged); file renamed, pending list emptied, live-dry-run rebuilt; branch merged to main. Owner to Publish in Lovable.
 - 25 Nov 2026 · Claude · Owner: "attribute catalogs, names on the screens" → chose product details + shop name on screens + Telugu/English names + Fingertip credit + "make app forwardable and editable". Branch claude/jolly-bohr-oy68fe: lib/bs-shop.ts (FIELD_LABEL size/brand/unit per template, names(), detailLines(), priceText(), shareText(), forward(), CREDIT; tests) and /shop/$word: ShopHeader (both names, about, area, Call, Forward shop) on every tab, cards and product page show both names, details, unit price and the shop name, "Forward this product" (/shop/WORD?p=<id> opens it), owner "Edit shop details" (name, Telugu name, area, phone, about), product form Telugu name + template fields, credit link. Data lines use div because the 22 Nov CSS hides grey <p> lines (it was hiding the colour line on cards too). Migration 20261125190000_bs_catalogue_details NOT applied (dry-run OK). Order: owner OK → apply migration → merge → publish. tsc 0, bun test src/lib all pass, vite build OK, browser check with stand-in data (screenshots).
