@@ -8,6 +8,7 @@ import { Camera, ClipboardList, Loader2 } from "lucide-react";
 import { LoadFailed } from "@/components/net-status";
 import { BackHome, NotMember } from "@/components/task-nav";
 import { SiteShell } from "@/components/site-shell";
+import { HandoverCheck, HandoverShow, useHandoverDone } from "@/components/handover-code";
 import { useMyShops } from "@/hooks/use-my-shops";
 import { useSession } from "@/hooks/use-session";
 import { useLang } from "@/lib/i18n";
@@ -19,6 +20,7 @@ import {
   answerItems, inviteText, missingFromNote, notUploaded, typedItems, orderBadge, orderItems, orderNote, simpleUi as u, type SimpleLine,
   alreadyStored, orderPhotoPath, pickDistributor,
 } from "@/lib/simple";
+import { tradeOrderReady } from "@/lib/handover";
 
 export const Route = createFileRoute("/_authenticated/simple")({ component: SimplePage });
 
@@ -289,6 +291,7 @@ function MyOrders({ shop }: { shop: string }) {
             </div>
             {!!missing.length && <p className="text-sm text-red-800"><b>{t(u.notUploaded)}:</b> {missing.join(", ")}</p>}
             {!!notSupplied.length && b !== "notSupplied" && <p className="text-sm text-red-800"><b>{t(u.unavailable)}:</b> {notSupplied.join(", ")}</p>}
+            {tradeOrderReady(o.status) && <HandoverShow kind="trade_order" refId={o.id} />}
           </div>
         );
       })}
@@ -346,6 +349,7 @@ function DistributorSimple({ shop }: { shop: string }) {
   });
   const open = (orders.data ?? []).filter((o) => o.status === "submitted");
   const done = (orders.data ?? []).filter((o) => o.status !== "submitted").slice(0, 10);
+  const delivered = useHandoverDone("trade_order", done.filter((o) => tradeOrderReady(o.status)).map((o) => o.id));
   return (
     <>
       {flash && (
@@ -361,9 +365,12 @@ function DistributorSimple({ shop }: { shop: string }) {
           {done.map((o) => {
             const b = orderBadge(o.status);
             return (
-              <div key={o.id} className="flex items-center justify-between gap-2 rounded-2xl border p-3">
-                <span>{o.from} · {o.items.length}</span>
-                <span className="rounded-full bg-muted px-3 py-1 text-sm font-bold">{t(u[b])}</span>
+              <div key={o.id} className="space-y-2 rounded-2xl border p-3">
+                <div className="flex items-center justify-between gap-2">
+                  <span>{o.from} · {o.items.length}</span>
+                  <span className="rounded-full bg-muted px-3 py-1 text-sm font-bold">{t(u[b])}</span>
+                </div>
+                {tradeOrderReady(o.status) && delivered.data && <HandoverCheck kind="trade_order" refId={o.id} done={delivered.data.has(o.id)} />}
               </div>
             );
           })}

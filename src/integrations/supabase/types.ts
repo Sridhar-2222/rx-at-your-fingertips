@@ -4456,6 +4456,10 @@ export type Database = {
       claude_read_limit_of: { Args: { p_business: string }; Returns: number }
       claude_read_month: { Args: never; Returns: string }
       close_care_inquiry: { Args: { p_id: string }; Returns: undefined }
+      confirm_handover: {
+        Args: { p_code: string; p_kind: string; p_ref: string }
+        Returns: Json
+      }
       confirm_chemist_capture: {
         Args: { p_details: Json; p_id: string; p_verified: boolean }
         Returns: string
@@ -4529,6 +4533,10 @@ export type Database = {
         Returns: boolean
       }
       is_business_admin: { Args: { p_business: string }; Returns: boolean }
+      handover_done: {
+        Args: { p_kind: string; p_refs: string[] }
+        Returns: { confirmed_at: string; ref_id: string }[]
+      }
       is_business_member: { Args: { p_business: string }; Returns: boolean }
       is_hospital_manager: { Args: { p_business: string }; Returns: boolean }
       is_platform_owner: { Args: never; Returns: boolean }
@@ -4836,6 +4844,10 @@ export type Database = {
         Returns: string
       }
       member_role: { Args: { p_business: string }; Returns: string }
+      my_handover_code: {
+        Args: { p_kind: string; p_ref: string }
+        Returns: Json
+      }
       my_business_plan: {
         Args: { p_business: string }
         Returns: {
