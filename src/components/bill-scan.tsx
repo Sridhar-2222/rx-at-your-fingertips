@@ -1,6 +1,6 @@
-// Photo bills: several purchase bills at once (owner decision: user-friendly end to end). Each photo is kept in the business's
-// private Vault folder, read by the free Google reader through /api/vault-bill-read, and added up with the same rules
-// as lib/bill-totals.ts. Nothing is posted here: the person still checks each bill in the form below and posts it there.
+// Photo bills: several purchase bills at once (owner decision: user-friendly end to end). Each photo is kept in the
+// business's private Vault folder, read by the free Google reader through /api/vault-bill-read, and added up with the
+// shared rules in lib/bill-totals.ts. Nothing is posted here: the person checks and posts each bill in the form below.
 import { useState } from "react";
 import { UploadChoices } from "@/components/upload-choices";
 import { useLang } from "@/lib/i18n";
@@ -9,7 +9,8 @@ import { postGemma } from "@/lib/gemma-content";
 import { billUseful, type BillRead } from "@/lib/vault/bill-read";
 import { saveBillPhoto, type VaultBook } from "@/lib/vault/vault-data";
 import type { MyShop } from "@/hooks/use-my-shops";
-import { fromBillRead, spokenSummary, totalBills, type BillTotals } from "@/lib/bill-totals";
+import { spokenSummary, totalBills, type Bill, type DayTotals, type Reason } from "@/lib/bill-totals";
+import { istDate } from "@/lib/bill-totals";
 
 const p = (en: string, te: string) => ({ en, te });
 const ui = {
@@ -26,14 +27,29 @@ const ui = {
   reasons: {
     unsure: p("reader not sure", "చదవడంలో అనుమానం"),
     no_total: p("no total", "మొత్తం లేదు"),
-    items_differ: p("items do not add to total", "వస్తువులు మొత్తానికి సరిపోవు"),
+    items_mismatch: p("items do not add to total", "వస్తువులు మొత్తానికి సరిపోవు"),
     no_date: p("no date", "తేదీ లేదు"),
-    date_from_photo: p("date taken from photo", "ఫోటో తేదీ వాడాం"),
-    future_date: p("date is in the future", "తేదీ భవిష్యత్తులో ఉంది"),
     duplicate: p("same bill number and day as another", "అదే బిల్లు నంబర్, తేదీ మరొకటిలో ఉంది"),
-  },
+  } satisfies Record<Reason, { en: string; te: string }>,
 };
 const money = (n: number) => `₹${n.toFixed(2).replace(/\.00$/, "")}`;
+const today = () => istDate(new Date().toISOString()) ?? "1970-01-01";
+
+/** A purchase bill read from the Vault route (rates before tax, paise) as a shared-rules Bill. Line amounts include GST. */
+function toBill(r: BillRead): Bill {
+  return {
+    kind: "purchase",
+    bill_no: r.number || null,
+    bill_date: r.date || null,
+    items: r.items.map((i) => ({
+      name: i.description,
+      qty: i.qty,
+      amount: Math.round(i.qty * i.ratePaise * (1 + (i.gstRate ?? 0) / 100)) / 100,
+    })),
+    total: r.totalPaise > 0 ? r.totalPaise / 100 : null,
+    unsure: r.unclear.length > 0,
+  };
+}
 
 type Row = { id: number; label: string; read?: BillRead; failed?: boolean };
 
@@ -41,7 +57,7 @@ export function BillScan({ shop: _shop, book }: { shop: MyShop; book: VaultBook 
   const { lang, t } = useLang();
   const [rows, setRows] = useState<Row[]>([]);
   const [busy, setBusy] = useState<{ n: number; m: number } | null>(null);
-  const [totals, setTotals] = useState<BillTotals | null>(null);
+  const [totals, setTotals] = useState<DayTotals | null>(null);
 
   async function readPhotos(files: File[]) {
     const list = files.slice(0, 20);
@@ -63,8 +79,11 @@ export function BillScan({ shop: _shop, book }: { shop: MyShop; book: VaultBook 
     setBusy(null);
     const all = [...rows, ...next];
     setRows(all);
-    const ok = all.filter((r) => r.read).map((r) => fromBillRead(r.read!));
-    setTotals(totalBills(ok));
+    const bills = all.filter((r) => r.read).map((r) => toBill(r.read!));
+    const dates = bills.map((b) => b.bill_date).filter((d): d is string => !!d).sort();
+    const from = dates[0] ?? today();
+    const to = dates[dates.length - 1] ?? today();
+    setTotals(totalBills(bills, from, to));
   }
 
   function readAloud() {
@@ -101,7 +120,7 @@ export function BillScan({ shop: _shop, book }: { shop: MyShop; book: VaultBook 
           {totals.needsCheck.length > 0 && (
             <p className="text-sm">
               <strong>{t(ui.check)}:</strong>{" "}
-              {totals.needsCheck.map((c) => `#${c.index + 1} (${c.reasons.map((x) => t(ui.reasons[x])).join(", ")})`).join("; ")}
+              {totals.needsCheck.map((c) => `#${c.index + 1} (${t(ui.reasons[c.reason])})`).join("; ")}
             </p>
           )}
           <button type="button" onClick={readAloud} className="min-h-12 rounded-lg border-2 border-primary px-4 font-semibold text-primary">
