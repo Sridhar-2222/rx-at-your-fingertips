@@ -123,3 +123,22 @@ describe("spokenSummary", () => {
     expect(te).toContain("2 బిల్లులు");
   });
 });
+
+describe("sales and purchases", () => {
+  test("totals are kept apart by kind, and photos that are not bills are skipped and counted", () => {
+    const r = totalBills([
+      bill({ bill_no: "S1", kind: "sale", total: 100 }),
+      bill({ bill_no: "P1", kind: "purchase", supplier: undefined, total: 900 } as Partial<Bill>),
+      bill({ bill_no: "X1", kind: "not_a_bill", total: 5000 }),
+    ], "2026-11-01", "2026-11-30");
+    expect(r.byKind).toEqual({ sale: 100, purchase: 900 });
+    expect(r.total).toBe(1000);
+    expect(r.count).toBe(2);
+    expect(r.notBills).toBe(1);
+  });
+  test("older readings with no kind still count as sales", () => {
+    const r = totalBills([bill({ bill_no: "1", total: 40 })], "2026-11-01", "2026-11-30");
+    expect(r.byKind.sale).toBe(40);
+  });
+});
+
