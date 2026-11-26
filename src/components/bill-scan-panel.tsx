@@ -30,12 +30,18 @@ async function readOne(f: File): Promise<{ bill: Bill | null; stop: Stop }> {
   const small = await compressImage(f, DOCUMENT);
   const mime = small.type.toLowerCase();
   if (!READABLE.includes(mime)) return { bill: null, stop: null };
-  const { data, error } = await supabase.functions.invoke("read-bill", { body: { image_base64: await base64(small), mime } });
-  if (error) {
-    const status = (error as { context?: { status?: number } }).context?.status;
-    return { bill: null, stop: status === 401 ? "signin" : status === 429 ? "busy" : status === 503 ? "not_ready" : null };
+  // The app's own route (Google Gemini via the existing free chain). No Supabase function or secret needed.
+  const { data: sess } = await supabase.auth.getSession();
+  const token = sess.session?.access_token ?? "";
+  const res = await fetch("/api/read-bill", {
+    method: "POST",
+    headers: { "content-type": "application/json", authorization: `Bearer ${token}` },
+    body: JSON.stringify({ image_base64: await base64(small), mime }),
+  });
+  if (!res.ok) {
+    return { bill: null, stop: res.status === 401 ? "signin" : res.status === 429 ? "busy" : res.status === 503 ? "not_ready" : null };
   }
-  return { bill: toBill(data, f.lastModified), stop: null };
+  return { bill: toBill(await res.json(), f.lastModified), stop: null };
 }
 
 export function BillScanPanel({ kind }: { kind: ScanKind }) {
