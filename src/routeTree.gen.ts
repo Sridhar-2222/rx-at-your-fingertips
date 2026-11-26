@@ -107,6 +107,7 @@ import { Route as ApiPushOrderUpdateRouteImport } from './routes/api/push-order-
 import { Route as ApiPushSendRouteImport } from './routes/api/push-send'
 import { Route as ApiPushTestRouteImport } from './routes/api/push-test'
 import { Route as ApiPushTradeOrderRouteImport } from './routes/api/push-trade-order'
+import { Route as ApiReadBillRouteImport } from './routes/api/read-bill'
 import { Route as ApiReaderStatusRouteImport } from './routes/api/reader-status'
 import { Route as ApiShortageReadRouteImport } from './routes/api/shortage-read'
 import { Route as ApiVaultAskRouteImport } from './routes/api/vault-ask'
@@ -658,6 +659,11 @@ const ApiPushTradeOrderRoute = ApiPushTradeOrderRouteImport.update({
   path: '/api/push-trade-order',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiReadBillRoute = ApiReadBillRouteImport.update({
+  id: '/api/read-bill',
+  path: '/api/read-bill',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiReaderStatusRoute = ApiReaderStatusRouteImport.update({
   id: '/api/reader-status',
   path: '/api/reader-status',
@@ -943,6 +949,7 @@ export interface FileRoutesByFullPath {
   '/api/push-send': typeof ApiPushSendRoute
   '/api/push-test': typeof ApiPushTestRoute
   '/api/push-trade-order': typeof ApiPushTradeOrderRoute
+  '/api/read-bill': typeof ApiReadBillRoute
   '/api/reader-status': typeof ApiReaderStatusRoute
   '/api/shortage-read': typeof ApiShortageReadRoute
   '/api/vault-ask': typeof ApiVaultAskRoute
@@ -1078,6 +1085,7 @@ export interface FileRoutesByTo {
   '/api/push-send': typeof ApiPushSendRoute
   '/api/push-test': typeof ApiPushTestRoute
   '/api/push-trade-order': typeof ApiPushTradeOrderRoute
+  '/api/read-bill': typeof ApiReadBillRoute
   '/api/reader-status': typeof ApiReaderStatusRoute
   '/api/shortage-read': typeof ApiShortageReadRoute
   '/api/vault-ask': typeof ApiVaultAskRoute
@@ -1215,6 +1223,7 @@ export interface FileRoutesById {
   '/api/push-send': typeof ApiPushSendRoute
   '/api/push-test': typeof ApiPushTestRoute
   '/api/push-trade-order': typeof ApiPushTradeOrderRoute
+  '/api/read-bill': typeof ApiReadBillRoute
   '/api/reader-status': typeof ApiReaderStatusRoute
   '/api/shortage-read': typeof ApiShortageReadRoute
   '/api/vault-ask': typeof ApiVaultAskRoute
@@ -1352,6 +1361,7 @@ export interface FileRouteTypes {
     | '/api/push-send'
     | '/api/push-test'
     | '/api/push-trade-order'
+    | '/api/read-bill'
     | '/api/reader-status'
     | '/api/shortage-read'
     | '/api/vault-ask'
@@ -1487,6 +1497,7 @@ export interface FileRouteTypes {
     | '/api/push-send'
     | '/api/push-test'
     | '/api/push-trade-order'
+    | '/api/read-bill'
     | '/api/reader-status'
     | '/api/shortage-read'
     | '/api/vault-ask'
@@ -1623,6 +1634,7 @@ export interface FileRouteTypes {
     | '/api/push-send'
     | '/api/push-test'
     | '/api/push-trade-order'
+    | '/api/read-bill'
     | '/api/reader-status'
     | '/api/shortage-read'
     | '/api/vault-ask'
@@ -1698,6 +1710,7 @@ export interface RootRouteChildren {
   ApiPushSendRoute: typeof ApiPushSendRoute
   ApiPushTestRoute: typeof ApiPushTestRoute
   ApiPushTradeOrderRoute: typeof ApiPushTradeOrderRoute
+  ApiReadBillRoute: typeof ApiReadBillRoute
   ApiReaderStatusRoute: typeof ApiReaderStatusRoute
   ApiShortageReadRoute: typeof ApiShortageReadRoute
   ApiVaultAskRoute: typeof ApiVaultAskRoute
@@ -2410,6 +2423,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPushTradeOrderRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/read-bill': {
+      id: '/api/read-bill'
+      path: '/api/read-bill'
+      fullPath: '/api/read-bill'
+      preLoaderRoute: typeof ApiReadBillRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/reader-status': {
       id: '/api/reader-status'
       path: '/api/reader-status'
@@ -2863,6 +2883,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPushSendRoute: ApiPushSendRoute,
   ApiPushTestRoute: ApiPushTestRoute,
   ApiPushTradeOrderRoute: ApiPushTradeOrderRoute,
+  ApiReadBillRoute: ApiReadBillRoute,
   ApiReaderStatusRoute: ApiReaderStatusRoute,
   ApiShortageReadRoute: ApiShortageReadRoute,
   ApiVaultAskRoute: ApiVaultAskRoute,
