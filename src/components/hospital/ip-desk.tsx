@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Loading, LoadFailed } from "@/components/net-status";
 import { useLang } from "@/lib/i18n";
 import { shareText } from "@/lib/share-text";
+import { appPointerText } from "@/lib/app-pointer";
 import { dischargePrompt, followUpText, ui as u } from "@/lib/hospital-desk";
 import {
   addSaid,
@@ -142,7 +143,7 @@ function Admitted({ h, v, p }: { h: Hospital; v: Visit; p: PatientRow | undefine
             disabled={!summary.trim()}
             onClick={() =>
               void shareText(
-                `${h.name}\n${summary.trim()}${v.follow_up ? `\n\n${followUpText(h.name, p?.name ?? null, v.follow_up, L)}` : ""}`,
+                `${appPointerText(L, L === "te" ? "డిశ్చార్జ్ సారాంశం" : "Discharge summary", h.name, window.location.origin, "/my-records")}${v.follow_up ? `\n\n${followUpText(h.name, p?.name ?? null, v.follow_up, L)}` : ""}`,
               )
             }
             className={outline}
