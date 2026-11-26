@@ -1,3 +1,5 @@
+// smooth-responder v17 — v16 plus book-for-later (later.ts, ride_schedules), quick ride messages both ways
+// (ride_messages: passenger replies → driver app; driver app → WhatsApp via the news timer) and REGISTER.
 // smooth-responder v16 — v15 plus voice for every service (owner, 26 Nov 2026): a voice note is heard by Gemini
 // (GEMINI_API_KEY; audio + a short instruction, no phone numbers) and handled as the words it became (bot.ts VoiceHook).
 // smooth-responder v15 — v14 plus autos in chat (autos.ts): AUTO / voice note / location pin book an auto from the auto app's
@@ -14,7 +16,8 @@ import { nextStatus, parsePayload, processPayload, verifyChallenge, verifySignat
 import { handleOps, VAULT_MIME, type Ops, type Pending } from "./ops.ts";
 import { handleSeva, phoneOf, type SevaKind, type SevaOps, type SevaState } from "./seva.ts";
 import { handleShops, type Kept, type ShopOps, type ShopState } from "./shops.ts";
-import { handleAutos, newsText, type AutoNews, type AutoOps, type Ride } from "./autos.ts";
+import { driverMsgText, handleAutos, newsText, type AutoNews, type AutoOps, type Ride } from "./autos.ts";
+import { handleLater, type Draft, type LaterOps } from "./later.ts";
 
 export type Env = (k: string) => string | undefined;
 export type QueueRow = { id: number; payload: unknown; attempts: number };
@@ -41,6 +44,10 @@ export type Deps = {
   replyOk?(n: string): Promise<boolean>;
   /** v16: voice notes → words (Gemini). Optional: without it voice notes go to autos as before. */
   voice?: VoiceHook;
+  /** v17: book for later (ride_schedules). */
+  later?: LaterOps;
+  /** v17: driver messages to deliver on WhatsApp (each returned once). */
+  autoMsgs?(): Promise<{ phone: string; body: string; driver_name: string | null; phoneNumberId: string | null }[]>;
   background(p: Promise<unknown>): void;
   log(event: string, data?: Record<string, unknown>): void;
 };
@@ -49,22 +56,30 @@ export const MAX_BODY = 1_000_000;
 export const MAX_ATTEMPTS = 8;
 export const DEFAULT_APP_URL = "https://project--f3e49536-7326-4203-921e-1eb222f08bb1.lovable.app";
 
-/** v16: how Gemini turns a voice note into the bot's own words (say). The bot then handles it like typed text. */
-export const VOICE_PROMPT = [
-  "You are the ears of a WhatsApp helper bot in Karimnagar, Telangana, India. The audio is a voice note in Telugu, English or a mix.",
-  'Reply with JSON only: {"heard": "<the exact words, in the script they were spoken>", "say": "<what the bot should treat it as>"}.',
-  "Rules for say:",
-  "- Only a number (ఒకటి, రెండు, మూడు, three, 5 ...): the digits only, e.g. \"2\".",
-  "- Wants an auto / ride now: \"ఆటో\" plus the destination if named, using exactly one of: కోతిరాంపూర్, అలుగునూరు, బస్ స్టాండ్, సివిల్ హాస్పిటల్, కమాన్, హుస్నాబాద్. Example: \"బస్ స్టాండ్ ఆటో\".",
-  "- Only names one of those places (e.g. telling where they are now): just that place name, e.g. \"కమాన్\".",
-  "- Wants an auto for a later time (tomorrow, evening, at 7 ...): \"LATER\".",
-  "- Cancel / stop this ride or step: \"రద్దు\".",
-  "- Hello / menu / help: \"0\". English: \"ENGLISH\". Telugu: \"TELUGU\". Stop all messages: \"STOP\".",
-  "- Workers, services, house rent, transport, join Seva: \"SEVA\". Make my shop: \"SHOP\". My shop: \"MYSHOP\". Demo shop: \"DEMO\". Hospital demo: \"HDEMO\". Hotel: \"HOTEL\".",
-  "- Medicines, tablets, prescriptions, medical bills or payments: \"order medicine\".",
-  "- Anything else (a name, an area, a product with price, a reply): the heard words as they are.",
-  "- If nothing clear was said: heard \"\" and say \"\".",
-].join("\n");
+/** v16/v17: how Gemini turns a voice note into the bot's own words (say), plus what it said about a later booking.
+ *  The bot then handles it like typed text. now = current time (for "tomorrow morning"). */
+export function voicePrompt(now: number): string {
+  const d = new Date(now + 330 * 60_000);
+  const day = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][d.getUTCDay()];
+  const stamp = `${d.toISOString().slice(0, 16).replace("T", " ")} (${day})`;
+  return [
+    "You are the ears of a WhatsApp helper bot in Karimnagar, Telangana, India. The audio is a voice note in Telugu, English or a mix.",
+    `Now in India: ${stamp}.`,
+    'Reply with JSON only: {"heard": "<the exact words, in the script they were spoken>", "say": "<what the bot should treat it as>", "when": "", "to": "", "from": "", "for": ""}.',
+    "Places (use exactly these names when one is meant): కోతిరాంపూర్, అలుగునూరు, బస్ స్టాండ్, సివిల్ హాస్పిటల్, కమాన్, హుస్నాబాద్.",
+    "Rules for say:",
+    "- Only a number (ఒకటి, రెండు, మూడు, three, 5 ...): the digits only, e.g. \"2\".",
+    "- Wants an auto / ride now: \"ఆటో\" plus the destination if named, e.g. \"బస్ స్టాండ్ ఆటో\".",
+    "- Only names one of the places (e.g. telling where they are now): just that place name, e.g. \"కమాన్\".",
+    "- Wants an auto for a later time (tomorrow, evening, at 7 ...): \"LATER\", and fill when = \"YYYY-MM-DDTHH:MM\" in India time (morning = 07:00, afternoon = 13:00, evening = 18:00, night = 20:00 when no hour is said), to = destination place name, from = pickup place name, for = who will travel if it is someone else (e.g. \"అమ్మ\"). Leave a field \"\" when not said.",
+    "- Cancel / stop this ride or step: \"రద్దు\".",
+    "- Hello / menu / help: \"0\". English: \"ENGLISH\". Telugu: \"TELUGU\". Stop all messages: \"STOP\".",
+    "- Workers, services, house rent, transport, join Seva: \"SEVA\". Make my shop: \"SHOP\". My shop: \"MYSHOP\". Demo shop: \"DEMO\". Hospital demo: \"HDEMO\". Hotel: \"HOTEL\". My bookings: \"MY BOOKINGS\". Register for the app: \"REGISTER\".",
+    "- Medicines, tablets, prescriptions, medical bills or payments: \"order medicine\".",
+    "- Anything else (a name, an area, a product with price, a message for the driver like \"నేను కింద ఉన్నాను\"): the heard words as they are.",
+    "- If nothing clear was said: heard \"\" and say \"\".",
+  ].join("\n");
+}
 
 export async function sha256Hex(s: string): Promise<string> {
   const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
@@ -104,7 +119,11 @@ export async function processRow(id: number, deps: Deps, env: Env) {
     const seva = deps.seva;
     const shops = deps.shops;
     const autos = deps.autos;
-    const hook = ops || seva || shops || autos ? async (m: Parameters<typeof handleOps>[0], lang: Lang) => {
+    const later = deps.later;
+    const hook = ops || seva || shops || autos || later ? async (m: Parameters<typeof handleOps>[0], lang: Lang) => {
+      // v17: a later booking in progress (or LATER / MY BOOKINGS / CANCEL BOOKING) comes first.
+      const l = later ? await handleLater(m, lang, later) : undefined;
+      if (l !== undefined) return l;
       // v15: autos first (AUTO, voice notes, location pins, a place number while a ride waits for one).
       const a = autos ? await handleAutos(m, lang, autos) : undefined;
       if (a !== undefined) return a;
@@ -134,6 +153,14 @@ export async function sendAutoNews(deps: Deps, env: Env) {
     const r = await send({ messaging_product: "whatsapp", to: news.phone, type: "text", text: { body: text, preview_url: false } }, phoneNumberId);
     await deps.store.recordOutbound({ to: news.phone, kind: "alert", reply_to: `auto:${news.ride_id}:${news.event}`, wa_message_id: r.id, status: r.status, error: r.error });
     deps.log("auto_news", { event: news.event, status: r.status });
+  }
+  // v17: the driver's quick messages.
+  if (!deps.autoMsgs) return;
+  for (const x of await deps.autoMsgs()) {
+    if (!/^\d{6,15}$/.test(x.phone)) continue;
+    const r = await send({ messaging_product: "whatsapp", to: x.phone, type: "text", text: { body: driverMsgText(x.driver_name, x.body), preview_url: false } }, x.phoneNumberId);
+    await deps.store.recordOutbound({ to: x.phone, kind: "alert", reply_to: `automsg:${crypto.randomUUID()}`, wa_message_id: r.id, status: r.status, error: r.error });
+    deps.log("auto_msg", { status: r.status });
   }
 }
 
@@ -434,6 +461,16 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
       return Math.round(Number(r.data?.search_radius_m ?? 3000) / 100) / 10;
     },
     async cancel(n) { return !!must(await db.rpc("cancel_by_phone_svc", { p_passenger_phone: n })).data?.ok; },
+    async say(n, body) {
+      const r = must(await db.rpc("auto_wa_ride_say_svc", { p_phone: n, p_body: body })).data ?? {};
+      log("auto_say", { ok: !!r.ok });
+      return { ok: !!r.ok, reason: r.reason };
+    },
+    async register(n, name) {
+      const r = must(await db.rpc("auto_wa_register_svc", { p_phone: n, p_name: name })).data ?? {};
+      log("auto_register", { ok: !!r.ok, new: !!r.new });
+      return { ok: !!r.ok, code: r.code, new: !!r.new, reason: r.reason };
+    },
     async hear(mediaId) {
       // Voice note → Telugu words with Sarvam (only when SARVAM_API_KEY is set). Short notes only (cost cap).
       const key = env?.("SARVAM_API_KEY"); const token = env?.("WHATSAPP_ACCESS_TOKEN");
@@ -474,23 +511,56 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
       try {
         const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
           method: "POST", headers: { "content-type": "application/json", "x-goog-api-key": key }, signal: AbortSignal.timeout(25_000),
-          body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: VOICE_PROMPT }, { inline_data: { mime_type: mime, data: btoa(bin) } }] }],
+          body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: voicePrompt(Date.now()) }, { inline_data: { mime_type: mime, data: btoa(bin) } }] }],
             generationConfig: { maxOutputTokens: 400, temperature: 0, responseMimeType: "application/json" } }),
         });
         if (!res.ok) { log("voice_status", { model, status: res.status }); continue; }
         // deno-lint-ignore no-explicit-any
         const j = await res.json() as any;
         const txt = String((j?.candidates?.[0]?.content?.parts ?? []).filter((x: { thought?: boolean }) => !x.thought).map((x: { text?: string }) => x.text ?? "").join("")).trim();
-        const o = JSON.parse(txt.replace(/^```(?:json)?|```$/g, "").trim()) as { heard?: unknown; say?: unknown };
-        const heard = String(o.heard ?? "").trim().slice(0, 500), say = String(o.say ?? "").trim().slice(0, 500);
-        log("voice_heard", { model, heard_chars: heard.length, understood: !!say });
-        return { heard, say };
+        const o = JSON.parse(txt.replace(/^```(?:json)?|```$/g, "").trim()) as Record<string, unknown>;
+        const str = (k: string, max: number) => String(o[k] ?? "").trim().slice(0, max);
+        const heard = str("heard", 500), say = str("say", 500);
+        log("voice_heard", { model, heard_chars: heard.length, understood: !!say, later: say === "LATER" });
+        const later = { when: str("when", 20), to: str("to", 40), from: str("from", 40), for: str("for", 40) };
+        return say === "LATER" ? { heard, say, later } : { heard, say };
       } catch { log("voice_error", { model }); }
     }
     return null;
   };
+  // v17: book for later. Rows live in public.ride_schedules; the auto_later_* functions are service-role only.
+  const draftOf = (r: Record<string, unknown> | null): Draft | null => r && r.id ? {
+    id: String(r.id), for_whom: (r.for_whom as string) ?? null, destination_name: (r.destination_name as string) ?? null,
+    pickup_place: (r.pickup_place as string) ?? null, pickup_lat: r.pickup_lat == null ? null : Number(r.pickup_lat),
+    pickup_lng: r.pickup_lng == null ? null : Number(r.pickup_lng), at: (r.at as string) ?? null } : null;
+  const later: LaterOps = {
+    now: () => Date.now(),
+    async draft(n) { return draftOf(must(await db.rpc("auto_later_get_svc", { p_phone: n })).data); },
+    async set(n, patch) {
+      const d = draftOf(must(await db.rpc("auto_later_set_svc", { p_phone: n, p_patch: patch })).data);
+      if (!d) throw new Error("later_set_failed");
+      return d;
+    },
+    async confirm(n) {
+      const d = draftOf(must(await db.rpc("auto_later_confirm_svc", { p_phone: n })).data);
+      if (!d) throw new Error("later_confirm_failed");
+      log("auto_later_booked");
+      return d;
+    },
+    async cancel(n) { return Number(must(await db.rpc("auto_later_cancel_svc", { p_phone: n })).data ?? 0); },
+    async list(n) { return ((must(await db.rpc("auto_later_list_svc", { p_phone: n })).data ?? []) as Record<string, unknown>[]).map(draftOf).filter((x): x is Draft => !!x); },
+  };
   return {
-    store, ops, seva, shops: shopsOps, autos, voice, background, log,
+    store, ops, seva, shops: shopsOps, autos, voice, later, background, log,
+    async autoMsgs() {
+      const rows = (must(await db.rpc("auto_wa_msgs_due_svc")).data ?? []) as { phone: string; body: string; driver_name: string | null }[];
+      const out: { phone: string; body: string; driver_name: string | null; phoneNumberId: string | null }[] = [];
+      for (const x of rows) {
+        const last = must(await db.from("whatsapp_inbox").select("phone_number_id").eq("from_number", x.phone).order("received_at", { ascending: false }).limit(1).maybeSingle());
+        out.push({ ...x, phoneNumberId: last.data?.phone_number_id ?? null });
+      }
+      return out;
+    },
     async replyOk(n) { return must(await db.rpc("wa_reply_ok", { p_number: n })).data === true; },
     async newsKeyOk(key) { return must(await db.rpc("auto_wa_key_ok", { p_key: key })).data === true; },
     async autoNews() {

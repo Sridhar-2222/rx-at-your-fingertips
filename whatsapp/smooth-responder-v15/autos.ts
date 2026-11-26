@@ -1,3 +1,5 @@
+// v17 (owner, 26 Nov 2026: "quick messages, passenger self registration"): during a confirmed ride the passenger's
+// replies (1–5 or own words) go to the driver's app; REGISTER gives an app passenger code (auto_wa_register_svc).
 // v15 (owner, 26 Nov 2026: "Without bot support, there is no fun in trying app" → "Same number"): book an auto on the
 // shops WhatsApp number. AUTO / ఆటో / 🛺 → where to? (number, typed place, or voice note) → "Send location" button →
 // nearby drivers' apps ring → the passenger hears back here (driver coming + PIN, trip started, done, no auto).
@@ -24,6 +26,10 @@ export type AutoOps = {
   cancel(n: string): Promise<boolean>;
   /** Voice note → words (Telugu). null when speech is not set up; "" when nothing was heard. */
   hear(mediaId: string, phoneNumberId: string | null): Promise<string | null>;
+  /** v17: a message to the driver of this number's confirmed ride. */
+  say(n: string, body: string): Promise<{ ok: boolean; reason?: string }>;
+  /** v17: app passenger code for this WhatsApp number (new or existing). */
+  register(n: string, name: string | null): Promise<{ ok: boolean; code?: string; new?: boolean; reason?: string }>;
 };
 
 // Same places as the auto app (fingertip-auto-dispatch android-driver/www/app.js PLACES and the dispatch function).
@@ -35,7 +41,8 @@ export const PLACES: Record<string, { te: string; en: string; say: string[] }> =
   KAMAN: { te: "కమాన్", en: "Kaman", say: ["కమాన్", "కమాను", "kaman", "kamaan"] },
   HUSNABAD: { te: "హుస్నాబాద్", en: "Husnabad", say: ["హుస్నాబాద్", "హుస్నాబాదు", "husnabad"] },
 };
-const KEYS = Object.keys(PLACES);
+export const PLACE_KEYS = Object.keys(PLACES);
+const KEYS = PLACE_KEYS;
 
 const norm = (s: string) => (s || "").normalize("NFC").toLowerCase().replace(/[​-‍﻿]/g, "").replace(/[^\p{L}\p{M}\p{N}]+/gu, "");
 /** A place key from typed or spoken words ("బస్ స్టాండ్ కి ఆటో", "kaman"), or null. */
@@ -75,6 +82,19 @@ export const askLocation = (lang: Lang, key: string | null): Out => {
 
 const say = (lang: Lang, te: string, en: string): Out[] => [{ text: T(lang, te, en) }];
 
+/** v17: ready messages a passenger can send the driver during the ride (reply the number). */
+export const QUICK: [string, string][] = [
+  ["నేను కింద / బయట ఉన్నాను", "I'm downstairs / outside"],
+  ["5 నిమిషాల్లో వస్తాను", "Coming in 5 minutes"],
+  ["మీరు ఎక్కడ ఉన్నారు?", "Where are you?"],
+  ["గేట్ దగ్గర ఉన్నాను", "I'm at the gate"],
+  ["దయచేసి కాల్ చేయండి", "Please call me"],
+];
+/** Words that belong to the rest of the bot, never relayed to the driver. */
+const NOT_FOR_DRIVER = /^(0|hi|hello|hey|menu|namaste|నమస్తే|హాయ్|stop|start|english|telugu|తెలుగు|demo|hdemo|shop|my ?shop|seva|సేవ|hotel|register|later|my bookings|cancel booking)$/i;
+const isRegister = (text: string) => /^(register|రిజిస్టర్|join auto|ఆటో యాప్)(?:\s+(.{2,40}))?$/i.exec(text.trim());
+export const APK_URL = "https://github.com/Sridhar-2222/fingertip-auto-dispatch/releases/download/test-app/fingertip-auto.apk";
+
 /** Returns the reply, or undefined when this message is not about autos (shops / seva / menu handle it). */
 export async function handleAutos(m: Inbound, lang: Lang, ops: AutoOps): Promise<Out[] | undefined> {
   const n = m.from;
@@ -102,6 +122,16 @@ export async function handleAutos(m: Inbound, lang: Lang, ops: AutoOps): Promise
   }
 
   if (!text) return undefined;
+  // v17: REGISTER [name] → this number's app passenger code.
+  const reg = isRegister(text);
+  if (reg) {
+    const r = await ops.register(n, reg[2]?.trim() || m.name || null);
+    if (!r.ok) return say(lang, "ఈ నంబర్‌తో నమోదు కుదరదు (భారత మొబైల్ నంబర్ కావాలి).", "This number can't be registered (an Indian mobile number is needed).");
+    const ten = n.replace(/^91/, "");
+    return say(lang,
+      `✅ ${r.new ? "నమోదు అయింది" : "మీ కోడ్"}! Fingertip ఆటో యాప్‌లో ప్రయాణికుడిగా చేరండి:\n1. యాప్: ${APK_URL}\n2. "🧍 ప్రయాణికుడు" ఎంచుకోండి\n3. ఫోన్: *${ten}* · కోడ్: *${r.code}*\n(వాట్సాప్‌లో బుక్ చేయడానికి యాప్ అవసరం లేదు: AUTO పంపండి.)`,
+      `✅ ${r.new ? "Registered" : "Your code"}! Join the Fingertip Auto app as a passenger:\n1. App: ${APK_URL}\n2. Choose "🧍 Passenger"\n3. Phone: *${ten}* · Code: *${r.code}*\n(No app needed to book on WhatsApp: send AUTO.)`);
+  }
   if (isAutoWord(text)) {
     const o = await ops.open(n);
     if (o?.status === "CONFIRMED") return say(lang, "మీ ఆటో ఇప్పటికే బుక్ అయింది. రద్దు చేయడానికి \"రద్దు\" పంపండి.", "Your auto is already booked. Send CANCEL to cancel.");
@@ -114,6 +144,17 @@ export async function handleAutos(m: Inbound, lang: Lang, ops: AutoOps): Promise
   if (isCancel(text)) {
     if (w || await ops.open(n)) return cancel(n, lang, ops);
     return undefined;
+  }
+  // v17: during a confirmed ride, 1–5 or the passenger's own short words go to the driver's app.
+  if (!w && !NOT_FOR_DRIVER.test(text) && text.length <= 200 && !(/^\d+$/.test(text) && !/^[1-5]$/.test(text))) {
+    const o = await ops.open(n);
+    if (o?.status === "CONFIRMED") {
+      const q = /^[1-5]$/.test(text) ? QUICK[Number(text) - 1]! : null;
+      const body = q ? `${q[0]} · ${q[1]}` : text;
+      const r = await ops.say(n, body);
+      if (r.ok) return say(lang, `✅ డ్రైవర్‌కి పంపాం: "${q ? q[0] : text}"`, `✅ Sent to your driver: "${q ? q[1] : text}"`);
+      if (r.reason === "too_many") return say(lang, "చాలా మెసేజ్‌లు పంపారు. డ్రైవర్‌కి కాల్ చేయండి.", "Too many messages. Please call the driver.");
+    }
   }
   if (w && !w.destination_name) {
     const num = /^[1-9]$/.test(text) ? KEYS[Number(text) - 1] ?? null : null;
@@ -164,6 +205,11 @@ async function cancel(n: string, lang: Lang, ops: AutoOps): Promise<Out[]> {
   return say(lang, ok ? "❌ మీ రైడ్ రద్దు చేశాము." : "రద్దు చేయడానికి రైడ్ ఏదీ లేదు.", ok ? "❌ Your ride is cancelled." : "You have no ride to cancel.");
 }
 
+/** v17: a driver's message to the passenger (from the driver app). */
+export function driverMsgText(driver: string | null, body: string): string {
+  return `🛺 ${driver || "డ్రైవర్ / Driver"}: ${body}`.slice(0, 1000);
+}
+
 /** News from the timer (auto_wa_due_svc): one message to the passenger. Telugu first, English second. */
 export function newsText(x: AutoNews): string | null {
   const pin = x.ride_code.split("").join(" ");
@@ -171,6 +217,8 @@ export function newsText(x: AutoNews): string | null {
     case "CONFIRMED":
       return [`✅ ఆటో వస్తోంది! / Auto is coming!`, `డ్రైవర్ / Driver: ${x.driver_name_te || x.driver_name || ""}`, `ఆటో నంబర్ / Auto no.: ${x.auto_number ?? ""}`,
         `📞 +${x.driver_phone ?? ""}`, "", `🔐 మీ PIN / Your PIN: *${pin}*`, "ఆటో ఎక్కినప్పుడు ఈ PIN డ్రైవర్‌కి చెప్పండి. / Tell this PIN to the driver when you get in.",
+        "", "💬 డ్రైవర్‌కి చెప్పడానికి సంఖ్య పంపండి / Reply a number to tell the driver:",
+        ...QUICK.map(([te, en], i) => `${i + 1} – ${te} · ${en}`),
         "", `రద్దు చేయడానికి "రద్దు" పంపండి. / Send CANCEL to cancel.`].join("\n");
     case "STARTED": return "▶️ ట్రిప్ ప్రారంభమైంది. సురక్షిత ప్రయాణం! / Trip started. Have a safe ride!";
     case "COMPLETED": return "🙏 ప్రయాణం పూర్తయింది. ధన్యవాదాలు! మళ్ళీ కావాలంటే AUTO పంపండి. / Trip done. Thank you! Send AUTO for another.";

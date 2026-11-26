@@ -20,6 +20,8 @@ function fake() {
     async fromPlace(id, place) { const r = rides.find((x) => x.id === id)!; r.status = "SEARCHING"; calls.push(`from:${place}`); return 1; },
     async cancel(n) { const r = rides.find((x) => x.phone === n && x.status !== "CANCELLED"); if (r) r.status = "CANCELLED"; return !!r; },
     async hear() { return "బస్ స్టాండ్ కి వెళ్ళాలి"; },
+    async say(_n, body) { calls.push(`say:${body}`); return { ok: true }; },
+    async register(_n, name) { calls.push(`register:${name}`); return { ok: true, code: "123456", new: true }; },
   };
   return { ops, rides, calls };
 }
@@ -105,4 +107,35 @@ Deno.test("bot.ts: location pins, voice notes and the Send-location button", () 
   assertEquals(messages[2]!.loc, undefined);
   const body = outBody({ text: "hi", askLocation: true }, "918008365262") as Record<string, any>;
   assertEquals(body.interactive.type, "location_request_message");
+});
+
+Deno.test("v17: during a confirmed ride, 1–5 and own words go to the driver; menu words and other numbers do not", async () => {
+  const { ops, rides, calls } = fake();
+  rides.push({ id: "c1", phone: "918008365262", status: "CONFIRMED", destination_name: "KAMAN", ride_code: "4821" });
+  const a = await handleAutos(msg({ text: "1" }), "te", ops);
+  assert(a?.[0]?.text?.includes("డ్రైవర్‌కి పంపాం"));
+  const b = await handleAutos(msg({ text: "SBI ATM దగ్గర ఉన్నాను" }), "en", ops);
+  assert(b?.[0]?.text?.includes("Sent to your driver"));
+  assertEquals(await handleAutos(msg({ text: "0" }), "te", ops), undefined);
+  assertEquals(await handleAutos(msg({ text: "8" }), "te", ops), undefined);
+  assertEquals(calls, ["say:నేను కింద / బయట ఉన్నాను · I'm downstairs / outside", "say:SBI ATM దగ్గర ఉన్నాను"]);
+});
+
+Deno.test("v17: no ride → words are not relayed", async () => {
+  const { ops, calls } = fake();
+  assertEquals(await handleAutos(msg({ text: "నేను కింద ఉన్నాను" }), "te", ops), undefined);
+  assertEquals(calls.filter((c) => c.startsWith("say:")), []);
+});
+
+Deno.test("v17: REGISTER gives the app code; the name comes from the message or the WhatsApp profile", async () => {
+  const { ops, calls } = fake();
+  const a = await handleAutos(msg({ text: "REGISTER Ravi", name: "Profile" }), "en", ops);
+  assert(a?.[0]?.text?.includes("123456") && a[0].text.includes("8008365262"));
+  await handleAutos(msg({ text: "register", name: "Profile" }), "en", ops);
+  assertEquals(calls, ["register:Ravi", "register:Profile"]);
+});
+
+Deno.test("v17: the confirmed-ride message lists the quick replies", () => {
+  const t = newsText({ ride_id: "r", phone: "91", event: "CONFIRMED", ride_code: "4821", destination_name: "KAMAN", driver_name: "Sai", driver_name_te: null, auto_number: "TS02", driver_phone: "919" })!;
+  assert(t.includes("1 – నేను కింద") && t.includes("5 – దయచేసి కాల్ చేయండి"));
 });
