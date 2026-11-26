@@ -104,3 +104,24 @@ test("follow-up reminder and discharge draft question", () => {
   expect(q).toContain("platelets 80k");
   expect(q).not.toContain("A-3");
 });
+
+test("discharge draft never includes medicine names or doses (medicines stay in the app)", () => {
+  const q = dischargePrompt(
+    {
+      token: 2,
+      visit_date: "",
+      complaints: "fever",
+      diagnosis: "Dengue",
+      advice: "rest",
+      medicines: [{ name: "Dolo 650", dose: "1-0-1", days: "5", qty: "10" }],
+      follow_up: null,
+      bed: null,
+      ip_notes: [],
+    },
+    "en",
+  );
+  expect(q).toContain("Dengue");
+  expect(q).not.toContain("Dolo");
+  expect(q).not.toContain("1-0-1");
+  expect(q).not.toContain("Medicines:");
+});
