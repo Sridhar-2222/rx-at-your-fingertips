@@ -240,3 +240,8 @@ Public functions reviewed:
 - Needs action: ka_members (lists up to 2,000 transport members' names, codes and joined dates to anyone). The app does not call it. Proposed fix: revoke execute from anon and authenticated. Needs owner OK.
 
 Not changed: nothing live was altered. Next: owner decisions on ka_members and the Seva phone exposure; then fix the search_path items and index advisories in a migration after review.
+
+## 26 Nov 2026 — ka_members closed (owner approved)
+- Applied live as migration close_ka_members: execute revoked from public, anon and authenticated. Checked: anon false, signed-in false. The function stays in place. The app does not call it.
+- Repo copy: supabase/migrations/20261126180000_close_ka_members.sql.
+- Still open: Seva phone visibility (owner decision); search-path and index fixes (not applied; to be prepared and checked first).
