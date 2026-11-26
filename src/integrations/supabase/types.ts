@@ -4399,6 +4399,7 @@ export type Database = {
         }
         Returns: string
       }
+      auto_admin_live: { Args: never; Returns: Json }
       bs_is_owner: { Args: { p_shop: string }; Returns: boolean }
       bs_photo_ok: { Args: { p_name: string }; Returns: boolean }
       bs_set_owner: {
