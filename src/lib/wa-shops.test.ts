@@ -277,7 +277,7 @@ test("business front desk mentions SHOP", async () => {
 
 test("shop logic matches the smooth-responder v14 copy", async () => {
   const a = await Bun.file(new URL("./wa-shops.ts", import.meta.url)).text();
-  const b = await Bun.file(new URL("../../whatsapp/smooth-responder-v14/shops.ts", import.meta.url)).text();
+  const b = await Bun.file(new URL("../../whatsapp/smooth-responder-v15/shops.ts", import.meta.url)).text();
   expect(a).toBe(b.replace('"./bot.ts"', '"./wa-bot"'));
 });
 

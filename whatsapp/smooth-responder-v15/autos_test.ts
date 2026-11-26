@@ -1,0 +1,87 @@
+import { assertEquals, assert } from "jsr:@std/assert@1";
+import type { Inbound } from "./bot.ts";
+import { outBody, parsePayload } from "./bot.ts";
+import { handleAutos, matchPlace, newsText, type AutoOps, type Ride } from "./autos.ts";
+
+function fake() {
+  const rides: (Ride & { phone: string })[] = [];
+  const calls: string[] = [];
+  const ops: AutoOps = {
+    async awaiting(n) { return rides.find((r) => r.phone === n && r.status === "AWAITING_LOCATION") ?? null; },
+    async open(n) { return rides.find((r) => r.phone === n && (r.status === "SEARCHING" || r.status === "CONFIRMED")) ?? null; },
+    async book(n, _s, place) {
+      rides.forEach((r) => { if (r.phone === n && r.status === "AWAITING_LOCATION") r.status = "CANCELLED"; });
+      const r = { id: "r" + (rides.length + 1), phone: n, status: "AWAITING_LOCATION", destination_name: place, ride_code: "4821" };
+      rides.push(r); calls.push(`book:${place}`); return r;
+    },
+    async setPlace(id, place) { const r = rides.find((x) => x.id === id)!; r.destination_name = place; calls.push(`place:${place}`); return r; },
+    async search(id) { const r = rides.find((x) => x.id === id)!; r.status = "SEARCHING"; calls.push("search"); return 2; },
+    async cancel(n) { const r = rides.find((x) => x.phone === n && x.status !== "CANCELLED"); if (r) r.status = "CANCELLED"; return !!r; },
+    async hear() { return "బస్ స్టాండ్ కి వెళ్ళాలి"; },
+  };
+  return { ops, rides, calls };
+}
+const msg = (o: Partial<Inbound>): Inbound => ({ id: "m", from: "918008365262", text: "", kind: "text", phoneNumberId: "pid", ...o });
+
+Deno.test("AUTO → places → number → location button → search", async () => {
+  const { ops, calls } = fake();
+  const a = await handleAutos(msg({ text: "AUTO" }), "te", ops);
+  assert(a?.[0]?.text?.includes("ఎక్కడికి వెళ్ళాలి"));
+  const b = await handleAutos(msg({ text: "3" }), "te", ops);
+  assertEquals(b?.[0]?.askLocation, true);
+  assert(b?.[0]?.text?.includes("బస్ స్టాండ్"));
+  const c = await handleAutos(msg({ kind: "location", loc: { lat: 18.43, lng: 79.12 } }), "te", ops);
+  assert(c?.[0]?.text?.includes("2 ఆటోలకు"));
+  assertEquals(calls, ["book:null", "place:BUS_STAND", "search"]);
+});
+
+Deno.test("voice note books straight to the location step", async () => {
+  const { ops, calls } = fake();
+  const r = await handleAutos(msg({ kind: "audio", media: { id: "aud1", mime: "audio/ogg", filename: null } }), "en", ops);
+  assertEquals(r?.[0]?.askLocation, true);
+  assertEquals(calls, ["book:BUS_STAND"]);
+});
+
+Deno.test("one message with auto + place", async () => {
+  const { ops, calls } = fake();
+  const r = await handleAutos(msg({ text: "కమాన్ కి ఆటో కావాలి" }), "te", ops);
+  assertEquals(r?.[0]?.askLocation, true);
+  assertEquals(calls, ["book:KAMAN"]);
+});
+
+Deno.test("other messages are left to shops / seva / menu", async () => {
+  const { ops } = fake();
+  for (const t of ["hi", "SHOP", "2", "Sai Auto Parts", "8"]) assertEquals(await handleAutos(msg({ text: t }), "te", ops), undefined, t);
+  assertEquals(await handleAutos(msg({ kind: "image", media: { id: "x", mime: "image/jpeg", filename: null } }), "te", ops), undefined);
+});
+
+Deno.test("cancel only when there is a ride", async () => {
+  const { ops } = fake();
+  assertEquals(await handleAutos(msg({ text: "రద్దు" }), "te", ops), undefined);
+  await handleAutos(msg({ text: "AUTO" }), "te", ops);
+  const r = await handleAutos(msg({ text: "రద్దు" }), "te", ops);
+  assert(r?.[0]?.text?.includes("రద్దు చేశాము"));
+});
+
+Deno.test("place matching and news text", () => {
+  assertEquals(matchPlace("సివిల్ హాస్పిటల్ కి"), "CIVIL_HOSPITAL");
+  assertEquals(matchPlace("husnabad"), "HUSNABAD");
+  assertEquals(matchPlace("hello"), null);
+  const t = newsText({ ride_id: "r", phone: "91", event: "CONFIRMED", ride_code: "4821", destination_name: "KAMAN", driver_name: "Sai", driver_name_te: null, auto_number: "TS02TEST01", driver_phone: "919885035970" })!;
+  assert(t.includes("4 8 2 1") && t.includes("TS02TEST01") && t.includes("+919885035970"));
+  assertEquals(newsText({ ride_id: "r", phone: "91", event: "WEIRD", ride_code: "1", destination_name: null, driver_name: null, driver_name_te: null, auto_number: null, driver_phone: null }), null);
+});
+
+Deno.test("bot.ts: location pins, voice notes and the Send-location button", () => {
+  const p = { entry: [{ changes: [{ value: { metadata: { phone_number_id: "pid" }, messages: [
+    { id: "a", from: "918008365262", type: "location", location: { latitude: 18.43, longitude: 79.12 } },
+    { id: "b", from: "918008365262", type: "audio", audio: { id: "aud1", mime_type: "audio/ogg; codecs=opus" } },
+    { id: "c", from: "918008365262", type: "location", location: { latitude: 999, longitude: 1 } },
+  ] } }] }] };
+  const { messages } = parsePayload(p);
+  assertEquals(messages[0]!.loc, { lat: 18.43, lng: 79.12 });
+  assertEquals(messages[1]!.media?.id, "aud1");
+  assertEquals(messages[2]!.loc, undefined);
+  const body = outBody({ text: "hi", askLocation: true }, "918008365262") as Record<string, any>;
+  assertEquals(body.interactive.type, "location_request_message");
+});
