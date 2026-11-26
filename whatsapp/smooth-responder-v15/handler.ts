@@ -399,6 +399,10 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
       log("auto_search", { drivers: rows.length });
       return rows.length;
     },
+    async radiusKm() {
+      const r = must(await db.from("dispatch_settings").select("search_radius_m").limit(1).maybeSingle());
+      return Math.round(Number(r.data?.search_radius_m ?? 3000) / 100) / 10;
+    },
     async cancel(n) { return !!must(await db.rpc("cancel_by_phone_svc", { p_passenger_phone: n })).data?.ok; },
     async hear(mediaId) {
       // Voice note → Telugu words with Sarvam (only when SARVAM_API_KEY is set). Short notes only (cost cap).
