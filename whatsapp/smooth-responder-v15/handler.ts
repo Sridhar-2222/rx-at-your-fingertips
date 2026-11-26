@@ -399,6 +399,11 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
       log("auto_search", { drivers: rows.length });
       return rows.length;
     },
+    async fromPlace(id, place) {
+      const n = must(await db.rpc("auto_wa_pickup_svc", { p_ride_id: id, p_place: place })).data;
+      log("auto_pickup_place", { place, drivers: n });
+      return n === null || n === undefined ? null : Number(n);
+    },
     async radiusKm() {
       const r = must(await db.from("dispatch_settings").select("search_radius_m").limit(1).maybeSingle());
       return Math.round(Number(r.data?.search_radius_m ?? 3000) / 100) / 10;

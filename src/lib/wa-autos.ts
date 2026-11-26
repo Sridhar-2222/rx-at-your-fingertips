@@ -17,6 +17,8 @@ export type AutoOps = {
   setPlace(rideId: string, place: string): Promise<Ride | null>;
   /** Number of drivers alerted (0 = no auto nearby; the ride is closed). */
   search(rideId: string, lat: number, lng: number): Promise<number>;
+  /** Pickup by place name (no location needed): search from that place's map point (auto_places). null = unknown place. */
+  fromPlace(rideId: string, place: string): Promise<number | null>;
   /** How far drivers are searched (dispatch_settings.search_radius_m), in km. */
   radiusKm(): Promise<number>;
   cancel(n: string): Promise<boolean>;
@@ -63,9 +65,13 @@ export function askPlace(lang: Lang, heardNothing = false): string {
     `${heardNothing ? "క్షమించండి, వినిపించలేదు. " : ""}🛺 ఎక్కడికి వెళ్ళాలి? ఒక సంఖ్య పంపండి, లేదా చోటు పేరు టైప్ చేయండి / వాయిస్ మెసేజ్ పంపండి:\n${list}\nరద్దు చేయడానికి "రద్దు".`,
     `${heardNothing ? "Sorry, we could not hear that. " : ""}🛺 Where do you want to go? Reply a number, or type the place / send a voice note:\n${list}\nSend CANCEL to stop.`);
 }
-export const askLocation = (lang: Lang, key: string | null): Out => ({ askLocation: true, text: T(lang,
-  `🛺 ${placeName("te", key)} కి ఆటో వెతుకుతాం.\nక్రింద "Send location" నొక్కి మీరు ఉన్న చోటు పంపండి.\nℹ️ ఆటో దొరికితే మీ నంబర్ ఆ డ్రైవర్‌కి మాత్రమే ఇస్తాం.`,
-  `🛺 We'll find an auto to ${placeName("en", key)}.\nTap "Send location" below to share where you are.\nℹ️ Your number goes only to the driver who accepts.`) });
+/** Where are you now? A place number (no location needed), or the "Send location" button for the exact spot. */
+export const askLocation = (lang: Lang, key: string | null): Out => {
+  const list = KEYS.map((k, i) => `${i + 1} – ${PLACES[k]!.te} · ${PLACES[k]!.en}`).join("\n");
+  return { askLocation: true, text: T(lang,
+    `🛺 ${placeName("te", key)} కి ఆటో వెతుకుతాం.\n📍 మీరు ఇప్పుడు ఎక్కడ ఉన్నారు? సంఖ్య పంపండి:\n${list}\nలేదా క్రింద "Send location" నొక్కండి (సరిగ్గా అదే చోటుకు ఆటో వస్తుంది).\nℹ️ ఆటో దొరికితే మీ నంబర్ ఆ డ్రైవర్‌కి మాత్రమే ఇస్తాం.`,
+    `🛺 We'll find an auto to ${placeName("en", key)}.\n📍 Where are you now? Reply a number:\n${list}\nOr tap "Send location" below (the auto comes to that exact spot).\nℹ️ Your number goes only to the driver who accepts.`) };
+};
 
 const say = (lang: Lang, te: string, en: string): Out[] => [{ text: T(lang, te, en) }];
 
@@ -84,13 +90,7 @@ export async function handleAutos(m: Inbound, lang: Lang, ops: AutoOps): Promise
       return [{ text: askPlace(lang) }];
     }
     if (!w.destination_name) return [{ text: askPlace(lang) }];
-    const k = await ops.search(w.id, m.loc.lat, m.loc.lng);
-    if (!k) {
-      const km = await ops.radiusKm();
-      return say(lang, `😔 క్షమించండి, ఇప్పుడు ${km} కి.మీ. లోపల ఖాళీ ఆటోలు లేవు. కొద్దిసేపటి తర్వాత మళ్ళీ AUTO పంపండి.`,
-        `😔 Sorry, no free autos within ${km} km right now. Send AUTO again in a few minutes.`);
-    }
-    return say(lang, `🔔 దగ్గరలో ఉన్న ${k} ఆటోలకు చెప్పాము. 30 సెకన్లలో తెలియజేస్తాం.`, `🔔 We alerted ${k} nearby auto${k === 1 ? "" : "s"}. We'll tell you within 30 seconds.`);
+    return searched(lang, ops, await ops.search(w.id, m.loc.lat, m.loc.lng));
   }
 
   // A voice note: the place they said (voice notes are only used for autos).
@@ -121,6 +121,17 @@ export async function handleAutos(m: Inbound, lang: Lang, ops: AutoOps): Promise
     if (key) return pick(n, lang, ops, text, key, false, w);
     return [{ text: askPlace(lang) }];
   }
+  // Pickup by place name: the destination is set and the ride waits for where the passenger is.
+  if (w && w.destination_name) {
+    const num = /^[1-9]$/.test(text) ? KEYS[Number(text) - 1] ?? null : null;
+    const key = num ?? matchPlace(text);
+    if (key) {
+      const k = await ops.fromPlace(w.id, key);
+      if (k !== null) return searched(lang, ops, k);
+    }
+    // A wrong number gets the question again; other words (menu, shop words) go to the rest of the bot.
+    if (/^\d{1,2}$/.test(text)) return [askLocation(lang, w.destination_name)];
+  }
   // "బస్ స్టాండ్ కి ఆటో కావాలి" in one message (needs both "auto" and a known place, so shop names stay with shops).
   if (mentionsAuto(text)) {
     const key = matchPlace(text);
@@ -137,6 +148,15 @@ async function pick(n: string, lang: Lang, ops: AutoOps, said: string, key: stri
   const w = waiting === undefined ? await ops.awaiting(n) : waiting;
   const r = w && !w.destination_name ? await ops.setPlace(w.id, key) : await ops.book(n, said || null, key);
   return [askLocation(lang, r?.destination_name ?? key)];
+}
+
+async function searched(lang: Lang, ops: AutoOps, k: number): Promise<Out[]> {
+  if (!k) {
+    const km = await ops.radiusKm();
+    return say(lang, `😔 క్షమించండి, ఇప్పుడు ${km} కి.మీ. లోపల ఖాళీ ఆటోలు లేవు. కొద్దిసేపటి తర్వాత మళ్ళీ AUTO పంపండి.`,
+      `😔 Sorry, no free autos within ${km} km right now. Send AUTO again in a few minutes.`);
+  }
+  return say(lang, `🔔 దగ్గరలో ఉన్న ${k} ఆటోలకు చెప్పాము. 30 సెకన్లలో తెలియజేస్తాం.`, `🔔 We alerted ${k} nearby auto${k === 1 ? "" : "s"}. We'll tell you within 30 seconds.`);
 }
 
 async function cancel(n: string, lang: Lang, ops: AutoOps): Promise<Out[]> {

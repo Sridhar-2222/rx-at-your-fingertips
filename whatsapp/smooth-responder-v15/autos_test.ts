@@ -17,6 +17,7 @@ function fake() {
     async setPlace(id, place) { const r = rides.find((x) => x.id === id)!; r.destination_name = place; calls.push(`place:${place}`); return r; },
     async search(id) { const r = rides.find((x) => x.id === id)!; r.status = "SEARCHING"; calls.push("search"); return 2; },
     async radiusKm() { return 6; },
+    async fromPlace(id, place) { const r = rides.find((x) => x.id === id)!; r.status = "SEARCHING"; calls.push(`from:${place}`); return 1; },
     async cancel(n) { const r = rides.find((x) => x.phone === n && x.status !== "CANCELLED"); if (r) r.status = "CANCELLED"; return !!r; },
     async hear() { return "బస్ స్టాండ్ కి వెళ్ళాలి"; },
   };
@@ -62,6 +63,16 @@ Deno.test("cancel only when there is a ride", async () => {
   await handleAutos(msg({ text: "AUTO" }), "te", ops);
   const r = await handleAutos(msg({ text: "రద్దు" }), "te", ops);
   assert(r?.[0]?.text?.includes("రద్దు చేశాము"));
+});
+
+Deno.test("pickup by place number, no location needed", async () => {
+  const { ops, calls } = fake();
+  await handleAutos(msg({ text: "AUTO" }), "te", ops);
+  const b = await handleAutos(msg({ text: "5" }), "te", ops);
+  assert(b?.[0]?.text?.includes("ఎక్కడ ఉన్నారు"));
+  const c = await handleAutos(msg({ text: "3" }), "te", ops);
+  assert(c?.[0]?.text?.includes("1 ఆటోలకు"));
+  assertEquals(calls, ["book:null", "place:KAMAN", "from:BUS_STAND"]);
 });
 
 Deno.test("no auto nearby says the live distance", async () => {
