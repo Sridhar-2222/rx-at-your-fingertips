@@ -195,3 +195,16 @@ What is allowed: the chemist's own sales bill photos, sent by a signed-in user t
 What is not allowed: prescriptions, customer names, phone numbers or addresses (the prompt asks the model to ignore them). Bill photos never go to WhatsApp (Rule 00).
 
 Shop staff must be told that bill photos are sent to Google Gemini before the feature is used. The privacy text should say so.
+
+## 26 November 2026 — bill work: scope and split between two sessions
+
+Owner: purchase and sales handwritten/printed bills, collected from the phone gallery, read by OCR, voice-driven, user-friendly. Build only what can be delivered; keep difficult items out. WhatsApp is the first channel only for what WhatsApp may carry (Rule 00: no bills, totals, payments or medicine lists in WhatsApp, so WhatsApp gets one command that points to the app).
+
+Split (one owner per file, to avoid clashes):
+- **Session A (this one):** `supabase/functions/read-bill/` (prompt, kind detection, rejection of product labels, prescriptions and non-bills) and `src/lib/bill-totals.ts` (sales and purchase totals kept separate). Deploys only with owner OK. Test set: `scratchpad/dummy-bills/`.
+- **Session B (other Claude):** Android gallery scan by date (`android-shell/`), voice command, upload UI on bill pages only (`/sales-bill`, `/purchase-invoice`), and the spoken result. Calls `read-bill` and passes results to `bill-totals.ts` without changing either file.
+- Pull request #361 (test panel on `/sales-bill`) is closed; Session B owns the only bill upload UI.
+
+Interface (fixed): `read-bill` returns `{ok, bill:{kind:"sale"|"purchase"|"not_a_bill", bill_no, bill_date, supplier, items:[{name,qty,amount}], total, unsure, unclear}}`. `not_a_bill` means the photo is a product or medicine label, a shelf, a prescription or anything else; it is never counted.
+
+Rules: no product photos on bill pages; nothing about bills or totals goes to WhatsApp; Session B may not edit the function or the totals module, and Session A may not edit `android-shell/` or the bill pages.
