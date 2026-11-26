@@ -4,7 +4,9 @@
 // Nothing here is audited: every bill that is unsure, does not add up, or has no date/total is listed for a check.
 
 export type BillItem = { name: string | null; qty: number | null; amount: number | null };
+export type BillKind = "sale" | "purchase" | "not_a_bill";
 export type Bill = {
+  kind?: BillKind;                // missing = sale (older readings). not_a_bill is skipped and counted in notBills
   bill_no: string | null;
   bill_date: string | null;       // the date written on the bill
   photo_taken?: string | null;    // ISO time the photo was taken; used only when the bill has no date
@@ -24,6 +26,8 @@ export type DayTotals = {
   daysWithNoBills: string[];
   duplicates: number;
   outsideRange: number;           // bills dated outside from..to, not counted
+  byKind: { sale: number; purchase: number }; // rupees per kind (sales and purchases are different money)
+  notBills: number;               // photos the reader said are not bills (product labels, shelves, etc.), not counted
 };
 
 const IST_MS = 330 * 60_000;
@@ -52,9 +56,12 @@ export function totalBills(bills: Bill[], from: string, to: string): DayTotals {
   const seen = new Set<string>();
   const dayPaise = new Map<string, number>();
   const needsCheck: Flag[] = [];
-  let totalPaise = 0, count = 0, underCheckPaise = 0, duplicates = 0, outside = 0;
+  let totalPaise = 0, count = 0, underCheckPaise = 0, duplicates = 0, outside = 0, notBills = 0;
+  const kindPaise = { sale: 0, purchase: 0 };
 
   bills.forEach((b, index) => {
+    if (b.kind === "not_a_bill") { notBills++; return; }
+    const kind: "sale" | "purchase" = b.kind === "purchase" ? "purchase" : "sale";
     const date = b.bill_date ?? istDate(b.photo_taken ?? null);
     if (!date) {
       needsCheck.push({ index, bill_no: b.bill_no, date: null, reason: "no_date", amount: b.total });
@@ -82,6 +89,7 @@ export function totalBills(bills: Bill[], from: string, to: string): DayTotals {
 
     count++;
     totalPaise += paise;
+    kindPaise[kind] += paise;
     dayPaise.set(date, (dayPaise.get(date) ?? 0) + paise);
 
     const reasons: Reason[] = [];
@@ -106,6 +114,8 @@ export function totalBills(bills: Bill[], from: string, to: string): DayTotals {
     daysWithNoBills,
     duplicates,
     outsideRange: outside,
+    byKind: { sale: kindPaise.sale / 100, purchase: kindPaise.purchase / 100 },
+    notBills,
   };
 }
 
