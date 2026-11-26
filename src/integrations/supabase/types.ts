@@ -4406,6 +4406,10 @@ export type Database = {
       auto_admin_code: { Args: { p_phone: string; p_role: string }; Returns: Json }
       wa_admin_open_all: { Args: { p_on: boolean }; Returns: boolean }
       wa_admin_replies: { Args: never; Returns: Json }
+      wa_admin_guard: { Args: never; Returns: Json }
+      wa_admin_guard_set: { Args: { p_note: string; p_number: string; p_status: string }; Returns: string }
+      wa_guard_check: { Args: { p_number: string; p_signals: string[] }; Returns: string }
+      wa_guard_held: { Args: { p_number: string }; Returns: boolean }
       wa_admin_reply_set: { Args: { p_name: string; p_number: string; p_on: boolean }; Returns: string }
       wa_reply_ok: { Args: { p_number: string }; Returns: boolean }
       bs_is_owner: { Args: { p_shop: string }; Returns: boolean }

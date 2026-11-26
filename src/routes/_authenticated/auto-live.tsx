@@ -1,4 +1,5 @@
 // Admin live view of Fingertip Auto drivers, passengers and rides (platform owner only).
+// 26 Nov 2026: plus "Flagged numbers" (components/wa-guard-panel.tsx), the bot's scam guard list.
 // 26 Nov 2026: plus "Add people" (components/auto-people.tsx) so the owner adds drivers / customers without Supabase.
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
@@ -9,6 +10,7 @@ import { usePlatformOwner } from "@/hooks/use-platform-owner";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/lib/i18n";
 import { AutoPeople, PersonActions } from "@/components/auto-people";
+import { WaGuardPanel } from "@/components/wa-guard-panel";
 import { ago, gpsFresh, liveUi as u, mapLink, phoneShow, rideState, type Live } from "@/lib/auto-live";
 
 export const Route = createFileRoute("/_authenticated/auto-live")({
@@ -101,6 +103,8 @@ function AutoLive() {
             </section>
 
             <AutoPeople />
+
+            <WaGuardPanel />
           </>
         )}
       </main>
