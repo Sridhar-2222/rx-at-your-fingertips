@@ -4400,6 +4400,14 @@ export type Database = {
         Returns: string
       }
       auto_admin_live: { Args: never; Returns: Json }
+      auto_admin_active: { Args: { p_on: boolean; p_phone: string; p_role: string }; Returns: boolean }
+      auto_admin_add_driver: { Args: { p_auto_number: string; p_name: string; p_phone: string }; Returns: Json }
+      auto_admin_add_passenger: { Args: { p_name: string; p_phone: string }; Returns: Json }
+      auto_admin_code: { Args: { p_phone: string; p_role: string }; Returns: Json }
+      wa_admin_open_all: { Args: { p_on: boolean }; Returns: boolean }
+      wa_admin_replies: { Args: never; Returns: Json }
+      wa_admin_reply_set: { Args: { p_name: string; p_number: string; p_on: boolean }; Returns: string }
+      wa_reply_ok: { Args: { p_number: string }; Returns: boolean }
       bs_is_owner: { Args: { p_shop: string }; Returns: boolean }
       bs_photo_ok: { Args: { p_name: string }; Returns: boolean }
       bs_set_owner: {

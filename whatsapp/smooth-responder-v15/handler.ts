@@ -35,6 +35,8 @@ export type Deps = {
   autoNews?(): Promise<{ news: AutoNews; phoneNumberId: string | null }[]>;
   /** v15: is this the timer's key? (Vault fingertip_bot_secret, compared inside the database.) */
   newsKeyOk?(key: string): Promise<boolean>;
+  /** v15 (26 Nov): the owner's reply list on /auto-live (wa_reply_ok: wa_reply_allow, or "answer everyone"). */
+  replyOk?(n: string): Promise<boolean>;
   background(p: Promise<unknown>): void;
   log(event: string, data?: Record<string, unknown>): void;
 };
@@ -50,13 +52,15 @@ export async function sha256Hex(s: string): Promise<string> {
 
 export const mask = (n: string) => (n.length > 4 ? "…" + n.slice(-4) : "…");
 
-// Live sending needs ALL of: WA_LIVE_SEND=true, an access token, and the recipient in WA_TEST_RECIPIENTS.
-export function makeSender(env: Env, log: Deps["log"]): Sender {
+// Live sending needs ALL of: WA_LIVE_SEND=true, an access token, and the recipient in WA_TEST_RECIPIENTS
+// or (26 Nov) allowed by replyOk = the owner's list on /auto-live. A failing check counts as not allowed.
+export function makeSender(env: Env, log: Deps["log"], replyOk?: (n: string) => Promise<boolean>): Sender {
   return async (body, phoneNumberId) => {
     const to = String((body as { to?: string }).to ?? "");
     const allow = (env("WA_TEST_RECIPIENTS") ?? "").split(",").map((x) => x.trim()).filter(Boolean);
     const token = env("WHATSAPP_ACCESS_TOKEN");
-    if (env("WA_LIVE_SEND") !== "true" || !allow.includes(to)) { log("reply_dry_run", { to: mask(to) }); return { id: null, status: "dry_run", error: null }; }
+    const listed = allow.includes(to) || (env("WA_LIVE_SEND") === "true" && /^\d{6,15}$/.test(to) && !!replyOk && await replyOk(to).catch(() => false));
+    if (env("WA_LIVE_SEND") !== "true" || !listed) { log("reply_dry_run", { to: mask(to) }); return { id: null, status: "dry_run", error: null }; }
     if (!token || !phoneNumberId) return { id: null, status: "failed", error: "not_configured" };
     const res = await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(phoneNumberId)}/messages`, {
       method: "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" }, body: JSON.stringify(body),
@@ -90,7 +94,7 @@ export async function processRow(id: number, deps: Deps, env: Env) {
       if (s !== undefined) return s;
       return ops ? handleOps(m, lang, appUrl, ops) : undefined;
     } : undefined;
-    const r = await processPayload(row.payload, deps.store, makeSender(env, deps.log), appUrl, hook);
+    const r = await processPayload(row.payload, deps.store, makeSender(env, deps.log, deps.replyOk), appUrl, hook);
     await deps.finish(id);
     deps.log("processed", { id, ...r });
   } catch (e) {
@@ -102,7 +106,7 @@ export async function processRow(id: number, deps: Deps, env: Env) {
 /** v15: send each ride's news once (the database marks it told when it hands it over). */
 export async function sendAutoNews(deps: Deps, env: Env) {
   if (!deps.autoNews) return;
-  const send = makeSender(env, deps.log);
+  const send = makeSender(env, deps.log, deps.replyOk);
   for (const { news, phoneNumberId } of await deps.autoNews()) {
     const text = newsText(news);
     if (!text || !/^\d{6,15}$/.test(news.phone)) continue;
@@ -433,6 +437,7 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
   };
   return {
     store, ops, seva, shops: shopsOps, autos, background, log,
+    async replyOk(n) { return must(await db.rpc("wa_reply_ok", { p_number: n })).data === true; },
     async newsKeyOk(key) { return must(await db.rpc("auto_wa_key_ok", { p_key: key })).data === true; },
     async autoNews() {
       const rows = (must(await db.rpc("auto_wa_due_svc")).data ?? []) as AutoNews[];

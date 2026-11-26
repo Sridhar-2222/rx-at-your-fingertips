@@ -94,6 +94,23 @@ Deno.test("live send stays off even with WA_LIVE_SEND unless recipient is allow-
   } finally { globalThis.fetch = orig; }
 });
 
+Deno.test("owner's reply list (wa_reply_ok) lets a number get live replies; a failing check stays dry run", async () => {
+  const live = envOf({ WHATSAPP_APP_SECRET: SECRET, WA_LIVE_SEND: "true", WHATSAPP_ACCESS_TOKEN: "t" });
+  let called = 0; const orig = globalThis.fetch;
+  globalThis.fetch = (() => { called++; return Promise.resolve(new Response('{"messages":[{"id":"x"}]}')); }) as typeof fetch;
+  try {
+    const f = fake(); f.deps.replyOk = (n) => Promise.resolve(n === "919000000001");
+    await post(f, body("m1", "hi"), live);
+    assertEquals(called, 1); assertEquals(f.out[0].status, "accepted");
+    const g = fake(); g.deps.replyOk = () => Promise.reject(new Error("db down"));
+    await post(g, body("m1", "hi"), live);
+    assertEquals(called, 1); assertEquals(g.out[0].status, "dry_run");
+    const h = fake(); h.deps.replyOk = () => Promise.resolve(true);
+    await post(h, body("m1", "hi"));   // WA_LIVE_SEND off: the list never turns sending on
+    assertEquals(called, 1); assertEquals(h.out[0].status, "dry_run");
+  } finally { globalThis.fetch = orig; }
+});
+
 Deno.test("processing failure keeps row pending for retry; logs contain no phone or text", async () => {
   const f = fake(); f.deps.archive = () => Promise.reject(new Error("db down"));
   assertEquals(await post(f, body("m1", "hi")), 200);

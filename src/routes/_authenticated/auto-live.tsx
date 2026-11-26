@@ -1,4 +1,5 @@
-// Admin live view of Fingertip Auto drivers, passengers and rides (platform owner only; read-only).
+// Admin live view of Fingertip Auto drivers, passengers and rides (platform owner only).
+// 26 Nov 2026: plus "Add people" (components/auto-people.tsx) so the owner adds drivers / customers without Supabase.
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { SiteShell } from "@/components/site-shell";
@@ -7,6 +8,7 @@ import { Loading, LoadFailed } from "@/components/net-status";
 import { usePlatformOwner } from "@/hooks/use-platform-owner";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/lib/i18n";
+import { AutoPeople, PersonActions } from "@/components/auto-people";
 import { ago, gpsFresh, liveUi as u, mapLink, phoneShow, rideState, type Live } from "@/lib/auto-live";
 
 export const Route = createFileRoute("/_authenticated/auto-live")({
@@ -77,6 +79,8 @@ function AutoLive() {
                       {d.last_ping_at ? <span className={fresh ? "text-green-800" : "text-red-800"}>{t(u.gpsAgo)} {ago(d.last_ping_at, now)}</span> : t(u.gpsNever)}
                     </div>
                     {map && <a className="text-sm text-primary underline" href={map} target="_blank" rel="noreferrer">📍 {t(u.map)}</a>}
+                    {!d.active && <div className="text-sm font-bold text-red-800">⛔ {t(u.removed)}</div>}
+                    <PersonActions role="driver" phone={d.phone} name={d.name} active={d.active} />
                   </div>
                 );
               })}
@@ -86,12 +90,17 @@ function AutoLive() {
               <h2 className="text-xl font-bold text-primary">{t(u.passengers)}</h2>
               {!q.data.passengers.length && <div>{t(u.none)}</div>}
               {q.data.passengers.map((p) => (
-                <div key={p.phone} className="flex items-center justify-between gap-2 rounded-2xl border p-3">
-                  <span className="font-bold">{p.name} · {phoneShow(p.phone)}</span>
-                  <span>{p.joined ? `✅ ${t(u.joined)}` : `⏳ ${t(u.notJoined)}`}</span>
+                <div key={p.phone} className="space-y-2 rounded-2xl border p-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-bold">{p.name} · {phoneShow(p.phone)}</span>
+                    <span>{!p.active ? `⛔ ${t(u.removed)}` : p.joined ? `✅ ${t(u.joined)}` : `⏳ ${t(u.notJoined)}`}</span>
+                  </div>
+                  <PersonActions role="passenger" phone={p.phone} name={p.name} active={p.active} />
                 </div>
               ))}
             </section>
+
+            <AutoPeople />
           </>
         )}
       </main>
