@@ -53,7 +53,7 @@ export function HandoverCheck({ kind, refId, done, onConfirmed }: { kind: Handov
     ? res.reason === "wrong" ? `${t(h.wrong)} ${res.left ?? ""}`
       : res.reason === "locked" ? t(h.locked)
       : res.reason === "not_ready" ? t(h.notReady)
-      : res.reason === "no_code_yet" ? t(h.noCode) : t(h.failed)
+      : t(h.failed)
     : null;
   return (
     <form className="space-y-2" onSubmit={(e) => { e.preventDefault(); if (code.length === 4) check.mutate(); }}>
