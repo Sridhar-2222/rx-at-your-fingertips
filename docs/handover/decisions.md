@@ -185,3 +185,13 @@ Owner reported every forwardable role link landed on the pharmacy. VerticalApp w
 Owner requested both spoken instructions and operating tasks by audio. Added one collapsed PageAudio panel under the header on every shared-shell page, including all five roles. Tell me how reads route-specific Telugu/English guidance using browser speech synthesis; the same steps remain visible as text. Let me speak uses browser speech recognition, with explicit microphone start, Stop and a 25-second bound. Exact unique visible button names or labelled field-name + value phrases become proposals. A person must tap Do this before a field changes or any button is activated; existing review/save/permission logic remains in place. Duplicate/unclear targets are refused. Password and sign-in-code dictation is excluded.
 
 Speech stops on route, query, language, account change, closing the panel, hiding the tab or unmount. A form edit, workspace switch or changed main content invalidates a pending proposal. No audio or transcripts are persisted by the app and no AI model is called; browser speech services may process recognition. Missing speech support gives a readable fallback. Voice availability, pronunciation, field entry and full jobs require phone acceptance; do not claim every form supports voice or every button can execute without a confirmation tap.
+
+## 26 November 2026 — sales bills may go to Gemini for the 30-day bill total (overrides the earlier rule)
+
+Owner decision: "Yes" to sending handwritten sales bill photos to Google Gemini, so that a voice command ("30 days sales total") can read every bill photo in a date range and report the total. This overrides the earlier rule that sales bills and prescriptions are never sent to an AI reader. The rule still stands for prescriptions and for the Gemma reader on product and purchase photos.
+
+What is allowed: the chemist's own sales bill photos, sent by a signed-in user through the new `read-bill` function only. The function does not store the photo. It returns suggested bill number, date, items, total and an unsure flag. Totals are calculated in code (`src/lib/bill-totals.ts`), not by the model. Every flagged bill is shown for a check and the spoken report names the errors.
+
+What is not allowed: prescriptions, customer names, phone numbers or addresses (the prompt asks the model to ignore them). Bill photos never go to WhatsApp (Rule 00).
+
+Shop staff must be told that bill photos are sent to Google Gemini before the feature is used. The privacy text should say so.
