@@ -4,6 +4,7 @@ import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { LoadError } from "@/components/load-error";
 import { useLang } from "@/lib/i18n";
+import { appPointerText } from "@/lib/app-pointer";
 import { psUi } from "@/lib/patient-shops";
 import { cardDate, cardText, mcUi, sortMeds, type CardMed } from "@/lib/med-card";
 
@@ -18,7 +19,7 @@ export const Route = createFileRoute("/_authenticated/my-medicines")({
 const today = () => new Date().toISOString().slice(0, 10);
 
 function MedCardPage() {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const [msg, setMsg] = useState<string | null>(null);
   const data = useQuery({
     queryKey: ["med-card"],
@@ -46,7 +47,8 @@ function MedCardPage() {
   const meds = sortMeds(data.data?.meds ?? []);
   async function share() {
     if (!data.data) return;
-    const text = cardText(data.data.meds, data.data, today(), t);
+    // The medicine list stays in the app; the share only points to it (owner rule, 26 Nov 2026).
+    const text = appPointerText(lang, t(mcUi.title), null, window.location.origin, "/my-medicines");
     try {
       if (navigator.share) {
         await navigator.share({ title: t(mcUi.title), text });
