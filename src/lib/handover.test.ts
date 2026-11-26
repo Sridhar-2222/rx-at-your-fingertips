@@ -26,12 +26,12 @@ test("parseCheck", () => {
 test("ready states match the database", () => {
   expect(["accepted", "part_fulfilled", "billed"].every(tradeOrderReady)).toBe(true);
   expect(["submitted", "rejected", "cancelled"].some(tradeOrderReady)).toBe(false);
-  const sql = readFileSync("supabase/migrations/20261126090000_handover_codes.sql", "utf8");
+  const sql = readFileSync("supabase/migrations/20261126044329_handover_codes.sql", "utf8");
   expect(sql).toContain("o.status in ('accepted', 'part_fulfilled', 'billed')");
 });
 
 test("code is never sent anywhere and the provider never reads it", () => {
-  const sql = readFileSync("supabase/migrations/20261126090000_handover_codes.sql", "utf8");
+  const sql = readFileSync("supabase/migrations/20261126044329_handover_codes.sql", "utf8");
   expect(sql).toContain("revoke all on public.handover_codes from public, anon, authenticated");
   expect(sql).toMatch(/is distinct from 'customer' then raise exception 'not_allowed'/);
   expect(sql.replace(/--.*$/gm, "")).not.toMatch(/whatsapp|sms|net\.http/i);

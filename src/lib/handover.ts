@@ -1,6 +1,6 @@
 // Handover codes (owner, 26 Nov 2026, "like Rapido"): the customer's screen shows a 4-digit code; the other party
 // types the code the customer tells them, to confirm the handover. Never sent by SMS / WhatsApp / email.
-// Database: supabase/migrations/20261126090000_handover_codes.sql (my_handover_code, confirm_handover, handover_done).
+// Database: supabase/migrations/20261126044329_handover_codes.sql (my_handover_code, confirm_handover, handover_done).
 export type HandoverKind = "trade_order" | "biz_order" | "bs_request" | "preorder" | "hospital";
 export type ShowCode = { ready: false } | { ready: true; code: string } | { ready: true; confirmedAt: string };
 export type CheckResult = { ok: true } | { ok: false; reason: "wrong" | "locked" | "not_ready" | "no_code_yet" | "failed"; left?: number };
