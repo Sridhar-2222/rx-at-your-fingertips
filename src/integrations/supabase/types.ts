@@ -4456,6 +4456,7 @@ export type Database = {
       claude_read_limit_of: { Args: { p_business: string }; Returns: number }
       claude_read_month: { Args: never; Returns: string }
       close_care_inquiry: { Args: { p_id: string }; Returns: undefined }
+      check_my_pin: { Args: { p_pin: string }; Returns: Json }
       confirm_handover: {
         Args: { p_code: string; p_kind: string; p_ref: string }
         Returns: Json
@@ -4844,6 +4845,7 @@ export type Database = {
         Returns: string
       }
       member_role: { Args: { p_business: string }; Returns: string }
+      my_pin: { Args: never; Returns: Json }
       my_handover_code: {
         Args: { p_kind: string; p_ref: string }
         Returns: Json
