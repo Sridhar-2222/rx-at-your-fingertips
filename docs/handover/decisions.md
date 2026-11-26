@@ -214,3 +214,17 @@ Rules: no product photos on bill pages; nothing about bills or totals goes to Wh
 - DONE (dummy set, scratchpad/dummy-bills): D1–D5 sales (D5 deliberately does not add up), P1 purchase, X1 product label (must be rejected). expected.json has each expected kind and total; the totals run gives sales Rs 411.50, purchase Rs 330, one non-bill, one items_mismatch flag.
 - WAITING FOR OWNER, tomorrow: live photo test (needs a signed-in login and the real photos); accuracy on 10–20 real handwritten bills; staff notice about Gemini; merge of the driver-app PIN card; choice of the Android publish date.
 - WAITING FOR SESSION B: gallery, voice and upload panel on `claude/bill-phone`.
+
+## 26 Nov 2026 — scam protection: what is claimed, and who builds it
+
+Claim only what is tested. Do not say the app "resists scammers" in general. Say: "The app protects its own screens and sign-in, blocks faked locations on rides, shares a blocklist between our bot and app, and warns on new devices and remote-access apps. It cannot protect other apps, calls or chats."
+
+Keep:
+- Mock-location check for rides and pickups (Android `isFromMockProvider`). Owner: Session B (Android shell).
+- Screenshot blocking and tap protection on sensitive screens. Owner: Session B.
+- Shared blocklist between bot and app, with pattern warnings in the bot (new number sending links or asking for OTP, money or bank details; many messages). Nothing is sent to a flagged number until the owner reviews it. Owner: Session A (bot and database). Live migration and bot deploy need the owner's go-ahead.
+- New-device warning and remote-access app warning: lightly claimed. Owner: Session B for the warning on the phone; Session A for the owner's message through WhatsApp (no money or medicine words).
+
+Leave out: reading the person's other chats, calls or SMS; any claim that we stop scammers in general.
+
+Whole Android app: not built in one step. Session B keeps the Android shell and adds only the native features listed above. Session A keeps bot and server work. No whole-app Android build is started until the bill features are merged.
