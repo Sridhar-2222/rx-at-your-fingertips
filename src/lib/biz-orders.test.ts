@@ -73,22 +73,19 @@ describe("status rules (same as the database)", () => {
   });
 });
 
-describe("WhatsApp messages (sent from people's own WhatsApp)", () => {
+describe("WhatsApp messages point to the app and never list items or prices", () => {
   const o = { number: 7, lines: [{ name: "Cement", qty: 10, unit: "bag", price_paise: 42000 }], note: "Deliver Monday", reply: "Free delivery", valid_until: "2026-11-16" };
-  test("customer → shop", () => {
+  test("customer → shop: no items", () => {
     const m = orderMessage(o, "Ravi Hardware", "en", "https://x.app");
     expect(m).toContain("order #7");
-    expect(m).toContain("• Cement × 10 bag");
-    expect(m).toContain("Deliver Monday");
     expect(m).toContain("https://x.app/business-app");
+    expect(m).not.toContain("Cement");
   });
-  test("shop → customer, with the total and the date", () => {
+  test("shop → customer: no items or prices", () => {
     const m = quoteMessage(o, "Ravi Hardware", "en", "https://x.app");
     expect(m).toContain("Quote #7 from Ravi Hardware");
-    expect(m).toContain("• Cement × 10 bag = ₹4,200");
-    expect(m).toContain("Total: ₹4,200");
-    expect(m).toContain("Valid until 16/11/2026");
     expect(m).toContain("https://x.app/customer-app");
-    expect(quoteMessage(o, "Ravi", "te")).toContain("మొత్తం: ₹4,200");
+    expect(m).not.toMatch(/₹|Cement|Total/);
+    expect(quoteMessage(o, "Ravi", "te")).not.toMatch(/₹|Cement/);
   });
 });

@@ -97,21 +97,16 @@ export function customerActions(s: Status): ("accept" | "decline" | "cancel")[] 
   return [];
 }
 
-/** The message a customer sends from their own WhatsApp after ordering. */
-export function orderMessage(o: Pick<Order, "number" | "lines" | "note">, businessName: string, lang: "en" | "te", origin = "https://rx-fingertip.lovable.app"): string {
-  const items = o.lines.map((l) => `• ${l.name} × ${qtyText(l)}`).join("\n");
+/** Order and quote messages never list items or prices on WhatsApp (Rule 00, 21 Nov 2026): one line that points to the app. */
+export function orderMessage(o: Pick<Order, "number">, businessName: string, lang: "en" | "te", origin = "https://rx-fingertip.lovable.app"): string {
   return lang === "te"
-    ? `${businessName} గారికి, నేను Fingertip లో ఆర్డర్ ${orderRef(o)} పంపాను:\n${items}${o.note ? `\n${o.note}` : ""}\nధర పంపండి: ${origin}/business-app`
-    : `Hello ${businessName}, I sent order ${orderRef(o)} on Fingertip:\n${items}${o.note ? `\n${o.note}` : ""}\nPlease send the price: ${origin}/business-app`;
+    ? `${businessName} గారికి, నేను Fingertip లో ఆర్డర్ ${orderRef(o)} పెట్టాను. యాప్‌లో చూడండి: ${origin}/business-app`
+    : `Hello ${businessName}, I placed order ${orderRef(o)} on Fingertip. See it in the app: ${origin}/business-app`;
 }
-/** The message a business sends from its own WhatsApp after quoting. */
-export function quoteMessage(o: Pick<Order, "number" | "lines" | "reply" | "valid_until">, businessName: string, lang: "en" | "te", origin = "https://rx-fingertip.lovable.app"): string {
-  const items = o.lines.map((l) => `• ${l.name} × ${qtyText(l)} = ${rupees(lineTotal(l))}`).join("\n");
-  const sum = rupees(total(o.lines));
-  const until = o.valid_until ? new Date(`${o.valid_until}T00:00:00`).toLocaleDateString("en-IN") : null;
+export function quoteMessage(o: Pick<Order, "number">, businessName: string, lang: "en" | "te", origin = "https://rx-fingertip.lovable.app"): string {
   return lang === "te"
-    ? `${businessName} నుండి కోట్ ${orderRef(o)}:\n${items}\nమొత్తం: ${sum}${until ? `\n${until} వరకు చెల్లుతుంది` : ""}${o.reply ? `\n${o.reply}` : ""}\nఅంగీకరించడానికి: ${origin}/customer-app`
-    : `Quote ${orderRef(o)} from ${businessName}:\n${items}\nTotal: ${sum}${until ? `\nValid until ${until}` : ""}${o.reply ? `\n${o.reply}` : ""}\nAccept or decline: ${origin}/customer-app`;
+    ? `${businessName} నుండి కోట్ ${orderRef(o)} ఉంది. యాప్‌లో చూడండి: ${origin}/customer-app`
+    : `Quote ${orderRef(o)} from ${businessName} is ready. See it in the app: ${origin}/customer-app`;
 }
 
 const p = (en: string, te: string) => ({ en, te });
