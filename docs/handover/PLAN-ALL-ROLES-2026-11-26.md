@@ -60,3 +60,11 @@ Free for now: everything in §4. The app runs without any paid item except the P
 2. Session A (this one): finish `read-bill` for sales + purchase kinds, product rejection, and the dummy-bill test set; deploy only the function change, with the change noted in decisions.md.
 3. Session B (other Claude): `claude/bill-phone` — gallery, voice, upload panel on bill pages only, per the brief.
 4. Owner: test on a phone; tell staff bill photos go to Gemini; decide when to publish the Android app.
+
+## Seva: scope and privacy limits (recorded 26 Nov 2026)
+- Seva is a free, public community help board: anyone can offer or ask for a local service. It has no sign-in; each person has a code and a random phone key.
+- Access today needs a smartphone or internet: the web page, or WhatsApp (SEVA / JOIN). A basic feature phone or a fixed landline can't use it.
+- Feature-phone access (voice or SMS) is a separate project. It costs money per call or message and needs a provider. Not started.
+- No Seva listing or request is sent to any authority. Admins can see listings in the database only, as the owner does.
+- Passing any person's details to an authority needs a clear legal basis, each person's explicit consent, and a data-protection review first. Not allowed without that.
+- Medicines can't be listed (database rule). Categories come from a fixed, non-medical list.
