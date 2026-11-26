@@ -16,6 +16,7 @@ function fake() {
     },
     async setPlace(id, place) { const r = rides.find((x) => x.id === id)!; r.destination_name = place; calls.push(`place:${place}`); return r; },
     async search(id) { const r = rides.find((x) => x.id === id)!; r.status = "SEARCHING"; calls.push("search"); return 2; },
+    async radiusKm() { return 6; },
     async cancel(n) { const r = rides.find((x) => x.phone === n && x.status !== "CANCELLED"); if (r) r.status = "CANCELLED"; return !!r; },
     async hear() { return "బస్ స్టాండ్ కి వెళ్ళాలి"; },
   };
@@ -61,6 +62,15 @@ Deno.test("cancel only when there is a ride", async () => {
   await handleAutos(msg({ text: "AUTO" }), "te", ops);
   const r = await handleAutos(msg({ text: "రద్దు" }), "te", ops);
   assert(r?.[0]?.text?.includes("రద్దు చేశాము"));
+});
+
+Deno.test("no auto nearby says the live distance", async () => {
+  const { ops } = fake();
+  ops.search = async () => 0;
+  await handleAutos(msg({ text: "AUTO" }), "en", ops);
+  await handleAutos(msg({ text: "5" }), "en", ops);
+  const r = await handleAutos(msg({ kind: "location", loc: { lat: 18.43, lng: 79.12 } }), "en", ops);
+  assert(r?.[0]?.text?.includes("within 6 km"));
 });
 
 Deno.test("place matching and news text", () => {

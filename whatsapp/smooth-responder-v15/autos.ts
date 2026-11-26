@@ -17,6 +17,8 @@ export type AutoOps = {
   setPlace(rideId: string, place: string): Promise<Ride | null>;
   /** Number of drivers alerted (0 = no auto nearby; the ride is closed). */
   search(rideId: string, lat: number, lng: number): Promise<number>;
+  /** How far drivers are searched (dispatch_settings.search_radius_m), in km. */
+  radiusKm(): Promise<number>;
   cancel(n: string): Promise<boolean>;
   /** Voice note → words (Telugu). null when speech is not set up; "" when nothing was heard. */
   hear(mediaId: string, phoneNumberId: string | null): Promise<string | null>;
@@ -83,8 +85,11 @@ export async function handleAutos(m: Inbound, lang: Lang, ops: AutoOps): Promise
     }
     if (!w.destination_name) return [{ text: askPlace(lang) }];
     const k = await ops.search(w.id, m.loc.lat, m.loc.lng);
-    if (!k) return say(lang, "😔 క్షమించండి, ఇప్పుడు 3 కి.మీ. లోపల ఖాళీ ఆటోలు లేవు. కొద్దిసేపటి తర్వాత మళ్ళీ AUTO పంపండి.",
-      "😔 Sorry, no free autos within 3 km right now. Send AUTO again in a few minutes.");
+    if (!k) {
+      const km = await ops.radiusKm();
+      return say(lang, `😔 క్షమించండి, ఇప్పుడు ${km} కి.మీ. లోపల ఖాళీ ఆటోలు లేవు. కొద్దిసేపటి తర్వాత మళ్ళీ AUTO పంపండి.`,
+        `😔 Sorry, no free autos within ${km} km right now. Send AUTO again in a few minutes.`);
+    }
     return say(lang, `🔔 దగ్గరలో ఉన్న ${k} ఆటోలకు చెప్పాము. 30 సెకన్లలో తెలియజేస్తాం.`, `🔔 We alerted ${k} nearby auto${k === 1 ? "" : "s"}. We'll tell you within 30 seconds.`);
   }
 
