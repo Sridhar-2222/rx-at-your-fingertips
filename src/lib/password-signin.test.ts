@@ -15,6 +15,7 @@ test("server errors become plain messages", () => {
   expect(
     pwProblem({ code: "weak_password", message: "Password should be at least 6 characters" }),
   ).toBe("short");
+  expect(pwProblem({ code: "email_not_confirmed", message: "Email not confirmed" })).toBe("unconfirmed");
   expect(pwProblem(null)).toBe("failed");
 });
 
