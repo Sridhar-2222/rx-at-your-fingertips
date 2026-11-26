@@ -45,14 +45,14 @@ entry), then put your name here in the same commit as your first change.
 | --- | --- | --- | --- |
 | 1 | Hostinger VPS hosts Paperclip (https://srv1982295.hstgr.cloud) | Owner | Done — renewed 26 Nov |
 | 1b | Paperclip RXF-1 blocked: assignee (ChatGPT agent) not invokable; recovery action 00ccf35d-… Diagnose in Paperclip UI (agent status, budget, Test environment, last run error); add a claude_local agent on the VPS (Claude Code CLI logged in with the owner's subscription), then reassign RXF-1 via the board recovery action | Owner + Claude via Claude in Chrome (laptop) | Open |
-| 2 | Sign-in emails: Brevo domain rxfinger.com + GoDaddy DNS + Supabase SMTP + `{{ .Token }}` in templates | Manus, owner pastes SMTP key | Open |
+| 2 | Sign-in emails | Owner + Claude | Done 26 Nov — Brevo SMTP live, codes arrive (see log) |
 | 3 | Simple screens: chemist/distributor switch; Link distributor / My code; "Type it" for unclear lines; partial qty | Claude | Done 13 Nov (needs Publish + phone test) |
 | 4 | Test the loop with +chem/+dist (photo → order → confirm), stock photos, Android test app | Manus | Waiting on 2 |
 | 5 | Remove instruction text from pages under "More" | Claude | PR open (needs merge + Publish) |
 | 6 | Order-confirmed notification to chemist (Android) | Claude or Codex | Open |
 | 6b | Before cleanup: map each live app to its database; Manus Supabase connector read-only; Manus GitHub = Sridhar-2222 read-only (ChatGPT review) | ChatGPT reviews, Manus checks, owner approves | Open |
 | 7 | Cleanup: delete items marked Remove in the owner's accounts doc, only after 6b | Owner | Waiting approval |
-| 8 | Find owner email of Sai Stock's Supabase project zpbpacxsmztxtgnvigto | Owner / Manus | Open |
+| 8 | Sai Stock's Supabase project zpbpacxsmztxtgnvigto | Owner | Found 26 Nov: owner's own login, org "sri vasudevava services", project "ai-in-the-racks", PAUSED (owner decides restore) |
 | 9 | Play Store release (needs android.keystore) | Claude/Codex after owner finds key | Blocked |
 | 10 | Move hosting to Cloudflare (docs/hosting/CLOUDFLARE.md) | Owner + any helper | Later |
 
@@ -114,6 +114,7 @@ Helpers merge to `main` on green Checks. Only the owner publishes (Lovable Publi
 - Sai Stock is a separate live app on a different Supabase (zpbpacxsmztxtgnvigto) — do not touch.
 
 ## Log (newest first)
+- 26 Nov 2026 · Claude + owner · SIGN-IN EMAILS FIXED (task 2): Supabase custom SMTP = Brevo (smtp-relay.brevo.com:587, login c2c45a001@smtp-brevo.com, sender sridharrenukunta91@gmail.com "Rx Fingertip"; key entered by the owner only, never in code or chat). Brevo IP blocking for SMTP keys turned OFF (Supabase IPs vary). Email limit raised by Supabase from 2/h to 30/h (auth log). Templates Magic link and Confirm signup now show {{ .Token }} (subject "Your Rx Fingertip code: {{ .Token }}") plus the link. Email OTP length set back to 6 (it was 8). Owner tested in an incognito tab: code arrived. Brevo SMTP keys expire after 90 days unused; one key was exposed in a screenshot and replaced — owner to delete unused old keys. Also found Sai Stock (task 8) paused in org "sri vasudevava services".
 - 26 Nov 2026 · Claude · RELEASED the baton (all merged: #343 catalogue details, #344 bot v14 = live version 49). Owner asked to record lanes: ChatGPT/Codex = CI + acceptance tests + Care (patient/doctor/hospital, step 5B), draft PRs only; Claude = Trade (chemist/distributor) + Platform (sign-in emails, bot, auto app, all live DB changes and deploys). Found: every Checks run on main fails in ~3 s (private-repo billing), so local checks are pasted into PRs until fixed. Hostinger renewed by owner (task 1 done).
 - 25 Nov 2026 · Claude · Owner "Yes make bot update" + "And make redeploy": migration 20261125184212_bs_wa_details LIVE (rolled-back test: both names, about, unit and details returned; anon blocked). Bot v14 DEPLOYED as smooth-responder version 49 (live files = repo v14 byte-for-byte; 403/401/401). WhatsApp product photos now show Telugu + English names, unit price and details; shop card shows both names + about; shop link carries the credit. Rollback = v13 (version 48).
 - 25 Nov 2026 · Claude · Owner "apply and merge": catalogue migration applied LIVE as 20261125183612_bs_catalogue_details (verified: 4 product + 2 shop columns, 1 shop / 0 products unchanged); file renamed, pending list emptied, live-dry-run rebuilt; branch merged to main. Owner to Publish in Lovable.
