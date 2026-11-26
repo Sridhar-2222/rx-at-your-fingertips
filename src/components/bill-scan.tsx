@@ -21,7 +21,7 @@ const ui = {
   reading: p("Reading bill {n} of {m}…", "బిల్లు {n}/{m} చదువుతోంది…"),
   total: p("Total of the bills read", "చదివిన బిల్లుల మొత్తం"),
   check: p("Check these", "వీటిని చూడండి"),
-  failed: p("Could not read this photo. Retake it, or type the bill below.", "ఈ ఫోటో చదవలేకపోయాం. మళ్ళీ తీయండి, లేదా కింద బిల్లు టైప్ చేయండి."),
+  failed: p("Not read as a purchase bill. Take a clear photo of the whole bill page (printed or handwritten), or type it below. Product photos go to Photo Desk, not here.", "ఇది కొనుగోలు బిల్లుగా చదవలేదు. మొత్తం బిల్లు పేజీ స్పష్టంగా ఫోటో తీయండి (ముద్రించినది లేదా చేతిరాత), లేదా కింద టైప్ చేయండి. ప్రొడక్ట్ ఫోటోలు ఇక్కడ కాదు, Photo Desk లో."),
   listen: p("Read the total aloud", "మొత్తం చదివి వినిపించండి"),
   reasons: {
     unsure: p("reader not sure", "చదవడంలో అనుమానం"),

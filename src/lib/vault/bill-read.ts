@@ -24,7 +24,8 @@ const GST_RATES = [0, 0.1, 0.25, 1.5, 3, 5, 6, 12, 18, 28, 40];
 
 export function billPrompt(): string {
   return [
-    "You are reading ONE Indian GST purchase bill (tax invoice) from a supplier, photographed by the buyer.",
+    "You are reading ONE purchase bill or supplier invoice photographed by the buyer. It may be printed or handwritten, GST or non-GST.",
+    "Only read a purchase bill or invoice page. If the photo is a medicine or product label, a shelf, a person, a sales slip, a prescription or anything else that is not a supplier bill, return {}.",
     "Return ONLY a JSON object, no prose, with these keys:",
     'supplier (seller business name), supplier_gstin (15 characters, the SELLER\'s GSTIN, not the buyer\'s), number (invoice number), date (YYYY-MM-DD),',
     "items (array, at most 40, each: description, hsn, qty, rate = price per unit BEFORE tax in rupees, gst_rate = GST percent),",
