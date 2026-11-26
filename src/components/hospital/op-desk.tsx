@@ -5,6 +5,7 @@ import { useLang } from "@/lib/i18n";
 import { OnlineAsk, useListen } from "@/components/speech-input";
 import { parsePatient } from "@/lib/patient-say";
 import { shareText } from "@/lib/share-text";
+import { appPointerText } from "@/lib/app-pointer";
 import {
   medicineLine,
   parseMedicines,
@@ -498,7 +499,7 @@ function Consultation({
         </button>
         <button
           type="button"
-          onClick={() => void shareText(rxText())}
+          onClick={() => void shareText(appPointerText(lang === "te" ? "te" : "en", lang === "te" ? "ప్రిస్క్రిప్షన్ సిద్ధం" : "Prescription ready", v.token ? `${t(u.token)} ${v.token}` : null, window.location.origin, "/my-records"))}
           className={`${outline} min-h-14`}
         >
           {t(u.sendRx)}

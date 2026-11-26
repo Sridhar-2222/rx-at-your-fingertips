@@ -7,7 +7,8 @@ import { parseQuestion } from "./voice-answers";
 import { answerQuestion } from "./voice-answer-data";
 import { toRow, formProblem, blankPatient, type PatientForm } from "./patient-register";
 import { reminderUrl } from "./vault/khata";
-import { PLACES, prescriptionLines, reminderMessage, type Choice, type Draft, type JourneyId, type Role } from "./voice-journeys";
+import { appPointerText } from "./app-pointer";
+import { PLACES, reminderMessage, type Choice, type Draft, type JourneyId, type Role } from "./voice-journeys";
 
 export type Outcome = { say: string; open?: string; share?: string };
 
@@ -69,8 +70,9 @@ export async function runJourney(id: JourneyId, d: Draft, lang: "en" | "te"): Pr
       return { say: te ? `${f.name} నమోదు అయ్యారు.` : `${f.name} is registered.` };
     }
     case "prescription": {
-      const body = prescriptionLines(d, lang).join("\n");
-      return { say: te ? "ప్రిస్క్రిప్షన్ సిద్ధం. పేషెంట్‌కు పంపండి." : "Prescription ready. Send it to the patient.", share: body };
+      // Medicines stay in the app; the message only points to it (owner rule, 26 Nov 2026).
+      const base = typeof window !== "undefined" ? window.location.origin : "";
+      return { say: te ? "ప్రిస్క్రిప్షన్ సిద్ధం. పేషెంట్‌కు పంపండి." : "Prescription ready. Send it to the patient.", share: appPointerText(te ? "te" : "en", te ? "ప్రిస్క్రిప్షన్ సిద్ధం" : "Prescription ready", null, base, "/my-records") };
     }
   }
 }
