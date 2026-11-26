@@ -8,7 +8,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { checkSavedSignIn } from "@/lib/session-check";
 import { useLang } from "@/lib/i18n";
 import { authUi, normalizeOtp, OTP_RESEND_SECONDS, otpProblem, safeNext, validEmail, validOtp, type OtpProblem } from "@/lib/auth-content";
-import { PilotAccessRequest } from "@/components/pilot-access-request";
 import { invitedRole, parseInvitation } from "@/lib/pilot-sharing";
 
 // Sign-in with a one-time code sent by email (owner decision 7 Nov 2026: "replace pilot codes with proper sign-in",
@@ -39,7 +38,7 @@ const problemText = { wrong: authUi.otpWrong, too_many: authUi.otpTooMany, bad_e
 function AuthPage() {
   const { t } = useLang();
   const navigate = useNavigate();
-  const { next, task, role: invited, ref: referral } = Route.useSearch();
+  const { next, task, role: invited } = Route.useSearch();
   const dest = next ?? "/pharmacy";
   const [checking, setChecking] = useState(true);
   const [offline, setOffline] = useState(false);
@@ -275,7 +274,6 @@ function AuthPage() {
 
         {problem && <p role="alert" className="rounded-lg bg-destructive/10 p-3 text-sm font-semibold text-destructive">{t(problemText[problem])}</p>}
         {!checking && !offline && <p className="rounded-lg bg-secondary p-3 text-sm">{t(authUi.otpShopNote)}</p>}
-        <PilotAccessRequest invited={invited} referral={referral} />
       </div>
     </SiteShell>
   );
