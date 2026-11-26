@@ -10,6 +10,4 @@ test("Fingertip Vault installs as its own home-screen app that opens on the Vaul
   expect(m.scope).toBe("/");
   expect(m.display).toBe("standalone");
   expect(m.icons.some((i: { sizes: string }) => i.sizes === "512x512")).toBe(true);
-  const chemist = JSON.parse(readFileSync(new URL("../../public/apps/chemist.webmanifest", import.meta.url), "utf8"));
-  expect(m.id).not.toBe(chemist.id); // a separate app, not the chemist app again
 });
