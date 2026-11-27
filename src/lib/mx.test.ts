@@ -1,0 +1,77 @@
+import { describe, expect, test } from "bun:test";
+import { cleanWord, feePaid, FRAMES, HEALTH_JOBS, indiaToday, mxError, pageShareText, pageUrl, parsePostSpeech, parseProfileSpeech, sideLabel, validPhone, validUpi, validWord } from "./mx";
+
+const cats = HEALTH_JOBS.categories;
+
+describe("page words", () => {
+  test("3-12 letters/numbers, not only digits", () => {
+    expect(validWord("HJOBS")).toBe(true);
+    expect(validWord("AB")).toBe(false);
+    expect(validWord("1234")).toBe(false);
+    expect(validWord("hjobs")).toBe(false);
+    expect(cleanWord(" h-jobs 2 ")).toBe("HJOBS2");
+  });
+  test("phone and UPI shapes match the database", () => {
+    expect(validPhone("98765 43210")).toBe(true);
+    expect(validPhone("call me")).toBe(false);
+    expect(validUpi("healthjobs@upi")).toBe(true);
+    expect(validUpi("not a upi")).toBe(false);
+  });
+});
+
+describe("profile from one sentence", () => {
+  test("name, category, area, phone, about", () => {
+    const r = parseProfileSpeech("Lakshmi staff nurse 3 years ICU Karimnagar 9876543210", cats, ["Karimnagar", "Jagtial"]);
+    expect(r).toEqual({ name: "Lakshmi", phone: "9876543210", category: "Staff nurse", area: "Karimnagar", about: "3 years ICU" });
+  });
+  test("two-word names and an unknown capitalised area", () => {
+    const r = parseProfileSpeech("my name is Ravi Kumar lab technician DMLT Peddapalli", cats);
+    expect(r.name).toBe("Ravi Kumar");
+    expect(r.category).toBe("Lab technician");
+    expect(r.area).toBe("Peddapalli");
+    expect(r.about).toBe("DMLT");
+  });
+  test("phone with +91 and spaces; a non-mobile number stays in about", () => {
+    expect(parseProfileSpeech("Sita +91 98765 43210", cats).phone).toBe("9876543210");
+    expect(parseProfileSpeech("Sita 1234567890", cats).phone).toBe("");
+  });
+  test("categories with a slash match on their first part", () => {
+    expect(parseProfileSpeech("Ramu ward boy night shift", cats).category).toBe("Ward boy / aaya");
+  });
+});
+
+describe("post from one sentence", () => {
+  test("pay a month, category, title", () => {
+    expect(parsePostSpeech("Night duty staff nurse 18,000 a month", cats)).toEqual({ title: "Night duty staff nurse", pay: "₹18000 a month", category: "Staff nurse" });
+  });
+  test("pay a day in Telugu words", () => {
+    expect(parsePostSpeech("Loading helper 600 రోజుకు", FRAMES.labour.categories).pay).toBe("₹600 a day");
+  });
+  test("no pay given", () => {
+    expect(parsePostSpeech("Pharmacist needed", cats)).toEqual({ title: "Pharmacist needed", pay: "", category: "Pharmacist" });
+  });
+});
+
+describe("labels, fees, texts", () => {
+  const page = { a_label: "Hospitals", a_label_te: "ఆసుపత్రులు", b_label: "Workers", b_label_te: null };
+  test("side labels fall back to English", () => {
+    expect(sideLabel(page, "a", true)).toBe("ఆసుపత్రులు");
+    expect(sideLabel(page, "b", true)).toBe("Workers");
+  });
+  test("fee paid until today counts", () => {
+    expect(feePaid("2026-11-27", "2026-11-27")).toBe(true);
+    expect(feePaid("2026-11-26", "2026-11-27")).toBe(false);
+    expect(feePaid(null, "2026-11-27")).toBe(false);
+    expect(indiaToday(new Date("2026-11-27T20:00:00Z"))).toBe("2026-11-28");
+  });
+  test("error codes become plain words", () => {
+    expect(mxError("ERROR: fee_due", false)).toContain("fee");
+    expect(mxError("waiting_approval", true)).toContain("అనుమతించలేదు");
+    expect(mxError("weird", false)).toBe("That didn't work. Please try again.");
+  });
+  test("share text has the link and no phone numbers", () => {
+    const t = pageShareText({ name: "Health Jobs", name_te: null, word: "HJOBS", area: "Karimnagar" }, pageUrl("https://x.app/", "HJOBS"), false);
+    expect(t).toContain("https://x.app/p/HJOBS");
+    expect(/\d{10}/.test(t)).toBe(false);
+  });
+});

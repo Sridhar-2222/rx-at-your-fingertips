@@ -121,6 +121,8 @@ import { Route as DemoIndexRouteImport } from './routes/demo.index'
 import { Route as DemoRoleRouteImport } from './routes/demo.$role'
 import { Route as JobsGroupRouteImport } from './routes/jobs.$group'
 import { Route as JoinCodeRouteImport } from './routes/join.$code'
+import { Route as PIndexRouteImport } from './routes/p.index'
+import { Route as PWordRouteImport } from './routes/p.$word'
 import { Route as RolesRoleRouteImport } from './routes/roles.$role'
 import { Route as ShopIndexRouteImport } from './routes/shop.index'
 import { Route as ShopWordRouteImport } from './routes/shop.$word'
@@ -729,6 +731,16 @@ const JoinCodeRoute = JoinCodeRouteImport.update({
   path: '/join/$code',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PIndexRoute = PIndexRouteImport.update({
+  id: '/p/',
+  path: '/p/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PWordRoute = PWordRouteImport.update({
+  id: '/p/$word',
+  path: '/p/$word',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RolesRoleRoute = RolesRoleRouteImport.update({
   id: '/roles/$role',
   path: '/roles/$role',
@@ -961,6 +973,7 @@ export interface FileRoutesByFullPath {
   '/demo/$role': typeof DemoRoleRoute
   '/jobs/$group': typeof JobsGroupRoute
   '/join/$code': typeof JoinCodeRoute
+  '/p/$word': typeof PWordRoute
   '/roles/$role': typeof RolesRoleRoute
   '/shop/$word': typeof ShopWordRoute
   '/stock/checklist': typeof StockChecklistRoute
@@ -968,6 +981,7 @@ export interface FileRoutesByFullPath {
   '/talk/$biz': typeof TalkBizRoute
   '/dashboards/': typeof DashboardsIndexRoute
   '/demo/': typeof DemoIndexRoute
+  '/p/': typeof PIndexRoute
   '/shop/': typeof ShopIndexRoute
   '/stock/': typeof StockIndexRoute
   '/biz/$id': typeof AuthenticatedBizIdRoute
@@ -1097,6 +1111,7 @@ export interface FileRoutesByTo {
   '/demo/$role': typeof DemoRoleRoute
   '/jobs/$group': typeof JobsGroupRoute
   '/join/$code': typeof JoinCodeRoute
+  '/p/$word': typeof PWordRoute
   '/roles/$role': typeof RolesRoleRoute
   '/shop/$word': typeof ShopWordRoute
   '/stock/checklist': typeof StockChecklistRoute
@@ -1104,6 +1119,7 @@ export interface FileRoutesByTo {
   '/talk/$biz': typeof TalkBizRoute
   '/dashboards': typeof DashboardsIndexRoute
   '/demo': typeof DemoIndexRoute
+  '/p': typeof PIndexRoute
   '/shop': typeof ShopIndexRoute
   '/stock': typeof StockIndexRoute
   '/biz/$id': typeof AuthenticatedBizIdRoute
@@ -1235,6 +1251,7 @@ export interface FileRoutesById {
   '/demo/$role': typeof DemoRoleRoute
   '/jobs/$group': typeof JobsGroupRoute
   '/join/$code': typeof JoinCodeRoute
+  '/p/$word': typeof PWordRoute
   '/roles/$role': typeof RolesRoleRoute
   '/shop/$word': typeof ShopWordRoute
   '/stock/checklist': typeof StockChecklistRoute
@@ -1242,6 +1259,7 @@ export interface FileRoutesById {
   '/talk/$biz': typeof TalkBizRoute
   '/dashboards/': typeof DashboardsIndexRoute
   '/demo/': typeof DemoIndexRoute
+  '/p/': typeof PIndexRoute
   '/shop/': typeof ShopIndexRoute
   '/stock/': typeof StockIndexRoute
   '/_authenticated/biz_/$id': typeof AuthenticatedBizIdRoute
@@ -1373,6 +1391,7 @@ export interface FileRouteTypes {
     | '/demo/$role'
     | '/jobs/$group'
     | '/join/$code'
+    | '/p/$word'
     | '/roles/$role'
     | '/shop/$word'
     | '/stock/checklist'
@@ -1380,6 +1399,7 @@ export interface FileRouteTypes {
     | '/talk/$biz'
     | '/dashboards/'
     | '/demo/'
+    | '/p/'
     | '/shop/'
     | '/stock/'
     | '/biz/$id'
@@ -1509,6 +1529,7 @@ export interface FileRouteTypes {
     | '/demo/$role'
     | '/jobs/$group'
     | '/join/$code'
+    | '/p/$word'
     | '/roles/$role'
     | '/shop/$word'
     | '/stock/checklist'
@@ -1516,6 +1537,7 @@ export interface FileRouteTypes {
     | '/talk/$biz'
     | '/dashboards'
     | '/demo'
+    | '/p'
     | '/shop'
     | '/stock'
     | '/biz/$id'
@@ -1646,6 +1668,7 @@ export interface FileRouteTypes {
     | '/demo/$role'
     | '/jobs/$group'
     | '/join/$code'
+    | '/p/$word'
     | '/roles/$role'
     | '/shop/$word'
     | '/stock/checklist'
@@ -1653,6 +1676,7 @@ export interface FileRouteTypes {
     | '/talk/$biz'
     | '/dashboards/'
     | '/demo/'
+    | '/p/'
     | '/shop/'
     | '/stock/'
     | '/_authenticated/biz_/$id'
@@ -1722,6 +1746,7 @@ export interface RootRouteChildren {
   DemoRoleRoute: typeof DemoRoleRoute
   JobsGroupRoute: typeof JobsGroupRoute
   JoinCodeRoute: typeof JoinCodeRoute
+  PWordRoute: typeof PWordRoute
   RolesRoleRoute: typeof RolesRoleRoute
   ShopWordRoute: typeof ShopWordRoute
   StockChecklistRoute: typeof StockChecklistRoute
@@ -1729,6 +1754,7 @@ export interface RootRouteChildren {
   TalkBizRoute: typeof TalkBizRoute
   DashboardsIndexRoute: typeof DashboardsIndexRoute
   DemoIndexRoute: typeof DemoIndexRoute
+  PIndexRoute: typeof PIndexRoute
   ShopIndexRoute: typeof ShopIndexRoute
   StockIndexRoute: typeof StockIndexRoute
   VaultClaimCodeRoute: typeof VaultClaimCodeRoute
@@ -2521,6 +2547,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof JoinCodeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/p/': {
+      id: '/p/'
+      path: '/p'
+      fullPath: '/p/'
+      preLoaderRoute: typeof PIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/p/$word': {
+      id: '/p/$word'
+      path: '/p/$word'
+      fullPath: '/p/$word'
+      preLoaderRoute: typeof PWordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/roles/$role': {
       id: '/roles/$role'
       path: '/roles/$role'
@@ -2895,6 +2935,7 @@ const rootRouteChildren: RootRouteChildren = {
   DemoRoleRoute: DemoRoleRoute,
   JobsGroupRoute: JobsGroupRoute,
   JoinCodeRoute: JoinCodeRoute,
+  PWordRoute: PWordRoute,
   RolesRoleRoute: RolesRoleRoute,
   ShopWordRoute: ShopWordRoute,
   StockChecklistRoute: StockChecklistRoute,
@@ -2902,6 +2943,7 @@ const rootRouteChildren: RootRouteChildren = {
   TalkBizRoute: TalkBizRoute,
   DashboardsIndexRoute: DashboardsIndexRoute,
   DemoIndexRoute: DemoIndexRoute,
+  PIndexRoute: PIndexRoute,
   ShopIndexRoute: ShopIndexRoute,
   StockIndexRoute: StockIndexRoute,
   VaultClaimCodeRoute: VaultClaimCodeRoute,
