@@ -13,6 +13,7 @@ import { MATCH_BRAND, pageName, sideLabel, type MxPage } from "@/lib/mx";
 import { Feed } from "@/components/match/feed";
 import { JoinCard } from "@/components/match/join";
 import { CardExtras } from "@/components/match/card-extras";
+import { VaultReady } from "@/components/match/vault-ready";
 import { MyPosts, NewPost, People } from "@/components/match/posts";
 import { MyApplications } from "@/components/match/applications";
 import { AdminPanel } from "@/components/match/admin";
@@ -21,7 +22,10 @@ import { Note } from "@/components/match/ui";
 type Tab = "feed" | "me" | "post" | "people" | "apps" | "admin";
 const TABS: Tab[] = ["feed", "me", "post", "people", "apps", "admin"];
 export const Route = createFileRoute("/p/$word")({
-  validateSearch: (s: Record<string, unknown>): { tab?: Tab } => (TABS.includes(s["tab"] as Tab) ? { tab: s["tab"] as Tab } : {}),
+  validateSearch: (s: Record<string, unknown>): { tab?: Tab; side?: "a" | "b" } => ({
+    ...(TABS.includes(s["tab"] as Tab) ? { tab: s["tab"] as Tab } : {}),
+    ...(s["side"] === "a" || s["side"] === "b" ? { side: s["side"] } : {}),
+  }),
   head: () => ({ meta: [{ title: "Fingertip Pages" }] }),
   component: MatchPage,
 });
@@ -35,7 +39,13 @@ function MatchPage() {
   const [page, setPage] = useState<MxPage | null | undefined>(undefined);
   const [uid, setUid] = useState<string | null>(null);
   const [mine, setMine] = useState<MxMine | null>(null);
-  const [tab, setTab] = useState<Tab>(search.tab ?? "feed");
+  // A bot link (?tab=me&side=b) survives sign-in: the wish is kept on this phone for this page word, then used once.
+  const intentKey = `rxf-mx-intent:${word.toUpperCase()}`;
+  const [wish] = useState<{ tab?: Tab | undefined; side?: "a" | "b" | undefined }>(() => {
+    if (search.side || search.tab) { try { localStorage.setItem(intentKey, JSON.stringify({ tab: search.tab, side: search.side })); } catch { /* private mode */ } return { tab: search.tab, side: search.side }; }
+    try { return JSON.parse(localStorage.getItem(intentKey) ?? "{}") as { tab?: Tab | undefined; side?: "a" | "b" | undefined }; } catch { return {}; }
+  });
+  const [tab, setTab] = useState<Tab>(wish.tab ?? "feed");
   const [err, setErr] = useState("");
 
   async function loadPage() {
@@ -50,6 +60,8 @@ function MatchPage() {
     void loadPage();
   }, [word]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { void loadMine(); }, [page?.id, uid]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Once signed in and joined, the kept wish has done its job.
+  useEffect(() => { if (mine?.me) { try { localStorage.removeItem(intentKey); } catch { /* ignore */ } } }, [mine?.me, intentKey]);
 
   if (page === undefined) return <SiteShell brand={MATCH_BRAND}><p className="flex justify-center p-10"><Loader2 className="h-8 w-8 animate-spin text-primary" /></p></SiteShell>;
   if (page === null) return (
@@ -94,8 +106,9 @@ function MatchPage() {
         )}
         {shown === "feed" && <Feed page={page} me={me} signedIn={!!uid} />}
         {shown === "me" && uid && <>
+          {me && <VaultReady side={me.side} />}
           {me && <CardExtras key={`x-${me.id}`} page={page} me={me} onDone={reload} />}
-          <JoinCard key={me?.id ?? "new"} page={page} me={me} onDone={reload} />
+          <JoinCard key={me?.id ?? "new"} page={page} me={me} initialSide={wish.side} onDone={reload} />
         </>}
         {shown === "post" && mine && <>{me?.status === "approved" ? <NewPost page={page} onDone={reload} /> : <Note>{t({ en: "The operator will approve you before you can post.", te: "పోస్ట్ చేయడానికి ముందు నిర్వాహకులు అనుమతిస్తారు." })}</Note>}<MyPosts mine={mine} onChange={reload} /></>}
         {shown === "people" && <People page={page} />}

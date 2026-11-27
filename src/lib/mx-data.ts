@@ -13,6 +13,8 @@ export type MxFeedPost = { id: string; title: string; details: string | null; ca
 export type MxApplicant = { id: string; status: string; note: string | null; code: string | null; name: string; about: string | null; category: string | null; area: string | null; photo_path: string | null; words: string | null; experience: string | null; qualification: string | null; languages: string | null; cert_path: string | null; phone: string | null; phone_shared: boolean; free_today: boolean; created_at: string };
 export type MxPerson = { id: string; code: string | null; name: string; about: string | null; category: string | null; area: string | null; photo_path: string | null; experience: string | null; qualification: string | null; languages: string | null; words: string | null; free_today: boolean };
 export type MxAdmin = { counts: { waiting: number; a: number; b: number; open_posts: number; applications: number; hired: number }; members: MxMember[]; staff: { role: string; email: string }[] };
+export type MxMyCard = { word: string; page_name: string; side: Side; side_label: string; status: string; code: string | null; name: string; photo_path: string | null; cert_path: string | null; experience: string | null; joined_at: string };
+export type MxOwnerStats = { pages: number; people: number; employers: number; candidates: number; this_week: number; applications: number; hired: number };
 export type MxMyPage = { id: string; word: string; name: string; frame: string; active: boolean; role: string };
 
 /** Every call returns { data } or throws the database's message (shown with mxError). */
@@ -43,6 +45,8 @@ export const mx = {
   myPages: () => call<MxMyPage[]>("mx_my_pages"),
   createPage: (f: { word: string; name: string; frame: string; a_label: string; b_label: string; categories: string[]; area: string }) =>
     call<string>("mx_create_page", { p_word: f.word, p_name: f.name, p_frame: f.frame, p_a_label: f.a_label, p_b_label: f.b_label, p_categories: f.categories, p_area: f.area }),
+  myCards: () => call<MxMyCard[]>("mx_my_cards"),
+  ownerStats: () => call<MxOwnerStats>("mx_owner_stats"),
   updateCard: (page: string, fields: Record<string, string | null>) => call<null>("mx_update_card", { p_page: page, p_fields: fields }),
   sharePhone: (app: string, on: boolean) => call<null>("mx_share_phone", { p_app: app, p_on: on }),
   /** Upload a photo (shrunk on the phone) or certificate into my own folder: mx-files/<page>/<member>/<kind>-<uuid>.<ext>. */

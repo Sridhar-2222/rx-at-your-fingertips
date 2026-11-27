@@ -7,9 +7,9 @@ import { SiteShell } from "@/components/site-shell";
 import { useAppManifest } from "@/components/app-install";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/lib/i18n";
-import { mx, type MxMyPage } from "@/lib/mx-data";
+import { mx, type MxMyCard, type MxMyPage, type MxOwnerStats } from "@/lib/mx-data";
 import { cleanWord, MATCH_BRAND, mxError, validEmail, validWord, wordFromName } from "@/lib/mx";
-import { bigBtn, card, Field, input, Note, softBtn, SpeakButton } from "@/components/match/ui";
+import { bigBtn, card, Field, input, MxPhoto, Note, softBtn, SpeakButton } from "@/components/match/ui";
 
 export const Route = createFileRoute("/p/")({
   head: () => ({ meta: [{ title: "Fingertip Pages" }] }),
@@ -23,12 +23,17 @@ function PagesHome() {
   const [uid, setUid] = useState<string | null | undefined>(undefined);
   const [owner, setOwner] = useState(false);
   const [pages, setPages] = useState<MxMyPage[]>([]);
+  const [cards, setCards] = useState<MxMyCard[]>([]);
+  const [stats, setStats] = useState<MxOwnerStats | null>(null);
   async function load() {
     const { data } = await supabase.auth.getUser();
     setUid(data.user?.id ?? null);
     if (!data.user) return;
-    setOwner(await mx.isOwner());
+    const isOwner = await mx.isOwner();
+    setOwner(isOwner);
     try { setPages(await mx.myPages()); } catch { setPages([]); }
+    try { setCards(await mx.myCards()); } catch { setCards([]); }
+    if (isOwner) { try { setStats(await mx.ownerStats()); } catch { setStats(null); } }
   }
   useEffect(() => { void load(); }, []);
   const go = (w: string, admin = false) => void nav({ to: "/p/$word", params: { word: w }, search: admin ? { tab: "admin" } : {} });
@@ -36,6 +41,33 @@ function PagesHome() {
     <SiteShell brand={MATCH_BRAND}>
       <main className="mx-auto max-w-xl space-y-4 p-4">
         <h1 className="text-center font-display text-2xl font-bold">💼 {t(MATCH_BRAND.name)}</h1>
+        {stats && (
+          <section className={card}>
+            <h2 className="text-lg font-bold">{t({ en: "People who came in through pages", te: "పేజీల ద్వారా వచ్చినవారు" })}</h2>
+            <p className="text-sm text-muted-foreground">{t({ en: "Each one also has a Fingertip Vault.", te: "ప్రతి ఒక్కరికీ Fingertip Vault కూడా ఉంది." })}</p>
+            <div className="grid grid-cols-2 gap-2">
+              {([
+                [t({ en: "People", te: "వ్యక్తులు" }), stats.people], [t({ en: "This week", te: "ఈ వారం" }), stats.this_week],
+                [t({ en: "Employers", te: "యజమానులు" }), stats.employers], [t({ en: "Job seekers", te: "ఉద్యోగార్థులు" }), stats.candidates],
+                [t({ en: "Applications", te: "దరఖాస్తులు" }), stats.applications], [t({ en: "Hired", te: "ఉద్యోగం పొందినవారు" }), stats.hired],
+              ] as [string, number][]).map(([l, n]) => <div key={l} className="rounded-xl border-2 p-2 text-center"><p className="text-2xl font-bold">{n}</p><p className="text-xs">{l}</p></div>)}
+            </div>
+          </section>
+        )}
+        {cards.length > 0 && (
+          <section className={card}>
+            <h2 className="text-lg font-bold">{t({ en: "Pages I joined", te: "నేను చేరిన పేజీలు" })}</h2>
+            {cards.map((c) => (
+              <Link key={c.word} to="/p/$word" params={{ word: c.word }} search={{ tab: "me" }} className="flex items-center gap-3 rounded-xl border-2 p-3">
+                <MxPhoto path={c.photo_path} name={c.name} size={44} />
+                <span className="min-w-0">
+                  <span className="block text-lg font-semibold">{c.page_name}</span>
+                  <span className="block text-sm text-muted-foreground">{[c.side_label, c.code, c.status === "waiting" ? t({ en: "waiting for approval", te: "అనుమతి కోసం" }) : null].filter(Boolean).join(" · ")}</span>
+                </span>
+              </Link>
+            ))}
+          </section>
+        )}
         {owner && <NewPage onMade={(w) => go(w, true)} />}
         {pages.length > 0 && (
           <section className={card}>
