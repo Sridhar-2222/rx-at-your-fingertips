@@ -13,6 +13,7 @@
 > `docs/HANDOVER.md` (baton, rules, next tasks) and `docs/DIFFICULTIES.md`; before stopping, update the
 > HANDOVER log. No destructive actions, publishing or deploying without the owner's written OK.
 <!-- LOVABLE:END -->
+- Accounts, Supabase organisation/project, connector steps and the bot deploy checklist: `docs/handover/ACCESS.md` (read before any database change or deploy).
 
 - All visible landing/role text lives in src/lib/content.ts as {en, te} pairs, read via useLang() — keeps Telugu/English in sync and testable (bun test src/lib).
 - Pharmacy Stock (Sai Stock migration) text and statuses live in src/lib/stock-content.ts as fixed values; no DB reads until the owner approves a later stage, so nothing claims to be connected before it is.

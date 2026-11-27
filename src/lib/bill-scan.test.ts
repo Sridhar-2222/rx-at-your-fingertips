@@ -75,7 +75,7 @@ describe("bill-scan rules", () => {
   test("never sends anything to WhatsApp; uses read-bill, not another reader", () => {
     const panel = readFileSync("src/components/bill-scan-panel.tsx", "utf8");
     expect(/wa\.me|api\.whatsapp|whatsapp:\/\//i.test(panel)).toBe(false);
-    expect(panel.includes('functions.invoke("read-bill"')).toBe(true);
+    expect(panel.includes('fetch("/api/read-bill"')).toBe(true);   // PR #366: app route, not the Supabase function
     expect(/gemma-read|claude-read|openai-read/.test(panel)).toBe(false);
   });
 });
