@@ -169,7 +169,7 @@ export async function processRow(id: number, deps: Deps, env: Env) {
       const v = await voice0(m);
       if (!v || !v.heard) return v;
       const st = await deps.hj!.state(m.from).catch(() => null);
-      return st?.hj && st.hj.step !== "proof" ? { heard: v.heard, say: v.heard } : v;
+      return st?.hj?.step === "details" ? { heard: v.heard, say: v.heard } : v;
     } : voice0;
     const hook = deps.hj || deps.vault || deps.jobs || deps.kaJoin || ops || seva || shops || autos || later || deps.guard ? async (m: Parameters<typeof handleOps>[0], lang: Lang) => {
       // v18: a held number starts nothing (no ride search, shop, Seva or Vault step) and gets no reply.
