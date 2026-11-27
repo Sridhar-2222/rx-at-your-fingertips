@@ -1,5 +1,6 @@
 -- Read-only privilege audit. Safe to run on production (one SELECT, changes nothing).
 -- Same rules as tests/50_core_grants.sql; each row is one rule with the objects that break it.
+-- mx_page and mx_posts_open (Match pages) are anon-readable on purpose: a shared page link shows open jobs with no phone numbers.
 -- request_pilot_access is allowed for anon on purpose: the sign-in page's access-request form is used before an
 -- account exists. It only inserts into pilot_access_requests (CHECK-limited, rate-limited) and returns a boolean.
 with policy_cmds as (
@@ -24,7 +25,7 @@ select rule, coalesce(string_agg(distinct obj, ', '), '') as violations, count(o
       and not exists (select 1 from policy_cmds pc where pc.tbl = g.table_name and pc.cmd = g.privilege_type and pc.role in (g.grantee, 'public'))
       and not exists (select 1 from pg_class vc join pg_namespace vn on vn.oid = vc.relnamespace where vn.nspname = 'public' and vc.relname = g.table_name and vc.relkind = 'v' and 'security_invoker=true' = any(coalesce(vc.reloptions, '{}'))) -- security_invoker views apply the base table's RLS
   union all select 'anon executes only explicitly allowed RPCs', f.proname from f
-    where has_function_privilege('anon', f.oid, 'EXECUTE') and f.proname not in ('preview_join_code','am_directory_editor','request_pilot_access')
+    where has_function_privilege('anon', f.oid, 'EXECUTE') and f.proname not in ('preview_join_code','am_directory_editor','request_pilot_access','mx_page','mx_posts_open')
       -- The no-login transport migration grants these exact signatures. Keep helpers and overloads private.
       and not exists (
         select 1 from unnest(array[
