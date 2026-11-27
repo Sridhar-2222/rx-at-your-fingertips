@@ -1,1 +1,2 @@
 20261128090000_hospital_reminders.sql
+20261128080000_chemist_page.sql

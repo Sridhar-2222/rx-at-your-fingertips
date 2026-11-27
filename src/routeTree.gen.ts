@@ -45,6 +45,7 @@ import { Route as AuthenticatedBusinessAnalyticsRouteImport } from './routes/_au
 import { Route as AuthenticatedBusinessAppRouteImport } from './routes/_authenticated/business-app'
 import { Route as AuthenticatedCaregiverRouteImport } from './routes/_authenticated/caregiver'
 import { Route as AuthenticatedCaregiversRouteImport } from './routes/_authenticated/caregivers'
+import { Route as AuthenticatedChemistPageRouteImport } from './routes/_authenticated/chemist-page'
 import { Route as AuthenticatedCommandsRouteImport } from './routes/_authenticated/commands'
 import { Route as AuthenticatedCompanionRouteImport } from './routes/_authenticated/companion'
 import { Route as AuthenticatedCustomerAppRouteImport } from './routes/_authenticated/customer-app'
@@ -334,6 +335,12 @@ const AuthenticatedCaregiversRoute = AuthenticatedCaregiversRouteImport.update({
   path: '/caregivers',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedChemistPageRoute =
+  AuthenticatedChemistPageRouteImport.update({
+    id: '/chemist-page',
+    path: '/chemist-page',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedCommandsRoute = AuthenticatedCommandsRouteImport.update({
   id: '/commands',
   path: '/commands',
@@ -919,6 +926,7 @@ export interface FileRoutesByFullPath {
   '/business-app': typeof AuthenticatedBusinessAppRoute
   '/caregiver': typeof AuthenticatedCaregiverRoute
   '/caregivers': typeof AuthenticatedCaregiversRoute
+  '/chemist-page': typeof AuthenticatedChemistPageRoute
   '/commands': typeof AuthenticatedCommandsRoute
   '/companion': typeof AuthenticatedCompanionRoute
   '/customer-app': typeof AuthenticatedCustomerAppRoute
@@ -1060,6 +1068,7 @@ export interface FileRoutesByTo {
   '/business-app': typeof AuthenticatedBusinessAppRoute
   '/caregiver': typeof AuthenticatedCaregiverRoute
   '/caregivers': typeof AuthenticatedCaregiversRoute
+  '/chemist-page': typeof AuthenticatedChemistPageRoute
   '/commands': typeof AuthenticatedCommandsRoute
   '/companion': typeof AuthenticatedCompanionRoute
   '/customer-app': typeof AuthenticatedCustomerAppRoute
@@ -1203,6 +1212,7 @@ export interface FileRoutesById {
   '/_authenticated/business-app': typeof AuthenticatedBusinessAppRoute
   '/_authenticated/caregiver': typeof AuthenticatedCaregiverRoute
   '/_authenticated/caregivers': typeof AuthenticatedCaregiversRoute
+  '/_authenticated/chemist-page': typeof AuthenticatedChemistPageRoute
   '/_authenticated/commands': typeof AuthenticatedCommandsRoute
   '/_authenticated/companion': typeof AuthenticatedCompanionRoute
   '/_authenticated/customer-app': typeof AuthenticatedCustomerAppRoute
@@ -1346,6 +1356,7 @@ export interface FileRouteTypes {
     | '/business-app'
     | '/caregiver'
     | '/caregivers'
+    | '/chemist-page'
     | '/commands'
     | '/companion'
     | '/customer-app'
@@ -1487,6 +1498,7 @@ export interface FileRouteTypes {
     | '/business-app'
     | '/caregiver'
     | '/caregivers'
+    | '/chemist-page'
     | '/commands'
     | '/companion'
     | '/customer-app'
@@ -1629,6 +1641,7 @@ export interface FileRouteTypes {
     | '/_authenticated/business-app'
     | '/_authenticated/caregiver'
     | '/_authenticated/caregivers'
+    | '/_authenticated/chemist-page'
     | '/_authenticated/commands'
     | '/_authenticated/companion'
     | '/_authenticated/customer-app'
@@ -2052,6 +2065,13 @@ declare module '@tanstack/react-router' {
       path: '/caregivers'
       fullPath: '/caregivers'
       preLoaderRoute: typeof AuthenticatedCaregiversRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/chemist-page': {
+      id: '/_authenticated/chemist-page'
+      path: '/chemist-page'
+      fullPath: '/chemist-page'
+      preLoaderRoute: typeof AuthenticatedChemistPageRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/commands': {
@@ -2797,6 +2817,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedBusinessAppRoute: typeof AuthenticatedBusinessAppRoute
   AuthenticatedCaregiverRoute: typeof AuthenticatedCaregiverRoute
   AuthenticatedCaregiversRoute: typeof AuthenticatedCaregiversRoute
+  AuthenticatedChemistPageRoute: typeof AuthenticatedChemistPageRoute
   AuthenticatedCommandsRoute: typeof AuthenticatedCommandsRoute
   AuthenticatedCompanionRoute: typeof AuthenticatedCompanionRoute
   AuthenticatedCustomerAppRoute: typeof AuthenticatedCustomerAppRoute
@@ -2878,6 +2899,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedBusinessAppRoute: AuthenticatedBusinessAppRoute,
   AuthenticatedCaregiverRoute: AuthenticatedCaregiverRoute,
   AuthenticatedCaregiversRoute: AuthenticatedCaregiversRoute,
+  AuthenticatedChemistPageRoute: AuthenticatedChemistPageRoute,
   AuthenticatedCommandsRoute: AuthenticatedCommandsRoute,
   AuthenticatedCompanionRoute: AuthenticatedCompanionRoute,
   AuthenticatedCustomerAppRoute: AuthenticatedCustomerAppRoute,
