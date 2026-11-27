@@ -15,22 +15,21 @@ export type MxPage = {
   approve_a: boolean; approve_b: boolean; open_posts: number; members_b: number;
 };
 
-/** Ready-made starting points the platform owner picks when making a page. Labels stay editable by the operator. */
-export const FRAMES: Record<Frame, { title: Lang; a: Lang; b: Lang; categories: string[] }> = {
-  jobs: { title: { en: "Jobs page", te: "ఉద్యోగాల పేజీ" }, a: { en: "Employers", te: "యజమానులు" }, b: { en: "Job seekers", te: "ఉద్యోగార్థులు" }, categories: [] },
-  skills: { title: { en: "Skilled workers", te: "నైపుణ్య కార్మికులు" }, a: { en: "Customers", te: "కస్టమర్లు" }, b: { en: "Workers", te: "కార్మికులు" }, categories: ["Electrician", "Plumber", "Carpenter", "Painter", "Mason", "AC mechanic"] },
-  labour: { title: { en: "Daily labour", te: "రోజు కూలీ" }, a: { en: "Work givers", te: "పని ఇచ్చేవారు" }, b: { en: "Labourers", te: "కూలీలు" }, categories: ["Construction", "Loading", "Farm work", "Cleaning", "Helper"] },
-  service: { title: { en: "Services", te: "సేవలు" }, a: { en: "Customers", te: "కస్టమర్లు" }, b: { en: "Providers", te: "సేవ అందించేవారు" }, categories: [] },
-  rent: { title: { en: "Rent", te: "అద్దె" }, a: { en: "Owners", te: "యజమానులు" }, b: { en: "Tenants", te: "అద్దెదారులు" }, categories: [] },
-  sell: { title: { en: "Buy & sell", te: "కొనుగోలు & అమ్మకం" }, a: { en: "Sellers", te: "అమ్మేవారు" }, b: { en: "Buyers", te: "కొనేవారు" }, categories: [] },
-};
-
-/** The first page to launch: Health Jobs (hospitals, clinics, labs and pharmacies hiring health workers). */
-export const HEALTH_JOBS = {
-  word: "HJOBS", name: "Health Jobs", frame: "jobs" as Frame,
-  a_label: "Hospitals & clinics", b_label: "Health workers",
-  categories: ["Staff nurse", "Lab technician", "Pharmacist", "Ward boy / aaya", "Receptionist", "X-ray technician", "Doctor", "Driver"],
-};
+/**
+ * Pages are generic (owner, 27 Nov 2026: "completely generic page, editable for the admin"). The app suggests no job
+ * list: the page admin adds and removes roles (pharmacist, theatre assistant, male nurse, administration, system
+ * operator…) at any time. Members may also type a role that is not on the list.
+ */
+/** Split one typed or spoken line into list items: "pharmacist, theatre assistant and male nurse" → 3 items. */
+export function splitItems(s: string): string[] {
+  return s.split(/\s*(?:,|;|\n|\band\b|(?<=\s)మరియు(?=\s)|(?<=\s)ఇంకా(?=\s))\s*/i).map((x) => x.trim().replace(/\s+/g, " ")).filter((x) => x.length >= 2 && x.length <= 40);
+}
+/** Add items to a list once each (ignoring case), max 30. */
+export function addItems(list: string[], items: string[]): string[] {
+  const out = [...list];
+  for (const it of items) if (!out.some((x) => x.toLowerCase() === it.toLowerCase()) && out.length < 30) out.push(it);
+  return out;
+}
 
 export const validWord = (w: string) => /^[A-Z0-9]{3,12}$/.test(w) && !/^[0-9]+$/.test(w);
 export const cleanWord = (w: string) => w.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 12);
