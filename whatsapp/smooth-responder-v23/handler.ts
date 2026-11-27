@@ -1,6 +1,6 @@
 // smooth-responder v23 — v22 plus a short main menu (bot.ts: 1 Auto, 2 Find, 3 Seva, 4 My papers, 5 More; loose replies
 // tidied) and find.ts: hospitals / labs / clinics / ambulances answered in the chat from Google Places
-// (GOOGLE_PLACES_API_KEY; without it a Google Maps link). Needs migration 20261127190000_wa_find (wa_pending 'find').
+// (GOOGLE_PLACES_API_KEY; without it a Google Maps link). Needs migration 20261127190610_wa_find (wa_pending 'find').
 // smooth-responder v22 — v21 plus: business licences / certificates (drug licence, GST) may be saved to the Vault.
 // v21 — v20 plus the WhatsApp-only Vault (vault.ts): a photo / PDF → "Save?" → 1 makes the account for the number
 // and stores the file (health papers refused); MY PAPERS lists them with 10-minute links.
