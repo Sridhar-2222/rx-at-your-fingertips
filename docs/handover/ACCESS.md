@@ -22,10 +22,14 @@ Repo pointer: `supabase/config.toml` → `project_id = "fsftbvchnifshndssowe"`.
 5. A chat that started before the connection may not see the new tools; start a new chat if `RefreshMcpTools` does not list Supabase.
 
 ## WhatsApp bot (Edge Function `smooth-responder`)
-- Live: **bot v18 = Supabase version 60** (deployed 27 Nov 2026, 09:36 IST, verify_jwt false). Source: `whatsapp/smooth-responder-v18`.
-- Rollback: `whatsapp/smooth-responder-v15` folder = bot v17 = version 59 (8 files, no guard.ts).
-- Deploy rule: send **all nine files in one call** — index.ts, bot.ts, handler.ts, ops.ts, seva.ts, shops.ts, autos.ts, later.ts, guard.ts. A partial set breaks the function (version 51, 26 Nov).
-- After every deploy: (1) read the live files back (`get_edge_function`) and compare byte for byte with the repo folder (script below); (2) endpoint checks: wrong verify token → 403, unsigned POST → 401, wrong `x-auto-notify` → 403.
+- Live: **bot v21 = Supabase version 63** (deployed 27 Nov 2026, ~22:25 IST, verify_jwt false), one bundled file `whatsapp/smooth-responder-v21/bundle/index.js` (entrypoint `index.js`).
+- Rollback: the v20 bundle `whatsapp/smooth-responder-v20/bundle/index.js` = version 62 (before that: v18 folder = version 61).
+- Deploy = one bundled file (since 27 Nov 2026). The bot's source files (~230 KB) are too big to send in one deploy call from a Claude session, and a partial set breaks the function (version 51, 26 Nov). Build the bundle and deploy only it:
+  1. `node scripts/bundle-bot.mjs whatsapp/smooth-responder-vNN` (esbuild; same code, minified, invisible characters written as `\uXXXX`) → `whatsapp/smooth-responder-vNN/bundle/index.js` (~95 000 characters).
+  2. Run the Deno tests on the source folder (copy to /tmp, replace `jsr:@std/assert@1` with a small local assert file) and a smoke test of the bundle (stub `Deno.serve`, expect 403 / 200 / 401 / 403).
+  3. `deploy_edge_function` name `smooth-responder`, entrypoint `index.js`, verify_jwt **false**, files = only `index.js` with the bundle text.
+  4. Commit the `bundle/index.js` that went live, so the repo always holds the exact live code.
+- After every deploy: (1) `get_edge_function` (the tool saves the large result to a file) and `python3 scripts/check-bot-live.py <that file> whatsapp/smooth-responder-vNN/bundle/index.js` → MATCH (the deploy tool turns the `\uXXXX` escapes back into the characters; the script compares with them decoded); (2) endpoint checks: wrong verify token → 403, unsigned POST → 401, wrong `x-auto-notify` → 403.
 - The Claude workspace cannot reach `*.supabase.co` or `api.supabase.com` (proxy 403). Endpoint checks are run from the database with `pg_net` (no side effects):
   ```sql
   select net.http_get(url := 'https://fsftbvchnifshndssowe.supabase.co/functions/v1/smooth-responder?hub.mode=subscribe&hub.verify_token=wrong&hub.challenge=1'),
@@ -34,15 +38,7 @@ Repo pointer: `supabase/config.toml` → `project_id = "fsftbvchnifshndssowe"`.
                        headers := '{"x-auto-notify":"wrong-key-wrong-key-wrong-key-wrong-key-00"}'::jsonb);
   -- a few seconds later: select id, status_code, content from net._http_response where id in (<the three ids>);
   ```
-- Byte check (save the `get_edge_function` result to a file first):
-  ```python
-  import json, os
-  d = json.load(open("live.json"))
-  for f in d["files"]:
-      n = os.path.basename(f["name"])
-      print(n, open(f"whatsapp/smooth-responder-v18/{n}", encoding="utf-8").read() == f["content"])
-  ```
-- Bot files contain invisible joiner characters inside Telugu words (U+200C) and one regex with U+200B/U+200D/U+FEFF (autos.ts). Copy files exactly; the byte check catches any slip.
+- Source files contain invisible joiner characters inside Telugu words (U+200C) and one regex with U+200B/U+200D/U+FEFF (autos.ts); the bundle writes them as escapes so nothing invisible has to be copied by hand.
 
 ## Database migrations
 - `wa_guard` (scam guard): live on 27 Nov 2026 (tables, functions and grants checked; function bodies match the repo file except one stripped comment line). The migration-ledger row for `20261126183000` was not recorded (it was run outside the ledger); add it only with the owner's OK.
