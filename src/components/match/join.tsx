@@ -5,10 +5,10 @@ import { mx, type MxMember } from "@/lib/mx-data";
 import { mxError, parseProfileSpeech, sideLabel, validPhone, type MxPage, type Side } from "@/lib/mx";
 import { bigBtn, card, Field, input, Note, RoleInput, SpeakButton } from "./ui";
 
-export function JoinCard({ page, me, onDone }: { page: MxPage; me: MxMember | null; onDone: () => void }) {
+export function JoinCard({ page, me, initialSide, onDone }: { page: MxPage; me: MxMember | null; initialSide?: Side | undefined; onDone: () => void }) {
   const { t, lang } = useLang();
   const te = lang === "te";
-  const [side, setSide] = useState<Side | null>(me?.side ?? null);
+  const [side, setSide] = useState<Side | null>(me?.side ?? initialSide ?? null);
   const [f, setF] = useState({ name: me?.name ?? "", about: me?.about ?? "", category: me?.category ?? "", area: me?.area ?? page.area ?? "", phone: me?.phone ?? "" });
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ text: string; bad: boolean } | null>(null);
