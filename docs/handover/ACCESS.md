@@ -22,8 +22,8 @@ Repo pointer: `supabase/config.toml` → `project_id = "fsftbvchnifshndssowe"`.
 5. A chat that started before the connection may not see the new tools; start a new chat if `RefreshMcpTools` does not list Supabase.
 
 ## WhatsApp bot (Edge Function `smooth-responder`)
-- Live: **bot v21 = Supabase version 63** (deployed 27 Nov 2026, ~22:25 IST, verify_jwt false), one bundled file `whatsapp/smooth-responder-v21/bundle/index.js` (entrypoint `index.js`).
-- Rollback: the v20 bundle `whatsapp/smooth-responder-v20/bundle/index.js` = version 62 (before that: v18 folder = version 61).
+- Live: **bot v22 = Supabase version 64** (deployed 27 Nov 2026, ~23:05 IST, verify_jwt false), one bundled file `whatsapp/smooth-responder-v22/bundle/index.js` (entrypoint `index.js`).
+- Rollback: the v21 bundle `whatsapp/smooth-responder-v21/bundle/index.js` = version 63 (before that: v20 bundle = version 62, v18 folder = version 61).
 - Deploy = one bundled file (since 27 Nov 2026). The bot's source files (~230 KB) are too big to send in one deploy call from a Claude session, and a partial set breaks the function (version 51, 26 Nov). Build the bundle and deploy only it:
   1. `node scripts/bundle-bot.mjs whatsapp/smooth-responder-vNN` (esbuild; same code, minified, invisible characters written as `\uXXXX`) → `whatsapp/smooth-responder-vNN/bundle/index.js` (~95 000 characters).
   2. Run the Deno tests on the source folder (copy to /tmp, replace `jsr:@std/assert@1` with a small local assert file) and a smoke test of the bundle (stub `Deno.serve`, expect 403 / 200 / 401 / 403).
