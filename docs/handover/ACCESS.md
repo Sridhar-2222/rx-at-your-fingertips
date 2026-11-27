@@ -50,5 +50,5 @@ Repo pointer: `supabase/config.toml` → `project_id = "fsftbvchnifshndssowe"`.
 
 ## Other places
 - GitHub: `Sridhar-2222/rx-at-your-fingertips` (this app), `Sridhar-2222/fingertip-auto-dispatch` (auto driver/passenger app; APK at the `test-app` release). GitHub Actions runners do not start (billing) — run tests locally and paste results in the PR.
-- Lovable: publishes the app from `main` (press Publish after merges).
+- Lovable: publishes the app from `main` (press Publish after merges). Since 27 Nov 2026 the owner has connected the **Lovable connector** in Claude: workspace "sridhar's Lovable" (dc492ee5cab7418b50d5), project **Rx Fingertip** `f3e49536-7326-4203-921e-1eb222f08bb1`, site https://rx-fingertip.lovable.app. After a merge, check `list_edits` shows the merge commit, then `deploy_project` (asynchronous; confirm the page afterwards). Publish only with the owner's OK.
 - Google Drive (owner's): connected to Claude; use a folder (e.g. "Bill test") to hand over photos.
