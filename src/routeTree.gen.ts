@@ -26,6 +26,7 @@ import { Route as FeatureChecksRouteImport } from './routes/feature-checks'
 import { Route as HospitalRouteImport } from './routes/hospital'
 import { Route as LearnRouteImport } from './routes/learn'
 import { Route as OrdersTransportRouteImport } from './routes/orders-transport'
+import { Route as PagesPrivacyRouteImport } from './routes/pages-privacy'
 import { Route as PatientRouteImport } from './routes/patient'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
@@ -229,6 +230,11 @@ const LearnRoute = LearnRouteImport.update({
 const OrdersTransportRoute = OrdersTransportRouteImport.update({
   id: '/orders-transport',
   path: '/orders-transport',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PagesPrivacyRoute = PagesPrivacyRouteImport.update({
+  id: '/pages-privacy',
+  path: '/pages-privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PatientRoute = PatientRouteImport.update({
@@ -880,6 +886,7 @@ export interface FileRoutesByFullPath {
   '/hospital': typeof HospitalRoute
   '/learn': typeof LearnRoute
   '/orders-transport': typeof OrdersTransportRoute
+  '/pages-privacy': typeof PagesPrivacyRoute
   '/patient': typeof PatientRoute
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -1018,6 +1025,7 @@ export interface FileRoutesByTo {
   '/hospital': typeof HospitalRoute
   '/learn': typeof LearnRoute
   '/orders-transport': typeof OrdersTransportRoute
+  '/pages-privacy': typeof PagesPrivacyRoute
   '/patient': typeof PatientRoute
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -1158,6 +1166,7 @@ export interface FileRoutesById {
   '/hospital': typeof HospitalRoute
   '/learn': typeof LearnRoute
   '/orders-transport': typeof OrdersTransportRoute
+  '/pages-privacy': typeof PagesPrivacyRoute
   '/patient': typeof PatientRoute
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -1298,6 +1307,7 @@ export interface FileRouteTypes {
     | '/hospital'
     | '/learn'
     | '/orders-transport'
+    | '/pages-privacy'
     | '/patient'
     | '/privacy'
     | '/reset-password'
@@ -1436,6 +1446,7 @@ export interface FileRouteTypes {
     | '/hospital'
     | '/learn'
     | '/orders-transport'
+    | '/pages-privacy'
     | '/patient'
     | '/privacy'
     | '/reset-password'
@@ -1575,6 +1586,7 @@ export interface FileRouteTypes {
     | '/hospital'
     | '/learn'
     | '/orders-transport'
+    | '/pages-privacy'
     | '/patient'
     | '/privacy'
     | '/reset-password'
@@ -1715,6 +1727,7 @@ export interface RootRouteChildren {
   HospitalRoute: typeof HospitalRoute
   LearnRoute: typeof LearnRoute
   OrdersTransportRoute: typeof OrdersTransportRoute
+  PagesPrivacyRoute: typeof PagesPrivacyRoute
   PatientRoute: typeof PatientRoute
   PrivacyRoute: typeof PrivacyRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
@@ -1880,6 +1893,13 @@ declare module '@tanstack/react-router' {
       path: '/orders-transport'
       fullPath: '/orders-transport'
       preLoaderRoute: typeof OrdersTransportRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pages-privacy': {
+      id: '/pages-privacy'
+      path: '/pages-privacy'
+      fullPath: '/pages-privacy'
+      preLoaderRoute: typeof PagesPrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/patient': {
@@ -2904,6 +2924,7 @@ const rootRouteChildren: RootRouteChildren = {
   HospitalRoute: HospitalRoute,
   LearnRoute: LearnRoute,
   OrdersTransportRoute: OrdersTransportRoute,
+  PagesPrivacyRoute: PagesPrivacyRoute,
   PatientRoute: PatientRoute,
   PrivacyRoute: PrivacyRoute,
   ResetPasswordRoute: ResetPasswordRoute,

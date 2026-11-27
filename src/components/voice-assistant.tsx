@@ -166,6 +166,7 @@ export function VoiceAssistant() {
   }
   const tap = "min-h-14 whitespace-normal break-words";
   if (location.pathname.startsWith("/transport")) return null; // transport app has its own trip voice (owner, 21 Nov 2026)
+  if (location.pathname === "/p" || location.pathname.startsWith("/p/") || location.pathname === "/pages-privacy") return null; // Fingertip Pages is a jobs app with its own mics (Play listing: not a health app)
   return <div data-voice-assistant className="fixed bottom-4 right-4 z-50 max-w-[calc(100vw-2rem)]">
     {open && <section aria-label={t(u.title)} className="mb-3 max-h-[75dvh] w-80 max-w-full overflow-y-auto rounded-lg border border-input bg-background p-3 shadow-lg">
       <div className="flex items-center justify-between gap-2"><h2 className="font-bold text-primary">{t(u.title)}</h2><Button variant="ghost" className="h-14 w-14 shrink-0" aria-label={t(u.close)} onClick={() => { stop(); setOpen(false); setPending(null); }}><X /></Button></div>

@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Loader2 } from "lucide-react";
 import { SiteShell } from "@/components/site-shell";
+import { useAppManifest } from "@/components/app-install";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/lib/i18n";
 import { mx, type MxMine } from "@/lib/mx-data";
@@ -25,6 +26,7 @@ export const Route = createFileRoute("/p/$word")({
 });
 
 function MatchPage() {
+  useAppManifest("/apps/pages.webmanifest");
   const { word } = Route.useParams();
   const search = Route.useSearch();
   const { t, lang } = useLang();
