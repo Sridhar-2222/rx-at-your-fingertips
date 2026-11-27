@@ -31,6 +31,17 @@ export function addItems(list: string[], items: string[]): string[] {
   return out;
 }
 
+/** A link word from the page name the admin typed: "Telangana Health Jobs" → "THJOBS" (initials + last word). */
+export function wordFromName(name: string): string {
+  const words = name.toUpperCase().replace(/[^A-Z0-9 ]/g, " ").split(/\s+/).filter(Boolean);
+  if (words.length === 0) return "";
+  const last = words[words.length - 1]!;
+  let w = words.slice(0, -1).map((x) => x[0]).join("") + last;
+  if (w.length < 3) w = words.join("");
+  w = w.slice(0, 12);
+  return /^[0-9]+$/.test(w) || w.length < 3 ? "" : w;
+}
+export const validEmail = (e: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e.trim());
 export const validWord = (w: string) => /^[A-Z0-9]{3,12}$/.test(w) && !/^[0-9]+$/.test(w);
 export const cleanWord = (w: string) => w.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 12);
 export const validPhone = (p: string) => /^[0-9+ -]{6,20}$/.test(p.trim());

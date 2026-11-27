@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { addItems, cleanWord, feePaid, indiaToday, mxError, pageShareText, pageUrl, parsePostSpeech, parseProfileSpeech, sideLabel, splitItems, validPhone, validUpi, validWord } from "./mx";
+import { addItems, cleanWord, validEmail, wordFromName, feePaid, indiaToday, mxError, pageShareText, pageUrl, parsePostSpeech, parseProfileSpeech, sideLabel, splitItems, validPhone, validUpi, validWord } from "./mx";
 
 // The admin's own list (the app ships none).
 const cats = ["Staff nurse", "Lab technician", "Pharmacist", "Ward boy / aaya"];
@@ -85,5 +85,19 @@ describe("admin's role list", () => {
   test("no repeats, max 30", () => {
     expect(addItems(["Pharmacist"], ["pharmacist", "Administration"])).toEqual(["Pharmacist", "Administration"]);
     expect(addItems([], Array.from({ length: 40 }, (_, i) => `Role ${i}`)).length).toBe(30);
+  });
+});
+
+describe("make page form", () => {
+  test("link word from the page name", () => {
+    expect(wordFromName("Telangana Health Jobs")).toBe("THJOBS");
+    expect(wordFromName("Jobs")).toBe("JOBS");
+    expect(wordFromName("Karimnagar hospital staff jobs")).toBe("KHSJOBS");
+    expect(wordFromName("ఆరోగ్య ఉద్యోగాలు")).toBe("");
+    expect(wordFromName("A B")).toBe("AB".length < 3 ? "" : "AB");
+  });
+  test("admin email must look like an email", () => {
+    expect(validEmail("sri123")).toBe(false);
+    expect(validEmail("sri123@gmail.com")).toBe(true);
   });
 });
