@@ -70,6 +70,7 @@ import { Route as AuthenticatedOrdersRouteImport } from './routes/_authenticated
 import { Route as AuthenticatedPatientOrdersRouteImport } from './routes/_authenticated/patient-orders'
 import { Route as AuthenticatedPatientPageRouteImport } from './routes/_authenticated/patient-page'
 import { Route as AuthenticatedPatientRegisterRouteImport } from './routes/_authenticated/patient-register'
+import { Route as AuthenticatedPatientRemindersRouteImport } from './routes/_authenticated/patient-reminders'
 import { Route as AuthenticatedPharmacyRouteImport } from './routes/_authenticated/pharmacy'
 import { Route as AuthenticatedPhotoBatchRouteImport } from './routes/_authenticated/photo-batch'
 import { Route as AuthenticatedPhotoCheckRouteImport } from './routes/_authenticated/photo-check'
@@ -467,6 +468,12 @@ const AuthenticatedPatientRegisterRoute =
   AuthenticatedPatientRegisterRouteImport.update({
     id: '/patient-register',
     path: '/patient-register',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedPatientRemindersRoute =
+  AuthenticatedPatientRemindersRouteImport.update({
+    id: '/patient-reminders',
+    path: '/patient-reminders',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedPharmacyRoute = AuthenticatedPharmacyRouteImport.update({
@@ -937,6 +944,7 @@ export interface FileRoutesByFullPath {
   '/patient-orders': typeof AuthenticatedPatientOrdersRoute
   '/patient-page': typeof AuthenticatedPatientPageRoute
   '/patient-register': typeof AuthenticatedPatientRegisterRoute
+  '/patient-reminders': typeof AuthenticatedPatientRemindersRoute
   '/pharmacy': typeof AuthenticatedPharmacyRoute
   '/photo-batch': typeof AuthenticatedPhotoBatchRoute
   '/photo-check': typeof AuthenticatedPhotoCheckRoute
@@ -1077,6 +1085,7 @@ export interface FileRoutesByTo {
   '/patient-orders': typeof AuthenticatedPatientOrdersRoute
   '/patient-page': typeof AuthenticatedPatientPageRoute
   '/patient-register': typeof AuthenticatedPatientRegisterRoute
+  '/patient-reminders': typeof AuthenticatedPatientRemindersRoute
   '/pharmacy': typeof AuthenticatedPharmacyRoute
   '/photo-batch': typeof AuthenticatedPhotoBatchRoute
   '/photo-check': typeof AuthenticatedPhotoCheckRoute
@@ -1219,6 +1228,7 @@ export interface FileRoutesById {
   '/_authenticated/patient-orders': typeof AuthenticatedPatientOrdersRoute
   '/_authenticated/patient-page': typeof AuthenticatedPatientPageRoute
   '/_authenticated/patient-register': typeof AuthenticatedPatientRegisterRoute
+  '/_authenticated/patient-reminders': typeof AuthenticatedPatientRemindersRoute
   '/_authenticated/pharmacy': typeof AuthenticatedPharmacyRoute
   '/_authenticated/photo-batch': typeof AuthenticatedPhotoBatchRoute
   '/_authenticated/photo-check': typeof AuthenticatedPhotoCheckRoute
@@ -1361,6 +1371,7 @@ export interface FileRouteTypes {
     | '/patient-orders'
     | '/patient-page'
     | '/patient-register'
+    | '/patient-reminders'
     | '/pharmacy'
     | '/photo-batch'
     | '/photo-check'
@@ -1501,6 +1512,7 @@ export interface FileRouteTypes {
     | '/patient-orders'
     | '/patient-page'
     | '/patient-register'
+    | '/patient-reminders'
     | '/pharmacy'
     | '/photo-batch'
     | '/photo-check'
@@ -1642,6 +1654,7 @@ export interface FileRouteTypes {
     | '/_authenticated/patient-orders'
     | '/_authenticated/patient-page'
     | '/_authenticated/patient-register'
+    | '/_authenticated/patient-reminders'
     | '/_authenticated/pharmacy'
     | '/_authenticated/photo-batch'
     | '/_authenticated/photo-check'
@@ -2214,6 +2227,13 @@ declare module '@tanstack/react-router' {
       path: '/patient-register'
       fullPath: '/patient-register'
       preLoaderRoute: typeof AuthenticatedPatientRegisterRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/patient-reminders': {
+      id: '/_authenticated/patient-reminders'
+      path: '/patient-reminders'
+      fullPath: '/patient-reminders'
+      preLoaderRoute: typeof AuthenticatedPatientRemindersRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/pharmacy': {
@@ -2802,6 +2822,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedPatientOrdersRoute: typeof AuthenticatedPatientOrdersRoute
   AuthenticatedPatientPageRoute: typeof AuthenticatedPatientPageRoute
   AuthenticatedPatientRegisterRoute: typeof AuthenticatedPatientRegisterRoute
+  AuthenticatedPatientRemindersRoute: typeof AuthenticatedPatientRemindersRoute
   AuthenticatedPharmacyRoute: typeof AuthenticatedPharmacyRoute
   AuthenticatedPhotoBatchRoute: typeof AuthenticatedPhotoBatchRoute
   AuthenticatedPhotoCheckRoute: typeof AuthenticatedPhotoCheckRoute
@@ -2882,6 +2903,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedPatientOrdersRoute: AuthenticatedPatientOrdersRoute,
   AuthenticatedPatientPageRoute: AuthenticatedPatientPageRoute,
   AuthenticatedPatientRegisterRoute: AuthenticatedPatientRegisterRoute,
+  AuthenticatedPatientRemindersRoute: AuthenticatedPatientRemindersRoute,
   AuthenticatedPharmacyRoute: AuthenticatedPharmacyRoute,
   AuthenticatedPhotoBatchRoute: AuthenticatedPhotoBatchRoute,
   AuthenticatedPhotoCheckRoute: AuthenticatedPhotoCheckRoute,
