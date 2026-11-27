@@ -18,7 +18,7 @@ Everything else for hospitals (desk, lab, pharmacy, accounts, departments) stays
 - `HELP` → 108 + the hospital's emergency number.
 
 ## 3. Edit patient page (hospital / admin, on screen, no developer)
-- Hospital name, logo, welcome line; emergency numbers; which buttons/words the patient sees, their order and wording (te/en).
+- Hospital name, logo, welcome line; emergency numbers and emergency-services note; departments and specialities; numbers for front office, OP, pharmacy, lab, ambulance (a pharmacy is only a number to call); promo video links (https); which buttons/words the patient sees, their order and wording (te/en).
 - Same settings drive the bot's reply texts and the app's Patient Vault page.
 
 ## Rules
