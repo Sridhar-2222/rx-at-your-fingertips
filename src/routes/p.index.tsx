@@ -4,6 +4,7 @@
 import { useEffect, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { SiteShell } from "@/components/site-shell";
+import { useAppManifest } from "@/components/app-install";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/lib/i18n";
 import { mx, type MxMyPage } from "@/lib/mx-data";
@@ -16,6 +17,7 @@ export const Route = createFileRoute("/p/")({
 });
 
 function PagesHome() {
+  useAppManifest("/apps/pages.webmanifest");
   const { t } = useLang();
   const nav = useNavigate();
   const [uid, setUid] = useState<string | null | undefined>(undefined);
@@ -47,6 +49,7 @@ function PagesHome() {
         )}
         <OpenPage onOpen={(w) => go(w)} />
         {uid === null && <Link to="/auth" search={{ next: "/p" }} className="block text-center text-primary underline">{t({ en: "Sign in", te: "లాగిన్" })}</Link>}
+        <Link to="/pages-privacy" className="block pt-2 text-center text-sm text-muted-foreground underline">{t({ en: "Privacy", te: "గోప్యత" })}</Link>
       </main>
     </SiteShell>
   );
