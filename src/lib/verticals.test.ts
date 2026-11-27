@@ -10,14 +10,11 @@ import {
   verticalPath,
 } from "./verticals";
 
-test("five separate apps, one per account type, each with its own install", () => {
+test("one vertical per account type; their separate installs are retired (PR #367), so pages use the main manifest", () => {
   expect([...VERTICALS].sort()).toEqual([...ACCOUNT_TYPES].sort());
-  for (const v of VERTICALS) {
-    const m = JSON.parse(readFileSync(`public${verticalManifest(v)}`, "utf8"));
-    expect(m.id).toBe(`/${v}`);
-    expect(m.start_url).toBe(`/${v}?source=app`);
-    expect(m.name).toMatch(/^Rx /);
-  }
+  // savedVertical() is always null now, so app-install and /vault fall back to the main manifest, which must exist.
+  expect(verticalManifest(null)).toBe("/manifest.webmanifest");
+  expect(JSON.parse(readFileSync("public/manifest.webmanifest", "utf8")).name).toBeTruthy();
   expect(isVertical("doctor")).toBe(true);
   expect(isVertical("admin")).toBe(false);
 });
