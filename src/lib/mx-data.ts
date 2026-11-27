@@ -5,13 +5,13 @@ import type { MxPage, Side } from "@/lib/mx";
 
 const db = () => supabase as unknown as SupabaseClient;
 
-export type MxMember = { id: string; side: Side; name: string; about: string | null; category: string | null; area: string | null; phone: string; status: "waiting" | "approved" | "blocked"; paid_until: string | null; free_today?: boolean; created_at?: string };
+export type MxMember = { id: string; code?: string | null; photo_path?: string | null; cert_path?: string | null; words?: string | null; experience?: string | null; qualification?: string | null; languages?: string | null; side: Side; name: string; about: string | null; category: string | null; area: string | null; phone: string; status: "waiting" | "approved" | "blocked"; paid_until: string | null; free_today?: boolean; created_at?: string };
 export type MxMyPost = { id: string; title: string; details: string | null; category: string | null; area: string | null; pay: string | null; status: "open" | "closed"; created_at: string; applicants: number };
-export type MxMyApp = { id: string; status: string; title: string; pay: string | null; area: string | null; by_name: string; phone: string | null; created_at: string };
+export type MxMyApp = { id: string; status: string; title: string; pay: string | null; area: string | null; by_name: string; by_about?: string | null; by_photo?: string | null; phone_shared?: boolean; phone: string | null; created_at: string };
 export type MxMine = { me: MxMember | null; staff: boolean; posts: MxMyPost[]; applications: MxMyApp[] };
 export type MxFeedPost = { id: string; title: string; details: string | null; category: string | null; area: string | null; pay: string | null; created_at: string; by_name: string; applied: string | null };
-export type MxApplicant = { id: string; status: string; note: string | null; name: string; about: string | null; category: string | null; area: string | null; phone: string; free_today: boolean; created_at: string };
-export type MxPerson = { id: string; name: string; about: string | null; category: string | null; area: string | null; free_today: boolean };
+export type MxApplicant = { id: string; status: string; note: string | null; code: string | null; name: string; about: string | null; category: string | null; area: string | null; photo_path: string | null; words: string | null; experience: string | null; qualification: string | null; languages: string | null; cert_path: string | null; phone: string | null; phone_shared: boolean; free_today: boolean; created_at: string };
+export type MxPerson = { id: string; code: string | null; name: string; about: string | null; category: string | null; area: string | null; photo_path: string | null; experience: string | null; qualification: string | null; languages: string | null; words: string | null; free_today: boolean };
 export type MxAdmin = { counts: { waiting: number; a: number; b: number; open_posts: number; applications: number; hired: number }; members: MxMember[]; staff: { role: string; email: string }[] };
 export type MxMyPage = { id: string; word: string; name: string; frame: string; active: boolean; role: string };
 
@@ -43,5 +43,17 @@ export const mx = {
   myPages: () => call<MxMyPage[]>("mx_my_pages"),
   createPage: (f: { word: string; name: string; frame: string; a_label: string; b_label: string; categories: string[]; area: string }) =>
     call<string>("mx_create_page", { p_word: f.word, p_name: f.name, p_frame: f.frame, p_a_label: f.a_label, p_b_label: f.b_label, p_categories: f.categories, p_area: f.area }),
+  updateCard: (page: string, fields: Record<string, string | null>) => call<null>("mx_update_card", { p_page: page, p_fields: fields }),
+  sharePhone: (app: string, on: boolean) => call<null>("mx_share_phone", { p_app: app, p_on: on }),
+  /** Upload a photo (shrunk on the phone) or certificate into my own folder: mx-files/<page>/<member>/<kind>-<uuid>.<ext>. */
+  uploadFile: async (page: string, member: string, kind: "photo" | "cert", file: File) => {
+    const ext = file.type === "application/pdf" ? "pdf" : file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
+    const path = `${page}/${member}/${kind}-${crypto.randomUUID()}.${ext}`;
+    const r = await supabase.storage.from("mx-files").upload(path, file, { contentType: file.type || "image/jpeg", upsert: false });
+    if (r.error) throw new Error(r.error.message);
+    return path;
+  },
+  /** A 10-minute link to a private file (photo or certificate) the database lets me see. */
+  fileUrl: async (path: string) => (await supabase.storage.from("mx-files").createSignedUrl(path, 600)).data?.signedUrl ?? null,
   isOwner: async () => (await db().rpc("is_platform_owner")).data === true,
 };

@@ -12,6 +12,7 @@ import { mx, type MxMine } from "@/lib/mx-data";
 import { MATCH_BRAND, pageName, sideLabel, type MxPage } from "@/lib/mx";
 import { Feed } from "@/components/match/feed";
 import { JoinCard } from "@/components/match/join";
+import { CardExtras } from "@/components/match/card-extras";
 import { MyPosts, NewPost, People } from "@/components/match/posts";
 import { MyApplications } from "@/components/match/applications";
 import { AdminPanel } from "@/components/match/admin";
@@ -92,7 +93,10 @@ function MatchPage() {
           </div>
         )}
         {shown === "feed" && <Feed page={page} me={me} signedIn={!!uid} />}
-        {shown === "me" && uid && <JoinCard key={me?.id ?? "new"} page={page} me={me} onDone={reload} />}
+        {shown === "me" && uid && <>
+          {me && <CardExtras key={`x-${me.id}`} page={page} me={me} onDone={reload} />}
+          <JoinCard key={me?.id ?? "new"} page={page} me={me} onDone={reload} />
+        </>}
         {shown === "post" && mine && <>{me?.status === "approved" ? <NewPost page={page} onDone={reload} /> : <Note>{t({ en: "The operator will approve you before you can post.", te: "పోస్ట్ చేయడానికి ముందు నిర్వాహకులు అనుమతిస్తారు." })}</Note>}<MyPosts mine={mine} onChange={reload} /></>}
         {shown === "people" && <People page={page} />}
         {shown === "apps" && mine && <MyApplications page={page} mine={mine} onChange={reload} />}
