@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useLang } from "@/lib/i18n";
 import { mx, type MxApplicant, type MxMine, type MxPerson } from "@/lib/mx-data";
 import { APP_STATUS, mxError, parsePostSpeech, sideLabel, type MxPage } from "@/lib/mx";
-import { bigBtn, card, Chips, Field, input, Note, RoleInput, softBtn, SpeakButton } from "./ui";
+import { bigBtn, card, Chips, Field, input, MxFileLink, MxPhoto, Note, RoleInput, softBtn, SpeakButton } from "./ui";
 
 export function NewPost({ page, onDone }: { page: MxPage; onDone: () => void }) {
   const { t, lang } = useLang();
@@ -97,20 +97,31 @@ function Applicants({ post }: { post: string }) {
       {err && <Note bad>{err}</Note>}
       {rows.map((a) => (
         <div key={a.id} className="space-y-1 rounded-xl bg-secondary/60 p-2">
-          <p className="text-lg font-bold">{a.name} {a.free_today && <span className="rounded-full bg-green-100 px-2 text-sm text-green-800">{t({ en: "Free today", te: "ఈ రోజు ఖాళీ" })}</span>}</p>
-          <p>{[a.category, a.area].filter(Boolean).join(" · ")}</p>
+          <div className="flex items-center gap-3">
+            <MxPhoto path={a.photo_path} name={a.name} />
+            <div className="min-w-0">
+              <p className="text-lg font-bold">{a.name} {a.free_today && <span className="rounded-full bg-green-100 px-2 text-sm text-green-800">{t({ en: "Free today", te: "ఈ రోజు ఖాళీ" })}</span>}</p>
+              {a.code && <p className="text-sm text-muted-foreground">{a.code}</p>}
+            </div>
+          </div>
+          <p>{[a.category, a.experience, a.qualification, a.area].filter(Boolean).join(" · ")}</p>
+          {a.languages && <p className="text-sm">{t({ en: "Languages", te: "భాషలు" })}: {a.languages}</p>}
           {a.about && <p className="text-muted-foreground">{a.about}</p>}
-          {a.note && <p>“{a.note}”</p>}
+          {a.words && <p className="whitespace-pre-line rounded-lg bg-background p-2">“{a.words}”</p>}
+          {a.note && <p>{t({ en: "Note", te: "గమనిక" })}: {a.note}</p>}
           <p className="font-semibold">{t(APP_STATUS[a.status] ?? APP_STATUS["applied"]!)}</p>
           <div className="flex flex-wrap gap-2">
-            <a href={`tel:${a.phone.replace(/[^0-9+]/g, "")}`} className={`${softBtn} grid place-items-center border-primary`}>📞 {a.phone}</a>
+            {a.phone
+              ? <a href={`tel:${a.phone.replace(/[^0-9+]/g, "")}`} className={`${softBtn} grid place-items-center border-primary`}>📞 {a.phone}</a>
+              : <span className="rounded-xl bg-background px-3 py-2 text-sm">{t({ en: "Phone shown when they share it", te: "వారు పంచుకున్నప్పుడు ఫోన్ కనిపిస్తుంది" })}</span>}
+            {a.cert_path && <MxFileLink path={a.cert_path} label={t({ en: "Certificate", te: "సర్టిఫికెట్" })} />}
             {a.status !== "shortlisted" && a.status !== "hired" && <button type="button" className={softBtn} onClick={() => move(a.id, "shortlisted")}>⭐ {t(APP_STATUS["shortlisted"]!)}</button>}
             {a.status !== "hired" && <button type="button" className={softBtn} onClick={() => move(a.id, "hired")}>✅ {t(APP_STATUS["hired"]!)}</button>}
             {a.status !== "rejected" && <button type="button" className={softBtn} onClick={() => move(a.id, "rejected")}>✕ {t(APP_STATUS["rejected"]!)}</button>}
           </div>
         </div>
       ))}
-      <p className="text-sm text-muted-foreground">{t({ en: "Shortlisted people see your phone number.", te: "ఎంపిక జాబితాలోని వారికి మీ ఫోన్ కనిపిస్తుంది." })}</p>
+      <p className="text-sm text-muted-foreground">{t({ en: "Shortlisted people see your phone number and firm card.", te: "ఎంపిక జాబితాలోని వారికి మీ ఫోన్, సంస్థ కార్డ్ కనిపిస్తాయి." })}</p>
     </div>
   );
 }
@@ -134,12 +145,19 @@ export function People({ page }: { page: MxPage }) {
       {rows?.length === 0 && <p className="text-center text-muted-foreground">{t({ en: "Nobody matches yet.", te: "ఇంకా ఎవరూ సరిపోలేదు." })}</p>}
       {rows?.map((p) => (
         <div key={p.id} className={card}>
-          <p className="text-lg font-bold">{p.name} {p.free_today && <span className="rounded-full bg-green-100 px-2 text-sm text-green-800">{t({ en: "Free today", te: "ఈ రోజు ఖాళీ" })}</span>}</p>
-          <p>{[p.category, p.area].filter(Boolean).join(" · ")}</p>
+          <div className="flex items-center gap-3">
+            <MxPhoto path={p.photo_path} name={p.name} />
+            <div className="min-w-0">
+              <p className="text-lg font-bold">{p.name} {p.free_today && <span className="rounded-full bg-green-100 px-2 text-sm text-green-800">{t({ en: "Free today", te: "ఈ రోజు ఖాళీ" })}</span>}</p>
+              {p.code && <p className="text-sm text-muted-foreground">{p.code}</p>}
+            </div>
+          </div>
+          <p>{[p.category, p.experience, p.qualification, p.area].filter(Boolean).join(" · ")}</p>
           {p.about && <p className="text-muted-foreground">{p.about}</p>}
+          {p.words && <p className="whitespace-pre-line text-sm">“{p.words}”</p>}
         </div>
       ))}
-      <p className="text-sm text-muted-foreground">{t({ en: "Phone numbers show when they apply to your post.", te: "మీ పోస్ట్‌కు దరఖాస్తు చేసినప్పుడు ఫోన్ నంబర్లు కనిపిస్తాయి." })}</p>
+      <p className="text-sm text-muted-foreground">{t({ en: "Phone numbers show when they apply to your post (or when they share them).", te: "మీ పోస్ట్‌కు దరఖాస్తు చేసినప్పుడు (లేదా వారు పంచుకున్నప్పుడు) ఫోన్ నంబర్లు కనిపిస్తాయి." })}</p>
     </section>
   );
 }

@@ -67,6 +67,7 @@ updates reach Play users automatically; a new upload is needed only when the she
 |---|---|---|---|---|
 | Email address | Yes | No | Account management | Required |
 | Name, Phone number | Yes | No* | App functionality | Required to join a page |
+| Photos (profile photo, firm logo), Files and docs (experience certificate) | Yes | No* | App functionality | Optional |
 | User IDs | Yes | No | Account management | Required |
 | Other user-generated content (job posts, card note) | Yes | No* | App functionality | Optional |
 | App interactions, Crash logs, Diagnostics (hosting) | Yes | No | Analytics, App functionality | Required |
@@ -74,4 +75,4 @@ updates reach Play users automatically; a new upload is needed only when the she
   *Shown to other users only by the user's own action (applying, posting); Play does not count user-initiated
   transfers as sharing. Encrypted in transit: Yes. Deletion: Yes, at `/delete-account`. Not sold, no ads.
 
-Update `src/lib/pages-legal.ts` and this table when the resume / codes / certificate features ship.
+Resume, codes and certificate shipped 27 Nov 2026 (20261127120000_match_resume); keep `src/lib/pages-legal.ts` and this table in step with any change.

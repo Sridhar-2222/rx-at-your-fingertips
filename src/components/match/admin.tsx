@@ -5,7 +5,7 @@ import { useLang } from "@/lib/i18n";
 import { mx, type MxAdmin, type MxMember } from "@/lib/mx-data";
 import { feePaid, indiaToday, mxError, pageShareText, pageUrl, sideLabel, validUpi, type MxPage } from "@/lib/mx";
 import { shareText } from "@/lib/share-text";
-import { bigBtn, card, Field, input, ListEditor, Note, softBtn } from "./ui";
+import { bigBtn, card, Field, input, ListEditor, MxPhoto, Note, softBtn } from "./ui";
 
 export function AdminPanel({ page, onPageChange }: { page: MxPage; onPageChange: () => void }) {
   const { t, lang } = useLang();
@@ -71,7 +71,10 @@ function Members({ page, data, onChange }: { page: MxPage; data: MxAdmin; onChan
       {shown.length === 0 && <p className="text-muted-foreground">{t({ en: "No members yet. Forward the page link.", te: "ఇంకా సభ్యులు లేరు. పేజీ లింక్ పంపండి." })}</p>}
       {shown.map((m) => (
         <div key={m.id} className={`${card} ${m.status === "waiting" ? "border-primary" : ""} ${m.status === "blocked" ? "opacity-60" : ""}`}>
-          <p className="text-lg font-bold">{m.name} <span className="text-sm font-normal">· {sideLabel(page, m.side, te)}</span></p>
+          <div className="flex items-center gap-3">
+            <MxPhoto path={m.photo_path} name={m.name} size={44} />
+            <p className="text-lg font-bold">{m.name} <span className="text-sm font-normal">· {sideLabel(page, m.side, te)}{m.code ? ` · ${m.code}` : ""}</span></p>
+          </div>
           <p>{[m.category, m.area].filter(Boolean).join(" · ")}</p>
           {m.about && <p className="text-muted-foreground">{m.about}</p>}
           <p className="text-sm">
@@ -95,7 +98,7 @@ function Settings({ page, staff, onChange }: { page: MxPage; staff: MxAdmin["sta
   const te = lang === "te";
   const [s, setS] = useState({
     name: page.name, name_te: page.name_te ?? "", a_label: page.a_label, a_label_te: page.a_label_te ?? "", b_label: page.b_label, b_label_te: page.b_label_te ?? "",
-    categories: page.categories, area: page.area ?? "", approve_a: page.approve_a, approve_b: page.approve_b,
+    categories: page.categories, area: page.area ?? "", approve_a: page.approve_a, approve_b: page.approve_b, show_phone: page.show_phone ?? true, show_cert: page.show_cert ?? true,
     fee_side: page.fee_side ?? "", fee_note: page.fee_note ?? "", upi_id: page.upi_id ?? "",
   });
   const [helper, setHelper] = useState("");
@@ -113,7 +116,7 @@ function Settings({ page, staff, onChange }: { page: MxPage; staff: MxAdmin["sta
     try { await mx.addStaff(page.id, helper.trim(), "helper"); setHelper(""); setMsg({ text: t({ en: "Helper added.", te: "సహాయకులను చేర్చారు." }), bad: false }); onChange(); }
     catch (e) { setMsg({ text: mxError((e as Error).message, te), bad: true }); }
   }
-  const tick = (k: "approve_a" | "approve_b", label: string) => (
+  const tick = (k: "approve_a" | "approve_b" | "show_phone" | "show_cert", label: string) => (
     <label className="flex min-h-12 items-center gap-3 text-base"><input type="checkbox" className="h-6 w-6" checked={s[k]} onChange={(e) => set(k, e.target.checked)} />{label}</label>
   );
   return (
@@ -132,6 +135,8 @@ function Settings({ page, staff, onChange }: { page: MxPage; staff: MxAdmin["sta
         <Field label={t({ en: "Area", te: "ప్రాంతం" })}><input className={input} value={s.area} maxLength={60} onChange={(e) => set("area", e.target.value)} /></Field>
         {tick("approve_a", t({ en: `Approve ${page.a_label} before they post`, te: `${sideLabel(page, "a", true)} పోస్ట్ చేసే ముందు అనుమతించాలి` }))}
         {tick("approve_b", t({ en: `Approve ${page.b_label} before they apply`, te: `${sideLabel(page, "b", true)} దరఖాస్తు ముందు అనుమతించాలి` }))}
+        {tick("show_phone", t({ en: "Employers see the phone number as soon as someone applies (off: only when the person shares it)", te: "దరఖాస్తు చేయగానే యజమానులకు ఫోన్ కనిపిస్తుంది (ఆఫ్: వ్యక్తి పంచుకున్నప్పుడే)" }))}
+        {tick("show_cert", t({ en: "Employers see the experience certificate as soon as someone applies (off: after shortlist)", te: "దరఖాస్తు చేయగానే యజమానులకు అనుభవ సర్టిఫికెట్ కనిపిస్తుంది (ఆఫ్: ఎంపిక తర్వాత)" }))}
       </div>
       <div className={card}>
         <p className="font-bold">{t({ en: "Fee (optional)", te: "ఫీజు (ఐచ్ఛికం)" })}</p>

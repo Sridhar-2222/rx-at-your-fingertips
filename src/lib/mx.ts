@@ -12,7 +12,7 @@ export type MxPage = {
   id: string; word: string; name: string; name_te: string | null; frame: Frame;
   a_label: string; a_label_te: string | null; b_label: string; b_label_te: string | null;
   categories: string[]; area: string | null; fee_side: Side | null; fee_note: string | null; upi_id: string | null;
-  approve_a: boolean; approve_b: boolean; open_posts: number; members_b: number;
+  approve_a: boolean; approve_b: boolean; show_phone?: boolean; show_cert?: boolean; open_posts: number; members_b: number;
 };
 
 /**

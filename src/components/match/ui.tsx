@@ -1,5 +1,5 @@
 // Small shared pieces for Match pages (/p/<WORD>): big buttons, the mic button, chips and a message line.
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { addItems, splitItems } from "@/lib/mx";
 import { useLang } from "@/lib/i18n";
 import { OnlineAsk, useListen } from "@/components/speech-input";
@@ -79,4 +79,33 @@ export function RoleInput({ value, onChange, roles }: { value: string; onChange:
       <Chips items={roles} value={roles.includes(value) ? value : null} onPick={(v) => onChange(v ?? "")} />
     </div>
   );
+}
+
+/** A private photo from mx-files, loaded through a short signed link (initial letter while loading or missing). */
+export function MxPhoto({ path, name, size = 56 }: { path: string | null | undefined; name: string; size?: number }) {
+  const [url, setUrl] = useState<string | null>(null);
+  useEffect(() => {
+    let live = true;
+    if (path) void import("@/lib/mx-data").then(({ mx }) => mx.fileUrl(path)).then((u) => { if (live) setUrl(u); });
+    else setUrl(null);
+    return () => { live = false; };
+  }, [path]);
+  const style = { width: size, height: size };
+  return url
+    ? <img src={url} alt="" style={style} className="shrink-0 rounded-full border-2 object-cover" />
+    : <span style={style} aria-hidden className="grid shrink-0 place-items-center rounded-full bg-primary/15 text-xl font-bold text-primary">{(name.trim()[0] ?? "?").toUpperCase()}</span>;
+}
+
+/** Opens a private file (certificate) in a new tab through a short signed link. */
+export function MxFileLink({ path, label }: { path: string; label: string }) {
+  const [busy, setBusy] = useState(false);
+  async function open() {
+    setBusy(true);
+    const w = window.open("", "_blank");
+    const { mx } = await import("@/lib/mx-data");
+    const u = await mx.fileUrl(path);
+    if (u && w) w.location.href = u; else w?.close();
+    setBusy(false);
+  }
+  return <button type="button" onClick={open} disabled={busy} className={softBtn}>📄 {label}</button>;
 }
