@@ -31,7 +31,7 @@ export function Feed({ page, me, signedIn }: { page: MxPage; me: MxMember | null
   const canApply = me?.side === "b" && me.status === "approved";
   return (
     <section className="space-y-3">
-      <SpeakButton label={t({ en: "🎤 Say the job you want, e.g. night nurse Karimnagar", te: "🎤 కావలసిన ఉద్యోగం చెప్పండి, ఉదా: నైట్ నర్స్ కరీంనగర్" })} onHeard={setQ} />
+      <SpeakButton label={t({ en: "🎤 Say the job you want, e.g. pharmacist Karimnagar", te: "🎤 కావలసిన ఉద్యోగం చెప్పండి, ఉదా: ఫార్మసిస్ట్ కరీంనగర్" })} onHeard={setQ} />
       <input className={input} value={q} onChange={(e) => setQ(e.target.value)} placeholder={t({ en: "🔎 Search jobs", te: "🔎 ఉద్యోగాలు వెతకండి" })} />
       <Chips items={page.categories} value={cat} onPick={setCat} allLabel={t({ en: "All", te: "అన్నీ" })} />
       {rows === null && <p className="text-center text-muted-foreground">…</p>}

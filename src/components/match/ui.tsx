@@ -1,5 +1,6 @@
 // Small shared pieces for Match pages (/p/<WORD>): big buttons, the mic button, chips and a message line.
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
+import { addItems, splitItems } from "@/lib/mx";
 import { useLang } from "@/lib/i18n";
 import { OnlineAsk, useListen } from "@/components/speech-input";
 
@@ -43,4 +44,39 @@ export function Note({ children, bad = false }: { children: ReactNode; bad?: boo
 
 export function Field({ label, children }: { label: string; children: ReactNode }) {
   return <label className="block space-y-1"><span className="text-sm font-semibold">{label}</span>{children}</label>;
+}
+
+/** The admin's own list (roles, job types): chips with ✕, add by typing or saying several at once. */
+export function ListEditor({ items, onChange }: { items: string[]; onChange: (v: string[]) => void }) {
+  const { t } = useLang();
+  const [text, setText] = useState("");
+  const add = (s: string) => { const next = addItems(items, splitItems(s)); if (next.length !== items.length) onChange(next); setText(""); };
+  return (
+    <div className="space-y-2">
+      {items.length === 0 && <p className="text-sm text-muted-foreground">{t({ en: "No roles yet. Add the jobs this page is for.", te: "ఇంకా పాత్రలు లేవు. ఈ పేజీలోని ఉద్యోగాలు చేర్చండి." })}</p>}
+      <div className="flex flex-wrap gap-2">
+        {items.map((c) => (
+          <span key={c} className="inline-flex min-h-11 items-center gap-1 rounded-full border-2 border-primary/40 pl-4 pr-1">
+            {c}
+            <button type="button" aria-label={`${t({ en: "Remove", te: "తీసేయండి" })} ${c}`} onClick={() => onChange(items.filter((x) => x !== c))} className="grid h-9 w-9 place-items-center rounded-full text-lg">✕</button>
+          </span>
+        ))}
+      </div>
+      <SpeakButton long label={t({ en: "🎤 Say roles, e.g. pharmacist, theatre assistant, male nurse", te: "🎤 పాత్రలు చెప్పండి, ఉదా: ఫార్మసిస్ట్, థియేటర్ అసిస్టెంట్, మేల్ నర్స్" })} onHeard={add} />
+      <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); add(text); }}>
+        <input className={input} value={text} onChange={(e) => setText(e.target.value)} placeholder={t({ en: "Type a role (commas for many)", te: "పాత్ర టైప్ చేయండి (ఎక్కువైతే కామాలు)" })} />
+        <button type="submit" className={softBtn} disabled={splitItems(text).length === 0}>{t({ en: "Add", te: "చేర్చండి" })}</button>
+      </form>
+    </div>
+  );
+}
+
+/** A member's role: type anything, or tap one of the admin's roles to fill it. */
+export function RoleInput({ value, onChange, roles }: { value: string; onChange: (v: string) => void; roles: string[] }) {
+  return (
+    <div className="space-y-2">
+      <input className={input} value={value} maxLength={40} onChange={(e) => onChange(e.target.value)} />
+      <Chips items={roles} value={roles.includes(value) ? value : null} onPick={(v) => onChange(v ?? "")} />
+    </div>
+  );
 }

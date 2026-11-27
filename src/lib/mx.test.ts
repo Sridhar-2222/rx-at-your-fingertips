@@ -1,7 +1,8 @@
 import { describe, expect, test } from "bun:test";
-import { cleanWord, feePaid, FRAMES, HEALTH_JOBS, indiaToday, mxError, pageShareText, pageUrl, parsePostSpeech, parseProfileSpeech, sideLabel, validPhone, validUpi, validWord } from "./mx";
+import { addItems, cleanWord, feePaid, indiaToday, mxError, pageShareText, pageUrl, parsePostSpeech, parseProfileSpeech, sideLabel, splitItems, validPhone, validUpi, validWord } from "./mx";
 
-const cats = HEALTH_JOBS.categories;
+// The admin's own list (the app ships none).
+const cats = ["Staff nurse", "Lab technician", "Pharmacist", "Ward boy / aaya"];
 
 describe("page words", () => {
   test("3-12 letters/numbers, not only digits", () => {
@@ -45,7 +46,7 @@ describe("post from one sentence", () => {
     expect(parsePostSpeech("Night duty staff nurse 18,000 a month", cats)).toEqual({ title: "Night duty staff nurse", pay: "₹18000 a month", category: "Staff nurse" });
   });
   test("pay a day in Telugu words", () => {
-    expect(parsePostSpeech("Loading helper 600 రోజుకు", FRAMES.labour.categories).pay).toBe("₹600 a day");
+    expect(parsePostSpeech("Loading helper 600 రోజుకు", ["Loading", "Helper"]).pay).toBe("₹600 a day");
   });
   test("no pay given", () => {
     expect(parsePostSpeech("Pharmacist needed", cats)).toEqual({ title: "Pharmacist needed", pay: "", category: "Pharmacist" });
@@ -73,5 +74,16 @@ describe("labels, fees, texts", () => {
     const t = pageShareText({ name: "Health Jobs", name_te: null, word: "HJOBS", area: "Karimnagar" }, pageUrl("https://x.app/", "HJOBS"), false);
     expect(t).toContain("https://x.app/p/HJOBS");
     expect(/\d{10}/.test(t)).toBe(false);
+  });
+});
+
+describe("admin's role list", () => {
+  test("one sentence becomes several roles", () => {
+    expect(splitItems("pharmacist, theatre assistant and male nurse; system operator")).toEqual(["pharmacist", "theatre assistant", "male nurse", "system operator"]);
+    expect(splitItems("ఫార్మసిస్ట్ మరియు నర్స్")).toEqual(["ఫార్మసిస్ట్", "నర్స్"]);
+  });
+  test("no repeats, max 30", () => {
+    expect(addItems(["Pharmacist"], ["pharmacist", "Administration"])).toEqual(["Pharmacist", "Administration"]);
+    expect(addItems([], Array.from({ length: 40 }, (_, i) => `Role ${i}`)).length).toBe(30);
   });
 });

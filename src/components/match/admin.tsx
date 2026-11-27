@@ -5,7 +5,7 @@ import { useLang } from "@/lib/i18n";
 import { mx, type MxAdmin, type MxMember } from "@/lib/mx-data";
 import { feePaid, indiaToday, mxError, pageShareText, pageUrl, sideLabel, validUpi, type MxPage } from "@/lib/mx";
 import { shareText } from "@/lib/share-text";
-import { bigBtn, card, Field, input, Note, softBtn } from "./ui";
+import { bigBtn, card, Field, input, ListEditor, Note, softBtn } from "./ui";
 
 export function AdminPanel({ page, onPageChange }: { page: MxPage; onPageChange: () => void }) {
   const { t, lang } = useLang();
@@ -33,6 +33,11 @@ export function AdminPanel({ page, onPageChange }: { page: MxPage; onPageChange:
       <button type="button" className={bigBtn} onClick={() => shareText(pageShareText(page, pageUrl(window.location.origin, page.word), te))}>
         {t({ en: "📤 Forward the page link", te: "📤 పేజీ లింక్ పంపండి" })}
       </button>
+      {page.categories.length === 0 && view === "members" && (
+        <button type="button" onClick={() => setView("settings")} className="w-full rounded-2xl border-2 border-primary bg-primary/10 p-3 text-left text-base font-semibold">
+          {t({ en: "👉 First step: add the roles for this page (pharmacist, nurse, admin…) in Settings", te: "👉 మొదట: సెట్టింగ్స్‌లో ఈ పేజీ పాత్రలు చేర్చండి (ఫార్మసిస్ట్, నర్స్, అడ్మిన్…)" })}
+        </button>
+      )}
       <div className="grid grid-cols-2 gap-2">
         {(["members", "settings"] as const).map((v) => (
           <button key={v} type="button" onClick={() => setView(v)} className={`min-h-12 rounded-xl border-2 ${view === v ? "border-primary bg-primary/10 font-bold" : ""}`}>
@@ -90,16 +95,16 @@ function Settings({ page, staff, onChange }: { page: MxPage; staff: MxAdmin["sta
   const te = lang === "te";
   const [s, setS] = useState({
     name: page.name, name_te: page.name_te ?? "", a_label: page.a_label, a_label_te: page.a_label_te ?? "", b_label: page.b_label, b_label_te: page.b_label_te ?? "",
-    categories: page.categories.join(", "), area: page.area ?? "", approve_a: page.approve_a, approve_b: page.approve_b,
+    categories: page.categories, area: page.area ?? "", approve_a: page.approve_a, approve_b: page.approve_b,
     fee_side: page.fee_side ?? "", fee_note: page.fee_note ?? "", upi_id: page.upi_id ?? "",
   });
   const [helper, setHelper] = useState("");
   const [msg, setMsg] = useState<{ text: string; bad: boolean } | null>(null);
-  const set = (k: keyof typeof s, v: string | boolean) => setS((o) => ({ ...o, [k]: v }));
+  const set = (k: keyof typeof s, v: string | boolean | string[]) => setS((o) => ({ ...o, [k]: v }));
   async function save() {
     if (s.upi_id.trim() && !validUpi(s.upi_id)) return setMsg({ text: t({ en: "UPI id looks wrong (name@bank).", te: "UPI ఐడీ సరిగా లేదు (name@bank)." }), bad: true });
     try {
-      await mx.settings(page.id, { ...s, categories: s.categories.split(",").map((x) => x.trim()).filter(Boolean).slice(0, 30) });
+      await mx.settings(page.id, s);
       setMsg({ text: t({ en: "Saved.", te: "సేవ్ అయింది." }), bad: false });
       onChange();
     } catch (e) { setMsg({ text: mxError((e as Error).message, te), bad: true }); }
@@ -123,7 +128,7 @@ function Settings({ page, staff, onChange }: { page: MxPage; staff: MxAdmin["sta
         <Field label={t({ en: "Applying side (English / Telugu)", te: "దరఖాస్తు వైపు (ఇంగ్లీష్ / తెలుగు)" })}>
           <div className="grid grid-cols-2 gap-2"><input className={input} value={s.b_label} maxLength={30} onChange={(e) => set("b_label", e.target.value)} /><input className={input} value={s.b_label_te} maxLength={30} onChange={(e) => set("b_label_te", e.target.value)} /></div>
         </Field>
-        <Field label={t({ en: "Categories (comma between)", te: "విభాగాలు (కామాతో)" })}><textarea className={`${input} min-h-16 py-2`} value={s.categories} onChange={(e) => set("categories", e.target.value)} /></Field>
+        <Field label={t({ en: "Roles / job types on this page", te: "ఈ పేజీలోని పాత్రలు / ఉద్యోగ రకాలు" })}><ListEditor items={s.categories} onChange={(v) => set("categories", v)} /></Field>
         <Field label={t({ en: "Area", te: "ప్రాంతం" })}><input className={input} value={s.area} maxLength={60} onChange={(e) => set("area", e.target.value)} /></Field>
         {tick("approve_a", t({ en: `Approve ${page.a_label} before they post`, te: `${sideLabel(page, "a", true)} పోస్ట్ చేసే ముందు అనుమతించాలి` }))}
         {tick("approve_b", t({ en: `Approve ${page.b_label} before they apply`, te: `${sideLabel(page, "b", true)} దరఖాస్తు ముందు అనుమతించాలి` }))}

@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useLang } from "@/lib/i18n";
 import { mx, type MxMember } from "@/lib/mx-data";
 import { mxError, parseProfileSpeech, sideLabel, validPhone, type MxPage, type Side } from "@/lib/mx";
-import { bigBtn, card, Chips, Field, input, Note, SpeakButton } from "./ui";
+import { bigBtn, card, Field, input, Note, RoleInput, SpeakButton } from "./ui";
 
 export function JoinCard({ page, me, onDone }: { page: MxPage; me: MxMember | null; onDone: () => void }) {
   const { t, lang } = useLang();
@@ -39,7 +39,7 @@ export function JoinCard({ page, me, onDone }: { page: MxPage; me: MxMember | nu
       <div className="grid grid-cols-2 gap-3">
         {(["b", "a"] as Side[]).map((s) => (
           <button key={s} type="button" onClick={() => setSide(s)} className="min-h-24 rounded-2xl border-2 border-primary p-3 text-lg font-bold">
-            {s === "b" ? "🙋 " : "🏥 "}{sideLabel(page, s, te)}
+            {s === "b" ? "🙋 " : "🏢 "}{sideLabel(page, s, te)}
           </button>
         ))}
       </div>
@@ -54,11 +54,9 @@ export function JoinCard({ page, me, onDone }: { page: MxPage; me: MxMember | nu
         ? t({ en: "🎤 Say: name, work, experience, area, phone", te: "🎤 చెప్పండి: పేరు, పని, అనుభవం, ఊరు, ఫోన్" })
         : t({ en: "🎤 Say: hospital/clinic name, area, phone", te: "🎤 చెప్పండి: ఆసుపత్రి పేరు, ఊరు, ఫోన్" })} onHeard={heard} />
       <Field label={t({ en: "Name", te: "పేరు" })}><input className={input} value={f.name} maxLength={60} onChange={(e) => set("name", e.target.value)} /></Field>
-      {page.categories.length > 0 && (
-        <Field label={side === "b" ? t({ en: "My work", te: "నా పని" }) : t({ en: "Type (optional)", te: "రకం (ఐచ్ఛికం)" })}>
-          <Chips items={page.categories} value={f.category || null} onPick={(v) => set("category", v ?? "")} />
-        </Field>
-      )}
+      <Field label={side === "b" ? t({ en: "My work / role", te: "నా పని / పాత్ర" }) : t({ en: "Type (optional)", te: "రకం (ఐచ్ఛికం)" })}>
+        <RoleInput value={f.category} roles={page.categories} onChange={(v) => set("category", v)} />
+      </Field>
       <Field label={side === "b" ? t({ en: "About me (experience, shifts, languages)", te: "నా గురించి (అనుభవం, షిఫ్టులు, భాషలు)" }) : t({ en: "About (address, what you do)", te: "వివరాలు (చిరునామా, ఏం చేస్తారు)" })}>
         <textarea className={`${input} min-h-20 py-2`} value={f.about} maxLength={500} onChange={(e) => set("about", e.target.value)} />
       </Field>

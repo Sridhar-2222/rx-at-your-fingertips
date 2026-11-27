@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useLang } from "@/lib/i18n";
 import { mx, type MxApplicant, type MxMine, type MxPerson } from "@/lib/mx-data";
 import { APP_STATUS, mxError, parsePostSpeech, sideLabel, type MxPage } from "@/lib/mx";
-import { bigBtn, card, Chips, Field, input, Note, softBtn, SpeakButton } from "./ui";
+import { bigBtn, card, Chips, Field, input, Note, RoleInput, softBtn, SpeakButton } from "./ui";
 
 export function NewPost({ page, onDone }: { page: MxPage; onDone: () => void }) {
   const { t, lang } = useLang();
@@ -34,7 +34,7 @@ export function NewPost({ page, onDone }: { page: MxPage; onDone: () => void }) 
       <h2 className="text-xl font-bold">{t({ en: "Post a job", te: "ఉద్యోగం పోస్ట్ చేయండి" })}</h2>
       <SpeakButton label={t({ en: "🎤 Say it, e.g. night duty staff nurse 18000 a month", te: "🎤 చెప్పండి, ఉదా: నైట్ డ్యూటీ స్టాఫ్ నర్స్ 18000 నెలకు" })} onHeard={heard} />
       <Field label={t({ en: "What you need", te: "మీకు కావలసింది" })}><input className={input} value={f.title} maxLength={120} onChange={(e) => set("title", e.target.value)} /></Field>
-      <Chips items={page.categories} value={f.category || null} onPick={(v) => set("category", v ?? "")} />
+      <Field label={t({ en: "Role", te: "పాత్ర" })}><RoleInput value={f.category} roles={page.categories} onChange={(v) => set("category", v)} /></Field>
       <div className="grid grid-cols-2 gap-2">
         <Field label={t({ en: "Pay", te: "జీతం" })}><input className={input} value={f.pay} maxLength={60} onChange={(e) => set("pay", e.target.value)} /></Field>
         <Field label={t({ en: "Area", te: "ప్రాంతం" })}><input className={input} value={f.area} maxLength={60} onChange={(e) => set("area", e.target.value)} /></Field>
