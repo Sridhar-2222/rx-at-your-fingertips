@@ -168,6 +168,16 @@ export async function screen(payload: unknown, deps: Deps, env: Env): Promise<Se
   return held;
 }
 
+/** v29d: true when a jobs / resume step is waiting for this number, so its numbers go there before the driver side.
+ *  Driver buttons and location pins always stay with the driver. Only asked for numbers with a driver side. */
+export async function jobsFirst(m: { from: string; text: string; kind: string }, deps: Pick<Deps, "drivers" | "waJobs" | "hj">): Promise<boolean> {
+  if (!deps.drivers || m.kind === "location" || /^DRV_[A-Z]+(:|$)/.test(m.text.trim())) return false;
+  const w = deps.waJobs ? await deps.waJobs.state(m.from).catch(() => null) : null;
+  if (w?.st) return true;
+  const h = deps.hj ? await deps.hj.state(m.from).catch(() => null) : null;
+  return !!h?.hj;
+}
+
 export async function processRow(id: number, deps: Deps, env: Env) {
   const row = await deps.claim(id);
   if (!row) return;
@@ -195,15 +205,26 @@ export async function processRow(id: number, deps: Deps, env: Env) {
     const hook = deps.drivers || deps.waJobs || deps.hj || deps.vault || deps.jobs || deps.kaJoin || ops || seva || shops || autos || later || deps.guard ? async (m: Parameters<typeof handleOps>[0], lang: Lang) => {
       // v18: a held number starts nothing (no ride search, shop, Seva or Vault step) and gets no reply.
       if (held.has(m.from)) return null;
+      // v29d: one number can hold many roles (driver, job seeker, employer…). The menu the person opened LAST wins:
+      // while a jobs / resume step waits, its numbers and words go to it first, even for a registered driver
+      // (a "1" in the Jobs menu is not "I'm coming" to a passenger). Driver buttons and location pins still go to the driver.
+      const jobsWaiting = await jobsFirst(m, deps);
       // v25: a registered auto driver's menu, offers, ride steps and location pin come before the passenger autos below.
-      const dr = deps.drivers ? await handleDriver(m, lang, deps.drivers) : undefined;
-      if (dr !== undefined) return dr;
+      if (!jobsWaiting) {
+        const dr = deps.drivers ? await handleDriver(m, lang, deps.drivers) : undefined;
+        if (dr !== undefined) return dr;
+      }
       // v29: jobs in chat (explicit words from anywhere; its own steps only while they wait).
       const wj = deps.waJobs ? await handleWaJobs(m, lang, deps.waJobs) : undefined;
       if (wj !== undefined) return wj;
       // v24: Health Jobs first (HEALTH JOBS, and every message while its steps wait: files go to the resume, not the Vault).
       const hj = deps.hj ? await handleHj(m, lang, deps.hj) : undefined;
       if (hj !== undefined) return hj;
+      // v29d: the jobs step let this one go (Hi, 0, a word it does not own) → the driver side gets it as before.
+      if (jobsWaiting) {
+        const dr = deps.drivers ? await handleDriver(m, lang, deps.drivers) : undefined;
+        if (dr !== undefined) return dr;
+      }
       const kj = deps.kaJoin ? await handleKaJoin(m, lang, deps.kaJoin) : undefined;
       if (kj !== undefined) return kj;
       // v20: JOBS / a jobs page word / VAULT (page words never clash with shop words; JOBS and VAULT are reserved).
