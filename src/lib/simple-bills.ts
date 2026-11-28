@@ -62,6 +62,8 @@ export const simpleUi = {
   onPhone: p("Kept on this phone", "ఈ ఫోన్‌లో ఉంది"),
   clear: p("Clear", "తీసివేయి"),
   total: p("Total", "మొత్తం"),
+  specialSaved: { en: "special-category drug lines found and saved to your special-drug list. Please make their bills.", te: "ప్రత్యేక వర్గ మందుల లైన్లు దొరికి మీ ప్రత్యేక మందుల జాబితాలో సేవ్ అయ్యాయి. వాటికి బిల్లులు చేయండి." },
+  specialOpen: { en: "Open list", te: "జాబితా చూడండి" },
   before: p("Before you start: this helps your business data. Better data comes only from clear photos: full bill, flat, in good light.", "మొదలుపెట్టే ముందు: ఇది మీ వ్యాపార డేటాకు సహాయం. స్పష్టమైన ఫోటోలతోనే మంచి డేటా వస్తుంది: పూర్తి బిల్లు, సమతలంగా, మంచి వెలుతురులో."),
   go: p("Continue", "కొనసాగండి"),
   cancel: p("Cancel", "వద్దు"),
