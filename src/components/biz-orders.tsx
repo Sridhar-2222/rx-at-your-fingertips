@@ -4,6 +4,7 @@ import { useId, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Loading, LoadFailed } from "@/components/net-status";
 import { LinesEditor, emptyRow, linesFrom, rowsFrom, type Row } from "@/components/order-lines";
+import { listCatalog, withCatalogPrices, type CatalogItem } from "@/lib/biz-catalog";
 import { useLang } from "@/lib/i18n";
 import { SayList } from "@/components/say-list";
 import { supabase } from "@/integrations/supabase/client";
@@ -61,6 +62,7 @@ export function BusinessOrders({ biz }: { biz: Business }) {
   const [open, setOpen] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
   const [quoted, setQuoted] = useState<string | null>(null);
+  const catalog = useQuery({ queryKey: ["catalog", biz.id], queryFn: () => listCatalog(biz.id) });
   const who = useMemo(() => new Map((customers.data ?? []).map((c) => [c.customer_id, c])), [customers.data]);
   const counts = useMemo(() => {
     const c: Record<Bucket, number> = { new: 0, waiting: 0, todo: 0, closed: 0 };
@@ -102,7 +104,7 @@ export function BusinessOrders({ biz }: { biz: Business }) {
                   <StatusChip o={o} />
                 </button>
                 {open === o.id && (
-                  <BusinessOrder biz={biz} o={o} phone={c?.phone ?? null} justQuoted={quoted === o.id}
+                  <BusinessOrder biz={biz} o={o} phone={c?.phone ?? null} justQuoted={quoted === o.id} catalog={catalog.data ?? []}
                     onMoved={(s) => { if (s === "quoted") setQuoted(o.id); setTab(bucketOf(s)); }} />
                 )}
               </li>
@@ -114,12 +116,13 @@ export function BusinessOrders({ biz }: { biz: Business }) {
   );
 }
 
-function BusinessOrder({ biz, o, phone, justQuoted, onMoved }: { biz: Business; o: Order; phone: string | null; justQuoted: boolean; onMoved: (s: Order["status"]) => void }) {
+function BusinessOrder({ biz, o, phone, justQuoted, catalog, onMoved }: { biz: Business; o: Order; phone: string | null; justQuoted: boolean; catalog: CatalogItem[]; onMoved: (s: Order["status"]) => void }) {
   const { t, lang } = useLang();
   const qc = useQueryClient();
   const acts = businessActions(o.status);
   const [editing, setEditing] = useState(o.status === "requested");
-  const [rows, setRows] = useState<Row[]>(rowsFrom(o.lines));
+  // Catalog prices fill the lines that have none (the shop can still change them before sending the quote).
+  const [rows, setRows] = useState<Row[]>(rowsFrom(withCatalogPrices(o.lines, catalog)));
   const [reply, setReply] = useState(o.reply ?? "");
   const [until, setUntil] = useState(o.valid_until ?? "");
   const [ask, setAsk] = useState(false);
