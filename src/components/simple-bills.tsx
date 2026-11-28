@@ -4,6 +4,9 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { agreed, readOne, type Stop } from "@/components/bill-scan-panel";
+import { supabase } from "@/integrations/supabase/client";
+import { loadWatchItems } from "@/lib/special-drug-data";
+import { lineId, specialLines } from "@/lib/special-from-bills";
 import { useLang } from "@/lib/i18n";
 import { CONSENT_KEY, READ_AT_ONCE, scanUi } from "@/lib/bill-scan";
 import { countsAsRead, keptTotals, loadKept, mergeBills, nextMissed, saveKept, simpleUi as u, type Missed } from "@/lib/simple-bills";
@@ -16,7 +19,23 @@ function Thumbs({ files }: { files: File[] }) {
   return <div className="flex flex-wrap gap-2">{urls.map((x) => <img key={x} src={x} alt="" className="h-16 w-16 rounded-lg border object-cover" />)}</div>;
 }
 
-export function SimpleBills({ kind }: { kind: ScanKind }) {
+// Purchase bills only: lines that match the chemist's special-drug list are saved online (drug, quantity, date, invoice no.).
+async function saveSpecial(biz: string, bills: Bill[]): Promise<number> {
+  try {
+    const watch = await loadWatchItems(biz);
+    const lines = specialLines(bills, watch);
+    for (const l of lines) {
+      const id = await lineId(biz, l);
+      const { error } = await supabase.from("special_watch_purchases").upsert(
+        { id, business_id: biz, item_id: l.item_id, invoice_no: l.bill_no, bought_on: l.bought_on, qty_bought: l.qty },
+        { onConflict: "id", ignoreDuplicates: true });
+      if (error) return 0;
+    }
+    return lines.length;
+  } catch { return 0; }
+}
+
+export function SimpleBills({ kind, biz }: { kind: ScanKind; biz?: string }) {
   const { t } = useLang();
   const [ok, setOk] = useState(agreed);
   const [kept, setKept] = useState<Bill[]>(() => loadKept(kind));
@@ -25,6 +44,7 @@ export function SimpleBills({ kind }: { kind: ScanKind }) {
   const [busy, setBusy] = useState<{ done: number; of: number } | null>(null);
   const [stopNote, setStopNote] = useState<Stop>(null);
   const [asking, setAsking] = useState(false);
+  const [special, setSpecial] = useState(0);
   const fileRef = useRef<HTMLInputElement>(null);
   const totals = useMemo(() => keptTotals(kept), [kept]);
 
@@ -43,6 +63,7 @@ export function SimpleBills({ kind }: { kind: ScanKind }) {
     };
     await Promise.all(Array.from({ length: READ_AT_ONCE }, worker));
     bad.push(...files.slice(next));
+    if (kind === "purchase" && biz && good.length) void saveSpecial(biz, good).then((n) => n && setSpecial((c) => c + n));
     const all = mergeBills(kept, good);
     const m = stop ? { retry: bad.map((file) => ({ file, tries: failed.find((x) => x.file === file)?.tries ?? 0 })), unable: [] as Missed<File>[] } : nextMissed(failed, bad);
     setKept(all); saveKept(kind, all); setFailed([...failed.filter((x) => !files.includes(x.file)), ...m.retry]); setUnable((cur) => [...cur, ...m.unable.map((x) => x.file)]); setBusy(null); setStopNote(stop);
@@ -72,6 +93,7 @@ export function SimpleBills({ kind }: { kind: ScanKind }) {
               </AlertDialogFooter>
             </AlertDialogContent>
           </AlertDialog>
+          {special > 0 && <p role="status" className="rounded-xl bg-amber-50 p-3 font-semibold text-amber-950">💊 {special} {t(u.specialSaved)} <a className="underline" href="/special-drugs">{t(u.specialOpen)}</a></p>}
           {busy && <p role="status" className="font-bold">{t(u.reading)} {busy.done}/{busy.of}</p>}
           {stopNote && <p role="alert" className="rounded-xl bg-red-50 p-3 font-semibold text-red-900">{t(stopNote === "signin" ? scanUi.signIn : stopNote === "busy" ? scanUi.busy : scanUi.notReady)}</p>}
           {totals && totals.count > 0 && (
