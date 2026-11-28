@@ -2,6 +2,7 @@
 // Read bills stay on this phone only; photos are not kept. Reader and consent are the existing ones (bill-scan-panel).
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { agreed, readOne, type Stop } from "@/components/bill-scan-panel";
 import { useLang } from "@/lib/i18n";
 import { CONSENT_KEY, READ_AT_ONCE, scanUi } from "@/lib/bill-scan";
@@ -23,6 +24,7 @@ export function SimpleBills({ kind }: { kind: ScanKind }) {
   const [unable, setUnable] = useState<File[]>([]);
   const [busy, setBusy] = useState<{ done: number; of: number } | null>(null);
   const [stopNote, setStopNote] = useState<Stop>(null);
+  const [asking, setAsking] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const totals = useMemo(() => keptTotals(kept), [kept]);
 
@@ -59,7 +61,17 @@ export function SimpleBills({ kind }: { kind: ScanKind }) {
         <>
           <input ref={fileRef} type="file" accept="image/*" multiple className="hidden"
             onChange={(e) => { const files = Array.from(e.target.files ?? []); e.target.value = ""; void readAll(files); }} />
-          <Button className="min-h-14 w-full text-lg" disabled={!!busy} onClick={() => fileRef.current?.click()}>{t(u.add)}</Button>
+          <Button className="min-h-14 w-full text-lg" disabled={!!busy} onClick={() => setAsking(true)}>{t(u.add)}</Button>
+          <AlertDialog open={asking} onOpenChange={setAsking}>
+            <AlertDialogContent>
+              <AlertDialogTitle>📷 {t(u.add).replace("📷 ", "")}</AlertDialogTitle>
+              <AlertDialogDescription className="text-base text-foreground">{t(u.before)}</AlertDialogDescription>
+              <AlertDialogFooter>
+                <AlertDialogCancel>{t(u.cancel)}</AlertDialogCancel>
+                <AlertDialogAction onClick={() => fileRef.current?.click()}>{t(u.go)}</AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
           {busy && <p role="status" className="font-bold">{t(u.reading)} {busy.done}/{busy.of}</p>}
           {stopNote && <p role="alert" className="rounded-xl bg-red-50 p-3 font-semibold text-red-900">{t(stopNote === "signin" ? scanUi.signIn : stopNote === "busy" ? scanUi.busy : scanUi.notReady)}</p>}
           {totals && totals.count > 0 && (

@@ -62,6 +62,9 @@ export const simpleUi = {
   onPhone: p("Kept on this phone", "ఈ ఫోన్‌లో ఉంది"),
   clear: p("Clear", "తీసివేయి"),
   total: p("Total", "మొత్తం"),
+  before: p("Before you start: this helps your business data. Better data comes only from clear photos: full bill, flat, in good light.", "మొదలుపెట్టే ముందు: ఇది మీ వ్యాపార డేటాకు సహాయం. స్పష్టమైన ఫోటోలతోనే మంచి డేటా వస్తుంది: పూర్తి బిల్లు, సమతలంగా, మంచి వెలుతురులో."),
+  go: p("Continue", "కొనసాగండి"),
+  cancel: p("Cancel", "వద్దు"),
   unable: p("Unable to read these bills", "ఈ బిల్లులు చదవలేకపోయాం"),
   clearOnly: p("This helps your business data. Better data comes only from clear photos: full bill, flat, in good light. Take them again.", "ఇది మీ వ్యాపార డేటాకు సహాయం. స్పష్టమైన ఫోటోలతోనే మంచి డేటా వస్తుంది: పూర్తి బిల్లు, సమతలంగా, మంచి వెలుతురులో. మళ్లీ తీయండి."),
 };
