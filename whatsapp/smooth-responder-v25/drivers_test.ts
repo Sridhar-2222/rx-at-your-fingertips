@@ -1,0 +1,163 @@
+import { assert, assertEquals } from "jsr:@std/assert@1";
+import type { Inbound } from "./bot.ts";
+import { outBody } from "./bot.ts";
+import { driverNewsOut, handleDriver, menuFor, type DriverMe, type DriverOps } from "./drivers.ts";
+import { newsText } from "./autos.ts";
+
+const RIDE = "11111111-2222-3333-4444-555555555555";
+function fake(over: Partial<DriverMe> = {}, driver = true) {
+  const calls: string[] = [];
+  const me: DriverMe = { name: "Ravi", status: "OFFLINE", online: false, offer: null, ride: null, ...over };
+  const ops: DriverOps = {
+    async me() { return driver ? me : null; },
+    async loc(_n, lat, lng) { calls.push(`loc:${lat},${lng}`); me.online = true; me.status = "AVAILABLE"; return { ok: true, hours: 4 }; },
+    async off() { calls.push("off"); me.online = false; return { ok: true }; },
+    async accept(_n, id) { calls.push(`accept:${id}`); me.ride = { ride_id: RIDE, passenger_phone: "919811111111", destination_name: "Kaman", pickup_place: "Bus Stand", arrived: false, started: false, pickup_lat: 18.4386, pickup_lng: 79.1288 }; me.offer = null;
+      return { ok: true, passenger_phone: "919811111111", destination_name: "Kaman", pickup_place: "Bus Stand", pickup_lat: 18.4386, pickup_lng: 79.1288 }; },
+    async skip(_n, id) { calls.push(`skip:${id}`); return { ok: true }; },
+    async arrived() { calls.push("arrived"); if (me.ride) me.ride.arrived = true; return { ok: true }; },
+    async start(_n, code) { calls.push(`start:${code}`); if (code === "4821") { if (me.ride) me.ride.started = true; return { ok: true }; } return { ok: false, reason: "wrong", left: 4 }; },
+    async done() { calls.push("done"); me.ride = null; return { ok: true, online: true }; },
+    async say(_n, b) { calls.push(`say:${b}`); return { ok: true }; },
+  };
+  return { ops, calls, me };
+}
+const msg = (o: Partial<Inbound>): Inbound => ({ id: "m", from: "919800000001", text: "", kind: "text", phoneNumberId: "pid", ...o });
+const text = (o?: { text?: string }[]) => (o ?? []).map((x) => x.text ?? "").join("\n");
+
+Deno.test("not a driver: every message is left to the rest of the bot", async () => {
+  const { ops } = fake({}, false);
+  for (const t of ["DRIVER", "hi", "1", "4821", "online"]) assertEquals(await handleDriver(msg({ text: t }), "te", ops), undefined, t);
+  assertEquals(await handleDriver(msg({ kind: "location", loc: { lat: 1, lng: 2 } }), "te", ops), undefined);
+});
+
+Deno.test("DRIVER opens the menu for the driver's own state, with buttons", async () => {
+  const off = await handleDriver(msg({ text: "డ్రైవర్" }), "te", fake().ops);
+  assertEquals(off?.[0]?.buttons?.map((b) => b.id), ["DRV_ONLINE"]);
+  const on = await handleDriver(msg({ text: "driver" }), "en", fake({ online: true, status: "AVAILABLE" }).ops);
+  assertEquals(on?.[0]?.buttons?.map((b) => b.id), ["DRV_ONLINE", "DRV_OFFLINE"]);
+  assert(on?.[0]?.text?.includes("online"));
+});
+
+Deno.test("Go online asks for a location; the pin puts the driver online", async () => {
+  const { ops, calls } = fake();
+  const a = await handleDriver(msg({ text: "DRV_ONLINE", kind: "interactive" }), "en", ops);
+  assertEquals(a?.[0]?.askLocation, true);
+  const b = await handleDriver(msg({ kind: "location", loc: { lat: 18.44, lng: 79.13 } }), "en", ops);
+  assertEquals(calls, ["loc:18.44,79.13"]);
+  assert(b?.[0]?.text?.includes("online for 4 hours"));
+  assertEquals(b?.[1]?.buttons?.map((x) => x.id), ["DRV_ONLINE", "DRV_OFFLINE"]);
+});
+
+Deno.test("a location pin from a passenger-booking driver goes to the passenger flow", async () => {
+  const f = fake();
+  f.ops.loc = async () => ({ ok: false, reason: "passenger" });
+  assertEquals(await handleDriver(msg({ kind: "location", loc: { lat: 18.4, lng: 79.1 } }), "te", f.ops), undefined);
+});
+
+Deno.test("Accept button takes the ride by id and shows the passenger and map, never a PIN", async () => {
+  const { ops, calls } = fake({ online: true, status: "AVAILABLE", offer: { ride_id: RIDE, distance_km: 0.5, destination_name: "Kaman", expires_at: "" } });
+  const r = await handleDriver(msg({ kind: "interactive", text: `DRV_ACCEPT:${RIDE}` }), "en", ops);
+  assertEquals(calls, [`accept:${RIDE}`]);
+  const t = text(r);
+  assert(t.includes("+919811111111") && t.includes("maps.google.com/?q=18.43860,79.12880"));
+  assert(!/pin/i.test(r?.[0]?.text ?? ""), "the accept message has no PIN");
+  assertEquals(r?.[1]?.buttons?.map((b) => b.id), ["DRV_ARRIVED"]);
+});
+
+Deno.test("Accept too late says the ride is gone", async () => {
+  const f = fake({ online: true });
+  f.ops.accept = async () => ({ ok: false, reason: "taken" });
+  const r = await handleDriver(msg({ kind: "interactive", text: `DRV_ACCEPT:${RIDE}` }), "en", f.ops);
+  assert(text(r).includes("already taken"));
+});
+
+Deno.test("Skip button; typing accept / skip works only with an open offer", async () => {
+  const f = fake({ online: true, offer: { ride_id: RIDE, distance_km: 1, destination_name: "x", expires_at: "" } });
+  const s = await handleDriver(msg({ kind: "interactive", text: `DRV_SKIP:${RIDE}` }), "en", f.ops);
+  assert(text(s).includes("skipped"));
+  assertEquals(f.calls, [`skip:${RIDE}`]);
+  const g = fake({ online: true });
+  assertEquals(await handleDriver(msg({ text: "ok" }), "en", g.ops), undefined);
+  assertEquals(await handleDriver(msg({ text: "yes" }), "en", g.ops), undefined);
+  const h = fake({ online: true, offer: { ride_id: RIDE, distance_km: 1, destination_name: "x", expires_at: "" } });
+  await handleDriver(msg({ text: "accept" }), "en", h.ops);
+  assertEquals(h.calls, ["accept:null"]);
+});
+
+Deno.test("whole ride: arrived → wrong PIN → right PIN → complete", async () => {
+  const ride = { ride_id: RIDE, passenger_phone: "919811111111", destination_name: "Kaman", pickup_place: null, arrived: false, started: false, pickup_lat: null, pickup_lng: null };
+  const { ops, calls, me } = fake({ online: true, status: "BUSY", ride });
+  const a = await handleDriver(msg({ kind: "interactive", text: "DRV_ARRIVED" }), "en", ops);
+  assert(text(a).includes("Passenger told"));
+  assertEquals(a?.[1]?.buttons?.map((b) => b.id), ["DRV_START"]);
+  const w = await handleDriver(msg({ text: "0000" }), "en", ops);
+  assert(text(w).includes("Wrong PIN") && text(w).includes("4 tries left"));
+  const ok = await handleDriver(msg({ text: "48-21" }), "en", ops);
+  assert(text(ok).includes("Trip started"));
+  assertEquals(ok?.[1]?.buttons?.map((b) => b.id), ["DRV_DONE"]);
+  const d = await handleDriver(msg({ kind: "interactive", text: "DRV_DONE" }), "en", ops);
+  assert(text(d).includes("Ride completed") && text(d).includes("still online"));
+  assertEquals(me.ride, null);
+  assertEquals(calls, ["arrived", "start:0000", "start:4821", "done"]);
+});
+
+Deno.test("a PIN number outside a ride is not taken as a PIN; ride words go to the passenger", async () => {
+  const none = fake({ online: true });
+  assertEquals(await handleDriver(msg({ text: "4821" }), "en", none.ops), undefined);
+  const ride = { ride_id: RIDE, passenger_phone: "919811111111", destination_name: "Kaman", pickup_place: null, arrived: true, started: false, pickup_lat: null, pickup_lng: null };
+  const f = fake({ status: "BUSY", ride });
+  const q = await handleDriver(msg({ text: "2" }), "en", f.ops);
+  assert(text(q).includes("Sent to the passenger"));
+  assert(f.calls[0]!.startsWith("say:నేను పికప్ దగ్గర ఉన్నాను"));
+  assertEquals(await handleDriver(msg({ text: "menu" }), "en", f.ops), undefined);
+  assertEquals(await handleDriver(msg({ text: "SHOP" }), "en", f.ops), undefined);
+  assertEquals(await handleDriver(msg({ text: "12345" }), "en", f.ops), undefined);
+});
+
+Deno.test("Complete before the trip started is refused", async () => {
+  const ride = { ride_id: RIDE, passenger_phone: "919811111111", destination_name: "Kaman", pickup_place: null, arrived: true, started: false, pickup_lat: null, pickup_lng: null };
+  const f = fake({ status: "BUSY", ride });
+  f.ops.done = async () => ({ ok: false, reason: "not_started" });
+  assert(text(await handleDriver(msg({ text: "done" }), "en", f.ops)).includes("Start the trip"));
+});
+
+Deno.test("offline refused during a ride", async () => {
+  const ride = { ride_id: RIDE, passenger_phone: "919811111111", destination_name: "Kaman", pickup_place: null, arrived: false, started: false, pickup_lat: null, pickup_lng: null };
+  const f = fake({ online: true, status: "BUSY", ride });
+  f.ops.off = async () => ({ ok: false, reason: "busy" });
+  assert(text(await handleDriver(msg({ text: "offline" }), "en", f.ops)).includes("ride is on"));
+});
+
+Deno.test("voice notes, photos and files are never taken", async () => {
+  const f = fake({ online: true });
+  assertEquals(await handleDriver(msg({ kind: "audio", media: { id: "a", mime: "audio/ogg", filename: null } }), "te", f.ops), undefined);
+  assertEquals(await handleDriver(msg({ kind: "image", media: { id: "a", mime: "image/jpeg", filename: null } }), "te", f.ops), undefined);
+});
+
+Deno.test("driver news: offer has Accept / Skip buttons with the ride id; other kinds are plain", () => {
+  const o = driverNewsOut({ kind: "OFFER", phone: "919800000001", ride_id: RIDE, distance_km: 0.5, destination_name: "కమాన్", pickup_place: "Bus Stand", expires_at: new Date(Date.now() + 60000).toISOString(), body: null })!;
+  assertEquals(o.buttons?.map((b) => b.id), [`DRV_ACCEPT:${RIDE}`, `DRV_SKIP:${RIDE}`]);
+  const body = outBody(o, "919800000001") as { type: string; interactive: { type: string; action: { buttons: { reply: { id: string; title: string } }[] } } };
+  assertEquals(body.type, "interactive");
+  assertEquals(body.interactive.type, "button");
+  assert(body.interactive.action.buttons.every((b) => b.reply.title.length <= 20), "titles within WhatsApp's 20 characters");
+  assert(driverNewsOut({ kind: "CANCELLED", phone: "919800000001", ride_id: RIDE, distance_km: null, destination_name: null, pickup_place: null, expires_at: null, body: null })!.text!.includes("cancelled"));
+  assert(driverNewsOut({ kind: "MSG", phone: "919800000001", ride_id: RIDE, distance_km: null, destination_name: null, pickup_place: null, expires_at: null, body: "I am at the gate" })!.text!.includes("I am at the gate"));
+  assertEquals(driverNewsOut({ kind: "OFFER", phone: "bad", ride_id: RIDE, distance_km: 1, destination_name: null, pickup_place: null, expires_at: null, body: null }), null);
+});
+
+Deno.test("buttons: at most 3, bad ids dropped, no medicine / fare words in driver texts", () => {
+  const b = outBody({ text: "x", buttons: [{ id: "A", title: "a" }, { id: "B", title: "b" }, { id: "C", title: "c" }, { id: "D", title: "d" }, { id: "bad id", title: "e" }] }, "919800000001") as { interactive: { action: { buttons: unknown[] } } };
+  assertEquals(b.interactive.action.buttons.length, 3);
+  assertEquals((outBody({ text: "x", buttons: [{ id: "bad id", title: "e" }] }, "919800000001") as { type: string }).type, "text");
+  const all = [menuFor("en", { name: "R", status: "OFFLINE", online: false, offer: null, ride: null }), menuFor("te", { name: "R", status: "BUSY", online: true, offer: null,
+    ride: { ride_id: RIDE, passenger_phone: "919811111111", destination_name: "x", pickup_place: null, arrived: false, started: false, pickup_lat: null, pickup_lng: null } })]
+    .map((o) => o.text).join(" ").toLowerCase();
+  assert(!/(fare|rupee|₹|price|medicine|tablet)/.test(all));
+});
+
+Deno.test("passenger gets an ARRIVED message with the PIN again", () => {
+  const t = newsText({ ride_id: "r", phone: "919811111111", event: "ARRIVED", ride_code: "4821", destination_name: null, driver_name: "R", driver_name_te: null, auto_number: "TS02UB0001", driver_phone: "919800000001" });
+  assert(t?.includes("4 8 2 1") && t.includes("TS02UB0001"));
+});
