@@ -197,7 +197,7 @@ export async function processRow(id: number, deps: Deps, env: Env) {
       const v = await voice0(m);
       if (!v || !v.heard) return v;
       const st = await deps.hj!.state(m.from).catch(() => null);
-      if (st?.hj?.step === "details" || st?.hj?.step === "category") return { heard: v.heard, say: v.heard };
+      if (st?.hj?.step === "details" || st?.hj?.step === "category" || st?.hj?.step === "sub" || st?.hj?.step === "edu" || st?.hj?.step === "exp") return { heard: v.heard, say: v.heard };
       // v29: inside a POST JOB step, a voice note is the answer (role, place, pay, details), not a bot command.
       const wj = deps.waJobs ? await deps.waJobs.state(m.from).catch(() => null) : null;
       return wj?.st?.a === "post" && wj.st.step !== "confirm" ? { heard: v.heard, say: v.heard } : v;
