@@ -8,14 +8,13 @@ test("chemist tasks are grouped into the four daily sections and other tools", (
     "capture",
     "stock",
     "shortages",
-    "bills",
     "other",
   ]);
-  expect(groups.slice(0, 4).map((group) => group.title.en)).toEqual([
+  // Chemist prune 3 (28 Nov 2026): /stock-moves was the only "Bills & ledger" task; empty groups are left out.
+  expect(groups.slice(0, 3).map((group) => group.title.en)).toEqual([
     "Capture",
     "Stock & alerts",
     "Shortages & orders",
-    "Bills & ledger",
   ]);
   const groupedPaths = groups.flatMap((group) => group.tasks.map((task) => task.to));
   expect([...groupedPaths].sort()).toEqual(

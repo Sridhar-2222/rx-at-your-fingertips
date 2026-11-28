@@ -568,11 +568,6 @@ const CHEMIST: ReachArea[] = [
           "క్రెడిట్ కోసం సరుకు డిస్ట్రిబ్యూటర్‌కు తిరిగి పంపండి",
         ),
       ),
-      go(
-        "/stock-moves",
-        p("Purchases & sales", "కొనుగోళ్లు & అమ్మకాలు"),
-        p("Every stock movement, day by day", "ప్రతి స్టాక్ కదలిక, రోజువారీగా"),
-      ),
       soon(
         p("Bill photo reading", "బిల్లు ఫోటో చదవడం"),
         p(
@@ -604,21 +599,6 @@ const CHEMIST: ReachArea[] = [
           "Add or count the products in your shop",
           "మీ షాప్‌లో ఉత్పత్తులు చేర్చండి లేదా లెక్కించండి",
         ),
-      ),
-      go(
-        "/photo-pilot",
-        p("Quick photos", "త్వరిత ఫోటోలు"),
-        p("Take photos only; reading happens by itself", "ఫోటోలు తీయండి చాలు; చదవడం దానంతట అదే"),
-      ),
-      go(
-        "/photo-batch",
-        p("Product photos", "ఉత్పత్తి ఫోటోలు"),
-        p("Many product photos at once, read for you", "ఒకేసారి చాలా ఫోటోలు, మీ కోసం చదువుతుంది"),
-      ),
-      go(
-        "/photo-check",
-        p("Check & confirm", "తనిఖీ & నిర్ధారణ"),
-        p("Confirm what was read from the photos", "ఫోటోల నుండి చదివినది నిర్ధారించండి"),
       ),
       go(
         "/stock-records",

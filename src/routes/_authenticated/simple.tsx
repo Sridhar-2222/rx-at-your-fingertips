@@ -241,7 +241,7 @@ function Simple({ shop, user }: { shop: string; user: string }) {
           <Link to="/purchase-invoice" className="flex min-h-14 items-center justify-center rounded-xl border-2 border-primary px-4 text-lg font-bold text-primary">
             {t({ en: "Upload purchase bill", te: "కొనుగోలు బిల్లు అప్‌లోడ్ చేయండి" })}
           </Link>
-          <Link to="/photo-pilot" className={big}>
+          <Link to="/shop-stock" className={big}>
             <Camera className="size-8" />
             {t(u.stock)}
           </Link>
