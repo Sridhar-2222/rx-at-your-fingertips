@@ -226,4 +226,13 @@ Deno.test("v29 menu: 9 opens the Jobs menu; 1 starts the resume, 2 lists, 3 post
   f.pend.set(SEEK, { action: "hj_resume", st: { a: "menu" } });
   assertEquals(await send(f, SEEK, "9"), undefined); // "9 – Other" in the resume step stays with hjres
 });
+Deno.test("v29c: Hi in the middle of POST JOB or the Jobs menu leaves it", async () => {
+  const f = fake();
+  await send(f, EMP, "POST JOB");
+  assertEquals(await send(f, EMP, "Hi"), undefined);
+  assertEquals(f.pend.has(EMP), false);
+  await send(f, EMP, "9");
+  assertEquals(await send(f, EMP, "hello"), undefined);
+  assertEquals(f.pend.has(EMP), false);
+});
 

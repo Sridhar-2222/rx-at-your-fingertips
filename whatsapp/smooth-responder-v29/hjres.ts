@@ -27,6 +27,8 @@ export type HjOps = {
 const T = (l: Lang, te: string, en: string) => (l === "te" ? te : en);
 export const START = /^(health\s*jobs?|hospital\s*jobs?|resume|హెల్త్ జాబ్స్|ఆసుపత్రి ఉద్యోగం|ఆసుపత్రి ఉద్యోగాలు|రెజ్యూమ్)$/i;
 const CANCEL = /^(0|cancel|stop|రద్దు|menu|మెనూ)$/i;
+/** v29c (owner phone test: "Hi" inside the resume step went to the AI): a greeting leaves the step and shows the menu. */
+export const GREET = /^(hi+|hii+|hello|helo|hey|hai|namaste|namaskar|start|నమస్తే|నమస్కారం|హాయ్|హలో)[\s!.🙏]*$/i;
 export const FILE_MIME = ["image/jpeg", "image/png", "image/webp", "image/heic", "image/heif", "application/pdf"];
 const HELPER = /(ward|aaya|ayah|housekeep|security|attendant|cleaner|helper|sweeper|catering|cook|వార్డ్|ఆయా|సెక్యూరిటీ)/i;
 const DRIVER = /(driver|డ్రైవర్)/i;
@@ -152,6 +154,7 @@ export async function handleHj(m: Inbound, lang: Lang, ops: HjOps): Promise<stri
     await ops.clear(m.from);
     return T(lang, "సరే, ఆపాం. మళ్ళీ మొదలు పెట్టడానికి HEALTH JOBS పంపండి.", "OK, stopped. Send HEALTH JOBS to start again.");
   }
+  if (m.kind === "text" && GREET.test(text)) { await ops.clear(m.from); return undefined; }
   const file = fileOf(m);
   if (hj.step === "category") {
     // A resume sent straight away, or long details with numbers, skip the question (owner: "one hi + resume is enough").
@@ -174,9 +177,14 @@ export async function handleHj(m: Inbound, lang: Lang, ops: HjOps): Promise<stri
     if (!file && !text) return T(lang, "వివరాలు టైప్ చేయండి, వాయిస్ నోట్ లేదా రెజ్యూమ్ ఫోటో / PDF పంపండి.", "Type your details, or send a voice note or resume photo / PDF.");
     // v29 (owner: the four ways are numbered 1–4): a bare 1–4 is a pick, not details — say what to send for it.
     if (!file && /^[1-4]$/.test(text)) return howTo(Number(text), lang);
+    // A word or two is not a resume: ask for the details instead of sending it to the AI.
+    if (!file && text.length < 12 && !/\d/.test(text)) {
+      return T(lang, "మీ వివరాలన్నీ ఒకే మెసేజ్‌లో పంపండి — పేరు, ఉద్యోగం, చదువు, అనుభవం, ఊరు, జీతం. లేదా రెజ్యూమ్ PDF / ఫోటో పంపండి.\nఆపడానికి 0 · మెనూకి Hi",
+        "Send all your details in one message — name, job, qualification, experience, town, salary. Or send your resume PDF / photo.\nStop: 0 · Menu: Hi");
+    }
     const read = await ops.read(file ? { media: file } : { text });
     const p = read ? { ...read } : null;
-    if (!p) return T(lang, "😔 చదవలేకపోయాం. స్పష్టమైన ఫోటో పంపండి లేదా టైప్ చేయండి.", "😔 Could not read that. Send a clearer photo, or type it.");
+    if (!p) return T(lang, "😔 చదవలేకపోయాం. స్పష్టమైన ఫోటో పంపండి లేదా టైప్ చేయండి.\nఆపడానికి 0 · మెనూకి Hi", "😔 Could not read that. Send a clearer photo, or type it.\nStop: 0 · Menu: Hi");
     if (!p.title.trim() && hj.cat) p.title = hj.cat; // the job they picked first
     if (!p.title.trim()) {
       return T(lang, "ఏ ఉద్యోగం కావాలి? (ఉదా: స్టాఫ్ నర్స్, ఫార్మసిస్ట్, OT అసిస్టెంట్) — ఉద్యోగం పేరుతో మళ్ళీ వివరాలు పంపండి.",
