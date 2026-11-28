@@ -12,7 +12,7 @@ import { spokenSummary, totalBills, type Bill, type DayTotals } from "@/lib/bill
 import { CONSENT_KEY, forKind, inRange, lastDays, parseCommand, READ_AT_ONCE, REASON_TEXT, scanUi as u, todayIst, toBill, type Range, type ScanKind } from "@/lib/bill-scan";
 
 const READABLE = ["image/jpeg", "image/png", "image/webp"];
-const agreed = () => { try { return localStorage.getItem(CONSENT_KEY) === "yes"; } catch { return false; } };
+export const agreed = () => { try { return localStorage.getItem(CONSENT_KEY) === "yes"; } catch { return false; } };
 
 function base64(file: File): Promise<string> {
   return new Promise((ok, bad) => {
@@ -23,10 +23,10 @@ function base64(file: File): Promise<string> {
   });
 }
 
-type Stop = "signin" | "busy" | "not_ready" | null;
+export type Stop = "signin" | "busy" | "not_ready" | null;
 
 /** One photo → read-bill answer → Bill, or a reason it failed. */
-async function readOne(f: File): Promise<{ bill: Bill | null; stop: Stop }> {
+export async function readOne(f: File): Promise<{ bill: Bill | null; stop: Stop }> {
   const small = await compressImage(f, DOCUMENT);
   const mime = small.type.toLowerCase();
   if (!READABLE.includes(mime)) return { bill: null, stop: null };

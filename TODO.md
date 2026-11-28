@@ -111,3 +111,15 @@ This is the working delivery list for the existing Rx Fingertip application. It 
 ## Completion rule
 
 The application may be called production-ready only when each service has an evidence-backed status, all developer-owned work is implemented and tested, all owner-owned decisions/data/accounts have been supplied and accepted, external integrations have been exercised or explicitly excluded, and the impossible-now list is visible rather than silently promised.
+
+## Later: admin account cleanup (owner decision, 28 Nov 2026: "speed up launch, fix the rest later")
+
+Done now: `sridharrenukunta71@gmail.com` added as platform owner (admin). `sridharrenukunta91@gmail.com` is still an
+owner too, so nobody is locked out. Account menu shows each account's email under its name.
+
+- [ ] Owner confirms 71 opens /auto-live and /bot-activity.
+- [ ] Then remove 91 from `platform_owners`, so 71 is the only admin and 91 is for customer / driver / passenger tests.
+- [ ] Show an "Admin" tag next to the admin account in the account menu.
+- [ ] Delete the stray account `fingertip1971@gmail.com` (created 28 Nov, never signed in) — needs the owner's OK.
+- [ ] Strong password and Google 2-step verification on 71 (it now holds admin power).
+- [ ] Supabase, Lovable, GitHub, Google and Meta stay under 91; nothing to move there.
