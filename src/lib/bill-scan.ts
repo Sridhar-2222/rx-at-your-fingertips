@@ -104,7 +104,7 @@ export const scanUi = {
   from: p("From", "నుండి"),
   to: p("To", "వరకు"),
   gallery: p("🖼️ Pick bill photos", "🖼️ బిల్లు ఫోటోలు ఎంచుకోండి"),
-  consent: p("Bill photos are sent to Google Gemini to read them. Nothing is saved.", "బిల్లు ఫోటోలు చదవడానికి Google Geminiకి పంపబడతాయి. ఏదీ సేవ్ చేయబడదు."),
+  consent: p("Bill photos are sent to Google Gemini to read them. Nothing is saved. Photograph bills only, not personal documents or customers' personal details.", "బిల్లు ఫోటోలు చదవడానికి Google Geminiకి పంపబడతాయి. ఏదీ సేవ్ చేయబడదు. బిల్లులను మాత్రమే ఫోటో తీయండి; వ్యక్తిగత పత్రాలు లేదా కస్టమర్ల వ్యక్తిగత వివరాలు వద్దు."),
   agree: p("OK", "సరే"),
   found: p("photos in these dates", "ఫోటోలు ఈ తేదీల్లో"),
   outside: p("outside the dates, left out", "తేదీల బయట, వదిలేశాం"),
