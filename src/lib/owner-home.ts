@@ -22,7 +22,6 @@ export const OWNER_SECTIONS: OwnerSection[] = [
     i("/shop-stock", p("Shop stock", "షాప్ స్టాక్"), CHEM),
     i("/photo-pilot", p("Stock photos", "స్టాక్ ఫోటోలు"), CHEM),
     i("/photo-check", p("Check & confirm photos", "ఫోటోలు సరిచూసి నిర్ధారించండి"), CHEM),
-    i("/shelf-check", p("Shelf check: 25 items", "షెల్ఫ్ తనిఖీ: 25"), CHEM),
     i("/stock-book", p("Daily stock book", "రోజువారీ స్టాక్ పుస్తకం"), CHEM),
   ] },
   { id: "distribution", title: p("My Distribution", "నా పంపిణీ"), items: [
