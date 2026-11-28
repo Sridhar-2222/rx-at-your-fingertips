@@ -249,10 +249,13 @@ function AccountMenu({ session }: { session: NonNullable<ReturnType<typeof useSe
       <div className="fixed inset-x-4 top-20 z-30 space-y-2 sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-72 rounded-xl border bg-background p-3 text-foreground shadow-lg">
         <p className="text-xs text-muted-foreground">{t(accountsUi.signedInAs)}</p>
         <p className="break-all font-bold">{me}</p>
+        {/* Email under the name: two accounts can share a name (owner, 28 Nov 2026: two "SRIDHAR Renukunta"). */}
+        {session.user.email && session.user.email !== me && <p className="break-all text-xs text-muted-foreground">{session.user.email}</p>}
         {others.map((a) => (
           <button key={a.id} type="button" disabled={busy} onClick={() => void switchTo(a.id, a.email)}
-            className="flex min-h-12 w-full items-center gap-2 rounded-lg border-2 border-primary px-3 text-left font-semibold text-primary disabled:opacity-60">
-            <UserRound aria-hidden className="h-4 w-4 shrink-0" /><span className="min-w-0 break-all">{t(accountsUi.switchTo)}: {accountLabel(a)}</span>
+            className="flex min-h-12 w-full items-center gap-2 rounded-lg border-2 border-primary px-3 py-1 text-left font-semibold text-primary disabled:opacity-60">
+            <UserRound aria-hidden className="h-4 w-4 shrink-0" /><span className="min-w-0 break-all">{t(accountsUi.switchTo)}: {accountLabel(a)}
+              {a.email && a.email !== accountLabel(a) && <span className="block text-xs font-normal">{a.email}</span>}</span>
           </button>
         ))}
         {note && <p role="alert" className="text-sm font-semibold text-destructive">{note}</p>}
