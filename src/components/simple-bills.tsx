@@ -2,10 +2,11 @@
 // Read bills stay on this phone only; photos are not kept. Reader and consent are the existing ones (bill-scan-panel).
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { agreed, readOne, type Stop } from "@/components/bill-scan-panel";
 import { useLang } from "@/lib/i18n";
 import { CONSENT_KEY, READ_AT_ONCE, scanUi } from "@/lib/bill-scan";
-import { countsAsRead, keptTotals, loadKept, mergeBills, saveKept, simpleUi as u } from "@/lib/simple-bills";
+import { countsAsRead, keptTotals, loadKept, mergeBills, nextMissed, saveKept, simpleUi as u, type Missed } from "@/lib/simple-bills";
 import type { Bill } from "@/lib/bill-totals";
 import type { ScanKind } from "@/lib/bill-scan";
 
@@ -19,9 +20,11 @@ export function SimpleBills({ kind }: { kind: ScanKind }) {
   const { t } = useLang();
   const [ok, setOk] = useState(agreed);
   const [kept, setKept] = useState<Bill[]>(() => loadKept(kind));
-  const [failed, setFailed] = useState<File[]>([]);
+  const [failed, setFailed] = useState<Missed<File>[]>([]);
+  const [unable, setUnable] = useState<File[]>([]);
   const [busy, setBusy] = useState<{ done: number; of: number } | null>(null);
   const [stopNote, setStopNote] = useState<Stop>(null);
+  const [asking, setAsking] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const totals = useMemo(() => keptTotals(kept), [kept]);
 
@@ -41,7 +44,8 @@ export function SimpleBills({ kind }: { kind: ScanKind }) {
     await Promise.all(Array.from({ length: READ_AT_ONCE }, worker));
     bad.push(...files.slice(next));
     const all = mergeBills(kept, good);
-    setKept(all); saveKept(kind, all); setFailed(bad); setBusy(null); setStopNote(stop);
+    const m = stop ? { retry: bad.map((file) => ({ file, tries: failed.find((x) => x.file === file)?.tries ?? 0 })), unable: [] as Missed<File>[] } : nextMissed(failed, bad);
+    setKept(all); saveKept(kind, all); setFailed([...failed.filter((x) => !files.includes(x.file)), ...m.retry]); setUnable((cur) => [...cur, ...m.unable.map((x) => x.file)]); setBusy(null); setStopNote(stop);
   }
 
   const money = (n: number) => `₹${n.toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
@@ -57,7 +61,17 @@ export function SimpleBills({ kind }: { kind: ScanKind }) {
         <>
           <input ref={fileRef} type="file" accept="image/*" multiple className="hidden"
             onChange={(e) => { const files = Array.from(e.target.files ?? []); e.target.value = ""; void readAll(files); }} />
-          <Button className="min-h-14 w-full text-lg" disabled={!!busy} onClick={() => fileRef.current?.click()}>{t(u.add)}</Button>
+          <Button className="min-h-14 w-full text-lg" disabled={!!busy} onClick={() => setAsking(true)}>{t(u.add)}</Button>
+          <AlertDialog open={asking} onOpenChange={setAsking}>
+            <AlertDialogContent>
+              <AlertDialogTitle>📷 {t(u.add).replace("📷 ", "")}</AlertDialogTitle>
+              <AlertDialogDescription className="text-base text-foreground">{t(u.before)}</AlertDialogDescription>
+              <AlertDialogFooter>
+                <AlertDialogCancel>{t(u.cancel)}</AlertDialogCancel>
+                <AlertDialogAction onClick={() => fileRef.current?.click()}>{t(u.go)}</AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
           {busy && <p role="status" className="font-bold">{t(u.reading)} {busy.done}/{busy.of}</p>}
           {stopNote && <p role="alert" className="rounded-xl bg-red-50 p-3 font-semibold text-red-900">{t(stopNote === "signin" ? scanUi.signIn : stopNote === "busy" ? scanUi.busy : scanUi.notReady)}</p>}
           {totals && totals.count > 0 && (
@@ -73,8 +87,16 @@ export function SimpleBills({ kind }: { kind: ScanKind }) {
           {failed.length > 0 && !busy && (
             <div className="space-y-2 rounded-xl bg-red-50 p-3 text-red-900">
               <p className="text-lg font-bold">❌ {failed.length} {t(u.failed)}</p>
-              <Thumbs files={failed} />
-              <Button className="min-h-12 w-full" onClick={() => void readAll(failed)}>{t(u.again)}</Button>
+              <Thumbs files={failed.map((m) => m.file)} />
+              <Button className="min-h-12 w-full" onClick={() => void readAll(failed.map((m) => m.file))}>{t(u.again)}</Button>
+            </div>
+          )}
+          {unable.length > 0 && !busy && (
+            <div role="alert" className="space-y-2 rounded-xl border-2 border-red-700 bg-red-50 p-3 text-red-900">
+              <p className="text-lg font-bold">⛔ {unable.length} — {t(u.unable)}</p>
+              <Thumbs files={unable} />
+              <p className="font-semibold">{t(u.clearOnly)}</p>
+              <Button size="sm" variant="outline" onClick={() => setUnable([])}>{t(u.clear)}</Button>
             </div>
           )}
         </>
