@@ -147,6 +147,7 @@ import { Route as AuthenticatedVaultSavedRouteImport } from './routes/_authentic
 import { Route as AuthenticatedVaultShopsRouteImport } from './routes/_authenticated/vault_.shops'
 import { Route as VaultClaimCodeRouteImport } from './routes/vault_.claim.$code'
 import { Route as VaultJoinCodeRouteImport } from './routes/vault_.join.$code'
+import { Route as VaultRRoleRouteImport } from './routes/vault_.r.$role'
 import { Route as AuthenticatedCaregiverJoinCodeRouteImport } from './routes/_authenticated/caregiver_.join.$code'
 import { Route as AuthenticatedCustomerAppJoinCodeRouteImport } from './routes/_authenticated/customer-app_.join.$code'
 import { Route as AuthenticatedFeatureRoleIdRouteImport } from './routes/_authenticated/feature.$role.$id'
@@ -872,6 +873,11 @@ const VaultJoinCodeRoute = VaultJoinCodeRouteImport.update({
   path: '/vault/join/$code',
   getParentRoute: () => rootRouteImport,
 } as any)
+const VaultRRoleRoute = VaultRRoleRouteImport.update({
+  id: '/vault_/r/$role',
+  path: '/vault/r/$role',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedCaregiverJoinCodeRoute =
   AuthenticatedCaregiverJoinCodeRouteImport.update({
     id: '/caregiver_/join/$code',
@@ -1028,6 +1034,7 @@ export interface FileRoutesByFullPath {
   '/vault/shops': typeof AuthenticatedVaultShopsRoute
   '/vault/claim/$code': typeof VaultClaimCodeRoute
   '/vault/join/$code': typeof VaultJoinCodeRoute
+  '/vault/r/$role': typeof VaultRRoleRoute
   '/owner/': typeof AuthenticatedOwnerIndexRoute
   '/caregiver/join/$code': typeof AuthenticatedCaregiverJoinCodeRoute
   '/customer-app/join/$code': typeof AuthenticatedCustomerAppJoinCodeRoute
@@ -1170,6 +1177,7 @@ export interface FileRoutesByTo {
   '/vault/shops': typeof AuthenticatedVaultShopsRoute
   '/vault/claim/$code': typeof VaultClaimCodeRoute
   '/vault/join/$code': typeof VaultJoinCodeRoute
+  '/vault/r/$role': typeof VaultRRoleRoute
   '/owner': typeof AuthenticatedOwnerIndexRoute
   '/caregiver/join/$code': typeof AuthenticatedCaregiverJoinCodeRoute
   '/customer-app/join/$code': typeof AuthenticatedCustomerAppJoinCodeRoute
@@ -1314,6 +1322,7 @@ export interface FileRoutesById {
   '/_authenticated/vault_/shops': typeof AuthenticatedVaultShopsRoute
   '/vault_/claim/$code': typeof VaultClaimCodeRoute
   '/vault_/join/$code': typeof VaultJoinCodeRoute
+  '/vault_/r/$role': typeof VaultRRoleRoute
   '/_authenticated/owner/': typeof AuthenticatedOwnerIndexRoute
   '/_authenticated/caregiver_/join/$code': typeof AuthenticatedCaregiverJoinCodeRoute
   '/_authenticated/customer-app_/join/$code': typeof AuthenticatedCustomerAppJoinCodeRoute
@@ -1458,6 +1467,7 @@ export interface FileRouteTypes {
     | '/vault/shops'
     | '/vault/claim/$code'
     | '/vault/join/$code'
+    | '/vault/r/$role'
     | '/owner/'
     | '/caregiver/join/$code'
     | '/customer-app/join/$code'
@@ -1600,6 +1610,7 @@ export interface FileRouteTypes {
     | '/vault/shops'
     | '/vault/claim/$code'
     | '/vault/join/$code'
+    | '/vault/r/$role'
     | '/owner'
     | '/caregiver/join/$code'
     | '/customer-app/join/$code'
@@ -1743,6 +1754,7 @@ export interface FileRouteTypes {
     | '/_authenticated/vault_/shops'
     | '/vault_/claim/$code'
     | '/vault_/join/$code'
+    | '/vault_/r/$role'
     | '/_authenticated/owner/'
     | '/_authenticated/caregiver_/join/$code'
     | '/_authenticated/customer-app_/join/$code'
@@ -1812,6 +1824,7 @@ export interface RootRouteChildren {
   StockIndexRoute: typeof StockIndexRoute
   VaultClaimCodeRoute: typeof VaultClaimCodeRoute
   VaultJoinCodeRoute: typeof VaultJoinCodeRoute
+  VaultRRoleRoute: typeof VaultRRoleRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -2782,6 +2795,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof VaultJoinCodeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/vault_/r/$role': {
+      id: '/vault_/r/$role'
+      path: '/vault/r/$role'
+      fullPath: '/vault/r/$role'
+      preLoaderRoute: typeof VaultRRoleRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/caregiver_/join/$code': {
       id: '/_authenticated/caregiver_/join/$code'
       path: '/caregiver/join/$code'
@@ -3036,6 +3056,7 @@ const rootRouteChildren: RootRouteChildren = {
   StockIndexRoute: StockIndexRoute,
   VaultClaimCodeRoute: VaultClaimCodeRoute,
   VaultJoinCodeRoute: VaultJoinCodeRoute,
+  VaultRRoleRoute: VaultRRoleRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
