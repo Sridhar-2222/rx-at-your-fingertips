@@ -8,6 +8,7 @@ import { useLang } from "@/lib/i18n";
 import { invitedRole, parseInvitation } from "@/lib/pilot-sharing";
 import { authUi } from "@/lib/auth-content";
 import { FIVE_APPS, homeFor, homeUi } from "@/lib/five-apps";
+import { vaultHostNow } from "@/lib/vault-app";
 
 export const Route = createFileRoute("/")({
   validateSearch: (search: Record<string, unknown>) => parseInvitation(search),
@@ -53,6 +54,7 @@ function Index() {
   const [signedIn, setSignedIn] = useState<boolean | null>(null);
   useEffect(() => {
     let live = true;
+    if (vaultHostNow()) { void navigate({ to: "/vault", replace: true }); return; }
     if (invitation.role) return;
     void supabase.auth.getSession().then(async ({ data }) => {
       if (!live) return;
