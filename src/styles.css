@@ -68,6 +68,35 @@
   --warm-foreground: oklch(0.42 0.1 55);
 }
 
+/* Fingertip Vault = the owner's Bharose design (owner, 28 Nov 2026: "Use my design"; tokens from Pocketkeeper
+   Insight Hub). Worn on the /vault pages and on the standalone Vault address (lib/vault-app.ts). */
+html.fv-theme {
+  --background: oklch(0.975 0.012 85);
+  --foreground: oklch(0.22 0.04 275);
+  --card: oklch(0.995 0.005 85);
+  --card-foreground: oklch(0.22 0.04 275);
+  --popover: oklch(0.995 0.005 85);
+  --popover-foreground: oklch(0.22 0.04 275);
+  --primary: oklch(0.36 0.14 275);
+  --primary-foreground: oklch(0.985 0.005 85);
+  --secondary: oklch(0.93 0.02 85);
+  --secondary-foreground: oklch(0.3 0.06 275);
+  --muted: oklch(0.94 0.015 85);
+  --muted-foreground: oklch(0.5 0.03 275);
+  --accent: oklch(0.93 0.04 275);
+  --accent-foreground: oklch(0.36 0.14 275);
+  --border: oklch(0.89 0.02 85);
+  --input: oklch(0.89 0.02 85);
+  --ring: oklch(0.55 0.12 275);
+  --mint: oklch(0.93 0.05 145);
+  --mint-foreground: oklch(0.4 0.12 145);
+  --warm: oklch(0.95 0.05 70);
+  --warm-foreground: oklch(0.45 0.13 55);
+}
+/* accent is a soft navy background here; text and outlines in accent use the navy itself so they stay readable. */
+html.fv-theme .text-accent { color: var(--primary); }
+html.fv-theme .border-accent { border-color: var(--primary); }
+
 @layer base {
   * {
     border-color: var(--color-border);

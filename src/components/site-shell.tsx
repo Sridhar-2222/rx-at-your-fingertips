@@ -9,7 +9,9 @@ import { useSession } from "@/hooks/use-session";
 import { authUi, pilotDeviceAccessEnabled } from "@/lib/auth-content";
 import type { ReactNode } from "react";
 import { Car, Lock, LogOut, UserRound } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { vaultHostNow, wearVaultTheme } from "@/lib/vault-app";
+import { VAULT_BRAND } from "@/lib/vault-hub";
 import { accountLabel, accountsUi, clearCurrentSignInOnly, forgetAccount, savedAccounts, switchToAccount } from "@/lib/saved-accounts";
 import { ui } from "@/lib/content";
 import { stockUi } from "@/lib/stock-content";
@@ -34,10 +36,16 @@ import { saveVertical, verticalName, verticalPath, verticalUi } from "@/lib/vert
 
 /** brand: shown instead of "Rx Fingertip" (e.g. Fingertip Vault on the vault pages). */
 export type ShellBrand = { name: { en: string; te: string }; to: "/vault" | "/transport" | "/seva" | "/shop" | "/p" };
-export function SiteShell({ children, brand }: { children: ReactNode; brand?: ShellBrand }) {
+export function SiteShell({ children, brand: pageBrand }: { children: ReactNode; brand?: ShellBrand }) {
   const { t, toggle, lang } = useLang();
+  // On Fingertip Vault's own address every page carries the Vault's name (lib/vault-app.ts).
+  const [vaultApp, setVaultApp] = useState(false);
+  useEffect(() => setVaultApp(vaultHostNow()), []);
+  const brand = pageBrand ?? (vaultApp ? VAULT_BRAND : undefined);
   const app = useVertical();
   const { pathname } = useLocation();
+  // The Vault's pages wear the owner's Bharose design (lib/vault-app.ts).
+  useEffect(() => (pathname === "/vault" || pathname.startsWith("/vault/") ? wearVaultTheme() : undefined), [pathname]);
   const focusedPage = ["/chemist", "/photo-batch", "/purchase-invoice", "/sales-bill", "/shortages", "/stock-records", "/rx-reading", "/special-drugs", "/vault/saved"].includes(pathname);
   return (
     <div lang={lang} className="flex min-h-screen flex-col bg-background text-foreground">

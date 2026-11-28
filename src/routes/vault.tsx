@@ -9,6 +9,7 @@ import { VAULT_BRAND, vaultForwardText, vaultUi as u } from "@/lib/vault-hub";
 import { PAIRS, ROLES, roleUi as r, savedRole, type RoleId } from "@/lib/role-vault";
 import { canInstall, onInstallChange, promptInstall } from "@/lib/pwa";
 import { savedVertical, verticalManifest } from "@/lib/verticals";
+import { vaultHostNow } from "@/lib/vault-app";
 
 /** Fingertip Vault installs as its own home-screen app (owner, 9 Nov 2026). */
 export const VAULT_MANIFEST = "/apps/vault.webmanifest";
@@ -36,12 +37,13 @@ export const Route = createFileRoute("/vault")({
 function VaultPage() {
   const { t, lang } = useLang();
   const [last, setLast] = useState<RoleId | null>(null);
-  useEffect(() => setLast(savedRole()), []);
+  const [vaultApp, setVaultApp] = useState(false);
+  useEffect(() => { setLast(savedRole()); setVaultApp(vaultHostNow()); }, []);
   const origin = typeof window !== "undefined" ? window.location.origin : undefined;
   // While the Vault page is open, "Add to Home screen" installs Fingertip Vault; leaving restores this phone's app.
   useEffect(() => {
     setManifest(VAULT_MANIFEST);
-    return () => setManifest(verticalManifest(savedVertical()));
+    return () => { if (!vaultHostNow()) setManifest(verticalManifest(savedVertical())); };
   }, []);
   const [installable, setInstallable] = useState(false);
   const [showHow, setShowHow] = useState(false);
@@ -54,7 +56,7 @@ function VaultPage() {
   return (
     <SiteShell brand={VAULT_BRAND}>
       <div className="mx-auto max-w-2xl space-y-5 px-4 py-6">
-        {!standalone && <BackHome />}
+        {!standalone && !vaultApp && <BackHome />}
         <h1 className="flex items-center gap-2 font-display text-4xl font-semibold leading-tight">
           <Lock aria-hidden className="h-7 w-7" /> {t(u.title)}
         </h1>

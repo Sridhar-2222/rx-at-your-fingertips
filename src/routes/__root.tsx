@@ -17,6 +17,7 @@ import { OfflineBanner } from "../components/net-status";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { registerServiceWorker } from "../lib/pwa";
 import { VoiceAssistant } from "../components/voice-assistant";
+import { VAULT_MANIFEST_HREF, vaultHostNow, wearVaultTheme } from "@/lib/vault-app";
 
 function NotFoundComponent() {
   const { t } = useLang();
@@ -132,6 +133,12 @@ function RootComponent() {
     registerServiceWorker();
     // Remember each account used on this phone, so switching needs no password (lib/saved-accounts.ts).
     void import("@/lib/saved-accounts").then((m) => m.startRememberingAccounts());
+    // Standalone Fingertip Vault (lib/vault-app.ts): Bharose design everywhere and the Vault's home-screen icon.
+    if (vaultHostNow()) {
+      wearVaultTheme();
+      document.querySelector<HTMLLinkElement>('link[rel="manifest"]')?.setAttribute("href", VAULT_MANIFEST_HREF);
+      document.title = "Fingertip Vault";
+    }
   }, []);
 
   return (
