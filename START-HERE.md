@@ -1,5 +1,7 @@
 # START HERE — Sridhar's apps
 
+> **New (25 Nov 2026):** after this file, read docs/PLAN-NEXT.md for the latest decisions and what to build next.
+
 Read this first. It says where everything is, so any Claude (or any person) can carry on without remembering
 past chats. **No passwords or secret values are written here** — only their names and where they are kept.
 
