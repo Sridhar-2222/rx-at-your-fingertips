@@ -162,7 +162,6 @@ export function dischargePrompt(
     "Draft a short hospital discharge summary from these doctor's notes. Use only what is written; write 'not recorded' for anything missing. Do not add medicines or doses that are not listed. Headings: Reason for admission, Diagnosis, Treatment given, Condition at discharge, Medicines at discharge, Advice, Follow-up.",
     v.complaints ? `Complaints: ${v.complaints}` : "",
     v.diagnosis ? `Diagnosis: ${v.diagnosis}` : "",
-    v.medicines.length ? `Medicines: ${v.medicines.map(medicineLine).join("; ")}` : "",
     notes ? `Ward notes:\n${notes}` : "",
     v.advice ? `Advice: ${v.advice}` : "",
     v.follow_up ? `Follow-up: ${v.follow_up}` : "",

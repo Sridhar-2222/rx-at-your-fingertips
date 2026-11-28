@@ -6,7 +6,7 @@ export const mailDestinations: VoiceDestination[]=[
  {href:"https://mail.yahoo.com/",label:{en:"Open Yahoo Mail",te:"Yahoo Mail తెరవండి"},external:true},
 ];
 const pages: [RegExp,VoiceDestination][]=[
- [/^(?:open |go to )?(?:home|main page)$|^హోమ్ తెరవండి$/, {href:"/apps",label:{en:"Open Home",te:"హోమ్ తెరవండి"}}],
+ [/^(?:open |go to )?(?:home|main page)$|^హోమ్ తెరవండి$/, {href:"/",label:{en:"Open Home",te:"హోమ్ తెరవండి"}}],
  [/^(?:open |go to )?(?:chemist|pharmacy)(?: page| app)?$|^కెమిస్ట్ తెరవండి$/, {href:"/chemist",label:{en:"Open Chemist",te:"కెమిస్ట్ తెరవండి"}}],
  [/^(?:open |go to )?(?:purchase bill|bill upload|upload bill)(?: page)?$|^బిల్లు అప్‌లోడ్ తెరవండి$/, {href:"/purchase-invoice",label:{en:"Upload purchase bill",te:"కొనుగోలు బిల్లు అప్‌లోడ్"}}],
  [/^(?:open |go to )?(?:stock photos|photo upload)(?: page)?$/, {href:"/photo-pilot",label:{en:"Open stock photos",te:"స్టాక్ ఫోటోలు తెరవండి"}}],

@@ -1,0 +1,38 @@
+{
+  "id": "/shop",
+  "name": "BharoSearch Shop",
+  "short_name": "BharoSearch",
+  "description": "Shop catalogue: photos, prices, voice search and customer requests. Telugu and English.",
+  "lang": "te",
+  "dir": "ltr",
+  "start_url": "/shop?source=app",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f4faf9",
+  "theme_color": "#2e7d74",
+  "categories": [
+    "shopping",
+    "business"
+  ],
+  "icons": [
+    {
+      "src": "/icons/shop-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/shop-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/shop-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

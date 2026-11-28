@@ -1,19 +1,19 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Building2, Pill, Stethoscope, Truck, User } from "lucide-react";
 import { SiteShell } from "@/components/site-shell";
-import { roleBenefit, roles, ui, type RoleId } from "@/lib/content";
+import type { RoleId } from "@/lib/content";
 import { useLang } from "@/lib/i18n";
 import { invitedRole, parseInvitation } from "@/lib/pilot-sharing";
 import { authUi } from "@/lib/auth-content";
-import { savedVertical } from "@/lib/verticals";
+import { FIVE_APPS, homeFor, homeUi } from "@/lib/five-apps";
 
 export const Route = createFileRoute("/")({
   validateSearch: (search: Record<string, unknown>) => parseInvitation(search),
   head: () => ({
     meta: [
-      { title: "Rx Fingertip — medicines for chemists, distributors & patients" },
+      { title: "Rx Fingertip — five apps" },
       {
         name: "description",
         content:
@@ -39,28 +39,35 @@ export const roleIcons: Record<RoleId, typeof Pill> = {
   doctor: Stethoscope,
 };
 
-/** The first screen presents the value for every audience before asking them to choose a role. */
-const HOME_ROLES: RoleId[] = ["patient", "chemist", "distributor", "doctor", "hospital"];
-
 const tile =
-  "flex h-full min-h-36 flex-col items-center justify-center gap-2 rounded-2xl border-2 border-primary/30 bg-background p-3 text-center shadow-sm transition hover:border-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+  "flex h-full min-h-36 flex-col items-center justify-center gap-2 rounded-3xl border-2 border-primary/20 p-3 text-center shadow-sm transition active:scale-[0.98] hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
-/** Opening page (owner, 8 Nov 2026): buttons only. Signed-in people go straight to their own button home. */
+/**
+ * One home (owner, 25 Nov 2026; docs/PLAN-5-APPS.md step 1): exactly five big tiles + Sign in, nothing else.
+ * Signed-in people go straight to their own app (homeFor). The voice mic stays (SiteShell).
+ */
 function Index() {
   const { t } = useLang();
   const navigate = useNavigate();
   const invitation = Route.useSearch();
+  const [signedIn, setSignedIn] = useState<boolean | null>(null);
   useEffect(() => {
     let live = true;
-    // A phone kept in one separate app (e.g. /chemist) opens that app, not the all-in-one page.
-    const app = savedVertical();
-    if (app && !invitation.role) {
-      void navigate({ to: `/${app}`, replace: true });
-      return;
-    }
-    void supabase.auth.getSession().then(({ data }) => {
-      if (live && data.session && !invitation.role)
-        void navigate({ to: "/simple", replace: true });
+    if (invitation.role) return;
+    void supabase.auth.getSession().then(async ({ data }) => {
+      if (!live) return;
+      if (!data.session) return setSignedIn(false);
+      setSignedIn(true);
+      const { data: rows, error } = await supabase
+        .from("business_members")
+        .select("businesses(kind)");
+      if (!live) return;
+      // Offline or a failed read: stay on the five tiles rather than guess the wrong app.
+      if (error) return;
+      const kinds = (rows ?? []).map(
+        (r) => (r as { businesses?: { kind?: string | null } | null }).businesses?.kind,
+      );
+      void navigate({ to: homeFor(kinds), replace: true });
     });
     return () => {
       live = false;
@@ -82,38 +89,35 @@ function Index() {
           </div>
         </section>
       )}
-      <div className="mx-auto max-w-2xl space-y-5 px-4 py-6">
-        <nav aria-label={t(ui.chooseRole)}>
+      <div className="mx-auto max-w-md space-y-4 px-4 py-6">
+        <nav aria-label={t(homeUi.apps)}>
           <ul className="grid grid-cols-2 gap-3">
-            {HOME_ROLES.map((id) => {
-              const Icon = roleIcons[id];
-              return (
-                <li key={id} className="min-w-0">
-                  <Link to="/roles/$role" params={{ role: id }} className={tile}>
-                    <RoleTile
-                      Icon={Icon}
-                      benefit={t(roleBenefit[id])}
-                      audience={t(roles[id].name)}
-                    />
-                  </Link>
-                </li>
-              );
-            })}
+            {FIVE_APPS.map((a, i) => (
+              <li
+                key={a.id}
+                className={i === FIVE_APPS.length - 1 ? "col-span-2 min-w-0" : "min-w-0"}
+              >
+                <Link to={a.to} className={`${tile} ${a.tone}`}>
+                  <span aria-hidden className="text-5xl leading-none">
+                    {a.emoji}
+                  </span>
+                  <span className="block break-words text-lg font-bold leading-tight text-primary">
+                    {t(a.name)}
+                  </span>
+                </Link>
+              </li>
+            ))}
           </ul>
         </nav>
+        {signedIn === false && (
+          <Link
+            to="/auth"
+            className="flex min-h-14 w-full items-center justify-center rounded-2xl bg-primary text-lg font-bold text-primary-foreground shadow"
+          >
+            {t(homeUi.signIn)}
+          </Link>
+        )}
       </div>
     </SiteShell>
-  );
-}
-
-function RoleTile({ Icon, benefit, audience }: { Icon: typeof Pill; benefit: string; audience: string }) {
-  return (
-    <>
-      <span className="flex h-11 w-11 items-center justify-center rounded-full bg-primary/10 text-primary sm:h-12 sm:w-12">
-        <Icon aria-hidden className="h-6 w-6" />
-      </span>
-      <span className="block break-words font-bold leading-tight text-primary">{benefit}</span>
-      <span className="block text-xs font-semibold text-muted-foreground">{audience}</span>
-    </>
   );
 }

@@ -55,6 +55,114 @@ export type Database = {
           },
         ]
       }
+      auto_devices: {
+        Row: {
+          created_at: string
+          driver_id: string | null
+          id: string
+          key_hash: string
+          last_seen_at: string
+          passenger_id: string | null
+          role: string
+        }
+        Insert: {
+          created_at?: string
+          driver_id?: string | null
+          id?: string
+          key_hash: string
+          last_seen_at?: string
+          passenger_id?: string | null
+          role: string
+        }
+        Update: {
+          created_at?: string
+          driver_id?: string | null
+          id?: string
+          key_hash?: string
+          last_seen_at?: string
+          passenger_id?: string | null
+          role?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "auto_devices_driver_id_fkey"
+            columns: ["driver_id"]
+            isOneToOne: false
+            referencedRelation: "drivers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "auto_devices_passenger_id_fkey"
+            columns: ["passenger_id"]
+            isOneToOne: false
+            referencedRelation: "auto_passengers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      auto_passengers: {
+        Row: {
+          active: boolean
+          created_at: string
+          id: string
+          name: string
+          pair_code: string | null
+          pair_fails: number
+          phone: string
+          pin: string
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          id?: string
+          name: string
+          pair_code?: string | null
+          pair_fails?: number
+          phone: string
+          pin?: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          id?: string
+          name?: string
+          pair_code?: string | null
+          pair_fails?: number
+          phone?: string
+          pin?: string
+        }
+        Relationships: []
+      }
+      auto_places: {
+        Row: {
+          active: boolean
+          en: string
+          key: string
+          lat: number
+          lng: number
+          note: string | null
+          te: string
+        }
+        Insert: {
+          active?: boolean
+          en: string
+          key: string
+          lat: number
+          lng: number
+          note?: string | null
+          te: string
+        }
+        Update: {
+          active?: boolean
+          en?: string
+          key?: string
+          lat?: number
+          lng?: number
+          note?: string | null
+          te?: string
+        }
+        Relationships: []
+      }
       bills: {
         Row: {
           bill_number: string
@@ -118,6 +226,220 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      bs_customers: {
+        Row: {
+          age: number | null
+          created_at: string
+          id: string
+          name: string
+          note: string | null
+          phone: string | null
+          place: string | null
+          shop_id: string
+        }
+        Insert: {
+          age?: number | null
+          created_at?: string
+          id?: string
+          name: string
+          note?: string | null
+          phone?: string | null
+          place?: string | null
+          shop_id: string
+        }
+        Update: {
+          age?: number | null
+          created_at?: string
+          id?: string
+          name?: string
+          note?: string | null
+          phone?: string | null
+          place?: string | null
+          shop_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bs_customers_shop_id_fkey"
+            columns: ["shop_id"]
+            isOneToOne: false
+            referencedRelation: "bs_shops"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      bs_products: {
+        Row: {
+          active: boolean
+          brand: string | null
+          colour: string | null
+          created_at: string
+          fabric: string | null
+          id: string
+          name: string
+          name_te: string | null
+          note: string | null
+          photo_path: string | null
+          price_paise: number | null
+          section: string
+          shop_id: string
+          size: string | null
+          unit: string | null
+          updated_at: string
+          wa_media_expires: string | null
+          wa_media_id: string | null
+        }
+        Insert: {
+          active?: boolean
+          brand?: string | null
+          colour?: string | null
+          created_at?: string
+          fabric?: string | null
+          id?: string
+          name: string
+          name_te?: string | null
+          note?: string | null
+          photo_path?: string | null
+          price_paise?: number | null
+          section: string
+          shop_id: string
+          size?: string | null
+          unit?: string | null
+          updated_at?: string
+          wa_media_expires?: string | null
+          wa_media_id?: string | null
+        }
+        Update: {
+          active?: boolean
+          brand?: string | null
+          colour?: string | null
+          created_at?: string
+          fabric?: string | null
+          id?: string
+          name?: string
+          name_te?: string | null
+          note?: string | null
+          photo_path?: string | null
+          price_paise?: number | null
+          section?: string
+          shop_id?: string
+          size?: string | null
+          unit?: string | null
+          updated_at?: string
+          wa_media_expires?: string | null
+          wa_media_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bs_products_shop_id_fkey"
+            columns: ["shop_id"]
+            isOneToOne: false
+            referencedRelation: "bs_shops"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      bs_requests: {
+        Row: {
+          created_at: string
+          customer_id: string | null
+          customer_name: string | null
+          customer_wa: string | null
+          id: string
+          note: string | null
+          phone: string | null
+          product_id: string | null
+          shop_id: string
+          status: string
+        }
+        Insert: {
+          created_at?: string
+          customer_id?: string | null
+          customer_name?: string | null
+          customer_wa?: string | null
+          id?: string
+          note?: string | null
+          phone?: string | null
+          product_id?: string | null
+          shop_id: string
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          customer_id?: string | null
+          customer_name?: string | null
+          customer_wa?: string | null
+          id?: string
+          note?: string | null
+          phone?: string | null
+          product_id?: string | null
+          shop_id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bs_requests_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "bs_products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bs_requests_shop_id_fkey"
+            columns: ["shop_id"]
+            isOneToOne: false
+            referencedRelation: "bs_shops"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      bs_shops: {
+        Row: {
+          about: string | null
+          active: boolean
+          area: string | null
+          created_at: string
+          id: string
+          kind: string
+          name: string
+          name_te: string | null
+          owner_id: string | null
+          owner_phone: string | null
+          owner_wa: string | null
+          via: string
+          word: string
+        }
+        Insert: {
+          about?: string | null
+          active?: boolean
+          area?: string | null
+          created_at?: string
+          id?: string
+          kind?: string
+          name: string
+          name_te?: string | null
+          owner_id?: string | null
+          owner_phone?: string | null
+          owner_wa?: string | null
+          via?: string
+          word: string
+        }
+        Update: {
+          about?: string | null
+          active?: boolean
+          area?: string | null
+          created_at?: string
+          id?: string
+          kind?: string
+          name?: string
+          name_te?: string | null
+          owner_id?: string | null
+          owner_phone?: string | null
+          owner_wa?: string | null
+          via?: string
+          word?: string
+        }
+        Relationships: []
       }
       business_members: {
         Row: {
@@ -690,6 +1012,36 @@ export type Database = {
         }
         Relationships: []
       }
+      dispatch_settings: {
+        Row: {
+          gps_fresh_seconds: number
+          id: boolean
+          location_wait_minutes: number
+          max_drivers_pinged: number
+          read_fallback_seconds: number
+          search_radius_m: number
+          search_window_seconds: number
+        }
+        Insert: {
+          gps_fresh_seconds?: number
+          id?: boolean
+          location_wait_minutes?: number
+          max_drivers_pinged?: number
+          read_fallback_seconds?: number
+          search_radius_m?: number
+          search_window_seconds?: number
+        }
+        Update: {
+          gps_fresh_seconds?: number
+          id?: boolean
+          location_wait_minutes?: number
+          max_drivers_pinged?: number
+          read_fallback_seconds?: number
+          search_radius_m?: number
+          search_window_seconds?: number
+        }
+        Relationships: []
+      }
       distributor_chemist_links: {
         Row: {
           chemist_id: string
@@ -943,6 +1295,114 @@ export type Database = {
           },
         ]
       }
+      driver_pings: {
+        Row: {
+          destination_name: string | null
+          distance_km: number
+          driver_id: string
+          expires_at: string
+          id: string
+          ping_status: string
+          pinged_at: string
+          responded_at: string | null
+          ride_id: string
+        }
+        Insert: {
+          destination_name?: string | null
+          distance_km: number
+          driver_id: string
+          expires_at: string
+          id?: string
+          ping_status?: string
+          pinged_at?: string
+          responded_at?: string | null
+          ride_id: string
+        }
+        Update: {
+          destination_name?: string | null
+          distance_km?: number
+          driver_id?: string
+          expires_at?: string
+          id?: string
+          ping_status?: string
+          pinged_at?: string
+          responded_at?: string | null
+          ride_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "driver_pings_driver_id_fkey"
+            columns: ["driver_id"]
+            isOneToOne: false
+            referencedRelation: "drivers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "driver_pings_ride_id_fkey"
+            columns: ["ride_id"]
+            isOneToOne: false
+            referencedRelation: "ride_requests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      drivers: {
+        Row: {
+          active: boolean
+          auto_number: string
+          created_at: string
+          home_stand: string | null
+          id: string
+          last_location: unknown
+          last_ping_at: string | null
+          name: string
+          name_te: string | null
+          pair_code: string | null
+          pair_fails: number
+          phone: string
+          push_token: string | null
+          route_corridor: string | null
+          status: string
+          user_id: string | null
+        }
+        Insert: {
+          active?: boolean
+          auto_number: string
+          created_at?: string
+          home_stand?: string | null
+          id?: string
+          last_location?: unknown
+          last_ping_at?: string | null
+          name: string
+          name_te?: string | null
+          pair_code?: string | null
+          pair_fails?: number
+          phone: string
+          push_token?: string | null
+          route_corridor?: string | null
+          status?: string
+          user_id?: string | null
+        }
+        Update: {
+          active?: boolean
+          auto_number?: string
+          created_at?: string
+          home_stand?: string | null
+          id?: string
+          last_location?: unknown
+          last_ping_at?: string | null
+          name?: string
+          name_te?: string | null
+          pair_code?: string | null
+          pair_fails?: number
+          phone?: string
+          push_token?: string | null
+          route_corridor?: string | null
+          status?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       edu_videos: {
         Row: {
           category: string
@@ -985,6 +1445,42 @@ export type Database = {
           title_te?: string
           updated_at?: string
           uploaded_by?: string
+        }
+        Relationships: []
+      }
+      handover_codes: {
+        Row: {
+          attempts: number
+          code: string | null
+          confirmed_at: string | null
+          confirmed_by: string | null
+          created_at: string
+          id: string
+          kind: string
+          locked_until: string | null
+          ref_id: string
+        }
+        Insert: {
+          attempts?: number
+          code?: string | null
+          confirmed_at?: string | null
+          confirmed_by?: string | null
+          created_at?: string
+          id?: string
+          kind: string
+          locked_until?: string | null
+          ref_id: string
+        }
+        Update: {
+          attempts?: number
+          code?: string | null
+          confirmed_at?: string | null
+          confirmed_by?: string | null
+          created_at?: string
+          id?: string
+          kind?: string
+          locked_until?: string | null
+          ref_id?: string
         }
         Relationships: []
       }
@@ -1236,6 +1732,256 @@ export type Database = {
           verified_by?: string | null
         }
         Relationships: []
+      }
+      mx_applications: {
+        Row: {
+          created_at: string
+          id: string
+          member_id: string
+          note: string | null
+          post_id: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          member_id: string
+          note?: string | null
+          post_id: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          member_id?: string
+          note?: string | null
+          post_id?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mx_applications_member_id_fkey"
+            columns: ["member_id"]
+            isOneToOne: false
+            referencedRelation: "mx_members"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mx_applications_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "mx_posts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      mx_members: {
+        Row: {
+          about: string | null
+          area: string | null
+          category: string | null
+          created_at: string
+          free_until: string | null
+          id: string
+          name: string
+          page_id: string
+          paid_until: string | null
+          phone: string
+          side: string
+          status: string
+          user_id: string
+        }
+        Insert: {
+          about?: string | null
+          area?: string | null
+          category?: string | null
+          created_at?: string
+          free_until?: string | null
+          id?: string
+          name: string
+          page_id: string
+          paid_until?: string | null
+          phone: string
+          side: string
+          status?: string
+          user_id: string
+        }
+        Update: {
+          about?: string | null
+          area?: string | null
+          category?: string | null
+          created_at?: string
+          free_until?: string | null
+          id?: string
+          name?: string
+          page_id?: string
+          paid_until?: string | null
+          phone?: string
+          side?: string
+          status?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mx_members_page_id_fkey"
+            columns: ["page_id"]
+            isOneToOne: false
+            referencedRelation: "mx_pages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      mx_pages: {
+        Row: {
+          a_label: string
+          a_label_te: string | null
+          active: boolean
+          approve_a: boolean
+          approve_b: boolean
+          area: string | null
+          b_label: string
+          b_label_te: string | null
+          categories: string[]
+          created_at: string
+          fee_note: string | null
+          fee_side: string | null
+          frame: string
+          id: string
+          name: string
+          name_te: string | null
+          upi_id: string | null
+          word: string
+        }
+        Insert: {
+          a_label?: string
+          a_label_te?: string | null
+          active?: boolean
+          approve_a?: boolean
+          approve_b?: boolean
+          area?: string | null
+          b_label?: string
+          b_label_te?: string | null
+          categories?: string[]
+          created_at?: string
+          fee_note?: string | null
+          fee_side?: string | null
+          frame?: string
+          id?: string
+          name: string
+          name_te?: string | null
+          upi_id?: string | null
+          word: string
+        }
+        Update: {
+          a_label?: string
+          a_label_te?: string | null
+          active?: boolean
+          approve_a?: boolean
+          approve_b?: boolean
+          area?: string | null
+          b_label?: string
+          b_label_te?: string | null
+          categories?: string[]
+          created_at?: string
+          fee_note?: string | null
+          fee_side?: string | null
+          frame?: string
+          id?: string
+          name?: string
+          name_te?: string | null
+          upi_id?: string | null
+          word?: string
+        }
+        Relationships: []
+      }
+      mx_posts: {
+        Row: {
+          area: string | null
+          category: string | null
+          closes_at: string
+          created_at: string
+          details: string | null
+          id: string
+          member_id: string
+          page_id: string
+          pay: string | null
+          status: string
+          title: string
+        }
+        Insert: {
+          area?: string | null
+          category?: string | null
+          closes_at?: string
+          created_at?: string
+          details?: string | null
+          id?: string
+          member_id: string
+          page_id: string
+          pay?: string | null
+          status?: string
+          title: string
+        }
+        Update: {
+          area?: string | null
+          category?: string | null
+          closes_at?: string
+          created_at?: string
+          details?: string | null
+          id?: string
+          member_id?: string
+          page_id?: string
+          pay?: string | null
+          status?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mx_posts_member_id_fkey"
+            columns: ["member_id"]
+            isOneToOne: false
+            referencedRelation: "mx_members"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mx_posts_page_id_fkey"
+            columns: ["page_id"]
+            isOneToOne: false
+            referencedRelation: "mx_pages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      mx_staff: {
+        Row: {
+          added_at: string
+          page_id: string
+          role: string
+          user_id: string
+        }
+        Insert: {
+          added_at?: string
+          page_id: string
+          role?: string
+          user_id: string
+        }
+        Update: {
+          added_at?: string
+          page_id?: string
+          role?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mx_staff_page_id_fkey"
+            columns: ["page_id"]
+            isOneToOne: false
+            referencedRelation: "mx_pages"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       order_attachments: {
         Row: {
@@ -2484,6 +3230,21 @@ export type Database = {
           },
         ]
       }
+      processed_messages: {
+        Row: {
+          received_at: string
+          wamid: string
+        }
+        Insert: {
+          received_at?: string
+          wamid: string
+        }
+        Update: {
+          received_at?: string
+          wamid?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           account_type: string | null
@@ -2606,6 +3367,373 @@ export type Database = {
           last_ok_at?: string | null
           p256dh?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      ride_messages: {
+        Row: {
+          body: string
+          created_at: string
+          id: number
+          ride_id: string
+          sender: string
+          told: boolean
+        }
+        Insert: {
+          body: string
+          created_at?: string
+          id?: never
+          ride_id: string
+          sender: string
+          told?: boolean
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          id?: never
+          ride_id?: string
+          sender?: string
+          told?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ride_messages_ride_id_fkey"
+            columns: ["ride_id"]
+            isOneToOne: false
+            referencedRelation: "ride_requests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ride_requests: {
+        Row: {
+          access_token: string
+          assigned_driver_id: string | null
+          cancel_reason: string | null
+          closed_at: string | null
+          confirmed_at: string | null
+          created_at: string
+          destination_name: string | null
+          expires_at: string | null
+          fallback_call_at: string | null
+          id: string
+          notify_read_at: string | null
+          notify_wamid: string | null
+          passenger_id: string | null
+          passenger_phone: string
+          pickup_location: unknown
+          pickup_place: string | null
+          raw_transcript: string | null
+          ride_code: string
+          search_started_at: string | null
+          source: string
+          start_fails: number
+          start_locked_until: string | null
+          started_at: string | null
+          status: string
+          wa_told: string | null
+        }
+        Insert: {
+          access_token?: string
+          assigned_driver_id?: string | null
+          cancel_reason?: string | null
+          closed_at?: string | null
+          confirmed_at?: string | null
+          created_at?: string
+          destination_name?: string | null
+          expires_at?: string | null
+          fallback_call_at?: string | null
+          id?: string
+          notify_read_at?: string | null
+          notify_wamid?: string | null
+          passenger_id?: string | null
+          passenger_phone: string
+          pickup_location?: unknown
+          pickup_place?: string | null
+          raw_transcript?: string | null
+          ride_code: string
+          search_started_at?: string | null
+          source?: string
+          start_fails?: number
+          start_locked_until?: string | null
+          started_at?: string | null
+          status?: string
+          wa_told?: string | null
+        }
+        Update: {
+          access_token?: string
+          assigned_driver_id?: string | null
+          cancel_reason?: string | null
+          closed_at?: string | null
+          confirmed_at?: string | null
+          created_at?: string
+          destination_name?: string | null
+          expires_at?: string | null
+          fallback_call_at?: string | null
+          id?: string
+          notify_read_at?: string | null
+          notify_wamid?: string | null
+          passenger_id?: string | null
+          passenger_phone?: string
+          pickup_location?: unknown
+          pickup_place?: string | null
+          raw_transcript?: string | null
+          ride_code?: string
+          search_started_at?: string | null
+          source?: string
+          start_fails?: number
+          start_locked_until?: string | null
+          started_at?: string | null
+          status?: string
+          wa_told?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ride_requests_assigned_driver_id_fkey"
+            columns: ["assigned_driver_id"]
+            isOneToOne: false
+            referencedRelation: "drivers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ride_requests_passenger_id_fkey"
+            columns: ["passenger_id"]
+            isOneToOne: false
+            referencedRelation: "auto_passengers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ride_schedules: {
+        Row: {
+          at: string | null
+          created_at: string
+          destination_name: string | null
+          for_whom: string | null
+          id: string
+          phone: string
+          pickup_lat: number | null
+          pickup_lng: number | null
+          pickup_place: string | null
+          ride_id: string | null
+          status: string
+          tries: number
+          updated_at: string
+        }
+        Insert: {
+          at?: string | null
+          created_at?: string
+          destination_name?: string | null
+          for_whom?: string | null
+          id?: string
+          phone: string
+          pickup_lat?: number | null
+          pickup_lng?: number | null
+          pickup_place?: string | null
+          ride_id?: string | null
+          status?: string
+          tries?: number
+          updated_at?: string
+        }
+        Update: {
+          at?: string | null
+          created_at?: string
+          destination_name?: string | null
+          for_whom?: string | null
+          id?: string
+          phone?: string
+          pickup_lat?: number | null
+          pickup_lng?: number | null
+          pickup_place?: string | null
+          ride_id?: string | null
+          status?: string
+          tries?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ride_schedules_ride_id_fkey"
+            columns: ["ride_id"]
+            isOneToOne: false
+            referencedRelation: "ride_requests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      seva_items: {
+        Row: {
+          active: boolean
+          created_by: string | null
+          en: string
+          icon: string
+          id: string
+          kind: string
+          sort: number
+          te: string
+        }
+        Insert: {
+          active?: boolean
+          created_by?: string | null
+          en: string
+          icon: string
+          id: string
+          kind: string
+          sort?: number
+          te: string
+        }
+        Update: {
+          active?: boolean
+          created_by?: string | null
+          en?: string
+          icon?: string
+          id?: string
+          kind?: string
+          sort?: number
+          te?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "seva_items_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "seva_members"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "seva_items_kind_fkey"
+            columns: ["kind"]
+            isOneToOne: false
+            referencedRelation: "seva_kinds"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      seva_kinds: {
+        Row: {
+          a_en: string
+          a_te: string
+          active: boolean
+          b_en: string
+          b_te: string
+          en: string
+          icon: string
+          id: string
+          sort: number
+          te: string
+        }
+        Insert: {
+          a_en: string
+          a_te: string
+          active?: boolean
+          b_en: string
+          b_te: string
+          en: string
+          icon: string
+          id: string
+          sort?: number
+          te: string
+        }
+        Update: {
+          a_en?: string
+          a_te?: string
+          active?: boolean
+          b_en?: string
+          b_te?: string
+          en?: string
+          icon?: string
+          id?: string
+          sort?: number
+          te?: string
+        }
+        Relationships: []
+      }
+      seva_listings: {
+        Row: {
+          created_at: string
+          item: string
+          kind: string
+          member_id: string
+          side: string
+        }
+        Insert: {
+          created_at?: string
+          item: string
+          kind: string
+          member_id: string
+          side: string
+        }
+        Update: {
+          created_at?: string
+          item?: string
+          kind?: string
+          member_id?: string
+          side?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "seva_listings_kind_item_fkey"
+            columns: ["kind", "item"]
+            isOneToOne: false
+            referencedRelation: "seva_items"
+            referencedColumns: ["kind", "id"]
+          },
+          {
+            foreignKeyName: "seva_listings_member_id_fkey"
+            columns: ["member_id"]
+            isOneToOne: false
+            referencedRelation: "seva_members"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      seva_members: {
+        Row: {
+          area: string | null
+          available: boolean
+          code: string
+          created_at: string
+          device_hash: string
+          free_until: string | null
+          id: string
+          lat: number | null
+          lng: number | null
+          name: string
+          offers: string[]
+          phone: string | null
+          updated_at: string
+          via: string
+        }
+        Insert: {
+          area?: string | null
+          available?: boolean
+          code: string
+          created_at?: string
+          device_hash: string
+          free_until?: string | null
+          id?: string
+          lat?: number | null
+          lng?: number | null
+          name: string
+          offers?: string[]
+          phone?: string | null
+          updated_at?: string
+          via?: string
+        }
+        Update: {
+          area?: string | null
+          available?: boolean
+          code?: string
+          created_at?: string
+          device_hash?: string
+          free_until?: string | null
+          id?: string
+          lat?: number | null
+          lng?: number | null
+          name?: string
+          offers?: string[]
+          phone?: string | null
+          updated_at?: string
+          via?: string
         }
         Relationships: []
       }
@@ -3533,6 +4661,30 @@ export type Database = {
         }
         Relationships: []
       }
+      user_pins: {
+        Row: {
+          created_at: string
+          pin: string
+          unlock_fails: number
+          unlock_locked_until: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          pin: string
+          unlock_fails?: number
+          unlock_locked_until?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          pin?: string
+          unlock_fails?: number
+          unlock_locked_until?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       vital_deliveries: {
         Row: {
           claimed_at: string | null
@@ -3722,6 +4874,45 @@ export type Database = {
         }
         Relationships: []
       }
+      wa_guard: {
+        Row: {
+          first_at: string
+          hits: number
+          last_at: string
+          note: string | null
+          reasons: string[]
+          reviewed_at: string | null
+          reviewed_by: string | null
+          source: string
+          status: string
+          wa_number: string
+        }
+        Insert: {
+          first_at?: string
+          hits?: number
+          last_at?: string
+          note?: string | null
+          reasons?: string[]
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          source?: string
+          status?: string
+          wa_number: string
+        }
+        Update: {
+          first_at?: string
+          hits?: number
+          last_at?: string
+          note?: string | null
+          reasons?: string[]
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          source?: string
+          status?: string
+          wa_number?: string
+        }
+        Relationships: []
+      }
       wa_link_attempts: {
         Row: {
           at: string
@@ -3839,6 +5030,48 @@ export type Database = {
           expires_at?: string
           payload?: Json
           wa_number?: string
+        }
+        Relationships: []
+      }
+      wa_reply_allow: {
+        Row: {
+          added_at: string
+          added_by: string | null
+          name: string | null
+          wa_number: string
+        }
+        Insert: {
+          added_at?: string
+          added_by?: string | null
+          name?: string | null
+          wa_number: string
+        }
+        Update: {
+          added_at?: string
+          added_by?: string | null
+          name?: string | null
+          wa_number?: string
+        }
+        Relationships: []
+      }
+      wa_reply_settings: {
+        Row: {
+          changed_at: string
+          changed_by: string | null
+          id: number
+          open_all: boolean
+        }
+        Insert: {
+          changed_at?: string
+          changed_by?: string | null
+          id?: number
+          open_all?: boolean
+        }
+        Update: {
+          changed_at?: string
+          changed_by?: string | null
+          id?: number
+          open_all?: boolean
         }
         Relationships: []
       }
@@ -4014,6 +5247,11 @@ export type Database = {
     }
     Functions: {
       accept_caregiver_invite: { Args: { p_code: string }; Returns: string }
+      accept_ride_self: { Args: { p_ride_id: string }; Returns: Json }
+      accept_ride_svc: {
+        Args: { p_driver_id: string; p_ride_id: string }
+        Returns: Json
+      }
       accept_trade_invite: {
         Args: { p_chemist: string; p_code: string }
         Returns: string
@@ -4041,6 +5279,412 @@ export type Database = {
         }
         Returns: string
       }
+      auto_admin_active: {
+        Args: { p_on: boolean; p_phone: string; p_role: string }
+        Returns: boolean
+      }
+      auto_admin_add_driver: {
+        Args: { p_auto_number: string; p_name: string; p_phone: string }
+        Returns: Json
+      }
+      auto_admin_add_passenger: {
+        Args: { p_name: string; p_phone: string }
+        Returns: Json
+      }
+      auto_admin_code: {
+        Args: { p_phone: string; p_role: string }
+        Returns: Json
+      }
+      auto_admin_live: { Args: never; Returns: Json }
+      auto_book: {
+        Args: {
+          p_key: string
+          p_lat: number
+          p_lng: number
+          p_place: string
+          p_said: string
+        }
+        Returns: Json
+      }
+      auto_device_svc: {
+        Args: { p_key: string }
+        Returns: {
+          created_at: string
+          driver_id: string | null
+          id: string
+          key_hash: string
+          last_seen_at: string
+          passenger_id: string | null
+          role: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "auto_devices"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      auto_driver_accept: {
+        Args: { p_key: string; p_ride_id: string }
+        Returns: Json
+      }
+      auto_driver_beat: {
+        Args: { p_key: string; p_lat: number; p_lng: number }
+        Returns: Json
+      }
+      auto_driver_done: {
+        Args: { p_key: string; p_ride_id: string }
+        Returns: Json
+      }
+      auto_driver_duty: {
+        Args: { p_key: string; p_on: boolean }
+        Returns: Json
+      }
+      auto_driver_me: { Args: { p_key: string }; Returns: Json }
+      auto_driver_messages: { Args: { p_key: string }; Returns: Json }
+      auto_driver_poll: { Args: { p_key: string }; Returns: Json }
+      auto_driver_say: {
+        Args: { p_body: string; p_key: string }
+        Returns: Json
+      }
+      auto_driver_skip: {
+        Args: { p_key: string; p_ride_id: string }
+        Returns: Json
+      }
+      auto_driver_start: {
+        Args: { p_code: string; p_key: string; p_ride_id: string }
+        Returns: Json
+      }
+      auto_later_cancel_svc: { Args: { p_phone: string }; Returns: number }
+      auto_later_confirm_svc: {
+        Args: { p_phone: string }
+        Returns: {
+          at: string | null
+          created_at: string
+          destination_name: string | null
+          for_whom: string | null
+          id: string
+          phone: string
+          pickup_lat: number | null
+          pickup_lng: number | null
+          pickup_place: string | null
+          ride_id: string | null
+          status: string
+          tries: number
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "ride_schedules"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      auto_later_drop_svc: { Args: { p_phone: string }; Returns: number }
+      auto_later_get_svc: {
+        Args: { p_phone: string }
+        Returns: {
+          at: string | null
+          created_at: string
+          destination_name: string | null
+          for_whom: string | null
+          id: string
+          phone: string
+          pickup_lat: number | null
+          pickup_lng: number | null
+          pickup_place: string | null
+          ride_id: string | null
+          status: string
+          tries: number
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "ride_schedules"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      auto_later_list_svc: {
+        Args: { p_phone: string }
+        Returns: {
+          at: string | null
+          created_at: string
+          destination_name: string | null
+          for_whom: string | null
+          id: string
+          phone: string
+          pickup_lat: number | null
+          pickup_lng: number | null
+          pickup_place: string | null
+          ride_id: string | null
+          status: string
+          tries: number
+          updated_at: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "ride_schedules"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
+      auto_later_set_svc: {
+        Args: { p_patch: Json; p_phone: string }
+        Returns: {
+          at: string | null
+          created_at: string
+          destination_name: string | null
+          for_whom: string | null
+          id: string
+          phone: string
+          pickup_lat: number | null
+          pickup_lng: number | null
+          pickup_place: string | null
+          ride_id: string | null
+          status: string
+          tries: number
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "ride_schedules"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      auto_later_tick: { Args: never; Returns: number }
+      auto_norm_phone: { Args: { p: string }; Returns: string }
+      auto_pair: {
+        Args: { p_code: string; p_phone: string; p_role: string }
+        Returns: Json
+      }
+      auto_passenger_cancel: { Args: { p_key: string }; Returns: Json }
+      auto_passenger_me: { Args: { p_key: string }; Returns: Json }
+      auto_passenger_poll: { Args: { p_key: string }; Returns: Json }
+      auto_wa_book_svc: {
+        Args: { p_destination: string; p_phone: string; p_transcript: string }
+        Returns: {
+          access_token: string
+          assigned_driver_id: string | null
+          cancel_reason: string | null
+          closed_at: string | null
+          confirmed_at: string | null
+          created_at: string
+          destination_name: string | null
+          expires_at: string | null
+          fallback_call_at: string | null
+          id: string
+          notify_read_at: string | null
+          notify_wamid: string | null
+          passenger_id: string | null
+          passenger_phone: string
+          pickup_location: unknown
+          pickup_place: string | null
+          raw_transcript: string | null
+          ride_code: string
+          search_started_at: string | null
+          source: string
+          start_fails: number
+          start_locked_until: string | null
+          started_at: string | null
+          status: string
+          wa_told: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "ride_requests"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      auto_wa_due_svc: {
+        Args: never
+        Returns: {
+          auto_number: string
+          destination_name: string
+          driver_name: string
+          driver_name_te: string
+          driver_phone: string
+          event: string
+          phone: string
+          ride_code: string
+          ride_id: string
+        }[]
+      }
+      auto_wa_event: {
+        Args: { r: Database["public"]["Tables"]["ride_requests"]["Row"] }
+        Returns: string
+      }
+      auto_wa_key_ok: { Args: { p_key: string }; Returns: boolean }
+      auto_wa_kick_svc: { Args: never; Returns: boolean }
+      auto_wa_msgs_due_svc: {
+        Args: never
+        Returns: {
+          body: string
+          driver_name: string
+          id: number
+          phone: string
+        }[]
+      }
+      auto_wa_pickup_svc: {
+        Args: { p_place: string; p_ride_id: string }
+        Returns: number
+      }
+      auto_wa_register_svc: {
+        Args: { p_name: string; p_phone: string }
+        Returns: Json
+      }
+      auto_wa_ride_say_svc: {
+        Args: { p_body: string; p_phone: string }
+        Returns: Json
+      }
+      awaiting_ride_svc: {
+        Args: { p_passenger_phone: string }
+        Returns: {
+          access_token: string
+          assigned_driver_id: string | null
+          cancel_reason: string | null
+          closed_at: string | null
+          confirmed_at: string | null
+          created_at: string
+          destination_name: string | null
+          expires_at: string | null
+          fallback_call_at: string | null
+          id: string
+          notify_read_at: string | null
+          notify_wamid: string | null
+          passenger_id: string | null
+          passenger_phone: string
+          pickup_location: unknown
+          pickup_place: string | null
+          raw_transcript: string | null
+          ride_code: string
+          search_started_at: string | null
+          source: string
+          start_fails: number
+          start_locked_until: string | null
+          started_at: string | null
+          status: string
+          wa_told: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "ride_requests"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      bs_is_owner: { Args: { p_shop: string }; Returns: boolean }
+      bs_photo_ok: { Args: { p_name: string }; Returns: boolean }
+      bs_reserved_word: { Args: { p_word: string }; Returns: boolean }
+      bs_set_owner: {
+        Args: { p_email: string; p_shop: string }
+        Returns: string
+      }
+      bs_wa_add_product: {
+        Args: {
+          p_expires: string
+          p_media_id: string
+          p_name: string
+          p_number: string
+          p_price_paise: number
+          p_section: string
+        }
+        Returns: string
+      }
+      bs_wa_create_shop: {
+        Args: {
+          p_area: string
+          p_kind: string
+          p_name: string
+          p_number: string
+          p_word: string
+        }
+        Returns: string
+      }
+      bs_wa_hide_product: {
+        Args: { p_number: string; p_product: string }
+        Returns: boolean
+      }
+      bs_wa_me: {
+        Args: { p_number: string }
+        Returns: {
+          active: boolean
+          area: string
+          id: string
+          kind: string
+          name: string
+          word: string
+        }[]
+      }
+      bs_wa_my_products: {
+        Args: { p_number: string }
+        Returns: {
+          active: boolean
+          id: string
+          name: string
+          price_paise: number
+          section: string
+          wa_media_expires: string
+        }[]
+      }
+      bs_wa_my_requests: {
+        Args: { p_number: string }
+        Returns: {
+          created_at: string
+          customer_wa: string
+          id: string
+          phone: string
+          product: string
+          status: string
+        }[]
+      }
+      bs_wa_products: {
+        Args: { p_offset: number; p_section: string; p_shop: string }
+        Returns: {
+          brand: string
+          colour: string
+          fabric: string
+          id: string
+          name: string
+          name_te: string
+          note: string
+          photo_path: string
+          price_paise: number
+          size: string
+          unit: string
+          wa_media_id: string
+        }[]
+      }
+      bs_wa_request: {
+        Args: { p_customer: string; p_product: string }
+        Returns: {
+          owner_wa: string
+          product: string
+          shop_name: string
+        }[]
+      }
+      bs_wa_sections: {
+        Args: { p_shop: string }
+        Returns: {
+          items: number
+          section: string
+        }[]
+      }
+      bs_wa_shop: {
+        Args: { p_word: string }
+        Returns: {
+          about: string
+          area: string
+          id: string
+          kind: string
+          name: string
+          name_te: string
+          owner_wa: string
+          word: string
+        }[]
+      }
       business_plan_of: { Args: { p_business: string }; Returns: string }
       can_access_chemist_capture: { Args: { p_path: string }; Returns: boolean }
       can_access_prescription: { Args: { p_rx: string }; Returns: boolean }
@@ -4061,8 +5705,13 @@ export type Database = {
       can_review_capture_object: { Args: { p_path: string }; Returns: boolean }
       can_see_visit: { Args: { p_visit: string }; Returns: boolean }
       can_treat_visit: { Args: { p_visit: string }; Returns: boolean }
+      cancel_by_phone_svc: {
+        Args: { p_passenger_phone: string }
+        Returns: Json
+      }
       cancel_order: { Args: { p_order: string }; Returns: string }
       cancel_preorder: { Args: { p_id: string }; Returns: undefined }
+      cancel_ride_by_token_svc: { Args: { p_token: string }; Returns: Json }
       care_feedback_summary: {
         Args: { p_profiles: string[] }
         Returns: {
@@ -4084,7 +5733,21 @@ export type Database = {
         }[]
       }
       caregiver_view: { Args: { p_link: string }; Returns: Json }
+      check_my_pin: { Args: { p_pin: string }; Returns: Json }
       claim_claude_read: { Args: { p_draft: string }; Returns: boolean }
+      claim_driver_self: {
+        Args: { p_code: string; p_phone: string }
+        Returns: Json
+      }
+      claim_fallback_calls_svc: {
+        Args: never
+        Returns: {
+          passenger_phone: string
+          ride_id: string
+          status: string
+        }[]
+      }
+      claim_message_svc: { Args: { p_wamid: string }; Returns: boolean }
       claim_vital_delivery: {
         Args: { p_day: string; p_user: string }
         Returns: boolean
@@ -4092,9 +5755,18 @@ export type Database = {
       claude_read_limit_of: { Args: { p_business: string }; Returns: number }
       claude_read_month: { Args: never; Returns: string }
       close_care_inquiry: { Args: { p_id: string }; Returns: undefined }
+      complete_ride_self: { Args: { p_ride_id: string }; Returns: Json }
+      complete_ride_svc: {
+        Args: { p_driver_id: string; p_ride_id: string }
+        Returns: boolean
+      }
       confirm_chemist_capture: {
         Args: { p_details: Json; p_id: string; p_verified: boolean }
         Returns: string
+      }
+      confirm_handover: {
+        Args: { p_code: string; p_kind: string; p_ref: string }
+        Returns: Json
       }
       create_caregiver_invite: {
         Args: {
@@ -4109,6 +5781,46 @@ export type Database = {
         Args: { p_kind: string; p_name: string }
         Returns: string
       }
+      create_ride_svc: {
+        Args: {
+          p_destination: string
+          p_passenger_phone: string
+          p_transcript: string
+        }
+        Returns: {
+          access_token: string
+          assigned_driver_id: string | null
+          cancel_reason: string | null
+          closed_at: string | null
+          confirmed_at: string | null
+          created_at: string
+          destination_name: string | null
+          expires_at: string | null
+          fallback_call_at: string | null
+          id: string
+          notify_read_at: string | null
+          notify_wamid: string | null
+          passenger_id: string | null
+          passenger_phone: string
+          pickup_location: unknown
+          pickup_place: string | null
+          raw_transcript: string | null
+          ride_code: string
+          search_started_at: string | null
+          source: string
+          start_fails: number
+          start_locked_until: string | null
+          started_at: string | null
+          status: string
+          wa_told: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "ride_requests"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       create_trade_invite: { Args: { p_distributor: string }; Returns: string }
       create_wa_link_code: { Args: never; Returns: string }
       decide_return: {
@@ -4120,7 +5832,55 @@ export type Database = {
         }
         Returns: string
       }
+      decline_ride_self: { Args: { p_ride_id: string }; Returns: Json }
+      decline_ride_svc: {
+        Args: { p_driver_id: string; p_ride_id: string }
+        Returns: Json
+      }
+      driver_by_user_svc: {
+        Args: { p_user_id: string }
+        Returns: {
+          active: boolean
+          auto_number: string
+          created_at: string
+          home_stand: string | null
+          id: string
+          last_location: unknown
+          last_ping_at: string | null
+          name: string
+          name_te: string | null
+          pair_code: string | null
+          pair_fails: number
+          phone: string
+          push_token: string | null
+          route_corridor: string | null
+          status: string
+          user_id: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "drivers"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      driver_current_ride_self: { Args: never; Returns: Json }
+      driver_heartbeat_self: {
+        Args: { p_lat: number; p_lng: number }
+        Returns: undefined
+      }
+      driver_me_self: { Args: never; Returns: Json }
+      driver_open_ping_self: { Args: never; Returns: Json }
       end_caregiver: { Args: { p_id: string }; Returns: undefined }
+      expire_and_notify_svc: { Args: never; Returns: number }
+      expire_due_rides_svc: {
+        Args: never
+        Returns: {
+          passenger_phone: string
+          ride_id: string
+          timed_out_driver_ids: string[]
+        }[]
+      }
       find_capture_photos: {
         Args: { p_business: string }
         Returns: {
@@ -4140,6 +5900,24 @@ export type Database = {
           district: string
           name: string
           phone: string
+        }[]
+      }
+      handover_customer_users: {
+        Args: { p_kind: string; p_ref: string }
+        Returns: string[]
+      }
+      handover_done: {
+        Args: { p_kind: string; p_refs: string[] }
+        Returns: {
+          confirmed_at: string
+          ref_id: string
+        }[]
+      }
+      handover_party: {
+        Args: { p_kind: string; p_ref: string }
+        Returns: {
+          ready: boolean
+          role: string
         }[]
       }
       hospital_file_ok: {
@@ -4461,6 +6239,7 @@ export type Database = {
           status: string
         }[]
       }
+      mark_notify_read_svc: { Args: { p_wamid: string }; Returns: undefined }
       mark_staff_attendance: {
         Args: {
           p_business: string
@@ -4472,6 +6251,146 @@ export type Database = {
         Returns: string
       }
       member_role: { Args: { p_business: string }; Returns: string }
+      mx_add_staff: {
+        Args: { p_email: string; p_page: string; p_role: string }
+        Returns: string
+      }
+      mx_admin: { Args: { p_page: string }; Returns: Json }
+      mx_admin_member: {
+        Args: { p_member: string; p_paid_until: string; p_status: string }
+        Returns: undefined
+      }
+      mx_applicants: {
+        Args: { p_post: string }
+        Returns: {
+          about: string
+          area: string
+          category: string
+          created_at: string
+          free_today: boolean
+          id: string
+          name: string
+          note: string
+          phone: string
+          status: string
+        }[]
+      }
+      mx_apply: { Args: { p_note: string; p_post: string }; Returns: string }
+      mx_close_post: {
+        Args: { p_open: boolean; p_post: string }
+        Returns: undefined
+      }
+      mx_create_page: {
+        Args: {
+          p_a_label: string
+          p_area: string
+          p_b_label: string
+          p_categories: string[]
+          p_frame: string
+          p_name: string
+          p_word: string
+        }
+        Returns: string
+      }
+      mx_free_today: {
+        Args: { p_on: boolean; p_page: string }
+        Returns: undefined
+      }
+      mx_is_staff: { Args: { p_page: string }; Returns: boolean }
+      mx_join: {
+        Args: {
+          p_about: string
+          p_area: string
+          p_category: string
+          p_name: string
+          p_phone: string
+          p_side: string
+          p_word: string
+        }
+        Returns: Json
+      }
+      mx_me: {
+        Args: { p_page: string }
+        Returns: {
+          about: string | null
+          area: string | null
+          category: string | null
+          created_at: string
+          free_until: string | null
+          id: string
+          name: string
+          page_id: string
+          paid_until: string | null
+          phone: string
+          side: string
+          status: string
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "mx_members"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      mx_my: { Args: { p_page: string }; Returns: Json }
+      mx_my_pages: {
+        Args: never
+        Returns: {
+          active: boolean
+          frame: string
+          id: string
+          name: string
+          role: string
+          word: string
+        }[]
+      }
+      mx_page: { Args: { p_word: string }; Returns: Json }
+      mx_page_settings: {
+        Args: { p_page: string; p_settings: Json }
+        Returns: undefined
+      }
+      mx_people: {
+        Args: { p_category: string; p_page: string; p_q: string }
+        Returns: {
+          about: string
+          area: string
+          category: string
+          free_today: boolean
+          id: string
+          name: string
+        }[]
+      }
+      mx_post: {
+        Args: {
+          p_area: string
+          p_category: string
+          p_details: string
+          p_page: string
+          p_pay: string
+          p_title: string
+        }
+        Returns: string
+      }
+      mx_posts_open: {
+        Args: { p_category: string; p_page: string; p_q: string }
+        Returns: {
+          applied: string
+          area: string
+          by_name: string
+          category: string
+          created_at: string
+          details: string
+          id: string
+          pay: string
+          title: string
+        }[]
+      }
+      mx_set_application: {
+        Args: { p_app: string; p_status: string }
+        Returns: string
+      }
+      mx_words_match: { Args: { p_hay: string; p_q: string }; Returns: boolean }
       my_business_plan: {
         Args: { p_business: string }
         Returns: {
@@ -4486,7 +6405,48 @@ export type Database = {
           used: number
         }[]
       }
+      my_handover_code: {
+        Args: { p_kind: string; p_ref: string }
+        Returns: Json
+      }
+      my_pin: { Args: never; Returns: Json }
       new_join_code: { Args: never; Returns: string }
+      open_ride_svc: {
+        Args: { p_passenger_phone: string }
+        Returns: {
+          access_token: string
+          assigned_driver_id: string | null
+          cancel_reason: string | null
+          closed_at: string | null
+          confirmed_at: string | null
+          created_at: string
+          destination_name: string | null
+          expires_at: string | null
+          fallback_call_at: string | null
+          id: string
+          notify_read_at: string | null
+          notify_wamid: string | null
+          passenger_id: string | null
+          passenger_phone: string
+          pickup_location: unknown
+          pickup_place: string | null
+          raw_transcript: string | null
+          ride_code: string
+          search_started_at: string | null
+          source: string
+          start_fails: number
+          start_locked_until: string | null
+          started_at: string | null
+          status: string
+          wa_told: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "ride_requests"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       open_shared_record: { Args: { p_share: string }; Returns: string }
       order_bill_totals: {
         Args: { p_order: string }
@@ -4507,6 +6467,7 @@ export type Database = {
           paid: number
         }[]
       }
+      pin_of: { Args: { p_user: string }; Returns: string }
       preview_caregiver_invite: {
         Args: { p_code: string }
         Returns: {
@@ -4618,7 +6579,9 @@ export type Database = {
         Returns: string
       }
       revoke_record_share: { Args: { p_share: string }; Returns: undefined }
+      ride_status_by_token: { Args: { p_token: string }; Returns: Json }
       rotate_shop_join_code: { Args: { p_business: string }; Returns: string }
+      rxf_push_reminders_tick: { Args: never; Returns: undefined }
       save_care_listing: {
         Args: {
           p_address: string
@@ -4701,13 +6664,181 @@ export type Database = {
         Args: { p_business: string; p_limit: number }
         Returns: number
       }
+      set_destination_svc: {
+        Args: { p_destination: string; p_ride_id: string }
+        Returns: {
+          access_token: string
+          assigned_driver_id: string | null
+          cancel_reason: string | null
+          closed_at: string | null
+          confirmed_at: string | null
+          created_at: string
+          destination_name: string | null
+          expires_at: string | null
+          fallback_call_at: string | null
+          id: string
+          notify_read_at: string | null
+          notify_wamid: string | null
+          passenger_id: string | null
+          passenger_phone: string
+          pickup_location: unknown
+          pickup_place: string | null
+          raw_transcript: string | null
+          ride_code: string
+          search_started_at: string | null
+          source: string
+          start_fails: number
+          start_locked_until: string | null
+          started_at: string | null
+          status: string
+          wa_told: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "ride_requests"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       set_distributor_stock_visibility: {
         Args: { p_link: string; p_mode: string }
         Returns: string
       }
+      set_duty_self: { Args: { p_on: boolean }; Returns: string }
+      set_notify_wamid_svc: {
+        Args: { p_ride_id: string; p_wamid: string }
+        Returns: undefined
+      }
       set_order_item_rates: {
         Args: { p_items: Json; p_order: string }
         Returns: undefined
+      }
+      seva_add_item: {
+        Args: { p_key: string; p_kind: string; p_label: string; p_side: string }
+        Returns: string
+      }
+      seva_bad_words: { Args: { p: string }; Returns: boolean }
+      seva_catalog: { Args: never; Returns: Json }
+      seva_find: {
+        Args: { p_lat: number; p_lng: number; p_service: string }
+        Returns: {
+          area: string
+          code: string
+          km: number
+          name: string
+          phone: string
+        }[]
+      }
+      seva_free_today: {
+        Args: { p_key: string; p_on: boolean }
+        Returns: string
+      }
+      seva_join: { Args: { p_key: string; p_name: string }; Returns: string }
+      seva_listing_set: {
+        Args: {
+          p_item: string
+          p_key: string
+          p_kind: string
+          p_on: boolean
+          p_side: string
+        }
+        Returns: undefined
+      }
+      seva_lookup: {
+        Args: { p_code: string }
+        Returns: {
+          area: string
+          available: boolean
+          code: string
+          name: string
+          offers: string[]
+          phone: string
+        }[]
+      }
+      seva_me: {
+        Args: { p_key: string }
+        Returns: {
+          area: string
+          available: boolean
+          code: string
+          name: string
+          offers: string[]
+          phone: string
+        }[]
+      }
+      seva_my_listings: {
+        Args: { p_key: string }
+        Returns: {
+          item: string
+          kind: string
+          side: string
+        }[]
+      }
+      seva_people: {
+        Args: {
+          p_item: string
+          p_kind: string
+          p_lat: number
+          p_lng: number
+          p_side: string
+        }
+        Returns: {
+          area: string
+          code: string
+          km: number
+          name: string
+          phone: string
+        }[]
+      }
+      seva_profile: {
+        Args: {
+          p_area: string
+          p_key: string
+          p_lat: number
+          p_lng: number
+          p_phone: string
+        }
+        Returns: undefined
+      }
+      seva_update: {
+        Args: {
+          p_area: string
+          p_available: boolean
+          p_key: string
+          p_lat: number
+          p_lng: number
+          p_offers: string[]
+          p_phone: string
+        }
+        Returns: undefined
+      }
+      seva_wa_join: {
+        Args: { p_area: string; p_key: string; p_name: string; p_phone: string }
+        Returns: string
+      }
+      seva_wa_me: {
+        Args: { p_key: string }
+        Returns: {
+          area: string
+          code: string
+          free_today: boolean
+          name: string
+        }[]
+      }
+      seva_wa_people: {
+        Args: {
+          p_item: string
+          p_kind: string
+          p_limit: number
+          p_side: string
+        }
+        Returns: {
+          area: string
+          code: string
+          free_today: boolean
+          name: string
+          phone: string
+        }[]
       }
       share_is_live: {
         Args: {
@@ -4733,6 +6864,16 @@ export type Database = {
           first_at: string
           last_at: string
           user_id: string
+        }[]
+      }
+      start_search_svc: {
+        Args: { p_lat: number; p_lng: number; p_ride_id: string }
+        Returns: {
+          distance_km: number
+          driver_id: string
+          driver_name: string
+          driver_phone: string
+          push_token: string
         }[]
       }
       submit_order: {
@@ -4817,10 +6958,26 @@ export type Database = {
         }
         Returns: string
       }
+      wa_admin_guard: { Args: never; Returns: Json }
+      wa_admin_guard_set: {
+        Args: { p_note: string; p_number: string; p_status: string }
+        Returns: string
+      }
+      wa_admin_open_all: { Args: { p_on: boolean }; Returns: boolean }
+      wa_admin_replies: { Args: never; Returns: Json }
+      wa_admin_reply_set: {
+        Args: { p_name: string; p_number: string; p_on: boolean }
+        Returns: string
+      }
       wa_claim_link: {
         Args: { p_code: string; p_number: string }
         Returns: string
       }
+      wa_guard_check: {
+        Args: { p_number: string; p_signals: string[] }
+        Returns: string
+      }
+      wa_guard_held: { Args: { p_number: string }; Returns: boolean }
       wa_my_shops: {
         Args: { p_number: string }
         Returns: {
@@ -4829,6 +6986,7 @@ export type Database = {
           shop_name: string
         }[]
       }
+      wa_reply_ok: { Args: { p_number: string }; Returns: boolean }
       wa_save_items: {
         Args: { p_items: Json; p_number: string }
         Returns: Json

@@ -5,8 +5,12 @@ export const authUi = {
   otpIntro: p("First time on this phone: type your email. We email you a sign-in link (or a 6-digit code). After that, set a password.", "ఈ ఫోన్‌లో మొదటిసారి: మీ ఈమెయిల్ టైప్ చేయండి. లాగిన్ లింక్ (లేదా 6 అంకెల కోడ్) ఈమెయిల్ చేస్తాం. తర్వాత పాస్‌వర్డ్ పెట్టండి."),
   otpName: p("Your name (first time only)", "మీ పేరు (మొదటిసారి మాత్రమే)"),
   otpSend: p("Send sign-in email", "లాగిన్ ఈమెయిల్ పంపండి"),
+  newTitle: p("Create account", "ఖాతా తెరవండి"),
+  newIntro: p("Free. Type your name and email. We email you a 6-digit code — no password needed now.", "ఉచితం. మీ పేరు, ఈమెయిల్ టైప్ చేయండి. 6 అంకెల కోడ్ ఈమెయిల్ చేస్తాం — ఇప్పుడు పాస్‌వర్డ్ అవసరం లేదు."),
+  newName: p("Your name", "మీ పేరు"),
+  newSend: p("Send code to create account", "ఖాతా కోసం కోడ్ పంపండి"),
   otpSent: p("Email sent to", "ఈమెయిల్ పంపాం:"),
-  otpCheck: p("Open the newest email on this phone. Press and hold the \"Log In\" link → Copy link → paste it in this browser's address bar. (Tapping it may open Gmail's own browser and sign you in there instead.) If the email shows a code, type it below.", "ఈ ఫోన్‌లో తాజా ఈమెయిల్ తెరవండి. \"Log In\" లింక్‌ను నొక్కి పట్టుకోండి → Copy link → ఈ బ్రౌజర్ అడ్రస్ బార్‌లో పేస్ట్ చేయండి. (నేరుగా నొక్కితే Gmail లోపలి బ్రౌజర్‌లో లాగిన్ అవుతుంది.) ఈమెయిల్‌లో కోడ్ ఉంటే, కింద టైప్ చేయండి."),
+  otpCheck: p("Type the 6-digit code from the newest email (check Spam too). Or press and hold the \"Sign in\" link in the email → Copy link → paste it in this browser's address bar.", "తాజా ఈమెయిల్‌లోని 6 అంకెల కోడ్ టైప్ చేయండి (Spam కూడా చూడండి). లేదా ఈమెయిల్‌లోని \"Sign in\" లింక్‌ను నొక్కి పట్టుకోండి → Copy link → ఈ బ్రౌజర్ అడ్రస్ బార్‌లో పేస్ట్ చేయండి."),
   otpCode: p("6-digit code", "6 అంకెల కోడ్"),
   otpVerify: p("Sign in", "లాగిన్"),
   otpWrong: p("That code is wrong or has expired. Check the latest email, or send a new code.", "కోడ్ తప్పు లేదా గడువు ముగిసింది. తాజా ఈమెయిల్ చూడండి, లేదా కొత్త కోడ్ పంపండి."),
@@ -167,7 +171,7 @@ export const PRIVATE_PATHS = [
   "/reach/chemist-documents", "/reach/chemist-learn", "/help",
   "/reach/patient-records", "/reach/patient-medicines", "/reach/patient-order", "/reach/patient-doctors",
   "/reach/patient-hospitals", "/reach/patient-emergency", "/reach/patient-health", "/reach/patient-news",
-  "/my-records", "/gst-books", "/gst-invoice", "/gst-purchase", "/business-app", "/customer-app", "/hospital-desk", "/vault/saved", "/vault/shops", "/vault/save", "/vault/home", "/vault/documents", "/vault/ask", "/customer-app/save"] as const;
+  "/my-records", "/gst-books", "/gst-invoice", "/gst-purchase", "/business-app", "/customer-app", "/hospital-desk", "/vault/saved", "/vault/shops", "/vault/save", "/vault/home", "/vault/documents", "/vault/ask", "/customer-app/save", "/auto-live"] as const;
 export type PrivatePath = (typeof PRIVATE_PATHS)[number];
 /** Pilot access is available only when the public build switch explicitly opts in. */
 export function pilotDeviceAccessEnabled(value: unknown): boolean { return value === "enabled"; }
@@ -186,6 +190,8 @@ export function roleForPath(path: string | undefined): PilotRole | null {
 /** Pilot codes are digits only, at most eight; the existing server validates issued codes. */
 export function normalizePilotCode(v: string): string { return v.replace(/\D/g, "").slice(0, 8); }
 export function safeNext(v: unknown): PrivatePath | undefined {
+  if (typeof v === "string" && /^\/shop(\/[A-Z0-9]{3,12})?$/.test(v)) return v as PrivatePath; // BharoSearch Shop pages (public pages that return after sign-in)
+  if (typeof v === "string" && /^\/p(\/[A-Z0-9]{3,12})?$/.test(v)) return v as PrivatePath; // Fingertip Pages (Match pages, public, return after sign-in)
   return typeof v === "string" && (PRIVATE_PATHS as readonly string[]).includes(v) ? (v as PrivatePath) : undefined;
 }
 

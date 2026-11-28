@@ -7,7 +7,7 @@ type T = { en: string; te: string };
 const p = (en: string, te: string): T => ({ en, te });
 
 export type DoorId = "customer" | "business" | "patient";
-export type VaultLink = { to: "/vault/saved" | "/vault/shops" | "/customer-app" | "/business-app" | "/my-records"; label: T };
+export type VaultLink = { to: "/vault/saved" | "/vault/shops" | "/customer-app" | "/business-app" | "/my-records" | "/p"; label: T };
 export type VaultDoor = { id: DoorId; to: VaultLink["to"]; label: T; note: T; more?: VaultLink[] };
 
 export const VAULT_DOORS: VaultDoor[] = [
@@ -22,6 +22,7 @@ export const VAULT_DOORS: VaultDoor[] = [
     more: [
       { to: "/vault/shops", label: p("From my shops", "నా షాపుల నుండి") },
       { to: "/customer-app", label: p("My shops & orders", "నా షాపులు & ఆర్డర్లు") },
+      { to: "/p", label: p("My jobs & resume", "నా ఉద్యోగాలు & రెజ్యూమ్") },
     ],
   },
   {

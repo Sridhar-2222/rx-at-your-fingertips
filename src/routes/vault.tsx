@@ -36,7 +36,8 @@ export const Route = createFileRoute("/vault")({
 function VaultPage() {
   const { t, lang } = useLang();
   const app = useVertical();
-  const doors = doorsFor(app);
+  // Five apps (plan step 2): Business and Patient vaults are their own tiles on "/", so only the Customer door here.
+  const doors = doorsFor(app).filter((d) => d.id === "customer");
   const origin = typeof window !== "undefined" ? window.location.origin : undefined;
   // While the Vault page is open, "Add to Home screen" installs Fingertip Vault; leaving restores this phone's app.
   useEffect(() => {

@@ -25,6 +25,8 @@ import { Route as DoctorsRouteImport } from './routes/doctors'
 import { Route as FeatureChecksRouteImport } from './routes/feature-checks'
 import { Route as HospitalRouteImport } from './routes/hospital'
 import { Route as LearnRouteImport } from './routes/learn'
+import { Route as OrdersTransportRouteImport } from './routes/orders-transport'
+import { Route as PagesPrivacyRouteImport } from './routes/pages-privacy'
 import { Route as PatientRouteImport } from './routes/patient'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
@@ -36,12 +38,15 @@ import { Route as AuthenticatedAccountsRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedAnnouncementsRouteImport } from './routes/_authenticated/announcements'
 import { Route as AuthenticatedAppointmentsRouteImport } from './routes/_authenticated/appointments'
 import { Route as AuthenticatedAttendanceRouteImport } from './routes/_authenticated/attendance'
+import { Route as AuthenticatedAutoLiveRouteImport } from './routes/_authenticated/auto-live'
 import { Route as AuthenticatedBizRouteImport } from './routes/_authenticated/biz'
+import { Route as AuthenticatedBotActivityRouteImport } from './routes/_authenticated/bot-activity'
 import { Route as AuthenticatedBulkReminderRouteImport } from './routes/_authenticated/bulk-reminder'
 import { Route as AuthenticatedBusinessAnalyticsRouteImport } from './routes/_authenticated/business-analytics'
 import { Route as AuthenticatedBusinessAppRouteImport } from './routes/_authenticated/business-app'
 import { Route as AuthenticatedCaregiverRouteImport } from './routes/_authenticated/caregiver'
 import { Route as AuthenticatedCaregiversRouteImport } from './routes/_authenticated/caregivers'
+import { Route as AuthenticatedChemistPageRouteImport } from './routes/_authenticated/chemist-page'
 import { Route as AuthenticatedCommandsRouteImport } from './routes/_authenticated/commands'
 import { Route as AuthenticatedCompanionRouteImport } from './routes/_authenticated/companion'
 import { Route as AuthenticatedCustomerAppRouteImport } from './routes/_authenticated/customer-app'
@@ -65,7 +70,9 @@ import { Route as AuthenticatedMyRecordsRouteImport } from './routes/_authentica
 import { Route as AuthenticatedMyShopsRouteImport } from './routes/_authenticated/my-shops'
 import { Route as AuthenticatedOrdersRouteImport } from './routes/_authenticated/orders'
 import { Route as AuthenticatedPatientOrdersRouteImport } from './routes/_authenticated/patient-orders'
+import { Route as AuthenticatedPatientPageRouteImport } from './routes/_authenticated/patient-page'
 import { Route as AuthenticatedPatientRegisterRouteImport } from './routes/_authenticated/patient-register'
+import { Route as AuthenticatedPatientRemindersRouteImport } from './routes/_authenticated/patient-reminders'
 import { Route as AuthenticatedPharmacyRouteImport } from './routes/_authenticated/pharmacy'
 import { Route as AuthenticatedPhotoBatchRouteImport } from './routes/_authenticated/photo-batch'
 import { Route as AuthenticatedPhotoCheckRouteImport } from './routes/_authenticated/photo-check'
@@ -105,6 +112,7 @@ import { Route as ApiPushOrderUpdateRouteImport } from './routes/api/push-order-
 import { Route as ApiPushSendRouteImport } from './routes/api/push-send'
 import { Route as ApiPushTestRouteImport } from './routes/api/push-test'
 import { Route as ApiPushTradeOrderRouteImport } from './routes/api/push-trade-order'
+import { Route as ApiReadBillRouteImport } from './routes/api/read-bill'
 import { Route as ApiReaderStatusRouteImport } from './routes/api/reader-status'
 import { Route as ApiShortageReadRouteImport } from './routes/api/shortage-read'
 import { Route as ApiVaultAskRouteImport } from './routes/api/vault-ask'
@@ -118,7 +126,11 @@ import { Route as DemoIndexRouteImport } from './routes/demo.index'
 import { Route as DemoRoleRouteImport } from './routes/demo.$role'
 import { Route as JobsGroupRouteImport } from './routes/jobs.$group'
 import { Route as JoinCodeRouteImport } from './routes/join.$code'
+import { Route as PIndexRouteImport } from './routes/p.index'
+import { Route as PWordRouteImport } from './routes/p.$word'
 import { Route as RolesRoleRouteImport } from './routes/roles.$role'
+import { Route as ShopIndexRouteImport } from './routes/shop.index'
+import { Route as ShopWordRouteImport } from './routes/shop.$word'
 import { Route as StockIndexRouteImport } from './routes/stock.index'
 import { Route as StockChecklistRouteImport } from './routes/stock.checklist'
 import { Route as StockStatusRouteImport } from './routes/stock.status'
@@ -219,6 +231,16 @@ const LearnRoute = LearnRouteImport.update({
   path: '/learn',
   getParentRoute: () => rootRouteImport,
 } as any)
+const OrdersTransportRoute = OrdersTransportRouteImport.update({
+  id: '/orders-transport',
+  path: '/orders-transport',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PagesPrivacyRoute = PagesPrivacyRouteImport.update({
+  id: '/pages-privacy',
+  path: '/pages-privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PatientRoute = PatientRouteImport.update({
   id: '/patient',
   path: '/patient',
@@ -276,11 +298,22 @@ const AuthenticatedAttendanceRoute = AuthenticatedAttendanceRouteImport.update({
   path: '/attendance',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedAutoLiveRoute = AuthenticatedAutoLiveRouteImport.update({
+  id: '/auto-live',
+  path: '/auto-live',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedBizRoute = AuthenticatedBizRouteImport.update({
   id: '/biz',
   path: '/biz',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedBotActivityRoute =
+  AuthenticatedBotActivityRouteImport.update({
+    id: '/bot-activity',
+    path: '/bot-activity',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedBulkReminderRoute =
   AuthenticatedBulkReminderRouteImport.update({
     id: '/bulk-reminder',
@@ -309,6 +342,12 @@ const AuthenticatedCaregiversRoute = AuthenticatedCaregiversRouteImport.update({
   path: '/caregivers',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedChemistPageRoute =
+  AuthenticatedChemistPageRouteImport.update({
+    id: '/chemist-page',
+    path: '/chemist-page',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedCommandsRoute = AuthenticatedCommandsRouteImport.update({
   id: '/commands',
   path: '/commands',
@@ -433,10 +472,22 @@ const AuthenticatedPatientOrdersRoute =
     path: '/patient-orders',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedPatientPageRoute =
+  AuthenticatedPatientPageRouteImport.update({
+    id: '/patient-page',
+    path: '/patient-page',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedPatientRegisterRoute =
   AuthenticatedPatientRegisterRouteImport.update({
     id: '/patient-register',
     path: '/patient-register',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedPatientRemindersRoute =
+  AuthenticatedPatientRemindersRouteImport.update({
+    id: '/patient-reminders',
+    path: '/patient-reminders',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedPharmacyRoute = AuthenticatedPharmacyRouteImport.update({
@@ -644,6 +695,11 @@ const ApiPushTradeOrderRoute = ApiPushTradeOrderRouteImport.update({
   path: '/api/push-trade-order',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiReadBillRoute = ApiReadBillRouteImport.update({
+  id: '/api/read-bill',
+  path: '/api/read-bill',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiReaderStatusRoute = ApiReaderStatusRouteImport.update({
   id: '/api/reader-status',
   path: '/api/reader-status',
@@ -709,9 +765,29 @@ const JoinCodeRoute = JoinCodeRouteImport.update({
   path: '/join/$code',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PIndexRoute = PIndexRouteImport.update({
+  id: '/p/',
+  path: '/p/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PWordRoute = PWordRouteImport.update({
+  id: '/p/$word',
+  path: '/p/$word',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RolesRoleRoute = RolesRoleRouteImport.update({
   id: '/roles/$role',
   path: '/roles/$role',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ShopIndexRoute = ShopIndexRouteImport.update({
+  id: '/shop/',
+  path: '/shop/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ShopWordRoute = ShopWordRouteImport.update({
+  id: '/shop/$word',
+  path: '/shop/$word',
   getParentRoute: () => rootRouteImport,
 } as any)
 const StockIndexRoute = StockIndexRouteImport.update({
@@ -837,6 +913,8 @@ export interface FileRoutesByFullPath {
   '/feature-checks': typeof FeatureChecksRoute
   '/hospital': typeof HospitalRoute
   '/learn': typeof LearnRoute
+  '/orders-transport': typeof OrdersTransportRoute
+  '/pages-privacy': typeof PagesPrivacyRoute
   '/patient': typeof PatientRoute
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -848,12 +926,15 @@ export interface FileRoutesByFullPath {
   '/announcements': typeof AuthenticatedAnnouncementsRoute
   '/appointments': typeof AuthenticatedAppointmentsRoute
   '/attendance': typeof AuthenticatedAttendanceRoute
+  '/auto-live': typeof AuthenticatedAutoLiveRoute
   '/biz': typeof AuthenticatedBizRoute
+  '/bot-activity': typeof AuthenticatedBotActivityRoute
   '/bulk-reminder': typeof AuthenticatedBulkReminderRoute
   '/business-analytics': typeof AuthenticatedBusinessAnalyticsRoute
   '/business-app': typeof AuthenticatedBusinessAppRoute
   '/caregiver': typeof AuthenticatedCaregiverRoute
   '/caregivers': typeof AuthenticatedCaregiversRoute
+  '/chemist-page': typeof AuthenticatedChemistPageRoute
   '/commands': typeof AuthenticatedCommandsRoute
   '/companion': typeof AuthenticatedCompanionRoute
   '/customer-app': typeof AuthenticatedCustomerAppRoute
@@ -877,7 +958,9 @@ export interface FileRoutesByFullPath {
   '/my-shops': typeof AuthenticatedMyShopsRoute
   '/orders': typeof AuthenticatedOrdersRoute
   '/patient-orders': typeof AuthenticatedPatientOrdersRoute
+  '/patient-page': typeof AuthenticatedPatientPageRoute
   '/patient-register': typeof AuthenticatedPatientRegisterRoute
+  '/patient-reminders': typeof AuthenticatedPatientRemindersRoute
   '/pharmacy': typeof AuthenticatedPharmacyRoute
   '/photo-batch': typeof AuthenticatedPhotoBatchRoute
   '/photo-check': typeof AuthenticatedPhotoCheckRoute
@@ -917,6 +1000,7 @@ export interface FileRoutesByFullPath {
   '/api/push-send': typeof ApiPushSendRoute
   '/api/push-test': typeof ApiPushTestRoute
   '/api/push-trade-order': typeof ApiPushTradeOrderRoute
+  '/api/read-bill': typeof ApiReadBillRoute
   '/api/reader-status': typeof ApiReaderStatusRoute
   '/api/shortage-read': typeof ApiShortageReadRoute
   '/api/vault-ask': typeof ApiVaultAskRoute
@@ -928,12 +1012,16 @@ export interface FileRoutesByFullPath {
   '/demo/$role': typeof DemoRoleRoute
   '/jobs/$group': typeof JobsGroupRoute
   '/join/$code': typeof JoinCodeRoute
+  '/p/$word': typeof PWordRoute
   '/roles/$role': typeof RolesRoleRoute
+  '/shop/$word': typeof ShopWordRoute
   '/stock/checklist': typeof StockChecklistRoute
   '/stock/status': typeof StockStatusRoute
   '/talk/$biz': typeof TalkBizRoute
   '/dashboards/': typeof DashboardsIndexRoute
   '/demo/': typeof DemoIndexRoute
+  '/p/': typeof PIndexRoute
+  '/shop/': typeof ShopIndexRoute
   '/stock/': typeof StockIndexRoute
   '/biz/$id': typeof AuthenticatedBizIdRoute
   '/customer-app/save': typeof AuthenticatedCustomerAppSaveRoute
@@ -968,6 +1056,8 @@ export interface FileRoutesByTo {
   '/feature-checks': typeof FeatureChecksRoute
   '/hospital': typeof HospitalRoute
   '/learn': typeof LearnRoute
+  '/orders-transport': typeof OrdersTransportRoute
+  '/pages-privacy': typeof PagesPrivacyRoute
   '/patient': typeof PatientRoute
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -979,12 +1069,15 @@ export interface FileRoutesByTo {
   '/announcements': typeof AuthenticatedAnnouncementsRoute
   '/appointments': typeof AuthenticatedAppointmentsRoute
   '/attendance': typeof AuthenticatedAttendanceRoute
+  '/auto-live': typeof AuthenticatedAutoLiveRoute
   '/biz': typeof AuthenticatedBizRoute
+  '/bot-activity': typeof AuthenticatedBotActivityRoute
   '/bulk-reminder': typeof AuthenticatedBulkReminderRoute
   '/business-analytics': typeof AuthenticatedBusinessAnalyticsRoute
   '/business-app': typeof AuthenticatedBusinessAppRoute
   '/caregiver': typeof AuthenticatedCaregiverRoute
   '/caregivers': typeof AuthenticatedCaregiversRoute
+  '/chemist-page': typeof AuthenticatedChemistPageRoute
   '/commands': typeof AuthenticatedCommandsRoute
   '/companion': typeof AuthenticatedCompanionRoute
   '/customer-app': typeof AuthenticatedCustomerAppRoute
@@ -1008,7 +1101,9 @@ export interface FileRoutesByTo {
   '/my-shops': typeof AuthenticatedMyShopsRoute
   '/orders': typeof AuthenticatedOrdersRoute
   '/patient-orders': typeof AuthenticatedPatientOrdersRoute
+  '/patient-page': typeof AuthenticatedPatientPageRoute
   '/patient-register': typeof AuthenticatedPatientRegisterRoute
+  '/patient-reminders': typeof AuthenticatedPatientRemindersRoute
   '/pharmacy': typeof AuthenticatedPharmacyRoute
   '/photo-batch': typeof AuthenticatedPhotoBatchRoute
   '/photo-check': typeof AuthenticatedPhotoCheckRoute
@@ -1048,6 +1143,7 @@ export interface FileRoutesByTo {
   '/api/push-send': typeof ApiPushSendRoute
   '/api/push-test': typeof ApiPushTestRoute
   '/api/push-trade-order': typeof ApiPushTradeOrderRoute
+  '/api/read-bill': typeof ApiReadBillRoute
   '/api/reader-status': typeof ApiReaderStatusRoute
   '/api/shortage-read': typeof ApiShortageReadRoute
   '/api/vault-ask': typeof ApiVaultAskRoute
@@ -1059,12 +1155,16 @@ export interface FileRoutesByTo {
   '/demo/$role': typeof DemoRoleRoute
   '/jobs/$group': typeof JobsGroupRoute
   '/join/$code': typeof JoinCodeRoute
+  '/p/$word': typeof PWordRoute
   '/roles/$role': typeof RolesRoleRoute
+  '/shop/$word': typeof ShopWordRoute
   '/stock/checklist': typeof StockChecklistRoute
   '/stock/status': typeof StockStatusRoute
   '/talk/$biz': typeof TalkBizRoute
   '/dashboards': typeof DashboardsIndexRoute
   '/demo': typeof DemoIndexRoute
+  '/p': typeof PIndexRoute
+  '/shop': typeof ShopIndexRoute
   '/stock': typeof StockIndexRoute
   '/biz/$id': typeof AuthenticatedBizIdRoute
   '/customer-app/save': typeof AuthenticatedCustomerAppSaveRoute
@@ -1101,6 +1201,8 @@ export interface FileRoutesById {
   '/feature-checks': typeof FeatureChecksRoute
   '/hospital': typeof HospitalRoute
   '/learn': typeof LearnRoute
+  '/orders-transport': typeof OrdersTransportRoute
+  '/pages-privacy': typeof PagesPrivacyRoute
   '/patient': typeof PatientRoute
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -1112,12 +1214,15 @@ export interface FileRoutesById {
   '/_authenticated/announcements': typeof AuthenticatedAnnouncementsRoute
   '/_authenticated/appointments': typeof AuthenticatedAppointmentsRoute
   '/_authenticated/attendance': typeof AuthenticatedAttendanceRoute
+  '/_authenticated/auto-live': typeof AuthenticatedAutoLiveRoute
   '/_authenticated/biz': typeof AuthenticatedBizRoute
+  '/_authenticated/bot-activity': typeof AuthenticatedBotActivityRoute
   '/_authenticated/bulk-reminder': typeof AuthenticatedBulkReminderRoute
   '/_authenticated/business-analytics': typeof AuthenticatedBusinessAnalyticsRoute
   '/_authenticated/business-app': typeof AuthenticatedBusinessAppRoute
   '/_authenticated/caregiver': typeof AuthenticatedCaregiverRoute
   '/_authenticated/caregivers': typeof AuthenticatedCaregiversRoute
+  '/_authenticated/chemist-page': typeof AuthenticatedChemistPageRoute
   '/_authenticated/commands': typeof AuthenticatedCommandsRoute
   '/_authenticated/companion': typeof AuthenticatedCompanionRoute
   '/_authenticated/customer-app': typeof AuthenticatedCustomerAppRoute
@@ -1141,7 +1246,9 @@ export interface FileRoutesById {
   '/_authenticated/my-shops': typeof AuthenticatedMyShopsRoute
   '/_authenticated/orders': typeof AuthenticatedOrdersRoute
   '/_authenticated/patient-orders': typeof AuthenticatedPatientOrdersRoute
+  '/_authenticated/patient-page': typeof AuthenticatedPatientPageRoute
   '/_authenticated/patient-register': typeof AuthenticatedPatientRegisterRoute
+  '/_authenticated/patient-reminders': typeof AuthenticatedPatientRemindersRoute
   '/_authenticated/pharmacy': typeof AuthenticatedPharmacyRoute
   '/_authenticated/photo-batch': typeof AuthenticatedPhotoBatchRoute
   '/_authenticated/photo-check': typeof AuthenticatedPhotoCheckRoute
@@ -1181,6 +1288,7 @@ export interface FileRoutesById {
   '/api/push-send': typeof ApiPushSendRoute
   '/api/push-test': typeof ApiPushTestRoute
   '/api/push-trade-order': typeof ApiPushTradeOrderRoute
+  '/api/read-bill': typeof ApiReadBillRoute
   '/api/reader-status': typeof ApiReaderStatusRoute
   '/api/shortage-read': typeof ApiShortageReadRoute
   '/api/vault-ask': typeof ApiVaultAskRoute
@@ -1192,12 +1300,16 @@ export interface FileRoutesById {
   '/demo/$role': typeof DemoRoleRoute
   '/jobs/$group': typeof JobsGroupRoute
   '/join/$code': typeof JoinCodeRoute
+  '/p/$word': typeof PWordRoute
   '/roles/$role': typeof RolesRoleRoute
+  '/shop/$word': typeof ShopWordRoute
   '/stock/checklist': typeof StockChecklistRoute
   '/stock/status': typeof StockStatusRoute
   '/talk/$biz': typeof TalkBizRoute
   '/dashboards/': typeof DashboardsIndexRoute
   '/demo/': typeof DemoIndexRoute
+  '/p/': typeof PIndexRoute
+  '/shop/': typeof ShopIndexRoute
   '/stock/': typeof StockIndexRoute
   '/_authenticated/biz_/$id': typeof AuthenticatedBizIdRoute
   '/_authenticated/customer-app_/save': typeof AuthenticatedCustomerAppSaveRoute
@@ -1234,6 +1346,8 @@ export interface FileRouteTypes {
     | '/feature-checks'
     | '/hospital'
     | '/learn'
+    | '/orders-transport'
+    | '/pages-privacy'
     | '/patient'
     | '/privacy'
     | '/reset-password'
@@ -1245,12 +1359,15 @@ export interface FileRouteTypes {
     | '/announcements'
     | '/appointments'
     | '/attendance'
+    | '/auto-live'
     | '/biz'
+    | '/bot-activity'
     | '/bulk-reminder'
     | '/business-analytics'
     | '/business-app'
     | '/caregiver'
     | '/caregivers'
+    | '/chemist-page'
     | '/commands'
     | '/companion'
     | '/customer-app'
@@ -1274,7 +1391,9 @@ export interface FileRouteTypes {
     | '/my-shops'
     | '/orders'
     | '/patient-orders'
+    | '/patient-page'
     | '/patient-register'
+    | '/patient-reminders'
     | '/pharmacy'
     | '/photo-batch'
     | '/photo-check'
@@ -1314,6 +1433,7 @@ export interface FileRouteTypes {
     | '/api/push-send'
     | '/api/push-test'
     | '/api/push-trade-order'
+    | '/api/read-bill'
     | '/api/reader-status'
     | '/api/shortage-read'
     | '/api/vault-ask'
@@ -1325,12 +1445,16 @@ export interface FileRouteTypes {
     | '/demo/$role'
     | '/jobs/$group'
     | '/join/$code'
+    | '/p/$word'
     | '/roles/$role'
+    | '/shop/$word'
     | '/stock/checklist'
     | '/stock/status'
     | '/talk/$biz'
     | '/dashboards/'
     | '/demo/'
+    | '/p/'
+    | '/shop/'
     | '/stock/'
     | '/biz/$id'
     | '/customer-app/save'
@@ -1365,6 +1489,8 @@ export interface FileRouteTypes {
     | '/feature-checks'
     | '/hospital'
     | '/learn'
+    | '/orders-transport'
+    | '/pages-privacy'
     | '/patient'
     | '/privacy'
     | '/reset-password'
@@ -1376,12 +1502,15 @@ export interface FileRouteTypes {
     | '/announcements'
     | '/appointments'
     | '/attendance'
+    | '/auto-live'
     | '/biz'
+    | '/bot-activity'
     | '/bulk-reminder'
     | '/business-analytics'
     | '/business-app'
     | '/caregiver'
     | '/caregivers'
+    | '/chemist-page'
     | '/commands'
     | '/companion'
     | '/customer-app'
@@ -1405,7 +1534,9 @@ export interface FileRouteTypes {
     | '/my-shops'
     | '/orders'
     | '/patient-orders'
+    | '/patient-page'
     | '/patient-register'
+    | '/patient-reminders'
     | '/pharmacy'
     | '/photo-batch'
     | '/photo-check'
@@ -1445,6 +1576,7 @@ export interface FileRouteTypes {
     | '/api/push-send'
     | '/api/push-test'
     | '/api/push-trade-order'
+    | '/api/read-bill'
     | '/api/reader-status'
     | '/api/shortage-read'
     | '/api/vault-ask'
@@ -1456,12 +1588,16 @@ export interface FileRouteTypes {
     | '/demo/$role'
     | '/jobs/$group'
     | '/join/$code'
+    | '/p/$word'
     | '/roles/$role'
+    | '/shop/$word'
     | '/stock/checklist'
     | '/stock/status'
     | '/talk/$biz'
     | '/dashboards'
     | '/demo'
+    | '/p'
+    | '/shop'
     | '/stock'
     | '/biz/$id'
     | '/customer-app/save'
@@ -1497,6 +1633,8 @@ export interface FileRouteTypes {
     | '/feature-checks'
     | '/hospital'
     | '/learn'
+    | '/orders-transport'
+    | '/pages-privacy'
     | '/patient'
     | '/privacy'
     | '/reset-password'
@@ -1508,12 +1646,15 @@ export interface FileRouteTypes {
     | '/_authenticated/announcements'
     | '/_authenticated/appointments'
     | '/_authenticated/attendance'
+    | '/_authenticated/auto-live'
     | '/_authenticated/biz'
+    | '/_authenticated/bot-activity'
     | '/_authenticated/bulk-reminder'
     | '/_authenticated/business-analytics'
     | '/_authenticated/business-app'
     | '/_authenticated/caregiver'
     | '/_authenticated/caregivers'
+    | '/_authenticated/chemist-page'
     | '/_authenticated/commands'
     | '/_authenticated/companion'
     | '/_authenticated/customer-app'
@@ -1537,7 +1678,9 @@ export interface FileRouteTypes {
     | '/_authenticated/my-shops'
     | '/_authenticated/orders'
     | '/_authenticated/patient-orders'
+    | '/_authenticated/patient-page'
     | '/_authenticated/patient-register'
+    | '/_authenticated/patient-reminders'
     | '/_authenticated/pharmacy'
     | '/_authenticated/photo-batch'
     | '/_authenticated/photo-check'
@@ -1577,6 +1720,7 @@ export interface FileRouteTypes {
     | '/api/push-send'
     | '/api/push-test'
     | '/api/push-trade-order'
+    | '/api/read-bill'
     | '/api/reader-status'
     | '/api/shortage-read'
     | '/api/vault-ask'
@@ -1588,12 +1732,16 @@ export interface FileRouteTypes {
     | '/demo/$role'
     | '/jobs/$group'
     | '/join/$code'
+    | '/p/$word'
     | '/roles/$role'
+    | '/shop/$word'
     | '/stock/checklist'
     | '/stock/status'
     | '/talk/$biz'
     | '/dashboards/'
     | '/demo/'
+    | '/p/'
+    | '/shop/'
     | '/stock/'
     | '/_authenticated/biz_/$id'
     | '/_authenticated/customer-app_/save'
@@ -1630,6 +1778,8 @@ export interface RootRouteChildren {
   FeatureChecksRoute: typeof FeatureChecksRoute
   HospitalRoute: typeof HospitalRoute
   LearnRoute: typeof LearnRoute
+  OrdersTransportRoute: typeof OrdersTransportRoute
+  PagesPrivacyRoute: typeof PagesPrivacyRoute
   PatientRoute: typeof PatientRoute
   PrivacyRoute: typeof PrivacyRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
@@ -1649,6 +1799,7 @@ export interface RootRouteChildren {
   ApiPushSendRoute: typeof ApiPushSendRoute
   ApiPushTestRoute: typeof ApiPushTestRoute
   ApiPushTradeOrderRoute: typeof ApiPushTradeOrderRoute
+  ApiReadBillRoute: typeof ApiReadBillRoute
   ApiReaderStatusRoute: typeof ApiReaderStatusRoute
   ApiShortageReadRoute: typeof ApiShortageReadRoute
   ApiVaultAskRoute: typeof ApiVaultAskRoute
@@ -1660,12 +1811,16 @@ export interface RootRouteChildren {
   DemoRoleRoute: typeof DemoRoleRoute
   JobsGroupRoute: typeof JobsGroupRoute
   JoinCodeRoute: typeof JoinCodeRoute
+  PWordRoute: typeof PWordRoute
   RolesRoleRoute: typeof RolesRoleRoute
+  ShopWordRoute: typeof ShopWordRoute
   StockChecklistRoute: typeof StockChecklistRoute
   StockStatusRoute: typeof StockStatusRoute
   TalkBizRoute: typeof TalkBizRoute
   DashboardsIndexRoute: typeof DashboardsIndexRoute
   DemoIndexRoute: typeof DemoIndexRoute
+  PIndexRoute: typeof PIndexRoute
+  ShopIndexRoute: typeof ShopIndexRoute
   StockIndexRoute: typeof StockIndexRoute
   VaultClaimCodeRoute: typeof VaultClaimCodeRoute
   VaultJoinCodeRoute: typeof VaultJoinCodeRoute
@@ -1785,6 +1940,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LearnRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/orders-transport': {
+      id: '/orders-transport'
+      path: '/orders-transport'
+      fullPath: '/orders-transport'
+      preLoaderRoute: typeof OrdersTransportRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pages-privacy': {
+      id: '/pages-privacy'
+      path: '/pages-privacy'
+      fullPath: '/pages-privacy'
+      preLoaderRoute: typeof PagesPrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/patient': {
       id: '/patient'
       path: '/patient'
@@ -1862,11 +2031,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAttendanceRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/auto-live': {
+      id: '/_authenticated/auto-live'
+      path: '/auto-live'
+      fullPath: '/auto-live'
+      preLoaderRoute: typeof AuthenticatedAutoLiveRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/biz': {
       id: '/_authenticated/biz'
       path: '/biz'
       fullPath: '/biz'
       preLoaderRoute: typeof AuthenticatedBizRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/bot-activity': {
+      id: '/_authenticated/bot-activity'
+      path: '/bot-activity'
+      fullPath: '/bot-activity'
+      preLoaderRoute: typeof AuthenticatedBotActivityRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/bulk-reminder': {
@@ -1902,6 +2085,13 @@ declare module '@tanstack/react-router' {
       path: '/caregivers'
       fullPath: '/caregivers'
       preLoaderRoute: typeof AuthenticatedCaregiversRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/chemist-page': {
+      id: '/_authenticated/chemist-page'
+      path: '/chemist-page'
+      fullPath: '/chemist-page'
+      preLoaderRoute: typeof AuthenticatedChemistPageRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/commands': {
@@ -2065,11 +2255,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPatientOrdersRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/patient-page': {
+      id: '/_authenticated/patient-page'
+      path: '/patient-page'
+      fullPath: '/patient-page'
+      preLoaderRoute: typeof AuthenticatedPatientPageRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/patient-register': {
       id: '/_authenticated/patient-register'
       path: '/patient-register'
       fullPath: '/patient-register'
       preLoaderRoute: typeof AuthenticatedPatientRegisterRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/patient-reminders': {
+      id: '/_authenticated/patient-reminders'
+      path: '/patient-reminders'
+      fullPath: '/patient-reminders'
+      preLoaderRoute: typeof AuthenticatedPatientRemindersRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/pharmacy': {
@@ -2345,6 +2549,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPushTradeOrderRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/read-bill': {
+      id: '/api/read-bill'
+      path: '/api/read-bill'
+      fullPath: '/api/read-bill'
+      preLoaderRoute: typeof ApiReadBillRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/reader-status': {
       id: '/api/reader-status'
       path: '/api/reader-status'
@@ -2436,11 +2647,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof JoinCodeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/p/': {
+      id: '/p/'
+      path: '/p'
+      fullPath: '/p/'
+      preLoaderRoute: typeof PIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/p/$word': {
+      id: '/p/$word'
+      path: '/p/$word'
+      fullPath: '/p/$word'
+      preLoaderRoute: typeof PWordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/roles/$role': {
       id: '/roles/$role'
       path: '/roles/$role'
       fullPath: '/roles/$role'
       preLoaderRoute: typeof RolesRoleRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/shop/': {
+      id: '/shop/'
+      path: '/shop'
+      fullPath: '/shop/'
+      preLoaderRoute: typeof ShopIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/shop/$word': {
+      id: '/shop/$word'
+      path: '/shop/$word'
+      fullPath: '/shop/$word'
+      preLoaderRoute: typeof ShopWordRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/stock/': {
@@ -2591,12 +2830,15 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAnnouncementsRoute: typeof AuthenticatedAnnouncementsRoute
   AuthenticatedAppointmentsRoute: typeof AuthenticatedAppointmentsRoute
   AuthenticatedAttendanceRoute: typeof AuthenticatedAttendanceRoute
+  AuthenticatedAutoLiveRoute: typeof AuthenticatedAutoLiveRoute
   AuthenticatedBizRoute: typeof AuthenticatedBizRoute
+  AuthenticatedBotActivityRoute: typeof AuthenticatedBotActivityRoute
   AuthenticatedBulkReminderRoute: typeof AuthenticatedBulkReminderRoute
   AuthenticatedBusinessAnalyticsRoute: typeof AuthenticatedBusinessAnalyticsRoute
   AuthenticatedBusinessAppRoute: typeof AuthenticatedBusinessAppRoute
   AuthenticatedCaregiverRoute: typeof AuthenticatedCaregiverRoute
   AuthenticatedCaregiversRoute: typeof AuthenticatedCaregiversRoute
+  AuthenticatedChemistPageRoute: typeof AuthenticatedChemistPageRoute
   AuthenticatedCommandsRoute: typeof AuthenticatedCommandsRoute
   AuthenticatedCompanionRoute: typeof AuthenticatedCompanionRoute
   AuthenticatedCustomerAppRoute: typeof AuthenticatedCustomerAppRoute
@@ -2620,7 +2862,9 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedMyShopsRoute: typeof AuthenticatedMyShopsRoute
   AuthenticatedOrdersRoute: typeof AuthenticatedOrdersRoute
   AuthenticatedPatientOrdersRoute: typeof AuthenticatedPatientOrdersRoute
+  AuthenticatedPatientPageRoute: typeof AuthenticatedPatientPageRoute
   AuthenticatedPatientRegisterRoute: typeof AuthenticatedPatientRegisterRoute
+  AuthenticatedPatientRemindersRoute: typeof AuthenticatedPatientRemindersRoute
   AuthenticatedPharmacyRoute: typeof AuthenticatedPharmacyRoute
   AuthenticatedPhotoBatchRoute: typeof AuthenticatedPhotoBatchRoute
   AuthenticatedPhotoCheckRoute: typeof AuthenticatedPhotoCheckRoute
@@ -2669,12 +2913,15 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAnnouncementsRoute: AuthenticatedAnnouncementsRoute,
   AuthenticatedAppointmentsRoute: AuthenticatedAppointmentsRoute,
   AuthenticatedAttendanceRoute: AuthenticatedAttendanceRoute,
+  AuthenticatedAutoLiveRoute: AuthenticatedAutoLiveRoute,
   AuthenticatedBizRoute: AuthenticatedBizRoute,
+  AuthenticatedBotActivityRoute: AuthenticatedBotActivityRoute,
   AuthenticatedBulkReminderRoute: AuthenticatedBulkReminderRoute,
   AuthenticatedBusinessAnalyticsRoute: AuthenticatedBusinessAnalyticsRoute,
   AuthenticatedBusinessAppRoute: AuthenticatedBusinessAppRoute,
   AuthenticatedCaregiverRoute: AuthenticatedCaregiverRoute,
   AuthenticatedCaregiversRoute: AuthenticatedCaregiversRoute,
+  AuthenticatedChemistPageRoute: AuthenticatedChemistPageRoute,
   AuthenticatedCommandsRoute: AuthenticatedCommandsRoute,
   AuthenticatedCompanionRoute: AuthenticatedCompanionRoute,
   AuthenticatedCustomerAppRoute: AuthenticatedCustomerAppRoute,
@@ -2698,7 +2945,9 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedMyShopsRoute: AuthenticatedMyShopsRoute,
   AuthenticatedOrdersRoute: AuthenticatedOrdersRoute,
   AuthenticatedPatientOrdersRoute: AuthenticatedPatientOrdersRoute,
+  AuthenticatedPatientPageRoute: AuthenticatedPatientPageRoute,
   AuthenticatedPatientRegisterRoute: AuthenticatedPatientRegisterRoute,
+  AuthenticatedPatientRemindersRoute: AuthenticatedPatientRemindersRoute,
   AuthenticatedPharmacyRoute: AuthenticatedPharmacyRoute,
   AuthenticatedPhotoBatchRoute: AuthenticatedPhotoBatchRoute,
   AuthenticatedPhotoCheckRoute: AuthenticatedPhotoCheckRoute,
@@ -2762,6 +3011,8 @@ const rootRouteChildren: RootRouteChildren = {
   FeatureChecksRoute: FeatureChecksRoute,
   HospitalRoute: HospitalRoute,
   LearnRoute: LearnRoute,
+  OrdersTransportRoute: OrdersTransportRoute,
+  PagesPrivacyRoute: PagesPrivacyRoute,
   PatientRoute: PatientRoute,
   PrivacyRoute: PrivacyRoute,
   ResetPasswordRoute: ResetPasswordRoute,
@@ -2781,6 +3032,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPushSendRoute: ApiPushSendRoute,
   ApiPushTestRoute: ApiPushTestRoute,
   ApiPushTradeOrderRoute: ApiPushTradeOrderRoute,
+  ApiReadBillRoute: ApiReadBillRoute,
   ApiReaderStatusRoute: ApiReaderStatusRoute,
   ApiShortageReadRoute: ApiShortageReadRoute,
   ApiVaultAskRoute: ApiVaultAskRoute,
@@ -2792,12 +3044,16 @@ const rootRouteChildren: RootRouteChildren = {
   DemoRoleRoute: DemoRoleRoute,
   JobsGroupRoute: JobsGroupRoute,
   JoinCodeRoute: JoinCodeRoute,
+  PWordRoute: PWordRoute,
   RolesRoleRoute: RolesRoleRoute,
+  ShopWordRoute: ShopWordRoute,
   StockChecklistRoute: StockChecklistRoute,
   StockStatusRoute: StockStatusRoute,
   TalkBizRoute: TalkBizRoute,
   DashboardsIndexRoute: DashboardsIndexRoute,
   DemoIndexRoute: DemoIndexRoute,
+  PIndexRoute: PIndexRoute,
+  ShopIndexRoute: ShopIndexRoute,
   StockIndexRoute: StockIndexRoute,
   VaultClaimCodeRoute: VaultClaimCodeRoute,
   VaultJoinCodeRoute: VaultJoinCodeRoute,

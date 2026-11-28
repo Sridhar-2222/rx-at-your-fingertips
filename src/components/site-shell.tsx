@@ -33,7 +33,7 @@ import { useVertical } from "@/lib/use-vertical";
 import { saveVertical, verticalName, verticalPath, verticalUi } from "@/lib/verticals";
 
 /** brand: shown instead of "Rx Fingertip" (e.g. Fingertip Vault on the vault pages). */
-export type ShellBrand = { name: { en: string; te: string }; to: "/vault" | "/transport" | "/seva" };
+export type ShellBrand = { name: { en: string; te: string }; to: "/vault" | "/transport" | "/seva" | "/shop" | "/p" };
 export function SiteShell({ children, brand }: { children: ReactNode; brand?: ShellBrand }) {
   const { t, toggle, lang } = useLang();
   const app = useVertical();
@@ -43,8 +43,8 @@ export function SiteShell({ children, brand }: { children: ReactNode; brand?: Sh
     <div lang={lang} className="flex min-h-screen flex-col bg-background text-foreground">
       <header className="sticky top-0 z-20 border-b border-border bg-background/90 text-foreground backdrop-blur">
         <div className="mx-auto flex max-w-3xl items-center justify-between gap-2 px-4 py-3 sm:gap-3">
-          <Link to={brand?.to ?? (app ? verticalPath(app) : "/apps")} className="flex min-h-11 min-w-0 items-center gap-2 font-display text-base font-bold leading-tight sm:text-xl">
-            <span aria-hidden className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-accent text-accent-foreground">{brand ? (brand.to === "/transport" ? <Car className="h-5 w-5" /> : brand.to === "/seva" ? <span className="text-lg">🤝</span> : <Lock className="h-5 w-5" />) : "Rx"}</span>
+          <Link to={brand?.to ?? (app ? verticalPath(app) : "/")} className="flex min-h-11 min-w-0 items-center gap-2 font-display text-base font-bold leading-tight sm:text-xl">
+            <span aria-hidden className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-accent text-accent-foreground">{brand ? (brand.to === "/transport" ? <Car className="h-5 w-5" /> : brand.to === "/seva" ? <span className="text-lg">🤝</span> : brand.to === "/shop" ? <span className="text-lg">🛍️</span> : brand.to === "/p" ? <span className="text-lg">💼</span> : <Lock className="h-5 w-5" />) : "Rx"}</span>
             {/* Wraps inside its own space on small phones instead of running under the bell (owner screenshot 22 Nov). */}
             <span className="min-w-0 [overflow-wrap:anywhere]">{brand ? t(brand.name) : app ? t(verticalName[app]) : "Rx Fingertip"}</span>
           </Link>
@@ -104,7 +104,6 @@ export function SiteShell({ children, brand }: { children: ReactNode; brand?: Sh
               ["/directory", mUi.dirTitle],
               ["/dashboards", dashUi.navDash],
               ["/stock", stockUi.navStock],
-              ["/apps", verticalUi.appsTitle],
               ["/about", ui.navAbout],
               ["/contact", ui.navContact],
               ["/privacy", ui.navPrivacy],
@@ -186,7 +185,7 @@ function AccountButton() {
     <>
       <OwnerModuleSwitch header />
       <ShopInboxBell />
-      <Link to={app ? verticalPath(app) : "/apps"} className="hidden min-h-11 items-center px-2 text-sm font-semibold underline sm:inline-flex">{t(benefitUi.home)}</Link>
+      <Link to={app ? verticalPath(app) : "/"} className="hidden min-h-11 items-center px-2 text-sm font-semibold underline sm:inline-flex">{t(benefitUi.home)}</Link>
       <AccountMenu session={session} />
     </>
   );
@@ -247,13 +246,16 @@ function AccountMenu({ session }: { session: NonNullable<ReturnType<typeof useSe
         className="flex min-h-11 min-w-11 cursor-pointer list-none items-center justify-center rounded-full border-2 border-accent px-2 text-accent [&::-webkit-details-marker]:hidden">
         <UserRound aria-hidden className="h-5 w-5" />
       </summary>
-      <div className="absolute right-0 z-30 mt-2 w-72 max-w-[calc(100vw-2rem)] space-y-2 rounded-xl border bg-background p-3 text-foreground shadow-lg">
+      <div className="fixed inset-x-4 top-20 z-30 space-y-2 sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-72 rounded-xl border bg-background p-3 text-foreground shadow-lg">
         <p className="text-xs text-muted-foreground">{t(accountsUi.signedInAs)}</p>
         <p className="break-all font-bold">{me}</p>
+        {/* Email under the name: two accounts can share a name (owner, 28 Nov 2026: two "SRIDHAR Renukunta"). */}
+        {session.user.email && session.user.email !== me && <p className="break-all text-xs text-muted-foreground">{session.user.email}</p>}
         {others.map((a) => (
           <button key={a.id} type="button" disabled={busy} onClick={() => void switchTo(a.id, a.email)}
-            className="flex min-h-12 w-full items-center gap-2 rounded-lg border-2 border-primary px-3 text-left font-semibold text-primary disabled:opacity-60">
-            <UserRound aria-hidden className="h-4 w-4 shrink-0" /><span className="min-w-0 break-all">{t(accountsUi.switchTo)}: {accountLabel(a)}</span>
+            className="flex min-h-12 w-full items-center gap-2 rounded-lg border-2 border-primary px-3 py-1 text-left font-semibold text-primary disabled:opacity-60">
+            <UserRound aria-hidden className="h-4 w-4 shrink-0" /><span className="min-w-0 break-all">{t(accountsUi.switchTo)}: {accountLabel(a)}
+              {a.email && a.email !== accountLabel(a) && <span className="block text-xs font-normal">{a.email}</span>}</span>
           </button>
         ))}
         {note && <p role="alert" className="text-sm font-semibold text-destructive">{note}</p>}

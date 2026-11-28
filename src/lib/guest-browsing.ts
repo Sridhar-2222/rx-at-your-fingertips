@@ -28,7 +28,7 @@ export const guestUi = {
   date: p("Date", "తేదీ"),
   quantity: p("Quantity", "పరిమాణం"),
   amount: p("Amount ₹", "మొత్తం ₹"),
-  pharmacy: p("Choose an app", "యాప్ ఎంచుకోండి"),
+  pharmacy: p("Rx Fingertip Care", "Rx ఫింగర్‌టిప్ కేర్"),
 };
 
 export type GuestAccess = "signed-in" | "guest" | "offline";

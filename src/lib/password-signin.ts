@@ -4,7 +4,7 @@ type T = { en: string; te: string };
 const p = (en: string, te: string): T => ({ en, te });
 
 export const MIN_PASSWORD = 8;
-export type PwProblem = "short" | "mismatch" | "wrong" | "reauth" | "failed" | "same";
+export type PwProblem = "short" | "mismatch" | "wrong" | "unconfirmed" | "reauth" | "failed" | "same";
 
 /** Checks before sending a new password. */
 export function newPasswordProblem(a: string, b: string): PwProblem | null {
@@ -16,6 +16,7 @@ export function newPasswordProblem(a: string, b: string): PwProblem | null {
 export function pwProblem(e: { code?: string; message?: string } | null | undefined): PwProblem {
   const m = `${e?.code ?? ""} ${e?.message ?? ""}`.toLowerCase();
   if (m.includes("invalid_credentials") || m.includes("invalid login")) return "wrong";
+  if (m.includes("email_not_confirmed") || m.includes("not confirmed")) return "unconfirmed";
   if (m.includes("reauth") || m.includes("nonce")) return "reauth";
   if (m.includes("same_password") || m.includes("different from the old")) return "same";
   if (m.includes("weak") || m.includes("at least")) return "short";
@@ -34,6 +35,9 @@ export function afterEmailSignIn(
 export const pwUi = {
   tabCode: p("Email code", "ఈమెయిల్ కోడ్"),
   tabPassword: p("Password", "పాస్‌వర్డ్"),
+  tabNew: p("🆕 Create account", "🆕 ఖాతా తెరవండి"),
+  /** Shown under a failed password when the account may not exist or is not confirmed yet. */
+  tryNew: p("🆕 New here? Create account with a code", "🆕 కొత్తవారా? కోడ్‌తో ఖాతా తెరవండి"),
   password: p("Password", "పాస్‌వర్డ్"),
   signIn: p("Sign in", "సైన్ ఇన్"),
   passwordIntro: p(
@@ -71,6 +75,10 @@ export const pwUi = {
   problems: {
     short: p("Use at least 8 letters or numbers.", "కనీసం 8 అక్షరాలు లేదా అంకెలు వాడండి."),
     mismatch: p("The two passwords are different.", "రెండు పాస్‌వర్డ్‌లు వేరుగా ఉన్నాయి."),
+    unconfirmed: p(
+      "This email is not confirmed yet. Create the account with a code first.",
+      "ఈ ఈమెయిల్ ఇంకా నిర్ధారించలేదు. ముందు కోడ్‌తో ఖాతా తెరవండి.",
+    ),
     wrong: p(
       "Wrong email or password. No password yet? Use Email code once, then set one.",
       "ఈమెయిల్ లేదా పాస్‌వర్డ్ తప్పు. ఇంకా పాస్‌వర్డ్ లేదా? ఒకసారి ఈమెయిల్ కోడ్ వాడి, తర్వాత పెట్టండి.",

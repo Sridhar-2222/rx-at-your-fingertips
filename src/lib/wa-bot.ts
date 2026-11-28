@@ -1,3 +1,10 @@
+// v17: Inbound.name (WhatsApp profile name, for REGISTER) and Inbound.later (what a voice note said about a later
+//      booking: when / to / from / for); a voice note asking for later becomes LATER for later.ts.
+// v16 (owner, 26 Nov 2026: "every service by voice", Gemini): a voice note is heard first (VoiceHook) and then handled
+//      exactly like the words it became; the person sees "🎤 I heard: …" so they can correct it.
+// v15: autos in chat (autos.ts): AUTO, voice notes and location pins book an auto; the menu says so.
+// v13: BharoSearch shops in chat (shops.ts): photo captions reach the hook, and a hook may answer with several
+//      messages (Out[]: product photos, and an alert to the shop owner's number).
 // v11: front desk adds 8 – Fingertip Seva (seva.ts); the group is remembered only when no other part answered.
 // WhatsApp Cloud API bot logic — pure, runtime-agnostic (WebCrypto), unit tested.
 // Unlinked numbers get only menus and app links. Account actions for LINKED numbers live in ops.ts (v6).
@@ -40,9 +47,11 @@ export async function verifySignature(rawBody: string | Uint8Array<ArrayBuffer>,
   return timingSafeEqualStr(got.toLowerCase(), expected);
 }
 
-export type Media = { id: string; mime: string; filename: string | null };
+export type Media = { id: string; mime: string; filename: string | null; caption?: string };
 /** v7: forwarded = WhatsApp marked the message as forwarded (context.forwarded / frequently_forwarded). */
-export type Inbound = { id: string; from: string; text: string; kind: string; phoneNumberId: string | null; media?: Media; forwarded?: boolean };
+/** v15: loc = a shared location pin (autos); audio voice notes carry their media id in media. */
+export type Inbound = { id: string; from: string; text: string; kind: string; phoneNumberId: string | null; media?: Media; forwarded?: boolean;
+  loc?: { lat: number; lng: number }; name?: string; later?: { when?: string; to?: string; from?: string; for?: string } };
 export type StatusEv = { id: string; status: string; at: string | null; error: string | null };
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -55,6 +64,7 @@ export function parsePayload(p: unknown): { messages: Inbound[]; statuses: Statu
     for (const ch of (Array.isArray(e?.changes) ? e.changes : []) as Raw[]) {
       const v: Raw = ch?.value ?? {};
       const pid: string | null = typeof v.metadata?.phone_number_id === "string" ? v.metadata.phone_number_id : null;
+      const contacts: Raw[] = Array.isArray(v.contacts) ? v.contacts : [];
       for (const m of (Array.isArray(v.messages) ? v.messages : []) as Raw[]) {
         if (typeof m?.id !== "string" || typeof m.from !== "string" || !/^\d{6,15}$/.test(m.from)) continue;
         const kind = String(m.type ?? "unknown");
@@ -62,13 +72,20 @@ export function parsePayload(p: unknown): { messages: Inbound[]; statuses: Statu
           : kind === "interactive" ? String(m.interactive?.button_reply?.id ?? m.interactive?.list_reply?.id ?? "")
           : kind === "button" ? String(m.button?.payload ?? "") : "";
         // v6: photos and documents carry their media id so a LINKED person can choose to save them to their vault.
-        const md: Raw = kind === "image" ? m.image : kind === "document" ? m.document : null;
+        const md: Raw = kind === "image" ? m.image : kind === "document" ? m.document : kind === "audio" ? m.audio : null;
         const media: Media | undefined = md && typeof md.id === "string" && /^[0-9A-Za-z_-]{1,100}$/.test(md.id)
-          ? { id: md.id, mime: String(md.mime_type ?? "").toLowerCase().split(";")[0]!.trim(), filename: typeof md.filename === "string" ? md.filename.slice(0, 120) : null }
+          ? { id: md.id, mime: String(md.mime_type ?? "").toLowerCase().split(";")[0]!.trim(), filename: typeof md.filename === "string" ? md.filename.slice(0, 120) : null,
+            ...(typeof md.caption === "string" && md.caption.trim() ? { caption: md.caption.slice(0, 1000) } : {}) }
           : undefined;
         // v7: up to 4000 characters so forwarded links and notes arrive whole (WhatsApp allows 4096).
         const forwarded = m.context?.forwarded === true || m.context?.frequently_forwarded === true;
-        messages.push({ id: m.id, from: m.from, text: text.slice(0, 4000), kind, phoneNumberId: pid, ...(media ? { media } : {}), ...(forwarded ? { forwarded: true } : {}) });
+        // v15: a location pin (for autos), only when both numbers are real coordinates.
+        const la = Number(m.location?.latitude), lo = Number(m.location?.longitude);
+        const loc = kind === "location" && Number.isFinite(la) && Number.isFinite(lo) && Math.abs(la) <= 90 && Math.abs(lo) <= 180 ? { lat: la, lng: lo } : undefined;
+        // v17: the WhatsApp profile name (only used as the default name for REGISTER).
+        const pn = contacts.find((c) => c?.wa_id === m.from)?.profile?.name;
+        const name = typeof pn === "string" && pn.trim() ? pn.trim().slice(0, 40) : undefined;
+        messages.push({ id: m.id, from: m.from, text: text.slice(0, 4000), kind, phoneNumberId: pid, ...(media ? { media } : {}), ...(forwarded ? { forwarded: true } : {}), ...(loc ? { loc } : {}), ...(name ? { name } : {}) });
       }
       for (const s of (Array.isArray(v.statuses) ? v.statuses : []) as Raw[]) {
         if (typeof s?.id !== "string") continue;
@@ -160,8 +177,8 @@ export function replyFor(intent: Intent, lang: Lang, appUrl: string): string | n
     case "unknown":
       // v10 front desk: one question, one number reply.
       return te
-        ? `Rx Fingertip కు స్వాగతం 🙏\nమీరు ఎవరు? ఒక సంఖ్య పంపండి:\n1 – ${NAMES.patient[0]}\n2 – ${NAMES.chemist[0]}\n3 – ${NAMES.distributor[0]}\n4 – ${NAMES.doctor[0]}\n5 – ${NAMES.hospital[0]}\n6 – ${NAMES.business[0]}\n7 – ${NAMES.search[0]}\n8 – 🤝 ఫింగర్‌టిప్ సేవ (పని, సేవలు, అద్దె, రవాణా)\nEnglish కోసం ENGLISH. ఆపడానికి STOP.`
-        : `Welcome to Rx Fingertip 🙏\nWho are you? Reply one number:\n1 – ${NAMES.patient[1]}\n2 – ${NAMES.chemist[1]}\n3 – ${NAMES.distributor[1]}\n4 – ${NAMES.doctor[1]}\n5 – ${NAMES.hospital[1]}\n6 – ${NAMES.business[1]}\n7 – ${NAMES.search[1]}\n8 – 🤝 Fingertip Seva (work, services, rent, transport)\nSend TELUGU for Telugu. Send STOP to opt out.`;
+        ? `Rx Fingertip కు స్వాగతం 🙏\nమీరు ఎవరు? ఒక సంఖ్య పంపండి:\n1 – ${NAMES.patient[0]}\n2 – ${NAMES.chemist[0]}\n3 – ${NAMES.distributor[0]}\n4 – ${NAMES.doctor[0]}\n5 – ${NAMES.hospital[0]}\n6 – ${NAMES.business[0]}\n7 – ${NAMES.search[0]}\n8 – 🤝 ఫింగర్‌టిప్ సేవ (పని, సేవలు, అద్దె, రవాణా)\n🛺 ఆటో కావాలంటే AUTO అని పంపండి లేదా ఎక్కడికి వెళ్ళాలో వాయిస్ మెసేజ్ పంపండి. ముందుగా (రేపు) బుక్ చేయడానికి LATER.\nEnglish కోసం ENGLISH. ఆపడానికి STOP.`
+        : `Welcome to Rx Fingertip 🙏\nWho are you? Reply one number:\n1 – ${NAMES.patient[1]}\n2 – ${NAMES.chemist[1]}\n3 – ${NAMES.distributor[1]}\n4 – ${NAMES.doctor[1]}\n5 – ${NAMES.hospital[1]}\n6 – ${NAMES.business[1]}\n7 – ${NAMES.search[1]}\n8 – 🤝 Fingertip Seva (work, services, rent, transport)\n🛺 Need an auto? Send AUTO, or a voice note saying where to go. To book for later (e.g. tomorrow), send LATER.\nSend TELUGU for Telugu. Send STOP to opt out.`;
     case "demo": case "demo_1": case "demo_2": case "demo_3": case "demo_4": return DEMO[lang][intent];
     case "hdemo": case "hdemo_1": case "hdemo_2": case "hdemo_3": case "hdemo_4": case "hdemo_5": return HDEMO[lang][intent];
     case "hotel": return (te ? "Fingertip Easy Hotel యాప్ తెరవండి: " : "Open Fingertip Easy Hotel: ") + HOTEL_APP_URL;
@@ -170,8 +187,8 @@ export function replyFor(intent: Intent, lang: Lang, appUrl: string): string | n
     case "search": case "patient": case "chemist": case "distributor": case "doctor": case "hospital": case "business": {
       const name = NAMES[intent][te ? 0 : 1];
       return te
-        ? `✅ ${name}\nమీ యాప్ ఇక్కడ తెరవండి (ఉచితం):\n${u(LINKS[intent])}\nమెనూ కోసం 0 పంపండి.`
-        : `✅ ${name}\nOpen your app here (free):\n${u(LINKS[intent])}\nSend 0 for the menu.`;
+        ? `✅ ${name}\nమీ యాప్ ఇక్కడ తెరవండి (ఉచితం):\n${u(LINKS[intent])}${intent === "business" ? "\n🛍️ వాట్సాప్‌లో ఉచిత షాప్ కోసం SHOP పంపండి." : ""}\nమెనూ కోసం 0 పంపండి.`
+        : `✅ ${name}\nOpen your app here (free):\n${u(LINKS[intent])}${intent === "business" ? "\n🛍️ For a free shop on WhatsApp, send SHOP." : ""}\nSend 0 for the menu.`;
     }
   }
 }
@@ -207,14 +224,62 @@ export type BotStore = {
 };
 export type Sender = (body: unknown, phoneNumberId: string | null) => Promise<{ id: string | null; status: string; error: string | null }>;
 
-/** v6: account actions for linked numbers (ops.ts). Returns the reply, or undefined to fall back to the menu. */
-export type OpsHook = (m: Inbound, lang: Lang) => Promise<string | null | undefined>;
+/** v13: one outgoing message. `to` defaults to the sender; an image goes by Meta media id or a public https link. */
+/** v15: askLocation = the text goes with WhatsApp's "Send location" button. */
+export type Out = { to?: string; text?: string; image?: { id?: string; link?: string; caption?: string }; askLocation?: boolean };
+/** v6: account actions for linked numbers (ops.ts). Returns the reply, or undefined to fall back to the menu.
+ *  v13: or several messages (Out[]), sent in order. */
+export type OpsHook = (m: Inbound, lang: Lang) => Promise<string | Out[] | null | undefined>;
+/** v16: a voice note → what was heard and what to treat it as ("say"). null = voice is not set up (old behaviour).
+ *  say "" = nothing understood. */
+export type VoiceHook = (m: Inbound) => Promise<{ heard: string; say: string; later?: Inbound["later"] } | null>;
 
-export async function processPayload(payload: unknown, store: BotStore, send: Sender, appUrl: string, ops?: OpsHook) {
+/** v16: "🎤 I heard: …" (the person can correct it), or the "could not hear" reply. */
+export function heardText(lang: Lang, heard: string): string {
+  const h = heard.replace(/\s+/g, " ").trim().slice(0, 300);
+  return h
+    ? (lang === "te" ? `🎤 మీరు చెప్పింది: "${h}"` : `🎤 I heard: "${h}"`)
+    : (lang === "te" ? "🎤 క్షమించండి, వినిపించలేదు. మళ్ళీ చెప్పండి లేదా టైప్ చేయండి. మెనూ కోసం 0." : "🎤 Sorry, I could not hear that. Please say it again or type it. Send 0 for the menu.");
+}
+
+/** v13: Meta message body for one Out (null when it has nothing valid to send). */
+export function outBody(o: Out, from: string): Record<string, unknown> | null {
+  const to = o.to ?? from;
+  if (!/^\d{6,15}$/.test(to)) return null;
+  const target = { messaging_product: "whatsapp", to };
+  if (o.image) {
+    const img = o.image.id && /^[0-9A-Za-z_-]{1,100}$/.test(o.image.id) ? { id: o.image.id }
+      : o.image.link && /^https:\/\/[^\s]+$/.test(o.image.link) ? { link: o.image.link } : null;
+    if (!img) return null;
+    return { ...target, type: "image", image: { ...img, ...(o.image.caption ? { caption: o.image.caption.slice(0, 1000) } : {}) } };
+  }
+  if (!o.text) return null;
+  if (o.askLocation) {
+    return { ...target, type: "interactive", interactive: { type: "location_request_message", body: { text: o.text.slice(0, 1024) }, action: { name: "send_location" } } };
+  }
+  return { ...target, type: "text", text: { body: o.text.slice(0, 4096), preview_url: false } };
+}
+
+export async function processPayload(payload: unknown, store: BotStore, send: Sender, appUrl: string, ops?: OpsHook, voice?: VoiceHook) {
   const { messages, statuses } = parsePayload(payload);
   for (const s of statuses) await store.applyStatus(s);
-  for (const m of messages) {
-    if (!(await store.claimEvent(m.id, m.from, m.kind))) continue;
+  for (const m0 of messages) {
+    if (!(await store.claimEvent(m0.id, m0.from, m0.kind))) continue;
+    let m = m0;
+    // v16: hear a voice note first (only for contacts who have not opted out), then treat it as the words it became.
+    if (voice && m.kind === "audio" && m.media) {
+      const c0 = await store.getContact(m.from);
+      const v = !c0 || c0.opted_in ? await voice(m).catch(() => null) : null;
+      if (v) {
+        const lang0: Lang = c0?.lang ?? "te";
+        const echo = await send({ messaging_product: "whatsapp", to: m.from, type: "text", text: { body: heardText(lang0, v.say ? v.heard || v.say : ""), preview_url: false } }, m.phoneNumberId);
+        await store.recordOutbound({ to: m.from, kind: "reply", reply_to: `${m.id}#heard`, wa_message_id: echo.id, status: echo.status, error: echo.error });
+        if (!v.say) { await store.upsertContact(m.from, c0 ? {} : { opted_in: true, lang: lang0 }); await store.finishEvent(m.id, "voice_unheard", null); continue; }
+        const { media: _heard, ...rest } = m;
+        // v17: a later booking goes to later.ts as LATER with what was said (when / to / from / for).
+        m = v.say === "LATER" ? { ...rest, kind: "text", text: "LATER", later: v.later ?? {} } : { ...rest, kind: "text", text: v.say.slice(0, 4000) };
+      }
+    }
     const intent = intentOf(m.text);
     try {
       const c = await store.getContact(m.from);
@@ -231,6 +296,20 @@ export async function processPayload(payload: unknown, store: BotStore, send: Se
       // v11: only when the front desk answered (a "1" inside a Seva step is not "patient").
       const seg = SEGMENT_OF[intent];
       if (seg && handled === undefined) await store.upsertContact(m.from, { segment: seg, segment_at: new Date().toISOString() });
+      if (Array.isArray(handled)) {
+        // v13: several messages (photos, then a text; maybe an alert to another number). Each keeps its own outbound row.
+        let i = 0;
+        for (const o of handled) {
+          const body = outBody(o, m.from);
+          if (!body) continue;
+          const r = await send(body, m.phoneNumberId);
+          const to = String(body["to"]);
+          await store.recordOutbound({ to, kind: to === m.from ? "reply" : "alert", reply_to: i === 0 ? m.id : `${m.id}#${i}`, wa_message_id: r.id, status: r.status, error: r.error });
+          i++;
+        }
+        await store.finishEvent(m.id, intent, null);
+        continue;
+      }
       const text = handled !== undefined ? handled : replyFor(intent, lang, appUrl);
       if (text) {
         const target = { messaging_product: "whatsapp", to: m.from };

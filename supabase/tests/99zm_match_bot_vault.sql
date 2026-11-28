@@ -1,0 +1,30 @@
+-- Jobs pages through the bot + Vault handoff (20261127150000_match_bot_vault). Synthetic people only.
+reset role;
+grant usage on schema t to service_role;
+grant execute on all functions in schema t to service_role;
+insert into auth.users(id, email) values ('00000000-0000-0000-0000-00000000af01', 'o@t.local'), ('00000000-0000-0000-0000-00000000af02', 'c@t.local'),
+  ('00000000-0000-0000-0000-00000000af03', 'n@t.local') on conflict do nothing;
+insert into public.platform_owners(user_id) values ('00000000-0000-0000-0000-00000000af01') on conflict do nothing;
+select t.ok('JOBS and VAULT are bot words', public.bs_reserved_word('jobs') and public.bs_reserved_word('VAULT') and public.bs_reserved_word('TEST'));
+select t.as_user('00000000-0000-0000-0000-00000000af01');
+select t.ok('a page cannot be called JOBS', t.fails($$select public.mx_create_page('JOBS', 'Jobs', 'jobs', '', '', '{}', null)$$, 'word_taken'));
+select public.mx_create_page('BVJOBS', 'Bot jobs', 'jobs', '', '', '{}', 'Karimnagar');
+select public.mx_page_settings((public.mx_page('BVJOBS')->>'id')::uuid, '{"approve_a": false}');
+reset role;
+select t.ok('a shop cannot take a page word', t.fails($$insert into public.bs_shops(word, name, kind) values ('BVJOBS', 'Copy', 'other')$$, 'word_taken'));
+set role service_role;
+select t.ok('the bot lists active pages', (select count(*) from public.mx_wa_pages() where word = 'BVJOBS') = 1);
+select t.ok('the bot reads the page card', public.mx_page('BVJOBS')->>'name' = 'Bot jobs');
+reset role;
+select t.as_user(null);
+select t.ok('visitors cannot list pages through the bot function', t.fails($$select * from public.mx_wa_pages()$$));
+select t.as_user('00000000-0000-0000-0000-00000000af02');
+select t.ok('signed-in users cannot either', t.fails($$select * from public.mx_wa_pages()$$));
+select public.mx_join('BVJOBS', 'b', 'Lakshmi', null, 'Nurse', 'Karimnagar', '9000000012');
+select t.ok('my cards lists the page I joined with my code', (select count(*) from public.mx_my_cards() where word = 'BVJOBS' and code ~ '^BVJ-[0-9]{4}$') = 1);
+select t.ok('a non-owner cannot see owner stats', t.fails($$select public.mx_owner_stats()$$, 'not_allowed'));
+select t.as_user('00000000-0000-0000-0000-00000000af03');
+select t.ok('someone else sees no cards', (select count(*) from public.mx_my_cards()) = 0);
+select t.as_user('00000000-0000-0000-0000-00000000af01');
+select t.ok('owner stats count people', (public.mx_owner_stats()->>'people')::int >= 1 and (public.mx_owner_stats()->>'candidates')::int >= 1);
+reset role;

@@ -1,5 +1,6 @@
 import { createFileRoute, Link, Outlet, useLocation, useRouter, type ErrorComponentProps } from "@tanstack/react-router";
 import { GuestBrowse } from "@/components/guest-browse";
+import { PinGate } from "@/components/pin-gate";
 import { browsingAccess, guestInformationalPath, mayMountPrivateScreen } from "@/lib/guest-browsing";
 import { SiteShell } from "@/components/site-shell";
 import { checkSavedSignIn } from "@/lib/session-check";
@@ -27,7 +28,8 @@ export const Route = createFileRoute("/_authenticated")({
 function BrowsingBoundary() {
   const context = Route.useRouteContext();
   const { pathname } = useLocation();
-  return mayMountPrivateScreen(context.browsingAccess) || guestInformationalPath(pathname) ? <Outlet /> : <GuestBrowse />;
+  if (mayMountPrivateScreen(context.browsingAccess)) return <PinGate><Outlet /></PinGate>;
+  return guestInformationalPath(pathname) ? <Outlet /> : <GuestBrowse />;
 }
 
 function GateError({ error }: ErrorComponentProps) {

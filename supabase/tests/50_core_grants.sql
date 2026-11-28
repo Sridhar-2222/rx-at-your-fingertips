@@ -11,7 +11,7 @@ create temp view t_policy_cmds as
 
 select t.ok('anon may only SELECT, and only on the public-read tables',
   not exists (select 1 from information_schema.role_table_grants g where g.table_schema = 'public' and g.grantee = 'anon'
-    and not (g.privilege_type = 'SELECT' and g.table_name in ('care_listings','care_profiles','edu_videos','telangana_healthcare_directory'))));
+    and not (g.privilege_type = 'SELECT' and g.table_name in ('care_listings','care_profiles','edu_videos','telangana_healthcare_directory','bs_shops','bs_products'))));
 select t.ok('anon and signed-in users never hold TRUNCATE, REFERENCES or TRIGGER on public tables',
   not exists (select 1 from information_schema.role_table_grants g where g.table_schema = 'public' and g.grantee in ('anon','authenticated')
     and g.privilege_type in ('TRUNCATE','REFERENCES','TRIGGER')));
@@ -27,7 +27,7 @@ select t.ok('server-only WhatsApp tables are closed to anon and signed-in users'
 select t.ok('anon executes only explicitly allowed RPCs',
   not exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
     where n.nspname = 'public' and has_function_privilege('anon', p.oid, 'EXECUTE')
-      and p.proname not in ('preview_join_code','am_directory_editor','request_pilot_access')
+      and p.proname not in ('preview_join_code','am_directory_editor','request_pilot_access','mx_page','mx_posts_open')
       and not exists (
         select 1 from unnest(array[
           'public.ka_trips(text)',

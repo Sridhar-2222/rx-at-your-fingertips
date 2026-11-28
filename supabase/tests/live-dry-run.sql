@@ -429,7 +429,7 @@ create temp view t_policy_cmds as
 
 select t.ok('anon may only SELECT, and only on the public-read tables',
   not exists (select 1 from information_schema.role_table_grants g where g.table_schema = 'public' and g.grantee = 'anon'
-    and not (g.privilege_type = 'SELECT' and g.table_name in ('care_listings','care_profiles','edu_videos','telangana_healthcare_directory'))));
+    and not (g.privilege_type = 'SELECT' and g.table_name in ('care_listings','care_profiles','edu_videos','telangana_healthcare_directory','bs_shops','bs_products'))));
 select t.ok('anon and signed-in users never hold TRUNCATE, REFERENCES or TRIGGER on public tables',
   not exists (select 1 from information_schema.role_table_grants g where g.table_schema = 'public' and g.grantee in ('anon','authenticated')
     and g.privilege_type in ('TRUNCATE','REFERENCES','TRIGGER')));
@@ -457,7 +457,18 @@ select t.ok('anon executes only explicitly allowed RPCs',
           'public.ka_cancel_announcement(text,uuid)',
           'public.ka_join(text,text,text,text)',
           'public.ka_me(text)',
-          'public.ka_members()'
+          'public.ka_members()',
+          'public.seva_join(text,text)',
+          'public.seva_me(text)',
+          'public.seva_update(text,text[],text,text,boolean,numeric,numeric)',
+          'public.seva_find(text,numeric,numeric)',
+          'public.seva_lookup(text)',
+          'public.seva_catalog()',
+          'public.seva_profile(text,text,text,numeric,numeric)',
+          'public.seva_listing_set(text,text,text,text,boolean)',
+          'public.seva_my_listings(text)',
+          'public.seva_people(text,text,text,numeric,numeric)',
+          'public.seva_add_item(text,text,text,text)'
         ]) as transport(signature)
         where to_regprocedure(transport.signature) = p.oid
       )));
@@ -2823,8 +2834,582 @@ select t.ok('another patient changed nothing', (select remind_note is null from 
 reset role;
 
 $rxf_dry_41$;
-  -- ===== summary =====
+  -- ===== tests 99zb_wa_contact_segment.sql =====
   EXECUTE $rxf_dry_42$
+reset role;
+select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
+-- WhatsApp front desk segment (20261122060544). Synthetic numbers only.
+insert into public.wa_contacts(wa_number) values ('919000000901');
+select t.ok('a known segment saves', not t.fails($$update public.wa_contacts set segment = 'chemist', segment_at = now() where wa_number = '919000000901'$$));
+select t.ok('an unknown segment is refused', t.fails($$update public.wa_contacts set segment = 'pharma-sales' where wa_number = '919000000901'$$));
+select t.ok('segment may stay empty', not t.fails($$update public.wa_contacts set segment = null where wa_number = '919000000901'$$));
+select t.ok('signed-in users still cannot read WhatsApp contacts', not has_table_privilege('authenticated', 'public.wa_contacts', 'SELECT'));
+
+reset role;
+
+$rxf_dry_42$;
+  -- ===== tests 99zc_business_customer_vault.sql =====
+  EXECUTE $rxf_dry_43$
+reset role;
+select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
+-- Customer vaults opened by a business (20261123023313). Synthetic data only.
+-- O = owner of business A, S = staff of A, C = customer, D = second customer (joins A), Z = stranger, X = owner of B.
+reset role;
+insert into auth.users(id, email) values
+  ('00000000-0000-0000-0000-0000000cb001', 'cbv-owner@example.test'),
+  ('00000000-0000-0000-0000-0000000cb002', 'cbv-staff@example.test'),
+  ('00000000-0000-0000-0000-0000000cb003', 'cbv-customer@example.test'),
+  ('00000000-0000-0000-0000-0000000cb004', 'cbv-joined@example.test'),
+  ('00000000-0000-0000-0000-0000000cb005', 'cbv-stranger@example.test'),
+  ('00000000-0000-0000-0000-0000000cb006', 'cbv-other@example.test');
+create temp table cbv(k text primary key, v text);
+grant all on cbv to authenticated, anon;
+
+select t.as_user('00000000-0000-0000-0000-0000000cb001');
+insert into cbv values ('a', customer_vault.create_business('ZZ Vault Kirana', null)::text);
+insert into cbv values ('join', customer_vault.business_join_code((select v::uuid from cbv where k = 'a')));
+select t.as_user('00000000-0000-0000-0000-0000000cb006');
+insert into cbv values ('b', customer_vault.create_business('ZZ Other Shop', null)::text);
+reset role;
+insert into customer_vault.business_members(business_id, user_id, role) values ((select v::uuid from cbv where k = 'a'), '00000000-0000-0000-0000-0000000cb002', 'staff');
+
+-- 1. Open by phone.
+select t.as_user('00000000-0000-0000-0000-0000000cb001');
+select t.ok('cbv: a bad phone is refused', t.fails($$select * from customer_vault.open_biz_vault((select v::uuid from cbv where k = 'a'), '12345', 'X')$$, 'bad_phone'));
+insert into cbv select 'v1', vault_id::text from customer_vault.open_biz_vault((select v::uuid from cbv where k = 'a'), '+91 98490 11111', 'Ravi');
+insert into cbv select 'code_old', code from customer_vault.biz_vault_new_code((select v::uuid from cbv where k = 'v1')) code;
+insert into cbv select 'code', code from customer_vault.open_biz_vault((select v::uuid from cbv where k = 'a'), '9849011111', null);
+select t.ok('cbv: opening the same phone again reuses the waiting vault', (select count(*) from customer_vault.biz_vaults where business_id = (select v::uuid from cbv where k = 'a') and phone = '9849011111') = 1);
+select t.ok('cbv: +91 is removed from the phone', (select phone = '9849011111' and label = 'Ravi' from customer_vault.biz_vaults where id = (select v::uuid from cbv where k = 'v1')));
+select t.ok('cbv: the code is 8 letters without 0/O/1/I', (select v ~ '^[A-HJ-NP-Z2-9]{8}$' from cbv where k = 'code'));
+select t.ok('cbv: the owner adds a note to a waiting vault', not t.fails($$select customer_vault.add_biz_vault_note((select v::uuid from cbv where k = 'v1'), 'Warranty', 'Fan warranty till March')$$));
+select t.as_user('00000000-0000-0000-0000-0000000cb002');
+select t.ok('cbv: staff cannot open vaults', t.fails($$select * from customer_vault.open_biz_vault((select v::uuid from cbv where k = 'a'), '9849022222', null)$$, 'not_allowed'));
+select t.ok('cbv: staff can add a note', not t.fails($$select customer_vault.add_biz_vault_note((select v::uuid from cbv where k = 'v1'), '', 'Bill 42 paid')$$));
+select t.ok('cbv: staff sees the waiting vault items', t.rows($$select 1 from customer_vault.biz_vault_items where vault_id = (select v::uuid from cbv where k = 'v1')$$) = 2);
+select t.as_user('00000000-0000-0000-0000-0000000cb006');
+select t.ok('cbv: another business cannot open in A', t.fails($$select * from customer_vault.open_biz_vault((select v::uuid from cbv where k = 'a'), '9849033333', null)$$, 'not_allowed'));
+select t.ok('cbv: another business sees no vault of A', t.rows($$select 1 from customer_vault.biz_vaults where business_id = (select v::uuid from cbv where k = 'a')$$) = 0);
+select t.ok('cbv: another business cannot list A', t.fails($$select * from customer_vault.list_biz_vaults((select v::uuid from cbv where k = 'a'))$$, 'not_allowed'));
+select t.ok('cbv: another business cannot add to A''s vault', t.fails($$select customer_vault.add_biz_vault_note((select v::uuid from cbv where k = 'v1'), 'x', 'x')$$, 'not_allowed'));
+select t.as_user('00000000-0000-0000-0000-0000000cb003');
+select t.ok('cbv: before claiming, the customer sees nothing (phone alone gives no access)', t.rows($$select 1 from customer_vault.biz_vault_items$$) = 0 and t.rows($$select 1 from customer_vault.my_biz_vaults()$$) = 0);
+select t.ok('cbv: codes and tries are closed to clients', t.fails($$select * from customer_vault.biz_vault_codes$$) and t.fails($$select * from customer_vault.biz_vault_claim_tries$$));
+select t.ok('cbv: code helpers are not callable', t.fails($$select customer_vault.bv_set_code((select v::uuid from cbv where k = 'v1'))$$));
+select t.ok('cbv: the old code no longer works', (select customer_vault.claim_biz_vault((select v from cbv where k = 'code_old')) ->> 'status') = 'bad_code');
+
+-- The owner cannot claim their own customer's vault.
+select t.as_user('00000000-0000-0000-0000-0000000cb002');
+select t.ok('cbv: a member cannot claim their own shop''s vault', (select customer_vault.claim_biz_vault((select v from cbv where k = 'code')) ->> 'status') = 'own_business');
+
+-- Claim.
+select t.as_user('00000000-0000-0000-0000-0000000cb003');
+select t.ok('cbv: the customer claims with the code (spaces and lower case ok)', (select customer_vault.claim_biz_vault(lower(substr(v, 1, 4) || ' ' || substr(v, 5))) ->> 'status' = 'ok' from cbv where k = 'code'));
+select t.ok('cbv: the customer now sees the vault and both notes', t.rows($$select 1 from customer_vault.my_biz_vaults() where business_name = 'ZZ Vault Kirana' and items = 2 and status = 'active'$$) = 1
+  and t.rows($$select 1 from customer_vault.biz_vault_items$$) = 2);
+select t.ok('cbv: a code works once', (select customer_vault.claim_biz_vault((select v from cbv where k = 'code')) ->> 'status') = 'bad_code');
+select t.as_user('00000000-0000-0000-0000-0000000cb005');
+select t.ok('cbv: a stranger sees nothing', t.rows($$select 1 from customer_vault.biz_vaults$$) = 0 and t.rows($$select 1 from customer_vault.biz_vault_items$$) = 0);
+select customer_vault.claim_biz_vault('AAAAAAAA'), customer_vault.claim_biz_vault('BBBBBBBB'), customer_vault.claim_biz_vault('CCCCCCCC'), customer_vault.claim_biz_vault('DDDDDDDD');
+select t.ok('cbv: the 5th wrong code is still counted', (select customer_vault.claim_biz_vault('EEEEEEEE') ->> 'status') = 'bad_code');
+select t.ok('cbv: then guessing stops for an hour', (select customer_vault.claim_biz_vault('FFFFFFFF') ->> 'status') = 'too_many_tries');
+select t.ok('cbv: a stranger cannot stop someone else''s vault', t.fails($$select customer_vault.end_biz_vault((select v::uuid from cbv where k = 'v1'))$$, 'not_allowed'));
+
+-- Files: upload only into an open vault's folder, read only through a recorded item.
+select t.as_user('00000000-0000-0000-0000-0000000cb001');
+insert into storage.objects(bucket_id, name, owner) values ('customer-vault', 'bv/' || (select v from cbv where k = 'v1') || '/f1.jpg', '00000000-0000-0000-0000-0000000cb001');
+select t.ok('cbv: an upload outside bv/<vault>/ is refused', t.fails($$insert into storage.objects(bucket_id, name) values ('customer-vault', 'bv/x.jpg')$$));
+select t.ok('cbv: a file path of another vault is refused', t.fails($$select customer_vault.add_biz_vault_file((select v::uuid from cbv where k = 'v1'), 'Bill', 'bv/00000000-0000-0000-0000-000000000000/f.jpg', 'image/jpeg', 100)$$, 'bad_file'));
+select t.ok('cbv: the owner records the bill photo', not t.fails($$select customer_vault.add_biz_vault_file((select v::uuid from cbv where k = 'v1'), 'Bill photo', 'bv/' || (select v from cbv where k = 'v1') || '/f1.jpg', 'image/jpeg', 1000)$$));
+select t.as_user('00000000-0000-0000-0000-0000000cb003');
+select t.ok('cbv: the customer can read the file', t.rows($$select 1 from storage.objects where name = 'bv/' || (select v from cbv where k = 'v1') || '/f1.jpg'$$) = 1);
+select t.as_user('00000000-0000-0000-0000-0000000cb005');
+select t.ok('cbv: a stranger cannot read the file', t.rows($$select 1 from storage.objects where name like 'bv/%'$$) = 0);
+select t.ok('cbv: a stranger cannot upload into the vault', t.fails($$insert into storage.objects(bucket_id, name) values ('customer-vault', 'bv/' || (select v from cbv where k = 'v1') || '/evil.jpg')$$));
+
+-- 2. Off: the business stops seeing items, the customer keeps everything.
+select t.as_user('00000000-0000-0000-0000-0000000cb002');
+select t.ok('cbv: staff cannot switch a vault off', t.fails($$select customer_vault.set_biz_vault((select v::uuid from cbv where k = 'v1'), false)$$, 'not_allowed'));
+select t.as_user('00000000-0000-0000-0000-0000000cb001');
+select t.ok('cbv: the owner switches it off', (select customer_vault.set_biz_vault((select v::uuid from cbv where k = 'v1'), false)) = 'off');
+select t.ok('cbv: off: the business sees no items, no file, cannot add', t.rows($$select 1 from customer_vault.biz_vault_items where vault_id = (select v::uuid from cbv where k = 'v1')$$) = 0
+  and t.rows($$select 1 from storage.objects where name like 'bv/%'$$) = 0
+  and t.fails($$select customer_vault.add_biz_vault_note((select v::uuid from cbv where k = 'v1'), 'x', 'x')$$, 'not_allowed'));
+select t.ok('cbv: off: the list shows the vault without a count', t.rows($$select 1 from customer_vault.list_biz_vaults((select v::uuid from cbv where k = 'a')) where status = 'off' and items is null$$) = 1);
+select t.as_user('00000000-0000-0000-0000-0000000cb003');
+select t.ok('cbv: off: the customer keeps all 3 items', t.rows($$select 1 from customer_vault.biz_vault_items$$) = 3);
+select t.as_user('00000000-0000-0000-0000-0000000cb001');
+select t.ok('cbv: claimed by code only (not joined): switching on needs the customer to join', t.fails($$select customer_vault.set_biz_vault((select v::uuid from cbv where k = 'v1'), true)$$, 'customer_not_linked'));
+
+-- Customer stops the shop.
+select t.as_user('00000000-0000-0000-0000-0000000cb003');
+select t.ok('cbv: the customer stops this shop', not t.fails($$select customer_vault.end_biz_vault((select v::uuid from cbv where k = 'v1'))$$));
+select t.ok('cbv: stopped: the customer still sees it and its items', t.rows($$select 1 from customer_vault.my_biz_vaults() where status = 'ended' and items = 3$$) = 1);
+select t.as_user('00000000-0000-0000-0000-0000000cb001');
+select t.ok('cbv: stopped: the business no longer sees the vault', t.rows($$select 1 from customer_vault.biz_vaults where id = (select v::uuid from cbv where k = 'v1')$$) = 0
+  and t.rows($$select 1 from customer_vault.list_biz_vaults((select v::uuid from cbv where k = 'a'))$$) = 0);
+
+-- 3. Invite with vault (D joins with consent in one step), then the switch.
+select t.as_user('00000000-0000-0000-0000-0000000cb004');
+select t.ok('cbv: joining with vault needs consent', t.fails($$select customer_vault.link_business_with_vault((select v from cbv where k = 'join'), false)$$, 'consent_required'));
+select t.ok('cbv: D joins with vault', not t.fails($$select customer_vault.link_business_with_vault((select v from cbv where k = 'join'), true)$$));
+select t.ok('cbv: D is joined and has an active vault', t.rows($$select 1 from customer_vault.customer_links where customer_id = '00000000-0000-0000-0000-0000000cb004' and status = 'active'$$) = 1
+  and t.rows($$select 1 from customer_vault.my_biz_vaults() where status = 'active'$$) = 1);
+insert into cbv select 'vd', id::text from customer_vault.my_biz_vaults();
+select t.as_user('00000000-0000-0000-0000-0000000cb001');
+select t.ok('cbv: off then on again for a joined customer', (select customer_vault.set_biz_vault((select v::uuid from cbv where k = 'vd'), false)) = 'off'
+  and (select customer_vault.set_biz_vault((select v::uuid from cbv where k = 'vd'), true)) = (select v from cbv where k = 'vd'));
+select t.ok('cbv: start for a joined customer returns the same vault', (select customer_vault.start_biz_vault((select v::uuid from cbv where k = 'a'), '00000000-0000-0000-0000-0000000cb004')::text) = (select v from cbv where k = 'vd'));
+select t.ok('cbv: start refuses a customer who did not join', t.fails($$select customer_vault.start_biz_vault((select v::uuid from cbv where k = 'a'), '00000000-0000-0000-0000-0000000cb005')$$, 'customer_not_linked'));
+select t.as_user('00000000-0000-0000-0000-0000000cb004');
+select customer_vault.end_biz_vault((select v::uuid from cbv where k = 'vd'));
+select t.as_user('00000000-0000-0000-0000-0000000cb001');
+select t.ok('cbv: after the customer stops, the business cannot switch it back on', t.fails($$select customer_vault.start_biz_vault((select v::uuid from cbv where k = 'a'), '00000000-0000-0000-0000-0000000cb004')$$, 'customer_stopped'));
+select t.as_user('00000000-0000-0000-0000-0000000cb004');
+select t.ok('cbv: joining again opens a new vault', not t.fails($$select customer_vault.link_business_with_vault((select v from cbv where k = 'join'), true)$$)
+  and t.rows($$select 1 from customer_vault.my_biz_vaults() where status = 'active'$$) = 1);
+
+-- Visitors and grants.
+select t.as_user(null);
+select t.ok('cbv: visitors cannot read vaults or call the functions', t.fails($$select * from customer_vault.biz_vaults$$)
+  and t.fails($$select customer_vault.claim_biz_vault('AAAAAAAA')$$) and t.fails($$select * from customer_vault.my_biz_vaults()$$));
+reset role;
+select t.ok('cbv: clients have no write grants', not has_table_privilege('authenticated', 'customer_vault.biz_vaults', 'INSERT')
+  and not has_table_privilege('authenticated', 'customer_vault.biz_vault_items', 'UPDATE')
+  and not has_table_privilege('authenticated', 'customer_vault.biz_vault_codes', 'SELECT'));
+
+reset role;
+
+$rxf_dry_43$;
+  -- ===== tests 99zd_security_followup.sql =====
+  EXECUTE $rxf_dry_44$
+reset role;
+select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
+-- Security follow-up (20261125095054 + 20261125102048). Synthetic data only.
+-- O = owner of shop A, S = staff of A.
+reset role;
+insert into auth.users(id, email) values
+  ('00000000-0000-0000-0000-00000005f001', 'sf-owner@example.test'),
+  ('00000000-0000-0000-0000-00000005f002', 'sf-staff@example.test');
+insert into public.businesses(id, legal_name, kind) values ('00000000-0000-0000-0000-00000005fb01', 'ZZ Security Shop', 'chemist');
+insert into public.business_members(business_id, user_id, role) values
+  ('00000000-0000-0000-0000-00000005fb01', '00000000-0000-0000-0000-00000005f001', 'owner'),
+  ('00000000-0000-0000-0000-00000005fb01', '00000000-0000-0000-0000-00000005f002', 'staff');
+
+-- Staff cannot mark stock checked by writing the table; they can save it for the owner's check.
+select t.as_user('00000000-0000-0000-0000-00000005f002');
+select t.ok('sf: staff direct verify is refused', t.fails($$insert into public.shop_stock_entries(business_id, product_name, quantity, review_status) values ('00000000-0000-0000-0000-00000005fb01', 'SF A', 1, 'verified')$$, 'verify_needs_owner'));
+insert into public.shop_stock_entries(business_id, product_name, quantity, review_status) values ('00000000-0000-0000-0000-00000005fb01', 'SF B', 1, 'needs_review');
+select t.ok('sf: staff saves for the owner''s check', exists(select 1 from public.shop_stock_entries where product_name = 'SF B' and review_status = 'needs_review'));
+-- Inside photo Check & confirm (the flag confirm_chemist_capture sets) a staff insert may be verified.
+select set_config('rxf.capture_confirm', 'on', true);
+insert into public.shop_stock_entries(business_id, product_name, quantity, review_status) values ('00000000-0000-0000-0000-00000005fb01', 'SF C', 1, 'verified');
+select set_config('rxf.capture_confirm', 'off', true);
+select t.ok('sf: Check & confirm path still verifies for staff', exists(select 1 from public.shop_stock_entries where product_name = 'SF C' and review_status = 'verified'));
+select t.ok('sf: the flag never lets staff verify an existing row', t.fails($$update public.shop_stock_entries set review_status = 'verified' where product_name = 'SF B'$$, 'verify_needs_owner'));
+
+-- The owner can mark stock checked.
+select t.as_user('00000000-0000-0000-0000-00000005f001');
+update public.shop_stock_entries set review_status = 'verified' where product_name = 'SF B';
+select t.ok('sf: owner marks checked', exists(select 1 from public.shop_stock_entries where product_name = 'SF B' and review_status = 'verified'));
+
+-- Training videos: rules now check the uploader's own folder.
+reset role;
+select t.ok('sf: video row update keeps the file in the uploader''s folder', (select with_check from pg_policies where policyname = 'edu_update_own') ilike '%split_part(file_path%');
+select t.ok('sf: bucket read checks the uploader''s folder', (select qual from pg_policies where policyname = 'edu_vid_read') ilike '%uploaded_by%');
+
+-- Shop requests: frozen fields, owner changes status, customer only cancels.
+reset role;
+insert into auth.users(id, email) values
+  ('00000000-0000-0000-0000-00000005f003', 'sf-bsowner@example.test'),
+  ('00000000-0000-0000-0000-00000005f004', 'sf-bscustomer@example.test');
+insert into public.bs_shops(id, word, name, owner_id, active) values ('00000000-0000-0000-0000-00000005fc01', 'ZZSF', 'ZZ SF Sarees', '00000000-0000-0000-0000-00000005f003', true);
+select t.as_user('00000000-0000-0000-0000-00000005f004');
+insert into public.bs_requests(id, shop_id, note) values ('00000000-0000-0000-0000-00000005fd01', '00000000-0000-0000-0000-00000005fc01', 'red saree');
+select t.ok('sf: customer cannot mark own request done', t.fails($$update public.bs_requests set status = 'done' where id = '00000000-0000-0000-0000-00000005fd01'$$, 'not_allowed'));
+select t.ok('sf: customer cannot change the note after sending', t.fails($$update public.bs_requests set note = 'x' where id = '00000000-0000-0000-0000-00000005fd01'$$, 'request_frozen'));
+select t.as_user('00000000-0000-0000-0000-00000005f003');
+select t.ok('sf: owner cannot move a request to another customer', t.fails($$update public.bs_requests set customer_id = '00000000-0000-0000-0000-00000005f003' where id = '00000000-0000-0000-0000-00000005fd01'$$, 'request_frozen'));
+update public.bs_requests set status = 'called' where id = '00000000-0000-0000-0000-00000005fd01';
+select t.ok('sf: owner changes status', (select status from public.bs_requests where id = '00000000-0000-0000-0000-00000005fd01') = 'called');
+
+reset role;
+
+$rxf_dry_44$;
+  -- ===== tests 99zd_seva_directory.sql =====
+  EXECUTE $rxf_dry_45$
+reset role;
+select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
+-- Fingertip Seva directory (20261123113814). Synthetic data only.
+select t.as_user(null);
+select t.ok('visitors cannot read the seva table', t.fails($$select * from public.seva_members$$, ''));
+select t.ok('join gives a KNR code', public.seva_join(repeat('a', 64), 'Zqseva One') ~ '^KNR-[0-9]{4}$');
+select t.ok('same phone keeps its code', public.seva_join(repeat('a', 64), 'Zqseva One B') = (select code from public.seva_me(repeat('a', 64))));
+select t.ok('name change saved', (select name from public.seva_me(repeat('a', 64))) = 'Zqseva One B');
+select t.ok('second phone gets a different code', public.seva_join(repeat('b', 64), 'Zqseva Two') <> (select code from public.seva_me(repeat('a', 64))));
+select t.ok('bad name refused', t.fails($$select public.seva_join(repeat('c', 64), 'Z')$$, 'bad_name'));
+select t.ok('bad phone key refused', t.fails($$select public.seva_join('nope', 'Zqseva')$$, 'bad_device'));
+select t.ok('update before join refused', t.fails($$select public.seva_update(repeat('d', 64), '{tailor}', '9876543210', 'Area', true, null, null)$$, 'not_joined'));
+select t.ok('available needs phone', t.fails($$select public.seva_update(repeat('a', 64), '{tailor}', null, 'Area', true, null, null)$$, ''));
+select t.ok('unknown service refused', t.fails($$select public.seva_update(repeat('a', 64), '{medicine}', '9876543210', 'Area', true, null, null)$$, ''));
+select public.seva_update(repeat('a', 64), '{tailor,auto,tailor}', '9876543210', 'Mukarampura', true, 18.43851, 79.12891);
+select public.seva_update(repeat('b', 64), '{tailor}', '9876500000', 'Far', true, 18.60, 79.40);
+select t.ok('offers de-duplicated', (select offers from public.seva_me(repeat('a', 64))) = '{auto,tailor}');
+select t.ok('find returns both tailors, nearest first', (select array_agg(name order by km) from public.seva_find('tailor', 18.4386, 79.1290)) = '{"Zqseva One B","Zqseva Two"}');
+select t.ok('find by other service', (select count(*) from public.seva_find('auto', null, null) where name like 'Zqseva%') = 1);
+select public.seva_listing_set(repeat('a', 64), 'services', 'tailor', 'a', true);
+select t.ok('lookup shows phone while listed', (select phone from public.seva_lookup((select code from public.seva_me(repeat('a', 64))))) = '9876543210');
+select public.seva_update(repeat('b', 64), '{tailor}', '9876500000', 'Far', false, null, null);
+select t.ok('unavailable not found', not exists (select 1 from public.seva_find('tailor', null, null) where name = 'Zqseva Two'));
+select t.ok('lookup hides phone when unavailable', (select phone from public.seva_lookup((select code from public.seva_me(repeat('b', 64))))) is null);
+select t.ok('lookup is case-insensitive', exists (select 1 from public.seva_lookup(lower((select code from public.seva_me(repeat('a', 64)))))));
+select t.ok('outputs carry no phone key', not exists (
+  select 1 from public.seva_find('tailor', null, null) f where to_jsonb(f) - array['code','name','area','phone','km'] <> '{}'::jsonb
+));
+reset role;
+select t.ok('location rounded', exists (select 1 from public.seva_members where device_hash = public.ka_device(repeat('a', 64)) and lat = 18.4385));
+
+reset role;
+
+$rxf_dry_45$;
+  -- ===== tests 99ze_seva_generic.sql =====
+  EXECUTE $rxf_dry_46$
+reset role;
+select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
+-- Fingertip Seva generic kinds (20261123132122). Synthetic data only.
+select t.as_user(null);
+select t.ok('catalog has the seeded kinds', public.seva_catalog()::text ~ '"services"' and public.seva_catalog()::text ~ '"jobs"' and public.seva_catalog()::text ~ '"rent"' and public.seva_catalog()::text ~ '"transport"');
+select t.ok('jobs has employer/employee', (select k->>'a_en' from jsonb_array_elements(public.seva_catalog()) k where k->>'id' = 'jobs') = 'Employer: hiring');
+select t.ok('catalog lists no medicine', public.seva_catalog()::text !~* '(medic|pharma|drug|tablet)');
+select t.ok('visitors cannot read listings', t.fails($$select * from public.seva_listings$$, ''));
+select t.ok('visitors cannot change catalog', t.fails($$insert into public.seva_kinds values ('x','x','x','x','x','x','x','x')$$, ''));
+select public.seva_join(repeat('e', 64), 'Zqgen Employer');
+select public.seva_join(repeat('f', 64), 'Zqgen Worker');
+select t.ok('listing needs phone', t.fails($$select public.seva_listing_set(repeat('e', 64), 'jobs', 'driver', 'a', true)$$, 'need_phone'));
+select public.seva_profile(repeat('e', 64), '9876511111', 'Bus stand', 18.43, 79.13);
+select public.seva_profile(repeat('f', 64), '9876522222', 'Market', 18.44, 79.14);
+select t.ok('bad item refused', t.fails($$select public.seva_listing_set(repeat('e', 64), 'jobs', 'medicine', 'a', true)$$, 'bad_item'));
+select t.ok('bad side refused', t.fails($$select public.seva_listing_set(repeat('e', 64), 'jobs', 'driver', 'c', true)$$, 'bad_side'));
+select public.seva_listing_set(repeat('e', 64), 'jobs', 'driver', 'a', true);
+select public.seva_listing_set(repeat('f', 64), 'jobs', 'driver', 'b', true);
+select public.seva_listing_set(repeat('f', 64), 'services', 'tailor', 'a', true);
+select t.ok('employee finds employer', (select name from public.seva_people('jobs', 'driver', 'a', null, null) where name like 'Zqgen%') = 'Zqgen Employer');
+select t.ok('employer finds employee', (select name from public.seva_people('jobs', 'driver', 'b', null, null) where name like 'Zqgen%') = 'Zqgen Worker');
+select t.ok('same person on two kinds', (select count(*) from public.seva_my_listings(repeat('f', 64))) = 2);
+select t.ok('lookup shows listings', (select offers from public.seva_lookup((select code from public.seva_me(repeat('f', 64))))) = '{services:tailor:a,jobs:driver:b}'
+  or (select offers from public.seva_lookup((select code from public.seva_me(repeat('f', 64))))) = '{jobs:driver:b,services:tailor:a}');
+select public.seva_listing_set(repeat('f', 64), 'jobs', 'driver', 'b', false);
+select t.ok('remove listing', not exists (select 1 from public.seva_people('jobs', 'driver', 'b', null, null) where name = 'Zqgen Worker'));
+select public.seva_profile(repeat('f', 64), '', 'Market', null, null);
+select t.ok('clearing phone removes all listings', (select count(*) from public.seva_my_listings(repeat('f', 64))) = 0);
+select t.ok('lookup hides phone with no listings', (select phone from public.seva_lookup((select code from public.seva_me(repeat('f', 64))))) is null);
+reset role;
+insert into public.seva_kinds values ('tuition','📚','Tuition','ట్యూషన్','Teacher','టీచర్','Student','విద్యార్థి',50,true);
+insert into public.seva_items (kind,id,icon,en,te) values ('tuition','maths','➗','Maths','గణితం');
+select t.ok('catalog shows the new kind', public.seva_catalog()::text ~ 'Tuition');
+select t.ok('medicine item refused by catalog check', t.fails($$insert into public.seva_items (kind,id,icon,en,te) values ('services','meds','x','Medicines','x')$$, ''));
+
+reset role;
+
+$rxf_dry_46$;
+  -- ===== tests 99zf_seva_open.sql =====
+  EXECUTE $rxf_dry_47$
+reset role;
+select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
+-- Fingertip Seva open catalog (20261123133619). Synthetic data only.
+select t.as_user(null);
+select t.ok('supply and anything kinds', public.seva_catalog()::text ~ '"supply"' and public.seva_catalog()::text ~ '"anything"');
+select t.ok('hospital job exists', public.seva_catalog()::text ~ 'Hospital staff');
+select public.seva_join(repeat('1', 64), 'Zqopen One');
+select t.ok('add needs phone', t.fails($$select public.seva_add_item(repeat('1', 64), 'services', 'Wedding decoration', 'a')$$, 'need_phone'));
+select public.seva_profile(repeat('1', 64), '9876533333', 'Town', null, null);
+select t.ok('own item added', public.seva_add_item(repeat('1', 64), 'services', '  Wedding   decoration ', 'a') ~ '^u[0-9a-f]{12}$');
+select t.ok('own item listed for me', exists (select 1 from public.seva_my_listings(repeat('1', 64)) where kind = 'services' and side = 'a' and item like 'u%'));
+select t.ok('own item in catalog while listed', public.seva_catalog()::text ~ 'Wedding decoration');
+select t.ok('same label reuses item', public.seva_add_item(repeat('1', 64), 'services', 'WEDDING DECORATION', 'b')
+  = (select item from public.seva_my_listings(repeat('1', 64)) where side = 'a' and item like 'u%'));
+select t.ok('same label as built-in reuses it', public.seva_add_item(repeat('1', 64), 'jobs', 'driver', 'a') = 'driver');
+select t.ok('medicine refused (en)', t.fails($$select public.seva_add_item(repeat('1', 64), 'supply', 'Medicine delivery', 'a')$$, 'not_allowed'));
+select t.ok('medicine refused (te)', t.fails($$select public.seva_add_item(repeat('1', 64), 'supply', 'మందులు సరఫరా', 'a')$$, 'not_allowed'));
+select t.ok('too short refused', t.fails($$select public.seva_add_item(repeat('1', 64), 'supply', 'x', 'a')$$, 'bad_label'));
+select t.ok('unknown kind refused', t.fails($$select public.seva_add_item(repeat('1', 64), 'nope', 'Something', 'a')$$, 'bad_item'));
+select public.seva_add_item(repeat('1', 64), 'anything', 'Item ' || g, 'a') from generate_series(2, 10) g;
+select t.ok('max 10 own items', t.fails($$select public.seva_add_item(repeat('1', 64), 'anything', 'Item 11', 'a')$$, 'too_many'));
+select public.seva_listing_set(repeat('1', 64), 'services', i.item, i.side, false) from public.seva_my_listings(repeat('1', 64)) i where i.kind = 'services';
+select t.ok('own item hidden when nobody listed', public.seva_catalog()::text !~ 'Wedding decoration');
+select t.ok('bad-words helper not callable', t.fails($$select public.seva_bad_words('x')$$, ''));
+reset role;
+
+reset role;
+
+$rxf_dry_47$;
+  -- ===== tests 99zg_seva_whatsapp.sql =====
+  EXECUTE $rxf_dry_48$
+reset role;
+select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
+-- Fingertip Seva on WhatsApp (20261123144108). Synthetic data only. Calls run as the owner role; grants checked below.
+reset role;
+select t.ok('anon cannot join via WhatsApp function', not has_function_privilege('anon', 'public.seva_wa_join(text,text,text,text)', 'execute'));
+select t.ok('signed-in cannot use free today', not has_function_privilege('authenticated', 'public.seva_free_today(text,boolean)', 'execute'));
+select t.ok('anon cannot use bot people list', not has_function_privilege('anon', 'public.seva_wa_people(text,text,text,integer)', 'execute'));
+select t.ok('anon cannot use bot me', not has_function_privilege('anon', 'public.seva_wa_me(text)', 'execute'));
+select t.ok('service role can join', has_function_privilege('service_role', 'public.seva_wa_join(text,text,text,text)', 'execute'));
+select t.ok('service role can list', has_function_privilege('service_role', 'public.seva_listing_set(text,text,text,text,boolean)', 'execute'));
+select t.ok('service role can add own item', has_function_privilege('service_role', 'public.seva_add_item(text,text,text,text)', 'execute'));
+select t.ok('service role can read catalog', has_function_privilege('service_role', 'public.seva_catalog()', 'execute'));
+
+select t.ok('bad phone refused', t.fails($$select public.seva_wa_join(repeat('7', 64), 'Zqwa One', '9876', 'Town')$$, 'bad_phone'));
+select t.ok('area needed', t.fails($$select public.seva_wa_join(repeat('7', 64), 'Zqwa One', '+919876500001', ' ')$$, 'bad_area'));
+select t.ok('join gives a code', public.seva_wa_join(repeat('7', 64), 'Zqwa One', '+919876500001', 'Kothirampur') ~ '^KNR-[0-9]{4}$');
+select t.ok('joined via whatsapp with phone + area', exists (select 1 from public.seva_members where device_hash = public.ka_device(repeat('7', 64))
+  and via = 'whatsapp' and phone = '+919876500001' and area = 'Kothirampur'));
+select t.ok('join again keeps the code', public.seva_wa_join(repeat('7', 64), 'Zqwa Uno', '+919876500001', 'Kothirampur')
+  = (select code from public.seva_members where device_hash = public.ka_device(repeat('7', 64))));
+select t.ok('me shows name', (select name from public.seva_wa_me(repeat('7', 64))) = 'Zqwa Uno');
+select t.ok('free today needs a listing', t.fails($$select public.seva_free_today(repeat('7', 64), true)$$, 'no_listing'));
+select public.seva_listing_set(repeat('7', 64), 'services', 'tailor', 'a', true);
+select t.ok('free today until India midnight', public.seva_free_today(repeat('7', 64), true)
+  = (date_trunc('day', now() at time zone 'Asia/Kolkata') + interval '1 day') at time zone 'Asia/Kolkata');
+select t.ok('me says free today', (select free_today from public.seva_wa_me(repeat('7', 64))));
+
+select public.seva_wa_join(repeat('8', 64), 'Zqwa Two', '+919876500002', 'Mukarampura');
+select public.seva_listing_set(repeat('8', 64), 'services', 'tailor', 'a', true);
+update public.seva_members set updated_at = now() + interval '1 minute' where device_hash = public.ka_device(repeat('8', 64));
+select t.ok('free today first even if less recent', (select name from public.seva_wa_people('services', 'tailor', 'a', 5) limit 1) = 'Zqwa Uno');
+select t.ok('people show the phone', exists (select 1 from public.seva_wa_people('services', 'tailor', 'a', 5) where phone = '+919876500002'));
+select t.ok('limit capped at 10', (select count(*) from public.seva_wa_people('services', 'tailor', 'a', 500)) <= 10);
+select t.ok('free today off returns no end time', public.seva_free_today(repeat('7', 64), false) is null);
+select t.ok('free today off', not (select free_today from public.seva_wa_me(repeat('7', 64))));
+update public.seva_members set free_until = now() - interval '1 second' where device_hash = public.ka_device(repeat('8', 64));
+select t.ok('expired free today is not free', not (select free_today from public.seva_wa_people('services', 'tailor', 'a', 5) where name = 'Zqwa Two'));
+select t.ok('unknown key: not joined', t.fails($$select public.seva_free_today(repeat('d', 64), true)$$, 'not_joined'));
+select t.ok('medicine own item still refused', t.fails($$select public.seva_add_item(repeat('7', 64), 'supply', 'Tablet supply', 'a')$$, 'not_allowed'));
+select t.ok('wa_pending accepts seva', (select pg_get_constraintdef(oid) from pg_constraint where conname = 'wa_pending_action_check') ~ 'seva');
+select t.ok('wa_pending keeps item_category', (select pg_get_constraintdef(oid) from pg_constraint where conname = 'wa_pending_action_check') ~ 'item_category');
+select t.ok('via must be web or whatsapp', t.fails($$update public.seva_members set via = 'sms' where code is not null$$, 'seva_members_via_check'));
+
+reset role;
+
+$rxf_dry_48$;
+  -- ===== tests 99zh_bharosearch_shops.sql =====
+  EXECUTE $rxf_dry_49$
+reset role;
+select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
+-- BharoSearch shops: admin creates, owner edits own only, public reads active, medicine refused per product.
+insert into auth.users(id, email) values
+  ('00000000-0000-0000-0000-00000000ab01','bs-admin@test'),
+  ('00000000-0000-0000-0000-00000000ab02','bs-owner@test'),
+  ('00000000-0000-0000-0000-00000000ab03','bs-cust@test'),
+  ('00000000-0000-0000-0000-00000000ab04','bs-other@test');
+insert into public.platform_owners(user_id) values ('00000000-0000-0000-0000-00000000ab01') on conflict do nothing;
+
+select t.as_user('00000000-0000-0000-0000-00000000ab01');
+insert into public.bs_shops(id, word, name, kind, owner_id) values
+  ('00000000-0000-0000-0000-0000000bb001','LAKSHMI','Sri Lakshmi Matching Centre','matching','00000000-0000-0000-0000-00000000ab02'),
+  ('00000000-0000-0000-0000-0000000bb002','OFFSHOP','Off shop','other',null);
+update public.bs_shops set active = false where word = 'OFFSHOP';
+select t.ok('bs admin creates shops', t.rows('select 1 from public.bs_shops where word in (''LAKSHMI'',''OFFSHOP'')') = 2);
+
+select t.as_user('00000000-0000-0000-0000-00000000ab02');
+insert into public.bs_products(shop_id, section, name, price_paise, colour) values
+  ('00000000-0000-0000-0000-0000000bb001','Blouse pieces','Silk blouse piece', 35000, 'Red');
+select t.ok('bs owner adds product', t.rows('select 1 from public.bs_products where name = ''Silk blouse piece''') = 1);
+select t.ok('bs medicine refused', t.fails($$insert into public.bs_products(shop_id, section, name) values ('00000000-0000-0000-0000-0000000bb001','Health','Dolo 650 tablet')$$, 'medicine_not_allowed'));
+select t.ok('bs telugu medicine refused', t.fails($$insert into public.bs_products(shop_id, section, name) values ('00000000-0000-0000-0000-0000000bb001','Health','జ్వరం మాత్ర')$$, 'medicine_not_allowed'));
+select t.ok('bs owner cannot change active', t.fails($$update public.bs_shops set active = false where word = 'LAKSHMI'$$, 'admin_only'));
+update public.bs_shops set area = 'Karimnagar' where word = 'LAKSHMI';
+select t.ok('bs owner edits own shop', t.rows('select 1 from public.bs_shops where word = ''LAKSHMI'' and area = ''Karimnagar''') = 1);
+select t.ok('bs owner cannot create shop', t.fails($$insert into public.bs_shops(word, name) values ('MINE','Mine')$$));
+
+select t.as_user('00000000-0000-0000-0000-00000000ab04');
+select t.ok('bs other cannot add product', t.fails($$insert into public.bs_products(shop_id, section, name) values ('00000000-0000-0000-0000-0000000bb001','X','Cotton fall')$$));
+update public.bs_products set price_paise = 1 where name = 'Silk blouse piece';
+select t.ok('bs other cannot edit product', t.rows('select 1 from public.bs_products where price_paise = 1') = 0);
+
+select t.as_user(null);
+select t.ok('bs visitor reads active shop', t.rows('select 1 from public.bs_shops where word = ''LAKSHMI''') = 1);
+select t.ok('bs visitor hides off shop', t.rows('select 1 from public.bs_shops where word = ''OFFSHOP''') = 0);
+select t.ok('bs visitor reads products', t.rows('select 1 from public.bs_products') = 1);
+select t.ok('bs visitor cannot request', t.fails($$insert into public.bs_requests(shop_id, customer_id) values ('00000000-0000-0000-0000-0000000bb001','00000000-0000-0000-0000-00000000ab03')$$));
+
+select t.as_user('00000000-0000-0000-0000-00000000ab03');
+insert into public.bs_requests(shop_id, product_id, customer_name, phone)
+  select '00000000-0000-0000-0000-0000000bb001', id, 'Cust', '9000000000' from public.bs_products where name = 'Silk blouse piece';
+select t.ok('bs customer sends request', t.rows('select 1 from public.bs_requests') = 1);
+select t.ok('bs customer cannot request off shop', t.fails($$insert into public.bs_requests(shop_id) values ('00000000-0000-0000-0000-0000000bb002')$$));
+
+select t.as_user('00000000-0000-0000-0000-00000000ab04');
+select t.ok('bs other cannot see request', t.rows('select 1 from public.bs_requests') = 0);
+select t.as_user('00000000-0000-0000-0000-00000000ab02');
+select t.ok('bs owner sees request', t.rows('select 1 from public.bs_requests') = 1);
+update public.bs_requests set status = 'called';
+select t.ok('bs owner updates request', t.rows('select 1 from public.bs_requests where status = ''called''') = 1);
+select t.as_user(null);
+select t.as_user('00000000-0000-0000-0000-00000000ab02');
+select t.ok('bs owner cannot set owner', t.fails($$select public.bs_set_owner('00000000-0000-0000-0000-0000000bb001','bs-other@test')$$, 'admin_only'));
+select t.as_user('00000000-0000-0000-0000-00000000ab01');
+select t.ok('bs admin sets owner by email', public.bs_set_owner('00000000-0000-0000-0000-0000000bb002','bs-other@test') = 'ok');
+select t.ok('bs unknown email', public.bs_set_owner('00000000-0000-0000-0000-0000000bb002','nobody@test') = 'not_found');
+select t.as_user(null);
+select t.as_user('00000000-0000-0000-0000-00000000ab02');
+insert into public.bs_customers(shop_id, name, age, place, phone) values ('00000000-0000-0000-0000-0000000bb001','Sridhar',55,'Karimnagar','9876543210');
+select t.ok('bs owner adds customer', t.rows('select 1 from public.bs_customers') = 1);
+select t.as_user('00000000-0000-0000-0000-00000000ab04');
+select t.ok('bs other cannot see customers', t.rows('select 1 from public.bs_customers') = 0);
+select t.as_user(null);
+select t.ok('bs visitor cannot see customers', t.fails('select 1 from public.bs_customers'));
+
+reset role;
+
+$rxf_dry_49$;
+  -- ===== tests 99zi_bs_whatsapp_shops.sql =====
+  EXECUTE $rxf_dry_50$
+reset role;
+select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
+-- BharoSearch shops on WhatsApp (20261125180841, file was 20261125140000). Synthetic data only. Bot calls run as the owner role (= service role
+-- path); visitors and signed-in people must not reach the bs_wa_* functions.
+reset role;
+select t.ok('anon cannot create shop via bot', not has_function_privilege('anon', 'public.bs_wa_create_shop(text,text,text,text,text)', 'execute'));
+select t.ok('signed-in cannot add product via bot', not has_function_privilege('authenticated', 'public.bs_wa_add_product(text,text,text,bigint,text,timestamptz)', 'execute'));
+select t.ok('anon cannot send bot request', not has_function_privilege('anon', 'public.bs_wa_request(text,uuid)', 'execute'));
+select t.ok('signed-in cannot read owner requests', not has_function_privilege('authenticated', 'public.bs_wa_my_requests(text)', 'execute'));
+select t.ok('service role can create shop', has_function_privilege('service_role', 'public.bs_wa_create_shop(text,text,text,text,text)', 'execute'));
+select t.ok('service role can list products', has_function_privilege('service_role', 'public.bs_wa_products(uuid,text,integer)', 'execute'));
+select t.ok('anon cannot run bs trigger functions', not has_function_privilege('anon', 'public.bs_limits()', 'execute')
+  and not has_function_privilege('anon', 'public.bs_no_medicine()', 'execute'));
+
+-- Self-join
+select t.ok('bad number refused', t.fails($$select public.bs_wa_create_shop('12ab', 'Zq Silks', 'Town', 'sarees', 'ZQSILK')$$, 'bad_number'));
+select t.ok('bot word refused', t.fails($$select public.bs_wa_create_shop('919800000001', 'Zq Silks', 'Town', 'sarees', 'seva')$$, 'word_reserved'));
+select t.ok('digits-only word refused', t.fails($$select public.bs_wa_create_shop('919800000001', 'Zq Silks', 'Town', 'sarees', '12345')$$, 'bad_word'));
+select t.ok('bad kind refused', t.fails($$select public.bs_wa_create_shop('919800000001', 'Zq Silks', 'Town', 'medical', 'ZQSILK')$$, 'bad_kind'));
+select t.ok('shop made', public.bs_wa_create_shop('919800000001', 'Zq Silks', 'Kothirampur', 'sarees', 'zqsilk') = 'ZQSILK');
+select t.ok('shop row via whatsapp', exists(select 1 from public.bs_shops where word = 'ZQSILK' and owner_wa = '919800000001'
+  and owner_phone = '+919800000001' and via = 'whatsapp' and owner_id is null and active));
+select t.ok('one shop per number', t.fails($$select public.bs_wa_create_shop('919800000001', 'Zq Two', null, 'other', 'ZQTWO')$$, 'already_owner'));
+select t.ok('word taken', t.fails($$select public.bs_wa_create_shop('919800000002', 'Zq Other', null, 'other', 'ZQSILK')$$, 'word_taken'));
+select t.ok('me finds shop', (select word from public.bs_wa_me('919800000001')) = 'ZQSILK');
+select t.ok('me empty for others', not exists(select 1 from public.bs_wa_me('919800000002')));
+
+-- Products
+select t.ok('product needs own shop', t.fails($$select public.bs_wa_add_product('919800000002', 'Silk', 'Pochampally silk', 480000, 'm1', now() + interval '29 days')$$, 'no_shop'));
+select t.ok('expiry must be within 31 days', t.fails($$select public.bs_wa_add_product('919800000001', 'Silk', 'Pochampally silk', 480000, 'm1', now() + interval '60 days')$$, 'bad_expiry'));
+select t.ok('medicine product refused', t.fails($$select public.bs_wa_add_product('919800000001', 'Silk', 'Dolo 650 tablet', 3000, 'm1', now() + interval '29 days')$$, 'medicine_not_allowed'));
+select t.ok('bad media id refused', t.fails($$select public.bs_wa_add_product('919800000001', 'Silk', 'Kanchi silk', 950000, 'bad id!', now() + interval '29 days')$$));
+select public.bs_wa_add_product('919800000001', 'Silk', 'Pochampally silk', 480000, 'media111', now() + interval '29 days');
+select public.bs_wa_add_product('919800000001', 'Silk', 'Old silk', 100000, 'media222', now() + interval '1 day');
+update public.bs_products set wa_media_expires = now() - interval '1 hour' where name = 'Old silk';
+select t.ok('owner sees both incl. expired', (select count(*) from public.bs_wa_my_products('919800000001')) = 2);
+select t.ok('customer list hides expired', (select count(*) from public.bs_wa_products((select id from public.bs_shops where word = 'ZQSILK'), 'Silk', 0)) = 1);
+select t.ok('sections count only visible', (select items from public.bs_wa_sections((select id from public.bs_shops where word = 'ZQSILK')) where section = 'Silk') = 1);
+set role anon;
+select t.ok('visitor table read hides expired', t.rows($$select 1 from public.bs_products where name = 'Old silk'$$) = 0);
+select t.ok('visitor table read shows fresh', t.rows($$select 1 from public.bs_products where name = 'Pochampally silk'$$) = 1);
+reset role;
+select t.ok('expired product cannot be requested', t.fails(format('select * from public.bs_wa_request(%L, %L)', '919800000009',
+  (select id from public.bs_products where name = 'Old silk')), 'not_found'));
+
+-- Customer request
+select t.ok('request returns owner number', (select owner_wa from public.bs_wa_request('919800000009',
+  (select id from public.bs_products where name = 'Pochampally silk'))) = '919800000001');
+select t.ok('request row from whatsapp', exists(select 1 from public.bs_requests where customer_wa = '919800000009'
+  and customer_id is null and phone = '+919800000009' and status = 'new'));
+select t.ok('owner sees request', (select product from public.bs_wa_my_requests('919800000001') limit 1) = 'Pochampally silk');
+select t.ok('other number sees no requests', not exists(select 1 from public.bs_wa_my_requests('919800000002')));
+select t.ok('request needs a customer', t.fails($$insert into public.bs_requests(shop_id, customer_id) values ((select id from public.bs_shops where word = 'ZQSILK'), null)$$, 'bs_requests_who_check'));
+do $$ begin for i in 1..19 loop perform public.bs_wa_request('919800000009', (select id from public.bs_products where name = 'Pochampally silk')); end loop; end $$;
+select t.ok('20 open requests per WhatsApp customer', t.fails(format('select * from public.bs_wa_request(%L, %L)', '919800000009',
+  (select id from public.bs_products where name = 'Pochampally silk')), 'too_many_requests'));
+
+-- Hide
+select t.ok('other number cannot hide', not public.bs_wa_hide_product('919800000002', (select id from public.bs_products where name = 'Pochampally silk')));
+select t.ok('owner hides own product', public.bs_wa_hide_product('919800000001', (select id from public.bs_products where name = 'Pochampally silk')));
+select t.ok('hidden product not shown', not exists(select 1 from public.bs_wa_products((select id from public.bs_shops where word = 'ZQSILK'), 'Silk', 0)));
+
+-- Shop off = nothing shown
+select t.as_user('00000000-0000-0000-0000-00000000ab01');
+update public.bs_shops set active = false where word = 'ZQSILK';
+reset role;
+select t.ok('inactive shop not found by word', not exists(select 1 from public.bs_wa_shop('zqsilk')));
+select t.ok('inactive shop cannot add', t.fails($$select public.bs_wa_add_product('919800000001', 'Silk', 'Gadwal', 145000, 'm3', now() + interval '29 days')$$, 'no_shop'));
+select t.ok('wa_pending accepts shop step', t.rows($$select 1 from pg_constraint where conname = 'wa_pending_action_check' and pg_get_constraintdef(oid) like '%shop%'$$) = 1);
+
+reset role;
+
+$rxf_dry_50$;
+  -- ===== tests 99zj_wa_guard.sql =====
+  EXECUTE $rxf_dry_51$
+reset role;
+select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
+-- WhatsApp scam guard (20261126183000_wa_guard). Synthetic numbers only.
+reset role;
+grant usage on schema t to service_role;
+grant execute on all functions in schema t to service_role;
+insert into auth.users(id) values ('00000000-0000-0000-0000-00000000ac01') on conflict do nothing;
+insert into public.platform_owners(user_id) values ('00000000-0000-0000-0000-00000000ac01') on conflict do nothing;
+insert into auth.users(id) values ('00000000-0000-0000-0000-00000000ac02') on conflict do nothing;
+insert into public.wa_links(user_id, wa_number) values ('00000000-0000-0000-0000-00000000ac02', '919000000702');
+insert into public.wa_reply_allow(wa_number, name) values ('919000000703', 'Test driver');
+-- an old contact (first message 30 days ago)
+insert into public.wa_contacts(wa_number, created_at) values ('919000000704', now() - interval '30 days');
+
+set role service_role;
+select t.ok('a new number sending plain words is ok', public.wa_guard_check('919000000701', '{}') = 'ok');
+select t.ok('unknown signal words are ignored', public.wa_guard_check('919000000701', array['hello']) = 'ok');
+select t.ok('a new number sending a link is flagged', public.wa_guard_check('919000000701', array['link']) = 'flagged');
+select t.ok('flagged numbers are held', public.wa_guard_held('919000000701'));
+select t.ok('more signals add reasons, one row', public.wa_guard_check('919000000701', array['otp', 'link']) = 'flagged');
+reset role;
+select t.ok('reasons are merged without repeats', (select reasons from public.wa_guard where wa_number = '919000000701') = array['link', 'otp']);
+select t.ok('hits are counted', (select hits from public.wa_guard where wa_number = '919000000701') = 2);
+set role service_role;
+select t.ok('an app-linked number is never flagged', public.wa_guard_check('919000000702', array['link', 'money']) = 'ok');
+select t.ok('a reply-list number is never flagged', public.wa_guard_check('919000000703', array['bank']) = 'ok');
+select t.ok('an old contact sending a link is ok', public.wa_guard_check('919000000704', array['link']) = 'ok');
+select t.ok('a number with nothing is not held', not public.wa_guard_held('919000000799'));
+select t.ok('a bad number is refused', t.fails($$select public.wa_guard_check('12ab', '{}')$$, 'bad_number'));
+reset role;
+-- flood: an old contact sending 31 messages in 10 minutes
+insert into public.wa_events(wa_message_id, from_number, kind) select 'guardtest' || g, '919000000704', 'text' from generate_series(1, 31) g;
+set role service_role;
+select t.ok('too many messages in 10 minutes is flagged', public.wa_guard_check('919000000704', '{}') = 'flagged');
+reset role;
+select t.ok('flood is the reason', (select reasons from public.wa_guard where wa_number = '919000000704') = array['flood']);
+select t.ok('no message text column exists', not exists (select 1 from information_schema.columns where table_name = 'wa_guard' and column_name in ('text', 'body', 'message')));
+
+-- clients
+select t.as_user(null);
+select t.ok('visitors cannot read the list', t.fails($$select * from public.wa_guard$$));
+select t.ok('visitors cannot run the bot check', t.fails($$select public.wa_guard_check('919000000705', array['link'])$$));
+select t.as_user('00000000-0000-0000-0000-00000000ac02');
+select t.ok('signed-in users cannot read the list', t.fails($$select * from public.wa_guard$$));
+select t.ok('signed-in users cannot run the bot check', t.fails($$select public.wa_guard_held('919000000701')$$));
+select t.ok('signed-in non-owners cannot see the owner list', t.fails($$select public.wa_admin_guard()$$, 'not_allowed'));
+select t.ok('signed-in non-owners cannot clear a number', t.fails($$select public.wa_admin_guard_set('919000000701', 'cleared', null)$$, 'not_allowed'));
+
+-- owner
+select t.as_user('00000000-0000-0000-0000-00000000ac01');
+select t.ok('owner sees flagged numbers', jsonb_array_length(public.wa_admin_guard()) = 2);
+select t.ok('owner sees flagged first', public.wa_admin_guard()->0->>'status' = 'flagged');
+select t.ok('owner clears a number', public.wa_admin_guard_set('919000000701', 'cleared', 'my cousin') = '919000000701');
+select t.ok('owner blocks a 10-digit number (91 added)', public.wa_admin_guard_set('9000000706', 'blocked', null) = '919000000706');
+select t.ok('owner cannot set an unknown status', t.fails($$select public.wa_admin_guard_set('919000000701', 'deleted', null)$$, 'bad_status'));
+select t.ok('owner cannot set a bad phone', t.fails($$select public.wa_admin_guard_set('12', 'blocked', null)$$, 'bad_phone'));
+reset role;
+set role service_role;
+select t.ok('a cleared number is no longer held', not public.wa_guard_held('919000000701'));
+select t.ok('a cleared number stays cleared on new signals', public.wa_guard_check('919000000701', array['link']) = 'cleared');
+select t.ok('an owner-blocked number is held', public.wa_guard_held('919000000706'));
+select t.ok('a blocked number stays blocked', public.wa_guard_check('919000000706', array['otp']) = 'blocked');
+reset role;
+select t.ok('owner note kept', (select note from public.wa_guard where wa_number = '919000000701') = 'my cousin');
+select t.ok('owner-added row is marked owner', (select source from public.wa_guard where wa_number = '919000000706') = 'owner');
+
+reset role;
+
+$rxf_dry_51$;
+  -- ===== summary =====
+  EXECUTE $rxf_dry_52$
 
 reset role;
 do $s$
@@ -2836,6 +3421,6 @@ begin
   raise exception 'DRY RUN FINISHED (all changes rolled back): % passed, % failed. Failures: %', p, f, fails;
 end $s$;
 
-$rxf_dry_42$;
+$rxf_dry_52$;
 END
 $rxf_dry$;

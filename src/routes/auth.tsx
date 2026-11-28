@@ -8,7 +8,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { checkSavedSignIn } from "@/lib/session-check";
 import { useLang } from "@/lib/i18n";
 import { authUi, normalizeOtp, OTP_RESEND_SECONDS, otpProblem, safeNext, validEmail, validOtp, type OtpProblem } from "@/lib/auth-content";
-import { PilotAccessRequest } from "@/components/pilot-access-request";
 import { invitedRole, parseInvitation } from "@/lib/pilot-sharing";
 
 // Sign-in with a one-time code sent by email (owner decision 7 Nov 2026: "replace pilot codes with proper sign-in",
@@ -39,7 +38,7 @@ const problemText = { wrong: authUi.otpWrong, too_many: authUi.otpTooMany, bad_e
 function AuthPage() {
   const { t } = useLang();
   const navigate = useNavigate();
-  const { next, task, role: invited, ref: referral } = Route.useSearch();
+  const { next, task, role: invited } = Route.useSearch();
   const dest = next ?? "/pharmacy";
   const [checking, setChecking] = useState(true);
   const [offline, setOffline] = useState(false);
@@ -51,7 +50,7 @@ function AuthPage() {
   const [problem, setProblem] = useState<OtpProblem | null>(null);
   const [wait, setWait] = useState(0);
   // Password sign-in (owner, 8 Nov 2026): remembered on this phone once chosen.
-  const [mode, setMode] = useState<"code" | "password">(() => {
+  const [mode, setMode] = useState<"new" | "code" | "password">(() => {
     try { return localStorage.getItem("rxf-signin-mode") === "password" ? "password" : "code"; } catch { return "code"; }
   });
   const [password, setPassword] = useState("");
@@ -68,9 +67,10 @@ function AuthPage() {
     if (g.next) void navigate({ to: "/set-password", search: { next: g.next, ...(task ? { task } : {}) }, replace: true });
     else void navigate({ to: dest, search: task ? { task } : {}, replace: true });
   }
-  function pickMode(m: "code" | "password") {
+  function pickMode(m: "new" | "code" | "password") {
     setMode(m); setProblem(null); setPwErr(null);
-    try { localStorage.setItem("rxf-signin-mode", m); } catch { /* storage blocked */ }
+    // "Create account" is a one-time choice; the phone remembers only code / password for next time.
+    if (m !== "new") { try { localStorage.setItem("rxf-signin-mode", m); } catch { /* storage blocked */ } }
   }
   async function signInPassword(e: FormEvent) {
     e.preventDefault();
@@ -156,7 +156,7 @@ function AuthPage() {
   return (
     <SiteShell>
       <div className="mx-auto max-w-sm space-y-5 px-4 py-8">
-        <h1 className="text-3xl font-bold text-primary">{t(authUi.otpTitle)}</h1>
+        <h1 className="text-3xl font-bold text-primary">{t(mode === "new" && step === "email" ? authUi.newTitle : authUi.otpTitle)}</h1>
         {invited && <p className="font-semibold" role="status">{t(invitedRole[invited])}</p>}
         {next && (
           <div role="status" className="space-y-2 rounded-lg border-2 border-accent bg-accent/15 p-3">
@@ -173,13 +173,19 @@ function AuthPage() {
         )}
 
         {!checking && !offline && step === "email" && (
-          <div role="group" className="grid grid-cols-2 gap-2">
-            {(["code", "password"] as const).map((m) => (
-              <button key={m} type="button" aria-pressed={mode === m} onClick={() => pickMode(m)}
-                className={`min-h-12 rounded-xl border-2 font-bold ${mode === m ? "border-primary bg-primary text-primary-foreground" : "border-primary text-primary"}`}>
-                {t(m === "code" ? pwUi.tabCode : pwUi.tabPassword)}
-              </button>
-            ))}
+          <div className="space-y-2">
+            <div role="group" className="grid grid-cols-2 gap-2">
+              {(["code", "password"] as const).map((m) => (
+                <button key={m} type="button" aria-pressed={mode === m} onClick={() => pickMode(m)}
+                  className={`min-h-12 rounded-xl border-2 font-bold ${mode === m ? "border-primary bg-primary text-primary-foreground" : "border-primary text-primary"}`}>
+                  {t(m === "code" ? pwUi.tabCode : pwUi.tabPassword)}
+                </button>
+              ))}
+            </div>
+            <button type="button" aria-pressed={mode === "new"} onClick={() => pickMode("new")}
+              className={`min-h-12 w-full rounded-xl border-2 border-dashed font-bold ${mode === "new" ? "border-primary bg-primary text-primary-foreground" : "border-primary text-primary"}`}>
+              {t(pwUi.tabNew)}
+            </button>
           </div>
         )}
         {!checking && !offline && step === "email" && mode === "password" && (
@@ -198,6 +204,28 @@ function AuthPage() {
               {busy ? t(authUi.wait) : t(pwUi.signIn)}
             </Button>
             {pwErr && <p role="alert" className="rounded-lg bg-destructive/10 p-3 text-sm font-semibold text-destructive">{t(pwUi.problems[pwErr])}</p>}
+            {(pwErr === "wrong" || pwErr === "unconfirmed") && (
+              <button type="button" onClick={() => pickMode("new")} className="min-h-12 w-full rounded-xl border-2 border-primary font-bold text-primary">
+                {t(pwUi.tryNew)}
+              </button>
+            )}
+          </form>
+        )}
+
+        {!checking && !offline && step === "email" && mode === "new" && (
+          <form onSubmit={sendCode} className="space-y-4">
+            <div role="status" className="rounded-lg bg-secondary p-3 font-semibold">{t(authUi.newIntro)}</div>
+            <label className="block space-y-1">
+              <span className="font-semibold">{t(authUi.newName)}</span>
+              <input className={input} value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" disabled={busy} />
+            </label>
+            <label className="block space-y-1">
+              <span className="font-semibold">{t(authUi.email)}</span>
+              <input className={input} type="email" inputMode="email" value={email} onChange={(e) => { setEmail(e.target.value); setProblem(null); }} required autoComplete="email" disabled={busy} />
+            </label>
+            <Button type="submit" disabled={busy || !email.trim()} className="min-h-14 w-full text-xl font-bold">
+              {busy ? t(authUi.wait) : t(authUi.newSend)}
+            </Button>
           </form>
         )}
 
@@ -246,11 +274,6 @@ function AuthPage() {
 
         {problem && <p role="alert" className="rounded-lg bg-destructive/10 p-3 text-sm font-semibold text-destructive">{t(problemText[problem])}</p>}
         {!checking && !offline && <p className="rounded-lg bg-secondary p-3 text-sm">{t(authUi.otpShopNote)}</p>}
-        <PilotAccessRequest invited={invited} referral={referral} />
-        {/* Patients can still look around with the synthetic demo (nothing saved). */}
-        <Link to="/demo/$role" params={{ role: "patient" }} className="flex min-h-12 w-full items-center rounded-xl border-2 border-accent px-4 font-bold">
-          {t(authUi.pilotDemoPatient)} →
-        </Link>
       </div>
     </SiteShell>
   );
