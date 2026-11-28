@@ -20,12 +20,13 @@ const img = (mime = "image/jpeg"): Inbound => ({ id: "2", from: "919000000001", 
 
 Deno.test("hj: full flow text → confirm → proof → code + JOBS, no link", async () => {
   const f = fake();
-  assertStringIncludes((await handleHj(txt("HEALTH JOBS"), "en", f.ops))!, "any form");
+  assertStringIncludes((await handleHj(txt("HEALTH JOBS"), "en", f.ops))!, "Which job do you want?");
+  assertStringIncludes((await handleHj(txt("1"), "en", f.ops))!, "How will you send your details?");
   assertStringIncludes((await handleHj(txt("Raju GNM 4 years nurse Huzurabad"), "en", f.ops))!, "Is this correct?");
   assertStringIncludes((await handleHj(txt("1"), "en", f.ops))!, "Proof is a must");
   assertStringIncludes((await handleHj(txt("hello"), "en", f.ops))!, "Proof is a must"); // no proof, no profile
   const out = (await handleHj(img(), "en", f.ops))!;
-  assertStringIncludes(out, "HJ-1001"); assertStringIncludes(out, "*JOBS* – see jobs and apply right here"); assertEquals(/https?:/.test(out), false); // v29: no link
+  assertStringIncludes(out, "HJ-1001"); assertStringIncludes(out, "reference number: *HJ-1001*"); assertStringIncludes(out, "Send *9*, then *2*"); assertEquals(/https?:/.test(out), false); // v29: no link
   assertEquals(f.saved.length, 1); assertEquals(f.st.size, 0);
 });
 Deno.test("hj: resume photo as details; not in a step → undefined", async () => {
@@ -37,9 +38,15 @@ Deno.test("hj: resume photo as details; not in a step → undefined", async () =
 Deno.test("hj: unreadable, missing title, cancel, login reply", async () => {
   const f = fake(null);
   await handleHj(txt("HEALTH JOBS"), "en", f.ops);
-  assertStringIncludes((await handleHj(txt("blah"), "en", f.ops))!, "Could not read");
+  await handleHj(txt("2"), "en", f.ops);
+  assertStringIncludes((await handleHj(txt("blah blah"), "en", f.ops))!, "Could not read");
   const g = fake({ ...P, title: "" });
   await handleHj(txt("HEALTH JOBS"), "en", g.ops);
+  await handleHj(txt("9"), "en", g.ops);
+  await handleHj(txt("Physiotherapist"), "en", g.ops);
+  assertEquals(g.st.get("919000000001"), { step: "details", cat: "Physiotherapist" });
+  assertStringIncludes((await handleHj(txt("Raju 4 years"), "en", g.ops))!, "Physiotherapist"); // picked job fills the blank title
+  g.st.set("919000000001", { step: "details" });
   assertStringIncludes((await handleHj(txt("Raju GNM"), "en", g.ops))!, "Which job");
   assertStringIncludes((await handleHj(txt("0"), "en", g.ops))!, "stopped"); assertEquals(g.st.size, 0);
   assertStringIncludes((await handleHj(txt("JOBS LOGIN ABCDE12345"), "en", g.ops))!, "Logged in");
@@ -51,3 +58,25 @@ Deno.test("hj: proof kinds and profile clean-up", () => {
   assertEquals(p.name, "Raju"); assertEquals(p.experience_years, null);
   assert(toProfile({ title: "x", experience_years: 3.25 })!.experience_years === 3.3);
 });
+Deno.test("hj v29: intro numbered 1–4; a bare number says what to send, never goes to the AI", async () => {
+  const f = fake();
+  const cats = (await handleHj(txt("HEALTH JOBS"), "en", f.ops))!;
+  assert(cats.indexOf("1 – Staff nurse") < cats.indexOf("2 – Pharmacist") && cats.includes("9 – Other"));
+  const intro = (await handleHj(txt("2"), "en", f.ops))!;
+  assertStringIncludes(intro, "*Pharmacist* ✅");
+  assert(intro.indexOf("1️⃣ 📄 Resume") < intro.indexOf("2️⃣ 🎤 Voice") && intro.indexOf("2️⃣") < intro.indexOf("3️⃣ ⌨️ Typed") && intro.indexOf("3️⃣") < intro.indexOf("4️⃣ 📝"));
+  assertStringIncludes((await handleHj(txt("1"), "en", f.ops))!, "resume PDF or photo");
+  assertStringIncludes((await handleHj(txt("2"), "en", f.ops))!, "Hold the mic");
+  assertStringIncludes((await handleHj(txt("3"), "te", f.ops))!, "టైప్");
+  assertStringIncludes((await handleHj(txt("4"), "en", f.ops))!, "on paper");
+  assertStringIncludes((await handleHj(txt("Raju GNM 4 years nurse Huzurabad"), "en", f.ops))!, "Is this correct?");
+});
+Deno.test("hj v29: job picked by name; a resume sent first skips the question; Telugu list", async () => {
+  const f = fake();
+  assertStringIncludes((await handleHj(txt("health jobs"), "te", f.ops))!, "ఏ ఉద్యోగం కావాలి?");
+  assertStringIncludes((await handleHj(txt("lab"), "te", f.ops))!, "ల్యాబ్ టెక్నీషియన్");
+  const g = fake();
+  await handleHj(txt("HEALTH JOBS"), "en", g.ops);
+  assertStringIncludes((await handleHj(img("application/pdf"), "en", g.ops))!, "Is this correct?");
+});
+

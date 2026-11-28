@@ -15,7 +15,8 @@ export type JobsState =
   | { a: "browse"; codes: string[]; sel?: string }
   | { a: "post"; step: "title" | "place" | "pay" | "note" | "confirm"; d: Draft }
   | { a: "review"; job: string; seeker: string }
-  | { a: "share"; job: string };
+  | { a: "share"; job: string }
+  | { a: "menu" };
 export type Seeker = { number: string; code: string; p: HjProfile; proofs: string[] };
 export type MyJob = Job & { applicants: { code: string; status: string }[] };
 export type JobsOps = {
@@ -39,6 +40,8 @@ export type JobsOps = {
   share(seeker: string, jobCode: string, yes: boolean): Promise<{ job: Job } | null>;
   /** short-lived links for the employer's WhatsApp to fetch the proof files (sent as files, not shown as links). */
   proofLinks(paths: string[]): Promise<string[]>;
+  /** v29: Jobs menu "1 – I want a job" starts HEALTH JOBS (hjres.ts) for this number. */
+  startResume(n: string, l: Lang): Promise<Out[]>;
 };
 
 const T = (l: Lang, te: string, en: string) => (l === "te" ? te : en);
@@ -64,6 +67,14 @@ export const isJobsWord = (t: string) => {
   const s = t.trim();
   return LIST.test(s) || POST.test(s) || MINE.test(s) || APPLY.test(s) || SHORT.test(s) || CLOSE.test(s) || SHARE.test(s) || NOSHARE.test(s);
 };
+
+/** v29 (owner: "the option should be clear with numbers"): the welcome menu's 9 opens this. */
+export const MENU_NO = "9";
+export function menuText(l: Lang): string {
+  return T(l,
+    "💼 *ఉద్యోగాలు* — ఒక సంఖ్య పంపండి:\n1 – 🙋 నాకు ఉద్యోగం కావాలి (రెజ్యూమ్ పంపండి)\n2 – 🔎 ఉద్యోగాలు చూసి అప్లై చేయండి\n3 – 🏥 ఉద్యోగం ఇవ్వాలి (ఉద్యోగ ప్రకటన)\n4 – 📋 నేను పోస్ట్ చేసిన ఉద్యోగాలు\nవెనక్కి: 0",
+    "💼 *Jobs* — reply a number:\n1 – 🙋 I want a job (send my resume)\n2 – 🔎 See open jobs and apply\n3 – 🏥 I want to hire (post a job)\n4 – 📋 My posted jobs\nBack: 0");
+}
 
 const blank: Draft = { title: "", place: "", pay: "", note: "" };
 const dash = (s: string) => (s && s.trim() ? s.trim() : "—");
@@ -246,7 +257,17 @@ export async function handleWaJobs(m: Inbound, lang: Lang, ops: JobsOps): Promis
   if ((x = NOSHARE.exec(text))) return share(n, codeOf(x[1]!), false, lang, ops);
   if ((x = APPLY.exec(text)) && x[2]) return apply(n, codeOf(x[2]), lang, ops);
 
-  const { st } = await ops.state(n);
+  const { st, other } = await ops.state(n);
+  if (!st && text === MENU_NO && !other) { await ops.set(n, { a: "menu" }, 1); return say(menuText(lang)); }
+  if (st?.a === "menu") {
+    if (text === "1") { await ops.clear(n); return ops.startResume(n, lang); }
+    if (text === "2") return list(n, lang, ops);
+    if (text === "3") { await ops.set(n, { a: "post", step: "title", d: { ...blank } }, 1); return say(ask("title", lang)); }
+    if (text === "4") { await ops.clear(n); return mine(n, lang, ops); }
+    if (/^\d$/.test(text) && text !== "0") return say(menuText(lang));
+    await ops.clear(n);
+    return undefined;
+  }
   if (!st) {
     return APPLY.test(text) ? say(T(lang, "JOBS పంపి, ఉద్యోగం ఎంచుకుని, తర్వాత APPLY పంపండి.", "Send JOBS, pick a job, then send APPLY.")) : undefined;
   }
