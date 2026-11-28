@@ -7,7 +7,7 @@
 // Jobs only, never medicines. A job post may not ask for money or carry links / phone numbers.
 // Pure logic: every database call goes through JobsOps (handler.ts implements it with the service role).
 import type { Inbound, Lang, Out } from "./bot.ts";
-import type { HjProfile } from "./hjres.ts";
+import { GREET, type HjProfile } from "./hjres.ts";
 
 export type Job = { id: string; code: string; title: string; place: string; pay: string; note: string; employer: string; status: string };
 export type Draft = { title: string; place: string; pay: string; note: string };
@@ -271,6 +271,7 @@ export async function handleWaJobs(m: Inbound, lang: Lang, ops: JobsOps): Promis
   if (!st) {
     return APPLY.test(text) ? say(T(lang, "JOBS పంపి, ఉద్యోగం ఎంచుకుని, తర్వాత APPLY పంపండి.", "Send JOBS, pick a job, then send APPLY.")) : undefined;
   }
+  if (GREET.test(text)) { await ops.clear(n); return undefined; } // v29c: Hi always leaves a jobs step
   if (CANCEL.test(text)) {
     await ops.clear(n);
     return st.a === "post" ? say(T(lang, "సరే, ఆపాం. మళ్ళీ POST JOB పంపవచ్చు.", "OK, stopped. Send POST JOB to start again.")) : undefined;
