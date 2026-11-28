@@ -1,11 +1,16 @@
 // v25 (owner, 28 Nov 2026: "the full ride must happen inside the WhatsApp bot using menus/buttons; the web page is
 // optional only"): Karimnagar Auto end to end in chat, for passengers AND drivers, with reply buttons (max 3).
-// Passenger: any message → Book auto / My ride / Cancel ride. Book → share location + village name (typed or a Telugu
-// voice note) → "Finding nearby auto…" → the nearest online drivers get Accept / Skip → first Accept wins, the others
-// get "Ride taken" → passenger gets the driver's name + phone (contact card = Call button) → Driver coming → Arrived →
-// Ride started → Ride completed. Cancel works until the ride starts. Nobody accepts in 3 minutes → Try again.
-// Driver: Go online (→ share location) / Go offline / My ride; after Accept: Arrived → Start ride → Complete ride, then
-// back online. One active ride per passenger and per driver (the database enforces both). No fares anywhere.
+// v25.1 (owner, after a live ride test, 28 Nov 2026): ONE ask for pickup — a location pin, any typed place (not only
+// the suggested ones), or a voice note all start the search right away; no second "village" question. Contact is
+// one-way: the driver gets the passenger's number (contact card = Call), but the passenger never gets the driver's
+// number — the passenger reaches the driver only by typing a message here, forwarded through the bot.
+// Passenger: any message → Book auto / My ride / Cancel ride. Book → share pickup (one of the three ways above) →
+// "Finding nearby auto…" → the nearest online drivers get Accept / Skip → first Accept wins, the others get "Ride
+// taken" → passenger gets the driver's name (no phone) → Driver coming → Arrived → Ride started → Ride completed.
+// Cancel works until the ride starts. Nobody accepts in 3 minutes → Try again.
+// Driver: Go online (→ share location) / Go offline / My ride; after Accept: gets the passenger's contact card,
+// Arrived → Start ride → Complete ride, then back online. One active ride per passenger and per driver (the database
+// enforces both). No fares anywhere.
 // Rides live in public.ride_requests (same as the auto app, which keeps working); every call goes through AutoOps
 // (ka_wa_* service-role functions, migration 20261128010000_ka_wa_rides). Live replies still only reach the tester list.
 import type { Inbound, Lang, Out } from "./bot.ts";
@@ -40,6 +45,9 @@ export type AutoOps = {
   step(n: string, rideId: string, step: "arrived" | "start" | "done"): Promise<{ ok: boolean; reason?: string; ride?: Ride }>;
   /** Cancel until the ride starts; driver_phone = the driver to tell. */
   cancel(n: string): Promise<{ ok: boolean; reason?: string; driver_phone?: string | null }>;
+  /** Passenger → driver quick message on a confirmed ride (the driver never gets the passenger's number removed; this is
+   *  the passenger's only way to reach the driver, since the passenger is not given the driver's number). */
+  say(n: string, body: string): Promise<{ ok: boolean; reason?: string }>;
   /** How far drivers are searched, in km. */
   radiusKm(): Promise<number>;
   /** Voice note → words (Telugu). null when speech is not set up; "" when nothing was heard. */
@@ -128,19 +136,18 @@ export const villageOf = (t: string): string | null => {
 };
 const tel = (p: string | null | undefined) => (p ? `+${p}` : "");
 
-function askDetails(lang: Lang, r: Ride): Out {
-  if (!r.has_pin) {
-    return { askLocation: true, text: T(lang,
-      `📍 మీరు ఎక్కడ ఉన్నారు? క్రింద "Send location" నొక్కండి.${r.village ? "" : "\nతర్వాత మీ ఊరి పేరు పంపండి (టైప్ లేదా వాయిస్ మెసేజ్)."}`,
-      `📍 Where are you? Tap "Send location" below.${r.village ? "" : "\nThen send your village name (type it or send a voice note)."}`) };
-  }
-  return say(lang, "🏘️ మీ ఊరి పేరు పంపండి (టైప్ చేయండి లేదా తెలుగులో వాయిస్ మెసేజ్).", "🏘️ Send your village name (type it, or a Telugu voice note).");
+/** One ask, nothing after it: a pin, a typed place (any place, not only the suggested ones), or a voice note all
+ *  start the search immediately — no second question. */
+function askLocation(lang: Lang): Out {
+  return { askLocation: true, text: T(lang,
+    `📍 మీ లొకేషన్ షేర్ చేయండి.\nక్రింద "Send location" నొక్కండి.\nపని చేయకపోతే: 📎 → Location.\n(లేదా మీరు ఉన్న చోటు పేరు టైప్ చేయండి లేదా వాయిస్ మెసేజ్ పంపండి — ఏ ఊరి పేరైనా పర్వాలేదు.)`,
+    `📍 Share your location.\nTap "Send location" below.\nIf that doesn't work: 📎 → Location.\n(Or type where you are, or send a voice note — any place name works.)`) };
 }
 
-/** A ride waiting for details got one more: ask for the rest, or start the search. */
+/** A ride waiting for pickup got its first useful detail (a pin OR a place name): start the search right away. */
 async function detailsOrSearch(lang: Lang, ops: AutoOps, r: Ride | null): Promise<Out[]> {
   if (!r) return [passengerMenu(lang)];
-  if (!r.has_pin || !r.village) return [askDetails(lang, r)];
+  if (!r.has_pin && !r.village) return [askLocation(lang)];
   const offers = await ops.search(r.id);
   if (!offers.length) {
     const km = await ops.radiusKm();
@@ -161,14 +168,15 @@ export function offerFor(o: Offer, r: Ride): Out {
 
 const contact = (to: string, name: string, phone: string): Out => ({ to, contact: { name, phone } });
 
-/** Passenger's view of their ride (My ride). */
+/** Passenger's view of their ride (My ride). No driver phone number here: the passenger reaches the driver only by
+ *  typing a message (forwarded through the bot); the driver can call the passenger directly. */
 function rideView(lang: Lang, r: Ride): Out {
   const s = r.status === "AWAITING_LOCATION" ? T(lang, "వివరాలు కావాలి", "waiting for your details")
     : r.status === "SEARCHING" ? T(lang, "🔎 ఆటో కోసం వెతుకుతున్నాం", "🔎 finding an auto")
     : r.started ? T(lang, "▶️ రైడ్ జరుగుతోంది", "▶️ ride started")
     : r.arrived ? T(lang, "📍 ఆటో వచ్చింది", "📍 auto has arrived") : T(lang, "🛺 డ్రైవర్ వస్తున్నారు", "🛺 driver coming");
-  const drv = r.driver_phone ? T(lang, `\nడ్రైవర్: ${r.driver_name ?? ""} ${tel(r.driver_phone)}${r.auto_number ? ` · ${r.auto_number}` : ""}`,
-    `\nDriver: ${r.driver_name ?? ""} ${tel(r.driver_phone)}${r.auto_number ? ` · ${r.auto_number}` : ""}`) : "";
+  const drv = r.driver_phone ? T(lang, `\nడ్రైవర్: ${r.driver_name ?? ""}${r.auto_number ? ` · ${r.auto_number}` : ""}${r.started ? "" : "\n💬 డ్రైవర్‌కి చెప్పాలంటే ఇక్కడే టైప్ చేయండి."}`,
+    `\nDriver: ${r.driver_name ?? ""}${r.auto_number ? ` · ${r.auto_number}` : ""}${r.started ? "" : "\n💬 Type here to tell the driver something."}`) : "";
   return { text: T(lang, `📍 మీ రైడ్: ${s}${r.village ? `\n🏘️ ${r.village}` : ""}${drv}`, `📍 Your ride: ${s}${r.village ? `\n🏘️ ${r.village}` : ""}${drv}`),
     ...(r.started ? {} : { buttons: [B.cancel(lang)] }) };
 }
@@ -238,12 +246,19 @@ export async function handleAutos(m: Inbound, lang: Lang, ops: AutoOps): Promise
   const reg = isRegister(text);
   if (reg) return register(n, lang, ops, reg[2]?.trim() || m.name || null);
 
-  // Typed village name while the ride waits for it.
+  // Typed place name while the ride waits for pickup: any place works, not only the suggested ones; starts the
+  // search right away (no second question).
   const r = await ops.myRide(n);
   if (r?.status === "AWAITING_LOCATION") {
     const v = villageOf(text);
-    if (v && !r.village) return detailsOrSearch(lang, ops, await ops.pickup(r.id, null, null, v));
-    if (v && r.village && !r.has_pin) return [askDetails(lang, r)];
+    if (v) return detailsOrSearch(lang, ops, await ops.pickup(r.id, null, null, v));
+  }
+  // Confirmed ride, not yet started: the passenger has no driver number, so any plain message goes to the driver.
+  if (r?.status === "CONFIRMED" && !r.started) {
+    const sent = await ops.say(n, text);
+    if (sent.ok) return [say(lang, `✅ డ్రైవర్‌కి పంపాం: "${text.slice(0, 120)}"`, `✅ Sent to your driver: "${text.slice(0, 120)}"`)];
+    if (sent.reason === "too_many") return [say(lang, "చాలా మెసేజ్‌లు పంపారు. డ్రైవర్‌కి కాల్ వచ్చే వరకు వేచి ఉండండి.", "Too many messages sent. Please wait for your driver.")];
+    return undefined;
   }
   return undefined;
 }
@@ -251,7 +266,7 @@ export async function handleAutos(m: Inbound, lang: Lang, ops: AutoOps): Promise
 async function book(n: string, lang: Lang, ops: AutoOps): Promise<Out[]> {
   const { ride, existing } = await ops.book(n);
   if (existing) return [{ ...rideView(lang, ride), text: T(lang, "మీకు ఇప్పటికే ఒక రైడ్ ఉంది (ఒకేసారి ఒకటే).\n", "You already have a ride (one at a time).\n") + rideView(lang, ride).text }];
-  return [askDetails(lang, ride)];
+  return [askLocation(lang)];
 }
 
 async function myRide(n: string, lang: Lang, ops: AutoOps): Promise<Out[]> {
@@ -281,7 +296,7 @@ async function cancel(n: string, lang: Lang, ops: AutoOps, pressed: boolean): Pr
 
 async function retry(n: string, lang: Lang, ops: AutoOps): Promise<Out[]> {
   const cur = await ops.myRide(n);
-  if (cur) return cur.status === "AWAITING_LOCATION" ? [askDetails(lang, cur)] : [rideView(lang, cur)];
+  if (cur) return cur.status === "AWAITING_LOCATION" ? [askLocation(lang)] : [rideView(lang, cur)];
   const r = await ops.retry(n);
   if (!r) return book(n, lang, ops);
   return detailsOrSearch(lang, ops, r);
@@ -307,10 +322,9 @@ async function rideButton(n: string, lang: Lang, ops: AutoOps, kind: string, id:
     }
     const r = a.ride;
     const out: Out[] = [];
-    // Passenger: driver name + phone + Call (contact card), then "Driver coming".
-    out.push({ to: r.passenger_phone, text: `✅ ఆటో దొరికింది! / Auto found!\n👤 ${r.driver_name ?? ""}${r.auto_number ? `\n🛺 ${r.auto_number}` : ""}\n📞 ${tel(r.driver_phone)}\n🛺 డ్రైవర్ వస్తున్నారు. / Driver coming.`,
+    // Passenger: driver name (no phone number) + "Driver coming"; message the driver by typing here.
+    out.push({ to: r.passenger_phone, text: `✅ ఆటో దొరికింది! / Auto found!\n👤 ${r.driver_name ?? ""}${r.auto_number ? `\n🛺 ${r.auto_number}` : ""}\n🛺 డ్రైవర్ వస్తున్నారు. / Driver coming.\n💬 డ్రైవర్‌కి చెప్పాలంటే ఇక్కడే టైప్ చేయండి. / Type here to message the driver.`,
       buttons: [{ id: ID.my, title: "📍 My ride" }, { id: ID.cancel, title: "❌ Cancel ride" }] });
-    if (r.driver_phone) out.push(contact(r.passenger_phone, r.driver_name || "Auto driver", r.driver_phone));
     // Driver: where to go, the passenger to call, and the next buttons.
     out.push(say(lang, `✅ రైడ్ మీదే! 🏘️ ${r.village ?? "-"}`, `✅ The ride is yours! 🏘️ ${r.village ?? "-"}`));
     if (r.lat != null && r.lng != null) out.push({ location: { lat: r.lat, lng: r.lng, name: r.village ?? "Pickup" } });
@@ -359,13 +373,13 @@ export function newsOut(x: AutoNews): Out[] {
   const to = x.phone;
   switch (x.event) {
     case "CONFIRMED": {
-      // Accepted in the auto app: that app still asks the passenger's PIN at pickup.
+      // Accepted in the auto app: that app still asks the passenger's PIN at pickup. No driver phone number here:
+      // the passenger reaches the driver only by typing a message.
       const pin = x.ride_code.split("").join(" ");
-      const out: Out[] = [{ to, text: [`✅ ఆటో దొరికింది! / Auto found!`, `👤 ${x.driver_name_te || x.driver_name || ""}`, x.auto_number ? `🛺 ${x.auto_number}` : "",
-        `📞 +${x.driver_phone ?? ""}`, `🛺 డ్రైవర్ వస్తున్నారు. / Driver coming.`, "", `🔐 PIN: *${pin}* (ఆటో ఎక్కినప్పుడు చెప్పండి / tell the driver when you get in)`].filter(Boolean).join("\n"),
+      return [{ to, text: [`✅ ఆటో దొరికింది! / Auto found!`, `👤 ${x.driver_name_te || x.driver_name || ""}`, x.auto_number ? `🛺 ${x.auto_number}` : "",
+        `🛺 డ్రైవర్ వస్తున్నారు. / Driver coming.`, "", `🔐 PIN: *${pin}* (ఆటో ఎక్కినప్పుడు చెప్పండి / tell the driver when you get in)`,
+        "", `💬 డ్రైవర్‌కి చెప్పాలంటే ఇక్కడే టైప్ చేయండి. / Type here to message the driver.`].filter(Boolean).join("\n"),
         buttons: [{ id: ID.my, title: "📍 My ride" }, { id: ID.cancel, title: "❌ Cancel ride" }] }];
-      if (x.driver_phone) out.push(contact(to, x.driver_name || "Auto driver", x.driver_phone));
-      return out;
     }
     case "ARRIVED": return [{ to, text: "📍 మీ ఆటో వచ్చింది! / Your auto has arrived!" }];
     case "STARTED": return [{ to, text: "▶️ రైడ్ ప్రారంభమైంది. సురక్షిత ప్రయాణం! / Ride started. Have a safe ride!" }];

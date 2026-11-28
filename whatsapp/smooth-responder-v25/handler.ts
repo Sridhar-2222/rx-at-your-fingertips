@@ -564,6 +564,11 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
       return { ok: !!r.ok, reason: r.reason, ride: rideOf(r.ride) ?? undefined };
     },
     async cancel(n) { const r = must(await db.rpc("ka_wa_cancel_svc", { p_phone: n })).data ?? {}; return { ok: !!r.ok, reason: r.reason, driver_phone: r.driver_phone ?? null }; },
+    async say(n, body) {
+      const r = must(await db.rpc("auto_wa_ride_say_svc", { p_phone: n, p_body: body })).data ?? {};
+      log("ka_say", { ok: !!r.ok, reason: r.reason ?? null });
+      return { ok: !!r.ok, reason: r.reason };
+    },
     async radiusKm() {
       const r = must(await db.from("dispatch_settings").select("search_radius_m").limit(1).maybeSingle());
       return Math.round(Number(r.data?.search_radius_m ?? 3000) / 100) / 10;

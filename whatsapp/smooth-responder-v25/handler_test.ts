@@ -314,10 +314,11 @@ Deno.test("v15: ride news route needs the database key; sends each news once, dr
   assertEquals((await handle(req(null), f.deps, env)).status, 401);   // no news header → normal Meta path → bad signature
   assertEquals((await handle(req(key), f.deps, env)).status, 200);
   await f.settle();
-  // v25: the news text, then the driver's contact card (Call button).
-  assertEquals(f.out.length, 2);
+  // v25.1: just the news text — no driver contact card here. The passenger is never given the driver's phone
+  // number (one-way contact: the driver can call the passenger; the passenger reaches the driver by typing).
+  assertEquals(f.out.length, 1);
   assertEquals(f.out.every((o) => o.status === "dry_run"), true);
-  assertEquals(f.out.map((o) => o.reply_to), ["auto:r1:CONFIRMED", "auto:r1:CONFIRMED#1"]);
+  assertEquals(f.out.map((o) => o.reply_to), ["auto:r1:CONFIRMED"]);
 });
 
 // ---- v18 scam guard ----
