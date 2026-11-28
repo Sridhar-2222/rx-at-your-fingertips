@@ -187,7 +187,7 @@ export async function processRow(id: number, deps: Deps, env: Env) {
       const v = await voice0(m);
       if (!v || !v.heard) return v;
       const st = await deps.hj!.state(m.from).catch(() => null);
-      if (st?.hj?.step === "details") return { heard: v.heard, say: v.heard };
+      if (st?.hj?.step === "details" || st?.hj?.step === "category") return { heard: v.heard, say: v.heard };
       // v29: inside a POST JOB step, a voice note is the answer (role, place, pay, details), not a bot command.
       const wj = deps.waJobs ? await deps.waJobs.state(m.from).catch(() => null) : null;
       return wj?.st?.a === "post" && wj.st.step !== "confirm" ? { heard: v.heard, say: v.heard } : v;
@@ -947,6 +947,10 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
       must(await db.from("hj_wa_applications").update({ status: yes ? "shared" : "declined", updated_at: new Date().toISOString() }).eq("id", String(row.id)));
       log("wajob_share", { yes });
       return { job: jobOf(row.hj_wa_jobs as Record<string, unknown>) };
+    },
+    async startResume(n, l) {
+      const r = await handleHj({ id: "jobs-menu", from: n, text: "HEALTH JOBS", kind: "text", phoneNumberId: null }, l, hj);
+      return [{ text: r ?? "" }];
     },
     async proofLinks(paths) {
       const out: string[] = [];

@@ -39,6 +39,7 @@ function fake() {
     async share(seeker, jc, yes) { const a = apps.find((x) => x.seeker === seeker && x.job === jc && x.status === "shortlisted"); if (!a) return null;
       a.status = yes ? "shared" : "declined"; return { job: jobs.find((y) => y.code === jc)! }; },
     async proofLinks(paths) { return paths.map((p) => `https://signed.example/${p}`); },
+    async startResume() { return [{ text: "RESUME_STARTED" }]; },
   };
   return { ops, pend, jobs, apps };
 }
@@ -207,3 +208,22 @@ Deno.test("codes and words", () => {
   // the auto relay never forwards these to a passenger
   assert(isBotWordForTest("POST JOB") && isBotWordForTest("my jobs") && !isBotWordForTest("coming in 5 min"));
 });
+Deno.test("v29 menu: 9 opens the Jobs menu; 1 starts the resume, 2 lists, 3 posts, 4 my jobs; busy elsewhere = left alone", async () => {
+  const f = fake();
+  assertStringIncludes(all(await send(f, SEEK, "9")), "1 – 🙋 I want a job");
+  assertEquals(all(await send(f, SEEK, "1")), "RESUME_STARTED");
+  assertEquals(f.pend.has(SEEK), false);
+  await send(f, SEEK, "9");
+  assertStringIncludes(all(await send(f, SEEK, "2")), "No jobs posted yet");
+  await send(f, EMP, "9");
+  assertStringIncludes(all(await send(f, EMP, "3")), "Which job?");
+  await send(f, EMP, "Nurse"); await send(f, EMP, "Karimnagar"); await send(f, EMP, "15000"); await send(f, EMP, "skip"); await send(f, EMP, "1");
+  await send(f, EMP, "9");
+  assertStringIncludes(all(await send(f, EMP, "4")), "JB-1");
+  await send(f, SEEK, "9");
+  assertStringIncludes(all(await send(f, SEEK, "7")), "reply a number");
+  assertEquals(await send(f, SEEK, "hello"), undefined);
+  f.pend.set(SEEK, { action: "hj_resume", st: { a: "menu" } });
+  assertEquals(await send(f, SEEK, "9"), undefined); // "9 – Other" in the resume step stays with hjres
+});
+
