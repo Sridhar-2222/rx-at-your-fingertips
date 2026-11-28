@@ -60,7 +60,7 @@ async function postJob(f: ReturnType<typeof fake>, title = "Staff nurse") {
 
 Deno.test("POST JOB walks role → place → pay → details → confirm and posts", async () => {
   const f = fake();
-  assertStringIncludes(all(await send(f, EMP, "post job")), "Which job?");
+  assertStringIncludes(all(await send(f, EMP, "post job")), "What kind of worker");
   assertStringIncludes(all(await send(f, EMP, "Staff nurse")), "Where?");
   assertStringIncludes(all(await send(f, EMP, "Karimnagar")), "Pay per month?");
   assertStringIncludes(all(await send(f, EMP, "18000")), "Or SKIP");
@@ -216,7 +216,7 @@ Deno.test("v29 menu: 9 opens the Jobs menu; 1 starts the resume, 2 lists, 3 post
   await send(f, SEEK, "9");
   assertStringIncludes(all(await send(f, SEEK, "2")), "No jobs posted yet");
   await send(f, EMP, "9");
-  assertStringIncludes(all(await send(f, EMP, "3")), "Which job?");
+  assertStringIncludes(all(await send(f, EMP, "3")), "What kind of worker");
   await send(f, EMP, "Nurse"); await send(f, EMP, "Karimnagar"); await send(f, EMP, "15000"); await send(f, EMP, "skip"); await send(f, EMP, "1");
   await send(f, EMP, "9");
   assertStringIncludes(all(await send(f, EMP, "4")), "JB-1");
@@ -236,3 +236,21 @@ Deno.test("v29c: Hi in the middle of POST JOB or the Jobs menu leaves it", async
   assertEquals(f.pend.has(EMP), false);
 });
 
+
+Deno.test("v29e POST JOB: header → job list → pick fills the role; 0 goes back; 9 lets them type", async () => {
+  const f = fake();
+  await send(f, EMP, "POST JOB");
+  assertStringIncludes(all(await send(f, EMP, "3")), "2 – Plumber");
+  assertStringIncludes(all(await send(f, EMP, "0")), "What kind of worker");
+  await send(f, EMP, "3");
+  assertStringIncludes(all(await send(f, EMP, "2")), "Where?");
+  await send(f, EMP, "Karimnagar"); await send(f, EMP, "600 per day");
+  assertStringIncludes(all(await send(f, EMP, "skip")), "💼 Plumber");
+  const g = fake();
+  await send(g, EMP, "POST JOB");
+  assertStringIncludes(all(await send(g, EMP, "9")), "Type its name");
+  assertStringIncludes(all(await send(g, EMP, "Hotel waiter")), "Where?");
+  const h = fake();
+  await send(h, EMP, "POST JOB");
+  assertStringIncludes(all(await send(h, EMP, "77")), "What kind of worker"); // a wrong number gets the list again
+});

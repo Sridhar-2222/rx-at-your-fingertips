@@ -8,12 +8,13 @@
 // Pure logic: every database call goes through JobsOps (handler.ts implements it with the service role).
 import type { Inbound, Lang, Out } from "./bot.ts";
 import { GREET, type HjProfile } from "./hjres.ts";
+import { OTHER, findJob, groupText, pickGroup, pickSub, subText } from "./jobcats.ts";
 
 export type Job = { id: string; code: string; title: string; place: string; pay: string; note: string; employer: string; status: string };
 export type Draft = { title: string; place: string; pay: string; note: string };
 export type JobsState =
   | { a: "browse"; codes: string[]; sel?: string }
-  | { a: "post"; step: "title" | "place" | "pay" | "note" | "confirm"; d: Draft }
+  | { a: "post"; step: "title" | "place" | "pay" | "note" | "confirm"; d: Draft; g?: number } // v29e: g = header picked (-1 = typing)
   | { a: "review"; job: string; seeker: string }
   | { a: "share"; job: string }
   | { a: "menu" };
@@ -72,8 +73,8 @@ export const isJobsWord = (t: string) => {
 export const MENU_NO = "9";
 export function menuText(l: Lang): string {
   return T(l,
-    "💼 *ఉద్యోగాలు* — ఒక సంఖ్య పంపండి:\n1 – 🙋 నాకు ఉద్యోగం కావాలి (రెజ్యూమ్ పంపండి)\n2 – 🔎 ఉద్యోగాలు చూసి అప్లై చేయండి\n3 – 🏥 ఉద్యోగం ఇవ్వాలి (ఉద్యోగ ప్రకటన)\n4 – 📋 నేను పోస్ట్ చేసిన ఉద్యోగాలు\nవెనక్కి: 0",
-    "💼 *Jobs* — reply a number:\n1 – 🙋 I want a job (send my resume)\n2 – 🔎 See open jobs and apply\n3 – 🏥 I want to hire (post a job)\n4 – 📋 My posted jobs\nBack: 0");
+    "💼 *ఉద్యోగాలు* — ఒక సంఖ్య పంపండి:\n1 – 🙋 నాకు ఉద్యోగం కావాలి (రెజ్యూమ్ పంపండి)\n2 – 🔎 ఉద్యోగాలు చూసి అప్లై చేయండి\n3 – 🏢 ఉద్యోగం ఇవ్వాలి (ఉద్యోగ ప్రకటన)\n4 – 📋 నేను పోస్ట్ చేసిన ఉద్యోగాలు\nవెనక్కి: 0",
+    "💼 *Jobs* — reply a number:\n1 – 🙋 I want a job (send my resume)\n2 – 🔎 See open jobs and apply\n3 – 🏢 I want to hire (post a job)\n4 – 📋 My posted jobs\nBack: 0");
 }
 
 const blank: Draft = { title: "", place: "", pay: "", note: "" };
@@ -229,10 +230,10 @@ async function mine(n: string, l: Lang, ops: JobsOps): Promise<Out[]> {
 const LIMITS = { title: 60, place: 40, pay: 30, note: 300 } as const;
 function ask(step: "title" | "place" | "pay" | "note", l: Lang): string {
   return {
-    title: T(l, "💼 ఏ ఉద్యోగం? (ఉదా: స్టాఫ్ నర్స్, ఫార్మసిస్ట్, ల్యాబ్ టెక్నీషియన్)", "💼 Which job? (e.g. Staff nurse, Pharmacist, Lab technician)"),
+    title: groupText(l, "employer"), // v29e: header list first, then the jobs under it
     place: T(l, "📍 ఎక్కడ? (ఊరు / ప్రాంతం)", "📍 Where? (town / area)"),
     pay: T(l, "💰 నెల జీతం? (ఉదా: 15000, లేదా 'మాట్లాడుదాం')", "💰 Pay per month? (e.g. 15000, or 'talk')"),
-    note: T(l, "🏥 ఆసుపత్రి / క్లినిక్ పేరు, ఇతర వివరాలు (సమయం, అనుభవం). లేకపోతే SKIP.", "🏥 Hospital / clinic name and other details (timings, experience). Or SKIP."),
+    note: T(l, "🏢 మీ షాప్ / సంస్థ పేరు, ఇతర వివరాలు (సమయం, అనుభవం, చదువు). లేకపోతే SKIP.", "🏢 Your shop / firm name and other details (timings, experience, education). Or SKIP."),
   }[step];
 }
 
@@ -272,6 +273,11 @@ export async function handleWaJobs(m: Inbound, lang: Lang, ops: JobsOps): Promis
     return APPLY.test(text) ? say(T(lang, "JOBS పంపి, ఉద్యోగం ఎంచుకుని, తర్వాత APPLY పంపండి.", "Send JOBS, pick a job, then send APPLY.")) : undefined;
   }
   if (GREET.test(text)) { await ops.clear(n); return undefined; } // v29c: Hi always leaves a jobs step
+  // v29e: inside the job list of one header, 0 goes back to the header list (not stop).
+  if (st.a === "post" && st.step === "title" && st.g !== undefined && st.g >= 0 && text === "0") {
+    await ops.set(n, { a: "post", step: "title", d: st.d }, 1);
+    return say(ask("title", lang));
+  }
   if (CANCEL.test(text)) {
     await ops.clear(n);
     return st.a === "post" ? say(T(lang, "సరే, ఆపాం. మళ్ళీ POST JOB పంపవచ్చు.", "OK, stopped. Send POST JOB to start again.")) : undefined;
@@ -322,7 +328,25 @@ export async function handleWaJobs(m: Inbound, lang: Lang, ops: JobsOps): Promis
     return say(draftText(d, lang));
   }
   const step = st.step;
-  const value = step === "note" && SKIP.test(text) ? "" : text;
+  let value = step === "note" && SKIP.test(text) ? "" : text;
+  if (step === "title") {
+    // v29e: header number → its job list; job number → that job; 9 → type it; a typed name is used as it is.
+    const typing = st.g === -1;
+    if (!typing && text === OTHER) {
+      await ops.set(n, { a: "post", step: "title", d, g: -1 }, 1);
+      return say(T(lang, "✍️ ఏ పని? పేరు టైప్ చేయండి.", "✍️ Which job? Type its name."));
+    }
+    if (st.g === undefined) {
+      const g = pickGroup(text);
+      if (g !== null) { await ops.set(n, { a: "post", step: "title", d, g }, 1); return say(subText(g, lang)); }
+      if (/^\d+$/.test(text)) return say(ask("title", lang));
+    } else if (!typing) {
+      const job = pickSub(st.g, text, lang);
+      if (job) value = job;
+      else if (/^\d+$/.test(text)) return say(subText(st.g, lang));
+    }
+    if (!typing && value === text) value = findJob(text, lang) ?? text;
+  }
   if (value.length > LIMITS[step]) {
     return say(T(lang, `దయచేసి చిన్నగా పంపండి (${LIMITS[step]} అక్షరాల లోపు).`, `Please keep it shorter (under ${LIMITS[step]} letters).`));
   }

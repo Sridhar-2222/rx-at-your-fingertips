@@ -5,12 +5,15 @@
 // typed text, voice note, photo of handwritten details) → Google AI reads it into a profile → "1 Yes / 2 Send again"
 // → proof photo or PDF (must) → opening-page box with the HJ code. No proof = no profile. Jobs only, never medicines.
 import type { Inbound, Lang } from "./bot.ts";
+import { OTHER, eduText, expText, findJob, groupOf, groupText, pickEdu, pickExp, pickGroup, pickSub, subText } from "./jobcats.ts";
 
 export type HjProfile = {
   name: string; title: string; qualification: string; experience_years: number | null; past_work: string;
   skills: string; town: string; expected_salary: string; shift: string; languages: string;
 };
-export type HjState = { step: "category"; other?: boolean } | { step: "details"; cat?: string } | { step: "confirm"; p: HjProfile } | { step: "proof"; p: HjProfile };
+export type HjState = { step: "category"; other?: boolean } | { step: "sub"; g: number; other?: boolean }
+  | { step: "edu"; cat: string } | { step: "exp"; cat: string; edu: string }
+  | { step: "details"; cat?: string; edu?: string; exp?: number } | { step: "confirm"; p: HjProfile } | { step: "proof"; p: HjProfile };
 export type HjMedia = { id: string; mime: string };
 export type HjOps = {
   /** this number's resume step, or null; other = another bot step is waiting (then we step aside). */
@@ -36,38 +39,20 @@ const DRIVER = /(driver|డ్రైవర్)/i;
 export function proofKind(title: string): "licence" | "id" | "certificate" {
   if (DRIVER.test(title)) return "licence";
   if (HELPER.test(title)) return "id";
-  return "certificate";
+  // v29e: by the job's header — driving = licence; hospital and qualified jobs = certificate; trades, daily work,
+  // crafts, arts and sports = any ID (many good workers have no certificate).
+  const g = groupOf(title);
+  if (g === 3) return "licence";
+  if (g === 0 || g === 1 || g === -1) return "certificate";
+  return "id";
 }
 
-/** v29 (owner: "ask the category of the job first, then the instructions to send the resume"). */
-export const CATEGORIES: { en: string; te: string; re: RegExp }[] = [
-  { en: "Staff nurse", te: "స్టాఫ్ నర్స్", re: /nurs|నర్స్|anm|gnm|b\.?sc/i },
-  { en: "Pharmacist", te: "ఫార్మసిస్ట్", re: /pharma|ఫార్మ/i },
-  { en: "Lab technician", te: "ల్యాబ్ టెక్నీషియన్", re: /lab|ల్యాబ్|dmlt|bmlt/i },
-  { en: "Doctor", te: "డాక్టర్", re: /doctor|mbbs|duty|డాక్టర్|వైద్య/i },
-  { en: "Front office / Reception", te: "రిసెప్షన్ / ఫ్రంట్ ఆఫీస్", re: /recep|front|office|billing|రిసెప్షన్|ఆఫీస్/i },
-  { en: "Ward / OT assistant", te: "వార్డ్ / OT అసిస్టెంట్", re: /ward|ot\b|theat|వార్డ్/i },
-  { en: "Housekeeping / Security", te: "హౌస్‌కీపింగ్ / సెక్యూరిటీ", re: /house|clean|secur|aaya|ayah|హౌస్|సెక్యూరిటీ|ఆయా/i },
-  { en: "Ambulance / Hospital driver", te: "అంబులెన్స్ / ఆసుపత్రి డ్రైవర్", re: /driver|ambulance|డ్రైవర్|అంబులెన్స్/i },
-];
-export function categoryText(l: Lang): string {
-  return [
-    T(l, "👩‍⚕️ *BharoSearch Health Jobs*\nమీకు ఏ ఉద్యోగం కావాలి? సంఖ్య పంపండి:", "👩‍⚕️ *BharoSearch Health Jobs*\nWhich job do you want? Reply a number:"),
-    ...CATEGORIES.map((c, i) => `${i + 1} – ${T(l, c.te, c.en)}`),
-    T(l, `${CATEGORIES.length + 1} – ఇతర (ఉద్యోగం పేరు టైప్ చేయండి)`, `${CATEGORIES.length + 1} – Other (type the job name)`),
-    T(l, "రెజ్యూమ్ రెడీగా ఉంటే నేరుగా పంపవచ్చు. ఆపడానికి 0.", "Have a resume ready? You can send it straight away. Send 0 to stop."),
-  ].join("\n");
-}
-/** the job picked in the category step, by number or by name; null = not a job pick. */
-export function pickCategory(text: string, l: Lang): string | null {
-  const t = text.trim();
-  if (/^\d{1,2}$/.test(t)) { const c = CATEGORIES[Number(t) - 1]; return c ? T(l, c.te, c.en) : null; }
-  const c = CATEGORIES.find((x) => x.re.test(t));
-  return c ? T(l, c.te, c.en) : null;
-}
+/** v29e: the first question is the job header list (jobcats.ts); kept as categoryText for older callers. */
+export const categoryText = (l: Lang) => groupText(l, "seeker");
+const otherAsk = (l: Lang) => T(l, "✍️ ఏ పని? పేరు టైప్ చేయండి (ఉదా: ఫిజియోథెరపిస్ట్, హోటల్ వెయిటర్).", "✍️ Which job? Type its name (e.g. Physiotherapist, Hotel waiter).");
 
 export function introText(l: Lang, cat?: string): string {
-  const head = cat ? T(l, `💼 *${cat}* ✅`, `💼 *${cat}* ✅`) : T(l, "👩‍⚕️ *BharoSearch Health Jobs*", "👩‍⚕️ *BharoSearch Health Jobs*");
+  const head = cat ? `💼 *${cat}* ✅` : "💼 *BharoSearch Jobs*";
   return head + "\n" + T(l,
     "మీ వివరాలు ఎలా పంపుతారు? సంఖ్య పంపండి, లేదా నేరుగా పంపండి:\n1️⃣ 📄 రెజ్యూమ్ (PDF / ఫోటో)\n2️⃣ 🎤 వాయిస్ నోట్\n3️⃣ ⌨️ టైప్ చేసి\n4️⃣ 📝 చేతితో రాసిన కాగితం ఫోటో\n(పేరు, ఉద్యోగం, చదువు, అనుభవం, ఊరు, జీతం)\nవివరాలను Google AI చదువుతుంది. ఆపడానికి 0.",
     "How will you send your details? Reply a number, or just send them:\n1️⃣ 📄 Resume (PDF / photo)\n2️⃣ 🎤 Voice note\n3️⃣ ⌨️ Typed message\n4️⃣ 📝 Photo of handwritten details\n(name, job, qualification, experience, town, salary)\nGoogle AI reads them. Send 0 to stop.");
@@ -92,7 +77,7 @@ export function summaryText(p: HjProfile, l: Lang): string {
     `💼 ${v(p.title)}`,
     `🎓 ${v(p.qualification)}`,
     T(l, `⏳ అనుభవం: ${exp} సం.`, `⏳ Experience: ${exp} yrs`),
-    `🏥 ${v(p.past_work)}`,
+    `🏢 ${v(p.past_work)}`,
     `🛠 ${v(p.skills)}`,
     `📍 ${v(p.town)}`,
     `💰 ${v(p.expected_salary)}`,
@@ -150,28 +135,48 @@ export async function handleHj(m: Inbound, lang: Lang, ops: HjOps): Promise<stri
   }
   const { hj } = await ops.state(m.from);
   if (!hj) return undefined;
+  if (hj.step === "sub" && text === "0") { await ops.set(m.from, { step: "category" }); return groupText(lang, "seeker"); }
   if (m.kind === "text" && CANCEL.test(text)) {
     await ops.clear(m.from);
-    return T(lang, "సరే, ఆపాం. మళ్ళీ మొదలు పెట్టడానికి HEALTH JOBS పంపండి.", "OK, stopped. Send HEALTH JOBS to start again.");
+    return T(lang, "సరే, ఆపాం. ఉద్యోగాలకు 9 · మెనూకి Hi", "OK, stopped. Jobs: 9 · Menu: Hi");
   }
   if (m.kind === "text" && GREET.test(text)) { await ops.clear(m.from); return undefined; }
   const file = fileOf(m);
+  // A resume sent straight away, or long details with numbers, skip the questions (owner: "one hi + resume is enough").
+  const direct = !!file || (text.length > 30 || /\d.*\D|\D.*\d/.test(text) && text.length > 8);
   if (hj.step === "category") {
-    // A resume sent straight away, or long details with numbers, skip the question (owner: "one hi + resume is enough").
-    const direct = !!file || (text.length > 30 || /\d.*\D|\D.*\d/.test(text) && text.length > 8);
-    if (!direct) {
-      if (!text) return categoryText(lang);
-      if (text === String(CATEGORIES.length + 1)) {
-        await ops.set(m.from, { step: "category", other: true });
-        return T(lang, "✍️ ఏ ఉద్యోగం? పేరు టైప్ చేయండి (ఉదా: ఫిజియోథెరపిస్ట్, X-ray టెక్నీషియన్).", "✍️ Which job? Type its name (e.g. Physiotherapist, X-ray technician).");
-      }
-      const cat = pickCategory(text, lang) ?? (hj.other || (!/^\d+$/.test(text) && text.length >= 3) ? text.slice(0, 60) : null);
-      if (!cat) return categoryText(lang);
-      await ops.set(m.from, { step: "details", cat });
-      return introText(lang, cat);
-    }
-    await ops.set(m.from, { step: "details" });
-    return handleHj(m, lang, ops);
+    if (direct) { await ops.set(m.from, { step: "details" }); return handleHj(m, lang, ops); }
+    if (!text) return groupText(lang, "seeker");
+    if (text === OTHER) { await ops.set(m.from, { step: "category", other: true }); return otherAsk(lang); }
+    const g = pickGroup(text);
+    if (g !== null) { await ops.set(m.from, { step: "sub", g }); return subText(g, lang); }
+    const cat = findJob(text, lang) ?? (hj.other || (!/^\d+$/.test(text) && text.length >= 3) ? text.slice(0, 60) : null);
+    if (!cat) return groupText(lang, "seeker");
+    await ops.set(m.from, { step: "edu", cat });
+    return eduText(cat, lang);
+  }
+  if (hj.step === "sub") {
+    if (direct) { await ops.set(m.from, { step: "details" }); return handleHj(m, lang, ops); }
+    if (!text) return subText(hj.g, lang);
+    if (text === OTHER) { await ops.set(m.from, { step: "sub", g: hj.g, other: true }); return otherAsk(lang); }
+    const cat = pickSub(hj.g, text, lang) ?? (!/^\d+$/.test(text) && text.length >= 3 ? findJob(text, lang) ?? text.slice(0, 60) : null);
+    if (!cat) return subText(hj.g, lang);
+    await ops.set(m.from, { step: "edu", cat });
+    return eduText(cat, lang);
+  }
+  if (hj.step === "edu") {
+    const edu = file ? null : pickEdu(text, lang);
+    if (!edu && direct) { await ops.set(m.from, { step: "details", cat: hj.cat }); return handleHj(m, lang, ops); }
+    if (!edu) return eduText(hj.cat, lang);
+    await ops.set(m.from, { step: "exp", cat: hj.cat, edu });
+    return expText(lang);
+  }
+  if (hj.step === "exp") {
+    const exp = file ? null : pickExp(text);
+    if (exp === null && direct) { await ops.set(m.from, { step: "details", cat: hj.cat, edu: hj.edu }); return handleHj(m, lang, ops); }
+    if (exp === null) return expText(lang);
+    await ops.set(m.from, { step: "details", cat: hj.cat, edu: hj.edu, exp });
+    return introText(lang, hj.cat);
   }
   if (hj.step === "details") {
     if (!file && !text) return T(lang, "వివరాలు టైప్ చేయండి, వాయిస్ నోట్ లేదా రెజ్యూమ్ ఫోటో / PDF పంపండి.", "Type your details, or send a voice note or resume photo / PDF.");
@@ -186,9 +191,11 @@ export async function handleHj(m: Inbound, lang: Lang, ops: HjOps): Promise<stri
     const p = read ? { ...read } : null;
     if (!p) return T(lang, "😔 చదవలేకపోయాం. స్పష్టమైన ఫోటో పంపండి లేదా టైప్ చేయండి.\nఆపడానికి 0 · మెనూకి Hi", "😔 Could not read that. Send a clearer photo, or type it.\nStop: 0 · Menu: Hi");
     if (!p.title.trim() && hj.cat) p.title = hj.cat; // the job they picked first
+    if (!p.qualification.trim() && hj.edu) p.qualification = hj.edu; // v29e: the education they picked
+    if (p.experience_years === null && hj.exp !== undefined) p.experience_years = hj.exp; // v29e: lower end of their pick
     if (!p.title.trim()) {
-      return T(lang, "ఏ ఉద్యోగం కావాలి? (ఉదా: స్టాఫ్ నర్స్, ఫార్మసిస్ట్, OT అసిస్టెంట్) — ఉద్యోగం పేరుతో మళ్ళీ వివరాలు పంపండి.",
-        "Which job do you want? (e.g. staff nurse, pharmacist, OT assistant) — send your details again with the job.");
+      return T(lang, "ఏ పని కావాలి? (ఉదా: స్టాఫ్ నర్స్, ప్లంబర్, డ్రైవర్) — పని పేరుతో మళ్ళీ వివరాలు పంపండి.",
+        "Which job do you want? (e.g. staff nurse, plumber, driver) — send your details again with the job.");
     }
     await ops.set(m.from, { step: "confirm", p });
     return summaryText(p, lang);
@@ -216,11 +223,11 @@ export async function handleHj(m: Inbound, lang: Lang, ops: HjOps): Promise<stri
 
 /** The AI instruction: details → JSON profile. Nothing is invented; unknown = "". */
 export const HJ_PROMPT = [
-  "You read a job seeker's details for a healthcare job board in Karimnagar, Telangana, India.",
+  "You read a job seeker's details for a local job board in Karimnagar, Telangana, India (hospital, office, skilled trades, driving, daily work, crafts, arts, sports).",
   "The input is a resume, a photo of handwritten notes, or words typed or spoken in Telugu, English or a mix.",
   'Reply with JSON only: {"name":"","title":"","qualification":"","experience_years":null,"past_work":"","skills":"","town":"","expected_salary":"","shift":"","languages":""}.',
-  "title = the job wanted, in English (e.g. Staff nurse, Pharmacist, OT assistant, Lab technician, Doctor, Ward boy, Ambulance driver).",
-  "experience_years = a number or null. past_work = hospitals/places and years, short. expected_salary = as said, e.g. ₹18,000/month.",
+  "title = the job wanted, in English (e.g. Staff nurse, Pharmacist, Electrician, Plumber, Auto driver, Cook, Handloom weaver, Gym trainer).",
+  "experience_years = a number or null. past_work = workplaces and years, short. expected_salary = as said, e.g. ₹18,000/month.",
   "Write values in English letters except names and towns, which keep the spelling given. Use only what is in the input; never invent. Unknown = \"\".",
   "If the input is not a person's job details at all, reply {\"name\":\"\",\"title\":\"\",\"not_details\":true}.",
 ].join("\n");
