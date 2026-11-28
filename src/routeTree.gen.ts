@@ -40,11 +40,13 @@ import { Route as AuthenticatedAppointmentsRouteImport } from './routes/_authent
 import { Route as AuthenticatedAttendanceRouteImport } from './routes/_authenticated/attendance'
 import { Route as AuthenticatedAutoLiveRouteImport } from './routes/_authenticated/auto-live'
 import { Route as AuthenticatedBizRouteImport } from './routes/_authenticated/biz'
+import { Route as AuthenticatedBotActivityRouteImport } from './routes/_authenticated/bot-activity'
 import { Route as AuthenticatedBulkReminderRouteImport } from './routes/_authenticated/bulk-reminder'
 import { Route as AuthenticatedBusinessAnalyticsRouteImport } from './routes/_authenticated/business-analytics'
 import { Route as AuthenticatedBusinessAppRouteImport } from './routes/_authenticated/business-app'
 import { Route as AuthenticatedCaregiverRouteImport } from './routes/_authenticated/caregiver'
 import { Route as AuthenticatedCaregiversRouteImport } from './routes/_authenticated/caregivers'
+import { Route as AuthenticatedChemistPageRouteImport } from './routes/_authenticated/chemist-page'
 import { Route as AuthenticatedCommandsRouteImport } from './routes/_authenticated/commands'
 import { Route as AuthenticatedCompanionRouteImport } from './routes/_authenticated/companion'
 import { Route as AuthenticatedCustomerAppRouteImport } from './routes/_authenticated/customer-app'
@@ -68,7 +70,9 @@ import { Route as AuthenticatedMyRecordsRouteImport } from './routes/_authentica
 import { Route as AuthenticatedMyShopsRouteImport } from './routes/_authenticated/my-shops'
 import { Route as AuthenticatedOrdersRouteImport } from './routes/_authenticated/orders'
 import { Route as AuthenticatedPatientOrdersRouteImport } from './routes/_authenticated/patient-orders'
+import { Route as AuthenticatedPatientPageRouteImport } from './routes/_authenticated/patient-page'
 import { Route as AuthenticatedPatientRegisterRouteImport } from './routes/_authenticated/patient-register'
+import { Route as AuthenticatedPatientRemindersRouteImport } from './routes/_authenticated/patient-reminders'
 import { Route as AuthenticatedPharmacyRouteImport } from './routes/_authenticated/pharmacy'
 import { Route as AuthenticatedPhotoBatchRouteImport } from './routes/_authenticated/photo-batch'
 import { Route as AuthenticatedPhotoCheckRouteImport } from './routes/_authenticated/photo-check'
@@ -304,6 +308,12 @@ const AuthenticatedBizRoute = AuthenticatedBizRouteImport.update({
   path: '/biz',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedBotActivityRoute =
+  AuthenticatedBotActivityRouteImport.update({
+    id: '/bot-activity',
+    path: '/bot-activity',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedBulkReminderRoute =
   AuthenticatedBulkReminderRouteImport.update({
     id: '/bulk-reminder',
@@ -332,6 +342,12 @@ const AuthenticatedCaregiversRoute = AuthenticatedCaregiversRouteImport.update({
   path: '/caregivers',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedChemistPageRoute =
+  AuthenticatedChemistPageRouteImport.update({
+    id: '/chemist-page',
+    path: '/chemist-page',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedCommandsRoute = AuthenticatedCommandsRouteImport.update({
   id: '/commands',
   path: '/commands',
@@ -456,10 +472,22 @@ const AuthenticatedPatientOrdersRoute =
     path: '/patient-orders',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedPatientPageRoute =
+  AuthenticatedPatientPageRouteImport.update({
+    id: '/patient-page',
+    path: '/patient-page',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedPatientRegisterRoute =
   AuthenticatedPatientRegisterRouteImport.update({
     id: '/patient-register',
     path: '/patient-register',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedPatientRemindersRoute =
+  AuthenticatedPatientRemindersRouteImport.update({
+    id: '/patient-reminders',
+    path: '/patient-reminders',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedPharmacyRoute = AuthenticatedPharmacyRouteImport.update({
@@ -900,11 +928,13 @@ export interface FileRoutesByFullPath {
   '/attendance': typeof AuthenticatedAttendanceRoute
   '/auto-live': typeof AuthenticatedAutoLiveRoute
   '/biz': typeof AuthenticatedBizRoute
+  '/bot-activity': typeof AuthenticatedBotActivityRoute
   '/bulk-reminder': typeof AuthenticatedBulkReminderRoute
   '/business-analytics': typeof AuthenticatedBusinessAnalyticsRoute
   '/business-app': typeof AuthenticatedBusinessAppRoute
   '/caregiver': typeof AuthenticatedCaregiverRoute
   '/caregivers': typeof AuthenticatedCaregiversRoute
+  '/chemist-page': typeof AuthenticatedChemistPageRoute
   '/commands': typeof AuthenticatedCommandsRoute
   '/companion': typeof AuthenticatedCompanionRoute
   '/customer-app': typeof AuthenticatedCustomerAppRoute
@@ -928,7 +958,9 @@ export interface FileRoutesByFullPath {
   '/my-shops': typeof AuthenticatedMyShopsRoute
   '/orders': typeof AuthenticatedOrdersRoute
   '/patient-orders': typeof AuthenticatedPatientOrdersRoute
+  '/patient-page': typeof AuthenticatedPatientPageRoute
   '/patient-register': typeof AuthenticatedPatientRegisterRoute
+  '/patient-reminders': typeof AuthenticatedPatientRemindersRoute
   '/pharmacy': typeof AuthenticatedPharmacyRoute
   '/photo-batch': typeof AuthenticatedPhotoBatchRoute
   '/photo-check': typeof AuthenticatedPhotoCheckRoute
@@ -1039,11 +1071,13 @@ export interface FileRoutesByTo {
   '/attendance': typeof AuthenticatedAttendanceRoute
   '/auto-live': typeof AuthenticatedAutoLiveRoute
   '/biz': typeof AuthenticatedBizRoute
+  '/bot-activity': typeof AuthenticatedBotActivityRoute
   '/bulk-reminder': typeof AuthenticatedBulkReminderRoute
   '/business-analytics': typeof AuthenticatedBusinessAnalyticsRoute
   '/business-app': typeof AuthenticatedBusinessAppRoute
   '/caregiver': typeof AuthenticatedCaregiverRoute
   '/caregivers': typeof AuthenticatedCaregiversRoute
+  '/chemist-page': typeof AuthenticatedChemistPageRoute
   '/commands': typeof AuthenticatedCommandsRoute
   '/companion': typeof AuthenticatedCompanionRoute
   '/customer-app': typeof AuthenticatedCustomerAppRoute
@@ -1067,7 +1101,9 @@ export interface FileRoutesByTo {
   '/my-shops': typeof AuthenticatedMyShopsRoute
   '/orders': typeof AuthenticatedOrdersRoute
   '/patient-orders': typeof AuthenticatedPatientOrdersRoute
+  '/patient-page': typeof AuthenticatedPatientPageRoute
   '/patient-register': typeof AuthenticatedPatientRegisterRoute
+  '/patient-reminders': typeof AuthenticatedPatientRemindersRoute
   '/pharmacy': typeof AuthenticatedPharmacyRoute
   '/photo-batch': typeof AuthenticatedPhotoBatchRoute
   '/photo-check': typeof AuthenticatedPhotoCheckRoute
@@ -1180,11 +1216,13 @@ export interface FileRoutesById {
   '/_authenticated/attendance': typeof AuthenticatedAttendanceRoute
   '/_authenticated/auto-live': typeof AuthenticatedAutoLiveRoute
   '/_authenticated/biz': typeof AuthenticatedBizRoute
+  '/_authenticated/bot-activity': typeof AuthenticatedBotActivityRoute
   '/_authenticated/bulk-reminder': typeof AuthenticatedBulkReminderRoute
   '/_authenticated/business-analytics': typeof AuthenticatedBusinessAnalyticsRoute
   '/_authenticated/business-app': typeof AuthenticatedBusinessAppRoute
   '/_authenticated/caregiver': typeof AuthenticatedCaregiverRoute
   '/_authenticated/caregivers': typeof AuthenticatedCaregiversRoute
+  '/_authenticated/chemist-page': typeof AuthenticatedChemistPageRoute
   '/_authenticated/commands': typeof AuthenticatedCommandsRoute
   '/_authenticated/companion': typeof AuthenticatedCompanionRoute
   '/_authenticated/customer-app': typeof AuthenticatedCustomerAppRoute
@@ -1208,7 +1246,9 @@ export interface FileRoutesById {
   '/_authenticated/my-shops': typeof AuthenticatedMyShopsRoute
   '/_authenticated/orders': typeof AuthenticatedOrdersRoute
   '/_authenticated/patient-orders': typeof AuthenticatedPatientOrdersRoute
+  '/_authenticated/patient-page': typeof AuthenticatedPatientPageRoute
   '/_authenticated/patient-register': typeof AuthenticatedPatientRegisterRoute
+  '/_authenticated/patient-reminders': typeof AuthenticatedPatientRemindersRoute
   '/_authenticated/pharmacy': typeof AuthenticatedPharmacyRoute
   '/_authenticated/photo-batch': typeof AuthenticatedPhotoBatchRoute
   '/_authenticated/photo-check': typeof AuthenticatedPhotoCheckRoute
@@ -1321,11 +1361,13 @@ export interface FileRouteTypes {
     | '/attendance'
     | '/auto-live'
     | '/biz'
+    | '/bot-activity'
     | '/bulk-reminder'
     | '/business-analytics'
     | '/business-app'
     | '/caregiver'
     | '/caregivers'
+    | '/chemist-page'
     | '/commands'
     | '/companion'
     | '/customer-app'
@@ -1349,7 +1391,9 @@ export interface FileRouteTypes {
     | '/my-shops'
     | '/orders'
     | '/patient-orders'
+    | '/patient-page'
     | '/patient-register'
+    | '/patient-reminders'
     | '/pharmacy'
     | '/photo-batch'
     | '/photo-check'
@@ -1460,11 +1504,13 @@ export interface FileRouteTypes {
     | '/attendance'
     | '/auto-live'
     | '/biz'
+    | '/bot-activity'
     | '/bulk-reminder'
     | '/business-analytics'
     | '/business-app'
     | '/caregiver'
     | '/caregivers'
+    | '/chemist-page'
     | '/commands'
     | '/companion'
     | '/customer-app'
@@ -1488,7 +1534,9 @@ export interface FileRouteTypes {
     | '/my-shops'
     | '/orders'
     | '/patient-orders'
+    | '/patient-page'
     | '/patient-register'
+    | '/patient-reminders'
     | '/pharmacy'
     | '/photo-batch'
     | '/photo-check'
@@ -1600,11 +1648,13 @@ export interface FileRouteTypes {
     | '/_authenticated/attendance'
     | '/_authenticated/auto-live'
     | '/_authenticated/biz'
+    | '/_authenticated/bot-activity'
     | '/_authenticated/bulk-reminder'
     | '/_authenticated/business-analytics'
     | '/_authenticated/business-app'
     | '/_authenticated/caregiver'
     | '/_authenticated/caregivers'
+    | '/_authenticated/chemist-page'
     | '/_authenticated/commands'
     | '/_authenticated/companion'
     | '/_authenticated/customer-app'
@@ -1628,7 +1678,9 @@ export interface FileRouteTypes {
     | '/_authenticated/my-shops'
     | '/_authenticated/orders'
     | '/_authenticated/patient-orders'
+    | '/_authenticated/patient-page'
     | '/_authenticated/patient-register'
+    | '/_authenticated/patient-reminders'
     | '/_authenticated/pharmacy'
     | '/_authenticated/photo-batch'
     | '/_authenticated/photo-check'
@@ -1993,6 +2045,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedBizRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/bot-activity': {
+      id: '/_authenticated/bot-activity'
+      path: '/bot-activity'
+      fullPath: '/bot-activity'
+      preLoaderRoute: typeof AuthenticatedBotActivityRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/bulk-reminder': {
       id: '/_authenticated/bulk-reminder'
       path: '/bulk-reminder'
@@ -2026,6 +2085,13 @@ declare module '@tanstack/react-router' {
       path: '/caregivers'
       fullPath: '/caregivers'
       preLoaderRoute: typeof AuthenticatedCaregiversRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/chemist-page': {
+      id: '/_authenticated/chemist-page'
+      path: '/chemist-page'
+      fullPath: '/chemist-page'
+      preLoaderRoute: typeof AuthenticatedChemistPageRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/commands': {
@@ -2189,11 +2255,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPatientOrdersRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/patient-page': {
+      id: '/_authenticated/patient-page'
+      path: '/patient-page'
+      fullPath: '/patient-page'
+      preLoaderRoute: typeof AuthenticatedPatientPageRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/patient-register': {
       id: '/_authenticated/patient-register'
       path: '/patient-register'
       fullPath: '/patient-register'
       preLoaderRoute: typeof AuthenticatedPatientRegisterRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/patient-reminders': {
+      id: '/_authenticated/patient-reminders'
+      path: '/patient-reminders'
+      fullPath: '/patient-reminders'
+      preLoaderRoute: typeof AuthenticatedPatientRemindersRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/pharmacy': {
@@ -2752,11 +2832,13 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAttendanceRoute: typeof AuthenticatedAttendanceRoute
   AuthenticatedAutoLiveRoute: typeof AuthenticatedAutoLiveRoute
   AuthenticatedBizRoute: typeof AuthenticatedBizRoute
+  AuthenticatedBotActivityRoute: typeof AuthenticatedBotActivityRoute
   AuthenticatedBulkReminderRoute: typeof AuthenticatedBulkReminderRoute
   AuthenticatedBusinessAnalyticsRoute: typeof AuthenticatedBusinessAnalyticsRoute
   AuthenticatedBusinessAppRoute: typeof AuthenticatedBusinessAppRoute
   AuthenticatedCaregiverRoute: typeof AuthenticatedCaregiverRoute
   AuthenticatedCaregiversRoute: typeof AuthenticatedCaregiversRoute
+  AuthenticatedChemistPageRoute: typeof AuthenticatedChemistPageRoute
   AuthenticatedCommandsRoute: typeof AuthenticatedCommandsRoute
   AuthenticatedCompanionRoute: typeof AuthenticatedCompanionRoute
   AuthenticatedCustomerAppRoute: typeof AuthenticatedCustomerAppRoute
@@ -2780,7 +2862,9 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedMyShopsRoute: typeof AuthenticatedMyShopsRoute
   AuthenticatedOrdersRoute: typeof AuthenticatedOrdersRoute
   AuthenticatedPatientOrdersRoute: typeof AuthenticatedPatientOrdersRoute
+  AuthenticatedPatientPageRoute: typeof AuthenticatedPatientPageRoute
   AuthenticatedPatientRegisterRoute: typeof AuthenticatedPatientRegisterRoute
+  AuthenticatedPatientRemindersRoute: typeof AuthenticatedPatientRemindersRoute
   AuthenticatedPharmacyRoute: typeof AuthenticatedPharmacyRoute
   AuthenticatedPhotoBatchRoute: typeof AuthenticatedPhotoBatchRoute
   AuthenticatedPhotoCheckRoute: typeof AuthenticatedPhotoCheckRoute
@@ -2831,11 +2915,13 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAttendanceRoute: AuthenticatedAttendanceRoute,
   AuthenticatedAutoLiveRoute: AuthenticatedAutoLiveRoute,
   AuthenticatedBizRoute: AuthenticatedBizRoute,
+  AuthenticatedBotActivityRoute: AuthenticatedBotActivityRoute,
   AuthenticatedBulkReminderRoute: AuthenticatedBulkReminderRoute,
   AuthenticatedBusinessAnalyticsRoute: AuthenticatedBusinessAnalyticsRoute,
   AuthenticatedBusinessAppRoute: AuthenticatedBusinessAppRoute,
   AuthenticatedCaregiverRoute: AuthenticatedCaregiverRoute,
   AuthenticatedCaregiversRoute: AuthenticatedCaregiversRoute,
+  AuthenticatedChemistPageRoute: AuthenticatedChemistPageRoute,
   AuthenticatedCommandsRoute: AuthenticatedCommandsRoute,
   AuthenticatedCompanionRoute: AuthenticatedCompanionRoute,
   AuthenticatedCustomerAppRoute: AuthenticatedCustomerAppRoute,
@@ -2859,7 +2945,9 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedMyShopsRoute: AuthenticatedMyShopsRoute,
   AuthenticatedOrdersRoute: AuthenticatedOrdersRoute,
   AuthenticatedPatientOrdersRoute: AuthenticatedPatientOrdersRoute,
+  AuthenticatedPatientPageRoute: AuthenticatedPatientPageRoute,
   AuthenticatedPatientRegisterRoute: AuthenticatedPatientRegisterRoute,
+  AuthenticatedPatientRemindersRoute: AuthenticatedPatientRemindersRoute,
   AuthenticatedPharmacyRoute: AuthenticatedPharmacyRoute,
   AuthenticatedPhotoBatchRoute: AuthenticatedPhotoBatchRoute,
   AuthenticatedPhotoCheckRoute: AuthenticatedPhotoCheckRoute,

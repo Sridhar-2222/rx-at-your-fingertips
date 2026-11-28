@@ -5,6 +5,7 @@
 //
 // Use:  node scripts/bundle-bot.mjs whatsapp/smooth-responder-v20
 // Out:  whatsapp/smooth-responder-v20/bundle/index.js  (deploy this alone, entrypoint index.js, verify_jwt false)
+// Lines are kept under ~400 characters (--line-limit) so the file can be read and copied whole into a deploy call.
 // Needs esbuild (npx -y esbuild@0.24 is used if not installed).
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
@@ -15,7 +16,7 @@ if (!dir) { console.error("usage: node scripts/bundle-bot.mjs <bot folder>"); pr
 mkdirSync(join(dir, "bundle"), { recursive: true });
 const out = join(dir, "bundle", "index.js");
 execFileSync("npx", ["-y", "esbuild@0.24", join(dir, "index.ts"), "--bundle", "--format=esm", "--platform=neutral",
-  "--external:npm:*", "--minify", "--charset=utf8", "--legal-comments=none", `--outfile=${out}`], { stdio: "inherit" });
+  "--external:npm:*", "--minify", "--line-limit=400", "--charset=utf8", "--legal-comments=none", `--outfile=${out}`], { stdio: "inherit" });
 
 // Invisible / look-alike characters → \u escapes (valid inside strings, templates and regex literals; the minified
 // output has no comments). Visible Telugu, emoji and symbols stay as they are.
