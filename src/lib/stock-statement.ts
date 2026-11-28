@@ -223,17 +223,7 @@ export const sbUi = {
     "Photograph each product once: name, batch, expiry, MRP, quantity",
     "ప్రతి ఉత్పత్తిని ఒకసారి ఫోటో తీయండి: పేరు, బ్యాచ్, గడువు, MRP, పరిమాణం",
   ),
-  step2: p("2. Purchases", "2. కొనుగోళ్లు"),
-  step2Hint: p(
-    "Photograph each distributor bill and confirm the items",
-    "ప్రతి డిస్ట్రిబ్యూటర్ బిల్లు ఫోటో తీసి వస్తువులు నిర్ధారించండి",
-  ),
-  step3: p("3. Today's sales", "3. ఈరోజు అమ్మకాలు"),
-  step3Hint: p(
-    "Photograph the handwritten sales slips and confirm the items",
-    "చేతిరాత అమ్మకాల చీటీలు ఫోటో తీసి వస్తువులు నిర్ధారించండి",
-  ),
-  step4: p("4. Stock statement", "4. స్టాక్ స్టేట్‌మెంట్"),
+  step4: p("2. Stock statement", "2. స్టాక్ స్టేట్‌మెంట్"),
   step4Hint: p(
     "Opening, purchases, sales and closing for each product",
     "ప్రతి ఉత్పత్తికి ప్రారంభ, కొనుగోళ్లు, అమ్మకాలు, ముగింపు",

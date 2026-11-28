@@ -8,8 +8,6 @@ import {
   ChevronRight,
   Download,
   Printer,
-  Receipt,
-  ShoppingCart,
   Table2,
 } from "lucide-react";
 import { SiteShell } from "@/components/site-shell";
@@ -168,7 +166,6 @@ function Book({ biz }: { biz: string }) {
     );
   }
   const d = q.data;
-  const todayMoves = d.moves.filter((m) => m.moved_on === today);
   const steps = [
     {
       to: "/shop-stock" as const,
@@ -176,20 +173,6 @@ function Book({ biz }: { biz: string }) {
       title: sbUi.step1,
       hint: sbUi.step1Hint,
       stat: `${d.entries.length} ${t(sbUi.products)}`,
-    },
-    {
-      to: "/purchase-invoice" as const,
-      icon: ShoppingCart,
-      title: sbUi.step2,
-      hint: sbUi.step2Hint,
-      stat: `${todayMoves.filter((m) => m.kind === "purchase").length} ${t(sbUi.entries)} ${t(sbUi.today)}`,
-    },
-    {
-      to: "/sales-bill" as const,
-      icon: Receipt,
-      title: sbUi.step3,
-      hint: sbUi.step3Hint,
-      stat: `${todayMoves.filter((m) => m.kind === "sale").length} ${t(sbUi.entries)} ${t(sbUi.today)}`,
     },
   ];
   const term = search.trim().toLowerCase();
@@ -209,7 +192,7 @@ function Book({ biz }: { biz: string }) {
 
   return (
     <div className="space-y-5">
-      <ol className="grid gap-2 sm:grid-cols-3 print:hidden">
+      <ol className="grid gap-2 print:hidden">
         {steps.map((x) => (
           <li key={x.to}>
             <Link

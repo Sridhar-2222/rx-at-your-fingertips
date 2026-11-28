@@ -54,7 +54,7 @@ export function ForwardApp({ v, compact = false }: { v: Vertical; compact?: bool
 }
 
 const chemistJobs = [
-  { to: "/photo-batch", label: { en: "Product photos", te: "మందుల ఫోటోలు" } },
+  { to: "/shop-stock", label: { en: "Product photos", te: "మందుల ఫోటోలు" } },
   { to: "/purchase-invoice", label: { en: "Upload purchase bill", te: "కొనుగోలు బిల్లు అప్‌లోడ్" } },
   { to: "/sales-bill", label: { en: "Record sale", te: "అమ్మకం నమోదు" } },
   { to: "/shortages", label: { en: "Order missing stock", te: "కొరత మందులు ఆర్డర్" } },
