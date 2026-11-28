@@ -15,6 +15,8 @@
 <!-- LOVABLE:END -->
 - Accounts, Supabase organisation/project, connector steps and the bot deploy checklist: `docs/handover/ACCESS.md` (read before any database change or deploy).
 
+> **External developers:** read `docs/handover/EXTERNAL-DEVELOPER-ACCESS.md` first. You work in a fork against your own staging Supabase project, never on production or real data.
+
 - All visible landing/role text lives in src/lib/content.ts as {en, te} pairs, read via useLang() — keeps Telugu/English in sync and testable (bun test src/lib).
 - Pharmacy Stock (Sai Stock migration) text and statuses live in src/lib/stock-content.ts as fixed values; no DB reads until the owner approves a later stage, so nothing claims to be connected before it is.
 - Test files (*.test.ts) are run with bun test and excluded from tsconfig, because bun global types break the Supabase fetch types.
