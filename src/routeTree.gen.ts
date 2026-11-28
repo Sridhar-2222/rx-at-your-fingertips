@@ -84,7 +84,6 @@ import { Route as AuthenticatedRxReadingRouteImport } from './routes/_authentica
 import { Route as AuthenticatedSalesBillRouteImport } from './routes/_authenticated/sales-bill'
 import { Route as AuthenticatedSetPasswordRouteImport } from './routes/_authenticated/set-password'
 import { Route as AuthenticatedShareReceiveRouteImport } from './routes/_authenticated/share-receive'
-import { Route as AuthenticatedShelfCheckRouteImport } from './routes/_authenticated/shelf-check'
 import { Route as AuthenticatedShopPosterRouteImport } from './routes/_authenticated/shop-poster'
 import { Route as AuthenticatedShopStockRouteImport } from './routes/_authenticated/shop-stock'
 import { Route as AuthenticatedShortagesRouteImport } from './routes/_authenticated/shortages'
@@ -549,11 +548,6 @@ const AuthenticatedShareReceiveRoute =
     path: '/share-receive',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const AuthenticatedShelfCheckRoute = AuthenticatedShelfCheckRouteImport.update({
-  id: '/shelf-check',
-  path: '/shelf-check',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
 const AuthenticatedShopPosterRoute = AuthenticatedShopPosterRouteImport.update({
   id: '/shop-poster',
   path: '/shop-poster',
@@ -972,7 +966,6 @@ export interface FileRoutesByFullPath {
   '/sales-bill': typeof AuthenticatedSalesBillRoute
   '/set-password': typeof AuthenticatedSetPasswordRoute
   '/share-receive': typeof AuthenticatedShareReceiveRoute
-  '/shelf-check': typeof AuthenticatedShelfCheckRoute
   '/shop-poster': typeof AuthenticatedShopPosterRoute
   '/shop-stock': typeof AuthenticatedShopStockRoute
   '/shortages': typeof AuthenticatedShortagesRoute
@@ -1115,7 +1108,6 @@ export interface FileRoutesByTo {
   '/sales-bill': typeof AuthenticatedSalesBillRoute
   '/set-password': typeof AuthenticatedSetPasswordRoute
   '/share-receive': typeof AuthenticatedShareReceiveRoute
-  '/shelf-check': typeof AuthenticatedShelfCheckRoute
   '/shop-poster': typeof AuthenticatedShopPosterRoute
   '/shop-stock': typeof AuthenticatedShopStockRoute
   '/shortages': typeof AuthenticatedShortagesRoute
@@ -1260,7 +1252,6 @@ export interface FileRoutesById {
   '/_authenticated/sales-bill': typeof AuthenticatedSalesBillRoute
   '/_authenticated/set-password': typeof AuthenticatedSetPasswordRoute
   '/_authenticated/share-receive': typeof AuthenticatedShareReceiveRoute
-  '/_authenticated/shelf-check': typeof AuthenticatedShelfCheckRoute
   '/_authenticated/shop-poster': typeof AuthenticatedShopPosterRoute
   '/_authenticated/shop-stock': typeof AuthenticatedShopStockRoute
   '/_authenticated/shortages': typeof AuthenticatedShortagesRoute
@@ -1405,7 +1396,6 @@ export interface FileRouteTypes {
     | '/sales-bill'
     | '/set-password'
     | '/share-receive'
-    | '/shelf-check'
     | '/shop-poster'
     | '/shop-stock'
     | '/shortages'
@@ -1548,7 +1538,6 @@ export interface FileRouteTypes {
     | '/sales-bill'
     | '/set-password'
     | '/share-receive'
-    | '/shelf-check'
     | '/shop-poster'
     | '/shop-stock'
     | '/shortages'
@@ -1692,7 +1681,6 @@ export interface FileRouteTypes {
     | '/_authenticated/sales-bill'
     | '/_authenticated/set-password'
     | '/_authenticated/share-receive'
-    | '/_authenticated/shelf-check'
     | '/_authenticated/shop-poster'
     | '/_authenticated/shop-stock'
     | '/_authenticated/shortages'
@@ -2353,13 +2341,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedShareReceiveRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/shelf-check': {
-      id: '/_authenticated/shelf-check'
-      path: '/shelf-check'
-      fullPath: '/shelf-check'
-      preLoaderRoute: typeof AuthenticatedShelfCheckRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
     '/_authenticated/shop-poster': {
       id: '/_authenticated/shop-poster'
       path: '/shop-poster'
@@ -2876,7 +2857,6 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedSalesBillRoute: typeof AuthenticatedSalesBillRoute
   AuthenticatedSetPasswordRoute: typeof AuthenticatedSetPasswordRoute
   AuthenticatedShareReceiveRoute: typeof AuthenticatedShareReceiveRoute
-  AuthenticatedShelfCheckRoute: typeof AuthenticatedShelfCheckRoute
   AuthenticatedShopPosterRoute: typeof AuthenticatedShopPosterRoute
   AuthenticatedShopStockRoute: typeof AuthenticatedShopStockRoute
   AuthenticatedShortagesRoute: typeof AuthenticatedShortagesRoute
@@ -2959,7 +2939,6 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedSalesBillRoute: AuthenticatedSalesBillRoute,
   AuthenticatedSetPasswordRoute: AuthenticatedSetPasswordRoute,
   AuthenticatedShareReceiveRoute: AuthenticatedShareReceiveRoute,
-  AuthenticatedShelfCheckRoute: AuthenticatedShelfCheckRoute,
   AuthenticatedShopPosterRoute: AuthenticatedShopPosterRoute,
   AuthenticatedShopStockRoute: AuthenticatedShopStockRoute,
   AuthenticatedShortagesRoute: AuthenticatedShortagesRoute,
