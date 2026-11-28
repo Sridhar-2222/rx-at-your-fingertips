@@ -40,6 +40,7 @@ import { Route as AuthenticatedAppointmentsRouteImport } from './routes/_authent
 import { Route as AuthenticatedAttendanceRouteImport } from './routes/_authenticated/attendance'
 import { Route as AuthenticatedAutoLiveRouteImport } from './routes/_authenticated/auto-live'
 import { Route as AuthenticatedBizRouteImport } from './routes/_authenticated/biz'
+import { Route as AuthenticatedBotActivityRouteImport } from './routes/_authenticated/bot-activity'
 import { Route as AuthenticatedBulkReminderRouteImport } from './routes/_authenticated/bulk-reminder'
 import { Route as AuthenticatedBusinessAnalyticsRouteImport } from './routes/_authenticated/business-analytics'
 import { Route as AuthenticatedBusinessAppRouteImport } from './routes/_authenticated/business-app'
@@ -307,6 +308,12 @@ const AuthenticatedBizRoute = AuthenticatedBizRouteImport.update({
   path: '/biz',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedBotActivityRoute =
+  AuthenticatedBotActivityRouteImport.update({
+    id: '/bot-activity',
+    path: '/bot-activity',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedBulkReminderRoute =
   AuthenticatedBulkReminderRouteImport.update({
     id: '/bulk-reminder',
@@ -921,6 +928,7 @@ export interface FileRoutesByFullPath {
   '/attendance': typeof AuthenticatedAttendanceRoute
   '/auto-live': typeof AuthenticatedAutoLiveRoute
   '/biz': typeof AuthenticatedBizRoute
+  '/bot-activity': typeof AuthenticatedBotActivityRoute
   '/bulk-reminder': typeof AuthenticatedBulkReminderRoute
   '/business-analytics': typeof AuthenticatedBusinessAnalyticsRoute
   '/business-app': typeof AuthenticatedBusinessAppRoute
@@ -1063,6 +1071,7 @@ export interface FileRoutesByTo {
   '/attendance': typeof AuthenticatedAttendanceRoute
   '/auto-live': typeof AuthenticatedAutoLiveRoute
   '/biz': typeof AuthenticatedBizRoute
+  '/bot-activity': typeof AuthenticatedBotActivityRoute
   '/bulk-reminder': typeof AuthenticatedBulkReminderRoute
   '/business-analytics': typeof AuthenticatedBusinessAnalyticsRoute
   '/business-app': typeof AuthenticatedBusinessAppRoute
@@ -1207,6 +1216,7 @@ export interface FileRoutesById {
   '/_authenticated/attendance': typeof AuthenticatedAttendanceRoute
   '/_authenticated/auto-live': typeof AuthenticatedAutoLiveRoute
   '/_authenticated/biz': typeof AuthenticatedBizRoute
+  '/_authenticated/bot-activity': typeof AuthenticatedBotActivityRoute
   '/_authenticated/bulk-reminder': typeof AuthenticatedBulkReminderRoute
   '/_authenticated/business-analytics': typeof AuthenticatedBusinessAnalyticsRoute
   '/_authenticated/business-app': typeof AuthenticatedBusinessAppRoute
@@ -1351,6 +1361,7 @@ export interface FileRouteTypes {
     | '/attendance'
     | '/auto-live'
     | '/biz'
+    | '/bot-activity'
     | '/bulk-reminder'
     | '/business-analytics'
     | '/business-app'
@@ -1493,6 +1504,7 @@ export interface FileRouteTypes {
     | '/attendance'
     | '/auto-live'
     | '/biz'
+    | '/bot-activity'
     | '/bulk-reminder'
     | '/business-analytics'
     | '/business-app'
@@ -1636,6 +1648,7 @@ export interface FileRouteTypes {
     | '/_authenticated/attendance'
     | '/_authenticated/auto-live'
     | '/_authenticated/biz'
+    | '/_authenticated/bot-activity'
     | '/_authenticated/bulk-reminder'
     | '/_authenticated/business-analytics'
     | '/_authenticated/business-app'
@@ -2030,6 +2043,13 @@ declare module '@tanstack/react-router' {
       path: '/biz'
       fullPath: '/biz'
       preLoaderRoute: typeof AuthenticatedBizRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/bot-activity': {
+      id: '/_authenticated/bot-activity'
+      path: '/bot-activity'
+      fullPath: '/bot-activity'
+      preLoaderRoute: typeof AuthenticatedBotActivityRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/bulk-reminder': {
@@ -2812,6 +2832,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAttendanceRoute: typeof AuthenticatedAttendanceRoute
   AuthenticatedAutoLiveRoute: typeof AuthenticatedAutoLiveRoute
   AuthenticatedBizRoute: typeof AuthenticatedBizRoute
+  AuthenticatedBotActivityRoute: typeof AuthenticatedBotActivityRoute
   AuthenticatedBulkReminderRoute: typeof AuthenticatedBulkReminderRoute
   AuthenticatedBusinessAnalyticsRoute: typeof AuthenticatedBusinessAnalyticsRoute
   AuthenticatedBusinessAppRoute: typeof AuthenticatedBusinessAppRoute
@@ -2894,6 +2915,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAttendanceRoute: AuthenticatedAttendanceRoute,
   AuthenticatedAutoLiveRoute: AuthenticatedAutoLiveRoute,
   AuthenticatedBizRoute: AuthenticatedBizRoute,
+  AuthenticatedBotActivityRoute: AuthenticatedBotActivityRoute,
   AuthenticatedBulkReminderRoute: AuthenticatedBulkReminderRoute,
   AuthenticatedBusinessAnalyticsRoute: AuthenticatedBusinessAnalyticsRoute,
   AuthenticatedBusinessAppRoute: AuthenticatedBusinessAppRoute,
