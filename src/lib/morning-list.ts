@@ -18,6 +18,10 @@ export type Item = {
   text: T;
   why: T;
   action?: { to: string; label: T };
+  /** How many (patients, items, batches, parties) and how much money, so a line can be told without names
+   *  (bot v35 sends counts only on WhatsApp: no medicine or patient names there). */
+  n?: number;
+  amount?: number;
 };
 
 // ---------- inputs (shapes the data layer returns) ----------
@@ -93,12 +97,12 @@ export function buildList(x: Inputs): { items: Item[]; unread: T[] } {
     if (!x.orders) unread.push(p("patient orders", "పేషెంట్ ఆర్డర్లు"));
     else {
       const waiting = x.orders.filter((o) => o.status === "requested");
-      if (waiting.length) items.push({ id: `orders:${waiting.map((o) => o.id).sort().join(",").slice(0, 120)}`, kind: "orders_waiting", area: "customers", level: "must",
+      if (waiting.length) items.push({ id: `orders:${waiting.map((o) => o.id).sort().join(",").slice(0, 120)}`, kind: "orders_waiting", area: "customers", level: "must", n: waiting.length,
         text: p(`${pl(waiting.length, "patient order", "patient orders")} waiting: ${names(waiting.map((o) => o.patient_name || "Patient"))}`, `${waiting.length} పేషెంట్ ఆర్డర్లు వేచి ఉన్నాయి: ${names(waiting.map((o) => o.patient_name || "పేషెంట్"))}`),
         why: p("Patients are waiting for your reply.", "పేషెంట్లు మీ జవాబు కోసం చూస్తున్నారు."),
         action: { to: "/patient-orders", label: p("Open orders", "ఆర్డర్లు తెరవండి") } });
       const uncollected = x.orders.filter((o) => o.status === "ready" && days(o.updated_at, x.today) >= 2);
-      if (uncollected.length) items.push({ id: `uncollected:${uncollected.length}:${x.today}`, kind: "uncollected", area: "customers", level: "should",
+      if (uncollected.length) items.push({ id: `uncollected:${uncollected.length}:${x.today}`, kind: "uncollected", area: "customers", level: "should", n: uncollected.length,
         text: p(`${pl(uncollected.length, "ready order", "ready orders")} not collected for 2+ days: ${names(uncollected.map((o) => o.patient_name || "Patient"))}`, `${uncollected.length} సిద్ధమైన ఆర్డర్లు 2+ రోజులుగా తీసుకోలేదు: ${names(uncollected.map((o) => o.patient_name || "పేషెంట్"))}`),
         why: p("Medicines are packed and waiting; a reminder helps.", "మందులు ప్యాక్ చేసి ఉన్నాయి; గుర్తు చేస్తే మంచిది."),
         action: { to: "/patient-orders", label: p("Remind them", "గుర్తు చేయండి") } });
@@ -111,7 +115,7 @@ export function buildList(x: Inputs): { items: Item[]; unread: T[] } {
         if (!cur || o.created_at > cur.created_at) latest.set(k, o);
       }
       const due = [...latest.values()].filter((o) => { const d = days(o.created_at, x.today); return d >= 25 && d <= 35; });
-      if (due.length) items.push({ id: `refills:${x.today}`, kind: "refills", area: "customers", level: "should",
+      if (due.length) items.push({ id: `refills:${x.today}`, kind: "refills", area: "customers", level: "should", n: due.length,
         text: p(`${pl(due.length, "patient", "patients")} may need a refill this week: ${names(due.map((o) => o.patient_name))}`, `${due.length} మంది పేషెంట్లకు ఈ వారం మందులు అయిపోవచ్చు: ${names(due.map((o) => o.patient_name))}`),
         why: p("Their last order was about a month ago.", "వారి చివరి ఆర్డర్ సుమారు నెల క్రితం."),
         action: { to: "/patient-orders", label: p("See patients", "పేషెంట్లను చూడండి") } });
@@ -125,17 +129,17 @@ export function buildList(x: Inputs): { items: Item[]; unread: T[] } {
     if (!x.sales) unread.push(p("sales", "అమ్మకాలు"));
     if (pic) {
       const out = pic.filter((r) => r.qty <= 0 && r.sold30 > 0).sort((a, b) => b.sold30 - a.sold30);
-      if (out.length) items.push({ id: `out:${out.map((r) => key(r.name)).join(",").slice(0, 120)}`, kind: "out_of_stock", area: "shortages", level: "must",
+      if (out.length) items.push({ id: `out:${out.map((r) => key(r.name)).join(",").slice(0, 120)}`, kind: "out_of_stock", area: "shortages", level: "must", n: out.length,
         text: p(`Out of stock: ${names(out.map((r) => r.name), 4)}`, `స్టాక్ అయిపోయింది: ${names(out.map((r) => r.name), 4)}`),
         why: p("These sold in the last 30 days and none is left.", "గత 30 రోజుల్లో అమ్ముడయ్యాయి, ఇప్పుడు ఒక్కటీ లేదు."),
         action: { to: isChemist ? "/shortages" : "/stock-report", label: p("Make the order", "ఆర్డర్ తయారు చేయండి") } });
       const low = pic.filter((r) => r.qty > 0 && r.daysLeft < 4).sort((a, b) => a.daysLeft - b.daysLeft);
-      if (low.length) items.push({ id: `low:${low.map((r) => key(r.name)).join(",").slice(0, 120)}`, kind: "running_out", area: "shortages", level: "should",
+      if (low.length) items.push({ id: `low:${low.map((r) => key(r.name)).join(",").slice(0, 120)}`, kind: "running_out", area: "shortages", level: "should", n: low.length,
         text: p(`Will run out in 3 days: ${names(low.map((r) => `${r.name} (${r.qty})`), 4)}`, `3 రోజుల్లో అయిపోతాయి: ${names(low.map((r) => `${r.name} (${r.qty})`), 4)}`),
         why: p("Stock left ÷ your average daily sale is under 4 days.", "మిగిలిన స్టాక్ ÷ రోజువారీ అమ్మకం 4 రోజుల కంటే తక్కువ."),
         action: { to: isChemist ? "/shortages" : "/stock-report", label: p("Add to order", "ఆర్డర్‌లో చేర్చండి") } });
       const slow = pic.filter((r) => r.qty > 0 && r.sold30 === 0);
-      if (slow.length >= 5) items.push({ id: `slow:${x.today.slice(0, 7)}`, kind: "slow_movers", area: "expiry", level: "week",
+      if (slow.length >= 5) items.push({ id: `slow:${x.today.slice(0, 7)}`, kind: "slow_movers", area: "expiry", level: "week", n: slow.length,
         text: p(`${pl(slow.length, "item", "items")} not sold in 30 days`, `${slow.length} వస్తువులు 30 రోజులుగా అమ్ముడవలేదు`),
         why: p("Money is stuck in stock that isn't moving; return or offer them.", "కదలని స్టాక్‌లో డబ్బు ఇరుక్కుంది; తిరిగి ఇవ్వండి లేదా ఆఫర్ చేయండి."),
         action: { to: "/stock-report", label: p("See items", "వస్తువులు చూడండి") } });
@@ -143,12 +147,12 @@ export function buildList(x: Inputs): { items: Item[]; unread: T[] } {
     const live = x.stock.filter((s) => Number(s.quantity) > 0 && s.expiry_date);
     const value = (rows: StockRow[]) => rows.reduce((a, s) => a + (s.mrp ? Number(s.mrp) * Number(s.quantity) : 0), 0);
     const expired = live.filter((s) => s.expiry_date! < x.today);
-    if (expired.length) items.push({ id: `expired:${expired.length}:${x.today}`, kind: "expired", area: "expiry", level: "must",
+    if (expired.length) items.push({ id: `expired:${expired.length}:${x.today}`, kind: "expired", area: "expiry", level: "must", n: expired.length, amount: value(expired),
       text: p(`Expired on the shelf: ${pl(expired.length, "batch", "batches")}${value(expired) ? ` (${rupees(value(expired))})` : ""}. Remove today.`, `గడువు ముగిసినవి షెల్ఫ్‌లో: ${expired.length} బ్యాచ్‌లు${value(expired) ? ` (${rupees(value(expired))})` : ""}. ఈ రోజే తీసేయండి.`),
       why: p("Selling expired medicine is unsafe and against the law.", "గడువు ముగిసిన మందు అమ్మడం ప్రమాదం, చట్ట విరుద్ధం."),
       action: { to: "/stock-report", label: p("See batches", "బ్యాచ్‌లు చూడండి") } });
     const soon = live.filter((s) => s.expiry_date! >= x.today && s.expiry_date! <= addDays(x.today, 90));
-    if (soon.length) items.push({ id: `expiring:${x.today.slice(0, 7)}`, kind: "expiring", area: "expiry", level: "should",
+    if (soon.length) items.push({ id: `expiring:${x.today.slice(0, 7)}`, kind: "expiring", area: "expiry", level: "should", n: soon.length, amount: value(soon),
       text: p(`Expiring in 90 days: ${pl(soon.length, "batch", "batches")}${value(soon) ? ` (${rupees(value(soon))})` : ""}`, `90 రోజుల్లో గడువు: ${soon.length} బ్యాచ్‌లు${value(soon) ? ` (${rupees(value(soon))})` : ""}`),
       why: p("Most suppliers take returns only before expiry. Make the return list now.", "చాలా సరఫరాదారులు గడువు ముందే తిరిగి తీసుకుంటారు. ఇప్పుడే రిటర్న్ లిస్ట్ చేయండి."),
       action: { to: "/stock-report", label: p("Make return list", "రిటర్న్ లిస్ట్") } });
@@ -159,20 +163,20 @@ export function buildList(x: Inputs): { items: Item[]; unread: T[] } {
   else if (x.totals.yesterday !== null) {
     const y = x.totals.yesterday, avg = x.totals.weekAvg;
     const diff = avg && avg > 0 ? Math.round(((y - avg) / avg) * 100) : null;
-    items.push({ id: `yesterday:${x.today}`, kind: "yesterday", area: "accounts", level: "should",
+    items.push({ id: `yesterday:${x.today}`, kind: "yesterday", area: "accounts", level: "should", amount: y,
       text: p(`Yesterday's sales ${rupees(y)}${diff !== null ? ` (${diff >= 0 ? "+" : ""}${diff}% vs last 7 days' average)` : ""}`, `నిన్నటి అమ్మకాలు ${rupees(y)}${diff !== null ? ` (గత 7 రోజుల సగటుతో ${diff >= 0 ? "+" : ""}${diff}%)` : ""}`),
-      why: p("From the sale bills entered in the app.", "యాప్‌లో నమోదైన అమ్మకపు బిల్లుల నుండి."),
+      why: p("From the sale bills entered on your page.", "మీ పేజీలో నమోదైన అమ్మకపు బిల్లుల నుండి."),
       action: { to: "/daily-summary", label: p("See summary", "సారాంశం చూడండి") } });
   }
   if (!x.balances) unread.push(p("party balances", "పార్టీ బాకీలు"));
   else {
     const owe = x.balances.filter((b) => b.i_am === "chemist" && b.outstanding > 0).sort((a, b) => b.outstanding - a.outstanding);
     const get = x.balances.filter((b) => b.i_am === "distributor" && b.outstanding > 0).sort((a, b) => b.outstanding - a.outstanding);
-    if (owe.length) items.push({ id: `owe:${x.today}`, kind: "you_owe", area: "accounts", level: "should",
+    if (owe.length) items.push({ id: `owe:${x.today}`, kind: "you_owe", area: "accounts", level: "should", n: owe.length, amount: owe.reduce((a, b) => a + b.outstanding, 0),
       text: p(`You owe ${rupees(owe.reduce((a, b) => a + b.outstanding, 0))}: ${names(owe.map((b) => `${b.name} ${rupees(b.outstanding)}`), 2)}`, `మీరు ఇవ్వాల్సింది ${rupees(owe.reduce((a, b) => a + b.outstanding, 0))}: ${names(owe.map((b) => `${b.name} ${rupees(b.outstanding)}`), 2)}`),
       why: p("Paying on time keeps your credit and discounts.", "సమయానికి చెల్లిస్తే క్రెడిట్, డిస్కౌంట్లు నిలుస్తాయి."),
       action: { to: "/accounts", label: p("See accounts", "లెక్కలు చూడండి") } });
-    if (get.length) items.push({ id: `collect:${x.today}`, kind: "to_collect", area: "accounts", level: "must",
+    if (get.length) items.push({ id: `collect:${x.today}`, kind: "to_collect", area: "accounts", level: "must", n: get.length, amount: get.reduce((a, b) => a + b.outstanding, 0),
       text: p(`To collect ${rupees(get.reduce((a, b) => a + b.outstanding, 0))}: ${names(get.map((b) => `${b.name} ${rupees(b.outstanding)}`), 3)}`, `రావాల్సింది ${rupees(get.reduce((a, b) => a + b.outstanding, 0))}: ${names(get.map((b) => `${b.name} ${rupees(b.outstanding)}`), 3)}`),
       why: p("Outstanding from your linked chemists.", "లింక్ అయిన షాపుల నుండి బాకీ."),
       action: { to: "/accounts", label: p("Collect dues", "బాకీలు వసూలు") } });
@@ -236,6 +240,6 @@ export const listUi = {
   undo: p("Undo", "వెనక్కి"), allDone: p("All done for today.", "ఈ రోజు అన్నీ పూర్తయ్యాయి."),
   unread: p("Couldn't read:", "చదవలేకపోయాను:"), retry: p("Try again", "మళ్ళీ ప్రయత్నించండి"),
   showHidden: p("Show hidden kinds again", "దాచినవి మళ్ళీ చూపించు"),
-  source: p("Made only from your shop's records in this app. Nothing is guessed.", "ఈ యాప్‌లో మీ షాపు రికార్డుల నుండి మాత్రమే. ఏదీ ఊహించలేదు."),
+  source: p("Made only from your shop's records here. Nothing is guessed.", "ఇక్కడ ఉన్న మీ షాపు రికార్డుల నుండి మాత్రమే. ఏదీ ఊహించలేదు."),
   noShop: p("This list is for chemist and distributor shops.", "ఈ జాబితా మెడికల్ షాపులు, డిస్ట్రిబ్యూటర్ల కోసం."),
 };

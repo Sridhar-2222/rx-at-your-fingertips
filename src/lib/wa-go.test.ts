@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { readdirSync, readFileSync } from "node:fs";
-import { MENU_ROLES, ROLE_MENUS } from "../../whatsapp/smooth-responder-v34/rolemenu";
+import { MENU_ROLES, ROLE_MENUS } from "../../whatsapp/smooth-responder-v35/rolemenu";
 import { GO_PATHS, GO_VAULT_ROLES, goEmail, goErrorText, goPathOk, goText, goVaultRole, isGoEmail, validGoCode } from "./wa-go";
 
 // The newest migration that (re)defines wa_go_path_ok is the one the database uses.

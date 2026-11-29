@@ -6,6 +6,7 @@
 # Usage:  bash scripts/ci-local.sh            (all checks)
 #         bash scripts/ci-local.sh app        (app checks only)
 #         bash scripts/ci-local.sh db         (database checks only)
+#         CI_LOG_DIR=/some/folder bash scripts/ci-local.sh db   (also keep the full database logs there)
 # Needs: bun; for the database part either PGURL=postgres://postgres@localhost:<port>/postgres pointing at a local
 # throwaway server, or the Postgres server programs installed (Debian/Ubuntu: apt-get install -y postgresql).
 # Writes nothing into the repo: generated files are restored and the database runs on a temporary copy.
@@ -78,6 +79,7 @@ db_checks() {
       [ "$known" = "1" ] || new+=("$line")
     done <<< "$problems"
     grep -E '^(FAIL|ERROR in|FAILED applying|Applied)' "$log" || true
+    [ -z "${CI_LOG_DIR:-}" ] || cp "$log" "$CI_LOG_DIR/"   # CI_LOG_DIR=<folder> keeps the full logs (error details)
     if grep -q '^FAILED applying' "$log"; then note "$(printf '%-18s' "$label") FAIL (a migration did not apply; see above)"; bad=1
     elif [ ${#new[@]} -gt 0 ]; then note "$(printf '%-18s' "$label") FAIL: $passes passed; NEW: ${new[*]}"; bad=1
     elif [ -n "$problems" ]; then note "$(printf '%-18s' "$label") PASS apart from known failures ($passes passed)"
