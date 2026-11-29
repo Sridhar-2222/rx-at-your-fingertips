@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
 import { readdirSync, readFileSync } from "node:fs";
+import { MENU_ROLES, ROLE_MENUS } from "../../whatsapp/smooth-responder-v34/rolemenu";
 import { GO_PATHS, GO_VAULT_ROLES, goEmail, goErrorText, goPathOk, goText, goVaultRole, isGoEmail, validGoCode } from "./wa-go";
 
 // The newest migration that (re)defines wa_go_path_ok is the one the database uses.
@@ -60,4 +61,8 @@ test("an old link says go back to WhatsApp, in Telugu first", () => {
   expect(goErrorText("used_or_expired")).toBe(goText.expired);
   expect(goErrorText("server")).toBe(goText.failed);
   expect(goText.back.te.length).toBeGreaterThan(0);
+});
+
+test("every WhatsApp role-menu row (bot v34) opens a screen the hand-off link allows", () => {
+  for (const role of MENU_ROLES) for (const it of ROLE_MENUS[role].items) expect([role, goPathOk(it.path)]).toEqual([role, true]);
 });

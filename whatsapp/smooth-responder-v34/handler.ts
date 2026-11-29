@@ -1,0 +1,1208 @@
+// smooth-responder v29 — v28 plus jobs entirely in chat (wajobs.ts + migration 20261128155631_hj_wa_jobs): JOBS lists
+// open jobs, a number shows one, APPLY sends the HEALTH JOBS profile to the employer, POST JOB posts in 4 steps,
+// MY JOBS / SHORTLIST HJ-n / CLOSE JB-n for employers; phone + proof go to the employer only after the seeker says yes.
+// smooth-responder v28 — v27 plus: during a ride, a driver's HEALTH JOBS / JOBS / RESUME / JOBS LOGIN / UNDO / HELP go to
+// those services instead of being relayed to the passenger (owner test, 28 Nov 2026).
+// smooth-responder v27 — v26 plus: linked numbers get the full menu (with their name), a JOBS / HEALTH JOBS line in the
+// menu, and "Rx Vault" renamed to "Fingertip Vault" in replies (owner, 28 Nov 2026).
+// smooth-responder v34 — v33 + role menus (rolemenu.ts): the front-desk roles 1–6 open a WhatsApp list of that role's
+// Fingertip Vault screens; each row sends a one-time signed-in /go link (wa_go_create). Patients get the WhatsApp
+// account on the tap; business roles are offered LINK or "New account" (never made silently).
+// smooth-responder v33 — v32 + real shop figures for menu items 3–6 and worker codes (real.ts). v31 — v29e + shop owner menu (bizmenu.ts, re-written from live v30) whose app items send signed-in /go links (owner only).
+// smooth-responder v25 — v24 plus auto DRIVERS in chat (drivers.ts + auto repo migration 20261128060000_whatsapp_drivers): DRIVER menu
+// with buttons (Go online by location, Accept / Skip offers, Arrived, PIN start, Complete ride), driver news from the timer, buttons in Out.
+// smooth-responder v24 — v23 plus BharoSearch Health Jobs in chat (hjres.ts): HEALTH JOBS → details in any form
+// (resume PDF / photo, typed, voice note, handwritten photo) read by Google AI → confirm → proof (must) → opening page.
+// smooth-responder v23 — v22 plus the one-step Vault: a photo / PDF is saved at once (no question), UNDO, and a word
+// from a paper's name or MY PAPERS + a number sends the file itself back (vault.ts handleVault / handleVaultFind).
+// v22 — v21 plus: business licences / certificates (drug licence, GST) may be saved to the Vault.
+// v21 — v20 plus the WhatsApp-only Vault (vault.ts): a photo / PDF → "Save?" → 1 makes the account for the number
+// and stores the file (health papers refused); MY PAPERS lists them with 10-minute links.
+// v20 — v19 plus jobs pages and Fingertip Vault words (jobs.ts + mx_wa_pages / mx_page): JOBS, a page word, VAULT.
+// smooth-responder v19 — v18 plus JOIN DRIVER / JOIN AUTO / JOIN PATIENT (kajoin.ts + ka_join): a Karimnagar Auto member code and app link.
+// smooth-responder v18 — v17 plus the scam guard (guard.ts + wa_guard): signal words from new, unlinked numbers (or
+// flooding) flag the number in the database; a flagged or blocked number gets no action and no message until the owner clears it.
+// smooth-responder v17 — v16 plus book-for-later (later.ts, ride_schedules), quick ride messages both ways
+// (ride_messages: passenger replies → driver app; driver app → WhatsApp via the news timer) and REGISTER.
+// smooth-responder v16 — v15 plus voice for every service (owner, 26 Nov 2026): a voice note is heard by Gemini
+// (GEMINI_API_KEY; audio + a short instruction, no phone numbers) and handled as the words it became (bot.ts VoiceHook).
+// smooth-responder v15 — v14 plus autos in chat (autos.ts): AUTO / voice note / location pin book an auto from the auto app's
+// drivers; the database timer (auto_wa_kick_svc) POSTs with x-auto-notify = its Vault key (checked by auto_wa_key_ok) for ride news.
+// smooth-responder v14 — v13 plus catalogue details in shop messages (shops.ts; bs_wa_shop / bs_wa_products return more columns).
+// smooth-responder v13 — v12 plus BharoSearch shops in chat (shops.ts): SHOP / MYSHOP / shop words / owner photos.
+// Product photos are copied to Meta's media storage (30 days); a free Google check refuses medicine photos.
+// smooth-responder v11 — v10 plus Fingertip Seva in chat (seva.ts): SEVA / JOIN / 8 → find, join, list, free today.
+// A Seva member's key is HMAC(SEVA_WA_SECRET, "seva-wa:" + number); without that secret, finding works and joining waits.
+// smooth-responder v7 — v6 plus forward-to-save (links and notes → Fingertip Vault → Saved via wa_save_items).
+// v6 — v5 plus account actions for LINKED numbers (ops.ts) through the service-role wa_* functions.
+// Still fail-closed, idempotent, queued, and live replies OFF by default (WA_LIVE_SEND + WA_TEST_RECIPIENTS).
+import { intentOf, nextStatus, outBody, parsePayload, processPayload, verifyChallenge, verifySignature, type BotStore, type Lang, type Sender, type VoiceHook } from "./bot.ts";
+import { handleOps, VAULT_MIME, type Ops, type Pending } from "./ops.ts";
+import { handleSeva, phoneOf, type SevaKind, type SevaOps, type SevaState } from "./seva.ts";
+import { handleShops, type Kept, type ShopOps, type ShopState } from "./shops.ts";
+import { driverMsgText, handleAutos, newsText, type AutoNews, type AutoOps, type Ride } from "./autos.ts";
+import { driverNewsOut, handleDriver, type DriverNews, type DriverOps } from "./drivers.ts";
+import { handleLater, type Draft, type LaterOps } from "./later.ts";
+import { handleKaJoin, type KaJoinOps } from "./kajoin.ts";
+import { handleJobs, type JobsOps } from "./jobs.ts";
+import { handleVault, handleVaultFind, type Held, type Paper, type SaveOne, type VaultOps, type VaultState, VAULT_MIME as PAPER_MIME } from "./vault.ts";
+import { handleHj, HJ_PROMPT, toProfile, FILE_MIME as HJ_MIME, type HjOps, type HjState } from "./hjres.ts";
+import { specialNoticeBody, type SpecialDue } from "./special.ts";
+import { handleWaJobs, type Job as WaJob, type JobsOps as WaJobsOps, type JobsState as WaJobsState, type Seeker as WaSeeker } from "./wajobs.ts";
+import { isHeldStatus, signalsOf, type Signal } from "./guard.ts";
+import { handleBizMenu, type BizMenuOps, type BizSession } from "./bizmenu.ts";
+import type { EntryRow, StaffRow } from "./real.ts";
+import { handleRoleMenu, parseRow, type RoleMenuOps } from "./rolemenu.ts";
+
+export type Env = (k: string) => string | undefined;
+export type QueueRow = { id: number; payload: unknown; attempts: number };
+export type Deps = {
+  /** v30/v31: shop owner menu (business name + code); v31 sends signed-in /go links. */
+  bizmenu?: BizMenuOps;
+  /** v34: every role's menu opens its Fingertip Vault through signed-in /go links (rolemenu.ts). */
+  rolemenu?: RoleMenuOps;
+  kaJoin?: KaJoinOps;
+  jobs?: JobsOps;
+  /** v24: Health Jobs applications. */
+  hj?: HjOps;
+  /** v29: jobs entirely in chat (JOBS, APPLY, POST JOB, MY JOBS, SHORTLIST, CLOSE). */
+  waJobs?: WaJobsOps;
+  /** v21: WhatsApp-only Vault (optional so older deps still work). */
+  vault?: VaultOps;
+  enqueue(eventKey: string, payload: unknown): Promise<{ id: number } | "duplicate">;
+  claim(id: number): Promise<QueueRow | null>;
+  pending(limit: number): Promise<number[]>;
+  finish(id: number): Promise<void>;
+  fail(id: number, attempts: number, err: string): Promise<void>;
+  archive(payload: unknown): Promise<void>; // whatsapp_inbox / whatsapp_status rows
+  store: BotStore;
+  /** v6: account actions (optional so v5-style deps without it still work: menus only). */
+  ops?: Ops;
+  /** v11: Fingertip Seva in chat (optional so older deps still work). */
+  seva?: SevaOps;
+  /** v13: BharoSearch shops in chat (optional so older deps still work). */
+  shops?: ShopOps;
+  /** v15: autos in chat, and the ride news the timer asks us to send. */
+  autos?: AutoOps;
+  autoNews?(): Promise<{ news: AutoNews; phoneNumberId: string | null }[]>;
+  /** v15: is this the timer's key? (Vault fingertip_bot_secret, compared inside the database.) */
+  newsKeyOk?(key: string): Promise<boolean>;
+  /** v15 (26 Nov): the owner's reply list on /auto-live (wa_reply_ok: wa_reply_allow, or "answer everyone"). */
+  replyOk?(n: string): Promise<boolean>;
+  /** v16: voice notes → words (Gemini). Optional: without it voice notes go to autos as before. */
+  voice?: VoiceHook;
+  /** v17: book for later (ride_schedules). */
+  later?: LaterOps;
+  /** v25: drivers do the ride in chat (auto_wa_driver_* functions), and the news the timer asks us to send them. */
+  drivers?: DriverOps;
+  specialDue?(): Promise<{ row: SpecialDue; phoneNumberId: string | null }[]>;
+  driverNews?(): Promise<{ news: DriverNews; phoneNumberId: string | null }[]>;
+  /** v17: driver messages to deliver on WhatsApp (each returned once). */
+  autoMsgs?(): Promise<{ phone: string; body: string; driver_name: string | null; phoneNumberId: string | null }[]>;
+  /** v18: scam guard (wa_guard). check = record the signal words, get the number's status; held = flagged or blocked. */
+  guard?: { check(n: string, signals: Signal[]): Promise<string>; held(n: string): Promise<boolean> };
+  background(p: Promise<unknown>): void;
+  log(event: string, data?: Record<string, unknown>): void;
+};
+
+export const MAX_BODY = 1_000_000;
+export const MAX_ATTEMPTS = 8;
+export const DEFAULT_APP_URL = "https://project--f3e49536-7326-4203-921e-1eb222f08bb1.lovable.app";
+
+/** v16/v17: how Gemini turns a voice note into the bot's own words (say), plus what it said about a later booking.
+ *  The bot then handles it like typed text. now = current time (for "tomorrow morning"). */
+export function voicePrompt(now: number): string {
+  const d = new Date(now + 330 * 60_000);
+  const day = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][d.getUTCDay()];
+  const stamp = `${d.toISOString().slice(0, 16).replace("T", " ")} (${day})`;
+  return [
+    "You are the ears of a WhatsApp helper bot in Karimnagar, Telangana, India. The audio is a voice note in Telugu, English or a mix.",
+    `Now in India: ${stamp}.`,
+    'Reply with JSON only: {"heard": "<the exact words, in the script they were spoken>", "say": "<what the bot should treat it as>", "when": "", "to": "", "from": "", "for": ""}.',
+    "Places (use exactly these names when one is meant): కోతిరాంపూర్, అలుగునూరు, బస్ స్టాండ్, సివిల్ హాస్పిటల్, కమాన్, హుస్నాబాద్.",
+    "Rules for say:",
+    "- Only a number (ఒకటి, రెండు, మూడు, three, 5 ...): the digits only, e.g. \"2\".",
+    "- Wants an auto / ride now: \"ఆటో\" plus the destination if named, e.g. \"బస్ స్టాండ్ ఆటో\".",
+    "- Only names one of the places (e.g. telling where they are now): just that place name, e.g. \"కమాన్\".",
+    "- Wants an auto for a later time (tomorrow, evening, at 7 ...): \"LATER\", and fill when = \"YYYY-MM-DDTHH:MM\" in India time (morning = 07:00, afternoon = 13:00, evening = 18:00, night = 20:00 when no hour is said), to = destination place name, from = pickup place name, for = who will travel if it is someone else (e.g. \"అమ్మ\"). Leave a field \"\" when not said.",
+    "- Cancel / stop this ride or step: \"రద్దు\".",
+    "- Hello / menu / help: \"0\". English: \"ENGLISH\". Telugu: \"TELUGU\". Stop all messages: \"STOP\".",
+    "- Workers, services, house rent, transport, join Seva: \"SEVA\". Make my shop: \"SHOP\". My shop: \"MYSHOP\". Demo shop: \"DEMO\". Hospital demo: \"HDEMO\". Hotel: \"HOTEL\". My bookings: \"MY BOOKINGS\". Register for the app: \"REGISTER\".",
+    "- Medicines, tablets, prescriptions, medical bills or payments: \"order medicine\".",
+    "- Anything else (a name, an area, a product with price, a message for the driver like \"నేను కింద ఉన్నాను\"): the heard words as they are.",
+    "- If nothing clear was said: heard \"\" and say \"\".",
+  ].join("\n");
+}
+
+export async function sha256Hex(s: string): Promise<string> {
+  const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
+  return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+export const mask = (n: string) => (n.length > 4 ? "…" + n.slice(-4) : "…");
+
+// Live sending needs ALL of: WA_LIVE_SEND=true, an access token, and the recipient in WA_TEST_RECIPIENTS
+// or (26 Nov) allowed by replyOk = the owner's list on /auto-live. A failing check counts as not allowed.
+// v18: nothing goes to a number the guard holds (flagged or blocked), not even to WA_TEST_RECIPIENTS. A failing
+// guard lookup does not hold (the guard must not silence the whole bot); it is logged.
+export function makeSender(env: Env, log: Deps["log"], replyOk?: (n: string) => Promise<boolean>, held?: (n: string) => Promise<boolean>): Sender {
+  return async (body, phoneNumberId) => {
+    const to = String((body as { to?: string }).to ?? "");
+    if (held && await held(to).catch(() => { log("guard_held_failed"); return false; })) { log("reply_held"); return { id: null, status: "held", error: null }; }
+    const allow = (env("WA_TEST_RECIPIENTS") ?? "").split(",").map((x) => x.trim()).filter(Boolean);
+    const token = env("WHATSAPP_ACCESS_TOKEN");
+    const listed = allow.includes(to) || (env("WA_LIVE_SEND") === "true" && /^\d{6,15}$/.test(to) && !!replyOk && await replyOk(to).catch(() => false));
+    if (env("WA_LIVE_SEND") !== "true" || !listed) { log("reply_dry_run", { to: mask(to) }); return { id: null, status: "dry_run", error: null }; }
+    if (!token || !phoneNumberId) return { id: null, status: "failed", error: "not_configured" };
+    const res = await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(phoneNumberId)}/messages`, {
+      method: "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" }, body: JSON.stringify(body),
+    });
+    const txt = await res.text();
+    if (!res.ok) { log("reply_failed", { status: res.status }); return { id: null, status: "failed", error: `${res.status} ${txt.slice(0, 200)}` }; }
+    const id = (JSON.parse(txt) as { messages?: { id: string }[] }).messages?.[0]?.id ?? null;
+    log("reply_accepted", { to: mask(to) });
+    return { id, status: "accepted", error: null };
+  };
+}
+
+/** v18: record each message's signal words (never the text) and return the numbers the guard now holds.
+ *  WA_TEST_RECIPIENTS (the owner's own test numbers) are not screened. A failing check holds nothing; it is logged. */
+export async function screen(payload: unknown, deps: Deps, env: Env): Promise<Set<string>> {
+  const held = new Set<string>();
+  if (!deps.guard) return held;
+  const tests = (env("WA_TEST_RECIPIENTS") ?? "").split(",").map((x) => x.trim()).filter(Boolean);
+  for (const m of parsePayload(payload).messages) {
+    if (tests.includes(m.from) || held.has(m.from)) continue;
+    const st = await deps.guard.check(m.from, signalsOf(`${m.text}\n${m.media?.caption ?? ""}`)).catch(() => { deps.log("guard_check_failed"); return "ok"; });
+    if (isHeldStatus(st)) { held.add(m.from); deps.log("guard_held", { status: st }); }
+  }
+  return held;
+}
+
+/** v29d: true when a jobs / resume step is waiting for this number, so its numbers go there before the driver side.
+ *  Driver buttons and location pins always stay with the driver. Only asked for numbers with a driver side. */
+export async function jobsFirst(m: { from: string; text: string; kind: string }, deps: Pick<Deps, "drivers" | "waJobs" | "hj">): Promise<boolean> {
+  if (!deps.drivers || m.kind === "location" || /^DRV_[A-Z]+(:|$)/.test(m.text.trim())) return false;
+  const w = deps.waJobs ? await deps.waJobs.state(m.from).catch(() => null) : null;
+  if (w?.st) return true;
+  const h = deps.hj ? await deps.hj.state(m.from).catch(() => null) : null;
+  return !!h?.hj;
+}
+
+export async function processRow(id: number, deps: Deps, env: Env) {
+  const row = await deps.claim(id);
+  if (!row) return;
+  try {
+    await deps.archive(row.payload);
+    const appUrl = env("APP_PUBLIC_URL") || DEFAULT_APP_URL;
+    const ops = deps.ops;
+    const seva = deps.seva;
+    const shops = deps.shops;
+    const autos = deps.autos;
+    const later = deps.later;
+    const held = await screen(row.payload, deps, env);
+    // v18: a held number's voice notes are not sent to the voice service either.
+    const voice0: VoiceHook | undefined = deps.voice && held.size ? (m) => (held.has(m.from) ? Promise.resolve(null) : deps.voice!(m)) : deps.voice;
+    // v24: inside a Health Jobs details step, a voice note is the person's own words (heard), not a bot command.
+    const voice: VoiceHook | undefined = voice0 && deps.hj ? async (m) => {
+      const v = await voice0(m);
+      if (!v || !v.heard) return v;
+      const st = await deps.hj!.state(m.from).catch(() => null);
+      if (st?.hj?.step === "details" || st?.hj?.step === "category" || st?.hj?.step === "sub" || st?.hj?.step === "edu" || st?.hj?.step === "exp") return { heard: v.heard, say: v.heard };
+      // v29: inside a POST JOB step, a voice note is the answer (role, place, pay, details), not a bot command.
+      const wj = deps.waJobs ? await deps.waJobs.state(m.from).catch(() => null) : null;
+      return wj?.st?.a === "post" && wj.st.step !== "confirm" ? { heard: v.heard, say: v.heard } : v;
+    } : voice0;
+    const hook = deps.rolemenu || deps.bizmenu || deps.drivers || deps.waJobs || deps.hj || deps.vault || deps.jobs || deps.kaJoin || ops || seva || shops || autos || later || deps.guard ? async (m: Parameters<typeof handleOps>[0], lang: Lang) => {
+      // v18: a held number starts nothing (no ride search, shop, Seva or Vault step) and gets no reply.
+      if (held.has(m.from)) return null;
+      // v34: a tap on a role-menu row ("rm.<role>.<n>") is only ever ours, so it wins over any waiting step.
+      if (deps.rolemenu && parseRow(m.text)) return await handleRoleMenu(m, lang, null, deps.rolemenu);
+      // v30/v31: a shop owner's menu (logged in by business name + code) comes first while its session lasts.
+      const bm = deps.bizmenu ? await handleBizMenu(m, lang, deps.bizmenu) : undefined;
+      if (bm !== undefined) return bm;
+      // v29d: one number can hold many roles (driver, job seeker, employer…). The menu the person opened LAST wins:
+      // while a jobs / resume step waits, its numbers and words go to it first, even for a registered driver
+      // (a "1" in the Jobs menu is not "I'm coming" to a passenger). Driver buttons and location pins still go to the driver.
+      const jobsWaiting = await jobsFirst(m, deps);
+      // v25: a registered auto driver's menu, offers, ride steps and location pin come before the passenger autos below.
+      if (!jobsWaiting) {
+        const dr = deps.drivers ? await handleDriver(m, lang, deps.drivers) : undefined;
+        if (dr !== undefined) return dr;
+      }
+      // v29: jobs in chat (explicit words from anywhere; its own steps only while they wait).
+      const wj = deps.waJobs ? await handleWaJobs(m, lang, deps.waJobs) : undefined;
+      if (wj !== undefined) return wj;
+      // v24: Health Jobs first (HEALTH JOBS, and every message while its steps wait: files go to the resume, not the Vault).
+      const hj = deps.hj ? await handleHj(m, lang, deps.hj) : undefined;
+      if (hj !== undefined) return hj;
+      // v29d: the jobs step let this one go (Hi, 0, a word it does not own) → the driver side gets it as before.
+      if (jobsWaiting) {
+        const dr = deps.drivers ? await handleDriver(m, lang, deps.drivers) : undefined;
+        if (dr !== undefined) return dr;
+      }
+      const kj = deps.kaJoin ? await handleKaJoin(m, lang, deps.kaJoin) : undefined;
+      if (kj !== undefined) return kj;
+      // v20: JOBS / a jobs page word / VAULT (page words never clash with shop words; JOBS and VAULT are reserved).
+      const jb = deps.jobs ? await handleJobs(m, lang, appUrl, deps.jobs) : undefined;
+      if (jb !== undefined) return jb;
+      // v17: a later booking in progress (or LATER / MY BOOKINGS / CANCEL BOOKING) comes first.
+      const l = later ? await handleLater(m, lang, later) : undefined;
+      if (l !== undefined) return l;
+      // v15: autos first (AUTO, voice notes, location pins, a place number while a ride waits for one).
+      const a = autos ? await handleAutos(m, lang, autos) : undefined;
+      if (a !== undefined) return a;
+      // v13: shops first (owner photos, SHOP / MYSHOP, shop words); it steps aside while another step is waiting.
+      const b = shops ? await handleShops(m, lang, appUrl, shops) : undefined;
+      if (b !== undefined) return b;
+      // v21: photos / PDFs → Fingertip Vault (account made from the number on "1"); MY PAPERS. Shop owners' product
+      // photos were taken by shops just above.
+      const v = deps.vault ? await handleVault(m, lang, deps.vault) : undefined;
+      if (v !== undefined) return v;
+      const s = seva ? await handleSeva(m, lang, appUrl, seva) : undefined;
+      if (s !== undefined) return s;
+      // v23: a word from one of the person's paper names (PAN, GST …) sends that paper; bot words above win.
+      const vf = deps.vault ? await handleVaultFind(m, lang, deps.vault) : undefined;
+      if (vf !== undefined) return vf;
+      const o = ops ? await handleOps(m, lang, appUrl, ops) : undefined;
+      if (o !== undefined) return o;
+      // v34: nothing else took it, and it is a front-desk role choice (1–6 or the word) → that role's Vault menu.
+      return deps.rolemenu ? await handleRoleMenu(m, lang, intentOf(m.text), deps.rolemenu) : undefined;
+    } : undefined;
+    const r = await processPayload(row.payload, deps.store, makeSender(env, deps.log, deps.replyOk, deps.guard?.held), appUrl, hook, voice);
+    await deps.finish(id);
+    deps.log("processed", { id, ...r });
+  } catch (e) {
+    await deps.fail(id, row.attempts + 1, String((e as Error).message).slice(0, 300));
+    deps.log("process_error", { id, attempt: row.attempts + 1 });
+  }
+}
+
+/** v15: send each ride's news once (the database marks it told when it hands it over). */
+export async function sendAutoNews(deps: Deps, env: Env) {
+  if (!deps.autoNews) return;
+  const send = makeSender(env, deps.log, deps.replyOk, deps.guard?.held);
+  for (const { news, phoneNumberId } of await deps.autoNews()) {
+    const text = newsText(news);
+    if (!text || !/^\d{6,15}$/.test(news.phone)) continue;
+    const r = await send({ messaging_product: "whatsapp", to: news.phone, type: "text", text: { body: text, preview_url: false } }, phoneNumberId);
+    await deps.store.recordOutbound({ to: news.phone, kind: "alert", reply_to: `auto:${news.ride_id}:${news.event}`, wa_message_id: r.id, status: r.status, error: r.error });
+    deps.log("auto_news", { event: news.event, status: r.status });
+  }
+  // v25: news for drivers working in chat (offers with buttons, closed offers, cancelled rides, passenger messages).
+  if (deps.driverNews) {
+    for (const { news, phoneNumberId } of await deps.driverNews()) {
+      const o = driverNewsOut(news);
+      const body = o ? outBody(o, news.phone) : null;
+      if (!body) continue;
+      const r = await send(body, phoneNumberId);
+      await deps.store.recordOutbound({ to: news.phone, kind: "alert", reply_to: `autodrv:${news.kind}:${news.ride_id ?? crypto.randomUUID()}`, wa_message_id: r.id, status: r.status, error: r.error });
+      deps.log("auto_driver_news", { kind: news.kind, status: r.status });
+    }
+  }
+  // v26: weekly special-category count for chemists (a number only; the database hands each chemist over once a week).
+  if (deps.specialDue) {
+    for (const { row, phoneNumberId } of await deps.specialDue()) {
+      const body = specialNoticeBody(row);
+      if (!body) continue;
+      const r = await send(body, phoneNumberId);
+      await deps.store.recordOutbound({ to: row.phone, kind: "alert", reply_to: `special:${row.phone}:${new Date().toISOString().slice(0, 10)}`, wa_message_id: r.id, status: r.status, error: r.error });
+      deps.log("special_weekly", { status: r.status });
+    }
+  }
+  // v17: the driver's quick messages.
+  if (!deps.autoMsgs) return;
+  for (const x of await deps.autoMsgs()) {
+    if (!/^\d{6,15}$/.test(x.phone)) continue;
+    const r = await send({ messaging_product: "whatsapp", to: x.phone, type: "text", text: { body: driverMsgText(x.driver_name, x.body), preview_url: false } }, x.phoneNumberId);
+    await deps.store.recordOutbound({ to: x.phone, kind: "alert", reply_to: `automsg:${crypto.randomUUID()}`, wa_message_id: r.id, status: r.status, error: r.error });
+    deps.log("auto_msg", { status: r.status });
+  }
+}
+
+export async function drain(deps: Deps, env: Env, first?: number) {
+  if (first !== undefined) await processRow(first, deps, env);
+  for (const id of await deps.pending(5)) if (id !== first) await processRow(id, deps, env);
+}
+
+export async function handle(req: Request, deps: Deps, env: Env): Promise<Response> {
+  const url = new URL(req.url);
+  if (req.method === "GET") {
+    const c = verifyChallenge(url.searchParams, env("WHATSAPP_VERIFY_TOKEN"));
+    deps.log(c ? "challenge_ok" : "challenge_rejected", { token_configured: !!env("WHATSAPP_VERIFY_TOKEN") });
+    return c ? new Response(c, { status: 200, headers: { "content-type": "text/plain" } }) : new Response("forbidden", { status: 403 });
+  }
+  if (req.method !== "POST") return new Response("method not allowed", { status: 405 });
+  // v15: ride news from the database timer (not from Meta). The key is checked against the database's Vault key.
+  const newsKey = req.headers.get("x-auto-notify");
+  if (newsKey !== null) {
+    const ok = newsKey.length >= 32 && newsKey.length <= 200 && !!deps.newsKeyOk && await deps.newsKeyOk(newsKey).catch(() => false);
+    if (!ok) { deps.log("auto_news_rejected"); return new Response("forbidden", { status: 403 }); }
+    deps.background(sendAutoNews(deps, env));
+    return new Response("ok");
+  }
+  const secret = env("WHATSAPP_APP_SECRET");
+  if (!secret) { deps.log("rejected_no_app_secret"); return new Response("not configured", { status: 503 }); }
+  const len = Number(req.headers.get("content-length") ?? "0");
+  if (len > MAX_BODY) return new Response("too large", { status: 413 });
+  const bytes = new Uint8Array(await req.arrayBuffer());
+  if (bytes.length > MAX_BODY) return new Response("too large", { status: 413 });
+  // Verify the signature on the exact bytes received, before decoding anything.
+  if (!(await verifySignature(bytes, req.headers.get("x-hub-signature-256"), secret))) { deps.log("rejected_bad_signature"); return new Response("bad signature", { status: 401 }); }
+  let raw: string;
+  try { raw = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(bytes); } catch { deps.log("rejected_bad_utf8"); return new Response("bad body", { status: 400 }); }
+  let payload: unknown;
+  try { payload = JSON.parse(raw); } catch { deps.log("rejected_bad_json"); return new Response("bad json", { status: 400 }); }
+  let q: { id: number } | "duplicate";
+  try { q = await deps.enqueue(await sha256Hex(raw), payload); } catch (e) {
+    deps.log("enqueue_failed", { err: String((e as Error).message).slice(0, 120) });
+    return new Response("retry", { status: 500 });
+  }
+  if (q === "duplicate") { deps.log("duplicate_delivery"); deps.background(drain(deps, env)); return new Response("ok"); }
+  deps.log("queued", { id: q.id });
+  deps.background(drain(deps, env, q.id));
+  return new Response("ok");
+}
+
+// ---- Supabase wiring (only used when deployed) ----
+// deno-lint-ignore no-explicit-any
+export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void, env?: Env): Deps {
+  const must = <T extends { error: unknown }>(r: T) => { if (r.error) throw new Error(String((r.error as { message?: string }).message ?? r.error)); return r; };
+  const log: Deps["log"] = (event, data = {}) => console.log(JSON.stringify({ fn: "smooth-responder", event, ...data }));
+  const store: BotStore = {
+    async claimEvent(id, from, kind) {
+      const ins = await db.from("wa_events").insert({ wa_message_id: id, from_number: from, kind });
+      if (!ins.error) return true;
+      if (ins.error.code !== "23505") throw new Error(ins.error.message);
+      const ex = must(await db.from("wa_events").select("processed_at, processing_error").eq("wa_message_id", id).single());
+      return !ex.data.processed_at || !!ex.data.processing_error;
+    },
+    async finishEvent(id, intent, error) { must(await db.from("wa_events").update({ intent, processed_at: new Date().toISOString(), processing_error: error }).eq("wa_message_id", id)); },
+    async getContact(n) { const r = must(await db.from("wa_contacts").select("opted_in, lang").eq("wa_number", n).maybeSingle()); return r.data ? { opted_in: r.data.opted_in, lang: (r.data.lang === "en" ? "en" : "te") as Lang } : null; },
+    async upsertContact(n, c) {
+      const now = new Date().toISOString();
+      must(await db.from("wa_contacts").upsert({ wa_number: n, ...c, ...(c.opted_in === false ? { opted_out_at: now } : {}), last_inbound_at: now, updated_at: now }));
+    },
+    async recordOutbound(o) { must(await db.from("wa_outbound").upsert({ to_number: o.to, kind: o.kind, reply_to: o.reply_to, wa_message_id: o.wa_message_id, status: o.status, error: o.error, status_at: new Date().toISOString() }, { onConflict: "reply_to" })); },
+    async applyStatus(s) {
+      const r = must(await db.from("wa_outbound").select("status").eq("wa_message_id", s.id).maybeSingle());
+      if (!r.data) return;
+      const st = nextStatus(r.data.status, s.status);
+      if (st !== r.data.status || s.error) must(await db.from("wa_outbound").update({ status: st, status_at: s.at ?? new Date().toISOString(), error: s.error }).eq("wa_message_id", s.id));
+    },
+  };
+  const ops: Ops = {
+    async whoami(n) {
+      const r = must(await db.rpc("wa_whoami", { p_number: n }));
+      const row = (r.data ?? [])[0];
+      return { linked: !!row?.linked, first_name: row?.first_name ?? "" };
+    },
+    async claimLink(n, code) { return must(await db.rpc("wa_claim_link", { p_number: n, p_code: code })).data; },
+    async shopByCode(code) { return (must(await db.rpc("preview_join_code", { p_code: code })).data ?? [])[0]?.shop_name ?? null; },
+    async unlink(n) { return !!must(await db.rpc("wa_unlink_number", { p_number: n })).data; },
+    async myShops(n) { return must(await db.rpc("wa_my_shops", { p_number: n })).data ?? []; },
+    async submitPreorder(n, biz, request, items) { must(await db.rpc("wa_submit_preorder", { p_number: n, p_business: biz, p_request: request, p_items: items })); },
+    async getPending(n) {
+      const r = must(await db.from("wa_pending").select("action, payload, expires_at").eq("wa_number", n).maybeSingle());
+      if (!r.data || new Date(r.data.expires_at).getTime() < Date.now()) return null;
+      return { action: r.data.action, ...r.data.payload } as Pending;
+    },
+    async setPending(n, p) {
+      const { action, ...payload } = p;
+      must(await db.from("wa_pending").upsert({ wa_number: n, action, payload, expires_at: new Date(Date.now() + 15 * 60_000).toISOString() }));
+    },
+    async clearPending(n) { must(await db.from("wa_pending").delete().eq("wa_number", n)); },
+    async saveMedia(n, mediaId, mime, kind) {
+      // Download from Meta with the business token, store in the person's OWN vault folder, then record it
+      // through wa_add_record (same table rules as the app). Never sent to any AI.
+      const token = env?.("WHATSAPP_ACCESS_TOKEN");
+      if (!token) return "not_configured";
+      if (!VAULT_MIME.includes(mime)) return "bad_type";
+      const who = must(await db.rpc("wa_whoami", { p_number: n })).data?.[0];
+      if (!who?.linked || !who.user_id) throw new Error("not_linked");
+      const meta = await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(mediaId)}`, { headers: { Authorization: `Bearer ${token}` } });
+      if (!meta.ok) throw new Error(`media_meta_${meta.status}`);
+      const info = await meta.json() as { url?: string; mime_type?: string; file_size?: number };
+      if (!info.url || !/^https:\/\/[a-z0-9.-]+\.(fbsbx|facebook|whatsapp)\.(com|net)\//i.test(info.url)) throw new Error("media_url");
+      if ((info.file_size ?? 0) > 10 * 1024 * 1024) return "too_big";
+      const realMime = String(info.mime_type ?? mime).toLowerCase().split(";")[0]!.trim();
+      if (!VAULT_MIME.includes(realMime)) return "bad_type";
+      const file = await fetch(info.url, { headers: { Authorization: `Bearer ${token}` } });
+      if (!file.ok) throw new Error(`media_get_${file.status}`);
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      if (bytes.length > 10 * 1024 * 1024) return "too_big";
+      const record = crypto.randomUUID();
+      const ext = realMime === "application/pdf" ? "pdf" : realMime.split("/")[1]!.replace("jpeg", "jpg");
+      const path = `${who.user_id}/wa-${record}.${ext}`;
+      must(await db.storage.from("patient-vault").upload(path, bytes, { contentType: realMime, upsert: false }));
+      const label = kind === "prescription" ? "Prescription" : kind === "report" ? "Report" : "Document";
+      const title = `${label} from WhatsApp ${new Date().toISOString().slice(0, 10)}`;
+      try {
+        must(await db.rpc("wa_add_record", { p_number: n, p_record: record, p_kind: kind, p_title: title, p_path: path }));
+      } catch (e) {
+        await db.storage.from("patient-vault").remove([path]);
+        throw e;
+      }
+      log("vault_saved", { kind });
+      return "saved";
+    },
+    newRequestId() { return crypto.randomUUID(); },
+    async saveItems(n, items) {
+      const r = must(await db.rpc("wa_save_items", { p_number: n, p_items: items }));
+      const d = (r.data ?? {}) as { ids?: string[]; duplicates?: number };
+      log("saved_items", { saved: d.ids?.length ?? 0, duplicates: d.duplicates ?? 0 });
+      return { ids: d.ids ?? [], duplicates: d.duplicates ?? 0 };
+    },
+    async setItemCategory(n, ids, category) {
+      return Number(must(await db.rpc("wa_set_saved_category", { p_number: n, p_ids: ids, p_category: category })).data ?? 0);
+    },
+  };
+  // v11: Seva. The key never leaves the server; the database stores only its SHA-256 (ka_device), like the app's phone key.
+  const sevaSecret = env?.("SEVA_WA_SECRET") ?? "";
+  const ready = sevaSecret.length >= 32;
+  const keyOf = async (n: string) => {
+    if (!ready) throw new Error("seva_not_ready");
+    const k = await crypto.subtle.importKey("raw", new TextEncoder().encode(sevaSecret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+    const sig = await crypto.subtle.sign("HMAC", k, new TextEncoder().encode(`seva-wa:${n}`));
+    return [...new Uint8Array(sig)].map((b) => b.toString(16).padStart(2, "0")).join("");
+  };
+  const seva: SevaOps = {
+    ready,
+    async state(n) {
+      const r = must(await db.from("wa_pending").select("action, payload, expires_at").eq("wa_number", n).maybeSingle());
+      if (!r.data || new Date(r.data.expires_at).getTime() < Date.now()) return { seva: null, other: false };
+      return r.data.action === "seva" ? { seva: r.data.payload as SevaState, other: false } : { seva: null, other: true };
+    },
+    async setState(n, st) {
+      must(await db.from("wa_pending").upsert({ wa_number: n, action: "seva", payload: st, expires_at: new Date(Date.now() + 15 * 60_000).toISOString() }));
+    },
+    async clearState(n) { must(await db.from("wa_pending").delete().eq("wa_number", n).eq("action", "seva")); },
+    async catalog() { return (must(await db.rpc("seva_catalog")).data ?? []) as SevaKind[]; },
+    async me(n) {
+      if (!ready) return null;
+      const row = (must(await db.rpc("seva_wa_me", { p_key: await keyOf(n) })).data ?? [])[0];
+      return row ? { code: row.code, name: row.name, area: row.area ?? null, free_today: !!row.free_today } : null;
+    },
+    async myListings(n) { return must(await db.rpc("seva_my_listings", { p_key: await keyOf(n) })).data ?? []; },
+    async join(n, name, area) {
+      const r = must(await db.rpc("seva_wa_join", { p_key: await keyOf(n), p_name: name, p_phone: phoneOf(n), p_area: area }));
+      log("seva_joined");
+      return String(r.data);
+    },
+    async list(n, kind, item, side, on) { must(await db.rpc("seva_listing_set", { p_key: await keyOf(n), p_kind: kind, p_item: item, p_side: side, p_on: on })); },
+    async addItem(n, kind, label, side) { return String(must(await db.rpc("seva_add_item", { p_key: await keyOf(n), p_kind: kind, p_label: label, p_side: side })).data); },
+    async people(kind, item, side) { return must(await db.rpc("seva_wa_people", { p_kind: kind, p_item: item, p_side: side, p_limit: 5 })).data ?? []; },
+    async freeToday(n, on) { must(await db.rpc("seva_free_today", { p_key: await keyOf(n), p_on: on })); },
+  };
+  // v13: BharoSearch shops. Photos: download from Meta → (free Google photo check when a key is set) → upload to
+  // Meta's media storage (kept 30 days; we store only the new media id and an expiry 29 days ahead).
+  const metaGet = async (mediaId: string, token: string) => {
+    const meta = await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(mediaId)}`, { headers: { Authorization: `Bearer ${token}` } });
+    if (!meta.ok) throw new Error(`media_meta_${meta.status}`);
+    const info = await meta.json() as { url?: string; mime_type?: string; file_size?: number };
+    if (!info.url || !/^https:\/\/[a-z0-9.-]+\.(fbsbx|facebook|whatsapp)\.(com|net)\//i.test(info.url)) throw new Error("media_url");
+    return info;
+  };
+  const photoCheck = async (bytes: Uint8Array, mime: string): Promise<Kept["check"]> => {
+    const key = env?.("GEMINI_API_KEY") || env?.("GEMMA_API_KEY");
+    if (!key) return "unsure"; // no key on the Edge Function: the owner confirms it is not a medicine
+    let bin = ""; for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    const prompt = "Look at this product photo from a small shop. Is the product a medicine or pharmaceutical/health product "
+      + "(tablets, capsules, strips, syrup, injection, ointment, medical drops, prescription)? Answer with exactly one word: MEDICINE, NOT_MEDICINE or UNSURE.";
+    for (const model of [env?.("FREE_AI_MODEL"), "gemini-3.8-flash", "gemini-3.5-flash-lite"].filter((x, i, a): x is string => !!x && a.indexOf(x) === i)) {
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+          method: "POST", headers: { "content-type": "application/json", "x-goog-api-key": key }, signal: AbortSignal.timeout(20_000),
+          body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }, { inline_data: { mime_type: mime, data: btoa(bin) } }] }],
+            generationConfig: { maxOutputTokens: 10, temperature: 0, thinkingConfig: { thinkingLevel: "minimal" } } }),
+        });
+        if (!res.ok) { log("photo_check_status", { model, status: res.status }); continue; }
+        // deno-lint-ignore no-explicit-any
+        const j = await res.json() as any;
+        const word = String((j?.candidates?.[0]?.content?.parts ?? []).filter((x: { thought?: boolean }) => !x.thought).map((x: { text?: string }) => x.text ?? "").join("")).toUpperCase();
+        if (/NOT_MEDICINE|NOT MEDICINE/.test(word)) return "ok";
+        if (/MEDICINE/.test(word)) return "medicine";
+        return "unsure";
+      } catch { log("photo_check_error", { model }); }
+    }
+    return "unsure";
+  };
+  const shopsOps: ShopOps = {
+    botNumber: (env?.("BS_BOT_NUMBER") ?? "917842449808").replace(/\D/g, "") || "917842449808",
+    async state(n) {
+      const r = must(await db.from("wa_pending").select("action, payload, expires_at").eq("wa_number", n).maybeSingle());
+      if (!r.data || new Date(r.data.expires_at).getTime() < Date.now()) return { shop: null, other: false };
+      return r.data.action === "shop" ? { shop: r.data.payload as ShopState, other: false } : { shop: null, other: true };
+    },
+    async setState(n, st) {
+      must(await db.from("wa_pending").upsert({ wa_number: n, action: "shop", payload: st, expires_at: new Date(Date.now() + 15 * 60_000).toISOString() }));
+    },
+    async clearState(n) { must(await db.from("wa_pending").delete().eq("wa_number", n).eq("action", "shop")); },
+    async me(n) { return (must(await db.rpc("bs_wa_me", { p_number: n })).data ?? [])[0] ?? null; },
+    async create(n, name, area, kind, word) {
+      const r = must(await db.rpc("bs_wa_create_shop", { p_number: n, p_name: name, p_area: area, p_kind: kind, p_word: word }));
+      log("shop_created");
+      return String(r.data);
+    },
+    async keepPhoto(mediaId, mime, phoneNumberId) {
+      const token = env?.("WHATSAPP_ACCESS_TOKEN");
+      if (!token || !phoneNumberId) return "not_configured";
+      const info = await metaGet(mediaId, token);
+      if ((info.file_size ?? 0) > 5 * 1024 * 1024) return "too_big";
+      const realMime = String(info.mime_type ?? mime).toLowerCase().split(";")[0]!.trim();
+      if (realMime !== "image/jpeg" && realMime !== "image/png") return "bad_type";
+      const file = await fetch(info.url!, { headers: { Authorization: `Bearer ${token}` } });
+      if (!file.ok) throw new Error(`media_get_${file.status}`);
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      if (bytes.length > 5 * 1024 * 1024) return "too_big";
+      const check = await photoCheck(bytes, realMime);
+      if (check === "medicine") { log("shop_photo_refused"); return { media_id: "", expires: "", check }; }
+      const form = new FormData();
+      form.append("messaging_product", "whatsapp");
+      form.append("type", realMime);
+      form.append("file", new Blob([bytes], { type: realMime }), realMime === "image/png" ? "product.png" : "product.jpg");
+      const up = await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(phoneNumberId)}/media`, { method: "POST", headers: { Authorization: `Bearer ${token}` }, body: form });
+      if (!up.ok) throw new Error(`media_upload_${up.status}`);
+      const id = String((await up.json() as { id?: string }).id ?? "");
+      if (!/^[0-9A-Za-z_-]{1,100}$/.test(id)) throw new Error("media_upload_id");
+      return { media_id: id, expires: new Date(Date.now() + 29 * 86_400_000).toISOString(), check };
+    },
+    async addProduct(n, section, name, price, mediaId, expires) {
+      const r = must(await db.rpc("bs_wa_add_product", { p_number: n, p_section: section, p_name: name, p_price_paise: price, p_media_id: mediaId, p_expires: expires }));
+      log("shop_product_added");
+      return String(r.data);
+    },
+    async myProducts(n) { return must(await db.rpc("bs_wa_my_products", { p_number: n })).data ?? []; },
+    async hide(n, id) { return !!must(await db.rpc("bs_wa_hide_product", { p_number: n, p_product: id })).data; },
+    async myRequests(n) { return must(await db.rpc("bs_wa_my_requests", { p_number: n })).data ?? []; },
+    async shopByWord(word) { return (must(await db.rpc("bs_wa_shop", { p_word: word })).data ?? [])[0] ?? null; },
+    async sections(shop) { return (must(await db.rpc("bs_wa_sections", { p_shop: shop })).data ?? []).map((x: { section: string; items: number }) => ({ section: x.section, items: Number(x.items) })); },
+    async products(shop, section, offset) { return must(await db.rpc("bs_wa_products", { p_shop: shop, p_section: section, p_offset: offset })).data ?? []; },
+    async request(customer, product) {
+      const row = (must(await db.rpc("bs_wa_request", { p_customer: customer, p_product: product })).data ?? [])[0];
+      if (!row) throw new Error("not_found");
+      log("shop_request");
+      return row;
+    },
+    photoUrl(path) {
+      const base = (env?.("SUPABASE_URL") ?? "").replace(/\/$/, "");
+      return `${base}/storage/v1/object/public/bs-photos/${path.split("/").map(encodeURIComponent).join("/")}`;
+    },
+  };
+  // v15: autos. Rides live in public.ride_requests (auto app); the *_svc functions are service-role only.
+  const rideOf = (r: { id?: string; status?: string; destination_name?: string | null; ride_code?: string } | null): Ride | null =>
+    r && r.id ? { id: r.id, status: String(r.status), destination_name: r.destination_name ?? null, ride_code: String(r.ride_code ?? "") } : null;
+  const autos: AutoOps = {
+    async awaiting(n) { return rideOf(must(await db.rpc("awaiting_ride_svc", { p_passenger_phone: n })).data); },
+    async open(n) { return rideOf(must(await db.rpc("open_ride_svc", { p_passenger_phone: n })).data); },
+    async book(n, said, place) {
+      const r = rideOf(must(await db.rpc("auto_wa_book_svc", { p_phone: n, p_transcript: said, p_destination: place })).data);
+      if (!r) throw new Error("auto_book_failed");
+      log("auto_booked", { place: place ?? "?" });
+      return r;
+    },
+    async setPlace(id, place) { return rideOf(must(await db.rpc("set_destination_svc", { p_ride_id: id, p_destination: place })).data); },
+    async search(id, lat, lng) {
+      const rows = must(await db.rpc("start_search_svc", { p_ride_id: id, p_lat: lat, p_lng: lng })).data ?? [];
+      log("auto_search", { drivers: rows.length });
+      return rows.length;
+    },
+    async fromPlace(id, place) {
+      const n = must(await db.rpc("auto_wa_pickup_svc", { p_ride_id: id, p_place: place })).data;
+      log("auto_pickup_place", { place, drivers: n });
+      return n === null || n === undefined ? null : Number(n);
+    },
+    async radiusKm() {
+      const r = must(await db.from("dispatch_settings").select("search_radius_m").limit(1).maybeSingle());
+      return Math.round(Number(r.data?.search_radius_m ?? 3000) / 100) / 10;
+    },
+    async cancel(n) { return !!must(await db.rpc("cancel_by_phone_svc", { p_passenger_phone: n })).data?.ok; },
+    async say(n, body) {
+      const r = must(await db.rpc("auto_wa_ride_say_svc", { p_phone: n, p_body: body })).data ?? {};
+      log("auto_say", { ok: !!r.ok });
+      return { ok: !!r.ok, reason: r.reason };
+    },
+    async register(n, name) {
+      const r = must(await db.rpc("auto_wa_register_svc", { p_phone: n, p_name: name })).data ?? {};
+      log("auto_register", { ok: !!r.ok, new: !!r.new });
+      return { ok: !!r.ok, code: r.code, new: !!r.new, reason: r.reason };
+    },
+    async hear(mediaId) {
+      // Voice note → Telugu words with Sarvam (only when SARVAM_API_KEY is set). Short notes only (cost cap).
+      const key = env?.("SARVAM_API_KEY"); const token = env?.("WHATSAPP_ACCESS_TOKEN");
+      if (!key || !token) return null;
+      try {
+        const info = await metaGet(mediaId, token);
+        if ((info.file_size ?? 0) > 200_000) return "";
+        const file = await fetch(info.url!, { headers: { Authorization: `Bearer ${token}` } });
+        if (!file.ok) return "";
+        const bytes = new Uint8Array(await file.arrayBuffer());
+        if (bytes.length > 200_000) return "";
+        const mime = String(info.mime_type ?? "audio/ogg").split(";")[0]!.trim();
+        const form = new FormData();
+        form.append("file", new Blob([bytes], { type: mime }), "voice.ogg");
+        form.append("model", "saaras:v4");
+        form.append("language_code", "te-IN");
+        const r = await fetch("https://api.sarvam.ai/speech-to-text", { method: "POST", headers: { "api-subscription-key": key }, body: form, signal: AbortSignal.timeout(15_000) });
+        if (!r.ok) { log("auto_voice_status", { status: r.status }); return ""; }
+        return String(((await r.json()) as { transcript?: string }).transcript ?? "").trim().slice(0, 300);
+      } catch { log("auto_voice_error"); return ""; }
+    },
+  };
+  // v16: voice for every service. Gemini hears the note and says what the bot should treat it as (the bot's own words).
+  // Only the audio and this instruction are sent: no phone number, no name. Notes over ~1 MB (about a minute) are not sent.
+  const voice: VoiceHook = async (m) => {
+    const key = (env?.("GEMINI_API_KEY") ?? env?.("GEMMA_API_KEY") ?? "").trim();
+    const token = env?.("WHATSAPP_ACCESS_TOKEN");
+    if (!key || !token || !m.media) return null;
+    const info = await metaGet(m.media.id, token);
+    if ((info.file_size ?? 0) > 1_000_000) return { heard: "", say: "" };
+    const file = await fetch(info.url!, { headers: { Authorization: `Bearer ${token}` } });
+    if (!file.ok) return null;
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    if (bytes.length > 1_000_000) return { heard: "", say: "" };
+    let bin = ""; for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    const mime = String(info.mime_type ?? m.media.mime ?? "audio/ogg").split(";")[0]!.trim() || "audio/ogg";
+    for (const model of [env?.("VOICE_AI_MODEL"), "gemini-3-flash-preview", "gemini-3.8-flash", "gemini-3.5-flash"].filter((x, i, a): x is string => !!x && a.indexOf(x) === i)) {
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+          method: "POST", headers: { "content-type": "application/json", "x-goog-api-key": key }, signal: AbortSignal.timeout(25_000),
+          body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: voicePrompt(Date.now()) }, { inline_data: { mime_type: mime, data: btoa(bin) } }] }],
+            generationConfig: { maxOutputTokens: 400, temperature: 0, responseMimeType: "application/json" } }),
+        });
+        if (!res.ok) { log("voice_status", { model, status: res.status }); continue; }
+        // deno-lint-ignore no-explicit-any
+        const j = await res.json() as any;
+        const txt = String((j?.candidates?.[0]?.content?.parts ?? []).filter((x: { thought?: boolean }) => !x.thought).map((x: { text?: string }) => x.text ?? "").join("")).trim();
+        const o = JSON.parse(txt.replace(/^```(?:json)?|```$/g, "").trim()) as Record<string, unknown>;
+        const str = (k: string, max: number) => String(o[k] ?? "").trim().slice(0, max);
+        const heard = str("heard", 500), say = str("say", 500);
+        log("voice_heard", { model, heard_chars: heard.length, understood: !!say, later: say === "LATER" });
+        const later = { when: str("when", 20), to: str("to", 40), from: str("from", 40), for: str("for", 40) };
+        return say === "LATER" ? { heard, say, later } : { heard, say };
+      } catch { log("voice_error", { model }); }
+    }
+    return null;
+  };
+  // v17: book for later. Rows live in public.ride_schedules; the auto_later_* functions are service-role only.
+  const draftOf = (r: Record<string, unknown> | null): Draft | null => r && r.id ? {
+    id: String(r.id), for_whom: (r.for_whom as string) ?? null, destination_name: (r.destination_name as string) ?? null,
+    pickup_place: (r.pickup_place as string) ?? null, pickup_lat: r.pickup_lat == null ? null : Number(r.pickup_lat),
+    pickup_lng: r.pickup_lng == null ? null : Number(r.pickup_lng), at: (r.at as string) ?? null } : null;
+  const later: LaterOps = {
+    now: () => Date.now(),
+    async draft(n) { return draftOf(must(await db.rpc("auto_later_get_svc", { p_phone: n })).data); },
+    async set(n, patch) {
+      const d = draftOf(must(await db.rpc("auto_later_set_svc", { p_phone: n, p_patch: patch })).data);
+      if (!d) throw new Error("later_set_failed");
+      return d;
+    },
+    async confirm(n) {
+      const d = draftOf(must(await db.rpc("auto_later_confirm_svc", { p_phone: n })).data);
+      if (!d) throw new Error("later_confirm_failed");
+      log("auto_later_booked");
+      return d;
+    },
+    async cancel(n) { return Number(must(await db.rpc("auto_later_cancel_svc", { p_phone: n })).data ?? 0); },
+    async drop(n) { return Number(must(await db.rpc("auto_later_drop_svc", { p_phone: n })).data ?? 0); },
+    async list(n) { return ((must(await db.rpc("auto_later_list_svc", { p_phone: n })).data ?? []) as Record<string, unknown>[]).map(draftOf).filter((x): x is Draft => !!x); },
+  };
+  // v20: jobs pages for JOBS / page words (service role may read the page card and the active list).
+  const jobs: JobsOps = {
+    async page(word) {
+      const p = must(await db.rpc("mx_page", { p_word: word })).data as { word: string; name: string; name_te: string | null; area: string | null; open_posts: number } | null;
+      return p ? { word: p.word, name: p.name, name_te: p.name_te, area: p.area, open_posts: Number(p.open_posts) || 0 } : null;
+    },
+    async pages() {
+      const rows = (must(await db.rpc("mx_wa_pages")).data ?? []) as { word: string; name: string; name_te: string | null; area: string | null; open_posts: number }[];
+      return rows.map((r) => ({ ...r, open_posts: Number(r.open_posts) || 0 }));
+    },
+  };
+  // v21: WhatsApp-only Vault. Files go Meta → customer-vault/<user>/wa-<uuid>.<ext> → wa_add_document; never to any AI.
+  const VAULT_ACTIONS = ["vault_hold", "vault_pick"];
+  const userOf = async (n: string) => (((must(await db.rpc("wa_whoami", { p_number: n })).data ?? []) as { linked: boolean; user_id: string | null }[])[0]?.user_id) ?? null;
+  const vault: VaultOps = {
+    async state(n) {
+      const r = must(await db.from("wa_pending").select("action, payload, expires_at").eq("wa_number", n).maybeSingle());
+      if (!r.data || new Date(r.data.expires_at).getTime() < Date.now()) return { vault: null, other: false };
+      return VAULT_ACTIONS.includes(r.data.action) ? { vault: r.data.payload as VaultState, other: false } : { vault: null, other: true };
+    },
+    async setPick(n, items) {
+      const keep = items.slice(0, 10).map((p) => ({ id: p.id, title: p.title.slice(0, 120), mime: p.mime, created_at: p.created_at }));
+      must(await db.from("wa_pending").upsert({ wa_number: n, action: "vault_pick", payload: { step: "pick", ids: keep.map((p) => p.id), items: keep }, expires_at: new Date(Date.now() + 15 * 60_000).toISOString() }));
+    },
+    async clear(n) { must(await db.from("wa_pending").delete().eq("wa_number", n).in("action", VAULT_ACTIONS)); },
+    async account(n, name) {
+      if (await userOf(n)) return { created: false };
+      let uid = (must(await db.rpc("wa_auto_account_user", { p_number: n })).data as string | null) ?? null;
+      let created = false;
+      if (!uid) {
+        const r = await db.auth.admin.createUser({ phone: n, phone_confirm: true, user_metadata: { source: "whatsapp", ...(name ? { full_name: name } : {}) } });
+        if (r.error) log("wa_account_create_error", { err: String(r.error.message).slice(0, 120) });
+        uid = r.data?.user?.id ?? ((must(await db.rpc("wa_auto_account_user", { p_number: n })).data as string | null) ?? null);
+        if (!uid) throw new Error("wa_account_failed");
+        created = !r.error;
+      }
+      must(await db.rpc("wa_auto_link", { p_number: n, p_user: uid }));
+      log("wa_account", { created });
+      return { created };
+    },
+    async save(n, f: Held, title): Promise<SaveOne> {
+      const token = env?.("WHATSAPP_ACCESS_TOKEN");
+      if (!token) throw new Error("not_configured");
+      const uid = await userOf(n);
+      if (!uid) throw new Error("not_linked");
+      const info = await metaGet(f.id, token);
+      if ((info.file_size ?? 0) > 10 * 1024 * 1024) return "too_big";
+      const mime = String(info.mime_type ?? f.mime).toLowerCase().split(";")[0].trim();
+      if (!PAPER_MIME.includes(mime)) return "bad_type";
+      const got = await fetch(info.url!, { headers: { Authorization: `Bearer ${token}` } });
+      if (!got.ok) throw new Error(`media_get_${got.status}`);
+      const bytes = new Uint8Array(await got.arrayBuffer());
+      if (bytes.length > 10 * 1024 * 1024) return "too_big";
+      if (bytes.length < 1) return "bad_type";
+      const ext = mime === "application/pdf" ? "pdf" : mime.split("/")[1].replace("jpeg", "jpg");
+      const path = `${uid}/wa-${crypto.randomUUID()}.${ext}`;
+      must(await db.storage.from("customer-vault").upload(path, bytes, { contentType: mime, upsert: false }));
+      try {
+        must(await db.rpc("wa_add_document", { p_number: n, p_path: path, p_mime: mime, p_size: bytes.length, p_title: title }));
+      } catch (e) {
+        await db.storage.from("customer-vault").remove([path]);
+        if (String((e as Error).message).includes("vault_full")) return "limit";
+        throw e;
+      }
+      log("vault_paper_saved", { pdf: mime === "application/pdf" });
+      return "saved";
+    },
+    async papers(n) { return (must(await db.rpc("wa_my_documents", { p_number: n })).data ?? []) as Paper[]; },
+    // v23: lookup by words in the paper's name; UNDO (own WhatsApp-saved paper from the last hour, checked in SQL).
+    async find(n, words) { return (must(await db.rpc("wa_find_documents", { p_number: n, p_words: words })).data ?? []) as Paper[]; },
+    async remove(n, id) {
+      const path = must(await db.rpc("wa_delete_document", { p_number: n, p_doc: id })).data as string | null;
+      if (!path) return false;
+      const r = await db.storage.from("customer-vault").remove([path]);
+      if (r.error) log("vault_remove_file_error", { err: String(r.error.message).slice(0, 120) });
+      log("vault_paper_removed");
+      return true;
+    },
+    async link(n, id) {
+      const path = must(await db.rpc("wa_document_path", { p_number: n, p_doc: id })).data as string | null;
+      if (!path) return null;
+      const r = must(await db.storage.from("customer-vault").createSignedUrl(path, 600));
+      return r.data?.signedUrl ?? null;
+    },
+  };
+  // v25: auto drivers in chat. The auto_wa_driver_* functions are service-role only (auto repo migration 20261128060000).
+  const drivers: DriverOps = {
+    async me(n) {
+      const r = must(await db.rpc("auto_wa_driver_me_svc", { p_phone: n })).data ?? {};
+      return r.ok ? { name: String(r.name ?? ""), status: String(r.status), online: !!r.online, offer: r.offer ?? null, ride: r.ride ?? null } : null;
+    },
+    async loc(n, lat, lng) {
+      const r = must(await db.rpc("auto_wa_driver_loc_svc", { p_phone: n, p_lat: lat, p_lng: lng })).data ?? {};
+      log("auto_driver_loc", { ok: !!r.ok });
+      return { ok: !!r.ok, reason: r.reason, hours: r.hours };
+    },
+    async off(n) { const r = must(await db.rpc("auto_wa_driver_off_svc", { p_phone: n })).data ?? {}; log("auto_driver_off", { ok: !!r.ok }); return { ok: !!r.ok, reason: r.reason }; },
+    async accept(n, rideId) {
+      const r = must(await db.rpc("auto_wa_driver_accept_svc", { p_phone: n, p_ride: rideId })).data ?? {};
+      log("auto_driver_accept", { ok: !!r.ok, reason: r.reason ?? "" });
+      return { ok: !!r.ok, reason: r.reason, passenger_phone: r.passenger_phone, destination_name: r.destination_name, pickup_place: r.pickup_place, pickup_lat: r.pickup_lat, pickup_lng: r.pickup_lng };
+    },
+    async skip(n, rideId) { const r = must(await db.rpc("auto_wa_driver_skip_svc", { p_phone: n, p_ride: rideId })).data ?? {}; log("auto_driver_skip", { ok: !!r.ok }); return { ok: !!r.ok }; },
+    async arrived(n) { const r = must(await db.rpc("auto_wa_driver_arrived_svc", { p_phone: n })).data ?? {}; log("auto_driver_arrived", { ok: !!r.ok }); return { ok: !!r.ok, reason: r.reason }; },
+    async start(n, code) {
+      const r = must(await db.rpc("auto_wa_driver_start_svc", { p_phone: n, p_code: code })).data ?? {};
+      log("auto_driver_start", { ok: !!r.ok, reason: r.reason ?? "" });
+      return { ok: !!r.ok, reason: r.reason, left: r.left, already: !!r.already };
+    },
+    async done(n) { const r = must(await db.rpc("auto_wa_driver_done_svc", { p_phone: n })).data ?? {}; log("auto_driver_done", { ok: !!r.ok }); return { ok: !!r.ok, reason: r.reason, online: !!r.online }; },
+    async say(n, body) { const r = must(await db.rpc("auto_wa_driver_say_svc", { p_phone: n, p_body: body })).data ?? {}; return { ok: !!r.ok, reason: r.reason }; },
+  };
+  // v19: Karimnagar Auto join. Phone key = HMAC(SEVA_WA_SECRET, "ka-wa:"+number): the same number always gets the same member.
+  const kaJoin: KaJoinOps | undefined = ready ? {
+    admins: (env?.("WA_ADMIN_NUMBERS") || env?.("WA_TEST_RECIPIENTS") || "").split(",").map((x) => x.trim()).filter((x) => /^\d{6,15}$/.test(x)),
+    async join(n, role, name, letters) {
+      const k = await crypto.subtle.importKey("raw", new TextEncoder().encode(sevaSecret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+      const sig = await crypto.subtle.sign("HMAC", k, new TextEncoder().encode(`ka-wa:${n}`));
+      const key = [...new Uint8Array(sig)].map((b) => b.toString(16).padStart(2, "0")).join("");
+      const code = String(must(await db.rpc("ka_join", { p_key: key, p_role: role, p_name: name, p_letters: letters })).data);
+      log("ka_join", { role });
+      return { code, key };
+    },
+  } : undefined;
+  // v24: Health Jobs. State in wa_pending (action hj_resume, 60 minutes). Files: Meta → Gemini (details) or Meta →
+  // private hj-proofs/<number>/<uuid> (proof; never to AI). Profile row hj_wa_profiles (service role only).
+  const hjGet = async (id: string, mime0: string) => {
+    const token = env?.("WHATSAPP_ACCESS_TOKEN");
+    if (!token) throw new Error("not_configured");
+    const info = await metaGet(id, token);
+    if ((info.file_size ?? 0) > 10 * 1024 * 1024) return "too_big" as const;
+    const mime = String(info.mime_type ?? mime0).toLowerCase().split(";")[0]!.trim();
+    if (!HJ_MIME.includes(mime)) return "bad_type" as const;
+    const got = await fetch(info.url!, { headers: { Authorization: `Bearer ${token}` } });
+    if (!got.ok) throw new Error(`media_get_${got.status}`);
+    const bytes = new Uint8Array(await got.arrayBuffer());
+    if (bytes.length > 10 * 1024 * 1024) return "too_big" as const;
+    if (bytes.length < 1) return "bad_type" as const;
+    return { bytes, mime };
+  };
+  const hj: HjOps = {
+    appUrl: env?.("HJ_APP_URL") || "https://karimnagar-health-connect.lovable.app",
+    async state(n) {
+      const r = must(await db.from("wa_pending").select("action, payload, expires_at").eq("wa_number", n).maybeSingle());
+      if (!r.data || new Date(r.data.expires_at).getTime() < Date.now()) return { hj: null, other: false };
+      return r.data.action === "hj_resume" ? { hj: r.data.payload as HjState, other: false } : { hj: null, other: true };
+    },
+    async set(n, st) {
+      must(await db.from("wa_pending").upsert({ wa_number: n, action: "hj_resume", payload: st, expires_at: new Date(Date.now() + 60 * 60_000).toISOString() }));
+    },
+    async clear(n) { must(await db.from("wa_pending").delete().eq("wa_number", n)); },
+    async read(input) {
+      const key = (env?.("GEMINI_API_KEY") ?? env?.("GEMMA_API_KEY") ?? "").trim();
+      if (!key) return null;
+      const parts: unknown[] = [{ text: HJ_PROMPT }];
+      if ("text" in input) parts.push({ text: "Details:\n" + input.text.slice(0, 4000) });
+      else {
+        const f = await hjGet(input.media.id, input.media.mime);
+        if (typeof f === "string") return null;
+        let bin = ""; for (let i = 0; i < f.bytes.length; i += 0x8000) bin += String.fromCharCode(...f.bytes.subarray(i, i + 0x8000));
+        parts.push({ inline_data: { mime_type: f.mime, data: btoa(bin) } });
+      }
+      for (const model of [env?.("FREE_AI_MODEL"), "gemini-3.8-flash", "gemini-3.5-flash-lite"].filter((x, i, a): x is string => !!x && a.indexOf(x) === i)) {
+        try {
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+            method: "POST", headers: { "content-type": "application/json", "x-goog-api-key": key }, signal: AbortSignal.timeout(40_000),
+            body: JSON.stringify({ contents: [{ role: "user", parts }], generationConfig: { maxOutputTokens: 800, temperature: 0, responseMimeType: "application/json" } }),
+          });
+          if (!res.ok) { log("hj_read_status", { model, status: res.status }); continue; }
+          // deno-lint-ignore no-explicit-any
+          const j = await res.json() as any;
+          const txt = String((j?.candidates?.[0]?.content?.parts ?? []).filter((x: { thought?: boolean }) => !x.thought).map((x: { text?: string }) => x.text ?? "").join("")).trim();
+          const p = toProfile(JSON.parse(txt.replace(/^```(?:json)?|```$/g, "").trim()));
+          log("hj_read", { model, ok: !!p });
+          return p;
+        } catch { log("hj_read_error", { model }); }
+      }
+      return null;
+    },
+    async finish(n, p, proof) {
+      const f = await hjGet(proof.id, proof.mime);
+      if (typeof f === "string") return f;
+      const ext = f.mime === "application/pdf" ? "pdf" : f.mime.split("/")[1]!.replace("jpeg", "jpg");
+      const path = `${n}/${crypto.randomUUID()}.${ext}`;
+      must(await db.storage.from("hj-proofs").upload(path, f.bytes, { contentType: f.mime, upsert: false }));
+      const old = must(await db.from("hj_wa_profiles").select("proof_paths").eq("wa_number", n).maybeSingle());
+      const paths = [...((old.data?.proof_paths as string[] | undefined) ?? []), path].slice(-5);
+      const r = must(await db.from("hj_wa_profiles").upsert({ wa_number: n, profile: p, proof_paths: paths, status: "pending", updated_at: new Date().toISOString() }, { onConflict: "wa_number" }).select("code").single());
+      log("hj_profile_saved", { pdf: f.mime === "application/pdf" });
+      return { code: r.data.code as string };
+    },
+  };
+  // v29: jobs in chat. Tables hj_wa_jobs / hj_wa_applications are server-only (service role); state in wa_pending 'hj_jobs'.
+  const jobOf = (r: Record<string, unknown>): WaJob => ({ id: String(r.id), code: String(r.code), title: String(r.title), place: String(r.place),
+    pay: String(r.pay ?? ""), note: String(r.note ?? ""), employer: String(r.employer_number), status: String(r.status) });
+  const JOB_COLS = "id, code, title, place, pay, note, employer_number, status";
+  const seekerOf = (r: Record<string, unknown> | null): WaSeeker | null => r ? { number: String(r.wa_number), code: String(r.code),
+    p: r.profile as WaSeeker["p"], proofs: (r.proof_paths as string[] | null) ?? [] } : null;
+  const waJobs: WaJobsOps = {
+    async state(n) {
+      const r = must(await db.from("wa_pending").select("action, payload, expires_at").eq("wa_number", n).maybeSingle());
+      if (!r.data || new Date(r.data.expires_at).getTime() < Date.now()) return { st: null, other: false };
+      return r.data.action === "hj_jobs" ? { st: r.data.payload as WaJobsState, other: false } : { st: null, other: true };
+    },
+    async set(n, st, hours = 1) {
+      must(await db.from("wa_pending").upsert({ wa_number: n, action: "hj_jobs", payload: st, expires_at: new Date(Date.now() + hours * 3600_000).toISOString() }));
+    },
+    async offer(n, st, hours) {
+      const cur = await waJobs.state(n);
+      if (cur.other) return false;
+      await waJobs.set(n, st, hours);
+      return true;
+    },
+    async clear(n) { must(await db.from("wa_pending").delete().eq("wa_number", n).eq("action", "hj_jobs")); },
+    async open(limit) {
+      const r = must(await db.from("hj_wa_jobs").select(JOB_COLS).eq("status", "open").gt("closes_at", new Date().toISOString())
+        .order("created_at", { ascending: false }).limit(limit));
+      return ((r.data ?? []) as Record<string, unknown>[]).map(jobOf);
+    },
+    async get(code) {
+      const r = must(await db.from("hj_wa_jobs").select(JOB_COLS + ", closes_at").eq("code", code).maybeSingle());
+      if (!r.data) return null;
+      const j = jobOf(r.data as Record<string, unknown>);
+      return new Date(String((r.data as Record<string, unknown>).closes_at)).getTime() < Date.now() ? { ...j, status: "closed" } : j;
+    },
+    async post(n, d) {
+      const c = must(await db.from("hj_wa_jobs").select("id", { count: "exact", head: true }).eq("employer_number", n).eq("status", "open"));
+      if ((c.count ?? 0) >= 10) return "too_many";
+      const r = must(await db.from("hj_wa_jobs").insert({ employer_number: n, title: d.title, place: d.place, pay: d.pay, note: d.note }).select("code").single());
+      log("wajob_posted", {});
+      return { code: String(r.data.code) };
+    },
+    async mine(n) {
+      const r = must(await db.from("hj_wa_jobs").select(JOB_COLS).eq("employer_number", n).eq("status", "open").order("created_at", { ascending: false }).limit(10));
+      const jobs = ((r.data ?? []) as Record<string, unknown>[]).map(jobOf);
+      if (!jobs.length) return [];
+      const a = must(await db.from("hj_wa_applications").select("job_id, seeker_number, status").in("job_id", jobs.map((j) => j.id)).order("created_at"));
+      const apps = (a.data ?? []) as { job_id: string; seeker_number: string; status: string }[];
+      const nums = [...new Set(apps.map((x) => x.seeker_number))];
+      const p = nums.length ? must(await db.from("hj_wa_profiles").select("wa_number, code").in("wa_number", nums)) : { data: [] };
+      const codeBy = new Map(((p.data ?? []) as { wa_number: string; code: string }[]).map((x) => [x.wa_number, x.code]));
+      return jobs.map((j) => ({ ...j, applicants: apps.filter((x) => x.job_id === j.id).map((x) => ({ code: codeBy.get(x.seeker_number) ?? "HJ-?", status: x.status })) }));
+    },
+    async close(n, code) {
+      const r = must(await db.from("hj_wa_jobs").update({ status: "closed" }).eq("code", code).eq("employer_number", n).eq("status", "open").select("id"));
+      return (r.data ?? []).length > 0;
+    },
+    async seeker(n) {
+      const r = must(await db.from("hj_wa_profiles").select("wa_number, code, profile, proof_paths").eq("wa_number", n).maybeSingle());
+      return seekerOf(r.data as Record<string, unknown> | null);
+    },
+    async apply(n, job) {
+      const r = await db.from("hj_wa_applications").insert({ job_id: job.id, seeker_number: n });
+      if (r.error) { if ((r.error as { code?: string }).code === "23505") return "again"; throw new Error(r.error.message); }
+      log("wajob_applied", {});
+      return "ok";
+    },
+    async shortlist(employer, seekerCode, jobCode) {
+      const sp = must(await db.from("hj_wa_profiles").select("wa_number, code, profile, proof_paths").eq("code", seekerCode).maybeSingle());
+      const seeker = seekerOf(sp.data as Record<string, unknown> | null);
+      if (!seeker) return null;
+      let q = db.from("hj_wa_applications").select(`id, status, created_at, hj_wa_jobs!inner(${JOB_COLS})`)
+        .eq("seeker_number", seeker.number).in("status", ["applied", "shortlisted"])
+        .eq("hj_wa_jobs.employer_number", employer).eq("hj_wa_jobs.status", "open");
+      if (jobCode) q = q.eq("hj_wa_jobs.code", jobCode);
+      const a = must(await q.order("created_at", { ascending: false }).limit(1));
+      const row = (a.data ?? [])[0] as Record<string, unknown> | undefined;
+      if (!row) return null;
+      must(await db.from("hj_wa_applications").update({ status: "shortlisted", updated_at: new Date().toISOString() }).eq("id", String(row.id)));
+      log("wajob_shortlisted", {});
+      return { job: jobOf(row.hj_wa_jobs as Record<string, unknown>), seeker };
+    },
+    async share(seeker, jobCode, yes) {
+      const a = must(await db.from("hj_wa_applications").select(`id, hj_wa_jobs!inner(${JOB_COLS})`)
+        .eq("seeker_number", seeker).eq("status", "shortlisted").eq("hj_wa_jobs.code", jobCode).limit(1));
+      const row = (a.data ?? [])[0] as Record<string, unknown> | undefined;
+      if (!row) return null;
+      must(await db.from("hj_wa_applications").update({ status: yes ? "shared" : "declined", updated_at: new Date().toISOString() }).eq("id", String(row.id)));
+      log("wajob_share", { yes });
+      return { job: jobOf(row.hj_wa_jobs as Record<string, unknown>) };
+    },
+    async startResume(n, l) {
+      const r = await handleHj({ id: "jobs-menu", from: n, text: "HEALTH JOBS", kind: "text", phoneNumberId: null }, l, hj);
+      return [{ text: r ?? "" }];
+    },
+    async proofLinks(paths) {
+      const out: string[] = [];
+      for (const p of paths.slice(-3)) {
+        const r = await db.storage.from("hj-proofs").createSignedUrl(p, 600);
+        if (r.data?.signedUrl) out.push(r.data.signedUrl);
+      }
+      return out;
+    },
+  };
+  // v30/v31: shop owner menu. Login = wa_biz_login (service role); 15-minute session in wa_biz_sessions.
+  // v31: app items send a one-time signed-in link (wa_go_create → {APP}/go/<code>), owner only for now.
+  const bizmenu: BizMenuOps = {
+    appBase: (env?.("APP_PUBLIC_URL") || "https://rx-fingertip.lovable.app").replace(/\/$/, ""),
+    async login(name, code) {
+      return ((must(await db.rpc("wa_biz_login", { p_name: name, p_code: code })).data ?? []) as Awaited<ReturnType<BizMenuOps["login"]>>[])[0] ?? null;
+    },
+    async session(n) {
+      const r = must(await db.from("wa_biz_sessions").select("business_id, business_name, kind, worker_n, expires_at").eq("wa_number", n).maybeSingle()).data;
+      if (!r || new Date(r.expires_at).getTime() < Date.now()) return null;
+      return { business_id: r.business_id, business_name: r.business_name, member: r.kind === "owner" ? { kind: "owner" } : { kind: "worker", n: r.worker_n } } as BizSession;
+    },
+    async setSession(n, s) {
+      must(await db.from("wa_biz_sessions").upsert({ wa_number: n, business_id: s.business_id, business_name: s.business_name, kind: s.member.kind,
+        worker_n: s.member.kind === "worker" ? s.member.n : null, expires_at: new Date(Date.now() + 15 * 60_000).toISOString() }));
+    },
+    async clearSession(n) { must(await db.from("wa_biz_sessions").delete().eq("wa_number", n)); },
+    async appRole(n, businessId) {
+      const link = must(await db.from("wa_links").select("user_id").eq("wa_number", n).maybeSingle()).data;
+      if (!link?.user_id) return null;
+      const m = must(await db.from("business_members").select("role").eq("business_id", businessId).eq("user_id", link.user_id).maybeSingle()).data;
+      return m?.role ? String(m.role) : null;
+    },
+    async goCode(n, path) {
+      const code = must(await db.rpc("wa_go_create", { p_number: n, p_path: path })).data as string | null;
+      log("wa_go_link", { made: !!code, path });
+      return code ?? null;
+    },
+    // v33: real figures for items 3–6 (ported from claude/bot-menu-prototype). Totals and counts only.
+    async monthMoney(businessId, from, to) {
+      const cv = db.schema("customer_vault");
+      const biz = (must(await cv.from("businesses").select("id").eq("fingertip_business_id", businessId)).data ?? []) as { id: string }[];
+      if (!biz.length) return null;
+      const books = (must(await cv.from("books").select("id").in("business_id", biz.map((b) => b.id))).data ?? []) as { id: string }[];
+      if (!books.length) return null;
+      const rows = (must(await cv.from("invoices").select("kind, status, taxable_paise")
+        .in("book_id", books.map((b) => b.id)).gte("invoice_date", from).lt("invoice_date", to).limit(10000)).data ?? []) as
+        { kind: string; status: string; taxable_paise: number | null }[];
+      const out = { salesPaise: 0, salesN: 0, buyPaise: 0, buyN: 0, notPosted: 0 };
+      for (const r of rows) {
+        if (r.status === "cancelled") continue;
+        if (r.status !== "posted") { out.notPosted++; continue; }
+        const v = Number(r.taxable_paise ?? 0);
+        if (r.kind === "sale") { out.salesPaise += v; out.salesN++; }
+        else if (r.kind === "purchase") { out.buyPaise += v; out.buyN++; }
+      }
+      return out;
+    },
+    async openEntries(businessId) {
+      const rows = (must(await db.from("chemist_capture_drafts").select("operation, status, review_state")
+        .eq("business_id", businessId).limit(5000)).data ?? []) as { operation: string; status: string; review_state: string | null }[];
+      const out: EntryRow[] = [];
+      for (const r of rows) {
+        if (r.operation !== "purchase" && r.operation !== "sale" && r.operation !== "product") continue;
+        const state = r.review_state === "correction_requested" ? "back"
+          : r.status === "draft" ? "open"
+          : r.review_state === "pending_review" ? "check" : null;
+        if (state) out.push({ section: r.operation, state });
+      }
+      return out;
+    },
+    async workers(businessId) {
+      const rows = (must(await db.from("wa_business_logins").select("worker_n").eq("business_id", businessId).eq("kind", "worker")).data ?? []) as { worker_n: number }[];
+      return rows.map((r) => r.worker_n);
+    },
+    async addWorker(businessId, n, codeHash) {
+      const dup = must(await db.from("wa_business_logins").select("id").eq("business_id", businessId).eq("code_hash", codeHash)).data ?? [];
+      if (dup.length) return false;
+      const r = await db.from("wa_business_logins").insert({ business_id: businessId, kind: "worker", worker_n: n, code_hash: codeHash });
+      if (r.error) { if (r.error.code === "23505") return false; throw r.error; }
+      log("wa_biz_worker_added", { n });
+      return true;
+    },
+    async removeWorker(businessId, n) {
+      const gone = must(await db.from("wa_business_logins").delete().eq("business_id", businessId).eq("kind", "worker").eq("worker_n", n).select("id")).data ?? [];
+      must(await db.from("wa_biz_sessions").delete().eq("business_id", businessId).eq("kind", "worker").eq("worker_n", n));
+      log("wa_biz_worker_removed", { n, found: gone.length > 0 });
+      return gone.length > 0;
+    },
+    async staffSince(businessId, sinceIso) {
+      const members = (must(await db.from("business_members").select("user_id, role").eq("business_id", businessId)).data ?? []) as { user_id: string; role: string }[];
+      const rows = (must(await db.from("chemist_capture_drafts").select("created_by, operation")
+        .eq("business_id", businessId).gte("created_at", sinceIso).limit(5000)).data ?? []) as { created_by: string; operation: string }[];
+      const ids = [...new Set([...members.map((m) => m.user_id), ...rows.map((r) => r.created_by)])];
+      const profs = ids.length
+        ? (must(await db.from("profiles").select("user_id, full_name").in("user_id", ids)).data ?? []) as { user_id: string; full_name: string | null }[]
+        : [];
+      return ids.map((id, i): StaffRow => {
+        const mine = rows.filter((r) => r.created_by === id);
+        return {
+          name: profs.find((p) => p.user_id === id)?.full_name?.trim() || `Staff ${i + 1}`,
+          role: members.find((m) => m.user_id === id)?.role ?? "former member",
+          purchase: mine.filter((r) => r.operation === "purchase").length,
+          sale: mine.filter((r) => r.operation === "sale").length,
+          product: mine.filter((r) => r.operation === "product").length,
+        };
+      });
+    },
+  };
+  // v34: role menus. Accounts: linked = wa_links; a new WhatsApp-only account uses the Vault's path (vault.account).
+  const rolemenu: RoleMenuOps = {
+    appBase: bizmenu.appBase,
+    async linked(n) { return !!(await userOf(n)); },
+    async account(n, name) { await vault.account(n, name ?? null); },
+    goCode: bizmenu.goCode,
+    async remember(n, role) { await store.upsertContact(n, { segment: role, segment_at: new Date().toISOString() }); },
+  };
+  return {
+    rolemenu,
+    bizmenu,
+    hj,
+    waJobs,
+    kaJoin,
+    jobs,
+    vault,
+    store, ops, seva, shops: shopsOps, autos, voice, later, drivers, background, log,
+    async specialDue() {
+      const rows = (must(await db.rpc("special_wa_due_svc")).data ?? []) as SpecialDue[];
+      const out: { row: SpecialDue; phoneNumberId: string | null }[] = [];
+      for (const row of rows) {
+        const last = must(await db.from("whatsapp_inbox").select("phone_number_id").eq("from_number", row.phone).order("received_at", { ascending: false }).limit(1).maybeSingle());
+        out.push({ row, phoneNumberId: last.data?.phone_number_id ?? null });
+      }
+      return out;
+    },
+    async driverNews() {
+      const rows = (must(await db.rpc("auto_wa_driver_due_svc")).data ?? []) as DriverNews[];
+      const out: { news: DriverNews; phoneNumberId: string | null }[] = [];
+      for (const news of rows) {
+        const last = must(await db.from("whatsapp_inbox").select("phone_number_id").eq("from_number", news.phone).order("received_at", { ascending: false }).limit(1).maybeSingle());
+        out.push({ news, phoneNumberId: last.data?.phone_number_id ?? null });
+      }
+      return out;
+    },
+    async autoMsgs() {
+      const rows = (must(await db.rpc("auto_wa_msgs_due_svc")).data ?? []) as { phone: string; body: string; driver_name: string | null }[];
+      const out: { phone: string; body: string; driver_name: string | null; phoneNumberId: string | null }[] = [];
+      for (const x of rows) {
+        const last = must(await db.from("whatsapp_inbox").select("phone_number_id").eq("from_number", x.phone).order("received_at", { ascending: false }).limit(1).maybeSingle());
+        out.push({ ...x, phoneNumberId: last.data?.phone_number_id ?? null });
+      }
+      return out;
+    },
+    async replyOk(n) { return must(await db.rpc("wa_reply_ok", { p_number: n })).data === true; },
+    guard: {
+      async check(n, signals) { return String(must(await db.rpc("wa_guard_check", { p_number: n, p_signals: signals })).data ?? "ok"); },
+      async held(n) { return must(await db.rpc("wa_guard_held", { p_number: n })).data === true; },
+    },
+    async newsKeyOk(key) { return must(await db.rpc("auto_wa_key_ok", { p_key: key })).data === true; },
+    async autoNews() {
+      const rows = (must(await db.rpc("auto_wa_due_svc")).data ?? []) as AutoNews[];
+      const out: { news: AutoNews; phoneNumberId: string | null }[] = [];
+      for (const news of rows) {
+        // Reply from the same business number the passenger wrote to.
+        const last = must(await db.from("whatsapp_inbox").select("phone_number_id").eq("from_number", news.phone).order("received_at", { ascending: false }).limit(1).maybeSingle());
+        out.push({ news, phoneNumberId: last.data?.phone_number_id ?? null });
+      }
+      return out;
+    },
+    async enqueue(event_key, payload) {
+      const r = await db.from("whatsapp_webhook_queue").insert({ event_key, payload }).select("id").single();
+      if (r.error?.code === "23505") return "duplicate";
+      must(r); return { id: r.data.id };
+    },
+    async claim(id) {
+      const r = must(await db.from("whatsapp_webhook_queue").update({ status: "processing" }).eq("id", id).eq("status", "pending").lte("available_at", new Date().toISOString()).select("id, payload, attempts").maybeSingle());
+      return r.data ?? null;
+    },
+    async pending(limit) {
+      const r = must(await db.from("whatsapp_webhook_queue").select("id").eq("status", "pending").lte("available_at", new Date().toISOString()).order("attempts").order("created_at").limit(limit));
+      return (r.data ?? []).map((x: { id: number }) => x.id);
+    },
+    async finish(id) { must(await db.from("whatsapp_webhook_queue").update({ status: "completed", processed_at: new Date().toISOString(), last_error: null }).eq("id", id)); },
+    async fail(id, attempts, err) {
+      const wait = Math.min(3600, 30 * 2 ** attempts);
+      must(await db.from("whatsapp_webhook_queue").update({ status: attempts >= MAX_ATTEMPTS ? "failed" : "pending", attempts, last_error: err, available_at: new Date(Date.now() + wait * 1000).toISOString() }).eq("id", id));
+    },
+    async archive(payload) {
+      const { messages, statuses } = parsePayload(payload);
+      // deno-lint-ignore no-explicit-any
+      const entries = ((payload as any)?.entry ?? []).flatMap((e: any) => e?.changes ?? []).map((c: any) => c?.value ?? {});
+      for (const v of entries) {
+        const pid = v?.metadata?.phone_number_id ?? null;
+        for (const m of (v?.messages ?? [])) {
+          if (!messages.some((x) => x.id === m?.id)) continue;
+          const ts = Number(m.timestamp);
+          must(await db.from("whatsapp_inbox").upsert({
+            wa_message_id: m.id, phone_number_id: pid, from_number: m.from, contact_name: v?.contacts?.[0]?.profile?.name ?? null,
+            msg_type: m.type ?? null, text_body: m.text?.body ?? null, media_id: m.image?.id ?? m.document?.id ?? m.audio?.id ?? m.video?.id ?? null,
+            sent_at: Number.isFinite(ts) && ts > 0 ? new Date(ts * 1000).toISOString() : null, raw: m,
+          }, { onConflict: "wa_message_id", ignoreDuplicates: true }));
+        }
+        for (const s of (v?.statuses ?? [])) {
+          if (!statuses.some((x) => x.id === s?.id)) continue;
+          const ts = Number(s.timestamp); const er = s.errors?.[0];
+          must(await db.from("whatsapp_status").insert({
+            wa_message_id: s.id, phone_number_id: pid, recipient: s.recipient_id ?? null, status: s.status ?? null,
+            error_code: er?.code ?? null, error_title: er?.title ?? null, error_message: er?.message ?? null, error_details: er?.error_data?.details ?? null,
+            status_at: Number.isFinite(ts) && ts > 0 ? new Date(ts * 1000).toISOString() : null, raw: s,
+          }));
+        }
+      }
+    },
+  };
+}
