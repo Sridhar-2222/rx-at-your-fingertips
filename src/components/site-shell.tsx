@@ -1,4 +1,5 @@
 import { PageAudio } from "@/components/page-audio";
+import { BackToWhatsApp } from "@/components/back-to-whatsapp";
 import { benefitUi } from "@/lib/benefit-navigation";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { businessUi } from "@/lib/business-identity";
@@ -71,6 +72,7 @@ export function SiteShell({ children, brand: pageBrand }: { children: ReactNode;
       </header>
       {/* Owner, 22 Nov 2026 ("too much visible"): the read-aloud line only on the front page; the mic stays everywhere. */}
       {!focusedPage && <>{pathname === "/" && <PageAudio />}<InstallBar /><ReadingPill /></>}
+      {!pathname.startsWith("/go/") && <BackToWhatsApp />}
       {pathname === "/photo-batch" ? <div className="flex-1">{children}</div> : <main className="flex-1">{children}</main>}
       {!focusedPage && <>
       {/* Owner plan 8 Nov 2026: working pages show buttons only. Pending lists, observation notes and the
