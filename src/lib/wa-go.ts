@@ -2,7 +2,7 @@
 // the ONE main app already signed in as the WhatsApp number). The bot makes a one-time 10-minute code with
 // wa_go_create; /go/<code> uses it once (server /api/go → wa_go_claim) and opens the screen. Pure rules here.
 
-/** Screens a hand-off link may open. Keep in step with wa_go_path_ok() in 20261129130000_wa_go_links.sql (test). */
+/** Screens a hand-off link may open. Keep in step with wa_go_path_ok() in 20261129130634_wa_go_links.sql (test). */
 export const GO_PATHS = [
   "/pharmacy", "/purchase-invoice", "/sales-bill", "/business-app", "/gst-books", "/gst-purchase",
   "/stock-book", "/today", "/orders", "/shortages", "/photo-pilot",

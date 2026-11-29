@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { GO_PATHS, goEmail, goErrorText, goPathOk, goText, isGoEmail, validGoCode } from "./wa-go";
 
-const sql = readFileSync(new URL("../../supabase/migrations/20261129130000_wa_go_links.sql", import.meta.url), "utf8");
+const sql = readFileSync(new URL("../../supabase/migrations/20261129130634_wa_go_links.sql", import.meta.url), "utf8");
 const tree = readFileSync(new URL("../routeTree.gen.ts", import.meta.url), "utf8");
 
 test("the app and the database allow exactly the same screens", () => {

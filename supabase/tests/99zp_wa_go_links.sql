@@ -1,4 +1,4 @@
--- Signed-in hand-off links (20261129130000_wa_go_links). Synthetic data only; runs after 99zn/99zo (same users).
+-- Signed-in hand-off links (20261129130634_wa_go_links). Synthetic data only; runs after 99zn/99zo (same users).
 -- 919000007001 = WhatsApp account f7001 (auto-linked in 99zn); 919000009999 = a number with no account.
 reset role;
 create temp table wg(k text primary key, val text);
