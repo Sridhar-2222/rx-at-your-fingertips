@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { SiteShell } from "@/components/site-shell";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/lib/i18n";
-import { backToWhatsApp, FROM_WA_KEY, goErrorText, goText, validGoCode, type GoAnswer, type GoError } from "@/lib/wa-go";
+import { backToWhatsApp, FROM_WA_KEY, goErrorText, goText, goVaultRole, validGoCode, type FixedGoPath, type GoAnswer, type GoError } from "@/lib/wa-go";
 
 export const Route = createFileRoute("/go/$code")({
   head: () => ({ meta: [{ title: "Opening — Rx Fingertip" }, { name: "robots", content: "noindex" }, { name: "referrer", content: "no-referrer" }] }),
@@ -28,7 +28,9 @@ function GoPage() {
       const v = await supabase.auth.verifyOtp({ token_hash: a.token_hash, type: "magiclink" });
       if (v.error || !v.data.session) { setError("account"); return; }
       try { sessionStorage.setItem(FROM_WA_KEY, "1"); } catch { /* private mode: no back button, still works */ }
-      void navigate({ to: a.path, replace: true });
+      const role = goVaultRole(a.path);
+      if (role) void navigate({ to: "/vault/r/$role", params: { role }, replace: true });
+      else void navigate({ to: a.path as FixedGoPath, replace: true });
     } catch {
       setError("server");
     }

@@ -2,6 +2,11 @@ const p = (en: string, te: string) => ({ en, te });
 
 export const authUi = {
   otpTitle: p("Sign in", "లాగిన్"),
+  // WhatsApp first (owner, 29 Nov 2026: every role starts with "Hi" on the bot; email stays as a hidden backup).
+  waTitle: p("Sign in with WhatsApp", "WhatsApp తో లాగిన్"),
+  waIntro: p("Send Hi to our WhatsApp. The reply has a link that opens your page, already signed in. No email, no password.", "మా WhatsApp కి Hi పంపండి. జవాబులో వచ్చే లింక్ నొక్కితే మీ పేజీ లాగిన్‌తో తెరుచుకుంటుంది. ఈమెయిల్, పాస్‌వర్డ్ అవసరం లేదు."),
+  waButton: p("Send Hi on WhatsApp", "WhatsApp లో Hi పంపండి"),
+  waOther: p("Other ways to sign in (email)", "ఇతర మార్గాలు (ఈమెయిల్)"),
   otpIntro: p("First time on this phone: type your email. We email you a sign-in link (or a 6-digit code). After that, set a password.", "ఈ ఫోన్‌లో మొదటిసారి: మీ ఈమెయిల్ టైప్ చేయండి. లాగిన్ లింక్ (లేదా 6 అంకెల కోడ్) ఈమెయిల్ చేస్తాం. తర్వాత పాస్‌వర్డ్ పెట్టండి."),
   otpName: p("Your name (first time only)", "మీ పేరు (మొదటిసారి మాత్రమే)"),
   otpSend: p("Send sign-in email", "లాగిన్ ఈమెయిల్ పంపండి"),
