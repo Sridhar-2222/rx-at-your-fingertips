@@ -32,8 +32,41 @@ end $$;
 grant execute on all functions in schema t to anon, authenticated;
 
 $rxf_dry_0$;
-  -- ===== tests 10_patient_qr_preorders.sql =====
+  -- ===== migration 20261128060000_wa_hospital_reg.sql =====
   EXECUTE $rxf_dry_1$
+-- Hospital step 1 (owner, 28 Nov 2026, docs/PLAN-HOSPITAL-WA.md): hospital staff register a patient from WhatsApp
+-- with "REG Sridhar 55 Karimnagar 9876543210". Service role only; acts as the linked staff member (wa_act_as),
+-- writes to that hospital's patient_register under its normal checks, returns a patient code (PA SRI 1).
+alter table public.patient_register add column if not exists wa_code text
+  check (wa_code is null or wa_code ~ '^PA [A-Z]{1,3}( [0-9]{1,4})?$');
+create unique index if not exists patient_register_wa_code_uq on public.patient_register(business_id, wa_code) where wa_code is not null;
+
+create or replace function public.wa_reg_patient(p_number text, p_name text, p_age int, p_place text, p_phone text)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare uid uuid; b record; base text; code text; n int := 1;
+begin
+  uid := public.wa_act_as(p_number);
+  if uid is null then raise exception 'not_linked'; end if;
+  select bu.id, bu.legal_name into b from public.business_members m join public.businesses bu on bu.id = m.business_id
+   where m.user_id = uid and bu.kind in ('hospital','clinic') order by m.created_at limit 1;
+  if b.id is null then raise exception 'not_hospital_staff'; end if;
+  if coalesce(btrim(p_name),'') = '' then raise exception 'name_needed'; end if;
+  base := 'PA ' || coalesce(nullif(left(upper(regexp_replace(p_name, '[^A-Za-z]', '', 'g')), 3), ''), 'X');
+  code := base;
+  while exists(select 1 from public.patient_register where business_id = b.id and wa_code = code) loop
+    n := n + 1; code := base || ' ' || n;
+  end loop;
+  insert into public.patient_register(business_id, name, age, phone, note, wa_code, consent_by, created_by)
+  values (b.id, btrim(p_name), p_age, nullif(btrim(p_phone),''),
+          case when coalesce(btrim(p_place),'') = '' then null else 'Place: ' || btrim(p_place) end, code, uid, uid);
+  return jsonb_build_object('code', code, 'hospital', b.legal_name);
+end $$;
+revoke execute on function public.wa_reg_patient(text, text, int, text, text) from public, anon, authenticated;
+grant execute on function public.wa_reg_patient(text, text, int, text, text) to service_role;
+
+$rxf_dry_1$;
+  -- ===== tests 10_patient_qr_preorders.sql =====
+  EXECUTE $rxf_dry_2$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Access tests for patient QR join + pre-orders. Synthetic users only; runs on a throwaway local DB.
@@ -174,9 +207,9 @@ select t.ok('audit log contains no medicine names or notes',
 
 reset role;
 
-$rxf_dry_1$;
+$rxf_dry_2$;
   -- ===== tests 20_patient_record_shares.sql =====
-  EXECUTE $rxf_dry_2$
+  EXECUTE $rxf_dry_3$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Access tests for time-limited vault record sharing. Synthetic users only; local throwaway DB.
@@ -314,9 +347,9 @@ select t.ok('audit log has no record titles', not exists (select 1 from public.a
 
 reset role;
 
-$rxf_dry_2$;
+$rxf_dry_3$;
   -- ===== tests 30_care_listings.sql =====
-  EXECUTE $rxf_dry_3$
+  EXECUTE $rxf_dry_4$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Access tests for the labs/emergency directory. Synthetic users only; local throwaway DB.
@@ -374,9 +407,9 @@ select t.ok('audit log records create, verify, update and hide', (select count(*
 
 reset role;
 
-$rxf_dry_3$;
+$rxf_dry_4$;
   -- ===== tests 40_patient_module_grants.sql =====
-  EXECUTE $rxf_dry_4$
+  EXECUTE $rxf_dry_5$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Privilege tests: with Supabase default privileges in place, the new objects expose only the intended grants.
@@ -411,9 +444,9 @@ select t.ok('signed-in users only have SELECT on the readable new tables (no ins
 
 reset role;
 
-$rxf_dry_4$;
+$rxf_dry_5$;
   -- ===== tests 50_core_grants.sql =====
-  EXECUTE $rxf_dry_5$
+  EXECUTE $rxf_dry_6$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Platform-wide privilege rules (20261030100000_core_grants_hardening). Written as general rules over every
@@ -445,7 +478,7 @@ select t.ok('server-only WhatsApp tables are closed to anon and signed-in users'
 select t.ok('anon executes only explicitly allowed RPCs',
   not exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
     where n.nspname = 'public' and has_function_privilege('anon', p.oid, 'EXECUTE')
-      and p.proname not in ('preview_join_code','am_directory_editor','request_pilot_access')
+      and p.proname not in ('preview_join_code','am_directory_editor','request_pilot_access','mx_page','mx_posts_open')
       and not exists (
         select 1 from unnest(array[
           'public.ka_trips(text)',
@@ -548,9 +581,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_5$;
+$rxf_dry_6$;
   -- ===== tests 60_order_fulfilment.sql =====
-  EXECUTE $rxf_dry_6$
+  EXECUTE $rxf_dry_7$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- End-to-end chemist <-> distributor flow (issue #11 acceptance): chemist orders 10, distributor confirms 7,
@@ -709,9 +742,9 @@ select t.ok('every step was audited (submit, respond, set_rates, bill, 2 purchas
 
 reset role;
 
-$rxf_dry_6$;
+$rxf_dry_7$;
   -- ===== tests 70_prescriptions.sql =====
-  EXECUTE $rxf_dry_7$
+  EXECUTE $rxf_dry_8$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Prescription reading access and safety rules (existing tables from 20261028172216). Synthetic data only.
@@ -784,9 +817,9 @@ select t.ok('audit rows for prescription lines hold no medicine text',
 
 reset role;
 
-$rxf_dry_7$;
+$rxf_dry_8$;
   -- ===== tests 80_invites_returns.sql =====
-  EXECUTE $rxf_dry_8$
+  EXECUTE $rxf_dry_9$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Distributor invitations and chemist returns (20261030130000). Synthetic data only.
@@ -887,9 +920,9 @@ select t.ok('every invite and return step was audited',
 
 reset role;
 
-$rxf_dry_8$;
+$rxf_dry_9$;
   -- ===== tests 85_distributor_stock_safety.sql =====
-  EXECUTE $rxf_dry_9$
+  EXECUTE $rxf_dry_10$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Distributor stock sharing and order allocation safety. Synthetic rows only.
@@ -1110,9 +1143,9 @@ SELECT t.ok('stock sharing, import, order, reservation, cancellation and receipt
 
 reset role;
 
-$rxf_dry_9$;
+$rxf_dry_10$;
   -- ===== tests 90_uploads_care_verification.sql =====
-  EXECUTE $rxf_dry_10$
+  EXECUTE $rxf_dry_11$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Upload restrictions and doctor/hospital verification (20261030140000). Synthetic data only.
@@ -1172,9 +1205,9 @@ select t.ok('verify and unverify were audited without the note', (select count(*
 
 reset role;
 
-$rxf_dry_10$;
+$rxf_dry_11$;
   -- ===== tests 95_vital_check.sql =====
-  EXECUTE $rxf_dry_11$
+  EXECUTE $rxf_dry_12$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 
@@ -1223,9 +1256,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_11$;
+$rxf_dry_12$;
   -- ===== tests 97_care_announcements.sql =====
-  EXECUTE $rxf_dry_12$
+  EXECUTE $rxf_dry_13$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Access tests for doctor/hospital announcements. Synthetic users only; local throwaway DB.
@@ -1308,9 +1341,9 @@ select t.ok('ann: audit log records publish and withdraw with workspace',
 
 reset role;
 
-$rxf_dry_12$;
+$rxf_dry_13$;
   -- ===== tests 98_whatsapp_operations.sql =====
-  EXECUTE $rxf_dry_13$
+  EXECUTE $rxf_dry_14$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Access tests for WhatsApp Phase 1 (linking + acting as the linked person). Synthetic users; local throwaway DB.
@@ -1413,9 +1446,9 @@ select t.ok('wa: linking and unlinking are audited without the full number',
 
 reset role;
 
-$rxf_dry_13$;
+$rxf_dry_14$;
   -- ===== tests 99_owner_observations.sql =====
-  EXECUTE $rxf_dry_14$
+  EXECUTE $rxf_dry_15$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Focused security checks for the private owner improvement register.
@@ -1461,9 +1494,9 @@ select t.ok('owner observation policies exist', (
 
 reset role;
 
-$rxf_dry_14$;
+$rxf_dry_15$;
   -- ===== tests 99a_storage_bucket_parity.sql =====
-  EXECUTE $rxf_dry_15$
+  EXECUTE $rxf_dry_16$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Storage bucket parity (20261106173648). Bucket metadata only, no users needed.
@@ -1480,9 +1513,9 @@ select t.ok('every bucket is private and limits file types',
 
 reset role;
 
-$rxf_dry_15$;
+$rxf_dry_16$;
   -- ===== tests 99b_photo_desk_review.sql =====
-  EXECUTE $rxf_dry_16$
+  EXECUTE $rxf_dry_17$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Photo Desk second-person review (20261106200000). Synthetic data only.
@@ -1571,9 +1604,9 @@ select t.ok('authenticated cannot write review columns directly',
 
 reset role;
 
-$rxf_dry_16$;
+$rxf_dry_17$;
   -- ===== tests 99c_hide_internal_ids.sql =====
-  EXECUTE $rxf_dry_17$
+  EXECUTE $rxf_dry_18$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Signed-out visitors see the public directory but not internal account ids or editor notes (20261107030000).
@@ -1599,9 +1632,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_17$;
+$rxf_dry_18$;
   -- ===== tests 99d_claude_read_quota.sql =====
-  EXECUTE $rxf_dry_18$
+  EXECUTE $rxf_dry_19$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Per-shop Claude reading share (20261107114707). Synthetic data only.
@@ -1658,9 +1691,9 @@ select t.ok('shop B share untouched', not exists (select 1 from public.claude_re
 
 reset role;
 
-$rxf_dry_18$;
+$rxf_dry_19$;
   -- ===== tests 99e_patient_register.sql =====
-  EXECUTE $rxf_dry_19$
+  EXECUTE $rxf_dry_20$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Patient register (20261108064727). Synthetic data only.
@@ -1709,9 +1742,9 @@ select t.ok('unknown food habit refused', t.fails($$insert into public.patient_r
 
 reset role;
 
-$rxf_dry_19$;
+$rxf_dry_20$;
   -- ===== tests 99f_team_commands.sql =====
-  EXECUTE $rxf_dry_20$
+  EXECUTE $rxf_dry_21$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Team commands (20261108075106). Synthetic data only. S = staff of A, O = owner of A, X = owner of B.
@@ -1753,9 +1786,9 @@ select t.ok('cmd: owner deletes', (select count(*) = 0 from public.team_commands
 
 reset role;
 
-$rxf_dry_20$;
+$rxf_dry_21$;
   -- ===== tests 99g_hospital_departments.sql =====
-  EXECUTE $rxf_dry_21$
+  EXECUTE $rxf_dry_22$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Hospital departments, visits and orders (20261108140000). Synthetic data only.
@@ -1877,9 +1910,9 @@ select t.ok('owner sees all orders', (select count(*) = 2 from public.hospital_o
 
 reset role;
 
-$rxf_dry_21$;
+$rxf_dry_22$;
   -- ===== tests 99h_business_profile.sql =====
-  EXECUTE $rxf_dry_22$
+  EXECUTE $rxf_dry_23$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Universal Business & Customer apps, step 1 (20261109142001). Synthetic data only.
@@ -1963,9 +1996,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_22$;
+$rxf_dry_23$;
   -- ===== tests 99i_saved_items.sql =====
-  EXECUTE $rxf_dry_23$
+  EXECUTE $rxf_dry_24$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Save to Vault (20261109144006). Synthetic data only. A = owner, B = someone else, S = a business A joined.
@@ -2002,9 +2035,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_23$;
+$rxf_dry_24$;
   -- ===== tests 99j_wa_forward_to_save.sql =====
-  EXECUTE $rxf_dry_24$
+  EXECUTE $rxf_dry_25$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- WhatsApp forward-to-save (20261109153359). Synthetic data only. A = linked person, B = someone else (linked too).
@@ -2056,9 +2089,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_24$;
+$rxf_dry_25$;
   -- ===== tests 99k_orders_quotes.sql =====
-  EXECUTE $rxf_dry_25$
+  EXECUTE $rxf_dry_26$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Orders & Quotes (20261109161348). Synthetic data only.
@@ -2163,9 +2196,100 @@ reset role;
 
 reset role;
 
-$rxf_dry_25$;
+$rxf_dry_26$;
+  -- ===== tests 99l_catalog.sql =====
+  EXECUTE $rxf_dry_27$
+reset role;
+select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
+-- Business vault Catalog (20261128170630). Synthetic data only.
+-- O = owner of business A, S = staff of A, C = customer joined to A, D = customer who left A, Z = stranger, X = owner of B.
+reset role;
+insert into auth.users(id, email) values
+  ('00000000-0000-0000-0000-0000000ca001', 'ct-owner@example.test'),
+  ('00000000-0000-0000-0000-0000000ca002', 'ct-staff@example.test'),
+  ('00000000-0000-0000-0000-0000000ca003', 'ct-customer@example.test'),
+  ('00000000-0000-0000-0000-0000000ca004', 'ct-left@example.test'),
+  ('00000000-0000-0000-0000-0000000ca005', 'ct-stranger@example.test'),
+  ('00000000-0000-0000-0000-0000000ca006', 'ct-other-owner@example.test');
+create temp table ct(k text primary key, v text);
+grant all on ct to authenticated, anon;
+
+select t.as_user('00000000-0000-0000-0000-0000000ca001');
+insert into ct values ('a', customer_vault.create_business('ZZ Lakshmi Tiffins', null)::text);
+insert into ct values ('code', customer_vault.business_join_code((select v::uuid from ct where k = 'a')));
+select t.as_user('00000000-0000-0000-0000-0000000ca006');
+insert into ct values ('b', customer_vault.create_business('ZZ Other Stall', null)::text);
+reset role;
+insert into customer_vault.business_members(business_id, user_id, role) values ((select v::uuid from ct where k = 'a'), '00000000-0000-0000-0000-0000000ca002', 'staff');
+insert into ct values ('photo', (select v from ct where k = 'a') || '/11111111-1111-1111-1111-111111111111.jpg');
+insert into ct values ('video', (select v from ct where k = 'a') || '/22222222-2222-2222-2222-222222222222.mp4');
+insert into ct values ('bphoto', (select v from ct where k = 'b') || '/33333333-3333-3333-3333-333333333333.jpg');
+select t.as_user('00000000-0000-0000-0000-0000000ca003');
+select customer_vault.link_business((select v from ct where k = 'code'), true);
+select t.as_user('00000000-0000-0000-0000-0000000ca004');
+select customer_vault.link_business((select v from ct where k = 'code'), true);
+select customer_vault.unlink_business((select v::uuid from ct where k = 'a'));
+
+-- Files: members upload into their own business folder only; the new bucket takes videos.
+reset role;
+select t.ok('ct: the catalog bucket takes photos and videos, 20 MB, private', (select not public and file_size_limit = 20971520 and 'video/mp4' = any(allowed_mime_types) and 'image/jpeg' = any(allowed_mime_types) from storage.buckets where id = 'catalog-media'));
+select t.as_user('00000000-0000-0000-0000-0000000ca002');
+select t.ok('ct: staff uploads a photo and a video into A''s folder', not t.fails($$insert into storage.objects(bucket_id, name, owner) values ('catalog-media', (select v from ct where k = 'photo'), auth.uid()), ('catalog-media', (select v from ct where k = 'video'), auth.uid())$$));
+select t.ok('ct: staff cannot upload into B''s folder', t.fails($$insert into storage.objects(bucket_id, name) values ('catalog-media', (select v from ct where k = 'bphoto'))$$));
+select t.ok('ct: a program or page cannot be uploaded', t.fails($$insert into storage.objects(bucket_id, name) values ('catalog-media', (select v from ct where k = 'a') || '/44444444-4444-4444-4444-444444444444.html')$$));
+select t.ok('ct: a name outside the business folder is refused', t.fails($$insert into storage.objects(bucket_id, name) values ('catalog-media', 'x/' || (select v from ct where k = 'photo'))$$));
+select t.as_user('00000000-0000-0000-0000-0000000ca003');
+select t.ok('ct: a customer cannot upload into the catalog', t.fails($$insert into storage.objects(bucket_id, name) values ('catalog-media', (select v from ct where k = 'a') || '/55555555-5555-5555-5555-555555555555.jpg')$$));
+
+-- Items: members add and change; customers and others cannot.
+select t.as_user('00000000-0000-0000-0000-0000000ca002');
+insert into ct values ('i1', customer_vault.save_catalog_item((select v::uuid from ct where k = 'a'), null, ' Idli plate ', 4000, 'plate', '4 idlis with chutney',
+  (select v from ct where k = 'photo'), (select v from ct where k = 'video'), null, true)::text);
+select t.ok('ct: staff adds an item (name trimmed, photo and video kept)', (select name = 'Idli plate' and price_paise = 4000 and unit = 'plate' and photo_path is not null and video_path is not null from customer_vault.catalog_items where id = (select v::uuid from ct where k = 'i1')));
+insert into ct values ('i2', customer_vault.save_catalog_item((select v::uuid from ct where k = 'a'), null, 'Dosa', null, null, null, null, null, 'https://www.youtube.com/watch?v=abc', true)::text);
+select t.ok('ct: an item with no price and a YouTube link', (select price_paise is null and video_url = 'https://www.youtube.com/watch?v=abc' from customer_vault.catalog_items where id = (select v::uuid from ct where k = 'i2')));
+select t.ok('ct: a photo from another business''s folder is refused', t.fails($$select customer_vault.save_catalog_item((select v::uuid from ct where k = 'a'), null, 'X', 1, null, null, (select v from ct where k = 'bphoto'), null, null, true)$$));
+select t.ok('ct: a negative price is refused', t.fails($$select customer_vault.save_catalog_item((select v::uuid from ct where k = 'a'), null, 'X', -1, null, null, null, null, null, true)$$, 'bad_price'));
+select t.ok('ct: an empty name is refused', t.fails($$select customer_vault.save_catalog_item((select v::uuid from ct where k = 'a'), null, '  ', 1, null, null, null, null, null, true)$$, 'bad_name'));
+select t.ok('ct: a non-https video link is refused', t.fails($$select customer_vault.save_catalog_item((select v::uuid from ct where k = 'a'), null, 'X', 1, null, null, null, null, 'javascript:alert(1)', true)$$, 'bad_link'));
+select t.ok('ct: staff marks Dosa out of stock', not t.fails($$select customer_vault.save_catalog_item((select v::uuid from ct where k = 'a'), (select v::uuid from ct where k = 'i2'), 'Dosa', 5000, null, null, null, null, 'https://www.youtube.com/watch?v=abc', false)$$));
+select t.ok('ct: the change is kept', (select not in_stock and price_paise = 5000 from customer_vault.catalog_items where id = (select v::uuid from ct where k = 'i2')));
+select t.ok('ct: staff cannot delete (owner or admin only)', t.fails($$select customer_vault.delete_catalog_item((select v::uuid from ct where k = 'i2'))$$, 'not_allowed'));
+select t.as_user('00000000-0000-0000-0000-0000000ca003');
+select t.ok('ct: a customer cannot add items', t.fails($$select customer_vault.save_catalog_item((select v::uuid from ct where k = 'a'), null, 'X', 1, null, null, null, null, null, true)$$, 'not_allowed'));
+select t.ok('ct: a customer cannot write the table directly', t.fails($$insert into customer_vault.catalog_items(business_id, name, created_by) values ((select v::uuid from ct where k = 'a'), 'X', auth.uid())$$));
+select t.as_user('00000000-0000-0000-0000-0000000ca006');
+select t.ok('ct: another business cannot change A''s item', t.fails($$select customer_vault.save_catalog_item((select v::uuid from ct where k = 'a'), (select v::uuid from ct where k = 'i1'), 'Hacked', 1, null, null, null, null, null, true)$$, 'not_allowed'));
+select t.ok('ct: another business cannot change A''s item through its own business', t.fails($$select customer_vault.save_catalog_item((select v::uuid from ct where k = 'b'), (select v::uuid from ct where k = 'i1'), 'Hacked', 1, null, null, null, null, null, true)$$, 'not_found'));
+
+-- Who sees what.
+select t.as_user('00000000-0000-0000-0000-0000000ca003');
+select t.ok('ct: a joined customer sees the catalog', (select count(*) = 2 from customer_vault.catalog_items));
+select t.ok('ct: a joined customer can read the photo and video (signed links)', t.rows($$select * from storage.objects where bucket_id = 'catalog-media'$$) = 2);
+delete from storage.objects where bucket_id = 'catalog-media';
+select t.ok('ct: a joined customer cannot delete the files', t.rows($$select * from storage.objects where bucket_id = 'catalog-media'$$) = 2);
+select t.as_user('00000000-0000-0000-0000-0000000ca004');
+select t.ok('ct: a customer who left sees nothing', (select count(*) = 0 from customer_vault.catalog_items) and t.rows($$select * from storage.objects where bucket_id = 'catalog-media'$$) = 0);
+select t.as_user('00000000-0000-0000-0000-0000000ca005');
+select t.ok('ct: a stranger sees nothing', (select count(*) = 0 from customer_vault.catalog_items) and t.rows($$select * from storage.objects where bucket_id = 'catalog-media'$$) = 0);
+select t.as_user('00000000-0000-0000-0000-0000000ca006');
+select t.ok('ct: another business sees nothing of A', (select count(*) = 0 from customer_vault.catalog_items) and t.rows($$select * from storage.objects where bucket_id = 'catalog-media'$$) = 0);
+select t.as_user(null);
+select t.ok('ct: visitors are refused', t.fails($$select count(*) from customer_vault.catalog_items$$));
+
+-- Owner deletes; the file names come back for removal; members can remove the files.
+select t.as_user('00000000-0000-0000-0000-0000000ca001');
+select t.ok('ct: owner deletes and gets both file names back', (select array_length(customer_vault.delete_catalog_item((select v::uuid from ct where k = 'i1')), 1) = 2));
+delete from storage.objects where bucket_id = 'catalog-media';
+select t.ok('ct: owner removes the files', t.rows($$select * from storage.objects where bucket_id = 'catalog-media'$$) = 0);
+select t.ok('ct: one item left', (select count(*) = 1 from customer_vault.catalog_items));
+reset role;
+
+reset role;
+
+$rxf_dry_27$;
   -- ===== tests 99l_khata_accounts.sql =====
-  EXECUTE $rxf_dry_26$
+  EXECUTE $rxf_dry_28$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Synthetic, LOCAL ONLY. Staged migration must be included by INCLUDE_PENDING=1.
@@ -2267,9 +2391,9 @@ select t.ok('khata SELECT-only grants match every new table policy',not exists(s
 
 reset role;
 
-$rxf_dry_26$;
+$rxf_dry_28$;
   -- ===== tests 99m_patient_medicine_times.sql =====
-  EXECUTE $rxf_dry_27$
+  EXECUTE $rxf_dry_29$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Patient medicine times + dose log (20261119050000). Synthetic data only.
@@ -2316,9 +2440,9 @@ select t.ok('deleting the medicine removes its doses', (select count(*) = 0 from
 
 reset role;
 
-$rxf_dry_27$;
+$rxf_dry_29$;
   -- ===== tests 99n_patient_typed_readings.sql =====
-  EXECUTE $rxf_dry_28$
+  EXECUTE $rxf_dry_30$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Typed / spoken sugar and BP readings (20261119070000). Synthetic data only.
@@ -2357,9 +2481,9 @@ select t.ok('another patient sees none of it', (select count(*) = 0 from public.
 
 reset role;
 
-$rxf_dry_28$;
+$rxf_dry_30$;
   -- ===== tests 99o_patient_appointments.sql =====
-  EXECUTE $rxf_dry_29$
+  EXECUTE $rxf_dry_31$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Patient appointments (20261119090000). Synthetic data only.
@@ -2395,9 +2519,9 @@ select t.ok('owner can delete', (select count(*) = 1 from public.patient_appoint
 
 reset role;
 
-$rxf_dry_29$;
+$rxf_dry_31$;
   -- ===== tests 99p_patient_profile.sql =====
-  EXECUTE $rxf_dry_30$
+  EXECUTE $rxf_dry_32$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Patient profile (20261119110000). Synthetic data only.
@@ -2432,9 +2556,9 @@ select t.ok('another person changed nothing', (select count(*) = 1 and bool_and(
 
 reset role;
 
-$rxf_dry_30$;
+$rxf_dry_32$;
   -- ===== tests 99q_patient_caregivers.sql =====
-  EXECUTE $rxf_dry_31$
+  EXECUTE $rxf_dry_33$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Caregiver link (20261119130000). Synthetic data only. P = patient, C = caregiver, X = stranger.
@@ -2497,9 +2621,9 @@ select t.ok('patient cannot accept own invite', t.fails($$select public.accept_c
 
 reset role;
 
-$rxf_dry_31$;
+$rxf_dry_33$;
   -- ===== tests 99r_push_reminders.sql =====
-  EXECUTE $rxf_dry_32$
+  EXECUTE $rxf_dry_34$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Phone reminders (20261119150000). Synthetic data only.
@@ -2525,9 +2649,9 @@ select t.ok('owner can turn reminders off (delete)', (select count(*) = 0 from p
 
 reset role;
 
-$rxf_dry_32$;
+$rxf_dry_34$;
   -- ===== tests 99s_business_plans.sql =====
-  EXECUTE $rxf_dry_33$
+  EXECUTE $rxf_dry_35$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Free / Premium plan per business (20261120073000). Synthetic data only.
@@ -2570,9 +2694,9 @@ select t.ok('plan changes are audited', (select count(*) from public.audit_logs 
 
 reset role;
 
-$rxf_dry_33$;
+$rxf_dry_35$;
   -- ===== tests 99t_owner_find_capture_photos.sql =====
-  EXECUTE $rxf_dry_34$
+  EXECUTE $rxf_dry_36$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Owners find staff photos (20261120090000). Synthetic data only.
@@ -2615,9 +2739,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_34$;
+$rxf_dry_36$;
   -- ===== tests 99u_care_transport.sql =====
-  EXECUTE $rxf_dry_35$
+  EXECUTE $rxf_dry_37$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Patient transport listings (20261120110000). Synthetic data only.
@@ -2636,9 +2760,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_35$;
+$rxf_dry_37$;
   -- ===== tests 99v_transport_trips.sql =====
-  EXECUTE $rxf_dry_36$
+  EXECUTE $rxf_dry_38$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Transport trip requests (20261121060000). Synthetic data only.
@@ -2668,9 +2792,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_36$;
+$rxf_dry_38$;
   -- ===== tests 99w_transport_trip_live_location.sql =====
-  EXECUTE $rxf_dry_37$
+  EXECUTE $rxf_dry_39$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Live trip location (20261121100000). Synthetic data only.
@@ -2698,9 +2822,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_37$;
+$rxf_dry_39$;
   -- ===== tests 99x_transport_driver_announcements.sql =====
-  EXECUTE $rxf_dry_38$
+  EXECUTE $rxf_dry_40$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Driver announcements (20261121120000). Synthetic data only.
@@ -2733,9 +2857,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_38$;
+$rxf_dry_40$;
   -- ===== tests 99y_transport_no_login.sql =====
-  EXECUTE $rxf_dry_39$
+  EXECUTE $rxf_dry_41$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Karimnagar Auto without sign-in (20261121130000). Synthetic data only. Visitors (anon) act through ka_* functions.
@@ -2770,9 +2894,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_39$;
+$rxf_dry_41$;
   -- ===== tests 99z_transport_members.sql =====
-  EXECUTE $rxf_dry_40$
+  EXECUTE $rxf_dry_42$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Karimnagar Auto members (20261121140000). Synthetic data only.
@@ -2799,9 +2923,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_40$;
+$rxf_dry_42$;
   -- ===== tests 99za_patient_custom_reminders.sql =====
-  EXECUTE $rxf_dry_41$
+  EXECUTE $rxf_dry_43$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Custom medicine reminders (20261121132928). Synthetic data only.
@@ -2833,9 +2957,9 @@ select t.ok('another patient changed nothing', (select remind_note is null from 
 
 reset role;
 
-$rxf_dry_41$;
+$rxf_dry_43$;
   -- ===== tests 99zb_wa_contact_segment.sql =====
-  EXECUTE $rxf_dry_42$
+  EXECUTE $rxf_dry_44$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- WhatsApp front desk segment (20261122060544). Synthetic numbers only.
@@ -2847,9 +2971,9 @@ select t.ok('signed-in users still cannot read WhatsApp contacts', not has_table
 
 reset role;
 
-$rxf_dry_42$;
+$rxf_dry_44$;
   -- ===== tests 99zc_business_customer_vault.sql =====
-  EXECUTE $rxf_dry_43$
+  EXECUTE $rxf_dry_45$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Customer vaults opened by a business (20261123023313). Synthetic data only.
@@ -2980,9 +3104,9 @@ select t.ok('cbv: clients have no write grants', not has_table_privilege('authen
 
 reset role;
 
-$rxf_dry_43$;
+$rxf_dry_45$;
   -- ===== tests 99zd_security_followup.sql =====
-  EXECUTE $rxf_dry_44$
+  EXECUTE $rxf_dry_46$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Security follow-up (20261125095054 + 20261125102048). Synthetic data only.
@@ -3035,9 +3159,9 @@ select t.ok('sf: owner changes status', (select status from public.bs_requests w
 
 reset role;
 
-$rxf_dry_44$;
+$rxf_dry_46$;
   -- ===== tests 99zd_seva_directory.sql =====
-  EXECUTE $rxf_dry_45$
+  EXECUTE $rxf_dry_47$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Fingertip Seva directory (20261123113814). Synthetic data only.
@@ -3071,9 +3195,9 @@ select t.ok('location rounded', exists (select 1 from public.seva_members where 
 
 reset role;
 
-$rxf_dry_45$;
+$rxf_dry_47$;
   -- ===== tests 99ze_seva_generic.sql =====
-  EXECUTE $rxf_dry_46$
+  EXECUTE $rxf_dry_48$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Fingertip Seva generic kinds (20261123132122). Synthetic data only.
@@ -3111,9 +3235,9 @@ select t.ok('medicine item refused by catalog check', t.fails($$insert into publ
 
 reset role;
 
-$rxf_dry_46$;
+$rxf_dry_48$;
   -- ===== tests 99zf_seva_open.sql =====
-  EXECUTE $rxf_dry_47$
+  EXECUTE $rxf_dry_49$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Fingertip Seva open catalog (20261123133619). Synthetic data only.
@@ -3142,9 +3266,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_47$;
+$rxf_dry_49$;
   -- ===== tests 99zg_seva_whatsapp.sql =====
-  EXECUTE $rxf_dry_48$
+  EXECUTE $rxf_dry_50$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Fingertip Seva on WhatsApp (20261123144108). Synthetic data only. Calls run as the owner role; grants checked below.
@@ -3190,9 +3314,9 @@ select t.ok('via must be web or whatsapp', t.fails($$update public.seva_members 
 
 reset role;
 
-$rxf_dry_48$;
+$rxf_dry_50$;
   -- ===== tests 99zh_bharosearch_shops.sql =====
-  EXECUTE $rxf_dry_49$
+  EXECUTE $rxf_dry_51$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- BharoSearch shops: admin creates, owner edits own only, public reads active, medicine refused per product.
@@ -3261,9 +3385,9 @@ select t.ok('bs visitor cannot see customers', t.fails('select 1 from public.bs_
 
 reset role;
 
-$rxf_dry_49$;
+$rxf_dry_51$;
   -- ===== tests 99zi_bs_whatsapp_shops.sql =====
-  EXECUTE $rxf_dry_50$
+  EXECUTE $rxf_dry_52$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- BharoSearch shops on WhatsApp (20261125180841, file was 20261125140000). Synthetic data only. Bot calls run as the owner role (= service role
@@ -3336,9 +3460,9 @@ select t.ok('wa_pending accepts shop step', t.rows($$select 1 from pg_constraint
 
 reset role;
 
-$rxf_dry_50$;
+$rxf_dry_52$;
   -- ===== tests 99zj_wa_guard.sql =====
-  EXECUTE $rxf_dry_51$
+  EXECUTE $rxf_dry_53$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- WhatsApp scam guard (20261126183000_wa_guard). Synthetic numbers only.
@@ -3407,9 +3531,504 @@ select t.ok('owner-added row is marked owner', (select source from public.wa_gua
 
 reset role;
 
-$rxf_dry_51$;
+$rxf_dry_53$;
+  -- ===== tests 99zk_match_skeleton.sql =====
+  EXECUTE $rxf_dry_54$
+reset role;
+select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
+-- Match skeleton (20261127050000_match_skeleton). Synthetic people only.
+-- ad01 platform owner, ad02 operator, ad03 employer (side a), ad04 worker (side b), ad05 second worker, ad06 outsider.
+reset role;
+insert into auth.users(id, email) values
+  ('00000000-0000-0000-0000-00000000ad01', 'owner@test.local'),
+  ('00000000-0000-0000-0000-00000000ad02', 'operator@test.local'),
+  ('00000000-0000-0000-0000-00000000ad03', 'clinic@test.local'),
+  ('00000000-0000-0000-0000-00000000ad04', 'nurse@test.local'),
+  ('00000000-0000-0000-0000-00000000ad05', 'helper@test.local'),
+  ('00000000-0000-0000-0000-00000000ad06', 'other@test.local') on conflict do nothing;
+insert into public.platform_owners(user_id) values ('00000000-0000-0000-0000-00000000ad01') on conflict do nothing;
+
+-- visitors and strangers
+select t.as_user(null);
+select t.ok('visitors cannot read pages table', t.fails($$select * from public.mx_pages$$));
+select t.ok('visitors cannot create a page', t.fails($$select public.mx_create_page('HJOBS', 'Health Jobs', 'jobs', null, null, null, null)$$));
+select t.as_user('00000000-0000-0000-0000-00000000ad06');
+select t.ok('signed-in users cannot read members table', t.fails($$select * from public.mx_members$$));
+select t.ok('a non-owner cannot create a page', t.fails($$select public.mx_create_page('HJOBS', 'Health Jobs', 'jobs', null, null, null, null)$$, 'not_allowed'));
+
+-- platform owner makes the page and hands it to an operator
+select t.as_user('00000000-0000-0000-0000-00000000ad01');
+select t.ok('a bad word is refused', t.fails($$select public.mx_create_page('h j', 'Health Jobs', 'jobs', null, null, null, null)$$, 'bad_word'));
+select t.ok('a digits-only word is refused', t.fails($$select public.mx_create_page('1234', 'Health Jobs', 'jobs', null, null, null, null)$$, 'bad_word'));
+select t.ok('a bot word is refused', t.fails($$select public.mx_create_page('HELP', 'Help page', 'jobs', null, null, null, null)$$, 'word_taken'));
+select t.ok('owner creates Health Jobs', public.mx_create_page('hjobs', 'Health Jobs', 'jobs', 'Hospitals & clinics', 'Health workers',
+  array['Nurse', 'Lab technician', 'Pharmacist'], 'Karimnagar') is not null);
+select t.ok('the same word twice is refused', t.fails($$select public.mx_create_page('HJOBS', 'Again', 'jobs', null, null, null, null)$$, 'word_taken'));
+select t.ok('an unknown email cannot be operator', t.fails($$select public.mx_add_staff((public.mx_page('HJOBS')->>'id')::uuid, 'nobody@test.local', 'operator')$$, 'no_such_user'));
+select t.ok('owner makes the operator', public.mx_add_staff((public.mx_page('HJOBS')->>'id')::uuid, 'OPERATOR@test.local', 'operator') = 'operator');
+
+-- public card
+select t.as_user(null);
+select t.ok('visitors see the page card', public.mx_page('hjobs')->>'name' = 'Health Jobs');
+select t.ok('the card has no counts of private things beyond totals', not (public.mx_page('HJOBS') ? 'members'));
+select t.ok('an unknown word gives nothing', public.mx_page('NOPE') is null);
+
+-- operator settings: employers need approval (default), workers too; worker fee
+select t.as_user('00000000-0000-0000-0000-00000000ad06');
+select t.ok('an outsider cannot change settings', t.fails($$select public.mx_page_settings((select (public.mx_page('HJOBS')->>'id')::uuid), '{"name":"Mine"}')$$, 'not_allowed'));
+select t.as_user('00000000-0000-0000-0000-00000000ad02');
+select public.mx_page_settings((public.mx_page('HJOBS')->>'id')::uuid, '{"approve_b": true, "name_te": "ఆరోగ్య ఉద్యోగాలు", "upi_id": "healthjobs@upi"}');
+select t.ok('operator sets Telugu name and UPI', public.mx_page('HJOBS')->>'name_te' = 'ఆరోగ్య ఉద్యోగాలు' and public.mx_page('HJOBS')->>'upi_id' = 'healthjobs@upi');
+select t.ok('a bad UPI id is refused', t.fails($$select public.mx_page_settings((public.mx_page('HJOBS')->>'id')::uuid, '{"upi_id": "not a upi"}')$$));
+select t.ok('operator sees the page in my pages', (select count(*) from public.mx_my_pages() where word = 'HJOBS') = 1);
+select t.ok('operator cannot make another operator', t.fails($$select public.mx_add_staff((public.mx_page('HJOBS')->>'id')::uuid, 'other@test.local', 'operator')$$, 'not_allowed'));
+select t.ok('operator adds a helper', public.mx_add_staff((public.mx_page('HJOBS')->>'id')::uuid, 'other@test.local', 'helper') = 'helper');
+
+-- joining
+select t.as_user(null);
+select t.ok('visitors cannot join', t.fails($$select public.mx_join('HJOBS', 'a', 'Clinic', null, null, null, '9000000001')$$));
+select t.as_user('00000000-0000-0000-0000-00000000ad03');
+select t.ok('clinic joins as employer, waiting', public.mx_join('HJOBS', 'a', 'Sri Clinic', 'Small clinic near bus stand', null, 'Karimnagar', '9000000003')->>'status' = 'waiting');
+select t.ok('a waiting employer cannot post', t.fails($$select public.mx_post((public.mx_page('HJOBS')->>'id')::uuid, 'Night nurse', null, 'Nurse', null, null)$$, 'waiting_approval'));
+select t.as_user('00000000-0000-0000-0000-00000000ad04');
+select t.ok('nurse joins as worker, waiting', public.mx_join('HJOBS', 'b', 'Lakshmi', 'GNM nurse, 3 years ICU', 'Nurse', 'Karimnagar', '9000000004')->>'status' = 'waiting');
+select t.ok('a bad phone is refused', t.fails($$select public.mx_join('HJOBS', 'b', 'Lakshmi', null, null, null, 'call me')$$));
+select t.as_user('00000000-0000-0000-0000-00000000ad05');
+select t.ok('second worker joins', public.mx_join('HJOBS', 'b', 'Ravi', 'Lab technician DMLT', 'Lab technician', 'Jagtial', '9000000005')->>'status' = 'waiting');
+
+-- operator approves
+select t.as_user('00000000-0000-0000-0000-00000000ad04');
+select t.ok('a worker cannot open the operator screen', t.fails($$select public.mx_admin((public.mx_page('HJOBS')->>'id')::uuid)$$, 'not_allowed'));
+select t.ok('a worker cannot approve themself', t.fails($$select public.mx_admin_member((public.mx_my((public.mx_page('HJOBS')->>'id')::uuid)->'me'->>'id')::uuid, 'approved', null)$$, 'not_allowed'));
+select t.as_user('00000000-0000-0000-0000-00000000ad06');
+select t.ok('the helper sees 3 waiting', (public.mx_admin((public.mx_page('HJOBS')->>'id')::uuid)->'counts'->>'waiting')::int = 3);
+select t.as_user('00000000-0000-0000-0000-00000000ad02');
+select public.mx_admin_member((m->>'id')::uuid, 'approved', null)
+  from jsonb_array_elements(public.mx_admin((public.mx_page('HJOBS')->>'id')::uuid)->'members') m;
+select t.ok('operator approved all three', (public.mx_admin((public.mx_page('HJOBS')->>'id')::uuid)->'counts'->>'waiting')::int = 0
+  and (public.mx_admin((public.mx_page('HJOBS')->>'id')::uuid)->'counts'->>'b')::int = 2);
+select t.ok('a bad status is refused', t.fails($$select public.mx_admin_member((select (m->>'id')::uuid from jsonb_array_elements(public.mx_admin((public.mx_page('HJOBS')->>'id')::uuid)->'members') m limit 1), 'deleted', null)$$, 'bad_status'));
+
+-- posting
+select t.as_user('00000000-0000-0000-0000-00000000ad04');
+select t.ok('a worker cannot post a job', t.fails($$select public.mx_post((public.mx_page('HJOBS')->>'id')::uuid, 'I want a job', null, null, null, null)$$, 'not_member'));
+select t.as_user('00000000-0000-0000-0000-00000000ad03');
+select t.ok('employer posts a nurse job', public.mx_post((public.mx_page('HJOBS')->>'id')::uuid, 'Night duty staff nurse', 'GNM or BSc, ICU preferred', 'Nurse', 'Karimnagar', '₹18,000 a month') is not null);
+select t.ok('employer posts a lab job', public.mx_post((public.mx_page('HJOBS')->>'id')::uuid, 'Lab technician (morning)', null, 'Lab technician', 'Karimnagar', null) is not null);
+select t.ok('a too-short title is refused', t.fails($$select public.mx_post((public.mx_page('HJOBS')->>'id')::uuid, 'RN', null, null, null, null)$$));
+
+-- feed (visitors may read; no phones)
+select t.as_user(null);
+select t.ok('visitors see 2 open posts', t.rows($$select * from public.mx_posts_open((public.mx_page('HJOBS')->>'id')::uuid, null, null)$$) = 2);
+select t.ok('every word must match', t.rows($$select * from public.mx_posts_open((public.mx_page('HJOBS')->>'id')::uuid, 'night nurse', null)$$) = 1
+  and t.rows($$select * from public.mx_posts_open((public.mx_page('HJOBS')->>'id')::uuid, 'night lab', null)$$) = 0);
+select t.ok('filler words are ignored', t.rows($$select * from public.mx_posts_open((public.mx_page('HJOBS')->>'id')::uuid, 'nurse job kavali', null)$$) = 1);
+select t.ok('category filter works', t.rows($$select * from public.mx_posts_open((public.mx_page('HJOBS')->>'id')::uuid, null, 'Lab technician')$$) = 1);
+select t.ok('the feed has no phone column', not exists (select 1 from information_schema.routines r join information_schema.parameters p on p.specific_name = r.specific_name
+  where r.routine_name = 'mx_posts_open' and p.parameter_name = 'phone'));
+select t.ok('visitors cannot list workers', t.fails($$select * from public.mx_people((public.mx_page('HJOBS')->>'id')::uuid, null, null)$$));
+
+-- applying
+select t.as_user('00000000-0000-0000-0000-00000000ad03');
+select t.ok('an employer cannot apply', t.fails($$select public.mx_apply((select id from public.mx_posts_open((public.mx_page('HJOBS')->>'id')::uuid, 'nurse', null) limit 1), null)$$, 'not_member'));
+select t.ok('employer browses 2 workers, no phones', t.rows($$select * from public.mx_people((public.mx_page('HJOBS')->>'id')::uuid, null, null)$$) = 2);
+select t.as_user('00000000-0000-0000-0000-00000000ad06');
+select t.ok('a helper may list workers', t.rows($$select * from public.mx_people((public.mx_page('HJOBS')->>'id')::uuid, null, null)$$) = 2);
+-- (ad06 is a helper, so staff may list; check a true outsider below)
+select t.as_user('00000000-0000-0000-0000-00000000ad04');
+select t.ok('worker cannot list other workers', t.rows($$select * from public.mx_people((public.mx_page('HJOBS')->>'id')::uuid, null, null)$$) = 0);
+select public.mx_free_today((public.mx_page('HJOBS')->>'id')::uuid, true);
+select t.ok('worker marks free today', (public.mx_my((public.mx_page('HJOBS')->>'id')::uuid)->'me'->>'free_today')::boolean);
+select t.ok('worker applies to the nurse job', public.mx_apply((select id from public.mx_posts_open((public.mx_page('HJOBS')->>'id')::uuid, 'nurse', null) limit 1), 'Can join Monday') = 'applied');
+select public.mx_apply((select id from public.mx_posts_open((public.mx_page('HJOBS')->>'id')::uuid, 'nurse', null) limit 1), null);
+select t.ok('applying twice keeps one application', jsonb_array_length(public.mx_my((public.mx_page('HJOBS')->>'id')::uuid)->'applications') = 1);
+select t.ok('the feed shows I applied', (select applied from public.mx_posts_open((public.mx_page('HJOBS')->>'id')::uuid, 'nurse', null) limit 1) = 'applied');
+select t.ok('employer phone hidden before shortlist', (public.mx_my((public.mx_page('HJOBS')->>'id')::uuid)->'applications'->0->>'phone') is null);
+select t.ok('worker cannot see applicants', t.rows($$select * from public.mx_applicants((select id from public.mx_posts_open((public.mx_page('HJOBS')->>'id')::uuid, 'nurse', null) limit 1))$$) = 0);
+select t.ok('worker cannot shortlist themself', t.fails($$select public.mx_set_application((select (a->>'id')::uuid from jsonb_array_elements(public.mx_my((public.mx_page('HJOBS')->>'id')::uuid)->'applications') a limit 1), 'hired')$$, 'not_allowed'));
+
+-- employer reviews
+select t.as_user('00000000-0000-0000-0000-00000000ad03');
+select t.ok('employer sees 1 applicant with phone', (select phone from public.mx_applicants((select id from public.mx_posts_open((public.mx_page('HJOBS')->>'id')::uuid, 'nurse', null) limit 1))) = '9000000004');
+select t.ok('applicant shows free today', (select free_today from public.mx_applicants((select id from public.mx_posts_open((public.mx_page('HJOBS')->>'id')::uuid, 'nurse', null) limit 1))));
+select t.ok('my posts show applicant count', (public.mx_my((public.mx_page('HJOBS')->>'id')::uuid)->'posts'->1->>'applicants')::int = 1
+  or (public.mx_my((public.mx_page('HJOBS')->>'id')::uuid)->'posts'->0->>'applicants')::int = 1);
+select t.ok('employer cannot withdraw for the worker', t.fails($$select public.mx_set_application((select id from public.mx_applicants((select id from public.mx_posts_open((public.mx_page('HJOBS')->>'id')::uuid, 'nurse', null) limit 1))), 'withdrawn')$$, 'not_allowed'));
+select t.ok('employer shortlists', public.mx_set_application((select id from public.mx_applicants((select id from public.mx_posts_open((public.mx_page('HJOBS')->>'id')::uuid, 'nurse', null) limit 1))), 'shortlisted') = 'shortlisted');
+select t.as_user('00000000-0000-0000-0000-00000000ad04');
+select t.ok('worker now sees the employer phone', public.mx_my((public.mx_page('HJOBS')->>'id')::uuid)->'applications'->0->>'phone' = '9000000003');
+select t.ok('worker withdraws', public.mx_set_application((select (a->>'id')::uuid from jsonb_array_elements(public.mx_my((public.mx_page('HJOBS')->>'id')::uuid)->'applications') a limit 1), 'withdrawn') = 'withdrawn');
+select t.ok('withdrawn hides the phone again', public.mx_my((public.mx_page('HJOBS')->>'id')::uuid)->'applications'->0->>'phone' is null);
+select t.ok('worker can apply again after withdrawing', public.mx_apply((select id from public.mx_posts_open((public.mx_page('HJOBS')->>'id')::uuid, 'nurse', null) limit 1), null) = 'applied');
+select t.ok('the application is live again', public.mx_my((public.mx_page('HJOBS')->>'id')::uuid)->'applications'->0->>'status' = 'applied');
+
+-- fees: operator turns on a worker fee; unpaid worker cannot apply; operator marks paid
+select t.as_user('00000000-0000-0000-0000-00000000ad02');
+select public.mx_page_settings((public.mx_page('HJOBS')->>'id')::uuid, '{"fee_side": "b", "fee_note": "₹50 a month"}');
+select t.as_user('00000000-0000-0000-0000-00000000ad05');
+select t.ok('unpaid worker gets fee_due', t.fails($$select public.mx_apply((select id from public.mx_posts_open((public.mx_page('HJOBS')->>'id')::uuid, 'lab', null) limit 1), null)$$, 'fee_due'));
+select t.as_user('00000000-0000-0000-0000-00000000ad02');
+select public.mx_admin_member((m->>'id')::uuid, null, (now() + interval '30 days')::date)
+  from jsonb_array_elements(public.mx_admin((public.mx_page('HJOBS')->>'id')::uuid)->'members') m where m->>'name' = 'Ravi';
+select t.as_user('00000000-0000-0000-0000-00000000ad05');
+select t.ok('paid worker applies', public.mx_apply((select id from public.mx_posts_open((public.mx_page('HJOBS')->>'id')::uuid, 'lab', null) limit 1), null) = 'applied');
+
+-- closing and blocking
+select t.as_user('00000000-0000-0000-0000-00000000ad04');
+select t.ok('a worker cannot close the post', t.fails($$select public.mx_close_post((select id from public.mx_posts_open((public.mx_page('HJOBS')->>'id')::uuid, 'nurse', null) limit 1), false)$$, 'not_allowed'));
+select t.as_user('00000000-0000-0000-0000-00000000ad03');
+select public.mx_close_post((select id from public.mx_posts_open((public.mx_page('HJOBS')->>'id')::uuid, 'nurse', null) limit 1), false);
+select t.ok('a closed post leaves the feed', t.rows($$select * from public.mx_posts_open((public.mx_page('HJOBS')->>'id')::uuid, null, null)$$) = 1);
+reset role;
+select set_config('t.closed', (select id::text from public.mx_posts where status = 'closed' limit 1), false);
+select t.as_user('00000000-0000-0000-0000-00000000ad05');
+select t.ok('cannot apply to a closed post', t.fails($$select public.mx_apply(current_setting('t.closed')::uuid, null)$$, 'post_closed'));
+select t.as_user('00000000-0000-0000-0000-00000000ad02');
+select public.mx_admin_member((m->>'id')::uuid, 'blocked', null)
+  from jsonb_array_elements(public.mx_admin((public.mx_page('HJOBS')->>'id')::uuid)->'members') m where m->>'name' = 'Sri Clinic';
+select t.ok('blocking an employer closes their posts', t.rows($$select * from public.mx_posts_open((public.mx_page('HJOBS')->>'id')::uuid, null, null)$$) = 0);
+select t.as_user('00000000-0000-0000-0000-00000000ad03');
+select t.ok('a blocked member cannot rejoin', t.fails($$select public.mx_join('HJOBS', 'a', 'Sri Clinic 2', null, null, null, '9000000003')$$, 'blocked'));
+select t.ok('a blocked member cannot reopen a post', t.fails($$select public.mx_post((public.mx_page('HJOBS')->>'id')::uuid, 'Another nurse job', null, null, null, null)$$, 'waiting_approval'));
+
+-- a true outsider
+reset role;
+insert into auth.users(id, email) values ('00000000-0000-0000-0000-00000000ad07', 'x@test.local') on conflict do nothing;
+select t.as_user('00000000-0000-0000-0000-00000000ad07');
+select t.ok('outsider cannot list workers', t.rows($$select * from public.mx_people((public.mx_page('HJOBS')->>'id')::uuid, null, null)$$) = 0);
+select t.ok('outsider has no pages', t.rows($$select * from public.mx_my_pages()$$) = 0);
+select t.ok('outsider my() is empty', public.mx_my((public.mx_page('HJOBS')->>'id')::uuid)->'me' = 'null'::jsonb or public.mx_my((public.mx_page('HJOBS')->>'id')::uuid)->'me' is null);
+select t.ok('outsider cannot set fee', t.fails($$select public.mx_page_settings((public.mx_page('HJOBS')->>'id')::uuid, '{"fee_side": null}')$$, 'not_allowed'));
+
+-- the operator page switch-off
+select t.as_user('00000000-0000-0000-0000-00000000ad02');
+select public.mx_page_settings((public.mx_page('HJOBS')->>'id')::uuid, '{"active": false}');
+select t.as_user(null);
+select t.ok('a switched-off page disappears for visitors', public.mx_page('HJOBS') is null);
+reset role;
+
+reset role;
+
+$rxf_dry_54$;
+  -- ===== tests 99zl_match_resume.sql =====
+  EXECUTE $rxf_dry_55$
+reset role;
+select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
+-- Match resume, firm card, codes, files (20261127120000_match_resume). Synthetic people only.
+-- ae01 owner, ae02 employer (side a), ae03 candidate (side b), ae04 other employer (not member), ae05 outsider.
+reset role;
+insert into auth.users(id, email) values
+  ('00000000-0000-0000-0000-00000000ae01', 'o@t.local'), ('00000000-0000-0000-0000-00000000ae02', 'e@t.local'),
+  ('00000000-0000-0000-0000-00000000ae03', 'c@t.local'), ('00000000-0000-0000-0000-00000000ae04', 'x@t.local'),
+  ('00000000-0000-0000-0000-00000000ae05', 'y@t.local') on conflict do nothing;
+insert into public.platform_owners(user_id) values ('00000000-0000-0000-0000-00000000ae01') on conflict do nothing;
+select t.as_user('00000000-0000-0000-0000-00000000ae01');
+select public.mx_create_page('RSJOBS', 'Resume jobs', 'jobs', 'Hospitals', 'Staff', array['Pharmacist'], 'Karimnagar');
+select public.mx_page_settings((public.mx_page('RSJOBS')->>'id')::uuid, '{"approve_a": false}');
+select t.ok('switches start on (show everything)', (public.mx_page('RSJOBS')->>'show_phone')::boolean and (public.mx_page('RSJOBS')->>'show_cert')::boolean);
+
+select t.as_user('00000000-0000-0000-0000-00000000ae02');
+select public.mx_join('RSJOBS', 'a', 'City Hospital', 'Multi-speciality, 50 beds', 'Hospital', 'Karimnagar', '9000000002');
+select public.mx_post((public.mx_page('RSJOBS')->>'id')::uuid, 'Pharmacist day shift', null, 'Pharmacist', 'Karimnagar', '₹18000 a month');
+select t.as_user('00000000-0000-0000-0000-00000000ae03');
+select public.mx_join('RSJOBS', 'b', 'Lakshmi', 'B.Pharm', 'Pharmacist', 'Karimnagar', '9000000003');
+select t.ok('a member gets a code like RSJ-1234', (public.mx_my((public.mx_page('RSJOBS')->>'id')::uuid)->'me'->>'code') ~ '^RSJ-[0-9]{4}$');
+select set_config('t.page', public.mx_page('RSJOBS')->>'id', false);
+select set_config('t.me', public.mx_my((public.mx_page('RSJOBS')->>'id')::uuid)->'me'->>'id', false);
+select public.mx_update_card(current_setting('t.page')::uuid, jsonb_build_object(
+  'words', 'I love hospital work', 'experience', '3 years retail pharmacy', 'qualification', 'B.Pharm', 'languages', 'Telugu, English',
+  'photo_path', current_setting('t.page') || '/' || current_setting('t.me') || '/photo.jpg',
+  'cert_path', current_setting('t.page') || '/' || current_setting('t.me') || '/cert.pdf'));
+select t.ok('card extras saved', public.mx_my(current_setting('t.page')::uuid)->'me'->>'experience' = '3 years retail pharmacy');
+select t.ok('a path outside my folder is refused', t.fails($$select public.mx_update_card(current_setting('t.page')::uuid, jsonb_build_object('photo_path', current_setting('t.page') || '/someone/photo.jpg'))$$, 'bad_path'));
+select t.ok('too long words are refused', t.fails($$select public.mx_update_card(current_setting('t.page')::uuid, jsonb_build_object('words', repeat('x', 1001)))$$));
+-- files
+select t.ok('candidate may upload into own folder', public.mx_file_ok(current_setting('t.page') || '/' || current_setting('t.me') || '/photo.jpg', true));
+select public.mx_apply((select id from public.mx_posts_open(current_setting('t.page')::uuid, 'pharmacist', null) limit 1), 'Can join now');
+
+select t.as_user('00000000-0000-0000-0000-00000000ae02');
+select t.ok('employer sees code, photo, words, certificate and phone (switches on)',
+  (select code ~ '^RSJ-' and photo_path is not null and words is not null and cert_path is not null and phone = '9000000003'
+   from public.mx_applicants((select id from public.mx_posts_open(current_setting('t.page')::uuid, null, null) limit 1))));
+select t.ok('employer may read the candidate photo', public.mx_file_ok(current_setting('t.page') || '/' || current_setting('t.me') || '/photo.jpg', false));
+select t.ok('employer may not write into the candidate folder', not public.mx_file_ok(current_setting('t.page') || '/' || current_setting('t.me') || '/x.jpg', true));
+select t.ok('people list shows photo and code, no phone column', (select count(*) from public.mx_people(current_setting('t.page')::uuid, 'RSJ', null)) = 1
+  and not exists (select 1 from information_schema.parameters p join information_schema.routines r on r.specific_name = p.specific_name where r.routine_name = 'mx_people' and p.parameter_name in ('phone', 'cert_path')));
+
+-- switches off: phone after the candidate shares, certificate after shortlist
+select t.as_user('00000000-0000-0000-0000-00000000ae01');
+select public.mx_page_settings(current_setting('t.page')::uuid, '{"show_phone": false, "show_cert": false}');
+select t.as_user('00000000-0000-0000-0000-00000000ae02');
+select t.ok('with switches off the phone and certificate are hidden',
+  (select phone is null and cert_path is null and photo_path is not null from public.mx_applicants((select id from public.mx_posts_open(current_setting('t.page')::uuid, null, null) limit 1))));
+select public.mx_set_application((select id from public.mx_applicants((select id from public.mx_posts_open(current_setting('t.page')::uuid, null, null) limit 1))), 'shortlisted');
+select t.ok('after shortlist the certificate shows, phone still hidden',
+  (select phone is null and cert_path is not null from public.mx_applicants((select id from public.mx_posts_open(current_setting('t.page')::uuid, null, null) limit 1))));
+select t.ok('the employer cannot share the candidate phone', t.fails($$select public.mx_share_phone((select id from public.mx_applicants((select id from public.mx_posts_open(current_setting('t.page')::uuid, null, null) limit 1))), true)$$, 'not_allowed'));
+select t.as_user('00000000-0000-0000-0000-00000000ae03');
+select t.ok('candidate sees the employer firm card and phone once shortlisted',
+  public.mx_my(current_setting('t.page')::uuid)->'applications'->0->>'by_about' = 'Multi-speciality, 50 beds'
+  and public.mx_my(current_setting('t.page')::uuid)->'applications'->0->>'phone' = '9000000002');
+select public.mx_share_phone((public.mx_my(current_setting('t.page')::uuid)->'applications'->0->>'id')::uuid, true);
+select t.as_user('00000000-0000-0000-0000-00000000ae02');
+select t.ok('after the candidate shares, the employer sees the phone',
+  (select phone from public.mx_applicants((select id from public.mx_posts_open(current_setting('t.page')::uuid, null, null) limit 1))) = '9000000003');
+
+-- outsiders
+select t.as_user('00000000-0000-0000-0000-00000000ae05');
+select t.ok('an outsider may not read candidate files', not public.mx_file_ok(current_setting('t.page') || '/' || current_setting('t.me') || '/photo.jpg', false));
+select t.ok('an outsider has no card to update', t.fails($$select public.mx_update_card(current_setting('t.page')::uuid, '{"words":"hi"}')$$, 'not_member'));
+select t.as_user(null);
+select t.ok('visitors cannot call the file check', t.fails($$select public.mx_file_ok('a/b/c', false)$$));
+select t.ok('visitors cannot list applicants', t.fails($$select * from public.mx_applicants(gen_random_uuid())$$));
+reset role;
+select t.ok('mx-files bucket is private', (select not public from storage.buckets where id = 'mx-files'));
+
+reset role;
+
+$rxf_dry_55$;
+  -- ===== tests 99zm_match_bot_vault.sql =====
+  EXECUTE $rxf_dry_56$
+reset role;
+select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
+-- Jobs pages through the bot + Vault handoff (20261127150000_match_bot_vault). Synthetic people only.
+reset role;
+grant usage on schema t to service_role;
+grant execute on all functions in schema t to service_role;
+insert into auth.users(id, email) values ('00000000-0000-0000-0000-00000000af01', 'o@t.local'), ('00000000-0000-0000-0000-00000000af02', 'c@t.local'),
+  ('00000000-0000-0000-0000-00000000af03', 'n@t.local') on conflict do nothing;
+insert into public.platform_owners(user_id) values ('00000000-0000-0000-0000-00000000af01') on conflict do nothing;
+select t.ok('JOBS and VAULT are bot words', public.bs_reserved_word('jobs') and public.bs_reserved_word('VAULT') and public.bs_reserved_word('TEST'));
+select t.as_user('00000000-0000-0000-0000-00000000af01');
+select t.ok('a page cannot be called JOBS', t.fails($$select public.mx_create_page('JOBS', 'Jobs', 'jobs', '', '', '{}', null)$$, 'word_taken'));
+select public.mx_create_page('BVJOBS', 'Bot jobs', 'jobs', '', '', '{}', 'Karimnagar');
+select public.mx_page_settings((public.mx_page('BVJOBS')->>'id')::uuid, '{"approve_a": false}');
+reset role;
+select t.ok('a shop cannot take a page word', t.fails($$insert into public.bs_shops(word, name, kind) values ('BVJOBS', 'Copy', 'other')$$, 'word_taken'));
+set role service_role;
+select t.ok('the bot lists active pages', (select count(*) from public.mx_wa_pages() where word = 'BVJOBS') = 1);
+select t.ok('the bot reads the page card', public.mx_page('BVJOBS')->>'name' = 'Bot jobs');
+reset role;
+select t.as_user(null);
+select t.ok('visitors cannot list pages through the bot function', t.fails($$select * from public.mx_wa_pages()$$));
+select t.as_user('00000000-0000-0000-0000-00000000af02');
+select t.ok('signed-in users cannot either', t.fails($$select * from public.mx_wa_pages()$$));
+select public.mx_join('BVJOBS', 'b', 'Lakshmi', null, 'Nurse', 'Karimnagar', '9000000012');
+select t.ok('my cards lists the page I joined with my code', (select count(*) from public.mx_my_cards() where word = 'BVJOBS' and code ~ '^BVJ-[0-9]{4}$') = 1);
+select t.ok('a non-owner cannot see owner stats', t.fails($$select public.mx_owner_stats()$$, 'not_allowed'));
+select t.as_user('00000000-0000-0000-0000-00000000af03');
+select t.ok('someone else sees no cards', (select count(*) from public.mx_my_cards()) = 0);
+select t.as_user('00000000-0000-0000-0000-00000000af01');
+select t.ok('owner stats count people', (public.mx_owner_stats()->>'people')::int >= 1 and (public.mx_owner_stats()->>'candidates')::int >= 1);
+reset role;
+
+reset role;
+
+$rxf_dry_56$;
+  -- ===== tests 99zn_wa_vault_files.sql =====
+  EXECUTE $rxf_dry_57$
+reset role;
+select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
+-- WhatsApp-only Vault part 1 (20261127163701_wa_vault_files). Synthetic data only.
+-- W = WhatsApp-made account (phone 919000007001, source whatsapp); A = app account with the same phone digits but
+-- no whatsapp source (must never be joined); L = app account linked by code to 919000007003.
+reset role;
+insert into auth.users(id, email, phone, raw_user_meta_data) values
+  ('00000000-0000-0000-0000-0000000f7001', null, '919000007001', '{"source":"whatsapp","full_name":"Ravi"}'),
+  ('00000000-0000-0000-0000-0000000f7002', 'app@example.test', '919000007002', '{}'),
+  ('00000000-0000-0000-0000-0000000f7003', 'linked@example.test', null, '{}');
+insert into public.wa_links(user_id, wa_number) values ('00000000-0000-0000-0000-0000000f7003', '919000007003');
+create temp table wv(k text primary key, val text);
+grant all on wv to anon, authenticated, service_role;
+grant usage on schema t to service_role;
+grant execute on all functions in schema t to service_role;
+
+-- Only the bot (service role) can call these.
+select t.as_user(null);
+select t.ok('wv: visitors cannot make WhatsApp accounts', t.fails($$select public.wa_auto_link('919000007001', '00000000-0000-0000-0000-0000000f7001')$$));
+select t.ok('wv: visitors cannot hold files', t.fails($$select public.wa_vault_hold('919000007001', '{"id":"m1","mime":"image/jpeg"}')$$));
+select t.as_user('00000000-0000-0000-0000-0000000f7003');
+select t.ok('wv: a signed-in person cannot read another number''s papers', t.fails($$select * from public.wa_my_documents('919000007001')$$));
+select t.ok('wv: a signed-in person cannot add papers', t.fails($$select public.wa_add_document('919000007003', 'x', 'image/jpeg', 1, 't')$$));
+
+reset role;
+set role service_role;
+select t.ok('wv: the WhatsApp account is found by its number', public.wa_auto_account_user('919000007001') = '00000000-0000-0000-0000-0000000f7001');
+select t.ok('wv: an app account with the same phone is never used', public.wa_auto_account_user('919000007002') is null);
+select t.ok('wv: an app account cannot be auto-linked', t.fails($$select public.wa_auto_link('919000007002', '00000000-0000-0000-0000-0000000f7002')$$));
+select t.ok('wv: a WhatsApp account cannot take another number', t.fails($$select public.wa_auto_link('919000007009', '00000000-0000-0000-0000-0000000f7001')$$));
+select t.ok('wv: auto link works once', public.wa_auto_link('919000007001', '00000000-0000-0000-0000-0000000f7001') = 'linked');
+select t.ok('wv: second time says already', public.wa_auto_link('919000007001', '00000000-0000-0000-0000-0000000f7001') = 'already');
+select t.ok('wv: a code-linked number keeps its app account', public.wa_auto_link('919000007003', '00000000-0000-0000-0000-0000000f7001') = 'already');
+
+-- Holding files for the "Save?" question.
+select t.ok('wv: bad media id refused', t.fails($$select public.wa_vault_hold('919000007001', '{"id":"bad id!","mime":"image/jpeg"}')$$));
+select t.ok('wv: other file types refused', t.fails($$select public.wa_vault_hold('919000007001', '{"id":"m0","mime":"video/mp4"}')$$));
+select t.ok('wv: first file waits', public.wa_vault_hold('919000007001', '{"id":"m1","mime":"image/jpeg","caption":"Gas bill"}') = 1);
+select t.ok('wv: same file twice counts once', public.wa_vault_hold('919000007001', '{"id":"m1","mime":"image/jpeg"}') = 1);
+select t.ok('wv: second file joins', public.wa_vault_hold('919000007001', '{"id":"m2","mime":"application/pdf","name":"warranty.pdf"}') = 2);
+select public.wa_vault_hold('919000007001', format('{"id":"n%s","mime":"image/png"}', g)::jsonb) from generate_series(3, 10) g;
+select t.ok('wv: an 11th file is not held', public.wa_vault_hold('919000007001', '{"id":"m11","mime":"image/png"}') = 0);
+select t.ok('wv: held files are in wa_pending', (select jsonb_array_length(payload->'files') = 10 and action = 'vault_hold' from public.wa_pending where wa_number = '919000007001'));
+insert into public.wa_pending(wa_number, action, payload, expires_at) values ('919000007003', 'seva', '{"step":"home"}', now() + interval '10 minutes');
+select t.ok('wv: another waiting step is not replaced', t.fails($$select public.wa_vault_hold('919000007003', '{"id":"m1","mime":"image/jpeg"}')$$));
+
+-- Recording stored files.
+insert into storage.objects(bucket_id, name) values
+  ('customer-vault', '00000000-0000-0000-0000-0000000f7001/wa-11111111-1111-1111-1111-111111111111.jpg'),
+  ('customer-vault', '00000000-0000-0000-0000-0000000f7003/wa-22222222-2222-2222-2222-222222222222.pdf');
+select t.ok('wv: an unlinked number cannot add', t.fails($$select public.wa_add_document('919000009999', '00000000-0000-0000-0000-0000000f7001/wa-11111111-1111-1111-1111-111111111111.jpg', 'image/jpeg', 100, 't')$$));
+select t.ok('wv: a file in someone else''s folder is refused', t.fails($$select public.wa_add_document('919000007001', '00000000-0000-0000-0000-0000000f7003/wa-22222222-2222-2222-2222-222222222222.pdf', 'application/pdf', 100, 't')$$));
+select t.ok('wv: a file that was not stored is refused', t.fails($$select public.wa_add_document('919000007001', '00000000-0000-0000-0000-0000000f7001/wa-33333333-3333-3333-3333-333333333333.jpg', 'image/jpeg', 100, 't')$$));
+insert into wv values ('d1', public.wa_add_document('919000007001', '00000000-0000-0000-0000-0000000f7001/wa-11111111-1111-1111-1111-111111111111.jpg', 'image/jpeg', 2048, 'Gas bill')::text);
+reset role;
+select t.ok('wv: the paper is in the Vault as personal / other', (select domain = 'personal' and kind = 'other' and owner_id = '00000000-0000-0000-0000-0000000f7001' and title = 'Gas bill'
+  from customer_vault.vault_documents where id = (select val::uuid from wv where k = 'd1')));
+set role service_role;
+select t.ok('wv: MY PAPERS lists own papers', (select count(*) = 1 from public.wa_my_documents('919000007001')));
+select t.ok('wv: another number sees none of them', (select count(*) = 0 from public.wa_my_documents('919000007003')));
+select t.ok('wv: own paper gives its file', public.wa_document_path('919000007001', (select val::uuid from wv where k = 'd1')) like '00000000-0000-0000-0000-0000000f7001/wa-%');
+select t.ok('wv: someone else''s paper gives nothing', public.wa_document_path('919000007003', (select val::uuid from wv where k = 'd1')) is null);
+
+-- The owner can open it in the app later through the existing rules (document row + cv_read).
+reset role;
+select t.as_user('00000000-0000-0000-0000-0000000f7001');
+select t.ok('wv: the owner reads the paper row', (select count(*) = 1 from customer_vault.vault_documents));
+select t.as_user('00000000-0000-0000-0000-0000000f7003');
+select t.ok('wv: others do not', (select count(*) = 0 from customer_vault.vault_documents where owner_id = '00000000-0000-0000-0000-0000000f7001'));
+reset role;
+
+reset role;
+
+$rxf_dry_57$;
+  -- ===== tests 99zo_wa_vault_quick.sql =====
+  EXECUTE $rxf_dry_58$
+reset role;
+select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
+-- WhatsApp Vault v23 helpers (20261128000000_wa_vault_quick). Synthetic data only; runs after 99zn (same users).
+-- 919000007001 = WhatsApp account f7001 (auto-linked in 99zn, owns 'Gas bill'); 919000007003 = app account f7003.
+reset role;
+insert into storage.objects(bucket_id, name) values
+  ('customer-vault', '00000000-0000-0000-0000-0000000f7001/wa-44444444-4444-4444-4444-444444444444.jpg'),
+  ('customer-vault', '00000000-0000-0000-0000-0000000f7001/wa-55555555-5555-5555-5555-555555555555.pdf');
+create temp table wq(k text primary key, val text);
+grant all on wq to anon, authenticated, service_role;
+
+-- Only the bot (service role) can call them.
+select t.as_user(null);
+select t.ok('wq: visitors cannot delete papers', t.fails($$select public.wa_delete_document('919000007001', gen_random_uuid())$$));
+select t.as_user('00000000-0000-0000-0000-0000000f7003');
+select t.ok('wq: a signed-in person cannot search another number', t.fails($$select * from public.wa_find_documents('919000007001', '{pan}')$$));
+
+reset role;
+set role service_role;
+insert into wq values ('pan', public.wa_add_document('919000007001', '00000000-0000-0000-0000-0000000f7001/wa-44444444-4444-4444-4444-444444444444.jpg', 'image/jpeg', 900, 'PAN card Preetham')::text);
+insert into wq values ('gst', public.wa_add_document('919000007001', '00000000-0000-0000-0000-0000000f7001/wa-55555555-5555-5555-5555-555555555555.pdf', 'application/pdf', 900, 'GST certificate')::text);
+
+-- Search by words.
+select t.ok('wq: one word finds its paper', (select count(*) = 1 and min(title) = 'PAN card Preetham' from public.wa_find_documents('919000007001', '{pan}')));
+select t.ok('wq: case does not matter', (select count(*) = 1 from public.wa_find_documents('919000007001', '{GST}')));
+select t.ok('wq: every word must match', (select count(*) = 0 from public.wa_find_documents('919000007001', '{pan,gst}')));
+select t.ok('wq: one-letter words are ignored', (select count(*) = 0 from public.wa_find_documents('919000007001', '{a}')));
+select t.ok('wq: another number finds none of them', (select count(*) = 0 from public.wa_find_documents('919000007003', '{pan}')));
+select t.ok('wq: an unlinked number finds nothing', (select count(*) = 0 from public.wa_find_documents('919000009999', '{pan}')));
+select t.ok('wq: % is a plain letter, not a wildcard', (select count(*) = 0 from public.wa_find_documents('919000007001', '{%%}')));
+
+-- UNDO.
+select t.ok('wq: another number cannot delete it', public.wa_delete_document('919000007003', (select val::uuid from wq where k = 'pan')) is null);
+select t.ok('wq: own fresh paper is deleted and its file returned', public.wa_delete_document('919000007001', (select val::uuid from wq where k = 'pan')) like '00000000-0000-0000-0000-0000000f7001/wa-44444444-%');
+select t.ok('wq: deleting twice gives nothing', public.wa_delete_document('919000007001', (select val::uuid from wq where k = 'pan')) is null);
+reset role;
+select t.ok('wq: the row is gone', not exists (select 1 from customer_vault.vault_documents where id = (select val::uuid from wq where k = 'pan')));
+update customer_vault.vault_documents set created_at = now() - interval '2 hours' where id = (select val::uuid from wq where k = 'gst');
+set role service_role;
+select t.ok('wq: a paper older than an hour is not deleted', public.wa_delete_document('919000007001', (select val::uuid from wq where k = 'gst')) is null);
+reset role;
+select t.ok('wq: the older paper is still there', exists (select 1 from customer_vault.vault_documents where id = (select val::uuid from wq where k = 'gst')));
+reset role;
+
+reset role;
+
+$rxf_dry_58$;
+  -- ===== tests 99zp_wa_go_links.sql =====
+  EXECUTE $rxf_dry_59$
+reset role;
+select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
+-- Signed-in hand-off links (20261129130634_wa_go_links). Synthetic data only; runs after 99zn/99zo (same users).
+-- 919000007001 = WhatsApp account f7001 (auto-linked in 99zn); 919000009999 = a number with no account.
+reset role;
+create temp table wg(k text primary key, val text);
+grant all on wg to anon, authenticated, service_role;
+
+-- Only the bot / app server (service role) can make or use links.
+select t.as_user(null);
+select t.ok('wg: visitors cannot make links', t.fails($$select public.wa_go_create('919000007001', '/vault')$$));
+select t.ok('wg: visitors cannot use links', t.fails($$select * from public.wa_go_claim('abcdefghijklmnopqrstuvwx')$$));
+select t.ok('wg: visitors cannot read the table', t.fails($$select * from public.wa_go_links$$));
+select t.as_user('00000000-0000-0000-0000-0000000f7003');
+select t.ok('wg: a signed-in person cannot make a link for another number', t.fails($$select public.wa_go_create('919000007001', '/vault')$$));
+select t.ok('wg: a signed-in person cannot use links', t.fails($$select * from public.wa_go_claim('abcdefghijklmnopqrstuvwx')$$));
+
+reset role;
+set role service_role;
+insert into wg values ('a', public.wa_go_create('919000007001', '/purchase-invoice'));
+select t.ok('wg: a linked number gets a 24-letter code', (select val ~ '^[A-Za-z0-9_-]{24}$' from wg where k = 'a'));
+select t.ok('wg: a number with no account gets nothing', public.wa_go_create('919000009999', '/vault') is null);
+select t.ok('wg: a screen not on the list gets nothing', public.wa_go_create('919000007001', '/push-setup') is null);
+select t.ok('wg: an outside address gets nothing', public.wa_go_create('919000007001', 'https://evil.example') is null);
+select t.ok('wg: a bad number gets nothing', public.wa_go_create('91-abc', '/vault') is null);
+reset role;
+select t.ok('wg: only the hash is kept', not exists (select 1 from public.wa_go_links g join wg on wg.k = 'a' where g.code_hash = wg.val));
+set role service_role;
+
+select t.ok('wg: the link opens the right person and screen',
+  (select count(*) = 1 and min(user_id::text) = '00000000-0000-0000-0000-0000000f7001' and min(path) = '/purchase-invoice'
+     from public.wa_go_claim((select val from wg where k = 'a'))));
+select t.ok('wg: the same link works only once', (select count(*) = 0 from public.wa_go_claim((select val from wg where k = 'a'))));
+select t.ok('wg: a made-up code opens nothing', (select count(*) = 0 from public.wa_go_claim('abcdefghijklmnopqrstuvwx')));
+select t.ok('wg: a wrong-shaped code opens nothing', (select count(*) = 0 from public.wa_go_claim('short')));
+
+insert into wg values ('b', public.wa_go_create('919000007001', '/vault'));
+reset role;
+update public.wa_go_links set expires_at = now() - interval '1 second' where used_at is null;
+set role service_role;
+select t.ok('wg: an expired link opens nothing', (select count(*) = 0 from public.wa_go_claim((select val from wg where k = 'b'))));
+
+-- At most 5 open links: the 6th closes the older ones.
+insert into wg select 'c' || i, public.wa_go_create('919000007001', '/vault') from generate_series(1, 6) i;
+select t.ok('wg: the newest link still works', (select count(*) = 1 from public.wa_go_claim((select val from wg where k = 'c6'))));
+select t.ok('wg: older links were closed', (select count(*) = 0 from public.wa_go_claim((select val from wg where k = 'c1'))));
+reset role;
+
+reset role;
+
+$rxf_dry_59$;
+  -- ===== tests 99zq_wa_go_vault_paths.sql =====
+  EXECUTE $rxf_dry_60$
+reset role;
+select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
+-- Hand-off links to the Vault role pages (20261129155149_wa_go_vault_paths). Runs after 99zp (same users).
+reset role;
+set role service_role;
+select t.ok('wgv: a role Vault page is allowed', public.wa_go_path_ok('/vault/r/chemist'));
+select t.ok('wgv: every role Vault page is allowed', (select bool_and(public.wa_go_path_ok('/vault/r/' || r))
+  from unnest(array['chemist','hospital','doctor','patient','driver','passenger','owner','customer']) r));
+select t.ok('wgv: patient ordering page is allowed', public.wa_go_path_ok('/my-shops'));
+select t.ok('wgv: an unknown role is refused', not public.wa_go_path_ok('/vault/r/admin'));
+select t.ok('wgv: anything after the role is refused', not public.wa_go_path_ok('/vault/r/chemist/x'));
+select t.ok('wgv: a role page on another site is refused', not public.wa_go_path_ok('https://evil.example/vault/r/chemist'));
+select t.ok('wgv: the old list still works', public.wa_go_path_ok('/purchase-invoice') and not public.wa_go_path_ok('/push-setup'));
+select t.ok('wgv: a linked number gets a link to its Vault page', public.wa_go_create('919000007001', '/vault/r/patient') ~ '^[A-Za-z0-9_-]{24}$');
+reset role;
+select t.as_user(null);
+select t.ok('wgv: visitors still cannot check paths', t.fails($$select public.wa_go_path_ok('/vault')$$));
+reset role;
+
+reset role;
+
+$rxf_dry_60$;
   -- ===== summary =====
-  EXECUTE $rxf_dry_52$
+  EXECUTE $rxf_dry_61$
 
 reset role;
 do $s$
@@ -3421,6 +4040,6 @@ begin
   raise exception 'DRY RUN FINISHED (all changes rolled back): % passed, % failed. Failures: %', p, f, fails;
 end $s$;
 
-$rxf_dry_52$;
+$rxf_dry_61$;
 END
 $rxf_dry$;
