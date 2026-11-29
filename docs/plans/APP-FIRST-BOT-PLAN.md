@@ -33,3 +33,10 @@ The app does the work. WhatsApp reaches people, takes short commands, and sends 
 4. Connect the bot's replies to the same app pages, with a test copy and no live sending (me, with your OK).
 5. Test with three people: one who uses WhatsApp, one who doesn't, and one elderly user, watching where they stop (you and a helper).
 6. Only then: deploy and publish, each with a separate written OK (you).
+
+## Login (updated 29 Nov 2026)
+- Inside the bot: identified by the WhatsApp number he writes from. No extra login.
+- Bot to app: a one-time link token, expires in a few minutes, tied to his number and shop. The database rules still apply.
+- Direct app login: the existing email one-time code. No phone-number OTP for now.
+- Phone-number OTP (SMS or WhatsApp codes) is HELD: it needs a paid provider and Meta-approved templates, and the cost is part of the held review.
+- First sign-in and PIN: held until the login design is approved.
