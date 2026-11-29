@@ -1,4 +1,4 @@
-// Generic Bharose Store home (assignment 13 Nov 2026): one login, two modes — My Personal Vault and
+// Generic Bharose AI Store home (assignment 13 Nov 2026): one login, two modes — My Personal Vault and
 // My Business Vault — and twelve benefit buttons. A button either opens a screen that already works
 // (to) or is marked "coming soon" (no to), so the home never claims a feature that is not there.
 // Nothing new is stored by this file; it only names the existing screens.

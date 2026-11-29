@@ -68,8 +68,8 @@ export const waLinkUi = {
     "ఫోటో లేదా PDF — ప్రిస్క్రిప్షన్, రిపోర్ట్ లేదా ఇతరం ఎంచుకున్న తర్వాత మీ ప్రైవేట్ స్టోర్‌లో సేవ్",
   ),
   whatForward: p(
-    "Forward any link or message (YouTube, Instagram, Maps, a note…) — saved to Bharose Store → Customer vault; reply a number to choose its category",
-    "ఏ లింక్ లేదా సందేశాన్నైనా ఫార్వర్డ్ చేయండి (YouTube, Instagram, Maps, నోట్…) — Bharose Store → Saved లో సేవ్; విభాగం కోసం సంఖ్య పంపండి",
+    "Forward any link or message (YouTube, Instagram, Maps, a note…) — saved to Bharose AI Store → Customer vault; reply a number to choose its category",
+    "ఏ లింక్ లేదా సందేశాన్నైనా ఫార్వర్డ్ చేయండి (YouTube, Instagram, Maps, నోట్…) — Bharose AI Store → Saved లో సేవ్; విభాగం కోసం సంఖ్య పంపండి",
   ),
   whatShop: p("SHOP — your chemist shop's WhatsApp", "SHOP — మీ మెడికల్ షాప్ వాట్సాప్"),
   whatUnlink: p(

@@ -5,7 +5,7 @@
 // v34 = v33 + role menus (rolemenu.ts): front-desk roles 1–6 open a WhatsApp list of that role's Fingertip Vault screens;
 //        each row sends a one-time signed-in /go link (wa_go_create). Patients get the WhatsApp account on the tap;
 //        business roles are offered LINK or "New account" (never made silently). The bot greets as "Bharose" and
-//        the Vault is called "Bharose Store" (owner, 29 Nov 2026).
+//        the Vault is called "Bharose AI Store" (owner, 29 Nov 2026).
 // v33 = v32 + shop menu items 3–6 with the shop's REAL figures and worker login codes (ADD / REMOVE n) in item 5 (real.ts);
 //        real data needs the owner code AND a linked owner/admin account; item 3 keeps the marked sample until GST bills are posted.
 // v32 = v31 + shop menu items 3–6 answer with clearly marked SAMPLE figures; 7 = real GST due dates (sample.ts).
@@ -27,7 +27,7 @@
 // Rollback to v28: CODE_ID "v28_b64", CODE_SHA256 "29be6d14e645754a18248bd30b67f2d83471664e5b4a87d1d02a5de45c07c9ee", CLIENT_NAME "Xr".
 import { createClient } from "npm:@supabase/supabase-js@2";
 const CODE_ID = "v34_b64";
-const CODE_SHA256 = "c89369016bf9d372b156ff954e35cadfba48d83e135b015cb1cee30adf695ba5";
+const CODE_SHA256 = "87e1e8e21fbeb3c12d08e161cdd94c1a7b3eb582533ee30db5a5ee46c6456ade";
 const CLIENT_NAME = "es"; // the bundle's local name for createClient (v29e: eo, v30: uo, v31: co, v32: Oo, v33: Wo, v34: es)
 function fail(msg) {
   console.error("boot_failed", msg);

@@ -14,7 +14,7 @@ import { postGemma } from "@/lib/gemma-content";
 import { askUi as u, pickContext, ASK_MAX_QUESTION, type AskItem } from "@/lib/vault/ask";
 
 export const Route = createFileRoute("/_authenticated/vault_/ask")({
-  head: () => ({ meta: [{ title: "Ask my Store — Bharose Store" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "Ask my Store — Bharose AI Store" }, { name: "robots", content: "noindex" }] }),
   component: AskPage,
 });
 

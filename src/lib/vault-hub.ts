@@ -1,5 +1,5 @@
-// Bharose Store (owner, 9 Nov 2026: "a vault for the general public, informal business" — roadside vendors, kirana,
-// households up to large businesses; "name it Bharose Store"). One page, /vault, with three doors on the same
+// Bharose AI Store (owner, 9 Nov 2026: "a vault for the general public, informal business" — roadside vendors, kirana,
+// households up to large businesses; "name it Bharose AI Store"). One page, /vault, with three doors on the same
 // sign-in and data as before: Customer vault (things I save, shops I joined, my orders), Business vault (my shop:
 // QR, customers, orders, papers) and Patient vault (prescriptions and reports). GST bills and books stay available,
 // but only as an optional fold for businesses that have GST. Nothing new is stored by this page.
@@ -59,8 +59,8 @@ export const showGst = (app: string | null | undefined) => app !== "patient";
 export function vaultForwardText(lang: "en" | "te", origin = "https://rx-fingertip.lovable.app"): string {
   const url = `${origin}/vault`;
   return lang === "te"
-    ? `భరోసే స్టోర్ — అందరికీ ఉచితమైన భద్రమైన చోటు: మీ లింకులు, ఫోటోలు, వీడియోలు, బిల్లులు; మీ వ్యాపారం; మీ ఆరోగ్య పత్రాలు.\nతెరిచి లాగిన్ అవ్వండి:\n${url}`
-    : `Bharose Store — a free, safe place for everyone: your links, photos, videos and bills; your business; your health papers.\nOpen and sign in:\n${url}`;
+    ? `భరోసే AI స్టోర్ — అందరికీ ఉచితమైన భద్రమైన చోటు: మీ లింకులు, ఫోటోలు, వీడియోలు, బిల్లులు; మీ వ్యాపారం; మీ ఆరోగ్య పత్రాలు.\nతెరిచి లాగిన్ అవ్వండి:\n${url}`
+    : `Bharose AI Store — a free, safe place for everyone: your links, photos, videos and bills; your business; your health papers.\nOpen and sign in:\n${url}`;
 }
 
 export const POCKETKEEPER_URL = "https://pocketkeeper-insight-hub.lovable.app/";
@@ -70,7 +70,7 @@ export const vaultUi = {
   home: p("Open my Store", "నా స్టోర్ తెరవండి"),
   documents: p("My documents", "నా పత్రాలు"),
   button: p("Store", "స్టోర్"),
-  title: p("Bharose Store", "భరోసే స్టోర్"),
+  title: p("Bharose AI Store", "భరోసే AI స్టోర్"),
   intro: p(
     "One safe place for everyone — homes, street vendors, kirana shops and big businesses. Only you and the people you allow can see your things.",
     "అందరికీ ఒకే భద్రమైన చోటు — ఇళ్లు, రోడ్డు పక్క వ్యాపారులు, కిరాణా షాపులు, పెద్ద వ్యాపారాలు. మీరు, మీరు అనుమతించినవారు మాత్రమే మీవి చూడగలరు.",
@@ -78,8 +78,8 @@ export const vaultUi = {
   gstTitle: p("GST bills and books (only if your business has GST)", "GST బిల్లులు, పుస్తకాలు (మీ వ్యాపారానికి GST ఉంటేనే)"),
   forward: p("Forward Store on WhatsApp", "స్టోర్‌ను WhatsAppలో పంపండి"),
   signIn: p("Browse freely. Sign in to see or save private records.", "స్వేచ్ఛగా చూడండి. ప్రైవేట్ రికార్డులు చూడటానికి లేదా దాచడానికి లాగిన్ అవ్వండి."),
-  install: p("📲 Add Bharose Store to home screen", "📲 భరోసే స్టోర్‌ను హోమ్ స్క్రీన్‌కు చేర్చండి"),
+  install: p("📲 Add Bharose AI Store to home screen", "📲 భరోసే AI స్టోర్‌ను హోమ్ స్క్రీన్‌కు చేర్చండి"),
   installHow: p("In Chrome: menu ⋮ → Add to Home screen → Add.", "Chrome లో: మెనూ ⋮ → Add to Home screen → Add."),
 };
-/** Header brand on the vault pages (lock badge + "Bharose Store", links to /vault). */
+/** Header brand on the vault pages (lock badge + "Bharose AI Store", links to /vault). */
 export const VAULT_BRAND = { name: vaultUi.title, to: "/vault" as const };

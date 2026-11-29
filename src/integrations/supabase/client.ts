@@ -32,7 +32,7 @@ function createSupabaseFetch(supabaseKey: string): typeof fetch {
 function createSupabaseClient() {
   // Use import.meta.env for client-side (Vite build-time replacement)
   // Fall back to process.env for SSR (server-side rendering)
-  // Bharose Store's own project (lib/vault-app.ts) must share Rx Fingertip's database, whatever its env says.
+  // Bharose AI Store's own project (lib/vault-app.ts) must share Rx Fingertip's database, whatever its env says.
   const vaultApp = typeof window !== 'undefined' && isVaultHost(window.location.hostname);
   const SUPABASE_URL = vaultApp ? MAIN_SUPABASE.url : import.meta.env['VITE_SUPABASE_URL'] || process.env['SUPABASE_URL'];
   const SUPABASE_PUBLISHABLE_KEY = vaultApp ? MAIN_SUPABASE.key : import.meta.env['VITE_SUPABASE_PUBLISHABLE_KEY'] || process.env['SUPABASE_PUBLISHABLE_KEY'];

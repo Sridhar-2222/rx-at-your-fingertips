@@ -15,7 +15,7 @@ Deno.test("a single page goes straight to it", () => {
 });
 Deno.test("a page word opens the page with both links and the Store note", async () => {
   const r = (await handleJobs(msg("thjobs"), "en", A, ops))!;
-  assert(r.includes(`${A}/p/THJOBS?tab=me&side=b`) && r.includes(`${A}/p/THJOBS?tab=me&side=a`) && r.includes("Bharose Store"));
+  assert(r.includes(`${A}/p/THJOBS?tab=me&side=b`) && r.includes(`${A}/p/THJOBS?tab=me&side=a`) && r.includes("Bharose AI Store"));
 });
 Deno.test("Telugu reply uses the Telugu page name", () => {
   assert(pageText(page, "te", A).includes("తెలంగాణ ఆరోగ్య ఉద్యోగాలు"));
@@ -23,7 +23,7 @@ Deno.test("Telugu reply uses the Telugu page name", () => {
 Deno.test("VAULT replies with the vault link", async () => {
   assertEquals(await handleJobs(msg("Vault"), "en", A, ops), vaultText("en", A));
   assertEquals(await handleJobs(msg("MY STORE"), "en", A, ops), vaultText("en", A));
-  assertEquals(await handleJobs(msg("భరోసే స్టోర్"), "te", A, ops), vaultText("te", A));
+  assertEquals(await handleJobs(msg("భరోసే AI స్టోర్"), "te", A, ops), vaultText("te", A));
   assert(vaultText("en", A).includes(`${A}/vault`));
 });
 Deno.test("other words pass through", async () => {

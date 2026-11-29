@@ -133,11 +133,11 @@ function RootComponent() {
     registerServiceWorker();
     // Remember each account used on this phone, so switching needs no password (lib/saved-accounts.ts).
     void import("@/lib/saved-accounts").then((m) => m.startRememberingAccounts());
-    // Standalone Bharose Store (lib/vault-app.ts): Bharose design everywhere and the Vault's home-screen icon.
+    // Standalone Bharose AI Store (lib/vault-app.ts): Bharose design everywhere and the Vault's home-screen icon.
     if (vaultHostNow()) {
       wearVaultTheme();
       document.querySelector<HTMLLinkElement>('link[rel="manifest"]')?.setAttribute("href", VAULT_MANIFEST_HREF);
-      document.title = "Bharose Store";
+      document.title = "Bharose AI Store";
     }
   }, []);
 

@@ -31,7 +31,7 @@ function BrowsingBoundary() {
   const { pathname } = useLocation();
   if (mayMountPrivateScreen(context.browsingAccess)) return <PinGate><Outlet /></PinGate>;
   if (guestInformationalPath(pathname)) return <Outlet />;
-  // Bharose Store (owner, 29 Nov 2026: the signed-out "demo" form saved nothing and looked broken): on the Vault's
+  // Bharose AI Store (owner, 29 Nov 2026: the signed-out "demo" form saved nothing and looked broken): on the Vault's
   // own address and on every /vault page, signed-out people go straight to sign-in and come back to the same page.
   if (vaultHostNow() || pathname === "/vault" || pathname.startsWith("/vault/")) return <VaultSignIn next={safeNext(pathname)} />;
   return <GuestBrowse />;
@@ -50,7 +50,7 @@ function VaultSignIn({ next }: { next: ReturnType<typeof safeNext> }) {
         <h1 className="font-display text-3xl font-semibold">{t(vaultSignInUi.title)}</h1>
         <p className="text-muted-foreground">{t(vaultSignInUi.note)}</p>
         <Link to="/auth" search={next ? { next } : {}} className="flex min-h-14 items-center justify-center rounded-full bg-primary px-6 text-lg font-bold text-primary-foreground">{t(authUi.signIn)}</Link>
-        <Link to="/vault" className="block min-h-11 py-2 font-semibold text-primary">← {t({ en: "Bharose Store", te: "భరోసే స్టోర్" })}</Link>
+        <Link to="/vault" className="block min-h-11 py-2 font-semibold text-primary">← {t({ en: "Bharose AI Store", te: "భరోసే AI స్టోర్" })}</Link>
       </div>
     </SiteShell>
   );

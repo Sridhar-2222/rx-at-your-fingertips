@@ -1,4 +1,4 @@
-// v34 — every role's menu opens its Bharose Store (owner, 29 Nov 2026: "we will make vault a default addition to
+// v34 — every role's menu opens its Bharose AI Store (owner, 29 Nov 2026: "we will make vault a default addition to
 // each role in each role functioning in WhatsApp bot"; "Now you will build the bot menus for every role").
 //
 // Front desk ("Hi" → who are you? 1–6) → that role's menu as a WhatsApp LIST (tap "Open menu", pick one row).
@@ -28,8 +28,8 @@ const saved: RoleItem = { title: ["దాచినవి", "Saved links & notes"
 export const ROLE_MENUS: Record<MenuRole, { name: T2; items: RoleItem[] }> = {
   patient: { name: ["రోగి / కుటుంబం", "Patient / family"], items: [
     { title: ["నా స్టోర్", "My Store"], note: ["మీ పనులన్నీ ఒకచోట", "Everything for you in one place"], path: "/vault/r/patient" },
-    { title: ["నా ఆరోగ్య రికార్డులు", "My health records"], note: ["రిపోర్టులు యాప్‌లో భద్రంగా", "Reports kept private in the app"], path: "/my-records" },
-    { title: ["నా షాపులు", "My shops"], note: ["మీ షాప్‌తో యాప్‌లో", "Your shop, in the app"], path: "/my-shops" },
+    { title: ["నా ఆరోగ్య రికార్డులు", "My health records"], note: ["రిపోర్టులు భద్రంగా, మీకు మాత్రమే", "Reports kept private, only for you"], path: "/my-records" },
+    { title: ["నా షాపులు", "My shops"], note: ["మీరు చేరిన షాపులు", "Shops you have joined"], path: "/my-shops" },
     { title: ["నా రిమైండర్లు", "My reminders"], note: ["సమయానికి ఫోన్ గుర్తు చేస్తుంది", "Your phone reminds you on time"], path: "/medicine-times" },
     { title: ["అపాయింట్‌మెంట్లు", "Appointments"], note: ["డాక్టర్, టెస్ట్ తేదీలు", "Doctor and test dates"], path: "/appointments" },
     { title: ["నా రోజు", "My day"], note: ["ఈరోజు ఏమి చేయాలి", "What today holds"], path: "/my-day" },
@@ -37,8 +37,8 @@ export const ROLE_MENUS: Record<MenuRole, { name: T2; items: RoleItem[] }> = {
   ] },
   chemist: { name: ["మెడికల్ షాప్", "Medical shop"], items: [
     { title: ["నా స్టోర్", "My Store"], note: ["షాప్ పనులు ఒకచోట", "Your shop's work in one place"], path: "/vault/r/chemist" },
-    { title: ["కస్టమర్ అభ్యర్థనలు", "Customer requests"], note: ["యాప్‌లో చూసి జవాబు ఇవ్వండి", "See and answer them in the app"], path: "/patient-orders" },
-    { title: ["నా డిస్ట్రిబ్యూటర్లు", "My distributors"], note: ["యాప్‌లో", "In the app"], path: "/orders" },
+    { title: ["కస్టమర్ అభ్యర్థనలు", "Customer requests"], note: ["చూసి జవాబు ఇవ్వండి", "See and answer them"], path: "/patient-orders" },
+    { title: ["నా డిస్ట్రిబ్యూటర్లు", "My distributors"], note: ["లింకులు, బాకీలు", "Links and dues"], path: "/orders" },
     { title: ["కొనుగోలు బిల్లులు", "Purchase bills"], note: ["బిల్లు ఫోటో తీయండి", "Take a photo of the bill"], path: "/purchase-invoice" },
     { title: ["అమ్మకం బిల్లులు", "Sales bills"], note: ["చేతి బిల్లుల ఫోటోలు", "Photos of hand-written bills"], path: "/sales-bill" },
     { title: ["స్టాక్ బుక్", "Stock book"], note: ["ఈరోజు ప్రారంభం నుండి ముగింపు", "Today's opening to closing"], path: "/stock-book" },
@@ -47,16 +47,16 @@ export const ROLE_MENUS: Record<MenuRole, { name: T2; items: RoleItem[] }> = {
   ] },
   distributor: { name: ["డిస్ట్రిబ్యూటర్", "Distributor"], items: [
     { title: ["నా హోమ్", "My home"], note: ["మీ పనులు", "Your work screens"], path: "/pharmacy" },
-    { title: ["నా కెమిస్టులు", "My chemists"], note: ["యాప్‌లో", "In the app"], path: "/orders" },
+    { title: ["నా కెమిస్టులు", "My chemists"], note: ["లింకులు, బాకీలు", "Links and dues"], path: "/orders" },
     { title: ["ఈరోజు పనులు", "Today's list"], note: ["ఉదయం చేయాల్సినవి", "Things to do this morning"], path: "/today" },
     { title: ["GST పుస్తకాలు", "GST books"], note: ["లాభం, GST", "Profit and GST"], path: "/gst-books" },
     { title: ["GST కొనుగోలు", "GST purchase"], note: ["కొనుగోలు బిల్లు ఫోటోతో", "Purchase bill from a photo"], path: "/gst-purchase" },
-    { title: ["భరోసే స్టోర్", "Bharose Store"], note: ["అన్నీ ఒకచోట", "Everything in one place"], path: "/vault" },
+    { title: ["భరోసే AI స్టోర్", "Bharose AI Store"], note: ["అన్నీ ఒకచోట", "Everything in one place"], path: "/vault" },
     papers,
   ] },
   doctor: { name: ["డాక్టర్ / క్లినిక్", "Doctor / clinic"], items: [
     { title: ["నా స్టోర్", "My Store"], note: ["క్లినిక్ పనులు ఒకచోట", "Your clinic's work in one place"], path: "/vault/r/doctor" },
-    { title: ["పేషెంట్ రిజిస్టర్", "Patient register"], note: ["యాప్‌లో", "In the app"], path: "/patient-register" },
+    { title: ["పేషెంట్ రిజిస్టర్", "Patient register"], note: ["పేషెంట్లను చేర్చండి, వెతకండి", "Add or find a patient"], path: "/patient-register" },
     { title: ["క్లినిక్ డెస్క్", "Clinic desk"], note: ["OP, టోకెన్లు", "OP and tokens"], path: "/hospital-desk" },
     { title: ["నా హోమ్", "My home"], note: ["మీ పనులు", "Your work screens"], path: "/doctor" },
     papers,
@@ -64,14 +64,14 @@ export const ROLE_MENUS: Record<MenuRole, { name: T2; items: RoleItem[] }> = {
   hospital: { name: ["ఆసుపత్రి", "Hospital"], items: [
     { title: ["నా స్టోర్", "My Store"], note: ["ఆసుపత్రి పనులు ఒకచోట", "Your hospital's work in one place"], path: "/vault/r/hospital" },
     { title: ["హాస్పిటల్ డెస్క్", "Hospital desk"], note: ["OP, ల్యాబ్, వార్డు", "OP, lab and ward"], path: "/hospital-desk" },
-    { title: ["పేషెంట్ రిజిస్టర్", "Patient register"], note: ["యాప్‌లో", "In the app"], path: "/patient-register" },
+    { title: ["పేషెంట్ రిజిస్టర్", "Patient register"], note: ["పేషెంట్లను చేర్చండి, వెతకండి", "Add or find a patient"], path: "/patient-register" },
     { title: ["GST పుస్తకాలు", "GST books"], note: ["లాభం, GST", "Profit and GST"], path: "/gst-books" },
     { title: ["నా హోమ్", "My home"], note: ["మీ పనులు", "Your work screens"], path: "/hospital" },
     papers,
   ] },
   business: { name: ["ఇతర షాప్ / వ్యాపారం", "Other shop / business"], items: [
     { title: ["నా స్టోర్", "My Store"], note: ["వ్యాపారం పనులు ఒకచోట", "Your business work in one place"], path: "/vault/r/owner" },
-    { title: ["బిజినెస్ యాప్", "Business app"], note: ["కస్టమర్లు, ధరల పట్టిక, ఖాతా", "Customers, price list, khata"], path: "/business-app" },
+    { title: ["నా వ్యాపారం", "My business"], note: ["కస్టమర్లు, ధరల పట్టిక, ఖాతా", "Customers, price list, khata"], path: "/business-app" },
     { title: ["GST బిల్లు", "GST invoice"], note: ["బిల్లు తయారు చేయండి", "Make a bill"], path: "/gst-invoice" },
     { title: ["GST పుస్తకాలు", "GST books"], note: ["లాభం, GST", "Profit and GST"], path: "/gst-books" },
     saved,
@@ -101,8 +101,8 @@ const back = (lang: Lang) => tx(lang, ["మెనూ కోసం 0 పంపం
 export function roleMenu(role: MenuRole, lang: Lang): Out[] {
   const r = ROLE_MENUS[role];
   const text = tx(lang, [
-    `✅ ${r.name[0]}\nమీ భరోసే స్టోర్ సిద్ధం 🔐\n"మెనూ తెరవండి" నొక్కి ఒకటి ఎంచుకోండి. లింక్ యాప్‌ను మీ పేరుతో తెరుస్తుంది — పాస్‌వర్డ్ అవసరం లేదు.\n${back("te")}`,
-    `✅ ${r.name[1]}\nYour Bharose Store is ready 🔐\nTap "Open menu" and pick one. The link opens the app already signed in — no password.\n${back("en")}`,
+    `✅ ${r.name[0]}\nమీ భరోసే AI స్టోర్ సిద్ధం 🔐\n"మెనూ తెరవండి" నొక్కి ఒకటి ఎంచుకోండి. లింక్ మీ పేజీని మీ పేరుతో తెరుస్తుంది — పాస్‌వర్డ్ అవసరం లేదు.\n${back("te")}`,
+    `✅ ${r.name[1]}\nYour Bharose AI Store is ready 🔐\nTap "Open menu" and pick one. The link opens your page already signed in — no password.\n${back("en")}`,
   ]);
   return [{ text, list: { button: tx(lang, ["మెనూ తెరవండి", "Open menu"]), rows: r.items.map((it, i) => ({
     id: `rm.${role}.${i + 1}`, title: tx(lang, it.title).slice(0, 24), description: tx(lang, it.note).slice(0, 72),
@@ -139,8 +139,8 @@ export async function handleRoleMenu(m: Inbound, lang: Lang, intent: string | nu
       const base0 = ops.appBase.replace(/\/$/, "");
       return [{
         text: tx(lang, [
-          `🔐 ${title}\nఈ నంబర్‌ను మీ యాప్ ఖాతాకు ఒకసారి లింక్ చేయాలి.\n• ఇప్పటికే ఈమెయిల్‌తో యాప్ వాడుతున్నారా? ${base0}/whatsapp-link తెరిచి, సైన్ ఇన్ అయి, కోడ్ తీసుకుని ఇక్కడ LINK <కోడ్> పంపండి.\n• కొత్తవారా? క్రింద "కొత్త ఖాతా" నొక్కండి — ఈ WhatsApp నంబరే మీ ఉచిత ఖాతా.\n${back("te")}`,
-          `🔐 ${title}\nThis number needs to be linked to your app account once.\n• Already use the app with email? Open ${base0}/whatsapp-link, sign in, get the code and send LINK <code> here.\n• New? Tap "New account" below — this WhatsApp number becomes your free account.\n${back("en")}`,
+          `🔐 ${title}\nఈ నంబర్‌ను మీ ఖాతాకు ఒకసారి లింక్ చేయాలి.\n• ఇప్పటికే ఈమెయిల్‌తో సైన్ ఇన్ అవుతున్నారా? ${base0}/whatsapp-link తెరిచి, సైన్ ఇన్ అయి, కోడ్ తీసుకుని ఇక్కడ LINK <కోడ్> పంపండి.\n• కొత్తవారా? క్రింద "కొత్త ఖాతా" నొక్కండి — ఈ WhatsApp నంబరే మీ ఉచిత ఖాతా.\n${back("te")}`,
+          `🔐 ${title}\nThis number needs to be linked to your account once.\n• Already sign in with email? Open ${base0}/whatsapp-link, sign in, get the code and send LINK <code> here.\n• New? Tap "New account" below — this WhatsApp number becomes your free account.\n${back("en")}`,
         ]),
         buttons: [{ id: `rm.${row.role}.${row.n}.new`, title: tx(lang, ["కొత్త ఖాతా", "New account"]) }],
       }];
@@ -150,8 +150,8 @@ export async function handleRoleMenu(m: Inbound, lang: Lang, intent: string | nu
   const base = ops.appBase.replace(/\/$/, "");
   if (!code) {
     return [{ text: tx(lang, [
-      `${title}: ${base}${item.path}\n(లింక్ ఇప్పుడు తయారు కాలేదు; యాప్‌లో సైన్ ఇన్ అవ్వండి.)\n${back("te")}`,
-      `${title}: ${base}${item.path}\n(A signed-in link could not be made just now; please sign in in the app.)\n${back("en")}`,
+      `${title}: ${base}${item.path}\n(లింక్ ఇప్పుడు తయారు కాలేదు; పేజీలో సైన్ ఇన్ అవ్వండి.)\n${back("te")}`,
+      `${title}: ${base}${item.path}\n(A signed-in link could not be made just now; please sign in on the page.)\n${back("en")}`,
     ]) }];
   }
   return [{ text: tx(lang, [

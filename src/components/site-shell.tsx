@@ -35,11 +35,11 @@ import { stopReading } from "@/lib/label-reader";
 import { useVertical } from "@/lib/use-vertical";
 import { saveVertical, verticalName, verticalPath, verticalUi } from "@/lib/verticals";
 
-/** brand: shown instead of "Rx Fingertip" (e.g. Bharose Store on the vault pages). */
+/** brand: shown instead of "Rx Fingertip" (e.g. Bharose AI Store on the vault pages). */
 export type ShellBrand = { name: { en: string; te: string }; to: "/vault" | "/transport" | "/seva" | "/shop" | "/p" };
 export function SiteShell({ children, brand: pageBrand }: { children: ReactNode; brand?: ShellBrand }) {
   const { t, toggle, lang } = useLang();
-  // On Bharose Store's own address every page carries the Store's name (lib/vault-app.ts).
+  // On Bharose AI Store's own address every page carries the Store's name (lib/vault-app.ts).
   const [vaultApp, setVaultApp] = useState(false);
   useEffect(() => setVaultApp(vaultHostNow()), []);
   const brand = pageBrand ?? (vaultApp ? VAULT_BRAND : undefined);

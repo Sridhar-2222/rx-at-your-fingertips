@@ -24,7 +24,7 @@ Deno.test("rolemenu: a front-desk role choice opens that role's list menu and is
   assertEquals(r[0]!.list!.rows[0]!.id, "rm.chemist.1");
   assertEquals(r[0]!.list!.rows.length, ROLE_MENUS.chemist.items.length);
   assertEquals(f.remembered, ["chemist"]);
-  assertStringIncludes(r[0]!.text!, "Bharose Store");
+  assertStringIncludes(r[0]!.text!, "Bharose AI Store");
 });
 
 Deno.test("rolemenu: not ours = undefined (other intents, media, unknown text)", async () => {
@@ -91,7 +91,7 @@ Deno.test("rolemenu: WhatsApp limits — at most 10 rows, titles ≤ 24, notes �
 });
 
 Deno.test("rolemenu: never a medicine order, bill content or prescription word in WhatsApp (rule 00)", async () => {
-  const bad = /medicin|tablet|prescri|order|dose|మందు|ఆర్డర్|ప్రిస్క్రిప్షన్/i;
+  const bad = /medicin|tablet|prescri|order|dose|మందు|ఆర్డర్|ప్రిస్క్రిప్షన్|\bapp\b|యాప్/i; // owner: no medicine words, and no "app"
   for (const role of MENU_ROLES) {
     for (const lang of ["te", "en"] as const) {
       const r = roleMenu(role, lang);
@@ -99,7 +99,8 @@ Deno.test("rolemenu: never a medicine order, bill content or prescription word i
       assert(!bad.test(all), `${role}/${lang}: ${all.match(bad)}`);
       for (let n = 1; n <= ROLE_MENUS[role].items.length; n++) {
         const f = fake({ linked: role === "patient" ? false : true });
-        assert(!bad.test(text(await handleRoleMenu(msg(`rm.${role}.${n}`), lang, null, f.ops))), `${role}.${n}/${lang}`);
+        const said = text(await handleRoleMenu(msg(`rm.${role}.${n}`), lang, null, f.ops)).replace(/https?:\/\/\S+/g, ""); // web addresses are not words
+        assert(!bad.test(said), `${role}.${n}/${lang}: ${said.match(bad)}`);
       }
     }
   }

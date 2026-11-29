@@ -40,7 +40,7 @@ export const OWNER_SECTIONS: OwnerSection[] = [
     i("/accounts", p("Hospital accounts", "ఆసుపత్రి ఖాతాలు"), ["hospital"]),
   ] },
   { id: "vault", title: p("My Store", "నా స్టోర్"), items: [
-    i("/vault", p("Open Bharose Store", "భరోసే స్టోర్ తెరవండి"), ANY),
+    i("/vault", p("Open Bharose AI Store", "భరోసే AI స్టోర్ తెరవండి"), ANY),
     i("/vault/saved", p("Saved links & notes", "సేవ్ చేసిన లింకులు & నోట్లు"), ANY),
   ] },
   { id: "hospitals", title: p("My Hospitals", "నా ఆసుపత్రులు"), items: [

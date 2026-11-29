@@ -126,8 +126,8 @@ async function saveNow(m: Inbound, lang: Lang, ops: VaultOps, files: Held[]): Pr
   }
   const f = files[0];
   const named = !!(f.caption || f.name);
-  if (acc.created) out.unshift(T(lang, "🎉 మీ ఉచిత Bharose Store సిద్ధం — ఈ వాట్సాప్ నంబరే మీ ఖాతా, పాస్‌వర్డ్ అవసరం లేదు.",
-    "🎉 Your free Bharose Store is ready — this WhatsApp number is your account, no password needed."));
+  if (acc.created) out.unshift(T(lang, "🎉 మీ ఉచిత Bharose AI Store సిద్ధం — ఈ వాట్సాప్ నంబరే మీ ఖాతా, పాస్‌వర్డ్ అవసరం లేదు.",
+    "🎉 Your free Bharose AI Store is ready — this WhatsApp number is your account, no password needed."));
   out.push(files.length === 1
     ? T(lang, `✅ సేవ్ అయింది: ${titleOf(f, now)}`, `✅ Saved: ${titleOf(f, now)}`)
     : T(lang, `✅ ${saved} పత్రాలు సేవ్ అయ్యాయి.`, `✅ ${saved} papers saved.`));

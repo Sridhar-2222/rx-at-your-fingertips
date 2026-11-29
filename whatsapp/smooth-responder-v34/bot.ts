@@ -177,8 +177,8 @@ export function replyFor(intent: Intent, lang: Lang, appUrl: string): string | n
     case "unknown":
       // v10 front desk: one question, one number reply.
       return te
-        ? `భరోసే కు స్వాగతం 🙏 (Fingertip)\nమీరు ఎవరు? ఒక సంఖ్య పంపండి:\n1 – ${NAMES.patient[0]}\n2 – ${NAMES.chemist[0]}\n3 – ${NAMES.distributor[0]}\n4 – ${NAMES.doctor[0]}\n5 – ${NAMES.hospital[0]}\n6 – ${NAMES.business[0]}\n7 – ${NAMES.search[0]}\n8 – 🤝 ఫింగర్‌టిప్ సేవ (పని, సేవలు, అద్దె, రవాణా)\n9 – 💼 ఉద్యోగాలు (ఉద్యోగం కావాలి · రెజ్యూమ్ · ఉద్యోగం ఇవ్వాలి)\n🛺 ఆటో కావాలంటే AUTO అని పంపండి లేదా ఎక్కడికి వెళ్ళాలో వాయిస్ మెసేజ్ పంపండి. ముందుగా (రేపు) బుక్ చేయడానికి LATER.\n📁 ఫోటో లేదా PDF పంపితే మీ ఉచిత Bharose Store లో దాచుకోవచ్చు (చూడడానికి MY PAPERS).\nEnglish కోసం ENGLISH. ఆపడానికి STOP.`
-        : `Welcome to Bharose 🙏 (by Fingertip)\nWho are you? Reply one number:\n1 – ${NAMES.patient[1]}\n2 – ${NAMES.chemist[1]}\n3 – ${NAMES.distributor[1]}\n4 – ${NAMES.doctor[1]}\n5 – ${NAMES.hospital[1]}\n6 – ${NAMES.business[1]}\n7 – ${NAMES.search[1]}\n8 – 🤝 Fingertip Seva (work, services, rent, transport)\n9 – 💼 Jobs (find a job · send resume · hire)\n🛺 Need an auto? Send AUTO, or a voice note saying where to go. To book for later (e.g. tomorrow), send LATER.\n📁 Send a photo or PDF to keep it in your free Bharose Store (MY PAPERS to see them).\nSend TELUGU for Telugu. Send STOP to opt out.`;
+        ? `భరోసే AI కు స్వాగతం 🙏 (Fingertip)\nమీరు ఎవరు? ఒక సంఖ్య పంపండి:\n1 – ${NAMES.patient[0]}\n2 – ${NAMES.chemist[0]}\n3 – ${NAMES.distributor[0]}\n4 – ${NAMES.doctor[0]}\n5 – ${NAMES.hospital[0]}\n6 – ${NAMES.business[0]}\n7 – ${NAMES.search[0]}\n8 – 🤝 ఫింగర్‌టిప్ సేవ (పని, సేవలు, అద్దె, రవాణా)\n9 – 💼 ఉద్యోగాలు (ఉద్యోగం కావాలి · రెజ్యూమ్ · ఉద్యోగం ఇవ్వాలి)\n🛺 ఆటో కావాలంటే AUTO అని పంపండి లేదా ఎక్కడికి వెళ్ళాలో వాయిస్ మెసేజ్ పంపండి. ముందుగా (రేపు) బుక్ చేయడానికి LATER.\n📁 ఫోటో లేదా PDF పంపితే మీ ఉచిత Bharose AI Store లో దాచుకోవచ్చు (చూడడానికి MY PAPERS).\nEnglish కోసం ENGLISH. ఆపడానికి STOP.`
+        : `Welcome to Bharose AI 🙏 (by Fingertip)\nWho are you? Reply one number:\n1 – ${NAMES.patient[1]}\n2 – ${NAMES.chemist[1]}\n3 – ${NAMES.distributor[1]}\n4 – ${NAMES.doctor[1]}\n5 – ${NAMES.hospital[1]}\n6 – ${NAMES.business[1]}\n7 – ${NAMES.search[1]}\n8 – 🤝 Fingertip Seva (work, services, rent, transport)\n9 – 💼 Jobs (find a job · send resume · hire)\n🛺 Need an auto? Send AUTO, or a voice note saying where to go. To book for later (e.g. tomorrow), send LATER.\n📁 Send a photo or PDF to keep it in your free Bharose AI Store (MY PAPERS to see them).\nSend TELUGU for Telugu. Send STOP to opt out.`;
     case "demo": case "demo_1": case "demo_2": case "demo_3": case "demo_4": return DEMO[lang][intent];
     case "hdemo": case "hdemo_1": case "hdemo_2": case "hdemo_3": case "hdemo_4": case "hdemo_5": return HDEMO[lang][intent];
     case "hotel": return (te ? "Fingertip Easy Hotel యాప్ తెరవండి: " : "Open Fingertip Easy Hotel: ") + HOTEL_APP_URL;
@@ -187,8 +187,8 @@ export function replyFor(intent: Intent, lang: Lang, appUrl: string): string | n
     case "search": case "patient": case "chemist": case "distributor": case "doctor": case "hospital": case "business": {
       const name = NAMES[intent][te ? 0 : 1];
       return te
-        ? `✅ ${name}\nమీ యాప్ ఇక్కడ తెరవండి (ఉచితం):\n${u(LINKS[intent])}${intent === "business" ? "\n🛍️ వాట్సాప్‌లో ఉచిత షాప్ కోసం SHOP పంపండి." : ""}\nమెనూ కోసం 0 పంపండి.`
-        : `✅ ${name}\nOpen your app here (free):\n${u(LINKS[intent])}${intent === "business" ? "\n🛍️ For a free shop on WhatsApp, send SHOP." : ""}\nSend 0 for the menu.`;
+        ? `✅ ${name}\nమీ పేజీ ఇక్కడ తెరవండి (ఉచితం):\n${u(LINKS[intent])}${intent === "business" ? "\n🛍️ వాట్సాప్‌లో ఉచిత షాప్ కోసం SHOP పంపండి." : ""}\nమెనూ కోసం 0 పంపండి.`
+        : `✅ ${name}\nOpen your page here (free):\n${u(LINKS[intent])}${intent === "business" ? "\n🛍️ For a free shop on WhatsApp, send SHOP." : ""}\nSend 0 for the menu.`;
     }
   }
 }

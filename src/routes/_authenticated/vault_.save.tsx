@@ -1,5 +1,5 @@
 // Save to Vault (owner, 9 Nov 2026): what the phone's Share menu sent (WhatsApp, Instagram, YouTube, Gallery, Files)
-// arrives here via the service worker (POST /vault-save; Bharose Store's share target). The person picks a category, adds a note and saves:
+// arrives here via the service worker (POST /vault-save; Bharose AI Store's share target). The person picks a category, adds a note and saves:
 // links and text go to their own Vault as small text (owner only); files stay on this phone.
 import { VAULT_BRAND } from "@/lib/vault-hub";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
@@ -17,7 +17,7 @@ import { readWhatsAppExport, waImportUi, type WhatsAppExport } from "@/lib/whats
 import { addSaved, CATEGORIES, clearPendingShares, extractUrl, readPendingShare, saveUi as u, shareFromQuery, type ShareQuery, sourceOf, titleFrom, type PendingShare } from "@/lib/vault-save";
 
 export const Route = createFileRoute("/_authenticated/vault_/save")({
-  head: () => ({ meta: [{ title: "Save to Store — Bharose Store" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "Save to Store — Bharose AI Store" }, { name: "robots", content: "noindex" }] }),
   // Words of a share that reached the server instead of the phone (routes/vault-save.ts).
   validateSearch: (s: Record<string, unknown>): ShareQuery => ({
     t: typeof s["t"] === "string" ? s["t"] : undefined, x: typeof s["x"] === "string" ? s["x"] : undefined,

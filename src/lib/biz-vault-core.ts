@@ -31,15 +31,15 @@ export const vaultJoinLink = (joinCode: string, origin = DEFAULT_ORIGIN) => `${o
 export function vaultReadyText(shop: string, link: string, lang: Lang): string {
   const s = shop.trim();
   return lang === "te"
-    ? `${s}: మీ భరోసే స్టోర్ సిద్ధంగా ఉంది. ఇక్కడ తెరవండి: ${link}`
-    : `${s}: your Bharose Store is ready. Open it here: ${link}`;
+    ? `${s}: మీ భరోసే AI స్టోర్ సిద్ధంగా ఉంది. ఇక్కడ తెరవండి: ${link}`
+    : `${s}: your Bharose AI Store is ready. Open it here: ${link}`;
 }
 /** Way 3: invitation to join the shop with a vault. */
 export function vaultInviteText(shop: string, link: string, lang: Lang): string {
   const s = shop.trim();
   return lang === "te"
-    ? `${s} మిమ్మల్ని భరోసే స్టోర్‌కు ఆహ్వానిస్తోంది. ఇక్కడ తెరవండి: ${link}`
-    : `${s} invites you to Bharose Store. Open it here: ${link}`;
+    ? `${s} మిమ్మల్ని భరోసే AI స్టోర్‌కు ఆహ్వానిస్తోంది. ఇక్కడ తెరవండి: ${link}`
+    : `${s} invites you to Bharose AI Store. Open it here: ${link}`;
 }
 /** Words the fixed message wording must never contain (rule 00). */
 const NOT_IN_MESSAGES = /(medicine|medicin|tablet|capsule|syrup|drug|\bmg\b|\bml\b|order|bill|receipt|invoice|payment|paid|price|amount|₹|\brs\b|మందు|మాత్ర|బిల్లు|ఆర్డర్|చెల్లింపు)/i;

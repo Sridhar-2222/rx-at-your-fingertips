@@ -11,7 +11,7 @@ import { canInstall, onInstallChange, promptInstall } from "@/lib/pwa";
 import { savedVertical, verticalManifest } from "@/lib/verticals";
 import { vaultHostNow } from "@/lib/vault-app";
 
-/** Bharose Store installs as its own home-screen app (owner, 9 Nov 2026). */
+/** Bharose AI Store installs as its own home-screen app (owner, 9 Nov 2026). */
 export const VAULT_MANIFEST = "/apps/vault.webmanifest";
 function setManifest(href: string) {
   const link = typeof document === "undefined" ? null : document.querySelector<HTMLLinkElement>('link[rel="manifest"]');
@@ -24,7 +24,7 @@ function setManifest(href: string) {
 export const Route = createFileRoute("/vault")({
   head: () => ({
     meta: [
-      { title: "Bharose Store" },
+      { title: "Bharose AI Store" },
       {
         name: "description",
         content: "A free, safe place for everyone: your links, photos, videos and bills; your business; your health papers.",
@@ -40,7 +40,7 @@ function VaultPage() {
   const [vaultApp, setVaultApp] = useState(false);
   useEffect(() => { setLast(savedRole()); setVaultApp(vaultHostNow()); }, []);
   const origin = typeof window !== "undefined" ? window.location.origin : undefined;
-  // While the Vault page is open, "Add to Home screen" installs Bharose Store; leaving restores this phone's app.
+  // While the Vault page is open, "Add to Home screen" installs Bharose AI Store; leaving restores this phone's app.
   useEffect(() => {
     setManifest(VAULT_MANIFEST);
     return () => { if (!vaultHostNow()) setManifest(verticalManifest(savedVertical())); };

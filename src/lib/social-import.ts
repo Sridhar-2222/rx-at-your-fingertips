@@ -2,7 +2,7 @@
 // Instagram "Download your information" (JSON or HTML) and Google Takeout (YouTube) are read ON THE PHONE.
 // Only the small list files inside the zip are read (saved/liked posts, collections, playlists, subscriptions,
 // watch history); photos and videos in the zip are streamed past and never unpacked, so a 2 GB download is fine.
-// The links found go to the person's own Bharose Store → Saved (customer_vault.saved_items, text only).
+// The links found go to the person's own Bharose AI Store → Saved (customer_vault.saved_items, text only).
 import { Unzip, UnzipInflate, UnzipPassThrough } from "fflate";
 
 export type SocialSource = "Instagram" | "YouTube";
