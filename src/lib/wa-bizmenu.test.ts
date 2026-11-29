@@ -38,14 +38,14 @@ describe("business pick", () => {
 
 describe("generic menu", () => {
   test("one menu of 9 numbered items for everyone", () => {
-    expect(MENU.map((i) => i.n)).toEqual([1, 2, 3, 4, 5, 6, 7]);
+    expect(MENU.map((i) => i.n)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
   });
   test("member names are owner or worker N", () => {
     expect(memberName(OWNER)).toBe("Owner");
     expect(memberName(WORKER1)).toBe("Worker 1");
   });
   test("bot items answer in chat", () => {
-    expect(routeChoice("Mega Pharmacy", OWNER, "6", BASE).kind).toBe("bot");
+    expect(routeChoice("Mega Pharmacy", OWNER, "7", BASE).kind).toBe("bot");
   });
   test("app items send the link and a back word, no data", () => {
     const r = routeChoice("Mega Pharmacy", WORKER1, "1", BASE);

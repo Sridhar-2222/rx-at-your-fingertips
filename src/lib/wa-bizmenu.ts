@@ -18,14 +18,16 @@ export type MenuItem = {
   ownerOnly?: boolean; // only the owner may use it
 };
 
+// Frozen owner menu (29 Nov 2026, approved by owner).
 export const MENU: MenuItem[] = [
   { n: 1, label: "Upload purchase bills", mode: "app", path: "/purchase-invoice", medicine: true },
   { n: 2, label: "Upload sales bills", mode: "app", path: "/sales-bill", medicine: true },
   { n: 3, label: "Profit & loss", mode: "bot", ownerOnly: true },
-  { n: 4, label: "Control admin", mode: "bot", ownerOnly: true },
-  { n: 5, label: "Staff activity control", mode: "bot", ownerOnly: true },
-  { n: 6, label: "GST updates", mode: "bot" },
-  { n: 7, label: "Customer vault and live data", mode: "app", path: "/business-app" },
+  { n: 4, label: "Review clerk entries (by section)", mode: "bot", ownerOnly: true },
+  { n: 5, label: "Control admin", mode: "bot", ownerOnly: true },
+  { n: 6, label: "Staff activity", mode: "bot", ownerOnly: true },
+  { n: 7, label: "GST updates", mode: "bot" },
+  { n: 8, label: "Customer vault and live data", mode: "app", path: "/business-app" },
 ];
 
 export const BACK_WORDS = ["0", "back", "menu", "తిరిగి", "మెనూ"];
@@ -52,7 +54,7 @@ export function routeChoice(businessName: string, m: Member, input: string, appB
   if (BACK_WORDS.includes(s) || s === "") return { kind: "menu", text: menuText(businessName, m) };
   const n = Number(s);
   const item = Number.isInteger(n) ? MENU.find((i) => i.n === n) : undefined;
-  if (!item) return { kind: "unknown", text: "Please send a number from 1 to 7. 0 = menu." };
+  if (!item) return { kind: "unknown", text: "Please send a number from 1 to 8. 0 = menu." };
   if (item.ownerOnly && m.kind !== "owner") {
     return { kind: "denied", text: "Only the owner can use this. Send 0 for the menu." };
   }
