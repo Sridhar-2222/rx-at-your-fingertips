@@ -22,9 +22,9 @@ describe("real rows to bot list", () => {
   test("end to end: staff code logs in, app item answers with the link, team refused", () => {
     const list = toBusinesses(BIZ, MEMBERS, (u) => CODES[u] ?? null);
     const s = handleMessage(startState(), "Mega Pharmacy 2345", list, "https://app.example").state;
-    const app = handleMessage(s, "3", list, "https://app.example");
-    expect(app.replies[0]).toContain("https://app.example/shop-stock");
-    const denied = handleMessage(app.state, "8", list, "https://app.example");
+    const app = handleMessage(s, "1", list, "https://app.example");
+    expect(app.replies[0]).toContain("https://app.example/purchase-invoice");
+    const denied = handleMessage(app.state, "4", list, "https://app.example");
     expect(denied.replies[0]).toContain("Only the owner");
   });
   test("a person without a code cannot log in", () => {

@@ -31,13 +31,13 @@ describe("login and menu session", () => {
   });
   test("worker logs in with their own code and is refused Team", () => {
     const s = handleMessage(startState(), "Mega Pharmacy 2345", DEMO, BASE).state;
-    const t = handleMessage(s, "8", DEMO, BASE);
+    const t = handleMessage(s, "4", DEMO, BASE);
     expect(t.replies[0]).toContain("Only the owner");
   });
   test("app item sends the link and keeps the menu state", () => {
     const s = handleMessage(startState(), "Mega Pharmacy 1234", DEMO, BASE).state;
-    const t = handleMessage(s, "3", DEMO, BASE);
-    expect(t.replies[0]).toContain("https://app.example/shop-stock");
+    const t = handleMessage(s, "1", DEMO, BASE);
+    expect(t.replies[0]).toContain("https://app.example/purchase-invoice");
     expect(t.state.stage).toBe("menu");
   });
   test("findLogin needs both name and code", () => {

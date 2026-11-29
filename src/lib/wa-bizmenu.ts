@@ -19,15 +19,13 @@ export type MenuItem = {
 };
 
 export const MENU: MenuItem[] = [
-  { n: 1, label: "Today's list", mode: "bot" },
-  { n: 2, label: "Reminders", mode: "bot" },
-  { n: 3, label: "Stock", mode: "app", path: "/shop-stock", medicine: true },
-  { n: 4, label: "Purchase bills (photos)", mode: "app", path: "/purchase-invoice", medicine: true },
-  { n: 5, label: "Sales bills (photos)", mode: "app", path: "/sales-bill", medicine: true },
-  { n: 6, label: "Alerts", mode: "bot" },
-  { n: 7, label: "Reports", mode: "app", path: "/gst-books" },
-  { n: 8, label: "Team", mode: "bot", ownerOnly: true },
-  { n: 9, label: "Help", mode: "bot" },
+  { n: 1, label: "Upload purchase bills", mode: "app", path: "/purchase-invoice", medicine: true },
+  { n: 2, label: "Upload sales bills", mode: "app", path: "/sales-bill", medicine: true },
+  { n: 3, label: "Profit & loss", mode: "bot", ownerOnly: true },
+  { n: 4, label: "Control admin", mode: "bot", ownerOnly: true },
+  { n: 5, label: "Staff activity control", mode: "bot", ownerOnly: true },
+  { n: 6, label: "GST updates", mode: "bot" },
+  { n: 7, label: "Customer vault and live data", mode: "app", path: "/business-app" },
 ];
 
 export const BACK_WORDS = ["0", "back", "menu", "తిరిగి", "మెనూ"];
@@ -54,7 +52,7 @@ export function routeChoice(businessName: string, m: Member, input: string, appB
   if (BACK_WORDS.includes(s) || s === "") return { kind: "menu", text: menuText(businessName, m) };
   const n = Number(s);
   const item = Number.isInteger(n) ? MENU.find((i) => i.n === n) : undefined;
-  if (!item) return { kind: "unknown", text: "Please send a number from 1 to 9. 0 = menu." };
+  if (!item) return { kind: "unknown", text: "Please send a number from 1 to 7. 0 = menu." };
   if (item.ownerOnly && m.kind !== "owner") {
     return { kind: "denied", text: "Only the owner can use this. Send 0 for the menu." };
   }
@@ -68,9 +66,9 @@ export function routeChoice(businessName: string, m: Member, input: string, appB
   };
 }
 
-/** Login text: "Mega Pharmacy 1234" → name + 4-digit code. Returns null when no code. */
+/** Login text: "Mega Pharmacy 1971-15" or "Mega Pharmacy 1234" → name + code (digits, optional hyphen). */
 export function parseLogin(text: string): { name: string; code: string } | null {
-  const m = text.trim().match(/^(.*?)[\s,-]*(\d{4})$/);
+  const m = text.trim().match(/^(.*?)[\s,]+(\d{2,}(?:-\d+)?)$/);
   const name = m?.[1]?.trim() ?? "";
   const code = m?.[2] ?? "";
   if (!name || !code) return null;
