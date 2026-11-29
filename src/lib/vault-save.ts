@@ -92,6 +92,25 @@ function openPending(): Promise<IDBDatabase> {
     r.onerror = () => bad(r.error);
   });
 }
+// A share that reached the SERVER (the phone's service worker was not running yet, e.g. the first open after
+// install, or right after an update) is sent on to /vault/save with its words in the address (routes/vault-save.ts),
+// so nothing is lost and nobody sees "page not found". Files cannot travel that way: they are counted as dropped.
+export type ShareQuery = { t?: string | undefined; x?: string | undefined; u?: string | undefined; f?: number | undefined };
+const cut = (v: unknown, n: number) => (typeof v === "string" ? v.slice(0, n) : "");
+export function shareQueryFrom(form: { title?: unknown; text?: unknown; url?: unknown; files?: number }): ShareQuery {
+  const q: ShareQuery = {};
+  const t = cut(form.title, 300), x = cut(form.text, 2000), u = cut(form.url, 1000);
+  if (t) q.t = t; if (x) q.x = x; if (u) q.u = u; if (form.files) q.f = form.files;
+  return q;
+}
+export function shareFromQuery(q: ShareQuery | null | undefined, now = Date.now()): PendingShare | null {
+  if (!q) return null;
+  const title = cut(q.t, 300), text = cut(q.x, 2000), url = cut(q.u, 1000);
+  const dropped = Number.isFinite(q.f) && (q.f ?? 0) > 0 ? Math.min(100, Math.floor(q.f!)) : 0;
+  if (!title && !text && !url && !dropped) return null;
+  return { title, text, url, files: [], at: now, dropped };
+}
+
 /** The newest fresh share, or null. */
 export async function readPendingShare(now = Date.now()): Promise<PendingShare | null> {
   const d = await openPending();

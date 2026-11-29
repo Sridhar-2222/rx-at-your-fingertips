@@ -34,6 +34,7 @@ import { Route as SevaRouteImport } from './routes/seva'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as TransportRouteImport } from './routes/transport'
 import { Route as VaultRouteImport } from './routes/vault'
+import { Route as VaultSaveRouteImport } from './routes/vault-save'
 import { Route as AuthenticatedAccountsRouteImport } from './routes/_authenticated/accounts'
 import { Route as AuthenticatedAnnouncementsRouteImport } from './routes/_authenticated/announcements'
 import { Route as AuthenticatedAppointmentsRouteImport } from './routes/_authenticated/appointments'
@@ -274,6 +275,11 @@ const TransportRoute = TransportRouteImport.update({
 const VaultRoute = VaultRouteImport.update({
   id: '/vault',
   path: '/vault',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VaultSaveRoute = VaultSaveRouteImport.update({
+  id: '/vault-save',
+  path: '/vault-save',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedAccountsRoute = AuthenticatedAccountsRouteImport.update({
@@ -922,6 +928,7 @@ export interface FileRoutesByFullPath {
   '/terms': typeof TermsRoute
   '/transport': typeof TransportRoute
   '/vault': typeof VaultRoute
+  '/vault-save': typeof VaultSaveRoute
   '/accounts': typeof AuthenticatedAccountsRoute
   '/announcements': typeof AuthenticatedAnnouncementsRoute
   '/appointments': typeof AuthenticatedAppointmentsRoute
@@ -1065,6 +1072,7 @@ export interface FileRoutesByTo {
   '/terms': typeof TermsRoute
   '/transport': typeof TransportRoute
   '/vault': typeof VaultRoute
+  '/vault-save': typeof VaultSaveRoute
   '/accounts': typeof AuthenticatedAccountsRoute
   '/announcements': typeof AuthenticatedAnnouncementsRoute
   '/appointments': typeof AuthenticatedAppointmentsRoute
@@ -1210,6 +1218,7 @@ export interface FileRoutesById {
   '/terms': typeof TermsRoute
   '/transport': typeof TransportRoute
   '/vault': typeof VaultRoute
+  '/vault-save': typeof VaultSaveRoute
   '/_authenticated/accounts': typeof AuthenticatedAccountsRoute
   '/_authenticated/announcements': typeof AuthenticatedAnnouncementsRoute
   '/_authenticated/appointments': typeof AuthenticatedAppointmentsRoute
@@ -1355,6 +1364,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/transport'
     | '/vault'
+    | '/vault-save'
     | '/accounts'
     | '/announcements'
     | '/appointments'
@@ -1498,6 +1508,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/transport'
     | '/vault'
+    | '/vault-save'
     | '/accounts'
     | '/announcements'
     | '/appointments'
@@ -1642,6 +1653,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/transport'
     | '/vault'
+    | '/vault-save'
     | '/_authenticated/accounts'
     | '/_authenticated/announcements'
     | '/_authenticated/appointments'
@@ -1787,6 +1799,7 @@ export interface RootRouteChildren {
   TermsRoute: typeof TermsRoute
   TransportRoute: typeof TransportRoute
   VaultRoute: typeof VaultRoute
+  VaultSaveRoute: typeof VaultSaveRoute
   ApiClaudeReadRoute: typeof ApiClaudeReadRoute
   ApiCompanionRoute: typeof ApiCompanionRoute
   ApiGemmaExplainRoute: typeof ApiGemmaExplainRoute
@@ -2002,6 +2015,13 @@ declare module '@tanstack/react-router' {
       path: '/vault'
       fullPath: '/vault'
       preLoaderRoute: typeof VaultRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/vault-save': {
+      id: '/vault-save'
+      path: '/vault-save'
+      fullPath: '/vault-save'
+      preLoaderRoute: typeof VaultSaveRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/accounts': {
@@ -3019,6 +3039,7 @@ const rootRouteChildren: RootRouteChildren = {
   TermsRoute: TermsRoute,
   TransportRoute: TransportRoute,
   VaultRoute: VaultRoute,
+  VaultSaveRoute: VaultSaveRoute,
   ApiClaudeReadRoute: ApiClaudeReadRoute,
   ApiCompanionRoute: ApiCompanionRoute,
   ApiGemmaExplainRoute: ApiGemmaExplainRoute,

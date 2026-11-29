@@ -49,3 +49,16 @@ describe("Save to Vault", () => {
     for (const r of ["'/vault/save'", "'/vault/saved'", "'/customer-app/save'"]) expect(tree).toContain(r);
   });
 });
+
+test("a share that reached the server keeps its words; files are counted, not lost silently", async () => {
+  const { shareQueryFrom, shareFromQuery } = await import("./vault-save");
+  const q = shareQueryFrom({ title: "Video", text: "see https://youtu.be/x", url: "", files: 2 });
+  expect(q).toEqual({ t: "Video", x: "see https://youtu.be/x", f: 2 });
+  const s = shareFromQuery(q, 5)!;
+  expect(s.text).toBe("see https://youtu.be/x");
+  expect(s.files.length).toBe(0);
+  expect(s.dropped).toBe(2);
+  expect(shareFromQuery({})).toBeNull();
+  expect(shareQueryFrom({ text: "x".repeat(5000) }).x!.length).toBe(2000);
+  expect(shareFromQuery({ f: 99999 })!.dropped).toBe(100);
+});
