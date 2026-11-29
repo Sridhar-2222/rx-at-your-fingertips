@@ -1,4 +1,4 @@
--- Chemist / distributor desk in WhatsApp (20261129181023_wa_chemist_desk, bot v35). Synthetic data only.
+-- Chemist / distributor desk in WhatsApp (20261129182311_wa_chemist_desk, bot v35). Synthetic data only.
 -- CO = chemist owner (linked 919000008001), CS = chemist staff (linked 919000008002), XO = another shop's owner,
 -- NEW = a person who signed in once (staff add target). 919000008009 is not linked.
 reset role;
