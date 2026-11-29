@@ -1,0 +1,60 @@
+// v20 (owner, 27 Nov 2026): jobs pages and Fingertip Vault through the bot. "They will get into the bot number first,
+// then they'll finish the job. Both of them are provided a vault."
+// JOBS / JOB / ఉద్యోగం → the active pages (numbered words). A page word → that page: open jobs, two links
+// (want a job / hiring) that open the page's Join card, and the Vault note. VAULT → what Fingertip Vault is + link.
+// Pull only: the bot answers people who wrote first. No medicines (Rule 00): jobs and the person's own papers only.
+import type { Inbound, Lang } from "./bot.ts";
+
+export type JobPage = { word: string; name: string; name_te: string | null; area: string | null; open_posts: number };
+export type JobsOps = {
+  page(word: string): Promise<JobPage | null>;
+  pages(): Promise<JobPage[]>;
+};
+
+const T = (l: Lang, te: string, en: string) => (l === "te" ? te : en);
+const JOBS = /^(jobs?|ఉద్యోగం|ఉద్యోగాలు|ఉద్యోగాలు కావాలి|naukri|नौकरी)$/i;
+const VAULT = /^(vault|వాల్ట్|my vault)$/i;
+/** A message that could be a page word: one word, 3–12 letters/digits, not only digits. */
+export const maybePageWord = (s: string) => /^[A-Za-z0-9]{3,12}$/.test(s.trim()) && !/^\d+$/.test(s.trim());
+const nameOf = (p: JobPage, l: Lang) => (l === "te" && p.name_te) || p.name;
+
+export function pageText(p: JobPage, l: Lang, appUrl: string): string {
+  const base = `${appUrl.replace(/\/$/, "")}/p/${p.word}`;
+  const head = `💼 *${nameOf(p, l)}*${p.area ? ` · ${p.area}` : ""}`;
+  return [
+    head,
+    T(l, `తెరిచిన ఉద్యోగాలు: ${p.open_posts}`, `Open jobs: ${p.open_posts}`),
+    "",
+    T(l, `🙋 ఉద్యోగం కావాలి: ${base}?tab=me&side=b`, `🙋 I want a job: ${base}?tab=me&side=b`),
+    T(l, `🏢 ఉద్యోగం ఇస్తాను: ${base}?tab=me&side=a`, `🏢 I am hiring: ${base}?tab=me&side=a`),
+    "",
+    T(l, `🔐 చేరగానే మీకు ఉచిత *Fingertip Vault* కూడా వస్తుంది — మీ రెజ్యూమ్, సర్టిఫికెట్లు, పత్రాలు ఒకే చోట.`,
+      `🔐 Joining also gives you a free *Fingertip Vault* — your resume, certificates and papers in one place.`),
+    T(l, `ఈ సందేశాన్ని స్నేహితులకు ఫార్వర్డ్ చేయండి.`, `Forward this message to friends.`),
+  ].join("\n");
+}
+
+export function listText(ps: JobPage[], l: Lang, appUrl: string): string {
+  if (ps.length === 0) return T(l, "ఇప్పుడు ఉద్యోగ పేజీలు లేవు. త్వరలో వస్తాయి.", "No jobs pages yet. Coming soon.");
+  if (ps.length === 1) return pageText(ps[0]!, l, appUrl);
+  const lines = ps.map((p) => `• *${p.word}* — ${nameOf(p, l)}${p.area ? ` · ${p.area}` : ""} (${p.open_posts})`);
+  return [T(l, "💼 ఉద్యోగ పేజీలు — పదం పంపండి:", "💼 Jobs pages — send the word:"), ...lines].join("\n");
+}
+
+export function vaultText(l: Lang, appUrl: string): string {
+  const url = `${appUrl.replace(/\/$/, "")}/vault`;
+  return T(l,
+    `🔐 *Fingertip Vault* — మీ పత్రాలు, బిల్లులు, లింకులు, రెజ్యూమ్ ఒకే చోట, మీకు మాత్రమే.\nఉచితం. ఈమెయిల్‌తో లాగిన్ అవ్వండి:\n${url}\nఈ సందేశాన్ని స్నేహితులకు ఫార్వర్డ్ చేయండి.`,
+    `🔐 *Fingertip Vault* — your papers, bills, links and resume in one place, private to you.\nFree. Sign in with your email:\n${url}\nForward this message to friends.`);
+}
+
+/** undefined = not a jobs/vault message (the next handler looks at it). */
+export async function handleJobs(m: Inbound, lang: Lang, appUrl: string, ops: JobsOps): Promise<string | undefined> {
+  if (m.kind !== "text") return undefined;
+  const text = (m.text || "").trim();
+  if (JOBS.test(text)) return listText(await ops.pages(), lang, appUrl);
+  if (VAULT.test(text)) return vaultText(lang, appUrl);
+  if (!maybePageWord(text)) return undefined;
+  const p = await ops.page(text.toUpperCase());
+  return p ? pageText(p, lang, appUrl) : undefined;
+}
