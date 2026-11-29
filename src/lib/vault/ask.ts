@@ -72,7 +72,7 @@ export function toAnswer(raw: Record<string, unknown>, sent: AskItem[]): AskAnsw
 }
 
 export const askUi = {
-  title: p("Ask my Vault", "నా వాల్ట్‌ను అడగండి"),
+  title: p("Ask my Store", "నా స్టోర్‌ను అడగండి"),
   question: p("Type your question", "మీ ప్రశ్న టైప్ చేయండి"),
   ask: p("Ask", "అడగండి"),
   consent: p("Allow free Google AI (Gemma) to read the matching saved items to answer", "సమాధానం కోసం సరిపోయే సేవ్ చేసిన అంశాలను ఉచిత Google AI (Gemma) చదవడానికి అనుమతించండి"),

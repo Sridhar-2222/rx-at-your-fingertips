@@ -1,8 +1,8 @@
 {
   "id": "/vault",
-  "name": "Fingertip Vault",
-  "short_name": "Fingertip Vault",
-  "description": "Fingertip Vault: a free, safe place for everyone — homes, street vendors, kirana shops and big businesses. Customer vault (links, photos, videos, files; WhatsApp, Instagram, YouTube), Business vault (QR, customers, orders and quotes) and Patient vault. Telugu and English.",
+  "name": "Bharose AI Store",
+  "short_name": "AI Store",
+  "description": "Bharose AI Store: a free, safe place for everyone — homes, street vendors, kirana shops and big businesses. Customer vault (links, photos, videos, files; WhatsApp, Instagram, YouTube), Business vault (QR, customers, orders and quotes) and Patient vault. Telugu and English.",
   "lang": "te",
   "dir": "ltr",
   "start_url": "/vault?source=app",

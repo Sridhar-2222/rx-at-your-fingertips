@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
 import { readdirSync, readFileSync } from "node:fs";
+import { MENU_ROLES, ROLE_MENUS } from "../../whatsapp/smooth-responder-v34/rolemenu";
 import { GO_PATHS, GO_VAULT_ROLES, goEmail, goErrorText, goPathOk, goText, goVaultRole, isGoEmail, validGoCode } from "./wa-go";
 
 // The newest migration that (re)defines wa_go_path_ok is the one the database uses.
@@ -15,7 +16,7 @@ test("the app and the database allow exactly the same screens", () => {
   expect(inSql).toEqual([...GO_PATHS].sort());
 });
 
-test("the database allows the same Vault roles", () => {
+test("the database allows the same Store roles", () => {
   const m = /\^\/vault\/r\/\(([a-z|]+)\)\$/.exec(sql);
   expect(m?.[1].split("|").sort()).toEqual([...GO_VAULT_ROLES].sort());
 });
@@ -25,7 +26,7 @@ test("every hand-off screen exists in the app", () => {
   expect(tree.includes("fullPath: '/vault/r/$role'")).toBe(true);
 });
 
-test("role Vault pages: only known roles, nothing after", () => {
+test("role Store pages: only known roles, nothing after", () => {
   expect(goPathOk("/vault/r/chemist")).toBe(true);
   expect(goVaultRole("/vault/r/patient")).toBe("patient");
   expect(goPathOk("/vault/r/admin")).toBe(false);
@@ -60,4 +61,8 @@ test("an old link says go back to WhatsApp, in Telugu first", () => {
   expect(goErrorText("used_or_expired")).toBe(goText.expired);
   expect(goErrorText("server")).toBe(goText.failed);
   expect(goText.back.te.length).toBeGreaterThan(0);
+});
+
+test("every WhatsApp role-menu row (bot v34) opens a screen the hand-off link allows", () => {
+  for (const role of MENU_ROLES) for (const it of ROLE_MENUS[role].items) expect([role, goPathOk(it.path)]).toEqual([role, true]);
 });

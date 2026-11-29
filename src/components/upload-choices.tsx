@@ -21,8 +21,8 @@ export const uploadChoicesUi = {
   // Owner, 29 Nov 2026: "Any file" opens the phone's own list (Camera, Video, Files) with no WhatsApp in it.
   whatsapp: p("From WhatsApp", "WhatsApp నుండి"),
   whatsappHow: p(
-    "In WhatsApp: open the chat → press and hold the photo or document → Share ↗ → choose Fingertip Vault. Or here: Any file → Files → ☰ menu → Images, Documents or Downloads.",
-    "WhatsAppలో: చాట్ తెరవండి → ఫోటో లేదా డాక్యుమెంట్‌ను నొక్కి పట్టుకోండి → Share ↗ → Fingertip Vault ఎంచుకోండి. లేదా ఇక్కడ: ఏ ఫైల్ → Files → ☰ మెనూ → Images, Documents లేదా Downloads.",
+    "In WhatsApp: open the chat → press and hold the photo or document → Share ↗ → choose Bharose AI Store. Or here: Any file → Files → ☰ menu → Images, Documents or Downloads.",
+    "WhatsAppలో: చాట్ తెరవండి → ఫోటో లేదా డాక్యుమెంట్‌ను నొక్కి పట్టుకోండి → Share ↗ → Bharose AI Store ఎంచుకోండి. లేదా ఇక్కడ: ఏ ఫైల్ → Files → ☰ మెనూ → Images, Documents లేదా Downloads.",
   ),
 };
 

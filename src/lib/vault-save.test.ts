@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { CATEGORIES, extractUrl, matches, sourceOf, titleFrom } from "./vault-save";
 
-describe("Save to Vault", () => {
+describe("Save to Store", () => {
   test("finds the link inside shared WhatsApp text", () => {
     expect(extractUrl("Watch this https://www.instagram.com/reel/Cx12ab/?igsh=xyz, very useful!")).toBe("https://www.instagram.com/reel/Cx12ab/?igsh=xyz");
     expect(extractUrl("no link here")).toBeNull();
@@ -33,7 +33,7 @@ describe("Save to Vault", () => {
     expect(CATEGORIES).toContain("Other");
     for (const c of CATEGORIES) expect(c.length).toBeLessThanOrEqual(40);
   });
-  test("Fingertip Vault (not Fingertip Customer) appears in the phone's Share menu and the worker receives it", () => {
+  test("Bharose AI Store (not Fingertip Customer) appears in the phone's Share menu and the worker receives it", () => {
     const customer = JSON.parse(readFileSync(new URL("../../public/apps/customer.webmanifest", import.meta.url), "utf8"));
     expect(customer.share_target).toBeUndefined();
     const m = JSON.parse(readFileSync(new URL("../../public/apps/vault.webmanifest", import.meta.url), "utf8"));

@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { shareQueryFrom } from "@/lib/vault-save";
 
-// Fingertip Vault's share target (manifest share_target POST /vault-save) is normally caught on the phone by the
+// Bharose AI Store's share target (manifest share_target POST /vault-save) is normally caught on the phone by the
 // service worker (public/sw.js). When it is not running yet (first open after install, right after an update),
 // the share reached the server and showed "404 page not found" (owner screenshot, 29 Nov 2026). Now the server
 // sends the person on to /vault/save with the shared words; files cannot travel this way and are counted.

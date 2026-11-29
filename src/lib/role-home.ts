@@ -143,7 +143,7 @@ const T_ = {
   ),
   personal: task(
     "/my-health",
-    p("My personal vault", "నా వ్యక్తిగత వాల్ట్"),
+    p("My personal vault", "నా వ్యక్తిగత స్టోర్"),
     p(
       "Your private files and medicine search",
       "పేరు/స్ట్రెంత్‌తో మందు వెతకండి; మీ స్వంత ప్రైవేట్ ఫైళ్ళు (షాప్ రికార్డులు కావు)",

@@ -14,7 +14,7 @@ import { postGemma } from "@/lib/gemma-content";
 import { askUi as u, pickContext, ASK_MAX_QUESTION, type AskItem } from "@/lib/vault/ask";
 
 export const Route = createFileRoute("/_authenticated/vault_/ask")({
-  head: () => ({ meta: [{ title: "Ask my Vault — Fingertip Vault" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "Ask my Store — Bharose AI Store" }, { name: "robots", content: "noindex" }] }),
   component: AskPage,
 });
 
@@ -78,7 +78,7 @@ function AskPage() {
     <SiteShell brand={VAULT_BRAND}>
       <main className="mx-auto max-w-2xl space-y-5 px-4 py-6">
         <div className="flex items-center justify-between gap-2">
-          <Link to="/vault/home" className="min-h-11 font-semibold text-primary underline">← {t({ en: "My Vault", te: "నా వాల్ట్" })}</Link>
+          <Link to="/vault/home" className="min-h-11 font-semibold text-primary underline">← {t({ en: "My Store", te: "నా స్టోర్" })}</Link>
           <BackHome />
         </div>
         <h1 className="text-3xl font-bold text-primary">{t(u.title)}</h1>

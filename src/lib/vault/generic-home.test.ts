@@ -50,7 +50,7 @@ test("the home is generic: no pharmacy words in visible text", () => {
 });
 
 import { safeNext } from "../auth-content";
-test("Vault home and documents are reachable after sign-in and from visible buttons", () => {
+test("Store home and documents are reachable after sign-in and from visible buttons", () => {
   expect(safeNext("/vault/home")).toBe("/vault/home" as never);
   expect(safeNext("/vault/documents")).toBe("/vault/documents" as never);
   const page = readFileSync("src/routes/vault.tsx", "utf8");

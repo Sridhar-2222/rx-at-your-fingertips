@@ -90,7 +90,7 @@ function BusinessHome({ biz, onAdd }: { biz: Business; onAdd: () => void }) {
   const tiles: { v: View | null; to?: string; icon: typeof Users; label: { en: string; te: string } }[] = [
     { v: null, to: "catalogue", icon: Store, label: { en: "Catalogue", te: "క్యాటలాగ్" } },
     { v: "customers", icon: Users, label: u.customers },
-    { v: "vaults", icon: Lock, label: { en: "Give a vault", te: "వాల్ట్ ఇవ్వండి" } },
+    { v: "vaults", icon: Lock, label: { en: "Give a vault", te: "స్టోర్ ఇవ్వండి" } },
     { v: "khata", icon: BookOpen, label: u.khata },
     { v: "catalog", icon: LayoutGrid, label: catUi.title },
     { v: "orders", icon: ShoppingBag, label: u.orders },
