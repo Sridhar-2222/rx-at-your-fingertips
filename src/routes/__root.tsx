@@ -4,6 +4,7 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
   HeadContent,
   Scripts,
   type ErrorComponentProps,
@@ -18,6 +19,8 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { registerServiceWorker } from "../lib/pwa";
 import { VoiceAssistant } from "../components/voice-assistant";
 import { VAULT_MANIFEST_HREF, vaultHostNow, wearVaultTheme } from "@/lib/vault-app";
+import { BOT_ONLY, pageStays } from "@/lib/bot-only";
+import { BotOnlyLanding } from "../components/bot-only-landing";
 
 function NotFoundComponent() {
   const { t } = useLang();
@@ -129,6 +132,10 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const pathname = useRouterState({ select: (st) => st.location.pathname });
+  // Bot-only mode (lib/bot-only.ts): every page but the kept few shows the "Chat on WhatsApp" screen; the voice
+  // helper (a page feature) is not shown.
+  const botScreen = BOT_ONLY && !pageStays(pathname);
   useEffect(() => {
     registerServiceWorker();
     // Remember each account used on this phone, so switching needs no password (lib/saved-accounts.ts).
@@ -146,8 +153,8 @@ function RootComponent() {
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <LangProvider>
         <OfflineBanner />
-        <Outlet />
-        <VoiceAssistant />
+        {botScreen ? <BotOnlyLanding hiddenPage={pathname !== "/"} /> : <Outlet />}
+        {!BOT_ONLY && <VoiceAssistant />}
       </LangProvider>
     </QueryClientProvider>
   );
