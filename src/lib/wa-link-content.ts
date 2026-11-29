@@ -24,8 +24,8 @@ export function isRecentLink(linkedAt: string | null | undefined, now: Date = ne
 
 export const waLinkUi = {
   neverShare: p(
-    "Never tell this code to anyone — not the shop, not a caller, not a message. Anyone who sends it from their WhatsApp can order and save files as you.",
-    "ఈ కోడ్‌ను ఎవరికీ చెప్పకండి — షాప్‌కు కాదు, ఫోన్ చేసినవారికి కాదు, సందేశానికి కాదు. దాన్ని వారి వాట్సాప్ నుండి పంపిన ఎవరైనా మీ పేరుతో ఆర్డర్ చేయగలరు, ఫైళ్లు సేవ్ చేయగలరు.",
+    "Never tell this code to anyone — not the shop, not a caller, not a message. Anyone who sends it from their WhatsApp can open your pages and save files as you.",
+    "ఈ కోడ్‌ను ఎవరికీ చెప్పకండి — షాప్‌కు కాదు, ఫోన్ చేసినవారికి కాదు, సందేశానికి కాదు. దాన్ని వారి వాట్సాప్ నుండి పంపిన ఎవరైనా మీ పేజీలు తెరవగలరు, మీ పేరుతో ఫైళ్లు సేవ్ చేయగలరు.",
   ),
   recentLinked: p("WhatsApp was linked to your account", "మీ ఖాతాకు వాట్సాప్ లింక్ అయింది"),
   notYou: p(
@@ -33,10 +33,10 @@ export const waLinkUi = {
     "మీరు చేయలేదా? ఇప్పుడే లింక్ తీసివేయండి.",
   ),
   manage: p("Check or unlink", "చూడండి లేదా తీసివేయండి"),
-  title: p("Use Fingertip on WhatsApp", "వాట్సాప్‌లో Fingertip వాడండి"),
+  title: p("Use Bharose AI on WhatsApp", "వాట్సాప్‌లో భరోసే AI వాడండి"),
   intro: p(
-    "Link your WhatsApp once. Then you can order medicines from your shop, save prescriptions and reports to your private vault, and contact your shop — by WhatsApp message.",
-    "మీ వాట్సాప్‌ను ఒకసారి లింక్ చేయండి. తర్వాత వాట్సాప్ సందేశంతోనే మీ షాప్ నుండి మందులు ఆర్డర్ చేయవచ్చు, ప్రిస్క్రిప్షన్లు, రిపోర్టులు మీ ప్రైవేట్ స్టోర్‌లో సేవ్ చేయవచ్చు, మీ షాప్‌ను సంప్రదించవచ్చు.",
+    "Link your WhatsApp once. Then send Hi to Bharose AI: pick your role, open your menu, and the links it sends open your pages already signed in. You can also save links, notes and everyday papers to Bharose AI Store.",
+    "మీ వాట్సాప్‌ను ఒకసారి లింక్ చేయండి. తర్వాత భరోసే AI కి Hi పంపండి: మీ పాత్ర ఎంచుకుని మెనూ తెరవండి; అది పంపే లింకులు మీ పేజీలను సైన్ ఇన్ అయి ఉన్నట్టే తెరుస్తాయి. లింకులు, నోట్స్, రోజువారీ పత్రాలను భరోసే AI స్టోర్‌లో సేవ్ చేయవచ్చు కూడా.",
   ),
   linkedAs: p("Linked WhatsApp number", "లింక్ అయిన వాట్సాప్ నంబర్"),
   notLinked: p("No WhatsApp number linked yet.", "ఇంకా ఏ వాట్సాప్ నంబర్ లింక్ కాలేదు."),
@@ -59,29 +59,29 @@ export const waLinkUi = {
     "అది చేయలేకపోయాం. ఇంటర్నెట్ చూసి మళ్ళీ ప్రయత్నించండి.",
   ),
   whatTitle: p("What you can send", "మీరు ఏమి పంపవచ్చు"),
-  whatOrder: p(
-    "ORDER Dolo 650 x2, Pan 40 — asks your shop for medicines (you confirm with YES)",
-    "ORDER Dolo 650 x2, Pan 40 — మీ షాప్ నుండి మందుల అభ్యర్థన (YES తో నిర్ధారించండి)",
+  whatHi: p(
+    "Hi — your role menu; tap a row and the reply link opens that page, already signed in",
+    "Hi — మీ పాత్ర మెనూ; ఒక వరుస నొక్కితే జవాబులోని లింక్ ఆ పేజీని సైన్ ఇన్ అయి తెరుస్తుంది",
   ),
   whatPhoto: p(
-    "A photo or PDF — saved to your private vault after you choose Prescription, Report or Other",
-    "ఫోటో లేదా PDF — ప్రిస్క్రిప్షన్, రిపోర్ట్ లేదా ఇతరం ఎంచుకున్న తర్వాత మీ ప్రైవేట్ స్టోర్‌లో సేవ్",
+    "A photo or PDF of an everyday paper (bill, warranty, ID) — saved to your Bharose AI Store. Health papers (prescriptions, reports) are kept only on the page, never on WhatsApp.",
+    "రోజువారీ పత్రం (బిల్లు, వారంటీ, ID) ఫోటో లేదా PDF — మీ భరోసే AI స్టోర్‌లో సేవ్. ఆరోగ్య పత్రాలు (ప్రిస్క్రిప్షన్లు, రిపోర్టులు) పేజీలో మాత్రమే, వాట్సాప్‌లో ఎప్పుడూ కాదు.",
   ),
   whatForward: p(
     "Forward any link or message (YouTube, Instagram, Maps, a note…) — saved to Bharose AI Store → Customer vault; reply a number to choose its category",
     "ఏ లింక్ లేదా సందేశాన్నైనా ఫార్వర్డ్ చేయండి (YouTube, Instagram, Maps, నోట్…) — Bharose AI Store → Saved లో సేవ్; విభాగం కోసం సంఖ్య పంపండి",
   ),
-  whatShop: p("SHOP — your chemist shop's WhatsApp", "SHOP — మీ మెడికల్ షాప్ వాట్సాప్"),
+  whatShop: p("SHOP — make your own shop with photos and prices; MYSHOP — see what customers asked for", "SHOP — ఫోటోలు, ధరలతో మీ సొంత షాప్ చేయండి; MYSHOP — కస్టమర్లు అడిగినవి చూడండి"),
+  whatMedicine: p(
+    "Medicine orders, bills and reminders happen only on the page — WhatsApp does not allow them in chat.",
+    "మందుల ఆర్డర్లు, బిల్లులు, రిమైండర్లు పేజీలో మాత్రమే — వాట్సాప్ చాట్‌లో వాటిని అనుమతించదు.",
+  ),
   whatUnlink: p(
     "UNLINK — remove the link from WhatsApp",
     "UNLINK — వాట్సాప్ నుండి లింక్ తీసివేయండి",
   ),
   privacy: p(
-    "Only the linked number can act for you, and only as you could in the app. Photos you send are never read by AI. Messages pass through WhatsApp (Meta).",
-    "లింక్ అయిన నంబర్ మాత్రమే మీ తరఫున పనిచేస్తుంది, యాప్‌లో మీరు చేయగలిగినంత మాత్రమే. మీరు పంపే ఫోటోలను ఏ AI చదవదు. సందేశాలు వాట్సాప్ (Meta) ద్వారా వెళ్తాయి.",
-  ),
-  testMode: p(
-    "Pilot: the WhatsApp service is in test mode, so replies reach only approved test numbers for now.",
-    "పైలట్: వాట్సాప్ సేవ టెస్ట్ మోడ్‌లో ఉంది, కాబట్టి ప్రస్తుతం ఆమోదించిన టెస్ట్ నంబర్లకు మాత్రమే జవాబులు వస్తాయి.",
+    "Only the linked number can act for you, and only as you could on the page. Photos you send are never read by AI. Messages pass through WhatsApp (Meta).",
+    "లింక్ అయిన నంబర్ మాత్రమే మీ తరఫున పనిచేస్తుంది, పేజీలో మీరు చేయగలిగినంత మాత్రమే. మీరు పంపే ఫోటోలను ఏ AI చదవదు. సందేశాలు వాట్సాప్ (Meta) ద్వారా వెళ్తాయి.",
   ),
 };
