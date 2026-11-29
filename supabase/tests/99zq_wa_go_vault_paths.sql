@@ -1,4 +1,4 @@
--- Hand-off links to the Vault role pages (20261129160000_wa_go_vault_paths). Runs after 99zp (same users).
+-- Hand-off links to the Vault role pages (20261129155149_wa_go_vault_paths). Runs after 99zp (same users).
 reset role;
 set role service_role;
 select t.ok('wgv: a role Vault page is allowed', public.wa_go_path_ok('/vault/r/chemist'));
