@@ -1,8 +1,12 @@
 import { expect, test } from "bun:test";
-import { readFileSync } from "node:fs";
-import { GO_PATHS, goEmail, goErrorText, goPathOk, goText, isGoEmail, validGoCode } from "./wa-go";
+import { readdirSync, readFileSync } from "node:fs";
+import { GO_PATHS, GO_VAULT_ROLES, goEmail, goErrorText, goPathOk, goText, goVaultRole, isGoEmail, validGoCode } from "./wa-go";
 
-const sql = readFileSync(new URL("../../supabase/migrations/20261129130634_wa_go_links.sql", import.meta.url), "utf8");
+// The newest migration that (re)defines wa_go_path_ok is the one the database uses.
+const migDir = new URL("../../supabase/migrations/", import.meta.url);
+const sqlFile = readdirSync(migDir).filter((f) => f.endsWith(".sql")).sort()
+  .filter((f) => readFileSync(new URL(f, migDir), "utf8").includes("function public.wa_go_path_ok")).pop()!;
+const sql = readFileSync(new URL(sqlFile, migDir), "utf8");
 const tree = readFileSync(new URL("../routeTree.gen.ts", import.meta.url), "utf8");
 
 test("the app and the database allow exactly the same screens", () => {
@@ -11,8 +15,23 @@ test("the app and the database allow exactly the same screens", () => {
   expect(inSql).toEqual([...GO_PATHS].sort());
 });
 
+test("the database allows the same Vault roles", () => {
+  const m = /\^\/vault\/r\/\(([a-z|]+)\)\$/.exec(sql);
+  expect(m?.[1].split("|").sort()).toEqual([...GO_VAULT_ROLES].sort());
+});
+
 test("every hand-off screen exists in the app", () => {
   for (const p of GO_PATHS) expect(tree.includes(`fullPath: '${p}'`) || tree.includes(`'${p}': `)).toBe(true);
+  expect(tree.includes("fullPath: '/vault/r/$role'")).toBe(true);
+});
+
+test("role Vault pages: only known roles, nothing after", () => {
+  expect(goPathOk("/vault/r/chemist")).toBe(true);
+  expect(goVaultRole("/vault/r/patient")).toBe("patient");
+  expect(goPathOk("/vault/r/admin")).toBe(false);
+  expect(goPathOk("/vault/r/chemist/x")).toBe(false);
+  expect(goPathOk("/vault/r/")).toBe(false);
+  expect(goVaultRole("/my-shops")).toBe(null);
 });
 
 test("only listed screens, never an outside address", () => {

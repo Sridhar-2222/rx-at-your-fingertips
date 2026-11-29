@@ -9,6 +9,7 @@ import { checkSavedSignIn } from "@/lib/session-check";
 import { useLang } from "@/lib/i18n";
 import { authUi, normalizeOtp, OTP_RESEND_SECONDS, otpProblem, safeNext, validEmail, validOtp, type OtpProblem } from "@/lib/auth-content";
 import { invitedRole, parseInvitation } from "@/lib/pilot-sharing";
+import { botLink } from "@/lib/role-vault";
 
 // Sign-in with a one-time code sent by email (owner decision 7 Nov 2026: "replace pilot codes with proper sign-in",
 // "For pilot, OTP only"). Replaces the guessable pilot codes (101/102/"open directly"), which the server no longer
@@ -59,6 +60,12 @@ function AuthPage() {
   // Arrived from the email's sign-in link (tokens in the address), captured before the client clears them.
   const [fromLink] = useState(() => typeof window !== "undefined" && /access_token|token_hash|[?&]code=/.test(window.location.hash + window.location.search));
   const viaPassword = useRef(false);
+  // Email / password are a backup behind "Other ways to sign in", open at once for a phone that already used them,
+  // an email sign-in link, or a staff invitation (those are email-based).
+  const [others, setOthers] = useState(() => {
+    if (fromLink || invited) return true;
+    try { return !!localStorage.getItem("rxf-signin-mode") || localStorage.getItem(PW_SET_KEY) === "yes"; } catch { return false; }
+  });
   // After an email sign-in, this phone sets a password once, so the next sign-in needs no email.
   function goAfterEmail() {
     let set = false;
@@ -173,6 +180,22 @@ function AuthPage() {
         )}
 
         {!checking && !offline && step === "email" && (
+          <section className="space-y-3 rounded-2xl border-2 border-primary bg-primary/5 p-4">
+            <h2 className="text-xl font-bold">{t(authUi.waTitle)}</h2>
+            <p>{t(authUi.waIntro)}</p>
+            <a href={botLink("Hi")} target="_blank" rel="noopener noreferrer"
+              className="flex min-h-16 items-center justify-center gap-2 rounded-xl bg-primary px-4 text-xl font-bold text-primary-foreground">
+              <span aria-hidden="true">📲</span>{t(authUi.waButton)}
+            </a>
+          </section>
+        )}
+        {!checking && !offline && step === "email" && !others && (
+          <button type="button" onClick={() => setOthers(true)} className="min-h-12 w-full font-semibold text-primary underline">
+            {t(authUi.waOther)}
+          </button>
+        )}
+
+        {!checking && !offline && step === "email" && others && (
           <div className="space-y-2">
             <div role="group" className="grid grid-cols-2 gap-2">
               {(["code", "password"] as const).map((m) => (
@@ -188,7 +211,7 @@ function AuthPage() {
             </button>
           </div>
         )}
-        {!checking && !offline && step === "email" && mode === "password" && (
+        {!checking && !offline && others && step === "email" && mode === "password" && (
           <form onSubmit={(e) => void signInPassword(e)} className="space-y-4">
             <p>{t(pwUi.passwordIntro)}</p>
             <label className="block space-y-1">
@@ -212,7 +235,7 @@ function AuthPage() {
           </form>
         )}
 
-        {!checking && !offline && step === "email" && mode === "new" && (
+        {!checking && !offline && others && step === "email" && mode === "new" && (
           <form onSubmit={sendCode} className="space-y-4">
             <div role="status" className="rounded-lg bg-secondary p-3 font-semibold">{t(authUi.newIntro)}</div>
             <label className="block space-y-1">
@@ -229,7 +252,7 @@ function AuthPage() {
           </form>
         )}
 
-        {!checking && !offline && step === "email" && mode === "code" && (
+        {!checking && !offline && others && step === "email" && mode === "code" && (
           <form onSubmit={sendCode} className="space-y-4">
             <p>{t(authUi.otpIntro)}</p>
             <label className="block space-y-1">
@@ -273,7 +296,7 @@ function AuthPage() {
         )}
 
         {problem && <p role="alert" className="rounded-lg bg-destructive/10 p-3 text-sm font-semibold text-destructive">{t(problemText[problem])}</p>}
-        {!checking && !offline && <p className="rounded-lg bg-secondary p-3 text-sm">{t(authUi.otpShopNote)}</p>}
+        {!checking && !offline && (others || step === "code") && <p className="rounded-lg bg-secondary p-3 text-sm">{t(authUi.otpShopNote)}</p>}
       </div>
     </SiteShell>
   );

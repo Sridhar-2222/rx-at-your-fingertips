@@ -104,6 +104,7 @@ import { Route as ApiClaudeReadRouteImport } from './routes/api/claude-read'
 import { Route as ApiCompanionRouteImport } from './routes/api/companion'
 import { Route as ApiGemmaExplainRouteImport } from './routes/api/gemma-explain'
 import { Route as ApiGemmaReadRouteImport } from './routes/api/gemma-read'
+import { Route as ApiGoRouteImport } from './routes/api/go'
 import { Route as ApiOpenaiReadRouteImport } from './routes/api/openai-read'
 import { Route as ApiPushAckRouteImport } from './routes/api/push-ack'
 import { Route as ApiPushBizOrderRouteImport } from './routes/api/push-biz-order'
@@ -124,6 +125,7 @@ import { Route as DashboardsIndexRouteImport } from './routes/dashboards.index'
 import { Route as DashboardsRoleRouteImport } from './routes/dashboards.$role'
 import { Route as DemoIndexRouteImport } from './routes/demo.index'
 import { Route as DemoRoleRouteImport } from './routes/demo.$role'
+import { Route as GoCodeRouteImport } from './routes/go.$code'
 import { Route as JobsGroupRouteImport } from './routes/jobs.$group'
 import { Route as JoinCodeRouteImport } from './routes/join.$code'
 import { Route as PIndexRouteImport } from './routes/p.index'
@@ -656,6 +658,11 @@ const ApiGemmaReadRoute = ApiGemmaReadRouteImport.update({
   path: '/api/gemma-read',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiGoRoute = ApiGoRouteImport.update({
+  id: '/api/go',
+  path: '/api/go',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiOpenaiReadRoute = ApiOpenaiReadRouteImport.update({
   id: '/api/openai-read',
   path: '/api/openai-read',
@@ -754,6 +761,11 @@ const DemoIndexRoute = DemoIndexRouteImport.update({
 const DemoRoleRoute = DemoRoleRouteImport.update({
   id: '/demo/$role',
   path: '/demo/$role',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GoCodeRoute = GoCodeRouteImport.update({
+  id: '/go/$code',
+  path: '/go/$code',
   getParentRoute: () => rootRouteImport,
 } as any)
 const JobsGroupRoute = JobsGroupRouteImport.update({
@@ -998,6 +1010,7 @@ export interface FileRoutesByFullPath {
   '/api/companion': typeof ApiCompanionRoute
   '/api/gemma-explain': typeof ApiGemmaExplainRoute
   '/api/gemma-read': typeof ApiGemmaReadRoute
+  '/api/go': typeof ApiGoRoute
   '/api/openai-read': typeof ApiOpenaiReadRoute
   '/api/push-ack': typeof ApiPushAckRoute
   '/api/push-biz-order': typeof ApiPushBizOrderRoute
@@ -1016,6 +1029,7 @@ export interface FileRoutesByFullPath {
   '/api/voice-understand': typeof ApiVoiceUnderstandRoute
   '/dashboards/$role': typeof DashboardsRoleRoute
   '/demo/$role': typeof DemoRoleRoute
+  '/go/$code': typeof GoCodeRoute
   '/jobs/$group': typeof JobsGroupRoute
   '/join/$code': typeof JoinCodeRoute
   '/p/$word': typeof PWordRoute
@@ -1142,6 +1156,7 @@ export interface FileRoutesByTo {
   '/api/companion': typeof ApiCompanionRoute
   '/api/gemma-explain': typeof ApiGemmaExplainRoute
   '/api/gemma-read': typeof ApiGemmaReadRoute
+  '/api/go': typeof ApiGoRoute
   '/api/openai-read': typeof ApiOpenaiReadRoute
   '/api/push-ack': typeof ApiPushAckRoute
   '/api/push-biz-order': typeof ApiPushBizOrderRoute
@@ -1160,6 +1175,7 @@ export interface FileRoutesByTo {
   '/api/voice-understand': typeof ApiVoiceUnderstandRoute
   '/dashboards/$role': typeof DashboardsRoleRoute
   '/demo/$role': typeof DemoRoleRoute
+  '/go/$code': typeof GoCodeRoute
   '/jobs/$group': typeof JobsGroupRoute
   '/join/$code': typeof JoinCodeRoute
   '/p/$word': typeof PWordRoute
@@ -1288,6 +1304,7 @@ export interface FileRoutesById {
   '/api/companion': typeof ApiCompanionRoute
   '/api/gemma-explain': typeof ApiGemmaExplainRoute
   '/api/gemma-read': typeof ApiGemmaReadRoute
+  '/api/go': typeof ApiGoRoute
   '/api/openai-read': typeof ApiOpenaiReadRoute
   '/api/push-ack': typeof ApiPushAckRoute
   '/api/push-biz-order': typeof ApiPushBizOrderRoute
@@ -1306,6 +1323,7 @@ export interface FileRoutesById {
   '/api/voice-understand': typeof ApiVoiceUnderstandRoute
   '/dashboards/$role': typeof DashboardsRoleRoute
   '/demo/$role': typeof DemoRoleRoute
+  '/go/$code': typeof GoCodeRoute
   '/jobs/$group': typeof JobsGroupRoute
   '/join/$code': typeof JoinCodeRoute
   '/p/$word': typeof PWordRoute
@@ -1434,6 +1452,7 @@ export interface FileRouteTypes {
     | '/api/companion'
     | '/api/gemma-explain'
     | '/api/gemma-read'
+    | '/api/go'
     | '/api/openai-read'
     | '/api/push-ack'
     | '/api/push-biz-order'
@@ -1452,6 +1471,7 @@ export interface FileRouteTypes {
     | '/api/voice-understand'
     | '/dashboards/$role'
     | '/demo/$role'
+    | '/go/$code'
     | '/jobs/$group'
     | '/join/$code'
     | '/p/$word'
@@ -1578,6 +1598,7 @@ export interface FileRouteTypes {
     | '/api/companion'
     | '/api/gemma-explain'
     | '/api/gemma-read'
+    | '/api/go'
     | '/api/openai-read'
     | '/api/push-ack'
     | '/api/push-biz-order'
@@ -1596,6 +1617,7 @@ export interface FileRouteTypes {
     | '/api/voice-understand'
     | '/dashboards/$role'
     | '/demo/$role'
+    | '/go/$code'
     | '/jobs/$group'
     | '/join/$code'
     | '/p/$word'
@@ -1723,6 +1745,7 @@ export interface FileRouteTypes {
     | '/api/companion'
     | '/api/gemma-explain'
     | '/api/gemma-read'
+    | '/api/go'
     | '/api/openai-read'
     | '/api/push-ack'
     | '/api/push-biz-order'
@@ -1741,6 +1764,7 @@ export interface FileRouteTypes {
     | '/api/voice-understand'
     | '/dashboards/$role'
     | '/demo/$role'
+    | '/go/$code'
     | '/jobs/$group'
     | '/join/$code'
     | '/p/$word'
@@ -1804,6 +1828,7 @@ export interface RootRouteChildren {
   ApiCompanionRoute: typeof ApiCompanionRoute
   ApiGemmaExplainRoute: typeof ApiGemmaExplainRoute
   ApiGemmaReadRoute: typeof ApiGemmaReadRoute
+  ApiGoRoute: typeof ApiGoRoute
   ApiOpenaiReadRoute: typeof ApiOpenaiReadRoute
   ApiPushAckRoute: typeof ApiPushAckRoute
   ApiPushBizOrderRoute: typeof ApiPushBizOrderRoute
@@ -1822,6 +1847,7 @@ export interface RootRouteChildren {
   ApiVoiceUnderstandRoute: typeof ApiVoiceUnderstandRoute
   DashboardsRoleRoute: typeof DashboardsRoleRoute
   DemoRoleRoute: typeof DemoRoleRoute
+  GoCodeRoute: typeof GoCodeRoute
   JobsGroupRoute: typeof JobsGroupRoute
   JoinCodeRoute: typeof JoinCodeRoute
   PWordRoute: typeof PWordRoute
@@ -2507,6 +2533,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiGemmaReadRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/go': {
+      id: '/api/go'
+      path: '/api/go'
+      fullPath: '/api/go'
+      preLoaderRoute: typeof ApiGoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/openai-read': {
       id: '/api/openai-read'
       path: '/api/openai-read'
@@ -2645,6 +2678,13 @@ declare module '@tanstack/react-router' {
       path: '/demo/$role'
       fullPath: '/demo/$role'
       preLoaderRoute: typeof DemoRoleRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/go/$code': {
+      id: '/go/$code'
+      path: '/go/$code'
+      fullPath: '/go/$code'
+      preLoaderRoute: typeof GoCodeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/jobs/$group': {
@@ -3044,6 +3084,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiCompanionRoute: ApiCompanionRoute,
   ApiGemmaExplainRoute: ApiGemmaExplainRoute,
   ApiGemmaReadRoute: ApiGemmaReadRoute,
+  ApiGoRoute: ApiGoRoute,
   ApiOpenaiReadRoute: ApiOpenaiReadRoute,
   ApiPushAckRoute: ApiPushAckRoute,
   ApiPushBizOrderRoute: ApiPushBizOrderRoute,
@@ -3062,6 +3103,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiVoiceUnderstandRoute: ApiVoiceUnderstandRoute,
   DashboardsRoleRoute: DashboardsRoleRoute,
   DemoRoleRoute: DemoRoleRoute,
+  GoCodeRoute: GoCodeRoute,
   JobsGroupRoute: JobsGroupRoute,
   JoinCodeRoute: JoinCodeRoute,
   PWordRoute: PWordRoute,
