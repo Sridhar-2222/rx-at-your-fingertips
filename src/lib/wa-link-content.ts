@@ -36,7 +36,7 @@ export const waLinkUi = {
   title: p("Use Fingertip on WhatsApp", "వాట్సాప్‌లో Fingertip వాడండి"),
   intro: p(
     "Link your WhatsApp once. Then you can order medicines from your shop, save prescriptions and reports to your private vault, and contact your shop — by WhatsApp message.",
-    "మీ వాట్సాప్‌ను ఒకసారి లింక్ చేయండి. తర్వాత వాట్సాప్ సందేశంతోనే మీ షాప్ నుండి మందులు ఆర్డర్ చేయవచ్చు, ప్రిస్క్రిప్షన్లు, రిపోర్టులు మీ ప్రైవేట్ వాల్ట్‌లో సేవ్ చేయవచ్చు, మీ షాప్‌ను సంప్రదించవచ్చు.",
+    "మీ వాట్సాప్‌ను ఒకసారి లింక్ చేయండి. తర్వాత వాట్సాప్ సందేశంతోనే మీ షాప్ నుండి మందులు ఆర్డర్ చేయవచ్చు, ప్రిస్క్రిప్షన్లు, రిపోర్టులు మీ ప్రైవేట్ స్టోర్‌లో సేవ్ చేయవచ్చు, మీ షాప్‌ను సంప్రదించవచ్చు.",
   ),
   linkedAs: p("Linked WhatsApp number", "లింక్ అయిన వాట్సాప్ నంబర్"),
   notLinked: p("No WhatsApp number linked yet.", "ఇంకా ఏ వాట్సాప్ నంబర్ లింక్ కాలేదు."),
@@ -65,11 +65,11 @@ export const waLinkUi = {
   ),
   whatPhoto: p(
     "A photo or PDF — saved to your private vault after you choose Prescription, Report or Other",
-    "ఫోటో లేదా PDF — ప్రిస్క్రిప్షన్, రిపోర్ట్ లేదా ఇతరం ఎంచుకున్న తర్వాత మీ ప్రైవేట్ వాల్ట్‌లో సేవ్",
+    "ఫోటో లేదా PDF — ప్రిస్క్రిప్షన్, రిపోర్ట్ లేదా ఇతరం ఎంచుకున్న తర్వాత మీ ప్రైవేట్ స్టోర్‌లో సేవ్",
   ),
   whatForward: p(
-    "Forward any link or message (YouTube, Instagram, Maps, a note…) — saved to Fingertip Vault → Customer vault; reply a number to choose its category",
-    "ఏ లింక్ లేదా సందేశాన్నైనా ఫార్వర్డ్ చేయండి (YouTube, Instagram, Maps, నోట్…) — Fingertip Vault → Saved లో సేవ్; విభాగం కోసం సంఖ్య పంపండి",
+    "Forward any link or message (YouTube, Instagram, Maps, a note…) — saved to Bharose Store → Customer vault; reply a number to choose its category",
+    "ఏ లింక్ లేదా సందేశాన్నైనా ఫార్వర్డ్ చేయండి (YouTube, Instagram, Maps, నోట్…) — Bharose Store → Saved లో సేవ్; విభాగం కోసం సంఖ్య పంపండి",
   ),
   whatShop: p("SHOP — your chemist shop's WhatsApp", "SHOP — మీ మెడికల్ షాప్ వాట్సాప్"),
   whatUnlink: p(

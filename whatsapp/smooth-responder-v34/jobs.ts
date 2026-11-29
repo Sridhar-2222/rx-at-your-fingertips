@@ -1,7 +1,7 @@
-// v20 (owner, 27 Nov 2026): jobs pages and Fingertip Vault through the bot. "They will get into the bot number first,
+// v20 (owner, 27 Nov 2026): jobs pages and Bharose Store through the bot. "They will get into the bot number first,
 // then they'll finish the job. Both of them are provided a vault."
 // JOBS / JOB / ఉద్యోగం → the active pages (numbered words). A page word → that page: open jobs, two links
-// (want a job / hiring) that open the page's Join card, and the Vault note. VAULT → what Fingertip Vault is + link.
+// (want a job / hiring) that open the page's Join card, and the Vault note. VAULT → what Bharose Store is + link.
 // Pull only: the bot answers people who wrote first. No medicines (Rule 00): jobs and the person's own papers only.
 import type { Inbound, Lang } from "./bot.ts";
 
@@ -13,7 +13,8 @@ export type JobsOps = {
 
 const T = (l: Lang, te: string, en: string) => (l === "te" ? te : en);
 const JOBS = /^(jobs?|ఉద్యోగం|ఉద్యోగాలు|ఉద్యోగాలు కావాలి|naukri|नौकरी)$/i;
-const VAULT = /^(vault|వాల్ట్|my vault)$/i;
+// v34: the Vault is now called Bharose Store; the old words still work. (Bare STORE stays the front desk "business".)
+const VAULT = /^(vault|వాల్ట్|my vault|my store|bharose store|నా స్టోర్|భరోసే స్టోర్)$/i;
 /** A message that could be a page word: one word, 3–12 letters/digits, not only digits. */
 export const maybePageWord = (s: string) => /^[A-Za-z0-9]{3,12}$/.test(s.trim()) && !/^\d+$/.test(s.trim());
 const nameOf = (p: JobPage, l: Lang) => (l === "te" && p.name_te) || p.name;
@@ -28,8 +29,8 @@ export function pageText(p: JobPage, l: Lang, appUrl: string): string {
     T(l, `🙋 ఉద్యోగం కావాలి: ${base}?tab=me&side=b`, `🙋 I want a job: ${base}?tab=me&side=b`),
     T(l, `🏢 ఉద్యోగం ఇస్తాను: ${base}?tab=me&side=a`, `🏢 I am hiring: ${base}?tab=me&side=a`),
     "",
-    T(l, `🔐 చేరగానే మీకు ఉచిత *Fingertip Vault* కూడా వస్తుంది — మీ రెజ్యూమ్, సర్టిఫికెట్లు, పత్రాలు ఒకే చోట.`,
-      `🔐 Joining also gives you a free *Fingertip Vault* — your resume, certificates and papers in one place.`),
+    T(l, `🔐 చేరగానే మీకు ఉచిత *Bharose Store* కూడా వస్తుంది — మీ రెజ్యూమ్, సర్టిఫికెట్లు, పత్రాలు ఒకే చోట.`,
+      `🔐 Joining also gives you a free *Bharose Store* — your resume, certificates and papers in one place.`),
     T(l, `ఈ సందేశాన్ని స్నేహితులకు ఫార్వర్డ్ చేయండి.`, `Forward this message to friends.`),
   ].join("\n");
 }
@@ -44,8 +45,8 @@ export function listText(ps: JobPage[], l: Lang, appUrl: string): string {
 export function vaultText(l: Lang, appUrl: string): string {
   const url = `${appUrl.replace(/\/$/, "")}/vault`;
   return T(l,
-    `🔐 *Fingertip Vault* — మీ పత్రాలు, బిల్లులు, లింకులు, రెజ్యూమ్ ఒకే చోట, మీకు మాత్రమే.\nఉచితం. ఈమెయిల్‌తో లాగిన్ అవ్వండి:\n${url}\nఈ సందేశాన్ని స్నేహితులకు ఫార్వర్డ్ చేయండి.`,
-    `🔐 *Fingertip Vault* — your papers, bills, links and resume in one place, private to you.\nFree. Sign in with your email:\n${url}\nForward this message to friends.`);
+    `🔐 *Bharose Store* — మీ పత్రాలు, బిల్లులు, లింకులు, రెజ్యూమ్ ఒకే చోట, మీకు మాత్రమే.\nఉచితం. ఈమెయిల్‌తో లాగిన్ అవ్వండి:\n${url}\nఈ సందేశాన్ని స్నేహితులకు ఫార్వర్డ్ చేయండి.`,
+    `🔐 *Bharose Store* — your papers, bills, links and resume in one place, private to you.\nFree. Sign in with your email:\n${url}\nForward this message to friends.`);
 }
 
 /** undefined = not a jobs/vault message (the next handler looks at it). */

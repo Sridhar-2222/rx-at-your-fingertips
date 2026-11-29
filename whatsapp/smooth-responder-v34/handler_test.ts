@@ -266,7 +266,7 @@ Deno.test("v7: an unlinked number forwarding a link stores nothing", async () =>
 });
 
 // ---- v13: BharoSearch shops go first, before the Vault / app-link replies ----
-Deno.test("v13: a shop owner's photo becomes a product (not a Vault paper); a customer's shop word opens the shop", async () => {
+Deno.test("v13: a shop owner's photo becomes a product (not a Store paper); a customer's shop word opens the shop", async () => {
   const { f, st } = withOps(true);
   const s = { state: null as ShopState | null, added: [] as string[], kept: 0 };
   const shops: ShopOps = {
@@ -378,7 +378,7 @@ Deno.test("v18 guard: a held number gets no live message even when allow-listed,
   } finally { globalThis.fetch = orig; }
 });
 
-Deno.test("v34 role menus: a front-desk role opens its Vault list; a row tap makes a signed-in link", async () => {
+Deno.test("v34 role menus: a front-desk role opens its Store list; a row tap makes a signed-in link", async () => {
   const f = fake();
   const made: string[] = []; const remembered: string[] = [];
   f.deps.rolemenu = {
@@ -391,7 +391,7 @@ Deno.test("v34 role menus: a front-desk role opens its Vault list; a row tap mak
   assertEquals(remembered, ["chemist"]);
   assertEquals(f.out.length, 1);
   const tap = JSON.stringify({ entry: [{ changes: [{ value: { metadata: { phone_number_id: "1" }, messages: [{ id: "r2", from: "919000000001", type: "interactive",
-    interactive: { type: "list_reply", list_reply: { id: "rm.chemist.1", title: "My Vault" } }, timestamp: "1792234791" }] } }] }] });
+    interactive: { type: "list_reply", list_reply: { id: "rm.chemist.1", title: "My Store" } }, timestamp: "1792234791" }] } }] }] });
   assertEquals(await post(f, tap), 200);
   assertEquals(made, ["/vault/r/chemist"]);
   assertEquals(f.out.length, 2);

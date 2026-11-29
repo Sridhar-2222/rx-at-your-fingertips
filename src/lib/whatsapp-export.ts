@@ -1,5 +1,5 @@
 // WhatsApp "Export chat" import (owner, 9 Nov 2026: "build the WhatsApp export chat import"). In WhatsApp:
-// chat → ⋮ → More → Export chat → (Include media) → Share → Fingertip Vault. WhatsApp hands over either one .zip
+// chat → ⋮ → More → Export chat → (Include media) → Share → Bharose Store. WhatsApp hands over either one .zip
 // (chat text + media) or the chat .txt plus the media files separately; both are read here, ON THE PHONE.
 // Links become the person's own Vault items (text only, owner only); photos, videos, PDFs and the chat text stay
 // on the phone (lib/phone-papers.ts). Nothing is sent to any server.
@@ -175,7 +175,7 @@ export const waImportUi = {
   photos: p("photos", "ఫోటోలు"),
   videos: p("videos", "వీడియోలు"),
   others: p("other files", "ఇతర ఫైల్స్"),
-  keepLinks: p("Save the links to my Vault", "లింకులను నా వాల్ట్‌లో సేవ్ చేయండి"),
+  keepLinks: p("Save the links to my Store", "లింకులను నా స్టోర్‌లో సేవ్ చేయండి"),
   keepMedia: p("Keep photos, videos and files on this phone", "ఫోటోలు, వీడియోలు, ఫైల్స్ ఈ ఫోన్‌లో ఉంచండి"),
   keepChat: p("Keep the chat text on this phone", "చాట్ టెక్స్ట్ ఈ ఫోన్‌లో ఉంచండి"),
   import: p("Import", "దిగుమతి చేయండి"),
@@ -187,10 +187,10 @@ export const waImportUi = {
   notChat: p("This is not a WhatsApp chat export. In WhatsApp: open the chat → ⋮ → More → Export chat.", "ఇది WhatsApp చాట్ ఎక్స్‌పోర్ట్ కాదు. WhatsApp లో: చాట్ తెరవండి → ⋮ → More → Export chat."),
   how: p("Import a WhatsApp chat", "WhatsApp చాట్ దిగుమతి చేయండి"),
   steps: p(
-    "In WhatsApp: open the chat → ⋮ → More → Export chat → Include media → choose Fingertip Vault. Or save the export and choose it here.",
-    "WhatsApp లో: చాట్ తెరవండి → ⋮ → More → Export chat → Include media → Fingertip Vault ఎంచుకోండి. లేదా ఎక్స్‌పోర్ట్‌ను సేవ్ చేసి ఇక్కడ ఎంచుకోండి.",
+    "In WhatsApp: open the chat → ⋮ → More → Export chat → Include media → choose Bharose Store. Or save the export and choose it here.",
+    "WhatsApp లో: చాట్ తెరవండి → ⋮ → More → Export chat → Include media → Bharose Store ఎంచుకోండి. లేదా ఎక్స్‌పోర్ట్‌ను సేవ్ చేసి ఇక్కడ ఎంచుకోండి.",
   ),
   choose: p("Choose the export (.zip or .txt + files)", "ఎక్స్‌పోర్ట్ ఎంచుకోండి (.zip లేదా .txt + ఫైల్స్)"),
   reading: p("Reading the chat on this phone…", "చాట్‌ను ఈ ఫోన్‌లో చదువుతోంది…"),
-  privacy: p("Read on this phone only. Links go to your private Vault; files stay on this phone.", "ఈ ఫోన్‌లోనే చదువుతుంది. లింకులు మీ ప్రైవేట్ వాల్ట్‌కు; ఫైల్స్ ఈ ఫోన్‌లోనే."),
+  privacy: p("Read on this phone only. Links go to your private Store; files stay on this phone.", "ఈ ఫోన్‌లోనే చదువుతుంది. లింకులు మీ ప్రైవేట్ స్టోర్‌కు; ఫైల్స్ ఈ ఫోన్‌లోనే."),
 };

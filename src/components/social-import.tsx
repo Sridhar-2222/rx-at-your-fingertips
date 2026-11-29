@@ -9,7 +9,7 @@ type Result = { saved: number; duplicates: number; overLimit: number };
 
 /**
  * Instagram "Download your information" / Google Takeout (YouTube) import. The export is read on this phone;
- * only the links found go to the person's own Fingertip Vault → Saved. `files` = a share that is already in hand.
+ * only the links found go to the person's own Bharose Store → Saved. `files` = a share that is already in hand.
  */
 export function SocialImport({ initial, onDone }: { initial?: { found: Found; skippedBig: number }; onDone?: () => void }) {
   const { t } = useLang();

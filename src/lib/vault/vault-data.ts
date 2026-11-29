@@ -1,4 +1,4 @@
-// The Vault's data inside Rx Fingertip. Everything goes to the Vault's own schema (customer_vault) through its
+// The Vault's data inside Rx Fingertip. Everything goes to the Store's own schema (customer_vault) through its
 // checked functions, as the signed-in person; RLS and the functions decide access (supabase/AGENTS.md, Customer Vault).
 // A Fingertip shop IS its Vault business (open_fingertip_business); staff and roles come from Fingertip.
 import type { SupabaseClient } from "@supabase/supabase-js";

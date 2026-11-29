@@ -1,7 +1,7 @@
-// Fingertip Vault as its own app (owner, 28 Nov 2026: "make it a standalone separate app. Use my design" →
+// Bharose Store as its own app (owner, 28 Nov 2026: "make it a standalone separate app. Use my design" →
 // "Lovable project without using credits"). The same code is published a second time as its own Lovable project
 // (a remix, published at fingertip-vault.lovable.app). On that address the app IS the Vault: "/" opens /vault,
-// the header says Fingertip Vault, the home-screen icon is the Vault's, and every page wears the owner's Bharose
+// the header says Bharose Store, the home-screen icon is the Vault's, and every page wears the owner's Bharose
 // design (cream, navy, saffron — tokens copied from Pocketkeeper Insight Hub). It always talks to the SAME database
 // as Rx Fingertip, so people sign in once and see the same things. On rx-fingertip.lovable.app nothing changes,
 // except that the /vault pages also wear the Bharose design.

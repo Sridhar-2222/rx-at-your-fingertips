@@ -12,7 +12,7 @@ import { addPapers, isBlockedFile, listPapers, shelfFor, sizeText, type PaperInf
 import { checkBatch, contentKey, docUi, fileKey, MAX_BATCH, manualDoc, verifiedTotals, type VaultDoc } from "@/lib/vault/doc-workflow";
 
 export const Route = createFileRoute("/_authenticated/vault_/documents")({
-  head: () => ({ meta: [{ title: "My documents — Fingertip Vault" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "My documents — Bharose Store" }, { name: "robots", content: "noindex" }] }),
   component: DocumentsPage,
 });
 

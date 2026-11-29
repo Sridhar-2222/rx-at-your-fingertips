@@ -35,7 +35,7 @@ describe("customer vault rules", () => {
         expect(text).toContain("https://x.app/vault/");
       }
     }
-    expect(vaultReadyText("Sai Kirana", link, "en")).toBe("Sai Kirana: your Fingertip Vault is ready. Open it here: https://x.app/vault/claim/ABCDEFGH");
+    expect(vaultReadyText("Sai Kirana", link, "en")).toBe("Sai Kirana: your Bharose Store is ready. Open it here: https://x.app/vault/claim/ABCDEFGH");
     expect(textIsClean("Your bill of ₹250 for Dolo 650 mg")).toBe(false);
     expect(textIsClean("మీ మందు ఆర్డర్ సిద్ధం")).toBe(false);
   });

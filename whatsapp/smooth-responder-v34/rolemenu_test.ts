@@ -24,7 +24,7 @@ Deno.test("rolemenu: a front-desk role choice opens that role's list menu and is
   assertEquals(r[0]!.list!.rows[0]!.id, "rm.chemist.1");
   assertEquals(r[0]!.list!.rows.length, ROLE_MENUS.chemist.items.length);
   assertEquals(f.remembered, ["chemist"]);
-  assertStringIncludes(r[0]!.text!, "Fingertip Vault");
+  assertStringIncludes(r[0]!.text!, "Bharose Store");
 });
 
 Deno.test("rolemenu: not ours = undefined (other intents, media, unknown text)", async () => {

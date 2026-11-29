@@ -1,7 +1,7 @@
 // v10: numbers with nothing waiting go to the front desk. v9 (owner, 22 Nov 2026: "take out what Meta may object to"): no medicine orders, prescriptions, shop contact or
 // bills on WhatsApp at all — those are pointed to the app. v8 = v7 without in-chat medicine orders (WhatsApp Commerce Policy). v6 account actions on WhatsApp (Phase 1): link, order (patient pre-order), save photo/PDF to the vault, connect
 // to my shop, unlink. v7 (owner, 9 Nov 2026: "build forward-to-save from our WhatsApp number"): a linked person
-// forwards (or types) a message with links, or forwards any text, and it is saved to their Fingertip Vault → Saved
+// forwards (or types) a message with links, or forwards any text, and it is saved to their Bharose Store → Saved
 // (customer_vault.saved_items, text only) through wa_save_items; a number reply then sets the category. Pure logic: every database/media call goes through the Ops interface, which the Edge Function
 // implements with the service-role wa_* functions (they act AS the linked person, using the app's own rules).
 // Privacy: nothing here sends any photo to AI. Replies only go back to the same verified number and only echo what
@@ -31,7 +31,7 @@ export type Ops = {
   clearPending(n: string): Promise<void>;
   saveMedia(n: string, mediaId: string, mime: string, kind: RecordKind): Promise<"saved" | "too_big" | "bad_type" | "not_configured">;
   newRequestId(): string;
-  /** v7: saves links/notes to the linked person's Fingertip Vault → Saved; links already there are skipped. */
+  /** v7: saves links/notes to the linked person's Bharose Store → Saved; links already there are skipped. */
   saveItems(n: string, items: SavedInput[]): Promise<{ ids: string[]; duplicates: number }>;
   /** v7: sets the category of the person's own items (others' ids are ignored). Returns how many changed. */
   setItemCategory(n: string, ids: string[], category: string): Promise<number>;
@@ -159,8 +159,8 @@ export function linkedMenu(lang: Lang, name: string): string {
   const hi = name ? T(lang, `నమస్తే ${name} 🙏`, `Hi ${name} 🙏`) : T(lang, "నమస్తే 🙏", "Hi 🙏");
   const menu = (replyFor("menu", lang, "") ?? "").split("\n").slice(1).join("\n");
   return `${hi}\n${menu}\n` + T(lang,
-    "• ఏ లింక్ లేదా సందేశాన్నైనా ఇక్కడ ఫార్వర్డ్ చేయండి – Fingertip Vault → Saved లో సేవ్\n• UNLINK – ఈ నంబర్ లింక్ తీసివేయండి",
-    "• Forward any link or message here – saved to Fingertip Vault → Saved\n• UNLINK – remove this number's link");
+    "• ఏ లింక్ లేదా సందేశాన్నైనా ఇక్కడ ఫార్వర్డ్ చేయండి – Bharose Store → Saved లో సేవ్\n• UNLINK – ఈ నంబర్ లింక్ తీసివేయండి",
+    "• Forward any link or message here – saved to Bharose Store → Saved\n• UNLINK – remove this number's link");
 }
 
 
@@ -204,7 +204,7 @@ export async function handleOps(m: Inbound, lang: Lang, appUrl: string, ops: Ops
     return T(lang, "ఈ నంబర్ లింక్ తీసివేశాం. మళ్ళీ కావాలంటే యాప్‌లో లింక్ చేయండి.", "This number is no longer linked. You can link it again from the app.");
   }
 
-  // v7: forward-to-save. Links in any ordinary message, SAVE <text>, or forwarded text → Fingertip Vault → Saved.
+  // v7: forward-to-save. Links in any ordinary message, SAVE <text>, or forwarded text → Bharose Store → Saved.
   if (!m.media && (cmd.t === "note" || (cmd.t === "other" && (linksIn(m.text).length > 0 || m.forwarded)))) {
     const items = cmd.t === "note" ? itemsFrom(cmd.text, true) : itemsFrom(m.text, Boolean(m.forwarded));
     if (!items.length) return linkedMenu(lang, me.first_name);
@@ -214,10 +214,10 @@ export async function handleOps(m: Inbound, lang: Lang, appUrl: string, ops: Ops
       throw e;
     }
     const where = `${base}/vault/saved`;
-    if (!r.ids.length) return T(lang, `ఇది ఇప్పటికే మీ Fingertip Vault లో ఉంది: ${where}`, `Already in your Fingertip Vault: ${where}`);
+    if (!r.ids.length) return T(lang, `ఇది ఇప్పటికే మీ Bharose Store లో ఉంది: ${where}`, `Already in your Bharose Store: ${where}`);
     await ops.setPending(m.from, { action: "item_category", ids: r.ids });
     const first = items.find((x) => x.kind === "note") ? T(lang, "నోట్", "Note") : (items[0]!.title ?? items[0]!.url ?? "").slice(0, 80);
-    const head = r.ids.length === 1 ? T(lang, `Fingertip Vault లో సేవ్ అయింది ✅ ${first}`, `Saved to Fingertip Vault ✅ ${first}`) : T(lang, `${r.ids.length} లింకులు Fingertip Vault లో సేవ్ అయ్యాయి ✅`, `${r.ids.length} links saved to Fingertip Vault ✅`);
+    const head = r.ids.length === 1 ? T(lang, `Bharose Store లో సేవ్ అయింది ✅ ${first}`, `Saved to Bharose Store ✅ ${first}`) : T(lang, `${r.ids.length} లింకులు Bharose Store లో సేవ్ అయ్యాయి ✅`, `${r.ids.length} links saved to Bharose Store ✅`);
     const dup = r.duplicates ? T(lang, ` (${r.duplicates} ఇప్పటికే ఉన్నాయి)`, ` (${r.duplicates} already there)`) : "";
     return `${head}${dup}\n${T(lang, "విభాగం? సంఖ్య పంపండి:", "Category? Reply a number:")}\n${categoryMenu(lang)}\n${where}`;
   }

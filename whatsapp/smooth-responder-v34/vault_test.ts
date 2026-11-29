@@ -36,7 +36,7 @@ const pdf = (id: string, filename: string) => msg({ kind: "document", media: { i
 Deno.test("v23: a photo is saved at once — no question, no 1; first time makes the account", async () => {
   const f = fake();
   const r = String(await handleVault(photo("m1", "PAN card"), "en", f.ops));
-  assert(r.includes("Your free Fingertip Vault is ready"));
+  assert(r.includes("Your free Bharose Store is ready"));
   assert(r.includes("✅ Saved: PAN card"));
   assert(r.includes("UNDO"));
   assert(!r.includes("1 –"));

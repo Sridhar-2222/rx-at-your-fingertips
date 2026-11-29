@@ -16,7 +16,7 @@ test("the app and the database allow exactly the same screens", () => {
   expect(inSql).toEqual([...GO_PATHS].sort());
 });
 
-test("the database allows the same Vault roles", () => {
+test("the database allows the same Store roles", () => {
   const m = /\^\/vault\/r\/\(([a-z|]+)\)\$/.exec(sql);
   expect(m?.[1].split("|").sort()).toEqual([...GO_VAULT_ROLES].sort());
 });
@@ -26,7 +26,7 @@ test("every hand-off screen exists in the app", () => {
   expect(tree.includes("fullPath: '/vault/r/$role'")).toBe(true);
 });
 
-test("role Vault pages: only known roles, nothing after", () => {
+test("role Store pages: only known roles, nothing after", () => {
   expect(goPathOk("/vault/r/chemist")).toBe(true);
   expect(goVaultRole("/vault/r/patient")).toBe("patient");
   expect(goPathOk("/vault/r/admin")).toBe(false);

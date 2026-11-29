@@ -1,4 +1,4 @@
-// Fingertip Vault by role (owner, 28 Nov 2026: "the thumb rule is 2 roles. Chemist–patient, hospital–patient,
+// Bharose Store by role (owner, 28 Nov 2026: "the thumb rule is 2 roles. Chemist–patient, hospital–patient,
 // doctor–patient, auto driver–passenger, business owner–customer. Both roles work on the WhatsApp bot page as the
 // interface, and the vault is a tool for everyone to get their jobs done. Build the vault in view of each role.
 // Make it very simple."). /vault asks "Who are you?" (five pairs, Bharose-style cards); /vault/r/<role> shows that

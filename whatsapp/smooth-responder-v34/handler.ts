@@ -4,9 +4,9 @@
 // smooth-responder v28 — v27 plus: during a ride, a driver's HEALTH JOBS / JOBS / RESUME / JOBS LOGIN / UNDO / HELP go to
 // those services instead of being relayed to the passenger (owner test, 28 Nov 2026).
 // smooth-responder v27 — v26 plus: linked numbers get the full menu (with their name), a JOBS / HEALTH JOBS line in the
-// menu, and "Rx Vault" renamed to "Fingertip Vault" in replies (owner, 28 Nov 2026).
+// menu, and "Rx Store" renamed to "Bharose Store" in replies (owner, 28 Nov 2026).
 // smooth-responder v34 — v33 + role menus (rolemenu.ts): the front-desk roles 1–6 open a WhatsApp list of that role's
-// Fingertip Vault screens; each row sends a one-time signed-in /go link (wa_go_create). Patients get the WhatsApp
+// Bharose Store screens; each row sends a one-time signed-in /go link (wa_go_create). Patients get the WhatsApp
 // account on the tap; business roles are offered LINK or "New account" (never made silently).
 // smooth-responder v33 — v32 + real shop figures for menu items 3–6 and worker codes (real.ts). v31 — v29e + shop owner menu (bizmenu.ts, re-written from live v30) whose app items send signed-in /go links (owner only).
 // smooth-responder v25 — v24 plus auto DRIVERS in chat (drivers.ts + auto repo migration 20261128060000_whatsapp_drivers): DRIVER menu
@@ -18,7 +18,7 @@
 // v22 — v21 plus: business licences / certificates (drug licence, GST) may be saved to the Vault.
 // v21 — v20 plus the WhatsApp-only Vault (vault.ts): a photo / PDF → "Save?" → 1 makes the account for the number
 // and stores the file (health papers refused); MY PAPERS lists them with 10-minute links.
-// v20 — v19 plus jobs pages and Fingertip Vault words (jobs.ts + mx_wa_pages / mx_page): JOBS, a page word, VAULT.
+// v20 — v19 plus jobs pages and Bharose Store words (jobs.ts + mx_wa_pages / mx_page): JOBS, a page word, VAULT.
 // smooth-responder v19 — v18 plus JOIN DRIVER / JOIN AUTO / JOIN PATIENT (kajoin.ts + ka_join): a Karimnagar Auto member code and app link.
 // smooth-responder v18 — v17 plus the scam guard (guard.ts + wa_guard): signal words from new, unlinked numbers (or
 // flooding) flag the number in the database; a flagged or blocked number gets no action and no message until the owner clears it.
@@ -33,7 +33,7 @@
 // Product photos are copied to Meta's media storage (30 days); a free Google check refuses medicine photos.
 // smooth-responder v11 — v10 plus Fingertip Seva in chat (seva.ts): SEVA / JOIN / 8 → find, join, list, free today.
 // A Seva member's key is HMAC(SEVA_WA_SECRET, "seva-wa:" + number); without that secret, finding works and joining waits.
-// smooth-responder v7 — v6 plus forward-to-save (links and notes → Fingertip Vault → Saved via wa_save_items).
+// smooth-responder v7 — v6 plus forward-to-save (links and notes → Bharose Store → Saved via wa_save_items).
 // v6 — v5 plus account actions for LINKED numbers (ops.ts) through the service-role wa_* functions.
 // Still fail-closed, idempotent, queued, and live replies OFF by default (WA_LIVE_SEND + WA_TEST_RECIPIENTS).
 import { intentOf, nextStatus, outBody, parsePayload, processPayload, verifyChallenge, verifySignature, type BotStore, type Lang, type Sender, type VoiceHook } from "./bot.ts";
@@ -59,7 +59,7 @@ export type QueueRow = { id: number; payload: unknown; attempts: number };
 export type Deps = {
   /** v30/v31: shop owner menu (business name + code); v31 sends signed-in /go links. */
   bizmenu?: BizMenuOps;
-  /** v34: every role's menu opens its Fingertip Vault through signed-in /go links (rolemenu.ts). */
+  /** v34: every role's menu opens its Bharose Store through signed-in /go links (rolemenu.ts). */
   rolemenu?: RoleMenuOps;
   kaJoin?: KaJoinOps;
   jobs?: JobsOps;
@@ -255,7 +255,7 @@ export async function processRow(id: number, deps: Deps, env: Env) {
       // v13: shops first (owner photos, SHOP / MYSHOP, shop words); it steps aside while another step is waiting.
       const b = shops ? await handleShops(m, lang, appUrl, shops) : undefined;
       if (b !== undefined) return b;
-      // v21: photos / PDFs → Fingertip Vault (account made from the number on "1"); MY PAPERS. Shop owners' product
+      // v21: photos / PDFs → Bharose Store (account made from the number on "1"); MY PAPERS. Shop owners' product
       // photos were taken by shops just above.
       const v = deps.vault ? await handleVault(m, lang, deps.vault) : undefined;
       if (v !== undefined) return v;

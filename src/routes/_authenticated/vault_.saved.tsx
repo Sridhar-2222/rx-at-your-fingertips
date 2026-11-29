@@ -1,4 +1,4 @@
-// Fingertip Vault → Customer vault: saved links, notes, photos, videos and files (owner, 9 Nov 2026).
+// Bharose Store → Customer vault: saved links, notes, photos, videos and files (owner, 9 Nov 2026).
 // Links and notes are the person's own (customer_vault.saved_items, owner only); files stay on this phone.
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { MessageCircle } from "lucide-react";
@@ -11,7 +11,7 @@ import { shelfFor } from "@/lib/phone-papers";
 import { VAULT_BRAND } from "@/lib/vault-hub";
 
 export const Route = createFileRoute("/_authenticated/vault_/saved")({
-  head: () => ({ meta: [{ title: "Saved — Fingertip Vault" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "Saved — Bharose Store" }, { name: "robots", content: "noindex" }] }),
   component: VaultSavedPage,
 });
 

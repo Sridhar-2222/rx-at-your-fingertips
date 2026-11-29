@@ -1,4 +1,4 @@
-// v34 — every role's menu opens its Fingertip Vault (owner, 29 Nov 2026: "we will make vault a default addition to
+// v34 — every role's menu opens its Bharose Store (owner, 29 Nov 2026: "we will make vault a default addition to
 // each role in each role functioning in WhatsApp bot"; "Now you will build the bot menus for every role").
 //
 // Front desk ("Hi" → who are you? 1–6) → that role's menu as a WhatsApp LIST (tap "Open menu", pick one row).
@@ -27,7 +27,7 @@ const saved: RoleItem = { title: ["దాచినవి", "Saved links & notes"
  *  the live wa_go_path_ok list (migration 20261129155149); a test checks against GO_PATHS. At most 10 rows (WhatsApp). */
 export const ROLE_MENUS: Record<MenuRole, { name: T2; items: RoleItem[] }> = {
   patient: { name: ["రోగి / కుటుంబం", "Patient / family"], items: [
-    { title: ["నా వాల్ట్", "My Vault"], note: ["మీ పనులన్నీ ఒకచోట", "Everything for you in one place"], path: "/vault/r/patient" },
+    { title: ["నా స్టోర్", "My Store"], note: ["మీ పనులన్నీ ఒకచోట", "Everything for you in one place"], path: "/vault/r/patient" },
     { title: ["నా ఆరోగ్య రికార్డులు", "My health records"], note: ["రిపోర్టులు యాప్‌లో భద్రంగా", "Reports kept private in the app"], path: "/my-records" },
     { title: ["నా షాపులు", "My shops"], note: ["మీ షాప్‌తో యాప్‌లో", "Your shop, in the app"], path: "/my-shops" },
     { title: ["నా రిమైండర్లు", "My reminders"], note: ["సమయానికి ఫోన్ గుర్తు చేస్తుంది", "Your phone reminds you on time"], path: "/medicine-times" },
@@ -36,7 +36,7 @@ export const ROLE_MENUS: Record<MenuRole, { name: T2; items: RoleItem[] }> = {
     papers,
   ] },
   chemist: { name: ["మెడికల్ షాప్", "Medical shop"], items: [
-    { title: ["నా వాల్ట్", "My Vault"], note: ["షాప్ పనులు ఒకచోట", "Your shop's work in one place"], path: "/vault/r/chemist" },
+    { title: ["నా స్టోర్", "My Store"], note: ["షాప్ పనులు ఒకచోట", "Your shop's work in one place"], path: "/vault/r/chemist" },
     { title: ["కస్టమర్ అభ్యర్థనలు", "Customer requests"], note: ["యాప్‌లో చూసి జవాబు ఇవ్వండి", "See and answer them in the app"], path: "/patient-orders" },
     { title: ["నా డిస్ట్రిబ్యూటర్లు", "My distributors"], note: ["యాప్‌లో", "In the app"], path: "/orders" },
     { title: ["కొనుగోలు బిల్లులు", "Purchase bills"], note: ["బిల్లు ఫోటో తీయండి", "Take a photo of the bill"], path: "/purchase-invoice" },
@@ -51,18 +51,18 @@ export const ROLE_MENUS: Record<MenuRole, { name: T2; items: RoleItem[] }> = {
     { title: ["ఈరోజు పనులు", "Today's list"], note: ["ఉదయం చేయాల్సినవి", "Things to do this morning"], path: "/today" },
     { title: ["GST పుస్తకాలు", "GST books"], note: ["లాభం, GST", "Profit and GST"], path: "/gst-books" },
     { title: ["GST కొనుగోలు", "GST purchase"], note: ["కొనుగోలు బిల్లు ఫోటోతో", "Purchase bill from a photo"], path: "/gst-purchase" },
-    { title: ["ఫింగర్‌టిప్ వాల్ట్", "Fingertip Vault"], note: ["అన్నీ ఒకచోట", "Everything in one place"], path: "/vault" },
+    { title: ["భరోసే స్టోర్", "Bharose Store"], note: ["అన్నీ ఒకచోట", "Everything in one place"], path: "/vault" },
     papers,
   ] },
   doctor: { name: ["డాక్టర్ / క్లినిక్", "Doctor / clinic"], items: [
-    { title: ["నా వాల్ట్", "My Vault"], note: ["క్లినిక్ పనులు ఒకచోట", "Your clinic's work in one place"], path: "/vault/r/doctor" },
+    { title: ["నా స్టోర్", "My Store"], note: ["క్లినిక్ పనులు ఒకచోట", "Your clinic's work in one place"], path: "/vault/r/doctor" },
     { title: ["పేషెంట్ రిజిస్టర్", "Patient register"], note: ["యాప్‌లో", "In the app"], path: "/patient-register" },
     { title: ["క్లినిక్ డెస్క్", "Clinic desk"], note: ["OP, టోకెన్లు", "OP and tokens"], path: "/hospital-desk" },
     { title: ["నా హోమ్", "My home"], note: ["మీ పనులు", "Your work screens"], path: "/doctor" },
     papers,
   ] },
   hospital: { name: ["ఆసుపత్రి", "Hospital"], items: [
-    { title: ["నా వాల్ట్", "My Vault"], note: ["ఆసుపత్రి పనులు ఒకచోట", "Your hospital's work in one place"], path: "/vault/r/hospital" },
+    { title: ["నా స్టోర్", "My Store"], note: ["ఆసుపత్రి పనులు ఒకచోట", "Your hospital's work in one place"], path: "/vault/r/hospital" },
     { title: ["హాస్పిటల్ డెస్క్", "Hospital desk"], note: ["OP, ల్యాబ్, వార్డు", "OP, lab and ward"], path: "/hospital-desk" },
     { title: ["పేషెంట్ రిజిస్టర్", "Patient register"], note: ["యాప్‌లో", "In the app"], path: "/patient-register" },
     { title: ["GST పుస్తకాలు", "GST books"], note: ["లాభం, GST", "Profit and GST"], path: "/gst-books" },
@@ -70,7 +70,7 @@ export const ROLE_MENUS: Record<MenuRole, { name: T2; items: RoleItem[] }> = {
     papers,
   ] },
   business: { name: ["ఇతర షాప్ / వ్యాపారం", "Other shop / business"], items: [
-    { title: ["నా వాల్ట్", "My Vault"], note: ["వ్యాపారం పనులు ఒకచోట", "Your business work in one place"], path: "/vault/r/owner" },
+    { title: ["నా స్టోర్", "My Store"], note: ["వ్యాపారం పనులు ఒకచోట", "Your business work in one place"], path: "/vault/r/owner" },
     { title: ["బిజినెస్ యాప్", "Business app"], note: ["కస్టమర్లు, ధరల పట్టిక, ఖాతా", "Customers, price list, khata"], path: "/business-app" },
     { title: ["GST బిల్లు", "GST invoice"], note: ["బిల్లు తయారు చేయండి", "Make a bill"], path: "/gst-invoice" },
     { title: ["GST పుస్తకాలు", "GST books"], note: ["లాభం, GST", "Profit and GST"], path: "/gst-books" },
@@ -101,8 +101,8 @@ const back = (lang: Lang) => tx(lang, ["మెనూ కోసం 0 పంపం
 export function roleMenu(role: MenuRole, lang: Lang): Out[] {
   const r = ROLE_MENUS[role];
   const text = tx(lang, [
-    `✅ ${r.name[0]}\nమీ ఫింగర్‌టిప్ వాల్ట్ సిద్ధం 🔐\n"మెనూ తెరవండి" నొక్కి ఒకటి ఎంచుకోండి. లింక్ యాప్‌ను మీ పేరుతో తెరుస్తుంది — పాస్‌వర్డ్ అవసరం లేదు.\n${back("te")}`,
-    `✅ ${r.name[1]}\nYour Fingertip Vault is ready 🔐\nTap "Open menu" and pick one. The link opens the app already signed in — no password.\n${back("en")}`,
+    `✅ ${r.name[0]}\nమీ భరోసే స్టోర్ సిద్ధం 🔐\n"మెనూ తెరవండి" నొక్కి ఒకటి ఎంచుకోండి. లింక్ యాప్‌ను మీ పేరుతో తెరుస్తుంది — పాస్‌వర్డ్ అవసరం లేదు.\n${back("te")}`,
+    `✅ ${r.name[1]}\nYour Bharose Store is ready 🔐\nTap "Open menu" and pick one. The link opens the app already signed in — no password.\n${back("en")}`,
   ]);
   return [{ text, list: { button: tx(lang, ["మెనూ తెరవండి", "Open menu"]), rows: r.items.map((it, i) => ({
     id: `rm.${role}.${i + 1}`, title: tx(lang, it.title).slice(0, 24), description: tx(lang, it.note).slice(0, 72),

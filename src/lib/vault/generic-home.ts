@@ -1,4 +1,4 @@
-// Generic Fingertip Vault home (assignment 13 Nov 2026): one login, two modes — My Personal Vault and
+// Generic Bharose Store home (assignment 13 Nov 2026): one login, two modes — My Personal Vault and
 // My Business Vault — and twelve benefit buttons. A button either opens a screen that already works
 // (to) or is marked "coming soon" (no to), so the home never claims a feature that is not there.
 // Nothing new is stored by this file; it only names the existing screens.
@@ -32,12 +32,12 @@ export type VaultHomeButton = {
 export const VAULT_MODES: { id: VaultMode; label: T; note: T }[] = [
   {
     id: "personal",
-    label: p("My Personal Vault", "నా వ్యక్తిగత వాల్ట్"),
+    label: p("My Personal Store", "నా వ్యక్తిగత స్టోర్"),
     note: p("My files, accounts, videos, reminders and contacts.", "నా ఫైల్స్, లెక్కలు, వీడియోలు, గుర్తుచేతలు, పరిచయాలు."),
   },
   {
     id: "business",
-    label: p("My Business Vault", "నా వ్యాపార వాల్ట్"),
+    label: p("My Business Store", "నా వ్యాపార స్టోర్"),
     note: p("My business, products, services, customers and orders.", "నా వ్యాపారం, ఉత్పత్తులు, సేవలు, కస్టమర్లు, ఆర్డర్లు."),
   },
 ];
@@ -130,7 +130,7 @@ export const VAULT_HOME_BUTTONS: VaultHomeButton[] = [
     id: "ask",
     n: 11,
     modes: BOTH,
-    label: p("Ask my Vault", "నా వాల్ట్‌ను అడగండి"),
+    label: p("Ask my Store", "నా స్టోర్‌ను అడగండి"),
     hint: p("Ask about your saved items; free AI answers only with your permission.", "మీ సేవ్ చేసిన అంశాల గురించి అడగండి; మీ అనుమతితో మాత్రమే ఉచిత AI సమాధానం."),
     to: "/vault/ask",
   },
@@ -152,7 +152,7 @@ export const buttonsFor = (mode: VaultMode): VaultHomeButton[] =>
 export const isReady = (b: VaultHomeButton): b is VaultHomeButton & { to: VaultHomeTo } => !!b.to;
 
 export const homeUi = {
-  title: p("My Vault", "నా వాల్ట్"),
+  title: p("My Store", "నా స్టోర్"),
   intro: p("Choose one thing at a time. Big buttons, Telugu or English.", "ఒకసారి ఒక పని ఎంచుకోండి. పెద్ద బటన్లు, తెలుగు లేదా English."),
   mode: p("Who is this for?", "ఇది ఎవరి కోసం?"),
   ready: p("Open", "తెరవండి"),

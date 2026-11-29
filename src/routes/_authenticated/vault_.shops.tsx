@@ -1,4 +1,4 @@
-// Fingertip Vault → From my shops (owner, 23 Nov 2026). Page flip: the list of vaults that shops opened for me;
+// Bharose Store → From my shops (owner, 23 Nov 2026). Page flip: the list of vaults that shops opened for me;
 // tapping one opens only that vault (papers + "Stop this shop") with ← Back. A claim or join started before sign-in
 // (kept on this phone by the link pages) is shown on top and finished with one tap.
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
@@ -17,7 +17,7 @@ import { myVaults, stopVault, vaultItems } from "@/lib/biz-vault";
 
 export const Route = createFileRoute("/_authenticated/vault_/shops")({
   validateSearch: (s: Record<string, unknown>): { v?: string } => (typeof s["v"] === "string" && /^[0-9a-f-]{36}$/.test(s["v"]) ? { v: s["v"] } : {}),
-  head: () => ({ meta: [{ title: "From my shops — Fingertip Vault" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "From my shops — Bharose Store" }, { name: "robots", content: "noindex" }] }),
   component: ShopVaultsPage,
 });
 

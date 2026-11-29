@@ -653,7 +653,7 @@ export const featureChecks: FeatureCheck[] = [
     "links": [
       {
         "href": "/vault",
-        "label": "Vault"
+        "label": "Store"
       },
       {
         "href": "/vault/saved",
