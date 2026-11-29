@@ -1,10 +1,11 @@
 // Prototype (not wired into the bot, not deployed): one WhatsApp login by
-// business name + code, then a numbered 1–9 menu per role. Features marked
-// "app" never run inside WhatsApp; the bot replies with the app page link and
-// a "back" word that returns to the same menu. Medicine items never carry
-// medicine names, amounts or bill content in WhatsApp (AGENTS.md hard rule).
+// business name + code, then the same numbered 1–9 menu for everyone in the
+// business. The member is either the owner or a worker (worker 1, worker 2, …).
+// Items marked "app" never run inside WhatsApp: the bot replies with the app
+// page link and a back word that returns to the menu. Medicine items never
+// carry medicine names, amounts or bill content in WhatsApp (AGENTS.md hard rule).
 
-export type Role = "chemist" | "distributor" | "driver";
+export type Member = { kind: "owner" } | { kind: "worker"; n: number };
 
 export type MenuItem = {
   n: number;
@@ -14,64 +15,49 @@ export type MenuItem = {
   mode: "bot" | "app";
   path?: string; // app path for mode "app"
   medicine?: boolean; // touches medicines: never answered in chat with data
+  ownerOnly?: boolean; // only the owner may use it
 };
 
-export const MENUS: Record<Role, MenuItem[]> = {
-  chemist: [
-    { n: 1, label: "Today's list", mode: "bot" },
-    { n: 2, label: "Reminders", mode: "bot" },
-    { n: 3, label: "Stock check", mode: "app", path: "/shop-stock", medicine: true },
-    { n: 4, label: "Purchase bills (photos)", mode: "app", path: "/purchase-invoice", medicine: true },
-    { n: 5, label: "Sales bills (photos)", mode: "app", path: "/sales-bill", medicine: true },
-    { n: 6, label: "Alerts", mode: "bot" },
-    { n: 7, label: "Profit & loss", mode: "app", path: "/gst-books" },
-    { n: 8, label: "Shop unlock (owner)", mode: "bot" },
-    { n: 9, label: "Staff & help", mode: "bot" },
-  ],
-  distributor: [
-    { n: 1, label: "Today's list", mode: "bot" },
-    { n: 2, label: "Orders", mode: "app", path: "/orders", medicine: true },
-    { n: 3, label: "Chemists", mode: "app", path: "/distributor" },
-    { n: 4, label: "Dues", mode: "app", path: "/orders?task=dues" },
-    { n: 5, label: "Stock", mode: "app", path: "/shop-stock", medicine: true },
-    { n: 6, label: "Alerts", mode: "bot" },
-    { n: 7, label: "Reports", mode: "app", path: "/business-analytics" },
-    { n: 8, label: "Shop unlock (owner)", mode: "bot" },
-    { n: 9, label: "Staff & help", mode: "bot" },
-  ],
-  driver: [
-    { n: 1, label: "Go online", mode: "bot" },
-    { n: 2, label: "Today's rides", mode: "bot" },
-    { n: 3, label: "Ride details", mode: "app", path: "/auto-live" },
-    { n: 4, label: "Earnings", mode: "app", path: "/auto-live" },
-    { n: 5, label: "Vehicle papers", mode: "app", path: "/vault" },
-    { n: 6, label: "Alerts", mode: "bot" },
-    { n: 7, label: "Help", mode: "bot" },
-    { n: 8, label: "Staff & help", mode: "bot" },
-    { n: 9, label: "Switch business", mode: "bot" },
-  ],
-};
+export const MENU: MenuItem[] = [
+  { n: 1, label: "Today's list", mode: "bot" },
+  { n: 2, label: "Reminders", mode: "bot" },
+  { n: 3, label: "Stock", mode: "app", path: "/shop-stock", medicine: true },
+  { n: 4, label: "Purchase bills (photos)", mode: "app", path: "/purchase-invoice", medicine: true },
+  { n: 5, label: "Sales bills (photos)", mode: "app", path: "/sales-bill", medicine: true },
+  { n: 6, label: "Alerts", mode: "bot" },
+  { n: 7, label: "Reports", mode: "app", path: "/gst-books" },
+  { n: 8, label: "Team", mode: "bot", ownerOnly: true },
+  { n: 9, label: "Help", mode: "bot" },
+];
 
 export const BACK_WORDS = ["0", "back", "menu", "తిరిగి", "మెనూ"];
 
-export function menuText(role: Role, businessName: string): string {
-  const lines = MENUS[role].map((m) => `${m.n} ${m.label}${m.mode === "app" ? " (opens app)" : ""}`);
-  return `✅ ${businessName}\n${lines.join("\n")}\nSend a number. 0 = this menu.`;
+export function memberName(m: Member): string {
+  return m.kind === "owner" ? "Owner" : `Worker ${m.n}`;
+}
+
+export function menuText(businessName: string, m: Member): string {
+  const lines = MENU.map((i) => `${i.n} ${i.label}${i.mode === "app" ? " (opens app)" : ""}`);
+  return `✅ ${businessName} · ${memberName(m)}\n${lines.join("\n")}\nSend a number. 0 = this menu.`;
 }
 
 export type Routed =
   | { kind: "menu"; text: string }
   | { kind: "bot"; item: MenuItem }
   | { kind: "app"; item: MenuItem; url: string; text: string }
+  | { kind: "denied"; text: string }
   | { kind: "unknown"; text: string };
 
-/** Route one incoming choice from the menu. appBase is e.g. https://fingertip.example (no trailing slash). */
-export function routeChoice(role: Role, businessName: string, input: string, appBase: string): Routed {
+/** Route one incoming choice. appBase is e.g. https://app.example (no trailing slash). */
+export function routeChoice(businessName: string, m: Member, input: string, appBase: string): Routed {
   const s = input.trim().toLowerCase();
-  if (BACK_WORDS.includes(s) || s === "") return { kind: "menu", text: menuText(role, businessName) };
+  if (BACK_WORDS.includes(s) || s === "") return { kind: "menu", text: menuText(businessName, m) };
   const n = Number(s);
-  const item = Number.isInteger(n) ? MENUS[role].find((m) => m.n === n) : undefined;
-  if (!item) return { kind: "unknown", text: `Please send a number from 1 to 9. 0 = menu.` };
+  const item = Number.isInteger(n) ? MENU.find((i) => i.n === n) : undefined;
+  if (!item) return { kind: "unknown", text: "Please send a number from 1 to 9. 0 = menu." };
+  if (item.ownerOnly && m.kind !== "owner") {
+    return { kind: "denied", text: "Only the owner can use this. Send 0 for the menu." };
+  }
   if (item.mode === "bot") return { kind: "bot", item };
   const url = `${appBase}${item.path ?? "/"}`;
   return {

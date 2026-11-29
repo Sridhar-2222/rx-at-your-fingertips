@@ -1,7 +1,9 @@
 import { describe, expect, test } from "bun:test";
-import { BACK_WORDS, MENUS, parseLogin, pickBusiness, routeChoice } from "./wa-bizmenu";
+import { BACK_WORDS, MENU, memberName, parseLogin, pickBusiness, routeChoice, type Member } from "./wa-bizmenu";
 
 const BASE = "https://app.example";
+const OWNER: Member = { kind: "owner" };
+const WORKER1: Member = { kind: "worker", n: 1 };
 
 describe("login text", () => {
   test("name then 4-digit code", () => {
@@ -33,18 +35,19 @@ describe("business pick", () => {
   });
 });
 
-describe("menu routing", () => {
-  test("every role has exactly 9 numbered items", () => {
-    for (const role of Object.keys(MENUS) as (keyof typeof MENUS)[]) {
-      expect(MENUS[role].map((m) => m.n)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9]);
-    }
+describe("generic menu", () => {
+  test("one menu of 9 numbered items for everyone", () => {
+    expect(MENU.map((i) => i.n)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+  });
+  test("member names are owner or worker N", () => {
+    expect(memberName(OWNER)).toBe("Owner");
+    expect(memberName(WORKER1)).toBe("Worker 1");
   });
   test("bot items answer in chat", () => {
-    const r = routeChoice("chemist", "Mega Pharmacy", "1", BASE);
-    expect(r.kind).toBe("bot");
+    expect(routeChoice("Mega Pharmacy", OWNER, "1", BASE).kind).toBe("bot");
   });
   test("app items send the link and a back word, no data", () => {
-    const r = routeChoice("chemist", "Mega Pharmacy", "3", BASE);
+    const r = routeChoice("Mega Pharmacy", WORKER1, "3", BASE);
     expect(r.kind).toBe("app");
     if (r.kind === "app") {
       expect(r.url).toBe("https://app.example/shop-stock");
@@ -53,14 +56,17 @@ describe("menu routing", () => {
     }
   });
   test("medicine items are always app-only", () => {
-    for (const m of MENUS.chemist.filter((x) => x.medicine)) expect(m.mode).toBe("app");
-    for (const m of MENUS.distributor.filter((x) => x.medicine)) expect(m.mode).toBe("app");
+    for (const m of MENU.filter((x) => x.medicine)) expect(m.mode).toBe("app");
+  });
+  test("team is owner-only: worker is refused, owner gets the bot reply", () => {
+    expect(routeChoice("Mega Pharmacy", WORKER1, "8", BASE).kind).toBe("denied");
+    expect(routeChoice("Mega Pharmacy", OWNER, "8", BASE).kind).toBe("bot");
   });
   test("back words return to the menu", () => {
-    for (const w of BACK_WORDS) expect(routeChoice("chemist", "Mega Pharmacy", w, BASE).kind).toBe("menu");
+    for (const w of BACK_WORDS) expect(routeChoice("Mega Pharmacy", WORKER1, w, BASE).kind).toBe("menu");
   });
   test("numbers outside 1–9 and text are refused", () => {
-    expect(routeChoice("chemist", "Mega Pharmacy", "12", BASE).kind).toBe("unknown");
-    expect(routeChoice("chemist", "Mega Pharmacy", "abc", BASE).kind).toBe("unknown");
+    expect(routeChoice("Mega Pharmacy", OWNER, "12", BASE).kind).toBe("unknown");
+    expect(routeChoice("Mega Pharmacy", OWNER, "abc", BASE).kind).toBe("unknown");
   });
 });
