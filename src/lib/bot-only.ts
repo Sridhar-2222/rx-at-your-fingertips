@@ -1,0 +1,45 @@
+// Bot-only mode (owner, 30 Nov 2026: "assume there only back mechanism to every feature of what can be done on a WhatsApp
+// screen with support of BOT and only those features remain, other features stay away for now").
+//
+// The Bharose AI WhatsApp bot is the only front door. Every page except the few below shows one screen that says the work
+// happens in the WhatsApp chat. Nothing is deleted: the code, data, server routes (/api/*) and database stay as the back
+// mechanism the bot uses. To bring the pages back, set BOT_ONLY to false (one change).
+import { WHATSAPP_BOT_NUMBER } from "./launch-flags";
+
+export const BOT_ONLY = true;
+
+/** Pages that stay: required legal pages (Meta / Google), contact, and linking an email account to a WhatsApp number. */
+export const KEPT_PATHS = ["/privacy", "/pages-privacy", "/delete-account", "/terms", "/contact", "/auth", "/reset-password", "/whatsapp-link"] as const;
+
+/** Does this pathname still show its own page in bot-only mode? ("/" shows the bot landing instead.) */
+export function pageStays(pathname: string): boolean {
+  if (!BOT_ONLY) return true;
+  const p = pathname.replace(/\/+$/, "") || "/";
+  return (KEPT_PATHS as readonly string[]).includes(p);
+}
+
+export const BOT_CHAT_URL = `https://wa.me/${WHATSAPP_BOT_NUMBER}?text=Hi`;
+
+type T = { en: string; te: string };
+export const botOnlyText: {
+  title: T; chat: T; emergency: T; hidden: T; linkEmail: T; groups: { icon: string; name: T; does: T }[];
+  privacy: T; deleteAccount: T; terms: T; contact: T; lang: T;
+} = {
+  title: { en: "Bharose AI on WhatsApp", te: "భరోసే AI — WhatsApp లో" },
+  chat: { en: "Chat on WhatsApp", te: "WhatsApp లో చాట్ చేయండి" },
+  emergency: { en: "Emergency: call 108", te: "అత్యవసరం: 108 కి కాల్ చేయండి" },
+  hidden: { en: "This page is not open now — this work happens in the WhatsApp chat.", te: "ఈ పేజీ ఇప్పుడు తెరవదు — ఈ పని WhatsApp చాట్‌లో జరుగుతుంది." },
+  linkEmail: { en: "Already signed in with email before? Link your WhatsApp number once", te: "ఇంతకు ముందు ఈమెయిల్‌తో సైన్ ఇన్ అయ్యారా? మీ WhatsApp నంబర్‌ను ఒక్కసారి లింక్ చేయండి" },
+  groups: [
+    { icon: "👪", name: { en: "Patients and families", te: "రోగులు, కుటుంబాలు" }, does: { en: "Hospital phone numbers, 108, book an auto, keep your papers safe", te: "ఆసుపత్రి ఫోన్ నంబర్లు, 108, ఆటో బుకింగ్, మీ పత్రాలు భద్రంగా" } },
+    { icon: "🏪", name: { en: "Shops and distributors", te: "షాపులు, డిస్ట్రిబ్యూటర్లు" }, does: { en: "Today's money, dues, staff and GST dates; your shop with photos and prices", te: "ఈరోజు డబ్బు, బాకీలు, సిబ్బంది, GST తేదీలు; ఫోటోలు, ధరలతో మీ షాప్" } },
+    { icon: "🛺", name: { en: "Auto and goods drivers", te: "ఆటో, గూడ్స్ డ్రైవర్లు" }, does: { en: "Rides come to you in the chat", te: "రైడ్లు చాట్‌లోనే మీకు వస్తాయి" } },
+    { icon: "💼", name: { en: "Jobs", te: "ఉద్యోగాలు" }, does: { en: "Find a job or hire staff", te: "ఉద్యోగం వెతకండి లేదా సిబ్బందిని తీసుకోండి" } },
+    { icon: "🤝", name: { en: "Helpers and services", te: "సహాయకులు, సేవలు" }, does: { en: "Workers, services and rent near you", te: "దగ్గరలో పనివారు, సేవలు, అద్దె" } },
+  ],
+  privacy: { en: "Privacy", te: "గోప్యత" },
+  deleteAccount: { en: "Delete account", te: "ఖాతా తొలగింపు" },
+  terms: { en: "Terms", te: "నిబంధనలు" },
+  contact: { en: "Contact", te: "సంప్రదించండి" },
+  lang: { en: "తెలుగు", te: "English" },
+};

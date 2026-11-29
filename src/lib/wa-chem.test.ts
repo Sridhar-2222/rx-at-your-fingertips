@@ -1,12 +1,12 @@
-// Bot v35 chemist desk: the WhatsApp TODAY list must be the page's own list (one set of rules), told without names.
+// Bot v35/v36 chemist desk: the WhatsApp TODAY list must be the page's own list (one set of rules), told without names.
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { buildList, type Inputs } from "./morning-list";
-import { todayText, toInputs, type ChemRaw } from "../../whatsapp/smooth-responder-v35/chemist";
+import { todayText, toInputs, type ChemRaw } from "../../whatsapp/smooth-responder-v36/chemist";
 
 test("the bot's list rules are a byte-for-byte copy of the page's (src/lib/morning-list.ts)", () => {
   const page = readFileSync(new URL("./morning-list.ts", import.meta.url), "utf8");
-  const bot = readFileSync(new URL("../../whatsapp/smooth-responder-v35/morning.ts", import.meta.url), "utf8");
+  const bot = readFileSync(new URL("../../whatsapp/smooth-responder-v36/morning.ts", import.meta.url), "utf8");
   expect(bot).toBe(page);
 });
 
@@ -23,9 +23,10 @@ const raw: ChemRaw = {
   money: { today: 0, month_sale: 0, month_buy: 0 }, last_payment: null,
 };
 
-test("WhatsApp shows one numbered line per item of the page's list, in the same order", () => {
+test("v36: WhatsApp tells only the money, dues, yesterday and GST items of the page's list, in the same order", () => {
   const page = buildList(toInputs(raw) as Inputs).items;
+  const told = page.filter((i) => ["yesterday", "you_owe", "to_collect", "gst"].includes(i.kind));
   const wa = todayText(raw, "en");
-  expect(wa.paths.length).toBe(page.length);
-  expect(page.every((i) => i.kind === "season" || i.kind === "gst" || i.kind === "yesterday" || typeof i.n === "number")).toBe(true);
+  expect((wa.match(/^\d+\. /gm) ?? []).length).toBe(told.length);
+  expect(wa).not.toMatch(/out of stock|expired|customer request|page|http/i);
 });
