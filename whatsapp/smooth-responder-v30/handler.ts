@@ -48,6 +48,8 @@ import { handleWaJobs, type Job as WaJob, type JobsOps as WaJobsOps, type JobsSt
 import { isHeldStatus, signalsOf, type Signal } from "./guard.ts";
 import { handleBizMenu, type BizMenuOps } from "./bizmenu.ts";
 
+type BizLoginRow = { business_id: string; legal_name: string; kind: "owner" | "worker"; worker_n: number | null };
+
 export type Env = (k: string) => string | undefined;
 export type QueueRow = { id: number; payload: unknown; attempts: number };
 export type Deps = {
@@ -988,12 +990,34 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
       return out;
     },
   };
+  // v30: owner menu sessions and business login (wa_biz_login, wa_biz_sessions; service role only).
+  const bizmenu: BizMenuOps = {
+    appBase: (env?.("APP_PUBLIC_URL") || DEFAULT_APP_URL).replace(/\/$/, ""),
+    async login(name, code) {
+      const r = must(await db.rpc("wa_biz_login", { p_name: name, p_code: code }));
+      return ((r.data ?? []) as BizLoginRow[])[0] ?? null;
+    },
+    async session(n) {
+      const d = must(await db.from("wa_biz_sessions").select("business_id, business_name, kind, worker_n, expires_at").eq("wa_number", n).maybeSingle()).data;
+      if (!d || new Date(d.expires_at).getTime() < Date.now()) return null;
+      return { business_id: d.business_id, business_name: d.business_name, member: d.kind === "owner" ? { kind: "owner" } : { kind: "worker", n: d.worker_n } };
+    },
+    async setSession(n, s) {
+      must(await db.from("wa_biz_sessions").upsert({
+        wa_number: n, business_id: s.business_id, business_name: s.business_name,
+        kind: s.member.kind, worker_n: s.member.kind === "worker" ? s.member.n : null,
+        expires_at: new Date(Date.now() + 15 * 60_000).toISOString(),
+      }));
+    },
+    async clearSession(n) { must(await db.from("wa_biz_sessions").delete().eq("wa_number", n)); },
+  };
   return {
     hj,
     waJobs,
     kaJoin,
     jobs,
     vault,
+    bizmenu,
     store, ops, seva, shops: shopsOps, autos, voice, later, drivers, background, log,
     async specialDue() {
       const rows = (must(await db.rpc("special_wa_due_svc")).data ?? []) as SpecialDue[];
