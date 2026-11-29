@@ -23,17 +23,32 @@ fi
 echo "Applied $(ls "$root"/supabase/migrations/*.sql | wc -l) migrations"
 audit="$(psql "$T" -qAt -v ON_ERROR_STOP=1 -f "$root/supabase/tests/security-audit.sql")"
 [ -n "$audit" ] || { echo "FAIL metadata security audit returned no rules" >&2; exit 1; }
+# KEEP_GOING=1 (used by scripts/ci-local.sh) reports every failure instead of stopping at the first one.
+KEEP_GOING="${KEEP_GOING:-0}"
+fails=0; errs=0
 while IFS='|' read -r rule violations ok; do
-  [ "$ok" = "t" ] || { echo "FAIL metadata security audit: $rule — $violations" >&2; exit 1; }
+  if [ "$ok" != "t" ]; then
+    echo "FAIL metadata security audit: $rule — $violations"
+    [ "$KEEP_GOING" = "1" ] || exit 1
+    fails=$((fails + 1)); continue
+  fi
   echo "PASS metadata security audit: $rule"
 done <<< "$audit"
-fails=0
 for f in "$root"/supabase/tests/[1-9]*.sql; do
   [ -e "$f" ] || continue
-  out="$(psql "$T" -qAt -v ON_ERROR_STOP=1 -f "$f" 2>&1)" || { echo "$out"; echo "ERROR in $f"; exit 1; }
+  if ! out="$(psql "$T" -qAt -v ON_ERROR_STOP=1 -f "$f" 2>&1)"; then
+    echo "$out"; echo "ERROR in $(basename "$f")"
+    [ "$KEEP_GOING" = "1" ] || exit 1
+    errs=$((errs + 1)); continue
+  fi
   echo "$out" | grep -E "^(PASS|FAIL)" || true
   fails=$((fails + $(echo "$out" | grep -c "^FAIL" || true)))
 done
+if [ "$KEEP_GOING" = "1" ]; then
+  "$root/scripts/local-stock-order-concurrency.sh" "$T" || { echo "ERROR in local-stock-order-concurrency.sh"; errs=$((errs + 1)); }
+  [ "$fails" -eq 0 ] && [ "$errs" -eq 0 ] || { echo "$fails FAILED, $errs test files stopped with an error"; exit 1; }
+  echo "All SQL access and concurrency tests passed"; exit 0
+fi
 [ "$fails" -eq 0 ] || { echo "$fails FAILED"; exit 1; }
 "$root/scripts/local-stock-order-concurrency.sh" "$T"
 echo "All SQL access and concurrency tests passed"
