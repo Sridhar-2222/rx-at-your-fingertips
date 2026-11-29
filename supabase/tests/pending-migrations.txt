@@ -1,2 +1,1 @@
 20261128060000_wa_hospital_reg.sql
-20261129181023_wa_chemist_desk.sql
