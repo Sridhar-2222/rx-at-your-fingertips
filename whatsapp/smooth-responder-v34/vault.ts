@@ -170,8 +170,8 @@ export async function handleVault(m: Inbound, lang: Lang, ops: VaultOps): Promis
       await ops.clear(n);
       return T(lang, `🗑️ తీసేశాం: ${last.title}`, `🗑️ Removed: ${last.title}`);
     }
-    return T(lang, "గత గంటలో ఇక్కడ సేవ్ చేసిన పత్రం ఏదీ లేదు. పాతవి యాప్‌లోని Store లో తీసేయవచ్చు.",
-      "Nothing saved here in the last hour to remove. Older papers can be removed in the Store in the app.");
+    return T(lang, "గత గంటలో ఇక్కడ సేవ్ చేసిన పత్రం ఏదీ లేదు. పాతవి Store పేజీలో తీసేయవచ్చు.",
+      "Nothing saved here in the last hour to remove. Older papers can be removed on the Store page.");
   }
   const { vault } = await ops.state(n);
   if (!vault) return undefined;

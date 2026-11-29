@@ -199,7 +199,7 @@ export async function handleShops(m: Inbound, lang: Lang, appUrl: string, sh: Sh
     const kept = await sh.keepPhoto(m.media.id, m.media.mime, m.phoneNumberId);
     if (kept === "too_big") return T(lang, "ఫోటో 5 MB కంటే పెద్దది. చిన్న ఫోటో పంపండి.", "The photo is over 5 MB. Send a smaller photo.");
     if (kept === "bad_type") return T(lang, "JPG లేదా PNG ఫోటో మాత్రమే.", "Only JPG or PNG photos.");
-    if (kept === "not_configured") return T(lang, "ఫోటోలు చేర్చడం త్వరలో. ఇప్పటికి యాప్‌లో చేర్చండి: ", "Adding photos on WhatsApp opens soon. For now add them in the app: ") + `${base}/shop/${me.word}`;
+    if (kept === "not_configured") return T(lang, "ఫోటోలు చేర్చడం త్వరలో. ఇప్పటికి ఈ పేజీలో చేర్చండి: ", "Adding photos on WhatsApp opens soon. For now add them on this page: ") + `${base}/shop/${me.word}`;
     if (kept.check === "medicine") return medRefused(lang);
     const { name, price } = parseCaption(caption);
     if (!cleanText(name, 80)) {
@@ -337,9 +337,9 @@ export async function handleShops(m: Inbound, lang: Lang, appUrl: string, sh: Sh
         const reqs = await sh.myRequests(m.from);
         if (!reqs.length) return T(lang, "ఇంకా అభ్యర్థనలు లేవు. మీ షాప్ లింక్ పంచండి (3).", "No requests yet. Share your shop link (3).");
         return `📥 ${T(lang, "కస్టమర్ అభ్యర్థనలు", "Customer requests")}\n${reqs.map((r, i) => {
-          const who = r.customer_wa ? `+${r.customer_wa}` : (r.phone ?? T(lang, "యాప్ కస్టమర్", "app customer"));
+          const who = r.customer_wa ? `+${r.customer_wa}` : (r.phone ?? T(lang, "ఆన్‌లైన్ కస్టమర్", "online customer"));
           return `${i + 1}. ${r.product ?? "—"} · ${who} · ${dayText(r.created_at)}${r.customer_wa ? `\n   💬 https://wa.me/${r.customer_wa}` : ""}`;
-        }).join("\n")}\n${T(lang, "అన్నీ యాప్‌లో", "All in the app")}: ${base}/shop/${me.word}?tab=edit\n0 – ${T(lang, "మెనూ", "Menu")}`;
+        }).join("\n")}\n${T(lang, "అన్నీ ఈ పేజీలో", "All on this page")}: ${base}/shop/${me.word}?tab=edit\n0 – ${T(lang, "మెనూ", "Menu")}`;
       }
       if (n === 2) {
         const list = (await sh.myProducts(m.from)).filter((x) => x.active).slice(0, 20);

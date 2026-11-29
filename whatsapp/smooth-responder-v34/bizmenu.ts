@@ -66,7 +66,7 @@ const one = (text: string): Out[] => [{ text }];
 const who = (m: Member, lang: Lang) => (m.kind === "owner" ? t(lang, "యజమాని", "Owner") : t(lang, `సిబ్బంది ${m.n}`, `Worker ${m.n}`));
 
 export function bizMenuText(name: string, m: Member, lang: Lang): string {
-  const lines = BIZ_ITEMS.map((i) => `${i.n} – ${t(lang, i.te, i.en)}${i.mode === "app" ? t(lang, " (యాప్ తెరుచుకుంటుంది)", " (opens the app)") : ""}`);
+  const lines = BIZ_ITEMS.map((i) => `${i.n} – ${t(lang, i.te, i.en)}${i.mode === "app" ? t(lang, " (పేజీ తెరుచుకుంటుంది)", " (opens the page)") : ""}`);
   return [`✅ ${name} · ${who(m, lang)}`, ...lines, t(lang, "సంఖ్య పంపండి. 0 = ఈ మెనూ.", "Send a number. 0 = this menu.")].join("\n");
 }
 
@@ -78,8 +78,8 @@ export function parseLogin(text: string): { name: string; code: string } | null 
 }
 
 const notLinked = (lang: Lang) => t(lang,
-  "ఈ WhatsApp నంబర్ ఇంకా మీ యాప్ ఖాతాకు లింక్ కాలేదు. యాప్‌లో ఒకసారి: ఖాతా → WhatsApp లింక్ → కోడ్ తీసుకుని, ఇక్కడ LINK <కోడ్> పంపండి. 0 = మెనూ.",
-  "This WhatsApp number is not linked to your app account yet. Once, in the app: Account → Link WhatsApp → get the code, then send LINK <code> here. 0 = menu.");
+  "ఈ WhatsApp నంబర్ ఇంకా మీ ఖాతాకు లింక్ కాలేదు. ఒకసారి, పేజీలో: ఖాతా → WhatsApp లింక్ → కోడ్ తీసుకుని, ఇక్కడ LINK <కోడ్> పంపండి. 0 = మెనూ.",
+  "This WhatsApp number is not linked to your account yet. Once, on the page: Account → Link WhatsApp → get the code, then send LINK <code> here. 0 = menu.");
 
 const notReady = (lang: Lang, label: string) =>
   t(lang, `${label}: ఇప్పుడు చూపించలేకపోయాం. కాసేపాగి మళ్ళీ పంపండి. 0 = మెనూ`, `${label}: not available right now. Please try again in a little while. 0 = menu`);
@@ -145,16 +145,16 @@ export async function handleBizMenu(m: Inbound, lang: Lang, ops: BizMenuOps): Pr
     }
     // App items: owner only for now (owner, 29 Nov 2026).
     if (s.member.kind !== "owner") {
-      return one(t(lang, `${label}: సిబ్బందికి యాప్ లింక్ త్వరలో వస్తుంది. ఇప్పటికి యజమానిని అడగండి. 0 = మెనూ.`,
-        `${label}: app links for workers are coming soon. For now, please ask the owner. Send 0 for the menu.`));
+      return one(t(lang, `${label}: సిబ్బందికి పేజీ లింక్ త్వరలో వస్తుంది. ఇప్పటికి యజమానిని అడగండి. 0 = మెనూ.`,
+        `${label}: page links for workers are coming soon. For now, please ask the owner. Send 0 for the menu.`));
     }
     const role = await ops.appRole(n, s.business_id);
     if (role !== "owner" && role !== "admin") return one(notLinked(lang));
     const code = item.path ? await ops.goCode(n, item.path) : null;
     if (!code) return one(t(lang, "ఇప్పుడు లింక్ చేయలేకపోయాం. కాసేపాగి మళ్ళీ సంఖ్య పంపండి.", "Could not make the link now. Please send the number again in a little while."));
     return one(t(lang,
-      `${label}: ఇక్కడ నొక్కండి — యాప్ నేరుగా తెరుచుకుంటుంది, సైన్ ఇన్ అవసరం లేదు:\n${ops.appBase}/go/${code}\n⏱ 10 నిమిషాలు, ఒక్కసారి మాత్రమే పనిచేస్తుంది. అయ్యాక 0 పంపండి.`,
-      `${label}: tap here — the app opens straight away, no sign-in needed:\n${ops.appBase}/go/${code}\n⏱ Works once, for 10 minutes. Send 0 when you are done.`));
+      `${label}: ఇక్కడ నొక్కండి — పేజీ నేరుగా తెరుచుకుంటుంది, సైన్ ఇన్ అవసరం లేదు:\n${ops.appBase}/go/${code}\n⏱ 10 నిమిషాలు, ఒక్కసారి మాత్రమే పనిచేస్తుంది. అయ్యాక 0 పంపండి.`,
+      `${label}: tap here — the page opens straight away, no sign-in needed:\n${ops.appBase}/go/${code}\n⏱ Works once, for 10 minutes. Send 0 when you are done.`));
   }
   const login = parseLogin(text);
   if (!login) return undefined;

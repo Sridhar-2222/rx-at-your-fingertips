@@ -52,7 +52,7 @@ export function sampleClerk(lang: Lang): string {
     t(lang, "కొనుగోలు బిల్లులు: 12 సేవ్ · 3 మీ చెక్ కోసం", "Purchase bills: 12 saved · 3 waiting for you"),
     t(lang, "అమ్మకం బిల్లులు: 46 సేవ్ · 2 మీ చెక్ కోసం", "Sales bills: 46 saved · 2 waiting for you"),
     t(lang, "ఫోటో మళ్ళీ తీయాలి: 1", "Photo to take again: 1"),
-    t(lang, "చెక్ చేయడానికి 1 పంపండి (యాప్ తెరుచుకుంటుంది). 0 = మెనూ", "Check them: send 1 (opens the app). 0 = menu")].join("\n");
+    t(lang, "చెక్ చేయడానికి 1 పంపండి (పేజీ తెరుచుకుంటుంది). 0 = మెనూ", "Check them: send 1 (opens the page). 0 = menu")].join("\n");
 }
 
 export function sampleAdmin(lang: Lang): string {

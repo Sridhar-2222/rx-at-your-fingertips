@@ -129,8 +129,8 @@ export async function handleAutos(m: Inbound, lang: Lang, ops: AutoOps): Promise
     if (!r.ok) return say(lang, "ఈ నంబర్‌తో నమోదు కుదరదు (భారత మొబైల్ నంబర్ కావాలి).", "This number can't be registered (an Indian mobile number is needed).");
     const ten = n.replace(/^91/, "");
     return say(lang,
-      `✅ ${r.new ? "నమోదు అయింది" : "మీ కోడ్"}! Fingertip ఆటో యాప్‌లో ప్రయాణికుడిగా చేరండి:\n1. యాప్: ${APK_URL}\n2. "🧍 ప్రయాణికుడు" ఎంచుకోండి\n3. ఫోన్: *${ten}* · కోడ్: *${r.code}*\n(వాట్సాప్‌లో బుక్ చేయడానికి యాప్ అవసరం లేదు: AUTO పంపండి.)`,
-      `✅ ${r.new ? "Registered" : "Your code"}! Join the Fingertip Auto app as a passenger:\n1. App: ${APK_URL}\n2. Choose "🧍 Passenger"\n3. Phone: *${ten}* · Code: *${r.code}*\n(No app needed to book on WhatsApp: send AUTO.)`);
+      `✅ ${r.new ? "నమోదు అయింది" : "మీ కోడ్"}! Fingertip ఆటోలో ప్రయాణికుడిగా చేరండి:\n1. లింక్: ${APK_URL}\n2. "🧍 ప్రయాణికుడు" ఎంచుకోండి\n3. ఫోన్: *${ten}* · కోడ్: *${r.code}*\n(వాట్సాప్‌లో బుక్ చేయడానికి AUTO పంపితే చాలు.)`,
+      `✅ ${r.new ? "Registered" : "Your code"}! Join Fingertip Auto as a passenger:\n1. Link: ${APK_URL}\n2. Choose "🧍 Passenger"\n3. Phone: *${ten}* · Code: *${r.code}*\n(To book on WhatsApp, just send AUTO.)`);
   }
   if (isAutoWord(text)) {
     const o = await ops.open(n);

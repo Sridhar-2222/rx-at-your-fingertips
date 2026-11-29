@@ -80,7 +80,7 @@ export function entriesText(lang: Lang, rows: EntryRow[]): string {
     out.push(`${name}: ${parts.join(" · ")}`);
   }
   out.push(total
-    ? t(lang, "చూడటానికి: 1 = కొనుగోలు బిల్లులు, 2 = అమ్మకం బిల్లులు (యాప్ తెరుచుకుంటుంది). 0 = మెనూ", "To open them: 1 = purchase bills, 2 = sales bills (opens the app). 0 = menu")
+    ? t(lang, "చూడటానికి: 1 = కొనుగోలు బిల్లులు, 2 = అమ్మకం బిల్లులు (పేజీ తెరుచుకుంటుంది). 0 = మెనూ", "To open them: 1 = purchase bills, 2 = sales bills (opens the page). 0 = menu")
     : foot(lang));
   return out.join("\n");
 }
@@ -136,7 +136,7 @@ export function firstFree(taken: number[]): number | null {
 
 // ---------- 6: staff activity ----------
 export function staffText(lang: Lang, rows: StaffRow[]): string {
-  const out = [t(lang, "👥 సిబ్బంది పనులు · గత 7 రోజులు (యాప్‌లో ఎంట్రీలు)", "👥 Staff activity · last 7 days (entries in the app)")];
+  const out = [t(lang, "👥 సిబ్బంది పనులు · గత 7 రోజులు (పేజీలో ఎంట్రీలు)", "👥 Staff activity · last 7 days (entries on the pages)")];
   const busy = rows.filter((r) => r.purchase + r.sale + r.product > 0)
     .sort((a, b) => (b.purchase + b.sale + b.product) - (a.purchase + a.sale + a.product));
   if (!busy.length) out.push(t(lang, "గత 7 రోజుల్లో ఎంట్రీలు లేవు.", "No entries in the last 7 days."));

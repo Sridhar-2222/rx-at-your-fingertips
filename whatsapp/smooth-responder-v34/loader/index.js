@@ -27,7 +27,7 @@
 // Rollback to v28: CODE_ID "v28_b64", CODE_SHA256 "29be6d14e645754a18248bd30b67f2d83471664e5b4a87d1d02a5de45c07c9ee", CLIENT_NAME "Xr".
 import { createClient } from "npm:@supabase/supabase-js@2";
 const CODE_ID = "v34_b64";
-const CODE_SHA256 = "87e1e8e21fbeb3c12d08e161cdd94c1a7b3eb582533ee30db5a5ee46c6456ade";
+const CODE_SHA256 = "71d7af599899bf0ff6e896100c678c9cf899e7e4810edfe75b83c7d878257bed";
 const CLIENT_NAME = "es"; // the bundle's local name for createClient (v29e: eo, v30: uo, v31: co, v32: Oo, v33: Wo, v34: es)
 function fail(msg) {
   console.error("boot_failed", msg);

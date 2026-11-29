@@ -181,7 +181,7 @@ export function replyFor(intent: Intent, lang: Lang, appUrl: string): string | n
         : `Welcome to Bharose AI 🙏 (by Fingertip)\nWho are you? Reply one number:\n1 – ${NAMES.patient[1]}\n2 – ${NAMES.chemist[1]}\n3 – ${NAMES.distributor[1]}\n4 – ${NAMES.doctor[1]}\n5 – ${NAMES.hospital[1]}\n6 – ${NAMES.business[1]}\n7 – ${NAMES.search[1]}\n8 – 🤝 Fingertip Seva (work, services, rent, transport)\n9 – 💼 Jobs (find a job · send resume · hire)\n🛺 Need an auto? Send AUTO, or a voice note saying where to go. To book for later (e.g. tomorrow), send LATER.\n📁 Send a photo or PDF to keep it in your free Bharose AI Store (MY PAPERS to see them).\nSend TELUGU for Telugu. Send STOP to opt out.`;
     case "demo": case "demo_1": case "demo_2": case "demo_3": case "demo_4": return DEMO[lang][intent];
     case "hdemo": case "hdemo_1": case "hdemo_2": case "hdemo_3": case "hdemo_4": case "hdemo_5": return HDEMO[lang][intent];
-    case "hotel": return (te ? "Fingertip Easy Hotel యాప్ తెరవండి: " : "Open Fingertip Easy Hotel: ") + HOTEL_APP_URL;
+    case "hotel": return (te ? "Fingertip Easy Hotel తెరవండి: " : "Open Fingertip Easy Hotel: ") + HOTEL_APP_URL;
     case "lang_te": return replyFor("menu", "te", appUrl);
     case "lang_en": return replyFor("menu", "en", appUrl);
     case "search": case "patient": case "chemist": case "distributor": case "doctor": case "hospital": case "business": {
@@ -345,7 +345,7 @@ export async function processPayload(payload: unknown, store: BotStore, send: Se
             ...target, type: "interactive", interactive: {
               type: "cta_url",
               body: { text: lang === "te" ? "Fingertip Easy Hotel తెరవండి. అవసరమైతే మీ ChatGPT ఖాతాతో సైన్ ఇన్ చేయండి." : "Open Fingertip Easy Hotel. Sign in with your ChatGPT account if prompted." },
-              action: { name: "cta_url", parameters: { display_text: "Open Hotel App", url: HOTEL_APP_URL } },
+              action: { name: "cta_url", parameters: { display_text: "Open Hotel", url: HOTEL_APP_URL } },
             },
           }, m.phoneNumberId)
           : await send(textReply, m.phoneNumberId);

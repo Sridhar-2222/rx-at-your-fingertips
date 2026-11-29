@@ -139,17 +139,17 @@ const T = (lang: Lang, te: string, en: string) => (lang === "te" ? te : en);
 /** v8 (owner, 21 Nov 2026): WhatsApp's Commerce Policy prohibits buying/selling medicines in a chat, so the bot never
  * takes, confirms or updates a medicine order. It only points to the app's order page. */
 export function orderInApp(lang: Lang, appUrl: string): string {
-  return T(lang, `ఇది యాప్‌లో మాత్రమే చేయవచ్చు: ${appUrl}`, `This is done in the app only: ${appUrl}`);
+  return T(lang, `ఇది పేజీలో మాత్రమే చేయవచ్చు: ${appUrl}`, `This is done on the page only: ${appUrl}`);
 }
 
 /** v9: documents (prescriptions, reports, bills) are added in the app, not sent on WhatsApp. */
 export function docsInApp(lang: Lang, appUrl: string): string {
-  return T(lang, `ఫోటోలు, పత్రాలు యాప్‌లో చేర్చండి: ${appUrl}/my-records?task=records`, `Please add photos and documents in the app: ${appUrl}/my-records?task=records`);
+  return T(lang, `ఫోటోలు, పత్రాలు ఈ పేజీలో చేర్చండి: ${appUrl}/my-records?task=records`, `Please add photos and documents on this page: ${appUrl}/my-records?task=records`);
 }
 
 export function linkHelp(lang: Lang, appUrl: string): string {
   return T(lang,
-    `ముందు మీ వాట్సాప్‌ను యాప్‌తో లింక్ చేయండి: ${appUrl}/whatsapp-link తెరిచి, చూపిన కోడ్‌ను LINK 123456 లా ఇక్కడ పంపండి.`,
+    `ముందు మీ వాట్సాప్‌ను మీ ఖాతాతో లింక్ చేయండి: ${appUrl}/whatsapp-link తెరిచి, చూపిన కోడ్‌ను LINK 123456 లా ఇక్కడ పంపండి.`,
     `First link this WhatsApp to your account: open ${appUrl}/whatsapp-link and send the code shown there here, like LINK 123456.`);
 }
 
@@ -178,8 +178,8 @@ export async function handleOps(m: Inbound, lang: Lang, appUrl: string, ops: Ops
       const me = await ops.whoami(m.from);
       return T(lang, "లింక్ అయింది ✅\n", "Linked ✅\n") + linkedMenu(lang, me.first_name);
     }
-    if (r === "too_many") return T(lang, "చాలా తప్పు ప్రయత్నాలు. ఒక గంట తర్వాత యాప్‌లో కొత్త కోడ్ తీసుకోండి.", "Too many wrong tries. Get a new code in the app after an hour.");
-    return T(lang, "కోడ్ సరిగా లేదు లేదా గడువు ముగిసింది. యాప్‌లో కొత్త కోడ్ తీసుకోండి.", "That code is wrong or expired. Get a new code in the app.");
+    if (r === "too_many") return T(lang, "చాలా తప్పు ప్రయత్నాలు. ఒక గంట తర్వాత లింక్ పేజీలో కొత్త కోడ్ తీసుకోండి.", "Too many wrong tries. Get a new code on the link page after an hour.");
+    return T(lang, "కోడ్ సరిగా లేదు లేదా గడువు ముగిసింది. లింక్ పేజీలో కొత్త కోడ్ తీసుకోండి.", "That code is wrong or expired. Get a new code on the link page.");
   }
 
   if (cmd.t === "join") {
@@ -201,7 +201,7 @@ export async function handleOps(m: Inbound, lang: Lang, appUrl: string, ops: Ops
 
   if (cmd.t === "unlink") {
     await ops.unlink(m.from);
-    return T(lang, "ఈ నంబర్ లింక్ తీసివేశాం. మళ్ళీ కావాలంటే యాప్‌లో లింక్ చేయండి.", "This number is no longer linked. You can link it again from the app.");
+    return T(lang, "ఈ నంబర్ లింక్ తీసివేశాం. మళ్ళీ కావాలంటే లింక్ పేజీలో లింక్ చేయండి.", "This number is no longer linked. You can link it again on the link page.");
   }
 
   // v7: forward-to-save. Links in any ordinary message, SAVE <text>, or forwarded text → Bharose AI Store → Saved.
@@ -258,7 +258,7 @@ export async function handleOps(m: Inbound, lang: Lang, appUrl: string, ops: Ops
   if (cmd.t === "order") return orderInApp(lang, base);
 
   // v9: no chemist-shop contact over WhatsApp; shops are in the app.
-  if (cmd.t === "shop") return T(lang, `మీ షాపులు యాప్‌లో: ${base}/my-shops`, `Your shops are in the app: ${base}/my-shops`);
+  if (cmd.t === "shop") return T(lang, `మీ షాపులు ఇక్కడ: ${base}/my-shops`, `Your shops are here: ${base}/my-shops`);
 
   // v10: a number with nothing waiting is the front-desk menu choice — the base bot answers it.
   if (cmd.t === "pick") return undefined;

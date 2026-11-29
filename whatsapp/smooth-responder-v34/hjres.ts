@@ -113,7 +113,7 @@ export function openingPage(p: HjProfile, code: string, phone: string, l: Lang, 
     T(l, "కావాల్సింది: ✅ వివరాలు · 🪪 ప్రూఫ్ అందింది — చెక్ చేశాక ✅ Verified వస్తుంది",
       "Needed: ✅ details · 🪪 proof received — ✅ Verified after our check"),
     "━━━━━━━━━━━━━━",
-    T(l, "యాప్‌లో \"వాట్సాప్‌తో లాగిన్\" నొక్కితే ఈ వివరాలు అక్కడ వస్తాయి.", "Tap \"Login with WhatsApp\" in the app and these details appear there."),
+    T(l, "Health Jobs పేజీలో \"వాట్సాప్‌తో లాగిన్\" నొక్కితే ఈ వివరాలు అక్కడ వస్తాయి.", "Tap \"Login with WhatsApp\" on the Health Jobs page and these details appear there."),
   ].join("\n");
 }
 
@@ -125,7 +125,7 @@ const fileOf = (m: Inbound): HjMedia | null =>
 export async function handleHj(m: Inbound, lang: Lang, ops: HjOps): Promise<string | undefined> {
   const text = (m.kind === "text" ? m.text || "" : "").trim();
   if (m.kind === "text" && /^jobs\s+login\s+[A-Z0-9]{10}$/i.test(text)) {
-    return T(lang, "✅ లాగిన్ అయింది. ఇప్పుడు యాప్‌కి తిరిగి వెళ్ళండి.", "✅ Logged in. Go back to the app now.");
+    return T(lang, "✅ లాగిన్ అయింది. ఇప్పుడు Health Jobs పేజీకి తిరిగి వెళ్ళండి.", "✅ Logged in. Go back to the Health Jobs page now.");
   }
   if (m.kind === "text" && START.test(text)) {
     const st = await ops.state(m.from);
