@@ -52,10 +52,14 @@ export function SiteShell({ children, brand: pageBrand }: { children: ReactNode;
     <div lang={lang} className="flex min-h-screen flex-col bg-background text-foreground">
       <header className="sticky top-0 z-20 border-b border-border bg-background/90 text-foreground backdrop-blur">
         <div className="mx-auto flex max-w-3xl items-center justify-between gap-2 px-4 py-3 sm:gap-3">
-          <Link to={brand?.to ?? (app ? verticalPath(app) : "/")} className="flex min-h-11 min-w-0 items-center gap-2 font-display text-base font-bold leading-tight sm:text-xl">
+          <Link to={brand?.to ?? (app ? verticalPath(app) : "/")} aria-label={brand ? t(brand.name) : app ? t(verticalName[app]) : "Rx Fingertip"} className="@container flex min-h-11 min-w-0 flex-1 items-center gap-2 font-display text-base font-bold leading-tight sm:text-xl">
             <span aria-hidden className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-accent text-accent-foreground">{brand ? (brand.to === "/transport" ? <Car className="h-5 w-5" /> : brand.to === "/seva" ? <span className="text-lg">🤝</span> : brand.to === "/shop" ? <span className="text-lg">🛍️</span> : brand.to === "/p" ? <span className="text-lg">💼</span> : <Lock className="h-5 w-5" />) : "Rx"}</span>
-            {/* Wraps inside its own space on small phones instead of running under the bell (owner screenshot 22 Nov). */}
-            <span className="min-w-0 [overflow-wrap:anywhere]">{brand ? t(brand.name) : app ? t(verticalName[app]) : "Rx Fingertip"}</span>
+            {/* Wraps only between words, never inside one ("Fingert / ip", owner screenshot 29 Nov), up to two lines.
+                When the bell/account/language buttons leave too little room (big phone text), only the badge shows
+                instead of a clipped or broken name. The badge already says Rx, so the default name is "Fingertip". */}
+            <span aria-hidden className="hidden min-w-0 [overflow-wrap:normal] @[7rem]:line-clamp-2 max-[400px]:text-sm">
+              {brand ? t(brand.name) : app ? t(verticalName[app]) : "Fingertip"}
+            </span>
           </Link>
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <AccountButton />

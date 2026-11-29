@@ -9,8 +9,8 @@
 export const QR_JOIN_ENABLED: boolean = false;
 
 /**
- * WhatsApp number of the Fingertip bot (digits only, with country code) used by "Link my WhatsApp".
- * Now: the Meta TEST number from the owner's setup (Phone Number ID 1242742535598163), which only reaches
- * allow-listed recipients. At launch: change to the verified business number.
+ * WhatsApp number of the Bharose AI bot (digits only, with country code) used by "Link my WhatsApp".
+ * Live business number since 28 Nov 2026 (same as role-vault BOT_NUMBER and wa-go BOT_NUMBER; a test keeps them equal).
+ * Was the Meta TEST number 15551455973 until owner phone test 29 Nov 2026 showed link codes going there.
  */
-export const WHATSAPP_BOT_NUMBER: string = "15551455973";
+export const WHATSAPP_BOT_NUMBER: string = "917842449808";
