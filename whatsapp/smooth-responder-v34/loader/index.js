@@ -4,8 +4,8 @@
 // together and redeploy this file.
 // v34 = v33 + role menus (rolemenu.ts): front-desk roles 1–6 open a WhatsApp list of that role's Fingertip Vault screens;
 //        each row sends a one-time signed-in /go link (wa_go_create). Patients get the WhatsApp account on the tap;
-//        business roles are offered LINK or "New account" (never made silently). The bot greets as "Bharose" and
-//        the Vault is called "Bharose AI Store" (owner, 29 Nov 2026).
+//        business roles are offered LINK or "New account" (never made silently). The bot greets as "Bharose AI",
+//        the Vault is "Bharose AI Store", and no reply says "app" (owner, 29 Nov 2026).
 // v33 = v32 + shop menu items 3–6 with the shop's REAL figures and worker login codes (ADD / REMOVE n) in item 5 (real.ts);
 //        real data needs the owner code AND a linked owner/admin account; item 3 keeps the marked sample until GST bills are posted.
 // v32 = v31 + shop menu items 3–6 answer with clearly marked SAMPLE figures; 7 = real GST due dates (sample.ts).
