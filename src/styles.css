@@ -68,26 +68,27 @@
   --warm-foreground: oklch(0.42 0.1 55);
 }
 
-/* Fingertip Vault = the owner's Bharose design (owner, 28 Nov 2026: "Use my design"; tokens from Pocketkeeper
+/* Softened 29 Nov 2026 (owner: no dark colours): navy 0.36 → medium blue 0.5, text 0.22 → 0.3; contrast on cream stays above 4.5:1.
+   Fingertip Vault = the owner's Bharose design (owner, 28 Nov 2026: "Use my design"; tokens from Pocketkeeper
    Insight Hub). Worn on the /vault pages and on the standalone Vault address (lib/vault-app.ts). */
 html.fv-theme {
   --background: oklch(0.975 0.012 85);
-  --foreground: oklch(0.22 0.04 275);
+  --foreground: oklch(0.3 0.04 270);
   --card: oklch(0.995 0.005 85);
-  --card-foreground: oklch(0.22 0.04 275);
+  --card-foreground: oklch(0.3 0.04 270);
   --popover: oklch(0.995 0.005 85);
-  --popover-foreground: oklch(0.22 0.04 275);
-  --primary: oklch(0.36 0.14 275);
+  --popover-foreground: oklch(0.3 0.04 270);
+  --primary: oklch(0.5 0.13 265);
   --primary-foreground: oklch(0.985 0.005 85);
   --secondary: oklch(0.93 0.02 85);
-  --secondary-foreground: oklch(0.3 0.06 275);
+  --secondary-foreground: oklch(0.38 0.06 268);
   --muted: oklch(0.94 0.015 85);
-  --muted-foreground: oklch(0.5 0.03 275);
-  --accent: oklch(0.93 0.04 275);
-  --accent-foreground: oklch(0.36 0.14 275);
+  --muted-foreground: oklch(0.52 0.03 270);
+  --accent: oklch(0.94 0.035 265);
+  --accent-foreground: oklch(0.5 0.13 265);
   --border: oklch(0.89 0.02 85);
   --input: oklch(0.89 0.02 85);
-  --ring: oklch(0.55 0.12 275);
+  --ring: oklch(0.62 0.11 265);
   --mint: oklch(0.93 0.05 145);
   --mint-foreground: oklch(0.4 0.12 145);
   --warm: oklch(0.95 0.05 70);
