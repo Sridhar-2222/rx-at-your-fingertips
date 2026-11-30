@@ -921,27 +921,37 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
     },
   };
   // A voice note (≤1 MB audio) downloaded from Meta and uploaded again to our number, so it can be sent back as audio later
-  // (Stand Circle wall v37, Interest Circles wall v40). Returns the new media id, or null.
-  async function keepAudio(mediaId: string, phoneNumberId: string | null, tag: string): Promise<string | null> {
+  // (Stand Circle wall v37, Interest Circles wall v40). v42: also a photo (≤5 MB JPG/PNG/WebP) or a video clip (≤16 MB MP4/3GP)
+  // for the circle wall. Returns the new media id, or null.
+  const KEEP = {
+    audio: { max: 1024 * 1024, mime: /^audio\/(ogg|mpeg|mp4|aac|amr)$/, file: (m: string) => (m === "audio/ogg" ? "note.ogg" : "note.audio") },
+    photo: { max: 5 * 1024 * 1024, mime: /^image\/(jpeg|png|webp)$/, file: (m: string) => (m === "image/png" ? "photo.png" : m === "image/webp" ? "photo.webp" : "photo.jpg") },
+    video: { max: 16 * 1024 * 1024, mime: /^video\/(mp4|3gpp)$/, file: (m: string) => (m === "video/3gpp" ? "clip.3gp" : "clip.mp4") },
+  } as const;
+  async function keepMediaFile(mediaId: string, phoneNumberId: string | null, tag: string, kind: keyof typeof KEEP): Promise<string | null> {
     const token = env?.("WHATSAPP_ACCESS_TOKEN");
     if (!token || !phoneNumberId) return null;
+    const k = KEEP[kind];
     const info = await metaGet(mediaId, token);
-    if ((info.file_size ?? 0) > 1024 * 1024) { log(`${tag}_too_big`); return null; }
-    const mime = String(info.mime_type ?? "audio/ogg").toLowerCase().split(";")[0]!.trim();
-    if (!/^audio\/(ogg|mpeg|mp4|aac|amr)$/.test(mime)) return null;
+    if ((info.file_size ?? 0) > k.max) { log(`${tag}_too_big`); return null; }
+    const mime = String(info.mime_type ?? "").toLowerCase().split(";")[0]!.trim() || (kind === "audio" ? "audio/ogg" : "");
+    if (!k.mime.test(mime)) { log(`${tag}_type`); return null; }
     const file = await fetch(info.url!, { headers: { Authorization: `Bearer ${token}` } });
     if (!file.ok) throw new Error(`media_get_${file.status}`);
     const bytes = new Uint8Array(await file.arrayBuffer());
-    if (bytes.length > 1024 * 1024) return null;
+    if (bytes.length > k.max) return null;
     const form = new FormData();
     form.append("messaging_product", "whatsapp");
     form.append("type", mime);
-    form.append("file", new Blob([bytes], { type: mime }), mime === "audio/ogg" ? "note.ogg" : "note.audio");
+    form.append("file", new Blob([bytes], { type: mime }), k.file(mime));
     const up = await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(phoneNumberId)}/media`, { method: "POST", headers: { Authorization: `Bearer ${token}` }, body: form });
     if (!up.ok) { log(`${tag}_upload`, { status: up.status }); return null; }
     const id = String((await up.json() as { id?: string }).id ?? "");
     return /^[0-9A-Za-z_-]{1,100}$/.test(id) ? id : null;
   }
+  const keepAudio = (mediaId: string, phoneNumberId: string | null, tag: string) => keepMediaFile(mediaId, phoneNumberId, tag, "audio");
+  // v42: the voice note kept by the voice hook, waiting for the "IC_POSTED" turn of the same message (same instance).
+  const icKept = new Map<string, { id: string; at: number }>();
   // v40: Interest Circles. ic_* functions are service-role only (migration 20261130120000_interest_circles).
   const icRpc = async (fn: string, args: Record<string, unknown>) => must(await db.rpc(fn, args)).data;
   const icircles: NonNullable<Deps["icircles"]> = {
@@ -953,7 +963,7 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
     async postCancel(n) { await icRpc("ic_post_cancel_svc", { p_phone: n }); },
     async post(n, kind, body, mediaId, link) {
       const r = (await icRpc("ic_post_svc", { p_phone: n, p_kind: kind, p_body: body, p_media_id: mediaId, p_link: link })) ?? { ok: false };
-      log("ic_post", { kind, ok: !!r.ok, reason: r.reason ?? null });
+      log("ic_post", { kind, ok: !!r.ok, reason: r.reason ?? null, pings: Array.isArray(r.notify) ? r.notify.length : 0 });
       return r;
     },
     async wall(n) { return (await icRpc("ic_wall_svc", { p_phone: n })) ?? { ok: false }; },
@@ -968,10 +978,19 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
     async keepVoice(n, mediaId, phoneNumberId) {
       const id = await keepAudio(mediaId, phoneNumberId, "ic_note");
       if (!id) return false;
-      const r = (await icRpc("ic_post_svc", { p_phone: n, p_kind: "voice", p_body: null, p_media_id: id, p_link: null })) ?? {};
-      log("ic_post", { kind: "voice", ok: !!r.ok, reason: r.reason ?? null });
-      return !!r.ok;
+      icKept.set(n, { id, at: Date.now() });
+      return true;
     },
+    async takeKept(n) {
+      const k = icKept.get(n);
+      icKept.delete(n);
+      return k && Date.now() - k.at < 120_000 ? k.id : null;
+    },
+    async keepMedia(_n, mediaId, kind, phoneNumberId) { return await keepMediaFile(mediaId, phoneNumberId, `ic_${kind}`, kind); },
+    async home(n) { return (await icRpc("ic_home_svc", { p_phone: n })) ?? { ok: false }; },
+    async top(n) { return (await icRpc("ic_top_svc", { p_phone: n })) ?? { ok: false }; },
+    async react(n, k, e) { const r = (await icRpc("ic_react_svc", { p_phone: n, p_n: k, p_emoji: e })) ?? { ok: false }; log("ic_react", { ok: !!r.ok, reason: r.reason ?? null }); return r; },
+    async mute(n, on) { return (await icRpc("ic_mute_svc", { p_phone: n, p_mute: on })) ?? { ok: false }; },
   };
   // v37: Stand Circle. stand_* functions are service-role only (migration 20261130090000_stand_circle). A wall voice note
   // is downloaded from Meta and uploaded again to our number (Meta keeps it 30 days; the wall drops it after 24 hours).
