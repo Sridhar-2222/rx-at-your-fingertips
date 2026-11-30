@@ -197,6 +197,7 @@ export const kidsUi = {
   watch: p("Watch", "చూద్దాం"),
   friends: p("My people", "నా వాళ్ళు"),
   home: p("Home", "హోమ్"),
+  back: p("Back", "వెనక్కి"),
   listen: p("Listen", "విను"),
   // Games
   hint: p("Hint", "క్లూ"),

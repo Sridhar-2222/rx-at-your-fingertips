@@ -2,6 +2,7 @@
 // home screen, each calling out a dare that opens a game. 10 games a day, then "go and play outside". Nothing about the
 // child leaves this phone: no sign-in, no server calls; the family's photos and videos stay in the phone's own storage.
 import { useCallback, useEffect, useState } from "react";
+import { useNavigate, useRouter, useSearch } from "@tanstack/react-router";
 import { useLang } from "@/lib/i18n";
 import { dayNo, kidsUi as u, OK_KEY, playedOne, playsLeft, PLAYS_KEY, SHOW_KEY, todayIST, youtubeId, KIDS_SHELF, type Game, type Two } from "@/lib/kids-corner";
 import { listPapers, removePaper } from "@/lib/phone-papers";
@@ -27,12 +28,23 @@ const TILES: { id: Screen; icon: string; label: Two; bg: string }[] = [
 ];
 // Opening these uses one of today's 10 games; today's real-world thing and the parents' corner never do.
 const COUNTS: Screen[] = ["riddle", "maths", "draw", "music", "watch"];
+const SCREENS: Screen[] = ["home", "riddle", "maths", "draw", "music", "watch", "thing", "parent", "outside"];
+const asScreen = (s: string | undefined): Screen => (SCREENS.includes(s as Screen) ? (s as Screen) : "home");
 
 export function KidsCorner() {
   const { t, toggle } = useLang();
   const [ready, setReady] = useState(false);
   const [ok, setOk] = useState(false);
-  const [screen, setScreen] = useState<Screen>("home");
+  // The open screen lives in the address (?s=), so the phone's Back / Forward step through screens. Moving back or
+  // forward never uses a play; only opening a game from a button does.
+  const search = useSearch({ from: "/kids" });
+  const navigate = useNavigate({ from: "/kids" });
+  const router = useRouter();
+  const screen = asScreen(search.s);
+  const setScreen = useCallback((s: Screen) => {
+    void navigate({ search: s === "home" ? {} : { s }, replace: s === screen });
+  }, [navigate, screen]);
+  const back = () => { if (router.history.canGoBack()) router.history.back(); else setScreen("home"); };
   const [left, setLeft] = useState(10);
   const [k, setK] = useState(0);
   const [thingDone, setThingDone] = useState(false);
@@ -60,7 +72,7 @@ export function KidsCorner() {
     write(PLAYS_KEY, next);
     setLeft(playsLeft(next, today));
     setScreen(s);
-  }, [today]);
+  }, [today, setScreen]);
   const more = (s: Screen) => { setK((n) => n + 1); go(s); };
 
   const saveShow = (link: string): string | null => {
@@ -99,7 +111,9 @@ export function KidsCorner() {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-2">
-        <h1 className="text-3xl font-extrabold text-sky-900"><span aria-hidden>🎈</span> {t(u.title)}</h1>
+        {screen === "home"
+          ? <h1 className="text-3xl font-extrabold text-sky-900"><span aria-hidden>🎈</span> {t(u.title)}</h1>
+          : <button type="button" onClick={back} className="min-h-12 shrink-0 rounded-full bg-white px-5 text-lg font-extrabold text-sky-900 shadow-sm">⬅️ {t(u.back)}</button>}
         <button type="button" onClick={toggle} className="min-h-10 shrink-0 rounded-full bg-white px-4 text-sm font-bold shadow-sm">{t(u.lang)}</button>
       </div>
 
