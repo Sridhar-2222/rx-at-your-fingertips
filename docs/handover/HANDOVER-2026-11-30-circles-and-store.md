@@ -25,7 +25,7 @@ how it is deployed, what is live, and what is still to do. Read it together with
 |---|---|
 | Live bot number | +91 78424 49808 (`wa.me/917842449808`) |
 | Supabase project | `fsftbvchnifshndssowe` |
-| Bot Edge Function | `smooth-responder` (verify_jwt false). **Live: v42 = version 100** (playful Circles) |
+| Bot Edge Function | `smooth-responder` (verify_jwt false). **Live: v45 = version 103** (v44 Temple Doorway by the other session + Circles inside the Store) |
 | Bot source | `whatsapp/smooth-responder-v36/` (folder name is old; it holds v36…v42) |
 | Main site | https://rx-fingertip.lovable.app (Lovable project `f3e49536-7326-4203-921e-1eb222f08bb1`) |
 | Store app copy | https://fingertip-vault.lovable.app (Lovable project "Fingertip Vault app v3", `452e4dc9-bf6f-4abe-a79e-3ae8a30f3383`) |

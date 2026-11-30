@@ -1,9 +1,9 @@
 import { assert, assertEquals } from "jsr:@std/assert@1";
-import { challengeOf, dailyJobsText, FAILED, handleCircles, IB, POSTED, wallOuts, type IcCircle, type IcMe, type IcOps, type IcPost } from "./circles.ts";
+import { challengeOf, FAILED, handleCircles, IB, POSTED, wallOuts, type IcCircle, type IcMe, type IcOps, type IcPost } from "./circles.ts";
 import { outBody, type Inbound } from "./bot.ts";
 
 const msg = (text: string, kind = "text"): Inbound => ({ id: "m1", from: "919000000001", text, kind, phoneNumberId: "p1" });
-const NURSES: IcCircle = { id: "c1", code: "nurses", name_en: "Nurses & Health jobs", name_te: "నర్సులు & ఆరోగ్య ఉద్యోగాలు", jobs: true };
+const NURSES: IcCircle = { id: "c1", code: "nurses", name_en: "Nurses & Health", name_te: "నర్సులు & ఆరోగ్యం", jobs: true };
 const FUN: IcCircle = { id: "c8", code: "fun", name_en: "Fun & Talent", name_te: "సరదా & టాలెంట్", jobs: false };
 
 function fake(me: IcMe, opts: { postReason?: string; kept?: string | null; media?: string | null } = {}) {
@@ -25,11 +25,9 @@ function fake(me: IcMe, opts: { postReason?: string; kept?: string | null; media
     async report(_n, k) { calls.push(`report:${k}`); return { ok: true, reports: 3, hidden: true }; },
     async who() { calls.push("who"); return { ok: true, circle: NURSES, members: 12, active: ["Ravi", "Swathi"] }; },
     async leave() { calls.push("leave"); return { ok: true, circle: NURSES }; },
-    async jobs() { calls.push("jobs"); return { ok: true, circle: NURSES, jobs: [{ code: "JB-12", title: "Staff nurse", place: "Karimnagar", pay: "18000" }] }; },
     async talk(_n, name) { calls.push(`talk:${name}`); return name === "nobody" ? { ok: false, reason: "no_member" }
       : { ok: true, id: "0b0b0b0b-1111-2222-3333-444455556666", to_phone: "919000000002", to_name: "Ravi", from_name: "Kiran", circle: NURSES }; },
     async answer(_n, id, yes) { calls.push(`answer:${id}:${yes}`); return { ok: true, yes, from_name: "Kiran", to_name: "Ravi", from_phone: "919000000003", to_phone: yes ? "919000000001" : null }; },
-    async daily(_n, on) { calls.push(`daily:${on}`); return { ok: true }; },
     async home() { calls.push("home"); return { ok: true, sparks: 12, streak: 2, star: { name: "Swathi", kind: "video", reacts: 5 }, fresh: 3 }; },
     async top() { calls.push("top"); return { ok: true, sparks: 12, top: [{ name: "Swathi", sparks: 20, me: false }, { name: "Ravi", sparks: 12, me: true }] }; },
     async react(_n, k, e) { calls.push(`react:${k}:${e}`); return k === 3 ? { ok: false, reason: "own_post" } : { ok: true, total: 4, from_name: "Ravi", ping: { phone: "919000000002", lang: "en", sparks: 9 } }; },
@@ -67,11 +65,11 @@ Deno.test("circles: first pick asks a nickname; a phone number as name is refuse
   const g = fake({ known: true, naming: true });
   assert(text(await handleCircles(msg("98480 12345"), "en", g.ops)).includes("Phone numbers are not allowed"));
   const out = await handleCircles(msg("Ravi"), "en", g.ops);
-  assert(text(out).includes("Hey Ravi, you've joined Nurses & Health jobs"));
-  assertEquals(out![1]!.buttons!.map((b) => b.id), [IB.wall, IB.post, IB.jobs]);
+  assert(text(out).includes("Hey Ravi, you've joined Nurses & Health"));
+  assertEquals(out![1]!.buttons!.map((b) => b.id), [IB.wall, IB.post, IB.top]);
 });
 
-Deno.test("circles: a typed number joins while picking; circles without jobs get Who's in instead", async () => {
+Deno.test("circles: a typed number joins while picking; every circle gets Wall / Post / Top 5", async () => {
   const f = fake({ known: true, nickname: "Ravi", picking: true });
   const out = await handleCircles(msg("1"), "en", f.ops);
   assert(f.calls.includes("pick:1"));
@@ -135,8 +133,8 @@ Deno.test("circles: REPORT, WHO, Jobs and LEAVE inside a circle", async () => {
   const f = fake({ known: true, nickname: "Ravi", circle: NURSES });
   assert(text(await handleCircles(msg("REPORT 2"), "en", f.ops)).includes("now hidden"));
   assert(text(await handleCircles(msg("who"), "en", f.ops)).includes("12 members"));
-  const jobs = text(await handleCircles(msg(IB.jobs, "interactive"), "en", f.ops));
-  assert(jobs.includes("Staff nurse · Karimnagar · ₹18000 (JB-12)") && jobs.includes("Never pay money for a job"));
+  // v44: no jobs inside Circles; an old 💼 button points to the main menu.
+  assert(text(await handleCircles(msg(IB.jobs, "interactive"), "en", f.ops)).includes("send JOBS"));
   assert(text(await handleCircles(msg("LEAVE CIRCLE"), "en", f.ops)).includes("You left"));
 });
 
@@ -166,17 +164,22 @@ Deno.test("circles: voice note results; Telugu first; no medicine words anywhere
   for (const bad of [/medicine/i, /tablet/i, /prescription/i, /మందు/]) assert(!bad.test(src), String(bad));
 });
 
-Deno.test("circles v41: evening jobs message (Telugu first) and STOP / START JOBS", async () => {
-  const te = dailyJobsText({ phone: "919000000001", lang: "te", circle_en: "Nurses & Health jobs", circle_te: "నర్సులు & ఆరోగ్య ఉద్యోగాలు",
-    jobs: [{ code: "JB-12", title: "Staff nurse", place: "Karimnagar", pay: "18000" }] });
-  assert(te.includes("ఈ రోజు మీ కోసం ఉద్యోగాలు") && te.includes("1. Staff nurse · Karimnagar · ₹18000 (JB-12)") && te.includes("STOP JOBS"));
-  const en = dailyJobsText({ phone: "919000000001", lang: "en", circle_en: "Drivers & Delivery", circle_te: "", jobs: [{ code: "JB-3", title: "Delivery rider", place: null, pay: null }] });
-  assert(en.includes("Today's jobs for you – Drivers & Delivery") && en.includes("Never pay money for a job"));
+Deno.test("circles v44: Circles live in the Bharose AI Store; jobs words are not ours", async () => {
   const f = fake({ known: true, nickname: "Ravi", circle: NURSES });
-  assert(text(await handleCircles(msg("STOP JOBS"), "en", f.ops)).includes("daily jobs stopped"));
-  assert(text(await handleCircles(msg("start jobs"), "en", f.ops)).includes("in the evening"));
-  assertEquals(f.calls.filter((c) => c.startsWith("daily:")), ["daily:false", "daily:true"]);
-  assertEquals(await handleCircles(msg("STOP JOBS"), "en", fake({ known: false }).ops), undefined);
+  for (const t of ["MY STORE", "vault", "భరోసే AI స్టోర్"]) {
+    const out = await handleCircles(msg(t), "en", f.ops);
+    assert(text(out).includes("Your Bharose AI Store") && text(out).includes("Circles: Nurses & Health · ✨ 12 sparks · 🆕 3 new"), t);
+    assertEquals(out![0]!.buttons!.map((b) => b.id), ["MY PAPERS", IB.menu]);
+  }
+  const fresh = await handleCircles(msg("MY STORE"), "en", fake({ known: false }).ops);
+  assert(text(fresh).includes("not joined yet"));
+  assertEquals(fresh![0]!.buttons!.map((b) => b.id), ["MY PAPERS", IB.list]);
+  // Bare "store" stays the business role; jobs words go to the jobs part of the bot.
+  for (const t of ["store", "STOP JOBS", "start jobs", "JOBS"]) assertEquals(await handleCircles(msg(t), "en", f.ops), undefined, t);
+  const home = text(await handleCircles(msg(IB.menu, "interactive"), "en", f.ops));
+  assert(home.includes("Bharose AI Store · Circles") && !home.includes("💼"), home);
+  const src = await Deno.readTextFile(new URL("./circles.ts", import.meta.url));
+  assert(!src.includes("ic_jobs"), "no jobs calls from circles");
 });
 
 Deno.test("circles v42: photo / video while Post is open go on the wall and ping active members", async () => {
