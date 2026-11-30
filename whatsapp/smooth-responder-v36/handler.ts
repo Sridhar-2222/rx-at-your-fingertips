@@ -59,6 +59,7 @@ import { handleBizMenu, type BizMenuOps, type BizSession } from "./bizmenu.ts";
 import type { EntryRow, StaffRow } from "./real.ts";
 import { handleRoleMenu, rowTap, type RoleMenuOps } from "./rolemenu.ts";
 import { cleanBody, hostsFrom } from "./chatonly.ts";
+import { FAILED as CIRCLE_FAILED, handleCircle, type CircleMe, type CircleOps } from "./circle.ts";
 import { EMERGENCY_TYPES, handleCare, type CareOps, type Hospital } from "./care.ts";
 /** v36: district names of the hospital directory, read once per warm instance. */
 let districtCache: string[] | null = null;
@@ -109,6 +110,8 @@ export type Deps = {
   later?: LaterOps;
   /** v25: drivers do the ride in chat (auto_wa_driver_* functions), and the news the timer asks us to send them. */
   drivers?: DriverOps;
+  /** v37: Stand Circle for drivers (stand_* functions), and keeping a driver's voice note for the stand wall. */
+  circle?: CircleOps & { recording(n: string): Promise<boolean>; keep(n: string, mediaId: string, phoneNumberId: string | null): Promise<string | null> };
   specialDue?(): Promise<{ row: SpecialDue; phoneNumberId: string | null }[]>;
   driverNews?(): Promise<{ news: DriverNews; phoneNumberId: string | null }[]>;
   /** v17: driver messages to deliver on WhatsApp (each returned once). */
@@ -223,7 +226,7 @@ export async function processRow(id: number, deps: Deps, env: Env) {
     // v18: a held number's voice notes are not sent to the voice service either.
     const voice0: VoiceHook | undefined = deps.voice && held.size ? (m) => (held.has(m.from) ? Promise.resolve(null) : deps.voice!(m)) : deps.voice;
     // v24: inside a Health Jobs details step, a voice note is the person's own words (heard), not a bot command.
-    const voice: VoiceHook | undefined = voice0 && deps.hj ? async (m) => {
+    const voice1: VoiceHook | undefined = voice0 && deps.hj ? async (m) => {
       const v = await voice0(m);
       if (!v || !v.heard) return v;
       const st = await deps.hj!.state(m.from).catch(() => null);
@@ -232,7 +235,17 @@ export async function processRow(id: number, deps: Deps, env: Env) {
       const wj = deps.waJobs ? await deps.waJobs.state(m.from).catch(() => null) : null;
       return wj?.st?.a === "post" && wj.st.step !== "confirm" ? { heard: v.heard, say: v.heard } : v;
     } : voice0;
-    const hook = deps.care || deps.chem || deps.rolemenu || deps.bizmenu || deps.drivers || deps.waJobs || deps.hj || deps.vault || deps.jobs || deps.kaJoin || ops || seva || shops || autos || later || deps.guard ? async (m: Parameters<typeof handleOps>[0], lang: Lang) => {
+    // v37: while a driver's Stand Circle window is open (5 minutes after Stand wall), the next voice note is KEPT as audio
+    // for the stand wall, not heard as words (nothing goes to the voice service).
+    const circle = deps.circle;
+    const voice: VoiceHook | undefined = circle ? async (m) => {
+      if (m.media && !held.has(m.from) && await circle.recording(m.from).catch(() => false)) {
+        const id = await circle.keep(m.from, m.media.id, m.phoneNumberId).catch(() => null);
+        return { heard: "", say: id ? `CIRCLE_SAVED:${id}` : CIRCLE_FAILED, quiet: true };
+      }
+      return voice1 ? voice1(m) : null;
+    } : voice1;
+    const hook = deps.circle || deps.care || deps.chem || deps.rolemenu || deps.bizmenu || deps.drivers || deps.waJobs || deps.hj || deps.vault || deps.jobs || deps.kaJoin || ops || seva || shops || autos || later || deps.guard ? async (m: Parameters<typeof handleOps>[0], lang: Lang) => {
       // v18: a held number starts nothing (no ride search, shop, Seva or Vault step) and gets no reply.
       if (held.has(m.from)) return null;
       // v34: a tap on a role-menu row ("rm.<role>.<n>") is only ever ours, so it wins over any waiting step.
@@ -251,6 +264,10 @@ export async function processRow(id: number, deps: Deps, env: Env) {
       // v35: the chemist desk (its words TODAY / MONEY / DUES / STAFF / GST, and its own numbers while its step waits).
       const ch = deps.chem ? await handleChem(m, lang, deps.chem) : undefined;
       if (ch !== undefined) return ch;
+      // v37: Stand Circle (drivers: STAND, I'm here, Who's here, Stand wall, SHOUT, MY STAND). Before the driver side, so
+      // these words are never relayed to a passenger; "here"/"who"/numbers stay the passenger's while a ride is on.
+      const sc = circle ? await handleCircle(m, lang, circle) : undefined;
+      if (sc !== undefined) return sc;
       // v29d: one number can hold many roles (driver, job seeker, employer…). The menu the person opened LAST wins:
       // while a jobs / resume step waits, its numbers and words go to it first, even for a registered driver
       // (a "1" in the Jobs menu is not "I'm coming" to a passenger). Driver buttons and location pins still go to the driver.
@@ -829,6 +846,68 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
       return r.data?.signedUrl ?? null;
     },
   };
+  // v37: Stand Circle. stand_* functions are service-role only (migration 20261130090000_stand_circle). A wall voice note
+  // is downloaded from Meta and uploaded again to our number (Meta keeps it 30 days; the wall drops it after 24 hours).
+  const circle: NonNullable<Deps["circle"]> = {
+    async me(n) { return (must(await db.rpc("stand_me_svc", { p_phone: n })).data ?? { driver: false }) as CircleMe; },
+    async onRide(n) { const r = must(await db.rpc("auto_wa_driver_me_svc", { p_phone: n })).data ?? {}; return !!r.ride; },
+    async ask(n) { must(await db.rpc("stand_ask_svc", { p_phone: n })); },
+    async join(n, pick, name) {
+      const r = must(await db.rpc("stand_join_svc", { p_phone: n, p_pick: pick, p_name: name })).data ?? {};
+      log("stand_join", { ok: !!r.ok, reason: r.reason ?? null });
+      return r;
+    },
+    async here(n, on) { return must(await db.rpc("stand_here_svc", { p_phone: n, p_here: on })).data ?? { ok: false }; },
+    async who(n) { return must(await db.rpc("stand_who_svc", { p_phone: n })).data ?? { ok: false }; },
+    async record(n) { must(await db.rpc("stand_record_svc", { p_phone: n })); },
+    async wall(n) { return must(await db.rpc("stand_wall_svc", { p_phone: n })).data ?? { ok: false }; },
+    async saved(n, id) { return (must(await db.rpc("stand_saved_svc", { p_phone: n, p_id: id })).data as string | null) ?? null; },
+    async shout(n, to, body) {
+      const r = must(await db.rpc("stand_shout_svc", { p_phone: n, p_to: to, p_body: body })).data ?? {};
+      log("stand_shout", { ok: !!r.ok, reason: r.reason ?? null });
+      return r;
+    },
+    async talk(n, to) {
+      const r = must(await db.rpc("stand_talk_svc", { p_phone: n, p_to: to })).data ?? {};
+      log("stand_talk", { ok: !!r.ok, reason: r.reason ?? null });
+      return r;
+    },
+    async answer(n, id, yes) {
+      const r = must(await db.rpc("stand_talk_answer_svc", { p_phone: n, p_id: id, p_yes: yes })).data ?? {};
+      log("stand_talk_answer", { ok: !!r.ok, yes: !!r.yes });
+      return r;
+    },
+    async pending(n) { return (must(await db.rpc("stand_talk_pending_svc", { p_phone: n })).data ?? []) as { id: string; from_name: string }[]; },
+    async group(n, link) {
+      const r = must(await db.rpc("stand_group_svc", { p_phone: n, p_link: link })).data ?? {};
+      log("stand_group", { ok: !!r.ok, reason: r.reason ?? null });
+      return r;
+    },
+    async recording(n) { return !!must(await db.rpc("stand_recording_svc", { p_phone: n })).data; },
+    async keep(n, mediaId, phoneNumberId) {
+      const token = env?.("WHATSAPP_ACCESS_TOKEN");
+      if (!token || !phoneNumberId) return null;
+      const info = await metaGet(mediaId, token);
+      if ((info.file_size ?? 0) > 1024 * 1024) { log("stand_note_too_big"); return null; }
+      const mime = String(info.mime_type ?? "audio/ogg").toLowerCase().split(";")[0]!.trim();
+      if (!/^audio\/(ogg|mpeg|mp4|aac|amr)$/.test(mime)) return null;
+      const file = await fetch(info.url!, { headers: { Authorization: `Bearer ${token}` } });
+      if (!file.ok) throw new Error(`media_get_${file.status}`);
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      if (bytes.length > 1024 * 1024) return null;
+      const form = new FormData();
+      form.append("messaging_product", "whatsapp");
+      form.append("type", mime);
+      form.append("file", new Blob([bytes], { type: mime }), mime === "audio/ogg" ? "note.ogg" : "note.audio");
+      const up = await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(phoneNumberId)}/media`, { method: "POST", headers: { Authorization: `Bearer ${token}` }, body: form });
+      if (!up.ok) { log("stand_note_upload", { status: up.status }); return null; }
+      const id = String((await up.json() as { id?: string }).id ?? "");
+      if (!/^[0-9A-Za-z_-]{1,100}$/.test(id)) return null;
+      const r = must(await db.rpc("stand_note_svc", { p_phone: n, p_media_id: id })).data ?? {};
+      log("stand_note", { ok: !!r.ok, reason: r.reason ?? null });
+      return r.ok ? String(r.id) : null;
+    },
+  };
   // v25: auto drivers in chat. The auto_wa_driver_* functions are service-role only (auto repo migration 20261128060000).
   const drivers: DriverOps = {
     async me(n) {
@@ -1209,7 +1288,7 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
     kaJoin,
     jobs,
     vault,
-    store, ops, seva, shops: shopsOps, autos, voice, later, drivers, background, log,
+    store, ops, seva, shops: shopsOps, autos, voice, later, drivers, circle, background, log,
     async specialDue() {
       const rows = (must(await db.rpc("special_wa_due_svc")).data ?? []) as SpecialDue[];
       const out: { row: SpecialDue; phoneNumberId: string | null }[] = [];

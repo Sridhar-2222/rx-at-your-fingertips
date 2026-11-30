@@ -33,9 +33,9 @@ Deno.test("not a driver: every message is left to the rest of the bot", async ()
 
 Deno.test("DRIVER opens the menu for the driver's own state, with buttons", async () => {
   const off = await handleDriver(msg({ text: "డ్రైవర్" }), "te", fake().ops);
-  assertEquals(off?.[0]?.buttons?.map((b) => b.id), ["DRV_ONLINE"]);
+  assertEquals(off?.[0]?.buttons?.map((b) => b.id), ["DRV_ONLINE", "CIRCLE_MENU"]);
   const on = await handleDriver(msg({ text: "driver" }), "en", fake({ online: true, status: "AVAILABLE" }).ops);
-  assertEquals(on?.[0]?.buttons?.map((b) => b.id), ["DRV_ONLINE", "DRV_OFFLINE"]);
+  assertEquals(on?.[0]?.buttons?.map((b) => b.id), ["DRV_ONLINE", "DRV_OFFLINE", "CIRCLE_MENU"]);
   assert(on?.[0]?.text?.includes("online"));
 });
 
@@ -46,7 +46,7 @@ Deno.test("Go online asks for a location; the pin puts the driver online", async
   const b = await handleDriver(msg({ kind: "location", loc: { lat: 18.44, lng: 79.13 } }), "en", ops);
   assertEquals(calls, ["loc:18.44,79.13"]);
   assert(b?.[0]?.text?.includes("online for 4 hours"));
-  assertEquals(b?.[1]?.buttons?.map((x) => x.id), ["DRV_ONLINE", "DRV_OFFLINE"]);
+  assertEquals(b?.[1]?.buttons?.map((x) => x.id), ["DRV_ONLINE", "DRV_OFFLINE", "CIRCLE_MENU"]);
 });
 
 Deno.test("a location pin from a passenger-booking driver goes to the passenger flow", async () => {
