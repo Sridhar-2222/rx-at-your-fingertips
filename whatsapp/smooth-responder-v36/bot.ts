@@ -72,7 +72,7 @@ export function parsePayload(p: unknown): { messages: Inbound[]; statuses: Statu
           : kind === "interactive" ? String(m.interactive?.button_reply?.id ?? m.interactive?.list_reply?.id ?? "")
           : kind === "button" ? String(m.button?.payload ?? "") : "";
         // v6: photos and documents carry their media id so a LINKED person can choose to save them to their vault.
-        const md: Raw = kind === "image" ? m.image : kind === "document" ? m.document : kind === "audio" ? m.audio : null;
+        const md: Raw = kind === "image" ? m.image : kind === "document" ? m.document : kind === "audio" ? m.audio : kind === "video" ? m.video : null;
         const media: Media | undefined = md && typeof md.id === "string" && /^[0-9A-Za-z_-]{1,100}$/.test(md.id)
           ? { id: md.id, mime: String(md.mime_type ?? "").toLowerCase().split(";")[0]!.trim(), filename: typeof md.filename === "string" ? md.filename.slice(0, 120) : null,
             ...(typeof md.caption === "string" && md.caption.trim() ? { caption: md.caption.slice(0, 1000) } : {}) }
@@ -236,7 +236,9 @@ export type Out = { to?: string; text?: string; image?: { id?: string; link?: st
   /** v34: a WhatsApp list (one "Open menu" button, up to 10 rows). Row ids come back as the message text. */
   list?: { button: string; rows: { id: string; title: string; description?: string }[] };
   /** v37: a voice note by Meta media id (Stand Circle wall). */
-  audio?: { id: string } };
+  audio?: { id: string };
+  /** v38: a video by Meta media id (Kids' Corner show). */
+  video?: { id: string } };
 /** v6: account actions for linked numbers (ops.ts). Returns the reply, or undefined to fall back to the menu.
  *  v13: or several messages (Out[]), sent in order. */
 export type OpsHook = (m: Inbound, lang: Lang) => Promise<string | Out[] | null | undefined>;
@@ -262,6 +264,10 @@ export function outBody(o: Out, from: string): Record<string, unknown> | null {
       : o.image.link && /^https:\/\/[^\s]+$/.test(o.image.link) ? { link: o.image.link } : null;
     if (!img) return null;
     return { ...target, type: "image", image: { ...img, ...(o.image.caption ? { caption: o.image.caption.slice(0, 1000) } : {}) } };
+  }
+  if (o.video) {
+    if (!/^[0-9A-Za-z_-]{1,100}$/.test(o.video.id)) return null;
+    return { ...target, type: "video", video: { id: o.video.id } };
   }
   if (o.audio) {
     if (!/^[0-9A-Za-z_-]{1,100}$/.test(o.audio.id)) return null;
