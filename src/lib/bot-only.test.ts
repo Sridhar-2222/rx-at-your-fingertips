@@ -25,3 +25,12 @@ test("the screen names no medicine work and never says app (owner rules)", () =>
   expect(all).not.toMatch(/medicin|tablet|prescri|order|dose|మందు|ఆర్డర్|ప్రిస్క్రిప్షన్|\bapps?\b|యాప్/i);
   for (const g of botOnlyText.groups) { expect(g.name.te.length).toBeGreaterThan(0); expect(g.does.te.length).toBeGreaterThan(0); }
 });
+
+test("Groups stays open in bot-only mode (and only Groups among Store pages)", async () => {
+  const { pageStays } = await import("./bot-only");
+  expect(pageStays("/vault/groups")).toBe(true);
+  expect(pageStays("/vault/groups/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa")).toBe(true);
+  expect(pageStays("/vault/groupsx")).toBe(false);
+  expect(pageStays("/vault/saved")).toBe(false);
+  expect(pageStays("/vault")).toBe(false);
+});
