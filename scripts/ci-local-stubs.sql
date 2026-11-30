@@ -20,3 +20,13 @@ create or replace function net.http_post(url text, body jsonb default '{}', para
 
 create schema if not exists vault;
 create table if not exists vault.decrypted_secrets (name text, decrypted_secret text, created_at timestamptz default now());
+
+-- The Karimnagar Auto project shares this database and owns public.drivers (its migrations live in that repo),
+-- so a fresh copy has no such table and 20261130090000_stand_circle could not apply. Empty stand-in with only
+-- the columns these migrations read; RLS on, no policies, like the real table's client access.
+create table if not exists public.drivers (
+  id bigserial primary key, phone text, name text, name_te text,
+  active boolean not null default true, status text
+);
+alter table public.drivers enable row level security;
+revoke all on public.drivers from public, anon, authenticated;
