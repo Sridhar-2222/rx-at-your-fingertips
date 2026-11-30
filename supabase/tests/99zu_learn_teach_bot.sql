@@ -1,4 +1,4 @@
--- Learn & Teach in WhatsApp (20261130124201_learn_teach_bot). Synthetic numbers and people only.
+-- Learn & Teach in WhatsApp (20261130170000_learn_teach_bot). Synthetic numbers and people only.
 -- e301 teacher (919000030001), e302 parent (919000030002); 919000030009 has no account.
 reset role;
 insert into auth.users(id, email) values

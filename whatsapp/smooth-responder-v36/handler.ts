@@ -959,7 +959,7 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
   const keepAudio = (mediaId: string, phoneNumberId: string | null, tag: string) => keepMediaFile(mediaId, phoneNumberId, tag, "audio");
   // v42: the voice note kept by the voice hook, waiting for the "IC_POSTED" turn of the same message (same instance).
   const icKept = new Map<string, { id: string; at: number }>();
-  // v43: Learn & Teach. lt_wa_* functions are service-role only (migration 20261130124201_learn_teach_bot); each acts
+  // v43: Learn & Teach. lt_wa_* functions are service-role only (migration 20261130170000_learn_teach_bot); each acts
   // as the number's own account, so the page's rules (no phones or fee words, children's promise, phones after YES) hold.
   const ltRpc = async (fn: string, args: Record<string, unknown>) => must(await db.rpc(fn, args)).data;
   const classes: LtOps = {
