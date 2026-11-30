@@ -26,6 +26,7 @@ import { Route as FeatureChecksRouteImport } from './routes/feature-checks'
 import { Route as HospitalRouteImport } from './routes/hospital'
 import { Route as KidsRouteImport } from './routes/kids'
 import { Route as LearnRouteImport } from './routes/learn'
+import { Route as LearnTeachRouteImport } from './routes/learn-teach'
 import { Route as OrdersTransportRouteImport } from './routes/orders-transport'
 import { Route as PagesPrivacyRouteImport } from './routes/pages-privacy'
 import { Route as PatientRouteImport } from './routes/patient'
@@ -240,6 +241,11 @@ const KidsRoute = KidsRouteImport.update({
 const LearnRoute = LearnRouteImport.update({
   id: '/learn',
   path: '/learn',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LearnTeachRoute = LearnTeachRouteImport.update({
+  id: '/learn-teach',
+  path: '/learn-teach',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OrdersTransportRoute = OrdersTransportRouteImport.update({
@@ -952,6 +958,7 @@ export interface FileRoutesByFullPath {
   '/hospital': typeof HospitalRoute
   '/kids': typeof KidsRoute
   '/learn': typeof LearnRoute
+  '/learn-teach': typeof LearnTeachRoute
   '/orders-transport': typeof OrdersTransportRoute
   '/pages-privacy': typeof PagesPrivacyRoute
   '/patient': typeof PatientRoute
@@ -1101,6 +1108,7 @@ export interface FileRoutesByTo {
   '/hospital': typeof HospitalRoute
   '/kids': typeof KidsRoute
   '/learn': typeof LearnRoute
+  '/learn-teach': typeof LearnTeachRoute
   '/orders-transport': typeof OrdersTransportRoute
   '/pages-privacy': typeof PagesPrivacyRoute
   '/patient': typeof PatientRoute
@@ -1252,6 +1260,7 @@ export interface FileRoutesById {
   '/hospital': typeof HospitalRoute
   '/kids': typeof KidsRoute
   '/learn': typeof LearnRoute
+  '/learn-teach': typeof LearnTeachRoute
   '/orders-transport': typeof OrdersTransportRoute
   '/pages-privacy': typeof PagesPrivacyRoute
   '/patient': typeof PatientRoute
@@ -1403,6 +1412,7 @@ export interface FileRouteTypes {
     | '/hospital'
     | '/kids'
     | '/learn'
+    | '/learn-teach'
     | '/orders-transport'
     | '/pages-privacy'
     | '/patient'
@@ -1552,6 +1562,7 @@ export interface FileRouteTypes {
     | '/hospital'
     | '/kids'
     | '/learn'
+    | '/learn-teach'
     | '/orders-transport'
     | '/pages-privacy'
     | '/patient'
@@ -1702,6 +1713,7 @@ export interface FileRouteTypes {
     | '/hospital'
     | '/kids'
     | '/learn'
+    | '/learn-teach'
     | '/orders-transport'
     | '/pages-privacy'
     | '/patient'
@@ -1853,6 +1865,7 @@ export interface RootRouteChildren {
   HospitalRoute: typeof HospitalRoute
   KidsRoute: typeof KidsRoute
   LearnRoute: typeof LearnRoute
+  LearnTeachRoute: typeof LearnTeachRoute
   OrdersTransportRoute: typeof OrdersTransportRoute
   PagesPrivacyRoute: typeof PagesPrivacyRoute
   PatientRoute: typeof PatientRoute
@@ -2024,6 +2037,13 @@ declare module '@tanstack/react-router' {
       path: '/learn'
       fullPath: '/learn'
       preLoaderRoute: typeof LearnRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/learn-teach': {
+      id: '/learn-teach'
+      path: '/learn-teach'
+      fullPath: '/learn-teach'
+      preLoaderRoute: typeof LearnTeachRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/orders-transport': {
@@ -3135,6 +3155,7 @@ const rootRouteChildren: RootRouteChildren = {
   HospitalRoute: HospitalRoute,
   KidsRoute: KidsRoute,
   LearnRoute: LearnRoute,
+  LearnTeachRoute: LearnTeachRoute,
   OrdersTransportRoute: OrdersTransportRoute,
   PagesPrivacyRoute: PagesPrivacyRoute,
   PatientRoute: PatientRoute,

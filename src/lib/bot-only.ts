@@ -15,7 +15,8 @@ export const KEPT_PATHS = ["/privacy", "/pages-privacy", "/delete-account", "/te
  *  group chats, so Groups is the one Bharose AI Store feature kept open in bot-only mode (docs/PLAN-WA-FIRST.md rule 3).
  *  Kids' Corner (owner, 30 Nov 2026: "right from the screen you will have to develop everything"): the games, music and
  *  family videos need a screen, and the page sends nothing about the child anywhere, so it stays open too. */
-export const KEPT_SECTIONS = ["/vault/groups", "/kids"] as const;
+// Learn & Teach (owner, 30 Nov 2026): learners and teachers each need their own screen (announcements, clips, requests).
+export const KEPT_SECTIONS = ["/vault/groups", "/kids", "/learn-teach"] as const;
 
 /** Does this pathname still show its own page in bot-only mode? ("/" shows the bot landing instead.) */
 export function pageStays(pathname: string): boolean {
