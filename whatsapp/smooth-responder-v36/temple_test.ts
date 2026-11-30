@@ -378,7 +378,7 @@ Deno.test("temple: no reply says 'app' or names a medicine", async () => {
   }
 });
 
-Deno.test("temple v45: 🖥️ Temple screen sends a one-time signed-in link that the chat-only filter keeps", async () => {
+Deno.test("temple v46: 🖥️ Temple screen sends a one-time signed-in link that the chat-only filter keeps", async () => {
   const db = fakeDb();
   const asked: string[] = [];
   db.ops.webLink = async (n) => { asked.push(n); return "https://rx-fingertip.lovable.app/temple?c=0123456789abcdef01234567"; };
@@ -398,7 +398,7 @@ Deno.test("temple v45: 🖥️ Temple screen sends a one-time signed-in link tha
   assertEquals(cleanBody({ type: "text", text: { body: "Open: https://rx-fingertip.lovable.app/pharmacy" } }, hostsFrom(null)).cut, 1);
 });
 
-Deno.test("temple v45: without a screen link (not set up) the reply says so calmly", async () => {
+Deno.test("temple v46: without a screen link (not set up) the reply says so calmly", async () => {
   const db = fakeDb();
   await register(db, A, "Sridhar", "watcher");
   assert(allText(await say(db, A, "td:web")).includes("not available right now"));

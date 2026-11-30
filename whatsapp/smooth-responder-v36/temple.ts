@@ -62,7 +62,7 @@ export type TempleOps = {
   /** Browser player link (accessory), or null while no player address is set. */
   playerUrl(token: string): string | null;
   botNumber: string;
-  /** v45: a one-time link that opens the Temple screen signed in (15 minutes, single use), or null. */
+  /** v46: a one-time link that opens the Temple screen signed in (15 minutes, single use), or null. */
   webLink?(n: string): Promise<string | null>;
 };
 

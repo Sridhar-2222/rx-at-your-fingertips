@@ -11,6 +11,9 @@
 //   reactions (❤️ 3 / LIKE 3, or tap ❤️ under the wall), ✨ sparks (2 a post + 1 a reaction you get), 🔥 streak (days in a
 //   row), 🌟 star of yesterday, 🏆 TOP 5 of the week, 🔔 a short "new on your wall" ping to members who wrote to the bot in
 //   the last 23 hours (free WhatsApp window; once an hour at most; MUTE / UNMUTE).
+// v44 — Circles live INSIDE the Bharose AI Store (owner, 30 Nov 2026: "jobs is a page, circles is a vault"): MY STORE / VAULT
+//   opens the Store home (📄 My papers · 🎉 Circles), every message is signed "Bharose AI Store · Circles", and Circles have
+//   no jobs (no 💼 button, no evening jobs message). Jobs stay on main menu 9.
 // Safety (no 24-hour watching): phone numbers and "pay a fee" words are refused (gr_text_problem), only known video sites,
 // 3 reports hide a post, 10 posts an hour, wall posts go after 48 hours.
 // Nothing about health care or rides. Pure logic: every database call goes through IcOps (ic_* functions).
@@ -40,11 +43,8 @@ export type IcOps = {
   report(n: string, k: number): Promise<{ ok: boolean; reason?: string; reports?: number; hidden?: boolean; removed?: boolean }>;
   who(n: string): Promise<IcRes & { members?: number; active?: string[] }>;
   leave(n: string): Promise<IcRes>;
-  jobs(n: string): Promise<IcRes & { jobs?: { code: string; title: string; place: string | null; pay: string | null }[] }>;
   talk(n: string, name: string): Promise<{ ok: boolean; reason?: string; id?: string; to_phone?: string; to_name?: string; from_name?: string; circle?: IcCircle }>;
   answer(n: string, id: string, yes: boolean): Promise<{ ok: boolean; reason?: string; yes?: boolean; from_name?: string; to_name?: string; from_phone?: string; to_phone?: string | null }>;
-  /** v41: daily "3 jobs for you" on / off (STOP JOBS / START JOBS). */
-  daily(n: string, on: boolean): Promise<{ ok: boolean; reason?: string }>;
   /** v42 */
   home(n: string): Promise<IcHome>;
   top(n: string): Promise<{ ok: boolean; reason?: string; sparks?: number; top?: { name: string; sparks: number; me: boolean }[] }>;
@@ -56,25 +56,13 @@ export type IcOps = {
   takeKept(n: string): Promise<string | null>;
 };
 
-/** v41: one row of the evening jobs message (ic_jobs_due_svc). */
-export type IcDue = { phone: string; lang: string; circle_en: string; circle_te: string; jobs: { code: string; title: string; place: string | null; pay: string | null }[] };
-
-/** v41: the evening "3 jobs for you" message (sent only inside WhatsApp's free 24-hour window). */
-export function dailyJobsText(row: IcDue): string {
-  const l: Lang = row.lang === "en" ? "en" : "te";
-  const lines = row.jobs.slice(0, 3).map((j, i) => `${i + 1}. ${j.title}${j.place ? ` · ${j.place}` : ""}${j.pay ? ` · ₹${j.pay}` : ""} (${j.code})`);
-  return T(l,
-    `💼 ఈ రోజు మీ కోసం ఉద్యోగాలు – ${row.circle_te}:\n${lines.join("\n")}\nదరఖాస్తు: APPLY <కోడ్>. ఉద్యోగానికి ఎప్పుడూ డబ్బు కట్టకండి.\nరోజూ వద్దంటే: STOP JOBS\n${FOOT(l)}`,
-    `💼 Today's jobs for you – ${row.circle_en}:\n${lines.join("\n")}\nTo apply: APPLY <code>. Never pay money for a job.\nDon't want these daily? STOP JOBS\n${FOOT(l)}`);
-}
-
 const T = (l: Lang, te: string, en: string) => (l === "te" ? te : en);
 export const IB = { menu: "IC_MENU", wall: "IC_WALL", post: "IC_POST", jobs: "IC_JOBS", who: "IC_WHO", list: "IC_LIST", top: "IC_TOP" } as const;
 export const PICK = /^IC_PICK:(\d{1,2})$/;
 export const POSTED = "IC_POSTED";
 export const FAILED = "IC_FAILED";
 const ANSWER = /^IC_(YES|NO):([0-9a-f-]{36})$/;
-const FOOT = (l: Lang) => T(l, "— భరోసే AI · సర్కిల్స్ 🎉", "— Bharose AI · Circles 🎉");
+const FOOT = (l: Lang) => T(l, "— భరోసే AI స్టోర్ · సర్కిల్స్ 🎉", "— Bharose AI Store · Circles 🎉");
 const cname = (l: Lang, c?: IcCircle | null) => (c ? T(l, c.name_te, c.name_en) : "");
 
 // ---------- v42: the fun bits ----------
@@ -139,7 +127,8 @@ const isWall = (t: string) => /^(wall|circle wall|గోడ|వాల్)$/i.tes
 const isWho = (t: string) => /^(who|who'?s in|ఎవరున్నారు|ఎవరు)$/i.test(t);
 const isTop = (t: string) => /^(top|top 5|leaderboard|sparks|టాప్|స్పార్క్స్)$/i.test(t);
 const MUTE = /^(mute|unmute|మ్యూట్|అన్‌?మ్యూట్)$/iu;
-const DAILY = /^(stop|start) jobs$|^(జాబ్స్ ఆపు|జాబ్స్ కావాలి)$/iu;
+/** v44: the Store home words (same as jobs.ts VAULT; bare "store" stays the business role). */
+const STORE = /^(vault|వాల్ట్|my vault|my store|bharose store|bharose ai store|నా స్టోర్|భరోసే స్టోర్|భరోసే AI స్టోర్)$/i;
 const isLeave = (t: string) => /^(leave circle|సర్కిల్ వదిలేయి|సర్కిల్ వదిలేస్తా)$/i.test(t);
 /** Words that always leave a waiting step and go back to the rest of the bot. */
 const isEscape = (t: string) => /^(hi|hello|hey|menu|start|0|cancel|stop|namaste|నమస్తే|హాయ్|హలో|మెనూ|ఆపు)$/i.test(t);
@@ -168,8 +157,8 @@ export function reasonText(l: Lang, r?: string): string {
 export function listOut(l: Lang, rows: IcRow[]): Out {
   return {
     text: T(l,
-      `🎉 సర్కిల్స్ – మీ గ్యాంగ్ ని కలవండి!\n📸 ఫోటోలు · 🎥 వీడియోలు · 🎤 వాయిస్ నోట్లు · 🎯 రోజూ ఛాలెంజ్ · ✨ స్పార్క్స్ · 💼 ఉద్యోగాలు\nనంబర్లు ఎవరికీ కనిపించవు 🔒\nమీ సర్కిల్ ఎంచుకోండి 👇\n${FOOT(l)}`,
-      `🎉 Circles – find your gang!\n📸 photos · 🎥 clips · 🎤 voice notes · 🎯 daily challenge · ✨ sparks · 💼 jobs\nNumbers are never shown 🔒\nPick your circle 👇\n${FOOT(l)}`),
+      `🎉 సర్కిల్స్ – మీ గ్యాంగ్ ని కలవండి!\n📸 ఫోటోలు · 🎥 వీడియోలు · 🎤 వాయిస్ నోట్లు · 🎯 రోజూ ఛాలెంజ్ · ✨ స్పార్క్స్ · 🏆 టాప్ 5\nనంబర్లు ఎవరికీ కనిపించవు 🔒\nమీ సర్కిల్ ఎంచుకోండి 👇\n${FOOT(l)}`,
+      `🎉 Circles – find your gang!\n📸 photos · 🎥 clips · 🎤 voice notes · 🎯 daily challenge · ✨ sparks · 🏆 top 5\nNumbers are never shown 🔒\nPick your circle 👇\n${FOOT(l)}`),
     list: { button: T(l, "🎉 సర్కిల్స్", "🎉 Circles"), rows: rows.slice(0, 10).map((r) => ({ id: `IC_PICK:${r.n}`, title: T(l, r.name_te, r.name_en).slice(0, 24),
       description: T(l, `${r.members} మంది`, `${r.members} members`) })) },
   };
@@ -189,12 +178,12 @@ export function homeOut(l: Lang, c: IcCircle, h?: IcHome | null, now = Date.now(
   const ch = challengeOf(l, c.code, now);
   return {
     text: T(l,
-      `🎉 ${c.name_te}\n${stats ? `${stats}\n` : ""}🎯 ఈ రోజు ఛాలెంజ్: ${ch}\n\n✍️ పోస్ట్: మాటలు, 🎤 వాయిస్, 📸 ఫోటో లేదా 🎥 వీడియో (+2 ✨)\n❤️ నచ్చితే: ❤️ 3 / 🔥 3 (+1 ✨ వారికి)${c.jobs ? "\n💼 ఉద్యోగాలు – ఈ సర్కిల్ కి సరిపోయేవి" : ""}\n🏆 TOP · 👀 WHO · 💬 TALK <పేరు> · 🔕 MUTE · 🚩 REPORT <n>\nఉద్యోగానికి ఎప్పుడూ డబ్బు కట్టకండి.\n${FOOT(l)}`,
-      `🎉 ${c.name_en}\n${stats ? `${stats}\n` : ""}🎯 Today's challenge: ${ch}\n\n✍️ Post words, a 🎤 voice note, 📸 photo or 🎥 clip (+2 ✨)\n❤️ Love one? ❤️ 3 / 🔥 3 (+1 ✨ for them)${c.jobs ? "\n💼 Jobs – the ones that fit this circle" : ""}\n🏆 TOP · 👀 WHO · 💬 TALK <name> · 🔕 MUTE · 🚩 REPORT <n>\nNever pay money for a job.\n${FOOT(l)}`),
+      `🎉 ${c.name_te}\n${stats ? `${stats}\n` : ""}🎯 ఈ రోజు ఛాలెంజ్: ${ch}\n\n✍️ పోస్ట్: మాటలు, 🎤 వాయిస్, 📸 ఫోటో లేదా 🎥 వీడియో (+2 ✨)\n❤️ నచ్చితే: ❤️ 3 / 🔥 3 (+1 ✨ వారికి)\n🏆 TOP · 👀 WHO · 💬 TALK <పేరు> · 🔕 MUTE · 🚩 REPORT <n>\n📁 MY STORE – మీ స్టోర్\n${FOOT(l)}`,
+      `🎉 ${c.name_en}\n${stats ? `${stats}\n` : ""}🎯 Today's challenge: ${ch}\n\n✍️ Post words, a 🎤 voice note, 📸 photo or 🎥 clip (+2 ✨)\n❤️ Love one? ❤️ 3 / 🔥 3 (+1 ✨ for them)\n🏆 TOP · 👀 WHO · 💬 TALK <name> · 🔕 MUTE · 🚩 REPORT <n>\n📁 MY STORE – back to your Store\n${FOOT(l)}`),
     buttons: [
       { id: IB.wall, title: T(l, "🧱 గోడ", "🧱 Wall") },
       { id: IB.post, title: T(l, "✍️ పోస్ట్", "✍️ Post") },
-      c.jobs ? { id: IB.jobs, title: T(l, "💼 ఉద్యోగాలు", "💼 Jobs") } : { id: IB.top, title: T(l, "🏆 టాప్ 5", "🏆 Top 5") },
+      { id: IB.top, title: T(l, "🏆 టాప్ 5", "🏆 Top 5") },
     ],
   };
 }
@@ -248,6 +237,24 @@ export function askOut(l: Lang, id: string, fromName: string, c: IcCircle | unde
     `💬 ${cname(l, c)} సర్కిల్ లో ${fromName} మీతో WhatsApp లో మాట్లాడాలనుకుంటున్నారు. "అవును" అంటేనే మీ ఇద్దరికీ ఒకరి లింక్ ఒకరికి వస్తుంది.\n${FOOT(l)}`,
     `💬 ${fromName} from the ${cname(l, c)} circle wants to chat with you on WhatsApp. Only if you say Yes do you both get each other's chat link.\n${FOOT(l)}`),
     buttons: [{ id: `IC_YES:${id}`, title: T(l, "✅ అవును", "✅ Yes") }, { id: `IC_NO:${id}`, title: T(l, "❌ ఇప్పుడు కాదు", "❌ Not now") }] };
+}
+
+/** v44: the Store home — the person's private papers and their Circles, in one place. */
+export function storeOut(l: Lang, me: IcMe, h?: IcHome | null, now = Date.now()): Out {
+  const c = me.circle;
+  const circ = c
+    ? T(l, `🎉 సర్కిల్స్: ${c.name_te}${h?.ok ? ` · ✨ ${h.sparks ?? 0} స్పార్క్స్` : ""}${(h?.fresh ?? 0) > 0 ? ` · 🆕 ${h!.fresh} కొత్తవి` : ""}\n🎯 ఈ రోజు: ${challengeOf(l, c.code, now)}`,
+        `🎉 Circles: ${c.name_en}${h?.ok ? ` · ✨ ${h.sparks ?? 0} sparks` : ""}${(h?.fresh ?? 0) > 0 ? ` · 🆕 ${h!.fresh} new` : ""}\n🎯 Today: ${challengeOf(l, c.code, now)}`)
+    : T(l, "🎉 సర్కిల్స్: యువతతో ఫోటోలు, వీడియోలు, ఛాలెంజ్ – ఇంకా చేరలేదు", "🎉 Circles: photos, clips and challenges with young people – not joined yet");
+  return {
+    text: T(l,
+      `📁 *మీ Bharose AI Store* – ఉచితం, మీకు మాత్రమే 🔒\n\n📄 నా పత్రాలు: ఫోటో లేదా PDF ఇక్కడే పంపండి, లింక్ ఫార్వర్డ్ చేయండి\n${circ}\n\nక్రింద ఎంచుకోండి 👇`,
+      `📁 *Your Bharose AI Store* – free, only yours 🔒\n\n📄 My papers: send a photo or PDF right here, or forward a link\n${circ}\n\nPick one 👇`),
+    buttons: [
+      { id: "MY PAPERS", title: T(l, "📄 నా పత్రాలు", "📄 My papers") },
+      { id: c ? IB.menu : IB.list, title: T(l, "🎉 సర్కిల్స్", "🎉 Circles") },
+    ],
+  };
 }
 
 const CHEER_TE = ["🚀 బూమ్!", "🎉 సూపర్!", "🔥 కేక!", "🤩 వావ్!"];
@@ -313,10 +320,10 @@ export async function handleCircles(m: Inbound, lang: Lang, ops: IcOps, now = Da
   const post = POST.exec(raw);
   const report = REPORT.exec(t);
   const talk = TALK.exec(t);
-  const daily = DAILY.exec(t);
+  const store = STORE.test(t);
   const react = REACT_ID.exec(t) ?? REACT.exec(t);
   const mute = MUTE.exec(t);
-  const word = isList(t) || isHome(t) || isWall(t) || isWho(t) || isLeave(t) || isTop(t) || !!daily || !!mute;
+  const word = isList(t) || isHome(t) || isWall(t) || isWho(t) || isLeave(t) || isTop(t) || store || !!mute;
   const digit = /^[1-9]$/.test(t);
   const plain = !pick && !ans && !btn && !post && !report && !talk && !react && !word;
   // Cheap exit for ordinary messages: only people with a waiting circle step are looked up.
@@ -339,13 +346,9 @@ export async function handleCircles(m: Inbound, lang: Lang, ops: IcOps, now = Da
     return out;
   }
 
-  if (daily) {
-    if (!me.known) return undefined;
-    const on = /^start/i.test(t) || t === "జాబ్స్ కావాలి";
-    const r = await ops.daily(n, on);
-    if (!r.ok) return undefined;
-    return [{ text: on ? T(lang, "✅ సరే, సాయంత్రం మీ సర్కిల్ కి సరిపోయే ఉద్యోగాలు పంపుతాం.", "✅ OK, we'll send jobs for your circle in the evening.")
-      : T(lang, "✅ సరే, రోజువారీ ఉద్యోగాలు ఆపాం. మళ్ళీ కావాలంటే: START JOBS", "✅ OK, daily jobs stopped. To get them again: START JOBS") }];
+  if (store) {
+    const h = me.circle ? await ops.home(n).catch(() => null) : null;
+    return [storeOut(lang, me, h, now)];
   }
 
   if (mute) {
@@ -460,17 +463,8 @@ export async function handleCircles(m: Inbound, lang: Lang, ops: IcOps, now = Da
       `👀 ${c.name_en}: ${r.members ?? 0} members.${names ? `\n🟢 Here today: ${names}` : ""}\n💬 To talk to one: TALK <name>`) }];
   }
 
-  if (t === IB.jobs) {
-    const r = await ops.jobs(n);
-    if (r.reason === "no_jobs_here") return [{ text: T(lang, "ఈ సర్కిల్ కి ఉద్యోగాల జాబితా లేదు. ఉద్యోగాలకు: JOBS", "This circle has no job list. For jobs: JOBS") }];
-    if (!r.ok) return [{ text: reasonText(lang, r.reason) }];
-    const jobs = r.jobs ?? [];
-    if (!jobs.length) return [{ text: T(lang, `💼 ${c.name_te} కి ఇప్పుడు కొత్త ఉద్యోగాలు లేవు. రేపు మళ్ళీ చూడండి. అన్ని ఉద్యోగాలు: JOBS`, `💼 No new jobs for ${c.name_en} right now. Check again tomorrow. All jobs: JOBS`) }];
-    const lines = jobs.map((j, i) => `${i + 1}. ${j.title}${j.place ? ` · ${j.place}` : ""}${j.pay ? ` · ₹${j.pay}` : ""} (${j.code})`);
-    return [{ text: T(lang,
-      `💼 ${c.name_te} – ఉద్యోగాలు:\n${lines.join("\n")}\nదరఖాస్తు: APPLY <కోడ్>. ఉద్యోగానికి ఎప్పుడూ డబ్బు కట్టకండి.`,
-      `💼 ${c.name_en} – jobs:\n${lines.join("\n")}\nTo apply: APPLY <code>. Never pay money for a job.`) }];
-  }
+  // v44: Circles have no jobs; an old 💼 button points to the jobs on the main menu.
+  if (t === IB.jobs) return [{ text: T(lang, "💼 ఉద్యోగాలు ప్రధాన మెనూలో ఉన్నాయి: JOBS అని పంపండి (లేదా మెనూలో 9).", "💼 Jobs are on the main menu: send JOBS (or 9 on the menu).") }];
 
   if (report) {
     const r = await ops.report(n, Number(report[1]));
