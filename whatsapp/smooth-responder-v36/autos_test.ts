@@ -71,7 +71,7 @@ Deno.test("pickup by place number, no location needed", async () => {
   const { ops, calls } = fake();
   await handleAutos(msg({ text: "AUTO" }), "te", ops);
   const b = await handleAutos(msg({ text: "5" }), "te", ops);
-  assert(b?.[0]?.text?.includes("ఎక్కడ ఉన్నారు"));
+  assert(b?.[0]?.askLocation && b[0].text?.includes("Send location"));
   const c = await handleAutos(msg({ text: "3" }), "te", ops);
   assert(c?.[0]?.text?.includes("1 ఆటోలకు"));
   assertEquals(calls, ["book:null", "place:KAMAN", "from:BUS_STAND"]);
@@ -135,9 +135,18 @@ Deno.test("v17: REGISTER gives the app code; the name comes from the message or 
   assertEquals(calls, ["register:Ravi", "register:Profile"]);
 });
 
-Deno.test("v17: the confirmed-ride message lists the quick replies", () => {
-  const t = newsText({ ride_id: "r", phone: "91", event: "CONFIRMED", ride_code: "4821", destination_name: "KAMAN", driver_name: "Sai", driver_name_te: null, auto_number: "TS02", driver_phone: "919" })!;
-  assert(t.includes("1 – నేను కింద") && t.includes("5 – దయచేసి కాల్ చేయండి"));
+Deno.test("v39: passenger messages stay short — at most two lines, no lists", async () => {
+  const base = { ride_id: "r", phone: "91", ride_code: "4821", destination_name: "KAMAN", driver_name: "Sai", driver_name_te: null, auto_number: "TS02", driver_phone: "919" };
+  for (const event of ["CONFIRMED", "ARRIVED", "STARTED", "COMPLETED", "NO_AUTO", "CANCELLED"]) {
+    const t = newsText({ ...base, event })!;
+    assert(t.split("\n").length <= 2 && !/\n\d – /.test(t), event);
+  }
+  assert(newsText({ ...base, event: "STARTED" })!.includes("Sai") && newsText({ ...base, event: "STARTED" })!.includes("TS02"));
+  const { ops } = fake();
+  for (const lang of ["te", "en"] as const) {
+    const a = await handleAutos(msg({ text: "AUTO" }), lang, ops);
+    assert(!(a?.[0]?.text ?? "").includes("\n"), `ask place is one line (${lang})`);
+  }
 });
 
 Deno.test("v36b: ANY typed destination is taken in its own words (not only the 6 common places)", async () => {
@@ -197,7 +206,7 @@ Deno.test("v36d: a passenger (booked before) gets the auto question on Hi and bo
   const { ops, calls } = fake();
   ops.isPassenger = async () => true;
   const h = await passengerHome(msg({ text: "Hi" }), "en", ops);
-  assert(h?.[0]?.text?.includes("Where do you want to go?"));
+  assert(h?.[0]?.text?.includes("Where to?"));
   assert(h?.[0]?.text?.includes("All services: 0"));
   const r = await passengerHome(msg({ text: "Kothirampur" }), "en", ops);
   assertEquals(r?.[0]?.askLocation, true);

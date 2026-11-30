@@ -82,19 +82,16 @@ export function freePlace(text: string): string | null {
   return t;
 }
 
+// v39 (owner, 30 Nov 2026: "keep it as simple as the chatbot's statements"): one line, no lists. Place numbers 1–6 and
+// CANCEL still work; they are just not printed.
 export function askPlace(lang: Lang, heardNothing = false): string {
-  const list = KEYS.map((k, i) => `${i + 1} – ${PLACES[k]!.te} · ${PLACES[k]!.en}`).join("\n");
-  return T(lang,
-    `${heardNothing ? "క్షమించండి, వినిపించలేదు. " : ""}🛺 ఎక్కడికి వెళ్ళాలి? ఏ ఊరు / చోటు పేరైనా టైప్ చేయండి లేదా వాయిస్ మెసేజ్‌లో చెప్పండి.\nతరచుగా వెళ్ళే చోట్లు — సంఖ్య పంపండి:\n${list}\nరద్దు చేయడానికి "రద్దు".`,
-    `${heardNothing ? "Sorry, we could not hear that. " : ""}🛺 Where do you want to go? Type ANY village or place, or say it in a voice note.\nCommon places — reply a number:\n${list}\nSend CANCEL to stop.`);
+  return T(lang, `${heardNothing ? "🙉 వినిపించలేదు. " : ""}🛺 ఎక్కడికి వెళ్ళాలి? టైప్ చేయండి లేదా 🎤 చెప్పండి.`,
+    `${heardNothing ? "🙉 Didn't catch that. " : ""}🛺 Where to? Type it or 🎤 say it.`);
 }
 /** Where are you now? A place number (no location needed), or the "Send location" button for the exact spot. */
-export const askLocation = (lang: Lang, key: string | null): Out => {
-  const list = KEYS.map((k, i) => `${i + 1} – ${PLACES[k]!.te} · ${PLACES[k]!.en}`).join("\n");
-  return { askLocation: true, text: T(lang,
-    `🛺 ${placeName("te", key)} కి ఆటో వెతుకుతాం.\n📍 మీరు ఇప్పుడు ఎక్కడ ఉన్నారు? క్రింద "Send location" నొక్కండి — ఏ చోటైనా సరే, సరిగ్గా అదే చోటుకు ఆటో వస్తుంది.\nలేదా ఈ చోట్లలో ఉంటే సంఖ్య పంపండి:\n${list}\nℹ️ ఆటో దొరికితే మీ నంబర్ ఆ డ్రైవర్‌కి మాత్రమే ఇస్తాం.`,
-    `🛺 We'll find an auto to ${placeName("en", key)}.\n📍 Where are you now? Tap "Send location" below — any place works, and the auto comes to that exact spot.\nOr, if you are at one of these, reply its number:\n${list}\nℹ️ Your number goes only to the driver who accepts.`) };
-};
+export const askLocation = (lang: Lang, key: string | null): Out => ({ askLocation: true, text: T(lang,
+  `📍 ${placeName("te", key)} కి ఆటో. క్రింద "Send location" నొక్కండి. (మీ నంబర్ డ్రైవర్‌కి మాత్రమే)`,
+  `📍 Auto to ${placeName("en", key)}. Tap "Send location" below. (Your number goes only to your driver)`) });
 
 const say = (lang: Lang, te: string, en: string): Out[] => [{ text: T(lang, te, en) }];
 
@@ -192,8 +189,8 @@ export async function handleAutos(m: Inbound, lang: Lang, ops: AutoOps): Promise
     if (/^\d{1,2}$/.test(text)) return [askLocation(lang, w.destination_name)];
     // v36b: a pickup place we have no map point for → the location pin works anywhere.
     if (freePlace(text)) return [{ askLocation: true, text: T(lang,
-      `📍 "${freePlace(text)}" మా చోట్ల జాబితాలో లేదు. క్రింద "Send location" నొక్కండి — సరిగ్గా మీ చోటుకు ఆటో వస్తుంది.`,
-      `📍 We don't have "${freePlace(text)}" on our map. Tap "Send location" below — the auto comes to your exact spot.`) }];
+      `📍 "${freePlace(text)}" మా జాబితాలో లేదు. క్రింద "Send location" నొక్కండి.`,
+      `📍 "${freePlace(text)}" isn't on our map. Tap "Send location" below.`) }];
   }
   // "బస్ స్టాండ్ కి ఆటో కావాలి" in one message (needs both "auto" and a known place, so shop names stay with shops).
   if (mentionsAuto(text)) {
@@ -257,20 +254,22 @@ export function driverMsgText(driver: string | null, body: string): string {
 }
 
 /** News from the timer (auto_wa_due_svc): one message to the passenger. Telugu first, English second. */
+/** News from the timer (auto_wa_due_svc): one short message to the passenger, Telugu and English together (the timer
+ *  does not know the language). v39: no lists — quick replies 1–5 and any typed words still reach the driver. */
 export function newsText(x: AutoNews): string | null {
   const pin = x.ride_code.split("").join(" ");
+  const who = x.driver_name_te || x.driver_name || "";
+  const auto = x.auto_number ?? "";
+  const join = (...parts: string[]) => parts.filter(Boolean).join(" · ");
   switch (x.event) {
     case "CONFIRMED":
-      return [`✅ ఆటో వస్తోంది! / Auto is coming!`, `డ్రైవర్ / Driver: ${x.driver_name_te || x.driver_name || ""}`, `ఆటో నంబర్ / Auto no.: ${x.auto_number ?? ""}`,
-        `📞 +${x.driver_phone ?? ""}`, "", `🔐 మీ PIN / Your PIN: *${pin}*`, "ఆటో ఎక్కినప్పుడు ఈ PIN డ్రైవర్‌కి చెప్పండి. / Tell this PIN to the driver when you get in.",
-        "", "💬 డ్రైవర్‌కి చెప్పడానికి సంఖ్య పంపండి / Reply a number to tell the driver:",
-        ...QUICK.map(([te, en], i) => `${i + 1} – ${te} · ${en}`),
-        "", `రద్దు చేయడానికి "రద్దు" పంపండి. / Send CANCEL to cancel.`].join("\n");
-    case "ARRIVED": return [`📍 డ్రైవర్ వచ్చారు! / Your driver has arrived!`, `ఆటో నంబర్ / Auto no.: ${x.auto_number ?? ""}`, "", `🔐 మీ PIN / Your PIN: *${pin}*`, "ఎక్కేముందు ఈ PIN డ్రైవర్‌కి చెప్పండి. / Tell this PIN to the driver before you get in."].join("\n");
-    case "STARTED": return "▶️ ట్రిప్ ప్రారంభమైంది. సురక్షిత ప్రయాణం! / Trip started. Have a safe ride!";
-    case "COMPLETED": return "🙏 ప్రయాణం పూర్తయింది. ధన్యవాదాలు! మళ్ళీ కావాలంటే AUTO పంపండి. / Trip done. Thank you! Send AUTO for another.";
-    case "NO_AUTO": return "😔 ఏ ఆటో అంగీకరించలేదు. కొద్దిసేపటి తర్వాత మళ్ళీ AUTO పంపండి. / No auto accepted. Please send AUTO again in a few minutes.";
-    case "CANCELLED": return "❌ మీ రైడ్ రద్దయింది. మళ్ళీ కావాలంటే AUTO పంపండి. / Your ride was cancelled. Send AUTO to book again.";
+      return [join("✅ ఆటో వస్తోంది / Auto coming", who, auto, x.driver_phone ? `📞 +${x.driver_phone}` : ""),
+        `🔐 PIN *${pin}* — ఎక్కినప్పుడు చెప్పండి / tell it when you get in`].join("\n");
+    case "ARRIVED": return join("📍 డ్రైవర్ వచ్చారు / Driver is here", auto, `🔐 PIN *${pin}*`);
+    case "STARTED": return [join("🛣️ ట్రిప్ మొదలైంది / Trip started", who, auto), "↪️ కుటుంబానికి ఫార్వర్డ్ చేయండి / Forward this to family"].join("\n");
+    case "COMPLETED": return "🙏 చేరుకున్నారు, ధన్యవాదాలు! / Reached, thank you!";
+    case "NO_AUTO": return "😔 ఆటో దొరకలేదు, కొద్దిసేపటికి మళ్ళీ చెప్పండి. / No auto free, try again in a few minutes.";
+    case "CANCELLED": return "❌ రైడ్ రద్దయింది. / Ride cancelled.";
   }
   return null;
 }
@@ -283,8 +282,8 @@ const HOME_GREET = /^(hi+|hello|hey|hai|namaste|namaskaram|start|నమస్త
 const NOT_HOME = /^(save|unlink|order|register|undo|stop|help|join|cancel|later|apply|post|close|shortlist|share|yes|no)\b|^(?=.*\d)[A-Z0-9]{4}-?[A-Z0-9]{4}$/i;
 export function askHome(lang: Lang): string {
   return T(lang,
-    "🛺 నమస్తే! ఎక్కడికి వెళ్ళాలి?\nఊరు / చోటు పేరు టైప్ చేయండి లేదా 🎤 మైక్ నొక్కి చెప్పండి.\nఅన్ని సేవలు: 0",
-    "🛺 Hello! Where do you want to go?\nType the village or place, or hold 🎤 the mic and say it.\nAll services: 0");
+    "🛺 నమస్తే! ఎక్కడికి వెళ్ళాలి? టైప్ చేయండి లేదా 🎤 చెప్పండి. (అన్ని సేవలు: 0)",
+    "🛺 Hello! Where to? Type it or 🎤 say it. (All services: 0)");
 }
 /** v36d: the passenger's own home. Runs late in the chain, after every other service has had its chance. */
 export async function passengerHome(m: Inbound, lang: Lang, ops: AutoOps): Promise<Out[] | undefined> {
