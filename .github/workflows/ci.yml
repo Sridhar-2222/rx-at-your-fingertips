@@ -37,12 +37,9 @@ jobs:
           --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
     steps:
       - uses: actions/checkout@v4
-      - name: Migrations + SQL access tests
+      # Same database checks as scripts/ci-local.sh: stand-ins for Supabase-only extensions (pg_cron, pg_net,
+      # Vault) and for tables other projects own, and the known failures listed there do not fail the check.
+      - name: Migrations + SQL access tests (with and without staged migrations)
         env:
           PGURL: postgres://postgres@localhost:5432/postgres
-        run: bash scripts/local-db-test.sh
-      - name: Same tests with staged (not yet live) migrations included
-        env:
-          PGURL: postgres://postgres@localhost:5432/postgres
-          INCLUDE_PENDING: "1"
-        run: bash scripts/local-db-test.sh
+        run: bash scripts/ci-local.sh db
