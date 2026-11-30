@@ -144,6 +144,7 @@ import { Route as AuthenticatedOwnerSectionRouteImport } from './routes/_authent
 import { Route as AuthenticatedReachAreaRouteImport } from './routes/_authenticated/reach.$area'
 import { Route as AuthenticatedVaultAskRouteImport } from './routes/_authenticated/vault_.ask'
 import { Route as AuthenticatedVaultDocumentsRouteImport } from './routes/_authenticated/vault_.documents'
+import { Route as AuthenticatedVaultGroupsRouteImport } from './routes/_authenticated/vault_.groups'
 import { Route as AuthenticatedVaultHomeRouteImport } from './routes/_authenticated/vault_.home'
 import { Route as AuthenticatedVaultSaveRouteImport } from './routes/_authenticated/vault_.save'
 import { Route as AuthenticatedVaultSavedRouteImport } from './routes/_authenticated/vault_.saved'
@@ -154,6 +155,7 @@ import { Route as VaultRRoleRouteImport } from './routes/vault_.r.$role'
 import { Route as AuthenticatedCaregiverJoinCodeRouteImport } from './routes/_authenticated/caregiver_.join.$code'
 import { Route as AuthenticatedCustomerAppJoinCodeRouteImport } from './routes/_authenticated/customer-app_.join.$code'
 import { Route as AuthenticatedFeatureRoleIdRouteImport } from './routes/_authenticated/feature.$role.$id'
+import { Route as AuthenticatedVaultGroupsIdRouteImport } from './routes/_authenticated/vault_.groups_.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -861,6 +863,12 @@ const AuthenticatedVaultDocumentsRoute =
     path: '/vault/documents',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedVaultGroupsRoute =
+  AuthenticatedVaultGroupsRouteImport.update({
+    id: '/vault_/groups',
+    path: '/vault/groups',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedVaultHomeRoute = AuthenticatedVaultHomeRouteImport.update({
   id: '/vault_/home',
   path: '/vault/home',
@@ -912,6 +920,12 @@ const AuthenticatedFeatureRoleIdRoute =
   AuthenticatedFeatureRoleIdRouteImport.update({
     id: '/feature/$role/$id',
     path: '/feature/$role/$id',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedVaultGroupsIdRoute =
+  AuthenticatedVaultGroupsIdRouteImport.update({
+    id: '/vault_/groups_/$id',
+    path: '/vault/groups/$id',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 
@@ -1049,6 +1063,7 @@ export interface FileRoutesByFullPath {
   '/reach/$area': typeof AuthenticatedReachAreaRoute
   '/vault/ask': typeof AuthenticatedVaultAskRoute
   '/vault/documents': typeof AuthenticatedVaultDocumentsRoute
+  '/vault/groups': typeof AuthenticatedVaultGroupsRoute
   '/vault/home': typeof AuthenticatedVaultHomeRoute
   '/vault/save': typeof AuthenticatedVaultSaveRoute
   '/vault/saved': typeof AuthenticatedVaultSavedRoute
@@ -1060,6 +1075,7 @@ export interface FileRoutesByFullPath {
   '/caregiver/join/$code': typeof AuthenticatedCaregiverJoinCodeRoute
   '/customer-app/join/$code': typeof AuthenticatedCustomerAppJoinCodeRoute
   '/feature/$role/$id': typeof AuthenticatedFeatureRoleIdRoute
+  '/vault/groups/$id': typeof AuthenticatedVaultGroupsIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -1195,6 +1211,7 @@ export interface FileRoutesByTo {
   '/reach/$area': typeof AuthenticatedReachAreaRoute
   '/vault/ask': typeof AuthenticatedVaultAskRoute
   '/vault/documents': typeof AuthenticatedVaultDocumentsRoute
+  '/vault/groups': typeof AuthenticatedVaultGroupsRoute
   '/vault/home': typeof AuthenticatedVaultHomeRoute
   '/vault/save': typeof AuthenticatedVaultSaveRoute
   '/vault/saved': typeof AuthenticatedVaultSavedRoute
@@ -1206,6 +1223,7 @@ export interface FileRoutesByTo {
   '/caregiver/join/$code': typeof AuthenticatedCaregiverJoinCodeRoute
   '/customer-app/join/$code': typeof AuthenticatedCustomerAppJoinCodeRoute
   '/feature/$role/$id': typeof AuthenticatedFeatureRoleIdRoute
+  '/vault/groups/$id': typeof AuthenticatedVaultGroupsIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -1343,6 +1361,7 @@ export interface FileRoutesById {
   '/_authenticated/reach/$area': typeof AuthenticatedReachAreaRoute
   '/_authenticated/vault_/ask': typeof AuthenticatedVaultAskRoute
   '/_authenticated/vault_/documents': typeof AuthenticatedVaultDocumentsRoute
+  '/_authenticated/vault_/groups': typeof AuthenticatedVaultGroupsRoute
   '/_authenticated/vault_/home': typeof AuthenticatedVaultHomeRoute
   '/_authenticated/vault_/save': typeof AuthenticatedVaultSaveRoute
   '/_authenticated/vault_/saved': typeof AuthenticatedVaultSavedRoute
@@ -1354,6 +1373,7 @@ export interface FileRoutesById {
   '/_authenticated/caregiver_/join/$code': typeof AuthenticatedCaregiverJoinCodeRoute
   '/_authenticated/customer-app_/join/$code': typeof AuthenticatedCustomerAppJoinCodeRoute
   '/_authenticated/feature/$role/$id': typeof AuthenticatedFeatureRoleIdRoute
+  '/_authenticated/vault_/groups_/$id': typeof AuthenticatedVaultGroupsIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -1491,6 +1511,7 @@ export interface FileRouteTypes {
     | '/reach/$area'
     | '/vault/ask'
     | '/vault/documents'
+    | '/vault/groups'
     | '/vault/home'
     | '/vault/save'
     | '/vault/saved'
@@ -1502,6 +1523,7 @@ export interface FileRouteTypes {
     | '/caregiver/join/$code'
     | '/customer-app/join/$code'
     | '/feature/$role/$id'
+    | '/vault/groups/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -1637,6 +1659,7 @@ export interface FileRouteTypes {
     | '/reach/$area'
     | '/vault/ask'
     | '/vault/documents'
+    | '/vault/groups'
     | '/vault/home'
     | '/vault/save'
     | '/vault/saved'
@@ -1648,6 +1671,7 @@ export interface FileRouteTypes {
     | '/caregiver/join/$code'
     | '/customer-app/join/$code'
     | '/feature/$role/$id'
+    | '/vault/groups/$id'
   id:
     | '__root__'
     | '/'
@@ -1784,6 +1808,7 @@ export interface FileRouteTypes {
     | '/_authenticated/reach/$area'
     | '/_authenticated/vault_/ask'
     | '/_authenticated/vault_/documents'
+    | '/_authenticated/vault_/groups'
     | '/_authenticated/vault_/home'
     | '/_authenticated/vault_/save'
     | '/_authenticated/vault_/saved'
@@ -1795,6 +1820,7 @@ export interface FileRouteTypes {
     | '/_authenticated/caregiver_/join/$code'
     | '/_authenticated/customer-app_/join/$code'
     | '/_authenticated/feature/$role/$id'
+    | '/_authenticated/vault_/groups_/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -2813,6 +2839,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedVaultDocumentsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/vault_/groups': {
+      id: '/_authenticated/vault_/groups'
+      path: '/vault/groups'
+      fullPath: '/vault/groups'
+      preLoaderRoute: typeof AuthenticatedVaultGroupsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/vault_/home': {
       id: '/_authenticated/vault_/home'
       path: '/vault/home'
@@ -2881,6 +2914,13 @@ declare module '@tanstack/react-router' {
       path: '/feature/$role/$id'
       fullPath: '/feature/$role/$id'
       preLoaderRoute: typeof AuthenticatedFeatureRoleIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/vault_/groups_/$id': {
+      id: '/_authenticated/vault_/groups_/$id'
+      path: '/vault/groups/$id'
+      fullPath: '/vault/groups/$id'
+      preLoaderRoute: typeof AuthenticatedVaultGroupsIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
   }
@@ -2958,6 +2998,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedReachAreaRoute: typeof AuthenticatedReachAreaRoute
   AuthenticatedVaultAskRoute: typeof AuthenticatedVaultAskRoute
   AuthenticatedVaultDocumentsRoute: typeof AuthenticatedVaultDocumentsRoute
+  AuthenticatedVaultGroupsRoute: typeof AuthenticatedVaultGroupsRoute
   AuthenticatedVaultHomeRoute: typeof AuthenticatedVaultHomeRoute
   AuthenticatedVaultSaveRoute: typeof AuthenticatedVaultSaveRoute
   AuthenticatedVaultSavedRoute: typeof AuthenticatedVaultSavedRoute
@@ -2966,6 +3007,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedCaregiverJoinCodeRoute: typeof AuthenticatedCaregiverJoinCodeRoute
   AuthenticatedCustomerAppJoinCodeRoute: typeof AuthenticatedCustomerAppJoinCodeRoute
   AuthenticatedFeatureRoleIdRoute: typeof AuthenticatedFeatureRoleIdRoute
+  AuthenticatedVaultGroupsIdRoute: typeof AuthenticatedVaultGroupsIdRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
@@ -3040,6 +3082,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedReachAreaRoute: AuthenticatedReachAreaRoute,
   AuthenticatedVaultAskRoute: AuthenticatedVaultAskRoute,
   AuthenticatedVaultDocumentsRoute: AuthenticatedVaultDocumentsRoute,
+  AuthenticatedVaultGroupsRoute: AuthenticatedVaultGroupsRoute,
   AuthenticatedVaultHomeRoute: AuthenticatedVaultHomeRoute,
   AuthenticatedVaultSaveRoute: AuthenticatedVaultSaveRoute,
   AuthenticatedVaultSavedRoute: AuthenticatedVaultSavedRoute,
@@ -3048,6 +3091,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedCaregiverJoinCodeRoute: AuthenticatedCaregiverJoinCodeRoute,
   AuthenticatedCustomerAppJoinCodeRoute: AuthenticatedCustomerAppJoinCodeRoute,
   AuthenticatedFeatureRoleIdRoute: AuthenticatedFeatureRoleIdRoute,
+  AuthenticatedVaultGroupsIdRoute: AuthenticatedVaultGroupsIdRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =

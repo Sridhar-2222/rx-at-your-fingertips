@@ -5,6 +5,7 @@ import { SiteShell } from "@/components/site-shell";
 import { BackHome } from "@/components/task-nav";
 import { useLang } from "@/lib/i18n";
 import { shareText } from "@/lib/share-text";
+import { grUi } from "@/lib/groups";
 import { VAULT_BRAND, vaultForwardText, vaultUi as u } from "@/lib/vault-hub";
 import { PAIRS, ROLES, roleUi as r, savedRole, type RoleId } from "@/lib/role-vault";
 import { canInstall, onInstallChange, promptInstall } from "@/lib/pwa";
@@ -84,6 +85,7 @@ function VaultPage() {
           </ul>
         </section>
         <div className="flex flex-wrap gap-2">
+          <Link to="/vault/groups" className="rounded-full bg-primary px-4 py-2 font-semibold text-primary-foreground">{t(grUi.title)}</Link>
           <Link to="/vault/home" className="rounded-full border px-4 py-2 font-semibold">{t(u.home)}</Link>
           <Link to="/vault/documents" className="rounded-full border px-4 py-2 font-semibold">{t(u.documents)}</Link>
         </div>
