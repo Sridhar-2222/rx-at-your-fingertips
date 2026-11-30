@@ -8,12 +8,18 @@
 --   stand_members  – one row per driver number: which stand, "here" until (3 hours after HERE), voice-note window
 --                    (5 minutes after STAND), and the stand-choice window (10 minutes).
 --   stand_notes    – the stand wall: voice notes (Meta media id re-uploaded by the bot) and shout-outs, gone after 24 hours.
+--   stand_intros   – "TALK <name>": one driver asks to chat with another of the same stand; only on the other's YES do both
+--                    get each other's WhatsApp link (owner, 30 Nov 2026: "A wants to communicate only to B" → "Yes, go ahead").
+-- A stand may keep its own ordinary WhatsApp group link (chat.whatsapp.com only), set by the first member who sends it;
+-- only that member can change it. The bot never reads those groups.
 -- Nothing about passengers, rides or medicines is stored here.
 
 create table if not exists public.stand_circles (
   id uuid primary key default gen_random_uuid(),
   name text not null check (char_length(name) between 3 and 30 and name ~ '[[:alpha:]]'),
   created_by text check (created_by is null or created_by ~ '^[0-9]{6,15}$'),
+  group_link text check (group_link is null or group_link ~ '^https://chat\.whatsapp\.com/[A-Za-z0-9]{10,40}$'),
+  group_by text check (group_by is null or group_by ~ '^[0-9]{6,15}$'),
   created_at timestamptz not null default now()
 );
 create unique index if not exists stand_circles_name_key on public.stand_circles (lower(name));
@@ -42,10 +48,22 @@ create table if not exists public.stand_notes (
 );
 create index if not exists stand_notes_stand_idx on public.stand_notes (stand_id, created_at desc);
 
+create table if not exists public.stand_intros (
+  id uuid primary key default gen_random_uuid(),
+  stand_id uuid not null references public.stand_circles(id) on delete cascade,
+  from_phone text not null check (from_phone ~ '^[0-9]{6,15}$'),
+  to_phone text not null check (to_phone ~ '^[0-9]{6,15}$' and to_phone <> from_phone),
+  status text not null default 'pending' check (status in ('pending', 'yes', 'no')),
+  created_at timestamptz not null default now(),
+  expires_at timestamptz not null default now() + interval '24 hours'
+);
+create index if not exists stand_intros_to_idx on public.stand_intros (to_phone, status, expires_at);
+
+alter table public.stand_intros enable row level security;
 alter table public.stand_circles enable row level security;
 alter table public.stand_members enable row level security;
 alter table public.stand_notes enable row level security;
-revoke all on public.stand_circles, public.stand_members, public.stand_notes from public, anon, authenticated;
+revoke all on public.stand_circles, public.stand_members, public.stand_notes, public.stand_intros from public, anon, authenticated;
 
 -- Choice order = created_at (Kothirampur first, as the owner asked to start there).
 insert into public.stand_circles (name, created_at) values
@@ -74,7 +92,7 @@ begin
   return jsonb_build_object(
     'driver', true,
     'name', public.stand_driver_name(p_phone),
-    'stand', case when s.id is null then null else jsonb_build_object('id', s.id, 'name', s.name) end,
+    'stand', case when s.id is null then null else jsonb_build_object('id', s.id, 'name', s.name, 'group_link', s.group_link) end,
     'picking', coalesce(m.pick_until > now(), false),
     'recording', coalesce(m.record_until > now(), false),
     'choices', (select coalesce(jsonb_agg(c.name order by c.created_at, c.name), '[]'::jsonb)
@@ -195,6 +213,14 @@ begin
                        order by created_at desc limit 5) x));
 end $$;
 
+-- Members of a stand (other than me) whose first name or name starts with q: how many, and one phone.
+create or replace function public.stand_match(p_stand uuid, p_phone text, q text)
+returns table(k int, tp text) language sql stable security definer set search_path = public as $$
+  select count(*)::int, min(m.phone) from public.stand_members m join public.drivers d on d.phone = m.phone and d.active
+   where m.stand_id = p_stand and m.phone <> p_phone and char_length(q) >= 2
+     and (lower(public.stand_driver_name(m.phone)) like lower(q) || '%' or lower(d.name) like lower(q) || '%')
+$$;
+
 -- SHOUT <name> <words>: thank a driver of my stand. The name must match exactly one other member (first name, any case,
 -- or its start). Max 10 shout-outs per driver per day.
 create or replace function public.stand_shout_svc(p_phone text, p_to text, p_body text)
@@ -208,9 +234,7 @@ begin
   if (select count(*) from public.stand_notes where phone = p_phone and kind = 'shout' and created_at > now() - interval '24 hours') >= 10 then
     return jsonb_build_object('ok', false, 'reason', 'too_many');
   end if;
-  select count(*), min(m.phone) into k, tp from public.stand_members m join public.drivers d on d.phone = m.phone and d.active
-   where m.stand_id = sid and m.phone <> p_phone
-     and (lower(public.stand_driver_name(m.phone)) like q || '%' or lower(d.name) like q || '%');
+  select x.k, x.tp into k, tp from public.stand_match(sid, p_phone, q) x;
   if k = 0 then return jsonb_build_object('ok', false, 'reason', 'not_found'); end if;
   if k > 1 then return jsonb_build_object('ok', false, 'reason', 'many'); end if;
   tn := public.stand_driver_name(tp);
@@ -220,13 +244,75 @@ begin
     'stand', (select name from public.stand_circles where id = sid), 'body', left(coalesce(nullif(b, ''), '🙏'), 200));
 end $$;
 
+-- TALK <name>: ask a driver of my stand to chat. One open ask per pair; max 10 asks per day.
+create or replace function public.stand_talk_svc(p_phone text, p_to text)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare sid uuid; k int; tp text; iid uuid;
+begin
+  select stand_id into sid from public.stand_members where phone = p_phone;
+  if sid is null then return jsonb_build_object('ok', false, 'reason', 'no_stand'); end if;
+  select x.k, x.tp into k, tp from public.stand_match(sid, p_phone, btrim(coalesce(p_to, ''))) x;
+  if k = 0 then return jsonb_build_object('ok', false, 'reason', 'not_found'); end if;
+  if k > 1 then return jsonb_build_object('ok', false, 'reason', 'many'); end if;
+  if exists (select 1 from public.stand_intros where from_phone = p_phone and to_phone = tp and status = 'pending' and expires_at > now()) then
+    return jsonb_build_object('ok', false, 'reason', 'waiting', 'to_name', public.stand_driver_name(tp));
+  end if;
+  if (select count(*) from public.stand_intros where from_phone = p_phone and created_at > now() - interval '24 hours') >= 10 then
+    return jsonb_build_object('ok', false, 'reason', 'too_many');
+  end if;
+  insert into public.stand_intros (stand_id, from_phone, to_phone) values (sid, p_phone, tp) returning id into iid;
+  return jsonb_build_object('ok', true, 'id', iid, 'to_phone', tp, 'to_name', public.stand_driver_name(tp),
+    'from_name', public.stand_driver_name(p_phone), 'stand', (select name from public.stand_circles where id = sid));
+end $$;
+
+-- YES / NO to a chat ask made TO me. Phones are returned only on YES.
+create or replace function public.stand_talk_answer_svc(p_phone text, p_id uuid, p_yes boolean)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare i public.stand_intros;
+begin
+  select * into i from public.stand_intros where id = p_id and to_phone = p_phone for update;
+  if i.id is null then return jsonb_build_object('ok', false, 'reason', 'not_found'); end if;
+  if i.status <> 'pending' then return jsonb_build_object('ok', false, 'reason', 'answered'); end if;
+  if i.expires_at < now() then return jsonb_build_object('ok', false, 'reason', 'expired'); end if;
+  update public.stand_intros set status = case when p_yes then 'yes' else 'no' end where id = i.id;
+  return jsonb_build_object('ok', true, 'yes', p_yes, 'from_name', public.stand_driver_name(i.from_phone),
+    'to_name', public.stand_driver_name(i.to_phone), 'from_phone', i.from_phone,
+    'to_phone', case when p_yes then i.to_phone else null end);
+end $$;
+
+-- Open chat asks made to me (max 3, newest first), shown when I open the circle.
+create or replace function public.stand_talk_pending_svc(p_phone text)
+returns jsonb language sql stable security definer set search_path = public as $$
+  select coalesce(jsonb_agg(jsonb_build_object('id', x.id, 'from_name', public.stand_driver_name(x.from_phone)) order by x.created_at desc), '[]'::jsonb)
+  from (select id, from_phone, created_at from public.stand_intros
+         where to_phone = p_phone and status = 'pending' and expires_at > now() order by created_at desc limit 3) x
+$$;
+
+-- GROUP <chat.whatsapp.com link>: set my stand's WhatsApp group link (first member to set it; then only they can change it).
+create or replace function public.stand_group_svc(p_phone text, p_link text)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare sid uuid; c public.stand_circles; l text := btrim(coalesce(p_link, ''));
+begin
+  select stand_id into sid from public.stand_members where phone = p_phone;
+  if sid is null then return jsonb_build_object('ok', false, 'reason', 'no_stand'); end if;
+  if l !~ '^https://chat\.whatsapp\.com/[A-Za-z0-9]{10,40}$' then return jsonb_build_object('ok', false, 'reason', 'bad_link'); end if;
+  select * into c from public.stand_circles where id = sid for update;
+  if c.group_by is not null and c.group_by <> p_phone then return jsonb_build_object('ok', false, 'reason', 'not_yours', 'by', public.stand_driver_name(c.group_by)); end if;
+  update public.stand_circles set group_link = l, group_by = p_phone where id = sid;
+  return jsonb_build_object('ok', true, 'stand', c.name);
+end $$;
+
 revoke all on function public.stand_driver_name(text), public.stand_me_svc(text), public.stand_ask_svc(text),
   public.stand_join_svc(text, int, text), public.stand_who_svc(text), public.stand_here_svc(text, boolean),
   public.stand_record_svc(text), public.stand_recording_svc(text), public.stand_note_svc(text, text),
-  public.stand_saved_svc(text, uuid), public.stand_wall_svc(text), public.stand_shout_svc(text, text, text)
+  public.stand_saved_svc(text, uuid), public.stand_wall_svc(text), public.stand_shout_svc(text, text, text),
+  public.stand_match(uuid, text, text), public.stand_talk_svc(text, text), public.stand_talk_answer_svc(text, uuid, boolean),
+  public.stand_talk_pending_svc(text), public.stand_group_svc(text, text)
   from public, anon, authenticated;
 grant execute on function public.stand_driver_name(text), public.stand_me_svc(text), public.stand_ask_svc(text),
   public.stand_join_svc(text, int, text), public.stand_who_svc(text), public.stand_here_svc(text, boolean),
   public.stand_record_svc(text), public.stand_recording_svc(text), public.stand_note_svc(text, text),
-  public.stand_saved_svc(text, uuid), public.stand_wall_svc(text), public.stand_shout_svc(text, text, text)
+  public.stand_saved_svc(text, uuid), public.stand_wall_svc(text), public.stand_shout_svc(text, text, text),
+  public.stand_match(uuid, text, text), public.stand_talk_svc(text, text), public.stand_talk_answer_svc(text, uuid, boolean),
+  public.stand_talk_pending_svc(text), public.stand_group_svc(text, text)
   to service_role;

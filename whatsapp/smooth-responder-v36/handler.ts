@@ -867,6 +867,22 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
       log("stand_shout", { ok: !!r.ok, reason: r.reason ?? null });
       return r;
     },
+    async talk(n, to) {
+      const r = must(await db.rpc("stand_talk_svc", { p_phone: n, p_to: to })).data ?? {};
+      log("stand_talk", { ok: !!r.ok, reason: r.reason ?? null });
+      return r;
+    },
+    async answer(n, id, yes) {
+      const r = must(await db.rpc("stand_talk_answer_svc", { p_phone: n, p_id: id, p_yes: yes })).data ?? {};
+      log("stand_talk_answer", { ok: !!r.ok, yes: !!r.yes });
+      return r;
+    },
+    async pending(n) { return (must(await db.rpc("stand_talk_pending_svc", { p_phone: n })).data ?? []) as { id: string; from_name: string }[]; },
+    async group(n, link) {
+      const r = must(await db.rpc("stand_group_svc", { p_phone: n, p_link: link })).data ?? {};
+      log("stand_group", { ok: !!r.ok, reason: r.reason ?? null });
+      return r;
+    },
     async recording(n) { return !!must(await db.rpc("stand_recording_svc", { p_phone: n })).data; },
     async keep(n, mediaId, phoneNumberId) {
       const token = env?.("WHATSAPP_ACCESS_TOKEN");

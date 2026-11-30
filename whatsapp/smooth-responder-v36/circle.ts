@@ -7,11 +7,14 @@
 //     🎙️ Stand wall – today's voice notes and shout-outs (last 5, 24 hours); then your next voice note goes on the wall
 //   SHOUT <name> <words> – thank a driver of your stand; it reaches them and stays on the wall today.
 //   MY STAND <name> – change stand (or name a new one).
+//   TALK <name> – ask a driver of your stand to chat; only on their YES do both get each other's WhatsApp link (wa.me),
+//     then they talk directly in WhatsApp (owner: "A wants to communicate only to B"). Numbers are never shown before YES.
+//   GROUP – your stand's own WhatsApp group link; GROUP <chat.whatsapp.com link> sets it (first sender keeps it).
 // People pull ("STAND", "WHO"): the bot never broadcasts. Nothing about passengers, rides or medicines.
 // Pure logic: every database call goes through CircleOps.
 import type { Inbound, Lang, Out } from "./bot.ts";
 
-export type CircleMe = { driver: boolean; name?: string; stand?: { id: string; name: string } | null; picking?: boolean;
+export type CircleMe = { driver: boolean; name?: string; stand?: { id: string; name: string; group_link?: string | null } | null; picking?: boolean;
   recording?: boolean; choices?: string[] };
 export type WhoRes = { ok: boolean; reason?: string; stand?: string; here?: { name: string; me: boolean; mins: number }[]; notes?: number };
 export type WallNote = { kind: "voice" | "shout"; name: string; to: string | null; body: string | null; media_id: string | null; me: boolean; at: string };
@@ -28,6 +31,10 @@ export type CircleOps = {
   wall(n: string): Promise<{ ok: boolean; reason?: string; stand?: string; notes?: WallNote[] }>;
   saved(n: string, id: string): Promise<string | null>;
   shout(n: string, to: string, body: string): Promise<ShoutRes>;
+  talk(n: string, to: string): Promise<{ ok: boolean; reason?: string; id?: string; to_phone?: string; to_name?: string; from_name?: string; stand?: string }>;
+  answer(n: string, id: string, yes: boolean): Promise<{ ok: boolean; reason?: string; yes?: boolean; from_name?: string; to_name?: string; from_phone?: string; to_phone?: string | null }>;
+  pending(n: string): Promise<{ id: string; from_name: string }[]>;
+  group(n: string, link: string): Promise<{ ok: boolean; reason?: string; stand?: string; by?: string }>;
 };
 
 const T = (l: Lang, te: string, en: string) => (l === "te" ? te : en);
@@ -44,14 +51,27 @@ const isWho = (t: string) => /^(who|who'?s here|who is here|ఎవరు|ఎవ�
 const isWall = (t: string) => /^(wall|stand wall|గోడ|వాల్)$/i.test(t);
 const SHOUT = /^(?:shout|శభాష్)\s+(\S+)\s*(.*)$/isu;
 const MY_STAND = /^(?:my stand|నా స్టాండ్)\s+(.{3,30})$/iu;
+const TALK = /^(?:talk|chat|మాట్లాడు|మాట్లాడాలి)\s+(\S+)$/iu;
+const ANSWER = /^CIRCLE_(YES|NO):([0-9a-f-]{36})$/;
+const GROUP_WORD = (t: string) => /^(group|stand group|గ్రూప్|స్టాండ్ గ్రూప్)$/i.test(t);
+const GROUP_SET = /^(?:group|గ్రూప్)\s+(https:\/\/chat\.whatsapp\.com\/[A-Za-z0-9]{10,40})\/?$/iu;
+const wa = (phone: string) => `https://wa.me/${phone.replace(/\D/g, "")}`;
+
+/** "Ravi wants to chat" with Yes / No buttons (sent to the asked driver, and again when they open the circle). */
+export function askOut(lang: Lang, id: string, fromName: string, stand: string, to?: string): Out {
+  return { ...(to ? { to } : {}), text: T(lang,
+    `💬 ${stand} స్టాండ్ లో ${fromName} మీతో WhatsApp లో మాట్లాడాలనుకుంటున్నారు. "అవును" అంటే మీ ఇద్దరికీ ఒకరి లింక్ ఒకరికి వస్తుంది.\n${FOOT(lang)}`,
+    `💬 ${fromName} at ${stand} stand wants to chat with you on WhatsApp. If you say Yes, you both get each other's chat link.\n${FOOT(lang)}`),
+  buttons: [{ id: `CIRCLE_YES:${id}`, title: T(lang, "✅ అవును", "✅ Yes") }, { id: `CIRCLE_NO:${id}`, title: T(lang, "❌ ఇప్పుడు కాదు", "❌ Not now") }] };
+}
 
 /** The three buttons (and the word list) of the circle. */
 export function circleMenu(lang: Lang, me: CircleMe): Out {
   const st = me.stand?.name ?? "";
   return {
     text: T(lang,
-      `👥 ${st} స్టాండ్ సర్కిల్\n📍 "ఇక్కడ ఉన్నా" – మీరు స్టాండ్ లో ఉన్నారని అందరికీ కనిపిస్తుంది (3 గంటలు)\n👀 "ఎవరున్నారు" – ఇప్పుడు స్టాండ్ లో ఎవరున్నారు\n🎙️ "స్టాండ్ గోడ" – ఈ రోజు వాయిస్ నోట్లు, తర్వాత మీదీ పంపండి\n🙌 శభాష్ పేరు మాటలు – మిత్రుడికి థ్యాంక్స్ (ఉదా: శభాష్ శ్రీను పంక్చర్ కి సాయం చేశాడు)\n${FOOT(lang)}`,
-      `👥 ${st} Stand Circle\n📍 I'm here – your stand sees you're here (3 hours)\n👀 Who's here – drivers at the stand now\n🎙️ Stand wall – today's voice notes, then add yours\n🙌 SHOUT name words – thank a friend (e.g. SHOUT Srinu helped with my puncture)\n${FOOT(lang)}`),
+      `👥 ${st} స్టాండ్ సర్కిల్\n📍 "ఇక్కడ ఉన్నా" – మీరు స్టాండ్ లో ఉన్నారని అందరికీ కనిపిస్తుంది (3 గంటలు)\n👀 "ఎవరున్నారు" – ఇప్పుడు స్టాండ్ లో ఎవరున్నారు\n🎙️ "స్టాండ్ గోడ" – ఈ రోజు వాయిస్ నోట్లు, తర్వాత మీదీ పంపండి\n🙌 శభాష్ పేరు మాటలు – మిత్రుడికి థ్యాంక్స్ (ఉదా: శభాష్ శ్రీను పంక్చర్ కి సాయం చేశాడు)\n💬 మాట్లాడు పేరు – ఒకరితో WhatsApp లో మాట్లాడండి (వారు సరే అంటేనే)\n👥 గ్రూప్ – మీ స్టాండ్ WhatsApp గ్రూప్\n${FOOT(lang)}`,
+      `👥 ${st} Stand Circle\n📍 I'm here – your stand sees you're here (3 hours)\n👀 Who's here – drivers at the stand now\n🎙️ Stand wall – today's voice notes, then add yours\n🙌 SHOUT name words – thank a friend (e.g. SHOUT Srinu helped with my puncture)\n💬 TALK name – chat with one driver on WhatsApp (only if they say yes)\n👥 GROUP – your stand's WhatsApp group\n${FOOT(lang)}`),
     buttons: [
       { id: CB.here, title: T(lang, "📍 ఇక్కడ ఉన్నా", "📍 I'm here") },
       { id: CB.who, title: T(lang, "👀 ఎవరున్నారు", "👀 Who's here") },
@@ -107,9 +127,13 @@ export async function handleCircle(m: Inbound, lang: Lang, ops: CircleOps): Prom
   const shout = SHOUT.exec(t);
   const myStand = MY_STAND.exec(t);
   const digit = /^[1-4]$/.test(t);
+  const talk = TALK.exec(t);
+  const ans = ANSWER.exec(t);
+  const gset = GROUP_SET.exec(t);
+  const gword = GROUP_WORD(t);
   const word = isMenu(t) || isHere(t) || isLeave(t) || isWho(t) || isWall(t);
   // Cheap exit: anything that cannot be a circle action never asks the database.
-  if (!saved && t !== FAILED && !btn && !shout && !myStand && !digit && !word) return undefined;
+  if (!saved && t !== FAILED && !btn && !shout && !myStand && !digit && !word && !talk && !ans && !gset && !gword) return undefined;
 
   if (saved) {
     const st = await ops.saved(n, saved[1]!);
@@ -140,7 +164,52 @@ export async function handleCircle(m: Inbound, lang: Lang, ops: CircleOps): Prom
   }
   if (digit) return undefined;
 
-  if (t === CB.menu || isMenu(t)) return [circleMenu(lang, me)];
+  if (t === CB.menu || isMenu(t)) {
+    const asks = await ops.pending(n);
+    return [circleMenu(lang, me), ...asks.map((a) => askOut(lang, a.id, a.from_name, me.stand!.name))];
+  }
+  if (ans) {
+    const r = await ops.answer(n, ans[2]!, ans[1] === "YES");
+    if (!r.ok) return [{ text: T(lang, r.reason === "expired" ? "⌛ ఈ అడగడం సమయం (24 గంటలు) ముగిసింది." : "ఈ అడగడానికి ఇప్పటికే జవాబు ఇచ్చారు.",
+      r.reason === "expired" ? "⌛ This chat request has timed out (24 hours)." : "This chat request was already answered.") }];
+    if (!r.yes) return [
+      { text: T(lang, "సరే, ఎవరికీ మీ నంబర్ ఇవ్వలేదు.", "OK. Nobody got your number.") },
+      { to: r.from_phone, text: T(lang, `💬 ${r.to_name} ఇప్పుడు మాట్లాడలేరు. తర్వాత స్టాండ్ లో కలవండి! 🙂`, `💬 ${r.to_name} can't chat right now. Catch up at the stand! 🙂`) },
+    ];
+    return [
+      { text: T(lang, `✅ ${r.from_name} తో మాట్లాడండి: ${wa(r.from_phone!)}`, `✅ Chat with ${r.from_name}: ${wa(r.from_phone!)}`) },
+      { to: r.from_phone, text: T(lang, `✅ ${r.to_name} సరే అన్నారు! మాట్లాడండి: ${wa(r.to_phone!)}`, `✅ ${r.to_name} said yes! Chat here: ${wa(r.to_phone!)}`) },
+    ];
+  }
+  if (talk) {
+    const r = await ops.talk(n, talk[1]!);
+    if (!r.ok) {
+      const why = r.reason === "many" ? T(lang, "ఆ పేరుతో చాలా మంది ఉన్నారు – పూర్తి పేరు రాయండి.", "More than one driver has that name – write more of it.")
+        : r.reason === "waiting" ? T(lang, `${r.to_name} జవాబు కోసం ఎదురుచూస్తున్నాం.`, `Still waiting for ${r.to_name} to answer.`)
+        : r.reason === "too_many" ? T(lang, "ఈ రోజుకి 10 అడగడాలు అయిపోయాయి.", "That's 10 chat requests today.")
+        : T(lang, `మీ స్టాండ్ లో "${talk[1]}" పేరుతో డ్రైవర్ దొరకలేదు. "ఎవరున్నారు" తో పేర్లు చూడండి.`, `No driver called "${talk[1]}" in your stand. Tap Who's here to see names.`);
+      return [{ text: `💬 ${why}` }];
+    }
+    return [
+      { text: T(lang, `💬 ${r.to_name} ని అడిగాం. "అవును" అంటే వారి WhatsApp లింక్ మీకు వస్తుంది. అప్పటి వరకు మీ నంబర్ ఎవరికీ వెళ్ళదు.`,
+        `💬 We asked ${r.to_name}. If they say Yes, you'll get their chat link here. Your number isn't shared until then.`) },
+      askOut(lang, r.id!, r.from_name ?? "", r.stand ?? me.stand.name, r.to_phone),
+    ];
+  }
+  if (gset) {
+    const r = await ops.group(n, gset[1]!);
+    if (!r.ok) return [{ text: r.reason === "not_yours"
+      ? T(lang, `ఈ స్టాండ్ గ్రూప్ లింక్ ${r.by} పెట్టారు – వారే మార్చగలరు.`, `${r.by} set this stand's group link – only they can change it.`)
+      : T(lang, "అది WhatsApp గ్రూప్ ఆహ్వాన లింక్ కాదు (https://chat.whatsapp.com/… ఉండాలి).", "That isn't a WhatsApp group invite link (it should start https://chat.whatsapp.com/).") }];
+    return [{ text: T(lang, `✅ ${r.stand} స్టాండ్ గ్రూప్ లింక్ ఉంచాం. ఎవరైనా "గ్రూప్" అంటే ఇది వస్తుంది.`, `✅ Saved the ${r.stand} stand group link. Anyone in your stand who sends GROUP gets it.`) }];
+  }
+  if (gword) {
+    const l = me.stand.group_link;
+    return [{ text: l
+      ? T(lang, `👥 ${me.stand.name} స్టాండ్ WhatsApp గ్రూప్: ${l}\nవీడియోలు, జోకులు అక్కడ పంచుకోండి. బాట్ ఆ గ్రూప్ చదవదు.`, `👥 ${me.stand.name} stand WhatsApp group: ${l}\nShare videos and fun there. The bot doesn't read that group.`)
+      : T(lang, `👥 ${me.stand.name} స్టాండ్ కి ఇంకా గ్రూప్ లింక్ లేదు. మీరు WhatsApp గ్రూప్ చేసి, దాని ఆహ్వాన లింక్ ఇలా పంపండి:\nగ్రూప్ https://chat.whatsapp.com/…`,
+        `👥 ${me.stand.name} stand has no group link yet. Make a WhatsApp group, then send its invite link like this:\nGROUP https://chat.whatsapp.com/…`) }];
+  }
   if (t === CB.here || isHere(t)) {
     const r = await ops.here(n, true);
     return [{ text: `✅ ${T(lang, "మీరు స్టాండ్ లో ఉన్నారని అందరికీ కనిపిస్తుంది (3 గంటలు). వెళ్ళేటప్పుడు: వెళ్తున్నా", "Your stand sees you're here for 3 hours. When you go: LEAVE")}\n\n${whoText(lang, r)}` }];
