@@ -195,10 +195,34 @@ export async function handleAutos(m: Inbound, lang: Lang, ops: AutoOps): Promise
   }
   // "బస్ స్టాండ్ కి ఆటో కావాలి" in one message (needs both "auto" and a known place, so shop names stay with shops).
   if (mentionsAuto(text)) {
-    const key = matchPlace(text);
-    if (key && !(await ops.open(n))) return pick(n, lang, ops, text, key, false);
+    // v36c: any place in one line ("auto to busstand", "రేకుర్తి కి ఆటో") → straight to "Send location".
+    const key = matchPlace(text) ?? oneLinePlace(text);
+    if (key) {
+      const o = await ops.open(n);
+      if (o?.status === "CONFIRMED") return say(lang, "మీ ఆటో ఇప్పటికే బుక్ అయింది. రద్దు చేయడానికి \"రద్దు\" పంపండి.", "Your auto is already booked. Send CANCEL to cancel.");
+      if (o?.status === "SEARCHING") return say(lang, "ఇంకా ఆటో కోసం వెతుకుతున్నాం, కొద్ది సెకన్లు ఆగండి.", "Still looking for your auto, please wait a few seconds.");
+      return pick(n, lang, ops, text, key, false, w);
+    }
   }
   return undefined;
+}
+
+/** v36c (owner, 30 Nov 2026: "auto to busstand" as one message): the place in a one-line auto request, or null.
+ *  Only clear shapes count — "auto to X", "auto for X", "ఆటో X కి", "X కి ఆటో (కావాలి)", "X to auto" — so a shop
+ *  name that merely contains "auto" (e.g. "Sri Auto Parts") is never taken as a ride. */
+export function oneLinePlace(text: string): string | null {
+  const t = (text || "").normalize("NFC").replace(/[​-‍﻿]/g, "").replace(/\s+/g, " ").trim();
+  if (t.length > 80) return null;
+  const shapes = [
+    /^(?:i\s+)?(?:need|want)?\s*(?:an?\s+)?(?:auto|ఆటో|🛺)\s+(?:to|for|till)\s+(.+?)(?:\s+please)?$/i,
+    /^(?:auto|ఆటో|🛺)\s+(.+?)\s*(?:కి|కు|కీ|ki|ku)(?:\s+(?:కావాలి|kavali|వెళ్ళాలి|వెళ్లాలి))?$/i,
+    /^(.+?)\s*(?:కి|కు|కీ|ki|ku|to)\s+(?:auto|ఆటో|🛺)(?:\s+(?:కావాలి|kavali|please|వెళ్ళాలి|వెళ్లాలి))?$/i,
+  ];
+  for (const re of shapes) {
+    const m = re.exec(t);
+    if (m) return freePlace(m[1]!);
+  }
+  return null;
 }
 
 async function pick(n: string, lang: Lang, ops: AutoOps, said: string, key: string | null, spoken: boolean, waiting?: Ride | null): Promise<Out[]> {
