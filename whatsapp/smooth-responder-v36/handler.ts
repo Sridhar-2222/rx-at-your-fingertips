@@ -59,6 +59,7 @@ import { handleBizMenu, type BizMenuOps, type BizSession } from "./bizmenu.ts";
 import type { EntryRow, StaffRow } from "./real.ts";
 import { handleRoleMenu, rowTap, type RoleMenuOps } from "./rolemenu.ts";
 import { cleanBody, hostsFrom } from "./chatonly.ts";
+import { handleClasses, type LtOps } from "./classes.ts";
 import { handleKids, kidsActive, VOICE as KIDS_VOICE, type KidsOps, type KidsRow } from "./kids.ts";
 import { FAILED as CIRCLE_FAILED, handleCircle, type CircleMe, type CircleOps } from "./circle.ts";
 import { dailyJobsText, FAILED as IC_FAILED, POSTED as IC_POSTED, handleCircles, type IcDue, type IcMe, type IcOps } from "./circles.ts";
@@ -115,6 +116,8 @@ export type Deps = {
   /** v37: Stand Circle for drivers (stand_* functions), and keeping a driver's voice note for the stand wall. */
   /** v38: Kids' Corner (kids_* tables). */
   kids?: KidsOps;
+  /** v43: Learn & Teach in chat (lt_wa_* functions): classes, asking to join, teacher card, announce, accept. */
+  classes?: LtOps;
   circle?: CircleOps & { recording(n: string): Promise<boolean>; keep(n: string, mediaId: string, phoneNumberId: string | null): Promise<string | null> };
   /** v40: Interest Circles for everyone (ic_* functions); a voice note while Post is open goes on the circle wall. */
   icircles?: IcOps & { posting(n: string): Promise<boolean>; keepVoice(n: string, mediaId: string, phoneNumberId: string | null): Promise<boolean> };
@@ -264,7 +267,7 @@ export async function processRow(id: number, deps: Deps, env: Env) {
       }
       return voice1 ? voice1(m) : null;
     } : voice1;
-    const hook = deps.icircles || deps.kids || deps.circle || deps.care || deps.chem || deps.rolemenu || deps.bizmenu || deps.drivers || deps.waJobs || deps.hj || deps.vault || deps.jobs || deps.kaJoin || ops || seva || shops || autos || later || deps.guard ? async (m: Parameters<typeof handleOps>[0], lang: Lang) => {
+    const hook = deps.classes || deps.icircles || deps.kids || deps.circle || deps.care || deps.chem || deps.rolemenu || deps.bizmenu || deps.drivers || deps.waJobs || deps.hj || deps.vault || deps.jobs || deps.kaJoin || ops || seva || shops || autos || later || deps.guard ? async (m: Parameters<typeof handleOps>[0], lang: Lang) => {
       // v18: a held number starts nothing (no ride search, shop, Seva or Vault step) and gets no reply.
       if (held.has(m.from)) return null;
       // v34: a tap on a role-menu row ("rm.<role>.<n>") is only ever ours, so it wins over any waiting step.
@@ -287,6 +290,10 @@ export async function processRow(id: number, deps: Deps, env: Env) {
       // these words are never relayed to a passenger; "here"/"who"/numbers stay the passenger's while a ride is on.
       const sc = circle ? await handleCircle(m, lang, circle) : undefined;
       if (sc !== undefined) return sc;
+      // v43: Learn & Teach (CLASSES / KIDS CLASSES / TEACH, and its own waiting steps). Before Kids' Corner so
+      // "KIDS CLASSES" is ours; a database problem here never stops the rest of the bot.
+      const lt = deps.classes ? await handleClasses(m, lang, deps.classes).catch((e) => { deps.log("lt_error", { err: String(e).slice(0, 120) }); return undefined; }) : undefined;
+      if (lt !== undefined) return lt;
       // v38: Kids' Corner (KIDS / PLAY, its games while one is open, children's photos cheered and never kept).
       const kc = kids ? await handleKids(m, lang, kids) : undefined;
       if (kc !== undefined) return kc;
@@ -952,6 +959,27 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
   const keepAudio = (mediaId: string, phoneNumberId: string | null, tag: string) => keepMediaFile(mediaId, phoneNumberId, tag, "audio");
   // v42: the voice note kept by the voice hook, waiting for the "IC_POSTED" turn of the same message (same instance).
   const icKept = new Map<string, { id: string; at: number }>();
+  // v43: Learn & Teach. lt_wa_* functions are service-role only (migration 20261130170000_learn_teach_bot); each acts
+  // as the number's own account, so the page's rules (no phones or fee words, children's promise, phones after YES) hold.
+  const ltRpc = async (fn: string, args: Record<string, unknown>) => must(await db.rpc(fn, args)).data;
+  const classes: LtOps = {
+    async state(n) { return ((await ltRpc("lt_wa_state_get", { p_number: n })) ?? null) as Awaited<ReturnType<LtOps["state"]>>; },
+    async setState(n, s) { await ltRpc("lt_wa_state_set", { p_number: n, p_state: s ?? {} }); },
+    async browse(kids) { return ((await ltRpc("lt_wa_browse", { p_kids: kids, p_q: "" })) ?? []) as Awaited<ReturnType<LtOps["browse"]>>; },
+    async my(n) { return ((await ltRpc("lt_wa_my", { p_number: n })) ?? null) as Awaited<ReturnType<LtOps["my"]>>; },
+    async account(n, name) { await vault.account(n, name); },
+    async saveTeacher(n, c, share) {
+      await ltRpc("lt_wa_save_teacher", { p_number: n, p_name: c.name, p_kind: c.kind, p_subjects: c.subjects ?? [], p_town: c.town ?? null, p_kids_ok: !!c.kids, p_share_phone: share });
+      log("lt_teacher_saved", { kids: !!c.kids });
+    },
+    async announce(n, a, kids, ages) {
+      await ltRpc("lt_wa_announce", { p_number: n, p_kind: a.kind, p_title: a.title, p_when: a.when ?? null, p_for_kids: kids, p_age_from: ages?.[0] ?? null, p_age_to: ages?.[1] ?? null });
+      log("lt_announced", { kids });
+    },
+    async remove(n, id) { await ltRpc("lt_wa_remove", { p_number: n, p_post: id }); },
+    async ask(n, post, name, share) { const r = await ltRpc("lt_wa_ask", { p_number: n, p_post: post, p_name: name, p_share_phone: share }); log("lt_asked"); return r; },
+    async answer(n, req, accept) { const r = await ltRpc("lt_wa_answer", { p_number: n, p_request: req, p_accept: accept }); log("lt_answered", { accept }); return r; },
+  };
   // v40: Interest Circles. ic_* functions are service-role only (migration 20261130120000_interest_circles).
   const icRpc = async (fn: string, args: Record<string, unknown>) => must(await db.rpc(fn, args)).data;
   const icircles: NonNullable<Deps["icircles"]> = {
@@ -1418,7 +1446,7 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
     kaJoin,
     jobs,
     vault,
-    store, ops, seva, shops: shopsOps, autos, voice, later, drivers, circle, kids: kidsOps, icircles, background, log,
+    store, ops, seva, shops: shopsOps, autos, voice, later, drivers, circle, kids: kidsOps, classes, icircles, background, log,
     async icJobsDue() {
       const rows = (must(await db.rpc("ic_jobs_due_svc")).data ?? []) as IcDue[];
       const out: { row: IcDue; phoneNumberId: string | null }[] = [];

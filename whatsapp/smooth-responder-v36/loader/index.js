@@ -2,6 +2,9 @@
 // and runs it ONLY if its SHA-256 matches the hash pinned below, so a changed row can
 // never run as the bot. To switch versions: change CODE_ID, CODE_SHA256 and CLIENT_NAME
 // together and redeploy this file.
+// v43 = v42 + Learn & Teach in chat (classes.ts): CLASSES / KIDS CLASSES → list → Ask to join → name → share number? →
+//        teacher told; TEACH → card (kind, subjects, town, children's promise, share number?) → Announce / Requests
+//        (Accept → numbers each side chose to share) / My classes (REMOVE CLASS n). Needs migration learn_teach_bot.
 // v42 = v41 + playful Circles: photos and own video clips on the wall, daily 🎯 challenge per circle, ❤️🔥😂👏 reactions,
 //   ✨ sparks, 🔥 streak, 🌟 star of yesterday, 🏆 TOP 5, 🔔 new-post / reaction pings inside the free window (MUTE / UNMUTE).
 // v41 = v40 + Interest Circles evening jobs: 7 PM India (cron rxf-ic-daily-jobs → ic_jobs_kick_svc), only circle members whose last
@@ -40,6 +43,7 @@
 // v29e = job categories: 8 headers (hospital, qualified, skilled, driving, daily work, crafts, arts, sports) → 8 jobs each
 //        → education → experience → details → proof → HJ-n; employers POST JOB with the same lists.
 // v29d = one number, many roles: the menu opened last wins (a "1" in the Jobs menu is not "I'm coming" to a passenger).
+// Rollback to v42: CODE_ID "v42_b64", CODE_SHA256 "12a226eec802e90b953051d593797806ee32da32789de7dff8dbe5ae70c417b5", CLIENT_NAME "gc".
 // Rollback to v41: CODE_ID "v41_b64", CODE_SHA256 "8bdeb92c84eaf8ccfe6748000c9f56fe52be6c248dcc9b2e55387b6fbbcee181", CLIENT_NAME "Xu".
 // Rollback to v40: CODE_ID "v40_b64", CODE_SHA256 "777e82c8262da805b9b907fd46428f2543645856c04c454735c2866460d128cb", CLIENT_NAME "Vu".
 // Rollback to v39: CODE_ID "v39_b64", CODE_SHA256 "fa445072250fa4d4a45c168377a7ac82704f0d9df61ea17d4e83ce2dab42e2ac", CLIENT_NAME "bu".
@@ -61,9 +65,9 @@
 // Rollback to v29b: CODE_ID "v29b_b64", CODE_SHA256 "e8fd822c7efd0fa2c91c0ab1340f4b55bf9028d669960b6243677748102481af", CLIENT_NAME "Co".
 // Rollback to v28: CODE_ID "v28_b64", CODE_SHA256 "29be6d14e645754a18248bd30b67f2d83471664e5b4a87d1d02a5de45c07c9ee", CLIENT_NAME "Xr".
 import { createClient } from "npm:@supabase/supabase-js@2";
-const CODE_ID = "v42_b64";
-const CODE_SHA256 = "12a226eec802e90b953051d593797806ee32da32789de7dff8dbe5ae70c417b5";
-const CLIENT_NAME = "gc"; // the bundle's local name for createClient (v29e: eo, v30: uo, v31: co, v32: Oo, v33: Wo, v34: es, v35: Bs, v36: pa, v36b: ha, v36c: ga, v36d: ba, v37: Ka, v38: bu, v39: bu, v40: Vu, v41: Xu, v42: gc)
+const CODE_ID = "v43_b64";
+const CODE_SHA256 = "2d3ad8f4b4e2bf66b264b0f90c2952d934599cf5c59846acf87935af645a15dc";
+const CLIENT_NAME = "Zc"; // the bundle's local name for createClient (v29e: eo, v30: uo, v31: co, v32: Oo, v33: Wo, v34: es, v35: Bs, v36: pa, v36b: ha, v36c: ga, v36d: ba, v37: Ka, v38: bu, v39: bu, v40: Vu, v41: Xu, v42: gc, v43: Zc)
 function fail(msg) {
   console.error("boot_failed", msg);
   Deno.serve(() => new Response("boot_failed", { status: 500 }));
