@@ -1,0 +1,379 @@
+import { assert, assertEquals } from "jsr:@std/assert@1";
+import { codeIn, handleTemple, parseWhen, textProblem, youtubeOf, BLESS_PER_HOUR, REPORTS_TO_HIDE, WRONG_CODES_PER_HOUR,
+  type Act, type TEvent, type Temple, type TempleOps, type TUser } from "./temple.ts";
+import { outBody, type Inbound, type Out } from "./bot.ts";
+
+const A = "919000000001", B = "919000000002", C = "919000000003";
+const NOW = Date.UTC(2026, 10, 30, 6, 0, 0); // 11:30 IST
+const msg = (from: string, text: string, extra: Partial<Inbound> = {}): Inbound => ({ id: "m" + Math.random(), from, text, kind: "text", phoneNumberId: "p1", ...extra });
+
+function fakeDb() {
+  const users = new Map<string, TUser>();
+  const events: (TEvent & { created: number })[] = [];
+  const invites: { event_id: string; phone: string }[] = [];
+  const acts: { event_id: string; phone: string; action: Act; note: string | null; at: string }[] = [];
+  const temples: Temple[] = [];
+  const calls: string[] = [];
+  let seq = 0, clock = NOW;
+  const iso = () => new Date(clock).toISOString();
+  const ops: TempleOps = {
+    botNumber: "917842449808",
+    async user(n) { calls.push("user"); const u = users.get(n); return u ? structuredClone(u) : null; },
+    async saveUser(n, p) { calls.push("save"); users.set(n, { phone_e164: n, display_name: null, role: "watcher", language: "en", state: null, state_data: {}, registered_at: null, last_at: null, ...(users.get(n) ?? {}), ...p } as TUser); },
+    async removeUser(n) { calls.push("remove"); users.delete(n); for (let i = events.length - 1; i >= 0; i--) if (events[i]!.owner_phone_e164 === n) events.splice(i, 1); },
+    async createEvent(e) {
+      calls.push("create");
+      const code = "TD-" + "ABCDEFGHJK"[seq % 10]! + "2345" + "MNPQR"[seq % 5]!; seq++;
+      const ev = { ...e, id: `00000000-0000-0000-0000-${String(seq).padStart(12, "0")}`, code, share_token: "a".repeat(32), owner_name: users.get(e.owner_phone_e164)?.display_name ?? null, created: seq };
+      events.push(ev); return structuredClone(ev);
+    },
+    async updateEvent(id, p) { calls.push("update"); Object.assign(events.find((e) => e.id === id)!, p); },
+    async event(code) { const e = events.find((x) => x.code === code); return e ? { ...structuredClone(e), owner_name: users.get(e.owner_phone_e164)?.display_name ?? null } : null; },
+    async myEvents(n) { return events.filter((e) => e.owner_phone_e164 === n).reverse(); },
+    async liveEvents() { return events.filter((e) => e.is_public && e.status === "live" && (!e.expires_at || Date.parse(e.expires_at) > clock)); },
+    async joinedEvents(n) { const ids = invites.filter((i) => i.phone === n).map((i) => i.event_id); return events.filter((e) => ids.includes(e.id) && e.status !== "cancelled"); },
+    async join(id, n) { if (!invites.some((i) => i.event_id === id && i.phone === n)) invites.push({ event_id: id, phone: n }); },
+    async joined(id, n) { return invites.some((i) => i.event_id === id && i.phone === n); },
+    async invitees(id) { return invites.filter((i) => i.event_id === id).map((i) => i.phone); },
+    async act(id, n, action, note) { acts.push({ event_id: id, phone: n, action, note: note ?? null, at: iso() }); },
+    async countActs(id, action) { return acts.filter((a) => a.event_id === id && a.action === action).length; },
+    async actsSince(n, action, since, id) { return acts.filter((a) => a.phone === n && a.action === action && a.at >= since && (!id || a.event_id === id)).length; },
+    async blessings(id) { return acts.filter((a) => a.event_id === id && a.action === "blessing").map((a) => ({ name: users.get(a.phone)?.display_name ?? null, note: a.note!, at: a.at })); },
+    async addTemple(t) { const tp = { ...t, id: `11111111-1111-1111-1111-${String(temples.length + 1).padStart(12, "0")}` }; temples.push(tp); return tp; },
+    async temples() { return [...temples].reverse(); },
+    async templesBy(n) { return temples.filter((t) => t.added_by === n).length; },
+    async temple(id) { return temples.find((t) => t.id === id) ?? null; },
+    async keepVideo(id) { calls.push(`keep:${id}`); return id === "BAD" ? null : "KEPT_VIDEO_1"; },
+    playerUrl(t) { return `https://player.example/watch?t=${t}`; },
+  };
+  return { ops, users, events, invites, acts, temples, calls, tick(ms: number) { clock += ms; }, now: () => clock };
+}
+type Db = ReturnType<typeof fakeDb>;
+const say = async (db: Db, from: string, text: string, extra: Partial<Inbound> = {}) => await handleTemple(msg(from, text, extra), "en", db.ops, db.now());
+const allText = (o: Out[] | undefined) => (o ?? []).map((x) => x.text ?? "").join("\n");
+const ids = (o: Out[] | undefined) => (o ?? []).flatMap((x) => [...(x.list?.rows ?? []).map((r) => r.id), ...(x.buttons ?? []).map((b) => b.id)]);
+
+async function register(db: Db, n: string, name: string, role: "watcher" | "uploader", lang: "en" | "te" = "en") {
+  await say(db, n, "TEMPLE");
+  await say(db, n, `td:rl:${lang}`);
+  await say(db, n, name);
+  return await say(db, n, `td:rr:${role}`);
+}
+async function liveEvent(db: Db, isPublic = true): Promise<TEvent> {
+  await say(db, A, "td:u_live");
+  await say(db, A, "Morning aarti at Sri Rama Temple");
+  await say(db, A, "skip");
+  await say(db, A, "https://youtu.be/dQw4w9WgXcQ");
+  await say(db, A, isPublic ? "td:vis:pub" : "td:vis:fam");
+  return db.events.at(-1)!;
+}
+
+Deno.test("temple: ordinary messages of the rest of the bot are never taken", async () => {
+  const db = fakeDb();
+  for (const t of ["hi", "Hello", "1", "9", "menu", "auto to busstand", "JOBS", "CIRCLES", "KIDS", "SAVE notes", "HJ-12", "JB-4", "temple run game"]) assertEquals(await say(db, A, t), undefined, t);
+  assertEquals(await say(db, A, "", { kind: "image", media: { id: "IMG", mime: "image/jpeg", filename: null } }), undefined);
+  assertEquals(await say(db, A, "", { kind: "video", media: { id: "VID", mime: "video/mp4", filename: null } }), undefined);
+  assertEquals(db.calls.filter((c) => c !== "user"), []);
+});
+
+Deno.test("temple: registration is language → name → role, then the role's bilingual menu", async () => {
+  const db = fakeDb();
+  const a = await say(db, A, "temple");
+  assertEquals(ids(a), ["td:rl:te", "td:rl:en"]);
+  const b = await handleTemple(msg(A, "td:rl:te", { name: "Sridhar" }), "en", db.ops, NOW);
+  assert(allText(b).includes("పేరు"));
+  assertEquals(ids(b), ["td:rn:profile"]);
+  const c = await handleTemple(msg(A, "td:rn:profile", { name: "Sridhar" }), "en", db.ops, NOW);
+  assert(allText(c).includes("DELETE TEMPLE"));
+  const d = await say(db, A, "td:rr:uploader");
+  assertEquals(db.users.get(A)?.display_name, "Sridhar");
+  assertEquals(db.users.get(A)?.language, "te");
+  assert(db.users.get(A)?.registered_at);
+  assert(allText(d).includes("పంచుకునే పాత్ర"));
+  assertEquals(ids(d).slice(0, 7), ["td:u_live", "td:u_video", "td:u_visit", "td:u_pooja", "td:u_temple", "td:u_manage", "td:u_share"]);
+  for (const r of d!.at(-1)!.list!.rows) assert(r.title.length <= 24, r.title);
+});
+
+Deno.test("temple: names with links or phone numbers are refused at registration", async () => {
+  const db = fakeDb();
+  await say(db, A, "TEMPLE"); await say(db, A, "td:rl:en");
+  const r = await say(db, A, "call 98765 43210");
+  assert(allText(r).includes("What should we call you"));
+  assertEquals(db.users.get(A)?.state, "reg_name");
+});
+
+Deno.test("temple: role switching both ways and language switching", async () => {
+  const db = fakeDb();
+  await register(db, A, "Ravi", "watcher");
+  const up = await say(db, A, "td:role");
+  assertEquals(db.users.get(A)?.role, "uploader");
+  assert(ids(up).includes("td:u_live"));
+  const wa = await say(db, A, "td:role");
+  assertEquals(db.users.get(A)?.role, "watcher");
+  assert(ids(wa).includes("td:w_live"));
+  const te = await say(db, A, "td:lang");
+  assertEquals(db.users.get(A)?.language, "te");
+  assert(allText(te).includes("గుడి వాకిలి"));
+  // a watcher cannot start uploader flows
+  await say(db, A, "td:lang");
+  const no = await say(db, A, "td:u_live");
+  assert(allText(no).includes("Switch to 📹 Uploader"));
+});
+
+Deno.test("temple: live darshan needs a real YouTube link; the invite is forwardable with a wa.me code link", async () => {
+  const db = fakeDb();
+  await register(db, A, "Sridhar", "uploader");
+  await say(db, A, "td:u_live");
+  await say(db, A, "Morning aarti");
+  await say(db, A, "skip");
+  for (const bad of ["https://evil.example/youtube.com/watch?v=dQw4w9WgXcQ", "https://youtube.com.evil.io/watch?v=dQw4w9WgXcQ", "youtube.com/watch?v=dQw4w9WgXcQ", "https://www.youtube.com/watch?v=short"]) {
+    const r = await say(db, A, bad);
+    assert(allText(r).includes("YouTube link only"), bad);
+  }
+  await say(db, A, "https://www.youtube.com/live/dQw4w9WgXcQ?si=abc");
+  const done = await say(db, A, "td:vis:pub");
+  const e = db.events.at(-1)!;
+  assertEquals(e.youtube_url, "https://www.youtube.com/watch?v=dQw4w9WgXcQ");
+  assertEquals(e.status, "live");
+  assertEquals(e.is_public, true);
+  assert(allText(done).includes(`https://wa.me/917842449808?text=TEMPLE%20${e.code}`));
+  assert(allText(done).includes("Sridhar invites you"));
+  assert(!allText(done).includes(A), "the owner's phone number is never in the invite");
+});
+
+Deno.test("temple: a watcher sees public live darshan, watches, prays (owner told once) and blesses", async () => {
+  const db = fakeDb();
+  await register(db, A, "Sridhar", "uploader");
+  const e = await liveEvent(db);
+  await register(db, B, "Lakshmi", "watcher");
+  const list = await say(db, B, "td:w_live");
+  assert(ids(list).includes(`td:e:${e.code}`));
+  const card = await say(db, B, `td:e:${e.code}`);
+  assert(ids(card).includes(`td:watch:${e.code}`));
+  const w = await say(db, B, `td:watch:${e.code}`);
+  assert(allText(w).includes("https://www.youtube.com/watch?v=dQw4w9WgXcQ"));
+  assert(allText(w).includes("https://player.example/watch?t="));
+  const p1 = await say(db, B, `td:p:${e.code}`);
+  assertEquals(p1!.filter((o) => o.to === A).length, 1);
+  assert(p1!.find((o) => o.to === A)!.text!.includes("Lakshmi"));
+  const p2 = await say(db, B, `td:p:${e.code}`);
+  assertEquals(p2!.filter((o) => o.to === A).length, 0, "praying twice in an hour does not message the owner again");
+  await say(db, B, `td:b:${e.code}`);
+  const bad = await say(db, B, "visit www.scam.com now");
+  assert(allText(bad).includes("no links"));
+  const ok = await say(db, B, "May God bless your family 🙏");
+  const toOwner = ok!.find((o) => o.to === A);
+  assert(toOwner?.text?.includes("May God bless your family"));
+  assertEquals(db.acts.filter((a) => a.action === "blessing").length, 1);
+  const bl = await say(db, A, `td:bl:${e.code}`);
+  assert(allText(bl).includes("Lakshmi: May God bless your family"));
+});
+
+Deno.test("temple: blessings are limited per hour", async () => {
+  const db = fakeDb();
+  await register(db, A, "Sridhar", "uploader");
+  const e = await liveEvent(db);
+  await register(db, B, "Lakshmi", "watcher");
+  for (let i = 0; i < BLESS_PER_HOUR; i++) { await say(db, B, `td:b:${e.code}`); await say(db, B, `Blessing number ${i}`); }
+  const r = await say(db, B, `td:b:${e.code}`);
+  assert(allText(r).includes("many blessings"));
+});
+
+Deno.test("temple: a family-only event needs its code; a forwarded code registers a new person and joins them", async () => {
+  const db = fakeDb();
+  await register(db, A, "Sridhar", "uploader");
+  const e = await liveEvent(db, false);
+  await register(db, C, "Stranger", "watcher");
+  assert(!ids(await say(db, C, "td:w_live")).includes(`td:e:${e.code}`));
+  assert(allText(await say(db, C, `td:e:${e.code}`)).includes("need this event's code"));
+  // B has never used Temple Doorway and taps the forwarded wa.me link
+  const first = await say(db, B, `TEMPLE ${e.code.toLowerCase()}`);
+  assertEquals(ids(first), ["td:rl:te", "td:rl:en"]);
+  await say(db, B, "td:rl:en"); await say(db, B, "Lakshmi");
+  const done = await say(db, B, "td:rr:watcher");
+  assert(allText(done).includes("You joined"));
+  assert(await db.ops.joined(e.id, B));
+  assert(ids(await say(db, B, "td:w_visits")).includes(`td:e:${e.code}`));
+});
+
+Deno.test("temple: wrong codes are limited per hour", async () => {
+  const db = fakeDb();
+  await register(db, B, "Lakshmi", "watcher");
+  for (let i = 0; i < WRONG_CODES_PER_HOUR; i++) { assert(allText(await say(db, B, "TD-ZZZZZZ")).includes("No open event")); await say(db, B, "TEMPLE"); await say(db, B, "td:menu"); }
+  assert(allText(await say(db, B, "TD-ZZZZZZ")).includes("Too many wrong codes"));
+  db.tick(61 * 60_000);
+  assert(allText(await say(db, B, "TD-ZZZZZZ")).includes("No open event"));
+});
+
+Deno.test("temple: family pooja is scheduled from words; Go live messages everyone who joined", async () => {
+  const db = fakeDb();
+  await register(db, A, "Sridhar", "uploader");
+  await say(db, A, "td:u_pooja");
+  await say(db, A, "Satyanarayana Vratham");
+  assert(allText(await say(db, A, "tomorrow 7")).includes("am/pm"));
+  const w = await say(db, A, "tomorrow 7 am");
+  assert(allText(w).includes("1 Dec, 7:00 AM"));
+  await say(db, A, "td:skip");
+  const e = db.events.at(-1)!;
+  assertEquals([e.event_type, e.status, e.is_public, e.youtube_url], ["family_pooja", "scheduled", false, null]);
+  assertEquals(e.starts_at, new Date(Date.UTC(2026, 11, 1, 1, 30)).toISOString());
+  await register(db, B, "Lakshmi", "watcher"); await say(db, B, e.code);
+  await register(db, C, "Kiran", "watcher"); await say(db, C, e.code);
+  assert(allText(await say(db, B, `td:watch:${e.code}`)).includes("not started yet"));
+  // Go live without a link asks for it first
+  assert(allText(await say(db, A, `td:golive:${e.code}`)).includes("YouTube Live link"));
+  await say(db, A, "https://youtu.be/dQw4w9WgXcQ");
+  const live = await say(db, A, `td:golive:${e.code}`);
+  const sent = live!.filter((o) => o.to);
+  assertEquals(sent.map((o) => o.to).sort(), [B, C]);
+  assert(sent.every((o) => o.buttons?.[0]?.id === `td:watch:${e.code}`));
+  assertEquals(db.events.at(-1)!.status, "live");
+  assert(allText(live).includes("told the 2 people"));
+});
+
+Deno.test("temple: only the creator manages an event; cancel stops its code", async () => {
+  const db = fakeDb();
+  await register(db, A, "Sridhar", "uploader");
+  const e = await liveEvent(db);
+  await register(db, B, "Lakshmi", "uploader");
+  for (const act of ["m", "golive", "end", "cancel", "link", "bl", "share"]) assert(allText(await say(db, B, `td:${act}:${e.code}`)).includes("Only the person who created"), act);
+  const card = await say(db, A, `td:m:${e.code}`);
+  assert(ids(card).includes(`td:end:${e.code}`));
+  assert(allText(card).includes("joined 0"));
+  await say(db, A, `td:end:${e.code}`);
+  assertEquals(db.events.at(-1)!.status, "ended");
+  await say(db, A, `td:cancel:${e.code}`);
+  assertEquals(db.events.at(-1)!.status, "cancelled");
+  assert(allText(await say(db, B, e.code)).includes("No open event"));
+});
+
+Deno.test("temple: a shared video is re-uploaded and sent back as a video", async () => {
+  const db = fakeDb();
+  await register(db, A, "Sridhar", "uploader");
+  await say(db, A, "td:u_video");
+  await say(db, A, "Vemulawada temple");
+  assert(allText(await say(db, A, "", { kind: "video", media: { id: "BAD", mime: "video/mp4", filename: null } })).includes("could not take"));
+  await say(db, A, "", { kind: "video", media: { id: "VID9", mime: "video/mp4", filename: null } });
+  assert(db.calls.includes("keep:VID9"));
+  await say(db, A, "td:vis:fam");
+  const e = db.events.at(-1)!;
+  assertEquals([e.event_type, e.video_media_id, e.is_public], ["video", "KEPT_VIDEO_1", false]);
+  await register(db, B, "Lakshmi", "watcher"); await say(db, B, e.code);
+  const w = await say(db, B, `td:watch:${e.code}`);
+  assertEquals(w![0]!.video, { id: "KEPT_VIDEO_1" });
+  assertEquals(outBody(w![0]!, B)?.type, "video");
+});
+
+Deno.test("temple: friend's visit is always family-only", async () => {
+  const db = fakeDb();
+  await register(db, A, "Sridhar", "uploader");
+  await say(db, A, "td:u_visit"); await say(db, A, "Our visit to Yadadri");
+  const r = await say(db, A, "https://youtube.com/watch?v=dQw4w9WgXcQ");
+  assert(allText(r).includes("Ready! Code"));
+  assertEquals([db.events.at(-1)!.event_type, db.events.at(-1)!.is_public], ["friend_visit", false]);
+});
+
+Deno.test("temple: a temple with a location pin is sent as a WhatsApp location", async () => {
+  const db = fakeDb();
+  await register(db, A, "Sridhar", "uploader");
+  await say(db, A, "td:u_temple");
+  await say(db, A, "Sri Rajarajeshwara Temple");
+  const ask = await say(db, A, "Vemulawada");
+  assert(ask![0]!.askLocation);
+  await say(db, A, "", { kind: "location", loc: { lat: 18.4663, lng: 78.8681 } });
+  const tp = db.temples[0]!;
+  assertEquals([tp.lat, tp.lng, tp.town], [18.4663, 78.8681, "Vemulawada"]);
+  // the live darshan picks it from the list
+  await say(db, A, "td:u_live"); await say(db, A, "Evening aarti");
+  await say(db, A, `td:t:${tp.id}`);
+  await say(db, A, "https://youtu.be/dQw4w9WgXcQ"); await say(db, A, "td:vis:pub");
+  const e = db.events.at(-1)!;
+  assertEquals(e.temple_id, tp.id);
+  await register(db, B, "Lakshmi", "watcher");
+  assert(ids(await say(db, B, `td:e:${e.code}`)).includes(`td:loc:${e.code}`));
+  const loc = await say(db, B, `td:loc:${e.code}`);
+  const body = outBody(loc![0]!, B) as { type: string; location: { latitude: number; longitude: number; name: string } };
+  assertEquals(body.type, "location");
+  assertEquals([body.location.latitude, body.location.longitude, body.location.name], [18.4663, 78.8681, "Sri Rajarajeshwara Temple"]);
+  const tl = await say(db, B, `td:t:${tp.id}`);
+  assertEquals(tl![0]!.location?.lat, 18.4663);
+});
+
+Deno.test("temple: Hi, 0 and other bot words leave a waiting step; numbers work at the menu", async () => {
+  const db = fakeDb();
+  await register(db, A, "Sridhar", "uploader");
+  await say(db, A, "td:u_live");
+  assertEquals(await say(db, A, "hi"), undefined);
+  assertEquals(db.users.get(A)?.state, null);
+  await say(db, A, "td:u_pooja");
+  assertEquals(await say(db, A, "AUTO"), undefined);
+  assertEquals(await say(db, A, "auto to busstand"), undefined, "no step waiting any more");
+  await say(db, A, "TEMPLE");
+  const six = await say(db, A, "6");
+  assert(allText(six).includes("not created any events"));
+  // a step older than 30 minutes is forgotten
+  await say(db, A, "td:u_live");
+  db.tick(31 * 60_000);
+  assertEquals(await say(db, A, "Morning aarti"), undefined);
+  // anything else typed at the menu goes back to the bot
+  await say(db, A, "TEMPLE");
+  assertEquals(await say(db, A, "where is my order"), undefined);
+});
+
+Deno.test("temple: EXIT closes, DELETE TEMPLE removes the person and their events", async () => {
+  const db = fakeDb();
+  await register(db, A, "Sridhar", "uploader");
+  await liveEvent(db);
+  assert(allText(await say(db, A, "td:exit")).includes("closed"));
+  const d = await say(db, A, "delete temple");
+  assert(allText(d).includes("deleted"));
+  assertEquals(db.users.has(A), false);
+  assertEquals(db.events.length, 0);
+});
+
+Deno.test("temple: three reports hide a public event from the list", async () => {
+  const db = fakeDb();
+  await register(db, A, "Sridhar", "uploader");
+  const e = await liveEvent(db);
+  for (const [i, n] of ["919100000001", "919100000002", "919100000002", "919100000003"].entries()) {
+    await register(db, n, `P${i}`, "watcher");
+    await say(db, n, `REPORT ${e.code}`);
+  }
+  assertEquals(db.acts.filter((a) => a.action === "report").length, REPORTS_TO_HIDE);
+  assertEquals(db.events.at(-1)!.is_public, false);
+});
+
+Deno.test("temple: helpers — codes, YouTube links, plain text, pooja times", () => {
+  assertEquals(codeIn("TD-7KQ2MX"), "TD-7KQ2MX");
+  assertEquals(codeIn("temple td 7kq2mx"), "TD-7KQ2MX");
+  assertEquals(codeIn("గుడి TD-7KQ2MX"), "TD-7KQ2MX");
+  assertEquals(codeIn("TD-7KQ2M0"), null); // 0 is not used in codes
+  assertEquals(codeIn("HJ-12"), null);
+  assertEquals(youtubeOf("https://youtu.be/dQw4w9WgXcQ?t=3"), "https://www.youtube.com/watch?v=dQw4w9WgXcQ");
+  assertEquals(youtubeOf("https://m.youtube.com/shorts/dQw4w9WgXcQ"), "https://www.youtube.com/watch?v=dQw4w9WgXcQ");
+  assertEquals(youtubeOf("https://user:pw@youtube.com/watch?v=dQw4w9WgXcQ"), null);
+  assertEquals(youtubeOf("javascript:alert(1)"), null);
+  assertEquals(textProblem("Om Namah Shivaya"), null);
+  assertEquals(textProblem("call 9876543210"), "phone");
+  assertEquals(textProblem("see bit.ly/x"), "link");
+  const at = (t: string) => { const r = parseWhen(t, NOW); return "at" in r ? new Date(r.at).toISOString() : r.problem; };
+  assertEquals(at("today 6:30 pm"), "2026-11-30T13:00:00.000Z");
+  assertEquals(at("రేపు ఉదయం 7"), "2026-12-01T01:30:00.000Z");
+  assertEquals(at("ఈరోజు సాయంత్రం 6"), "2026-11-30T12:30:00.000Z");
+  assertEquals(at("5 Dec 7 am"), "2026-12-05T01:30:00.000Z");
+  assertEquals(at("5/12 18:00"), "2026-12-05T12:30:00.000Z");
+  assertEquals(at("today 6 am"), "past");
+  assertEquals(at("tomorrow 7"), "ampm");
+  assertEquals(at("soon"), "time");
+  assertEquals(at("5 Mar 7 am"), "far");
+});
+
+Deno.test("temple: no reply says 'app' or names a medicine", async () => {
+  const src = await Deno.readTextFile(new URL("./temple.ts", import.meta.url));
+  const strings = src.match(/"[^"\n]*"|`[^`]*`/g) ?? [];
+  for (const s of strings) {
+    if (s.includes("http") || s.startsWith('"td:') || s.startsWith('"./')) continue;
+    assert(!/\bapps?\b|యాప్/i.test(s), `app word in: ${s}`);
+    assert(!/\b(medicine|tablet|prescription|pharmacy)\b|మందు/i.test(s), `medicine word in: ${s}`);
+  }
+});
