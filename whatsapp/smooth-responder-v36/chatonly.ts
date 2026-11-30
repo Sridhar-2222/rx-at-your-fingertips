@@ -5,7 +5,8 @@
 // Other sites (wa.me, maps, signed file links) are untouched.
 
 export const OWN_HOSTS = ["rx-fingertip.lovable.app", "fingertip-vault.lovable.app", "project--f3e49536-7326-4203-921e-1eb222f08bb1.lovable.app"];
-export const KEPT_PATHS = ["/whatsapp-link"];
+// v45: the Temple Doorway screen is kept open in bot-only mode (its one-time sign-in link comes from the bot).
+export const KEPT_PATHS = ["/whatsapp-link", "/temple"];
 
 const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 

@@ -124,6 +124,8 @@ export type Deps = {
   icircles?: IcOps & { posting(n: string): Promise<boolean>; keepVoice(n: string, mediaId: string, phoneNumberId: string | null): Promise<boolean> };
   /** v44: Temple Doorway (temple_* tables, service role only). */
   temple?: TempleOps;
+  /** v45: messages queued by the Temple screen (blessing, praying, live now), each handed over once. */
+  templeDue?(): Promise<{ row: { to_phone: string; body: string; code: string | null; kind: string }; phoneNumberId: string | null }[]>;
   specialDue?(): Promise<{ row: SpecialDue; phoneNumberId: string | null }[]>;
   /** v41: Interest Circles evening jobs (only people inside the free 24-hour window; once a day). */
   icJobsDue?(): Promise<{ row: IcDue; phoneNumberId: string | null }[]>;
@@ -407,6 +409,20 @@ export async function sendAutoNews(deps: Deps, env: Env) {
       const r = await send({ messaging_product: "whatsapp", to: row.phone, type: "text", text: { body: dailyJobsText(row), preview_url: false } }, phoneNumberId);
       await deps.store.recordOutbound({ to: row.phone, kind: "alert", reply_to: `icjobs:${row.phone}:${new Date().toISOString().slice(0, 10)}`, wa_message_id: r.id, status: r.status, error: r.error });
       deps.log("ic_daily_jobs", { status: r.status });
+    }
+  }
+  // v45: Temple screen messages (blessing / praying to the uploader, "live now" to everyone who joined). Free-form, so they
+  // reach a person only inside WhatsApp's 24-hour window, the same as the chat's own temple messages.
+  if (deps.templeDue) {
+    for (const { row, phoneNumberId } of await deps.templeDue().catch(() => [])) {
+      if (!/^\d{6,15}$/.test(row.to_phone) || !row.body) continue;
+      const btn = row.kind === "live" && row.code && /^TD-[A-Z0-9]{6}$/.test(row.code)
+        ? [{ id: `td:watch:${row.code}`, title: "▶️ Watch / చూడండి" }, { id: `td:p:${row.code}`, title: "🙏 Pray / ప్రార్థన" }] : undefined;
+      const body = outBody({ text: row.body, ...(btn ? { buttons: btn } : {}) }, row.to_phone);
+      if (!body) continue;
+      const r = await send(body, phoneNumberId);
+      await deps.store.recordOutbound({ to: row.to_phone, kind: "alert", reply_to: `temple:${row.kind}:${crypto.randomUUID()}`, wa_message_id: r.id, status: r.status, error: r.error });
+      deps.log("temple_screen_msg", { kind: row.kind, status: r.status });
     }
   }
   // v17: the driver's quick messages.
@@ -1063,6 +1079,14 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
     async templesBy(n) { return must(await db.from("temple_temples").select("id", { count: "exact", head: true }).eq("added_by", n)).count ?? 0; },
     async temple(id) { return (must(await db.from("temple_temples").select("id, name, town, lat, lng, added_by").eq("id", id).maybeSingle()).data as Temple | null) ?? null; },
     async keepVideo(mediaId, phoneNumberId) { return await keepMediaFile(mediaId, phoneNumberId, "temple_video", "video"); },
+    // v45: one-time Temple screen link (temple_web_link_svc keeps only the code's hash; 15 minutes, single use).
+    async webLink(n) {
+      const code = must(await db.rpc("temple_web_link_svc", { p_number: n })).data as string | null;
+      if (!code || !/^[0-9a-f]{24}$/.test(code)) return null;
+      const site = (env?.("APP_PUBLIC_URL") || "https://rx-fingertip.lovable.app").replace(/\/+$/, "");
+      log("temple_web_link");
+      return `${site}/temple?c=${code}`;
+    },
     playerUrl(token) {
       const base = (env?.("TEMPLE_PLAYER_URL") ?? "").trim();
       return /^https:\/\/[^\s?#]+$/.test(base) ? `${base}?t=${encodeURIComponent(token)}` : null;
@@ -1535,6 +1559,15 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
     jobs,
     vault,
     store, ops, seva, shops: shopsOps, autos, voice, later, drivers, circle, kids: kidsOps, classes, icircles, temple: templeOps, background, log,
+    async templeDue() {
+      const rows = (must(await db.rpc("temple_outbox_due_svc")).data ?? []) as { to_phone: string; body: string; code: string | null; kind: string }[];
+      const out: { row: (typeof rows)[number]; phoneNumberId: string | null }[] = [];
+      for (const row of rows) {
+        const last = must(await db.from("whatsapp_inbox").select("phone_number_id").eq("from_number", row.to_phone).order("received_at", { ascending: false }).limit(1).maybeSingle());
+        out.push({ row, phoneNumberId: last.data?.phone_number_id ?? null });
+      }
+      return out;
+    },
     async icJobsDue() {
       const rows = (must(await db.rpc("ic_jobs_due_svc")).data ?? []) as IcDue[];
       const out: { row: IcDue; phoneNumberId: string | null }[] = [];

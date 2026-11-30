@@ -16,7 +16,9 @@ export const KEPT_PATHS = ["/privacy", "/pages-privacy", "/delete-account", "/te
  *  Kids' Corner (owner, 30 Nov 2026: "right from the screen you will have to develop everything"): the games, music and
  *  family videos need a screen, and the page sends nothing about the child anywhere, so it stays open too. */
 // Learn & Teach (owner, 30 Nov 2026): learners and teachers each need their own screen (announcements, clips, requests).
-export const KEPT_SECTIONS = ["/vault/groups", "/kids", "/learn-teach"] as const;
+// Temple Doorway (owner, 30 Nov 2026: "temple is going to be the screen work … make very devotee lovable"): live darshan,
+// temple pages and My Temple Store need a screen; the bot's "🖥️ Temple screen" button signs devotees in.
+export const KEPT_SECTIONS = ["/vault/groups", "/kids", "/learn-teach", "/temple"] as const;
 
 /** Does this pathname still show its own page in bot-only mode? ("/" shows the bot landing instead.) */
 export function pageStays(pathname: string): boolean {

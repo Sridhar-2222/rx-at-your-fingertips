@@ -377,3 +377,29 @@ Deno.test("temple: no reply says 'app' or names a medicine", async () => {
     assert(!/\b(medicine|tablet|prescription|pharmacy)\b|మందు/i.test(s), `medicine word in: ${s}`);
   }
 });
+
+Deno.test("temple v45: 🖥️ Temple screen sends a one-time signed-in link that the chat-only filter keeps", async () => {
+  const db = fakeDb();
+  const asked: string[] = [];
+  db.ops.webLink = async (n) => { asked.push(n); return "https://rx-fingertip.lovable.app/temple?c=0123456789abcdef01234567"; };
+  const menu = await register(db, A, "Sridhar", "uploader");
+  assert(ids(menu).includes("td:web"));
+  const r = await say(db, A, "td:web");
+  assertEquals(asked, [A]);
+  const text = allText(r);
+  assert(text.includes("/temple?c=0123456789abcdef01234567"));
+  assert(text.includes("once, for 15 minutes"));
+  const { cleanBody, hostsFrom } = await import("./chatonly.ts");
+  const body = outBody(r![0]!, A);
+  const cleaned = cleanBody(body, hostsFrom("https://rx-fingertip.lovable.app"));
+  assertEquals(cleaned.cut, 0);
+  // typed words work too, and a page link to any other path is still cut
+  assert(allText(await say(db, A, "temple screen")).includes("/temple?c="));
+  assertEquals(cleanBody({ type: "text", text: { body: "Open: https://rx-fingertip.lovable.app/pharmacy" } }, hostsFrom(null)).cut, 1);
+});
+
+Deno.test("temple v45: without a screen link (not set up) the reply says so calmly", async () => {
+  const db = fakeDb();
+  await register(db, A, "Sridhar", "watcher");
+  assert(allText(await say(db, A, "td:web")).includes("not available right now"));
+});

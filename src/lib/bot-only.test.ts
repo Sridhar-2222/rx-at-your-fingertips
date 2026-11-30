@@ -39,4 +39,5 @@ test("Kids' Corner stays open in bot-only mode (it sends nothing about the child
   expect(pageStays("/kids")).toBe(true);
   expect(pageStays("/kidsx")).toBe(false);
   expect(pageStays("/learn-teach")).toBe(true);
+  expect(pageStays("/temple")).toBe(true);
 });

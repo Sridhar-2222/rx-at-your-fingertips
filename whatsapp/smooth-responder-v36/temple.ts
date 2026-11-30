@@ -62,6 +62,8 @@ export type TempleOps = {
   /** Browser player link (accessory), or null while no player address is set. */
   playerUrl(token: string): string | null;
   botNumber: string;
+  /** v45: a one-time link that opens the Temple screen signed in (15 minutes, single use), or null. */
+  webLink?(n: string): Promise<string | null>;
 };
 
 export const STEP_MINUTES = 30;
@@ -78,6 +80,7 @@ export const ENTRY = /^(temple|temples|temple doorway|darshan|దేవాలయ
 const LEAVE = /^(hi+|hello|hey|hai|menu|0|namaste|నమస్తే|హాయ్|హలో)$/iu;
 const EXIT = /^(exit|exit temple|bye temple|బయటకు)$/iu;
 const DELETE = /^(delete temple|temple delete|గుడి తీసేయి)$/iu;
+const WEB = /^(temple screen|temple page|temple site|గుడి స్క్రీన్|గుడి పేజీ)$/iu;
 const SKIP = /^(skip|no|వద్దు|స్కిప్)$/iu;
 /** Words that belong to the rest of the bot: typed during a Temple step they leave Temple and go there. */
 const BOT_WORD = /^(auto|ఆటో|later|jobs?|ఉద్యోగాలు|health jobs|resume|post job|hiring|my jobs|shop|myshop|circles|groups|youth|kids|play|hospital|ambulance|108|my papers|నా పత్రాలు|seva|vault|driver|stand|help|stop|undo|telugu|english|తెలుగు|classes|class|learn|tuition|teach|teacher|kids classes|తరగతులు|క్లాసులు)$/iu;
@@ -170,10 +173,10 @@ export function watcherMenu(l: Lang, name: string | null): Out {
     ["td:w_visits", "🚶 మిత్రుల దర్శనం", "🚶 Friends' visits"], ["td:w_poojas", "🪔 కుటుంబ పూజ", "🪔 Family poojas"],
     ["td:w_pray", "🙏 ఇప్పుడు ప్రార్థన", "🙏 Praying now"], ["td:w_bless", "🌸 ఆశీర్వాదం పంపండి", "🌸 Send a blessing"],
     ["td:w_join", "🔑 కోడ్‌తో చేరండి", "🔑 Join with a code"], ["td:role", "📹 పంచుకునే పాత్ర", "📹 Become uploader"],
-    ["td:lang", "🔤 English", "🔤 తెలుగు"], ["td:exit", "↩️ బయటకు", "↩️ Exit Temple"],
+    ["td:lang", "🔤 English", "🔤 తెలుగు"], ["td:web", "🖥️ స్క్రీన్‌లో తెరవండి", "🖥️ Temple screen"],
   ];
-  return { text: T(l, `🛕 గుడి వాకిలి${name ? ` · ${name}` : ""}\n🙏 చూసే పాత్ర (Watcher)\nసేవను ఎంచుకోండి.\n${FOOT(l)}`,
-    `🛕 Temple Doorway${name ? ` · ${name}` : ""}\n🙏 Watcher\nChoose a service.\n${FOOT(l)}`),
+  return { text: T(l, `🛕 గుడి వాకిలి${name ? ` · ${name}` : ""}\n🙏 చూసే పాత్ర (Watcher)\nసేవను ఎంచుకోండి. ప్రధాన మెనూ: Hi\n${FOOT(l)}`,
+    `🛕 Temple Doorway${name ? ` · ${name}` : ""}\n🙏 Watcher\nChoose a service. Main menu: Hi\n${FOOT(l)}`),
     list: { button: T(l, "సేవలు", "Services"), rows: rows.map(([id, te, en]) => ({ id, title: T(l, te, en) })) } };
 }
 export function uploaderMenu(l: Lang, name: string | null): Out {
@@ -182,10 +185,10 @@ export function uploaderMenu(l: Lang, name: string | null): Out {
     ["td:u_visit", "🚶 దర్శనం పంచుకోండి", "🚶 Share temple visit"], ["td:u_pooja", "🪔 ఇంటి పూజ", "🪔 Family pooja"],
     ["td:u_temple", "📍 గుడిని చేర్చండి", "📍 Add a temple"], ["td:u_manage", "🗂️ నా కార్యక్రమాలు", "🗂️ Manage my events"],
     ["td:u_share", "📤 లింక్ పంపండి", "📤 Share invite"], ["td:role", "🙏 చూసే పాత్ర", "🙏 Become watcher"],
-    ["td:lang", "🔤 English", "🔤 తెలుగు"], ["td:exit", "↩️ బయటకు", "↩️ Exit Temple"],
+    ["td:lang", "🔤 English", "🔤 తెలుగు"], ["td:web", "🖥️ స్క్రీన్‌లో తెరవండి", "🖥️ Temple screen"],
   ];
-  return { text: T(l, `🛕 గుడి వాకిలి${name ? ` · ${name}` : ""}\n📹 పంచుకునే పాత్ర (Uploader)\nసేవను ఎంచుకోండి.\n${FOOT(l)}`,
-    `🛕 Temple Doorway${name ? ` · ${name}` : ""}\n📹 Uploader\nChoose a service.\n${FOOT(l)}`),
+  return { text: T(l, `🛕 గుడి వాకిలి${name ? ` · ${name}` : ""}\n📹 పంచుకునే పాత్ర (Uploader)\nసేవను ఎంచుకోండి. ప్రధాన మెనూ: Hi\n${FOOT(l)}`,
+    `🛕 Temple Doorway${name ? ` · ${name}` : ""}\n📹 Uploader\nChoose a service. Main menu: Hi\n${FOOT(l)}`),
     list: { button: T(l, "సేవలు", "Services"), rows: rows.map(([id, te, en]) => ({ id, title: T(l, te, en) })) } };
 }
 const menuOf = (u: TUser): Out => (u.role === "uploader" ? uploaderMenu : watcherMenu)(u.language, u.display_name);
@@ -222,7 +225,8 @@ export async function handleTemple(m: Inbound, lang: Lang, ops: TempleOps, now =
   const text = w(m.text ?? "");
   const tap = text.startsWith("td:") ? text : null;
   const code = tap ? null : codeIn(text);
-  const entry = !tap && ENTRY.test(text);
+  const web = !tap && WEB.test(text);
+  const entry = !tap && (ENTRY.test(text) || web);
   const report = !tap ? REPORT_RE.exec(text) : null;
   const del = DELETE.test(text);
   let u = await ops.user(m.from);
@@ -261,6 +265,7 @@ export async function handleTemple(m: Inbound, lang: Lang, ops: TempleOps, now =
   if (!u.registered_at) return await registration(m, u, text, tap, code, save, ctx);
 
   if (code) { const keep = { wrong: u.state_data.wrong, wrong_at: u.state_data.wrong_at }; await save({ state: "menu", state_data: keep }); return await openInvite(m.from, u, code, ctx); }
+  if (web) return await onTap(m, u, "td:web", save, ctx);
   if (entry || tap === "td:menu") { await save({ state: "menu", state_data: {} }); return [menuOf(u)]; }
   if (tap) return await onTap(m, u, tap, save, ctx);
   return await onStep(m, u, text, save, ctx);
@@ -361,6 +366,14 @@ async function onTap(m: Inbound, u: TUser, tap: string, save: (p: Partial<TUser>
     const language: Lang = u.language === "te" ? "en" : "te";
     await save({ language, state: "menu", state_data: {} });
     return [menuOf({ ...u, language })];
+  }
+  if (tap === "td:web") {
+    await save({ state: "menu", state_data: {} });
+    const link = ops.webLink ? await ops.webLink(n) : null;
+    if (!link) return [{ text: T(l, "గుడి వాకిలి స్క్రీన్ ఇప్పుడు అందుబాటులో లేదు. కొంచెం తర్వాత ప్రయత్నించండి.", "The Temple screen is not available right now. Please try again a little later."), buttons: menuBtn }];
+    return [{ text: T(l,
+      `🖥️ గుడి వాకిలి స్క్రీన్ — దేవాలయాలు, ప్రత్యక్ష దర్శనం, మీ ఆశీర్వాదాలు, మీ గుడి స్టోర్.\nఈ ఫోన్‌లో లాగిన్‌తో తెరుచుకుంటుంది:\n${link}\nఈ లింక్ ఒక్కసారే, 15 నిమిషాలు పనిచేస్తుంది. ఎవరికీ ఫార్వర్డ్ చేయకండి.`,
+      `🖥️ Temple Doorway screen — temples, live darshan, your blessings and your Temple Store.\nOpens signed in on this phone:\n${link}\nThis link works once, for 15 minutes. Please don't forward it.`), buttons: menuBtn }];
   }
   // Registration buttons tapped again later just open the menu.
   if (/^td:(rl|rn|rr):/.test(tap)) { await save({ state: "menu", state_data: {} }); return [menuOf(u)]; }
