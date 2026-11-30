@@ -51,7 +51,7 @@ test("media path matches the database's expected shape; expiry", () => {
 });
 
 test("the migration enforces the same rules and keeps writes behind functions", () => {
-  const sql = readFileSync(new URL("../../supabase/migrations/20261130090000_groups.sql", import.meta.url), "utf8");
+  const sql = readFileSync(new URL("../../supabase/migrations/20261130040713_groups.sql", import.meta.url), "utf8");
   expect(sql).toContain("interval '3 days'");
   expect(sql).toContain("n >= 3");
   expect(sql).toContain("GRANT SELECT ON public.gr_groups, public.gr_members, public.gr_posts, public.gr_reactions TO authenticated");

@@ -1,5 +1,5 @@
 // Groups (owner, 30 Nov 2026: "Build Groups this way"): interest / town chat threads for youth inside Bharose AI
-// Store. Database: migration 20261130090000_groups (tables gr_*, functions gr_*, private bucket group-media).
+// Store. Database: migration 20261130040713_groups (tables gr_*, functions gr_*, private bucket group-media).
 // Phone-first: text stays online; photos, clips and voice notes pass through group-media for 3 days only, and each
 // phone keeps its own copy in IndexedDB (rxf-groups). Safety (low-watch): no phone numbers, no "pay a fee" words,
 // video links only from known video sites, 3 reports hide a post, group admins can hide.
