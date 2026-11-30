@@ -45,7 +45,7 @@ import { intentOf, nextStatus, outBody, parsePayload, processPayload, verifyChal
 import { handleOps, VAULT_MIME, type Ops, type Pending } from "./ops.ts";
 import { handleSeva, phoneOf, type SevaKind, type SevaOps, type SevaState } from "./seva.ts";
 import { handleShops, type Kept, type ShopOps, type ShopState } from "./shops.ts";
-import { driverMsgText, handleAutos, newsText, type AutoNews, type AutoOps, type Ride } from "./autos.ts";
+import { driverMsgText, handleAutos, newsText, passengerHome, type AutoNews, type AutoOps, type Ride } from "./autos.ts";
 import { driverNewsOut, handleDriver, type DriverNews, type DriverOps } from "./drivers.ts";
 import { handleLater, type Draft, type LaterOps } from "./later.ts";
 import { handleKaJoin, type KaJoinOps } from "./kajoin.ts";
@@ -294,6 +294,9 @@ export async function processRow(id: number, deps: Deps, env: Env) {
       // v23: a word from one of the person's paper names (PAN, GST …) sends that paper; bot words above win.
       const vf = deps.vault ? await handleVaultFind(m, lang, deps.vault) : undefined;
       if (vf !== undefined) return vf;
+      // v36d: a number that has booked an auto before is a passenger: Hi asks where to, a place in its own words books.
+      const ph = autos ? await passengerHome(m, lang, autos) : undefined;
+      if (ph !== undefined) return ph;
       const o = ops ? await handleOps(m, lang, appUrl, ops) : undefined;
       if (o !== undefined) return o;
       // v34: nothing else took it, and it is a front-desk role choice (1–6 or the word) → that role's Vault menu.
@@ -645,6 +648,10 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
     async radiusKm() {
       const r = must(await db.from("dispatch_settings").select("search_radius_m").limit(1).maybeSingle());
       return Math.round(Number(r.data?.search_radius_m ?? 3000) / 100) / 10;
+    },
+    async isPassenger(n) {
+      const r = must(await db.from("ride_requests").select("id").eq("passenger_phone", n).limit(1));
+      return (r.data ?? []).length > 0;
     },
     async cancel(n) { return !!must(await db.rpc("cancel_by_phone_svc", { p_passenger_phone: n })).data?.ok; },
     async say(n, body) {

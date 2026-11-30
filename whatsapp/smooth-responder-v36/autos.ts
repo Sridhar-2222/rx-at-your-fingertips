@@ -30,6 +30,8 @@ export type AutoOps = {
   say(n: string, body: string): Promise<{ ok: boolean; reason?: string }>;
   /** v17: app passenger code for this WhatsApp number (new or existing). */
   register(n: string, name: string | null): Promise<{ ok: boolean; code?: string; new?: boolean; reason?: string }>;
+  /** v36d: this number has booked an auto before (ride_requests.passenger_phone), so it is a passenger. */
+  isPassenger?(n: string): Promise<boolean>;
 };
 
 // Same places as the auto app (fingertip-auto-dispatch android-driver/www/app.js PLACES and the dispatch function).
@@ -271,4 +273,28 @@ export function newsText(x: AutoNews): string | null {
     case "CANCELLED": return "❌ మీ రైడ్ రద్దయింది. మళ్ళీ కావాలంటే AUTO పంపండి. / Your ride was cancelled. Send AUTO to book again.";
   }
   return null;
+}
+
+// v36d (owner, 30 Nov 2026: "if our customer has logged in as auto search, that is passenger, he'll keep logging in as a
+// passenger, and next service he will be able to get through direct voice or type search for auto services instead of a
+// generic menu"). A number that has booked before gets the auto question on Hi, and a place in its own words (typed, or
+// a voice note that became words) books at once. 0 / MENU still shows every service.
+const HOME_GREET = /^(hi+|hello|hey|hai|namaste|namaskaram|start|నమస్తే|నమస్కారం|హాయ్|హలో|హాయ్ అండి)[.!\s]*$/i;
+const NOT_HOME = /^(save|unlink|order|register|undo|stop|help|join|cancel|later|apply|post|close|shortlist|share|yes|no)\b|^(?=.*\d)[A-Z0-9]{4}-?[A-Z0-9]{4}$/i;
+export function askHome(lang: Lang): string {
+  return T(lang,
+    "🛺 నమస్తే! ఎక్కడికి వెళ్ళాలి?\nఊరు / చోటు పేరు టైప్ చేయండి లేదా 🎤 మైక్ నొక్కి చెప్పండి.\nఅన్ని సేవలు: 0",
+    "🛺 Hello! Where do you want to go?\nType the village or place, or hold 🎤 the mic and say it.\nAll services: 0");
+}
+/** v36d: the passenger's own home. Runs late in the chain, after every other service has had its chance. */
+export async function passengerHome(m: Inbound, lang: Lang, ops: AutoOps): Promise<Out[] | undefined> {
+  const text = (m.text || "").trim();
+  if (!text || !ops.isPassenger || NOT_HOME.test(text) || /^\d+$/.test(text)) return undefined;
+  const greet = HOME_GREET.test(text);
+  const place = greet ? null : matchPlace(text) ?? freePlace(text);
+  if (!greet && !place) return undefined;
+  if (!(await ops.isPassenger(m.from))) return undefined;
+  if (await ops.open(m.from)) return undefined;   // a ride in progress keeps its own replies
+  if (greet) return [{ text: askHome(lang) }];
+  return pick(m.from, lang, ops, text, place, false);
 }

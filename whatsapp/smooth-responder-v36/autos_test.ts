@@ -1,7 +1,7 @@
 import { assertEquals, assert } from "jsr:@std/assert@1";
 import type { Inbound } from "./bot.ts";
 import { outBody, parsePayload } from "./bot.ts";
-import { freePlace, oneLinePlace, handleAutos, matchPlace, newsText, type AutoOps, type Ride } from "./autos.ts";
+import { freePlace, oneLinePlace, passengerHome, handleAutos, matchPlace, newsText, type AutoOps, type Ride } from "./autos.ts";
 
 function fake() {
   const rides: (Ride & { phone: string })[] = [];
@@ -190,5 +190,40 @@ Deno.test("v36c: a shop name that only contains auto is not a ride", async () =>
   for (const text of ["Sri Auto Parts", "auto", "auto to hi", "auto to 12"]) assertEquals(oneLinePlace(text), null, text);
   const { ops, calls } = fake();
   assertEquals(await handleAutos(msg({ text: "Sri Auto Parts" }), "en", ops), undefined);
+  assertEquals(calls, []);
+});
+
+Deno.test("v36d: a passenger (booked before) gets the auto question on Hi and books with just a place", async () => {
+  const { ops, calls } = fake();
+  ops.isPassenger = async () => true;
+  const h = await passengerHome(msg({ text: "Hi" }), "en", ops);
+  assert(h?.[0]?.text?.includes("Where do you want to go?"));
+  assert(h?.[0]?.text?.includes("All services: 0"));
+  const r = await passengerHome(msg({ text: "Kothirampur" }), "en", ops);
+  assertEquals(r?.[0]?.askLocation, true);
+  assertEquals(calls, ["book:KOTHIRAMPUR"]);
+  const f = await passengerHome(msg({ text: "Manakondur" }), "en", ops);
+  assertEquals(f?.[0]?.askLocation, true);
+  assertEquals(calls.at(-1), "book:Manakondur");
+});
+
+Deno.test("v36d: 0, numbers, codes and other services are left to the menu; new numbers get the normal menu", async () => {
+  const { ops, calls } = fake();
+  ops.isPassenger = async () => true;
+  for (const t of ["0", "menu", "2", "SAVE my note", "UETJ-9F6X", "JOBS", "SHOP", "MY PAPERS"]) {
+    assertEquals(await passengerHome(msg({ text: t }), "en", ops), undefined, t);
+  }
+  ops.isPassenger = async () => false;
+  assertEquals(await passengerHome(msg({ text: "Hi" }), "en", ops), undefined);
+  assertEquals(await passengerHome(msg({ text: "Kothirampur" }), "en", ops), undefined);
+  assertEquals(calls, []);
+});
+
+Deno.test("v36d: while a ride is searching, Hi and words are not turned into a new booking", async () => {
+  const { ops, rides, calls } = fake();
+  ops.isPassenger = async () => true;
+  rides.push({ id: "r1", phone: "918008365262", status: "SEARCHING", destination_name: "KAMAN", ride_code: "1" });
+  assertEquals(await passengerHome(msg({ text: "Hi" }), "en", ops), undefined);
+  assertEquals(await passengerHome(msg({ text: "Rekurthi" }), "en", ops), undefined);
   assertEquals(calls, []);
 });
