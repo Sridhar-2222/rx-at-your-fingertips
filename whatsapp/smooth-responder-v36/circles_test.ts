@@ -1,5 +1,5 @@
 import { assert, assertEquals } from "jsr:@std/assert@1";
-import { FAILED, handleCircles, IB, POSTED, wallOuts, type IcCircle, type IcMe, type IcOps, type IcPost } from "./circles.ts";
+import { dailyJobsText, FAILED, handleCircles, IB, POSTED, wallOuts, type IcCircle, type IcMe, type IcOps, type IcPost } from "./circles.ts";
 import { outBody, type Inbound } from "./bot.ts";
 
 const msg = (text: string, kind = "text"): Inbound => ({ id: "m1", from: "919000000001", text, kind, phoneNumberId: "p1" });
@@ -28,6 +28,7 @@ function fake(me: IcMe, opts: { postReason?: string } = {}) {
     async talk(_n, name) { calls.push(`talk:${name}`); return name === "nobody" ? { ok: false, reason: "no_member" }
       : { ok: true, id: "0b0b0b0b-1111-2222-3333-444455556666", to_phone: "919000000002", to_name: "Ravi", from_name: "Kiran", circle: NURSES }; },
     async answer(_n, id, yes) { calls.push(`answer:${id}:${yes}`); return { ok: true, yes, from_name: "Kiran", to_name: "Ravi", from_phone: "919000000003", to_phone: yes ? "919000000001" : null }; },
+    async daily(_n, on) { calls.push(`daily:${on}`); return { ok: true }; },
   };
   return { ops, calls };
 }
@@ -147,4 +148,17 @@ Deno.test("circles: voice note results; Telugu first; no medicine words anywhere
   assert(text(await handleCircles(msg(FAILED), "en", fake({ known: true }).ops)).includes("under 1 minute"));
   const src = await Deno.readTextFile(new URL("./circles.ts", import.meta.url));
   for (const bad of [/medicine/i, /tablet/i, /prescription/i, /మందు/]) assert(!bad.test(src), String(bad));
+});
+
+Deno.test("circles v41: evening jobs message (Telugu first) and STOP / START JOBS", async () => {
+  const te = dailyJobsText({ phone: "919000000001", lang: "te", circle_en: "Nurses & Health jobs", circle_te: "నర్సులు & ఆరోగ్య ఉద్యోగాలు",
+    jobs: [{ code: "JB-12", title: "Staff nurse", place: "Karimnagar", pay: "18000" }] });
+  assert(te.includes("ఈ రోజు మీ కోసం ఉద్యోగాలు") && te.includes("1. Staff nurse · Karimnagar · ₹18000 (JB-12)") && te.includes("STOP JOBS"));
+  const en = dailyJobsText({ phone: "919000000001", lang: "en", circle_en: "Drivers & Delivery", circle_te: "", jobs: [{ code: "JB-3", title: "Delivery rider", place: null, pay: null }] });
+  assert(en.includes("Today's jobs for you – Drivers & Delivery") && en.includes("Never pay money for a job"));
+  const f = fake({ known: true, nickname: "Ravi", circle: NURSES });
+  assert(text(await handleCircles(msg("STOP JOBS"), "en", f.ops)).includes("daily jobs stopped"));
+  assert(text(await handleCircles(msg("start jobs"), "en", f.ops)).includes("in the evening"));
+  assertEquals(f.calls.filter((c) => c.startsWith("daily:")), ["daily:false", "daily:true"]);
+  assertEquals(await handleCircles(msg("STOP JOBS"), "en", fake({ known: false }).ops), undefined);
 });
