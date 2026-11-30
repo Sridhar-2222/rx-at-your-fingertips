@@ -25,7 +25,9 @@ select rule, coalesce(string_agg(distinct obj, ', '), '') as violations, count(o
       and not exists (select 1 from policy_cmds pc where pc.tbl = g.table_name and pc.cmd = g.privilege_type and pc.role in (g.grantee, 'public'))
       and not exists (select 1 from pg_class vc join pg_namespace vn on vn.oid = vc.relnamespace where vn.nspname = 'public' and vc.relname = g.table_name and vc.relkind = 'v' and 'security_invoker=true' = any(coalesce(vc.reloptions, '{}'))) -- security_invoker views apply the base table's RLS
   union all select 'anon executes only explicitly allowed RPCs', f.proname from f
-    where has_function_privilege('anon', f.oid, 'EXECUTE') and f.proname not in ('preview_join_code','am_directory_editor','request_pilot_access','mx_page','mx_posts_open')
+    where has_function_privilege('anon', f.oid, 'EXECUTE') and f.proname not in ('preview_join_code','am_directory_editor','request_pilot_access','mx_page','mx_posts_open',
+        -- hj_claim_login: WhatsApp-code sign-in for job pages, anon on purpose (20261127191553; owner OK 30 Nov 2026).
+        'hj_claim_login')
       -- The no-login transport migration grants these exact signatures. Keep helpers and overloads private.
       and not exists (
         select 1 from unnest(array[

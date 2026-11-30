@@ -27,7 +27,9 @@ select t.ok('server-only WhatsApp tables are closed to anon and signed-in users'
 select t.ok('anon executes only explicitly allowed RPCs',
   not exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
     where n.nspname = 'public' and has_function_privilege('anon', p.oid, 'EXECUTE')
-      and p.proname not in ('preview_join_code','am_directory_editor','request_pilot_access','mx_page','mx_posts_open')
+      and p.proname not in ('preview_join_code','am_directory_editor','request_pilot_access','mx_page','mx_posts_open',
+        -- hj_claim_login: WhatsApp-code sign-in for job pages, anon on purpose (20261127191553; owner OK 30 Nov 2026).
+        'hj_claim_login')
       and not exists (
         select 1 from unnest(array[
           'public.ka_trips(text)',
