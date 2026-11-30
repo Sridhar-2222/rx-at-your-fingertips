@@ -1,6 +1,6 @@
 // Kids' Corner screen (owner, 30 Nov 2026): a parent says yes once, then the child plays by tapping. Friends pop out of the
 // home screen, each calling out a dare that opens a game. 10 games a day, then "go and play outside". Nothing about the
-// child leaves this phone: no sign-in, no server calls; the family's photos and videos stay in the phone's own storage.
+// child leaves this phone: no sign-in for the child, no server calls about the child; the family's photos and videos stay in the phone's own storage. The parents' "Classes & teachers for kids" screen (kids-teachers.tsx) reads public class lists only.
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate, useRouter, useSearch } from "@tanstack/react-router";
 import { useLang } from "@/lib/i18n";
@@ -10,8 +10,9 @@ import { hush } from "@/lib/kids-sound";
 import { FriendsStage } from "./friends-stage";
 import { bigBtn, DrawIdea, MathsGame, Music, RiddleGame, TodayThing } from "./kids-games";
 import { ParentCorner, useKidsMedia, Watch } from "./kids-media";
+import { KIDS_OPEN_KEY, KidsTeachers, kidsTeachUi } from "./kids-teachers";
 
-type Screen = "home" | Game | "music" | "parent" | "outside";
+type Screen = "home" | Game | "music" | "parent" | "outside" | "teachers";
 const THING_KEY = "rxf-kids-thing";
 
 // Browser storage holds only per-phone conveniences (the parent's yes, today's count, the show link); it can be empty.
@@ -28,7 +29,7 @@ const TILES: { id: Screen; icon: string; label: Two; bg: string }[] = [
 ];
 // Opening these uses one of today's 10 games; today's real-world thing and the parents' corner never do.
 const COUNTS: Screen[] = ["riddle", "maths", "draw", "music", "watch"];
-const SCREENS: Screen[] = ["home", "riddle", "maths", "draw", "music", "watch", "thing", "parent", "outside"];
+const SCREENS: Screen[] = ["home", "riddle", "maths", "draw", "music", "watch", "thing", "parent", "outside", "teachers"];
 const asScreen = (s: string | undefined): Screen => (SCREENS.includes(s as Screen) ? (s as Screen) : "home");
 
 export function KidsCorner() {
@@ -61,6 +62,16 @@ export function KidsCorner() {
     setK(dayNo() * 3);
     setReady(true);
   }, [today]);
+  // Back from sign-in on the teachers screen: open it again (kept only for this tab).
+  useEffect(() => {
+    try {
+      if (window.sessionStorage.getItem(KIDS_OPEN_KEY) === "teachers") {
+        window.sessionStorage.removeItem(KIDS_OPEN_KEY);
+        if (screen === "home") setScreen("teachers");
+      }
+    } catch { /* storage blocked */ }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   useEffect(() => { window.scrollTo({ top: 0 }); if (screen === "home") hush(); }, [screen]);
 
   /** Opens a screen; a game uses one of today's plays, and none are left → play outside. */
@@ -134,6 +145,9 @@ export function KidsCorner() {
           <button type="button" onClick={() => setScreen("parent")} className="mx-auto block min-h-12 rounded-full px-4 text-base font-bold text-slate-600 underline underline-offset-4">
             👨‍👩‍👧 {t(u.parent)}
           </button>
+          <button type="button" onClick={() => setScreen("teachers")} className="mx-auto block min-h-12 rounded-full bg-white px-5 text-base font-bold text-indigo-800 shadow-sm">
+            🧑‍🏫 {t(kidsTeachUi.open)}
+          </button>
         </>
       )}
 
@@ -143,6 +157,7 @@ export function KidsCorner() {
       {screen === "music" && <Music onHome={home} />}
       {screen === "watch" && <Watch showId={showLink ? youtubeId(showLink) : null} videos={videos} onHome={home} />}
       {screen === "thing" && <TodayThing day={dayNo()} done={thingDone} onDone={() => { write(THING_KEY, today); setThingDone(true); }} onHome={home} />}
+      {screen === "teachers" && <KidsTeachers />}
       {screen === "parent" && <ParentCorner items={items} showLink={showLink} onShow={saveShow} onChanged={() => setVersion((v) => v + 1)} onWipe={wipe} onHome={home} />}
       {screen === "outside" && (
         <div className="space-y-4 rounded-3xl bg-emerald-100 p-6 text-center shadow-md">

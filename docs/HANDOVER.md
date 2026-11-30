@@ -117,6 +117,8 @@ Helpers merge to `main` on green Checks. Only the owner publishes (Lovable Publi
 
 ## Log (newest first)
 
+- 30 Nov 2026 (Claude): Teachers for Kids' Corner built (branch feat/kids-teachers): "I teach children" + promise on the teacher card, "For children" + age group on announcements, parents' screen /kids?s=teachers. Migration 20261130160000_learn_teach_kids LIVE (owner ran it in the SQL Editor; verified; ledger row recorded), merged and published. Local SQL 99zs 69 + 99zt 21 pass; bun tests and tsc pass.
+
 - 30 Nov 2026 (Claude): Learn & Teach built (branch feat/learn-teach) — public /learn-teach with a Learner door and a Teacher/sharer door; migration 20261130094117_learn_teach LIVE (owner "Apply and publish"; verified: 5 tables RLS on, 0 client grants, only lt_browse for visitors, private bucket, 3 storage policies; rolled-back live behaviour check passed), merged and published. SQL test 99zs (69 pass on a local DB), bun tests pass, tsc clean, build passes. Kept open in bot-only mode.
 
 - 30 Nov 2026 ~14:30 IST (Claude): Kids' Corner PR #447 merged + published on owner "Publish" (Lovable deployment ed72d05b; owner saw /kids live). Owner: "no page forward and page back" → /kids keeps the open screen in ?s= (validateSearch), so the phone's Back/Forward step between screens without using a play; ⬅️ Back button top-left on every screen except home (router history, else home). Branch claude/kids-back-forward.
