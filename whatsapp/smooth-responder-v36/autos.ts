@@ -64,20 +64,34 @@ const mentionsAuto = (text: string) => text.length <= 80 && /(^|[^a-z])auto([^a-
 export const isCancel = (text: string) => { const n = norm(text); return n.length <= 30 && ["రద్దు", "క్యాన్సిల్", "cancel", "raddu"].some((w) => n.startsWith(norm(w))); };
 
 const T = (lang: Lang, te: string, en: string) => (lang === "te" ? te : en);
-const placeName = (lang: Lang, key: string | null) => { const p = key ? PLACES[key] : null; return p ? T(lang, p.te, p.en) : T(lang, "మీరు చెప్పిన చోటు", "your place"); };
+// v36b: a destination is a known key OR the person's own words (any place: owner, 30 Nov 2026 "Destinations are limited").
+const placeName = (lang: Lang, key: string | null) => { const p = key ? PLACES[key] : null; return p ? T(lang, p.te, p.en) : key || T(lang, "మీరు చెప్పిన చోటు", "your place"); };
+
+/** Words that are never a destination (they belong to the rest of the bot). */
+const NOT_A_PLACE = /^(0|hi|hello|hey|menu|namaste|నమస్తే|హాయ్|stop|start|help|english|telugu|తెలుగు|demo|hdemo|hotel|shop|my ?shop|myshop|seva|సేవ|jobs?|post job|my jobs|health jobs|today|money|dues|staff|gst|my papers|vault|my store|hospitals?|ambulance|108|102|later|register|link.*|yes|no|ok|okay|sare|సరే)$/i;
+const FILLER = /\s*(?:కి|కు|కీ|ki|ku|to|ఆటో|auto|కావాలి|kavali|please|వెళ్ళాలి|వెళ్లాలి|వెళ్ళాలి\.?)\s*$/i;
+/** v36b: the person's own words as a destination ("Manakondur", "రేకుర్తి కి ఆటో"), or null when it is not a place. */
+export function freePlace(text: string): string | null {
+  let t = (text || "").normalize("NFC").replace(/[\u200B-\u200D\uFEFF]/g, "").replace(/\s+/g, " ").trim();
+  if (NOT_A_PLACE.test(t)) return null;
+  for (let i = 0; i < 3 && FILLER.test(t); i++) t = t.replace(FILLER, "").trim();
+  t = t.replace(/^(?:to|go to|ఆటో|auto)\s+/i, "").trim();
+  if (t.length < 2 || t.length > 40 || !/\p{L}/u.test(t) || /https?:|www\.|@/i.test(t) || NOT_A_PLACE.test(t)) return null;
+  return t;
+}
 
 export function askPlace(lang: Lang, heardNothing = false): string {
   const list = KEYS.map((k, i) => `${i + 1} – ${PLACES[k]!.te} · ${PLACES[k]!.en}`).join("\n");
   return T(lang,
-    `${heardNothing ? "క్షమించండి, వినిపించలేదు. " : ""}🛺 ఎక్కడికి వెళ్ళాలి? ఒక సంఖ్య పంపండి, లేదా చోటు పేరు టైప్ చేయండి / వాయిస్ మెసేజ్ పంపండి:\n${list}\nరద్దు చేయడానికి "రద్దు".`,
-    `${heardNothing ? "Sorry, we could not hear that. " : ""}🛺 Where do you want to go? Reply a number, or type the place / send a voice note:\n${list}\nSend CANCEL to stop.`);
+    `${heardNothing ? "క్షమించండి, వినిపించలేదు. " : ""}🛺 ఎక్కడికి వెళ్ళాలి? ఏ ఊరు / చోటు పేరైనా టైప్ చేయండి లేదా వాయిస్ మెసేజ్‌లో చెప్పండి.\nతరచుగా వెళ్ళే చోట్లు — సంఖ్య పంపండి:\n${list}\nరద్దు చేయడానికి "రద్దు".`,
+    `${heardNothing ? "Sorry, we could not hear that. " : ""}🛺 Where do you want to go? Type ANY village or place, or say it in a voice note.\nCommon places — reply a number:\n${list}\nSend CANCEL to stop.`);
 }
 /** Where are you now? A place number (no location needed), or the "Send location" button for the exact spot. */
 export const askLocation = (lang: Lang, key: string | null): Out => {
   const list = KEYS.map((k, i) => `${i + 1} – ${PLACES[k]!.te} · ${PLACES[k]!.en}`).join("\n");
   return { askLocation: true, text: T(lang,
-    `🛺 ${placeName("te", key)} కి ఆటో వెతుకుతాం.\n📍 మీరు ఇప్పుడు ఎక్కడ ఉన్నారు? సంఖ్య పంపండి:\n${list}\nలేదా క్రింద "Send location" నొక్కండి (సరిగ్గా అదే చోటుకు ఆటో వస్తుంది).\nℹ️ ఆటో దొరికితే మీ నంబర్ ఆ డ్రైవర్‌కి మాత్రమే ఇస్తాం.`,
-    `🛺 We'll find an auto to ${placeName("en", key)}.\n📍 Where are you now? Reply a number:\n${list}\nOr tap "Send location" below (the auto comes to that exact spot).\nℹ️ Your number goes only to the driver who accepts.`) };
+    `🛺 ${placeName("te", key)} కి ఆటో వెతుకుతాం.\n📍 మీరు ఇప్పుడు ఎక్కడ ఉన్నారు? క్రింద "Send location" నొక్కండి — ఏ చోటైనా సరే, సరిగ్గా అదే చోటుకు ఆటో వస్తుంది.\nలేదా ఈ చోట్లలో ఉంటే సంఖ్య పంపండి:\n${list}\nℹ️ ఆటో దొరికితే మీ నంబర్ ఆ డ్రైవర్‌కి మాత్రమే ఇస్తాం.`,
+    `🛺 We'll find an auto to ${placeName("en", key)}.\n📍 Where are you now? Tap "Send location" below — any place works, and the auto comes to that exact spot.\nOr, if you are at one of these, reply its number:\n${list}\nℹ️ Your number goes only to the driver who accepts.`) };
 };
 
 const say = (lang: Lang, te: string, en: string): Out[] => [{ text: T(lang, te, en) }];
@@ -118,7 +132,7 @@ export async function handleAutos(m: Inbound, lang: Lang, ops: AutoOps): Promise
     const heard = await ops.hear(m.media.id, m.phoneNumberId);
     if (heard === null) return say(lang, "🛺 ఆటో కోసం AUTO అని టైప్ చేయండి, తర్వాత చోటు సంఖ్య పంపండి.", "🛺 For an auto, type AUTO, then reply with the place number.");
     if (isCancel(heard)) return cancel(n, lang, ops);
-    return pick(n, lang, ops, heard, matchPlace(heard), true);
+    return pick(n, lang, ops, heard, matchPlace(heard) ?? freePlace(heard), true);
   }
 
   if (!text) return undefined;
@@ -158,8 +172,10 @@ export async function handleAutos(m: Inbound, lang: Lang, ops: AutoOps): Promise
   }
   if (w && !w.destination_name) {
     const num = /^[1-9]$/.test(text) ? KEYS[Number(text) - 1] ?? null : null;
-    const key = num ?? matchPlace(text);
+    const key = num ?? matchPlace(text) ?? (/^\d+$/.test(text) ? null : freePlace(text));
     if (key) return pick(n, lang, ops, text, key, false, w);
+    // Bot words (Hi, menu, JOBS …) leave the auto question and go to the rest of the bot.
+    if (NOT_A_PLACE.test(text.trim())) return undefined;
     return [{ text: askPlace(lang) }];
   }
   // Pickup by place name: the destination is set and the ride waits for where the passenger is.
@@ -172,6 +188,10 @@ export async function handleAutos(m: Inbound, lang: Lang, ops: AutoOps): Promise
     }
     // A wrong number gets the question again; other words (menu, shop words) go to the rest of the bot.
     if (/^\d{1,2}$/.test(text)) return [askLocation(lang, w.destination_name)];
+    // v36b: a pickup place we have no map point for → the location pin works anywhere.
+    if (freePlace(text)) return [{ askLocation: true, text: T(lang,
+      `📍 "${freePlace(text)}" మా చోట్ల జాబితాలో లేదు. క్రింద "Send location" నొక్కండి — సరిగ్గా మీ చోటుకు ఆటో వస్తుంది.`,
+      `📍 We don't have "${freePlace(text)}" on our map. Tap "Send location" below — the auto comes to your exact spot.`) }];
   }
   // "బస్ స్టాండ్ కి ఆటో కావాలి" in one message (needs both "auto" and a known place, so shop names stay with shops).
   if (mentionsAuto(text)) {

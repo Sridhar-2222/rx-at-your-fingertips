@@ -1,7 +1,7 @@
 import { assertEquals, assert } from "jsr:@std/assert@1";
 import type { Inbound } from "./bot.ts";
 import { outBody, parsePayload } from "./bot.ts";
-import { handleAutos, matchPlace, newsText, type AutoOps, type Ride } from "./autos.ts";
+import { freePlace, handleAutos, matchPlace, newsText, type AutoOps, type Ride } from "./autos.ts";
 
 function fake() {
   const rides: (Ride & { phone: string })[] = [];
@@ -138,4 +138,41 @@ Deno.test("v17: REGISTER gives the app code; the name comes from the message or 
 Deno.test("v17: the confirmed-ride message lists the quick replies", () => {
   const t = newsText({ ride_id: "r", phone: "91", event: "CONFIRMED", ride_code: "4821", destination_name: "KAMAN", driver_name: "Sai", driver_name_te: null, auto_number: "TS02", driver_phone: "919" })!;
   assert(t.includes("1 – నేను కింద") && t.includes("5 – దయచేసి కాల్ చేయండి"));
+});
+
+Deno.test("v36b: ANY typed destination is taken in its own words (not only the 6 common places)", async () => {
+  const { ops, calls, rides } = fake();
+  await handleAutos(msg({ text: "AUTO" }), "en", ops);
+  const r = await handleAutos(msg({ text: "Manakondur" }), "en", ops);
+  assertEquals(r?.[0]?.askLocation, true);
+  assert(r?.[0]?.text?.includes("Manakondur"), r?.[0]?.text);
+  assertEquals(calls, ["book:null", "place:Manakondur"]);
+  // A pickup place we have no map point for → asked for the location pin (works anywhere).
+  const p = await handleAutos(msg({ text: "Rekurthi" }), "en", ops);
+  assertEquals(p?.[0]?.askLocation, true);
+  assert(p?.[0]?.text?.includes("Send location"));
+  const c = await handleAutos(msg({ kind: "location", loc: { lat: 18.4, lng: 79.1 } }), "en", ops);
+  assert(c?.[0]?.text?.includes("alerted 2"));
+  assertEquals(rides[0]!.destination_name, "Manakondur");
+});
+
+Deno.test("v36b: Telugu filler words are trimmed; bot words never become a place", () => {
+  assertEquals(freePlace("రేకుర్తి కి ఆటో కావాలి"), "రేకుర్తి");
+  assertEquals(freePlace("to Jammikunta please"), "Jammikunta");
+  for (const w of ["hi", "menu", "0", "JOBS", "SHOP", "12", "https://x.y", "a"]) assertEquals(freePlace(w), null, w);
+});
+
+Deno.test("v36b: Hi while the destination question waits goes back to the menu, not into a ride", async () => {
+  const { ops, calls } = fake();
+  await handleAutos(msg({ text: "AUTO" }), "en", ops);
+  assertEquals(await handleAutos(msg({ text: "hi" }), "en", ops), undefined);
+  assertEquals(calls, ["book:null"]);
+});
+
+Deno.test("v36b: an unrecognised voice note becomes the destination in its own words", async () => {
+  const { ops, calls } = fake();
+  ops.hear = async () => "మానకొండూరు";
+  const r = await handleAutos(msg({ kind: "audio", media: { id: "a", mime: "audio/ogg", filename: null } }), "te", ops);
+  assertEquals(r?.[0]?.askLocation, true);
+  assertEquals(calls, ["book:మానకొండూరు"]);
 });
