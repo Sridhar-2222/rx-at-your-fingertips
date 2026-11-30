@@ -34,3 +34,8 @@ test("Groups stays open in bot-only mode (and only Groups among Store pages)", a
   expect(pageStays("/vault/saved")).toBe(false);
   expect(pageStays("/vault")).toBe(false);
 });
+
+test("Kids' Corner stays open in bot-only mode (it sends nothing about the child anywhere)", () => {
+  expect(pageStays("/kids")).toBe(true);
+  expect(pageStays("/kidsx")).toBe(false);
+});
