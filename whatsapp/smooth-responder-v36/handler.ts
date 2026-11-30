@@ -59,6 +59,7 @@ import { handleBizMenu, type BizMenuOps, type BizSession } from "./bizmenu.ts";
 import type { EntryRow, StaffRow } from "./real.ts";
 import { handleRoleMenu, rowTap, type RoleMenuOps } from "./rolemenu.ts";
 import { cleanBody, hostsFrom } from "./chatonly.ts";
+import { handleKids, kidsActive, VOICE as KIDS_VOICE, type KidsOps, type KidsRow } from "./kids.ts";
 import { FAILED as CIRCLE_FAILED, handleCircle, type CircleMe, type CircleOps } from "./circle.ts";
 import { EMERGENCY_TYPES, handleCare, type CareOps, type Hospital } from "./care.ts";
 /** v36: district names of the hospital directory, read once per warm instance. */
@@ -111,6 +112,8 @@ export type Deps = {
   /** v25: drivers do the ride in chat (auto_wa_driver_* functions), and the news the timer asks us to send them. */
   drivers?: DriverOps;
   /** v37: Stand Circle for drivers (stand_* functions), and keeping a driver's voice note for the stand wall. */
+  /** v38: Kids' Corner (kids_* tables). */
+  kids?: KidsOps;
   circle?: CircleOps & { recording(n: string): Promise<boolean>; keep(n: string, mediaId: string, phoneNumberId: string | null): Promise<string | null> };
   specialDue?(): Promise<{ row: SpecialDue; phoneNumberId: string | null }[]>;
   driverNews?(): Promise<{ news: DriverNews; phoneNumberId: string | null }[]>;
@@ -238,14 +241,19 @@ export async function processRow(id: number, deps: Deps, env: Env) {
     // v37: while a driver's Stand Circle window is open (5 minutes after Stand wall), the next voice note is KEPT as audio
     // for the stand wall, not heard as words (nothing goes to the voice service).
     const circle = deps.circle;
-    const voice: VoiceHook | undefined = circle ? async (m) => {
-      if (m.media && !held.has(m.from) && await circle.recording(m.from).catch(() => false)) {
+    const kids = deps.kids;
+    const voice: VoiceHook | undefined = circle || kids ? async (m) => {
+      // v38: inside a Kids' Corner game a child's voice note is cheered and never sent anywhere (a host's clip goes on).
+      const ka = kids && m.media && !held.has(m.from) ? await kidsActive(m.from, kids) : null;
+      if (ka === "kid") return { heard: "", say: KIDS_VOICE, quiet: true };
+      if (ka === "host") return null;
+      if (circle && m.media && !held.has(m.from) && await circle.recording(m.from).catch(() => false)) {
         const id = await circle.keep(m.from, m.media.id, m.phoneNumberId).catch(() => null);
         return { heard: "", say: id ? `CIRCLE_SAVED:${id}` : CIRCLE_FAILED, quiet: true };
       }
       return voice1 ? voice1(m) : null;
     } : voice1;
-    const hook = deps.circle || deps.care || deps.chem || deps.rolemenu || deps.bizmenu || deps.drivers || deps.waJobs || deps.hj || deps.vault || deps.jobs || deps.kaJoin || ops || seva || shops || autos || later || deps.guard ? async (m: Parameters<typeof handleOps>[0], lang: Lang) => {
+    const hook = deps.kids || deps.circle || deps.care || deps.chem || deps.rolemenu || deps.bizmenu || deps.drivers || deps.waJobs || deps.hj || deps.vault || deps.jobs || deps.kaJoin || ops || seva || shops || autos || later || deps.guard ? async (m: Parameters<typeof handleOps>[0], lang: Lang) => {
       // v18: a held number starts nothing (no ride search, shop, Seva or Vault step) and gets no reply.
       if (held.has(m.from)) return null;
       // v34: a tap on a role-menu row ("rm.<role>.<n>") is only ever ours, so it wins over any waiting step.
@@ -268,6 +276,9 @@ export async function processRow(id: number, deps: Deps, env: Env) {
       // these words are never relayed to a passenger; "here"/"who"/numbers stay the passenger's while a ride is on.
       const sc = circle ? await handleCircle(m, lang, circle) : undefined;
       if (sc !== undefined) return sc;
+      // v38: Kids' Corner (KIDS / PLAY, its games while one is open, children's photos cheered and never kept).
+      const kc = kids ? await handleKids(m, lang, kids) : undefined;
+      if (kc !== undefined) return kc;
       // v29d: one number can hold many roles (driver, job seeker, employer…). The menu the person opened LAST wins:
       // while a jobs / resume step waits, its numbers and words go to it first, even for a registered driver
       // (a "1" in the Jobs menu is not "I'm coming" to a passenger). Driver buttons and location pins still go to the driver.
@@ -846,6 +857,45 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
       return r.data?.signedUrl ?? null;
     },
   };
+  // v38: Kids' Corner. kids_* tables are service-role only (migration 20261130120000_kids_corner). Only a HOST's clip is
+  // ever downloaded (and re-uploaded to our number); children's photos, clips and voice notes are never fetched.
+  const kidsOps: KidsOps = {
+    async get(n) {
+      const r = must(await db.from("kids_players").select("consent_at, nickname, state, day, plays").eq("phone", n).maybeSingle());
+      return (r.data as KidsRow | null) ?? null;
+    },
+    async save(n, row) { must(await db.from("kids_players").upsert({ phone: n, ...row, updated_at: new Date().toISOString() })); },
+    async remove(n) { must(await db.from("kids_players").delete().eq("phone", n)); log("kids_deleted"); },
+    async clip() {
+      const r = must(await db.from("kids_clips").select("title, kind, media_id").gt("expires_at", new Date().toISOString()).order("created_at", { ascending: false }).limit(1).maybeSingle());
+      return (r.data as { title: string; kind: "audio" | "video"; media_id: string } | null) ?? null;
+    },
+    async isHost(n) { return !!must(await db.from("kids_hosts").select("phone").eq("phone", n).maybeSingle()).data; },
+    async keep(mediaId, phoneNumberId, kind) {
+      const token = env?.("WHATSAPP_ACCESS_TOKEN");
+      if (!token || !phoneNumberId) return null;
+      const info = await metaGet(mediaId, token);
+      if ((info.file_size ?? 0) > 16 * 1024 * 1024) return null;
+      const mime = String(info.mime_type ?? "").toLowerCase().split(";")[0]!.trim();
+      if (kind === "video" ? !/^video\/(mp4|3gpp)$/.test(mime) : !/^audio\/(ogg|mpeg|mp4|aac|amr)$/.test(mime)) return null;
+      const file = await fetch(info.url!, { headers: { Authorization: `Bearer ${token}` } });
+      if (!file.ok) return null;
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      if (bytes.length > 16 * 1024 * 1024) return null;
+      const form = new FormData();
+      form.append("messaging_product", "whatsapp");
+      form.append("type", mime);
+      form.append("file", new Blob([bytes], { type: mime }), kind === "video" ? "show.mp4" : "show.ogg");
+      const up = await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(phoneNumberId)}/media`, { method: "POST", headers: { Authorization: `Bearer ${token}` }, body: form });
+      if (!up.ok) { log("kids_clip_upload", { status: up.status }); return null; }
+      const id = String((await up.json() as { id?: string }).id ?? "");
+      return /^[0-9A-Za-z_-]{1,100}$/.test(id) ? id : null;
+    },
+    async addClip(n, title, kind, mediaId) {
+      must(await db.from("kids_clips").insert({ host_phone: n, title: title.slice(0, 60), kind, media_id: mediaId }));
+      log("kids_clip_added", { kind });
+    },
+  };
   // v37: Stand Circle. stand_* functions are service-role only (migration 20261130090000_stand_circle). A wall voice note
   // is downloaded from Meta and uploaded again to our number (Meta keeps it 30 days; the wall drops it after 24 hours).
   const circle: NonNullable<Deps["circle"]> = {
@@ -1288,7 +1338,7 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
     kaJoin,
     jobs,
     vault,
-    store, ops, seva, shops: shopsOps, autos, voice, later, drivers, circle, background, log,
+    store, ops, seva, shops: shopsOps, autos, voice, later, drivers, circle, kids: kidsOps, background, log,
     async specialDue() {
       const rows = (must(await db.rpc("special_wa_due_svc")).data ?? []) as SpecialDue[];
       const out: { row: SpecialDue; phoneNumberId: string | null }[] = [];
