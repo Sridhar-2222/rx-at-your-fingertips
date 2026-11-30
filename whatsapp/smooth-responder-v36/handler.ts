@@ -61,6 +61,7 @@ import { handleRoleMenu, rowTap, type RoleMenuOps } from "./rolemenu.ts";
 import { cleanBody, hostsFrom } from "./chatonly.ts";
 import { handleKids, kidsActive, VOICE as KIDS_VOICE, type KidsOps, type KidsRow } from "./kids.ts";
 import { FAILED as CIRCLE_FAILED, handleCircle, type CircleMe, type CircleOps } from "./circle.ts";
+import { FAILED as IC_FAILED, POSTED as IC_POSTED, handleCircles, type IcMe, type IcOps } from "./circles.ts";
 import { EMERGENCY_TYPES, handleCare, type CareOps, type Hospital } from "./care.ts";
 /** v36: district names of the hospital directory, read once per warm instance. */
 let districtCache: string[] | null = null;
@@ -115,6 +116,8 @@ export type Deps = {
   /** v38: Kids' Corner (kids_* tables). */
   kids?: KidsOps;
   circle?: CircleOps & { recording(n: string): Promise<boolean>; keep(n: string, mediaId: string, phoneNumberId: string | null): Promise<string | null> };
+  /** v40: Interest Circles for everyone (ic_* functions); a voice note while Post is open goes on the circle wall. */
+  icircles?: IcOps & { posting(n: string): Promise<boolean>; keepVoice(n: string, mediaId: string, phoneNumberId: string | null): Promise<boolean> };
   specialDue?(): Promise<{ row: SpecialDue; phoneNumberId: string | null }[]>;
   driverNews?(): Promise<{ news: DriverNews; phoneNumberId: string | null }[]>;
   /** v17: driver messages to deliver on WhatsApp (each returned once). */
@@ -242,7 +245,8 @@ export async function processRow(id: number, deps: Deps, env: Env) {
     // for the stand wall, not heard as words (nothing goes to the voice service).
     const circle = deps.circle;
     const kids = deps.kids;
-    const voice: VoiceHook | undefined = circle || kids ? async (m) => {
+    const icircles = deps.icircles;
+    const voice: VoiceHook | undefined = circle || kids || icircles ? async (m) => {
       // v38: inside a Kids' Corner game a child's voice note is cheered and never sent anywhere (a host's clip goes on).
       const ka = kids && m.media && !held.has(m.from) ? await kidsActive(m.from, kids) : null;
       if (ka === "kid") return { heard: "", say: KIDS_VOICE, quiet: true };
@@ -251,9 +255,14 @@ export async function processRow(id: number, deps: Deps, env: Env) {
         const id = await circle.keep(m.from, m.media.id, m.phoneNumberId).catch(() => null);
         return { heard: "", say: id ? `CIRCLE_SAVED:${id}` : CIRCLE_FAILED, quiet: true };
       }
+      // v40: Interest Circles — while Post is open (5 minutes), the next voice note goes on the circle wall as audio.
+      if (icircles && m.media && !held.has(m.from) && await icircles.posting(m.from).catch(() => false)) {
+        const ok = await icircles.keepVoice(m.from, m.media.id, m.phoneNumberId).catch(() => false);
+        return { heard: "", say: ok ? IC_POSTED : IC_FAILED, quiet: true };
+      }
       return voice1 ? voice1(m) : null;
     } : voice1;
-    const hook = deps.kids || deps.circle || deps.care || deps.chem || deps.rolemenu || deps.bizmenu || deps.drivers || deps.waJobs || deps.hj || deps.vault || deps.jobs || deps.kaJoin || ops || seva || shops || autos || later || deps.guard ? async (m: Parameters<typeof handleOps>[0], lang: Lang) => {
+    const hook = deps.icircles || deps.kids || deps.circle || deps.care || deps.chem || deps.rolemenu || deps.bizmenu || deps.drivers || deps.waJobs || deps.hj || deps.vault || deps.jobs || deps.kaJoin || ops || seva || shops || autos || later || deps.guard ? async (m: Parameters<typeof handleOps>[0], lang: Lang) => {
       // v18: a held number starts nothing (no ride search, shop, Seva or Vault step) and gets no reply.
       if (held.has(m.from)) return null;
       // v34: a tap on a role-menu row ("rm.<role>.<n>") is only ever ours, so it wins over any waiting step.
@@ -279,6 +288,10 @@ export async function processRow(id: number, deps: Deps, env: Env) {
       // v38: Kids' Corner (KIDS / PLAY, its games while one is open, children's photos cheered and never kept).
       const kc = kids ? await handleKids(m, lang, kids) : undefined;
       if (kc !== undefined) return kc;
+      // v40: Interest Circles (CIRCLES list, Wall / Post / Jobs / Who, REPORT, TALK, and its own waiting steps only).
+      // A database problem here never stops the rest of the bot.
+      const ic = icircles ? await handleCircles(m, lang, icircles).catch(() => undefined) : undefined;
+      if (ic !== undefined) return ic;
       // v29d: one number can hold many roles (driver, job seeker, employer…). The menu the person opened LAST wins:
       // while a jobs / resume step waits, its numbers and words go to it first, even for a registered driver
       // (a "1" in the Jobs menu is not "I'm coming" to a passenger). Driver buttons and location pins still go to the driver.
@@ -896,6 +909,58 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
       log("kids_clip_added", { kind });
     },
   };
+  // A voice note (≤1 MB audio) downloaded from Meta and uploaded again to our number, so it can be sent back as audio later
+  // (Stand Circle wall v37, Interest Circles wall v40). Returns the new media id, or null.
+  async function keepAudio(mediaId: string, phoneNumberId: string | null, tag: string): Promise<string | null> {
+    const token = env?.("WHATSAPP_ACCESS_TOKEN");
+    if (!token || !phoneNumberId) return null;
+    const info = await metaGet(mediaId, token);
+    if ((info.file_size ?? 0) > 1024 * 1024) { log(`${tag}_too_big`); return null; }
+    const mime = String(info.mime_type ?? "audio/ogg").toLowerCase().split(";")[0]!.trim();
+    if (!/^audio\/(ogg|mpeg|mp4|aac|amr)$/.test(mime)) return null;
+    const file = await fetch(info.url!, { headers: { Authorization: `Bearer ${token}` } });
+    if (!file.ok) throw new Error(`media_get_${file.status}`);
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    if (bytes.length > 1024 * 1024) return null;
+    const form = new FormData();
+    form.append("messaging_product", "whatsapp");
+    form.append("type", mime);
+    form.append("file", new Blob([bytes], { type: mime }), mime === "audio/ogg" ? "note.ogg" : "note.audio");
+    const up = await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(phoneNumberId)}/media`, { method: "POST", headers: { Authorization: `Bearer ${token}` }, body: form });
+    if (!up.ok) { log(`${tag}_upload`, { status: up.status }); return null; }
+    const id = String((await up.json() as { id?: string }).id ?? "");
+    return /^[0-9A-Za-z_-]{1,100}$/.test(id) ? id : null;
+  }
+  // v40: Interest Circles. ic_* functions are service-role only (migration 20261130120000_interest_circles).
+  const icRpc = async (fn: string, args: Record<string, unknown>) => must(await db.rpc(fn, args)).data;
+  const icircles: NonNullable<Deps["icircles"]> = {
+    async me(n) { return ((await icRpc("ic_me_svc", { p_phone: n })) ?? { known: false }) as IcMe; },
+    async list(n) { return ((await icRpc("ic_list_svc", { p_phone: n })) ?? []) as Awaited<ReturnType<IcOps["list"]>>; },
+    async pick(n, k) { const r = (await icRpc("ic_pick_svc", { p_phone: n, p_n: k })) ?? { ok: false }; log("ic_pick", { ok: !!r.ok, reason: r.reason ?? null }); return r; },
+    async name(n, name) { return (await icRpc("ic_name_svc", { p_phone: n, p_name: name })) ?? { ok: false }; },
+    async postOpen(n) { return (await icRpc("ic_post_open_svc", { p_phone: n })) ?? { ok: false }; },
+    async postCancel(n) { await icRpc("ic_post_cancel_svc", { p_phone: n }); },
+    async post(n, kind, body, mediaId, link) {
+      const r = (await icRpc("ic_post_svc", { p_phone: n, p_kind: kind, p_body: body, p_media_id: mediaId, p_link: link })) ?? { ok: false };
+      log("ic_post", { kind, ok: !!r.ok, reason: r.reason ?? null });
+      return r;
+    },
+    async wall(n) { return (await icRpc("ic_wall_svc", { p_phone: n })) ?? { ok: false }; },
+    async report(n, k) { const r = (await icRpc("ic_report_svc", { p_phone: n, p_n: k })) ?? { ok: false }; log("ic_report", { ok: !!r.ok, hidden: !!r.hidden }); return r; },
+    async who(n) { return (await icRpc("ic_who_svc", { p_phone: n })) ?? { ok: false }; },
+    async leave(n) { return (await icRpc("ic_leave_svc", { p_phone: n })) ?? { ok: false }; },
+    async jobs(n) { return (await icRpc("ic_jobs_svc", { p_phone: n })) ?? { ok: false }; },
+    async talk(n, name) { const r = (await icRpc("ic_talk_svc", { p_phone: n, p_name: name })) ?? { ok: false }; log("ic_talk", { ok: !!r.ok, reason: r.reason ?? null }); return r; },
+    async answer(n, id, yes) { return (await icRpc("ic_talk_answer_svc", { p_phone: n, p_id: id, p_yes: yes })) ?? { ok: false }; },
+    async posting(n) { const r = (await icRpc("ic_me_svc", { p_phone: n })) as IcMe | null; return !!r?.posting; },
+    async keepVoice(n, mediaId, phoneNumberId) {
+      const id = await keepAudio(mediaId, phoneNumberId, "ic_note");
+      if (!id) return false;
+      const r = (await icRpc("ic_post_svc", { p_phone: n, p_kind: "voice", p_body: null, p_media_id: id, p_link: null })) ?? {};
+      log("ic_post", { kind: "voice", ok: !!r.ok, reason: r.reason ?? null });
+      return !!r.ok;
+    },
+  };
   // v37: Stand Circle. stand_* functions are service-role only (migration 20261130090000_stand_circle). A wall voice note
   // is downloaded from Meta and uploaded again to our number (Meta keeps it 30 days; the wall drops it after 24 hours).
   const circle: NonNullable<Deps["circle"]> = {
@@ -935,24 +1000,8 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
     },
     async recording(n) { return !!must(await db.rpc("stand_recording_svc", { p_phone: n })).data; },
     async keep(n, mediaId, phoneNumberId) {
-      const token = env?.("WHATSAPP_ACCESS_TOKEN");
-      if (!token || !phoneNumberId) return null;
-      const info = await metaGet(mediaId, token);
-      if ((info.file_size ?? 0) > 1024 * 1024) { log("stand_note_too_big"); return null; }
-      const mime = String(info.mime_type ?? "audio/ogg").toLowerCase().split(";")[0]!.trim();
-      if (!/^audio\/(ogg|mpeg|mp4|aac|amr)$/.test(mime)) return null;
-      const file = await fetch(info.url!, { headers: { Authorization: `Bearer ${token}` } });
-      if (!file.ok) throw new Error(`media_get_${file.status}`);
-      const bytes = new Uint8Array(await file.arrayBuffer());
-      if (bytes.length > 1024 * 1024) return null;
-      const form = new FormData();
-      form.append("messaging_product", "whatsapp");
-      form.append("type", mime);
-      form.append("file", new Blob([bytes], { type: mime }), mime === "audio/ogg" ? "note.ogg" : "note.audio");
-      const up = await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(phoneNumberId)}/media`, { method: "POST", headers: { Authorization: `Bearer ${token}` }, body: form });
-      if (!up.ok) { log("stand_note_upload", { status: up.status }); return null; }
-      const id = String((await up.json() as { id?: string }).id ?? "");
-      if (!/^[0-9A-Za-z_-]{1,100}$/.test(id)) return null;
+      const id = await keepAudio(mediaId, phoneNumberId, "stand_note");
+      if (!id) return null;
       const r = must(await db.rpc("stand_note_svc", { p_phone: n, p_media_id: id })).data ?? {};
       log("stand_note", { ok: !!r.ok, reason: r.reason ?? null });
       return r.ok ? String(r.id) : null;
@@ -1338,7 +1387,7 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
     kaJoin,
     jobs,
     vault,
-    store, ops, seva, shops: shopsOps, autos, voice, later, drivers, circle, kids: kidsOps, background, log,
+    store, ops, seva, shops: shopsOps, autos, voice, later, drivers, circle, kids: kidsOps, icircles, background, log,
     async specialDue() {
       const rows = (must(await db.rpc("special_wa_due_svc")).data ?? []) as SpecialDue[];
       const out: { row: SpecialDue; phoneNumberId: string | null }[] = [];
