@@ -1,4 +1,4 @@
--- Temple Doorway screen (20261130150500_temple_screen). Synthetic numbers only.
+-- Temple Doorway screen (20261130141821_temple_screen). Synthetic numbers only.
 -- 919000040001 uploader (Ravi), 919000040002 devotee (Lakshmi), 919000040003 never opened Temple.
 reset role;
 insert into public.temple_bot_users(phone_e164, display_name, role, language, registered_at) values

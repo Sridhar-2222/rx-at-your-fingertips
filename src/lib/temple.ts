@@ -1,6 +1,6 @@
 // Temple Doorway screen (owner, 30 Nov 2026: "temple is going to be the screen work … information on temples and inputs
 // in vault … make very devotee lovable"). Same data as the WhatsApp bot (temple.ts in the bot, migration
-// 20261130130745_temple_doorway + 20261130150500_temple_screen). Everyone can browse temples, live darshan and poojas;
+// 20261130130745_temple_doorway + 20261130141821_temple_screen). Everyone can browse temples, live darshan and poojas;
 // a devotee signs in from WhatsApp (bot button "🖥️ Temple screen" → one-time link /temple?c=…) and the page keeps a
 // device key on this phone. All writes go through temple_web_* functions with that key. No phone numbers are shown.
 import type { SupabaseClient } from "@supabase/supabase-js";

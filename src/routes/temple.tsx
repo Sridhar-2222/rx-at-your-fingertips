@@ -4,7 +4,7 @@ import { TempleScreen } from "@/components/temple/temple-screen";
 
 // Temple Doorway screen (owner, 30 Nov 2026: "temple is going to be the screen work … make very devotee lovable").
 // Public to browse; praying, blessings, sharing and My Temple Store need the one-time WhatsApp sign-in (?c=…).
-// Data: migrations 20261130130745_temple_doorway + 20261130150500_temple_screen (temple_web_* functions only).
+// Data: migrations 20261130130745_temple_doorway + 20261130141821_temple_screen (temple_web_* functions only).
 // Stays open in bot-only mode (lib/bot-only.ts KEPT_SECTIONS); the bot's chat-only filter keeps /temple links.
 export const Route = createFileRoute("/temple")({
   head: () => ({
