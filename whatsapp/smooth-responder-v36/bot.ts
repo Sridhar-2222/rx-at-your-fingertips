@@ -234,13 +234,15 @@ export type Sender = (body: unknown, phoneNumberId: string | null) => Promise<{ 
 export type Out = { to?: string; text?: string; image?: { id?: string; link?: string; caption?: string }; askLocation?: boolean;
   document?: { link: string; filename?: string; caption?: string }; buttons?: { id: string; title: string }[];
   /** v34: a WhatsApp list (one "Open menu" button, up to 10 rows). Row ids come back as the message text. */
-  list?: { button: string; rows: { id: string; title: string; description?: string }[] } };
+  list?: { button: string; rows: { id: string; title: string; description?: string }[] };
+  /** v37: a voice note by Meta media id (Stand Circle wall). */
+  audio?: { id: string } };
 /** v6: account actions for linked numbers (ops.ts). Returns the reply, or undefined to fall back to the menu.
  *  v13: or several messages (Out[]), sent in order. */
 export type OpsHook = (m: Inbound, lang: Lang) => Promise<string | Out[] | null | undefined>;
 /** v16: a voice note → what was heard and what to treat it as ("say"). null = voice is not set up (old behaviour).
  *  say "" = nothing understood. */
-export type VoiceHook = (m: Inbound) => Promise<{ heard: string; say: string; later?: Inbound["later"] } | null>;
+export type VoiceHook = (m: Inbound) => Promise<{ heard: string; say: string; later?: Inbound["later"]; quiet?: boolean } | null>;
 
 /** v16: "🎤 I heard: …" (the person can correct it), or the "could not hear" reply. */
 export function heardText(lang: Lang, heard: string): string {
@@ -260,6 +262,10 @@ export function outBody(o: Out, from: string): Record<string, unknown> | null {
       : o.image.link && /^https:\/\/[^\s]+$/.test(o.image.link) ? { link: o.image.link } : null;
     if (!img) return null;
     return { ...target, type: "image", image: { ...img, ...(o.image.caption ? { caption: o.image.caption.slice(0, 1000) } : {}) } };
+  }
+  if (o.audio) {
+    if (!/^[0-9A-Za-z_-]{1,100}$/.test(o.audio.id)) return null;
+    return { ...target, type: "audio", audio: { id: o.audio.id } };
   }
   if (o.document) {
     if (!/^https:\/\/[^\s]+$/.test(o.document.link)) return null;
@@ -301,8 +307,9 @@ export async function processPayload(payload: unknown, store: BotStore, send: Se
       const v = !c0 || c0.opted_in ? await voice(m).catch(() => null) : null;
       if (v) {
         const lang0: Lang = c0?.lang ?? "te";
-        const echo = await send({ messaging_product: "whatsapp", to: m.from, type: "text", text: { body: heardText(lang0, v.say ? v.heard || v.say : ""), preview_url: false } }, m.phoneNumberId);
-        await store.recordOutbound({ to: m.from, kind: "reply", reply_to: `${m.id}#heard`, wa_message_id: echo.id, status: echo.status, error: echo.error });
+        // v37: quiet = the note was kept as audio (Stand Circle wall), not heard as words: no "I heard" echo.
+        const echo = v.quiet ? null : await send({ messaging_product: "whatsapp", to: m.from, type: "text", text: { body: heardText(lang0, v.say ? v.heard || v.say : ""), preview_url: false } }, m.phoneNumberId);
+        if (echo) await store.recordOutbound({ to: m.from, kind: "reply", reply_to: `${m.id}#heard`, wa_message_id: echo.id, status: echo.status, error: echo.error });
         if (!v.say) { await store.upsertContact(m.from, c0 ? {} : { opted_in: true, lang: lang0 }); await store.finishEvent(m.id, "voice_unheard", null); continue; }
         const { media: _heard, ...rest } = m;
         // v17: a later booking goes to later.ts as LATER with what was said (when / to / from / for).

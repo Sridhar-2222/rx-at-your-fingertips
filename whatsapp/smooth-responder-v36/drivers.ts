@@ -87,10 +87,12 @@ export function menuFor(lang: Lang, me: DriverMe): Out {
   }
   if (me.online) return withButtons(T(lang, `🛺 ${me.name}, మీరు ఆన్‌లైన్‌లో ఉన్నారు. రైడ్ వస్తే ఇక్కడ చెబుతాం – Accept నొక్కండి.\n📍 మీరు కదిలితే "Go online" మళ్ళీ నొక్కి లొకేషన్ పంపండి.`,
     `🛺 ${me.name}, you are online. When a ride comes you'll see it here – tap Accept.\n📍 If you move far, tap Go online again and share your location.`),
-  [{ id: B.online, title: T(lang, "📍 లొకేషన్ అప్‌డేట్", "📍 Update location") }, { id: B.offline, title: T(lang, "⏹ ఆఫ్‌లైన్", "⏹ Go offline") }]);
+  [{ id: B.online, title: T(lang, "📍 లొకేషన్ అప్‌డేట్", "📍 Update location") }, { id: B.offline, title: T(lang, "⏹ ఆఫ్‌లైన్", "⏹ Go offline") }, CIRCLE_BTN(lang)]);
   return withButtons(T(lang, `🛺 ${me.name}, మీరు ఆఫ్‌లైన్‌లో ఉన్నారు. రైడ్లు రావడానికి ఆన్‌లైన్ అవ్వండి.`, `🛺 ${me.name}, you are offline. Go online to get rides.`),
-    [{ id: B.online, title: T(lang, "🟢 ఆన్‌లైన్ అవ్వండి", "🟢 Go online") }]);
+    [{ id: B.online, title: T(lang, "🟢 ఆన్‌లైన్ అవ్వండి", "🟢 Go online") }, CIRCLE_BTN(lang)]);
 }
+/** v37: the Stand Circle button on the driver menu (circle.ts takes its id CIRCLE_MENU). */
+const CIRCLE_BTN = (lang: Lang) => ({ id: "CIRCLE_MENU", title: T(lang, "👥 స్టాండ్ సర్కిల్", "👥 Stand Circle") });
 
 const askLoc = (lang: Lang): Out => ({ askLocation: true, text: T(lang,
   "📍 ఆన్‌లైన్ అవ్వడానికి మీ ప్రస్తుత లొకేషన్ పంపండి (క్రింద \"Send location\" నొక్కండి). దగ్గరలో ఉన్న రైడ్లు మీకు వస్తాయి.",
