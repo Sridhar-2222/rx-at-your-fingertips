@@ -3,21 +3,31 @@
 // account; a nickname, never a number):
 //   CIRCLES / సర్కిల్స్ / గ్రూపులు → a WhatsApp list of circles (Nurses & Health jobs, Drivers & Delivery, Office & Computer
 //     jobs, Shop & Sales jobs, Skilled trades, Spoken English, Karimnagar Youth, Fun & Talent) → first time a nickname.
-//   In a circle, three buttons: 🧱 Wall (last 8 posts of 48 hours: words, voice notes as audio, video links) ·
-//     ✍️ Post (the next message within 5 minutes goes on the wall: words, a voice note, or a YouTube/Instagram/Facebook/
-//     ShareChat/Moj link) · 💼 Jobs (3 open jobs that fit the circle) — or 👀 Who's in for circles without jobs.
+//   In a circle, three buttons: 🧱 Wall · ✍️ Post · 💼 Jobs (or 👀 Who's in for circles without jobs).
 //   Words: POST <words>, WHO, REPORT <n> (your own n removes it; 3 reports hide anyone's), TALK <name> (only on their YES
 //     do both get each other's chat link), LEAVE CIRCLE, MY CIRCLE.
+// v42 — "make it youth attractive … the whole app playful" (owner, 30 Nov 2026):
+//   📸 photos and 🎬 own video clips on the wall (while ✍️ Post is open), 🎯 a daily challenge per circle, ❤️ 🔥 😂 👏
+//   reactions (❤️ 3 / LIKE 3, or tap ❤️ under the wall), ✨ sparks (2 a post + 1 a reaction you get), 🔥 streak (days in a
+//   row), 🌟 star of yesterday, 🏆 TOP 5 of the week, 🔔 a short "new on your wall" ping to members who wrote to the bot in
+//   the last 23 hours (free WhatsApp window; once an hour at most; MUTE / UNMUTE).
 // Safety (no 24-hour watching): phone numbers and "pay a fee" words are refused (gr_text_problem), only known video sites,
-// 3 reports hide a post, 10 posts an hour, wall posts go after 48 hours. People pull (WALL); the bot never broadcasts.
+// 3 reports hide a post, 10 posts an hour, wall posts go after 48 hours.
 // Nothing about health care or rides. Pure logic: every database call goes through IcOps (ic_* functions).
 import type { Inbound, Lang, Out } from "./bot.ts";
 
 export type IcCircle = { id: string; code: string; name_en: string; name_te: string; jobs: boolean };
 export type IcMe = { known: boolean; nickname?: string | null; circle?: IcCircle | null; picking?: boolean; naming?: boolean; posting?: boolean };
 export type IcRow = { n: number; code: string; name_en: string; name_te: string; members: number };
-export type IcPost = { n: number; kind: "text" | "voice" | "link"; name: string; me: boolean; body: string | null; media_id: string | null; link: string | null; at: string };
-export type IcRes = { ok: boolean; reason?: string; circle?: IcCircle | null; nickname?: string };
+export type IcKind = "text" | "voice" | "link" | "photo" | "video";
+export type Emoji = "heart" | "fire" | "lol" | "clap";
+export type IcPost = { n: number; kind: IcKind; name: string; me: boolean; body: string | null; media_id: string | null; link: string | null; at: string;
+  reacts?: Partial<Record<Emoji, number>>; mine?: Emoji | null };
+export type IcStar = { name: string; kind: IcKind; reacts: number } | null;
+export type IcPing = { phone: string; lang: string };
+export type IcRes = { ok: boolean; reason?: string; circle?: IcCircle | null; nickname?: string;
+  /** v42: after a post. */ name?: string; sparks?: number; streak?: number; first_today?: boolean; notify?: IcPing[] };
+export type IcHome = { ok: boolean; sparks?: number; streak?: number; star?: IcStar; fresh?: number };
 export type IcOps = {
   me(n: string): Promise<IcMe>;
   list(n: string): Promise<IcRow[]>;
@@ -25,8 +35,8 @@ export type IcOps = {
   name(n: string, name: string): Promise<IcRes>;
   postOpen(n: string): Promise<IcRes>;
   postCancel(n: string): Promise<void>;
-  post(n: string, kind: "text" | "voice" | "link", body: string | null, mediaId: string | null, link: string | null): Promise<IcRes>;
-  wall(n: string): Promise<IcRes & { posts?: IcPost[] }>;
+  post(n: string, kind: IcKind, body: string | null, mediaId: string | null, link: string | null): Promise<IcRes>;
+  wall(n: string): Promise<IcRes & { posts?: IcPost[]; star?: IcStar }>;
   report(n: string, k: number): Promise<{ ok: boolean; reason?: string; reports?: number; hidden?: boolean; removed?: boolean }>;
   who(n: string): Promise<IcRes & { members?: number; active?: string[] }>;
   leave(n: string): Promise<IcRes>;
@@ -35,6 +45,15 @@ export type IcOps = {
   answer(n: string, id: string, yes: boolean): Promise<{ ok: boolean; reason?: string; yes?: boolean; from_name?: string; to_name?: string; from_phone?: string; to_phone?: string | null }>;
   /** v41: daily "3 jobs for you" on / off (STOP JOBS / START JOBS). */
   daily(n: string, on: boolean): Promise<{ ok: boolean; reason?: string }>;
+  /** v42 */
+  home(n: string): Promise<IcHome>;
+  top(n: string): Promise<{ ok: boolean; reason?: string; sparks?: number; top?: { name: string; sparks: number; me: boolean }[] }>;
+  react(n: string, k: number, e: Emoji): Promise<{ ok: boolean; reason?: string; total?: number; from_name?: string; ping?: { phone: string; lang: string; sparks: number } | null }>;
+  mute(n: string, on: boolean): Promise<{ ok: boolean; reason?: string }>;
+  /** Copy a photo / clip from Meta to our number (null = too big or wrong type). */
+  keepMedia(n: string, mediaId: string, kind: "photo" | "video", phoneNumberId: string | null): Promise<string | null>;
+  /** The voice note the voice hook just kept for this person (taken once). */
+  takeKept(n: string): Promise<string | null>;
 };
 
 /** v41: one row of the evening jobs message (ic_jobs_due_svc). */
@@ -50,19 +69,76 @@ export function dailyJobsText(row: IcDue): string {
 }
 
 const T = (l: Lang, te: string, en: string) => (l === "te" ? te : en);
-export const IB = { menu: "IC_MENU", wall: "IC_WALL", post: "IC_POST", jobs: "IC_JOBS", who: "IC_WHO", list: "IC_LIST" } as const;
+export const IB = { menu: "IC_MENU", wall: "IC_WALL", post: "IC_POST", jobs: "IC_JOBS", who: "IC_WHO", list: "IC_LIST", top: "IC_TOP" } as const;
 export const PICK = /^IC_PICK:(\d{1,2})$/;
 export const POSTED = "IC_POSTED";
 export const FAILED = "IC_FAILED";
 const ANSWER = /^IC_(YES|NO):([0-9a-f-]{36})$/;
-const FOOT = (l: Lang) => T(l, "— భరోసే AI · సర్కిల్స్", "— Bharose AI · Circles");
+const FOOT = (l: Lang) => T(l, "— భరోసే AI · సర్కిల్స్ 🎉", "— Bharose AI · Circles 🎉");
 const cname = (l: Lang, c?: IcCircle | null) => (c ? T(l, c.name_te, c.name_en) : "");
+
+// ---------- v42: the fun bits ----------
+export const EMOJI: Record<Emoji, string> = { heart: "❤️", fire: "🔥", lol: "😂", clap: "👏" };
+const REACT = /^(❤️|❤|♥️|♥|💖|😍|🔥|😂|🤣|👏|👍|💯|like|లైక్)\s*#?\s*(\d{1,2})$/iu;
+const REACT_ID = /^IC_R:(heart|fire|lol|clap):(\d{1,2})$/;
+function emojiOf(s: string): Emoji {
+  if (/🔥|💯/u.test(s)) return "fire";
+  if (/😂|🤣/u.test(s)) return "lol";
+  if (/👏/u.test(s)) return "clap";
+  return "heart";
+}
+const reactLine = (r?: Partial<Record<Emoji, number>>) =>
+  (Object.keys(EMOJI) as Emoji[]).filter((e) => (r?.[e] ?? 0) > 0).map((e) => `${EMOJI[e]}${r![e]}`).join(" ");
+
+const KIND_ICON: Record<IcKind, string> = { text: "💬", voice: "🎙️", link: "🎬", photo: "📸", video: "🎥" };
+const kindWord = (l: Lang, k: IcKind) => ({
+  text: T(l, "ఒక పోస్ట్", "a post"), voice: T(l, "🎙️ వాయిస్ నోట్", "a 🎙️ voice note"), link: T(l, "🎬 వీడియో లింక్", "a 🎬 video link"),
+  photo: T(l, "📸 ఫోటో", "a 📸 photo"), video: T(l, "🎥 వీడియో", "a 🎥 video clip"),
+})[k];
+
+/** A rotating daily challenge per circle (India date). [Telugu, English]. */
+const CHALLENGES: Record<string, [string, string][]> = {
+  nurses: [["🩺 వార్డ్ లో మొదటి రోజు కోసం ఒక టిప్ చెప్పండి", "🩺 One tip for someone's first day on a ward"],
+    ["🎤 30 సెకన్ల వాయిస్ నోట్: ఈ పని ఎందుకు ఎంచుకున్నారు?", "🎤 30-second voice note: why did you choose this work?"],
+    ["📸 మీ స్టడీ నోట్స్ / ట్రైనింగ్ సర్టిఫికెట్ ఫోటో (పేరు దాచి)", "📸 Photo of your study notes or training badge (hide your name)"]],
+  drivers: [["🛵 కరీంనగర్ లో బెస్ట్ షార్ట్‌కట్ ఏది?", "🛵 Best shortcut in Karimnagar? Tell us!"],
+    ["📸 మీ బండి – మెరిసేలా కడిగిన ఫోటో!", "📸 Your ride, washed and shining!"],
+    ["🎤 వాయిస్ నోట్: మీ సరదా కస్టమర్ కథ (పేర్లు వద్దు)", "🎤 Voice note: your funniest customer story (no names)"]],
+  office: [["⌨️ మీకు నచ్చిన కంప్యూటర్ / Excel ట్రిక్ ఒక లైన్ లో", "⌨️ Your favourite computer / Excel trick in one line"],
+    ["🎤 ఇంటర్వ్యూ లో లాగా 30 సెకన్ల పరిచయం", "🎤 A 30-second intro, like in an interview"],
+    ["📸 మీ స్టడీ డెస్క్ ఫోటో", "📸 Photo of your study desk"]],
+  shop: [["🛍️ కస్టమర్ ని నవ్వించే మీ బెస్ట్ మాట?", "🛍️ Your best line to make a customer smile?"],
+    ["📸 మీరు సర్దిన షెల్ఫ్ ఫోటో", "📸 Photo of a shelf you arranged"],
+    ["🎤 30 సెకన్లలో ఒక పెన్ అమ్మండి!", "🎤 Sell a pen in 30 seconds!"]],
+  trades: [["📸 ఈ వారం మీ బెస్ట్ పని ఫోటో", "📸 Photo of your best work this week"],
+    ["🔧 కొత్తవారికి ఒక సేఫ్టీ టిప్", "🔧 One safety tip every beginner must know"],
+    ["🎥 మీ టూల్ స్కిల్ చిన్న వీడియో", "🎥 A short clip of your tool skills"]],
+  english: [["🎤 30 సెకన్ల ఇంగ్లీష్ పరిచయం వాయిస్ నోట్", "🎤 30-second English intro voice note"],
+    ["✍️ మీ ఊరి గురించి ఇంగ్లీష్ లో 3 లైన్లు", "✍️ 3 lines about your town in English"],
+    ["🎤 టంగ్ ట్విస్టర్: 'She sells sea shells…' చెప్పండి", "🎤 Tongue-twister time: 'She sells sea shells…'"]],
+  town: [["📸 ఈ రోజు మీ ఏరియా బెస్ట్ ఫోటో", "📸 Best photo of your area today"],
+    ["🍲 కరీంనగర్ లో బెస్ట్ స్ట్రీట్ ఫుడ్ ఎక్కడ?", "🍲 Best street food in Karimnagar – where?"],
+    ["🎤 మీ వీధి నుండి ఒక మంచి వార్త", "🎤 One good news from your street"]],
+  fun: [["🎥 టాలెంట్ క్లిప్: డ్యాన్స్, పాట, మిమిక్రీ – చూపించండి!", "🎥 Talent clip: dance, song, mimicry – show us!"],
+    ["😂 మీ బెస్ట్ (క్లీన్) జోక్", "😂 Your best (clean) joke"],
+    ["🎨 మీరు గీసిన / చేసిన దాని ఫోటో", "🎨 Photo of something you drew or made"]],
+};
+const ANY: [string, string][] = [["👋 హాయ్ చెప్పి, మీకు నచ్చిన ఒక విషయం చెప్పండి", "👋 Say hi and share one thing you love"]];
+/** Today's challenge for a circle (changes at midnight India time). */
+export function challengeOf(l: Lang, code: string, now = Date.now()): string {
+  const day = Math.floor((now + 5.5 * 3_600_000) / 86_400_000);
+  const set = CHALLENGES[code] ?? ANY;
+  const c = set[day % set.length]!;
+  return T(l, c[0], c[1]);
+}
 
 const w = (t: string) => t.normalize("NFC").replace(/[.!?।]+$/u, "").replace(/\s+/g, " ").trim();
 const isList = (t: string) => /^(circles|my circles|join circle|youth circles|youth|groups|సర్కిల్స్|సర్కిల్|గ్రూపులు|గ్రూప్స్|యువత)$/i.test(t);
 const isHome = (t: string) => /^(my circle|నా సర్కిల్)$/i.test(t);
 const isWall = (t: string) => /^(wall|circle wall|గోడ|వాల్)$/i.test(t);
 const isWho = (t: string) => /^(who|who'?s in|ఎవరున్నారు|ఎవరు)$/i.test(t);
+const isTop = (t: string) => /^(top|top 5|leaderboard|sparks|టాప్|స్పార్క్స్)$/i.test(t);
+const MUTE = /^(mute|unmute|మ్యూట్|అన్‌?మ్యూట్)$/iu;
 const DAILY = /^(stop|start) jobs$|^(జాబ్స్ ఆపు|జాబ్స్ కావాలి)$/iu;
 const isLeave = (t: string) => /^(leave circle|సర్కిల్ వదిలేయి|సర్కిల్ వదిలేస్తా)$/i.test(t);
 /** Words that always leave a waiting step and go back to the rest of the bot. */
@@ -79,11 +155,12 @@ export function reasonText(l: Lang, r?: string): string {
     case "no_phone": return T(l, "📵 ఫోన్ నంబర్లు పెట్టకూడదు. మాట్లాడాలంటే: మాట్లాడు <పేరు>", "📵 Phone numbers are not allowed. To talk to someone: TALK <name>");
     case "no_fee": return T(l, "⚠️ ఉద్యోగానికి ఎప్పుడూ డబ్బు కట్టకండి. ఫీజు అడిగే మాటలు పెట్టలేము.", "⚠️ Never pay money for a job. Messages asking for fees can't be posted.");
     case "link_not_allowed": return T(l, "🔗 YouTube, Instagram, Facebook, ShareChat, Moj వీడియో లింకులు మాత్రమే.", "🔗 Only YouTube, Instagram, Facebook, ShareChat or Moj video links.");
-    case "too_fast": return T(l, "⏳ కొంచెం ఆగండి – గంటకు 10 పోస్టులు మాత్రమే.", "⏳ Slow down a little – 10 posts an hour.");
+    case "too_fast": return T(l, "⏳ హోల్డ్ ఆన్! గంటకు 10 పోస్టులు మాత్రమే. కొంచెం బ్రేక్ తీసుకోండి 😄", "⏳ Whoa, slow down! 10 posts an hour. Take a little break 😄");
     case "bad_name": return T(l, "పేరు 2–20 అక్షరాలు, ఫోన్ నంబర్ కాదు. ఉదా: రవి", "A name of 2–20 letters, not a phone number. e.g. Ravi");
     case "no_member": return T(l, "ఆ పేరుతో మీ సర్కిల్ లో ఎవరూ లేరు. \"ఎవరున్నారు\" పంపి పేర్లు చూడండి.", "Nobody with that name in your circle. Send WHO to see names.");
     case "too_many": return T(l, "ఈ రోజుకు 5 మాట్లాడే అభ్యర్థనలు అయిపోయాయి.", "You've sent 5 talk requests today.");
     case "no_post": return T(l, "ఆ నంబర్ గోడపై లేదు. \"గోడ\" పంపి నంబర్లు చూడండి.", "That number isn't on the wall. Send WALL to see the numbers.");
+    case "own_post": return T(l, "😄 మీ పోస్ట్ కి మీరే లైక్ కొట్టలేరు! వేరేవాళ్ళ పోస్ట్ కి ❤️ ఇవ్వండి.", "😄 Nice try – you can't like your own post! Give a ❤️ to someone else's.");
     default: return T(l, "ఇప్పుడు కుదరలేదు. మళ్ళీ ప్రయత్నించండి.", "That didn't work. Please try again.");
   }
 }
@@ -91,52 +168,78 @@ export function reasonText(l: Lang, r?: string): string {
 export function listOut(l: Lang, rows: IcRow[]): Out {
   return {
     text: T(l,
-      `👥 సర్కిల్స్ – మీలాంటి యువతతో మాట్లాడండి, ఉద్యోగాలు, వీడియోలు, వాయిస్ నోట్లు పంచుకోండి. నంబర్లు ఎవరికీ కనిపించవు.\nఒక సర్కిల్ ఎంచుకోండి:\n${FOOT(l)}`,
-      `👥 Circles – talk with young people like you; share jobs, videos and voice notes. Numbers are never shown.\nPick a circle:\n${FOOT(l)}`),
-    list: { button: T(l, "సర్కిల్స్", "Circles"), rows: rows.slice(0, 10).map((r) => ({ id: `IC_PICK:${r.n}`, title: T(l, r.name_te, r.name_en).slice(0, 24),
+      `🎉 సర్కిల్స్ – మీ గ్యాంగ్ ని కలవండి!\n📸 ఫోటోలు · 🎥 వీడియోలు · 🎤 వాయిస్ నోట్లు · 🎯 రోజూ ఛాలెంజ్ · ✨ స్పార్క్స్ · 💼 ఉద్యోగాలు\nనంబర్లు ఎవరికీ కనిపించవు 🔒\nమీ సర్కిల్ ఎంచుకోండి 👇\n${FOOT(l)}`,
+      `🎉 Circles – find your gang!\n📸 photos · 🎥 clips · 🎤 voice notes · 🎯 daily challenge · ✨ sparks · 💼 jobs\nNumbers are never shown 🔒\nPick your circle 👇\n${FOOT(l)}`),
+    list: { button: T(l, "🎉 సర్కిల్స్", "🎉 Circles"), rows: rows.slice(0, 10).map((r) => ({ id: `IC_PICK:${r.n}`, title: T(l, r.name_te, r.name_en).slice(0, 24),
       description: T(l, `${r.members} మంది`, `${r.members} members`) })) },
   };
 }
 
-export function homeOut(l: Lang, c: IcCircle): Out {
+function starLine(l: Lang, s?: IcStar): string {
+  return s ? T(l, `🌟 నిన్నటి స్టార్: ${s.name} (${s.reacts} రియాక్షన్స్)`, `🌟 Star of yesterday: ${s.name} (${s.reacts} reactions)`) : "";
+}
+
+export function homeOut(l: Lang, c: IcCircle, h?: IcHome | null, now = Date.now()): Out {
+  const stats = h?.ok ? [
+    T(l, `✨ మీ స్పార్క్స్: ${h.sparks ?? 0}${(h.streak ?? 0) >= 1 ? ` · 🔥 ${h.streak} రోజుల స్ట్రీక్` : ""}`,
+      `✨ Your sparks: ${h.sparks ?? 0}${(h.streak ?? 0) >= 1 ? ` · 🔥 ${h.streak}-day streak` : ""}`),
+    starLine(l, h.star),
+    (h.fresh ?? 0) > 0 ? T(l, `🆕 గోడపై ${h.fresh} కొత్తవి – చూడండి!`, `🆕 ${h.fresh} new on the wall – go see!`) : "",
+  ].filter(Boolean).join("\n") : "";
+  const ch = challengeOf(l, c.code, now);
   return {
     text: T(l,
-      `👥 ${c.name_te}\n🧱 గోడ – 2 రోజుల పోస్టులు, వాయిస్ నోట్లు, వీడియోలు\n✍️ పోస్ట్ – మాటలు, 🎤 వాయిస్ నోట్ లేదా వీడియో లింక్ పంపండి${c.jobs ? "\n💼 ఉద్యోగాలు – ఈ సర్కిల్ కి సరిపోయే 3 ఉద్యోగాలు" : ""}\n👀 ఎవరున్నారు · 💬 మాట్లాడు <పేరు> · 🚩 రిపోర్ట్ <నంబర్> · సర్కిల్స్ (మార్చండి)\nఉద్యోగానికి ఎప్పుడూ డబ్బు కట్టకండి.\n${FOOT(l)}`,
-      `👥 ${c.name_en}\n🧱 Wall – 2 days of posts, voice notes and videos\n✍️ Post – send words, a 🎤 voice note or a video link${c.jobs ? "\n💼 Jobs – 3 jobs that fit this circle" : ""}\n👀 WHO · 💬 TALK <name> · 🚩 REPORT <number> · CIRCLES (switch)\nNever pay money for a job.\n${FOOT(l)}`),
+      `🎉 ${c.name_te}\n${stats ? `${stats}\n` : ""}🎯 ఈ రోజు ఛాలెంజ్: ${ch}\n\n✍️ పోస్ట్: మాటలు, 🎤 వాయిస్, 📸 ఫోటో లేదా 🎥 వీడియో (+2 ✨)\n❤️ నచ్చితే: ❤️ 3 / 🔥 3 (+1 ✨ వారికి)${c.jobs ? "\n💼 ఉద్యోగాలు – ఈ సర్కిల్ కి సరిపోయేవి" : ""}\n🏆 TOP · 👀 WHO · 💬 TALK <పేరు> · 🔕 MUTE · 🚩 REPORT <n>\nఉద్యోగానికి ఎప్పుడూ డబ్బు కట్టకండి.\n${FOOT(l)}`,
+      `🎉 ${c.name_en}\n${stats ? `${stats}\n` : ""}🎯 Today's challenge: ${ch}\n\n✍️ Post words, a 🎤 voice note, 📸 photo or 🎥 clip (+2 ✨)\n❤️ Love one? ❤️ 3 / 🔥 3 (+1 ✨ for them)${c.jobs ? "\n💼 Jobs – the ones that fit this circle" : ""}\n🏆 TOP · 👀 WHO · 💬 TALK <name> · 🔕 MUTE · 🚩 REPORT <n>\nNever pay money for a job.\n${FOOT(l)}`),
     buttons: [
       { id: IB.wall, title: T(l, "🧱 గోడ", "🧱 Wall") },
       { id: IB.post, title: T(l, "✍️ పోస్ట్", "✍️ Post") },
-      c.jobs ? { id: IB.jobs, title: T(l, "💼 ఉద్యోగాలు", "💼 Jobs") } : { id: IB.who, title: T(l, "👀 ఎవరున్నారు", "👀 Who's in") },
+      c.jobs ? { id: IB.jobs, title: T(l, "💼 ఉద్యోగాలు", "💼 Jobs") } : { id: IB.top, title: T(l, "🏆 టాప్ 5", "🏆 Top 5") },
     ],
   };
 }
 
-/** The wall: one line per post; a voice note follows its line as audio; then how to add yours or report. */
-export function wallOuts(l: Lang, c: IcCircle, posts: IcPost[]): Out[] {
+/** The wall: today's challenge and star on top; one line per post (photos / clips / voice notes follow as media with
+ *  their reactions); then a ❤️ list to react with one tap. */
+export function wallOuts(l: Lang, c: IcCircle, posts: IcPost[], star?: IcStar, now = Date.now()): Out[] {
   const out: Out[] = [];
+  const top = `🎯 ${T(l, "ఈ రోజు ఛాలెంజ్", "Today's challenge")}: ${challengeOf(l, c.code, now)}${star ? `\n${starLine(l, star)}` : ""}`;
   if (!posts.length) {
-    out.push({ text: T(l, `🧱 ${c.name_te} గోడ ఖాళీగా ఉంది. మొదటి పోస్ట్ మీదే అవ్వండి!`, `🧱 The ${c.name_en} wall is empty. Be the first to post!`),
+    out.push({ text: T(l, `🧱 ${c.name_te} గోడ ఖాళీ! 👀\n${top}\nమొదటి పోస్ట్ మీదే అవ్వండి – +2 ✨`, `🧱 The ${c.name_en} wall is empty! 👀\n${top}\nBe the first to post – +2 ✨`),
       buttons: [{ id: IB.post, title: T(l, "✍️ పోస్ట్", "✍️ Post") }] });
     return out;
   }
   let lines: string[] = [];
   const flush = () => { if (lines.length) { out.push({ text: lines.join("\n\n") }); lines = []; } };
-  lines.push(T(l, `🧱 ${c.name_te} గోడ (చివరి ${posts.length}):`, `🧱 ${c.name_en} wall (last ${posts.length}):`));
+  lines.push(T(l, `🧱 ${c.name_te} గోడ (చివరి ${posts.length}) 🔥\n${top}`, `🧱 ${c.name_en} wall (last ${posts.length}) 🔥\n${top}`));
   for (const p of posts) {
     const who = p.me ? T(l, "మీరు", "You") : p.name;
-    if (p.kind === "voice" && p.media_id) {
-      lines.push(`${p.n}. 🎙️ ${who}`);
+    const rx = reactLine(p.reacts);
+    const tail = rx ? `  ${rx}` : "";
+    const head = `${p.n}. ${KIND_ICON[p.kind] ?? "💬"} ${who}`;
+    if ((p.kind === "voice" || p.kind === "video") && p.media_id) {
+      lines.push(`${head}${p.body ? `: ${p.body}` : ""}${tail}`);
       flush();
-      out.push({ audio: { id: p.media_id } });
+      out.push(p.kind === "voice" ? { audio: { id: p.media_id } } : { video: { id: p.media_id } });
+    } else if (p.kind === "photo" && p.media_id) {
+      flush();
+      out.push({ image: { id: p.media_id, caption: `${head}${p.body ? `: ${p.body}` : ""}${tail}` } });
     } else if (p.kind === "link" && p.link) {
-      lines.push(`${p.n}. 🎬 ${who}${p.body ? `: ${p.body}` : ""}\n${p.link}`);
+      lines.push(`${head}${p.body ? `: ${p.body}` : ""}${tail}\n${p.link}`);
     } else {
-      lines.push(`${p.n}. 💬 ${who}: ${p.body ?? ""}`);
+      lines.push(`${head}: ${p.body ?? ""}${tail}`);
     }
   }
   flush();
-  out.push({ text: T(l, "తప్పుగా ఉంటే: రిపోర్ట్ <నంబర్> (మీదైతే తీసేస్తుంది).", "Something wrong? REPORT <number> (your own is removed)."),
-    buttons: [{ id: IB.post, title: T(l, "✍️ పోస్ట్", "✍️ Post") }, { id: IB.menu, title: T(l, "👥 నా సర్కిల్", "👥 My circle") }] });
+  const others = posts.filter((p) => !p.me).slice(-8);
+  const rows = others.map((p) => ({ id: `IC_R:heart:${p.n}`, title: `❤️ ${p.n}. ${p.name}`.slice(0, 24),
+    description: T(l, "నొక్కితే ❤️ వెళ్తుంది", "Tap to send a ❤️") }));
+  rows.push({ id: IB.post, title: T(l, "✍️ నా పోస్ట్", "✍️ Post mine"), description: T(l, "+2 ✨ స్పార్క్స్", "+2 ✨ sparks") });
+  rows.push({ id: IB.top, title: T(l, "🏆 టాప్ 5", "🏆 Top 5"), description: T(l, "ఈ వారం స్టార్స్", "This week's stars") });
+  out.push({ text: T(l,
+    "నచ్చిందా? ❤️ 2 · 🔥 2 · 😂 2 · 👏 2 అని పంపండి, లేదా కింద నొక్కండి 👇\nతప్పుగా ఉంటే: రిపోర్ట్ <నంబర్> (మీదైతే తీసేస్తుంది).",
+    "Love it? Send ❤️ 2 · 🔥 2 · 😂 2 · 👏 2, or tap below 👇\nSomething wrong? REPORT <number> (your own is removed)."),
+    list: { button: T(l, "❤️ రియాక్ట్", "❤️ React"), rows: rows.slice(0, 10) } });
   return out;
 }
 
@@ -147,16 +250,61 @@ export function askOut(l: Lang, id: string, fromName: string, c: IcCircle | unde
     buttons: [{ id: `IC_YES:${id}`, title: T(l, "✅ అవును", "✅ Yes") }, { id: `IC_NO:${id}`, title: T(l, "❌ ఇప్పుడు కాదు", "❌ Not now") }] };
 }
 
+const CHEER_TE = ["🚀 బూమ్!", "🎉 సూపర్!", "🔥 కేక!", "🤩 వావ్!"];
+const CHEER_EN = ["🚀 Boom!", "🎉 Superb!", "🔥 Fire!", "🤩 Wow!"];
+/** After a post: a cheer, sparks / streak, and a short ping to circle members inside the free window. */
+export function postedOuts(l: Lang, kind: IcKind, r: IcRes, now = Date.now()): Out[] {
+  const i = Math.floor(now / 1000) % CHEER_EN.length;
+  const st = r.streak ?? 0;
+  const extra = [
+    st >= 2 ? T(l, `🔥 ${st} రోజుల స్ట్రీక్! రేపు కూడా పోస్ట్ చేసి కొనసాగించండి.`, `🔥 ${st}-day streak! Post again tomorrow to keep it.`) : "",
+    r.first_today && st < 2 ? T(l, "📅 ఈ రోజు మొదటి పోస్ట్ – స్ట్రీక్ మొదలైంది!", "📅 First post today – your streak has started!") : "",
+  ].filter(Boolean).join("\n");
+  const out: Out[] = [{ text: T(l,
+    `${CHEER_TE[i]} మీ ${kindWord(l, kind)} గోడపై లైవ్ – 2 రోజులు! +2 ✨ (మొత్తం ${r.sparks ?? 2})${extra ? `\n${extra}` : ""}`,
+    `${CHEER_EN[i]} Your ${kindWord(l, kind).replace(/^a /, "")} is live on the wall for 2 days! +2 ✨ (total ${r.sparks ?? 2})${extra ? `\n${extra}` : ""}`),
+    buttons: [{ id: IB.wall, title: T(l, "🧱 గోడ", "🧱 Wall") }, { id: IB.menu, title: T(l, "👥 నా సర్కిల్", "👥 My circle") }] }];
+  const c = r.circle;
+  for (const p of (r.notify ?? []).slice(0, 20)) {
+    if (!/^\d{6,15}$/.test(p.phone)) continue;
+    const pl: Lang = p.lang === "en" ? "en" : "te";
+    out.push({ to: p.phone, text: T(pl,
+      `🔔 ${r.name ?? ""} ఇప్పుడే ${c ? c.name_te : ""} గోడపై ${kindWord(pl, kind)} పెట్టారు! 👀\n(ఈ పింగ్స్ వద్దంటే: MUTE)`,
+      `🔔 ${r.name ?? ""} just dropped ${kindWord(pl, kind)} on the ${c ? c.name_en : ""} wall! 👀\n(Don't want these pings? MUTE)`),
+      buttons: [{ id: IB.wall, title: T(pl, "🧱 చూడండి", "🧱 See it") }] });
+  }
+  return out;
+}
+
 /** A message for the circles, or undefined when it is not one (the rest of the bot handles it). */
-export async function handleCircles(m: Inbound, lang: Lang, ops: IcOps): Promise<Out[] | undefined> {
+export async function handleCircles(m: Inbound, lang: Lang, ops: IcOps, now = Date.now()): Promise<Out[] | undefined> {
+  const n = m.from;
+  // v42: a photo or video clip while ✍️ Post is open goes on the wall (otherwise the rest of the bot has it).
+  if ((m.kind === "image" || m.kind === "video") && m.media) {
+    const me = await ops.me(n);
+    if (!me.posting || !me.circle) return undefined;
+    const kind = m.kind === "image" ? "photo" : "video";
+    const id = await ops.keepMedia(n, m.media.id, kind, m.phoneNumberId).catch(() => null);
+    if (!id) return [{ text: kind === "photo"
+      ? T(lang, "📸 ఆ ఫోటో ఉంచలేకపోయాం (5 MB లోపు JPG/PNG). మళ్ళీ ✍️ పోస్ట్ నొక్కి పంపండి.", "📸 Couldn't keep that photo (JPG/PNG under 5 MB). Tap ✍️ Post and send it again.")
+      : T(lang, "🎥 ఆ వీడియో ఉంచలేకపోయాం (16 MB లోపు MP4 – 1 నిమిషం లోపు బాగుంటుంది). మళ్ళీ ✍️ పోస్ట్ నొక్కి పంపండి.", "🎥 Couldn't keep that clip (MP4 under 16 MB – under a minute works best). Tap ✍️ Post and send it again."),
+      buttons: [{ id: IB.post, title: T(lang, "✍️ పోస్ట్", "✍️ Post") }] }];
+    const r = await ops.post(n, kind, m.media.caption ?? null, id, null);
+    if (!r.ok) return [{ text: reasonText(lang, r.reason) }];
+    return postedOuts(lang, kind, r, now);
+  }
   if (m.kind !== "text" && m.kind !== "interactive" && m.kind !== "button") return undefined;
   const raw = (m.text || "").trim();
   const t = w(raw);
   if (!t || raw.length > 600) return undefined;
-  const n = m.from;
 
-  if (t === POSTED) return [{ text: T(lang, "✅ మీ వాయిస్ నోట్ గోడపై ఉంది – 2 రోజులు.", "✅ Your voice note is on the wall for 2 days."),
-    buttons: [{ id: IB.wall, title: T(lang, "🧱 గోడ", "🧱 Wall") }] }];
+  if (t === POSTED) {
+    const id = await ops.takeKept(n);
+    if (!id) return [{ text: reasonText(lang) }];
+    const r = await ops.post(n, "voice", null, id, null);
+    if (!r.ok) return [{ text: reasonText(lang, r.reason) }];
+    return postedOuts(lang, "voice", r, now);
+  }
   if (t === FAILED) return [{ text: T(lang, "🎙️ వాయిస్ నోట్ ఉంచలేకపోయాం (1 నిమిషం లోపు ఉండాలి). మళ్ళీ ✍️ పోస్ట్ నొక్కి పంపండి.", "🎙️ We couldn't keep that voice note (keep it under 1 minute). Tap ✍️ Post and send it again.") }];
 
   const pick = PICK.exec(t);
@@ -166,9 +314,11 @@ export async function handleCircles(m: Inbound, lang: Lang, ops: IcOps): Promise
   const report = REPORT.exec(t);
   const talk = TALK.exec(t);
   const daily = DAILY.exec(t);
-  const word = isList(t) || isHome(t) || isWall(t) || isWho(t) || isLeave(t) || !!daily;
+  const react = REACT_ID.exec(t) ?? REACT.exec(t);
+  const mute = MUTE.exec(t);
+  const word = isList(t) || isHome(t) || isWall(t) || isWho(t) || isLeave(t) || isTop(t) || !!daily || !!mute;
   const digit = /^[1-9]$/.test(t);
-  const plain = !pick && !ans && !btn && !post && !report && !talk && !word;
+  const plain = !pick && !ans && !btn && !post && !report && !talk && !react && !word;
   // Cheap exit for ordinary messages: only people with a waiting circle step are looked up.
   const me = await ops.me(n);
   if (plain && !(me.picking && digit) && !me.naming && !me.posting) return undefined;
@@ -198,67 +348,107 @@ export async function handleCircles(m: Inbound, lang: Lang, ops: IcOps): Promise
       : T(lang, "✅ సరే, రోజువారీ ఉద్యోగాలు ఆపాం. మళ్ళీ కావాలంటే: START JOBS", "✅ OK, daily jobs stopped. To get them again: START JOBS") }];
   }
 
+  if (mute) {
+    if (!me.known) return undefined;
+    const on = !/^(unmute|అన్)/iu.test(t);
+    const r = await ops.mute(n, on);
+    if (!r.ok) return undefined;
+    return [{ text: on ? T(lang, "🔕 సరే, సర్కిల్ పింగ్స్ ఆపాం. మళ్ళీ కావాలంటే: UNMUTE", "🔕 OK, circle pings are off. To turn them on: UNMUTE")
+      : T(lang, "🔔 పింగ్స్ ఆన్! కొత్త పోస్టులు, ❤️ వచ్చినప్పుడు చెప్తాం.", "🔔 Pings on! We'll tell you about new posts and ❤️s.") }];
+  }
+
   if (isList(t) || t === IB.list) {
     const rows = await ops.list(n);
     return rows.length ? [listOut(lang, rows)] : [{ text: reasonText(lang) }];
   }
 
+  const home = async (c: IcCircle) => homeOut(lang, c, await ops.home(n).catch(() => null), now);
+
   if (pick || (digit && me.picking && plain)) {
     const k = Number(pick ? pick[1] : t);
     const r = await ops.pick(n, k);
     if (r.reason === "no_name") return [{ text: T(lang,
-      `👥 ${cname(lang, r.circle)} – సర్కిల్ లో మీ పేరు ఏమిటి? (మొదటి పేరు మాత్రమే, ఫోన్ నంబర్ కాదు)`,
-      `👥 ${cname(lang, r.circle)} – what name should the circle see? (first name only, not your phone number)`) }];
+      `👋 ${cname(lang, r.circle)} కి స్వాగతం! గ్యాంగ్ మిమ్మల్ని ఏ పేరుతో పిలవాలి? (మొదటి పేరు / నిక్‌నేమ్, ఫోన్ నంబర్ కాదు)`,
+      `👋 Welcome to ${cname(lang, r.circle)}! What should the gang call you? (first name or nickname, not your phone number)`) }];
     if (!r.ok || !r.circle) return [{ text: reasonText(lang, r.reason) }];
-    return [{ text: T(lang, `✅ మీరు ${r.circle.name_te} సర్కిల్ లో చేరారు.`, `✅ You've joined ${r.circle.name_en}.`) }, homeOut(lang, r.circle)];
+    return [{ text: T(lang, `🥳 మీరు ${r.circle.name_te} సర్కిల్ లో చేరారు!`, `🥳 You're in ${r.circle.name_en}!`) }, await home(r.circle)];
   }
 
   if (me.naming && plain) {
     const r = await ops.name(n, raw);
     if (!r.ok) return [{ text: reasonText(lang, r.reason) }];
     if (!r.circle) return [{ text: T(lang, `✅ సరే, ${r.nickname}! "సర్కిల్స్" పంపి ఒకటి ఎంచుకోండి.`, `✅ OK, ${r.nickname}! Send CIRCLES to pick one.`) }];
-    return [{ text: T(lang, `✅ ${r.nickname}, మీరు ${r.circle.name_te} సర్కిల్ లో చేరారు.`, `✅ ${r.nickname}, you've joined ${r.circle.name_en}.`) }, homeOut(lang, r.circle)];
+    return [{ text: T(lang, `🥳 హాయ్ ${r.nickname}! మీరు ${r.circle.name_te} సర్కిల్ లో చేరారు. మొదటి పోస్ట్ కి +2 ✨`, `🥳 Hey ${r.nickname}, you've joined ${r.circle.name_en}! Your first post earns +2 ✨`) }, await home(r.circle)];
   }
 
   // Everything below needs a circle.
   if (!me.circle) {
-    // WHO / WALL / TALK / REPORT / LEAVE mean other things to people outside the circles: let the rest of the bot have them.
-    if (plain || isWho(t) || isWall(t) || isLeave(t) || talk || report) return undefined;
+    // WHO / WALL / TALK / REPORT / LEAVE / TOP / ❤️ 2 mean other things to people outside the circles: the rest of the bot has them.
+    if (plain || isWho(t) || isWall(t) || isLeave(t) || isTop(t) || talk || report || react) return undefined;
     const rows = await ops.list(n);
-    return [{ text: T(lang, "ముందు ఒక సర్కిల్ లో చేరండి.", "Join a circle first.") }, listOut(lang, rows)];
+    return [{ text: T(lang, "ముందు ఒక సర్కిల్ లో చేరండి 👇", "Join a circle first 👇") }, listOut(lang, rows)];
   }
   const c = me.circle;
 
-  if (t === IB.menu || isHome(t)) return [homeOut(lang, c)];
+  if (t === IB.menu || isHome(t)) return [await home(c)];
 
   if (t === IB.post) {
     const r = await ops.postOpen(n);
     if (!r.ok) return [{ text: reasonText(lang, r.reason) }];
     return [{ text: T(lang,
-      "✍️ ఇప్పుడు పంపండి (5 నిమిషాల్లో): మాటలు, 🎤 మైక్ నొక్కి పట్టి వాయిస్ నోట్, లేదా YouTube / Instagram వీడియో లింక్. ఫోన్ నంబర్లు వద్దు.",
-      "✍️ Send it now (within 5 minutes): words, a 🎤 voice note (hold the mic), or a YouTube / Instagram video link. No phone numbers.") }];
+      `✍️ ఇప్పుడు పంపండి (5 నిమిషాల్లో):\n💬 మాటలు · 🎤 వాయిస్ నోట్ (మైక్ నొక్కి పట్టండి) · 📸 ఫోటో · 🎥 వీడియో క్లిప్ · 🔗 YouTube / Instagram లింక్\n🎯 ఐడియా కావాలా? ${challengeOf(lang, c.code, now)}\nఫోన్ నంబర్లు వద్దు 📵`,
+      `✍️ Send it now (within 5 minutes):\n💬 words · 🎤 voice note (hold the mic) · 📸 photo · 🎥 video clip · 🔗 YouTube / Instagram link\n🎯 Need an idea? ${challengeOf(lang, c.code, now)}\nNo phone numbers 📵`) }];
   }
 
   if (post || (me.posting && plain)) {
     const body = (post ? post[1]! : raw).trim();
     const link = LINK.exec(body)?.[0] ?? null;
     let r: IcRes;
+    let kind: IcKind = "text";
     if (link) {
       if (!VIDEO_SITE.test(link)) return [{ text: reasonText(lang, "link_not_allowed") }];
       const words = body.replace(link, "").trim();
+      kind = "link";
       r = await ops.post(n, "link", words || null, null, link);
     } else {
       r = await ops.post(n, "text", body, null, null);
     }
     if (!r.ok) return [{ text: reasonText(lang, r.reason) }];
-    return [{ text: T(lang, "✅ గోడపై పెట్టాం – 2 రోజులు ఉంటుంది.", "✅ Posted on the wall for 2 days."),
-      buttons: [{ id: IB.wall, title: T(lang, "🧱 గోడ", "🧱 Wall") }, { id: IB.menu, title: T(lang, "👥 నా సర్కిల్", "👥 My circle") }] }];
+    return postedOuts(lang, kind, r, now);
   }
 
   if (t === IB.wall || isWall(t)) {
     const r = await ops.wall(n);
     if (!r.ok) return [{ text: reasonText(lang, r.reason) }];
-    return wallOuts(lang, c, r.posts ?? []);
+    return wallOuts(lang, c, r.posts ?? [], r.star ?? null, now);
+  }
+
+  if (react) {
+    const e: Emoji = REACT_ID.test(t) ? (react[1] as Emoji) : emojiOf(react[1]!);
+    const k = Number(react[2]);
+    const r = await ops.react(n, k, e);
+    if (!r.ok) return [{ text: reasonText(lang, r.reason) }];
+    const out: Out[] = [{ text: T(lang, `${EMOJI[e]} పంపాం! పోస్ట్ ${k} కి ఇప్పుడు ${r.total ?? 1} రియాక్షన్స్. వారికి +1 ✨`, `${EMOJI[e]} Sent! Post ${k} now has ${r.total ?? 1} reactions. +1 ✨ for them`) }];
+    const p = r.ping;
+    if (p && /^\d{6,15}$/.test(p.phone)) {
+      const pl: Lang = p.lang === "en" ? "en" : "te";
+      out.push({ to: p.phone, text: T(pl,
+        `${EMOJI[e]} ${r.from_name ?? ""} మీ పోస్ట్ కి ${EMOJI[e]} ఇచ్చారు! ✨ మీ స్పార్క్స్: ${p.sparks}\n(పింగ్స్ వద్దంటే: MUTE)`,
+        `${EMOJI[e]} ${r.from_name ?? ""} gave your post a ${EMOJI[e]}! ✨ Your sparks: ${p.sparks}\n(Don't want pings? MUTE)`),
+        buttons: [{ id: IB.wall, title: T(pl, "🧱 గోడ", "🧱 Wall") }] });
+    }
+    return out;
+  }
+
+  if (t === IB.top || isTop(t)) {
+    const r = await ops.top(n);
+    if (!r.ok) return [{ text: reasonText(lang, r.reason) }];
+    const medals = ["🥇", "🥈", "🥉", "4️⃣", "5️⃣"];
+    const rows = (r.top ?? []).map((x, i) => `${medals[i] ?? "•"} ${x.me ? T(lang, "మీరు", "You") : x.name} – ${x.sparks} ✨`);
+    return [{ text: T(lang,
+      `🏆 ${c.name_te} – ఈ వారం టాప్ 5\n${rows.length ? rows.join("\n") : "ఇంకా ఎవరూ లేరు – మొదటి స్థానం మీదే కావచ్చు!"}\n\n✨ మీ మొత్తం స్పార్క్స్: ${r.sparks ?? 0}\nపోస్ట్ = +2 ✨ · మీకు వచ్చిన ప్రతి ❤️ = +1 ✨`,
+      `🏆 ${c.name_en} – top 5 this week\n${rows.length ? rows.join("\n") : "Nobody yet – first place could be yours!"}\n\n✨ Your total sparks: ${r.sparks ?? 0}\nPost = +2 ✨ · every ❤️ you get = +1 ✨`),
+      buttons: [{ id: IB.post, title: T(lang, "✍️ పోస్ట్", "✍️ Post") }, { id: IB.wall, title: T(lang, "🧱 గోడ", "🧱 Wall") }] }];
   }
 
   if (t === IB.who || isWho(t)) {
@@ -266,8 +456,8 @@ export async function handleCircles(m: Inbound, lang: Lang, ops: IcOps): Promise
     if (!r.ok) return [{ text: reasonText(lang, r.reason) }];
     const names = (r.active ?? []).join(", ");
     return [{ text: T(lang,
-      `👀 ${c.name_te}: ${r.members ?? 0} మంది సభ్యులు.${names ? `\nఈ రోజు వచ్చినవారు: ${names}` : ""}\n💬 ఒకరితో మాట్లాడాలంటే: మాట్లాడు <పేరు>`,
-      `👀 ${c.name_en}: ${r.members ?? 0} members.${names ? `\nHere today: ${names}` : ""}\n💬 To talk to one: TALK <name>`) }];
+      `👀 ${c.name_te}: ${r.members ?? 0} మంది సభ్యులు.${names ? `\n🟢 ఈ రోజు వచ్చినవారు: ${names}` : ""}\n💬 ఒకరితో మాట్లాడాలంటే: మాట్లాడు <పేరు>`,
+      `👀 ${c.name_en}: ${r.members ?? 0} members.${names ? `\n🟢 Here today: ${names}` : ""}\n💬 To talk to one: TALK <name>`) }];
   }
 
   if (t === IB.jobs) {
@@ -302,7 +492,7 @@ export async function handleCircles(m: Inbound, lang: Lang, ops: IcOps): Promise
   if (isLeave(t)) {
     const r = await ops.leave(n);
     if (!r.ok) return [{ text: reasonText(lang, r.reason) }];
-    return [{ text: T(lang, `✅ ${c.name_te} నుండి బయటకు వచ్చారు. మళ్ళీ చేరాలంటే: సర్కిల్స్`, `✅ You left ${c.name_en}. To join again: CIRCLES`) }];
+    return [{ text: T(lang, `👋 ${c.name_te} నుండి బయటకు వచ్చారు. మిస్ అవుతాం! మళ్ళీ చేరాలంటే: సర్కిల్స్`, `👋 You left ${c.name_en}. We'll miss you! To join again: CIRCLES`) }];
   }
 
   return undefined;
