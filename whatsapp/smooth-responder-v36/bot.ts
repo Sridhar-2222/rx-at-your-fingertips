@@ -175,8 +175,8 @@ export function replyFor(intent: Intent, lang: Lang, appUrl: string): string | n
     case "unknown":
       // v10 front desk: one question, one number reply.
       return te
-        ? `భరోసే AI కు స్వాగతం 🙏 (Fingertip)\nమీరు ఎవరు? ఒక సంఖ్య పంపండి:\n1 – ${NAMES.patient[0]}\n2 – ${NAMES.chemist[0]}\n3 – ${NAMES.distributor[0]}\n4 – ${NAMES.doctor[0]}\n5 – ${NAMES.hospital[0]}\n6 – ${NAMES.business[0]}\n7 – 🏥 ${NAMES.search[0]}\n8 – 🤝 ఫింగర్‌టిప్ సేవ (పని, సేవలు, అద్దె, రవాణా)\n9 – 💼 ఉద్యోగాలు (ఉద్యోగం కావాలి · రెజ్యూమ్ · ఉద్యోగం ఇవ్వాలి)\n🎉 యువత సర్కిల్స్: 📸 ఫోటోలు, 🎥 వీడియోలు, 🎯 రోజూ ఛాలెంజ్, ✨ స్పార్క్స్, 💼 ఉద్యోగాలు – సర్కిల్స్ అని పంపండి.\n🧑‍🏫 తరగతులు & టీచర్లు: తరగతులు అని పంపండి (పిల్లలకు: పిల్లల తరగతులు · నేర్పించేవారు: TEACH).\n🛺 ఆటో కావాలంటే AUTO అని పంపండి లేదా ఎక్కడికి వెళ్ళాలో వాయిస్ మెసేజ్ పంపండి. ముందుగా (రేపు) బుక్ చేయడానికి LATER.\n📁 ఫోటో లేదా PDF పంపితే మీ ఉచిత Bharose AI Store లో దాచుకోవచ్చు (చూడడానికి MY PAPERS).\nEnglish కోసం ENGLISH. ఆపడానికి STOP.`
-        : `Welcome to Bharose AI 🙏 (by Fingertip)\nWho are you? Reply one number:\n1 – ${NAMES.patient[1]}\n2 – ${NAMES.chemist[1]}\n3 – ${NAMES.distributor[1]}\n4 – ${NAMES.doctor[1]}\n5 – ${NAMES.hospital[1]}\n6 – ${NAMES.business[1]}\n7 – 🏥 ${NAMES.search[1]}\n8 – 🤝 Fingertip Seva (work, services, rent, transport)\n9 – 💼 Jobs (find a job · send resume · hire)\n🎉 Youth circles: 📸 photos, 🎥 clips, 🎯 daily challenge, ✨ sparks, 💼 jobs – send CIRCLES.\n🧑‍🏫 Classes & teachers: send CLASSES (for children: KIDS CLASSES · teachers: TEACH).\n🛺 Need an auto? Send AUTO, or a voice note saying where to go. To book for later (e.g. tomorrow), send LATER.\n📁 Send a photo or PDF to keep it in your free Bharose AI Store (MY PAPERS to see them).\nSend TELUGU for Telugu. Send STOP to opt out.`;
+        ? `భరోసే AI కు స్వాగతం 🙏 (Fingertip)\nమీరు ఎవరు? ఒక సంఖ్య పంపండి:\n1 – ${NAMES.patient[0]}\n2 – ${NAMES.chemist[0]}\n3 – ${NAMES.distributor[0]}\n4 – ${NAMES.doctor[0]}\n5 – ${NAMES.hospital[0]}\n6 – ${NAMES.business[0]}\n7 – 🏥 ${NAMES.search[0]}\n8 – 🤝 ఫింగర్‌టిప్ సేవ (పని, సేవలు, అద్దె, రవాణా)\n9 – 💼 ఉద్యోగాలు (ఉద్యోగం కావాలి · రెజ్యూమ్ · ఉద్యోగం ఇవ్వాలి)\n🎉 యువత సర్కిల్స్: 📸 ఫోటోలు, 🎥 వీడియోలు, 🎯 రోజూ ఛాలెంజ్, ✨ స్పార్క్స్, 💼 ఉద్యోగాలు – సర్కిల్స్ అని పంపండి.\n🛕 గుడి వాకిలి: ప్రత్యక్ష దర్శనం, కుటుంబ పూజ, ఆశీర్వాదాలు – TEMPLE అని పంపండి.\n🧑‍🏫 తరగతులు & టీచర్లు: తరగతులు అని పంపండి (పిల్లలకు: పిల్లల తరగతులు · నేర్పించేవారు: TEACH).\n🛺 ఆటో కావాలంటే AUTO అని పంపండి లేదా ఎక్కడికి వెళ్ళాలో వాయిస్ మెసేజ్ పంపండి. ముందుగా (రేపు) బుక్ చేయడానికి LATER.\n📁 ఫోటో లేదా PDF పంపితే మీ ఉచిత Bharose AI Store లో దాచుకోవచ్చు (చూడడానికి MY PAPERS).\nEnglish కోసం ENGLISH. ఆపడానికి STOP.`
+        : `Welcome to Bharose AI 🙏 (by Fingertip)\nWho are you? Reply one number:\n1 – ${NAMES.patient[1]}\n2 – ${NAMES.chemist[1]}\n3 – ${NAMES.distributor[1]}\n4 – ${NAMES.doctor[1]}\n5 – ${NAMES.hospital[1]}\n6 – ${NAMES.business[1]}\n7 – 🏥 ${NAMES.search[1]}\n8 – 🤝 Fingertip Seva (work, services, rent, transport)\n9 – 💼 Jobs (find a job · send resume · hire)\n🎉 Youth circles: 📸 photos, 🎥 clips, 🎯 daily challenge, ✨ sparks, 💼 jobs – send CIRCLES.\n🛕 Temple Doorway: live darshan, family poojas, blessings – send TEMPLE.\n🧑‍🏫 Classes & teachers: send CLASSES (for children: KIDS CLASSES · teachers: TEACH).\n🛺 Need an auto? Send AUTO, or a voice note saying where to go. To book for later (e.g. tomorrow), send LATER.\n📁 Send a photo or PDF to keep it in your free Bharose AI Store (MY PAPERS to see them).\nSend TELUGU for Telugu. Send STOP to opt out.`;
     case "demo": case "demo_1": case "demo_2": case "demo_3": case "demo_4": return DEMO[lang][intent];
     case "hdemo": case "hdemo_1": case "hdemo_2": case "hdemo_3": case "hdemo_4": case "hdemo_5": return HDEMO[lang][intent];
     case "hotel": return (te ? "Fingertip Easy Hotel తెరవండి: " : "Open Fingertip Easy Hotel: ") + HOTEL_APP_URL;
@@ -238,7 +238,9 @@ export type Out = { to?: string; text?: string; image?: { id?: string; link?: st
   /** v37: a voice note by Meta media id (Stand Circle wall). */
   audio?: { id: string };
   /** v38: a video by Meta media id (Kids' Corner show). */
-  video?: { id: string } };
+  video?: { id: string };
+  /** v44: a location pin (Temple Doorway: where the temple is). */
+  location?: { lat: number; lng: number; name?: string; address?: string } };
 /** v6: account actions for linked numbers (ops.ts). Returns the reply, or undefined to fall back to the menu.
  *  v13: or several messages (Out[]), sent in order. */
 export type OpsHook = (m: Inbound, lang: Lang) => Promise<string | Out[] | null | undefined>;
@@ -272,6 +274,12 @@ export function outBody(o: Out, from: string): Record<string, unknown> | null {
   if (o.audio) {
     if (!/^[0-9A-Za-z_-]{1,100}$/.test(o.audio.id)) return null;
     return { ...target, type: "audio", audio: { id: o.audio.id } };
+  }
+  if (o.location) {
+    const { lat, lng } = o.location;
+    if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) return null;
+    return { ...target, type: "location", location: { latitude: lat, longitude: lng,
+      ...(o.location.name ? { name: o.location.name.slice(0, 100) } : {}), ...(o.location.address ? { address: o.location.address.slice(0, 100) } : {}) } };
   }
   if (o.document) {
     if (!/^https:\/\/[^\s]+$/.test(o.document.link)) return null;
