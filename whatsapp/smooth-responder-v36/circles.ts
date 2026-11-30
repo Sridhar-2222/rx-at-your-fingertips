@@ -33,7 +33,21 @@ export type IcOps = {
   jobs(n: string): Promise<IcRes & { jobs?: { code: string; title: string; place: string | null; pay: string | null }[] }>;
   talk(n: string, name: string): Promise<{ ok: boolean; reason?: string; id?: string; to_phone?: string; to_name?: string; from_name?: string; circle?: IcCircle }>;
   answer(n: string, id: string, yes: boolean): Promise<{ ok: boolean; reason?: string; yes?: boolean; from_name?: string; to_name?: string; from_phone?: string; to_phone?: string | null }>;
+  /** v41: daily "3 jobs for you" on / off (STOP JOBS / START JOBS). */
+  daily(n: string, on: boolean): Promise<{ ok: boolean; reason?: string }>;
 };
+
+/** v41: one row of the evening jobs message (ic_jobs_due_svc). */
+export type IcDue = { phone: string; lang: string; circle_en: string; circle_te: string; jobs: { code: string; title: string; place: string | null; pay: string | null }[] };
+
+/** v41: the evening "3 jobs for you" message (sent only inside WhatsApp's free 24-hour window). */
+export function dailyJobsText(row: IcDue): string {
+  const l: Lang = row.lang === "en" ? "en" : "te";
+  const lines = row.jobs.slice(0, 3).map((j, i) => `${i + 1}. ${j.title}${j.place ? ` · ${j.place}` : ""}${j.pay ? ` · ₹${j.pay}` : ""} (${j.code})`);
+  return T(l,
+    `💼 ఈ రోజు మీ కోసం ఉద్యోగాలు – ${row.circle_te}:\n${lines.join("\n")}\nదరఖాస్తు: APPLY <కోడ్>. ఉద్యోగానికి ఎప్పుడూ డబ్బు కట్టకండి.\nరోజూ వద్దంటే: STOP JOBS\n${FOOT(l)}`,
+    `💼 Today's jobs for you – ${row.circle_en}:\n${lines.join("\n")}\nTo apply: APPLY <code>. Never pay money for a job.\nDon't want these daily? STOP JOBS\n${FOOT(l)}`);
+}
 
 const T = (l: Lang, te: string, en: string) => (l === "te" ? te : en);
 export const IB = { menu: "IC_MENU", wall: "IC_WALL", post: "IC_POST", jobs: "IC_JOBS", who: "IC_WHO", list: "IC_LIST" } as const;
@@ -49,6 +63,7 @@ const isList = (t: string) => /^(circles|my circles|join circle|youth circles|yo
 const isHome = (t: string) => /^(my circle|నా సర్కిల్)$/i.test(t);
 const isWall = (t: string) => /^(wall|circle wall|గోడ|వాల్)$/i.test(t);
 const isWho = (t: string) => /^(who|who'?s in|ఎవరున్నారు|ఎవరు)$/i.test(t);
+const DAILY = /^(stop|start) jobs$|^(జాబ్స్ ఆపు|జాబ్స్ కావాలి)$/iu;
 const isLeave = (t: string) => /^(leave circle|సర్కిల్ వదిలేయి|సర్కిల్ వదిలేస్తా)$/i.test(t);
 /** Words that always leave a waiting step and go back to the rest of the bot. */
 const isEscape = (t: string) => /^(hi|hello|hey|menu|start|0|cancel|stop|namaste|నమస్తే|హాయ్|హలో|మెనూ|ఆపు)$/i.test(t);
@@ -150,7 +165,8 @@ export async function handleCircles(m: Inbound, lang: Lang, ops: IcOps): Promise
   const post = POST.exec(raw);
   const report = REPORT.exec(t);
   const talk = TALK.exec(t);
-  const word = isList(t) || isHome(t) || isWall(t) || isWho(t) || isLeave(t);
+  const daily = DAILY.exec(t);
+  const word = isList(t) || isHome(t) || isWall(t) || isWho(t) || isLeave(t) || !!daily;
   const digit = /^[1-9]$/.test(t);
   const plain = !pick && !ans && !btn && !post && !report && !talk && !word;
   // Cheap exit for ordinary messages: only people with a waiting circle step are looked up.
@@ -171,6 +187,15 @@ export async function handleCircles(m: Inbound, lang: Lang, ops: IcOps): Promise
     const out: Out[] = [{ text: T(lang, `✅ ${r.from_name ?? ""} తో మాట్లాడండి: ${wa(r.from_phone ?? "")}`, `✅ Chat with ${r.from_name ?? ""}: ${wa(r.from_phone ?? "")}`) }];
     if (r.from_phone && r.to_phone) out.push({ to: r.from_phone, text: T(lang, `✅ ${r.to_name ?? ""} అవును అన్నారు. మాట్లాడండి: ${wa(r.to_phone)}`, `✅ ${r.to_name ?? ""} said yes. Chat: ${wa(r.to_phone)}`) });
     return out;
+  }
+
+  if (daily) {
+    if (!me.known) return undefined;
+    const on = /^start/i.test(t) || t === "జాబ్స్ కావాలి";
+    const r = await ops.daily(n, on);
+    if (!r.ok) return undefined;
+    return [{ text: on ? T(lang, "✅ సరే, సాయంత్రం మీ సర్కిల్ కి సరిపోయే ఉద్యోగాలు పంపుతాం.", "✅ OK, we'll send jobs for your circle in the evening.")
+      : T(lang, "✅ సరే, రోజువారీ ఉద్యోగాలు ఆపాం. మళ్ళీ కావాలంటే: START JOBS", "✅ OK, daily jobs stopped. To get them again: START JOBS") }];
   }
 
   if (isList(t) || t === IB.list) {
