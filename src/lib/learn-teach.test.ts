@@ -90,3 +90,18 @@ describe("learn & teach rules", () => {
     }
   });
 });
+
+describe("children's classes", () => {
+  test("age text and bands", async () => {
+    const { agesText, AGE_BANDS, KIDS_PLEDGE } = await import("./learn-teach");
+    expect(agesText({ age_from: 6, age_to: 9 }, "en")).toBe("Ages 6–9");
+    expect(agesText({ age_from: 6, age_to: 9 }, "te")).toBe("వయసు 6–9");
+    expect(agesText({ age_from: null, age_to: null }, "en")).toBeNull();
+    for (const [a, b] of Object.values(AGE_BANDS)) {
+      expect(a).toBeGreaterThanOrEqual(3);
+      expect(b).toBeLessThanOrEqual(17);
+    }
+    expect(KIDS_PLEDGE.en).toMatch(/parent/);
+    expect(KIDS_PLEDGE.te.length).toBeGreaterThan(20);
+  });
+});

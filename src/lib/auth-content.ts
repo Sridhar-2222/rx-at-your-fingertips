@@ -197,7 +197,7 @@ export function normalizePilotCode(v: string): string { return v.replace(/\D/g, 
 export function safeNext(v: unknown): PrivatePath | undefined {
   if (typeof v === "string" && /^\/shop(\/[A-Z0-9]{3,12})?$/.test(v)) return v as PrivatePath; // BharoSearch Shop pages (public pages that return after sign-in)
   if (typeof v === "string" && /^\/p(\/[A-Z0-9]{3,12})?$/.test(v)) return v as PrivatePath; // Fingertip Pages (Match pages, public, return after sign-in)
-  if (v === "/learn-teach") return v as PrivatePath; // Learn & Teach (public page; asking/announcing return after sign-in)
+  if (v === "/learn-teach" || v === "/kids") return v as PrivatePath; // Learn & Teach (public page; asking/announcing return after sign-in)
   return typeof v === "string" && (PRIVATE_PATHS as readonly string[]).includes(v) ? (v as PrivatePath) : undefined;
 }
 

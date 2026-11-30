@@ -6,6 +6,9 @@ import { useLang } from "@/lib/i18n";
 import { compressImage, PHOTO } from "@/lib/image-compress";
 import { OnlineAsk, useListen } from "@/components/speech-input";
 import {
+  AGE_BANDS,
+  KIDS_PLEDGE,
+  type AgeBand,
   announce,
   answer,
   asKind,
@@ -73,7 +76,12 @@ export function TeachDoor({ my, uid }: { my: My; uid: string }) {
       {my.teacher && (
         <>
           <Requests my={my} />
-          <Announce uid={uid} town={my.teacher.town ?? ""} kind={asKind(my.teacher.kind)} />
+          <Announce
+            uid={uid}
+            town={my.teacher.town ?? ""}
+            kind={asKind(my.teacher.kind)}
+            kidsOk={!!my.teacher.kids_ok}
+          />
           <Looking />
           <MyPosts my={my} />
         </>
@@ -95,6 +103,7 @@ function CardForm({ my, uid, onSaved }: { my: My; uid: string; onSaved: () => vo
     about: c?.about ?? "",
     phone: c?.phone ?? "",
     photo_path: c?.photo_path ?? null,
+    kids_ok: c?.kids_ok ?? false,
   });
   const [typed, setTyped] = useState("");
   const [err, setErr] = useState<string | null>(null);
@@ -303,6 +312,23 @@ function CardForm({ my, uid, onSaved }: { my: My; uid: string; onSaved: () => vo
           </button>
           {f.photo_path && <span className="text-sm text-emerald-700">✓</span>}
         </div>
+        <div className="space-y-2 rounded-2xl border border-amber-200 bg-amber-50/70 p-3">
+          <label className="flex min-h-12 items-center gap-3 font-semibold text-amber-900">
+            <input
+              type="checkbox"
+              className="h-6 w-6"
+              checked={f.kids_ok}
+              onChange={(e) => setF({ ...f, kids_ok: e.target.checked })}
+            />
+            🎈 {t(u.teachKids)}
+          </label>
+          {f.kids_ok && (
+            <div className="space-y-1 text-sm text-amber-950">
+              <p className="font-semibold">{t(u.pledgeTitle)}</p>
+              <p>{t(KIDS_PLEDGE)}</p>
+            </div>
+          )}
+        </div>
         <Err code={err} />
         <button type="submit" disabled={save.isPending || busy} className={`${primary} w-full`}>
           {t(u.save)}
@@ -312,7 +338,17 @@ function CardForm({ my, uid, onSaved }: { my: My; uid: string; onSaved: () => vo
   );
 }
 
-function Announce({ uid, town, kind }: { uid: string; town: string; kind: Kind }) {
+function Announce({
+  uid,
+  town,
+  kind,
+  kidsOk,
+}: {
+  uid: string;
+  town: string;
+  kind: Kind;
+  kidsOk: boolean;
+}) {
   const { t } = useLang();
   const qc = useQueryClient();
   const blank = {
@@ -328,6 +364,8 @@ function Announce({ uid, town, kind }: { uid: string; town: string; kind: Kind }
     seats: "",
     free: false,
     days: 30,
+    for_kids: false,
+    ages: null as AgeBand | null,
   };
   const [f, setF] = useState(blank);
   const [err, setErr] = useState<string | null>(null);
@@ -371,7 +409,9 @@ function Announce({ uid, town, kind }: { uid: string; town: string; kind: Kind }
         ? "link_not_allowed"
         : f.kind === "video" && !f.link.trim() && !f.media_path
           ? "video_needed"
-          : problemOf(f.title, f.body, f.when, f.town, f.subject);
+          : f.for_kids && !f.ages
+            ? "bad_ages"
+            : problemOf(f.title, f.body, f.when, f.town, f.subject);
   return (
     <Panel
       title={t(u.announce)}
@@ -472,6 +512,32 @@ function Announce({ uid, town, kind }: { uid: string; town: string; kind: Kind }
             inputMode="numeric"
           />
         </div>
+        {kidsOk && (
+          <div className="space-y-2 rounded-2xl border border-amber-200 bg-amber-50/70 p-3">
+            <button
+              type="button"
+              className={chip(f.for_kids)}
+              onClick={() => setF({ ...f, for_kids: !f.for_kids })}
+            >
+              🎈 {t(u.forKids)}
+            </button>
+            {f.for_kids && (
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-sm text-slate-700">{t(u.ageGroup)}</span>
+                {(Object.keys(AGE_BANDS) as AgeBand[]).map((b) => (
+                  <button
+                    key={b}
+                    type="button"
+                    className={chip(f.ages === b)}
+                    onClick={() => setF({ ...f, ages: b })}
+                  >
+                    {b}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"

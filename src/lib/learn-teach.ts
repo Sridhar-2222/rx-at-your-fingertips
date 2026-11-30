@@ -104,6 +104,7 @@ export type Teacher = {
   town: string | null;
   about: string | null;
   photo_path: string | null;
+  kids_ok?: boolean;
 };
 export type Announcement = {
   id: string;
@@ -118,6 +119,9 @@ export type Announcement = {
   media_type: string | null;
   seats: number | null;
   is_free: boolean;
+  for_kids?: boolean;
+  age_from?: number | null;
+  age_to?: number | null;
   created_at: string;
   expires_at: string;
   teacher: Teacher;
@@ -168,6 +172,8 @@ export type MyTeacher = {
   about: string | null;
   phone: string | null;
   photo_path: string | null;
+  kids_ok?: boolean;
+  kids_pledge_at?: string | null;
 };
 export type My = {
   teacher: MyTeacher | null;
@@ -192,6 +198,31 @@ export type My = {
     expires_at: string;
     hidden: boolean;
   }[];
+};
+
+// ---- Children's classes (Kids' Corner) ----
+export const AGE_BANDS = {
+  "3-5": [3, 5],
+  "6-9": [6, 9],
+  "10-13": [10, 13],
+  "14-17": [14, 17],
+} as const;
+export type AgeBand = keyof typeof AGE_BANDS;
+/** "Ages 6–9" text for a children's class; null when no ages were given. */
+export function agesText(
+  a: Pick<Announcement, "age_from" | "age_to">,
+  lang: "en" | "te",
+): string | null {
+  const f = a.age_from ?? null;
+  const t = a.age_to ?? null;
+  if (f == null && t == null) return null;
+  const span = f != null && t != null ? `${f}–${t}` : f != null ? `${f}+` : `≤${t}`;
+  return lang === "te" ? `వయసు ${span}` : `Ages ${span}`;
+}
+/** The promise a teacher makes before teaching children. */
+export const KIDS_PLEDGE = {
+  en: "I will teach children only with a parent's OK. The first class will be with a parent present. I will never ask a child for photos, phone numbers or money, and I will talk about fees and times only with the parent.",
+  te: "తల్లిదండ్రుల అనుమతితోనే పిల్లలకు నేర్పిస్తాను. మొదటి తరగతి తల్లిదండ్రుల సమక్షంలోనే. పిల్లలను ఫోటోలు, ఫోన్ నంబర్లు, డబ్బు ఎప్పుడూ అడగను; ఫీజు, సమయాలు తల్లిదండ్రులతోనే మాట్లాడతాను.",
 };
 
 // ---- Rules (the database checks the same) ----
@@ -255,8 +286,13 @@ const fail = (e: { message?: string } | null) => {
 };
 const clean = (v: string | null | undefined) => (v ?? "").trim() || null;
 
-export async function browse(kind: Kind | "" = "", q = ""): Promise<Announcement[]> {
-  const { data, error } = await db().rpc("lt_browse", { p_kind: kind, p_q: q, p_limit: 100 });
+export async function browse(kind: Kind | "" = "", q = "", kids = false): Promise<Announcement[]> {
+  const { data, error } = await db().rpc("lt_browse", {
+    p_kind: kind,
+    p_q: q,
+    p_limit: 100,
+    p_kids: kids,
+  });
   fail(error);
   return (data ?? []) as Announcement[];
 }
@@ -279,6 +315,7 @@ export type TeacherForm = {
   about: string;
   phone: string;
   photo_path: string | null;
+  kids_ok: boolean;
 };
 export async function saveTeacher(f: TeacherForm) {
   const { error } = await db().rpc("lt_save_teacher", {
@@ -290,6 +327,7 @@ export async function saveTeacher(f: TeacherForm) {
     p_about: clean(f.about),
     p_phone: clean(f.phone),
     p_photo_path: f.photo_path,
+    p_kids_ok: f.kids_ok,
   });
   fail(error);
 }
@@ -306,6 +344,8 @@ export type AnnounceForm = {
   seats: string;
   free: boolean;
   days: number;
+  for_kids: boolean;
+  ages: AgeBand | null;
 };
 export async function announce(f: AnnounceForm): Promise<string> {
   const seats = Number.parseInt(f.seats, 10);
@@ -322,6 +362,9 @@ export async function announce(f: AnnounceForm): Promise<string> {
     p_seats: Number.isFinite(seats) && seats > 0 ? seats : null,
     p_free: f.free,
     p_days: f.days,
+    p_for_kids: f.for_kids,
+    p_age_from: f.for_kids && f.ages ? AGE_BANDS[f.ages][0] : null,
+    p_age_to: f.for_kids && f.ages ? AGE_BANDS[f.ages][1] : null,
   });
   fail(error);
   return data as string;
@@ -426,6 +469,8 @@ const CODES = [
   "too_many_subjects",
   "not_teacher",
   "sign_in",
+  "kids_pledge_needed",
+  "bad_ages",
 ] as const;
 export const codeOf = (e: unknown) => {
   const m = String((e as Error)?.message ?? e);
@@ -462,6 +507,11 @@ export const errText = (code: string): T =>
     too_many_subjects: p("Up to 8 subjects.", "8 విషయాల వరకే."),
     not_teacher: p("Make your teacher card first.", "ముందు మీ టీచర్ కార్డ్ చేయండి."),
     sign_in: p("Please sign in first.", "ముందు సైన్ ఇన్ చేయండి."),
+    kids_pledge_needed: p(
+      'Tick "I teach children" on your card first.',
+      'ముందు మీ కార్డ్‌లో "పిల్లలకు నేర్పిస్తాను" టిక్ చేయండి.',
+    ),
+    bad_ages: p("Pick an age group.", "వయసు గుంపు ఎంచుకోండి."),
   })[code] ??
   p(
     "Could not send. Check the internet and try again.",
@@ -575,6 +625,12 @@ export const ltUi = {
   } as Record<Status, T>,
   withdraw: p("Withdraw", "వెనక్కి తీసుకోండి"),
   hiddenTag: p("Hidden after reports", "రిపోర్టుల వల్ల దాచబడింది"),
+  teachKids: p("I teach children", "పిల్లలకు నేర్పిస్తాను"),
+  pledgeTitle: p("My promise to parents", "తల్లిదండ్రులకు నా మాట"),
+  forKids: p("For children (Kids' Corner)", "పిల్లల కోసం (కిడ్స్ కార్నర్)"),
+  ageGroup: p("Age group", "వయసు గుంపు"),
+  kidsTag: p("For kids", "పిల్లలకు"),
+  kidsTeacher: p("Teaches children", "పిల్లలకు నేర్పిస్తారు"),
 };
 
 /** Text for sharing an announcement from the person's own WhatsApp. */

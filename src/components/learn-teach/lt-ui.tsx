@@ -6,6 +6,7 @@ import { Flag, MapPin, Share2, Users } from "lucide-react";
 import { useLang } from "@/lib/i18n";
 import { shareText as shareOut } from "@/lib/share-text";
 import {
+  agesText,
   asKind,
   ask,
   codeOf,
@@ -69,10 +70,10 @@ export function Err({ code }: { code: string | null }) {
   ) : null;
 }
 
-export function SignInPrompt() {
+export function SignInPrompt({ next = "/learn-teach" }: { next?: "/learn-teach" | "/kids" }) {
   const { t } = useLang();
   return (
-    <Link to="/auth" search={{ next: "/learn-teach" } as never} className={`${primary} w-full`}>
+    <Link to="/auth" search={{ next } as never} className={`${primary} w-full`}>
       {t(u.signIn)}
     </Link>
   );
@@ -144,18 +145,22 @@ export function AnnouncementCard({
   signedIn,
   uid,
   onAsked,
+  next = "/learn-teach",
 }: {
   a: Announcement;
   signedIn: boolean;
   uid: string;
   onAsked?: () => void;
+  next?: "/learn-teach" | "/kids";
 }) {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const k = kindInfo[asKind(a.teacher.kind)];
   const [open, setOpen] = useState(false);
   const [reported, setReported] = useState(false);
   const pk = postKindInfo[a.kind] ?? postKindInfo.class;
-  const share = () => shareOut(shareText(a, `${window.location.origin}/learn-teach`));
+  const share = () =>
+    shareOut(shareText(a, `${window.location.origin}${a.for_kids ? "/kids" : "/learn-teach"}`));
+  const ages = a.for_kids ? agesText(a, lang) : null;
   return (
     <article className="overflow-hidden rounded-3xl border border-white/80 bg-white shadow-sm">
       <div className={`bg-gradient-to-br ${k.tone} px-4 pb-3 pt-4`}>
@@ -165,6 +170,11 @@ export function AnnouncementCard({
           {a.is_free && (
             <span className="rounded-full bg-emerald-600 px-2 py-0.5 text-[11px] text-white">
               {t(u.free)}
+            </span>
+          )}
+          {a.for_kids && (
+            <span className="rounded-full bg-amber-400 px-2 py-0.5 text-[11px] normal-case text-amber-950">
+              🎈 {ages ?? t(u.kidsTag)}
             </span>
           )}
           <span className="ml-auto font-normal normal-case">
@@ -232,7 +242,7 @@ export function AnnouncementCard({
               onCancel={() => setOpen(false)}
             />
           ) : (
-            <SignInPrompt />
+            <SignInPrompt next={next} />
           )
         ) : (
           <div className="flex gap-2">
@@ -295,7 +305,7 @@ function AskForm({
   const [name, setName] = useState(savedName());
   const [note, setNote] = useState("");
   const [phone, setPhone] = useState("");
-  const [child, setChild] = useState(false);
+  const [child, setChild] = useState(!!a.for_kids);
   const [err, setErr] = useState<string | null>(null);
   const send = useMutation({
     mutationFn: () => ask(a.id, name, note, phone, child),
@@ -325,7 +335,9 @@ function AskForm({
         aria-label={t(u.yourName)}
         maxLength={40}
       />
-      <label className="flex min-h-12 items-center gap-3 rounded-2xl bg-white px-4">
+      <label
+        className={`flex min-h-12 items-center gap-3 rounded-2xl bg-white px-4 ${a.for_kids ? "hidden" : ""}`}
+      >
         <input
           type="checkbox"
           className="h-5 w-5"
