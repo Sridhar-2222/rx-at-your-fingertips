@@ -2,6 +2,7 @@
 // and runs it ONLY if its SHA-256 matches the hash pinned below, so a changed row can
 // never run as the bot. To switch versions: change CODE_ID, CODE_SHA256 and CLIENT_NAME
 // together and redeploy this file.
+// v36c = v36b + one-line auto with ANY place ("auto to busstand", "రేకుర్తి కి ఆటో"): straight to "Send location".
 // v36b = v36 + any destination for autos (owner phone test, 30 Nov 2026: "Destinations are limited"): a typed or spoken place
 //        not in the 6 common places is taken in the person's own words; pickup anywhere by "Send location".
 // v36 = v35 chat only (owner, 30 Nov 2026: only what WhatsApp can do stays; medicine work stays away): role menu rows are
@@ -22,6 +23,7 @@
 // v29e = job categories: 8 headers (hospital, qualified, skilled, driving, daily work, crafts, arts, sports) → 8 jobs each
 //        → education → experience → details → proof → HJ-n; employers POST JOB with the same lists.
 // v29d = one number, many roles: the menu opened last wins (a "1" in the Jobs menu is not "I'm coming" to a passenger).
+// Rollback to v36b: CODE_ID "v36b_b64", CODE_SHA256 "394326a8c59b9bd6303cf9ae667f296d486b79626a64803e1f2dc8882ce64167", CLIENT_NAME "ha".
 // Rollback to v36: CODE_ID "v36_b64", CODE_SHA256 "76a333abe2ab8978c9ba9bdce7fe0d125fca01278220baf0198cf9f1ca04696b", CLIENT_NAME "pa".
 // Rollback to v35: CODE_ID "v35_b64", CODE_SHA256 "7637f3c87ac4739768a69b82b3a7f420ee90b22db871fc64bd9c88a6ad5b7ae8", CLIENT_NAME "Bs".
 // Rollback to v34: CODE_ID "v34_b64", CODE_SHA256 "71d7af599899bf0ff6e896100c678c9cf899e7e4810edfe75b83c7d878257bed", CLIENT_NAME "es".
@@ -35,9 +37,9 @@
 // Rollback to v29b: CODE_ID "v29b_b64", CODE_SHA256 "e8fd822c7efd0fa2c91c0ab1340f4b55bf9028d669960b6243677748102481af", CLIENT_NAME "Co".
 // Rollback to v28: CODE_ID "v28_b64", CODE_SHA256 "29be6d14e645754a18248bd30b67f2d83471664e5b4a87d1d02a5de45c07c9ee", CLIENT_NAME "Xr".
 import { createClient } from "npm:@supabase/supabase-js@2";
-const CODE_ID = "v36b_b64";
-const CODE_SHA256 = "394326a8c59b9bd6303cf9ae667f296d486b79626a64803e1f2dc8882ce64167";
-const CLIENT_NAME = "ha"; // the bundle's local name for createClient (v29e: eo, v30: uo, v31: co, v32: Oo, v33: Wo, v34: es, v35: Bs, v36: pa, v36b: ha)
+const CODE_ID = "v36c_b64";
+const CODE_SHA256 = "4c8f3952d8ae107d1ad1ac48e6583518700d6b6836bab95fa6d0f74ce14b36cb";
+const CLIENT_NAME = "ga"; // the bundle's local name for createClient (v29e: eo, v30: uo, v31: co, v32: Oo, v33: Wo, v34: es, v35: Bs, v36: pa, v36b: ha, v36c: ga)
 function fail(msg) {
   console.error("boot_failed", msg);
   Deno.serve(() => new Response("boot_failed", { status: 500 }));

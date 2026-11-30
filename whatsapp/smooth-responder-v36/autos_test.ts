@@ -1,7 +1,7 @@
 import { assertEquals, assert } from "jsr:@std/assert@1";
 import type { Inbound } from "./bot.ts";
 import { outBody, parsePayload } from "./bot.ts";
-import { freePlace, handleAutos, matchPlace, newsText, type AutoOps, type Ride } from "./autos.ts";
+import { freePlace, oneLinePlace, handleAutos, matchPlace, newsText, type AutoOps, type Ride } from "./autos.ts";
 
 function fake() {
   const rides: (Ride & { phone: string })[] = [];
@@ -175,4 +175,20 @@ Deno.test("v36b: an unrecognised voice note becomes the destination in its own w
   const r = await handleAutos(msg({ kind: "audio", media: { id: "a", mime: "audio/ogg", filename: null } }), "te", ops);
   assertEquals(r?.[0]?.askLocation, true);
   assertEquals(calls, ["book:మానకొండూరు"]);
+});
+
+Deno.test("v36c: one-line auto with ANY place goes straight to Send location", async () => {
+  for (const [text, place] of [["auto to Manakondur", "Manakondur"], ["రేకుర్తి కి ఆటో కావాలి", "రేకుర్తి"], ["need an auto to Jammikunta please", "Jammikunta"], ["ఆటో వేములవాడ కి", "వేములవాడ"]] as const) {
+    const { ops, calls } = fake();
+    const r = await handleAutos(msg({ text }), "en", ops);
+    assertEquals(r?.[0]?.askLocation, true, text);
+    assertEquals(calls, [`book:${place}`], text);
+  }
+});
+
+Deno.test("v36c: a shop name that only contains auto is not a ride", async () => {
+  for (const text of ["Sri Auto Parts", "auto", "auto to hi", "auto to 12"]) assertEquals(oneLinePlace(text), null, text);
+  const { ops, calls } = fake();
+  assertEquals(await handleAutos(msg({ text: "Sri Auto Parts" }), "en", ops), undefined);
+  assertEquals(calls, []);
 });
