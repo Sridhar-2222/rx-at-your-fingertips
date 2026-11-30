@@ -62,7 +62,7 @@ import { cleanBody, hostsFrom } from "./chatonly.ts";
 import { handleClasses, type LtOps } from "./classes.ts";
 import { handleKids, kidsActive, VOICE as KIDS_VOICE, type KidsOps, type KidsRow } from "./kids.ts";
 import { FAILED as CIRCLE_FAILED, handleCircle, type CircleMe, type CircleOps } from "./circle.ts";
-import { dailyJobsText, FAILED as IC_FAILED, POSTED as IC_POSTED, handleCircles, type IcDue, type IcMe, type IcOps } from "./circles.ts";
+import { FAILED as IC_FAILED, POSTED as IC_POSTED, handleCircles, type IcMe, type IcOps } from "./circles.ts";
 import { EMERGENCY_TYPES, handleCare, type CareOps, type Hospital } from "./care.ts";
 /** v36: district names of the hospital directory, read once per warm instance. */
 let districtCache: string[] | null = null;
@@ -123,7 +123,6 @@ export type Deps = {
   icircles?: IcOps & { posting(n: string): Promise<boolean>; keepVoice(n: string, mediaId: string, phoneNumberId: string | null): Promise<boolean> };
   specialDue?(): Promise<{ row: SpecialDue; phoneNumberId: string | null }[]>;
   /** v41: Interest Circles evening jobs (only people inside the free 24-hour window; once a day). */
-  icJobsDue?(): Promise<{ row: IcDue; phoneNumberId: string | null }[]>;
   driverNews?(): Promise<{ news: DriverNews; phoneNumberId: string | null }[]>;
   /** v17: driver messages to deliver on WhatsApp (each returned once). */
   autoMsgs?(): Promise<{ phone: string; body: string; driver_name: string | null; phoneNumberId: string | null }[]>;
@@ -393,15 +392,8 @@ export async function sendAutoNews(deps: Deps, env: Env) {
       deps.log("special_weekly", { status: r.status });
     }
   }
-  // v41: Interest Circles — today's 3 matching jobs, 7 PM India time, only inside WhatsApp's free 24-hour window.
-  if (deps.icJobsDue) {
-    for (const { row, phoneNumberId } of await deps.icJobsDue().catch(() => [])) {
-      if (!/^\d{6,15}$/.test(row.phone) || !row.jobs?.length) continue;
-      const r = await send({ messaging_product: "whatsapp", to: row.phone, type: "text", text: { body: dailyJobsText(row), preview_url: false } }, phoneNumberId);
-      await deps.store.recordOutbound({ to: row.phone, kind: "alert", reply_to: `icjobs:${row.phone}:${new Date().toISOString().slice(0, 10)}`, wa_message_id: r.id, status: r.status, error: r.error });
-      deps.log("ic_daily_jobs", { status: r.status });
-    }
-  }
+  // v44: Circles live inside the Bharose AI Store and have no jobs (owner, 30 Nov 2026: "jobs is a page, circles is a vault");
+  // the v41 evening jobs message is gone (cron rxf-ic-daily-jobs unscheduled). Jobs stay on main menu 9.
   // v17: the driver's quick messages.
   if (!deps.autoMsgs) return;
   for (const x of await deps.autoMsgs()) {
@@ -998,10 +990,8 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
     async report(n, k) { const r = (await icRpc("ic_report_svc", { p_phone: n, p_n: k })) ?? { ok: false }; log("ic_report", { ok: !!r.ok, hidden: !!r.hidden }); return r; },
     async who(n) { return (await icRpc("ic_who_svc", { p_phone: n })) ?? { ok: false }; },
     async leave(n) { return (await icRpc("ic_leave_svc", { p_phone: n })) ?? { ok: false }; },
-    async jobs(n) { return (await icRpc("ic_jobs_svc", { p_phone: n })) ?? { ok: false }; },
     async talk(n, name) { const r = (await icRpc("ic_talk_svc", { p_phone: n, p_name: name })) ?? { ok: false }; log("ic_talk", { ok: !!r.ok, reason: r.reason ?? null }); return r; },
     async answer(n, id, yes) { return (await icRpc("ic_talk_answer_svc", { p_phone: n, p_id: id, p_yes: yes })) ?? { ok: false }; },
-    async daily(n, on) { return (await icRpc("ic_jobs_daily_svc", { p_phone: n, p_on: on })) ?? { ok: false }; },
     async posting(n) { const r = (await icRpc("ic_me_svc", { p_phone: n })) as IcMe | null; return !!r?.posting; },
     async keepVoice(n, mediaId, phoneNumberId) {
       const id = await keepAudio(mediaId, phoneNumberId, "ic_note");
@@ -1447,15 +1437,6 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
     jobs,
     vault,
     store, ops, seva, shops: shopsOps, autos, voice, later, drivers, circle, kids: kidsOps, classes, icircles, background, log,
-    async icJobsDue() {
-      const rows = (must(await db.rpc("ic_jobs_due_svc")).data ?? []) as IcDue[];
-      const out: { row: IcDue; phoneNumberId: string | null }[] = [];
-      for (const row of rows) {
-        const last = must(await db.from("whatsapp_inbox").select("phone_number_id").eq("from_number", row.phone).order("received_at", { ascending: false }).limit(1).maybeSingle());
-        out.push({ row, phoneNumberId: last.data?.phone_number_id ?? null });
-      }
-      return out;
-    },
     async specialDue() {
       const rows = (must(await db.rpc("special_wa_due_svc")).data ?? []) as SpecialDue[];
       const out: { row: SpecialDue; phoneNumberId: string | null }[] = [];
