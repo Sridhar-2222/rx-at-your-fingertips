@@ -5,7 +5,7 @@ import { KidsCorner } from "@/components/kids/kids-corner";
 // Stays open in bot-only mode (lib/bot-only.ts KEPT_SECTIONS) so the WhatsApp Kids' Corner can link here.
 // ?s=<screen> keeps the open screen in the address, so the phone's Back / Forward move between Kids' screens.
 export const Route = createFileRoute("/kids")({
-  validateSearch: (s: Record<string, unknown>): { s?: string } => (typeof s.s === "string" && s.s.length <= 12 ? { s: s.s } : {}),
+  validateSearch: (s: Record<string, unknown>): { s?: string } => (typeof s["s"] === "string" && s["s"].length <= 12 ? { s: s["s"] } : {}),
   head: () => ({
     meta: [
       { title: "Kids' Corner — Fingertip" },
