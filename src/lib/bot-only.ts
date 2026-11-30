@@ -11,11 +11,15 @@ export const BOT_ONLY = true;
 /** Pages that stay: required legal pages (Meta / Google), contact, and linking an email account to a WhatsApp number. */
 export const KEPT_PATHS = ["/privacy", "/pages-privacy", "/delete-account", "/terms", "/contact", "/auth", "/reset-password", "/whatsapp-link"] as const;
 
+/** Sections that stay open with all their pages. Groups (owner, 30 Nov 2026: "Open groups"): WhatsApp bots cannot run
+ *  group chats, so Groups is the one Bharose AI Store feature kept open in bot-only mode (docs/PLAN-WA-FIRST.md rule 3). */
+export const KEPT_SECTIONS = ["/vault/groups"] as const;
+
 /** Does this pathname still show its own page in bot-only mode? ("/" shows the bot landing instead.) */
 export function pageStays(pathname: string): boolean {
   if (!BOT_ONLY) return true;
   const p = pathname.replace(/\/+$/, "") || "/";
-  return (KEPT_PATHS as readonly string[]).includes(p);
+  return (KEPT_PATHS as readonly string[]).includes(p) || KEPT_SECTIONS.some((s) => p === s || p.startsWith(`${s}/`));
 }
 
 export const BOT_CHAT_URL = `https://wa.me/${WHATSAPP_BOT_NUMBER}?text=Hi`;
