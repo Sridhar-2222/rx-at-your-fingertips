@@ -12,8 +12,10 @@ export const BOT_ONLY = true;
 export const KEPT_PATHS = ["/privacy", "/pages-privacy", "/delete-account", "/terms", "/contact", "/auth", "/reset-password", "/whatsapp-link"] as const;
 
 /** Sections that stay open with all their pages. Groups (owner, 30 Nov 2026: "Open groups"): WhatsApp bots cannot run
- *  group chats, so Groups is the one Bharose AI Store feature kept open in bot-only mode (docs/PLAN-WA-FIRST.md rule 3). */
-export const KEPT_SECTIONS = ["/vault/groups"] as const;
+ *  group chats, so Groups is the one Bharose AI Store feature kept open in bot-only mode (docs/PLAN-WA-FIRST.md rule 3).
+ *  Kids' Corner (owner, 30 Nov 2026: "right from the screen you will have to develop everything"): the games, music and
+ *  family videos need a screen, and the page sends nothing about the child anywhere, so it stays open too. */
+export const KEPT_SECTIONS = ["/vault/groups", "/kids"] as const;
 
 /** Does this pathname still show its own page in bot-only mode? ("/" shows the bot landing instead.) */
 export function pageStays(pathname: string): boolean {

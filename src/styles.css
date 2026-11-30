@@ -144,3 +144,17 @@ main p.text-muted-foreground:not([role]):not(li p):not(td p):not(label p),
 main p[role="note"] {
   display: none;
 }
+
+/* Kids' Corner (/kids): friends pop out of the screen, bob while they talk, clouds drift. Still when the phone asks for
+   reduced motion. */
+@keyframes kids-peek { 0% { transform: translateY(120%) scale(0.4); opacity: 0; } 60% { transform: translateY(-10%) scale(1.08); opacity: 1; } 100% { transform: translateY(0) scale(1); opacity: 1; } }
+@keyframes kids-bob { 0%, 100% { transform: translateY(0) rotate(0); } 25% { transform: translateY(-6px) rotate(-4deg); } 75% { transform: translateY(-3px) rotate(4deg); } }
+@keyframes kids-pop { 0% { transform: scale(0.6); opacity: 0; } 70% { transform: scale(1.06); opacity: 1; } 100% { transform: scale(1); } }
+@keyframes kids-float { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(14px); } }
+.kids-peek { animation: kids-peek 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.3) both; }
+.kids-bob { animation: kids-bob 1.2s ease-in-out infinite; }
+.kids-pop { animation: kids-pop 0.45s ease-out both; }
+.kids-float { animation: kids-float 6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .kids-peek, .kids-bob, .kids-pop, .kids-float { animation: none; }
+}
