@@ -1,4 +1,4 @@
--- Learn & Teach (20261130150000_learn_teach). Synthetic people only.
+-- Learn & Teach (20261130094117_learn_teach). Synthetic people only.
 -- e101 music teacher, e102 tutor, e103 learner (parent), e104 second learner, e105 platform owner.
 reset role;
 insert into auth.users(id, email) values

@@ -1,7 +1,7 @@
 // Learn & Teach (owner, 30 Nov 2026): one page, two doors. LEARNERS browse announcements, ask to join, or post what
 // they want to learn; TEACHERS & SHARERS (music & dance, school teachers & tutors, video makers, crafts / sports /
 // elders, anyone else) keep one card with their own subjects and announce classes, batches, videos and events.
-// Database: migration 20261130150000_learn_teach (tables lt_*, functions lt_*, private bucket learn-media).
+// Database: migration 20261130094117_learn_teach (tables lt_*, functions lt_*, private bucket learn-media).
 // Phones are never public: a phone given by a person reaches only the other side of an ACCEPTED request.
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";

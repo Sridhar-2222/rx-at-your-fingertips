@@ -43,7 +43,7 @@ describe("learn & teach rules", () => {
   });
   test("kinds are the same list as the database", () => {
     const sql = readFileSync(
-      new URL("../../supabase/migrations/20261130150000_learn_teach.sql", import.meta.url),
+      new URL("../../supabase/migrations/20261130094117_learn_teach.sql", import.meta.url),
       "utf8",
     );
     for (const k of KINDS) expect(sql).toContain(`'${k}'`);
