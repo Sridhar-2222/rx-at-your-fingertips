@@ -25,8 +25,8 @@ how it is deployed, what is live, and what is still to do. Read it together with
 |---|---|
 | Live bot number | +91 78424 49808 (`wa.me/917842449808`) |
 | Supabase project | `fsftbvchnifshndssowe` |
-| Bot Edge Function | `smooth-responder` (verify_jwt false). **Live: v41 = version 99** |
-| Bot source | `whatsapp/smooth-responder-v36/` (folder name is old; it holds v36…v41) |
+| Bot Edge Function | `smooth-responder` (verify_jwt false). **Live: v42 = version 100** (playful Circles) |
+| Bot source | `whatsapp/smooth-responder-v36/` (folder name is old; it holds v36…v42) |
 | Main site | https://rx-fingertip.lovable.app (Lovable project `f3e49536-7326-4203-921e-1eb222f08bb1`) |
 | Store app copy | https://fingertip-vault.lovable.app (Lovable project "Fingertip Vault app v3", `452e4dc9-bf6f-4abe-a79e-3ae8a30f3383`) |
 | Old Store copies (owner may delete) | "Fingertip Vault" `8d284332…` (fingertip-vault-old), "Fingertip Vault app" `54586ca4…` (fingertip-vault-prev) |
@@ -95,10 +95,16 @@ Corner. Full notes: last two entries of `whatsapp/AGENTS.md`.
    (a 500 "boot_failed" means hash or client name is wrong → roll back by redeploying the previous loader).
 8. Record in `whatsapp/AGENTS.md` and the repo loader file; PR + merge (gh api REST works; GraphQL does not).
 
-Rollback lines (loader): v40 `777e82c8…d128cb` "Vu"; v39 `fa445072…42e2ac` "bu" (full values in
+Rollback lines (loader): v41 `8bdeb92c…bee181` "Xu"; v40 `777e82c8…d128cb` "Vu"; v39 `fa445072…42e2ac` "bu" (full values in
 `whatsapp/smooth-responder-v36/loader/index.js`).
 
-## 4. NEXT — what the owner asked for and is waiting on
+### 2c. Bot v42 — playful Circles (LIVE, version 100)
+All four items below are now BUILT and live, plus a youth tone: 📸 photos / 🎥 own clips while ✍️ Post is open, 🎯 daily
+challenge per circle, ❤️ 🔥 😂 👏 reactions (`❤️ 3`, `LIKE 3`, or one tap under the wall), ✨ sparks, 🔥 streak, 🌟 star of
+yesterday, 🏆 TOP 5, 🔔 pings to members inside the free window (MUTE / UNMUTE). Migration `20261130150000_ic_fun.sql`.
+Details: last entry of `whatsapp/AGENTS.md`. Rollback: loader lines to v41 (`8bdeb92c…`, "Xu").
+
+## 4. NEXT — (items 1–4 below were built in v42; kept for the record)
 
 The owner's message (30 Nov): circles need real activity — "video clips, self-post videos, skill display,
 activities, chat space". Proposed and awaiting "build":
