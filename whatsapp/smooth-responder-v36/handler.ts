@@ -63,6 +63,7 @@ import { handleClasses, type LtOps } from "./classes.ts";
 import { handleKids, kidsActive, VOICE as KIDS_VOICE, type KidsOps, type KidsRow } from "./kids.ts";
 import { FAILED as CIRCLE_FAILED, handleCircle, type CircleMe, type CircleOps } from "./circle.ts";
 import { FAILED as IC_FAILED, POSTED as IC_POSTED, handleCircles, type IcMe, type IcOps } from "./circles.ts";
+import { handleTemple, type TempleOps, type TEvent, type Temple, type TUser } from "./temple.ts";
 import { EMERGENCY_TYPES, handleCare, type CareOps, type Hospital } from "./care.ts";
 /** v36: district names of the hospital directory, read once per warm instance. */
 let districtCache: string[] | null = null;
@@ -121,6 +122,8 @@ export type Deps = {
   circle?: CircleOps & { recording(n: string): Promise<boolean>; keep(n: string, mediaId: string, phoneNumberId: string | null): Promise<string | null> };
   /** v40: Interest Circles for everyone (ic_* functions); a voice note while Post is open goes on the circle wall. */
   icircles?: IcOps & { posting(n: string): Promise<boolean>; keepVoice(n: string, mediaId: string, phoneNumberId: string | null): Promise<boolean> };
+  /** v44: Temple Doorway (temple_* tables, service role only). */
+  temple?: TempleOps;
   specialDue?(): Promise<{ row: SpecialDue; phoneNumberId: string | null }[]>;
   /** v41: Interest Circles evening jobs (only people inside the free 24-hour window; once a day). */
   driverNews?(): Promise<{ news: DriverNews; phoneNumberId: string | null }[]>;
@@ -266,7 +269,7 @@ export async function processRow(id: number, deps: Deps, env: Env) {
       }
       return voice1 ? voice1(m) : null;
     } : voice1;
-    const hook = deps.classes || deps.icircles || deps.kids || deps.circle || deps.care || deps.chem || deps.rolemenu || deps.bizmenu || deps.drivers || deps.waJobs || deps.hj || deps.vault || deps.jobs || deps.kaJoin || ops || seva || shops || autos || later || deps.guard ? async (m: Parameters<typeof handleOps>[0], lang: Lang) => {
+    const hook = deps.temple || deps.classes || deps.icircles || deps.kids || deps.circle || deps.care || deps.chem || deps.rolemenu || deps.bizmenu || deps.drivers || deps.waJobs || deps.hj || deps.vault || deps.jobs || deps.kaJoin || ops || seva || shops || autos || later || deps.guard ? async (m: Parameters<typeof handleOps>[0], lang: Lang) => {
       // v18: a held number starts nothing (no ride search, shop, Seva or Vault step) and gets no reply.
       if (held.has(m.from)) return null;
       // v34: a tap on a role-menu row ("rm.<role>.<n>") is only ever ours, so it wins over any waiting step.
@@ -276,6 +279,10 @@ export async function processRow(id: number, deps: Deps, env: Env) {
         if (tap && "reply" in tap) return tap.reply;
         if (tap) m = { ...m, text: tap.word };
       }
+      // v44: Temple Doorway (TEMPLE, TD- invite codes, td:* taps, and its own steps while one waits). A database
+      // problem here never stops the rest of the bot.
+      const td = deps.temple ? await handleTemple(m, lang, deps.temple).catch((e) => { deps.log("temple_error", { e: String((e as Error)?.message ?? e).slice(0, 120) }); return undefined; }) : undefined;
+      if (td !== undefined) return td;
       // v36: hospital and ambulance numbers in chat (HOSPITAL [district or town], 7 on the front desk).
       const cr = deps.care ? await handleCare(m, lang, deps.care) : undefined;
       if (cr !== undefined) return cr;
@@ -972,6 +979,87 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
     async ask(n, post, name, share) { const r = await ltRpc("lt_wa_ask", { p_number: n, p_post: post, p_name: name, p_share_phone: share }); log("lt_asked"); return r; },
     async answer(n, req, accept) { const r = await ltRpc("lt_wa_answer", { p_number: n, p_request: req, p_accept: accept }); log("lt_answered", { accept }); return r; },
   };
+  // v44: Temple Doorway. temple_* tables are service-role only (migration temple_doorway). Only a video sent during the
+  // Share-video step is downloaded and re-uploaded to our number (≤16 MB, MP4/3GP).
+  const EV_COLS = "id, code, owner_phone_e164, title, event_type, status, is_public, youtube_url, video_media_id, temple_id, starts_at, expires_at, share_token, owner:temple_bot_users!temple_events_owner_phone_e164_fkey(display_name)";
+  // deno-lint-ignore no-explicit-any
+  const evOf = (r: any): TEvent => ({ ...r, owner_name: r?.owner?.display_name ?? null, owner: undefined });
+  const nowIso = () => new Date().toISOString();
+  const TD_ALPHA = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+  const rand = (len: number, alpha: string) => { const b = crypto.getRandomValues(new Uint8Array(len)); return Array.from(b, (x) => alpha[x % alpha.length]).join(""); };
+  const templeOps: TempleOps = {
+    botNumber: (env?.("BS_BOT_NUMBER") ?? "917842449808").replace(/\D/g, "") || "917842449808",
+    async user(n) {
+      const r = must(await db.from("temple_bot_users").select("phone_e164, display_name, role, language, state, state_data, registered_at, last_at").eq("phone_e164", n).maybeSingle());
+      return (r.data as TUser | null) ?? null;
+    },
+    async saveUser(n, patch) { must(await db.from("temple_bot_users").upsert({ phone_e164: n, ...patch, updated_at: nowIso() })); },
+    async removeUser(n) { must(await db.from("temple_bot_users").delete().eq("phone_e164", n)); log("temple_deleted"); },
+    async createEvent(e) {
+      for (let i = 0; i < 5; i++) {
+        const code = `TD-${rand(6, TD_ALPHA)}`;
+        const share_token = rand(32, "0123456789abcdef");
+        const r = await db.from("temple_events").insert({ ...e, code, share_token, mode: "normal" }).select(EV_COLS).single();
+        if (!r.error) { log("temple_event", { type: e.event_type, pub: e.is_public }); return evOf(r.data); }
+        if (r.error.code !== "23505") throw new Error(r.error.message);
+      }
+      throw new Error("temple_code_clash");
+    },
+    async updateEvent(id, patch) { must(await db.from("temple_events").update({ ...patch, updated_at: nowIso() }).eq("id", id)); },
+    async event(code) {
+      const r = must(await db.from("temple_events").select(EV_COLS).eq("code", code).maybeSingle());
+      return r.data ? evOf(r.data) : null;
+    },
+    async myEvents(n) {
+      const r = must(await db.from("temple_events").select(EV_COLS).eq("owner_phone_e164", n).order("created_at", { ascending: false }).limit(9));
+      return (r.data ?? []).map(evOf);
+    },
+    async liveEvents() {
+      const r = must(await db.from("temple_events").select(EV_COLS).eq("is_public", true).eq("status", "live").gt("expires_at", nowIso()).order("updated_at", { ascending: false }).limit(9));
+      return (r.data ?? []).map(evOf);
+    },
+    async joinedEvents(n) {
+      const j = must(await db.from("temple_invites").select("event_id").eq("phone_e164", n).order("joined_at", { ascending: false }).limit(30));
+      const ids = (j.data ?? []).map((x: { event_id: string }) => x.event_id);
+      if (!ids.length) return [];
+      const r = must(await db.from("temple_events").select(EV_COLS).in("id", ids).neq("status", "cancelled").gt("expires_at", nowIso()).order("created_at", { ascending: false }).limit(9));
+      return (r.data ?? []).map(evOf);
+    },
+    async join(eventId, n) {
+      const c = must(await db.from("temple_invites").select("event_id", { count: "exact", head: true }).eq("event_id", eventId));
+      if ((c.count ?? 0) >= 500) return;
+      must(await db.from("temple_invites").upsert({ event_id: eventId, phone_e164: n }, { onConflict: "event_id,phone_e164", ignoreDuplicates: true }));
+    },
+    async joined(eventId, n) { return !!must(await db.from("temple_invites").select("event_id").eq("event_id", eventId).eq("phone_e164", n).maybeSingle()).data; },
+    async invitees(eventId) {
+      const r = must(await db.from("temple_invites").select("phone_e164").eq("event_id", eventId).limit(500));
+      return (r.data ?? []).map((x: { phone_e164: string }) => x.phone_e164);
+    },
+    async act(eventId, n, action, note) { must(await db.from("temple_participation").insert({ event_id: eventId, watcher_phone_e164: n, action, note: note ?? null })); },
+    async countActs(eventId, action) {
+      const r = must(await db.from("temple_participation").select("id", { count: "exact", head: true }).eq("event_id", eventId).eq("action", action));
+      return r.count ?? 0;
+    },
+    async actsSince(n, action, sinceIso, eventId) {
+      let q = db.from("temple_participation").select("id", { count: "exact", head: true }).eq("watcher_phone_e164", n).eq("action", action).gte("created_at", sinceIso);
+      if (eventId) q = q.eq("event_id", eventId);
+      return must(await q).count ?? 0;
+    },
+    async blessings(eventId) {
+      const r = must(await db.from("temple_participation").select("note, created_at, who:temple_bot_users!temple_participation_watcher_fkey(display_name)").eq("event_id", eventId).eq("action", "blessing").order("created_at", { ascending: false }).limit(15));
+      // deno-lint-ignore no-explicit-any
+      return (r.data ?? []).map((x: any) => ({ name: x.who?.display_name ?? null, note: String(x.note ?? ""), at: x.created_at }));
+    },
+    async addTemple(t) { return must(await db.from("temple_temples").insert(t).select("id, name, town, lat, lng, added_by").single()).data as Temple; },
+    async temples() { return (must(await db.from("temple_temples").select("id, name, town, lat, lng, added_by").eq("hidden", false).order("created_at", { ascending: false }).limit(9)).data ?? []) as Temple[]; },
+    async templesBy(n) { return must(await db.from("temple_temples").select("id", { count: "exact", head: true }).eq("added_by", n)).count ?? 0; },
+    async temple(id) { return (must(await db.from("temple_temples").select("id, name, town, lat, lng, added_by").eq("id", id).maybeSingle()).data as Temple | null) ?? null; },
+    async keepVideo(mediaId, phoneNumberId) { return await keepMediaFile(mediaId, phoneNumberId, "temple_video", "video"); },
+    playerUrl(token) {
+      const base = (env?.("TEMPLE_PLAYER_URL") ?? "").trim();
+      return /^https:\/\/[^\s?#]+$/.test(base) ? `${base}?t=${encodeURIComponent(token)}` : null;
+    },
+  };
   // v40: Interest Circles. ic_* functions are service-role only (migration 20261130120000_interest_circles).
   const icRpc = async (fn: string, args: Record<string, unknown>) => must(await db.rpc(fn, args)).data;
   const icircles: NonNullable<Deps["icircles"]> = {
@@ -1436,7 +1524,7 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
     kaJoin,
     jobs,
     vault,
-    store, ops, seva, shops: shopsOps, autos, voice, later, drivers, circle, kids: kidsOps, classes, icircles, background, log,
+    store, ops, seva, shops: shopsOps, autos, voice, later, drivers, circle, kids: kidsOps, classes, icircles, temple: templeOps, background, log,
     async specialDue() {
       const rows = (must(await db.rpc("special_wa_due_svc")).data ?? []) as SpecialDue[];
       const out: { row: SpecialDue; phoneNumberId: string | null }[] = [];
