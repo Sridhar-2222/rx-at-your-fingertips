@@ -1097,6 +1097,48 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
       }
       return flowCache.map.get(name) ?? null;
     },
+    // v49: Decorate & share (temple_decor / temple_decor_photos, private bucket temple-media; migration 20261201031816).
+    async decor(eventId) {
+      const r = must(await db.from("temple_decor").select("decor, version").eq("event_id", eventId).maybeSingle()).data as { decor: Record<string, unknown>; version: number } | null;
+      return r ?? null;
+    },
+    async saveDecor(eventId, d) {
+      const old = must(await db.from("temple_decor").select("version").eq("event_id", eventId).maybeSingle()).data as { version: number } | null;
+      const version = (old?.version ?? 0) + 1;
+      must(await db.from("temple_decor").upsert({ event_id: eventId, decor: d, version, updated_at: nowIso() }));
+      log("temple_decor_saved");
+      return version;
+    },
+    async photoCount(eventId) { return must(await db.from("temple_decor_photos").select("id", { count: "exact", head: true }).eq("event_id", eventId)).count ?? 0; },
+    async keepPhoto(eventId, mediaId, _pnid) {
+      const token = env?.("WHATSAPP_ACCESS_TOKEN");
+      if (!token) return "bad";
+      if ((must(await db.from("temple_decor_photos").select("id", { count: "exact", head: true }).eq("event_id", eventId)).count ?? 0) >= 5) return "limit";
+      const info = await metaGet(mediaId, token);
+      const mime = String(info.mime_type ?? "").toLowerCase().split(";")[0]!.trim();
+      if (!/^image\/(jpeg|png|webp)$/.test(mime) || (info.file_size ?? 0) > 5 * 1024 * 1024) { log("temple_photo_type"); return "bad"; }
+      const file = await fetch(info.url!, { headers: { Authorization: `Bearer ${token}` } });
+      if (!file.ok) return "bad";
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      if (bytes.length > 5 * 1024 * 1024) return "bad";
+      const path = `${eventId}/${crypto.randomUUID()}.${mime === "image/png" ? "png" : mime === "image/webp" ? "webp" : "jpg"}`;
+      const up = await db.storage.from("temple-media").upload(path, bytes, { contentType: mime, upsert: false });
+      if (up.error) { log("temple_photo_upload", { e: up.error.message.slice(0, 80) }); return "bad"; }
+      const ins = await db.from("temple_decor_photos").insert({ event_id: eventId, path, mime, sort: Date.now() % 1_000_000_000 });
+      if (ins.error) { await db.storage.from("temple-media").remove([path]); return /photo_limit/.test(ins.error.message) ? "limit" : "bad"; }
+      log("temple_photo_kept");
+      return "ok";
+    },
+    cardUrl(token, version) {
+      const base = (env?.("SUPABASE_URL") ?? "").replace(/\/+$/, "");
+      return /^https:\/\/[a-z0-9.-]+$/.test(base) && /^[0-9a-f]{32,64}$/.test(token) ? `${base}/functions/v1/temple-card?t=${token}&card=1&v=${version}` : null;
+    },
+    // The decorated page link is sent only once the page is published (Edge secret TEMPLE_PAGE_ON=1).
+    pageUrl(token) {
+      if ((env?.("TEMPLE_PAGE_ON") ?? "").trim() !== "1") return null;
+      const site = (env?.("APP_PUBLIC_URL") || "https://rx-fingertip.lovable.app").replace(/\/+$/, "");
+      return /^[0-9a-f]{32,64}$/.test(token) ? `${site}/temple?d=${token}` : null;
+    },
     playerUrl(token) {
       const base = (env?.("TEMPLE_PLAYER_URL") ?? "").trim();
       return /^https:\/\/[^\s?#]+$/.test(base) ? `${base}?t=${encodeURIComponent(token)}` : null;

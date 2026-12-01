@@ -65,6 +65,8 @@ export function flowReply(raw: unknown): { token: string; data: Record<string, s
   for (const [k, v] of Object.entries(o as Record<string, unknown>).slice(0, 21)) {
     if (k === "flow_token" || !/^[a-z_]{1,30}$/.test(k)) continue;
     if (typeof v === "string" || typeof v === "number" || typeof v === "boolean") data[k] = String(v).slice(0, 1000);
+    // v49: tick boxes (CheckboxGroup) arrive as a list of ids → "a,b,c".
+    else if (Array.isArray(v) && v.length <= 30 && v.every((x) => typeof x === "string" && /^[\w-]{1,40}$/.test(x))) data[k] = v.join(",");
   }
   return { token, data };
 }
