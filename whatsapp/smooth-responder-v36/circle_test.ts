@@ -48,7 +48,7 @@ Deno.test("circle: STAND opens the three buttons", async () => {
   const r = await handleCircle(msg("stand"), "en", ops);
   assertEquals(r?.[0]?.buttons?.map((b) => b.id), [CB.here, CB.who, CB.wall]);
   assert(r?.[0]?.text?.includes("Kothirampur"));
-  assert(r?.[0]?.text?.includes("Bharose AI Store"));
+  assert(r?.[0]?.text?.includes("భరోసే AI స్టోర్"), "Telugu only (owner, 1 Dec 2026)");
   const te = await handleCircle(msg(CB.menu), "te", ops);
   assert(te?.[0]?.text?.includes("భరోసే AI స్టోర్"));
 });
@@ -79,7 +79,7 @@ Deno.test("circle: I'm here lists who is at the stand", async () => {
   const { ops, calls } = fake(member);
   const r = await handleCircle(msg(CB.here, "interactive"), "en", ops);
   assertEquals(calls, ["me", "here:true"]);
-  assert(r?.[0]?.text?.includes("Ravi, you"));
+  assert(r?.[0]?.text?.includes("Ravi, మీరు"));
   const te = await handleCircle(msg("ఇక్కడ ఉన్నా"), "te", fake(member).ops);
   assert(te?.[0]?.text?.includes("మీరు"));
 });
@@ -99,7 +99,7 @@ Deno.test("circle: Stand wall plays notes as audio and opens the voice window", 
   assertEquals(calls, ["me", "wall", "record"]);
   assertEquals(r.filter((o) => o.audio).map((o) => o.audio?.id), ["MID123"]);
   assert(r.some((o) => o.text?.includes("Srinu → Ravi")));
-  assert(r[r.length - 1]?.text?.includes("hold the 🎤 mic"));
+  assert(r[r.length - 1]?.text?.includes("మైక్ నొక్కి పట్టి"));
 });
 
 Deno.test("circle: a kept voice note gets a quiet confirmation; the marker is checked in the database", async () => {
@@ -107,9 +107,9 @@ Deno.test("circle: a kept voice note gets a quiet confirmation; the marker is ch
   const id = "0b0b0b0b-1111-2222-3333-444455556666";
   const r = await handleCircle(msg(`CIRCLE_SAVED:${id}`), "en", ops);
   assertEquals(calls, [`saved:${id}`]);
-  assert(r?.[0]?.text?.includes("stand wall for 24 hours"));
+  assert(r?.[0]?.text?.includes("స్టాండ్ గోడపై ఉంది"));
   const f = await handleCircle(msg("CIRCLE_FAILED"), "en", ops);
-  assert(f?.[0]?.text?.includes("under 1 minute"));
+  assert(f?.[0]?.text?.includes("1 నిమిషం లోపు"));
 });
 
 Deno.test("circle: SHOUT reaches the friend with a family-forward line", async () => {
@@ -117,12 +117,12 @@ Deno.test("circle: SHOUT reaches the friend with a family-forward line", async (
   const r = await handleCircle(msg("SHOUT Srinu helped with my puncture"), "en", ops) ?? [];
   assertEquals(calls, ["me", "shout:Srinu:helped with my puncture"]);
   assertEquals(r[1]?.to, "919000000002");
-  assert(r[1]?.text?.includes("Forward this to your family"));
+  assert(r[1]?.text?.includes("కుటుంబానికి"));
   const te = await handleCircle(msg("శభాష్ శ్రీను సాయం చేశాడు"), "te", fake(member).ops) ?? [];
   assert(te[1]?.text?.includes("కుటుంబానికి"));
   const no = await handleCircle(msg("SHOUT nobody"), "en", fake(member).ops) ?? [];
   assertEquals(no.length, 1);
-  assert(no[0]?.text?.includes("No driver called"));
+  assert(no[0]?.text?.includes("పేరుతో డ్రైవర్ దొరకలేదు"));
 });
 
 Deno.test("circle: texts name no ride, passenger or medicine and never say 'app'", () => {
@@ -170,14 +170,14 @@ Deno.test("circle: opening the circle shows open chat requests", async () => {
 
 Deno.test("circle: GROUP gives the stand's group link or how to add one; GROUP <link> saves it", async () => {
   const none = await handleCircle(msg("GROUP"), "en", fake(member).ops) ?? [];
-  assert(none[0]?.text?.includes("GROUP https://chat.whatsapp.com/"));
+  assert(none[0]?.text?.includes("గ్రూప్ https://chat.whatsapp.com/"));
   const withLink = { ...member, stand: { id: "s1", name: "Kothirampur", group_link: "https://chat.whatsapp.com/AbCdEfGhIj12" } };
   const has = await handleCircle(msg("గ్రూప్"), "te", fake(withLink).ops) ?? [];
   assert(has[0]?.text?.includes("https://chat.whatsapp.com/AbCdEfGhIj12"));
   const f = fake(member);
   const set = await handleCircle(msg("GROUP https://chat.whatsapp.com/AbCdEfGhIj12"), "en", f.ops) ?? [];
   assertEquals(f.calls, ["me", "group:https://chat.whatsapp.com/AbCdEfGhIj12"]);
-  assert(set[0]?.text?.includes("Saved"));
+  assert(set[0]?.text?.includes("గ్రూప్ లింక్ ఉంచాం"));
   // other links are not ours
   assertEquals(await handleCircle(msg("GROUP https://example.com/x"), "en", fake(member).ops), undefined);
 });

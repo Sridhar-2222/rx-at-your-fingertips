@@ -45,7 +45,7 @@ import { intentOf, nextStatus, outBody, parsePayload, processPayload, verifyChal
 import { handleOps, VAULT_MIME, type Ops, type Pending } from "./ops.ts";
 import { handleSeva, phoneOf, type SevaKind, type SevaOps, type SevaState } from "./seva.ts";
 import { handleShops, type Kept, type ShopOps, type ShopState } from "./shops.ts";
-import { driverMsgText, handleAutos, newsText, passengerHome, type AutoNews, type AutoOps, type Ride } from "./autos.ts";
+import { BOOK_TOKEN, driverMsgText, handleAutos, newsText, passengerHome, type AutoNews, type AutoOps, type Ride } from "./autos.ts";
 import { driverNewsOut, handleDriver, type DriverNews, type DriverOps } from "./drivers.ts";
 import { handleLater, type Draft, type LaterOps } from "./later.ts";
 import { handleKaJoin, type KaJoinOps } from "./kajoin.ts";
@@ -284,6 +284,9 @@ export async function processRow(id: number, deps: Deps, env: Env) {
         if (tap && "reply" in tap) return tap.reply;
         if (tap) m = { ...m, text: tap.word };
       }
+      // v51: the full-screen auto booking page's answer (flow token auto:book) is only ever the auto side's, so it skips
+      // every waiting step of other services.
+      if (autos && m.flow?.token === BOOK_TOKEN) { const fa = await handleAutos(m, lang, autos); if (fa !== undefined) return fa; }
       // v44: Temple Doorway (TEMPLE, TD- invite codes, td:* taps, and its own steps while one waits). A database
       // problem here never stops the rest of the bot.
       const td = deps.temple ? await handleTemple(m, lang, deps.temple).catch((e) => { deps.log("temple_error", { e: String((e as Error)?.message ?? e).slice(0, 120) }); return undefined; }) : undefined;
@@ -758,6 +761,7 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
       const r = must(await db.from("ride_requests").select("id").eq("passenger_phone", n).limit(1));
       return (r.data ?? []).length > 0;
     },
+    async flowId(name) { return await flowIdOf(name); },
     async cancel(n) { return !!must(await db.rpc("cancel_by_phone_svc", { p_passenger_phone: n })).data?.ok; },
     async say(n, body) {
       const r = must(await db.rpc("auto_wa_ride_say_svc", { p_phone: n, p_body: body })).data ?? {};
@@ -1115,6 +1119,48 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
     // v48: WhatsApp Flow screens. temple_flows (server-only) maps a screen to its published flow id; enabled=false or no
     // row = the typed steps. Read at most once a minute per running copy, so switching a screen off takes effect quickly.
     async flowId(name) { return await flowIdOf(name); },
+    // v51: Decorate & share (temple_decor / temple_decor_photos, private bucket temple-media; migration 20261201031816).
+    async decor(eventId) {
+      const r = must(await db.from("temple_decor").select("decor, version").eq("event_id", eventId).maybeSingle()).data as { decor: Record<string, unknown>; version: number } | null;
+      return r ?? null;
+    },
+    async saveDecor(eventId, d) {
+      const old = must(await db.from("temple_decor").select("version").eq("event_id", eventId).maybeSingle()).data as { version: number } | null;
+      const version = (old?.version ?? 0) + 1;
+      must(await db.from("temple_decor").upsert({ event_id: eventId, decor: d, version, updated_at: nowIso() }));
+      log("temple_decor_saved");
+      return version;
+    },
+    async photoCount(eventId) { return must(await db.from("temple_decor_photos").select("id", { count: "exact", head: true }).eq("event_id", eventId)).count ?? 0; },
+    async keepPhoto(eventId, mediaId, _pnid) {
+      const token = env?.("WHATSAPP_ACCESS_TOKEN");
+      if (!token) return "bad";
+      if ((must(await db.from("temple_decor_photos").select("id", { count: "exact", head: true }).eq("event_id", eventId)).count ?? 0) >= 5) return "limit";
+      const info = await metaGet(mediaId, token);
+      const mime = String(info.mime_type ?? "").toLowerCase().split(";")[0]!.trim();
+      if (!/^image\/(jpeg|png|webp)$/.test(mime) || (info.file_size ?? 0) > 5 * 1024 * 1024) { log("temple_photo_type"); return "bad"; }
+      const file = await fetch(info.url!, { headers: { Authorization: `Bearer ${token}` } });
+      if (!file.ok) return "bad";
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      if (bytes.length > 5 * 1024 * 1024) return "bad";
+      const path = `${eventId}/${crypto.randomUUID()}.${mime === "image/png" ? "png" : mime === "image/webp" ? "webp" : "jpg"}`;
+      const up = await db.storage.from("temple-media").upload(path, bytes, { contentType: mime, upsert: false });
+      if (up.error) { log("temple_photo_upload", { e: up.error.message.slice(0, 80) }); return "bad"; }
+      const ins = await db.from("temple_decor_photos").insert({ event_id: eventId, path, mime, sort: Date.now() % 1_000_000_000 });
+      if (ins.error) { await db.storage.from("temple-media").remove([path]); return /photo_limit/.test(ins.error.message) ? "limit" : "bad"; }
+      log("temple_photo_kept");
+      return "ok";
+    },
+    cardUrl(token, version) {
+      const base = (env?.("SUPABASE_URL") ?? "").replace(/\/+$/, "");
+      return /^https:\/\/[a-z0-9.-]+$/.test(base) && /^[0-9a-f]{32,64}$/.test(token) ? `${base}/functions/v1/temple-card?t=${token}&card=1&v=${version}` : null;
+    },
+    // The decorated page link is sent only once the page is published (Edge secret TEMPLE_PAGE_ON=1).
+    pageUrl(token) {
+      if ((env?.("TEMPLE_PAGE_ON") ?? "").trim() !== "1") return null;
+      const site = (env?.("APP_PUBLIC_URL") || "https://rx-fingertip.lovable.app").replace(/\/+$/, "");
+      return /^[0-9a-f]{32,64}$/.test(token) ? `${site}/temple?d=${token}` : null;
+    },
     playerUrl(token) {
       const base = (env?.("TEMPLE_PLAYER_URL") ?? "").trim();
       return /^https:\/\/[^\s?#]+$/.test(base) ? `${base}?t=${encodeURIComponent(token)}` : null;

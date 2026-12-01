@@ -31,7 +31,8 @@ export type DriverOps = {
   say(n: string, body: string): Promise<{ ok: boolean; reason?: string }>;
 };
 
-const T = (l: Lang, te: string, en: string) => (l === "te" ? te : en);
+// Owner, 1 Dec 2026: "Telugu only" for the driver's WhatsApp screens. English lines are kept in the code but never sent.
+const T = (_l: Lang, te: string, _en: string) => te;
 const norm = (s: string) => (s || "").normalize("NFC").toLowerCase().trim();
 
 // Button ids (WhatsApp sends the id back as the message text). Offer buttons carry the ride id.
@@ -70,42 +71,39 @@ const place = (te: string | null, en: string | null) => te ?? en ?? "";
 type Btn = { id: string; title: string };
 const withButtons = (text: string, buttons: Btn[]): Out => ({ text, buttons });
 
-/** The driver menu for the driver's own state: Telugu first, English second. */
+/** The driver menu for the driver's own state. Clean pattern (owner, 1 Dec 2026): short Telugu lines, no emoji, one- or two-word buttons. */
 export function menuFor(lang: Lang, me: DriverMe): Out {
   if (me.ride) {
     const r = me.ride;
-    const to = r.destination_name ?? "";
-    const map = mapLink(r.pickup_lat, r.pickup_lng);
-    const head = T(lang, `🛺 మీ రైడ్ – ${to}\n📞 ప్రయాణికుడు: +${r.passenger_phone}${r.pickup_place ? `\n📍 పికప్: ${r.pickup_place}` : ""}${map ? `\n🗺️ ${map}` : ""}`,
-      `🛺 Your ride – ${to}\n📞 Passenger: +${r.passenger_phone}${r.pickup_place ? `\n📍 Pickup: ${r.pickup_place}` : ""}${map ? `\n🗺️ ${map}` : ""}`);
-    if (r.started) return withButtons(`${head}\n\n${T(lang, "▶️ ట్రిప్ జరుగుతోంది. గమ్యం చేరాక నొక్కండి.", "▶️ Trip is on. Tap when you reach the destination.")}`,
-      [{ id: B.done, title: T(lang, "✅ రైడ్ పూర్తి", "✅ Complete ride") }]);
-    if (r.arrived) return withButtons(`${head}\n\n${T(lang, "🔐 ప్రయాణికుడు చెప్పే 4 అంకెల PIN ఇక్కడ పంపండి.", "🔐 Send the 4-digit PIN the passenger tells you.")}`,
-      [{ id: B.start, title: T(lang, "🔐 PIN ఇవ్వండి", "🔐 Enter PIN") }]);
-    return withButtons(`${head}\n\n${T(lang, "పికప్ చోటుకు చేరాక \"చేరుకున్నాను\" నొక్కండి. ప్రయాణికుడికి చెప్పడానికి 1–3 పంపండి:", "Tap Arrived when you reach the pickup. Reply 1–3 to tell the passenger:")}\n${DRIVER_QUICK.map(([te, en], i) => `${i + 1} – ${T(lang, te, en)}`).join("\n")}`,
-      [{ id: B.arrived, title: T(lang, "📍 చేరుకున్నాను", "📍 I've arrived") }]);
+    const head = rideHead(lang, T(lang, "మీ రైడ్", "Your ride"), r.destination_name, r.passenger_phone, r.pickup_place, r.pickup_lat, r.pickup_lng);
+    if (r.started) return withButtons(`${head}\n\n${T(lang, "రైడ్ జరుగుతోంది.", "Ride is on.")}`, [{ id: B.done, title: T(lang, "పూర్తయింది", "Done") }]);
+    if (r.arrived) return withButtons(`${head}\n\n${T(lang, "ప్రయాణికుడి PIN పంపండి.", "Send the passenger's PIN.")}`, [{ id: B.start, title: T(lang, "PIN ఇవ్వండి", "Enter PIN") }]);
+    return withButtons(`${head}\n\n${T(lang, "ప్రయాణికుడికి చెప్పడానికి:", "To tell the passenger:")}\n${DRIVER_QUICK.map(([te, en], i) => `${i + 1} – ${T(lang, te, en)}`).join("\n")}`,
+      [{ id: B.arrived, title: T(lang, "చేరుకున్నాను", "Arrived") }]);
   }
-  if (me.online) return withButtons(T(lang, `🛺 ${me.name}, మీరు ఆన్‌లైన్‌లో ఉన్నారు. రైడ్ వస్తే ఇక్కడ చెబుతాం – Accept నొక్కండి.\n📍 మీరు కదిలితే "Go online" మళ్ళీ నొక్కి లొకేషన్ పంపండి.`,
-    `🛺 ${me.name}, you are online. When a ride comes you'll see it here – tap Accept.\n📍 If you move far, tap Go online again and share your location.`),
-  [{ id: B.online, title: T(lang, "📍 లొకేషన్ అప్‌డేట్", "📍 Update location") }, { id: B.offline, title: T(lang, "⏹ ఆఫ్‌లైన్", "⏹ Go offline") }, CIRCLE_BTN(lang)]);
-  return withButtons(T(lang, `🛺 ${me.name}, మీరు ఆఫ్‌లైన్‌లో ఉన్నారు. రైడ్లు రావడానికి ఆన్‌లైన్ అవ్వండి.`, `🛺 ${me.name}, you are offline. Go online to get rides.`),
-    [{ id: B.online, title: T(lang, "🟢 ఆన్‌లైన్ అవ్వండి", "🟢 Go online") }, CIRCLE_BTN(lang)]);
+  if (me.online) return withButtons(T(lang, `${me.name}, మీరు ఆన్‌లైన్‌లో ఉన్నారు.\nరైడ్ వస్తే ఇక్కడ వస్తుంది.`, `${me.name}, you are online.\nRides come here.`),
+    [{ id: B.online, title: T(lang, "లొకేషన్ మార్చు", "New location") }, { id: B.offline, title: T(lang, "ఆఫ్‌లైన్", "Offline") }, CIRCLE_BTN(lang)]);
+  return withButtons(T(lang, `${me.name}, మీరు ఆఫ్‌లైన్‌లో ఉన్నారు.`, `${me.name}, you are offline.`),
+    [{ id: B.online, title: T(lang, "ఆన్‌లైన్", "Online") }, CIRCLE_BTN(lang)]);
+}
+/** "<title> → place / passenger / pickup / map" lines, shared by the accept reply and the ride menu. */
+function rideHead(lang: Lang, title: string, to: string | null | undefined, phone: string | undefined, pickup: string | null | undefined, lat?: number | null, lng?: number | null): string {
+  const map = mapLink(lat, lng);
+  return `${title} → ${to ?? ""}\n${T(lang, "ప్రయాణికుడు", "Passenger")}: +${phone ?? ""}${pickup ? `\n${T(lang, "పికప్", "Pickup")}: ${pickup}` : ""}${map ? `\n${map}` : ""}`;
 }
 /** v37: the Stand Circle button on the driver menu (circle.ts takes its id CIRCLE_MENU). */
-const CIRCLE_BTN = (lang: Lang) => ({ id: "CIRCLE_MENU", title: T(lang, "👥 స్టాండ్ సర్కిల్", "👥 Stand Circle") });
+const CIRCLE_BTN = (lang: Lang) => ({ id: "CIRCLE_MENU", title: T(lang, "స్టాండ్ సర్కిల్", "Stand Circle") });
 
-const askLoc = (lang: Lang): Out => ({ askLocation: true, text: T(lang,
-  "📍 ఆన్‌లైన్ అవ్వడానికి మీ ప్రస్తుత లొకేషన్ పంపండి (క్రింద \"Send location\" నొక్కండి). దగ్గరలో ఉన్న రైడ్లు మీకు వస్తాయి.",
-  "📍 To go online, share your current location (tap \"Send location\" below). You'll get rides near you.") });
+const askLoc = (lang: Lang): Out => ({ askLocation: true, text: T(lang, "ఆన్‌లైన్ అవ్వడానికి మీ లొకేషన్ పంపండి.", "Send your location to go online.") });
 
 const plain = (lang: Lang, te: string, en: string): Out[] => [{ text: T(lang, te, en) }];
 const refusal = (lang: Lang, reason?: string): Out[] => {
   switch (reason) {
-    case "taken": case "no_offer": return plain(lang, "ఈ రైడ్ ఇప్పటికే వేరే ఆటోకు వెళ్ళింది లేదా ముగిసింది.", "This ride was already taken or has ended.");
+    case "taken": case "no_offer": return plain(lang, "ఈ రైడ్ ఇప్పటికే వేరే ఆటోకు వెళ్ళింది.", "This ride already went to another auto.");
     case "expired": return plain(lang, "ఈ రైడ్ సమయం ముగిసింది.", "This ride has timed out.");
     case "cancelled": return plain(lang, "ప్రయాణికుడు రైడ్ రద్దు చేశారు.", "The passenger cancelled this ride.");
-    case "driver_not_available": return plain(lang, "మీరు ఇప్పుడు ఖాళీగా లేరు (ఆన్‌లైన్ అవ్వండి లేదా ప్రస్తుత రైడ్ పూర్తి చేయండి).", "You are not free right now (go online, or finish your current ride).");
-    default: return plain(lang, "ఇప్పుడు కుదరలేదు. మళ్ళీ ప్రయత్నించండి.", "That didn't work. Please try again.");
+    case "driver_not_available": return plain(lang, "మీరు ఇప్పుడు ఖాళీగా లేరు.", "You are not free right now.");
+    default: return plain(lang, "కుదరలేదు. మళ్ళీ ప్రయత్నించండి.", "That didn't work. Try again.");
   }
 };
 
@@ -130,8 +128,8 @@ export async function handleDriver(m: Inbound, lang: Lang, ops: DriverOps): Prom
   if (isLoc) {
     const r = await ops.loc(n, m.loc!.lat, m.loc!.lng);
     if (r.reason === "passenger") return undefined;   // the pin belongs to this number's own auto booking
-    if (!r.ok) return plain(lang, "లొకేషన్ అందలేదు. మళ్ళీ పంపండి.", "We couldn't use that location. Please send it again.");
-    return [{ text: T(lang, `🟢 మీరు ఆన్‌లైన్ అయ్యారు (${r.hours ?? 4} గంటలు). దగ్గరలో రైడ్ వస్తే ఇక్కడ చెబుతాం.`, `🟢 You're online for ${r.hours ?? 4} hours. We'll tell you here when a ride comes near you.`) }, await menu()];
+    if (!r.ok) return plain(lang, "లొకేషన్ అందలేదు. మళ్ళీ పంపండి.", "Location not received. Send it again.");
+    return [{ text: T(lang, `మీరు ఆన్‌లైన్ అయ్యారు (${r.hours ?? 4} గంటలు).`, `You're online (${r.hours ?? 4} hours).`) }, await menu()];
   }
 
   // ---- offer buttons ----
@@ -139,12 +137,11 @@ export async function handleDriver(m: Inbound, lang: Lang, ops: DriverOps): Prom
   if (ob || (me.offer && !me.ride && (wordAccept(text) || wordSkip(text)))) {
     const accept = ob ? ob[1]!.toUpperCase() === "ACCEPT" : wordAccept(text);
     const rideId = ob?.[2]?.toLowerCase() ?? null;
-    if (!accept) { await ops.skip(n, rideId); return plain(lang, "సరే, ఈ రైడ్ వదిలేశాం.", "OK, skipped this ride."); }
+    if (!accept) { await ops.skip(n, rideId); return plain(lang, "సరే, వదిలేశాం.", "OK, skipped."); }
     const r = await ops.accept(n, rideId);
     if (!r.ok) return refusal(lang, r.reason);
-    const map = mapLink(r.pickup_lat, r.pickup_lng);
-    return [{ text: T(lang, `✅ రైడ్ మీది! ${r.destination_name ?? ""}\n📞 ప్రయాణికుడు: +${r.passenger_phone}${r.pickup_place ? `\n📍 పికప్: ${r.pickup_place}` : ""}${map ? `\n🗺️ ${map}` : ""}\nప్రయాణికుడికి మీ వివరాలు పంపాం.`,
-      `✅ Ride is yours! ${r.destination_name ?? ""}\n📞 Passenger: +${r.passenger_phone}${r.pickup_place ? `\n📍 Pickup: ${r.pickup_place}` : ""}${map ? `\n🗺️ ${map}` : ""}\nWe've sent your details to the passenger.`) }, await menu()];
+    return [withButtons(rideHead(lang, T(lang, "రైడ్ మీది", "Ride is yours"), r.destination_name, r.passenger_phone, r.pickup_place, r.pickup_lat, r.pickup_lng),
+      [{ id: B.arrived, title: T(lang, "చేరుకున్నాను", "Arrived") }])];
   }
 
   // ---- menu / online / offline ----
@@ -152,59 +149,58 @@ export async function handleDriver(m: Inbound, lang: Lang, ops: DriverOps): Prom
   if (text === B.online || wordOnline(text)) return [askLoc(lang)];
   if (text === B.offline || wordOffline(text)) {
     const r = await ops.off(n);
-    if (r.reason === "busy") return [{ text: T(lang, "రైడ్ నడుస్తోంది – ముందు పూర్తి చేయండి.", "A ride is on – finish it first.") }, await menu()];
-    return plain(lang, "⏹ మీరు ఆఫ్‌లైన్ అయ్యారు. మళ్ళీ \"DRIVER\" పంపండి.", "⏹ You're offline. Send DRIVER to come back.");
+    if (r.reason === "busy") return [{ text: T(lang, "రైడ్ నడుస్తోంది. ముందు పూర్తి చేయండి.", "A ride is on. Finish it first.") }, await menu()];
+    return [await menu()];
   }
 
   // ---- ride steps (only while the driver has a ride) ----
   if (me.ride) {
     if (text === B.arrived || wordArrived(text)) {
       const r = await ops.arrived(n);
-      if (!r.ok) return [{ text: T(lang, "ట్రిప్ ఇప్పటికే మొదలైంది.", "The trip has already started.") }, await menu()];
-      return [{ text: T(lang, "📍 ప్రయాణికుడికి చెప్పాం. వారు చెప్పే 4 అంకెల PIN ఇక్కడ పంపండి.", "📍 Passenger told. Send the 4-digit PIN they say to you here.") }, await menu()];
+      if (!r.ok) return [{ text: T(lang, "రైడ్ ఇప్పటికే మొదలైంది.", "The ride has already started.") }, await menu()];
+      return [withButtons(T(lang, "ప్రయాణికుడికి చెప్పాం.\nవారి PIN పంపండి.", "Passenger told.\nSend their PIN."), [{ id: B.start, title: T(lang, "PIN ఇవ్వండి", "Enter PIN") }])];
     }
-    if (text === B.start) return plain(lang, "🔐 ప్రయాణికుడు చెప్పే 4 అంకెల PIN పంపండి.", "🔐 Send the 4-digit PIN the passenger tells you.");
+    if (text === B.start) return plain(lang, "ప్రయాణికుడి PIN పంపండి.", "Send the passenger's PIN.");
     const pin = text.replace(/[\s-]/g, "");
     if (/^\d{4}$/.test(pin) && !me.ride.started) {
       const r = await ops.start(n, pin);
-      if (r.ok) return [{ text: r.already ? T(lang, "ట్రిప్ ఇప్పటికే మొదలైంది.", "The trip had already started.") : T(lang, "▶️ ట్రిప్ మొదలైంది. సురక్షిత ప్రయాణం!", "▶️ Trip started. Drive safe!") }, await menu()];
-      if (r.reason === "locked") return plain(lang, "🔒 చాలా తప్పు PINలు. 15 నిమిషాల తర్వాత మళ్ళీ ప్రయత్నించండి లేదా ప్రయాణికుడికి కాల్ చేయండి.", "🔒 Too many wrong PINs. Try again in 15 minutes, or call the passenger.");
-      if (r.reason === "wrong") return plain(lang, `❌ PIN తప్పు. ${r.left ?? ""} ప్రయత్నాలు మిగిలాయి. ప్రయాణికుడిని మళ్ళీ అడగండి.`, `❌ Wrong PIN. ${r.left ?? ""} tries left. Ask the passenger again.`);
+      if (r.ok) return [withButtons(r.already ? T(lang, "రైడ్ ఇప్పటికే మొదలైంది.", "The ride had already started.") : T(lang, "రైడ్ మొదలైంది", "Ride started"),
+        [{ id: B.done, title: T(lang, "పూర్తయింది", "Done") }])];
+      if (r.reason === "locked") return plain(lang, "చాలా తప్పు PINలు. 15 నిమిషాల తర్వాత ప్రయత్నించండి.", "Too many wrong PINs. Try again in 15 minutes.");
+      if (r.reason === "wrong") return plain(lang, `PIN తప్పు. ${r.left ?? ""} ప్రయత్నాలు మిగిలాయి.`, `Wrong PIN. ${r.left ?? ""} tries left.`);
       return refusal(lang, r.reason);
     }
     if (text === B.done || wordDone(text)) {
       const r = await ops.done(n);
-      if (r.reason === "not_started") return plain(lang, "ముందు ప్రయాణికుడి PIN తో ట్రిప్ మొదలుపెట్టండి.", "Start the trip with the passenger's PIN first.");
+      if (r.reason === "not_started") return plain(lang, "ముందు PIN తో రైడ్ మొదలుపెట్టండి.", "Start the ride with the PIN first.");
       if (!r.ok) return [await menu()];
-      return [{ text: T(lang, `🙏 రైడ్ పూర్తయింది. ధన్యవాదాలు! ${r.online ? "మీరు ఇంకా ఆన్‌లైన్‌లోనే ఉన్నారు." : "మళ్ళీ రైడ్లకు \"DRIVER\" పంపి ఆన్‌లైన్ అవ్వండి."}`,
-        `🙏 Ride completed. Thank you! ${r.online ? "You're still online." : "Send DRIVER to go online for more rides."}`) }, await menu()];
+      return [{ text: T(lang, "రైడ్ పూర్తయింది. ధన్యవాదాలు.", "Ride done. Thank you.") }, await menu()];
     }
     // 1–3 or the driver's own short words go to the passenger.
     if (!isBotWord(text) && text.length <= 200 && !(/^\d+$/.test(text) && !/^[1-3]$/.test(text))) {
       const q = /^[1-3]$/.test(text) ? DRIVER_QUICK[Number(text) - 1]! : null;
       const r = await ops.say(n, q ? `${q[0]} · ${q[1]}` : text);
-      if (r.ok) return plain(lang, `✅ ప్రయాణికుడికి పంపాం: "${q ? q[0] : text}"`, `✅ Sent to the passenger: "${q ? q[1] : text}"`);
-      if (r.reason === "too_many") return plain(lang, "చాలా మెసేజ్‌లు పంపారు. ప్రయాణికుడికి కాల్ చేయండి.", "Too many messages. Please call the passenger.");
+      if (r.ok) return plain(lang, `ప్రయాణికుడికి పంపాం: "${q ? q[0] : text}"`, `Sent to the passenger: "${q ? q[1] : text}"`);
+      if (r.reason === "too_many") return plain(lang, "చాలా మెసేజ్‌లు. ప్రయాణికుడికి కాల్ చేయండి.", "Too many messages. Call the passenger.");
     }
   }
   return undefined;
 }
 
-/** News from the timer (auto_wa_driver_due_svc) → the message for that driver. Telugu first, English second. */
+/** News from the timer (auto_wa_driver_due_svc) → the message for that driver. Telugu only (owner, 1 Dec 2026). */
 export function driverNewsOut(x: DriverNews): Out | null {
   if (!/^\d{6,15}$/.test(x.phone)) return null;
   const to = x.phone;
   switch (x.kind) {
     case "OFFER": {
       const id = x.ride_id ?? "";
-      const km = x.distance_km === null ? "" : `${x.distance_km} కి.మీ. / km`;
-      const secs = x.expires_at ? Math.max(0, Math.round((new Date(x.expires_at).getTime() - Date.now()) / 1000)) : 0;
-      return { to, text: `🔔 కొత్త రైడ్! / New ride!\n📍 ${km ? `${km} · ` : ""}${x.pickup_place ?? ""}\n➡️ ${x.destination_name ?? ""}\n⏱️ ${secs ? `${secs} సెకన్లు / sec` : ""}`.trim(),
-        buttons: [{ id: `DRV_ACCEPT:${id}`, title: "✅ Accept / అంగీకరించు".slice(0, 20) }, { id: `DRV_SKIP:${id}`, title: "⏭ Skip / వద్దు".slice(0, 20) }] };
+      const km = x.distance_km === null ? "" : `${x.distance_km} కి.మీ. దూరం `;
+      return { to, text: `కొత్త రైడ్: ${km}→ ${x.destination_name ?? ""}${x.pickup_place ? `\nపికప్: ${x.pickup_place}` : ""}`,
+        buttons: [{ id: `DRV_ACCEPT:${id}`, title: "అంగీకరించు" }, { id: `DRV_SKIP:${id}`, title: "వద్దు" }] };
     }
-    case "CLOSED": return { to, text: x.body === "TAKEN" ? "ℹ️ ఆ రైడ్ వేరే ఆటోకు వెళ్ళింది. / That ride went to another auto." : "ℹ️ ఆ రైడ్ ముగిసింది. / That ride has ended." };
-    case "CANCELLED": return { to, text: "❌ ప్రయాణికుడు రైడ్ రద్దు చేశారు. మీరు మళ్ళీ ఖాళీ. / The passenger cancelled the ride. You're free again." };
-    case "MSG": return { to, text: `💬 ప్రయాణికుడు / Passenger: ${(x.body ?? "").slice(0, 300)}` };
+    case "CLOSED": return { to, text: x.body === "TAKEN" ? "ఆ రైడ్ వేరే ఆటోకు వెళ్ళింది." : "ఆ రైడ్ ముగిసింది." };
+    case "CANCELLED": return { to, text: "ప్రయాణికుడు రైడ్ రద్దు చేశారు." };
+    case "MSG": return { to, text: `ప్రయాణికుడు: ${(x.body ?? "").slice(0, 300)}` };
   }
   return null;
 }
