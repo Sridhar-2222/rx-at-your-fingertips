@@ -113,7 +113,7 @@ export function TempleScreen() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, []);
 
-  const feed = useQuery({ queryKey: ["temple", "browse"], queryFn: browse });
+  const feed = useQuery({ queryKey: ["temple", "browse"], queryFn: browse, refetchInterval: 30000, refetchIntervalInBackground: false });
   const me = useQuery({
     queryKey: ["temple", "me", key],
     queryFn: () => loadMe(key!),
@@ -224,7 +224,14 @@ export function TempleScreen() {
             </p>
           </header>
 
-          <Section icon="🔴" title={t(tu.liveNow)}>
+          <div className="grid grid-cols-2 gap-2">
+            <button type="button" className={soft} onClick={() => { document.getElementById("temple-live")?.scrollIntoView({ behavior: "smooth" }); void feed.refetch(); }}>🔴 {t(tu.liveNow)}</button>
+            <button type="button" className={soft} onClick={() => go({ tab: "share" })}>📹 {t(tu.tabShare)}</button>
+            <button type="button" className={soft} onClick={() => go({ tab: "temples" })}>🛕 {t(tu.tabTemples)}</button>
+            <button type="button" className={soft} onClick={() => go({ pujari: true })}>🙏 {t(pj.title)}</button>
+          </div>
+          <div id="temple-live" className="scroll-mt-4">
+          <Section icon="🔴" title={t(tu.liveNow)}> 
             {feed.isLoading ? (
               <Loading />
             ) : feed.isError ? (
@@ -239,6 +246,8 @@ export function TempleScreen() {
               <Empty>{t(tu.noLive)}</Empty>
             )}
           </Section>
+
+          </div>
 
           {!!feed.data?.soon.length && (
             <Section icon="🪔" title={t(tu.soon)}>
