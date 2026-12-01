@@ -32,6 +32,8 @@ export type DriverOps = {
   /** v51: the full-screen driver home picture (bot_assets "drv_home", phone-shaped 1080×2340) as a Meta media id — only the
    *  first time today for this driver (null otherwise, or when it cannot load). */
   homeScreen?(n: string, phoneNumberId: string | null): Promise<string | null>;
+  /** v54: a one-time link that opens the driver page signed in on this phone (10 minutes, single use), or null. */
+  screenLink?(n: string): Promise<string | null>;
 };
 
 // Owner, 1 Dec 2026: "Telugu only" for the driver's WhatsApp screens. English lines are kept in the code but never sent.
@@ -39,11 +41,13 @@ const T = (_l: Lang, te: string, _en: string) => te;
 const norm = (s: string) => (s || "").normalize("NFC").toLowerCase().trim();
 
 // Button ids (WhatsApp sends the id back as the message text). Offer buttons carry the ride id.
-export const B = { online: "DRV_ONLINE", offline: "DRV_OFFLINE", ride: "DRV_RIDE", arrived: "DRV_ARRIVED", start: "DRV_START", done: "DRV_DONE", menu: "DRV_MENU" } as const;
+export const B = { online: "DRV_ONLINE", offline: "DRV_OFFLINE", ride: "DRV_RIDE", arrived: "DRV_ARRIVED", start: "DRV_START", done: "DRV_DONE", menu: "DRV_MENU", screen: "DRV_SCREEN" } as const;
 const OFFER_BTN = /^DRV_(ACCEPT|SKIP)(?::([0-9a-f-]{36}))?$/i;
 
 /** Words that open the driver menu (typed or voice). */
 const isMenuWord = (t: string) => /^(driver|డ్రైవర్|డ్రైవరు|ఆటో డ్రైవర్|auto driver|duty)$/i.test(t.trim());
+/** v54: the driver page (owner, 1 Dec 2026: "the whole screen should turn into driver screen for the driver"). */
+const isScreenWord = (t: string) => /^(screen|స్క్రీన్|స్క్రీన్‌|డ్యూటీ స్క్రీన్|driver screen|driver page)$/i.test(t.trim());
 const wordOnline = (t: string) => /^(online|ఆన్‌లైన్|ఆన్లైన్|go online|duty on)$/i.test(t.trim());
 const wordOffline = (t: string) => /^(offline|ఆఫ్‌లైన్|ఆఫ్లైన్|go offline|duty off)$/i.test(t.trim());
 const wordAccept = (t: string) => /^(accept|ok|yes|అంగీకరించు|సరే)$/i.test(t.trim());
@@ -81,22 +85,24 @@ export function menuFor(lang: Lang, me: DriverMe, home?: string | null): Out {
   if (me.ride) {
     const r = me.ride;
     const head = rideHead(lang, T(lang, "మీ రైడ్", "Your ride"), r.destination_name, r.passenger_phone, r.pickup_place, r.pickup_lat, r.pickup_lng);
-    if (r.started) return withButtons(`${head}\n\n${T(lang, "రైడ్ జరుగుతోంది.", "Ride is on.")}`, [{ id: B.done, title: T(lang, "పూర్తయింది", "Done") }]);
-    if (r.arrived) return withButtons(`${head}\n\n${T(lang, "ప్రయాణికుడి PIN పంపండి.", "Send the passenger's PIN.")}`, [{ id: B.start, title: T(lang, "PIN ఇవ్వండి", "Enter PIN") }]);
+    if (r.started) return withButtons(`${head}\n\n${T(lang, "రైడ్ జరుగుతోంది.", "Ride is on.")}`, [{ id: B.done, title: T(lang, "పూర్తయింది", "Done") }, SCREEN_BTN(lang)]);
+    if (r.arrived) return withButtons(`${head}\n\n${T(lang, "ప్రయాణికుడి PIN పంపండి.", "Send the passenger's PIN.")}`, [{ id: B.start, title: T(lang, "PIN ఇవ్వండి", "Enter PIN") }, SCREEN_BTN(lang)]);
     return withButtons(`${head}\n\n${T(lang, "ప్రయాణికుడికి చెప్పడానికి:", "To tell the passenger:")}\n${DRIVER_QUICK.map(([te, en], i) => `${i + 1} – ${T(lang, te, en)}`).join("\n")}`,
-      [{ id: B.arrived, title: T(lang, "చేరుకున్నాను", "Arrived") }]);
+      [{ id: B.arrived, title: T(lang, "చేరుకున్నాను", "Arrived") }, SCREEN_BTN(lang)]);
   }
   const pic = home ? { header: { image: home } } : {};
   if (me.online) return { ...pic, ...withButtons(T(lang, `${me.name}, మీరు ఆన్‌లైన్‌లో ఉన్నారు.\nరైడ్ వస్తే ఇక్కడ వస్తుంది.`, `${me.name}, you are online.\nRides come here.`),
-    [{ id: B.online, title: T(lang, "లొకేషన్ మార్చు", "New location") }, { id: B.offline, title: T(lang, "ఆఫ్‌లైన్", "Offline") }, CIRCLE_BTN(lang)]) };
+    [SCREEN_BTN(lang), { id: B.offline, title: T(lang, "ఆఫ్‌లైన్", "Offline") }, CIRCLE_BTN(lang)]) };
   return { ...pic, ...withButtons(T(lang, `${me.name}, మీరు ఆఫ్‌లైన్‌లో ఉన్నారు.`, `${me.name}, you are offline.`),
-    [{ id: B.online, title: T(lang, "ఆన్‌లైన్", "Online") }, CIRCLE_BTN(lang)]) };
+    [{ id: B.online, title: T(lang, "ఆన్‌లైన్", "Online") }, SCREEN_BTN(lang), CIRCLE_BTN(lang)]) };
 }
 /** "<title> → place / passenger / pickup / map" lines, shared by the accept reply and the ride menu. */
 function rideHead(lang: Lang, title: string, to: string | null | undefined, phone: string | undefined, pickup: string | null | undefined, lat?: number | null, lng?: number | null): string {
   const map = mapLink(lat, lng);
   return `${title} → ${to ?? ""}\n${T(lang, "ప్రయాణికుడు", "Passenger")}: +${phone ?? ""}${pickup ? `\n${T(lang, "పికప్", "Pickup")}: ${pickup}` : ""}${map ? `\n${map}` : ""}`;
 }
+/** v54: opens the driver page (the whole phone screen becomes the driver's screen). A new location is still just a location pin. */
+const SCREEN_BTN = (lang: Lang) => ({ id: B.screen, title: T(lang, "స్క్రీన్", "Screen") });
 /** v37: the Stand Circle button on the driver menu (circle.ts takes its id CIRCLE_MENU). */
 const CIRCLE_BTN = (lang: Lang) => ({ id: "CIRCLE_MENU", title: T(lang, "స్టాండ్ సర్కిల్", "Stand Circle") });
 
@@ -123,7 +129,7 @@ export async function handleDriver(m: Inbound, lang: Lang, ops: DriverOps): Prom
   if (!isLoc && m.kind !== "text" && m.kind !== "interactive" && m.kind !== "button") return undefined;
   if (!isLoc && !text) return undefined;
   // Cheap exit: anything that cannot be a driver action never asks the database.
-  const maybe = isLoc || isBtn || isMenuWord(text) || wordOnline(text) || wordOffline(text) || wordAccept(text) || wordSkip(text)
+  const maybe = isLoc || isBtn || isMenuWord(text) || isScreenWord(text) || wordOnline(text) || wordOffline(text) || wordAccept(text) || wordSkip(text)
     || wordArrived(text) || wordDone(text) || /^\d{1,4}$/.test(text.replace(/[\s-]/g, "")) || (text.length <= 200 && !isBotWord(text));
   if (!maybe) return undefined;
   const me = await ops.me(n);
@@ -148,6 +154,13 @@ export async function handleDriver(m: Inbound, lang: Lang, ops: DriverOps): Prom
     if (!r.ok) return refusal(lang, r.reason);
     return [withButtons(rideHead(lang, T(lang, "రైడ్ మీది", "Ride is yours"), r.destination_name, r.passenger_phone, r.pickup_place, r.pickup_lat, r.pickup_lng),
       [{ id: B.arrived, title: T(lang, "చేరుకున్నాను", "Arrived") }])];
+  }
+
+  // ---- v54: the driver page — a one-time link that opens it signed in (Telugu only, no emoji) ----
+  if (text === B.screen || isScreenWord(text)) {
+    const link = ops.screenLink ? await ops.screenLink(n).catch(() => null) : null;
+    if (!link) return [{ text: T(lang, "స్క్రీన్ ఇప్పుడు అందుబాటులో లేదు. కొంచెం తర్వాత ప్రయత్నించండి.", "The screen is not available right now. Try a little later.") }, await menu()];
+    return [{ text: T(lang, `డ్రైవర్ స్క్రీన్ ఇక్కడ తెరుచుకుంటుంది:\n${link}\nఈ లింక్ 10 నిమిషాలు, ఒక్కసారే పనిచేస్తుంది. ఎవరికీ పంపకండి.`, `Your driver screen opens here:\n${link}\nThis link works once, for 10 minutes. Do not forward it.`) }, await menu()];
   }
 
   // ---- menu / online / offline ----
