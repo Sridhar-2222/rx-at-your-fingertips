@@ -259,3 +259,19 @@ Deno.test("circles v49: every screen has a way back to the circle home; BACK whi
   assertEquals(await handleCircles(msg("back"), "en", fake({ known: true, nickname: "Ravi", circle: NURSES }).ops), undefined);
   assertEquals(await handleCircles(msg("back"), "en", fake({ known: false }).ops), undefined);
 });
+
+Deno.test("circles v56: SCREEN CIRCLE sends the one-time page link; plain SCREEN stays the driver's", async () => {
+  const f = fake({ known: true, nickname: "Ravi", circle: NURSES });
+  f.ops.screenLink = async () => "https://rx-fingertip.lovable.app/circle?c=" + "a".repeat(24);
+  for (const t of ["SCREEN CIRCLE", "circle screen", "సర్కిల్ స్క్రీన్"]) {
+    const out = await handleCircles(msg(t), "te", f.ops);
+    assert(text(out).includes("/circle?c="), t);
+    assert(text(out).includes("10"), t);
+  }
+  // plain SCREEN is not ours (it belongs to the driver menu)
+  assertEquals(await handleCircles(msg("SCREEN"), "en", f.ops), undefined);
+  // no link available → a calm line, never a broken link
+  const g = fake({ known: true, nickname: "Ravi", circle: NURSES });
+  g.ops.screenLink = async () => null;
+  assert(text(await handleCircles(msg("SCREEN CIRCLE"), "en", g.ops)).includes("not available"));
+});

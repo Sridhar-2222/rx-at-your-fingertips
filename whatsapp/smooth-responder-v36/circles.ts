@@ -57,11 +57,15 @@ export type IcOps = {
   takeKept(n: string): Promise<string | null>;
   /** v51: full-screen page switch (temple_flows); absent / null = the chat post only. */
   flowId?: FlowIdFn;
+  /** v56: one-time /circle page link (ic_web_link_svc); absent / null = not available. */
+  screenLink?(n: string): Promise<string | null>;
 };
 
 const T = (l: Lang, te: string, en: string) => (l === "te" ? te : en);
 export const IB = { menu: "IC_MENU", wall: "IC_WALL", post: "IC_POST", jobs: "IC_JOBS", who: "IC_WHO", list: "IC_LIST", top: "IC_TOP" } as const;
 export const PICK = /^IC_PICK:(\d{1,2})$/;
+/** v56: "SCREEN CIRCLE" / "CIRCLE SCREEN" / "సర్కిల్ స్క్రీన్" sends the one-time link to the Circles page (kept apart from the driver's plain SCREEN word). */
+export const isCircleScreen = (t: string) => /^(screen circles?|circles? screen|సర్కిల్(?:స్)? స్క్రీన్|స్క్రీన్ సర్కిల్(?:స్)?)$/iu.test(t.trim());
 export const POSTED = "IC_POSTED";
 export const FAILED = "IC_FAILED";
 const ANSWER = /^IC_(YES|NO):([0-9a-f-]{36})$/;
@@ -184,8 +188,8 @@ export function homeOut(l: Lang, c: IcCircle, h?: IcHome | null, now = Date.now(
   const ch = challengeOf(l, c.code, now);
   return {
     text: T(l,
-      `🎉 ${c.name_te}\n${stats ? `${stats}\n` : ""}🎯 ఈ రోజు ఛాలెంజ్: ${ch}\n\n✍️ పోస్ట్: మాటలు, 🎤 వాయిస్, 📸 ఫోటో లేదా 🎥 వీడియో (+2 ✨)\n❤️ నచ్చితే: ❤️ 3 / 🔥 3 (+1 ✨ వారికి)\n🏆 TOP · 👀 WHO · 💬 TALK <పేరు> · 🔕 MUTE · 🚩 REPORT <n>\n📁 MY STORE – మీ స్టోర్\n${FOOT(l)}`,
-      `🎉 ${c.name_en}\n${stats ? `${stats}\n` : ""}🎯 Today's challenge: ${ch}\n\n✍️ Post words, a 🎤 voice note, 📸 photo or 🎥 clip (+2 ✨)\n❤️ Love one? ❤️ 3 / 🔥 3 (+1 ✨ for them)\n🏆 TOP · 👀 WHO · 💬 TALK <name> · 🔕 MUTE · 🚩 REPORT <n>\n📁 MY STORE – back to your Store\n${FOOT(l)}`),
+      `🎉 ${c.name_te}\n${stats ? `${stats}\n` : ""}🎯 ఈ రోజు ఛాలెంజ్: ${ch}\n\n✍️ పోస్ట్: మాటలు, 🎤 వాయిస్, 📸 ఫోటో లేదా 🎥 వీడియో (+2 ✨)\n❤️ నచ్చితే: ❤️ 3 / 🔥 3 (+1 ✨ వారికి)\n🏆 TOP · 👀 WHO · 💬 TALK <పేరు> · 🔕 MUTE · 🚩 REPORT <n>\n📁 MY STORE – మీ స్టోర్ · 🖥️ SCREEN CIRCLE – పెద్ద స్క్రీన్\n${FOOT(l)}`,
+      `🎉 ${c.name_en}\n${stats ? `${stats}\n` : ""}🎯 Today's challenge: ${ch}\n\n✍️ Post words, a 🎤 voice note, 📸 photo or 🎥 clip (+2 ✨)\n❤️ Love one? ❤️ 3 / 🔥 3 (+1 ✨ for them)\n🏆 TOP · 👀 WHO · 💬 TALK <name> · 🔕 MUTE · 🚩 REPORT <n>\n📁 MY STORE – back to your Store · 🖥️ SCREEN CIRCLE – full screen\n${FOOT(l)}`),
     buttons: [
       { id: IB.wall, title: T(l, "🧱 గోడ", "🧱 Wall") },
       { id: IB.post, title: T(l, "✍️ పోస్ట్", "✍️ Post") },
@@ -340,9 +344,10 @@ export async function handleCircles(m: Inbound, lang: Lang, ops: IcOps, now = Da
   const report = REPORT.exec(t);
   const talk = TALK.exec(t);
   const store = STORE.test(t);
+  const screen = isCircleScreen(t);
   const react = REACT_ID.exec(t) ?? REACT.exec(t);
   const mute = MUTE.exec(t);
-  const word = isList(t) || isHome(t) || isWall(t) || isWho(t) || isLeave(t) || isTop(t) || store || !!mute;
+  const word = isList(t) || isHome(t) || isWall(t) || isWho(t) || isLeave(t) || isTop(t) || store || !!mute || screen;
   const digit = /^[1-9]$/.test(t);
   const plain = !pick && !ans && !btn && !post && !report && !talk && !react && !word;
   // Cheap exit for ordinary messages: only people with a waiting circle step are looked up.
@@ -363,6 +368,12 @@ export async function handleCircles(m: Inbound, lang: Lang, ops: IcOps, now = Da
     const out: Out[] = [{ text: T(lang, `✅ ${r.from_name ?? ""} తో మాట్లాడండి: ${wa(r.from_phone ?? "")}`, `✅ Chat with ${r.from_name ?? ""}: ${wa(r.from_phone ?? "")}`) }];
     if (r.from_phone && r.to_phone) out.push({ to: r.from_phone, text: T(lang, `✅ ${r.to_name ?? ""} అవును అన్నారు. మాట్లాడండి: ${wa(r.to_phone)}`, `✅ ${r.to_name ?? ""} said yes. Chat: ${wa(r.to_phone)}`) });
     return out;
+  }
+
+  if (screen) {
+    const link = ops.screenLink ? await ops.screenLink(n).catch(() => null) : null;
+    if (!link) return [{ text: T(lang, "స్క్రీన్ ఇప్పుడు అందుబాటులో లేదు. కొంచెం తర్వాత ప్రయత్నించండి.", "The screen is not available right now. Try a little later.") }];
+    return [{ text: T(lang, `🎉 సర్కిల్స్ స్క్రీన్ ఇక్కడ తెరుచుకుంటుంది:\n${link}\nఈ లింక్ 10 నిమిషాలు, ఒక్కసారే పనిచేస్తుంది. ఎవరికీ పంపకండి.`, `🎉 Your Circles screen opens here:\n${link}\nThis link works once, for 10 minutes. Do not forward it.`) }];
   }
 
   if (store) {
