@@ -313,9 +313,12 @@ export async function passengerHome(m: Inbound, lang: Lang, ops: AutoOps): Promi
  *  page is published and switched on (temple_flows row "auto_book"), AUTO and Hi open it full screen — poster, "where
  *  to", one button. Its answer comes back as flow token auto:book. Otherwise (or if the lookup fails) the chat question. */
 export const BOOK_TOKEN = "auto:book";
+export const POSTER_URL = "https://raw.githubusercontent.com/Sridhar-2222/rx-at-your-fingertips/main/whatsapp/flows/auto-poster-big.jpg";
 export async function askWhere(lang: Lang, ops: AutoOps, home = false): Promise<Out> {
   const id = ops.flowId ? await ops.flowId("auto_book").catch(() => null) : null;
-  if (!id) return { text: home ? askHome(lang) : askPlace(lang) };
+  // v51c (owner, 1 Dec 2026: "not to change the screen, but to fill the screen with a larger poster"): until the page can be
+  // published, the question comes as the caption of a large 4:5 poster (fills the chat width; tap = full screen).
+  if (!id) return { image: { link: POSTER_URL, caption: home ? askHome(lang) : askPlace(lang) } };
   return { text: T(lang, home ? "నమస్తే! ఆటో కోసం క్రింద నొక్కండి." : "ఆటో కోసం క్రింద నొక్కండి.", home ? "Hello! Tap below for an auto." : "Tap below for an auto."),
     flow: { id, token: BOOK_TOKEN, cta: T(lang, "ఆటో బుక్", "Book auto"), screen: "BOOK",
       data: { note: T(lang, "మీ నంబర్ మీ డ్రైవర్‌కి మాత్రమే. (అన్ని సేవలు: 0)", "Your number goes only to your driver. (All services: 0)") } } };
