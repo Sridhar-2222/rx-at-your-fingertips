@@ -56,7 +56,7 @@ export function appScreen(lang: Lang, appUrl: string): Out[] {
   const base = (appUrl || "https://rx-fingertip.lovable.app").replace(/\/$/, "");
   return [{
     text: T(lang, "ఫింగర్‌టిప్ స్క్రీన్: చాట్‌లో చేయలేనివన్నీ ఇక్కడ. కింద నొక్కండి.", "Fingertip screen: everything the chat cannot do is here. Tap below."),
-    cta: { button: T(lang, "ఫింగర్‌టిప్ తెరవండి", "Open Fingertip"), url: `${base}/` },
+    cta: { button: T(lang, "ఫింగర్‌టిప్ తెరవండి", "Open Fingertip"), url: `${base}/screens` },
   }];
 }
 
