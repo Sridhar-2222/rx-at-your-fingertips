@@ -1,4 +1,4 @@
--- Temple Doorway Pujari (20261201120000_temple_pujari). Synthetic numbers only.
+-- Temple Doorway Pujari (20261201121000_temple_pujari). Synthetic numbers only.
 -- 919000060001 Owner (added the temple), 919000060002 Pujari (asks), 919000060003 stranger, 919000060004 devotee.
 reset role;
 insert into public.temple_bot_users(phone_e164, display_name, role, language, registered_at) values

@@ -35,7 +35,7 @@ select rule, coalesce(string_agg(distinct obj, ', '), '') as violations, count(o
         'temple_web_claim','temple_web_signout','temple_web_browse','temple_web_temple','temple_web_event','temple_web_me',
         'temple_web_profile','temple_web_join','temple_web_act','temple_web_save_temple','temple_web_create_event','temple_web_set_event',
         'temple_web_decor','temple_web_save_decor','temple_web_pj','temple_web_pj_do',
-        -- drv_web_*: driver page (20261201123000). Same device-key pattern as temple_web_*: codes come from the bot (service role),
+        -- drv_web_*: driver page (20261201120000). Same device-key pattern as temple_web_*: codes come from the bot (service role),
         -- only hashes are stored, and drv_web_do checks the key inside and only calls the chat's own auto_wa_driver_*_svc functions.
         'drv_web_claim','drv_web_signout','drv_web_do')
       -- The no-login transport migration grants these exact signatures. Keep helpers and overloads private.

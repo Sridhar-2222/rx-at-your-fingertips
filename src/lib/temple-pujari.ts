@@ -1,6 +1,6 @@
 // Temple Doorway Pujari page (v54, 1 Dec 2026): the screen side of the PUJARI service. Every rule (who may edit, link and
 // phone refusal, three announcements a day) lives in the database (temple_web_pj / temple_web_pj_do, migration
-// 20261201120000_temple_pujari); this file only calls it and words the refusals. Pure helpers + one rpc wrapper.
+// 20261201121000_temple_pujari); this file only calls it and words the refusals. Pure helpers + one rpc wrapper.
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 
