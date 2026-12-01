@@ -2,6 +2,8 @@
 // and runs it ONLY if its SHA-256 matches the hash pinned below, so a changed row can
 // never run as the bot. To switch versions: change CODE_ID, CODE_SHA256 and CLIENT_NAME
 // together and redeploy this file.
+// v50 = v48 (live) + v49 (Back in Kids' Corner and Youth Circles, other session) + Job Zone poster as the home screen
+//   (image header on the buttons message) + button ids without spaces (🔍 Find jobs "JOB_LIST", 📄 My papers "MY_PAPERS").
 // v49 = v48 + ⬅️ Back in Kids' Corner and Youth Circles (owner, 1 Dec 2026: "same that you did to app, for kids / youth"):
 //   Kids: every game screen has ⏭️ Another + ⬅️ Back; BACK / వెనక్కి (and 0 inside riddle/drawing) = games menu; 0 stays a
 //   maths answer. Circles: ⬅️ My circle on Wall, empty wall, Top 5 and the Post prompt; BACK while posting cancels the post.
@@ -63,6 +65,7 @@
 // v29e = job categories: 8 headers (hospital, qualified, skilled, driving, daily work, crafts, arts, sports) → 8 jobs each
 //        → education → experience → details → proof → HJ-n; employers POST JOB with the same lists.
 // v29d = one number, many roles: the menu opened last wins (a "1" in the Jobs menu is not "I'm coming" to a passenger).
+// Rollback to v48 (live before v50): CODE_ID "v48_b64", CODE_SHA256 "f6ec0fba6b83a183571796a596a92f38bedbfd35f7c58e69d60393ccef6cee33", CLIENT_NAME "zd".
 // Rollback to v46: CODE_ID "v46_b64", CODE_SHA256 "72a039852124ae4b1f805474f4b2d4cf3a376a015328ab9a1e7af793e22d69df", CLIENT_NAME "Vl".
 // Rollback to v48: CODE_ID "v48_b64", CODE_SHA256 "f6ec0fba6b83a183571796a596a92f38bedbfd35f7c58e69d60393ccef6cee33", CLIENT_NAME "zd".
 // Rollback to v47: CODE_ID "v47_b64", CODE_SHA256 "b7cd71d4348ac9f45288f6684a1ec9eeccd28a35d8771e1d015db4ef2a4de801", CLIENT_NAME "Id".
@@ -91,9 +94,9 @@
 // Rollback to v29b: CODE_ID "v29b_b64", CODE_SHA256 "e8fd822c7efd0fa2c91c0ab1340f4b55bf9028d669960b6243677748102481af", CLIENT_NAME "Co".
 // Rollback to v28: CODE_ID "v28_b64", CODE_SHA256 "29be6d14e645754a18248bd30b67f2d83471664e5b4a87d1d02a5de45c07c9ee", CLIENT_NAME "Xr".
 import { createClient } from "npm:@supabase/supabase-js@2";
-const CODE_ID = "v49_b64";
-const CODE_SHA256 = "8c9023859aca79c8d0ba47ba9a847b1d99e761fd13c92b6fa0318750579977ba";
-const CLIENT_NAME = "Vd"; // the bundle's local name for createClient (v29e: eo, v30: uo, v31: co, v32: Oo, v33: Wo, v34: es, v35: Bs, v36: pa, v36b: ha, v36c: ga, v36d: ba, v37: Ka, v38: bu, v39: bu, v40: Vu, v41: Xu, v42: gc, v43: Zc, v44: Gl, v45: Gl, v46: Vl, v47: Id, v48: zd, v49: Vd)
+const CODE_ID = "v50_b64";
+const CODE_SHA256 = "10440228a4e4fbbbc08ec18415d9f57bb8331ae87c0ef945cdda1f2341011e37";
+const CLIENT_NAME = "Qd"; // the bundle's local name for createClient (v29e: eo, v30: uo, v31: co, v32: Oo, v33: Wo, v34: es, v35: Bs, v36: pa, v36b: ha, v36c: ga, v36d: ba, v37: Ka, v38: bu, v39: bu, v40: Vu, v41: Xu, v42: gc, v43: Zc, v44: Gl, v45: Gl, v46: Vl, v47: Id, v48: zd, v49: Vd, v50: Qd)
 function fail(msg) {
   console.error("boot_failed", msg);
   Deno.serve(() => new Response("boot_failed", { status: 500 }));
