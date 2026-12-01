@@ -1155,9 +1155,8 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
       const base = (env?.("SUPABASE_URL") ?? "").replace(/\/+$/, "");
       return /^https:\/\/[a-z0-9.-]+$/.test(base) && /^[0-9a-f]{32,64}$/.test(token) ? `${base}/functions/v1/temple-card?t=${token}&card=1&v=${version}` : null;
     },
-    // The decorated page link is sent only once the page is published (Edge secret TEMPLE_PAGE_ON=1).
+    // v51b: the decorated page is published (1 Dec 2026), so its link always goes with the card.
     pageUrl(token) {
-      if ((env?.("TEMPLE_PAGE_ON") ?? "").trim() !== "1") return null;
       const site = (env?.("APP_PUBLIC_URL") || "https://rx-fingertip.lovable.app").replace(/\/+$/, "");
       return /^[0-9a-f]{32,64}$/.test(token) ? `${site}/temple?d=${token}` : null;
     },
