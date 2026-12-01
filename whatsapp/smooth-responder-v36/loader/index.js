@@ -84,6 +84,8 @@
 //        → education → experience → details → proof → HJ-n; employers POST JOB with the same lists.
 // v29d = one number, many roles: the menu opened last wins (a "1" in the Jobs menu is not "I'm coming" to a passenger).
 // v55 = v54 + Temple Doorway Pujari page (PUJARI in WhatsApp, /temple?p=1; migration 20261201121000_temple_pujari).
+// v55b = v55 + faster voice notes (gemini-3.5-flash first, 12 s per try). LIVE as version 118.
+// Rollback to v55: CODE_ID "v55_b64", CODE_SHA256 "d143700a53386ee43a285e4022674d714590b5556edba9209e093021aa817ee9", CLIENT_NAME "xm".
 // Rollback to v54: CODE_ID "v54_b64", CODE_SHA256 "a6fbd99e96dfef610d284c2257e3e79aaea3a0a7206293e6d5bdaf60b6eeb240", CLIENT_NAME "sm".
 // v54 = v53c + driver screen: SCREEN button (వర్డ్ "స్క్రీన్") sends a one-time 10-minute link to /driver (drv_web_* functions).
 // Rollback to v53c: CODE_ID "v53c_b64", CODE_SHA256 "8b916352e1c72ea13035ae32c9b0890063ad854ee6eedc1f387c62cbbbf609e2", CLIENT_NAME "im".
@@ -126,8 +128,8 @@
 // v53 = v52 + driver full-screen home picture once a day (drv_home_seen, bot_assets drv_home).
 // Rollback to v52: CODE_ID "v52_b64", CODE_SHA256 "d69c22fe52cfc7d023b6d9313fd0fa9e4ca0a0883d6567dd90b9c58ed8a20f43", CLIENT_NAME "tm".
 import { createClient } from "npm:@supabase/supabase-js@2";
-const CODE_ID = "v55_b64";
-const CODE_SHA256 = "d143700a53386ee43a285e4022674d714590b5556edba9209e093021aa817ee9";
+const CODE_ID = "v55b_b64";
+const CODE_SHA256 = "b4928060c7ca1d4b7346540e8139c01dc5495dd5a5248bbca45a1a8606671f1d";
 const CLIENT_NAME = "xm"; // the bundle's local name for createClient (v29e: eo, v30: uo, v31: co, v32: Oo, v33: Wo, v34: es, v35: Bs, v36: pa, v36b: ha, v36c: ga, v36d: ba, v37: Ka, v38: bu, v39: bu, v40: Vu, v41: Xu, v42: gc, v43: Zc, v44: Gl, v45: Gl, v46: Vl, v47: Id, v48: zd, v49: Vd, v50: Qd, v50b: ep, v51: Dp, v51b: Mp, v51c: Mp, v52: tm)
 function fail(msg) {
   console.error("boot_failed", msg);
