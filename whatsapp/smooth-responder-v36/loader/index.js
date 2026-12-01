@@ -122,7 +122,7 @@
 // Rollback to v52: CODE_ID "v52_b64", CODE_SHA256 "d69c22fe52cfc7d023b6d9313fd0fa9e4ca0a0883d6567dd90b9c58ed8a20f43", CLIENT_NAME "tm".
 import { createClient } from "npm:@supabase/supabase-js@2";
 const CODE_ID = "v54_b64";
-const CODE_SHA256 = "92fa5de9e628de13c1760df634617160fab65ab70fc794337682a1729d09341b";
+const CODE_SHA256 = "93a25e0ef492293b5cee2a3ee6e41c5c35f5d946bdfa849f1837699e247d3a2f";
 const CLIENT_NAME = "Sm"; // the bundle's local name for createClient (v29e: eo, v30: uo, v31: co, v32: Oo, v33: Wo, v34: es, v35: Bs, v36: pa, v36b: ha, v36c: ga, v36d: ba, v37: Ka, v38: bu, v39: bu, v40: Vu, v41: Xu, v42: gc, v43: Zc, v44: Gl, v45: Gl, v46: Vl, v47: Id, v48: zd, v49: Vd, v50: Qd, v50b: ep, v51: Dp, v51b: Mp, v51c: Mp, v52: tm, v54: Sm)
 function fail(msg) {
   console.error("boot_failed", msg);
