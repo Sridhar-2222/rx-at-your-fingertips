@@ -151,3 +151,14 @@ Deno.test("pujari: Hi leaves a waiting step; a stranger is refused before any st
   const all = [...(await say(f.ops, OWNER, "PUJARI")), ...(await say(f.ops, P, "PUJARI")), ...refused];
   assert(!/\bapp\b/i.test(textOf(all)));
 });
+
+Deno.test("v58: the Pujari first page shows the temple's about details and every main option", async () => {
+  const f = fake();
+  const o = await say(f.ops, OWNER, "PUJARI");
+  const t = textOf(o);
+  assert(t.includes("Sri Rajarajeshwara") && t.includes("Vemulawada") && t.includes("Shiva") && t.includes("devotees"));
+  assert(t.includes("none yet"));
+  const i = ids(o);
+  for (const want of [`td:pj:live:${TID}`, `td:pj:sch:${TID}`, `td:pj:an:${TID}`, `td:pj:in:${TID}`, "td:pj:web", "td:pj:add", "MY_STORE", "td:menu"]) assert(i.includes(want), want);
+  assert(i.length <= 10);
+});
