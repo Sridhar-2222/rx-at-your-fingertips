@@ -46,7 +46,7 @@ Deno.test("v65 Family Safety button: cta, no visible link", () => {
   assert(o.cta!.url.endsWith("/family")); assert(!/http/.test(o.text)); assert(o.cta!.button.length <= 20);
 });
 
-Deno.test("v66 screen buttons: kids, auto, temple carry a named button; jobs and papers have none yet", () => {
-  for (const id of ["hm.kids", "hm.auto", "hm.temple"]) { const o = screenButton(id, "te", "")![0]; assert(o.cta!.button.length <= 20); assert(!/http/.test(o.text)); assert(o.cta!.url.startsWith("https://rx-fingertip.lovable.app/")); }
-  assertEquals(screenButton("hm.jobs", "te", ""), null);
+Deno.test("v66 screen buttons: kids, auto, temple carry a named button; papers has none yet", () => {
+  for (const id of ["hm.kids", "hm.auto", "hm.temple", "hm.jobs"]) { const o = screenButton(id, "te", "")![0]; assert(o.cta!.button.length <= 20); assert(!/http/.test(o.text)); assert(o.cta!.url.startsWith("https://rx-fingertip.lovable.app/")); }
+  assertEquals(screenButton("hm.papers", "te", ""), null);
 });
