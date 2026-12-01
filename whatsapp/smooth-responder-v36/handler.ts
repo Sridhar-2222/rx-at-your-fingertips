@@ -169,6 +169,32 @@ export function voicePrompt(now: number): string {
   ].join("\n");
 }
 
+/** v56-voice (1 Dec 2026): reads one Gemini generateContent reply for a voice note. Before this, any problem was a bare
+ *  "voice_error" — live logs showed gemini-3.5-flash failing in 2.5 s (not a timeout), most likely a reply cut short at
+ *  maxOutputTokens 400 because thinking tokens count against it. Now the reason is returned so it can be logged, and the
+ *  JSON is taken from the first "{" to the last "}" (code fences or a stray word around it no longer break it). */
+export type VoiceRead =
+  | { ok: true; o: Record<string, unknown> }
+  | { ok: false; why: "blocked" | "empty" | "cut" | "not_json"; finish?: string; thoughts?: number };
+// deno-lint-ignore no-explicit-any
+export function readVoiceReply(j: any): VoiceRead {
+  const c = j?.candidates?.[0];
+  const finish = typeof c?.finishReason === "string" ? c.finishReason : undefined;
+  const thoughts = typeof j?.usageMetadata?.thoughtsTokenCount === "number" ? j.usageMetadata.thoughtsTokenCount : undefined;
+  const meta = { ...(finish ? { finish } : {}), ...(thoughts !== undefined ? { thoughts } : {}) };
+  if (!c) return { ok: false, why: j?.promptFeedback?.blockReason ? "blocked" : "empty", ...meta };
+  const txt = String(((c.content?.parts ?? []) as { thought?: boolean; text?: string }[]).filter((x) => !x.thought).map((x) => x.text ?? "").join("")).trim();
+  if (!txt) return { ok: false, why: finish === "MAX_TOKENS" ? "cut" : finish === "SAFETY" ? "blocked" : "empty", ...meta };
+  const a = txt.indexOf("{"), b = txt.lastIndexOf("}");
+  if (a >= 0 && b > a) {
+    try {
+      const o = JSON.parse(txt.slice(a, b + 1));
+      if (o && typeof o === "object" && !Array.isArray(o)) return { ok: true, o: o as Record<string, unknown> };
+    } catch { /* falls through */ }
+  }
+  return { ok: false, why: finish === "MAX_TOKENS" ? "cut" : "not_json", ...meta };
+}
+
 export async function sha256Hex(s: string): Promise<string> {
   const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
   return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, "0")).join("");
@@ -813,24 +839,29 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
     const mime = String(info.mime_type ?? m.media.mime ?? "audio/ogg").split(";")[0]!.trim() || "audio/ogg";
     // v53d (1 Dec 2026, owner: "audio … getting delayed"): logs showed gemini-3-flash-preview failing and 3.8-flash 503 before
     // 3.5-flash answered (~35 s a voice note). The model that works goes first; each try waits at most 12 s.
+    // v56-voice: 400 output tokens were too few once the model "thinks" (thinking tokens count against the limit, so the
+    // JSON came back cut and every model failed); now 2048. Each failure logs why (timeout / http / cut / not_json …).
+    const b64 = btoa(bin);
     for (const model of [env?.("VOICE_AI_MODEL"), "gemini-3.5-flash", "gemini-3.8-flash", "gemini-3-flash-preview"].filter((x, i, a): x is string => !!x && a.indexOf(x) === i)) {
+      const t0 = Date.now();
       try {
         const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
           method: "POST", headers: { "content-type": "application/json", "x-goog-api-key": key }, signal: AbortSignal.timeout(12_000),
-          body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: voicePrompt(Date.now()) }, { inline_data: { mime_type: mime, data: btoa(bin) } }] }],
-            generationConfig: { maxOutputTokens: 400, temperature: 0, responseMimeType: "application/json" } }),
+          body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: voicePrompt(Date.now()) }, { inline_data: { mime_type: mime, data: b64 } }] }],
+            generationConfig: { maxOutputTokens: 2048, temperature: 0, responseMimeType: "application/json" } }),
         });
-        if (!res.ok) { log("voice_status", { model, status: res.status }); continue; }
-        // deno-lint-ignore no-explicit-any
-        const j = await res.json() as any;
-        const txt = String((j?.candidates?.[0]?.content?.parts ?? []).filter((x: { thought?: boolean }) => !x.thought).map((x: { text?: string }) => x.text ?? "").join("")).trim();
-        const o = JSON.parse(txt.replace(/^```(?:json)?|```$/g, "").trim()) as Record<string, unknown>;
-        const str = (k: string, max: number) => String(o[k] ?? "").trim().slice(0, max);
+        if (!res.ok) { log("voice_status", { model, status: res.status, ms: Date.now() - t0 }); continue; }
+        const r = readVoiceReply(await res.json());
+        if (!r.ok) { log("voice_error", { model, why: r.why, finish: r.finish, thoughts: r.thoughts, ms: Date.now() - t0 }); continue; }
+        const str = (k: string, max: number) => String(r.o[k] ?? "").trim().slice(0, max);
         const heard = str("heard", 500), say = str("say", 500);
-        log("voice_heard", { model, heard_chars: heard.length, understood: !!say, later: say === "LATER" });
+        log("voice_heard", { model, heard_chars: heard.length, understood: !!say, later: say === "LATER", ms: Date.now() - t0 });
         const later = { when: str("when", 20), to: str("to", 40), from: str("from", 40), for: str("for", 40) };
         return say === "LATER" ? { heard, say, later } : { heard, say };
-      } catch { log("voice_error", { model }); }
+      } catch (e) {
+        const name = (e as { name?: string })?.name;
+        log("voice_error", { model, why: name === "TimeoutError" || name === "AbortError" ? "timeout" : "fetch", ms: Date.now() - t0 });
+      }
     }
     return null;
   };
