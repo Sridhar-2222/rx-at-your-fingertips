@@ -314,8 +314,14 @@ export async function passengerHome(m: Inbound, lang: Lang, ops: AutoOps): Promi
  *  to", one button. Its answer comes back as flow token auto:book. Otherwise (or if the lookup fails) the chat question. */
 export const BOOK_TOKEN = "auto:book";
 export const POSTER_URL = "https://raw.githubusercontent.com/Sridhar-2222/rx-at-your-fingertips/main/whatsapp/flows/auto-poster-big.jpg";
+export const PAGE_URL = "https://rx-fingertip.lovable.app/auto-book.html";
 export async function askWhere(lang: Lang, ops: AutoOps, home = false): Promise<Out> {
   const id = ops.flowId ? await ops.flowId("auto_book").catch(() => null) : null;
+  // v56 (owner, 1 Dec 2026: "try it for now"): until the Flow can be published, a button opens our own full-screen booking
+  // page inside WhatsApp; it comes back to this chat with "<place> కి ఆటో" (the existing one-line shape). Switch: an enabled temple_flows row "auto_page".
+  if (!id && ops.flowId && await ops.flowId("auto_page").catch(() => null))
+    return { text: T(lang, home ? "నమస్తే! ఆటో కోసం క్రింద నొక్కండి." : "ఆటో కోసం క్రింద నొక్కండి.", home ? "Hello! Tap below for an auto." : "Tap below for an auto."),
+      cta: { button: T(lang, "ఆటో బుక్", "Book auto"), url: PAGE_URL, image: POSTER_URL } };
   // v51c (owner, 1 Dec 2026: "not to change the screen, but to fill the screen with a larger poster"): until the page can be
   // published, the question comes as the caption of a large 4:5 poster (fills the chat width; tap = full screen).
   if (!id) return { image: { link: POSTER_URL, caption: home ? askHome(lang) : askPlace(lang) } };

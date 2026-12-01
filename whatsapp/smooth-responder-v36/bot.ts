@@ -266,7 +266,9 @@ export type Out = { to?: string; text?: string; image?: { id?: string; link?: st
   /** v48 (Job Zone): a picture on top of a buttons message (Meta media id; WhatsApp allows it on reply buttons, not on lists). */
   header?: { image: string };
   /** v48: a WhatsApp Flow screen (a form inside WhatsApp) with the text as its body; the answer comes back as Inbound.flow. */
-  flow?: { id: string; token: string; cta: string; screen: string; data: Record<string, unknown> } };
+  flow?: { id: string; token: string; cta: string; screen: string; data: Record<string, unknown> };
+  /** v56: a message with one button that opens a page inside WhatsApp (cta_url), a picture on top. */
+  cta?: { button: string; url: string; image?: string } };
 /** v6: account actions for linked numbers (ops.ts). Returns the reply, or undefined to fall back to the menu.
  *  v13: or several messages (Out[]), sent in order. */
 export type OpsHook = (m: Inbound, lang: Lang) => Promise<string | Out[] | null | undefined>;
@@ -318,6 +320,14 @@ export function outBody(o: Out, from: string): Record<string, unknown> | null {
       ...(o.document.caption ? { caption: o.document.caption.slice(0, 1000) } : {}) } };
   }
   if (!o.text) return null;
+  if (o.cta) {
+    const c = o.cta;
+    if (!/^https:\/\/[^\s]+$/.test(c.url) || !c.button.trim()) return null;
+    return { ...target, type: "interactive", interactive: { type: "cta_url",
+      ...(c.image && /^https:\/\/[^\s]+$/.test(c.image) ? { header: { type: "image", image: { link: c.image } } } : {}),
+      body: { text: o.text.slice(0, 1024) },
+      action: { name: "cta_url", parameters: { display_text: c.button.trim().slice(0, 20), url: c.url } } } };
+  }
   if (o.flow) {
     const f = o.flow;
     if (!/^\d{6,25}$/.test(f.id) || !/^[\x21-\x7e]{1,200}$/.test(f.token) || !/^[A-Z_]{1,40}$/.test(f.screen)) return null;
