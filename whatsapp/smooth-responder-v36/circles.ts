@@ -373,7 +373,7 @@ export async function handleCircles(m: Inbound, lang: Lang, ops: IcOps, now = Da
   if (screen) {
     const link = ops.screenLink ? await ops.screenLink(n).catch(() => null) : null;
     if (!link) return [{ text: T(lang, "స్క్రీన్ ఇప్పుడు అందుబాటులో లేదు. కొంచెం తర్వాత ప్రయత్నించండి.", "The screen is not available right now. Try a little later.") }];
-    return [{ text: T(lang, `🎉 సర్కిల్స్ స్క్రీన్ ఇక్కడ తెరుచుకుంటుంది:\n${link}\nఈ లింక్ 10 నిమిషాలు, ఒక్కసారే పనిచేస్తుంది. ఎవరికీ పంపకండి.`, `🎉 Your Circles screen opens here:\n${link}\nThis link works once, for 10 minutes. Do not forward it.`) }];
+    return [{ text: T(lang, "🎉 సర్కిల్స్ స్క్రీన్ తెరవడానికి కింద నొక్కండి. ఈ బటన్ 10 నిమిషాలు, ఒక్కసారే పనిచేస్తుంది.", "🎉 Tap below to open your Circles screen. This button works once, for 10 minutes."), cta: { button: T(lang, "సర్కిల్స్ తెరవండి", "Open Circles"), url: link } }];
   }
 
   if (store) {

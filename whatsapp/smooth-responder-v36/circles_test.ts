@@ -265,7 +265,8 @@ Deno.test("circles v56: SCREEN CIRCLE sends the one-time page link; plain SCREEN
   f.ops.screenLink = async () => "https://rx-fingertip.lovable.app/circle?c=" + "a".repeat(24);
   for (const t of ["SCREEN CIRCLE", "circle screen", "సర్కిల్ స్క్రీన్"]) {
     const out = await handleCircles(msg(t), "te", f.ops);
-    assert(text(out).includes("/circle?c="), t);
+    assert(out?.[0]?.cta?.url.includes("/circle?c="), t);   // v61: a button, the link is not shown
+    assert(!text(out).includes("http"), t);
     assert(text(out).includes("10"), t);
   }
   // plain SCREEN is not ours (it belongs to the driver menu)

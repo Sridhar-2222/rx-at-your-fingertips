@@ -132,13 +132,15 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 // v59 = v58 + Circles page link (typed SCREEN CIRCLE → /circle?c=…, ic_web_link_svc); page /circle kept in chat-only mode.
 // Rollback to v58: CODE_ID "v58_b64", CODE_SHA256 "17b1cf065426967c209d7cd75dd657eefafebb4331f32eeb0399beee93df1f4a", CLIENT_NAME "Tm".
+// v62 = v61 + screen buttons without visible links (driver, circles, temple) + Screen row in the Hi list.
+// Rollback to v61: CODE_ID "v61_b64", CODE_SHA256 "c834b765a8f2240c2719a329801038b651e4335c6eb9ad16d0bf63cd4345be2c", CLIENT_NAME "Lm".
 // v61 = v60 + Hi is a native WhatsApp list (7 rows; homemenu.ts).
 // Rollback to v60: CODE_ID "v60_b64", CODE_SHA256 "e2c372e195a2a8321dde17997d2af1ffdcd7470b48a238bf8371d6a363b61ebc", CLIENT_NAME "Om".
 // v60 = v59 + Auto page button (cta_url "ఆటో బుక్", switch temple_flows auto_page, OFF by default) from the 3 JOBS session (v56-auto).
 // Rollback to v59: CODE_ID "v59_b64", CODE_SHA256 "de862f98e80f57246f6a31b61929bf65a655adc427d274222778e79a9fa122af", CLIENT_NAME "Pm".
-const CODE_ID = "v61_b64";
-const CODE_SHA256 = "c834b765a8f2240c2719a329801038b651e4335c6eb9ad16d0bf63cd4345be2c";
-const CLIENT_NAME = "Lm"; // the bundle's local name for createClient (v29e: eo, v30: uo, v31: co, v32: Oo, v33: Wo, v34: es, v35: Bs, v36: pa, v36b: ha, v36c: ga, v36d: ba, v37: Ka, v38: bu, v39: bu, v40: Vu, v41: Xu, v42: gc, v43: Zc, v44: Gl, v45: Gl, v46: Vl, v47: Id, v48: zd, v49: Vd, v50: Qd, v50b: ep, v51: Dp, v51b: Mp, v51c: Mp, v52: tm)
+const CODE_ID = "v62_b64";
+const CODE_SHA256 = "f9513ae7974d0d29a019efdc84301d2aa17c37858d16ab79b21860cad8277eb4";
+const CLIENT_NAME = "jm"; // the bundle's local name for createClient (v29e: eo, v30: uo, v31: co, v32: Oo, v33: Wo, v34: es, v35: Bs, v36: pa, v36b: ha, v36c: ga, v36d: ba, v37: Ka, v38: bu, v39: bu, v40: Vu, v41: Xu, v42: gc, v43: Zc, v44: Gl, v45: Gl, v46: Vl, v47: Id, v48: zd, v49: Vd, v50: Qd, v50b: ep, v51: Dp, v51b: Mp, v51c: Mp, v52: tm)
 function fail(msg) {
   console.error("boot_failed", msg);
   Deno.serve(() => new Response("boot_failed", { status: 500 }));

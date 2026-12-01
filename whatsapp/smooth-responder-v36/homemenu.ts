@@ -16,6 +16,7 @@ export const HOME_ROWS: Record<string, [string, string, string, string, string]>
   "hm.jobs": ["💼 ఉద్యోగాలు", "💼 Jobs", "ఉద్యోగం కావాలి / ఇవ్వాలి", "Find or post a job", "JOBS"],
   "hm.papers": ["📁 నా పేపర్లు", "📁 My Papers", "ఫోటో / PDF దాచుకోండి", "Keep photos and PDFs", "MY PAPERS"],
   "hm.circle": ["🎉 యువత సర్కిల్", "🎉 Youth Circle", "ఫోటోలు, ఛాలెంజ్, చాట్", "Photos, challenges, chat", "CIRCLES"],
+  "hm.screen": ["🖥️ స్క్రీన్", "🖥️ Screen", "మీ పాత్ర స్క్రీన్ తెరవండి", "Open your role's screen", ""],
   "hm.lang": ["🌐 భాష / Language", "🌐 Language / భాష", "English / తెలుగు", "తెలుగు / English", ""],
 };
 
@@ -28,11 +29,28 @@ export function homeMenu(lang: Lang): Out[] {
   }];
 }
 
+/** Screen role rows: id → [Telugu, English, the chat word that sends that role's one-button screen]. */
+export const SCREEN_ROWS: Record<string, [string, string, string, string, string]> = {
+  "hm.s.driver": ["🛺 డ్రైవర్ స్క్రీన్", "🛺 Driver screen", "ఆటో డ్రైవర్లకు", "For auto drivers", "స్క్రీన్"],
+  "hm.s.circle": ["🎉 సర్కిల్స్ స్క్రీన్", "🎉 Circles screen", "యువత సర్కిల్ సభ్యులకు", "For Youth Circle members", "SCREEN CIRCLE"],
+  "hm.s.temple": ["🛕 గుడి స్క్రీన్", "🛕 Temple screen", "గుడి వాకిలి", "Temple Doorway", "TEMPLE SCREEN"],
+};
+/** "Screen" row → which role? (a second list; each row sends a one-button screen, no link shown). */
+export function screenMenu(lang: Lang): Out[] {
+  return [{
+    text: T(lang, "ఏ స్క్రీన్ కావాలి? మీ పాత్ర ఎంచుకోండి.", "Which screen? Pick your role."),
+    list: { button: T(lang, "పాత్ర ఎంచుకోండి", "Pick role"), rows: Object.entries(SCREEN_ROWS).map(([id, r]) => ({
+      id, title: T(lang, r[0], r[1]).slice(0, 24), description: T(lang, r[2], r[3]).slice(0, 72) })) },
+  }];
+}
+
 /** A row tap → the chat word it stands for (null for anything that is not one of our rows). */
 export function homeTap(m: Pick<Inbound, "text" | "media">, lang: Lang): string | null {
   if (m.media) return null;
   const id = (m.text || "").trim();
+  const sr = SCREEN_ROWS[id];
+  if (sr) return sr[4];
   const r = HOME_ROWS[id];
-  if (!r) return null;
+  if (!r || id === "hm.screen") return null;
   return id === "hm.lang" ? (lang === "te" ? "ENGLISH" : "TELUGU") : r[4];
 }

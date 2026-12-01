@@ -208,9 +208,10 @@ Deno.test("v54: స్క్రీన్ sends the one-time driver page link (Te
   f.ops.screenLink = async () => `https://rx-fingertip.lovable.app/driver?c=${code}`;
   for (const t of ["DRV_SCREEN", "స్క్రీన్", "screen", "Driver Screen"]) {
     const out = await handleDriver(msg({ text: t, kind: t === "DRV_SCREEN" ? "interactive" : "text" }), "en", f.ops);
-    assert(out?.[0]?.text?.includes(`/driver?c=${code}`), t);
+    assert(out?.[0]?.cta?.url.includes(`/driver?c=${code}`), t);   // v61: a button, no visible link
+    assert(!out?.[0]?.text?.includes("http"), t);
     assert(out?.[1]?.buttons?.length, "the menu follows the link");
-    const words = out![0]!.text!.replace(/https?:\/\/\S+/g, "");
+    const words = out![0]!.text! + out![0]!.cta!.button;
     assert(!/[A-Za-z]/.test(words), `Telugu only: ${words}`);
     assert(!/\p{Extended_Pictographic}/u.test(words), "no emoji");
   }
