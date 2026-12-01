@@ -16,7 +16,7 @@ export const HOME_ROWS: Record<string, [string, string, string, string, string]>
   "hm.jobs": ["💼 ఉద్యోగాలు", "💼 Jobs", "ఉద్యోగం కావాలి / ఇవ్వాలి", "Find or post a job", "JOBS"],
   "hm.papers": ["📁 నా పేపర్లు", "📁 My Papers", "ఫోటో / PDF దాచుకోండి", "Keep photos and PDFs", "MY PAPERS"],
   "hm.circle": ["🎉 యువత సర్కిల్", "🎉 Youth Circle", "ఫోటోలు, ఛాలెంజ్, చాట్", "Photos, challenges, chat", "CIRCLES"],
-  "hm.screen": ["🖥️ స్క్రీన్", "🖥️ Screen", "మీ పాత్ర స్క్రీన్ తెరవండి", "Open your role's screen", ""],
+  "hm.fingertip": ["📱 ఫింగర్‌టిప్ స్క్రీన్", "📱 Fingertip screen", "చాట్‌లో కానివన్నీ ఇక్కడ", "All that chat cannot do", ""],
   "hm.lang": ["🌐 భాష / Language", "🌐 Language / భాష", "English / తెలుగు", "తెలుగు / English", ""],
 };
 
@@ -29,18 +29,13 @@ export function homeMenu(lang: Lang): Out[] {
   }];
 }
 
-/** Screen role rows: id → [Telugu, English, the chat word that sends that role's one-button screen]. */
-export const SCREEN_ROWS: Record<string, [string, string, string, string, string]> = {
-  "hm.s.driver": ["🛺 డ్రైవర్ స్క్రీన్", "🛺 Driver screen", "ఆటో డ్రైవర్లకు", "For auto drivers", "స్క్రీన్"],
-  "hm.s.circle": ["🎉 సర్కిల్స్ స్క్రీన్", "🎉 Circles screen", "యువత సర్కిల్ సభ్యులకు", "For Youth Circle members", "SCREEN CIRCLE"],
-  "hm.s.temple": ["🛕 గుడి స్క్రీన్", "🛕 Temple screen", "గుడి వాకిలి", "Temple Doorway", "TEMPLE SCREEN"],
-};
-/** "Screen" row → which role? (a second list; each row sends a one-button screen, no link shown). */
-export function screenMenu(lang: Lang): Out[] {
+/** v63 (owner, 1 Dec 2026: "whatever can be done on the WhatsApp screen stays there; whatever cannot gets one Fingertip
+ *  screen, and a click leads into the app"): one button, the link is not shown. */
+export function appScreen(lang: Lang, appUrl: string): Out[] {
+  const base = (appUrl || "https://rx-fingertip.lovable.app").replace(/\/$/, "");
   return [{
-    text: T(lang, "ఏ స్క్రీన్ కావాలి? మీ పాత్ర ఎంచుకోండి.", "Which screen? Pick your role."),
-    list: { button: T(lang, "పాత్ర ఎంచుకోండి", "Pick role"), rows: Object.entries(SCREEN_ROWS).map(([id, r]) => ({
-      id, title: T(lang, r[0], r[1]).slice(0, 24), description: T(lang, r[2], r[3]).slice(0, 72) })) },
+    text: T(lang, "ఫింగర్‌టిప్ స్క్రీన్: చాట్‌లో చేయలేనివన్నీ ఇక్కడ. కింద నొక్కండి.", "Fingertip screen: everything the chat cannot do is here. Tap below."),
+    cta: { button: T(lang, "ఫింగర్‌టిప్ తెరవండి", "Open Fingertip"), url: `${base}/` },
   }];
 }
 
@@ -48,9 +43,7 @@ export function screenMenu(lang: Lang): Out[] {
 export function homeTap(m: Pick<Inbound, "text" | "media">, lang: Lang): string | null {
   if (m.media) return null;
   const id = (m.text || "").trim();
-  const sr = SCREEN_ROWS[id];
-  if (sr) return sr[4];
   const r = HOME_ROWS[id];
-  if (!r || id === "hm.screen") return null;
+  if (!r || id === "hm.fingertip") return null;
   return id === "hm.lang" ? (lang === "te" ? "ENGLISH" : "TELUGU") : r[4];
 }

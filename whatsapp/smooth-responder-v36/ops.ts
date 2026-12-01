@@ -263,6 +263,7 @@ export async function handleOps(m: Inbound, lang: Lang, appUrl: string, ops: Ops
 
   // v10: a number with nothing waiting is the front-desk menu choice — the base bot answers it.
   if (cmd.t === "pick") return undefined;
-  if (cmd.t === "help" || cmd.t === "other") return linkedMenu(lang, me.first_name);
+  // v63: Hi / help / anything else → undefined, so the base bot answers with the native list (homemenu.ts), linked numbers too.
+  if (cmd.t === "help" || cmd.t === "other") return undefined;
   return undefined;
 }

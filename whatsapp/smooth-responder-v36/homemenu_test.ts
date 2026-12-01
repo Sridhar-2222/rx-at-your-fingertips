@@ -1,5 +1,5 @@
 import { assert, assertEquals } from "jsr:@std/assert@1";
-import { HOME_ROWS, homeMenu, homeTap, screenMenu } from "./homemenu.ts";
+import { appScreen, HOME_ROWS, homeMenu, homeTap } from "./homemenu.ts";
 import { outBody } from "./bot.ts";
 
 Deno.test("v61 Hi list: native list, seven rows, Telugu first, valid ids and lengths", () => {
@@ -21,11 +21,9 @@ Deno.test("v61 Hi list: every tap triggers its service word, no typing", () => {
   assertEquals(homeTap({ text: "hm.lang" }, "en"), "TELUGU");
   assertEquals(homeTap({ text: "kids" }, "te"), null);
   assertEquals(Object.keys(HOME_ROWS).length, 8);
-  assertEquals(homeTap({ text: "hm.s.driver" }, "te"), "స్క్రీన్");
-  assertEquals(homeTap({ text: "hm.s.circle" }, "te"), "SCREEN CIRCLE");
-  assertEquals(homeTap({ text: "hm.s.temple" }, "te"), "TEMPLE SCREEN");
-  assertEquals(homeTap({ text: "hm.screen" }, "te"), null);
-  const sm = outBody(screenMenu("te")[0]!, "919000000001") as Record<string, any>;
-  assertEquals(sm.interactive.type, "list");
-  assertEquals(sm.interactive.action.sections[0].rows.length, 3);
+  assertEquals(homeTap({ text: "hm.fingertip" }, "te"), null);
+  const ab = outBody(appScreen("te", "https://rx-fingertip.lovable.app")[0]!, "919000000001") as Record<string, any>;
+  assertEquals(ab.interactive.type, "cta_url");
+  assertEquals(ab.interactive.action.parameters.url, "https://rx-fingertip.lovable.app/");
+  assert(!ab.interactive.body.text.includes("http"), "no visible link");
 });
