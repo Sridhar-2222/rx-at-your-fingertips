@@ -114,10 +114,12 @@
 // Rollback to v29c: CODE_ID "v29c_b64", CODE_SHA256 "8f9f2bfd8c72563a7f32929b73de3ae03760c89f3fde8e0efbcfd4d6936cce8d", CLIENT_NAME "Ho".
 // Rollback to v29b: CODE_ID "v29b_b64", CODE_SHA256 "e8fd822c7efd0fa2c91c0ab1340f4b55bf9028d669960b6243677748102481af", CLIENT_NAME "Co".
 // Rollback to v28: CODE_ID "v28_b64", CODE_SHA256 "29be6d14e645754a18248bd30b67f2d83471664e5b4a87d1d02a5de45c07c9ee", CLIENT_NAME "Xr".
+// v53 = v52 + driver full-screen home picture once a day (drv_home_seen, bot_assets drv_home).
+// Rollback to v52: CODE_ID "v52_b64", CODE_SHA256 "d69c22fe52cfc7d023b6d9313fd0fa9e4ca0a0883d6567dd90b9c58ed8a20f43", CLIENT_NAME "tm".
 import { createClient } from "npm:@supabase/supabase-js@2";
-const CODE_ID = "v52_b64";
-const CODE_SHA256 = "d69c22fe52cfc7d023b6d9313fd0fa9e4ca0a0883d6567dd90b9c58ed8a20f43";
-const CLIENT_NAME = "tm"; // the bundle's local name for createClient (v29e: eo, v30: uo, v31: co, v32: Oo, v33: Wo, v34: es, v35: Bs, v36: pa, v36b: ha, v36c: ga, v36d: ba, v37: Ka, v38: bu, v39: bu, v40: Vu, v41: Xu, v42: gc, v43: Zc, v44: Gl, v45: Gl, v46: Vl, v47: Id, v48: zd, v49: Vd, v50: Qd, v50b: ep, v51: Dp, v51b: Mp, v51c: Mp, v52: tm)
+const CODE_ID = "v53_b64";
+const CODE_SHA256 = "823c0d9dbf61db68c5e164db12915eb3cae5116056caa34e979637f653d9ad45";
+const CLIENT_NAME = "om"; // the bundle's local name for createClient (v29e: eo, v30: uo, v31: co, v32: Oo, v33: Wo, v34: es, v35: Bs, v36: pa, v36b: ha, v36c: ga, v36d: ba, v37: Ka, v38: bu, v39: bu, v40: Vu, v41: Xu, v42: gc, v43: Zc, v44: Gl, v45: Gl, v46: Vl, v47: Id, v48: zd, v49: Vd, v50: Qd, v50b: ep, v51: Dp, v51b: Mp, v51c: Mp, v52: tm)
 function fail(msg) {
   console.error("boot_failed", msg);
   Deno.serve(() => new Response("boot_failed", { status: 500 }));
