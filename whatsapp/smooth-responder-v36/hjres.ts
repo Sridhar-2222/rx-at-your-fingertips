@@ -4,8 +4,9 @@
 // Flow: HEALTH JOBS (or RESUME, the app's "Apply on WhatsApp" button) → send details in any form (resume PDF / photo,
 // typed text, voice note, photo of handwritten details) → Google AI reads it into a profile → "1 Yes / 2 Send again"
 // → proof photo or PDF (must) → opening-page box with the HJ code. No proof = no profile. Jobs only, never medicines.
-import type { Inbound, Lang } from "./bot.ts";
-import { OTHER, eduText, expText, findJob, groupOf, groupText, pickEdu, pickExp, pickGroup, pickSub, subText } from "./jobcats.ts";
+import type { Inbound, Lang, Out } from "./bot.ts";
+import { field, orType, rows, screenOut, type FlowIdFn } from "./screens.ts";
+import { EDU, EXP, OTHER, eduText, expText, findJob, groupOf, groupText, pickEdu, pickExp, pickGroup, pickSub, subText } from "./jobcats.ts";
 
 export type HjProfile = {
   name: string; title: string; qualification: string; experience_years: number | null; past_work: string;
@@ -25,6 +26,8 @@ export type HjOps = {
   /** stores the proof file and the profile; returns the HJ code, or a refusal. */
   finish(n: string, p: HjProfile, proof: HjMedia): Promise<{ code: string } | "too_big" | "bad_type">;
   appUrl: string;
+  /** v51: full-screen page switch (temple_flows); absent / null = the chat steps only. */
+  flowId?: FlowIdFn;
 };
 
 const T = (l: Lang, te: string, en: string) => (l === "te" ? te : en);
@@ -121,7 +124,44 @@ const fileOf = (m: Inbound): HjMedia | null =>
     ? { id: m.media.id, mime: String(m.media.mime).toLowerCase().split(";")[0]!.trim() } : null;
 
 /** undefined = not a Health Jobs message (the next handler looks at it). */
-export async function handleHj(m: Inbound, lang: Lang, ops: HjOps): Promise<string | undefined> {
+/** v51: the job card as one full-screen page (name, job, education, experience, town, pay, languages, past work). */
+export async function profileScreen(l: Lang, ops: Pick<HjOps, "flowId">, name: string | null | undefined, job = ""): Promise<Out | null> {
+  return await screenOut(ops.flowId, "bharose_job_profile", "hj:profile", "PROFILE",
+    T(l, `📝 మీ జాబ్ కార్డ్ ఒకే స్క్రీన్‌లో నింపండి 👇\n${orType(l)}`, `📝 Fill your job card on ONE screen 👇\n${orType(l)}`), l, {
+      title: T(l, "💼 నా జాబ్ కార్డ్", "💼 My job card"),
+      intro: T(l, "యజమానులకు ఇది కనిపిస్తుంది — మీ నంబర్ కాదు.", "Employers see this card — never your number."),
+      l_name: T(l, "మీ పేరు", "Your name"), name: (name ?? "").slice(0, 40),
+      l_job: T(l, "ఏ ఉద్యోగం కావాలి?", "Which job do you want?"), job: job.slice(0, 60),
+      l_edu: T(l, "చదువు", "Education"), edus: rows(EDU.map((e, i) => ({ id: `e${i}`, title: T(l, e.te, e.en) }))),
+      l_exp: T(l, "అనుభవం", "Experience"), exps: rows(EXP.map((e, i) => ({ id: `x${i}`, title: T(l, e.te, e.en) }))),
+      l_town: T(l, "మీ ఊరు", "Your town"), l_pay: T(l, "ఆశించే జీతం (ఐచ్ఛికం)", "Pay you expect (optional)"),
+      l_lang: T(l, "భాషలు (ఐచ్ఛికం)", "Languages (optional)"), l_work: T(l, "ఇంతకు ముందు పని, నైపుణ్యాలు (ఐచ్ఛికం)", "Past work and skills (optional)"),
+    });
+}
+/** No links or phone numbers on a job card (employers get the number only when the seeker says yes). */
+const CARD_BAD = /(https?:\/\/|www\.|\b\d{10}\b|\+\s?91)/i;
+
+/** v51: a filled job-card page → the same summary as a read resume (1 = yes, then proof). Checked like typed details. */
+async function onProfile(m: Inbound, lang: Lang, ops: HjOps, d: Record<string, string>): Promise<string> {
+  const name = field(d, "name"), job = field(d, "job"), town = field(d, "town");
+  const pay = field(d, "pay"), langs = field(d, "langs"), work = field(d, "work");
+  const edu = EDU[Number(/^e(\d)$/.exec(field(d, "edu"))?.[1] ?? -1)];
+  const exp = EXP[Number(/^x(\d)$/.exec(field(d, "exp"))?.[1] ?? -1)];
+  const bad = name.length < 2 || name.length > 40 || job.length < 2 || job.length > 60 || town.length < 2 || town.length > 40
+    || pay.length > 30 || langs.length > 60 || work.length > 300 || !edu || !exp;
+  if (bad) return T(lang, "కార్డ్‌లో కొన్ని వివరాలు సరిగా లేవు. HEALTH JOBS పంపి మళ్ళీ నింపండి.", "Some details on the card were not right. Send HEALTH JOBS and fill it again.");
+  if (CARD_BAD.test(`${name} ${job} ${town} ${pay} ${langs} ${work}`)) {
+    return T(lang, "కార్డ్‌లో లింకులు, ఫోన్ నంబర్లు వద్దు — మీరు ఒప్పుకుంటేనే నంబర్ యజమానికి వెళ్తుంది. మళ్ళీ నింపండి: HEALTH JOBS",
+      "No links or phone numbers on the card — your number goes to an employer only when you agree. Fill it again: HEALTH JOBS");
+  }
+  const p: HjProfile = { name, title: job, qualification: T(lang, edu.te, edu.en), experience_years: exp.years, past_work: work,
+    skills: "", town, expected_salary: pay, shift: "", languages: langs };
+  await ops.set(m.from, { step: "confirm", p });
+  return summaryText(p, lang);
+}
+
+export async function handleHj(m: Inbound, lang: Lang, ops: HjOps): Promise<string | Out[] | undefined> {
+  if (m.flow?.token === "hj:profile") return await onProfile(m, lang, ops, m.flow.data);
   const text = (m.kind === "text" ? m.text || "" : "").trim();
   if (m.kind === "text" && /^jobs\s+login\s+[A-Z0-9]{10}$/i.test(text)) {
     return T(lang, "✅ లాగిన్ అయింది. ఇప్పుడు Health Jobs పేజీకి తిరిగి వెళ్ళండి.", "✅ Logged in. Go back to the Health Jobs page now.");
@@ -130,7 +170,9 @@ export async function handleHj(m: Inbound, lang: Lang, ops: HjOps): Promise<stri
     const st = await ops.state(m.from);
     if (st.other && !st.hj) await ops.clear(m.from).catch(() => {});
     await ops.set(m.from, { step: "category" });
-    return categoryText(lang);
+    // v51: the whole card on one full-screen page when it is switched on; the numbered list still works below it.
+    const page = await profileScreen(lang, ops, m.name);
+    return page ? [page, { text: categoryText(lang) }] : categoryText(lang);
   }
   const { hj } = await ops.state(m.from);
   if (!hj) return undefined;

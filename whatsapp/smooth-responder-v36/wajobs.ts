@@ -9,6 +9,7 @@
 import type { Inbound, Lang, Out } from "./bot.ts";
 import { GREET, type HjProfile } from "./hjres.ts";
 import { OTHER, findJob, groupText, pickGroup, pickSub, subText } from "./jobcats.ts";
+import { field, orType, screenOut, type FlowIdFn } from "./screens.ts";
 
 export type Job = { id: string; code: string; title: string; place: string; pay: string; note: string; employer: string; status: string };
 export type Draft = { title: string; place: string; pay: string; note: string };
@@ -43,6 +44,8 @@ export type JobsOps = {
   proofLinks(paths: string[]): Promise<string[]>;
   /** v29: Jobs menu "1 – I want a job" starts HEALTH JOBS (hjres.ts) for this number. */
   startResume(n: string, l: Lang): Promise<Out[]>;
+  /** v51: full-screen page switch (temple_flows); absent / null = the chat steps only. */
+  flowId?: FlowIdFn;
 };
 
 const T = (l: Lang, te: string, en: string) => (l === "te" ? te : en);
@@ -237,8 +240,38 @@ function ask(step: "title" | "place" | "pay" | "note", l: Lang): string {
   }[step];
 }
 
+/** v51: Post a job as one full-screen page (role, place, pay, details); the chat then shows it for 1 Post / 2 Cancel. */
+export async function postScreen(l: Lang, ops: Pick<JobsOps, "flowId">): Promise<Out | null> {
+  return await screenOut(ops.flowId, "bharose_job_post", "wj:post", "POST_JOB",
+    T(l, `📝 ఉద్యోగం ఒకే స్క్రీన్‌లో పోస్ట్ చేయండి 👇\n${orType(l)}`, `📝 Post the job on ONE screen 👇\n${orType(l)}`), l, {
+      title: T(l, "📢 ఉద్యోగం పోస్ట్", "📢 Post a job"),
+      intro: T(l, "ఫీజు, లింకులు, ఫోన్ నంబర్లు వద్దు. అప్లై చేసిన వారి వివరాలు ఇక్కడే వస్తాయి.", "No fees, links or phone numbers. Applicants' details come to you here."),
+      l_role: T(l, "ఉద్యోగం / పని", "Job / role"), l_place: T(l, "ఊరు / ప్రాంతం", "Town / area"), l_pay: T(l, "నెల జీతం", "Pay per month"),
+      l_note: T(l, "షాప్ / సంస్థ పేరు, సమయం, చదువు (ఐచ్ఛికం)", "Shop / firm name, timings, education (optional)"),
+    });
+}
+const startPost = async (n: string, l: Lang, ops: JobsOps): Promise<Out[]> => {
+  await ops.set(n, { a: "post", step: "title", d: { ...blank } }, 1);
+  const page = await postScreen(l, ops);
+  return page ? [page, ...say(ask("title", l))] : say(ask("title", l));
+};
+/** v51: a filled Post-a-job page → the same draft and 1 Post / 2 Cancel as the typed steps, with the same checks. */
+async function onPostScreen(n: string, l: Lang, ops: JobsOps, data: Record<string, string>): Promise<Out[]> {
+  const d: Draft = { title: field(data, "role"), place: field(data, "place"), pay: field(data, "pay"), note: field(data, "note") };
+  if (d.title.length < 2 || d.place.length < 2 || !d.pay || (Object.keys(LIMITS) as (keyof Draft)[]).some((k) => d[k].length > LIMITS[k])) {
+    return say(T(l, "కొన్ని వివరాలు సరిగా లేవు. POST JOB పంపి మళ్ళీ నింపండి.", "Some details were not right. Send POST JOB and fill it again."));
+  }
+  if (BAD_POST.test(`${d.title} ${d.place} ${d.pay} ${d.note}`)) {
+    return say(T(l, "ఉద్యోగ ప్రకటనలో డబ్బు అడగడం, లింకులు, ఫోన్ నంబర్లు ఉండకూడదు. మళ్ళీ POST JOB పంపండి.",
+      "A job post can't ask for money or contain links or phone numbers. Send POST JOB to start again."));
+  }
+  await ops.set(n, { a: "post", step: "confirm", d }, 1);
+  return say(draftText(d, l));
+}
+
 /** undefined = not a jobs message (the next handler looks at it). */
 export async function handleWaJobs(m: Inbound, lang: Lang, ops: JobsOps): Promise<Out[] | undefined> {
+  if (m.flow?.token === "wj:post") return await onPostScreen(m.from, lang, ops, m.flow.data);
   if (m.kind !== "text" && m.kind !== "interactive" && m.kind !== "button") return undefined;
   const text = (m.text || "").trim().replace(/\s+/g, " ");
   if (!text) return undefined;
@@ -246,7 +279,7 @@ export async function handleWaJobs(m: Inbound, lang: Lang, ops: JobsOps): Promis
   let x: RegExpExecArray | null;
   // Explicit words work from anywhere.
   if (LIST.test(text)) return list(n, lang, ops);
-  if (POST.test(text)) { await ops.set(n, { a: "post", step: "title", d: { ...blank } }, 1); return say(ask("title", lang)); }
+  if (POST.test(text)) return startPost(n, lang, ops);
   if (MINE.test(text)) return mine(n, lang, ops);
   if ((x = CLOSE.exec(text))) {
     const code = codeOf(x[1]!);
@@ -263,7 +296,7 @@ export async function handleWaJobs(m: Inbound, lang: Lang, ops: JobsOps): Promis
   if (st?.a === "menu") {
     if (text === "1") { await ops.clear(n); return ops.startResume(n, lang); }
     if (text === "2") return list(n, lang, ops);
-    if (text === "3") { await ops.set(n, { a: "post", step: "title", d: { ...blank } }, 1); return say(ask("title", lang)); }
+    if (text === "3") return startPost(n, lang, ops);
     if (text === "4") { await ops.clear(n); return mine(n, lang, ops); }
     if (/^\d$/.test(text) && text !== "0") return say(menuText(lang));
     await ops.clear(n);
