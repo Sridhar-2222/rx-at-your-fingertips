@@ -9,6 +9,7 @@
 // Nothing medicine-related. No AI. Phone numbers are never shown to other people.
 // Pure logic: every database / Meta call goes through TempleOps.
 import type { Inbound, Lang, Out } from "./bot.ts";
+import { PUJARI, handlePujari } from "./pujari.ts";
 import { DEITIES, FRAMES, MAX_PHOTOS, OCCASIONS, SLOKAS, THEMES, decorOf, slokaOf, slokaText, type Decor } from "./decor.ts";
 
 export type Role = "watcher" | "uploader";
@@ -19,7 +20,8 @@ export type Step =
   | "pooja_title" | "pooja_when" | "pooja_link"
   | "temple_name" | "temple_town" | "temple_loc"
   | "bless_text" | "join_code" | "ev_link"
-  | "dec_theme" | "dec_deity" | "dec_sloka" | "dec_occ" | "dec_photos";
+  | "dec_theme" | "dec_deity" | "dec_sloka" | "dec_occ" | "dec_photos"
+  | "pj_sev" | "pj_ann" | "pj_ann_ok" | "pj_info";
 export type TUser = {
   phone_e164: string; display_name: string | null; role: Role; language: Lang; state: Step | null;
   state_data: Record<string, unknown>; registered_at: string | null; last_at: string | null;
@@ -83,6 +85,8 @@ export type TempleOps = {
   cardUrl?(token: string, version: number): string | null;
   /** The decorated page on the Temple screen, or null. */
   pageUrl?(token: string): string | null;
+  /** v54 Pujari: one call per action (temple_pj_do). Throws the database's refusal word (not_pujari, too_often, …). */
+  pujari?(n: string, op: string, temple: string | null, args: Record<string, unknown>): Promise<unknown>;
 };
 
 export const STEP_MINUTES = 30;
@@ -246,13 +250,14 @@ export async function handleTemple(m: Inbound, lang: Lang, ops: TempleOps, now =
   const code = tap ? null : codeIn(text);
   const web = !tap && WEB.test(text);
   const entry = !tap && (ENTRY.test(text) || web);
+  const pj = (!tap && PUJARI.test(text)) || !!tap?.startsWith("td:pj:");
   const report = !tap ? REPORT_RE.exec(text) : null;
   const del = DELETE.test(text);
   // v48: a filled WhatsApp screen of ours (flow_token "td:…") is ours whenever it arrives, even after a step expired.
   const flow = m.flow && m.flow.token.startsWith("td:") ? m.flow : null;
   let u = await ops.user(m.from);
   const fresh = !!u?.state && !!u.last_at && now - Date.parse(u.last_at) < STEP_MINUTES * 60_000;
-  if (!tap && !code && !entry && !report && !del && !fresh && !flow) return undefined;
+  if (!tap && !code && !entry && !pj && !report && !del && !fresh && !flow) return undefined;
   const l: Lang = u?.registered_at ? u.language : lang;
   const ctx: TempleCtx = { ops, now };
 
@@ -285,6 +290,8 @@ export async function handleTemple(m: Inbound, lang: Lang, ops: TempleOps, now =
   };
   if (!u.registered_at) return await registration(m, u, text, tap, code, save, ctx, flow);
   if (flow) return await onFlow(m, u, flow, save, ctx);
+  // v54: PUJARI, td:pj:* taps and the typed answers of a waiting pj_* step.
+  if (pj || (fresh && u.state?.startsWith("pj_") && !code && !entry)) return await handlePujari(m, u, text, tap, save, ops);
 
   if (code) { const keep = { wrong: u.state_data.wrong, wrong_at: u.state_data.wrong_at }; await save({ state: "menu", state_data: keep }); return await openInvite(m.from, u, code, ctx); }
   if (web) return await onTap(m, u, "td:web", save, ctx);
@@ -666,6 +673,7 @@ async function onStep(m: Inbound, u: TUser, text: string, save: (p: Partial<TUse
     }
     case "live_title":
       if (!titleOk(text)) return [badTitle];
+      if (typeof d.temple_id === "string") return await afterTemple({ ...u, state_data: { ...d, title: text } }, d.temple_id, save, ctx); // v54: a Pujari goes live for their own temple
       {
         await save({ state: "live_temple", state_data: { ...d, title: text } });
         const ts = await ops.temples();

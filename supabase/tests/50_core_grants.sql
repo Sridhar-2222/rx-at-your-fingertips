@@ -36,7 +36,7 @@ select t.ok('anon executes only explicitly allowed RPCs',
         -- one needs the device key from a one-time WhatsApp code (only hashes stored) and checks it inside.
         'temple_web_claim','temple_web_signout','temple_web_browse','temple_web_temple','temple_web_event','temple_web_me',
         'temple_web_profile','temple_web_join','temple_web_act','temple_web_save_temple','temple_web_create_event','temple_web_set_event',
-        'temple_web_decor','temple_web_save_decor')
+        'temple_web_decor','temple_web_save_decor','temple_web_pj','temple_web_pj_do')
       and not exists (
         select 1 from unnest(array[
           'public.ka_trips(text)',
