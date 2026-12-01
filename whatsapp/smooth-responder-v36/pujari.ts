@@ -82,14 +82,27 @@ function scheduleText(l: Lang, h: Home): string {
 async function menu(l: Lang, ops: TempleOps, n: string, tid: string, intro?: string): Promise<Out[]> {
   const h = (await run(ops, n, "home", tid)) as Home;
   const live = h.live.length > 0;
-  const head = T(l, `🛕 ${h.temple.name}${h.temple.town ? `, ${h.temple.town}` : ""}\n🙏 పూజారి పేజీ · 👥 భక్తులు ${h.devotees}${live ? " · 🔴 ప్రత్యక్షం" : ""}`,
-    `🛕 ${h.temple.name}${h.temple.town ? `, ${h.temple.town}` : ""}\n🙏 Pujari page · 👥 devotees ${h.devotees}${live ? " · 🔴 live" : ""}`);
+  const mine = (await run(ops, n, "mine")) as Mine;
+  const t = h.temple;
+  // v58: the first page IS the About page: temple details, today's sevas and the counts, with every action under it.
+  const cut = (x: string, k: number) => (x.length > k ? x.slice(0, k - 1) + "…" : x);
+  const lines = (te: boolean): string[] => {
+    const L = (a: string, b: string, v: string | null) => (v ? [`${te ? a : b}: ${cut(v, 160)}`] : []);
+    const sev = h.sevas.slice(0, 4).map((s) => `🕰️ ${timeText(s.at)} ${cut(s.name, 40)}`);
+    return [`🛕 ${t.name}${t.town ? `, ${t.town}` : ""}`, `🙏 ${te ? "పూజారి పేజీ" : "Pujari page"} · 👥 ${te ? "భక్తులు" : "devotees"} ${h.devotees} · 🧑‍🦳 ${te ? "పూజారులు" : "pujaris"} ${h.pujaris}${live ? ` · 🔴 ${te ? "ప్రత్యక్షం" : "live"}` : ""}`,
+      ...L("🪔 దేవుడు", "🪔 Deity", t.deity), ...L("🕘 దర్శన సమయాలు", "🕘 Darshan timings", t.timings), ...L("🎉 పండుగలు", "🎉 Festivals", t.festivals), ...L("ℹ️ గుడి గురించి", "ℹ️ About", t.about),
+      ...(sev.length ? [te ? "🪔 ఈరోజు సేవలు:" : "🪔 Today's sevas:", ...sev] : [te ? "🪔 ఈరోజు సేవలు: ఇంకా లేవు" : "🪔 Today's sevas: none yet"]),
+      ...(h.announced ? [`📢 ${te ? "చివరి ప్రకటన" : "Last announcement"}: ${cut(h.announced, 80)}`] : [])];
+  };
+  const head = cut(lines(l === "te").join("\n"), 900);
   const rows: [string, string, string][] = [
-    [`td:pj:live:${tid}`, "🔴 ప్రత్యక్ష దర్శనం మొదలుపెట్టు", "🔴 Go live"], [`td:pj:sch:${tid}`, "🪔 ఈరోజు సేవలు", "🪔 Today's sevas"],
-    [`td:pj:an:${tid}`, "📢 ఉత్సవ ప్రకటన", "📢 Announce to devotees"], [`td:pj:in:${tid}`, "📍 గుడి వివరాలు", "📍 Temple details"],
-    ["td:pj:web", "🖥️ స్క్రీన్‌లో తెరవండి", "🖥️ Open on the screen"], ["MY_STORE", "📁 స్టోర్", "📁 Store"], ["td:menu", "🛕 మెనూ", "🛕 Menu"],
+    [`td:pj:live:${tid}`, "🔴 ప్రత్యక్ష దర్శనం", "🔴 Go live"], [`td:pj:sch:${tid}`, "🪔 ఈరోజు సేవలు", "🪔 Today's sevas"],
+    [`td:pj:an:${tid}`, "📢 భక్తులకు ప్రకటన", "📢 Announce"], [`td:pj:in:${tid}`, "📍 గుడి వివరాలు మార్చు", "📍 Edit temple details"],
+    ["td:pj:web", "🖥️ స్క్రీన్‌లో తెరవండి", "🖥️ Open on the screen"],
+    ...(mine.length > 1 ? [["td:pj:menu", "🔁 మరో గుడి ఎంచుకో", "🔁 Switch temple"] as [string, string, string]] : []),
+    ["td:pj:add", "➕ నా గుడి చేర్చండి", "➕ Add my temple"], ["MY_STORE", "📁 స్టోర్", "📁 Store"], ["td:menu", "🛕 భక్తుల మెనూ", "🛕 Devotee menu"],
   ];
-  return [...(intro ? [{ text: intro }] : []), { text: `${head}\n${FOOT(l)}`, list: { button: T(l, "సేవలు", "Services"), rows: rows.map(([id, te, en]) => ({ id, title: T(l, te, en) })) } }];
+  return [...(intro ? [{ text: intro }] : []), { text: `${head}\n${FOOT(l)}`, list: { button: T(l, "ఆప్షన్లు", "Options"), rows: rows.map(([id, te, en]) => ({ id, title: T(l, te, en).slice(0, 24) })) } }];
 }
 
 async function scheduleOut(l: Lang, ops: TempleOps, n: string, tid: string): Promise<Out[]> {
