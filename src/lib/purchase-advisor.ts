@@ -16,8 +16,8 @@ export function purchaseSignals(lines: PurchaseLine[], asOf: string) {
   }
   return [...groups.entries()].map(([productKey, rows]) => {
     rows.sort((a,b)=>Date.parse(a.date)-Date.parse(b.date));
-    const last = rows[rows.length-1];
-    const first = rows[0];
+    const last = rows[rows.length-1]!;
+    const first = rows[0]!;
     const units = rows.reduce((s,r)=>s+r.quantity+r.freeQuantity,0);
     const spend = rows.reduce((s,r)=>s+r.netCost,0);
     const daysSincePurchase = Math.floor((now-Date.parse(last.date))/86400000);

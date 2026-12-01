@@ -1,5 +1,5 @@
 import { assert, assertEquals } from "jsr:@std/assert@1";
-import { appScreen, HOME_ROWS, homeMenu, homeTap, nityaScreen, NITYA_URL } from "./homemenu.ts";
+import { appScreen, familyScreen, HOME_ROWS, homeMenu, homeTap, nityaScreen, NITYA_URL } from "./homemenu.ts";
 import { outBody } from "./bot.ts";
 
 Deno.test("v61 Hi list: native list, seven rows, Telugu first, valid ids and lengths", () => {
@@ -7,7 +7,7 @@ Deno.test("v61 Hi list: native list, seven rows, Telugu first, valid ids and len
   const b = outBody(o!, "919000000001") as Record<string, any>;
   assertEquals(b.interactive.type, "list");
   const rows = b.interactive.action.sections[0].rows as { id: string; title: string; description: string }[];
-  assertEquals(rows.length, 9);
+  assertEquals(rows.length, 10);
   for (const r of rows) { assert(/^[\x21-\x7e]{1,200}$/.test(r.id), r.id); assert(r.title.length <= 24, r.title); assert(r.description.length <= 72, r.id); }
   assert(b.interactive.action.button.length <= 20);
   assert(/[ఀ-౿]/.test(b.interactive.body.text));
@@ -20,7 +20,7 @@ Deno.test("v61 Hi list: every tap triggers its service word, no typing", () => {
   assertEquals(homeTap({ text: "hm.lang" }, "te"), "ENGLISH");
   assertEquals(homeTap({ text: "hm.lang" }, "en"), "TELUGU");
   assertEquals(homeTap({ text: "kids" }, "te"), null);
-  assertEquals(Object.keys(HOME_ROWS).length, 9);
+  assertEquals(Object.keys(HOME_ROWS).length, 10);
   assertEquals(homeTap({ text: "hm.fingertip" }, "te"), null);
   const ab = outBody(appScreen("te", "https://rx-fingertip.lovable.app")[0]!, "919000000001") as Record<string, any>;
   assertEquals(ab.interactive.type, "cta_url");
@@ -30,6 +30,7 @@ Deno.test("v61 Hi list: every tap triggers its service word, no typing", () => {
 
 Deno.test("v64 Nitya Bhakti: one button, link hidden, row on the Hi list", () => {
   assertEquals(homeTap({ text: "hm.nitya" }, "te"), null);
+  assertEquals(homeTap({ text: "hm.family" }, "te"), null);
   for (const l of ["te", "en"] as const) {
     const b = outBody(nityaScreen(l)[0]!, "919000000001") as Record<string, any>;
     assertEquals(b.interactive.type, "cta_url");
@@ -38,4 +39,9 @@ Deno.test("v64 Nitya Bhakti: one button, link hidden, row on the Hi list", () =>
     assert(b.interactive.action.parameters.display_text.length <= 20);
   }
   assert(NITYA_URL.endsWith("/temple?tab=nitya"));
+});
+
+Deno.test("v65 Family Safety button: cta, no visible link", () => {
+  const o = familyScreen("te")[0];
+  assert(o.cta!.url.endsWith("/family")); assert(!/http/.test(o.text)); assert(o.cta!.button.length <= 20);
 });

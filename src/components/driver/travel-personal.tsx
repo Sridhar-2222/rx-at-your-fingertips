@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 type Personal = { portrait?: string; family?: string; emoji?: string };
-export function TravelPersonal({ role }: { role: "driver" | "passenger" }) {
+export function TravelPersonal({ role }: { role: "driver" | "passenger" | "personal" }) {
   const key = "bharosa-travel-personal-" + role;
   const [data, setData] = useState<Personal>({});
   const [open, setOpen] = useState(false);
