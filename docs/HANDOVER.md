@@ -3,6 +3,8 @@
 Shared by Claude, ChatGPT/Codex and Manus. Whoever has credits picks up the next open task, works, and writes down
 where they stopped before ending. The owner (Sridhar) decides priorities and approves anything destructive.
 
+> **COORDINATOR: సూత్రధారి (Sutradhari), appointed by the owner on 1 Dec 2026, 11:31 IST.** Only the coordinator edits `whatsapp/smooth-responder-v36/loader/index.js`, picks version numbers and deploys the bot. Every other session: build on your own branch, finish tests, hand over a bundle named like `v56-<topic>.b64`, and do NOT touch the loader or deploy. Before any deploy the coordinator checks `bot_code_store`, the live loader and `main`, and asks the owner for one approval. Next free version: v56. Live now: v55 (version 117).
+
 ## Baton (only one helper changes code at a time)
 | Holder | Since | Task | Branch |
 | --- | --- | --- | --- |
