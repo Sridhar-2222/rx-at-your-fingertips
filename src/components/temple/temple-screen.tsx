@@ -18,6 +18,8 @@ import {
   type TempleFull,
 } from "@/lib/temple";
 import { TempleDecorPage } from "./temple-decor-page";
+import { TemplePujariPage } from "./temple-pujari-page";
+import { pj } from "@/lib/temple-pujari";
 import { TempleEventView } from "./temple-event";
 import { TempleForm, TemplePlace } from "./temple-place";
 import { TempleShare } from "./temple-share";
@@ -43,13 +45,15 @@ type View =
   | { event: string }
   | { temple: string }
   | { form: TempleFull | null }
-  | { decor: string };
+  | { decor: string }
+  | { pujari: true };
 
 function viewFromUrl(): View {
   if (typeof window === "undefined") return { tab: "home" };
   const q = new URLSearchParams(window.location.search);
   const d = q.get("d") ?? "";
   if (/^[0-9a-f]{32,64}$/.test(d)) return { decor: d };
+  if (q.get("p") === "1") return { pujari: true };
   const e = codeOf(q.get("e") ?? "");
   if (e) return { event: e };
   const t = q.get("t") ?? "";
@@ -58,6 +62,7 @@ function viewFromUrl(): View {
   return { tab: tab === "temples" || tab === "share" || tab === "store" ? tab : "home" };
 }
 function urlOf(v: View): string {
+  if ("pujari" in v) return "/temple?p=1";
   if ("decor" in v) return `/temple?d=${v.decor}`;
   if ("event" in v) return `/temple?e=${v.event}`;
   if ("temple" in v) return `/temple?t=${v.temple}`;
@@ -80,6 +85,7 @@ export function TempleScreen() {
     setKey(readKey());
     setView(viewFromUrl());
     const c = new URLSearchParams(window.location.search).get("c");
+    const toPujari = new URLSearchParams(window.location.search).get("p") === "1";
     if (c && /^[0-9a-f]{24}$/.test(c)) {
       setClaiming(true);
       void claim(c)
@@ -87,12 +93,12 @@ export function TempleScreen() {
           keepKey(r.token);
           setKey(r.token);
           setBanner({ tone: "ok", text: `🙏 ${t(tu.signedInAs)} ${r.name ?? ""}` });
-          setView({ tab: "store" });
+          setView(toPujari ? { pujari: true } : { tab: "store" });
         })
         .catch(() => setBanner({ tone: "warn", text: t(tu.linkUsed) }))
         .finally(() => {
           setClaiming(false);
-          window.history.replaceState(null, "", "/temple?tab=store");
+          window.history.replaceState(null, "", toPujari ? "/temple?p=1" : "/temple?tab=store");
         });
     }
     const pop = () => setView(viewFromUrl());
@@ -161,6 +167,9 @@ export function TempleScreen() {
       {claiming && <Note>{t(tu.signingIn)}</Note>}
       {banner && <Note tone={banner.tone === "info" ? "info" : banner.tone}>{banner.text}</Note>}
 
+      {"pujari" in view && (
+        <TemplePujariPage keyId={key} temples={temples} onBack={() => go({ tab: "home" })} />
+      )}
       {"decor" in view && <TempleDecorPage token={view.decor} onBack={() => go({ tab: "home" })} />}
       {"event" in view && (
         <TempleEventView
@@ -293,6 +302,16 @@ export function TempleScreen() {
               !feed.isLoading && <Empty>{t(tu.noTemples)}</Empty>
             )}
           </Section>
+
+          {key && (
+            <button
+              type="button"
+              onClick={() => go({ pujari: true })}
+              className={`${soft} w-full justify-start`}
+            >
+              🙏 {t(pj.title)} — {t(pj.intro)}
+            </button>
+          )}
 
           {!key && <SignInCard />}
         </div>
