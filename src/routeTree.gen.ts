@@ -23,6 +23,7 @@ import { Route as DistributorRouteImport } from './routes/distributor'
 import { Route as DoctorRouteImport } from './routes/doctor'
 import { Route as DoctorsRouteImport } from './routes/doctors'
 import { Route as DriverRouteImport } from './routes/driver'
+import { Route as CircleRouteImport } from './routes/circle'
 import { Route as FeatureChecksRouteImport } from './routes/feature-checks'
 import { Route as HospitalRouteImport } from './routes/hospital'
 import { Route as KidsRouteImport } from './routes/kids'
@@ -228,6 +229,11 @@ const DoctorsRoute = DoctorsRouteImport.update({
 const DriverRoute = DriverRouteImport.update({
   id: '/driver',
   path: '/driver',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CircleRoute = CircleRouteImport.update({
+  id: '/circle',
+  path: '/circle',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FeatureChecksRoute = FeatureChecksRouteImport.update({
@@ -967,6 +973,7 @@ export interface FileRoutesByFullPath {
   '/doctor': typeof DoctorRoute
   '/doctors': typeof DoctorsRoute
   '/driver': typeof DriverRoute
+  '/circle': typeof CircleRoute
   '/feature-checks': typeof FeatureChecksRoute
   '/hospital': typeof HospitalRoute
   '/kids': typeof KidsRoute
@@ -1119,6 +1126,7 @@ export interface FileRoutesByTo {
   '/doctor': typeof DoctorRoute
   '/doctors': typeof DoctorsRoute
   '/driver': typeof DriverRoute
+  '/circle': typeof CircleRoute
   '/feature-checks': typeof FeatureChecksRoute
   '/hospital': typeof HospitalRoute
   '/kids': typeof KidsRoute
@@ -1273,6 +1281,7 @@ export interface FileRoutesById {
   '/doctor': typeof DoctorRoute
   '/doctors': typeof DoctorsRoute
   '/driver': typeof DriverRoute
+  '/circle': typeof CircleRoute
   '/feature-checks': typeof FeatureChecksRoute
   '/hospital': typeof HospitalRoute
   '/kids': typeof KidsRoute
@@ -1427,6 +1436,7 @@ export interface FileRouteTypes {
     | '/doctor'
     | '/doctors'
     | '/driver'
+    | '/circle'
     | '/feature-checks'
     | '/hospital'
     | '/kids'
@@ -1579,6 +1589,7 @@ export interface FileRouteTypes {
     | '/doctor'
     | '/doctors'
     | '/driver'
+    | '/circle'
     | '/feature-checks'
     | '/hospital'
     | '/kids'
@@ -1732,6 +1743,7 @@ export interface FileRouteTypes {
     | '/doctor'
     | '/doctors'
     | '/driver'
+    | '/circle'
     | '/feature-checks'
     | '/hospital'
     | '/kids'
@@ -1886,6 +1898,7 @@ export interface RootRouteChildren {
   DoctorRoute: typeof DoctorRoute
   DoctorsRoute: typeof DoctorsRoute
   DriverRoute: typeof DriverRoute
+  CircleRoute: typeof CircleRoute
   FeatureChecksRoute: typeof FeatureChecksRoute
   HospitalRoute: typeof HospitalRoute
   KidsRoute: typeof KidsRoute
@@ -2042,6 +2055,13 @@ declare module '@tanstack/react-router' {
       path: '/driver'
       fullPath: '/driver'
       preLoaderRoute: typeof DriverRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/circle': {
+      id: '/circle'
+      path: '/circle'
+      fullPath: '/circle'
+      preLoaderRoute: typeof CircleRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/feature-checks': {
@@ -3192,6 +3212,7 @@ const rootRouteChildren: RootRouteChildren = {
   DoctorRoute: DoctorRoute,
   DoctorsRoute: DoctorsRoute,
   DriverRoute: DriverRoute,
+  CircleRoute: CircleRoute,
   FeatureChecksRoute: FeatureChecksRoute,
   HospitalRoute: HospitalRoute,
   KidsRoute: KidsRoute,

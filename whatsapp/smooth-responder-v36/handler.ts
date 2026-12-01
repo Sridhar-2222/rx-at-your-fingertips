@@ -1238,6 +1238,14 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
     async keepMedia(_n, mediaId, kind, phoneNumberId) { return await keepMediaFile(mediaId, phoneNumberId, `ic_${kind}`, kind); },
     async home(n) { return (await icRpc("ic_home_svc", { p_phone: n })) ?? { ok: false }; },
     async top(n) { return (await icRpc("ic_top_svc", { p_phone: n })) ?? { ok: false }; },
+    // v56: one-time Circles page link (ic_web_link_svc keeps only the code's hash; 10 minutes, single use).
+    async screenLink(n) {
+      const code = must(await db.rpc("ic_web_link_svc", { p_number: n })).data as string | null;
+      if (!code || !/^[0-9a-f]{24}$/.test(code)) return null;
+      const site = (env?.("APP_PUBLIC_URL") || "https://rx-fingertip.lovable.app").replace(/\/+$/, "");
+      log("ic_web_link");
+      return `${site}/circle?c=${code}`;
+    },
     async react(n, k, e) { const r = (await icRpc("ic_react_svc", { p_phone: n, p_n: k, p_emoji: e })) ?? { ok: false }; log("ic_react", { ok: !!r.ok, reason: r.reason ?? null }); return r; },
     async mute(n, on) { return (await icRpc("ic_mute_svc", { p_phone: n, p_mute: on })) ?? { ok: false }; },
   };

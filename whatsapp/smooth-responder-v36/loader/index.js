@@ -130,9 +130,11 @@
 // v53 = v52 + driver full-screen home picture once a day (drv_home_seen, bot_assets drv_home).
 // Rollback to v52: CODE_ID "v52_b64", CODE_SHA256 "d69c22fe52cfc7d023b6d9313fd0fa9e4ca0a0883d6567dd90b9c58ed8a20f43", CLIENT_NAME "tm".
 import { createClient } from "npm:@supabase/supabase-js@2";
-const CODE_ID = "v58_b64";
-const CODE_SHA256 = "17b1cf065426967c209d7cd75dd657eefafebb4331f32eeb0399beee93df1f4a";
-const CLIENT_NAME = "Tm"; // the bundle's local name for createClient (v29e: eo, v30: uo, v31: co, v32: Oo, v33: Wo, v34: es, v35: Bs, v36: pa, v36b: ha, v36c: ga, v36d: ba, v37: Ka, v38: bu, v39: bu, v40: Vu, v41: Xu, v42: gc, v43: Zc, v44: Gl, v45: Gl, v46: Vl, v47: Id, v48: zd, v49: Vd, v50: Qd, v50b: ep, v51: Dp, v51b: Mp, v51c: Mp, v52: tm)
+// v59 = v58 + Circles page link (typed SCREEN CIRCLE → /circle?c=…, ic_web_link_svc); page /circle kept in chat-only mode.
+// Rollback to v58: CODE_ID "v58_b64", CODE_SHA256 "17b1cf065426967c209d7cd75dd657eefafebb4331f32eeb0399beee93df1f4a", CLIENT_NAME "Tm".
+const CODE_ID = "v59_b64";
+const CODE_SHA256 = "de862f98e80f57246f6a31b61929bf65a655adc427d274222778e79a9fa122af";
+const CLIENT_NAME = "Pm"; // the bundle's local name for createClient (v29e: eo, v30: uo, v31: co, v32: Oo, v33: Wo, v34: es, v35: Bs, v36: pa, v36b: ha, v36c: ga, v36d: ba, v37: Ka, v38: bu, v39: bu, v40: Vu, v41: Xu, v42: gc, v43: Zc, v44: Gl, v45: Gl, v46: Vl, v47: Id, v48: zd, v49: Vd, v50: Qd, v50b: ep, v51: Dp, v51b: Mp, v51c: Mp, v52: tm)
 function fail(msg) {
   console.error("boot_failed", msg);
   Deno.serve(() => new Response("boot_failed", { status: 500 }));
