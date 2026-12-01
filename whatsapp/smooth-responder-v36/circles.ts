@@ -18,6 +18,7 @@
 // 3 reports hide a post, 10 posts an hour, wall posts go after 48 hours.
 // Nothing about health care or rides. Pure logic: every database call goes through IcOps (ic_* functions).
 import type { Inbound, Lang, Out } from "./bot.ts";
+import { field, orType, screenOut, type FlowIdFn } from "./screens.ts";
 
 export type IcCircle = { id: string; code: string; name_en: string; name_te: string; jobs: boolean };
 export type IcMe = { known: boolean; nickname?: string | null; circle?: IcCircle | null; picking?: boolean; naming?: boolean; posting?: boolean };
@@ -54,6 +55,8 @@ export type IcOps = {
   keepMedia(n: string, mediaId: string, kind: "photo" | "video", phoneNumberId: string | null): Promise<string | null>;
   /** The voice note the voice hook just kept for this person (taken once). */
   takeKept(n: string): Promise<string | null>;
+  /** v51: full-screen page switch (temple_flows); absent / null = the chat post only. */
+  flowId?: FlowIdFn;
 };
 
 const T = (l: Lang, te: string, en: string) => (l === "te" ? te : en);
@@ -290,6 +293,18 @@ export function postedOuts(l: Lang, kind: IcKind, r: IcRes, now = Date.now()): O
 /** A message for the circles, or undefined when it is not one (the rest of the bot handles it). */
 export async function handleCircles(m: Inbound, lang: Lang, ops: IcOps, now = Date.now()): Promise<Out[] | undefined> {
   const n = m.from;
+  // v51: a post written on the full-screen page — same checks as a typed post (video sites only, database rules).
+  if (m.flow?.token === "ic:post") {
+    const me = await ops.me(n);
+    if (!me.circle) return [{ text: T(lang, "ముందు ఒక సర్కిల్ లో చేరండి: CIRCLES", "Join a circle first: CIRCLES") }];
+    const words = field(m.flow.data, "words").slice(0, 500), link = field(m.flow.data, "link");
+    if (link && (!LINK.test(link) || !VIDEO_SITE.test(link))) return [{ text: reasonText(lang, "link_not_allowed") }];
+    if (!words && !link) return [{ text: reasonText(lang) }];
+    const r = link ? await ops.post(n, "link", words || null, null, link) : await ops.post(n, "text", words, null, null);
+    if (me.posting) await ops.postCancel(n).catch(() => {});
+    if (!r.ok) return [{ text: reasonText(lang, r.reason) }];
+    return postedOuts(lang, link ? "link" : "text", r, now);
+  }
   // v42: a photo or video clip while ✍️ Post is open goes on the wall (otherwise the rest of the bot has it).
   if ((m.kind === "image" || m.kind === "video") && m.media) {
     const me = await ops.me(n);
@@ -410,7 +425,15 @@ export async function handleCircles(m: Inbound, lang: Lang, ops: IcOps, now = Da
     return [{ text: T(lang,
       `✍️ ఇప్పుడు పంపండి (5 నిమిషాల్లో):\n💬 మాటలు · 🎤 వాయిస్ నోట్ (మైక్ నొక్కి పట్టండి) · 📸 ఫోటో · 🎥 వీడియో క్లిప్ · 🔗 YouTube / Instagram లింక్\n🎯 ఐడియా కావాలా? ${challengeOf(lang, c.code, now)}\nఫోన్ నంబర్లు వద్దు 📵`,
       `✍️ Send it now (within 5 minutes):\n💬 words · 🎤 voice note (hold the mic) · 📸 photo · 🎥 video clip · 🔗 YouTube / Instagram link\n🎯 Need an idea? ${challengeOf(lang, c.code, now)}\nNo phone numbers 📵`),
-      buttons: [{ id: IB.menu, title: T(lang, "⬅️ వెనక్కి", "⬅️ Back") }] }];
+      buttons: [{ id: IB.menu, title: T(lang, "⬅️ వెనక్కి", "⬅️ Back") }] },
+      // v51: words + a video link on one full-screen page (photos, clips and voice notes still come straight here).
+      ...await screenOut(ops.flowId, "bharose_circle_post", "ic:post", "CIRCLE_POST",
+        T(lang, `📝 పెద్ద స్క్రీన్‌లో రాయండి 👇 ${orType(lang)}`, `📝 Write it on the big screen 👇 ${orType(lang)}`), lang, {
+          title: T(lang, `✍️ ${c.name_te}`, `✍️ ${c.name_en}`),
+          intro: T(lang, "మీ సర్కిల్ కి పోస్ట్ (+2 ✨). ఫోన్ నంబర్లు వద్దు 📵", "Post to your circle (+2 ✨). No phone numbers 📵"),
+          challenge: `🎯 ${challengeOf(lang, c.code, now)}`, l_words: T(lang, "మీ పోస్ట్", "Your post"),
+          l_link: T(lang, "YouTube / Instagram లింక్ (ఐచ్ఛికం)", "YouTube / Instagram link (optional)"),
+        }).then((o) => (o ? [o] : []))];
   }
 
   if (post || (me.posting && plain)) {

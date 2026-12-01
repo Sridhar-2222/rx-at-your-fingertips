@@ -1,0 +1,110 @@
+{
+  "version": "6.0",
+  "screens": [
+    {
+      "id": "CLASS_ASK",
+      "title": "${data.title}",
+      "terminal": true,
+      "success": true,
+      "data": {
+        "title": {
+          "type": "string",
+          "__example__": "Bharose AI"
+        },
+        "cta": {
+          "type": "string",
+          "__example__": "Send"
+        },
+        "klass": {
+          "type": "string",
+          "__example__": "Keyboard class · Sat 5 PM"
+        },
+        "intro": {
+          "type": "string",
+          "__example__": "For a child: your name + the child's first name."
+        },
+        "l_name": {
+          "type": "string",
+          "__example__": "Your name"
+        },
+        "name": {
+          "type": "string",
+          "__example__": "Ravi"
+        },
+        "l_share": {
+          "type": "string",
+          "__example__": "If the teacher says yes, share your WhatsApp number?"
+        },
+        "shares": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              }
+            }
+          },
+          "__example__": [
+            {
+              "id": "yes",
+              "title": "Yes, share"
+            },
+            {
+              "id": "no",
+              "title": "No"
+            }
+          ]
+        }
+      },
+      "layout": {
+        "type": "SingleColumnLayout",
+        "children": [
+          {
+            "type": "TextSubheading",
+            "text": "${data.klass}"
+          },
+          {
+            "type": "TextBody",
+            "text": "${data.intro}"
+          },
+          {
+            "type": "TextInput",
+            "name": "name",
+            "label": "${data.l_name}",
+            "input-type": "text",
+            "required": true,
+            "min-chars": 2,
+            "max-chars": 40,
+            "init-value": "${data.name}"
+          },
+          {
+            "type": "RadioButtonsGroup",
+            "name": "share",
+            "label": "${data.l_share}",
+            "required": true,
+            "data-source": "${data.shares}",
+            "init-value": "yes"
+          },
+          {
+            "type": "Footer",
+            "label": "${data.cta}",
+            "on-click-action": {
+              "name": "complete",
+              "payload": {
+                "name": "${form.name}",
+                "share": "${form.share}"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

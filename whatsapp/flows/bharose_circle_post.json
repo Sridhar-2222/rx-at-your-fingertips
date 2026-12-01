@@ -1,0 +1,76 @@
+{
+  "version": "6.0",
+  "screens": [
+    {
+      "id": "CIRCLE_POST",
+      "title": "${data.title}",
+      "terminal": true,
+      "success": true,
+      "data": {
+        "title": {
+          "type": "string",
+          "__example__": "Bharose AI"
+        },
+        "cta": {
+          "type": "string",
+          "__example__": "Send"
+        },
+        "intro": {
+          "type": "string",
+          "__example__": "Post to your circle. No phone numbers."
+        },
+        "challenge": {
+          "type": "string",
+          "__example__": "🎯 Today's challenge"
+        },
+        "l_words": {
+          "type": "string",
+          "__example__": "Your post"
+        },
+        "l_link": {
+          "type": "string",
+          "__example__": "YouTube / Instagram link (optional)"
+        }
+      },
+      "layout": {
+        "type": "SingleColumnLayout",
+        "children": [
+          {
+            "type": "TextBody",
+            "text": "${data.intro}"
+          },
+          {
+            "type": "TextSubheading",
+            "text": "${data.challenge}"
+          },
+          {
+            "type": "TextArea",
+            "name": "words",
+            "label": "${data.l_words}",
+            "required": true,
+            "max-length": 500
+          },
+          {
+            "type": "TextInput",
+            "name": "link",
+            "label": "${data.l_link}",
+            "input-type": "text",
+            "required": false,
+            "max-chars": 200
+          },
+          {
+            "type": "Footer",
+            "label": "${data.cta}",
+            "on-click-action": {
+              "name": "complete",
+              "payload": {
+                "words": "${form.words}",
+                "link": "${form.link}"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
