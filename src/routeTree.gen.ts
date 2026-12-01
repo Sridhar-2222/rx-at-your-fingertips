@@ -24,6 +24,7 @@ import { Route as DistributorRouteImport } from './routes/distributor'
 import { Route as DoctorRouteImport } from './routes/doctor'
 import { Route as DoctorsRouteImport } from './routes/doctors'
 import { Route as DriverRouteImport } from './routes/driver'
+import { Route as FamilyRouteImport } from './routes/family'
 import { Route as FeatureChecksRouteImport } from './routes/feature-checks'
 import { Route as HospitalRouteImport } from './routes/hospital'
 import { Route as KidsRouteImport } from './routes/kids'
@@ -33,6 +34,7 @@ import { Route as OrdersTransportRouteImport } from './routes/orders-transport'
 import { Route as PagesPrivacyRouteImport } from './routes/pages-privacy'
 import { Route as PassengerRouteImport } from './routes/passenger'
 import { Route as PatientRouteImport } from './routes/patient'
+import { Route as PersonalRouteImport } from './routes/personal'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SevaRouteImport } from './routes/seva'
@@ -237,6 +239,11 @@ const DriverRoute = DriverRouteImport.update({
   path: '/driver',
   getParentRoute: () => rootRouteImport,
 } as any)
+const FamilyRoute = FamilyRouteImport.update({
+  id: '/family',
+  path: '/family',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const FeatureChecksRoute = FeatureChecksRouteImport.update({
   id: '/feature-checks',
   path: '/feature-checks',
@@ -280,6 +287,11 @@ const PassengerRoute = PassengerRouteImport.update({
 const PatientRoute = PatientRouteImport.update({
   id: '/patient',
   path: '/patient',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PersonalRoute = PersonalRouteImport.update({
+  id: '/personal',
+  path: '/personal',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivacyRoute = PrivacyRouteImport.update({
@@ -980,6 +992,7 @@ export interface FileRoutesByFullPath {
   '/doctor': typeof DoctorRoute
   '/doctors': typeof DoctorsRoute
   '/driver': typeof DriverRoute
+  '/family': typeof FamilyRoute
   '/feature-checks': typeof FeatureChecksRoute
   '/hospital': typeof HospitalRoute
   '/kids': typeof KidsRoute
@@ -989,6 +1002,7 @@ export interface FileRoutesByFullPath {
   '/pages-privacy': typeof PagesPrivacyRoute
   '/passenger': typeof PassengerRoute
   '/patient': typeof PatientRoute
+  '/personal': typeof PersonalRoute
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
   '/seva': typeof SevaRoute
@@ -1134,6 +1148,7 @@ export interface FileRoutesByTo {
   '/doctor': typeof DoctorRoute
   '/doctors': typeof DoctorsRoute
   '/driver': typeof DriverRoute
+  '/family': typeof FamilyRoute
   '/feature-checks': typeof FeatureChecksRoute
   '/hospital': typeof HospitalRoute
   '/kids': typeof KidsRoute
@@ -1143,6 +1158,7 @@ export interface FileRoutesByTo {
   '/pages-privacy': typeof PagesPrivacyRoute
   '/passenger': typeof PassengerRoute
   '/patient': typeof PatientRoute
+  '/personal': typeof PersonalRoute
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
   '/seva': typeof SevaRoute
@@ -1290,6 +1306,7 @@ export interface FileRoutesById {
   '/doctor': typeof DoctorRoute
   '/doctors': typeof DoctorsRoute
   '/driver': typeof DriverRoute
+  '/family': typeof FamilyRoute
   '/feature-checks': typeof FeatureChecksRoute
   '/hospital': typeof HospitalRoute
   '/kids': typeof KidsRoute
@@ -1299,6 +1316,7 @@ export interface FileRoutesById {
   '/pages-privacy': typeof PagesPrivacyRoute
   '/passenger': typeof PassengerRoute
   '/patient': typeof PatientRoute
+  '/personal': typeof PersonalRoute
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
   '/seva': typeof SevaRoute
@@ -1446,6 +1464,7 @@ export interface FileRouteTypes {
     | '/doctor'
     | '/doctors'
     | '/driver'
+    | '/family'
     | '/feature-checks'
     | '/hospital'
     | '/kids'
@@ -1455,6 +1474,7 @@ export interface FileRouteTypes {
     | '/pages-privacy'
     | '/passenger'
     | '/patient'
+    | '/personal'
     | '/privacy'
     | '/reset-password'
     | '/seva'
@@ -1600,6 +1620,7 @@ export interface FileRouteTypes {
     | '/doctor'
     | '/doctors'
     | '/driver'
+    | '/family'
     | '/feature-checks'
     | '/hospital'
     | '/kids'
@@ -1609,6 +1630,7 @@ export interface FileRouteTypes {
     | '/pages-privacy'
     | '/passenger'
     | '/patient'
+    | '/personal'
     | '/privacy'
     | '/reset-password'
     | '/seva'
@@ -1755,6 +1777,7 @@ export interface FileRouteTypes {
     | '/doctor'
     | '/doctors'
     | '/driver'
+    | '/family'
     | '/feature-checks'
     | '/hospital'
     | '/kids'
@@ -1764,6 +1787,7 @@ export interface FileRouteTypes {
     | '/pages-privacy'
     | '/passenger'
     | '/patient'
+    | '/personal'
     | '/privacy'
     | '/reset-password'
     | '/seva'
@@ -1911,6 +1935,7 @@ export interface RootRouteChildren {
   DoctorRoute: typeof DoctorRoute
   DoctorsRoute: typeof DoctorsRoute
   DriverRoute: typeof DriverRoute
+  FamilyRoute: typeof FamilyRoute
   FeatureChecksRoute: typeof FeatureChecksRoute
   HospitalRoute: typeof HospitalRoute
   KidsRoute: typeof KidsRoute
@@ -1920,6 +1945,7 @@ export interface RootRouteChildren {
   PagesPrivacyRoute: typeof PagesPrivacyRoute
   PassengerRoute: typeof PassengerRoute
   PatientRoute: typeof PatientRoute
+  PersonalRoute: typeof PersonalRoute
   PrivacyRoute: typeof PrivacyRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SevaRoute: typeof SevaRoute
@@ -2077,6 +2103,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DriverRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/family': {
+      id: '/family'
+      path: '/family'
+      fullPath: '/family'
+      preLoaderRoute: typeof FamilyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/feature-checks': {
       id: '/feature-checks'
       path: '/feature-checks'
@@ -2138,6 +2171,13 @@ declare module '@tanstack/react-router' {
       path: '/patient'
       fullPath: '/patient'
       preLoaderRoute: typeof PatientRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/personal': {
+      id: '/personal'
+      path: '/personal'
+      fullPath: '/personal'
+      preLoaderRoute: typeof PersonalRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privacy': {
@@ -3233,6 +3273,7 @@ const rootRouteChildren: RootRouteChildren = {
   DoctorRoute: DoctorRoute,
   DoctorsRoute: DoctorsRoute,
   DriverRoute: DriverRoute,
+  FamilyRoute: FamilyRoute,
   FeatureChecksRoute: FeatureChecksRoute,
   HospitalRoute: HospitalRoute,
   KidsRoute: KidsRoute,
@@ -3242,6 +3283,7 @@ const rootRouteChildren: RootRouteChildren = {
   PagesPrivacyRoute: PagesPrivacyRoute,
   PassengerRoute: PassengerRoute,
   PatientRoute: PatientRoute,
+  PersonalRoute: PersonalRoute,
   PrivacyRoute: PrivacyRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SevaRoute: SevaRoute,

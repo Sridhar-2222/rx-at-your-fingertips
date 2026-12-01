@@ -17,6 +17,7 @@ export const HOME_ROWS: Record<string, [string, string, string, string, string]>
   "hm.jobs": ["💼 ఉద్యోగాలు", "💼 Jobs", "ఉద్యోగం కావాలి / ఇవ్వాలి", "Find or post a job", "JOBS"],
   "hm.papers": ["📁 నా పేపర్లు", "📁 My Papers", "ఫోటో / PDF దాచుకోండి", "Keep photos and PDFs", "MY PAPERS"],
   "hm.circle": ["🎉 యువత సర్కిల్", "🎉 Youth Circle", "ఫోటోలు, ఛాలెంజ్, చాట్", "Photos, challenges, chat", "CIRCLES"],
+  "hm.family": ["🛡️ కుటుంబ భద్రత", "🛡️ Family Safety", "ప్రయాణం, చేరుకున్నా, SOS", "Journey, arrived, SOS", ""],
   "hm.fingertip": ["📱 ఫింగర్‌టిప్ స్క్రీన్", "📱 Fingertip screen", "చాట్‌లో కానివన్నీ ఇక్కడ", "All that chat cannot do", ""],
   "hm.lang": ["🌐 భాష / Language", "🌐 Language / భాష", "English / తెలుగు", "తెలుగు / English", ""],
 };
@@ -40,6 +41,15 @@ export function nityaScreen(lang: Lang): Out[] {
   }];
 }
 
+/** v65 (contract #507): Family Safety is a private page (consented family, tap-to-share location, SOS handoff). */
+export const FAMILY_URL = "https://rx-fingertip.lovable.app/family";
+export function familyScreen(lang: Lang): Out[] {
+  return [{
+    text: T(lang, "కుటుంబ భద్రత: ప్రయాణం, చేరుకున్నా, SOS. మీ సమాచారం మీ ఫోన్‌లోనే. కింద నొక్కండి.", "Family Safety: journey, arrived, SOS. Your data stays on your phone. Tap below."),
+    cta: { button: T(lang, "కుటుంబ భద్రత", "Family Safety"), url: FAMILY_URL },
+  }];
+}
+
 /** v63 (owner, 1 Dec 2026: "whatever can be done on the WhatsApp screen stays there; whatever cannot gets one Fingertip
  *  screen, and a click leads into the app"): one button, the link is not shown. */
 export function appScreen(lang: Lang, appUrl: string): Out[] {
@@ -55,6 +65,6 @@ export function homeTap(m: Pick<Inbound, "text" | "media">, lang: Lang): string 
   if (m.media) return null;
   const id = (m.text || "").trim();
   const r = HOME_ROWS[id];
-  if (!r || id === "hm.fingertip" || id === "hm.nitya") return null;
+  if (!r || id === "hm.fingertip" || id === "hm.nitya" || id === "hm.family") return null;
   return id === "hm.lang" ? (lang === "te" ? "ENGLISH" : "TELUGU") : r[4];
 }
