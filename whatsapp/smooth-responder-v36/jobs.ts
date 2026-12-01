@@ -14,7 +14,7 @@ export type JobsOps = {
 const T = (l: Lang, te: string, en: string) => (l === "te" ? te : en);
 const JOBS = /^(jobs?|ఉద్యోగం|ఉద్యోగాలు|ఉద్యోగాలు కావాలి|naukri|नौकरी)$/i;
 // v34: the Vault is now called Bharose AI Store; the old words still work. (Bare STORE stays the front desk "business".)
-const VAULT = /^(vault|వాల్ట్|my vault|my store|bharose store|bharose ai store|నా స్టోర్|భరోసే స్టోర్|భరోసే AI స్టోర్)$/i;
+const VAULT = /^(vault|వాల్ట్|my vault|my[ _]store|bharose store|bharose ai store|నా స్టోర్|భరోసే స్టోర్|భరోసే AI స్టోర్)$/i;
 /** A message that could be a page word: one word, 3–12 letters/digits, not only digits. */
 export const maybePageWord = (s: string) => /^[A-Za-z0-9]{3,12}$/.test(s.trim()) && !/^\d+$/.test(s.trim());
 const nameOf = (p: JobPage, l: Lang) => (l === "te" && p.name_te) || p.name;

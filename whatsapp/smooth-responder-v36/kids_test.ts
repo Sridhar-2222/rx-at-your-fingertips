@@ -41,7 +41,7 @@ Deno.test("kids: KIDS asks the parent's consent first; 1 agrees, then a nickname
   const c = await handleKids(msg("Chintu"), "en", f.ops, NOW + 2000);
   assertEquals(f.row()?.nickname, "Chintu");
   assert(c?.[0]?.text?.includes("Hi Chintu"));
-  assertEquals(c?.[0]?.list?.rows.map((r) => r.id), [KB.riddle, KB.math, KB.draw, KB.stop]);
+  assertEquals(c?.[0]?.list?.rows.map((r) => r.id), [KB.riddle, KB.math, KB.draw, "MY_STORE", KB.stop]);
 });
 
 Deno.test("kids: 2 = no keeps nothing; Telugu consent text", async () => {

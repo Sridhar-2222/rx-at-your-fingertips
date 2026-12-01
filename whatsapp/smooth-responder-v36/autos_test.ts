@@ -294,3 +294,11 @@ Deno.test("v51c: AUTO sends the large poster (link, 4:5) with the question as it
   assertEquals(body.type, "image");
   assert(body.image.caption.includes("ఎక్కడికి"));
 });
+
+Deno.test("v56: 'Auto AI' / 'ఆటో AI' / 'auto friend' start a booking like AUTO", async () => {
+  for (const word of ["Auto AI", "AUTO AI", "ఆటో AI", "auto friend"]) {
+    const f = fake();
+    const r = await handleAutos({ from: "919000000000", kind: "text", text: word } as Inbound, "te", f.ops);
+    assert(r !== undefined, word);
+  }
+});

@@ -71,7 +71,7 @@ function chooseTemple(l: Lang, mine: Mine): Out {
 async function requestList(l: Lang, ops: TempleOps): Promise<Out> {
   const ts = await ops.temples();
   return { text: T(l, "🙏 మీరు ఏ గుడి పూజారి? జాబితా నుండి ఎంచుకోండి. గుడిని చేర్చినవారికి ఆమోదం కోసం సందేశం వెళ్తుంది.\n" + FOOT(l), "🙏 Which temple are you the Pujari of? Pick it from the list. The person who added the temple gets a message to approve you.\n" + FOOT(l)),
-    list: { button: T(l, "గుడి", "Temple"), rows: [...ts.slice(0, 9).map((t) => ({ id: `td:pj:req:${t.id}`, title: t.name.slice(0, 24), description: (t.town ?? "").slice(0, 72) })), { id: "td:menu", title: T(l, "🛕 మెనూ", "🛕 Menu") }] } };
+    list: { button: T(l, "గుడి", "Temple"), rows: [...ts.slice(0, 8).map((t) => ({ id: `td:pj:req:${t.id}`, title: t.name.slice(0, 24), description: (t.town ?? "").slice(0, 72) })), { id: "td:pj:add", title: T(l, "➕ నా గుడి చేర్చండి", "➕ Add my temple") }, { id: "td:menu", title: T(l, "🛕 మెనూ", "🛕 Menu") }] } };
 }
 
 function scheduleText(l: Lang, h: Home): string {
@@ -87,7 +87,7 @@ async function menu(l: Lang, ops: TempleOps, n: string, tid: string, intro?: str
   const rows: [string, string, string][] = [
     [`td:pj:live:${tid}`, "🔴 ప్రత్యక్ష దర్శనం మొదలుపెట్టు", "🔴 Go live"], [`td:pj:sch:${tid}`, "🪔 ఈరోజు సేవలు", "🪔 Today's sevas"],
     [`td:pj:an:${tid}`, "📢 ఉత్సవ ప్రకటన", "📢 Announce to devotees"], [`td:pj:in:${tid}`, "📍 గుడి వివరాలు", "📍 Temple details"],
-    ["td:pj:web", "🖥️ స్క్రీన్‌లో తెరవండి", "🖥️ Open on the screen"], ["td:menu", "🛕 మెనూ", "🛕 Menu"],
+    ["td:pj:web", "🖥️ స్క్రీన్‌లో తెరవండి", "🖥️ Open on the screen"], ["MY_STORE", "📁 స్టోర్", "📁 Store"], ["td:menu", "🛕 మెనూ", "🛕 Menu"],
   ];
   return [...(intro ? [{ text: intro }] : []), { text: `${head}\n${FOOT(l)}`, list: { button: T(l, "సేవలు", "Services"), rows: rows.map(([id, te, en]) => ({ id, title: T(l, te, en) })) } }];
 }
@@ -148,6 +148,11 @@ export async function handlePujari(m: Inbound, u: TUser, text: string, tap: stri
       if (!mine.length) return [...asks, await requestList(l, ops)];
       if (mine.length === 1) return [...asks, ...await menu(l, ops, n, mine[0]!.id)];
       return [...asks, chooseTemple(l, mine)];
+    }
+    // v56: no temple in the list yet → the person adds their own (they become its Pujari as the person who added it).
+    if (tap === "td:pj:add") {
+      await save({ state: "temple_name", state_data: {} });
+      return [{ text: T(l, "📍 మీ గుడి పేరు పంపండి.", "📍 Send your temple's name.") }];
     }
     if (tap === "td:pj:more") { await save({ state: "menu", state_data: {} }); return [await requestList(l, ops)]; }
     let g: RegExpExecArray | null;
