@@ -83,7 +83,9 @@
 // v29e = job categories: 8 headers (hospital, qualified, skilled, driving, daily work, crafts, arts, sports) → 8 jobs each
 //        → education → experience → details → proof → HJ-n; employers POST JOB with the same lists.
 // v29d = one number, many roles: the menu opened last wins (a "1" in the Jobs menu is not "I'm coming" to a passenger).
-// v53c = v53b + poster renamed Auto AI; POSTER_URL follows main. LIVE as version 114+1 (115).
+// v54 = v53c + driver screen: SCREEN button (వర్డ్ "స్క్రీన్") sends a one-time 10-minute link to /driver (drv_web_* functions).
+// Rollback to v53c: CODE_ID "v53c_b64", CODE_SHA256 "8b916352e1c72ea13035ae32c9b0890063ad854ee6eedc1f387c62cbbbf609e2", CLIENT_NAME "im".
+// v53c = v53b + poster renamed Auto AI; POSTER_URL follows main. Was live as version 115.
 // Rollback to v53b: CODE_ID "v53b_b64", CODE_SHA256 "7746676033af90335fd358c5ed5dc06d3ce71c9159fe6420d11a99fe727d52c7", CLIENT_NAME "im".
 // Rollback to v53 (live before v53b): CODE_ID "v53_b64", CODE_SHA256 "823c0d9dbf61db68c5e164db12915eb3cae5116056caa34e979637f653d9ad45", CLIENT_NAME "om".
 // Rollback to v51c: CODE_ID "v51c_b64", CODE_SHA256 "8c687e4ecc66e5b0e03fd6642a8d387d03a64f1c8199fba055b036bb3d6e6a19", CLIENT_NAME "Mp".
@@ -122,9 +124,9 @@
 // v53 = v52 + driver full-screen home picture once a day (drv_home_seen, bot_assets drv_home).
 // Rollback to v52: CODE_ID "v52_b64", CODE_SHA256 "d69c22fe52cfc7d023b6d9313fd0fa9e4ca0a0883d6567dd90b9c58ed8a20f43", CLIENT_NAME "tm".
 import { createClient } from "npm:@supabase/supabase-js@2";
-const CODE_ID = "v53c_b64";
-const CODE_SHA256 = "8b916352e1c72ea13035ae32c9b0890063ad854ee6eedc1f387c62cbbbf609e2";
-const CLIENT_NAME = "im"; // the bundle's local name for createClient (v29e: eo, v30: uo, v31: co, v32: Oo, v33: Wo, v34: es, v35: Bs, v36: pa, v36b: ha, v36c: ga, v36d: ba, v37: Ka, v38: bu, v39: bu, v40: Vu, v41: Xu, v42: gc, v43: Zc, v44: Gl, v45: Gl, v46: Vl, v47: Id, v48: zd, v49: Vd, v50: Qd, v50b: ep, v51: Dp, v51b: Mp, v51c: Mp, v52: tm)
+const CODE_ID = "v54_b64";
+const CODE_SHA256 = "a6fbd99e96dfef610d284c2257e3e79aaea3a0a7206293e6d5bdaf60b6eeb240";
+const CLIENT_NAME = "sm"; // the bundle's local name for createClient (v29e: eo, v30: uo, v31: co, v32: Oo, v33: Wo, v34: es, v35: Bs, v36: pa, v36b: ha, v36c: ga, v36d: ba, v37: Ka, v38: bu, v39: bu, v40: Vu, v41: Xu, v42: gc, v43: Zc, v44: Gl, v45: Gl, v46: Vl, v47: Id, v48: zd, v49: Vd, v50: Qd, v50b: ep, v51: Dp, v51b: Mp, v51c: Mp, v52: tm)
 function fail(msg) {
   console.error("boot_failed", msg);
   Deno.serve(() => new Response("boot_failed", { status: 500 }));
