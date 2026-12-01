@@ -238,7 +238,10 @@ export function DriverScreen() {
         )}
       </main>
 
-      {me && view === "offline" && <TravelPersonal role="driver" />}
+      {me && view === "offline" && <div className="space-y-3">
+        <a href="/circle" className={`${quiet} flex items-center justify-center`}>డ్రైవర్ మిత్రులు</a>
+        <TravelPersonal role="driver" />
+      </div>}
       <footer className="pb-4 pt-8 text-center">
         <button type="button" className="min-h-12 px-4 text-lg text-stone-500 underline"
           onClick={() => { void signOut(key).catch(() => undefined); keepKey(null); setKey(null); setMe(null); setNote(null); }}>{dt.signOut}</button>
