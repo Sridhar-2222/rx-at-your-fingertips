@@ -1,4 +1,4 @@
--- Temple Doorway v49 (1 Dec 2026): "Decorate & share". The uploader of an event chooses a look, frame, up to 3 slokas,
+-- Temple Doorway v51 (1 Dec 2026): "Decorate & share". The uploader of an event chooses a look, frame, up to 3 slokas,
 -- own lines, occasion, family names and what to show (WhatsApp screen, chat lists, or the Temple screen), sends up to
 -- 5 photos in chat, and gets a card picture to forward (temple-card draws it) plus a decorated page on the Temple screen.
 -- Server-only tables (RLS on, no policies, no client grants); the Temple screen edits through two owner-only

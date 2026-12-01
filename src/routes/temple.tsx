@@ -8,7 +8,7 @@ import { MAIN_SUPABASE } from "@/lib/vault-app";
 // Data: migrations 20261130130745_temple_doorway + 20261130141821_temple_screen (temple_web_* functions only).
 // Stays open in bot-only mode (lib/bot-only.ts KEPT_SECTIONS); the bot's chat-only filter keeps /temple links.
 export const Route = createFileRoute("/temple")({
-  // v49: a forwarded decorated page (?d=<share token>) shows its card picture in the WhatsApp link preview.
+  // v51: a forwarded decorated page (?d=<share token>) shows its card picture in the WhatsApp link preview.
   head: ({ match }) => {
     const d = String((match as { search?: Record<string, unknown> }).search?.["d"] ?? "");
     const card = /^[0-9a-f]{32,64}$/.test(d)

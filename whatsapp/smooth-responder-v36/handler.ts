@@ -1097,7 +1097,7 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
       }
       return flowCache.map.get(name) ?? null;
     },
-    // v49: Decorate & share (temple_decor / temple_decor_photos, private bucket temple-media; migration 20261201031816).
+    // v51: Decorate & share (temple_decor / temple_decor_photos, private bucket temple-media; migration 20261201031816).
     async decor(eventId) {
       const r = must(await db.from("temple_decor").select("decor, version").eq("event_id", eventId).maybeSingle()).data as { decor: Record<string, unknown>; version: number } | null;
       return r ?? null;

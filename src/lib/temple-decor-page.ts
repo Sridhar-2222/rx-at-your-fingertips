@@ -1,4 +1,4 @@
-// Temple Doorway decorated page (v49, 1 Dec 2026): data for /temple?d=<share token>. The event's details, its saved
+// Temple Doorway decorated page (v51, 1 Dec 2026): data for /temple?d=<share token>. The event's details, its saved
 // decoration and photos come from the temple-card Edge Function by the share token (only the uploader and the people
 // they forwarded the card to have it). The owner edits the choices with temple_web_decor / temple_web_save_decor
 // (device key from the WhatsApp sign-in). Pure helpers + fetches; the words and slokas live in temple-decor.ts.

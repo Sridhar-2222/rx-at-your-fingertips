@@ -72,7 +72,7 @@ export type TempleOps = {
   webLink?(n: string): Promise<string | null>;
   /** v48: the published WhatsApp Flow id for a screen, or null (then the typed chat steps are used, as before). */
   flowId?(name: FlowName): Promise<string | null>;
-  /** v49 Decorate & share: the event's saved decoration (raw JSON) and its version, or null. */
+  /** v51 Decorate & share: the event's saved decoration (raw JSON) and its version, or null. */
   decor?(eventId: string): Promise<{ decor: Record<string, unknown>; version: number } | null>;
   /** Saves the decoration; returns the new version. */
   saveDecor?(eventId: string, d: Decor): Promise<number>;
@@ -454,7 +454,7 @@ async function onTap(m: Inbound, u: TUser, tap: string, save: (p: Partial<TUser>
   }
 
   // Event actions: td:<act>:TD-XXXXXX
-  // v49: Decorate & share chat lists (theme / deity / sloka / occasion), only while their step waits.
+  // v51: Decorate & share chat lists (theme / deity / sloka / occasion), only while their step waits.
   const mdc = /^td:(dt|dd|ds|do):([a-z0-9_]{1,20})$/.exec(tap);
   if (mdc) return await decorChat(m, u, mdc[1]!, mdc[2]!, save, ctx);
   const ma = /^td:(e|watch|p|b|loc|m|golive|end|share|link|bl|cancel|dec|dph|card):(TD-[A-Z0-9]{6})$/.exec(tap);
@@ -922,7 +922,7 @@ async function onFlow(m: Inbound, u: TUser, flow: NonNullable<Inbound["flow"]>, 
   return [menuOf(u)];
 }
 
-// ---- v49: Decorate & share. Choices → saved decoration → photos (chat) → card picture to forward + decorated page.
+// ---- v51: Decorate & share. Choices → saved decoration → photos (chat) → card picture to forward + decorated page.
 const m0 = (n: string): Inbound => ({ id: "", from: n, text: "", kind: "text", phoneNumberId: null });
 
 async function decorStart(m: Inbound, u: TUser, e: TEvent, act: string, save: (p: Partial<TUser>) => Promise<void>, ctx: TempleCtx): Promise<Out[]> {

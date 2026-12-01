@@ -525,7 +525,7 @@ Deno.test("temple v48: screens that are not ours, or no flow id, leave everythin
   assert(allText(o).includes("temple's name"));
 });
 
-// ---- v49: Decorate & share
+// ---- v51: Decorate & share
 import { decorOf, SLOKAS } from "./decor.ts";
 function decorDb(withScreens: boolean) {
   const db = withScreens ? flowDb() : fakeDb();
@@ -541,7 +541,7 @@ function decorDb(withScreens: boolean) {
 }
 const img = (id: string): Partial<Inbound> => ({ kind: "image", media: { id, mime: "image/jpeg", filename: null } });
 
-Deno.test("temple v49: decorOf keeps only known choices, at most 3 slokas, and refuses phone numbers in words", () => {
+Deno.test("temple v51: decorOf keeps only known choices, at most 3 slokas, and refuses phone numbers in words", () => {
   assertEquals(SLOKAS.length, 20);
   const a = decorOf({ theme: "neon", slokas: "ga1,zz9,sh1,ve1,ha1", show: "temple,name", own_lines: "Om namah", family: "call 98765 43210" });
   assertEquals([a.decor.theme, a.decor.slokas, a.decor.show_temple, a.decor.show_time, a.decor.show_name, a.decor.meaning, a.decor.own_lines, a.decor.family, a.problem],
@@ -549,7 +549,7 @@ Deno.test("temple v49: decorOf keeps only known choices, at most 3 slokas, and r
   assertEquals(decorOf({}).decor.show_time, true);
 });
 
-Deno.test("temple v49: decorate screen → choices saved → photos → card picture with caption, page link and Change", async () => {
+Deno.test("temple v51: decorate screen → choices saved → photos → card picture with caption, page link and Change", async () => {
   const db = decorDb(true);
   await register(db, A, "Ravi", "uploader");
   const e = await liveEvent(db, true);
@@ -574,7 +574,7 @@ Deno.test("temple v49: decorate screen → choices saved → photos → card pic
   assertEquals([(again.data as Record<string, unknown>).theme, (again.data as Record<string, unknown>).sel], ["deepam", ["sh1", "al1"]]);
 });
 
-Deno.test("temple v49: without the screen the chat lists do it: theme → deity → sloka → occasion", async () => {
+Deno.test("temple v51: without the screen the chat lists do it: theme → deity → sloka → occasion", async () => {
   const db = decorDb(false);
   await register(db, A, "Ravi", "uploader");
   const e = await liveEvent(db, true);
@@ -591,7 +591,7 @@ Deno.test("temple v49: without the screen the chat lists do it: theme → deity 
   assert(ids(await say(db, A, "something")).includes("td:dt:marigold"));
 });
 
-Deno.test("temple v49: only the creator decorates; photo look asks for a photo; links/phones in words are refused", async () => {
+Deno.test("temple v51: only the creator decorates; photo look asks for a photo; links/phones in words are refused", async () => {
   const db = decorDb(true);
   await register(db, A, "Ravi", "uploader");
   await register(db, B, "Lakshmi", "watcher");

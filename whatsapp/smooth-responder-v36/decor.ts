@@ -1,4 +1,4 @@
-// v49 — Temple Doorway "Decorate & share" (owner, 1 Dec 2026: "let temple goers choose what they want to upload, what
+// v51 — Temple Doorway "Decorate & share" (owner, 1 Dec 2026: "let temple goers choose what they want to upload, what
 // they want to add, what all slokas they want to add extensively" → "build in this way"). One shared list of looks,
 // frames, occasions and slokas, used by the bot (WhatsApp screen + chat lists + caption), the card picture
 // (temple-card Edge Function) and the decorated page on the Temple screen (src/lib/temple-decor.ts is a byte copy).

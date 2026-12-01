@@ -1,4 +1,4 @@
-// Temple Doorway decorated page (/temple?d=<share token>, v49): the card picture, the slokas with meanings, the photos,
+// Temple Doorway decorated page (/temple?d=<share token>, v51): the card picture, the slokas with meanings, the photos,
 // the temple's details and a big "Join in WhatsApp" button. Opened from the link under a forwarded card. The person who
 // made it (signed in on this phone from WhatsApp) also gets "Edit decoration" with every choice the WhatsApp screen has.
 import { useMemo, useState } from "react";
