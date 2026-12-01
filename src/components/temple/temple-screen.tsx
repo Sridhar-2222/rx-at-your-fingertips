@@ -24,6 +24,7 @@ import { TempleEventView } from "./temple-event";
 import { TempleForm, TemplePlace } from "./temple-place";
 import { TempleShare } from "./temple-share";
 import { TempleStore } from "./temple-store";
+import { NityaBhakti } from "./nitya-bhakti";
 import {
   Card,
   Empty,
@@ -39,7 +40,7 @@ import {
   TempleTile,
 } from "./temple-ui";
 
-type Tab = "home" | "temples" | "share" | "store";
+type Tab = "home" | "temples" | "share" | "store" | "nitya";
 type View =
   | { tab: Tab }
   | { event: string }
@@ -59,7 +60,7 @@ function viewFromUrl(): View {
   const t = q.get("t") ?? "";
   if (/^[0-9a-f-]{36}$/.test(t)) return { temple: t };
   const tab = q.get("tab");
-  return { tab: tab === "temples" || tab === "share" || tab === "store" ? tab : "home" };
+  return { tab: tab === "temples" || tab === "share" || tab === "store" || tab === "nitya" ? tab : "home" };
 }
 function urlOf(v: View): string {
   if ("pujari" in v) return "/temple?p=1";
@@ -113,7 +114,7 @@ export function TempleScreen() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, []);
 
-  const feed = useQuery({ queryKey: ["temple", "browse"], queryFn: browse });
+  const feed = useQuery({ queryKey: ["temple", "browse"], queryFn: browse, refetchInterval: 30000, refetchIntervalInBackground: false });
   const me = useQuery({
     queryKey: ["temple", "me", key],
     queryFn: () => loadMe(key!),
@@ -224,6 +225,14 @@ export function TempleScreen() {
             </p>
           </header>
 
+          <button type="button" className={`${primary} w-full`} onClick={() => go({ tab: "nitya" })}>🪔 నిత్య భక్తి · Nitya Bhakti</button>
+          <div className="grid grid-cols-2 gap-2">
+            <button type="button" className={soft} onClick={() => { document.getElementById("temple-live")?.scrollIntoView({ behavior: "smooth" }); void feed.refetch(); }}>🔴 {t(tu.liveNow)}</button>
+            <button type="button" className={soft} onClick={() => go({ tab: "share" })}>📹 {t(tu.tabShare)}</button>
+            <button type="button" className={soft} onClick={() => go({ tab: "temples" })}>🛕 {t(tu.tabTemples)}</button>
+            <button type="button" className={soft} onClick={() => go({ pujari: true })}>🙏 {t(pj.title)}</button>
+          </div>
+          <div id="temple-live" className="scroll-mt-4">
           <Section icon="🔴" title={t(tu.liveNow)}>
             {feed.isLoading ? (
               <Loading />
@@ -239,6 +248,8 @@ export function TempleScreen() {
               <Empty>{t(tu.noLive)}</Empty>
             )}
           </Section>
+
+          </div>
 
           {!!feed.data?.soon.length && (
             <Section icon="🪔" title={t(tu.soon)}>
@@ -316,6 +327,8 @@ export function TempleScreen() {
           {!key && <SignInCard />}
         </div>
       )}
+
+      {tab === "nitya" && <NityaBhakti />}
 
       {tab === "temples" && (
         <div className="space-y-4">

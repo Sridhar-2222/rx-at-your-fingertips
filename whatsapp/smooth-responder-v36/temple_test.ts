@@ -606,3 +606,17 @@ Deno.test("temple v51: only the creator decorates; photo look asks for a photo; 
   assert(allText(ph).includes("photo for your card"));
   assertEquals(db.users.get(A)!.state, "dec_photos");
 });
+
+Deno.test("temple v64: NITYA opens the Nitya Bhakti button at once; the Temple menu is followed by the button", async () => {
+  const db = fakeDb();
+  for (const t of ["NITYA", "Nitya Bhakti", "నిత్య భక్తి"]) {
+    const r = await say(db, A, t);
+    assertEquals(r!.length, 1);
+    assert(r![0]!.cta?.url.endsWith("/temple?tab=nitya"), t);
+  }
+  const menu = await register(db, A, "Sridhar", "uploader");
+  const again = await say(db, A, "temple");
+  assert(again!.some((o) => o.list), "the menu list is still there");
+  assert(again!.some((o) => o.cta?.url.endsWith("/temple?tab=nitya")), "followed by the Nitya Bhakti button");
+  assert(menu !== undefined);
+});

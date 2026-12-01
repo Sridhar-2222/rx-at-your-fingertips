@@ -13,6 +13,7 @@ export const HOME_ROWS: Record<string, [string, string, string, string, string]>
   "hm.kids": ["🧒 పిల్లల ఆటలు", "🧒 Kids", "కథలు, లెక్కలు, బొమ్మలు", "Riddles, maths, drawing", "KIDS"],
   "hm.auto": ["🛺 ఆటో", "🛺 Auto", "ఆటో బుక్ చేయండి", "Book an auto", "AUTO"],
   "hm.temple": ["🛕 గుడి వాకిలి", "🛕 Temple", "దర్శనం, పూజ, ఆశీర్వాదం", "Darshan, pooja, blessings", "TEMPLE"],
+  "hm.nitya": ["🪔 నిత్య భక్తి", "🪔 Nitya Bhakti", "మీ దేవుడు, మంత్రం, రోజూ ఉదయం", "Your deity, mantra, every morning", ""],
   "hm.jobs": ["💼 ఉద్యోగాలు", "💼 Jobs", "ఉద్యోగం కావాలి / ఇవ్వాలి", "Find or post a job", "JOBS"],
   "hm.papers": ["📁 నా పేపర్లు", "📁 My Papers", "ఫోటో / PDF దాచుకోండి", "Keep photos and PDFs", "MY PAPERS"],
   "hm.circle": ["🎉 యువత సర్కిల్", "🎉 Youth Circle", "ఫోటోలు, ఛాలెంజ్, చాట్", "Photos, challenges, chat", "CIRCLES"],
@@ -26,6 +27,16 @@ export function homeMenu(lang: Lang): Out[] {
     text: T(lang, "భరోసే AI కు స్వాగతం 🙏\nకింద బటన్ నొక్కి ఒకటి ఎంచుకోండి.", "Welcome to Bharose AI 🙏\nTap the button below and pick one."),
     list: { button: T(lang, "మెనూ తెరవండి", "Open menu"), rows: Object.entries(HOME_ROWS).map(([id, r]) => ({
       id, title: T(lang, r[0], r[1]).slice(0, 24), description: T(lang, r[2], r[3]).slice(0, 72) })) },
+  }];
+}
+
+/** v64 (owner, 1 Dec 2026): Nitya Bhakti is a private page — photos and audio never leave the person's phone — opened
+ *  from one button, link not shown. Used by the Hi list row and by the Temple menu. */
+export const NITYA_URL = "https://rx-fingertip.lovable.app/temple?tab=nitya";
+export function nityaScreen(lang: Lang): Out[] {
+  return [{
+    text: T(lang, "🪔 నిత్య భక్తి: మీ దేవుని ఫోటో, మంత్రం మీ ఫోన్‌లోనే ఉంటాయి. కింద నొక్కండి.", "🪔 Nitya Bhakti: your deity photos and mantra stay on your phone. Tap below."),
+    cta: { button: T(lang, "నిత్య భక్తి", "Nitya Bhakti"), url: NITYA_URL },
   }];
 }
 
@@ -44,6 +55,6 @@ export function homeTap(m: Pick<Inbound, "text" | "media">, lang: Lang): string 
   if (m.media) return null;
   const id = (m.text || "").trim();
   const r = HOME_ROWS[id];
-  if (!r || id === "hm.fingertip") return null;
+  if (!r || id === "hm.fingertip" || id === "hm.nitya") return null;
   return id === "hm.lang" ? (lang === "te" ? "ENGLISH" : "TELUGU") : r[4];
 }
