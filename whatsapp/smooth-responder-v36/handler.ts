@@ -1009,6 +1009,7 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
   const nowIso = () => new Date().toISOString();
   const TD_ALPHA = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
   const rand = (len: number, alpha: string) => { const b = crypto.getRandomValues(new Uint8Array(len)); return Array.from(b, (x) => alpha[x % alpha.length]).join(""); };
+  const flowCache = { at: 0, map: new Map<string, string>() };
   const templeOps: TempleOps = {
     botNumber: (env?.("BS_BOT_NUMBER") ?? "917842449808").replace(/\D/g, "") || "917842449808",
     async user(n) {
@@ -1084,6 +1085,17 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
       const site = (env?.("APP_PUBLIC_URL") || "https://rx-fingertip.lovable.app").replace(/\/+$/, "");
       log("temple_web_link");
       return `${site}/temple?c=${code}`;
+    },
+    // v48: WhatsApp Flow screens. temple_flows (server-only) maps a screen to its published flow id; enabled=false or no
+    // row = the typed steps. Read at most once a minute per running copy, so switching a screen off takes effect quickly.
+    async flowId(name) {
+      if (Date.now() - flowCache.at > 60_000) {
+        const r = await db.from("temple_flows").select("name, flow_id").eq("enabled", true);
+        if (r.error) { log("temple_flows_failed"); return null; }
+        flowCache.map = new Map(((r.data ?? []) as { name: string; flow_id: string }[]).filter((x) => /^\d{6,25}$/.test(x.flow_id)).map((x) => [x.name, x.flow_id]));
+        flowCache.at = Date.now();
+      }
+      return flowCache.map.get(name) ?? null;
     },
     playerUrl(token) {
       const base = (env?.("TEMPLE_PLAYER_URL") ?? "").trim();
