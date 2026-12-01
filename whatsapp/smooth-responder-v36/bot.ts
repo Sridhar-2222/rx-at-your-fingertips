@@ -51,7 +51,23 @@ export type Media = { id: string; mime: string; filename: string | null; caption
 /** v7: forwarded = WhatsApp marked the message as forwarded (context.forwarded / frequently_forwarded). */
 /** v15: loc = a shared location pin (autos); audio voice notes carry their media id in media. */
 export type Inbound = { id: string; from: string; text: string; kind: string; phoneNumberId: string | null; media?: Media; forwarded?: boolean;
-  loc?: { lat: number; lng: number }; name?: string; later?: { when?: string; to?: string; from?: string; for?: string } };
+  loc?: { lat: number; lng: number }; name?: string; later?: { when?: string; to?: string; from?: string; for?: string };
+  /** v48: the answer to a WhatsApp Flow screen (interactive nfm_reply): its flow_token and the form's fields as text. */
+  flow?: { token: string; data: Record<string, string> } };
+/** v48: response_json of an nfm_reply → { token, data }. Anything odd → undefined (the message is then ignored as empty). */
+export function flowReply(raw: unknown): { token: string; data: Record<string, string> } | undefined {
+  let o: unknown = raw;
+  if (typeof raw === "string") { try { o = JSON.parse(raw); } catch { return undefined; } }
+  if (!o || typeof o !== "object" || Array.isArray(o)) return undefined;
+  const token = String((o as Record<string, unknown>).flow_token ?? "");
+  if (!/^[\x21-\x7e]{1,200}$/.test(token)) return undefined;
+  const data: Record<string, string> = {};
+  for (const [k, v] of Object.entries(o as Record<string, unknown>).slice(0, 21)) {
+    if (k === "flow_token" || !/^[a-z_]{1,30}$/.test(k)) continue;
+    if (typeof v === "string" || typeof v === "number" || typeof v === "boolean") data[k] = String(v).slice(0, 1000);
+  }
+  return { token, data };
+}
 export type StatusEv = { id: string; status: string; at: string | null; error: string | null };
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -85,7 +101,9 @@ export function parsePayload(p: unknown): { messages: Inbound[]; statuses: Statu
         // v17: the WhatsApp profile name (only used as the default name for REGISTER).
         const pn = contacts.find((c) => c?.wa_id === m.from)?.profile?.name;
         const name = typeof pn === "string" && pn.trim() ? pn.trim().slice(0, 40) : undefined;
-        messages.push({ id: m.id, from: m.from, text: text.slice(0, 4000), kind, phoneNumberId: pid, ...(media ? { media } : {}), ...(forwarded ? { forwarded: true } : {}), ...(loc ? { loc } : {}), ...(name ? { name } : {}) });
+        // v48: a filled WhatsApp Flow screen. Every field is untrusted text (cut to 1000; at most 20 fields).
+        const flow = kind === "interactive" && m.interactive?.type === "nfm_reply" ? flowReply(m.interactive?.nfm_reply?.response_json) : undefined;
+        messages.push({ id: m.id, from: m.from, text: text.slice(0, 4000), kind, phoneNumberId: pid, ...(media ? { media } : {}), ...(forwarded ? { forwarded: true } : {}), ...(loc ? { loc } : {}), ...(name ? { name } : {}), ...(flow ? { flow } : {}) });
       }
       for (const s of (Array.isArray(v.statuses) ? v.statuses : []) as Raw[]) {
         if (typeof s?.id !== "string") continue;
@@ -243,8 +261,10 @@ export type Out = { to?: string; text?: string; image?: { id?: string; link?: st
   location?: { lat: number; lng: number; name?: string; address?: string };
   /** v46: a WhatsApp sticker by Meta media id (Job Zone). */
   sticker?: { id: string };
-  /** v48: a picture on top of a buttons message (Meta media id; WhatsApp allows it on reply buttons, not on lists). */
-  header?: { image: string } };
+  /** v48 (Job Zone): a picture on top of a buttons message (Meta media id; WhatsApp allows it on reply buttons, not on lists). */
+  header?: { image: string };
+  /** v48: a WhatsApp Flow screen (a form inside WhatsApp) with the text as its body; the answer comes back as Inbound.flow. */
+  flow?: { id: string; token: string; cta: string; screen: string; data: Record<string, unknown> } };
 /** v6: account actions for linked numbers (ops.ts). Returns the reply, or undefined to fall back to the menu.
  *  v13: or several messages (Out[]), sent in order. */
 export type OpsHook = (m: Inbound, lang: Lang) => Promise<string | Out[] | null | undefined>;
@@ -296,6 +316,13 @@ export function outBody(o: Out, from: string): Record<string, unknown> | null {
       ...(o.document.caption ? { caption: o.document.caption.slice(0, 1000) } : {}) } };
   }
   if (!o.text) return null;
+  if (o.flow) {
+    const f = o.flow;
+    if (!/^\d{6,25}$/.test(f.id) || !/^[\x21-\x7e]{1,200}$/.test(f.token) || !/^[A-Z_]{1,40}$/.test(f.screen)) return null;
+    return { ...target, type: "interactive", interactive: { type: "flow", body: { text: o.text.slice(0, 1024) },
+      action: { name: "flow", parameters: { flow_message_version: "3", flow_token: f.token, flow_id: f.id, flow_cta: (f.cta.trim() || "Open").slice(0, 20),
+        flow_action: "navigate", flow_action_payload: { screen: f.screen, data: f.data } } } } };
+  }
   if (o.askLocation) {
     return { ...target, type: "interactive", interactive: { type: "location_request_message", body: { text: o.text.slice(0, 1024) }, action: { name: "send_location" } } };
   }
