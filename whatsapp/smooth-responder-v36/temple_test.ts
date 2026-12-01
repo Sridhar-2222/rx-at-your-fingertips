@@ -405,7 +405,7 @@ Deno.test("temple v46: without a screen link (not set up) the reply says so calm
 });
 
 // ---- v48: WhatsApp Flow screens
-const FLOW_IDS: Record<string, string> = { temple_signup: "1000001", temple_add: "1000002", temple_live: "1000003", temple_pooja: "1000004", temple_bless: "1000005" };
+const FLOW_IDS: Record<string, string> = { temple_signup: "1000001", temple_add: "1000002", temple_live: "1000003", temple_pooja: "1000004", temple_bless: "1000005", temple_decor: "1000006" };
 function flowDb() { const db = fakeDb(); db.ops.flowId = async (n) => FLOW_IDS[n] ?? null; return db; }
 const answer = (db: Db, from: string, token: string, data: Record<string, string>) => say(db, from, "", { kind: "interactive", flow: { token, data } });
 const flowOf = (o: Out[] | undefined) => (o ?? []).find((x) => x.flow)?.flow;
@@ -523,4 +523,85 @@ Deno.test("temple v48: screens that are not ours, or no flow id, leave everythin
   const o = await say(plain, A, "td:u_temple");
   assertEquals(flowOf(o), undefined);
   assert(allText(o).includes("temple's name"));
+});
+
+// ---- v51: Decorate & share
+import { decorOf, SLOKAS } from "./decor.ts";
+function decorDb(withScreens: boolean) {
+  const db = withScreens ? flowDb() : fakeDb();
+  const decors = new Map<string, { decor: Record<string, unknown>; version: number }>();
+  const photos: { event: string; media: string }[] = [];
+  db.ops.decor = async (id) => decors.get(id) ?? null;
+  db.ops.saveDecor = async (id, d) => { const v = (decors.get(id)?.version ?? 0) + 1; decors.set(id, { decor: structuredClone(d) as unknown as Record<string, unknown>, version: v }); return v; };
+  db.ops.photoCount = async (id) => photos.filter((p) => p.event === id).length;
+  db.ops.keepPhoto = async (id, media) => { if (media === "BAD") return "bad"; if (photos.filter((p) => p.event === id).length >= 5) return "limit"; photos.push({ event: id, media }); return "ok"; };
+  db.ops.cardUrl = (t, v) => `https://x.supabase.co/functions/v1/temple-card?t=${t}&card=1&v=${v}`;
+  db.ops.pageUrl = (t) => `https://rx-fingertip.lovable.app/temple?d=${t}`;
+  return Object.assign(db, { decors, photos });
+}
+const img = (id: string): Partial<Inbound> => ({ kind: "image", media: { id, mime: "image/jpeg", filename: null } });
+
+Deno.test("temple v51: decorOf keeps only known choices, at most 3 slokas, and refuses phone numbers in words", () => {
+  assertEquals(SLOKAS.length, 20);
+  const a = decorOf({ theme: "neon", slokas: "ga1,zz9,sh1,ve1,ha1", show: "temple,name", own_lines: "Om namah", family: "call 98765 43210" });
+  assertEquals([a.decor.theme, a.decor.slokas, a.decor.show_temple, a.decor.show_time, a.decor.show_name, a.decor.meaning, a.decor.own_lines, a.decor.family, a.problem],
+    ["marigold", ["ga1", "sh1", "ve1"], true, false, true, false, "Om namah", null, "words"]);
+  assertEquals(decorOf({}).decor.show_time, true);
+});
+
+Deno.test("temple v51: decorate screen → choices saved → photos → card picture with caption, page link and Change", async () => {
+  const db = decorDb(true);
+  await register(db, A, "Ravi", "uploader");
+  const e = await liveEvent(db, true);
+  assert(ids(await say(db, A, `td:m:${e.code}`)).includes(`td:dec:${e.code}`));
+  const scr = flowOf(await say(db, A, `td:dec:${e.code}`))!;
+  assertEquals([scr.id, scr.token, scr.screen], ["1000006", `td:decor:${e.code}`, "LOOK"]);
+  assertEquals(((scr.data as Record<string, unknown>).slokas as unknown[]).length, 20);
+  const o = await answer(db, A, `td:decor:${e.code}`, { theme: "deepam", frame: "kumkum", slokas: "sh1,al1", own_lines: "", occasion: "festival", family: "Ravi family", show: "temple,name" });
+  const saved = db.decors.get(e.id)!;
+  assertEquals([saved.version, saved.decor.theme, saved.decor.slokas, saved.decor.show_time, saved.decor.family], [1, "deepam", ["sh1", "al1"], false, "Ravi family"]);
+  assert(ids(o).includes(`td:card:${e.code}`));
+  for (let i = 0; i < 5; i++) await say(db, A, "", img(`P${i}`));
+  assert(allText(await say(db, A, "", img("P6"))).includes("5"));
+  assertEquals(db.photos.length, 5);
+  const c = await say(db, A, `td:card:${e.code}`);
+  assertEquals(c![0]!.image!.link, `https://x.supabase.co/functions/v1/temple-card?t=${e.share_token}&card=1&v=1`);
+  assert(c![0]!.image!.caption!.includes("ఓం త్ర్యంబకం") && c![0]!.image!.caption!.includes(`https://wa.me/917842449808?text=TEMPLE%20${e.code}`));
+  assert(allText(c).includes(`/temple?d=${e.share_token}`));
+  assertEquals(ids(c), [`td:dec:${e.code}`, `td:dph:${e.code}`, `td:m:${e.code}`]);
+  // Change reopens the screen with the saved choices
+  const again = flowOf(await say(db, A, `td:dec:${e.code}`))!;
+  assertEquals([(again.data as Record<string, unknown>).theme, (again.data as Record<string, unknown>).sel], ["deepam", ["sh1", "al1"]]);
+});
+
+Deno.test("temple v51: without the screen the chat lists do it: theme → deity → sloka → occasion", async () => {
+  const db = decorDb(false);
+  await register(db, A, "Ravi", "uploader");
+  const e = await liveEvent(db, true);
+  assert(ids(await say(db, A, `td:dec:${e.code}`)).includes("td:dt:lotus"));
+  assert(ids(await say(db, A, "td:dt:lotus")).includes("td:dd:shiva"));
+  assertEquals(ids(await say(db, A, "td:dd:shiva")), ["td:ds:sh1", "td:ds:sh2", "td:ds:none"]);
+  assert(ids(await say(db, A, "td:ds:sh1")).includes("td:do:vratham"));
+  const o = await say(db, A, "td:do:vratham");
+  const d = db.decors.get(e.id)!.decor;
+  assertEquals([d.theme, d.slokas, d.occasion], ["lotus", ["sh1"], "vratham"]);
+  assert(ids(o).includes(`td:card:${e.code}`));
+  // a typed word in a list step shows the list again; a list tap outside its step is not taken
+  await say(db, A, `td:dec:${e.code}`);
+  assert(ids(await say(db, A, "something")).includes("td:dt:marigold"));
+});
+
+Deno.test("temple v51: only the creator decorates; photo look asks for a photo; links/phones in words are refused", async () => {
+  const db = decorDb(true);
+  await register(db, A, "Ravi", "uploader");
+  await register(db, B, "Lakshmi", "watcher");
+  const e = await liveEvent(db, true);
+  assert(allText(await say(db, B, `td:dec:${e.code}`)).includes("Only the person"));
+  assert(allText(await say(db, B, `td:card:${e.code}`)).includes("Only the person"));
+  assertEquals((await answer(db, B, `td:decor:${e.code}`, { theme: "lotus" }))!.length > 0 && !db.decors.has(e.id), true);
+  const bad = await answer(db, A, `td:decor:${e.code}`, { theme: "lotus", own_lines: "visit www.example.com" });
+  assert(flowOf(bad)); assertEquals(db.decors.has(e.id), false);
+  const ph = await answer(db, A, `td:decor:${e.code}`, { theme: "photo", slokas: "", show: "" });
+  assert(allText(ph).includes("photo for your card"));
+  assertEquals(db.users.get(A)!.state, "dec_photos");
 });
