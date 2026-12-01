@@ -121,6 +121,9 @@ Helpers merge to `main` on green Checks. Only the owner publishes (Lovable Publi
 
 ## Log (newest first)
 
+- 1 Dec 2026 (Claude, VOICE session): bot v56-voice built for the coordinator (branch bot/v56-voice) — voice notes failed even on gemini-3.5-flash (live log 11:33 IST: failure in 2.5 s, not a timeout; most likely the reply cut at maxOutputTokens 400 because thinking tokens count against it). handler.ts: maxOutputTokens 2048, readVoiceReply() takes the JSON between the first { and last }, and every failure logs why (timeout / fetch / cut / not_json / blocked / empty, finish, thoughts, ms). Bundle whatsapp/smooth-responder-v36/bundle/v56-voice.b64 built on live v55b (main source rebuilds byte-identical to live, sha b4928060…). NOT deployed (coordinator only).
+  WAITING-OWNER: after the coordinator deploys v56-voice, send one Telugu voice note to the bot (e.g. "బస్ స్టాండ్ కి ఆటో") and say whether the reply came fast, phone 917842449808 chat
+
 - 30 Nov 2026 (Claude): Teachers for Kids' Corner built (branch feat/kids-teachers): "I teach children" + promise on the teacher card, "For children" + age group on announcements, parents' screen /kids?s=teachers. Migration 20261130160000_learn_teach_kids LIVE (owner ran it in the SQL Editor; verified; ledger row recorded), merged and published. Local SQL 99zs 69 + 99zt 21 pass; bun tests and tsc pass.
 
 - 30 Nov 2026 (Claude): Learn & Teach built (branch feat/learn-teach) — public /learn-teach with a Learner door and a Teacher/sharer door; migration 20261130094117_learn_teach LIVE (owner "Apply and publish"; verified: 5 tables RLS on, 0 client grants, only lt_browse for visitors, private bucket, 3 storage policies; rolled-back live behaviour check passed), merged and published. SQL test 99zs (69 pass on a local DB), bun tests pass, tsc clean, build passes. Kept open in bot-only mode.
