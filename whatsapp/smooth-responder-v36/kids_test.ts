@@ -123,7 +123,10 @@ Deno.test("kids: hosts post a show clip; parents see it in the menu and get it",
 
 Deno.test("kids: Bye, Hi and DELETE KIDS", async () => {
   const f = fake(consented({ step: "riddle", i: 0, until: NOW + 60_000 }));
-  const bye = await handleKids(msg("0"), "en", f.ops, NOW);
+  // v49: inside a game 0 is one step back (the games menu); "bye" still leaves.
+  const zero = await handleKids(msg("0"), "en", f.ops, NOW);
+  assert(zero?.[0]?.list);
+  const bye = await handleKids(msg("bye"), "en", f.ops, NOW);
   assert(bye?.[0]?.text?.includes("Bye"));
   assertEquals(f.row()?.state.step, undefined);
   const g = fake(consented({ step: "riddle", i: 0, until: NOW + 60_000 }));
@@ -147,4 +150,38 @@ Deno.test("kids: a database error steps aside instead of breaking the bot", asyn
   assertEquals(await handleKids(msg("hello there"), "en", f.ops, NOW), undefined);
   assertEquals(await handleKids(msg("KIDS"), "en", f.ops, NOW), undefined);
   assertEquals(await kidsActive(N, f.ops, NOW), null);
+});
+
+Deno.test("kids v49: every game screen has Another + Back; BACK / 0 go one step back; 0 is still a maths answer", async () => {
+  for (const g of [KB.riddle, KB.math, KB.draw]) {
+    const f = fake(consented({ step: "menu", until: NOW + 60_000 }));
+    const q = await handleKids(msg(g, "interactive"), "en", f.ops, NOW);
+    const ids = q?.[0]?.buttons?.map((b) => b.id);
+    assertEquals(ids, [g, KB.menu], g);
+    assert(q?.[0]?.buttons?.[1]?.title.includes("Back"), g);
+    assert(outBody(q![0]!, N) !== null, g);
+  }
+  // BACK in a riddle → games menu (no play used); 0 in a drawing → games menu, not Bye.
+  for (const [step, t] of [["riddle", "BACK"], ["riddle", "వెనక్కి"], ["draw", "0"], ["math", "back"]]) {
+    const f = fake(consented({ step, i: 0, until: NOW + 60_000 }, { day: "2026-11-30", plays: 3 }));
+    const out = await handleKids(msg(t!), "en", f.ops, NOW);
+    assert(out?.[0]?.list, `${step}/${t}`);
+    assertEquals(f.row()?.state.step, "menu", `${step}/${t}`);
+    assertEquals(f.row()?.plays, 3, `${step}/${t}`);
+  }
+  // BACK in the games menu leaves Kids' Corner.
+  const m = fake(consented({ step: "menu", until: NOW + 60_000 }));
+  assert((await handleKids(msg("back"), "en", m.ops, NOW))?.[0]?.text?.includes("Bye"));
+  // 0 in a maths puzzle whose answer is 0 is the answer, not Bye.
+  let i = 0;
+  while (mathOf(i).ans !== 0 && i < 500) i++;
+  if (mathOf(i).ans === 0) {
+    const z = fake(consented({ step: "math", i, until: NOW + 60_000 }));
+    const out = await handleKids(msg("0"), "en", z.ops, NOW);
+    assert(out?.[0]?.text?.includes("is right"), JSON.stringify(out));
+  }
+  // A wrong riddle answer's hint offers Back too.
+  const h = fake(consented({ step: "riddle", i: 0, tries: 0, until: NOW + 60_000 }));
+  const hint = await handleKids(msg("banana"), "en", h.ops, NOW);
+  assert(hint?.[0]?.buttons?.some((b) => b.id === KB.menu));
 });

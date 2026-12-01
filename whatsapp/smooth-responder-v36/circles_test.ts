@@ -124,7 +124,7 @@ Deno.test("circles: the wall lists posts, sends voice notes as audio, and explai
   assert(text(out).includes("3. 🎬 You: my reel\nhttps://youtu.be/abc"));
   assert(text(out).includes("REPORT <number>"));
   const last = out[out.length - 1]!;
-  assertEquals(last.list!.rows.map((r) => r.id), ["IC_R:heart:1", "IC_R:heart:2", IB.post, IB.top]);
+  assertEquals(last.list!.rows.map((r) => r.id), ["IC_R:heart:1", "IC_R:heart:2", IB.post, IB.top, IB.menu]);
   for (const o of out) assert(outBody(o, "919000000001") !== null, JSON.stringify(o));
   assert(text(wallOuts("en", NURSES, [])).includes("Be the first"));
 });
@@ -230,4 +230,29 @@ Deno.test("circles v42: TOP 5, MUTE / UNMUTE, daily challenge rotates per circle
   assertEquals(challengeOf("en", "english", t0), challengeOf("en", "english", t0 + 3 * day));
   assert(challengeOf("te", "unknown", t0).includes("హాయ్"));
   assertEquals(await handleCircles(msg("TOP"), "en", fake({ known: false }).ops), undefined);
+});
+
+Deno.test("circles v49: every screen has a way back to the circle home; BACK while posting cancels the post", async () => {
+  // Wall list (≤ 10 rows even with many posts), empty wall, Top 5 and the Post prompt all carry ⬅️ My circle.
+  const many = Array.from({ length: 12 }, (_, i) => ({ n: i + 1, kind: "text", name: `P${i}`, me: false, body: "hi", media_id: null, link: null, at: "" })) as IcPost[];
+  const rows = wallOuts("en", NURSES, many).at(-1)!.list!.rows;
+  assert(rows.length <= 10);
+  assertEquals(rows.at(-1)!.id, IB.menu);
+  assert(wallOuts("en", NURSES, [])[0]!.buttons!.some((b) => b.id === IB.menu));
+  const top = await handleCircles(msg("TOP"), "en", fake({ known: true, nickname: "Ravi", circle: NURSES }).ops);
+  assert(top?.[0]?.buttons?.some((b) => b.id === IB.menu));
+  const prompt = await handleCircles(msg(IB.post, "interactive"), "en", fake({ known: true, nickname: "Ravi", circle: NURSES }).ops);
+  assert(prompt?.[0]?.buttons?.some((b) => b.id === IB.menu));
+  for (const o of [...(top ?? []), ...(prompt ?? [])]) assert(outBody(o, "919000000001") !== null, JSON.stringify(o));
+  // BACK / ⬅️ tap / వెనక్కి while posting: post cancelled, nothing posted, circle home shown.
+  for (const [t, kind] of [["BACK", "text"], [IB.menu, "interactive"], ["వెనక్కి", "text"]]) {
+    const f = fake({ known: true, nickname: "Ravi", circle: NURSES, posting: true });
+    const out = await handleCircles(msg(t!, kind), "en", f.ops);
+    assert(f.calls.includes("postCancel"), t);
+    assert(!f.calls.some((c) => c.startsWith("post:")), t);
+    assert(text(out).includes("Today's challenge"), t);
+  }
+  // "back" from someone with no circle step is not ours.
+  assertEquals(await handleCircles(msg("back"), "en", fake({ known: true, nickname: "Ravi", circle: NURSES }).ops), undefined);
+  assertEquals(await handleCircles(msg("back"), "en", fake({ known: false }).ops), undefined);
 });
