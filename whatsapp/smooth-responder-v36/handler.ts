@@ -811,10 +811,12 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
     if (bytes.length > 1_000_000) return { heard: "", say: "" };
     let bin = ""; for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
     const mime = String(info.mime_type ?? m.media.mime ?? "audio/ogg").split(";")[0]!.trim() || "audio/ogg";
-    for (const model of [env?.("VOICE_AI_MODEL"), "gemini-3-flash-preview", "gemini-3.8-flash", "gemini-3.5-flash"].filter((x, i, a): x is string => !!x && a.indexOf(x) === i)) {
+    // v53d (1 Dec 2026, owner: "audio … getting delayed"): logs showed gemini-3-flash-preview failing and 3.8-flash 503 before
+    // 3.5-flash answered (~35 s a voice note). The model that works goes first; each try waits at most 12 s.
+    for (const model of [env?.("VOICE_AI_MODEL"), "gemini-3.5-flash", "gemini-3.8-flash", "gemini-3-flash-preview"].filter((x, i, a): x is string => !!x && a.indexOf(x) === i)) {
       try {
         const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-          method: "POST", headers: { "content-type": "application/json", "x-goog-api-key": key }, signal: AbortSignal.timeout(25_000),
+          method: "POST", headers: { "content-type": "application/json", "x-goog-api-key": key }, signal: AbortSignal.timeout(12_000),
           body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: voicePrompt(Date.now()) }, { inline_data: { mime_type: mime, data: btoa(bin) } }] }],
             generationConfig: { maxOutputTokens: 400, temperature: 0, responseMimeType: "application/json" } }),
         });
