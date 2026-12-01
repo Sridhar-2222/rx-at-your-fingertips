@@ -274,7 +274,9 @@ export async function processRow(id: number, deps: Deps, env: Env) {
       }
       return voice1 ? voice1(m) : null;
     } : voice1;
-    const hook = deps.jobzone || deps.temple || deps.classes || deps.icircles || deps.kids || deps.circle || deps.care || deps.chem || deps.rolemenu || deps.bizmenu || deps.drivers || deps.waJobs || deps.hj || deps.vault || deps.jobs || deps.kaJoin || ops || seva || shops || autos || later || deps.guard ? async (m: Parameters<typeof handleOps>[0], lang: Lang) => {
+    // v52 refactor: the same test as the old `a || b || …` chain, as one list (order of the checks does not matter: no side effects).
+    const anyService = [deps.jobzone, deps.temple, deps.classes, deps.icircles, deps.kids, deps.circle, deps.care, deps.chem, deps.rolemenu, deps.bizmenu, deps.drivers, deps.waJobs, deps.hj, deps.vault, deps.jobs, deps.kaJoin, ops, seva, shops, autos, later, deps.guard].some(Boolean);
+    const hook = anyService ? async (m: Parameters<typeof handleOps>[0], lang: Lang) => {
       // v18: a held number starts nothing (no ride search, shop, Seva or Vault step) and gets no reply.
       if (held.has(m.from)) return null;
       // v34: a tap on a role-menu row ("rm.<role>.<n>") is only ever ours, so it wins over any waiting step.
