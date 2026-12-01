@@ -17,6 +17,7 @@ import {
   tu,
   type TempleFull,
 } from "@/lib/temple";
+import { TempleDecorPage } from "./temple-decor-page";
 import { TempleEventView } from "./temple-event";
 import { TempleForm, TemplePlace } from "./temple-place";
 import { TempleShare } from "./temple-share";
@@ -37,11 +38,18 @@ import {
 } from "./temple-ui";
 
 type Tab = "home" | "temples" | "share" | "store";
-type View = { tab: Tab } | { event: string } | { temple: string } | { form: TempleFull | null };
+type View =
+  | { tab: Tab }
+  | { event: string }
+  | { temple: string }
+  | { form: TempleFull | null }
+  | { decor: string };
 
 function viewFromUrl(): View {
   if (typeof window === "undefined") return { tab: "home" };
   const q = new URLSearchParams(window.location.search);
+  const d = q.get("d") ?? "";
+  if (/^[0-9a-f]{32,64}$/.test(d)) return { decor: d };
   const e = codeOf(q.get("e") ?? "");
   if (e) return { event: e };
   const t = q.get("t") ?? "";
@@ -50,6 +58,7 @@ function viewFromUrl(): View {
   return { tab: tab === "temples" || tab === "share" || tab === "store" ? tab : "home" };
 }
 function urlOf(v: View): string {
+  if ("decor" in v) return `/temple?d=${v.decor}`;
   if ("event" in v) return `/temple?e=${v.event}`;
   if ("temple" in v) return `/temple?t=${v.temple}`;
   if ("tab" in v && v.tab !== "home") return `/temple?tab=${v.tab}`;
@@ -152,6 +161,7 @@ export function TempleScreen() {
       {claiming && <Note>{t(tu.signingIn)}</Note>}
       {banner && <Note tone={banner.tone === "info" ? "info" : banner.tone}>{banner.text}</Note>}
 
+      {"decor" in view && <TempleDecorPage token={view.decor} onBack={() => go({ tab: "home" })} />}
       {"event" in view && (
         <TempleEventView
           code={view.event}

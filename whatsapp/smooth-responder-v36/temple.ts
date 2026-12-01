@@ -9,6 +9,7 @@
 // Nothing medicine-related. No AI. Phone numbers are never shown to other people.
 // Pure logic: every database / Meta call goes through TempleOps.
 import type { Inbound, Lang, Out } from "./bot.ts";
+import { DEITIES, FRAMES, MAX_PHOTOS, OCCASIONS, SLOKAS, THEMES, decorOf, slokaOf, slokaText, type Decor } from "./decor.ts";
 
 export type Role = "watcher" | "uploader";
 export type Step =
@@ -17,7 +18,8 @@ export type Step =
   | "video_title" | "video_file" | "visit_title" | "visit_file"
   | "pooja_title" | "pooja_when" | "pooja_link"
   | "temple_name" | "temple_town" | "temple_loc"
-  | "bless_text" | "join_code" | "ev_link";
+  | "bless_text" | "join_code" | "ev_link"
+  | "dec_theme" | "dec_deity" | "dec_sloka" | "dec_occ" | "dec_photos";
 export type TUser = {
   phone_e164: string; display_name: string | null; role: Role; language: Lang; state: Step | null;
   state_data: Record<string, unknown>; registered_at: string | null; last_at: string | null;
@@ -34,7 +36,7 @@ export type Temple = { id: string; name: string; town: string | null; lat: numbe
 /** v48: the optional details a WhatsApp screen can add to a new temple (the same columns the Temple screen edits). */
 export type TempleInfo = { deity?: string | null; about?: string | null; timings?: string | null; festivals?: string | null };
 /** v48: the WhatsApp Flow screens (temple_flows table: name → published flow id). */
-export type FlowName = "temple_signup" | "temple_add" | "temple_live" | "temple_pooja" | "temple_bless";
+export type FlowName = "temple_signup" | "temple_add" | "temple_live" | "temple_pooja" | "temple_bless" | "temple_decor";
 export type Act = "watch" | "praying_now" | "blessing" | "report";
 export type TempleOps = {
   user(n: string): Promise<TUser | null>;
@@ -70,6 +72,17 @@ export type TempleOps = {
   webLink?(n: string): Promise<string | null>;
   /** v48: the published WhatsApp Flow id for a screen, or null (then the typed chat steps are used, as before). */
   flowId?(name: FlowName): Promise<string | null>;
+  /** v51 Decorate & share: the event's saved decoration (raw JSON) and its version, or null. */
+  decor?(eventId: string): Promise<{ decor: Record<string, unknown>; version: number } | null>;
+  /** Saves the decoration; returns the new version. */
+  saveDecor?(eventId: string, d: Decor): Promise<number>;
+  photoCount?(eventId: string): Promise<number>;
+  /** A WhatsApp photo → the event's private photos (≤5 MB JPG/PNG/WebP, 5 per event). */
+  keepPhoto?(eventId: string, mediaId: string, phoneNumberId: string | null): Promise<"ok" | "limit" | "bad">;
+  /** The card picture's address (temple-card) for a share token + version, or null. */
+  cardUrl?(token: string, version: number): string | null;
+  /** The decorated page on the Temple screen, or null. */
+  pageUrl?(token: string): string | null;
 };
 
 export const STEP_MINUTES = 30;
@@ -441,7 +454,10 @@ async function onTap(m: Inbound, u: TUser, tap: string, save: (p: Partial<TUser>
   }
 
   // Event actions: td:<act>:TD-XXXXXX
-  const ma = /^td:(e|watch|p|b|loc|m|golive|end|share|link|bl|cancel):(TD-[A-Z0-9]{6})$/.exec(tap);
+  // v51: Decorate & share chat lists (theme / deity / sloka / occasion), only while their step waits.
+  const mdc = /^td:(dt|dd|ds|do):([a-z0-9_]{1,20})$/.exec(tap);
+  if (mdc) return await decorChat(m, u, mdc[1]!, mdc[2]!, save, ctx);
+  const ma = /^td:(e|watch|p|b|loc|m|golive|end|share|link|bl|cancel|dec|dph|card):(TD-[A-Z0-9]{6})$/.exec(tap);
   if (ma) {
     const [, act, code] = ma;
     const e: TEvent | null = await ops.event(code!);
@@ -449,7 +465,7 @@ async function onTap(m: Inbound, u: TUser, tap: string, save: (p: Partial<TUser>
     if (!usable(e, ctx.now) && !ownerView) return [{ text: T(l, "ఈ కార్యక్రమం ముగిసింది లేదా దొరకలేదు.", "This event has ended or was not found."), buttons: menuBtn }];
     const ev = e!;
     const owner = ev.owner_phone_e164 === n;
-    if (["m", "golive", "end", "share", "link", "bl", "cancel"].includes(act!)) {
+    if (["m", "golive", "end", "share", "link", "bl", "cancel", "dec", "dph", "card"].includes(act!)) {
       if (!owner) return [{ text: T(l, "ఇది మీ కార్యక్రమం కాదు.", "Only the person who created this event can manage it."), buttons: menuBtn }];
       return await manage(n, u, ev, act!, save, ctx);
     }
@@ -556,6 +572,7 @@ async function manage(n: string, u: TUser, e: TEvent, act: string, save: (p: Par
     }
     return out;
   }
+  if (act === "dec" || act === "dph" || act === "card") return await decorStart(m0(n), u, e, act, save, ctx);
   if (act === "end") { await ops.updateEvent(e.id, { status: "ended" }); return [{ text: T(l, `⚪ "${e.title}" ముగించాం.`, `⚪ "${e.title}" ended.`), buttons: back }]; }
   if (act === "cancel") { await ops.updateEvent(e.id, { status: "cancelled" }); return [{ text: T(l, `❌ "${e.title}" రద్దు చేశాం. కోడ్ ఇక పనిచేయదు.`, `❌ "${e.title}" cancelled. Its code no longer works.`), buttons: [{ id: "td:menu", title: T(l, "🛕 మెనూ", "🛕 Menu") }] }]; }
   if (act === "link") { await save({ state: "ev_link", state_data: { code: e.code } }); return [{ text: T(l, "కొత్త YouTube లింక్ పంపండి.", "Send the new YouTube link.") }]; }
@@ -575,6 +592,7 @@ async function manage(n: string, u: TUser, e: TEvent, act: string, save: (p: Par
   const rows = [
     ...(canLive ? [{ id: `td:golive:${e.code}`, title: T(l, "🔴 ఇప్పుడు ప్రారంభించండి", "🔴 Go live now") }] : []),
     ...(e.status === "live" ? [{ id: `td:end:${e.code}`, title: T(l, "⚪ ముగించండి", "⚪ End") }] : []),
+    ...(ops.saveDecor && e.status !== "cancelled" ? [{ id: `td:dec:${e.code}`, title: T(l, "🎨 అలంకరించి పంపండి", "🎨 Decorate & share") }] : []),
     { id: `td:share:${e.code}`, title: T(l, "📤 ఆహ్వానం పంపండి", "📤 Share invite") },
     { id: `td:link:${e.code}`, title: T(l, "🔗 లింక్ మార్చండి", "🔗 Add/change link") },
     { id: `td:bl:${e.code}`, title: T(l, "🌸 ఆశీర్వాదాలు", "🌸 Blessings") },
@@ -616,7 +634,9 @@ async function finishCreate(n: string, u: TUser, isPublic: boolean, save: (p: Pa
   return [
     { text: T(l, `✅ సిద్ధం! కోడ్: ${e.code}\n👇 కింది సందేశాన్ని కుటుంబం, మిత్రులు, గ్రూపులకు ఫార్వర్డ్ చేయండి.`, `✅ Ready! Code: ${e.code}\n👇 Forward the next message to family, friends and groups.`) },
     { text: inviteText(ev, l, ctx.ops.botNumber, tp?.name ?? null) },
-    { text: T(l, "నిర్వహించడానికి:", "To manage it:"), buttons: [{ id: `td:m:${e.code}`, title: T(l, "🗂️ నిర్వహించండి", "🗂️ Manage") }, { id: "td:menu", title: T(l, "🛕 మెనూ", "🛕 Menu") }] },
+    { text: T(l, "నిర్వహించడానికి:", "To manage it:"), buttons: [
+      ...(ctx.ops.saveDecor ? [{ id: `td:dec:${e.code}`, title: T(l, "🎨 అలంకరించండి", "🎨 Decorate") }] : []),
+      { id: `td:m:${e.code}`, title: T(l, "🗂️ నిర్వహించండి", "🗂️ Manage") }, { id: "td:menu", title: T(l, "🛕 మెనూ", "🛕 Menu") }] },
   ];
 }
 
@@ -717,6 +737,24 @@ async function onStep(m: Inbound, u: TUser, text: string, save: (p: Partial<TUse
       const next = { ...d, youtube_url: yt };
       return await finishCreate(n, { ...u, state_data: next }, false, save, ctx, m);
     }
+    case "dec_photos": {
+      const e = await ops.event(String(d.code ?? ""));
+      if (!e || e.owner_phone_e164 !== n || !usable(e, ctx.now)) { await save({ state: "menu", state_data: {} }); return [menuOf(u)]; }
+      if (m.kind === "image" && m.media && ops.keepPhoto) {
+        const r = await ops.keepPhoto(e.id, m.media.id, m.phoneNumberId);
+        const count = ops.photoCount ? await ops.photoCount(e.id) : 0;
+        await save({ state: "dec_photos", state_data: { code: e.code } });
+        const make = [{ id: `td:card:${e.code}`, title: T(l, "✅ కార్డు చేయండి", "✅ Make my card") }];
+        if (r === "bad") return [{ text: T(l, "ఈ ఫోటో తీసుకోలేకపోయాం (5 MB లోపు JPG/PNG పంపండి).", "We could not take this photo (send a JPG/PNG under 5 MB)."), buttons: make }];
+        if (r === "limit" || count >= MAX_PHOTOS) return [{ text: T(l, `📷 ${MAX_PHOTOS} ఫోటోలు అయిపోయాయి. ఇప్పుడు కార్డు చేద్దాం.`, `📷 ${MAX_PHOTOS} photos saved — that's the most. Let's make the card.`), buttons: make }];
+        return [{ text: T(l, `📷 ${count}/${MAX_PHOTOS} ఫోటోలు ఉంచాం. ఇంకా పంపవచ్చు, లేదా కార్డు చేయండి.`, `📷 ${count}/${MAX_PHOTOS} photos kept. Send more, or make the card.`), buttons: make }];
+      }
+      if (SKIP.test(text) || /^(done|అయిపోయింది|card|కార్డు)$/iu.test(text)) return await makeCard(n, u, e, save, ctx);
+      return [{ text: T(l, "ఫోటో పంపండి, లేదా కార్డు చేయండి.", "Send a photo, or make the card."), buttons: [{ id: `td:card:${e.code}`, title: T(l, "✅ కార్డు చేయండి", "✅ Make my card") }] }];
+    }
+    case "dec_theme": case "dec_deity": case "dec_sloka": case "dec_occ":
+      // A typed word while a decorate list waits: show the same list again (Hi / menu words already left above).
+      return await decorChat(m, u, "again", "", save, ctx);
     case "temple_name":
       if (text.length < 2 || text.length > 60 || textProblem(text)) return [{ text: T(l, "గుడి పేరు 2–60 అక్షరాలు ఉండాలి.", "The temple's name should be 2–60 letters.") }];
       await save({ state: "temple_town", state_data: { name: text } });
@@ -868,6 +906,8 @@ async function onFlow(m: Inbound, u: TUser, flow: NonNullable<Inbound["flow"]>, 
     const next = { type: "family_pooja", title, starts_at: new Date(at).toISOString(), youtube_url: yt };
     return await finishCreate(n, { ...u, state_data: next }, false, save, ctx, m);
   }
+  const mdf = /^td:decor:(TD-[A-Z0-9]{6})$/.exec(flow.token);
+  if (mdf) return await decorFlow(n, u, mdf[1]!, f, save, ctx);
   const mb = /^td:bless:(TD-[A-Z0-9]{6})$/.exec(flow.token);
   if (mb) {
     const e = await ops.event(mb[1]!);
@@ -880,4 +920,107 @@ async function onFlow(m: Inbound, u: TUser, flow: NonNullable<Inbound["flow"]>, 
   }
   await save({ state: "menu", state_data: {} });
   return [menuOf(u)];
+}
+
+// ---- v51: Decorate & share. Choices → saved decoration → photos (chat) → card picture to forward + decorated page.
+const m0 = (n: string): Inbound => ({ id: "", from: n, text: "", kind: "text", phoneNumberId: null });
+
+async function decorStart(m: Inbound, u: TUser, e: TEvent, act: string, save: (p: Partial<TUser>) => Promise<void>, ctx: TempleCtx): Promise<Out[]> {
+  const l = u.language, ops = ctx.ops;
+  if (!ops.saveDecor || !ops.decor) return [{ text: T(l, "అలంకరణ ఇప్పుడు అందుబాటులో లేదు.", "Decorating is not available right now."), buttons: [{ id: "td:menu", title: T(l, "🛕 మెనూ", "🛕 Menu") }] }];
+  if (act === "card") return await makeCard(m.from, u, e, save, ctx);
+  if (act === "dph") {
+    await save({ state: "dec_photos", state_data: { code: e.code } });
+    const have = ops.photoCount ? await ops.photoCount(e.id) : 0;
+    return [{ text: T(l, `📷 ఫోటోలు పంపండి (మొత్తం ${MAX_PHOTOS} వరకు; ఇప్పటికి ${have}). దేవుడు, గుడి, కుటుంబం, ప్రసాదం…`, `📷 Send photos (up to ${MAX_PHOTOS} in all; ${have} so far): the deity, the temple, family, prasadam…`),
+      buttons: [{ id: `td:card:${e.code}`, title: T(l, "✅ కార్డు చేయండి", "✅ Make my card") }] }];
+  }
+  const cur = decorOf((await ops.decor(e.id))?.decor ?? {}).decor;
+  await save({ state: "dec_theme", state_data: { code: e.code, decor: cur } });
+  const scr = await decorScreen(ops, l, e, cur);
+  if (scr) return [scr];
+  return [themeList(l)];
+}
+
+const SHOWS: [string, string, string][] = [["temple", "🛕 గుడి పేరు", "🛕 Temple name"], ["time", "🕰️ సమయం", "🕰️ Time"], ["name", "👤 నా పేరు", "👤 My name"], ["meaning", "📖 శ్లోకార్థం", "📖 Sloka meaning"]];
+function decorScreen(ops: TempleOps, l: Lang, e: TEvent, d: Decor) {
+  const occ = d.occasion ?? (e.event_type === "family_pooja" ? "pooja" : "darshan");
+  return flowOut(ops, "temple_decor", `td:decor:${e.code}`, "LOOK", T(l, `🎨 "${e.title}" ను అలంకరించండి — రూపం, శ్లోకాలు, వివరాలు 👇`, `🎨 Decorate "${e.title}" — look, slokas and details 👇`) + OR_TYPE(l), l, {
+    title: T(l, "🎨 అలంకరించండి", "🎨 Decorate"), next: T(l, "తర్వాత ➜", "Next ➜"), cta: T(l, "కార్డు చేయండి 🙏", "Make my card 🙏"),
+    intro: T(l, "మీ కార్డుకు రూపం ఎంచుకోండి. తర్వాత శ్లోకాలు, వివరాలు.", "Choose a look for your card. Slokas and details come next."),
+    l_theme: T(l, "నేపథ్యం", "Background"), themes: THEMES.map((t) => ({ id: t.id, title: T(l, t.te, t.en).slice(0, 30), description: T(l, t.hint_te, t.hint_en) })), theme: d.theme,
+    l_frame: T(l, "అంచు", "Border"), frames: FRAMES.map((f) => ({ id: f.id, title: T(l, f.te, f.en).slice(0, 30) })), frame: d.frame,
+    l_slokas: T(l, "శ్లోకాలు (3 వరకు)", "Slokas (up to 3)"),
+    slokas: SLOKAS.map((s) => { const dt = DEITIES.find((x) => x.id === s.deity)!; return { id: s.id, title: `${T(l, dt.te, dt.en).split(" ")[0]} ${T(l, s.name_te, s.name_en)}`.slice(0, 30), description: s.lines[0]!.slice(0, 80) }; }),
+    sel: d.slokas, l_own: T(l, "మీ మాటలు (ఐచ్ఛికం)", "Your own lines (optional)"), own: d.own_lines ?? "",
+    l_occ: T(l, "సందర్భం", "Occasion"), occasions: OCCASIONS.map((o) => ({ id: o.id, title: T(l, o.te, o.en).slice(0, 30) })), occ,
+    l_family: T(l, "కుటుంబం పేర్లు (ఐచ్ఛికం)", "Family names (optional)"), family: d.family ?? "",
+    l_show: T(l, "కార్డుపై చూపించండి", "Show on the card"), shows: SHOWS.map(([id, te, en]) => ({ id, title: T(l, te, en) })),
+    show: [d.show_temple && "temple", d.show_time && "time", d.show_name && "name", d.meaning && "meaning"].filter(Boolean),
+  });
+}
+const themeList = (l: Lang): Out => ({ text: T(l, "🎨 మీ కార్డుకు నేపథ్యం ఎంచుకోండి:", "🎨 Choose a background for your card:"),
+  list: { button: T(l, "నేపథ్యం", "Background"), rows: THEMES.map((t) => ({ id: `td:dt:${t.id}`, title: T(l, t.te, t.en).slice(0, 24), description: T(l, t.hint_te, t.hint_en) })) } });
+const deityList = (l: Lang): Out => ({ text: T(l, "🕉️ ఏ దేవుని శ్లోకం?", "🕉️ A sloka for which deity?"),
+  list: { button: T(l, "దేవుడు", "Deity"), rows: DEITIES.map((x) => ({ id: `td:dd:${x.id}`, title: T(l, x.te, x.en).slice(0, 24) })) } });
+const slokaList = (l: Lang, deity: string): Out => ({ text: T(l, "శ్లోకం ఎంచుకోండి:", "Choose a sloka:"),
+  list: { button: T(l, "శ్లోకం", "Sloka"), rows: [...SLOKAS.filter((s) => s.deity === deity).map((s) => ({ id: `td:ds:${s.id}`, title: T(l, s.name_te, s.name_en).slice(0, 24), description: s.lines[0]!.slice(0, 72) })),
+    { id: "td:ds:none", title: T(l, "⏭️ శ్లోకం వద్దు", "⏭️ No sloka") }] } });
+const occList = (l: Lang): Out => ({ text: T(l, "సందర్భం ఏమిటి?", "What is the occasion?"),
+  list: { button: T(l, "సందర్భం", "Occasion"), rows: [...OCCASIONS.map((o) => ({ id: `td:do:${o.id}`, title: T(l, o.te, o.en).slice(0, 24) })), { id: "td:do:none", title: T(l, "⏭️ దాటవేయి", "⏭️ Skip") }] } });
+
+/** The chat lists (when the screen is not available): theme → deity → sloka → occasion → saved. */
+async function decorChat(m: Inbound, u: TUser, kind: string, v: string, save: (p: Partial<TUser>) => Promise<void>, ctx: TempleCtx): Promise<Out[]> {
+  const l = u.language, ops = ctx.ops, sd = u.state_data;
+  const e = await ops.event(String(sd.code ?? ""));
+  if (!e || e.owner_phone_e164 !== m.from || !usable(e, ctx.now) || !ops.saveDecor || !String(u.state ?? "").startsWith("dec_")) { await save({ state: "menu", state_data: {} }); return [menuOf(u)]; }
+  const cur = decorOf((sd.decor ?? {}) as Record<string, unknown>).decor;
+  if (kind === "again") return [u.state === "dec_deity" ? deityList(l) : u.state === "dec_sloka" ? slokaList(l, String(sd.deity ?? "all")) : u.state === "dec_occ" ? occList(l) : themeList(l)];
+  if (kind === "dt" && THEMES.some((t) => t.id === v)) { await save({ state: "dec_deity", state_data: { ...sd, decor: { ...cur, theme: v } } }); return [deityList(l)]; }
+  if (kind === "dd" && DEITIES.some((x) => x.id === v)) { await save({ state: "dec_sloka", state_data: { ...sd, deity: v } }); return [slokaList(l, v)]; }
+  if (kind === "ds" && (v === "none" || slokaOf(v))) { await save({ state: "dec_occ", state_data: { ...sd, decor: { ...cur, slokas: v === "none" ? [] : [v] } } }); return [occList(l)]; }
+  if (kind === "do" && (v === "none" || OCCASIONS.some((o) => o.id === v))) return await afterDecor(m.from, u, e, { ...cur, occasion: v === "none" ? null : v as Decor["occasion"] }, save, ctx);
+  return [themeList(l)];
+}
+
+/** A filled decorate screen (flow_token td:decor:<code>). */
+async function decorFlow(n: string, u: TUser, code: string, data: Record<string, string>, save: (p: Partial<TUser>) => Promise<void>, ctx: TempleCtx): Promise<Out[]> {
+  const l = u.language, ops = ctx.ops;
+  const e = await ops.event(code);
+  if (!e || e.owner_phone_e164 !== n || !usable(e, ctx.now) || !ops.saveDecor) { await save({ state: "menu", state_data: {} }); return [{ text: T(l, "ఈ కార్యక్రమం ముగిసింది లేదా మీది కాదు.", "This event has ended or is not yours.") }, menuOf(u)]; }
+  const { decor, problem } = decorOf(data as Record<string, unknown>);
+  if (problem) {
+    const scr = await decorScreen(ops, l, e, decor);
+    return [{ text: T(l, "మీ మాటల్లో ఫోన్ నంబర్లు, లింక్‌లు వద్దు. మళ్ళీ నింపండి.", "No phone numbers or links in your words, please. Fill it again.") }, ...(scr ? [scr] : [])];
+  }
+  return await afterDecor(n, u, e, decor, save, ctx);
+}
+
+async function afterDecor(n: string, u: TUser, e: TEvent, d: Decor, save: (p: Partial<TUser>) => Promise<void>, ctx: TempleCtx): Promise<Out[]> {
+  const l = u.language, ops = ctx.ops;
+  await ops.saveDecor!(e.id, d);
+  const have = ops.photoCount ? await ops.photoCount(e.id) : 0;
+  await save({ state: "dec_photos", state_data: { code: e.code } });
+  const make = { id: `td:card:${e.code}`, title: T(l, "✅ కార్డు చేయండి", "✅ Make my card") };
+  if (d.theme === "photo" && !have) return [{ text: T(l, "✅ ఎంపికలు ఉంచాం. 📷 ఇప్పుడు కార్డు నేపథ్యానికి మీ ఫోటో పంపండి.", "✅ Choices saved. 📷 Now send the photo for your card's background.") }];
+  return [{ text: T(l, `✅ ఎంపికలు ఉంచాం.\n📷 ఫోటోలు చేర్చాలంటే ఇప్పుడే పంపండి (${MAX_PHOTOS} వరకు) — అవి పూర్తి పేజీలో కనిపిస్తాయి. లేదా కార్డు చేయండి.`,
+    `✅ Choices saved.\n📷 To add photos, send them now (up to ${MAX_PHOTOS}) — they show on the full page. Or make the card.`), buttons: [make] }];
+}
+
+/** The card picture (by link, drawn by temple-card) with a forwardable caption, then Edit / Share / page. */
+async function makeCard(n: string, u: TUser, e: TEvent, save: (p: Partial<TUser>) => Promise<void>, ctx: TempleCtx): Promise<Out[]> {
+  const l = u.language, ops = ctx.ops;
+  await save({ state: "menu", state_data: {} });
+  const saved = ops.decor ? await ops.decor(e.id) : null;
+  const d = decorOf(saved?.decor ?? {}).decor;
+  const url = ops.cardUrl ? ops.cardUrl(e.share_token, saved?.version ?? 0) : null;
+  const link = `https://wa.me/${ops.botNumber}?text=${encodeURIComponent(`TEMPLE ${e.code}`)}`;
+  const page = ops.pageUrl ? ops.pageUrl(e.share_token) : null;
+  const words = slokaText(d, l);
+  const caption = `🛕 ${e.title}${words ? `\n\n${words.slice(0, 600)}` : ""}\n\n${T(l, "చేరడానికి నొక్కండి", "Tap to join")}: ${link}`.slice(0, 1000);
+  const tail: Out = { text: T(l, `👆 ఈ కార్డును కుటుంబం, మిత్రులు, గ్రూపులకు ఫార్వర్డ్ చేయండి లేదా స్టేటస్‌లో పెట్టండి.${page ? `\n🖥️ పూర్తి పేజీ (ఫోటోలు, శ్లోకాలు): ${page}` : ""}`,
+    `👆 Forward this card to family, friends and groups, or put it on your Status.${page ? `\n🖥️ Full page (photos, slokas): ${page}` : ""}`),
+    buttons: [{ id: `td:dec:${e.code}`, title: T(l, "✏️ మార్చండి", "✏️ Change") }, { id: `td:dph:${e.code}`, title: T(l, "📷 ఫోటోలు", "📷 Photos") }, { id: `td:m:${e.code}`, title: T(l, "🗂️ కార్యక్రమం", "🗂️ Event") }] };
+  if (!url) return [{ text: caption }, tail];
+  return [{ image: { link: url, caption } }, tail];
 }
