@@ -80,7 +80,7 @@ describe("driver page: owner rules", () => {
     expect(src).toContain("replaceState");
   });
   test("the database allows only the chat's own functions and three fixed messages", () => {
-    const sql = readFileSync(new URL("../../supabase/migrations/20261201120000_driver_page.sql", import.meta.url), "utf8");
+    const sql = readFileSync(new URL("../../supabase/migrations/20261201123000_driver_page.sql", import.meta.url), "utf8");
     for (const f of ["me", "loc", "off", "accept", "skip", "arrived", "start", "done"]) expect(sql).toContain(`auto_wa_driver_${f}_svc`);
     expect(sql).toContain("auto_wa_driver_say_svc");
     expect(sql).toContain("^[1-3]$");

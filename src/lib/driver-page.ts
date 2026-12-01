@@ -1,7 +1,7 @@
 // Driver page (owner, 1 Dec 2026: "the whole screen should turn into driver screen for the driver" → "build drivers page").
 // A registered auto driver taps "స్క్రీన్" in the WhatsApp bot, gets a one-time link (/driver?c=…), and this page keeps a device
 // key on that phone. Every action goes through ONE checked database function (drv_web_do), which calls the same
-// auto_wa_driver_*_svc functions the chat uses — so the page and the chat can never disagree. Migration 20261201120000_driver_page.
+// auto_wa_driver_*_svc functions the chat uses — so the page and the chat can never disagree. Migration 20261201123000_driver_page.
 // Owner rules: Telugu only, clean letters, NO emoji (test below), rides only: no fares, nothing medicine-related.
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
