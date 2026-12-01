@@ -24,7 +24,7 @@ Deno.test("v61 Hi list: every tap triggers its service word, no typing", () => {
   assertEquals(homeTap({ text: "hm.fingertip" }, "te"), null);
   const ab = outBody(appScreen("te", "https://rx-fingertip.lovable.app")[0]!, "919000000001") as Record<string, any>;
   assertEquals(ab.interactive.type, "cta_url");
-  assertEquals(ab.interactive.action.parameters.url, "https://rx-fingertip.lovable.app/");
+  assertEquals(ab.interactive.action.parameters.url, "https://rx-fingertip.lovable.app/screens");
   assert(!ab.interactive.body.text.includes("http"), "no visible link");
 });
 
