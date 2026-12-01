@@ -236,3 +236,53 @@ Deno.test("v36d: while a ride is searching, Hi and words are not turned into a n
   assertEquals(await passengerHome(msg({ text: "Rekurthi" }), "en", ops), undefined);
   assertEquals(calls, []);
 });
+
+Deno.test("v51 full screen: AUTO opens the booking page when it is switched on, else the chat question", async () => {
+  const f = fake();
+  f.ops.flowId = async (name) => (name === "auto_book" ? "1713851213765467" : null);
+  const a = await handleAutos(msg({ text: "AUTO" }), "te", f.ops);
+  assertEquals(a?.[0]?.flow?.id, "1713851213765467");
+  assertEquals(a?.[0]?.flow?.token, "auto:book");
+  assertEquals(a?.[0]?.flow?.screen, "BOOK");
+  const body = outBody(a![0]!, "918008365262") as { type: string; interactive: { type: string; action: { parameters: { flow_cta: string; flow_action_payload: { screen: string; data: Record<string, unknown> } } } } };
+  assertEquals(body.type, "interactive");
+  assertEquals(body.interactive.type, "flow");
+  assert(body.interactive.action.parameters.flow_cta.length <= 20);
+  assertEquals(body.interactive.action.parameters.flow_action_payload.screen, "BOOK");
+  assert(typeof body.interactive.action.parameters.flow_action_payload.data.note === "string");
+  // switched off, or the lookup fails → the old chat question
+  const g = fake();
+  g.ops.flowId = async () => null;
+  assert((await handleAutos(msg({ text: "AUTO" }), "te", g.ops))?.[0]?.text?.includes("ఎక్కడికి వెళ్ళాలి"));
+  const h = fake();
+  h.ops.flowId = async () => { throw new Error("db down"); };
+  const x = await handleAutos(msg({ text: "AUTO" }), "te", h.ops);
+  assertEquals(x?.[0]?.flow, undefined);
+});
+
+Deno.test("v51 full screen: the page's answer books like a typed place and asks for the location", async () => {
+  const f = fake();
+  const r = await handleAutos(msg({ kind: "interactive", text: "", flow: { token: "auto:book", data: { to: "బస్ స్టాండ్" } } }), "te", f.ops);
+  assertEquals(r?.[0]?.askLocation, true);
+  assert(r?.[0]?.text?.includes("బస్ స్టాండ్"));
+  assertEquals(f.calls, ["book:BUS_STAND"]);
+  // any village in the person's own words works too
+  const g = fake();
+  const v = await handleAutos(msg({ kind: "interactive", text: "", flow: { token: "auto:book", data: { to: "  రేకుర్తి  " } } }), "te", g.ops);
+  assertEquals(v?.[0]?.askLocation, true);
+  assert(v?.[0]?.text?.includes("రేకుర్తి"));
+  // a ride already confirmed keeps its own reply; other screens' answers are not ours
+  const c = fake();
+  c.rides.push({ id: "r9", phone: "918008365262", status: "CONFIRMED", destination_name: "KAMAN", ride_code: "1" });
+  assert((await handleAutos(msg({ kind: "interactive", text: "", flow: { token: "auto:book", data: { to: "కమాన్" } } }), "te", c.ops))?.[0]?.text?.includes("ఇప్పటికే బుక్"));
+  assertEquals(await handleAutos(msg({ kind: "interactive", text: "", flow: { token: "td:reg", data: { name: "x" } } }), "te", fake().ops), undefined);
+});
+
+Deno.test("v51 full screen: a returning passenger's Hi opens the page too", async () => {
+  const f = fake();
+  f.ops.isPassenger = async () => true;
+  f.ops.flowId = async () => "1713851213765467";
+  const r = await passengerHome(msg({ text: "Hi" }), "te", f.ops);
+  assertEquals(r?.[0]?.flow?.token, "auto:book");
+  assert(r?.[0]?.text?.includes("నమస్తే"));
+});
