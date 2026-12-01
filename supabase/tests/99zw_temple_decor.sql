@@ -42,7 +42,8 @@ select t.ok('td: five photos fit, a sixth is refused', (select count(*) from pub
   and t.fails($$insert into public.temple_decor_photos(event_id, path, mime) select id, id::text || '/' || gen_random_uuid()::text || '.jpg', 'image/jpeg' from public.temple_events where code = 'TD-DEC2RM'$$, 'photo_limit'));
 select t.ok('td: a path outside the shape is refused', t.fails($$insert into public.temple_decor_photos(event_id, path, mime) select id, '../x.jpg', 'image/jpeg' from public.temple_events where code = 'TD-DEC2RM'$$));
 select t.ok('td: owner page data counts photos', (select public.temple_web_decor((select val from tdx where k = 'k1'), 'TD-DEC2RM'))->>'photos' = '5');
-select t.ok('td: deleting the event removes its decor and photo rows', (
-  with d as (delete from public.temple_events where code = 'TD-DEC2RM' returning id) select count(*) from d) = 1
-  and not exists (select 1 from public.temple_decor d join public.temple_events e on e.id = d.event_id where e.code = 'TD-DEC2RM')
-  and (select count(*) from public.temple_decor_photos p where not exists (select 1 from public.temple_events e where e.id = p.event_id)) = 0);
+insert into tdx select 'eid', id::text from public.temple_events where code = 'TD-DEC2RM';
+delete from public.temple_events where code = 'TD-DEC2RM';
+select t.ok('td: deleting the event removes its decor and photo rows',
+  not exists (select 1 from public.temple_decor where event_id = (select val from tdx where k = 'eid')::uuid)
+  and not exists (select 1 from public.temple_decor_photos where event_id = (select val from tdx where k = 'eid')::uuid));
