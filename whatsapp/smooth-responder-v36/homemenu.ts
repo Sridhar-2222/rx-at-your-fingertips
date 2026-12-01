@@ -68,3 +68,16 @@ export function homeTap(m: Pick<Inbound, "text" | "media">, lang: Lang): string 
   if (!r || id === "hm.fingertip" || id === "hm.nitya" || id === "hm.family") return null;
   return id === "hm.lang" ? (lang === "te" ? "ENGLISH" : "TELUGU") : r[4];
 }
+
+/** v66: the screen button that goes with a Hi-list row (null where that service has no screen yet: Jobs, My Papers). */
+export function screenButton(id: string, lang: Lang, appUrl: string): Out[] | null {
+  const base = (appUrl || "https://rx-fingertip.lovable.app").replace(/\/$/, "");
+  const map: Record<string, [string, string, string, string, string]> = {
+    "hm.kids": ["/kids", "పిల్లల స్క్రీన్", "Kids screen", "పిల్లల స్క్రీన్ తెరవండి.", "Open the Kids screen."],
+    "hm.auto": ["/passenger", "ప్రయాణికుడి స్క్రీన్", "Passenger screen", "ప్రయాణికుడి స్క్రీన్ తెరవండి.", "Open the Passenger screen."],
+    "hm.temple": ["/temple", "గుడి స్క్రీన్", "Temple screen", "గుడి స్క్రీన్ తెరవండి.", "Open the Temple screen."],
+  };
+  const r = map[id];
+  if (!r) return null;
+  return [{ text: T(lang, r[3], r[4]), cta: { button: T(lang, r[1], r[2]).slice(0, 20), url: base + r[0] } }];
+}
