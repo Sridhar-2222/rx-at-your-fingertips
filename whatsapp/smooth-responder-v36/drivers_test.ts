@@ -36,7 +36,7 @@ Deno.test("DRIVER opens the menu for the driver's own state, with buttons", asyn
   assertEquals(off?.[0]?.buttons?.map((b) => b.id), ["DRV_ONLINE", "CIRCLE_MENU"]);
   const on = await handleDriver(msg({ text: "driver" }), "en", fake({ online: true, status: "AVAILABLE" }).ops);
   assertEquals(on?.[0]?.buttons?.map((b) => b.id), ["DRV_ONLINE", "DRV_OFFLINE", "CIRCLE_MENU"]);
-  assert(on?.[0]?.text?.includes("online"));
+  assert(on?.[0]?.text?.includes("ఆన్‌లైన్‌లో ఉన్నారు"));
 });
 
 Deno.test("Go online asks for a location; the pin puts the driver online", async () => {
@@ -45,7 +45,7 @@ Deno.test("Go online asks for a location; the pin puts the driver online", async
   assertEquals(a?.[0]?.askLocation, true);
   const b = await handleDriver(msg({ kind: "location", loc: { lat: 18.44, lng: 79.13 } }), "en", ops);
   assertEquals(calls, ["loc:18.44,79.13"]);
-  assert(b?.[0]?.text?.includes("online for 4 hours"));
+  assert(b?.[0]?.text?.includes("(4 గంటలు)"));
   assertEquals(b?.[1]?.buttons?.map((x) => x.id), ["DRV_ONLINE", "DRV_OFFLINE", "CIRCLE_MENU"]);
 });
 
@@ -62,20 +62,21 @@ Deno.test("Accept button takes the ride by id and shows the passenger and map, n
   const t = text(r);
   assert(t.includes("+919811111111") && t.includes("maps.google.com/?q=18.43860,79.12880"));
   assert(!/pin/i.test(r?.[0]?.text ?? ""), "the accept message has no PIN");
-  assertEquals(r?.[1]?.buttons?.map((b) => b.id), ["DRV_ARRIVED"]);
+  assertEquals(r?.length, 1, "one clean message: details + Arrived button");
+  assertEquals(r?.[0]?.buttons?.map((b) => b.id), ["DRV_ARRIVED"]);
 });
 
 Deno.test("Accept too late says the ride is gone", async () => {
   const f = fake({ online: true });
   f.ops.accept = async () => ({ ok: false, reason: "taken" });
   const r = await handleDriver(msg({ kind: "interactive", text: `DRV_ACCEPT:${RIDE}` }), "en", f.ops);
-  assert(text(r).includes("already taken"));
+  assert(text(r).includes("ఇప్పటికే వేరే ఆటోకు"));
 });
 
 Deno.test("Skip button; typing accept / skip works only with an open offer", async () => {
   const f = fake({ online: true, offer: { ride_id: RIDE, distance_km: 1, destination_name: "x", expires_at: "" } });
   const s = await handleDriver(msg({ kind: "interactive", text: `DRV_SKIP:${RIDE}` }), "en", f.ops);
-  assert(text(s).includes("skipped"));
+  assert(text(s).includes("వదిలేశాం"));
   assertEquals(f.calls, [`skip:${RIDE}`]);
   const g = fake({ online: true });
   assertEquals(await handleDriver(msg({ text: "ok" }), "en", g.ops), undefined);
@@ -89,15 +90,15 @@ Deno.test("whole ride: arrived → wrong PIN → right PIN → complete", async 
   const ride = { ride_id: RIDE, passenger_phone: "919811111111", destination_name: "Kaman", pickup_place: null, arrived: false, started: false, pickup_lat: null, pickup_lng: null };
   const { ops, calls, me } = fake({ online: true, status: "BUSY", ride });
   const a = await handleDriver(msg({ kind: "interactive", text: "DRV_ARRIVED" }), "en", ops);
-  assert(text(a).includes("Passenger told"));
-  assertEquals(a?.[1]?.buttons?.map((b) => b.id), ["DRV_START"]);
+  assert(text(a).includes("ప్రయాణికుడికి చెప్పాం"));
+  assertEquals(a?.[0]?.buttons?.map((b) => b.id), ["DRV_START"]);
   const w = await handleDriver(msg({ text: "0000" }), "en", ops);
-  assert(text(w).includes("Wrong PIN") && text(w).includes("4 tries left"));
+  assert(text(w).includes("PIN తప్పు") && text(w).includes("4 ప్రయత్నాలు మిగిలాయి"));
   const ok = await handleDriver(msg({ text: "48-21" }), "en", ops);
-  assert(text(ok).includes("Trip started"));
-  assertEquals(ok?.[1]?.buttons?.map((b) => b.id), ["DRV_DONE"]);
+  assert(text(ok).includes("రైడ్ మొదలైంది"));
+  assertEquals(ok?.[0]?.buttons?.map((b) => b.id), ["DRV_DONE"]);
   const d = await handleDriver(msg({ kind: "interactive", text: "DRV_DONE" }), "en", ops);
-  assert(text(d).includes("Ride completed") && text(d).includes("still online"));
+  assert(text(d).includes("రైడ్ పూర్తయింది") && text(d).includes("మీరు ఆన్‌లైన్‌లో ఉన్నారు"));
   assertEquals(me.ride, null);
   assertEquals(calls, ["arrived", "start:0000", "start:4821", "done"]);
 });
@@ -108,7 +109,7 @@ Deno.test("a PIN number outside a ride is not taken as a PIN; ride words go to t
   const ride = { ride_id: RIDE, passenger_phone: "919811111111", destination_name: "Kaman", pickup_place: null, arrived: true, started: false, pickup_lat: null, pickup_lng: null };
   const f = fake({ status: "BUSY", ride });
   const q = await handleDriver(msg({ text: "2" }), "en", f.ops);
-  assert(text(q).includes("Sent to the passenger"));
+  assert(text(q).includes("ప్రయాణికుడికి పంపాం"));
   assert(f.calls[0]!.startsWith("say:నేను పికప్ దగ్గర ఉన్నాను"));
   assertEquals(await handleDriver(msg({ text: "menu" }), "en", f.ops), undefined);
   assertEquals(await handleDriver(msg({ text: "SHOP" }), "en", f.ops), undefined);
@@ -119,14 +120,14 @@ Deno.test("Complete before the trip started is refused", async () => {
   const ride = { ride_id: RIDE, passenger_phone: "919811111111", destination_name: "Kaman", pickup_place: null, arrived: true, started: false, pickup_lat: null, pickup_lng: null };
   const f = fake({ status: "BUSY", ride });
   f.ops.done = async () => ({ ok: false, reason: "not_started" });
-  assert(text(await handleDriver(msg({ text: "done" }), "en", f.ops)).includes("Start the trip"));
+  assert(text(await handleDriver(msg({ text: "done" }), "en", f.ops)).includes("రైడ్ మొదలుపెట్టండి"));
 });
 
 Deno.test("offline refused during a ride", async () => {
   const ride = { ride_id: RIDE, passenger_phone: "919811111111", destination_name: "Kaman", pickup_place: null, arrived: false, started: false, pickup_lat: null, pickup_lng: null };
   const f = fake({ online: true, status: "BUSY", ride });
   f.ops.off = async () => ({ ok: false, reason: "busy" });
-  assert(text(await handleDriver(msg({ text: "offline" }), "en", f.ops)).includes("ride is on"));
+  assert(text(await handleDriver(msg({ text: "offline" }), "en", f.ops)).includes("రైడ్ నడుస్తోంది"));
 });
 
 Deno.test("voice notes, photos and files are never taken", async () => {
@@ -142,7 +143,9 @@ Deno.test("driver news: offer has Accept / Skip buttons with the ride id; other 
   assertEquals(body.type, "interactive");
   assertEquals(body.interactive.type, "button");
   assert(body.interactive.action.buttons.every((b) => b.reply.title.length <= 20), "titles within WhatsApp's 20 characters");
-  assert(driverNewsOut({ kind: "CANCELLED", phone: "919800000001", ride_id: RIDE, distance_km: null, destination_name: null, pickup_place: null, expires_at: null, body: null })!.text!.includes("cancelled"));
+  assertEquals(o.buttons?.map((b) => b.title), ["అంగీకరించు", "వద్దు"]);
+  assertEquals(o.text, "కొత్త రైడ్: 0.5 కి.మీ. దూరం → కమాన్\nపికప్: Bus Stand");
+  assert(driverNewsOut({ kind: "CANCELLED", phone: "919800000001", ride_id: RIDE, distance_km: null, destination_name: null, pickup_place: null, expires_at: null, body: null })!.text!.includes("రద్దు చేశారు"));
   assert(driverNewsOut({ kind: "MSG", phone: "919800000001", ride_id: RIDE, distance_km: null, destination_name: null, pickup_place: null, expires_at: null, body: "I am at the gate" })!.text!.includes("I am at the gate"));
   assertEquals(driverNewsOut({ kind: "OFFER", phone: "bad", ride_id: RIDE, distance_km: 1, destination_name: null, pickup_place: null, expires_at: null, body: null }), null);
 });
@@ -160,4 +163,18 @@ Deno.test("buttons: at most 3, bad ids dropped, no medicine / fare words in driv
 Deno.test("passenger gets an ARRIVED message with the PIN again", () => {
   const t = newsText({ ride_id: "r", phone: "919811111111", event: "ARRIVED", ride_code: "4821", destination_name: null, driver_name: "R", driver_name_te: null, auto_number: "TS02UB0001", driver_phone: "919800000001" });
   assert(t?.includes("4 8 2 1") && t.includes("TS02UB0001"));
+});
+
+Deno.test("driver screens are Telugu only (owner, 1 Dec 2026), even when the number's language is English", async () => {
+  const f = fake({ online: true });
+  const outs = [
+    ...(await handleDriver(msg({ text: "DRIVER" }), "en", f.ops))!,
+    ...(await handleDriver(msg({ kind: "location", loc: { lat: 18.44, lng: 79.13 } }), "en", f.ops))!,
+    driverNewsOut({ kind: "OFFER", phone: "919800000001", ride_id: RIDE, distance_km: 1.2, destination_name: "కమాన్", pickup_place: "బస్ స్టాండ్", expires_at: new Date(Date.now() + 60000).toISOString(), body: null })!,
+    driverNewsOut({ kind: "CLOSED", phone: "919800000001", ride_id: RIDE, distance_km: null, destination_name: null, pickup_place: null, expires_at: null, body: "TAKEN" })!,
+    driverNewsOut({ kind: "CANCELLED", phone: "919800000001", ride_id: RIDE, distance_km: null, destination_name: null, pickup_place: null, expires_at: null, body: null })!,
+  ];
+  const words = outs.map((o) => [o.text ?? "", ...(o.buttons ?? []).map((b) => b.title)].join(" ")).join("\n");
+  assert(!/\b(online|offline|ride|accept|skip|passenger|location|km|sec)\b/i.test(words), words);
+  assert(!/\p{Extended_Pictographic}/u.test(words), "clean pattern: no emoji");
 });

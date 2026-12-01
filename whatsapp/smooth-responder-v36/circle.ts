@@ -37,7 +37,8 @@ export type CircleOps = {
   group(n: string, link: string): Promise<{ ok: boolean; reason?: string; stand?: string; by?: string }>;
 };
 
-const T = (l: Lang, te: string, en: string) => (l === "te" ? te : en);
+// Owner, 1 Dec 2026: "Telugu only" for the driver's WhatsApp screens (Stand Circle is drivers only).
+const T = (_l: Lang, te: string, _en: string) => te;
 export const CB = { menu: "CIRCLE_MENU", here: "CIRCLE_HERE", who: "CIRCLE_WHO", wall: "CIRCLE_WALL" } as const;
 export const SAVED = /^CIRCLE_SAVED:([0-9a-f-]{36})$/;
 export const FAILED = "CIRCLE_FAILED";
