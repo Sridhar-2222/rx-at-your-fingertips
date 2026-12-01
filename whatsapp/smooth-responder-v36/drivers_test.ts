@@ -3,6 +3,7 @@ import type { Inbound } from "./bot.ts";
 import { outBody } from "./bot.ts";
 import { driverNewsOut, handleDriver, menuFor, type DriverMe, type DriverOps } from "./drivers.ts";
 import { newsText } from "./autos.ts";
+import { hostsFrom, stripPageLinks } from "./chatonly.ts";
 
 const RIDE = "11111111-2222-3333-4444-555555555555";
 function fake(over: Partial<DriverMe> = {}, driver = true) {
@@ -33,9 +34,9 @@ Deno.test("not a driver: every message is left to the rest of the bot", async ()
 
 Deno.test("DRIVER opens the menu for the driver's own state, with buttons", async () => {
   const off = await handleDriver(msg({ text: "డ్రైవర్" }), "te", fake().ops);
-  assertEquals(off?.[0]?.buttons?.map((b) => b.id), ["DRV_ONLINE", "CIRCLE_MENU"]);
+  assertEquals(off?.[0]?.buttons?.map((b) => b.id), ["DRV_ONLINE", "DRV_SCREEN", "CIRCLE_MENU"]);
   const on = await handleDriver(msg({ text: "driver" }), "en", fake({ online: true, status: "AVAILABLE" }).ops);
-  assertEquals(on?.[0]?.buttons?.map((b) => b.id), ["DRV_ONLINE", "DRV_OFFLINE", "CIRCLE_MENU"]);
+  assertEquals(on?.[0]?.buttons?.map((b) => b.id), ["DRV_SCREEN", "DRV_OFFLINE", "CIRCLE_MENU"]);
   assert(on?.[0]?.text?.includes("ఆన్‌లైన్‌లో ఉన్నారు"));
 });
 
@@ -46,7 +47,7 @@ Deno.test("Go online asks for a location; the pin puts the driver online", async
   const b = await handleDriver(msg({ kind: "location", loc: { lat: 18.44, lng: 79.13 } }), "en", ops);
   assertEquals(calls, ["loc:18.44,79.13"]);
   assert(b?.[0]?.text?.includes("(4 గంటలు)"));
-  assertEquals(b?.[1]?.buttons?.map((x) => x.id), ["DRV_ONLINE", "DRV_OFFLINE", "CIRCLE_MENU"]);
+  assertEquals(b?.[1]?.buttons?.map((x) => x.id), ["DRV_SCREEN", "DRV_OFFLINE", "CIRCLE_MENU"]);
 });
 
 Deno.test("a location pin from a passenger-booking driver goes to the passenger flow", async () => {
@@ -199,4 +200,51 @@ Deno.test("v51: DRIVER sends the full-screen home picture first (once a day, nev
   const ride = { ...base, online: true, ride: { ride_id: "r1", passenger_phone: "919000000002", destination_name: "బస్టాండ్", pickup_place: null, arrived: false, started: false, pickup_lat: null, pickup_lng: null } };
   const onRide = await handleDriver(m("DRIVER"), "te", mk(ride, "DRV_HOME"));
   if (asked !== 0 || onRide?.some((o) => o.image)) throw new Error("never during a ride");
+});
+
+Deno.test("v54: స్క్రీన్ sends the one-time driver page link (Telugu only, no emoji), then the menu", async () => {
+  const code = "a1b2c3d4e5f6a1b2c3d4e5f6";
+  const f = fake();
+  f.ops.screenLink = async () => `https://rx-fingertip.lovable.app/driver?c=${code}`;
+  for (const t of ["DRV_SCREEN", "స్క్రీన్", "screen", "Driver Screen"]) {
+    const out = await handleDriver(msg({ text: t, kind: t === "DRV_SCREEN" ? "interactive" : "text" }), "en", f.ops);
+    assert(out?.[0]?.text?.includes(`/driver?c=${code}`), t);
+    assert(out?.[1]?.buttons?.length, "the menu follows the link");
+    const words = out![0]!.text!.replace(/https?:\/\/\S+/g, "");
+    assert(!/[A-Za-z]/.test(words), `Telugu only: ${words}`);
+    assert(!/\p{Extended_Pictographic}/u.test(words), "no emoji");
+  }
+  // the chat-only link filter keeps the driver page link
+  const kept = stripPageLinks(`డ్రైవర్ స్క్రీన్ ఇక్కడ తెరుచుకుంటుంది:\nhttps://rx-fingertip.lovable.app/driver?c=${code}`, hostsFrom());
+  assertEquals(kept.cut, 0);
+  // no link available → a calm Telugu line and the menu
+  const g = fake();
+  g.ops.screenLink = async () => null;
+  const none = await handleDriver(msg({ text: "DRV_SCREEN", kind: "interactive" }), "en", g.ops);
+  assert(none?.[0]?.text?.includes("అందుబాటులో లేదు") && !!none?.[1]?.buttons?.length);
+  // an error while making the link never breaks the chat
+  const h = fake();
+  h.ops.screenLink = async () => { throw new Error("db down"); };
+  assert((await handleDriver(msg({ text: "స్క్రీన్" }), "te", h.ops))?.[0]?.text?.includes("అందుబాటులో లేదు"));
+  // not a driver: left to the rest of the bot
+  const nd = fake({}, false);
+  nd.ops.screenLink = async () => { throw new Error("must not be asked"); };
+  assertEquals(await handleDriver(msg({ text: "స్క్రీన్" }), "te", nd.ops), undefined);
+});
+
+Deno.test("v54: every driver menu has at most 3 buttons, titles within 20 characters, the screen button always there", () => {
+  const ride = { ride_id: "r", passenger_phone: "919811111111", destination_name: "కమాన్", pickup_place: null, arrived: false, started: false, pickup_lat: null, pickup_lng: null };
+  const states: DriverMe[] = [
+    { name: "రవి", status: "OFFLINE", online: false, offer: null, ride: null },
+    { name: "రవి", status: "AVAILABLE", online: true, offer: null, ride: null },
+    { name: "రవి", status: "BUSY", online: true, offer: null, ride },
+    { name: "రవి", status: "BUSY", online: true, offer: null, ride: { ...ride, arrived: true } },
+    { name: "రవి", status: "BUSY", online: true, offer: null, ride: { ...ride, arrived: true, started: true } },
+  ];
+  for (const me of states) {
+    const b = menuFor("te", me).buttons ?? [];
+    assert(b.length >= 1 && b.length <= 3, JSON.stringify(b));
+    assert(b.every((x) => x.title.length <= 20 && /^[\x21-\x7e]{1,256}$/.test(x.id)), JSON.stringify(b));
+    assert(b.some((x) => x.id === "DRV_SCREEN"), "screen button");
+  }
 });

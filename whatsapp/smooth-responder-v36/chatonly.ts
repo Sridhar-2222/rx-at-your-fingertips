@@ -6,7 +6,8 @@
 
 export const OWN_HOSTS = ["rx-fingertip.lovable.app", "fingertip-vault.lovable.app", "project--f3e49536-7326-4203-921e-1eb222f08bb1.lovable.app"];
 // v46: the Temple Doorway screen is kept open in bot-only mode (its one-time sign-in link comes from the bot).
-export const KEPT_PATHS = ["/whatsapp-link", "/temple"];
+// v54: the driver page is kept too (its one-time sign-in link comes from the driver menu button "స్క్రీన్").
+export const KEPT_PATHS = ["/whatsapp-link", "/temple", "/driver"];
 
 const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 

@@ -1109,7 +1109,7 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
     async temples() { return (must(await db.from("temple_temples").select("id, name, town, lat, lng, added_by").eq("hidden", false).order("created_at", { ascending: false }).limit(9)).data ?? []) as Temple[]; },
     async templesBy(n) { return must(await db.from("temple_temples").select("id", { count: "exact", head: true }).eq("added_by", n)).count ?? 0; },
     async temple(id) { return (must(await db.from("temple_temples").select("id, name, town, lat, lng, added_by").eq("id", id).maybeSingle()).data as Temple | null) ?? null; },
-    // v54 Pujari (migration 20261201120000_temple_pujari): one private function does every action and its checks.
+    // v54 Pujari (migration 20261201121000_temple_pujari): one private function does every action and its checks.
     async pujari(n, op, temple, args) { return must(await db.rpc("temple_pj_do", { p_phone: n, p_op: op, p_temple: temple, p_args: args })).data; },
     async keepVideo(mediaId, phoneNumberId) { return await keepMediaFile(mediaId, phoneNumberId, "temple_video", "video"); },
     // v46: one-time Temple screen link (temple_web_link_svc keeps only the code's hash; 15 minutes, single use).
@@ -1264,6 +1264,14 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
       const id = await jobzone.asset("drv_home", phoneNumberId);
       if (id) must(await db.from("drv_home_seen").upsert({ phone: n, seen_on: today }, { onConflict: "phone" }));
       return id;
+    },
+    // v54: one-time driver page link (drv_web_link_svc keeps only the code's hash; 10 minutes, single use; only for an active driver).
+    async screenLink(n) {
+      const code = must(await db.rpc("drv_web_link_svc", { p_number: n })).data as string | null;
+      if (!code || !/^[0-9a-f]{24}$/.test(code)) return null;
+      const site = (env?.("APP_PUBLIC_URL") || "https://rx-fingertip.lovable.app").replace(/\/+$/, "");
+      log("drv_web_link");
+      return `${site}/driver?c=${code}`;
     },
     async me(n) {
       const r = must(await db.rpc("auto_wa_driver_me_svc", { p_phone: n })).data ?? {};

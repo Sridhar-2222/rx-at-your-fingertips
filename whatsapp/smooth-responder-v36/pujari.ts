@@ -2,7 +2,7 @@
 // things"; design approved as "Build the Pujari page"). A Pujari keeps one temple's details, daily seva times and
 // festival announcements. The person who added the temple is its owner and approves Pujaris with one tap. Entry word:
 // PUJARI / పూజారి. Every database rule (who may edit, link and phone refusal, three announcements a day) lives in
-// temple_pj_do (migration 20261201120000_temple_pujari); this file only talks.
+// temple_pj_do (migration 20261201121000_temple_pujari); this file only talks.
 import type { Inbound, Lang, Out } from "./bot.ts";
 import type { TempleOps, TUser } from "./temple.ts";
 
