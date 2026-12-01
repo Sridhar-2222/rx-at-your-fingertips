@@ -1188,6 +1188,8 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
   };
   // v25: auto drivers in chat. The auto_wa_driver_* functions are service-role only (auto repo migration 20261128060000).
   const drivers: DriverOps = {
+    // v51: the driver home screen picture, uploaded to Meta once and reused (same store as the Job Zone pictures).
+    async asset(name, phoneNumberId) { return await jobzone.asset(name, phoneNumberId); },
     async me(n) {
       const r = must(await db.rpc("auto_wa_driver_me_svc", { p_phone: n })).data ?? {};
       return r.ok ? { name: String(r.name ?? ""), status: String(r.status), online: !!r.online, offer: r.offer ?? null, ride: r.ride ?? null } : null;

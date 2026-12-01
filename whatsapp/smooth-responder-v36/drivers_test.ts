@@ -178,3 +178,18 @@ Deno.test("driver screens are Telugu only (owner, 1 Dec 2026), even when the num
   assert(!/\b(online|offline|ride|accept|skip|passenger|location|km|sec)\b/i.test(words), words);
   assert(!/\p{Extended_Pictographic}/u.test(words), "clean pattern: no emoji");
 });
+
+Deno.test("v51: the driver home screen picture sits on the online / offline menu, never during a ride", async () => {
+  const { menuFor } = await import("./drivers.ts");
+  const { outBody } = await import("./bot.ts");
+  const off = menuFor("te", { name: "రాము", status: "active", online: false, offer: null, ride: null }, "DRV_PIC");
+  if (off.header?.image !== "DRV_PIC") throw new Error("no picture on the offline menu");
+  const body = outBody(off, "919000000001") as { interactive: { header: { image: { id: string } }; action: { buttons: unknown[] } } };
+  if (body.interactive.header.image.id !== "DRV_PIC" || body.interactive.action.buttons.length !== 2) throw new Error("picture or buttons lost");
+  const on = menuFor("te", { name: "రాము", status: "active", online: true, offer: null, ride: null }, "DRV_PIC");
+  if (on.header?.image !== "DRV_PIC") throw new Error("no picture on the online menu");
+  const ride = menuFor("te", { name: "రాము", status: "active", online: true, offer: null,
+    ride: { ride_id: "r1", passenger_phone: "919000000002", destination_name: "బస్టాండ్", pickup_place: null, arrived: false, started: false, pickup_lat: null, pickup_lng: null } }, "DRV_PIC");
+  if (ride.header) throw new Error("no picture during a ride");
+  if (menuFor("te", { name: "రాము", status: "active", online: false, offer: null, ride: null }).header) throw new Error("no picture when none is loaded");
+});
