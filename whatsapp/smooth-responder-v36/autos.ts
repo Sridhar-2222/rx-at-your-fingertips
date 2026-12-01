@@ -62,7 +62,7 @@ export function matchPlace(text: string): string | null {
   }
   return best?.key ?? null;
 }
-export const isAutoWord = (text: string) => /^(auto|ride|ఆటో|ఆటొ|🛺|auto kavali|ఆటో కావాలి)$/i.test(text.trim());
+export const isAutoWord = (text: string) => /^(auto|auto ?ai|ఆటో ?ai|ఆటో ?ఏఐ|auto friend|ride|ఆటో|ఆటొ|🛺|auto kavali|ఆటో కావాలి)$/i.test(text.trim());
 /** "ఆటో" / "auto" anywhere in a short message, e.g. "బస్ స్టాండ్ కి ఆటో కావాలి". */
 const mentionsAuto = (text: string) => text.length <= 80 && /(^|[^a-z])auto([^a-z]|$)|ఆటో|🛺/i.test(text);
 export const isCancel = (text: string) => { const n = norm(text); return n.length <= 30 && ["రద్దు", "క్యాన్సిల్", "cancel", "raddu"].some((w) => n.startsWith(norm(w))); };

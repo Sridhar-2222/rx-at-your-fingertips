@@ -268,7 +268,7 @@ export async function handleTemple(m: Inbound, lang: Lang, ops: TempleOps, now =
   }
   // A waiting step lets go of greetings and other bot words (the rest of the bot answers them).
   if (fresh && !tap && !code && !entry && !report) {
-    if (LEAVE.test(text) || (u!.state !== "bless_text" && BOT_WORD.test(text))) { await ops.saveUser(m.from, { state: null, state_data: {} }); return undefined; }
+    if (LEAVE.test(text) || text === "MY_STORE" || (u!.state !== "bless_text" && BOT_WORD.test(text))) { await ops.saveUser(m.from, { state: null, state_data: {} }); return undefined; }
   }
   if (tap === "td:exit" || (fresh && EXIT.test(text))) {
     if (u) await ops.saveUser(m.from, { state: null, state_data: {}, last_at: new Date(now).toISOString() });

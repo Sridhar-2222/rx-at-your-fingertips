@@ -134,7 +134,7 @@ const isWho = (t: string) => /^(who|who'?s in|ఎవరున్నారు|ఎ
 const isTop = (t: string) => /^(top|top 5|leaderboard|sparks|టాప్|స్పార్క్స్)$/i.test(t);
 const MUTE = /^(mute|unmute|మ్యూట్|అన్‌?మ్యూట్)$/iu;
 /** v44: the Store home words (same as jobs.ts VAULT; bare "store" stays the business role). */
-const STORE = /^(vault|వాల్ట్|my vault|my store|bharose store|bharose ai store|నా స్టోర్|భరోసే స్టోర్|భరోసే AI స్టోర్)$/i;
+const STORE = /^(vault|వాల్ట్|my vault|my[ _]store|bharose store|bharose ai store|నా స్టోర్|భరోసే స్టోర్|భరోసే AI స్టోర్)$/i;
 const isLeave = (t: string) => /^(leave circle|సర్కిల్ వదిలేయి|సర్కిల్ వదిలేస్తా)$/i.test(t);
 /** Words that always leave a waiting step and go back to the rest of the bot. */
 const isEscape = (t: string) => /^(hi|hello|hey|menu|start|0|cancel|stop|namaste|నమస్తే|హాయ్|హలో|మెనూ|ఆపు)$/i.test(t);

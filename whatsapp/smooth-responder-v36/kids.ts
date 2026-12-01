@@ -114,6 +114,7 @@ export function menuOut(lang: Lang, nick: string | null, left: number, hasShow: 
     { id: KB.math, title: T(lang, "🔢 లెక్కల ఆట", "🔢 Maths puzzle") },
     { id: KB.draw, title: T(lang, "🎨 బొమ్మ గీద్దాం", "🎨 Drawing idea") },
     ...(hasShow ? [{ id: KB.show, title: T(lang, "🎬 ఈ రోజు షో", "🎬 Today's show") }] : []),
+    { id: "MY_STORE", title: T(lang, "📁 స్టోర్", "📁 Store") },
     { id: KB.stop, title: T(lang, "👋 బై", "👋 Bye") },
   ];
   return { text: T(lang, `${hi} ఏ ఆట ఆడదాం? (ఈ రోజు ఇంకా ${left} ఆటలు)\n1 పొడుపు కథ · 2 లెక్కలు · 3 బొమ్మ${hasShow ? " · 4 షో" : ""} · 0 బై\n(ఆటలో ఎప్పుడైనా ⬅️ వెనక్కి: BACK)\n${FOOT(lang)}`,
@@ -268,7 +269,7 @@ export async function handleKids(m: Inbound, lang: Lang, ops: KidsOps, now = Dat
     await save({ state: keep, day, plays });
     return [{ text: T(lang, "👋 బై! మళ్ళీ ఆడాలంటే KIDS అని పంపండి.", "👋 Bye! Send KIDS to play again.") }];
   }
-  if (GREET.test(t)) { await save({ state: keep }); return undefined; }
+  if (GREET.test(t) || t === "MY_STORE") { await save({ state: keep }); return undefined; }
 
   // Answers to a waiting riddle / maths puzzle.
   if (st.step === "riddle" && st.i !== undefined && !/^KIDS_/.test(t)) {
