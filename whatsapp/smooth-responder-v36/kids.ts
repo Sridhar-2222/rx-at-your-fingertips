@@ -33,6 +33,8 @@ const w = (t: string) => t.normalize("NFC").replace(/[.!?।,]+$/u, "").replace(
 const isEntry = (t: string) => /^(kids?|play|kids corner|kids' corner|ఆట|ఆటలు|పిల్లలు|పిల్లల ఆటలు|ఆడుకుందాం)$/i.test(t);
 const isDelete = (t: string) => /^(delete kids|kids delete|పిల్లల ఆటలు తీసేయి)$/i.test(t);
 const isExit = (t: string) => /^(0|stop|bye|exit|menu|kids stop|ఆపు|బై)$/i.test(t);
+// v49: one step back, like the Back button on the /kids page: a game → the games menu, the games menu → leave.
+const isBack = (t: string) => /^(back|go back|⬅️?|వెనక్కి|వెనుకకు|వెనక్కు)$/iu.test(t);
 const GREET = /^(hi+|hello|hey|hai|namaste|namaskaram|start|నమస్తే|నమస్కారం|హాయ్|హలో)$/i;
 const HOST_CMD = /^kids show\s+(.{1,60})$/i;
 
@@ -111,13 +113,17 @@ export function menuOut(lang: Lang, nick: string | null, left: number, hasShow: 
     ...(hasShow ? [{ id: KB.show, title: T(lang, "🎬 ఈ రోజు షో", "🎬 Today's show") }] : []),
     { id: KB.stop, title: T(lang, "👋 బై", "👋 Bye") },
   ];
-  return { text: T(lang, `${hi} ఏ ఆట ఆడదాం? (ఈ రోజు ఇంకా ${left} ఆటలు)\n1 పొడుపు కథ · 2 లెక్కలు · 3 బొమ్మ${hasShow ? " · 4 షో" : ""} · 0 బై\n${FOOT(lang)}`,
-    `${hi} Which game shall we play? (${left} games left today)\n1 Riddle · 2 Maths · 3 Drawing${hasShow ? " · 4 Show" : ""} · 0 Bye\n${FOOT(lang)}`),
+  return { text: T(lang, `${hi} ఏ ఆట ఆడదాం? (ఈ రోజు ఇంకా ${left} ఆటలు)\n1 పొడుపు కథ · 2 లెక్కలు · 3 బొమ్మ${hasShow ? " · 4 షో" : ""} · 0 బై\n(ఆటలో ఎప్పుడైనా ⬅️ వెనక్కి: BACK)\n${FOOT(lang)}`,
+    `${hi} Which game shall we play? (${left} games left today)\n1 Riddle · 2 Maths · 3 Drawing${hasShow ? " · 4 Show" : ""} · 0 Bye\n(In any game, ⬅️ go back: BACK)\n${FOOT(lang)}`),
     list: { button: T(lang, "ఆట ఎంచుకో", "Choose a game"), rows } };
 }
 
 const nextBtns = (lang: Lang, again: string, againTitle: [string, string]): Out["buttons"] =>
   [{ id: again, title: T(lang, againTitle[0], againTitle[1]) }, { id: KB.menu, title: T(lang, "🏠 ఆటల మెనూ", "🏠 Games menu") }];
+/** v49: on every question screen, a way forward (another one) and a way back (the games menu). */
+const backBtn = (lang: Lang): NonNullable<Out["buttons"]>[number] => ({ id: KB.menu, title: T(lang, "⬅️ వెనక్కి", "⬅️ Back") });
+const playBtns = (lang: Lang, again: string, againTitle: [string, string]): Out["buttons"] =>
+  [{ id: again, title: T(lang, againTitle[0], againTitle[1]) }, backBtn(lang)];
 
 /** Kids' Corner for one message, or undefined when it is not ours. now = Date.now(). */
 export async function handleKids(m: Inbound, lang: Lang, ops: KidsOps, now = Date.now()): Promise<Out[] | undefined> {
@@ -206,7 +212,15 @@ export async function handleKids(m: Inbound, lang: Lang, ops: KidsOps, now = Dat
     return menu();
   }
   if (isEntry(t) || t === KB.menu) return menu();
-  if (isExit(t) || t === KB.stop) {
+  // v49: BACK goes one step back. In a game, 0 also goes back to the games menu (not Bye) — except in maths,
+  // where 0 can be the answer.
+  const inGame = active && (st.step === "riddle" || st.step === "math" || st.step === "draw");
+  if (inGame && (isBack(t) || (t === "0" && st.step !== "math"))) return menu();
+  if (isBack(t) && active && st.step === "menu") {
+    await save({ state: keep, day, plays });
+    return [{ text: T(lang, "👋 బై! మళ్ళీ ఆడాలంటే KIDS అని పంపండి. అన్ని సేవలకు: Hi", "👋 Bye! Send KIDS to play again. All services: Hi") }];
+  }
+  if ((isExit(t) && !(t === "0" && st.step === "math" && st.i !== undefined)) || t === KB.stop) {
     await save({ state: keep, day, plays });
     return [{ text: T(lang, "👋 బై! మళ్ళీ ఆడాలంటే KIDS అని పంపండి.", "👋 Bye! Send KIDS to play again.") }];
   }
@@ -222,7 +236,7 @@ export async function handleKids(m: Inbound, lang: Lang, ops: KidsOps, now = Dat
     }
     if ((st.tries ?? 0) < 1) {
       await save({ state: { ...st, tries: 1, until: now + WINDOW } });
-      return [{ text: T(lang, `🤔 దగ్గరకు వచ్చావు! సూచన: ${r.hint_te}\nమళ్ళీ ప్రయత్నించు.`, `🤔 Nice try! Hint: ${r.hint_en}\nTry again.`) }];
+      return [{ text: T(lang, `🤔 దగ్గరకు వచ్చావు! సూచన: ${r.hint_te}\nమళ్ళీ ప్రయత్నించు.`, `🤔 Nice try! Hint: ${r.hint_en}\nTry again.`), buttons: [backBtn(lang)] }];
     }
     await save({ state: { ...keep, step: "menu", until: now + WINDOW } });
     return [{ text: T(lang, `జవాబు: ${r.say_te}! 😄 తర్వాతది తప్పకుండా చెప్తావు.`, `It's ${r.say_en}! 😄 You'll get the next one.`), buttons: nextBtns(lang, KB.riddle, ["🧩 ఇంకో కథ", "🧩 Next riddle"]) }];
@@ -234,10 +248,10 @@ export async function handleKids(m: Inbound, lang: Lang, ops: KidsOps, now = Dat
       const [pte, pen] = PRAISE[(st.mc ?? 0) % PRAISE.length]!;
       return [{ text: T(lang, `${pte} ${q.ans} సరైనది!`, `${pen} ${q.ans} is right!`), buttons: nextBtns(lang, KB.math, ["🔢 ఇంకో లెక్క", "🔢 Next puzzle"]) }];
     }
-    if (got === null) return [{ text: T(lang, "అంకె పంపు (ఉదా: 7).", "Send a number (e.g. 7).") }];
+    if (got === null) return [{ text: T(lang, "అంకె పంపు (ఉదా: 7).", "Send a number (e.g. 7)."), buttons: [backBtn(lang)] }];
     if ((st.tries ?? 0) < 1) {
       await save({ state: { ...st, tries: 1, until: now + WINDOW } });
-      return [{ text: T(lang, "🤔 దాదాపు! వేళ్ళతో లెక్కపెట్టి మళ్ళీ చెప్పు ✋", "🤔 Almost! Count on your fingers and try again ✋") }];
+      return [{ text: T(lang, "🤔 దాదాపు! వేళ్ళతో లెక్కపెట్టి మళ్ళీ చెప్పు ✋", "🤔 Almost! Count on your fingers and try again ✋"), buttons: [backBtn(lang)] }];
     }
     await save({ state: { ...keep, step: "menu", until: now + WINDOW } });
     return [{ text: T(lang, `జవాబు ${q.ans}. 😄 తర్వాతది నీదే!`, `The answer is ${q.ans}. 😄 The next one is yours!`), buttons: nextBtns(lang, KB.math, ["🔢 ఇంకో లెక్క", "🔢 Next puzzle"]) }];
@@ -261,25 +275,26 @@ export async function handleKids(m: Inbound, lang: Lang, ops: KidsOps, now = Dat
   if (pick === "riddle") {
     const i = (st.rc ?? Math.floor(now / 86_400_000)) % RIDDLES.length, r = RIDDLES[i]!;
     await save({ state: { ...keep, rc: i + 1, step: "riddle", i, tries: 0, until: now + WINDOW }, day, plays: plays + 1 });
-    return [{ text: T(lang, `🧩 ${r.te}\n(జవాబు టైప్ చేయి)`, `🧩 ${r.en}\n(Type your answer)`) }];
+    return [{ text: T(lang, `🧩 ${r.te}\n(జవాబు టైప్ చేయి)`, `🧩 ${r.en}\n(Type your answer)`), buttons: playBtns(lang, KB.riddle, ["⏭️ వేరే కథ", "⏭️ Another riddle"]) }];
   }
   if (pick === "math") {
     const i = st.mc ?? Math.floor(now / 86_400_000) % 50;
     const q = mathOf(i);
     await save({ state: { ...keep, mc: i + 1, step: "math", i, tries: 0, until: now + WINDOW }, day, plays: plays + 1 });
-    return [{ text: `🔢 ${T(lang, q.te, q.en)}` }];
+    return [{ text: `🔢 ${T(lang, q.te, q.en)}`, buttons: playBtns(lang, KB.math, ["⏭️ వేరే లెక్క", "⏭️ Another puzzle"]) }];
   }
   if (pick === "draw") {
     const i = (st.dc ?? Math.floor(now / 86_400_000)) % DRAW.length, [dte, den] = DRAW[i]!;
     await save({ state: { ...keep, dc: i + 1, step: "draw", until: now + WINDOW }, day, plays: plays + 1 });
     return [{ text: T(lang, `🎨 ఈ రోజు గీయి: ${dte}\nగీసాక అమ్మా/నాన్నకు చూపించు. కావాలంటే ఫోటో పంపు — మెచ్చుకుంటాం, ఫోటో ఉంచం.`,
-      `🎨 Today, draw: ${den}\nWhen you finish, show your parent. You can send a photo — we'll cheer, and we don't keep it.`) }];
+      `🎨 Today, draw: ${den}\nWhen you finish, show your parent. You can send a photo — we'll cheer, and we don't keep it.`),
+      buttons: playBtns(lang, KB.draw, ["⏭️ వేరే బొమ్మ", "⏭️ Another idea"]) }];
   }
   const clip = await ops.clip();
   if (!clip) return menu([{ text: T(lang, "🎬 ఈ రోజు షో ఇంకా లేదు. తర్వాత చూడు!", "🎬 No show today yet. Check again later!") }]);
   await save({ state: { ...keep, step: "menu", until: now + WINDOW }, day, plays: plays + 1 });
   return [{ text: `🎬 ${clip.title}` }, clip.kind === "video" ? { video: { id: clip.media_id } } : { audio: { id: clip.media_id } },
-    { text: T(lang, "నచ్చిందా? 👏", "Did you like it? 👏"), buttons: [{ id: KB.menu, title: T(lang, "🏠 ఆటల మెనూ", "🏠 Games menu") }] }];
+    { text: T(lang, "నచ్చిందా? 👏", "Did you like it? 👏"), buttons: [{ id: KB.menu, title: T(lang, "🏠 ఆటల మెనూ", "🏠 Games menu") }, { id: KB.show, title: T(lang, "⏭️ మళ్ళీ చూడు", "⏭️ Watch again") }] }];
 }
 
 /** Is a Kids' Corner game open for this number (its voice notes are then cheered, never sent to the voice service)? */

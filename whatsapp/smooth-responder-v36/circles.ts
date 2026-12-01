@@ -123,6 +123,9 @@ export function challengeOf(l: Lang, code: string, now = Date.now()): string {
 const w = (t: string) => t.normalize("NFC").replace(/[.!?।]+$/u, "").replace(/\s+/g, " ").trim();
 const isList = (t: string) => /^(circles|my circles|join circle|youth circles|youth|groups|సర్కిల్స్|సర్కిల్|గ్రూపులు|గ్రూప్స్|యువత)$/i.test(t);
 const isHome = (t: string) => /^(my circle|నా సర్కిల్)$/i.test(t);
+// v49: BACK while ✍️ Post is open cancels the post and goes back to the circle home (never posted as words).
+const isBack = (t: string) => /^(back|go back|⬅️?|వెనక్కి|వెనుకకు|వెనక్కు)$/iu.test(t);
+const backTitle = (l: Lang) => T(l, "⬅️ నా సర్కిల్", "⬅️ My circle");
 const isWall = (t: string) => /^(wall|circle wall|గోడ|వాల్)$/i.test(t);
 const isWho = (t: string) => /^(who|who'?s in|ఎవరున్నారు|ఎవరు)$/i.test(t);
 const isTop = (t: string) => /^(top|top 5|leaderboard|sparks|టాప్|స్పార్క్స్)$/i.test(t);
@@ -195,7 +198,7 @@ export function wallOuts(l: Lang, c: IcCircle, posts: IcPost[], star?: IcStar, n
   const top = `🎯 ${T(l, "ఈ రోజు ఛాలెంజ్", "Today's challenge")}: ${challengeOf(l, c.code, now)}${star ? `\n${starLine(l, star)}` : ""}`;
   if (!posts.length) {
     out.push({ text: T(l, `🧱 ${c.name_te} గోడ ఖాళీ! 👀\n${top}\nమొదటి పోస్ట్ మీదే అవ్వండి – +2 ✨`, `🧱 The ${c.name_en} wall is empty! 👀\n${top}\nBe the first to post – +2 ✨`),
-      buttons: [{ id: IB.post, title: T(l, "✍️ పోస్ట్", "✍️ Post") }] });
+      buttons: [{ id: IB.post, title: T(l, "✍️ పోస్ట్", "✍️ Post") }, { id: IB.menu, title: backTitle(l) }] });
     return out;
   }
   let lines: string[] = [];
@@ -220,11 +223,12 @@ export function wallOuts(l: Lang, c: IcCircle, posts: IcPost[], star?: IcStar, n
     }
   }
   flush();
-  const others = posts.filter((p) => !p.me).slice(-8);
+  const others = posts.filter((p) => !p.me).slice(-7);
   const rows = others.map((p) => ({ id: `IC_R:heart:${p.n}`, title: `❤️ ${p.n}. ${p.name}`.slice(0, 24),
     description: T(l, "నొక్కితే ❤️ వెళ్తుంది", "Tap to send a ❤️") }));
   rows.push({ id: IB.post, title: T(l, "✍️ నా పోస్ట్", "✍️ Post mine"), description: T(l, "+2 ✨ స్పార్క్స్", "+2 ✨ sparks") });
   rows.push({ id: IB.top, title: T(l, "🏆 టాప్ 5", "🏆 Top 5"), description: T(l, "ఈ వారం స్టార్స్", "This week's stars") });
+  rows.push({ id: IB.menu, title: backTitle(l), description: T(l, "సర్కిల్ హోమ్ కి వెనక్కి", "Back to your circle home") });
   out.push({ text: T(l,
     "నచ్చిందా? ❤️ 2 · 🔥 2 · 😂 2 · 👏 2 అని పంపండి, లేదా కింద నొక్కండి 👇\nతప్పుగా ఉంటే: రిపోర్ట్ <నంబర్> (మీదైతే తీసేస్తుంది).",
     "Love it? Send ❤️ 2 · 🔥 2 · 😂 2 · 👏 2, or tap below 👇\nSomething wrong? REPORT <number> (your own is removed)."),
@@ -251,7 +255,7 @@ export function storeOut(l: Lang, me: IcMe, h?: IcHome | null, now = Date.now())
       `📁 *మీ Bharose AI Store* – ఉచితం, మీకు మాత్రమే 🔒\n\n📄 నా పత్రాలు: ఫోటో లేదా PDF ఇక్కడే పంపండి, లింక్ ఫార్వర్డ్ చేయండి\n${circ}\n\nక్రింద ఎంచుకోండి 👇`,
       `📁 *Your Bharose AI Store* – free, only yours 🔒\n\n📄 My papers: send a photo or PDF right here, or forward a link\n${circ}\n\nPick one 👇`),
     buttons: [
-      { id: "MY PAPERS", title: T(l, "📄 నా పత్రాలు", "📄 My papers") },
+      { id: "MY_PAPERS", title: T(l, "📄 నా పత్రాలు", "📄 My papers") },
       { id: c ? IB.menu : IB.list, title: T(l, "🎉 సర్కిల్స్", "🎉 Circles") },
     ],
   };
@@ -393,6 +397,11 @@ export async function handleCircles(m: Inbound, lang: Lang, ops: IcOps, now = Da
   }
   const c = me.circle;
 
+  // v49: ⬅️ back while a post is open: cancel it first, so the next message is not posted by mistake.
+  if (me.posting && (isBack(t) || t === IB.menu || isHome(t))) {
+    await ops.postCancel(n);
+    return [await home(c)];
+  }
   if (t === IB.menu || isHome(t)) return [await home(c)];
 
   if (t === IB.post) {
@@ -400,7 +409,8 @@ export async function handleCircles(m: Inbound, lang: Lang, ops: IcOps, now = Da
     if (!r.ok) return [{ text: reasonText(lang, r.reason) }];
     return [{ text: T(lang,
       `✍️ ఇప్పుడు పంపండి (5 నిమిషాల్లో):\n💬 మాటలు · 🎤 వాయిస్ నోట్ (మైక్ నొక్కి పట్టండి) · 📸 ఫోటో · 🎥 వీడియో క్లిప్ · 🔗 YouTube / Instagram లింక్\n🎯 ఐడియా కావాలా? ${challengeOf(lang, c.code, now)}\nఫోన్ నంబర్లు వద్దు 📵`,
-      `✍️ Send it now (within 5 minutes):\n💬 words · 🎤 voice note (hold the mic) · 📸 photo · 🎥 video clip · 🔗 YouTube / Instagram link\n🎯 Need an idea? ${challengeOf(lang, c.code, now)}\nNo phone numbers 📵`) }];
+      `✍️ Send it now (within 5 minutes):\n💬 words · 🎤 voice note (hold the mic) · 📸 photo · 🎥 video clip · 🔗 YouTube / Instagram link\n🎯 Need an idea? ${challengeOf(lang, c.code, now)}\nNo phone numbers 📵`),
+      buttons: [{ id: IB.menu, title: T(lang, "⬅️ వెనక్కి", "⬅️ Back") }] }];
   }
 
   if (post || (me.posting && plain)) {
@@ -451,7 +461,7 @@ export async function handleCircles(m: Inbound, lang: Lang, ops: IcOps, now = Da
     return [{ text: T(lang,
       `🏆 ${c.name_te} – ఈ వారం టాప్ 5\n${rows.length ? rows.join("\n") : "ఇంకా ఎవరూ లేరు – మొదటి స్థానం మీదే కావచ్చు!"}\n\n✨ మీ మొత్తం స్పార్క్స్: ${r.sparks ?? 0}\nపోస్ట్ = +2 ✨ · మీకు వచ్చిన ప్రతి ❤️ = +1 ✨`,
       `🏆 ${c.name_en} – top 5 this week\n${rows.length ? rows.join("\n") : "Nobody yet – first place could be yours!"}\n\n✨ Your total sparks: ${r.sparks ?? 0}\nPost = +2 ✨ · every ❤️ you get = +1 ✨`),
-      buttons: [{ id: IB.post, title: T(lang, "✍️ పోస్ట్", "✍️ Post") }, { id: IB.wall, title: T(lang, "🧱 గోడ", "🧱 Wall") }] }];
+      buttons: [{ id: IB.post, title: T(lang, "✍️ పోస్ట్", "✍️ Post") }, { id: IB.wall, title: T(lang, "🧱 గోడ", "🧱 Wall") }, { id: IB.menu, title: backTitle(lang) }] }];
   }
 
   if (t === IB.who || isWho(t)) {

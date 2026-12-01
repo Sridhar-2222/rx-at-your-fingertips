@@ -2,7 +2,7 @@
 // appreciate. Video plays, stickers to choose from, and other punchy things to post" → approved the Job Zone screens →
 // "Yes build it"). Everything inside WhatsApp, free (replies only):
 //   JOBS / ఉద్యోగాలు / JOB ZONE / menu 9 → Job Zone home: new jobs today, how ready "my job card" is, a daily tip, and an
-//     employer's pending "wants to talk" request; buttons 🔍 Find jobs ("JOB LIST" → wajobs.ts list) · 🪪 My job card ·
+//     employer's pending "wants to talk" request; buttons 🔍 Find jobs ("JOB_LIST" → wajobs.ts list; button ids may not hold spaces) · 🪪 My job card ·
 //     🎁 Fun zone. Employers: POST JOB / MY JOBS (wajobs.ts) unchanged.
 //   🪪 My job card: a picture (their own photo, else our bright background) with an OPEN TO WORK caption built from the
 //     HEALTH JOBS / RESUME profile (hjres.ts) and a "Hiring? chat" link (wa.me … HIRE HJ-n). No phone number on it, ever.
@@ -100,17 +100,20 @@ export function cardCaption(l: Lang, s: Seeker, withLink: boolean): string {
   return lines.join("\n");
 }
 
-async function homeOut(n: string, l: Lang, ops: JzOps, now: number): Promise<Out[]> {
+async function homeOut(n: string, l: Lang, ops: JzOps, now: number, pnid: string | null): Promise<Out[]> {
   const [me, fresh, pend] = await Promise.all([ops.me(n), ops.newJobs().catch(() => 0), ops.pending(n).catch(() => null)]);
   const name = me.seeker?.p.name?.split(/\s+/)[0];
   const pct = readiness(me.seeker, me.photo, me.video);
   const tip = DAILY[day(now) % DAILY.length]!;
+  // v48: the Job Zone poster is the screen itself – the picture on top of the home message and its buttons.
+  const poster = await ops.asset("jz_poster", pnid).catch(() => null);
   const out: Out[] = [{
+    ...(poster ? { header: { image: poster } } : {}),
     text: T(l,
-      `🚀 ${name ? `హాయ్ ${name}! ` : ""}*జాబ్ జోన్*\n💼 ఈ రోజు ${fresh} కొత్త ఉద్యోగాలు\n🪪 మీ జాబ్ కార్డ్: ${me.seeker ? `${pct}% సిద్ధం${pct < 100 ? " – ఇంకా నింపండి!" : " ✅"}` : "ఇంకా లేదు – ఇప్పుడే తయారు చేయండి!"}\n🎯 ఈ రోజు: ${tip[0]}\n\n🏢 ఉద్యోగం ఇవ్వాలా? POST JOB · మీ ప్రకటనలు: MY JOBS\n⚠️ ఉద్యోగానికి ఎప్పుడూ డబ్బు కట్టకండి`,
-      `🚀 ${name ? `Hey ${name}! ` : ""}*Job Zone*\n💼 ${fresh} new jobs today\n🪪 Your job card: ${me.seeker ? `${pct}% ready${pct < 100 ? " – finish it!" : " ✅"}` : "not made yet – make it now!"}\n🎯 Today: ${tip[1]}\n\n🏢 Hiring? POST JOB · your posts: MY JOBS\n⚠️ Never pay money for a job`),
+      `🚀 ${name ? `హాయ్ ${name}! ` : ""}*జాబ్ జోన్*\n💼 ఈ రోజు ${fresh} కొత్త ఉద్యోగాలు\n🪪 మీ జాబ్ కార్డ్: ${me.seeker ? `${pct}% సిద్ధం${pct < 100 ? " – ఇంకా నింపండి!" : " ✅"}` : "ఇంకా లేదు – ఇప్పుడే తయారు చేయండి!"}\n🎯 ఈ రోజు: ${tip[0]}\n📲 ఈ పోస్టర్ ని స్నేహితులకు ఫార్వర్డ్ చేయండి!\n\n🏢 ఉద్యోగం ఇవ్వాలా? POST JOB · మీ ప్రకటనలు: MY JOBS\n⚠️ ఉద్యోగానికి ఎప్పుడూ డబ్బు కట్టకండి`,
+      `🚀 ${name ? `Hey ${name}! ` : ""}*Job Zone*\n💼 ${fresh} new jobs today\n🪪 Your job card: ${me.seeker ? `${pct}% ready${pct < 100 ? " – finish it!" : " ✅"}` : "not made yet – make it now!"}\n🎯 Today: ${tip[1]}\n📲 Forward this poster to friends!\n\n🏢 Hiring? POST JOB · your posts: MY JOBS\n⚠️ Never pay money for a job`),
     buttons: [
-      { id: "JOB LIST", title: T(l, "🔍 ఉద్యోగాలు చూడండి", "🔍 Find jobs") },
+      { id: "JOB_LIST", title: T(l, "🔍 ఉద్యోగాలు చూడండి", "🔍 Find jobs") },
       { id: JB.card, title: T(l, "🪪 నా జాబ్ కార్డ్", "🪪 My job card") },
       { id: JB.fun, title: T(l, "🎁 ఫన్ జోన్", "🎁 Fun zone") },
     ],
@@ -214,8 +217,8 @@ export async function handleJobZone(m: Inbound, lang: Lang, ops: JzOps, now = Da
   if (!t || raw.length > 80) return undefined;
   let x: RegExpExecArray | null;
 
-  if (HOME.test(t) || t === JB.home) return homeOut(n, lang, ops, now);
-  if (t === "9" && await ops.idle(n)) return homeOut(n, lang, ops, now);
+  if (HOME.test(t) || t === JB.home) return homeOut(n, lang, ops, now, pnid);
+  if (t === "9" && await ops.idle(n)) return homeOut(n, lang, ops, now, pnid);
   if (t === JB.card || CARD.test(t)) return cardOut(n, lang, ops, pnid);
   if (t === JB.fun || FUN.test(t)) return [funOut(lang)];
   if (t === JB.stickers || STK.test(t)) return stickersOut(lang, ops, pnid);
