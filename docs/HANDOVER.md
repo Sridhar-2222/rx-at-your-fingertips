@@ -421,3 +421,4 @@ Helpers merge to `main` on green Checks. Only the owner publishes (Lovable Publi
 
 - COORDINATOR 1 Dec 2026 (evening): bot v61 live (version 123): Hi is a native WhatsApp list of 7 rows. WAITING-OWNER: send "Hi" from the owner phone to the bot number and report what the list shows and whether each row opens its service.
 - COORDINATOR 1 Dec 2026 (night): bot v62 live (version 124): screens open from a button, no visible link; Hi list has a Screen row. WAITING-OWNER: phone test of Hi → Screen → role.
+- COORDINATOR 1 Dec 2026 (night): bot v63 live (version 125): Hi list also for linked numbers; Fingertip screen row opens the app from one button. WAITING-OWNER: send Hi and report.
