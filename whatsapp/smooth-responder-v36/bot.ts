@@ -261,6 +261,8 @@ export type Out = { to?: string; text?: string; image?: { id?: string; link?: st
   location?: { lat: number; lng: number; name?: string; address?: string };
   /** v46: a WhatsApp sticker by Meta media id (Job Zone). */
   sticker?: { id: string };
+  /** v48 (Job Zone): a picture on top of a buttons message (Meta media id; WhatsApp allows it on reply buttons, not on lists). */
+  header?: { image: string };
   /** v48: a WhatsApp Flow screen (a form inside WhatsApp) with the text as its body; the answer comes back as Inbound.flow. */
   flow?: { id: string; token: string; cta: string; screen: string; data: Record<string, unknown> } };
 /** v6: account actions for linked numbers (ops.ts). Returns the reply, or undefined to fall back to the menu.
@@ -335,7 +337,8 @@ export function outBody(o: Out, from: string): Record<string, unknown> | null {
   if (o.buttons?.length) {
     const btns = o.buttons.slice(0, 3).filter((b) => /^[\x21-\x7e]{1,256}$/.test(b.id) && b.title.trim());
     if (btns.length) {
-      return { ...target, type: "interactive", interactive: { type: "button", body: { text: o.text.slice(0, 1024) },
+      const header = o.header && /^[0-9A-Za-z_-]{1,100}$/.test(o.header.image) ? { header: { type: "image", image: { id: o.header.image } } } : {};
+      return { ...target, type: "interactive", interactive: { type: "button", ...header, body: { text: o.text.slice(0, 1024) },
         action: { buttons: btns.map((b) => ({ type: "reply", reply: { id: b.id, title: b.title.trim().slice(0, 20) } })) } } };
     }
   }

@@ -49,7 +49,7 @@ const PERSONAL_HEALTH = /(prescri|\brx\b|report|\blab\b|laborator|scan\b|x-?ray|
 export const looksHealth = (s: string | null | undefined) =>
   !!s && HEALTH.test(s) && !(PAPER_OK.test(s) && !PERSONAL_HEALTH.test(s));
 
-const MY_PAPERS = /^(my papers|my files|papers|files|vault papers|నా పత్రాలు|పత్రాలు|నా ఫైల్స్)$/i;
+const MY_PAPERS = /^(my[ _]papers|my files|papers|files|vault papers|నా పత్రాలు|పత్రాలు|నా ఫైల్స్)$/i;
 const UNDO = /^(undo|delete|remove|తీసేయి|తీసేయండి|తొలగించు|తొలగించండి|వద్దు అది)$/i;
 const YES = /^(1|yes|y|ok|save|అవును|సరే|సేవ్)$/i;
 const NO = /^(2|no|n|cancel|వద్దు|రద్దు)$/i;

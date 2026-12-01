@@ -32,13 +32,13 @@ Deno.test("job zone: JOBS / ఉద్యోగాలు / menu 9 open the home w
     const out = await handleJobZone(msg(t), "en", f.ops, Date.parse("2026-12-01T10:00:00+05:30"));
     assert(text(out).includes("Hey Ravi!") && text(out).includes("12 new jobs today") && text(out).includes("Never pay money for a job"), t);
     assert(text(out).includes("POST JOB") && text(out).includes("MY JOBS"), "employers still see their words");
-    assertEquals(out![0]!.buttons!.map((b) => b.id), ["JOB LIST", JB.card, JB.fun]);
+    assertEquals(out![0]!.buttons!.map((b) => b.id), ["JOB_LIST", JB.card, JB.fun]);
     valid(out);
   }
   // "9" inside another jobs step is not ours.
   assertEquals(await handleJobZone(msg("9"), "en", fake({}, { idle: false }).ops), undefined);
-  // "JOB LIST" (the Find jobs button), POST JOB, APPLY and plain words go on to wajobs.ts / the rest of the bot.
-  for (const t of ["JOB LIST", "POST JOB", "hire", "MY JOBS", "APPLY HJ-3", "hello", "1"]) assertEquals(await handleJobZone(msg(t), "en", fake().ops), undefined, t);
+  // "JOB_LIST" (the Find jobs button), POST JOB, APPLY and plain words go on to wajobs.ts / the rest of the bot.
+  for (const t of ["JOB_LIST", "POST JOB", "hire", "MY JOBS", "APPLY HJ-3", "hello", "1"]) assertEquals(await handleJobZone(msg(t), "en", fake().ops), undefined, t);
 });
 
 Deno.test("job zone: a pending employer request shows on the home with Yes / No", async () => {
@@ -124,4 +124,19 @@ Deno.test("job zone: Telugu first, jobs only (no medicine words), no paid-templa
   for (const bad of [/medicine/i, /tablet/i, /prescription/i, /మందు/]) assert(!bad.test(src), String(bad));
   const out = await handleJobZone(msg("JOBS"), "te", fake({ seeker: RAVI }).ops);
   assert(out![0]!.text!.includes("ఉద్యోగానికి ఎప్పుడూ డబ్బు కట్టకండి"));
+});
+
+Deno.test("job zone v48: the poster is the home screen; every button reaches WhatsApp (no spaces in ids)", async () => {
+  const out = await handleJobZone(msg("JOBS"), "en", fake({ seeker: RAVI }).ops);
+  assertEquals(out![0]!.header, { image: "A_jz_poster" });
+  const body = outBody(out![0]!, "919000000001") as { interactive: { header: unknown; action: { buttons: { reply: { id: string } }[] }; body: { text: string } } };
+  assertEquals(body.interactive.header, { type: "image", image: { id: "A_jz_poster" } });
+  assertEquals(body.interactive.action.buttons.map((b) => b.reply.id), ["JOB_LIST", JB.card, JB.fun]);
+  assert(body.interactive.body.text.length <= 1024 && body.interactive.body.text.includes("Forward this poster"));
+  // Without a poster the home still works as plain buttons.
+  const noPoster = fake({ seeker: RAVI });
+  noPoster.ops.asset = async () => null;
+  const plain = await handleJobZone(msg("JOBS"), "te", noPoster.ops);
+  assertEquals(plain![0]!.header, undefined);
+  assertEquals((outBody(plain![0]!, "919000000001") as { interactive: { action: { buttons: unknown[] } } }).interactive.action.buttons.length, 3);
 });
