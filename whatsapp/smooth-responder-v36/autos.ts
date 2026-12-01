@@ -305,7 +305,7 @@ export async function passengerHome(m: Inbound, lang: Lang, ops: AutoOps): Promi
   if (!greet && !place) return undefined;
   if (!(await ops.isPassenger(m.from))) return undefined;
   if (await ops.open(m.from)) return undefined;   // a ride in progress keeps its own replies
-  if (greet) return [await askWhere(lang, ops, true)];
+  if (greet) return undefined;   // v61: Hi is the native list (homemenu.ts); a place in its own words still books
   return pick(m.from, lang, ops, text, place, false);
 }
 

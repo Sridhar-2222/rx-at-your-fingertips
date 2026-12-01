@@ -9,6 +9,7 @@
 // WhatsApp Cloud API bot logic — pure, runtime-agnostic (WebCrypto), unit tested.
 // Unlinked numbers get only menus and app links. Account actions for LINKED numbers live in ops.ts (v6).
 
+import { homeMenu } from "./homemenu.ts";
 export type Lang = "te" | "en";
 export type Intent = "menu" | "stop" | "start" | "lang_te" | "lang_en" | "search" | "chemist" | "distributor" | "patient" | "doctor" | "hospital" | "business" | "hotel" | "demo" | "demo_1" | "demo_2" | "demo_3" | "demo_4" | "hdemo" | "hdemo_1" | "hdemo_2" | "hdemo_3" | "hdemo_4" | "hdemo_5" | "unknown";
 /** v10 front desk: who the person says they are (stored on wa_contacts.segment, server-only). */
@@ -389,7 +390,9 @@ export async function processPayload(payload: unknown, store: BotStore, send: Se
       // Opted-out contacts get nothing except the one STOP confirmation.
       if (c && !c.opted_in && intent !== "start" && intent !== "stop") { await store.finishEvent(m.id, intent, null); continue; }
       const base = intent === "stop" || intent === "start" || intent === "lang_te" || intent === "lang_en" || intent === "hotel" || isDemo(intent);
-      const handled = !base && ops ? await ops(m, lang) : undefined;
+      // v61: Hi / menu / start / unknown / language → the native list (homemenu.ts) instead of the long text.
+      const handled0 = !base && ops ? await ops(m, lang) : undefined;
+      const handled = handled0 === undefined && (intent === "menu" || intent === "start" || intent === "unknown" || intent === "lang_te" || intent === "lang_en") ? homeMenu(lang) : handled0;
       // v10: remember who they said they are, so the team can see the groups (server-only column).
       // v11: only when the front desk answered (a "1" inside a Seva step is not "patient").
       const seg = SEGMENT_OF[intent];
