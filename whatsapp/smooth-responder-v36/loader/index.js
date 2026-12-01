@@ -2,6 +2,8 @@
 // and runs it ONLY if its SHA-256 matches the hash pinned below, so a changed row can
 // never run as the bot. To switch versions: change CODE_ID, CODE_SHA256 and CLIENT_NAME
 // together and redeploy this file.
+// v53b = v53 + AUTO / Hi send a large 1080x1350 auto poster (image link, whatsapp/flows/auto-poster-big.jpg) with the
+//   where-to question as caption, until the full-screen page can be published. LIVE as version 114.
 // v52 = v51c + full-screen WhatsApp pages for jobs and activities (owner, 1 Dec 2026: "full screen for jobs and activities … whole
 //   screen"): job seeker card (HEALTH JOBS), Post a job, Kids' riddle / counting with tap answers, Circle post, Ask to join a
 //   class, Teacher card. Flows bharose_* (DRAFT; Meta blocks publishing until the display name is approved); switch rows in
@@ -81,7 +83,8 @@
 // v29e = job categories: 8 headers (hospital, qualified, skilled, driving, daily work, crafts, arts, sports) → 8 jobs each
 //        → education → experience → details → proof → HJ-n; employers POST JOB with the same lists.
 // v29d = one number, many roles: the menu opened last wins (a "1" in the Jobs menu is not "I'm coming" to a passenger).
-// Rollback to v53: CODE_ID "v53_b64", CODE_SHA256 "823c0d9dbf61db68c5e164db12915eb3cae5116056caa34e979637f653d9ad45", CLIENT_NAME "om".
+// Rollback to v53 (live before v53b): CODE_ID "v53_b64", CODE_SHA256 "823c0d9dbf61db68c5e164db12915eb3cae5116056caa34e979637f653d9ad45", CLIENT_NAME "om".
+// Rollback to v53b: CODE_ID "v53b_b64", CODE_SHA256 "7746676033af90335fd358c5ed5dc06d3ce71c9159fe6420d11a99fe727d52c7", CLIENT_NAME "im".
 // Rollback to v51c: CODE_ID "v51c_b64", CODE_SHA256 "8c687e4ecc66e5b0e03fd6642a8d387d03a64f1c8199fba055b036bb3d6e6a19", CLIENT_NAME "Mp".
 // Rollback to v51b: CODE_ID "v51b_b64", CODE_SHA256 "229752028563ebca7539d84d091e34eb4d7a27cfe251b2e2788cadbf9fd3da39", CLIENT_NAME "Mp".
 // Rollback to v51 (live before v51b): CODE_ID "v51_b64", CODE_SHA256 "b956ddf8a24619dc609315f2d92232434081115e83b235b408b0507545aa6818", CLIENT_NAME "Dp".
@@ -119,8 +122,8 @@
 // Rollback to v52: CODE_ID "v52_b64", CODE_SHA256 "d69c22fe52cfc7d023b6d9313fd0fa9e4ca0a0883d6567dd90b9c58ed8a20f43", CLIENT_NAME "tm".
 import { createClient } from "npm:@supabase/supabase-js@2";
 const CODE_ID = "v54_b64";
-const CODE_SHA256 = "611fb7ff697f25728e266924af32e88bde6f578ceb913b9559e8f15a575bde44";
-const CLIENT_NAME = "km"; // the bundle's local name for createClient (v29e: eo, v30: uo, v31: co, v32: Oo, v33: Wo, v34: es, v35: Bs, v36: pa, v36b: ha, v36c: ga, v36d: ba, v37: Ka, v38: bu, v39: bu, v40: Vu, v41: Xu, v42: gc, v43: Zc, v44: Gl, v45: Gl, v46: Vl, v47: Id, v48: zd, v49: Vd, v50: Qd, v50b: ep, v51: Dp, v51b: Mp, v51c: Mp, v52: tm, v53: om, v54: km)
+const CODE_SHA256 = "92fa5de9e628de13c1760df634617160fab65ab70fc794337682a1729d09341b";
+const CLIENT_NAME = "Sm"; // the bundle's local name for createClient (v29e: eo, v30: uo, v31: co, v32: Oo, v33: Wo, v34: es, v35: Bs, v36: pa, v36b: ha, v36c: ga, v36d: ba, v37: Ka, v38: bu, v39: bu, v40: Vu, v41: Xu, v42: gc, v43: Zc, v44: Gl, v45: Gl, v46: Vl, v47: Id, v48: zd, v49: Vd, v50: Qd, v50b: ep, v51: Dp, v51b: Mp, v51c: Mp, v52: tm, v54: Sm)
 function fail(msg) {
   console.error("boot_failed", msg);
   Deno.serve(() => new Response("boot_failed", { status: 500 }));

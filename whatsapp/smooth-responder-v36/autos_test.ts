@@ -30,7 +30,7 @@ const msg = (o: Partial<Inbound>): Inbound => ({ id: "m", from: "918008365262", 
 Deno.test("AUTO → places → number → location button → search", async () => {
   const { ops, calls } = fake();
   const a = await handleAutos(msg({ text: "AUTO" }), "te", ops);
-  assert(a?.[0]?.text?.includes("ఎక్కడికి వెళ్ళాలి"));
+  assert(a?.[0]?.image?.caption?.includes("ఎక్కడికి వెళ్ళాలి"));
   const b = await handleAutos(msg({ text: "3" }), "te", ops);
   assertEquals(b?.[0]?.askLocation, true);
   assert(b?.[0]?.text?.includes("బస్ స్టాండ్"));
@@ -206,8 +206,8 @@ Deno.test("v36d: a passenger (booked before) gets the auto question on Hi and bo
   const { ops, calls } = fake();
   ops.isPassenger = async () => true;
   const h = await passengerHome(msg({ text: "Hi" }), "en", ops);
-  assert(h?.[0]?.text?.includes("Where to?"));
-  assert(h?.[0]?.text?.includes("All services: 0"));
+  assert(h?.[0]?.image?.caption?.includes("Where to?"));
+  assert(h?.[0]?.image?.caption?.includes("All services: 0"));
   const r = await passengerHome(msg({ text: "Kothirampur" }), "en", ops);
   assertEquals(r?.[0]?.askLocation, true);
   assertEquals(calls, ["book:KOTHIRAMPUR"]);
@@ -253,7 +253,7 @@ Deno.test("v51 full screen: AUTO opens the booking page when it is switched on, 
   // switched off, or the lookup fails → the old chat question
   const g = fake();
   g.ops.flowId = async () => null;
-  assert((await handleAutos(msg({ text: "AUTO" }), "te", g.ops))?.[0]?.text?.includes("ఎక్కడికి వెళ్ళాలి"));
+  assert((await handleAutos(msg({ text: "AUTO" }), "te", g.ops))?.[0]?.image?.caption?.includes("ఎక్కడికి వెళ్ళాలి"));
   const h = fake();
   h.ops.flowId = async () => { throw new Error("db down"); };
   const x = await handleAutos(msg({ text: "AUTO" }), "te", h.ops);
@@ -285,4 +285,12 @@ Deno.test("v51 full screen: a returning passenger's Hi opens the page too", asyn
   const r = await passengerHome(msg({ text: "Hi" }), "te", f.ops);
   assertEquals(r?.[0]?.flow?.token, "auto:book");
   assert(r?.[0]?.text?.includes("నమస్తే"));
+});
+
+Deno.test("v51c: AUTO sends the large poster (link, 4:5) with the question as its caption", async () => {
+  const a = await handleAutos(msg({ text: "AUTO" }), "te", fake().ops);
+  assert(a?.[0]?.image?.link?.startsWith("https://raw.githubusercontent.com/"));
+  const body = outBody(a![0]!, "918008365262") as { type: string; image: { link: string; caption: string } };
+  assertEquals(body.type, "image");
+  assert(body.image.caption.includes("ఎక్కడికి"));
 });
