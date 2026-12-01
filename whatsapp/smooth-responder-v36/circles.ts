@@ -251,7 +251,7 @@ export function storeOut(l: Lang, me: IcMe, h?: IcHome | null, now = Date.now())
       `📁 *మీ Bharose AI Store* – ఉచితం, మీకు మాత్రమే 🔒\n\n📄 నా పత్రాలు: ఫోటో లేదా PDF ఇక్కడే పంపండి, లింక్ ఫార్వర్డ్ చేయండి\n${circ}\n\nక్రింద ఎంచుకోండి 👇`,
       `📁 *Your Bharose AI Store* – free, only yours 🔒\n\n📄 My papers: send a photo or PDF right here, or forward a link\n${circ}\n\nPick one 👇`),
     buttons: [
-      { id: "MY PAPERS", title: T(l, "📄 నా పత్రాలు", "📄 My papers") },
+      { id: "MY_PAPERS", title: T(l, "📄 నా పత్రాలు", "📄 My papers") },
       { id: c ? IB.menu : IB.list, title: T(l, "🎉 సర్కిల్స్", "🎉 Circles") },
     ],
   };

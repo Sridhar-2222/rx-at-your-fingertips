@@ -169,11 +169,14 @@ Deno.test("circles v44: Circles live in the Bharose AI Store; jobs words are not
   for (const t of ["MY STORE", "vault", "భరోసే AI స్టోర్"]) {
     const out = await handleCircles(msg(t), "en", f.ops);
     assert(text(out).includes("Your Bharose AI Store") && text(out).includes("Circles: Nurses & Health · ✨ 12 sparks · 🆕 3 new"), t);
-    assertEquals(out![0]!.buttons!.map((b) => b.id), ["MY PAPERS", IB.menu]);
+    assertEquals(out![0]!.buttons!.map((b) => b.id), ["MY_PAPERS", IB.menu]);
   }
+  // Every Store button reaches WhatsApp (ids without spaces) and "MY_PAPERS" is the vault's own word.
+  const sb = outBody((await handleCircles(msg("MY STORE"), "en", f.ops))![0]!, "919000000001") as { interactive: { action: { buttons: unknown[] } } };
+  assertEquals(sb.interactive.action.buttons.length, 2);
   const fresh = await handleCircles(msg("MY STORE"), "en", fake({ known: false }).ops);
   assert(text(fresh).includes("not joined yet"));
-  assertEquals(fresh![0]!.buttons!.map((b) => b.id), ["MY PAPERS", IB.list]);
+  assertEquals(fresh![0]!.buttons!.map((b) => b.id), ["MY_PAPERS", IB.list]);
   // Bare "store" stays the business role; jobs words go to the jobs part of the bot.
   for (const t of ["store", "STOP JOBS", "start jobs", "JOBS"]) assertEquals(await handleCircles(msg(t), "en", f.ops), undefined, t);
   const home = text(await handleCircles(msg(IB.menu, "interactive"), "en", f.ops));

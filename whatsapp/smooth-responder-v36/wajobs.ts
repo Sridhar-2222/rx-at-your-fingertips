@@ -48,7 +48,7 @@ export type JobsOps = {
 const T = (l: Lang, te: string, en: string) => (l === "te" ? te : en);
 const say = (text: string): Out[] => [{ text }];
 
-export const LIST = /^(jobs?|see jobs|job list|ఉద్యోగాలు|ఉద్యోగం|ఉద్యోగాలు కావాలి|జాబ్స్|naukri|नौकरी)$/i;
+export const LIST = /^(jobs?|see jobs|job[ _]list|ఉద్యోగాలు|ఉద్యోగం|ఉద్యోగాలు కావాలి|జాబ్స్|naukri|नौकरी)$/i;
 export const POST = /^(post\s*(a\s*)?jobs?|hiring|i\s*am\s*hiring|hire|ఉద్యోగం ఇస్తాను|జాబ్ పోస్ట్|పోస్ట్ జాబ్)$/i;
 export const MINE = /^(my\s*jobs|నా ఉద్యోగాలు)$/i;
 const APPLY = /^(apply|అప్లై)(?:\s+(jb-?\d{1,7}))?$/i;
