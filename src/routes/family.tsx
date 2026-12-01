@@ -30,6 +30,7 @@ function FamilyPage() {
       () => { setNote("లొకేషన్ అనుమతి ఇవ్వలేదు"); res(null); }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 });
   });
   const send = async (kind: Kind, c: Trusted, withLoc: boolean) => {
+    if (!d.consent) { setNote("ముందు అనుమతి ఇవ్వండి"); return; }
     const loc = withLoc ? (pin && Date.now() - pin.at < 120000 ? pin : await locate()) : null;
     if (kind === "start") save({ ...d, journey: Date.now() });
     if (kind === "arrived") save({ ...d, journey: null });
@@ -43,17 +44,17 @@ function FamilyPage() {
       <a className="block rounded-xl bg-red-600 p-4 text-center text-xl font-bold text-white" href={`tel:${SOS_NUMBERS[0]}`}>అత్యవసరం: 112 కి కాల్</a>
       <a className="block rounded-xl border border-red-300 p-3 text-center font-semibold text-red-700" href={`tel:${SOS_NUMBERS[1]}`}>అంబులెన్స్: 108</a>
       <section className="space-y-2 rounded-2xl border p-3">
-        <label className="flex gap-2"><input type="checkbox" checked={d.consent} onChange={(e) => save({ ...d, consent: e.target.checked })} />
+        <label className="flex gap-2"><input type="checkbox" checked={d.consent} onChange={(e) => { if (!e.target.checked) setPin(null); save({ ...d, consent: e.target.checked, journey: e.target.checked ? d.journey : null }); }} />
           <span>నా కుటుంబ సభ్యులకు నా సందేశాలు, నేను నొక్కినప్పుడే స్థానం పంపడానికి నా అనుమతి.</span></label>
         <input className="w-full rounded border p-2" placeholder="నా పేరు" value={d.me} onChange={(e) => save({ ...d, me: e.target.value.slice(0, 30) })} />
         {d.contacts.map((c, i) => (
           <div key={c.phone} className="space-y-2 rounded-xl bg-stone-50 p-2">
             <div className="flex justify-between"><b>{c.name}</b><button type="button" className="underline" onClick={() => save({ ...d, contacts: d.contacts.filter((_, j) => j !== i) })}>తొలగించు</button></div>
             <div className="grid grid-cols-2 gap-2">
-              <button type="button" className={btn} onClick={() => void send("start", c, true)}>ప్రయాణం మొదలు</button>
+              <button type="button" disabled={!d.consent} className={btn} onClick={() => void send("start", c, true)}>ప్రయాణం మొదలు</button>
               <button type="button" className={btn} onClick={() => void send("arrived", c, false)}>చేరుకున్నాను</button>
               <button type="button" className={btn} onClick={() => void send("checkin", c, true)}>క్షేమంగా ఉన్నాను</button>
-              <button type="button" className={`${btn} border-red-400 text-red-700`} onClick={() => void send("sos", c, true)}>సహాయం కావాలి</button>
+              <button type="button" disabled={!d.consent} className={`${btn} border-red-400 text-red-700`} onClick={() => void send("sos", c, true)}>సహాయం కావాలి</button>
             </div>
           </div>))}
         <div className="flex gap-2"><input className="min-w-0 flex-1 rounded border p-2" placeholder="కుటుంబ సభ్యుని పేరు" value={name} onChange={(e) => setName(e.target.value)} />
