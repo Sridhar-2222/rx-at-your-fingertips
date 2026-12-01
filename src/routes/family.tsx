@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 // Family Safety (contract #507): everything on this phone; location shared only on a tap; no background tracking.
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { FIND_LINKS, SOS_NUMBERS, cleanPhone, familyMessage, mapsLink, waLink, type Kind, type Trusted } from "@/lib/family-safety";
 
 export const Route = createFileRoute("/family")({
@@ -13,6 +13,7 @@ const empty: Saved = { me: "", contacts: [], place: "", consent: false, journey:
 
 function FamilyPage() {
   const [d, setD] = useState<Saved>(empty);
+  const consentNow = useRef(false); consentNow.current = d.consent;
   const [name, setName] = useState(""); const [phone, setPhone] = useState("");
   const [note, setNote] = useState(""); const [pin, setPin] = useState<{ at: number; map: string } | null>(null);
   useEffect(() => { document.documentElement.lang = "te"; try { setD({ ...empty, ...JSON.parse(localStorage.getItem(KEY) || "{}") }); } catch { /* none */ } }, []);
@@ -32,6 +33,7 @@ function FamilyPage() {
   const send = async (kind: Kind, c: Trusted, withLoc: boolean) => {
     if (!d.consent) { setNote("ముందు అనుమతి ఇవ్వండి"); return; }
     const loc = withLoc ? (pin && Date.now() - pin.at < 120000 ? pin : await locate()) : null;
+    if (!consentNow.current) { setPin(null); setNote("అనుమతి ఉపసంహరించారు, పంపలేదు"); return; } // withdrawn while the location was being read
     if (kind === "start") save({ ...d, journey: Date.now() });
     if (kind === "arrived") save({ ...d, journey: null });
     const url = waLink(c.phone, familyMessage(kind, { name: d.me, place: d.place, map: loc?.map ?? null, at: loc?.at ?? Date.now(), now: Date.now() }));
