@@ -26,6 +26,8 @@ export function CircleScreen() {
   const [nick, setNick] = useState("");
   const [text, setText] = useState("");
   const [changing, setChanging] = useState(false);
+  const [creative, setCreative] = useState(false);
+  const append = (value: string) => setText((old) => old.length + value.length <= 400 ? old + value : old);
 
   useEffect(() => {
     let live = true;
@@ -130,7 +132,20 @@ export function CircleScreen() {
         {tab === "top" ? <TopView data={top} /> : <>
           <form className="flex flex-col gap-2" onSubmit={(e) => { e.preventDefault(); if (validPost(text)) void run(() => addPost(key, text), () => setText("")); }}>
             <textarea value={text} onChange={(e) => setText(e.target.value.slice(0, 400))} placeholder={ct.postHint} rows={2} className="rounded-2xl border-2 border-amber-400 bg-white px-4 py-3 text-lg" aria-label={ct.post} />
-            <button type="submit" className={main} disabled={busy || !validPost(text)}>{ct.send}</button>
+            <div className="flex items-center justify-between gap-2">
+              <button type="button" className={quiet} aria-expanded={creative} onClick={() => setCreative(!creative)}>😊 మరిన్ని / More</button>
+              <span className="text-sm text-stone-600">{text.length}/400</span>
+              <button type="submit" className={main} disabled={busy || !validPost(text)}>{ct.send}</button>
+            </div>
+            {creative && <section className="flex flex-col gap-3 rounded-2xl bg-white p-3" aria-label="Creative tools">
+              <div className="grid grid-cols-6 gap-1">
+                {["😊","❤️","🔥","😂","👏","🎉","🙌","😍","🎤","🎵","🎨","🏆","✨","💪","🤝","🌟","🎬","🙏"].map((emoji) => <button key={emoji} type="button" className="min-h-11 rounded-xl bg-amber-50 text-2xl" aria-label={emoji} onClick={() => append(emoji)}>{emoji}</button>)}
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                {["🎤 నా ప్రతిభ / My talent","❓ ఒక ప్రశ్న / A question","🎉 నా విజయం / My achievement","🎯 ఈరోజు ఛాలెంజ్ / Daily challenge"].map((prompt) => <button key={prompt} type="button" className={quiet} onClick={() => append((text ? "\n" : "") + prompt + ": ")}>{prompt}</button>)}
+              </div>
+              <a href={`https://wa.me/${WHATSAPP_BOT_NUMBER}?text=CIRCLES`} className={`${quiet} flex items-center justify-center`}>🎙️ 📷 WhatsApp లో / Voice & photos</a>
+            </section>}
           </form>
           {(wall?.posts ?? []).length === 0 ? <p className="text-lg">{ct.empty}</p> : [...(wall?.posts ?? [])].reverse().map((p) => (
             <PostCard key={p.n} p={p} busy={busy} onReact={(code) => run(() => react(key, p.n, code))} />
