@@ -57,7 +57,7 @@ import { handleWaJobs, type Job as WaJob, type JobsOps as WaJobsOps, type JobsSt
 import { isHeldStatus, signalsOf, type Signal } from "./guard.ts";
 import { handleBizMenu, type BizMenuOps, type BizSession } from "./bizmenu.ts";
 import type { EntryRow, StaffRow } from "./real.ts";
-import { appScreen, homeTap } from "./homemenu.ts";
+import { appScreen, homeTap, nityaScreen } from "./homemenu.ts";
 import { handleRoleMenu, rowTap, type RoleMenuOps } from "./rolemenu.ts";
 import { cleanBody, hostsFrom } from "./chatonly.ts";
 import { handleClasses, type LtOps } from "./classes.ts";
@@ -310,6 +310,7 @@ export async function processRow(id: number, deps: Deps, env: Env) {
       // v36: the row becomes its chat word (TODAY, AUTO, HOSPITAL …) and goes through the bot like a typed word.
       // v61: a tap on a Hi-list row ("hm.<what>") becomes the chat word of that service (homemenu.ts).
       if (m.text.trim() === "hm.fingertip" && !m.media) return appScreen(lang, appUrl);
+      if (m.text.trim() === "hm.nitya" && !m.media) return nityaScreen(lang);
       const hw = homeTap(m, lang);
       if (hw) m = { ...m, text: hw };
       if (deps.rolemenu) {

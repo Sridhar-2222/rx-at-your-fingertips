@@ -8,6 +8,7 @@
 // While a Temple step waits (30 minutes), its own answers come here; Hi / 0 / menu / another bot word leave it.
 // Nothing medicine-related. No AI. Phone numbers are never shown to other people.
 // Pure logic: every database / Meta call goes through TempleOps.
+import { nityaScreen } from "./homemenu.ts";
 import type { Inbound, Lang, Out } from "./bot.ts";
 import { PUJARI, handlePujari } from "./pujari.ts";
 import { DEITIES, FRAMES, MAX_PHOTOS, OCCASIONS, SLOKAS, THEMES, decorOf, slokaOf, slokaText, type Decor } from "./decor.ts";
@@ -244,7 +245,16 @@ const usable = (e: TEvent | null, now: number): e is TEvent =>
 export type TempleCtx = { ops: TempleOps; now: number };
 
 /** The Temple Doorway handler. undefined = not ours (the rest of the bot takes the message). */
+const NITYA = /^(nitya bhakti|nitya|నిత్య భక్తి|నిత్యభక్తి)$/iu;
+/** v64: a direct Nitya Bhakti button. The typed word opens it at once; the Temple menu is followed by the button. */
 export async function handleTemple(m: Inbound, lang: Lang, ops: TempleOps, now = Date.now()): Promise<Out[] | undefined> {
+  const text = w(m.text ?? "");
+  if (!m.media && NITYA.test(text)) return nityaScreen(lang);
+  const out = await handleTempleMain(m, lang, ops, now);
+  if (out && ENTRY.test(text) && out.some((o) => o.list?.rows.some((r) => r.id === "td:web"))) return [...out, ...nityaScreen(lang)];
+  return out;
+}
+async function handleTempleMain(m: Inbound, lang: Lang, ops: TempleOps, now = Date.now()): Promise<Out[] | undefined> {
   const text = w(m.text ?? "");
   const tap = text.startsWith("td:") ? text : null;
   const code = tap ? null : codeIn(text);
