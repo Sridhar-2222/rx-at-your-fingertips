@@ -57,7 +57,7 @@ import { handleWaJobs, type Job as WaJob, type JobsOps as WaJobsOps, type JobsSt
 import { isHeldStatus, signalsOf, type Signal } from "./guard.ts";
 import { handleBizMenu, type BizMenuOps, type BizSession } from "./bizmenu.ts";
 import type { EntryRow, StaffRow } from "./real.ts";
-import { appScreen, familyScreen, homeTap, nityaScreen } from "./homemenu.ts";
+import { appScreen, familyScreen, homeTap, nityaScreen, screenButton } from "./homemenu.ts";
 import { handleRoleMenu, rowTap, type RoleMenuOps } from "./rolemenu.ts";
 import { cleanBody, hostsFrom } from "./chatonly.ts";
 import { handleClasses, type LtOps } from "./classes.ts";
@@ -303,7 +303,7 @@ export async function processRow(id: number, deps: Deps, env: Env) {
     } : voice1;
     // v52 refactor: the same test as the old `a || b || …` chain, as one list (order of the checks does not matter: no side effects).
     const anyService = [deps.jobzone, deps.temple, deps.classes, deps.icircles, deps.kids, deps.circle, deps.care, deps.chem, deps.rolemenu, deps.bizmenu, deps.drivers, deps.waJobs, deps.hj, deps.vault, deps.jobs, deps.kaJoin, ops, seva, shops, autos, later, deps.guard].some(Boolean);
-    const hook = anyService ? async (m: Parameters<typeof handleOps>[0], lang: Lang) => {
+    const hookInner = anyService ? async (m: Parameters<typeof handleOps>[0], lang: Lang) => {
       // v18: a held number starts nothing (no ride search, shop, Seva or Vault step) and gets no reply.
       if (held.has(m.from)) return null;
       // v34: a tap on a role-menu row ("rm.<role>.<n>") is only ever ours, so it wins over any waiting step.
@@ -415,6 +415,17 @@ export async function processRow(id: number, deps: Deps, env: Env) {
       if (o !== undefined) return o;
       // v34: nothing else took it, and it is a front-desk role choice (1–6 or the word) → that role's Vault menu.
       return deps.rolemenu ? await handleRoleMenu(m, lang, intentOf(m.text), deps.rolemenu) : undefined;
+    } : undefined;
+    // v66 (owner, 1 Dec 2026: "open every function with the feature name and calling screen, so that we land into the app screen"):
+    // a tap on a Hi-list row answers as before AND adds one button named after that feature that opens its screen.
+    const hook = hookInner ? async (m: Parameters<typeof handleOps>[0], lang: Lang) => {
+      const out = await hookInner(m, lang);
+      const id = m.media ? "" : (m.text || "").trim();
+      if (!id.startsWith("hm.")) return out;
+      const extra = id === "hm.circle" ? await hookInner({ ...m, text: "SCREEN CIRCLE" }, lang).catch(() => null) : screenButton(id, lang, appUrl);
+      if (!extra) return out;
+      const a = out == null ? [] : Array.isArray(out) ? out : [out];
+      return [...a, ...(Array.isArray(extra) ? extra : [extra])];
     } : undefined;
     const r = await processPayload(row.payload, deps.store, makeSender(env, deps.log, deps.replyOk, deps.guard?.held), appUrl, hook, voice);
     await deps.finish(id);

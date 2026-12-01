@@ -1,5 +1,5 @@
 import { assert, assertEquals } from "jsr:@std/assert@1";
-import { appScreen, familyScreen, HOME_ROWS, homeMenu, homeTap, nityaScreen, NITYA_URL } from "./homemenu.ts";
+import { appScreen, familyScreen, screenButton, HOME_ROWS, homeMenu, homeTap, nityaScreen, NITYA_URL } from "./homemenu.ts";
 import { outBody } from "./bot.ts";
 
 Deno.test("v61 Hi list: native list, seven rows, Telugu first, valid ids and lengths", () => {
@@ -44,4 +44,9 @@ Deno.test("v64 Nitya Bhakti: one button, link hidden, row on the Hi list", () =>
 Deno.test("v65 Family Safety button: cta, no visible link", () => {
   const o = familyScreen("te")[0];
   assert(o.cta!.url.endsWith("/family")); assert(!/http/.test(o.text)); assert(o.cta!.button.length <= 20);
+});
+
+Deno.test("v66 screen buttons: kids, auto, temple carry a named button; jobs and papers have none yet", () => {
+  for (const id of ["hm.kids", "hm.auto", "hm.temple"]) { const o = screenButton(id, "te", "")![0]; assert(o.cta!.button.length <= 20); assert(!/http/.test(o.text)); assert(o.cta!.url.startsWith("https://rx-fingertip.lovable.app/")); }
+  assertEquals(screenButton("hm.jobs", "te", ""), null);
 });
