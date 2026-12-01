@@ -29,8 +29,9 @@ export type DriverOps = {
   start(n: string, code: string): Promise<{ ok: boolean; reason?: string; left?: number; already?: boolean }>;
   done(n: string): Promise<{ ok: boolean; reason?: string; online?: boolean }>;
   say(n: string, body: string): Promise<{ ok: boolean; reason?: string }>;
-  /** v51: the driver home screen picture (bot_assets "drv_home") as a Meta media id, or null. */
-  asset?(name: string, phoneNumberId: string | null): Promise<string | null>;
+  /** v51: the full-screen driver home picture (bot_assets "drv_home", phone-shaped 1080×2340) as a Meta media id — only the
+   *  first time today for this driver (null otherwise, or when it cannot load). */
+  homeScreen?(n: string, phoneNumberId: string | null): Promise<string | null>;
 };
 
 // Owner, 1 Dec 2026: "Telugu only" for the driver's WhatsApp screens. English lines are kept in the code but never sent.
@@ -127,11 +128,7 @@ export async function handleDriver(m: Inbound, lang: Lang, ops: DriverOps): Prom
   if (!maybe) return undefined;
   const me = await ops.me(n);
   if (!me) return undefined;
-  const menu = async (): Promise<Out> => {
-    const x = (await ops.me(n)) ?? me;
-    const home = !x.ride && ops.asset ? await ops.asset("drv_home", m.phoneNumberId).catch(() => null) : null;
-    return menuFor(lang, x, home);
-  };
+  const menu = async (): Promise<Out> => { const x = await ops.me(n); return menuFor(lang, x ?? me); };
 
   // ---- location pin: go online / refresh position ----
   if (isLoc) {
@@ -154,7 +151,12 @@ export async function handleDriver(m: Inbound, lang: Lang, ops: DriverOps): Prom
   }
 
   // ---- menu / online / offline ----
-  if (isMenuWord(text) || text === B.menu || text === B.ride) return [await menu()];
+  if (isMenuWord(text) || text === B.menu || text === B.ride) {
+    // v51 (owner, 1 Dec 2026: "full page screen for auto driver … home screen for his bot page", "fill whole screen" → "సరే లైవ్
+    // చేయి"): once a day, off a ride, the phone-shaped home picture comes first (tap = whole screen), then the usual menu.
+    const pic = !me.ride && text !== B.ride && ops.homeScreen ? await ops.homeScreen(n, m.phoneNumberId).catch(() => null) : null;
+    return pic ? [{ image: { id: pic } }, await menu()] : [await menu()];
+  }
   if (text === B.online || wordOnline(text)) return [askLoc(lang)];
   if (text === B.offline || wordOffline(text)) {
     const r = await ops.off(n);
