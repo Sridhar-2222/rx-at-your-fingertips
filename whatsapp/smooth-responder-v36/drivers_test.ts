@@ -178,3 +178,25 @@ Deno.test("driver screens are Telugu only (owner, 1 Dec 2026), even when the num
   assert(!/\b(online|offline|ride|accept|skip|passenger|location|km|sec)\b/i.test(words), words);
   assert(!/\p{Extended_Pictographic}/u.test(words), "clean pattern: no emoji");
 });
+
+Deno.test("v51: DRIVER sends the full-screen home picture first (once a day, never during a ride), then the menu", async () => {
+  const { handleDriver } = await import("./drivers.ts");
+  const { outBody } = await import("./bot.ts");
+  const base = { name: "రాము", status: "active", online: false, offer: null, ride: null };
+  let asked = 0;
+  const mk = (me: unknown, pic: string | null) => ({
+    me: async () => me, loc: async () => ({ ok: true }), off: async () => ({ ok: true }), accept: async () => ({ ok: true }), skip: async () => ({ ok: true }),
+    arrived: async () => ({ ok: true }), start: async () => ({ ok: true }), done: async () => ({ ok: true }), say: async () => ({ ok: true }),
+    homeScreen: async () => { asked++; return pic; },
+  }) as never;
+  const m = (text: string) => ({ id: "x", from: "919000000001", text, kind: "text", phoneNumberId: "p1" });
+  const out = await handleDriver(m("DRIVER"), "te", mk(base, "DRV_HOME"));
+  if (out?.[0]?.image?.id !== "DRV_HOME" || !out?.[1]?.buttons?.length) throw new Error("picture then menu expected");
+  if ((outBody(out[0]!, "919000000001") as { type: string }).type !== "image") throw new Error("picture is its own message");
+  const again = await handleDriver(m("DRIVER"), "te", mk(base, null));
+  if (again?.length !== 1 || again[0]!.image) throw new Error("second time today: menu only");
+  asked = 0;
+  const ride = { ...base, online: true, ride: { ride_id: "r1", passenger_phone: "919000000002", destination_name: "బస్టాండ్", pickup_place: null, arrived: false, started: false, pickup_lat: null, pickup_lng: null } };
+  const onRide = await handleDriver(m("DRIVER"), "te", mk(ride, "DRV_HOME"));
+  if (asked !== 0 || onRide?.some((o) => o.image)) throw new Error("never during a ride");
+});

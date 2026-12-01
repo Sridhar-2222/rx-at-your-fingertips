@@ -1252,6 +1252,15 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
   };
   // v25: auto drivers in chat. The auto_wa_driver_* functions are service-role only (auto repo migration 20261128060000).
   const drivers: DriverOps = {
+    // v51: the full-screen driver home picture once a day (drv_home_seen), from the same picture store as the Job Zone.
+    async homeScreen(n, phoneNumberId) {
+      const today = new Date(Date.now() + 5.5 * 3_600_000).toISOString().slice(0, 10);
+      const seen = must(await db.from("drv_home_seen").select("seen_on").eq("phone", n).maybeSingle()).data as { seen_on: string } | null;
+      if (seen?.seen_on === today) return null;
+      const id = await jobzone.asset("drv_home", phoneNumberId);
+      if (id) must(await db.from("drv_home_seen").upsert({ phone: n, seen_on: today }, { onConflict: "phone" }));
+      return id;
+    },
     async me(n) {
       const r = must(await db.rpc("auto_wa_driver_me_svc", { p_phone: n })).data ?? {};
       return r.ok ? { name: String(r.name ?? ""), status: String(r.status), online: !!r.online, offer: r.offer ?? null, ride: r.ride ?? null } : null;

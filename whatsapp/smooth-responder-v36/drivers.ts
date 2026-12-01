@@ -29,6 +29,9 @@ export type DriverOps = {
   start(n: string, code: string): Promise<{ ok: boolean; reason?: string; left?: number; already?: boolean }>;
   done(n: string): Promise<{ ok: boolean; reason?: string; online?: boolean }>;
   say(n: string, body: string): Promise<{ ok: boolean; reason?: string }>;
+  /** v51: the full-screen driver home picture (bot_assets "drv_home", phone-shaped 1080×2340) as a Meta media id — only the
+   *  first time today for this driver (null otherwise, or when it cannot load). */
+  homeScreen?(n: string, phoneNumberId: string | null): Promise<string | null>;
 };
 
 // Owner, 1 Dec 2026: "Telugu only" for the driver's WhatsApp screens. English lines are kept in the code but never sent.
@@ -71,8 +74,10 @@ const place = (te: string | null, en: string | null) => te ?? en ?? "";
 type Btn = { id: string; title: string };
 const withButtons = (text: string, buttons: Btn[]): Out => ({ text, buttons });
 
-/** The driver menu for the driver's own state. Clean pattern (owner, 1 Dec 2026): short Telugu lines, no emoji, one- or two-word buttons. */
-export function menuFor(lang: Lang, me: DriverMe): Out {
+/** The driver menu for the driver's own state. Clean pattern (owner, 1 Dec 2026): short Telugu lines, no emoji, one- or two-word buttons.
+ *  v51: off a ride, the full-page driver home screen (owner, 1 Dec 2026: "full page screen for auto driver … home screen for his
+ *  bot page") sits on top of the online / offline menu as the picture header of the same message. Never during a ride. */
+export function menuFor(lang: Lang, me: DriverMe, home?: string | null): Out {
   if (me.ride) {
     const r = me.ride;
     const head = rideHead(lang, T(lang, "మీ రైడ్", "Your ride"), r.destination_name, r.passenger_phone, r.pickup_place, r.pickup_lat, r.pickup_lng);
@@ -81,10 +86,11 @@ export function menuFor(lang: Lang, me: DriverMe): Out {
     return withButtons(`${head}\n\n${T(lang, "ప్రయాణికుడికి చెప్పడానికి:", "To tell the passenger:")}\n${DRIVER_QUICK.map(([te, en], i) => `${i + 1} – ${T(lang, te, en)}`).join("\n")}`,
       [{ id: B.arrived, title: T(lang, "చేరుకున్నాను", "Arrived") }]);
   }
-  if (me.online) return withButtons(T(lang, `${me.name}, మీరు ఆన్‌లైన్‌లో ఉన్నారు.\nరైడ్ వస్తే ఇక్కడ వస్తుంది.`, `${me.name}, you are online.\nRides come here.`),
-    [{ id: B.online, title: T(lang, "లొకేషన్ మార్చు", "New location") }, { id: B.offline, title: T(lang, "ఆఫ్‌లైన్", "Offline") }, CIRCLE_BTN(lang)]);
-  return withButtons(T(lang, `${me.name}, మీరు ఆఫ్‌లైన్‌లో ఉన్నారు.`, `${me.name}, you are offline.`),
-    [{ id: B.online, title: T(lang, "ఆన్‌లైన్", "Online") }, CIRCLE_BTN(lang)]);
+  const pic = home ? { header: { image: home } } : {};
+  if (me.online) return { ...pic, ...withButtons(T(lang, `${me.name}, మీరు ఆన్‌లైన్‌లో ఉన్నారు.\nరైడ్ వస్తే ఇక్కడ వస్తుంది.`, `${me.name}, you are online.\nRides come here.`),
+    [{ id: B.online, title: T(lang, "లొకేషన్ మార్చు", "New location") }, { id: B.offline, title: T(lang, "ఆఫ్‌లైన్", "Offline") }, CIRCLE_BTN(lang)]) };
+  return { ...pic, ...withButtons(T(lang, `${me.name}, మీరు ఆఫ్‌లైన్‌లో ఉన్నారు.`, `${me.name}, you are offline.`),
+    [{ id: B.online, title: T(lang, "ఆన్‌లైన్", "Online") }, CIRCLE_BTN(lang)]) };
 }
 /** "<title> → place / passenger / pickup / map" lines, shared by the accept reply and the ride menu. */
 function rideHead(lang: Lang, title: string, to: string | null | undefined, phone: string | undefined, pickup: string | null | undefined, lat?: number | null, lng?: number | null): string {
@@ -145,7 +151,12 @@ export async function handleDriver(m: Inbound, lang: Lang, ops: DriverOps): Prom
   }
 
   // ---- menu / online / offline ----
-  if (isMenuWord(text) || text === B.menu || text === B.ride) return [await menu()];
+  if (isMenuWord(text) || text === B.menu || text === B.ride) {
+    // v51 (owner, 1 Dec 2026: "full page screen for auto driver … home screen for his bot page", "fill whole screen" → "సరే లైవ్
+    // చేయి"): once a day, off a ride, the phone-shaped home picture comes first (tap = whole screen), then the usual menu.
+    const pic = !me.ride && text !== B.ride && ops.homeScreen ? await ops.homeScreen(n, m.phoneNumberId).catch(() => null) : null;
+    return pic ? [{ image: { id: pic } }, await menu()] : [await menu()];
+  }
   if (text === B.online || wordOnline(text)) return [askLoc(lang)];
   if (text === B.offline || wordOffline(text)) {
     const r = await ops.off(n);
