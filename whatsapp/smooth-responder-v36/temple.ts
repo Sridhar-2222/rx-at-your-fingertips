@@ -31,6 +31,10 @@ export type TEvent = {
 };
 export type NewEvent = Omit<TEvent, "id" | "code" | "share_token" | "owner_name">;
 export type Temple = { id: string; name: string; town: string | null; lat: number | null; lng: number | null; added_by: string };
+/** v48: the optional details a WhatsApp screen can add to a new temple (the same columns the Temple screen edits). */
+export type TempleInfo = { deity?: string | null; about?: string | null; timings?: string | null; festivals?: string | null };
+/** v48: the WhatsApp Flow screens (temple_flows table: name → published flow id). */
+export type FlowName = "temple_signup" | "temple_add" | "temple_live" | "temple_pooja" | "temple_bless";
 export type Act = "watch" | "praying_now" | "blessing" | "report";
 export type TempleOps = {
   user(n: string): Promise<TUser | null>;
@@ -53,7 +57,7 @@ export type TempleOps = {
   /** How many times this number did this action (on any event, or one event) since a time. */
   actsSince(n: string, action: Act, sinceIso: string, eventId?: string): Promise<number>;
   blessings(eventId: string): Promise<{ name: string | null; note: string; at: string }[]>;
-  addTemple(t: Omit<Temple, "id">): Promise<Temple>;
+  addTemple(t: Omit<Temple, "id"> & TempleInfo): Promise<Temple>;
   temples(): Promise<Temple[]>;
   templesBy(n: string): Promise<number>;
   temple(id: string): Promise<Temple | null>;
@@ -64,6 +68,8 @@ export type TempleOps = {
   botNumber: string;
   /** v46: a one-time link that opens the Temple screen signed in (15 minutes, single use), or null. */
   webLink?(n: string): Promise<string | null>;
+  /** v48: the published WhatsApp Flow id for a screen, or null (then the typed chat steps are used, as before). */
+  flowId?(name: FlowName): Promise<string | null>;
 };
 
 export const STEP_MINUTES = 30;
@@ -229,9 +235,11 @@ export async function handleTemple(m: Inbound, lang: Lang, ops: TempleOps, now =
   const entry = !tap && (ENTRY.test(text) || web);
   const report = !tap ? REPORT_RE.exec(text) : null;
   const del = DELETE.test(text);
+  // v48: a filled WhatsApp screen of ours (flow_token "td:…") is ours whenever it arrives, even after a step expired.
+  const flow = m.flow && m.flow.token.startsWith("td:") ? m.flow : null;
   let u = await ops.user(m.from);
   const fresh = !!u?.state && !!u.last_at && now - Date.parse(u.last_at) < STEP_MINUTES * 60_000;
-  if (!tap && !code && !entry && !report && !del && !fresh) return undefined;
+  if (!tap && !code && !entry && !report && !del && !fresh && !flow) return undefined;
   const l: Lang = u?.registered_at ? u.language : lang;
   const ctx: TempleCtx = { ops, now };
 
@@ -262,7 +270,8 @@ export async function handleTemple(m: Inbound, lang: Lang, ops: TempleOps, now =
     const p = carry ? { ...patch, state_data: carry } : patch;
     await ops.saveUser(m.from, { ...p, last_at: new Date(now).toISOString() }); u = { ...u!, ...p };
   };
-  if (!u.registered_at) return await registration(m, u, text, tap, code, save, ctx);
+  if (!u.registered_at) return await registration(m, u, text, tap, code, save, ctx, flow);
+  if (flow) return await onFlow(m, u, flow, save, ctx);
 
   if (code) { const keep = { wrong: u.state_data.wrong, wrong_at: u.state_data.wrong_at }; await save({ state: "menu", state_data: keep }); return await openInvite(m.from, u, code, ctx); }
   if (web) return await onTap(m, u, "td:web", save, ctx);
@@ -287,12 +296,23 @@ function regRole(l: Lang): Out {
 }
 
 async function registration(m: Inbound, u: TUser, text: string, tap: string | null, code: string | null,
-  save: (p: Partial<TUser>) => Promise<void>, ctx: TempleCtx): Promise<Out[]> {
+  save: (p: Partial<TUser>) => Promise<void>, ctx: TempleCtx, flow: Inbound["flow"] | null = null): Promise<Out[]> {
   const keep = { ...u.state_data, ...(code ? { code } : {}) };
   if (tap?.startsWith("td:rl:")) {
     const language: Lang = tap === "td:rl:te" ? "te" : "en";
     await save({ language, state: "reg_name", state_data: keep });
-    return [regName(language, m.name)];
+    return [await signupScreen(ctx.ops, language, m.name) ?? regName(language, m.name)];
+  }
+  // v48: the sign-up screen (name + role in one go). Typed answers still work through the steps below.
+  if (flow?.token === "td:reg") {
+    const name = w(flow.data.name ?? "");
+    const role: Role = flow.data.role === "uploader" ? "uploader" : "watcher";
+    if (name.length < 2 || name.length > 30 || textProblem(name)) {
+      await save({ state: "reg_name", state_data: keep });
+      return [{ text: T(u.language, "పేరు 2–30 అక్షరాలు ఉండాలి (ఫోన్ నంబర్లు, లింక్‌లు వద్దు).", "Your name should be 2–30 letters (no phone numbers or links).") }, await signupScreen(ctx.ops, u.language, undefined) ?? regName(u.language, undefined)];
+    }
+    await save({ display_name: name, state: "reg_role", state_data: keep });
+    return await registration({ ...m, flow: undefined }, { ...u, display_name: name, state: "reg_role", state_data: keep }, `td:rr:${role}`, `td:rr:${role}`, null, save, ctx);
   }
   if (u.state === "reg_name" || tap === "td:rn:profile") {
     const name = tap === "td:rn:profile" ? (m.name ?? "") : text;
@@ -447,21 +467,29 @@ async function onTap(m: Inbound, u: TUser, tap: string, save: (p: Partial<TUser>
       const recent = await ops.actsSince(n, "blessing", new Date(ctx.now - 3_600_000).toISOString());
       if (recent >= BLESS_PER_HOUR) return [{ text: T(l, "ఈ గంటలో చాలా ఆశీర్వాదాలు పంపారు. కొంచెం తర్వాత పంపండి 🙏", "You have sent many blessings this hour. Please send more a little later 🙏"), buttons: menuBtn }];
       await save({ state: "bless_text", state_data: { code: ev.code } });
-      return [{ text: T(l, `🌸 "${ev.title}" కోసం మీ ఆశీర్వాదం రాయండి (300 అక్షరాల లోపు).`, `🌸 Write your blessing for "${ev.title}" (up to 300 letters).`) }];
+      return [await blessScreen(ops, l, ev) ?? { text: T(l, `🌸 "${ev.title}" కోసం మీ ఆశీర్వాదం రాయండి (300 అక్షరాల లోపు).`, `🌸 Write your blessing for "${ev.title}" (up to 300 letters).`) }];
     }
   }
 
   // ---- Uploader side
   const upl = tap.startsWith("td:u_");
   if (upl && u.role !== "uploader") { await save({ state: "menu", state_data: {} }); return [{ text: T(l, "ఇది పంచుకునేవారి కోసం. ముందుగా 📹 పంచుకునే పాత్రకు మారండి.", "This is for uploaders. Switch to 📹 Uploader first.") }, menuOf(u)]; }
-  if (tap === "td:u_live") { await save({ state: "live_title", state_data: { type: "darshan" } }); return [{ text: T(l, "🔴 ప్రత్యక్ష దర్శనం. ముందుగా పేరు పంపండి.\nఉదా: శ్రీ రామాలయం ఉదయం హారతి", "🔴 Live darshan. First send a title.\nExample: Morning aarti at Sri Rama Temple") }]; }
+  if (tap === "td:u_live") {
+    await save({ state: "live_title", state_data: { type: "darshan" } });
+    const scr = await liveScreen(ops, l, ctx.now);
+    return [scr ?? { text: T(l, "🔴 ప్రత్యక్ష దర్శనం. ముందుగా పేరు పంపండి.\nఉదా: శ్రీ రామాలయం ఉదయం హారతి", "🔴 Live darshan. First send a title.\nExample: Morning aarti at Sri Rama Temple") }];
+  }
   if (tap === "td:u_video") { await save({ state: "video_title", state_data: { type: "video" } }); return [{ text: T(l, "🎥 గుడి వీడియో. ముందుగా పేరు పంపండి.", "🎥 Temple video. First send a title.") }]; }
   if (tap === "td:u_visit") { await save({ state: "visit_title", state_data: { type: "friend_visit" } }); return [{ text: T(l, "🚶 దర్శనం పంచుకోండి. ఏ గుడికి వెళ్ళారు? పేరు పంపండి.", "🚶 Share a temple visit. Send a title (e.g. Our visit to Vemulawada).") }]; }
-  if (tap === "td:u_pooja") { await save({ state: "pooja_title", state_data: { type: "family_pooja" } }); return [{ text: T(l, "🪔 కుటుంబ పూజ. పూజ పేరు పంపండి.\nఉదా: సత్యనారాయణ వ్రతం", "🪔 Family pooja. Send the pooja's name.\nExample: Satyanarayana Vratham") }]; }
+  if (tap === "td:u_pooja") {
+    await save({ state: "pooja_title", state_data: { type: "family_pooja" } });
+    const scr = await poojaScreen(ops, l, ctx.now);
+    return [scr ?? { text: T(l, "🪔 కుటుంబ పూజ. పూజ పేరు పంపండి.\nఉదా: సత్యనారాయణ వ్రతం", "🪔 Family pooja. Send the pooja's name.\nExample: Satyanarayana Vratham") }];
+  }
   if (tap === "td:u_temple") {
     if (await ops.templesBy(n) >= MAX_TEMPLES_PER_PERSON) return [{ text: T(l, `ఒక్కొక్కరు ${MAX_TEMPLES_PER_PERSON} దేవాలయాలు మాత్రమే చేర్చవచ్చు.`, `Each person can add up to ${MAX_TEMPLES_PER_PERSON} temples.`), buttons: menuBtn }];
     await save({ state: "temple_name", state_data: {} });
-    return [{ text: T(l, "📍 గుడి పేరు పంపండి.", "📍 Send the temple's name.") }];
+    return [await templeScreen(ops, l) ?? { text: T(l, "📍 గుడి పేరు పంపండి.", "📍 Send the temple's name.") }];
   }
   if (tap === "td:u_manage" || tap === "td:u_share") {
     await save({ state: "menu", state_data: {} });
@@ -614,14 +642,7 @@ async function onStep(m: Inbound, u: TUser, text: string, save: (p: Partial<TUse
       if (!usable(e, ctx.now) || !await canSee(n, e, ctx)) { await save({ state: "menu", state_data: {} }); return [{ text: T(l, "ఈ కార్యక్రమం ముగిసింది.", "This event has ended.") }]; }
       if (!text || m.media) return [{ text: T(l, "ఆశీర్వాదం మాటల్లో రాయండి 🙏", "Please write your blessing in words 🙏") }];
       if (text.length > 300 || textProblem(text)) return [{ text: T(l, "300 అక్షరాల లోపు, లింక్‌లు/ఫోన్ నంబర్లు లేకుండా రాయండి.", "Please keep it under 300 letters, with no links or phone numbers.") }];
-      await ops.act(e.id, n, "blessing", text);
-      await save({ state: "menu", state_data: {} });
-      const out: Out[] = [{ text: T(l, "🌸 మీ ఆశీర్వాదం పంపాం. ధన్యవాదాలు 🙏", "🌸 Your blessing was sent. Thank you 🙏"), buttons: [{ id: "td:menu", title: T(l, "🛕 మెనూ", "🛕 Menu") }] }];
-      if (e.owner_phone_e164 !== n) {
-        const ol = (await ops.user(e.owner_phone_e164))?.language ?? "en";
-        out.push({ to: e.owner_phone_e164, text: T(ol, `🌸 ${u.display_name ?? "ఒకరు"} గారి ఆశీర్వాదం ("${e.title}"):\n${text}`, `🌸 Blessing from ${u.display_name ?? "someone"} ("${e.title}"):\n${text}`) });
-      }
-      return out;
+      return await sendBlessing(n, u, e, text, save, ctx);
     }
     case "live_title":
       if (!titleOk(text)) return [badTitle];
@@ -707,7 +728,9 @@ async function onStep(m: Inbound, u: TUser, text: string, save: (p: Partial<TUse
     case "temple_loc": {
       if (!m.loc && !SKIP.test(text)) return [{ text: T(l, "లొకేషన్ పంపండి లేదా 'skip'.", "Send the location, or 'skip'."), askLocation: true }];
       if (await ops.templesBy(n) >= MAX_TEMPLES_PER_PERSON) { await save({ state: "menu", state_data: {} }); return [menuOf(u)]; }
-      const tp = await ops.addTemple({ name: String(d.name), town: String(d.town), lat: m.loc?.lat ?? null, lng: m.loc?.lng ?? null, added_by: n });
+      const info = (k: string) => (typeof d[k] === "string" && (d[k] as string).length >= 2 ? d[k] as string : null);
+      const tp = await ops.addTemple({ name: String(d.name), town: String(d.town), lat: m.loc?.lat ?? null, lng: m.loc?.lng ?? null, added_by: n,
+        deity: info("deity"), about: info("about"), timings: info("timings"), festivals: info("festivals") });
       await save({ state: "menu", state_data: {} });
       return [{ text: T(l, `✅ ${tp.name} చేర్చాం${tp.lat != null ? " (📍 లొకేషన్‌తో)" : ""}.`, `✅ ${tp.name} added${tp.lat != null ? " (with 📍 location)" : ""}.`), buttons: [{ id: "td:u_live", title: T(l, "🔴 దర్శనం", "🔴 Live darshan") }, { id: "td:menu", title: T(l, "🛕 మెనూ", "🛕 Menu") }] }];
     }
@@ -715,4 +738,146 @@ async function onStep(m: Inbound, u: TUser, text: string, save: (p: Partial<TUse
       await save({ state: null, state_data: {} });
       return undefined;
   }
+}
+
+// ---- v48: WhatsApp Flow screens (forms inside WhatsApp). Every screen is optional: without a published flow id the
+// typed steps above run exactly as before, and a typed answer still works while a screen is open.
+const IST_MS = 5.5 * 3_600_000;
+const istDate = (ms: number) => new Date(ms + IST_MS).toISOString().slice(0, 10);
+const HEAD = (l: Lang) => T(l, "🛕 గుడి వాకిలి", "🛕 Temple Doorway");
+const CTA = (l: Lang) => T(l, "పంపండి 🙏", "Send 🙏");
+const OPEN = (l: Lang) => T(l, "📝 నింపండి", "📝 Fill in");
+const OR_TYPE = (l: Lang) => T(l, "\n(లేదా ఇక్కడే టైప్ చేయవచ్చు.)", "\n(Or just type it here.)");
+/** Pooja times on the screen: 5:00 AM to 9:30 PM, every 30 minutes (India time). */
+export const POOJA_TIMES = Array.from({ length: 34 }, (_, i) => {
+  const h = 5 + Math.floor(i / 2), mm = i % 2 ? "30" : "00";
+  return { id: `${String(h).padStart(2, "0")}:${mm}`, title: `${((h + 11) % 12) + 1}:${mm} ${h < 12 ? "AM" : "PM"}` };
+});
+
+async function flowOut(ops: TempleOps, name: FlowName, token: string, screen: string, text: string, l: Lang, data: Record<string, unknown>): Promise<Out | null> {
+  const id = ops.flowId ? await ops.flowId(name).catch(() => null) : null;
+  if (!id) return null;
+  return { text, flow: { id, token, cta: OPEN(l), screen, data: { title: HEAD(l), cta: CTA(l), ...data } } };
+}
+function signupScreen(ops: TempleOps, l: Lang, profile: string | undefined) {
+  const name = profile && !textProblem(profile) ? w(profile).slice(0, 30) : "";
+  return flowOut(ops, "temple_signup", "td:reg", "REGISTER", T(l, "మీ పేరు, పాత్ర ఒకే స్క్రీన్‌లో నింపండి 👇", "Fill your name and role on one screen 👇") + OR_TYPE(l), l, {
+    intro: T(l, "మీ ఆశీర్వాదాలు, ఆహ్వానాలతో ఈ పేరే కనిపిస్తుంది. పాత్రను ఎప్పుడైనా మార్చుకోవచ్చు.", "This name is shown with your blessings and invites. You can switch your role anytime."),
+    l_name: T(l, "మీ పేరు", "Your name"), l_role: T(l, "మీ పాత్ర", "Your role"), name,
+    roles: [{ id: "watcher", title: T(l, "🙏 చూసేవారు", "🙏 Watcher"), description: T(l, "దర్శనం చూసి, ప్రార్థించి, ఆశీర్వదిస్తారు", "Watch darshan, pray and send blessings") },
+      { id: "uploader", title: T(l, "📹 పంచుకునేవారు", "📹 Uploader"), description: T(l, "ప్రత్యక్ష దర్శనం, వీడియో, పూజను పంచుకుంటారు", "Share live darshan, videos and family poojas") }],
+  });
+}
+function templeScreen(ops: TempleOps, l: Lang) {
+  return flowOut(ops, "temple_add", "td:tpl", "ADD_TEMPLE", T(l, "📍 గుడి వివరాలు ఒకే స్క్రీన్‌లో 👇 తర్వాత లొకేషన్ అడుగుతాం.", "📍 Temple details on one screen 👇 We ask for the location after.") + OR_TYPE(l), l, {
+    intro: T(l, "భక్తులకు ఈ గుడి గురించి చెప్పండి. పేరు, ఊరు తప్పనిసరి; మిగతావి మీ ఇష్టం.", "Tell devotees about this temple. Name and town are needed; the rest is up to you."),
+    l_name: T(l, "గుడి పేరు", "Temple name"), l_town: T(l, "ఊరు / పట్టణం", "Town or village"), l_deity: T(l, "దేవుడు / దేవత (ఐచ్ఛికం)", "Deity (optional)"),
+    l_timings: T(l, "దర్శన సమయాలు (ఐచ్ఛికం)", "Darshan timings (optional)"), l_festivals: T(l, "పండుగలు (ఐచ్ఛికం)", "Festivals (optional)"),
+    l_about: T(l, "గుడి గురించి (ఐచ్ఛికం)", "About the temple (optional)"),
+  });
+}
+async function liveScreen(ops: TempleOps, l: Lang, _now: number) {
+  const ts = await ops.temples();
+  return flowOut(ops, "temple_live", "td:live", "LIVE", T(l, "🔴 ప్రత్యక్ష దర్శనం — వివరాలు ఒకే స్క్రీన్‌లో 👇", "🔴 Live darshan — all details on one screen 👇") + OR_TYPE(l), l, {
+    intro: T(l, "YouTube లో లైవ్ మొదలుపెట్టి, ఆ లింక్ ఇక్కడ పెట్టండి.", "Start the live on YouTube, then put its link here."),
+    l_title: T(l, "పేరు (ఉదా: ఉదయం హారతి)", "Title (e.g. Morning aarti)"), l_temple: T(l, "గుడి", "Temple"), l_link: T(l, "YouTube లైవ్ లింక్", "YouTube Live link"),
+    h_link: "youtube.com/live/…", l_vis: T(l, "ఎవరు చూడాలి?", "Who can see it?"),
+    temples: [...ts.slice(0, 9).map((t) => ({ id: t.id, title: t.name.slice(0, 30), ...(t.town ? { description: t.town.slice(0, 60) } : {}) })), { id: "none", title: T(l, "జాబితాలో లేదు", "Not in the list") }],
+    vis: [{ id: "pub", title: T(l, "🌍 అందరూ", "🌍 Everyone"), description: T(l, "ప్రత్యక్ష దర్శనం జాబితాలో కనిపిస్తుంది", "Shown in the Live darshan list") },
+      { id: "fam", title: T(l, "👨‍👩‍👧 కుటుంబం", "👨‍👩‍👧 Family only"), description: T(l, "కోడ్ ఉన్నవారు మాత్రమే", "Only people with the code") }],
+  });
+}
+function poojaScreen(ops: TempleOps, l: Lang, now: number) {
+  return flowOut(ops, "temple_pooja", "td:pooja", "POOJA", T(l, "🪔 కుటుంబ పూజ — పేరు, తేదీ, సమయం ఒకే స్క్రీన్‌లో 👇", "🪔 Family pooja — name, date and time on one screen 👇") + OR_TYPE(l), l, {
+    intro: T(l, "కుటుంబానికి, మిత్రులకు ఆహ్వానం పంపడానికి కోడ్ ఇస్తాం.", "We give you a code to invite family and friends."),
+    l_title: T(l, "పూజ పేరు", "Pooja name"), l_date: T(l, "తేదీ", "Date"), l_time: T(l, "సమయం (భారత కాలం)", "Time (India)"),
+    l_link: T(l, "YouTube లైవ్ లింక్ (ఐచ్ఛికం)", "YouTube Live link (optional)"), h_link: T(l, "తర్వాత కూడా చేర్చవచ్చు", "You can add it later"),
+    min_date: istDate(now), max_date: istDate(now + 60 * 86_400_000), times: POOJA_TIMES,
+  });
+}
+function blessScreen(ops: TempleOps, l: Lang, e: TEvent) {
+  return flowOut(ops, "temple_bless", `td:bless:${e.code}`, "BLESS", T(l, `🌸 "${e.title}" కోసం ఆశీర్వాదం 👇`, `🌸 A blessing for "${e.title}" 👇`) + OR_TYPE(l), l, {
+    event: `🌸 ${e.title}`.slice(0, 80), l_text: T(l, "మీ ఆశీర్వాదం (300 అక్షరాల లోపు)", "Your blessing (up to 300 letters)"),
+  });
+}
+
+async function sendBlessing(n: string, u: TUser, e: TEvent, text: string, save: (p: Partial<TUser>) => Promise<void>, ctx: TempleCtx): Promise<Out[]> {
+  const l = u.language, ops = ctx.ops;
+  await ops.act(e.id, n, "blessing", text);
+  await save({ state: "menu", state_data: {} });
+  const out: Out[] = [{ text: T(l, "🌸 మీ ఆశీర్వాదం పంపాం. ధన్యవాదాలు 🙏", "🌸 Your blessing was sent. Thank you 🙏"), buttons: [{ id: "td:menu", title: T(l, "🛕 మెనూ", "🛕 Menu") }] }];
+  if (e.owner_phone_e164 !== n) {
+    const ol = (await ops.user(e.owner_phone_e164))?.language ?? "en";
+    out.push({ to: e.owner_phone_e164, text: T(ol, `🌸 ${u.display_name ?? "ఒకరు"} గారి ఆశీర్వాదం ("${e.title}"):\n${text}`, `🌸 Blessing from ${u.display_name ?? "someone"} ("${e.title}"):\n${text}`) });
+  }
+  return out;
+}
+
+/** "2026-12-05" (or a millisecond timestamp, older screens) + "07:30" (India time) → UTC ms, or null. */
+export function poojaAt(date: string, time: string): number | null {
+  const tm = /^(\d{2}):(\d{2})$/.exec(time);
+  if (!tm || Number(tm[1]) > 23 || Number(tm[2]) > 59) return null;
+  let y: number, mo: number, d: number;
+  const dm = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
+  if (dm) { y = Number(dm[1]); mo = Number(dm[2]) - 1; d = Number(dm[3]); }
+  else if (/^\d{12,14}$/.test(date)) { const t = new Date(Number(date) + IST_MS); y = t.getUTCFullYear(); mo = t.getUTCMonth(); d = t.getUTCDate(); }
+  else return null;
+  if (mo > 11 || d < 1 || d > 31) return null;
+  return Date.UTC(y, mo, d, Number(tm[1]), Number(tm[2])) - IST_MS;
+}
+
+/** A filled screen (flow_token td:tpl / td:live / td:pooja / td:bless:<code>). Every field is checked like a typed answer. */
+async function onFlow(m: Inbound, u: TUser, flow: NonNullable<Inbound["flow"]>, save: (p: Partial<TUser>) => Promise<void>, ctx: TempleCtx): Promise<Out[]> {
+  const l = u.language, n = m.from, ops = ctx.ops, f = flow.data, now = ctx.now;
+  const menuBtn = [{ id: "td:menu", title: T(l, "🛕 మెనూ", "🛕 Menu") }];
+  const v = (k: string) => w(f[k] ?? "");
+  const again = async (msg: string, scr: Out | null) => [{ text: msg }, ...(scr ? [scr] : [])] as Out[];
+  if (flow.token === "td:reg") { await save({ state: "menu", state_data: {} }); return [menuOf(u)]; } // already registered
+  const upl = ["td:tpl", "td:live", "td:pooja"].includes(flow.token);
+  if (upl && u.role !== "uploader") { await save({ state: "menu", state_data: {} }); return [{ text: T(l, "ఇది పంచుకునేవారి కోసం. ముందుగా 📹 పంచుకునే పాత్రకు మారండి.", "This is for uploaders. Switch to 📹 Uploader first.") }, menuOf(u)]; }
+
+  if (flow.token === "td:tpl") {
+    if (await ops.templesBy(n) >= MAX_TEMPLES_PER_PERSON) return [{ text: T(l, `ఒక్కొక్కరు ${MAX_TEMPLES_PER_PERSON} దేవాలయాలు మాత్రమే చేర్చవచ్చు.`, `Each person can add up to ${MAX_TEMPLES_PER_PERSON} temples.`), buttons: menuBtn }];
+    const name = v("name"), town = v("town");
+    const opt: [string, number][] = [["deity", 60], ["timings", 200], ["festivals", 300], ["about", 600]];
+    const bad = name.length < 2 || name.length > 60 || textProblem(name) || town.length < 2 || town.length > 40 || textProblem(town)
+      || opt.some(([k, max]) => { const x = v(k); return x.length > max || (x.length > 0 && (x.length < 2 || textProblem(x))); });
+    if (bad) return await again(T(l, "పేరు 2–60, ఊరు 2–40 అక్షరాలు; ఫోన్ నంబర్లు, లింక్‌లు వద్దు. మళ్ళీ నింపండి.", "Name 2–60 and town 2–40 letters; no phone numbers or links. Please fill it again."), await templeScreen(ops, l));
+    const info = Object.fromEntries(opt.map(([k]) => [k, v(k) || null]));
+    await save({ state: "temple_loc", state_data: { name, town, ...info } });
+    return [{ text: T(l, `📍 ${name} — గుడి దగ్గర ఉంటే లొకేషన్ పంపండి (కింది బటన్), లేకపోతే 'skip'.`, `📍 ${name} — if you are at the temple, send its location (button below), or send 'skip'.`), askLocation: true }];
+  }
+  if (flow.token === "td:live") {
+    const title = v("title"), yt = youtubeOf(v("link"));
+    if (title.length < 3 || title.length > 80 || textProblem(title)) return await again(T(l, "పేరు 3–80 అక్షరాలు ఉండాలి (లింక్‌లు, ఫోన్ నంబర్లు వద్దు).", "The title should be 3–80 letters (no links or phone numbers)."), await liveScreen(ops, l, now));
+    if (!yt) return await again(T(l, "YouTube లింక్ మాత్రమే పెట్టండి (youtube.com/live/…, youtu.be/…).", "Please put a YouTube link only (youtube.com/live/…, youtu.be/…)."), await liveScreen(ops, l, now));
+    const tid = /^[0-9a-f-]{36}$/.test(v("temple")) && await ops.temple(v("temple")) ? v("temple") : null;
+    const next = { type: "darshan", title, temple_id: tid, youtube_url: yt };
+    await save({ state: "vis", state_data: next });
+    return await finishCreate(n, { ...u, state_data: next }, v("vis") !== "fam", save, ctx, m);
+  }
+  if (flow.token === "td:pooja") {
+    const title = v("title"), link = v("link");
+    if (title.length < 3 || title.length > 80 || textProblem(title)) return await again(T(l, "పూజ పేరు 3–80 అక్షరాలు ఉండాలి.", "The pooja's name should be 3–80 letters."), await poojaScreen(ops, l, now));
+    const at = poojaAt(v("date"), v("time"));
+    if (at === null) return await again(T(l, "తేదీ, సమయం ఎంచుకోండి.", "Please choose the date and time."), await poojaScreen(ops, l, now));
+    if (at < now - 60 * 60_000) return await again(T(l, "ఆ సమయం దాటిపోయింది. రాబోయే సమయం ఎంచుకోండి.", "That time has passed. Please choose a time ahead."), await poojaScreen(ops, l, now));
+    if (at > now + 61 * 86_400_000) return await again(T(l, "60 రోజుల లోపు సమయం ఎంచుకోండి.", "Please choose a time within 60 days."), await poojaScreen(ops, l, now));
+    const yt = link ? youtubeOf(link) : null;
+    if (link && !yt) return await again(T(l, "లింక్ YouTube ది కాదు. ఖాళీగా వదిలేయండి లేదా YouTube లింక్ పెట్టండి.", "That is not a YouTube link. Leave it empty or put a YouTube link."), await poojaScreen(ops, l, now));
+    const next = { type: "family_pooja", title, starts_at: new Date(at).toISOString(), youtube_url: yt };
+    return await finishCreate(n, { ...u, state_data: next }, false, save, ctx, m);
+  }
+  const mb = /^td:bless:(TD-[A-Z0-9]{6})$/.exec(flow.token);
+  if (mb) {
+    const e = await ops.event(mb[1]!);
+    if (!usable(e, now) || !await canSee(n, e, ctx)) { await save({ state: "menu", state_data: {} }); return [{ text: T(l, "ఈ కార్యక్రమం ముగిసింది.", "This event has ended."), buttons: menuBtn }]; }
+    const recent = await ops.actsSince(n, "blessing", new Date(now - 3_600_000).toISOString());
+    if (recent >= BLESS_PER_HOUR) return [{ text: T(l, "ఈ గంటలో చాలా ఆశీర్వాదాలు పంపారు. కొంచెం తర్వాత పంపండి 🙏", "You have sent many blessings this hour. Please send more a little later 🙏"), buttons: menuBtn }];
+    const text = v("text");
+    if (!text || text.length > 300 || textProblem(text)) return await again(T(l, "300 అక్షరాల లోపు, లింక్‌లు/ఫోన్ నంబర్లు లేకుండా రాయండి.", "Please keep it under 300 letters, with no links or phone numbers."), await blessScreen(ops, l, e));
+    return await sendBlessing(n, u, e, text, save, ctx);
+  }
+  await save({ state: "menu", state_data: {} });
+  return [menuOf(u)];
 }
