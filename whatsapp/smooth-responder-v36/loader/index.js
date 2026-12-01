@@ -2,6 +2,10 @@
 // and runs it ONLY if its SHA-256 matches the hash pinned below, so a changed row can
 // never run as the bot. To switch versions: change CODE_ID, CODE_SHA256 and CLIENT_NAME
 // together and redeploy this file.
+// v51 = v50b + Temple Doorway "Decorate & share": event menu 🎨 → look, border, up to 3 of 20 slokas, own lines,
+//   occasion, family names, what to show (WhatsApp screen temple_decor when switched on, else chat lists) → up to 5 photos
+//   (private bucket temple-media) → card picture by link (temple-card Edge Function) + forwardable caption. Needs migration
+//   temple_decor (20261201031816, applied). Full-page link only with Edge secret TEMPLE_PAGE_ON=1.
 // v50b = v50 + driver WhatsApp screens Telugu only, clean pattern (owner, 1 Dec 2026: "Telugu only", "Use these clean letter
 //   pattern for WhatsApp bot replies"): drivers.ts + circle.ts Telugu whatever the number's language; offer / accept / arrived /
 //   PIN / done one short bubble each with one- or two-word buttons, no emoji. LIVE as smooth-responder version 108.
@@ -68,6 +72,7 @@
 // v29e = job categories: 8 headers (hospital, qualified, skilled, driving, daily work, crafts, arts, sports) → 8 jobs each
 //        → education → experience → details → proof → HJ-n; employers POST JOB with the same lists.
 // v29d = one number, many roles: the menu opened last wins (a "1" in the Jobs menu is not "I'm coming" to a passenger).
+// Rollback to v50b: CODE_ID "v50b_b64", CODE_SHA256 "bd83651cdfcdcf266d2b9af1f15d110b81d2001b3ca2cb4ab81de44d19c1eee6", CLIENT_NAME "ep".
 // Rollback to v50 (live before v50b): CODE_ID "v50_b64", CODE_SHA256 "10440228a4e4fbbbc08ec18415d9f57bb8331ae87c0ef945cdda1f2341011e37", CLIENT_NAME "Qd".
 // Rollback to v48 (live before v50): CODE_ID "v48_b64", CODE_SHA256 "f6ec0fba6b83a183571796a596a92f38bedbfd35f7c58e69d60393ccef6cee33", CLIENT_NAME "zd".
 // Rollback to v46: CODE_ID "v46_b64", CODE_SHA256 "72a039852124ae4b1f805474f4b2d4cf3a376a015328ab9a1e7af793e22d69df", CLIENT_NAME "Vl".
@@ -98,9 +103,9 @@
 // Rollback to v29b: CODE_ID "v29b_b64", CODE_SHA256 "e8fd822c7efd0fa2c91c0ab1340f4b55bf9028d669960b6243677748102481af", CLIENT_NAME "Co".
 // Rollback to v28: CODE_ID "v28_b64", CODE_SHA256 "29be6d14e645754a18248bd30b67f2d83471664e5b4a87d1d02a5de45c07c9ee", CLIENT_NAME "Xr".
 import { createClient } from "npm:@supabase/supabase-js@2";
-const CODE_ID = "v50b_b64";
-const CODE_SHA256 = "bd83651cdfcdcf266d2b9af1f15d110b81d2001b3ca2cb4ab81de44d19c1eee6";
-const CLIENT_NAME = "ep"; // the bundle's local name for createClient (v29e: eo, v30: uo, v31: co, v32: Oo, v33: Wo, v34: es, v35: Bs, v36: pa, v36b: ha, v36c: ga, v36d: ba, v37: Ka, v38: bu, v39: bu, v40: Vu, v41: Xu, v42: gc, v43: Zc, v44: Gl, v45: Gl, v46: Vl, v47: Id, v48: zd, v49: Vd, v50: Qd, v50b: ep)
+const CODE_ID = "v51_b64";
+const CODE_SHA256 = "b956ddf8a24619dc609315f2d92232434081115e83b235b408b0507545aa6818";
+const CLIENT_NAME = "Dp"; // the bundle's local name for createClient (v29e: eo, v30: uo, v31: co, v32: Oo, v33: Wo, v34: es, v35: Bs, v36: pa, v36b: ha, v36c: ga, v36d: ba, v37: Ka, v38: bu, v39: bu, v40: Vu, v41: Xu, v42: gc, v43: Zc, v44: Gl, v45: Gl, v46: Vl, v47: Id, v48: zd, v49: Vd, v50: Qd, v50b: ep, v51: Dp)
 function fail(msg) {
   console.error("boot_failed", msg);
   Deno.serve(() => new Response("boot_failed", { status: 500 }));
