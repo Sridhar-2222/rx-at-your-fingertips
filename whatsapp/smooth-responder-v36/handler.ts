@@ -45,7 +45,7 @@ import { intentOf, nextStatus, outBody, parsePayload, processPayload, verifyChal
 import { handleOps, VAULT_MIME, type Ops, type Pending } from "./ops.ts";
 import { handleSeva, phoneOf, type SevaKind, type SevaOps, type SevaState } from "./seva.ts";
 import { handleShops, type Kept, type ShopOps, type ShopState } from "./shops.ts";
-import { driverMsgText, handleAutos, newsText, passengerHome, type AutoNews, type AutoOps, type Ride } from "./autos.ts";
+import { BOOK_TOKEN, driverMsgText, handleAutos, newsText, passengerHome, type AutoNews, type AutoOps, type Ride } from "./autos.ts";
 import { driverNewsOut, handleDriver, type DriverNews, type DriverOps } from "./drivers.ts";
 import { handleLater, type Draft, type LaterOps } from "./later.ts";
 import { handleKaJoin, type KaJoinOps } from "./kajoin.ts";
@@ -284,6 +284,9 @@ export async function processRow(id: number, deps: Deps, env: Env) {
         if (tap && "reply" in tap) return tap.reply;
         if (tap) m = { ...m, text: tap.word };
       }
+      // v51: the full-screen auto booking page's answer (flow token auto:book) is only ever the auto side's, so it skips
+      // every waiting step of other services.
+      if (autos && m.flow?.token === BOOK_TOKEN) { const fa = await handleAutos(m, lang, autos); if (fa !== undefined) return fa; }
       // v44: Temple Doorway (TEMPLE, TD- invite codes, td:* taps, and its own steps while one waits). A database
       // problem here never stops the rest of the bot.
       const td = deps.temple ? await handleTemple(m, lang, deps.temple).catch((e) => { deps.log("temple_error", { e: String((e as Error)?.message ?? e).slice(0, 120) }); return undefined; }) : undefined;
@@ -733,6 +736,7 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
       const r = must(await db.from("ride_requests").select("id").eq("passenger_phone", n).limit(1));
       return (r.data ?? []).length > 0;
     },
+    async flowId(name) { return await flowIdOf(name); },
     async cancel(n) { return !!must(await db.rpc("cancel_by_phone_svc", { p_passenger_phone: n })).data?.ok; },
     async say(n, body) {
       const r = must(await db.rpc("auto_wa_ride_say_svc", { p_phone: n, p_body: body })).data ?? {};
@@ -1010,6 +1014,17 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
   const TD_ALPHA = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
   const rand = (len: number, alpha: string) => { const b = crypto.getRandomValues(new Uint8Array(len)); return Array.from(b, (x) => alpha[x % alpha.length]).join(""); };
   const flowCache = { at: 0, map: new Map<string, string>() };
+  // v48/v51: temple_flows (server-only) maps a screen name to its published flow id; enabled=false or no row = the typed
+  // steps. Shared by Temple Doorway and the full-screen auto page ("auto_book"). Read at most once a minute per copy.
+  const flowIdOf = async (name: string): Promise<string | null> => {
+    if (Date.now() - flowCache.at > 60_000) {
+      const r = await db.from("temple_flows").select("name, flow_id").eq("enabled", true);
+      if (r.error) { log("temple_flows_failed"); return null; }
+      flowCache.map = new Map(((r.data ?? []) as { name: string; flow_id: string }[]).filter((x) => /^\d{6,25}$/.test(x.flow_id)).map((x) => [x.name, x.flow_id]));
+      flowCache.at = Date.now();
+    }
+    return flowCache.map.get(name) ?? null;
+  };
   const templeOps: TempleOps = {
     botNumber: (env?.("BS_BOT_NUMBER") ?? "917842449808").replace(/\D/g, "") || "917842449808",
     async user(n) {
@@ -1088,15 +1103,7 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
     },
     // v48: WhatsApp Flow screens. temple_flows (server-only) maps a screen to its published flow id; enabled=false or no
     // row = the typed steps. Read at most once a minute per running copy, so switching a screen off takes effect quickly.
-    async flowId(name) {
-      if (Date.now() - flowCache.at > 60_000) {
-        const r = await db.from("temple_flows").select("name, flow_id").eq("enabled", true);
-        if (r.error) { log("temple_flows_failed"); return null; }
-        flowCache.map = new Map(((r.data ?? []) as { name: string; flow_id: string }[]).filter((x) => /^\d{6,25}$/.test(x.flow_id)).map((x) => [x.name, x.flow_id]));
-        flowCache.at = Date.now();
-      }
-      return flowCache.map.get(name) ?? null;
-    },
+    async flowId(name) { return await flowIdOf(name); },
     playerUrl(token) {
       const base = (env?.("TEMPLE_PLAYER_URL") ?? "").trim();
       return /^https:\/\/[^\s?#]+$/.test(base) ? `${base}?t=${encodeURIComponent(token)}` : null;

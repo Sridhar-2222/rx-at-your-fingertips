@@ -32,6 +32,8 @@ export type AutoOps = {
   register(n: string, name: string | null): Promise<{ ok: boolean; code?: string; new?: boolean; reason?: string }>;
   /** v36d: this number has booked an auto before (ride_requests.passenger_phone), so it is a passenger. */
   isPassenger?(n: string): Promise<boolean>;
+  /** v51: the published full-screen booking page (WhatsApp Flow "auto_book"), or null = the chat question as before. */
+  flowId?(name: "auto_book"): Promise<string | null>;
 };
 
 // Same places as the auto app (fingertip-auto-dispatch android-driver/www/app.js PLACES and the dispatch function).
@@ -113,6 +115,15 @@ export async function handleAutos(m: Inbound, lang: Lang, ops: AutoOps): Promise
   const n = m.from;
   const text = m.text.trim();
 
+  // v51: the full-screen booking page came back with "where to" → same as typing the place.
+  if (m.flow?.token === BOOK_TOKEN) {
+    const said = (m.flow.data.to ?? "").replace(/\s+/g, " ").trim().slice(0, 60);
+    const o = await ops.open(n);
+    if (o?.status === "CONFIRMED") return say(lang, "మీ ఆటో ఇప్పటికే బుక్ అయింది. రద్దు చేయడానికి \"రద్దు\" పంపండి.", "Your auto is already booked. Send CANCEL to cancel.");
+    if (o?.status === "SEARCHING") return say(lang, "ఇంకా ఆటో కోసం వెతుకుతున్నాం, కొద్ది సెకన్లు ఆగండి.", "Still looking for your auto, please wait a few seconds.");
+    return pick(n, lang, ops, said, said ? matchPlace(said) ?? freePlace(said) : null, false);
+  }
+
   // A location pin: start the search for the ride waiting for it.
   if (m.kind === "location" && m.loc) {
     const w = await ops.awaiting(n);
@@ -150,7 +161,7 @@ export async function handleAutos(m: Inbound, lang: Lang, ops: AutoOps): Promise
     if (o?.status === "CONFIRMED") return say(lang, "మీ ఆటో ఇప్పటికే బుక్ అయింది. రద్దు చేయడానికి \"రద్దు\" పంపండి.", "Your auto is already booked. Send CANCEL to cancel.");
     if (o?.status === "SEARCHING") return say(lang, "ఇంకా ఆటో కోసం వెతుకుతున్నాం, కొద్ది సెకన్లు ఆగండి.", "Still looking for your auto, please wait a few seconds.");
     await ops.book(n, null, null);
-    return [{ text: askPlace(lang) }];
+    return [await askWhere(lang, ops)];
   }
 
   const w = await ops.awaiting(n);
@@ -294,6 +305,18 @@ export async function passengerHome(m: Inbound, lang: Lang, ops: AutoOps): Promi
   if (!greet && !place) return undefined;
   if (!(await ops.isPassenger(m.from))) return undefined;
   if (await ops.open(m.from)) return undefined;   // a ride in progress keeps its own replies
-  if (greet) return [{ text: askHome(lang) }];
+  if (greet) return [await askWhere(lang, ops, true)];
   return pick(m.from, lang, ops, text, place, false);
+}
+
+/** v51 (owner, 1 Dec 2026: "It should be a completely different experience … A full screen option"): when the booking
+ *  page is published and switched on (temple_flows row "auto_book"), AUTO and Hi open it full screen — poster, "where
+ *  to", one button. Its answer comes back as flow token auto:book. Otherwise (or if the lookup fails) the chat question. */
+export const BOOK_TOKEN = "auto:book";
+export async function askWhere(lang: Lang, ops: AutoOps, home = false): Promise<Out> {
+  const id = ops.flowId ? await ops.flowId("auto_book").catch(() => null) : null;
+  if (!id) return { text: home ? askHome(lang) : askPlace(lang) };
+  return { text: T(lang, home ? "నమస్తే! ఆటో కోసం క్రింద నొక్కండి." : "ఆటో కోసం క్రింద నొక్కండి.", home ? "Hello! Tap below for an auto." : "Tap below for an auto."),
+    flow: { id, token: BOOK_TOKEN, cta: T(lang, "ఆటో బుక్", "Book auto"), screen: "BOOK",
+      data: { note: T(lang, "మీ నంబర్ మీ డ్రైవర్‌కి మాత్రమే. (అన్ని సేవలు: 0)", "Your number goes only to your driver. (All services: 0)") } } };
 }
