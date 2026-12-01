@@ -75,6 +75,7 @@ export function screenButton(id: string, lang: Lang, appUrl: string): Out[] | nu
   const map: Record<string, [string, string, string, string, string]> = {
     "hm.kids": ["/kids", "పిల్లల స్క్రీన్", "Kids screen", "పిల్లల స్క్రీన్ తెరవండి.", "Open the Kids screen."],
     "hm.auto": ["/passenger", "ప్రయాణికుడి స్క్రీన్", "Passenger screen", "ప్రయాణికుడి స్క్రీన్ తెరవండి.", "Open the Passenger screen."],
+    "hm.jobs": ["/jobzone", "ఉద్యోగాల స్క్రీన్", "Jobs screen", "ఉద్యోగాల స్క్రీన్ తెరవండి.", "Open the Jobs screen."],
     "hm.temple": ["/temple", "గుడి స్క్రీన్", "Temple screen", "గుడి స్క్రీన్ తెరవండి.", "Open the Temple screen."],
   };
   const r = map[id];

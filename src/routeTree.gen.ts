@@ -27,6 +27,7 @@ import { Route as DriverRouteImport } from './routes/driver'
 import { Route as FamilyRouteImport } from './routes/family'
 import { Route as FeatureChecksRouteImport } from './routes/feature-checks'
 import { Route as HospitalRouteImport } from './routes/hospital'
+import { Route as JobzoneRouteImport } from './routes/jobzone'
 import { Route as KidsRouteImport } from './routes/kids'
 import { Route as LearnRouteImport } from './routes/learn'
 import { Route as LearnTeachRouteImport } from './routes/learn-teach'
@@ -252,6 +253,11 @@ const FeatureChecksRoute = FeatureChecksRouteImport.update({
 const HospitalRoute = HospitalRouteImport.update({
   id: '/hospital',
   path: '/hospital',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const JobzoneRoute = JobzoneRouteImport.update({
+  id: '/jobzone',
+  path: '/jobzone',
   getParentRoute: () => rootRouteImport,
 } as any)
 const KidsRoute = KidsRouteImport.update({
@@ -995,6 +1001,7 @@ export interface FileRoutesByFullPath {
   '/family': typeof FamilyRoute
   '/feature-checks': typeof FeatureChecksRoute
   '/hospital': typeof HospitalRoute
+  '/jobzone': typeof JobzoneRoute
   '/kids': typeof KidsRoute
   '/learn': typeof LearnRoute
   '/learn-teach': typeof LearnTeachRoute
@@ -1151,6 +1158,7 @@ export interface FileRoutesByTo {
   '/family': typeof FamilyRoute
   '/feature-checks': typeof FeatureChecksRoute
   '/hospital': typeof HospitalRoute
+  '/jobzone': typeof JobzoneRoute
   '/kids': typeof KidsRoute
   '/learn': typeof LearnRoute
   '/learn-teach': typeof LearnTeachRoute
@@ -1309,6 +1317,7 @@ export interface FileRoutesById {
   '/family': typeof FamilyRoute
   '/feature-checks': typeof FeatureChecksRoute
   '/hospital': typeof HospitalRoute
+  '/jobzone': typeof JobzoneRoute
   '/kids': typeof KidsRoute
   '/learn': typeof LearnRoute
   '/learn-teach': typeof LearnTeachRoute
@@ -1467,6 +1476,7 @@ export interface FileRouteTypes {
     | '/family'
     | '/feature-checks'
     | '/hospital'
+    | '/jobzone'
     | '/kids'
     | '/learn'
     | '/learn-teach'
@@ -1623,6 +1633,7 @@ export interface FileRouteTypes {
     | '/family'
     | '/feature-checks'
     | '/hospital'
+    | '/jobzone'
     | '/kids'
     | '/learn'
     | '/learn-teach'
@@ -1780,6 +1791,7 @@ export interface FileRouteTypes {
     | '/family'
     | '/feature-checks'
     | '/hospital'
+    | '/jobzone'
     | '/kids'
     | '/learn'
     | '/learn-teach'
@@ -1938,6 +1950,7 @@ export interface RootRouteChildren {
   FamilyRoute: typeof FamilyRoute
   FeatureChecksRoute: typeof FeatureChecksRoute
   HospitalRoute: typeof HospitalRoute
+  JobzoneRoute: typeof JobzoneRoute
   KidsRoute: typeof KidsRoute
   LearnRoute: typeof LearnRoute
   LearnTeachRoute: typeof LearnTeachRoute
@@ -2122,6 +2135,13 @@ declare module '@tanstack/react-router' {
       path: '/hospital'
       fullPath: '/hospital'
       preLoaderRoute: typeof HospitalRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/jobzone': {
+      id: '/jobzone'
+      path: '/jobzone'
+      fullPath: '/jobzone'
+      preLoaderRoute: typeof JobzoneRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/kids': {
@@ -3276,6 +3296,7 @@ const rootRouteChildren: RootRouteChildren = {
   FamilyRoute: FamilyRoute,
   FeatureChecksRoute: FeatureChecksRoute,
   HospitalRoute: HospitalRoute,
+  JobzoneRoute: JobzoneRoute,
   KidsRoute: KidsRoute,
   LearnRoute: LearnRoute,
   LearnTeachRoute: LearnTeachRoute,
