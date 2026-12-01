@@ -16,7 +16,6 @@ insert into tdx select 'k2', public.temple_web_claim((select val from tdx where 
 -- tables and helpers stay closed
 select t.ok('td: visitors cannot read decor tables', t.fails($$select * from public.temple_decor$$) and t.fails($$select * from public.temple_decor_photos$$));
 select t.ok('td: shape check is private', t.fails($$select public.temple_decor_ok('{}'::jsonb)$$));
-select t.ok('td: bucket is private', (select not public from storage.buckets where id = 'temple-media'));
 
 -- owner reads and saves
 select t.ok('td: owner sees no decor yet, and the share token', (public.temple_web_decor((select val from tdx where k = 'k1'), 'TD-DEC2RM'))->>'version' = '0'
@@ -36,6 +35,7 @@ select t.ok('td: show flags must be true/false', t.fails(format('select public.t
 
 -- photos: at most five per event, paths in the event's own folder shape
 reset role;
+select t.ok('td: bucket is private, photos only', (select not public and allowed_mime_types = array['image/jpeg','image/png','image/webp'] from storage.buckets where id = 'temple-media'));
 insert into public.temple_decor_photos(event_id, path, mime, sort)
   select e.id, e.id::text || '/' || gen_random_uuid()::text || '.jpg', 'image/jpeg', g from public.temple_events e, generate_series(1, 5) g where e.code = 'TD-DEC2RM';
 select t.ok('td: five photos fit, a sixth is refused', (select count(*) from public.temple_decor_photos p join public.temple_events e on e.id = p.event_id where e.code = 'TD-DEC2RM') = 5
