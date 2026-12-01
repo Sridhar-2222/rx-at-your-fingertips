@@ -3,6 +3,7 @@
 // Telugu only, clean letters, no emoji (owner, 1 Dec 2026). Light colours only. Rides only: no fares, nothing medicine-related.
 // The page asks the database every 4 seconds while it is open and the screen is on; the chat keeps working in parallel.
 import { useCallback, useEffect, useRef, useState } from "react";
+import { TravelPersonal } from "./travel-personal";
 import { WHATSAPP_BOT_NUMBER } from "@/lib/launch-flags";
 import {
   acceptRide, arrived, claim, cleanPin, dt, errorText, finishRide, keepKey, loadMe, mapUrl, readKey, reasonText, secondsLeft,
@@ -172,7 +173,6 @@ export function DriverScreen() {
           <>
             <p className="text-2xl text-emerald-900">{dt.online}</p>
             <p className="text-xl text-stone-600">{dt.onlineHint}</p>
-            <button type="button" className={quiet} disabled={busy} onClick={online}>{dt.newLocation}</button>
             <button type="button" className={red} disabled={busy} onClick={() => run(() => goOffline(key))}>{dt.goOffline}</button>
           </>
         )}
@@ -238,6 +238,7 @@ export function DriverScreen() {
         )}
       </main>
 
+      {me && view === "offline" && <TravelPersonal role="driver" />}
       <footer className="pb-4 pt-8 text-center">
         <button type="button" className="min-h-12 px-4 text-lg text-stone-500 underline"
           onClick={() => { void signOut(key).catch(() => undefined); keepKey(null); setKey(null); setMe(null); setNote(null); }}>{dt.signOut}</button>
