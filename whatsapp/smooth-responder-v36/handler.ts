@@ -62,6 +62,7 @@ import { cleanBody, hostsFrom } from "./chatonly.ts";
 import { handleClasses, type LtOps } from "./classes.ts";
 import { handleKids, kidsActive, VOICE as KIDS_VOICE, type KidsOps, type KidsRow } from "./kids.ts";
 import { FAILED as CIRCLE_FAILED, handleCircle, type CircleMe, type CircleOps } from "./circle.ts";
+import { handleJobZone, type JzOps } from "./jobzone.ts";
 import { FAILED as IC_FAILED, POSTED as IC_POSTED, handleCircles, type IcMe, type IcOps } from "./circles.ts";
 import { handleTemple, type TempleOps, type TEvent, type Temple, type TUser } from "./temple.ts";
 import { EMERGENCY_TYPES, handleCare, type CareOps, type Hospital } from "./care.ts";
@@ -86,6 +87,8 @@ export type Deps = {
   hj?: HjOps;
   /** v29: jobs entirely in chat (JOBS, APPLY, POST JOB, MY JOBS, SHORTLIST, CLOSE). */
   waJobs?: WaJobsOps;
+  /** v46: Job Zone for job seekers (jobzone.ts). */
+  jobzone?: JzOps;
   /** v21: WhatsApp-only Vault (optional so older deps still work). */
   vault?: VaultOps;
   enqueue(eventKey: string, payload: unknown): Promise<{ id: number } | "duplicate">;
@@ -271,7 +274,7 @@ export async function processRow(id: number, deps: Deps, env: Env) {
       }
       return voice1 ? voice1(m) : null;
     } : voice1;
-    const hook = deps.temple || deps.classes || deps.icircles || deps.kids || deps.circle || deps.care || deps.chem || deps.rolemenu || deps.bizmenu || deps.drivers || deps.waJobs || deps.hj || deps.vault || deps.jobs || deps.kaJoin || ops || seva || shops || autos || later || deps.guard ? async (m: Parameters<typeof handleOps>[0], lang: Lang) => {
+    const hook = deps.jobzone || deps.temple || deps.classes || deps.icircles || deps.kids || deps.circle || deps.care || deps.chem || deps.rolemenu || deps.bizmenu || deps.drivers || deps.waJobs || deps.hj || deps.vault || deps.jobs || deps.kaJoin || ops || seva || shops || autos || later || deps.guard ? async (m: Parameters<typeof handleOps>[0], lang: Lang) => {
       // v18: a held number starts nothing (no ride search, shop, Seva or Vault step) and gets no reply.
       if (held.has(m.from)) return null;
       // v34: a tap on a role-menu row ("rm.<role>.<n>") is only ever ours, so it wins over any waiting step.
@@ -318,6 +321,9 @@ export async function processRow(id: number, deps: Deps, env: Env) {
         const dr = deps.drivers ? await handleDriver(m, lang, deps.drivers) : undefined;
         if (dr !== undefined) return dr;
       }
+      // v46: Job Zone (JOBS / menu 9 home, job card, stickers, status lines, tips, HIRE HJ-n). A database problem steps aside.
+      const jz = deps.jobzone ? await handleJobZone(m, lang, deps.jobzone).catch((e) => { deps.log("jobzone_error", { e: String(e).slice(0, 120) }); return undefined; }) : undefined;
+      if (jz !== undefined) return jz;
       // v29: jobs in chat (explicit words from anywhere; its own steps only while they wait).
       const wj = deps.waJobs ? await handleWaJobs(m, lang, deps.waJobs) : undefined;
       if (wj !== undefined) return wj;
@@ -1377,6 +1383,84 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
       return out;
     },
   };
+  // v46: Job Zone. jz_people / jz_intros / bot_assets are service-role only (migration 20261201090000_job_zone).
+  const jzAssetCache = new Map<string, { id: string; at: number }>();
+  const jobzone: JzOps = {
+    async idle(n) { const s = await waJobs.state(n); return !s.st && !s.other; },
+    async me(n) {
+      const [seeker, row] = await Promise.all([waJobs.seeker(n), db.from("jz_people").select("photo_media_id, video_media_id, wait_kind, wait_until").eq("phone", n).maybeSingle()]);
+      const r = must(row).data as { photo_media_id: string | null; video_media_id: string | null; wait_kind: "photo" | "video" | null; wait_until: string | null } | null;
+      const waiting = r?.wait_kind && r.wait_until && Date.parse(r.wait_until) > Date.now() ? r.wait_kind : null;
+      return { seeker, photo: r?.photo_media_id ?? null, video: r?.video_media_id ?? null, waiting };
+    },
+    async newJobs() {
+      const r = must(await db.from("hj_wa_jobs").select("id", { count: "exact", head: true }).eq("status", "open")
+        .gt("closes_at", new Date().toISOString()).gt("created_at", new Date(Date.now() - 86_400_000).toISOString()));
+      return r.count ?? 0;
+    },
+    async wait(n, kind) {
+      must(await db.from("jz_people").upsert({ phone: n, wait_kind: kind, wait_until: new Date(Date.now() + 5 * 60_000).toISOString() }, { onConflict: "phone" }));
+    },
+    async keep(n, kind, mediaId, phoneNumberId) {
+      const id = await keepMediaFile(mediaId, phoneNumberId, `jz_${kind}`, kind);
+      if (!id) return false;
+      const now = new Date().toISOString();
+      must(await db.from("jz_people").upsert(kind === "photo" ? { phone: n, photo_media_id: id, photo_at: now, wait_kind: null, wait_until: null }
+        : { phone: n, video_media_id: id, video_at: now, wait_kind: null, wait_until: null }, { onConflict: "phone" }));
+      log("jz_kept", { kind });
+      return true;
+    },
+    async asset(name, phoneNumberId) {
+      const hit = jzAssetCache.get(name);
+      if (hit && Date.now() - hit.at < 20 * 86_400_000) return hit.id;
+      const r = must(await db.from("bot_assets").select("mime, content, media_id, media_at").eq("id", name).maybeSingle()).data as { mime: string; content: string; media_id: string | null; media_at: string | null } | null;
+      if (!r) return null;
+      if (r.media_id && r.media_at && Date.now() - Date.parse(r.media_at) < 25 * 86_400_000) { jzAssetCache.set(name, { id: r.media_id, at: Date.parse(r.media_at) }); return r.media_id; }
+      const token = env?.("WHATSAPP_ACCESS_TOKEN");
+      if (!token || !phoneNumberId) return null;
+      const bytes = Uint8Array.from(atob(r.content), (c) => c.charCodeAt(0));
+      const form = new FormData();
+      form.append("messaging_product", "whatsapp");
+      form.append("type", r.mime);
+      form.append("file", new Blob([bytes], { type: r.mime }), `${name}.${r.mime === "image/webp" ? "webp" : r.mime === "image/png" ? "png" : "jpg"}`);
+      const up = await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(phoneNumberId)}/media`, { method: "POST", headers: { Authorization: `Bearer ${token}` }, body: form });
+      if (!up.ok) { log("jz_asset_upload", { status: up.status }); return null; }
+      const id = String((await up.json() as { id?: string }).id ?? "");
+      if (!/^[0-9A-Za-z_-]{1,100}$/.test(id)) return null;
+      must(await db.from("bot_assets").update({ media_id: id, media_at: new Date().toISOString() }).eq("id", name));
+      jzAssetCache.set(name, { id, at: Date.now() });
+      return id;
+    },
+    async byCode(code) {
+      const sp = must(await db.from("hj_wa_profiles").select("wa_number, code, profile, proof_paths").eq("code", code).maybeSingle());
+      const seeker = seekerOf(sp.data as Record<string, unknown> | null);
+      if (!seeker) return null;
+      const row = must(await db.from("jz_people").select("photo_media_id, video_media_id").eq("phone", seeker.number).maybeSingle()).data as { photo_media_id: string | null; video_media_id: string | null } | null;
+      return { phone: seeker.number, seeker, photo: row?.photo_media_id ?? null, video: row?.video_media_id ?? null };
+    },
+    async ask(employer, seekerPhone) {
+      const today = must(await db.from("jz_intros").select("id", { count: "exact", head: true }).eq("employer", employer).gt("created_at", new Date(Date.now() - 86_400_000).toISOString()));
+      if ((today.count ?? 0) >= 10) return { ok: false, reason: "too_many" };
+      const ins = must(await db.from("jz_intros").insert({ employer, seeker: seekerPhone }).select("id").single());
+      const c = must(await db.from("wa_contacts").select("last_inbound_at, opted_out_at").eq("wa_number", seekerPhone).maybeSingle()).data as { last_inbound_at: string | null; opted_out_at: string | null } | null;
+      const active = !!c?.last_inbound_at && !c.opted_out_at && Date.now() - Date.parse(c.last_inbound_at) < 23 * 3_600_000;
+      log("jz_ask", { active });
+      return { ok: true, id: (ins.data as { id: string }).id, active };
+    },
+    async pending(seekerPhone) {
+      const r = must(await db.from("jz_intros").select("id").eq("seeker", seekerPhone).eq("status", "pending").gt("expires_at", new Date().toISOString())
+        .order("created_at", { ascending: false }).limit(1).maybeSingle());
+      return (r.data as { id: string } | null) ?? null;
+    },
+    async answer(seekerPhone, id, yes) {
+      const r = must(await db.from("jz_intros").update({ status: yes ? "yes" : "no" }).eq("id", id).eq("seeker", seekerPhone).eq("status", "pending")
+        .gt("expires_at", new Date().toISOString()).select("employer"));
+      const row = ((r.data ?? []) as { employer: string }[])[0];
+      if (!row) return { ok: false };
+      log("jz_answer", { yes });
+      return { ok: true, yes, employer: row.employer };
+    },
+  };
   // v30/v31: shop owner menu. Login = wa_biz_login (service role); 15-minute session in wa_biz_sessions.
   // v31: app items send a one-time signed-in link (wa_go_create → {APP}/go/<code>), owner only for now.
   const bizmenu: BizMenuOps = {
@@ -1545,6 +1629,7 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
     bizmenu,
     hj,
     waJobs,
+    jobzone,
     kaJoin,
     jobs,
     vault,

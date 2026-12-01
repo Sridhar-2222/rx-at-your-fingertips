@@ -240,7 +240,9 @@ export type Out = { to?: string; text?: string; image?: { id?: string; link?: st
   /** v38: a video by Meta media id (Kids' Corner show). */
   video?: { id: string };
   /** v44: a location pin (Temple Doorway: where the temple is). */
-  location?: { lat: number; lng: number; name?: string; address?: string } };
+  location?: { lat: number; lng: number; name?: string; address?: string };
+  /** v46: a WhatsApp sticker by Meta media id (Job Zone). */
+  sticker?: { id: string } };
 /** v6: account actions for linked numbers (ops.ts). Returns the reply, or undefined to fall back to the menu.
  *  v13: or several messages (Out[]), sent in order. */
 export type OpsHook = (m: Inbound, lang: Lang) => Promise<string | Out[] | null | undefined>;
@@ -270,6 +272,10 @@ export function outBody(o: Out, from: string): Record<string, unknown> | null {
   if (o.video) {
     if (!/^[0-9A-Za-z_-]{1,100}$/.test(o.video.id)) return null;
     return { ...target, type: "video", video: { id: o.video.id } };
+  }
+  if (o.sticker) {
+    if (!/^[0-9A-Za-z_-]{1,100}$/.test(o.sticker.id)) return null;
+    return { ...target, type: "sticker", sticker: { id: o.sticker.id } };
   }
   if (o.audio) {
     if (!/^[0-9A-Za-z_-]{1,100}$/.test(o.audio.id)) return null;
