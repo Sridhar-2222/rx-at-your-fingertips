@@ -1,7 +1,7 @@
 import { assertEquals, assert } from "jsr:@std/assert@1";
 import type { Inbound } from "./bot.ts";
 import { outBody, parsePayload } from "./bot.ts";
-import { freePlace, oneLinePlace, passengerHome, handleAutos, matchPlace, newsText, type AutoOps, type Ride } from "./autos.ts";
+import { freePlace, oneLinePlace, passengerHome, handleAutos, matchPlace, newsText, PAGE_URL, POSTER_URL, type AutoOps, type Ride } from "./autos.ts";
 
 function fake() {
   const rides: (Ride & { phone: string })[] = [];
@@ -301,4 +301,33 @@ Deno.test("v56: 'Auto AI' / 'ఆటో AI' / 'auto friend' start a booking like 
     const r = await handleAutos({ from: "919000000000", kind: "text", text: word } as Inbound, "te", f.ops);
     assert(r !== undefined, word);
   }
+});
+
+Deno.test("v56: with the auto_page switch on, AUTO sends a button that opens the booking page; off = poster", async () => {
+  const on = fake();
+  on.ops.flowId = async (name) => (name === "auto_page" ? "page" : null);
+  const a = await handleAutos(msg({ text: "AUTO" }), "te", on.ops);
+  assertEquals(a?.[0]?.cta?.url, PAGE_URL);
+  assertEquals(a?.[0]?.cta?.button, "ఆటో బుక్");
+  assert(!a?.[0]?.image);
+  const body = outBody(a![0]!, "918008365262") as any;
+  assertEquals(body.interactive.type, "cta_url");
+  assertEquals(body.interactive.header.image.link, POSTER_URL);
+  assertEquals(body.interactive.action.parameters.url, PAGE_URL);
+  const off = fake();
+  off.ops.flowId = async () => null;
+  const b = await handleAutos(msg({ text: "AUTO" }), "te", off.ops);
+  assert(b?.[0]?.image && !b?.[0]?.cta);
+});
+
+Deno.test("v56: the page's wa.me text 'PLACE కి ఆటో' books like a typed place", async () => {
+  const { ops, calls } = fake();
+  const r = await handleAutos(msg({ text: "రేకుర్తి కి ఆటో" }), "te", ops);
+  assertEquals(r?.[0]?.askLocation, true);
+  assertEquals(calls, ["book:రేకుర్తి"]);
+});
+
+Deno.test("v56: cta needs an https page link and a button label", () => {
+  assertEquals(outBody({ text: "x", cta: { button: "Go", url: "http://x.test" } }, "918008365262"), null);
+  assertEquals(outBody({ text: "x", cta: { button: " ", url: "https://x.test" } }, "918008365262"), null);
 });
