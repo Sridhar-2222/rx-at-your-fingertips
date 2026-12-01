@@ -418,3 +418,5 @@ Helpers merge to `main` on green Checks. Only the owner publishes (Lovable Publi
 - v56-auto (3 JOBS chat): cta_url "ఆటో బుక్" button (bot.ts Out.cta, autos.ts PAGE_URL) gated by temple_flows row `auto_page` (OFF by default), plus static page public/auto-book.html. Bundle handed to coordinator as v56-auto.b64 (not deployed by me).
 - WAITING-OWNER: publish the Rx page so /auto-book.html is live (Lovable), then enable the switch `insert into temple_flows(name,flow_id,enabled) values('auto_page','page',true)` (switching on needs the owner OK)
 - 1 Dec 2026 (COORDINATOR): bot v60 LIVE (version 122) = v59 + Auto page button (switch auto_page still OFF). WAITING-OWNER (already listed by the 3 JOBS session): publish in Lovable so /auto-book.html and /circle exist; enabling auto_page needs the owner's OK.
+
+- COORDINATOR 1 Dec 2026 (evening): bot v61 live (version 123): Hi is a native WhatsApp list of 7 rows. WAITING-OWNER: send "Hi" from the owner phone to the bot number and report what the list shows and whether each row opens its service.
