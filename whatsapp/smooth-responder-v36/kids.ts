@@ -6,6 +6,7 @@
 // Parents pull everything with KIDS / PLAY (the bot never messages first), so every reply is free.
 // Pure logic: every database call goes through KidsOps.
 import type { Inbound, Lang, Out } from "./bot.ts";
+import { field, rows, screenOut, type FlowIdFn } from "./screens.ts";
 
 export type KidsState = { step?: "consent" | "name" | "menu" | "riddle" | "math" | "draw" | "host"; i?: number; tries?: number;
   until?: number; title?: string; rc?: number; mc?: number; dc?: number };
@@ -20,6 +21,8 @@ export type KidsOps = {
   /** Re-upload a HOST's clip to our number (children's media is never passed here). */
   keep(mediaId: string, phoneNumberId: string | null, kind: "audio" | "video"): Promise<string | null>;
   addClip(n: string, title: string, kind: "audio" | "video", mediaId: string): Promise<void>;
+  /** v51: full-screen page switch (temple_flows); absent / null = the chat game only. */
+  flowId?: FlowIdFn;
 };
 
 export const DAILY_LIMIT = 10;
@@ -125,8 +128,46 @@ const backBtn = (lang: Lang): NonNullable<Out["buttons"]>[number] => ({ id: KB.m
 const playBtns = (lang: Lang, again: string, againTitle: [string, string]): Out["buttons"] =>
   [{ id: again, title: T(lang, againTitle[0], againTitle[1]) }, backBtn(lang)];
 
+/** v51: three big answers for a riddle (the right one + two other riddles' answers) or a counting puzzle. */
+export function choicesFor(game: "riddle" | "math", i: number, lang: Lang): { id: string; title: string }[] {
+  let out: { id: string; title: string }[];
+  if (game === "riddle") {
+    const L = RIDDLES.length, idx = [i % L, (i + 7) % L, (i + 13) % L];
+    out = idx.map((k) => ({ id: `r${k}`, title: T(lang, RIDDLES[k]!.say_te, RIDDLES[k]!.say_en) }));
+  } else {
+    const ans = mathOf(i).ans;
+    const near = [ans, ans + 1 <= 20 ? ans + 1 : ans - 2, ans - 1 >= 0 ? ans - 1 : ans + 2];
+    out = near.map((v) => ({ id: `n${v}`, title: `${v}` }));
+  }
+  const r = i % 3; // the right answer is not always first
+  return [...out.slice(r), ...out.slice(0, r)];
+}
+/** The full-screen page for a waiting riddle / puzzle, or null when the kids page is switched off. */
+async function playScreen(game: "riddle" | "math", i: number, lang: Lang, ops: KidsOps, left: number): Promise<Out | null> {
+  const r = RIDDLES[i % RIDDLES.length]!, q = mathOf(i);
+  const question = game === "riddle" ? T(lang, r.te, r.en) : T(lang, q.te, q.en);
+  return await screenOut(ops.flowId, "bharose_kids_play", `kids:${game === "riddle" ? "r" : "m"}:${i}`, "PLAY",
+    T(lang, `${game === "riddle" ? "🧩" : "🔢"} ${question}\n👇 పెద్ద స్క్రీన్‌లో జవాబు నొక్కు — లేదా టైప్ చేయి. ⬅️ వెనక్కి: BACK`,
+      `${game === "riddle" ? "🧩" : "🔢"} ${question}\n👇 Tap your answer on the big screen — or type it. ⬅️ Back: BACK`), lang, {
+      title: T(lang, "🎈 పిల్లల ఆటలు", "🎈 Kids' Corner"), cta: T(lang, "✅ చూడు", "✅ Check"),
+      head: game === "riddle" ? T(lang, "🧩 పొడుపు కథ", "🧩 Riddle") : T(lang, `🔢 లెక్కల ఆట · ఇంకా ${left} ఆటలు`, `🔢 Maths puzzle · ${left} games left`),
+      question, l_pick: T(lang, "నీ జవాబు", "Your answer"), options: rows(choicesFor(game, i, lang)),
+    });
+}
+
 /** Kids' Corner for one message, or undefined when it is not ours. now = Date.now(). */
 export async function handleKids(m: Inbound, lang: Lang, ops: KidsOps, now = Date.now()): Promise<Out[] | undefined> {
+  // v51: an answer tapped on the full-screen page becomes the same answer as if it was typed.
+  let fromPage: { step: "riddle" | "math"; i: number } | null = null;
+  if (m.flow?.token.startsWith("kids:")) {
+    const k = /^kids:([rm]):(\d{1,4})$/.exec(m.flow.token), pick = field(m.flow.data, "pick");
+    if (!k) return undefined;
+    const i = Number(k[2]);
+    fromPage = { step: k[1] === "r" ? "riddle" : "math", i };
+    const rk = /^r(\d{1,3})$/.exec(pick), nv = /^n(\d{1,2})$/.exec(pick);
+    const said = fromPage.step === "riddle" ? (rk ? RIDDLES[Number(rk[1])]?.a[0] : undefined) : (nv ? nv[1] : undefined);
+    m = { ...m, kind: "text", text: said ?? "?", flow: undefined };
+  }
   const n = m.from;
   const t = w(m.text || "");
   const media = m.kind === "image" || m.kind === "video" || m.kind === "audio" || m.kind === "sticker";
@@ -154,7 +195,7 @@ export async function handleKids(m: Inbound, lang: Lang, ops: KidsOps, now = Dat
     return [{ text: T(lang, "🗑️ పిల్లల ఆటల వివరాలన్నీ తీసేశాం. మళ్ళీ ఆడాలంటే: KIDS", "🗑️ Everything for Kids' Corner is deleted. To play again: KIDS") }];
   }
   // Our own list/button ids (KIDS_RIDDLE …) still work after the 15-minute window, e.g. from yesterday's menu.
-  if (!isEntry(t) && !active && !/^KIDS_[A-Z]+$/.test(t)) return undefined;
+  if (!fromPage && !isEntry(t) && !active && !/^KIDS_[A-Z]+$/.test(t)) return undefined;
 
   // Host clip: the host's own recorded show (re-uploaded so children can play it for 3 days).
   if (active && st.step === "host") {
@@ -205,6 +246,9 @@ export async function handleKids(m: Inbound, lang: Lang, ops: KidsOps, now = Dat
     return [...(pre ?? []), menuOut(lang, row.nickname, left, hasShow)];
   };
 
+  if (fromPage && !(st.step === fromPage.step && st.i === fromPage.i)) {
+    return menu([{ text: T(lang, "🙂 ఆ ఆట అయిపోయింది. కొత్తది ఎంచుకో!", "🙂 That game is already over. Pick a new one!") }]);
+  }
   if (active && st.step === "name" && !isEntry(t)) {
     const nick = /^(skip|వద్దు|0)$/i.test(t) ? null : t.replace(/[^\p{L}\p{M} ]/gu, "").trim().slice(0, 20) || null;
     await save({ nickname: nick });
@@ -236,7 +280,8 @@ export async function handleKids(m: Inbound, lang: Lang, ops: KidsOps, now = Dat
     }
     if ((st.tries ?? 0) < 1) {
       await save({ state: { ...st, tries: 1, until: now + WINDOW } });
-      return [{ text: T(lang, `🤔 దగ్గరకు వచ్చావు! సూచన: ${r.hint_te}\nమళ్ళీ ప్రయత్నించు.`, `🤔 Nice try! Hint: ${r.hint_en}\nTry again.`), buttons: [backBtn(lang)] }];
+      const again = await playScreen("riddle", st.i, lang, ops, left);
+      return [{ text: T(lang, `🤔 దగ్గరకు వచ్చావు! సూచన: ${r.hint_te}\nమళ్ళీ ప్రయత్నించు.`, `🤔 Nice try! Hint: ${r.hint_en}\nTry again.`), buttons: [backBtn(lang)] }, ...(again ? [again] : [])];
     }
     await save({ state: { ...keep, step: "menu", until: now + WINDOW } });
     return [{ text: T(lang, `జవాబు: ${r.say_te}! 😄 తర్వాతది తప్పకుండా చెప్తావు.`, `It's ${r.say_en}! 😄 You'll get the next one.`), buttons: nextBtns(lang, KB.riddle, ["🧩 ఇంకో కథ", "🧩 Next riddle"]) }];
@@ -251,7 +296,8 @@ export async function handleKids(m: Inbound, lang: Lang, ops: KidsOps, now = Dat
     if (got === null) return [{ text: T(lang, "అంకె పంపు (ఉదా: 7).", "Send a number (e.g. 7)."), buttons: [backBtn(lang)] }];
     if ((st.tries ?? 0) < 1) {
       await save({ state: { ...st, tries: 1, until: now + WINDOW } });
-      return [{ text: T(lang, "🤔 దాదాపు! వేళ్ళతో లెక్కపెట్టి మళ్ళీ చెప్పు ✋", "🤔 Almost! Count on your fingers and try again ✋"), buttons: [backBtn(lang)] }];
+      const again = await playScreen("math", st.i, lang, ops, left);
+      return [{ text: T(lang, "🤔 దాదాపు! వేళ్ళతో లెక్కపెట్టి మళ్ళీ చెప్పు ✋", "🤔 Almost! Count on your fingers and try again ✋"), buttons: [backBtn(lang)] }, ...(again ? [again] : [])];
     }
     await save({ state: { ...keep, step: "menu", until: now + WINDOW } });
     return [{ text: T(lang, `జవాబు ${q.ans}. 😄 తర్వాతది నీదే!`, `The answer is ${q.ans}. 😄 The next one is yours!`), buttons: nextBtns(lang, KB.math, ["🔢 ఇంకో లెక్క", "🔢 Next puzzle"]) }];
@@ -275,12 +321,16 @@ export async function handleKids(m: Inbound, lang: Lang, ops: KidsOps, now = Dat
   if (pick === "riddle") {
     const i = (st.rc ?? Math.floor(now / 86_400_000)) % RIDDLES.length, r = RIDDLES[i]!;
     await save({ state: { ...keep, rc: i + 1, step: "riddle", i, tries: 0, until: now + WINDOW }, day, plays: plays + 1 });
+    const page = await playScreen("riddle", i, lang, ops, left - 1);
+    if (page) return [page];
     return [{ text: T(lang, `🧩 ${r.te}\n(జవాబు టైప్ చేయి)`, `🧩 ${r.en}\n(Type your answer)`), buttons: playBtns(lang, KB.riddle, ["⏭️ వేరే కథ", "⏭️ Another riddle"]) }];
   }
   if (pick === "math") {
     const i = st.mc ?? Math.floor(now / 86_400_000) % 50;
     const q = mathOf(i);
     await save({ state: { ...keep, mc: i + 1, step: "math", i, tries: 0, until: now + WINDOW }, day, plays: plays + 1 });
+    const page = await playScreen("math", i, lang, ops, left - 1);
+    if (page) return [page];
     return [{ text: `🔢 ${T(lang, q.te, q.en)}`, buttons: playBtns(lang, KB.math, ["⏭️ వేరే లెక్క", "⏭️ Another puzzle"]) }];
   }
   if (pick === "draw") {

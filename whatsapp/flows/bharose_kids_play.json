@@ -1,0 +1,94 @@
+{
+  "version": "6.0",
+  "screens": [
+    {
+      "id": "PLAY",
+      "title": "${data.title}",
+      "terminal": true,
+      "success": true,
+      "data": {
+        "title": {
+          "type": "string",
+          "__example__": "Bharose AI"
+        },
+        "cta": {
+          "type": "string",
+          "__example__": "Send"
+        },
+        "head": {
+          "type": "string",
+          "__example__": "🧩 Riddle"
+        },
+        "question": {
+          "type": "string",
+          "__example__": "What has hands but cannot clap?"
+        },
+        "l_pick": {
+          "type": "string",
+          "__example__": "Your answer"
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              }
+            }
+          },
+          "__example__": [
+            {
+              "id": "r0",
+              "title": "⏰ A clock"
+            },
+            {
+              "id": "r1",
+              "title": "🌳 A tree"
+            },
+            {
+              "id": "r2",
+              "title": "🐟 A fish"
+            }
+          ]
+        }
+      },
+      "layout": {
+        "type": "SingleColumnLayout",
+        "children": [
+          {
+            "type": "TextHeading",
+            "text": "${data.head}"
+          },
+          {
+            "type": "TextBody",
+            "text": "${data.question}"
+          },
+          {
+            "type": "RadioButtonsGroup",
+            "name": "pick",
+            "label": "${data.l_pick}",
+            "required": true,
+            "data-source": "${data.options}"
+          },
+          {
+            "type": "Footer",
+            "label": "${data.cta}",
+            "on-click-action": {
+              "name": "complete",
+              "payload": {
+                "pick": "${form.pick}"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

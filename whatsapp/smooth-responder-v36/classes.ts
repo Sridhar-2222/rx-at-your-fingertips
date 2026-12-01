@@ -9,6 +9,7 @@
 // Numbers are never shown before YES; text with phone numbers or fee words is refused by the database (one rule for
 // page and chat). People pull (the bot only tells the other side of a request they started). No medicine words, no AI.
 import type { Inbound, Lang, Out } from "./bot.ts";
+import { field, orType, rows, screenOut, type FlowIdFn } from "./screens.ts";
 
 export const KINDS = ["music", "dance", "school", "video", "craft", "sports", "elders", "other"] as const;
 export type Kind = (typeof KINDS)[number];
@@ -42,6 +43,8 @@ export type LtOps = {
   remove(n: string, id: string): Promise<void>;
   ask(n: string, post: string, name: string, share: boolean): Promise<AskRes>;
   answer(n: string, req: string, accept: boolean): Promise<AnswerRes>;
+  /** v51: full-screen page switch (temple_flows); absent / null = the chat steps only. */
+  flowId?: FlowIdFn;
 };
 
 const T = (l: Lang, te: string, en: string) => (l === "te" ? te : en);
@@ -178,7 +181,78 @@ const yesNo = (l: Lang, y: string, n: string, yt: [string, string], nt: [string,
   [{ id: y, title: T(l, yt[0], yt[1]) }, { id: n, title: T(l, nt[0], nt[1]) }];
 
 /** v42: Learn & Teach in chat. undefined = not ours (the rest of the bot goes on). */
+/** v51: "Ask to join" as one full-screen page (name + share my number?). */
+async function askScreen(l: Lang, ops: LtOps, post: string, name: string | null | undefined): Promise<Out | null> {
+  return await screenOut(ops.flowId, "bharose_class_ask", `lt:ask:${post}`, "CLASS_ASK",
+    T(l, `🙋 ఒకే స్క్రీన్‌లో అడగండి 👇 ${orType(l)}`, `🙋 Ask on ONE screen 👇 ${orType(l)}`), l, {
+      title: T(l, "🙋 తరగతిలో చేరాలి", "🙋 Ask to join"), klass: T(l, "టీచర్ ఒప్పుకుంటే ఇక్కడే చెబుతాం.", "We'll tell you here when the teacher says yes."),
+      intro: T(l, "పిల్లల కోసం అయితే: మీ పేరు + పిల్లల మొదటి పేరు. కలవకముందు డబ్బు కట్టకండి.", "For a child: your name + the child's first name. Never pay before meeting."),
+      l_name: T(l, "మీ పేరు", "Your name"), name: (name ?? "").slice(0, 40),
+      l_share: T(l, "టీచర్ ఒప్పుకుంటే మీ WhatsApp నంబర్ ఇవ్వాలా?", "If the teacher says yes, share your WhatsApp number?"),
+      shares: rows([{ id: "yes", title: T(l, "✅ ఇవ్వండి", "✅ Yes, share") }, { id: "no", title: T(l, "🙅 వద్దు", "🙅 No") }]),
+    });
+}
+/** v51: the teacher card as one full-screen page (name, kind, subjects, town, children's promise, share my number?). */
+async function cardScreen(l: Lang, ops: LtOps, name: string | null | undefined): Promise<Out | null> {
+  return await screenOut(ops.flowId, "bharose_teach_card", "lt:card", "TEACH_CARD",
+    T(l, `🧑‍🏫 మీ టీచర్ కార్డ్ ఒకే స్క్రీన్‌లో 👇 ${orType(l)}`, `🧑‍🏫 Your teacher card on ONE screen 👇 ${orType(l)}`), l, {
+      title: T(l, "🧑‍🏫 టీచర్ కార్డ్", "🧑‍🏫 Teacher card"), intro: T(l, "లెర్నర్లకు ఇది కనిపిస్తుంది — మీ నంబర్ కాదు.", "Learners see this card — never your number."),
+      l_name: T(l, "లెర్నర్లకు కనిపించే మీ పేరు", "Your name as learners see it"), name: (name ?? "").slice(0, 40),
+      l_kind: T(l, "మీరు ఏ రకం నేర్పిస్తారు?", "What kind of teaching?"), kinds: rows(KINDS.map((k) => ({ id: k, title: kindName(l, k) }))),
+      l_subj: T(l, "ఏం నేర్పిస్తారు? (కామాలతో చాలా రాయవచ్చు)", "What do you teach? (several, with commas)"),
+      l_town: T(l, "ఊరు / ప్రాంతం (ఐచ్ఛికం)", "Town / area (optional)"), promise: `🤝 ${PROMISE(l)}`,
+      l_kids: T(l, "పిల్లలకు కూడా నేర్పిస్తారా? (అవును = పై మాట ఇస్తున్నారు)", "Do you teach children too? (Yes = you make the promise above)"),
+      kidss: rows([{ id: "yes", title: T(l, "🎈 అవును, మాట ఇస్తాను", "🎈 Yes, I promise") }, { id: "no", title: T(l, "👤 పెద్దలకే", "👤 Adults only") }]),
+      l_share: T(l, "మీరు ఒప్పుకున్న లెర్నర్లకు మీ WhatsApp నంబర్ ఇవ్వాలా?", "Share your WhatsApp number with learners you say yes to?"),
+      shares: rows([{ id: "yes", title: T(l, "✅ ఇవ్వండి", "✅ Yes, share") }, { id: "no", title: T(l, "🙅 వద్దు", "🙅 No") }]),
+    });
+}
+/** The request is sent and the teacher told (typed and page answers end here). */
+async function askDone(m: Inbound, l: Lang, ops: LtOps, post: string, name: string, share: boolean): Promise<string | Out[]> {
+  try {
+    await ops.account(m.from, m.name ?? name ?? null);
+    const r = await ops.ask(m.from, post, name, share);
+    await ops.setState(m.from, null);
+    const out: Out[] = [{ text: T(l,
+      `✅ "${r.title}" కోసం అడిగాం. టీచర్ ఒప్పుకోగానే ఇక్కడే చెబుతాం.\nకలవకముందు డబ్బు కట్టకండి.\n${FOOT(l)}`,
+      `✅ Asked to join "${r.title}". We'll tell you here as soon as the teacher says yes.\nNever pay before meeting.\n${FOOT(l)}`) }];
+    if (r.teacher_wa && r.teacher_wa !== m.from) out.push({ to: r.teacher_wa, text:
+      `🙋 "${r.title}" కి కొత్త అభ్యర్థన / New request: ${name}${r.for_kids ? " (పిల్లల కోసం / for a child)" : ""}.\nజవాబు / To answer: TEACH → 🙋 Requests\n— Bharose AI · Learn & Teach` });
+    return out;
+  } catch (e) { await ops.setState(m.from, null); return reasonText(l, e); }
+}
+/** The card is saved (typed and page answers end here). */
+async function cardDone(m: Inbound, l: Lang, ops: LtOps, c: Card, share: boolean): Promise<string | Out[]> {
+  try {
+    await ops.account(m.from, m.name ?? c.name ?? null);
+    await ops.saveTeacher(m.from, { ...c, name: c.name!, kind: c.kind ?? "other" }, share);
+  } catch (e) { await ops.setState(m.from, { step: "t_name", card: {} }); return `${reasonText(l, e)}\n${T(l, "మళ్ళీ మొదలు: మీ పేరు?", "Let's start again: your name?")}`; }
+  await ops.setState(m.from, null);
+  const my = await ops.my(m.from);
+  const done: Out = { text: T(l, "✅ మీ కార్డ్ సిద్ధం!", "✅ Your card is ready!") };
+  return my?.teacher ? [done, ...teachMenu(l, my)] : [done];
+}
+/** v51: answers from the two full-screen pages, checked like the typed steps. */
+async function onPage(m: Inbound, l: Lang, ops: LtOps, flow: NonNullable<Inbound["flow"]>): Promise<string | Out[]> {
+  const d = flow.data, share = field(d, "share") === "yes";
+  const ask = /^lt:ask:([0-9a-f-]{36})$/.exec(flow.token);
+  if (ask) {
+    const name = field(d, "name");
+    if (name.length < 2 || name.length > 40) return T(l, "పేరు 2 నుండి 40 అక్షరాలు. మళ్ళీ CLASSES పంపండి.", "A name of 2 to 40 letters, please. Send CLASSES again.");
+    return await askDone(m, l, ops, ask[1]!, name, share);
+  }
+  if (flow.token === "lt:card") {
+    const name = field(d, "name"), kind = field(d, "kind"), subjects = splitSubjects(field(d, "subjects")), town = field(d, "town");
+    if (name.length < 2 || name.length > 40 || !(KINDS as readonly string[]).includes(kind) || !subjects.length || town.length > 40) {
+      return T(l, "కార్డ్‌లో కొన్ని వివరాలు సరిగా లేవు. TEACH CARD పంపి మళ్ళీ నింపండి.", "Some details on the card were not right. Send TEACH CARD and fill it again.");
+    }
+    return await cardDone(m, l, ops, { name, kind: kind as Kind, subjects, town: town || null, kids: field(d, "kids") === "yes" }, share);
+  }
+  return T(l, "ఇది పాతది. CLASSES లేదా TEACH పంపండి.", "That has expired. Send CLASSES or TEACH.");
+}
+
 export async function handleClasses(m: Inbound, lang: Lang, ops: LtOps): Promise<string | Out[] | undefined> {
+  if (m.flow?.token.startsWith("lt:")) return await onPage(m, lang, ops, m.flow);
   const t = w(m.text ?? "");
   const l = lang;
   const st = (await ops.state(m.from)) ?? {};
@@ -192,9 +266,11 @@ export async function handleClasses(m: Inbound, lang: Lang, ops: LtOps): Promise
     const my = await ops.my(m.from);
     if (!my?.teacher || isCard(t)) {
       await ops.setState(m.from, { step: "t_name", card: {} });
-      return T(l,
+      const typed = T(l,
         `🧑‍🏫 నేర్పించే వారికి స్వాగతం! 1 నిమిషంలో మీ కార్డ్.\nలెర్నర్లకు కనిపించే మీ పేరు ఏమిటి? (ఉదా: లలిత మేడమ్)\n${FOOT(l)}`,
         `🧑‍🏫 Welcome, teacher! Your card in 1 minute.\nYour name as learners will see it? (e.g. Lalitha Madam)\n${FOOT(l)}`);
+      const page = await cardScreen(l, ops, m.name);
+      return page ? [page, { text: typed }] : typed;
     }
     if (t === LB.ann) {
       await ops.setState(m.from, { step: "a_kind", ann: {} });
@@ -240,7 +316,9 @@ export async function handleClasses(m: Inbound, lang: Lang, ops: LtOps): Promise
       if (Number.isFinite(k)) return showPost(m, l, ops, st, k);
       if (t === LB.ask && st.post) {
         await ops.setState(m.from, { ...st, step: "ask_name" });
-        return T(l, "మీ పేరు? (పిల్లల కోసం అయితే మీ పేరు + పిల్లల మొదటి పేరు)", "Your name? (If it's for a child: your name + the child's first name)");
+        const typed = T(l, "మీ పేరు? (పిల్లల కోసం అయితే మీ పేరు + పిల్లల మొదటి పేరు)", "Your name? (If it's for a child: your name + the child's first name)");
+        const page = /^[0-9a-f-]{36}$/.test(st.post) ? await askScreen(l, ops, st.post, m.name) : null;
+        return page ? [page, { text: typed }] : typed;
       }
       return undefined;
     }
@@ -253,17 +331,7 @@ export async function handleClasses(m: Inbound, lang: Lang, ops: LtOps): Promise
     case "ask_share": {
       if (t !== LB.shareY && t !== LB.shareN) return [{ text: T(l, "క్రింది బటన్ నొక్కండి.", "Please tap a button below."),
         buttons: yesNo(l, LB.shareY, LB.shareN, ["✅ ఇవ్వండి", "✅ Yes, share"], ["🙅 వద్దు", "🙅 No"]) }];
-      try {
-        await ops.account(m.from, m.name ?? st.name ?? null);
-        const r = await ops.ask(m.from, st.post!, st.name!, t === LB.shareY);
-        await ops.setState(m.from, null);
-        const out: Out[] = [{ text: T(l,
-          `✅ "${r.title}" కోసం అడిగాం. టీచర్ ఒప్పుకోగానే ఇక్కడే చెబుతాం.\nకలవకముందు డబ్బు కట్టకండి.\n${FOOT(l)}`,
-          `✅ Asked to join "${r.title}". We'll tell you here as soon as the teacher says yes.\nNever pay before meeting.\n${FOOT(l)}`) }];
-        if (r.teacher_wa && r.teacher_wa !== m.from) out.push({ to: r.teacher_wa, text:
-          `🙋 "${r.title}" కి కొత్త అభ్యర్థన / New request: ${st.name}${r.for_kids ? " (పిల్లల కోసం / for a child)" : ""}.\nజవాబు / To answer: TEACH → 🙋 Requests\n— Bharose AI · Learn & Teach` });
-        return out;
-      } catch (e) { await ops.setState(m.from, null); return reasonText(l, e); }
+      return await askDone(m, l, ops, st.post!, st.name!, t === LB.shareY);
     }
 
     // ---- teacher card ----
@@ -299,15 +367,7 @@ export async function handleClasses(m: Inbound, lang: Lang, ops: LtOps): Promise
     }
     case "t_phone": {
       if (t !== LB.phY && t !== LB.phN) return T(l, "క్రింది బటన్ నొక్కండి.", "Please tap a button below.");
-      const c = st.card ?? {};
-      try {
-        await ops.account(m.from, m.name ?? c.name ?? null);
-        await ops.saveTeacher(m.from, { ...c, name: c.name!, kind: c.kind ?? "other" }, t === LB.phY);
-      } catch (e) { await ops.setState(m.from, { step: "t_name", card: {} }); return `${reasonText(l, e)}\n${T(l, "మళ్ళీ మొదలు: మీ పేరు?", "Let's start again: your name?")}`; }
-      await ops.setState(m.from, null);
-      const my = await ops.my(m.from);
-      const done: Out = { text: T(l, "✅ మీ కార్డ్ సిద్ధం!", "✅ Your card is ready!") };
-      return my?.teacher ? [done, ...teachMenu(l, my)] : [done];
+      return await cardDone(m, l, ops, st.card ?? {}, t === LB.phY);
     }
 
     // ---- announce ----

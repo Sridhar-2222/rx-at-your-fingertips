@@ -291,6 +291,18 @@ export async function processRow(id: number, deps: Deps, env: Env) {
       // problem here never stops the rest of the bot.
       const td = deps.temple ? await handleTemple(m, lang, deps.temple).catch((e) => { deps.log("temple_error", { e: String((e as Error)?.message ?? e).slice(0, 120) }); return undefined; }) : undefined;
       if (td !== undefined) return td;
+      // v51: an answer from a full-screen page goes straight to the part of the bot that sent it (by its token), so a
+      // step waiting elsewhere can never take it.
+      if (m.flow) {
+        const tk = m.flow.token;
+        const pg = tk.startsWith("hj:") && deps.hj ? await handleHj(m, lang, deps.hj)
+          : tk.startsWith("wj:") && deps.waJobs ? await handleWaJobs(m, lang, deps.waJobs)
+          : tk.startsWith("kids:") && kids ? await handleKids(m, lang, kids)
+          : tk.startsWith("ic:") && icircles ? await handleCircles(m, lang, icircles).catch(() => undefined)
+          : tk.startsWith("lt:") && deps.classes ? await handleClasses(m, lang, deps.classes).catch((e) => { deps.log("lt_error", { err: String(e).slice(0, 120) }); return undefined; })
+          : undefined;
+        if (pg !== undefined) return pg;
+      }
       // v36: hospital and ambulance numbers in chat (HOSPITAL [district or town], 7 on the front desk).
       const cr = deps.care ? await handleCare(m, lang, deps.care) : undefined;
       if (cr !== undefined) return cr;
@@ -485,6 +497,19 @@ export async function handle(req: Request, deps: Deps, env: Env): Promise<Respon
 export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void, env?: Env): Deps {
   const must = <T extends { error: unknown }>(r: T) => { if (r.error) throw new Error(String((r.error as { message?: string }).message ?? r.error)); return r; };
   const log: Deps["log"] = (event, data = {}) => console.log(JSON.stringify({ fn: "smooth-responder", event, ...data }));
+  // v48 + v51: WhatsApp Flow screens. temple_flows (server-only) maps a page name (temple_* and bharose_*) to its
+  // published flow id; enabled=false or no row = the typed chat steps. Read at most once a minute per running copy,
+  // so switching a page off takes effect quickly. Shared by the Temple, jobs, Kids, Circles and Learn & Teach pages.
+  const flowCache = { at: 0, map: new Map<string, string>() };
+  const flowIdOf = async (name: string): Promise<string | null> => {
+    if (Date.now() - flowCache.at > 60_000) {
+      const r = await db.from("temple_flows").select("name, flow_id").eq("enabled", true);
+      if (r.error) { log("temple_flows_failed"); return null; }
+      flowCache.map = new Map(((r.data ?? []) as { name: string; flow_id: string }[]).filter((x) => /^\d{6,25}$/.test(x.flow_id)).map((x) => [x.name, x.flow_id]));
+      flowCache.at = Date.now();
+    }
+    return flowCache.map.get(name) ?? null;
+  };
   const store: BotStore = {
     async claimEvent(id, from, kind) {
       const ins = await db.from("wa_events").insert({ wa_message_id: id, from_number: from, kind });
@@ -916,6 +941,7 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
   // v38: Kids' Corner. kids_* tables are service-role only (migration 20261130120000_kids_corner). Only a HOST's clip is
   // ever downloaded (and re-uploaded to our number); children's photos, clips and voice notes are never fetched.
   const kidsOps: KidsOps = {
+    flowId: flowIdOf, // v51: full-screen pages (temple_flows)
     async get(n) {
       const r = must(await db.from("kids_players").select("consent_at, nickname, state, day, plays").eq("phone", n).maybeSingle());
       return (r.data as KidsRow | null) ?? null;
@@ -988,6 +1014,7 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
   // as the number's own account, so the page's rules (no phones or fee words, children's promise, phones after YES) hold.
   const ltRpc = async (fn: string, args: Record<string, unknown>) => must(await db.rpc(fn, args)).data;
   const classes: LtOps = {
+    flowId: flowIdOf, // v51: full-screen pages (temple_flows)
     async state(n) { return ((await ltRpc("lt_wa_state_get", { p_number: n })) ?? null) as Awaited<ReturnType<LtOps["state"]>>; },
     async setState(n, s) { await ltRpc("lt_wa_state_set", { p_number: n, p_state: s ?? {} }); },
     async browse(kids) { return ((await ltRpc("lt_wa_browse", { p_kids: kids, p_q: "" })) ?? []) as Awaited<ReturnType<LtOps["browse"]>>; },
@@ -1013,18 +1040,6 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
   const nowIso = () => new Date().toISOString();
   const TD_ALPHA = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
   const rand = (len: number, alpha: string) => { const b = crypto.getRandomValues(new Uint8Array(len)); return Array.from(b, (x) => alpha[x % alpha.length]).join(""); };
-  const flowCache = { at: 0, map: new Map<string, string>() };
-  // v48/v51: temple_flows (server-only) maps a screen name to its published flow id; enabled=false or no row = the typed
-  // steps. Shared by Temple Doorway and the full-screen auto page ("auto_book"). Read at most once a minute per copy.
-  const flowIdOf = async (name: string): Promise<string | null> => {
-    if (Date.now() - flowCache.at > 60_000) {
-      const r = await db.from("temple_flows").select("name, flow_id").eq("enabled", true);
-      if (r.error) { log("temple_flows_failed"); return null; }
-      flowCache.map = new Map(((r.data ?? []) as { name: string; flow_id: string }[]).filter((x) => /^\d{6,25}$/.test(x.flow_id)).map((x) => [x.name, x.flow_id]));
-      flowCache.at = Date.now();
-    }
-    return flowCache.map.get(name) ?? null;
-  };
   const templeOps: TempleOps = {
     botNumber: (env?.("BS_BOT_NUMBER") ?? "917842449808").replace(/\D/g, "") || "917842449808",
     async user(n) {
@@ -1153,6 +1168,7 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
   // v40: Interest Circles. ic_* functions are service-role only (migration 20261130120000_interest_circles).
   const icRpc = async (fn: string, args: Record<string, unknown>) => must(await db.rpc(fn, args)).data;
   const icircles: NonNullable<Deps["icircles"]> = {
+    flowId: flowIdOf, // v51: full-screen pages (temple_flows)
     async me(n) { return ((await icRpc("ic_me_svc", { p_phone: n })) ?? { known: false }) as IcMe; },
     async list(n) { return ((await icRpc("ic_list_svc", { p_phone: n })) ?? []) as Awaited<ReturnType<IcOps["list"]>>; },
     async pick(n, k) { const r = (await icRpc("ic_pick_svc", { p_phone: n, p_n: k })) ?? { ok: false }; log("ic_pick", { ok: !!r.ok, reason: r.reason ?? null }); return r; },
@@ -1290,6 +1306,7 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
     return { bytes, mime };
   };
   const hj: HjOps = {
+    flowId: flowIdOf, // v51: full-screen pages (temple_flows)
     appUrl: env?.("HJ_APP_URL") || "https://karimnagar-health-connect.lovable.app",
     async state(n) {
       const r = must(await db.from("wa_pending").select("action, payload, expires_at").eq("wa_number", n).maybeSingle());
@@ -1348,6 +1365,7 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
   const seekerOf = (r: Record<string, unknown> | null): WaSeeker | null => r ? { number: String(r.wa_number), code: String(r.code),
     p: r.profile as WaSeeker["p"], proofs: (r.proof_paths as string[] | null) ?? [] } : null;
   const waJobs: WaJobsOps = {
+    flowId: flowIdOf, // v51: full-screen pages (temple_flows)
     async state(n) {
       const r = must(await db.from("wa_pending").select("action, payload, expires_at").eq("wa_number", n).maybeSingle());
       if (!r.data || new Date(r.data.expires_at).getTime() < Date.now()) return { st: null, other: false };
@@ -1432,7 +1450,7 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
     },
     async startResume(n, l) {
       const r = await handleHj({ id: "jobs-menu", from: n, text: "HEALTH JOBS", kind: "text", phoneNumberId: null }, l, hj);
-      return [{ text: r ?? "" }];
+      return Array.isArray(r) ? r : [{ text: r ?? "" }];
     },
     async proofLinks(paths) {
       const out: string[] = [];

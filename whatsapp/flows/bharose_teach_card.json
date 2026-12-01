@@ -1,0 +1,212 @@
+{
+  "version": "6.0",
+  "screens": [
+    {
+      "id": "TEACH_CARD",
+      "title": "${data.title}",
+      "terminal": true,
+      "success": true,
+      "data": {
+        "title": {
+          "type": "string",
+          "__example__": "Bharose AI"
+        },
+        "cta": {
+          "type": "string",
+          "__example__": "Send"
+        },
+        "intro": {
+          "type": "string",
+          "__example__": "Your teacher card in one page."
+        },
+        "l_name": {
+          "type": "string",
+          "__example__": "Your name as learners see it"
+        },
+        "name": {
+          "type": "string",
+          "__example__": "Lalitha Madam"
+        },
+        "l_kind": {
+          "type": "string",
+          "__example__": "What kind of teaching?"
+        },
+        "kinds": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              }
+            }
+          },
+          "__example__": [
+            {
+              "id": "music",
+              "title": "Music"
+            }
+          ]
+        },
+        "l_subj": {
+          "type": "string",
+          "__example__": "What do you teach? (several, with commas)"
+        },
+        "l_town": {
+          "type": "string",
+          "__example__": "Town / area (optional)"
+        },
+        "promise": {
+          "type": "string",
+          "__example__": "Promise for children's classes"
+        },
+        "l_kids": {
+          "type": "string",
+          "__example__": "Do you teach children too?"
+        },
+        "kidss": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              }
+            }
+          },
+          "__example__": [
+            {
+              "id": "yes",
+              "title": "Yes, I promise"
+            },
+            {
+              "id": "no",
+              "title": "Adults only"
+            }
+          ]
+        },
+        "l_share": {
+          "type": "string",
+          "__example__": "Share your number with learners you say yes to?"
+        },
+        "shares": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              }
+            }
+          },
+          "__example__": [
+            {
+              "id": "yes",
+              "title": "Yes, share"
+            },
+            {
+              "id": "no",
+              "title": "No"
+            }
+          ]
+        }
+      },
+      "layout": {
+        "type": "SingleColumnLayout",
+        "children": [
+          {
+            "type": "TextBody",
+            "text": "${data.intro}"
+          },
+          {
+            "type": "TextInput",
+            "name": "name",
+            "label": "${data.l_name}",
+            "input-type": "text",
+            "required": true,
+            "min-chars": 2,
+            "max-chars": 40,
+            "init-value": "${data.name}"
+          },
+          {
+            "type": "Dropdown",
+            "name": "kind",
+            "label": "${data.l_kind}",
+            "required": true,
+            "data-source": "${data.kinds}"
+          },
+          {
+            "type": "TextInput",
+            "name": "subjects",
+            "label": "${data.l_subj}",
+            "input-type": "text",
+            "required": true,
+            "min-chars": 2,
+            "max-chars": 200
+          },
+          {
+            "type": "TextInput",
+            "name": "town",
+            "label": "${data.l_town}",
+            "input-type": "text",
+            "required": false,
+            "max-chars": 40
+          },
+          {
+            "type": "TextBody",
+            "text": "${data.promise}"
+          },
+          {
+            "type": "RadioButtonsGroup",
+            "name": "kids",
+            "label": "${data.l_kids}",
+            "required": true,
+            "data-source": "${data.kidss}",
+            "init-value": "no"
+          },
+          {
+            "type": "RadioButtonsGroup",
+            "name": "share",
+            "label": "${data.l_share}",
+            "required": true,
+            "data-source": "${data.shares}",
+            "init-value": "yes"
+          },
+          {
+            "type": "Footer",
+            "label": "${data.cta}",
+            "on-click-action": {
+              "name": "complete",
+              "payload": {
+                "name": "${form.name}",
+                "kind": "${form.kind}",
+                "subjects": "${form.subjects}",
+                "town": "${form.town}",
+                "kids": "${form.kids}",
+                "share": "${form.share}"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
