@@ -387,14 +387,15 @@ Deno.test("temple v46: 🖥️ Temple screen sends a one-time signed-in link tha
   const r = await say(db, A, "td:web");
   assertEquals(asked, [A]);
   const text = allText(r);
-  assert(text.includes("/temple?c=0123456789abcdef01234567"));
+  assert(r!.some((o) => o.cta?.url.includes("/temple?c=0123456789abcdef01234567")));   // v61: a button, no visible link
+  assert(!text.includes("http"));
   assert(text.includes("once, for 15 minutes"));
   const { cleanBody, hostsFrom } = await import("./chatonly.ts");
   const body = outBody(r![0]!, A);
   const cleaned = cleanBody(body, hostsFrom("https://rx-fingertip.lovable.app"));
   assertEquals(cleaned.cut, 0);
   // typed words work too, and a page link to any other path is still cut
-  assert(allText(await say(db, A, "temple screen")).includes("/temple?c="));
+  assert((await say(db, A, "temple screen"))!.some((o) => o.cta?.url.includes("/temple?c=")));
   assertEquals(cleanBody({ type: "text", text: { body: "Open: https://rx-fingertip.lovable.app/pharmacy" } }, hostsFrom(null)).cut, 1);
 });
 

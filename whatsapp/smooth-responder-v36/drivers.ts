@@ -160,7 +160,8 @@ export async function handleDriver(m: Inbound, lang: Lang, ops: DriverOps): Prom
   if (text === B.screen || isScreenWord(text)) {
     const link = ops.screenLink ? await ops.screenLink(n).catch(() => null) : null;
     if (!link) return [{ text: T(lang, "స్క్రీన్ ఇప్పుడు అందుబాటులో లేదు. కొంచెం తర్వాత ప్రయత్నించండి.", "The screen is not available right now. Try a little later.") }, await menu()];
-    return [{ text: T(lang, `డ్రైవర్ స్క్రీన్ ఇక్కడ తెరుచుకుంటుంది:\n${link}\nఈ లింక్ 10 నిమిషాలు, ఒక్కసారే పనిచేస్తుంది. ఎవరికీ పంపకండి.`, `Your driver screen opens here:\n${link}\nThis link works once, for 10 minutes. Do not forward it.`) }, await menu()];
+    // v61 (owner, 1 Dec 2026: "the link must not show, the person just shifts into the screen"): one button, no visible link.
+    return [{ text: "డ్రైవర్ స్క్రీన్ తెరవడానికి కింద నొక్కండి. ఈ బటన్ 10 నిమిషాలు, ఒక్కసారే పనిచేస్తుంది.", cta: { button: "డ్రైవర్ స్క్రీన్", url: link } }, await menu()];
   }
 
   // ---- menu / online / offline ----
