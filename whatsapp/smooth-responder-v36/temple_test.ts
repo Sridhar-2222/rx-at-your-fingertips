@@ -1,7 +1,7 @@
 import { assert, assertEquals } from "jsr:@std/assert@1";
-import { codeIn, handleTemple, parseWhen, textProblem, youtubeOf, BLESS_PER_HOUR, REPORTS_TO_HIDE, WRONG_CODES_PER_HOUR,
+import { codeIn, handleTemple, parseWhen, poojaAt, POOJA_TIMES, textProblem, youtubeOf, BLESS_PER_HOUR, REPORTS_TO_HIDE, WRONG_CODES_PER_HOUR,
   type Act, type TEvent, type Temple, type TempleOps, type TUser } from "./temple.ts";
-import { outBody, type Inbound, type Out } from "./bot.ts";
+import { flowReply, outBody, parsePayload, type Inbound, type Out } from "./bot.ts";
 
 const A = "919000000001", B = "919000000002", C = "919000000003";
 const NOW = Date.UTC(2026, 10, 30, 6, 0, 0); // 11:30 IST
@@ -402,4 +402,125 @@ Deno.test("temple v46: without a screen link (not set up) the reply says so calm
   const db = fakeDb();
   await register(db, A, "Sridhar", "watcher");
   assert(allText(await say(db, A, "td:web")).includes("not available right now"));
+});
+
+// ---- v48: WhatsApp Flow screens
+const FLOW_IDS: Record<string, string> = { temple_signup: "1000001", temple_add: "1000002", temple_live: "1000003", temple_pooja: "1000004", temple_bless: "1000005" };
+function flowDb() { const db = fakeDb(); db.ops.flowId = async (n) => FLOW_IDS[n] ?? null; return db; }
+const answer = (db: Db, from: string, token: string, data: Record<string, string>) => say(db, from, "", { kind: "interactive", flow: { token, data } });
+const flowOf = (o: Out[] | undefined) => (o ?? []).find((x) => x.flow)?.flow;
+
+Deno.test("temple v48: nfm_reply is parsed into Inbound.flow; odd answers are dropped", () => {
+  assertEquals(flowReply('{"flow_token":"td:reg","name":"Ravi","role":"uploader","n":3,"x":{"a":1}}'), { token: "td:reg", data: { name: "Ravi", role: "uploader", n: "3" } });
+  assertEquals(flowReply("not json"), undefined);
+  assertEquals(flowReply('{"name":"no token"}'), undefined);
+  const p = { entry: [{ changes: [{ value: { metadata: { phone_number_id: "p1" }, messages: [{ id: "w1", from: A, type: "interactive",
+    interactive: { type: "nfm_reply", nfm_reply: { name: "flow", body: "Sent", response_json: '{"flow_token":"td:live","title":"Aarti"}' } } }] } }] }] };
+  const m = parsePayload(p).messages[0]!;
+  assertEquals(m.text, "");
+  assertEquals(m.flow, { token: "td:live", data: { title: "Aarti" } });
+});
+
+Deno.test("temple v48: sign-up is one screen (name from the profile, role) and typing still works", async () => {
+  const db = flowDb();
+  await say(db, A, "TEMPLE");
+  const o = await say(db, A, "td:rl:en", { name: "Ravi Kumar" });
+  const f = flowOf(o)!;
+  assertEquals([f.id, f.token, f.screen, (f.data as Record<string, unknown>).name], ["1000001", "td:reg", "REGISTER", "Ravi Kumar"]);
+  const body = outBody(o![0]!, A) as Record<string, any>;
+  assertEquals(body.interactive.type, "flow");
+  assertEquals(body.interactive.action.parameters.flow_action_payload.screen, "REGISTER");
+  assertEquals(body.interactive.action.parameters.flow_message_version, "3");
+  // a bad name gets the screen again, nothing registered
+  const bad = await answer(db, A, "td:reg", { name: "call 9876543210", role: "watcher" });
+  assert(flowOf(bad)); assertEquals(db.users.get(A)!.registered_at, null);
+  const ok = await answer(db, A, "td:reg", { name: "Ravi", role: "uploader" });
+  assertEquals([db.users.get(A)!.display_name, db.users.get(A)!.role, !!db.users.get(A)!.registered_at], ["Ravi", "uploader", true]);
+  assert(ids(ok).includes("td:u_live"));
+  // typed path with screens on: still language → name → role
+  await say(db, B, "TEMPLE"); await say(db, B, "td:rl:te"); await say(db, B, "Lakshmi");
+  await say(db, B, "td:rr:watcher");
+  assertEquals([db.users.get(B)!.display_name, db.users.get(B)!.role], ["Lakshmi", "watcher"]);
+});
+
+Deno.test("temple v48: add-temple screen keeps deity, timings, festivals, about; then asks the location", async () => {
+  const db = flowDb();
+  await register(db, A, "Ravi", "uploader");
+  assertEquals(flowOf(await say(db, A, "td:u_temple"))?.screen, "ADD_TEMPLE");
+  const bad = await answer(db, A, "td:tpl", { name: "S", town: "Karimnagar" });
+  assert(flowOf(bad)); assertEquals(db.temples.length, 0);
+  const o = await answer(db, A, "td:tpl", { name: "Sri Rama Temple", town: "Karimnagar", deity: "Sri Rama", timings: "6 AM – 12 PM, 4 – 8 PM", festivals: "Sri Rama Navami", about: "" });
+  assert(o![0]!.askLocation);
+  await say(db, A, "", { kind: "location", loc: { lat: 18.43, lng: 79.12 } });
+  const t = db.temples[0] as Temple & Record<string, unknown>;
+  assertEquals([t.name, t.town, t.deity, t.timings, t.festivals, t.about, t.lat], ["Sri Rama Temple", "Karimnagar", "Sri Rama", "6 AM – 12 PM, 4 – 8 PM", "Sri Rama Navami", null, 18.43]);
+});
+
+Deno.test("temple v48: live darshan screen creates the event; watchers cannot; bad link asks again", async () => {
+  const db = flowDb();
+  await register(db, A, "Ravi", "uploader");
+  await register(db, B, "Lakshmi", "watcher");
+  const tp = await db.ops.addTemple({ name: "Vemulawada", town: "Vemulawada", lat: null, lng: null, added_by: A });
+  const scr = flowOf(await say(db, A, "td:u_live"))!;
+  const temples = (scr.data as { temples: { id: string }[] }).temples;
+  assertEquals(temples.map((t) => t.id), [tp.id, "none"]);
+  assert(flowOf(await answer(db, A, "td:live", { title: "Morning aarti", link: "https://example.com/x", vis: "pub" })));
+  assertEquals(db.events.length, 0);
+  const o = await answer(db, A, "td:live", { title: "Morning aarti", temple: tp.id, link: "https://youtu.be/dQw4w9WgXcQ", vis: "pub" });
+  const e = db.events[0]!;
+  assertEquals([e.event_type, e.status, e.is_public, e.temple_id, e.youtube_url], ["darshan", "live", true, tp.id, "https://www.youtube.com/watch?v=dQw4w9WgXcQ"]);
+  assert(allText(o).includes(e.code));
+  await answer(db, A, "td:live", { title: "Evening aarti", temple: "none", link: "https://youtu.be/dQw4w9WgXcQ", vis: "fam" });
+  assertEquals([db.events[1]!.is_public, db.events[1]!.temple_id], [false, null]);
+  assertEquals(allText(await answer(db, B, "td:live", { title: "Not mine", link: "https://youtu.be/dQw4w9WgXcQ", vis: "pub" })).includes("uploaders"), true);
+  assertEquals(db.events.length, 2);
+});
+
+Deno.test("temple v48: pooja screen — date + India time; past or far times are refused", async () => {
+  const db = flowDb();
+  await register(db, A, "Ravi", "uploader");
+  const scr = flowOf(await say(db, A, "td:u_pooja"))!;
+  const d = scr.data as Record<string, unknown>;
+  assertEquals([d.min_date, d.max_date], ["2026-11-30", "2027-01-29"]);
+  assertEquals(POOJA_TIMES.length, 34); assertEquals(POOJA_TIMES[0], { id: "05:00", title: "5:00 AM" }); assertEquals(POOJA_TIMES.at(-1), { id: "21:30", title: "9:30 PM" });
+  assertEquals(poojaAt("2026-12-01", "07:00"), Date.UTC(2026, 11, 1, 1, 30));
+  assertEquals(poojaAt(String(Date.UTC(2026, 11, 1, 0, 0) - 5.5 * 3_600_000), "07:00"), Date.UTC(2026, 11, 1, 1, 30));
+  assertEquals(poojaAt("2026-12-01", "7am"), null);
+  assert(flowOf(await answer(db, A, "td:pooja", { title: "Satyanarayana Vratham", date: "2026-11-29", time: "07:00" })));
+  assert(flowOf(await answer(db, A, "td:pooja", { title: "Satyanarayana Vratham", date: "2027-03-01", time: "07:00" })));
+  assert(flowOf(await answer(db, A, "td:pooja", { title: "Satyanarayana Vratham", date: "2026-12-01", time: "07:00", link: "www.example.com" })));
+  assertEquals(db.events.length, 0);
+  await answer(db, A, "td:pooja", { title: "Satyanarayana Vratham", date: "2026-12-01", time: "07:00", link: "" });
+  const e = db.events[0]!;
+  assertEquals([e.event_type, e.status, e.is_public, e.starts_at, e.youtube_url], ["family_pooja", "scheduled", false, new Date(Date.UTC(2026, 11, 1, 1, 30)).toISOString(), null]);
+});
+
+Deno.test("temple v48: blessing screen sends to the uploader; limits and checks as typed; works after the step expired", async () => {
+  const db = flowDb();
+  await register(db, A, "Ravi", "uploader");
+  await register(db, B, "Lakshmi", "watcher");
+  const e = await liveEvent(db, true);
+  const scr = flowOf(await say(db, B, `td:b:${e.code}`))!;
+  assertEquals([scr.token, scr.screen], [`td:bless:${e.code}`, "BLESS"]);
+  assert(flowOf(await answer(db, B, scr.token, { text: "call me 98765 43210" })));
+  db.tick(2 * 3_600_000); // the step has long expired: the screen answer still counts
+  const o = await answer(db, B, scr.token, { text: "Sarve jana sukhino bhavantu 🙏" });
+  assertEquals(db.acts.filter((a) => a.action === "blessing").map((a) => a.note), ["Sarve jana sukhino bhavantu 🙏"]);
+  assertEquals(o!.find((x) => x.to === A)?.text?.includes("Lakshmi"), true);
+  for (let i = 0; i < BLESS_PER_HOUR; i++) await answer(db, B, scr.token, { text: `Blessing ${i}` });
+  assertEquals(db.acts.filter((a) => a.action === "blessing").length, BLESS_PER_HOUR);
+  // a family-only event cannot be blessed by someone without the code
+  const fam = await liveEvent(db, false);
+  assert(allText(await answer(db, C, `td:bless:${fam.code}`, { text: "hello" })).length > 0);
+  assertEquals(db.acts.filter((a) => a.event_id === fam.id).length, 0);
+});
+
+Deno.test("temple v48: screens that are not ours, or no flow id, leave everything as before", async () => {
+  const db = flowDb();
+  assertEquals(await answer(db, A, "jb:apply", { x: "1" }), undefined);
+  const plain = fakeDb();
+  await register(plain, A, "Ravi", "uploader");
+  const o = await say(plain, A, "td:u_temple");
+  assertEquals(flowOf(o), undefined);
+  assert(allText(o).includes("temple's name"));
 });
