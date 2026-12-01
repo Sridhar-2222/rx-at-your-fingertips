@@ -206,8 +206,7 @@ Deno.test("v36d: a passenger (booked before) gets the auto question on Hi and bo
   const { ops, calls } = fake();
   ops.isPassenger = async () => true;
   const h = await passengerHome(msg({ text: "Hi" }), "en", ops);
-  assert(h?.[0]?.image?.caption?.includes("Where to?"));
-  assert(h?.[0]?.image?.caption?.includes("All services: 0"));
+  assertEquals(h, undefined);   // v61: Hi is the native list (homemenu.ts)
   const r = await passengerHome(msg({ text: "Kothirampur" }), "en", ops);
   assertEquals(r?.[0]?.askLocation, true);
   assertEquals(calls, ["book:KOTHIRAMPUR"]);
@@ -278,13 +277,12 @@ Deno.test("v51 full screen: the page's answer books like a typed place and asks 
   assertEquals(await handleAutos(msg({ kind: "interactive", text: "", flow: { token: "td:reg", data: { name: "x" } } }), "te", fake().ops), undefined);
 });
 
-Deno.test("v51 full screen: a returning passenger's Hi opens the page too", async () => {
+Deno.test("v51 full screen: a returning passenger's Hi no longer opens the page (v61 list)", async () => {
   const f = fake();
   f.ops.isPassenger = async () => true;
   f.ops.flowId = async () => "1713851213765467";
   const r = await passengerHome(msg({ text: "Hi" }), "te", f.ops);
-  assertEquals(r?.[0]?.flow?.token, "auto:book");
-  assert(r?.[0]?.text?.includes("నమస్తే"));
+  assertEquals(r, undefined);   // v61: Hi is the native list (homemenu.ts), not the auto page
 });
 
 Deno.test("v51c: AUTO sends the large poster (link, 4:5) with the question as its caption", async () => {
