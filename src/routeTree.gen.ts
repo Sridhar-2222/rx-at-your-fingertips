@@ -15,6 +15,7 @@ import { Route as AboutRouteImport } from './routes/about'
 import { Route as AppsRouteImport } from './routes/apps'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ChemistRouteImport } from './routes/chemist'
+import { Route as CircleRouteImport } from './routes/circle'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as DeleteAccountRouteImport } from './routes/delete-account'
 import { Route as DietPlanRouteImport } from './routes/diet-plan'
@@ -23,7 +24,6 @@ import { Route as DistributorRouteImport } from './routes/distributor'
 import { Route as DoctorRouteImport } from './routes/doctor'
 import { Route as DoctorsRouteImport } from './routes/doctors'
 import { Route as DriverRouteImport } from './routes/driver'
-import { Route as CircleRouteImport } from './routes/circle'
 import { Route as FeatureChecksRouteImport } from './routes/feature-checks'
 import { Route as HospitalRouteImport } from './routes/hospital'
 import { Route as KidsRouteImport } from './routes/kids'
@@ -31,6 +31,7 @@ import { Route as LearnRouteImport } from './routes/learn'
 import { Route as LearnTeachRouteImport } from './routes/learn-teach'
 import { Route as OrdersTransportRouteImport } from './routes/orders-transport'
 import { Route as PagesPrivacyRouteImport } from './routes/pages-privacy'
+import { Route as PassengerRouteImport } from './routes/passenger'
 import { Route as PatientRouteImport } from './routes/patient'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
@@ -191,6 +192,11 @@ const ChemistRoute = ChemistRouteImport.update({
   path: '/chemist',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CircleRoute = CircleRouteImport.update({
+  id: '/circle',
+  path: '/circle',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ContactRoute = ContactRouteImport.update({
   id: '/contact',
   path: '/contact',
@@ -231,11 +237,6 @@ const DriverRoute = DriverRouteImport.update({
   path: '/driver',
   getParentRoute: () => rootRouteImport,
 } as any)
-const CircleRoute = CircleRouteImport.update({
-  id: '/circle',
-  path: '/circle',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const FeatureChecksRoute = FeatureChecksRouteImport.update({
   id: '/feature-checks',
   path: '/feature-checks',
@@ -269,6 +270,11 @@ const OrdersTransportRoute = OrdersTransportRouteImport.update({
 const PagesPrivacyRoute = PagesPrivacyRouteImport.update({
   id: '/pages-privacy',
   path: '/pages-privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PassengerRoute = PassengerRouteImport.update({
+  id: '/passenger',
+  path: '/passenger',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PatientRoute = PatientRouteImport.update({
@@ -965,6 +971,7 @@ export interface FileRoutesByFullPath {
   '/apps': typeof AppsRoute
   '/auth': typeof AuthRoute
   '/chemist': typeof ChemistRoute
+  '/circle': typeof CircleRoute
   '/contact': typeof ContactRoute
   '/delete-account': typeof DeleteAccountRoute
   '/diet-plan': typeof DietPlanRoute
@@ -973,7 +980,6 @@ export interface FileRoutesByFullPath {
   '/doctor': typeof DoctorRoute
   '/doctors': typeof DoctorsRoute
   '/driver': typeof DriverRoute
-  '/circle': typeof CircleRoute
   '/feature-checks': typeof FeatureChecksRoute
   '/hospital': typeof HospitalRoute
   '/kids': typeof KidsRoute
@@ -981,6 +987,7 @@ export interface FileRoutesByFullPath {
   '/learn-teach': typeof LearnTeachRoute
   '/orders-transport': typeof OrdersTransportRoute
   '/pages-privacy': typeof PagesPrivacyRoute
+  '/passenger': typeof PassengerRoute
   '/patient': typeof PatientRoute
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -1118,6 +1125,7 @@ export interface FileRoutesByTo {
   '/apps': typeof AppsRoute
   '/auth': typeof AuthRoute
   '/chemist': typeof ChemistRoute
+  '/circle': typeof CircleRoute
   '/contact': typeof ContactRoute
   '/delete-account': typeof DeleteAccountRoute
   '/diet-plan': typeof DietPlanRoute
@@ -1126,7 +1134,6 @@ export interface FileRoutesByTo {
   '/doctor': typeof DoctorRoute
   '/doctors': typeof DoctorsRoute
   '/driver': typeof DriverRoute
-  '/circle': typeof CircleRoute
   '/feature-checks': typeof FeatureChecksRoute
   '/hospital': typeof HospitalRoute
   '/kids': typeof KidsRoute
@@ -1134,6 +1141,7 @@ export interface FileRoutesByTo {
   '/learn-teach': typeof LearnTeachRoute
   '/orders-transport': typeof OrdersTransportRoute
   '/pages-privacy': typeof PagesPrivacyRoute
+  '/passenger': typeof PassengerRoute
   '/patient': typeof PatientRoute
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -1273,6 +1281,7 @@ export interface FileRoutesById {
   '/apps': typeof AppsRoute
   '/auth': typeof AuthRoute
   '/chemist': typeof ChemistRoute
+  '/circle': typeof CircleRoute
   '/contact': typeof ContactRoute
   '/delete-account': typeof DeleteAccountRoute
   '/diet-plan': typeof DietPlanRoute
@@ -1281,7 +1290,6 @@ export interface FileRoutesById {
   '/doctor': typeof DoctorRoute
   '/doctors': typeof DoctorsRoute
   '/driver': typeof DriverRoute
-  '/circle': typeof CircleRoute
   '/feature-checks': typeof FeatureChecksRoute
   '/hospital': typeof HospitalRoute
   '/kids': typeof KidsRoute
@@ -1289,6 +1297,7 @@ export interface FileRoutesById {
   '/learn-teach': typeof LearnTeachRoute
   '/orders-transport': typeof OrdersTransportRoute
   '/pages-privacy': typeof PagesPrivacyRoute
+  '/passenger': typeof PassengerRoute
   '/patient': typeof PatientRoute
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -1428,6 +1437,7 @@ export interface FileRouteTypes {
     | '/apps'
     | '/auth'
     | '/chemist'
+    | '/circle'
     | '/contact'
     | '/delete-account'
     | '/diet-plan'
@@ -1436,7 +1446,6 @@ export interface FileRouteTypes {
     | '/doctor'
     | '/doctors'
     | '/driver'
-    | '/circle'
     | '/feature-checks'
     | '/hospital'
     | '/kids'
@@ -1444,6 +1453,7 @@ export interface FileRouteTypes {
     | '/learn-teach'
     | '/orders-transport'
     | '/pages-privacy'
+    | '/passenger'
     | '/patient'
     | '/privacy'
     | '/reset-password'
@@ -1581,6 +1591,7 @@ export interface FileRouteTypes {
     | '/apps'
     | '/auth'
     | '/chemist'
+    | '/circle'
     | '/contact'
     | '/delete-account'
     | '/diet-plan'
@@ -1589,7 +1600,6 @@ export interface FileRouteTypes {
     | '/doctor'
     | '/doctors'
     | '/driver'
-    | '/circle'
     | '/feature-checks'
     | '/hospital'
     | '/kids'
@@ -1597,6 +1607,7 @@ export interface FileRouteTypes {
     | '/learn-teach'
     | '/orders-transport'
     | '/pages-privacy'
+    | '/passenger'
     | '/patient'
     | '/privacy'
     | '/reset-password'
@@ -1735,6 +1746,7 @@ export interface FileRouteTypes {
     | '/apps'
     | '/auth'
     | '/chemist'
+    | '/circle'
     | '/contact'
     | '/delete-account'
     | '/diet-plan'
@@ -1743,7 +1755,6 @@ export interface FileRouteTypes {
     | '/doctor'
     | '/doctors'
     | '/driver'
-    | '/circle'
     | '/feature-checks'
     | '/hospital'
     | '/kids'
@@ -1751,6 +1762,7 @@ export interface FileRouteTypes {
     | '/learn-teach'
     | '/orders-transport'
     | '/pages-privacy'
+    | '/passenger'
     | '/patient'
     | '/privacy'
     | '/reset-password'
@@ -1890,6 +1902,7 @@ export interface RootRouteChildren {
   AppsRoute: typeof AppsRoute
   AuthRoute: typeof AuthRoute
   ChemistRoute: typeof ChemistRoute
+  CircleRoute: typeof CircleRoute
   ContactRoute: typeof ContactRoute
   DeleteAccountRoute: typeof DeleteAccountRoute
   DietPlanRoute: typeof DietPlanRoute
@@ -1898,7 +1911,6 @@ export interface RootRouteChildren {
   DoctorRoute: typeof DoctorRoute
   DoctorsRoute: typeof DoctorsRoute
   DriverRoute: typeof DriverRoute
-  CircleRoute: typeof CircleRoute
   FeatureChecksRoute: typeof FeatureChecksRoute
   HospitalRoute: typeof HospitalRoute
   KidsRoute: typeof KidsRoute
@@ -1906,6 +1918,7 @@ export interface RootRouteChildren {
   LearnTeachRoute: typeof LearnTeachRoute
   OrdersTransportRoute: typeof OrdersTransportRoute
   PagesPrivacyRoute: typeof PagesPrivacyRoute
+  PassengerRoute: typeof PassengerRoute
   PatientRoute: typeof PatientRoute
   PrivacyRoute: typeof PrivacyRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
@@ -2001,6 +2014,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ChemistRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/circle': {
+      id: '/circle'
+      path: '/circle'
+      fullPath: '/circle'
+      preLoaderRoute: typeof CircleRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/contact': {
       id: '/contact'
       path: '/contact'
@@ -2057,13 +2077,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DriverRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/circle': {
-      id: '/circle'
-      path: '/circle'
-      fullPath: '/circle'
-      preLoaderRoute: typeof CircleRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/feature-checks': {
       id: '/feature-checks'
       path: '/feature-checks'
@@ -2111,6 +2124,13 @@ declare module '@tanstack/react-router' {
       path: '/pages-privacy'
       fullPath: '/pages-privacy'
       preLoaderRoute: typeof PagesPrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/passenger': {
+      id: '/passenger'
+      path: '/passenger'
+      fullPath: '/passenger'
+      preLoaderRoute: typeof PassengerRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/patient': {
@@ -3204,6 +3224,7 @@ const rootRouteChildren: RootRouteChildren = {
   AppsRoute: AppsRoute,
   AuthRoute: AuthRoute,
   ChemistRoute: ChemistRoute,
+  CircleRoute: CircleRoute,
   ContactRoute: ContactRoute,
   DeleteAccountRoute: DeleteAccountRoute,
   DietPlanRoute: DietPlanRoute,
@@ -3212,7 +3233,6 @@ const rootRouteChildren: RootRouteChildren = {
   DoctorRoute: DoctorRoute,
   DoctorsRoute: DoctorsRoute,
   DriverRoute: DriverRoute,
-  CircleRoute: CircleRoute,
   FeatureChecksRoute: FeatureChecksRoute,
   HospitalRoute: HospitalRoute,
   KidsRoute: KidsRoute,
@@ -3220,6 +3240,7 @@ const rootRouteChildren: RootRouteChildren = {
   LearnTeachRoute: LearnTeachRoute,
   OrdersTransportRoute: OrdersTransportRoute,
   PagesPrivacyRoute: PagesPrivacyRoute,
+  PassengerRoute: PassengerRoute,
   PatientRoute: PatientRoute,
   PrivacyRoute: PrivacyRoute,
   ResetPasswordRoute: ResetPasswordRoute,

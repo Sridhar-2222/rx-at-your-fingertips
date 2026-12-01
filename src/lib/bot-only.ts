@@ -20,7 +20,7 @@ export const KEPT_PATHS = ["/privacy", "/pages-privacy", "/delete-account", "/te
 // temple pages and My Temple Store need a screen; the bot's "🖥️ Temple screen" button signs devotees in.
 // Driver page (owner, 1 Dec 2026: "the whole screen should turn into driver screen for the driver"): the auto driver's own screen,
 // opened from the bot's "స్క్రీన్" button with a one-time link.
-export const KEPT_SECTIONS = ["/vault/groups", "/kids", "/learn-teach", "/temple", "/driver", "/circle"] as const;
+export const KEPT_SECTIONS = ["/vault/groups", "/kids", "/learn-teach", "/temple", "/driver", "/circle", "/passenger"] as const;
 
 /** Does this pathname still show its own page in bot-only mode? ("/" shows the bot landing instead.) */
 export function pageStays(pathname: string): boolean {
