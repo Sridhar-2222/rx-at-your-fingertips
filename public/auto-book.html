@@ -17,17 +17,29 @@
   label { font-size:1.15rem; font-weight:600; }
   input { width:100%; font:inherit; font-size:1.3rem; padding:16px; border:3px solid var(--dark); border-radius:14px; background:#fff; }
   input:focus { outline:3px solid var(--brand); }
-  button { margin-top:auto; font:inherit; font-size:1.4rem; font-weight:700; padding:18px; border:0; border-radius:16px;
+  form button[type=submit] { margin-top:auto; }
+  button { margin-top:0; font:inherit; font-size:1.4rem; font-weight:700; padding:18px; border:0; border-radius:16px;
     background:var(--dark); color:#fff; }
   button:active { background:#0b1426; }
   p.note { margin:0; font-size:.95rem; color:#555; }
+  .roles { display:flex; flex-direction:column; gap:14px; padding:18px 18px calc(18px + env(safe-area-inset-bottom)); }
+  .roles button { margin-top:0; }
+  .roles button.alt { background:var(--brand); color:var(--dark); }
+  .back { background:none; color:var(--dark); font-size:1rem; padding:6px 0; text-align:left; margin:0; text-decoration:underline; }
+  [hidden] { display:none !important; }
   p.err { margin:0; color:#b00020; font-weight:600; min-height:1.2em; }
 </style>
 </head>
 <body>
 <main>
   <img class="poster" alt="Auto AI" src="https://raw.githubusercontent.com/Sridhar-2222/rx-at-your-fingertips/main/whatsapp/flows/auto-poster-big.jpg">
-  <form id="f" autocomplete="off">
+  <div class="roles" id="roles">
+    <h1>మీరు ఎవరు?</h1>
+    <button type="button" id="rp">ప్రయాణికుడు</button>
+    <button type="button" id="rd" class="alt">ఆటో డ్రైవర్</button>
+  </div>
+  <form id="f" autocomplete="off" hidden>
+    <button type="button" class="back" id="bk">వెనుకకు</button>
     <h1>ఆటో బుక్ చేయండి</h1>
     <label for="to">ఎక్కడికి వెళ్ళాలి?</label>
     <input id="to" name="to" type="text" maxlength="60" placeholder="బస్ స్టాండ్" required>
@@ -38,6 +50,10 @@
 </main>
 <script>
 (function () {
+  var roles = document.getElementById("roles");
+  document.getElementById("rp").onclick = function () { roles.hidden = true; document.getElementById("f").hidden = false; document.getElementById("to").focus(); };
+  document.getElementById("bk").onclick = function () { document.getElementById("f").hidden = true; roles.hidden = false; };
+  document.getElementById("rd").onclick = function () { location.href = "https://wa.me/917842449808?text=" + encodeURIComponent("డ్రైవర్"); };
   var BOT = "917842449808"; // bot number; the chat does the booking (no data is kept on this page)
   var f = document.getElementById("f"), to = document.getElementById("to"), err = document.getElementById("err");
   f.addEventListener("submit", function (e) {
