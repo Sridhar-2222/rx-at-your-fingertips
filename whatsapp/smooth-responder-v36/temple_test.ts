@@ -620,3 +620,18 @@ Deno.test("temple v64: NITYA opens the Nitya Bhakti button at once; the Temple m
   assert(again!.some((o) => o.cta?.url.endsWith("/temple?tab=nitya")), "followed by the Nitya Bhakti button");
   assert(menu !== undefined);
 });
+
+Deno.test("temple v74: సనాతన sends a one-time link to /temple/space that the chat-only filter keeps", async () => {
+  const db = fakeDb();
+  const seen: (string | undefined)[] = [];
+  db.ops.webLink = async (_n, path) => { seen.push(path); return `https://rx-fingertip.lovable.app/temple${path ? "/" + path : ""}?c=0123456789abcdef01234567`; };
+  await register(db, A, "Sridhar", "uploader");
+  for (const word of ["సనాతన", "Sanatana AI"]) {
+    const r = await say(db, A, word);
+    assert(r!.some((o) => o.cta?.url.includes("/temple/space?c=0123456789abcdef01234567")));
+    assert(!allText(r).includes("http"));
+  }
+  assertEquals(seen, ["space", "space"]);
+  const { cleanBody, hostsFrom } = await import("./chatonly.ts");
+  assertEquals(cleanBody({ type: "text", text: { body: "https://rx-fingertip.lovable.app/temple/space?c=ab" } }, hostsFrom("https://rx-fingertip.lovable.app")).cut, 0);
+});
