@@ -129,6 +129,15 @@ export function SpaceScreen() {
             ))}
           </select>
         )}
+        <button
+          className={`${SOFT} w-full`}
+          onClick={() => {
+            refresh();
+            void temples.refetch();
+          }}
+        >
+          🔄 రిఫ్రెష్
+        </button>
         {msg && (
           <p role="alert" className="rounded-xl bg-rose-50 px-3 py-2 text-rose-800">
             {msg}
