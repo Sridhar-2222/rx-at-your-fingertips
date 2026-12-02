@@ -453,8 +453,8 @@ export async function processRow(id: number, deps: Deps, env: Env) {
         if (deps.entry && (role === "passenger" || role === "employer")) {
           const entryId = role === "passenger" ? "ent.a.p" : "ent.j.e";
           const menu = await hookInner({ ...m, text: entryId }, lang);
-          // v73 (owner, 2 Dec 2026): the passenger page only holds photos and sends the person back to WhatsApp, so a passenger gets the booking buttons and no page button.
-          const page = role === "passenger" ? null : roleScreen(rid, lang, appUrl);
+          // v74 (owner, 2 Dec 2026: "after Hi, give them the screen option with each role"): every role gets its screen button after the role buttons.
+          const page = roleScreen(rid, lang, appUrl);
           return [...(menu == null ? [] : Array.isArray(menu) ? menu : [menu]), ...(page ?? [])];
         }
         let res: Out[] = [];
@@ -1223,12 +1223,12 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
     async pujari(n, op, temple, args) { return must(await db.rpc("temple_pj_do", { p_phone: n, p_op: op, p_temple: temple, p_args: args })).data; },
     async keepVideo(mediaId, phoneNumberId) { return await keepMediaFile(mediaId, phoneNumberId, "temple_video", "video"); },
     // v46: one-time Temple screen link (temple_web_link_svc keeps only the code's hash; 15 minutes, single use).
-    async webLink(n) {
+    async webLink(n, path) {
       const code = must(await db.rpc("temple_web_link_svc", { p_number: n })).data as string | null;
       if (!code || !/^[0-9a-f]{24}$/.test(code)) return null;
       const site = (env?.("APP_PUBLIC_URL") || "https://rx-fingertip.lovable.app").replace(/\/+$/, "");
       log("temple_web_link");
-      return `${site}/temple?c=${code}`;
+      return `${site}/temple${path === "space" ? "/space" : ""}?c=${code}`;
     },
     // v48: WhatsApp Flow screens. temple_flows (server-only) maps a screen to its published flow id; enabled=false or no
     // row = the typed steps. Read at most once a minute per running copy, so switching a screen off takes effect quickly.
