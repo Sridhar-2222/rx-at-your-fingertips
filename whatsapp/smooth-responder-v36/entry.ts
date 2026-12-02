@@ -15,8 +15,7 @@ import { homeMenu } from "./homemenu.ts";
 
 export type Service = "auto" | "jobs";
 export type Role = "passenger" | "driver" | "jobseeker" | "employer";
-/** The chat flow that runs once a role is known: auto ride search, driver home, Job Zone home, employer "post a job". */
-export type Run = "auto" | "driver" | "jobs" | "post";
+export type Run = "passenger" | "employer" | "auto" | "driver" | "jobs" | "post" | "myJobs" | "circles" | "devotee" | "pujari";
 export type EntryPref = { service: Service; role: Role };
 export type EntryInput = {
   text: string;
@@ -33,7 +32,7 @@ export type EntryPlan =
   | { kind: "reply"; out: Out[] }
   | { kind: "run"; run: Run; service: Service; role: Role; save: boolean };
 
-const ROLE_RUN: Record<Role, Run> = { passenger: "auto", driver: "driver", jobseeker: "jobs", employer: "post" };
+const ROLE_RUN: Record<Role, Run> = { passenger: "passenger", driver: "driver", jobseeker: "jobs", employer: "employer" };
 const ROLE_SERVICE: Record<Role, Service> = { passenger: "auto", driver: "auto", jobseeker: "jobs", employer: "jobs" };
 
 /** Exact entrance words only (a sentence with "auto" in it is not an entrance and keeps its old handling). */
@@ -90,7 +89,28 @@ export function driverNotReady(lang: Lang): Out {
 }
 
 /** A role's own entrance words as the chat word its flow answers to (the handler runs that word). */
-export const RUN_WORD: Record<Run, string> = { auto: "AUTO", driver: "DRIVER", jobs: "JOBS", post: "POST JOB" };
+export const RUN_WORD = {
+  auto: "AUTO", driver: "DRIVER", jobs: "JOBS", post: "POST JOB", myJobs: "MY JOBS",
+  circles: "CIRCLES", devotee: "TEMPLE", pujari: "PUJARI",
+} satisfies Record<Exclude<Run, "passenger" | "employer">, string>;
+
+const SHORTCUTS = {
+  "ent.book": { run: "auto", role: "passenger", label: ["ఆటో బుక్ చేయండి", "Book an auto"] },
+  "ent.devotee": { run: "devotee", role: "passenger", label: ["భక్తుల స్థలం", "Devotee Space"] },
+  "ent.pujari": { run: "pujari", role: "passenger", label: ["పూజారి పేజీ", "Pujari Page"] },
+  "ent.post": { run: "post", role: "employer", label: ["ఉద్యోగం ఇవ్వండి", "Post a job"] },
+  "ent.myjobs": { run: "myJobs", role: "employer", label: ["నా ఉద్యోగాలు", "My jobs"] },
+  "ent.circles": { run: "circles", role: "employer", label: ["సర్కిల్స్", "Circles"] },
+} as const;
+
+export function roleMenu(role: "passenger" | "employer", lang: Lang): Out {
+  return {
+    text: role === "passenger" ? T(lang, "ప్రయాణికుడు", "Passenger") : T(lang, "యజమాని", "Employer"),
+    buttons: Object.entries(SHORTCUTS)
+      .filter(([, shortcut]) => shortcut.role === role)
+      .map(([id, { label }]) => ({ id, title: lang === "te" ? label[0] : label[1] })),
+  };
+}
 
 /** The one decision: what this message does at the entrance. undefined = not ours, the rest of the bot answers. */
 export function planEntry(x: EntryInput): EntryPlan | undefined {
@@ -101,6 +121,10 @@ export function planEntry(x: EntryInput): EntryPlan | undefined {
   // Buttons from the entrance cards.
   const role = ({ "ent.a.p": "passenger", "ent.a.d": "driver", "ent.j.s": "jobseeker", "ent.j.e": "employer" } as Record<string, Role>)[t];
   if (role) return { kind: "run", run: ROLE_RUN[role], service: ROLE_SERVICE[role], role, save: true };
+  const shortcut = t.startsWith("ent.") ? SHORTCUTS[t as keyof typeof SHORTCUTS] : undefined;
+  if (shortcut) return {
+    kind: "run", run: shortcut.run, role: shortcut.role, service: ROLE_SERVICE[shortcut.role], save: false,
+  };
   if (t === "ent.a") return { kind: "reply", out: [entranceOut("auto", x.lang)] };
   if (t === "ent.j") return { kind: "reply", out: [entranceOut("jobs", x.lang)] };
   if (t === "ent.more" || MENU_WORDS.test(t)) return { kind: "reply", out: homeMenu(x.lang) };
