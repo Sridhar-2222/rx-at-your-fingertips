@@ -158,6 +158,7 @@ import { Route as JobzoneSkillsRouteImport } from './routes/jobzone_.skills'
 import { Route as JobzoneStaffRouteImport } from './routes/jobzone_.staff'
 import { Route as JoinCodeRouteImport } from './routes/join.$code'
 import { Route as LifeHallRouteImport } from './routes/life_.$hall'
+import { Route as LifeStoriesRouteImport } from './routes/life_.stories'
 import { Route as PIndexRouteImport } from './routes/p.index'
 import { Route as PWordRouteImport } from './routes/p.$word'
 import { Route as PassengerHelpRouteImport } from './routes/passenger_.help'
@@ -965,6 +966,11 @@ const LifeHallRoute = LifeHallRouteImport.update({
   path: '/life/$hall',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LifeStoriesRoute = LifeStoriesRouteImport.update({
+  id: '/life_/stories',
+  path: '/life/stories',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PIndexRoute = PIndexRouteImport.update({
   id: '/p/',
   path: '/p/',
@@ -1286,6 +1292,7 @@ export interface FileRoutesByFullPath {
   '/jobzone/staff': typeof JobzoneStaffRoute
   '/join/$code': typeof JoinCodeRoute
   '/life/$hall': typeof LifeHallRoute
+  '/life/stories': typeof LifeStoriesRoute
   '/p/$word': typeof PWordRoute
   '/passenger/help': typeof PassengerHelpRoute
   '/passenger/location': typeof PassengerLocationRoute
@@ -1469,6 +1476,7 @@ export interface FileRoutesByTo {
   '/jobzone/staff': typeof JobzoneStaffRoute
   '/join/$code': typeof JoinCodeRoute
   '/life/$hall': typeof LifeHallRoute
+  '/life/stories': typeof LifeStoriesRoute
   '/p/$word': typeof PWordRoute
   '/passenger/help': typeof PassengerHelpRoute
   '/passenger/location': typeof PassengerLocationRoute
@@ -1654,6 +1662,7 @@ export interface FileRoutesById {
   '/jobzone_/staff': typeof JobzoneStaffRoute
   '/join/$code': typeof JoinCodeRoute
   '/life_/$hall': typeof LifeHallRoute
+  '/life_/stories': typeof LifeStoriesRoute
   '/p/$word': typeof PWordRoute
   '/passenger_/help': typeof PassengerHelpRoute
   '/passenger_/location': typeof PassengerLocationRoute
@@ -1839,6 +1848,7 @@ export interface FileRouteTypes {
     | '/jobzone/staff'
     | '/join/$code'
     | '/life/$hall'
+    | '/life/stories'
     | '/p/$word'
     | '/passenger/help'
     | '/passenger/location'
@@ -2022,6 +2032,7 @@ export interface FileRouteTypes {
     | '/jobzone/staff'
     | '/join/$code'
     | '/life/$hall'
+    | '/life/stories'
     | '/p/$word'
     | '/passenger/help'
     | '/passenger/location'
@@ -2206,6 +2217,7 @@ export interface FileRouteTypes {
     | '/jobzone_/staff'
     | '/join/$code'
     | '/life_/$hall'
+    | '/life_/stories'
     | '/p/$word'
     | '/passenger_/help'
     | '/passenger_/location'
@@ -2326,6 +2338,7 @@ export interface RootRouteChildren {
   JobzoneStaffRoute: typeof JobzoneStaffRoute
   JoinCodeRoute: typeof JoinCodeRoute
   LifeHallRoute: typeof LifeHallRoute
+  LifeStoriesRoute: typeof LifeStoriesRoute
   PWordRoute: typeof PWordRoute
   PassengerHelpRoute: typeof PassengerHelpRoute
   PassengerLocationRoute: typeof PassengerLocationRoute
@@ -3392,6 +3405,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LifeHallRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/life_/stories': {
+      id: '/life_/stories'
+      path: '/life/stories'
+      fullPath: '/life/stories'
+      preLoaderRoute: typeof LifeStoriesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/p/': {
       id: '/p/'
       path: '/p'
@@ -3880,6 +3900,7 @@ const rootRouteChildren: RootRouteChildren = {
   JobzoneStaffRoute: JobzoneStaffRoute,
   JoinCodeRoute: JoinCodeRoute,
   LifeHallRoute: LifeHallRoute,
+  LifeStoriesRoute: LifeStoriesRoute,
   PWordRoute: PWordRoute,
   PassengerHelpRoute: PassengerHelpRoute,
   PassengerLocationRoute: PassengerLocationRoute,
