@@ -1,6 +1,6 @@
 # WhatsApp rules
 
-> **COORDINATOR: సూత్రధారి (Sutradhari), appointed by the owner on 1 Dec 2026, 11:31 IST.** Only the coordinator edits `whatsapp/smooth-responder-v36/loader/index.js`, picks version numbers and deploys the bot. Every other session: build on your own branch, finish tests, hand over a bundle named like `v56-<topic>.b64`, and do NOT touch the loader or deploy. Before any deploy the coordinator checks `bot_code_store`, the live loader and `main`, and asks the owner for one approval. Next free version: v70. Live now: v69 (role-based Hi).
+> **COORDINATOR: సూత్రధారి (Sutradhari), appointed by the owner on 1 Dec 2026, 11:31 IST.** Only the coordinator edits `whatsapp/smooth-responder-v36/loader/index.js`, picks version numbers and deploys the bot. Every other session: build on your own branch, finish tests, hand over a bundle named like `v56-<topic>.b64`, and do NOT touch the loader or deploy. Before any deploy the coordinator checks `bot_code_store`, the live loader and `main`, and asks the owner for one approval. Next free version: v71. Live now: v70 (screen links fixed).
 
 > **OWNER STANDING CONSENT (1 Dec 2026, 12:05 IST, given in chat by the owner):** every session may build, test, branch, open PRs and merge them when checks pass without asking again. The coordinator (సూత్రధారి) may deploy the bot and apply ADDITIVE database migrations (dry run first, rollback line kept) without asking again. NOT covered, still ask the owner: deleting data or dropping tables, changing secrets or tokens, messaging real users in bulk, any Meta submission, spending credits or money, anything medicine-related in WhatsApp, switching Flows ON. When a step needs the owner's login or phone, do not wait: write one line `WAITING-OWNER: <what>, <where>` in docs/HANDOVER.md and continue with the next job. The owner clears the WAITING-OWNER lines in one sitting.
 
@@ -101,3 +101,5 @@
 - v68 (1 Dec 2026): the Hi "Fingertip screen" button opens /screens (hub of all kept screens, Telugu) instead of the bot-only landing. Rollback: v67_b64 / Hm.
 
 - 2 Dec 2026 (owner: replace the Hi feature list with role-based entry): v69 = v68 + Hi asks "Who are you?" with 10 roles; a tap records the role in wa_roles (many roles per number) and opens that role's screen. Migration wa_roles (rollback: drop table public.wa_roles). Rollback to v68: CODE_ID v68_b64, sha b5772795077eab9e0e6fe4c9d40b2e0fd05aa01f8ed278cd1e0c8788146d1b4e, CLIENT_NAME Hm.
+
+- 2 Dec 2026 (owner: role screens gave an error page): v70 = v69 + every screen button opens https://rx-fingertip.lovable.app (default app URL was a project address). Rollback to v69: CODE_ID v69_b64, sha ecd4baf3bf4d2b8c8e9ecc79f549e927c713fb0b9496cba17d3d4f02b1f1d38c, CLIENT_NAME Fm.

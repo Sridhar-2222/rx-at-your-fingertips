@@ -145,7 +145,7 @@ export type Deps = {
 
 export const MAX_BODY = 1_000_000;
 export const MAX_ATTEMPTS = 8;
-export const DEFAULT_APP_URL = "https://project--f3e49536-7326-4203-921e-1eb222f08bb1.lovable.app";
+export const DEFAULT_APP_URL = "https://rx-fingertip.lovable.app";
 
 /** v16/v17: how Gemini turns a voice note into the bot's own words (say), plus what it said about a later booking.
  *  The bot then handles it like typed text. now = current time (for "tomorrow morning"). */

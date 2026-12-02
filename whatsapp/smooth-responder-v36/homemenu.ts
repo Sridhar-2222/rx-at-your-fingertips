@@ -6,6 +6,8 @@
 // so nothing new is needed inside any service. Telugu first; ENGLISH switches the list to English.
 import type { Inbound, Lang, Out } from "./bot.ts";
 
+/** v70: screen buttons always open the published site (the old default pointed at a project address that shows an error page). */
+const LIVE_APP = "https://rx-fingertip.lovable.app";
 const T = (lang: Lang, te: string, en: string) => (lang === "te" ? te : en);
 
 /** Row id → [Telugu title, English title, short note (te), short note (en), the chat word it triggers]. */
@@ -53,10 +55,10 @@ export const ROLE_SCREENS: Record<string, { path: string; word?: string; label: 
 };
 export const roleOf = (id: string) => (ROLE_SCREENS[id] ? id.slice(5) : null);
 /** The role's screen button (null for an unknown id, or a driver-only role that has no page path). */
-export function roleScreen(id: string, lang: Lang, appUrl: string): Out[] | null {
+export function roleScreen(id: string, lang: Lang, _appUrl?: string): Out[] | null {
   const r = ROLE_SCREENS[id];
   if (!r || !r.path) return null;
-  const base = (appUrl || "https://rx-fingertip.lovable.app").replace(/\/$/, "");
+  const base = LIVE_APP;
   return [{ text: T(lang, `${r.label[0]} తెరవండి. అన్ని పనులు ఇక్కడే.`, `Open the ${r.label[1]}. All the work happens there.`), cta: { button: T(lang, r.label[0], r.label[1]).slice(0, 20), url: base + r.path } }];
 }
 
@@ -90,8 +92,8 @@ export function familyScreen(lang: Lang): Out[] {
 
 /** v63 (owner, 1 Dec 2026: "whatever can be done on the WhatsApp screen stays there; whatever cannot gets one Fingertip
  *  screen, and a click leads into the app"): one button, the link is not shown. */
-export function appScreen(lang: Lang, appUrl: string): Out[] {
-  const base = (appUrl || "https://rx-fingertip.lovable.app").replace(/\/$/, "");
+export function appScreen(lang: Lang, _appUrl?: string): Out[] {
+  const base = LIVE_APP;
   return [{
     text: T(lang, "ఫింగర్‌టిప్ స్క్రీన్: చాట్‌లో చేయలేనివన్నీ ఇక్కడ. కింద నొక్కండి.", "Fingertip screen: everything the chat cannot do is here. Tap below."),
     cta: { button: T(lang, "ఫింగర్‌టిప్ తెరవండి", "Open Fingertip"), url: `${base}/screens` },
@@ -108,8 +110,8 @@ export function homeTap(m: Pick<Inbound, "text" | "media">, lang: Lang): string 
 }
 
 /** v66: the screen button that goes with a Hi-list row (null where that service has no screen yet: Jobs, My Papers). */
-export function screenButton(id: string, lang: Lang, appUrl: string): Out[] | null {
-  const base = (appUrl || "https://rx-fingertip.lovable.app").replace(/\/$/, "");
+export function screenButton(id: string, lang: Lang, _appUrl?: string): Out[] | null {
+  const base = LIVE_APP;
   const map: Record<string, [string, string, string, string, string]> = {
     "hm.kids": ["/kids", "పిల్లల స్క్రీన్", "Kids screen", "పిల్లల స్క్రీన్ తెరవండి.", "Open the Kids screen."],
     "hm.auto": ["/passenger", "ప్రయాణికుడి స్క్రీన్", "Passenger screen", "ప్రయాణికుడి స్క్రీన్ తెరవండి.", "Open the Passenger screen."],
