@@ -11,6 +11,7 @@ export type Hall = { id: HallId; te: string; en: string; guide: string; tiles: H
 export const LIFE_INSIDE: RoleId[] = ["kids", "youth", "parents", "parentkids"];
 
 const TRIPS: HallTile = { te: "ఫింగర్‌ట్రిప్స్ — ప్రయాణ భద్రత", en: "FingerTrips · journey safety", href: "/family", icon: "pin", big: true };
+const STORIES_TILE: HallTile = { te: "నిద్ర కథలు", en: "Bedtime stories", href: "/life/stories", icon: "book" };
 const ALBUM: HallTile = { te: "కుటుంబ ఆల్బమ్", en: "Family album · this phone", href: "/personal", icon: "photo" };
 const PLAY: HallTile = { te: "కలిసి ఆడదాం", en: "Play together · quiz", href: "/family/play", icon: "game" };
 
@@ -22,8 +23,8 @@ export const HALLS: Hall[] = [
   { id: "couples", te: "జంటల హాల్", en: "Couples", guide: "ఒకరికొకరు ప్రయాణ భద్రత, కలిసి ఆటలు, ఫోటోలు.",
     tiles: [TRIPS, PLAY, ALBUM] },
   { id: "parents", te: "తల్లిదండ్రుల హాల్", en: "Parents", guide: "పిల్లల ఆటల అనుమతి, ప్రయాణ భద్రత, కుటుంబ ఆల్బమ్.",
-    tiles: [TRIPS, { te: "పిల్లల ఆటల నియంత్రణ", en: "Kids' controls", href: "/kids?s=parent", icon: "user" }, { te: "పిల్లల క్లాసులు", en: "Classes for kids", href: "/kids?s=teachers", icon: "book" }, ALBUM, PLAY] },
+    tiles: [TRIPS, { te: "పిల్లల ఆటల నియంత్రణ", en: "Kids' controls", href: "/kids?s=parent", icon: "user" }, { te: "పిల్లల క్లాసులు", en: "Classes for kids", href: "/kids?s=teachers", icon: "book" }, STORIES_TILE, ALBUM, PLAY] },
   { id: "grandparents", te: "తాతయ్య అమ్మమ్మ హాల్", en: "Grandparents", guide: "క్షేమంగా ఉన్నానని చెప్పండి, ఫోటోలు చూడండి, అత్యవసరమైతే 112.",
-    tiles: [{ te: "క్షేమంగా ఉన్నాను", en: "I'm safe · tell family", href: "/family", icon: "check", big: true }, ALBUM, PLAY, { te: "అత్యవసరం 112", en: "Emergency 112", href: "tel:112", icon: "sos" }] },
+    tiles: [{ te: "క్షేమంగా ఉన్నాను", en: "I'm safe · tell family", href: "/family", icon: "check", big: true }, STORIES_TILE, ALBUM, PLAY, { te: "అత్యవసరం 112", en: "Emergency 112", href: "tel:112", icon: "sos" }] },
 ];
 export const hallOf = (id: string) => HALLS.find((h) => h.id === id) ?? null;
