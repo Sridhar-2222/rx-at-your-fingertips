@@ -59,6 +59,7 @@ import { Route as AuthenticatedBusinessAppRouteImport } from './routes/_authenti
 import { Route as AuthenticatedCaregiverRouteImport } from './routes/_authenticated/caregiver'
 import { Route as AuthenticatedCaregiversRouteImport } from './routes/_authenticated/caregivers'
 import { Route as AuthenticatedChemistPageRouteImport } from './routes/_authenticated/chemist-page'
+import { Route as AuthenticatedCirclesRouteImport } from './routes/_authenticated/circles'
 import { Route as AuthenticatedCommandsRouteImport } from './routes/_authenticated/commands'
 import { Route as AuthenticatedCompanionRouteImport } from './routes/_authenticated/companion'
 import { Route as AuthenticatedCustomerAppRouteImport } from './routes/_authenticated/customer-app'
@@ -189,6 +190,8 @@ import { Route as VaultClaimCodeRouteImport } from './routes/vault_.claim.$code'
 import { Route as VaultJoinCodeRouteImport } from './routes/vault_.join.$code'
 import { Route as VaultRRoleRouteImport } from './routes/vault_.r.$role'
 import { Route as AuthenticatedCaregiverJoinCodeRouteImport } from './routes/_authenticated/caregiver_.join.$code'
+import { Route as AuthenticatedCirclesFriendCodeRouteImport } from './routes/_authenticated/circles_.friend.$code'
+import { Route as AuthenticatedCirclesJoinCodeRouteImport } from './routes/_authenticated/circles_.join.$code'
 import { Route as AuthenticatedCustomerAppJoinCodeRouteImport } from './routes/_authenticated/customer-app_.join.$code'
 import { Route as AuthenticatedFeatureRoleIdRouteImport } from './routes/_authenticated/feature.$role.$id'
 import { Route as AuthenticatedVaultGroupsIdRouteImport } from './routes/_authenticated/vault_.groups_.$id'
@@ -449,6 +452,11 @@ const AuthenticatedChemistPageRoute =
     path: '/chemist-page',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedCirclesRoute = AuthenticatedCirclesRouteImport.update({
+  id: '/circles',
+  path: '/circles',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedCommandsRoute = AuthenticatedCommandsRouteImport.update({
   id: '/commands',
   path: '/commands',
@@ -1126,6 +1134,18 @@ const AuthenticatedCaregiverJoinCodeRoute =
     path: '/caregiver/join/$code',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedCirclesFriendCodeRoute =
+  AuthenticatedCirclesFriendCodeRouteImport.update({
+    id: '/circles_/friend/$code',
+    path: '/circles/friend/$code',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedCirclesJoinCodeRoute =
+  AuthenticatedCirclesJoinCodeRouteImport.update({
+    id: '/circles_/join/$code',
+    path: '/circles/join/$code',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedCustomerAppJoinCodeRoute =
   AuthenticatedCustomerAppJoinCodeRouteImport.update({
     id: '/customer-app_/join/$code',
@@ -1195,6 +1215,7 @@ export interface FileRoutesByFullPath {
   '/caregiver': typeof AuthenticatedCaregiverRoute
   '/caregivers': typeof AuthenticatedCaregiversRoute
   '/chemist-page': typeof AuthenticatedChemistPageRoute
+  '/circles': typeof AuthenticatedCirclesRoute
   '/commands': typeof AuthenticatedCommandsRoute
   '/companion': typeof AuthenticatedCompanionRoute
   '/customer-app': typeof AuthenticatedCustomerAppRoute
@@ -1325,6 +1346,8 @@ export interface FileRoutesByFullPath {
   '/vault/r/$role': typeof VaultRRoleRoute
   '/owner/': typeof AuthenticatedOwnerIndexRoute
   '/caregiver/join/$code': typeof AuthenticatedCaregiverJoinCodeRoute
+  '/circles/friend/$code': typeof AuthenticatedCirclesFriendCodeRoute
+  '/circles/join/$code': typeof AuthenticatedCirclesJoinCodeRoute
   '/customer-app/join/$code': typeof AuthenticatedCustomerAppJoinCodeRoute
   '/feature/$role/$id': typeof AuthenticatedFeatureRoleIdRoute
   '/vault/groups/$id': typeof AuthenticatedVaultGroupsIdRoute
@@ -1379,6 +1402,7 @@ export interface FileRoutesByTo {
   '/caregiver': typeof AuthenticatedCaregiverRoute
   '/caregivers': typeof AuthenticatedCaregiversRoute
   '/chemist-page': typeof AuthenticatedChemistPageRoute
+  '/circles': typeof AuthenticatedCirclesRoute
   '/commands': typeof AuthenticatedCommandsRoute
   '/companion': typeof AuthenticatedCompanionRoute
   '/customer-app': typeof AuthenticatedCustomerAppRoute
@@ -1509,6 +1533,8 @@ export interface FileRoutesByTo {
   '/vault/r/$role': typeof VaultRRoleRoute
   '/owner': typeof AuthenticatedOwnerIndexRoute
   '/caregiver/join/$code': typeof AuthenticatedCaregiverJoinCodeRoute
+  '/circles/friend/$code': typeof AuthenticatedCirclesFriendCodeRoute
+  '/circles/join/$code': typeof AuthenticatedCirclesJoinCodeRoute
   '/customer-app/join/$code': typeof AuthenticatedCustomerAppJoinCodeRoute
   '/feature/$role/$id': typeof AuthenticatedFeatureRoleIdRoute
   '/vault/groups/$id': typeof AuthenticatedVaultGroupsIdRoute
@@ -1565,6 +1591,7 @@ export interface FileRoutesById {
   '/_authenticated/caregiver': typeof AuthenticatedCaregiverRoute
   '/_authenticated/caregivers': typeof AuthenticatedCaregiversRoute
   '/_authenticated/chemist-page': typeof AuthenticatedChemistPageRoute
+  '/_authenticated/circles': typeof AuthenticatedCirclesRoute
   '/_authenticated/commands': typeof AuthenticatedCommandsRoute
   '/_authenticated/companion': typeof AuthenticatedCompanionRoute
   '/_authenticated/customer-app': typeof AuthenticatedCustomerAppRoute
@@ -1695,6 +1722,8 @@ export interface FileRoutesById {
   '/vault_/r/$role': typeof VaultRRoleRoute
   '/_authenticated/owner/': typeof AuthenticatedOwnerIndexRoute
   '/_authenticated/caregiver_/join/$code': typeof AuthenticatedCaregiverJoinCodeRoute
+  '/_authenticated/circles_/friend/$code': typeof AuthenticatedCirclesFriendCodeRoute
+  '/_authenticated/circles_/join/$code': typeof AuthenticatedCirclesJoinCodeRoute
   '/_authenticated/customer-app_/join/$code': typeof AuthenticatedCustomerAppJoinCodeRoute
   '/_authenticated/feature/$role/$id': typeof AuthenticatedFeatureRoleIdRoute
   '/_authenticated/vault_/groups_/$id': typeof AuthenticatedVaultGroupsIdRoute
@@ -1751,6 +1780,7 @@ export interface FileRouteTypes {
     | '/caregiver'
     | '/caregivers'
     | '/chemist-page'
+    | '/circles'
     | '/commands'
     | '/companion'
     | '/customer-app'
@@ -1881,6 +1911,8 @@ export interface FileRouteTypes {
     | '/vault/r/$role'
     | '/owner/'
     | '/caregiver/join/$code'
+    | '/circles/friend/$code'
+    | '/circles/join/$code'
     | '/customer-app/join/$code'
     | '/feature/$role/$id'
     | '/vault/groups/$id'
@@ -1935,6 +1967,7 @@ export interface FileRouteTypes {
     | '/caregiver'
     | '/caregivers'
     | '/chemist-page'
+    | '/circles'
     | '/commands'
     | '/companion'
     | '/customer-app'
@@ -2065,6 +2098,8 @@ export interface FileRouteTypes {
     | '/vault/r/$role'
     | '/owner'
     | '/caregiver/join/$code'
+    | '/circles/friend/$code'
+    | '/circles/join/$code'
     | '/customer-app/join/$code'
     | '/feature/$role/$id'
     | '/vault/groups/$id'
@@ -2120,6 +2155,7 @@ export interface FileRouteTypes {
     | '/_authenticated/caregiver'
     | '/_authenticated/caregivers'
     | '/_authenticated/chemist-page'
+    | '/_authenticated/circles'
     | '/_authenticated/commands'
     | '/_authenticated/companion'
     | '/_authenticated/customer-app'
@@ -2250,6 +2286,8 @@ export interface FileRouteTypes {
     | '/vault_/r/$role'
     | '/_authenticated/owner/'
     | '/_authenticated/caregiver_/join/$code'
+    | '/_authenticated/circles_/friend/$code'
+    | '/_authenticated/circles_/join/$code'
     | '/_authenticated/customer-app_/join/$code'
     | '/_authenticated/feature/$role/$id'
     | '/_authenticated/vault_/groups_/$id'
@@ -2710,6 +2748,13 @@ declare module '@tanstack/react-router' {
       path: '/chemist-page'
       fullPath: '/chemist-page'
       preLoaderRoute: typeof AuthenticatedChemistPageRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/circles': {
+      id: '/_authenticated/circles'
+      path: '/circles'
+      fullPath: '/circles'
+      preLoaderRoute: typeof AuthenticatedCirclesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/commands': {
@@ -3622,6 +3667,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedCaregiverJoinCodeRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/circles_/friend/$code': {
+      id: '/_authenticated/circles_/friend/$code'
+      path: '/circles/friend/$code'
+      fullPath: '/circles/friend/$code'
+      preLoaderRoute: typeof AuthenticatedCirclesFriendCodeRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/circles_/join/$code': {
+      id: '/_authenticated/circles_/join/$code'
+      path: '/circles/join/$code'
+      fullPath: '/circles/join/$code'
+      preLoaderRoute: typeof AuthenticatedCirclesJoinCodeRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/customer-app_/join/$code': {
       id: '/_authenticated/customer-app_/join/$code'
       path: '/customer-app/join/$code'
@@ -3660,6 +3719,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedCaregiverRoute: typeof AuthenticatedCaregiverRoute
   AuthenticatedCaregiversRoute: typeof AuthenticatedCaregiversRoute
   AuthenticatedChemistPageRoute: typeof AuthenticatedChemistPageRoute
+  AuthenticatedCirclesRoute: typeof AuthenticatedCirclesRoute
   AuthenticatedCommandsRoute: typeof AuthenticatedCommandsRoute
   AuthenticatedCompanionRoute: typeof AuthenticatedCompanionRoute
   AuthenticatedCustomerAppRoute: typeof AuthenticatedCustomerAppRoute
@@ -3725,6 +3785,8 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedVaultShopsRoute: typeof AuthenticatedVaultShopsRoute
   AuthenticatedOwnerIndexRoute: typeof AuthenticatedOwnerIndexRoute
   AuthenticatedCaregiverJoinCodeRoute: typeof AuthenticatedCaregiverJoinCodeRoute
+  AuthenticatedCirclesFriendCodeRoute: typeof AuthenticatedCirclesFriendCodeRoute
+  AuthenticatedCirclesJoinCodeRoute: typeof AuthenticatedCirclesJoinCodeRoute
   AuthenticatedCustomerAppJoinCodeRoute: typeof AuthenticatedCustomerAppJoinCodeRoute
   AuthenticatedFeatureRoleIdRoute: typeof AuthenticatedFeatureRoleIdRoute
   AuthenticatedVaultGroupsIdRoute: typeof AuthenticatedVaultGroupsIdRoute
@@ -3744,6 +3806,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedCaregiverRoute: AuthenticatedCaregiverRoute,
   AuthenticatedCaregiversRoute: AuthenticatedCaregiversRoute,
   AuthenticatedChemistPageRoute: AuthenticatedChemistPageRoute,
+  AuthenticatedCirclesRoute: AuthenticatedCirclesRoute,
   AuthenticatedCommandsRoute: AuthenticatedCommandsRoute,
   AuthenticatedCompanionRoute: AuthenticatedCompanionRoute,
   AuthenticatedCustomerAppRoute: AuthenticatedCustomerAppRoute,
@@ -3809,6 +3872,8 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedVaultShopsRoute: AuthenticatedVaultShopsRoute,
   AuthenticatedOwnerIndexRoute: AuthenticatedOwnerIndexRoute,
   AuthenticatedCaregiverJoinCodeRoute: AuthenticatedCaregiverJoinCodeRoute,
+  AuthenticatedCirclesFriendCodeRoute: AuthenticatedCirclesFriendCodeRoute,
+  AuthenticatedCirclesJoinCodeRoute: AuthenticatedCirclesJoinCodeRoute,
   AuthenticatedCustomerAppJoinCodeRoute: AuthenticatedCustomerAppJoinCodeRoute,
   AuthenticatedFeatureRoleIdRoute: AuthenticatedFeatureRoleIdRoute,
   AuthenticatedVaultGroupsIdRoute: AuthenticatedVaultGroupsIdRoute,

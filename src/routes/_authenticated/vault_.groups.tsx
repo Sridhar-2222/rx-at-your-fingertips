@@ -1,5 +1,5 @@
 // Groups home (owner, 30 Nov 2026): my groups, open groups to join, start a group. Names, never phone numbers.
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ChevronRight, Plus, ShieldCheck, Users } from "lucide-react";
@@ -11,6 +11,8 @@ import { VAULT_BRAND } from "@/lib/vault-hub";
 import { codeOf, createGroup, errText, grUi as u, joinGroup, keepName, listGroups, myMemberships, savedName, textProblem, topicLabel, TOPICS } from "@/lib/groups";
 
 export const Route = createFileRoute("/_authenticated/vault_/groups")({
+  // Circles (2 Dec 2026) is the one home for groups; old links to /vault/groups open it. The threads stay at /vault/groups/$id.
+  beforeLoad: () => { throw redirect({ to: "/circles" }); },
   head: () => ({ meta: [{ title: "Groups — Bharose AI Store" }, { name: "robots", content: "noindex" }] }),
   component: GroupsPage,
 });

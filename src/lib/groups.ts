@@ -9,7 +9,10 @@ import { supabase } from "@/integrations/supabase/client";
 type T = { en: string; te: string };
 const p = (en: string, te: string): T => ({ en, te });
 
-export type Group = { id: string; name: string; about: string | null; topic: string; town: string | null; is_open: boolean; created_by: string | null };
+export type Group = {
+  id: string; name: string; about: string | null; topic: string; town: string | null; is_open: boolean; created_by: string | null;
+  kind: "circle" | "dm"; invite_code: string | null; pinned_post: string | null; frozen_by: string | null;
+};
 export type Member = { group_id: string; user_id: string; role: "admin" | "member"; display_name: string };
 export type PostKind = "text" | "link" | "photo" | "clip" | "voice";
 export type Post = {
@@ -76,9 +79,26 @@ export const mediaPath = (groupId: string, userId: string, ext: string, id = cry
 export const mediaExpired = (post: Pick<Post, "media_until">, now = Date.now()) => !!post.media_until && Date.parse(post.media_until) < now;
 
 export const TOPICS = ["jobs", "health", "skills", "study", "fun", "town", "other"] as const;
+/** Circle kinds (Circles v2). Job circles and youth circles are two spaces; each topic belongs to one. */
+export const JOB_TOPICS = ["jobs", "health", "pharmacy", "freshers", "skilled", "interview", "alerts"] as const;
+export const YOUTH_TOPICS = ["friends", "college", "talent", "music", "art", "skills", "games", "fun", "town", "study", "live", "other"] as const;
+export type Realm = "job" | "youth";
+export const realmOf = (topic: string): Realm => ((JOB_TOPICS as readonly string[]).includes(topic) ? "job" : "youth");
+/** Unread badge text: nothing for 0, "9+" above 9. */
+export const badge = (n: number) => (n <= 0 ? "" : n > 9 ? "9+" : String(n));
+/** Friend and invite links carry an 8-letter code (no 0 O 1 I). */
+export const CODE_RE = /^[A-Z2-9]{8}$/;
+export const cleanCode = (s: string) => s.trim().toUpperCase();
+export const goodCode = (s: string) => CODE_RE.test(cleanCode(s));
+export const inviteLink = (origin: string, code: string) => `${origin}/circles/join/${code}`;
+export const friendLink = (origin: string, code: string) => `${origin}/circles/friend/${code}`;
 export const topicLabel: Record<string, T> = {
   jobs: p("Jobs", "ఉద్యోగాలు"), health: p("Health jobs", "ఆరోగ్య ఉద్యోగాలు"), skills: p("Skills", "నైపుణ్యాలు"),
   study: p("Study", "చదువు"), fun: p("Fun", "సరదా"), town: p("My town", "నా ఊరు"), other: p("Other", "ఇతర"),
+  pharmacy: p("Pharmacy jobs", "ఫార్మసీ ఉద్యోగాలు"), freshers: p("Students & freshers", "విద్యార్థులు, ఫ్రెషర్స్"),
+  skilled: p("Skilled workers", "నైపుణ్య కార్మికులు"), interview: p("Interview prep", "ఇంటర్వ్యూ సిద్ధత"), alerts: p("Job alerts", "ఉద్యోగ సమాచారం"),
+  friends: p("Friends", "స్నేహితులు"), college: p("College", "కాలేజీ"), talent: p("Talent", "ప్రతిభ"), music: p("Music", "సంగీతం"),
+  art: p("Creativity & art", "కళ"), games: p("Games & challenges", "ఆటలు, సవాళ్లు"), live: p("Live shows", "ప్రత్యక్ష ప్రదర్శనలు"),
 };
 
 // ---- Database ----
@@ -86,7 +106,7 @@ const db = () => supabase as unknown as SupabaseClient;
 const fail = (e: { message?: string } | null) => { if (e) throw new Error(e.message || "failed"); };
 
 export async function listGroups(): Promise<Group[]> {
-  const { data, error } = await db().from("gr_groups").select("id, name, about, topic, town, is_open, created_by").order("created_at");
+  const { data, error } = await db().from("gr_groups").select("id, name, about, topic, town, is_open, created_by, kind, invite_code, pinned_post, frozen_by").order("created_at");
   fail(error); return (data ?? []) as Group[];
 }
 export async function myMemberships(userId: string): Promise<Member[]> {
@@ -151,6 +171,48 @@ export async function sweepExpired(posts: Post[], now = Date.now()) {
   return (data as number) ?? 0;
 }
 
+// ---- Circles v2: private circles, friend chats, mute, block, unread, pins ----
+export async function createCircle(g: { name: string; about: string; topic: string; town: string; display: string; isPrivate: boolean }): Promise<string> {
+  const { data, error } = await db().rpc("gr_create_circle", { p_name: g.name, p_about: g.about, p_topic: g.topic, p_town: g.town, p_display: g.display, p_private: g.isPrivate });
+  fail(error); return data as string;
+}
+export async function joinByCode(code: string, display: string): Promise<string> {
+  const { data, error } = await db().rpc("gr_join_code", { p_code: cleanCode(code), p_display: display }); fail(error); return data as string;
+}
+export async function rotateInvite(groupId: string): Promise<string> {
+  const { data, error } = await db().rpc("gr_rotate_invite", { p_group: groupId }); fail(error); return data as string;
+}
+export async function makeFriendLink(display: string): Promise<string> {
+  const { data, error } = await db().rpc("gr_make_friend_link", { p_display: display }); fail(error); return data as string;
+}
+export async function friendLinkInfo(code: string): Promise<string | null> {
+  const { data, error } = await db().rpc("gr_friend_link_info", { p_code: cleanCode(code) }); fail(error); return (data as string | null) ?? null;
+}
+export async function acceptFriendLink(code: string, display: string): Promise<string> {
+  const { data, error } = await db().rpc("gr_accept_friend_link", { p_code: cleanCode(code), p_display: display }); fail(error); return data as string;
+}
+export type Unread = { group_id: string; n: number; muted: boolean };
+export async function unreadCounts(): Promise<Unread[]> {
+  const { data, error } = await db().rpc("gr_unread"); fail(error); return (data ?? []) as Unread[];
+}
+export async function markRead(groupId: string) { const { error } = await db().rpc("gr_mark_read", { p_group: groupId }); fail(error); }
+export async function setMuted(groupId: string, muted: boolean) { const { error } = await db().rpc("gr_set_muted", { p_group: groupId, p_muted: muted }); fail(error); }
+export async function pinPost(groupId: string, postId: string | null) { const { error } = await db().rpc("gr_pin", { p_group: groupId, p_post: postId }); fail(error); }
+export async function blockUser(userId: string) { const { error } = await db().rpc("gr_block_user", { p_user: userId }); fail(error); }
+export async function unblockUser(userId: string) { const { error } = await db().rpc("gr_unblock_user", { p_user: userId }); fail(error); }
+export async function myBlocks(): Promise<string[]> {
+  const { data, error } = await db().from("gr_blocks").select("blocked_id"); fail(error); return (data ?? []).map((r: { blocked_id: string }) => r.blocked_id);
+}
+/** The other person's name in a friends chat. */
+export const friendName = (members: Member[], me: string) => members.find((m) => m.user_id !== me)?.display_name ?? "Friend";
+/** Posts without those authors (blocked people are hidden for me). */
+export const withoutBlocked = <T extends { author_id: string }>(posts: T[], blocked: string[]) => (blocked.length ? posts.filter((x) => !blocked.includes(x.author_id)) : posts);
+/** Search my circles and chats by name (words may be in any order, case ignored). */
+export function searchGroups<T extends { name: string }>(items: T[], q: string, nameOf: (g: T) => string = (g) => g.name): T[] {
+  const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+  return words.length ? items.filter((g) => words.every((w) => nameOf(g).toLowerCase().includes(w))) : items;
+}
+
 // ---- This phone's copy of media (IndexedDB rxf-groups / media, key = post id) ----
 const IDB = "rxf-groups";
 function openIdb(): Promise<IDBDatabase> {
@@ -192,10 +254,15 @@ export const errText = (code: string): T => ({
   not_member: p("Join the group first.", "ముందు గ్రూప్‌లో చేరండి."),
   bad_display: p("Your name should be 2 to 30 letters.", "మీ పేరు 2 నుండి 30 అక్షరాలు ఉండాలి."),
   too_many_groups: p("You can start 3 groups a day.", "రోజుకు 3 గ్రూపులు మాత్రమే ప్రారంభించవచ్చు."),
+  frozen: p("This chat is blocked. Unblock to write again.", "ఈ చాట్ బ్లాక్ చేయబడింది. మళ్లీ రాయడానికి అన్‌బ్లాక్ చేయండి."),
+  not_found: p("That code or link does not work any more.", "ఆ కోడ్ లేదా లింక్ ఇక పనిచేయదు."),
+  own_link: p("That is your own invitation. Send it to a friend.", "అది మీ సొంత ఆహ్వానం. స్నేహితునికి పంపండి."),
+  too_many_links: p("You have 5 waiting invitations. Use or wait for them.", "5 ఆహ్వానాలు వేచి ఉన్నాయి."),
+  not_allowed: p("Only the circle admin can do that.", "సర్కిల్ అడ్మిన్ మాత్రమే చేయగలరు."),
 }[code] ?? p("Could not send. Check the internet and try again.", "పంపలేకపోయాం. ఇంటర్నెట్ చూసి మళ్లీ ప్రయత్నించండి."));
 export const codeOf = (e: unknown) => {
   const m = String((e as Error)?.message ?? e);
-  return ["no_phone", "no_fee", "link_not_allowed", "too_big", "too_fast", "not_member", "bad_display", "too_many_groups", "type"].find((c) => m.includes(c)) ?? "other";
+  return ["no_phone", "no_fee", "link_not_allowed", "too_big", "too_fast", "not_member", "bad_display", "too_many_groups", "type", "frozen", "not_found", "own_link", "too_many_links", "not_allowed"].find((c) => m.includes(c)) ?? "other";
 };
 
 export const grUi = {
@@ -234,4 +301,13 @@ export const grUi = {
   watch: p("Watch on", "చూడండి:"),
   back: p("All groups", "అన్ని గ్రూపులు"),
   sending: p("Sending…", "పంపుతోంది…"),
+  reply: p("Reply", "జవాబు"), pin: p("Pin", "పిన్"), unpin: p("Unpin", "పిన్ తీసివేయి"), pinned: p("Pinned", "పిన్ చేసినది"),
+  pinnedMedia: p("Photo, clip or voice note", "ఫోటో, వీడియో లేదా వాయిస్ నోట్"),
+  mute: p("Mute", "మ్యూట్"), unmute: p("Unmute", "అన్‌మ్యూట్"), block: p("Block", "బ్లాక్"), unblock: p("Unblock", "అన్‌బ్లాక్"),
+  blockAsk: p("Block this person? Their messages will be hidden from you and a 1:1 chat will stop.", "ఈ వ్యక్తిని బ్లాక్ చేయాలా? వారి సందేశాలు మీకు కనిపించవు."),
+  blocked: p("Blocked.", "బ్లాక్ చేశారు."), dictate: p("Speak to type", "మాట్లాడి రాయండి"),
+  invite: p("Invite", "ఆహ్వానం"), inviteText: p("Join my private circle on Bharose AI:", "భరోసే AI లో నా ప్రైవేట్ సర్కిల్‌లో చేరండి:"),
+  copied: p("Link copied", "లింక్ కాపీ అయింది"), privateTag: p("Private", "ప్రైవేట్"), privateChat: p("Private chat", "ప్రైవేట్ చాట్"),
+  newCode: p("Change invite link", "ఆహ్వాన లింక్ మార్చండి"), newCodeAsk: p("The old link will stop working. Change it?", "పాత లింక్ పనిచేయదు. మార్చాలా?"),
+  newCodeDone: p("New invite ready: tap Invite to share it.", "కొత్త ఆహ్వానం సిద్ధం: పంచుకోవడానికి ఆహ్వానం నొక్కండి."),
 };
