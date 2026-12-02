@@ -64,7 +64,7 @@ import { handleClasses, type LtOps } from "./classes.ts";
 import { handleKids, kidsActive, VOICE as KIDS_VOICE, type KidsOps, type KidsRow } from "./kids.ts";
 import { FAILED as CIRCLE_FAILED, handleCircle, type CircleMe, type CircleOps } from "./circle.ts";
 import { handleJobZone, type JzOps } from "./jobzone.ts";
-import { planEntry, needsPref, RUN_WORD, driverNotReady, type EntryPref, type Run } from "./entry.ts";
+import { planEntry, roleMenu, needsPref, RUN_WORD, driverNotReady, type EntryPref } from "./entry.ts";
 import { FAILED as IC_FAILED, POSTED as IC_POSTED, handleCircles, type IcMe, type IcOps } from "./circles.ts";
 import { handleTemple, type TempleOps, type TEvent, type Temple, type TUser } from "./temple.ts";
 import { EMERGENCY_TYPES, handleCare, type CareOps, type Hospital } from "./care.ts";
@@ -336,10 +336,12 @@ export async function processRow(id: number, deps: Deps, env: Env) {
         if (plan?.kind === "reply") return plan.out;
         if (plan?.kind === "run") {
           if (plan.save) await deps.entry.set(m.from, { service: plan.service, role: plan.role }).catch((e) => deps.log("entry_save_error", { e: String(e).slice(0, 120) }));
+          if (plan.run === "passenger" || plan.run === "employer") return [roleMenu(plan.run, lang)];
           const runM = { ...m, text: RUN_WORD[plan.run] };
           const ran = await runEntry(plan.run, runM, lang, deps);
           if (ran !== undefined) return ran;
-          return [driverNotReady(lang)];
+          if (plan.run === "driver") return [driverNotReady(lang)];
+          return [{ text: lang === "te" ? "ఇప్పుడు తెరవలేకపోయాం. మళ్ళీ ప్రయత్నించండి." : "Could not open this. Try again." }];
         }
       }
       // v51: the full-screen auto booking page's answer (flow token auto:book) is only ever the auto side's, so it skips
@@ -448,6 +450,12 @@ export async function processRow(id: number, deps: Deps, env: Env) {
       if (spec) {
         const role = roleOf(rid)!;
         if (deps.roleLog) await deps.roleLog(m.from, role).catch(() => log("role_log_failed", { role }));
+        if (deps.entry && (role === "passenger" || role === "employer")) {
+          const entryId = role === "passenger" ? "ent.a.p" : "ent.j.e";
+          const menu = await hookInner({ ...m, text: entryId }, lang);
+          const page = roleScreen(rid, lang, appUrl);
+          return [...(menu == null ? [] : Array.isArray(menu) ? menu : [menu]), ...(page ?? [])];
+        }
         let res: Out[] = [];
         if (spec.word) {
           const r = await hookInner({ ...m, text: spec.word }, lang).catch(() => null);
@@ -477,10 +485,12 @@ export async function processRow(id: number, deps: Deps, env: Env) {
 }
 
 /** v71 (issue #516): the existing flow for one entrance role. Each runs the chat word that flow already answers. */
-async function runEntry(run: Run, m: Inbound, lang: Lang, deps: Deps): Promise<Out[] | undefined> {
+async function runEntry(run: keyof typeof RUN_WORD, m: Inbound, lang: Lang, deps: Deps): Promise<Out[] | undefined> {
   if (run === "auto") return deps.autos ? handleAutos(m, lang, deps.autos) : undefined;
   if (run === "driver") return deps.drivers ? handleDriver(m, lang, deps.drivers) : undefined;
   if (run === "jobs") return deps.jobzone ? handleJobZone(m, lang, deps.jobzone) : undefined;
+  if (run === "circles") return deps.icircles ? handleCircles(m, lang, deps.icircles) : undefined;
+  if (run === "devotee" || run === "pujari") return deps.temple ? handleTemple(m, lang, deps.temple) : undefined;
   return deps.waJobs ? handleWaJobs(m, lang, deps.waJobs) : undefined;
 }
 
