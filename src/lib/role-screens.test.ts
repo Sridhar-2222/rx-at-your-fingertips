@@ -98,3 +98,14 @@ describe("passenger and jobs", () => {
     expect(jobMatches(j, [])).toBe(true); expect(jobMatches(j, ["delivery"])).toBe(true); expect(jobMatches(j, ["nurse"])).toBe(false);
   });
 });
+
+import { HALLS, LIFE_INSIDE, hallOf } from "./life";
+describe("Life — Family Halls", () => {
+  test("five halls; every tile opens an existing page; FingerTrips is inside Life", () => {
+    expect(HALLS.map((h) => h.id)).toEqual(["children", "youngsters", "couples", "parents", "grandparents"]);
+    for (const h of HALLS) for (const t of h.tiles) { if (!t.href.startsWith("tel:")) expect(tree.includes(`'${t.href.split("?")[0]}'`)).toBe(true); }
+    expect(HALLS.some((h) => h.tiles.some((t) => t.en.includes("FingerTrips")))).toBe(true);
+    expect(tree.includes("'/life'")).toBe(true); expect(pageStays("/life/couples")).toBe(true);
+    expect(hallOf("temple")).toBeNull(); expect(LIFE_INSIDE).toContain("kids");
+  });
+});

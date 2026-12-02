@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 // Switch role (owner job card, 2 Dec 2026): every role's own home, in its own colours, one tap each. Also the page
 // behind the bot's "Fingertip screen" button. More screens (learn & teach, personal space) stay listed below.
 import { useEffect } from "react";
+import { LIFE_INSIDE } from "@/lib/life";
 import { ROLES, THEMES, chatLink } from "@/lib/role-shell";
 import { SCREENS } from "@/lib/screens-hub";
 import { AutoArt, Person } from "@/components/role/art";
@@ -19,6 +20,7 @@ const ART: Record<string, React.ReactNode> = {
   youth: <Person gesture="phone" className="h-14 w-14" shirt="#9be15d" />,
   devotee: <Person gesture="namaste" className="h-14 w-14" shirt="#ff9933" />,
   parents: <Person gesture="hug" className="h-14 w-14" shirt="#c8b8ff" />,
+  life: <Person gesture="hug" className="h-14 w-14" shirt="#f4a261" />,
   parentkids: <Person gesture="wave" className="h-14 w-14" shirt="#6a9f7a" />,
 };
 function ScreensPage() {
@@ -31,7 +33,7 @@ function ScreensPage() {
         <a href={chatLink("Hi")} className="flex min-h-11 items-center rounded-full px-4 text-sm font-bold text-white" style={{ background: "#25a35a" }}>WhatsApp</a>
       </div>
       <div className="grid grid-cols-2 gap-3">
-        {ROLES.map((r) => {
+        {ROLES.filter((r) => !LIFE_INSIDE.includes(r.id)).map((r) => {
           const th = THEMES[r.id];
           return (
             <a key={r.id} href={r.home} className="flex min-h-[132px] flex-col justify-between rounded-3xl p-3 shadow-sm" style={{ background: th.band, color: th.bandText }}>
