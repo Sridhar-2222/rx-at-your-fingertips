@@ -33,7 +33,7 @@ const MENU: { id: View; icon: string; te: string }[] = [
   { id: "special", icon: "🪔", te: "ప్రత్యేక కార్యక్రమాలు" },
   { id: "notices", icon: "📢", te: "ప్రకటనలు" },
   { id: "gallery", icon: "🖼️", te: "భక్తుల చిత్రాలు, వీడియోలు" },
-  { id: "help", icon: "🛕", te: "తీర్థయాత్రల సహాయం" },
+  { id: "help", icon: "🛕", te: "తీర్థ యాత్రల వివరాల సహాయం" },
 ];
 
 export function SpaceScreen() {
