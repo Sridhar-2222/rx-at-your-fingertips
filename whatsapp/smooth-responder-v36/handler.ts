@@ -453,8 +453,8 @@ export async function processRow(id: number, deps: Deps, env: Env) {
         if (deps.entry && (role === "passenger" || role === "employer")) {
           const entryId = role === "passenger" ? "ent.a.p" : "ent.j.e";
           const menu = await hookInner({ ...m, text: entryId }, lang);
-          // v73 (owner, 2 Dec 2026): the passenger page only holds photos and sends the person back to WhatsApp, so a passenger gets the booking buttons and no page button.
-          const page = role === "passenger" ? null : roleScreen(rid, lang, appUrl);
+          // v74 (owner, 2 Dec 2026: "after Hi, give them the screen option with each role"): every role gets its screen button after the role buttons.
+          const page = roleScreen(rid, lang, appUrl);
           return [...(menu == null ? [] : Array.isArray(menu) ? menu : [menu]), ...(page ?? [])];
         }
         let res: Out[] = [];
