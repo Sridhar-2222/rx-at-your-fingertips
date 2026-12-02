@@ -62,7 +62,7 @@ export function Watch({ showId, videos, onHome }: { showId: string | null; video
         <div className="grid grid-cols-2 gap-3">
           {videos.map((v, n) => (
             <button key={v.id} type="button" onClick={() => setOpen(open === v.id ? null : v.id)}
-              className={`flex min-h-20 flex-col items-center justify-center rounded-2xl text-4xl shadow-sm ${open === v.id ? "bg-amber-200" : "bg-sky-100"}`}>
+              className={`flex min-h-20 flex-col items-center justify-center rounded-2xl text-4xl shadow-sm ${open === v.id ? "bg-fuchsia-200" : "bg-sky-100"}`}>
               <span aria-hidden>▶️</span>
               <span className="max-w-full truncate px-2 text-xs font-bold text-slate-700">{v.note || `${n + 1}`}</span>
             </button>
@@ -122,7 +122,7 @@ export function ParentCorner({ items, showLink, onShow, onChanged, onWipe, onHom
           <label className={pick}>🖼️ {t(u.gallery)}<input type="file" accept="video/*" multiple className="sr-only" onChange={(e) => void add(e.target.files, e.target, "video")} /></label>
         </div>
       </section>
-      {msg && <p role="status" className="rounded-lg bg-amber-100 p-2 text-sm font-semibold">{msg}</p>}
+      {msg && <p role="status" className="rounded-lg bg-fuchsia-100 p-2 text-sm font-semibold">{msg}</p>}
 
       {items.length > 0 && (
         <section className="space-y-2">

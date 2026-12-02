@@ -129,13 +129,7 @@ export function SpaceScreen() {
             ))}
           </select>
         )}
-        <button
-          className={`${SOFT} w-full`}
-          onClick={() => {
-            refresh();
-            void temples.refetch();
-          }}
-        >
+        <button className={`${SOFT} w-full`} onClick={() => window.location.reload()}>
           🔄 రిఫ్రెష్
         </button>
         {msg && (

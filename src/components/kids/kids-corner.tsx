@@ -11,8 +11,10 @@ import { FriendsStage } from "./friends-stage";
 import { bigBtn, DrawIdea, MathsGame, Music, RiddleGame, TodayThing } from "./kids-games";
 import { ParentCorner, useKidsMedia, Watch } from "./kids-media";
 import { KIDS_OPEN_KEY, KidsTeachers, kidsTeachUi } from "./kids-teachers";
+import { CreateHome, GalleryScreen, MissionFlow, PaintScreen, type CreateTarget } from "./kids-create";
+import { CHALLENGES_KEY, GALLERY_KEY, KIDS_CREATIONS } from "@/lib/kids-create";
 
-type Screen = "home" | Game | "music" | "parent" | "outside" | "teachers";
+type Screen = "home" | Game | "music" | "parent" | "outside" | "teachers" | "create" | "paint" | "mission" | "gallery";
 const THING_KEY = "rxf-kids-thing";
 
 // Browser storage holds only per-phone conveniences (the parent's yes, today's count, the show link); it can be empty.
@@ -20,7 +22,7 @@ const read = (k: string) => { try { return window.localStorage.getItem(k); } cat
 const write = (k: string, v: string | null) => { try { if (v === null) window.localStorage.removeItem(k); else window.localStorage.setItem(k, v); } catch { /* storage blocked */ } };
 
 const TILES: { id: Screen; icon: string; label: Two; bg: string }[] = [
-  { id: "riddle", icon: "🧩", label: u.riddle, bg: "bg-amber-200 text-amber-950" },
+  { id: "riddle", icon: "🧩", label: u.riddle, bg: "bg-fuchsia-200 text-fuchsia-950" },
   { id: "maths", icon: "🔢", label: u.maths, bg: "bg-sky-200 text-sky-950" },
   { id: "draw", icon: "🎨", label: u.draw, bg: "bg-rose-200 text-rose-950" },
   { id: "music", icon: "🥁", label: u.music, bg: "bg-violet-200 text-violet-950" },
@@ -29,7 +31,7 @@ const TILES: { id: Screen; icon: string; label: Two; bg: string }[] = [
 ];
 // Opening these uses one of today's 10 games; today's real-world thing and the parents' corner never do.
 const COUNTS: Screen[] = ["riddle", "maths", "draw", "music", "watch"];
-const SCREENS: Screen[] = ["home", "riddle", "maths", "draw", "music", "watch", "thing", "parent", "outside", "teachers"];
+const SCREENS: Screen[] = ["home", "riddle", "maths", "draw", "music", "watch", "thing", "parent", "outside", "teachers", "create", "paint", "mission", "gallery"];
 const asScreen = (s: string | undefined): Screen => (SCREENS.includes(s as Screen) ? (s as Screen) : "home");
 
 export function KidsCorner() {
@@ -45,6 +47,8 @@ export function KidsCorner() {
   const setScreen = useCallback((s: Screen) => {
     void navigate({ search: s === "home" ? {} : { s }, replace: s === screen });
   }, [navigate, screen]);
+  // Make & do screens (painting, missions, gallery): a mission's id and a family challenge's id travel in the address too.
+  const openCreate = (x: CreateTarget) => void navigate({ search: x.s === "mission" ? { s: "mission", m: x.id, ...(x.challenge ? { c: x.challenge } : {}) } : { s: x.s } });
   const back = () => { if (router.history.canGoBack()) router.history.back(); else setScreen("home"); };
   const [left, setLeft] = useState(10);
   const [k, setK] = useState(0);
@@ -96,7 +100,8 @@ export function KidsCorner() {
   const wipe = async () => {
     const all = await listPapers(KIDS_SHELF).catch(() => []);
     for (const x of all) await removePaper(x.id).catch(() => undefined);
-    for (const key of [OK_KEY, PLAYS_KEY, SHOW_KEY, THING_KEY]) write(key, null);
+    for (const x of await listPapers(KIDS_CREATIONS).catch(() => [])) await removePaper(x.id).catch(() => undefined);
+    for (const key of [OK_KEY, PLAYS_KEY, SHOW_KEY, THING_KEY, GALLERY_KEY, CHALLENGES_KEY]) write(key, null);
     setShowLink("");
     setVersion((v) => v + 1);
   };
@@ -132,8 +137,12 @@ export function KidsCorner() {
         <>
           <FriendsStage people={people} onGame={(g) => go(g)} />
           <p className="text-center text-lg font-extrabold text-slate-700">
-            {t(u.tapFriend)} · <span className="text-amber-700">{left}</span> {t(u.left)}
+            {t(u.tapFriend)} · <span className="text-fuchsia-700">{left}</span> {t(u.left)}
           </p>
+          <button type="button" onClick={() => setScreen("create")} className={`${bigBtn} min-h-32 w-full flex-col py-3 text-center leading-snug text-white`} style={{ background: "linear-gradient(135deg,#7c3aed,#d946ef,#ff6b57)" }}>
+            <span className="text-5xl" aria-hidden>🌈</span>
+            <span>{t({ te: "చేద్దాం! నిజంగా చేసి చూపించు", en: "Make & do! Do it for real" })}</span>
+          </button>
           <div className="grid grid-cols-2 gap-3">
             {TILES.map((x) => (
               <button key={x.id} type="button" onClick={() => go(x.id)} className={`${bigBtn} min-h-28 flex-col ${x.bg} ${x.id === "thing" && thingDone ? "opacity-70" : ""}`}>
@@ -158,6 +167,10 @@ export function KidsCorner() {
       {screen === "watch" && <Watch showId={showLink ? youtubeId(showLink) : null} videos={videos} onHome={home} />}
       {screen === "thing" && <TodayThing day={dayNo()} done={thingDone} onDone={() => { write(THING_KEY, today); setThingDone(true); }} onHome={home} />}
       {screen === "teachers" && <KidsTeachers />}
+      {screen === "create" && <CreateHome onOpen={openCreate} onHome={home} />}
+      {screen === "paint" && <PaintScreen onSaved={() => setScreen("gallery")} onHome={() => setScreen("create")} />}
+      {screen === "mission" && <MissionFlow missionId={search.m ?? ""} challengeId={search.c} onGallery={() => setScreen("gallery")} onHome={() => setScreen("create")} />}
+      {screen === "gallery" && <GalleryScreen onHome={() => setScreen("create")} />}
       {screen === "parent" && <ParentCorner items={items} showLink={showLink} onShow={saveShow} onChanged={() => setVersion((v) => v + 1)} onWipe={wipe} onHome={home} />}
       {screen === "outside" && (
         <div className="space-y-4 rounded-3xl bg-emerald-100 p-6 text-center shadow-md">

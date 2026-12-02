@@ -21,7 +21,7 @@ function Cheer({ k, children }: { k: number; children?: ReactNode }) {
   const { t } = useLang();
   return (
     <div role="status" className="kids-pop space-y-2 rounded-3xl bg-emerald-100 p-5 text-center">
-      <p className="text-5xl" aria-hidden>🎉⭐🎉</p>
+      <p className="text-5xl" aria-hidden>🎉🌈🎉</p>
       <p className="text-3xl font-extrabold text-emerald-800">{t(cheerOf(k))}</p>
       {children}
     </div>
@@ -32,7 +32,7 @@ function NextRow({ onNext, onHome, label }: { onNext: () => void; onHome: () => 
   const { t } = useLang();
   return (
     <div className="grid grid-cols-2 gap-3">
-      <button type="button" onClick={onNext} className={`${bigBtn} bg-amber-300 text-amber-950`}>➕ {t(label ?? u.next)}</button>
+      <button type="button" onClick={onNext} className={`${bigBtn} bg-fuchsia-300 text-fuchsia-950`}>➕ {t(label ?? u.next)}</button>
       <button type="button" onClick={onHome} className={`${bigBtn} bg-white text-slate-800`}>🏠 {t(u.home)}</button>
     </div>
   );
@@ -51,9 +51,9 @@ export function RiddleGame({ i, onNext, onHome }: { i: number; onNext: () => voi
   const shown = won || wrong.length >= 2;
   return (
     <div className="space-y-4">
-      <div className={`${card} space-y-3 bg-amber-100`}>
+      <div className={`${card} space-y-3 bg-fuchsia-100`}>
         <p className="text-5xl" aria-hidden>🧩</p>
-        <p className="text-2xl font-extrabold leading-snug text-amber-950">{text}</p>
+        <p className="text-2xl font-extrabold leading-snug text-fuchsia-950">{text}</p>
         <Listen text={text} />
       </div>
       {won ? (
@@ -195,7 +195,7 @@ export function Music({ onHome }: { onHome: () => void }) {
         <div className="grid grid-cols-4 gap-2">
           {PADS.map((pad) => (
             <button key={pad.id} type="button" onPointerDown={() => tap(pad.id)} aria-label={lang === "te" ? pad.te : pad.en}
-              className={`flex aspect-square items-center justify-center rounded-2xl bg-white text-4xl shadow-sm transition-transform ${hit === pad.id ? "scale-90 bg-amber-200" : ""}`}>
+              className={`flex aspect-square items-center justify-center rounded-2xl bg-white text-4xl shadow-sm transition-transform ${hit === pad.id ? "scale-90 bg-fuchsia-200" : ""}`}>
               <span aria-hidden>{pad.icon}</span>
             </button>
           ))}
