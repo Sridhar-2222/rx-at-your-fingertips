@@ -1,4 +1,4 @@
-// Built by scripts/bundle-bot.mjs from whatsapp/smooth-responder-v36 — do not edit; change the source and rebuild.
+// Built by scripts/bundle-bot.mjs from . — do not edit; change the source and rebuild.
 import{createClient as uh}from"npm:@supabase/supabase-js@2";var jr="https://rx-fingertip.lovable.app",Pe=(e,t,n)=>e==="te"?t:n,cl={"hm.kids":["🧒 పిల్లల ఆటలు","🧒 Kids","కథలు, లెక్కలు, బొమ్మలు","Riddles, maths, drawing","KIDS"],"hm.auto":["🛺 ఆటో","🛺 Auto","ఆటో బుక్ చేయండి","Book an auto","AUTO"],"hm.temple":["🛕 గుడి వాకిలి","🛕 Temple",
 "దర్శనం, పూజ, ఆశీర్వాదం","Darshan, pooja, blessings","TEMPLE"],"hm.nitya":["🪔 నిత్య భక్తి","🪔 Nitya Bhakti","మీ దేవుడు, మంత్రం, రోజూ ఉదయం","Your deity, mantra, every morning",""],"hm.jobs":["💼 ఉద్యోగాలు","💼 Jobs","ఉద్యోగం కావాలి / ఇవ్వాలి",
 "Find or post a job","JOBS"],"hm.papers":["📁 నా పేపర్లు","📁 My Papers","ఫోటో / PDF దాచుకోండి","Keep photos and PDFs","MY PAPERS"],"hm.circle":["🎉 యువత సర్కిల్","🎉 Youth Circle","ఫోటోలు, ఛాలెంజ్, చాట్","Photos, challenges, chat","CIRCLES"],"hm.family":["🛡\uFE0F కుటుంబ భద్రత",
