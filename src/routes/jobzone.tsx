@@ -1,38 +1,34 @@
 import { createFileRoute } from "@tanstack/react-router";
-// Jobs screen (contract #507): open jobs for everyone; apply, resume and post all continue in the WhatsApp chat.
-import { useEffect, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
-import { POST_LINK, RESUME_LINK, applyLink, cleanJobs, type OpenJob } from "@/lib/jobzone-screen";
+// Jobs (owner job card, 2 Dec 2026): two doors — I want work (job seeker, dark green + lime) and I need workers
+// (employer, purple + orange). Each door is its own home with its own tiles.
+import { useEffect } from "react";
+import { Person } from "@/components/role/art";
+import { SWITCH_ROLE, THEMES, chatLink } from "@/lib/role-shell";
 
 export const Route = createFileRoute("/jobzone")({
   head: () => ({ meta: [{ title: "ఉద్యోగాలు" }, { name: "robots", content: "noindex" }, { name: "referrer", content: "no-referrer" }] }),
-  component: JobsPage,
+  component: JobsDoors,
 });
-function JobsPage() {
-  const [jobs, setJobs] = useState<OpenJob[] | null>(null); const [err, setErr] = useState(false);
-  const load = async () => {
-    setErr(false);
-    const { data, error } = await (supabase as unknown as { rpc: (f: string) => Promise<{ data: unknown; error: unknown }> }).rpc("hj_web_open_jobs");
-    if (error) { setErr(true); return; } setJobs(cleanJobs(data));
-  };
-  useEffect(() => { document.documentElement.lang = "te"; void load(); }, []);
-  const big = "block rounded-xl p-3 text-center text-lg font-semibold";
+
+function JobsDoors() {
+  useEffect(() => { document.documentElement.lang = "te"; }, []);
+  const s = THEMES.seeker, e = THEMES.employer;
   return (
-    <main className="mx-auto max-w-md space-y-4 p-4">
-      <h1 className="text-2xl font-bold">ఉద్యోగాలు</h1>
-      <a className={`${big} bg-green-700 text-white`} href={RESUME_LINK}>నా రెజ్యూమె పంపండి</a>
-      <a className={`${big} border`} href={POST_LINK}>ఉద్యోగం ఇవ్వండి</a>
-      {err && <p role="status">లోడ్ కాలేదు. <button type="button" className="underline" onClick={() => void load()}>మళ్ళీ ప్రయత్నించండి</button></p>}
-      {jobs === null && !err && <p>లోడ్ అవుతోంది…</p>}
-      {jobs?.length === 0 && <p>ఇప్పుడు ఖాళీలు లేవు.</p>}
-      {jobs?.map((j) => (
-        <section key={j.code} className="space-y-1 rounded-2xl border p-3">
-          <p className="text-lg font-semibold">{j.title}</p>
-          <p>{[j.place, j.pay && `జీతం ${j.pay}`].filter(Boolean).join(" · ")}</p>
-          {j.note && <p className="text-sm">{j.note}</p>}
-          <a className="block rounded-lg border p-2 text-center font-semibold" href={applyLink(j.code) ?? "#"}>WhatsApp లో దరఖాస్తు ({j.code})</a>
-        </section>))}
-      <p className="text-xs">జీతం ముందు డబ్బు అడిగే ఉద్యోగాలకు స్పందించకండి. ఫోన్ నంబర్ ఎంపికైన తర్వాత, మీ అనుమతితో మాత్రమే.</p>
+    <main className="mx-auto flex min-h-[100dvh] max-w-md flex-col gap-4 bg-[#f6f6f2] p-4">
+      <nav className="flex items-center gap-2" aria-label="Navigation">
+        <a href={SWITCH_ROLE} className="flex min-h-11 items-center rounded-full bg-white px-4 text-sm font-bold">పాత్ర మార్చు · Switch role</a>
+        <a href={chatLink("JOBS")} className="ml-auto flex min-h-11 items-center rounded-full px-4 text-sm font-bold text-white" style={{ background: "#25a35a" }}>WhatsApp</a>
+      </nav>
+      <h1 className="text-3xl font-bold">ఉద్యోగాలు <span className="text-lg font-semibold opacity-70">Jobs</span></h1>
+      <a href="/jobzone/seeker" className="flex items-center gap-3 rounded-[28px] p-5 text-white shadow-sm" style={{ background: s.band }}>
+        <Person gesture="wave" className="h-28 w-28 flex-none" shirt={s.accent} />
+        <span><b className="block text-3xl leading-tight">నాకు పని కావాలి</b><span className="text-lg" style={{ color: s.accent }}>I want work</span></span>
+      </a>
+      <a href="/jobzone/employer" className="flex items-center gap-3 rounded-[28px] p-5 text-white shadow-sm" style={{ background: e.band }}>
+        <Person gesture="handshake" className="h-28 w-28 flex-none" shirt={e.accent} skin="#d9a477" />
+        <span><b className="block text-3xl leading-tight">పనివారు కావాలి</b><span className="text-lg" style={{ color: e.accent }}>I need workers</span></span>
+      </a>
+      <p className="rounded-2xl bg-amber-50 p-3 text-sm font-semibold">ఉద్యోగానికి ఎప్పుడూ డబ్బు కట్టకండి · Never pay money for a job</p>
     </main>
   );
 }

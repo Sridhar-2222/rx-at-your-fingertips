@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { RoleNav } from "@/components/role/role-shell";
 import { KidsCorner } from "@/components/kids/kids-corner";
 
 // Kids' Corner on the screen (owner, 30 Nov 2026). Public: no sign-in, nothing about the child is sent anywhere.
@@ -17,10 +18,13 @@ export const Route = createFileRoute("/kids")({
 
 function KidsPage() {
   return (
+    <>
+    <RoleNav role="kids" />
     <main className="min-h-screen bg-gradient-to-b from-sky-50 via-amber-50 to-emerald-50 px-4 py-4 text-slate-900">
       <div className="mx-auto max-w-md">
         <KidsCorner />
       </div>
     </main>
+    </>
   );
 }
