@@ -28,6 +28,11 @@ export type KidsOps = {
 export const DAILY_LIMIT = 10;
 const WINDOW = 15 * 60_000;
 const T = (l: Lang, te: string, en: string) => (l === "te" ? te : en);
+/** v76 (owner, 2 Dec 2026: "not reaching to apps for activities"): every game message is followed by one button that opens the same game on the Kids screen. */
+export const kidsScreenBtn = (lang: Lang, screen: "riddle" | "maths" | "draw"): Out => ({
+  text: T(lang, "🖥️ స్క్రీన్‌పై ఆడండి: పెద్ద బొమ్మలు, సంగీతం, ఇంకా ఎన్నో.", "🖥️ Play on the screen: big pictures, music and more."),
+  cta: { button: T(lang, "స్క్రీన్‌పై ఆడండి", "Play on screen"), url: `https://rx-fingertip.lovable.app/kids?s=${screen}` },
+});
 const FOOT = (l: Lang) => T(l, "— భరోసే AI · పిల్లల ఆటలు", "— Bharose AI · Kids' Corner");
 export const KB = { menu: "KIDS_MENU", riddle: "KIDS_RIDDLE", math: "KIDS_MATH", draw: "KIDS_DRAW", show: "KIDS_SHOW", stop: "KIDS_STOP" } as const;
 export const VOICE = "KIDS_VOICE";
@@ -216,7 +221,7 @@ export async function handleKids(m: Inbound, lang: Lang, ops: KidsOps, now = Dat
     const [pte, pen] = PRAISE[(st.dc ?? 0) % PRAISE.length]!;
     const name = row?.nickname ? `, ${row.nickname}` : "";
     return [{ text: T(lang, `${pte}${name}! 🖍️ (ఫోటోలు, క్లిప్‌లు మేము ఉంచం, ఎవరికీ పంపం.)`, `${pen}${name}! 🖍️ (We never keep or share photos or clips.)`),
-      buttons: nextBtns(lang, KB.draw, ["🎨 ఇంకో బొమ్మ", "🎨 Another drawing"]) }];
+      buttons: nextBtns(lang, KB.draw, ["🎨 ఇంకో బొమ్మ", "🎨 Another drawing"]) }, kidsScreenBtn(lang, "draw")];
   }
   if (media) return undefined;
 
@@ -324,7 +329,7 @@ export async function handleKids(m: Inbound, lang: Lang, ops: KidsOps, now = Dat
     await save({ state: { ...keep, rc: i + 1, step: "riddle", i, tries: 0, until: now + WINDOW }, day, plays: plays + 1 });
     const page = await playScreen("riddle", i, lang, ops, left - 1);
     if (page) return [page];
-    return [{ text: T(lang, `🧩 ${r.te}\n(జవాబు టైప్ చేయి)`, `🧩 ${r.en}\n(Type your answer)`), buttons: playBtns(lang, KB.riddle, ["⏭️ వేరే కథ", "⏭️ Another riddle"]) }];
+    return [{ text: T(lang, `🧩 ${r.te}\n(జవాబు టైప్ చేయి)`, `🧩 ${r.en}\n(Type your answer)`), buttons: playBtns(lang, KB.riddle, ["⏭️ వేరే కథ", "⏭️ Another riddle"]) }, kidsScreenBtn(lang, "riddle")];
   }
   if (pick === "math") {
     const i = st.mc ?? Math.floor(now / 86_400_000) % 50;
@@ -332,14 +337,14 @@ export async function handleKids(m: Inbound, lang: Lang, ops: KidsOps, now = Dat
     await save({ state: { ...keep, mc: i + 1, step: "math", i, tries: 0, until: now + WINDOW }, day, plays: plays + 1 });
     const page = await playScreen("math", i, lang, ops, left - 1);
     if (page) return [page];
-    return [{ text: `🔢 ${T(lang, q.te, q.en)}`, buttons: playBtns(lang, KB.math, ["⏭️ వేరే లెక్క", "⏭️ Another puzzle"]) }];
+    return [{ text: `🔢 ${T(lang, q.te, q.en)}`, buttons: playBtns(lang, KB.math, ["⏭️ వేరే లెక్క", "⏭️ Another puzzle"]) }, kidsScreenBtn(lang, "maths")];
   }
   if (pick === "draw") {
     const i = (st.dc ?? Math.floor(now / 86_400_000)) % DRAW.length, [dte, den] = DRAW[i]!;
     await save({ state: { ...keep, dc: i + 1, step: "draw", until: now + WINDOW }, day, plays: plays + 1 });
     return [{ text: T(lang, `🎨 ఈ రోజు గీయి: ${dte}\nగీసాక అమ్మా/నాన్నకు చూపించు. కావాలంటే ఫోటో పంపు — మెచ్చుకుంటాం, ఫోటో ఉంచం.`,
       `🎨 Today, draw: ${den}\nWhen you finish, show your parent. You can send a photo — we'll cheer, and we don't keep it.`),
-      buttons: playBtns(lang, KB.draw, ["⏭️ వేరే బొమ్మ", "⏭️ Another idea"]) }];
+      buttons: playBtns(lang, KB.draw, ["⏭️ వేరే బొమ్మ", "⏭️ Another idea"]) }, kidsScreenBtn(lang, "draw")];
   }
   const clip = await ops.clip();
   if (!clip) return menu([{ text: T(lang, "🎬 ఈ రోజు షో ఇంకా లేదు. తర్వాత చూడు!", "🎬 No show today yet. Check again later!") }]);
