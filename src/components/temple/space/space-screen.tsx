@@ -103,9 +103,13 @@ export function SpaceScreen() {
     <main className="min-h-screen bg-gradient-to-b from-yellow-100 via-amber-50 to-orange-50 px-4 py-6 text-stone-800">
       <div className="mx-auto max-w-xl space-y-5">
         <header className="text-center">
-          <div className="text-6xl" aria-hidden>
-            🙏
-          </div>
+          <img
+            src="/sanatana-monogram.jpg"
+            alt="Sanatana AI"
+            width={640}
+            height={455}
+            className="mx-auto w-full max-w-xs rounded-3xl shadow-md"
+          />
           <h1 className="mt-1 font-display text-3xl font-bold text-orange-700">Sanatana AI</h1>
           <p className="text-stone-600">గుడి వాకిలి · Temple Space</p>
         </header>
