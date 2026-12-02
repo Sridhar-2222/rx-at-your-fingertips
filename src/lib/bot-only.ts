@@ -30,6 +30,8 @@ export function pageStays(pathname: string): boolean {
 }
 
 export const BOT_CHAT_URL = `https://wa.me/${WHATSAPP_BOT_NUMBER}?text=Hi`;
+/** Opens the bot chat with the word already typed (the person only taps Send). */
+export const botChatWith = (word: string) => `https://wa.me/${WHATSAPP_BOT_NUMBER}?text=${encodeURIComponent(word)}`;
 
 type T = { en: string; te: string };
 export const botOnlyText: {
