@@ -1,5 +1,5 @@
 import { assert, assertEquals } from "jsr:@std/assert@1";
-import { appScreen, familyScreen, screenButton, HOME_ROWS, homeMenu, homeTap, nityaScreen, NITYA_URL } from "./homemenu.ts";
+import { ROLE_SCREENS, roleOf, roleScreen, appScreen, familyScreen, screenButton, HOME_ROWS, homeMenu, homeTap, nityaScreen, NITYA_URL } from "./homemenu.ts";
 import { outBody } from "./bot.ts";
 
 Deno.test("v61 Hi list: native list, seven rows, Telugu first, valid ids and lengths", () => {
@@ -49,4 +49,18 @@ Deno.test("v65 Family Safety button: cta, no visible link", () => {
 Deno.test("v66 screen buttons: kids, auto, temple carry a named button; papers has none yet", () => {
   for (const id of ["hm.kids", "hm.auto", "hm.temple", "hm.jobs"]) { const o = screenButton(id, "te", "")![0]; assert(o.cta!.button.length <= 20); assert(!/http/.test(o.text)); assert(o.cta!.url.startsWith("https://rx-fingertip.lovable.app/")); }
   assertEquals(screenButton("hm.papers", "te", ""), null);
+});
+
+Deno.test("v69 role entry: Hi lists roles only; every role has a screen and a clean button", () => {
+  assertEquals(Object.keys(HOME_ROWS).length, 10);
+  assertEquals(Object.keys(HOME_ROWS).sort(), Object.keys(ROLE_SCREENS).sort());
+  const b = outBody(homeMenu("te")[0]!, "919000000001") as Record<string, any>;
+  for (const r of b.interactive.action.sections[0].rows) assert(r.id.startsWith("hm.r."), r.id);
+  assertEquals(roleOf("hm.r.parent"), "parent"); assertEquals(roleOf("hm.kids"), null);
+  for (const id of Object.keys(ROLE_SCREENS)) {
+    const o = roleScreen(id, "te", "");
+    if (!o) { assert(ROLE_SCREENS[id]!.fallback, id); continue; }
+    assert(o[0]!.cta!.button.length <= 20, id); assert(!/http/.test(o[0]!.text)); assert(o[0]!.cta!.url.startsWith("https://rx-fingertip.lovable.app/"));
+  }
+  assertEquals(homeTap({ text: "hm.r.driver" }, "te"), null);
 });

@@ -9,7 +9,7 @@ import type { Inbound, Lang, Out } from "./bot.ts";
 const T = (lang: Lang, te: string, en: string) => (lang === "te" ? te : en);
 
 /** Row id → [Telugu title, English title, short note (te), short note (en), the chat word it triggers]. */
-export const HOME_ROWS: Record<string, [string, string, string, string, string]> = {
+const LEGACY_ROWS: Record<string, [string, string, string, string, string]> = {
   "hm.kids": ["🧒 పిల్లల ఆటలు", "🧒 Kids", "కథలు, లెక్కలు, బొమ్మలు", "Riddles, maths, drawing", "KIDS"],
   "hm.auto": ["🛺 ఆటో", "🛺 Auto", "ఆటో బుక్ చేయండి", "Book an auto", "AUTO"],
   "hm.temple": ["🛕 గుడి వాకిలి", "🛕 Temple", "దర్శనం, పూజ, ఆశీర్వాదం", "Darshan, pooja, blessings", "TEMPLE"],
@@ -22,11 +22,49 @@ export const HOME_ROWS: Record<string, [string, string, string, string, string]>
   "hm.lang": ["🌐 భాష / Language", "🌐 Language / భాష", "English / తెలుగు", "తెలుగు / English", ""],
 };
 
-/** The Hi message: one line and the list. */
+/** v69 (owner, 2 Dec 2026: "remove this Hi and replace it with role-based activation ... take a role name, add it to the list,
+ *  and lead everyone into the screen for operation. That is the thumb rule."): Hi asks WHO YOU ARE. A role tap records the
+ *  role for that number (wa_roles, a person may hold many) and answers with that role's screen button. */
+export const HOME_ROWS: Record<string, [string, string, string, string]> = {
+  "hm.r.passenger": ["🛺 ప్రయాణికుడు", "🛺 Passenger", "ఆటో కావాలి", "I need an auto"],
+  "hm.r.driver": ["🛺 ఆటో డ్రైవర్", "🛺 Auto driver", "రైడ్లు తీసుకోండి", "Take rides"],
+  "hm.r.devotee": ["🛕 భక్తుడు", "🛕 Devotee", "దర్శనం, పూజ, నిత్య భక్తి", "Darshan, pooja, daily devotion"],
+  "hm.r.pujari": ["🪔 పూజారి", "🪔 Pujari", "గుడి సేవలు, ప్రకటనలు", "Temple services, notices"],
+  "hm.r.parent": ["👪 తల్లిదండ్రులు", "👪 Parent", "పిల్లల ఆటలు, తరగతులు", "Kids' games, classes"],
+  "hm.r.mentor": ["🎓 గురువు", "🎓 Mentor / teacher", "నేర్పండి, నేర్చుకోండి", "Teach and learn"],
+  "hm.r.jobseeker": ["💼 ఉద్యోగార్థి", "💼 Job seeker", "ఉద్యోగం వెతకండి", "Find a job"],
+  "hm.r.employer": ["🏢 యజమాని", "🏢 Employer", "ఉద్యోగం ఇవ్వండి", "Post a job"],
+  "hm.r.youth": ["🎉 యువత", "🎉 Youth", "సర్కిల్స్, ఫోటోలు, ఛాలెంజ్", "Circles, photos, challenges"],
+  "hm.r.family": ["🛡️ కుటుంబం", "🛡️ Family", "కుటుంబ భద్రత, నా స్థలం", "Family safety, my space"],
+};
+
+/** Where each role goes: a page path, or a chat word whose reply carries a one-time screen link (with a fallback). */
+export const ROLE_SCREENS: Record<string, { path: string; word?: string; label: [string, string]; fallback?: [string, string] }> = {
+  "hm.r.passenger": { path: "/passenger", label: ["ప్రయాణికుడి స్క్రీన్", "Passenger screen"] },
+  "hm.r.driver": { path: "", word: "SCREEN", label: ["డ్రైవర్ స్క్రీన్", "Driver screen"], fallback: ["డ్రైవర్‌గా చేరడానికి REGISTER అని పంపండి.", "To join as a driver, send REGISTER."] },
+  "hm.r.devotee": { path: "/temple", label: ["గుడి స్క్రీన్", "Temple screen"] },
+  "hm.r.pujari": { path: "/temple?p=1", word: "TEMPLE SCREEN", label: ["పూజారి స్క్రీన్", "Pujari screen"] },
+  "hm.r.parent": { path: "/kids", label: ["పిల్లల స్క్రీన్", "Kids screen"] },
+  "hm.r.mentor": { path: "/learn-teach", label: ["గురువు స్క్రీన్", "Mentor screen"] },
+  "hm.r.jobseeker": { path: "/jobzone", label: ["ఉద్యోగాల స్క్రీన్", "Jobs screen"] },
+  "hm.r.employer": { path: "/jobzone", label: ["యజమాని స్క్రీన్", "Employer screen"] },
+  "hm.r.youth": { path: "/screens", word: "SCREEN CIRCLE", label: ["సర్కిల్స్ స్క్రీన్", "Circles screen"] },
+  "hm.r.family": { path: "/family", label: ["కుటుంబ స్క్రీన్", "Family screen"] },
+};
+export const roleOf = (id: string) => (ROLE_SCREENS[id] ? id.slice(5) : null);
+/** The role's screen button (null for an unknown id, or a driver-only role that has no page path). */
+export function roleScreen(id: string, lang: Lang, appUrl: string): Out[] | null {
+  const r = ROLE_SCREENS[id];
+  if (!r || !r.path) return null;
+  const base = (appUrl || "https://rx-fingertip.lovable.app").replace(/\/$/, "");
+  return [{ text: T(lang, `${r.label[0]} తెరవండి. అన్ని పనులు ఇక్కడే.`, `Open the ${r.label[1]}. All the work happens there.`), cta: { button: T(lang, r.label[0], r.label[1]).slice(0, 20), url: base + r.path } }];
+}
+
+/** The Hi message: who are you? One native list of roles. */
 export function homeMenu(lang: Lang): Out[] {
   return [{
-    text: T(lang, "భరోసే AI కు స్వాగతం 🙏\nకింద బటన్ నొక్కి ఒకటి ఎంచుకోండి.", "Welcome to Bharose AI 🙏\nTap the button below and pick one."),
-    list: { button: T(lang, "మెనూ తెరవండి", "Open menu"), rows: Object.entries(HOME_ROWS).map(([id, r]) => ({
+    text: T(lang, "భరోసే AI కు స్వాగతం 🙏\nమీరు ఎవరు? మీ పాత్ర ఎంచుకోండి, మీ స్క్రీన్ తెరుస్తాం.", "Welcome to Bharose AI 🙏\nWho are you? Pick your role and we open your screen."),
+    list: { button: T(lang, "పాత్ర ఎంచుకోండి", "Pick your role"), rows: Object.entries(HOME_ROWS).map(([id, r]) => ({
       id, title: T(lang, r[0], r[1]).slice(0, 24), description: T(lang, r[2], r[3]).slice(0, 72) })) },
   }];
 }
@@ -64,7 +102,7 @@ export function appScreen(lang: Lang, appUrl: string): Out[] {
 export function homeTap(m: Pick<Inbound, "text" | "media">, lang: Lang): string | null {
   if (m.media) return null;
   const id = (m.text || "").trim();
-  const r = HOME_ROWS[id];
+  const r = LEGACY_ROWS[id];
   if (!r || id === "hm.fingertip" || id === "hm.nitya" || id === "hm.family") return null;
   return id === "hm.lang" ? (lang === "te" ? "ENGLISH" : "TELUGU") : r[4];
 }

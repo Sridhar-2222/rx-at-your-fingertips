@@ -57,7 +57,7 @@ import { handleWaJobs, type Job as WaJob, type JobsOps as WaJobsOps, type JobsSt
 import { isHeldStatus, signalsOf, type Signal } from "./guard.ts";
 import { handleBizMenu, type BizMenuOps, type BizSession } from "./bizmenu.ts";
 import type { EntryRow, StaffRow } from "./real.ts";
-import { appScreen, familyScreen, homeTap, nityaScreen, screenButton } from "./homemenu.ts";
+import { ROLE_SCREENS, appScreen, familyScreen, homeTap, nityaScreen, roleOf, roleScreen, screenButton } from "./homemenu.ts";
 import { handleRoleMenu, rowTap, type RoleMenuOps } from "./rolemenu.ts";
 import { cleanBody, hostsFrom } from "./chatonly.ts";
 import { handleClasses, type LtOps } from "./classes.ts";
@@ -112,6 +112,8 @@ export type Deps = {
   newsKeyOk?(key: string): Promise<boolean>;
   /** v15 (26 Nov): the owner's reply list on /auto-live (wa_reply_ok: wa_reply_allow, or "answer everyone"). */
   replyOk?(n: string): Promise<boolean>;
+  /** v69: remember a role the person picked on the Hi list (wa_roles; many roles per number). Best effort. */
+  roleLog?(n: string, role: string): Promise<void>;
   /** v16: voice notes → words (Gemini). Optional: without it voice notes go to autos as before. */
   voice?: VoiceHook;
   /** v17: book for later (ride_schedules). */
@@ -419,6 +421,23 @@ export async function processRow(id: number, deps: Deps, env: Env) {
     // v66 (owner, 1 Dec 2026: "open every function with the feature name and calling screen, so that we land into the app screen"):
     // a tap on a Hi-list row answers as before AND adds one button named after that feature that opens its screen.
     const hook = hookInner ? async (m: Parameters<typeof handleOps>[0], lang: Lang) => {
+      // v69: a tap on a role row — remember the role, then open that role's screen (a page button, or the one-time link its own chat word makes).
+      const rid = m.media ? "" : (m.text || "").trim();
+      const spec = ROLE_SCREENS[rid];
+      if (spec) {
+        const role = roleOf(rid)!;
+        if (deps.roleLog) await deps.roleLog(m.from, role).catch(() => log("role_log_failed", { role }));
+        let res: Out[] = [];
+        if (spec.word) {
+          const r = await hookInner({ ...m, text: spec.word }, lang).catch(() => null);
+          res = r == null ? [] : Array.isArray(r) ? r : [r];
+          if (res.some((o) => o.list)) res = []; // a role word that fell through to the Hi list is not a screen
+        }
+        if (res.some((o) => o.cta)) return res;
+        const page = roleScreen(rid, lang, appUrl);
+        if (page) return page;
+        return [{ text: lang === "te" ? spec.fallback![0] : spec.fallback![1] }];
+      }
       const out = await hookInner(m, lang);
       const id = m.media ? "" : (m.text || "").trim();
       if (!id.startsWith("hm.")) return out;
@@ -1781,6 +1800,7 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
     },
   };
   return {
+    async roleLog(n: string, role: string) { must(await db.from("wa_roles").upsert({ number: n, role }, { onConflict: "number,role" })); },
     care,
     chem,
     rolemenu,
