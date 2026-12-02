@@ -1,5 +1,5 @@
 import { assertEquals, assertMatch } from "jsr:@std/assert@1";
-import { planEntry, needsPref, entranceOut, RUN_WORD, driverNotReady } from "./entry.ts";
+import { planEntry, needsPref, entranceOut, RUN_WORD, driverNotReady, roleMenu } from "./entry.ts";
 
 const base = { media: false, lang: "en" as const, pref: null, rideOpen: false, jobsWaiting: false };
 
@@ -24,15 +24,15 @@ Deno.test("Telugu entrance words work too", () => {
 });
 
 Deno.test("a button tap saves the role and runs its flow", () => {
-  assertEquals(planEntry({ ...base, text: "ent.a.p" }), { kind: "run", run: "auto", service: "auto", role: "passenger", save: true });
+  assertEquals(planEntry({ ...base, text: "ent.a.p" }), { kind: "run", run: "passenger", service: "auto", role: "passenger", save: true });
   assertEquals(planEntry({ ...base, text: "ent.a.d" }), { kind: "run", run: "driver", service: "auto", role: "driver", save: true });
   assertEquals(planEntry({ ...base, text: "ent.j.s" }), { kind: "run", run: "jobs", service: "jobs", role: "jobseeker", save: true });
-  assertEquals(planEntry({ ...base, text: "ent.j.e" }), { kind: "run", run: "post", service: "jobs", role: "employer", save: true });
+  assertEquals(planEntry({ ...base, text: "ent.j.e" }), { kind: "run", run: "employer", service: "jobs", role: "employer", save: true });
 });
 
 Deno.test("Hi with a saved role opens that role, never the full list", () => {
   const pref = { service: "jobs" as const, role: "employer" as const };
-  assertEquals(planEntry({ ...base, text: "hi", pref }), { kind: "run", run: "post", service: "jobs", role: "employer", save: false });
+  assertEquals(planEntry({ ...base, text: "hi", pref }), { kind: "run", run: "employer", service: "jobs", role: "employer", save: false });
 });
 
 Deno.test("Hi with no saved role shows the two-door card", () => {
@@ -99,4 +99,24 @@ Deno.test("entrance texts carry no medicine words and no 'app'", () => {
     }
   }
   assertMatch(driverNotReady("en").text!, /0/);
+});
+
+Deno.test("role menus open existing services without changing the saved role", () => {
+  const expected = {
+    passenger: ["auto", "devotee", "pujari"],
+    employer: ["post", "myJobs", "circles"],
+  };
+  for (const role of ["passenger", "employer"] as const) {
+    for (const lang of ["en", "te"] as const) {
+      const buttons = roleMenu(role, lang).buttons!;
+      assertEquals(buttons.every((button) => button.title.length <= 20), true);
+      assertEquals(buttons.map((button) => {
+        const plan = planEntry({ ...base, lang, text: button.id });
+        if (plan?.kind !== "run") throw new Error("no shortcut");
+        assertEquals(plan.role, role);
+        assertEquals(plan.save, false);
+        return plan.run;
+      }), expected[role]);
+    }
+  }
 });
