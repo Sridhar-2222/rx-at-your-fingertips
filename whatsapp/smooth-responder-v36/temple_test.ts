@@ -631,7 +631,7 @@ Deno.test("temple v74: సనాతన sends a one-time link to /temple/space th
     assert(r!.some((o) => o.cta?.url.includes("/temple/space?c=0123456789abcdef01234567")));
     assert(!allText(r).includes("http"));
   }
-  assertEquals(seen, ["space", "space"]);
+  assertEquals(seen, ["space", "space", "space", "space"]);
   const { cleanBody, hostsFrom } = await import("./chatonly.ts");
   assertEquals(cleanBody({ type: "text", text: { body: "https://rx-fingertip.lovable.app/temple/space?c=ab" } }, hostsFrom("https://rx-fingertip.lovable.app")).cut, 0);
 });
