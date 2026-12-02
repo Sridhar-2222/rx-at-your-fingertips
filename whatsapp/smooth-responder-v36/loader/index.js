@@ -140,6 +140,9 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 // Rollback to v60: CODE_ID "v60_b64", CODE_SHA256 "e2c372e195a2a8321dde17997d2af1ffdcd7470b48a238bf8371d6a363b61ebc", CLIENT_NAME "Om".
 // v60 = v59 + Auto page button (cta_url "ఆటో బుక్", switch temple_flows auto_page, OFF by default) from the 3 JOBS session (v56-auto).
 // Rollback to v59: CODE_ID "v59_b64", CODE_SHA256 "de862f98e80f57246f6a31b61929bf65a655adc427d274222778e79a9fa122af", CLIENT_NAME "Pm".
+// v71 = v70 + Bharose Auto (AUTO) and Bharose Jobs (JOBS) entrances (issue #516): AUTO shows only Passenger / Driver, JOBS only
+//   Job seeker / Employer, Other services as a secondary button; a tap saves the role per number (wa_entry_prefs) and Hi
+//   opens the saved role. Rollback to v70: CODE_ID "v70_b64", CODE_SHA256 "cb4414a39eabdc9d8658a3ebf12219e3d8fff364dfef23079ea9efbcaf26a1cb", CLIENT_NAME "Km".
 // v70 = v69 + screen buttons always open https://rx-fingertip.lovable.app (default app URL fixed). Rollback to v69: CODE_ID "v69_b64", CODE_SHA256 "ecd4baf3bf4d2b8c8e9ecc79f549e927c713fb0b9496cba17d3d4f02b1f1d38c", CLIENT_NAME "Fm".
 // v69 = v68 + role-based Hi: "Who are you?" list of 10 roles; a tap records the role (wa_roles) and opens that role's screen. Rollback to v68: CODE_ID "v68_b64", CODE_SHA256 "b5772795077eab9e0e6fe4c9d40b2e0fd05aa01f8ed278cd1e0c8788146d1b4e", CLIENT_NAME "Hm".
 // v68 = v67 + Fingertip screen button opens the /screens hub (was the WhatsApp landing). Rollback to v67: CODE_ID "v67_b64", CODE_SHA256 "08fccdb8e57c049c243e2c80dc608e2c221c5fd7b9b0a058e202a4370459bc57", CLIENT_NAME "Hm".
@@ -147,9 +150,9 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 // v66 = v65 + a named screen button after each Hi-list tap (kids, auto, temple, circle). Rollback to v65: CODE_ID "v65_b64", CODE_SHA256 "671073c49e63f376740bbb031842b4aaa8c0e72abe0573ea0b700bf40d658366", CLIENT_NAME "Bm".
 // v65 = v64 + Family Safety row (hm.family). Rollback to v64: CODE_ID "v64_b64", CODE_SHA256 "1c294c535b4fd0973264f1c476990026f5a86869513c9091194ad6c840e1682a", CLIENT_NAME "Nm".
 // v64 = v63 + Nitya Bhakti button (Hi list hm.nitya, typed NITYA, Temple menu). Rollback to v63: CODE_ID "v63_b64", CODE_SHA256 "a33987eb460b3981447127aa35b8f461e602245a6679df4b70782f78c5d1c78d", CLIENT_NAME "Cm".
-const CODE_ID = "v70_b64";
-const CODE_SHA256 = "cb4414a39eabdc9d8658a3ebf12219e3d8fff364dfef23079ea9efbcaf26a1cb";
-const CLIENT_NAME = "Km"; // the bundle's local name for createClient (v29e: eo, v30: uo, v31: co, v32: Oo, v33: Wo, v34: es, v35: Bs, v36: pa, v36b: ha, v36c: ga, v36d: ba, v37: Ka, v38: bu, v39: bu, v40: Vu, v41: Xu, v42: gc, v43: Zc, v44: Gl, v45: Gl, v46: Vl, v47: Id, v48: zd, v49: Vd, v50: Qd, v50b: ep, v51: Dp, v51b: Mp, v51c: Mp, v52: tm)
+const CODE_ID = "v71_b64";
+const CODE_SHA256 = "34b16579afa1890cc0ac96add0d25aab2a45fdcd71d7115e04af0d914ebb1ff1";
+const CLIENT_NAME = "ah"; // the bundle's local name for createClient (v70: Km, v71: ah; earlier: v29e: eo, v30: uo, v31: co, v32: Oo, v33: Wo, v34: es, v35: Bs, v36: pa, v36b: ha, v36c: ga, v36d: ba, v37: Ka, v38: bu, v39: bu, v40: Vu, v41: Xu, v42: gc, v43: Zc, v44: Gl, v45: Gl, v46: Vl, v47: Id, v48: zd, v49: Vd, v50: Qd, v50b: ep, v51: Dp, v51b: Mp, v51c: Mp, v52: tm)
 function fail(msg) {
   console.error("boot_failed", msg);
   Deno.serve(() => new Response("boot_failed", { status: 500 }));

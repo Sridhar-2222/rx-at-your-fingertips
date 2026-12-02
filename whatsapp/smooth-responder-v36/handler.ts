@@ -64,6 +64,7 @@ import { handleClasses, type LtOps } from "./classes.ts";
 import { handleKids, kidsActive, VOICE as KIDS_VOICE, type KidsOps, type KidsRow } from "./kids.ts";
 import { FAILED as CIRCLE_FAILED, handleCircle, type CircleMe, type CircleOps } from "./circle.ts";
 import { handleJobZone, type JzOps } from "./jobzone.ts";
+import { planEntry, needsPref, RUN_WORD, driverNotReady, type EntryPref, type Run } from "./entry.ts";
 import { FAILED as IC_FAILED, POSTED as IC_POSTED, handleCircles, type IcMe, type IcOps } from "./circles.ts";
 import { handleTemple, type TempleOps, type TEvent, type Temple, type TUser } from "./temple.ts";
 import { EMERGENCY_TYPES, handleCare, type CareOps, type Hospital } from "./care.ts";
@@ -114,6 +115,8 @@ export type Deps = {
   replyOk?(n: string): Promise<boolean>;
   /** v69: remember a role the person picked on the Hi list (wa_roles; many roles per number). Best effort. */
   roleLog?(n: string, role: string): Promise<void>;
+  /** v71 (issue #516): the saved Bharose Auto / Bharose Jobs role for a WhatsApp number (wa_entry_prefs). Best effort. */
+  entry?: { get(n: string): Promise<EntryPref | null>; set(n: string, p: EntryPref): Promise<void> };
   /** v16: voice notes → words (Gemini). Optional: without it voice notes go to autos as before. */
   voice?: VoiceHook;
   /** v17: book for later (ride_schedules). */
@@ -321,6 +324,24 @@ export async function processRow(id: number, deps: Deps, env: Env) {
         if (tap && "reply" in tap) return tap.reply;
         if (tap) m = { ...m, text: tap.word };
       }
+      // v71 (issue #516): Bharose Auto (AUTO) and Bharose Jobs (JOBS) entrances. The card shows only that service's two
+      // roles; a tap saves the role for this number and runs that role's existing flow. Hi opens the saved role.
+      // A database problem here steps aside and the rest of the bot answers as before.
+      if (deps.entry && !m.media && (m.kind === "text" || m.kind === "interactive" || m.kind === "button")) {
+        const txt = m.text.trim();
+        const pref = needsPref(txt) ? await deps.entry.get(m.from).catch(() => null) : null;
+        const ride = /^(auto|🛺|ఆటో|ఆటొ|ఆటో కావాలి)$/iu.test(txt) && deps.autos ? !!(await deps.autos.open(m.from).catch(() => null)) : false;
+        const jw = /^(jobs?|ఉద్యోగాలు|ఉద్యోగం|జాబ్స్|జాబ్|naukri|hi|hello|hey|hai|hii|namaste|నమస్తే|హాయ్|హలో|switch|change|మార్చు|మార్చండి)$/iu.test(txt) ? await jobsFirst(m, deps).catch(() => false) : false;
+        const plan = planEntry({ text: txt, media: false, lang, pref, rideOpen: ride, jobsWaiting: jw });
+        if (plan?.kind === "reply") return plan.out;
+        if (plan?.kind === "run") {
+          if (plan.save) await deps.entry.set(m.from, { service: plan.service, role: plan.role }).catch((e) => deps.log("entry_save_error", { e: String(e).slice(0, 120) }));
+          const runM = { ...m, text: RUN_WORD[plan.run] };
+          const ran = await runEntry(plan.run, runM, lang, deps);
+          if (ran !== undefined) return ran;
+          return [driverNotReady(lang)];
+        }
+      }
       // v51: the full-screen auto booking page's answer (flow token auto:book) is only ever the auto side's, so it skips
       // every waiting step of other services.
       if (autos && m.flow?.token === BOOK_TOKEN) { const fa = await handleAutos(m, lang, autos); if (fa !== undefined) return fa; }
@@ -453,6 +474,14 @@ export async function processRow(id: number, deps: Deps, env: Env) {
     await deps.fail(id, row.attempts + 1, String((e as Error).message).slice(0, 300));
     deps.log("process_error", { id, attempt: row.attempts + 1 });
   }
+}
+
+/** v71 (issue #516): the existing flow for one entrance role. Each runs the chat word that flow already answers. */
+async function runEntry(run: Run, m: Inbound, lang: Lang, deps: Deps): Promise<Out[] | undefined> {
+  if (run === "auto") return deps.autos ? handleAutos(m, lang, deps.autos) : undefined;
+  if (run === "driver") return deps.drivers ? handleDriver(m, lang, deps.drivers) : undefined;
+  if (run === "jobs") return deps.jobzone ? handleJobZone(m, lang, deps.jobzone) : undefined;
+  return deps.waJobs ? handleWaJobs(m, lang, deps.waJobs) : undefined;
 }
 
 /** v15: send each ride's news once (the database marks it told when it hands it over). */
@@ -1801,6 +1830,16 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
   };
   return {
     async roleLog(n: string, role: string) { must(await db.from("wa_roles").upsert({ number: n, role }, { onConflict: "number,role" })); },
+    // v71 (issue #516): saved Bharose Auto / Jobs role per number (wa_entry_prefs, service role only).
+    entry: {
+      async get(n: string) {
+        const r = must(await db.from("wa_entry_prefs").select("service, role").eq("number", n).maybeSingle());
+        return r.data ? (r.data as EntryPref) : null;
+      },
+      async set(n: string, p: EntryPref) {
+        must(await db.from("wa_entry_prefs").upsert({ number: n, service: p.service, role: p.role, updated_at: new Date().toISOString() }, { onConflict: "number" }));
+      },
+    },
     care,
     chem,
     rolemenu,
