@@ -131,15 +131,37 @@ import { Route as ApiVaultBillReadRouteImport } from './routes/api/vault-bill-re
 import { Route as ApiVisionReadRouteImport } from './routes/api/vision-read'
 import { Route as ApiVitalDailyRouteImport } from './routes/api/vital-daily'
 import { Route as ApiVoiceUnderstandRouteImport } from './routes/api/voice-understand'
+import { Route as CircleGamesRouteImport } from './routes/circle_.games'
 import { Route as DashboardsIndexRouteImport } from './routes/dashboards.index'
 import { Route as DashboardsRoleRouteImport } from './routes/dashboards.$role'
 import { Route as DemoIndexRouteImport } from './routes/demo.index'
 import { Route as DemoRoleRouteImport } from './routes/demo.$role'
+import { Route as DriverEarningsRouteImport } from './routes/driver_.earnings'
+import { Route as DriverFamilyRouteImport } from './routes/driver_.family'
+import { Route as DriverGamesRouteImport } from './routes/driver_.games'
+import { Route as DriverHelpRouteImport } from './routes/driver_.help'
+import { Route as DriverLocationRouteImport } from './routes/driver_.location'
+import { Route as DriverTripsRouteImport } from './routes/driver_.trips'
+import { Route as FamilyPlayRouteImport } from './routes/family_.play'
 import { Route as GoCodeRouteImport } from './routes/go.$code'
 import { Route as JobsGroupRouteImport } from './routes/jobs.$group'
+import { Route as JobzoneAttendanceRouteImport } from './routes/jobzone_.attendance'
+import { Route as JobzoneEarningsRouteImport } from './routes/jobzone_.earnings'
+import { Route as JobzoneEmployerRouteImport } from './routes/jobzone_.employer'
+import { Route as JobzoneGamesRouteImport } from './routes/jobzone_.games'
+import { Route as JobzoneJobsRouteImport } from './routes/jobzone_.jobs'
+import { Route as JobzonePostRouteImport } from './routes/jobzone_.post'
+import { Route as JobzoneSalaryRouteImport } from './routes/jobzone_.salary'
+import { Route as JobzoneSeekerRouteImport } from './routes/jobzone_.seeker'
+import { Route as JobzoneSkillsRouteImport } from './routes/jobzone_.skills'
+import { Route as JobzoneStaffRouteImport } from './routes/jobzone_.staff'
 import { Route as JoinCodeRouteImport } from './routes/join.$code'
 import { Route as PIndexRouteImport } from './routes/p.index'
 import { Route as PWordRouteImport } from './routes/p.$word'
+import { Route as PassengerHelpRouteImport } from './routes/passenger_.help'
+import { Route as PassengerLocationRouteImport } from './routes/passenger_.location'
+import { Route as PassengerPlacesRouteImport } from './routes/passenger_.places'
+import { Route as PassengerShareRouteImport } from './routes/passenger_.share'
 import { Route as RolesRoleRouteImport } from './routes/roles.$role'
 import { Route as ShopIndexRouteImport } from './routes/shop.index'
 import { Route as ShopWordRouteImport } from './routes/shop.$word'
@@ -806,6 +828,11 @@ const ApiVoiceUnderstandRoute = ApiVoiceUnderstandRouteImport.update({
   path: '/api/voice-understand',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CircleGamesRoute = CircleGamesRouteImport.update({
+  id: '/circle_/games',
+  path: '/circle/games',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DashboardsIndexRoute = DashboardsIndexRouteImport.update({
   id: '/dashboards/',
   path: '/dashboards/',
@@ -826,6 +853,41 @@ const DemoRoleRoute = DemoRoleRouteImport.update({
   path: '/demo/$role',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DriverEarningsRoute = DriverEarningsRouteImport.update({
+  id: '/driver_/earnings',
+  path: '/driver/earnings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DriverFamilyRoute = DriverFamilyRouteImport.update({
+  id: '/driver_/family',
+  path: '/driver/family',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DriverGamesRoute = DriverGamesRouteImport.update({
+  id: '/driver_/games',
+  path: '/driver/games',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DriverHelpRoute = DriverHelpRouteImport.update({
+  id: '/driver_/help',
+  path: '/driver/help',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DriverLocationRoute = DriverLocationRouteImport.update({
+  id: '/driver_/location',
+  path: '/driver/location',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DriverTripsRoute = DriverTripsRouteImport.update({
+  id: '/driver_/trips',
+  path: '/driver/trips',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FamilyPlayRoute = FamilyPlayRouteImport.update({
+  id: '/family_/play',
+  path: '/family/play',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const GoCodeRoute = GoCodeRouteImport.update({
   id: '/go/$code',
   path: '/go/$code',
@@ -834,6 +896,56 @@ const GoCodeRoute = GoCodeRouteImport.update({
 const JobsGroupRoute = JobsGroupRouteImport.update({
   id: '/jobs/$group',
   path: '/jobs/$group',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const JobzoneAttendanceRoute = JobzoneAttendanceRouteImport.update({
+  id: '/jobzone_/attendance',
+  path: '/jobzone/attendance',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const JobzoneEarningsRoute = JobzoneEarningsRouteImport.update({
+  id: '/jobzone_/earnings',
+  path: '/jobzone/earnings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const JobzoneEmployerRoute = JobzoneEmployerRouteImport.update({
+  id: '/jobzone_/employer',
+  path: '/jobzone/employer',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const JobzoneGamesRoute = JobzoneGamesRouteImport.update({
+  id: '/jobzone_/games',
+  path: '/jobzone/games',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const JobzoneJobsRoute = JobzoneJobsRouteImport.update({
+  id: '/jobzone_/jobs',
+  path: '/jobzone/jobs',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const JobzonePostRoute = JobzonePostRouteImport.update({
+  id: '/jobzone_/post',
+  path: '/jobzone/post',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const JobzoneSalaryRoute = JobzoneSalaryRouteImport.update({
+  id: '/jobzone_/salary',
+  path: '/jobzone/salary',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const JobzoneSeekerRoute = JobzoneSeekerRouteImport.update({
+  id: '/jobzone_/seeker',
+  path: '/jobzone/seeker',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const JobzoneSkillsRoute = JobzoneSkillsRouteImport.update({
+  id: '/jobzone_/skills',
+  path: '/jobzone/skills',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const JobzoneStaffRoute = JobzoneStaffRouteImport.update({
+  id: '/jobzone_/staff',
+  path: '/jobzone/staff',
   getParentRoute: () => rootRouteImport,
 } as any)
 const JoinCodeRoute = JoinCodeRouteImport.update({
@@ -849,6 +961,26 @@ const PIndexRoute = PIndexRouteImport.update({
 const PWordRoute = PWordRouteImport.update({
   id: '/p/$word',
   path: '/p/$word',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PassengerHelpRoute = PassengerHelpRouteImport.update({
+  id: '/passenger_/help',
+  path: '/passenger/help',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PassengerLocationRoute = PassengerLocationRouteImport.update({
+  id: '/passenger_/location',
+  path: '/passenger/location',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PassengerPlacesRoute = PassengerPlacesRouteImport.update({
+  id: '/passenger_/places',
+  path: '/passenger/places',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PassengerShareRoute = PassengerShareRouteImport.update({
+  id: '/passenger_/share',
+  path: '/passenger/share',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RolesRoleRoute = RolesRoleRouteImport.update({
@@ -1117,12 +1249,34 @@ export interface FileRoutesByFullPath {
   '/api/vision-read': typeof ApiVisionReadRoute
   '/api/vital-daily': typeof ApiVitalDailyRoute
   '/api/voice-understand': typeof ApiVoiceUnderstandRoute
+  '/circle/games': typeof CircleGamesRoute
   '/dashboards/$role': typeof DashboardsRoleRoute
   '/demo/$role': typeof DemoRoleRoute
+  '/driver/earnings': typeof DriverEarningsRoute
+  '/driver/family': typeof DriverFamilyRoute
+  '/driver/games': typeof DriverGamesRoute
+  '/driver/help': typeof DriverHelpRoute
+  '/driver/location': typeof DriverLocationRoute
+  '/driver/trips': typeof DriverTripsRoute
+  '/family/play': typeof FamilyPlayRoute
   '/go/$code': typeof GoCodeRoute
   '/jobs/$group': typeof JobsGroupRoute
+  '/jobzone/attendance': typeof JobzoneAttendanceRoute
+  '/jobzone/earnings': typeof JobzoneEarningsRoute
+  '/jobzone/employer': typeof JobzoneEmployerRoute
+  '/jobzone/games': typeof JobzoneGamesRoute
+  '/jobzone/jobs': typeof JobzoneJobsRoute
+  '/jobzone/post': typeof JobzonePostRoute
+  '/jobzone/salary': typeof JobzoneSalaryRoute
+  '/jobzone/seeker': typeof JobzoneSeekerRoute
+  '/jobzone/skills': typeof JobzoneSkillsRoute
+  '/jobzone/staff': typeof JobzoneStaffRoute
   '/join/$code': typeof JoinCodeRoute
   '/p/$word': typeof PWordRoute
+  '/passenger/help': typeof PassengerHelpRoute
+  '/passenger/location': typeof PassengerLocationRoute
+  '/passenger/places': typeof PassengerPlacesRoute
+  '/passenger/share': typeof PassengerShareRoute
   '/roles/$role': typeof RolesRoleRoute
   '/shop/$word': typeof ShopWordRoute
   '/stock/checklist': typeof StockChecklistRoute
@@ -1276,12 +1430,34 @@ export interface FileRoutesByTo {
   '/api/vision-read': typeof ApiVisionReadRoute
   '/api/vital-daily': typeof ApiVitalDailyRoute
   '/api/voice-understand': typeof ApiVoiceUnderstandRoute
+  '/circle/games': typeof CircleGamesRoute
   '/dashboards/$role': typeof DashboardsRoleRoute
   '/demo/$role': typeof DemoRoleRoute
+  '/driver/earnings': typeof DriverEarningsRoute
+  '/driver/family': typeof DriverFamilyRoute
+  '/driver/games': typeof DriverGamesRoute
+  '/driver/help': typeof DriverHelpRoute
+  '/driver/location': typeof DriverLocationRoute
+  '/driver/trips': typeof DriverTripsRoute
+  '/family/play': typeof FamilyPlayRoute
   '/go/$code': typeof GoCodeRoute
   '/jobs/$group': typeof JobsGroupRoute
+  '/jobzone/attendance': typeof JobzoneAttendanceRoute
+  '/jobzone/earnings': typeof JobzoneEarningsRoute
+  '/jobzone/employer': typeof JobzoneEmployerRoute
+  '/jobzone/games': typeof JobzoneGamesRoute
+  '/jobzone/jobs': typeof JobzoneJobsRoute
+  '/jobzone/post': typeof JobzonePostRoute
+  '/jobzone/salary': typeof JobzoneSalaryRoute
+  '/jobzone/seeker': typeof JobzoneSeekerRoute
+  '/jobzone/skills': typeof JobzoneSkillsRoute
+  '/jobzone/staff': typeof JobzoneStaffRoute
   '/join/$code': typeof JoinCodeRoute
   '/p/$word': typeof PWordRoute
+  '/passenger/help': typeof PassengerHelpRoute
+  '/passenger/location': typeof PassengerLocationRoute
+  '/passenger/places': typeof PassengerPlacesRoute
+  '/passenger/share': typeof PassengerShareRoute
   '/roles/$role': typeof RolesRoleRoute
   '/shop/$word': typeof ShopWordRoute
   '/stock/checklist': typeof StockChecklistRoute
@@ -1437,12 +1613,34 @@ export interface FileRoutesById {
   '/api/vision-read': typeof ApiVisionReadRoute
   '/api/vital-daily': typeof ApiVitalDailyRoute
   '/api/voice-understand': typeof ApiVoiceUnderstandRoute
+  '/circle_/games': typeof CircleGamesRoute
   '/dashboards/$role': typeof DashboardsRoleRoute
   '/demo/$role': typeof DemoRoleRoute
+  '/driver_/earnings': typeof DriverEarningsRoute
+  '/driver_/family': typeof DriverFamilyRoute
+  '/driver_/games': typeof DriverGamesRoute
+  '/driver_/help': typeof DriverHelpRoute
+  '/driver_/location': typeof DriverLocationRoute
+  '/driver_/trips': typeof DriverTripsRoute
+  '/family_/play': typeof FamilyPlayRoute
   '/go/$code': typeof GoCodeRoute
   '/jobs/$group': typeof JobsGroupRoute
+  '/jobzone_/attendance': typeof JobzoneAttendanceRoute
+  '/jobzone_/earnings': typeof JobzoneEarningsRoute
+  '/jobzone_/employer': typeof JobzoneEmployerRoute
+  '/jobzone_/games': typeof JobzoneGamesRoute
+  '/jobzone_/jobs': typeof JobzoneJobsRoute
+  '/jobzone_/post': typeof JobzonePostRoute
+  '/jobzone_/salary': typeof JobzoneSalaryRoute
+  '/jobzone_/seeker': typeof JobzoneSeekerRoute
+  '/jobzone_/skills': typeof JobzoneSkillsRoute
+  '/jobzone_/staff': typeof JobzoneStaffRoute
   '/join/$code': typeof JoinCodeRoute
   '/p/$word': typeof PWordRoute
+  '/passenger_/help': typeof PassengerHelpRoute
+  '/passenger_/location': typeof PassengerLocationRoute
+  '/passenger_/places': typeof PassengerPlacesRoute
+  '/passenger_/share': typeof PassengerShareRoute
   '/roles/$role': typeof RolesRoleRoute
   '/shop/$word': typeof ShopWordRoute
   '/stock/checklist': typeof StockChecklistRoute
@@ -1598,12 +1796,34 @@ export interface FileRouteTypes {
     | '/api/vision-read'
     | '/api/vital-daily'
     | '/api/voice-understand'
+    | '/circle/games'
     | '/dashboards/$role'
     | '/demo/$role'
+    | '/driver/earnings'
+    | '/driver/family'
+    | '/driver/games'
+    | '/driver/help'
+    | '/driver/location'
+    | '/driver/trips'
+    | '/family/play'
     | '/go/$code'
     | '/jobs/$group'
+    | '/jobzone/attendance'
+    | '/jobzone/earnings'
+    | '/jobzone/employer'
+    | '/jobzone/games'
+    | '/jobzone/jobs'
+    | '/jobzone/post'
+    | '/jobzone/salary'
+    | '/jobzone/seeker'
+    | '/jobzone/skills'
+    | '/jobzone/staff'
     | '/join/$code'
     | '/p/$word'
+    | '/passenger/help'
+    | '/passenger/location'
+    | '/passenger/places'
+    | '/passenger/share'
     | '/roles/$role'
     | '/shop/$word'
     | '/stock/checklist'
@@ -1757,12 +1977,34 @@ export interface FileRouteTypes {
     | '/api/vision-read'
     | '/api/vital-daily'
     | '/api/voice-understand'
+    | '/circle/games'
     | '/dashboards/$role'
     | '/demo/$role'
+    | '/driver/earnings'
+    | '/driver/family'
+    | '/driver/games'
+    | '/driver/help'
+    | '/driver/location'
+    | '/driver/trips'
+    | '/family/play'
     | '/go/$code'
     | '/jobs/$group'
+    | '/jobzone/attendance'
+    | '/jobzone/earnings'
+    | '/jobzone/employer'
+    | '/jobzone/games'
+    | '/jobzone/jobs'
+    | '/jobzone/post'
+    | '/jobzone/salary'
+    | '/jobzone/seeker'
+    | '/jobzone/skills'
+    | '/jobzone/staff'
     | '/join/$code'
     | '/p/$word'
+    | '/passenger/help'
+    | '/passenger/location'
+    | '/passenger/places'
+    | '/passenger/share'
     | '/roles/$role'
     | '/shop/$word'
     | '/stock/checklist'
@@ -1917,12 +2159,34 @@ export interface FileRouteTypes {
     | '/api/vision-read'
     | '/api/vital-daily'
     | '/api/voice-understand'
+    | '/circle_/games'
     | '/dashboards/$role'
     | '/demo/$role'
+    | '/driver_/earnings'
+    | '/driver_/family'
+    | '/driver_/games'
+    | '/driver_/help'
+    | '/driver_/location'
+    | '/driver_/trips'
+    | '/family_/play'
     | '/go/$code'
     | '/jobs/$group'
+    | '/jobzone_/attendance'
+    | '/jobzone_/earnings'
+    | '/jobzone_/employer'
+    | '/jobzone_/games'
+    | '/jobzone_/jobs'
+    | '/jobzone_/post'
+    | '/jobzone_/salary'
+    | '/jobzone_/seeker'
+    | '/jobzone_/skills'
+    | '/jobzone_/staff'
     | '/join/$code'
     | '/p/$word'
+    | '/passenger_/help'
+    | '/passenger_/location'
+    | '/passenger_/places'
+    | '/passenger_/share'
     | '/roles/$role'
     | '/shop/$word'
     | '/stock/checklist'
@@ -2013,12 +2277,34 @@ export interface RootRouteChildren {
   ApiVisionReadRoute: typeof ApiVisionReadRoute
   ApiVitalDailyRoute: typeof ApiVitalDailyRoute
   ApiVoiceUnderstandRoute: typeof ApiVoiceUnderstandRoute
+  CircleGamesRoute: typeof CircleGamesRoute
   DashboardsRoleRoute: typeof DashboardsRoleRoute
   DemoRoleRoute: typeof DemoRoleRoute
+  DriverEarningsRoute: typeof DriverEarningsRoute
+  DriverFamilyRoute: typeof DriverFamilyRoute
+  DriverGamesRoute: typeof DriverGamesRoute
+  DriverHelpRoute: typeof DriverHelpRoute
+  DriverLocationRoute: typeof DriverLocationRoute
+  DriverTripsRoute: typeof DriverTripsRoute
+  FamilyPlayRoute: typeof FamilyPlayRoute
   GoCodeRoute: typeof GoCodeRoute
   JobsGroupRoute: typeof JobsGroupRoute
+  JobzoneAttendanceRoute: typeof JobzoneAttendanceRoute
+  JobzoneEarningsRoute: typeof JobzoneEarningsRoute
+  JobzoneEmployerRoute: typeof JobzoneEmployerRoute
+  JobzoneGamesRoute: typeof JobzoneGamesRoute
+  JobzoneJobsRoute: typeof JobzoneJobsRoute
+  JobzonePostRoute: typeof JobzonePostRoute
+  JobzoneSalaryRoute: typeof JobzoneSalaryRoute
+  JobzoneSeekerRoute: typeof JobzoneSeekerRoute
+  JobzoneSkillsRoute: typeof JobzoneSkillsRoute
+  JobzoneStaffRoute: typeof JobzoneStaffRoute
   JoinCodeRoute: typeof JoinCodeRoute
   PWordRoute: typeof PWordRoute
+  PassengerHelpRoute: typeof PassengerHelpRoute
+  PassengerLocationRoute: typeof PassengerLocationRoute
+  PassengerPlacesRoute: typeof PassengerPlacesRoute
+  PassengerShareRoute: typeof PassengerShareRoute
   RolesRoleRoute: typeof RolesRoleRoute
   ShopWordRoute: typeof ShopWordRoute
   StockChecklistRoute: typeof StockChecklistRoute
@@ -2891,6 +3177,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiVoiceUnderstandRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/circle_/games': {
+      id: '/circle_/games'
+      path: '/circle/games'
+      fullPath: '/circle/games'
+      preLoaderRoute: typeof CircleGamesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/dashboards/': {
       id: '/dashboards/'
       path: '/dashboards'
@@ -2919,6 +3212,55 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DemoRoleRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/driver_/earnings': {
+      id: '/driver_/earnings'
+      path: '/driver/earnings'
+      fullPath: '/driver/earnings'
+      preLoaderRoute: typeof DriverEarningsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/driver_/family': {
+      id: '/driver_/family'
+      path: '/driver/family'
+      fullPath: '/driver/family'
+      preLoaderRoute: typeof DriverFamilyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/driver_/games': {
+      id: '/driver_/games'
+      path: '/driver/games'
+      fullPath: '/driver/games'
+      preLoaderRoute: typeof DriverGamesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/driver_/help': {
+      id: '/driver_/help'
+      path: '/driver/help'
+      fullPath: '/driver/help'
+      preLoaderRoute: typeof DriverHelpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/driver_/location': {
+      id: '/driver_/location'
+      path: '/driver/location'
+      fullPath: '/driver/location'
+      preLoaderRoute: typeof DriverLocationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/driver_/trips': {
+      id: '/driver_/trips'
+      path: '/driver/trips'
+      fullPath: '/driver/trips'
+      preLoaderRoute: typeof DriverTripsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/family_/play': {
+      id: '/family_/play'
+      path: '/family/play'
+      fullPath: '/family/play'
+      preLoaderRoute: typeof FamilyPlayRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/go/$code': {
       id: '/go/$code'
       path: '/go/$code'
@@ -2931,6 +3273,76 @@ declare module '@tanstack/react-router' {
       path: '/jobs/$group'
       fullPath: '/jobs/$group'
       preLoaderRoute: typeof JobsGroupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/jobzone_/attendance': {
+      id: '/jobzone_/attendance'
+      path: '/jobzone/attendance'
+      fullPath: '/jobzone/attendance'
+      preLoaderRoute: typeof JobzoneAttendanceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/jobzone_/earnings': {
+      id: '/jobzone_/earnings'
+      path: '/jobzone/earnings'
+      fullPath: '/jobzone/earnings'
+      preLoaderRoute: typeof JobzoneEarningsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/jobzone_/employer': {
+      id: '/jobzone_/employer'
+      path: '/jobzone/employer'
+      fullPath: '/jobzone/employer'
+      preLoaderRoute: typeof JobzoneEmployerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/jobzone_/games': {
+      id: '/jobzone_/games'
+      path: '/jobzone/games'
+      fullPath: '/jobzone/games'
+      preLoaderRoute: typeof JobzoneGamesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/jobzone_/jobs': {
+      id: '/jobzone_/jobs'
+      path: '/jobzone/jobs'
+      fullPath: '/jobzone/jobs'
+      preLoaderRoute: typeof JobzoneJobsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/jobzone_/post': {
+      id: '/jobzone_/post'
+      path: '/jobzone/post'
+      fullPath: '/jobzone/post'
+      preLoaderRoute: typeof JobzonePostRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/jobzone_/salary': {
+      id: '/jobzone_/salary'
+      path: '/jobzone/salary'
+      fullPath: '/jobzone/salary'
+      preLoaderRoute: typeof JobzoneSalaryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/jobzone_/seeker': {
+      id: '/jobzone_/seeker'
+      path: '/jobzone/seeker'
+      fullPath: '/jobzone/seeker'
+      preLoaderRoute: typeof JobzoneSeekerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/jobzone_/skills': {
+      id: '/jobzone_/skills'
+      path: '/jobzone/skills'
+      fullPath: '/jobzone/skills'
+      preLoaderRoute: typeof JobzoneSkillsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/jobzone_/staff': {
+      id: '/jobzone_/staff'
+      path: '/jobzone/staff'
+      fullPath: '/jobzone/staff'
+      preLoaderRoute: typeof JobzoneStaffRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/join/$code': {
@@ -2952,6 +3364,34 @@ declare module '@tanstack/react-router' {
       path: '/p/$word'
       fullPath: '/p/$word'
       preLoaderRoute: typeof PWordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/passenger_/help': {
+      id: '/passenger_/help'
+      path: '/passenger/help'
+      fullPath: '/passenger/help'
+      preLoaderRoute: typeof PassengerHelpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/passenger_/location': {
+      id: '/passenger_/location'
+      path: '/passenger/location'
+      fullPath: '/passenger/location'
+      preLoaderRoute: typeof PassengerLocationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/passenger_/places': {
+      id: '/passenger_/places'
+      path: '/passenger/places'
+      fullPath: '/passenger/places'
+      preLoaderRoute: typeof PassengerPlacesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/passenger_/share': {
+      id: '/passenger_/share'
+      path: '/passenger/share'
+      fullPath: '/passenger/share'
+      preLoaderRoute: typeof PassengerShareRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/roles/$role': {
@@ -3375,12 +3815,34 @@ const rootRouteChildren: RootRouteChildren = {
   ApiVisionReadRoute: ApiVisionReadRoute,
   ApiVitalDailyRoute: ApiVitalDailyRoute,
   ApiVoiceUnderstandRoute: ApiVoiceUnderstandRoute,
+  CircleGamesRoute: CircleGamesRoute,
   DashboardsRoleRoute: DashboardsRoleRoute,
   DemoRoleRoute: DemoRoleRoute,
+  DriverEarningsRoute: DriverEarningsRoute,
+  DriverFamilyRoute: DriverFamilyRoute,
+  DriverGamesRoute: DriverGamesRoute,
+  DriverHelpRoute: DriverHelpRoute,
+  DriverLocationRoute: DriverLocationRoute,
+  DriverTripsRoute: DriverTripsRoute,
+  FamilyPlayRoute: FamilyPlayRoute,
   GoCodeRoute: GoCodeRoute,
   JobsGroupRoute: JobsGroupRoute,
+  JobzoneAttendanceRoute: JobzoneAttendanceRoute,
+  JobzoneEarningsRoute: JobzoneEarningsRoute,
+  JobzoneEmployerRoute: JobzoneEmployerRoute,
+  JobzoneGamesRoute: JobzoneGamesRoute,
+  JobzoneJobsRoute: JobzoneJobsRoute,
+  JobzonePostRoute: JobzonePostRoute,
+  JobzoneSalaryRoute: JobzoneSalaryRoute,
+  JobzoneSeekerRoute: JobzoneSeekerRoute,
+  JobzoneSkillsRoute: JobzoneSkillsRoute,
+  JobzoneStaffRoute: JobzoneStaffRoute,
   JoinCodeRoute: JoinCodeRoute,
   PWordRoute: PWordRoute,
+  PassengerHelpRoute: PassengerHelpRoute,
+  PassengerLocationRoute: PassengerLocationRoute,
+  PassengerPlacesRoute: PassengerPlacesRoute,
+  PassengerShareRoute: PassengerShareRoute,
   RolesRoleRoute: RolesRoleRoute,
   ShopWordRoute: ShopWordRoute,
   StockChecklistRoute: StockChecklistRoute,

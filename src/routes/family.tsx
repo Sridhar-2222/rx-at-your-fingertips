@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { RoleNav } from "@/components/role/role-shell";
 // Family Safety (contract #507): everything on this phone; location shared only on a tap; no background tracking.
 import { useEffect, useRef, useState } from "react";
 import { FIND_LINKS, SOS_NUMBERS, cleanPhone, familyMessage, mapsLink, waLink, type Kind, type Trusted } from "@/lib/family-safety";
@@ -41,8 +42,10 @@ function FamilyPage() {
   };
   const btn = "rounded-xl border p-3 text-base font-semibold";
   return (
+    <>
+    <RoleNav role="parents" />
     <main className="mx-auto max-w-md space-y-4 p-4">
-      <h1 className="text-2xl font-bold">కుటుంబ భద్రత</h1>
+      <h1 className="text-2xl font-bold">కుటుంబ భద్రత <span className="text-base font-semibold opacity-70">Family safety</span></h1>
       <a className="block rounded-xl bg-red-600 p-4 text-center text-xl font-bold text-white" href={`tel:${SOS_NUMBERS[0]}`}>అత్యవసరం: 112 కి కాల్</a>
       <a className="block rounded-xl border border-red-300 p-3 text-center font-semibold text-red-700" href={`tel:${SOS_NUMBERS[1]}`}>అంబులెన్స్: 108</a>
       <section className="space-y-2 rounded-2xl border p-3">
@@ -73,7 +76,9 @@ function FamilyPage() {
       <p className="text-xs">ఈ పేజీ నేపథ్యంలో ట్రాక్ చేయదు. సందేశం మీ WhatsApp నుంచే వెళ్తుంది, మీరు పంపు నొక్కాలి. అత్యవసర స్పందన హామీ కాదు, వెంటనే 112 కి కాల్ చేయండి.</p>
       <button type="button" className="text-sm underline" onClick={() => { save(empty); setPin(null); setNote("అన్నీ తొలగించాము"); }}>నా సమాచారం అంతా తొలగించు</button>
       {note && <p role="status">{note}</p>}
-      <a className="block underline" href="/personal">నా స్థలం</a>
+      <a className="flex min-h-14 items-center justify-center rounded-2xl bg-[#c8b8ff] text-lg font-bold text-[#1b2a4a]" href="/family/play">కలిసి ఆడదాం · Play together &amp; family quiz</a>
+      <a className="flex min-h-14 items-center justify-center rounded-2xl border-2 border-[#c8b8ff] text-lg font-bold" href="/personal">కుటుంబ ఆల్బమ్ (ఈ ఫోన్‌లో) · Family album</a>
     </main>
+    </>
   );
 }

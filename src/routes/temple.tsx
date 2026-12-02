@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { RoleNav } from "@/components/role/role-shell";
 import { SiteShell } from "@/components/site-shell";
 import { TempleScreen } from "@/components/temple/temple-screen";
 import { MAIN_SUPABASE } from "@/lib/vault-app";
@@ -41,6 +42,7 @@ function TemplePage() {
     <SiteShell>
       <main className="min-h-screen bg-gradient-to-b from-amber-50 via-orange-50/60 to-rose-50/70 px-4 py-4 text-stone-800">
         <div className="mx-auto max-w-2xl">
+          <div className="-mx-4 -mt-4 mb-3"><RoleNav role="devotee" /></div>
           <TempleScreen />
         </div>
       </main>
