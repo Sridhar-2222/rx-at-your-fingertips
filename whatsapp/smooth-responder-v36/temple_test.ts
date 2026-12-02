@@ -626,7 +626,7 @@ Deno.test("temple v74: సనాతన sends a one-time link to /temple/space th
   const seen: (string | undefined)[] = [];
   db.ops.webLink = async (_n, path) => { seen.push(path); return `https://rx-fingertip.lovable.app/temple${path ? "/" + path : ""}?c=0123456789abcdef01234567`; };
   await register(db, A, "Sridhar", "uploader");
-  for (const word of ["సనాతన", "Sanatana AI"]) {
+  for (const word of ["సనాతన", "Sanatana AI", "Sanathana", "sanathana ai"]) {
     const r = await say(db, A, word);
     assert(r!.some((o) => o.cta?.url.includes("/temple/space?c=0123456789abcdef01234567")));
     assert(!allText(r).includes("http"));
