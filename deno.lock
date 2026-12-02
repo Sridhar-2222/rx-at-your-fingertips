@@ -96,7 +96,10 @@
         "npm:vite-tsconfig-paths@^6.0.2",
         "npm:vite@8.1.5",
         "npm:zod@^3.25.76"
-      ]
+      ],
+      "overrides": {
+        "rolldown": "1.2.1"
+      }
     }
   }
 }
