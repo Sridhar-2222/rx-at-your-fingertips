@@ -84,6 +84,7 @@
 //        → education → experience → details → proof → HJ-n; employers POST JOB with the same lists.
 // v29d = one number, many roles: the menu opened last wins (a "1" in the Jobs menu is not "I'm coming" to a passenger).
 // v55 = v54 + Temple Doorway Pujari page (PUJARI in WhatsApp, /temple?p=1; migration 20261201121000_temple_pujari).
+// v78 = v77 + భక్తులు opens the same one Sanatana AI link as సనాతన. Rollback to v77: CODE_ID "v77_b64", CODE_SHA256 "9f7d58284e8011e8a318804c63ea75fd54256a4de69c2847fb4c894caa426572", CLIENT_NAME "ch".
 // v58 = v57 + Pujari first page is the About page. Rollback to v57: CODE_ID "v57_b64", CODE_SHA256 "fc7d0a9aaaacdca7ac8f7e56b1006b4bebb62330cf97f0d406790ba4ce67f375", CLIENT_NAME "Tm".
 // v57 = v55b + v56-voice + v56-temple. Rollback to v55b: CODE_ID "v55b_b64", CODE_SHA256 "b4928060c7ca1d4b7346540e8139c01dc5495dd5a5248bbca45a1a8606671f1d", CLIENT_NAME "xm".
 // v55b = v55 + faster voice notes (gemini-3.5-flash first, 12 s per try). LIVE as version 118.
@@ -155,8 +156,8 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 // v66 = v65 + a named screen button after each Hi-list tap (kids, auto, temple, circle). Rollback to v65: CODE_ID "v65_b64", CODE_SHA256 "671073c49e63f376740bbb031842b4aaa8c0e72abe0573ea0b700bf40d658366", CLIENT_NAME "Bm".
 // v65 = v64 + Family Safety row (hm.family). Rollback to v64: CODE_ID "v64_b64", CODE_SHA256 "1c294c535b4fd0973264f1c476990026f5a86869513c9091194ad6c840e1682a", CLIENT_NAME "Nm".
 // v64 = v63 + Nitya Bhakti button (Hi list hm.nitya, typed NITYA, Temple menu). Rollback to v63: CODE_ID "v63_b64", CODE_SHA256 "a33987eb460b3981447127aa35b8f461e602245a6679df4b70782f78c5d1c78d", CLIENT_NAME "Cm".
-const CODE_ID = "v77_b64";
-const CODE_SHA256 = "9f7d58284e8011e8a318804c63ea75fd54256a4de69c2847fb4c894caa426572";
+const CODE_ID = "v78_b64";
+const CODE_SHA256 = "a6832c98c1222cfdc8f6f28f713958c96c166df4f51e5f7f0333bb7b150d139a";
 const CLIENT_NAME = "ch"; // the bundle's local name for createClient (v70: Km, v71: ah; earlier: v29e: eo, v30: uo, v31: co, v32: Oo, v33: Wo, v34: es, v35: Bs, v36: pa, v36b: ha, v36c: ga, v36d: ba, v37: Ka, v38: bu, v39: bu, v40: Vu, v41: Xu, v42: gc, v43: Zc, v44: Gl, v45: Gl, v46: Vl, v47: Id, v48: zd, v49: Vd, v50: Qd, v50b: ep, v51: Dp, v51b: Mp, v51c: Mp, v52: tm)
 function fail(msg) {
   console.error("boot_failed", msg);
