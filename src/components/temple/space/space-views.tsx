@@ -1,6 +1,7 @@
 // Devotee screens of Sanatana AI. Read-only views plus the devotee's own actions (join a programme, send a picture,
 // ask for pilgrimage help, raise a complaint). Pujari tools live only in space-pujari.tsx. Rules are in the database.
 import { useEffect, useState, type ReactNode } from "react";
+import { PROGRAMME_KINDS, spaceProgrammes, type Programme } from "@/lib/temple-space";
 import { embedOf, whenText } from "@/lib/temple";
 import {
   SUBS,
@@ -109,8 +110,8 @@ export function TemplesView({ pub, go }: { pub: Pub; go: (v: View) => void }) {
 }
 
 // ---------- Garbhagudi darshan: live, recorded video or an uploaded photo, one tap to open ----------
-function OpenCard({ badge, title, caption, share: onShare, children }: {
-  badge: string; title: string; caption?: string | null; share?: () => void; children: ReactNode;
+function OpenCard({ badge, title, caption, share: onShare, label, children }: {
+  badge: string; title: string; caption?: string | null; share?: () => void; label?: { te: string; en: string }; children: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
   return (
@@ -129,9 +130,9 @@ function OpenCard({ badge, title, caption, share: onShare, children }: {
           )}
         </div>
       ) : (
-        <button className={`${GO} w-full`} onClick={() => setOpen(true)}>
-          <span className="block text-xl font-bold">దర్శనం తెరవండి</span>
-          <span className="block text-sm opacity-90">Open darshan</span>
+        <button className={`${GO} w-full flex-col`} onClick={() => setOpen(true)}>
+          <span className="block text-xl font-bold">{label?.te ?? "దర్శనం తెరవండి"}</span>
+          <span className="block text-sm opacity-90">{label?.en ?? "Open darshan"}</span>
         </button>
       )}
     </Card>
@@ -171,6 +172,45 @@ export function LiveView({ pub }: { pub: Pub }) {
         <p className="font-semibold">కుటుంబ పూజలు, స్నేహితుల దర్శనాలు ఇక్కడ కనిపించవు.</p>
         <p className="text-sm opacity-75">Family poojas and friends' visits open only from the host's invitation link.</p>
       </Card>
+    </div>
+  );
+}
+
+// ---------- Sadhana: yoga, meditation, bhajan by groups, live or recorded ----------
+export function SadhanaView({ pub }: { pub: Pub }) {
+  const temple = pub?.temple?.id ?? null;
+  const [list, setList] = useState<Programme[] | null>(null);
+  useEffect(() => {
+    let off = false;
+    void spaceProgrammes(temple).then((r) => { if (!off) setList(r); });
+    return () => { off = true; };
+  }, [temple]);
+  const kindOf = (k: string) => PROGRAMME_KINDS.find((x) => x.id === k) ?? PROGRAMME_KINDS[4];
+  return (
+    <div className="space-y-3">
+      <div>
+        <h2 className="text-xl font-bold">యోగా · ధ్యానం · భజన</h2>
+        <p className="text-sm opacity-75">Yoga, meditation and bhajan by groups — live or recorded</p>
+      </div>
+      {list === null && <Empty t="…" />}
+      {list?.map((p) => {
+        const k = kindOf(p.kind);
+        return (
+          <OpenCard
+            key={p.id}
+            badge={p.mode === "live" ? "LIVE" : "రికార్డ్"}
+            title={`${k.icon} ${p.title}`}
+            caption={`${p.group_name} · ${k.te}${p.starts_at ? ` · ${whenText(p.starts_at)}` : ""}`}
+            share={() => void share(p.title, p.group_name)}
+            label={{ te: "కార్యక్రమం తెరవండి", en: "Open programme" }}
+          >
+            <Video id={p.youtube_id} title={p.title} />
+          </OpenCard>
+        );
+      })}
+      {list?.length === 0 && (
+        <Empty t="ఇంకా కార్యక్రమాలు పెట్టలేదు. పూజారి యోగా, ధ్యానం, భజన కార్యక్రమం పెట్టగానే ఇక్కడ కనిపిస్తుంది." />
+      )}
     </div>
   );
 }
