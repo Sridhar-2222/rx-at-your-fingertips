@@ -626,13 +626,13 @@ Deno.test("temple v74: సనాతన sends a one-time link to /temple/space th
   const seen: (string | undefined)[] = [];
   db.ops.webLink = async (_n, path) => { seen.push(path); return `https://rx-fingertip.lovable.app/temple${path ? "/" + path : ""}?c=0123456789abcdef01234567`; };
   await register(db, A, "Sridhar", "uploader");
-  for (const word of ["సనాతన", "Sanatana AI", "Sanathana", "sanathana ai"]) {
+  for (const word of ["సనాతన", "Sanatana AI", "Sanathana", "sanathana ai", "SANATANA", "భక్తుల స్థలం"]) {
     const r = await say(db, A, word);
     assert(r!.some((o) => o.cta?.url.includes("/temple/space?c=0123456789abcdef01234567")));
     assert(!allText(r).includes("http"));
     assertEquals(r!.length, 1); // v77: one screen button only, no extra menu message
   }
-  assertEquals(seen, ["space", "space", "space", "space"]);
+  assertEquals(seen, ["space", "space", "space", "space", "space", "space"]);
   const { cleanBody, hostsFrom } = await import("./chatonly.ts");
   assertEquals(cleanBody({ type: "text", text: { body: "https://rx-fingertip.lovable.app/temple/space?c=ab" } }, hostsFrom("https://rx-fingertip.lovable.app")).cut, 0);
 });

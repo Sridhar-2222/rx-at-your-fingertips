@@ -106,7 +106,7 @@ const EXIT = /^(exit|exit temple|bye temple|బయటకు)$/iu;
 const DELETE = /^(delete temple|temple delete|గుడి తీసేయి)$/iu;
 const WEB = /^(temple screen|temple page|temple site|గుడి స్క్రీన్|గుడి పేజీ)$/iu;
 /** v74 Sanatana AI — Temple Space: the keyword sends the one-time link to /temple/space (same sign-in as the Temple screen). */
-const SPACE = /^(సనాతన|సనాతన ai|సనాతన్|sanatana|sanatana ai|sanatan|sanathana|sanathana ai|sanathan)$/iu;
+const SPACE = /^(సనాతన|సనాతన ai|సనాతన్|sanatana|sanatana ai|sanatan|sanathana|sanathana ai|sanathan|భక్తుల స్థలం|devotee space)$/iu;
 const SKIP = /^(skip|no|వద్దు|స్కిప్)$/iu;
 /** Words that belong to the rest of the bot: typed during a Temple step they leave Temple and go there. */
 const BOT_WORD = /^(auto|ఆటో|later|jobs?|ఉద్యోగాలు|health jobs|resume|post job|hiring|my jobs|shop|myshop|circles|groups|youth|kids|play|hospital|ambulance|108|my papers|నా పత్రాలు|seva|vault|driver|stand|help|stop|undo|telugu|english|తెలుగు|classes|class|learn|tuition|teach|teacher|kids classes|తరగతులు|క్లాసులు)$/iu;

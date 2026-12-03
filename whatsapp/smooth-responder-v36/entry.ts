@@ -91,7 +91,7 @@ export function driverNotReady(lang: Lang): Out {
 /** A role's own entrance words as the chat word its flow answers to (the handler runs that word). */
 export const RUN_WORD = {
   auto: "AUTO", driver: "DRIVER", jobs: "JOBS", post: "POST JOB", myJobs: "MY JOBS",
-  circles: "CIRCLES", devotee: "TEMPLE", pujari: "PUJARI",
+  circles: "CIRCLES", devotee: "SANATANA", pujari: "PUJARI",
 } satisfies Record<Exclude<Run, "passenger" | "employer">, string>;
 
 const SHORTCUTS = {
