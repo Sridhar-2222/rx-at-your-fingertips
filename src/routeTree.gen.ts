@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AboutRouteImport } from './routes/about'
+import { Route as AnandaRouteImport } from './routes/ananda'
 import { Route as AppsRouteImport } from './routes/apps'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ChemistRouteImport } from './routes/chemist'
@@ -205,6 +206,11 @@ const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
 const AboutRoute = AboutRouteImport.update({
   id: '/about',
   path: '/about',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AnandaRoute = AnandaRouteImport.update({
+  id: '/ananda',
+  path: '/ananda',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppsRoute = AppsRouteImport.update({
@@ -1148,6 +1154,7 @@ const AuthenticatedVaultGroupsIdRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/ananda': typeof AnandaRoute
   '/apps': typeof AppsRoute
   '/auth': typeof AuthRoute
   '/chemist': typeof ChemistRoute
@@ -1332,6 +1339,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/ananda': typeof AnandaRoute
   '/apps': typeof AppsRoute
   '/auth': typeof AuthRoute
   '/chemist': typeof ChemistRoute
@@ -1518,6 +1526,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/about': typeof AboutRoute
+  '/ananda': typeof AnandaRoute
   '/apps': typeof AppsRoute
   '/auth': typeof AuthRoute
   '/chemist': typeof ChemistRoute
@@ -1704,6 +1713,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/about'
+    | '/ananda'
     | '/apps'
     | '/auth'
     | '/chemist'
@@ -1888,6 +1898,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/about'
+    | '/ananda'
     | '/apps'
     | '/auth'
     | '/chemist'
@@ -2073,6 +2084,7 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/about'
+    | '/ananda'
     | '/apps'
     | '/auth'
     | '/chemist'
@@ -2259,6 +2271,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AboutRoute: typeof AboutRoute
+  AnandaRoute: typeof AnandaRoute
   AppsRoute: typeof AppsRoute
   AuthRoute: typeof AuthRoute
   ChemistRoute: typeof ChemistRoute
@@ -2381,6 +2394,13 @@ declare module '@tanstack/react-router' {
       path: '/about'
       fullPath: '/about'
       preLoaderRoute: typeof AboutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ananda': {
+      id: '/ananda'
+      path: '/ananda'
+      fullPath: '/ananda'
+      preLoaderRoute: typeof AnandaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/apps': {
@@ -3821,6 +3841,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AboutRoute: AboutRoute,
+  AnandaRoute: AnandaRoute,
   AppsRoute: AppsRoute,
   AuthRoute: AuthRoute,
   ChemistRoute: ChemistRoute,
