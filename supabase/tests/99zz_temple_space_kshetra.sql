@@ -1,4 +1,4 @@
--- Sanatana AI nationwide centres (20261203180000). Synthetic numbers only.
+-- Sanatana AI nationwide centres (20261203132635). Synthetic numbers only.
 -- 919000080001 editor, 919000080002 devotee.
 reset role;
 insert into public.temple_bot_users(phone_e164, display_name, role, language, registered_at) values
