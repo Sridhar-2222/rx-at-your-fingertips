@@ -2,6 +2,7 @@
 // A and I built from real service buttons, a seated priest at the left that never covers a control, the membership
 // strip and the exact footer copy. Every screen has its own palette (lib/sanatana.ts). Devotee screens are in
 // space-views.tsx, the separate Pujari Control in space-pujari.tsx. All rules are enforced in the database.
+import { wearRoleApp } from "@/lib/role-apps";
 import { Component, useCallback, useEffect, useState, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { browse, claim, keepKey, readKey } from "@/lib/temple";
@@ -58,6 +59,7 @@ const TEMPLE_VIEWS: View[] = [
 ];
 
 export function SpaceScreen() {
+  useEffect(() => { wearRoleApp("devotee"); }, []);
   const qc = useQueryClient();
   const [key, setKey] = useState<string | null>(null);
   const [view, setViewState] = useState<View>("home");
