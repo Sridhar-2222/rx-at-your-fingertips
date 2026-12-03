@@ -1,6 +1,8 @@
 // Jnanam teachings (Sections) and the Jeevana Vidhanam fun list (owner, 3 Dec 2026). Content: lib/sanatana-content.ts.
 import { CONTENT_NOTE, FUN_ACTIVITIES, PRACTICES, PRACTICE_NOTE, type Section } from "@/lib/sanatana-content";
-import { Card } from "./space-ui";
+import { CHINTANA_DAYS, CHINTANA_KEY, DAYS, dayNow, readProgress, toggleDone, type Progress } from "@/lib/chintana";
+import { useEffect, useState } from "react";
+import { Card, GO, SOFT } from "./space-ui";
 
 export function Sections({ list }: { list: Section[] }) {
   return (
@@ -30,9 +32,81 @@ export function Sections({ list }: { list: Section[] }) {
 const ICONS = ["😄", "🎈", "🤗", "💃", "🎶", "🌼", "🤝", "😂"];
 
 /** No titles: only fun things everyone enjoys. */
+function Chintana() {
+  const [p, setP] = useState<Progress | null>(null);
+  const [ready, setReady] = useState(false);
+  const [shown, setShown] = useState(1);
+  useEffect(() => {
+    try {
+      setP(readProgress(localStorage.getItem(CHINTANA_KEY)));
+    } catch {
+      /* private mode: runs without saving */
+    }
+    setReady(true);
+  }, []);
+  useEffect(() => {
+    if (p) setShown(Math.min(dayNow(p.start), CHINTANA_DAYS));
+  }, [p]);
+  const save = (n: Progress | null) => {
+    setP(n);
+    try {
+      if (n) localStorage.setItem(CHINTANA_KEY, JSON.stringify(n));
+      else localStorage.removeItem(CHINTANA_KEY);
+    } catch {
+      /* ignore */
+    }
+  };
+  if (!ready) return null;
+  if (!p)
+    return (
+      <Card className="!p-4 text-center">
+        <p className="font-display text-xl font-bold">🪔 నిత్య చింతన</p>
+        <p className="text-sm opacity-85">{CHINTANA_DAYS} రోజులు, రోజుకొక చిన్న చింతన</p>
+        <button className={`${GO} mt-3 w-full`} onClick={() => save({ start: new Date().toISOString(), done: [] })}>
+          ఈ రోజు నుండి మొదలుపెట్టండి
+        </button>
+      </Card>
+    );
+  const today = dayNow(p.start);
+  const finished = today > CHINTANA_DAYS;
+  const last = Math.min(today, CHINTANA_DAYS);
+  const d = DAYS[shown - 1]!;
+  return (
+    <Card className="!p-4">
+      <p className="text-xs font-semibold opacity-70">
+        🪔 నిత్య చింతన · {shown}వ రోజు / {CHINTANA_DAYS}
+      </p>
+      <p className="font-display text-xl font-bold">{d.title}</p>
+      <p className="mt-1">{d.thought}</p>
+      <p className="mt-2 text-sm font-semibold">ఈ రోజు చేయండి: <span className="font-normal">{d.practice}</span></p>
+      <button className={`${p.done.includes(shown) ? SOFT : GO} mt-3 w-full`} onClick={() => save(toggleDone(p, shown))}>
+        {p.done.includes(shown) ? "✓ చేశాను (మార్చడానికి నొక్కండి)" : "ఈ రోజు చేశాను"}
+      </button>
+      <div className="mt-2 flex gap-2">
+        <button className={`${SOFT} flex-1`} disabled={shown <= 1} onClick={() => setShown(shown - 1)}>
+          ‹ ముందు రోజు
+        </button>
+        <button className={`${SOFT} flex-1`} disabled={shown >= last} onClick={() => setShown(shown + 1)}>
+          తరువాత రోజు ›
+        </button>
+      </div>
+      <p className="mt-2 text-xs opacity-70">పూర్తయినవి: {p.done.length} / {CHINTANA_DAYS}. మీ ఫోన్‌లో మాత్రమే నిల్వ అవుతుంది.</p>
+      {finished && (
+        <div className="mt-2">
+          <p className="text-sm font-semibold">🌸 {CHINTANA_DAYS} రోజులు పూర్తయ్యాయి. అభినందనలు!</p>
+          <button className={`${SOFT} mt-1 w-full`} onClick={() => save({ start: new Date().toISOString(), done: [] })}>
+            మళ్ళీ మొదలుపెట్టండి
+          </button>
+        </div>
+      )}
+    </Card>
+  );
+}
+
 export function JeevanaView() {
   return (
     <div className="space-y-2">
+      <Chintana />
       <a href="/ananda" className="block">
         <Card className="!p-4 text-center">
           <p className="font-display text-xl font-bold">🎨 ఆనంద వేదిక</p>
