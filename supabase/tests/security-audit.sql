@@ -43,6 +43,8 @@ select rule, coalesce(string_agg(distinct obj, ', '), '') as violations, count(o
         -- temple_space_programmes (read-only public list, no phone numbers) and temple_space_programme_do (Pujari-only, device-key
         -- and temple_space_admin checked inside): Sadhana programmes, 20261203140000, owner OK 3 Dec 2026.
         'temple_space_programmes','temple_space_programme_do','temple_space_programme_audio',
+        -- temple_space_kshetras (read-only public list) and temple_space_kshetra_do (editors only; device key + temple_space_editors checked inside): 20261203132635, owner OK 3 Dec 2026.
+        'temple_space_kshetras','temple_space_kshetra_do',
         -- drv_web_*: driver page (20261201120000). Same device-key pattern as temple_web_*: codes come from the bot (service role),
         -- only hashes are stored, and drv_web_do checks the key inside and only calls the chat's own auto_wa_driver_*_svc functions.
         'drv_web_claim','drv_web_signout','drv_web_do','ic_web_claim','ic_web_signout','ic_web_do')
