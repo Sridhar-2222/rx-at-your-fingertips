@@ -33,6 +33,13 @@ const ICONS = ["😄", "🎈", "🤗", "💃", "🎶", "🌼", "🤝", "😂"];
 export function JeevanaView() {
   return (
     <div className="space-y-2">
+      <a href="/ananda" className="block">
+        <Card className="!p-4 text-center">
+          <p className="font-display text-xl font-bold">🎨 ఆనంద వేదిక</p>
+          <p className="text-sm opacity-85">100 ఆటలు · కళలు · వినోదం</p>
+          <p className="text-xs opacity-70">చిత్రలేఖనం, కుటుంబ ఆటలు, స్నేహితుల పోటీలు, సృజనాత్మక కార్యక్రమాలు</p>
+        </Card>
+      </a>
       {PRACTICES.map((x) => (
         <Card key={x.te} className="flex gap-3 !p-3">
           <span aria-hidden className="text-2xl leading-none">
