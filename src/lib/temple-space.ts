@@ -29,6 +29,25 @@ export type Post = {
   going: number;
   created_at: string;
 };
+export const PROGRAMME_KINDS = [
+  { id: "yoga", icon: "🧘", te: "యోగా" },
+  { id: "meditation", icon: "🕉️", te: "ధ్యానం" },
+  { id: "pranayama", icon: "🌬️", te: "ప్రాణాయామం" },
+  { id: "bhajan", icon: "🎶", te: "భజన" },
+  { id: "other", icon: "🪔", te: "ఇతర" },
+] as const;
+export type ProgrammeKind = (typeof PROGRAMME_KINDS)[number]["id"];
+export type Programme = {
+  id: string;
+  group_name: string;
+  kind: ProgrammeKind;
+  title: string;
+  youtube_id: string;
+  mode: "live" | "recorded";
+  starts_at: string | null;
+  temple: string;
+  temple_name: string;
+};
 export type Seva = { id: string; at: string; name: string };
 export type Media = {
   id: string;
@@ -90,6 +109,21 @@ export async function spaceSince(key: string): Promise<string | null> {
     return null;
   }
 }
+/** Group programmes (migration 20261203140000_sadhana_programmes); an empty list until that is applied. */
+export async function spaceProgrammes(temple: string | null): Promise<Programme[]> {
+  try {
+    return (await call<Programme[] | null>("temple_space_programmes", { p_temple: temple })) ?? [];
+  } catch {
+    return [];
+  }
+}
+export const programmeDo = <R = unknown>(
+  key: string,
+  op: "add" | "end" | "del",
+  temple: string,
+  args: Record<string, unknown> = {},
+) =>
+  call<R>("temple_space_programme_do", { p_token: key, p_op: op, p_temple: temple, p_args: args });
 export const spaceImage = (id: string) => call<string | null>("temple_space_image", { p_id: id });
 export const spaceDo = <R = unknown>(
   key: string,
@@ -108,6 +142,7 @@ export function spaceErr(e: unknown): string {
   if (/too_often/.test(m)) return "ఈ రోజుకు చాలు, రేపు మళ్ళీ ప్రయత్నించండి";
   if (/rights_needed/.test(m)) return "ఫోటో మీదేనా, అనుమతితో వాడుతున్నారా — ఒకటి ఎంచుకోండి";
   if (/too_many/.test(m)) return "ఇప్పటికే 20 కథనాలు ఉన్నాయి, కొన్ని తొలగించండి";
+  if (/bad_choice/.test(m)) return "ఎంపిక సరిగా లేదు";
   if (/bad_time/.test(m)) return "తేదీ సరిగా లేదు";
   return "కాసేపటి తర్వాత మళ్ళీ ప్రయత్నించండి";
 }

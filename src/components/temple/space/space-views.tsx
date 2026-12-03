@@ -1,6 +1,7 @@
 // Devotee screens of Sanatana AI. Read-only views plus the devotee's own actions (join a programme, send a picture,
 // ask for pilgrimage help, raise a complaint). Pujari tools live only in space-pujari.tsx. Rules are in the database.
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import { PROGRAMME_KINDS, spaceProgrammes, type Programme } from "@/lib/temple-space";
 import { embedOf, whenText } from "@/lib/temple";
 import {
   SUBS,
@@ -130,39 +131,108 @@ export function TemplesView({ pub, go }: { pub: Pub; go: (v: View) => void }) {
   );
 }
 
-// ---------- Live darshan ----------
-export function LiveView({ pub }: { pub: Pub }) {
+// ---------- Garbhagudi darshan: live, recorded video or an uploaded photo, one tap to open ----------
+function OpenCard({ badge, title, caption, share: onShare, label, children }: {
+  badge: string; title: string; caption?: string | null; share?: () => void; label?: { te: string; en: string }; children: ReactNode;
+}) {
+  const [open, setOpen] = useState(false);
   return (
-    <div className="space-y-3">
-      {pub?.live.length ? (
-        pub.live.map((e) => (
-          <Card key={e.code ?? e.title}>
-            <div className="mb-2 flex items-center gap-2 font-bold">
-              <span className="rounded bg-red-700 px-2 py-0.5 text-xs text-white">LIVE</span>{" "}
-              {e.title}
-            </div>
-            <Video id={e.youtube_id} title={e.title} />
-            <button
-              className={`${SOFT} mt-2`}
-              onClick={() => void share(e.title, "ప్రత్యక్ష దర్శనం")}
-            >
+    <Card>
+      <div className="mb-1 flex items-center gap-2 font-bold">
+        <span className="rounded bg-red-700 px-2 py-0.5 text-xs text-white">{badge}</span> {title}
+      </div>
+      {caption && <p className="mb-2">{caption}</p>}
+      {open ? (
+        <div>
+          {children}
+          {onShare && (
+            <button className={`${SOFT} mt-2`} onClick={onShare}>
               📤 షేర్
             </button>
-          </Card>
-        ))
+          )}
+        </div>
       ) : (
-        <Empty t="ఈ ఆలయంలో ఇప్పుడు ప్రత్యక్ష దర్శనం లేదు. పూజారి ప్రారంభించగానే ఇక్కడ కనిపిస్తుంది." />
+        <button className={`${GO} w-full flex-col`} onClick={() => setOpen(true)}>
+          <span className="block text-xl font-bold">{label?.te ?? "దర్శనం తెరవండి"}</span>
+          <span className="block text-sm opacity-90">{label?.en ?? "Open darshan"}</span>
+        </button>
       )}
-      {(pub?.media ?? [])
-        .filter((m) => m.kind === "video")
-        .slice(0, 3)
-        .map((m) => (
-          <Card key={m.id}>
-            <div className="mb-1 text-sm font-semibold opacity-75">ఆలయ వీడియో</div>
-            <Video id={m.youtube_id} title={m.caption ?? "video"} />
-            {m.caption && <p className="mt-1">{m.caption}</p>}
-          </Card>
-        ))}
+    </Card>
+  );
+}
+
+export function LiveView({ pub }: { pub: Pub }) {
+  const media = pub?.media ?? [];
+  const videos = media.filter((m) => m.kind === "video").slice(0, 3);
+  const photos = media.filter((m) => m.kind === "photo").slice(0, 3);
+  const none = !pub?.live.length && !videos.length && !photos.length;
+  return (
+    <div className="space-y-3">
+      <div>
+        <h2 className="text-xl font-bold">గర్భగుడి దర్శనం</h2>
+        <p className="text-sm opacity-75">Garbhagudi darshan — live, recorded or photo</p>
+      </div>
+      {(pub?.live ?? []).map((e) => (
+        <OpenCard key={e.code ?? e.title} badge="LIVE" title={e.title} share={() => void share(e.title, "ప్రత్యక్ష దర్శనం")}>
+          <Video id={e.youtube_id} title={e.title} />
+        </OpenCard>
+      ))}
+      {videos.map((m) => (
+        <OpenCard key={m.id} badge="రికార్డ్" title={m.caption ?? "ఆలయ వీడియో"}>
+          <Video id={m.youtube_id} title={m.caption ?? "video"} />
+        </OpenCard>
+      ))}
+      {photos.map((m) => (
+        <OpenCard key={m.id} badge="ఫోటో" title={m.caption ?? "గర్భగుడి దర్శనం"}>
+          <Photo m={m} />
+        </OpenCard>
+      ))}
+      {none && (
+        <Empty t="ఈ ఆలయంలో ఇంకా దర్శనం పెట్టలేదు. పూజారి ప్రత్యక్ష ప్రసారం, వీడియో లేదా ఫోటో పెట్టగానే ఇక్కడ కనిపిస్తుంది." />
+      )}
+      <Card>
+        <p className="font-semibold">కుటుంబ పూజలు, స్నేహితుల దర్శనాలు ఇక్కడ కనిపించవు.</p>
+        <p className="text-sm opacity-75">Family poojas and friends' visits open only from the host's invitation link.</p>
+      </Card>
+    </div>
+  );
+}
+
+// ---------- Sadhana: yoga, meditation, bhajan by groups, live or recorded ----------
+export function SadhanaView({ pub }: { pub: Pub }) {
+  const temple = pub?.temple?.id ?? null;
+  const [list, setList] = useState<Programme[] | null>(null);
+  useEffect(() => {
+    let off = false;
+    void spaceProgrammes(temple).then((r) => { if (!off) setList(r); });
+    return () => { off = true; };
+  }, [temple]);
+  const kindOf = (k: string) => PROGRAMME_KINDS.find((x) => x.id === k) ?? PROGRAMME_KINDS[4];
+  return (
+    <div className="space-y-3">
+      <div>
+        <h2 className="text-xl font-bold">యోగా · ధ్యానం · భజన</h2>
+        <p className="text-sm opacity-75">Yoga, meditation and bhajan by groups — live or recorded</p>
+      </div>
+      {list === null && <Empty t="…" />}
+      {list?.map((p) => {
+        const k = kindOf(p.kind);
+        return (
+          <OpenCard
+            key={p.id}
+            badge={p.mode === "live" ? "LIVE" : "రికార్డ్"}
+            title={`${k.icon} ${p.title}`}
+            caption={`${p.group_name} · ${k.te}${p.starts_at ? ` · ${whenText(p.starts_at)}` : ""}`}
+            share={() => void share(p.title, p.group_name)}
+            label={{ te: "కార్యక్రమం తెరవండి", en: "Open programme" }}
+          >
+            <Video id={p.youtube_id} title={p.title} />
+          </OpenCard>
+        );
+      })}
+      {list?.length === 0 && (
+        <Empty t="ఇంకా కార్యక్రమాలు పెట్టలేదు. పూజారి యోగా, ధ్యానం, భజన కార్యక్రమం పెట్టగానే ఇక్కడ కనిపిస్తుంది." />
+      )}
     </div>
   );
 }

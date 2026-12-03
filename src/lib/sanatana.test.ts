@@ -5,6 +5,10 @@ import {
   DEMO_DAYS,
   FOOTER_COPY,
   I_BLOCKS,
+  ROW_BLOCKS,
+  OTHERS_BLOCK,
+  SADHANA_BLOCK,
+  LIFE_BLOCK,
   OTHER_SERVICES,
   PALETTES,
   PAYMENT_ACTIVE,
@@ -26,18 +30,42 @@ describe("Sanatana AI (issue #537)", () => {
   test("payment activation stays off until the owner approves", () => {
     expect(PAYMENT_ACTIVE).toBe(false);
   });
-  test("A has five blocks and I has four, all real screens, no duplicates", () => {
+  test("board labels follow the owner's model and every block opens a real screen", () => {
     expect(A_BLOCKS.map((b) => b.te)).toEqual([
       "ఆలయాలు",
-      "ప్రత్యక్ష దర్శనం",
+      "ప్రార్థన",
       "నిత్య కార్యక్రమాలు",
-      "ప్రత్యేక కార్యక్రమాలు",
-      "తీర్థయాత్రల సహాయం",
+      "పుణ్యక్షేత్ర సమాచారం",
+      "తీర్థయాత్రలు సహాయం",
     ]);
-    expect(I_BLOCKS).toHaveLength(4);
-    const ids = [...A_BLOCKS, ...I_BLOCKS].map((b) => b.id);
-    expect(new Set(ids).size).toBe(ids.length);
+    expect(I_BLOCKS.map((b) => b.te)).toEqual(["సేవకులు", "జ్ఞానం", "దానం", "కుటుంబ వేదిక"]);
+    expect(LIFE_BLOCK.te).toBe("జీవన విధానం");
+    expect(ROW_BLOCKS.map((b) => b.te)).toEqual([
+      "కృతువులు",
+      "పండుగలు",
+      "ఆచారాలు",
+      "సహాయం",
+      "విశ్వాసం",
+    ]);
+    const ids = new Set(
+      [...A_BLOCKS, ...I_BLOCKS, ...ROW_BLOCKS, OTHERS_BLOCK, LIFE_BLOCK, SADHANA_BLOCK].map((b) => b.id),
+    );
     for (const id of ids) expect(VIEWS).toContain(id);
+    // every working screen stays reachable from the board
+    for (const id of [
+      "temples",
+      "live",
+      "sadhana",
+      "daily",
+      "special",
+      "pilgrimage",
+      "family",
+      "devotees",
+      "knowledge",
+      "others",
+      "support",
+    ])
+      expect(ids.has(id as never)).toBe(true);
   });
   test("distinct palettes, none yellow", () => {
     const bgs = Object.values(PALETTES).map((p) => p.band);
@@ -113,5 +141,15 @@ describe("Sanatana AI (issue #537)", () => {
       const src = readFileSync(new URL(`../components/temple/space/${f}`, import.meta.url), "utf8");
       expect(src).not.toMatch(/medicine|prescription|మందు/i);
     }
+  });
+});
+
+describe("sadhana programmes", () => {
+  test("kinds match the database check and the migration is additive", async () => {
+    const { readFileSync } = await import("node:fs");
+    const { PROGRAMME_KINDS } = await import("./temple-space");
+    const sql = readFileSync("supabase/migrations/20261203140000_sadhana_programmes.sql", "utf8");
+    for (const k of PROGRAMME_KINDS) expect(sql).toContain(`'${k.id}'`);
+    expect(sql).not.toMatch(/drop\s+(table|function)/i);
   });
 });

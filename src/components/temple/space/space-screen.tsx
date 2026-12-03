@@ -2,6 +2,7 @@
 // A and I built from real service buttons, a seated priest at the left that never covers a control, the membership
 // strip and the exact footer copy. Every screen has its own palette (lib/sanatana.ts). Devotee screens are in
 // space-views.tsx, the separate Pujari Control in space-pujari.tsx. All rules are enforced in the database.
+import { wearRoleApp } from "@/lib/role-apps";
 import { Component, useCallback, useEffect, useState, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { browse, claim, keepKey, readKey } from "@/lib/temple";
@@ -17,6 +18,10 @@ import {
   A_BLOCKS,
   FOOTER_COPY,
   I_BLOCKS,
+  ROW_BLOCKS,
+  OTHERS_BLOCK,
+  SADHANA_BLOCK,
+  LIFE_BLOCK,
   PALETTES,
   TITLES,
   errorNote,
@@ -33,6 +38,7 @@ import {
   FamilyView,
   KnowledgeView,
   LiveView,
+  SadhanaView,
   MahadevView,
   MembershipView,
   OthersView,
@@ -46,6 +52,7 @@ import { PujariView } from "./space-pujari";
 const TEMPLE_VIEWS: View[] = [
   "temples",
   "live",
+  "sadhana",
   "daily",
   "special",
   "pilgrimage",
@@ -55,6 +62,7 @@ const TEMPLE_VIEWS: View[] = [
 ];
 
 export function SpaceScreen() {
+  useEffect(() => { wearRoleApp("devotee"); }, []);
   const qc = useQueryClient();
   const [key, setKey] = useState<string | null>(null);
   const [view, setViewState] = useState<View>("home");
@@ -233,6 +241,7 @@ export function SpaceScreen() {
             >
               {view === "temples" && <TemplesView pub={pub} go={go} />}
               {view === "live" && <LiveView pub={pub} />}
+              {view === "sadhana" && <SadhanaView pub={pub} />}
               {view === "daily" && <DailyView pub={pub} />}
               {view === "special" && <SpecialView pub={pub} me={me.data} act={act} go={go} />}
               {view === "pilgrimage" && <PilgrimageView act={act} />}
@@ -319,15 +328,19 @@ class Guard extends Component<
 }
 
 // ---------- Home ----------
-const TONE: Record<Block["tone"], string> = {
-  maroon: "bg-[#6e2a2c]",
-  sage: "bg-[#4d6350]",
-  slate: "bg-[#3e4a5c]",
-  copper: "bg-[#7f5536]",
-};
+// Look follows the owner's model picture (3 Dec 2026, second): cream scene, gold-edged A doorway,
+// gold pillar, row of five tiles. The ten screens and their rules are unchanged.
+const GOLD = "linear-gradient(160deg,#f6e2a6 0%,#e0bc68 45%,#c19844 100%)";
+const GOLD_LINE = "inset 0 0 0 2px rgba(255,236,170,.85)";
 const STONE = "linear-gradient(160deg,#d8ccb2 0%,#c2b394 45%,#a99a7c 100%)";
+const TONE: Record<Block["tone"], string> = {
+  maroon: "linear-gradient(180deg,#7a1020,#560a16)",
+  green: "linear-gradient(180deg,#14583a,#0b3a26)",
+  brown: "linear-gradient(180deg,#7c4a24,#5c3318)",
+  teal: "linear-gradient(180deg,#126052,#0b4238)",
+};
 const BLOCK =
-  "flex h-full w-full flex-col items-center gap-0.5 px-1.5 text-center leading-tight text-[#f6eedd] shadow-[inset_0_0_0_1px_rgba(255,240,215,.22)] transition active:brightness-110 focus-visible:outline focus-visible:outline-4 focus-visible:-outline-offset-4 focus-visible:outline-white";
+  "flex h-full w-full flex-col items-center gap-0.5 px-1.5 text-center leading-tight text-[#fbeccb] transition active:brightness-110 focus-visible:outline focus-visible:outline-4 focus-visible:-outline-offset-4 focus-visible:outline-white";
 
 function BlockButton({
   b,
@@ -345,9 +358,10 @@ function BlockButton({
     <button
       type="button"
       onClick={() => go(b.id)}
-      className={`${BLOCK} ${low ? "justify-end pb-3" : "justify-center"} ${TONE[b.tone]} ${className}`}
+      style={{ background: TONE[b.tone] }}
+      className={`${BLOCK} ${low ? "justify-end pb-3" : "justify-center"} ${className}`}
     >
-      <span aria-hidden className="text-lg">
+      <span aria-hidden className="text-xl">
         {b.icon}
       </span>
       <span className="text-[12px] font-bold [overflow-wrap:anywhere] sm:text-base">{b.te}</span>
@@ -358,7 +372,7 @@ function BlockButton({
   );
 }
 
-/** The letter A: a stone silhouette with three rows of buttons clipped to its slanted outline. */
+/** The A-shaped doorway: a gold silhouette with three rows of blocks clipped to its slanted outline. */
 function LetterA({ go }: { go: (v: View) => void }) {
   const [apex, crossL, crossR, legL, legR] = A_BLOCKS as [Block, Block, Block, Block, Block];
   return (
@@ -366,9 +380,9 @@ function LetterA({ go }: { go: (v: View) => void }) {
       <div
         aria-hidden
         className="absolute -inset-1.5"
-        style={{ background: STONE, clipPath: "polygon(34% 0,66% 0,100% 100%,0 100%)" }}
+        style={{ background: GOLD, clipPath: "polygon(34% 0,66% 0,100% 100%,0 100%)" }}
       />
-      <div className="relative grid h-full grid-rows-3 gap-1.5 pt-1.5">
+      <div className="relative grid h-full grid-rows-[1.2fr_1fr_1fr] gap-1.5 pt-1.5">
         <div style={{ clipPath: "polygon(34% 0,66% 0,77.3% 100%,22.7% 100%)" }}>
           <BlockButton b={apex} go={go} />
         </div>
@@ -391,19 +405,52 @@ function LetterA({ go }: { go: (v: View) => void }) {
   );
 }
 
-/** The letter I: a stone pillar with cap and base, four buttons stacked. */
-function LetterI({ go }: { go: (v: View) => void }) {
+/** Gold pillar at the right: capital, five blocks, base. */
+function GoldPillar({ go }: { go: (v: View) => void }) {
+  const bar = (cls: string) => (
+    <div
+      aria-hidden
+      className={cls}
+      style={{ background: GOLD, boxShadow: "0 1px 2px rgba(60,30,0,.4)" }}
+    />
+  );
   return (
-    <div className="flex h-full flex-col" role="group" aria-label="I">
-      <div aria-hidden className="-mx-2 h-3 rounded-t-md" style={{ background: STONE }} />
-      <div className="flex flex-1 flex-col gap-1.5 p-1.5" style={{ background: STONE }}>
+    <div className="flex h-full flex-col drop-shadow-md" role="group" aria-label="సేవలు">
+      {bar("-mx-1 h-3 rounded-t-md")}
+      <div className="flex flex-1 flex-col gap-1.5 px-1.5 py-2" style={{ background: GOLD }}>
         {I_BLOCKS.map((b) => (
-          <div key={b.id} className="flex-1 overflow-hidden rounded-md">
-            <BlockButton b={b} go={go} />
+          <div
+            key={b.te}
+            className="flex-1 overflow-hidden rounded-xl"
+            style={{ boxShadow: GOLD_LINE }}
+          >
+            <BlockButton b={b} go={go} className="!px-0.5" />
           </div>
         ))}
       </div>
-      <div aria-hidden className="-mx-2 h-3 rounded-b-md" style={{ background: STONE }} />
+      {bar("-mx-1 h-3 rounded-b-md")}
+    </div>
+  );
+}
+
+/** Five tiles under the board. */
+function TileRow({ go }: { go: (v: View) => void }) {
+  return (
+    <div className="mt-3 grid grid-cols-5 gap-1.5" role="group" aria-label="మరిన్ని">
+      {ROW_BLOCKS.map((b) => (
+        <button
+          key={b.te}
+          type="button"
+          onClick={() => go(b.id)}
+          style={{ background: TONE[b.tone], boxShadow: `${GOLD_LINE}, 0 0 0 2px #d9b052` }}
+          className="flex min-h-[72px] flex-col items-center justify-center gap-0.5 rounded-xl px-0.5 text-center text-[11px] font-bold leading-tight text-[#fbeccb] focus-visible:outline focus-visible:outline-4 focus-visible:outline-[#5a121c]"
+        >
+          <span aria-hidden className="text-xl">
+            {b.icon}
+          </span>
+          <span className="[overflow-wrap:anywhere]">{b.te}</span>
+        </button>
+      ))}
     </div>
   );
 }
@@ -434,41 +481,54 @@ function Home({
           "radial-gradient(ellipse at 50% 0%, rgba(255,255,255,.65), transparent 60%), repeating-linear-gradient(90deg, rgba(120,104,78,.05) 0 2px, transparent 2px 46px)",
       }}
     >
-      {/* Heading: Telugu "సనాతన" only; the letters A and I below finish "సనాతన AI". */}
-      <div className="mx-auto max-w-sm rounded-t-[56px] p-1.5" style={{ background: STONE }}>
-        <div className="rounded-t-[50px] bg-[#6b2328] px-4 pb-3 pt-2 text-center text-[#f1e2c6] shadow-[inset_0_0_0_1px_rgba(241,226,198,.25)]">
-          <div aria-hidden className="text-xl leading-none">
-            ॐ
+      {/* Scene: heading, the A doorway and gold pillar in ONE column (so the heading is centred over the whole board),
+          then five tiles. The priest sits on the floor below, never over a button. */}
+      <div
+        className="rounded-3xl px-2 pb-3 pt-3"
+        style={{
+          backgroundImage:
+            "radial-gradient(circle at 0% 45%, rgba(150,170,90,.35), transparent 30%), radial-gradient(circle at 100% 30%, rgba(150,170,90,.3), transparent 30%), linear-gradient(180deg,#fbf3e0 0%,#f7e9c9 100%)",
+        }}
+      >
+        <div className="mx-auto w-full max-w-[460px]">
+          {/* Heading: Telugu "సనాతన" only; the English AI is read by screen readers. */}
+          <div className="rounded-t-[56px] p-1.5" style={{ background: GOLD }}>
+            <div
+              className="rounded-t-[50px] px-4 pb-2 pt-2 text-center text-[#fbeccb] shadow-[inset_0_0_0_1px_rgba(255,236,170,.4)]"
+              style={{ background: TONE.maroon }}
+            >
+              <div aria-hidden className="text-xl leading-none">
+                ॐ
+              </div>
+              <h1 className="font-display text-5xl font-bold leading-tight sm:text-6xl">
+                సనాతన<span className="sr-only"> AI</span>
+              </h1>
+              <button
+                type="button"
+                onClick={() => go(LIFE_BLOCK.id)}
+                style={{ boxShadow: GOLD_LINE }}
+                className="mx-auto mt-2 flex min-h-14 w-full items-center justify-center gap-2 rounded-full bg-[#fbf2dc] px-3 text-2xl font-bold text-[#5a121c] focus-visible:outline focus-visible:outline-4 focus-visible:outline-white sm:text-3xl"
+              >
+                <span aria-hidden>{LIFE_BLOCK.icon}</span> {LIFE_BLOCK.te}
+              </button>
+            </div>
           </div>
-          <h1 className="font-display text-5xl font-bold leading-tight sm:text-6xl">
-            సనాతన<span className="sr-only"> AI</span>
-          </h1>
-        </div>
-      </div>
-
-      <div className="relative mt-3 sm:grid sm:grid-cols-[minmax(150px,1fr)_auto] sm:items-end sm:gap-4">
-        {/* Priest: desktop/tablet at the left of the letters; phones get him on the steps below. Never over a button. */}
-        <img
-          src="/sanatana-pujari.webp"
-          alt=""
-          width={336}
-          height={504}
-          className="pointer-events-none hidden w-full max-w-[220px] justify-self-end drop-shadow-md sm:block"
-        />
-        <div className="mx-auto grid h-[330px] w-full max-w-[400px] grid-cols-[2.6fr_1fr] gap-3 sm:h-[380px]">
-          <LetterA go={go} />
-          <LetterI go={go} />
+          <div className="mt-3 grid h-[420px] grid-cols-[2.1fr_1fr] gap-2.5 sm:h-[460px]">
+            <LetterA go={go} />
+            <GoldPillar go={go} />
+          </div>
+          <TileRow go={go} />
         </div>
       </div>
 
       {/* Steps: priest seated diagonally at the left (phones), greeting and today's live status at the right. */}
-      <div className="relative mt-3 flex min-h-[150px] items-end gap-2 rounded-2xl bg-gradient-to-b from-transparent to-[#ddd2bb]/70 sm:min-h-0">
+      <div className="relative mt-3 flex min-h-[150px] items-end gap-2 rounded-2xl bg-[linear-gradient(180deg,#eadfc6,#d3c2a0)] px-2 sm:min-h-0">
         <img
           src="/sanatana-pujari.webp"
           alt=""
           width={336}
           height={504}
-          className="pointer-events-none -mb-1 w-[112px] shrink-0 drop-shadow-md sm:hidden"
+          className="pointer-events-none -mb-1 w-[112px] shrink-0 drop-shadow-md"
         />
         <div className="flex-1 space-y-2 pb-3">
           <p className="text-lg font-semibold">
@@ -522,6 +582,18 @@ function Home({
           </span>
         </button>
         <div className="flex flex-wrap justify-center gap-2 text-sm">
+          <button
+            onClick={() => go(SADHANA_BLOCK.id)}
+            className="min-h-11 rounded-full border border-[#cdbfa3] bg-[#faf7f0] px-4 font-semibold"
+          >
+            {SADHANA_BLOCK.icon} {SADHANA_BLOCK.te} · యోగా ధ్యానం
+          </button>
+          <button
+            onClick={() => go(OTHERS_BLOCK.id)}
+            className="min-h-11 rounded-full border border-[#cdbfa3] bg-[#faf7f0] px-4 font-semibold"
+          >
+            {OTHERS_BLOCK.icon} {OTHERS_BLOCK.te}
+          </button>
           <button
             onClick={() => go("mahadev")}
             className="min-h-11 rounded-full border border-[#cdbfa3] bg-[#faf7f0] px-4 font-semibold"
