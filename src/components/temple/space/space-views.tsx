@@ -1,0 +1,596 @@
+// Devotee screens of Sanatana AI. Read-only views plus the devotee's own actions (join a programme, send a picture,
+// ask for pilgrimage help, raise a complaint). Pujari tools live only in space-pujari.tsx. Rules are in the database.
+import { useEffect, useState } from "react";
+import { embedOf, whenText } from "@/lib/temple";
+import {
+  SUBS,
+  spaceImage,
+  shrinkPhoto,
+  type Media,
+  type Post,
+  type SpaceMe,
+  type SpacePublic,
+  type SubKind,
+} from "@/lib/temple-space";
+import {
+  DEMO_DAYS,
+  FAMILY_LINKS,
+  FOOTER_COPY,
+  LIFETIME_FEE_INR,
+  OTHER_SERVICES,
+  PAYMENT_ACTIVE,
+  membershipLine,
+  ticketId,
+  type Membership,
+  type View,
+} from "@/lib/sanatana";
+import { NityaBhakti } from "@/components/temple/nitya-bhakti";
+import { Card, Empty, FIELD, GO, Row, SOFT, share } from "./space-ui";
+
+export type Act = (
+  op: string,
+  args?: Record<string, unknown>,
+  t?: string | null,
+) => Promise<unknown>;
+export type Pub = SpacePublic | undefined;
+
+export function Photo({ m }: { m: Media }) {
+  const [src, setSrc] = useState<string | null>(m.image ?? null);
+  useEffect(() => {
+    if (!src)
+      void spaceImage(m.id)
+        .then(setSrc)
+        .catch(() => undefined);
+  }, [m.id, src]);
+  return src ? (
+    <img src={src} alt={m.caption ?? ""} loading="lazy" className="w-full rounded-xl" />
+  ) : (
+    <div className="h-40 rounded-xl bg-[var(--bg)]" />
+  );
+}
+
+function Video({ id, title }: { id: string | null; title: string }) {
+  const src = embedOf(id);
+  return src ? (
+    <iframe
+      title={title}
+      src={src}
+      loading="lazy"
+      className="aspect-video w-full rounded-xl"
+      allow="autoplay; encrypted-media; picture-in-picture"
+      allowFullScreen
+    />
+  ) : null;
+}
+
+// ---------- Temples (profile) ----------
+export function TemplesView({ pub, go }: { pub: Pub; go: (v: View) => void }) {
+  const t = pub?.temple;
+  const photos = (pub?.media ?? []).filter((m) => m.kind === "photo").slice(0, 4);
+  if (!t) return <Empty t="ఆలయం ఎంచుకోండి" />;
+  return (
+    <div className="space-y-3">
+      <Card>
+        <h3 className="font-display text-2xl font-bold">{t.name}</h3>
+        {t.town && <p className="opacity-80">📍 {t.town}</p>}
+        {t.deity && <p className="mt-2">🕉️ {t.deity}</p>}
+        {t.timings && <p className="mt-1">🕘 {t.timings}</p>}
+        {t.festivals && <p className="mt-1">🎉 {t.festivals}</p>}
+      </Card>
+      {t.about && (
+        <Card>
+          <div className="text-sm font-semibold uppercase tracking-wide opacity-70">
+            ఆలయ పరిచయం · ఆలయం ఇచ్చిన వివరాలు
+          </div>
+          <p className="mt-1 whitespace-pre-line">{t.about}</p>
+        </Card>
+      )}
+      <p className="rounded-xl border border-[var(--line)] px-3 py-2 text-sm opacity-80">
+        ఆధారాలతో సరిచూసిన వివరాలు మాత్రమే “చరిత్ర” గా చూపిస్తాం. సంప్రదాయ కథనాలను “సంప్రదాయం” అని
+        విడిగా గుర్తిస్తాం.
+      </p>
+      {photos.length > 0 && (
+        <div className="grid grid-cols-2 gap-2">
+          {photos.map((m) => (
+            <Photo key={m.id} m={m} />
+          ))}
+        </div>
+      )}
+      <div className="grid grid-cols-2 gap-2">
+        <button className={GO} onClick={() => go("live")}>
+          📺 దర్శనం చూడండి
+        </button>
+        <a className={SOFT} href="/temple">
+          🗺️ ఆలయ పేజీ, దారి
+        </a>
+      </div>
+    </div>
+  );
+}
+
+// ---------- Live darshan ----------
+export function LiveView({ pub }: { pub: Pub }) {
+  return (
+    <div className="space-y-3">
+      {pub?.live.length ? (
+        pub.live.map((e) => (
+          <Card key={e.code ?? e.title}>
+            <div className="mb-2 flex items-center gap-2 font-bold">
+              <span className="rounded bg-red-700 px-2 py-0.5 text-xs text-white">LIVE</span>{" "}
+              {e.title}
+            </div>
+            <Video id={e.youtube_id} title={e.title} />
+            <button
+              className={`${SOFT} mt-2`}
+              onClick={() => void share(e.title, "ప్రత్యక్ష దర్శనం")}
+            >
+              📤 షేర్
+            </button>
+          </Card>
+        ))
+      ) : (
+        <Empty t="ఈ ఆలయంలో ఇప్పుడు ప్రత్యక్ష దర్శనం లేదు. పూజారి ప్రారంభించగానే ఇక్కడ కనిపిస్తుంది." />
+      )}
+      {(pub?.media ?? [])
+        .filter((m) => m.kind === "video")
+        .slice(0, 3)
+        .map((m) => (
+          <Card key={m.id}>
+            <div className="mb-1 text-sm font-semibold opacity-75">ఆలయ వీడియో</div>
+            <Video id={m.youtube_id} title={m.caption ?? "video"} />
+            {m.caption && <p className="mt-1">{m.caption}</p>}
+          </Card>
+        ))}
+    </div>
+  );
+}
+
+// ---------- Daily programmes ----------
+export function DailyView({ pub }: { pub: Pub }) {
+  const photo = (pub?.media ?? []).find((m) => m.kind === "photo");
+  return (
+    <div className="space-y-3">
+      {photo && (
+        <Card>
+          <div className="mb-2 text-sm font-semibold opacity-75">ఈ రోజు దర్శనం</div>
+          <Photo m={photo} />
+          {photo.caption && <p className="mt-1">{photo.caption}</p>}
+        </Card>
+      )}
+      {pub?.sevas.length ? (
+        pub.sevas.map((s) => (
+          <Card key={s.id} className="flex items-baseline gap-3">
+            <span className="min-w-16 font-bold">{s.at}</span>
+            <span>{s.name}</span>
+          </Card>
+        ))
+      ) : (
+        <Empty t="నిత్య సేవల సమయాలు ఇంకా ఇవ్వలేదు" />
+      )}
+    </div>
+  );
+}
+
+// ---------- Special programmes + announcements ----------
+function PostCard({ p, going, act }: { p: Post; going: boolean; act: Act }) {
+  return (
+    <Card>
+      <div className="text-lg font-bold">{p.title}</div>
+      {p.starts_at && <div className="text-sm">🗓️ {whenText(p.starts_at)}</div>}
+      {p.place && <div className="text-sm">📍 {p.place}</div>}
+      {p.body && <p className="mt-1 whitespace-pre-line">{p.body}</p>}
+      <div className="mt-2 flex flex-wrap items-center gap-2">
+        {p.kind === "special" && (
+          <>
+            <button
+              className={going ? SOFT : GO}
+              onClick={() => void act(going ? "unrsvp" : "rsvp", { post: p.id }, null)}
+            >
+              {going ? "✓ వస్తున్నాను" : "🙏 పాల్గొంటాను"}
+            </button>
+            <span className="text-sm opacity-75">{p.going} మంది</span>
+          </>
+        )}
+        <button
+          className={SOFT}
+          aria-label="షేర్"
+          onClick={() =>
+            void share(
+              p.title,
+              [p.place, p.starts_at ? whenText(p.starts_at) : ""].filter(Boolean).join(" · "),
+            )
+          }
+        >
+          📤
+        </button>
+      </div>
+    </Card>
+  );
+}
+
+export function SpecialView({
+  pub,
+  me,
+  act,
+  go,
+}: {
+  pub: Pub;
+  me?: SpaceMe | undefined;
+  act: Act;
+  go: (v: View) => void;
+}) {
+  const [sub, setSub] = useState<SubKind | "notice" | null>(null);
+  if (!sub)
+    return (
+      <div className="space-y-2">
+        {SUBS.map((s) => (
+          <Row
+            key={s.id}
+            icon={s.icon}
+            label={s.te}
+            sub={countText(
+              (pub?.posts ?? []).filter((p) => p.kind === "special" && p.sub === s.id).length,
+            )}
+            onClick={() => setSub(s.id)}
+          />
+        ))}
+        <Row
+          icon="📢"
+          label="రాబోయే ప్రకటనలు"
+          sub={countText((pub?.posts ?? []).filter((p) => p.kind === "notice").length)}
+          onClick={() => setSub("notice")}
+        />
+        <Row icon="🧭" label="తీర్థయాత్రల సహాయం" onClick={() => go("pilgrimage")} />
+      </div>
+    );
+  const items = (pub?.posts ?? []).filter((p) =>
+    sub === "notice" ? p.kind === "notice" : p.kind === "special" && p.sub === sub,
+  );
+  return (
+    <div className="space-y-3">
+      <button className={SOFT} onClick={() => setSub(null)}>
+        ← {sub === "notice" ? "ప్రకటనలు" : SUBS.find((s) => s.id === sub)?.te}
+      </button>
+      {items.length ? (
+        items.map((p) => <PostCard key={p.id} p={p} going={!!me?.going.includes(p.id)} act={act} />)
+      ) : (
+        <Empty />
+      )}
+    </div>
+  );
+}
+const countText = (n: number) => (n ? `${n} కార్యక్రమాలు` : undefined);
+
+// ---------- Pilgrimage help ----------
+export function PilgrimageView({ act }: { act: Act }) {
+  const [body, setBody] = useState("");
+  const [done, setDone] = useState<string | null>(null);
+  return (
+    <Card>
+      <p className="mb-2">
+        ఏ క్షేత్రానికి వెళ్ళాలి? ఎప్పుడు, ఎంతమంది? మీ అవసరం రాయండి. ఆలయ పూజారి మిమ్మల్ని
+        సంప్రదిస్తారు.
+      </p>
+      <textarea
+        className={`${FIELD} mb-2`}
+        rows={4}
+        maxLength={300}
+        value={body}
+        onChange={(e) => {
+          setBody(e.target.value);
+          setDone(null);
+        }}
+        placeholder="ఉదా: శ్రీశైలం, 4 మంది, వచ్చే ఆదివారం"
+      />
+      <button
+        className={GO}
+        disabled={body.trim().length < 5}
+        onClick={async () => {
+          const r = (await act("help_add", { topic: "pilgrimage", body })) as {
+            id?: string;
+          } | null;
+          if (r) {
+            setBody("");
+            setDone(r.id ? ticketId(r.id) : "✓");
+          }
+        }}
+      >
+        పంపండి
+      </button>
+      {done && <p className="mt-2 font-semibold">పంపబడింది 🙏 · సంఖ్య {done}</p>}
+    </Card>
+  );
+}
+
+// ---------- Devotees: greeting, devotee pictures, send yours ----------
+export function DevoteesView({
+  pub,
+  me,
+  signedIn,
+  act,
+}: {
+  pub: Pub;
+  me?: SpaceMe | undefined;
+  signedIn: boolean;
+  act: Act;
+}) {
+  const [cap, setCap] = useState("");
+  const [yt, setYt] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState<string | null>(null);
+  const sent = (r: unknown) =>
+    setNote(
+      (r as { status?: string } | null)?.status === "approved"
+        ? "ప్రచురించబడింది 🙏"
+        : "పూజారి ఆమోదం తర్వాత కనిపిస్తుంది 🙏",
+    );
+  return (
+    <div className="space-y-3">
+      <Card>
+        <p className="text-lg">
+          {signedIn ? `నమస్కారం${me?.name ? `, ${me.name}` : ""} 🙏` : "నమస్కారం 🙏"}
+        </p>
+        <button
+          className={`${SOFT} mt-2`}
+          onClick={() => void share("సనాతన AI", pub?.temple?.name ?? "")}
+        >
+          📤 స్నేహితులకు పంపండి
+        </button>
+      </Card>
+      {pub?.media.length ? (
+        <div className="grid grid-cols-2 gap-2">
+          {pub.media.map((m) => (
+            <div key={m.id} className="space-y-1">
+              {m.kind === "photo" ? (
+                <Photo m={m} />
+              ) : (
+                <Video id={m.youtube_id} title={m.caption ?? "video"} />
+              )}
+              {m.caption && <p className="text-sm">{m.caption}</p>}
+            </div>
+          ))}
+        </div>
+      ) : (
+        <Empty t="భక్తుల చిత్రాలు ఇంకా లేవు" />
+      )}
+      <Card>
+        <div className="mb-2 font-semibold">మీ చిత్రం / వీడియో పంపండి</div>
+        <input
+          className={`${FIELD} mb-2`}
+          placeholder="చిన్న వివరణ (ఐచ్ఛికం)"
+          value={cap}
+          onChange={(e) => setCap(e.target.value)}
+        />
+        <label className={`${GO} mb-2 w-full cursor-pointer`}>
+          📷 ఫోటో ఎంచుకోండి
+          <input
+            type="file"
+            accept="image/*"
+            className="sr-only"
+            disabled={busy}
+            onChange={async (e) => {
+              const f = e.target.files?.[0];
+              e.target.value = "";
+              if (!f) return;
+              setBusy(true);
+              try {
+                const r = await act("media_add", {
+                  kind: "photo",
+                  caption: cap,
+                  image: await shrinkPhoto(f),
+                });
+                if (r) {
+                  sent(r);
+                  setCap("");
+                }
+              } catch {
+                setNote("ఫోటో సరిపోలేదు");
+              } finally {
+                setBusy(false);
+              }
+            }}
+          />
+        </label>
+        <input
+          className={`${FIELD} mb-2`}
+          placeholder="లేదా YouTube వీడియో లింక్"
+          value={yt}
+          onChange={(e) => setYt(e.target.value)}
+        />
+        <button
+          className={SOFT}
+          disabled={!yt.trim() || busy}
+          onClick={async () => {
+            const r = await act("media_add", { kind: "video", caption: cap, youtube: yt });
+            if (r) {
+              sent(r);
+              setYt("");
+              setCap("");
+            }
+          }}
+        >
+          🎬 వీడియో పంపండి
+        </button>
+        {note && <p className="mt-2 text-sm font-semibold">{note}</p>}
+      </Card>
+    </div>
+  );
+}
+
+// ---------- Knowledge ----------
+export function KnowledgeView() {
+  return (
+    <div className="space-y-3">
+      <Row icon="🌙" label="కథలు" sub="పెద్దలు చదివి వినిపించే కథలు" href="/life/stories" />
+      <Row
+        icon="🎓"
+        label="నేర్చుకోండి · నేర్పండి"
+        sub="శ్లోకాలు, సంగీతం, తరగతులు"
+        href="/learn-teach"
+      />
+      <NityaBhakti />
+    </div>
+  );
+}
+
+// ---------- Family Space and other Bharose services ----------
+export function FamilyView({ go }: { go: (v: View) => void }) {
+  return (
+    <div className="space-y-2">
+      <p className="px-1 opacity-80">ధర్మం · కుటుంబం · సంస్కృతి</p>
+      {FAMILY_LINKS.map((l) => (
+        <Row key={l.href} icon={familyIcon(l.href)} label={l.te} sub={l.en} href={l.href} />
+      ))}
+      <Row
+        icon="✳"
+        label="ఇతర భరోసే సేవలు"
+        sub="Jobs · Auto · Health · మరిన్ని"
+        onClick={() => go("others")}
+      />
+    </div>
+  );
+}
+const familyIcon = (h: string) =>
+  ({ "/family": "👪", "/kids": "🧒", "/circle": "🧑‍🤝‍🧑", "/learn-teach": "📚", "/life": "🏡" })[h] ??
+  "•";
+
+export function OthersView() {
+  return (
+    <div className="space-y-2">
+      <p className="px-1 opacity-80">అదే WhatsApp నంబర్‌తో అన్ని సేవలు — మళ్ళీ నమోదు అవసరం లేదు.</p>
+      {OTHER_SERVICES.map((s) => (
+        <Row key={s.href} icon="›" label={s.te} sub={s.en} href={s.href} />
+      ))}
+      <Row icon="🔁" label="పాత్ర మార్చండి" sub="Switch role" href="/screens" />
+    </div>
+  );
+}
+
+// ---------- Membership ----------
+export function MembershipView({ m }: { m: Membership | null }) {
+  return (
+    <div className="space-y-3">
+      <Card className="text-center">
+        <div className="font-display text-3xl font-bold">{DEMO_DAYS} రోజులు</div>
+        <div className="text-lg">ఉచిత పరిచయ కాలం</div>
+        <div className="my-3 border-t border-[var(--line)]" />
+        <div className="text-sm opacity-75">తరువాత</div>
+        <div className="font-display text-3xl font-bold">₹{LIFETIME_FEE_INR} ఒక్కసారి</div>
+        <div className="text-lg">జీవితకాల సభ్యత్వం</div>
+      </Card>
+      <Card>
+        <p className="font-semibold">{membershipLine(m)}</p>
+        <ul className="mt-3 space-y-1">
+          {["ప్రత్యక్ష దర్శనం", "ఆలయ సమాచారం", "కార్యక్రమాల సమాచారం", "ప్రాథమిక సేవలు"].map((x) => (
+            <li key={x}>✓ {x}</li>
+          ))}
+        </ul>
+      </Card>
+      <button className={`${GO} w-full`} disabled={!PAYMENT_ACTIVE}>
+        ఇప్పుడు చేరండి
+      </button>
+      {!PAYMENT_ACTIVE && (
+        <p className="text-center text-sm opacity-80">
+          చెల్లింపు ఇంకా ప్రారంభించలేదు. ఎలాంటి ఆటోమేటిక్ డెబిట్ లేదు.
+        </p>
+      )}
+      <p className="text-center text-sm">{FOOTER_COPY}</p>
+    </div>
+  );
+}
+
+// ---------- Support (central complaint queue) ----------
+export function SupportView({
+  act,
+  signedIn,
+  preset,
+}: {
+  act: Act;
+  signedIn: boolean;
+  preset: string;
+}) {
+  const [body, setBody] = useState(preset);
+  const [done, setDone] = useState<string | null>(null);
+  useEffect(() => setBody(preset), [preset]);
+  return (
+    <div className="space-y-3">
+      <Card>
+        <p className="mb-2">
+          ఏ ఇబ్బంది అయినా రాయండి. మీకు ఫిర్యాదు సంఖ్య ఇస్తాం. ఫోన్ నంబర్లు, చిరునామాలు రాయకండి.
+        </p>
+        <textarea
+          className={`${FIELD} mb-2`}
+          rows={5}
+          maxLength={300}
+          value={body}
+          onChange={(e) => {
+            setBody(e.target.value);
+            setDone(null);
+          }}
+          placeholder="ఉదా: వీడియో రావడం లేదు"
+        />
+        <button
+          className={GO}
+          disabled={body.trim().length < 5 || !signedIn}
+          onClick={async () => {
+            const r = (await act("help_add", { topic: "other", body }, null)) as {
+              id?: string;
+            } | null;
+            if (r?.id) {
+              setDone(ticketId(r.id));
+              setBody("");
+            }
+          }}
+        >
+          పంపండి
+        </button>
+        {!signedIn && (
+          <p className="mt-2 text-sm">పంపడానికి ముందు WhatsApp నుండి సైన్ ఇన్ అవ్వండి.</p>
+        )}
+        {done && (
+          <p className="mt-3 rounded-xl bg-[var(--bg)] px-3 py-2 text-lg font-bold">
+            ఫిర్యాదు సంఖ్య: {done}
+            <span className="block text-sm font-normal">ఈ సంఖ్య దాచుకోండి.</span>
+          </p>
+        )}
+      </Card>
+    </div>
+  );
+}
+
+// ---------- Mahadev (pujari entrance) ----------
+export function MahadevView({
+  go,
+  isAdmin,
+  signedIn,
+}: {
+  go: (v: View) => void;
+  isAdmin: boolean;
+  signedIn: boolean;
+}) {
+  return (
+    <div className="space-y-2">
+      <div className="py-4 text-center">
+        <div aria-hidden className="text-5xl">
+          🔱
+        </div>
+        <p className="mt-1 opacity-80">శ్రీ పరమేశ్వరుని సేవల సమాహారం</p>
+      </div>
+      <Row icon="🛕" label="ఆలయ హోమ్" sub="Temple Home" onClick={() => go("temples")} />
+      <Row icon="📺" label="ప్రత్యక్ష దర్శనం" onClick={() => go("live")} />
+      <Row icon="🗓" label="నిత్య కార్యక్రమాలు" onClick={() => go("daily")} />
+      <Row
+        icon={isAdmin ? "🕉️" : "🔒"}
+        label="పూజారి నియంత్రణ"
+        sub={
+          isAdmin
+            ? "Pujari Control"
+            : signedIn
+              ? "ఈ ఆలయ పూజారికి మాత్రమే"
+              : "పూజారి WhatsApp సైన్ ఇన్ తర్వాత"
+        }
+        onClick={() => go("pujari")}
+      />
+    </div>
+  );
+}

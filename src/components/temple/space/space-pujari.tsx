@@ -1,0 +1,465 @@
+// Pujari Control (Mahadev → Temple Home → Pujari Control). Separate from devotee screens; every action is checked
+// again in the database (temple_space_do: temple_space_admin), so hiding these buttons is never the only guard.
+import { useEffect, useState } from "react";
+import { istLocalToIso, whenText } from "@/lib/temple";
+import {
+  SUBS,
+  spaceDo,
+  shrinkPhoto,
+  spaceSignIn,
+  type Help,
+  type Media,
+  type SubKind,
+} from "@/lib/temple-space";
+import { Card, Empty, FIELD, GO, Row, SOFT } from "./space-ui";
+import { Photo, type Act, type Pub } from "./space-views";
+
+type Tool = "live" | "media" | "notice" | "special" | "help" | null;
+
+export function PujariView({
+  pub,
+  admin,
+  signedIn,
+  act,
+  keyId,
+  temple,
+  templeName,
+}: {
+  pub: Pub;
+  admin: boolean;
+  signedIn: boolean;
+  act: Act;
+  keyId: string | null;
+  temple: string | null;
+  templeName: string;
+}) {
+  const [tool, setTool] = useState<Tool>(null);
+  if (!signedIn)
+    return (
+      <Card>
+        <p className="mb-3">పూజారులు WhatsApp నుండి సైన్ ఇన్ అయిన తర్వాతే ఈ పేజీ తెరుచుకుంటుంది.</p>
+        <a className={`${GO} w-full`} href={spaceSignIn()} target="_blank" rel="noreferrer">
+          WhatsApp లో సైన్ ఇన్
+        </a>
+      </Card>
+    );
+  if (!admin)
+    return (
+      <Card>
+        <p>
+          మీరు “{templeName || "ఈ ఆలయం"}” పూజారిగా నమోదు కాలేదు. పూజారి పాత్రను ఆలయ నిర్వాహకులు{" "}
+          <a className="underline" href="/temple?p=1">
+            పూజారి పేజీలో
+          </a>{" "}
+          ఇస్తారు.
+        </p>
+      </Card>
+    );
+  if (!tool)
+    return (
+      <div className="space-y-2">
+        <p className="px-1 opacity-80">🕉️ {templeName}</p>
+        <Row
+          icon="📺"
+          label="ప్రత్యక్ష దర్శనం లింక్"
+          sub={`${pub?.live.length ?? 0} ఇప్పుడు నడుస్తున్నాయి`}
+          onClick={() => setTool("live")}
+        />
+        <Row
+          icon="🖼️"
+          label="ఆలయ ఫోటోలు, వీడియోలు"
+          sub="కొత్తవి చేర్చండి · భక్తుల చిత్రాలు ఆమోదించండి"
+          onClick={() => setTool("media")}
+        />
+        <Row icon="📢" label="ప్రకటనలు" onClick={() => setTool("notice")} />
+        <Row
+          icon="🪔"
+          label="ప్రత్యేక కార్యక్రమాలు"
+          sub="భిక్ష · సేవ · మాల దీక్ష · పూజలు"
+          onClick={() => setTool("special")}
+        />
+        <Row icon="🗓" label="నిత్య సేవల సమయాలు" sub="పూజారి పేజీలో మార్చండి" href="/temple?p=1" />
+        <Row icon="🛟" label="భక్తుల అభ్యర్థనలు" onClick={() => setTool("help")} />
+      </div>
+    );
+  return (
+    <div className="space-y-3">
+      <button className={SOFT} onClick={() => setTool(null)}>
+        ← పూజారి నియంత్రణ
+      </button>
+      {tool === "live" && <LiveTool pub={pub} act={act} />}
+      {tool === "media" && <MediaTool act={act} keyId={keyId} temple={temple} />}
+      {tool === "notice" && <PostsTool pub={pub} act={act} kind="notice" />}
+      {tool === "special" && <PostsTool pub={pub} act={act} kind="special" />}
+      {tool === "help" && <HelpTool act={act} keyId={keyId} temple={temple} />}
+    </div>
+  );
+}
+
+function Saved({ ok }: { ok: boolean }) {
+  return ok ? <p className="mt-2 font-semibold">✓ భద్రపరచబడింది — జాబితాలో కనిపిస్తుంది</p> : null;
+}
+
+function LiveTool({ pub, act }: { pub: Pub; act: Act }) {
+  const [title, setTitle] = useState("");
+  const [yt, setYt] = useState("");
+  const [ok, setOk] = useState(false);
+  return (
+    <div className="space-y-3">
+      {pub?.live.length ? (
+        pub.live.map((e) => (
+          <Card key={e.code ?? e.title} className="flex items-center justify-between gap-2">
+            <span className="font-semibold">🔴 {e.title}</span>
+            {e.code && (
+              <button className={SOFT} onClick={() => void act("live_end", { code: e.code })}>
+                ముగించు
+              </button>
+            )}
+          </Card>
+        ))
+      ) : (
+        <Empty t="ఇప్పుడు ప్రత్యక్ష దర్శనం లేదు" />
+      )}
+      <Card>
+        <div className="mb-2 font-semibold">
+          కొత్త ప్రత్యక్ష దర్శనం (అనుమతి ఉన్న YouTube లింక్ మాత్రమే)
+        </div>
+        <input
+          className={`${FIELD} mb-2`}
+          placeholder="పేరు (ఉదా: సాయంత్రం హారతి)"
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+        />
+        <input
+          className={`${FIELD} mb-2`}
+          placeholder="YouTube లింక్"
+          value={yt}
+          onChange={(e) => setYt(e.target.value)}
+        />
+        <button
+          className={GO}
+          disabled={title.trim().length < 3 || !yt.trim()}
+          onClick={async () => {
+            if (await act("live_start", { title, youtube: yt })) {
+              setTitle("");
+              setYt("");
+              setOk(true);
+            }
+          }}
+        >
+          ప్రారంభించు
+        </button>
+        <Saved ok={ok} />
+      </Card>
+    </div>
+  );
+}
+
+function MediaTool({
+  act,
+  keyId,
+  temple,
+}: {
+  act: Act;
+  keyId: string | null;
+  temple: string | null;
+}) {
+  const [list, setList] = useState<Media[]>([]);
+  const [cap, setCap] = useState("");
+  const [yt, setYt] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [ok, setOk] = useState(false);
+  const load = async () => {
+    if (!keyId || !temple) return;
+    try {
+      setList(await spaceDo<Media[]>(keyId, "media_list", temple));
+    } catch {
+      setList([]);
+    }
+  };
+  useEffect(() => {
+    void load(); // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [keyId, temple]);
+  const pending = list.filter((m) => m.status === "pending");
+  const shown = list.filter((m) => m.status === "approved");
+  return (
+    <div className="space-y-3">
+      <Card>
+        <div className="mb-2 font-semibold">కొత్త ఆలయ ఫోటో / వీడియో</div>
+        <input
+          className={`${FIELD} mb-2`}
+          placeholder="వివరణ (ఐచ్ఛికం)"
+          value={cap}
+          onChange={(e) => setCap(e.target.value)}
+        />
+        <label className={`${GO} mb-2 w-full cursor-pointer`}>
+          📷 ఫోటో ఎంచుకోండి
+          <input
+            type="file"
+            accept="image/*"
+            className="sr-only"
+            disabled={busy}
+            onChange={async (e) => {
+              const f = e.target.files?.[0];
+              e.target.value = "";
+              if (!f) return;
+              setBusy(true);
+              try {
+                if (
+                  await act("media_add", {
+                    kind: "photo",
+                    caption: cap,
+                    image: await shrinkPhoto(f),
+                  })
+                ) {
+                  setCap("");
+                  setOk(true);
+                  await load();
+                }
+              } finally {
+                setBusy(false);
+              }
+            }}
+          />
+        </label>
+        <input
+          className={`${FIELD} mb-2`}
+          placeholder="లేదా YouTube వీడియో లింక్"
+          value={yt}
+          onChange={(e) => setYt(e.target.value)}
+        />
+        <button
+          className={SOFT}
+          disabled={!yt.trim() || busy}
+          onClick={async () => {
+            if (await act("media_add", { kind: "video", caption: cap, youtube: yt })) {
+              setYt("");
+              setCap("");
+              setOk(true);
+              await load();
+            }
+          }}
+        >
+          🎬 వీడియో చేర్చు
+        </button>
+        <Saved ok={ok} />
+      </Card>
+      <h3 className="px-1 font-semibold">ఆమోదం కోసం ({pending.length})</h3>
+      {pending.length ? (
+        pending.map((m) => (
+          <Card key={m.id}>
+            {m.kind === "photo" ? <Photo m={m} /> : <p>🎬 youtu.be/{m.youtube_id}</p>}
+            {m.caption && <p className="mt-1">{m.caption}</p>}
+            <div className="mt-2 flex gap-2">
+              <button
+                className={GO}
+                onClick={async () => {
+                  await act("media_set", { id: m.id, status: "approved" });
+                  await load();
+                }}
+              >
+                ఆమోదించు
+              </button>
+              <button
+                className={SOFT}
+                onClick={async () => {
+                  await act("media_set", { id: m.id, status: "hidden" });
+                  await load();
+                }}
+              >
+                తొలగించు
+              </button>
+            </div>
+          </Card>
+        ))
+      ) : (
+        <Empty t="ఆమోదం కోసం ఏమీ లేవు" />
+      )}
+      <h3 className="px-1 font-semibold">కనిపిస్తున్నవి ({shown.length})</h3>
+      {shown.map((m) => (
+        <Card key={m.id} className="flex items-center justify-between gap-2">
+          <span className="min-w-0 truncate">
+            {m.kind === "photo" ? "📷" : "🎬"} {m.caption || "—"}
+          </span>
+          <button
+            className={SOFT}
+            onClick={async () => {
+              await act("media_set", { id: m.id, status: "hidden" });
+              await load();
+            }}
+          >
+            దాచు
+          </button>
+        </Card>
+      ))}
+    </div>
+  );
+}
+
+function PostsTool({ pub, act, kind }: { pub: Pub; act: Act; kind: "notice" | "special" }) {
+  const [sub, setSub] = useState<SubKind>("seva");
+  const [title, setTitle] = useState("");
+  const [body, setBody] = useState("");
+  const [place, setPlace] = useState("");
+  const [at, setAt] = useState("");
+  const [ok, setOk] = useState(false);
+  const items = (pub?.posts ?? []).filter((p) => p.kind === kind);
+  return (
+    <div className="space-y-3">
+      <Card>
+        <div className="mb-2 font-semibold">
+          {kind === "notice" ? "కొత్త ప్రకటన" : "కొత్త కార్యక్రమం"}
+        </div>
+        {kind === "special" && (
+          <select
+            className={`${FIELD} mb-2`}
+            value={sub}
+            onChange={(e) => setSub(e.target.value as SubKind)}
+            aria-label="రకం"
+          >
+            {SUBS.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.icon} {s.te}
+              </option>
+            ))}
+          </select>
+        )}
+        <input
+          className={`${FIELD} mb-2`}
+          placeholder="శీర్షిక"
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+        />
+        <textarea
+          className={`${FIELD} mb-2`}
+          rows={3}
+          placeholder="వివరాలు"
+          value={body}
+          onChange={(e) => setBody(e.target.value)}
+        />
+        {kind === "special" && (
+          <>
+            <input
+              className={`${FIELD} mb-2`}
+              placeholder="స్థలం"
+              value={place}
+              onChange={(e) => setPlace(e.target.value)}
+            />
+            <input
+              type="datetime-local"
+              className={`${FIELD} mb-2`}
+              value={at}
+              onChange={(e) => setAt(e.target.value)}
+              aria-label="తేదీ, సమయం"
+            />
+          </>
+        )}
+        <button
+          className={GO}
+          disabled={title.trim().length < 3}
+          onClick={async () => {
+            const r = await act("post_add", {
+              kind,
+              sub: kind === "special" ? sub : null,
+              title,
+              body,
+              place,
+              starts_at: at ? istLocalToIso(at) : null,
+            });
+            if (r) {
+              setTitle("");
+              setBody("");
+              setPlace("");
+              setAt("");
+              setOk(true);
+            }
+          }}
+        >
+          ప్రచురించు
+        </button>
+        <Saved ok={ok} />
+      </Card>
+      {items.length ? (
+        items.map((p) => (
+          <Card key={p.id} className="flex items-start justify-between gap-2">
+            <div className="min-w-0">
+              <div className="font-semibold">{p.title}</div>
+              <div className="text-sm opacity-75">
+                {[
+                  p.sub ? SUBS.find((s) => s.id === p.sub)?.te : null,
+                  p.starts_at ? whenText(p.starts_at) : null,
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </div>
+            </div>
+            <button
+              className={SOFT}
+              aria-label="తొలగించు"
+              onClick={() => void act("post_del", { id: p.id })}
+            >
+              🗑️
+            </button>
+          </Card>
+        ))
+      ) : (
+        <Empty />
+      )}
+    </div>
+  );
+}
+
+function HelpTool({
+  act,
+  keyId,
+  temple,
+}: {
+  act: Act;
+  keyId: string | null;
+  temple: string | null;
+}) {
+  const [list, setList] = useState<Help[]>([]);
+  const load = async () => {
+    if (!keyId || !temple) return;
+    try {
+      setList(await spaceDo<Help[]>(keyId, "help_list", temple));
+    } catch {
+      setList([]);
+    }
+  };
+  useEffect(() => {
+    void load(); // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [keyId, temple]);
+  if (!list.length) return <Empty t="అభ్యర్థనలు లేవు" />;
+  return (
+    <div className="space-y-3">
+      {list.map((h) => (
+        <Card key={h.id}>
+          <div className="font-semibold">
+            {h.name} {h.status === "done" && "✓"}
+          </div>
+          <p>{h.body}</p>
+          <div className="mt-2 flex gap-2">
+            <a
+              className={SOFT}
+              href={`https://wa.me/${h.phone.replace(/\D/g, "")}`}
+              target="_blank"
+              rel="noreferrer"
+            >
+              💬 WhatsApp
+            </a>
+            <button
+              className={SOFT}
+              onClick={async () => {
+                await act("help_set", { id: h.id, status: h.status === "open" ? "done" : "open" });
+                await load();
+              }}
+            >
+              {h.status === "open" ? "పూర్తయింది" : "మళ్ళీ తెరువు"}
+            </button>
+          </div>
+        </Card>
+      ))}
+    </div>
+  );
+}
