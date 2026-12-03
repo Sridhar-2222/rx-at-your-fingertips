@@ -39,7 +39,9 @@ export type Media = {
   temple_name: string;
   status?: string;
   image?: string | null;
+  rights?: "own" | "permission" | null;
 };
+export type Story = { id: string; kind: "history" | "legend"; body: string; source: string | null };
 export type SpacePublic = {
   temple: {
     id: string;
@@ -54,6 +56,7 @@ export type SpacePublic = {
   posts: Post[];
   live: TempleEvent[];
   media: Media[];
+  stories?: Story[];
 };
 export type SpaceMe = {
   admin: { id: string; name: string; town: string | null }[];
@@ -103,6 +106,8 @@ export function spaceErr(e: unknown): string {
   if (/bad_text|no_links/.test(m)) return "అక్షరాలు మాత్రమే — లింకులు, ఫోన్ నంబర్లు వద్దు";
   if (/bad_image/.test(m)) return "ఫోటో సరిపోలేదు, మరొకటి ప్రయత్నించండి";
   if (/too_often/.test(m)) return "ఈ రోజుకు చాలు, రేపు మళ్ళీ ప్రయత్నించండి";
+  if (/rights_needed/.test(m)) return "ఫోటో మీదేనా, అనుమతితో వాడుతున్నారా — ఒకటి ఎంచుకోండి";
+  if (/too_many/.test(m)) return "ఇప్పటికే 20 కథనాలు ఉన్నాయి, కొన్ని తొలగించండి";
   if (/bad_time/.test(m)) return "తేదీ సరిగా లేదు";
   return "కాసేపటి తర్వాత మళ్ళీ ప్రయత్నించండి";
 }
