@@ -1,6 +1,7 @@
 // Devotee screens of Sanatana AI. Read-only views plus the devotee's own actions (join a programme, send a picture,
 // ask for pilgrimage help, raise a complaint). Pujari tools live only in space-pujari.tsx. Rules are in the database.
 import { KSHETRAS } from "@/lib/sanatana-kshetras";
+import { kshetraDo, kshetraList, spaceErr, type KshetraRow } from "@/lib/temple-space";
 import { useEffect, useState, type ReactNode } from "react";
 import {
   PROGRAMME_KINDS,
@@ -72,7 +73,15 @@ function Video({ id, title }: { id: string | null; title: string }) {
 }
 
 // ---------- Temples (profile) ----------
-export function TemplesView({ pub, go }: { pub: Pub; go: (v: View) => void }) {
+export function TemplesView({
+  pub,
+  go,
+  keyId,
+}: {
+  pub: Pub;
+  go: (v: View) => void;
+  keyId?: string | null;
+}) {
   const [tab, setTab] = useState<"local" | "national">("local");
   const t = pub?.temple;
   const photos = (pub?.media ?? []).filter((m) => m.kind === "photo").slice(0, 4);
@@ -94,16 +103,7 @@ export function TemplesView({ pub, go }: { pub: Pub; go: (v: View) => void }) {
           దేశవ్యాప్త ప్రసిద్ధ క్షేత్రాల వివరాలను కేంద్ర బృందం ఉంచుతుంది. దర్శన సమయాలు, సేవల ధరలు ఆ
           ఆలయ అధికారిక కార్యాలయం నుండే తెలుసుకోండి.
         </p>
-        {KSHETRAS.map((k) => (
-          <Card key={k.id}>
-            <h3 className="font-display text-xl font-bold">{k.name}</h3>
-            <p className="opacity-80">
-              📍 {k.place}, {k.state}
-            </p>
-            <p className="mt-1">🕉️ {k.deity}</p>
-            <p className="mt-1 text-sm">{k.known}</p>
-          </Card>
-        ))}
+        <KshetraList keyId={keyId ?? null} />
         <button className={GO} onClick={() => go("pilgrimage")}>
           🚩 యాత్ర సహాయం కావాలి
         </button>
@@ -839,5 +839,127 @@ export function MahadevView({
         onClick={() => go("pujari")}
       />
     </div>
+  );
+}
+
+// ---------- Nationwide centres: built-in list, or the editors' own list once they save one ----------
+function KshetraList({ keyId }: { keyId: string | null }) {
+  const [rows, setRows] = useState<KshetraRow[]>(KSHETRAS);
+  const [editor, setEditor] = useState(false);
+  const [all, setAll] = useState<KshetraRow[]>([]);
+  const [f, setF] = useState<KshetraRow | null>(null);
+  const [msg, setMsg] = useState("");
+  const load = async () => {
+    const r = await kshetraList();
+    setRows(r ?? KSHETRAS);
+    if (keyId && editor) {
+      try {
+        setAll(await kshetraDo<KshetraRow[]>(keyId, "list"));
+      } catch {
+        /* keep */
+      }
+    }
+  };
+  useEffect(() => {
+    void load(); // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [keyId, editor]);
+  useEffect(() => {
+    if (!keyId) return;
+    kshetraDo<{ editor: boolean }>(keyId, "me")
+      .then((r) => setEditor(!!r?.editor))
+      .catch(() => setEditor(false));
+  }, [keyId]);
+  const act = async (op: string, args: Record<string, unknown>) => {
+    try {
+      await kshetraDo(keyId as string, op, args);
+      setMsg("✓ భద్రపరచబడింది");
+      setF(null);
+      await load();
+    } catch (e) {
+      setMsg(spaceErr(e));
+    }
+  };
+  const field = (k: keyof KshetraRow, label: string) => (
+    <input
+      className={`${FIELD} mb-2`}
+      placeholder={label}
+      value={String(f?.[k] ?? "")}
+      onChange={(e) => f && setF({ ...f, [k]: e.target.value })}
+    />
+  );
+  return (
+    <>
+      {(editor ? (all.length ? all : rows) : rows).map((k) => (
+        <Card key={k.id}>
+          <h3 className="font-display text-xl font-bold">
+            {k.name} {k.hidden ? "· (దాచినది)" : ""}
+          </h3>
+          <p className="opacity-80">
+            📍 {k.place}, {k.state}
+          </p>
+          <p className="mt-1">🕉️ {k.deity}</p>
+          <p className="mt-1 text-sm">{k.known}</p>
+          {editor && (
+            <div className="mt-2 flex flex-wrap gap-2">
+              <button className={SOFT} onClick={() => setF(k)}>
+                ✏️ మార్చు
+              </button>
+              <button
+                className={SOFT}
+                onClick={() => act(k.hidden ? "show" : "hide", { id: k.id })}
+              >
+                {k.hidden ? "చూపించు" : "దాచు"}
+              </button>
+            </div>
+          )}
+        </Card>
+      ))}
+      {editor && all.length === 0 && (
+        <Card>
+          <p className="mb-2 text-sm">
+            ఇప్పుడు కనిపిస్తున్నది ముందే ఉన్న జాబితా. మార్చడానికి ముందు దీన్ని ఇక్కడ భద్రపరచండి.
+          </p>
+          <button
+            className={GO}
+            onClick={async () => {
+              try {
+                for (const [n, k] of KSHETRAS.entries())
+                  await kshetraDo(keyId as string, "save", { ...k, sort: (n + 1) * 10 });
+                setMsg("✓ జాబితా భద్రపరచబడింది");
+                await load();
+              } catch (e) {
+                setMsg(spaceErr(e));
+              }
+            }}
+          >
+            📥 ఈ జాబితాను భద్రపరచు
+          </button>
+        </Card>
+      )}
+      {editor && (
+        <Card>
+          <button
+            className={GO}
+            onClick={() => setF({ id: "", name: "", place: "", state: "", deity: "", known: "" })}
+          >
+            ➕ కొత్త క్షేత్రం
+          </button>
+          {f && (
+            <div className="mt-3">
+              {field("id", "చిన్న పేరు (ఆంగ్లంలో, ఉదా: kashi)")}
+              {field("name", "క్షేత్రం పేరు")}
+              {field("place", "ఊరు")}
+              {field("state", "రాష్ట్రం")}
+              {field("deity", "ప్రధాన దైవం")}
+              {field("known", "ప్రత్యేకత (ఒక వాక్యం)")}
+              <button className={GO} onClick={() => act("save", { ...f })}>
+                💾 భద్రపరచు
+              </button>
+            </div>
+          )}
+          {msg && <p className="mt-2 text-sm">{msg}</p>}
+        </Card>
+      )}
+    </>
   );
 }
