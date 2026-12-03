@@ -4,7 +4,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { LIFE_INSIDE } from "@/lib/life";
 import { ROLES, THEMES, chatLink } from "@/lib/role-shell";
-import { SCREENS } from "@/lib/screens-hub";
+import { LIBRARY, SCREENS } from "@/lib/screens-hub";
 import { AutoArt, Person } from "@/components/role/art";
 
 export const Route = createFileRoute("/screens")({
@@ -46,6 +46,14 @@ function ScreensPage() {
       {extra.map((s) => (
         <a key={s.href} href={s.href} className="flex min-h-14 items-center gap-3 rounded-2xl bg-white px-4 text-lg font-semibold">{s.te}</a>
       ))}
+      <details className="rounded-2xl bg-white px-4 py-3">
+        <summary className="cursor-pointer text-lg font-semibold">📚 లైబ్రరీ · పాత స్క్రీన్లు</summary>
+        <div className="mt-2 space-y-2">
+          {LIBRARY.map((s) => (
+            <a key={s.href} href={s.href} className="flex min-h-12 items-center gap-3 rounded-xl bg-[#f6f6f2] px-3 font-semibold">{s.icon} {s.te}</a>
+          ))}
+        </div>
+      </details>
     </main>
   );
 }

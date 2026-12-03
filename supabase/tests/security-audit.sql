@@ -35,6 +35,16 @@ select rule, coalesce(string_agg(distinct obj, ', '), '') as violations, count(o
         'temple_web_claim','temple_web_signout','temple_web_browse','temple_web_temple','temple_web_event','temple_web_me',
         'temple_web_profile','temple_web_join','temple_web_act','temple_web_save_temple','temple_web_create_event','temple_web_set_event',
         'temple_web_decor','temple_web_save_decor','temple_web_pj','temple_web_pj_do',
+        -- temple_space_*: Sanatana AI Temple Space (20261202170000; owner OK 3 Dec 2026). public/image are read-only public content
+        -- (no phone numbers); temple_space_do checks the Temple Doorway device key inside before any write (same pattern as temple_web_*).
+        'temple_space_public','temple_space_image','temple_space_do',
+        -- temple_space_since (20261203100000): the signed-in devotee's own registration time, same device-key check.
+        'temple_space_since',
+        -- temple_space_programmes (read-only public list, no phone numbers) and temple_space_programme_do (Pujari-only, device-key
+        -- and temple_space_admin checked inside): Sadhana programmes, 20261203140000, owner OK 3 Dec 2026.
+        'temple_space_programmes','temple_space_programme_do','temple_space_programme_audio',
+        -- temple_space_kshetras (read-only public list) and temple_space_kshetra_do (editors only; device key + temple_space_editors checked inside): 20261203132635, owner OK 3 Dec 2026.
+        'temple_space_kshetras','temple_space_kshetra_do',
         -- drv_web_*: driver page (20261201120000). Same device-key pattern as temple_web_*: codes come from the bot (service role),
         -- only hashes are stored, and drv_web_do checks the key inside and only calls the chat's own auto_wa_driver_*_svc functions.
         'drv_web_claim','drv_web_signout','drv_web_do','ic_web_claim','ic_web_signout','ic_web_do')

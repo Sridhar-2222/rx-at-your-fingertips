@@ -1,50 +1,85 @@
-// Sanatana AI — Temple Space screen. Peaceful sunlight, Namaskara, Telugu buttons. Two roles in one page:
-// Devotee (watch, join a programme, share, send pictures/videos, ask for help) and Pujari/Admin (publish, schedule,
-// approve pictures, live links, read help requests). All rules are enforced in the database (temple_space_do).
-import { useEffect, useState } from "react";
+// Sanatana AI — Temple Space (issue #537, owner design pack 3 Dec 2026). Home: Telugu "సనాతన" heading and the letters
+// A and I built from real service buttons, a seated priest at the left that never covers a control, the membership
+// strip and the exact footer copy. Every screen has its own palette (lib/sanatana.ts). Devotee screens are in
+// space-views.tsx, the separate Pujari Control in space-pujari.tsx. All rules are enforced in the database.
+import { wearRoleApp } from "@/lib/role-apps";
+import { Component, useCallback, useEffect, useState, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { browse, claim, embedOf, keepKey, readKey, whenText, istLocalToIso } from "@/lib/temple";
+import { browse, claim, keepKey, readKey } from "@/lib/temple";
 import {
-  SUBS,
   spaceDo,
   spaceErr,
-  spaceImage,
   spacePublic,
   spaceSignIn,
-  shrinkPhoto,
-  type Help,
-  type Media,
-  type Post,
+  spaceSince,
   type SpaceMe,
-  type SubKind,
 } from "@/lib/temple-space";
+import {
+  A_BLOCKS,
+  DEMO_COPY,
+  I_BLOCKS,
+  ROW_BLOCKS,
+  OTHERS_BLOCK,
+  ADMIN_BLOCK,
+  LIFE_BLOCK,
+  PALETTES,
+  TITLES,
+  errorNote,
+  paletteOf,
+  viewFrom,
+  type Block,
+  type View,
+} from "@/lib/sanatana";
+import { FIELD, vars } from "./space-ui";
+import {
+  DailyView,
+  DevoteesView,
+  FamilyView,
+  KnowledgeView,
+  LiveView,
+  SadhanaView,
+  SevaView,
+  MahadevView,
+  MembershipView,
+  OthersView,
+  PilgrimageView,
+  SpecialView,
+  SupportView,
+  TemplesView,
+} from "./space-views";
+import { PujariView } from "./space-pujari";
+import { JeevanaView } from "./space-reference";
 
-type View = "home" | "devotees" | "live" | "daily" | "special" | "notices" | "gallery" | "help";
-const BTN =
-  "w-full rounded-2xl border border-amber-200 bg-white/80 px-4 py-4 text-left text-lg font-semibold text-stone-800 shadow-sm active:scale-[0.99]";
-const GO = "rounded-xl bg-orange-600 px-4 py-3 font-semibold text-white disabled:opacity-50";
-const SOFT = "rounded-xl border border-amber-300 bg-white px-4 py-3 font-semibold text-stone-700";
-const FIELD = "w-full rounded-xl border border-amber-200 bg-white px-3 py-3 text-base";
-
-const MENU: { id: View; icon: string; te: string }[] = [
-  { id: "devotees", icon: "🙏", te: "భక్తులు" },
-  { id: "live", icon: "📺", te: "ప్రత్యక్ష దర్శనం" },
-  { id: "daily", icon: "🔔", te: "నిత్య కార్యక్రమాలు" },
-  { id: "special", icon: "🪔", te: "ప్రత్యేక కార్యక్రమాలు" },
-  { id: "notices", icon: "📢", te: "ప్రకటనలు" },
-  { id: "gallery", icon: "🖼️", te: "భక్తుల చిత్రాలు, వీడియోలు" },
-  { id: "help", icon: "🛕", te: "తీర్థ యాత్రల వివరాల సహాయం" },
+const TEMPLE_VIEWS: View[] = [
+  "temples",
+  "live",
+  "sadhana",
+  "seva",
+  "daily",
+  "special",
+  "pilgrimage",
+  "devotees",
+  "jeevana",
+  "pujari",
+  "mahadev",
 ];
 
 export function SpaceScreen() {
+  useEffect(() => {
+    wearRoleApp("devotee");
+  }, []);
   const qc = useQueryClient();
   const [key, setKey] = useState<string | null>(null);
-  const [view, setView] = useState<View>("home");
+  const [view, setViewState] = useState<View>("home");
   const [temple, setTemple] = useState<string | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
+  const [supportText, setSupportText] = useState("");
 
+  // ?v=<view> keeps the phone's Back button working between screens.
   useEffect(() => {
-    const c = new URLSearchParams(window.location.search).get("c");
+    const q = new URLSearchParams(window.location.search);
+    setViewState(viewFrom(q.get("v")));
+    const c = q.get("c");
     if (c) {
       void claim(c)
         .then((r) => {
@@ -52,8 +87,30 @@ export function SpaceScreen() {
           setKey(r.token);
         })
         .catch(() => setMsg("లింక్ గడువు ముగిసింది — WhatsApp లో మళ్ళీ “సనాతన” అని పంపండి"))
-        .finally(() => window.history.replaceState(null, "", window.location.pathname));
+        .finally(() => {
+          q.delete("c");
+          const rest = q.toString();
+          window.history.replaceState(
+            null,
+            "",
+            window.location.pathname + (rest ? `?${rest}` : ""),
+          );
+        });
     } else setKey(readKey());
+    const onPop = () =>
+      setViewState(viewFrom(new URLSearchParams(window.location.search).get("v")));
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
+  const go = useCallback((v: View) => {
+    setMsg(null);
+    setViewState(v);
+    window.history.pushState(
+      null,
+      "",
+      v === "home" ? window.location.pathname : `${window.location.pathname}?v=${v}`,
+    );
+    window.scrollTo({ top: 0 });
   }, []);
 
   const temples = useQuery({ queryKey: ["sp-temples"], queryFn: browse });
@@ -63,24 +120,26 @@ export function SpaceScreen() {
     queryFn: () => spaceDo<SpaceMe>(key!, "me"),
     retry: false,
   });
+  const since = useQuery({
+    queryKey: ["sp-since", key],
+    enabled: !!key,
+    queryFn: () => spaceSince(key!),
+    retry: false,
+  });
   useEffect(() => {
     if (!temple) {
       const first = me.data?.admin[0]?.id ?? temples.data?.temples[0]?.id ?? null;
       if (first) setTemple(first);
     }
   }, [me.data, temples.data, temple]);
-
   const data = useQuery({
     queryKey: ["sp-pub", temple],
     enabled: !!temple,
     queryFn: () => spacePublic(temple),
     refetchInterval: 60000,
   });
+
   const isAdmin = !!temple && !!me.data?.admin.some((a) => a.id === temple);
-  const refresh = () => {
-    void qc.invalidateQueries({ queryKey: ["sp-pub"] });
-    void qc.invalidateQueries({ queryKey: ["sp-me"] });
-  };
   const act = async (op: string, args: Record<string, unknown> = {}, t: string | null = temple) => {
     if (!key) {
       setMsg("ముందు WhatsApp నుండి సైన్ ఇన్ అవ్వండి");
@@ -89,7 +148,8 @@ export function SpaceScreen() {
     try {
       setMsg(null);
       const r = await spaceDo(key, op, t, args);
-      refresh();
+      void qc.invalidateQueries({ queryKey: ["sp-pub"] });
+      void qc.invalidateQueries({ queryKey: ["sp-me"] });
       return r ?? true;
     } catch (e) {
       setMsg(spaceErr(e));
@@ -98,704 +158,480 @@ export function SpaceScreen() {
   };
   const pub = data.data;
   const tName = pub?.temple?.name ?? temples.data?.temples.find((x) => x.id === temple)?.name ?? "";
+  const signOut = () => {
+    keepKey(null);
+    setKey(null);
+  };
+
+  const pal = paletteOf(view);
+  const banner = (
+    <>
+      {msg && (
+        <p role="alert" className="rounded-xl bg-rose-50 px-3 py-2 text-rose-900">
+          {msg}
+        </p>
+      )}
+    </>
+  );
 
   return (
-    <main className="min-h-screen bg-gradient-to-b from-yellow-100 via-amber-50 to-orange-50 px-4 py-6 text-stone-800">
-      <div className="mx-auto max-w-xl space-y-5">
-        <header className="text-center">
-          <img
-            src="/sanatana-monogram.jpg"
-            alt="Sanatana AI"
-            width={640}
-            height={455}
-            className="mx-auto w-full max-w-xs rounded-3xl shadow-md"
-          />
-          <h1 className="mt-1 font-display text-3xl font-bold text-orange-700">Sanatana AI</h1>
-          <p className="text-stone-600">గుడి వాకిలి · Temple Space</p>
-        </header>
-
-        {(temples.data?.temples.length ?? 0) > 0 && (
-          <select
-            className={FIELD}
-            value={temple ?? ""}
-            onChange={(e) => setTemple(e.target.value)}
-            aria-label="temple"
-          >
-            {temples.data!.temples.map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.name}
-                {t.town ? ` · ${t.town}` : ""}
-              </option>
-            ))}
-          </select>
-        )}
-        <button className={`${SOFT} w-full`} onClick={() => window.location.reload()}>
-          🔄 రిఫ్రెష్
-        </button>
-        {msg && (
-          <p role="alert" className="rounded-xl bg-rose-50 px-3 py-2 text-rose-800">
-            {msg}
-          </p>
-        )}
-        {!key && (
-          <a
-            href={spaceSignIn()}
-            target="_blank"
-            rel="noreferrer"
-            className={`${GO} block text-center`}
-          >
-            WhatsApp లో “సనాతన” పంపి సైన్ ఇన్ అవ్వండి
-          </a>
-        )}
-
-        {view === "home" ? (
-          <nav className="space-y-3">
-            {MENU.map((m) => (
-              <button key={m.id} className={BTN} onClick={() => setView(m.id)}>
-                {m.icon} {m.te}
+    <div
+      lang="te"
+      style={vars(pal)}
+      className="min-h-screen bg-[var(--bg)] pb-10 text-[var(--text)]"
+    >
+      {view === "home" ? (
+        <Home
+          go={go}
+          signedIn={!!key}
+          name={me.data?.name ?? null}
+          liveCount={pub?.live.length ?? 0}
+          banner={banner}
+          onSignOut={signOut}
+        />
+      ) : (
+        <div className="mx-auto max-w-xl">
+          <header className="sticky top-0 z-20 bg-[var(--band)] px-4 pb-4 pt-3 text-[var(--band-text)] shadow">
+            <div className="flex gap-2">
+              <button
+                className="min-h-11 rounded-full border border-current/30 px-4 text-sm font-semibold"
+                onClick={() => window.history.back()}
+              >
+                ← వెనుకకు
               </button>
-            ))}
-          </nav>
-        ) : (
-          <div className="space-y-4">
-            <button className={SOFT} onClick={() => setView("home")}>
-              ← వెనుకకు
-            </button>
-            <h2 className="text-2xl font-bold text-orange-700">
-              {MENU.find((m) => m.id === view)?.te}
-            </h2>
-            {isAdmin && (
-              <p className="rounded-xl bg-amber-100 px-3 py-2 text-sm">🕉️ పూజారి · {tName}</p>
+              <button
+                className="min-h-11 rounded-full border border-current/30 px-4 text-sm font-semibold"
+                onClick={() => go("home")}
+              >
+                🏠 హోమ్
+              </button>
+              {view !== "support" && (
+                <button
+                  className="ml-auto min-h-11 rounded-full border border-current/30 px-4 text-sm font-semibold"
+                  onClick={() => go("support")}
+                >
+                  🛟 సహాయం
+                </button>
+              )}
+            </div>
+            <h1 className="mt-3 font-display text-3xl font-bold">{TITLES[view]}</h1>
+          </header>
+          <main className="space-y-4 px-4 py-4">
+            {TEMPLE_VIEWS.includes(view) && (temples.data?.temples.length ?? 0) > 1 && (
+              <select
+                className={FIELD}
+                value={temple ?? ""}
+                onChange={(e) => setTemple(e.target.value)}
+                aria-label="ఆలయం"
+              >
+                {temples.data!.temples.map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.name}
+                    {t.town ? ` · ${t.town}` : ""}
+                  </option>
+                ))}
+              </select>
             )}
-            {view === "devotees" && (
-              <Devotees
-                pub={pub}
-                me={me.data}
-                signedIn={!!key}
-                onSignOut={() => {
-                  keepKey(null);
-                  setKey(null);
-                }}
-                go={setView}
-              />
-            )}
-            {view === "live" && <Live pub={pub} admin={isAdmin} act={act} />}
-            {view === "daily" && <Daily pub={pub} admin={isAdmin} act={act} />}
-            {view === "special" && <Special pub={pub} me={me.data} admin={isAdmin} act={act} />}
-            {view === "notices" && <Notices pub={pub} admin={isAdmin} act={act} />}
-            {view === "gallery" && (
-              <Gallery pub={pub} admin={isAdmin} act={act} temple={temple} keyId={key} />
-            )}
-            {view === "help" && <HelpView admin={isAdmin} act={act} keyId={key} temple={temple} />}
-          </div>
-        )}
-        <p className="pt-4 text-center text-xs text-stone-500">ఓం నమః శివాయ · దేవాలయ సేవలో</p>
-      </div>
-    </main>
-  );
-}
-
-type Act = (op: string, args?: Record<string, unknown>, t?: string | null) => Promise<unknown>;
-type Pub = ReturnType<typeof spacePublic> extends Promise<infer R> ? R | undefined : never;
-const Empty = ({ t = "ఇంకా ఏమీ లేదు" }: { t?: string }) => (
-  <p className="rounded-xl bg-white/70 px-4 py-6 text-center text-stone-500">{t}</p>
-);
-const Card = ({ children }: { children: React.ReactNode }) => (
-  <div className="rounded-2xl border border-amber-200 bg-white/85 p-4 shadow-sm">{children}</div>
-);
-
-async function share(title: string, text: string) {
-  const url = window.location.origin + "/temple/space";
-  try {
-    if (navigator.share) {
-      await navigator.share({ title, text, url });
-      return;
-    }
-  } catch {
-    return;
-  }
-  window.open(`https://wa.me/?text=${encodeURIComponent(`${title}\n${text}\n${url}`)}`, "_blank");
-}
-
-function Devotees({
-  pub,
-  me,
-  signedIn,
-  onSignOut,
-  go,
-}: {
-  pub: Pub;
-  me?: SpaceMe | undefined;
-  signedIn: boolean;
-  onSignOut: () => void;
-  go: (v: View) => void;
-}) {
-  const t = pub?.temple;
-  return (
-    <div className="space-y-3">
-      {t && (
-        <Card>
-          <div className="text-xl font-bold">{t.name}</div>
-          {t.deity && <div>🕉️ {t.deity}</div>}
-          {t.about && <p className="mt-1">{t.about}</p>}
-          {t.timings && <p className="mt-1">🕘 {t.timings}</p>}
-          {t.festivals && <p className="mt-1">🎉 {t.festivals}</p>}
-        </Card>
-      )}
-      <Card>
-        <p className="mb-2">
-          {signedIn
-            ? `నమస్కారం${me?.name ? `, ${me.name}` : ""} 🙏`
-            : "సైన్ ఇన్ అయితే కార్యక్రమాల్లో పాల్గొనవచ్చు"}
-        </p>
-        <div className="grid grid-cols-2 gap-2">
-          <button className={SOFT} onClick={() => go("live")}>
-            📺 దర్శనం చూడండి
-          </button>
-          <button className={SOFT} onClick={() => go("special")}>
-            🪔 పాల్గొనండి
-          </button>
-          <button className={SOFT} onClick={() => go("help")}>
-            🛕 సహాయం కోరండి
-          </button>
-          <button
-            className={SOFT}
-            onClick={() => void share("Sanatana AI — Temple Space", t?.name ?? "")}
-          >
-            📤 షేర్ చేయండి
-          </button>
-        </div>
-        {signedIn && (
-          <button className="mt-3 text-sm text-stone-500 underline" onClick={onSignOut}>
-            సైన్ అవుట్
-          </button>
-        )}
-      </Card>
-    </div>
-  );
-}
-
-function Live({ pub, admin, act }: { pub: Pub; admin: boolean; act: Act }) {
-  const [title, setTitle] = useState("");
-  const [yt, setYt] = useState("");
-  return (
-    <div className="space-y-3">
-      {pub?.live.length ? (
-        pub.live.map((e) => {
-          const src = embedOf(e.youtube_id);
-          return (
-            <Card key={e.code ?? e.title}>
-              <div className="mb-2 font-bold">🔴 {e.title}</div>
-              {src && (
-                <iframe
-                  title={e.title}
-                  src={src}
-                  className="aspect-video w-full rounded-xl"
-                  allow="autoplay; encrypted-media; picture-in-picture"
-                  allowFullScreen
+            {banner}
+            <Guard
+              view={view}
+              onReport={(note) => {
+                setSupportText(note);
+                go("support");
+              }}
+            >
+              {view === "temples" && <TemplesView pub={pub} go={go} keyId={key} />}
+              {view === "live" && <LiveView pub={pub} />}
+              {view === "sadhana" && <SadhanaView pub={pub} />}
+              {view === "seva" && (
+                <SevaView
+                  pub={pub}
+                  me={me.data}
+                  signedIn={!!key}
+                  act={act}
+                  go={go}
+                  preset={supportText}
                 />
               )}
-              <div className="mt-2 flex gap-2">
-                <button className={SOFT} onClick={() => void share(e.title, "ప్రత్యక్ష దర్శనం")}>
-                  📤 షేర్
-                </button>
-                {admin && e.code && (
-                  <button className={SOFT} onClick={() => void act("live_end", { code: e.code })}>
-                    ముగించు
-                  </button>
-                )}
-              </div>
-            </Card>
-          );
-        })
-      ) : (
-        <Empty t="ఇప్పుడు ప్రత్యక్ష దర్శనం లేదు" />
-      )}
-      {admin && (
-        <Card>
-          <div className="mb-2 font-semibold">కొత్త ప్రత్యక్ష దర్శనం</div>
-          <input
-            className={`${FIELD} mb-2`}
-            placeholder="పేరు (ఉదా: సాయంత్రం హారతి)"
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-          />
-          <input
-            className={`${FIELD} mb-2`}
-            placeholder="YouTube లింక్"
-            value={yt}
-            onChange={(e) => setYt(e.target.value)}
-          />
-          <button
-            className={GO}
-            disabled={title.trim().length < 3 || !yt.trim()}
-            onClick={async () => {
-              if (await act("live_start", { title, youtube: yt })) {
-                setTitle("");
-                setYt("");
-              }
-            }}
-          >
-            ప్రారంభించు
-          </button>
-        </Card>
-      )}
-    </div>
-  );
-}
-
-function Daily({ pub, admin, act }: { pub: Pub; admin: boolean; act: Act }) {
-  return (
-    <div className="space-y-3">
-      <p className="text-sm text-stone-600">రోజువారీ సేవలు పూజారి పేజీలో మార్చబడతాయి.</p>
-      {pub?.sevas.length ? (
-        pub.sevas.map((s) => (
-          <Card key={s.id}>
-            <span className="font-bold text-orange-700">{s.at}</span> · {s.name}
-          </Card>
-        ))
-      ) : (
-        <Empty />
-      )}
-      {admin && (
-        <a className={`${SOFT} block text-center`} href="/temple?p=1">
-          🕉️ పూజారి పేజీలో మార్చండి
-        </a>
-      )}
-      {void act}
-    </div>
-  );
-}
-
-function PostForm({
-  kind,
-  sub,
-  act,
-  onDone,
-}: {
-  kind: "special" | "notice";
-  sub?: SubKind;
-  act: Act;
-  onDone: () => void;
-}) {
-  const [title, setTitle] = useState("");
-  const [body, setBody] = useState("");
-  const [place, setPlace] = useState("");
-  const [at, setAt] = useState("");
-  return (
-    <Card>
-      <div className="mb-2 font-semibold">
-        {kind === "notice" ? "కొత్త ప్రకటన" : "కొత్త కార్యక్రమం"}
-      </div>
-      <input
-        className={`${FIELD} mb-2`}
-        placeholder="శీర్షిక"
-        value={title}
-        onChange={(e) => setTitle(e.target.value)}
-      />
-      <textarea
-        className={`${FIELD} mb-2`}
-        rows={3}
-        placeholder="వివరాలు"
-        value={body}
-        onChange={(e) => setBody(e.target.value)}
-      />
-      {kind === "special" && (
-        <>
-          <input
-            className={`${FIELD} mb-2`}
-            placeholder="స్థలం"
-            value={place}
-            onChange={(e) => setPlace(e.target.value)}
-          />
-          <input
-            type="datetime-local"
-            className={`${FIELD} mb-2`}
-            value={at}
-            onChange={(e) => setAt(e.target.value)}
-          />
-        </>
-      )}
-      <button
-        className={GO}
-        disabled={title.trim().length < 3}
-        onClick={async () => {
-          const r = await act("post_add", {
-            kind,
-            sub: sub ?? null,
-            title,
-            body,
-            place,
-            starts_at: at ? istLocalToIso(at) : null,
-          });
-          if (r) {
-            setTitle("");
-            setBody("");
-            setPlace("");
-            setAt("");
-            onDone();
-          }
-        }}
-      >
-        ప్రచురించు
-      </button>
-    </Card>
-  );
-}
-
-function PostCard({ p, going, admin, act }: { p: Post; going: boolean; admin: boolean; act: Act }) {
-  return (
-    <Card>
-      <div className="font-bold">{p.title}</div>
-      {p.starts_at && <div className="text-sm text-orange-700">🗓️ {whenText(p.starts_at)}</div>}
-      {p.place && <div className="text-sm">📍 {p.place}</div>}
-      {p.body && <p className="mt-1">{p.body}</p>}
-      <div className="mt-2 flex flex-wrap items-center gap-2">
-        {p.kind === "special" && (
-          <button
-            className={going ? SOFT : GO}
-            onClick={() => void act(going ? "unrsvp" : "rsvp", { post: p.id }, null)}
-          >
-            {going ? "✓ వస్తున్నాను" : "🙏 పాల్గొంటాను"}
-          </button>
-        )}
-        {p.kind === "special" && <span className="text-sm text-stone-500">{p.going} మంది</span>}
-        <button
-          className={SOFT}
-          onClick={() =>
-            void share(
-              p.title,
-              [p.place, p.starts_at ? whenText(p.starts_at) : ""].filter(Boolean).join(" · "),
-            )
-          }
-        >
-          📤
-        </button>
-        {admin && (
-          <button className={SOFT} onClick={() => void act("post_del", { id: p.id })}>
-            🗑️
-          </button>
-        )}
-      </div>
-    </Card>
-  );
-}
-
-function Special({
-  pub,
-  me,
-  admin,
-  act,
-}: {
-  pub: Pub;
-  me?: SpaceMe | undefined;
-  admin: boolean;
-  act: Act;
-}) {
-  const [sub, setSub] = useState<SubKind | null>(null);
-  if (!sub)
-    return (
-      <div className="space-y-3">
-        {SUBS.map((s) => (
-          <button key={s.id} className={BTN} onClick={() => setSub(s.id)}>
-            {s.icon} {s.te}
-          </button>
-        ))}
-      </div>
-    );
-  const items = (pub?.posts ?? []).filter((p) => p.kind === "special" && p.sub === sub);
-  return (
-    <div className="space-y-3">
-      <button className={SOFT} onClick={() => setSub(null)}>
-        ← {SUBS.find((s) => s.id === sub)?.te}
-      </button>
-      {items.length ? (
-        items.map((p) => (
-          <PostCard key={p.id} p={p} going={!!me?.going.includes(p.id)} admin={admin} act={act} />
-        ))
-      ) : (
-        <Empty />
-      )}
-      {admin && <PostForm kind="special" sub={sub} act={act} onDone={() => undefined} />}
-    </div>
-  );
-}
-
-function Notices({ pub, admin, act }: { pub: Pub; admin: boolean; act: Act }) {
-  const items = (pub?.posts ?? []).filter((p) => p.kind === "notice");
-  return (
-    <div className="space-y-3">
-      {items.length ? (
-        items.map((p) => <PostCard key={p.id} p={p} going={false} admin={admin} act={act} />)
-      ) : (
-        <Empty />
-      )}
-      {admin && <PostForm kind="notice" act={act} onDone={() => undefined} />}
-    </div>
-  );
-}
-
-function Photo({ m }: { m: Media }) {
-  const [src, setSrc] = useState<string | null>(m.image ?? null);
-  useEffect(() => {
-    if (!src)
-      void spaceImage(m.id)
-        .then(setSrc)
-        .catch(() => undefined);
-  }, [m.id, src]);
-  return src ? (
-    <img src={src} alt={m.caption ?? ""} className="w-full rounded-xl" />
-  ) : (
-    <div className="h-40 animate-pulse rounded-xl bg-amber-100" />
-  );
-}
-
-function Gallery({
-  pub,
-  admin,
-  act,
-  temple,
-  keyId,
-}: {
-  pub: Pub;
-  admin: boolean;
-  act: Act;
-  temple: string | null;
-  keyId: string | null;
-}) {
-  const [cap, setCap] = useState("");
-  const [yt, setYt] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [note, setNote] = useState<string | null>(null);
-  const [queue, setQueue] = useState<Media[]>([]);
-  const loadQueue = async () => {
-    if (!admin || !keyId || !temple) return;
-    try {
-      setQueue(await spaceDo<Media[]>(keyId, "media_list", temple));
-    } catch {
-      /* ignore */
-    }
-  };
-  useEffect(() => {
-    void loadQueue(); /* eslint-disable-next-line react-hooks/exhaustive-deps */
-  }, [admin, temple, keyId]);
-  const sent = (r: unknown) =>
-    setNote(
-      (r as { status?: string } | null)?.status === "approved"
-        ? "ప్రచురించబడింది 🙏"
-        : "పూజారి ఆమోదం తర్వాత కనిపిస్తుంది 🙏",
-    );
-  const pending = queue.filter((q) => q.status === "pending");
-  return (
-    <div className="space-y-3">
-      {pub?.media.length ? (
-        pub.media.map((m) => (
-          <Card key={m.id}>
-            {m.kind === "photo" ? (
-              <Photo m={m} />
-            ) : (
-              embedOf(m.youtube_id) && (
-                <iframe
-                  title={m.caption ?? "video"}
-                  src={embedOf(m.youtube_id)!}
-                  className="aspect-video w-full rounded-xl"
-                  allowFullScreen
-                />
-              )
-            )}
-            {m.caption && <p className="mt-1">{m.caption}</p>}
-          </Card>
-        ))
-      ) : (
-        <Empty />
-      )}
-      <Card>
-        <div className="mb-2 font-semibold">మీ చిత్రం / వీడియో పంపండి</div>
-        <input
-          className={`${FIELD} mb-2`}
-          placeholder="చిన్న వివరణ (ఐచ్ఛికం)"
-          value={cap}
-          onChange={(e) => setCap(e.target.value)}
-        />
-        <label className={`${GO} mb-2 block text-center`}>
-          📷 ఫోటో ఎంచుకోండి
-          <input
-            type="file"
-            accept="image/*"
-            className="hidden"
-            disabled={busy}
-            onChange={async (e) => {
-              const f = e.target.files?.[0];
-              e.target.value = "";
-              if (!f) return;
-              setBusy(true);
-              try {
-                const image = await shrinkPhoto(f);
-                const r = await act("media_add", { kind: "photo", caption: cap, image });
-                if (r) {
-                  sent(r);
-                  setCap("");
-                  void loadQueue();
-                }
-              } catch {
-                setNote("ఫోటో సరిపోలేదు");
-              } finally {
-                setBusy(false);
-              }
-            }}
-          />
-        </label>
-        <input
-          className={`${FIELD} mb-2`}
-          placeholder="లేదా YouTube వీడియో లింక్"
-          value={yt}
-          onChange={(e) => setYt(e.target.value)}
-        />
-        <button
-          className={SOFT}
-          disabled={!yt.trim() || busy}
-          onClick={async () => {
-            const r = await act("media_add", { kind: "video", caption: cap, youtube: yt });
-            if (r) {
-              sent(r);
-              setYt("");
-              setCap("");
-              void loadQueue();
-            }
-          }}
-        >
-          🎬 వీడియో పంపండి
-        </button>
-        {note && <p className="mt-2 text-sm text-emerald-800">{note}</p>}
-      </Card>
-      {admin && pending.length > 0 && (
-        <Card>
-          <div className="mb-2 font-semibold">ఆమోదం కోసం ({pending.length})</div>
-          {pending.map((m) => (
-            <div key={m.id} className="mb-3 space-y-2">
-              {m.kind === "photo" && m.image ? (
-                <img src={m.image} alt="" className="w-full rounded-xl" />
-              ) : (
-                <p>🎬 youtu.be/{m.youtube_id}</p>
+              {view === "daily" && <DailyView pub={pub} />}
+              {view === "special" && <SpecialView pub={pub} me={me.data} act={act} go={go} />}
+              {view === "pilgrimage" && <PilgrimageView act={act} />}
+              {view === "devotees" && (
+                <DevoteesView pub={pub} me={me.data} signedIn={!!key} act={act} />
               )}
-              {m.caption && <p>{m.caption}</p>}
-              <div className="flex gap-2">
-                <button
-                  className={GO}
-                  onClick={async () => {
-                    await act("media_set", { id: m.id, status: "approved" });
-                    void loadQueue();
-                  }}
-                >
-                  ఆమోదించు
-                </button>
-                <button
-                  className={SOFT}
-                  onClick={async () => {
-                    await act("media_set", { id: m.id, status: "hidden" });
-                    void loadQueue();
-                  }}
-                >
-                  తొలగించు
-                </button>
-              </div>
-            </div>
-          ))}
-        </Card>
-      )}
-    </div>
-  );
-}
-
-function HelpView({
-  admin,
-  act,
-  keyId,
-  temple,
-}: {
-  admin: boolean;
-  act: Act;
-  keyId: string | null;
-  temple: string | null;
-}) {
-  const [body, setBody] = useState("");
-  const [done, setDone] = useState(false);
-  const [list, setList] = useState<Help[]>([]);
-  const load = async () => {
-    if (admin && keyId && temple) {
-      try {
-        setList(await spaceDo<Help[]>(keyId, "help_list", temple));
-      } catch {
-        /* ignore */
-      }
-    }
-  };
-  useEffect(() => {
-    void load(); /* eslint-disable-next-line react-hooks/exhaustive-deps */
-  }, [admin, temple, keyId]);
-  return (
-    <div className="space-y-3">
-      <Card>
-        <p className="mb-2">
-          ఏ క్షేత్రానికి వెళ్ళాలి? ఎప్పుడు, ఎంతమంది? మీ అవసరం రాయండి. పూజారి మిమ్మల్ని
-          సంప్రదిస్తారు.
-        </p>
-        <textarea
-          className={`${FIELD} mb-2`}
-          rows={4}
-          maxLength={300}
-          value={body}
-          onChange={(e) => {
-            setBody(e.target.value);
-            setDone(false);
-          }}
-          placeholder="ఉదా: శ్రీశైలం, 4 మంది, వచ్చే ఆదివారం"
-        />
-        <button
-          className={GO}
-          disabled={body.trim().length < 5}
-          onClick={async () => {
-            if (await act("help_add", { topic: "pilgrimage", body })) {
-              setBody("");
-              setDone(true);
-            }
-          }}
-        >
-          పంపండి
-        </button>
-        {done && <p className="mt-2 text-emerald-800">పంపబడింది 🙏</p>}
-      </Card>
-      {admin &&
-        list.map((h) => (
-          <Card key={h.id}>
-            <div className="font-semibold">
-              {h.name} {h.status === "done" && "✓"}
-            </div>
-            <p>{h.body}</p>
-            <div className="mt-2 flex gap-2">
+              {view === "jeevana" && <JeevanaView />}
+              {view === "knowledge" && <KnowledgeView />}
+              {view === "family" && <FamilyView go={go} />}
+              {view === "others" && <OthersView />}
+              {view === "membership" && <MembershipView />}
+              {view === "support" && (
+                <SupportView act={act} signedIn={!!key} preset={supportText} />
+              )}
+              {view === "mahadev" && <MahadevView go={go} isAdmin={isAdmin} signedIn={!!key} />}
+              {view === "pujari" && (
+                <PujariView
+                  pub={pub}
+                  admin={isAdmin}
+                  signedIn={!!key}
+                  act={act}
+                  keyId={key}
+                  temple={temple}
+                  templeName={tName}
+                />
+              )}
+            </Guard>
+            {!key && view !== "pujari" && (
               <a
-                className={SOFT}
-                href={`https://wa.me/${h.phone.replace(/\D/g, "")}`}
+                href={spaceSignIn()}
                 target="_blank"
                 rel="noreferrer"
+                className="block text-center text-sm underline"
               >
-                💬 WhatsApp
+                WhatsApp లో “సనాతన” పంపి సైన్ ఇన్ అవ్వండి
               </a>
-              <button
-                className={SOFT}
-                onClick={async () => {
-                  await act("help_set", {
-                    id: h.id,
-                    status: h.status === "open" ? "done" : "open",
-                  });
-                  void load();
-                }}
-              >
-                {h.status === "open" ? "పూర్తయింది" : "మళ్ళీ తెరువు"}
-              </button>
-            </div>
-          </Card>
+            )}
+          </main>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Privacy-safe error capture: shows a calm message and offers to send only page, screen and error kind. */
+class Guard extends Component<
+  { view: View; onReport: (note: string) => void; children: ReactNode },
+  { note: string | null }
+> {
+  override state = { note: null as string | null };
+  static getDerivedStateFromError(e: unknown) {
+    return { note: errorNote("home", e) };
+  }
+  override componentDidCatch(e: unknown) {
+    this.setState({ note: errorNote(this.props.view, e) });
+  }
+  override componentDidUpdate(prev: { view: View }) {
+    if (prev.view !== this.props.view && this.state.note) this.setState({ note: null });
+  }
+  override render() {
+    if (!this.state.note) return this.props.children;
+    return (
+      <div className="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4">
+        <p className="font-semibold">ఈ భాగం తెరుచుకోలేదు. మళ్ళీ ప్రయత్నించండి.</p>
+        <p className="mt-1 text-sm opacity-75">
+          మీ పేరు, ఫోన్ ఏవీ పంపము — పేజీ పేరు మరియు సమస్య రకం మాత్రమే.
+        </p>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <button
+            className="min-h-12 rounded-xl border border-[var(--line)] px-4 font-semibold"
+            onClick={() => window.location.reload()}
+          >
+            🔄 మళ్ళీ
+          </button>
+          <button
+            className="min-h-12 rounded-xl bg-[var(--accent)] px-4 font-semibold text-[var(--accent-text)]"
+            onClick={() => this.props.onReport(`సాంకేతిక సమస్య: ${this.state.note}`)}
+          >
+            సహాయానికి పంపండి
+          </button>
+        </div>
+      </div>
+    );
+  }
+}
+
+// ---------- Home ----------
+// Look follows the owner's model picture (3 Dec 2026, second): cream scene, gold-edged A doorway,
+// gold pillar, row of five tiles. The ten screens and their rules are unchanged.
+const GOLD = "linear-gradient(160deg,#f6e2a6 0%,#e0bc68 45%,#c19844 100%)";
+const GOLD_LINE = "inset 0 0 0 2px rgba(255,236,170,.85)";
+const STONE = "linear-gradient(160deg,#d8ccb2 0%,#c2b394 45%,#a99a7c 100%)";
+const TONE: Record<Block["tone"], string> = {
+  maroon: "linear-gradient(180deg,#7a1020,#560a16)",
+  green: "linear-gradient(180deg,#14583a,#0b3a26)",
+  brown: "linear-gradient(180deg,#7c4a24,#5c3318)",
+  teal: "linear-gradient(180deg,#126052,#0b4238)",
+};
+const BLOCK =
+  "flex h-full w-full flex-col items-center gap-0.5 px-1.5 text-center leading-tight text-[#fbeccb] transition active:brightness-110 focus-visible:outline focus-visible:outline-4 focus-visible:-outline-offset-4 focus-visible:outline-white";
+
+function BlockButton({
+  b,
+  go,
+  className = "",
+  low = false,
+}: {
+  b: Block;
+  go: (v: View) => void;
+  className?: string;
+  /** text near the bottom, where the slanted outline cuts less */
+  low?: boolean;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={() => go(b.id)}
+      style={{ background: TONE[b.tone] }}
+      className={`${BLOCK} ${low ? "justify-end pb-3" : "justify-center"} ${className}`}
+    >
+      <span aria-hidden className="text-xl">
+        {b.icon}
+      </span>
+      <span className="text-[12px] font-bold [overflow-wrap:anywhere] sm:text-base">{b.te}</span>
+      {b.sub && (
+        <span className="text-[10px] opacity-85 [overflow-wrap:anywhere] sm:text-xs">{b.sub}</span>
+      )}
+    </button>
+  );
+}
+
+/** The A-shaped doorway: a gold silhouette with three rows of blocks clipped to its slanted outline. */
+function LetterA({ go }: { go: (v: View) => void }) {
+  const [apex, crossL, crossR, legL, legR] = A_BLOCKS as [Block, Block, Block, Block, Block];
+  return (
+    <div className="relative h-full" role="group" aria-label="A">
+      <div
+        aria-hidden
+        className="absolute -inset-1.5"
+        style={{ background: GOLD, clipPath: "polygon(34% 0,66% 0,100% 100%,0 100%)" }}
+      />
+      <div className="relative grid h-full grid-rows-[1.2fr_1fr_1fr] gap-1.5 pt-1.5">
+        <div style={{ clipPath: "polygon(34% 0,66% 0,77.3% 100%,22.7% 100%)" }}>
+          <BlockButton b={apex} go={go} />
+        </div>
+        <div
+          className="grid grid-cols-2 gap-1.5"
+          style={{ clipPath: "polygon(22.7% 0,77.3% 0,88.7% 100%,11.3% 100%)" }}
+        >
+          <BlockButton b={crossL} go={go} className="pl-[29%]" low />
+          <BlockButton b={crossR} go={go} className="pr-[29%]" low />
+        </div>
+        <div
+          className="grid grid-cols-2 gap-x-[12%]"
+          style={{ clipPath: "polygon(11.3% 0,88.7% 0,100% 100%,0 100%)" }}
+        >
+          <BlockButton b={legL} go={go} className="pl-[14%]" />
+          <BlockButton b={legR} go={go} className="pr-[14%]" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Gold pillar at the right: capital, five blocks, base. */
+function GoldPillar({ go }: { go: (v: View) => void }) {
+  const bar = (cls: string) => (
+    <div
+      aria-hidden
+      className={cls}
+      style={{ background: GOLD, boxShadow: "0 1px 2px rgba(60,30,0,.4)" }}
+    />
+  );
+  return (
+    <div className="flex h-full flex-col drop-shadow-md" role="group" aria-label="సేవలు">
+      {bar("-mx-1 h-3 rounded-t-md")}
+      <div className="flex flex-1 flex-col gap-1.5 px-1.5 py-2" style={{ background: GOLD }}>
+        {I_BLOCKS.map((b) => (
+          <div
+            key={b.te}
+            className="flex-1 overflow-hidden rounded-xl"
+            style={{ boxShadow: GOLD_LINE }}
+          >
+            <BlockButton b={b} go={go} className="!px-0.5" />
+          </div>
         ))}
+      </div>
+      {bar("-mx-1 h-3 rounded-b-md")}
+    </div>
+  );
+}
+
+/** Three tiles under the board. */
+function TileRow({ go }: { go: (v: View) => void }) {
+  return (
+    <div className="mt-3 grid grid-cols-1 gap-1.5" role="group" aria-label="మరిన్ని">
+      {ROW_BLOCKS.map((b) => (
+        <button
+          key={b.te}
+          type="button"
+          onClick={() => go(b.id)}
+          style={{ background: TONE[b.tone], boxShadow: `${GOLD_LINE}, 0 0 0 2px #d9b052` }}
+          className="flex min-h-[72px] flex-col items-center justify-center gap-0.5 rounded-xl px-0.5 text-center text-[13px] font-bold leading-tight text-[#fbeccb] focus-visible:outline focus-visible:outline-4 focus-visible:outline-[#5a121c]"
+        >
+          <span aria-hidden className="text-xl">
+            {b.icon}
+          </span>
+          <span className="[overflow-wrap:anywhere]">{b.te}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function Home({
+  go,
+  signedIn,
+  name,
+  liveCount,
+  banner,
+  onSignOut,
+}: {
+  go: (v: View) => void;
+  signedIn: boolean;
+  name: string | null;
+  liveCount: number;
+  banner: ReactNode;
+  onSignOut: () => void;
+}) {
+  const home = PALETTES.home;
+  return (
+    <div
+      className="mx-auto max-w-3xl px-3 pt-4"
+      style={{
+        backgroundImage:
+          "radial-gradient(ellipse at 50% 0%, rgba(255,255,255,.65), transparent 60%), repeating-linear-gradient(90deg, rgba(120,104,78,.05) 0 2px, transparent 2px 46px)",
+      }}
+    >
+      {/* Scene: heading, the A doorway and gold pillar in ONE column (so the heading is centred over the whole board),
+          then five tiles. The priest sits on the floor below, never over a button. */}
+      <div
+        className="rounded-3xl px-2 pb-3 pt-3"
+        style={{
+          backgroundImage:
+            "radial-gradient(circle at 0% 45%, rgba(150,170,90,.35), transparent 30%), radial-gradient(circle at 100% 30%, rgba(150,170,90,.3), transparent 30%), linear-gradient(180deg,#fbf3e0 0%,#f7e9c9 100%)",
+        }}
+      >
+        <div className="mx-auto w-full max-w-[460px]">
+          {/* Heading: Telugu "సనాతన" only; the English AI is read by screen readers. */}
+          <div className="rounded-t-[56px] p-1.5" style={{ background: GOLD }}>
+            <div
+              className="rounded-t-[50px] px-4 pb-2 pt-2 text-center text-[#fbeccb] shadow-[inset_0_0_0_1px_rgba(255,236,170,.4)]"
+              style={{ background: TONE.maroon }}
+            >
+              <div aria-hidden className="text-xl leading-none">
+                ॐ
+              </div>
+              <h1 className="font-display text-5xl font-bold leading-tight sm:text-6xl">
+                సనాతన<span className="sr-only"> AI</span>
+              </h1>
+            </div>
+          </div>
+          <div className="mt-3 grid h-[420px] grid-cols-[2.1fr_1fr] gap-2.5 sm:h-[460px]">
+            <LetterA go={go} />
+            <GoldPillar go={go} />
+          </div>
+          <TileRow go={go} />
+          <button
+            type="button"
+            onClick={() => go(LIFE_BLOCK.id)}
+            style={{
+              background: TONE[LIFE_BLOCK.tone],
+              boxShadow: `${GOLD_LINE}, 0 0 0 2px #d9b052`,
+            }}
+            className="mt-2 flex min-h-14 w-full items-center justify-center gap-2 rounded-xl px-3 text-xl font-bold text-[#fbeccb] focus-visible:outline focus-visible:outline-4 focus-visible:outline-[#5a121c]"
+          >
+            <span aria-hidden>{LIFE_BLOCK.icon}</span> {LIFE_BLOCK.te}
+          </button>
+        </div>
+      </div>
+
+      {/* Steps: priest seated diagonally at the left (phones), greeting and today's live status at the right. */}
+      <div className="relative mt-3 flex min-h-[150px] items-end gap-2 rounded-2xl bg-[linear-gradient(180deg,#eadfc6,#d3c2a0)] px-2 sm:min-h-0">
+        <img
+          src="/sanatana-pujari.webp"
+          alt=""
+          width={336}
+          height={504}
+          className="pointer-events-none -mb-1 w-[112px] shrink-0 drop-shadow-md"
+        />
+        <div className="flex-1 space-y-2 pb-3">
+          <p className="text-lg font-semibold">
+            {signedIn ? `నమస్కారం${name ? `, ${name}` : ""} 🙏` : "నమస్కారం 🙏"}
+          </p>
+          {liveCount > 0 ? (
+            <button
+              onClick={() => go("live")}
+              className="min-h-12 w-full rounded-xl bg-[#5a1a22] px-3 text-left font-semibold text-[#f5e3d6]"
+            >
+              <span className="mr-1 rounded bg-red-700 px-1.5 py-0.5 text-xs text-white">LIVE</span>{" "}
+              ఇప్పుడు ప్రత్యక్ష దర్శనం
+            </button>
+          ) : (
+            <p className="text-sm opacity-75">
+              🪔 ఈ రోజు సేవలు చూడటానికి “నిత్య కార్యక్రమాలు” నొక్కండి
+            </p>
+          )}
+          <button
+            onClick={() => go("pujari")}
+            className="min-h-12 w-full rounded-xl border-2 border-[#8a5a1c] bg-[#fbf3de] px-3 text-left font-semibold text-[#4a1a12]"
+          >
+            🛕 నా గుడి వివరాలు · నిత్య, ప్రత్యేక కార్యక్రమాలు · ఫొటోలు
+          </button>
+          {!signedIn && (
+            <a
+              href={spaceSignIn()}
+              target="_blank"
+              rel="noreferrer"
+              className="flex min-h-12 items-center justify-center rounded-xl px-3 text-center font-semibold text-white"
+              style={{ background: home.accent }}
+            >
+              WhatsApp లో “సనాతన” పంపి సైన్ ఇన్
+            </a>
+          )}
+        </div>
+      </div>
+
+      <div className="mt-3 space-y-3">
+        {banner}
+        {/* Membership strip (design pack page 1) — opens the membership details. */}
+        <button
+          onClick={() => go("membership")}
+          className="grid w-full grid-cols-2 divide-x divide-[#e9d9bd]/40 rounded-2xl p-1.5 text-left"
+          style={{ background: STONE }}
+        >
+          <span className="col-span-2 rounded-xl bg-[#6b2328] px-3 py-3 text-[#f1e2c6]">
+            <span className="block text-lg font-bold">{DEMO_COPY.homeTitle}</span>
+            <span className="block text-sm">{DEMO_COPY.homeSub}</span>
+          </span>
+        </button>
+        <div className="flex flex-wrap justify-center gap-2 text-sm">
+          <button
+            onClick={() => go(OTHERS_BLOCK.id)}
+            className="min-h-11 rounded-full border border-[#cdbfa3] bg-[#faf7f0] px-4 font-semibold"
+          >
+            {OTHERS_BLOCK.icon} {OTHERS_BLOCK.te}
+          </button>
+          <button
+            onClick={() => go("mahadev")}
+            className="min-h-11 rounded-full border border-[#cdbfa3] bg-[#faf7f0] px-4 font-semibold"
+          >
+            🔱 మహాదేవ్ · పూజారి
+          </button>
+          <button
+            onClick={() => go(ADMIN_BLOCK.id)}
+            className="min-h-11 rounded-full border border-[#cdbfa3] bg-[#faf7f0] px-4 font-semibold"
+          >
+            {ADMIN_BLOCK.icon} {ADMIN_BLOCK.te}
+          </button>
+          <button
+            onClick={() => window.location.reload()}
+            className="min-h-11 rounded-full border border-[#cdbfa3] bg-[#faf7f0] px-4 font-semibold"
+          >
+            🔄 రిఫ్రెష్
+          </button>
+          <button
+            onClick={() => go("support")}
+            className="min-h-11 rounded-full border border-[#cdbfa3] bg-[#faf7f0] px-4 font-semibold"
+          >
+            🛟 సహాయం
+          </button>
+          {signedIn && (
+            <button onClick={onSignOut} className="min-h-11 rounded-full px-4 underline opacity-75">
+              సైన్ అవుట్
+            </button>
+          )}
+        </div>
+        <p className="px-2 pb-2 text-center text-sm leading-relaxed opacity-85">{DEMO_COPY.footer}</p>
+      </div>
     </div>
   );
 }
