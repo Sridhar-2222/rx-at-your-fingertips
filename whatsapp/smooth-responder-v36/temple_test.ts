@@ -652,3 +652,15 @@ Deno.test("temple v79: Games, Fun, ఆటలు, ఆనంద వేదిక se
   const { cleanBody, hostsFrom } = await import("./chatonly.ts");
   assertEquals(cleanBody({ type: "text", text: { body: "https://rx-fingertip.lovable.app/ananda?c=ab" } }, hostsFrom("https://rx-fingertip.lovable.app")).cut, 0);
 });
+
+Deno.test("temple v80: Bhakthula sthalam opens Sanatana AI, and the Temple screen button opens Sanatana AI too", async () => {
+  const db = fakeDb();
+  const seen: (string | undefined)[] = [];
+  db.ops.webLink = async (_n, path) => { seen.push(path); return `https://rx-fingertip.lovable.app/temple${path ? "/" + path : ""}?c=0123456789abcdef01234567`; };
+  await register(db, A, "Sridhar", "uploader");
+  const r = await say(db, A, "Bhakthula sthalam");
+  assert(r!.some((o) => o.cta?.url.includes("/temple/space?c=")));
+  const w = await say(db, A, "td:web");
+  assert(w!.some((o) => o.cta?.url.includes("/temple/space?c=")));
+  assertEquals(seen, ["space", "space"]);
+});
