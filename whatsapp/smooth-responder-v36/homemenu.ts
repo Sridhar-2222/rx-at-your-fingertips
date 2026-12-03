@@ -36,26 +36,20 @@ const LEGACY_ROWS: Record<string, [string, string, string, string, string]> = {
  *  and lead everyone into the screen for operation. That is the thumb rule."): Hi asks WHO YOU ARE. A role tap records the
  *  role for that number (wa_roles, a person may hold many) and answers with that role's screen button. */
 export const HOME_ROWS: Record<string, [string, string, string, string]> = {
-  "hm.r.devotee": ["🛕 భక్తుడు", "🛕 Devotee", "దర్శనం, పూజ, నిత్య భక్తి", "Darshan, pooja, daily devotion"],
+  "hm.r.devotee": ["🛕 సనాతన AI", "🛕 Sanatana AI", "ఆలయాలు, ప్రార్థన, నిత్య కార్యక్రమాలు", "Temples, prayer, daily practice"],
   "hm.r.pujari": ["🪔 పూజారి", "🪔 Pujari", "గుడి సేవలు, ప్రకటనలు", "Temple services, notices"],
-  "hm.r.parent": ["👪 తల్లిదండ్రులు", "👪 Parent", "పిల్లల ఆటలు, తరగతులు", "Kids' games, classes"],
-  "hm.r.mentor": ["🎓 గురువు", "🎓 Mentor / teacher", "నేర్పండి, నేర్చుకోండి", "Teach and learn"],
   "hm.r.jobseeker": ["💼 ఉద్యోగార్థి", "💼 Job seeker", "ఉద్యోగం వెతకండి", "Find a job"],
   "hm.r.employer": ["🏢 యజమాని", "🏢 Employer", "ఉద్యోగం ఇవ్వండి", "Post a job"],
   "hm.r.youth": ["🎉 యువత", "🎉 Youth", "సర్కిల్స్, ఫోటోలు, ఛాలెంజ్", "Circles, photos, challenges"],
-  "hm.r.family": ["🛡️ కుటుంబం", "🛡️ Family", "కుటుంబ భద్రత, నా స్థలం", "Family safety, my space"],
 };
 
 /** Where each role goes: a page path, or a chat word whose reply carries a one-time screen link (with a fallback). */
 export const ROLE_SCREENS: Record<string, { path: string; word?: string; label: [string, string]; fallback?: [string, string] }> = {
-  "hm.r.devotee": { path: "/temple", label: ["గుడి స్క్రీన్", "Temple screen"] },
+  "hm.r.devotee": { path: "/temple/space", word: "SANATANA", label: ["సనాతన AI స్క్రీన్", "Sanatana AI screen"] },
   "hm.r.pujari": { path: "/temple?p=1", word: "TEMPLE SCREEN", label: ["పూజారి స్క్రీన్", "Pujari screen"] },
-  "hm.r.parent": { path: "/kids", label: ["పిల్లల స్క్రీన్", "Kids screen"] },
-  "hm.r.mentor": { path: "/learn-teach", label: ["గురువు స్క్రీన్", "Mentor screen"] },
   "hm.r.jobseeker": { path: "/jobzone", label: ["ఉద్యోగాల స్క్రీన్", "Jobs screen"] },
   "hm.r.employer": { path: "/jobzone", label: ["యజమాని స్క్రీన్", "Employer screen"] },
   "hm.r.youth": { path: "/screens", word: "SCREEN CIRCLE", label: ["సర్కిల్స్ స్క్రీన్", "Circles screen"] },
-  "hm.r.family": { path: "/family", label: ["కుటుంబ స్క్రీన్", "Family screen"] },
 };
 export const roleOf = (id: string) => (ROLE_SCREENS[id] ? id.slice(5) : null);
 /** The role's screen button (null for an unknown id, or a driver-only role that has no page path). */

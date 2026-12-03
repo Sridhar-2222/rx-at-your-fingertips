@@ -614,10 +614,10 @@ Deno.test("temple v64: NITYA opens the Nitya Bhakti button at once; the Temple m
     assertEquals(r!.length, 1);
     assert(r![0]!.cta?.url.endsWith("/temple?tab=nitya"), t);
   }
+  db.ops.webLink = async (_n, path) => `https://rx-fingertip.lovable.app/temple/${path}?c=0123456789abcdef01234567`;
   const menu = await register(db, A, "Sridhar", "uploader");
   const again = await say(db, A, "temple");
-  assert(again!.some((o) => o.list), "the menu list is still there");
-  assert(again!.some((o) => o.cta?.url.endsWith("/temple?tab=nitya")), "followed by the Nitya Bhakti button");
+  assert(again!.some((o) => o.cta?.url.includes("/temple/space")), "v82: TEMPLE opens the Sanatana AI screen, not the old menu");
   assert(menu !== undefined);
 });
 
