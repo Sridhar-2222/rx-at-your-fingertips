@@ -78,6 +78,15 @@ async function call<R>(fn: string, args: Record<string, unknown>): Promise<R> {
 }
 export const spacePublic = (temple: string | null) =>
   call<SpacePublic>("temple_space_public", { p_temple: temple });
+/** Registration time of the signed-in devotee (migration 20261203100000_sanatana_since); null if not applied yet. */
+export async function spaceSince(key: string): Promise<string | null> {
+  try {
+    const r = await call<{ since?: string } | null>("temple_space_since", { p_token: key });
+    return r?.since ?? null;
+  } catch {
+    return null;
+  }
+}
 export const spaceImage = (id: string) => call<string | null>("temple_space_image", { p_id: id });
 export const spaceDo = <R = unknown>(
   key: string,

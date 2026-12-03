@@ -38,6 +38,8 @@ select rule, coalesce(string_agg(distinct obj, ', '), '') as violations, count(o
         -- temple_space_*: Sanatana AI Temple Space (20261202170000; owner OK 3 Dec 2026). public/image are read-only public content
         -- (no phone numbers); temple_space_do checks the Temple Doorway device key inside before any write (same pattern as temple_web_*).
         'temple_space_public','temple_space_image','temple_space_do',
+        -- temple_space_since (20261203100000): the signed-in devotee's own registration time, same device-key check.
+        'temple_space_since',
         -- drv_web_*: driver page (20261201120000). Same device-key pattern as temple_web_*: codes come from the bot (service role),
         -- only hashes are stored, and drv_web_do checks the key inside and only calls the chat's own auto_wa_driver_*_svc functions.
         'drv_web_claim','drv_web_signout','drv_web_do','ic_web_claim','ic_web_signout','ic_web_do')
