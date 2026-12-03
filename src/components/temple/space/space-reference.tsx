@@ -1,25 +1,8 @@
-// Kratuvulu, Pandugalu, Acharalu and Jeevana Vidhanam: separate reference screens (owner, 3 Dec 2026). Content: lib/sanatana-content.ts.
-import type { View } from "@/lib/sanatana";
-import {
-  ACHARALU,
-  CONTENT_NOTE,
-  JEEVANA,
-  KRATUVULU,
-  upcomingFestivals,
-  type Section,
-} from "@/lib/sanatana-content";
-import { Card, Row } from "./space-ui";
+// Jnanam teachings (Sections) and the Jeevana Vidhanam fun list (owner, 3 Dec 2026). Content: lib/sanatana-content.ts.
+import { CONTENT_NOTE, FUN_ACTIVITIES, type Section } from "@/lib/sanatana-content";
+import { Card } from "./space-ui";
 
-const dayText = (iso: string) =>
-  new Date(`${iso}T00:00:00+05:30`).toLocaleDateString("te-IN", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    weekday: "short",
-    timeZone: "Asia/Kolkata",
-  });
-
-function Sections({ list }: { list: Section[] }) {
+export function Sections({ list }: { list: Section[] }) {
   return (
     <>
       {list.map((s) => (
@@ -39,58 +22,25 @@ function Sections({ list }: { list: Section[] }) {
           ))}
         </section>
       ))}
+      <p className="text-xs opacity-70">{CONTENT_NOTE}</p>
     </>
   );
 }
 
-const Note = () => <p className="text-xs opacity-70">{CONTENT_NOTE}</p>;
+const ICONS = ["😄", "🎈", "🤗", "💃", "🎶", "🌼", "🤝", "😂"];
 
-export function KratuvuluView({ go }: { go: (v: View) => void }) {
+/** No titles: only fun things everyone enjoys. */
+export function JeevanaView() {
   return (
-    <div className="space-y-4">
-      <Sections list={KRATUVULU} />
-      <Row icon="📢" label="మీ ఆలయ ప్రకటనలు, ప్రత్యేక కార్యక్రమాలు" onClick={() => go("special")} />
-      <Note />
-    </div>
-  );
-}
-
-export function PandugaluView({ now = new Date() }: { now?: Date }) {
-  const list = upcomingFestivals(now);
-  return (
-    <div className="space-y-3">
-      <h2 className="text-lg font-bold">రాబోయే పండుగలు</h2>
-      {list.length === 0 && <p className="opacity-75">ఈ జాబితాలో ఇక పండుగలు లేవు.</p>}
-      {list.map((f) => (
-        <Card key={f.iso + f.te} className="!p-3">
-          <p className="text-sm font-semibold opacity-80">
-            {dayText(f.iso)}
-            {f.alt ? ` (కొన్ని పంచాంగాల్లో ${dayText(f.alt)})` : ""}
-          </p>
-          <p className="text-lg font-bold">{f.te}</p>
-          <p className="text-sm opacity-85">{f.note}</p>
+    <div className="space-y-2">
+      {FUN_ACTIVITIES.map((t, n) => (
+        <Card key={t} className="flex items-center gap-3 !p-3">
+          <span aria-hidden className="text-2xl leading-none">
+            {ICONS[n % ICONS.length]}
+          </span>
+          <p className="font-semibold">{t}</p>
         </Card>
       ))}
-      <p className="text-xs opacity-70">తిథులను బట్టి తేదీ ఒక రోజు మారవచ్చు. పంచాంగం చూడండి. {CONTENT_NOTE}</p>
-    </div>
-  );
-}
-
-export function AcharaluView() {
-  return (
-    <div className="space-y-4">
-      <Sections list={ACHARALU} />
-      <Note />
-    </div>
-  );
-}
-
-export function JeevanaView({ go }: { go: (v: View) => void }) {
-  return (
-    <div className="space-y-4">
-      <Sections list={JEEVANA} />
-      <Row icon="🌿" label="కుటుంబ వేదిక" onClick={() => go("family")} />
-      <Note />
     </div>
   );
 }

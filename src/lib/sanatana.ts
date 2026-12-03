@@ -20,9 +20,6 @@ export type View =
   | "support"
   | "mahadev"
   | "pujari"
-  | "kratuvulu"
-  | "pandugalu"
-  | "acharalu"
   | "jeevana";
 
 export const VIEWS: View[] = [
@@ -42,9 +39,6 @@ export const VIEWS: View[] = [
   "support",
   "mahadev",
   "pujari",
-  "kratuvulu",
-  "pandugalu",
-  "acharalu",
   "jeevana",
 ];
 export const viewFrom = (v: string | null): View =>
@@ -68,17 +62,15 @@ export const A_BLOCKS: Block[] = [
 ];
 /** Pillar at the right, top to bottom (owner, 3 Dec 2026: volunteers, donations and help are one tile). */
 export const I_BLOCKS: Block[] = [
-  { id: "seva", icon: "🤝", te: "సేవ · దానం · సహాయం", tone: "green" },
+  { id: "seva", icon: "🤝", te: "సేవలు / వాలంటీర్లు", tone: "green" },
   { id: "knowledge", icon: "📖", te: "జ్ఞానం", tone: "brown" },
   { id: "sadhana", icon: "🛕", te: "గుడి / దైవ కార్య వేదిక", tone: "maroon" },
 ];
 /** Full-width box under the row of three (owner, 3 Dec 2026: way of life moved off the heading). */
 export const LIFE_BLOCK: Block = { id: "jeevana", icon: "🌿", te: "జీవన విధానం", tone: "brown" };
-/** Row of three tiles under the board. */
+/** Wide tile under the board. */
 export const ROW_BLOCKS: Block[] = [
-  { id: "kratuvulu", icon: "🔥", te: "కృతువులు", tone: "maroon" },
-  { id: "pandugalu", icon: "🏺", te: "పండుగలు", tone: "maroon" },
-  { id: "acharalu", icon: "🐚", te: "ఆచారాలు", tone: "maroon" },
+  { id: "special", icon: "🪔", te: "ప్రత్యేక, పవిత్ర ఘట్టాలు", tone: "maroon" },
 ];
 /** Other Bharose Services (central role registry): a pill beside Help, not a tile. */
 /** Temple / divine works platform: yoga, meditation and bhajan programmes, live or recorded (owner, 3 Dec 2026). */
@@ -168,8 +160,8 @@ export const PALETTES: Record<
 export function paletteOf(v: View): Palette {
   if (v === "mahadev" || v === "pujari") return PALETTES.mahadev;
   if (v === "live" || v === "temples" || v === "sadhana") return PALETTES.darshan;
-  if (v === "daily" || v === "special" || v === "pilgrimage" || v === "kratuvulu" || v === "pandugalu") return PALETTES.programs;
-  if (v === "family" || v === "seva" || v === "others" || v === "devotees" || v === "knowledge" || v === "acharalu" || v === "jeevana")
+  if (v === "daily" || v === "special" || v === "pilgrimage") return PALETTES.programs;
+  if (v === "family" || v === "seva" || v === "others" || v === "devotees" || v === "knowledge" || v === "jeevana")
     return PALETTES.family;
   if (v === "membership" || v === "support") return PALETTES.membership;
   return PALETTES.home;
@@ -180,9 +172,9 @@ export const TITLES: Record<View, string> = {
   temples: "ఆలయాలు",
   live: "ప్రత్యక్ష దర్శనం",
   sadhana: "గుడి / దైవ కార్య వేదిక",
-  seva: "సేవ · దానం · సహాయం",
+  seva: "సేవలు / వాలంటీర్లు",
   daily: "నిత్య కార్యక్రమాలు",
-  special: "ప్రత్యేక కార్యక్రమాలు",
+  special: "ప్రత్యేక, పవిత్ర ఘట్టాలు",
   pilgrimage: "తీర్థయాత్రల సహాయం",
   family: "Family Space",
   devotees: "విశ్వాసులు · స్నేహ వలయం",
@@ -192,9 +184,6 @@ export const TITLES: Record<View, string> = {
   support: "సహాయం",
   mahadev: "మహాదేవ్",
   pujari: "పూజారి నియంత్రణ",
-  kratuvulu: "కృతువులు",
-  pandugalu: "పండుగలు",
-  acharalu: "ఆచారాలు",
   jeevana: "జీవన విధానం",
 };
 
