@@ -31,6 +31,7 @@ import { Route as JobzoneRouteImport } from './routes/jobzone'
 import { Route as KidsRouteImport } from './routes/kids'
 import { Route as LearnRouteImport } from './routes/learn'
 import { Route as LearnTeachRouteImport } from './routes/learn-teach'
+import { Route as LifeRouteImport } from './routes/life'
 import { Route as OrdersTransportRouteImport } from './routes/orders-transport'
 import { Route as PagesPrivacyRouteImport } from './routes/pages-privacy'
 import { Route as PassengerRouteImport } from './routes/passenger'
@@ -156,6 +157,8 @@ import { Route as JobzoneSeekerRouteImport } from './routes/jobzone_.seeker'
 import { Route as JobzoneSkillsRouteImport } from './routes/jobzone_.skills'
 import { Route as JobzoneStaffRouteImport } from './routes/jobzone_.staff'
 import { Route as JoinCodeRouteImport } from './routes/join.$code'
+import { Route as LifeHallRouteImport } from './routes/life_.$hall'
+import { Route as LifeStoriesRouteImport } from './routes/life_.stories'
 import { Route as PIndexRouteImport } from './routes/p.index'
 import { Route as PWordRouteImport } from './routes/p.$word'
 import { Route as PassengerHelpRouteImport } from './routes/passenger_.help'
@@ -297,6 +300,11 @@ const LearnRoute = LearnRouteImport.update({
 const LearnTeachRoute = LearnTeachRouteImport.update({
   id: '/learn-teach',
   path: '/learn-teach',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LifeRoute = LifeRouteImport.update({
+  id: '/life',
+  path: '/life',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OrdersTransportRoute = OrdersTransportRouteImport.update({
@@ -953,6 +961,16 @@ const JoinCodeRoute = JoinCodeRouteImport.update({
   path: '/join/$code',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LifeHallRoute = LifeHallRouteImport.update({
+  id: '/life_/$hall',
+  path: '/life/$hall',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LifeStoriesRoute = LifeStoriesRouteImport.update({
+  id: '/life_/stories',
+  path: '/life/stories',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PIndexRoute = PIndexRouteImport.update({
   id: '/p/',
   path: '/p/',
@@ -1149,6 +1167,7 @@ export interface FileRoutesByFullPath {
   '/kids': typeof KidsRoute
   '/learn': typeof LearnRoute
   '/learn-teach': typeof LearnTeachRoute
+  '/life': typeof LifeRoute
   '/orders-transport': typeof OrdersTransportRoute
   '/pages-privacy': typeof PagesPrivacyRoute
   '/passenger': typeof PassengerRoute
@@ -1272,6 +1291,8 @@ export interface FileRoutesByFullPath {
   '/jobzone/skills': typeof JobzoneSkillsRoute
   '/jobzone/staff': typeof JobzoneStaffRoute
   '/join/$code': typeof JoinCodeRoute
+  '/life/$hall': typeof LifeHallRoute
+  '/life/stories': typeof LifeStoriesRoute
   '/p/$word': typeof PWordRoute
   '/passenger/help': typeof PassengerHelpRoute
   '/passenger/location': typeof PassengerLocationRoute
@@ -1330,6 +1351,7 @@ export interface FileRoutesByTo {
   '/kids': typeof KidsRoute
   '/learn': typeof LearnRoute
   '/learn-teach': typeof LearnTeachRoute
+  '/life': typeof LifeRoute
   '/orders-transport': typeof OrdersTransportRoute
   '/pages-privacy': typeof PagesPrivacyRoute
   '/passenger': typeof PassengerRoute
@@ -1453,6 +1475,8 @@ export interface FileRoutesByTo {
   '/jobzone/skills': typeof JobzoneSkillsRoute
   '/jobzone/staff': typeof JobzoneStaffRoute
   '/join/$code': typeof JoinCodeRoute
+  '/life/$hall': typeof LifeHallRoute
+  '/life/stories': typeof LifeStoriesRoute
   '/p/$word': typeof PWordRoute
   '/passenger/help': typeof PassengerHelpRoute
   '/passenger/location': typeof PassengerLocationRoute
@@ -1513,6 +1537,7 @@ export interface FileRoutesById {
   '/kids': typeof KidsRoute
   '/learn': typeof LearnRoute
   '/learn-teach': typeof LearnTeachRoute
+  '/life': typeof LifeRoute
   '/orders-transport': typeof OrdersTransportRoute
   '/pages-privacy': typeof PagesPrivacyRoute
   '/passenger': typeof PassengerRoute
@@ -1636,6 +1661,8 @@ export interface FileRoutesById {
   '/jobzone_/skills': typeof JobzoneSkillsRoute
   '/jobzone_/staff': typeof JobzoneStaffRoute
   '/join/$code': typeof JoinCodeRoute
+  '/life_/$hall': typeof LifeHallRoute
+  '/life_/stories': typeof LifeStoriesRoute
   '/p/$word': typeof PWordRoute
   '/passenger_/help': typeof PassengerHelpRoute
   '/passenger_/location': typeof PassengerLocationRoute
@@ -1696,6 +1723,7 @@ export interface FileRouteTypes {
     | '/kids'
     | '/learn'
     | '/learn-teach'
+    | '/life'
     | '/orders-transport'
     | '/pages-privacy'
     | '/passenger'
@@ -1819,6 +1847,8 @@ export interface FileRouteTypes {
     | '/jobzone/skills'
     | '/jobzone/staff'
     | '/join/$code'
+    | '/life/$hall'
+    | '/life/stories'
     | '/p/$word'
     | '/passenger/help'
     | '/passenger/location'
@@ -1877,6 +1907,7 @@ export interface FileRouteTypes {
     | '/kids'
     | '/learn'
     | '/learn-teach'
+    | '/life'
     | '/orders-transport'
     | '/pages-privacy'
     | '/passenger'
@@ -2000,6 +2031,8 @@ export interface FileRouteTypes {
     | '/jobzone/skills'
     | '/jobzone/staff'
     | '/join/$code'
+    | '/life/$hall'
+    | '/life/stories'
     | '/p/$word'
     | '/passenger/help'
     | '/passenger/location'
@@ -2059,6 +2092,7 @@ export interface FileRouteTypes {
     | '/kids'
     | '/learn'
     | '/learn-teach'
+    | '/life'
     | '/orders-transport'
     | '/pages-privacy'
     | '/passenger'
@@ -2182,6 +2216,8 @@ export interface FileRouteTypes {
     | '/jobzone_/skills'
     | '/jobzone_/staff'
     | '/join/$code'
+    | '/life_/$hall'
+    | '/life_/stories'
     | '/p/$word'
     | '/passenger_/help'
     | '/passenger_/location'
@@ -2242,6 +2278,7 @@ export interface RootRouteChildren {
   KidsRoute: typeof KidsRoute
   LearnRoute: typeof LearnRoute
   LearnTeachRoute: typeof LearnTeachRoute
+  LifeRoute: typeof LifeRoute
   OrdersTransportRoute: typeof OrdersTransportRoute
   PagesPrivacyRoute: typeof PagesPrivacyRoute
   PassengerRoute: typeof PassengerRoute
@@ -2300,6 +2337,8 @@ export interface RootRouteChildren {
   JobzoneSkillsRoute: typeof JobzoneSkillsRoute
   JobzoneStaffRoute: typeof JobzoneStaffRoute
   JoinCodeRoute: typeof JoinCodeRoute
+  LifeHallRoute: typeof LifeHallRoute
+  LifeStoriesRoute: typeof LifeStoriesRoute
   PWordRoute: typeof PWordRoute
   PassengerHelpRoute: typeof PassengerHelpRoute
   PassengerLocationRoute: typeof PassengerLocationRoute
@@ -2475,6 +2514,13 @@ declare module '@tanstack/react-router' {
       path: '/learn-teach'
       fullPath: '/learn-teach'
       preLoaderRoute: typeof LearnTeachRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/life': {
+      id: '/life'
+      path: '/life'
+      fullPath: '/life'
+      preLoaderRoute: typeof LifeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/orders-transport': {
@@ -3352,6 +3398,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof JoinCodeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/life_/$hall': {
+      id: '/life_/$hall'
+      path: '/life/$hall'
+      fullPath: '/life/$hall'
+      preLoaderRoute: typeof LifeHallRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/life_/stories': {
+      id: '/life_/stories'
+      path: '/life/stories'
+      fullPath: '/life/stories'
+      preLoaderRoute: typeof LifeStoriesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/p/': {
       id: '/p/'
       path: '/p'
@@ -3780,6 +3840,7 @@ const rootRouteChildren: RootRouteChildren = {
   KidsRoute: KidsRoute,
   LearnRoute: LearnRoute,
   LearnTeachRoute: LearnTeachRoute,
+  LifeRoute: LifeRoute,
   OrdersTransportRoute: OrdersTransportRoute,
   PagesPrivacyRoute: PagesPrivacyRoute,
   PassengerRoute: PassengerRoute,
@@ -3838,6 +3899,8 @@ const rootRouteChildren: RootRouteChildren = {
   JobzoneSkillsRoute: JobzoneSkillsRoute,
   JobzoneStaffRoute: JobzoneStaffRoute,
   JoinCodeRoute: JoinCodeRoute,
+  LifeHallRoute: LifeHallRoute,
+  LifeStoriesRoute: LifeStoriesRoute,
   PWordRoute: PWordRoute,
   PassengerHelpRoute: PassengerHelpRoute,
   PassengerLocationRoute: PassengerLocationRoute,

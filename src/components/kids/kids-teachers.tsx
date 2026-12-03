@@ -58,7 +58,7 @@ export function KidsTeachers() {
       <div className="rounded-3xl bg-white p-4 shadow-md">
         <h2 className="text-2xl font-extrabold text-sky-900">🧑‍🏫 {t(kidsTeachUi.open)}</h2>
         <p className="mt-1 text-slate-700">{t(kidsTeachUi.forParents)}</p>
-        <details className="mt-3 rounded-2xl bg-amber-50 p-3 text-sm text-amber-950">
+        <details className="mt-3 rounded-2xl bg-fuchsia-50 p-3 text-sm text-fuchsia-950">
           <summary className="cursor-pointer font-bold">🤝 {t(kidsTeachUi.promise)}</summary>
           <p className="mt-2">{t(KIDS_PLEDGE)}</p>
         </details>

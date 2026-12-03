@@ -3,7 +3,7 @@
 // reads the page aloud and opens a button by its spoken name. Pure data and rules only (tests: role-shell.test.ts).
 import { WHATSAPP_BOT_NUMBER } from "./launch-flags";
 
-export type RoleId = "driver" | "passenger" | "seeker" | "employer" | "kids" | "youth" | "devotee" | "parents" | "parentkids";
+export type RoleId = "driver" | "passenger" | "seeker" | "employer" | "kids" | "youth" | "devotee" | "parents" | "parentkids" | "life";
 
 export type Theme = {
   /** page background */ bg: string;
@@ -21,10 +21,11 @@ export const THEMES: Record<RoleId, Theme> = {
   passenger: { bg: "#eef7f8", band: "#10294a", bandText: "#ffffff", accent: "#19c3b8", accentText: "#062b33", second: "#ffcf26", text: "#0f2340" },
   seeker: { bg: "#f2f8ec", band: "#0f4d32", bandText: "#ffffff", accent: "#a3e635", accentText: "#123b10", second: "#22a06b", text: "#12301f" },
   employer: { bg: "#f6f1fb", band: "#4b1f78", bandText: "#ffffff", accent: "#ff8a1f", accentText: "#2a1200", second: "#8b5cf6", text: "#2a1440" },
-  kids: { bg: "#e3f4ff", band: "#ffd23f", bandText: "#1f2a37", accent: "#ff7a59", accentText: "#ffffff", second: "#5ec2f2", text: "#1f2a37" },
+  kids: { bg: "#e3f4ff", band: "#ff6b57", bandText: "#ffffff", accent: "#7c3aed", accentText: "#ffffff", second: "#5ec2f2", text: "#1f2a37" },
   youth: { bg: "#f4f1ff", band: "#2a1450", bandText: "#ffffff", accent: "#9be15d", accentText: "#1e1b33", second: "#ff5fa2", text: "#1e1b33" },
   devotee: { bg: "#fff7ea", band: "#6b1420", bandText: "#ffe7a8", accent: "#ff9933", accentText: "#3b1205", second: "#d4a017", text: "#3b1205" },
   parents: { bg: "#f3f1fb", band: "#1b2a4a", bandText: "#ffffff", accent: "#c8b8ff", accentText: "#1b2a4a", second: "#e2554b", text: "#1b2a4a" },
+  life: { bg: "#fbf4ee", band: "#7a3b52", bandText: "#ffffff", accent: "#f4a261", accentText: "#2f1420", second: "#7cc6b8", text: "#2f1420" },
   parentkids: { bg: "#fbf3ea", band: "#f4c7a1", bandText: "#3e2f22", accent: "#6a9f7a", accentText: "#ffffff", second: "#f2c6cf", text: "#3e2f22" },
 };
 
@@ -38,8 +39,9 @@ export const ROLES: Role[] = [
   { id: "employer", te: "పని ఇస్తాను", en: "Employer", home: "/jobzone/employer", chat: "POST JOB" },
   { id: "kids", te: "పిల్లలు", en: "Children", home: "/kids", chat: "KIDS" },
   { id: "youth", te: "యువత", en: "Youngsters", home: "/circle", chat: "CIRCLES" },
-  { id: "devotee", te: "భక్తులు", en: "Devotees", home: "/temple", chat: "TEMPLE" },
+  { id: "devotee", te: "సనాతన AI — ఆలయం", en: "Sanatana AI — Temple", home: "/temple", chat: "TEMPLE" },
   { id: "parents", te: "కుటుంబం", en: "Parents & family", home: "/family", chat: "Hi" },
+  { id: "life", te: "జీవితం — కుటుంబ హాళ్లు", en: "Life — Family Halls", home: "/life", chat: "Hi" },
   { id: "parentkids", te: "పిల్లల తల్లిదండ్రులు", en: "Parents with children", home: "/kids?s=parent", chat: "KIDS" },
 ];
 

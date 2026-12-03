@@ -17,7 +17,7 @@ export const Route = createFileRoute("/temple_/space")({
     ],
   }),
   component: () => (
-    <SiteShell>
+    <SiteShell brand={{ name: { en: "Bharose AI", te: "భరోసే AI" }, to: "/temple/space" }}>
       <SpaceScreen />
     </SiteShell>
   ),
