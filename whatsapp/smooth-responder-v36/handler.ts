@@ -1228,7 +1228,7 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
       if (!code || !/^[0-9a-f]{24}$/.test(code)) return null;
       const site = (env?.("APP_PUBLIC_URL") || "https://rx-fingertip.lovable.app").replace(/\/+$/, "");
       log("temple_web_link");
-      return `${site}/temple${path === "space" ? "/space" : ""}?c=${code}`;
+      return path === "ananda" ? `${site}/ananda?c=${code}` : `${site}/temple${path === "space" ? "/space" : ""}?c=${code}`;
     },
     // v48: WhatsApp Flow screens. temple_flows (server-only) maps a screen to its published flow id; enabled=false or no
     // row = the typed steps. Read at most once a minute per running copy, so switching a screen off takes effect quickly.

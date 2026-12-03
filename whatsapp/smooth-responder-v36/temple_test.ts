@@ -636,3 +636,19 @@ Deno.test("temple v74: సనాతన sends a one-time link to /temple/space th
   const { cleanBody, hostsFrom } = await import("./chatonly.ts");
   assertEquals(cleanBody({ type: "text", text: { body: "https://rx-fingertip.lovable.app/temple/space?c=ab" } }, hostsFrom("https://rx-fingertip.lovable.app")).cut, 0);
 });
+
+Deno.test("temple v79: Games, Fun, ఆటలు, ఆనంద వేదిక send a one-time link to /ananda that the chat-only filter keeps", async () => {
+  const db = fakeDb();
+  const seen: (string | undefined)[] = [];
+  db.ops.webLink = async (_n, path) => { seen.push(path); return `https://rx-fingertip.lovable.app/${path === "ananda" ? "ananda" : "temple"}?c=0123456789abcdef01234567`; };
+  await register(db, A, "Sridhar", "uploader");
+  for (const word of ["Games", "fun", "ఆటలు", "ఆనంద వేదిక", "Ananda Vedika"]) {
+    const r = await say(db, A, word);
+    assert(r!.some((o) => o.cta?.url.includes("/ananda?c=0123456789abcdef01234567")), word);
+    assert(!allText(r).includes("http"));
+    assertEquals(r!.length, 1);
+  }
+  assertEquals(seen, ["ananda", "ananda", "ananda", "ananda", "ananda"]);
+  const { cleanBody, hostsFrom } = await import("./chatonly.ts");
+  assertEquals(cleanBody({ type: "text", text: { body: "https://rx-fingertip.lovable.app/ananda?c=ab" } }, hostsFrom("https://rx-fingertip.lovable.app")).cut, 0);
+});
