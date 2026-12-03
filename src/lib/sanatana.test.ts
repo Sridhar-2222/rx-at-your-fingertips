@@ -55,9 +55,11 @@ describe("Sanatana AI (issue #537)", () => {
       "live",
       "sadhana",
       "daily",
-      "special",
+      "kratuvulu",
+      "pandugalu",
+      "acharalu",
+      "jeevana",
       "pilgrimage",
-      "family",
       "seva",
       "knowledge",
       "others",
@@ -144,7 +146,8 @@ describe("Sanatana AI (issue #537)", () => {
 describe("vedika space", () => {
   test("volunteers, donations and help share one tile; Family Space stays on the big button", () => {
     expect(I_BLOCKS[0]!.id).toBe("seva");
-    expect(LIFE_BLOCK.id).toBe("family");
+    expect(LIFE_BLOCK.id).toBe("jeevana");
+    expect(ROW_BLOCKS.map((b) => b.id)).toEqual(["kratuvulu", "pandugalu", "acharalu"]);
     expect(paletteOf("seva")).toBe(PALETTES.family);
   });
   test("audio and location migration is additive and keeps the size limits", async () => {
