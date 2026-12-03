@@ -9,6 +9,7 @@ import {
   SUBS,
   programmeDo,
   spaceDo,
+  spacePublic,
   spaceErr,
   spaceProgrammes,
   shrinkPhoto,
@@ -23,7 +24,16 @@ import { Card, Empty, FIELD, GO, Row, SOFT } from "./space-ui";
 import { Photo, type Act, type Pub } from "./space-views";
 
 type Tool =
-  "details" | "daily" | "live" | "programme" | "media" | "notice" | "special" | "help" | null;
+  | "details"
+  | "daily"
+  | "live"
+  | "programme"
+  | "media"
+  | "story"
+  | "notice"
+  | "special"
+  | "help"
+  | null;
 
 export function PujariView({
   pub,
@@ -101,6 +111,7 @@ export function PujariView({
           sub="కొత్తవి చేర్చండి · భక్తుల చిత్రాలు ఆమోదించండి"
           onClick={() => setTool("media")}
         />
+        <Row icon="📜" label="చరిత్ర · స్థల పురాణం" onClick={() => setTool("story")} />
         <Row icon="📢" label="ప్రకటనలు" onClick={() => setTool("notice")} />
         <Row
           icon="🪔"
@@ -120,6 +131,7 @@ export function PujariView({
       {tool === "daily" && <DailyTool keyId={keyId} temple={temple} />}
       {tool === "live" && <LiveTool pub={pub} act={act} />}
       {tool === "programme" && <ProgrammeTool keyId={keyId} temple={temple} />}
+      {tool === "story" && <StoryTool pub={pub} act={act} keyId={keyId} temple={temple} />}
       {tool === "media" && <MediaTool act={act} keyId={keyId} temple={temple} />}
       {tool === "notice" && <PostsTool pub={pub} act={act} kind="notice" />}
       {tool === "special" && <PostsTool pub={pub} act={act} kind="special" />}
@@ -383,6 +395,7 @@ function MediaTool({
   const [yt, setYt] = useState("");
   const [busy, setBusy] = useState(false);
   const [ok, setOk] = useState(false);
+  const [rights, setRights] = useState<"own" | "permission" | "">("");
   const load = async () => {
     if (!keyId || !temple) return;
     try {
@@ -406,13 +419,36 @@ function MediaTool({
           value={cap}
           onChange={(e) => setCap(e.target.value)}
         />
-        <label className={`${GO} mb-2 w-full cursor-pointer`}>
+        <fieldset className="mb-2 space-y-1 text-sm">
+          <legend className="font-semibold">ఈ ఫోటో హక్కులు (తప్పనిసరి)</legend>
+          <label className="flex items-center gap-2">
+            <input
+              type="radio"
+              name="rights"
+              checked={rights === "own"}
+              onChange={() => setRights("own")}
+            />
+            నేనే తీశాను / ఆలయానికి చెందినది
+          </label>
+          <label className="flex items-center gap-2">
+            <input
+              type="radio"
+              name="rights"
+              checked={rights === "permission"}
+              onChange={() => setRights("permission")}
+            />
+            యజమాని అనుమతితో వాడుతున్నాను
+          </label>
+        </fieldset>
+        <label
+          className={`${GO} mb-2 w-full cursor-pointer ${rights ? "" : "pointer-events-none opacity-50"}`}
+        >
           📷 ఫోటో ఎంచుకోండి
           <input
             type="file"
             accept="image/*"
             className="sr-only"
-            disabled={busy}
+            disabled={busy || !rights}
             onChange={async (e) => {
               const f = e.target.files?.[0];
               e.target.value = "";
@@ -423,6 +459,7 @@ function MediaTool({
                   await act("media_add", {
                     kind: "photo",
                     caption: cap,
+                    rights,
                     image: await shrinkPhoto(f),
                   })
                 ) {
@@ -836,6 +873,97 @@ function DailyTool({ keyId, temple }: { keyId: string | null; temple: string | n
       ) : (
         <Empty t="ఇంకా నిత్య కార్యక్రమాలు లేవు" />
       )}
+    </div>
+  );
+}
+
+function StoryTool({
+  pub,
+  act,
+  keyId,
+  temple,
+}: {
+  pub: Pub;
+  act: Act;
+  keyId: string | null;
+  temple: string | null;
+}) {
+  const [kind, setKind] = useState<"history" | "legend">("history");
+  const [body, setBody] = useState("");
+  const [source, setSource] = useState("");
+  const [ok, setOk] = useState(false);
+  const [list, setList] = useState(pub?.stories ?? []);
+  const load = async () => {
+    if (!temple) return;
+    try {
+      const r = await spacePublic(temple);
+      setList(r?.stories ?? []);
+    } catch {
+      /* keep list */
+    }
+  };
+  useEffect(() => {
+    void load(); // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [keyId, temple]);
+  return (
+    <div className="space-y-3">
+      <Card>
+        <div className="mb-2 flex gap-2">
+          <button className={kind === "history" ? GO : SOFT} onClick={() => setKind("history")}>
+            ✅ చరిత్ర (ఆధారం తప్పనిసరి)
+          </button>
+          <button className={kind === "legend" ? GO : SOFT} onClick={() => setKind("legend")}>
+            🪔 స్థల పురాణం
+          </button>
+        </div>
+        <textarea
+          className={`${FIELD} mb-2`}
+          rows={4}
+          maxLength={600}
+          placeholder={kind === "history" ? "సరిచూసిన చారిత్రక వివరం" : "ఊరిలో చెప్పే సంప్రదాయ కథ"}
+          value={body}
+          onChange={(e) => setBody(e.target.value)}
+        />
+        {kind === "history" && (
+          <input
+            className={`${FIELD} mb-2`}
+            placeholder="ఆధారం (ఉదా: పురావస్తు శాఖ నివేదిక)"
+            value={source}
+            onChange={(e) => setSource(e.target.value)}
+          />
+        )}
+        <button
+          className={GO}
+          disabled={body.trim().length < 10 || (kind === "history" && source.trim().length < 3)}
+          onClick={async () => {
+            if (await act("story_add", { kind, body, source })) {
+              setBody("");
+              setSource("");
+              setOk(true);
+              await load();
+            }
+          }}
+        >
+          చేర్చు
+        </button>
+        <Saved ok={ok} />
+      </Card>
+      {list.map((st) => (
+        <Card key={st.id} className="flex items-start justify-between gap-2">
+          <span className="min-w-0 text-sm">
+            {st.kind === "history" ? "✅" : "🪔"} {st.body}
+          </span>
+          <button
+            className={SOFT}
+            onClick={async () => {
+              await act("story_del", { id: st.id });
+              await load();
+            }}
+          >
+            తొలగించు
+          </button>
+        </Card>
+      ))}
     </div>
   );
 }

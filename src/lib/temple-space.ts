@@ -62,7 +62,9 @@ export type Media = {
   temple_name: string;
   status?: string;
   image?: string | null;
+  rights?: "own" | "permission" | null;
 };
+export type Story = { id: string; kind: "history" | "legend"; body: string; source: string | null };
 export type SpacePublic = {
   temple: {
     id: string;
@@ -77,6 +79,7 @@ export type SpacePublic = {
   posts: Post[];
   live: TempleEvent[];
   media: Media[];
+  stories?: Story[];
 };
 export type SpaceMe = {
   admin: { id: string; name: string; town: string | null }[];
@@ -118,7 +121,8 @@ export async function spaceProgrammes(temple: string | null): Promise<Programme[
     return [];
   }
 }
-export const programmeAudio = (id: string) => call<string | null>("temple_space_programme_audio", { p_id: id });
+export const programmeAudio = (id: string) =>
+  call<string | null>("temple_space_programme_audio", { p_id: id });
 /** Audio clips are stored inside the row (no file storage), so they must stay short: about 30 seconds. */
 export const MAX_AUDIO_BYTES = 250_000;
 export function audioToDataUrl(file: File): Promise<string> {
@@ -136,7 +140,8 @@ export const programmeDo = <R = unknown>(
   op: "add" | "end" | "del",
   temple: string,
   args: Record<string, unknown> = {},
-) => call<R>("temple_space_programme_do", { p_token: key, p_op: op, p_temple: temple, p_args: args });
+) =>
+  call<R>("temple_space_programme_do", { p_token: key, p_op: op, p_temple: temple, p_args: args });
 export const spaceImage = (id: string) => call<string | null>("temple_space_image", { p_id: id });
 export const spaceDo = <R = unknown>(
   key: string,
@@ -153,6 +158,8 @@ export function spaceErr(e: unknown): string {
   if (/bad_text|no_links/.test(m)) return "అక్షరాలు మాత్రమే — లింకులు, ఫోన్ నంబర్లు వద్దు";
   if (/bad_image/.test(m)) return "ఫోటో సరిపోలేదు, మరొకటి ప్రయత్నించండి";
   if (/too_often/.test(m)) return "ఈ రోజుకు చాలు, రేపు మళ్ళీ ప్రయత్నించండి";
+  if (/rights_needed/.test(m)) return "ఫోటో మీదేనా, అనుమతితో వాడుతున్నారా — ఒకటి ఎంచుకోండి";
+  if (/too_many/.test(m)) return "ఇప్పటికే 20 కథనాలు ఉన్నాయి, కొన్ని తొలగించండి";
   if (/bad_audio/.test(m)) return "ఆడియో చిన్నదిగా ఉండాలి (30 సెకన్ల లోపు, 250 KB లోపు)";
   if (/bad_place/.test(m)) return "ప్రదేశం సరిగా లేదు";
   if (/bad_choice/.test(m)) return "ఎంపిక సరిగా లేదు";

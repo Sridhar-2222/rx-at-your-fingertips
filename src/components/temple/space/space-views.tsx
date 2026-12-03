@@ -134,10 +134,32 @@ export function TemplesView({ pub, go }: { pub: Pub; go: (v: View) => void }) {
           <p className="mt-1 whitespace-pre-line">{t.about}</p>
         </Card>
       )}
-      <p className="rounded-xl border border-[var(--line)] px-3 py-2 text-sm opacity-80">
-        ఆధారాలతో సరిచూసిన వివరాలు మాత్రమే “చరిత్ర” గా చూపిస్తాం. సంప్రదాయ కథనాలను “సంప్రదాయం” అని
-        విడిగా గుర్తిస్తాం.
-      </p>
+      {(["history", "legend"] as const).map((k) => {
+        const items = (pub?.stories ?? []).filter((x) => x.kind === k);
+        return (
+          <Card key={k}>
+            <div className="text-sm font-semibold uppercase tracking-wide opacity-70">
+              {k === "history"
+                ? "✅ చరిత్ర · ఆధారాలతో సరిచూసినవి"
+                : "🪔 స్థల పురాణం · సంప్రదాయ కథనాలు"}
+            </div>
+            {items.length ? (
+              items.map((x) => (
+                <p key={x.id} className="mt-2 whitespace-pre-line">
+                  {x.body}
+                  {x.source && <span className="block text-sm opacity-70">ఆధారం: {x.source}</span>}
+                </p>
+              ))
+            ) : (
+              <p className="mt-1 text-sm opacity-70">
+                {k === "history"
+                  ? "ఇంకా ఆధారాలతో సరిచూసిన చరిత్ర చేర్చలేదు"
+                  : "ఇంకా స్థల పురాణం చేర్చలేదు"}
+              </p>
+            )}
+          </Card>
+        );
+      })}
       {photos.length > 0 && (
         <div className="grid grid-cols-2 gap-2">
           {photos.map((m) => (
