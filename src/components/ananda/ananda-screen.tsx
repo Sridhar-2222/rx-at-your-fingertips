@@ -1,17 +1,35 @@
 // Ananda Vedika dashboard: Today's Game, With Family / Friends / Children / Elders, Start, Join, Invite, All Games.
 // Large buttons, minimal text, one colour identity per category (no yellow). Playable games run one phone at a time;
 // private rooms with invitation links need a database change that waits for the owner's approval.
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { CATEGORIES, DECKS, GAMES, HUNT_CLUES, KIND_IDEAS, RULES, STORY_STARTS, gameById, gamesFor, inviteText, isPlayable, todaysGame, type Audience, type Game } from "@/lib/ananda";
+import { claim, keepKey } from "@/lib/temple";
+import { validRoomCode } from "@/lib/ananda-room";
+import { CreateRoom, Room } from "./room";
 import { BIG, Checklist, Draw, Names, PromptTurns, Relay } from "./engines";
 
 const BRAND = "#6b3fa0";
-type Screen = { kind: "home" } | { kind: "list"; audience: Audience; title: string } | { kind: "game"; id: number };
+type Screen = { kind: "home" } | { kind: "list"; audience: Audience; title: string } | { kind: "game"; id: number }
+  | { kind: "room"; code: string };
 
 export function AnandaScreen() {
   const [s, setS] = useState<Screen>({ kind: "home" });
   const [note, setNote] = useState("");
-  const home = () => setS({ kind: "home" });
+  const home = () => { setS({ kind: "home" }); window.history.replaceState(null, "", window.location.pathname); };
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    const room = (q.get("room") ?? "").toUpperCase();
+    const c = q.get("c");
+    const open = () => { if (validRoomCode(room)) setS({ kind: "room", code: room }); };
+    if (c) {
+      void claim(c).then((r) => keepKey(r.token)).catch(() => setNote("లింక్ గడువు ముగిసింది, WhatsApp లో మళ్ళీ 'ఆటలు' అని పంపండి · Link expired")).finally(() => {
+        q.delete("c");
+        const rest = q.toString();
+        window.history.replaceState(null, "", window.location.pathname + (rest ? `?${rest}` : ""));
+        open();
+      });
+    } else open();
+  }, []);
   const invite = async () => {
     const url = `${window.location.origin}/ananda`;
     const text = inviteText(url);
@@ -53,7 +71,7 @@ export function AnandaScreen() {
             ))}
           </div>
           <button type="button" className={`${BIG} text-white`} style={{ background: BRAND }} onClick={() => setS({ kind: "list", audience: "all", title: "ఆట మొదలుపెట్టు · Start Game" })}>▶ ఆట మొదలుపెట్టు · Start Game</button>
-          <button type="button" className={`${BIG} bg-white`} onClick={() => setNote("ఆటలో చేరడం (ఆహ్వాన లింక్‌తో రూమ్) త్వరలో వస్తుంది. ప్రస్తుతం ఒకే ఫోన్‌లో అందరూ కలిసి ఆడండి · Joining by invitation link is coming soon. For now, play together on one phone.")}>🔗 ఆటలో చేరండి · Join Game</button>
+          <button type="button" className={`${BIG} bg-white`} onClick={() => setNote("ఆహ్వాన లింక్ తెరిస్తే గదిలో చేరతారు. లింక్ లేకపోతే ఏదైనా ఆట తెరిచి 'గదిలో ఆడండి' నొక్కండి · Open an invitation link to join. Or open any game and tap Play in a room.")}>🔗 ఆటలో చేరండి · Join Game</button>
           <button type="button" className={`${BIG} bg-white`} onClick={() => void invite()}>📨 ఆహ్వానించండి · Invite</button>
           <button type="button" className={`${BIG} bg-white`} onClick={() => setS({ kind: "list", audience: "all", title: "అన్ని ఆటలు · All Games" })}>📚 అన్ని ఆటలు · All Games ({GAMES.length})</button>
           {note && <p role="status" className="rounded-2xl bg-white p-3 text-center font-semibold">{note}</p>}
@@ -61,7 +79,8 @@ export function AnandaScreen() {
         </div>
       )}
       {s.kind === "list" && <List audience={s.audience} title={s.title} open={(id) => setS({ kind: "game", id })} />}
-      {s.kind === "game" && <GameScreen game={gameById(s.id)!} onEnd={home} />}
+      {s.kind === "game" && <GameScreen game={gameById(s.id)!} onEnd={home} openRoom={(code) => { window.history.replaceState(null, "", `?room=${code}`); setS({ kind: "room", code }); }} />}
+      {s.kind === "room" && <Room code={s.code} onHome={home} />}
     </main>
   );
 }
@@ -92,7 +111,7 @@ function List({ audience, title, open }: { audience: Audience; title: string; op
   );
 }
 
-function GameScreen({ game, onEnd }: { game: Game; onEnd: () => void }) {
+function GameScreen({ game, onEnd, openRoom }: { game: Game; onEnd: () => void; openRoom: (code: string) => void }) {
   const cat = CATEGORIES.find((c) => c.id === game.category)!;
   const [players, setPlayers] = useState<string[] | null>(null);
   const playable = isPlayable(game);
@@ -126,7 +145,8 @@ function GameScreen({ game, onEnd }: { game: Game; onEnd: () => void }) {
             <p className="text-xs opacity-70">{game.safety}</p>
             {game.ages.includes("kids") && <p className="text-xs opacity-70">పిల్లలు పెద్దల పర్యవేక్షణలో ఆడండి · Children play with a grown-up nearby.</p>}
           </div>
-          <button type="button" className={`${BIG} text-white`} style={{ background: cat.color }} onClick={() => setStarted(true)}>▶ ఆట మొదలుపెట్టు · Start</button>
+          <button type="button" className={`${BIG} text-white`} style={{ background: cat.color }} onClick={() => setStarted(true)}>▶ ఆట మొదలుపెట్టు · Start (ఈ ఫోన్‌లో · this phone)</button>
+          {game.engine !== "draw" && <CreateRoom gameId={game.id} onOpen={openRoom} />}
         </div>
       )}
       {playable && started && needsNames && !players && <Names color={cat.color} min={game.minPlayers} onDone={setPlayers} />}

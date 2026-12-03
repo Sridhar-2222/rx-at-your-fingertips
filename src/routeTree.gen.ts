@@ -112,6 +112,7 @@ import { Route as AuthenticatedTalkRouteImport } from './routes/_authenticated/t
 import { Route as AuthenticatedTodayRouteImport } from './routes/_authenticated/today'
 import { Route as AuthenticatedWelcomeRouteImport } from './routes/_authenticated/welcome'
 import { Route as AuthenticatedWhatsappLinkRouteImport } from './routes/_authenticated/whatsapp-link'
+import { Route as ApiAnandaRoomRouteImport } from './routes/api/ananda-room'
 import { Route as ApiClaudeReadRouteImport } from './routes/api/claude-read'
 import { Route as ApiCompanionRouteImport } from './routes/api/companion'
 import { Route as ApiGemmaExplainRouteImport } from './routes/api/gemma-explain'
@@ -737,6 +738,11 @@ const AuthenticatedWhatsappLinkRoute =
     path: '/whatsapp-link',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const ApiAnandaRoomRoute = ApiAnandaRoomRouteImport.update({
+  id: '/api/ananda-room',
+  path: '/api/ananda-room',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiClaudeReadRoute = ApiClaudeReadRouteImport.update({
   id: '/api/claude-read',
   path: '/api/claude-read',
@@ -1254,6 +1260,7 @@ export interface FileRoutesByFullPath {
   '/today': typeof AuthenticatedTodayRoute
   '/welcome': typeof AuthenticatedWelcomeRoute
   '/whatsapp-link': typeof AuthenticatedWhatsappLinkRoute
+  '/api/ananda-room': typeof ApiAnandaRoomRoute
   '/api/claude-read': typeof ApiClaudeReadRoute
   '/api/companion': typeof ApiCompanionRoute
   '/api/gemma-explain': typeof ApiGemmaExplainRoute
@@ -1439,6 +1446,7 @@ export interface FileRoutesByTo {
   '/today': typeof AuthenticatedTodayRoute
   '/welcome': typeof AuthenticatedWelcomeRoute
   '/whatsapp-link': typeof AuthenticatedWhatsappLinkRoute
+  '/api/ananda-room': typeof ApiAnandaRoomRoute
   '/api/claude-read': typeof ApiClaudeReadRoute
   '/api/companion': typeof ApiCompanionRoute
   '/api/gemma-explain': typeof ApiGemmaExplainRoute
@@ -1626,6 +1634,7 @@ export interface FileRoutesById {
   '/_authenticated/today': typeof AuthenticatedTodayRoute
   '/_authenticated/welcome': typeof AuthenticatedWelcomeRoute
   '/_authenticated/whatsapp-link': typeof AuthenticatedWhatsappLinkRoute
+  '/api/ananda-room': typeof ApiAnandaRoomRoute
   '/api/claude-read': typeof ApiClaudeReadRoute
   '/api/companion': typeof ApiCompanionRoute
   '/api/gemma-explain': typeof ApiGemmaExplainRoute
@@ -1813,6 +1822,7 @@ export interface FileRouteTypes {
     | '/today'
     | '/welcome'
     | '/whatsapp-link'
+    | '/api/ananda-room'
     | '/api/claude-read'
     | '/api/companion'
     | '/api/gemma-explain'
@@ -1998,6 +2008,7 @@ export interface FileRouteTypes {
     | '/today'
     | '/welcome'
     | '/whatsapp-link'
+    | '/api/ananda-room'
     | '/api/claude-read'
     | '/api/companion'
     | '/api/gemma-explain'
@@ -2184,6 +2195,7 @@ export interface FileRouteTypes {
     | '/_authenticated/today'
     | '/_authenticated/welcome'
     | '/_authenticated/whatsapp-link'
+    | '/api/ananda-room'
     | '/api/claude-read'
     | '/api/companion'
     | '/api/gemma-explain'
@@ -2306,6 +2318,7 @@ export interface RootRouteChildren {
   TransportRoute: typeof TransportRoute
   VaultRoute: typeof VaultRoute
   VaultSaveRoute: typeof VaultSaveRoute
+  ApiAnandaRoomRoute: typeof ApiAnandaRoomRoute
   ApiClaudeReadRoute: typeof ApiClaudeReadRoute
   ApiCompanionRoute: typeof ApiCompanionRoute
   ApiGemmaExplainRoute: typeof ApiGemmaExplainRoute
@@ -3096,6 +3109,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedWhatsappLinkRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/api/ananda-room': {
+      id: '/api/ananda-room'
+      path: '/api/ananda-room'
+      fullPath: '/api/ananda-room'
+      preLoaderRoute: typeof ApiAnandaRoomRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/claude-read': {
       id: '/api/claude-read'
       path: '/api/claude-read'
@@ -3876,6 +3896,7 @@ const rootRouteChildren: RootRouteChildren = {
   TransportRoute: TransportRoute,
   VaultRoute: VaultRoute,
   VaultSaveRoute: VaultSaveRoute,
+  ApiAnandaRoomRoute: ApiAnandaRoomRoute,
   ApiClaudeReadRoute: ApiClaudeReadRoute,
   ApiCompanionRoute: ApiCompanionRoute,
   ApiGemmaExplainRoute: ApiGemmaExplainRoute,
