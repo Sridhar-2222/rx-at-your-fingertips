@@ -64,3 +64,10 @@ Deno.test("v69 role entry: Hi lists roles only; every role has a screen and a cl
   }
   assertEquals(homeTap({ text: "hm.r.driver" }, "te"), null);
 });
+
+Deno.test("v81: the passenger and employer role cards can carry their screen button", () => {
+  for (const id of ["hm.r.passenger", "hm.r.employer"]) {
+    const out = roleScreen(id, "te", "https://rx-fingertip.lovable.app");
+    assert(out !== null && out.some((o) => o.cta?.url.startsWith("https://rx-fingertip.lovable.app/")), id);
+  }
+});

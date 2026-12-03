@@ -336,7 +336,7 @@ export async function processRow(id: number, deps: Deps, env: Env) {
         if (plan?.kind === "reply") return plan.out;
         if (plan?.kind === "run") {
           if (plan.save) await deps.entry.set(m.from, { service: plan.service, role: plan.role }).catch((e) => deps.log("entry_save_error", { e: String(e).slice(0, 120) }));
-          if (plan.run === "passenger" || plan.run === "employer") return [roleMenu(plan.run, lang)];
+          if (plan.run === "passenger" || plan.run === "employer") return [roleMenu(plan.run, lang), ...(roleScreen(plan.run === "passenger" ? "hm.r.passenger" : "hm.r.employer", lang, appUrl) ?? [])];
           const runM = { ...m, text: RUN_WORD[plan.run] };
           const ran = await runEntry(plan.run, runM, lang, deps);
           if (ran !== undefined) return ran;
