@@ -19,7 +19,11 @@ export type View =
   | "membership"
   | "support"
   | "mahadev"
-  | "pujari";
+  | "pujari"
+  | "kratuvulu"
+  | "pandugalu"
+  | "acharalu"
+  | "jeevana";
 
 export const VIEWS: View[] = [
   "home",
@@ -38,6 +42,10 @@ export const VIEWS: View[] = [
   "support",
   "mahadev",
   "pujari",
+  "kratuvulu",
+  "pandugalu",
+  "acharalu",
+  "jeevana",
 ];
 export const viewFrom = (v: string | null): View =>
   (VIEWS as string[]).includes(v ?? "") ? (v as View) : "home";
@@ -64,13 +72,13 @@ export const I_BLOCKS: Block[] = [
   { id: "knowledge", icon: "📖", te: "జ్ఞానం", tone: "brown" },
   { id: "sadhana", icon: "🛕", te: "గుడి / దైవ కార్య వేదిక", tone: "maroon" },
 ];
-/** The big button under the heading (way of life), where the subtitle used to be. */
-export const LIFE_BLOCK: Block = { id: "family", icon: "🌿", te: "జీవన విధానం", tone: "brown" };
+/** Full-width box under the row of three (owner, 3 Dec 2026: way of life moved off the heading). */
+export const LIFE_BLOCK: Block = { id: "jeevana", icon: "🌿", te: "జీవన విధానం", tone: "brown" };
 /** Row of three tiles under the board. */
 export const ROW_BLOCKS: Block[] = [
-  { id: "special", icon: "🔥", te: "కృతువులు", tone: "maroon" },
-  { id: "special", icon: "🏺", te: "పండుగలు", tone: "maroon" },
-  { id: "knowledge", icon: "🐚", te: "ఆచారాలు", tone: "maroon" },
+  { id: "kratuvulu", icon: "🔥", te: "కృతువులు", tone: "maroon" },
+  { id: "pandugalu", icon: "🏺", te: "పండుగలు", tone: "maroon" },
+  { id: "acharalu", icon: "🐚", te: "ఆచారాలు", tone: "maroon" },
 ];
 /** Other Bharose Services (central role registry): a pill beside Help, not a tile. */
 /** Temple / divine works platform: yoga, meditation and bhajan programmes, live or recorded (owner, 3 Dec 2026). */
@@ -160,8 +168,8 @@ export const PALETTES: Record<
 export function paletteOf(v: View): Palette {
   if (v === "mahadev" || v === "pujari") return PALETTES.mahadev;
   if (v === "live" || v === "temples" || v === "sadhana") return PALETTES.darshan;
-  if (v === "daily" || v === "special" || v === "pilgrimage") return PALETTES.programs;
-  if (v === "family" || v === "seva" || v === "others" || v === "devotees" || v === "knowledge")
+  if (v === "daily" || v === "special" || v === "pilgrimage" || v === "kratuvulu" || v === "pandugalu") return PALETTES.programs;
+  if (v === "family" || v === "seva" || v === "others" || v === "devotees" || v === "knowledge" || v === "acharalu" || v === "jeevana")
     return PALETTES.family;
   if (v === "membership" || v === "support") return PALETTES.membership;
   return PALETTES.home;
@@ -184,6 +192,10 @@ export const TITLES: Record<View, string> = {
   support: "సహాయం",
   mahadev: "మహాదేవ్",
   pujari: "పూజారి నియంత్రణ",
+  kratuvulu: "కృతువులు",
+  pandugalu: "పండుగలు",
+  acharalu: "ఆచారాలు",
+  jeevana: "జీవన విధానం",
 };
 
 // ---------- membership (100 days free from registration, then ₹100 one time; payment stays off) ----------
