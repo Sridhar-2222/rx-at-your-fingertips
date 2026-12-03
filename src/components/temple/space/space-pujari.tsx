@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { istLocalToIso, whenText } from "@/lib/temple";
 import {
   PROGRAMME_KINDS,
+  audioToDataUrl,
   SUBS,
   programmeDo,
   spaceDo,
@@ -71,7 +72,7 @@ export function PujariView({
           sub={`${pub?.live.length ?? 0} ఇప్పుడు నడుస్తున్నాయి`}
           onClick={() => setTool("live")}
         />
-        <Row icon="🧘" label="యోగా · ధ్యానం కార్యక్రమాలు" sub="గ్రూప్ ప్రత్యక్ష ప్రసారం లేదా రికార్డ్ వీడియో" onClick={() => setTool("programme")} />
+        <Row icon="🧘" label="గుడి / దైవ కార్య వేదిక" sub="యోగా · ధ్యానం · భజన: ప్రత్యక్షం, వీడియో, ఆడియో, లొకేషన్" onClick={() => setTool("programme")} />
         <Row
           icon="🖼️"
           label="ఆలయ ఫోటోలు, వీడియోలు"
@@ -112,6 +113,9 @@ function ProgrammeTool({ keyId, temple }: { keyId: string | null; temple: string
   const [mode, setMode] = useState<"live" | "recorded">("live");
   const [when, setWhen] = useState("");
   const [yt, setYt] = useState("");
+  const [audio, setAudio] = useState<string | null>(null);
+  const [place, setPlace] = useState("");
+  const [pos, setPos] = useState<{ lat: number; lng: number } | null>(null);
   const [msg, setMsg] = useState("");
   const load = async () => setList(await spaceProgrammes(temple));
   useEffect(() => { void load(); }, [temple]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -150,13 +154,42 @@ function ProgrammeTool({ keyId, temple }: { keyId: string | null; temple: string
           <option value="recorded">🎞️ రికార్డ్ వీడియో · Recorded</option>
         </select>
         <input className={`${FIELD} mb-2`} type="datetime-local" value={when} onChange={(e) => setWhen(e.target.value)} />
-        <input className={`${FIELD} mb-2`} placeholder="YouTube లింక్" value={yt} onChange={(e) => setYt(e.target.value)} />
+        <input className={`${FIELD} mb-2`} placeholder="YouTube లింక్ (ప్రత్యక్ష లేదా రికార్డ్ వీడియో)" value={yt} onChange={(e) => setYt(e.target.value)} />
+        <label className={`${SOFT} mb-2 w-full cursor-pointer`}>
+          🎧 {audio ? "ఆడియో ఎంచుకున్నారు ✓" : "ఆడియో క్లిప్ (30 సెకన్ల లోపు)"}
+          <input
+            type="file"
+            accept="audio/*"
+            className="sr-only"
+            onChange={async (e) => {
+              const f = e.target.files?.[0];
+              e.target.value = "";
+              if (!f) return;
+              try { setAudio(await audioToDataUrl(f)); setMsg(""); } catch (er) { setAudio(null); setMsg(spaceErr(er)); }
+            }}
+          />
+        </label>
+        <input className={`${FIELD} mb-2`} placeholder="ప్రదేశం పేరు (ఉదా: ఆలయ ప్రాంగణం)" value={place} onChange={(e) => setPlace(e.target.value)} />
+        <button
+          type="button"
+          className={`${SOFT} mb-2 w-full`}
+          onClick={() => {
+            if (!navigator.geolocation) { setMsg("ఈ ఫోన్‌లో లొకేషన్ లేదు"); return; }
+            navigator.geolocation.getCurrentPosition(
+              (g) => { setPos({ lat: Math.round(g.coords.latitude * 1e4) / 1e4, lng: Math.round(g.coords.longitude * 1e4) / 1e4 }); setMsg(""); },
+              () => setMsg("లొకేషన్ అనుమతి ఇవ్వండి"),
+              { enableHighAccuracy: true, timeout: 15000 },
+            );
+          }}
+        >
+          📍 {pos ? `లొకేషన్ తీసుకున్నాం ✓ (${pos.lat}, ${pos.lng})` : "నా లొకేషన్ వాడండి"}
+        </button>
         <button
           className={GO}
-          disabled={group.trim().length < 3 || title.trim().length < 3 || !yt.trim()}
+          disabled={group.trim().length < 3 || title.trim().length < 3 || (!yt.trim() && !audio)}
           onClick={async () => {
-            if (await run("add", { group_name: group, title, kind, mode, youtube: yt, starts_at: when ? istLocalToIso(when) : "" })) {
-              setGroup(""); setTitle(""); setYt(""); setWhen(""); setMsg("✓ భద్రపరచబడింది");
+            if (await run("add", { group_name: group, title, kind, mode, youtube: yt, audio: audio ?? "", place, lat: pos?.lat ?? "", lng: pos?.lng ?? "", starts_at: when ? istLocalToIso(when) : "" })) {
+              setGroup(""); setTitle(""); setYt(""); setWhen(""); setAudio(null); setPlace(""); setPos(null); setMsg("✓ భద్రపరచబడింది");
             }
           }}
         >
