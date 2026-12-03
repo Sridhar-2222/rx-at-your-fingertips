@@ -54,7 +54,19 @@ export type SpacePublic = {
   posts: Post[];
   live: TempleEvent[];
   media: Media[];
+  stories?: Story[];
+  photos?: { id: string; caption: string | null; rights: "own" | "permission" | null }[];
 };
+export type Story = { id: string; kind: "history" | "legend"; body: string; source: string | null };
+export type Membership = {
+  started_at: string;
+  demo_ends_at: string;
+  days_left: number;
+  lifetime: boolean;
+  status: "demo" | "demo_ended" | "lifetime";
+  payments_open: boolean;
+};
+export type Complaint = { ref: string; kind: string; body: string; status: string; created_at: string };
 export type SpaceMe = {
   admin: { id: string; name: string; town: string | null }[];
   going: string[];
@@ -94,6 +106,8 @@ export function spaceErr(e: unknown): string {
   if (/bad_text|no_links/.test(m)) return "అక్షరాలు మాత్రమే — లింకులు, ఫోన్ నంబర్లు వద్దు";
   if (/bad_image/.test(m)) return "ఫోటో సరిపోలేదు, మరొకటి ప్రయత్నించండి";
   if (/too_often/.test(m)) return "ఈ రోజుకు చాలు, రేపు మళ్ళీ ప్రయత్నించండి";
+  if (/rights_needed/.test(m)) return "ఫోటో మీదేనా లేదా వాడుకునే అనుమతి ఉందా అని ఎంచుకోండి";
+  if (/too_many/.test(m)) return "ఇంతకన్నా ఎక్కువ చేర్చలేరు";
   if (/bad_time/.test(m)) return "తేదీ సరిగా లేదు";
   return "కాసేపటి తర్వాత మళ్ళీ ప్రయత్నించండి";
 }

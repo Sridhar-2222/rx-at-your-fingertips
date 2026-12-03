@@ -102,3 +102,19 @@ export function MembershipStrip() {
     </footer>
   );
 }
+
+/** Maroon plate with ఓం and సనాతన, a stepped gopuram outline and two hanging lamps (original line art, a few hundred bytes). */
+export function HeritageHeader() {
+  return (
+    <header className="relative overflow-hidden rounded-3xl border border-amber-900/40 bg-gradient-to-b from-[#7a1f2c] to-[#5a1520] px-4 pb-4 pt-3 text-center shadow-md">
+      <svg viewBox="0 0 200 40" aria-hidden className="mx-auto h-8 w-40 text-stone-200/70" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round">
+        <path d="M20 38V30h160v8M40 30V22h120v8M60 22V14h80v8M80 14V8h40v6M92 8V3h16v5" />
+        <path d="M96 3h8" />
+      </svg>
+      <p aria-hidden className="font-display text-xl text-stone-100">ఓం</p>
+      <h1 className="font-display text-4xl font-bold tracking-wide text-stone-50">సనాతన</h1>
+      <span aria-hidden className="absolute left-3 top-8 text-lg">🪔</span>
+      <span aria-hidden className="absolute right-3 top-8 text-lg">🪔</span>
+    </header>
+  );
+}

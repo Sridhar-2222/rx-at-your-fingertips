@@ -2,8 +2,9 @@
 // Devotee (watch, join a programme, share, send pictures/videos, ask for help) and Pujari/Admin (publish, schedule,
 // approve pictures, live links, read help requests). All rules are enforced in the database (temple_space_do).
 import { useEffect, useState } from "react";
-import { MembershipStrip, SpaceHome } from "./space-home";
+import { HeritageHeader, MembershipStrip, SpaceHome } from "./space-home";
 import { botChatWith } from "@/lib/bot-only";
+import { MembershipCard, Stories, SupportBox, TemplePhotos } from "./space-extra";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { browse, claim, embedOf, keepKey, readKey, whenText, istLocalToIso } from "@/lib/temple";
 import {
@@ -123,11 +124,9 @@ export function SpaceScreen() {
   const tName = pub?.temple?.name ?? temples.data?.temples.find((x) => x.id === temple)?.name ?? "";
 
   return (
-    <main className="min-h-screen bg-gradient-to-b from-stone-100 via-stone-50 to-emerald-50 px-4 py-6 text-stone-800">
+    <main className="min-h-screen bg-gradient-to-b from-stone-200 via-stone-100 to-stone-50 px-4 py-6 text-stone-800">
       <div className="mx-auto max-w-xl space-y-5">
-        <header className="text-center">
-          <h1 className="font-display text-4xl font-bold text-emerald-900">సనాతన</h1>
-        </header>
+        <HeritageHeader />
 
         {(temples.data?.temples.length ?? 0) > 0 && (
           <select
@@ -184,6 +183,8 @@ export function SpaceScreen() {
                     <p className="text-stone-600">{(pub.temple as { town?: string }).town ?? ""}</p>
                   </Card>
                 )}
+                <TemplePhotos photos={pub?.photos ?? []} admin={isAdmin} keyId={key} temple={temple} onChange={refresh} />
+                <Stories stories={pub?.stories ?? []} admin={isAdmin} keyId={key} temple={temple} onChange={refresh} />
                 <button className={BTN} onClick={() => setView("devotees")}>🙏 భక్తులు</button>
                 <button className={BTN} onClick={() => setView("notices")}>📢 ప్రకటనలు</button>
                 <button className={BTN} onClick={() => setView("gallery")}>🖼️ భక్తుల చిత్రాలు, వీడియోలు</button>
@@ -228,9 +229,15 @@ export function SpaceScreen() {
             {view === "gallery" && (
               <Gallery pub={pub} admin={isAdmin} act={act} temple={temple} keyId={key} />
             )}
-            {view === "help" && <HelpView admin={isAdmin} act={act} keyId={key} temple={temple} />}
+            {view === "help" && (
+              <>
+                <HelpView admin={isAdmin} act={act} keyId={key} temple={temple} />
+                <SupportBox keyId={key} page="help" />
+              </>
+            )}
           </div>
         )}
+        <MembershipCard keyId={key} />
         <MembershipStrip />
         <button className={`${SOFT} w-full`} onClick={() => setView("help")}>
           🛟 సహాయం · ఫిర్యాదు
