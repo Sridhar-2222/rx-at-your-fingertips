@@ -50,20 +50,27 @@ const norm = (s: string) => String(s ?? "").normalize("NFC").toLowerCase().repla
 
 /** Role switching and navigation spoken in Telugu (incl. Telangana forms), English or Hindi, as the bot's own words. */
 const COMMANDS: { word: string; re: RegExp }[] = [
-  { word: "SANATANA", re: /(సనాతన|సనాతన్|సనాతనా|సనతన|భక్తు|గుడి|దేవాలయ|ఆలయ|temple|sanatan|sanathan|bhakt|भक्त|gudi|devalayam|mandir|मंदिर|सनातन|mandir|bhagwan|devotee)/u },
-  { word: "POST JOB", re: /(యజమాని|పని ఇస్త|పని ఇవ్వ|పనికి మనుషు|ఉద్యోగం ఇస్త|ఉద్యోగం ఇవ్వ|employer|post a job|hire|नौकरी दे|काम देना|pani istanu|pani ivvali|naukri deni|worker chahiye|aadmi chahiye|आदमी चाहिए|कर्मचारी चाहिए|worker కావాలి|job ఇస్త|job ఇవ్వ)/u },
-  { word: "JOBS", re: /(ఉద్యోగార్థి|ఉద్యోగం కావాలి|ఉద్యోగం కావలె|పని కావాలి|పని కావలె|ఉద్యోగాలు|job seeker|jobs|find a job|need a job|नौकरी चाहिए|काम चाहिए|नौकरी|job కావాలి|job కావలె|job kavale|naaku job|naku job|job kavali|job chahiye|naukri chahiye|kaam chahiye|udyogam kavali|pani kavali)/u },
+  { word: "SANATANA", re: /(సనాతన|సనాతన్|సనాతనా|సనతన|భక్తు|గుడి|దేవాలయ|ఆలయ|temple|sanatan|sanathan|bhakt|भक्त|gudi|devalayam|mandir|मंदिर|सनातन|mandir|bhagwan|devotee|దర్శనం|दर्शन|darshan|భగవాన్|भगवान|దేవుడి|సనాతన ఏఐ|ए आई)/u },
+  { word: "POST JOB", re: /(యజమాని|పని ఇస్త|పని ఇవ్వ|పనికి మనుషు|ఉద్యోగం ఇస్త|ఉద్యోగం ఇవ్వ|employer|post a job|hire|नौकरी दे|काम देना|pani istanu|pani ivvali|naukri deni|worker chahiye|aadmi chahiye|आदमी चाहिए|कर्मचारी चाहिए|worker కావాలి|job ఇస్త|job ఇవ్వ|పనివాళ్ళ|మనిషి కావాలి|ఉద్యోగం ఇవ్వాలన|कर्मचारी रखना|नौकरी देना|hiring|vacancy|i need to hire|hire a worker)/u },
+  { word: "JOBS", re: /(ఉద్యోగార్థి|ఉద్యోగం కావాలి|ఉద్యోగం కావలె|పని కావాలి|పని కావలె|ఉద్యోగాలు|job seeker|jobs|find a job|need a job|नौकरी चाहिए|काम चाहिए|नौकरी|job కావాలి|job కావలె|job kavale|naaku job|naku job|job kavali|job chahiye|naukri chahiye|kaam chahiye|udyogam kavali|pani kavali|పని కావాల|ఉద్యోగం ఉందా|జాబ్|जॉब|काम ढूंढ|नौकरी की तलाश|नौकरी दिला|looking for work|available jobs|need work|work please|ఉద్యోగం కావాల|ఉద్యోగాలు చూపించ)/u },
   { word: "CIRCLES", re: /(సర్కిల్|యువత|circle|circles|youth|सर्कल|युवा|yuvata|yuva)/u },
   { word: "PUJARI", re: /(పూజారి|పూజారీ|పంతులు|pujari|pujaari|पुजारी|पंडित|pandit|panthulu|priest)/u },
-  { word: "0", re: /^(హాయ్|హలో|నమస్తే|మెనూ|మెనూ చూపించు|హోమ్|వెనక్కి|వెనకకు|మొదటికి|హోం|hi|hello|menu|home|back|go back|main menu|नमस्ते|मेन्यू|होम|वापस|पीछे|namaskaram|namaskar|wapas|vapas|menu dikhao|menu chupinchu|hai|మెనూ చూపించండి)$/u },
+  { word: "0", re: /(?!)/u }, // handled by NAV below
   { word: "ENGLISH", re: /^(ఇంగ్లీష్|ఇంగ్లీషు|english|अंग्रेजी|अंग्रेज़ी)$/u },
   { word: "TELUGU", re: /^(తెలుగు|తెలుగులో|telugu|तेलुगु)$/u },
 ];
 /** Returns the bot word for a spoken role/navigation command, or null. Whole short phrases only, so ordinary sentences are not hijacked. */
+/** Words that turn an utterance into a question, a statement about the past or an information request: never a command. */
+const INFO = /(ఏంటి|ఏమిటి|ఎప్పుడు|ఎంత|ఎన్ని|ఎవరు|ఎక్కడ|ఎందుకు|ఎలా|టైమింగ్|సమయం|జీతం|ధర|పత్రాలు|వెళ్ళాను|వెళ్లాను|వస్తారు|తెరుస్తారు|నిన్న|क्या|कब|कितन|कौन|कहाँ|कैसे|समय|तनख्वाह|वेतन|कागज|गया था|गयी थी|आएंगे|खुलता|\b(when|what|how|which|who|where|why|timings?|time|salary|price|yesterday|went|documents?|about|delivery|card|is|are|does|did|can|will)\b|\b(enti|entha|eppudu|ekkada|kya|kitne|kab|ka time|ela)\b|teruchukuntundi)/u;
+const NAV = /(^|\s)(హాయ్|హలో|నమస్తే|నమస్కారం|మెనూ|హోమ్|హోం|వెనక్కి|వెనకకు|మొదటికి|hi|hello|menu|home|back|namaskaram|namaskar|नमस्ते|नमस्कार|मेन्यू|होम|वापस|पीछे|wapas|vapas|ముందు పేజీ|పేజీకి|पिछले पेज)(\s|$)/u;
+const NAV_CUE = /(వెళ్ళు|వెళ్ళండి|చూపించు|చూపించండి|जाओ|ले चलो|दिखाओ|go|take|show|dikhao|chupinchu|పేజీ|पेज|page|screen|main|మెయిన్|मुख्य|ముందు|పిछले|पिछले)/u;
 export function voiceCommand(heard: string): string | null {
   const t = norm(stripPolite(heard));
-  if (!t || t.split(" ").length > 6) return null;
+  const n = t ? t.split(" ").length : 0;
+  if (!n || n > 6) return null;
+  if (INFO.test(t)) return null;
   for (const c of COMMANDS) if (c.re.test(t)) return c.word;
+  if (NAV.test(t) && (n <= 2 || NAV_CUE.test(t))) return "0";
   return null;
 }
 
