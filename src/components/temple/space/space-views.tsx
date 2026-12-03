@@ -22,15 +22,10 @@ import {
   type SubKind,
 } from "@/lib/temple-space";
 import {
-  DEMO_DAYS,
   FAMILY_LINKS,
-  FOOTER_COPY,
-  LIFETIME_FEE_INR,
   OTHER_SERVICES,
-  PAYMENT_ACTIVE,
-  membershipLine,
+  DEMO_COPY,
   ticketId,
-  type Membership,
   type View,
 } from "@/lib/sanatana";
 import { NityaBhakti } from "@/components/temple/nitya-bhakti";
@@ -727,35 +722,23 @@ export function OthersView() {
   );
 }
 
-// ---------- Membership ----------
-export function MembershipView({ m }: { m: Membership | null }) {
+// ---------- Demo page (all wording lives in DEMO_COPY in sanatana.ts) ----------
+export function MembershipView() {
   return (
     <div className="space-y-3">
       <Card className="text-center">
-        <div className="font-display text-3xl font-bold">{DEMO_DAYS} రోజులు</div>
-        <div className="text-lg">ఉచిత పరిచయ కాలం</div>
-        <div className="my-3 border-t border-[var(--line)]" />
-        <div className="text-sm opacity-75">తరువాత</div>
-        <div className="font-display text-3xl font-bold">₹{LIFETIME_FEE_INR} ఒక్కసారి</div>
-        <div className="text-lg">జీవితకాల సభ్యత్వం</div>
+        <div className="font-display text-3xl font-bold">{DEMO_COPY.pageTitle}</div>
+        <div className="text-lg">{DEMO_COPY.pageSub}</div>
       </Card>
       <Card>
-        <p className="font-semibold">{membershipLine(m)}</p>
-        <ul className="mt-3 space-y-1">
-          {["ప్రత్యక్ష దర్శనం", "ఆలయ సమాచారం", "కార్యక్రమాల సమాచారం", "ప్రాథమిక సేవలు"].map((x) => (
+        <ul className="space-y-1">
+          {DEMO_COPY.points.map((x) => (
             <li key={x}>✓ {x}</li>
           ))}
         </ul>
+        <p className="mt-3 text-sm opacity-80">{DEMO_COPY.note}</p>
       </Card>
-      <button className={`${GO} w-full`} disabled={!PAYMENT_ACTIVE}>
-        ఇప్పుడు చేరండి
-      </button>
-      {!PAYMENT_ACTIVE && (
-        <p className="text-center text-sm opacity-80">
-          చెల్లింపు ఇంకా ప్రారంభించలేదు. ఎలాంటి ఆటోమేటిక్ డెబిట్ లేదు.
-        </p>
-      )}
-      <p className="text-center text-sm">{FOOTER_COPY}</p>
+      <p className="text-center text-sm">{DEMO_COPY.footer}</p>
     </div>
   );
 }

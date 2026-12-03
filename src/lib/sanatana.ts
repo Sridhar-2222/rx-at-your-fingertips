@@ -180,53 +180,24 @@ export const TITLES: Record<View, string> = {
   devotees: "విశ్వాసులు · స్నేహ వలయం",
   knowledge: "జ్ఞానం · శ్లోకాలు · కథలు",
   others: "ఇతర భరోసే సేవలు",
-  membership: "సభ్యత్వ వివరాలు",
+  membership: "డెమో పేజీ",
   support: "సహాయం",
   mahadev: "మహాదేవ్",
   pujari: "పూజారి నియంత్రణ",
   jeevana: "జీవన విధానం",
 };
 
-// ---------- membership (100 days free from registration, then ₹100 one time; payment stays off) ----------
-export const DEMO_DAYS = 100;
-export const LIFETIME_FEE_INR = 100;
-/** Payment activation needs the owner's written approval (issue #537, design pack page 10). Keep false. */
-export const PAYMENT_ACTIVE = false;
-
-/** Exact footer copy from issue #537 — do not reword. */
-export const FOOTER_COPY =
-  "100 రోజులు ఉచితం · Demo Period; ఆ తర్వాత ₹100 ఒక్కసారి మాత్రమే — జీవితకాల సభ్యత్వం; సనాతన AI ప్రాథమిక సేవలకు మాత్రమే వర్తిస్తుంది.";
-
-export type Membership = { day: number; daysLeft: number; ended: boolean; endsOn: string };
-
-const DAY = 86_400_000;
-const istDay = (ms: number) => Math.floor((ms + 5.5 * 3_600_000) / DAY);
-
-/** Day 1 is the registration day (India time); the demo covers days 1..100. null when the date is unknown or bad. */
-export function membershipOf(
-  sinceIso: string | null | undefined,
-  now: number = Date.now(),
-): Membership | null {
-  if (!sinceIso) return null;
-  const since = Date.parse(sinceIso);
-  if (!Number.isFinite(since) || since > now + DAY) return null;
-  const day = istDay(now) - istDay(since) + 1;
-  const lastDay = istDay(since) + DEMO_DAYS - 1;
-  const endsOn = new Date(lastDay * DAY).toISOString().slice(0, 10);
-  return {
-    day: Math.max(1, day),
-    daysLeft: Math.max(0, DEMO_DAYS - day + 1),
-    ended: day > DEMO_DAYS,
-    endsOn,
-  };
-}
-
-export function membershipLine(m: Membership | null): string {
-  if (!m) return "WhatsApp నుండి సైన్ ఇన్ అయిన రోజు నుండి 100 రోజులు లెక్కిస్తాం";
-  if (m.ended)
-    return "ఉచిత పరిచయ కాలం ముగిసింది — సభ్యత్వ చెల్లింపు ఇంకా ప్రారంభించలేదు, సేవలు కొనసాగుతాయి";
-  return `ఉచిత పరిచయ కాలం: ${m.day}వ రోజు · ఇంకా ${m.daysLeft} రోజులు (చివరి రోజు ${m.endsOn})`;
-}
+// ---------- demo page text (EDIT HERE — the owner's one place for demo wording) ----------
+// No fee, free period or payment is shown anywhere. Change the words below and nothing else needs touching.
+export const DEMO_COPY = {
+  homeTitle: "ℹ️ డెమో పేజీ",
+  homeSub: "సనాతన AI — ప్రయోగ దశ",
+  pageTitle: "డెమో పేజీ",
+  pageSub: "ఇది సనాతన AI ప్రయోగ (డెమో) వెర్షన్",
+  points: ["ప్రత్యక్ష దర్శనం", "ఆలయ సమాచారం", "కార్యక్రమాల సమాచారం", "ప్రాథమిక సేవలు"],
+  note: "ఇది డెమో పేజీ. సేవలు, వివరాలు మారవచ్చు.",
+  footer: "సనాతన AI — డెమో వెర్షన్.",
+} as const;
 
 // ---------- support ----------
 /** Short complaint id shown to the devotee, from the help row's uuid. */
