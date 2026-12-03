@@ -86,6 +86,7 @@ Deno.test("run words map to the flows the handler already answers", () => {
   assertEquals(RUN_WORD.auto, "AUTO");
   assertEquals(RUN_WORD.jobs, "JOBS");
   assertEquals(RUN_WORD.post, "POST JOB");
+  assertEquals(RUN_WORD.devotee, "SANATANA"); // Devotee Space opens Sanatana AI, not the old Temple menu
 });
 
 Deno.test("entrance texts carry no medicine words and no 'app'", () => {

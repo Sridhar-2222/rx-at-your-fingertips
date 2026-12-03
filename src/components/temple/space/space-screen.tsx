@@ -49,6 +49,7 @@ import {
   TemplesView,
 } from "./space-views";
 import { PujariView } from "./space-pujari";
+import { AcharaluView, JeevanaView, KratuvuluView, PandugaluView } from "./space-reference";
 
 const TEMPLE_VIEWS: View[] = [
   "temples",
@@ -59,12 +60,18 @@ const TEMPLE_VIEWS: View[] = [
   "special",
   "pilgrimage",
   "devotees",
+  "kratuvulu",
+  "pandugalu",
+  "acharalu",
+  "jeevana",
   "pujari",
   "mahadev",
 ];
 
 export function SpaceScreen() {
-  useEffect(() => { wearRoleApp("devotee"); }, []);
+  useEffect(() => {
+    wearRoleApp("devotee");
+  }, []);
   const qc = useQueryClient();
   const [key, setKey] = useState<string | null>(null);
   const [view, setViewState] = useState<View>("home");
@@ -245,7 +252,14 @@ export function SpaceScreen() {
               {view === "live" && <LiveView pub={pub} />}
               {view === "sadhana" && <SadhanaView pub={pub} />}
               {view === "seva" && (
-                <SevaView pub={pub} me={me.data} signedIn={!!key} act={act} go={go} preset={supportText} />
+                <SevaView
+                  pub={pub}
+                  me={me.data}
+                  signedIn={!!key}
+                  act={act}
+                  go={go}
+                  preset={supportText}
+                />
               )}
               {view === "daily" && <DailyView pub={pub} />}
               {view === "special" && <SpecialView pub={pub} me={me.data} act={act} go={go} />}
@@ -253,6 +267,10 @@ export function SpaceScreen() {
               {view === "devotees" && (
                 <DevoteesView pub={pub} me={me.data} signedIn={!!key} act={act} />
               )}
+              {view === "kratuvulu" && <KratuvuluView go={go} />}
+              {view === "pandugalu" && <PandugaluView />}
+              {view === "acharalu" && <AcharaluView />}
+              {view === "jeevana" && <JeevanaView go={go} />}
               {view === "knowledge" && <KnowledgeView />}
               {view === "family" && <FamilyView go={go} />}
               {view === "others" && <OthersView />}
@@ -508,14 +526,6 @@ function Home({
               <h1 className="font-display text-5xl font-bold leading-tight sm:text-6xl">
                 సనాతన<span className="sr-only"> AI</span>
               </h1>
-              <button
-                type="button"
-                onClick={() => go(LIFE_BLOCK.id)}
-                style={{ boxShadow: GOLD_LINE }}
-                className="mx-auto mt-2 flex min-h-14 w-full items-center justify-center gap-2 rounded-full bg-[#fbf2dc] px-3 text-2xl font-bold text-[#5a121c] focus-visible:outline focus-visible:outline-4 focus-visible:outline-white sm:text-3xl"
-              >
-                <span aria-hidden>{LIFE_BLOCK.icon}</span> {LIFE_BLOCK.te}
-              </button>
             </div>
           </div>
           <div className="mt-3 grid h-[420px] grid-cols-[2.1fr_1fr] gap-2.5 sm:h-[460px]">
@@ -523,6 +533,17 @@ function Home({
             <GoldPillar go={go} />
           </div>
           <TileRow go={go} />
+          <button
+            type="button"
+            onClick={() => go(LIFE_BLOCK.id)}
+            style={{
+              background: TONE[LIFE_BLOCK.tone],
+              boxShadow: `${GOLD_LINE}, 0 0 0 2px #d9b052`,
+            }}
+            className="mt-2 flex min-h-14 w-full items-center justify-center gap-2 rounded-xl px-3 text-xl font-bold text-[#fbeccb] focus-visible:outline focus-visible:outline-4 focus-visible:outline-[#5a121c]"
+          >
+            <span aria-hidden>{LIFE_BLOCK.icon}</span> {LIFE_BLOCK.te}
+          </button>
         </div>
       </div>
 
@@ -552,6 +573,12 @@ function Home({
               🪔 ఈ రోజు సేవలు చూడటానికి “నిత్య కార్యక్రమాలు” నొక్కండి
             </p>
           )}
+          <button
+            onClick={() => go("pujari")}
+            className="min-h-12 w-full rounded-xl border-2 border-[#8a5a1c] bg-[#fbf3de] px-3 text-left font-semibold text-[#4a1a12]"
+          >
+            🛕 నా గుడి వివరాలు · నిత్య, ప్రత్యేక కార్యక్రమాలు · ఫొటోలు
+          </button>
           {!signedIn && (
             <a
               href={spaceSignIn()}
