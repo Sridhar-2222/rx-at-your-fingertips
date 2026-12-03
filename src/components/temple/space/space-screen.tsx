@@ -19,6 +19,7 @@ import {
   I_BLOCKS,
   ROW_BLOCKS,
   OTHERS_BLOCK,
+  LIFE_BLOCK,
   PALETTES,
   TITLES,
   errorNote,
@@ -496,9 +497,14 @@ function Home({
               <h1 className="font-display text-5xl font-bold leading-tight sm:text-6xl">
                 సనాతన<span className="sr-only"> AI</span>
               </h1>
-              <p className="mx-auto mt-1 rounded-full bg-[#fbf2dc] px-2 py-1 text-[10px] font-semibold text-[#5a121c] sm:text-xs">
-                ధర్మం • ఆచారం • ఆధ్యాత్మిక జీవనం • సేవ • విశ్వాసం
-              </p>
+              <button
+                type="button"
+                onClick={() => go(LIFE_BLOCK.id)}
+                style={{ boxShadow: GOLD_LINE }}
+                className="mx-auto mt-2 flex min-h-14 w-full items-center justify-center gap-2 rounded-full bg-[#fbf2dc] px-3 text-2xl font-bold text-[#5a121c] focus-visible:outline focus-visible:outline-4 focus-visible:outline-white sm:text-3xl"
+              >
+                <span aria-hidden>{LIFE_BLOCK.icon}</span> {LIFE_BLOCK.te}
+              </button>
             </div>
           </div>
           <div className="mt-3 grid h-[420px] grid-cols-[2.1fr_1fr] gap-2.5 sm:h-[460px]">

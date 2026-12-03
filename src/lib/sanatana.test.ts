@@ -7,6 +7,7 @@ import {
   I_BLOCKS,
   ROW_BLOCKS,
   OTHERS_BLOCK,
+  LIFE_BLOCK,
   OTHER_SERVICES,
   PALETTES,
   PAYMENT_ACTIVE,
@@ -36,7 +37,8 @@ describe("Sanatana AI (issue #537)", () => {
       "పుణ్యక్షేత్ర సమాచారం",
       "తీర్థయాత్రలు సహాయం",
     ]);
-    expect(I_BLOCKS).toHaveLength(5);
+    expect(I_BLOCKS.map((b) => b.te)).toEqual(["సేవకులు", "జ్ఞానం", "దానం", "కుటుంబ వేదిక"]);
+    expect(LIFE_BLOCK.te).toBe("జీవన విధానం");
     expect(ROW_BLOCKS.map((b) => b.te)).toEqual([
       "కృతువులు",
       "పండుగలు",
@@ -44,7 +46,9 @@ describe("Sanatana AI (issue #537)", () => {
       "సహాయం",
       "విశ్వాసం",
     ]);
-    const ids = new Set([...A_BLOCKS, ...I_BLOCKS, ...ROW_BLOCKS, OTHERS_BLOCK].map((b) => b.id));
+    const ids = new Set(
+      [...A_BLOCKS, ...I_BLOCKS, ...ROW_BLOCKS, OTHERS_BLOCK, LIFE_BLOCK].map((b) => b.id),
+    );
     for (const id of ids) expect(VIEWS).toContain(id);
     // every working screen stays reachable from the board
     for (const id of [

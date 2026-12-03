@@ -56,12 +56,13 @@ export const A_BLOCKS: Block[] = [
 ];
 /** Pillar at the right, top to bottom. */
 export const I_BLOCKS: Block[] = [
-  { id: "family", icon: "🌿", te: "జీవన విధానం", tone: "brown" },
   { id: "devotees", icon: "🤝", te: "సేవకులు", tone: "green" },
   { id: "knowledge", icon: "📖", te: "జ్ఞానం", tone: "brown" },
   { id: "special", icon: "🏺", te: "దానం", sub: "భిక్ష · సేవ", tone: "maroon" },
   { id: "family", icon: "👪", te: "కుటుంబ వేదిక", sub: "Family Space", tone: "brown" },
 ];
+/** The big button under the heading (way of life), where the subtitle used to be. */
+export const LIFE_BLOCK: Block = { id: "family", icon: "🌿", te: "జీవన విధానం", tone: "brown" };
 /** Row of five tiles under the board. */
 export const ROW_BLOCKS: Block[] = [
   { id: "special", icon: "🔥", te: "కృతువులు", tone: "maroon" },
