@@ -64,6 +64,7 @@ import { handleClasses, type LtOps } from "./classes.ts";
 import { handleKids, kidsActive, VOICE as KIDS_VOICE, type KidsOps, type KidsRow } from "./kids.ts";
 import { FAILED as CIRCLE_FAILED, handleCircle, type CircleMe, type CircleOps } from "./circle.ts";
 import { handleJobZone, type JzOps } from "./jobzone.ts";
+import { AUTO_PAUSED } from "./homemenu.ts";
 import { planEntry, roleMenu, needsPref, RUN_WORD, driverNotReady, type EntryPref } from "./entry.ts";
 import { FAILED as IC_FAILED, POSTED as IC_POSTED, handleCircles, type IcMe, type IcOps } from "./circles.ts";
 import { handleTemple, type TempleOps, type TEvent, type Temple, type TUser } from "./temple.ts";
@@ -261,7 +262,9 @@ export async function jobsFirst(m: { from: string; text: string; kind: string },
   return !!h?.hj;
 }
 
-export async function processRow(id: number, deps: Deps, env: Env) {
+export async function processRow(id: number, deps0: Deps, env: Env) {
+  // v81: with the auto service paused, no auto, driver or later-booking flow is wired in (nothing is deleted).
+  const deps: Deps = AUTO_PAUSED ? { ...deps0, autos: undefined, drivers: undefined, later: undefined } : deps0;
   const row = await deps.claim(id);
   if (!row) return;
   try {
