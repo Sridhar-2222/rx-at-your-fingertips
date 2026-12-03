@@ -35,6 +35,7 @@ import {
 } from "@/lib/sanatana";
 import { NityaBhakti } from "@/components/temple/nitya-bhakti";
 import { JEEVANA } from "@/lib/sanatana-content";
+import { FRESH_TEXT, freshness } from "@/lib/freshness";
 import { Sections } from "./space-reference";
 import { Card, Empty, FIELD, GO, Row, SOFT, share } from "./space-ui";
 
@@ -427,6 +428,14 @@ function PostCard({ p, going, act }: { p: Post; going: boolean; act: Act }) {
   return (
     <Card>
       <div className="text-lg font-bold">{p.title}</div>
+      {(() => {
+        const f = freshness(p, new Date());
+        return f === "fresh" ? null : (
+          <p role="note" className="my-1 rounded-lg bg-[#ece7f3] px-2 py-1 text-sm font-semibold text-[#4a3a60]">
+            ⚠ {FRESH_TEXT[f].te} · {FRESH_TEXT[f].en}
+          </p>
+        );
+      })()}
       {p.starts_at && <div className="text-sm">🗓️ {whenText(p.starts_at)}</div>}
       {p.place && <div className="text-sm">📍 {p.place}</div>}
       {p.body && <p className="mt-1 whitespace-pre-line">{p.body}</p>}

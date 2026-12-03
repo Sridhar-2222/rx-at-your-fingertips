@@ -11,7 +11,13 @@ const bi = (p: Prompt) => (
 );
 
 export function Names({ color, min, onDone }: { color: string; min: number; onDone: (n: string[]) => void }) {
-  const [list, setList] = useState<string[]>(["", ""]);
+  const [list, setList] = useState<string[]>(() => {
+    try {
+      const v = JSON.parse(localStorage.getItem("ananda-names") ?? "[]") as unknown;
+      if (Array.isArray(v) && v.length >= 2) return v.filter((x): x is string => typeof x === "string").slice(0, 8);
+    } catch { /* private mode: start empty */ }
+    return ["", ""];
+  });
   const names = list.map((x) => x.trim()).filter(Boolean);
   return (
     <div className="space-y-2">
@@ -32,7 +38,7 @@ export function Names({ color, min, onDone }: { color: string; min: number; onDo
           ➕ మరొకరు · Add
         </button>
       )}
-      <button type="button" disabled={names.length < min} className={`${BIG} text-white disabled:opacity-40`} style={{ background: color }} onClick={() => onDone(names)}>
+      <button type="button" disabled={names.length < min} className={`${BIG} text-white disabled:opacity-40`} style={{ background: color }} onClick={() => { try { localStorage.setItem("ananda-names", JSON.stringify(names)); } catch { /* ignore */ } onDone(names); }}>
         ▶ ఆట మొదలుపెట్టు · Start
       </button>
       {names.length < min && <p className="text-sm opacity-70">కనీసం {min} మంది · At least {min}</p>}
