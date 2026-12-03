@@ -1,10 +1,11 @@
-// Shared frame for every role screen: themed header band with Back · Home · Switch role · WhatsApp, Telugu + English
+// Shared frame for every role screen: themed header band with Back · Home · WhatsApp (each role is its own app: no switch button), Telugu + English
 // title, big tiles, and a voice button (reads the page aloud; "say a button name" opens it). No site header/footer and
 // no Lovable branding. Tiles only point at things that work: an "in WhatsApp" or "on this phone" tag says where.
 import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { wearRoleApp } from "@/lib/role-apps";
 import { useNavigate } from "@tanstack/react-router";
 import { OnlineAsk, useListen } from "@/components/speech-input";
-import { SWITCH_ROLE, THEMES, chatLink, matchTile, roleOf, type RoleId } from "@/lib/role-shell";
+import { THEMES, chatLink, matchTile, roleOf, type RoleId } from "@/lib/role-shell";
 
 export type Tile = {
   te: string;
@@ -44,7 +45,7 @@ export function RoleShell({ role, title, guide, tiles = [], children, homeHere =
     setHeard(t ? `${t.te} · ${t.en}` : `"${s}" — బటన్ దొరకలేదు · no button with that name`);
     if (t) open(t);
   });
-  useEffect(() => { document.documentElement.lang = "te"; return () => { try { window.speechSynthesis?.cancel(); } catch { /* none */ } }; }, []);
+  useEffect(() => { document.documentElement.lang = "te"; wearRoleApp(role); return () => { try { window.speechSynthesis?.cancel(); } catch { /* none */ } }; }, []);
   const back = () => { if (window.history.length > 1) window.history.back(); else void nav({ to: r.home }); };
   const navBtn = "flex min-h-11 items-center gap-1 rounded-full px-2.5 text-[13px] font-bold";
   const words = useMemo(() => tiles.map((t) => t.te).join(", "), [tiles]);
@@ -61,9 +62,6 @@ export function RoleShell({ role, title, guide, tiles = [], children, homeHere =
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" /></svg>హోమ్
             </a>
           )}
-          <a href={SWITCH_ROLE} className={navBtn} style={{ background: "rgba(255,255,255,.16)" }} aria-label="పాత్ర మార్చు · Switch role">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M17 1l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3" /></svg>మార్చు
-          </a>
           <a href={chatLink(r.chat)} className={`${navBtn} ml-auto`} style={{ background: "#25a35a", color: "#fff" }} aria-label="WhatsApp కి · Back to WhatsApp">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" /></svg>WhatsApp
           </a>
@@ -147,12 +145,12 @@ export function Icon({ name, size = 26 }: { name: string; size?: number }) {
 export function RoleNav({ role }: { role: RoleId }) {
   const th = THEMES[role];
   const r = roleOf(role);
+  useEffect(() => { wearRoleApp(role); }, [role]);
   const b = "flex min-h-11 items-center rounded-full px-3 text-sm font-bold";
   return (
     <nav className="mx-auto flex max-w-md items-center gap-2 px-3 py-2" style={{ background: th.band, color: th.bandText }} aria-label="Navigation">
       <button type="button" className={b} style={{ background: "rgba(255,255,255,.18)" }} onClick={() => { if (window.history.length > 1) window.history.back(); else window.location.href = r.home; }} aria-label="వెనక్కి · Back">‹ వెనక్కి</button>
       <a href={r.home} className={b} style={{ background: "rgba(255,255,255,.18)" }} aria-label="హోమ్ · Home">హోమ్</a>
-      <a href={SWITCH_ROLE} className={b} style={{ background: "rgba(255,255,255,.18)" }} aria-label="పాత్ర మార్చు · Switch role">మార్చు</a>
       <a href={chatLink(r.chat)} className={`${b} ml-auto`} style={{ background: "#25a35a", color: "#fff" }} aria-label="WhatsApp కి · Back to WhatsApp">WhatsApp</a>
     </nav>
   );
