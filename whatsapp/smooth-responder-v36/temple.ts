@@ -72,7 +72,7 @@ export type TempleOps = {
   playerUrl(token: string): string | null;
   botNumber: string;
   /** v46: a one-time link that opens the Temple screen signed in (15 minutes, single use), or null. */
-  webLink?(n: string, path?: "space"): Promise<string | null>;
+  webLink?(n: string, path?: "space" | "ananda"): Promise<string | null>;
   /** v48: the published WhatsApp Flow id for a screen, or null (then the typed chat steps are used, as before). */
   flowId?(name: FlowName): Promise<string | null>;
   /** v51 Decorate & share: the event's saved decoration (raw JSON) and its version, or null. */
@@ -106,6 +106,8 @@ const EXIT = /^(exit|exit temple|bye temple|బయటకు)$/iu;
 const DELETE = /^(delete temple|temple delete|గుడి తీసేయి)$/iu;
 const WEB = /^(temple screen|temple page|temple site|గుడి స్క్రీన్|గుడి పేజీ)$/iu;
 /** v74 Sanatana AI — Temple Space: the keyword sends the one-time link to /temple/space (same sign-in as the Temple screen). */
+/** v79 Ananda Vedika (issue #560): these words send the one-time link to /ananda. */
+const GAMES = /^(games|game|fun|ఆటలు|ఆనంద వేదిక|ananda vedika|ananda|anand vedika)$/iu;
 const SPACE = /^(సనాతన|భక్తులు|సనాతన ai|సనాతన్|sanatana|sanatana ai|sanatan|sanathana|sanathana ai|sanathan)$/iu;
 const SKIP = /^(skip|no|వద్దు|స్కిప్)$/iu;
 /** Words that belong to the rest of the bot: typed during a Temple step they leave Temple and go there. */
@@ -262,7 +264,8 @@ async function handleTempleMain(m: Inbound, lang: Lang, ops: TempleOps, now = Da
   const code = tap ? null : codeIn(text);
   const web = !tap && WEB.test(text);
   const space = !tap && SPACE.test(text);
-  const entry = !tap && (ENTRY.test(text) || web || space);
+  const games = !tap && GAMES.test(text);
+  const entry = !tap && (ENTRY.test(text) || web || space || games);
   const pj = (!tap && PUJARI.test(text)) || !!tap?.startsWith("td:pj:");
   const report = !tap ? REPORT_RE.exec(text) : null;
   const del = DELETE.test(text);
@@ -309,6 +312,7 @@ async function handleTempleMain(m: Inbound, lang: Lang, ops: TempleOps, now = Da
   if (code) { const keep = { wrong: u.state_data.wrong, wrong_at: u.state_data.wrong_at }; await save({ state: "menu", state_data: keep }); return await openInvite(m.from, u, code, ctx); }
   if (web) return await onTap(m, u, "td:web", save, ctx);
   if (space) return await onTap(m, u, "td:space", save, ctx);
+  if (games) return await onTap(m, u, "td:ananda", save, ctx);
   if (entry || tap === "td:menu") { await save({ state: "menu", state_data: {} }); return [menuOf(u)]; }
   if (tap) return await onTap(m, u, tap, save, ctx);
   return await onStep(m, u, text, save, ctx);
@@ -420,6 +424,12 @@ async function onTap(m: Inbound, u: TUser, tap: string, save: (p: Partial<TUser>
     const language: Lang = u.language === "te" ? "en" : "te";
     await save({ language, state: "menu", state_data: {} });
     return [menuOf({ ...u, language })];
+  }
+  if (tap === "td:ananda") {
+    await save({ state: "menu", state_data: {} });
+    const link = ops.webLink ? await ops.webLink(n, "ananda") : null;
+    if (!link) return [{ text: T(l, "ఆనంద వేదిక ఇప్పుడు అందుబాటులో లేదు. కొంచెం తర్వాత ప్రయత్నించండి.", "Ananda Vedika is not available right now. Please try again a little later."), buttons: menuBtn }];
+    return [{ text: T(l, "🎲 ఆనంద వేదిక — కలిసి ఆడుదాం! తెరవడానికి కింద నొక్కండి. ఈ బటన్ 15 నిమిషాలు, ఒక్కసారే పనిచేస్తుంది.", "🎲 Ananda Vedika — let's play together! Tap below to open. This button works once, for 15 minutes."), cta: { button: T(l, "ఆనంద వేదిక", "Ananda Vedika"), url: link } }];
   }
   if (tap === "td:space") {
     await save({ state: "menu", state_data: {} });
