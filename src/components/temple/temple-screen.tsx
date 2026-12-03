@@ -225,7 +225,7 @@ export function TempleScreen() {
             </p>
           </header>
 
-          <button type="button" className={`${primary} w-full`} onClick={() => go({ tab: "nitya" })}>🪔 నిత్య భక్తి · Nitya Bhakti</button>
+          <button type="button" className={`${primary} w-full`} onClick={() => go({ tab: "nitya" })}>🪔 నిత్య చింతన · Nitya Chintana</button>
           <div className="grid grid-cols-2 gap-2">
             <button type="button" className={soft} onClick={() => { document.getElementById("temple-live")?.scrollIntoView({ behavior: "smooth" }); void feed.refetch(); }}>🔴 {t(tu.liveNow)}</button>
             <button type="button" className={soft} onClick={() => go({ tab: "share" })}>📹 {t(tu.tabShare)}</button>
