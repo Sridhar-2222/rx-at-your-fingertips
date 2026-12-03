@@ -1,4 +1,4 @@
--- Ananda Vedika rooms (20261203200000). Synthetic numbers only: 919000090001 host, 919000090002 guest, 919000090003 stranger.
+-- Ananda Vedika rooms (20261203150426). Synthetic numbers only: 919000090001 host, 919000090002 guest, 919000090003 stranger.
 reset role;
 insert into public.temple_bot_users(phone_e164, display_name, role, language, registered_at) values
   ('919000090001', 'Host', 'watcher', 'te', now()), ('919000090002', 'Guest', 'watcher', 'te', now()), ('919000090003', 'Stranger', 'watcher', 'te', now());

@@ -22,7 +22,7 @@ describe("ananda rooms", () => {
     expect(roomErr("whatever")).toContain("·");
   });
   test("migration is additive and closed to visitors", () => {
-    const sql = readFileSync("supabase/migrations/20261203200000_ananda_rooms.sql", "utf8");
+    const sql = readFileSync("supabase/migrations/20261203150426_ananda_rooms.sql", "utf8");
     expect(sql).not.toMatch(/drop table(?! if exists public\.ananda)|alter table public\.(?!ananda)|delete from public\.(?!ananda)/i);
     expect(sql).toMatch(/grant execute on function public\.ananda_room_do\(text, text, jsonb\) to service_role;/);
     expect(sql).not.toMatch(/to anon/i);
