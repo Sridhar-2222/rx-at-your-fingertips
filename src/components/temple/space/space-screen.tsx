@@ -319,91 +319,101 @@ class Guard extends Component<
 }
 
 // ---------- Home ----------
+// Look follows the owner's picture (3 Dec 2026): maroon heading, golden arch with four maroon blocks, golden pillar.
 const TONE: Record<Block["tone"], string> = {
-  maroon: "bg-[#6e2a2c]",
-  sage: "bg-[#4d6350]",
-  slate: "bg-[#3e4a5c]",
-  copper: "bg-[#7f5536]",
+  maroon: "bg-[linear-gradient(180deg,#7a1f2a,#5e1520)]",
+  green: "bg-[linear-gradient(180deg,#1f6b45,#134d31)]",
+  brown: "bg-[linear-gradient(180deg,#7a4a22,#5a3416)]",
+  teal: "bg-[linear-gradient(180deg,#14615a,#0d4540)]",
+  plum: "bg-[linear-gradient(180deg,#6c2347,#4d1633)]",
 };
+const GOLD = "linear-gradient(160deg,#f2dca0 0%,#d9b76a 45%,#b98f42 100%)";
+const GOLD_LINE = "inset 0 0 0 2px rgba(255,236,170,.75), 0 1px 3px rgba(60,30,0,.35)";
 const STONE = "linear-gradient(160deg,#d8ccb2 0%,#c2b394 45%,#a99a7c 100%)";
 const BLOCK =
-  "flex h-full w-full flex-col items-center gap-0.5 px-1.5 text-center leading-tight text-[#f6eedd] shadow-[inset_0_0_0_1px_rgba(255,240,215,.22)] transition active:brightness-110 focus-visible:outline focus-visible:outline-4 focus-visible:-outline-offset-4 focus-visible:outline-white";
+  "flex h-full w-full flex-col items-center justify-center gap-0.5 px-1 text-center leading-tight text-[#fbeccb] transition active:brightness-110 focus-visible:outline focus-visible:outline-4 focus-visible:-outline-offset-4 focus-visible:outline-white";
 
 function BlockButton({
   b,
   go,
   className = "",
-  low = false,
 }: {
   b: Block;
   go: (v: View) => void;
   className?: string;
-  /** text near the bottom, where the slanted outline cuts less */
-  low?: boolean;
 }) {
   return (
     <button
       type="button"
       onClick={() => go(b.id)}
-      className={`${BLOCK} ${low ? "justify-end pb-3" : "justify-center"} ${TONE[b.tone]} ${className}`}
+      style={{ boxShadow: GOLD_LINE }}
+      className={`${BLOCK} rounded-xl ${TONE[b.tone]} ${className}`}
     >
-      <span aria-hidden className="text-lg">
+      <span aria-hidden className="text-lg leading-none">
         {b.icon}
       </span>
-      <span className="text-[12px] font-bold [overflow-wrap:anywhere] sm:text-base">{b.te}</span>
-      {b.sub && (
-        <span className="text-[10px] opacity-85 [overflow-wrap:anywhere] sm:text-xs">{b.sub}</span>
-      )}
+      <span className="text-[12px] font-bold [overflow-wrap:anywhere] sm:text-sm">{b.te}</span>
+      {b.sub && <span className="text-[10px] opacity-85 sm:text-xs">{b.sub}</span>}
     </button>
   );
 }
 
-/** The letter A: a stone silhouette with three rows of buttons clipped to its slanted outline. */
-function LetterA({ go }: { go: (v: View) => void }) {
-  const [apex, crossL, crossR, legL, legR] = A_BLOCKS as [Block, Block, Block, Block, Block];
+/** Golden temple arch: the "ఆలయాలు" heading button on top, four blocks in a 2 x 2 window. */
+function TempleArch({ go }: { go: (v: View) => void }) {
+  const [head, ...four] = A_BLOCKS as [Block, Block, Block, Block, Block];
   return (
-    <div className="relative h-full" role="group" aria-label="A">
+    <div className="relative h-full" role="group" aria-label="ఆలయాలు">
       <div
-        aria-hidden
-        className="absolute -inset-1.5"
-        style={{ background: STONE, clipPath: "polygon(34% 0,66% 0,100% 100%,0 100%)" }}
-      />
-      <div className="relative grid h-full grid-rows-3 gap-1.5 pt-1.5">
-        <div style={{ clipPath: "polygon(34% 0,66% 0,77.3% 100%,22.7% 100%)" }}>
-          <BlockButton b={apex} go={go} />
-        </div>
-        <div
-          className="grid grid-cols-2 gap-1.5"
-          style={{ clipPath: "polygon(22.7% 0,77.3% 0,88.7% 100%,11.3% 100%)" }}
+        className="flex h-full flex-col rounded-t-[999px] p-2 pt-5"
+        style={{ background: GOLD, boxShadow: "0 3px 8px rgba(80,50,10,.35)" }}
+      >
+        <button
+          type="button"
+          onClick={() => go(head.id)}
+          style={{ boxShadow: GOLD_LINE }}
+          className="mx-auto flex min-h-14 w-[86%] items-center justify-center gap-1 rounded-t-[999px] bg-[linear-gradient(180deg,#7a1f2a,#5e1520)] pt-3 text-lg font-bold text-[#fbeccb] focus-visible:outline focus-visible:outline-4 focus-visible:outline-white"
         >
-          <BlockButton b={crossL} go={go} className="pl-[29%]" low />
-          <BlockButton b={crossR} go={go} className="pr-[29%]" low />
-        </div>
+          <span aria-hidden>🛕</span> {head.te}
+        </button>
         <div
-          className="grid grid-cols-2 gap-x-[12%]"
-          style={{ clipPath: "polygon(11.3% 0,88.7% 0,100% 100%,0 100%)" }}
+          className="mt-1.5 grid flex-1 grid-cols-2 grid-rows-2 gap-1.5 rounded-lg p-1.5"
+          style={{ background: "linear-gradient(180deg,#e7cd8a,#c89f4e)" }}
         >
-          <BlockButton b={legL} go={go} className="pl-[14%]" />
-          <BlockButton b={legR} go={go} className="pr-[14%]" />
+          {four.map((b) => (
+            <BlockButton key={b.te} b={b} go={go} />
+          ))}
         </div>
       </div>
     </div>
   );
 }
 
-/** The letter I: a stone pillar with cap and base, four buttons stacked. */
-function LetterI({ go }: { go: (v: View) => void }) {
+/** Golden pillar: lotus capital, six blocks, lotus base. */
+function GoldPillar({ go }: { go: (v: View) => void }) {
+  const FLUTES = "repeating-linear-gradient(90deg, rgba(120,80,20,.14) 0 2px, transparent 2px 8px)";
+  const bar = (cls: string) => (
+    <div
+      aria-hidden
+      className={cls}
+      style={{ background: GOLD, boxShadow: "0 1px 2px rgba(60,30,0,.4)" }}
+    />
+  );
   return (
-    <div className="flex h-full flex-col" role="group" aria-label="I">
-      <div aria-hidden className="-mx-2 h-3 rounded-t-md" style={{ background: STONE }} />
-      <div className="flex flex-1 flex-col gap-1.5 p-1.5" style={{ background: STONE }}>
+    <div className="flex h-full flex-col drop-shadow-md" role="group" aria-label="సేవలు">
+      {bar("-mx-1 h-3 rounded-t-md")}
+      {bar("mt-px h-1.5")}
+      <div
+        className="mx-0.5 flex flex-1 flex-col gap-1.5 px-1.5 py-2"
+        style={{ background: `${FLUTES}, ${GOLD}` }}
+      >
         {I_BLOCKS.map((b) => (
-          <div key={b.id} className="flex-1 overflow-hidden rounded-md">
-            <BlockButton b={b} go={go} />
+          <div key={b.te} className="flex-1 overflow-hidden rounded-xl">
+            <BlockButton b={b} go={go} className="!px-0.5" />
           </div>
         ))}
       </div>
-      <div aria-hidden className="-mx-2 h-3 rounded-b-md" style={{ background: STONE }} />
+      {bar("mb-px h-1.5")}
+      {bar("-mx-1 h-3 rounded-b-md")}
     </div>
   );
 }
@@ -434,20 +444,9 @@ function Home({
           "radial-gradient(ellipse at 50% 0%, rgba(255,255,255,.65), transparent 60%), repeating-linear-gradient(90deg, rgba(120,104,78,.05) 0 2px, transparent 2px 46px)",
       }}
     >
-      {/* Heading: Telugu "సనాతన" only; the letters A and I below finish "సనాతన AI". */}
-      <div className="mx-auto max-w-sm rounded-t-[56px] p-1.5" style={{ background: STONE }}>
-        <div className="rounded-t-[50px] bg-[#6b2328] px-4 pb-3 pt-2 text-center text-[#f1e2c6] shadow-[inset_0_0_0_1px_rgba(241,226,198,.25)]">
-          <div aria-hidden className="text-xl leading-none">
-            ॐ
-          </div>
-          <h1 className="font-display text-5xl font-bold leading-tight sm:text-6xl">
-            సనాతన<span className="sr-only"> AI</span>
-          </h1>
-        </div>
-      </div>
-
-      <div className="relative mt-3 sm:grid sm:grid-cols-[minmax(150px,1fr)_auto] sm:items-end sm:gap-4">
-        {/* Priest: desktop/tablet at the left of the letters; phones get him on the steps below. Never over a button. */}
+      {/* Board = heading arch + letters A and I in ONE column, so the arch is centred over the whole board.
+          Priest: wide screens at the left of the board; phones get him on the steps below. Never over a button. */}
+      <div className="sm:grid sm:grid-cols-[minmax(150px,1fr)_auto] sm:items-end sm:gap-4">
         <img
           src="/sanatana-pujari.webp"
           alt=""
@@ -455,9 +454,22 @@ function Home({
           height={504}
           className="pointer-events-none hidden w-full max-w-[220px] justify-self-end drop-shadow-md sm:block"
         />
-        <div className="mx-auto grid h-[330px] w-full max-w-[400px] grid-cols-[2.6fr_1fr] gap-3 sm:h-[380px]">
-          <LetterA go={go} />
-          <LetterI go={go} />
+        <div className="mx-auto w-full max-w-[400px] px-2">
+          {/* Heading: Telugu "సనాతన" only; the letters A and I below finish "సనాతన AI". */}
+          <div className="rounded-t-[56px] p-1.5" style={{ background: GOLD }}>
+            <div className="rounded-t-[50px] bg-[linear-gradient(180deg,#7a1f2a,#5a121c)] px-4 pb-3 pt-2 text-center text-[#fbeccb] shadow-[inset_0_0_0_1px_rgba(255,236,170,.4)]">
+              <div aria-hidden className="text-xl leading-none">
+                ॐ
+              </div>
+              <h1 className="font-display text-5xl font-bold leading-tight sm:text-6xl">
+                సనాతన<span className="sr-only"> AI</span>
+              </h1>
+            </div>
+          </div>
+          <div className="mt-3 grid h-[400px] grid-cols-[1.9fr_1fr] gap-2.5 sm:h-[440px]">
+            <TempleArch go={go} />
+            <GoldPillar go={go} />
+          </div>
         </div>
       </div>
 
