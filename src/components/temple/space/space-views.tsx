@@ -1,7 +1,7 @@
 // Devotee screens of Sanatana AI. Read-only views plus the devotee's own actions (join a programme, send a picture,
 // ask for pilgrimage help, raise a complaint). Pujari tools live only in space-pujari.tsx. Rules are in the database.
 import { useEffect, useState, type ReactNode } from "react";
-import { PROGRAMME_KINDS, spaceProgrammes, type Programme } from "@/lib/temple-space";
+import { PROGRAMME_KINDS, mapsLink, programmeAudio, spaceProgrammes, type Programme } from "@/lib/temple-space";
 import { embedOf, whenText } from "@/lib/temple";
 import {
   SUBS,
@@ -198,7 +198,29 @@ export function LiveView({ pub }: { pub: Pub }) {
   );
 }
 
-// ---------- Sadhana: yoga, meditation, bhajan by groups, live or recorded ----------
+// ---------- Gudi / Daiva Karya Vedika: yoga, meditation, bhajan by groups: live, video, audio clip, live location ----------
+function ProgrammeBody({ p }: { p: Programme }) {
+  const [audio, setAudio] = useState<string | null>(null);
+  useEffect(() => {
+    if (!p.has_audio) return;
+    let off = false;
+    void programmeAudio(p.id).then((a) => { if (!off) setAudio(a); }).catch(() => undefined);
+    return () => { off = true; };
+  }, [p.id, p.has_audio]);
+  return (
+    <div className="space-y-2">
+      {p.youtube_id && <Video id={p.youtube_id} title={p.title} />}
+      {p.has_audio && (audio ? <audio controls src={audio} className="w-full" /> : <p className="text-sm opacity-75">🎧 …</p>)}
+      {p.lat != null && p.lng != null && (
+        <a href={mapsLink(p.lat, p.lng)} target="_blank" rel="noreferrer" className={`${SOFT} w-full`}>
+          📍 {p.place ?? "ప్రదేశం"} · Maps లో చూడండి
+        </a>
+      )}
+    </div>
+  );
+}
+
+// ---------- (Vedika list) ----------
 export function SadhanaView({ pub }: { pub: Pub }) {
   const temple = pub?.temple?.id ?? null;
   const [list, setList] = useState<Programme[] | null>(null);
@@ -212,7 +234,7 @@ export function SadhanaView({ pub }: { pub: Pub }) {
     <div className="space-y-3">
       <div>
         <h2 className="text-xl font-bold">యోగా · ధ్యానం · భజన</h2>
-        <p className="text-sm opacity-75">Yoga, meditation and bhajan by groups — live or recorded</p>
+        <p className="text-sm opacity-75">Live video, recorded video, audio clip and live location</p>
       </div>
       {list === null && <Empty t="…" />}
       {list?.map((p) => {
@@ -222,17 +244,49 @@ export function SadhanaView({ pub }: { pub: Pub }) {
             key={p.id}
             badge={p.mode === "live" ? "LIVE" : "రికార్డ్"}
             title={`${k.icon} ${p.title}`}
-            caption={`${p.group_name} · ${k.te}${p.starts_at ? ` · ${whenText(p.starts_at)}` : ""}`}
+            caption={`${p.group_name} · ${k.te}${p.place ? ` · 📍 ${p.place}` : ""}${p.starts_at ? ` · ${whenText(p.starts_at)}` : ""}`}
             share={() => void share(p.title, p.group_name)}
             label={{ te: "కార్యక్రమం తెరవండి", en: "Open programme" }}
           >
-            <Video id={p.youtube_id} title={p.title} />
+            <ProgrammeBody p={p} />
           </OpenCard>
         );
       })}
       {list?.length === 0 && (
         <Empty t="ఇంకా కార్యక్రమాలు పెట్టలేదు. పూజారి యోగా, ధ్యానం, భజన కార్యక్రమం పెట్టగానే ఇక్కడ కనిపిస్తుంది." />
       )}
+    </div>
+  );
+}
+
+// ---------- Seva · Danam · Sahayam: volunteers, donations and help in one screen ----------
+export function SevaView({ pub, me, signedIn, act, go, preset }: {
+  pub: Pub; me?: SpaceMe | undefined; signedIn: boolean; act: Act; go: (v: View) => void; preset: string;
+}) {
+  const parts = [
+    { id: "seva", icon: "🤝", te: "సేవకులు" },
+    { id: "danam", icon: "🏺", te: "దానం" },
+    { id: "help", icon: "🤲", te: "సహాయం" },
+  ] as const;
+  const [part, setPart] = useState<(typeof parts)[number]["id"]>("seva");
+  return (
+    <div className="space-y-3">
+      <div className="grid grid-cols-3 gap-2" role="tablist">
+        {parts.map((x) => (
+          <button
+            key={x.id}
+            role="tab"
+            aria-selected={part === x.id}
+            onClick={() => setPart(x.id)}
+            className={`${part === x.id ? GO : SOFT} min-h-12 flex-col text-base`}
+          >
+            <span aria-hidden>{x.icon}</span> {x.te}
+          </button>
+        ))}
+      </div>
+      {part === "seva" && <DevoteesView pub={pub} me={me} signedIn={signedIn} act={act} />}
+      {part === "danam" && <SpecialView pub={pub} me={me} act={act} go={go} />}
+      {part === "help" && <SupportView act={act} signedIn={signedIn} preset={preset} />}
     </div>
   );
 }

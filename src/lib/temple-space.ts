@@ -42,8 +42,12 @@ export type Programme = {
   group_name: string;
   kind: ProgrammeKind;
   title: string;
-  youtube_id: string;
+  youtube_id: string | null;
   mode: "live" | "recorded";
+  has_audio?: boolean;
+  place?: string | null;
+  lat?: number | null;
+  lng?: number | null;
   starts_at: string | null;
   temple: string;
   temple_name: string;
@@ -117,6 +121,20 @@ export async function spaceProgrammes(temple: string | null): Promise<Programme[
     return [];
   }
 }
+export const programmeAudio = (id: string) =>
+  call<string | null>("temple_space_programme_audio", { p_id: id });
+/** Audio clips are stored inside the row (no file storage), so they must stay short: about 30 seconds. */
+export const MAX_AUDIO_BYTES = 250_000;
+export function audioToDataUrl(file: File): Promise<string> {
+  if (file.size > MAX_AUDIO_BYTES) return Promise.reject(new Error("bad_audio"));
+  return new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => res(String(r.result));
+    r.onerror = () => rej(new Error("bad_audio"));
+    r.readAsDataURL(file);
+  });
+}
+export const mapsLink = (lat: number, lng: number) => `https://www.google.com/maps?q=${lat},${lng}`;
 export const programmeDo = <R = unknown>(
   key: string,
   op: "add" | "end" | "del",
@@ -142,6 +160,8 @@ export function spaceErr(e: unknown): string {
   if (/too_often/.test(m)) return "ఈ రోజుకు చాలు, రేపు మళ్ళీ ప్రయత్నించండి";
   if (/rights_needed/.test(m)) return "ఫోటో మీదేనా, అనుమతితో వాడుతున్నారా — ఒకటి ఎంచుకోండి";
   if (/too_many/.test(m)) return "ఇప్పటికే 20 కథనాలు ఉన్నాయి, కొన్ని తొలగించండి";
+  if (/bad_audio/.test(m)) return "ఆడియో చిన్నదిగా ఉండాలి (30 సెకన్ల లోపు, 250 KB లోపు)";
+  if (/bad_place/.test(m)) return "ప్రదేశం సరిగా లేదు";
   if (/bad_choice/.test(m)) return "ఎంపిక సరిగా లేదు";
   if (/bad_time/.test(m)) return "తేదీ సరిగా లేదు";
   return "కాసేపటి తర్వాత మళ్ళీ ప్రయత్నించండి";

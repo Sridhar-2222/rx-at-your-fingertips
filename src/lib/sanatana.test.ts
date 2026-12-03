@@ -38,14 +38,12 @@ describe("Sanatana AI (issue #537)", () => {
       "పుణ్యక్షేత్ర సమాచారం",
       "తీర్థయాత్రలు సహాయం",
     ]);
-    expect(I_BLOCKS.map((b) => b.te)).toEqual(["సేవకులు", "జ్ఞానం", "దానం", "కుటుంబ వేదిక"]);
+    expect(I_BLOCKS.map((b) => b.te)).toEqual(["సేవ · దానం · సహాయం", "జ్ఞానం", "గుడి / దైవ కార్య వేదిక"]);
     expect(LIFE_BLOCK.te).toBe("జీవన విధానం");
     expect(ROW_BLOCKS.map((b) => b.te)).toEqual([
       "కృతువులు",
       "పండుగలు",
       "ఆచారాలు",
-      "సహాయం",
-      "విశ్వాసం",
     ]);
     const ids = new Set(
       [...A_BLOCKS, ...I_BLOCKS, ...ROW_BLOCKS, OTHERS_BLOCK, LIFE_BLOCK, SADHANA_BLOCK].map((b) => b.id),
@@ -60,10 +58,9 @@ describe("Sanatana AI (issue #537)", () => {
       "special",
       "pilgrimage",
       "family",
-      "devotees",
+      "seva",
       "knowledge",
       "others",
-      "support",
     ])
       expect(ids.has(id as never)).toBe(true);
   });
@@ -141,6 +138,26 @@ describe("Sanatana AI (issue #537)", () => {
       const src = readFileSync(new URL(`../components/temple/space/${f}`, import.meta.url), "utf8");
       expect(src).not.toMatch(/medicine|prescription|మందు/i);
     }
+  });
+});
+
+describe("vedika space", () => {
+  test("volunteers, donations and help share one tile; Family Space stays on the big button", () => {
+    expect(I_BLOCKS[0]!.id).toBe("seva");
+    expect(LIFE_BLOCK.id).toBe("family");
+    expect(paletteOf("seva")).toBe(PALETTES.family);
+  });
+  test("audio and location migration is additive and keeps the size limits", async () => {
+    const { readFileSync } = await import("node:fs");
+    const sql = readFileSync("supabase/migrations/20261203170000_vedika_audio_location.sql", "utf8");
+    expect(sql).not.toMatch(/drop\s+(table|function|column)/i);
+    expect(sql).toContain("<= 400000");
+    expect(sql).toContain("temple_space_programme_audio");
+  });
+  test("audio over the size limit is refused before upload", async () => {
+    const { audioToDataUrl, MAX_AUDIO_BYTES } = await import("./temple-space");
+    const big = { size: MAX_AUDIO_BYTES + 1 } as unknown as File;
+    await expect(audioToDataUrl(big)).rejects.toThrow("bad_audio");
   });
 });
 
