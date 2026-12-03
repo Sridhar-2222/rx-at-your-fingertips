@@ -1,4 +1,4 @@
--- Sanatana AI temple stories and photo rights (20261203130000). Synthetic numbers only.
+-- Sanatana AI temple stories and photo rights (20261203124234). Synthetic numbers only.
 -- 919000070001 Pujari-owner (added the temple), 919000070002 devotee.
 reset role;
 insert into public.temple_bot_users(phone_e164, display_name, role, language, registered_at) values
