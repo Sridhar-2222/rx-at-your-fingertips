@@ -8,6 +8,7 @@ export type View =
   | "temples"
   | "live"
   | "sadhana"
+  | "seva"
   | "daily"
   | "special"
   | "pilgrimage"
@@ -25,6 +26,7 @@ export const VIEWS: View[] = [
   "temples",
   "live",
   "sadhana",
+  "seva",
   "daily",
   "special",
   "pilgrimage",
@@ -56,26 +58,25 @@ export const A_BLOCKS: Block[] = [
   { id: "temples", icon: "⭐", te: "పుణ్యక్షేత్ర సమాచారం", tone: "teal" },
   { id: "pilgrimage", icon: "🪔", te: "తీర్థయాత్రలు సహాయం", tone: "maroon" },
 ];
-/** Pillar at the right, top to bottom. */
+/** Pillar at the right, top to bottom (owner, 3 Dec 2026: volunteers, donations and help are one tile). */
 export const I_BLOCKS: Block[] = [
-  { id: "devotees", icon: "🤝", te: "సేవకులు", tone: "green" },
+  { id: "seva", icon: "🤝", te: "సేవ · దానం · సహాయం", tone: "green" },
   { id: "knowledge", icon: "📖", te: "జ్ఞానం", tone: "brown" },
-  { id: "special", icon: "🏺", te: "దానం", sub: "భిక్ష · సేవ", tone: "maroon" },
-  { id: "family", icon: "👪", te: "కుటుంబ వేదిక", sub: "Family Space", tone: "brown" },
+  { id: "sadhana", icon: "🛕", te: "గుడి / దైవ కార్య వేదిక", tone: "maroon" },
 ];
 /** The big button under the heading (way of life), where the subtitle used to be. */
 export const LIFE_BLOCK: Block = { id: "family", icon: "🌿", te: "జీవన విధానం", tone: "brown" };
-/** Row of five tiles under the board. */
+/** Row of three tiles under the board. */
 export const ROW_BLOCKS: Block[] = [
   { id: "special", icon: "🔥", te: "కృతువులు", tone: "maroon" },
   { id: "special", icon: "🏺", te: "పండుగలు", tone: "maroon" },
   { id: "knowledge", icon: "🐚", te: "ఆచారాలు", tone: "maroon" },
-  { id: "support", icon: "🤲", te: "సహాయం", tone: "maroon" },
-  { id: "devotees", icon: "👥", te: "విశ్వాసం", tone: "maroon" },
 ];
 /** Other Bharose Services (central role registry): a pill beside Help, not a tile. */
-/** Yoga, meditation and bhajan programmes by groups, live or recorded (owner, 3 Dec 2026). */
-export const SADHANA_BLOCK: Block = { id: "sadhana", icon: "🧘", te: "సాధన", tone: "green" };
+/** Temple / divine works platform: yoga, meditation and bhajan programmes, live or recorded (owner, 3 Dec 2026). */
+export const SADHANA_BLOCK: Block = I_BLOCKS[2]!;
+/** Admin control panel button beside Mahadev · Pujari. */
+export const ADMIN_BLOCK = { id: "pujari" as View, icon: "🛡", te: "అడ్మిన్" };
 export const OTHERS_BLOCK: Block = { id: "others", icon: "✳", te: "ఇతర సేవలు", tone: "maroon" };
 
 export type Palette = {
@@ -160,7 +161,7 @@ export function paletteOf(v: View): Palette {
   if (v === "mahadev" || v === "pujari") return PALETTES.mahadev;
   if (v === "live" || v === "temples" || v === "sadhana") return PALETTES.darshan;
   if (v === "daily" || v === "special" || v === "pilgrimage") return PALETTES.programs;
-  if (v === "family" || v === "others" || v === "devotees" || v === "knowledge")
+  if (v === "family" || v === "seva" || v === "others" || v === "devotees" || v === "knowledge")
     return PALETTES.family;
   if (v === "membership" || v === "support") return PALETTES.membership;
   return PALETTES.home;
@@ -170,7 +171,8 @@ export const TITLES: Record<View, string> = {
   home: "సనాతన AI",
   temples: "ఆలయాలు",
   live: "ప్రత్యక్ష దర్శనం",
-  sadhana: "సాధన · యోగా, ధ్యానం",
+  sadhana: "గుడి / దైవ కార్య వేదిక",
+  seva: "సేవ · దానం · సహాయం",
   daily: "నిత్య కార్యక్రమాలు",
   special: "ప్రత్యేక కార్యక్రమాలు",
   pilgrimage: "తీర్థయాత్రల సహాయం",

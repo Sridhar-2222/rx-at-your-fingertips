@@ -20,7 +20,7 @@ import {
   I_BLOCKS,
   ROW_BLOCKS,
   OTHERS_BLOCK,
-  SADHANA_BLOCK,
+  ADMIN_BLOCK,
   LIFE_BLOCK,
   PALETTES,
   TITLES,
@@ -39,6 +39,7 @@ import {
   KnowledgeView,
   LiveView,
   SadhanaView,
+  SevaView,
   MahadevView,
   MembershipView,
   OthersView,
@@ -53,6 +54,7 @@ const TEMPLE_VIEWS: View[] = [
   "temples",
   "live",
   "sadhana",
+  "seva",
   "daily",
   "special",
   "pilgrimage",
@@ -242,6 +244,9 @@ export function SpaceScreen() {
               {view === "temples" && <TemplesView pub={pub} go={go} />}
               {view === "live" && <LiveView pub={pub} />}
               {view === "sadhana" && <SadhanaView pub={pub} />}
+              {view === "seva" && (
+                <SevaView pub={pub} me={me.data} signedIn={!!key} act={act} go={go} preset={supportText} />
+              )}
               {view === "daily" && <DailyView pub={pub} />}
               {view === "special" && <SpecialView pub={pub} me={me.data} act={act} go={go} />}
               {view === "pilgrimage" && <PilgrimageView act={act} />}
@@ -433,17 +438,17 @@ function GoldPillar({ go }: { go: (v: View) => void }) {
   );
 }
 
-/** Five tiles under the board. */
+/** Three tiles under the board. */
 function TileRow({ go }: { go: (v: View) => void }) {
   return (
-    <div className="mt-3 grid grid-cols-5 gap-1.5" role="group" aria-label="మరిన్ని">
+    <div className="mt-3 grid grid-cols-3 gap-1.5" role="group" aria-label="మరిన్ని">
       {ROW_BLOCKS.map((b) => (
         <button
           key={b.te}
           type="button"
           onClick={() => go(b.id)}
           style={{ background: TONE[b.tone], boxShadow: `${GOLD_LINE}, 0 0 0 2px #d9b052` }}
-          className="flex min-h-[72px] flex-col items-center justify-center gap-0.5 rounded-xl px-0.5 text-center text-[11px] font-bold leading-tight text-[#fbeccb] focus-visible:outline focus-visible:outline-4 focus-visible:outline-[#5a121c]"
+          className="flex min-h-[72px] flex-col items-center justify-center gap-0.5 rounded-xl px-0.5 text-center text-[13px] font-bold leading-tight text-[#fbeccb] focus-visible:outline focus-visible:outline-4 focus-visible:outline-[#5a121c]"
         >
           <span aria-hidden className="text-xl">
             {b.icon}
@@ -583,12 +588,6 @@ function Home({
         </button>
         <div className="flex flex-wrap justify-center gap-2 text-sm">
           <button
-            onClick={() => go(SADHANA_BLOCK.id)}
-            className="min-h-11 rounded-full border border-[#cdbfa3] bg-[#faf7f0] px-4 font-semibold"
-          >
-            {SADHANA_BLOCK.icon} {SADHANA_BLOCK.te} · యోగా ధ్యానం
-          </button>
-          <button
             onClick={() => go(OTHERS_BLOCK.id)}
             className="min-h-11 rounded-full border border-[#cdbfa3] bg-[#faf7f0] px-4 font-semibold"
           >
@@ -599,6 +598,12 @@ function Home({
             className="min-h-11 rounded-full border border-[#cdbfa3] bg-[#faf7f0] px-4 font-semibold"
           >
             🔱 మహాదేవ్ · పూజారి
+          </button>
+          <button
+            onClick={() => go(ADMIN_BLOCK.id)}
+            className="min-h-11 rounded-full border border-[#cdbfa3] bg-[#faf7f0] px-4 font-semibold"
+          >
+            {ADMIN_BLOCK.icon} {ADMIN_BLOCK.te}
           </button>
           <button
             onClick={() => window.location.reload()}
