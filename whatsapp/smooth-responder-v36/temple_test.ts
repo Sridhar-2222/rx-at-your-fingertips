@@ -630,6 +630,7 @@ Deno.test("temple v74: సనాతన sends a one-time link to /temple/space th
     const r = await say(db, A, word);
     assert(r!.some((o) => o.cta?.url.includes("/temple/space?c=0123456789abcdef01234567")));
     assert(!allText(r).includes("http"));
+    assertEquals(r!.length, 1); // v77: one screen button only, no extra menu message
   }
   assertEquals(seen, ["space", "space", "space", "space"]);
   const { cleanBody, hostsFrom } = await import("./chatonly.ts");
