@@ -3,7 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 // behind the bot's "Fingertip screen" button. More screens (learn & teach, personal space) stay listed below.
 import { useEffect } from "react";
 import { LIFE_INSIDE } from "@/lib/life";
-import { ROLES, THEMES, chatLink } from "@/lib/role-shell";
+import { PAUSED_ROLES, ROLES, THEMES, chatLink } from "@/lib/role-shell";
 import { LIBRARY, SCREENS } from "@/lib/screens-hub";
 import { AutoArt, Person } from "@/components/role/art";
 
@@ -33,7 +33,7 @@ function ScreensPage() {
         <a href={chatLink("Hi")} className="flex min-h-11 items-center rounded-full px-4 text-sm font-bold text-white" style={{ background: "#25a35a" }}>WhatsApp</a>
       </div>
       <div className="grid grid-cols-2 gap-3">
-        {ROLES.filter((r) => !LIFE_INSIDE.includes(r.id)).map((r) => {
+        {ROLES.filter((r) => !LIFE_INSIDE.includes(r.id) && !PAUSED_ROLES.includes(r.id)).map((r) => {
           const th = THEMES[r.id];
           return (
             <a key={r.id} href={r.home} className="flex min-h-[132px] flex-col justify-between rounded-3xl p-3 shadow-sm" style={{ background: th.band, color: th.bandText }}>

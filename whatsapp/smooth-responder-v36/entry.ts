@@ -11,7 +11,7 @@
 // Rules kept: no medicine words (WhatsApp rule 00); STOP/consent is checked by the caller before this runs; a ride
 // already in progress keeps its own replies (AUTO then falls through to the auto flow).
 import type { Lang, Out } from "./bot.ts";
-import { homeMenu } from "./homemenu.ts";
+import { AUTO_PAUSED, AUTO_WORDS, autoPausedOut, homeMenu } from "./homemenu.ts";
 
 export type Service = "auto" | "jobs";
 export type Role = "passenger" | "driver" | "jobseeker" | "employer";
@@ -74,7 +74,7 @@ function switchOut(lang: Lang): Out {
   return {
     text: T(lang, "ఏ సేవ కావాలి?", "Which service do you want?"),
     buttons: [
-      { id: "ent.a", title: T(lang, "🛺 ఆటో", "🛺 Auto") },
+      ...(AUTO_PAUSED ? [] : [{ id: "ent.a", title: T(lang, "🛺 ఆటో", "🛺 Auto") }]),
       { id: "ent.j", title: T(lang, "💼 ఉద్యోగాలు", "💼 Jobs") },
       { id: "ent.more", title: T(lang, "➕ ఇతర సేవలు", "➕ Other services") },
     ],
@@ -117,6 +117,11 @@ export function planEntry(x: EntryInput): EntryPlan | undefined {
   if (x.media) return undefined;
   const t = x.text.trim();
   if (!t) return undefined;
+  // v81: the auto service is paused — its words and buttons answer with one line; a saved passenger/driver role opens the menu.
+  if (AUTO_PAUSED) {
+    if (AUTO_WORDS.test(t)) return { kind: "reply", out: [autoPausedOut(x.lang)] };
+    if (HI_WORDS.test(t) && !x.jobsWaiting && x.pref && (x.pref.role === "passenger" || x.pref.role === "driver")) return { kind: "reply", out: homeMenu(x.lang) };
+  }
 
   // Buttons from the entrance cards.
   const role = ({ "ent.a.p": "passenger", "ent.a.d": "driver", "ent.j.s": "jobseeker", "ent.j.e": "employer" } as Record<string, Role>)[t];

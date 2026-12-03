@@ -45,6 +45,9 @@ export const ROLES: Role[] = [
   { id: "parentkids", te: "పిల్లల తల్లిదండ్రులు", en: "Parents with children", home: "/kids?s=parent", chat: "KIDS" },
 ];
 
+/** Auto service is paused (needs RTA permission). Pages and data stay; only menus hide these roles. */
+export const PAUSED_ROLES: RoleId[] = ["driver", "passenger"];
+
 export const roleOf = (id: RoleId): Role => ROLES.find((r) => r.id === id)!;
 export const SWITCH_ROLE = "/screens";
 export const chatLink = (word: string) => `https://wa.me/${WHATSAPP_BOT_NUMBER}?text=${encodeURIComponent(word)}`;

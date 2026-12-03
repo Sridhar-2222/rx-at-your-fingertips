@@ -10,10 +10,18 @@ import type { Inbound, Lang, Out } from "./bot.ts";
 const LIVE_APP = "https://rx-fingertip.lovable.app";
 const T = (lang: Lang, te: string, en: string) => (lang === "te" ? te : en);
 
+/** v81 (owner, 3 Dec 2026): the auto / ride service is switched off everywhere until RTA permission is in place (state level
+ *  permission and deposit needed). Nothing is deleted: set this to false to bring it back. No auto row, entrance, word or role shows. */
+export const AUTO_PAUSED = true;
+/** Chat words, button ids and list rows that belong only to the paused auto service. */
+export const AUTO_WORDS = /^(auto|🛺|ఆటో|ఆటొ|ఆటో కావాలి|driver|డ్రైవర్|later|ent\.a(\.[pd])?|ent\.book|hm\.auto|hm\.r\.(passenger|driver))$/iu;
+export const autoPausedOut = (lang: Lang): Out => ({ text: T(lang,
+  "🛺 ఆటో సేవ ప్రస్తుతం అందుబాటులో లేదు. మిగతా సేవల కోసం 0 పంపండి.",
+  "🛺 The auto service is not available right now. Send 0 for the other services.") });
+
 /** Row id → [Telugu title, English title, short note (te), short note (en), the chat word it triggers]. */
 const LEGACY_ROWS: Record<string, [string, string, string, string, string]> = {
   "hm.kids": ["🧒 పిల్లల ఆటలు", "🧒 Kids", "కథలు, లెక్కలు, బొమ్మలు", "Riddles, maths, drawing", "KIDS"],
-  "hm.auto": ["🛺 ఆటో", "🛺 Auto", "ఆటో బుక్ చేయండి", "Book an auto", "AUTO"],
   "hm.temple": ["🛕 గుడి వాకిలి", "🛕 Temple", "దర్శనం, పూజ, ఆశీర్వాదం", "Darshan, pooja, blessings", "TEMPLE"],
   "hm.nitya": ["🪔 నిత్య భక్తి", "🪔 Nitya Bhakti", "మీ దేవుడు, మంత్రం, రోజూ ఉదయం", "Your deity, mantra, every morning", ""],
   "hm.jobs": ["💼 ఉద్యోగాలు", "💼 Jobs", "ఉద్యోగం కావాలి / ఇవ్వాలి", "Find or post a job", "JOBS"],
@@ -28,8 +36,6 @@ const LEGACY_ROWS: Record<string, [string, string, string, string, string]> = {
  *  and lead everyone into the screen for operation. That is the thumb rule."): Hi asks WHO YOU ARE. A role tap records the
  *  role for that number (wa_roles, a person may hold many) and answers with that role's screen button. */
 export const HOME_ROWS: Record<string, [string, string, string, string]> = {
-  "hm.r.passenger": ["🛺 ప్రయాణికుడు", "🛺 Passenger", "ఆటో కావాలి", "I need an auto"],
-  "hm.r.driver": ["🛺 ఆటో డ్రైవర్", "🛺 Auto driver", "రైడ్లు తీసుకోండి", "Take rides"],
   "hm.r.devotee": ["🛕 భక్తుడు", "🛕 Devotee", "దర్శనం, పూజ, నిత్య భక్తి", "Darshan, pooja, daily devotion"],
   "hm.r.pujari": ["🪔 పూజారి", "🪔 Pujari", "గుడి సేవలు, ప్రకటనలు", "Temple services, notices"],
   "hm.r.parent": ["👪 తల్లిదండ్రులు", "👪 Parent", "పిల్లల ఆటలు, తరగతులు", "Kids' games, classes"],
@@ -42,8 +48,6 @@ export const HOME_ROWS: Record<string, [string, string, string, string]> = {
 
 /** Where each role goes: a page path, or a chat word whose reply carries a one-time screen link (with a fallback). */
 export const ROLE_SCREENS: Record<string, { path: string; word?: string; label: [string, string]; fallback?: [string, string] }> = {
-  "hm.r.passenger": { path: "/passenger", label: ["ప్రయాణికుడి స్క్రీన్", "Passenger screen"] },
-  "hm.r.driver": { path: "", word: "SCREEN", label: ["డ్రైవర్ స్క్రీన్", "Driver screen"], fallback: ["డ్రైవర్‌గా చేరడానికి REGISTER అని పంపండి.", "To join as a driver, send REGISTER."] },
   "hm.r.devotee": { path: "/temple", label: ["గుడి స్క్రీన్", "Temple screen"] },
   "hm.r.pujari": { path: "/temple?p=1", word: "TEMPLE SCREEN", label: ["పూజారి స్క్రీన్", "Pujari screen"] },
   "hm.r.parent": { path: "/kids", label: ["పిల్లల స్క్రీన్", "Kids screen"] },
