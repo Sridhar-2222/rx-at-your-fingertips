@@ -26,26 +26,23 @@ describe("Sanatana AI (issue #537)", () => {
   test("payment activation stays off until the owner approves", () => {
     expect(PAYMENT_ACTIVE).toBe(false);
   });
-  test("arch has a heading and four blocks, pillar has six, all real screens", () => {
+  test("doorway has a heading and three doors, pillars have six, all real screens, no duplicates", () => {
     expect(A_BLOCKS.map((b) => b.te)).toEqual([
       "ఆలయాలు",
-      "ప్రత్యేక దర్శనం",
+      "ప్రత్యక్ష దర్శనం",
       "నిత్య కార్యక్రమాలు",
       "ప్రత్యేక కార్యక్రమాలు",
-      "ఉత్సవాలు సేవలు",
     ]);
     expect(I_BLOCKS.map((b) => b.te)).toEqual([
       "జీవన విధానం",
       "జ్ఞానం",
+      "విశ్వాసులు",
       "తీర్థయాత్రలు",
       "సహాయం",
       "ఇతర సేవలు",
-      "విశ్వాసులు",
     ]);
     const ids = [...A_BLOCKS, ...I_BLOCKS].map((b) => b.id);
-    // the temple page opens from the arch heading and from the festivals block; nothing else repeats
-    expect(ids.filter((i) => i === "temples")).toHaveLength(2);
-    expect(new Set(ids).size).toBe(ids.length - 1);
+    expect(new Set(ids).size).toBe(ids.length);
     for (const id of ids) expect(VIEWS).toContain(id);
   });
   test("distinct palettes, none yellow", () => {
