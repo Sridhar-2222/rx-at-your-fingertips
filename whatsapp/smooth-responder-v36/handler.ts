@@ -61,7 +61,7 @@ import { ROLE_SCREENS, appScreen, familyScreen, homeTap, nityaScreen, roleOf, ro
 import { handleRoleMenu, rowTap, type RoleMenuOps } from "./rolemenu.ts";
 import { cleanBody, hostsFrom } from "./chatonly.ts";
 import { handleClasses, type LtOps } from "./classes.ts";
-import { VoiceGuard, audioOk, finalSay } from "./voiceengine.ts";
+import { VoiceGuard, audioOk, finalSay, usageOf } from "./voiceengine.ts";
 import { handleKids, kidsActive, VOICE as KIDS_VOICE, type KidsOps, type KidsRow } from "./kids.ts";
 import { FAILED as CIRCLE_FAILED, handleCircle, type CircleMe, type CircleOps } from "./circle.ts";
 import { handleJobZone, type JzOps } from "./jobzone.ts";
@@ -941,7 +941,9 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
             generationConfig: { maxOutputTokens: 2048, temperature: 0, responseMimeType: "application/json" } }),
         });
         if (!res.ok) { log("voice_status", { model, status: res.status, ms: Date.now() - t0 }); continue; }
-        const r = readVoiceReply(await res.json());
+        const body = await res.json();
+        const r = readVoiceReply(body);
+        log("voice_usage", { model, audio_bytes: bytes.length, ...usageOf(body), ms: Date.now() - t0 });
         if (!r.ok) { log("voice_error", { model, why: r.why, finish: r.finish, thoughts: r.thoughts, ms: Date.now() - t0 }); continue; }
         const str = (k: string, max: number) => String(r.o[k] ?? "").trim().slice(0, max);
         const heard = str("heard", 500);

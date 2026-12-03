@@ -90,3 +90,11 @@ export function canSpeak(text: string): boolean {
   if (looksSensitive(t)) return false;
   return true;
 }
+
+/** Token/cost accounting for one speech-service reply (issue #579 instrumentation). Free tier = 0 rupees but the quota is real, so tokens are logged. */
+export function usageOf(j: unknown): { prompt: number; out: number; thoughts: number; total: number } {
+  const u = (j as { usageMetadata?: Record<string, unknown> } | null)?.usageMetadata ?? {};
+  const n = (k: string) => (typeof u[k] === "number" && Number.isFinite(u[k] as number) ? (u[k] as number) : 0);
+  const prompt = n("promptTokenCount"), out = n("candidatesTokenCount"), thoughts = n("thoughtsTokenCount");
+  return { prompt, out, thoughts, total: n("totalTokenCount") || prompt + out + thoughts };
+}

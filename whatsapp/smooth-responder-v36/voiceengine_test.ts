@@ -1,5 +1,5 @@
 import { assert, assertEquals } from "jsr:@std/assert@1";
-import { VoiceGuard, audioOk, canSpeak, finalSay, looksSensitive, voiceCommand, MAX_AUDIO_BYTES } from "./voiceengine.ts";
+import { usageOf, VoiceGuard, audioOk, canSpeak, finalSay, looksSensitive, voiceCommand, MAX_AUDIO_BYTES } from "./voiceengine.ts";
 import { voicePrompt } from "./handler.ts";
 
 const tone = Deno.readFileSync(new URL("./fixtures/voice/synthetic-tone.ogg", import.meta.url));
@@ -69,4 +69,12 @@ Deno.test("#576 prompt asks the model for role words and refuses secrets", () =>
   const p = voicePrompt(Date.UTC(2026, 11, 3, 12));
   assert(p.includes("SANATANA") && p.includes("POST JOB") && p.includes("CIRCLES") && p.includes("PUJARI"));
   assert(/OTP, password/.test(p));
+});
+
+Deno.test("#579 instrumentation: token usage is read safely from a speech-service reply", () => {
+  assertEquals(usageOf({ usageMetadata: { promptTokenCount: 120, candidatesTokenCount: 30, thoughtsTokenCount: 200, totalTokenCount: 350 } }), { prompt: 120, out: 30, thoughts: 200, total: 350 });
+  assertEquals(usageOf({ usageMetadata: { promptTokenCount: 5, candidatesTokenCount: 2 } }), { prompt: 5, out: 2, thoughts: 0, total: 7 });
+  assertEquals(usageOf({}), { prompt: 0, out: 0, thoughts: 0, total: 0 });
+  assertEquals(usageOf(null), { prompt: 0, out: 0, thoughts: 0, total: 0 });
+  assertEquals(usageOf({ usageMetadata: { promptTokenCount: "x" } }).prompt, 0);
 });
