@@ -2,6 +2,7 @@
 // Devotee (watch, join a programme, share, send pictures/videos, ask for help) and Pujari/Admin (publish, schedule,
 // approve pictures, live links, read help requests). All rules are enforced in the database (temple_space_do).
 import { useEffect, useState } from "react";
+import { MEMBERSHIP_LINES, SpaceHome } from "./space-home";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { browse, claim, embedOf, keepKey, readKey, whenText, istLocalToIso } from "@/lib/temple";
 import {
@@ -21,10 +22,10 @@ import {
 
 type View = "home" | "devotees" | "live" | "daily" | "special" | "notices" | "gallery" | "help";
 const BTN =
-  "w-full rounded-2xl border border-amber-200 bg-white/80 px-4 py-4 text-left text-lg font-semibold text-stone-800 shadow-sm active:scale-[0.99]";
-const GO = "rounded-xl bg-orange-600 px-4 py-3 font-semibold text-white disabled:opacity-50";
-const SOFT = "rounded-xl border border-amber-300 bg-white px-4 py-3 font-semibold text-stone-700";
-const FIELD = "w-full rounded-xl border border-amber-200 bg-white px-3 py-3 text-base";
+  "w-full rounded-2xl border border-stone-200 bg-white/80 px-4 py-4 text-left text-lg font-semibold text-stone-800 shadow-sm active:scale-[0.99]";
+const GO = "rounded-xl bg-emerald-700 px-4 py-3 font-semibold text-white disabled:opacity-50";
+const SOFT = "rounded-xl border border-stone-300 bg-white px-4 py-3 font-semibold text-stone-700";
+const FIELD = "w-full rounded-xl border border-stone-200 bg-white px-3 py-3 text-base";
 
 const MENU: { id: View; icon: string; te: string }[] = [
   { id: "devotees", icon: "🙏", te: "భక్తులు" },
@@ -100,18 +101,10 @@ export function SpaceScreen() {
   const tName = pub?.temple?.name ?? temples.data?.temples.find((x) => x.id === temple)?.name ?? "";
 
   return (
-    <main className="min-h-screen bg-gradient-to-b from-yellow-100 via-amber-50 to-orange-50 px-4 py-6 text-stone-800">
+    <main className="min-h-screen bg-gradient-to-b from-stone-100 via-stone-50 to-emerald-50 px-4 py-6 text-stone-800">
       <div className="mx-auto max-w-xl space-y-5">
         <header className="text-center">
-          <img
-            src="/sanatana-monogram.jpg"
-            alt="Sanatana AI"
-            width={640}
-            height={455}
-            className="mx-auto w-full max-w-xs rounded-3xl shadow-md"
-          />
-          <h1 className="mt-1 font-display text-3xl font-bold text-orange-700">Sanatana AI</h1>
-          <p className="text-stone-600">గుడి వాకిలి · Temple Space</p>
+          <h1 className="font-display text-4xl font-bold text-emerald-900">సనాతన</h1>
         </header>
 
         {(temples.data?.temples.length ?? 0) > 0 && (
@@ -149,23 +142,17 @@ export function SpaceScreen() {
         )}
 
         {view === "home" ? (
-          <nav className="space-y-3">
-            {MENU.map((m) => (
-              <button key={m.id} className={BTN} onClick={() => setView(m.id)}>
-                {m.icon} {m.te}
-              </button>
-            ))}
-          </nav>
+          <SpaceHome go={setView} />
         ) : (
           <div className="space-y-4">
             <button className={SOFT} onClick={() => setView("home")}>
               ← వెనుకకు
             </button>
-            <h2 className="text-2xl font-bold text-orange-700">
+            <h2 className="text-2xl font-bold text-emerald-900">
               {MENU.find((m) => m.id === view)?.te}
             </h2>
             {isAdmin && (
-              <p className="rounded-xl bg-amber-100 px-3 py-2 text-sm">🕉️ పూజారి · {tName}</p>
+              <p className="rounded-xl bg-emerald-100 px-3 py-2 text-sm">🕉️ పూజారి · {tName}</p>
             )}
             {view === "devotees" && (
               <Devotees
@@ -189,7 +176,11 @@ export function SpaceScreen() {
             {view === "help" && <HelpView admin={isAdmin} act={act} keyId={key} temple={temple} />}
           </div>
         )}
-        <p className="pt-4 text-center text-xs text-stone-500">ఓం నమః శివాయ · దేవాలయ సేవలో</p>
+        <footer className="space-y-0.5 pt-4 text-center text-xs text-stone-600">
+          {MEMBERSHIP_LINES.map((t) => (
+            <p key={t}>{t}</p>
+          ))}
+        </footer>
       </div>
     </main>
   );
@@ -201,7 +192,7 @@ const Empty = ({ t = "ఇంకా ఏమీ లేదు" }: { t?: string }) =>
   <p className="rounded-xl bg-white/70 px-4 py-6 text-center text-stone-500">{t}</p>
 );
 const Card = ({ children }: { children: React.ReactNode }) => (
-  <div className="rounded-2xl border border-amber-200 bg-white/85 p-4 shadow-sm">{children}</div>
+  <div className="rounded-2xl border border-stone-200 bg-white/85 p-4 shadow-sm">{children}</div>
 );
 
 async function share(title: string, text: string) {
@@ -351,7 +342,7 @@ function Daily({ pub, admin, act }: { pub: Pub; admin: boolean; act: Act }) {
       {pub?.sevas.length ? (
         pub.sevas.map((s) => (
           <Card key={s.id}>
-            <span className="font-bold text-orange-700">{s.at}</span> · {s.name}
+            <span className="font-bold text-emerald-900">{s.at}</span> · {s.name}
           </Card>
         ))
       ) : (
@@ -447,7 +438,7 @@ function PostCard({ p, going, admin, act }: { p: Post; going: boolean; admin: bo
   return (
     <Card>
       <div className="font-bold">{p.title}</div>
-      {p.starts_at && <div className="text-sm text-orange-700">🗓️ {whenText(p.starts_at)}</div>}
+      {p.starts_at && <div className="text-sm text-emerald-900">🗓️ {whenText(p.starts_at)}</div>}
       {p.place && <div className="text-sm">📍 {p.place}</div>}
       {p.body && <p className="mt-1">{p.body}</p>}
       <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -546,7 +537,7 @@ function Photo({ m }: { m: Media }) {
   return src ? (
     <img src={src} alt={m.caption ?? ""} className="w-full rounded-xl" />
   ) : (
-    <div className="h-40 animate-pulse rounded-xl bg-amber-100" />
+    <div className="h-40 animate-pulse rounded-xl bg-emerald-100" />
   );
 }
 

@@ -7,13 +7,13 @@ import { SpaceScreen } from "@/components/temple/space/space-screen";
 export const Route = createFileRoute("/temple_/space")({
   head: () => ({
     meta: [
-      { title: "Sanatana AI — Temple Space · సనాతన" },
+      { title: "సనాతన" },
       {
         name: "description",
         content:
           "Live darshan, daily programmes, special programmes, notices and pilgrimage help from your temple.",
       },
-      { name: "theme-color", content: "#fff4e6" },
+      { name: "theme-color", content: "#eef3ee" },
     ],
   }),
   component: () => (
