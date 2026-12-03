@@ -2,7 +2,8 @@
 // Devotee (watch, join a programme, share, send pictures/videos, ask for help) and Pujari/Admin (publish, schedule,
 // approve pictures, live links, read help requests). All rules are enforced in the database (temple_space_do).
 import { useEffect, useState } from "react";
-import { MEMBERSHIP_LINES, SpaceHome } from "./space-home";
+import { MembershipStrip, SpaceHome } from "./space-home";
+import { botChatWith } from "@/lib/bot-only";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { browse, claim, embedOf, keepKey, readKey, whenText, istLocalToIso } from "@/lib/temple";
 import {
@@ -20,22 +21,43 @@ import {
   type SubKind,
 } from "@/lib/temple-space";
 
-type View = "home" | "devotees" | "live" | "daily" | "special" | "notices" | "gallery" | "help";
+type View =
+  | "home" | "temples" | "devotees" | "live" | "daily" | "special" | "notices" | "gallery" | "help"
+  | "family" | "friends" | "knowledge" | "others";
 const BTN =
   "w-full rounded-2xl border border-stone-200 bg-white/80 px-4 py-4 text-left text-lg font-semibold text-stone-800 shadow-sm active:scale-[0.99]";
 const GO = "rounded-xl bg-emerald-700 px-4 py-3 font-semibold text-white disabled:opacity-50";
 const SOFT = "rounded-xl border border-stone-300 bg-white px-4 py-3 font-semibold text-stone-700";
 const FIELD = "w-full rounded-xl border border-stone-200 bg-white px-3 py-3 text-base";
 
-const MENU: { id: View; icon: string; te: string }[] = [
-  { id: "devotees", icon: "🙏", te: "భక్తులు" },
-  { id: "live", icon: "📺", te: "ప్రత్యక్ష దర్శనం" },
-  { id: "daily", icon: "🔔", te: "నిత్య కార్యక్రమాలు" },
-  { id: "special", icon: "🪔", te: "ప్రత్యేక కార్యక్రమాలు" },
-  { id: "notices", icon: "📢", te: "ప్రకటనలు" },
-  { id: "gallery", icon: "🖼️", te: "భక్తుల చిత్రాలు, వీడియోలు" },
-  { id: "help", icon: "🛕", te: "తీర్థ యాత్రల వివరాల సహాయం" },
-];
+const TITLES: Record<string, string> = {
+  temples: "ఆలయాలు",
+  devotees: "భక్తులు",
+  live: "ప్రత్యక్ష దర్శనం",
+  daily: "నిత్య కార్యక్రమాలు",
+  special: "ప్రత్యేక కార్యక్రమాలు",
+  notices: "ప్రకటనలు",
+  gallery: "భక్తుల చిత్రాలు, వీడియోలు",
+  help: "తీర్థయాత్రల సహాయం",
+  family: "Family Space",
+  friends: "స్నేహ వలయం",
+  knowledge: "జ్ఞానం",
+  others: "ఇతర సేవలు",
+};
+
+const LINKBTN =
+  "block w-full rounded-2xl border border-stone-300 bg-white px-4 py-4 text-left text-lg font-semibold text-stone-800 shadow-sm active:scale-[0.99]";
+function Links({ items }: { items: { te: string; href: string; ext?: boolean }[] }) {
+  return (
+    <nav className="space-y-3">
+      {items.map((i) => (
+        <a key={i.te} href={i.href} className={LINKBTN} {...(i.ext ? { target: "_blank", rel: "noreferrer" } : {})}>
+          {i.te}
+        </a>
+      ))}
+    </nav>
+  );
+}
 
 export function SpaceScreen() {
   const qc = useQueryClient();
@@ -149,10 +171,43 @@ export function SpaceScreen() {
               ← వెనుకకు
             </button>
             <h2 className="text-2xl font-bold text-emerald-900">
-              {MENU.find((m) => m.id === view)?.te}
+              {TITLES[view]}
             </h2>
             {isAdmin && (
               <p className="rounded-xl bg-emerald-100 px-3 py-2 text-sm">🕉️ పూజారి · {tName}</p>
+            )}
+            {view === "temples" && (
+              <div className="space-y-3">
+                {pub?.temple && (
+                  <Card>
+                    <p className="text-lg font-bold">{pub.temple.name}</p>
+                    <p className="text-stone-600">{(pub.temple as { town?: string }).town ?? ""}</p>
+                  </Card>
+                )}
+                <button className={BTN} onClick={() => setView("devotees")}>🙏 భక్తులు</button>
+                <button className={BTN} onClick={() => setView("notices")}>📢 ప్రకటనలు</button>
+                <button className={BTN} onClick={() => setView("gallery")}>🖼️ భక్తుల చిత్రాలు, వీడియోలు</button>
+                {isAdmin ? (
+                  <a className={`${BTN} block`} href="/temple?p=1">🕉️ పూజారి నియంత్రణ · Pujari Control</a>
+                ) : (
+                  <p className="text-sm text-stone-500">పూజారి నియంత్రణ అనుమతి పొందిన పూజారులకు మాత్రమే.</p>
+                )}
+                <a className={`${BTN} block`} href="/temple">🛕 గుడి వివరాలు · Temple Home</a>
+              </div>
+            )}
+            {view === "family" && <Links items={[{ te: "👪 Family Space తెరవండి", href: "/life" }, { te: "👨‍👩‍👧 కుటుంబం · Family", href: "/family" }]} />}
+            {view === "friends" && <Links items={[{ te: "🤝 స్నేహ వలయం తెరవండి", href: "/circle" }]} />}
+            {view === "knowledge" && <Links items={[{ te: "📖 కథలు · జ్ఞానం", href: "/life/stories" }]} />}
+            {view === "others" && (
+              <Links
+                items={[
+                  { te: "🛺 ఆటో (Auto)", href: botChatWith("AUTO"), ext: true },
+                  { te: "💼 ఉద్యోగాలు (Jobs)", href: botChatWith("JOBS"), ext: true },
+                  { te: "🩺 ఆరోగ్యం (Health)", href: botChatWith("HEALTH JOBS"), ext: true },
+                  { te: "🧒 పిల్లలు (Kids)", href: "/kids" },
+                  { te: "🎓 నేర్చుకోండి · నేర్పండి", href: "/learn-teach" },
+                ]}
+              />
             )}
             {view === "devotees" && (
               <Devotees
@@ -176,11 +231,10 @@ export function SpaceScreen() {
             {view === "help" && <HelpView admin={isAdmin} act={act} keyId={key} temple={temple} />}
           </div>
         )}
-        <footer className="space-y-0.5 pt-4 text-center text-xs text-stone-600">
-          {MEMBERSHIP_LINES.map((t) => (
-            <p key={t}>{t}</p>
-          ))}
-        </footer>
+        <MembershipStrip />
+        <button className={`${SOFT} w-full`} onClick={() => setView("help")}>
+          🛟 సహాయం · ఫిర్యాదు
+        </button>
       </div>
     </main>
   );

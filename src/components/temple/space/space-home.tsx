@@ -1,98 +1,104 @@
-// Sanatana AI — Temple Space home. Header says only సనాతన. The seven service blocks are real buttons laid out inside the
-// letter shapes A (apex = live darshan, legs = daily / special, crossbar = devotees) and I (top bar = notices, stem =
-// pictures, foot bar = pilgrimage help). A seated priest (original line drawing, no copied artwork) sits diagonally on the
-// left, behind the blocks and never over them. Light, no photo: loads fast on slow phones. Stone / ivory / sage palette.
-export type HomeView = "devotees" | "live" | "daily" | "special" | "notices" | "gallery" | "help";
+// Sanatana AI — Temple Space home, built to the owner's Final Design Pack (page 1, 3 Dec 2026): a maroon plate with ఓం and
+// సనాతన only; the letter A (apex ఆలయాలు, then ప్రత్యక్ష దర్శనం · నిత్య కార్యక్రమాలు, ప్రత్యేక కార్యక్రమాలు · తీర్థయాత్రల
+// సహాయం) and the letter I (Family Space, స్నేహ వలయం, జ్ఞానం, ఇతర సేవలు) are real buttons; the priest sits at the left,
+// beside the blocks and never over them; the membership strip is at the foot. Stone / maroon / teal / green, little glow,
+// no photo backdrop (loads fast on slow phones; the priest picture is 14 KB).
+export type HomeView =
+  | "temples"
+  | "live"
+  | "daily"
+  | "special"
+  | "help"
+  | "family"
+  | "friends"
+  | "knowledge"
+  | "others";
 
-const BLOCK =
-  "flex min-h-[3.5rem] items-center justify-center rounded-xl border border-stone-300 bg-white/90 px-3 py-3 text-center text-base font-semibold text-stone-800 shadow-sm active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-700";
-const SAGE = "bg-emerald-50 border-emerald-200";
+const BASE =
+  "flex w-full flex-col items-center justify-center rounded-xl border px-2 py-3 text-center font-semibold leading-snug text-white shadow-md active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone-900";
+const MAROON = "border-amber-900/40 bg-[#6e1a26]";
+const TEAL = "border-teal-900/40 bg-[#0f4a55]";
+const GREEN = "border-emerald-900/40 bg-[#1d5a37]";
 
 function Block({
   id,
   icon,
   te,
+  sub,
+  tone = MAROON,
   go,
-  extra = "",
 }: {
   id: HomeView;
   icon: string;
   te: string;
+  sub?: string;
+  tone?: string;
   go: (v: HomeView) => void;
-  extra?: string;
 }) {
   return (
-    <button type="button" className={`${BLOCK} ${extra}`} onClick={() => go(id)}>
-      <span aria-hidden className="mr-1.5">
+    <button type="button" className={`${BASE} ${tone} min-h-[4.25rem]`} onClick={() => go(id)}>
+      <span aria-hidden className="text-xl">
         {icon}
       </span>
-      {te}
+      <span className="text-sm sm:text-base">{te}</span>
+      {sub && <span className="text-[0.65rem] font-normal opacity-90">{sub}</span>}
     </button>
-  );
-}
-
-/** Seated priest, simple original outline, facing right (towards the blocks). */
-function Priest() {
-  return (
-    <svg
-      viewBox="0 0 120 150"
-      aria-hidden
-      className="pointer-events-none absolute -left-3 bottom-0 h-44 w-36 -rotate-6 text-stone-400/70"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <circle cx="58" cy="26" r="13" />
-      <path d="M45 22c4-9 22-9 26 0" />
-      <path d="M50 40c-9 10-14 28-14 44 0 8 6 14 14 14h28c8 0 14-6 14-14 0-14-5-30-14-44" />
-      <path d="M36 98c-10 4-20 10-22 20h92c-2-10-12-16-22-20" />
-      <path d="M52 62c6 6 12 6 18 0" />
-      <path d="M74 56c8 2 14 8 16 18" />
-      <path d="M44 118c10 6 36 6 46 0" />
-    </svg>
   );
 }
 
 export function SpaceHome({ go }: { go: (v: HomeView) => void }) {
   return (
-    <section aria-label="సనాతన" className="relative overflow-hidden rounded-3xl border border-stone-200 bg-stone-50 px-3 pb-6 pt-4">
-      <Priest />
-      <div className="relative z-10 ml-16 sm:ml-24">
-        {/* A: apex, two legs, crossbar */}
-        <div className="mx-auto w-full max-w-sm space-y-2">
-          <p aria-hidden className="text-center font-display text-2xl font-bold tracking-widest text-emerald-800">
-            A
-          </p>
-          <div className="mx-auto w-2/3">
-            <Block id="live" icon="📺" te="ప్రత్యక్ష దర్శనం" go={go} extra={SAGE} />
+    <section aria-label="సనాతన" className="space-y-3">
+      <div className="rounded-3xl border border-stone-300 bg-gradient-to-b from-stone-200 to-stone-100 p-2.5 shadow-inner">
+        <div className="grid grid-cols-[1.45fr_1fr] items-stretch gap-2.5">
+          {/* the letter A */}
+          <div className="space-y-2" aria-label="A">
+            <div className="mx-auto w-[62%]">
+              <Block id="temples" icon="🛕" te="ఆలయాలు" go={go} />
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <Block id="live" icon="📺" te="ప్రత్యక్ష దర్శనం" go={go} />
+              <Block id="daily" icon="🗓️" te="నిత్య కార్యక్రమాలు" tone={GREEN} go={go} />
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <Block id="special" icon="🙏" te="ప్రత్యేక కార్యక్రమాలు" sub="భిక్ష · సేవ · మాల · దీక్ష" go={go} />
+              <Block id="help" icon="📍" te="తీర్థయాత్రల సహాయం" go={go} />
+            </div>
           </div>
-          <div className="mx-auto grid w-[88%] grid-cols-2 gap-2">
-            <Block id="daily" icon="🔔" te="నిత్య కార్యక్రమాలు" go={go} />
-            <Block id="special" icon="🪔" te="ప్రత్యేక కార్యక్రమాలు" go={go} />
+          {/* the letter I */}
+          <div className="space-y-2" aria-label="I">
+            <Block id="family" icon="👪" te="Family Space" go={go} />
+            <Block id="friends" icon="🤝" te="స్నేహ వలయం" sub="విశ్వాసులు" tone={TEAL} go={go} />
+            <Block id="knowledge" icon="📖" te="జ్ఞానం" sub="జ్యోతిష్యం · కథలు" go={go} />
+            <Block id="others" icon="✨" te="ఇతర సేవలు" sub="Jobs · Auto · Health" go={go} />
           </div>
-          <div className="mx-auto w-[88%]">
-            <Block id="devotees" icon="🙏" te="భక్తులు" go={go} extra={SAGE} />
-          </div>
-
-          {/* I: top bar, stem, foot bar */}
-          <p aria-hidden className="pt-3 text-center font-display text-2xl font-bold tracking-widest text-emerald-800">
-            I
-          </p>
-          <Block id="notices" icon="📢" te="ప్రకటనలు" go={go} />
-          <div className="mx-auto w-1/2">
-            <Block id="gallery" icon="🖼️" te="చిత్రాలు, వీడియోలు" go={go} extra={SAGE} />
-          </div>
-          <Block id="help" icon="🛕" te="తీర్థ యాత్రల సహాయం" go={go} />
         </div>
+        {/* the priest: beside the blocks, below them, never over a control */}
+        <img
+          src="/sanatana-priest.webp"
+          alt="నమస్కారం చేస్తున్న పూజారి"
+          width={190}
+          height={395}
+          loading="lazy"
+          className="pointer-events-none -mb-1 mt-1 h-28 w-auto select-none [mask-image:linear-gradient(to_right,black_70%,transparent)]"
+        />
       </div>
     </section>
   );
 }
 
-export const MEMBERSHIP_LINES = [
-  "100 రోజులు ఉచితం · Demo Period",
-  "ఆ తర్వాత ₹100 ఒక్కసారి మాత్రమే — జీవితకాల సభ్యత్వం",
-  "సనాతన AI ప్రాథమిక సేవలకు మాత్రమే వర్తిస్తుంది",
-];
+export const MEMBERSHIP = {
+  free: "100 రోజులు ఉచిత పరిచయ కాలం · Demo Period",
+  paid: "₹100 ఒక్కసారి మాత్రమే — జీవితకాల సభ్యత్వం",
+  scope: "సనాతన AI ప్రాథమిక సేవలకు మాత్రమే వర్తిస్తుంది",
+};
+
+export function MembershipStrip() {
+  return (
+    <footer className="rounded-2xl border border-amber-900/30 bg-[#6e1a26] px-3 py-3 text-center text-white shadow-md">
+      <p className="text-sm font-semibold">🎁 {MEMBERSHIP.free}</p>
+      <p className="text-sm font-semibold">👑 {MEMBERSHIP.paid}</p>
+      <p className="mt-1 text-[0.7rem] opacity-90">{MEMBERSHIP.scope}</p>
+    </footer>
+  );
+}
