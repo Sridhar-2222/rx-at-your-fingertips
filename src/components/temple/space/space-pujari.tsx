@@ -2,6 +2,7 @@
 // again in the database (temple_space_do: temple_space_admin), so hiding these buttons is never the only guard.
 import { useEffect, useState } from "react";
 import { istLocalToIso, whenText } from "@/lib/temple";
+import { pjDo, timeOk, timeText, type PjHome } from "@/lib/temple-pujari";
 import {
   PROGRAMME_KINDS,
   audioToDataUrl,
@@ -21,7 +22,8 @@ import {
 import { Card, Empty, FIELD, GO, Row, SOFT } from "./space-ui";
 import { Photo, type Act, type Pub } from "./space-views";
 
-type Tool = "live" | "programme" | "media" | "notice" | "special" | "help" | null;
+type Tool =
+  "details" | "daily" | "live" | "programme" | "media" | "notice" | "special" | "help" | null;
 
 export function PujariView({
   pub,
@@ -60,6 +62,9 @@ export function PujariView({
           </a>{" "}
           ఇస్తారు.
         </p>
+        <a className={`${GO} mt-3 w-full`} href="/temple?p=1">
+          🛕 నా గుడిని చేర్చండి / పూజారిగా చేరండి
+        </a>
       </Card>
     );
   if (!tool)
@@ -67,12 +72,29 @@ export function PujariView({
       <div className="space-y-2">
         <p className="px-1 opacity-80">🕉️ {templeName}</p>
         <Row
+          icon="🛕"
+          label="గుడి వివరాలు"
+          sub="దైవం · సమయాలు · పండుగలు · ఆలయ పరిచయం"
+          onClick={() => setTool("details")}
+        />
+        <Row
+          icon="🗓"
+          label="నిత్య కార్యక్రమాలు"
+          sub="ప్రతిరోజూ జరిగే సేవలు, సమయాలతో"
+          onClick={() => setTool("daily")}
+        />
+        <Row
           icon="📺"
           label="ప్రత్యక్ష దర్శనం లింక్"
           sub={`${pub?.live.length ?? 0} ఇప్పుడు నడుస్తున్నాయి`}
           onClick={() => setTool("live")}
         />
-        <Row icon="🧘" label="గుడి / దైవ కార్య వేదిక" sub="యోగా · ధ్యానం · భజన: ప్రత్యక్షం, వీడియో, ఆడియో, లొకేషన్" onClick={() => setTool("programme")} />
+        <Row
+          icon="🧘"
+          label="గుడి / దైవ కార్య వేదిక"
+          sub="యోగా · ధ్యానం · భజన: ప్రత్యక్షం, వీడియో, ఆడియో, లొకేషన్"
+          onClick={() => setTool("programme")}
+        />
         <Row
           icon="🖼️"
           label="ఆలయ ఫోటోలు, వీడియోలు"
@@ -86,7 +108,6 @@ export function PujariView({
           sub="భిక్ష · సేవ · మాల దీక్ష · పూజలు"
           onClick={() => setTool("special")}
         />
-        <Row icon="🗓" label="నిత్య సేవల సమయాలు" sub="పూజారి పేజీలో మార్చండి" href="/temple?p=1" />
         <Row icon="🛟" label="భక్తుల అభ్యర్థనలు" onClick={() => setTool("help")} />
       </div>
     );
@@ -95,6 +116,8 @@ export function PujariView({
       <button className={SOFT} onClick={() => setTool(null)}>
         ← పూజారి నియంత్రణ
       </button>
+      {tool === "details" && <DetailsTool keyId={keyId} temple={temple} />}
+      {tool === "daily" && <DailyTool keyId={keyId} temple={temple} />}
       {tool === "live" && <LiveTool pub={pub} act={act} />}
       {tool === "programme" && <ProgrammeTool keyId={keyId} temple={temple} />}
       {tool === "media" && <MediaTool act={act} keyId={keyId} temple={temple} />}
@@ -118,7 +141,9 @@ function ProgrammeTool({ keyId, temple }: { keyId: string | null; temple: string
   const [pos, setPos] = useState<{ lat: number; lng: number } | null>(null);
   const [msg, setMsg] = useState("");
   const load = async () => setList(await spaceProgrammes(temple));
-  useEffect(() => { void load(); }, [temple]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    void load();
+  }, [temple]); // eslint-disable-line react-hooks/exhaustive-deps
   const run = async (op: "add" | "end" | "del", args: Record<string, unknown>) => {
     if (!keyId || !temple) return false;
     try {
@@ -133,28 +158,72 @@ function ProgrammeTool({ keyId, temple }: { keyId: string | null; temple: string
   };
   return (
     <div className="space-y-3">
-      {list.filter((p) => p.temple === temple).map((p) => (
-        <Card key={p.id} className="flex items-center justify-between gap-2">
-          <span className="font-semibold">{p.mode === "live" ? "🔴" : "🎞️"} {p.group_name} · {p.title}</span>
-          <span className="flex gap-1">
-            {p.mode === "live" && <button className={SOFT} onClick={() => void run("end", { id: p.id })}>ముగించు</button>}
-            <button className={SOFT} onClick={() => void run("del", { id: p.id })}>తొలగించు</button>
-          </span>
-        </Card>
-      ))}
+      {list
+        .filter((p) => p.temple === temple)
+        .map((p) => (
+          <Card key={p.id} className="flex items-center justify-between gap-2">
+            <span className="font-semibold">
+              {p.mode === "live" ? "🔴" : "🎞️"} {p.group_name} · {p.title}
+            </span>
+            <span className="flex gap-1">
+              {p.mode === "live" && (
+                <button className={SOFT} onClick={() => void run("end", { id: p.id })}>
+                  ముగించు
+                </button>
+              )}
+              <button className={SOFT} onClick={() => void run("del", { id: p.id })}>
+                తొలగించు
+              </button>
+            </span>
+          </Card>
+        ))}
       <Card>
-        <div className="mb-2 font-semibold">కొత్త కార్యక్రమం (అనుమతి ఉన్న YouTube లింక్ మాత్రమే)</div>
-        <input className={`${FIELD} mb-2`} placeholder="గ్రూప్ పేరు (ఉదా: ఉదయ యోగా బృందం)" value={group} onChange={(e) => setGroup(e.target.value)} />
-        <input className={`${FIELD} mb-2`} placeholder="కార్యక్రమం పేరు (ఉదా: సూర్య నమస్కారం)" value={title} onChange={(e) => setTitle(e.target.value)} />
-        <select className={`${FIELD} mb-2`} value={kind} onChange={(e) => setKind(e.target.value as ProgrammeKind)}>
-          {PROGRAMME_KINDS.map((k) => <option key={k.id} value={k.id}>{k.icon} {k.te}</option>)}
+        <div className="mb-2 font-semibold">
+          కొత్త కార్యక్రమం (అనుమతి ఉన్న YouTube లింక్ మాత్రమే)
+        </div>
+        <input
+          className={`${FIELD} mb-2`}
+          placeholder="గ్రూప్ పేరు (ఉదా: ఉదయ యోగా బృందం)"
+          value={group}
+          onChange={(e) => setGroup(e.target.value)}
+        />
+        <input
+          className={`${FIELD} mb-2`}
+          placeholder="కార్యక్రమం పేరు (ఉదా: సూర్య నమస్కారం)"
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+        />
+        <select
+          className={`${FIELD} mb-2`}
+          value={kind}
+          onChange={(e) => setKind(e.target.value as ProgrammeKind)}
+        >
+          {PROGRAMME_KINDS.map((k) => (
+            <option key={k.id} value={k.id}>
+              {k.icon} {k.te}
+            </option>
+          ))}
         </select>
-        <select className={`${FIELD} mb-2`} value={mode} onChange={(e) => setMode(e.target.value as "live" | "recorded")}>
+        <select
+          className={`${FIELD} mb-2`}
+          value={mode}
+          onChange={(e) => setMode(e.target.value as "live" | "recorded")}
+        >
           <option value="live">🔴 ప్రత్యక్ష ప్రసారం · Live</option>
           <option value="recorded">🎞️ రికార్డ్ వీడియో · Recorded</option>
         </select>
-        <input className={`${FIELD} mb-2`} type="datetime-local" value={when} onChange={(e) => setWhen(e.target.value)} />
-        <input className={`${FIELD} mb-2`} placeholder="YouTube లింక్ (ప్రత్యక్ష లేదా రికార్డ్ వీడియో)" value={yt} onChange={(e) => setYt(e.target.value)} />
+        <input
+          className={`${FIELD} mb-2`}
+          type="datetime-local"
+          value={when}
+          onChange={(e) => setWhen(e.target.value)}
+        />
+        <input
+          className={`${FIELD} mb-2`}
+          placeholder="YouTube లింక్ (ప్రత్యక్ష లేదా రికార్డ్ వీడియో)"
+          value={yt}
+          onChange={(e) => setYt(e.target.value)}
+        />
         <label className={`${SOFT} mb-2 w-full cursor-pointer`}>
           🎧 {audio ? "ఆడియో ఎంచుకున్నారు ✓" : "ఆడియో క్లిప్ (30 సెకన్ల లోపు)"}
           <input
@@ -165,18 +234,38 @@ function ProgrammeTool({ keyId, temple }: { keyId: string | null; temple: string
               const f = e.target.files?.[0];
               e.target.value = "";
               if (!f) return;
-              try { setAudio(await audioToDataUrl(f)); setMsg(""); } catch (er) { setAudio(null); setMsg(spaceErr(er)); }
+              try {
+                setAudio(await audioToDataUrl(f));
+                setMsg("");
+              } catch (er) {
+                setAudio(null);
+                setMsg(spaceErr(er));
+              }
             }}
           />
         </label>
-        <input className={`${FIELD} mb-2`} placeholder="ప్రదేశం పేరు (ఉదా: ఆలయ ప్రాంగణం)" value={place} onChange={(e) => setPlace(e.target.value)} />
+        <input
+          className={`${FIELD} mb-2`}
+          placeholder="ప్రదేశం పేరు (ఉదా: ఆలయ ప్రాంగణం)"
+          value={place}
+          onChange={(e) => setPlace(e.target.value)}
+        />
         <button
           type="button"
           className={`${SOFT} mb-2 w-full`}
           onClick={() => {
-            if (!navigator.geolocation) { setMsg("ఈ ఫోన్‌లో లొకేషన్ లేదు"); return; }
+            if (!navigator.geolocation) {
+              setMsg("ఈ ఫోన్‌లో లొకేషన్ లేదు");
+              return;
+            }
             navigator.geolocation.getCurrentPosition(
-              (g) => { setPos({ lat: Math.round(g.coords.latitude * 1e4) / 1e4, lng: Math.round(g.coords.longitude * 1e4) / 1e4 }); setMsg(""); },
+              (g) => {
+                setPos({
+                  lat: Math.round(g.coords.latitude * 1e4) / 1e4,
+                  lng: Math.round(g.coords.longitude * 1e4) / 1e4,
+                });
+                setMsg("");
+              },
               () => setMsg("లొకేషన్ అనుమతి ఇవ్వండి"),
               { enableHighAccuracy: true, timeout: 15000 },
             );
@@ -188,8 +277,28 @@ function ProgrammeTool({ keyId, temple }: { keyId: string | null; temple: string
           className={GO}
           disabled={group.trim().length < 3 || title.trim().length < 3 || (!yt.trim() && !audio)}
           onClick={async () => {
-            if (await run("add", { group_name: group, title, kind, mode, youtube: yt, audio: audio ?? "", place, lat: pos?.lat ?? "", lng: pos?.lng ?? "", starts_at: when ? istLocalToIso(when) : "" })) {
-              setGroup(""); setTitle(""); setYt(""); setWhen(""); setAudio(null); setPlace(""); setPos(null); setMsg("✓ భద్రపరచబడింది");
+            if (
+              await run("add", {
+                group_name: group,
+                title,
+                kind,
+                mode,
+                youtube: yt,
+                audio: audio ?? "",
+                place,
+                lat: pos?.lat ?? "",
+                lng: pos?.lng ?? "",
+                starts_at: when ? istLocalToIso(when) : "",
+              })
+            ) {
+              setGroup("");
+              setTitle("");
+              setYt("");
+              setWhen("");
+              setAudio(null);
+              setPlace("");
+              setPos(null);
+              setMsg("✓ భద్రపరచబడింది");
             }
           }}
         >
@@ -565,6 +674,168 @@ function HelpTool({
           </div>
         </Card>
       ))}
+    </div>
+  );
+}
+
+const pjErr = (e: unknown) =>
+  /no_links/.test(String((e as Error)?.message))
+    ? "అక్షరాలు మాత్రమే — లింకులు, ఫోన్ నంబర్లు వద్దు"
+    : /bad_seva/.test(String((e as Error)?.message))
+      ? "సమయం, పేరు (2–40 అక్షరాలు) సరిగా ఇవ్వండి"
+      : /too_many/.test(String((e as Error)?.message))
+        ? "20 వరకే చేర్చవచ్చు, కొన్ని తొలగించండి"
+        : "కాసేపటి తర్వాత మళ్ళీ ప్రయత్నించండి";
+
+function useHome(keyId: string | null, temple: string | null) {
+  const [home, setHome] = useState<PjHome | null>(null);
+  const load = async () => {
+    if (!keyId || !temple) return;
+    try {
+      setHome(await pjDo<PjHome>(keyId, "home", temple));
+    } catch {
+      setHome(null);
+    }
+  };
+  useEffect(() => {
+    void load(); // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [keyId, temple]);
+  return { home, load };
+}
+
+function DetailsTool({ keyId, temple }: { keyId: string | null; temple: string | null }) {
+  const { home, load } = useHome(keyId, temple);
+  const [v, setV] = useState({ deity: "", timings: "", festivals: "", about: "" });
+  const [msg, setMsg] = useState("");
+  useEffect(() => {
+    if (home)
+      setV({
+        deity: home.temple.deity ?? "",
+        timings: home.temple.timings ?? "",
+        festivals: home.temple.festivals ?? "",
+        about: home.temple.about ?? "",
+      });
+  }, [home]);
+  if (!home) return <Empty t="వివరాలు తెరుస్తున్నాం…" />;
+  const f = (k: keyof typeof v, label: string, max: number, area = false) => (
+    <label className="block space-y-1 text-sm font-semibold">
+      {label}
+      {area ? (
+        <textarea
+          className={FIELD}
+          rows={4}
+          maxLength={max}
+          value={v[k]}
+          onChange={(e) => setV({ ...v, [k]: e.target.value })}
+        />
+      ) : (
+        <input
+          className={FIELD}
+          maxLength={max}
+          value={v[k]}
+          onChange={(e) => setV({ ...v, [k]: e.target.value })}
+        />
+      )}
+    </label>
+  );
+  return (
+    <Card>
+      <div className="mb-2 font-semibold">🛕 {home.temple.name}</div>
+      <div className="space-y-2">
+        {f("deity", "ప్రధాన దైవం", 80)}
+        {f("timings", "దర్శన సమయాలు", 120)}
+        {f("festivals", "ముఖ్య పండుగలు", 160)}
+        {f("about", "ఆలయ పరిచయం", 300, true)}
+      </div>
+      <button
+        className={`${GO} mt-3 w-full`}
+        onClick={async () => {
+          try {
+            await pjDo(keyId as string, "info", home.temple.id, v);
+            setMsg("✓ భద్రపరచబడింది — ఆలయ పేజీలో ఇప్పుడే కనిపిస్తుంది");
+            await load();
+          } catch (e) {
+            setMsg(pjErr(e));
+          }
+        }}
+      >
+        💾 భద్రపరచు
+      </button>
+      {msg && <p className="mt-2 text-sm">{msg}</p>}
+    </Card>
+  );
+}
+
+function DailyTool({ keyId, temple }: { keyId: string | null; temple: string | null }) {
+  const { home, load } = useHome(keyId, temple);
+  const [at, setAt] = useState("06:00");
+  const [name, setName] = useState("");
+  const [msg, setMsg] = useState("");
+  if (!home) return <Empty t="తెరుస్తున్నాం…" />;
+  const run = async (fn: () => Promise<unknown>, ok = "") => {
+    try {
+      await fn();
+      setMsg(ok);
+      await load();
+      return true;
+    } catch (e) {
+      setMsg(pjErr(e));
+      return false;
+    }
+  };
+  return (
+    <div className="space-y-3">
+      <Card>
+        <div className="mb-2 font-semibold">కొత్త నిత్య కార్యక్రమం</div>
+        <input
+          className={`${FIELD} mb-2`}
+          type="time"
+          value={at}
+          onChange={(e) => setAt(e.target.value)}
+        />
+        <input
+          className={`${FIELD} mb-2`}
+          maxLength={40}
+          placeholder="పేరు (ఉదా: సుప్రభాత సేవ)"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+        />
+        <button
+          className={GO}
+          disabled={!timeOk(at) || name.trim().length < 2}
+          onClick={async () => {
+            if (
+              await run(
+                () => pjDo(keyId as string, "seva_add", home.temple.id, { at, name: name.trim() }),
+                "✓ చేర్చాం",
+              )
+            )
+              setName("");
+          }}
+        >
+          చేర్చు
+        </button>
+        {msg && <p className="mt-2 text-sm">{msg}</p>}
+      </Card>
+      {home.sevas.length ? (
+        home.sevas.map((s) => (
+          <Card key={s.id} className="flex items-center justify-between gap-2">
+            <span>
+              🕘 {timeText(s.at)} · {s.name}
+            </span>
+            <button
+              className={SOFT}
+              onClick={() =>
+                run(() => pjDo(keyId as string, "seva_del", home.temple.id, { id: s.id }))
+              }
+            >
+              తొలగించు
+            </button>
+          </Card>
+        ))
+      ) : (
+        <Empty t="ఇంకా నిత్య కార్యక్రమాలు లేవు" />
+      )}
     </div>
   );
 }
