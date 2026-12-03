@@ -7,6 +7,7 @@ export type View =
   | "home"
   | "temples"
   | "live"
+  | "sadhana"
   | "daily"
   | "special"
   | "pilgrimage"
@@ -23,6 +24,7 @@ export const VIEWS: View[] = [
   "home",
   "temples",
   "live",
+  "sadhana",
   "daily",
   "special",
   "pilgrimage",
@@ -72,6 +74,8 @@ export const ROW_BLOCKS: Block[] = [
   { id: "devotees", icon: "👥", te: "విశ్వాసం", tone: "maroon" },
 ];
 /** Other Bharose Services (central role registry): a pill beside Help, not a tile. */
+/** Yoga, meditation and bhajan programmes by groups, live or recorded (owner, 3 Dec 2026). */
+export const SADHANA_BLOCK: Block = { id: "sadhana", icon: "🧘", te: "సాధన", tone: "green" };
 export const OTHERS_BLOCK: Block = { id: "others", icon: "✳", te: "ఇతర సేవలు", tone: "maroon" };
 
 export type Palette = {
@@ -154,7 +158,7 @@ export const PALETTES: Record<
 
 export function paletteOf(v: View): Palette {
   if (v === "mahadev" || v === "pujari") return PALETTES.mahadev;
-  if (v === "live" || v === "temples") return PALETTES.darshan;
+  if (v === "live" || v === "temples" || v === "sadhana") return PALETTES.darshan;
   if (v === "daily" || v === "special" || v === "pilgrimage") return PALETTES.programs;
   if (v === "family" || v === "others" || v === "devotees" || v === "knowledge")
     return PALETTES.family;
@@ -166,6 +170,7 @@ export const TITLES: Record<View, string> = {
   home: "సనాతన AI",
   temples: "ఆలయాలు",
   live: "ప్రత్యక్ష దర్శనం",
+  sadhana: "సాధన · యోగా, ధ్యానం",
   daily: "నిత్య కార్యక్రమాలు",
   special: "ప్రత్యేక కార్యక్రమాలు",
   pilgrimage: "తీర్థయాత్రల సహాయం",

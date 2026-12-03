@@ -20,6 +20,7 @@ import {
   I_BLOCKS,
   ROW_BLOCKS,
   OTHERS_BLOCK,
+  SADHANA_BLOCK,
   LIFE_BLOCK,
   PALETTES,
   TITLES,
@@ -37,6 +38,7 @@ import {
   FamilyView,
   KnowledgeView,
   LiveView,
+  SadhanaView,
   MahadevView,
   MembershipView,
   OthersView,
@@ -50,6 +52,7 @@ import { PujariView } from "./space-pujari";
 const TEMPLE_VIEWS: View[] = [
   "temples",
   "live",
+  "sadhana",
   "daily",
   "special",
   "pilgrimage",
@@ -238,6 +241,7 @@ export function SpaceScreen() {
             >
               {view === "temples" && <TemplesView pub={pub} go={go} />}
               {view === "live" && <LiveView pub={pub} />}
+              {view === "sadhana" && <SadhanaView pub={pub} />}
               {view === "daily" && <DailyView pub={pub} />}
               {view === "special" && <SpecialView pub={pub} me={me.data} act={act} go={go} />}
               {view === "pilgrimage" && <PilgrimageView act={act} />}
@@ -578,6 +582,12 @@ function Home({
           </span>
         </button>
         <div className="flex flex-wrap justify-center gap-2 text-sm">
+          <button
+            onClick={() => go(SADHANA_BLOCK.id)}
+            className="min-h-11 rounded-full border border-[#cdbfa3] bg-[#faf7f0] px-4 font-semibold"
+          >
+            {SADHANA_BLOCK.icon} {SADHANA_BLOCK.te} · యోగా ధ్యానం
+          </button>
           <button
             onClick={() => go(OTHERS_BLOCK.id)}
             className="min-h-11 rounded-full border border-[#cdbfa3] bg-[#faf7f0] px-4 font-semibold"

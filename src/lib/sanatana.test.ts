@@ -7,6 +7,7 @@ import {
   I_BLOCKS,
   ROW_BLOCKS,
   OTHERS_BLOCK,
+  SADHANA_BLOCK,
   LIFE_BLOCK,
   OTHER_SERVICES,
   PALETTES,
@@ -47,13 +48,14 @@ describe("Sanatana AI (issue #537)", () => {
       "విశ్వాసం",
     ]);
     const ids = new Set(
-      [...A_BLOCKS, ...I_BLOCKS, ...ROW_BLOCKS, OTHERS_BLOCK, LIFE_BLOCK].map((b) => b.id),
+      [...A_BLOCKS, ...I_BLOCKS, ...ROW_BLOCKS, OTHERS_BLOCK, LIFE_BLOCK, SADHANA_BLOCK].map((b) => b.id),
     );
     for (const id of ids) expect(VIEWS).toContain(id);
     // every working screen stays reachable from the board
     for (const id of [
       "temples",
       "live",
+      "sadhana",
       "daily",
       "special",
       "pilgrimage",
@@ -139,5 +141,15 @@ describe("Sanatana AI (issue #537)", () => {
       const src = readFileSync(new URL(`../components/temple/space/${f}`, import.meta.url), "utf8");
       expect(src).not.toMatch(/medicine|prescription|మందు/i);
     }
+  });
+});
+
+describe("sadhana programmes", () => {
+  test("kinds match the database check and the migration is additive", async () => {
+    const { readFileSync } = await import("node:fs");
+    const { PROGRAMME_KINDS } = await import("./temple-space");
+    const sql = readFileSync("supabase/migrations/20261203140000_sadhana_programmes.sql", "utf8");
+    for (const k of PROGRAMME_KINDS) expect(sql).toContain(`'${k.id}'`);
+    expect(sql).not.toMatch(/drop\s+(table|function)/i);
   });
 });

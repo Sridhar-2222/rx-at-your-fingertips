@@ -3,18 +3,24 @@
 import { useEffect, useState } from "react";
 import { istLocalToIso, whenText } from "@/lib/temple";
 import {
+  PROGRAMME_KINDS,
   SUBS,
+  programmeDo,
   spaceDo,
+  spaceErr,
+  spaceProgrammes,
   shrinkPhoto,
   spaceSignIn,
   type Help,
   type Media,
+  type Programme,
+  type ProgrammeKind,
   type SubKind,
 } from "@/lib/temple-space";
 import { Card, Empty, FIELD, GO, Row, SOFT } from "./space-ui";
 import { Photo, type Act, type Pub } from "./space-views";
 
-type Tool = "live" | "media" | "notice" | "special" | "help" | null;
+type Tool = "live" | "programme" | "media" | "notice" | "special" | "help" | null;
 
 export function PujariView({
   pub,
@@ -65,6 +71,7 @@ export function PujariView({
           sub={`${pub?.live.length ?? 0} ఇప్పుడు నడుస్తున్నాయి`}
           onClick={() => setTool("live")}
         />
+        <Row icon="🧘" label="యోగా · ధ్యానం కార్యక్రమాలు" sub="గ్రూప్ ప్రత్యక్ష ప్రసారం లేదా రికార్డ్ వీడియో" onClick={() => setTool("programme")} />
         <Row
           icon="🖼️"
           label="ఆలయ ఫోటోలు, వీడియోలు"
@@ -88,10 +95,75 @@ export function PujariView({
         ← పూజారి నియంత్రణ
       </button>
       {tool === "live" && <LiveTool pub={pub} act={act} />}
+      {tool === "programme" && <ProgrammeTool keyId={keyId} temple={temple} />}
       {tool === "media" && <MediaTool act={act} keyId={keyId} temple={temple} />}
       {tool === "notice" && <PostsTool pub={pub} act={act} kind="notice" />}
       {tool === "special" && <PostsTool pub={pub} act={act} kind="special" />}
       {tool === "help" && <HelpTool act={act} keyId={keyId} temple={temple} />}
+    </div>
+  );
+}
+
+function ProgrammeTool({ keyId, temple }: { keyId: string | null; temple: string | null }) {
+  const [list, setList] = useState<Programme[]>([]);
+  const [group, setGroup] = useState("");
+  const [title, setTitle] = useState("");
+  const [kind, setKind] = useState<ProgrammeKind>("yoga");
+  const [mode, setMode] = useState<"live" | "recorded">("live");
+  const [when, setWhen] = useState("");
+  const [yt, setYt] = useState("");
+  const [msg, setMsg] = useState("");
+  const load = async () => setList(await spaceProgrammes(temple));
+  useEffect(() => { void load(); }, [temple]); // eslint-disable-line react-hooks/exhaustive-deps
+  const run = async (op: "add" | "end" | "del", args: Record<string, unknown>) => {
+    if (!keyId || !temple) return false;
+    try {
+      await programmeDo(keyId, op, temple, args);
+      setMsg("");
+      await load();
+      return true;
+    } catch (e) {
+      setMsg(spaceErr(e));
+      return false;
+    }
+  };
+  return (
+    <div className="space-y-3">
+      {list.filter((p) => p.temple === temple).map((p) => (
+        <Card key={p.id} className="flex items-center justify-between gap-2">
+          <span className="font-semibold">{p.mode === "live" ? "🔴" : "🎞️"} {p.group_name} · {p.title}</span>
+          <span className="flex gap-1">
+            {p.mode === "live" && <button className={SOFT} onClick={() => void run("end", { id: p.id })}>ముగించు</button>}
+            <button className={SOFT} onClick={() => void run("del", { id: p.id })}>తొలగించు</button>
+          </span>
+        </Card>
+      ))}
+      <Card>
+        <div className="mb-2 font-semibold">కొత్త కార్యక్రమం (అనుమతి ఉన్న YouTube లింక్ మాత్రమే)</div>
+        <input className={`${FIELD} mb-2`} placeholder="గ్రూప్ పేరు (ఉదా: ఉదయ యోగా బృందం)" value={group} onChange={(e) => setGroup(e.target.value)} />
+        <input className={`${FIELD} mb-2`} placeholder="కార్యక్రమం పేరు (ఉదా: సూర్య నమస్కారం)" value={title} onChange={(e) => setTitle(e.target.value)} />
+        <select className={`${FIELD} mb-2`} value={kind} onChange={(e) => setKind(e.target.value as ProgrammeKind)}>
+          {PROGRAMME_KINDS.map((k) => <option key={k.id} value={k.id}>{k.icon} {k.te}</option>)}
+        </select>
+        <select className={`${FIELD} mb-2`} value={mode} onChange={(e) => setMode(e.target.value as "live" | "recorded")}>
+          <option value="live">🔴 ప్రత్యక్ష ప్రసారం · Live</option>
+          <option value="recorded">🎞️ రికార్డ్ వీడియో · Recorded</option>
+        </select>
+        <input className={`${FIELD} mb-2`} type="datetime-local" value={when} onChange={(e) => setWhen(e.target.value)} />
+        <input className={`${FIELD} mb-2`} placeholder="YouTube లింక్" value={yt} onChange={(e) => setYt(e.target.value)} />
+        <button
+          className={GO}
+          disabled={group.trim().length < 3 || title.trim().length < 3 || !yt.trim()}
+          onClick={async () => {
+            if (await run("add", { group_name: group, title, kind, mode, youtube: yt, starts_at: when ? istLocalToIso(when) : "" })) {
+              setGroup(""); setTitle(""); setYt(""); setWhen(""); setMsg("✓ భద్రపరచబడింది");
+            }
+          }}
+        >
+          చేర్చు
+        </button>
+        {msg && <p className="mt-2 font-semibold">{msg}</p>}
+      </Card>
     </div>
   );
 }
