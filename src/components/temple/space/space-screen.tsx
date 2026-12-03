@@ -17,6 +17,8 @@ import {
   A_BLOCKS,
   FOOTER_COPY,
   I_BLOCKS,
+  ROW_BLOCKS,
+  OTHERS_BLOCK,
   PALETTES,
   TITLES,
   errorNote,
@@ -319,164 +321,129 @@ class Guard extends Component<
 }
 
 // ---------- Home ----------
-// Look follows the owner's picture (3 Dec 2026): sky and trees, golden pillars with round medallions,
-// a temple doorway with three cream doors, floor below. The ten screens and their rules are unchanged.
-const GOLD = "linear-gradient(160deg,#f2dca0 0%,#d9b76a 45%,#b98f42 100%)";
-const GOLD_LINE = "inset 0 0 0 2px rgba(255,236,170,.8), 0 1px 3px rgba(60,30,0,.4)";
+// Look follows the owner's model picture (3 Dec 2026, second): cream scene, gold-edged A doorway,
+// gold pillar, row of five tiles. The ten screens and their rules are unchanged.
+const GOLD = "linear-gradient(160deg,#f6e2a6 0%,#e0bc68 45%,#c19844 100%)";
+const GOLD_LINE = "inset 0 0 0 2px rgba(255,236,170,.85)";
 const STONE = "linear-gradient(160deg,#d8ccb2 0%,#c2b394 45%,#a99a7c 100%)";
-const MAROON = "linear-gradient(180deg,#7a1f2a,#5a121c)";
-const SHAFT = "linear-gradient(90deg,#c9a45a 0%,#f6e7bd 26%,#fbf1d3 50%,#ecd391 74%,#b8903f 100%)";
-const FOCUS =
-  "focus-visible:outline focus-visible:outline-4 focus-visible:-outline-offset-2 focus-visible:outline-[#5a121c]";
+const TONE: Record<Block["tone"], string> = {
+  maroon: "linear-gradient(180deg,#7a1020,#560a16)",
+  green: "linear-gradient(180deg,#14583a,#0b3a26)",
+  brown: "linear-gradient(180deg,#7c4a24,#5c3318)",
+  teal: "linear-gradient(180deg,#126052,#0b4238)",
+};
+const BLOCK =
+  "flex h-full w-full flex-col items-center gap-0.5 px-1.5 text-center leading-tight text-[#fbeccb] transition active:brightness-110 focus-visible:outline focus-visible:outline-4 focus-visible:-outline-offset-4 focus-visible:outline-white";
 
-/** One pillar button: round green medallion with a gold ring, maroon label below. */
-function PillarItem({ b, go, big = false }: { b: Block; go: (v: View) => void; big?: boolean }) {
+function BlockButton({
+  b,
+  go,
+  className = "",
+  low = false,
+}: {
+  b: Block;
+  go: (v: View) => void;
+  className?: string;
+  /** text near the bottom, where the slanted outline cuts less */
+  low?: boolean;
+}) {
   return (
     <button
       type="button"
       onClick={() => go(b.id)}
-      className={`flex w-full flex-1 flex-col items-center justify-center gap-1 px-0.5 ${FOCUS}`}
+      style={{ background: TONE[b.tone] }}
+      className={`${BLOCK} ${low ? "justify-end pb-3" : "justify-center"} ${className}`}
     >
-      <span
-        aria-hidden
-        className={`flex items-center justify-center rounded-full bg-[radial-gradient(circle,#1f6b45,#0f3d27)] ${big ? "h-16 w-16 text-4xl" : "h-11 w-11 text-2xl"}`}
-        style={{ boxShadow: "0 0 0 3px #e8c872, 0 2px 4px rgba(60,30,0,.5)" }}
-      >
+      <span aria-hidden className="text-xl">
         {b.icon}
       </span>
-      <span
-        className="w-full rounded-full px-1 py-1 text-center text-[12px] font-bold leading-tight text-[#fbeccb] [overflow-wrap:anywhere]"
-        style={{ background: MAROON, boxShadow: GOLD_LINE }}
-      >
-        {b.te}
-      </span>
-      {b.sub && <span className="text-[10px] font-semibold text-[#5a121c]">{b.sub}</span>}
+      <span className="text-[12px] font-bold [overflow-wrap:anywhere] sm:text-base">{b.te}</span>
+      {b.sub && (
+        <span className="text-[10px] opacity-85 [overflow-wrap:anywhere] sm:text-xs">{b.sub}</span>
+      )}
     </button>
   );
 }
 
-/** Golden pillar: lotus capital, items, stepped base. */
-function Pillar({
-  items,
-  go,
-  big = false,
-  label,
-}: {
-  items: Block[];
-  go: (v: View) => void;
-  big?: boolean;
-  label: string;
-}) {
+/** The A-shaped doorway: a gold silhouette with three rows of blocks clipped to its slanted outline. */
+function LetterA({ go }: { go: (v: View) => void }) {
+  const [apex, crossL, crossR, legL, legR] = A_BLOCKS as [Block, Block, Block, Block, Block];
+  return (
+    <div className="relative h-full" role="group" aria-label="A">
+      <div
+        aria-hidden
+        className="absolute -inset-1.5"
+        style={{ background: GOLD, clipPath: "polygon(34% 0,66% 0,100% 100%,0 100%)" }}
+      />
+      <div className="relative grid h-full grid-rows-[1.2fr_1fr_1fr] gap-1.5 pt-1.5">
+        <div style={{ clipPath: "polygon(34% 0,66% 0,77.3% 100%,22.7% 100%)" }}>
+          <BlockButton b={apex} go={go} />
+        </div>
+        <div
+          className="grid grid-cols-2 gap-1.5"
+          style={{ clipPath: "polygon(22.7% 0,77.3% 0,88.7% 100%,11.3% 100%)" }}
+        >
+          <BlockButton b={crossL} go={go} className="pl-[29%]" low />
+          <BlockButton b={crossR} go={go} className="pr-[29%]" low />
+        </div>
+        <div
+          className="grid grid-cols-2 gap-x-[12%]"
+          style={{ clipPath: "polygon(11.3% 0,88.7% 0,100% 100%,0 100%)" }}
+        >
+          <BlockButton b={legL} go={go} className="pl-[14%]" />
+          <BlockButton b={legR} go={go} className="pr-[14%]" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Gold pillar at the right: capital, five blocks, base. */
+function GoldPillar({ go }: { go: (v: View) => void }) {
   const bar = (cls: string) => (
     <div
       aria-hidden
       className={cls}
-      style={{ background: GOLD, boxShadow: "0 1px 2px rgba(60,30,0,.45)" }}
+      style={{ background: GOLD, boxShadow: "0 1px 2px rgba(60,30,0,.4)" }}
     />
   );
   return (
-    <div className="flex flex-col drop-shadow-lg" role="group" aria-label={label}>
+    <div className="flex h-full flex-col drop-shadow-md" role="group" aria-label="సేవలు">
       {bar("-mx-1 h-3 rounded-t-md")}
-      {bar("mt-px h-1.5")}
-      <div
-        className="flex min-h-[240px] flex-1 flex-col gap-1 px-1 py-2"
-        style={{ background: SHAFT }}
-      >
-        {big && (
-          <span aria-hidden className="text-center text-2xl leading-none">
-            🪷
-          </span>
-        )}
-        {items.map((b) => (
-          <PillarItem key={b.id} b={b} go={go} big={big} />
+      <div className="flex flex-1 flex-col gap-1.5 px-1.5 py-2" style={{ background: GOLD }}>
+        {I_BLOCKS.map((b) => (
+          <div
+            key={b.te}
+            className="flex-1 overflow-hidden rounded-xl"
+            style={{ boxShadow: GOLD_LINE }}
+          >
+            <BlockButton b={b} go={go} className="!px-0.5" />
+          </div>
         ))}
-        {big && (
-          <span aria-hidden className="text-center text-2xl leading-none">
-            🪷
-          </span>
-        )}
       </div>
-      {bar("mb-px h-1.5")}
       {bar("-mx-1 h-3 rounded-b-md")}
     </div>
   );
 }
 
-/** Temple: stepped tower, golden doorway with the "ఆలయాలు" heading and three cream doors, red carpet. */
-function Sanctum({ go }: { go: (v: View) => void }) {
-  const [head, ...doors] = A_BLOCKS as [Block, Block, Block, Block];
-  const tier = (w: number, y: number) => (
-    <rect
-      x={100 - w / 2}
-      y={y}
-      width={w}
-      height="13"
-      rx="2"
-      fill="url(#sand)"
-      stroke="#b8903f"
-      strokeWidth=".8"
-    />
-  );
+/** Five tiles under the board. */
+function TileRow({ go }: { go: (v: View) => void }) {
   return (
-    <div className="flex flex-col items-center" role="group" aria-label="ఆలయాలు">
-      <svg aria-hidden viewBox="0 0 200 84" className="-mb-1 w-[64%]">
-        <defs>
-          <linearGradient id="sand" x1="0" x2="1">
-            <stop offset="0" stopColor="#d8b676" />
-            <stop offset=".5" stopColor="#f6e4b6" />
-            <stop offset="1" stopColor="#caa35c" />
-          </linearGradient>
-        </defs>
-        {tier(150, 68)}
-        {tier(122, 55)}
-        {tier(96, 42)}
-        {tier(70, 29)}
-        {tier(44, 16)}
-        <path d="M100 2 L108 16 L92 16Z" fill="#d9b76a" />
-        <path d="M30 40v-14l16 6z M170 40v-14l-16 6z" fill="#c4361f" />
-      </svg>
-      <div
-        className="w-full rounded-t-[999px] p-2 pt-4"
-        style={{ background: GOLD, boxShadow: "0 3px 8px rgba(80,50,10,.4)" }}
-      >
+    <div className="mt-3 grid grid-cols-5 gap-1.5" role="group" aria-label="మరిన్ని">
+      {ROW_BLOCKS.map((b) => (
         <button
+          key={b.te}
           type="button"
-          onClick={() => go(head.id)}
-          style={{ background: MAROON, boxShadow: GOLD_LINE }}
-          className={`mx-auto flex min-h-12 w-[84%] items-center justify-center gap-1 rounded-full text-lg font-bold text-[#fbeccb] ${FOCUS}`}
+          onClick={() => go(b.id)}
+          style={{ background: TONE[b.tone], boxShadow: `${GOLD_LINE}, 0 0 0 2px #d9b052` }}
+          className="flex min-h-[72px] flex-col items-center justify-center gap-0.5 rounded-xl px-0.5 text-center text-[11px] font-bold leading-tight text-[#fbeccb] focus-visible:outline focus-visible:outline-4 focus-visible:outline-[#5a121c]"
         >
-          <span aria-hidden>🛕</span> {head.te}
+          <span aria-hidden className="text-xl">
+            {b.icon}
+          </span>
+          <span className="[overflow-wrap:anywhere]">{b.te}</span>
         </button>
-        <div
-          className="mt-2 space-y-2 rounded-t-[999px] px-2 pb-3 pt-6"
-          style={{ background: "radial-gradient(ellipse at 50% 100%,#f9d98a,#6b1a22 70%)" }}
-        >
-          {doors.map((b) => (
-            <button
-              key={b.id}
-              type="button"
-              onClick={() => go(b.id)}
-              className={`flex min-h-12 w-full items-center gap-2 rounded-full bg-[#fbf2dc] px-3 text-left text-[13px] font-bold text-[#5a121c] ${FOCUS}`}
-              style={{ boxShadow: GOLD_LINE }}
-            >
-              <span aria-hidden className="text-lg">
-                {b.icon}
-              </span>
-              <span className="flex-1 [overflow-wrap:anywhere]">{b.te}</span>
-              <span aria-hidden>›</span>
-            </button>
-          ))}
-        </div>
-      </div>
-      <div
-        aria-hidden
-        className="h-8 w-[46%]"
-        style={{
-          background: "linear-gradient(180deg,#b4202e,#7e1420)",
-          clipPath: "polygon(8% 0,92% 0,100% 100%,0 100%)",
-          boxShadow: "inset 0 0 0 2px #e8c872",
-        }}
-      />
+      ))}
     </div>
   );
 }
@@ -507,24 +474,21 @@ function Home({
           "radial-gradient(ellipse at 50% 0%, rgba(255,255,255,.65), transparent 60%), repeating-linear-gradient(90deg, rgba(120,104,78,.05) 0 2px, transparent 2px 46px)",
       }}
     >
-      {/* Scene: sky and trees behind; heading, temple and pillars in front. The priest sits on the floor below,
-          never over a button. On phones the temple comes first and the three pillars stand in a row under it. */}
+      {/* Scene: heading, the A doorway and gold pillar in ONE column (so the heading is centred over the whole board),
+          then five tiles. The priest sits on the floor below, never over a button. */}
       <div
-        className="rounded-3xl px-2 pb-4 pt-3"
+        className="rounded-3xl px-2 pb-3 pt-3"
         style={{
           backgroundImage:
-            "radial-gradient(circle at 0% 55%, rgba(76,140,86,.55), transparent 38%), radial-gradient(circle at 100% 55%, rgba(76,140,86,.55), transparent 38%), linear-gradient(180deg,#cfc8f2 0%,#f3dcd6 45%,#f1e6cf 100%)",
+            "radial-gradient(circle at 0% 45%, rgba(150,170,90,.35), transparent 30%), radial-gradient(circle at 100% 30%, rgba(150,170,90,.3), transparent 30%), linear-gradient(180deg,#fbf3e0 0%,#f7e9c9 100%)",
         }}
       >
-        <div className="mx-auto w-full max-w-[460px] sm:max-w-[720px]">
+        <div className="mx-auto w-full max-w-[460px]">
           {/* Heading: Telugu "సనాతన" only; the English AI is read by screen readers. */}
-          <div
-            className="mx-auto max-w-[460px] rounded-t-[56px] p-1.5"
-            style={{ background: GOLD }}
-          >
+          <div className="rounded-t-[56px] p-1.5" style={{ background: GOLD }}>
             <div
               className="rounded-t-[50px] px-4 pb-2 pt-2 text-center text-[#fbeccb] shadow-[inset_0_0_0_1px_rgba(255,236,170,.4)]"
-              style={{ background: MAROON }}
+              style={{ background: TONE.maroon }}
             >
               <div aria-hidden className="text-xl leading-none">
                 ॐ
@@ -533,24 +497,15 @@ function Home({
                 సనాతన<span className="sr-only"> AI</span>
               </h1>
               <p className="mx-auto mt-1 rounded-full bg-[#fbf2dc] px-2 py-1 text-[10px] font-semibold text-[#5a121c] sm:text-xs">
-                ధర్మం • ఆచారం • ఆధ్యాత్మిక జీవనం • సేవ • వికాసం
+                ధర్మం • ఆచారం • ఆధ్యాత్మిక జీవనం • సేవ • విశ్వాసం
               </p>
             </div>
           </div>
-          <div className="mt-3 grid grid-cols-3 items-stretch gap-2 sm:grid-cols-[1fr_1fr_2.3fr_1fr]">
-            <div className="col-span-3 sm:order-3 sm:col-span-1">
-              <Sanctum go={go} />
-            </div>
-            <div className="flex sm:order-1 [&>*]:flex-1">
-              <Pillar items={I_BLOCKS.slice(0, 1)} go={go} big label="జీవన విధానం" />
-            </div>
-            <div className="flex sm:order-2 [&>*]:flex-1">
-              <Pillar items={I_BLOCKS.slice(1, 3)} go={go} label="జ్ఞానం" />
-            </div>
-            <div className="flex sm:order-4 [&>*]:flex-1">
-              <Pillar items={I_BLOCKS.slice(3, 6)} go={go} label="సేవలు" />
-            </div>
+          <div className="mt-3 grid h-[420px] grid-cols-[2.1fr_1fr] gap-2.5 sm:h-[460px]">
+            <LetterA go={go} />
+            <GoldPillar go={go} />
           </div>
+          <TileRow go={go} />
         </div>
       </div>
 
@@ -615,6 +570,12 @@ function Home({
           </span>
         </button>
         <div className="flex flex-wrap justify-center gap-2 text-sm">
+          <button
+            onClick={() => go(OTHERS_BLOCK.id)}
+            className="min-h-11 rounded-full border border-[#cdbfa3] bg-[#faf7f0] px-4 font-semibold"
+          >
+            {OTHERS_BLOCK.icon} {OTHERS_BLOCK.te}
+          </button>
           <button
             onClick={() => go("mahadev")}
             className="min-h-11 rounded-full border border-[#cdbfa3] bg-[#faf7f0] px-4 font-semibold"

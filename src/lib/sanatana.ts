@@ -43,25 +43,35 @@ export type Block = {
   icon: string;
   te: string;
   sub?: string;
-  tone: "maroon" | "green" | "brown" | "teal" | "plum";
+  tone: "maroon" | "green" | "brown" | "teal";
 };
 
-/** Temple doorway: the "ఆలయాలు" heading first, then three doors inside it. */
+/** The A-shaped doorway, top to bottom: apex, crossbar pair, leg pair. */
 export const A_BLOCKS: Block[] = [
   { id: "temples", icon: "🛕", te: "ఆలయాలు", tone: "maroon" },
-  { id: "live", icon: "🙏", te: "ప్రత్యక్ష దర్శనం", tone: "maroon" },
-  { id: "daily", icon: "🗓", te: "నిత్య కార్యక్రమాలు", tone: "maroon" },
-  { id: "special", icon: "⭐", te: "ప్రత్యేక కార్యక్రమాలు", tone: "maroon" },
+  { id: "live", icon: "🙏", te: "ప్రార్థన", sub: "ప్రత్యక్ష దర్శనం", tone: "maroon" },
+  { id: "daily", icon: "🗓", te: "నిత్య కార్యక్రమాలు", tone: "green" },
+  { id: "temples", icon: "⭐", te: "పుణ్యక్షేత్ర సమాచారం", tone: "teal" },
+  { id: "pilgrimage", icon: "🪔", te: "తీర్థయాత్రలు సహాయం", tone: "maroon" },
 ];
-/** Pillars: [0] big family pillar, [1..2] second pillar, [3..5] right pillar. */
+/** Pillar at the right, top to bottom. */
 export const I_BLOCKS: Block[] = [
-  { id: "family", icon: "🏡", te: "జీవన విధానం", sub: "Family Space", tone: "green" },
-  { id: "knowledge", icon: "📖", te: "జ్ఞానం", tone: "green" },
-  { id: "devotees", icon: "👥", te: "విశ్వాసులు", tone: "green" },
-  { id: "pilgrimage", icon: "⛰", te: "తీర్థయాత్రలు", tone: "green" },
-  { id: "support", icon: "🤝", te: "సహాయం", tone: "green" },
-  { id: "others", icon: "🪷", te: "ఇతర సేవలు", tone: "green" },
+  { id: "family", icon: "🌿", te: "జీవన విధానం", tone: "brown" },
+  { id: "devotees", icon: "🤝", te: "సేవకులు", tone: "green" },
+  { id: "knowledge", icon: "📖", te: "జ్ఞానం", tone: "brown" },
+  { id: "special", icon: "🏺", te: "దానం", sub: "భిక్ష · సేవ", tone: "maroon" },
+  { id: "family", icon: "👪", te: "కుటుంబ వేదిక", sub: "Family Space", tone: "brown" },
 ];
+/** Row of five tiles under the board. */
+export const ROW_BLOCKS: Block[] = [
+  { id: "special", icon: "🔥", te: "కృతువులు", tone: "maroon" },
+  { id: "special", icon: "🏺", te: "పండుగలు", tone: "maroon" },
+  { id: "knowledge", icon: "🐚", te: "ఆచారాలు", tone: "maroon" },
+  { id: "support", icon: "🤲", te: "సహాయం", tone: "maroon" },
+  { id: "devotees", icon: "👥", te: "విశ్వాసం", tone: "maroon" },
+];
+/** Other Bharose Services (central role registry): a pill beside Help, not a tile. */
+export const OTHERS_BLOCK: Block = { id: "others", icon: "✳", te: "ఇతర సేవలు", tone: "maroon" };
 
 export type Palette = {
   bg: string;

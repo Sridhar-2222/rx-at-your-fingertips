@@ -5,6 +5,8 @@ import {
   DEMO_DAYS,
   FOOTER_COPY,
   I_BLOCKS,
+  ROW_BLOCKS,
+  OTHERS_BLOCK,
   OTHER_SERVICES,
   PALETTES,
   PAYMENT_ACTIVE,
@@ -26,24 +28,38 @@ describe("Sanatana AI (issue #537)", () => {
   test("payment activation stays off until the owner approves", () => {
     expect(PAYMENT_ACTIVE).toBe(false);
   });
-  test("doorway has a heading and three doors, pillars have six, all real screens, no duplicates", () => {
+  test("board labels follow the owner's model and every block opens a real screen", () => {
     expect(A_BLOCKS.map((b) => b.te)).toEqual([
       "ఆలయాలు",
-      "ప్రత్యక్ష దర్శనం",
+      "ప్రార్థన",
       "నిత్య కార్యక్రమాలు",
-      "ప్రత్యేక కార్యక్రమాలు",
+      "పుణ్యక్షేత్ర సమాచారం",
+      "తీర్థయాత్రలు సహాయం",
     ]);
-    expect(I_BLOCKS.map((b) => b.te)).toEqual([
-      "జీవన విధానం",
-      "జ్ఞానం",
-      "విశ్వాసులు",
-      "తీర్థయాత్రలు",
+    expect(I_BLOCKS).toHaveLength(5);
+    expect(ROW_BLOCKS.map((b) => b.te)).toEqual([
+      "కృతువులు",
+      "పండుగలు",
+      "ఆచారాలు",
       "సహాయం",
-      "ఇతర సేవలు",
+      "విశ్వాసం",
     ]);
-    const ids = [...A_BLOCKS, ...I_BLOCKS].map((b) => b.id);
-    expect(new Set(ids).size).toBe(ids.length);
+    const ids = new Set([...A_BLOCKS, ...I_BLOCKS, ...ROW_BLOCKS, OTHERS_BLOCK].map((b) => b.id));
     for (const id of ids) expect(VIEWS).toContain(id);
+    // every working screen stays reachable from the board
+    for (const id of [
+      "temples",
+      "live",
+      "daily",
+      "special",
+      "pilgrimage",
+      "family",
+      "devotees",
+      "knowledge",
+      "others",
+      "support",
+    ])
+      expect(ids.has(id as never)).toBe(true);
   });
   test("distinct palettes, none yellow", () => {
     const bgs = Object.values(PALETTES).map((p) => p.band);
