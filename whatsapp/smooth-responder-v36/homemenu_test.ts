@@ -7,7 +7,7 @@ Deno.test("v61 Hi list: native list, seven rows, Telugu first, valid ids and len
   const b = outBody(o!, "919000000001") as Record<string, any>;
   assertEquals(b.interactive.type, "list");
   const rows = b.interactive.action.sections[0].rows as { id: string; title: string; description: string }[];
-  assertEquals(rows.length, 8); // v81: passenger and driver rows are paused with the auto service
+  assertEquals(rows.length, 5); // v82: Sanatana AI, Job seeker, Employer, Circles, Pujari only
   for (const r of rows) { assert(/^[\x21-\x7e]{1,200}$/.test(r.id), r.id); assert(r.title.length <= 24, r.title); assert(r.description.length <= 72, r.id); }
   assert(b.interactive.action.button.length <= 20);
   assert(/[ఀ-౿]/.test(b.interactive.body.text));
@@ -20,7 +20,7 @@ Deno.test("v61 Hi list: every tap triggers its service word, no typing", () => {
   assertEquals(homeTap({ text: "hm.lang" }, "te"), "ENGLISH");
   assertEquals(homeTap({ text: "hm.lang" }, "en"), "TELUGU");
   assertEquals(homeTap({ text: "kids" }, "te"), null);
-  assertEquals(Object.keys(HOME_ROWS).length, 8);
+  assertEquals(Object.keys(HOME_ROWS).length, 5);
   assertEquals(homeTap({ text: "hm.fingertip" }, "te"), null);
   const ab = outBody(appScreen("te", "https://rx-fingertip.lovable.app")[0]!, "919000000001") as Record<string, any>;
   assertEquals(ab.interactive.type, "cta_url");
@@ -52,11 +52,11 @@ Deno.test("v66 screen buttons: kids, auto, temple carry a named button; papers h
 });
 
 Deno.test("v69 role entry: Hi lists roles only; every role has a screen and a clean button", () => {
-  assertEquals(Object.keys(HOME_ROWS).length, 8);
+  assertEquals(Object.keys(HOME_ROWS).length, 5);
   assertEquals(Object.keys(HOME_ROWS).sort(), Object.keys(ROLE_SCREENS).sort());
   const b = outBody(homeMenu("te")[0]!, "919000000001") as Record<string, any>;
   for (const r of b.interactive.action.sections[0].rows) assert(r.id.startsWith("hm.r."), r.id);
-  assertEquals(roleOf("hm.r.parent"), "parent"); assertEquals(roleOf("hm.kids"), null);
+  assertEquals(roleOf("hm.r.devotee"), "devotee"); assertEquals(ROLE_SCREENS["hm.r.devotee"]!.path, "/temple/space"); assertEquals(roleOf("hm.kids"), null);
   for (const id of Object.keys(ROLE_SCREENS)) {
     const o = roleScreen(id, "te", "");
     if (!o) { assert(ROLE_SCREENS[id]!.fallback, id); continue; }
