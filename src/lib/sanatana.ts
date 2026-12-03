@@ -43,29 +43,25 @@ export type Block = {
   icon: string;
   te: string;
   sub?: string;
-  tone: "sage" | "maroon" | "slate" | "copper";
+  tone: "maroon" | "green" | "brown" | "teal" | "plum";
 };
 
-/** The letter A, top to bottom: apex, crossbar pair, leg pair. */
+/** Temple arch: the "ఆలయాలు" heading first, then the four blocks inside it. */
 export const A_BLOCKS: Block[] = [
   { id: "temples", icon: "🛕", te: "ఆలయాలు", tone: "maroon" },
-  { id: "live", icon: "📺", te: "ప్రత్యక్ష దర్శనం", tone: "maroon" },
-  { id: "daily", icon: "🗓", te: "నిత్య కార్యక్రమాలు", tone: "sage" },
-  {
-    id: "special",
-    icon: "🙏",
-    te: "ప్రత్యేక కార్యక్రమాలు",
-    sub: "భిక్ష · సేవ · మాల · దీక్ష",
-    tone: "maroon",
-  },
-  { id: "pilgrimage", icon: "📍", te: "తీర్థయాత్రల సహాయం", tone: "maroon" },
+  { id: "live", icon: "🪔", te: "ప్రత్యేక దర్శనం", tone: "maroon" },
+  { id: "daily", icon: "🗓", te: "నిత్య కార్యక్రమాలు", tone: "maroon" },
+  { id: "special", icon: "🙏", te: "ప్రత్యేక కార్యక్రమాలు", tone: "maroon" },
+  { id: "temples", icon: "🐚", te: "ఉత్సవాలు సేవలు", tone: "maroon" },
 ];
-/** The letter I, top to bottom. */
+/** Golden pillar at the right, top to bottom. */
 export const I_BLOCKS: Block[] = [
-  { id: "family", icon: "👪", te: "Family Space", tone: "copper" },
-  { id: "devotees", icon: "🤝", te: "విశ్వాసులు", sub: "స్నేహ వలయం", tone: "sage" },
-  { id: "knowledge", icon: "📖", te: "జ్ఞానం", sub: "శ్లోకాలు · కథలు", tone: "copper" },
-  { id: "others", icon: "✳", te: "ఇతర సేవలు", sub: "Jobs · Auto · Health", tone: "maroon" },
+  { id: "family", icon: "👪", te: "జీవన విధానం", tone: "maroon" },
+  { id: "knowledge", icon: "📖", te: "జ్ఞానం", tone: "green" },
+  { id: "pilgrimage", icon: "⛰", te: "తీర్థయాత్రలు", tone: "brown" },
+  { id: "support", icon: "🤝", te: "సహాయం", tone: "teal" },
+  { id: "others", icon: "🚩", te: "ఇతర సేవలు", tone: "plum" },
+  { id: "devotees", icon: "👥", te: "విశ్వాసులు", tone: "green" },
 ];
 
 export type Palette = {
