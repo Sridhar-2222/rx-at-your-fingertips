@@ -163,6 +163,7 @@ export function spaceErr(e: unknown): string {
   if (/bad_audio/.test(m)) return "ఆడియో చిన్నదిగా ఉండాలి (30 సెకన్ల లోపు, 250 KB లోపు)";
   if (/bad_place/.test(m)) return "ప్రదేశం సరిగా లేదు";
   if (/bad_choice/.test(m)) return "ఎంపిక సరిగా లేదు";
+  if (/not_editor/.test(m)) return "ఈ మార్పు కేంద్ర ఎడిటర్లకు మాత్రమే";
   if (/bad_time/.test(m)) return "తేదీ సరిగా లేదు";
   return "కాసేపటి తర్వాత మళ్ళీ ప్రయత్నించండి";
 }
@@ -183,3 +184,27 @@ export async function shrinkPhoto(file: File): Promise<string> {
   }
   throw new Error("bad_image");
 }
+
+export type KshetraRow = {
+  id: string;
+  name: string;
+  place: string;
+  state: string;
+  deity: string;
+  known: string;
+  hidden?: boolean;
+};
+/** Central list: the database rows when the editors have saved any, else null (the screen then uses its built-in list). */
+export async function kshetraList(): Promise<KshetraRow[] | null> {
+  try {
+    const r = await call<KshetraRow[]>("temple_space_kshetras", {});
+    return Array.isArray(r) && r.length ? r : null;
+  } catch {
+    return null;
+  }
+}
+export const kshetraDo = <R = unknown>(
+  key: string,
+  op: string,
+  args: Record<string, unknown> = {},
+) => call<R>("temple_space_kshetra_do", { p_token: key, p_op: op, p_args: args });

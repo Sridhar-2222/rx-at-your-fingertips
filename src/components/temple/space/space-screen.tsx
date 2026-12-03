@@ -248,7 +248,7 @@ export function SpaceScreen() {
                 go("support");
               }}
             >
-              {view === "temples" && <TemplesView pub={pub} go={go} />}
+              {view === "temples" && <TemplesView pub={pub} go={go} keyId={key} />}
               {view === "live" && <LiveView pub={pub} />}
               {view === "sadhana" && <SadhanaView pub={pub} />}
               {view === "seva" && (
