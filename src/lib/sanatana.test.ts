@@ -38,13 +38,9 @@ describe("Sanatana AI (issue #537)", () => {
       "పుణ్యక్షేత్ర సమాచారం",
       "తీర్థయాత్రలు సహాయం",
     ]);
-    expect(I_BLOCKS.map((b) => b.te)).toEqual(["సేవ · దానం · సహాయం", "జ్ఞానం", "గుడి / దైవ కార్య వేదిక"]);
+    expect(I_BLOCKS.map((b) => b.te)).toEqual(["సేవలు / వాలంటీర్లు", "జ్ఞానం", "గుడి / దైవ కార్య వేదిక"]);
     expect(LIFE_BLOCK.te).toBe("జీవన విధానం");
-    expect(ROW_BLOCKS.map((b) => b.te)).toEqual([
-      "కృతువులు",
-      "పండుగలు",
-      "ఆచారాలు",
-    ]);
+    expect(ROW_BLOCKS.map((b) => b.te)).toEqual(["ప్రత్యేక, పవిత్ర ఘట్టాలు"]);
     const ids = new Set(
       [...A_BLOCKS, ...I_BLOCKS, ...ROW_BLOCKS, OTHERS_BLOCK, LIFE_BLOCK, SADHANA_BLOCK].map((b) => b.id),
     );
@@ -55,9 +51,6 @@ describe("Sanatana AI (issue #537)", () => {
       "live",
       "sadhana",
       "daily",
-      "kratuvulu",
-      "pandugalu",
-      "acharalu",
       "jeevana",
       "pilgrimage",
       "seva",
@@ -147,7 +140,7 @@ describe("vedika space", () => {
   test("volunteers, donations and help share one tile; Family Space stays on the big button", () => {
     expect(I_BLOCKS[0]!.id).toBe("seva");
     expect(LIFE_BLOCK.id).toBe("jeevana");
-    expect(ROW_BLOCKS.map((b) => b.id)).toEqual(["kratuvulu", "pandugalu", "acharalu"]);
+    expect(ROW_BLOCKS.map((b) => b.id)).toEqual(["special"]);
     expect(paletteOf("seva")).toBe(PALETTES.family);
   });
   test("audio and location migration is additive and keeps the size limits", async () => {

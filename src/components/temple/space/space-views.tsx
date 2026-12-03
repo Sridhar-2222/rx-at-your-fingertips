@@ -34,6 +34,8 @@ import {
   type View,
 } from "@/lib/sanatana";
 import { NityaBhakti } from "@/components/temple/nitya-bhakti";
+import { JEEVANA } from "@/lib/sanatana-content";
+import { Sections } from "./space-reference";
 import { Card, Empty, FIELD, GO, Row, SOFT, share } from "./space-ui";
 
 export type Act = (
@@ -386,7 +388,9 @@ export function SevaView({
         ))}
       </div>
       {part === "seva" && <DevoteesView pub={pub} me={me} signedIn={signedIn} act={act} />}
-      {part === "danam" && <SpecialView pub={pub} me={me} act={act} go={go} />}
+      {part === "danam" && (
+        <Row icon="🪔" label="దానం · ప్రత్యేక, పవిత్ర ఘట్టాలు" sub="దానం వివరాలు ఇప్పుడు ఆ పేజీలో ఉన్నాయి" onClick={() => go("special")} />
+      )}
       {part === "help" && <SupportView act={act} signedIn={signedIn} preset={preset} />}
     </div>
   );
@@ -667,7 +671,8 @@ export function DevoteesView({
 // ---------- Knowledge ----------
 export function KnowledgeView() {
   return (
-    <div className="space-y-3">
+    <div className="space-y-4">
+      <Sections list={JEEVANA} />
       <Row icon="🌙" label="కథలు" sub="పెద్దలు చదివి వినిపించే కథలు" href="/life/stories" />
       <Row
         icon="🎓"

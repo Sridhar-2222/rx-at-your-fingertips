@@ -49,7 +49,7 @@ import {
   TemplesView,
 } from "./space-views";
 import { PujariView } from "./space-pujari";
-import { AcharaluView, JeevanaView, KratuvuluView, PandugaluView } from "./space-reference";
+import { JeevanaView } from "./space-reference";
 
 const TEMPLE_VIEWS: View[] = [
   "temples",
@@ -60,9 +60,6 @@ const TEMPLE_VIEWS: View[] = [
   "special",
   "pilgrimage",
   "devotees",
-  "kratuvulu",
-  "pandugalu",
-  "acharalu",
   "jeevana",
   "pujari",
   "mahadev",
@@ -267,10 +264,7 @@ export function SpaceScreen() {
               {view === "devotees" && (
                 <DevoteesView pub={pub} me={me.data} signedIn={!!key} act={act} />
               )}
-              {view === "kratuvulu" && <KratuvuluView go={go} />}
-              {view === "pandugalu" && <PandugaluView />}
-              {view === "acharalu" && <AcharaluView />}
-              {view === "jeevana" && <JeevanaView go={go} />}
+              {view === "jeevana" && <JeevanaView />}
               {view === "knowledge" && <KnowledgeView />}
               {view === "family" && <FamilyView go={go} />}
               {view === "others" && <OthersView />}
@@ -459,7 +453,7 @@ function GoldPillar({ go }: { go: (v: View) => void }) {
 /** Three tiles under the board. */
 function TileRow({ go }: { go: (v: View) => void }) {
   return (
-    <div className="mt-3 grid grid-cols-3 gap-1.5" role="group" aria-label="మరిన్ని">
+    <div className="mt-3 grid grid-cols-1 gap-1.5" role="group" aria-label="మరిన్ని">
       {ROW_BLOCKS.map((b) => (
         <button
           key={b.te}
