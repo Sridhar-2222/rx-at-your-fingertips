@@ -5,7 +5,7 @@
   "description": "Sanatana AI — your own app on Bharose AI.",
   "lang": "te",
   "dir": "ltr",
-  "start_url": "/temple?source=app",
+  "start_url": "/temple/space?source=app",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
