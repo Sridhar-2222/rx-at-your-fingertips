@@ -1,5 +1,5 @@
 // Jnanam teachings (Sections) and the Jeevana Vidhanam fun list (owner, 3 Dec 2026). Content: lib/sanatana-content.ts.
-import { CONTENT_NOTE, FUN_ACTIVITIES, type Section } from "@/lib/sanatana-content";
+import { CONTENT_NOTE, FUN_ACTIVITIES, PRACTICES, PRACTICE_NOTE, type Section } from "@/lib/sanatana-content";
 import { Card } from "./space-ui";
 
 export function Sections({ list }: { list: Section[] }) {
@@ -33,6 +33,19 @@ const ICONS = ["😄", "🎈", "🤗", "💃", "🎶", "🌼", "🤝", "😂"];
 export function JeevanaView() {
   return (
     <div className="space-y-2">
+      {PRACTICES.map((x) => (
+        <Card key={x.te} className="flex gap-3 !p-3">
+          <span aria-hidden className="text-2xl leading-none">
+            {x.icon}
+          </span>
+          <div>
+            <p className="font-semibold">{x.te}</p>
+            <p className="text-sm opacity-85">{x.how}</p>
+            <p className="text-xs font-semibold opacity-70">ఎవరికి: {x.who}</p>
+          </div>
+        </Card>
+      ))}
+      <p className="text-xs opacity-70">{PRACTICE_NOTE}</p>
       {FUN_ACTIVITIES.map((t, n) => (
         <Card key={t} className="flex items-center gap-3 !p-3">
           <span aria-hidden className="text-2xl leading-none">
