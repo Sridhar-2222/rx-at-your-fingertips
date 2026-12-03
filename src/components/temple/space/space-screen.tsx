@@ -393,17 +393,27 @@ function LetterA({ go }: { go: (v: View) => void }) {
 
 /** The letter I: a stone pillar with cap and base, four buttons stacked. */
 function LetterI({ go }: { go: (v: View) => void }) {
+  const FLUTES = "repeating-linear-gradient(90deg, rgba(90,76,52,.16) 0 2px, transparent 2px 7px)";
+  const bar = (cls: string) => <div aria-hidden className={cls} style={{ background: STONE }} />;
   return (
-    <div className="flex h-full flex-col" role="group" aria-label="I">
-      <div aria-hidden className="-mx-2 h-3 rounded-t-md" style={{ background: STONE }} />
-      <div className="flex flex-1 flex-col gap-1.5 p-1.5" style={{ background: STONE }}>
+    <div className="flex h-full flex-col drop-shadow-md" role="group" aria-label="I">
+      {/* capital: two stepped slabs, wider than the shaft */}
+      {bar("-mx-1.5 h-2.5 rounded-t-md")}
+      {bar("-mx-0.5 mt-px h-2")}
+      {/* shaft with fluting; the four service buttons sit in it */}
+      <div
+        className="mx-0.5 flex flex-1 flex-col gap-1.5 px-1 py-2"
+        style={{ background: `${FLUTES}, ${STONE}` }}
+      >
         {I_BLOCKS.map((b) => (
           <div key={b.id} className="flex-1 overflow-hidden rounded-md">
-            <BlockButton b={b} go={go} />
+            <BlockButton b={b} go={go} className="!px-0.5" />
           </div>
         ))}
       </div>
-      <div aria-hidden className="-mx-2 h-3 rounded-b-md" style={{ background: STONE }} />
+      {/* base: two stepped slabs */}
+      {bar("-mx-0.5 mb-px h-2")}
+      {bar("-mx-1.5 h-2.5 rounded-b-md")}
     </div>
   );
 }
@@ -434,20 +444,9 @@ function Home({
           "radial-gradient(ellipse at 50% 0%, rgba(255,255,255,.65), transparent 60%), repeating-linear-gradient(90deg, rgba(120,104,78,.05) 0 2px, transparent 2px 46px)",
       }}
     >
-      {/* Heading: Telugu "సనాతన" only; the letters A and I below finish "సనాతన AI". */}
-      <div className="mx-auto max-w-sm rounded-t-[56px] p-1.5" style={{ background: STONE }}>
-        <div className="rounded-t-[50px] bg-[#6b2328] px-4 pb-3 pt-2 text-center text-[#f1e2c6] shadow-[inset_0_0_0_1px_rgba(241,226,198,.25)]">
-          <div aria-hidden className="text-xl leading-none">
-            ॐ
-          </div>
-          <h1 className="font-display text-5xl font-bold leading-tight sm:text-6xl">
-            సనాతన<span className="sr-only"> AI</span>
-          </h1>
-        </div>
-      </div>
-
-      <div className="relative mt-3 sm:grid sm:grid-cols-[minmax(150px,1fr)_auto] sm:items-end sm:gap-4">
-        {/* Priest: desktop/tablet at the left of the letters; phones get him on the steps below. Never over a button. */}
+      {/* Board = heading arch + letters A and I in ONE column, so the arch is centred over the whole board.
+          Priest: wide screens at the left of the board; phones get him on the steps below. Never over a button. */}
+      <div className="sm:grid sm:grid-cols-[minmax(150px,1fr)_auto] sm:items-end sm:gap-4">
         <img
           src="/sanatana-pujari.webp"
           alt=""
@@ -455,9 +454,22 @@ function Home({
           height={504}
           className="pointer-events-none hidden w-full max-w-[220px] justify-self-end drop-shadow-md sm:block"
         />
-        <div className="mx-auto grid h-[330px] w-full max-w-[400px] grid-cols-[2.6fr_1fr] gap-3 sm:h-[380px]">
-          <LetterA go={go} />
-          <LetterI go={go} />
+        <div className="mx-auto w-full max-w-[400px] px-2">
+          {/* Heading: Telugu "సనాతన" only; the letters A and I below finish "సనాతన AI". */}
+          <div className="rounded-t-[56px] p-1.5" style={{ background: STONE }}>
+            <div className="rounded-t-[50px] bg-[#6b2328] px-4 pb-3 pt-2 text-center text-[#f1e2c6] shadow-[inset_0_0_0_1px_rgba(241,226,198,.25)]">
+              <div aria-hidden className="text-xl leading-none">
+                ॐ
+              </div>
+              <h1 className="font-display text-5xl font-bold leading-tight sm:text-6xl">
+                సనాతన<span className="sr-only"> AI</span>
+              </h1>
+            </div>
+          </div>
+          <div className="mt-3 grid h-[360px] grid-cols-[2.2fr_1fr] gap-2.5 sm:h-[400px]">
+            <LetterA go={go} />
+            <LetterI go={go} />
+          </div>
         </div>
       </div>
 
