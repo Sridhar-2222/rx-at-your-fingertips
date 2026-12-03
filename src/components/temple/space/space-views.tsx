@@ -1,7 +1,14 @@
 // Devotee screens of Sanatana AI. Read-only views plus the devotee's own actions (join a programme, send a picture,
 // ask for pilgrimage help, raise a complaint). Pujari tools live only in space-pujari.tsx. Rules are in the database.
+import { KSHETRAS } from "@/lib/sanatana-kshetras";
 import { useEffect, useState, type ReactNode } from "react";
-import { PROGRAMME_KINDS, mapsLink, programmeAudio, spaceProgrammes, type Programme } from "@/lib/temple-space";
+import {
+  PROGRAMME_KINDS,
+  mapsLink,
+  programmeAudio,
+  spaceProgrammes,
+  type Programme,
+} from "@/lib/temple-space";
 import { embedOf, whenText } from "@/lib/temple";
 import {
   SUBS,
@@ -66,11 +73,52 @@ function Video({ id, title }: { id: string | null; title: string }) {
 
 // ---------- Temples (profile) ----------
 export function TemplesView({ pub, go }: { pub: Pub; go: (v: View) => void }) {
+  const [tab, setTab] = useState<"local" | "national">("local");
   const t = pub?.temple;
   const photos = (pub?.media ?? []).filter((m) => m.kind === "photo").slice(0, 4);
-  if (!t) return <Empty t="ఆలయం ఎంచుకోండి" />;
+  const tabs = (
+    <div className="grid grid-cols-2 gap-2">
+      <button className={tab === "local" ? GO : SOFT} onClick={() => setTab("local")}>
+        🏘️ నా ఊరి గుడులు
+      </button>
+      <button className={tab === "national" ? GO : SOFT} onClick={() => setTab("national")}>
+        🛕 ప్రసిద్ధ క్షేత్రాలు
+      </button>
+    </div>
+  );
+  if (tab === "national")
+    return (
+      <div className="space-y-3">
+        {tabs}
+        <p className="rounded-xl border border-[var(--line)] px-3 py-2 text-sm opacity-80">
+          దేశవ్యాప్త ప్రసిద్ధ క్షేత్రాల వివరాలను కేంద్ర బృందం ఉంచుతుంది. దర్శన సమయాలు, సేవల ధరలు ఆ
+          ఆలయ అధికారిక కార్యాలయం నుండే తెలుసుకోండి.
+        </p>
+        {KSHETRAS.map((k) => (
+          <Card key={k.id}>
+            <h3 className="font-display text-xl font-bold">{k.name}</h3>
+            <p className="opacity-80">
+              📍 {k.place}, {k.state}
+            </p>
+            <p className="mt-1">🕉️ {k.deity}</p>
+            <p className="mt-1 text-sm">{k.known}</p>
+          </Card>
+        ))}
+        <button className={GO} onClick={() => go("pilgrimage")}>
+          🚩 యాత్ర సహాయం కావాలి
+        </button>
+      </div>
+    );
+  if (!t)
+    return (
+      <div className="space-y-3">
+        {tabs}
+        <Empty t="ఆలయం ఎంచుకోండి" />
+      </div>
+    );
   return (
     <div className="space-y-3">
+      {tabs}
       <Card>
         <h3 className="font-display text-2xl font-bold">{t.name}</h3>
         {t.town && <p className="opacity-80">📍 {t.town}</p>}
@@ -110,8 +158,20 @@ export function TemplesView({ pub, go }: { pub: Pub; go: (v: View) => void }) {
 }
 
 // ---------- Garbhagudi darshan: live, recorded video or an uploaded photo, one tap to open ----------
-function OpenCard({ badge, title, caption, share: onShare, label, children }: {
-  badge: string; title: string; caption?: string | null; share?: () => void; label?: { te: string; en: string }; children: ReactNode;
+function OpenCard({
+  badge,
+  title,
+  caption,
+  share: onShare,
+  label,
+  children,
+}: {
+  badge: string;
+  title: string;
+  caption?: string | null;
+  share?: () => void;
+  label?: { te: string; en: string };
+  children: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
   return (
@@ -151,7 +211,12 @@ export function LiveView({ pub }: { pub: Pub }) {
         <p className="text-sm opacity-75">Garbhagudi darshan — live, recorded or photo</p>
       </div>
       {(pub?.live ?? []).map((e) => (
-        <OpenCard key={e.code ?? e.title} badge="LIVE" title={e.title} share={() => void share(e.title, "ప్రత్యక్ష దర్శనం")}>
+        <OpenCard
+          key={e.code ?? e.title}
+          badge="LIVE"
+          title={e.title}
+          share={() => void share(e.title, "ప్రత్యక్ష దర్శనం")}
+        >
           <Video id={e.youtube_id} title={e.title} />
         </OpenCard>
       ))}
@@ -170,7 +235,9 @@ export function LiveView({ pub }: { pub: Pub }) {
       )}
       <Card>
         <p className="font-semibold">కుటుంబ పూజలు, స్నేహితుల దర్శనాలు ఇక్కడ కనిపించవు.</p>
-        <p className="text-sm opacity-75">Family poojas and friends' visits open only from the host's invitation link.</p>
+        <p className="text-sm opacity-75">
+          Family poojas and friends' visits open only from the host's invitation link.
+        </p>
       </Card>
     </div>
   );
@@ -182,15 +249,31 @@ function ProgrammeBody({ p }: { p: Programme }) {
   useEffect(() => {
     if (!p.has_audio) return;
     let off = false;
-    void programmeAudio(p.id).then((a) => { if (!off) setAudio(a); }).catch(() => undefined);
-    return () => { off = true; };
+    void programmeAudio(p.id)
+      .then((a) => {
+        if (!off) setAudio(a);
+      })
+      .catch(() => undefined);
+    return () => {
+      off = true;
+    };
   }, [p.id, p.has_audio]);
   return (
     <div className="space-y-2">
       {p.youtube_id && <Video id={p.youtube_id} title={p.title} />}
-      {p.has_audio && (audio ? <audio controls src={audio} className="w-full" /> : <p className="text-sm opacity-75">🎧 …</p>)}
+      {p.has_audio &&
+        (audio ? (
+          <audio controls src={audio} className="w-full" />
+        ) : (
+          <p className="text-sm opacity-75">🎧 …</p>
+        ))}
       {p.lat != null && p.lng != null && (
-        <a href={mapsLink(p.lat, p.lng)} target="_blank" rel="noreferrer" className={`${SOFT} w-full`}>
+        <a
+          href={mapsLink(p.lat, p.lng)}
+          target="_blank"
+          rel="noreferrer"
+          className={`${SOFT} w-full`}
+        >
           📍 {p.place ?? "ప్రదేశం"} · Maps లో చూడండి
         </a>
       )}
@@ -204,15 +287,21 @@ export function SadhanaView({ pub }: { pub: Pub }) {
   const [list, setList] = useState<Programme[] | null>(null);
   useEffect(() => {
     let off = false;
-    void spaceProgrammes(temple).then((r) => { if (!off) setList(r); });
-    return () => { off = true; };
+    void spaceProgrammes(temple).then((r) => {
+      if (!off) setList(r);
+    });
+    return () => {
+      off = true;
+    };
   }, [temple]);
   const kindOf = (k: string) => PROGRAMME_KINDS.find((x) => x.id === k) ?? PROGRAMME_KINDS[4];
   return (
     <div className="space-y-3">
       <div>
         <h2 className="text-xl font-bold">యోగా · ధ్యానం · భజన</h2>
-        <p className="text-sm opacity-75">Live video, recorded video, audio clip and live location</p>
+        <p className="text-sm opacity-75">
+          Live video, recorded video, audio clip and live location
+        </p>
       </div>
       {list === null && <Empty t="…" />}
       {list?.map((p) => {
@@ -238,8 +327,20 @@ export function SadhanaView({ pub }: { pub: Pub }) {
 }
 
 // ---------- Seva · Danam · Sahayam: volunteers, donations and help in one screen ----------
-export function SevaView({ pub, me, signedIn, act, go, preset }: {
-  pub: Pub; me?: SpaceMe | undefined; signedIn: boolean; act: Act; go: (v: View) => void; preset: string;
+export function SevaView({
+  pub,
+  me,
+  signedIn,
+  act,
+  go,
+  preset,
+}: {
+  pub: Pub;
+  me?: SpaceMe | undefined;
+  signedIn: boolean;
+  act: Act;
+  go: (v: View) => void;
+  preset: string;
 }) {
   const parts = [
     { id: "seva", icon: "🤝", te: "సేవకులు" },
