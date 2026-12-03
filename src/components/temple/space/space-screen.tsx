@@ -16,7 +16,7 @@ import {
 } from "@/lib/temple-space";
 import {
   A_BLOCKS,
-  FOOTER_COPY,
+  DEMO_COPY,
   I_BLOCKS,
   ROW_BLOCKS,
   OTHERS_BLOCK,
@@ -25,7 +25,6 @@ import {
   PALETTES,
   TITLES,
   errorNote,
-  membershipOf,
   paletteOf,
   viewFrom,
   type Block,
@@ -159,7 +158,6 @@ export function SpaceScreen() {
   };
   const pub = data.data;
   const tName = pub?.temple?.name ?? temples.data?.temples.find((x) => x.id === temple)?.name ?? "";
-  const membership = membershipOf(since.data);
   const signOut = () => {
     keepKey(null);
     setKey(null);
@@ -190,9 +188,6 @@ export function SpaceScreen() {
           liveCount={pub?.live.length ?? 0}
           banner={banner}
           onSignOut={signOut}
-          membershipNote={
-            membership && !membership.ended ? `${membership.daysLeft} రోజులు మిగిలాయి` : null
-          }
         />
       ) : (
         <div className="mx-auto max-w-xl">
@@ -268,7 +263,7 @@ export function SpaceScreen() {
               {view === "knowledge" && <KnowledgeView />}
               {view === "family" && <FamilyView go={go} />}
               {view === "others" && <OthersView />}
-              {view === "membership" && <MembershipView m={membership} />}
+              {view === "membership" && <MembershipView />}
               {view === "support" && (
                 <SupportView act={act} signedIn={!!key} preset={supportText} />
               )}
@@ -479,7 +474,6 @@ function Home({
   liveCount,
   banner,
   onSignOut,
-  membershipNote,
 }: {
   go: (v: View) => void;
   signedIn: boolean;
@@ -487,7 +481,6 @@ function Home({
   liveCount: number;
   banner: ReactNode;
   onSignOut: () => void;
-  membershipNote: string | null;
 }) {
   const home = PALETTES.home;
   return (
@@ -595,16 +588,9 @@ function Home({
           className="grid w-full grid-cols-2 divide-x divide-[#e9d9bd]/40 rounded-2xl p-1.5 text-left"
           style={{ background: STONE }}
         >
-          <span className="col-span-2 grid grid-cols-2 divide-x divide-[#e9d9bd]/40 rounded-xl bg-[#6b2328] py-3 text-[#f1e2c6]">
-            <span className="px-3">
-              <span className="block text-lg font-bold">🎁 100 రోజులు</span>
-              <span className="block text-sm">ఉచిత పరిచయ కాలం</span>
-              {membershipNote && <span className="block text-xs opacity-80">{membershipNote}</span>}
-            </span>
-            <span className="px-3">
-              <span className="block text-lg font-bold">₹100 ఒక్కసారి</span>
-              <span className="block text-sm">జీవితకాల సభ్యత్వం</span>
-            </span>
+          <span className="col-span-2 rounded-xl bg-[#6b2328] px-3 py-3 text-[#f1e2c6]">
+            <span className="block text-lg font-bold">{DEMO_COPY.homeTitle}</span>
+            <span className="block text-sm">{DEMO_COPY.homeSub}</span>
           </span>
         </button>
         <div className="flex flex-wrap justify-center gap-2 text-sm">
@@ -644,7 +630,7 @@ function Home({
             </button>
           )}
         </div>
-        <p className="px-2 pb-2 text-center text-sm leading-relaxed opacity-85">{FOOTER_COPY}</p>
+        <p className="px-2 pb-2 text-center text-sm leading-relaxed opacity-85">{DEMO_COPY.footer}</p>
       </div>
     </div>
   );
