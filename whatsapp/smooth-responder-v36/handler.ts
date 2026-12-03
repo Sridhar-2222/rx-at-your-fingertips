@@ -61,6 +61,7 @@ import { ROLE_SCREENS, appScreen, familyScreen, homeTap, nityaScreen, roleOf, ro
 import { handleRoleMenu, rowTap, type RoleMenuOps } from "./rolemenu.ts";
 import { cleanBody, hostsFrom } from "./chatonly.ts";
 import { handleClasses, type LtOps } from "./classes.ts";
+import { VoiceGuard, audioOk, finalSay } from "./voiceengine.ts";
 import { handleKids, kidsActive, VOICE as KIDS_VOICE, type KidsOps, type KidsRow } from "./kids.ts";
 import { FAILED as CIRCLE_FAILED, handleCircle, type CircleMe, type CircleOps } from "./circle.ts";
 import { handleJobZone, type JzOps } from "./jobzone.ts";
@@ -168,6 +169,8 @@ export function voicePrompt(now: number): string {
     "- Only names one of the places (e.g. telling where they are now): just that place name, e.g. \"కమాన్\".",
     "- Wants an auto for a later time (tomorrow, evening, at 7 ...): \"LATER\", and fill when = \"YYYY-MM-DDTHH:MM\" in India time (morning = 07:00, afternoon = 13:00, evening = 18:00, night = 20:00 when no hour is said), to = destination place name, from = pickup place name, for = who will travel if it is someone else (e.g. \"అమ్మ\"). Leave a field \"\" when not said.",
     "- Cancel / stop this ride or step: \"రద్దు\".",
+    "- Role words (Telugu, Telangana Telugu, Hindi or English): temple / Sanatana AI / భక్తుడు: \"SANATANA\". Job seeker / ఉద్యోగం కావాలి: \"JOBS\". Employer / పని ఇస్తాను: \"POST JOB\". Circles / youth: \"CIRCLES\". Pujari: \"PUJARI\".",
+    "- Never repeat an OTP, password, PIN, Aadhaar or card number: heard \"\" and say \"\".",
     "- Hello / menu / help: \"0\". English: \"ENGLISH\". Telugu: \"TELUGU\". Stop all messages: \"STOP\".",
     "- Workers, services, house rent, transport, join Seva: \"SEVA\". Make my shop: \"SHOP\". My shop: \"MYSHOP\". Demo shop: \"DEMO\". Hospital demo: \"HDEMO\". Hotel: \"HOTEL\". My bookings: \"MY BOOKINGS\". Register for the app: \"REGISTER\".",
     "- Medicines, tablets, prescriptions, medical bills or payments: \"order medicine\".",
@@ -905,16 +908,23 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
   };
   // v16: voice for every service. Gemini hears the note and says what the bot should treat it as (the bot's own words).
   // Only the audio and this instruction are sent: no phone number, no name. Notes over ~1 MB (about a minute) are not sent.
+  const voiceGuard = new VoiceGuard();
   const voice: VoiceHook = async (m) => {
     const key = (env?.("GEMINI_API_KEY") ?? env?.("GEMMA_API_KEY") ?? "").trim();
     const token = env?.("WHATSAPP_ACCESS_TOKEN");
     if (!key || !token || !m.media) return null;
+    // #576: the same media id twice, or too many notes from one number, are answered with the plain "type it" reply, not sent on.
+    const gate = voiceGuard.check(m.from, m.media.id, Date.now());
+    if (!gate.ok) { log("voice_guard", { why: gate.why }); return { heard: "", say: "" }; }
     const info = await metaGet(m.media.id, token);
     if ((info.file_size ?? 0) > 1_000_000) return { heard: "", say: "" };
-    const file = await fetch(info.url!, { headers: { Authorization: `Bearer ${token}` } });
+    const pre = audioOk(info.mime_type ?? m.media.mime, info.file_size ?? 1);
+    if (!pre.ok) { log("voice_rejected", { why: pre.why }); return { heard: "", say: "" }; }
+    const file = await fetch(info.url!, { headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(10_000) });
     if (!file.ok) return null;
     const bytes = new Uint8Array(await file.arrayBuffer());
-    if (bytes.length > 1_000_000) return { heard: "", say: "" };
+    const post = audioOk(info.mime_type ?? m.media.mime, bytes.length);
+    if (!post.ok) { log("voice_rejected", { why: post.why }); return { heard: "", say: "" }; }
     let bin = ""; for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
     const mime = String(info.mime_type ?? m.media.mime ?? "audio/ogg").split(";")[0]!.trim() || "audio/ogg";
     // v53d (1 Dec 2026, owner: "audio … getting delayed"): logs showed gemini-3-flash-preview failing and 3.8-flash 503 before
@@ -934,7 +944,10 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
         const r = readVoiceReply(await res.json());
         if (!r.ok) { log("voice_error", { model, why: r.why, finish: r.finish, thoughts: r.thoughts, ms: Date.now() - t0 }); continue; }
         const str = (k: string, max: number) => String(r.o[k] ?? "").trim().slice(0, max);
-        const heard = str("heard", 500), say = str("say", 500);
+        const heard = str("heard", 500);
+        const fin = finalSay(heard, str("say", 500));
+        if (fin.blocked) { log("voice_blocked", { why: fin.blocked }); return { heard: "", say: "" }; }
+        const say = fin.say;
         log("voice_heard", { model, heard_chars: heard.length, understood: !!say, later: say === "LATER", ms: Date.now() - t0 });
         const later = { when: str("when", 20), to: str("to", 40), from: str("from", 40), for: str("for", 40) };
         return say === "LATER" ? { heard, say, later } : { heard, say };
