@@ -372,4 +372,5 @@ grant execute on function public.rxd_set_staff(uuid, uuid, boolean), public.rxd_
   public.rxd_delete_benefit(uuid), public.rxd_evidence_ok(text, boolean)
   to authenticated, service_role;
 revoke all on function public.rxd_log(uuid, uuid, text, jsonb) from authenticated;
+revoke all on function public.rxd_kind_spec(text), public.rxd_check(text, jsonb, int) from public, anon;
 grant execute on function public.rxd_kind_spec(text), public.rxd_check(text, jsonb, int) to authenticated, service_role;

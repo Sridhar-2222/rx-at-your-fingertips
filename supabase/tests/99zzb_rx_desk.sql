@@ -105,3 +105,8 @@ select t.ok('benefit needs a note', t.fails($$select public.rxd_record_benefit('
 select t.as_user('00000000-0000-0000-0000-0000000d0e04');
 select t.ok('another shop cannot record benefits here', t.fails($$select public.rxd_record_benefit('0000000d-0000-0000-0000-0000000000b1', 'saving', 'estimated', 100, null, null, 'Hack')$$, 'not_allowed'));
 reset role;
+
+-- Visitors (anon) cannot run any Rx Desk function, including the pure rule helpers.
+select t.ok('anon cannot execute any rxd_ function', not exists (
+  select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+  where n.nspname = 'public' and p.proname like 'rxd\_%' and has_function_privilege('anon', p.oid, 'execute')));
