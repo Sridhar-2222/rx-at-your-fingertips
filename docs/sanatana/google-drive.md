@@ -1,8 +1,10 @@
 # Sanatana AI ↔ Google Drive
 
 Owner request, 4 Dec 2026. Google Drive keeps scripture documents and knowledge archives; Supabase keeps searchable
-references and application data. **Drafted**: code and tests are on branch `sanatana/drive`; nothing is deployed, the
-table is not applied, no secret is set.
+references and application data. **Deployed 4 Dec 2026 (owner: "Deploy the required Google Drive integration functions")**: migration `sanatana_drive`
+applied, function `sanatana-drive` v1 live with `verify_jwt = false`. First live call answered 503 `not_configured`,
+log `missing_secret_GOOGLE_DRIVE_CLIENT_SECRET`: the client ID secret is present, the client secret is not saved under
+that exact name. Not yet connected to a Google account. The owner page `/sanatana-drive` is not published yet.
 
 ## The exact redirect URI for Google Cloud
 ```
@@ -35,7 +37,7 @@ Authorized JavaScript origins: none needed (the browser never talks to Google's 
 |---|---|
 | `GOOGLE_DRIVE_CLIENT_ID` | Client ID of the "Sanatana AI Drive" Web OAuth client |
 | `GOOGLE_DRIVE_CLIENT_SECRET` | Its client secret |
-| `SANATANA_DRIVE_TOKEN_KEY` | 32 random bytes, base64 (`openssl rand -base64 32`) |
+| (none for the encryption key) | Made once by the database and kept in Supabase Vault: `public.sanatana_drive_token_key()`, service role only. `SANATANA_DRIVE_TOKEN_KEY`, if ever set, overrides it. |
 Existing Gemini credentials are not read or changed by this function.
 
 ## Google Cloud settings that matter
@@ -60,3 +62,9 @@ client read. Not tested: a real Google account, the deployed function, real phon
 1. Apply `supabase/migrations/20261204160000_sanatana_drive.sql` (dry run first).
 2. Set the three secrets. 3. Deploy `sanatana-drive` with `verify_jwt = false` (see `supabase/config.toml`; the
    function checks callers itself). 4. Owner connects at `/sanatana-drive`. 5. `POST status` must show `connected: true`.
+
+## Owner's own folder (4 Dec 2026) — open decision
+The owner created "Sanatana AI Knowledge Library" by hand (folder id `1bGBS-uXUTcB9xYkkJZWAwo-wDVmFoDch`). With
+`drive.file` the app cannot see a hand-made folder or the files in it, and picking a folder in Google's Picker grants the
+folder only, not its files. Reading that folder recursively through OAuth needs `drive.readonly` (a restricted scope:
+read-only on the whole Drive; the code would walk only this folder id). Waiting for the owner's approval before widening.

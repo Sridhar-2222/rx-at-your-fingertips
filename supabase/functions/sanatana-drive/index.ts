@@ -2,7 +2,9 @@
 // carries no Supabase token; every other path checks the caller itself (platform owner, or the service role).
 // Secrets (Supabase → Edge Functions → Secrets; never in the repository or a chat):
 //   GOOGLE_DRIVE_CLIENT_ID, GOOGLE_DRIVE_CLIENT_SECRET — the "Sanatana AI Drive" Web OAuth client
-//   SANATANA_DRIVE_TOKEN_KEY — 32 random bytes, base64 (`openssl rand -base64 32`)
+// The key that encrypts the stored Google token is NOT typed by anyone: the database makes it once and keeps it in
+// Supabase Vault (function public.sanatana_drive_token_key, service role only). SANATANA_DRIVE_TOKEN_KEY, if set as a
+// secret, is used instead.
 // SUPABASE_URL, SUPABASE_ANON_KEY and SUPABASE_SERVICE_ROLE_KEY are provided by the platform.
 import { handle, type Deps, type Row } from "./core.ts";
 
@@ -18,14 +20,29 @@ const same = (a: string, b: string) => {
   return x === 0;
 };
 
-function deps(): Deps {
+let vaultKey: string | null = null;
+async function tokenKey(url: string, service: string): Promise<string> {
+  const fromEnv = Deno.env.get("SANATANA_DRIVE_TOKEN_KEY");
+  if (fromEnv) return fromEnv;
+  if (vaultKey) return vaultKey;
+  const r = await fetch(`${url}/rest/v1/rpc/sanatana_drive_token_key`, {
+    method: "POST",
+    headers: { apikey: service, authorization: `Bearer ${service}`, "content-type": "application/json" },
+    body: "{}",
+  });
+  const k = r.ok ? await r.json() : null;
+  if (typeof k !== "string" || k.length < 40) throw new Error("missing_secret_token_key_from_vault");
+  return (vaultKey = k);
+}
+
+async function deps(): Promise<Deps> {
   const url = need("SUPABASE_URL");
   const service = need("SUPABASE_SERVICE_ROLE_KEY");
   const anon = need("SUPABASE_ANON_KEY");
   const rest = `${url}/rest/v1/sanatana_drive_account`;
   const sh = { apikey: service, authorization: `Bearer ${service}`, "content-type": "application/json" };
   return {
-    env: { clientId: need("GOOGLE_DRIVE_CLIENT_ID"), clientSecret: need("GOOGLE_DRIVE_CLIENT_SECRET"), tokenKey: need("SANATANA_DRIVE_TOKEN_KEY"), supabaseUrl: url },
+    env: { clientId: need("GOOGLE_DRIVE_CLIENT_ID"), clientSecret: need("GOOGLE_DRIVE_CLIENT_SECRET"), tokenKey: await tokenKey(url, service), supabaseUrl: url },
     store: {
       async load() {
         const r = await fetch(`${rest}?id=eq.1&select=token_cipher,scope,folder_id,connected_by,connected_at,needs_reconnect`, { headers: sh });
@@ -59,7 +76,7 @@ function deps(): Deps {
 
 Deno.serve(async (req) => {
   try {
-    return await handle(req, deps());
+    return await handle(req, await deps());
   } catch (e) {
     // A missing secret: say which name, never a value.
     console.log(JSON.stringify({ fn: "sanatana-drive", event: "not_configured", name: e instanceof Error ? e.message.slice(0, 80) : "unknown" }));

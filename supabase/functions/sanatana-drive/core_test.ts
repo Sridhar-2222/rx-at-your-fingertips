@@ -161,6 +161,8 @@ Deno.test("files: service role only; folder found or made once; upload goes into
     if (c.url.endsWith("/token")) return ok({ access_token: "ya29.T", expires_in: 3600 });
     if (c.url.includes("/drive/v3/files?") && c.method === "GET" && c.url.includes("mimeType")) return ok({ files: [] });
     if (c.url.includes("/drive/v3/files?fields=id") && c.method === "POST") return ok({ id: "FOLDERid_1234567" });
+    if (c.url.endsWith("FILEid_123456789?alt=media")) return new Response("ధర్మక్షేత్రే కురుక్షేత్రే", { status: 200 });
+    if (c.url.includes("alt=media")) return new Response("{}", { status: 404 });
     if (c.url.includes("/upload/drive/v3/files")) return ok({ id: "FILEid_123456789", name: "gita.txt" });
     if (c.url.includes("/drive/v3/files?") && c.method === "GET") return ok({ files: [{ id: "FILEid_123456789", name: "gita.txt", size: "12", modifiedTime: "2026-12-04T10:00:00Z" }] });
   });
@@ -178,6 +180,12 @@ Deno.test("files: service role only; folder found or made once; upload goes into
   assertEquals((await put("Bearer service", { name: "../x", content: "y" })).status, 400);
   assertEquals((await put("Bearer service", { name: "a.exe", content: "y", mime: "application/x-msdownload" })).status, 400);
   assertEquals((await put("Bearer service", { name: "big.txt", content: "x".repeat(5 * 1024 * 1024 + 1) })).status, 413);
+  const get = (auth: string, file_id: unknown) =>
+    handle(new Request(`${BASE}/functions/v1/sanatana-drive/get`, { method: "POST", headers: { authorization: auth, "content-type": "application/json" }, body: JSON.stringify({ file_id }) }), w.d);
+  assertEquals((await get("Bearer owner", "FILEid_123456789")).status, 403);
+  assertEquals(await (await get("Bearer service", "FILEid_123456789")).json(), { content: "ధర్మక్షేత్రే కురుక్షేత్రే" });
+  assertEquals((await get("Bearer service", "MISSINGid_1234567")).status, 404);
+  assertEquals((await get("Bearer service", "../etc")).status, 400);
   const list = (await (await call(w.d, "list", { method: "POST", auth: "Bearer service" })).json()) as { files: unknown[] };
   assertEquals(list.files.length, 1);
 });

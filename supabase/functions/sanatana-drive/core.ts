@@ -217,6 +217,20 @@ export async function listFiles(d: Deps): Promise<{ id: string; name: string; si
   return ((r.files as Record<string, unknown>[]) ?? []).map((f) => ({ id: String(f.id), name: String(f.name), size: f.size ? String(f.size) : null, modifiedTime: String(f.modifiedTime) }));
 }
 
+/** Reads back a text file this app stored. Used to prove a round trip and to re-ingest an archive. */
+export async function getText(d: Deps, fileId: string): Promise<string> {
+  if (!SAFE_ID.test(fileId)) throw new DriveError("drive_failed", 400);
+  const { token } = await accessToken(d);
+  const res = await d.fetch(`https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`, { headers: { authorization: `Bearer ${token}` } });
+  if (!res.ok) {
+    d.log("drive_call_failed", { http: res.status });
+    throw new DriveError("drive_failed", res.status === 404 ? 404 : 502);
+  }
+  const text = await res.text();
+  if (enc.encode(text).length > MAX_FILE_BYTES) throw new DriveError("drive_failed", 413);
+  return text;
+}
+
 // ---- HTTP ----
 const CORS = {
   "access-control-allow-origin": "*",
@@ -272,11 +286,12 @@ export async function handle(req: Request, d: Deps): Promise<Response> {
       d.log("drive_disconnected");
       return json({ connected: false });
     }
-    if ((op === "put" || op === "list" || op === "folder") && req.method === "POST") {
+    if ((op === "put" || op === "list" || op === "folder" || op === "get") && req.method === "POST") {
       if (!d.isService(auth)) return json({ error: "service_only" }, 403);
       if (op === "folder") return json({ folder_id: await ensureFolder(d) });
       if (op === "list") return json({ files: await listFiles(d) });
       const b = (await req.json().catch(() => null)) as { name?: unknown; content?: unknown; mime?: unknown; file_id?: unknown } | null;
+      if (op === "get") return typeof b?.file_id === "string" ? json({ content: await getText(d, b.file_id) }) : json({ error: "bad_request" }, 400);
       if (!b || typeof b.name !== "string" || typeof b.content !== "string") return json({ error: "bad_request" }, 400);
       return json(await putText(d, b.name, b.content, typeof b.mime === "string" ? b.mime : "text/plain", typeof b.file_id === "string" ? b.file_id : undefined));
     }
