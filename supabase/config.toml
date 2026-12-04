@@ -1,1 +1,3 @@
 project_id = "fsftbvchnifshndssowe"
+[functions.sanatana-drive]
+verify_jwt = false
