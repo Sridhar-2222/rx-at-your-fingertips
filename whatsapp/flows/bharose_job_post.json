@@ -1,0 +1,97 @@
+{
+  "version": "6.0",
+  "screens": [
+    {
+      "id": "POST_JOB",
+      "title": "${data.title}",
+      "terminal": true,
+      "success": true,
+      "data": {
+        "title": {
+          "type": "string",
+          "__example__": "Bharose AI"
+        },
+        "cta": {
+          "type": "string",
+          "__example__": "Send"
+        },
+        "intro": {
+          "type": "string",
+          "__example__": "Post a job. No fees, links or phone numbers in the post."
+        },
+        "l_role": {
+          "type": "string",
+          "__example__": "Job / role"
+        },
+        "l_place": {
+          "type": "string",
+          "__example__": "Town / area"
+        },
+        "l_pay": {
+          "type": "string",
+          "__example__": "Pay per month"
+        },
+        "l_note": {
+          "type": "string",
+          "__example__": "Shop / firm name, timings, education (optional)"
+        }
+      },
+      "layout": {
+        "type": "SingleColumnLayout",
+        "children": [
+          {
+            "type": "TextBody",
+            "text": "${data.intro}"
+          },
+          {
+            "type": "TextInput",
+            "name": "role",
+            "label": "${data.l_role}",
+            "input-type": "text",
+            "required": true,
+            "min-chars": 2,
+            "max-chars": 60
+          },
+          {
+            "type": "TextInput",
+            "name": "place",
+            "label": "${data.l_place}",
+            "input-type": "text",
+            "required": true,
+            "min-chars": 2,
+            "max-chars": 40
+          },
+          {
+            "type": "TextInput",
+            "name": "pay",
+            "label": "${data.l_pay}",
+            "input-type": "text",
+            "required": true,
+            "min-chars": 1,
+            "max-chars": 30
+          },
+          {
+            "type": "TextArea",
+            "name": "note",
+            "label": "${data.l_note}",
+            "required": false,
+            "max-length": 300
+          },
+          {
+            "type": "Footer",
+            "label": "${data.cta}",
+            "on-click-action": {
+              "name": "complete",
+              "payload": {
+                "role": "${form.role}",
+                "place": "${form.place}",
+                "pay": "${form.pay}",
+                "note": "${form.note}"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

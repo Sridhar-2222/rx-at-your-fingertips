@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { CATEGORIES, extractUrl, matches, sourceOf, titleFrom } from "./vault-save";
 
-describe("Save to Vault", () => {
+describe("Save to Store", () => {
   test("finds the link inside shared WhatsApp text", () => {
     expect(extractUrl("Watch this https://www.instagram.com/reel/Cx12ab/?igsh=xyz, very useful!")).toBe("https://www.instagram.com/reel/Cx12ab/?igsh=xyz");
     expect(extractUrl("no link here")).toBeNull();
@@ -33,7 +33,7 @@ describe("Save to Vault", () => {
     expect(CATEGORIES).toContain("Other");
     for (const c of CATEGORIES) expect(c.length).toBeLessThanOrEqual(40);
   });
-  test("Fingertip Vault (not Fingertip Customer) appears in the phone's Share menu and the worker receives it", () => {
+  test("Bharose AI Store (not Fingertip Customer) appears in the phone's Share menu and the worker receives it", () => {
     const customer = JSON.parse(readFileSync(new URL("../../public/apps/customer.webmanifest", import.meta.url), "utf8"));
     expect(customer.share_target).toBeUndefined();
     const m = JSON.parse(readFileSync(new URL("../../public/apps/vault.webmanifest", import.meta.url), "utf8"));
@@ -48,4 +48,17 @@ describe("Save to Vault", () => {
     const tree = readFileSync(new URL("../routeTree.gen.ts", import.meta.url), "utf8");
     for (const r of ["'/vault/save'", "'/vault/saved'", "'/customer-app/save'"]) expect(tree).toContain(r);
   });
+});
+
+test("a share that reached the server keeps its words; files are counted, not lost silently", async () => {
+  const { shareQueryFrom, shareFromQuery } = await import("./vault-save");
+  const q = shareQueryFrom({ title: "Video", text: "see https://youtu.be/x", url: "", files: 2 });
+  expect(q).toEqual({ t: "Video", x: "see https://youtu.be/x", f: 2 });
+  const s = shareFromQuery(q, 5)!;
+  expect(s.text).toBe("see https://youtu.be/x");
+  expect(s.files.length).toBe(0);
+  expect(s.dropped).toBe(2);
+  expect(shareFromQuery({})).toBeNull();
+  expect(shareQueryFrom({ text: "x".repeat(5000) }).x!.length).toBe(2000);
+  expect(shareFromQuery({ f: 99999 })!.dropped).toBe(100);
 });

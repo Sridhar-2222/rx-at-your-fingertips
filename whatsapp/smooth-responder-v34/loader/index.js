@@ -1,0 +1,49 @@
+// smooth-responder bootstrap (hardened). Loads the bot bundle from public.bot_code_store
+// and runs it ONLY if its SHA-256 matches the hash pinned below, so a changed row can
+// never run as the bot. To switch versions: change CODE_ID, CODE_SHA256 and CLIENT_NAME
+// together and redeploy this file.
+// v34 = v33 + role menus (rolemenu.ts): front-desk roles 1–6 open a WhatsApp list of that role's Fingertip Vault screens;
+//        each row sends a one-time signed-in /go link (wa_go_create). Patients get the WhatsApp account on the tap;
+//        business roles are offered LINK or "New account" (never made silently). The bot greets as "Bharose AI",
+//        the Vault is "Bharose AI Store", and no reply says "app" (owner, 29 Nov 2026).
+// v33 = v32 + shop menu items 3–6 with the shop's REAL figures and worker login codes (ADD / REMOVE n) in item 5 (real.ts);
+//        real data needs the owner code AND a linked owner/admin account; item 3 keeps the marked sample until GST bills are posted.
+// v32 = v31 + shop menu items 3–6 answer with clearly marked SAMPLE figures; 7 = real GST due dates (sample.ts).
+// v31 = v29e + shop owner menu re-written (bizmenu.ts): items 1, 2, 8 send a one-time SIGNED-IN link
+//        (wa_go_create → /go/<code>, 10 minutes, owner only for now); Telugu first.
+// v30 = owner menu on WhatsApp for shops: login by business name + code (wa_biz_login),
+//        8-item menu, items 1, 2, 8 link to app pages, items 3-7 "coming soon".
+// v29e = job categories: 8 headers (hospital, qualified, skilled, driving, daily work, crafts, arts, sports) → 8 jobs each
+//        → education → experience → details → proof → HJ-n; employers POST JOB with the same lists.
+// v29d = one number, many roles: the menu opened last wins (a "1" in the Jobs menu is not "I'm coming" to a passenger).
+// Rollback to v33: CODE_ID "v33_b64", CODE_SHA256 "52cb020c56e9bf5422a16755c902f743664c9d8b22a97940ae1f6f60406ab652", CLIENT_NAME "Wo".
+// Rollback to v32: CODE_ID "v32_b64", CODE_SHA256 "79419d2e95ddec21f49cf65ee8990a0a9d62d1bcba23f02353f9d86588b8aa8f", CLIENT_NAME "Oo".
+// Rollback to v31: CODE_ID "v31_b64", CODE_SHA256 "d0dff8ba59469018df616b7193c14ba98e25f22ed8040eae1c04fdc7aab4b44c", CLIENT_NAME "co".
+// Rollback to v30: CODE_ID "v30_b64", CODE_SHA256 "2777eaae73fae510f934515e89e9409199bc7859de94433a5433b575e46b60a7", CLIENT_NAME "uo".
+// Rollback to v29e: CODE_ID "v29e_b64", CODE_SHA256 "f3eee291d41a095ab4d6c3f9f1a72a27eb34bdb625290952bd15fdfb132c53b6", CLIENT_NAME "eo".
+// Rollback to v29d: CODE_ID "v29d_b64", CODE_SHA256 "0fdccfb654ae4ed695c33ba44c26533fde3aa50c52a996c1388940a597d3422e", CLIENT_NAME "Jo".
+// Rollback to v29c: CODE_ID "v29c_b64", CODE_SHA256 "8f9f2bfd8c72563a7f32929b73de3ae03760c89f3fde8e0efbcfd4d6936cce8d", CLIENT_NAME "Ho".
+// Rollback to v29b: CODE_ID "v29b_b64", CODE_SHA256 "e8fd822c7efd0fa2c91c0ab1340f4b55bf9028d669960b6243677748102481af", CLIENT_NAME "Co".
+// Rollback to v28: CODE_ID "v28_b64", CODE_SHA256 "29be6d14e645754a18248bd30b67f2d83471664e5b4a87d1d02a5de45c07c9ee", CLIENT_NAME "Xr".
+import { createClient } from "npm:@supabase/supabase-js@2";
+const CODE_ID = "v34_b64";
+const CODE_SHA256 = "71d7af599899bf0ff6e896100c678c9cf899e7e4810edfe75b83c7d878257bed";
+const CLIENT_NAME = "es"; // the bundle's local name for createClient (v29e: eo, v30: uo, v31: co, v32: Oo, v33: Wo, v34: es)
+function fail(msg) {
+  console.error("boot_failed", msg);
+  Deno.serve(() => new Response("boot_failed", { status: 500 }));
+}
+async function boot() {
+  const sb = createClient(Deno.env.get("SUPABASE_URL"), Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"), {
+    auth: { persistSession: false },
+  });
+  const { data, error } = await sb.from("bot_code_store").select("content").eq("id", CODE_ID).single();
+  if (error || !data) return fail(String(error?.message ?? "no_data"));
+  const bin = Uint8Array.from(atob(data.content), (c) => c.charCodeAt(0));
+  const code = await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
+  const hash = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(code))))
+    .map((b) => b.toString(16).padStart(2, "0")).join("");
+  if (hash !== CODE_SHA256) return fail("hash_mismatch " + hash);
+  new Function(CLIENT_NAME, code)(createClient);
+}
+await boot();

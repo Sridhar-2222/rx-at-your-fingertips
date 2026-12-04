@@ -1,4 +1,6 @@
 import { Camera, FolderOpen, ImagePlus, Video } from "lucide-react";
+import { useState } from "react";
+import { MessageCircle } from "lucide-react";
 import { useLang } from "@/lib/i18n";
 import { normalizeUploadsAsync } from "@/lib/document-upload";
 
@@ -15,6 +17,12 @@ export const uploadChoicesUi = {
   hint: p(
     "Take a photo, pick one from the gallery, or choose any file on the phone (WhatsApp, Downloads, PDF).",
     "ఫోటో తీయండి, గ్యాలరీ నుండి ఎంచుకోండి, లేదా ఫోన్‌లోని ఏ ఫైల్ అయినా (WhatsApp, డౌన్‌లోడ్స్, PDF) ఎంచుకోండి.",
+  ),
+  // Owner, 29 Nov 2026: "Any file" opens the phone's own list (Camera, Video, Files) with no WhatsApp in it.
+  whatsapp: p("From WhatsApp", "WhatsApp నుండి"),
+  whatsappHow: p(
+    "In WhatsApp: open the chat → press and hold the photo or document → Share ↗ → choose Bharose AI Store. Or here: Any file → Files → ☰ menu → Images, Documents or Downloads.",
+    "WhatsAppలో: చాట్ తెరవండి → ఫోటో లేదా డాక్యుమెంట్‌ను నొక్కి పట్టుకోండి → Share ↗ → Bharose AI Store ఎంచుకోండి. లేదా ఇక్కడ: ఏ ఫైల్ → Files → ☰ మెనూ → Images, Documents లేదా Downloads.",
   ),
 };
 
@@ -41,6 +49,7 @@ export function UploadChoices({
   showHint?: boolean;
 }) {
   const { t } = useLang();
+  const [how, setHow] = useState(false);
   const take = (list: FileList | null, input: HTMLInputElement) => {
     const files = Array.from(list ?? []);
     input.value = "";
@@ -102,6 +111,11 @@ export function UploadChoices({
         </label>
       </div>
       {showHint && <p className="text-xs text-muted-foreground">{t(video ? uploadChoicesUi.hintVideo : uploadChoicesUi.hint)}</p>}
+      <button type="button" onClick={() => setHow((v) => !v)} aria-expanded={how}
+        className="flex min-h-11 items-center gap-2 text-sm font-semibold text-[#128C7E]">
+        <MessageCircle aria-hidden size={18} /> {t(uploadChoicesUi.whatsapp)}
+      </button>
+      {how && <p className="rounded-lg bg-[#25D366]/10 p-3 text-sm">{t(uploadChoicesUi.whatsappHow)}</p>}
     </div>
   );
 }

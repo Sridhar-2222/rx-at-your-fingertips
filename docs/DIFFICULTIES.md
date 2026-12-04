@@ -65,3 +65,12 @@ scripts/local-db-test.sh (and the GitHub "database tests" job on postgres:16) st
 that one migration is replaced by `create schema extensions` + pgcrypto + an extensions.gen_random_bytes wrapper, and the script
 keeps going after a failure. Proper fix (open): stub pg_cron/pg_net/vault and the extensions schema in supabase/tests/00_local_stubs.sql.
 Known failures on main after that: public bucket bs-photos vs the "every bucket is private" test; 99b and 99zd stop at verify_needs_owner.
+29 Nov 2026: `bash scripts/ci-local.sh` does the workaround automatically on a temporary copy (stubs in scripts/ci-local-stubs.sql,
+KEEP_GOING=1 so every failure is listed) and marks the three known failures above as known. New since 27 Nov: the security audit
+flags hj_claim_login (anon EXECUTE granted on purpose in 20261127191553_hj_wa_resume, not added to the allow-list) — owner to confirm.
+
+## GitHub Actions unpaid (since 24 Nov 2026)
+Every "Checks" run ends in seconds with failure (Actions does not start; owner cannot pay now). Run `bash scripts/ci-local.sh`
+before merging instead (app tests, build, type check, SQL tests on a throwaway local Postgres; ~3 min; needs bun and
+`apt-get install -y postgresql`) and paste its summary into the HANDOVER log. The Hostinger deploy and Android APK workflows
+do not run either; medicine reminders do not depend on Actions (Supabase pg_cron since 24 Nov).

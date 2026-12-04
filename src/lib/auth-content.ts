@@ -2,6 +2,11 @@ const p = (en: string, te: string) => ({ en, te });
 
 export const authUi = {
   otpTitle: p("Sign in", "లాగిన్"),
+  // WhatsApp first (owner, 29 Nov 2026: every role starts with "Hi" on the bot; email stays as a hidden backup).
+  waTitle: p("Sign in with WhatsApp", "WhatsApp తో లాగిన్"),
+  waIntro: p("Send Hi to our WhatsApp. The reply has a link that opens your page, already signed in. No email, no password.", "మా WhatsApp కి Hi పంపండి. జవాబులో వచ్చే లింక్ నొక్కితే మీ పేజీ లాగిన్‌తో తెరుచుకుంటుంది. ఈమెయిల్, పాస్‌వర్డ్ అవసరం లేదు."),
+  waButton: p("Send Hi on WhatsApp", "WhatsApp లో Hi పంపండి"),
+  waOther: p("Other ways to sign in (email)", "ఇతర మార్గాలు (ఈమెయిల్)"),
   otpIntro: p("First time on this phone: type your email. We email you a sign-in link (or a 6-digit code). After that, set a password.", "ఈ ఫోన్‌లో మొదటిసారి: మీ ఈమెయిల్ టైప్ చేయండి. లాగిన్ లింక్ (లేదా 6 అంకెల కోడ్) ఈమెయిల్ చేస్తాం. తర్వాత పాస్‌వర్డ్ పెట్టండి."),
   otpName: p("Your name (first time only)", "మీ పేరు (మొదటిసారి మాత్రమే)"),
   otpSend: p("Send sign-in email", "లాగిన్ ఈమెయిల్ పంపండి"),
@@ -171,7 +176,7 @@ export const PRIVATE_PATHS = [
   "/reach/chemist-documents", "/reach/chemist-learn", "/help",
   "/reach/patient-records", "/reach/patient-medicines", "/reach/patient-order", "/reach/patient-doctors",
   "/reach/patient-hospitals", "/reach/patient-emergency", "/reach/patient-health", "/reach/patient-news",
-  "/my-records", "/gst-books", "/gst-invoice", "/gst-purchase", "/business-app", "/customer-app", "/hospital-desk", "/vault/saved", "/vault/shops", "/vault/save", "/vault/home", "/vault/documents", "/vault/ask", "/customer-app/save", "/auto-live"] as const;
+  "/my-records", "/gst-books", "/gst-invoice", "/gst-purchase", "/business-app", "/customer-app", "/hospital-desk", "/vault/saved", "/vault/shops", "/vault/save", "/vault/home", "/vault/documents", "/vault/groups", "/vault/ask", "/customer-app/save", "/auto-live"] as const;
 export type PrivatePath = (typeof PRIVATE_PATHS)[number];
 /** Pilot access is available only when the public build switch explicitly opts in. */
 export function pilotDeviceAccessEnabled(value: unknown): boolean { return value === "enabled"; }
@@ -191,6 +196,8 @@ export function roleForPath(path: string | undefined): PilotRole | null {
 export function normalizePilotCode(v: string): string { return v.replace(/\D/g, "").slice(0, 8); }
 export function safeNext(v: unknown): PrivatePath | undefined {
   if (typeof v === "string" && /^\/shop(\/[A-Z0-9]{3,12})?$/.test(v)) return v as PrivatePath; // BharoSearch Shop pages (public pages that return after sign-in)
+  if (typeof v === "string" && /^\/p(\/[A-Z0-9]{3,12})?$/.test(v)) return v as PrivatePath; // Fingertip Pages (Match pages, public, return after sign-in)
+  if (v === "/learn-teach" || v === "/kids") return v as PrivatePath; // Learn & Teach (public page; asking/announcing return after sign-in)
   return typeof v === "string" && (PRIVATE_PATHS as readonly string[]).includes(v) ? (v as PrivatePath) : undefined;
 }
 

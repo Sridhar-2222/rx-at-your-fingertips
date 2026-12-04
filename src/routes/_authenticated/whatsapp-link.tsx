@@ -179,19 +179,17 @@ function WhatsAppLinkPage() {
         <section className="space-y-2 rounded-2xl border bg-card p-4">
           <h2 className="text-lg font-bold text-primary">{t(w.whatTitle)}</h2>
           <ul className="list-disc space-y-1 pl-5">
+            <li>{t(w.whatHi)}</li>
             <li>{t(w.whatForward)}</li>
-            <li>{t(w.whatOrder)}</li>
             <li>{t(w.whatPhoto)}</li>
             <li>{t(w.whatShop)}</li>
             <li>{t(w.whatUnlink)}</li>
+            <li className="font-semibold">{t(w.whatMedicine)}</li>
           </ul>
         </section>
         <p className="flex items-start gap-2 text-sm text-muted-foreground">
           <ShieldCheck aria-hidden className="mt-0.5 h-4 w-4 shrink-0" />
           {t(w.privacy)}
-        </p>
-        <p className="rounded-xl border-2 border-accent bg-accent/15 p-3 text-sm font-semibold">
-          {t(w.testMode)}
         </p>
       </div>
     </SiteShell>

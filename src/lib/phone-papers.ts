@@ -61,16 +61,17 @@ export function playType(p: { name: string; type: string }): { type: string; med
 }
 
 /** Keeps the safe files; returns how many were kept and the names refused. */
-export async function addPapers(shelf: string, files: File[], meta: { category?: string; note?: string } = {}): Promise<{ kept: number; refused: string[] }> {
+export async function addPapers(shelf: string, files: File[], meta: { category?: string; note?: string } = {}): Promise<{ kept: number; refused: string[]; ids: string[] }> {
   let kept = 0;
   const refused: string[] = [];
+  const ids: string[] = [];
   for (const f of files) {
     if (isBlockedFile(f)) { refused.push(f.name || "file"); continue; }
     const id = crypto.randomUUID();
     await tx("readwrite", (s) => s.put({ id, shelf, name: f.name || "file", type: f.type || "application/octet-stream", size: f.size, added: Date.now(), blob: f, ...(meta.category ? { category: meta.category } : {}), ...(meta.note?.trim() ? { note: meta.note.trim().slice(0, 2000) } : {}) } satisfies Paper));
-    kept++;
+    kept++; ids.push(id);
   }
-  return { kept, refused };
+  return { kept, refused, ids };
 }
 export async function listPapers(shelf: string): Promise<PaperInfo[]> {
   const all = await tx<Paper[]>("readonly", (s) => s.index("shelf").getAll(shelf));

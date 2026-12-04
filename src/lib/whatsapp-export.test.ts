@@ -61,7 +61,7 @@ describe("what gets imported", () => {
     expect(plan.links[0]).toMatchObject({ title: "Sugar tips watch this", source: "YouTube", category: "Health", note: "Ravi · 09/11/2026 20:16 · WhatsApp: Ravi" });
     expect(plan.links[1]!.source).toBe("Google Maps");
   });
-  test("links already in the Vault are skipped and counted", () => {
+  test("links already in the Store are skipped and counted", () => {
     const plan = planImport(exp, "Other", ["https://maps.app.goo.gl/xyz"]);
     expect(plan.links).toHaveLength(2);
     expect(plan.duplicates).toBe(1);

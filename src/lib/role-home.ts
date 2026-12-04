@@ -143,7 +143,7 @@ const T_ = {
   ),
   personal: task(
     "/my-health",
-    p("My personal vault", "నా వ్యక్తిగత వాల్ట్"),
+    p("My personal vault", "నా వ్యక్తిగత స్టోర్"),
     p(
       "Your private files and medicine search",
       "పేరు/స్ట్రెంత్‌తో మందు వెతకండి; మీ స్వంత ప్రైవేట్ ఫైళ్ళు (షాప్ రికార్డులు కావు)",
@@ -189,7 +189,7 @@ const T_ = {
 export type HomeKind = "chemist" | "distributor" | "hospital" | "clinic" | "patient";
 
 const TASKS: Record<HomeKind, Task[]> = {
-  chemist: [T_.stock, T_.purchaseBill, T_.salesBill, T_.records, T_.review, T_.moves, T_.short, T_.ordersChem, T_.patientOrders, T_.rx, T_.personal, T_.learn, T_.special],
+  chemist: [T_.stock, T_.purchaseBill, T_.salesBill, T_.records, T_.review, T_.short, T_.ordersChem, T_.patientOrders, T_.rx, T_.personal, T_.learn, T_.special],
   distributor: [T_.ordersDist, T_.import, T_.personal, T_.learn],
   hospital: [T_.hospProfile, T_.dir, T_.personal, T_.learn],
   clinic: [T_.docProfile, T_.dir, T_.personal, T_.learn],

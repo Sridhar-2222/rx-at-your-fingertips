@@ -1,7 +1,7 @@
 // read-bill: reads ONE handwritten pharmacy sales bill photo (sent from the phone's gallery) and returns SUGGESTED
 // fields: bill number, bill date, items, total. Nothing is stored here; the photo is not kept by this function.
 // Access: the caller must be signed in (their login token). Anyone signed in may read a bill photo they hold.
-// Provider: the first key found among LOVABLE_API_KEY, OPENAI_API_KEY, GEMINI_API_KEY (same order as ocr-read).
+// Provider: Google Gemini only (GEMINI_API_KEY). No other provider or gateway.
 // Totals and checks are done by the app (src/lib/bill-totals.ts), not by the model.
 // Prescriptions and patient details are not read: the prompt asks the model to ignore names, phones and addresses.
 import { createClient } from "jsr:@supabase/supabase-js@2";
@@ -21,43 +21,21 @@ const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { ...cors, "content-type": "application/json" } });
 
 async function callModel(image: { mime: string; data: string }): Promise<string> {
-  const lovable = Deno.env.get("LOVABLE_API_KEY");
-  const openai = Deno.env.get("OPENAI_API_KEY");
+  // Google Gemini only (owner rule, 26 Nov 2026: no other provider or gateway).
   const gemini = Deno.env.get("GEMINI_API_KEY");
-  if (lovable || openai) {
-    const res = await fetch(lovable ? "https://ai.gateway.lovable.dev/v1/chat/completions" : "https://api.openai.com/v1/chat/completions", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${lovable ?? openai}`, "content-type": "application/json" },
-      body: JSON.stringify({
-        model: lovable ? "google/gemini-2.5-flash" : "gpt-4o-mini",
-        response_format: { type: "json_object" },
-        messages: [{ role: "user", content: [
-          { type: "text", text: PROMPT },
-          { type: "image_url", image_url: { url: `data:${image.mime};base64,${image.data}` } },
-        ] }],
-      }),
-    });
-    if (res.status === 429) throw new Error("busy");
-    if (res.status === 402) throw new Error("credits");
-    if (!res.ok) throw new Error(`provider_${res.status}`);
-    const j = await res.json();
-    return j.choices?.[0]?.message?.content ?? "";
-  }
-  if (gemini) {
-    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${gemini}`, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: PROMPT }, { inline_data: { mime_type: image.mime, data: image.data } }] }],
-        generationConfig: { responseMimeType: "application/json" },
-      }),
-    });
-    if (res.status === 429) throw new Error("busy");
-    if (!res.ok) throw new Error(`provider_${res.status}`);
-    const j = await res.json();
-    return j.candidates?.[0]?.content?.parts?.[0]?.text ?? "";
-  }
-  throw new Error("not_configured");
+  if (!gemini) throw new Error("not_configured");
+  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${gemini}`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({
+      contents: [{ parts: [{ text: PROMPT }, { inline_data: { mime_type: image.mime, data: image.data } }] }],
+      generationConfig: { responseMimeType: "application/json" },
+    }),
+  });
+  if (res.status === 429) throw new Error("busy");
+  if (!res.ok) throw new Error(`provider_${res.status}`);
+  const j = await res.json();
+  return j.candidates?.[0]?.content?.parts?.[0]?.text ?? "";
 }
 
 Deno.serve(async (req) => {
@@ -88,7 +66,6 @@ Deno.serve(async (req) => {
     const m = e instanceof Error ? e.message : "failed";
     if (m === "not_configured") return json(503, { ok: false, reason: "not_configured" });
     if (m === "busy") return json(429, { ok: false, reason: "busy" });
-    if (m === "credits") return json(402, { ok: false, reason: "credits" });
-    return json(502, { ok: false, reason: "unreadable" });
+        return json(502, { ok: false, reason: "unreadable" });
   }
 });

@@ -1,4 +1,5 @@
 import { PageAudio } from "@/components/page-audio";
+import { BackToWhatsApp } from "@/components/back-to-whatsapp";
 import { benefitUi } from "@/lib/benefit-navigation";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { businessUi } from "@/lib/business-identity";
@@ -9,7 +10,9 @@ import { useSession } from "@/hooks/use-session";
 import { authUi, pilotDeviceAccessEnabled } from "@/lib/auth-content";
 import type { ReactNode } from "react";
 import { Car, Lock, LogOut, UserRound } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { vaultHostNow, wearVaultTheme } from "@/lib/vault-app";
+import { VAULT_BRAND } from "@/lib/vault-hub";
 import { accountLabel, accountsUi, clearCurrentSignInOnly, forgetAccount, savedAccounts, switchToAccount } from "@/lib/saved-accounts";
 import { ui } from "@/lib/content";
 import { stockUi } from "@/lib/stock-content";
@@ -32,21 +35,31 @@ import { stopReading } from "@/lib/label-reader";
 import { useVertical } from "@/lib/use-vertical";
 import { saveVertical, verticalName, verticalPath, verticalUi } from "@/lib/verticals";
 
-/** brand: shown instead of "Rx Fingertip" (e.g. Fingertip Vault on the vault pages). */
-export type ShellBrand = { name: { en: string; te: string }; to: "/vault" | "/transport" | "/seva" | "/shop" };
-export function SiteShell({ children, brand }: { children: ReactNode; brand?: ShellBrand }) {
+/** brand: shown instead of "Rx Fingertip" (e.g. Bharose AI Store on the vault pages). */
+export type ShellBrand = { name: { en: string; te: string }; to: "/vault" | "/transport" | "/seva" | "/shop" | "/p" | "/temple/space" };
+export function SiteShell({ children, brand: pageBrand }: { children: ReactNode; brand?: ShellBrand }) {
   const { t, toggle, lang } = useLang();
+  // On Bharose AI Store's own address every page carries the Store's name (lib/vault-app.ts).
+  const [vaultApp, setVaultApp] = useState(false);
+  useEffect(() => setVaultApp(vaultHostNow()), []);
+  const brand = pageBrand ?? (vaultApp ? VAULT_BRAND : undefined);
   const app = useVertical();
   const { pathname } = useLocation();
+  // The Vault's pages wear the owner's Bharose design (lib/vault-app.ts).
+  useEffect(() => (pathname === "/vault" || pathname.startsWith("/vault/") ? wearVaultTheme() : undefined), [pathname]);
   const focusedPage = ["/chemist", "/photo-batch", "/purchase-invoice", "/sales-bill", "/shortages", "/stock-records", "/rx-reading", "/special-drugs", "/vault/saved"].includes(pathname);
   return (
     <div lang={lang} className="flex min-h-screen flex-col bg-background text-foreground">
       <header className="sticky top-0 z-20 border-b border-border bg-background/90 text-foreground backdrop-blur">
         <div className="mx-auto flex max-w-3xl items-center justify-between gap-2 px-4 py-3 sm:gap-3">
-          <Link to={brand?.to ?? (app ? verticalPath(app) : "/")} className="flex min-h-11 min-w-0 items-center gap-2 font-display text-base font-bold leading-tight sm:text-xl">
-            <span aria-hidden className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-accent text-accent-foreground">{brand ? (brand.to === "/transport" ? <Car className="h-5 w-5" /> : brand.to === "/seva" ? <span className="text-lg">🤝</span> : brand.to === "/shop" ? <span className="text-lg">🛍️</span> : <Lock className="h-5 w-5" />) : "Rx"}</span>
-            {/* Wraps inside its own space on small phones instead of running under the bell (owner screenshot 22 Nov). */}
-            <span className="min-w-0 [overflow-wrap:anywhere]">{brand ? t(brand.name) : app ? t(verticalName[app]) : "Rx Fingertip"}</span>
+          <Link to={brand?.to ?? (app ? verticalPath(app) : "/")} aria-label={brand ? t(brand.name) : app ? t(verticalName[app]) : "Rx Fingertip"} className="@container flex min-h-11 min-w-0 flex-1 items-center gap-2 font-display text-base font-bold leading-tight sm:text-xl">
+            <span aria-hidden className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-accent text-accent-foreground">{brand ? (brand.to === "/transport" ? <Car className="h-5 w-5" /> : brand.to === "/seva" ? <span className="text-lg">🤝</span> : brand.to === "/shop" ? <span className="text-lg">🛍️</span> : brand.to === "/p" ? <span className="text-lg">💼</span> : brand.to === "/temple/space" ? <span className="text-lg">🙏</span> : <Lock className="h-5 w-5" />) : "Rx"}</span>
+            {/* Wraps only between words, never inside one ("Fingert / ip", owner screenshot 29 Nov), up to two lines.
+                When the bell/account/language buttons leave too little room (big phone text), only the badge shows
+                instead of a clipped or broken name. The badge already says Rx, so the default name is "Fingertip". */}
+            <span aria-hidden className="hidden min-w-0 [overflow-wrap:normal] @[7rem]:line-clamp-2 max-[400px]:text-sm">
+              {brand ? t(brand.name) : app ? t(verticalName[app]) : "Fingertip"}
+            </span>
           </Link>
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <AccountButton />
@@ -63,6 +76,7 @@ export function SiteShell({ children, brand }: { children: ReactNode; brand?: Sh
       </header>
       {/* Owner, 22 Nov 2026 ("too much visible"): the read-aloud line only on the front page; the mic stays everywhere. */}
       {!focusedPage && <>{pathname === "/" && <PageAudio />}<InstallBar /><ReadingPill /></>}
+      {!pathname.startsWith("/go/") && <BackToWhatsApp />}
       {pathname === "/photo-batch" ? <div className="flex-1">{children}</div> : <main className="flex-1">{children}</main>}
       {!focusedPage && <>
       {/* Owner plan 8 Nov 2026: working pages show buttons only. Pending lists, observation notes and the
@@ -249,10 +263,13 @@ function AccountMenu({ session }: { session: NonNullable<ReturnType<typeof useSe
       <div className="fixed inset-x-4 top-20 z-30 space-y-2 sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-72 rounded-xl border bg-background p-3 text-foreground shadow-lg">
         <p className="text-xs text-muted-foreground">{t(accountsUi.signedInAs)}</p>
         <p className="break-all font-bold">{me}</p>
+        {/* Email under the name: two accounts can share a name (owner, 28 Nov 2026: two "SRIDHAR Renukunta"). */}
+        {session.user.email && session.user.email !== me && <p className="break-all text-xs text-muted-foreground">{session.user.email}</p>}
         {others.map((a) => (
           <button key={a.id} type="button" disabled={busy} onClick={() => void switchTo(a.id, a.email)}
-            className="flex min-h-12 w-full items-center gap-2 rounded-lg border-2 border-primary px-3 text-left font-semibold text-primary disabled:opacity-60">
-            <UserRound aria-hidden className="h-4 w-4 shrink-0" /><span className="min-w-0 break-all">{t(accountsUi.switchTo)}: {accountLabel(a)}</span>
+            className="flex min-h-12 w-full items-center gap-2 rounded-lg border-2 border-primary px-3 py-1 text-left font-semibold text-primary disabled:opacity-60">
+            <UserRound aria-hidden className="h-4 w-4 shrink-0" /><span className="min-w-0 break-all">{t(accountsUi.switchTo)}: {accountLabel(a)}
+              {a.email && a.email !== accountLabel(a) && <span className="block text-xs font-normal">{a.email}</span>}</span>
           </button>
         ))}
         {note && <p role="alert" className="text-sm font-semibold text-destructive">{note}</p>}

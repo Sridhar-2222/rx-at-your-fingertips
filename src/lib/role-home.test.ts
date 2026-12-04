@@ -15,7 +15,6 @@ test("each of the five roles gets its own task tiles", () => {
     "/sales-bill",
     "/stock-records",
     "/stock-review",
-    "/stock-moves",
     "/shortages",
     "/orders",
     "/patient-orders",

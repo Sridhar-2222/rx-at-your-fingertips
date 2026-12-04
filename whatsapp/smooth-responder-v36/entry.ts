@@ -1,0 +1,151 @@
+// v71 — Bharose Auto and Bharose Jobs: dedicated WhatsApp entrances (GitHub issue #516, owner: "Do not display unrelated
+// services on entry. Keep other services as a secondary option.").
+//
+// wa.me/917842449808?text=AUTO → "Who are you?" with ONLY Passenger / Driver (+ Other services).
+// wa.me/917842449808?text=JOBS → "Who are you?" with ONLY Job seeker / Employer (+ Other services).
+// A tap saves (service, role) for that WhatsApp number (wa_entry_prefs) and opens that role's chat. Later "Hi" opens the
+// last selected role directly. AUTO / JOBS typed again always show the entrance (explicit entry overrides the saved one).
+// "0", MENU or ALL, and "Other services" show the old full list (homemenu.ts) — a secondary option only.
+//
+// Pure planning: planEntry() decides, the handler performs the chosen run (handler.ts). No database call in here.
+// Rules kept: no medicine words (WhatsApp rule 00); STOP/consent is checked by the caller before this runs; a ride
+// already in progress keeps its own replies (AUTO then falls through to the auto flow).
+import type { Lang, Out } from "./bot.ts";
+import { AUTO_PAUSED, AUTO_WORDS, autoPausedOut, homeMenu } from "./homemenu.ts";
+
+export type Service = "auto" | "jobs";
+export type Role = "passenger" | "driver" | "jobseeker" | "employer";
+export type Run = "passenger" | "employer" | "auto" | "driver" | "jobs" | "post" | "myJobs" | "circles" | "devotee" | "pujari";
+export type EntryPref = { service: Service; role: Role };
+export type EntryInput = {
+  text: string;
+  media: boolean;
+  lang: Lang;
+  /** The saved (service, role) for this number, read by the caller only when needsPref() says so. */
+  pref: EntryPref | null;
+  /** A ride is in progress: AUTO keeps its own replies (the auto flow runs as before). */
+  rideOpen: boolean;
+  /** A jobs step is waiting for an answer: JOBS / Hi keep their own replies. */
+  jobsWaiting: boolean;
+};
+export type EntryPlan =
+  | { kind: "reply"; out: Out[] }
+  | { kind: "run"; run: Run; service: Service; role: Role; save: boolean };
+
+const ROLE_RUN: Record<Role, Run> = { passenger: "passenger", driver: "driver", jobseeker: "jobs", employer: "employer" };
+const ROLE_SERVICE: Record<Role, Service> = { passenger: "auto", driver: "auto", jobseeker: "jobs", employer: "jobs" };
+
+/** Exact entrance words only (a sentence with "auto" in it is not an entrance and keeps its old handling). */
+export const AUTO_ENTRY = /^(auto|🛺|ఆటో|ఆటొ|ఆటో కావాలి)$/iu;
+export const JOBS_ENTRY = /^(jobs?|ఉద్యోగాలు|ఉద్యోగం|జాబ్స్|జాబ్|naukri)$/iu;
+export const HI_WORDS = /^(hi|hello|hey|hai|hii|namaste|నమస్తే|హాయ్|హలో)$/iu;
+export const MENU_WORDS = /^(0|menu|all|మెనూ|అన్నీ)$/iu;
+export const SWITCH_WORDS = /^(switch|change|మార్చు|మార్చండి)$/iu;
+
+/** Only these lookups need the database: the caller reads the saved pref just for them. */
+export const needsPref = (text: string): boolean => HI_WORDS.test(text.trim()) || SWITCH_WORDS.test(text.trim());
+
+const T = (lang: Lang, te: string, en: string) => (lang === "te" ? te : en);
+
+/** The "Who are you?" card for one service: only that service's two roles, plus the secondary list. */
+export function entranceOut(service: Service, lang: Lang): Out {
+  if (service === "auto") {
+    return {
+      text: T(lang, "🛺 భరోసే ఆటో\nమీరు ఎవరు?", "🛺 Bharose Auto\nWho are you?"),
+      buttons: [
+        { id: "ent.a.p", title: T(lang, "🧍 ప్రయాణికుడు", "🧍 Passenger") },
+        { id: "ent.a.d", title: T(lang, "🚘 డ్రైవర్", "🚘 Driver") },
+        { id: "ent.more", title: T(lang, "➕ ఇతర సేవలు", "➕ Other services") },
+      ],
+    };
+  }
+  return {
+    text: T(lang, "💼 భరోసే ఉద్యోగాలు\nమీరు ఎవరు?", "💼 Bharose Jobs\nWho are you?"),
+    buttons: [
+      { id: "ent.j.s", title: T(lang, "🙋 ఉద్యోగార్థి", "🙋 Job seeker") },
+      { id: "ent.j.e", title: T(lang, "🏢 యజమాని", "🏢 Employer") },
+      { id: "ent.more", title: T(lang, "➕ ఇతర సేవలు", "➕ Other services") },
+    ],
+  };
+}
+
+/** SWITCH / మార్చు: choose the service again (the saved role is replaced only when a role is tapped). */
+function switchOut(lang: Lang): Out {
+  return {
+    text: T(lang, "ఏ సేవ కావాలి?", "Which service do you want?"),
+    buttons: [
+      ...(AUTO_PAUSED ? [] : [{ id: "ent.a", title: T(lang, "🛺 ఆటో", "🛺 Auto") }]),
+      { id: "ent.j", title: T(lang, "💼 ఉద్యోగాలు", "💼 Jobs") },
+      { id: "ent.more", title: T(lang, "➕ ఇతర సేవలు", "➕ Other services") },
+    ],
+  };
+}
+
+/** Telugu/English line for a role that cannot open yet (driver registration is not in chat). */
+export function driverNotReady(lang: Lang): Out {
+  return { text: T(lang,
+    "🚘 డ్రైవర్ నమోదు ఇంకా చాట్‌లో లేదు. మెనూ కోసం 0 పంపండి.",
+    "🚘 Driver sign-up is not in chat yet. Send 0 for the menu.") };
+}
+
+/** A role's own entrance words as the chat word its flow answers to (the handler runs that word). */
+export const RUN_WORD = {
+  auto: "AUTO", driver: "DRIVER", jobs: "JOBS", post: "POST JOB", myJobs: "MY JOBS",
+  circles: "CIRCLES", devotee: "SANATANA", pujari: "PUJARI",
+} satisfies Record<Exclude<Run, "passenger" | "employer">, string>;
+
+const SHORTCUTS = {
+  "ent.book": { run: "auto", role: "passenger", label: ["ఆటో బుక్ చేయండి", "Book an auto"] },
+  "ent.devotee": { run: "devotee", role: "passenger", label: ["భక్తుల స్థలం", "Devotee Space"] },
+  "ent.pujari": { run: "pujari", role: "passenger", label: ["పూజారి పేజీ", "Pujari Page"] },
+  "ent.post": { run: "post", role: "employer", label: ["ఉద్యోగం ఇవ్వండి", "Post a job"] },
+  "ent.myjobs": { run: "myJobs", role: "employer", label: ["నా ఉద్యోగాలు", "My jobs"] },
+  "ent.circles": { run: "circles", role: "employer", label: ["సర్కిల్స్", "Circles"] },
+} as const;
+
+export function roleMenu(role: "passenger" | "employer", lang: Lang): Out {
+  return {
+    text: role === "passenger" ? T(lang, "ప్రయాణికుడు", "Passenger") : T(lang, "యజమాని", "Employer"),
+    buttons: Object.entries(SHORTCUTS)
+      .filter(([, shortcut]) => shortcut.role === role)
+      .map(([id, { label }]) => ({ id, title: lang === "te" ? label[0] : label[1] })),
+  };
+}
+
+/** The one decision: what this message does at the entrance. undefined = not ours, the rest of the bot answers. */
+export function planEntry(x: EntryInput): EntryPlan | undefined {
+  if (x.media) return undefined;
+  const t = x.text.trim();
+  if (!t) return undefined;
+  // v81: the auto service is paused — its words and buttons answer with one line; a saved passenger/driver role opens the menu.
+  if (AUTO_PAUSED) {
+    if (AUTO_WORDS.test(t)) return { kind: "reply", out: [autoPausedOut(x.lang)] };
+    if (HI_WORDS.test(t) && !x.jobsWaiting && x.pref && (x.pref.role === "passenger" || x.pref.role === "driver")) return { kind: "reply", out: homeMenu(x.lang) };
+  }
+
+  // Buttons from the entrance cards.
+  const role = ({ "ent.a.p": "passenger", "ent.a.d": "driver", "ent.j.s": "jobseeker", "ent.j.e": "employer" } as Record<string, Role>)[t];
+  if (role) return { kind: "run", run: ROLE_RUN[role], service: ROLE_SERVICE[role], role, save: true };
+  const shortcut = t.startsWith("ent.") ? SHORTCUTS[t as keyof typeof SHORTCUTS] : undefined;
+  if (shortcut) return {
+    kind: "run", run: shortcut.run, role: shortcut.role, service: ROLE_SERVICE[shortcut.role], save: false,
+  };
+  if (t === "ent.a") return { kind: "reply", out: [entranceOut("auto", x.lang)] };
+  if (t === "ent.j") return { kind: "reply", out: [entranceOut("jobs", x.lang)] };
+  if (t === "ent.more" || MENU_WORDS.test(t)) return { kind: "reply", out: homeMenu(x.lang) };
+  if (t.startsWith("ent.")) return { kind: "reply", out: [entranceOut("auto", x.lang)] };
+
+  // The explicit entrances always show their card, even when a role was saved before.
+  if (AUTO_ENTRY.test(t)) return x.rideOpen ? undefined : { kind: "reply", out: [entranceOut("auto", x.lang)] };
+  if (JOBS_ENTRY.test(t)) return x.jobsWaiting ? undefined : { kind: "reply", out: [entranceOut("jobs", x.lang)] };
+
+  if (SWITCH_WORDS.test(t)) return { kind: "reply", out: [switchOut(x.lang)] };
+
+  if (HI_WORDS.test(t)) {
+    if (x.jobsWaiting) return undefined;
+    // Hi opens the last selected role straight away; with no saved role it shows the two-door card, not every service.
+    if (x.pref) return { kind: "run", run: ROLE_RUN[x.pref.role], service: x.pref.service, role: x.pref.role, save: false };
+    return { kind: "reply", out: [switchOut(x.lang)] };
+  }
+  return undefined;
+}

@@ -11,7 +11,7 @@ import { VAULT_BRAND } from "@/lib/vault-hub";
 import { bvUi as u, cleanCode } from "@/lib/biz-vault-core";
 
 export const Route = createFileRoute("/vault_/join/$code")({
-  head: () => ({ meta: [{ title: "Join with vault — Fingertip Vault" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "Join with vault — Bharose AI Store" }, { name: "robots", content: "noindex" }] }),
   component: JoinVaultPage,
 });
 

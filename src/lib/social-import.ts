@@ -2,7 +2,7 @@
 // Instagram "Download your information" (JSON or HTML) and Google Takeout (YouTube) are read ON THE PHONE.
 // Only the small list files inside the zip are read (saved/liked posts, collections, playlists, subscriptions,
 // watch history); photos and videos in the zip are streamed past and never unpacked, so a 2 GB download is fine.
-// The links found go to the person's own Fingertip Vault → Saved (customer_vault.saved_items, text only).
+// The links found go to the person's own Bharose AI Store → Saved (customer_vault.saved_items, text only).
 import { Unzip, UnzipInflate, UnzipPassThrough } from "fflate";
 
 export type SocialSource = "Instagram" | "YouTube";
@@ -291,12 +291,12 @@ export const socialUi = {
   room: p("You can save", "మీరు ఇంకా సేవ్ చేయగలరు"),
   more: p("more (10 000 in all)", "ఇంకా (మొత్తం 10 000)"),
   already: p("already saved, skipped", "ఇప్పటికే ఉన్నాయి, వదిలేశాం"),
-  over: p("left out: your Vault would pass 10 000", "వదిలేశాం: మీ వాల్ట్ 10 000 దాటుతుంది"),
+  over: p("left out: your Store would pass 10 000", "వదిలేశాం: మీ స్టోర్ 10 000 దాటుతుంది"),
   import: p("Import", "దిగుమతి చేయండి"),
   working: p("Saving…", "సేవ్ అవుతోంది…"),
   done: p("Imported", "దిగుమతి అయింది"),
   tooBig: p("very large files were left out", "చాలా పెద్ద ఫైల్స్ వదిలేశాం"),
-  privacy: p("Read on this phone only. Only the links go to your private Vault; nothing is posted or shared.", "ఈ ఫోన్‌లోనే చదువుతుంది. లింకులు మాత్రమే మీ ప్రైవేట్ వాల్ట్‌కు; ఏదీ పోస్ట్ లేదా షేర్ కాదు."),
+  privacy: p("Read on this phone only. Only the links go to your private Store; nothing is posted or shared.", "ఈ ఫోన్‌లోనే చదువుతుంది. లింకులు మాత్రమే మీ ప్రైవేట్ స్టోర్‌కు; ఏదీ పోస్ట్ లేదా షేర్ కాదు."),
 };
 export const IG_DOWNLOAD_URL = "https://accountscenter.instagram.com/info_and_permissions/dyi/";
 export const TAKEOUT_URL = "https://takeout.google.com/";

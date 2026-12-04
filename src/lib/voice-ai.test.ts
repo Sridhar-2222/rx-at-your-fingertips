@@ -44,3 +44,8 @@ describe("voice AI pages", () => {
     expect(VOICE_PAGES.every((p) => p.path.startsWith("/") && !p.path.startsWith("//"))).toBe(true);
   });
 });
+
+test("voice 'photo bills' opens the photo bills page", () => {
+  const i = toVoiceIntent({ kind: "open", page: "photo_bills" });
+  expect(i && i.type === "open" && i.page.path).toBe("/gst-purchase");
+});

@@ -1,0 +1,171 @@
+// v24 (owner, 28 Nov 2026): BharoSearch Health Jobs applications in WhatsApp.
+// "One hi followed by upload of a resume should be enough, or random data through voice / type / written data upload...
+// proof is must." Helper jobs: Aadhaar / ID; drivers: driving licence.
+// Flow: HEALTH JOBS (or RESUME, the app's "Apply on WhatsApp" button) → send details in any form (resume PDF / photo,
+// typed text, voice note, photo of handwritten details) → Google AI reads it into a profile → "1 Yes / 2 Send again"
+// → proof photo or PDF (must) → opening-page box with the HJ code. No proof = no profile. Jobs only, never medicines.
+import type { Inbound, Lang } from "./bot.ts";
+
+export type HjProfile = {
+  name: string; title: string; qualification: string; experience_years: number | null; past_work: string;
+  skills: string; town: string; expected_salary: string; shift: string; languages: string;
+};
+export type HjState = { step: "details" } | { step: "confirm"; p: HjProfile } | { step: "proof"; p: HjProfile };
+export type HjMedia = { id: string; mime: string };
+export type HjOps = {
+  /** this number's resume step, or null; other = another bot step is waiting (then we step aside). */
+  state(n: string): Promise<{ hj: HjState | null; other: boolean }>;
+  set(n: string, s: HjState): Promise<void>;
+  clear(n: string): Promise<void>;
+  /** AI reading of words or a file; null = could not read / not set up. */
+  read(input: { text: string } | { media: HjMedia }): Promise<HjProfile | null>;
+  /** stores the proof file and the profile; returns the HJ code, or a refusal. */
+  finish(n: string, p: HjProfile, proof: HjMedia): Promise<{ code: string } | "too_big" | "bad_type">;
+  appUrl: string;
+};
+
+const T = (l: Lang, te: string, en: string) => (l === "te" ? te : en);
+export const START = /^(health\s*jobs?|hospital\s*jobs?|resume|హెల్త్ జాబ్స్|ఆసుపత్రి ఉద్యోగం|ఆసుపత్రి ఉద్యోగాలు|రెజ్యూమ్)$/i;
+const CANCEL = /^(0|cancel|stop|రద్దు|menu|మెనూ)$/i;
+export const FILE_MIME = ["image/jpeg", "image/png", "image/webp", "image/heic", "image/heif", "application/pdf"];
+const HELPER = /(ward|aaya|ayah|housekeep|security|attendant|cleaner|helper|sweeper|catering|cook|వార్డ్|ఆయా|సెక్యూరిటీ)/i;
+const DRIVER = /(driver|డ్రైవర్)/i;
+
+export function proofKind(title: string): "licence" | "id" | "certificate" {
+  if (DRIVER.test(title)) return "licence";
+  if (HELPER.test(title)) return "id";
+  return "certificate";
+}
+
+export function introText(l: Lang): string {
+  return T(l,
+    "👩‍⚕️ *BharoSearch Health Jobs*\nమీ వివరాలు ఏ రూపంలోనైనా పంపండి:\n📄 రెజ్యూమ్ (PDF / ఫోటో)\n🎤 వాయిస్ నోట్\n⌨️ టైప్ చేసి\n📝 చేతితో రాసిన కాగితం ఫోటో\n(పేరు, ఉద్యోగం, చదువు, అనుభవం, ఊరు, జీతం)\nవివరాలను Google AI చదువుతుంది. ఆపడానికి 0.",
+    "👩‍⚕️ *BharoSearch Health Jobs*\nSend your details in any form:\n📄 Resume (PDF / photo)\n🎤 Voice note\n⌨️ Typed message\n📝 Photo of handwritten details\n(name, job, qualification, experience, town, salary)\nGoogle AI reads them. Send 0 to stop.");
+}
+
+const v = (s: string) => (s && s.trim() ? s.trim() : "—");
+export function summaryText(p: HjProfile, l: Lang): string {
+  const exp = p.experience_years === null ? "—" : `${p.experience_years}`;
+  return [
+    T(l, "📋 *మీ వివరాలు*", "📋 *Your details*"),
+    `👤 ${v(p.name)}`,
+    `💼 ${v(p.title)}`,
+    `🎓 ${v(p.qualification)}`,
+    T(l, `⏳ అనుభవం: ${exp} సం.`, `⏳ Experience: ${exp} yrs`),
+    `🏥 ${v(p.past_work)}`,
+    `🛠 ${v(p.skills)}`,
+    `📍 ${v(p.town)}`,
+    `💰 ${v(p.expected_salary)}`,
+    `🕐 ${v(p.shift)}`,
+    `🗣 ${v(p.languages)}`,
+    "",
+    T(l, "సరైనవేనా?\n1 – అవును ✅\n2 – మళ్ళీ పంపుతాను ✏️", "Is this correct?\n1 – Yes ✅\n2 – Send again ✏️"),
+  ].join("\n");
+}
+
+export function proofAsk(p: HjProfile, l: Lang): string {
+  const k = proofKind(p.title);
+  const what = k === "licence" ? T(l, "డ్రైవింగ్ లైసెన్స్", "driving licence")
+    : k === "id" ? T(l, "ఆధార్ లేదా ఏదైనా ID", "Aadhaar or any ID")
+    : T(l, "చదువు సర్టిఫికెట్ (కౌన్సిల్ రిజిస్ట్రేషన్ ఉంటే అది కూడా)", "qualification certificate (and council registration, if you have one)");
+  return T(l,
+    `🪪 ప్రూఫ్ తప్పనిసరి. మీ ${what} ఫోటో లేదా PDF పంపండి.\nఇది మా వద్ద ప్రైవేట్‌గా ఉంటుంది; ఉద్యోగ ఇచ్చేవారికి మీరు ఒప్పుకున్నాకే.`,
+    `🪪 Proof is a must. Send a photo or PDF of your ${what}.\nIt stays private with us; employers see it only after you agree.`);
+}
+
+/** The "opening page" box (owner rule, 27 Nov 2026): from, to with role details, code, sign-in, link, what's needed. */
+export function openingPage(p: HjProfile, code: string, phone: string, l: Lang, appUrl: string): string {
+  const url = appUrl.replace(/\/$/, "");
+  return [
+    "━━━━━━━━━━━━━━",
+    T(l, "📖 *మొదటి పేజీ*", "📖 *Opening page*"),
+    T(l, "నుండి: BharoSearch Health Jobs", "From: BharoSearch Health Jobs"),
+    T(l, `కు: ${v(p.name)} · ఉద్యోగం కోరేవారు · ${v(p.title)}`, `To: ${v(p.name)} · Job seeker · ${v(p.title)}`),
+    T(l, `కోడ్: *${code}*`, `Code: *${code}*`),
+    `📱 +${phone}`,
+    T(l, "లాగిన్: ఈ వాట్సాప్ నంబర్ (పాస్‌వర్డ్ లేదు)", "Sign-in: this WhatsApp number (no password)"),
+    `🔗 ${url}`,
+    T(l, "కావాల్సింది: ✅ వివరాలు · 🪪 ప్రూఫ్ అందింది — చెక్ చేశాక ✅ Verified వస్తుంది",
+      "Needed: ✅ details · 🪪 proof received — ✅ Verified after our check"),
+    "━━━━━━━━━━━━━━",
+    T(l, "యాప్‌లో \"వాట్సాప్‌తో లాగిన్\" నొక్కితే ఈ వివరాలు అక్కడ వస్తాయి.", "Tap \"Login with WhatsApp\" in the app and these details appear there."),
+  ].join("\n");
+}
+
+const fileOf = (m: Inbound): HjMedia | null =>
+  (m.kind === "image" || m.kind === "document") && m.media && FILE_MIME.includes(String(m.media.mime).toLowerCase().split(";")[0]!.trim())
+    ? { id: m.media.id, mime: String(m.media.mime).toLowerCase().split(";")[0]!.trim() } : null;
+
+/** undefined = not a Health Jobs message (the next handler looks at it). */
+export async function handleHj(m: Inbound, lang: Lang, ops: HjOps): Promise<string | undefined> {
+  const text = (m.kind === "text" ? m.text || "" : "").trim();
+  if (m.kind === "text" && /^jobs\s+login\s+[A-Z0-9]{10}$/i.test(text)) {
+    return T(lang, "✅ లాగిన్ అయింది. ఇప్పుడు యాప్‌కి తిరిగి వెళ్ళండి.", "✅ Logged in. Go back to the app now.");
+  }
+  if (m.kind === "text" && START.test(text)) {
+    const st = await ops.state(m.from);
+    if (st.other && !st.hj) await ops.clear(m.from).catch(() => {});
+    await ops.set(m.from, { step: "details" });
+    return introText(lang);
+  }
+  const { hj } = await ops.state(m.from);
+  if (!hj) return undefined;
+  if (m.kind === "text" && CANCEL.test(text)) {
+    await ops.clear(m.from);
+    return T(lang, "సరే, ఆపాం. మళ్ళీ మొదలు పెట్టడానికి HEALTH JOBS పంపండి.", "OK, stopped. Send HEALTH JOBS to start again.");
+  }
+  const file = fileOf(m);
+  if (hj.step === "details") {
+    if (!file && !text) return T(lang, "వివరాలు టైప్ చేయండి, వాయిస్ నోట్ లేదా రెజ్యూమ్ ఫోటో / PDF పంపండి.", "Type your details, or send a voice note or resume photo / PDF.");
+    const p = await ops.read(file ? { media: file } : { text });
+    if (!p) return T(lang, "😔 చదవలేకపోయాం. స్పష్టమైన ఫోటో పంపండి లేదా టైప్ చేయండి.", "😔 Could not read that. Send a clearer photo, or type it.");
+    if (!p.title.trim()) {
+      return T(lang, "ఏ ఉద్యోగం కావాలి? (ఉదా: స్టాఫ్ నర్స్, ఫార్మసిస్ట్, OT అసిస్టెంట్) — ఉద్యోగం పేరుతో మళ్ళీ వివరాలు పంపండి.",
+        "Which job do you want? (e.g. staff nurse, pharmacist, OT assistant) — send your details again with the job.");
+    }
+    await ops.set(m.from, { step: "confirm", p });
+    return summaryText(p, lang);
+  }
+  if (hj.step === "confirm") {
+    if (text === "1") { await ops.set(m.from, { step: "proof", p: hj.p }); return proofAsk(hj.p, lang); }
+    if (text === "2") { await ops.set(m.from, { step: "details" }); return introText(lang); }
+    if (file || (text && text.length > 15)) { // new details straight away
+      await ops.set(m.from, { step: "details" });
+      return handleHj(m, lang, ops);
+    }
+    return summaryText(hj.p, lang);
+  }
+  // proof
+  if (!file) return proofAsk(hj.p, lang);
+  const r = await ops.finish(m.from, hj.p, file);
+  if (r === "too_big") return T(lang, "ఫైల్ 10 MB కంటే పెద్దది. చిన్న ఫోటో పంపండి.", "The file is over 10 MB. Send a smaller photo.");
+  if (r === "bad_type") return T(lang, "ఫోటో (JPG/PNG) లేదా PDF మాత్రమే.", "Only a photo (JPG/PNG) or PDF.");
+  await ops.clear(m.from);
+  return openingPage(hj.p, r.code, m.from, lang, ops.appUrl);
+}
+
+/** The AI instruction: details → JSON profile. Nothing is invented; unknown = "". */
+export const HJ_PROMPT = [
+  "You read a job seeker's details for a healthcare job board in Karimnagar, Telangana, India.",
+  "The input is a resume, a photo of handwritten notes, or words typed or spoken in Telugu, English or a mix.",
+  'Reply with JSON only: {"name":"","title":"","qualification":"","experience_years":null,"past_work":"","skills":"","town":"","expected_salary":"","shift":"","languages":""}.',
+  "title = the job wanted, in English (e.g. Staff nurse, Pharmacist, OT assistant, Lab technician, Doctor, Ward boy, Ambulance driver).",
+  "experience_years = a number or null. past_work = hospitals/places and years, short. expected_salary = as said, e.g. ₹18,000/month.",
+  "Write values in English letters except names and towns, which keep the spelling given. Use only what is in the input; never invent. Unknown = \"\".",
+  "If the input is not a person's job details at all, reply {\"name\":\"\",\"title\":\"\",\"not_details\":true}.",
+].join("\n");
+
+/** Strict clean-up of the AI answer. */
+export function toProfile(raw: unknown): HjProfile | null {
+  if (!raw || typeof raw !== "object") return null;
+  const o = raw as Record<string, unknown>;
+  if (o.not_details === true) return null;
+  const s = (k: string, max = 120) => (typeof o[k] === "string" ? String(o[k]).replace(/\s+/g, " ").trim().slice(0, max) : "");
+  const e = Number(o.experience_years);
+  const p: HjProfile = {
+    name: s("name", 60), title: s("title", 60), qualification: s("qualification"), past_work: s("past_work", 300),
+    experience_years: o.experience_years === null || o.experience_years === undefined || o.experience_years === "" || !Number.isFinite(e) || e < 0 || e > 60 ? null : Math.round(e * 10) / 10,
+    skills: s("skills", 200), town: s("town", 60), expected_salary: s("expected_salary", 60), shift: s("shift", 40), languages: s("languages", 80),
+  };
+  return p.name || p.title || p.qualification ? p : null;
+}

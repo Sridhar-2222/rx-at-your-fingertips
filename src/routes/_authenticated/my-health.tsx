@@ -43,7 +43,7 @@ export const Route = createFileRoute("/_authenticated/my-health")({
  * on /my-records. Business staff opening their personal vault here keep the full health space. */
 function HealthPage() {
   const { t } = useLang();
-  useAppManifest("/apps/patient-vault.webmanifest"); // Five apps, step 3: installs as "Patient Vault"
+  useAppManifest("/apps/patient-vault.webmanifest"); // Five apps, step 3: installs as "Patient Store"
   const kinds = useReachKinds();
   const patient = !!kinds.data && canOpenReach("patient", kinds.data.accountType, kinds.data.kinds);
   return (

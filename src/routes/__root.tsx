@@ -4,6 +4,7 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
   HeadContent,
   Scripts,
   type ErrorComponentProps,
@@ -17,6 +18,9 @@ import { OfflineBanner } from "../components/net-status";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { registerServiceWorker } from "../lib/pwa";
 import { VoiceAssistant } from "../components/voice-assistant";
+import { VAULT_MANIFEST_HREF, vaultHostNow, wearVaultTheme } from "@/lib/vault-app";
+import { BOT_ONLY, pageStays } from "@/lib/bot-only";
+import { BotOnlyLanding } from "../components/bot-only-landing";
 
 function NotFoundComponent() {
   const { t } = useLang();
@@ -83,7 +87,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
-      { name: "theme-color", content: "#043b4c" },
+      { name: "theme-color", content: "#e6f4f1" }, // light top bar (owner, 29 Nov 2026: no dark colours)
       { name: "mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-title", content: "Rx Fingertip" },
@@ -128,10 +132,20 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const pathname = useRouterState({ select: (st) => st.location.pathname });
+  // Bot-only mode (lib/bot-only.ts): every page but the kept few shows the "Chat on WhatsApp" screen; the voice
+  // helper (a page feature) is not shown.
+  const botScreen = BOT_ONLY && !pageStays(pathname);
   useEffect(() => {
     registerServiceWorker();
     // Remember each account used on this phone, so switching needs no password (lib/saved-accounts.ts).
     void import("@/lib/saved-accounts").then((m) => m.startRememberingAccounts());
+    // Standalone Bharose AI Store (lib/vault-app.ts): Bharose design everywhere and the Vault's home-screen icon.
+    if (vaultHostNow()) {
+      wearVaultTheme();
+      document.querySelector<HTMLLinkElement>('link[rel="manifest"]')?.setAttribute("href", VAULT_MANIFEST_HREF);
+      document.title = "Bharose AI Store";
+    }
   }, []);
 
   return (
@@ -139,8 +153,8 @@ function RootComponent() {
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <LangProvider>
         <OfflineBanner />
-        <Outlet />
-        <VoiceAssistant />
+        {botScreen ? <BotOnlyLanding hiddenPage={pathname !== "/"} /> : <Outlet />}
+        {!BOT_ONLY && <VoiceAssistant />}
       </LangProvider>
     </QueryClientProvider>
   );

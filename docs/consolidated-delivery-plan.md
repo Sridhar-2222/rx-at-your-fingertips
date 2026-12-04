@@ -1,0 +1,16 @@
+# Consolidated delivery contract
+Reuse existing bot, database and app. No new paid services, accounts or Lovable credits. Coordinator owns integration and deployment. Audit main and existing PRs before implementing; avoid duplicate features.
+## Universal entrance
+One verified WhatsApp identity, multiple authorized roles. Role + screen and role + task in Telugu/English text and voice. No default full role menu; Help discovers roles. Short-lived single-use scoped links, no privilege elevation by role selection. Public browsing where appropriate, sensitive actions step-up, professional/business authorization, parent consent.
+## Delivery lanes
+- Trade: chemist counter, owner, computerized pharmacy audit, purchase-only advisor (#506), invoice OCR/retrieval, shortages, orders, distributor confirmation/bill return, credit, expiry, emergency availability, selective stock checks. Never infer actual inventory or profit from purchases alone. Distributor Excel, private rates, ledger.
+- Care: patient refill, private Vault, hospital diet and vital checks, doctor education and authorized records.
+- Youth/jobs: document upload, resume, private employer review, PIN where necessary, contact disclosure only after selection and explicit candidate consent; redact contact details before sharing. Employer dashboard. Circles creative composer (#501), optional rich controls, moderation.
+- Kids/parents/mentors: active offline play, age-appropriate Telugu riddles, dance, grandparents, authorized school and animal streams, local art/collage; no public child media or stranger contact. Parent controls.
+- Temple/Pujari: darshan, family pooja, uploader/viewer, temple maps, priest services, circles, local Nitya Bhakti (#502/#503), deity photo, local audio, YouTube links, notes, 5 AM preference; native alarm or device Clock, never claim web alarm works when closed.
+- Transport: driver LIVE/OFF, passenger request/accept/complete, driver circles, family and personal space (#504), no repeated attendance; no locked-screen tracking claims until verified.
+- Hotel: opening/closing, staff, expenses, owner records.
+- Common Personal Space: optional creative tools, local media and notes, interests; isolate per user, delete controls. Youth/Kids creativity central, age safeguards.
+- Family Safety: consented trusted family, journey start/stop, location freshness, arrival/check-in, SOS handoff, direct official Android/Apple device finding links. No covert tracking, no guaranteed emergency response, no bypass of device authentication. Native background tracking only after permission and phone testing.
+## Acceptance gate
+For every role: actual bot command, direct authorized screen, task completion, saved result, retrieval, privacy isolation, mobile screenshot or test evidence. Status only Live, Drafted, Blocked, Awaiting Manual Action, Not Verified. No claim of Live without evidence. Run unit/type/build checks and coordinator review. Check prior draft PRs #500–#504 and #506 for conflicts and incomplete integration. Meta flow restrictions must not block ordinary supported bot menus. Report blockers and costs before changes. Local processing and external authorized media preferred; no unnecessary video hosting. Never expose private medical/business records in social circles.

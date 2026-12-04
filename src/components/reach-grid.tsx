@@ -67,7 +67,7 @@ export function ReachGrid({ kind }: { kind: string | null | undefined }) {
       <h2 className="text-lg font-semibold text-muted-foreground">{t(benefitUi.choose)}</h2>
       {kind === "chemist" && <div className="grid gap-2">
         {([
-          ["/photo-pilot", { en: "Upload stock photos", te: "స్టాక్ ఫోటోలు అప్‌లోడ్ చేయండి" }],
+          ["/shop-stock", { en: "Upload stock photos", te: "స్టాక్ ఫోటోలు అప్‌లోడ్ చేయండి" }],
           ["/purchase-invoice", { en: "Upload purchase bill", te: "కొనుగోలు బిల్లు అప్‌లోడ్ చేయండి" }],
           ["/simple", { en: "Upload shortage-list photo", te: "కొరత జాబితా ఫోటో అప్‌లోడ్ చేయండి" }],
         ] as const).map(([to, label]) => (

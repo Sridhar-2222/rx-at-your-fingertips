@@ -20,9 +20,6 @@ export const OWNER_SECTIONS: OwnerSection[] = [
   { id: "pharmacies", title: p("My Pharmacies", "నా ఫార్మసీలు"), items: [
     i("/simple", p("Shortage list & orders", "కొరత జాబితా & ఆర్డర్లు"), CHEM),
     i("/shop-stock", p("Shop stock", "షాప్ స్టాక్"), CHEM),
-    i("/photo-pilot", p("Stock photos", "స్టాక్ ఫోటోలు"), CHEM),
-    i("/photo-check", p("Check & confirm photos", "ఫోటోలు సరిచూసి నిర్ధారించండి"), CHEM),
-    i("/shelf-check", p("Shelf check: 25 items", "షెల్ఫ్ తనిఖీ: 25"), CHEM),
     i("/stock-book", p("Daily stock book", "రోజువారీ స్టాక్ పుస్తకం"), CHEM),
   ] },
   { id: "distribution", title: p("My Distribution", "నా పంపిణీ"), items: [
@@ -42,8 +39,8 @@ export const OWNER_SECTIONS: OwnerSection[] = [
     i("/gst-purchase", p("GST purchase bill", "GST కొనుగోలు బిల్లు"), ANY),
     i("/accounts", p("Hospital accounts", "ఆసుపత్రి ఖాతాలు"), ["hospital"]),
   ] },
-  { id: "vault", title: p("My Vault", "నా వాల్ట్"), items: [
-    i("/vault", p("Open Fingertip Vault", "ఫింగర్‌టిప్ వాల్ట్ తెరవండి"), ANY),
+  { id: "vault", title: p("My Store", "నా స్టోర్"), items: [
+    i("/vault", p("Open Bharose AI Store", "భరోసే AI స్టోర్ తెరవండి"), ANY),
     i("/vault/saved", p("Saved links & notes", "సేవ్ చేసిన లింకులు & నోట్లు"), ANY),
   ] },
   { id: "hospitals", title: p("My Hospitals", "నా ఆసుపత్రులు"), items: [
@@ -74,7 +71,6 @@ export const OWNER_SECTIONS: OwnerSection[] = [
   { id: "team", title: p("My Team & Access", "నా బృందం & అనుమతులు"), items: [
     i("/pharmacy", p("Staff of each business", "ప్రతి వ్యాపార సిబ్బంది"), ANY),
     i("/attendance", p("Attendance", "హాజరు"), ANY),
-    i("/photo-review", p("Approve staff photo entries", "సిబ్బంది ఫోటో నమోదులు ఆమోదించండి"), CHEM),
   ] },
   { id: "settings", title: p("My Settings", "నా సెట్టింగ్‌లు"), items: [
     i("/set-password", p("Set password", "పాస్‌వర్డ్ సెట్ చేయండి"), ANY),

@@ -6,7 +6,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, BookOpen, FolderOpen, Lock, QrCode, Receipt, Settings, ShoppingBag, Store, Truck, Users } from "lucide-react";
+import { ArrowLeft, BookOpen, FolderOpen, LayoutGrid, Lock, QrCode, Receipt, Settings, ShoppingBag, Store, Truck, Users } from "lucide-react";
 import qrcode from "qrcode-generator";
 import { SiteShell } from "@/components/site-shell";
 import { Loading, LoadFailed } from "@/components/net-status";
@@ -15,6 +15,8 @@ import { BusinessOrders } from "@/components/biz-orders";
 import { BusinessVaults } from "@/components/biz-vaults";
 import { businessOrders } from "@/lib/biz-orders";
 import { KhataSpace } from "@/components/khata-space";
+import { BusinessCatalog } from "@/components/biz-catalog";
+import { catUi } from "@/lib/biz-catalog";
 import { AddToHome, useAppManifest } from "@/components/app-install";
 import { useSession } from "@/hooks/use-session";
 import { useLang } from "@/lib/i18n";
@@ -27,7 +29,7 @@ export const Route = createFileRoute("/_authenticated/business-app")({
 });
 
 const input = "min-h-12 w-full min-w-0 rounded-lg border-2 border-input bg-background px-3";
-type View = "home" | "vaults" | "customers" | "orders" | "bills" | "khata" | "suppliers" | "qr" | "papers" | "settings";
+type View = "home" | "vaults" | "customers" | "catalog" | "orders" | "bills" | "khata" | "suppliers" | "qr" | "papers" | "settings";
 
 function BusinessAppPage() {
   const { t } = useLang();
@@ -88,8 +90,9 @@ function BusinessHome({ biz, onAdd }: { biz: Business; onAdd: () => void }) {
   const tiles: { v: View | null; to?: string; icon: typeof Users; label: { en: string; te: string } }[] = [
     { v: null, to: "catalogue", icon: Store, label: { en: "Catalogue", te: "క్యాటలాగ్" } },
     { v: "customers", icon: Users, label: u.customers },
-    { v: "vaults", icon: Lock, label: { en: "Give a vault", te: "వాల్ట్ ఇవ్వండి" } },
+    { v: "vaults", icon: Lock, label: { en: "Give a vault", te: "స్టోర్ ఇవ్వండి" } },
     { v: "khata", icon: BookOpen, label: u.khata },
+    { v: "catalog", icon: LayoutGrid, label: catUi.title },
     { v: "orders", icon: ShoppingBag, label: u.orders },
     { v: "bills", icon: Receipt, label: u.bills },
     { v: "suppliers", icon: Truck, label: u.suppliers },
@@ -141,6 +144,7 @@ function BusinessHome({ biz, onAdd }: { biz: Business; onAdd: () => void }) {
           {view === "customers" && <Customers biz={biz} />}
           {view === "orders" && <BusinessOrders biz={biz} />}
           {(view === "bills" || view === "khata" || view === "suppliers") && <KhataSpace key={view} biz={biz} section={view} />}
+          {view === "catalog" && <CatalogView biz={biz} />}
           {view === "qr" && <QrCard biz={biz} />}
           {view === "papers" && <BizPapers biz={biz} />}
           {view === "vaults" && <BusinessVaults biz={biz} />}
@@ -149,6 +153,12 @@ function BusinessHome({ biz, onAdd }: { biz: Business; onAdd: () => void }) {
       )}
     </div>
   );
+}
+
+function CatalogView({ biz }: { biz: Business }) {
+  const code = useCode(biz);
+  const origin = typeof window !== "undefined" ? window.location.origin : undefined;
+  return <BusinessCatalog biz={biz} joinUrl={code.data ? joinLink(code.data, origin) : null} />;
 }
 
 function BizPapers({ biz }: { biz: Business }) {

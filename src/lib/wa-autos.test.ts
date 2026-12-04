@@ -3,7 +3,7 @@ import { matchPlace, newsText, PLACES } from "./wa-autos";
 
 test("autos logic matches the smooth-responder v15 copy (import path only differs)", async () => {
   const a = await Bun.file(new URL("./wa-autos.ts", import.meta.url)).text();
-  const b = await Bun.file(new URL("../../whatsapp/smooth-responder-v15/autos.ts", import.meta.url)).text();
+  const b = await Bun.file(new URL("../../whatsapp/smooth-responder-v18/autos.ts", import.meta.url)).text();
   expect(a).toBe(b.replace('from "./bot.ts"', 'from "./wa-bot"'));
 });
 test("same six places as the auto app", () => {

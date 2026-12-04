@@ -1,0 +1,41 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face { font-family: T; src: url(https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-telugu/files/noto-sans-telugu-telugu-800-normal.woff2); font-weight: 800; }
+@font-face { font-family: T; src: url(https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-telugu/files/noto-sans-telugu-telugu-700-normal.woff2); font-weight: 700; }
+@font-face { font-family: T; src: url(https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-telugu/files/noto-sans-telugu-telugu-400-normal.woff2); font-weight: 400; }
+html,body { margin:0; }
+body { width:1080px; height:1350px; background:#e6f4f1; font-family: T, sans-serif; color:#0f3d36; position:relative; overflow:hidden; }
+.sun { position:absolute; right:-140px; top:-140px; width:520px; height:520px; border-radius:50%; background:#fde9b5; }
+.text { position:absolute; left:84px; top:80px; right:84px; display:flex; flex-direction:column; gap:18px; }
+.brand { font-size:44px; font-weight:700; color:#1d7a6a; }
+.title { font-size:132px; font-weight:800; line-height:1.35; margin-top:6px; }
+.sub { font-size:62px; font-weight:700; color:#1d7a6a; }
+.steps { margin-top:20px; font-size:46px; font-weight:400; display:flex; flex-direction:column; gap:20px; }
+.steps div { display:flex; align-items:center; }
+.steps b { display:inline-block; width:64px; height:64px; border-radius:50%; background:#1d9e75; color:#fff; text-align:center; line-height:64px; font-size:36px; margin-right:24px; font-weight:700; flex:none; }
+.road { position:absolute; left:0; right:0; bottom:0; height:230px; background:#cfe7e1; }
+.road:after { content:""; position:absolute; left:0; right:0; top:110px; height:14px; background:repeating-linear-gradient(90deg,#fff 0 80px,transparent 80px 150px); }
+svg { position:absolute; right:70px; bottom:110px; }
+</style></head>
+<body>
+<div class="sun"></div>
+<div class="text">
+  <div class="brand">Auto AI · కరీంనగర్</div>
+  <div class="title">ఆటో కావాలా?</div>
+  <div class="sub">ఒక్క మెసేజ్‌తో ఆటో</div>
+  <div class="steps"><div><b>1</b>ఎక్కడికో చెప్పండి</div><div><b>2</b>లొకేషన్ పంపండి</div><div><b>3</b>దగ్గరి ఆటో వస్తుంది</div></div>
+</div>
+<div class="road"></div>
+<svg width="560" height="420" viewBox="0 0 560 420">
+  <path d="M70 120 Q80 50 170 45 L360 40 Q420 42 430 100 L430 300 L70 300 Z" fill="#1d7a6a"/>
+  <path d="M95 300 L95 140 Q100 85 170 80 L300 78 L300 300 Z" fill="#f6c443"/>
+  <path d="M300 78 L360 76 Q400 80 405 120 L405 230 L470 300 L300 300 Z" fill="#f6c443"/>
+  <path d="M120 150 Q122 108 175 105 L280 104 L280 200 L120 200 Z" fill="#e6f4f1"/>
+  <path d="M318 104 L360 102 Q388 106 390 135 L390 200 L318 200 Z" fill="#e6f4f1"/>
+  <rect x="60" y="290" width="440" height="34" rx="16" fill="#0f3d36"/>
+  <rect x="455" y="250" width="40" height="18" rx="7" fill="#fff6d8"/>
+  <circle cx="150" cy="345" r="58" fill="#0f3d36"/><circle cx="150" cy="345" r="24" fill="#e6f4f1"/>
+  <circle cx="440" cy="345" r="58" fill="#0f3d36"/><circle cx="440" cy="345" r="24" fill="#e6f4f1"/>
+</svg>
+</body></html>

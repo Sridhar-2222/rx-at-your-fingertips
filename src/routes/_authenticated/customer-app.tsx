@@ -11,6 +11,8 @@ import { PhonePapers } from "@/components/phone-papers";
 import { CustomerOrders, OrderForm } from "@/components/biz-orders";
 import { CustomerKhata } from "@/components/khata-space";
 import { ku } from "@/lib/vault/khata-content";
+import { CustomerCatalog } from "@/components/biz-catalog";
+import { catUi } from "@/lib/biz-catalog";
 import { VaultButton } from "@/components/vault-button";
 import { orderUi } from "@/lib/biz-orders";
 import { AddToHome, useAppManifest } from "@/components/app-install";
@@ -58,7 +60,7 @@ function CustomerAppPage() {
         <VaultButton />
         <MyCard />
         <Link to="/vault/saved" className="flex min-h-14 items-center gap-2 rounded-xl border-2 border-primary/30 px-4 font-bold text-primary">
-          <Lock aria-hidden className="h-5 w-5" />{t({ en: "Saved links & notes → Fingertip Vault", te: "సేవ్ చేసిన లింకులు & నోట్స్ → Fingertip Vault" })}
+          <Lock aria-hidden className="h-5 w-5" />{t({ en: "Saved links & notes → Bharose AI Store", te: "సేవ్ చేసిన లింకులు & నోట్స్ → Bharose AI Store" })}
         </Link>
         <section className="space-y-3">
           <button type="button" onClick={() => setPapers(!papers)} className="flex min-h-12 w-full items-center gap-2 rounded-xl border-2 border-primary/30 px-4 font-bold">
@@ -107,6 +109,7 @@ function MyBusinesses() {
   const [ask, setAsk] = useState<string | null>(null);
   const [ordering, setOrdering] = useState<string | null>(null);
   const [account, setAccount] = useState<string | null>(null);
+  const [browsing, setBrowsing] = useState<string | null>(null);
   const leave = useMutation({ mutationFn: leaveBusiness, onSuccess: () => { setAsk(null); void qc.invalidateQueries({ queryKey: ["biz-app", "joined"] }); } });
   return (
     <section className="space-y-3">
@@ -125,8 +128,11 @@ function MyBusinesses() {
                 </div>
                 {b.phone && <a href={`https://wa.me/${waNumber(b.phone)}`} target="_blank" rel="noopener" className="shrink-0 rounded-lg border-2 border-[#25D366] px-3 py-2 text-sm font-semibold">WhatsApp</a>}
               </div>
-              {ordering === b.id ? <OrderForm biz={b} onDone={() => setOrdering(null)} /> : (
-                <button type="button" onClick={() => setOrdering(b.id)} className="min-h-12 w-full rounded-xl bg-primary font-bold text-primary-foreground">{t(orderUi.order)}</button>
+              {ordering === b.id ? <OrderForm biz={b} onDone={() => setOrdering(null)} /> : browsing === b.id ? <CustomerCatalog biz={b} onDone={() => setBrowsing(null)} /> : (
+                <div className="grid grid-cols-2 gap-2">
+                  <button type="button" onClick={() => setBrowsing(b.id)} className="min-h-12 rounded-xl border-2 border-primary font-bold text-primary">{t(catUi.title)}</button>
+                  <button type="button" onClick={() => setOrdering(b.id)} className="min-h-12 rounded-xl bg-primary font-bold text-primary-foreground">{t(orderUi.order)}</button>
+                </div>
               )}
               <button type="button" aria-expanded={account === b.id} onClick={() => setAccount(account === b.id ? null : b.id)} className="min-h-12 w-full rounded-xl border-2 border-primary/30 font-bold">{t(ku.myAccount)}</button>
               {account === b.id && <CustomerKhata business={b.id} />}

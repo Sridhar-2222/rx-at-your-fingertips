@@ -1,0 +1,203 @@
+{
+  "version": "6.0",
+  "screens": [
+    {
+      "id": "PROFILE",
+      "title": "${data.title}",
+      "terminal": true,
+      "success": true,
+      "data": {
+        "title": {
+          "type": "string",
+          "__example__": "Bharose AI"
+        },
+        "cta": {
+          "type": "string",
+          "__example__": "Send"
+        },
+        "intro": {
+          "type": "string",
+          "__example__": "Fill your job card. Employers see it, never your number."
+        },
+        "l_name": {
+          "type": "string",
+          "__example__": "Your name"
+        },
+        "name": {
+          "type": "string",
+          "__example__": "Ravi"
+        },
+        "l_job": {
+          "type": "string",
+          "__example__": "Which job do you want?"
+        },
+        "job": {
+          "type": "string",
+          "__example__": "Staff nurse"
+        },
+        "l_edu": {
+          "type": "string",
+          "__example__": "Education"
+        },
+        "edus": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              }
+            }
+          },
+          "__example__": [
+            {
+              "id": "10th",
+              "title": "10th"
+            }
+          ]
+        },
+        "l_exp": {
+          "type": "string",
+          "__example__": "Experience"
+        },
+        "exps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              }
+            }
+          },
+          "__example__": [
+            {
+              "id": "0",
+              "title": "New"
+            }
+          ]
+        },
+        "l_town": {
+          "type": "string",
+          "__example__": "Your town"
+        },
+        "l_pay": {
+          "type": "string",
+          "__example__": "Pay you expect (optional)"
+        },
+        "l_lang": {
+          "type": "string",
+          "__example__": "Languages (optional)"
+        },
+        "l_work": {
+          "type": "string",
+          "__example__": "Past work and skills (optional)"
+        }
+      },
+      "layout": {
+        "type": "SingleColumnLayout",
+        "children": [
+          {
+            "type": "TextBody",
+            "text": "${data.intro}"
+          },
+          {
+            "type": "TextInput",
+            "name": "name",
+            "label": "${data.l_name}",
+            "input-type": "text",
+            "required": true,
+            "min-chars": 2,
+            "max-chars": 40,
+            "init-value": "${data.name}"
+          },
+          {
+            "type": "TextInput",
+            "name": "job",
+            "label": "${data.l_job}",
+            "input-type": "text",
+            "required": true,
+            "min-chars": 2,
+            "max-chars": 60,
+            "init-value": "${data.job}"
+          },
+          {
+            "type": "Dropdown",
+            "name": "edu",
+            "label": "${data.l_edu}",
+            "required": true,
+            "data-source": "${data.edus}"
+          },
+          {
+            "type": "Dropdown",
+            "name": "exp",
+            "label": "${data.l_exp}",
+            "required": true,
+            "data-source": "${data.exps}"
+          },
+          {
+            "type": "TextInput",
+            "name": "town",
+            "label": "${data.l_town}",
+            "input-type": "text",
+            "required": true,
+            "min-chars": 2,
+            "max-chars": 40
+          },
+          {
+            "type": "TextInput",
+            "name": "pay",
+            "label": "${data.l_pay}",
+            "input-type": "text",
+            "required": false,
+            "max-chars": 30
+          },
+          {
+            "type": "TextInput",
+            "name": "langs",
+            "label": "${data.l_lang}",
+            "input-type": "text",
+            "required": false,
+            "max-chars": 60
+          },
+          {
+            "type": "TextArea",
+            "name": "work",
+            "label": "${data.l_work}",
+            "required": false,
+            "max-length": 300
+          },
+          {
+            "type": "Footer",
+            "label": "${data.cta}",
+            "on-click-action": {
+              "name": "complete",
+              "payload": {
+                "name": "${form.name}",
+                "job": "${form.job}",
+                "edu": "${form.edu}",
+                "exp": "${form.exp}",
+                "town": "${form.town}",
+                "pay": "${form.pay}",
+                "langs": "${form.langs}",
+                "work": "${form.work}"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

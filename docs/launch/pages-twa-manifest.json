@@ -1,0 +1,40 @@
+{
+  "packageId": "com.rxfingertip.pages",
+  "host": "rx-fingertip.lovable.app",
+  "name": "Fingertip Pages",
+  "launcherName": "Fingertip Pages",
+  "display": "standalone",
+  "orientation": "portrait",
+  "themeColor": "#1F6E60",
+  "themeColorDark": "#1F6E60",
+  "navigationColor": "#1F6E60",
+  "navigationColorDark": "#1F6E60",
+  "navigationDividerColor": "#1F6E60",
+  "navigationDividerColorDark": "#1F6E60",
+  "backgroundColor": "#F5FCF9",
+  "enableNotifications": false,
+  "startUrl": "/p?source=app",
+  "iconUrl": "https://rx-fingertip.lovable.app/icons/pages-512.png",
+  "maskableIconUrl": "https://rx-fingertip.lovable.app/icons/pages-maskable-512.png",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "./android.keystore",
+    "alias": "android"
+  },
+  "appVersionName": "1.0.0",
+  "appVersionCode": 1,
+  "shortcuts": [],
+  "generatorApp": "bubblewrap-cli",
+  "webManifestUrl": "https://rx-fingertip.lovable.app/apps/pages.webmanifest",
+  "fallbackType": "customtabs",
+  "features": {},
+  "alphaDependencies": {
+    "enabled": false
+  },
+  "enableSiteSettingsShortcut": true,
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "fullScopeUrl": "https://rx-fingertip.lovable.app/",
+  "minSdkVersion": 21,
+  "fingerprints": []
+}
