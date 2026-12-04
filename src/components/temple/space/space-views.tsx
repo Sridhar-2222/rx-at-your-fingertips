@@ -1,6 +1,6 @@
 // Devotee screens of Sanatana AI. Read-only views plus the devotee's own actions (join a programme, send a picture,
 // ask for pilgrimage help, raise a complaint). Pujari tools live only in space-pujari.tsx. Rules are in the database.
-import { KSHETRAS } from "@/lib/sanatana-kshetras";
+import { KSHETRAS, filterKshetras } from "@/lib/sanatana-kshetras";
 import { kshetraDo, kshetraList, spaceErr, type KshetraRow } from "@/lib/temple-space";
 import { useEffect, useState, type ReactNode } from "react";
 import {
@@ -846,6 +846,7 @@ function KshetraList({ keyId }: { keyId: string | null }) {
   const [all, setAll] = useState<KshetraRow[]>([]);
   const [f, setF] = useState<KshetraRow | null>(null);
   const [msg, setMsg] = useState("");
+  const [q, setQ] = useState("");
   const load = async () => {
     const r = await kshetraList();
     setRows(r ?? KSHETRAS);
@@ -886,7 +887,18 @@ function KshetraList({ keyId }: { keyId: string | null }) {
   );
   return (
     <>
-      {(editor ? (all.length ? all : rows) : rows).map((k) => (
+      <input
+        type="search"
+        className={FIELD}
+        placeholder="🔎 ఆలయం, ఊరు, రాష్ట్రం, దైవం వెతకండి"
+        aria-label="ఆలయాల శోధన"
+        value={q}
+        onChange={(e) => setQ(e.target.value)}
+      />
+      {filterKshetras(editor ? (all.length ? all : rows) : rows, q).length === 0 && (
+        <Empty t="ఈ పేరుతో క్షేత్రం దొరకలేదు. వేరే పదంతో వెతకండి." />
+      )}
+      {filterKshetras(editor ? (all.length ? all : rows) : rows, q).map((k) => (
         <Card key={k.id}>
           <h3 className="font-display text-xl font-bold">
             {k.name} {k.hidden ? "· (దాచినది)" : ""}

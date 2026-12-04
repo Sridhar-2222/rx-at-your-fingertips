@@ -55,9 +55,10 @@ export type Block = {
 /** The A-shaped doorway, top to bottom: apex, crossbar pair, leg pair. */
 export const A_BLOCKS: Block[] = [
   { id: "temples", icon: "🛕", te: "ఆలయాలు", tone: "maroon" },
+  // Owner, 4 Dec 2026 (#560): upper left = temples and pilgrimage centres (searchable), upper right = programmes and live updates.
+  { id: "temples", icon: "⭐", te: "ఆలయాలు · పుణ్యక్షేత్రాలు", sub: "దేశవ్యాప్త శోధన", tone: "teal" },
+  { id: "daily", icon: "🗓", te: "కార్యక్రమాలు", sub: "ప్రత్యక్ష సమాచారం", tone: "green" },
   { id: "live", icon: "🙏", te: "ప్రార్థన", sub: "ప్రత్యక్ష దర్శనం", tone: "maroon" },
-  { id: "daily", icon: "🗓", te: "నిత్య కార్యక్రమాలు", tone: "green" },
-  { id: "temples", icon: "⭐", te: "పుణ్యక్షేత్ర సమాచారం", tone: "teal" },
   { id: "pilgrimage", icon: "🪔", te: "తీర్థయాత్రలు సహాయం", tone: "maroon" },
 ];
 /** Pillar at the right, top to bottom (owner, 3 Dec 2026: volunteers, donations and help are one tile). */
