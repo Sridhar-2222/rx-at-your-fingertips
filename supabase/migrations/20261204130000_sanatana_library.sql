@@ -51,6 +51,7 @@ create table if not exists public.sanatana_lib_passages (
   ref text not null check (char_length(ref) between 1 and 60),      -- e.g. "2.47" = chapter 2, verse 47
   seq int not null,                                                  -- reading order inside the work
   original text check (char_length(original) <= 8000),
+  original_te text check (char_length(original_te) <= 8000),  -- the same original in Telugu letters (script change only)
   translit text check (char_length(translit) <= 8000),
   meaning_te text check (char_length(meaning_te) <= 8000),
   meaning_en text check (char_length(meaning_en) <= 8000),
@@ -73,7 +74,7 @@ create table if not exists public.sanatana_lib_passages (
 create index if not exists sanatana_lib_passages_work_idx on public.sanatana_lib_passages (work_id, seq);
 create index if not exists sanatana_lib_passages_status_idx on public.sanatana_lib_passages (status);
 create index if not exists sanatana_lib_passages_search_idx on public.sanatana_lib_passages using gin (
-  to_tsvector('simple', coalesce(original, '') || ' ' || coalesce(translit, '') || ' ' || coalesce(meaning_te, '') || ' ' || coalesce(meaning_en, '')));
+  to_tsvector('simple', coalesce(original, '') || ' ' || coalesce(original_te, '') || ' ' || coalesce(translit, '') || ' ' || coalesce(meaning_te, '') || ' ' || coalesce(meaning_en, '')));
 
 create table if not exists public.sanatana_lib_links (
   from_passage uuid not null references public.sanatana_lib_passages(id) on delete cascade,
