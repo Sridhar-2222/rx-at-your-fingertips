@@ -67,8 +67,7 @@ function SanatanaDrivePage() {
             </p>
             {s.connected && (
               <p className="text-sm text-muted-foreground">
-                Library folder: {s.folder_ready ? "ready" : "made on first use"}. This app can see
-                only the files it creates.
+                It reads only the Sanatana AI Knowledge Library folder and cannot change your files.
               </p>
             )}
             {s.connected ? (

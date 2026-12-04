@@ -13,7 +13,7 @@ async function assertRejects<E extends Error = Error>(fn: () => Promise<unknown>
   }
   throw new Error("expected a rejection");
 }
-import { accessToken, authUrl, DriveError, forgetAccessToken, handle, open, readState, redirectUri, SCOPE, seal, signState, STATE_TTL_MS, type Deps, type Row } from "./core.ts";
+import { accessToken, authUrl, DriveError, forgetAccessToken, handle, LIBRARY_FOLDER_ID, open, readState, redirectUri, SCOPE, seal, signState, STATE_TTL_MS, type Deps, type Row } from "./core.ts";
 
 const KEY = btoa(String.fromCharCode(...new Uint8Array(32).map((_, i) => i + 1)));
 const OWNER = "11111111-1111-1111-1111-111111111111";
@@ -51,11 +51,11 @@ Deno.test("the redirect address is fixed and exact", () => {
   assertEquals(redirectUri(BASE + "/"), redirectUri(BASE));
 });
 
-Deno.test("the Google link asks only for drive.file, offline, with consent", async () => {
+Deno.test("the Google link asks for drive.file and drive.readonly only, offline, with consent", async () => {
   const w = world();
   const u = new URL(authUrl(w.d.env, await signState(OWNER, KEY, w.d.now())));
   assertEquals(u.origin + u.pathname, "https://accounts.google.com/o/oauth2/v2/auth");
-  assertEquals(u.searchParams.get("scope"), "https://www.googleapis.com/auth/drive.file");
+  assertEquals(u.searchParams.get("scope"), "https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/drive.readonly");
   assertEquals(u.searchParams.get("access_type"), "offline");
   assertEquals(u.searchParams.get("prompt"), "consent");
   assertEquals(u.searchParams.get("redirect_uri"), redirectUri(BASE));
@@ -116,7 +116,8 @@ Deno.test("callback: refused without a valid state, on denial, without a refresh
   assertEquals(w.calls.length, 0); // Google is not even contacted for a forged state
   assertEquals((await call(w.d, `callback?error=access_denied&state=${state}`)).status, 400);
   assertEquals((await call(w.d, `callback?code=x&state=${state}`)).status, 502);
-  const w2 = world((c) => (c.url.endsWith("/token") ? ok({ access_token: "a", refresh_token: "r", expires_in: 3599, scope: "https://www.googleapis.com/auth/drive" }) : undefined));
+  // the owner unticked one of the two boxes on Google's screen: not enough to run the library
+  const w2 = world((c) => (c.url.endsWith("/token") ? ok({ access_token: "a", refresh_token: "r", expires_in: 3599, scope: "https://www.googleapis.com/auth/drive.file" }) : undefined));
   assertEquals((await call(w2.d, `callback?code=x&state=${encodeURIComponent(await signState(OWNER, KEY, w2.d.now()))}`)).status, 400);
   assertEquals(w.row, null);
   assertEquals(w2.row, null);
@@ -217,4 +218,51 @@ Deno.test("unknown paths and methods", async () => {
   assertEquals((await call(w.d, "anything")).status, 404);
   assertEquals((await call(w.d, "callback", { method: "POST" })).status, 404);
   assertEquals((await call(w.d, "start", { method: "OPTIONS" })).status, 200);
+});
+
+const LIB = (c: Call): Response | undefined => {
+  const R = LIBRARY_FOLDER_ID;
+  if (c.url.endsWith("/token")) return ok({ access_token: "ya29.T", expires_in: 3600 });
+  const u = new URL(c.url);
+  const q = u.searchParams.get("q") ?? "";
+  if (u.pathname === "/drive/v3/files" && q.startsWith(`'${R}' in parents`))
+    return ok({ files: [
+      { id: "FOLDER_gita_0001", name: "Gita", mimeType: "application/vnd.google-apps.folder" },
+      { id: "FILE_notes_00001", name: "notes.txt", mimeType: "text/plain", md5Checksum: "m1", size: "20", modifiedTime: "2026-12-04T10:00:00Z" },
+    ] });
+  if (u.pathname === "/drive/v3/files" && q.startsWith("'FOLDER_gita_0001' in parents") && !u.searchParams.get("pageToken"))
+    return ok({ nextPageToken: "p2", files: [{ id: "DOC_chapter_0001", name: "Chapter 1", mimeType: "application/vnd.google-apps.document", modifiedTime: "2026-12-04T10:00:00Z" }] });
+  if (u.pathname === "/drive/v3/files" && q.startsWith("'FOLDER_gita_0001' in parents"))
+    return ok({ files: [{ id: "PDF_scan_000001", name: "scan.pdf", mimeType: "application/pdf", md5Checksum: "m3", size: "999", modifiedTime: "2026-12-04T10:00:00Z" }, { id: "FOLDER_gita_0001", name: "loop", mimeType: "application/vnd.google-apps.folder" }] });
+  if (u.pathname === "/drive/v3/files/DOC_chapter_0001/export") return new Response("ధర్మక్షేత్రే", { status: 200 });
+  if (u.pathname === "/drive/v3/files/DOC_chapter_0001") return ok({ id: "DOC_chapter_0001", name: "Chapter 1", mimeType: "application/vnd.google-apps.document", parents: ["FOLDER_gita_0001"] });
+  if (u.pathname === "/drive/v3/files/FOLDER_gita_0001") return ok({ id: "FOLDER_gita_0001", name: "Gita", mimeType: "application/vnd.google-apps.folder", parents: [R] });
+  if (u.pathname === "/drive/v3/files/PDF_scan_000001") return ok({ id: "PDF_scan_000001", name: "scan.pdf", mimeType: "application/pdf", parents: ["FOLDER_gita_0001"] });
+  if (u.pathname === "/drive/v3/files/PRIVATE_file_0001") return ok({ id: "PRIVATE_file_0001", name: "bank.txt", mimeType: "text/plain", parents: ["OTHER_folder_0001"] });
+  if (u.pathname === "/drive/v3/files/OTHER_folder_0001") return ok({ id: "OTHER_folder_0001", name: "Private", mimeType: "application/vnd.google-apps.folder", parents: [] });
+};
+const post = (d: Deps, op: string, auth: string, body: unknown = {}) =>
+  handle(new Request(`${BASE}/functions/v1/sanatana-drive/${op}`, { method: "POST", headers: { authorization: auth, "content-type": "application/json" }, body: JSON.stringify(body) }), d);
+
+Deno.test("library: walks sub-folders and pages, gives each file its path, survives a folder loop", async () => {
+  const w = await connected(LIB);
+  assertEquals((await post(w.d, "tree", "Bearer someone")).status, 403);
+  const t = (await (await post(w.d, "tree", "Bearer owner")).json()) as { files: number; folders: number; readable: number; items: { path: string; md5: string | null }[] };
+  assertEquals([t.files, t.folders, t.readable], [3, 1, 2]);
+  assertEquals(t.items.map((i) => i.path).sort(), ["Gita/Chapter 1", "Gita/scan.pdf", "notes.txt"]);
+  assert(w.calls.every((c) => c.method === "GET" || c.url.endsWith("/token"))); // listing never writes
+});
+
+Deno.test("library: only the service role reads documents; a Google Doc comes back as text", async () => {
+  const w = await connected(LIB);
+  assertEquals((await post(w.d, "read", "Bearer owner", { file_id: "DOC_chapter_0001" })).status, 403);
+  assertEquals(await (await post(w.d, "read", "Bearer service", { file_id: "DOC_chapter_0001" })).json(), { name: "Chapter 1", mimeType: "application/vnd.google-apps.document", text: "ధర్మక్షేత్రే" });
+});
+
+Deno.test("library: a file outside the library folder is refused even though Google would allow it", async () => {
+  const w = await connected(LIB);
+  assertEquals((await post(w.d, "read", "Bearer service", { file_id: "PRIVATE_file_0001" })).status, 403);
+  assert(!w.calls.some((c) => c.url.includes("PRIVATE_file_0001?alt=media")));
+  assertEquals((await post(w.d, "read", "Bearer service", { file_id: "PDF_scan_000001" })).status, 415);
+  assertEquals((await post(w.d, "read", "Bearer service", { file_id: "../x" })).status, 400);
 });

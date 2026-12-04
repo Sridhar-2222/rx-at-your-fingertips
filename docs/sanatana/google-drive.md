@@ -21,9 +21,8 @@ Authorized JavaScript origins: none needed (the browser never talks to Google's 
 4. Library jobs call `put`, `list`, `folder` with the service role. The function renews the access token by itself.
 
 ## Security choices
-- **Minimum permission:** scope `https://www.googleapis.com/auth/drive.file` only. The app sees only files and folders
-  it created. It cannot read anything else in the Drive. Consequence: a file the owner drops into the folder by hand is
-  invisible to the app; documents must enter through the app's own upload.
+- **Permissions:** `drive.file` (write only the app's own archive files) and `drive.readonly` (read; limited by code to
+  the owner's library folder). See "Owner's own folder" below.
 - **Token storage:** refresh token encrypted with AES-256-GCM; the key is a function secret, not in the database. Table
   `sanatana_drive_account` (one row) has RLS on and no client access. Access tokens live in memory only.
 - **Automatic renewal:** access tokens are renewed one minute before expiry. If Google answers `invalid_grant` the row is
@@ -63,8 +62,12 @@ client read. Not tested: a real Google account, the deployed function, real phon
 2. Set the three secrets. 3. Deploy `sanatana-drive` with `verify_jwt = false` (see `supabase/config.toml`; the
    function checks callers itself). 4. Owner connects at `/sanatana-drive`. 5. `POST status` must show `connected: true`.
 
-## Owner's own folder (4 Dec 2026) — open decision
-The owner created "Sanatana AI Knowledge Library" by hand (folder id `1bGBS-uXUTcB9xYkkJZWAwo-wDVmFoDch`). With
-`drive.file` the app cannot see a hand-made folder or the files in it, and picking a folder in Google's Picker grants the
-folder only, not its files. Reading that folder recursively through OAuth needs `drive.readonly` (a restricted scope:
-read-only on the whole Drive; the code would walk only this folder id). Waiting for the owner's approval before widening.
+## Owner's own folder (4 Dec 2026) — decided
+The owner created "Sanatana AI Knowledge Library" by hand (folder id `1bGBS-uXUTcB9xYkkJZWAwo-wDVmFoDch`) and approved
+the read-only permission ("Approved: read-only Drive"). The function now asks for `drive.file` + `drive.readonly`:
+- `tree` (owner or service): every file under the library folder, sub-folders included, with path, md5 and size.
+- `read` (service only): text of one document. Google Docs are exported as text; text, markdown, CSV and JSON are read
+  as they are; PDFs and scans are listed but answered 415 until a text-extraction step exists.
+- The code checks that a file sits under the library folder before reading it (walks up the parents) and refuses
+  anything else in the Drive. Read-only means the owner's folders cannot be changed, moved or deleted.
+Deployed as v3 with migration `sanatana_drive_readonly`. 17 deno tests pass.

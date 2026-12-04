@@ -1,18 +1,29 @@
 // sanatana-drive: Google Drive for the Sanatana AI knowledge library (owner, 4 Dec 2026). Server side only.
 // Drive holds scripture documents and archives; Supabase holds the searchable text and references.
 // Rules kept here:
-//  - Scope is drive.file only: this app sees ONLY the files and folders it created itself. Nothing else in the Drive.
+//  - Permissions: see SCOPE below. Writing is limited to the app's own files; reading is limited by code to the library folder.
 //  - The refresh token is stored encrypted (AES-256-GCM, key in the function's secrets). It never leaves the server,
 //    is never logged and is never sent to a browser. Access tokens are short-lived, renewed automatically, kept in memory.
 //  - Only the platform owner may connect or disconnect. Only the service role may read or write files.
 // Pure logic with everything outside (env, storage, network, clock) passed in, so it is tested without Google.
 
-export const SCOPE = "https://www.googleapis.com/auth/drive.file";
+// Two permissions (owner approval 4 Dec 2026, "Approved: read-only Drive"):
+//  - drive.file: this app may create and change ONLY its own files (the archive folder it makes).
+//  - drive.readonly: read-only on the Drive, needed to read the owner's hand-made library folder and its sub-folders.
+//    The code below walks ONLY the library folder (LIBRARY_FOLDER_ID) and refuses any file outside it.
+//    Nothing in the owner's folders can be changed, moved or deleted with this permission.
+export const SCOPE_FILE = "https://www.googleapis.com/auth/drive.file";
+export const SCOPE_READ = "https://www.googleapis.com/auth/drive.readonly";
+export const SCOPE = `${SCOPE_FILE} ${SCOPE_READ}`;
+/** The owner's "Sanatana AI Knowledge Library" folder (sridharrenukunta91@gmail.com). A folder id is not a secret. */
+export const LIBRARY_FOLDER_ID = "1bGBS-uXUTcB9xYkkJZWAwo-wDVmFoDch";
+export const MAX_DEPTH = 8;
+export const MAX_ITEMS = 2000;
 export const FOLDER_NAME = "Sanatana AI Library";
 export const STATE_TTL_MS = 10 * 60_000;
 export const MAX_FILE_BYTES = 5 * 1024 * 1024;
 
-export type Env = { clientId: string; clientSecret: string; tokenKey: string; supabaseUrl: string };
+export type Env = { clientId: string; clientSecret: string; tokenKey: string; supabaseUrl: string; libraryFolderId?: string };
 export type Row = {
   token_cipher: string;
   scope: string;
@@ -231,6 +242,92 @@ export async function getText(d: Deps, fileId: string): Promise<string> {
   return text;
 }
 
+// ---- the owner's library folder: read-only, recursive ----
+export type LibItem = { id: string; name: string; path: string; mimeType: string; md5: string | null; size: number | null; modifiedTime: string };
+const FOLDER = "application/vnd.google-apps.folder";
+const GDOC = "application/vnd.google-apps.document";
+const TEXTUAL = /^text\/(plain|markdown|csv)$|^application\/json$/;
+/** Which files the ingestion can read as text today. PDFs and scans need a text-extraction step and are listed, not read. */
+export const readable = (mimeType: string) => mimeType === GDOC || TEXTUAL.test(mimeType);
+
+/** Every file under the library folder, sub-folders included, with its folder path. Folders themselves are not returned. */
+export async function walkLibrary(d: Deps): Promise<{ items: LibItem[]; folders: number; truncated: boolean }> {
+  const root = d.env.libraryFolderId ?? LIBRARY_FOLDER_ID;
+  const { token } = await accessToken(d);
+  const items: LibItem[] = [];
+  let folders = 0;
+  let truncated = false;
+  const queue: { id: string; path: string; depth: number }[] = [{ id: root, path: "", depth: 0 }];
+  const seen = new Set<string>([root]);
+  while (queue.length) {
+    const f = queue.shift()!;
+    let pageToken = "";
+    do {
+      const q = new URLSearchParams({
+        q: `'${f.id}' in parents and trashed = false`,
+        fields: "nextPageToken,files(id,name,mimeType,md5Checksum,size,modifiedTime)",
+        pageSize: "200",
+        orderBy: "name",
+      });
+      if (pageToken) q.set("pageToken", pageToken);
+      const r = await drive(d, token, `https://www.googleapis.com/drive/v3/files?${q}`);
+      for (const x of (r.files as Record<string, unknown>[]) ?? []) {
+        const id = String(x.id ?? "");
+        if (!SAFE_ID.test(id) || seen.has(id)) continue;
+        seen.add(id);
+        const path = `${f.path}${String(x.name)}`;
+        if (x.mimeType === FOLDER) {
+          folders++;
+          if (f.depth + 1 < MAX_DEPTH) queue.push({ id, path: `${path}/`, depth: f.depth + 1 });
+          else truncated = true;
+        } else if (items.length < MAX_ITEMS) {
+          items.push({ id, name: String(x.name), path, mimeType: String(x.mimeType), md5: x.md5Checksum ? String(x.md5Checksum) : null, size: x.size ? Number(x.size) : null, modifiedTime: String(x.modifiedTime) });
+        } else truncated = true;
+      }
+      pageToken = typeof r.nextPageToken === "string" ? r.nextPageToken : "";
+    } while (pageToken);
+  }
+  return { items, folders, truncated };
+}
+
+/** True only when the file sits somewhere under the library folder. Walks up the parents, never sideways. */
+async function insideLibrary(d: Deps, token: string, fileId: string): Promise<{ ok: boolean; name: string; mimeType: string }> {
+  const root = d.env.libraryFolderId ?? LIBRARY_FOLDER_ID;
+  let id = fileId;
+  let name = "";
+  let mimeType = "";
+  for (let hop = 0; hop <= MAX_DEPTH; hop++) {
+    const f = await drive(d, token, `https://www.googleapis.com/drive/v3/files/${id}?fields=id,name,mimeType,parents`);
+    if (hop === 0) {
+      name = String(f.name ?? "");
+      mimeType = String(f.mimeType ?? "");
+    }
+    const parent = String((f.parents as unknown[] | undefined)?.[0] ?? "");
+    if (parent === root) return { ok: true, name, mimeType };
+    if (!SAFE_ID.test(parent)) break;
+    id = parent;
+  }
+  return { ok: false, name, mimeType };
+}
+
+/** The text of one library document. Google Docs are exported as plain text; other kinds are refused, not guessed. */
+export async function readLibraryText(d: Deps, fileId: string): Promise<{ name: string; mimeType: string; text: string }> {
+  if (!SAFE_ID.test(fileId)) throw new DriveError("drive_failed", 400);
+  const { token } = await accessToken(d);
+  const at = await insideLibrary(d, token, fileId);
+  if (!at.ok) throw new DriveError("drive_failed", 403);
+  if (!readable(at.mimeType)) throw new DriveError("drive_failed", 415);
+  const url = at.mimeType === GDOC ? `https://www.googleapis.com/drive/v3/files/${fileId}/export?mimeType=text/plain` : `https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`;
+  const res = await d.fetch(url, { headers: { authorization: `Bearer ${token}` } });
+  if (!res.ok) {
+    d.log("drive_call_failed", { http: res.status });
+    throw new DriveError("drive_failed");
+  }
+  const text = await res.text();
+  if (enc.encode(text).length > MAX_FILE_BYTES) throw new DriveError("drive_failed", 413);
+  return { name: at.name, mimeType: at.mimeType, text };
+}
+
 // ---- HTTP ----
 const CORS = {
   "access-control-allow-origin": "*",
@@ -286,6 +383,17 @@ export async function handle(req: Request, d: Deps): Promise<Response> {
       d.log("drive_disconnected");
       return json({ connected: false });
     }
+    if (op === "tree" && req.method === "POST") {
+      // The owner may see what the library holds (names and counts); only the service role may read the documents.
+      if (!d.isService(auth) && !(await d.ownerId(auth))) return json({ error: "owner_only" }, 403);
+      const t = await walkLibrary(d);
+      return json({ files: t.items.length, folders: t.folders, readable: t.items.filter((i) => readable(i.mimeType)).length, truncated: t.truncated, items: t.items });
+    }
+    if (op === "read" && req.method === "POST") {
+      if (!d.isService(auth)) return json({ error: "service_only" }, 403);
+      const b = (await req.json().catch(() => null)) as { file_id?: unknown } | null;
+      return typeof b?.file_id === "string" ? json(await readLibraryText(d, b.file_id)) : json({ error: "bad_request" }, 400);
+    }
     if ((op === "put" || op === "list" || op === "folder" || op === "get") && req.method === "POST") {
       if (!d.isService(auth)) return json({ error: "service_only" }, 403);
       if (op === "folder") return json({ folder_id: await ensureFolder(d) });
@@ -316,7 +424,7 @@ async function callback(url: URL, d: Deps): Promise<Response> {
   const r = await tokenCall(d, { grant_type: "authorization_code", code, redirect_uri: redirectUri(d.env.supabaseUrl) });
   if (!r.refresh_token) return fail(r.error ? "exchange_failed" : "no_refresh_token", 502);
   const scopes = (r.scope ?? "").split(/\s+/);
-  if (!scopes.includes(SCOPE)) return fail("scope_not_granted");
+  if (!scopes.includes(SCOPE_FILE) || !scopes.includes(SCOPE_READ)) return fail("scope_not_granted");
   await d.store.save({
     token_cipher: await seal(r.refresh_token, d.env.tokenKey),
     scope: SCOPE,
