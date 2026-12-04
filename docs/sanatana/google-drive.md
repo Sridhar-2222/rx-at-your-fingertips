@@ -36,7 +36,7 @@ Authorized JavaScript origins: none needed (the browser never talks to Google's 
 |---|---|
 | `GOOGLE_DRIVE_CLIENT_ID` | Client ID of the "Sanatana AI Drive" Web OAuth client |
 | `GOOGLE_DRIVE_CLIENT_SECRET` | Its client secret |
-| (none for the encryption key) | Made once by the database and kept in Supabase Vault: `public.sanatana_drive_token_key()`, service role only. `SANATANA_DRIVE_TOKEN_KEY`, if ever set, overrides it. |
+| (none for the encryption key) | Derived inside the function from the project's service role key (SHA-256 with a fixed label). If that key is rotated, the owner connects again. `SANATANA_DRIVE_TOKEN_KEY`, if ever set, overrides it. The earlier Vault helper answered 404 through PostgREST and is no longer used; migration `20261204171500_sanatana_drive_key_cleanup.sql` removes it and is NOT applied yet (it needs the owner's confirmation in Supabase). |
 Existing Gemini credentials are not read or changed by this function.
 
 ## Google Cloud settings that matter

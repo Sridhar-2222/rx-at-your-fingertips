@@ -2,9 +2,9 @@
 // carries no Supabase token; every other path checks the caller itself (platform owner, or the service role).
 // Secrets (Supabase → Edge Functions → Secrets; never in the repository or a chat):
 //   GOOGLE_DRIVE_CLIENT_ID, GOOGLE_DRIVE_CLIENT_SECRET — the "Sanatana AI Drive" Web OAuth client
-// The key that encrypts the stored Google token is NOT typed by anyone: the database makes it once and keeps it in
-// Supabase Vault (function public.sanatana_drive_token_key, service role only). SANATANA_DRIVE_TOKEN_KEY, if set as a
-// secret, is used instead.
+// The key that encrypts the stored Google token is derived inside this function from the project's service role key
+// (SHA-256 with a fixed label), so nobody types or stores it. If the service role key is ever rotated, the owner
+// connects Google Drive again. SANATANA_DRIVE_TOKEN_KEY, if set as a secret, is used instead.
 // SUPABASE_URL, SUPABASE_ANON_KEY and SUPABASE_SERVICE_ROLE_KEY are provided by the platform.
 import { handle, type Deps, type Row } from "./core.ts";
 
@@ -20,19 +20,12 @@ const same = (a: string, b: string) => {
   return x === 0;
 };
 
-let vaultKey: string | null = null;
-async function tokenKey(url: string, service: string): Promise<string> {
+/** 32 bytes, base64, derived from the project's own service key: nothing extra to type, store or leak. */
+async function tokenKey(service: string): Promise<string> {
   const fromEnv = Deno.env.get("SANATANA_DRIVE_TOKEN_KEY");
   if (fromEnv) return fromEnv;
-  if (vaultKey) return vaultKey;
-  const r = await fetch(`${url}/rest/v1/rpc/sanatana_drive_token_key`, {
-    method: "POST",
-    headers: { apikey: service, authorization: `Bearer ${service}`, "content-type": "application/json" },
-    body: "{}",
-  });
-  const k = r.ok ? await r.json() : null;
-  if (typeof k !== "string" || k.length < 40) throw new Error("missing_secret_token_key_from_vault");
-  return (vaultKey = k);
+  const d = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`${service}|sanatana-drive-token-key|v1`)));
+  return btoa(String.fromCharCode(...d));
 }
 
 async function deps(): Promise<Deps> {
@@ -42,16 +35,16 @@ async function deps(): Promise<Deps> {
   const rest = `${url}/rest/v1/sanatana_drive_account`;
   const sh = { apikey: service, authorization: `Bearer ${service}`, "content-type": "application/json" };
   return {
-    env: { clientId: need("GOOGLE_DRIVE_CLIENT_ID"), clientSecret: need("GOOGLE_DRIVE_CLIENT_SECRET"), tokenKey: await tokenKey(url, service), supabaseUrl: url },
+    env: { clientId: need("GOOGLE_DRIVE_CLIENT_ID"), clientSecret: need("GOOGLE_DRIVE_CLIENT_SECRET"), tokenKey: await tokenKey(service), supabaseUrl: url },
     store: {
       async load() {
         const r = await fetch(`${rest}?id=eq.1&select=token_cipher,scope,folder_id,connected_by,connected_at,needs_reconnect`, { headers: sh });
-        if (!r.ok) throw new Error("store_load_failed");
+        if (!r.ok) throw new Error(`store_load_failed_${r.status}_${(await r.text()).slice(0, 40)}`);
         return ((await r.json()) as Row[])[0] ?? null;
       },
       async save(row) {
         const r = await fetch(`${rest}?on_conflict=id`, { method: "POST", headers: { ...sh, prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify({ id: 1, ...row }) });
-        if (!r.ok) throw new Error("store_save_failed");
+        if (!r.ok) throw new Error(`store_save_failed_${r.status}_${(await r.text()).slice(0, 40)}`);
       },
       async clear() {
         const r = await fetch(`${rest}?id=eq.1`, { method: "DELETE", headers: sh });
