@@ -14,7 +14,7 @@ const sessionFor = (id, email) => {
   const token = `${b64({ alg: "HS256" })}.${b64({ sub: id, role: "authenticated", email, exp })}.x`;
   return { user, session: { access_token: token, token_type: "bearer", expires_in: 86400, expires_at: exp, refresh_token: "r", user } };
 };
-const cors = { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "GET,POST,PATCH,DELETE,OPTIONS" };
+const cors = { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "GET,POST,PATCH,DELETE,OPTIONS", "access-control-expose-headers": "content-range" };
 
 // ---- stand-in database (only what the screens call) ----
 const db = {
@@ -81,7 +81,7 @@ let pass = 0, fail = 0;
       if (u.pathname === "/rest/v1/rxd_benefits") return json(role === "staff" ? [] : db.benefits);
       if (u.pathname === "/rest/v1/shortage_items") return route.fulfill({ status: 200, contentType: "application/json", body: "[]", headers: { ...cors, "content-range": "0-0/4" } });
       if (u.pathname.startsWith("/rest/v1/rpc/")) {
-        try { return json(rpc(userId, u.pathname.slice(12), JSON.parse(req.postData() || "{}"))); }
+        try { return json(rpc(userId, u.pathname.slice("/rest/v1/rpc/".length), JSON.parse(req.postData() || "{}"))); }
         catch (e) { return json({ code: "P0001", message: String(e) }, 400); }
       }
       return json(one ? null : []);
@@ -119,8 +119,8 @@ let pass = 0, fail = 0;
   });
   await step(o.page, "register check cannot be given to Ravi", async () => {
     await o.page.getByLabel("What work").selectOption("special_register");
-    const ravi = o.page.getByLabel("Who").locator("option", { hasText: "Ravi Kumar" });
-    if (!(await ravi.isDisabled())) throw new Error("Ravi option should be disabled for regulated work");
+    await o.page.getByText("This work is for a qualified pharmacist only.").waitFor({ timeout: 5000 });
+    if (!(await o.page.getByRole("button", { name: /Yes, give this task/ }).isDisabled())) throw new Error("give button should be blocked for a non-pharmacist");
   });
   await shot(o.page, "3-owner-give-task");
   await o.ctx.close();

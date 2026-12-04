@@ -120,6 +120,11 @@ Helpers merge to `main` on green Checks. Only the owner publishes (Lovable Publi
 - Sai Stock is a separate live app on a different Supabase (zpbpacxsmztxtgnvigto) — do not touch.
 
 ## Log (newest first)
+- 4 Dec 2026 · Claude (Rx Desk job card, branch `claude/rx-desk-customer-centric`) · Built the customer-centric chemist desk: `/rx-desk` owner home (six goals, voice/typed assistant, briefing), staff "My work", delegation with evidence and owner verification (Assigned → In progress → Submitted → Verified → Completed), Benefits Tracker (estimated vs realised, never added), daily briefing (te/en), All tools, simple start. Details: docs/audit/rx-desk-audit-2026-12-04.md. Bot-only mode: `RX_DESK_OPEN` reopens /rx-desk, /talk and the chemist work screens (one flag to undo). Dark theme scoped to /rx-desk only (conflicts with 21/29 Nov "no dark" — owner to confirm). Tests: SQL 54/54 local, bun 1505 pass, tsc clean, build OK, phone UI check 12/12 with stand-in data. NOT applied, NOT merged, NOT published, no Android/live test yet.
+  WAITING-OWNER: say "apply" for migration `20261204230000_rx_desk_delegation.sql` (additive; dry run first), Supabase SQL.
+  WAITING-OWNER: say "merge and publish" for the Rx Desk PR, then Lovable Publish → Update.
+  WAITING-OWNER: on an Android phone after publish: open https://rx-fingertip.lovable.app/rx-desk as Shop 33 owner, add one employee (they sign in once with email), mark pharmacist if qualified, give one task, employee submits from their phone, owner verifies.
+  WAITING-OWNER: confirm the dark look on Rx Desk screens only (or ask for light).
 
 - **4 Dec 2026, 16:30 IST — Claude (owner chat, branch `sanatana/drive`, PR #583):** on the owner's instruction applied migration `sanatana_drive` (table `sanatana_drive_account` + `sanatana_drive_token_key()` using Supabase Vault) and deployed Edge Function `sanatana-drive` v1 (`verify_jwt=false`, bundle of `index.ts`+`core.ts`). Live check: 503 `missing_secret_GOOGLE_DRIVE_CLIENT_SECRET` (owner to save that exact name). Added service-only `get` (read a file back). Not connected to Google yet; owner page not published. Open decision on `drive.readonly` for the owner's hand-made folder: `docs/sanatana/google-drive.md`.
 

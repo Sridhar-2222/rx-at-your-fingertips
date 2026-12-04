@@ -96,6 +96,8 @@ describe("spoken task", () => {
     expect(parseTaskSpeech("Ravi stock count", staff, NOW).due).toBe("2026-12-04T14:30:00.000Z");
     expect(parseTaskSpeech("Ravi stock count", staff, new Date("2026-12-04T13:00:00Z")).due).toBe("2026-12-05T06:30:00.000Z");
   });
+  test("a time already past today moves to the same time tomorrow", () =>
+    expect(parseTaskSpeech("Ravi check expiry by 9 am", staff, NOW).due).toBe("2026-12-05T03:30:00.000Z"));
   test("in 2 hours", () => expect(parseTaskSpeech("Ravi pending supply in 2 hours", staff, NOW).due).toBe("2026-12-04T06:30:00.000Z"));
 });
 

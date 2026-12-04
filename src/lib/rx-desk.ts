@@ -252,7 +252,10 @@ export function parseTaskSpeech(heard: string, staff: StaffMember[], now: Date =
     const m = Number(at[2] ?? 0);
     const pm = at[3] === "pm" || (/సాయంత్రం|మధ్యాహ్నం|రాత్రి/.test(low) && h < 12) || (at[3] !== "am" && h >= 1 && h <= 7);
     if (pm && h < 12) h += 12;
-    if (h <= 23 && m <= 59) due = indiaAt(now, tomorrow ? 1 : 0, h, m);
+    if (h <= 23 && m <= 59) {
+      due = indiaAt(now, tomorrow ? 1 : 0, h, m);
+      if (Date.parse(due) < now.getTime()) due = indiaAt(now, 1, h, m); // "by 5 pm" said after 5 pm → tomorrow 5 pm
+    }
   }
   if (!due) due = tomorrow ? indiaAt(now, 1, 12) : indiaHour(now) >= 18 ? indiaAt(now, 1, 12) : indiaAt(now, 0, 20);
   if (Date.parse(due) < now.getTime()) due = indiaAt(now, 1, 12);
