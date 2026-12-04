@@ -1233,6 +1233,14 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
       log("temple_web_link");
       return path === "ananda" ? `${site}/ananda?c=${code}` : `${site}/temple${path === "space" ? "/space" : ""}?c=${code}`;
     },
+    // Owner shortcut: a one-time signed-in /go link to a listed app page (wa_go_create; same link the shop menu uses).
+    async goLink(n, path) {
+      const code = must(await db.rpc("wa_go_create", { p_number: n, p_path: path })).data as string | null;
+      if (!code) return null;
+      const site = (env?.("APP_PUBLIC_URL") || "https://rx-fingertip.lovable.app").replace(/\/+$/, "");
+      log("wa_go_link", { made: true, path });
+      return `${site}/go/${code}`;
+    },
     // v48: WhatsApp Flow screens. temple_flows (server-only) maps a screen to its published flow id; enabled=false or no
     // row = the typed steps. Read at most once a minute per running copy, so switching a screen off takes effect quickly.
     async flowId(name) { return await flowIdOf(name); },

@@ -184,6 +184,7 @@ export function SpaceScreen() {
         <Home
           go={go}
           signedIn={!!key}
+          isAdmin={isAdmin}
           name={me.data?.name ?? null}
           liveCount={pub?.live.length ?? 0}
           banner={banner}
@@ -470,6 +471,7 @@ function TileRow({ go }: { go: (v: View) => void }) {
 function Home({
   go,
   signedIn,
+  isAdmin,
   name,
   liveCount,
   banner,
@@ -477,6 +479,7 @@ function Home({
 }: {
   go: (v: View) => void;
   signedIn: boolean;
+  isAdmin: boolean;
   name: string | null;
   liveCount: number;
   banner: ReactNode;
@@ -612,6 +615,14 @@ function Home({
           >
             {ADMIN_BLOCK.icon} {ADMIN_BLOCK.te}
           </button>
+          {isAdmin && (
+            <a
+              href="/sanatana-drive"
+              className="inline-flex min-h-11 items-center rounded-full border border-[#cdbfa3] bg-[#faf7f0] px-4 font-semibold"
+            >
+              📁 Google Drive
+            </a>
+          )}
           <button
             onClick={() => window.location.reload()}
             className="min-h-11 rounded-full border border-[#cdbfa3] bg-[#faf7f0] px-4 font-semibold"
@@ -630,7 +641,9 @@ function Home({
             </button>
           )}
         </div>
-        <p className="px-2 pb-2 text-center text-sm leading-relaxed opacity-85">{DEMO_COPY.footer}</p>
+        <p className="px-2 pb-2 text-center text-sm leading-relaxed opacity-85">
+          {DEMO_COPY.footer}
+        </p>
       </div>
     </div>
   );
