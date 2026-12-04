@@ -257,3 +257,10 @@ Not changed: nothing live was altered. Next: owner decisions on ka_members and t
 - PR #364 merged to main. Repo code only; the live bot is still v17 (version 59) until v18 is deployed. The live bot does not call the new functions yet, so nothing changes for users until then.
 - Bot v18 deploy is blocked here: the nine files (~160 KB) contain invisible characters (8 lines in autos.ts) that cannot be sent reliably by hand, and no Supabase command-line tool or login is available in this session.
 - To finish: deploy the nine files from `whatsapp/smooth-responder-v18/` (verify_jwt false), then run the endpoint checks (wrong verify token 403, unsigned POST 401, wrong x-auto-notify 403) and a byte comparison. Rollback target: `whatsapp/smooth-responder-v15` (live v17).
+
+## 4 Dec 2026 — Rx Desk (job card "RX FINGERTIP CUSTOMER-CENTRIC REDESIGN")
+- Dark corporate theme applies ONLY to /rx-desk screens (job card), because 21 and 29 Nov owner decisions removed dark colours elsewhere. Owner to confirm.
+- Bot-only mode keeps working; `RX_DESK_OPEN` reopens /rx-desk, /talk and the chemist work screens so "All tools" stays reachable. Patient-side screens stay with the bot.
+- "AI" task reading is rules-based on the phone (no paid AI service); the owner always confirms. Verification = automatic checks + owner/admin review by someone other than the assignee.
+- Regulated duty (Schedule H/H1 register check) only for staff the owner marks as qualified pharmacist.
+- Benefits: only typed by owner/admin with a source note; realised needs a verified task when linked; estimated and realised never added together.

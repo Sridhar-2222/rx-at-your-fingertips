@@ -5,6 +5,8 @@
 // happens in the WhatsApp chat. Nothing is deleted: the code, data, server routes (/api/*) and database stay as the back
 // mechanism the bot uses. To bring the pages back, set BOT_ONLY to false (one change).
 import { WHATSAPP_BOT_NUMBER } from "./launch-flags";
+import { GOALS } from "./rx-desk";
+import { reachAreasFor } from "./reach-home";
 
 export const BOT_ONLY = true;
 
@@ -22,11 +24,25 @@ export const KEPT_PATHS = ["/privacy", "/pages-privacy", "/delete-account", "/te
 // opened from the bot's "స్క్రీన్" button with a one-time link.
 export const KEPT_SECTIONS = ["/vault/groups", "/kids", "/learn-teach", "/temple", "/driver", "/circle", "/passenger", "/family", "/personal", "/jobzone", "/screens", "/life"] as const;
 
+/** Rx Desk (owner job card "RX FINGERTIP CUSTOMER-CENTRIC REDESIGN", 4 Dec 2026): the chemist owner's and staff's
+ *  screen workspace, and the existing chemist screens its six goals and "All tools" open (they must stay reachable).
+ *  Those screens still need sign-in and shop membership; nothing else reopens. To hide them again: set this to false. */
+export const RX_DESK_OPEN = true;
+const toolPath = (to: string) => to.split("?")[0]!.replace(/\/+$/, "");
+/** Personal (patient-side) screens linked from the chemist menu stay with the bot, as before. */
+const NOT_SHOP_WORK = new Set(["/my-health", "/doctors", "/learn"]);
+export const RX_DESK_SECTIONS: string[] = [...new Set([
+  "/rx-desk", "/talk",
+  ...GOALS.flatMap((g) => g.tools.flatMap((t) => ("to" in t ? [toolPath(t.to)] : []))).map((x) => (x.startsWith("/biz/") ? "/biz" : x)),
+  ...reachAreasFor("chemist").flatMap((a) => a.items.flatMap((i) => (i.to ? [toolPath(i.to)] : []))),
+])].filter((x) => !NOT_SHOP_WORK.has(x));
+
 /** Does this pathname still show its own page in bot-only mode? ("/" shows the bot landing instead.) */
 export function pageStays(pathname: string): boolean {
   if (!BOT_ONLY) return true;
   const p = pathname.replace(/\/+$/, "") || "/";
-  return (KEPT_PATHS as readonly string[]).includes(p) || KEPT_SECTIONS.some((s) => p === s || p.startsWith(`${s}/`));
+  const under = (s: string) => p === s || p.startsWith(`${s}/`);
+  return (KEPT_PATHS as readonly string[]).includes(p) || KEPT_SECTIONS.some(under) || (RX_DESK_OPEN && RX_DESK_SECTIONS.some(under));
 }
 
 export const BOT_CHAT_URL = `https://wa.me/${WHATSAPP_BOT_NUMBER}?text=Hi`;
@@ -36,7 +52,7 @@ export const botChatWith = (word: string) => `https://wa.me/${WHATSAPP_BOT_NUMBE
 type T = { en: string; te: string };
 export const botOnlyText: {
   title: T; chat: T; emergency: T; hidden: T; linkEmail: T; groups: { icon: string; name: T; does: T }[];
-  privacy: T; deleteAccount: T; terms: T; contact: T; lang: T;
+  privacy: T; deleteAccount: T; terms: T; contact: T; lang: T; rxDesk: T;
 } = {
   title: { en: "Bharose AI on WhatsApp", te: "భరోసే AI — WhatsApp లో" },
   chat: { en: "Chat on WhatsApp", te: "WhatsApp లో చాట్ చేయండి" },
@@ -55,4 +71,5 @@ export const botOnlyText: {
   terms: { en: "Terms", te: "నిబంధనలు" },
   contact: { en: "Contact", te: "సంప్రదించండి" },
   lang: { en: "తెలుగు", te: "English" },
+  rxDesk: { en: "Chemist owner or staff? Open Rx Desk", te: "కెమిస్ట్ యజమాని లేదా సిబ్బందా? Rx డెస్క్ తెరవండి" },
 };

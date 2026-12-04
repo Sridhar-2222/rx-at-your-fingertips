@@ -93,6 +93,7 @@ import { Route as AuthenticatedPhotoPilotRouteImport } from './routes/_authentic
 import { Route as AuthenticatedPhotoReviewRouteImport } from './routes/_authenticated/photo-review'
 import { Route as AuthenticatedPurchaseInvoiceRouteImport } from './routes/_authenticated/purchase-invoice'
 import { Route as AuthenticatedPushSetupRouteImport } from './routes/_authenticated/push-setup'
+import { Route as AuthenticatedRxDeskRouteImport } from './routes/_authenticated/rx-desk'
 import { Route as AuthenticatedRxReadingRouteImport } from './routes/_authenticated/rx-reading'
 import { Route as AuthenticatedSalesBillRouteImport } from './routes/_authenticated/sales-bill'
 import { Route as AuthenticatedSanatanaDriveRouteImport } from './routes/_authenticated/sanatana-drive'
@@ -181,6 +182,12 @@ import { Route as AuthenticatedCustomerAppSaveRouteImport } from './routes/_auth
 import { Route as AuthenticatedOwnerIndexRouteImport } from './routes/_authenticated/owner.index'
 import { Route as AuthenticatedOwnerSectionRouteImport } from './routes/_authenticated/owner.$section'
 import { Route as AuthenticatedReachAreaRouteImport } from './routes/_authenticated/reach.$area'
+import { Route as AuthenticatedRxDeskBenefitsRouteImport } from './routes/_authenticated/rx-desk_.benefits'
+import { Route as AuthenticatedRxDeskBriefRouteImport } from './routes/_authenticated/rx-desk_.brief'
+import { Route as AuthenticatedRxDeskStaffListRouteImport } from './routes/_authenticated/rx-desk_.staff-list'
+import { Route as AuthenticatedRxDeskStartRouteImport } from './routes/_authenticated/rx-desk_.start'
+import { Route as AuthenticatedRxDeskTasksRouteImport } from './routes/_authenticated/rx-desk_.tasks'
+import { Route as AuthenticatedRxDeskToolsRouteImport } from './routes/_authenticated/rx-desk_.tools'
 import { Route as AuthenticatedVaultAskRouteImport } from './routes/_authenticated/vault_.ask'
 import { Route as AuthenticatedVaultDocumentsRouteImport } from './routes/_authenticated/vault_.documents'
 import { Route as AuthenticatedVaultGroupsRouteImport } from './routes/_authenticated/vault_.groups'
@@ -194,6 +201,7 @@ import { Route as VaultRRoleRouteImport } from './routes/vault_.r.$role'
 import { Route as AuthenticatedCaregiverJoinCodeRouteImport } from './routes/_authenticated/caregiver_.join.$code'
 import { Route as AuthenticatedCustomerAppJoinCodeRouteImport } from './routes/_authenticated/customer-app_.join.$code'
 import { Route as AuthenticatedFeatureRoleIdRouteImport } from './routes/_authenticated/feature.$role.$id'
+import { Route as AuthenticatedRxDeskGoalGoalRouteImport } from './routes/_authenticated/rx-desk_.goal.$goal'
 import { Route as AuthenticatedVaultGroupsIdRouteImport } from './routes/_authenticated/vault_.groups_.$id'
 
 const IndexRoute = IndexRouteImport.update({
@@ -634,6 +642,11 @@ const AuthenticatedPurchaseInvoiceRoute =
 const AuthenticatedPushSetupRoute = AuthenticatedPushSetupRouteImport.update({
   id: '/push-setup',
   path: '/push-setup',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedRxDeskRoute = AuthenticatedRxDeskRouteImport.update({
+  id: '/rx-desk',
+  path: '/rx-desk',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedRxReadingRoute = AuthenticatedRxReadingRouteImport.update({
@@ -1087,6 +1100,42 @@ const AuthenticatedReachAreaRoute = AuthenticatedReachAreaRouteImport.update({
   path: '/reach/$area',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedRxDeskBenefitsRoute =
+  AuthenticatedRxDeskBenefitsRouteImport.update({
+    id: '/rx-desk_/benefits',
+    path: '/rx-desk/benefits',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedRxDeskBriefRoute =
+  AuthenticatedRxDeskBriefRouteImport.update({
+    id: '/rx-desk_/brief',
+    path: '/rx-desk/brief',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedRxDeskStaffListRoute =
+  AuthenticatedRxDeskStaffListRouteImport.update({
+    id: '/rx-desk_/staff-list',
+    path: '/rx-desk/staff-list',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedRxDeskStartRoute =
+  AuthenticatedRxDeskStartRouteImport.update({
+    id: '/rx-desk_/start',
+    path: '/rx-desk/start',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedRxDeskTasksRoute =
+  AuthenticatedRxDeskTasksRouteImport.update({
+    id: '/rx-desk_/tasks',
+    path: '/rx-desk/tasks',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedRxDeskToolsRoute =
+  AuthenticatedRxDeskToolsRouteImport.update({
+    id: '/rx-desk_/tools',
+    path: '/rx-desk/tools',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedVaultAskRoute = AuthenticatedVaultAskRouteImport.update({
   id: '/vault_/ask',
   path: '/vault/ask',
@@ -1155,6 +1204,12 @@ const AuthenticatedFeatureRoleIdRoute =
   AuthenticatedFeatureRoleIdRouteImport.update({
     id: '/feature/$role/$id',
     path: '/feature/$role/$id',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedRxDeskGoalGoalRoute =
+  AuthenticatedRxDeskGoalGoalRouteImport.update({
+    id: '/rx-desk_/goal/$goal',
+    path: '/rx-desk/goal/$goal',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedVaultGroupsIdRoute =
@@ -1248,6 +1303,7 @@ export interface FileRoutesByFullPath {
   '/photo-review': typeof AuthenticatedPhotoReviewRoute
   '/purchase-invoice': typeof AuthenticatedPurchaseInvoiceRoute
   '/push-setup': typeof AuthenticatedPushSetupRoute
+  '/rx-desk': typeof AuthenticatedRxDeskRoute
   '/rx-reading': typeof AuthenticatedRxReadingRoute
   '/sales-bill': typeof AuthenticatedSalesBillRoute
   '/sanatana-drive': typeof AuthenticatedSanatanaDriveRoute
@@ -1335,6 +1391,12 @@ export interface FileRoutesByFullPath {
   '/customer-app/save': typeof AuthenticatedCustomerAppSaveRoute
   '/owner/$section': typeof AuthenticatedOwnerSectionRoute
   '/reach/$area': typeof AuthenticatedReachAreaRoute
+  '/rx-desk/benefits': typeof AuthenticatedRxDeskBenefitsRoute
+  '/rx-desk/brief': typeof AuthenticatedRxDeskBriefRoute
+  '/rx-desk/staff-list': typeof AuthenticatedRxDeskStaffListRoute
+  '/rx-desk/start': typeof AuthenticatedRxDeskStartRoute
+  '/rx-desk/tasks': typeof AuthenticatedRxDeskTasksRoute
+  '/rx-desk/tools': typeof AuthenticatedRxDeskToolsRoute
   '/vault/ask': typeof AuthenticatedVaultAskRoute
   '/vault/documents': typeof AuthenticatedVaultDocumentsRoute
   '/vault/groups': typeof AuthenticatedVaultGroupsRoute
@@ -1349,6 +1411,7 @@ export interface FileRoutesByFullPath {
   '/caregiver/join/$code': typeof AuthenticatedCaregiverJoinCodeRoute
   '/customer-app/join/$code': typeof AuthenticatedCustomerAppJoinCodeRoute
   '/feature/$role/$id': typeof AuthenticatedFeatureRoleIdRoute
+  '/rx-desk/goal/$goal': typeof AuthenticatedRxDeskGoalGoalRoute
   '/vault/groups/$id': typeof AuthenticatedVaultGroupsIdRoute
 }
 export interface FileRoutesByTo {
@@ -1435,6 +1498,7 @@ export interface FileRoutesByTo {
   '/photo-review': typeof AuthenticatedPhotoReviewRoute
   '/purchase-invoice': typeof AuthenticatedPurchaseInvoiceRoute
   '/push-setup': typeof AuthenticatedPushSetupRoute
+  '/rx-desk': typeof AuthenticatedRxDeskRoute
   '/rx-reading': typeof AuthenticatedRxReadingRoute
   '/sales-bill': typeof AuthenticatedSalesBillRoute
   '/sanatana-drive': typeof AuthenticatedSanatanaDriveRoute
@@ -1522,6 +1586,12 @@ export interface FileRoutesByTo {
   '/customer-app/save': typeof AuthenticatedCustomerAppSaveRoute
   '/owner/$section': typeof AuthenticatedOwnerSectionRoute
   '/reach/$area': typeof AuthenticatedReachAreaRoute
+  '/rx-desk/benefits': typeof AuthenticatedRxDeskBenefitsRoute
+  '/rx-desk/brief': typeof AuthenticatedRxDeskBriefRoute
+  '/rx-desk/staff-list': typeof AuthenticatedRxDeskStaffListRoute
+  '/rx-desk/start': typeof AuthenticatedRxDeskStartRoute
+  '/rx-desk/tasks': typeof AuthenticatedRxDeskTasksRoute
+  '/rx-desk/tools': typeof AuthenticatedRxDeskToolsRoute
   '/vault/ask': typeof AuthenticatedVaultAskRoute
   '/vault/documents': typeof AuthenticatedVaultDocumentsRoute
   '/vault/groups': typeof AuthenticatedVaultGroupsRoute
@@ -1536,6 +1606,7 @@ export interface FileRoutesByTo {
   '/caregiver/join/$code': typeof AuthenticatedCaregiverJoinCodeRoute
   '/customer-app/join/$code': typeof AuthenticatedCustomerAppJoinCodeRoute
   '/feature/$role/$id': typeof AuthenticatedFeatureRoleIdRoute
+  '/rx-desk/goal/$goal': typeof AuthenticatedRxDeskGoalGoalRoute
   '/vault/groups/$id': typeof AuthenticatedVaultGroupsIdRoute
 }
 export interface FileRoutesById {
@@ -1624,6 +1695,7 @@ export interface FileRoutesById {
   '/_authenticated/photo-review': typeof AuthenticatedPhotoReviewRoute
   '/_authenticated/purchase-invoice': typeof AuthenticatedPurchaseInvoiceRoute
   '/_authenticated/push-setup': typeof AuthenticatedPushSetupRoute
+  '/_authenticated/rx-desk': typeof AuthenticatedRxDeskRoute
   '/_authenticated/rx-reading': typeof AuthenticatedRxReadingRoute
   '/_authenticated/sales-bill': typeof AuthenticatedSalesBillRoute
   '/_authenticated/sanatana-drive': typeof AuthenticatedSanatanaDriveRoute
@@ -1711,6 +1783,12 @@ export interface FileRoutesById {
   '/_authenticated/customer-app_/save': typeof AuthenticatedCustomerAppSaveRoute
   '/_authenticated/owner/$section': typeof AuthenticatedOwnerSectionRoute
   '/_authenticated/reach/$area': typeof AuthenticatedReachAreaRoute
+  '/_authenticated/rx-desk_/benefits': typeof AuthenticatedRxDeskBenefitsRoute
+  '/_authenticated/rx-desk_/brief': typeof AuthenticatedRxDeskBriefRoute
+  '/_authenticated/rx-desk_/staff-list': typeof AuthenticatedRxDeskStaffListRoute
+  '/_authenticated/rx-desk_/start': typeof AuthenticatedRxDeskStartRoute
+  '/_authenticated/rx-desk_/tasks': typeof AuthenticatedRxDeskTasksRoute
+  '/_authenticated/rx-desk_/tools': typeof AuthenticatedRxDeskToolsRoute
   '/_authenticated/vault_/ask': typeof AuthenticatedVaultAskRoute
   '/_authenticated/vault_/documents': typeof AuthenticatedVaultDocumentsRoute
   '/_authenticated/vault_/groups': typeof AuthenticatedVaultGroupsRoute
@@ -1725,6 +1803,7 @@ export interface FileRoutesById {
   '/_authenticated/caregiver_/join/$code': typeof AuthenticatedCaregiverJoinCodeRoute
   '/_authenticated/customer-app_/join/$code': typeof AuthenticatedCustomerAppJoinCodeRoute
   '/_authenticated/feature/$role/$id': typeof AuthenticatedFeatureRoleIdRoute
+  '/_authenticated/rx-desk_/goal/$goal': typeof AuthenticatedRxDeskGoalGoalRoute
   '/_authenticated/vault_/groups_/$id': typeof AuthenticatedVaultGroupsIdRoute
 }
 export interface FileRouteTypes {
@@ -1813,6 +1892,7 @@ export interface FileRouteTypes {
     | '/photo-review'
     | '/purchase-invoice'
     | '/push-setup'
+    | '/rx-desk'
     | '/rx-reading'
     | '/sales-bill'
     | '/sanatana-drive'
@@ -1900,6 +1980,12 @@ export interface FileRouteTypes {
     | '/customer-app/save'
     | '/owner/$section'
     | '/reach/$area'
+    | '/rx-desk/benefits'
+    | '/rx-desk/brief'
+    | '/rx-desk/staff-list'
+    | '/rx-desk/start'
+    | '/rx-desk/tasks'
+    | '/rx-desk/tools'
     | '/vault/ask'
     | '/vault/documents'
     | '/vault/groups'
@@ -1914,6 +2000,7 @@ export interface FileRouteTypes {
     | '/caregiver/join/$code'
     | '/customer-app/join/$code'
     | '/feature/$role/$id'
+    | '/rx-desk/goal/$goal'
     | '/vault/groups/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -2000,6 +2087,7 @@ export interface FileRouteTypes {
     | '/photo-review'
     | '/purchase-invoice'
     | '/push-setup'
+    | '/rx-desk'
     | '/rx-reading'
     | '/sales-bill'
     | '/sanatana-drive'
@@ -2087,6 +2175,12 @@ export interface FileRouteTypes {
     | '/customer-app/save'
     | '/owner/$section'
     | '/reach/$area'
+    | '/rx-desk/benefits'
+    | '/rx-desk/brief'
+    | '/rx-desk/staff-list'
+    | '/rx-desk/start'
+    | '/rx-desk/tasks'
+    | '/rx-desk/tools'
     | '/vault/ask'
     | '/vault/documents'
     | '/vault/groups'
@@ -2101,6 +2195,7 @@ export interface FileRouteTypes {
     | '/caregiver/join/$code'
     | '/customer-app/join/$code'
     | '/feature/$role/$id'
+    | '/rx-desk/goal/$goal'
     | '/vault/groups/$id'
   id:
     | '__root__'
@@ -2188,6 +2283,7 @@ export interface FileRouteTypes {
     | '/_authenticated/photo-review'
     | '/_authenticated/purchase-invoice'
     | '/_authenticated/push-setup'
+    | '/_authenticated/rx-desk'
     | '/_authenticated/rx-reading'
     | '/_authenticated/sales-bill'
     | '/_authenticated/sanatana-drive'
@@ -2275,6 +2371,12 @@ export interface FileRouteTypes {
     | '/_authenticated/customer-app_/save'
     | '/_authenticated/owner/$section'
     | '/_authenticated/reach/$area'
+    | '/_authenticated/rx-desk_/benefits'
+    | '/_authenticated/rx-desk_/brief'
+    | '/_authenticated/rx-desk_/staff-list'
+    | '/_authenticated/rx-desk_/start'
+    | '/_authenticated/rx-desk_/tasks'
+    | '/_authenticated/rx-desk_/tools'
     | '/_authenticated/vault_/ask'
     | '/_authenticated/vault_/documents'
     | '/_authenticated/vault_/groups'
@@ -2289,6 +2391,7 @@ export interface FileRouteTypes {
     | '/_authenticated/caregiver_/join/$code'
     | '/_authenticated/customer-app_/join/$code'
     | '/_authenticated/feature/$role/$id'
+    | '/_authenticated/rx-desk_/goal/$goal'
     | '/_authenticated/vault_/groups_/$id'
   fileRoutesById: FileRoutesById
 }
@@ -2989,6 +3092,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPushSetupRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/rx-desk': {
+      id: '/_authenticated/rx-desk'
+      path: '/rx-desk'
+      fullPath: '/rx-desk'
+      preLoaderRoute: typeof AuthenticatedRxDeskRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/rx-reading': {
       id: '/_authenticated/rx-reading'
       path: '/rx-reading'
@@ -3605,6 +3715,48 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedReachAreaRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/rx-desk_/benefits': {
+      id: '/_authenticated/rx-desk_/benefits'
+      path: '/rx-desk/benefits'
+      fullPath: '/rx-desk/benefits'
+      preLoaderRoute: typeof AuthenticatedRxDeskBenefitsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/rx-desk_/brief': {
+      id: '/_authenticated/rx-desk_/brief'
+      path: '/rx-desk/brief'
+      fullPath: '/rx-desk/brief'
+      preLoaderRoute: typeof AuthenticatedRxDeskBriefRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/rx-desk_/staff-list': {
+      id: '/_authenticated/rx-desk_/staff-list'
+      path: '/rx-desk/staff-list'
+      fullPath: '/rx-desk/staff-list'
+      preLoaderRoute: typeof AuthenticatedRxDeskStaffListRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/rx-desk_/start': {
+      id: '/_authenticated/rx-desk_/start'
+      path: '/rx-desk/start'
+      fullPath: '/rx-desk/start'
+      preLoaderRoute: typeof AuthenticatedRxDeskStartRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/rx-desk_/tasks': {
+      id: '/_authenticated/rx-desk_/tasks'
+      path: '/rx-desk/tasks'
+      fullPath: '/rx-desk/tasks'
+      preLoaderRoute: typeof AuthenticatedRxDeskTasksRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/rx-desk_/tools': {
+      id: '/_authenticated/rx-desk_/tools'
+      path: '/rx-desk/tools'
+      fullPath: '/rx-desk/tools'
+      preLoaderRoute: typeof AuthenticatedRxDeskToolsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/vault_/ask': {
       id: '/_authenticated/vault_/ask'
       path: '/vault/ask'
@@ -3696,6 +3848,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedFeatureRoleIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/rx-desk_/goal/$goal': {
+      id: '/_authenticated/rx-desk_/goal/$goal'
+      path: '/rx-desk/goal/$goal'
+      fullPath: '/rx-desk/goal/$goal'
+      preLoaderRoute: typeof AuthenticatedRxDeskGoalGoalRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/vault_/groups_/$id': {
       id: '/_authenticated/vault_/groups_/$id'
       path: '/vault/groups/$id'
@@ -3753,6 +3912,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedPhotoReviewRoute: typeof AuthenticatedPhotoReviewRoute
   AuthenticatedPurchaseInvoiceRoute: typeof AuthenticatedPurchaseInvoiceRoute
   AuthenticatedPushSetupRoute: typeof AuthenticatedPushSetupRoute
+  AuthenticatedRxDeskRoute: typeof AuthenticatedRxDeskRoute
   AuthenticatedRxReadingRoute: typeof AuthenticatedRxReadingRoute
   AuthenticatedSalesBillRoute: typeof AuthenticatedSalesBillRoute
   AuthenticatedSanatanaDriveRoute: typeof AuthenticatedSanatanaDriveRoute
@@ -3777,6 +3937,12 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedCustomerAppSaveRoute: typeof AuthenticatedCustomerAppSaveRoute
   AuthenticatedOwnerSectionRoute: typeof AuthenticatedOwnerSectionRoute
   AuthenticatedReachAreaRoute: typeof AuthenticatedReachAreaRoute
+  AuthenticatedRxDeskBenefitsRoute: typeof AuthenticatedRxDeskBenefitsRoute
+  AuthenticatedRxDeskBriefRoute: typeof AuthenticatedRxDeskBriefRoute
+  AuthenticatedRxDeskStaffListRoute: typeof AuthenticatedRxDeskStaffListRoute
+  AuthenticatedRxDeskStartRoute: typeof AuthenticatedRxDeskStartRoute
+  AuthenticatedRxDeskTasksRoute: typeof AuthenticatedRxDeskTasksRoute
+  AuthenticatedRxDeskToolsRoute: typeof AuthenticatedRxDeskToolsRoute
   AuthenticatedVaultAskRoute: typeof AuthenticatedVaultAskRoute
   AuthenticatedVaultDocumentsRoute: typeof AuthenticatedVaultDocumentsRoute
   AuthenticatedVaultGroupsRoute: typeof AuthenticatedVaultGroupsRoute
@@ -3788,6 +3954,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedCaregiverJoinCodeRoute: typeof AuthenticatedCaregiverJoinCodeRoute
   AuthenticatedCustomerAppJoinCodeRoute: typeof AuthenticatedCustomerAppJoinCodeRoute
   AuthenticatedFeatureRoleIdRoute: typeof AuthenticatedFeatureRoleIdRoute
+  AuthenticatedRxDeskGoalGoalRoute: typeof AuthenticatedRxDeskGoalGoalRoute
   AuthenticatedVaultGroupsIdRoute: typeof AuthenticatedVaultGroupsIdRoute
 }
 
@@ -3838,6 +4005,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedPhotoReviewRoute: AuthenticatedPhotoReviewRoute,
   AuthenticatedPurchaseInvoiceRoute: AuthenticatedPurchaseInvoiceRoute,
   AuthenticatedPushSetupRoute: AuthenticatedPushSetupRoute,
+  AuthenticatedRxDeskRoute: AuthenticatedRxDeskRoute,
   AuthenticatedRxReadingRoute: AuthenticatedRxReadingRoute,
   AuthenticatedSalesBillRoute: AuthenticatedSalesBillRoute,
   AuthenticatedSanatanaDriveRoute: AuthenticatedSanatanaDriveRoute,
@@ -3862,6 +4030,12 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedCustomerAppSaveRoute: AuthenticatedCustomerAppSaveRoute,
   AuthenticatedOwnerSectionRoute: AuthenticatedOwnerSectionRoute,
   AuthenticatedReachAreaRoute: AuthenticatedReachAreaRoute,
+  AuthenticatedRxDeskBenefitsRoute: AuthenticatedRxDeskBenefitsRoute,
+  AuthenticatedRxDeskBriefRoute: AuthenticatedRxDeskBriefRoute,
+  AuthenticatedRxDeskStaffListRoute: AuthenticatedRxDeskStaffListRoute,
+  AuthenticatedRxDeskStartRoute: AuthenticatedRxDeskStartRoute,
+  AuthenticatedRxDeskTasksRoute: AuthenticatedRxDeskTasksRoute,
+  AuthenticatedRxDeskToolsRoute: AuthenticatedRxDeskToolsRoute,
   AuthenticatedVaultAskRoute: AuthenticatedVaultAskRoute,
   AuthenticatedVaultDocumentsRoute: AuthenticatedVaultDocumentsRoute,
   AuthenticatedVaultGroupsRoute: AuthenticatedVaultGroupsRoute,
@@ -3873,6 +4047,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedCaregiverJoinCodeRoute: AuthenticatedCaregiverJoinCodeRoute,
   AuthenticatedCustomerAppJoinCodeRoute: AuthenticatedCustomerAppJoinCodeRoute,
   AuthenticatedFeatureRoleIdRoute: AuthenticatedFeatureRoleIdRoute,
+  AuthenticatedRxDeskGoalGoalRoute: AuthenticatedRxDeskGoalGoalRoute,
   AuthenticatedVaultGroupsIdRoute: AuthenticatedVaultGroupsIdRoute,
 }
 
