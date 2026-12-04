@@ -46,6 +46,8 @@ select t.ok('anon executes only explicitly allowed RPCs',
         'temple_space_programmes','temple_space_programme_do','temple_space_programme_audio',
         -- temple_space_kshetras (read-only public list) and temple_space_kshetra_do (editors only; device key + temple_space_editors checked inside): 20261203132635, owner OK 3 Dec 2026.
         'temple_space_kshetras','temple_space_kshetra_do',
+        -- temple_space_reports (approved, unexpired list), temple_space_report_add and temple_space_report_mod (device key checked inside; admins moderate): 20261204090000, #560 layout approved 4 Dec 2026; migration apply still needs owner OK.
+        'temple_space_reports','temple_space_report_add','temple_space_report_mod',
         -- drv_web_*: driver page (20261201120000). Same device-key pattern as temple_web_*: codes come from the bot (service role),
         -- only hashes are stored, and drv_web_do checks the key inside and only calls the chat's own auto_wa_driver_*_svc functions.
         'drv_web_claim','drv_web_signout','drv_web_do','ic_web_claim','ic_web_signout','ic_web_do')
