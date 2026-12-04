@@ -25,9 +25,9 @@ describe("Sanatana AI (issue #537)", () => {
   test("board labels follow the owner's model and every block opens a real screen", () => {
     expect(A_BLOCKS.map((b) => b.te)).toEqual([
       "ఆలయాలు",
+      "ఆలయాలు · పుణ్యక్షేత్రాలు",
+      "కార్యక్రమాలు",
       "ప్రార్థన",
-      "నిత్య కార్యక్రమాలు",
-      "పుణ్యక్షేత్ర సమాచారం",
       "తీర్థయాత్రలు సహాయం",
     ]);
     expect(I_BLOCKS.map((b) => b.te)).toEqual(["సేవలు / వాలంటీర్లు", "జ్ఞానం", "గుడి / దైవ కార్య వేదిక"]);

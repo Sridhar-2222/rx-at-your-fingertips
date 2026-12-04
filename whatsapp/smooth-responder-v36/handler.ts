@@ -62,6 +62,8 @@ import { handleRoleMenu, rowTap, type RoleMenuOps } from "./rolemenu.ts";
 import { cleanBody, hostsFrom } from "./chatonly.ts";
 import { handleClasses, type LtOps } from "./classes.ts";
 import { VoiceGuard, audioOk, finalSay, usageOf } from "./voiceengine.ts";
+import { handleBiz, voiceAllowed, parseStaffReport, type BizOps } from "./bizvoice.ts";
+import { speak as ttsSpeak } from "./tts.ts";
 import { handleKids, kidsActive, VOICE as KIDS_VOICE, type KidsOps, type KidsRow } from "./kids.ts";
 import { FAILED as CIRCLE_FAILED, handleCircle, type CircleMe, type CircleOps } from "./circle.ts";
 import { handleJobZone, type JzOps } from "./jobzone.ts";
@@ -128,6 +130,10 @@ export type Deps = {
   /** v37: Stand Circle for drivers (stand_* functions), and keeping a driver's voice note for the stand wall. */
   /** v38: Kids' Corner (kids_* tables). */
   kids?: KidsOps;
+  /** v84: Bharosa Universal Voice AI (bz_* functions). Everything inside is behind temple_flows 'bharose_voice_ai' (OFF unless a row is enabled). */
+  biz?: BizOps;
+  /** v84: words → mp3 → Meta media id for an audio reply; null = no key / cap / switch off. */
+  speak?(text: string, lang: "te" | "hi" | "en", phoneNumberId: string | null): Promise<string | null>;
   /** v43: Learn & Teach in chat (lt_wa_* functions): classes, asking to join, teacher card, announce, accept. */
   classes?: LtOps;
   circle?: CircleOps & { recording(n: string): Promise<boolean>; keep(n: string, mediaId: string, phoneNumberId: string | null): Promise<string | null> };
@@ -296,7 +302,7 @@ export async function processRow(id: number, deps0: Deps, env: Env) {
     const circle = deps.circle;
     const kids = deps.kids;
     const icircles = deps.icircles;
-    const voice: VoiceHook | undefined = circle || kids || icircles ? async (m) => {
+    const voiceBase: VoiceHook | undefined = circle || kids || icircles ? async (m) => {
       // v38: inside a Kids' Corner game a child's voice note is cheered and never sent anywhere (a host's clip goes on).
       const ka = kids && m.media && !held.has(m.from) ? await kidsActive(m.from, kids) : null;
       if (ka === "kid") return { heard: "", say: KIDS_VOICE, quiet: true };
@@ -312,8 +318,22 @@ export async function processRow(id: number, deps0: Deps, env: Env) {
       }
       return voice1 ? voice1(m) : null;
     } : voice1;
+    // v84: Bharosa Voice AI. A health business's customer never has a voice note sent to the voice service (it stays an
+    // 'audio' message and bizvoice answers "please type"); inside a business chat (or for registered staff saying a report)
+    // the heard words are the message, not a bot command. With the switch off none of this runs.
+    const biz = deps.biz;
+    const voice: VoiceHook | undefined = biz && voiceBase ? async (m) => {
+      if (held.has(m.from) || !m.media || !(await biz.on().catch(() => false))) return voiceBase(m);
+      if (!(await voiceAllowed(m.from, biz))) return null;
+      const v = await voiceBase(m);
+      if (!v || !v.heard || v.quiet) return v;
+      const st = await biz.state(m.from).catch(() => null);
+      if (st) return { heard: v.heard, say: v.heard };
+      if (parseStaffReport(v.heard).ok && await biz.staffOf(m.from).catch(() => null)) return { heard: v.heard, say: v.heard };
+      return v;
+    } : voiceBase;
     // v52 refactor: the same test as the old `a || b || …` chain, as one list (order of the checks does not matter: no side effects).
-    const anyService = [deps.jobzone, deps.temple, deps.classes, deps.icircles, deps.kids, deps.circle, deps.care, deps.chem, deps.rolemenu, deps.bizmenu, deps.drivers, deps.waJobs, deps.hj, deps.vault, deps.jobs, deps.kaJoin, ops, seva, shops, autos, later, deps.guard].some(Boolean);
+    const anyService = [deps.biz, deps.jobzone, deps.temple, deps.classes, deps.icircles, deps.kids, deps.circle, deps.care, deps.chem, deps.rolemenu, deps.bizmenu, deps.drivers, deps.waJobs, deps.hj, deps.vault, deps.jobs, deps.kaJoin, ops, seva, shops, autos, later, deps.guard].some(Boolean);
     const hookInner = anyService ? async (m: Parameters<typeof handleOps>[0], lang: Lang) => {
       // v18: a held number starts nothing (no ride search, shop, Seva or Vault step) and gets no reply.
       if (held.has(m.from)) return null;
@@ -440,6 +460,11 @@ export async function processRow(id: number, deps0: Deps, env: Env) {
       const vf = deps.vault ? await handleVaultFind(m, lang, deps.vault) : undefined;
       if (vf !== undefined) return vf;
       // v36d: a number that has booked an auto before is a passenger: Hi asks where to, a place in its own words books.
+      // v84: Bharosa Voice AI first (a no-op unless the switch is on and the number is in a business chat / is registered staff).
+      if (deps.biz) {
+        const bz = await handleBiz(m, lang, deps.biz).catch((e) => { deps.log("biz_error", { e: String((e as Error)?.message ?? e).slice(0, 120) }); return undefined; });
+        if (bz !== undefined) return bz;
+      }
       const ph = autos ? await passengerHome(m, lang, autos) : undefined;
       if (ph !== undefined) return ph;
       const o = ops ? await handleOps(m, lang, appUrl, ops) : undefined;
@@ -482,7 +507,7 @@ export async function processRow(id: number, deps0: Deps, env: Env) {
       const a = out == null ? [] : Array.isArray(out) ? out : [out];
       return [...a, ...(Array.isArray(extra) ? extra : [extra])];
     } : undefined;
-    const r = await processPayload(row.payload, deps.store, makeSender(env, deps.log, deps.replyOk, deps.guard?.held), appUrl, hook, voice);
+    const r = await processPayload(row.payload, deps.store, makeSender(env, deps.log, deps.replyOk, deps.guard?.held), appUrl, hook, voice, deps.speak);
     await deps.finish(id);
     deps.log("processed", { id, ...r });
   } catch (e) {
@@ -1070,6 +1095,38 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
   };
   // v38: Kids' Corner. kids_* tables are service-role only (migration 20261130120000_kids_corner). Only a HOST's clip is
   // ever downloaded (and re-uploaded to our number); children's photos, clips and voice notes are never fetched.
+  // v84: Bharosa Voice AI storage (migration 20261204200000_bharosa_voice_ai; every function is service-role only).
+  const bzRpc = async (fn: string, args: Record<string, unknown>) => must(await db.rpc(fn, args)).data;
+  const bizOps: BizOps = {
+    on: async () => !!(await flowIdOf("bharose_voice_ai")),
+    async open(word, phone) { const r = await bzRpc("bz_open", { p_word: word, p_phone: phone }); return r ? { biz: { id: r.id, word: r.word, name: r.name, kind: r.kind }, role: r.role } : null; },
+    async staffOf(phone) { const r = await bzRpc("bz_staff_of", { p_phone: phone }); return r ? { biz: { id: r.id, word: r.word, name: r.name, kind: r.kind }, role: r.role } : null; },
+    async state(phone) { return (await bzRpc("bz_state_get", { p_phone: phone })) ?? null; },
+    async setState(phone, st) { await bzRpc("bz_state_set", { p_phone: phone, p_state: st }); },
+    async kb(biz) { return ((await bzRpc("bz_kb_list", { p_biz: biz })) ?? []) as Awaited<ReturnType<BizOps["kb"]>>; },
+    async addLead(biz, phone, kind, text, key) { const r = await bzRpc("bz_lead_add", { p_biz: biz, p_phone: phone, p_kind: kind, p_text: text, p_key: key }); return { id: Number(r?.id ?? 0), dup: !r || !!r.dup }; },
+    async addReport(biz, phone, kind, paise, note, key) { const r = await bzRpc("bz_report_add", { p_biz: biz, p_phone: phone, p_kind: kind, p_paise: paise, p_note: note, p_key: key }); if (!r) throw new Error("not_staff"); return { id: Number(r.id), dup: !!r.dup }; },
+    async addKb(biz, phone, topic, title, body) { return !!(await bzRpc("bz_kb_add", { p_biz: biz, p_phone: phone, p_topic: topic, p_title: title, p_body: body })); },
+    async summary(biz, phone, day) { return (await bzRpc("bz_summary", { p_biz: biz, p_phone: phone, p_day: day })) ?? null; },
+    async owners(biz) { return ((await bzRpc("bz_owners", { p_biz: biz })) ?? []) as string[]; },
+    now: () => Date.now(),
+  };
+  // v84: audio reply = Sarvam TTS (only if SARVAM_API_KEY already exists AND temple_flows 'bharose_voice_reply' is on) → mp3 → our Meta media id.
+  const speakOut = async (text: string, lang: "te" | "hi" | "en", pnid: string | null): Promise<string | null> => {
+    const key = env?.("SARVAM_API_KEY")?.trim();
+    const token = env?.("WHATSAPP_ACCESS_TOKEN");
+    if (!key || !token || !pnid || !(await flowIdOf("bharose_voice_reply"))) return null;
+    const r = await ttsSpeak(text, lang, key, { claim: async (n) => !!(await bzRpc("bz_tts_claim", { p_n: n, p_cap: 20000 })) });
+    if (!r) { log("tts_none"); return null; }
+    const form = new FormData();
+    form.append("messaging_product", "whatsapp"); form.append("type", "audio/mpeg");
+    form.append("file", new Blob([r.mp3], { type: "audio/mpeg" }), "reply.mp3");
+    const up = await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(pnid)}/media`, { method: "POST", headers: { Authorization: `Bearer ${token}` }, body: form });
+    if (!up.ok) { log("tts_upload", { status: up.status }); return null; }
+    const id = String((await up.json() as { id?: string }).id ?? "");
+    log("tts_sent", { chars: r.chars, ms: r.ms });
+    return /^[0-9A-Za-z_-]{1,100}$/.test(id) ? id : null;
+  };
   const kidsOps: KidsOps = {
     flowId: flowIdOf, // v51: full-screen pages (temple_flows)
     async get(n) {
@@ -1247,6 +1304,14 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
       const site = (env?.("APP_PUBLIC_URL") || "https://rx-fingertip.lovable.app").replace(/\/+$/, "");
       log("temple_web_link");
       return path === "ananda" ? `${site}/ananda?c=${code}` : `${site}/temple${path === "space" ? "/space" : ""}?c=${code}`;
+    },
+    // Owner shortcut: a one-time signed-in /go link to a listed app page (wa_go_create; same link the shop menu uses).
+    async goLink(n, path) {
+      const code = must(await db.rpc("wa_go_create", { p_number: n, p_path: path })).data as string | null;
+      if (!code) return null;
+      const site = (env?.("APP_PUBLIC_URL") || "https://rx-fingertip.lovable.app").replace(/\/+$/, "");
+      log("wa_go_link", { made: true, path });
+      return `${site}/go/${code}`;
     },
     // v48: WhatsApp Flow screens. temple_flows (server-only) maps a screen to its published flow id; enabled=false or no
     // row = the typed steps. Read at most once a minute per running copy, so switching a screen off takes effect quickly.
@@ -1879,6 +1944,7 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
     kaJoin,
     jobs,
     vault,
+    biz: bizOps, speak: speakOut,
     store, ops, seva, shops: shopsOps, autos, voice, later, drivers, circle, kids: kidsOps, classes, icircles, temple: templeOps, background, log,
     async templeDue() {
       const rows = (must(await db.rpc("temple_outbox_due_svc")).data ?? []) as { to_phone: string; body: string; code: string | null; kind: string }[];

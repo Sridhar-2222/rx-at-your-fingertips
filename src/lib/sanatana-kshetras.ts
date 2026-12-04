@@ -93,3 +93,13 @@ export const KSHETRAS: Kshetra[] = [
     known: "ఎత్తైన గోపురాలు, ద్రావిడ శిల్పకళ",
   },
 ];
+
+/** Search the pilgrimage-centre list by name, place, state, deity or what it is known for (Telugu or Latin letters, any case). Empty search = everything. */
+export function filterKshetras<T extends Pick<Kshetra, "name" | "place" | "state" | "deity" | "known">>(rows: T[], q: string): T[] {
+  const words = q.toLocaleLowerCase().split(/\s+/).filter(Boolean);
+  if (!words.length) return rows;
+  return rows.filter((r) => {
+    const hay = `${r.name} ${r.place} ${r.state} ${r.deity} ${r.known}`.toLocaleLowerCase();
+    return words.every((w) => hay.includes(w));
+  });
+}
