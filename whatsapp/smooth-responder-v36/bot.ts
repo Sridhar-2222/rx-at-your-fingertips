@@ -54,7 +54,9 @@ export type Media = { id: string; mime: string; filename: string | null; caption
 export type Inbound = { id: string; from: string; text: string; kind: string; phoneNumberId: string | null; media?: Media; forwarded?: boolean;
   loc?: { lat: number; lng: number }; name?: string; later?: { when?: string; to?: string; from?: string; for?: string };
   /** v48: the answer to a WhatsApp Flow screen (interactive nfm_reply): its flow_token and the form's fields as text. */
-  flow?: { token: string; data: Record<string, string> } };
+  flow?: { token: string; data: Record<string, string> };
+  /** v84: set when the text came from a heard voice note (words as heard). */
+  viaVoice?: boolean; heard?: string };
 /** v48: response_json of an nfm_reply → { token, data }. Anything odd → undefined (the message is then ignored as empty). */
 export function flowReply(raw: unknown): { token: string; data: Record<string, string> } | undefined {
   let o: unknown = raw;
@@ -252,7 +254,8 @@ export type Sender = (body: unknown, phoneNumberId: string | null) => Promise<{ 
 /** v15: askLocation = the text goes with WhatsApp's "Send location" button. */
 /** v23: document = a file by public https link (PDFs and other papers from the Vault, sent back to their owner). */
 /** v25: buttons = up to 3 reply buttons under the text (drivers.ts menus and ride offers). Button ids come back as the message text. */
-export type Out = { to?: string; text?: string; image?: { id?: string; link?: string; caption?: string }; askLocation?: boolean;
+export type Out = { /** v84: also say this reply as a WhatsApp audio note (only when the person sent a voice note and the switch is on). */
+  speak?: { text: string; lang: "te" | "hi" | "en" }; to?: string; text?: string; image?: { id?: string; link?: string; caption?: string }; askLocation?: boolean;
   document?: { link: string; filename?: string; caption?: string }; buttons?: { id: string; title: string }[];
   /** v34: a WhatsApp list (one "Open menu" button, up to 10 rows). Row ids come back as the message text. */
   list?: { button: string; rows: { id: string; title: string; description?: string }[] };
@@ -358,7 +361,7 @@ export function outBody(o: Out, from: string): Record<string, unknown> | null {
   return { ...target, type: "text", text: { body: o.text.slice(0, 4096), preview_url: false } };
 }
 
-export async function processPayload(payload: unknown, store: BotStore, send: Sender, appUrl: string, ops?: OpsHook, voice?: VoiceHook) {
+export async function processPayload(payload: unknown, store: BotStore, send: Sender, appUrl: string, ops?: OpsHook, voice?: VoiceHook, speak?: (text: string, lang: "te" | "hi" | "en", phoneNumberId: string | null) => Promise<string | null>) {
   const { messages, statuses } = parsePayload(payload);
   for (const s of statuses) await store.applyStatus(s);
   for (const m0 of messages) {
@@ -376,7 +379,7 @@ export async function processPayload(payload: unknown, store: BotStore, send: Se
         if (!v.say) { await store.upsertContact(m.from, c0 ? {} : { opted_in: true, lang: lang0 }); await store.finishEvent(m.id, "voice_unheard", null); continue; }
         const { media: _heard, ...rest } = m;
         // v17: a later booking goes to later.ts as LATER with what was said (when / to / from / for).
-        m = v.say === "LATER" ? { ...rest, kind: "text", text: "LATER", later: v.later ?? {} } : { ...rest, kind: "text", text: v.say.slice(0, 4000) };
+        m = v.say === "LATER" ? { ...rest, kind: "text", text: "LATER", later: v.later ?? {}, viaVoice: !v.quiet, heard: v.heard } : { ...rest, kind: "text", text: v.say.slice(0, 4000), viaVoice: !v.quiet, heard: v.heard || v.say };
       }
     }
     const intent = intentOf(m.text);
@@ -407,6 +410,14 @@ export async function processPayload(payload: unknown, store: BotStore, send: Se
           const to = String(body["to"]);
           await store.recordOutbound({ to, kind: to === m.from ? "reply" : "alert", reply_to: i === 0 ? m.id : `${m.id}#${i}`, wa_message_id: r.id, status: r.status, error: r.error });
           i++;
+          // v84: a spoken question gets a spoken answer too (never fails the text reply).
+          if (o.speak && speak && m.viaVoice && to === m.from) {
+            const aid = await speak(o.speak.text, o.speak.lang, m.phoneNumberId).catch(() => null);
+            if (aid) {
+              const ar = await send({ messaging_product: "whatsapp", to: m.from, type: "audio", audio: { id: aid } }, m.phoneNumberId);
+              await store.recordOutbound({ to: m.from, kind: "reply", reply_to: `${m.id}#a${i}`, wa_message_id: ar.id, status: ar.status, error: ar.error });
+            }
+          }
         }
         await store.finishEvent(m.id, intent, null);
         continue;
