@@ -68,3 +68,29 @@ Free for now: everything in §4. The app runs without any paid item except the P
 - No Seva listing or request is sent to any authority. Admins can see listings in the database only, as the owner does.
 - Passing any person's details to an authority needs a clear legal basis, each person's explicit consent, and a data-protection review first. Not allowed without that.
 - Medicines can't be listed (database rule). Categories come from a fixed, non-medical list.
+
+## Semi-AI pharmacy and hospital (recorded 4 Dec 2026)
+
+**Definition (use this wording in the app and in public material):**
+A semi-AI pharmacy is a licensed pharmacy where AI helps with stock, bills, reminders and voice commands. A registered pharmacist approves every prescription and every medicine sale. A semi-AI hospital works the same way: AI helps the staff, and licensed clinicians make the clinical decisions.
+
+**Avoid:** "AI doctor", "AI diagnosis", "AI decides or approves" anything about medicines, and "automatic medicine delivery" without a pharmacist check.
+
+**Feature status (AI helps / person decides / not built yet):**
+| Feature | Status |
+|---|---|
+| Reading handwritten or printed bills (sales and purchase) | AI helps; person checks and confirms |
+| Reading prescriptions | AI drafts; pharmacist approves (approval step not yet built) |
+| Stock, batch and expiry alerts | AI helps; person decides |
+| Reorder suggestions | AI helps; person decides |
+| Voice questions on stock and sales | AI helps; answers from the database |
+| Day sales summary and total | AI helps (sum done in code); person checks |
+| Dose and interaction checks | Not built (needs a licensed drug database) |
+| Pharmacist approval of each prescription | Not built |
+| Controlled-drug register | Not built |
+| Delivery with proof of handover | Not built |
+| Recall and adverse-reaction reporting | Not built |
+| Patient reminders for own medicines | AI helps (reminders only); patient decides |
+| Medicine orders from patients to a shop | Person decides (shop pharmacist confirms); app only, never WhatsApp |
+
+**Before public use:** a legal adviser to confirm the drug licence, pharmacist rules, telemedicine guidelines and the data-protection rules.
