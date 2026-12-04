@@ -95,6 +95,7 @@ import { Route as AuthenticatedPurchaseInvoiceRouteImport } from './routes/_auth
 import { Route as AuthenticatedPushSetupRouteImport } from './routes/_authenticated/push-setup'
 import { Route as AuthenticatedRxReadingRouteImport } from './routes/_authenticated/rx-reading'
 import { Route as AuthenticatedSalesBillRouteImport } from './routes/_authenticated/sales-bill'
+import { Route as AuthenticatedSanatanaDriveRouteImport } from './routes/_authenticated/sanatana-drive'
 import { Route as AuthenticatedSetPasswordRouteImport } from './routes/_authenticated/set-password'
 import { Route as AuthenticatedShareReceiveRouteImport } from './routes/_authenticated/share-receive'
 import { Route as AuthenticatedShopPosterRouteImport } from './routes/_authenticated/shop-poster'
@@ -645,6 +646,12 @@ const AuthenticatedSalesBillRoute = AuthenticatedSalesBillRouteImport.update({
   path: '/sales-bill',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedSanatanaDriveRoute =
+  AuthenticatedSanatanaDriveRouteImport.update({
+    id: '/sanatana-drive',
+    path: '/sanatana-drive',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedSetPasswordRoute =
   AuthenticatedSetPasswordRouteImport.update({
     id: '/set-password',
@@ -1243,6 +1250,7 @@ export interface FileRoutesByFullPath {
   '/push-setup': typeof AuthenticatedPushSetupRoute
   '/rx-reading': typeof AuthenticatedRxReadingRoute
   '/sales-bill': typeof AuthenticatedSalesBillRoute
+  '/sanatana-drive': typeof AuthenticatedSanatanaDriveRoute
   '/set-password': typeof AuthenticatedSetPasswordRoute
   '/share-receive': typeof AuthenticatedShareReceiveRoute
   '/shop-poster': typeof AuthenticatedShopPosterRoute
@@ -1429,6 +1437,7 @@ export interface FileRoutesByTo {
   '/push-setup': typeof AuthenticatedPushSetupRoute
   '/rx-reading': typeof AuthenticatedRxReadingRoute
   '/sales-bill': typeof AuthenticatedSalesBillRoute
+  '/sanatana-drive': typeof AuthenticatedSanatanaDriveRoute
   '/set-password': typeof AuthenticatedSetPasswordRoute
   '/share-receive': typeof AuthenticatedShareReceiveRoute
   '/shop-poster': typeof AuthenticatedShopPosterRoute
@@ -1617,6 +1626,7 @@ export interface FileRoutesById {
   '/_authenticated/push-setup': typeof AuthenticatedPushSetupRoute
   '/_authenticated/rx-reading': typeof AuthenticatedRxReadingRoute
   '/_authenticated/sales-bill': typeof AuthenticatedSalesBillRoute
+  '/_authenticated/sanatana-drive': typeof AuthenticatedSanatanaDriveRoute
   '/_authenticated/set-password': typeof AuthenticatedSetPasswordRoute
   '/_authenticated/share-receive': typeof AuthenticatedShareReceiveRoute
   '/_authenticated/shop-poster': typeof AuthenticatedShopPosterRoute
@@ -1805,6 +1815,7 @@ export interface FileRouteTypes {
     | '/push-setup'
     | '/rx-reading'
     | '/sales-bill'
+    | '/sanatana-drive'
     | '/set-password'
     | '/share-receive'
     | '/shop-poster'
@@ -1991,6 +2002,7 @@ export interface FileRouteTypes {
     | '/push-setup'
     | '/rx-reading'
     | '/sales-bill'
+    | '/sanatana-drive'
     | '/set-password'
     | '/share-receive'
     | '/shop-poster'
@@ -2178,6 +2190,7 @@ export interface FileRouteTypes {
     | '/_authenticated/push-setup'
     | '/_authenticated/rx-reading'
     | '/_authenticated/sales-bill'
+    | '/_authenticated/sanatana-drive'
     | '/_authenticated/set-password'
     | '/_authenticated/share-receive'
     | '/_authenticated/shop-poster'
@@ -2990,6 +3003,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedSalesBillRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/sanatana-drive': {
+      id: '/_authenticated/sanatana-drive'
+      path: '/sanatana-drive'
+      fullPath: '/sanatana-drive'
+      preLoaderRoute: typeof AuthenticatedSanatanaDriveRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/set-password': {
       id: '/_authenticated/set-password'
       path: '/set-password'
@@ -3735,6 +3755,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedPushSetupRoute: typeof AuthenticatedPushSetupRoute
   AuthenticatedRxReadingRoute: typeof AuthenticatedRxReadingRoute
   AuthenticatedSalesBillRoute: typeof AuthenticatedSalesBillRoute
+  AuthenticatedSanatanaDriveRoute: typeof AuthenticatedSanatanaDriveRoute
   AuthenticatedSetPasswordRoute: typeof AuthenticatedSetPasswordRoute
   AuthenticatedShareReceiveRoute: typeof AuthenticatedShareReceiveRoute
   AuthenticatedShopPosterRoute: typeof AuthenticatedShopPosterRoute
@@ -3819,6 +3840,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedPushSetupRoute: AuthenticatedPushSetupRoute,
   AuthenticatedRxReadingRoute: AuthenticatedRxReadingRoute,
   AuthenticatedSalesBillRoute: AuthenticatedSalesBillRoute,
+  AuthenticatedSanatanaDriveRoute: AuthenticatedSanatanaDriveRoute,
   AuthenticatedSetPasswordRoute: AuthenticatedSetPasswordRoute,
   AuthenticatedShareReceiveRoute: AuthenticatedShareReceiveRoute,
   AuthenticatedShopPosterRoute: AuthenticatedShopPosterRoute,

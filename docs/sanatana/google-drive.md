@@ -1,0 +1,62 @@
+# Sanatana AI ↔ Google Drive
+
+Owner request, 4 Dec 2026. Google Drive keeps scripture documents and knowledge archives; Supabase keeps searchable
+references and application data. **Drafted**: code and tests are on branch `sanatana/drive`; nothing is deployed, the
+table is not applied, no secret is set.
+
+## The exact redirect URI for Google Cloud
+```
+https://fsftbvchnifshndssowe.supabase.co/functions/v1/sanatana-drive/callback
+```
+Authorized JavaScript origins: none needed (the browser never talks to Google's token service).
+
+## How it works
+1. Owner opens `/sanatana-drive` in the app (signed in) and taps Connect.
+2. `POST sanatana-drive/start` checks `is_platform_owner()` and returns Google's sign-in address with a signed,
+   10-minute `state`.
+3. Google sends the owner back to `/callback`. The function checks the state, exchanges the code, checks that the
+   granted scope is `drive.file`, encrypts the refresh token and stores it. The page says "connected"; no token is shown.
+4. Library jobs call `put`, `list`, `folder` with the service role. The function renews the access token by itself.
+
+## Security choices
+- **Minimum permission:** scope `https://www.googleapis.com/auth/drive.file` only. The app sees only files and folders
+  it created. It cannot read anything else in the Drive. Consequence: a file the owner drops into the folder by hand is
+  invisible to the app; documents must enter through the app's own upload.
+- **Token storage:** refresh token encrypted with AES-256-GCM; the key is a function secret, not in the database. Table
+  `sanatana_drive_account` (one row) has RLS on and no client access. Access tokens live in memory only.
+- **Automatic renewal:** access tokens are renewed one minute before expiry. If Google answers `invalid_grant` the row is
+  marked `needs_reconnect` and the owner page says so; a Google outage is not treated as a lost grant.
+- **Who may do what:** connect, status, disconnect = platform owner. Files = service role. Callback = signed state only.
+- **Logs** carry event names and HTTP status numbers, never tokens, codes or file content.
+- Uploads: text, markdown, CSV or JSON, up to 5 MB each.
+
+## Secrets (Supabase → Edge Functions → Secrets)
+| Name | Value |
+|---|---|
+| `GOOGLE_DRIVE_CLIENT_ID` | Client ID of the "Sanatana AI Drive" Web OAuth client |
+| `GOOGLE_DRIVE_CLIENT_SECRET` | Its client secret |
+| `SANATANA_DRIVE_TOKEN_KEY` | 32 random bytes, base64 (`openssl rand -base64 32`) |
+Existing Gemini credentials are not read or changed by this function.
+
+## Google Cloud settings that matter
+- The OAuth consent screen must be **In production**. In "Testing", Google expires refresh tokens after 7 days and the
+  library would disconnect every week.
+- `drive.file` is a non-sensitive scope, so Google's app verification should not be required. Check the Data Access
+  page shows only this scope.
+
+## Android later
+Everything is server side with a Web client, so an Android wrapper needs no Google SDK and no second OAuth client.
+One rule: Google blocks sign-in inside an embedded WebView, so the wrapper must open the Google address in a browser
+tab (Custom Tab). The app does a plain navigation, which allows that.
+
+## Tests
+`cd supabase/functions/sanatana-drive && deno test core_test.ts` → 14 pass (fake Google, fake storage): exact redirect
+URI, drive.file only, encrypted round trip and tamper, forged/expired state, owner-only start, no token in page or logs,
+refusal on wrong scope or missing refresh token, automatic renewal, withdrawn grant, service-only files, folder reuse,
+revoke on disconnect. Table checks on local Postgres 16: one row only, plain token refused, wider scope refused, no
+client read. Not tested: a real Google account, the deployed function, real phones.
+
+## Deploy (after owner approval)
+1. Apply `supabase/migrations/20261204160000_sanatana_drive.sql` (dry run first).
+2. Set the three secrets. 3. Deploy `sanatana-drive` with `verify_jwt = false` (see `supabase/config.toml`; the
+   function checks callers itself). 4. Owner connects at `/sanatana-drive`. 5. `POST status` must show `connected: true`.
