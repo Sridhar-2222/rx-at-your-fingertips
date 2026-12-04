@@ -1,7 +1,7 @@
 // Rx Desk (owner job card "RX FINGERTIP CUSTOMER-CENTRIC REDESIGN", 4 Dec 2026): the chemist owner's six benefit
 // buttons, the employee workspace, delegation with evidence, the Benefits Tracker and the daily briefing.
 // Pure rules and text only (tests: rx-desk.test.ts). The database mirrors TASK_KINDS and checkEvidence in
-// supabase/migrations/20261204230000_rx_desk_delegation.sql (rxd_kind_spec / rxd_check); change both together.
+// supabase/migrations/20261204180240_rx_desk_delegation.sql (rxd_kind_spec / rxd_check); change both together.
 // Every number shown comes from the shop's own records or from what a person typed; nothing is invented.
 import type { Item } from "./morning-list";
 

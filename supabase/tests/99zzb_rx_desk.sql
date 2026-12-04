@@ -1,4 +1,4 @@
--- Rx Desk delegation + benefits (20261204230000). Synthetic data only.
+-- Rx Desk delegation + benefits (20261204180240). Synthetic data only.
 insert into auth.users(id, email) values
   ('00000000-0000-0000-0000-0000000d0e01', 'rxd-owner@example.test'),
   ('00000000-0000-0000-0000-0000000d0e02', 'rxd-pharm@example.test'),

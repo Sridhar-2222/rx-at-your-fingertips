@@ -1,5 +1,5 @@
 // Rx Desk data: always as the signed-in person (RLS + the checked rxd_* functions of
-// supabase/migrations/20261204230000_rx_desk_delegation.sql). Tables are not in the generated types yet, so a loosely
+// supabase/migrations/20261204180240_rx_desk_delegation.sql). Tables are not in the generated types yet, so a loosely
 // typed client is used here only. Until the owner says "apply", the rxd_* functions do not exist: every call then
 // throws SetupMissing and the screens say so instead of pretending.
 import type { SupabaseClient } from "@supabase/supabase-js";

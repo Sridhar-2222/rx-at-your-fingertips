@@ -43,9 +43,9 @@ Branch `claude/rx-desk-customer-centric`. Nothing deleted, no customer data touc
 - `/rx-desk/tools` — every chemist screen.
 - Bot-only mode: `RX_DESK_OPEN` in `src/lib/bot-only.ts` reopens `/rx-desk`, `/talk` and the chemist work screens the goals/All tools open (sign-in and shop membership still required). Patient-side links stay with the bot. Set `RX_DESK_OPEN = false` to hide again. Landing screen has "Chemist owner or staff? Open Rx Desk".
 
-## 4. Database (written, tested locally, NOT applied live)
+## 4. Database (APPLIED LIVE 4 Dec 2026 as 20261204180240_rx_desk_delegation)
 
-`supabase/migrations/20261204230000_rx_desk_delegation.sql` — additive only: tables `rxd_staff`, `rxd_tasks`, `rxd_benefits`, private bucket `rxd-evidence` (10 MB, images/PDF), checked functions `rxd_*`. RLS: owner/admin see the shop's tasks; staff only their own; benefits owner/admin only; another shop sees nothing. Rollback: drop the three tables, the bucket policies and the `rxd_*` functions (no existing object changes).
+`supabase/migrations/20261204180240_rx_desk_delegation.sql` — additive only: tables `rxd_staff`, `rxd_tasks`, `rxd_benefits`, private bucket `rxd-evidence` (10 MB, images/PDF), checked functions `rxd_*`. RLS: owner/admin see the shop's tasks; staff only their own; benefits owner/admin only; another shop sees nothing. Rollback: drop the three tables, the bucket policies and the `rxd_*` functions (no existing object changes).
 
 ## 5. Tests
 
