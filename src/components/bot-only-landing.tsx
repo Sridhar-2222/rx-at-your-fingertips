@@ -2,7 +2,7 @@
 import { Link } from "@tanstack/react-router";
 import { MessageCircle, Phone } from "lucide-react";
 import { useLang } from "@/lib/i18n";
-import { BOT_CHAT_URL, botOnlyText as x } from "@/lib/bot-only";
+import { BOT_CHAT_URL, RX_DESK_OPEN, botOnlyText as x } from "@/lib/bot-only";
 
 export function BotOnlyLanding({ hiddenPage }: { hiddenPage: boolean }) {
   const { t, toggle } = useLang();
@@ -46,6 +46,12 @@ export function BotOnlyLanding({ hiddenPage }: { hiddenPage: boolean }) {
             </li>
           ))}
         </ul>
+
+        {RX_DESK_OPEN && (
+          <Link to="/rx-desk" className="flex min-h-12 items-center justify-center gap-2 rounded-2xl border-2 border-[#1f9d55] px-5 font-bold">
+            💊 {t(x.rxDesk)}
+          </Link>
+        )}
 
         <Link to="/whatsapp-link" className="text-center text-sm font-semibold text-primary underline underline-offset-4">
           {t(x.linkEmail)}

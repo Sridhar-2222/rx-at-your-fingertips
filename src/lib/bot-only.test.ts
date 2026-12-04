@@ -1,7 +1,7 @@
 // Bot-only mode: only legal, contact and link pages stay; everything else shows the WhatsApp screen.
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
-import { BOT_CHAT_URL, BOT_ONLY, KEPT_PATHS, botOnlyText, pageStays } from "./bot-only";
+import { BOT_CHAT_URL, BOT_ONLY, KEPT_PATHS, RX_DESK_OPEN, RX_DESK_SECTIONS, botOnlyText, pageStays } from "./bot-only";
 import { WHATSAPP_BOT_NUMBER } from "./launch-flags";
 
 const tree = readFileSync(new URL("../routeTree.gen.ts", import.meta.url), "utf8");
@@ -12,8 +12,15 @@ test("every kept page exists in the route tree", () => {
 
 test("bot-only: work pages are hidden, kept pages stay, / shows the WhatsApp screen", () => {
   expect(BOT_ONLY).toBe(true);
-  for (const p of ["/", "/pharmacy", "/chemist", "/my-health", "/vault", "/transport", "/go/abc", "/p/THJOBS", "/today", "/patient-orders", "/gst-invoice"]) expect([p, pageStays(p)]).toEqual([p, false]);
+  for (const p of ["/", "/pharmacy", "/chemist", "/my-health", "/vault", "/transport", "/go/abc", "/p/THJOBS", "/my-medicines", "/caregiver"]) expect([p, pageStays(p)]).toEqual([p, false]);
   for (const p of ["/privacy", "/delete-account", "/terms", "/whatsapp-link", "/auth", "/privacy/"]) expect([p, pageStays(p)]).toEqual([p, true]);
+});
+
+test("Rx Desk (job card 4 Dec 2026): the desk and the chemist screens its goals and All tools open stay reachable", () => {
+  expect(RX_DESK_OPEN).toBe(true);
+  for (const p of ["/rx-desk", "/rx-desk/tasks", "/rx-desk/goal/sales", "/today", "/patient-orders", "/gst-invoice", "/shortages", "/biz/summary", "/stock-records"]) expect([p, pageStays(p)]).toEqual([p, true]);
+  expect(pageStays("/rx-deskx")).toBe(false);
+  expect(RX_DESK_SECTIONS.every((s) => s.startsWith("/") && !s.includes("?"))).toBe(true);
 });
 
 test("the chat button opens the live bot number with Hi", () => {
