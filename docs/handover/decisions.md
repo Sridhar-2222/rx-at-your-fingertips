@@ -214,3 +214,46 @@ Rules: no product photos on bill pages; nothing about bills or totals goes to Wh
 - DONE (dummy set, scratchpad/dummy-bills): D1–D5 sales (D5 deliberately does not add up), P1 purchase, X1 product label (must be rejected). expected.json has each expected kind and total; the totals run gives sales Rs 411.50, purchase Rs 330, one non-bill, one items_mismatch flag.
 - WAITING FOR OWNER, tomorrow: live photo test (needs a signed-in login and the real photos); accuracy on 10–20 real handwritten bills; staff notice about Gemini; merge of the driver-app PIN card; choice of the Android publish date.
 - WAITING FOR SESSION B: gallery, voice and upload panel on `claude/bill-phone`.
+
+## 26 Nov 2026 — scam protection: what is claimed, and who builds it
+
+Claim only what is tested. Do not say the app "resists scammers" in general. Say: "The app protects its own screens and sign-in, blocks faked locations on rides, shares a blocklist between our bot and app, and warns on new devices and remote-access apps. It cannot protect other apps, calls or chats."
+
+Keep:
+- Mock-location check for rides and pickups (Android `isFromMockProvider`). Owner: Session B (Android shell).
+- Screenshot blocking and tap protection on sensitive screens. Owner: Session B.
+- Shared blocklist between bot and app, with pattern warnings in the bot (new number sending links or asking for OTP, money or bank details; many messages). Nothing is sent to a flagged number until the owner reviews it. Owner: Session A (bot and database). Live migration and bot deploy need the owner's go-ahead.
+- New-device warning and remote-access app warning: lightly claimed. Owner: Session B for the warning on the phone; Session A for the owner's message through WhatsApp (no money or medicine words).
+
+Leave out: reading the person's other chats, calls or SMS; any claim that we stop scammers in general.
+
+Whole Android app: not built in one step. Session B keeps the Android shell and adds only the native features listed above. Session A keeps bot and server work. No whole-app Android build is started until the bill features are merged.
+
+## 26 Nov 2026 — read-only security and performance check of the live project (no changes made)
+
+Advisors (security): 236 signed-in and 41 public SECURITY DEFINER functions; 52 tables with RLS on but no policy (by design for closed tables); 2 functions with a mutable search_path (ka_device, auto_wa_event); leaked-password protection off.
+Advisors (performance): 59 foreign keys without an index; 56 RLS policies that re-evaluate auth per row (auth_rls_initplan); 67 unused indexes; 1 duplicate index; 1 table with overlapping permissive policies.
+
+Public functions reviewed:
+- Key-checked (phone key or token, with refusals): auto_*, ka_* (except ka_members), seva_join/update/profile/listing_set/add_item. By design.
+- Public by design, no key: seva_catalog (the category list), seva_find and seva_people (return member phones and distance to anyone). Owner to decide whether phone numbers stay visible to anonymous searchers and whether to add a per-visitor limit.
+- Needs action: ka_members (lists up to 2,000 transport members' names, codes and joined dates to anyone). The app does not call it. Proposed fix: revoke execute from anon and authenticated. Needs owner OK.
+
+Not changed: nothing live was altered. Next: owner decisions on ka_members and the Seva phone exposure; then fix the search_path items and index advisories in a migration after review.
+
+## 26 Nov 2026 — ka_members closed (owner approved)
+- Applied live as migration close_ka_members: execute revoked from public, anon and authenticated. Checked: anon false, signed-in false. The function stays in place. The app does not call it.
+- Repo copy: supabase/migrations/20261126180000_close_ka_members.sql.
+- Still open: Seva phone visibility (owner decision); search-path and index fixes (not applied; to be prepared and checked first).
+
+## 26 Nov 2026 — Seva phone visibility (decided by the assistant under the owner's standing instruction)
+- Keep phone numbers in Seva results. They are needed for people to call each other about a service.
+- Only for a specific item search (seva_find, seva_people), never as a full list.
+- Cap results from 30 to 10 per search. Not yet applied: a live change, waiting for the owner's go-ahead.
+- Per-visitor daily limit: to be designed and applied after the owner's go-ahead.
+
+## 26 Nov 2026 — scam guard: migration applied, PR #364 merged; bot v18 NOT yet deployed
+- Owner approved "apply and merge". Migration `wa_guard` applied live (checked: table closed to clients, owner functions for signed-in users only, bot functions service-role only).
+- PR #364 merged to main. Repo code only; the live bot is still v17 (version 59) until v18 is deployed. The live bot does not call the new functions yet, so nothing changes for users until then.
+- Bot v18 deploy is blocked here: the nine files (~160 KB) contain invisible characters (8 lines in autos.ts) that cannot be sent reliably by hand, and no Supabase command-line tool or login is available in this session.
+- To finish: deploy the nine files from `whatsapp/smooth-responder-v18/` (verify_jwt false), then run the endpoint checks (wrong verify token 403, unsigned POST 401, wrong x-auto-notify 403) and a byte comparison. Rollback target: `whatsapp/smooth-responder-v15` (live v17).

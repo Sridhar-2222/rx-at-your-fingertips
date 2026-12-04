@@ -4,6 +4,7 @@ import { useState } from "react";
 import { SiteShell } from "@/components/site-shell";
 import { Loading, LoadFailed } from "@/components/net-status";
 import { MorningList } from "@/components/morning-list";
+import { CashCycleCard } from "@/components/cash-cycle-card";
 import { ShopPicker, useMyShops } from "@/hooks/use-my-shops";
 import { useLang } from "@/lib/i18n";
 import { listUi as u } from "@/lib/morning-list";
@@ -28,6 +29,7 @@ function TodayPage() {
         ) : (
           <>
             <ShopPicker list={list} value={cur.business_id} onChange={setPicked} />
+            {cur.businesses?.kind === "chemist" && <CashCycleCard key={`cc-${cur.business_id}`} business={cur.business_id} />}
             <MorningList key={cur.business_id} business={cur.business_id} name={cur.businesses?.legal_name ?? ""} role={cur.businesses?.kind === "distributor" ? "distributor" : "chemist"} />
           </>
         )}
