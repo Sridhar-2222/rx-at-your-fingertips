@@ -1,5 +1,6 @@
 import { assert } from "jsr:@std/assert@1";
-const d = JSON.parse(Deno.readTextFileSync(new URL("../../data/temples/directory.seed.json", import.meta.url)));
+import { TEMPLES } from "./templedir.ts";
+const d = { temples: TEMPLES };
 Deno.test("temple directory: a phone is shown only with an official source and date", () => {
   assert(d.temples.length > 0);
   for (const t of d.temples) {
