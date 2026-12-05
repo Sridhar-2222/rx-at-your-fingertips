@@ -1,5 +1,6 @@
 // Devotee screens of Sanatana AI. Read-only views plus the devotee's own actions (join a programme, send a picture,
 // ask for pilgrimage help, raise a complaint). Pujari tools live only in space-pujari.tsx. Rules are in the database.
+import { saveFile } from "@/lib/sanatani-app";
 import { KSHETRAS, filterKshetras } from "@/lib/sanatana-kshetras";
 import { kshetraDo, kshetraList, spaceErr, type KshetraRow } from "@/lib/temple-space";
 import { useEffect, useState, type ReactNode } from "react";
@@ -50,7 +51,14 @@ export function Photo({ m }: { m: Media }) {
         .catch(() => undefined);
   }, [m.id, src]);
   return src ? (
-    <img src={src} alt={m.caption ?? ""} loading="lazy" className="w-full rounded-xl" />
+    <div className="space-y-1">
+      <img src={src} alt={m.caption ?? ""} loading="lazy" className="w-full rounded-xl" />
+      {/* #593: approved temple photos may be saved; inside the app this opens the phone's Save/Share sheet */}
+      <button type="button" className="min-h-10 rounded-full border px-3 text-xs font-semibold"
+        onClick={() => void fetch(src).then((r) => r.blob()).then((b) => saveFile(b, `${(m.caption ?? "temple-photo").slice(0, 40)}.jpg`))}>
+        ⬇️ సేవ్ చేయండి
+      </button>
+    </div>
   ) : (
     <div className="h-40 rounded-xl bg-[var(--bg)]" />
   );
@@ -621,6 +629,37 @@ export function DevoteesView({
           <input
             type="file"
             accept="image/*"
+            className="sr-only"
+            disabled={busy}
+            onChange={async (e) => {
+              const f = e.target.files?.[0];
+              e.target.value = "";
+              if (!f) return;
+              setBusy(true);
+              try {
+                const r = await act("media_add", {
+                  kind: "photo",
+                  caption: cap,
+                  image: await shrinkPhoto(f),
+                });
+                if (r) {
+                  sent(r);
+                  setCap("");
+                }
+              } catch {
+                setNote("ఫోటో సరిపోలేదు");
+              } finally {
+                setBusy(false);
+              }
+            }}
+          />
+        </label>
+        <label className={`${SOFT} mb-2 w-full cursor-pointer`}>
+          🤳 సెల్ఫీ / కెమెరా
+          <input
+            type="file"
+            accept="image/*"
+            capture="user"
             className="sr-only"
             disabled={busy}
             onChange={async (e) => {

@@ -12,7 +12,7 @@ export const ROLE_APPS: Record<RoleId, RoleApp> = {
   employer: { name: "Bharose Employer", short: "Employer", te: "భరోసే యజమాని" },
   kids: { name: "Bharose Kids", short: "Kids", te: "భరోసే పిల్లలు" },
   youth: { name: "Bharose Circle", short: "Circle", te: "భరోసే సర్కిల్" },
-  devotee: { name: "Sanatana AI", short: "Sanatana", te: "సనాతన AI" },
+  devotee: { name: "AI for Sanatani", short: "Sanatani", te: "సనాతన AI" }, // issue #593 branding
   parents: { name: "Bharose Family", short: "Family", te: "భరోసే కుటుంబం" },
   life: { name: "Bharose Life", short: "Life", te: "భరోసే జీవితం" },
   parentkids: { name: "Bharose Parents", short: "Parents", te: "భరోసే తల్లిదండ్రులు" },
@@ -31,6 +31,8 @@ export function wearRoleApp(id: RoleId): void {
   const app = ROLE_APPS[id];
   document.querySelector<HTMLLinkElement>('link[rel="manifest"]')?.setAttribute("href", roleManifestHref(id));
   document.querySelector<HTMLLinkElement>('link[rel="apple-touch-icon"]')?.setAttribute("href", `/icons/role-${id}-192.png`);
+  // iPhone "Add to Home Screen" names the icon from this tag (not the manifest), so it must follow the role too.
+  document.querySelector<HTMLMetaElement>('meta[name="apple-mobile-web-app-title"]')?.setAttribute("content", app.short);
   let meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
   if (!meta) { meta = document.createElement("meta"); meta.name = "theme-color"; document.head.appendChild(meta); }
   meta.content = THEMES[id].band;

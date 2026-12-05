@@ -48,6 +48,7 @@ import {
   TemplesView,
 } from "./space-views";
 import { PujariView } from "./space-pujari";
+import { LibrarySearch, LocationShare, RolesPanel, SignInBox, VoiceBar } from "./space-app-tools";
 import { JeevanaView } from "./space-reference";
 
 const TEMPLE_VIEWS: View[] = [
@@ -67,6 +68,17 @@ const TEMPLE_VIEWS: View[] = [
 export function SpaceScreen() {
   useEffect(() => {
     wearRoleApp("devotee");
+    // #593: React's head rendering puts the all-in-one manifest back after this screen has chosen the
+    // "AI for Sanatani" one, so the phone would install Rx Fingertip. Re-apply whenever the head changes.
+    const want = "/apps/role-devotee.webmanifest";
+    const fix = () => {
+      const l = document.querySelector<HTMLLinkElement>('link[rel="manifest"]');
+      if (l && l.getAttribute("href") !== want) wearRoleApp("devotee");
+    };
+    const mo = new MutationObserver(fix);
+    mo.observe(document.head, { childList: true, subtree: true, attributes: true, attributeFilter: ["href"] });
+    fix();
+    return () => mo.disconnect();
   }, []);
   const qc = useQueryClient();
   const [key, setKey] = useState<string | null>(null);
@@ -163,6 +175,23 @@ export function SpaceScreen() {
     setKey(null);
   };
 
+  // AI for Sanatani (#593): voice bar, in-app sign-in and location sharing, shown on every screen.
+  const [showSignIn, setShowSignIn] = useState(false);
+  const [showLocation, setShowLocation] = useState(false);
+  const tools = (
+    <div className="space-y-3">
+      <VoiceBar go={go} onSignIn={() => setShowSignIn(true)} onLocation={() => setShowLocation(true)} />
+      {!key && (showSignIn || view === "home") && <SignInBox onKey={(k) => { setKey(k); setShowSignIn(false); }} />}
+      {showLocation ? (
+        <LocationShare onClose={() => setShowLocation(false)} />
+      ) : (
+        <button type="button" className="min-h-11 w-full rounded-xl border-2 border-current/30 px-4 text-sm font-semibold" onClick={() => setShowLocation(true)}>
+          📍 నా స్థానం పంపండి (మీ అనుమతితో)
+        </button>
+      )}
+    </div>
+  );
+
   const pal = paletteOf(view);
   const banner = (
     <>
@@ -187,7 +216,7 @@ export function SpaceScreen() {
           isAdmin={isAdmin}
           name={me.data?.name ?? null}
           liveCount={pub?.live.length ?? 0}
-          banner={banner}
+          banner={<>{banner}{tools}</>}
           onSignOut={signOut}
         />
       ) : (
@@ -234,6 +263,7 @@ export function SpaceScreen() {
               </select>
             )}
             {banner}
+            {tools}
             <Guard
               view={view}
               onReport={(note) => {
@@ -261,7 +291,12 @@ export function SpaceScreen() {
                 <DevoteesView pub={pub} me={me.data} signedIn={!!key} act={act} />
               )}
               {view === "jeevana" && <JeevanaView />}
-              {view === "knowledge" && <KnowledgeView />}
+              {view === "knowledge" && (
+                <>
+                  <LibrarySearch />
+                  <KnowledgeView />
+                </>
+              )}
               {view === "family" && <FamilyView go={go} />}
               {view === "others" && <OthersView />}
               {view === "membership" && <MembershipView />}
@@ -280,6 +315,7 @@ export function SpaceScreen() {
                   templeName={tName}
                 />
               )}
+              {view === "pujari" && key && temple && isAdmin && <RolesPanel keyId={key} temple={temple} />}
             </Guard>
             {!key && view !== "pujari" && (
               <a

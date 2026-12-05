@@ -21,3 +21,16 @@ describe("one app per role", () => {
     expect(new Set(ids).size).toBe(ROLES.length);
   });
 });
+
+describe("AI for Sanatani (issue #593)", () => {
+  it("devotee app is branded AI for Sanatani and opens the temple space", () => {
+    expect(ROLE_APPS.devotee.name).toBe("AI for Sanatani");
+    expect(roleAppStart("devotee")).toBe("/temple/space?source=app");
+  });
+  it("Android test app has its own id and opens the temple space", () => {
+    const c = JSON.parse(readFileSync("android-sanatani/capacitor.config.json", "utf8"));
+    expect(c.appId).toBe("com.rxfingertip.sanatani");
+    expect(c.appId).not.toBe(JSON.parse(readFileSync("android-shell/capacitor.config.json", "utf8")).appId);
+    expect(c.server.url).toMatch(/^https:\/\/rx-fingertip\.lovable\.app\/temple\/space\?/);
+  });
+});
