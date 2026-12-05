@@ -403,3 +403,21 @@ Deno.test("v36 role menus: a front-desk role opens its chat list; a row tap runs
   await post(f, body("r4", "hi"));
   assertEquals(remembered, ["patient"]);
 });
+
+Deno.test("v85 a wa.me link 'Hi Chemist AI' and the typed word both reach Chemist AI (one-time Rx Desk link); plain Hi does not", async () => {
+  const f = fake();
+  const asked: string[] = [];
+  f.deps.chemai = {
+    appBase: "https://rx-fingertip.lovable.app",
+    async linked() { return true; },
+    async shops() { return [{ business_id: "b1", name: "Test Medicals", kind: "chemist", role: "owner" }] as any; },
+    async goCode(_n, path) { asked.push(path); return "abc123"; },
+    async busy() { return false; },
+  };
+  for (const [id, t] of [["c1", "Hi Chemist AI"], ["c2", "హాయ్ మెడికల్ షాప్"], ["c3", "chemist"]] as const) {
+    assertEquals(await post(f, body(id, t)), 200);
+  }
+  assertEquals(asked, ["/rx-desk", "/rx-desk", "/rx-desk"]);
+  await post(f, body("c4", "hi"));
+  assertEquals(asked.length, 3);
+});

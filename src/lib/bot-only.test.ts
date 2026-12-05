@@ -1,7 +1,7 @@
 // Bot-only mode: only legal, contact and link pages stay; everything else shows the WhatsApp screen.
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
-import { BOT_CHAT_URL, BOT_ONLY, KEPT_PATHS, RX_DESK_OPEN, RX_DESK_SECTIONS, botOnlyText, pageStays } from "./bot-only";
+import { BOT_CHAT_URL, BOT_ONLY, CHEM_AI_CHAT_URL, KEPT_PATHS, RX_DESK_OPEN, RX_DESK_SECTIONS, botOnlyText, pageStays } from "./bot-only";
 import { WHATSAPP_BOT_NUMBER } from "./launch-flags";
 
 const tree = readFileSync(new URL("../routeTree.gen.ts", import.meta.url), "utf8");
@@ -63,4 +63,11 @@ test("every existing screen linked from the Rx Desk AI pages stays open in bot-o
   for (const p of ["/photo-pilot", "/photo-batch", "/photo-check", "/purchase-invoice", "/shop-stock", "/patient-register", "/orders", "/shortages",
     "/stock-records", "/stock-review", "/rx-desk/shop-ai", "/rx-desk/science", "/rx-desk/i-want", "/rx-desk/products", "/rx-desk/buy-check",
     "/rx-desk/patients", "/rx-desk/rules", "/rx-desk/features"]) expect([p, pageStays(p)]).toEqual([p, true]);
+});
+
+test("Chemist AI chat link carries Hi + the name, which bot v85 opens like the Hi-list row", () => {
+  expect(CHEM_AI_CHAT_URL).toBe("https://wa.me/917842449808?text=Hi%20Chemist%20AI");
+  const bot = readFileSync("whatsapp/smooth-responder-v36/chemai.ts", "utf8");
+  expect(bot).toContain('"chemist ai"');
+  expect(readFileSync("whatsapp/smooth-responder-v36/homemenu.ts", "utf8")).toContain("export function roleFromWords");
 });

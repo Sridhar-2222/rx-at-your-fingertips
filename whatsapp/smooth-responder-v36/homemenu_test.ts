@@ -1,5 +1,5 @@
 import { assert, assertEquals } from "jsr:@std/assert@1";
-import { ROLE_SCREENS, roleOf, roleScreen, appScreen, familyScreen, screenButton, HOME_ROWS, homeMenu, homeTap, nityaScreen, NITYA_URL } from "./homemenu.ts";
+import { ROLE_SCREENS, roleFromWords, roleOf, roleScreen, appScreen, familyScreen, screenButton, HOME_ROWS, homeMenu, homeTap, nityaScreen, NITYA_URL } from "./homemenu.ts";
 import { outBody } from "./bot.ts";
 
 Deno.test("v61 Hi list: native list, seven rows, Telugu first, valid ids and lengths", () => {
@@ -67,4 +67,18 @@ Deno.test("v69 role entry: Hi lists roles only; every role has a screen and a cl
   assertEquals(roleOf("hm.r.chemist"), "chemist"); assertEquals(ROLE_SCREENS["hm.r.chemist"]!.path, "/rx-desk");
   assert(roleScreen("hm.r.chemist", "te", "")![0]!.cta!.url.endsWith("/rx-desk"));
   assert(!("hm.r.passenger" in HOME_ROWS) && !("hm.r.driver" in HOME_ROWS) && !("hm.auto" in HOME_ROWS), "auto rows are paused");
+});
+
+Deno.test("v85 Hi + role name (typed, spoken or from a wa.me link) opens that role like a row tap", () => {
+  for (const t of ["Hi Chemist AI", "hi chemist", "Hello, Medical shop!", "Hi 💊 Chemist AI", "హాయ్ కెమిస్ట్ AI", "నమస్తే మెడికల్ షాప్", "Hi Rx Desk", "Hii pharmacy"]) assertEquals(roleFromWords(t), "hm.r.chemist", t);
+  assertEquals(roleFromWords("Hi Sanatana AI"), "hm.r.devotee");
+  assertEquals(roleFromWords("hi pujari"), "hm.r.pujari");
+  assertEquals(roleFromWords("Hello Job seeker"), "hm.r.jobseeker");
+  assertEquals(roleFromWords("Hi Employer"), "hm.r.employer");
+  assertEquals(roleFromWords("హాయ్ యువత"), "hm.r.youth");
+  // Plain Hi keeps the list; a name without the greeting keeps its old meaning; sentences and paused roles are not taken.
+  for (const t of ["Hi", "hi ", "Chemist", "Pujari", "Hi I need a chemist near the bus stand", "Hi auto", "Hi driver", "hike", "history", ""]) assertEquals(roleFromWords(t), null, t);
+  // Every role on the Hi list can be opened this way.
+  const titles = Object.entries(HOME_ROWS).map(([id, r]) => [id, `Hi ${r[1]}`, `హాయ్ ${r[0]}`]);
+  for (const [id, en, te] of titles) { assertEquals(roleFromWords(en), id, en); assertEquals(roleFromWords(te), id, te); }
 });

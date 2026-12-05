@@ -53,11 +53,14 @@ export function pageStays(pathname: string): boolean {
 export const BOT_CHAT_URL = `https://wa.me/${WHATSAPP_BOT_NUMBER}?text=Hi`;
 /** Opens the bot chat with the word already typed (the person only taps Send). */
 export const botChatWith = (word: string) => `https://wa.me/${WHATSAPP_BOT_NUMBER}?text=${encodeURIComponent(word)}`;
+/** Owner, 5 Dec 2026: a link with the name and "Hi" lands on the same Rx Desk as the Hi-list row (bot v85 roleFromWords). */
+export const CHEM_AI_WORD = "Hi Chemist AI";
+export const CHEM_AI_CHAT_URL = botChatWith(CHEM_AI_WORD);
 
 type T = { en: string; te: string };
 export const botOnlyText: {
   title: T; chat: T; emergency: T; hidden: T; linkEmail: T; groups: { icon: string; name: T; does: T }[];
-  privacy: T; deleteAccount: T; terms: T; contact: T; lang: T; rxDesk: T;
+  privacy: T; deleteAccount: T; terms: T; contact: T; lang: T; rxDesk: T; chemAiChat: T;
 } = {
   title: { en: "Bharose AI on WhatsApp", te: "భరోసే AI — WhatsApp లో" },
   chat: { en: "Chat on WhatsApp", te: "WhatsApp లో చాట్ చేయండి" },
@@ -77,4 +80,5 @@ export const botOnlyText: {
   contact: { en: "Contact", te: "సంప్రదించండి" },
   lang: { en: "తెలుగు", te: "English" },
   rxDesk: { en: "Chemist owner or staff? Open Rx Desk", te: "కెమిస్ట్ యజమాని లేదా సిబ్బందా? Rx డెస్క్ తెరవండి" },
+  chemAiChat: { en: "Chemist AI on WhatsApp", te: "WhatsApp లో కెమిస్ట్ AI" },
 };
