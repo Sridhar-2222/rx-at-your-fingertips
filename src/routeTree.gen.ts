@@ -94,8 +94,10 @@ import { Route as AuthenticatedPhotoPilotRouteImport } from './routes/_authentic
 import { Route as AuthenticatedPhotoReviewRouteImport } from './routes/_authenticated/photo-review'
 import { Route as AuthenticatedPurchaseInvoiceRouteImport } from './routes/_authenticated/purchase-invoice'
 import { Route as AuthenticatedPushSetupRouteImport } from './routes/_authenticated/push-setup'
+import { Route as AuthenticatedRxDeskRouteImport } from './routes/_authenticated/rx-desk'
 import { Route as AuthenticatedRxReadingRouteImport } from './routes/_authenticated/rx-reading'
 import { Route as AuthenticatedSalesBillRouteImport } from './routes/_authenticated/sales-bill'
+import { Route as AuthenticatedSanatanaDriveRouteImport } from './routes/_authenticated/sanatana-drive'
 import { Route as AuthenticatedSetPasswordRouteImport } from './routes/_authenticated/set-password'
 import { Route as AuthenticatedShareReceiveRouteImport } from './routes/_authenticated/share-receive'
 import { Route as AuthenticatedShopPosterRouteImport } from './routes/_authenticated/shop-poster'
@@ -116,6 +118,8 @@ import { Route as AuthenticatedWhatsappLinkRouteImport } from './routes/_authent
 import { Route as ApiAnandaRoomRouteImport } from './routes/api/ananda-room'
 import { Route as ApiClaudeReadRouteImport } from './routes/api/claude-read'
 import { Route as ApiCompanionRouteImport } from './routes/api/companion'
+import { Route as ApiConsultMatchRouteImport } from './routes/api/consult-match'
+import { Route as ApiDrugScienceRouteImport } from './routes/api/drug-science'
 import { Route as ApiGemmaExplainRouteImport } from './routes/api/gemma-explain'
 import { Route as ApiGemmaReadRouteImport } from './routes/api/gemma-read'
 import { Route as ApiGoRouteImport } from './routes/api/go'
@@ -181,6 +185,23 @@ import { Route as AuthenticatedCustomerAppSaveRouteImport } from './routes/_auth
 import { Route as AuthenticatedOwnerIndexRouteImport } from './routes/_authenticated/owner.index'
 import { Route as AuthenticatedOwnerSectionRouteImport } from './routes/_authenticated/owner.$section'
 import { Route as AuthenticatedReachAreaRouteImport } from './routes/_authenticated/reach.$area'
+import { Route as AuthenticatedRxDeskBenefitsRouteImport } from './routes/_authenticated/rx-desk_.benefits'
+import { Route as AuthenticatedRxDeskBriefRouteImport } from './routes/_authenticated/rx-desk_.brief'
+import { Route as AuthenticatedRxDeskBuyCheckRouteImport } from './routes/_authenticated/rx-desk_.buy-check'
+import { Route as AuthenticatedRxDeskConsultRouteImport } from './routes/_authenticated/rx-desk_.consult'
+import { Route as AuthenticatedRxDeskDiaryRouteImport } from './routes/_authenticated/rx-desk_.diary'
+import { Route as AuthenticatedRxDeskFeaturesRouteImport } from './routes/_authenticated/rx-desk_.features'
+import { Route as AuthenticatedRxDeskIWantRouteImport } from './routes/_authenticated/rx-desk_.i-want'
+import { Route as AuthenticatedRxDeskMoneyRouteImport } from './routes/_authenticated/rx-desk_.money'
+import { Route as AuthenticatedRxDeskPatientsRouteImport } from './routes/_authenticated/rx-desk_.patients'
+import { Route as AuthenticatedRxDeskProductsRouteImport } from './routes/_authenticated/rx-desk_.products'
+import { Route as AuthenticatedRxDeskRulesRouteImport } from './routes/_authenticated/rx-desk_.rules'
+import { Route as AuthenticatedRxDeskScienceRouteImport } from './routes/_authenticated/rx-desk_.science'
+import { Route as AuthenticatedRxDeskShopAiRouteImport } from './routes/_authenticated/rx-desk_.shop-ai'
+import { Route as AuthenticatedRxDeskStaffListRouteImport } from './routes/_authenticated/rx-desk_.staff-list'
+import { Route as AuthenticatedRxDeskStartRouteImport } from './routes/_authenticated/rx-desk_.start'
+import { Route as AuthenticatedRxDeskTasksRouteImport } from './routes/_authenticated/rx-desk_.tasks'
+import { Route as AuthenticatedRxDeskToolsRouteImport } from './routes/_authenticated/rx-desk_.tools'
 import { Route as AuthenticatedVaultAskRouteImport } from './routes/_authenticated/vault_.ask'
 import { Route as AuthenticatedVaultDocumentsRouteImport } from './routes/_authenticated/vault_.documents'
 import { Route as AuthenticatedVaultGroupsRouteImport } from './routes/_authenticated/vault_.groups'
@@ -196,6 +217,8 @@ import { Route as AuthenticatedCirclesFriendCodeRouteImport } from './routes/_au
 import { Route as AuthenticatedCirclesJoinCodeRouteImport } from './routes/_authenticated/circles_.join.$code'
 import { Route as AuthenticatedCustomerAppJoinCodeRouteImport } from './routes/_authenticated/customer-app_.join.$code'
 import { Route as AuthenticatedFeatureRoleIdRouteImport } from './routes/_authenticated/feature.$role.$id'
+import { Route as AuthenticatedRxDeskGoalGoalRouteImport } from './routes/_authenticated/rx-desk_.goal.$goal'
+import { Route as AuthenticatedRxDeskQEntryRouteImport } from './routes/_authenticated/rx-desk_.q.$entry'
 import { Route as AuthenticatedVaultGroupsIdRouteImport } from './routes/_authenticated/vault_.groups_.$id'
 
 const IndexRoute = IndexRouteImport.update({
@@ -643,6 +666,11 @@ const AuthenticatedPushSetupRoute = AuthenticatedPushSetupRouteImport.update({
   path: '/push-setup',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedRxDeskRoute = AuthenticatedRxDeskRouteImport.update({
+  id: '/rx-desk',
+  path: '/rx-desk',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedRxReadingRoute = AuthenticatedRxReadingRouteImport.update({
   id: '/rx-reading',
   path: '/rx-reading',
@@ -653,6 +681,12 @@ const AuthenticatedSalesBillRoute = AuthenticatedSalesBillRouteImport.update({
   path: '/sales-bill',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedSanatanaDriveRoute =
+  AuthenticatedSanatanaDriveRouteImport.update({
+    id: '/sanatana-drive',
+    path: '/sanatana-drive',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedSetPasswordRoute =
   AuthenticatedSetPasswordRouteImport.update({
     id: '/set-password',
@@ -759,6 +793,16 @@ const ApiClaudeReadRoute = ApiClaudeReadRouteImport.update({
 const ApiCompanionRoute = ApiCompanionRouteImport.update({
   id: '/api/companion',
   path: '/api/companion',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiConsultMatchRoute = ApiConsultMatchRouteImport.update({
+  id: '/api/consult-match',
+  path: '/api/consult-match',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiDrugScienceRoute = ApiDrugScienceRouteImport.update({
+  id: '/api/drug-science',
+  path: '/api/drug-science',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiGemmaExplainRoute = ApiGemmaExplainRouteImport.update({
@@ -1088,6 +1132,108 @@ const AuthenticatedReachAreaRoute = AuthenticatedReachAreaRouteImport.update({
   path: '/reach/$area',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedRxDeskBenefitsRoute =
+  AuthenticatedRxDeskBenefitsRouteImport.update({
+    id: '/rx-desk_/benefits',
+    path: '/rx-desk/benefits',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedRxDeskBriefRoute =
+  AuthenticatedRxDeskBriefRouteImport.update({
+    id: '/rx-desk_/brief',
+    path: '/rx-desk/brief',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedRxDeskBuyCheckRoute =
+  AuthenticatedRxDeskBuyCheckRouteImport.update({
+    id: '/rx-desk_/buy-check',
+    path: '/rx-desk/buy-check',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedRxDeskConsultRoute =
+  AuthenticatedRxDeskConsultRouteImport.update({
+    id: '/rx-desk_/consult',
+    path: '/rx-desk/consult',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedRxDeskDiaryRoute =
+  AuthenticatedRxDeskDiaryRouteImport.update({
+    id: '/rx-desk_/diary',
+    path: '/rx-desk/diary',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedRxDeskFeaturesRoute =
+  AuthenticatedRxDeskFeaturesRouteImport.update({
+    id: '/rx-desk_/features',
+    path: '/rx-desk/features',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedRxDeskIWantRoute =
+  AuthenticatedRxDeskIWantRouteImport.update({
+    id: '/rx-desk_/i-want',
+    path: '/rx-desk/i-want',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedRxDeskMoneyRoute =
+  AuthenticatedRxDeskMoneyRouteImport.update({
+    id: '/rx-desk_/money',
+    path: '/rx-desk/money',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedRxDeskPatientsRoute =
+  AuthenticatedRxDeskPatientsRouteImport.update({
+    id: '/rx-desk_/patients',
+    path: '/rx-desk/patients',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedRxDeskProductsRoute =
+  AuthenticatedRxDeskProductsRouteImport.update({
+    id: '/rx-desk_/products',
+    path: '/rx-desk/products',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedRxDeskRulesRoute =
+  AuthenticatedRxDeskRulesRouteImport.update({
+    id: '/rx-desk_/rules',
+    path: '/rx-desk/rules',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedRxDeskScienceRoute =
+  AuthenticatedRxDeskScienceRouteImport.update({
+    id: '/rx-desk_/science',
+    path: '/rx-desk/science',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedRxDeskShopAiRoute =
+  AuthenticatedRxDeskShopAiRouteImport.update({
+    id: '/rx-desk_/shop-ai',
+    path: '/rx-desk/shop-ai',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedRxDeskStaffListRoute =
+  AuthenticatedRxDeskStaffListRouteImport.update({
+    id: '/rx-desk_/staff-list',
+    path: '/rx-desk/staff-list',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedRxDeskStartRoute =
+  AuthenticatedRxDeskStartRouteImport.update({
+    id: '/rx-desk_/start',
+    path: '/rx-desk/start',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedRxDeskTasksRoute =
+  AuthenticatedRxDeskTasksRouteImport.update({
+    id: '/rx-desk_/tasks',
+    path: '/rx-desk/tasks',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedRxDeskToolsRoute =
+  AuthenticatedRxDeskToolsRouteImport.update({
+    id: '/rx-desk_/tools',
+    path: '/rx-desk/tools',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedVaultAskRoute = AuthenticatedVaultAskRouteImport.update({
   id: '/vault_/ask',
   path: '/vault/ask',
@@ -1168,6 +1314,18 @@ const AuthenticatedFeatureRoleIdRoute =
   AuthenticatedFeatureRoleIdRouteImport.update({
     id: '/feature/$role/$id',
     path: '/feature/$role/$id',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedRxDeskGoalGoalRoute =
+  AuthenticatedRxDeskGoalGoalRouteImport.update({
+    id: '/rx-desk_/goal/$goal',
+    path: '/rx-desk/goal/$goal',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedRxDeskQEntryRoute =
+  AuthenticatedRxDeskQEntryRouteImport.update({
+    id: '/rx-desk_/q/$entry',
+    path: '/rx-desk/q/$entry',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedVaultGroupsIdRoute =
@@ -1262,8 +1420,10 @@ export interface FileRoutesByFullPath {
   '/photo-review': typeof AuthenticatedPhotoReviewRoute
   '/purchase-invoice': typeof AuthenticatedPurchaseInvoiceRoute
   '/push-setup': typeof AuthenticatedPushSetupRoute
+  '/rx-desk': typeof AuthenticatedRxDeskRoute
   '/rx-reading': typeof AuthenticatedRxReadingRoute
   '/sales-bill': typeof AuthenticatedSalesBillRoute
+  '/sanatana-drive': typeof AuthenticatedSanatanaDriveRoute
   '/set-password': typeof AuthenticatedSetPasswordRoute
   '/share-receive': typeof AuthenticatedShareReceiveRoute
   '/shop-poster': typeof AuthenticatedShopPosterRoute
@@ -1284,6 +1444,8 @@ export interface FileRoutesByFullPath {
   '/api/ananda-room': typeof ApiAnandaRoomRoute
   '/api/claude-read': typeof ApiClaudeReadRoute
   '/api/companion': typeof ApiCompanionRoute
+  '/api/consult-match': typeof ApiConsultMatchRoute
+  '/api/drug-science': typeof ApiDrugScienceRoute
   '/api/gemma-explain': typeof ApiGemmaExplainRoute
   '/api/gemma-read': typeof ApiGemmaReadRoute
   '/api/go': typeof ApiGoRoute
@@ -1348,6 +1510,23 @@ export interface FileRoutesByFullPath {
   '/customer-app/save': typeof AuthenticatedCustomerAppSaveRoute
   '/owner/$section': typeof AuthenticatedOwnerSectionRoute
   '/reach/$area': typeof AuthenticatedReachAreaRoute
+  '/rx-desk/benefits': typeof AuthenticatedRxDeskBenefitsRoute
+  '/rx-desk/brief': typeof AuthenticatedRxDeskBriefRoute
+  '/rx-desk/buy-check': typeof AuthenticatedRxDeskBuyCheckRoute
+  '/rx-desk/consult': typeof AuthenticatedRxDeskConsultRoute
+  '/rx-desk/diary': typeof AuthenticatedRxDeskDiaryRoute
+  '/rx-desk/features': typeof AuthenticatedRxDeskFeaturesRoute
+  '/rx-desk/i-want': typeof AuthenticatedRxDeskIWantRoute
+  '/rx-desk/money': typeof AuthenticatedRxDeskMoneyRoute
+  '/rx-desk/patients': typeof AuthenticatedRxDeskPatientsRoute
+  '/rx-desk/products': typeof AuthenticatedRxDeskProductsRoute
+  '/rx-desk/rules': typeof AuthenticatedRxDeskRulesRoute
+  '/rx-desk/science': typeof AuthenticatedRxDeskScienceRoute
+  '/rx-desk/shop-ai': typeof AuthenticatedRxDeskShopAiRoute
+  '/rx-desk/staff-list': typeof AuthenticatedRxDeskStaffListRoute
+  '/rx-desk/start': typeof AuthenticatedRxDeskStartRoute
+  '/rx-desk/tasks': typeof AuthenticatedRxDeskTasksRoute
+  '/rx-desk/tools': typeof AuthenticatedRxDeskToolsRoute
   '/vault/ask': typeof AuthenticatedVaultAskRoute
   '/vault/documents': typeof AuthenticatedVaultDocumentsRoute
   '/vault/groups': typeof AuthenticatedVaultGroupsRoute
@@ -1364,6 +1543,8 @@ export interface FileRoutesByFullPath {
   '/circles/join/$code': typeof AuthenticatedCirclesJoinCodeRoute
   '/customer-app/join/$code': typeof AuthenticatedCustomerAppJoinCodeRoute
   '/feature/$role/$id': typeof AuthenticatedFeatureRoleIdRoute
+  '/rx-desk/goal/$goal': typeof AuthenticatedRxDeskGoalGoalRoute
+  '/rx-desk/q/$entry': typeof AuthenticatedRxDeskQEntryRoute
   '/vault/groups/$id': typeof AuthenticatedVaultGroupsIdRoute
 }
 export interface FileRoutesByTo {
@@ -1451,8 +1632,10 @@ export interface FileRoutesByTo {
   '/photo-review': typeof AuthenticatedPhotoReviewRoute
   '/purchase-invoice': typeof AuthenticatedPurchaseInvoiceRoute
   '/push-setup': typeof AuthenticatedPushSetupRoute
+  '/rx-desk': typeof AuthenticatedRxDeskRoute
   '/rx-reading': typeof AuthenticatedRxReadingRoute
   '/sales-bill': typeof AuthenticatedSalesBillRoute
+  '/sanatana-drive': typeof AuthenticatedSanatanaDriveRoute
   '/set-password': typeof AuthenticatedSetPasswordRoute
   '/share-receive': typeof AuthenticatedShareReceiveRoute
   '/shop-poster': typeof AuthenticatedShopPosterRoute
@@ -1473,6 +1656,8 @@ export interface FileRoutesByTo {
   '/api/ananda-room': typeof ApiAnandaRoomRoute
   '/api/claude-read': typeof ApiClaudeReadRoute
   '/api/companion': typeof ApiCompanionRoute
+  '/api/consult-match': typeof ApiConsultMatchRoute
+  '/api/drug-science': typeof ApiDrugScienceRoute
   '/api/gemma-explain': typeof ApiGemmaExplainRoute
   '/api/gemma-read': typeof ApiGemmaReadRoute
   '/api/go': typeof ApiGoRoute
@@ -1537,6 +1722,23 @@ export interface FileRoutesByTo {
   '/customer-app/save': typeof AuthenticatedCustomerAppSaveRoute
   '/owner/$section': typeof AuthenticatedOwnerSectionRoute
   '/reach/$area': typeof AuthenticatedReachAreaRoute
+  '/rx-desk/benefits': typeof AuthenticatedRxDeskBenefitsRoute
+  '/rx-desk/brief': typeof AuthenticatedRxDeskBriefRoute
+  '/rx-desk/buy-check': typeof AuthenticatedRxDeskBuyCheckRoute
+  '/rx-desk/consult': typeof AuthenticatedRxDeskConsultRoute
+  '/rx-desk/diary': typeof AuthenticatedRxDeskDiaryRoute
+  '/rx-desk/features': typeof AuthenticatedRxDeskFeaturesRoute
+  '/rx-desk/i-want': typeof AuthenticatedRxDeskIWantRoute
+  '/rx-desk/money': typeof AuthenticatedRxDeskMoneyRoute
+  '/rx-desk/patients': typeof AuthenticatedRxDeskPatientsRoute
+  '/rx-desk/products': typeof AuthenticatedRxDeskProductsRoute
+  '/rx-desk/rules': typeof AuthenticatedRxDeskRulesRoute
+  '/rx-desk/science': typeof AuthenticatedRxDeskScienceRoute
+  '/rx-desk/shop-ai': typeof AuthenticatedRxDeskShopAiRoute
+  '/rx-desk/staff-list': typeof AuthenticatedRxDeskStaffListRoute
+  '/rx-desk/start': typeof AuthenticatedRxDeskStartRoute
+  '/rx-desk/tasks': typeof AuthenticatedRxDeskTasksRoute
+  '/rx-desk/tools': typeof AuthenticatedRxDeskToolsRoute
   '/vault/ask': typeof AuthenticatedVaultAskRoute
   '/vault/documents': typeof AuthenticatedVaultDocumentsRoute
   '/vault/groups': typeof AuthenticatedVaultGroupsRoute
@@ -1553,6 +1755,8 @@ export interface FileRoutesByTo {
   '/circles/join/$code': typeof AuthenticatedCirclesJoinCodeRoute
   '/customer-app/join/$code': typeof AuthenticatedCustomerAppJoinCodeRoute
   '/feature/$role/$id': typeof AuthenticatedFeatureRoleIdRoute
+  '/rx-desk/goal/$goal': typeof AuthenticatedRxDeskGoalGoalRoute
+  '/rx-desk/q/$entry': typeof AuthenticatedRxDeskQEntryRoute
   '/vault/groups/$id': typeof AuthenticatedVaultGroupsIdRoute
 }
 export interface FileRoutesById {
@@ -1642,8 +1846,10 @@ export interface FileRoutesById {
   '/_authenticated/photo-review': typeof AuthenticatedPhotoReviewRoute
   '/_authenticated/purchase-invoice': typeof AuthenticatedPurchaseInvoiceRoute
   '/_authenticated/push-setup': typeof AuthenticatedPushSetupRoute
+  '/_authenticated/rx-desk': typeof AuthenticatedRxDeskRoute
   '/_authenticated/rx-reading': typeof AuthenticatedRxReadingRoute
   '/_authenticated/sales-bill': typeof AuthenticatedSalesBillRoute
+  '/_authenticated/sanatana-drive': typeof AuthenticatedSanatanaDriveRoute
   '/_authenticated/set-password': typeof AuthenticatedSetPasswordRoute
   '/_authenticated/share-receive': typeof AuthenticatedShareReceiveRoute
   '/_authenticated/shop-poster': typeof AuthenticatedShopPosterRoute
@@ -1664,6 +1870,8 @@ export interface FileRoutesById {
   '/api/ananda-room': typeof ApiAnandaRoomRoute
   '/api/claude-read': typeof ApiClaudeReadRoute
   '/api/companion': typeof ApiCompanionRoute
+  '/api/consult-match': typeof ApiConsultMatchRoute
+  '/api/drug-science': typeof ApiDrugScienceRoute
   '/api/gemma-explain': typeof ApiGemmaExplainRoute
   '/api/gemma-read': typeof ApiGemmaReadRoute
   '/api/go': typeof ApiGoRoute
@@ -1728,6 +1936,23 @@ export interface FileRoutesById {
   '/_authenticated/customer-app_/save': typeof AuthenticatedCustomerAppSaveRoute
   '/_authenticated/owner/$section': typeof AuthenticatedOwnerSectionRoute
   '/_authenticated/reach/$area': typeof AuthenticatedReachAreaRoute
+  '/_authenticated/rx-desk_/benefits': typeof AuthenticatedRxDeskBenefitsRoute
+  '/_authenticated/rx-desk_/brief': typeof AuthenticatedRxDeskBriefRoute
+  '/_authenticated/rx-desk_/buy-check': typeof AuthenticatedRxDeskBuyCheckRoute
+  '/_authenticated/rx-desk_/consult': typeof AuthenticatedRxDeskConsultRoute
+  '/_authenticated/rx-desk_/diary': typeof AuthenticatedRxDeskDiaryRoute
+  '/_authenticated/rx-desk_/features': typeof AuthenticatedRxDeskFeaturesRoute
+  '/_authenticated/rx-desk_/i-want': typeof AuthenticatedRxDeskIWantRoute
+  '/_authenticated/rx-desk_/money': typeof AuthenticatedRxDeskMoneyRoute
+  '/_authenticated/rx-desk_/patients': typeof AuthenticatedRxDeskPatientsRoute
+  '/_authenticated/rx-desk_/products': typeof AuthenticatedRxDeskProductsRoute
+  '/_authenticated/rx-desk_/rules': typeof AuthenticatedRxDeskRulesRoute
+  '/_authenticated/rx-desk_/science': typeof AuthenticatedRxDeskScienceRoute
+  '/_authenticated/rx-desk_/shop-ai': typeof AuthenticatedRxDeskShopAiRoute
+  '/_authenticated/rx-desk_/staff-list': typeof AuthenticatedRxDeskStaffListRoute
+  '/_authenticated/rx-desk_/start': typeof AuthenticatedRxDeskStartRoute
+  '/_authenticated/rx-desk_/tasks': typeof AuthenticatedRxDeskTasksRoute
+  '/_authenticated/rx-desk_/tools': typeof AuthenticatedRxDeskToolsRoute
   '/_authenticated/vault_/ask': typeof AuthenticatedVaultAskRoute
   '/_authenticated/vault_/documents': typeof AuthenticatedVaultDocumentsRoute
   '/_authenticated/vault_/groups': typeof AuthenticatedVaultGroupsRoute
@@ -1744,6 +1969,8 @@ export interface FileRoutesById {
   '/_authenticated/circles_/join/$code': typeof AuthenticatedCirclesJoinCodeRoute
   '/_authenticated/customer-app_/join/$code': typeof AuthenticatedCustomerAppJoinCodeRoute
   '/_authenticated/feature/$role/$id': typeof AuthenticatedFeatureRoleIdRoute
+  '/_authenticated/rx-desk_/goal/$goal': typeof AuthenticatedRxDeskGoalGoalRoute
+  '/_authenticated/rx-desk_/q/$entry': typeof AuthenticatedRxDeskQEntryRoute
   '/_authenticated/vault_/groups_/$id': typeof AuthenticatedVaultGroupsIdRoute
 }
 export interface FileRouteTypes {
@@ -1833,8 +2060,10 @@ export interface FileRouteTypes {
     | '/photo-review'
     | '/purchase-invoice'
     | '/push-setup'
+    | '/rx-desk'
     | '/rx-reading'
     | '/sales-bill'
+    | '/sanatana-drive'
     | '/set-password'
     | '/share-receive'
     | '/shop-poster'
@@ -1855,6 +2084,8 @@ export interface FileRouteTypes {
     | '/api/ananda-room'
     | '/api/claude-read'
     | '/api/companion'
+    | '/api/consult-match'
+    | '/api/drug-science'
     | '/api/gemma-explain'
     | '/api/gemma-read'
     | '/api/go'
@@ -1919,6 +2150,23 @@ export interface FileRouteTypes {
     | '/customer-app/save'
     | '/owner/$section'
     | '/reach/$area'
+    | '/rx-desk/benefits'
+    | '/rx-desk/brief'
+    | '/rx-desk/buy-check'
+    | '/rx-desk/consult'
+    | '/rx-desk/diary'
+    | '/rx-desk/features'
+    | '/rx-desk/i-want'
+    | '/rx-desk/money'
+    | '/rx-desk/patients'
+    | '/rx-desk/products'
+    | '/rx-desk/rules'
+    | '/rx-desk/science'
+    | '/rx-desk/shop-ai'
+    | '/rx-desk/staff-list'
+    | '/rx-desk/start'
+    | '/rx-desk/tasks'
+    | '/rx-desk/tools'
     | '/vault/ask'
     | '/vault/documents'
     | '/vault/groups'
@@ -1935,6 +2183,8 @@ export interface FileRouteTypes {
     | '/circles/join/$code'
     | '/customer-app/join/$code'
     | '/feature/$role/$id'
+    | '/rx-desk/goal/$goal'
+    | '/rx-desk/q/$entry'
     | '/vault/groups/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -2022,8 +2272,10 @@ export interface FileRouteTypes {
     | '/photo-review'
     | '/purchase-invoice'
     | '/push-setup'
+    | '/rx-desk'
     | '/rx-reading'
     | '/sales-bill'
+    | '/sanatana-drive'
     | '/set-password'
     | '/share-receive'
     | '/shop-poster'
@@ -2044,6 +2296,8 @@ export interface FileRouteTypes {
     | '/api/ananda-room'
     | '/api/claude-read'
     | '/api/companion'
+    | '/api/consult-match'
+    | '/api/drug-science'
     | '/api/gemma-explain'
     | '/api/gemma-read'
     | '/api/go'
@@ -2108,6 +2362,23 @@ export interface FileRouteTypes {
     | '/customer-app/save'
     | '/owner/$section'
     | '/reach/$area'
+    | '/rx-desk/benefits'
+    | '/rx-desk/brief'
+    | '/rx-desk/buy-check'
+    | '/rx-desk/consult'
+    | '/rx-desk/diary'
+    | '/rx-desk/features'
+    | '/rx-desk/i-want'
+    | '/rx-desk/money'
+    | '/rx-desk/patients'
+    | '/rx-desk/products'
+    | '/rx-desk/rules'
+    | '/rx-desk/science'
+    | '/rx-desk/shop-ai'
+    | '/rx-desk/staff-list'
+    | '/rx-desk/start'
+    | '/rx-desk/tasks'
+    | '/rx-desk/tools'
     | '/vault/ask'
     | '/vault/documents'
     | '/vault/groups'
@@ -2124,6 +2395,8 @@ export interface FileRouteTypes {
     | '/circles/join/$code'
     | '/customer-app/join/$code'
     | '/feature/$role/$id'
+    | '/rx-desk/goal/$goal'
+    | '/rx-desk/q/$entry'
     | '/vault/groups/$id'
   id:
     | '__root__'
@@ -2212,8 +2485,10 @@ export interface FileRouteTypes {
     | '/_authenticated/photo-review'
     | '/_authenticated/purchase-invoice'
     | '/_authenticated/push-setup'
+    | '/_authenticated/rx-desk'
     | '/_authenticated/rx-reading'
     | '/_authenticated/sales-bill'
+    | '/_authenticated/sanatana-drive'
     | '/_authenticated/set-password'
     | '/_authenticated/share-receive'
     | '/_authenticated/shop-poster'
@@ -2234,6 +2509,8 @@ export interface FileRouteTypes {
     | '/api/ananda-room'
     | '/api/claude-read'
     | '/api/companion'
+    | '/api/consult-match'
+    | '/api/drug-science'
     | '/api/gemma-explain'
     | '/api/gemma-read'
     | '/api/go'
@@ -2298,6 +2575,23 @@ export interface FileRouteTypes {
     | '/_authenticated/customer-app_/save'
     | '/_authenticated/owner/$section'
     | '/_authenticated/reach/$area'
+    | '/_authenticated/rx-desk_/benefits'
+    | '/_authenticated/rx-desk_/brief'
+    | '/_authenticated/rx-desk_/buy-check'
+    | '/_authenticated/rx-desk_/consult'
+    | '/_authenticated/rx-desk_/diary'
+    | '/_authenticated/rx-desk_/features'
+    | '/_authenticated/rx-desk_/i-want'
+    | '/_authenticated/rx-desk_/money'
+    | '/_authenticated/rx-desk_/patients'
+    | '/_authenticated/rx-desk_/products'
+    | '/_authenticated/rx-desk_/rules'
+    | '/_authenticated/rx-desk_/science'
+    | '/_authenticated/rx-desk_/shop-ai'
+    | '/_authenticated/rx-desk_/staff-list'
+    | '/_authenticated/rx-desk_/start'
+    | '/_authenticated/rx-desk_/tasks'
+    | '/_authenticated/rx-desk_/tools'
     | '/_authenticated/vault_/ask'
     | '/_authenticated/vault_/documents'
     | '/_authenticated/vault_/groups'
@@ -2314,6 +2608,8 @@ export interface FileRouteTypes {
     | '/_authenticated/circles_/join/$code'
     | '/_authenticated/customer-app_/join/$code'
     | '/_authenticated/feature/$role/$id'
+    | '/_authenticated/rx-desk_/goal/$goal'
+    | '/_authenticated/rx-desk_/q/$entry'
     | '/_authenticated/vault_/groups_/$id'
   fileRoutesById: FileRoutesById
 }
@@ -2359,6 +2655,8 @@ export interface RootRouteChildren {
   ApiAnandaRoomRoute: typeof ApiAnandaRoomRoute
   ApiClaudeReadRoute: typeof ApiClaudeReadRoute
   ApiCompanionRoute: typeof ApiCompanionRoute
+  ApiConsultMatchRoute: typeof ApiConsultMatchRoute
+  ApiDrugScienceRoute: typeof ApiDrugScienceRoute
   ApiGemmaExplainRoute: typeof ApiGemmaExplainRoute
   ApiGemmaReadRoute: typeof ApiGemmaReadRoute
   ApiGoRoute: typeof ApiGoRoute
@@ -3021,6 +3319,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPushSetupRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/rx-desk': {
+      id: '/_authenticated/rx-desk'
+      path: '/rx-desk'
+      fullPath: '/rx-desk'
+      preLoaderRoute: typeof AuthenticatedRxDeskRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/rx-reading': {
       id: '/_authenticated/rx-reading'
       path: '/rx-reading'
@@ -3033,6 +3338,13 @@ declare module '@tanstack/react-router' {
       path: '/sales-bill'
       fullPath: '/sales-bill'
       preLoaderRoute: typeof AuthenticatedSalesBillRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/sanatana-drive': {
+      id: '/_authenticated/sanatana-drive'
+      path: '/sanatana-drive'
+      fullPath: '/sanatana-drive'
+      preLoaderRoute: typeof AuthenticatedSanatanaDriveRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/set-password': {
@@ -3173,6 +3485,20 @@ declare module '@tanstack/react-router' {
       path: '/api/companion'
       fullPath: '/api/companion'
       preLoaderRoute: typeof ApiCompanionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/consult-match': {
+      id: '/api/consult-match'
+      path: '/api/consult-match'
+      fullPath: '/api/consult-match'
+      preLoaderRoute: typeof ApiConsultMatchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/drug-science': {
+      id: '/api/drug-science'
+      path: '/api/drug-science'
+      fullPath: '/api/drug-science'
+      preLoaderRoute: typeof ApiDrugScienceRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/gemma-explain': {
@@ -3630,6 +3956,125 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedReachAreaRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/rx-desk_/benefits': {
+      id: '/_authenticated/rx-desk_/benefits'
+      path: '/rx-desk/benefits'
+      fullPath: '/rx-desk/benefits'
+      preLoaderRoute: typeof AuthenticatedRxDeskBenefitsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/rx-desk_/brief': {
+      id: '/_authenticated/rx-desk_/brief'
+      path: '/rx-desk/brief'
+      fullPath: '/rx-desk/brief'
+      preLoaderRoute: typeof AuthenticatedRxDeskBriefRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/rx-desk_/buy-check': {
+      id: '/_authenticated/rx-desk_/buy-check'
+      path: '/rx-desk/buy-check'
+      fullPath: '/rx-desk/buy-check'
+      preLoaderRoute: typeof AuthenticatedRxDeskBuyCheckRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/rx-desk_/consult': {
+      id: '/_authenticated/rx-desk_/consult'
+      path: '/rx-desk/consult'
+      fullPath: '/rx-desk/consult'
+      preLoaderRoute: typeof AuthenticatedRxDeskConsultRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/rx-desk_/diary': {
+      id: '/_authenticated/rx-desk_/diary'
+      path: '/rx-desk/diary'
+      fullPath: '/rx-desk/diary'
+      preLoaderRoute: typeof AuthenticatedRxDeskDiaryRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/rx-desk_/features': {
+      id: '/_authenticated/rx-desk_/features'
+      path: '/rx-desk/features'
+      fullPath: '/rx-desk/features'
+      preLoaderRoute: typeof AuthenticatedRxDeskFeaturesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/rx-desk_/i-want': {
+      id: '/_authenticated/rx-desk_/i-want'
+      path: '/rx-desk/i-want'
+      fullPath: '/rx-desk/i-want'
+      preLoaderRoute: typeof AuthenticatedRxDeskIWantRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/rx-desk_/money': {
+      id: '/_authenticated/rx-desk_/money'
+      path: '/rx-desk/money'
+      fullPath: '/rx-desk/money'
+      preLoaderRoute: typeof AuthenticatedRxDeskMoneyRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/rx-desk_/patients': {
+      id: '/_authenticated/rx-desk_/patients'
+      path: '/rx-desk/patients'
+      fullPath: '/rx-desk/patients'
+      preLoaderRoute: typeof AuthenticatedRxDeskPatientsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/rx-desk_/products': {
+      id: '/_authenticated/rx-desk_/products'
+      path: '/rx-desk/products'
+      fullPath: '/rx-desk/products'
+      preLoaderRoute: typeof AuthenticatedRxDeskProductsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/rx-desk_/rules': {
+      id: '/_authenticated/rx-desk_/rules'
+      path: '/rx-desk/rules'
+      fullPath: '/rx-desk/rules'
+      preLoaderRoute: typeof AuthenticatedRxDeskRulesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/rx-desk_/science': {
+      id: '/_authenticated/rx-desk_/science'
+      path: '/rx-desk/science'
+      fullPath: '/rx-desk/science'
+      preLoaderRoute: typeof AuthenticatedRxDeskScienceRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/rx-desk_/shop-ai': {
+      id: '/_authenticated/rx-desk_/shop-ai'
+      path: '/rx-desk/shop-ai'
+      fullPath: '/rx-desk/shop-ai'
+      preLoaderRoute: typeof AuthenticatedRxDeskShopAiRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/rx-desk_/staff-list': {
+      id: '/_authenticated/rx-desk_/staff-list'
+      path: '/rx-desk/staff-list'
+      fullPath: '/rx-desk/staff-list'
+      preLoaderRoute: typeof AuthenticatedRxDeskStaffListRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/rx-desk_/start': {
+      id: '/_authenticated/rx-desk_/start'
+      path: '/rx-desk/start'
+      fullPath: '/rx-desk/start'
+      preLoaderRoute: typeof AuthenticatedRxDeskStartRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/rx-desk_/tasks': {
+      id: '/_authenticated/rx-desk_/tasks'
+      path: '/rx-desk/tasks'
+      fullPath: '/rx-desk/tasks'
+      preLoaderRoute: typeof AuthenticatedRxDeskTasksRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/rx-desk_/tools': {
+      id: '/_authenticated/rx-desk_/tools'
+      path: '/rx-desk/tools'
+      fullPath: '/rx-desk/tools'
+      preLoaderRoute: typeof AuthenticatedRxDeskToolsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/vault_/ask': {
       id: '/_authenticated/vault_/ask'
       path: '/vault/ask'
@@ -3735,6 +4180,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedFeatureRoleIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/rx-desk_/goal/$goal': {
+      id: '/_authenticated/rx-desk_/goal/$goal'
+      path: '/rx-desk/goal/$goal'
+      fullPath: '/rx-desk/goal/$goal'
+      preLoaderRoute: typeof AuthenticatedRxDeskGoalGoalRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/rx-desk_/q/$entry': {
+      id: '/_authenticated/rx-desk_/q/$entry'
+      path: '/rx-desk/q/$entry'
+      fullPath: '/rx-desk/q/$entry'
+      preLoaderRoute: typeof AuthenticatedRxDeskQEntryRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/vault_/groups_/$id': {
       id: '/_authenticated/vault_/groups_/$id'
       path: '/vault/groups/$id'
@@ -3793,8 +4252,10 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedPhotoReviewRoute: typeof AuthenticatedPhotoReviewRoute
   AuthenticatedPurchaseInvoiceRoute: typeof AuthenticatedPurchaseInvoiceRoute
   AuthenticatedPushSetupRoute: typeof AuthenticatedPushSetupRoute
+  AuthenticatedRxDeskRoute: typeof AuthenticatedRxDeskRoute
   AuthenticatedRxReadingRoute: typeof AuthenticatedRxReadingRoute
   AuthenticatedSalesBillRoute: typeof AuthenticatedSalesBillRoute
+  AuthenticatedSanatanaDriveRoute: typeof AuthenticatedSanatanaDriveRoute
   AuthenticatedSetPasswordRoute: typeof AuthenticatedSetPasswordRoute
   AuthenticatedShareReceiveRoute: typeof AuthenticatedShareReceiveRoute
   AuthenticatedShopPosterRoute: typeof AuthenticatedShopPosterRoute
@@ -3816,6 +4277,23 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedCustomerAppSaveRoute: typeof AuthenticatedCustomerAppSaveRoute
   AuthenticatedOwnerSectionRoute: typeof AuthenticatedOwnerSectionRoute
   AuthenticatedReachAreaRoute: typeof AuthenticatedReachAreaRoute
+  AuthenticatedRxDeskBenefitsRoute: typeof AuthenticatedRxDeskBenefitsRoute
+  AuthenticatedRxDeskBriefRoute: typeof AuthenticatedRxDeskBriefRoute
+  AuthenticatedRxDeskBuyCheckRoute: typeof AuthenticatedRxDeskBuyCheckRoute
+  AuthenticatedRxDeskConsultRoute: typeof AuthenticatedRxDeskConsultRoute
+  AuthenticatedRxDeskDiaryRoute: typeof AuthenticatedRxDeskDiaryRoute
+  AuthenticatedRxDeskFeaturesRoute: typeof AuthenticatedRxDeskFeaturesRoute
+  AuthenticatedRxDeskIWantRoute: typeof AuthenticatedRxDeskIWantRoute
+  AuthenticatedRxDeskMoneyRoute: typeof AuthenticatedRxDeskMoneyRoute
+  AuthenticatedRxDeskPatientsRoute: typeof AuthenticatedRxDeskPatientsRoute
+  AuthenticatedRxDeskProductsRoute: typeof AuthenticatedRxDeskProductsRoute
+  AuthenticatedRxDeskRulesRoute: typeof AuthenticatedRxDeskRulesRoute
+  AuthenticatedRxDeskScienceRoute: typeof AuthenticatedRxDeskScienceRoute
+  AuthenticatedRxDeskShopAiRoute: typeof AuthenticatedRxDeskShopAiRoute
+  AuthenticatedRxDeskStaffListRoute: typeof AuthenticatedRxDeskStaffListRoute
+  AuthenticatedRxDeskStartRoute: typeof AuthenticatedRxDeskStartRoute
+  AuthenticatedRxDeskTasksRoute: typeof AuthenticatedRxDeskTasksRoute
+  AuthenticatedRxDeskToolsRoute: typeof AuthenticatedRxDeskToolsRoute
   AuthenticatedVaultAskRoute: typeof AuthenticatedVaultAskRoute
   AuthenticatedVaultDocumentsRoute: typeof AuthenticatedVaultDocumentsRoute
   AuthenticatedVaultGroupsRoute: typeof AuthenticatedVaultGroupsRoute
@@ -3829,6 +4307,8 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedCirclesJoinCodeRoute: typeof AuthenticatedCirclesJoinCodeRoute
   AuthenticatedCustomerAppJoinCodeRoute: typeof AuthenticatedCustomerAppJoinCodeRoute
   AuthenticatedFeatureRoleIdRoute: typeof AuthenticatedFeatureRoleIdRoute
+  AuthenticatedRxDeskGoalGoalRoute: typeof AuthenticatedRxDeskGoalGoalRoute
+  AuthenticatedRxDeskQEntryRoute: typeof AuthenticatedRxDeskQEntryRoute
   AuthenticatedVaultGroupsIdRoute: typeof AuthenticatedVaultGroupsIdRoute
 }
 
@@ -3880,8 +4360,10 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedPhotoReviewRoute: AuthenticatedPhotoReviewRoute,
   AuthenticatedPurchaseInvoiceRoute: AuthenticatedPurchaseInvoiceRoute,
   AuthenticatedPushSetupRoute: AuthenticatedPushSetupRoute,
+  AuthenticatedRxDeskRoute: AuthenticatedRxDeskRoute,
   AuthenticatedRxReadingRoute: AuthenticatedRxReadingRoute,
   AuthenticatedSalesBillRoute: AuthenticatedSalesBillRoute,
+  AuthenticatedSanatanaDriveRoute: AuthenticatedSanatanaDriveRoute,
   AuthenticatedSetPasswordRoute: AuthenticatedSetPasswordRoute,
   AuthenticatedShareReceiveRoute: AuthenticatedShareReceiveRoute,
   AuthenticatedShopPosterRoute: AuthenticatedShopPosterRoute,
@@ -3903,6 +4385,23 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedCustomerAppSaveRoute: AuthenticatedCustomerAppSaveRoute,
   AuthenticatedOwnerSectionRoute: AuthenticatedOwnerSectionRoute,
   AuthenticatedReachAreaRoute: AuthenticatedReachAreaRoute,
+  AuthenticatedRxDeskBenefitsRoute: AuthenticatedRxDeskBenefitsRoute,
+  AuthenticatedRxDeskBriefRoute: AuthenticatedRxDeskBriefRoute,
+  AuthenticatedRxDeskBuyCheckRoute: AuthenticatedRxDeskBuyCheckRoute,
+  AuthenticatedRxDeskConsultRoute: AuthenticatedRxDeskConsultRoute,
+  AuthenticatedRxDeskDiaryRoute: AuthenticatedRxDeskDiaryRoute,
+  AuthenticatedRxDeskFeaturesRoute: AuthenticatedRxDeskFeaturesRoute,
+  AuthenticatedRxDeskIWantRoute: AuthenticatedRxDeskIWantRoute,
+  AuthenticatedRxDeskMoneyRoute: AuthenticatedRxDeskMoneyRoute,
+  AuthenticatedRxDeskPatientsRoute: AuthenticatedRxDeskPatientsRoute,
+  AuthenticatedRxDeskProductsRoute: AuthenticatedRxDeskProductsRoute,
+  AuthenticatedRxDeskRulesRoute: AuthenticatedRxDeskRulesRoute,
+  AuthenticatedRxDeskScienceRoute: AuthenticatedRxDeskScienceRoute,
+  AuthenticatedRxDeskShopAiRoute: AuthenticatedRxDeskShopAiRoute,
+  AuthenticatedRxDeskStaffListRoute: AuthenticatedRxDeskStaffListRoute,
+  AuthenticatedRxDeskStartRoute: AuthenticatedRxDeskStartRoute,
+  AuthenticatedRxDeskTasksRoute: AuthenticatedRxDeskTasksRoute,
+  AuthenticatedRxDeskToolsRoute: AuthenticatedRxDeskToolsRoute,
   AuthenticatedVaultAskRoute: AuthenticatedVaultAskRoute,
   AuthenticatedVaultDocumentsRoute: AuthenticatedVaultDocumentsRoute,
   AuthenticatedVaultGroupsRoute: AuthenticatedVaultGroupsRoute,
@@ -3916,6 +4415,8 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedCirclesJoinCodeRoute: AuthenticatedCirclesJoinCodeRoute,
   AuthenticatedCustomerAppJoinCodeRoute: AuthenticatedCustomerAppJoinCodeRoute,
   AuthenticatedFeatureRoleIdRoute: AuthenticatedFeatureRoleIdRoute,
+  AuthenticatedRxDeskGoalGoalRoute: AuthenticatedRxDeskGoalGoalRoute,
+  AuthenticatedRxDeskQEntryRoute: AuthenticatedRxDeskQEntryRoute,
   AuthenticatedVaultGroupsIdRoute: AuthenticatedVaultGroupsIdRoute,
 }
 
@@ -3964,6 +4465,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiAnandaRoomRoute: ApiAnandaRoomRoute,
   ApiClaudeReadRoute: ApiClaudeReadRoute,
   ApiCompanionRoute: ApiCompanionRoute,
+  ApiConsultMatchRoute: ApiConsultMatchRoute,
+  ApiDrugScienceRoute: ApiDrugScienceRoute,
   ApiGemmaExplainRoute: ApiGemmaExplainRoute,
   ApiGemmaReadRoute: ApiGemmaReadRoute,
   ApiGoRoute: ApiGoRoute,

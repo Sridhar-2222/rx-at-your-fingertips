@@ -214,3 +214,78 @@ Rules: no product photos on bill pages; nothing about bills or totals goes to Wh
 - DONE (dummy set, scratchpad/dummy-bills): D1–D5 sales (D5 deliberately does not add up), P1 purchase, X1 product label (must be rejected). expected.json has each expected kind and total; the totals run gives sales Rs 411.50, purchase Rs 330, one non-bill, one items_mismatch flag.
 - WAITING FOR OWNER, tomorrow: live photo test (needs a signed-in login and the real photos); accuracy on 10–20 real handwritten bills; staff notice about Gemini; merge of the driver-app PIN card; choice of the Android publish date.
 - WAITING FOR SESSION B: gallery, voice and upload panel on `claude/bill-phone`.
+
+## 26 Nov 2026 — scam protection: what is claimed, and who builds it
+
+Claim only what is tested. Do not say the app "resists scammers" in general. Say: "The app protects its own screens and sign-in, blocks faked locations on rides, shares a blocklist between our bot and app, and warns on new devices and remote-access apps. It cannot protect other apps, calls or chats."
+
+Keep:
+- Mock-location check for rides and pickups (Android `isFromMockProvider`). Owner: Session B (Android shell).
+- Screenshot blocking and tap protection on sensitive screens. Owner: Session B.
+- Shared blocklist between bot and app, with pattern warnings in the bot (new number sending links or asking for OTP, money or bank details; many messages). Nothing is sent to a flagged number until the owner reviews it. Owner: Session A (bot and database). Live migration and bot deploy need the owner's go-ahead.
+- New-device warning and remote-access app warning: lightly claimed. Owner: Session B for the warning on the phone; Session A for the owner's message through WhatsApp (no money or medicine words).
+
+Leave out: reading the person's other chats, calls or SMS; any claim that we stop scammers in general.
+
+Whole Android app: not built in one step. Session B keeps the Android shell and adds only the native features listed above. Session A keeps bot and server work. No whole-app Android build is started until the bill features are merged.
+
+## 26 Nov 2026 — read-only security and performance check of the live project (no changes made)
+
+Advisors (security): 236 signed-in and 41 public SECURITY DEFINER functions; 52 tables with RLS on but no policy (by design for closed tables); 2 functions with a mutable search_path (ka_device, auto_wa_event); leaked-password protection off.
+Advisors (performance): 59 foreign keys without an index; 56 RLS policies that re-evaluate auth per row (auth_rls_initplan); 67 unused indexes; 1 duplicate index; 1 table with overlapping permissive policies.
+
+Public functions reviewed:
+- Key-checked (phone key or token, with refusals): auto_*, ka_* (except ka_members), seva_join/update/profile/listing_set/add_item. By design.
+- Public by design, no key: seva_catalog (the category list), seva_find and seva_people (return member phones and distance to anyone). Owner to decide whether phone numbers stay visible to anonymous searchers and whether to add a per-visitor limit.
+- Needs action: ka_members (lists up to 2,000 transport members' names, codes and joined dates to anyone). The app does not call it. Proposed fix: revoke execute from anon and authenticated. Needs owner OK.
+
+Not changed: nothing live was altered. Next: owner decisions on ka_members and the Seva phone exposure; then fix the search_path items and index advisories in a migration after review.
+
+## 26 Nov 2026 — ka_members closed (owner approved)
+- Applied live as migration close_ka_members: execute revoked from public, anon and authenticated. Checked: anon false, signed-in false. The function stays in place. The app does not call it.
+- Repo copy: supabase/migrations/20261126180000_close_ka_members.sql.
+- Still open: Seva phone visibility (owner decision); search-path and index fixes (not applied; to be prepared and checked first).
+
+## 26 Nov 2026 — Seva phone visibility (decided by the assistant under the owner's standing instruction)
+- Keep phone numbers in Seva results. They are needed for people to call each other about a service.
+- Only for a specific item search (seva_find, seva_people), never as a full list.
+- Cap results from 30 to 10 per search. Not yet applied: a live change, waiting for the owner's go-ahead.
+- Per-visitor daily limit: to be designed and applied after the owner's go-ahead.
+
+## 26 Nov 2026 — scam guard: migration applied, PR #364 merged; bot v18 NOT yet deployed
+- Owner approved "apply and merge". Migration `wa_guard` applied live (checked: table closed to clients, owner functions for signed-in users only, bot functions service-role only).
+- PR #364 merged to main. Repo code only; the live bot is still v17 (version 59) until v18 is deployed. The live bot does not call the new functions yet, so nothing changes for users until then.
+- Bot v18 deploy is blocked here: the nine files (~160 KB) contain invisible characters (8 lines in autos.ts) that cannot be sent reliably by hand, and no Supabase command-line tool or login is available in this session.
+- To finish: deploy the nine files from `whatsapp/smooth-responder-v18/` (verify_jwt false), then run the endpoint checks (wrong verify token 403, unsigned POST 401, wrong x-auto-notify 403) and a byte comparison. Rollback target: `whatsapp/smooth-responder-v15` (live v17).
+
+## 4 Dec 2026 — Rx Desk (job card "RX FINGERTIP CUSTOMER-CENTRIC REDESIGN")
+- Dark corporate theme applies ONLY to /rx-desk screens (job card), because 21 and 29 Nov owner decisions removed dark colours elsewhere. Owner to confirm.
+- Bot-only mode keeps working; `RX_DESK_OPEN` reopens /rx-desk, /talk and the chemist work screens so "All tools" stays reachable. Patient-side screens stay with the bot.
+- "AI" task reading is rules-based on the phone (no paid AI service); the owner always confirms. Verification = automatic checks + owner/admin review by someone other than the assignee.
+- Regulated duty (Schedule H/H1 register check) only for staff the owner marks as qualified pharmacist.
+- Benefits: only typed by owner/admin with a source note; realised needs a verified task when linked; estimated and realised never added together.
+
+## Rx Desk AI (job card "RX DESK: ADVANCED CHEMIST AI DEVELOPMENT", 5 Dec 2026) — assumptions taken within the authorised scope
+- Built inside the existing Rx Desk (no new app). Three doors on the owner and staff homes: నా షాప్ AI, ఔషధ విజ్ఞానం, నాకు కావాలి.
+- "AI" answers about the shop are rules on the phone over the shop's own saved records (no model call, nothing guessed; missing facts are said to be missing). Only Scientific Intelligence calls a model: the existing free Google route (callBestFree), question text only, marked "not verified", sources from a fixed list.
+- Composition is never derived from a brand name: a person types/speaks it from the pack and an owner/admin or qualified pharmacist verifies it. The shared composition library learns only from verified packs and holds no shop data; its suggestions must be checked against the pack.
+- Composition match ≠ therapeutic equivalence and ≠ permission to substitute (shown wherever matches appear).
+- Patient purchase memory is limited to patients in the existing patient register with consent recorded; readable by owner/admin, qualified pharmacist or the recorder. Retention period is NOT set yet (owner/legal decision); owner/admin can delete a record.
+- "నాకు కావాలి" pipeline: requests are recorded and shown with every step; the platform owner moves steps and copies a ready brief for a coding agent. No AI-generated code runs in production unreviewed: a feature flag only switches reviewed, merged code on per shop / group / everyone, with version + one-step rollback. "Within 24 hours" is a target for simple requests only, never promised.
+- Purchase check verdicts: "Looks needed" only when the records show a need (low stock, shortage list); otherwise "No warning found — your decision".
+- Bot-only mode: /photo-pilot, /photo-batch, /photo-check added to the Rx Desk open list (product photos are part of "bring my shop in").
+
+## Android app (owner "MANDATORY — ANDROID APP", 5 Dec 2026)
+- Reused android-shell/ (existing Capacitor wrapper, com.rxfingertip.app) instead of a new project; Rx Desk APK unchanged.
+- Bot-only mode now keeps /vault… and /go/… open (reverses the 30 Nov "hide" for these two sections only), because the owner requires a WhatsApp Vault link to open the Vault in the installed app. Owner to confirm at merge; revert = remove "/vault", "/go" from KEPT_SECTIONS.
+- No fixed signing key was created by Claude (repo secrets cannot be set from the session, and the key must be the owner's). Until the owner adds it, links open the app after the phone's "Open by default → Add links" setting.
+
+## Chemist AI master restructuring (owner job card, 5 Dec 2026) — assumptions taken within the authorised scope
+- Built inside Rx Desk (/rx-desk), which is already the chemist entry from WhatsApp (bot "Chemist AI" / one-time /go link). No new app, tables, migrations or paid services.
+- Owner home = one consultant bar (🎙️ speak or type, Telugu/English) + four quadrants × two entries (src/lib/chemist-quadrants.ts). The six goal pages, briefing, staff work and benefits stay; the goals moved under All tools ("earlier view"). Staff home unchanged (staff get no accounting).
+- "Dark corporate colours, no yellow": applies to Rx Desk screens only (the 21/29 Nov light-colour decisions still govern the rest of the site). The Rx Desk amber accent #e2b341 was replaced by burnt orange #d9773a.
+- Consultant understanding is rules on the phone (matchProblems). Only when rules fail AND the chemist taps "Ask free AI" do their words (max 300 characters, nothing else) go to Google's free model (/api/consult-match, existing free key, no paid fallback); the answer is reduced to known problem ids.
+- The business development diary and the money figures are kept ONLY on the phone (localStorage per account + shop) until a reviewed database table exists — the spec in PR #597 allows persistent storage only with RLS and a reviewed migration. Consequence: they do not follow the chemist to another phone. Owner to decide if a synced table is wanted.
+- Financial intelligence = PR #597's calculation core, completed in src/lib/chemist-intelligence.ts (#597's own file is superseded; its spec stays the reference). Rules: unknown ≠ zero; purchases are never COGS (COGS only from the accountant or opening + purchases − closing); reported profit kept apart; primary categories mutually exclusive (branded, generic, surgical, disposables, consumer, other), refrigerated is a separate tag; day book compared, never added, to the month total.
+- The "1,000 chemist challenges and solutions" research is NOT connected: no validated records exist in the repository yet. The problem catalogue (PROBLEMS) is the place to add them once validated.
+- Not built yet (shown without links): home delivery tracking, surgical/equipment supply pool, purchase scheme comparison, counter calculator, chemist-to-chemist, chemist circles, surgical/equipment supplier links.

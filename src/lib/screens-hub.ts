@@ -1,6 +1,5 @@
 export const SCREENS = [
   { icon: "🧒", te: "పిల్లల ఆటలు", href: "/kids" },
-  { icon: "🛺", te: "ప్రయాణికుడు", href: "/passenger" },
   { icon: "🛕", te: "సనాతన AI", href: "/temple/space" },
   { icon: "💼", te: "ఉద్యోగాలు", href: "/jobzone" },
   { icon: "📚", te: "నేర్చుకోండి, నేర్పండి", href: "/learn-teach" },

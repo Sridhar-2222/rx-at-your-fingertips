@@ -8,7 +8,8 @@ import { BackHome } from "@/components/task-nav";
 import { useSession } from "@/hooks/use-session";
 import { useLang } from "@/lib/i18n";
 import { VAULT_BRAND } from "@/lib/vault-hub";
-import { addPapers, isBlockedFile, listPapers, shelfFor, sizeText, type PaperInfo } from "@/lib/phone-papers";
+import { addPapers, getPaper, isBlockedFile, listPapers, safeOpenType, shelfFor, sizeText, type PaperInfo } from "@/lib/phone-papers";
+import { PaperViewer, viewableInline } from "@/components/paper-viewer";
 import { checkBatch, contentKey, docUi, fileKey, MAX_BATCH, manualDoc, verifiedTotals, type VaultDoc } from "@/lib/vault/doc-workflow";
 
 export const Route = createFileRoute("/_authenticated/vault_/documents")({
@@ -60,6 +61,21 @@ function DocumentsPage() {
   const [amountFor, setAmountFor] = useState<string | null>(null);
   const [amountText, setAmountText] = useState("");
   const [amountErr, setAmountErr] = useState(false);
+  const [view, setView] = useState<string | null>(null);
+  const [openFailed, setOpenFailed] = useState<string | null>(null);
+
+  // Open a saved document again (owner, 5 Dec 2026: "reopen it after restarting the app"). Photos show right here;
+  // a PDF or text opens as a re-typed copy in a new tab; any other type is never opened inside this site.
+  async function openPaper(p: PaperInfo) {
+    setOpenFailed(null);
+    if (viewableInline(p)) { setView(view === p.id ? null : p.id); return; }
+    const f = await getPaper(p.id).catch(() => undefined);
+    const type = f ? safeOpenType(f) : null;
+    if (!f || !type) { setOpenFailed(p.id); return; }
+    const url = URL.createObjectURL(new Blob([f.blob], { type }));
+    window.open(url, "_blank", "noopener");
+    setTimeout(() => URL.revokeObjectURL(url), 60_000);
+  }
 
   useEffect(() => {
     setDocs(readDocs(userId));
@@ -212,6 +228,14 @@ function DocumentsPage() {
                   {sizeText(p.size)} · {new Date(p.added).toLocaleDateString()}
                   {isBlockedFile(p) ? ` · ${t(docUi.refused)}` : ""}
                 </p>
+                {!isBlockedFile(p) && (
+                  <button type="button" onClick={() => void openPaper(p)} aria-expanded={viewableInline(p) ? view === p.id : undefined}
+                    className="mt-2 mr-2 min-h-11 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground">
+                    {view === p.id ? t({ en: "Close", te: "మూసివేయండి" }) : t({ en: "View", te: "చూడండి" })}
+                  </button>
+                )}
+                {view === p.id && <div className="mt-2"><PaperViewer id={p.id} name={p.name} /></div>}
+                {openFailed === p.id && <p className="mt-1 text-sm text-destructive">{t({ en: "This phone could not open it here. Open it from the phone's Files.", te: "ఈ ఫోన్ ఇక్కడ తెరవలేకపోయింది. ఫోన్ ఫైల్స్‌లో తెరవండి." })}</p>}
                 {docByPaper.has(p.id) ? (
                   <p className="mt-1 text-sm font-semibold text-primary">
                     {t(docUi.verified)}: ₹{(Number(docByPaper.get(p.id)?.corrected.amountPaise ?? docByPaper.get(p.id)?.extracted.amountPaise?.value ?? 0) / 100).toFixed(2)}

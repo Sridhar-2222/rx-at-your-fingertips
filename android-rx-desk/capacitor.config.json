@@ -1,0 +1,12 @@
+{
+  "appId": "com.rxfingertip.rxdesk",
+  "appName": "Rx Desk",
+  "webDir": "www",
+  "server": {
+    "url": "https://rx-fingertip.lovable.app/rx-desk?source=android-rxdesk",
+    "androidScheme": "https",
+    "allowNavigation": ["rx-fingertip.lovable.app", "rxfinger.com", "*.rxfinger.com", "*.supabase.co"]
+  },
+  "backgroundColor": "#0e1513",
+  "android": { "allowMixedContent": false, "backgroundColor": "#0e1513" }
+}

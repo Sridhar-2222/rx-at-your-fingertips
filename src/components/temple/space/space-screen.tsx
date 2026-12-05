@@ -15,13 +15,13 @@ import {
   type SpaceMe,
 } from "@/lib/temple-space";
 import {
-  A_BLOCKS,
   DEMO_COPY,
-  I_BLOCKS,
+  LEFT_PILLAR,
+  RIGHT_PILLAR,
+  TEMPLE_BLOCKS,
   ROW_BLOCKS,
   OTHERS_BLOCK,
   ADMIN_BLOCK,
-  LIFE_BLOCK,
   PALETTES,
   TITLES,
   errorNote,
@@ -184,6 +184,7 @@ export function SpaceScreen() {
         <Home
           go={go}
           signedIn={!!key}
+          isAdmin={isAdmin}
           name={me.data?.name ?? null}
           liveCount={pub?.live.length ?? 0}
           banner={banner}
@@ -384,11 +385,11 @@ function BlockButton({
   );
 }
 
-/** The A-shaped doorway: a gold silhouette with three rows of blocks clipped to its slanted outline. */
-function LetterA({ go }: { go: (v: View) => void }) {
-  const [apex, crossL, crossR, legL, legR] = A_BLOCKS as [Block, Block, Block, Block, Block];
+/** The temple shape: a gold silhouette with three stacked boxes clipped to its slanted outline. */
+function TempleShape({ go }: { go: (v: View) => void }) {
+  const [top, mid, low] = TEMPLE_BLOCKS as [Block, Block, Block];
   return (
-    <div className="relative h-full" role="group" aria-label="A">
+    <div className="relative h-full" role="group" aria-label="ఆలయం">
       <div
         aria-hidden
         className="absolute -inset-1.5"
@@ -396,29 +397,21 @@ function LetterA({ go }: { go: (v: View) => void }) {
       />
       <div className="relative grid h-full grid-rows-[1.2fr_1fr_1fr] gap-1.5 pt-1.5">
         <div style={{ clipPath: "polygon(34% 0,66% 0,77.3% 100%,22.7% 100%)" }}>
-          <BlockButton b={apex} go={go} />
+          <BlockButton b={top} go={go} className="!px-[27%]" />
         </div>
-        <div
-          className="grid grid-cols-2 gap-1.5"
-          style={{ clipPath: "polygon(22.7% 0,77.3% 0,88.7% 100%,11.3% 100%)" }}
-        >
-          <BlockButton b={crossL} go={go} className="pl-[29%]" low />
-          <BlockButton b={crossR} go={go} className="pr-[29%]" low />
+        <div style={{ clipPath: "polygon(22.7% 0,77.3% 0,88.7% 100%,11.3% 100%)" }}>
+          <BlockButton b={mid} go={go} className="!px-[17%]" />
         </div>
-        <div
-          className="grid grid-cols-2 gap-x-[12%]"
-          style={{ clipPath: "polygon(11.3% 0,88.7% 0,100% 100%,0 100%)" }}
-        >
-          <BlockButton b={legL} go={go} className="pl-[14%]" />
-          <BlockButton b={legR} go={go} className="pr-[14%]" />
+        <div style={{ clipPath: "polygon(11.3% 0,88.7% 0,100% 100%,0 100%)" }}>
+          <BlockButton b={low} go={go} className="!px-[9%]" />
         </div>
       </div>
     </div>
   );
 }
 
-/** Gold pillar at the right: capital, five blocks, base. */
-function GoldPillar({ go }: { go: (v: View) => void }) {
+/** A gold pillar with one block: capital, the block, base. */
+function GoldPillar({ b, go }: { b: Block; go: (v: View) => void }) {
   const bar = (cls: string) => (
     <div
       aria-hidden
@@ -427,28 +420,22 @@ function GoldPillar({ go }: { go: (v: View) => void }) {
     />
   );
   return (
-    <div className="flex h-full flex-col drop-shadow-md" role="group" aria-label="సేవలు">
+    <div className="flex h-full flex-col drop-shadow-md" role="group" aria-label={b.te}>
       {bar("-mx-1 h-3 rounded-t-md")}
-      <div className="flex flex-1 flex-col gap-1.5 px-1.5 py-2" style={{ background: GOLD }}>
-        {I_BLOCKS.map((b) => (
-          <div
-            key={b.te}
-            className="flex-1 overflow-hidden rounded-xl"
-            style={{ boxShadow: GOLD_LINE }}
-          >
-            <BlockButton b={b} go={go} className="!px-0.5" />
-          </div>
-        ))}
+      <div className="flex flex-1 flex-col px-1.5 py-2" style={{ background: GOLD }}>
+        <div className="flex-1 overflow-hidden rounded-xl" style={{ boxShadow: GOLD_LINE }}>
+          <BlockButton b={b} go={go} className="!px-0.5" />
+        </div>
       </div>
       {bar("-mx-1 h-3 rounded-b-md")}
     </div>
   );
 }
 
-/** Three tiles under the board. */
+/** Four tiles under the board. */
 function TileRow({ go }: { go: (v: View) => void }) {
   return (
-    <div className="mt-3 grid grid-cols-1 gap-1.5" role="group" aria-label="మరిన్ని">
+    <div className="mt-3 grid grid-cols-2 gap-1.5" role="group" aria-label="మరిన్ని">
       {ROW_BLOCKS.map((b) => (
         <button
           key={b.te}
@@ -470,6 +457,7 @@ function TileRow({ go }: { go: (v: View) => void }) {
 function Home({
   go,
   signedIn,
+  isAdmin,
   name,
   liveCount,
   banner,
@@ -477,6 +465,7 @@ function Home({
 }: {
   go: (v: View) => void;
   signedIn: boolean;
+  isAdmin: boolean;
   name: string | null;
   liveCount: number;
   banner: ReactNode;
@@ -510,27 +499,17 @@ function Home({
               <div aria-hidden className="text-xl leading-none">
                 ॐ
               </div>
-              <h1 className="font-display text-5xl font-bold leading-tight sm:text-6xl">
-                సనాతన<span className="sr-only"> AI</span>
+              <h1 className="font-display text-[40px] font-bold leading-tight sm:text-6xl">
+                సనాతన AI
               </h1>
             </div>
           </div>
-          <div className="mt-3 grid h-[420px] grid-cols-[2.1fr_1fr] gap-2.5 sm:h-[460px]">
-            <LetterA go={go} />
-            <GoldPillar go={go} />
+          <div className="mt-3 grid h-[420px] grid-cols-[2.1fr_.55fr_.55fr] gap-2.5 sm:h-[460px]">
+            <TempleShape go={go} />
+            <GoldPillar b={LEFT_PILLAR} go={go} />
+            <GoldPillar b={RIGHT_PILLAR} go={go} />
           </div>
           <TileRow go={go} />
-          <button
-            type="button"
-            onClick={() => go(LIFE_BLOCK.id)}
-            style={{
-              background: TONE[LIFE_BLOCK.tone],
-              boxShadow: `${GOLD_LINE}, 0 0 0 2px #d9b052`,
-            }}
-            className="mt-2 flex min-h-14 w-full items-center justify-center gap-2 rounded-xl px-3 text-xl font-bold text-[#fbeccb] focus-visible:outline focus-visible:outline-4 focus-visible:outline-[#5a121c]"
-          >
-            <span aria-hidden>{LIFE_BLOCK.icon}</span> {LIFE_BLOCK.te}
-          </button>
         </div>
       </div>
 
@@ -612,6 +591,14 @@ function Home({
           >
             {ADMIN_BLOCK.icon} {ADMIN_BLOCK.te}
           </button>
+          {isAdmin && (
+            <a
+              href="/sanatana-drive"
+              className="inline-flex min-h-11 items-center rounded-full border border-[#cdbfa3] bg-[#faf7f0] px-4 font-semibold"
+            >
+              📁 Google Drive
+            </a>
+          )}
           <button
             onClick={() => window.location.reload()}
             className="min-h-11 rounded-full border border-[#cdbfa3] bg-[#faf7f0] px-4 font-semibold"
@@ -630,7 +617,9 @@ function Home({
             </button>
           )}
         </div>
-        <p className="px-2 pb-2 text-center text-sm leading-relaxed opacity-85">{DEMO_COPY.footer}</p>
+        <p className="px-2 pb-2 text-center text-sm leading-relaxed opacity-85">
+          {DEMO_COPY.footer}
+        </p>
       </div>
     </div>
   );

@@ -1,15 +1,12 @@
 import { assertEquals, assertMatch } from "jsr:@std/assert@1";
+import { autoPausedOut } from "./homemenu.ts";
 import { planEntry, needsPref, entranceOut, RUN_WORD, driverNotReady, roleMenu } from "./entry.ts";
 
 const base = { media: false, lang: "en" as const, pref: null, rideOpen: false, jobsWaiting: false };
 
-Deno.test("AUTO shows only passenger and driver (plus other services)", () => {
+Deno.test("v81: AUTO answers with the paused line, never the passenger/driver card", () => {
   const p = planEntry({ ...base, text: "AUTO" });
-  assertEquals(p?.kind, "reply");
-  if (p?.kind !== "reply") throw new Error("no reply");
-  const ids = p.out[0]!.buttons!.map((b) => b.id);
-  assertEquals(ids, ["ent.a.p", "ent.a.d", "ent.more"]);
-  assertEquals(p.out[0]!.buttons!.some((b) => /jobs|employer|job seeker/i.test(b.title)), false);
+  assertEquals(p, { kind: "reply", out: [autoPausedOut("en")] });
 });
 
 Deno.test("JOBS shows only job seeker and employer", () => {
@@ -23,9 +20,9 @@ Deno.test("Telugu entrance words work too", () => {
   assertEquals(planEntry({ ...base, text: "ఉద్యోగాలు", lang: "te" })?.kind, "reply");
 });
 
-Deno.test("a button tap saves the role and runs its flow", () => {
-  assertEquals(planEntry({ ...base, text: "ent.a.p" }), { kind: "run", run: "passenger", service: "auto", role: "passenger", save: true });
-  assertEquals(planEntry({ ...base, text: "ent.a.d" }), { kind: "run", run: "driver", service: "auto", role: "driver", save: true });
+Deno.test("a button tap saves the role and runs its flow (auto buttons are paused)", () => {
+  assertEquals(planEntry({ ...base, text: "ent.a.p" }), { kind: "reply", out: [autoPausedOut("en")] });
+  assertEquals(planEntry({ ...base, text: "ent.a.d" }), { kind: "reply", out: [autoPausedOut("en")] });
   assertEquals(planEntry({ ...base, text: "ent.j.s" }), { kind: "run", run: "jobs", service: "jobs", role: "jobseeker", save: true });
   assertEquals(planEntry({ ...base, text: "ent.j.e" }), { kind: "run", run: "employer", service: "jobs", role: "employer", save: true });
 });
@@ -35,10 +32,17 @@ Deno.test("Hi with a saved role opens that role, never the full list", () => {
   assertEquals(planEntry({ ...base, text: "hi", pref }), { kind: "run", run: "employer", service: "jobs", role: "employer", save: false });
 });
 
-Deno.test("Hi with no saved role shows the two-door card", () => {
+Deno.test("Hi with no saved role shows the service card without Auto", () => {
   const p = planEntry({ ...base, text: "Hi" });
   if (p?.kind !== "reply") throw new Error("no reply");
-  assertEquals(p.out[0]!.buttons!.map((b) => b.id), ["ent.a", "ent.j", "ent.more"]);
+  assertEquals(p.out[0]!.buttons!.map((b) => b.id), ["ent.j", "ent.more"]);
+});
+
+Deno.test("v81: Hi with a saved passenger or driver role opens the menu, not the auto flow", () => {
+  for (const role of ["passenger", "driver"] as const) {
+    const p = planEntry({ ...base, text: "hi", pref: { service: "auto", role } });
+    assertEquals(p?.kind, "reply");
+  }
 });
 
 Deno.test("an explicit AUTO overrides a saved jobs role (card shown, pref not used)", () => {
@@ -46,8 +50,8 @@ Deno.test("an explicit AUTO overrides a saved jobs role (card shown, pref not us
   assertEquals(planEntry({ ...base, text: "AUTO", pref })?.kind, "reply");
 });
 
-Deno.test("AUTO during a ride keeps the ride's replies", () => {
-  assertEquals(planEntry({ ...base, text: "AUTO", rideOpen: true }), undefined);
+Deno.test("AUTO during a ride also gets the paused line (service switched off)", () => {
+  assertEquals(planEntry({ ...base, text: "AUTO", rideOpen: true })?.kind, "reply");
 });
 
 Deno.test("JOBS while a jobs step waits keeps that step", () => {
@@ -102,22 +106,17 @@ Deno.test("entrance texts carry no medicine words and no 'app'", () => {
   assertMatch(driverNotReady("en").text!, /0/);
 });
 
-Deno.test("role menus open existing services without changing the saved role", () => {
-  const expected = {
-    passenger: ["auto", "devotee", "pujari"],
-    employer: ["post", "myJobs", "circles"],
-  };
-  for (const role of ["passenger", "employer"] as const) {
-    for (const lang of ["en", "te"] as const) {
-      const buttons = roleMenu(role, lang).buttons!;
-      assertEquals(buttons.every((button) => button.title.length <= 20), true);
-      assertEquals(buttons.map((button) => {
-        const plan = planEntry({ ...base, lang, text: button.id });
-        if (plan?.kind !== "run") throw new Error("no shortcut");
-        assertEquals(plan.role, role);
-        assertEquals(plan.save, false);
-        return plan.run;
-      }), expected[role]);
-    }
+Deno.test("employer role menu opens existing services without changing the saved role", () => {
+  const expected = ["post", "myJobs", "circles"];
+  for (const lang of ["en", "te"] as const) {
+    const buttons = roleMenu("employer", lang).buttons!;
+    assertEquals(buttons.every((button) => button.title.length <= 20), true);
+    assertEquals(buttons.map((button) => {
+      const plan = planEntry({ ...base, lang, text: button.id });
+      if (plan?.kind !== "run") throw new Error("no shortcut");
+      assertEquals(plan.role, "employer");
+      assertEquals(plan.save, false);
+      return plan.run;
+    }), expected);
   }
 });

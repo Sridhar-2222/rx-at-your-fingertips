@@ -38,7 +38,7 @@ const save: RoleButton = { to: "/vault/saved", label: p("Save anything", "ఏద
 
 export const ROLES: Record<RoleId, Role> = {
   chemist: {
-    id: "chemist", label: p("Chemist", "కెమిస్ట్"), botWord: "hi",
+    id: "chemist", label: p("Chemist", "కెమిస్ట్"), botWord: "Hi Chemist AI",
     botNote: p("Your shop's WhatsApp desk", "మీ షాపు WhatsApp డెస్క్"),
     buttons: [
       { to: "/chemist", label: p("My shop", "నా షాపు"), icon: "shop" },

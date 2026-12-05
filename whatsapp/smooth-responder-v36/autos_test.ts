@@ -329,3 +329,8 @@ Deno.test("v56: cta needs an https page link and a button label", () => {
   assertEquals(outBody({ text: "x", cta: { button: "Go", url: "http://x.test" } }, "918008365262"), null);
   assertEquals(outBody({ text: "x", cta: { button: " ", url: "https://x.test" } }, "918008365262"), null);
 });
+
+Deno.test("v80: brand and service words are never a destination", () => {
+  for (const w of ["Bharose AI", "bharosa", "భరోసే AI", "Sanathana AI", "Bhakthula sthalam", "Games", "Ananda Vedika", "temple"]) assertEquals(freePlace(w), null, w);
+  assertEquals(freePlace("Manakondur"), "Manakondur");
+});

@@ -1,6 +1,6 @@
 // Devotee screens of Sanatana AI. Read-only views plus the devotee's own actions (join a programme, send a picture,
 // ask for pilgrimage help, raise a complaint). Pujari tools live only in space-pujari.tsx. Rules are in the database.
-import { KSHETRAS } from "@/lib/sanatana-kshetras";
+import { KSHETRAS, filterKshetras } from "@/lib/sanatana-kshetras";
 import { kshetraDo, kshetraList, spaceErr, type KshetraRow } from "@/lib/temple-space";
 import { useEffect, useState, type ReactNode } from "react";
 import {
@@ -21,13 +21,7 @@ import {
   type SpacePublic,
   type SubKind,
 } from "@/lib/temple-space";
-import {
-  FAMILY_LINKS,
-  OTHER_SERVICES,
-  DEMO_COPY,
-  ticketId,
-  type View,
-} from "@/lib/sanatana";
+import { FAMILY_LINKS, OTHER_SERVICES, DEMO_COPY, ticketId, type View } from "@/lib/sanatana";
 import { NityaBhakti } from "@/components/temple/nitya-bhakti";
 import { JEEVANA } from "@/lib/sanatana-content";
 import { FRESH_TEXT, freshness } from "@/lib/freshness";
@@ -385,7 +379,12 @@ export function SevaView({
       </div>
       {part === "seva" && <DevoteesView pub={pub} me={me} signedIn={signedIn} act={act} />}
       {part === "danam" && (
-        <Row icon="🪔" label="దానం · ప్రత్యేక, పవిత్ర ఘట్టాలు" sub="దానం వివరాలు ఇప్పుడు ఆ పేజీలో ఉన్నాయి" onClick={() => go("special")} />
+        <Row
+          icon="🪔"
+          label="దానం · ప్రత్యేక, పవిత్ర ఘట్టాలు"
+          sub="దానం వివరాలు ఇప్పుడు ఆ పేజీలో ఉన్నాయి"
+          onClick={() => go("special")}
+        />
       )}
       {part === "help" && <SupportView act={act} signedIn={signedIn} preset={preset} />}
     </div>
@@ -426,7 +425,10 @@ function PostCard({ p, going, act }: { p: Post; going: boolean; act: Act }) {
       {(() => {
         const f = freshness(p, new Date());
         return f === "fresh" ? null : (
-          <p role="note" className="my-1 rounded-lg bg-[#ece7f3] px-2 py-1 text-sm font-semibold text-[#4a3a60]">
+          <p
+            role="note"
+            className="my-1 rounded-lg bg-[#ece7f3] px-2 py-1 text-sm font-semibold text-[#4a3a60]"
+          >
             ⚠ {FRESH_TEXT[f].te} · {FRESH_TEXT[f].en}
           </p>
         );
@@ -846,6 +848,7 @@ function KshetraList({ keyId }: { keyId: string | null }) {
   const [all, setAll] = useState<KshetraRow[]>([]);
   const [f, setF] = useState<KshetraRow | null>(null);
   const [msg, setMsg] = useState("");
+  const [q, setQ] = useState("");
   const load = async () => {
     const r = await kshetraList();
     setRows(r ?? KSHETRAS);
@@ -886,7 +889,24 @@ function KshetraList({ keyId }: { keyId: string | null }) {
   );
   return (
     <>
-      {(editor ? (all.length ? all : rows) : rows).map((k) => (
+      <input
+        type="search"
+        className={FIELD}
+        placeholder="🔎 ఆలయం, ఊరు, రాష్ట్రం, దైవం వెతకండి"
+        aria-label="ఆలయాల శోధన"
+        value={q}
+        onChange={(e) => setQ(e.target.value)}
+      />
+      {filterKshetras(editor ? (all.length ? all : rows) : rows, q).length === 0 && (
+        <Empty
+          t={
+            rows.length === 0
+              ? "పుణ్యక్షేత్రాల జాబితా త్వరలో — అప్‌లోడ్‌ల ద్వారా చేరుతుంది."
+              : "ఈ పేరుతో క్షేత్రం దొరకలేదు. వేరే పదంతో వెతకండి."
+          }
+        />
+      )}
+      {filterKshetras(editor ? (all.length ? all : rows) : rows, q).map((k) => (
         <Card key={k.id}>
           <h3 className="font-display text-xl font-bold">
             {k.name} {k.hidden ? "· (దాచినది)" : ""}
@@ -911,7 +931,7 @@ function KshetraList({ keyId }: { keyId: string | null }) {
           )}
         </Card>
       ))}
-      {editor && all.length === 0 && (
+      {editor && all.length === 0 && KSHETRAS.length > 0 && (
         <Card>
           <p className="mb-2 text-sm">
             ఇప్పుడు కనిపిస్తున్నది ముందే ఉన్న జాబితా. మార్చడానికి ముందు దీన్ని ఇక్కడ భద్రపరచండి.

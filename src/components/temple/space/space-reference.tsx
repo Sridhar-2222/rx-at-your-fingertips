@@ -2,6 +2,7 @@
 import { CONTENT_NOTE, FUN_ACTIVITIES, PRACTICES, PRACTICE_NOTE, type Section } from "@/lib/sanatana-content";
 import { CHINTANA_DAYS, CHINTANA_KEY, DAYS, dayNow, readProgress, toggleDone, type Progress } from "@/lib/chintana";
 import { useEffect, useState } from "react";
+import { Sadhana } from "./space-sadhana";
 import { Card, GO, SOFT } from "./space-ui";
 
 export function Sections({ list }: { list: Section[] }) {
@@ -107,6 +108,7 @@ export function JeevanaView() {
   return (
     <div className="space-y-2">
       <Chintana />
+      <Sadhana />
       <a href="/ananda" className="block">
         <Card className="!p-4 text-center">
           <p className="font-display text-xl font-bold">🎨 ఆనంద వేదిక</p>

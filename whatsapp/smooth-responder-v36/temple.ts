@@ -73,6 +73,8 @@ export type TempleOps = {
   botNumber: string;
   /** v46: a one-time link that opens the Temple screen signed in (15 minutes, single use), or null. */
   webLink?(n: string, path?: "space" | "ananda"): Promise<string | null>;
+  /** One-time link that opens an app page signed in as the account linked to this number (wa_go_create), or null. */
+  goLink?(n: string, path: string): Promise<string | null>;
   /** v48: the published WhatsApp Flow id for a screen, or null (then the typed chat steps are used, as before). */
   flowId?(name: FlowName): Promise<string | null>;
   /** v51 Decorate & share: the event's saved decoration (raw JSON) and its version, or null. */
@@ -108,7 +110,9 @@ const WEB = /^(temple screen|temple page|temple site|గుడి స్క్�
 /** v74 Sanatana AI — Temple Space: the keyword sends the one-time link to /temple/space (same sign-in as the Temple screen). */
 /** v79 Ananda Vedika (issue #560): these words send the one-time link to /ananda. */
 const GAMES = /^(games|game|fun|ఆటలు|ఆనంద వేదిక|ananda vedika|ananda|anand vedika)$/iu;
-const SPACE = /^(సనాతన|భక్తులు|సనాతన ai|సనాతన్|sanatana|sanatana ai|sanatan|sanathana|sanathana ai|sanathan)$/iu;
+const SPACE = /^(temple|గుడి|దేవాలయం|సనాతన|భక్తులు|సనాతన ai|సనాతన్|sanatana|sanatana ai|sanatan|sanathana|sanathana ai|sanathan|bhakthula sthalam|bhaktula sthalam|bhakthulu|bhaktulu|భక్తుల స్థలం|భక్తుల స్థలము)$/iu;
+/** Owner shortcut: the word "drive" sends a one-time link that opens the Google Drive page already signed in. */
+const DRIVE = /^(drive|google drive|sanatana drive|సనాతన డ్రైవ్|డ్రైవ్)$/iu;
 const SKIP = /^(skip|no|వద్దు|స్కిప్)$/iu;
 /** Words that belong to the rest of the bot: typed during a Temple step they leave Temple and go there. */
 const BOT_WORD = /^(auto|ఆటో|later|jobs?|ఉద్యోగాలు|health jobs|resume|post job|hiring|my jobs|shop|myshop|circles|groups|youth|kids|play|hospital|ambulance|108|my papers|నా పత్రాలు|seva|vault|driver|stand|help|stop|undo|telugu|english|తెలుగు|classes|class|learn|tuition|teach|teacher|kids classes|తరగతులు|క్లాసులు)$/iu;
@@ -265,6 +269,12 @@ async function handleTempleMain(m: Inbound, lang: Lang, ops: TempleOps, now = Da
   const web = !tap && WEB.test(text);
   const space = !tap && SPACE.test(text);
   const games = !tap && GAMES.test(text);
+  if (!tap && DRIVE.test(text) && ops.goLink) {
+    const l0: Lang = lang;
+    const link = await ops.goLink(m.from, "/sanatana-drive");
+    if (!link) return [{ text: T(l0, "ఈ నంబర్‌కు యజమాని ఖాతా లింక్ కాలేదు, లేదా లింక్ ఇప్పుడు అందుబాటులో లేదు.", "This number is not linked to the owner account, or the link is not available right now.") }];
+    return [{ text: T(l0, "📁 Google Drive — తెరవడానికి కింద నొక్కండి. ఈ బటన్ 10 నిమిషాలు, ఒక్కసారే పనిచేస్తుంది. యజమానికి మాత్రమే.", "📁 Google Drive — tap below to open. This button works once, for 10 minutes. Owner only."), cta: { button: T(l0, "Google Drive", "Google Drive"), url: link } }];
+  }
   const entry = !tap && (ENTRY.test(text) || web || space || games);
   const pj = (!tap && PUJARI.test(text)) || !!tap?.startsWith("td:pj:");
   const report = !tap ? REPORT_RE.exec(text) : null;
@@ -439,9 +449,9 @@ async function onTap(m: Inbound, u: TUser, tap: string, save: (p: Partial<TUser>
   }
   if (tap === "td:web") {
     await save({ state: "menu", state_data: {} });
-    const link = ops.webLink ? await ops.webLink(n) : null;
+    const link = ops.webLink ? await ops.webLink(n, "space") : null;
     if (!link) return [{ text: T(l, "గుడి వాకిలి స్క్రీన్ ఇప్పుడు అందుబాటులో లేదు. కొంచెం తర్వాత ప్రయత్నించండి.", "The Temple screen is not available right now. Please try again a little later."), buttons: menuBtn }];
-    return [{ text: T(l, "🖥️ గుడి వాకిలి స్క్రీన్ తెరవడానికి కింద నొక్కండి. ఈ బటన్ 15 నిమిషాలు, ఒక్కసారే పనిచేస్తుంది.", "🖥️ Tap below to open the Temple Doorway screen. This button works once, for 15 minutes."), cta: { button: T(l, "గుడి స్క్రీన్", "Temple screen"), url: link } }];
+    return [{ text: T(l, "🖥️ సనాతన AI స్క్రీన్ తెరవడానికి కింద నొక్కండి. ఈ బటన్ 15 నిమిషాలు, ఒక్కసారే పనిచేస్తుంది.", "🖥️ Tap below to open the Sanatana AI screen. This button works once, for 15 minutes."), cta: { button: T(l, "సనాతన AI స్క్రీన్", "Sanatana AI screen"), url: link } }];
   }
   // Registration buttons tapped again later just open the menu.
   if (/^td:(rl|rn|rr):/.test(tap)) { await save({ state: "menu", state_data: {} }); return [menuOf(u)]; }
