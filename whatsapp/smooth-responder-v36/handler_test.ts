@@ -414,10 +414,10 @@ Deno.test("v86 a wa.me link 'Hi Chemist AI' and the typed word both reach Chemis
     async goCode(_n, path) { asked.push(path); return "abc123"; },
     async busy() { return false; },
   };
-  for (const [id, t] of [["c1", "Hi Chemist AI"], ["c2", "హాయ్ మెడికల్ షాప్"], ["c3", "chemist"]] as const) {
+  for (const [id, t] of [["c1", "Hi Chemist AI"], ["c2", "హాయ్ మెడికల్ షాప్"], ["c3", "chemist"], ["c5", "RX desk"]] as const) {
     assertEquals(await post(f, body(id, t)), 200);
   }
-  assertEquals(asked, ["/rx-desk", "/rx-desk", "/rx-desk"]);
+  assertEquals(asked, ["/rx-desk", "/rx-desk", "/rx-desk", "/rx-desk"]);
   await post(f, body("c4", "hi"));
-  assertEquals(asked.length, 3);
+  assertEquals(asked.length, 4);
 });

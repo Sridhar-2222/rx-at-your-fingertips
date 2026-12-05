@@ -1,5 +1,5 @@
 import { assert, assertEquals } from "jsr:@std/assert@1";
-import { ROLE_SCREENS, roleFromWords, roleOf, roleScreen, appScreen, familyScreen, screenButton, HOME_ROWS, homeMenu, homeTap, nityaScreen, NITYA_URL } from "./homemenu.ts";
+import { CHEMIST_DESK_WORD, CHEMIST_MENU_WORD, ROLE_SCREENS, roleFromWords, roleOf, roleScreen, appScreen, familyScreen, screenButton, HOME_ROWS, homeMenu, homeTap, nityaScreen, NITYA_URL } from "./homemenu.ts";
 import { outBody } from "./bot.ts";
 
 Deno.test("v61 Hi list: native list, seven rows, Telugu first, valid ids and lengths", () => {
@@ -81,4 +81,11 @@ Deno.test("v86 Hi + role name (typed, spoken or from a wa.me link) opens that ro
   // Every role on the Hi list can be opened this way.
   const titles = Object.entries(HOME_ROWS).map(([id, r]) => [id, `Hi ${r[1]}`, `హాయ్ ${r[0]}`]);
   for (const [id, en, te] of titles) { assertEquals(roleFromWords(en), id, en); assertEquals(roleFromWords(te), id, te); }
+});
+
+Deno.test("v86 chemist words: menu words and desk words match, shop-code words and others do not", () => {
+  for (const w of ["chemist", "Chemist", "కెమిస్ట్", "pharmacy", "medical shop", "మెడికల్ షాప్"]) { assert(CHEMIST_MENU_WORD.test(w), w); assert(!CHEMIST_DESK_WORD.test(w), w); }
+  for (const w of ["rx", "RX", "rx desk", "Rx Desk", "రెక్స్ డెస్క్"]) { assert(CHEMIST_DESK_WORD.test(w), w); assert(!CHEMIST_MENU_WORD.test(w), w); }
+  for (const w of ["shop", "myshop", "hi", "chemist near me", "rxx", "my chemist", "doctor", "hm.r.chemist"]) { assert(!CHEMIST_MENU_WORD.test(w) && !CHEMIST_DESK_WORD.test(w), w); }
+  assert(roleScreen("hm.r.chemist", "te", "")![0]!.cta!.url.endsWith("/rx-desk"));
 });

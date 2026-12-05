@@ -58,7 +58,7 @@ import { isHeldStatus, signalsOf, type Signal } from "./guard.ts";
 import { handleBizMenu, type BizMenuOps, type BizSession } from "./bizmenu.ts";
 import type { EntryRow, StaffRow } from "./real.ts";
 import { chemistAi, wantsChemAi, type ChemAiOps } from "./chemai.ts";
-import { ROLE_SCREENS, appScreen, familyScreen, homeTap, nityaScreen, roleFromWords, roleOf, roleScreen, screenButton } from "./homemenu.ts";
+import { CHEMIST_DESK_WORD, CHEMIST_MENU_WORD, ROLE_SCREENS, appScreen, familyScreen, homeTap, nityaScreen, roleFromWords, roleOf, roleScreen, screenButton } from "./homemenu.ts";
 import { handleRoleMenu, rowTap, type RoleMenuOps } from "./rolemenu.ts";
 import { cleanBody, hostsFrom } from "./chatonly.ts";
 import { handleClasses, type LtOps } from "./classes.ts";
@@ -479,7 +479,20 @@ export async function processRow(id: number, deps0: Deps, env: Env) {
       // v86: "Hi Chemist AI" / "Hi Pujari" … (typed, spoken, or filled in by a wa.me link) counts as a tap on that row.
       const rid0 = m.media ? "" : (m.text || "").trim();
       const rid = roleFromWords(rid0) ?? rid0;
-      // v86: 💊 Chemist AI — the role row, or Chemist / Medical shop / మెడికల్ షాప్ (typed or spoken) → Rx Desk.
+      // v86 (#595): typed CHEMIST / కెమిస్ట్ keep their chat menu and add Rx Desk; RX / RX DESK send Rx Desk alone. Rx Desk is the
+      // Chemist AI reply (one-time signed-in link for a shop member) when it can be made, else the plain Rx Desk button.
+      if (CHEMIST_MENU_WORD.test(rid) || CHEMIST_DESK_WORD.test(rid)) {
+        const busy = deps.chemai?.busy ? await deps.chemai.busy(m.from).catch(() => false) : false;
+        const ai = deps.chemai && !busy && !held.has(m.from) ? await chemistAi(m.from, lang, deps.chemai).catch(() => null) : null;
+        const page = ai ?? roleScreen("hm.r.chemist", lang, appUrl);
+        if (page) {
+          if (deps.roleLog) await deps.roleLog(m.from, "chemist").catch(() => log("role_log_failed", { role: "chemist" }));
+          if (CHEMIST_DESK_WORD.test(rid)) return page;
+          const menu = await hookInner(m, lang).catch(() => null);
+          return [...(menu == null ? [] : Array.isArray(menu) ? menu : [menu]), ...page];
+        }
+      }
+      // v86: 💊 Chemist AI — the role row, "Hi Chemist AI", or Chemist AI / 💊 (typed or spoken) → Rx Desk alone.
       if (rid && deps.chemai && !held.has(m.from) && await wantsChemAi(m.from, rid, deps.chemai)) {
         if (deps.roleLog) await deps.roleLog(m.from, "chemist").catch(() => deps.log("role_log_failed", { role: "chemist" }));
         return await chemistAi(m.from, lang, deps.chemai);
