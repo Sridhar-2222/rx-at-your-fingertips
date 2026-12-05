@@ -84,6 +84,7 @@
 //        → education → experience → details → proof → HJ-n; employers POST JOB with the same lists.
 // v29d = one number, many roles: the menu opened last wins (a "1" in the Jobs menu is not "I'm coming" to a passenger).
 // v55 = v54 + Temple Doorway Pujari page (PUJARI in WhatsApp, /temple?p=1; migration 20261201121000_temple_pujari).
+// v85 = v84 + Hi lists a sixth role, Chemist / shop, whose tap sends a button to the Rx Desk (/rx-desk). Rollback to v84: CODE_ID "v84_b64", CODE_SHA256 "cfcb2fd7869f6c7f1e49838944701877f29d27bba4935408d4529cc36e533a4c", CLIENT_NAME "wf".
 // v84 = v83 + Bharosa Universal Voice AI (business knowledge, multi-turn voice, leads, staff reports, optional audio replies), all behind OFF switches in temple_flows. Rollback to v83: CODE_ID "v83_b64", CODE_SHA256 "08ee0a7cd6e204ab251ff72ed51d1e53198c395416b5fe4d43b9dccb133fdbb7", CLIENT_NAME "fh".
 // v82 = v81 + Hi lists only Sanatana AI, Job seeker, Employer, Circles, Pujari; TEMPLE/గుడి open the Sanatana AI screen. Rollback to v81: CODE_ID "v81_b64", CODE_SHA256 "e247fa63c4161fb1c4af25e83d3df46ed18ff06cf2d98543898b3828f96ff018", CLIENT_NAME "hh".
 // v81 = v80 + the auto service is paused (RTA permission pending): AUTO/DRIVER words, Hi list and buttons no longer open it. Rollback to v80: CODE_ID "v80_b64", CODE_SHA256 "f35d28db6e78d31e8db371dd8a754ba46c4b5510e8d4f233fb11af1a2344d57c", CLIENT_NAME "dh".
@@ -162,8 +163,8 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 // v66 = v65 + a named screen button after each Hi-list tap (kids, auto, temple, circle). Rollback to v65: CODE_ID "v65_b64", CODE_SHA256 "671073c49e63f376740bbb031842b4aaa8c0e72abe0573ea0b700bf40d658366", CLIENT_NAME "Bm".
 // v65 = v64 + Family Safety row (hm.family). Rollback to v64: CODE_ID "v64_b64", CODE_SHA256 "1c294c535b4fd0973264f1c476990026f5a86869513c9091194ad6c840e1682a", CLIENT_NAME "Nm".
 // v64 = v63 + Nitya Bhakti button (Hi list hm.nitya, typed NITYA, Temple menu). Rollback to v63: CODE_ID "v63_b64", CODE_SHA256 "a33987eb460b3981447127aa35b8f461e602245a6679df4b70782f78c5d1c78d", CLIENT_NAME "Cm".
-const CODE_ID = "v84_b64";
-const CODE_SHA256 = "cfcb2fd7869f6c7f1e49838944701877f29d27bba4935408d4529cc36e533a4c";
+const CODE_ID = "v85_b64";
+const CODE_SHA256 = "c2adb58b76910032b35d214af4debdbc4163ada8c02f1d3ed588c1b3deb4d353";
 const CLIENT_NAME = "wf"; // the bundle's local name for createClient (v70: Km, v71: ah; earlier: v29e: eo, v30: uo, v31: co, v32: Oo, v33: Wo, v34: es, v35: Bs, v36: pa, v36b: ha, v36c: ga, v36d: ba, v37: Ka, v38: bu, v39: bu, v40: Vu, v41: Xu, v42: gc, v43: Zc, v44: Gl, v45: Gl, v46: Vl, v47: Id, v48: zd, v49: Vd, v50: Qd, v50b: ep, v51: Dp, v51b: Mp, v51c: Mp, v52: tm)
 function fail(msg) {
   console.error("boot_failed", msg);
