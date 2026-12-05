@@ -38,6 +38,7 @@ const LEGACY_ROWS: Record<string, [string, string, string, string, string]> = {
 export const HOME_ROWS: Record<string, [string, string, string, string]> = {
   "hm.r.devotee": ["🛕 సనాతన AI", "🛕 Sanatana AI", "ఆలయాలు, ప్రార్థన, నిత్య కార్యక్రమాలు", "Temples, prayer, daily practice"],
   "hm.r.pujari": ["🪔 పూజారి", "🪔 Pujari", "గుడి సేవలు, ప్రకటనలు", "Temple services, notices"],
+  "hm.r.chemist": ["🏪 కెమిస్ట్ / షాప్", "🏪 Chemist / shop", "Rx డెస్క్: డబ్బు, బాకీలు, సిబ్బంది", "Rx Desk: money, dues, staff"],
   "hm.r.jobseeker": ["💼 ఉద్యోగార్థి", "💼 Job seeker", "ఉద్యోగం వెతకండి", "Find a job"],
   "hm.r.employer": ["🏢 యజమాని", "🏢 Employer", "ఉద్యోగం ఇవ్వండి", "Post a job"],
   "hm.r.youth": ["🎉 యువత", "🎉 Youth", "సర్కిల్స్, ఫోటోలు, ఛాలెంజ్", "Circles, photos, challenges"],
@@ -47,6 +48,7 @@ export const HOME_ROWS: Record<string, [string, string, string, string]> = {
 export const ROLE_SCREENS: Record<string, { path: string; word?: string; label: [string, string]; fallback?: [string, string] }> = {
   "hm.r.devotee": { path: "/temple/space", word: "SANATANA", label: ["సనాతన AI స్క్రీన్", "Sanatana AI screen"] },
   "hm.r.pujari": { path: "/temple?p=1", word: "TEMPLE SCREEN", label: ["పూజారి స్క్రీన్", "Pujari screen"] },
+  "hm.r.chemist": { path: "/rx-desk", label: ["Rx డెస్క్", "Rx Desk"] },
   "hm.r.jobseeker": { path: "/jobzone", label: ["ఉద్యోగాల స్క్రీన్", "Jobs screen"] },
   "hm.r.employer": { path: "/jobzone", label: ["యజమాని స్క్రీన్", "Employer screen"] },
   "hm.r.youth": { path: "/screens", word: "SCREEN CIRCLE", label: ["సర్కిల్స్ స్క్రీన్", "Circles screen"] },
