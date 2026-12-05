@@ -1,5 +1,5 @@
 import { assertEquals, assert } from "jsr:@std/assert@1";
-import { handleMock, scoreAnswer, questions, feedback, type MockOps, type MockState } from "./mock.ts";
+import { handleMock, speechPoints, scoreAnswer, questions, feedback, type MockOps, type MockState } from "./mock.ts";
 
 function ops(init: MockState | null = null, other = false): MockOps & { st: MockState | null } {
   const o = { st: init, async state() { return { mock: o.st, other }; }, async set(_n: string, s: MockState) { o.st = s; }, async clear() { o.st = null; } };
@@ -8,7 +8,7 @@ function ops(init: MockState | null = null, other = false): MockOps & { st: Mock
 const msg = (text: string) => ({ id: "x", from: "91999", text, kind: "text", phoneNumberId: null });
 
 Deno.test("mock: five questions per sector, sector-first then general", () => {
-  for (let g = 0; g < 8; g++) assertEquals(questions(g).length, 5);
+  for (let g = 0; g < 10; g++) assertEquals(questions(g).length, 5);
   assertEquals(questions(-1).length, 5);
 });
 Deno.test("mock: scoring rewards length, an example and a real answer", () => {
@@ -38,3 +38,14 @@ Deno.test("mock: ordinary words with no mock step are left to the rest of the bo
   assertEquals(await handleMock(msg("Hi"), "en", ops({ step: "sector" })), undefined);
 });
 Deno.test("mock: feedback never empty", () => { assertEquals(feedback("te", [0, 0, 0, 0, 0]).length, 2); });
+
+Deno.test("mock: Doctors (9) and Government (10) have their own questions; speech score counts respect, sentences, no slang", async () => {
+  assert(questions(8)[1]!.en.includes("patient"));
+  assert(questions(9)[1]!.en.includes("public service"));
+  const o = ops(); await handleMock(msg("MOCK"), "en", o);
+  assert(String(await handleMock(msg("10"), "en", o)).startsWith("Question 1/5"));
+  const good = speechPoints(["Thank you sir. I worked 3 years in this line.", "Yes madam, I can join in two weeks.", "I handled 20 cases a day with care."]);
+  assertEquals(good.pts, 5);
+  const bad = speechPoints(["ok bro", "yes", "no"]);
+  assertEquals(bad.pts, 0);
+});
