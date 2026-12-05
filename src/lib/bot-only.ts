@@ -49,6 +49,7 @@ export const KEPT_SECTIONS = [
   "/jobzone",
   "/screens",
   "/life",
+  "/circles",
 ] as const;
 
 /** Rx Desk (owner job card "RX FINGERTIP CUSTOMER-CENTRIC REDESIGN", 4 Dec 2026): the chemist owner's and staff's
