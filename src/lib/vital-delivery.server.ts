@@ -1,6 +1,15 @@
 import { createClient } from '@supabase/supabase-js';
 import { vitalDay } from './vital-check';
 // No browser imports. Credentials are deployment secrets, never VITE_* values.
+export type VitalRow={day:string;metric:string;method:string;source:string;unit:string|null;reading_count:number;minimum:number|null;maximum:number|null;latest:number|null};
+const SHEET_KEYS=['day','metric','method','source','unit','reading_count','minimum','maximum','latest'] as const;
+/** What the n8n receiver gets: aggregate numbers (only with sharing on) and a fixed app path. Never Vault files,
+ *  storage paths, signed links, names, or database credentials; consent and STOP are checked by the app first. */
+export function vitalReceiverBody(x:{id:string;patientRef:string;day:string;rows:VitalRow[]|null;phone:string|null}){
+ const sheets=x.rows?x.rows.map(r=>Object.fromEntries(SHEET_KEYS.map(k=>[k,r[k]??null]))):null;
+ return {event:'vital.daily',id:x.id,patient_ref:x.patientRef,day:x.day,time_zone:'Asia/Kolkata',sheets,
+  whatsapp:x.phone?{to:x.phone,template:'vital_daily_report_ready',report_path:'/my-health#vital-check',contains_health_values:false}:null};
+}
 export async function deliverVitalReports(request: Request): Promise<Response> {
  const env=process.env;
  const secret=env['VITAL_CRON_SECRET'],webhook=env['VITAL_N8N_WEBHOOK_URL'],n8nSecret=env['VITAL_N8N_SECRET'];
@@ -41,7 +50,7 @@ export async function deliverVitalReports(request: Request): Promise<Response> {
    }
    if(!current.share_workflow&&!phone){skipped++;await db.from('vital_deliveries').update({status:'pending'}).eq('user_id',p.user_id).eq('day',day);continue;}
    const id=`vital-v1:${p.user_id}:${day}`;
-   const response=await fetch(endpoint,{method:'POST',redirect:'error',headers:{'content-type':'application/json','authorization':`Bearer ${n8nSecret}`,'idempotency-key':id},body:JSON.stringify({event:'vital.daily',id,patient_ref:p.user_id,day,time_zone:'Asia/Kolkata',sheets:current.share_workflow?rows:null,whatsapp:phone?{to:phone,template:'vital_daily_report_ready',report_path:'/my-health#vital-check',contains_health_values:false}:null}),signal:AbortSignal.timeout(10000)});
+   const response=await fetch(endpoint,{method:'POST',redirect:'error',headers:{'content-type':'application/json','authorization':`Bearer ${n8nSecret}`,'idempotency-key':id},body:JSON.stringify(vitalReceiverBody({id,patientRef:p.user_id,day,rows:current.share_workflow?rows??[]:null,phone})),signal:AbortSignal.timeout(10000)});
    // Receiver acknowledges only after its persistent idempotency check + processing.
    if(!response.ok)throw Error('delivery');const ack=await response.json();if(ack.accepted!==true||ack.id!==id)throw Error('ack');
    const {error:updateError}=await db.from('vital_deliveries').update({status:'delivered',delivered_at:new Date().toISOString()}).eq('user_id',p.user_id).eq('day',day);if(updateError)throw Error('receipt');delivered++;
