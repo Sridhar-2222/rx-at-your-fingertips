@@ -12,7 +12,16 @@ import { reachAreasFor } from "./reach-home";
 export const BOT_ONLY = true;
 
 /** Pages that stay: required legal pages (Meta / Google), contact, and linking an email account to a WhatsApp number. */
-export const KEPT_PATHS = ["/privacy", "/pages-privacy", "/delete-account", "/terms", "/contact", "/auth", "/reset-password", "/whatsapp-link"] as const;
+export const KEPT_PATHS = [
+  "/privacy",
+  "/pages-privacy",
+  "/delete-account",
+  "/terms",
+  "/contact",
+  "/auth",
+  "/reset-password",
+  "/whatsapp-link",
+] as const;
 
 /** Sections that stay open with all their pages. Groups (owner, 30 Nov 2026: "Open groups"): WhatsApp bots cannot run
  *  group chats, so Groups is the one Bharose AI Store feature kept open in bot-only mode (docs/PLAN-WA-FIRST.md rule 3).
@@ -26,7 +35,21 @@ export const KEPT_PATHS = ["/privacy", "/pages-privacy", "/delete-account", "/te
 // Vault + one-time links (owner, 5 Dec 2026, "MANDATORY — ANDROID APP": a WhatsApp Vault link must open the installed
 // app): /go/<code> signs in from the bot and /vault… is the Store it opens, in the browser and in the Android app
 // (android-shell intent filter). Pages behind them that stay hidden still show the WhatsApp screen.
-export const KEPT_SECTIONS = ["/vault", "/go", "/kids", "/learn-teach", "/temple", "/driver", "/circle", "/passenger", "/family", "/personal", "/jobzone", "/screens", "/life"] as const;
+export const KEPT_SECTIONS = [
+  "/vault",
+  "/go",
+  "/kids",
+  "/learn-teach",
+  "/temple",
+  "/driver",
+  "/circle",
+  "/passenger",
+  "/family",
+  "/personal",
+  "/jobzone",
+  "/screens",
+  "/life",
+] as const;
 
 /** Rx Desk (owner job card "RX FINGERTIP CUSTOMER-CENTRIC REDESIGN", 4 Dec 2026): the chemist owner's and staff's
  *  screen workspace, and the existing chemist screens its six goals and "All tools" open (they must stay reachable).
@@ -35,53 +58,117 @@ export const RX_DESK_OPEN = true;
 const toolPath = (to: string) => to.split("?")[0]!.replace(/\/+$/, "");
 /** Personal (patient-side) screens linked from the chemist menu stay with the bot, as before. */
 const NOT_SHOP_WORK = new Set(["/my-health", "/doctors", "/learn"]);
-export const RX_DESK_SECTIONS: string[] = [...new Set([
-  "/rx-desk", "/talk",
-  // Rx Desk AI "Bring my shop in" (job card 5 Dec 2026): product photos one by one / many at once, and their Check & confirm.
-  "/photo-pilot", "/photo-batch", "/photo-check",
-  ...GOALS.flatMap((g) => g.tools.flatMap((t) => ("to" in t ? [toolPath(t.to)] : []))).map((x) => (x.startsWith("/biz/") ? "/biz" : x)),
-  ...reachAreasFor("chemist").flatMap((a) => a.items.flatMap((i) => (i.to ? [toolPath(i.to)] : []))),
-  // Chemist AI master structure (5 Dec 2026): the four quadrants open only these existing screens.
-  ...QUADRANT_PATHS.map(toolPath).map((x) => (x.startsWith("/biz/") ? "/biz" : x)),
-])].filter((x) => !NOT_SHOP_WORK.has(x));
+export const RX_DESK_SECTIONS: string[] = [
+  ...new Set([
+    "/rx-desk",
+    "/talk",
+    // Rx Desk AI "Bring my shop in" (job card 5 Dec 2026): product photos one by one / many at once, and their Check & confirm.
+    "/photo-pilot",
+    "/photo-batch",
+    "/photo-check",
+    ...GOALS.flatMap((g) => g.tools.flatMap((t) => ("to" in t ? [toolPath(t.to)] : []))).map((x) =>
+      x.startsWith("/biz/") ? "/biz" : x,
+    ),
+    ...reachAreasFor("chemist").flatMap((a) =>
+      a.items.flatMap((i) => (i.to ? [toolPath(i.to)] : [])),
+    ),
+    // Chemist AI master structure (5 Dec 2026): the four quadrants open only these existing screens.
+    ...QUADRANT_PATHS.map(toolPath).map((x) => (x.startsWith("/biz/") ? "/biz" : x)),
+  ]),
+].filter((x) => !NOT_SHOP_WORK.has(x));
 
 /** Does this pathname still show its own page in bot-only mode? ("/" shows the bot landing instead.) */
 export function pageStays(pathname: string): boolean {
   if (!BOT_ONLY) return true;
   const p = pathname.replace(/\/+$/, "") || "/";
   const under = (s: string) => p === s || p.startsWith(`${s}/`);
-  return (KEPT_PATHS as readonly string[]).includes(p) || KEPT_SECTIONS.some(under) || (RX_DESK_OPEN && RX_DESK_SECTIONS.some(under));
+  return (
+    (KEPT_PATHS as readonly string[]).includes(p) ||
+    KEPT_SECTIONS.some(under) ||
+    (RX_DESK_OPEN && RX_DESK_SECTIONS.some(under))
+  );
 }
 
 export const BOT_CHAT_URL = `https://wa.me/${WHATSAPP_BOT_NUMBER}?text=Hi`;
 /** Opens the bot chat with the word already typed (the person only taps Send). */
-export const botChatWith = (word: string) => `https://wa.me/${WHATSAPP_BOT_NUMBER}?text=${encodeURIComponent(word)}`;
+export const botChatWith = (word: string) =>
+  `https://wa.me/${WHATSAPP_BOT_NUMBER}?text=${encodeURIComponent(word)}`;
 /** Owner, 5 Dec 2026: a link with the name and "Hi" lands on the same Rx Desk as the Hi-list row (bot v86 roleFromWords). */
 export const CHEM_AI_WORD = "Hi Chemist AI";
 export const CHEM_AI_CHAT_URL = botChatWith(CHEM_AI_WORD);
 
 type T = { en: string; te: string };
 export const botOnlyText: {
-  title: T; chat: T; emergency: T; hidden: T; linkEmail: T; groups: { icon: string; name: T; does: T }[];
-  privacy: T; deleteAccount: T; terms: T; contact: T; lang: T; rxDesk: T; chemAiChat: T;
+  title: T;
+  chat: T;
+  emergency: T;
+  hidden: T;
+  linkEmail: T;
+  groups: { icon: string; name: T; does: T; to: string; word: string }[];
+  privacy: T;
+  deleteAccount: T;
+  terms: T;
+  contact: T;
+  lang: T;
+  rxDesk: T;
+  chemAiChat: T;
 } = {
-  title: { en: "Bharose AI on WhatsApp", te: "భరోసే AI — WhatsApp లో" },
+  title: { en: "Fingertip AI", te: "ఫింగర్‌టిప్ AI" },
   chat: { en: "Chat on WhatsApp", te: "WhatsApp లో చాట్ చేయండి" },
   emergency: { en: "Emergency: call 108", te: "అత్యవసరం: 108 కి కాల్ చేయండి" },
-  hidden: { en: "This page is not open now — this work happens in the WhatsApp chat.", te: "ఈ పేజీ ఇప్పుడు తెరవదు — ఈ పని WhatsApp చాట్‌లో జరుగుతుంది." },
-  linkEmail: { en: "Already signed in with email before? Link your WhatsApp number once", te: "ఇంతకు ముందు ఈమెయిల్‌తో సైన్ ఇన్ అయ్యారా? మీ WhatsApp నంబర్‌ను ఒక్కసారి లింక్ చేయండి" },
+  hidden: {
+    en: "This page is not open now. Pick one below.",
+    te: "ఈ పేజీ ఇప్పుడు తెరవదు. కింద ఒకటి ఎంచుకోండి.",
+  },
+  linkEmail: {
+    en: "Already signed in with email before? Link your WhatsApp number once",
+    te: "ఇంతకు ముందు ఈమెయిల్‌తో సైన్ ఇన్ అయ్యారా? మీ WhatsApp నంబర్‌ను ఒక్కసారి లింక్ చేయండి",
+  },
   groups: [
-    { icon: "👪", name: { en: "Patients and families", te: "రోగులు, కుటుంబాలు" }, does: { en: "Hospital phone numbers, 108, book an auto, keep your papers safe", te: "ఆసుపత్రి ఫోన్ నంబర్లు, 108, ఆటో బుకింగ్, మీ పత్రాలు భద్రంగా" } },
-    { icon: "🏪", name: { en: "Shops and distributors", te: "షాపులు, డిస్ట్రిబ్యూటర్లు" }, does: { en: "Today's money, dues, staff and GST dates; your shop with photos and prices", te: "ఈరోజు డబ్బు, బాకీలు, సిబ్బంది, GST తేదీలు; ఫోటోలు, ధరలతో మీ షాప్" } },
-    { icon: "🛺", name: { en: "Auto and goods drivers", te: "ఆటో, గూడ్స్ డ్రైవర్లు" }, does: { en: "Rides come to you in the chat", te: "రైడ్లు చాట్‌లోనే మీకు వస్తాయి" } },
-    { icon: "💼", name: { en: "Jobs", te: "ఉద్యోగాలు" }, does: { en: "Find a job or hire staff", te: "ఉద్యోగం వెతకండి లేదా సిబ్బందిని తీసుకోండి" } },
-    { icon: "🤝", name: { en: "Helpers and services", te: "సహాయకులు, సేవలు" }, does: { en: "Workers, services and rent near you", te: "దగ్గరలో పనివారు, సేవలు, అద్దె" } },
+    {
+      icon: "🕉️",
+      name: { en: "Sanatana AI", te: "సనాతన AI" },
+      does: {
+        en: "Temples, prayers, knowledge and daily guidance",
+        te: "గుళ్లు, ప్రార్థన, జ్ఞానం, రోజువారీ మార్గదర్శనం",
+      },
+      to: "/temple/space",
+      word: "Hi Sanatana AI",
+    },
+    {
+      icon: "💊",
+      name: { en: "Chemist AI", te: "కెమిస్ట్ AI" },
+      does: {
+        en: "Rx Desk: money, dues, staff and GST dates",
+        te: "Rx డెస్క్: డబ్బు, బాకీలు, సిబ్బంది, GST తేదీలు",
+      },
+      to: "/rx-desk",
+      word: "Hi Chemist AI",
+    },
+    {
+      icon: "💼",
+      name: { en: "Jobs AI", te: "ఉద్యోగాల AI" },
+      does: { en: "Find a job or hire staff", te: "ఉద్యోగం వెతకండి లేదా సిబ్బందిని తీసుకోండి" },
+      to: "/jobzone",
+      word: "Hi Job seeker",
+    },
+    {
+      icon: "🤝",
+      name: { en: "Youth Circles", te: "యువత సర్కిల్స్" },
+      does: { en: "Circles, games and friends", te: "సర్కిల్స్, ఆటలు, స్నేహితులు" },
+      to: "/screens",
+      word: "Hi Youth",
+    },
   ],
+
   privacy: { en: "Privacy", te: "గోప్యత" },
   deleteAccount: { en: "Delete account", te: "ఖాతా తొలగింపు" },
   terms: { en: "Terms", te: "నిబంధనలు" },
   contact: { en: "Contact", te: "సంప్రదించండి" },
   lang: { en: "తెలుగు", te: "English" },
-  rxDesk: { en: "Chemist owner or staff? Open Rx Desk", te: "కెమిస్ట్ యజమాని లేదా సిబ్బందా? Rx డెస్క్ తెరవండి" },
+  rxDesk: {
+    en: "Chemist owner or staff? Open Rx Desk",
+    te: "కెమిస్ట్ యజమాని లేదా సిబ్బందా? Rx డెస్క్ తెరవండి",
+  },
   chemAiChat: { en: "Chemist AI on WhatsApp", te: "WhatsApp లో కెమిస్ట్ AI" },
 };
