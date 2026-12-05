@@ -2,12 +2,12 @@ import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import {
   DEMO_COPY,
-  A_BLOCKS,
-  I_BLOCKS,
+  TEMPLE_BLOCKS,
+  LEFT_PILLAR,
+  RIGHT_PILLAR,
   ROW_BLOCKS,
   OTHERS_BLOCK,
   SADHANA_BLOCK,
-  LIFE_BLOCK,
   OTHER_SERVICES,
   PALETTES,
   VIEWS,
@@ -23,18 +23,23 @@ describe("Sanatana AI (issue #537)", () => {
     expect(all).not.toMatch(/₹|100 రోజు|సభ్యత్వ|ఉచిత/);
   });
   test("board labels follow the owner's model and every block opens a real screen", () => {
-    expect(A_BLOCKS.map((b) => b.te)).toEqual([
-      "ఆలయాలు",
-      "ఆలయాలు · పుణ్యక్షేత్రాలు",
+    expect(TEMPLE_BLOCKS.map((b) => b.te)).toEqual([
+      "పుణ్యక్షేత్రాలు",
+      "తీర్థయాత్రలు సహాయం",
+      "మన గుడి",
+    ]);
+    expect(LEFT_PILLAR.te).toBe("జీవనం");
+    expect(RIGHT_PILLAR.te).toBe("జ్ఞానం");
+    expect(ROW_BLOCKS.map((b) => b.te)).toEqual([
       "కార్యక్రమాలు",
       "ప్రార్థన",
-      "తీర్థయాత్రలు సహాయం",
+      "సేవలు / వాలంటీర్లు",
+      "ప్రత్యేక, పవిత్ర ఘట్టాలు",
     ]);
-    expect(I_BLOCKS.map((b) => b.te)).toEqual(["సేవలు / వాలంటీర్లు", "జ్ఞానం", "గుడి / దైవ కార్య వేదిక"]);
-    expect(LIFE_BLOCK.te).toBe("జీవన విధానం");
-    expect(ROW_BLOCKS.map((b) => b.te)).toEqual(["ప్రత్యేక, పవిత్ర ఘట్టాలు"]);
     const ids = new Set(
-      [...A_BLOCKS, ...I_BLOCKS, ...ROW_BLOCKS, OTHERS_BLOCK, LIFE_BLOCK, SADHANA_BLOCK].map((b) => b.id),
+      [...TEMPLE_BLOCKS, LEFT_PILLAR, RIGHT_PILLAR, ...ROW_BLOCKS, OTHERS_BLOCK, SADHANA_BLOCK].map(
+        (b) => b.id,
+      ),
     );
     for (const id of ids) expect(VIEWS).toContain(id);
     // every working screen stays reachable from the board
@@ -94,7 +99,6 @@ describe("Sanatana AI (issue #537)", () => {
       "/circle",
       "/learn-teach",
       "/life",
-      "/life/stories",
       "/screens",
       "/temple",
       ...OTHER_SERVICES.map((s) => s.href),
@@ -111,14 +115,16 @@ describe("Sanatana AI (issue #537)", () => {
 
 describe("vedika space", () => {
   test("volunteers, donations and help share one tile; Family Space stays on the big button", () => {
-    expect(I_BLOCKS[0]!.id).toBe("seva");
-    expect(LIFE_BLOCK.id).toBe("jeevana");
-    expect(ROW_BLOCKS.map((b) => b.id)).toEqual(["special"]);
+    expect(ROW_BLOCKS.map((b) => b.id)).toEqual(["daily", "live", "seva", "special"]);
+    expect(LEFT_PILLAR.id).toBe("jeevana");
     expect(paletteOf("seva")).toBe(PALETTES.family);
   });
   test("audio and location migration is additive and keeps the size limits", async () => {
     const { readFileSync } = await import("node:fs");
-    const sql = readFileSync("supabase/migrations/20261203170000_vedika_audio_location.sql", "utf8");
+    const sql = readFileSync(
+      "supabase/migrations/20261203170000_vedika_audio_location.sql",
+      "utf8",
+    );
     expect(sql).not.toMatch(/drop\s+(table|function|column)/i);
     expect(sql).toContain("<= 400000");
     expect(sql).toContain("temple_space_programme_audio");

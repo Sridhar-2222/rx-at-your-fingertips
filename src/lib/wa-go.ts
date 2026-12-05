@@ -41,6 +41,8 @@ export const GO_PATHS = [
   "/gst-invoice",
   // Owner's Google Drive page for the Sanatana AI library (owner only; the page itself checks the owner).
   "/sanatana-drive",
+  // Chemist AI in the bot (owner, 5 Dec 2026): the Rx Desk workspace; owner or employee home comes from shop membership.
+  "/rx-desk",
 ] as const;
 export type FixedGoPath = (typeof GO_PATHS)[number];
 

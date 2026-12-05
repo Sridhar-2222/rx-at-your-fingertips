@@ -15,7 +15,7 @@ export const desk = {
   ghost: "border border-[#2c3d37] bg-[#121b18] text-[#e7efe9] hover:border-[#2fbf71]",
   input: "min-h-12 w-full min-w-0 rounded-xl border border-[#2c3d37] bg-[#0b110f] px-3 text-[#e7efe9] placeholder:text-[#6f8579] focus:border-[#2fbf71] focus:outline-none",
   must: "border-l-4 border-l-[#e5674f]",
-  should: "border-l-4 border-l-[#e2b341]",
+  should: "border-l-4 border-l-[#d9773a]",
   info: "border-l-4 border-l-[#2fbf71]",
 };
 
@@ -66,6 +66,6 @@ export function DeskShopPicker({ list, value, onChange }: { list: MyShop[]; valu
 }
 
 export function Notice({ text, tone = "info" }: { text: string; tone?: "info" | "warn" | "bad" }) {
-  const c = tone === "bad" ? "border-[#e5674f] bg-[#2a1512]" : tone === "warn" ? "border-[#e2b341] bg-[#2a2412]" : "border-[#2fbf71] bg-[#10251a]";
+  const c = tone === "bad" ? "border-[#e5674f] bg-[#2a1512]" : tone === "warn" ? "border-[#d9773a] bg-[#2a1a12]" : "border-[#2fbf71] bg-[#10251a]";
   return <p role="status" className={`rounded-xl border px-3 py-2 text-sm ${c}`}>{text}</p>;
 }

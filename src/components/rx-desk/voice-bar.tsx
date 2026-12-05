@@ -45,7 +45,7 @@ export function VoiceBar({ canDelegate }: { canDelegate: boolean }) {
         <button type="submit" className={`${desk.btn} ${desk.ghost}`}>→</button>
       </form>
       {heard ? <p className={`text-sm ${desk.soft}`}>“{heard}”</p> : null}
-      {unclear ? <p className="text-sm font-semibold text-[#e2b341]">{t(deskUi.notUnderstood)}</p> : null}
+      {unclear ? <p className="text-sm font-semibold text-[#d9773a]">{t(deskUi.notUnderstood)}</p> : null}
     </section>
   );
 }

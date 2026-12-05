@@ -99,7 +99,7 @@ function NewTask({ business, staff, loading }: { business: string; staff: StaffM
         <div className="space-y-1 rounded-xl bg-[#0b110f] p-3 text-sm">
           <p className={desk.soft}>“{heard.text}”</p>
           <p className="font-semibold">{t(deskUi.heardTask)}</p>
-          {heard.problems.map((x) => <p key={x.en} className="text-[#e2b341]">⚠ {t(x)}</p>)}
+          {heard.problems.map((x) => <p key={x.en} className="text-[#d9773a]">⚠ {t(x)}</p>)}
         </div>
       ) : null}
       {loading ? <Loading /> : people.length === 0 ? (

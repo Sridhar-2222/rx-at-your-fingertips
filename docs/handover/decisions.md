@@ -264,3 +264,28 @@ Not changed: nothing live was altered. Next: owner decisions on ka_members and t
 - "AI" task reading is rules-based on the phone (no paid AI service); the owner always confirms. Verification = automatic checks + owner/admin review by someone other than the assignee.
 - Regulated duty (Schedule H/H1 register check) only for staff the owner marks as qualified pharmacist.
 - Benefits: only typed by owner/admin with a source note; realised needs a verified task when linked; estimated and realised never added together.
+
+## Rx Desk AI (job card "RX DESK: ADVANCED CHEMIST AI DEVELOPMENT", 5 Dec 2026) — assumptions taken within the authorised scope
+- Built inside the existing Rx Desk (no new app). Three doors on the owner and staff homes: నా షాప్ AI, ఔషధ విజ్ఞానం, నాకు కావాలి.
+- "AI" answers about the shop are rules on the phone over the shop's own saved records (no model call, nothing guessed; missing facts are said to be missing). Only Scientific Intelligence calls a model: the existing free Google route (callBestFree), question text only, marked "not verified", sources from a fixed list.
+- Composition is never derived from a brand name: a person types/speaks it from the pack and an owner/admin or qualified pharmacist verifies it. The shared composition library learns only from verified packs and holds no shop data; its suggestions must be checked against the pack.
+- Composition match ≠ therapeutic equivalence and ≠ permission to substitute (shown wherever matches appear).
+- Patient purchase memory is limited to patients in the existing patient register with consent recorded; readable by owner/admin, qualified pharmacist or the recorder. Retention period is NOT set yet (owner/legal decision); owner/admin can delete a record.
+- "నాకు కావాలి" pipeline: requests are recorded and shown with every step; the platform owner moves steps and copies a ready brief for a coding agent. No AI-generated code runs in production unreviewed: a feature flag only switches reviewed, merged code on per shop / group / everyone, with version + one-step rollback. "Within 24 hours" is a target for simple requests only, never promised.
+- Purchase check verdicts: "Looks needed" only when the records show a need (low stock, shortage list); otherwise "No warning found — your decision".
+- Bot-only mode: /photo-pilot, /photo-batch, /photo-check added to the Rx Desk open list (product photos are part of "bring my shop in").
+
+## Android app (owner "MANDATORY — ANDROID APP", 5 Dec 2026)
+- Reused android-shell/ (existing Capacitor wrapper, com.rxfingertip.app) instead of a new project; Rx Desk APK unchanged.
+- Bot-only mode now keeps /vault… and /go/… open (reverses the 30 Nov "hide" for these two sections only), because the owner requires a WhatsApp Vault link to open the Vault in the installed app. Owner to confirm at merge; revert = remove "/vault", "/go" from KEPT_SECTIONS.
+- No fixed signing key was created by Claude (repo secrets cannot be set from the session, and the key must be the owner's). Until the owner adds it, links open the app after the phone's "Open by default → Add links" setting.
+
+## Chemist AI master restructuring (owner job card, 5 Dec 2026) — assumptions taken within the authorised scope
+- Built inside Rx Desk (/rx-desk), which is already the chemist entry from WhatsApp (bot "Chemist AI" / one-time /go link). No new app, tables, migrations or paid services.
+- Owner home = one consultant bar (🎙️ speak or type, Telugu/English) + four quadrants × two entries (src/lib/chemist-quadrants.ts). The six goal pages, briefing, staff work and benefits stay; the goals moved under All tools ("earlier view"). Staff home unchanged (staff get no accounting).
+- "Dark corporate colours, no yellow": applies to Rx Desk screens only (the 21/29 Nov light-colour decisions still govern the rest of the site). The Rx Desk amber accent #e2b341 was replaced by burnt orange #d9773a.
+- Consultant understanding is rules on the phone (matchProblems). Only when rules fail AND the chemist taps "Ask free AI" do their words (max 300 characters, nothing else) go to Google's free model (/api/consult-match, existing free key, no paid fallback); the answer is reduced to known problem ids.
+- The business development diary and the money figures are kept ONLY on the phone (localStorage per account + shop) until a reviewed database table exists — the spec in PR #597 allows persistent storage only with RLS and a reviewed migration. Consequence: they do not follow the chemist to another phone. Owner to decide if a synced table is wanted.
+- Financial intelligence = PR #597's calculation core, completed in src/lib/chemist-intelligence.ts (#597's own file is superseded; its spec stays the reference). Rules: unknown ≠ zero; purchases are never COGS (COGS only from the accountant or opening + purchases − closing); reported profit kept apart; primary categories mutually exclusive (branded, generic, surgical, disposables, consumer, other), refrigerated is a separate tag; day book compared, never added, to the month total.
+- The "1,000 chemist challenges and solutions" research is NOT connected: no validated records exist in the repository yet. The problem catalogue (PROBLEMS) is the place to add them once validated.
+- Not built yet (shown without links): home delivery tracking, surgical/equipment supply pool, purchase scheme comparison, counter calculator, chemist-to-chemist, chemist circles, surgical/equipment supplier links.

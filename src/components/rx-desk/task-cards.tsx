@@ -43,8 +43,8 @@ function Head({ task, who }: { task: TaskRow; who?: string }) {
       <div className="flex flex-wrap items-center gap-2">
         <span className="rounded-full border border-[#2c3d37] px-2 py-0.5 text-xs font-bold">{t(STATUS_TEXT[task.status])}</span>
         {late ? <span className="rounded-full bg-[#e5674f] px-2 py-0.5 text-xs font-bold text-[#1a0905]">{lang === "te" ? "ఆలస్యం" : "Overdue"}</span> : null}
-        {isKind(task.kind) && TASK_KINDS[task.kind].regulated ? <span className="rounded-full bg-[#e2b341] px-2 py-0.5 text-xs font-bold text-[#1a1405]">{lang === "te" ? "ఫార్మసిస్ట్ మాత్రమే" : "Pharmacist only"}</span> : null}
-        {task.sent_back > 0 ? <span className="text-xs text-[#e2b341]">↩ {task.sent_back}</span> : null}
+        {isKind(task.kind) && TASK_KINDS[task.kind].regulated ? <span className="rounded-full bg-[#d9773a] px-2 py-0.5 text-xs font-bold text-[#1a1405]">{lang === "te" ? "ఫార్మసిస్ట్ మాత్రమే" : "Pharmacist only"}</span> : null}
+        {task.sent_back > 0 ? <span className="text-xs text-[#d9773a]">↩ {task.sent_back}</span> : null}
       </div>
       <p className="text-lg font-bold leading-snug">{isKind(task.kind) ? TASK_KINDS[task.kind].title[lang] : task.title}</p>
       <p className={`text-sm ${desk.soft}`}>{who ? `${who} · ` : ""}{lang === "te" ? "గడువు" : "Due"} {when(task.due_at, lang)}</p>
@@ -118,7 +118,7 @@ export function StaffTaskCard({ task }: { task: TaskRow }) {
           <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={unsure} onChange={(e) => setUnsure(e.target.checked)} className="h-5 w-5" /> {lang === "te" ? "ఖచ్చితంగా తెలియదు — యజమాని చూడాలి" : "Not sure — owner should look"}</label>
           {"error" in ev ? <Notice tone="bad" text={lang === "te" ? "సంఖ్య సరిగా లేదు (పూర్ణ సంఖ్య మాత్రమే)." : "A number is not valid (whole numbers only)."} /> : null}
           {check && !check.ok ? (
-            <ul className="space-y-1 text-sm text-[#e2b341]">{check.problems.map((c) => <li key={c}>⚠ {t(problemText(c))}</li>)}</ul>
+            <ul className="space-y-1 text-sm text-[#d9773a]">{check.problems.map((c) => <li key={c}>⚠ {t(problemText(c))}</li>)}</ul>
           ) : null}
           <button type="submit" disabled={submit.isPending || uploading || "error" in ev} className={`${desk.btn} ${desk.green} w-full`}>
             ✓ {lang === "te" ? "యజమానికి పంపండి" : "Send to owner"}
