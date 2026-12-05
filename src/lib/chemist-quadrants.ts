@@ -322,6 +322,14 @@ export const QUADRANT_PATHS: string[] = [...new Set([...ENTRIES.flatMap((e) => e
 
 const norm = (t: string) => t.toLowerCase().normalize("NFC").replace(/[.,!?;:'"()]/g, " ").replace(/\s+/g, " ").trim();
 
+/** English words must match whole words ("count" is not in "counter"; "sale" also matches "sales"); Telugu words may
+ *  carry endings (మందులు → మందులతో), so they match inside a word. */
+function has(text: string, part: string): boolean {
+  if (/[^\x00-\x7f]/.test(part)) return text.includes(part);
+  const esc = part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(`(^|[^a-z0-9])${esc}(s|es|ed|ing)?([^a-z0-9]|$)`).test(text);
+}
+
 /** Rules-only matcher: the chemist's own words (typed or spoken) → best problems. No AI, nothing sent anywhere. */
 export function matchProblems(text: string, entry?: EntryId, max = 3): Problem[] {
   const t = ` ${norm(text)} `;
@@ -329,8 +337,8 @@ export function matchProblems(text: string, entry?: EntryId, max = 3): Problem[]
   const scored = PROBLEMS.map((x) => {
     let score = 0;
     // A keyword counts when every one of its words is in the text (in any order, with other words between).
-    for (const w of x.words) { const parts = norm(w).split(" "); if (parts.every((part) => t.includes(part))) score += parts.length + 1; }
-    for (const w of norm(x.title.en).split(" ")) if (w.length > 4 && t.includes(` ${w}`)) score += 0.5;
+    for (const w of x.words) { const parts = norm(w).split(" "); if (parts.every((part) => has(t, part))) score += parts.length + 1; }
+    for (const w of norm(x.title.en).split(" ")) if (w.length > 4 && has(t, w)) score += 0.5;
     if (score && entry && x.entry === entry) score += 0.5;
     return { x, score };
   }).filter((r) => r.score >= 1.5).sort((a, b) => b.score - a.score);

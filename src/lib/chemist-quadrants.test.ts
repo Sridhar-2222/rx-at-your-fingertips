@@ -69,5 +69,7 @@ describe("chemist quadrants", () => {
     expect(matchProblems("అమ్మకాలు బాగున్నా లాభం లేదు")[0]?.id).toBe("no-profit");
     expect(matchProblems("too much dead stock, capital blocked")[0]?.id).toBe("dead-stock");
     expect(matchProblems("hello")).toEqual([]);
+    expect(matchProblems("my counter boy is confused")).toEqual([]); // "count" is not in "counter"
+    expect(matchProblems("we keep buying duplicates")[0]?.id).toBe("duplicate-purchase");
   });
 });
