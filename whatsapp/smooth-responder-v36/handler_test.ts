@@ -404,7 +404,7 @@ Deno.test("v36 role menus: a front-desk role opens its chat list; a row tap runs
   assertEquals(remembered, ["patient"]);
 });
 
-Deno.test("v86 a wa.me link 'Hi Chemist AI' and the typed word both reach Chemist AI (one-time Rx Desk link); plain Hi does not", async () => {
+Deno.test("v87 a wa.me link 'Hi Chemist AI' and the typed word both reach Chemist AI (one-time Rx Desk link); plain Hi does not", async () => {
   const f = fake();
   const asked: string[] = [];
   f.deps.chemai = {

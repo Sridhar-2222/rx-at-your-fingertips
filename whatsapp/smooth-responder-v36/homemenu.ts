@@ -37,7 +37,7 @@ const LEGACY_ROWS: Record<string, [string, string, string, string, string]> = {
  *  and lead everyone into the screen for operation. That is the thumb rule."): Hi asks WHO YOU ARE. A role tap records the
  *  role for that number (wa_roles, a person may hold many) and answers with that role's screen button. */
 export const HOME_ROWS: Record<string, [string, string, string, string]> = {
-  // v86 (owner, 5 Dec 2026: "the WhatsApp role selection menu does not visibly provide a Chemist option"): first row.
+  // v87 (owner, 5 Dec 2026: "the WhatsApp role selection menu does not visibly provide a Chemist option"): first row.
   "hm.r.chemist": ["💊 కెమిస్ట్ AI", "💊 Chemist AI", "మీ షాప్ డెస్క్: యజమాని, ఉద్యోగులు", "Your shop desk: owner and staff"],
   "hm.r.devotee": ["🛕 సనాతన AI", "🛕 Sanatana AI", "ఆలయాలు, ప్రార్థన, నిత్య కార్యక్రమాలు", "Temples, prayer, daily practice"],
   "hm.r.pujari": ["🪔 పూజారి", "🪔 Pujari", "గుడి సేవలు, ప్రకటనలు", "Temple services, notices"],
@@ -61,7 +61,7 @@ export const CHEMIST_MENU_WORD = /^(chemist|chemists|pharmacy|medical shop|మ�
 export const CHEMIST_DESK_WORD = /^(rx|rx desk|rxdesk|rx డెస్క్|రెక్స్ డెస్క్)$/iu;
 export const roleOf = (id: string) => (ROLE_SCREENS[id] ? id.slice(5) : null);
 
-/** v86 (owner, 5 Dec 2026: "a link providing the particular app name with hi, landing on the same page"): "Hi <role name>"
+/** v87 (owner, 5 Dec 2026: "a link providing the particular app name with hi, landing on the same page"): "Hi <role name>"
  *  as one message — what a wa.me link like https://wa.me/917842449808?text=Hi%20Chemist%20AI fills in, or what a person
  *  types or says — opens that role exactly like a tap on its Hi-list row. Plain "Hi" still shows the list, and a name
  *  WITHOUT the greeting keeps whatever it did before (Chemist AI words open Rx Desk on their own; see chemai.ts). */

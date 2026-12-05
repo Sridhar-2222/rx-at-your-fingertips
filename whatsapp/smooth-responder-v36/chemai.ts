@@ -1,4 +1,4 @@
-// v86 (live v85 + this) — 💊 కెమిస్ట్ AI / Chemist AI (owner, 5 Dec 2026, "URGENT — CHEMIST AI ENTRY POINT MISSING": the Hi role list had no
+// v87 (live v86 + this) — 💊 కెమిస్ట్ AI / Chemist AI (owner, 5 Dec 2026, "URGENT — CHEMIST AI ENTRY POINT MISSING": the Hi role list had no
 // Chemist row). One role row and the words Chemist / Medical shop / మెడికల్ షాప్ (typed, or a voice note that became words)
 // open the existing Rx Desk workspace (/rx-desk). Rx Desk itself shows the owner home or the employee home from the shop
 // membership (business_members.role); the bot only says which one and sends a ONE-TIME signed-in link (wa_go_create,

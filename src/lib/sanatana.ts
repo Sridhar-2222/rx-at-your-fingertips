@@ -52,30 +52,28 @@ export type Block = {
   tone: "maroon" | "green" | "brown" | "teal";
 };
 
-/** The A-shaped doorway, top to bottom: apex, crossbar pair, leg pair. */
-export const A_BLOCKS: Block[] = [
-  { id: "temples", icon: "🛕", te: "ఆలయాలు", tone: "maroon" },
-  // Owner, 4 Dec 2026 (#560): upper left = temples and pilgrimage centres (searchable), upper right = programmes and live updates.
-  { id: "temples", icon: "⭐", te: "ఆలయాలు · పుణ్యక్షేత్రాలు", sub: "దేశవ్యాప్త శోధన", tone: "teal" },
+/** Owner, 5 Dec 2026: the home is the heading "సనాతన AI", then the temple shape at the extreme left with three stacked boxes and,
+ *  to its right, two pillars side by side (జీవనం, జ్ఞానం). Top to bottom the temple holds: pilgrimage centres (nationwide search),
+ *  pilgrimage help, our temple. */
+export const TEMPLE_BLOCKS: Block[] = [
+  { id: "temples", icon: "⭐", te: "పుణ్యక్షేత్రాలు", tone: "teal" },
+  { id: "pilgrimage", icon: "🪔", te: "తీర్థయాత్రలు సహాయం", tone: "maroon" },
+  { id: "sadhana", icon: "🛕", te: "మన గుడి", tone: "maroon" },
+];
+/** First pillar: way of life. */
+export const LEFT_PILLAR: Block = { id: "jeevana", icon: "🌿", te: "జీవనం", tone: "brown" };
+/** Second pillar: knowledge. */
+export const RIGHT_PILLAR: Block = { id: "knowledge", icon: "📖", te: "జ్ఞానం", tone: "brown" };
+/** Tiles under the board: every other service stays one tap away. */
+export const ROW_BLOCKS: Block[] = [
   { id: "daily", icon: "🗓", te: "కార్యక్రమాలు", sub: "ప్రత్యక్ష సమాచారం", tone: "green" },
   { id: "live", icon: "🙏", te: "ప్రార్థన", sub: "ప్రత్యక్ష దర్శనం", tone: "maroon" },
-  { id: "pilgrimage", icon: "🪔", te: "తీర్థయాత్రలు సహాయం", tone: "maroon" },
-];
-/** Pillar at the right, top to bottom (owner, 3 Dec 2026: volunteers, donations and help are one tile). */
-export const I_BLOCKS: Block[] = [
   { id: "seva", icon: "🤝", te: "సేవలు / వాలంటీర్లు", tone: "green" },
-  { id: "knowledge", icon: "📖", te: "జ్ఞానం", tone: "brown" },
-  { id: "sadhana", icon: "🛕", te: "గుడి / దైవ కార్య వేదిక", tone: "maroon" },
-];
-/** Full-width box under the row of three (owner, 3 Dec 2026: way of life moved off the heading). */
-export const LIFE_BLOCK: Block = { id: "jeevana", icon: "🌿", te: "జీవన విధానం", tone: "brown" };
-/** Wide tile under the board. */
-export const ROW_BLOCKS: Block[] = [
   { id: "special", icon: "🪔", te: "ప్రత్యేక, పవిత్ర ఘట్టాలు", tone: "maroon" },
 ];
 /** Other Bharose Services (central role registry): a pill beside Help, not a tile. */
 /** Temple / divine works platform: yoga, meditation and bhajan programmes, live or recorded (owner, 3 Dec 2026). */
-export const SADHANA_BLOCK: Block = I_BLOCKS[2]!;
+export const SADHANA_BLOCK: Block = TEMPLE_BLOCKS[2]!;
 /** Admin control panel button beside Mahadev · Pujari. */
 export const ADMIN_BLOCK = { id: "pujari" as View, icon: "🛡", te: "అడ్మిన్" };
 export const OTHERS_BLOCK: Block = { id: "others", icon: "✳", te: "ఇతర సేవలు", tone: "maroon" };
@@ -162,7 +160,14 @@ export function paletteOf(v: View): Palette {
   if (v === "mahadev" || v === "pujari") return PALETTES.mahadev;
   if (v === "live" || v === "temples" || v === "sadhana") return PALETTES.darshan;
   if (v === "daily" || v === "special" || v === "pilgrimage") return PALETTES.programs;
-  if (v === "family" || v === "seva" || v === "others" || v === "devotees" || v === "knowledge" || v === "jeevana")
+  if (
+    v === "family" ||
+    v === "seva" ||
+    v === "others" ||
+    v === "devotees" ||
+    v === "knowledge" ||
+    v === "jeevana"
+  )
     return PALETTES.family;
   if (v === "membership" || v === "support") return PALETTES.membership;
   return PALETTES.home;

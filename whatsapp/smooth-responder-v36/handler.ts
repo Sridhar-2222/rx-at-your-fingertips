@@ -119,7 +119,7 @@ export type Deps = {
   replyOk?(n: string): Promise<boolean>;
   /** v69: remember a role the person picked on the Hi list (wa_roles; many roles per number). Best effort. */
   roleLog?(n: string, role: string): Promise<void>;
-  /** v86: Chemist AI entry (Hi row + chemist words) → Rx Desk. */
+  /** v87: Chemist AI entry (Hi row + chemist words) → Rx Desk. */
   chemai?: ChemAiOps;
   /** v71 (issue #516): the saved Bharose Auto / Bharose Jobs role for a WhatsApp number (wa_entry_prefs). Best effort. */
   entry?: { get(n: string): Promise<EntryPref | null>; set(n: string, p: EntryPref): Promise<void> };
@@ -476,7 +476,7 @@ export async function processRow(id: number, deps0: Deps, env: Env) {
     // a tap on a Hi-list row answers as before AND adds one button named after that feature that opens its screen.
     const hook = hookInner ? async (m: Parameters<typeof handleOps>[0], lang: Lang) => {
       // v69: a tap on a role row — remember the role, then open that role's screen (a page button, or the one-time link its own chat word makes).
-      // v86: "Hi Chemist AI" / "Hi Pujari" … (typed, spoken, or filled in by a wa.me link) counts as a tap on that row.
+      // v87: "Hi Chemist AI" / "Hi Pujari" … (typed, spoken, or filled in by a wa.me link) counts as a tap on that row.
       const rid0 = m.media ? "" : (m.text || "").trim();
       const rid = roleFromWords(rid0) ?? rid0;
       // v86 (#595): typed CHEMIST / కెమిస్ట్ keep their chat menu and add Rx Desk; RX / RX DESK send Rx Desk alone. Rx Desk is the
@@ -492,7 +492,7 @@ export async function processRow(id: number, deps0: Deps, env: Env) {
           return [...(menu == null ? [] : Array.isArray(menu) ? menu : [menu]), ...page];
         }
       }
-      // v86: 💊 Chemist AI — the role row, "Hi Chemist AI", or Chemist AI / 💊 (typed or spoken) → Rx Desk alone.
+      // v87: 💊 Chemist AI — the role row, "Hi Chemist AI", or Chemist AI / 💊 (typed or spoken) → Rx Desk alone.
       if (rid && deps.chemai && !held.has(m.from) && await wantsChemAi(m.from, rid, deps.chemai)) {
         if (deps.roleLog) await deps.roleLog(m.from, "chemist").catch(() => deps.log("role_log_failed", { role: "chemist" }));
         return await chemistAi(m.from, lang, deps.chemai);
@@ -1944,7 +1944,7 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
     },
     care,
     chem,
-    // v86: Chemist AI → Rx Desk (one-time signed-in link for a linked shop member; words wait for any open step).
+    // v87: Chemist AI → Rx Desk (one-time signed-in link for a linked shop member; words wait for any open step).
     chemai: {
       appBase: chem.appBase,
       linked: chem.linked,

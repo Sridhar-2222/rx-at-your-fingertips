@@ -52,7 +52,7 @@ Deno.test("v66 screen buttons: kids, auto, temple carry a named button; papers h
 });
 
 Deno.test("v69 role entry: Hi lists roles only; every role has a screen and a clean button", () => {
-  // v86: 💊 Chemist AI first; handler.ts answers it with chemai.ts (one-time Rx Desk link); ROLE_SCREENS is the plain fallback.
+  // v87: 💊 Chemist AI first; handler.ts answers it with chemai.ts (one-time Rx Desk link); ROLE_SCREENS is the plain fallback.
   assertEquals(Object.keys(HOME_ROWS).length, 6);
   assertEquals(Object.keys(HOME_ROWS).sort(), Object.keys(ROLE_SCREENS).sort());
   const b = outBody(homeMenu("te")[0]!, "919000000001") as Record<string, any>;
@@ -69,7 +69,7 @@ Deno.test("v69 role entry: Hi lists roles only; every role has a screen and a cl
   assert(!("hm.r.passenger" in HOME_ROWS) && !("hm.r.driver" in HOME_ROWS) && !("hm.auto" in HOME_ROWS), "auto rows are paused");
 });
 
-Deno.test("v86 Hi + role name (typed, spoken or from a wa.me link) opens that role like a row tap", () => {
+Deno.test("v87 Hi + role name (typed, spoken or from a wa.me link) opens that role like a row tap", () => {
   for (const t of ["Hi Chemist AI", "hi chemist", "Hello, Medical shop!", "Hi 💊 Chemist AI", "హాయ్ కెమిస్ట్ AI", "నమస్తే మెడికల్ షాప్", "Hi Rx Desk", "Hii pharmacy"]) assertEquals(roleFromWords(t), "hm.r.chemist", t);
   assertEquals(roleFromWords("Hi Sanatana AI"), "hm.r.devotee");
   assertEquals(roleFromWords("hi pujari"), "hm.r.pujari");
