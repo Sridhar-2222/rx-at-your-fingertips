@@ -2,9 +2,9 @@
 // (length, an example or number, words of that sector); at the end: a score, what was good, what to improve, and a way to bring friends.
 // No outside AI and no cost: answers are never sent anywhere. State lives in wa_pending (action "mock", 30 minutes), no new table.
 import type { Inbound, Lang, Out } from "./bot.ts";
-import { GROUPS, OTHER, groupText, pickGroup } from "./jobcats.ts";
+import { GROUPS } from "./jobcats.ts";
 
-export type MockState = { step: "sector" } | { step: "ask"; g: number; i: number; pts: number[] };
+export type MockState = { step: "sector" } | { step: "ask"; g: number; i: number; pts: number[]; ans?: string[] };
 export type MockOps = {
   state(n: string): Promise<{ mock: MockState | null; other: boolean }>;
   set(n: string, s: MockState): Promise<void>;
@@ -42,6 +42,10 @@ const SECTOR: Q[][] = [
    { te: "మీ పనిని ఎలా చూపిస్తారు? ఫోటో, వీడియో ఉందా?", en: "How do you show your work? Photos or video?" }],
   [{ te: "మీ ఆట లేదా ఫిట్‌నెస్‌లో సాధించినవి ఏమిటి?", en: "What have you achieved in your sport or fitness?" },
    { te: "ఇతరులకు నేర్పించడం లేదా టీమ్‌గా ఆడడం ఎలా చేస్తారు?", en: "How do you teach others or play as a team?" }],
+  [{ te: "రోగికి తీవ్రమైన వ్యాధి గురించి ఎలా చెప్తారు? రోగి బంధువులతో ఎలా మాట్లాడతారు?", en: "How do you break serious news to a patient and talk to the family?" },
+   { te: "అత్యవసర కేసు వచ్చినప్పుడు మీరు వేసే మొదటి అడుగులు ఏమిటి?", en: "What are your first steps when an emergency case arrives?" }],
+  [{ te: "ప్రభుత్వ ఉద్యోగంలో ప్రజల సేవ అంటే ఏమిటి? ఒక ఉదాహరణ చెప్పండి.", en: "What does public service mean in a government job? Give an example." },
+   { te: "నియమాలు, పై అధికారి ఆదేశం మధ్య తేడా వస్తే ఏం చేస్తారు?", en: "What do you do if a rule and a superior's order differ?" }],
 ];
 export function questions(g: number): Q[] {
   const own = SECTOR[g];
@@ -56,12 +60,28 @@ export function scoreAnswer(text: string): { pts: number; long: boolean; example
   const polite = t.length >= 15 && !/^(ok|yes|no|అవును|కాదు|తెలీదు|తెలియదు|idk)$/iu.test(t);
   return { pts: (long ? 1 : 0) + (example ? 1 : 0) + (polite ? 1 : 0), long, example, polite };
 }
-const sectorText = (l: Lang) => T(l, "🎤 మాక్ ఇంటర్వ్యూ\nమీ రంగం ఏది? నంబర్ పంపండి:\n", "🎤 Mock interview\nWhich sector? Send the number:\n") + groupText(l, "seeker").split("\n").slice(1).join("\n");
+const EXTRA = [["🩺 డాక్టర్లు", "🩺 Doctors"], ["🏛️ ప్రభుత్వ ఉద్యోగం", "🏛️ Government job"], ["✨ ఇతర / సాధారణం", "✨ Other / general"]] as const;
+/** Professional speech, 0–5 over all answers: respectful words, whole sentences, clear structure (no slang or one-word replies). */
+export function speechPoints(answers: string[]): { pts: number; polite: boolean; sentences: boolean; slang: boolean } {
+  const all = answers.join(" ");
+  const polite = /(sir|madam|ma'am|thank|please|respect|అండి|గారు|ధన్యవాదాలు|దయచేసి|నమస్కారం)/iu.test(all);
+  const sentences = answers.filter((a) => (a.match(/[.!?।]|\n/g)?.length ?? 0) >= 1 || a.trim().split(/\s+/).length >= 8).length >= Math.ceil(answers.length * 0.6);
+  const slang = /(\bbro\b|\bmacha\b|\bra\b|\bduh\b|\blol\b|ఒరేయ్|మామ)/iu.test(all);
+  return { pts: (polite ? 2 : 0) + (sentences ? 2 : 0) + (slang ? 0 : 1), polite, sentences, slang };
+}
+const sectorText = (l: Lang) => T(l, "🎤 మాక్ ఇంటర్వ్యూ\nమీ రంగం ఏది? నంబర్ పంపండి:\n", "🎤 Mock interview\nWhich sector? Send the number:\n")
+  + GROUPS.map((g, i) => `${i + 1}. ${g.emoji} ${l === "te" ? g.te : g.en}`).join("\n") + "\n" + EXTRA.map((e, i) => `${GROUPS.length + 1 + i}. ${l === "te" ? e[0] : e[1]}`).join("\n");
+const pickSector = (text: string): number | null => {
+  const n = Number(text.trim()); if (!/^\d{1,2}$/.test(text.trim())) return null;
+  if (n >= 1 && n <= GROUPS.length + 2) return n - 1;
+  return n === GROUPS.length + 3 ? -1 : null;
+};
 const ask = (l: Lang, g: number, i: number): string => {
   const q = questions(g)[i]!;
   return T(l, `ప్రశ్న ${i + 1}/5\n${q.te}\n(జవాబు టైప్ చేయండి · ఆపడానికి 0)`, `Question ${i + 1}/5\n${q.en}\n(Type your answer · 0 to stop)`);
 };
-export function feedback(l: Lang, pts: number[]): Out[] {
+export function feedback(l: Lang, pts: number[], answers: string[] = []): Out[] {
+  const sp = speechPoints(answers);
   const total = pts.reduce((a, b) => a + b, 0);
   const noEx = pts.filter((p) => p < 2).length;
   const good = total >= 11 ? T(l, "చాలా బాగుంది: స్పష్టమైన, ఉదాహరణలతో జవాబులు.", "Very good: clear answers with examples.")
@@ -70,8 +90,11 @@ export function feedback(l: Lang, pts: number[]): Out[] {
   const better = noEx > 0
     ? T(l, `మెరుగుపరచండి: ${noEx} జవాబుల్లో చిన్న ఉదాహరణ లేదా సంఖ్య (ఉదా. “3 ఏళ్లు”, “రోజుకు 20 మంది”) చేర్చండి, 2 వాక్యాలు చెప్పండి.`, `Improve: add a small example or number (e.g. "3 years", "20 people a day") to ${noEx} answers, and use 2 sentences.`)
     : T(l, "మెరుగుపరచండి: ప్రతి జవాబు చివర “నేను ఎప్పుడు చేరగలను” కూడా చెప్పండి.", "Improve: end each answer with when you can join.");
+  const speech = answers.length === 0 ? "" : T(l,
+    `\n🗣️ వృత్తిపరమైన మాట: ${sp.pts}/5 — ${sp.polite ? "గౌరవ పదాలు ఉన్నాయి" : "“అండి/గారు/ధన్యవాదాలు” వాడండి"}${sp.sentences ? "" : "; పూర్తి వాక్యాలలో చెప్పండి"}${sp.slang ? "; యాస పదాలు వద్దు" : ""}`,
+    `\n🗣️ Professional speech: ${sp.pts}/5 — ${sp.polite ? "respectful words used" : "use “sir/madam/thank you”"}${sp.sentences ? "" : "; answer in full sentences"}${sp.slang ? "; avoid slang" : ""}`);
   return [
-    { text: T(l, `🎤 మాక్ ఇంటర్వ్యూ ఫలితం: ${total}/15\n✅ ${good}\n🔧 ${better}`, `🎤 Mock interview result: ${total}/15\n✅ ${good}\n🔧 ${better}`) },
+    { text: T(l, `🎤 మాక్ ఇంటర్వ్యూ ఫలితం: ${total}/15\n✅ ${good}\n🔧 ${better}${speech}`, `🎤 Mock interview result: ${total}/15\n✅ ${good}\n🔧 ${better}${speech}`) },
     { text: T(l, `👥 స్నేహితులతో కలిసి ప్రాక్టీస్ చేయండి: ఈ లింక్ పంపండి, వారు నొక్కితే వారి మాక్ ఇంటర్వ్యూ మొదలవుతుంది:\n${friendLink}\nమళ్లీ చేయడానికి MOCK · సర్కిల్స్ కోసం Hi Youth`, `👥 Practise with friends: send this link, one tap starts their mock interview:\n${friendLink}\nAgain: MOCK · Circles: Hi Youth`) },
   ];
 }
@@ -92,13 +115,14 @@ export async function handleMock(m: Inbound, lang: Lang, ops: MockOps): Promise<
     return /^(hi|hello|hai|హాయ్|నమస్తే|menu|మెనూ)$/iu.test(text) ? undefined : T(lang, "సరే, ఆపాం. మళ్లీ చేయడానికి MOCK పంపండి.", "OK, stopped. Send MOCK to try again.");
   }
   if (mock.step === "sector") {
-    const g = text === OTHER ? -1 : pickGroup(text);
+    const g = pickSector(text);
     if (g === null) return sectorText(lang);
-    await ops.set(m.from, { step: "ask", g, i: 0, pts: [] });
+    await ops.set(m.from, { step: "ask", g, i: 0, pts: [], ans: [] });
     return ask(lang, g, 0);
   }
   const pts = [...mock.pts, scoreAnswer(text).pts];
-  if (mock.i + 1 >= 5) { await ops.clear(m.from); return feedback(lang, pts); }
-  await ops.set(m.from, { step: "ask", g: mock.g, i: mock.i + 1, pts });
+  const ans = [...(mock.ans ?? []), text.slice(0, 600)];
+  if (mock.i + 1 >= 5) { await ops.clear(m.from); return feedback(lang, pts, ans); }
+  await ops.set(m.from, { step: "ask", g: mock.g, i: mock.i + 1, pts, ans });
   return ask(lang, mock.g, mock.i + 1);
 }
