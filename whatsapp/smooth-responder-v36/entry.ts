@@ -107,7 +107,8 @@ export function roleMenu(role: "passenger" | "employer", lang: Lang): Out {
   return {
     text: role === "passenger" ? T(lang, "ప్రయాణికుడు", "Passenger") : T(lang, "యజమాని", "Employer"),
     buttons: Object.entries(SHORTCUTS)
-      .filter(([, shortcut]) => shortcut.role === role)
+      // v88 (owner, 5 Dec 2026): Circles is the Youth AI's own, not part of the employer menu.
+      .filter(([id, shortcut]) => shortcut.role === role && id !== "ent.circles")
       .map(([id, { label }]) => ({ id, title: lang === "te" ? label[0] : label[1] })),
   };
 }
