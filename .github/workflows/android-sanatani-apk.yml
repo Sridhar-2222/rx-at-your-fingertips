@@ -1,0 +1,49 @@
+# Builds the AI for Sanatani Android test app (debug APK) from android-sanatani/. Debug builds need no signing key.
+# Separate app id (com.rxfingertip.sanatani), so it installs next to Rx Fingertip and Rx Desk and never replaces it.
+name: AI for Sanatani Android app
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, "claude/**"]
+    paths: ["android-sanatani/**", ".github/workflows/android-sanatani-apk.yml"]
+permissions:
+  contents: read
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: android-sanatani
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - name: Install Capacitor
+        run: |
+          npm init -y >/dev/null
+          npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor-community/speech-recognition@7
+          npm install --no-save @capacitor/assets@3
+      - name: Generate Android project
+        run: npx cap add android
+      - name: Sanatani icon and splash
+        run: npx @capacitor/assets generate --android --iconBackgroundColor '#6b1420' --iconBackgroundColorDark '#6b1420' --splashBackgroundColor '#6b1420' --splashBackgroundColorDark '#6b1420'
+      - name: Camera, microphone, speech and location permissions
+        run: |
+          m=android/app/src/main/AndroidManifest.xml
+          sed -i 's#<uses-permission android:name="android.permission.INTERNET" />#<uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\n    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />\n    <uses-feature android:name="android.hardware.location" android:required="false" />\n    <uses-feature android:name="android.hardware.camera" android:required="false" />\n    <uses-feature android:name="android.hardware.microphone" android:required="false" />\n    <queries><intent><action android:name="android.speech.RecognitionService" /></intent></queries>#' "$m"
+          grep -q CAMERA "$m" && grep -q RECORD_AUDIO "$m" && grep -q RecognitionService "$m"
+          grep -q ACCESS_FINE_LOCATION "$m" && grep -q MODIFY_AUDIO_SETTINGS "$m"
+      - name: Build debug APK
+        run: |
+          npx cap sync android
+          grep -q speech-recognition android/capacitor.settings.gradle
+          cd android && ./gradlew --no-daemon assembleDebug
+          ls -la app/build/outputs/apk/debug/app-debug.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sanatani-debug-apk
+          path: android-sanatani/android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 30

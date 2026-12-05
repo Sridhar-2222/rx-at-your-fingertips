@@ -37,6 +37,7 @@ select t.ok('anon executes only explicitly allowed RPCs',
         'temple_web_claim','temple_web_signout','temple_web_browse','temple_web_temple','temple_web_event','temple_web_me',
         'temple_web_profile','temple_web_join','temple_web_act','temple_web_save_temple','temple_web_create_event','temple_web_set_event',
         'temple_web_decor','temple_web_save_decor','temple_web_pj','temple_web_pj_do',
+        'temple_web_roles_do','sanatana_lib_search', -- AI for Sanatani (20261205120000, issue #593)
         -- temple_space_*: Sanatana AI Temple Space (20261202170000; owner OK 3 Dec 2026), same reasons as in security-audit.sql.
         'temple_space_public','temple_space_image','temple_space_do',
         -- temple_space_since (20261203100000): the signed-in devotee's own registration time, same device-key check.

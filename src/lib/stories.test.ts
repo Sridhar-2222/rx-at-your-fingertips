@@ -12,9 +12,9 @@ describe("bedtime stories", () => {
     expect(new Set(STORIES.map((s) => s.id)).size).toBe(STORIES.length);
   });
   test("speech text and lookup", () => { expect(speakText(STORIES[0]!, "te")).toContain("చీమ"); expect(storyOf("nope")).toBeNull(); });
-  test("grandparents and parents halls open the stories page, which exists", () => {
+  test("stories page still exists but no hall shows it (owner, 5 Dec 2026: premature)", () => {
     const tree = readFileSync(new URL("../routeTree.gen.ts", import.meta.url), "utf8");
     expect(tree.includes("'/life/stories'")).toBe(true);
-    for (const id of ["grandparents", "parents"]) expect(HALLS.find((h) => h.id === id)!.tiles.some((t) => t.href === "/life/stories")).toBe(true);
+    for (const h of HALLS) expect(h.tiles.some((t) => t.href === "/life/stories")).toBe(false);
   });
 });

@@ -1,8 +1,8 @@
 {
   "id": "/apps/role-devotee",
-  "name": "Sanatana AI",
-  "short_name": "Sanatana",
-  "description": "Sanatana AI — your own app on Bharose AI.",
+  "name": "AI for Sanatani",
+  "short_name": "Sanatani",
+  "description": "AI for Sanatani — temples, darshan, seva, knowledge and family, Telugu first.",
   "lang": "te",
   "dir": "ltr",
   "start_url": "/temple/space?source=app",

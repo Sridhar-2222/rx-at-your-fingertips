@@ -99,7 +99,6 @@ describe("Sanatana AI (issue #537)", () => {
       "/circle",
       "/learn-teach",
       "/life",
-      "/life/stories",
       "/screens",
       "/temple",
       ...OTHER_SERVICES.map((s) => s.href),
