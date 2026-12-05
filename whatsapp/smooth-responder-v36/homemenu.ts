@@ -83,12 +83,18 @@ export function roleFromWords(text: string | undefined | null): string | null {
   for (const [id, names] of Object.entries(ROLE_NAMES)) if (id in HOME_ROWS && names.includes(rest)) return id;
   return null;
 }
+/** v89 (owner, 5 Dec 2026: "create all"): each role's own picture on top of its screen button (public files in /posters; no personal data). */
+export const ROLE_POSTER: Record<string, string> = {
+  "hm.r.devotee": "sanatana", "hm.r.pujari": "sanatana", "hm.r.chemist": "chemist",
+  "hm.r.jobseeker": "jobs", "hm.r.employer": "jobs", "hm.r.youth": "youth",
+};
+export const posterUrl = (id: string): string | undefined => (ROLE_POSTER[id] ? `${LIVE_APP}/posters/${ROLE_POSTER[id]}.jpg` : undefined);
 /** The role's screen button (null for an unknown id, or a driver-only role that has no page path). */
 export function roleScreen(id: string, lang: Lang, _appUrl?: string): Out[] | null {
   const r = ROLE_SCREENS[id];
   if (!r || !r.path) return null;
   const base = LIVE_APP;
-  return [{ text: T(lang, `${r.label[0]} తెరవండి. అన్ని పనులు ఇక్కడే.`, `Open the ${r.label[1]}. All the work happens there.`), cta: { button: T(lang, r.label[0], r.label[1]).slice(0, 20), url: base + r.path } }];
+  return [{ text: T(lang, `${r.label[0]} తెరవండి. అన్ని పనులు ఇక్కడే.`, `Open the ${r.label[1]}. All the work happens there.`), cta: { button: T(lang, r.label[0], r.label[1]).slice(0, 20), url: base + r.path, ...(posterUrl(id) ? { image: posterUrl(id) } : {}) } }];
 }
 
 /** The Hi message: who are you? One native list of roles. */
