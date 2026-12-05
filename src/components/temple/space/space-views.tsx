@@ -716,7 +716,6 @@ export function KnowledgeView() {
   return (
     <div className="space-y-4">
       <Sections list={JEEVANA} />
-      <Row icon="🌙" label="కథలు" sub="పెద్దలు చదివి వినిపించే కథలు" href="/life/stories" />
       <Row
         icon="🎓"
         label="నేర్చుకోండి · నేర్పండి"
