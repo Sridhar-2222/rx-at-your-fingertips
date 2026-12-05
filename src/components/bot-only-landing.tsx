@@ -2,6 +2,7 @@
 import { Link } from "@tanstack/react-router";
 import { MessageCircle, Phone } from "lucide-react";
 import { useLang } from "@/lib/i18n";
+import { FROM_WA_KEY } from "@/lib/wa-go";
 import { botChatWith, botOnlyText as x } from "@/lib/bot-only";
 
 export function BotOnlyLanding({ hiddenPage }: { hiddenPage: boolean }) {
