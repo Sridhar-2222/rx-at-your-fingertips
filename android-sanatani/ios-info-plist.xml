@@ -1,0 +1,7 @@
+<!-- Paste inside <dict> of ios/App/App/Info.plist after `npx cap add ios` (see README). Telugu first, English after. -->
+<key>NSCameraUsageDescription</key><string>ఫోటోలు, సెల్ఫీలు, లైవ్ దర్శనం కోసం కెమెరా. / Camera for photos, selfies and live darshan.</string>
+<key>NSMicrophoneUsageDescription</key><string>వాయిస్ ఆదేశాలు, ఆడియో కోసం మైక్. / Microphone for voice commands and audio.</string>
+<key>NSSpeechRecognitionUsageDescription</key><string>తెలుగులో మాట్లాడి ఆదేశాలు ఇవ్వడానికి. / To give commands by speaking in Telugu.</string>
+<key>NSLocationWhenInUseUsageDescription</key><string>మీరు అనుమతిస్తేనే, కుటుంబంతో మీ స్థానం పంచుకోవడానికి. / Only when you allow it, to share your location with family.</string>
+<key>NSPhotoLibraryUsageDescription</key><string>ఫోటోలు, వీడియోలు అప్‌లోడ్ చేయడానికి. / To upload photos and videos.</string>
+<key>NSPhotoLibraryAddUsageDescription</key><string>అనుమతి ఉన్న ఫైళ్లను సేవ్ చేయడానికి. / To save permitted files.</string>
