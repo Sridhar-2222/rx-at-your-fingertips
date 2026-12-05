@@ -53,7 +53,7 @@ export function pageStays(pathname: string): boolean {
 export const BOT_CHAT_URL = `https://wa.me/${WHATSAPP_BOT_NUMBER}?text=Hi`;
 /** Opens the bot chat with the word already typed (the person only taps Send). */
 export const botChatWith = (word: string) => `https://wa.me/${WHATSAPP_BOT_NUMBER}?text=${encodeURIComponent(word)}`;
-/** Owner, 5 Dec 2026: a link with the name and "Hi" lands on the same Rx Desk as the Hi-list row (bot v85 roleFromWords). */
+/** Owner, 5 Dec 2026: a link with the name and "Hi" lands on the same Rx Desk as the Hi-list row (bot v86 roleFromWords). */
 export const CHEM_AI_WORD = "Hi Chemist AI";
 export const CHEM_AI_CHAT_URL = botChatWith(CHEM_AI_WORD);
 

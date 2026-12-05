@@ -65,7 +65,7 @@ test("every existing screen linked from the Rx Desk AI pages stays open in bot-o
     "/rx-desk/patients", "/rx-desk/rules", "/rx-desk/features"]) expect([p, pageStays(p)]).toEqual([p, true]);
 });
 
-test("Chemist AI chat link carries Hi + the name, which bot v85 opens like the Hi-list row", () => {
+test("Chemist AI chat link carries Hi + the name, which bot v86 opens like the Hi-list row", () => {
   expect(CHEM_AI_CHAT_URL).toBe("https://wa.me/917842449808?text=Hi%20Chemist%20AI");
   const bot = readFileSync("whatsapp/smooth-responder-v36/chemai.ts", "utf8");
   expect(bot).toContain('"chemist ai"');
