@@ -71,7 +71,7 @@ export function SayBox({ title, hint, onSubmit, busy, long = false }: { title: T
 }
 
 export function Pill({ children, tone = "soft" }: { children: ReactNode; tone?: "soft" | "good" | "warn" | "bad" }) {
-  const c = tone === "good" ? "bg-[#10251a] text-[#5fe09a]" : tone === "warn" ? "bg-[#2a2412] text-[#f0c75e]" : tone === "bad" ? "bg-[#2a1512] text-[#f08a75]" : "bg-[#121b18] text-[#9fb3a9]";
+  const c = tone === "good" ? "bg-[#10251a] text-[#5fe09a]" : tone === "warn" ? "bg-[#2a1a12] text-[#f0c75e]" : tone === "bad" ? "bg-[#2a1512] text-[#f08a75]" : "bg-[#121b18] text-[#9fb3a9]";
   return <span className={`inline-block rounded-full px-2 py-0.5 text-xs font-bold ${c}`}>{children}</span>;
 }
 
@@ -122,7 +122,7 @@ export function AiDoors() {
           </Link>
         ))}
       </div>
-      <Link to={"/rx-desk/i-want" as never} className="flex items-center gap-3 rounded-2xl border border-[#e2b341] bg-gradient-to-br from-[#2a2412] to-[#16201d] p-4">
+      <Link to={"/rx-desk/i-want" as never} className="flex items-center gap-3 rounded-2xl border border-[#d9773a] bg-gradient-to-br from-[#2a1a12] to-[#16201d] p-4">
         <span className="text-3xl" aria-hidden>💡</span>
         <span className="min-w-0">
           <span className="block text-lg font-extrabold leading-tight">{aiUi.iWant[lang]}</span>

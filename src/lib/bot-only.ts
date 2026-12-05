@@ -6,6 +6,7 @@
 // mechanism the bot uses. To bring the pages back, set BOT_ONLY to false (one change).
 import { WHATSAPP_BOT_NUMBER } from "./launch-flags";
 import { GOALS } from "./rx-desk";
+import { QUADRANT_PATHS } from "./chemist-quadrants";
 import { reachAreasFor } from "./reach-home";
 
 export const BOT_ONLY = true;
@@ -40,6 +41,8 @@ export const RX_DESK_SECTIONS: string[] = [...new Set([
   "/photo-pilot", "/photo-batch", "/photo-check",
   ...GOALS.flatMap((g) => g.tools.flatMap((t) => ("to" in t ? [toolPath(t.to)] : []))).map((x) => (x.startsWith("/biz/") ? "/biz" : x)),
   ...reachAreasFor("chemist").flatMap((a) => a.items.flatMap((i) => (i.to ? [toolPath(i.to)] : []))),
+  // Chemist AI master structure (5 Dec 2026): the four quadrants open only these existing screens.
+  ...QUADRANT_PATHS.map(toolPath).map((x) => (x.startsWith("/biz/") ? "/biz" : x)),
 ])].filter((x) => !NOT_SHOP_WORK.has(x));
 
 /** Does this pathname still show its own page in bot-only mode? ("/" shows the bot landing instead.) */

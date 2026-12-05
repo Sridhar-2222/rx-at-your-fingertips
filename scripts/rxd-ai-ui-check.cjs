@@ -70,6 +70,7 @@ let pass = 0, fail = 0;
     await ctx.route(/\/api\/drug-science/, (route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true, answer: {
       topic: "mechanism", summary: "Metformin lowers glucose mainly by reducing liver glucose output (stand-in answer for the screen check).", points: ["Biguanide class", "Take with food to reduce stomach upset"],
       certainty: "general", sources: ["nfi", "label"], caution: "" } }) }));
+    await ctx.route(/\/api\/consult-match/, (route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true, ids: ["staff-depend"] }) }));
     await ctx.route(/supabase\.co/, async (route) => {
       const req = route.request(), u = new URL(req.url()), h = req.headers();
       if (req.method() === "OPTIONS") return route.fulfill({ status: 204, headers: cors });
@@ -113,15 +114,17 @@ let pass = 0, fail = 0;
 
   const o = await as(OWNER, "owner@shop33.test", "owner");
   const P = o.page;
-  await step(P, "owner home: three AI doors", async () => {
+  await step(P, "owner home: consultant + four quadrants with eight entries (master restructuring)", async () => {
     await P.goto(BASE + "/rx-desk", { waitUntil: "networkidle" });
-    await P.getByRole("link", { name: /My Shop Intelligence/ }).waitFor({ timeout: 30000 });
-    await P.getByRole("link", { name: /Scientific Intelligence/ }).waitFor();
-    await P.getByText("Need a new facility for your shop? Tell us.").waitFor();
+    await P.getByText("Your business consultant").waitFor({ timeout: 30000 });
+    for (const q of ["Business growth", "Inventory management", "Accounting intelligence", "Business support tools"]) await P.getByRole("heading", { name: new RegExp(q) }).waitFor();
+    for (const e of ["Patients coming to us", "Patients we reach", "Stock in the shop", "Stock we buy", "Income", "Expenditure", "My tools", "My network"]) await P.getByRole("link", { name: new RegExp(`^${e}`) }).first().waitFor();
   });
-  await shot(P, "1-owner-home-doors");
-  await step(P, "ask: rack from saved records", async () => {
-    await P.getByRole("link", { name: /My Shop Intelligence/ }).click();
+  await shot(P, "1-owner-home-quadrants");
+  await step(P, "ask: rack from saved records (Stock in the shop → Ask my shop)", async () => {
+    await P.getByRole("link", { name: /^Stock in the shop/ }).click();
+    await P.getByText("What troubles you?").waitFor({ timeout: 15000 });
+    await P.getByRole("link", { name: /Ask my shop/ }).click();
     await P.getByText("Ask about your shop").waitFor({ timeout: 15000 });
     await typeIn(P, "where is dolo 650");
     await P.getByText("Dolo 650: rack A3.").waitFor({ timeout: 10000 });
@@ -213,6 +216,77 @@ let pass = 0, fail = 0;
   });
   await shot(P, "10-i-want");
 
+  // ── Chemist AI master restructuring (5 Dec 2026): consultant, diary, money check-up.
+  await step(P, "consultant: words → problem → causes → choose → plan → diary", async () => {
+    await P.goto(BASE + "/rx-desk", { waitUntil: "networkidle" });
+    await typeIn(P, "staff cannot find medicines on the rack");
+    await P.getByText("Is it one of these?").waitFor({ timeout: 15000 });
+    await P.getByRole("button", { name: /Medicines are in the shop but staff cannot find them/ }).click();
+    await P.getByText("Which of these happen in your shop?").waitFor();
+    await P.getByRole("checkbox").first().check();
+    await P.getByRole("button", { name: /^Next/ }).click();
+    await P.getByText("There is no single right way", { exact: false }).waitFor();
+    await P.getByRole("button", { name: "Choose this" }).first().click();
+    await P.getByRole("link", { name: /Open the tool now/ }).waitFor();
+    await P.getByRole("button", { name: /^Plan/ }).click();
+    await P.getByLabel(/Today's number/).fill("120");
+    await P.getByRole("button", { name: "30 days" }).click();
+    await P.getByRole("button", { name: /Save to my diary/ }).click();
+    await P.getByText(/Saved in your diary on this phone\. Review:/).waitFor();
+    await P.getByRole("button", { name: /Remind me on the review day/ }).waitFor();
+  });
+  await shot(P, "13-consult");
+  await step(P, "diary: entry kept on this phone; result shows the measured change", async () => {
+    await P.getByRole("link", { name: /Open my business diary/ }).click();
+    await P.getByText(/Write rack places as you go/).waitFor({ timeout: 15000 });
+    await P.getByLabel("New number").fill("300");
+    await P.getByRole("button", { name: /Save result/ }).click();
+    await P.getByText(/Better: 120 → 300 \(\+150%\)/).waitFor();
+    await P.reload({ waitUntil: "networkidle" });
+    await P.getByText(/Better: 120 → 300/).waitFor({ timeout: 15000 });
+  });
+  await shot(P, "14-diary");
+  await step(P, "consultant: not understood → free AI only on tap (stand-in answer)", async () => {
+    await P.goto(BASE + "/rx-desk/consult?q=" + encodeURIComponent("my counter boy is confused"), { waitUntil: "networkidle" });
+    await P.getByText("I did not understand that yet.").waitFor({ timeout: 15000 });
+    await P.getByRole("button", { name: /Ask free AI/ }).click();
+    await P.getByRole("button", { name: /Everything depends on me/ }).waitFor({ timeout: 10000 });
+  });
+  await step(P, "money: purchases alone give no profit; COGS from stock does; break-even", async () => {
+    await P.goto(BASE + "/rx-desk/money", { waitUntil: "networkidle" });
+    await P.getByLabel("Month").fill("2026-11");
+    await P.getByLabel("Sales (net)").fill("5 lakh");
+    await P.getByLabel("Purchases").fill("450000");
+    await P.getByLabel("Operating expenses (total)").fill("60,000");
+    await P.getByRole("button", { name: /Save this month/ }).click();
+    await P.getByText("Saved on this phone.").waitFor();
+    await P.getByRole("tab", { name: "This month" }).click();
+    await P.getByText(/Needs: cost of goods sold/).first().waitFor({ timeout: 10000 });
+    await P.getByRole("tab", { name: "Enter" }).click();
+    await P.getByLabel("Opening stock value").fill("8 lakh");
+    await P.getByLabel("Closing stock value").fill("850000");
+    await P.getByRole("button", { name: /Save this month/ }).click();
+    await P.getByRole("tab", { name: "This month" }).click();
+    await P.getByText("₹1,00,000 · 20.0%").waitFor({ timeout: 10000 }); // gross profit 5L − (8L + 4.5L − 8.5L)
+    await P.getByText("₹3,00,000").first().waitFor(); // break-even 60 000 / 20%
+  });
+  await shot(P, "15-money");
+  await step(P, "money: a pasted month table and a day book", async () => {
+    await P.getByRole("tab", { name: "Bring figures" }).click();
+    await P.getByPlaceholder("or paste rows here").fill("Month\tSales\tExpenses\n2026-10\t4,40,000\t58000\n2025-11\t4,00,000\t");
+    await P.getByRole("button", { name: "Read", exact: true }).first().click();
+    await P.getByText("2 months found — check and add").waitFor();
+    await P.getByRole("button", { name: /Add these months/ }).click();
+    await P.getByPlaceholder(/1 12500/).fill("1 15000\n2 18000\n3 12000");
+    await P.getByRole("button", { name: "Read", exact: true }).last().click();
+    await P.getByText(/3 days added to 2026-11/).waitFor();
+    await P.getByRole("tab", { name: "This month" }).click();
+    await P.getByText("+13.6%").waitFor({ timeout: 10000 }); // vs Oct 4.4L
+    await P.getByText("+25.0%").first().waitFor(); // vs Nov 2025 4L
+    await P.getByText(/Day book total ₹45,000 differs/).waitFor();
+  });
+  await shot(P, "16-money-compare");
+
   const s = await as(RAVI, "ravi@shop33.test", "staff");
   await step(s.page, "staff home: doors; ask; escalate to owner", async () => {
     await s.page.goto(BASE + "/rx-desk", { waitUntil: "networkidle" });
@@ -223,6 +297,10 @@ let pass = 0, fail = 0;
     await s.page.getByText("Sent to the owner ✓").waitFor({ timeout: 10000 });
   });
   await shot(s.page, "11-staff-ask");
+  await step(s.page, "staff: money figures are for the owner only", async () => {
+    await s.page.goto(BASE + "/rx-desk/money", { waitUntil: "networkidle" });
+    await s.page.getByText("Only the shop owner or admin sees money figures.").waitFor({ timeout: 30000 });
+  });
   await step(P, "owner answers the staff question", async () => {
     await P.goto(BASE + "/rx-desk/shop-ai?tab=questions", { waitUntil: "networkidle" });
     await P.getByPlaceholder("Your answer").fill("Order 1 box from Sri Pharma");
@@ -231,11 +309,11 @@ let pass = 0, fail = 0;
   });
 
   const te = await as(OWNER, "owner@shop33.test", "owner", { lang: "te" });
-  await step(te.page, "Telugu home shows నా షాప్ AI, ఔషధ విజ్ఞానం, నాకు కావాలి", async () => {
+  await step(te.page, "Telugu home: మీ వ్యాపార సలహాదారు + four quadrants in Telugu", async () => {
     await te.page.goto(BASE + "/rx-desk", { waitUntil: "networkidle" });
-    await te.page.getByRole("link", { name: /నా షాప్ AI/ }).waitFor({ timeout: 30000 });
-    await te.page.getByRole("link", { name: /ఔషధ విజ్ఞానం/ }).waitFor();
-    await te.page.getByText("మీ షాప్‌కు కొత్త సదుపాయం కావాలా? మాకు చెప్పండి.").waitFor();
+    await te.page.getByText("మీ వ్యాపార సలహాదారు").waitFor({ timeout: 30000 });
+    for (const q of ["వ్యాపార అభివృద్ధి", "స్టాక్ నిర్వహణ", "ఆర్థిక విశ్లేషణ", "వ్యాపార సహాయక సాధనాలు"]) await te.page.getByRole("heading", { name: new RegExp(q) }).waitFor();
+    await te.page.getByRole("link", { name: /^మన షాపుకు వచ్చే పేషెంట్లు/ }).waitFor();
   });
   await shot(te.page, "12-telugu-home");
   const off = await as(OWNER, "owner@shop33.test", "owner", { notOn: true });

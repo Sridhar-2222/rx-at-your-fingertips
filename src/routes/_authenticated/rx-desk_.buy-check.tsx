@@ -59,7 +59,7 @@ function BuyCheck({ business }: { business: string }) {
     },
   });
   const verdictText = { ok: t({ en: "Looks needed", te: "అవసరంగా ఉంది" }), clear: t({ en: "No warning found — your decision", te: "హెచ్చరిక ఏమీ లేదు — మీ నిర్ణయం" }), check: t({ en: "Check first", te: "ముందు చూడండి" }), wait: t({ en: "Wait — owner's approval", te: "ఆగండి — యజమాని అనుమతి" }) };
-  const verdictTone = { ok: "border-[#2fbf71] bg-[#10251a]", clear: "border-[#2c3d37] bg-[#16201d]", check: "border-[#e2b341] bg-[#2a2412]", wait: "border-[#e5674f] bg-[#2a1512]" };
+  const verdictTone = { ok: "border-[#2fbf71] bg-[#10251a]", clear: "border-[#2c3d37] bg-[#16201d]", check: "border-[#d9773a] bg-[#2a1a12]", wait: "border-[#e5674f] bg-[#2a1512]" };
   const a = q.data?.advice;
   const say = () => a && speakNow(`${verdictText[a.verdict]}. ${a.reasons.map((r) => r.text[lang]).join(". ")}`, lang);
   return (

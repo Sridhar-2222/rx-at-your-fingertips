@@ -176,7 +176,7 @@ function ProductCard({ business, product, fromStock, library, stock, onClose, on
       {save.isSuccess && !dirty ? <Notice text={t(aiUi.saved)} /> : null}
       {save.error ? <Notice tone="bad" text={errText(aiError(save.error), t)} /> : null}
       {product && !dirty && product.ingredients.length && !product.composition_verified ? (
-        <div className="space-y-2 rounded-xl border border-[#e2b341] p-3">
+        <div className="space-y-2 rounded-xl border border-[#d9773a] p-3">
           <label className="flex items-start gap-2 text-sm"><input type="checkbox" checked={checked} onChange={(e) => setChecked(e.target.checked)} className="mt-1 h-5 w-5" />
             {t({ en: "I checked this composition, form, route and release against the pack.", te: "ఈ కూర్పు, రూపం, మార్గం, విడుదలను ప్యాక్‌తో సరిచూశాను." })}</label>
           <button type="button" disabled={!checked || verify.isPending} onClick={() => verify.mutate()} className={`${desk.btn} ${desk.green} w-full`}>✓ {t({ en: "Verify (owner / pharmacist)", te: "ధృవీకరించండి (యజమాని / ఫార్మసిస్ట్)" })}</button>

@@ -1,19 +1,21 @@
-// Rx Desk home (job card 4 Dec 2026). Owner/admin: voice assistant, six goal buttons, today's top lines, staff work.
+// Rx Desk home (job card 4 Dec 2026; restructured 5 Dec 2026 "CHEMIST AI MASTER RESTRUCTURING"). Owner/admin: the AI business
+// consultant, four quadrants with eight entries, today's top lines, staff work. The six goal pages stay (All tools).
 // Staff: only their own assigned work (RLS: rxd_tasks rows where assigned_to = them) and simple actions.
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { DeskShell, DeskShopPicker, desk, Notice, useDeskShop } from "@/components/rx-desk/desk-shell";
 import { StaffTaskCard } from "@/components/rx-desk/task-cards";
-import { ToolLink, VoiceBar } from "@/components/rx-desk/voice-bar";
+import { ToolLink } from "@/components/rx-desk/voice-bar";
+import { ConsultBar, QuadrantGrid } from "@/components/rx-desk/quadrants";
 import { AiDoors } from "@/components/rx-desk/ai-parts";
 import { Loading, LoadFailed } from "@/components/net-status";
 import { useLang } from "@/lib/i18n";
-import { boardGroups, deskUi, GOALS } from "@/lib/rx-desk";
+import { boardGroups, deskUi } from "@/lib/rx-desk";
 import { isSetupMissing, loadBriefing, loadTasks } from "@/lib/rx-desk-data";
 
 export const Route = createFileRoute("/_authenticated/rx-desk")({
-  head: () => ({ meta: [{ title: "Rx Desk — Rx Fingertip" }, { name: "description", content: "The chemist owner's six goals, staff work and today's briefing on one screen." }] }),
+  head: () => ({ meta: [{ title: "Rx Desk — Rx Fingertip" }, { name: "description", content: "The chemist owner's business consultant, four areas of the shop, staff work and today's briefing on one screen." }] }),
   component: RxDeskHome,
 });
 
@@ -46,17 +48,9 @@ function OwnerHome({ business, shopName }: { business: string; shopName: string 
   return (
     <>
       <h1 className="text-2xl font-extrabold">{t(deskUi.hello)}</h1>
-      <AiDoors />
-      <VoiceBar canDelegate />
-      <section className="grid grid-cols-2 gap-3" aria-label="Goals">
-        {GOALS.map((goal) => (
-          <Link key={goal.id} to="/rx-desk/goal/$goal" params={{ goal: goal.id }} className={`${desk.card} flex min-h-28 flex-col justify-between gap-2 transition hover:border-[#2fbf71]`}>
-            <span className="text-2xl" aria-hidden>{goal.icon}</span>
-            <span className="text-base font-extrabold leading-tight">{goal.title[lang]}</span>
-            <span className={`text-xs ${desk.soft}`}>{goal.title[lang === "te" ? "en" : "te"]}</span>
-          </Link>
-        ))}
-      </section>
+      {/* Chemist AI master structure (owner, 5 Dec 2026): one consultant, four quadrants, eight entries. */}
+      <ConsultBar canDelegate />
+      <QuadrantGrid />
 
       <section className={`${desk.card} space-y-2`}>
         <div className="flex items-center justify-between gap-2">
