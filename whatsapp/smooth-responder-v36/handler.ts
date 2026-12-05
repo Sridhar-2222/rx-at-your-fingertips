@@ -57,7 +57,7 @@ import { handleWaJobs, type Job as WaJob, type JobsOps as WaJobsOps, type JobsSt
 import { isHeldStatus, signalsOf, type Signal } from "./guard.ts";
 import { handleBizMenu, type BizMenuOps, type BizSession } from "./bizmenu.ts";
 import type { EntryRow, StaffRow } from "./real.ts";
-import { ROLE_SCREENS, appScreen, familyScreen, homeTap, nityaScreen, roleOf, roleScreen, screenButton } from "./homemenu.ts";
+import { CHEMIST_DESK_WORD, CHEMIST_MENU_WORD, ROLE_SCREENS, appScreen, familyScreen, homeTap, nityaScreen, roleOf, roleScreen, screenButton } from "./homemenu.ts";
 import { handleRoleMenu, rowTap, type RoleMenuOps } from "./rolemenu.ts";
 import { cleanBody, hostsFrom } from "./chatonly.ts";
 import { handleClasses, type LtOps } from "./classes.ts";
@@ -474,6 +474,16 @@ export async function processRow(id: number, deps0: Deps, env: Env) {
     const hook = hookInner ? async (m: Parameters<typeof handleOps>[0], lang: Lang) => {
       // v69: a tap on a role row — remember the role, then open that role's screen (a page button, or the one-time link its own chat word makes).
       const rid = m.media ? "" : (m.text || "").trim();
+      // v86: typing the role name is enough: CHEMIST / కెమిస్ట్ keep their chat menu and add the Rx Desk button; RX / RX DESK send the button alone.
+      if (CHEMIST_MENU_WORD.test(rid) || CHEMIST_DESK_WORD.test(rid)) {
+        const page = roleScreen("hm.r.chemist", lang, appUrl);
+        if (page) {
+          if (deps.roleLog) await deps.roleLog(m.from, "chemist").catch(() => log("role_log_failed", { role: "chemist" }));
+          if (CHEMIST_DESK_WORD.test(rid)) return page;
+          const menu = await hookInner(m, lang).catch(() => null);
+          return [...(menu == null ? [] : Array.isArray(menu) ? menu : [menu]), ...page];
+        }
+      }
       const spec = ROLE_SCREENS[rid];
       if (spec) {
         const role = roleOf(rid)!;
