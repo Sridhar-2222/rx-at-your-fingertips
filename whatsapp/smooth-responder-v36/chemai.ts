@@ -58,13 +58,14 @@ export async function chemistAi(n: string, lang: Lang, ops: ChemAiOps): Promise<
   const base = ops.appBase.replace(/\/+$/, "");
   const plain = base + RX_DESK_PATH;
   const btn = T(lang, "Rx Desk తెరవండి", "Open Rx Desk");
+  const image = base + "/posters/chemist.jpg";
   if (ops.remember) await ops.remember(n).catch(() => undefined);
   if (!(await ops.linked(n))) {
     return [
       { text: T(lang,
         "💊 కెమిస్ట్ AI — Rx Desk\nమీ షాప్ ఈమెయిల్ ఖాతాతో Rx Desk లో సైన్ ఇన్ చేయండి. యజమాని, ఉద్యోగులు ఇద్దరికీ వేరే స్క్రీన్లు.\nఈ నంబర్‌ను మీ ఖాతాకు కలిపితే ఇక్కడి నుండి ఒక్క నొక్కుతో తెరుచుకుంటుంది: " + base + "/whatsapp-link",
         "💊 Chemist AI — Rx Desk\nSign in to Rx Desk with your shop's email account. Owners and employees each get their own screen.\nLink this number to your account and it opens from here in one tap: " + base + "/whatsapp-link"),
-        cta: { button: btn, url: plain } },
+        cta: { button: btn, url: plain, image } },
     ];
   }
   const shops = (await ops.shops(n).catch(() => [] as ChemShop[])).filter((s) => s.kind === "chemist");
@@ -72,7 +73,7 @@ export async function chemistAi(n: string, lang: Lang, ops: ChemAiOps): Promise<
     return [{ text: T(lang,
       "💊 కెమిస్ట్ AI: ఈ నంబర్ ఖాతాలో మెడికల్ షాప్ లేదు.\n• యజమాని: Rx Desk తెరిచి మీ షాప్ ప్రారంభించండి.\n• ఉద్యోగి: మీ యజమాని Rx Desk → ఉద్యోగులు లో మీ ఈమెయిల్ చేర్చాలి.",
       "💊 Chemist AI: the account on this number has no medical shop.\n• Owner: open Rx Desk and set up your shop.\n• Employee: ask your owner to add your email in Rx Desk → Staff."),
-      cta: { button: btn, url: plain } }];
+      cta: { button: btn, url: plain, image } }];
   }
   const code = await ops.goCode(n, RX_DESK_PATH).catch(() => null);
   const url = code ? `${base}/go/${code}` : plain;
@@ -82,5 +83,5 @@ export async function chemistAi(n: string, lang: Lang, ops: ChemAiOps): Promise<
     ? T(lang, "కింద నొక్కండి — సైన్ ఇన్ అయి Rx Desk తెరుచుకుంటుంది (ఒక్కసారి, 10 నిమిషాలు).", "Tap below — you are signed in and Rx Desk opens (once, 10 minutes).")
     : T(lang, "కింద నొక్కండి, Rx Desk లో సైన్ ఇన్ చేయండి.", "Tap below and sign in to Rx Desk.");
   const extra = owner ? T(lang, "\nచాట్‌లోనే: TODAY, MONEY, DUES, STAFF", "\nIn this chat: TODAY, MONEY, DUES, STAFF") : "";
-  return [{ text: `💊 ${T(lang, "కెమిస్ట్ AI", "Chemist AI")}\n${lines.join("\n")}\n${how}${extra}`, cta: { button: btn, url } }];
+  return [{ text: `💊 ${T(lang, "కెమిస్ట్ AI", "Chemist AI")}\n${lines.join("\n")}\n${how}${extra}`, cta: { button: btn, url, image } }];
 }
