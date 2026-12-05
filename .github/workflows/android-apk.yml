@@ -37,7 +37,9 @@ jobs:
         run: |
           npx cap sync android
           grep -q speech-recognition android/capacitor.settings.gradle
-          cd android && ./gradlew --no-daemon assembleDebug
+          cd android
+          # Maven Central sometimes answers 429 (too many requests) to shared runners: try up to 3 times, waiting between.
+          for i in 1 2 3; do ./gradlew --no-daemon assembleDebug && break; [ "$i" = 3 ] && exit 1; echo "retry $i after 90 s"; sleep 90; done
           ls -la app/build/outputs/apk/debug/app-debug.apk
       - name: Sign with the fixed key (only when the secrets exist)
         env:
