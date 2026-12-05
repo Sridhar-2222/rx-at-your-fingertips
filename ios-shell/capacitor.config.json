@@ -1,0 +1,9 @@
+{
+  "appId": "com.rxfingertip.app",
+  "appName": "Rx Fingertip",
+  "webDir": "www",
+  "server": {
+    "url": "https://rx-fingertip.lovable.app/?source=ios",
+    "allowNavigation": ["rx-fingertip.lovable.app", "*.supabase.co"]
+  }
+}

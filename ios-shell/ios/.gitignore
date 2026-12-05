@@ -1,0 +1,7 @@
+App/build
+App/Pods
+App/output
+DerivedData
+xcuserdata
+# Kept in git on purpose (ios-shell/README.md): App/App/public, App/App/capacitor.config.json, App/App/config.xml and
+# capacitor-cordova-ios-plugins, so the project opens and runs in Xcode without Node or the Capacitor CLI.
