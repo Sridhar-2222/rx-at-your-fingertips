@@ -94,7 +94,7 @@ export function roleScreen(id: string, lang: Lang, _appUrl?: string): Out[] | nu
 /** The Hi message: who are you? One native list of roles. */
 export function homeMenu(lang: Lang): Out[] {
   return [{
-    text: T(lang, "భరోసే AI కు స్వాగతం 🙏\nమీరు ఎవరు? మీ పాత్ర ఎంచుకోండి, మీ స్క్రీన్ తెరుస్తాం.", "Welcome to Bharose AI 🙏\nWho are you? Pick your role and we open your screen."),
+    text: T(lang, "నమస్తే 🙏\nమీకు ఏది కావాలి? ఒకటి ఎంచుకోండి, దాని స్క్రీన్ తెరుస్తాం.", "Hello 🙏\nWhat do you need? Pick one and we open its screen."),
     list: { button: T(lang, "పాత్ర ఎంచుకోండి", "Pick your role"), rows: Object.entries(HOME_ROWS).map(([id, r]) => ({
       id, title: T(lang, r[0], r[1]).slice(0, 24), description: T(lang, r[2], r[3]).slice(0, 72) })) },
   }];
