@@ -51,6 +51,7 @@ import { handleLater, type Draft, type LaterOps } from "./later.ts";
 import { handleKaJoin, type KaJoinOps } from "./kajoin.ts";
 import { handleJobs, type JobsOps } from "./jobs.ts";
 import { handleVault, handleVaultFind, type Held, type Paper, type SaveOne, type VaultOps, type VaultState, VAULT_MIME as PAPER_MIME } from "./vault.ts";
+import { handleMock, type MockOps, type MockState } from "./mock.ts";
 import { handleHj, HJ_PROMPT, toProfile, FILE_MIME as HJ_MIME, type HjOps, type HjState } from "./hjres.ts";
 import { specialNoticeBody, type SpecialDue } from "./special.ts";
 import { handleWaJobs, type Job as WaJob, type JobsOps as WaJobsOps, type JobsState as WaJobsState, type Seeker as WaSeeker } from "./wajobs.ts";
@@ -87,6 +88,8 @@ export type Deps = {
   care?: CareOps;
   /** v35: chemist / distributor desk in chat (TODAY, MONEY, DUES, STAFF, GST). */
   chem?: ChemOps;
+  /** v89: mock interview in chat (mock.ts). */
+  mock?: MockOps;
   kaJoin?: KaJoinOps;
   jobs?: JobsOps;
   /** v24: Health Jobs applications. */
@@ -333,7 +336,7 @@ export async function processRow(id: number, deps0: Deps, env: Env) {
       return v;
     } : voiceBase;
     // v52 refactor: the same test as the old `a || b || …` chain, as one list (order of the checks does not matter: no side effects).
-    const anyService = [deps.biz, deps.jobzone, deps.temple, deps.classes, deps.icircles, deps.kids, deps.circle, deps.care, deps.chem, deps.chemai, deps.rolemenu, deps.bizmenu, deps.drivers, deps.waJobs, deps.hj, deps.vault, deps.jobs, deps.kaJoin, ops, seva, shops, autos, later, deps.guard].some(Boolean);
+    const anyService = [deps.biz, deps.jobzone, deps.temple, deps.classes, deps.icircles, deps.kids, deps.circle, deps.care, deps.chem, deps.mock, deps.chemai, deps.rolemenu, deps.bizmenu, deps.drivers, deps.waJobs, deps.hj, deps.vault, deps.jobs, deps.kaJoin, ops, seva, shops, autos, later, deps.guard].some(Boolean);
     const hookInner = anyService ? async (m: Parameters<typeof handleOps>[0], lang: Lang) => {
       // v18: a held number starts nothing (no ride search, shop, Seva or Vault step) and gets no reply.
       if (held.has(m.from)) return null;
@@ -422,6 +425,9 @@ export async function processRow(id: number, deps0: Deps, env: Env) {
         const dr = deps.drivers ? await handleDriver(m, lang, deps.drivers) : undefined;
         if (dr !== undefined) return dr;
       }
+      // v89: mock interview (MOCK, then its own steps while they wait). A database problem steps aside.
+      const mk = deps.mock ? await handleMock(m, lang, deps.mock).catch((e) => { deps.log("mock_error", { e: String(e).slice(0, 120) }); return undefined; }) : undefined;
+      if (mk !== undefined) return mk;
       // v46: Job Zone (JOBS / menu 9 home, job card, stickers, status lines, tips, HIRE HJ-n). A database problem steps aside.
       const jz = deps.jobzone ? await handleJobZone(m, lang, deps.jobzone).catch((e) => { deps.log("jobzone_error", { e: String(e).slice(0, 120) }); return undefined; }) : undefined;
       if (jz !== undefined) return jz;
@@ -1882,6 +1888,17 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
   // v35: chemist / distributor desk. Reads go through service-role wa_chem_* functions that act as the linked person and
   // check membership themselves; product and patient names never leave the database (hashes only).
   const ADD_ERRORS: AddResult[] = ["not_allowed", "user_not_found", "already_member", "bad_role"];
+  const mock: MockOps = {
+    async state(n) {
+      const r = must(await db.from("wa_pending").select("action, payload, expires_at").eq("wa_number", n).maybeSingle()).data;
+      if (!r || new Date(r.expires_at).getTime() < Date.now()) return { mock: null, other: false };
+      return r.action === "mock" ? { mock: r.payload as MockState, other: false } : { mock: null, other: true };
+    },
+    async set(n, st) {
+      must(await db.from("wa_pending").upsert({ wa_number: n, action: "mock", payload: st, expires_at: new Date(Date.now() + 30 * 60_000).toISOString() }));
+    },
+    async clear(n) { must(await db.from("wa_pending").delete().eq("wa_number", n).eq("action", "mock")); },
+  };
   const chem: ChemOps = {
     appBase: bizmenu.appBase,
     async linked(n) { return !!(await userOf(n)); },
@@ -1944,6 +1961,7 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
     },
     care,
     chem,
+    mock,
     // v87: Chemist AI → Rx Desk (one-time signed-in link for a linked shop member; words wait for any open step).
     chemai: {
       appBase: chem.appBase,
