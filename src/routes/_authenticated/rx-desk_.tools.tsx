@@ -6,6 +6,7 @@ import { useLang } from "@/lib/i18n";
 import { deskUi } from "@/lib/rx-desk";
 import { reachAreasFor } from "@/lib/reach-home";
 import { pageStays } from "@/lib/bot-only";
+import { usePlatformOwner } from "@/hooks/use-platform-owner";
 
 export const Route = createFileRoute("/_authenticated/rx-desk_/tools")({
   head: () => ({ meta: [{ title: "All tools — Rx Desk" }] }),
@@ -14,8 +15,10 @@ export const Route = createFileRoute("/_authenticated/rx-desk_/tools")({
 
 function ToolsPage() {
   const { lang, t } = useLang();
+  const { isOwner } = usePlatformOwner();
   return (
     <DeskShell title={`🧰 ${t(deskUi.allTools)}`}>
+      {isOwner ? <ToolLink to="/rx-desk/features" className={`${desk.btn} ${desk.ghost} w-full`}>🛠️ Feature requests & flags (platform owner)</ToolLink> : null}
       {reachAreasFor("chemist").map((a) => (
         <section key={a.id} className={`${desk.card} space-y-2`}>
           <h2 className="font-extrabold">{a.title[lang]}</h2>

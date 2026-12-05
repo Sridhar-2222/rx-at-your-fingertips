@@ -264,3 +264,13 @@ Not changed: nothing live was altered. Next: owner decisions on ka_members and t
 - "AI" task reading is rules-based on the phone (no paid AI service); the owner always confirms. Verification = automatic checks + owner/admin review by someone other than the assignee.
 - Regulated duty (Schedule H/H1 register check) only for staff the owner marks as qualified pharmacist.
 - Benefits: only typed by owner/admin with a source note; realised needs a verified task when linked; estimated and realised never added together.
+
+## Rx Desk AI (job card "RX DESK: ADVANCED CHEMIST AI DEVELOPMENT", 5 Dec 2026) — assumptions taken within the authorised scope
+- Built inside the existing Rx Desk (no new app). Three doors on the owner and staff homes: నా షాప్ AI, ఔషధ విజ్ఞానం, నాకు కావాలి.
+- "AI" answers about the shop are rules on the phone over the shop's own saved records (no model call, nothing guessed; missing facts are said to be missing). Only Scientific Intelligence calls a model: the existing free Google route (callBestFree), question text only, marked "not verified", sources from a fixed list.
+- Composition is never derived from a brand name: a person types/speaks it from the pack and an owner/admin or qualified pharmacist verifies it. The shared composition library learns only from verified packs and holds no shop data; its suggestions must be checked against the pack.
+- Composition match ≠ therapeutic equivalence and ≠ permission to substitute (shown wherever matches appear).
+- Patient purchase memory is limited to patients in the existing patient register with consent recorded; readable by owner/admin, qualified pharmacist or the recorder. Retention period is NOT set yet (owner/legal decision); owner/admin can delete a record.
+- "నాకు కావాలి" pipeline: requests are recorded and shown with every step; the platform owner moves steps and copies a ready brief for a coding agent. No AI-generated code runs in production unreviewed: a feature flag only switches reviewed, merged code on per shop / group / everyone, with version + one-step rollback. "Within 24 hours" is a target for simple requests only, never promised.
+- Purchase check verdicts: "Looks needed" only when the records show a need (low stock, shortage list); otherwise "No warning found — your decision".
+- Bot-only mode: /photo-pilot, /photo-batch, /photo-check added to the Rx Desk open list (product photos are part of "bring my shop in").

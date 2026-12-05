@@ -48,3 +48,9 @@ test("Kids' Corner stays open in bot-only mode (it sends nothing about the child
   expect(pageStays("/learn-teach")).toBe(true);
   expect(pageStays("/temple")).toBe(true);
 });
+
+test("every existing screen linked from the Rx Desk AI pages stays open in bot-only mode", () => {
+  for (const p of ["/photo-pilot", "/photo-batch", "/photo-check", "/purchase-invoice", "/shop-stock", "/patient-register", "/orders", "/shortages",
+    "/stock-records", "/stock-review", "/rx-desk/shop-ai", "/rx-desk/science", "/rx-desk/i-want", "/rx-desk/products", "/rx-desk/buy-check",
+    "/rx-desk/patients", "/rx-desk/rules", "/rx-desk/features"]) expect([p, pageStays(p)]).toEqual([p, true]);
+});

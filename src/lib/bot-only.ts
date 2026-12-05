@@ -33,6 +33,8 @@ const toolPath = (to: string) => to.split("?")[0]!.replace(/\/+$/, "");
 const NOT_SHOP_WORK = new Set(["/my-health", "/doctors", "/learn"]);
 export const RX_DESK_SECTIONS: string[] = [...new Set([
   "/rx-desk", "/talk",
+  // Rx Desk AI "Bring my shop in" (job card 5 Dec 2026): product photos one by one / many at once, and their Check & confirm.
+  "/photo-pilot", "/photo-batch", "/photo-check",
   ...GOALS.flatMap((g) => g.tools.flatMap((t) => ("to" in t ? [toolPath(t.to)] : []))).map((x) => (x.startsWith("/biz/") ? "/biz" : x)),
   ...reachAreasFor("chemist").flatMap((a) => a.items.flatMap((i) => (i.to ? [toolPath(i.to)] : []))),
 ])].filter((x) => !NOT_SHOP_WORK.has(x));

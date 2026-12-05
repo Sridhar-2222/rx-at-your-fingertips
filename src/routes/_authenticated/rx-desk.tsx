@@ -6,6 +6,7 @@ import { useState } from "react";
 import { DeskShell, DeskShopPicker, desk, Notice, useDeskShop } from "@/components/rx-desk/desk-shell";
 import { StaffTaskCard } from "@/components/rx-desk/task-cards";
 import { ToolLink, VoiceBar } from "@/components/rx-desk/voice-bar";
+import { AiDoors } from "@/components/rx-desk/ai-parts";
 import { Loading, LoadFailed } from "@/components/net-status";
 import { useLang } from "@/lib/i18n";
 import { boardGroups, deskUi, GOALS } from "@/lib/rx-desk";
@@ -45,6 +46,7 @@ function OwnerHome({ business, shopName }: { business: string; shopName: string 
   return (
     <>
       <h1 className="text-2xl font-extrabold">{t(deskUi.hello)}</h1>
+      <AiDoors />
       <VoiceBar canDelegate />
       <section className="grid grid-cols-2 gap-3" aria-label="Goals">
         {GOALS.map((goal) => (
@@ -95,6 +97,7 @@ function StaffHome({ business }: { business: string }) {
     <>
       <h1 className="text-2xl font-extrabold">{t(deskUi.myWork)}</h1>
       <p className={`text-sm ${desk.soft}`}>{t(deskUi.staffOnlyAssigned)}</p>
+      <AiDoors />
       {tasks.isLoading ? <Loading /> : tasks.error ? (isSetupMissing(tasks.error) ? <Notice tone="warn" text={t(deskUi.notOn)} /> : <LoadFailed onRetry={() => tasks.refetch()} />) : mine.length ? (
         <div className="space-y-3">{mine.map((x) => <StaffTaskCard key={x.id} task={x} />)}</div>
       ) : <div className={desk.card}><p className="font-semibold">{lang === "te" ? "ఇప్పుడు మీకు పని ఏమీ లేదు. 👍" : "No work for you right now. 👍"}</p></div>}
