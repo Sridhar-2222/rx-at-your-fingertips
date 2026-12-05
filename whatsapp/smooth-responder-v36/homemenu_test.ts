@@ -1,5 +1,5 @@
 import { assert, assertEquals } from "jsr:@std/assert@1";
-import { CHEMIST_DESK_WORD, CHEMIST_MENU_WORD, ROLE_SCREENS, roleOf, roleScreen, appScreen, familyScreen, screenButton, HOME_ROWS, homeMenu, homeTap, nityaScreen, NITYA_URL } from "./homemenu.ts";
+import { CHEMIST_DESK_WORD, CHEMIST_MENU_WORD, ROLE_SCREENS, roleFromWords, roleOf, roleScreen, appScreen, familyScreen, screenButton, HOME_ROWS, homeMenu, homeTap, nityaScreen, NITYA_URL } from "./homemenu.ts";
 import { outBody } from "./bot.ts";
 
 Deno.test("v61 Hi list: native list, seven rows, Telugu first, valid ids and lengths", () => {
@@ -52,6 +52,7 @@ Deno.test("v66 screen buttons: kids, auto, temple carry a named button; papers h
 });
 
 Deno.test("v69 role entry: Hi lists roles only; every role has a screen and a clean button", () => {
+  // v87: 💊 Chemist AI first; handler.ts answers it with chemai.ts (one-time Rx Desk link); ROLE_SCREENS is the plain fallback.
   assertEquals(Object.keys(HOME_ROWS).length, 6);
   assertEquals(Object.keys(HOME_ROWS).sort(), Object.keys(ROLE_SCREENS).sort());
   const b = outBody(homeMenu("te")[0]!, "919000000001") as Record<string, any>;
@@ -66,6 +67,20 @@ Deno.test("v69 role entry: Hi lists roles only; every role has a screen and a cl
   assertEquals(roleOf("hm.r.chemist"), "chemist"); assertEquals(ROLE_SCREENS["hm.r.chemist"]!.path, "/rx-desk");
   assert(roleScreen("hm.r.chemist", "te", "")![0]!.cta!.url.endsWith("/rx-desk"));
   assert(!("hm.r.passenger" in HOME_ROWS) && !("hm.r.driver" in HOME_ROWS) && !("hm.auto" in HOME_ROWS), "auto rows are paused");
+});
+
+Deno.test("v87 Hi + role name (typed, spoken or from a wa.me link) opens that role like a row tap", () => {
+  for (const t of ["Hi Chemist AI", "hi chemist", "Hello, Medical shop!", "Hi 💊 Chemist AI", "హాయ్ కెమిస్ట్ AI", "నమస్తే మెడికల్ షాప్", "Hi Rx Desk", "Hii pharmacy"]) assertEquals(roleFromWords(t), "hm.r.chemist", t);
+  assertEquals(roleFromWords("Hi Sanatana AI"), "hm.r.devotee");
+  assertEquals(roleFromWords("hi pujari"), "hm.r.pujari");
+  assertEquals(roleFromWords("Hello Job seeker"), "hm.r.jobseeker");
+  assertEquals(roleFromWords("Hi Employer"), "hm.r.employer");
+  assertEquals(roleFromWords("హాయ్ యువత"), "hm.r.youth");
+  // Plain Hi keeps the list; a name without the greeting keeps its old meaning; sentences and paused roles are not taken.
+  for (const t of ["Hi", "hi ", "Chemist", "Pujari", "Hi I need a chemist near the bus stand", "Hi auto", "Hi driver", "hike", "history", ""]) assertEquals(roleFromWords(t), null, t);
+  // Every role on the Hi list can be opened this way.
+  const titles = Object.entries(HOME_ROWS).map(([id, r]) => [id, `Hi ${r[1]}`, `హాయ్ ${r[0]}`]);
+  for (const [id, en, te] of titles) { assertEquals(roleFromWords(en), id, en); assertEquals(roleFromWords(te), id, te); }
 });
 
 Deno.test("v86 chemist words: menu words and desk words match, shop-code words and others do not", () => {

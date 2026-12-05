@@ -5,6 +5,7 @@
 // becomes the chat word that service already answers (KIDS, AUTO, TEMPLE, JOBS, MY PAPERS, CIRCLES, ENGLISH/TELUGU),
 // so nothing new is needed inside any service. Telugu first; ENGLISH switches the list to English.
 import type { Inbound, Lang, Out } from "./bot.ts";
+import { CHEM_AI_ROW, isChemAi } from "./chemai.ts";
 
 /** v70: screen buttons always open the published site (the old default pointed at a project address that shows an error page). */
 const LIVE_APP = "https://rx-fingertip.lovable.app";
@@ -36,9 +37,10 @@ const LEGACY_ROWS: Record<string, [string, string, string, string, string]> = {
  *  and lead everyone into the screen for operation. That is the thumb rule."): Hi asks WHO YOU ARE. A role tap records the
  *  role for that number (wa_roles, a person may hold many) and answers with that role's screen button. */
 export const HOME_ROWS: Record<string, [string, string, string, string]> = {
+  // v87 (owner, 5 Dec 2026: "the WhatsApp role selection menu does not visibly provide a Chemist option"): first row.
+  "hm.r.chemist": ["💊 కెమిస్ట్ AI", "💊 Chemist AI", "మీ షాప్ డెస్క్: యజమాని, ఉద్యోగులు", "Your shop desk: owner and staff"],
   "hm.r.devotee": ["🛕 సనాతన AI", "🛕 Sanatana AI", "ఆలయాలు, ప్రార్థన, నిత్య కార్యక్రమాలు", "Temples, prayer, daily practice"],
   "hm.r.pujari": ["🪔 పూజారి", "🪔 Pujari", "గుడి సేవలు, ప్రకటనలు", "Temple services, notices"],
-  "hm.r.chemist": ["🏪 కెమిస్ట్ / షాప్", "🏪 Chemist / shop", "Rx డెస్క్: డబ్బు, బాకీలు, సిబ్బంది", "Rx Desk: money, dues, staff"],
   "hm.r.jobseeker": ["💼 ఉద్యోగార్థి", "💼 Job seeker", "ఉద్యోగం వెతకండి", "Find a job"],
   "hm.r.employer": ["🏢 యజమాని", "🏢 Employer", "ఉద్యోగం ఇవ్వండి", "Post a job"],
   "hm.r.youth": ["🎉 యువత", "🎉 Youth", "సర్కిల్స్, ఫోటోలు, ఛాలెంజ్", "Circles, photos, challenges"],
@@ -58,6 +60,29 @@ export const ROLE_SCREENS: Record<string, { path: string; word?: string; label: 
 export const CHEMIST_MENU_WORD = /^(chemist|chemists|pharmacy|medical shop|మెడికల్ షాప్|కెమిస్ట్|కెమిస్టు)$/iu;
 export const CHEMIST_DESK_WORD = /^(rx|rx desk|rxdesk|rx డెస్క్|రెక్స్ డెస్క్)$/iu;
 export const roleOf = (id: string) => (ROLE_SCREENS[id] ? id.slice(5) : null);
+
+/** v87 (owner, 5 Dec 2026: "a link providing the particular app name with hi, landing on the same page"): "Hi <role name>"
+ *  as one message — what a wa.me link like https://wa.me/917842449808?text=Hi%20Chemist%20AI fills in, or what a person
+ *  types or says — opens that role exactly like a tap on its Hi-list row. Plain "Hi" still shows the list, and a name
+ *  WITHOUT the greeting keeps whatever it did before (Chemist AI words open Rx Desk on their own; see chemai.ts). */
+const GREETING = /^(hi+|hai|hello|helo|hey|namaste|namaskar|namaskaram|నమస్తే|నమస్కారం|హాయ్|హలో)(?:[\s,!.:\-]|$)+/iu;
+const ROLE_NAMES: Record<string, string[]> = {
+  "hm.r.devotee": ["sanatana ai", "sanatana", "sanathana", "సనాతన ai", "సనాతన ఏఐ", "సనాతన"],
+  "hm.r.pujari": ["pujari", "poojari", "priest", "పూజారి"],
+  "hm.r.jobseeker": ["job seeker", "jobseeker", "job", "ఉద్యోగార్థి", "ఉద్యోగం కావాలి"],
+  "hm.r.employer": ["employer", "యజమాని", "ఉద్యోగం ఇవ్వాలి"],
+  "hm.r.youth": ["youth", "circles", "youth circle", "యువత", "సర్కిల్స్"],
+};
+/** "Hi <name>" → the Hi-list row id it stands for, else null. Emoji and end marks are ignored. */
+export function roleFromWords(text: string | undefined | null): string | null {
+  const t = (text ?? "").trim();
+  if (t.length > 60 || !GREETING.test(t)) return null;
+  const rest = t.replace(GREETING, "").replace(/\p{Extended_Pictographic}|\uFE0F/gu, "").replace(/[.!?।,]+$/u, "").replace(/\s+/g, " ").trim().toLowerCase();
+  if (!rest) return null;
+  if (isChemAi(rest)) return CHEM_AI_ROW in HOME_ROWS ? CHEM_AI_ROW : null;
+  for (const [id, names] of Object.entries(ROLE_NAMES)) if (id in HOME_ROWS && names.includes(rest)) return id;
+  return null;
+}
 /** The role's screen button (null for an unknown id, or a driver-only role that has no page path). */
 export function roleScreen(id: string, lang: Lang, _appUrl?: string): Out[] | null {
   const r = ROLE_SCREENS[id];
