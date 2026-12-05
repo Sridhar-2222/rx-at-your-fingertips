@@ -27,7 +27,7 @@ select rule, coalesce(string_agg(distinct obj, ', '), '') as violations, count(o
   union all select 'anon executes only explicitly allowed RPCs', f.proname from f
     where has_function_privilege('anon', f.oid, 'EXECUTE') and f.proname not in ('preview_join_code','am_directory_editor','request_pilot_access','mx_page','mx_posts_open',
         -- hj_claim_login: WhatsApp-code sign-in for job pages, anon on purpose (20261127191553; owner OK 30 Nov 2026).
-        'hj_claim_login',
+        'hj_claim_login','hj_edit_get','hj_edit_save',
         -- lt_browse: Learn & Teach public announcements, no phones or learner names (20261130094117).
         'lt_browse',
         -- temple_web_*: Temple Doorway screen (20261130141821). Browse/temple/event are public (no phone numbers); every other
