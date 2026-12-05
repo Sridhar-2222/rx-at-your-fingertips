@@ -1,7 +1,6 @@
 // Devotee screens of Sanatana AI. Read-only views plus the devotee's own actions (join a programme, send a picture,
 // ask for pilgrimage help, raise a complaint). Pujari tools live only in space-pujari.tsx. Rules are in the database.
 import { KSHETRAS, filterKshetras } from "@/lib/sanatana-kshetras";
-import { DIRECTORY, GROUP_LABEL, tagsOf, type DirGroup } from "@/lib/sanatana-directory";
 import { kshetraDo, kshetraList, spaceErr, type KshetraRow } from "@/lib/temple-space";
 import { useEffect, useState, type ReactNode } from "react";
 import {
@@ -22,7 +21,13 @@ import {
   type SpacePublic,
   type SubKind,
 } from "@/lib/temple-space";
-import { FAMILY_LINKS, OTHER_SERVICES, DEMO_COPY, ticketId, type View } from "@/lib/sanatana";
+import {
+  FAMILY_LINKS,
+  OTHER_SERVICES,
+  DEMO_COPY,
+  ticketId,
+  type View,
+} from "@/lib/sanatana";
 import { NityaBhakti } from "@/components/temple/nitya-bhakti";
 import { JEEVANA } from "@/lib/sanatana-content";
 import { FRESH_TEXT, freshness } from "@/lib/freshness";
@@ -380,12 +385,7 @@ export function SevaView({
       </div>
       {part === "seva" && <DevoteesView pub={pub} me={me} signedIn={signedIn} act={act} />}
       {part === "danam" && (
-        <Row
-          icon="🪔"
-          label="దానం · ప్రత్యేక, పవిత్ర ఘట్టాలు"
-          sub="దానం వివరాలు ఇప్పుడు ఆ పేజీలో ఉన్నాయి"
-          onClick={() => go("special")}
-        />
+        <Row icon="🪔" label="దానం · ప్రత్యేక, పవిత్ర ఘట్టాలు" sub="దానం వివరాలు ఇప్పుడు ఆ పేజీలో ఉన్నాయి" onClick={() => go("special")} />
       )}
       {part === "help" && <SupportView act={act} signedIn={signedIn} preset={preset} />}
     </div>
@@ -426,10 +426,7 @@ function PostCard({ p, going, act }: { p: Post; going: boolean; act: Act }) {
       {(() => {
         const f = freshness(p, new Date());
         return f === "fresh" ? null : (
-          <p
-            role="note"
-            className="my-1 rounded-lg bg-[#ece7f3] px-2 py-1 text-sm font-semibold text-[#4a3a60]"
-          >
+          <p role="note" className="my-1 rounded-lg bg-[#ece7f3] px-2 py-1 text-sm font-semibold text-[#4a3a60]">
             ⚠ {FRESH_TEXT[f].te} · {FRESH_TEXT[f].en}
           </p>
         );
@@ -850,7 +847,6 @@ function KshetraList({ keyId }: { keyId: string | null }) {
   const [f, setF] = useState<KshetraRow | null>(null);
   const [msg, setMsg] = useState("");
   const [q, setQ] = useState("");
-  const [grp, setGrp] = useState<"" | DirGroup>("");
   const load = async () => {
     const r = await kshetraList();
     setRows(r ?? KSHETRAS);
@@ -889,22 +885,6 @@ function KshetraList({ keyId }: { keyId: string | null }) {
       onChange={(e) => f && setF({ ...f, [k]: e.target.value })}
     />
   );
-  const dirRows: KshetraRow[] = editor
-    ? []
-    : DIRECTORY.filter((d) => !d.kshetraId).map((d) => ({
-        id: d.id,
-        name: d.name,
-        place: d.place,
-        state: d.state,
-        deity: d.deity,
-        known: d.note,
-      }));
-  const dirOf = (id: string) => DIRECTORY.find((d) => d.id === id);
-  const groupOf = (id: string): DirGroup | "" => dirOf(id)?.group ?? tagsOf(id)[0]?.group ?? "";
-  const shown = filterKshetras(
-    [...(editor ? (all.length ? all : rows) : rows), ...dirRows],
-    q,
-  ).filter((k) => !grp || tagsOf(k.id).some((d) => d.group === grp) || groupOf(k.id) === grp);
   return (
     <>
       <input
@@ -915,69 +895,34 @@ function KshetraList({ keyId }: { keyId: string | null }) {
         value={q}
         onChange={(e) => setQ(e.target.value)}
       />
-      {!editor && (
-        <div className="my-2 flex flex-wrap gap-2">
-          {(
-            [
-              ["", "అన్నీ"],
-              ["jyotirlinga", "జ్యోతిర్లింగాలు (12)"],
-              ["shaktipeeth", "శక్తి పీఠాలు (18)"],
-            ] as const
-          ).map(([v, l]) => (
-            <button key={v} className={SOFT} aria-pressed={grp === v} onClick={() => setGrp(v)}>
-              {grp === v ? "● " : ""}
-              {l}
-            </button>
-          ))}
-        </div>
+      {filterKshetras(editor ? (all.length ? all : rows) : rows, q).length === 0 && (
+        <Empty t="ఈ పేరుతో క్షేత్రం దొరకలేదు. వేరే పదంతో వెతకండి." />
       )}
-      {shown.length === 0 && <Empty t="ఈ పేరుతో క్షేత్రం దొరకలేదు. వేరే పదంతో వెతకండి." />}
-      {shown.map((k) => {
-        const dir = dirOf(k.id);
-        return (
-          <Card key={k.id}>
-            <h3 className="font-display text-xl font-bold">
-              {k.name} {k.hidden ? "· (దాచినది)" : ""}
-            </h3>
-            <p className="opacity-80">
-              📍 {k.place}, {k.state}
-            </p>
-            <p className="mt-1">🕉️ {k.deity}</p>
-            {(() => {
-              const tags = dir ? [dir] : tagsOf(k.id);
-              return tags.length > 0 && !editor ? (
-                <p className="mt-1 text-sm font-semibold">
-                  🔱 {tags.map((d) => `${GROUP_LABEL[d.group]} ${d.no}`).join(" · ")}
-                </p>
-              ) : null;
-            })()}
-            <p className="mt-1 text-sm">{k.known}</p>
-            {dir && !editor && (
-              <a
-                className="mt-1 block text-xs underline opacity-70"
-                href={dir.source}
-                target="_blank"
-                rel="noreferrer"
+      {filterKshetras(editor ? (all.length ? all : rows) : rows, q).map((k) => (
+        <Card key={k.id}>
+          <h3 className="font-display text-xl font-bold">
+            {k.name} {k.hidden ? "· (దాచినది)" : ""}
+          </h3>
+          <p className="opacity-80">
+            📍 {k.place}, {k.state}
+          </p>
+          <p className="mt-1">🕉️ {k.deity}</p>
+          <p className="mt-1 text-sm">{k.known}</p>
+          {editor && (
+            <div className="mt-2 flex flex-wrap gap-2">
+              <button className={SOFT} onClick={() => setF(k)}>
+                ✏️ మార్చు
+              </button>
+              <button
+                className={SOFT}
+                onClick={() => act(k.hidden ? "show" : "hide", { id: k.id })}
               >
-                మూలం · {dir.checked}
-              </a>
-            )}
-            {editor && (
-              <div className="mt-2 flex flex-wrap gap-2">
-                <button className={SOFT} onClick={() => setF(k)}>
-                  ✏️ మార్చు
-                </button>
-                <button
-                  className={SOFT}
-                  onClick={() => act(k.hidden ? "show" : "hide", { id: k.id })}
-                >
-                  {k.hidden ? "చూపించు" : "దాచు"}
-                </button>
-              </div>
-            )}
-          </Card>
-        );
-      })}
+                {k.hidden ? "చూపించు" : "దాచు"}
+              </button>
+            </div>
+          )}
+        </Card>
+      ))}
       {editor && all.length === 0 && (
         <Card>
           <p className="mb-2 text-sm">
