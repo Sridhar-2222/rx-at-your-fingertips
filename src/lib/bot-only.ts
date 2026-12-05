@@ -22,7 +22,10 @@ export const KEPT_PATHS = ["/privacy", "/pages-privacy", "/delete-account", "/te
 // temple pages and My Temple Store need a screen; the bot's "🖥️ Temple screen" button signs devotees in.
 // Driver page (owner, 1 Dec 2026: "the whole screen should turn into driver screen for the driver"): the auto driver's own screen,
 // opened from the bot's "స్క్రీన్" button with a one-time link.
-export const KEPT_SECTIONS = ["/vault/groups", "/kids", "/learn-teach", "/temple", "/driver", "/circle", "/passenger", "/family", "/personal", "/jobzone", "/screens", "/life"] as const;
+// Vault + one-time links (owner, 5 Dec 2026, "MANDATORY — ANDROID APP": a WhatsApp Vault link must open the installed
+// app): /go/<code> signs in from the bot and /vault… is the Store it opens, in the browser and in the Android app
+// (android-shell intent filter). Pages behind them that stay hidden still show the WhatsApp screen.
+export const KEPT_SECTIONS = ["/vault", "/go", "/kids", "/learn-teach", "/temple", "/driver", "/circle", "/passenger", "/family", "/personal", "/jobzone", "/screens", "/life"] as const;
 
 /** Rx Desk (owner job card "RX FINGERTIP CUSTOMER-CENTRIC REDESIGN", 4 Dec 2026): the chemist owner's and staff's
  *  screen workspace, and the existing chemist screens its six goals and "All tools" open (they must stay reachable).

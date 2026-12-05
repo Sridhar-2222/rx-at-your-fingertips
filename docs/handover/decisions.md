@@ -274,3 +274,8 @@ Not changed: nothing live was altered. Next: owner decisions on ka_members and t
 - "నాకు కావాలి" pipeline: requests are recorded and shown with every step; the platform owner moves steps and copies a ready brief for a coding agent. No AI-generated code runs in production unreviewed: a feature flag only switches reviewed, merged code on per shop / group / everyone, with version + one-step rollback. "Within 24 hours" is a target for simple requests only, never promised.
 - Purchase check verdicts: "Looks needed" only when the records show a need (low stock, shortage list); otherwise "No warning found — your decision".
 - Bot-only mode: /photo-pilot, /photo-batch, /photo-check added to the Rx Desk open list (product photos are part of "bring my shop in").
+
+## Android app (owner "MANDATORY — ANDROID APP", 5 Dec 2026)
+- Reused android-shell/ (existing Capacitor wrapper, com.rxfingertip.app) instead of a new project; Rx Desk APK unchanged.
+- Bot-only mode now keeps /vault… and /go/… open (reverses the 30 Nov "hide" for these two sections only), because the owner requires a WhatsApp Vault link to open the Vault in the installed app. Owner to confirm at merge; revert = remove "/vault", "/go" from KEPT_SECTIONS.
+- No fixed signing key was created by Claude (repo secrets cannot be set from the session, and the key must be the owner's). Until the owner adds it, links open the app after the phone's "Open by default → Add links" setting.

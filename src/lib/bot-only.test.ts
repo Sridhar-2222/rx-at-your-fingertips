@@ -12,7 +12,7 @@ test("every kept page exists in the route tree", () => {
 
 test("bot-only: work pages are hidden, kept pages stay, / shows the WhatsApp screen", () => {
   expect(BOT_ONLY).toBe(true);
-  for (const p of ["/", "/pharmacy", "/chemist", "/my-health", "/vault", "/transport", "/go/abc", "/p/THJOBS", "/my-medicines", "/caregiver"]) expect([p, pageStays(p)]).toEqual([p, false]);
+  for (const p of ["/", "/pharmacy", "/chemist", "/my-health", "/transport", "/p/THJOBS", "/my-medicines", "/caregiver"]) expect([p, pageStays(p)]).toEqual([p, false]);
   for (const p of ["/privacy", "/delete-account", "/terms", "/whatsapp-link", "/auth", "/privacy/"]) expect([p, pageStays(p)]).toEqual([p, true]);
 });
 
@@ -33,13 +33,20 @@ test("the screen names no medicine work and never says app (owner rules)", () =>
   for (const g of botOnlyText.groups) { expect(g.name.te.length).toBeGreaterThan(0); expect(g.does.te.length).toBeGreaterThan(0); }
 });
 
-test("Groups stays open in bot-only mode (and only Groups among Store pages)", async () => {
-  const { pageStays } = await import("./bot-only");
-  expect(pageStays("/vault/groups")).toBe(true);
-  expect(pageStays("/vault/groups/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa")).toBe(true);
-  expect(pageStays("/vault/groupsx")).toBe(false);
-  expect(pageStays("/vault/saved")).toBe(false);
-  expect(pageStays("/vault")).toBe(false);
+test("Vault, Groups and one-time /go links stay open in bot-only mode (Android app links, 5 Dec 2026)", () => {
+  for (const p of ["/vault", "/vault/saved", "/vault/r/patient", "/vault/groups", "/vault/groups/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", "/go/abc"]) expect([p, pageStays(p)]).toEqual([p, true]);
+  for (const p of ["/vaultx", "/gox", "/my-records"]) expect([p, pageStays(p)]).toEqual([p, false]);
+});
+
+test("the Android app opens exactly the WhatsApp links that stay open here", () => {
+  const fs = require("node:fs") as typeof import("node:fs");
+  const java = fs.readFileSync("android-shell/native/MainActivity.java", "utf8");
+  const py = fs.readFileSync("android-shell/native/patch_manifest.py", "utf8");
+  expect(java).toContain('HOST = "rx-fingertip.lovable.app"');
+  expect(py).toContain('HOST = "rx-fingertip.lovable.app"');
+  for (const s of ['p.equals("/vault")', 'p.startsWith("/vault/")', 'p.startsWith("/go/")']) expect(java).toContain(s);
+  for (const s of ['("path", "/vault")', '("pathPrefix", "/vault/")', '("pathPrefix", "/go/")']) expect(py).toContain(s);
+  for (const p of ["/vault", "/vault/saved", "/go/abc"]) expect(pageStays(p)).toBe(true);
 });
 
 test("Kids' Corner stays open in bot-only mode (it sends nothing about the child anywhere)", () => {

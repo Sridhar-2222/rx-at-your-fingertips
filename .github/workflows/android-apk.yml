@@ -1,9 +1,14 @@
-# Builds the Android test app (debug APK) from android-shell/. Debug builds need no signing key.
+# Builds the Rx Fingertip Android test app (APK) from android-shell/.
+# - Opens the live site, so screen changes reach phones without an app update.
+# - WhatsApp links to https://rx-fingertip.lovable.app/vault… and /go/<code> open inside the installed app
+#   (native/patch_manifest.py + native/MainActivity.java).
+# - Signed with the debug key unless the four ANDROID_KEYSTORE_* repository secrets exist; then it is signed with that
+#   fixed key, whose SHA-256 goes into public/.well-known/assetlinks.json so Android opens the links without asking.
 name: Android test app
 on:
   workflow_dispatch:
   push:
-    branches: [main, "claude/**"]
+    branches: [main, "claude/**", "ccr-*"]
     paths: ["android-shell/**", ".github/workflows/android-apk.yml"]
 permissions:
   contents: read
@@ -23,23 +28,56 @@ jobs:
       - name: Install Capacitor
         run: |
           npm init -y >/dev/null
-          npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @pantrist/capacitor-plugin-ml-kit-text-recognition@7
+          npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor-community/speech-recognition@7 @pantrist/capacitor-plugin-ml-kit-text-recognition@7
       - name: Generate Android project
         run: npx cap add android
-      - name: Camera and file permissions
+      - name: Camera, microphone, speech and WhatsApp links
+        run: python3 -I native/patch_manifest.py android/app/src/main/AndroidManifest.xml
+      - name: Open WhatsApp links inside the app
         run: |
-          m=android/app/src/main/AndroidManifest.xml
-          sed -i 's#<uses-permission android:name="android.permission.INTERNET" />#<uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-feature android:name="android.hardware.camera" android:required="false" />#' "$m"
-          grep -q CAMERA "$m"
-          # ML Kit text model downloads with the app from the Play Store (plugin README).
-          sed -i 's#<application#<application#; s#</application>#    <meta-data android:name="com.google.mlkit.vision.DEPENDENCIES" android:value="ocr" />\n    </application>#' "$m"
-          grep -q mlkit.vision.DEPENDENCIES "$m"
-      - name: Show native plugins
-        run: grep -rho '@CapacitorPlugin(name = "[^"]*"' node_modules/@pantrist || true
+          f=$(find android/app/src/main/java -name MainActivity.java)
+          test "$f" = "android/app/src/main/java/com/rxfingertip/app/MainActivity.java"
+          cp native/MainActivity.java "$f"
       - name: Build debug APK
         run: |
           npx cap sync android
+          grep -q speech-recognition android/capacitor.settings.gradle
           cd android && ./gradlew --no-daemon assembleDebug
+          ls -la app/build/outputs/apk/debug/app-debug.apk
+      - name: Sign with the fixed key (only when the secrets exist)
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KS_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          apk=android/app/build/outputs/apk/debug/app-debug.apk
+          if [ -z "$KS_B64" ]; then
+            echo "Signed with this run's debug key (no ANDROID_KEYSTORE_* secrets): WhatsApp links open the app only after Settings → Apps → Rx Fingertip → Open by default → add the links." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          bt=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/upload.jks"
+          "$bt/apksigner" sign --ks "$RUNNER_TEMP/upload.jks" --ks-pass env:KS_PASS --ks-key-alias "$KS_ALIAS" --key-pass env:KEY_PASS "$apk"
+          rm -f "$RUNNER_TEMP/upload.jks"
+      - name: Check the APK
+        run: |
+          apk=android/app/build/outputs/apk/debug/app-debug.apk
+          bt=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$bt/aapt2" dump xmltree --file AndroidManifest.xml "$apk" > manifest.txt
+          grep -q 'autoVerify' manifest.txt
+          grep -q 'rx-fingertip.lovable.app' manifest.txt
+          grep -q '"/go/"' manifest.txt
+          grep -q 'RECORD_AUDIO' manifest.txt
+          grep -q 'android.permission.CAMERA' manifest.txt
+          "$bt/aapt2" dump badging "$apk" | head -3
+          sha=$("$bt/apksigner" verify --print-certs "$apk" | sed -n 's/.*SHA-256 digest: //p' | head -1 | tr 'a-f' 'A-F' | sed 's/../&:/g; s/:$//')
+          test -n "$sha"
+          {
+            echo "### Rx Fingertip APK"
+            echo "Signing certificate SHA-256: \`$sha\`"
+            echo "WhatsApp links handled: https://rx-fingertip.lovable.app/vault, /vault/…, /go/…"
+          } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
           name: rx-fingertip-debug-apk
