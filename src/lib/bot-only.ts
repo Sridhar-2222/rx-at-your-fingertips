@@ -147,7 +147,7 @@ export const botOnlyText: {
     },
     {
       icon: "💼",
-      name: { en: "Jobs AI", te: "ఉద్యోగాల AI" },
+      name: { en: "Bharosa AI", te: "భరోసా AI" },
       does: { en: "Find a job or hire staff", te: "ఉద్యోగం వెతకండి లేదా సిబ్బందిని తీసుకోండి" },
       to: "/jobzone",
       word: "Hi Job seeker",
