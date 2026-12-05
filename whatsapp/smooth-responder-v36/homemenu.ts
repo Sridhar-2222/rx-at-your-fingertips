@@ -36,6 +36,8 @@ const LEGACY_ROWS: Record<string, [string, string, string, string, string]> = {
  *  and lead everyone into the screen for operation. That is the thumb rule."): Hi asks WHO YOU ARE. A role tap records the
  *  role for that number (wa_roles, a person may hold many) and answers with that role's screen button. */
 export const HOME_ROWS: Record<string, [string, string, string, string]> = {
+  // v85 (owner, 5 Dec 2026: "the WhatsApp role selection menu does not visibly provide a Chemist option"): first row.
+  "hm.r.chemist": ["💊 కెమిస్ట్ AI", "💊 Chemist AI", "మీ షాప్ డెస్క్: యజమాని, ఉద్యోగులు", "Your shop desk: owner and staff"],
   "hm.r.devotee": ["🛕 సనాతన AI", "🛕 Sanatana AI", "ఆలయాలు, ప్రార్థన, నిత్య కార్యక్రమాలు", "Temples, prayer, daily practice"],
   "hm.r.pujari": ["🪔 పూజారి", "🪔 Pujari", "గుడి సేవలు, ప్రకటనలు", "Temple services, notices"],
   "hm.r.jobseeker": ["💼 ఉద్యోగార్థి", "💼 Job seeker", "ఉద్యోగం వెతకండి", "Find a job"],

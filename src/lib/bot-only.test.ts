@@ -38,15 +38,18 @@ test("Vault, Groups and one-time /go links stay open in bot-only mode (Android a
   for (const p of ["/vaultx", "/gox", "/my-records"]) expect([p, pageStays(p)]).toEqual([p, false]);
 });
 
-test("the Android app opens exactly the WhatsApp links that stay open here", () => {
+test("the Android apps open only WhatsApp links whose pages stay open here", () => {
   const fs = require("node:fs") as typeof import("node:fs");
-  const java = fs.readFileSync("android-shell/native/MainActivity.java", "utf8");
   const py = fs.readFileSync("android-shell/native/patch_manifest.py", "utf8");
-  expect(java).toContain('HOST = "rx-fingertip.lovable.app"');
+  const java = fs.readFileSync("android-shell/native/MainActivity.java.tmpl", "utf8");
   expect(py).toContain('HOST = "rx-fingertip.lovable.app"');
-  for (const s of ['p.equals("/vault")', 'p.startsWith("/vault/")', 'p.startsWith("/go/")']) expect(java).toContain(s);
-  for (const s of ['("path", "/vault")', '("pathPrefix", "/vault/")', '("pathPrefix", "/go/")']) expect(py).toContain(s);
-  for (const p of ["/vault", "/vault/saved", "/go/abc"]) expect(pageStays(p)).toBe(true);
+  for (const s of ["__PACKAGE__", "__HOST__", "__EXACT__", "__PREFIXES__"]) expect(java).toContain(s);
+  const list = (name: string) => JSON.parse(new RegExp(`${name} = (\\[[^\\]]*\\])`).exec(py)![1]!.replace(/'/g, '"')) as string[];
+  const fingertip = list("RX_FINGERTIP_LINKS");
+  const desk = list("RX_DESK_LINKS");
+  expect(fingertip).toEqual(["/vault", "/vault/", "/go/", "/rx-desk", "/rx-desk/"]);
+  expect(desk).toEqual(["/rx-desk", "/rx-desk/", "/go/"]);
+  for (const x of [...fingertip, ...desk]) expect([x, pageStays(x.endsWith("/") ? `${x}abc` : x)]).toEqual([x, true]);
 });
 
 test("Kids' Corner stays open in bot-only mode (it sends nothing about the child anywhere)", () => {

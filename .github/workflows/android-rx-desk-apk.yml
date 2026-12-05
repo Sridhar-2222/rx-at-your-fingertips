@@ -1,11 +1,12 @@
 # Builds the Rx Desk Android test app (debug APK) from android-rx-desk/. Debug builds need no signing key.
+# WhatsApp links to /rx-desk and the bot's one-time /go/<code> links (💊 Chemist AI) open inside this app.
 # Separate app id (com.rxfingertip.rxdesk), so it installs next to the Rx Fingertip app and never replaces it.
 name: Rx Desk Android app
 on:
   workflow_dispatch:
   push:
-    branches: [main, "claude/**"]
-    paths: ["android-rx-desk/**", ".github/workflows/android-rx-desk-apk.yml"]
+    branches: [main, "claude/**", "ccr-*"]
+    paths: ["android-rx-desk/**", "android-shell/native/**", ".github/workflows/android-rx-desk-apk.yml"]
 permissions:
   contents: read
 jobs:
@@ -30,19 +31,23 @@ jobs:
         run: npx cap add android
       - name: Rx Desk icon and splash
         run: npx @capacitor/assets generate --android --iconBackgroundColor '#0e1513' --iconBackgroundColorDark '#0e1513' --splashBackgroundColor '#0e1513' --splashBackgroundColorDark '#0e1513'
-      - name: Camera, microphone and speech permissions
-        run: |
-          m=android/app/src/main/AndroidManifest.xml
-          sed -i 's#<uses-permission android:name="android.permission.INTERNET" />#<uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-feature android:name="android.hardware.camera" android:required="false" />\n    <uses-feature android:name="android.hardware.microphone" android:required="false" />\n    <queries><intent><action android:name="android.speech.RecognitionService" /></intent></queries>#' "$m"
-          grep -q CAMERA "$m" && grep -q RECORD_AUDIO "$m" && grep -q RecognitionService "$m"
-          sed -i 's#</application>#    <meta-data android:name="com.google.mlkit.vision.DEPENDENCIES" android:value="ocr" />\n    </application>#' "$m"
-          grep -q mlkit.vision.DEPENDENCIES "$m"
+      - name: Camera, microphone, speech and WhatsApp links (Rx Desk, /go from Chemist AI)
+        run: python3 -I ../android-shell/native/patch_manifest.py android com.rxfingertip.rxdesk rx-desk
       - name: Build debug APK
         run: |
           npx cap sync android
           grep -q speech-recognition android/capacitor.settings.gradle
           cd android && ./gradlew --no-daemon assembleDebug
           ls -la app/build/outputs/apk/debug/app-debug.apk
+      - name: Check the APK
+        run: |
+          apk=android/app/build/outputs/apk/debug/app-debug.apk
+          bt=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$bt/aapt2" dump xmltree --file AndroidManifest.xml "$apk" > manifest.txt
+          grep -q 'autoVerify' manifest.txt && grep -q '"/rx-desk"' manifest.txt && grep -q '"/go/"' manifest.txt
+          grep -q 'RECORD_AUDIO' manifest.txt && grep -q 'android.permission.CAMERA' manifest.txt
+          sha=$("$bt/apksigner" verify --print-certs "$apk" | sed -n 's/.*SHA-256 digest: //p' | head -1)
+          echo "Rx Desk APK signing SHA-256: \`$sha\` · links: /rx-desk, /go/…" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
           name: rx-desk-debug-apk

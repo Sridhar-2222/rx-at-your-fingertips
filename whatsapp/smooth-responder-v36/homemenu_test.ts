@@ -52,8 +52,9 @@ Deno.test("v66 screen buttons: kids, auto, temple carry a named button; papers h
 });
 
 Deno.test("v69 role entry: Hi lists roles only; every role has a screen and a clean button", () => {
-  assertEquals(Object.keys(HOME_ROWS).length, 5);
-  assertEquals(Object.keys(HOME_ROWS).sort(), Object.keys(ROLE_SCREENS).sort());
+  // v85: 💊 Chemist AI is the sixth role; it is answered by chemai.ts (Rx Desk link), not by ROLE_SCREENS.
+  assertEquals(Object.keys(HOME_ROWS).length, 6);
+  assertEquals(Object.keys(HOME_ROWS).filter((k) => k !== "hm.r.chemist").sort(), Object.keys(ROLE_SCREENS).sort());
   const b = outBody(homeMenu("te")[0]!, "919000000001") as Record<string, any>;
   for (const r of b.interactive.action.sections[0].rows) assert(r.id.startsWith("hm.r."), r.id);
   assertEquals(roleOf("hm.r.devotee"), "devotee"); assertEquals(ROLE_SCREENS["hm.r.devotee"]!.path, "/temple/space"); assertEquals(roleOf("hm.kids"), null);

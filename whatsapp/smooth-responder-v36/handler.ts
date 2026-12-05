@@ -57,6 +57,7 @@ import { handleWaJobs, type Job as WaJob, type JobsOps as WaJobsOps, type JobsSt
 import { isHeldStatus, signalsOf, type Signal } from "./guard.ts";
 import { handleBizMenu, type BizMenuOps, type BizSession } from "./bizmenu.ts";
 import type { EntryRow, StaffRow } from "./real.ts";
+import { chemistAi, wantsChemAi, type ChemAiOps } from "./chemai.ts";
 import { ROLE_SCREENS, appScreen, familyScreen, homeTap, nityaScreen, roleOf, roleScreen, screenButton } from "./homemenu.ts";
 import { handleRoleMenu, rowTap, type RoleMenuOps } from "./rolemenu.ts";
 import { cleanBody, hostsFrom } from "./chatonly.ts";
@@ -118,6 +119,8 @@ export type Deps = {
   replyOk?(n: string): Promise<boolean>;
   /** v69: remember a role the person picked on the Hi list (wa_roles; many roles per number). Best effort. */
   roleLog?(n: string, role: string): Promise<void>;
+  /** v85: Chemist AI entry (Hi row + chemist words) → Rx Desk. */
+  chemai?: ChemAiOps;
   /** v71 (issue #516): the saved Bharose Auto / Bharose Jobs role for a WhatsApp number (wa_entry_prefs). Best effort. */
   entry?: { get(n: string): Promise<EntryPref | null>; set(n: string, p: EntryPref): Promise<void> };
   /** v16: voice notes → words (Gemini). Optional: without it voice notes go to autos as before. */
@@ -474,6 +477,11 @@ export async function processRow(id: number, deps0: Deps, env: Env) {
     const hook = hookInner ? async (m: Parameters<typeof handleOps>[0], lang: Lang) => {
       // v69: a tap on a role row — remember the role, then open that role's screen (a page button, or the one-time link its own chat word makes).
       const rid = m.media ? "" : (m.text || "").trim();
+      // v85: 💊 Chemist AI — the role row, or Chemist / Medical shop / మెడికల్ షాప్ (typed or spoken) → Rx Desk.
+      if (rid && deps.chemai && !held.has(m.from) && await wantsChemAi(m.from, rid, deps.chemai)) {
+        if (deps.roleLog) await deps.roleLog(m.from, "chemist").catch(() => deps.log("role_log_failed", { role: "chemist" }));
+        return await chemistAi(m.from, lang, deps.chemai);
+      }
       const spec = ROLE_SCREENS[rid];
       if (spec) {
         const role = roleOf(rid)!;
@@ -1921,6 +1929,17 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
     },
     care,
     chem,
+    // v85: Chemist AI → Rx Desk (one-time signed-in link for a linked shop member; words wait for any open step).
+    chemai: {
+      appBase: chem.appBase,
+      linked: chem.linked,
+      shops: chem.shops,
+      goCode: chem.goCode,
+      async busy(n: string) {
+        const r = must(await db.from("wa_pending").select("action, expires_at").eq("wa_number", n).maybeSingle()).data;
+        return !!r && r.action !== "chem" && new Date(r.expires_at).getTime() > Date.now();
+      },
+    },
     rolemenu,
     bizmenu,
     hj,

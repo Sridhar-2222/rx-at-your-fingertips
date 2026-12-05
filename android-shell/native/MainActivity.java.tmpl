@@ -1,8 +1,8 @@
-// Rx Fingertip Android app (Capacitor). Copied over the generated MainActivity by .github/workflows/android-apk.yml.
-// A WhatsApp link to https://rx-fingertip.lovable.app/vault… or /go/<code> opens THIS app (intent filter added by
-// native/patch_manifest.py); here the web view is pointed at that exact link instead of the start page, so the
-// one-time /go sign-in and the Vault screen run inside the app. Any other address is left to Capacitor as before.
-package com.rxfingertip.app;
+// Our Android apps (Capacitor). Written over the generated MainActivity by native/patch_manifest.py in the APK workflows.
+// A WhatsApp link to one of our pages listed below (same list as the intent filter the script adds) opens THIS app; here
+// the web view is pointed at that exact link instead of the start page, so the one-time /go sign-in, the Vault or Rx Desk
+// run inside the app. Any other address is left to Capacitor as before.
+package __PACKAGE__;
 
 import android.content.Intent;
 import android.net.Uri;
@@ -10,14 +10,18 @@ import android.webkit.WebView;
 import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
-    static final String HOST = "rx-fingertip.lovable.app";
+    static final String HOST = "__HOST__";
+    /** Exact paths, then path prefixes (each prefix ends with "/"). */
+    static final String[] EXACT = { __EXACT__ };
+    static final String[] PREFIXES = { __PREFIXES__ };
 
-    /** Only our own https links to the Vault or a one-time /go code (same list as the intent filter). */
     static boolean isAppLink(Uri u) {
         if (u == null || !"https".equals(u.getScheme()) || !HOST.equals(u.getHost())) return false;
         String p = u.getPath();
         if (p == null) return false;
-        return p.equals("/vault") || p.startsWith("/vault/") || p.startsWith("/go/");
+        for (String e : EXACT) if (p.equals(e)) return true;
+        for (String x : PREFIXES) if (p.startsWith(x)) return true;
+        return false;
     }
 
     @Override
