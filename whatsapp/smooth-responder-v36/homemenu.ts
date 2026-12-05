@@ -53,6 +53,10 @@ export const ROLE_SCREENS: Record<string, { path: string; word?: string; label: 
   "hm.r.employer": { path: "/jobzone", label: ["యజమాని స్క్రీన్", "Employer screen"] },
   "hm.r.youth": { path: "/screens", word: "SCREEN CIRCLE", label: ["సర్కిల్స్ స్క్రీన్", "Circles screen"] },
 };
+/** v86: typed chemist words. CHEMIST_MENU_WORD already opens the chat chemist menu (bot.ts intent "chemist"); it now also gets the Rx Desk
+ *  button. CHEMIST_DESK_WORD is new and answers with the Rx Desk button alone. ("shop" stays the shop-code word, never matched here.) */
+export const CHEMIST_MENU_WORD = /^(chemist|chemists|pharmacy|medical shop|మెడికల్ షాప్|కెమిస్ట్|కెమిస్టు)$/iu;
+export const CHEMIST_DESK_WORD = /^(rx|rx desk|rxdesk|rx డెస్క్|రెక్స్ డెస్క్)$/iu;
 export const roleOf = (id: string) => (ROLE_SCREENS[id] ? id.slice(5) : null);
 /** The role's screen button (null for an unknown id, or a driver-only role that has no page path). */
 export function roleScreen(id: string, lang: Lang, _appUrl?: string): Out[] | null {
