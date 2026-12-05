@@ -21,6 +21,8 @@ export const KEPT_PATHS = [
   "/auth",
   "/reset-password",
   "/whatsapp-link",
+  // 5 Dec 2026 (owner: "open the old page"): the push-alert setup page stays reachable (sign-in needed) so alerts can be tested on a phone.
+  "/push-setup",
 ] as const;
 
 /** Sections that stay open with all their pages. Groups (owner, 30 Nov 2026: "Open groups"): WhatsApp bots cannot run
