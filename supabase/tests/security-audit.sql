@@ -40,6 +40,7 @@ select rule, coalesce(string_agg(distinct obj, ', '), '') as violations, count(o
         'temple_web_roles_do','sanatana_lib_search',
         -- central help queue (20261206120000): temple_central_help checks the device key and temple_space_editors inside.
         'temple_central_help',
+        'sc_public','sc_browse','sc_do','sc_ai_context','sc_editor', -- Sanatani Consultations (20261206130000): public pages without phones; sc_do/sc_ai_context/sc_editor check the device key inside
         -- temple_space_*: Sanatana AI Temple Space (20261202170000; owner OK 3 Dec 2026). public/image are read-only public content
         -- (no phone numbers); temple_space_do checks the Temple Doorway device key inside before any write (same pattern as temple_web_*).
         'temple_space_public','temple_space_image','temple_space_do',

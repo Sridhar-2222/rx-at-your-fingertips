@@ -549,6 +549,16 @@ function Home({
             <GoldPillar b={RIGHT_PILLAR} go={go} />
           </div>
           <TileRow go={go} />
+          <a
+            href="/temple/consult"
+            data-testid="consult-tile"
+            style={{ background: "#1f5a5a", boxShadow: `${GOLD_LINE}, 0 0 0 2px #d9b052` }}
+            className="mt-1.5 flex min-h-[64px] items-center justify-center gap-2 rounded-xl px-2 text-center text-[15px] font-bold text-[#f2f7f5]"
+          >
+            <span aria-hidden className="text-xl">🪷</span>
+            <span>సంప్రదింపులు</span>
+            <span className="text-[11px] font-normal opacity-85">వాస్తు · జ్యోతిష్యం · ముహూర్తాలు …</span>
+          </a>
         </div>
       </div>
 
