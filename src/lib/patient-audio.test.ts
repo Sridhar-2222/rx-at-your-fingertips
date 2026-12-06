@@ -30,3 +30,13 @@ test("permission rejection gives denied without creating recorder; retry works",
   h.setRequest(async () => h.stream); await h.controller.start(); expect(h.started).toBe(1); h.controller.dispose();
 });
 test("duplicate record taps cannot race permission requests", async () => { const h = setup(); const a = h.controller.start(), b = h.controller.start(); await Promise.all([a, b]); expect(h.started).toBe(1); h.controller.dispose(); });
+import { audioUiFor, audioUi } from "./patient-audio-content";
+test("hospital variant swaps only the recipient word and keeps the on-device privacy text", () => {
+  const h = audioUiFor("hospital");
+  expect(h.privacy.en).toContain("hospital");
+  expect(h.privacy.en).not.toMatch(/chemist/i);
+  expect(h.privacy.te).toContain("హాస్పిటల్");
+  expect(h.privacy.te).not.toContain("మెడికల్ షాప్");
+  expect(h.noShop.en).not.toMatch(/chemist|shop/i);
+  expect(audioUiFor("chemist")).toBe(audioUi);
+});
