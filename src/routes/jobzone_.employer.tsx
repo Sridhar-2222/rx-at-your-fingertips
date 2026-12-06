@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 // Employer home (WorkIndia feel, purple + orange). Need workers = voice job posting (answers then POST JOB in the
 // chat); requests and applicants live in the chat (MY JOBS); staff, attendance and salary are notebooks on this phone.
+// 6 Dec 2026 (launch audit): the "Find workers" tile opened the same MY JOBS chat as "My requests" and found nobody, so it was removed.
 import { Icon, RoleShell, type Tile } from "@/components/role/role-shell";
 import { Person } from "@/components/role/art";
 import { THEMES, chatLink } from "@/lib/role-shell";
@@ -22,7 +23,6 @@ function Page() {
   const tiles: Tile[] = [
     { te: "మాటతో ఉద్యోగం పెట్టు", en: "Voice job posting", icon: <Icon name="mic" />, href: "/jobzone/post", big: true },
     { te: "నా అభ్యర్థనలు", en: "My requests", icon: <Icon name="brief" />, href: chatLink("MY JOBS"), where: "chat", color: th.second },
-    { te: "పనివారిని వెతుకు", en: "Find workers", icon: <Icon name="search" />, href: chatLink("MY JOBS"), where: "chat", color: th.second },
     { te: "నా సిబ్బంది", en: "My staff", icon: <Icon name="friends" />, href: "/jobzone/staff", where: "phone" },
     { te: "హాజరు", en: "Attendance", icon: <Icon name="calendar" />, href: "/jobzone/attendance", where: "phone" },
     { te: "జీతం లెక్కలు", en: "Salary records", icon: <Icon name="rupee" />, href: "/jobzone/salary", where: "phone", big: true },

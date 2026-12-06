@@ -1,5 +1,5 @@
 import { assertEquals, assert } from "jsr:@std/assert@1";
-import { handleMock, MOCK_WORD, scoreAnswer, questions, feedback, type MockOps, type MockState } from "./mock.ts";
+import { handleMock, MOCK_WORD, speechPoints, scoreAnswer, questions, feedback, type MockOps, type MockState } from "./mock.ts";
 
 function ops(init: MockState | null = null, other = false): MockOps & { st: MockState | null } {
   const o = { st: init, async state() { return { mock: o.st, other }; }, async set(_n: string, s: MockState) { o.st = s; }, async clear() { o.st = null; } };
@@ -42,4 +42,15 @@ Deno.test("mock: feedback never empty", () => { assertEquals(feedback("te", [0, 
 Deno.test("v91: Practice / ప్రాక్టీస్ / interview start the mock like MOCK", () => {
   for (const w of ["Practice", "practise", "ప్రాక్టీస్", "interview", "Interview Practice", "MOCK"]) assert(MOCK_WORD.test(w), w);
   for (const w of ["practice makes", "interviews today", "hi"]) assert(!MOCK_WORD.test(w), w);
+});
+
+Deno.test("mock: professional speech score counts respect, sentences and no slang; shown after five answers", async () => {
+  assertEquals(speechPoints(["Thank you sir. I worked 3 years in this line.", "Yes madam, I can join in two weeks.", "I handled 20 cases a day with care."]).pts, 5);
+  assertEquals(speechPoints(["ok bro", "yes", "no"]).pts, 0);
+  assertEquals(speechPoints([]).pts, 1);
+  const o = ops({ step: "ask", g: -1, i: 0, pts: [], ans: [] });
+  for (let i = 0; i < 4; i++) await handleMock(msg("Thank you sir. I worked 3 years as a helper."), "en", o);
+  const out = await handleMock(msg("I can join next week, madam. Thank you."), "en", o) as { text?: string }[];
+  assert(String(out[0]!.text).includes("Professional speech: 5/5"));
+  assertEquals(o.st, null);
 });
