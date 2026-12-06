@@ -38,6 +38,8 @@ describe("Telugu-first voice commands open real screens", () => {
     expect(voiceAction("సైన్ ఇన్ చేయి")?.kind).toBe("signin");
     expect(voiceAction("అంబులెన్స్ కావాలి")?.kind).toBe("call108");
     expect(voiceAction("ఆపు")?.kind).toBe("stop");
+    expect(voiceAction("వాస్తు సలహా కావాలి")?.kind).toBe("consult");
+    expect(voiceAction("ముహూర్తం చూడాలి")?.kind).toBe("consult");
   });
   it("emergency wins over everything else in the same sentence", () => expect(voiceAction("గుడిలో ఎమర్జెన్సీ")?.kind).toBe("call108"));
   it("never guesses on unclear words", () => {

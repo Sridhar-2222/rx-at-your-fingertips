@@ -38,6 +38,8 @@ select t.ok('anon executes only explicitly allowed RPCs',
         'temple_web_profile','temple_web_join','temple_web_act','temple_web_save_temple','temple_web_create_event','temple_web_set_event',
         'temple_web_decor','temple_web_save_decor','temple_web_pj','temple_web_pj_do',
         'temple_web_roles_do','sanatana_lib_search', -- AI for Sanatani (20261205120000, issue #593)
+        'temple_central_help', -- central help queue (20261206120000)
+        'sc_public','sc_browse','sc_do','sc_ai_context','sc_editor', -- Sanatani Consultations (20261206130000): public pages without phones; sc_do/sc_ai_context/sc_editor check the device key inside
         -- temple_space_*: Sanatana AI Temple Space (20261202170000; owner OK 3 Dec 2026), same reasons as in security-audit.sql.
         'temple_space_public','temple_space_image','temple_space_do',
         -- temple_space_since (20261203100000): the signed-in devotee's own registration time, same device-key check.
