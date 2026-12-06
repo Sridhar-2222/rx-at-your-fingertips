@@ -43,7 +43,6 @@ export function ConsultBar({ canDelegate = true }: { canDelegate?: boolean }) {
         <div className="min-w-0">
           <p className="text-lg font-extrabold leading-tight">🤝 {t(consultUi.title)}</p>
           <p className="text-sm font-semibold">{v.listening ? t(consultUi.listening) : t(consultUi.ask)}</p>
-          <p className={`text-xs ${desk.soft}`}>{t(consultUi.hint)}</p>
         </div>
       </div>
       <OnlineAsk v={v} />
@@ -59,24 +58,22 @@ export function ConsultBar({ canDelegate = true }: { canDelegate?: boolean }) {
 /** Four quadrants, two big entry buttons each. Telugu first, English below (or the other way round in English). */
 export function QuadrantGrid() {
   const { lang } = useLang();
-  const other = lang === "te" ? "en" : "te";
   return (
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2" aria-label="Quadrants">
       {QUADRANTS.map((q) => (
         <section key={q.id} className="space-y-2 rounded-2xl border p-3" style={{ borderColor: q.tone, background: `linear-gradient(160deg, ${q.tone}55, #121a24)` }}>
           <h2 className="flex items-center gap-2 text-base font-extrabold leading-tight">
             <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-lg" style={{ background: q.tone }} aria-hidden>{q.icon}</span>
-            <span>{q.title[lang]}<span className={`block text-xs font-semibold ${desk.soft}`}>{q.title[other]}</span></span>
+            <span>{q.title[lang]}</span>
           </h2>
           <div className="grid grid-cols-2 gap-2">
-            {q.entries.map((id) => {
+            {(q.id === "support" ? [q.entries[0]] : q.entries).map((id) => {
               const e = entryOf(id)!;
               return (
                 <Link key={id} to={"/rx-desk/q/$entry" as never} params={{ entry: id } as never}
                   className="flex min-h-24 flex-col justify-between gap-1 rounded-xl border border-white/10 bg-[#0d141c]/80 p-3 transition hover:border-[#2fbf71]">
                   <span className="text-2xl" aria-hidden>{e.icon}</span>
                   <span className="text-sm font-extrabold leading-tight">{e.title[lang]}</span>
-                  <span className={`text-[11px] leading-tight ${desk.soft}`}>{e.title[other]}</span>
                 </Link>
               );
             })}
@@ -95,7 +92,7 @@ export function SolutionRow({ tool, isAdmin }: { tool: Solution; isAdmin: boolea
     <>
       <span className="min-w-0">
         <span className="block font-bold leading-tight">{tool.title[lang]}</span>
-        <span className={`block text-xs ${desk.soft}`}>{blocked ?? tool.how[lang]}</span>
+        {blocked ? <span className={`block text-xs ${desk.soft}`}>{blocked}</span> : null}
       </span>
       <span className={blocked ? desk.soft : "text-[#2fbf71]"} aria-hidden>{blocked ? "·" : "→"}</span>
     </>
