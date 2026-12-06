@@ -60,10 +60,11 @@ export function entranceOut(service: Service, lang: Lang): Out {
     };
   }
   return {
-    text: T(lang, "💼 భరోసే ఉద్యోగాలు\nమీరు ఎవరు?", "💼 Bharose Jobs\nWho are you?"),
+    // v92 (owner, 6 Dec 2026): plain words, both languages on the card (nobody understood "ఉద్యోగార్థి").
+    text: "💼 భరోసే ఉద్యోగాలు · Bharose Jobs\nమీకు ఏం కావాలి? · What do you need?",
     buttons: [
-      { id: "ent.j.s", title: T(lang, "🙋 ఉద్యోగార్థి", "🙋 Job seeker") },
-      { id: "ent.j.e", title: T(lang, "🏢 యజమాని", "🏢 Employer") },
+      { id: "ent.j.s", title: T(lang, "🙋 ఉద్యోగం కావాలి", "🙋 I need a job") },
+      { id: "ent.j.e", title: T(lang, "🏢 ఉద్యోగం ఇవ్వాలి", "🏢 I want to hire") },
       { id: "ent.more", title: T(lang, "➕ ఇతర సేవలు", "➕ Other services") },
     ],
   };

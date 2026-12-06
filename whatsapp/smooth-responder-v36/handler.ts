@@ -546,7 +546,12 @@ export async function processRow(id: number, deps0: Deps, env: Env) {
 async function runEntry(run: keyof typeof RUN_WORD, m: Inbound, lang: Lang, deps: Deps): Promise<Out[] | undefined> {
   if (run === "auto") return deps.autos ? handleAutos(m, lang, deps.autos) : undefined;
   if (run === "driver") return deps.drivers ? handleDriver(m, lang, deps.drivers) : undefined;
-  if (run === "jobs") return deps.jobzone ? handleJobZone(m, lang, deps.jobzone) : undefined;
+  if (run === "jobs") {
+    // v92 (owner): a job seeker sees the jobs straight away (4 of them), then the options.
+    const list = deps.waJobs ? await handleWaJobs({ ...m, kind: "text", text: "JOB_LIST" }, lang, deps.waJobs).catch(() => undefined) : undefined;
+    const home = deps.jobzone ? await handleJobZone(m, lang, deps.jobzone) : undefined;
+    return list || home ? [...(list ?? []), ...(home ?? [])] : undefined;
+  }
   if (run === "circles") return deps.icircles ? handleCircles(m, lang, deps.icircles) : undefined;
   if (run === "devotee" || run === "pujari") return deps.temple ? handleTemple(m, lang, deps.temple) : undefined;
   return deps.waJobs ? handleWaJobs(m, lang, deps.waJobs) : undefined;

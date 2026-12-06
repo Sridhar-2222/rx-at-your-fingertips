@@ -129,7 +129,7 @@ export function applicantText(j: Job, s: Seeker, l: Lang): string {
 }
 
 async function list(n: string, l: Lang, ops: JobsOps): Promise<Out[]> {
-  const jobs = await ops.open(9);
+  const jobs = await ops.open(4);
   if (!jobs.length) {
     await ops.clear(n);
     return say(T(l,
