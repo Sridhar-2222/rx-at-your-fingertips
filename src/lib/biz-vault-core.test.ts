@@ -4,7 +4,7 @@ import {
   titleFromName, validClaimCode, vaultInviteText, vaultJoinLink, vaultReadyText, waHref,
 } from "./biz-vault-core";
 
-describe("customer vault rules", () => {
+describe("customer File Bank rules", () => {
   test("phone numbers: 10 digits starting 6-9, +91 / 0 removed", () => {
     expect(cleanPhone("98490 11111")).toBe("9849011111");
     expect(cleanPhone("+91 98490-11111")).toBe("9849011111");
@@ -26,7 +26,7 @@ describe("customer vault rules", () => {
     expect(claimLink("abcd efgh", "https://x.app")).toBe("https://x.app/vault/claim/ABCDEFGH");
     expect(vaultJoinLink("k7m2p9qa", "https://x.app")).toBe("https://x.app/vault/join/K7M2P9QA");
   });
-  test("messages name only the shop, 'vault is ready' and the link (rule 00)", () => {
+  test("messages name only the shop, 'File Bank is ready' and the link (rule 00)", () => {
     const link = claimLink("ABCDEFGH", "https://x.app");
     for (const lang of ["en", "te"] as const) {
       for (const text of [vaultReadyText("Sai Kirana", link, lang), vaultInviteText("Sai Kirana", vaultJoinLink("K7M2P9QA", "https://x.app"), lang)]) {
@@ -35,7 +35,7 @@ describe("customer vault rules", () => {
         expect(text).toContain("https://x.app/vault/");
       }
     }
-    expect(vaultReadyText("Sai Kirana", link, "en")).toBe("Sai Kirana: your Bharose AI Store is ready. Open it here: https://x.app/vault/claim/ABCDEFGH");
+    expect(vaultReadyText("Sai Kirana", link, "en")).toBe("Sai Kirana: your File Bank is ready. Open it here: https://x.app/vault/claim/ABCDEFGH");
     expect(textIsClean("Your bill of ₹250 for Dolo 650 mg")).toBe(false);
     expect(textIsClean("మీ మందు ఆర్డర్ సిద్ధం")).toBe(false);
   });
