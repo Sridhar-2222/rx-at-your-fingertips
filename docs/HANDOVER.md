@@ -10,7 +10,7 @@ where they stopped before ending. The owner (Sridhar) decides priorities and app
 ## Baton (only one helper changes code at a time)
 | Holder | Since | Task | Branch |
 | --- | --- | --- | --- |
-| — (free) | 26 Nov 2026 | Claude RELEASED (all work merged: #343, #344). ChatGPT/Codex may take it for its lane below. | — |
+| Claude | 6 Dec 2026 | Hospital consultant booking, pure rules slice (src/lib/hospital-booking.ts + sample data + tests). No DB, no bot, no deploy. | claude/hospital-booking-slice |
 
 To take the baton: check the holder above has written "released" in the log below (or 24 h have passed with no log
 entry), then put your name here in the same commit as your first change.
