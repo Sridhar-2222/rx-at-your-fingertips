@@ -3,7 +3,7 @@
 -- (/go/<code>, wa_go_create) to /work/me (job seeker) or /work/hire (employer); the work happens on the page.
 -- The page knows the person by the WhatsApp number linked to the signed-in account (wa_links), never by a number typed in.
 -- Same tables as the bot (hj_wa_profiles / hj_wa_jobs / hj_wa_applications), so chat and page see one set of data.
--- Additive: functions only, no table change; the WhatsApp link list is a separate file (20261206200100). Rules mirrored in src/lib/hj-web.ts (bun test). Rollback at the bottom.
+-- Additive: functions only, no table change; the WhatsApp link list is a separate file (20261206184308). Rules mirrored in src/lib/hj-web.ts (bun test). Rollback at the bottom.
 
 -- The signed-in person's WhatsApp number, or null (an email-only account is not linked to WhatsApp).
 create or replace function public.hj_my_number() returns text
@@ -175,4 +175,4 @@ grant execute on function public.hj_web_me(), public.hj_web_save_profile(jsonb),
 --   drop function public.hj_web_me(), public.hj_web_save_profile(jsonb), public.hj_web_apply(text), public.hj_web_answer(uuid, boolean),
 --     public.hj_web_post_job(text, text, text, text), public.hj_web_close_job(text), public.hj_web_applicants(text),
 --     public.hj_web_shortlist(uuid), public.hj_clean_text(text, integer, integer), public.hj_clean_profile(jsonb), public.hj_my_number();
---   (the WhatsApp link list for /work/me and /work/hire is in 20261206200100_wa_go_work_pages.sql)
+--   (the WhatsApp link list for /work/me and /work/hire is in 20261206184308_wa_go_work_pages.sql)

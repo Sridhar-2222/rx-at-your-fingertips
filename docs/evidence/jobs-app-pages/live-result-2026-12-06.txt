@@ -4,4 +4,4 @@ b_post JB-5 · post with phone refused (no_links_or_numbers) · apply without re
 apply ok · apply again = again · seeker cannot list applicants (not_your_job) · employer sees no phone before share ·
 shortlist true · seeker shares true · phone after share +919999900001 (test number) · close true ·
 unlinked account linked=false · anon cannot call hj_web_me · authenticated cannot call hj_my_number ·
-wa_go_path_ok('/work/me')=false, ('/rx-desk')=false, ('/vault')=true → link list unchanged (needs 20261206200100, owner approval).
+wa_go_path_ok('/work/me')=false, ('/rx-desk')=false, ('/vault')=true → link list unchanged (needs 20261206184308, owner approval).
