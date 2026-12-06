@@ -179,3 +179,10 @@ Deno.test("tts: no key / cap reached / provider error -> null; success decodes m
   assertEquals(r?.mp3.length, 200);
   assertEquals(cleanForSpeech("**hi** https://q.r there"), "hi there");
 });
+Deno.test("one message: BIZ word plus the question answers at once", async () => {
+  const { ops, states } = mk();
+  const a = (await say(ops, "919822222222", "Biz sunrise what are your timings"))[0]!.text;
+  assert(a.includes("6 AM to 11 PM"));
+  assertEquals(states.get("919822222222")?.word, "sunrise");
+  assertEquals(await handleBiz(msg("919833333333", "BIZ nosuchbiz what time"), "en", ops), undefined);
+});
