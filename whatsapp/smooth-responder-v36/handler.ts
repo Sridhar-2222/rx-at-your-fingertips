@@ -9,7 +9,7 @@
 // smooth-responder v28 — v27 plus: during a ride, a driver's HEALTH JOBS / JOBS / RESUME / JOBS LOGIN / UNDO / HELP go to
 // those services instead of being relayed to the passenger (owner test, 28 Nov 2026).
 // smooth-responder v27 — v26 plus: linked numbers get the full menu (with their name), a JOBS / HEALTH JOBS line in the
-// menu, and "Rx Store" renamed to "Bharose AI Store" in replies (owner, 28 Nov 2026).
+// menu, and "Rx File Bank" renamed to "File Bank" in replies (owner, 28 Nov 2026).
 // smooth-responder v34 — v33 + role menus (rolemenu.ts): the front-desk roles 1–6 open a WhatsApp list of that role's
 // Bharose AI Store screens; each row sends a one-time signed-in /go link (wa_go_create). Patients get the WhatsApp
 // account on the tap; business roles are offered LINK or "New account" (never made silently).

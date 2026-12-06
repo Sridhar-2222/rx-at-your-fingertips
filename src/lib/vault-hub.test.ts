@@ -11,7 +11,7 @@ test("Bharose AI Store has three doors: Customer, Business, Patient; every page 
   }
   for (const g of GST_ITEMS) expect(tree).toContain(`'${g.to}'`);
 });
-test("the Patient app shows the patient vault first; other apps start with the customer vault", () => {
+test("the Patient app shows the patient File Bank first; other apps start with the customer File Bank", () => {
   expect(doorsFor("patient").map((d) => d.id)).toEqual(["patient", "customer", "business"]);
   expect(doorsFor("chemist")[0]!.id).toBe("customer");
   expect(doorsFor(null).map((d) => d.id)).toEqual(["customer", "business", "patient"]);
@@ -21,16 +21,16 @@ test("GST is optional: offered to businesses, never in the Patient app", () => {
   expect(showGst("chemist")).toBe(true);
   expect(showGst(null)).toBe(true);
 });
-test("general wording: no Rx or medicine-shop words on the vault, in both languages", () => {
-  expect(vaultUi.title).toEqual({ en: "Bharose AI Store", te: "భరోసే AI స్టోర్" });
+test("general wording: no Rx or medicine-shop words on the File Bank, in both languages", () => {
+  expect(vaultUi.title).toEqual({ en: "File Bank", te: "ఫైల్ బ్యాంక్" });
   expect(VAULT_BRAND).toEqual({ name: vaultUi.title, to: "/vault" });
   // Visible words only: the web address (rx-fingertip.lovable.app) is not shown as a name.
   const all = JSON.stringify([vaultUi, VAULT_DOORS, vaultForwardText("en"), vaultForwardText("te")]).replace(/https?:\/\/[^\s"\\]+/g, "");
   expect(all).not.toMatch(/\bRx\b|chemist|pharmacy/i);
 });
-test("forward text carries the vault link", () => {
+test("forward text carries the File Bank link", () => {
   expect(vaultForwardText("en")).toContain("https://rx-fingertip.lovable.app/vault");
-  expect(vaultForwardText("en")).toContain("Bharose AI Store");
-  expect(vaultForwardText("te")).toContain("భరోసే AI స్టోర్");
+  expect(vaultForwardText("en")).toContain("File Bank");
+  expect(vaultForwardText("te")).toContain("ఫైల్ బ్యాంక్");
   expect(vaultForwardText("en")).not.toContain("GST");
 });

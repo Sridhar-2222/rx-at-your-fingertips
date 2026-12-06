@@ -57,7 +57,7 @@ const SCREEN_NAME: Record<ReachPath, T> = {
   "/shortages": p("Shortage list", "కొరత జాబితా"),
   "/orders": p("Orders & bills", "ఆర్డర్లు & బిల్లులు"),
   "/stock-import": p("Upload stock file", "స్టాక్ ఫైల్ అప్‌లోడ్"),
-  "/my-health": p("My personal vault", "నా వ్యక్తిగత స్టోర్"),
+  "/my-health": p("My personal File Bank", "నా వ్యక్తిగత ఫైల్ బ్యాంక్"),
   "/directory": p("Hospital list", "ఆసుపత్రుల జాబితా"),
   "/doctors": p("Find a doctor", "డాక్టర్‌ను వెతకండి"),
   "/learn": p("Learning videos", "నేర్చుకునే వీడియోలు"),
