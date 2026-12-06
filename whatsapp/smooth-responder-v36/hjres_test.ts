@@ -123,3 +123,20 @@ Deno.test("hj v29e: a typed job name skips the lists; Telugu education words; a 
   await handleHj(txt("HEALTH JOBS"), "en", g.ops); await handleHj(txt("4"), "en", g.ops); await handleHj(txt("1"), "en", g.ops);
   assertStringIncludes((await handleHj(img("application/pdf"), "en", g.ops))!, "Is this correct?");
 });
+
+Deno.test("v91: a tapped RESUME button (interactive) starts the resume, like the typed word", async () => {
+  const f = fake();
+  const r = await handleHj({ ...txt("RESUME"), kind: "interactive" }, "te", f.ops);
+  assert(r !== undefined);
+  assertEquals(f.st.get("919000000001")?.step, "category");
+});
+
+Deno.test("v91: EDIT RESUME gives a link button; no resume gives a hint", async () => {
+  const f = fake();
+  const url = "https://rx-fingertip.lovable.app/resume-edit?c=ABCDEFGHJKLMNPQRSTUV";
+  const r = await handleHj(txt("EDIT RESUME"), "en", { ...f.ops, editLink: () => Promise.resolve(url) });
+  assertEquals((r as Array<{ cta?: { url: string } }>)[0]!.cta!.url, url);
+  const none = await handleHj(txt("edit resume"), "en", { ...f.ops, editLink: () => Promise.resolve(null) });
+  assertStringIncludes(none as string, "Make your resume first");
+  assertEquals(f.st.size, 0);
+});

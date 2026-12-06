@@ -11,7 +11,7 @@ export type MockOps = {
   clear(n: string): Promise<void>;
 };
 const T = (l: Lang, te: string, en: string) => (l === "te" ? te : en);
-export const MOCK_WORD = /^(mock|mock interview|mockinterview|మాక్|మాక్ ఇంటర్వ్యూ|ఇంటర్వ్యూ ప్రాక్టీస్)$/iu;
+export const MOCK_WORD = /^(mock|mock interview|mockinterview|మాక్|మాక్ ఇంటర్వ్యూ|ఇంటర్వ్యూ ప్రాక్టీస్|practice|practise|practice interview|interview practice|ప్రాక్టీస్|interview|ఇంటర్వ్యూ)$/iu;
 const STOP = /^(0|stop|cancel|exit|ఆపు|వద్దు|మెనూ|menu|hi|hello|hai|హాయ్|నమస్తే)$/iu;
 export const BOT_NUMBER = "917842449808";
 export const friendLink = `https://wa.me/${BOT_NUMBER}?text=MOCK`;
