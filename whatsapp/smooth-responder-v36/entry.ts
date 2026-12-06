@@ -114,6 +114,17 @@ export function roleMenu(role: "passenger" | "employer", lang: Lang): Out {
   };
 }
 
+/** v93 (owner, 6 Dec 2026): an employer works on the app page, not in chat typing. One tap opens the employer home
+ *  (/jobzone/employer: voice job posting, my requests); the chat words POST JOB / MY JOBS still work. */
+export function employerAppOut(lang: Lang, base = "https://rx-fingertip.lovable.app"): Out {
+  return {
+    text: T(lang,
+      "🏢 ఉద్యోగం ఇవ్వడానికి కింద బటన్ నొక్కండి. స్క్రీన్ లో మాటతో ఉద్యోగం పెట్టవచ్చు.\n(చాట్‌లో కావాలంటే: POST JOB · MY JOBS)",
+      "🏢 To give a job, tap the button below. On the screen you can post a job by voice.\n(In chat: POST JOB · MY JOBS)"),
+    cta: { button: T(lang, "ఉద్యోగం ఇవ్వండి", "Post a job"), url: `${base.replace(/\/+$/, "")}/jobzone/employer` },
+  };
+}
+
 /** The one decision: what this message does at the entrance. undefined = not ours, the rest of the bot answers. */
 export function planEntry(x: EntryInput): EntryPlan | undefined {
   if (x.media) return undefined;
