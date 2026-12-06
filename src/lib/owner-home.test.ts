@@ -7,7 +7,7 @@ const TE = /[ఀ-౿]/;
 
 test("twelve owner sections, each with Telugu and English", () => {
   expect(OWNER_SECTIONS.map((s) => s.title.en)).toEqual([
-    "My Pharmacies", "My Distribution", "My Customers", "My Bills", "My Store", "My Hospitals",
+    "My Pharmacies", "My Distribution", "My Customers", "My Bills", "My File Bank", "My Hospitals",
     "My Doctors", "My Medicines", "My WhatsApp", "My Business Reports", "My Team & Access", "My Settings",
   ]);
   for (const s of OWNER_SECTIONS) for (const x of [s.title, ...s.items.map((i) => i.title)]) {

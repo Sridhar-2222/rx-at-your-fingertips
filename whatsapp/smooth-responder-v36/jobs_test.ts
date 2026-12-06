@@ -16,7 +16,7 @@ Deno.test("v36: a single page goes straight to it, with chat words instead of pa
 });
 Deno.test("v36: a page word answers in chat (JOBS / POST JOB) with the Store note, no link", async () => {
   const r = (await handleJobs(msg("thjobs"), "en", A, ops))!;
-  assert(r.includes("send JOBS") && r.includes("Bharose AI Store") && !r.includes(A), r);
+  assert(r.includes("send JOBS") && r.includes("File Bank") && !r.includes(A), r);
 });
 Deno.test("Telugu reply uses the Telugu page name", () => {
   assert(pageText(page, "te", A).includes("తెలంగాణ ఆరోగ్య ఉద్యోగాలు"));

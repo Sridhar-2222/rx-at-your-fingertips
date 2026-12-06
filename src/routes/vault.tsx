@@ -25,7 +25,7 @@ function setManifest(href: string) {
 export const Route = createFileRoute("/vault")({
   head: () => ({
     meta: [
-      { title: "Bharose AI Store" },
+      { title: "File Bank" },
       {
         name: "description",
         content: "A free, safe place for everyone: your links, photos, videos and bills; your business; your health papers.",

@@ -44,7 +44,7 @@ function PagesHome() {
         {stats && (
           <section className={card}>
             <h2 className="text-lg font-bold">{t({ en: "People who came in through pages", te: "పేజీల ద్వారా వచ్చినవారు" })}</h2>
-            <p className="text-sm text-muted-foreground">{t({ en: "Each one also has a Bharose AI Store.", te: "ప్రతి ఒక్కరికీ Bharose AI Store కూడా ఉంది." })}</p>
+            <p className="text-sm text-muted-foreground">{t({ en: "Each one also has a File Bank.", te: "ప్రతి ఒక్కరికీ File Bank కూడా ఉంది." })}</p>
             <div className="grid grid-cols-2 gap-2">
               {([
                 [t({ en: "People", te: "వ్యక్తులు" }), stats.people], [t({ en: "This week", te: "ఈ వారం" }), stats.this_week],

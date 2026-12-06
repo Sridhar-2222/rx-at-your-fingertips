@@ -102,7 +102,7 @@ export const pendingItems = {
   patientFiles: {
     status: "build",
     text: p(
-      "Bring the prepared business patient-file vault into the app and add optional business notes.",
+      "Bring the prepared business patient-file File Bank into the app and add optional business notes.",
       "సిద్ధమైన వ్యాపార రోగుల ఫైల్ స్టోర్‌ను యాప్‌లో చేర్చి ఐచ్ఛిక వ్యాపార గమనికలను జోడించడం.",
     ),
   },
@@ -126,7 +126,7 @@ export const pendingItems = {
     pr: 64,
     text: p(
       "Add the prepared personal-vault button to every role home.",
-      "ప్రతి పాత్ర హోమ్‌లో సిద్ధమైన వ్యక్తిగత స్టోర్ బటన్‌ను జోడించడం.",
+      "ప్రతి పాత్ర హోమ్‌లో సిద్ధమైన వ్యక్తిగత ఫైల్ బ్యాంక్ బటన్‌ను జోడించడం.",
     ),
   },
   searchAi: {
@@ -189,7 +189,7 @@ export const pendingItems = {
   doctorWorkflow: {
     status: "build",
     text: p(
-      "Complete doctor–patient linking, consultation records, vault and reminders.",
+      "Complete doctor–patient linking, consultation records, File Bank and reminders.",
       "డాక్టర్–రోగి అనుసంధానం, కన్సల్టేషన్ రికార్డులు, స్టోర్, రిమైండర్లను పూర్తి చేయడం.",
     ),
   },
@@ -211,7 +211,7 @@ export const pendingItems = {
     status: "build",
     text: p(
       "Complete the customer reminder and communication page; linking must not reveal the private vault.",
-      "కస్టమర్ రిమైండర్, సమాచార పేజీని పూర్తి చేయడం; లింక్ అయినంత మాత్రాన ప్రైవేట్ స్టోర్ కనిపించకూడదు.",
+      "కస్టమర్ రిమైండర్, సమాచార పేజీని పూర్తి చేయడం; లింక్ అయినంత మాత్రాన ప్రైవేట్ ఫైల్ బ్యాంక్ కనిపించకూడదు.",
     ),
   },
   hospitalInfo: {
@@ -274,7 +274,7 @@ export const pendingHow = {
   salesReader: { who: ["owner", "outside", "claude"], how: p("Reading handwriting needs a stronger paid AI reader than the free one on the phone. You approve the cost and add the key in server settings. Until then staff keep entering and confirming sales by hand. Claude builds it after that.", "చేతిరాత చదవడానికి ఫోన్‌లోని ఉచిత రీడర్ కంటే బలమైన చెల్లింపు AI రీడర్ కావాలి. మీరు ఖర్చును ఆమోదించి కీని server settingsలో పెట్టాలి. అప్పటివరకు సిబ్బంది అమ్మకాలను చేతితో నమోదు చేసి నిర్ధారించాలి. ఆ తర్వాత Claude దీన్ని తయారు చేస్తుంది.") },
   stockTest: { who: ["owner", "claude"], how: p("Shop staff enter real purchases, sales and shelf counts for about a week. Claude then compares the totals with the records in the database.", "షాప్ సిబ్బంది సుమారు ఒక వారం నిజమైన కొనుగోళ్లు, అమ్మకాలు, షెల్ఫ్ లెక్కలు నమోదు చేయాలి. తర్వాత Claude మొత్తాలను database రికార్డులతో పోల్చుతుంది.") },
   dateReports: { who: ["claude", "owner"], how: p("Prepared as GitHub change #56. Claude can finish and check the totals against test records, then you confirm them against the shop's own books.", "GitHub change #56గా సిద్ధంగా ఉంది. Claude పూర్తి చేసి పరీక్ష రికార్డులతో మొత్తాలను పోల్చగలదు. తర్వాత మీరు షాప్ సొంత లెక్కల పుస్తకాలతో నిర్ధారించండి.") },
-  patientFiles: { who: ["claude", "outside"], how: p("Claude can build the business patient-file vault from the prepared work. Before real patient files from other people are stored, a lawyer should review the privacy and terms text.", "సిద్ధమైన పనితో Claude వ్యాపార రోగుల ఫైల్ స్టోర్‌ను తయారు చేయగలదు. ఇతరుల నిజమైన రోగి ఫైళ్ళను నిల్వ చేసే ముందు privacy, terms వచనాన్ని న్యాయవాది సమీక్షించాలి.") },
+  patientFiles: { who: ["claude", "outside"], how: p("Claude can build the business patient-file File Bank from the prepared work. Before real patient files from other people are stored, a lawyer should review the privacy and terms text.", "సిద్ధమైన పనితో Claude వ్యాపార రోగుల ఫైల్ ఫైల్ బ్యాంక్‌ను తయారు చేయగలదు. ఇతరుల నిజమైన రోగి ఫైళ్ళను నిల్వ చేసే ముందు privacy, terms వచనాన్ని న్యాయవాది సమీక్షించాలి.") },
   vaultTest: { who: ["owner"], how: p("Save a private document, open it on a second phone and download it. Tell Claude what fails.", "ఒక ప్రైవేట్ పత్రాన్ని సేవ్ చేసి, రెండో ఫోన్‌లో తెరిచి డౌన్‌లోడ్ చేయండి. ఏది పనిచేయకపోతే Claudeకు చెప్పండి.") },
   shareRecipient: { who: ["claude", "owner"], how: p("Prepared as GitHub change #63. Claude can review and bring it into the app, or you can merge it on GitHub.", "GitHub change #63గా సిద్ధంగా ఉంది. Claude సమీక్షించి యాప్‌లో చేర్చగలదు, లేదా మీరు GitHubలో merge చేయవచ్చు.") },
   allVaultButtons: { who: ["claude", "owner"], how: p("Prepared as GitHub change #64. Claude can review and bring it into the app, or you can merge it on GitHub.", "GitHub change #64గా సిద్ధంగా ఉంది. Claude సమీక్షించి యాప్‌లో చేర్చగలదు, లేదా మీరు GitHubలో merge చేయవచ్చు.") },
@@ -289,7 +289,7 @@ export const pendingHow = {
   doctorWorkflow: { who: ["claude", "outside"], how: p("Claude builds doctor to patient linking, consultation records and reminders. A doctor from the pilot reviews the fields, and a lawyer reviews how medical records are kept.", "Claude డాక్టర్–రోగి అనుసంధానం, కన్సల్టేషన్ రికార్డులు, గుర్తుచేతలను తయారు చేస్తుంది. పైలట్ డాక్టర్ ఫీల్డ్‌లను సమీక్షిస్తారు. వైద్య రికార్డులు ఉంచే విధానాన్ని న్యాయవాది సమీక్షిస్తారు.") },
   videoTest: { who: ["owner"], how: p("Play every video for each role on an Android phone and list the ones that do not play.", "Android ఫోన్‌లో ప్రతి పాత్రకు ప్రతి వీడియో ప్లే చేసి, ప్లే కానివాటిని జాబితా చేయండి.") },
   otp: { who: ["outside", "owner", "claude"], how: p("An SMS or WhatsApp OTP provider account is needed. In India, SMS senders usually need registration (DLT). You or a delegate sign up with the provider, and Claude connects it. Until then the pilot uses numeric pilot codes.", "SMS లేదా WhatsApp OTP provider ఖాతా కావాలి. భారతదేశంలో SMS పంపేవారికి సాధారణంగా DLT నమోదు అవసరం. మీరు లేదా మీ ప్రతినిధి providerతో ఖాతా తెరవాలి; Claude అనుసంధానిస్తుంది. అప్పటివరకు పైలట్‌లో సంఖ్యల పైలట్ కోడ్‌లు వాడాలి.") },
-  contact: { who: ["claude", "owner"], how: p("Claude builds the customer reminder and message page. You decide the wording, and linking must never reveal the private vault.", "Claude కస్టమర్ గుర్తుచేతలు, సందేశాల పేజీని తయారు చేస్తుంది. మీరు వచనాన్ని నిర్ణయించాలి. లింక్ అయినంత మాత్రాన ప్రైవేట్ స్టోర్ ఎప్పుడూ బయటపడకూడదు.") },
+  contact: { who: ["claude", "owner"], how: p("Claude builds the customer reminder and message page. You decide the wording, and linking must never reveal the private vault.", "Claude కస్టమర్ గుర్తుచేతలు, సందేశాల పేజీని తయారు చేస్తుంది. మీరు వచనాన్ని నిర్ణయించాలి. లింక్ అయినంత మాత్రాన ప్రైవేట్ ఫైల్ బ్యాంక్ ఎప్పుడూ బయటపడకూడదు.") },
   hospitalInfo: { who: ["outside", "claude"], how: p("Each hospital supplies its doctor list, departments, insurance, emergency and ambulance numbers, and checks them for accuracy. Claude builds the pages and voice answers from that.", "ప్రతి ఆసుపత్రి డాక్టర్ల జాబితా, విభాగాలు, బీమా, అత్యవసర, అంబులెన్స్ నంబర్లు ఇచ్చి అవి సరైనవని పరీక్షించాలి. వాటితో Claude పేజీలు, వాయిస్ సమాధానాలు తయారు చేస్తుంది.") },
   feedback: { who: ["claude", "owner"], how: p("Claude builds patient inquiries, hospital replies and structured feedback. You decide who answers and how complaints are handled.", "Claude రోగుల విచారణలు, ఆసుపత్రి సమాధానాలు, క్రమబద్ధమైన అభిప్రాయ సదుపాయాన్ని తయారు చేస్తుంది. ఎవరు సమాధానం ఇవ్వాలి, ఫిర్యాదులను ఎలా పరిష్కరించాలో మీరు నిర్ణయించాలి.") },
   importTest: { who: ["owner", "outside"], how: p("A distributor uploads their real stock file (CSV or Excel). Claude checks the column mapping and what each linked chemist sees.", "డిస్ట్రిబ్యూటర్ తమ నిజమైన స్టాక్ ఫైల్‌ను CSV లేదా Excelగా అప్‌లోడ్ చేయాలి. Claude కాలమ్ మ్యాపింగ్, లింక్ అయిన ప్రతి కెమిస్ట్‌కు కనిపించే వివరాలను పరీక్షిస్తుంది.") },

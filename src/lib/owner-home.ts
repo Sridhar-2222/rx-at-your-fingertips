@@ -39,8 +39,8 @@ export const OWNER_SECTIONS: OwnerSection[] = [
     i("/gst-purchase", p("GST purchase bill", "GST కొనుగోలు బిల్లు"), ANY),
     i("/accounts", p("Hospital accounts", "ఆసుపత్రి ఖాతాలు"), ["hospital"]),
   ] },
-  { id: "vault", title: p("My Store", "నా స్టోర్"), items: [
-    i("/vault", p("Open Bharose AI Store", "భరోసే AI స్టోర్ తెరవండి"), ANY),
+  { id: "vault", title: p("My File Bank", "నా ఫైల్ బ్యాంక్"), items: [
+    i("/vault", p("Open File Bank", "ఫైల్ బ్యాంక్ తెరవండి"), ANY),
     i("/vault/saved", p("Saved links & notes", "సేవ్ చేసిన లింకులు & నోట్లు"), ANY),
   ] },
   { id: "hospitals", title: p("My Hospitals", "నా ఆసుపత్రులు"), items: [
