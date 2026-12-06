@@ -1,6 +1,6 @@
 import { assert, assertEquals } from "jsr:@std/assert@1";
 import {
-  amountPaise, customerTurn, findAnswer, handleBiz, langOf, parseStaffReport, spokenText, textKey, voiceAllowed,
+  amountPaise, customerTurn, findAnswer, handleBiz, langOf, parseStaffReport, spokenText, textKey, topicOf, voiceAllowed,
   type Biz, type BizOps, type BizState, type KbEntry, type Role,
 } from "./bizvoice.ts";
 import { cleanForSpeech, speak } from "./tts.ts";
@@ -212,4 +212,7 @@ Deno.test("industry codes: HO hotel, HOS hospital; wrong kind or unknown falls t
   assertEquals(await handleBiz(msg("919888888888", "CH sunrise"), "en", ops), undefined);
   assertEquals(await handleBiz(msg("919888888888", "ho bhai kaise"), "en", ops), undefined);
   assertEquals(states.get("919888888888"), undefined);
+});
+Deno.test("standard words: Telugu plurals and Telugu typed in English find their topic", () => {
+  for (const [q, t] of [["సమయాలు", "hours"], ["డాక్టర్ల అందుబాటు", "hours"], ["feez entha", "price"], ["కన్సల్టేషన్ ఫీజు ఎంత", "price"], ["ఎక్కడుంది", "location"], ["ఫోన్ నెంబర్", "contact"]] as const) assertEquals(topicOf(q), t);
 });
