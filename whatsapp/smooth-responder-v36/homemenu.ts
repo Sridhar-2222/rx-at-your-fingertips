@@ -41,7 +41,7 @@ export const HOME_ROWS: Record<string, [string, string, string, string]> = {
   "hm.r.chemist": ["💊 కెమిస్ట్ AI", "💊 Chemist AI", "మీ షాప్ డెస్క్: యజమాని, ఉద్యోగులు", "Your shop desk: owner and staff"],
   "hm.r.devotee": ["🛕 సనాతన AI", "🛕 Sanatana AI", "ఆలయాలు, ప్రార్థన, నిత్య కార్యక్రమాలు", "Temples, prayer, daily practice"],
   "hm.r.pujari": ["🪔 పూజారి", "🪔 Pujari", "గుడి సేవలు, ప్రకటనలు", "Temple services, notices"],
-  "hm.r.jobseeker": ["💼 ఉద్యోగార్థి", "💼 Job seeker", "ఉద్యోగం వెతకండి", "Find a job"],
+  "hm.r.jobseeker": ["💼 ఉద్యోగం కావాలి", "💼 Job seeker", "ఉద్యోగం వెతకండి", "Find a job"],
   "hm.r.employer": ["🏢 యజమాని", "🏢 Employer", "ఉద్యోగం ఇవ్వండి", "Post a job"],
   "hm.r.youth": ["🎉 యువత", "🎉 Youth", "సర్కిల్స్, ఫోటోలు, ఛాలెంజ్", "Circles, photos, challenges"],
 };
