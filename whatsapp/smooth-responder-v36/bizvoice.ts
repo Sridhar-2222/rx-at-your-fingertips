@@ -217,6 +217,8 @@ const KB_CMD = /^(?:KB|జ్ఞానం|ज्ञान)\s+(hours|location|ser
 
 // ---------- the hook ----------
 const ENTRY = /^\s*(?:BIZ|బిజ్|बिज़)\s+([a-z0-9]{3,20})\s*$/i;
+/** "BIZ surya fee entha": the word, then the question in the same message. */
+const ENTRY_Q = /^\s*(?:BIZ|బిజ్|बिज़)\s+([a-z0-9]{3,20})\s+([\s\S]{2,300})$/i;
 const istDay = (ms: number) => new Date(ms + 330 * 60_000).toISOString().slice(0, 10);
 const HEALTH: BizKind[] = ["hospital", "clinic", "pharmacy"];
 export const isHealthKind = (k: BizKind) => HEALTH.includes(k);
@@ -235,6 +237,11 @@ const withSpeech = (outs: Out[], m: Inbound, l: Lang3, say: boolean): Out[] =>
 export async function handleBiz(m: Inbound, lang: Lang, ops: BizOps): Promise<Out[] | undefined> {
   if (!(await ops.on().catch(() => false))) return undefined;
   const raw = (m.text || "").trim();
+  const eq = m.kind === "text" ? ENTRY_Q.exec(raw) : null;
+  if (eq && (await ops.open(eq[1]!.toLowerCase(), m.from))) {
+    await handleBiz({ ...m, text: `BIZ ${eq[1]}` }, lang, ops);
+    return handleBiz({ ...m, text: eq[2]!.trim() }, lang, ops);
+  }
   const entry = m.kind === "text" || m.kind === "interactive" ? ENTRY.exec(raw) : null;
   const l0 = langOf(m.viaVoice && m.heard ? m.heard : raw, lang);
   // 1. entering a business
