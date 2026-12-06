@@ -213,6 +213,34 @@ Deno.test("industry codes: HO hotel, HOS hospital; wrong kind or unknown falls t
   assertEquals(await handleBiz(msg("919888888888", "ho bhai kaise"), "en", ops), undefined);
   assertEquals(states.get("919888888888"), undefined);
 });
+Deno.test("callback request: name, address, number are taken, owner alerted once, medicine words refused", async () => {
+  const { ops, leads } = mk();
+  const me = "919899999999";
+  await say(ops, me, "BIZ sunrise");
+  assert((await say(ops, me, "please call me back"))[0]!.text.includes("name"));
+  assert((await say(ops, me, "Ravi Kumar"))[0]!.text.includes("address"));
+  assert((await say(ops, me, "paracetamol tablet"))[0]!.text.includes("medicines"));
+  assert((await say(ops, me, "Main Road Karimnagar"))[0]!.text.includes("number"));
+  assert((await say(ops, me, "12345"))[0]!.text.includes("10 digits"));
+  const done = await say(ops, me, "9848012345");
+  assert(done[0]!.text.includes("will call you back"));
+  assertEquals(done.length, 2);
+  assertEquals(done[1]!.to, "919900000001");
+  assert(done[1]!.text.includes("Ravi Kumar") && done[1]!.text.includes("9848012345") && done[1]!.text.includes("callback"));
+  assertEquals(leads.length, 1);
+  assert(leads[0]!.text.startsWith("CALLBACK | Ravi Kumar | Main Road Karimnagar | call: 9848012345"));
+});
+Deno.test("callback request: 1 uses this WhatsApp number, address can be skipped, 0 cancels", async () => {
+  const { ops, leads, states } = mk();
+  const me = "919811112222";
+  await say(ops, me, "BIZ sunrise"); await say(ops, me, "feedback"); await say(ops, me, "Sita"); await say(ops, me, "no");
+  const done = await say(ops, me, "1");
+  assert(done[0]!.text.includes("Sita"));
+  assert(leads[0]!.text === "CALLBACK | Sita |  | call: 9811112222");
+  await say(ops, me, "callback"); await say(ops, me, "Rama");
+  await say(ops, me, "0");
+  assertEquals(states.get(me)?.step, undefined);
+});
 Deno.test("standard words: Telugu plurals and Telugu typed in English find their topic", () => {
   for (const [q, t] of [["సమయాలు", "hours"], ["డాక్టర్ల అందుబాటు", "hours"], ["feez entha", "price"], ["కన్సల్టేషన్ ఫీజు ఎంత", "price"], ["ఎక్కడుంది", "location"], ["ఫోన్ నెంబర్", "contact"]] as const) assertEquals(topicOf(q), t);
 });

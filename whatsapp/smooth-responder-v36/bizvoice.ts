@@ -20,7 +20,7 @@ export type KbEntry = { id: number; topic: string; title: string; body: string; 
 export type Report = { kind: "expense" | "collection" | "issue"; paise: number | null; note: string };
 export type BizState = {
   biz: string; word: string; name: string; kind: BizKind; role: Role;
-  step?: "booking" | "complaint" | "report"; turns: number; misses: number; topic?: string; report?: Report; again?: boolean;
+  step?: "booking" | "complaint" | "report" | "callback"; turns: number; misses: number; topic?: string; report?: Report; again?: boolean; cb?: { stage: 1 | 2 | 3; name?: string; address?: string };
 };
 export type Summary = { enquiries: number; bookings: number; complaints: number; open_complaints: number; expenses_paise: number;
   collections_paise: number; issues: number };
@@ -58,6 +58,10 @@ export const hasMedicineWord = (t: string) => MEDICINE.test(t);
 export const hasSymptomWord = (t: string) => SYMPTOM.test(t);
 const HUMAN = /\b(human|agent|person|owner|manager|call me|talk to|speak to)\b|మనిషి|మనుషు|ఎవరైనా|ఫోన్ చేయ|కాల్ చేయ|मानव|इंसान|आदमी|बात करनी|फोन करो|कॉल करो/i;
 const COMPLAINT = /\b(complain\w*|problem|issue|bad|worst|rude|refund|cheated|not happy|dirty|delay\w*)\b|ఫిర్యాదు|సమస్య|బాగోలేదు|మోసం|ఆలస్యం|शिकायत|समस्या|खराब|धोखा|देरी/i;
+/** "Call me back" / feedback (owner, 6 Dec 2026): the bot takes name, address (optional) and the number to call, tells the business, and says we will call. */
+const CALLBACK = /\b(call\s*back|callback|call me back|contact me|feedback|suggestion)\b|కాల్\s*బ్యాక్|సంప్రదించండి|నన్ను కాల్|ఫీడ్\s*బ్యాక్|సలహా ఇవ్వ|कॉल\s*बैक|मुझे कॉल|संपर्क करें|फीडबैक/i;
+const SKIP = /^(skip|no|nope|-|వద్దు|లేదు|కాదు|नहीं|ना)\W*$/i;
+const SAME = /^(1|same|this|this number|ok|okay|yes|ఇదే|ఈ నంబర్|అవును|सही|यही|हाँ|हां)\W*$/i;
 const BOOKING = /\b(book|booking|appointment|reserve|reservation|slot|token)\b|బుక్|అపాయింట్|టోకెన్|बुक|अपॉइंटमेंट|टोकन/i;
 const YES = /^(y|yes|ok|okay|sure|confirm|avunu|avunu\.|haan|ha|1|అవును|సరే|ఔను|हाँ|हां|जी|ठीक)\W*$/i;
 const NO = /^(n|no|cancel|stop|nahi|kadu|vaddu|0|2|కాదు|వద్దు|రద్దు|లేదు|नहीं|ना|रद्द)\W*$/i;
@@ -123,7 +127,7 @@ function bookingQuestion(l: Lang3, kind: BizKind): string {
   return T(l, "ఏమి కావాలి, ఎప్పుడు? (రద్దు: 0)", "क्या चाहिए और कब? (रद्द: 0)", "What do you need, and when? (Cancel: 0)");
 }
 
-export function customerTurn(st: BizState, textRaw: string, entries: KbEntry[], l: Lang3): TurnResult {
+export function customerTurn(st: BizState, textRaw: string, entries: KbEntry[], l: Lang3, from = ""): TurnResult {
   const text = textRaw.trim().slice(0, 400);
   const next = (patch: Partial<BizState>): BizState => ({ ...st, turns: st.turns + 1, ...patch });
   const none: Action = { do: "none" };
@@ -135,6 +139,21 @@ export function customerTurn(st: BizState, textRaw: string, entries: KbEntry[], 
     return { reply: T(l, `మీ అభ్యర్థన నమోదైంది. ${st.name} నుండి కాల్ వస్తుంది. ఇది ఇంకా ఖరారు కాదు.`, `आपका अनुरोध दर्ज हुआ। ${st.name} से कॉल आएगा। यह अभी पक्का नहीं है।`, `Your request is noted. ${st.name} will call you. It is not confirmed yet.`),
       state: next({ step: undefined, misses: 0 }), action: { do: "lead", kind: "booking", text: NOT_PHONE(text), alert: true }, speak: true };
   }
+  if (st.step === "callback" && st.cb) {
+    const cb = st.cb;
+    if (/^0$/.test(text) || (cb.stage === 1 && NO.test(text))) return { reply: T(l, "సరే, రద్దు చేశాను.", "ठीक है, रद्द कर दिया।", "Okay, cancelled."), state: next({ step: undefined, cb: undefined }), action: none, speak: true };
+    if (hasMedicineWord(text) || hasSymptomWord(text)) return { reply: guardReply(l, text), state: next({}), action: none, speak: true };
+    if (cb.stage === 1) return { reply: T(l, "మీ చిరునామా చెప్పండి. (వద్దనుకుంటే: వద్దు)", "अपना पता बताइए। (नहीं देना हो तो: नहीं)", "Your address, please. (To skip: no)"),
+      state: next({ cb: { stage: 2, name: clip(NOT_PHONE(text), 60) } }), action: none, speak: true };
+    if (cb.stage === 2) return { reply: T(l, "కాల్ చేయాల్సిన నంబర్ చెప్పండి. ఈ WhatsApp నంబర్ కే చేయాలంటే 1 అని రాయండి.", "कॉल करने का नंबर बताइए। इसी WhatsApp नंबर पर चाहिए तो 1 लिखें।", "Which number should we call? Write 1 to use this WhatsApp number."),
+      state: next({ cb: { stage: 3, name: cb.name, address: SKIP.test(text) ? "" : clip(NOT_PHONE(text), 120) } }), action: none, speak: true };
+    const digits = text.replace(/[^\d]/g, "").replace(/^(91|0)(?=\d{10}$)/, "");
+    const number = SAME.test(text) ? from.replace(/^91(?=\d{10}$)/, "") : /^\d{10}$/.test(digits) ? digits : "";
+    if (!number) return { reply: T(l, "నంబర్ 10 అంకెలు ఉండాలి, లేదా 1 అని రాయండి. (రద్దు: 0)", "नंबर 10 अंकों का होना चाहिए, या 1 लिखें। (रद्द: 0)", "The number needs 10 digits, or write 1. (Cancel: 0)"), state: next({}), action: none, speak: true };
+    const note = `CALLBACK | ${cb.name ?? ""} | ${cb.address ?? ""} | call: ${number}`;
+    return { reply: T(l, `ధన్యవాదాలు ${cb.name ?? ""}. ${st.name} త్వరలో మీకు కాల్ చేస్తారు.`, `धन्यवाद ${cb.name ?? ""}। ${st.name} जल्द आपको कॉल करेगा।`, `Thank you ${cb.name ?? ""}. ${st.name} will call you back soon.`),
+      state: next({ step: undefined, cb: undefined, misses: 0 }), action: { do: "lead", kind: "enquiry", text: clip(note, 300), alert: true }, speak: true };
+  }
   if (st.step === "complaint") {
     if (NO.test(text)) return { reply: T(l, "సరే.", "ठीक है।", "Okay."), state: next({ step: undefined }), action: none, speak: true };
     return { reply: T(l, `మీ ఫిర్యాదు నమోదైంది. ${st.name} యజమానికి తెలియజేశాను.`, `आपकी शिकायत दर्ज हुई। ${st.name} के मालिक को बता दिया।`, `Your complaint is noted and the owner of ${st.name} has been told.`),
@@ -142,6 +161,9 @@ export function customerTurn(st: BizState, textRaw: string, entries: KbEntry[], 
   }
   // safety first: symptoms and medicines are never answered
   if (hasSymptomWord(text) || hasMedicineWord(text)) return { reply: guardReply(l, text), state: next({}), action: none, speak: true };
+  if (CALLBACK.test(text)) return { reply: T(l, `మీ పేరు చెప్పండి. మీ పేరు, చిరునామా, నంబర్ ${st.name} కి మాత్రమే వెళ్తాయి.${st.kind === "hospital" || st.kind === "clinic" ? " ఆరోగ్య వివరాలు రాయవద్దు." : ""} (రద్దు: 0)`,
+    `अपना नाम बताइए। नाम, पता और नंबर सिर्फ़ ${st.name} को जाएँगे। (रद्द: 0)`, `Please tell us your name. Your name, address and number go only to ${st.name}.${st.kind === "hospital" || st.kind === "clinic" ? " Please do not write health details." : ""} (Cancel: 0)`),
+    state: next({ step: "callback", cb: { stage: 1 } }), action: none, speak: true };
   if (HUMAN.test(text)) return { reply: T(l, `సరే, ${st.name} నుండి మనిషి మీకు కాల్ చేస్తారు.`, `ठीक है, ${st.name} से कोई आपको कॉल करेगा।`, `Okay, someone from ${st.name} will call you.`),
     state: next({ misses: 0 }), action: { do: "lead", kind: "enquiry", text: "HUMAN", alert: true }, speak: true };
   if (COMPLAINT.test(text)) return { reply: T(l, "క్షమించండి. మీ సమస్య ఏమిటో చెప్పండి. (రద్దు: 0)", "माफ़ कीजिए। अपनी समस्या बताइए। (रद्द: 0)", "Sorry about that. Please tell us the problem. (Cancel: 0)"),
@@ -299,7 +321,7 @@ export async function handleBiz(m: Inbound, lang: Lang, ops: BizOps): Promise<Ou
   if (st.role !== "customer") return await staffTurn(m, st, said, l, ops);
   // 5. customer
   const entries = await ops.kb(st.biz);
-  const r = customerTurn(st, said, entries, l);
+  const r = customerTurn(st, said, entries, l, m.from);
   await ops.setState(m.from, r.state);
   const out: Out[] = [{ text: r.reply }];
   if (r.action.do === "lead") {
@@ -307,7 +329,7 @@ export async function handleBiz(m: Inbound, lang: Lang, ops: BizOps): Promise<Ou
     const lead = await ops.addLead(st.biz, m.from, r.action.kind, r.action.text, key).catch(() => null);
     if (r.action.alert && lead && !lead.dup) {
       for (const to of (await ops.owners(st.biz).catch(() => [])).slice(0, 3)) {
-        out.push({ to, text: `${st.name}: ` + (r.action.kind === "complaint" ? "ఫిర్యాదు / complaint" : r.action.kind === "booking" ? "బుకింగ్ అభ్యర్థన / booking request" : "మనిషి కావాలి / needs a call") + ` — ${r.action.text.slice(0, 200)}` });
+        out.push({ to, text: `${st.name}: ` + (r.action.kind === "complaint" ? "ఫిర్యాదు / complaint" : r.action.kind === "booking" ? "బుకింగ్ అభ్యర్థన / booking request" : r.action.text.startsWith("CALLBACK") ? "కాల్ బ్యాక్ అభ్యర్థన / callback request" : "మనిషి కావాలి / needs a call") + ` — ${r.action.text.slice(0, 200)}` });
       }
     }
   }
