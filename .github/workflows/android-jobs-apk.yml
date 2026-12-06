@@ -30,7 +30,7 @@ jobs:
         run: npx cap add android
       - name: Jobs icon and splash
         run: npx @capacitor/assets generate --android --iconBackgroundColor '#15181d' --iconBackgroundColorDark '#15181d' --splashBackgroundColor '#15181d' --splashBackgroundColorDark '#15181d'
-      - name: Camera, microphone and speech permissions (no location: live location is not built yet)
+      - name: Camera, microphone and speech permissions (no location, live location is not built yet)
         run: |
           m=android/app/src/main/AndroidManifest.xml
           sed -i 's#<uses-permission android:name="android.permission.INTERNET" />#<uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n    <uses-feature android:name="android.hardware.camera" android:required="false" />\n    <uses-feature android:name="android.hardware.microphone" android:required="false" />\n    <queries><intent><action android:name="android.speech.RecognitionService" /></intent></queries>#' "$m"
