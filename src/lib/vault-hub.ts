@@ -59,8 +59,8 @@ export const showGst = (app: string | null | undefined) => app !== "patient";
 export function vaultForwardText(lang: "en" | "te", origin = "https://rx-fingertip.lovable.app"): string {
   const url = `${origin}/vault`;
   return lang === "te"
-    ? `ఫైల్ బ్యాంక్ — అందరికీ ఉచితమైన భద్రమైన చోటు: మీ లింకులు, ఫోటోలు, వీడియోలు, బిల్లులు; మీ వ్యాపారం; మీ ఆరోగ్య పత్రాలు.\nతెరిచి లాగిన్ అవ్వండి:\n${url}`
-    : `File Bank — a free, safe place for everyone: your links, photos, videos and bills; your business; your health papers.\nOpen and sign in:\n${url}`;
+    ? `ఫైల్ బ్యాంక్ — మీ పత్రాలు భద్రపరచుకోండి. అవసరమైనప్పుడు పొందండి. అందరికీ ఉచితమైన భద్రమైన చోటు: మీ లింకులు, ఫోటోలు, వీడియోలు, బిల్లులు; మీ వ్యాపారం; మీ ఆరోగ్య పత్రాలు.\nతెరిచి లాగిన్ అవ్వండి:\n${url}`
+    : `File Bank — keep your papers safe, get them when you need them. A free, safe place for everyone: your links, photos, videos and bills; your business; your health papers.\nOpen and sign in:\n${url}`;
 }
 
 export const POCKETKEEPER_URL = "https://pocketkeeper-insight-hub.lovable.app/";
@@ -69,14 +69,16 @@ export const vaultUi = {
   pocketkeeper: p("Open Pocketkeeper / Bharose ↗", "Pocketkeeper / Bharose తెరవండి ↗"),
   home: p("Open my File Bank", "నా ఫైల్ బ్యాంక్ తెరవండి"),
   documents: p("My documents", "నా పత్రాలు"),
-  button: p("Store", "స్టోర్"),
+  button: p("File Bank", "ఫైల్ బ్యాంక్"),
   title: p("File Bank", "ఫైల్ బ్యాంక్"),
+  /** Owner-approved tagline (issue #640, 6 Dec 2026). */
+  tagline: p("Keep your papers safe. Get them when you need them.", "మీ పత్రాలు భద్రపరచుకోండి. అవసరమైనప్పుడు పొందండి."),
   intro: p(
     "One safe place for everyone — homes, street vendors, kirana shops and big businesses. Only you and the people you allow can see your things.",
     "అందరికీ ఒకే భద్రమైన చోటు — ఇళ్లు, రోడ్డు పక్క వ్యాపారులు, కిరాణా షాపులు, పెద్ద వ్యాపారాలు. మీరు, మీరు అనుమతించినవారు మాత్రమే మీవి చూడగలరు.",
   ),
   gstTitle: p("GST bills and books (only if your business has GST)", "GST బిల్లులు, పుస్తకాలు (మీ వ్యాపారానికి GST ఉంటేనే)"),
-  forward: p("Forward Store on WhatsApp", "స్టోర్‌ను WhatsAppలో పంపండి"),
+  forward: p("Forward File Bank on WhatsApp", "ఫైల్ బ్యాంక్‌ను WhatsAppలో పంపండి"),
   signIn: p("Browse freely. Sign in to see or save private records.", "స్వేచ్ఛగా చూడండి. ప్రైవేట్ రికార్డులు చూడటానికి లేదా దాచడానికి లాగిన్ అవ్వండి."),
   install: p("📲 Add File Bank to home screen", "📲 ఫైల్ బ్యాంక్‌ను హోమ్ స్క్రీన్‌కు చేర్చండి"),
   installHow: p("In Chrome: menu ⋮ → Add to Home screen → Add.", "Chrome లో: మెనూ ⋮ → Add to Home screen → Add."),

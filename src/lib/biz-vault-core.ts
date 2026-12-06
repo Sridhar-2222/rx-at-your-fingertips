@@ -96,13 +96,13 @@ export type ClaimStatus = "ok" | "bad_code" | "too_many_tries" | "own_business";
 export const CLAIM_TEXT: Record<Exclude<ClaimStatus, "ok">, T> = {
   bad_code: p("This code does not work. It may be used, old or typed wrong. Ask the shop to send it again.", "ఈ కోడ్ పని చేయడం లేదు. వాడేసినది, పాతది లేదా తప్పుగా టైప్ చేసినది కావచ్చు. షాప్‌ను మళ్లీ పంపమని అడగండి."),
   too_many_tries: p("Too many wrong codes. Try again after an hour.", "చాలా తప్పు కోడ్‌లు. గంట తర్వాత మళ్లీ ప్రయత్నించండి."),
-  own_business: p("This File Bank is from your own shop. The customer opens it on their phone.", "ఇది మీ స్వంత షాప్ స్టోర్. కస్టమర్ తమ ఫోన్‌లో తెరవాలి."),
+  own_business: p("This File Bank is from your own shop. The customer opens it on their phone.", "ఇది మీ స్వంత షాప్ ఫైల్ బ్యాంక్. కస్టమర్ తమ ఫోన్‌లో తెరవాలి."),
 };
 const ERRORS: Record<string, T> = {
   bad_phone: p("Type a 10-digit mobile number.", "10 అంకెల మొబైల్ నంబర్ టైప్ చేయండి."),
   too_many_waiting: p("200 File Banks are still waiting to be opened. Ask customers to open theirs first.", "200 ఫైల్ బ్యాంక్‌లు ఇంకా తెరవడానికి వేచి ఉన్నాయి. ముందు కస్టమర్లు తెరవాలి."),
   customer_not_linked: p("This customer has not joined your shop. Send them “Invite with File Bank”.", "ఈ కస్టమర్ మీ షాప్‌లో చేరలేదు. “ఫైల్ బ్యాంక్‌తో ఆహ్వానించండి” పంపండి."),
-  customer_stopped: p("The customer stopped this vault. It opens again only if they join again.", "కస్టమర్ ఈ ఫైల్ బ్యాంక్ ఆపారు. వారు మళ్లీ చేరితేనే తెరుచుకుంటుంది."),
+  customer_stopped: p("The customer stopped this File Bank. It opens again only if they join again.", "కస్టమర్ ఈ ఫైల్ బ్యాంక్ ఆపారు. వారు మళ్లీ చేరితేనే తెరుచుకుంటుంది."),
   still_waiting: p("The customer has not opened this File Bank yet.", "కస్టమర్ ఇంకా ఈ ఫైల్ బ్యాంక్ తెరవలేదు."),
   not_allowed: p("Only the owner or a manager can do this.", "యజమాని లేదా మేనేజర్ మాత్రమే ఇది చేయగలరు."),
   consent_required: p("Tick “I agree” first.", "ముందు “నేను అంగీకరిస్తున్నాను” టిక్ చేయండి."),
@@ -124,7 +124,7 @@ export const bvUi = {
   name: p("Name (optional)", "పేరు (ఐచ్ఛికం)"),
   say: p("🎤 Say the number", "🎤 నంబర్ చెప్పండి"),
   open: p("Open File Bank", "ఫైల్ బ్యాంక్ తెరవండి"),
-  opened: p("Store opened. Send the link to the customer:", "స్టోర్ తెరిచారు. కస్టమర్‌కు లింక్ పంపండి:"),
+  opened: p("File Bank opened. Send the link to the customer:", "ఫైల్ బ్యాంక్ తెరిచారు. కస్టమర్‌కు లింక్ పంపండి:"),
   code: p("Code", "కోడ్"),
   sms: p("Send by SMS", "SMS తో పంపండి"),
   wa: p("Send on WhatsApp", "WhatsApp లో పంపండి"),
@@ -144,7 +144,7 @@ export const bvUi = {
   save: p("Save", "సేవ్"),
   saved: p("Saved.", "సేవ్ అయింది."),
   uploading: p("Saving…", "సేవ్ అవుతోంది…"),
-  fileType: p("Only photos and PDF can go into a vault.", "స్టోర్‌లో ఫోటోలు, PDF మాత్రమే వెళ్తాయి."),
+  fileType: p("Only photos and PDF can go into a File Bank.", "ఫైల్ బ్యాంక్‌లో ఫోటోలు, PDF మాత్రమే వెళ్తాయి."),
   fileBig: p("This file is over 20 MB.", "ఈ ఫైల్ 20 MB కంటే పెద్దది."),
   view: p("View", "చూడండి"),
   nothing: p("Nothing here yet.", "ఇక్కడ ఇంకా ఏమీ లేదు."),

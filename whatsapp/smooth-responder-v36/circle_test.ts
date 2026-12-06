@@ -48,9 +48,9 @@ Deno.test("circle: STAND opens the three buttons", async () => {
   const r = await handleCircle(msg("stand"), "en", ops);
   assertEquals(r?.[0]?.buttons?.map((b) => b.id), [CB.here, CB.who, CB.wall]);
   assert(r?.[0]?.text?.includes("Kothirampur"));
-  assert(r?.[0]?.text?.includes("భరోసే AI స్టోర్"), "Telugu only (owner, 1 Dec 2026)");
+  assert(r?.[0]?.text?.includes("ఫైల్ బ్యాంక్"), "Telugu only (owner, 1 Dec 2026)");
   const te = await handleCircle(msg(CB.menu), "te", ops);
-  assert(te?.[0]?.text?.includes("భరోసే AI స్టోర్"));
+  assert(te?.[0]?.text?.includes("ఫైల్ బ్యాంక్"));
 });
 
 Deno.test("circle: a driver without a stand picks one by number", async () => {

@@ -26,7 +26,7 @@ export const TABS: NavItem[] = [
   { id: "home", te: "హోమ్", en: "Home", href: "/work", status: "live" },
   { id: "ai", te: "My AI", en: "My AI", href: "/work/ai", status: "planned" },
   { id: "earnings", te: "సంపాదన", en: "My earnings", href: "/jobzone/earnings", status: "live" },
-  { id: "vault", te: "Vault", en: "My vault", href: "/work/vault", status: "planned" },
+  { id: "vault", te: "File Bank", en: "My File Bank", href: "/work/vault", status: "planned" },
   { id: "profile", te: "ప్రొఫైల్", en: "My profile", href: "/work/profile", status: "planned" },
 ];
 

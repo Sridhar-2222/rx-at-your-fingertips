@@ -205,18 +205,18 @@ const items: AcceptanceItem[] = [
   },
   {
     id: "vault", role: "Patient / Chemist",
-    title: c("Store · save and find a document", "స్టోర్ · డాక్యుమెంట్ సేవ్ చేసి కనుగొనండి"),
+    title: c("File Bank · save and find a document", "ఫైల్ బ్యాంక్ · డాక్యుమెంట్ సేవ్ చేసి కనుగొనండి"),
     benefit: c("Keep a document private and retrieve it later by a useful label or question.", "డాక్యుమెంట్‌ను ప్రైవేట్‌గా ఉంచి, ఉపయోగకరమైన లేబుల్ లేదా ప్రశ్నతో తిరిగి కనుగొనండి."),
     routes: [{ href: "/vault/documents", label: c("Business documents", "వ్యాపార డాక్యుమెంట్లు") }, { href: "/my-records", label: c("Patient records", "పేషెంట్ రికార్డులు") }, { href: "/vault/ask", label: c("Ask my File Bank", "నా ఫైల్ బ్యాంక్‌ను అడగండి") }],
     steps: [
       c("Use a non-sensitive test document. Choose photo or file, enter a clear test label and save.", "సున్నితమైనది కాని టెస్ట్ డాక్యుమెంట్ వాడండి. ఫోటో లేదా ఫైల్ ఎంచుకుని స్పష్టమైన టెస్ట్ లేబుల్ ఇచ్చి సేవ్ చేయండి."),
-      c("Leave the Store, return and search by that label. Open the item and check the preview.", "స్టోర్ నుంచి బయటకు వచ్చి తిరిగి వచ్చి ఆ లేబుల్‌తో వెతకండి. అంశం తెరిచి ప్రివ్యూ చూడండి."),
+      c("Leave the File Bank, return and search by that label. Open the item and check the preview.", "ఫైల్ బ్యాంక్ నుంచి బయటకు వచ్చి తిరిగి వచ్చి ఆ లేబుల్‌తో వెతకండి. అంశం తెరిచి ప్రివ్యూ చూడండి."),
     ],
     saved: c("The test file and its label are visible only in the intended account and reopen after refresh.", "టెస్ట్ ఫైల్, లేబుల్ ఉద్దేశించిన అకౌంట్‌లోనే కనిపించి రిఫ్రెష్ తర్వాత తెరుచుకుంటాయి."),
     reload: c("Reload and repeat the same search. Confirm the signed file opens and a second account cannot access it.", "రీలోడ్ చేసి అదే శోధన మళ్లీ చేయండి. ప్రైవేట్ ఫైల్ తెరుచుకుంటుందని, రెండో అకౌంట్‌కు యాక్సెస్ లేదని చూడండి."),
-    build: c("Store storage and search paths exist; real phone upload/download and two-account privacy are pending.", "స్టోర్ నిల్వ, శోధన పాత్‌లు ఉన్నాయి; ఫోన్ అప్‌లోడ్/డౌన్‌లోడ్, రెండు అకౌంట్‌ల గోప్యత తనిఖీ పెండింగ్‌లో ఉంది."),
+    build: c("File Bank storage and search paths exist; real phone upload/download and two-account privacy are pending.", "ఫైల్ బ్యాంక్ నిల్వ, శోధన పాత్‌లు ఉన్నాయి; ఫోన్ అప్‌లోడ్/డౌన్‌లోడ్, రెండు అకౌంట్‌ల గోప్యత తనిఖీ పెండింగ్‌లో ఉంది."),
     blocker: "Test files only; do not upload real prescriptions or patient identifiers for this check.",
-    owner: "Store owner + developer",
+    owner: "File Bank owner + developer",
     next: "Test upload, reload, open and denied access using two test accounts.",
   },
   {

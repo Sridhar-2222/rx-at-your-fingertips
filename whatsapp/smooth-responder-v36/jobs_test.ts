@@ -25,6 +25,10 @@ Deno.test("v36: VAULT explains the Store in chat (no link)", async () => {
   assertEquals(await handleJobs(msg("Vault"), "en", A, ops), vaultText("en", A));
   assertEquals(await handleJobs(msg("MY STORE"), "en", A, ops), vaultText("en", A));
   assertEquals(await handleJobs(msg("భరోసే AI స్టోర్"), "te", A, ops), vaultText("te", A));
+  // Issue #640: the new name is a word too, and the reply carries the approved tagline in both languages.
+  for (const w of ["FILE BANK", "filebank", "ఫైల్ బ్యాంక్", "నా ఫైల్ బ్యాంక్"]) assertEquals(await handleJobs(msg(w), "te", A, ops), vaultText("te", A));
+  assert(vaultText("te", A).includes("మీ పత్రాలు భద్రపరచుకోండి. అవసరమైనప్పుడు పొందండి."));
+  assert(vaultText("en", A).includes("keep your papers safe, get them when you need them"));
   assert(!vaultText("en", A).includes("http") && vaultText("en", A).includes("MY PAPERS"));
 });
 Deno.test("other words pass through", async () => {

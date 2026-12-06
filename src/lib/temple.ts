@@ -156,7 +156,7 @@ export const tu = {
   reported: p("Thank you. We will look at it.", "ధన్యవాదాలు. మేము పరిశీలిస్తాం."),
   back: p("Back", "వెనుకకు"),
   // sign in
-  signInTitle: p("Your Temple Store", "మీ గుడి స్టోర్"),
+  signInTitle: p("Your Temple File Bank", "మీ గుడి ఫైల్ బ్యాంక్"),
   signInWhy: p(
     "Pray with others, send blessings, share your darshan and keep everything in one place.",
     "ఇతరులతో ప్రార్థించండి, ఆశీర్వాదాలు పంపండి, మీ దర్శనం పంచుకోండి — అన్నీ ఒకే చోట.",
@@ -170,7 +170,7 @@ export const tu = {
     "No email, no password. WhatsApp keeps it safe.",
     "ఈమెయిల్, పాస్‌వర్డ్ అవసరం లేదు. WhatsApp భద్రతే చాలు.",
   ),
-  signingIn: p("Opening your Temple Store…", "మీ గుడి స్టోర్ తెరుస్తున్నాం…"),
+  signingIn: p("Opening your Temple File Bank…", "మీ గుడి ఫైల్ బ్యాంక్ తెరుస్తున్నాం…"),
   signedInAs: p("Signed in as", "లాగిన్:"),
   linkUsed: p(
     "This link was already used or has expired. Tap 🖥️ Temple screen in WhatsApp again.",
