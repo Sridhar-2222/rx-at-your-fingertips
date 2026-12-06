@@ -192,6 +192,7 @@ Deno.test("hospital customer voice goes to speech only when the bharose_voice_he
   assertEquals(await voiceAllowed("919855555555", ops), false);
   assertEquals(await voiceAllowed("919855555555", { ...ops, healthVoice: async () => true }), true);
   assertEquals(await voiceAllowed("919855555555", { ...ops, healthVoice: async () => { throw new Error("x"); } }), false);
+});
 Deno.test("job words leave the business chat instead of 'I do not have that'", async () => {
   const { ops, states } = mk();
   for (const w of ["Udyogam ivvali", "ఉద్యోగం ఇవ్వాలి", "ఉద్యోగం కావాలి", "udyogam kavali"]) {
