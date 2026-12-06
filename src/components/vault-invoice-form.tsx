@@ -55,7 +55,7 @@ export const billUi = {
   photoTitle: pp("Read the bill photo", "బిల్లు ఫోటో చదవండి"),
   camera: pp("Camera", "కెమెరా"),
   gallery: pp("Gallery", "గ్యాలరీ"),
-  consent: pp("The photo is kept in your shop's private Store and read by Google Gemma (free).", "ఫోటో మీ షాప్ ప్రైవేట్ స్టోర్‌లో ఉంటుంది, Google Gemma (ఉచితం) చదువుతుంది."),
+  consent: pp("The photo is kept in your shop's private File Bank and read by Google Gemma (free).", "ఫోటో మీ షాప్ ప్రైవేట్ ఫైల్ బ్యాంక్‌లో ఉంటుంది, Google Gemma (ఉచితం) చదువుతుంది."),
   reading: pp("Reading the bill… (up to a minute)", "బిల్లు చదువుతోంది… (ఒక నిమిషం వరకు)"),
   read: pp("Filled from the photo. Check every field against the paper bill.", "ఫోటో నుండి నింపబడింది. ప్రతి వివరాన్ని కాగితపు బిల్లుతో సరిచూడండి."),
   notRead: pp("Could not read this photo. Type the details, or take a clearer photo.", "ఈ ఫోటో చదవలేకపోయింది. వివరాలు టైప్ చేయండి, లేదా స్పష్టమైన ఫోటో తీయండి."),

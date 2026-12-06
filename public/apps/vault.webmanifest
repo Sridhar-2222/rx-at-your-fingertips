@@ -1,8 +1,8 @@
 {
   "id": "/vault",
-  "name": "Bharose AI Store",
-  "short_name": "AI Store",
-  "description": "Bharose AI Store: a free, safe place for everyone — homes, street vendors, kirana shops and big businesses. Customer vault (links, photos, videos, files; WhatsApp, Instagram, YouTube), Business vault (QR, customers, orders and quotes) and Patient vault. Telugu and English.",
+  "name": "File Bank — ఫైల్ బ్యాంక్",
+  "short_name": "File Bank",
+  "description": "File Bank — మీ పత్రాలు భద్రపరచుకోండి. అవసరమైనప్పుడు పొందండి. A free, safe place for everyone: Customer File Bank (links, photos, videos, files; WhatsApp, Instagram, YouTube), Business File Bank (QR, customers, orders and quotes) and Patient File Bank. Telugu and English.",
   "lang": "te",
   "dir": "ltr",
   "start_url": "/vault?source=app",

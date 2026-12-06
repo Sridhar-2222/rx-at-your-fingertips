@@ -43,7 +43,7 @@ export const Route = createFileRoute("/_authenticated/my-health")({
  * on /my-records. Business staff opening their personal vault here keep the full health space. */
 function HealthPage() {
   const { t } = useLang();
-  useAppManifest("/apps/patient-vault.webmanifest"); // Five apps, step 3: installs as "Patient Store"
+  useAppManifest("/apps/patient-vault.webmanifest"); // Five apps, step 3: installs as "Patient File Bank"
   const kinds = useReachKinds();
   const patient = !!kinds.data && canOpenReach("patient", kinds.data.accountType, kinds.data.kinds);
   return (
@@ -62,7 +62,7 @@ function HealthPage() {
             <Link to="/companion" className="flex min-h-16 items-center justify-center rounded-2xl bg-primary px-4 text-xl font-bold text-primary-foreground">{t(compUi.open)}</Link>
             <HomeAction title={benefitUi.ask} icon="voice"><SayIt kind="patient" /></HomeAction>
             <ReachGrid kind="patient" />
-            {/* Five apps, step 5: the Customer Vault doors sit with the health tiles (one Patient Vault). */}
+            {/* Five apps, step 5: the File Bank doors sit with the health tiles (one File Bank). */}
             <ul className="grid grid-cols-2 gap-3">
               {VAULT_DOORS_FOR_PATIENT.map((d) => (
                 <li key={d.id}>

@@ -4,7 +4,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { DeskShell, desk, Notice, useDeskShop } from "@/components/rx-desk/desk-shell";
 import { ConsultBar, SolutionRow } from "@/components/rx-desk/quadrants";
 import { useLang } from "@/lib/i18n";
-import { entryOf, problemsFor, quadrantOf } from "@/lib/chemist-quadrants";
+import { entryOf, problemsFor } from "@/lib/chemist-quadrants";
 
 export const Route = createFileRoute("/_authenticated/rx-desk_/q/$entry")({
   head: () => ({ meta: [{ title: "Rx Desk — Rx Fingertip" }] }),
@@ -17,11 +17,10 @@ function EntryPage() {
   const { isAdmin } = useDeskShop(null);
   const e = entryOf(id);
   if (!e) return <DeskShell><Notice tone="bad" text={lang === "te" ? "ఈ విభాగం లేదు." : "No such area."} /></DeskShell>;
-  const q = quadrantOf(e.quadrant)!;
+  // The two "support" entries are one "My tools" app (owner, 6 Dec 2026).
+  const tools = id === "my-tools" ? [...e.tools, ...(entryOf("my-network")?.tools ?? []).filter((x) => !e.tools.some((y) => y.title.en === x.title.en))] : e.tools;
   return (
     <DeskShell title={`${e.icon} ${e.title[lang]}`}>
-      <p className="text-sm font-bold" style={{ color: "#8fb4e8" }}>{q.icon} {q.title[lang]}</p>
-      <p className="text-base">{e.promise[lang]}</p>
       <section className="space-y-2">
         <h2 className={`text-sm font-bold uppercase tracking-wide ${desk.soft}`}>{lang === "te" ? "మీ ఇబ్బంది ఏది?" : "What troubles you?"}</h2>
         {problemsFor(e.id).map((x) => (
@@ -33,8 +32,8 @@ function EntryPage() {
       </section>
       <ConsultBar canDelegate={isAdmin} />
       <section className="space-y-2">
-        <h2 className={`text-sm font-bold uppercase tracking-wide ${desk.soft}`}>{lang === "te" ? "ఈ విభాగంలో సాధనాలు" : "Tools in this area"}</h2>
-        {e.tools.map((tool) => <SolutionRow key={tool.title.en} tool={tool} isAdmin={isAdmin} />)}
+        
+        {tools.map((tool) => <SolutionRow key={tool.title.en} tool={tool} isAdmin={isAdmin} />)}
       </section>
     </DeskShell>
   );

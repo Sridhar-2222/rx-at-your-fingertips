@@ -93,7 +93,7 @@ test("DEMO and D1–D4 give the demo shop in both languages", () => {
 test("demo words skip the linked-number actions", async () => {
     const sent: unknown[] = [];
     const store = { claimEvent: async () => true, finishEvent: async () => {}, getContact: async () => ({ opted_in: true, lang: "en" as const }), upsertContact: async () => {}, recordOutbound: async () => {}, applyStatus: async () => {} };
-    const ops = async () => "vault reply";
+    const ops = async () => "File Bank reply";
     const payload = { entry: [{ changes: [{ value: { metadata: { phone_number_id: "1" }, messages: [{ id: "m1", from: "919000000000", type: "text", text: { body: "DEMO" } }] } }] }] };
     await processPayload(payload, store, async (b) => { sent.push(b); return { id: "w", status: "accepted", error: null }; }, "https://x", ops);
     expect(JSON.stringify(sent[0])).toContain("Lakshmi Silks");

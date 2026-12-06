@@ -15,6 +15,7 @@ export type VoiceAction =
   | { kind: "location" }
   | { kind: "signin" }
   | { kind: "call108" }
+  | { kind: "consult" }
   | { kind: "stop" };
 
 // Order matters: the first rule whose word appears wins, so specific words come before general ones.
@@ -24,6 +25,7 @@ const RULES: { words: string[]; action: VoiceAction }[] = [
   { words: ["ఆపు", "ఆపండి", "చాలు", "stop"], action: { kind: "stop" } },
   { words: ["లొకేషన్", "స్థానం", "నేను ఎక్కడ", "location", "where am i"], action: { kind: "location" } },
   { words: ["సైన్ ఇన్", "లాగిన్", "సైనిన్", "sign in", "login", "log in"], action: { kind: "signin" } },
+  { words: ["సంప్రదింపు", "సలహాదారు", "వాస్తు", "జ్యోతిష", "జాతకం", "ముహూర్త", "పంచాంగ", "consult", "consultation", "astrology", "vastu", "muhurtham"], action: { kind: "consult" } },
   { words: ["పూజారి", "అర్చక", "అర్చకుడు", "pujari", "priest", "archaka"], action: { kind: "view", view: "pujari" } },
   { words: ["లైవ్", "ప్రత్యక్ష", "దర్శనం", "live", "darshan"], action: { kind: "view", view: "live" } },
   { words: ["యాత్ర", "తీర్థ", "pilgrimage", "yatra"], action: { kind: "view", view: "pilgrimage" } },
@@ -58,6 +60,7 @@ export function voiceSayBack(a: VoiceAction, titles: Record<View, string>): stri
     case "location": return "మీ స్థానం పంచుకోవాలా? బటన్ నొక్కండి";
     case "signin": return "సైన్ ఇన్ తెరుస్తున్నాను";
     case "call108": return "108 కి కాల్ చేయడానికి బటన్ నొక్కండి";
+    case "consult": return "సంప్రదింపులు తెరుస్తున్నాను";
     case "stop": return "సరే, ఆపాను";
   }
 }

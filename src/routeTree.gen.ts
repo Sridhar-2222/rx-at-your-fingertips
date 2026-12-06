@@ -16,6 +16,7 @@ import { Route as AnandaRouteImport } from './routes/ananda'
 import { Route as AppsRouteImport } from './routes/apps'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ChemistRouteImport } from './routes/chemist'
+import { Route as ChemistHomeRouteImport } from './routes/chemist-home'
 import { Route as CircleRouteImport } from './routes/circle'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as DeleteAccountRouteImport } from './routes/delete-account'
@@ -28,6 +29,7 @@ import { Route as DriverRouteImport } from './routes/driver'
 import { Route as FamilyRouteImport } from './routes/family'
 import { Route as FeatureChecksRouteImport } from './routes/feature-checks'
 import { Route as HospitalRouteImport } from './routes/hospital'
+import { Route as HospitalHomeRouteImport } from './routes/hospital-home'
 import { Route as JobzoneRouteImport } from './routes/jobzone'
 import { Route as KidsRouteImport } from './routes/kids'
 import { Route as LearnRouteImport } from './routes/learn'
@@ -135,6 +137,7 @@ import { Route as ApiPushTestRouteImport } from './routes/api/push-test'
 import { Route as ApiPushTradeOrderRouteImport } from './routes/api/push-trade-order'
 import { Route as ApiReadBillRouteImport } from './routes/api/read-bill'
 import { Route as ApiReaderStatusRouteImport } from './routes/api/reader-status'
+import { Route as ApiSanataniAssistRouteImport } from './routes/api/sanatani-assist'
 import { Route as ApiShortageReadRouteImport } from './routes/api/shortage-read'
 import { Route as ApiVaultAskRouteImport } from './routes/api/vault-ask'
 import { Route as ApiVaultBillReadRouteImport } from './routes/api/vault-bill-read'
@@ -181,6 +184,7 @@ import { Route as StockIndexRouteImport } from './routes/stock.index'
 import { Route as StockChecklistRouteImport } from './routes/stock.checklist'
 import { Route as StockStatusRouteImport } from './routes/stock.status'
 import { Route as TalkBizRouteImport } from './routes/talk.$biz'
+import { Route as TempleConsultRouteImport } from './routes/temple_.consult'
 import { Route as TempleSpaceRouteImport } from './routes/temple_.space'
 import { Route as AuthenticatedBizIdRouteImport } from './routes/_authenticated/biz_.$id'
 import { Route as AuthenticatedCustomerAppSaveRouteImport } from './routes/_authenticated/customer-app_.save'
@@ -211,6 +215,7 @@ import { Route as AuthenticatedVaultHomeRouteImport } from './routes/_authentica
 import { Route as AuthenticatedVaultSaveRouteImport } from './routes/_authenticated/vault_.save'
 import { Route as AuthenticatedVaultSavedRouteImport } from './routes/_authenticated/vault_.saved'
 import { Route as AuthenticatedVaultShopsRouteImport } from './routes/_authenticated/vault_.shops'
+import { Route as TempleCWordRouteImport } from './routes/temple_.c.$word'
 import { Route as VaultClaimCodeRouteImport } from './routes/vault_.claim.$code'
 import { Route as VaultJoinCodeRouteImport } from './routes/vault_.join.$code'
 import { Route as VaultRRoleRouteImport } from './routes/vault_.r.$role'
@@ -255,6 +260,11 @@ const AuthRoute = AuthRouteImport.update({
 const ChemistRoute = ChemistRouteImport.update({
   id: '/chemist',
   path: '/chemist',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ChemistHomeRoute = ChemistHomeRouteImport.update({
+  id: '/chemist-home',
+  path: '/chemist-home',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CircleRoute = CircleRouteImport.update({
@@ -315,6 +325,11 @@ const FeatureChecksRoute = FeatureChecksRouteImport.update({
 const HospitalRoute = HospitalRouteImport.update({
   id: '/hospital',
   path: '/hospital',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HospitalHomeRoute = HospitalHomeRouteImport.update({
+  id: '/hospital-home',
+  path: '/hospital-home',
   getParentRoute: () => rootRouteImport,
 } as any)
 const JobzoneRoute = JobzoneRouteImport.update({
@@ -882,6 +897,11 @@ const ApiReaderStatusRoute = ApiReaderStatusRouteImport.update({
   path: '/api/reader-status',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiSanataniAssistRoute = ApiSanataniAssistRouteImport.update({
+  id: '/api/sanatani-assist',
+  path: '/api/sanatani-assist',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiShortageReadRoute = ApiShortageReadRouteImport.update({
   id: '/api/shortage-read',
   path: '/api/shortage-read',
@@ -1112,6 +1132,11 @@ const TalkBizRoute = TalkBizRouteImport.update({
   path: '/talk/$biz',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TempleConsultRoute = TempleConsultRouteImport.update({
+  id: '/temple_/consult',
+  path: '/temple/consult',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TempleSpaceRoute = TempleSpaceRouteImport.update({
   id: '/temple_/space',
   path: '/temple/space',
@@ -1283,6 +1308,11 @@ const AuthenticatedVaultShopsRoute = AuthenticatedVaultShopsRouteImport.update({
   path: '/vault/shops',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const TempleCWordRoute = TempleCWordRouteImport.update({
+  id: '/temple_/c/$word',
+  path: '/temple/c/$word',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const VaultClaimCodeRoute = VaultClaimCodeRouteImport.update({
   id: '/vault_/claim/$code',
   path: '/vault/claim/$code',
@@ -1354,6 +1384,7 @@ export interface FileRoutesByFullPath {
   '/apps': typeof AppsRoute
   '/auth': typeof AuthRoute
   '/chemist': typeof ChemistRoute
+  '/chemist-home': typeof ChemistHomeRoute
   '/circle': typeof CircleRoute
   '/contact': typeof ContactRoute
   '/delete-account': typeof DeleteAccountRoute
@@ -1366,6 +1397,7 @@ export interface FileRoutesByFullPath {
   '/family': typeof FamilyRoute
   '/feature-checks': typeof FeatureChecksRoute
   '/hospital': typeof HospitalRoute
+  '/hospital-home': typeof HospitalHomeRoute
   '/jobzone': typeof JobzoneRoute
   '/kids': typeof KidsRoute
   '/learn': typeof LearnRoute
@@ -1473,6 +1505,7 @@ export interface FileRoutesByFullPath {
   '/api/push-trade-order': typeof ApiPushTradeOrderRoute
   '/api/read-bill': typeof ApiReadBillRoute
   '/api/reader-status': typeof ApiReaderStatusRoute
+  '/api/sanatani-assist': typeof ApiSanataniAssistRoute
   '/api/shortage-read': typeof ApiShortageReadRoute
   '/api/vault-ask': typeof ApiVaultAskRoute
   '/api/vault-bill-read': typeof ApiVaultBillReadRoute
@@ -1514,6 +1547,7 @@ export interface FileRoutesByFullPath {
   '/stock/checklist': typeof StockChecklistRoute
   '/stock/status': typeof StockStatusRoute
   '/talk/$biz': typeof TalkBizRoute
+  '/temple/consult': typeof TempleConsultRoute
   '/temple/space': typeof TempleSpaceRoute
   '/dashboards/': typeof DashboardsIndexRoute
   '/demo/': typeof DemoIndexRoute
@@ -1548,6 +1582,7 @@ export interface FileRoutesByFullPath {
   '/vault/save': typeof AuthenticatedVaultSaveRoute
   '/vault/saved': typeof AuthenticatedVaultSavedRoute
   '/vault/shops': typeof AuthenticatedVaultShopsRoute
+  '/temple/c/$word': typeof TempleCWordRoute
   '/vault/claim/$code': typeof VaultClaimCodeRoute
   '/vault/join/$code': typeof VaultJoinCodeRoute
   '/vault/r/$role': typeof VaultRRoleRoute
@@ -1568,6 +1603,7 @@ export interface FileRoutesByTo {
   '/apps': typeof AppsRoute
   '/auth': typeof AuthRoute
   '/chemist': typeof ChemistRoute
+  '/chemist-home': typeof ChemistHomeRoute
   '/circle': typeof CircleRoute
   '/contact': typeof ContactRoute
   '/delete-account': typeof DeleteAccountRoute
@@ -1580,6 +1616,7 @@ export interface FileRoutesByTo {
   '/family': typeof FamilyRoute
   '/feature-checks': typeof FeatureChecksRoute
   '/hospital': typeof HospitalRoute
+  '/hospital-home': typeof HospitalHomeRoute
   '/jobzone': typeof JobzoneRoute
   '/kids': typeof KidsRoute
   '/learn': typeof LearnRoute
@@ -1687,6 +1724,7 @@ export interface FileRoutesByTo {
   '/api/push-trade-order': typeof ApiPushTradeOrderRoute
   '/api/read-bill': typeof ApiReadBillRoute
   '/api/reader-status': typeof ApiReaderStatusRoute
+  '/api/sanatani-assist': typeof ApiSanataniAssistRoute
   '/api/shortage-read': typeof ApiShortageReadRoute
   '/api/vault-ask': typeof ApiVaultAskRoute
   '/api/vault-bill-read': typeof ApiVaultBillReadRoute
@@ -1728,6 +1766,7 @@ export interface FileRoutesByTo {
   '/stock/checklist': typeof StockChecklistRoute
   '/stock/status': typeof StockStatusRoute
   '/talk/$biz': typeof TalkBizRoute
+  '/temple/consult': typeof TempleConsultRoute
   '/temple/space': typeof TempleSpaceRoute
   '/dashboards': typeof DashboardsIndexRoute
   '/demo': typeof DemoIndexRoute
@@ -1762,6 +1801,7 @@ export interface FileRoutesByTo {
   '/vault/save': typeof AuthenticatedVaultSaveRoute
   '/vault/saved': typeof AuthenticatedVaultSavedRoute
   '/vault/shops': typeof AuthenticatedVaultShopsRoute
+  '/temple/c/$word': typeof TempleCWordRoute
   '/vault/claim/$code': typeof VaultClaimCodeRoute
   '/vault/join/$code': typeof VaultJoinCodeRoute
   '/vault/r/$role': typeof VaultRRoleRoute
@@ -1784,6 +1824,7 @@ export interface FileRoutesById {
   '/apps': typeof AppsRoute
   '/auth': typeof AuthRoute
   '/chemist': typeof ChemistRoute
+  '/chemist-home': typeof ChemistHomeRoute
   '/circle': typeof CircleRoute
   '/contact': typeof ContactRoute
   '/delete-account': typeof DeleteAccountRoute
@@ -1796,6 +1837,7 @@ export interface FileRoutesById {
   '/family': typeof FamilyRoute
   '/feature-checks': typeof FeatureChecksRoute
   '/hospital': typeof HospitalRoute
+  '/hospital-home': typeof HospitalHomeRoute
   '/jobzone': typeof JobzoneRoute
   '/kids': typeof KidsRoute
   '/learn': typeof LearnRoute
@@ -1903,6 +1945,7 @@ export interface FileRoutesById {
   '/api/push-trade-order': typeof ApiPushTradeOrderRoute
   '/api/read-bill': typeof ApiReadBillRoute
   '/api/reader-status': typeof ApiReaderStatusRoute
+  '/api/sanatani-assist': typeof ApiSanataniAssistRoute
   '/api/shortage-read': typeof ApiShortageReadRoute
   '/api/vault-ask': typeof ApiVaultAskRoute
   '/api/vault-bill-read': typeof ApiVaultBillReadRoute
@@ -1944,6 +1987,7 @@ export interface FileRoutesById {
   '/stock/checklist': typeof StockChecklistRoute
   '/stock/status': typeof StockStatusRoute
   '/talk/$biz': typeof TalkBizRoute
+  '/temple_/consult': typeof TempleConsultRoute
   '/temple_/space': typeof TempleSpaceRoute
   '/dashboards/': typeof DashboardsIndexRoute
   '/demo/': typeof DemoIndexRoute
@@ -1978,6 +2022,7 @@ export interface FileRoutesById {
   '/_authenticated/vault_/save': typeof AuthenticatedVaultSaveRoute
   '/_authenticated/vault_/saved': typeof AuthenticatedVaultSavedRoute
   '/_authenticated/vault_/shops': typeof AuthenticatedVaultShopsRoute
+  '/temple_/c/$word': typeof TempleCWordRoute
   '/vault_/claim/$code': typeof VaultClaimCodeRoute
   '/vault_/join/$code': typeof VaultJoinCodeRoute
   '/vault_/r/$role': typeof VaultRRoleRoute
@@ -2000,6 +2045,7 @@ export interface FileRouteTypes {
     | '/apps'
     | '/auth'
     | '/chemist'
+    | '/chemist-home'
     | '/circle'
     | '/contact'
     | '/delete-account'
@@ -2012,6 +2058,7 @@ export interface FileRouteTypes {
     | '/family'
     | '/feature-checks'
     | '/hospital'
+    | '/hospital-home'
     | '/jobzone'
     | '/kids'
     | '/learn'
@@ -2119,6 +2166,7 @@ export interface FileRouteTypes {
     | '/api/push-trade-order'
     | '/api/read-bill'
     | '/api/reader-status'
+    | '/api/sanatani-assist'
     | '/api/shortage-read'
     | '/api/vault-ask'
     | '/api/vault-bill-read'
@@ -2160,6 +2208,7 @@ export interface FileRouteTypes {
     | '/stock/checklist'
     | '/stock/status'
     | '/talk/$biz'
+    | '/temple/consult'
     | '/temple/space'
     | '/dashboards/'
     | '/demo/'
@@ -2194,6 +2243,7 @@ export interface FileRouteTypes {
     | '/vault/save'
     | '/vault/saved'
     | '/vault/shops'
+    | '/temple/c/$word'
     | '/vault/claim/$code'
     | '/vault/join/$code'
     | '/vault/r/$role'
@@ -2214,6 +2264,7 @@ export interface FileRouteTypes {
     | '/apps'
     | '/auth'
     | '/chemist'
+    | '/chemist-home'
     | '/circle'
     | '/contact'
     | '/delete-account'
@@ -2226,6 +2277,7 @@ export interface FileRouteTypes {
     | '/family'
     | '/feature-checks'
     | '/hospital'
+    | '/hospital-home'
     | '/jobzone'
     | '/kids'
     | '/learn'
@@ -2333,6 +2385,7 @@ export interface FileRouteTypes {
     | '/api/push-trade-order'
     | '/api/read-bill'
     | '/api/reader-status'
+    | '/api/sanatani-assist'
     | '/api/shortage-read'
     | '/api/vault-ask'
     | '/api/vault-bill-read'
@@ -2374,6 +2427,7 @@ export interface FileRouteTypes {
     | '/stock/checklist'
     | '/stock/status'
     | '/talk/$biz'
+    | '/temple/consult'
     | '/temple/space'
     | '/dashboards'
     | '/demo'
@@ -2408,6 +2462,7 @@ export interface FileRouteTypes {
     | '/vault/save'
     | '/vault/saved'
     | '/vault/shops'
+    | '/temple/c/$word'
     | '/vault/claim/$code'
     | '/vault/join/$code'
     | '/vault/r/$role'
@@ -2429,6 +2484,7 @@ export interface FileRouteTypes {
     | '/apps'
     | '/auth'
     | '/chemist'
+    | '/chemist-home'
     | '/circle'
     | '/contact'
     | '/delete-account'
@@ -2441,6 +2497,7 @@ export interface FileRouteTypes {
     | '/family'
     | '/feature-checks'
     | '/hospital'
+    | '/hospital-home'
     | '/jobzone'
     | '/kids'
     | '/learn'
@@ -2548,6 +2605,7 @@ export interface FileRouteTypes {
     | '/api/push-trade-order'
     | '/api/read-bill'
     | '/api/reader-status'
+    | '/api/sanatani-assist'
     | '/api/shortage-read'
     | '/api/vault-ask'
     | '/api/vault-bill-read'
@@ -2589,6 +2647,7 @@ export interface FileRouteTypes {
     | '/stock/checklist'
     | '/stock/status'
     | '/talk/$biz'
+    | '/temple_/consult'
     | '/temple_/space'
     | '/dashboards/'
     | '/demo/'
@@ -2623,6 +2682,7 @@ export interface FileRouteTypes {
     | '/_authenticated/vault_/save'
     | '/_authenticated/vault_/saved'
     | '/_authenticated/vault_/shops'
+    | '/temple_/c/$word'
     | '/vault_/claim/$code'
     | '/vault_/join/$code'
     | '/vault_/r/$role'
@@ -2645,6 +2705,7 @@ export interface RootRouteChildren {
   AppsRoute: typeof AppsRoute
   AuthRoute: typeof AuthRoute
   ChemistRoute: typeof ChemistRoute
+  ChemistHomeRoute: typeof ChemistHomeRoute
   CircleRoute: typeof CircleRoute
   ContactRoute: typeof ContactRoute
   DeleteAccountRoute: typeof DeleteAccountRoute
@@ -2657,6 +2718,7 @@ export interface RootRouteChildren {
   FamilyRoute: typeof FamilyRoute
   FeatureChecksRoute: typeof FeatureChecksRoute
   HospitalRoute: typeof HospitalRoute
+  HospitalHomeRoute: typeof HospitalHomeRoute
   JobzoneRoute: typeof JobzoneRoute
   KidsRoute: typeof KidsRoute
   LearnRoute: typeof LearnRoute
@@ -2696,6 +2758,7 @@ export interface RootRouteChildren {
   ApiPushTradeOrderRoute: typeof ApiPushTradeOrderRoute
   ApiReadBillRoute: typeof ApiReadBillRoute
   ApiReaderStatusRoute: typeof ApiReaderStatusRoute
+  ApiSanataniAssistRoute: typeof ApiSanataniAssistRoute
   ApiShortageReadRoute: typeof ApiShortageReadRoute
   ApiVaultAskRoute: typeof ApiVaultAskRoute
   ApiVaultBillReadRoute: typeof ApiVaultBillReadRoute
@@ -2737,12 +2800,14 @@ export interface RootRouteChildren {
   StockChecklistRoute: typeof StockChecklistRoute
   StockStatusRoute: typeof StockStatusRoute
   TalkBizRoute: typeof TalkBizRoute
+  TempleConsultRoute: typeof TempleConsultRoute
   TempleSpaceRoute: typeof TempleSpaceRoute
   DashboardsIndexRoute: typeof DashboardsIndexRoute
   DemoIndexRoute: typeof DemoIndexRoute
   PIndexRoute: typeof PIndexRoute
   ShopIndexRoute: typeof ShopIndexRoute
   StockIndexRoute: typeof StockIndexRoute
+  TempleCWordRoute: typeof TempleCWordRoute
   VaultClaimCodeRoute: typeof VaultClaimCodeRoute
   VaultJoinCodeRoute: typeof VaultJoinCodeRoute
   VaultRRoleRoute: typeof VaultRRoleRoute
@@ -2797,6 +2862,13 @@ declare module '@tanstack/react-router' {
       path: '/chemist'
       fullPath: '/chemist'
       preLoaderRoute: typeof ChemistRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/chemist-home': {
+      id: '/chemist-home'
+      path: '/chemist-home'
+      fullPath: '/chemist-home'
+      preLoaderRoute: typeof ChemistHomeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/circle': {
@@ -2881,6 +2953,13 @@ declare module '@tanstack/react-router' {
       path: '/hospital'
       fullPath: '/hospital'
       preLoaderRoute: typeof HospitalRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/hospital-home': {
+      id: '/hospital-home'
+      path: '/hospital-home'
+      fullPath: '/hospital-home'
+      preLoaderRoute: typeof HospitalHomeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/jobzone': {
@@ -3632,6 +3711,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiReaderStatusRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/sanatani-assist': {
+      id: '/api/sanatani-assist'
+      path: '/api/sanatani-assist'
+      fullPath: '/api/sanatani-assist'
+      preLoaderRoute: typeof ApiSanataniAssistRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/shortage-read': {
       id: '/api/shortage-read'
       path: '/api/shortage-read'
@@ -3954,6 +4040,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TalkBizRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/temple_/consult': {
+      id: '/temple_/consult'
+      path: '/temple/consult'
+      fullPath: '/temple/consult'
+      preLoaderRoute: typeof TempleConsultRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/temple_/space': {
       id: '/temple_/space'
       path: '/temple/space'
@@ -4163,6 +4256,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/vault/shops'
       preLoaderRoute: typeof AuthenticatedVaultShopsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/temple_/c/$word': {
+      id: '/temple_/c/$word'
+      path: '/temple/c/$word'
+      fullPath: '/temple/c/$word'
+      preLoaderRoute: typeof TempleCWordRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/vault_/claim/$code': {
       id: '/vault_/claim/$code'
@@ -4471,6 +4571,7 @@ const rootRouteChildren: RootRouteChildren = {
   AppsRoute: AppsRoute,
   AuthRoute: AuthRoute,
   ChemistRoute: ChemistRoute,
+  ChemistHomeRoute: ChemistHomeRoute,
   CircleRoute: CircleRoute,
   ContactRoute: ContactRoute,
   DeleteAccountRoute: DeleteAccountRoute,
@@ -4483,6 +4584,7 @@ const rootRouteChildren: RootRouteChildren = {
   FamilyRoute: FamilyRoute,
   FeatureChecksRoute: FeatureChecksRoute,
   HospitalRoute: HospitalRoute,
+  HospitalHomeRoute: HospitalHomeRoute,
   JobzoneRoute: JobzoneRoute,
   KidsRoute: KidsRoute,
   LearnRoute: LearnRoute,
@@ -4522,6 +4624,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPushTradeOrderRoute: ApiPushTradeOrderRoute,
   ApiReadBillRoute: ApiReadBillRoute,
   ApiReaderStatusRoute: ApiReaderStatusRoute,
+  ApiSanataniAssistRoute: ApiSanataniAssistRoute,
   ApiShortageReadRoute: ApiShortageReadRoute,
   ApiVaultAskRoute: ApiVaultAskRoute,
   ApiVaultBillReadRoute: ApiVaultBillReadRoute,
@@ -4563,12 +4666,14 @@ const rootRouteChildren: RootRouteChildren = {
   StockChecklistRoute: StockChecklistRoute,
   StockStatusRoute: StockStatusRoute,
   TalkBizRoute: TalkBizRoute,
+  TempleConsultRoute: TempleConsultRoute,
   TempleSpaceRoute: TempleSpaceRoute,
   DashboardsIndexRoute: DashboardsIndexRoute,
   DemoIndexRoute: DemoIndexRoute,
   PIndexRoute: PIndexRoute,
   ShopIndexRoute: ShopIndexRoute,
   StockIndexRoute: StockIndexRoute,
+  TempleCWordRoute: TempleCWordRoute,
   VaultClaimCodeRoute: VaultClaimCodeRoute,
   VaultJoinCodeRoute: VaultJoinCodeRoute,
   VaultRRoleRoute: VaultRRoleRoute,

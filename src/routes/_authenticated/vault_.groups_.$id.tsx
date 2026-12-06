@@ -20,7 +20,7 @@ import {
 } from "@/lib/groups";
 
 export const Route = createFileRoute("/_authenticated/vault_/groups_/$id")({
-  head: () => ({ meta: [{ title: "Group — Bharose AI Store" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "Group — File Bank" }, { name: "robots", content: "noindex" }] }),
   component: ThreadPage,
 });
 

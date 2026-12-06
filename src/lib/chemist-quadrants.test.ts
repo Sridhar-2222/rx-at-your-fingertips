@@ -32,7 +32,7 @@ describe("chemist quadrants", () => {
     const old = [
       ...reachAreasFor("chemist").flatMap((a) => a.items.flatMap((i) => (i.to ? [i.to.split("?")[0]!] : []))),
       ...GOALS.flatMap((g) => g.tools.flatMap((t) => ("to" in t ? [t.to.split("?")[0]!] : []))),
-    ].filter((x) => x !== "/my-health"); // personal vault, not shop work
+    ].filter((x) => x !== "/my-health"); // personal File Bank, not shop work
     for (const path of new Set(old)) expect([path, reached.has(path) || reached.has(path.replace(/^\/biz\/.*/, "/biz"))]).toEqual([path, true]);
   });
 
