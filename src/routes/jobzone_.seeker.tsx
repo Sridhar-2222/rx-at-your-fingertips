@@ -26,7 +26,7 @@ function Page() {
   const tiles: Tile[] = [
     { te: "దగ్గర్లో ఉద్యోగాలు", en: "Nearby jobs", icon: <Icon name="search" />, href: "/jobzone/jobs", big: true },
     { te: "నా నైపుణ్యాలు", en: "My skills", icon: <Icon name="tools" />, href: "/jobzone/skills", where: "phone" },
-    { te: "నా ప్రొఫైల్", en: "My profile", icon: <Icon name="user" />, href: chatLink("JOBS"), where: "chat" },
+    { te: "నా ప్రొఫైల్", en: "My profile", icon: <Icon name="user" />, href: chatLink("EDIT RESUME"), where: "chat" },
     { te: "స్నేహితులు", en: "Invite friends", icon: <Icon name="friends" />, onClick: () => void invite(), color: th.second },
     { te: "ఆటలు", en: "Games", icon: <Icon name="game" />, href: "/jobzone/games", color: "#e2554b" },
     { te: "నా సంపాదన", en: "Earnings", icon: <Icon name="rupee" />, href: "/jobzone/earnings", where: "phone" },

@@ -83,18 +83,24 @@ export function roleFromWords(text: string | undefined | null): string | null {
   for (const [id, names] of Object.entries(ROLE_NAMES)) if (id in HOME_ROWS && names.includes(rest)) return id;
   return null;
 }
+/** v89 (owner, 5 Dec 2026: "create all"): each role's own picture on top of its screen button (public files in /posters; no personal data). */
+export const ROLE_POSTER: Record<string, string> = {
+  "hm.r.devotee": "sanatana", "hm.r.pujari": "sanatana", "hm.r.chemist": "chemist",
+  "hm.r.jobseeker": "jobs", "hm.r.employer": "jobs", "hm.r.youth": "youth",
+};
+export const posterUrl = (id: string): string | undefined => (ROLE_POSTER[id] ? `${LIVE_APP}/posters/${ROLE_POSTER[id]}.jpg` : undefined);
 /** The role's screen button (null for an unknown id, or a driver-only role that has no page path). */
 export function roleScreen(id: string, lang: Lang, _appUrl?: string): Out[] | null {
   const r = ROLE_SCREENS[id];
   if (!r || !r.path) return null;
   const base = LIVE_APP;
-  return [{ text: T(lang, `${r.label[0]} తెరవండి. అన్ని పనులు ఇక్కడే.`, `Open the ${r.label[1]}. All the work happens there.`), cta: { button: T(lang, r.label[0], r.label[1]).slice(0, 20), url: base + r.path } }];
+  return [{ text: T(lang, `${r.label[0]} తెరవండి. అన్ని పనులు ఇక్కడే.`, `Open the ${r.label[1]}. All the work happens there.`), cta: { button: T(lang, r.label[0], r.label[1]).slice(0, 20), url: base + r.path, ...(posterUrl(id) ? { image: posterUrl(id) } : {}) } }];
 }
 
 /** The Hi message: who are you? One native list of roles. */
 export function homeMenu(lang: Lang): Out[] {
   return [{
-    text: T(lang, "భరోసే AI కు స్వాగతం 🙏\nమీరు ఎవరు? మీ పాత్ర ఎంచుకోండి, మీ స్క్రీన్ తెరుస్తాం.", "Welcome to Bharose AI 🙏\nWho are you? Pick your role and we open your screen."),
+    text: T(lang, "నమస్తే 🙏\nమీకు ఏది కావాలి? ఒకటి ఎంచుకోండి, దాని స్క్రీన్ తెరుస్తాం.", "Hello 🙏\nWhat do you need? Pick one and we open its screen."),
     list: { button: T(lang, "పాత్ర ఎంచుకోండి", "Pick your role"), rows: Object.entries(HOME_ROWS).map(([id, r]) => ({
       id, title: T(lang, r[0], r[1]).slice(0, 24), description: T(lang, r[2], r[3]).slice(0, 72) })) },
   }];

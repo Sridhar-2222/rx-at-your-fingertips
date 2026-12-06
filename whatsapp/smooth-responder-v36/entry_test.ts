@@ -107,7 +107,7 @@ Deno.test("entrance texts carry no medicine words and no 'app'", () => {
 });
 
 Deno.test("employer role menu opens existing services without changing the saved role", () => {
-  const expected = ["post", "myJobs", "circles"];
+  const expected = ["post", "myJobs"];
   for (const lang of ["en", "te"] as const) {
     const buttons = roleMenu("employer", lang).buttons!;
     assertEquals(buttons.every((button) => button.title.length <= 20), true);

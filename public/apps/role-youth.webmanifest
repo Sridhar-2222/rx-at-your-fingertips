@@ -5,7 +5,7 @@
   "description": "Bharose Circle — your own app on Bharose AI.",
   "lang": "te",
   "dir": "ltr",
-  "start_url": "/circle?source=app",
+  "start_url": "/circles?source=app",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",

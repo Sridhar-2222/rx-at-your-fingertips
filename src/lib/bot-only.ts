@@ -21,6 +21,10 @@ export const KEPT_PATHS = [
   "/auth",
   "/reset-password",
   "/whatsapp-link",
+  // 5 Dec 2026 (owner: "open the old page"): the push-alert setup page stays reachable (sign-in needed) so alerts can be tested on a phone.
+  "/push-setup",
+  // 5 Dec 2026 (owner): the resume edit page, opened from the bot with a 30-minute secret link.
+  "/resume-edit",
 ] as const;
 
 /** Sections that stay open with all their pages. Groups (owner, 30 Nov 2026: "Open groups"): WhatsApp bots cannot run
@@ -49,6 +53,7 @@ export const KEPT_SECTIONS = [
   "/jobzone",
   "/screens",
   "/life",
+  "/circles",
 ] as const;
 
 /** Rx Desk (owner job card "RX FINGERTIP CUSTOMER-CENTRIC REDESIGN", 4 Dec 2026): the chemist owner's and staff's
@@ -147,7 +152,7 @@ export const botOnlyText: {
     },
     {
       icon: "💼",
-      name: { en: "Jobs AI", te: "ఉద్యోగాల AI" },
+      name: { en: "Bharosa AI", te: "భరోసా AI" },
       does: { en: "Find a job or hire staff", te: "ఉద్యోగం వెతకండి లేదా సిబ్బందిని తీసుకోండి" },
       to: "/jobzone",
       word: "Hi Job seeker",

@@ -110,8 +110,8 @@ async function homeOut(n: string, l: Lang, ops: JzOps, now: number, pnid: string
   const out: Out[] = [{
     ...(poster ? { header: { image: poster } } : {}),
     text: T(l,
-      `🚀 ${name ? `హాయ్ ${name}! ` : ""}*జాబ్ జోన్*\n💼 ఈ రోజు ${fresh} కొత్త ఉద్యోగాలు\n🪪 మీ జాబ్ కార్డ్: ${me.seeker ? `${pct}% సిద్ధం${pct < 100 ? " – ఇంకా నింపండి!" : " ✅"}` : "ఇంకా లేదు – ఇప్పుడే తయారు చేయండి!"}\n🎯 ఈ రోజు: ${tip[0]}\n📲 ఈ పోస్టర్ ని స్నేహితులకు ఫార్వర్డ్ చేయండి!\n\n🏢 ఉద్యోగం ఇవ్వాలా? POST JOB · మీ ప్రకటనలు: MY JOBS\n⚠️ ఉద్యోగానికి ఎప్పుడూ డబ్బు కట్టకండి`,
-      `🚀 ${name ? `Hey ${name}! ` : ""}*Job Zone*\n💼 ${fresh} new jobs today\n🪪 Your job card: ${me.seeker ? `${pct}% ready${pct < 100 ? " – finish it!" : " ✅"}` : "not made yet – make it now!"}\n🎯 Today: ${tip[1]}\n📲 Forward this poster to friends!\n\n🏢 Hiring? POST JOB · your posts: MY JOBS\n⚠️ Never pay money for a job`),
+      `🚀 ${name ? `హాయ్ ${name}! ` : ""}*జాబ్ జోన్*\n💼 ఈ రోజు ${fresh} కొత్త ఉద్యోగాలు\n🪪 మీ జాబ్ కార్డ్: ${me.seeker ? `${pct}% సిద్ధం${pct < 100 ? " – ఇంకా నింపండి!" : " ✅"}` : "ఇంకా లేదు – ఇప్పుడే తయారు చేయండి!"}\n🎯 ఈ రోజు: ${tip[0]}\n📲 ఈ పోస్టర్ ని స్నేహితులకు ఫార్వర్డ్ చేయండి!\n🎤 ప్రాక్టీస్: MOCK పంపండి\n\n🏢 ఉద్యోగం ఇవ్వాలా? POST JOB · మీ ప్రకటనలు: MY JOBS\n⚠️ ఉద్యోగానికి ఎప్పుడూ డబ్బు కట్టకండి`,
+      `🚀 ${name ? `Hey ${name}! ` : ""}*Job Zone*\n💼 ${fresh} new jobs today\n🪪 Your job card: ${me.seeker ? `${pct}% ready${pct < 100 ? " – finish it!" : " ✅"}` : "not made yet – make it now!"}\n🎯 Today: ${tip[1]}\n📲 Forward this poster to friends!\n🎤 Practise: send MOCK\n\n🏢 Hiring? POST JOB · your posts: MY JOBS\n⚠️ Never pay money for a job`),
     buttons: [
       { id: "JOB_LIST", title: T(l, "🔍 ఉద్యోగాలు చూడండి", "🔍 Find jobs") },
       { id: JB.card, title: T(l, "🪪 నా జాబ్ కార్డ్", "🪪 My job card") },
