@@ -1,9 +1,31 @@
 // Jnanam teachings (Sections) and the Jeevana Vidhanam fun list (owner, 3 Dec 2026). Content: lib/sanatana-content.ts.
-import { CONTENT_NOTE, DINACHARYA, FESTIVALS, FUN_ACTIVITIES, PRACTICES, PRACTICE_NOTE, type Section } from "@/lib/sanatana-content";
+import { CONTENT_NOTE, DINACHARYA, FESTIVALS, JEEVANA_REFS, REFS_NOTE, type Ref, FUN_ACTIVITIES, PRACTICES, PRACTICE_NOTE, type Section } from "@/lib/sanatana-content";
 import { CHINTANA_DAYS, CHINTANA_KEY, DAYS, dayNow, readProgress, toggleDone, type Progress } from "@/lib/chintana";
 import { useEffect, useState } from "react";
 import { Sadhana } from "./space-sadhana";
 import { Card, GO, SOFT } from "./space-ui";
+
+export function RefLinks({ title, list }: { title: string; list: Ref[] }) {
+  return (
+    <section className="space-y-2" data-testid="ref-links">
+      <h2 className="text-lg font-bold text-[var(--text)]">{title}</h2>
+      {list.map((r) => (
+        <a key={r.url} href={r.url} target="_blank" rel="noopener noreferrer" className="block">
+          <Card className="flex gap-3 !p-3">
+            <span aria-hidden className="text-2xl leading-none">
+              {r.icon}
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="font-semibold">{r.te} ↗</p>
+              <p className="text-sm opacity-85">{r.note}</p>
+            </div>
+          </Card>
+        </a>
+      ))}
+      <p className="text-xs opacity-70">{REFS_NOTE}</p>
+    </section>
+  );
+}
 
 export function Sections({ list }: { list: Section[] }) {
   return (
@@ -111,6 +133,7 @@ export function JeevanaView() {
       <Sadhana />
       <Sections list={DINACHARYA} />
       <Sections list={FESTIVALS} />
+      <RefLinks title="ఆలయాల అధికారిక సమాచారం" list={JEEVANA_REFS} />
       <a href="/ananda" className="block">
         <Card className="!p-4 text-center">
           <p className="font-display text-xl font-bold">🎨 ఆనంద వేదిక</p>

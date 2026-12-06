@@ -24,9 +24,9 @@ import {
 } from "@/lib/temple-space";
 import { FAMILY_LINKS, OTHER_SERVICES, DEMO_COPY, ticketId, type View } from "@/lib/sanatana";
 import { NityaBhakti } from "@/components/temple/nitya-bhakti";
-import { JEEVANA, KNOWLEDGE } from "@/lib/sanatana-content";
+import { JEEVANA, KNOWLEDGE, KNOWLEDGE_REFS } from "@/lib/sanatana-content";
 import { FRESH_TEXT, freshness } from "@/lib/freshness";
-import { Sections } from "./space-reference";
+import { RefLinks, Sections } from "./space-reference";
 import { Card, Empty, FIELD, GO, Row, SOFT, share } from "./space-ui";
 
 export type Act = (
@@ -718,6 +718,7 @@ export function KnowledgeView() {
   return (
     <div className="space-y-4">
       <Sections list={JEEVANA} />
+      <RefLinks title="చదవడానికి — ఉచిత గ్రంథాలు" list={KNOWLEDGE_REFS} />
       <Sections list={KNOWLEDGE} />
       <Row
         icon="🎓"

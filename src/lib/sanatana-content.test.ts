@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { DINACHARYA, FESTIVALS, FUN_ACTIVITIES, JEEVANA, KNOWLEDGE, PRACTICES } from "./sanatana-content";
+import { DINACHARYA, FESTIVALS, FUN_ACTIVITIES, JEEVANA, JEEVANA_REFS, KNOWLEDGE, KNOWLEDGE_REFS, PRACTICES } from "./sanatana-content";
 
 describe("Sanatana content", () => {
   test("every teaching section has text for every item", () => {
@@ -28,5 +28,13 @@ describe("Sanatana content", () => {
     expect(naks.length).toBe(27);
     expect(new Set(naks).size).toBe(27);
     expect(pan.items.find((i) => i.te === "12 రాశులు")!.note.split(", ").length).toBe(12);
+  });
+  test("references are https links, each once, with Telugu text", () => {
+    const all = [...KNOWLEDGE_REFS, ...JEEVANA_REFS];
+    expect(new Set(all.map((r) => r.url)).size).toBe(all.length);
+    for (const r of all) {
+      expect(r.url.startsWith("https://")).toBe(true);
+      expect(/[\u0C00-\u0C7F]/.test(r.te + r.note)).toBe(true);
+    }
   });
 });

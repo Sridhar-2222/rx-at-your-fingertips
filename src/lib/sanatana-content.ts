@@ -454,3 +454,21 @@ export const PRACTICES: Practice[] = [
 
 export const PRACTICE_NOTE =
   "సాధారణ శ్రేయస్సు కోసం మాత్రమే. ఆరోగ్య సమస్యలు ఉంటే, ముఖ్యంగా పెద్దలు, ప్రాణాయామం, యోగా ముందు వైద్యుడిని అడగండి. మీకు సౌకర్యంగా లేనిది చేయవద్దు.";
+
+/** Ready-to-click references (owner, 6 Dec 2026: "give some references with ready to click and open").
+ *  Free, official or long-standing public sites only; they open outside this page in a new tab. */
+export type Ref = { icon: string; te: string; note: string; url: string };
+export const KNOWLEDGE_REFS: Ref[] = [
+  { icon: "📖", te: "భగవద్గీత — గీతా సూపర్‌సైట్ (IIT కాన్పూర్)", note: "శ్లోకాలు తెలుగు లిపిలో, అర్థాలు, పలు వ్యాఖ్యానాలు", url: "https://www.gitasupersite.iitk.ac.in/" },
+  { icon: "🏹", te: "వాల్మీకి రామాయణం (IIT కాన్పూర్)", note: "మూల శ్లోకాలు, అర్థాలు", url: "https://www.valmiki.iitk.ac.in/" },
+  { icon: "📚", te: "తెలుగు వికీసోర్స్", note: "పోతన భాగవతం, వేమన, సుమతి శతకం వంటి ఉచిత తెలుగు గ్రంథాలు", url: "https://te.wikisource.org/" },
+  { icon: "🪶", te: "ఆంధ్రభారతి", note: "తెలుగు సాహిత్యం, నిఘంటువులు, ప్రాచీన గ్రంథాలు", url: "https://www.andhrabharati.com/" },
+  { icon: "🕉", te: "సంస్కృత డాక్యుమెంట్స్", note: "స్తోత్రాలు, శ్లోకాలు తెలుగు లిపిలో కూడా", url: "https://sanskritdocuments.org/" },
+  { icon: "🗄", te: "ఇంటర్నెట్ ఆర్కైవ్ — తెలుగు పుస్తకాలు", note: "పాత, ఉచిత తెలుగు పుస్తకాలు చదవడానికి", url: "https://archive.org/search?query=telugu" },
+];
+export const JEEVANA_REFS: Ref[] = [
+  { icon: "🛕", te: "తిరుమల తిరుపతి దేవస్థానం (TTD)", note: "అధికారిక సైట్: దర్శనం, సేవలు, పండుగలు, పంచాంగం", url: "https://www.tirumala.org/" },
+  { icon: "🏛", te: "తెలంగాణ దేవాదాయ శాఖ", note: "తెలంగాణ ఆలయాల అధికారిక సమాచారం", url: "https://endowments.telangana.gov.in/" },
+  { icon: "🏛", te: "ఆంధ్రప్రదేశ్ ఆలయాలు", note: "ఏపీ దేవాదాయ శాఖ ఆలయాలు, సేవలు, బుకింగ్", url: "https://aptemples.ap.gov.in/" },
+];
+export const REFS_NOTE = "ఇవి బయటి సైట్లు; కొత్త ట్యాబ్‌లో తెరుచుకుంటాయి. వాటి సమాచారానికి ఆ సంస్థలే బాధ్యులు.";
