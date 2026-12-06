@@ -597,7 +597,7 @@ export function DevoteesView({
         </p>
         <button
           className={`${SOFT} mt-2`}
-          onClick={() => void share("సనాతన AI", pub?.temple?.name ?? "")}
+          onClick={() => void share("సనాతని AI", pub?.temple?.name ?? "")}
         >
           📤 స్నేహితులకు పంపండి
         </button>

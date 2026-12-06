@@ -41,7 +41,7 @@ function SanatanaDrivePage() {
       <main className="mx-auto max-w-xl space-y-5 px-4 py-6">
         <BackHome />
         <header>
-          <h1 className="text-3xl font-bold text-primary">Sanatana AI · Google Drive</h1>
+          <h1 className="text-3xl font-bold text-primary">Sanatani AI · Google Drive</h1>
           <p className="text-muted-foreground">
             Scripture documents and archives are kept in Google Drive. Owner only.
           </p>
@@ -67,7 +67,7 @@ function SanatanaDrivePage() {
             </p>
             {s.connected && (
               <p className="text-sm text-muted-foreground">
-                It reads only the Sanatana AI Knowledge Library folder and cannot change your files.
+                It reads only the Sanatani AI Knowledge Library folder and cannot change your files.
               </p>
             )}
             {s.connected ? (

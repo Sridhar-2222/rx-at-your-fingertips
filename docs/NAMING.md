@@ -4,7 +4,7 @@ Spelling: **Bharose** (not Bharosa). Telugu: భరోసే. Hindi: भरो�
 
 | Name | For |
 | --- | --- |
-| Sanatana (సనాతన AI) | Separate brand. Only this one stays outside Bharose. |
+| Sanatani (సనాతని AI; was సనాతన AI, renamed 6 Dec 2026) | Separate brand. Only this one stays outside Bharose. |
 | Bharose Chemist | The chemist's app (today's Rx Desk) |
 | Bharose Hospital | The hospital app |
 | Bharose Customer | The person we serve. We say "customer", not "patient". |

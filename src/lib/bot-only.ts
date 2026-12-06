@@ -137,7 +137,7 @@ export const botOnlyText: {
   groups: [
     {
       icon: "🕉️",
-      name: { en: "Sanatana AI", te: "సనాతన AI" },
+      name: { en: "Sanatani AI", te: "సనాతని AI" },
       does: {
         en: "Temples, prayers, knowledge and daily guidance",
         te: "గుళ్లు, ప్రార్థన, జ్ఞానం, రోజువారీ మార్గదర్శనం",

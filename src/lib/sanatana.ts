@@ -174,7 +174,7 @@ export function paletteOf(v: View): Palette {
 }
 
 export const TITLES: Record<View, string> = {
-  home: "సనాతన AI",
+  home: "సనాతని AI",
   temples: "ఆలయాలు",
   live: "ప్రత్యక్ష దర్శనం",
   sadhana: "గుడి / దైవ కార్య వేదిక",
@@ -197,12 +197,12 @@ export const TITLES: Record<View, string> = {
 // No fee, free period or payment is shown anywhere. Change the words below and nothing else needs touching.
 export const DEMO_COPY = {
   homeTitle: "ℹ️ డెమో పేజీ",
-  homeSub: "సనాతన AI — ప్రయోగ దశ",
+  homeSub: "సనాతని AI — ప్రయోగ దశ",
   pageTitle: "డెమో పేజీ",
-  pageSub: "ఇది సనాతన AI ప్రయోగ (డెమో) వెర్షన్",
+  pageSub: "ఇది సనాతని AI ప్రయోగ (డెమో) వెర్షన్",
   points: ["ప్రత్యక్ష దర్శనం", "ఆలయ సమాచారం", "కార్యక్రమాల సమాచారం", "ప్రాథమిక సేవలు"],
   note: "ఇది డెమో పేజీ. సేవలు, వివరాలు మారవచ్చు.",
-  footer: "సనాతన AI — డెమో వెర్షన్.",
+  footer: "సనాతని AI — డెమో వెర్షన్.",
 } as const;
 
 // ---------- support ----------
