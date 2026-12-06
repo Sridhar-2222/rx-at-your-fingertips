@@ -11,7 +11,7 @@ import { shelfFor } from "@/lib/phone-papers";
 import { VAULT_BRAND } from "@/lib/vault-hub";
 
 export const Route = createFileRoute("/_authenticated/vault_/saved")({
-  head: () => ({ meta: [{ title: "Saved — File Bank" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "Saved — Bharose Store" }, { name: "robots", content: "noindex" }] }),
   component: VaultSavedPage,
 });
 

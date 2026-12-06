@@ -13,7 +13,7 @@ import { codeOf, createGroup, errText, grUi as u, joinGroup, keepName, listGroup
 export const Route = createFileRoute("/_authenticated/vault_/groups")({
   // Circles (2 Dec 2026) is the one home for groups; old links to /vault/groups open it. The threads stay at /vault/groups/$id.
   beforeLoad: () => { throw redirect({ to: "/circles" }); },
-  head: () => ({ meta: [{ title: "Groups — File Bank" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "Groups — Bharose Store" }, { name: "robots", content: "noindex" }] }),
   component: GroupsPage,
 });
 

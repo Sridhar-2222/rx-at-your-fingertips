@@ -1,7 +1,7 @@
 {
   "id": "/my-health",
-  "name": "Patient File Bank",
-  "short_name": "File Bank",
+  "name": "Patient Bharose Store",
+  "short_name": "Bharose Store",
   "description": "Your health records, medicine reminders, sugar and BP, appointments. Telugu and English.",
   "lang": "te",
   "dir": "ltr",

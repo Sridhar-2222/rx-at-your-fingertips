@@ -17,7 +17,7 @@ import { readWhatsAppExport, waImportUi, type WhatsAppExport } from "@/lib/whats
 import { addSaved, CATEGORIES, clearPendingShares, extractUrl, readPendingShare, saveUi as u, shareFromQuery, type ShareQuery, sourceOf, titleFrom, type PendingShare } from "@/lib/vault-save";
 
 export const Route = createFileRoute("/_authenticated/vault_/save")({
-  head: () => ({ meta: [{ title: "Save to File Bank — File Bank" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "Save to Bharose Store — Bharose Store" }, { name: "robots", content: "noindex" }] }),
   // Words of a share that reached the server instead of the phone (routes/vault-save.ts).
   validateSearch: (s: Record<string, unknown>): ShareQuery => ({
     t: typeof s["t"] === "string" ? s["t"] : undefined, x: typeof s["x"] === "string" ? s["x"] : undefined,

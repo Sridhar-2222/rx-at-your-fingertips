@@ -16,7 +16,7 @@ Deno.test("v36: a single page goes straight to it, with chat words instead of pa
 });
 Deno.test("v36: a page word answers in chat (JOBS / POST JOB) with the Store note, no link", async () => {
   const r = (await handleJobs(msg("thjobs"), "en", A, ops))!;
-  assert(r.includes("send JOBS") && r.includes("File Bank") && !r.includes(A), r);
+  assert(r.includes("send JOBS") && r.includes("Bharose Store") && !r.includes(A), r);
 });
 Deno.test("Telugu reply uses the Telugu page name", () => {
   assert(pageText(page, "te", A).includes("తెలంగాణ ఆరోగ్య ఉద్యోగాలు"));
@@ -26,7 +26,7 @@ Deno.test("v36: VAULT explains the Store in chat (no link)", async () => {
   assertEquals(await handleJobs(msg("MY STORE"), "en", A, ops), vaultText("en", A));
   assertEquals(await handleJobs(msg("భరోసే AI స్టోర్"), "te", A, ops), vaultText("te", A));
   // Issue #640: the new name is a word too, and the reply carries the approved tagline in both languages.
-  for (const w of ["FILE BANK", "filebank", "ఫైల్ బ్యాంక్", "నా ఫైల్ బ్యాంక్"]) assertEquals(await handleJobs(msg(w), "te", A, ops), vaultText("te", A));
+  for (const w of ["FILE BANK", "filebank", "భరోసే స్టోర్", "నా భరోసే స్టోర్"]) assertEquals(await handleJobs(msg(w), "te", A, ops), vaultText("te", A));
   assert(vaultText("te", A).includes("మీ పత్రాలు భద్రపరచుకోండి. అవసరమైనప్పుడు పొందండి."));
   assert(vaultText("en", A).includes("keep your papers safe, get them when you need them"));
   assert(!vaultText("en", A).includes("http") && vaultText("en", A).includes("MY PAPERS"));

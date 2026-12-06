@@ -11,7 +11,7 @@ import { VAULT_BRAND } from "@/lib/vault-hub";
 import { buttonsFor, homeUi, isReady, VAULT_MODES, type VaultMode } from "@/lib/vault/generic-home";
 
 export const Route = createFileRoute("/_authenticated/vault_/home")({
-  head: () => ({ meta: [{ title: "My File Bank — File Bank" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "My Bharose Store — Bharose Store" }, { name: "robots", content: "noindex" }] }),
   component: VaultHomePage,
 });
 

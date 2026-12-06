@@ -47,7 +47,7 @@ export const ENTRIES: Entry[] = [
     tools: [
       s("Pre-orders (advance prescriptions)", "ముందస్తు ఆర్డర్లు", "Patients send the need first; you buy only what is confirmed", "పేషెంట్లు ముందే చెబుతారు; నిర్ధారించినదే కొనండి", "/patient-orders"),
       s("Patient register", "పేషెంట్ రిజిస్టర్", "Chronic and bedridden patients you serve", "మీరు సేవ చేసే దీర్ఘకాల, మంచాన పడిన పేషెంట్లు", "/patient-register"),
-      s("Customer File Banks (patient-authorised)", "కస్టమర్ ఫైల్ బ్యాంక్‌లు (పేషెంట్ అనుమతితో)", "Papers shared by the patient, only while they allow", "పేషెంట్ అనుమతించినంత వరకే పంచిన కాగితాలు", "/business-app"),
+      s("Customer Bharose Stores (patient-authorised)", "కస్టమర్ భరోసే స్టోర్‌లు (పేషెంట్ అనుమతితో)", "Papers shared by the patient, only while they allow", "పేషెంట్ అనుమతించినంత వరకే పంచిన కాగితాలు", "/business-app"),
       s("Send order to distributor", "డిస్ట్రిబ్యూటర్‌కు ఆర్డర్", "Order against the confirmed list", "నిర్ధారించిన జాబితా మేరకు ఆర్డర్", "/orders?task=new"),
       s("Home delivery tracking", "హోమ్ డెలివరీ ట్రాకింగ్", "Not built yet", "ఇంకా తయారు కాలేదు"),
       s("Surgical & equipment supply pool", "సర్జికల్, పరికరాల సరఫరా కూటమి", "Not built yet", "ఇంకా తయారు కాలేదు"),
@@ -109,7 +109,7 @@ export const ENTRIES: Entry[] = [
     id: "my-tools", quadrant: "support", icon: "🛠️", title: p("My tools", "నా సహాయక సాధనాలు"),
     promise: p("Every working tool in one place.", "పనిచేసే ప్రతి సాధనం ఒకే చోట."),
     tools: [
-      s("File Bank (my documents)", "ఫైల్ బ్యాంక్ (నా పత్రాలు)", "Keep and find shop papers", "షాప్ కాగితాలు దాచండి, వెతకండి", "/vault"),
+      s("Bharose Store (my documents)", "భరోసే స్టోర్ (నా పత్రాలు)", "Keep and find shop papers", "షాప్ కాగితాలు దాచండి, వెతకండి", "/vault"),
       s("Prescription reader", "ప్రిస్క్రిప్షన్ రీడర్", "Read the paper; you check", "కాగితం చదువుతుంది; మీరు సరిచూడండి", "/rx-reading"),
       s("Purchase invoice reader", "కొనుగోలు ఇన్వాయిస్ రీడర్", "Invoice photo to details", "ఇన్వాయిస్ ఫోటో నుంచి వివరాలు", "/purchase-invoice"),
       s("Voice assistant", "వాయిస్ అసిస్టెంట్", "Speak step by step", "అంచెలంచెలుగా మాట్లాడండి", "/talk"),
@@ -131,7 +131,7 @@ export const ENTRIES: Entry[] = [
     tools: [
       s("Distributors", "డిస్ట్రిబ్యూటర్లు", "Link and order (existing ordering)", "లింక్ చేసి ఆర్డర్ (ఉన్న పద్ధతే)", "/orders?task=partners"),
       s("Patients", "పేషెంట్లు", "Joined patients and their requests", "చేరిన పేషెంట్లు, వారి అభ్యర్థనలు", "/patient-orders"),
-      s("Customer File Banks", "కస్టమర్ ఫైల్ బ్యాంక్‌లు", "Patient-controlled sharing", "పేషెంట్ నియంత్రణలో పంచుకోవడం", "/business-app"),
+      s("Customer Bharose Stores", "కస్టమర్ భరోసే స్టోర్‌లు", "Patient-controlled sharing", "పేషెంట్ నియంత్రణలో పంచుకోవడం", "/business-app"),
       s("Employees", "ఉద్యోగులు", "Staff list and work", "సిబ్బంది జాబితా, పని", "/rx-desk/staff-list", true),
       s("Doctors", "డాక్టర్లు", "Doctor directory", "డాక్టర్ల డైరెక్టరీ", "/doctors"),
       s("Health alerts from hospitals", "ఆసుపత్రుల హెల్త్ అలర్ట్స్", "Camps and notices near you", "మీ దగ్గర క్యాంపులు, నోటీసులు", "/announcements"),
@@ -287,7 +287,7 @@ export const PROBLEMS: Problem[] = [
   pr("find-document", "my-tools", p("I cannot find a bill or paper when needed", "అవసరమైనప్పుడు బిల్లు / కాగితం దొరకడం లేదు"),
     ["document", "paper", "bill photo", "find bill", "కాగితం", "బిల్లు దొరకడం"],
     [p("Papers kept in many places", "కాగితాలు చాలా చోట్ల")],
-    [s("Keep papers in the File Bank", "ఫైల్ బ్యాంక్‌లో దాచండి", "Search later", "తర్వాత వెతకండి", "/vault"),
+    [s("Keep papers in the Bharose Store", "భరోసే స్టోర్‌లో దాచండి", "Search later", "తర్వాత వెతకండి", "/vault"),
      s("Find product and bill photos", "ప్రోడక్ట్, బిల్లు ఫోటోలు వెతకండి", "Photo search", "ఫోటో వెతుకుట", "/photo-review")],
     p("Papers found in under a minute", "నిమిషంలో దొరికిన కాగితాలు")),
   pr("staff-depend", "my-tools", p("Everything depends on me; staff do not follow up", "అంతా నాపైనే; సిబ్బంది ఫాలో అప్ చేయడం లేదు"),
@@ -304,11 +304,11 @@ export const PROBLEMS: Problem[] = [
      s("Say the whole order", "మొత్తం ఆర్డర్ చెప్పండి", "One sentence, check, send", "ఒక వాక్యం, చెక్, పంపండి", "/orders?task=new")],
     p("Orders sent from the desk", "డెస్క్ నుంచి పంపిన ఆర్డర్లు")),
   pr("patient-records-share", "my-network", p("Patients want me to keep their papers", "పేషెంట్లు తమ కాగితాలు నా దగ్గర ఉంచమంటున్నారు"),
-    ["vault", "patient papers", "records", "ఫైల్ బ్యాంక్", "రికార్డులు"],
+    ["vault", "patient papers", "records", "భరోసే స్టోర్", "రికార్డులు"],
     [p("No safe, permission-based place", "సురక్షితమైన, అనుమతి ఆధారిత చోటు లేదు")],
-    [s("Open a customer File Bank (patient controls it)", "కస్టమర్ ఫైల్ బ్యాంక్ తెరవండి (పేషెంట్ నియంత్రణ)", "They can stop it any time", "ఎప్పుడైనా ఆపవచ్చు", "/business-app"),
-     s("Ask them to keep papers in their own File Bank", "వారి సొంత ఫైల్ బ్యాంక్‌లో ఉంచమనండి", "They share with you only when they want", "వారు కోరినప్పుడే మీతో పంచుకుంటారు", "/vault")],
-    p("Patients with an active File Bank", "యాక్టివ్ ఫైల్ బ్యాంక్ ఉన్న పేషెంట్లు")),
+    [s("Open a customer Bharose Store (patient controls it)", "కస్టమర్ భరోసే స్టోర్ తెరవండి (పేషెంట్ నియంత్రణ)", "They can stop it any time", "ఎప్పుడైనా ఆపవచ్చు", "/business-app"),
+     s("Ask them to keep papers in their own Bharose Store", "వారి సొంత భరోసే స్టోర్‌లో ఉంచమనండి", "They share with you only when they want", "వారు కోరినప్పుడే మీతో పంచుకుంటారు", "/vault")],
+    p("Patients with an active Bharose Store", "యాక్టివ్ భరోసే స్టోర్ ఉన్న పేషెంట్లు")),
 ];
 
 export const quadrantOf = (id: string) => QUADRANTS.find((q) => q.id === id);
