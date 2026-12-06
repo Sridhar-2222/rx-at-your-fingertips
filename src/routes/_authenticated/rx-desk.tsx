@@ -6,7 +6,9 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { DeskShell, DeskShopPicker, desk, Notice, useDeskShop } from "@/components/rx-desk/desk-shell";
 import { StaffTaskCard } from "@/components/rx-desk/task-cards";
-import { ConsultBar, QuadrantGrid } from "@/components/rx-desk/quadrants";
+import { ConsultBar } from "@/components/rx-desk/quadrants";
+import { TierButtons } from "@/components/rx-desk/tier-buttons";
+import { HOME_BUTTONS } from "@/lib/two-tier";
 import { AiDoors } from "@/components/rx-desk/ai-parts";
 import { Loading, LoadFailed } from "@/components/net-status";
 import { useLang } from "@/lib/i18n";
@@ -40,25 +42,10 @@ function RxDeskHome() {
 }
 
 function OwnerHome() {
-  const { t } = useLang();
   return (
     <>
-      {/* Chemist AI master structure (owner, 5 Dec 2026): one consultant, four quadrants, eight entries. */}
+      <TierButtons items={HOME_BUTTONS} first />
       <ConsultBar canDelegate />
-      <QuadrantGrid />
-
-      <section className="grid grid-cols-2 gap-3">
-        <Link to="/rx-desk/tasks" className={`${desk.card} space-y-1`}>
-          <p className="font-extrabold">👥 {t(deskUi.tasks)}</p>
-        </Link>
-        <Link to="/rx-desk/benefits" search={{}} className={`${desk.card} space-y-1`}>
-          <p className="font-extrabold">₹ {t(deskUi.benefits)}</p>
-        </Link>
-      </section>
-      <div className="grid grid-cols-2 gap-3">
-        <Link to="/rx-desk/tools" className={`${desk.btn} ${desk.ghost}`}>🧰 {t(deskUi.allTools)}</Link>
-        <Link to="/rx-desk/start" className={`${desk.btn} ${desk.ghost}`}>🚀 {t(deskUi.start)}</Link>
-      </div>
     </>
   );
 }
