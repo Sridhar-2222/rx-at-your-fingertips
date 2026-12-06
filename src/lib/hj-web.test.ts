@@ -2,7 +2,7 @@ import { describe, expect, it } from "bun:test";
 import { readFileSync } from "node:fs";
 import { hasLinkOrPhone, jobProblem, problemOf, profileProblem, yearsFrom, APPLY_RESULT, PROBLEMS, applyText } from "./hj-web";
 
-const sql = readFileSync(new URL("../../supabase/migrations/20261206200000_hj_web_jobs.sql", import.meta.url), "utf8");
+const sql = readFileSync(new URL("../../supabase/migrations/20261206183326_hj_web_jobs.sql", import.meta.url), "utf8");
 
 describe("app-page jobs rules (mirror hj_clean_profile / hj_clean_text)", () => {
   it("refuses links and 10-digit phone numbers, with any spacing", () => {

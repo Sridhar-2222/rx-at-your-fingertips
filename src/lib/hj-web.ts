@@ -1,6 +1,6 @@
 // Jobs on the app page (owner, 6 Dec 2026: "our major function shifts to app" → "go ahead with the app page jobs").
 // The bot sends one signed-in link (/go → /work/me or /work/hire); everything else happens here.
-// Data: hj_web_* functions (supabase/migrations/20261206200000_hj_web_jobs.sql) over the same tables the bot uses.
+// Data: hj_web_* functions (supabase/migrations/20261206183326_hj_web_jobs.sql) over the same tables the bot uses.
 // The page is known by the WhatsApp number linked to the signed-in account; the database never trusts a typed number.
 import { supabase } from "@/integrations/supabase/client";
 

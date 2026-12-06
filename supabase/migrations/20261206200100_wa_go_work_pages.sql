@@ -1,4 +1,4 @@
--- One-time WhatsApp links (/go/<code>) may open the two job pages /work/me and /work/hire (20261206200000_hj_web_jobs).
+-- One-time WhatsApp links (/go/<code>) may open the two job pages /work/me and /work/hire (20261206183326_hj_web_jobs).
 -- Kept apart from the jobs functions on purpose: this list also carries '/rx-desk' from the not-yet-applied
 -- 20261205110000_wa_go_rx_desk.sql, so applying this file ALSO turns on the 💊 Chemist AI WhatsApp link.
 -- It therefore needs its own owner approval. It replaces 20261205110000 (apply this one instead of that one).

@@ -3,7 +3,7 @@
 -- (/go/<code>, wa_go_create) to /work/me (job seeker) or /work/hire (employer); the work happens on the page.
 -- The page knows the person by the WhatsApp number linked to the signed-in account (wa_links), never by a number typed in.
 -- Same tables as the bot (hj_wa_profiles / hj_wa_jobs / hj_wa_applications), so chat and page see one set of data.
--- Additive: functions only, no table change. Rules mirrored in src/lib/hj-web.ts (bun test). Rollback at the bottom.
+-- Additive: functions only, no table change; the WhatsApp link list is a separate file (20261206200100). Rules mirrored in src/lib/hj-web.ts (bun test). Rollback at the bottom.
 
 -- The signed-in person's WhatsApp number, or null (an email-only account is not linked to WhatsApp).
 create or replace function public.hj_my_number() returns text
@@ -171,33 +171,11 @@ grant execute on function public.hj_web_me(), public.hj_web_save_profile(jsonb),
   public.hj_web_post_job(text, text, text, text), public.hj_web_close_job(text), public.hj_web_applicants(text),
   public.hj_web_shortlist(uuid) to authenticated;
 
--- The bot may hand out signed-in links to the two job pages.
-create or replace function public.wa_go_path_ok(p_path text)
-returns boolean
-language sql
-immutable
-set search_path = public
-as $$
-  select coalesce(p_path, '') in (
-    '/pharmacy', '/purchase-invoice', '/sales-bill', '/business-app', '/gst-books', '/gst-purchase',
-    '/stock-book', '/today', '/orders', '/shortages', '/photo-pilot',
-    '/my-health', '/my-records', '/my-day', '/medicine-times', '/appointments',
-    '/vault', '/vault/saved', '/vault/documents', '/vault/shops', '/p',
-    '/chemist', '/doctor', '/hospital', '/hospital-desk', '/patient-register', '/patient-orders', '/my-shops',
-    '/transport', '/customer-app', '/gst-invoice', '/sanatana-drive', '/rx-desk',
-    '/work/me', '/work/hire'
-  )
-  or coalesce(p_path, '') ~ '^/vault/r/(chemist|hospital|doctor|patient|driver|passenger|owner|customer)$';
-$$;
-revoke all on function public.wa_go_path_ok(text) from public, anon, authenticated;
-grant execute on function public.wa_go_path_ok(text) to service_role;
-
 -- Rollback (by hand, if ever needed):
 --   drop function public.hj_web_me(), public.hj_web_save_profile(jsonb), public.hj_web_apply(text), public.hj_web_answer(uuid, boolean),
 --     public.hj_web_post_job(text, text, text, text), public.hj_web_close_job(text), public.hj_web_applicants(text),
 --     public.hj_web_shortlist(uuid), public.hj_clean_text(text, integer, integer), public.hj_clean_profile(jsonb), public.hj_my_number();
---   then re-run supabase/migrations/20261205110000_wa_go_rx_desk.sql for wa_go_path_ok.
-
+--   (the WhatsApp link list for /work/me and /work/hire is in 20261206200100_wa_go_work_pages.sql)
 
 create temp table _r(step text, val text) on commit drop;
 grant all on _r to authenticated;
@@ -243,6 +221,6 @@ insert into _r select 'c_apply', public.hj_web_apply('JB-1');
 reset role;
 insert into _r select 'anon_can_me', has_function_privilege('anon','public.hj_web_me()','execute')::text;
 insert into _r select 'auth_can_mynumber', has_function_privilege('authenticated','public.hj_my_number()','execute')::text;
-insert into _r select 'path_ok', public.wa_go_path_ok('/work/me')::text || ',' || public.wa_go_path_ok('/work/hire')::text || ',' || public.wa_go_path_ok('/work/x')::text || ',' || public.wa_go_path_ok('/rx-desk')::text;
+insert into _r select 'path_list_unchanged', public.wa_go_path_ok('/work/me')::text || ',' || public.wa_go_path_ok('/rx-desk')::text || ',' || public.wa_go_path_ok('/vault')::text;
 
 do $$ begin raise exception 'DRYRUN_RESULT %', (select json_agg(json_build_object(step,val)) from _r); end $$;
