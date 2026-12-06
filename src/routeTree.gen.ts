@@ -48,6 +48,7 @@ import { Route as TermsRouteImport } from './routes/terms'
 import { Route as TransportRouteImport } from './routes/transport'
 import { Route as VaultRouteImport } from './routes/vault'
 import { Route as VaultSaveRouteImport } from './routes/vault-save'
+import { Route as WorkRouteImport } from './routes/work'
 import { Route as AuthenticatedAccountsRouteImport } from './routes/_authenticated/accounts'
 import { Route as AuthenticatedAnnouncementsRouteImport } from './routes/_authenticated/announcements'
 import { Route as AuthenticatedAppointmentsRouteImport } from './routes/_authenticated/appointments'
@@ -414,6 +415,11 @@ const VaultRoute = VaultRouteImport.update({
 const VaultSaveRoute = VaultSaveRouteImport.update({
   id: '/vault-save',
   path: '/vault-save',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WorkRoute = WorkRouteImport.update({
+  id: '/work',
+  path: '/work',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedAccountsRoute = AuthenticatedAccountsRouteImport.update({
@@ -1380,6 +1386,7 @@ export interface FileRoutesByFullPath {
   '/transport': typeof TransportRoute
   '/vault': typeof VaultRoute
   '/vault-save': typeof VaultSaveRoute
+  '/work': typeof WorkRoute
   '/accounts': typeof AuthenticatedAccountsRoute
   '/announcements': typeof AuthenticatedAnnouncementsRoute
   '/appointments': typeof AuthenticatedAppointmentsRoute
@@ -1593,6 +1600,7 @@ export interface FileRoutesByTo {
   '/transport': typeof TransportRoute
   '/vault': typeof VaultRoute
   '/vault-save': typeof VaultSaveRoute
+  '/work': typeof WorkRoute
   '/accounts': typeof AuthenticatedAccountsRoute
   '/announcements': typeof AuthenticatedAnnouncementsRoute
   '/appointments': typeof AuthenticatedAppointmentsRoute
@@ -1808,6 +1816,7 @@ export interface FileRoutesById {
   '/transport': typeof TransportRoute
   '/vault': typeof VaultRoute
   '/vault-save': typeof VaultSaveRoute
+  '/work': typeof WorkRoute
   '/_authenticated/accounts': typeof AuthenticatedAccountsRoute
   '/_authenticated/announcements': typeof AuthenticatedAnnouncementsRoute
   '/_authenticated/appointments': typeof AuthenticatedAppointmentsRoute
@@ -2023,6 +2032,7 @@ export interface FileRouteTypes {
     | '/transport'
     | '/vault'
     | '/vault-save'
+    | '/work'
     | '/accounts'
     | '/announcements'
     | '/appointments'
@@ -2236,6 +2246,7 @@ export interface FileRouteTypes {
     | '/transport'
     | '/vault'
     | '/vault-save'
+    | '/work'
     | '/accounts'
     | '/announcements'
     | '/appointments'
@@ -2450,6 +2461,7 @@ export interface FileRouteTypes {
     | '/transport'
     | '/vault'
     | '/vault-save'
+    | '/work'
     | '/_authenticated/accounts'
     | '/_authenticated/announcements'
     | '/_authenticated/appointments'
@@ -2665,6 +2677,7 @@ export interface RootRouteChildren {
   TransportRoute: typeof TransportRoute
   VaultRoute: typeof VaultRoute
   VaultSaveRoute: typeof VaultSaveRoute
+  WorkRoute: typeof WorkRoute
   ApiAnandaRoomRoute: typeof ApiAnandaRoomRoute
   ApiClaudeReadRoute: typeof ApiClaudeReadRoute
   ApiCompanionRoute: typeof ApiCompanionRoute
@@ -3008,6 +3021,13 @@ declare module '@tanstack/react-router' {
       path: '/vault-save'
       fullPath: '/vault-save'
       preLoaderRoute: typeof VaultSaveRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/work': {
+      id: '/work'
+      path: '/work'
+      fullPath: '/work'
+      preLoaderRoute: typeof WorkRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/accounts': {
@@ -4483,6 +4503,7 @@ const rootRouteChildren: RootRouteChildren = {
   TransportRoute: TransportRoute,
   VaultRoute: VaultRoute,
   VaultSaveRoute: VaultSaveRoute,
+  WorkRoute: WorkRoute,
   ApiAnandaRoomRoute: ApiAnandaRoomRoute,
   ApiClaudeReadRoute: ApiClaudeReadRoute,
   ApiCompanionRoute: ApiCompanionRoute,
