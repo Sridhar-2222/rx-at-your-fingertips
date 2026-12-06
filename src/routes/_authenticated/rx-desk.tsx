@@ -43,7 +43,6 @@ function OwnerHome() {
   const { t } = useLang();
   return (
     <>
-      <h1 className="text-2xl font-extrabold">{t(deskUi.hello)}</h1>
       {/* Chemist AI master structure (owner, 5 Dec 2026): one consultant, four quadrants, eight entries. */}
       <ConsultBar canDelegate />
       <QuadrantGrid />
