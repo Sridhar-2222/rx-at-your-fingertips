@@ -21,7 +21,16 @@ export function BotOnlyLanding({ hiddenPage }: { hiddenPage: boolean }) {
           </button>
         </div>
 
-        <h1 className="text-3xl font-bold leading-tight">{t(x.title)}</h1>
+        <header className="rounded-3xl bg-gradient-to-br from-[#0f766e] to-[#1d4ed8] p-5 text-white shadow-lg">
+          <h1 className="text-3xl font-bold leading-tight">{t(x.title)}</h1>
+          <a
+            href={botChatWith("Hi")}
+            className="mt-4 flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-white px-5 font-bold text-[#0f766e]"
+          >
+            <MessageCircle className="h-5 w-5" aria-hidden="true" />
+            {t(x.chat)}
+          </a>
+        </header>
 
         {hiddenPage && (
           <p
@@ -40,30 +49,33 @@ export function BotOnlyLanding({ hiddenPage }: { hiddenPage: boolean }) {
           {t(x.emergency)}
         </a>
 
-        <ul className="flex flex-col gap-3">
+        <ul className="grid grid-cols-1 gap-4">
           {x.groups.map((g) => (
             <li
               key={g.name.en}
-              className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4"
+              className="overflow-hidden rounded-3xl text-white shadow-md"
+              style={{ background: `linear-gradient(135deg, ${g.tone[0]}, ${g.tone[1]})` }}
             >
-              <span className="flex gap-3">
-                <span className="text-2xl" aria-hidden="true">
+              <a href={g.to} className="flex items-center gap-4 p-5">
+                <span
+                  className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-white/20 text-4xl"
+                  aria-hidden="true"
+                >
                   {g.icon}
                 </span>
-                <span>
-                  <span className="block text-lg font-semibold">{t(g.name)}</span>
-                </span>
-              </span>
-              <span className="flex gap-2">
+                <span className="text-2xl font-bold leading-tight">{t(g.name)}</span>
+              </a>
+              <span className="flex gap-2 bg-black/15 p-3">
                 <a
                   href={g.to}
-                  className="flex min-h-12 flex-1 items-center justify-center rounded-xl border-2 border-[#1f9d55] px-3 font-bold"
+                  className="flex min-h-12 flex-1 items-center justify-center rounded-xl bg-white/95 px-3 font-bold"
+                  style={{ color: g.tone[0] }}
                 >
                   {t({ en: "Open", te: "తెరవండి" })}
                 </a>
                 <a
                   href={botChatWith(g.word)}
-                  className="flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-[#1f9d55] px-3 font-bold text-white"
+                  className="flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl border-2 border-white/80 px-3 font-bold text-white"
                 >
                   <MessageCircle className="h-5 w-5" aria-hidden="true" />
                   WhatsApp

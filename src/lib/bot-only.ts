@@ -114,7 +114,7 @@ export const botOnlyText: {
   emergency: T;
   hidden: T;
   linkEmail: T;
-  groups: { icon: string; name: T; does: T; to: string; word: string }[];
+  groups: { icon: string; name: T; does: T; to: string; word: string; tone: [string, string] }[];
   privacy: T;
   deleteAccount: T;
   terms: T;
@@ -144,6 +144,7 @@ export const botOnlyText: {
       },
       to: "/temple/space",
       word: "Hi Sanatana AI",
+      tone: ["#c2410c", "#9f1239"],
     },
     {
       icon: "💊",
@@ -154,6 +155,7 @@ export const botOnlyText: {
       },
       to: "/chemist-home",
       word: "Hi Chemist AI",
+      tone: ["#0f766e", "#155e75"],
     },
     {
       icon: "🏥",
@@ -164,6 +166,7 @@ export const botOnlyText: {
       },
       to: "/hospital-home",
       word: "Hi Hospital",
+      tone: ["#1d4ed8", "#4338ca"],
     },
     {
       icon: "💼",
@@ -171,6 +174,7 @@ export const botOnlyText: {
       does: { en: "Find a job or hire staff", te: "ఉద్యోగం వెతకండి లేదా సిబ్బందిని తీసుకోండి" },
       to: "/jobzone",
       word: "Hi Job seeker",
+      tone: ["#7c3aed", "#a21caf"],
     },
     {
       icon: "🤝",
@@ -178,6 +182,7 @@ export const botOnlyText: {
       does: { en: "Circles, games and friends", te: "సర్కిల్స్, ఆటలు, స్నేహితులు" },
       to: "/screens",
       word: "Hi Youth",
+      tone: ["#db2777", "#e11d48"],
     },
   ],
 

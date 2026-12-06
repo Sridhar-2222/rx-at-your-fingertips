@@ -35,10 +35,10 @@ export type Role = { id: RoleId; te: string; en: string; home: string; chat: str
 export const ROLES: Role[] = [
   { id: "driver", te: "ఆటో డ్రైవర్", en: "Auto driver", home: "/driver", chat: "DRIVER" },
   { id: "passenger", te: "ప్రయాణికుడు", en: "Passenger", home: "/passenger", chat: "AUTO" },
-  { id: "seeker", te: "ఉద్యోగం కావాలి", en: "Job seeker", home: "/jobzone/seeker", chat: "JOBS" },
-  { id: "employer", te: "పని ఇస్తాను", en: "Employer", home: "/jobzone/employer", chat: "POST JOB" },
+  { id: "seeker", te: "భరోసే జాబ్స్", en: "Bharose Jobs", home: "/jobzone/seeker", chat: "JOBS" },
+  { id: "employer", te: "భరోసే ఎంప్లాయర్స్", en: "Bharose Employers", home: "/jobzone/employer", chat: "POST JOB" },
   { id: "kids", te: "పిల్లలు", en: "Children", home: "/kids", chat: "KIDS" },
-  { id: "youth", te: "యువత", en: "Youngsters", home: "/circles", chat: "CIRCLES" },
+  { id: "youth", te: "భరోసే సర్కిల్స్", en: "Bharose Circles", home: "/circles", chat: "CIRCLES" },
   { id: "devotee", te: "సనాతని AI — ఆలయం", en: "Sanatani AI — Temple", home: "/temple/space", chat: "TEMPLE" },
   { id: "parents", te: "కుటుంబం", en: "Parents & family", home: "/family", chat: "Hi" },
   { id: "life", te: "జీవితం — కుటుంబ హాళ్లు", en: "Life — Family Halls", home: "/life", chat: "Hi" },

@@ -9,9 +9,9 @@ export const ROLE_APPS: Record<RoleId, RoleApp> = {
   driver: { name: "Bharose Driver", short: "Driver", te: "భరోసే డ్రైవర్" },
   passenger: { name: "Bharose Passenger", short: "Passenger", te: "భరోసే ప్రయాణికుడు" },
   seeker: { name: "Bharose Jobs", short: "Jobs", te: "భరోసే ఉద్యోగాలు" },
-  employer: { name: "Bharose Employer", short: "Employer", te: "భరోసే యజమాని" },
+  employer: { name: "Bharose Employers", short: "Employers", te: "భరోసే ఎంప్లాయర్స్" },
   kids: { name: "Bharose Kids", short: "Kids", te: "భరోసే పిల్లలు" },
-  youth: { name: "Bharose Circle", short: "Circle", te: "భరోసే సర్కిల్" },
+  youth: { name: "Bharose Circles", short: "Circles", te: "భరోసే సర్కిల్స్" },
   devotee: { name: "AI for Sanatani", short: "Sanatani", te: "సనాతని AI" }, // issue #593 branding
   parents: { name: "Bharose Family", short: "Family", te: "భరోసే కుటుంబం" },
   life: { name: "Bharose Life", short: "Life", te: "భరోసే జీవితం" },
