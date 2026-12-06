@@ -191,6 +191,8 @@ import { Route as AuthenticatedCustomerAppSaveRouteImport } from './routes/_auth
 import { Route as AuthenticatedOwnerIndexRouteImport } from './routes/_authenticated/owner.index'
 import { Route as AuthenticatedOwnerSectionRouteImport } from './routes/_authenticated/owner.$section'
 import { Route as AuthenticatedReachAreaRouteImport } from './routes/_authenticated/reach.$area'
+import { Route as AuthenticatedRxDeskAboutRouteImport } from './routes/_authenticated/rx-desk_.about'
+import { Route as AuthenticatedRxDeskAllRouteImport } from './routes/_authenticated/rx-desk_.all'
 import { Route as AuthenticatedRxDeskBenefitsRouteImport } from './routes/_authenticated/rx-desk_.benefits'
 import { Route as AuthenticatedRxDeskBriefRouteImport } from './routes/_authenticated/rx-desk_.brief'
 import { Route as AuthenticatedRxDeskBuyCheckRouteImport } from './routes/_authenticated/rx-desk_.buy-check'
@@ -199,6 +201,8 @@ import { Route as AuthenticatedRxDeskDiaryRouteImport } from './routes/_authenti
 import { Route as AuthenticatedRxDeskFeaturesRouteImport } from './routes/_authenticated/rx-desk_.features'
 import { Route as AuthenticatedRxDeskIWantRouteImport } from './routes/_authenticated/rx-desk_.i-want'
 import { Route as AuthenticatedRxDeskMoneyRouteImport } from './routes/_authenticated/rx-desk_.money'
+import { Route as AuthenticatedRxDeskNowRouteImport } from './routes/_authenticated/rx-desk_.now'
+import { Route as AuthenticatedRxDeskPatientServiceRouteImport } from './routes/_authenticated/rx-desk_.patient-service'
 import { Route as AuthenticatedRxDeskPatientsRouteImport } from './routes/_authenticated/rx-desk_.patients'
 import { Route as AuthenticatedRxDeskProductsRouteImport } from './routes/_authenticated/rx-desk_.products'
 import { Route as AuthenticatedRxDeskRulesRouteImport } from './routes/_authenticated/rx-desk_.rules'
@@ -1169,6 +1173,17 @@ const AuthenticatedReachAreaRoute = AuthenticatedReachAreaRouteImport.update({
   path: '/reach/$area',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedRxDeskAboutRoute =
+  AuthenticatedRxDeskAboutRouteImport.update({
+    id: '/rx-desk_/about',
+    path: '/rx-desk/about',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedRxDeskAllRoute = AuthenticatedRxDeskAllRouteImport.update({
+  id: '/rx-desk_/all',
+  path: '/rx-desk/all',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedRxDeskBenefitsRoute =
   AuthenticatedRxDeskBenefitsRouteImport.update({
     id: '/rx-desk_/benefits',
@@ -1215,6 +1230,17 @@ const AuthenticatedRxDeskMoneyRoute =
   AuthenticatedRxDeskMoneyRouteImport.update({
     id: '/rx-desk_/money',
     path: '/rx-desk/money',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedRxDeskNowRoute = AuthenticatedRxDeskNowRouteImport.update({
+  id: '/rx-desk_/now',
+  path: '/rx-desk/now',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedRxDeskPatientServiceRoute =
+  AuthenticatedRxDeskPatientServiceRouteImport.update({
+    id: '/rx-desk_/patient-service',
+    path: '/rx-desk/patient-service',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedRxDeskPatientsRoute =
@@ -1558,6 +1584,8 @@ export interface FileRoutesByFullPath {
   '/customer-app/save': typeof AuthenticatedCustomerAppSaveRoute
   '/owner/$section': typeof AuthenticatedOwnerSectionRoute
   '/reach/$area': typeof AuthenticatedReachAreaRoute
+  '/rx-desk/about': typeof AuthenticatedRxDeskAboutRoute
+  '/rx-desk/all': typeof AuthenticatedRxDeskAllRoute
   '/rx-desk/benefits': typeof AuthenticatedRxDeskBenefitsRoute
   '/rx-desk/brief': typeof AuthenticatedRxDeskBriefRoute
   '/rx-desk/buy-check': typeof AuthenticatedRxDeskBuyCheckRoute
@@ -1566,6 +1594,8 @@ export interface FileRoutesByFullPath {
   '/rx-desk/features': typeof AuthenticatedRxDeskFeaturesRoute
   '/rx-desk/i-want': typeof AuthenticatedRxDeskIWantRoute
   '/rx-desk/money': typeof AuthenticatedRxDeskMoneyRoute
+  '/rx-desk/now': typeof AuthenticatedRxDeskNowRoute
+  '/rx-desk/patient-service': typeof AuthenticatedRxDeskPatientServiceRoute
   '/rx-desk/patients': typeof AuthenticatedRxDeskPatientsRoute
   '/rx-desk/products': typeof AuthenticatedRxDeskProductsRoute
   '/rx-desk/rules': typeof AuthenticatedRxDeskRulesRoute
@@ -1777,6 +1807,8 @@ export interface FileRoutesByTo {
   '/customer-app/save': typeof AuthenticatedCustomerAppSaveRoute
   '/owner/$section': typeof AuthenticatedOwnerSectionRoute
   '/reach/$area': typeof AuthenticatedReachAreaRoute
+  '/rx-desk/about': typeof AuthenticatedRxDeskAboutRoute
+  '/rx-desk/all': typeof AuthenticatedRxDeskAllRoute
   '/rx-desk/benefits': typeof AuthenticatedRxDeskBenefitsRoute
   '/rx-desk/brief': typeof AuthenticatedRxDeskBriefRoute
   '/rx-desk/buy-check': typeof AuthenticatedRxDeskBuyCheckRoute
@@ -1785,6 +1817,8 @@ export interface FileRoutesByTo {
   '/rx-desk/features': typeof AuthenticatedRxDeskFeaturesRoute
   '/rx-desk/i-want': typeof AuthenticatedRxDeskIWantRoute
   '/rx-desk/money': typeof AuthenticatedRxDeskMoneyRoute
+  '/rx-desk/now': typeof AuthenticatedRxDeskNowRoute
+  '/rx-desk/patient-service': typeof AuthenticatedRxDeskPatientServiceRoute
   '/rx-desk/patients': typeof AuthenticatedRxDeskPatientsRoute
   '/rx-desk/products': typeof AuthenticatedRxDeskProductsRoute
   '/rx-desk/rules': typeof AuthenticatedRxDeskRulesRoute
@@ -1998,6 +2032,8 @@ export interface FileRoutesById {
   '/_authenticated/customer-app_/save': typeof AuthenticatedCustomerAppSaveRoute
   '/_authenticated/owner/$section': typeof AuthenticatedOwnerSectionRoute
   '/_authenticated/reach/$area': typeof AuthenticatedReachAreaRoute
+  '/_authenticated/rx-desk_/about': typeof AuthenticatedRxDeskAboutRoute
+  '/_authenticated/rx-desk_/all': typeof AuthenticatedRxDeskAllRoute
   '/_authenticated/rx-desk_/benefits': typeof AuthenticatedRxDeskBenefitsRoute
   '/_authenticated/rx-desk_/brief': typeof AuthenticatedRxDeskBriefRoute
   '/_authenticated/rx-desk_/buy-check': typeof AuthenticatedRxDeskBuyCheckRoute
@@ -2006,6 +2042,8 @@ export interface FileRoutesById {
   '/_authenticated/rx-desk_/features': typeof AuthenticatedRxDeskFeaturesRoute
   '/_authenticated/rx-desk_/i-want': typeof AuthenticatedRxDeskIWantRoute
   '/_authenticated/rx-desk_/money': typeof AuthenticatedRxDeskMoneyRoute
+  '/_authenticated/rx-desk_/now': typeof AuthenticatedRxDeskNowRoute
+  '/_authenticated/rx-desk_/patient-service': typeof AuthenticatedRxDeskPatientServiceRoute
   '/_authenticated/rx-desk_/patients': typeof AuthenticatedRxDeskPatientsRoute
   '/_authenticated/rx-desk_/products': typeof AuthenticatedRxDeskProductsRoute
   '/_authenticated/rx-desk_/rules': typeof AuthenticatedRxDeskRulesRoute
@@ -2219,6 +2257,8 @@ export interface FileRouteTypes {
     | '/customer-app/save'
     | '/owner/$section'
     | '/reach/$area'
+    | '/rx-desk/about'
+    | '/rx-desk/all'
     | '/rx-desk/benefits'
     | '/rx-desk/brief'
     | '/rx-desk/buy-check'
@@ -2227,6 +2267,8 @@ export interface FileRouteTypes {
     | '/rx-desk/features'
     | '/rx-desk/i-want'
     | '/rx-desk/money'
+    | '/rx-desk/now'
+    | '/rx-desk/patient-service'
     | '/rx-desk/patients'
     | '/rx-desk/products'
     | '/rx-desk/rules'
@@ -2438,6 +2480,8 @@ export interface FileRouteTypes {
     | '/customer-app/save'
     | '/owner/$section'
     | '/reach/$area'
+    | '/rx-desk/about'
+    | '/rx-desk/all'
     | '/rx-desk/benefits'
     | '/rx-desk/brief'
     | '/rx-desk/buy-check'
@@ -2446,6 +2490,8 @@ export interface FileRouteTypes {
     | '/rx-desk/features'
     | '/rx-desk/i-want'
     | '/rx-desk/money'
+    | '/rx-desk/now'
+    | '/rx-desk/patient-service'
     | '/rx-desk/patients'
     | '/rx-desk/products'
     | '/rx-desk/rules'
@@ -2658,6 +2704,8 @@ export interface FileRouteTypes {
     | '/_authenticated/customer-app_/save'
     | '/_authenticated/owner/$section'
     | '/_authenticated/reach/$area'
+    | '/_authenticated/rx-desk_/about'
+    | '/_authenticated/rx-desk_/all'
     | '/_authenticated/rx-desk_/benefits'
     | '/_authenticated/rx-desk_/brief'
     | '/_authenticated/rx-desk_/buy-check'
@@ -2666,6 +2714,8 @@ export interface FileRouteTypes {
     | '/_authenticated/rx-desk_/features'
     | '/_authenticated/rx-desk_/i-want'
     | '/_authenticated/rx-desk_/money'
+    | '/_authenticated/rx-desk_/now'
+    | '/_authenticated/rx-desk_/patient-service'
     | '/_authenticated/rx-desk_/patients'
     | '/_authenticated/rx-desk_/products'
     | '/_authenticated/rx-desk_/rules'
@@ -4089,6 +4139,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedReachAreaRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/rx-desk_/about': {
+      id: '/_authenticated/rx-desk_/about'
+      path: '/rx-desk/about'
+      fullPath: '/rx-desk/about'
+      preLoaderRoute: typeof AuthenticatedRxDeskAboutRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/rx-desk_/all': {
+      id: '/_authenticated/rx-desk_/all'
+      path: '/rx-desk/all'
+      fullPath: '/rx-desk/all'
+      preLoaderRoute: typeof AuthenticatedRxDeskAllRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/rx-desk_/benefits': {
       id: '/_authenticated/rx-desk_/benefits'
       path: '/rx-desk/benefits'
@@ -4143,6 +4207,20 @@ declare module '@tanstack/react-router' {
       path: '/rx-desk/money'
       fullPath: '/rx-desk/money'
       preLoaderRoute: typeof AuthenticatedRxDeskMoneyRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/rx-desk_/now': {
+      id: '/_authenticated/rx-desk_/now'
+      path: '/rx-desk/now'
+      fullPath: '/rx-desk/now'
+      preLoaderRoute: typeof AuthenticatedRxDeskNowRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/rx-desk_/patient-service': {
+      id: '/_authenticated/rx-desk_/patient-service'
+      path: '/rx-desk/patient-service'
+      fullPath: '/rx-desk/patient-service'
+      preLoaderRoute: typeof AuthenticatedRxDeskPatientServiceRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/rx-desk_/patients': {
@@ -4417,6 +4495,8 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedCustomerAppSaveRoute: typeof AuthenticatedCustomerAppSaveRoute
   AuthenticatedOwnerSectionRoute: typeof AuthenticatedOwnerSectionRoute
   AuthenticatedReachAreaRoute: typeof AuthenticatedReachAreaRoute
+  AuthenticatedRxDeskAboutRoute: typeof AuthenticatedRxDeskAboutRoute
+  AuthenticatedRxDeskAllRoute: typeof AuthenticatedRxDeskAllRoute
   AuthenticatedRxDeskBenefitsRoute: typeof AuthenticatedRxDeskBenefitsRoute
   AuthenticatedRxDeskBriefRoute: typeof AuthenticatedRxDeskBriefRoute
   AuthenticatedRxDeskBuyCheckRoute: typeof AuthenticatedRxDeskBuyCheckRoute
@@ -4425,6 +4505,8 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedRxDeskFeaturesRoute: typeof AuthenticatedRxDeskFeaturesRoute
   AuthenticatedRxDeskIWantRoute: typeof AuthenticatedRxDeskIWantRoute
   AuthenticatedRxDeskMoneyRoute: typeof AuthenticatedRxDeskMoneyRoute
+  AuthenticatedRxDeskNowRoute: typeof AuthenticatedRxDeskNowRoute
+  AuthenticatedRxDeskPatientServiceRoute: typeof AuthenticatedRxDeskPatientServiceRoute
   AuthenticatedRxDeskPatientsRoute: typeof AuthenticatedRxDeskPatientsRoute
   AuthenticatedRxDeskProductsRoute: typeof AuthenticatedRxDeskProductsRoute
   AuthenticatedRxDeskRulesRoute: typeof AuthenticatedRxDeskRulesRoute
@@ -4525,6 +4607,8 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedCustomerAppSaveRoute: AuthenticatedCustomerAppSaveRoute,
   AuthenticatedOwnerSectionRoute: AuthenticatedOwnerSectionRoute,
   AuthenticatedReachAreaRoute: AuthenticatedReachAreaRoute,
+  AuthenticatedRxDeskAboutRoute: AuthenticatedRxDeskAboutRoute,
+  AuthenticatedRxDeskAllRoute: AuthenticatedRxDeskAllRoute,
   AuthenticatedRxDeskBenefitsRoute: AuthenticatedRxDeskBenefitsRoute,
   AuthenticatedRxDeskBriefRoute: AuthenticatedRxDeskBriefRoute,
   AuthenticatedRxDeskBuyCheckRoute: AuthenticatedRxDeskBuyCheckRoute,
@@ -4533,6 +4617,9 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedRxDeskFeaturesRoute: AuthenticatedRxDeskFeaturesRoute,
   AuthenticatedRxDeskIWantRoute: AuthenticatedRxDeskIWantRoute,
   AuthenticatedRxDeskMoneyRoute: AuthenticatedRxDeskMoneyRoute,
+  AuthenticatedRxDeskNowRoute: AuthenticatedRxDeskNowRoute,
+  AuthenticatedRxDeskPatientServiceRoute:
+    AuthenticatedRxDeskPatientServiceRoute,
   AuthenticatedRxDeskPatientsRoute: AuthenticatedRxDeskPatientsRoute,
   AuthenticatedRxDeskProductsRoute: AuthenticatedRxDeskProductsRoute,
   AuthenticatedRxDeskRulesRoute: AuthenticatedRxDeskRulesRoute,

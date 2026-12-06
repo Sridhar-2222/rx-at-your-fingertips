@@ -7,6 +7,7 @@ import { entryOf, QUADRANTS, type Solution } from "@/lib/chemist-quadrants";
 import { ToolLink } from "@/components/rx-desk/voice-bar";
 import { pageStays } from "@/lib/bot-only";
 import { deskUi } from "@/lib/rx-desk";
+import { ui } from "@/lib/two-tier";
 
 const taskWord = /\b(check|count|photo|record|verify|closing|register|supply)\b.*\b(by|today|tomorrow|before)\b|తనిఖీ.*(గంటలకు|ఈరోజు|రేపు)/i;
 
@@ -32,10 +33,11 @@ export function ConsultBar({ canDelegate = true }: { canDelegate?: boolean }) {
   };
   const v = useListen(lang, go);
   return (
-    <div className="flex flex-col items-center gap-2" aria-label={t(consultUi.title)}>
+    <div className="space-y-2" aria-label={t(consultUi.title)}>
       <button type="button" onClick={v.listening ? v.stop : v.listen} aria-pressed={v.listening} aria-label={t(consultUi.ask)}
-        className={`grid h-20 w-20 place-items-center rounded-full text-4xl shadow-lg ${v.listening ? "animate-pulse bg-[#e5674f]" : "bg-[#2fbf71]"} text-[#06120c]`}>
-        🎙️
+        className={`flex min-h-20 w-full items-center gap-4 rounded-2xl border px-5 text-xl font-extrabold ${v.listening ? "animate-pulse border-[#e5674f] bg-[#e5674f] text-[#06120c]" : "border-[#2c3d37] bg-[#16201d] hover:border-[#2fbf71]"}`}>
+        <span className="text-3xl" aria-hidden>🎙️</span>
+        <span>{v.listening ? t(consultUi.listening) : t(ui.mic)}</span>
       </button>
       <OnlineAsk v={v} />
     </div>
