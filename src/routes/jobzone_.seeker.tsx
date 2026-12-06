@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 // Job seeker home (Apna/Duolingo feel, dark green + lime). "Ready for work" opens the job card in the chat (JOBS);
 // nearby jobs, skills, earnings and games work on this page; friends get an invite from the seeker's own phone.
+// 6 Dec 2026 (launch audit): the Learn & Teach tile is named for what it opens (classes and teachers), not "New opportunities".
 import { Icon, RoleShell, type Tile } from "@/components/role/role-shell";
 import { Person } from "@/components/role/art";
 import { THEMES, chatLink } from "@/lib/role-shell";
@@ -30,7 +31,7 @@ function Page() {
     { te: "స్నేహితులు", en: "Invite friends", icon: <Icon name="friends" />, onClick: () => void invite(), color: th.second },
     { te: "ఆటలు", en: "Games", icon: <Icon name="game" />, href: "/jobzone/games", color: "#e2554b" },
     { te: "నా సంపాదన", en: "Earnings", icon: <Icon name="rupee" />, href: "/jobzone/earnings", where: "phone" },
-    { te: "కొత్త అవకాశాలు", en: "New opportunities", icon: <Icon name="spark" />, href: "/learn-teach" },
+    { te: "నైపుణ్యాలు నేర్చుకోండి", en: "Learn skills", icon: <Icon name="spark" />, href: "/learn-teach" },
   ];
   return <RoleShell role="seeker" homeHere title={{ te: "నాకు పని కావాలి", en: "Job seeker" }} hero={hero} tiles={tiles}
     guide="పనికి సిద్ధం నొక్కితే WhatsApp లో మీ జాబ్ కార్డు తెరుచుకుంటుంది. దగ్గర్లో ఉద్యోగాలు ఇక్కడే చూడండి." />;
