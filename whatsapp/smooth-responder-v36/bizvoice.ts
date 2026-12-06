@@ -26,6 +26,7 @@ export type Summary = { enquiries: number; bookings: number; complaints: number;
   collections_paise: number; issues: number };
 
 export interface BizOps {
+  site?: () => string;
   on(): Promise<boolean>;
   /** temple_flows row bharose_voice_health (OFF unless the owner switches it on): hospital/clinic/pharmacy customers' voice may go to the speech service. */
   healthVoice?(): Promise<boolean>;
@@ -286,7 +287,7 @@ export async function handleBiz(m: Inbound, lang: Lang, ops: BizOps): Promise<Ou
     if (!o) return [{ text: T(l0, "ఆ వ్యాపారం కనబడలేదు. పేరు సరిగ్గా చూసి మళ్ళీ పంపండి.", "यह व्यवसाय नहीं मिला। नाम देखकर फिर भेजें।", "That business was not found. Please check the name and send again.") }];
     const st: BizState = { biz: o.biz.id, word: o.biz.word, name: o.biz.name, kind: o.biz.kind, role: o.role, turns: 0, misses: 0 };
     await ops.setState(m.from, st);
-    if (o.role === "customer") return [{ text: T(l0, `${o.biz.name} కి స్వాగతం. మీకు ఏమి కావాలో అడగండి — టైమింగ్, చిరునామా, సేవలు లేదా బుకింగ్.${isHealthKind(o.biz.kind) ? " దయచేసి టైప్ చేయండి, ఆరోగ్య వివరాలు ఇక్కడ రాయవద్దు." : " వాయిస్ నోట్ కూడా పంపవచ్చు."}`,
+    if (o.role === "customer") return [{ cta: { button: T(l0, "మాట్లాడండి", "बात करें", "Talk"), url: `${(ops.site?.() || "https://rx-fingertip.lovable.app").replace(/\/+$/, "")}/talk/${o.biz.word}` }, text: T(l0, `${o.biz.name} కి స్వాగతం. మీకు ఏమి కావాలో అడగండి — టైమింగ్, చిరునామా, సేవలు లేదా బుకింగ్.${isHealthKind(o.biz.kind) ? " దయచేసి టైప్ చేయండి, ఆరోగ్య వివరాలు ఇక్కడ రాయవద్దు." : " వాయిస్ నోట్ కూడా పంపవచ్చు."}`,
       `${o.biz.name} में आपका स्वागत है। पूछिए — समय, पता, सेवाएँ या बुकिंग।${isHealthKind(o.biz.kind) ? " सेहत की जानकारी यहाँ न लिखें।" : ""}`,
       `Welcome to ${o.biz.name}. Ask about timings, address, services or a booking.${isHealthKind(o.biz.kind) ? " Please type your question and do not write health details here." : " You can send a voice note too."}`) }];
     return [{ text: T(l0, `${o.biz.name} — ${o.role === "owner" ? "యజమాని" : "సిబ్బంది"}. ఖర్చు/వసూలు/సమస్య చెప్పండి (వాయిస్ లేదా టైప్). సారాంశం: SUMMARY.${o.role === "owner" ? " జ్ఞానం చేర్చడానికి: KB hours: ..." : ""}`,

@@ -1120,6 +1120,7 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
   const bizOps: BizOps = {
     on: async () => !!(await flowIdOf("bharose_voice_ai")),
     healthVoice: async () => !!(await flowIdOf("bharose_voice_health")),
+    site: () => String(env?.("APP_PUBLIC_URL") || ""),
     async open(word, phone) { const r = await bzRpc("bz_open", { p_word: word, p_phone: phone }); return r ? { biz: { id: r.id, word: r.word, name: r.name, kind: r.kind }, role: r.role } : null; },
     async staffOf(phone) { const r = await bzRpc("bz_staff_of", { p_phone: phone }); return r ? { biz: { id: r.id, word: r.word, name: r.name, kind: r.kind }, role: r.role } : null; },
     async state(phone) { return (await bzRpc("bz_state_get", { p_phone: phone })) ?? null; },
