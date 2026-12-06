@@ -213,6 +213,7 @@ import { Route as AuthenticatedRxDeskStartRouteImport } from './routes/_authenti
 import { Route as AuthenticatedRxDeskTasksRouteImport } from './routes/_authenticated/rx-desk_.tasks'
 import { Route as AuthenticatedRxDeskToolsRouteImport } from './routes/_authenticated/rx-desk_.tools'
 import { Route as AuthenticatedVaultAskRouteImport } from './routes/_authenticated/vault_.ask'
+import { Route as AuthenticatedVaultCustomerRouteImport } from './routes/_authenticated/vault_.customer'
 import { Route as AuthenticatedVaultDocumentsRouteImport } from './routes/_authenticated/vault_.documents'
 import { Route as AuthenticatedVaultGroupsRouteImport } from './routes/_authenticated/vault_.groups'
 import { Route as AuthenticatedVaultHomeRouteImport } from './routes/_authenticated/vault_.home'
@@ -1302,6 +1303,12 @@ const AuthenticatedVaultAskRoute = AuthenticatedVaultAskRouteImport.update({
   path: '/vault/ask',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedVaultCustomerRoute =
+  AuthenticatedVaultCustomerRouteImport.update({
+    id: '/vault_/customer',
+    path: '/vault/customer',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedVaultDocumentsRoute =
   AuthenticatedVaultDocumentsRouteImport.update({
     id: '/vault_/documents',
@@ -1606,6 +1613,7 @@ export interface FileRoutesByFullPath {
   '/rx-desk/tasks': typeof AuthenticatedRxDeskTasksRoute
   '/rx-desk/tools': typeof AuthenticatedRxDeskToolsRoute
   '/vault/ask': typeof AuthenticatedVaultAskRoute
+  '/vault/customer': typeof AuthenticatedVaultCustomerRoute
   '/vault/documents': typeof AuthenticatedVaultDocumentsRoute
   '/vault/groups': typeof AuthenticatedVaultGroupsRoute
   '/vault/home': typeof AuthenticatedVaultHomeRoute
@@ -1829,6 +1837,7 @@ export interface FileRoutesByTo {
   '/rx-desk/tasks': typeof AuthenticatedRxDeskTasksRoute
   '/rx-desk/tools': typeof AuthenticatedRxDeskToolsRoute
   '/vault/ask': typeof AuthenticatedVaultAskRoute
+  '/vault/customer': typeof AuthenticatedVaultCustomerRoute
   '/vault/documents': typeof AuthenticatedVaultDocumentsRoute
   '/vault/groups': typeof AuthenticatedVaultGroupsRoute
   '/vault/home': typeof AuthenticatedVaultHomeRoute
@@ -2054,6 +2063,7 @@ export interface FileRoutesById {
   '/_authenticated/rx-desk_/tasks': typeof AuthenticatedRxDeskTasksRoute
   '/_authenticated/rx-desk_/tools': typeof AuthenticatedRxDeskToolsRoute
   '/_authenticated/vault_/ask': typeof AuthenticatedVaultAskRoute
+  '/_authenticated/vault_/customer': typeof AuthenticatedVaultCustomerRoute
   '/_authenticated/vault_/documents': typeof AuthenticatedVaultDocumentsRoute
   '/_authenticated/vault_/groups': typeof AuthenticatedVaultGroupsRoute
   '/_authenticated/vault_/home': typeof AuthenticatedVaultHomeRoute
@@ -2279,6 +2289,7 @@ export interface FileRouteTypes {
     | '/rx-desk/tasks'
     | '/rx-desk/tools'
     | '/vault/ask'
+    | '/vault/customer'
     | '/vault/documents'
     | '/vault/groups'
     | '/vault/home'
@@ -2502,6 +2513,7 @@ export interface FileRouteTypes {
     | '/rx-desk/tasks'
     | '/rx-desk/tools'
     | '/vault/ask'
+    | '/vault/customer'
     | '/vault/documents'
     | '/vault/groups'
     | '/vault/home'
@@ -2726,6 +2738,7 @@ export interface FileRouteTypes {
     | '/_authenticated/rx-desk_/tasks'
     | '/_authenticated/rx-desk_/tools'
     | '/_authenticated/vault_/ask'
+    | '/_authenticated/vault_/customer'
     | '/_authenticated/vault_/documents'
     | '/_authenticated/vault_/groups'
     | '/_authenticated/vault_/home'
@@ -4293,6 +4306,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedVaultAskRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/vault_/customer': {
+      id: '/_authenticated/vault_/customer'
+      path: '/vault/customer'
+      fullPath: '/vault/customer'
+      preLoaderRoute: typeof AuthenticatedVaultCustomerRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/vault_/documents': {
       id: '/_authenticated/vault_/documents'
       path: '/vault/documents'
@@ -4517,6 +4537,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedRxDeskTasksRoute: typeof AuthenticatedRxDeskTasksRoute
   AuthenticatedRxDeskToolsRoute: typeof AuthenticatedRxDeskToolsRoute
   AuthenticatedVaultAskRoute: typeof AuthenticatedVaultAskRoute
+  AuthenticatedVaultCustomerRoute: typeof AuthenticatedVaultCustomerRoute
   AuthenticatedVaultDocumentsRoute: typeof AuthenticatedVaultDocumentsRoute
   AuthenticatedVaultGroupsRoute: typeof AuthenticatedVaultGroupsRoute
   AuthenticatedVaultHomeRoute: typeof AuthenticatedVaultHomeRoute
@@ -4630,6 +4651,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedRxDeskTasksRoute: AuthenticatedRxDeskTasksRoute,
   AuthenticatedRxDeskToolsRoute: AuthenticatedRxDeskToolsRoute,
   AuthenticatedVaultAskRoute: AuthenticatedVaultAskRoute,
+  AuthenticatedVaultCustomerRoute: AuthenticatedVaultCustomerRoute,
   AuthenticatedVaultDocumentsRoute: AuthenticatedVaultDocumentsRoute,
   AuthenticatedVaultGroupsRoute: AuthenticatedVaultGroupsRoute,
   AuthenticatedVaultHomeRoute: AuthenticatedVaultHomeRoute,
