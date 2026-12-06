@@ -84,14 +84,14 @@ const blank: Draft = { title: "", place: "", pay: "", note: "" };
 const dash = (s: string) => (s && s.trim() ? s.trim() : "—");
 
 export function jobLine(j: Job): string {
-  return `${j.title} · ${j.place}${j.pay ? ` · 💰 ${j.pay}` : ""}`;
+  return `${j.title} · ${j.place}${j.pay?.trim() ? ` · 💰 ${j.pay.trim()}` : ""}`;
 }
 
 export function jobText(j: Job, l: Lang): string {
   return [
     `💼 *${j.code} · ${j.title}*`,
     `📍 ${j.place}`,
-    j.pay ? `💰 ${j.pay}` : "",
+    j.pay?.trim() ? `💰 ${j.pay.trim()}` : "",
     j.note ? `📝 ${j.note}` : "",
     "",
     T(l, "అప్లై చేయడానికి *APPLY* పంపండి. జాబితాకు: JOBS", "Reply *APPLY* to apply. Back to the list: JOBS"),

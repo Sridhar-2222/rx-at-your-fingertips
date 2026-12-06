@@ -1,5 +1,5 @@
 import { assertEquals, assert } from "jsr:@std/assert@1";
-import { handleMock, scoreAnswer, questions, feedback, type MockOps, type MockState } from "./mock.ts";
+import { handleMock, MOCK_WORD, scoreAnswer, questions, feedback, type MockOps, type MockState } from "./mock.ts";
 
 function ops(init: MockState | null = null, other = false): MockOps & { st: MockState | null } {
   const o = { st: init, async state() { return { mock: o.st, other }; }, async set(_n: string, s: MockState) { o.st = s; }, async clear() { o.st = null; } };
@@ -38,3 +38,8 @@ Deno.test("mock: ordinary words with no mock step are left to the rest of the bo
   assertEquals(await handleMock(msg("Hi"), "en", ops({ step: "sector" })), undefined);
 });
 Deno.test("mock: feedback never empty", () => { assertEquals(feedback("te", [0, 0, 0, 0, 0]).length, 2); });
+
+Deno.test("v91: Practice / ప్రాక్టీస్ / interview start the mock like MOCK", () => {
+  for (const w of ["Practice", "practise", "ప్రాక్టీస్", "interview", "Interview Practice", "MOCK"]) assert(MOCK_WORD.test(w), w);
+  for (const w of ["practice makes", "interviews today", "hi"]) assert(!MOCK_WORD.test(w), w);
+});

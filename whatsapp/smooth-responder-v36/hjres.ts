@@ -25,6 +25,8 @@ export type HjOps = {
   read(input: { text: string } | { media: HjMedia }): Promise<HjProfile | null>;
   /** stores the proof file and the profile; returns the HJ code, or a refusal. */
   finish(n: string, p: HjProfile, proof: HjMedia): Promise<{ code: string } | "too_big" | "bad_type">;
+  /** v91: a 30-minute secret link code to edit the saved resume; null = no resume saved yet. Absent = not wired. */
+  editLink?(n: string): Promise<string | null>; // returns the full https link
   appUrl: string;
   /** v51: full-screen page switch (temple_flows); absent / null = the chat steps only. */
   flowId?: FlowIdFn;
@@ -32,6 +34,7 @@ export type HjOps = {
 
 const T = (l: Lang, te: string, en: string) => (l === "te" ? te : en);
 export const START = /^(health\s*jobs?|hospital\s*jobs?|resume|హెల్త్ జాబ్స్|ఆసుపత్రి ఉద్యోగం|ఆసుపత్రి ఉద్యోగాలు|రెజ్యూమ్)$/i;
+export const EDIT_WORD = /^(edit\s*resume|resume\s*edit|రెజ్యూమ్ మార్చు|రెజ్యూమ్ ఎడిట్)$/i;
 const CANCEL = /^(0|cancel|stop|రద్దు|menu|మెనూ)$/i;
 /** v29c (owner phone test: "Hi" inside the resume step went to the AI): a greeting leaves the step and shows the menu. */
 export const GREET = /^(hi+|hii+|hello|helo|hey|hai|namaste|namaskar|start|నమస్తే|నమస్కారం|హాయ్|హలో)[\s!.🙏]*$/i;
@@ -166,7 +169,17 @@ export async function handleHj(m: Inbound, lang: Lang, ops: HjOps): Promise<stri
   if (m.kind === "text" && /^jobs\s+login\s+[A-Z0-9]{10}$/i.test(text)) {
     return T(lang, "✅ లాగిన్ అయింది. ఇప్పుడు Health Jobs పేజీకి తిరిగి వెళ్ళండి.", "✅ Logged in. Go back to the Health Jobs page now.");
   }
-  if (m.kind === "text" && START.test(text)) {
+  // v91: a tapped button arrives as "interactive" (its id is the word), so START and EDIT RESUME accept it too.
+  const isWord = m.kind === "text" || m.kind === "interactive" || m.kind === "button";
+  const word = (isWord ? m.text || "" : "").trim();
+  if (isWord && EDIT_WORD.test(word) && ops.editLink) {
+    const url = await ops.editLink(m.from).catch(() => null);
+    if (!url) return T(lang, "ముందు మీ రెజ్యూమ్ తయారు చేయండి: RESUME పంపండి.", "Make your resume first: send RESUME.");
+    return [{ text: T(lang, "✏️ మీ రెజ్యూమ్ మార్చడానికి ఈ లింక్ (30 నిమిషాలు మాత్రమే, ఎవరికీ పంపవద్దు). మార్చాక అక్కడే PDF తీసుకోవచ్చు.",
+      "✏️ Use this link to edit your resume (works 30 minutes only; do not share it). You can save it as PDF there."),
+      cta: { button: T(lang, "రెజ్యూమ్ మార్చు", "Edit resume"), url } }];
+  }
+  if (isWord && START.test(word)) {
     const st = await ops.state(m.from);
     if (st.other && !st.hj) await ops.clear(m.from).catch(() => {});
     await ops.set(m.from, { step: "category" });

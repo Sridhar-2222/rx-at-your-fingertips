@@ -84,6 +84,7 @@
 //        → education → experience → details → proof → HJ-n; employers POST JOB with the same lists.
 // v29d = one number, many roles: the menu opened last wins (a "1" in the Jobs menu is not "I'm coming" to a passenger).
 // v55 = v54 + Temple Doorway Pujari page (PUJARI in WhatsApp, /temple?p=1; migration 20261201121000_temple_pujari).
+// v91 = v89 + EDIT RESUME (secret 30-minute link to /resume-edit), the "Make my card" button works (taps arrive as interactive), MOCK also by Practice / Interview / ప్రాక్టీస్, empty salary hidden in job lists. Rollback to v89: CODE_ID "v89_b64", CODE_SHA256 "5e6a3f8240f3db726183a98a3306af50fedcb535df375665eb22aa5b3a0656b5", CLIENT_NAME "Jf".
 // v89 = v88 + role posters (Chemist, Sanatana, Youth, Jobs pictures on the role screen buttons) + MOCK interview in chat (mock.ts: sector questions, rule-based score and feedback, friend link). Rollback to v88: CODE_ID "v88_b64", CODE_SHA256 "6226da92e275871f2dd978d8a83c630379bab8143759ae4c747d473147c27056", CLIENT_NAME "Af".
 // v88 = v86 + Chemist AI (v87 work) + Hi welcome without the Bharose AI name + no Circles button in the employer menu. Rollback to v86: CODE_ID "v86_b64", CODE_SHA256 "d00556cc7aad1a80ad79db19506d27e35cf749ea372f6678447bd7accd5287f8", CLIENT_NAME "yf".
 // v86 = v85 + typed chemist words: CHEMIST keeps its chat menu and adds the Rx Desk button; RX / RX DESK send the button alone. Rollback to v85: CODE_ID "v85_b64", CODE_SHA256 "c2adb58b76910032b35d214af4debdbc4163ada8c02f1d3ed588c1b3deb4d353", CLIENT_NAME "wf".
@@ -166,9 +167,9 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 // v66 = v65 + a named screen button after each Hi-list tap (kids, auto, temple, circle). Rollback to v65: CODE_ID "v65_b64", CODE_SHA256 "671073c49e63f376740bbb031842b4aaa8c0e72abe0573ea0b700bf40d658366", CLIENT_NAME "Bm".
 // v65 = v64 + Family Safety row (hm.family). Rollback to v64: CODE_ID "v64_b64", CODE_SHA256 "1c294c535b4fd0973264f1c476990026f5a86869513c9091194ad6c840e1682a", CLIENT_NAME "Nm".
 // v64 = v63 + Nitya Bhakti button (Hi list hm.nitya, typed NITYA, Temple menu). Rollback to v63: CODE_ID "v63_b64", CODE_SHA256 "a33987eb460b3981447127aa35b8f461e602245a6679df4b70782f78c5d1c78d", CLIENT_NAME "Cm".
-const CODE_ID = "v89_b64";
-const CODE_SHA256 = "5e6a3f8240f3db726183a98a3306af50fedcb535df375665eb22aa5b3a0656b5";
-const CLIENT_NAME = "Jf"; // the bundle's local name for createClient (v70: Km, v71: ah; earlier: v29e: eo, v30: uo, v31: co, v32: Oo, v33: Wo, v34: es, v35: Bs, v36: pa, v36b: ha, v36c: ga, v36d: ba, v37: Ka, v38: bu, v39: bu, v40: Vu, v41: Xu, v42: gc, v43: Zc, v44: Gl, v45: Gl, v46: Vl, v47: Id, v48: zd, v49: Vd, v50: Qd, v50b: ep, v51: Dp, v51b: Mp, v51c: Mp, v52: tm)
+const CODE_ID = "v91_b64";
+const CODE_SHA256 = "fc9a4bcc0545281f8e825c945645fe2cc098a14dfadf9dbe4e0d51851edc6ab3";
+const CLIENT_NAME = "zf"; // the bundle's local name for createClient (v70: Km, v71: ah; earlier: v29e: eo, v30: uo, v31: co, v32: Oo, v33: Wo, v34: es, v35: Bs, v36: pa, v36b: ha, v36c: ga, v36d: ba, v37: Ka, v38: bu, v39: bu, v40: Vu, v41: Xu, v42: gc, v43: Zc, v44: Gl, v45: Gl, v46: Vl, v47: Id, v48: zd, v49: Vd, v50: Qd, v50b: ep, v51: Dp, v51b: Mp, v51c: Mp, v52: tm)
 function fail(msg) {
   console.error("boot_failed", msg);
   Deno.serve(() => new Response("boot_failed", { status: 500 }));

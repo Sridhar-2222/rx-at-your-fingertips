@@ -1544,6 +1544,12 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
   const hj: HjOps = {
     flowId: flowIdOf, // v51: full-screen pages (temple_flows)
     appUrl: env?.("HJ_APP_URL") || "https://karimnagar-health-connect.lovable.app",
+    // v91: EDIT RESUME. A 30-minute secret link to the edit page on the main site (hj_edit_link, server only).
+    async editLink(n) {
+      const r = await db.rpc("hj_edit_link", { p_number: n });
+      if (r.error) throw new Error(r.error.message);
+      return typeof r.data === "string" && r.data ? `${(env?.("APP_PUBLIC_URL") || DEFAULT_APP_URL).replace(/\/$/, "")}/resume-edit?c=${r.data}` : null;
+    },
     async state(n) {
       const r = must(await db.from("wa_pending").select("action, payload, expires_at").eq("wa_number", n).maybeSingle());
       if (!r.data || new Date(r.data.expires_at).getTime() < Date.now()) return { hj: null, other: false };
