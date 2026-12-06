@@ -11,6 +11,9 @@ export const BUSINESS = {
   // Business contact line (calls). Separate from the WhatsApp bot number.
   phone: "+91 83748 15773",
   phoneTel: "+918374815773",
+  // Contact for Meta / WhatsApp account administration.
+  adminPhone: "+91 90595 49808",
+  adminPhoneTel: "+919059549808",
   gstin: "36DZRPP6199E1ZI",
   addressLines: [
     "First Floor, 8-7-344/1, Opp Modi Ford Show Room",
@@ -26,6 +29,7 @@ export const businessUi = {
   address: p("Registered address", "నమోదిత చిరునామా"),
   gstin: p("GSTIN", "GSTIN"),
   phone: p("Business phone", "వ్యాపార ఫోన్"),
+  adminPhone: p("Meta account administration contact", "Meta ఖాతా నిర్వహణ సంప్రదింపు"),
   email: p("Email", "ఇమెయిల్"),
   operatedLine: p(
     `Rx Fingertip is operated by ${BUSINESS.tradeName}, Karimnagar, Telangana.`,
