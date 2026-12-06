@@ -168,7 +168,7 @@ Deno.test("circles v44: Circles live in the Bharose AI Store; jobs words are not
   const f = fake({ known: true, nickname: "Ravi", circle: NURSES });
   for (const t of ["MY STORE", "vault", "భరోసే AI స్టోర్"]) {
     const out = await handleCircles(msg(t), "en", f.ops);
-    assert(text(out).includes("Your Bharose AI Store") && text(out).includes("Circles: Nurses & Health · ✨ 12 sparks · 🆕 3 new"), t);
+    assert(text(out).includes("Your File Bank") && text(out).includes("Circles: Nurses & Health · ✨ 12 sparks · 🆕 3 new"), t);
     assertEquals(out![0]!.buttons!.map((b) => b.id), ["MY_PAPERS", IB.menu]);
   }
   // Every Store button reaches WhatsApp (ids without spaces) and "MY_PAPERS" is the vault's own word.
@@ -180,7 +180,7 @@ Deno.test("circles v44: Circles live in the Bharose AI Store; jobs words are not
   // Bare "store" stays the business role; jobs words go to the jobs part of the bot.
   for (const t of ["store", "STOP JOBS", "start jobs", "JOBS"]) assertEquals(await handleCircles(msg(t), "en", f.ops), undefined, t);
   const home = text(await handleCircles(msg(IB.menu, "interactive"), "en", f.ops));
-  assert(home.includes("Bharose AI Store · Circles") && !home.includes("💼"), home);
+  assert(home.includes("File Bank · Circles") && !home.includes("💼"), home);
   const src = await Deno.readTextFile(new URL("./circles.ts", import.meta.url));
   assert(!src.includes("ic_jobs"), "no jobs calls from circles");
 });

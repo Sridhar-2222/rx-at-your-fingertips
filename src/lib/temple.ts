@@ -103,7 +103,7 @@ export const tu = {
   namaskaram: p("Namaskaram", "నమస్కారం"),
   tabHome: p("Darshan", "దర్శనం"),
   tabTemples: p("Temples", "గుడులు"),
-  tabStore: p("My Store", "నా స్టోర్"),
+  tabStore: p("My File Bank", "నా ఫైల్ బ్యాంక్"),
   tabShare: p("Share", "పంచుకోండి"),
   liveNow: p("Live darshan now", "ఇప్పుడు ప్రత్యక్ష దర్శనం"),
   noLive: p(

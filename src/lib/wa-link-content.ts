@@ -35,8 +35,8 @@ export const waLinkUi = {
   manage: p("Check or unlink", "చూడండి లేదా తీసివేయండి"),
   title: p("Use Bharose AI on WhatsApp", "వాట్సాప్‌లో భరోసే AI వాడండి"),
   intro: p(
-    "Link your WhatsApp once. Then send Hi to Bharose AI: pick your role, open your menu, and the links it sends open your pages already signed in. You can also save links, notes and everyday papers to Bharose AI Store.",
-    "మీ వాట్సాప్‌ను ఒకసారి లింక్ చేయండి. తర్వాత భరోసే AI కి Hi పంపండి: మీ పాత్ర ఎంచుకుని మెనూ తెరవండి; అది పంపే లింకులు మీ పేజీలను సైన్ ఇన్ అయి ఉన్నట్టే తెరుస్తాయి. లింకులు, నోట్స్, రోజువారీ పత్రాలను భరోసే AI స్టోర్‌లో సేవ్ చేయవచ్చు కూడా.",
+    "Link your WhatsApp once. Then send Hi to Bharose AI: pick your role, open your menu, and the links it sends open your pages already signed in. You can also save links, notes and everyday papers to File Bank.",
+    "మీ వాట్సాప్‌ను ఒకసారి లింక్ చేయండి. తర్వాత భరోసే AI కి Hi పంపండి: మీ పాత్ర ఎంచుకుని మెనూ తెరవండి; అది పంపే లింకులు మీ పేజీలను సైన్ ఇన్ అయి ఉన్నట్టే తెరుస్తాయి. లింకులు, నోట్స్, రోజువారీ పత్రాలను ఫైల్ బ్యాంక్‌లో సేవ్ చేయవచ్చు కూడా.",
   ),
   linkedAs: p("Linked WhatsApp number", "లింక్ అయిన వాట్సాప్ నంబర్"),
   notLinked: p("No WhatsApp number linked yet.", "ఇంకా ఏ వాట్సాప్ నంబర్ లింక్ కాలేదు."),
@@ -64,12 +64,12 @@ export const waLinkUi = {
     "Hi — మీ పాత్ర మెనూ; ఒక వరుస నొక్కితే జవాబులోని లింక్ ఆ పేజీని సైన్ ఇన్ అయి తెరుస్తుంది",
   ),
   whatPhoto: p(
-    "A photo or PDF of an everyday paper (bill, warranty, ID) — saved to your Bharose AI Store. Health papers (prescriptions, reports) are kept only on the page, never on WhatsApp.",
-    "రోజువారీ పత్రం (బిల్లు, వారంటీ, ID) ఫోటో లేదా PDF — మీ భరోసే AI స్టోర్‌లో సేవ్. ఆరోగ్య పత్రాలు (ప్రిస్క్రిప్షన్లు, రిపోర్టులు) పేజీలో మాత్రమే, వాట్సాప్‌లో ఎప్పుడూ కాదు.",
+    "A photo or PDF of an everyday paper (bill, warranty, ID) — saved to your File Bank. Health papers (prescriptions, reports) are kept only on the page, never on WhatsApp.",
+    "రోజువారీ పత్రం (బిల్లు, వారంటీ, ID) ఫోటో లేదా PDF — మీ ఫైల్ బ్యాంక్‌లో సేవ్. ఆరోగ్య పత్రాలు (ప్రిస్క్రిప్షన్లు, రిపోర్టులు) పేజీలో మాత్రమే, వాట్సాప్‌లో ఎప్పుడూ కాదు.",
   ),
   whatForward: p(
-    "Forward any link or message (YouTube, Instagram, Maps, a note…) — saved to Bharose AI Store → Customer vault; reply a number to choose its category",
-    "ఏ లింక్ లేదా సందేశాన్నైనా ఫార్వర్డ్ చేయండి (YouTube, Instagram, Maps, నోట్…) — Bharose AI Store → Saved లో సేవ్; విభాగం కోసం సంఖ్య పంపండి",
+    "Forward any link or message (YouTube, Instagram, Maps, a note…) — saved to File Bank → Customer File Bank; reply a number to choose its category",
+    "ఏ లింక్ లేదా సందేశాన్నైనా ఫార్వర్డ్ చేయండి (YouTube, Instagram, Maps, నోట్…) — File Bank → Saved లో సేవ్; విభాగం కోసం సంఖ్య పంపండి",
   ),
   whatShop: p("SHOP — make your own shop with photos and prices; MYSHOP — see what customers asked for", "SHOP — ఫోటోలు, ధరలతో మీ సొంత షాప్ చేయండి; MYSHOP — కస్టమర్లు అడిగినవి చూడండి"),
   whatMedicine: p(

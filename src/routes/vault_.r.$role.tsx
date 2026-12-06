@@ -16,7 +16,7 @@ const ICON: Record<RoleIcon, typeof Store> = {
 // One role's Vault (owner, 28 Nov 2026): a few big buttons to existing screens + the green WhatsApp card (the bot is
 // the interface between the two roles of a pair). Public page; the private screens ask for sign-in themselves.
 export const Route = createFileRoute("/vault_/r/$role")({
-  head: () => ({ meta: [{ title: "Bharose AI Store" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "File Bank" }, { name: "robots", content: "noindex" }] }),
   component: RolePage,
 });
 

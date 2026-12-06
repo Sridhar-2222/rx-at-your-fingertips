@@ -207,7 +207,7 @@ const items: AcceptanceItem[] = [
     id: "vault", role: "Patient / Chemist",
     title: c("Store · save and find a document", "స్టోర్ · డాక్యుమెంట్ సేవ్ చేసి కనుగొనండి"),
     benefit: c("Keep a document private and retrieve it later by a useful label or question.", "డాక్యుమెంట్‌ను ప్రైవేట్‌గా ఉంచి, ఉపయోగకరమైన లేబుల్ లేదా ప్రశ్నతో తిరిగి కనుగొనండి."),
-    routes: [{ href: "/vault/documents", label: c("Business documents", "వ్యాపార డాక్యుమెంట్లు") }, { href: "/my-records", label: c("Patient records", "పేషెంట్ రికార్డులు") }, { href: "/vault/ask", label: c("Ask my Store", "నా స్టోర్‌ను అడగండి") }],
+    routes: [{ href: "/vault/documents", label: c("Business documents", "వ్యాపార డాక్యుమెంట్లు") }, { href: "/my-records", label: c("Patient records", "పేషెంట్ రికార్డులు") }, { href: "/vault/ask", label: c("Ask my File Bank", "నా ఫైల్ బ్యాంక్‌ను అడగండి") }],
     steps: [
       c("Use a non-sensitive test document. Choose photo or file, enter a clear test label and save.", "సున్నితమైనది కాని టెస్ట్ డాక్యుమెంట్ వాడండి. ఫోటో లేదా ఫైల్ ఎంచుకుని స్పష్టమైన టెస్ట్ లేబుల్ ఇచ్చి సేవ్ చేయండి."),
       c("Leave the Store, return and search by that label. Open the item and check the preview.", "స్టోర్ నుంచి బయటకు వచ్చి తిరిగి వచ్చి ఆ లేబుల్‌తో వెతకండి. అంశం తెరిచి ప్రివ్యూ చూడండి."),
