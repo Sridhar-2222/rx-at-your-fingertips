@@ -12,15 +12,15 @@ export const CHEMIST_TILES: HomeTile[] = [
   { id: "accounts", te: "లెక్కలు", en: "Accounts", href: "/rx-desk/money", status: "live" },
   { id: "tools", te: "నా టూల్స్", en: "My tools", href: "/rx-desk/tools", status: "live" },
   { id: "pharmacy", te: "నా ఫార్మసీ", en: "My pharmacy", href: "/rx-desk/shop-ai", status: "live" },
-  { id: "vault", te: "ఫైల్ బ్యాంక్", en: "File Bank", href: "/vault", status: "live" },
+  { id: "vault", te: "ఫైల్ బ్యాంక్", en: "File Bank", href: "/vault/r/chemist", status: "live" },
   { id: "connect", te: "ఫార్మా కనెక్టివిటీ", en: "Pharma connectivity", href: "/pharma-connect", status: "planned", sub: "Distributor · Chemist · Patient" },
 ];
 
 export const HOSPITAL_TILES: HomeTile[] = [
-  { id: "vault", te: "ఫైల్ బ్యాంక్", en: "File Bank", href: "/vault", status: "live" },
-  { id: "emergency", te: "అత్యవసర సిబ్బంది & నియామకం", en: "Emergency staff and recruitment", href: "/jobzone/employer", status: "live" },
+  { id: "vault", te: "ఫైల్ బ్యాంక్", en: "File Bank", href: "/vault/r/hospital", status: "live" },
+  { id: "emergency", te: "అత్యవసర సిబ్బంది & నియామకం", en: "Emergency staff and recruitment", href: "/jobzone/employer", status: "planned", sub: "Emergency roster · recruitment" },
   { id: "circles", te: "డిపార్ట్‌మెంట్ సర్కిల్స్", en: "Department circles", href: "/circle", status: "live" },
-  { id: "hvault", te: "హాస్పిటల్ వాల్ట్", en: "Hospital vault", href: "/hospital-vault", status: "planned", sub: "Employee codes · revisions" },
+  { id: "hvault", te: "హాస్పిటల్ ఫైల్ బ్యాంక్", en: "Hospital File Bank", href: "/hospital-vault", status: "planned", sub: "Employee codes · revisions" },
   { id: "register", te: "వాయిస్ రిజిస్ట్రేషన్", en: "Voice registration", href: "/hospital-register", status: "planned" },
 ];
 
