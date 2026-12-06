@@ -13,7 +13,7 @@ export const Route = createFileRoute("/temple_/c/$word")({
   component: function Page() {
     const { word } = Route.useParams();
     return (
-      <SiteShell brand={{ name: { en: "Sanatana AI", te: "సనాతన AI" }, to: "/temple/space" }}>
+      <SiteShell brand={{ name: { en: "Sanatani AI", te: "సనాతని AI" }, to: "/temple/space" }}>
         <ConsultantPageScreen word={word.toLowerCase()} />
       </SiteShell>
     );
