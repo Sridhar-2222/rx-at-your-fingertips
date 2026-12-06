@@ -38,6 +38,8 @@ select rule, coalesce(string_agg(distinct obj, ', '), '') as violations, count(o
         -- AI for Sanatani (20261205120000, issue #593): temple_web_roles_do checks the device key inside like temple_web_pj_do;
         -- sanatana_lib_search returns only scholar-released passages with their sources (public library, no personal data).
         'temple_web_roles_do','sanatana_lib_search',
+        -- central help queue (20261206120000): temple_central_help checks the device key and temple_space_editors inside.
+        'temple_central_help',
         -- temple_space_*: Sanatana AI Temple Space (20261202170000; owner OK 3 Dec 2026). public/image are read-only public content
         -- (no phone numbers); temple_space_do checks the Temple Doorway device key inside before any write (same pattern as temple_web_*).
         'temple_space_public','temple_space_image','temple_space_do',

@@ -48,7 +48,7 @@ import {
   TemplesView,
 } from "./space-views";
 import { PujariView } from "./space-pujari";
-import { LibrarySearch, LocationShare, RolesPanel, SignInBox, VoiceBar } from "./space-app-tools";
+import { CentralHelpPanel, LibrarySearch, LocationShare, RolesPanel, SignInBox, VoiceBar } from "./space-app-tools";
 import { JeevanaView } from "./space-reference";
 
 const TEMPLE_VIEWS: View[] = [
@@ -301,7 +301,10 @@ export function SpaceScreen() {
               {view === "others" && <OthersView />}
               {view === "membership" && <MembershipView />}
               {view === "support" && (
-                <SupportView act={act} signedIn={!!key} preset={supportText} />
+                <>
+                  <SupportView act={act} signedIn={!!key} preset={supportText} />
+                  {key && <CentralHelpPanel keyId={key} />}
+                </>
               )}
               {view === "mahadev" && <MahadevView go={go} isAdmin={isAdmin} signedIn={!!key} />}
               {view === "pujari" && (
