@@ -147,7 +147,7 @@ export const botOnlyText: {
     },
     {
       icon: "💊",
-      name: { en: "Chemist AI", te: "కెమిస్ట్ AI" },
+      name: { en: "Bharose Chemist", te: "భరోసే కెమిస్ట్" },
       does: {
         en: "Rx Desk: money, dues, staff and GST dates",
         te: "Rx డెస్క్: డబ్బు, బాకీలు, సిబ్బంది, GST తేదీలు",
@@ -157,7 +157,7 @@ export const botOnlyText: {
     },
     {
       icon: "🏥",
-      name: { en: "Hospital AI", te: "హాస్పిటల్ AI" },
+      name: { en: "Bharose Hospital", te: "భరోసే హాస్పిటల్" },
       does: {
         en: "Departments, staff, circles and the Bharose Store",
         te: "డిపార్ట్‌మెంట్లు, సిబ్బంది, సర్కిల్స్, భరోసే స్టోర్",
@@ -167,14 +167,14 @@ export const botOnlyText: {
     },
     {
       icon: "💼",
-      name: { en: "Bharosa AI", te: "భరోసా AI" },
+      name: { en: "Bharose Jobs", te: "భరోసే జాబ్స్" },
       does: { en: "Find a job or hire staff", te: "ఉద్యోగం వెతకండి లేదా సిబ్బందిని తీసుకోండి" },
       to: "/jobzone",
       word: "Hi Job seeker",
     },
     {
       icon: "🤝",
-      name: { en: "Youth Circles", te: "యువత సర్కిల్స్" },
+      name: { en: "Bharose Circles", te: "భరోసే సర్కిల్స్" },
       does: { en: "Circles, games and friends", te: "సర్కిల్స్, ఆటలు, స్నేహితులు" },
       to: "/screens",
       word: "Hi Youth",

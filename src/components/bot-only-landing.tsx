@@ -52,7 +52,6 @@ export function BotOnlyLanding({ hiddenPage }: { hiddenPage: boolean }) {
                 </span>
                 <span>
                   <span className="block text-lg font-semibold">{t(g.name)}</span>
-                  <span className="block text-sm text-muted-foreground">{t(g.does)}</span>
                 </span>
               </span>
               <span className="flex gap-2">
