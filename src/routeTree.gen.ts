@@ -16,6 +16,7 @@ import { Route as AnandaRouteImport } from './routes/ananda'
 import { Route as AppsRouteImport } from './routes/apps'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ChemistRouteImport } from './routes/chemist'
+import { Route as ChemistHomeRouteImport } from './routes/chemist-home'
 import { Route as CircleRouteImport } from './routes/circle'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as DeleteAccountRouteImport } from './routes/delete-account'
@@ -28,6 +29,7 @@ import { Route as DriverRouteImport } from './routes/driver'
 import { Route as FamilyRouteImport } from './routes/family'
 import { Route as FeatureChecksRouteImport } from './routes/feature-checks'
 import { Route as HospitalRouteImport } from './routes/hospital'
+import { Route as HospitalHomeRouteImport } from './routes/hospital-home'
 import { Route as JobzoneRouteImport } from './routes/jobzone'
 import { Route as KidsRouteImport } from './routes/kids'
 import { Route as LearnRouteImport } from './routes/learn'
@@ -257,6 +259,11 @@ const ChemistRoute = ChemistRouteImport.update({
   path: '/chemist',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ChemistHomeRoute = ChemistHomeRouteImport.update({
+  id: '/chemist-home',
+  path: '/chemist-home',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CircleRoute = CircleRouteImport.update({
   id: '/circle',
   path: '/circle',
@@ -315,6 +322,11 @@ const FeatureChecksRoute = FeatureChecksRouteImport.update({
 const HospitalRoute = HospitalRouteImport.update({
   id: '/hospital',
   path: '/hospital',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HospitalHomeRoute = HospitalHomeRouteImport.update({
+  id: '/hospital-home',
+  path: '/hospital-home',
   getParentRoute: () => rootRouteImport,
 } as any)
 const JobzoneRoute = JobzoneRouteImport.update({
@@ -1354,6 +1366,7 @@ export interface FileRoutesByFullPath {
   '/apps': typeof AppsRoute
   '/auth': typeof AuthRoute
   '/chemist': typeof ChemistRoute
+  '/chemist-home': typeof ChemistHomeRoute
   '/circle': typeof CircleRoute
   '/contact': typeof ContactRoute
   '/delete-account': typeof DeleteAccountRoute
@@ -1366,6 +1379,7 @@ export interface FileRoutesByFullPath {
   '/family': typeof FamilyRoute
   '/feature-checks': typeof FeatureChecksRoute
   '/hospital': typeof HospitalRoute
+  '/hospital-home': typeof HospitalHomeRoute
   '/jobzone': typeof JobzoneRoute
   '/kids': typeof KidsRoute
   '/learn': typeof LearnRoute
@@ -1568,6 +1582,7 @@ export interface FileRoutesByTo {
   '/apps': typeof AppsRoute
   '/auth': typeof AuthRoute
   '/chemist': typeof ChemistRoute
+  '/chemist-home': typeof ChemistHomeRoute
   '/circle': typeof CircleRoute
   '/contact': typeof ContactRoute
   '/delete-account': typeof DeleteAccountRoute
@@ -1580,6 +1595,7 @@ export interface FileRoutesByTo {
   '/family': typeof FamilyRoute
   '/feature-checks': typeof FeatureChecksRoute
   '/hospital': typeof HospitalRoute
+  '/hospital-home': typeof HospitalHomeRoute
   '/jobzone': typeof JobzoneRoute
   '/kids': typeof KidsRoute
   '/learn': typeof LearnRoute
@@ -1784,6 +1800,7 @@ export interface FileRoutesById {
   '/apps': typeof AppsRoute
   '/auth': typeof AuthRoute
   '/chemist': typeof ChemistRoute
+  '/chemist-home': typeof ChemistHomeRoute
   '/circle': typeof CircleRoute
   '/contact': typeof ContactRoute
   '/delete-account': typeof DeleteAccountRoute
@@ -1796,6 +1813,7 @@ export interface FileRoutesById {
   '/family': typeof FamilyRoute
   '/feature-checks': typeof FeatureChecksRoute
   '/hospital': typeof HospitalRoute
+  '/hospital-home': typeof HospitalHomeRoute
   '/jobzone': typeof JobzoneRoute
   '/kids': typeof KidsRoute
   '/learn': typeof LearnRoute
@@ -2000,6 +2018,7 @@ export interface FileRouteTypes {
     | '/apps'
     | '/auth'
     | '/chemist'
+    | '/chemist-home'
     | '/circle'
     | '/contact'
     | '/delete-account'
@@ -2012,6 +2031,7 @@ export interface FileRouteTypes {
     | '/family'
     | '/feature-checks'
     | '/hospital'
+    | '/hospital-home'
     | '/jobzone'
     | '/kids'
     | '/learn'
@@ -2214,6 +2234,7 @@ export interface FileRouteTypes {
     | '/apps'
     | '/auth'
     | '/chemist'
+    | '/chemist-home'
     | '/circle'
     | '/contact'
     | '/delete-account'
@@ -2226,6 +2247,7 @@ export interface FileRouteTypes {
     | '/family'
     | '/feature-checks'
     | '/hospital'
+    | '/hospital-home'
     | '/jobzone'
     | '/kids'
     | '/learn'
@@ -2429,6 +2451,7 @@ export interface FileRouteTypes {
     | '/apps'
     | '/auth'
     | '/chemist'
+    | '/chemist-home'
     | '/circle'
     | '/contact'
     | '/delete-account'
@@ -2441,6 +2464,7 @@ export interface FileRouteTypes {
     | '/family'
     | '/feature-checks'
     | '/hospital'
+    | '/hospital-home'
     | '/jobzone'
     | '/kids'
     | '/learn'
@@ -2645,6 +2669,7 @@ export interface RootRouteChildren {
   AppsRoute: typeof AppsRoute
   AuthRoute: typeof AuthRoute
   ChemistRoute: typeof ChemistRoute
+  ChemistHomeRoute: typeof ChemistHomeRoute
   CircleRoute: typeof CircleRoute
   ContactRoute: typeof ContactRoute
   DeleteAccountRoute: typeof DeleteAccountRoute
@@ -2657,6 +2682,7 @@ export interface RootRouteChildren {
   FamilyRoute: typeof FamilyRoute
   FeatureChecksRoute: typeof FeatureChecksRoute
   HospitalRoute: typeof HospitalRoute
+  HospitalHomeRoute: typeof HospitalHomeRoute
   JobzoneRoute: typeof JobzoneRoute
   KidsRoute: typeof KidsRoute
   LearnRoute: typeof LearnRoute
@@ -2799,6 +2825,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ChemistRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/chemist-home': {
+      id: '/chemist-home'
+      path: '/chemist-home'
+      fullPath: '/chemist-home'
+      preLoaderRoute: typeof ChemistHomeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/circle': {
       id: '/circle'
       path: '/circle'
@@ -2881,6 +2914,13 @@ declare module '@tanstack/react-router' {
       path: '/hospital'
       fullPath: '/hospital'
       preLoaderRoute: typeof HospitalRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/hospital-home': {
+      id: '/hospital-home'
+      path: '/hospital-home'
+      fullPath: '/hospital-home'
+      preLoaderRoute: typeof HospitalHomeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/jobzone': {
@@ -4471,6 +4511,7 @@ const rootRouteChildren: RootRouteChildren = {
   AppsRoute: AppsRoute,
   AuthRoute: AuthRoute,
   ChemistRoute: ChemistRoute,
+  ChemistHomeRoute: ChemistHomeRoute,
   CircleRoute: CircleRoute,
   ContactRoute: ContactRoute,
   DeleteAccountRoute: DeleteAccountRoute,
@@ -4483,6 +4524,7 @@ const rootRouteChildren: RootRouteChildren = {
   FamilyRoute: FamilyRoute,
   FeatureChecksRoute: FeatureChecksRoute,
   HospitalRoute: HospitalRoute,
+  HospitalHomeRoute: HospitalHomeRoute,
   JobzoneRoute: JobzoneRoute,
   KidsRoute: KidsRoute,
   LearnRoute: LearnRoute,
