@@ -1,5 +1,5 @@
 // Jnanam teachings (Sections) and the Jeevana Vidhanam fun list (owner, 3 Dec 2026). Content: lib/sanatana-content.ts.
-import { CONTENT_NOTE, FUN_ACTIVITIES, PRACTICES, PRACTICE_NOTE, type Section } from "@/lib/sanatana-content";
+import { CONTENT_NOTE, DINACHARYA, FESTIVALS, FUN_ACTIVITIES, PRACTICES, PRACTICE_NOTE, type Section } from "@/lib/sanatana-content";
 import { CHINTANA_DAYS, CHINTANA_KEY, DAYS, dayNow, readProgress, toggleDone, type Progress } from "@/lib/chintana";
 import { useEffect, useState } from "react";
 import { Sadhana } from "./space-sadhana";
@@ -109,6 +109,8 @@ export function JeevanaView() {
     <div className="space-y-2">
       <Chintana />
       <Sadhana />
+      <Sections list={DINACHARYA} />
+      <Sections list={FESTIVALS} />
       <a href="/ananda" className="block">
         <Card className="!p-4 text-center">
           <p className="font-display text-xl font-bold">🎨 ఆనంద వేదిక</p>
