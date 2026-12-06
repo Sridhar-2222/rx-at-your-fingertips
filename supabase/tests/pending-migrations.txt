@@ -1,3 +1,5 @@
 20261128060000_wa_hospital_reg.sql
 20261204171500_sanatana_drive_key_cleanup.sql
 20261204190000_wa_go_sanatana_drive.sql
+20261205110000_wa_go_rx_desk.sql
+20261206200100_wa_go_work_pages.sql

@@ -539,7 +539,7 @@ function Home({
                 ॐ
               </div>
               <h1 className="font-display text-[40px] font-bold leading-tight sm:text-6xl">
-                సనాతన AI
+                సనాతని AI
               </h1>
             </div>
           </div>

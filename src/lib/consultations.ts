@@ -79,7 +79,7 @@ export const pageUrl = (word: string) => `${SITE}/temple/c/${word}`;
 /** Promotion text the consultant sends from their OWN WhatsApp / status. Names no medicine, no price promise. */
 export function shareText(c: { name: string; title?: string | null; word: string; categories: string[] }): string {
   const cats = c.categories.map((id) => categoryOf(id)?.te).filter(Boolean).join(", ");
-  return [`🙏 ${c.name}${c.title ? ` · ${c.title}` : ""}`, cats ? `సంప్రదింపులు: ${cats}` : "", `సేవలు, సమయం, బుకింగ్ — సనాతన AI లో:`, pageUrl(c.word)]
+  return [`🙏 ${c.name}${c.title ? ` · ${c.title}` : ""}`, cats ? `సంప్రదింపులు: ${cats}` : "", `సేవలు, సమయం, బుకింగ్ — సనాతని AI లో:`, pageUrl(c.word)]
     .filter(Boolean)
     .join("\n");
 }

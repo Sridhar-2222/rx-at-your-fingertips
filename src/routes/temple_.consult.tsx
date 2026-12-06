@@ -13,7 +13,7 @@ export const Route = createFileRoute("/temple_/consult")({
     ],
   }),
   component: () => (
-    <SiteShell brand={{ name: { en: "Sanatana AI", te: "సనాతన AI" }, to: "/temple/space" }}>
+    <SiteShell brand={{ name: { en: "Sanatani AI", te: "సనాతని AI" }, to: "/temple/space" }}>
       <ConsultScreen />
     </SiteShell>
   ),
