@@ -65,8 +65,104 @@ revoke execute on function public.wa_reg_patient(text, text, int, text, text) fr
 grant execute on function public.wa_reg_patient(text, text, int, text, text) to service_role;
 
 $rxf_dry_1$;
-  -- ===== tests 10_patient_qr_preorders.sql =====
+  -- ===== migration 20261204171500_sanatana_drive_key_cleanup.sql =====
   EXECUTE $rxf_dry_2$
+-- The token key is now derived inside the Edge Function, so the Vault helper from 20261204160000 is not needed.
+-- (PostgREST answered 404 for that helper on the live project; the function never obtained a key from it.)
+-- NOT LIVE yet: Supabase asks the owner to confirm this one because it deletes a row.
+drop function if exists public.sanatana_drive_token_key();
+do $$
+begin
+  if to_regclass('vault.secrets') is not null then
+    execute 'delete from vault.secrets where name = ''sanatana_drive_token_key''';
+  end if;
+end $$;
+
+$rxf_dry_2$;
+  -- ===== migration 20261204190000_wa_go_sanatana_drive.sql =====
+  EXECUTE $rxf_dry_3$
+-- The owner's Google Drive page (Sanatana AI library) may be opened from a WhatsApp hand-off link (owner, 4 Dec 2026:
+-- "one login for owner"). Only the list changes; the page itself still checks is_platform_owner().
+create or replace function public.wa_go_path_ok(p_path text)
+returns boolean
+language sql
+immutable
+set search_path = public
+as $$
+  select coalesce(p_path, '') in (
+    '/pharmacy', '/purchase-invoice', '/sales-bill', '/business-app', '/gst-books', '/gst-purchase',
+    '/stock-book', '/today', '/orders', '/shortages', '/photo-pilot',
+    '/my-health', '/my-records', '/my-day', '/medicine-times', '/appointments',
+    '/vault', '/vault/saved', '/vault/documents', '/vault/shops', '/p',
+    '/chemist', '/doctor', '/hospital', '/hospital-desk', '/patient-register', '/patient-orders', '/my-shops',
+    '/transport', '/customer-app', '/gst-invoice', '/sanatana-drive'
+  )
+  or coalesce(p_path, '') ~ '^/vault/r/(chemist|hospital|doctor|patient|driver|passenger|owner|customer)$';
+$$;
+
+revoke all on function public.wa_go_path_ok(text) from public, anon, authenticated;
+grant execute on function public.wa_go_path_ok(text) to service_role;
+
+$rxf_dry_3$;
+  -- ===== migration 20261205110000_wa_go_rx_desk.sql =====
+  EXECUTE $rxf_dry_4$
+-- Chemist AI (owner, 5 Dec 2026, "URGENT — CHEMIST AI ENTRY POINT MISSING"): the bot's 💊 Chemist AI row may send a
+-- one-time signed-in link to the Rx Desk workspace (/rx-desk). Only the list changes; Rx Desk itself still checks shop
+-- membership (owner / employee) under RLS. Additive: the same function with one more allowed path.
+-- Rollback: re-run 20261204190000_wa_go_sanatana_drive.sql.
+create or replace function public.wa_go_path_ok(p_path text)
+returns boolean
+language sql
+immutable
+set search_path = public
+as $$
+  select coalesce(p_path, '') in (
+    '/pharmacy', '/purchase-invoice', '/sales-bill', '/business-app', '/gst-books', '/gst-purchase',
+    '/stock-book', '/today', '/orders', '/shortages', '/photo-pilot',
+    '/my-health', '/my-records', '/my-day', '/medicine-times', '/appointments',
+    '/vault', '/vault/saved', '/vault/documents', '/vault/shops', '/p',
+    '/chemist', '/doctor', '/hospital', '/hospital-desk', '/patient-register', '/patient-orders', '/my-shops',
+    '/transport', '/customer-app', '/gst-invoice', '/sanatana-drive', '/rx-desk'
+  )
+  or coalesce(p_path, '') ~ '^/vault/r/(chemist|hospital|doctor|patient|driver|passenger|owner|customer)$';
+$$;
+
+revoke all on function public.wa_go_path_ok(text) from public, anon, authenticated;
+grant execute on function public.wa_go_path_ok(text) to service_role;
+
+$rxf_dry_4$;
+  -- ===== migration 20261206200100_wa_go_work_pages.sql =====
+  EXECUTE $rxf_dry_5$
+-- One-time WhatsApp links (/go/<code>) may open the two job pages /work/me and /work/hire (20261206183326_hj_web_jobs).
+-- Kept apart from the jobs functions on purpose: this list also carries '/rx-desk' from the not-yet-applied
+-- 20261205110000_wa_go_rx_desk.sql, so applying this file ALSO turns on the 💊 Chemist AI WhatsApp link.
+-- It therefore needs its own owner approval. It replaces 20261205110000 (apply this one instead of that one).
+-- Rollback: re-create wa_go_path_ok with the list from 20261204190000_wa_go_sanatana_drive.sql.
+
+create or replace function public.wa_go_path_ok(p_path text)
+returns boolean
+language sql
+immutable
+set search_path = public
+as $$
+  select coalesce(p_path, '') in (
+    '/pharmacy', '/purchase-invoice', '/sales-bill', '/business-app', '/gst-books', '/gst-purchase',
+    '/stock-book', '/today', '/orders', '/shortages', '/photo-pilot',
+    '/my-health', '/my-records', '/my-day', '/medicine-times', '/appointments',
+    '/vault', '/vault/saved', '/vault/documents', '/vault/shops', '/p',
+    '/chemist', '/doctor', '/hospital', '/hospital-desk', '/patient-register', '/patient-orders', '/my-shops',
+    '/transport', '/customer-app', '/gst-invoice', '/sanatana-drive', '/rx-desk',
+    '/work/me', '/work/hire'
+  )
+  or coalesce(p_path, '') ~ '^/vault/r/(chemist|hospital|doctor|patient|driver|passenger|owner|customer)$';
+$$;
+revoke all on function public.wa_go_path_ok(text) from public, anon, authenticated;
+grant execute on function public.wa_go_path_ok(text) to service_role;
+
+
+$rxf_dry_5$;
+  -- ===== tests 10_patient_qr_preorders.sql =====
+  EXECUTE $rxf_dry_6$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Access tests for patient QR join + pre-orders. Synthetic users only; runs on a throwaway local DB.
@@ -207,9 +303,9 @@ select t.ok('audit log contains no medicine names or notes',
 
 reset role;
 
-$rxf_dry_2$;
+$rxf_dry_6$;
   -- ===== tests 20_patient_record_shares.sql =====
-  EXECUTE $rxf_dry_3$
+  EXECUTE $rxf_dry_7$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Access tests for time-limited vault record sharing. Synthetic users only; local throwaway DB.
@@ -347,9 +443,9 @@ select t.ok('audit log has no record titles', not exists (select 1 from public.a
 
 reset role;
 
-$rxf_dry_3$;
+$rxf_dry_7$;
   -- ===== tests 30_care_listings.sql =====
-  EXECUTE $rxf_dry_4$
+  EXECUTE $rxf_dry_8$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Access tests for the labs/emergency directory. Synthetic users only; local throwaway DB.
@@ -407,9 +503,9 @@ select t.ok('audit log records create, verify, update and hide', (select count(*
 
 reset role;
 
-$rxf_dry_4$;
+$rxf_dry_8$;
   -- ===== tests 40_patient_module_grants.sql =====
-  EXECUTE $rxf_dry_5$
+  EXECUTE $rxf_dry_9$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Privilege tests: with Supabase default privileges in place, the new objects expose only the intended grants.
@@ -444,9 +540,9 @@ select t.ok('signed-in users only have SELECT on the readable new tables (no ins
 
 reset role;
 
-$rxf_dry_5$;
+$rxf_dry_9$;
   -- ===== tests 50_core_grants.sql =====
-  EXECUTE $rxf_dry_6$
+  EXECUTE $rxf_dry_10$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Platform-wide privilege rules (20261030100000_core_grants_hardening). Written as general rules over every
@@ -478,7 +574,33 @@ select t.ok('server-only WhatsApp tables are closed to anon and signed-in users'
 select t.ok('anon executes only explicitly allowed RPCs',
   not exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
     where n.nspname = 'public' and has_function_privilege('anon', p.oid, 'EXECUTE')
-      and p.proname not in ('preview_join_code','am_directory_editor','request_pilot_access','mx_page','mx_posts_open')
+      and p.proname not in ('preview_join_code','am_directory_editor','request_pilot_access','mx_page','mx_posts_open',
+        -- hj_claim_login: WhatsApp-code sign-in for job pages, anon on purpose (20261127191553; owner OK 30 Nov 2026).
+      'hj_claim_login','hj_edit_get','hj_edit_save',
+        -- lt_browse: Learn & Teach public announcements, no phones or learner names (20261130094117).
+        'lt_browse',
+        -- temple_web_*: Temple Doorway screen (20261130141821). Browse/temple/event are public (no phone numbers); every other
+        -- one needs the device key from a one-time WhatsApp code (only hashes stored) and checks it inside.
+        'temple_web_claim','temple_web_signout','temple_web_browse','temple_web_temple','temple_web_event','temple_web_me',
+        'temple_web_profile','temple_web_join','temple_web_act','temple_web_save_temple','temple_web_create_event','temple_web_set_event',
+        'temple_web_decor','temple_web_save_decor','temple_web_pj','temple_web_pj_do',
+        'temple_web_roles_do','sanatana_lib_search', -- AI for Sanatani (20261205120000, issue #593)
+        'temple_central_help', -- central help queue (20261206120000)
+        'sc_public','sc_browse','sc_do','sc_ai_context','sc_editor', -- Sanatani Consultations (20261206130000): public pages without phones; sc_do/sc_ai_context/sc_editor check the device key inside
+        -- temple_space_*: Sanatana AI Temple Space (20261202170000; owner OK 3 Dec 2026), same reasons as in security-audit.sql.
+        'temple_space_public','temple_space_image','temple_space_do',
+        -- temple_space_since (20261203100000): the signed-in devotee's own registration time, same device-key check.
+        'temple_space_since',
+        -- temple_space_programmes (read-only public list, no phone numbers) and temple_space_programme_do (Pujari-only, device-key
+        -- and temple_space_admin checked inside): Sadhana programmes, 20261203140000, owner OK 3 Dec 2026.
+        'temple_space_programmes','temple_space_programme_do','temple_space_programme_audio',
+        -- temple_space_kshetras (read-only public list) and temple_space_kshetra_do (editors only; device key + temple_space_editors checked inside): 20261203132635, owner OK 3 Dec 2026.
+        'temple_space_kshetras','temple_space_kshetra_do',
+        -- temple_space_reports (approved, unexpired list), temple_space_report_add and temple_space_report_mod (device key checked inside; admins moderate): 20261204090000, #560 layout approved 4 Dec 2026; migration apply still needs owner OK.
+        'temple_space_reports','temple_space_report_add','temple_space_report_mod',
+        -- drv_web_*: driver page (20261201120000). Same device-key pattern as temple_web_*: codes come from the bot (service role),
+        -- only hashes are stored, and drv_web_do checks the key inside and only calls the chat's own auto_wa_driver_*_svc functions.
+        'drv_web_claim','drv_web_signout','drv_web_do','ic_web_claim','ic_web_signout','ic_web_do','biz_talk_read','biz_talk_callback')
       and not exists (
         select 1 from unnest(array[
           'public.ka_trips(text)',
@@ -581,9 +703,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_6$;
+$rxf_dry_10$;
   -- ===== tests 60_order_fulfilment.sql =====
-  EXECUTE $rxf_dry_7$
+  EXECUTE $rxf_dry_11$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- End-to-end chemist <-> distributor flow (issue #11 acceptance): chemist orders 10, distributor confirms 7,
@@ -742,9 +864,9 @@ select t.ok('every step was audited (submit, respond, set_rates, bill, 2 purchas
 
 reset role;
 
-$rxf_dry_7$;
+$rxf_dry_11$;
   -- ===== tests 70_prescriptions.sql =====
-  EXECUTE $rxf_dry_8$
+  EXECUTE $rxf_dry_12$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Prescription reading access and safety rules (existing tables from 20261028172216). Synthetic data only.
@@ -817,9 +939,9 @@ select t.ok('audit rows for prescription lines hold no medicine text',
 
 reset role;
 
-$rxf_dry_8$;
+$rxf_dry_12$;
   -- ===== tests 80_invites_returns.sql =====
-  EXECUTE $rxf_dry_9$
+  EXECUTE $rxf_dry_13$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Distributor invitations and chemist returns (20261030130000). Synthetic data only.
@@ -920,9 +1042,9 @@ select t.ok('every invite and return step was audited',
 
 reset role;
 
-$rxf_dry_9$;
+$rxf_dry_13$;
   -- ===== tests 85_distributor_stock_safety.sql =====
-  EXECUTE $rxf_dry_10$
+  EXECUTE $rxf_dry_14$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Distributor stock sharing and order allocation safety. Synthetic rows only.
@@ -1143,9 +1265,9 @@ SELECT t.ok('stock sharing, import, order, reservation, cancellation and receipt
 
 reset role;
 
-$rxf_dry_10$;
+$rxf_dry_14$;
   -- ===== tests 90_uploads_care_verification.sql =====
-  EXECUTE $rxf_dry_11$
+  EXECUTE $rxf_dry_15$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Upload restrictions and doctor/hospital verification (20261030140000). Synthetic data only.
@@ -1205,9 +1327,9 @@ select t.ok('verify and unverify were audited without the note', (select count(*
 
 reset role;
 
-$rxf_dry_11$;
+$rxf_dry_15$;
   -- ===== tests 95_vital_check.sql =====
-  EXECUTE $rxf_dry_12$
+  EXECUTE $rxf_dry_16$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 
@@ -1256,9 +1378,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_12$;
+$rxf_dry_16$;
   -- ===== tests 97_care_announcements.sql =====
-  EXECUTE $rxf_dry_13$
+  EXECUTE $rxf_dry_17$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Access tests for doctor/hospital announcements. Synthetic users only; local throwaway DB.
@@ -1341,9 +1463,9 @@ select t.ok('ann: audit log records publish and withdraw with workspace',
 
 reset role;
 
-$rxf_dry_13$;
+$rxf_dry_17$;
   -- ===== tests 98_whatsapp_operations.sql =====
-  EXECUTE $rxf_dry_14$
+  EXECUTE $rxf_dry_18$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Access tests for WhatsApp Phase 1 (linking + acting as the linked person). Synthetic users; local throwaway DB.
@@ -1446,9 +1568,9 @@ select t.ok('wa: linking and unlinking are audited without the full number',
 
 reset role;
 
-$rxf_dry_14$;
+$rxf_dry_18$;
   -- ===== tests 99_owner_observations.sql =====
-  EXECUTE $rxf_dry_15$
+  EXECUTE $rxf_dry_19$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Focused security checks for the private owner improvement register.
@@ -1494,9 +1616,9 @@ select t.ok('owner observation policies exist', (
 
 reset role;
 
-$rxf_dry_15$;
+$rxf_dry_19$;
   -- ===== tests 99a_storage_bucket_parity.sql =====
-  EXECUTE $rxf_dry_16$
+  EXECUTE $rxf_dry_20$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Storage bucket parity (20261106173648). Bucket metadata only, no users needed.
@@ -1513,9 +1635,9 @@ select t.ok('every bucket is private and limits file types',
 
 reset role;
 
-$rxf_dry_16$;
+$rxf_dry_20$;
   -- ===== tests 99b_photo_desk_review.sql =====
-  EXECUTE $rxf_dry_17$
+  EXECUTE $rxf_dry_21$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Photo Desk second-person review (20261106200000). Synthetic data only.
@@ -1604,9 +1726,9 @@ select t.ok('authenticated cannot write review columns directly',
 
 reset role;
 
-$rxf_dry_17$;
+$rxf_dry_21$;
   -- ===== tests 99c_hide_internal_ids.sql =====
-  EXECUTE $rxf_dry_18$
+  EXECUTE $rxf_dry_22$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Signed-out visitors see the public directory but not internal account ids or editor notes (20261107030000).
@@ -1632,9 +1754,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_18$;
+$rxf_dry_22$;
   -- ===== tests 99d_claude_read_quota.sql =====
-  EXECUTE $rxf_dry_19$
+  EXECUTE $rxf_dry_23$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Per-shop Claude reading share (20261107114707). Synthetic data only.
@@ -1691,9 +1813,9 @@ select t.ok('shop B share untouched', not exists (select 1 from public.claude_re
 
 reset role;
 
-$rxf_dry_19$;
+$rxf_dry_23$;
   -- ===== tests 99e_patient_register.sql =====
-  EXECUTE $rxf_dry_20$
+  EXECUTE $rxf_dry_24$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Patient register (20261108064727). Synthetic data only.
@@ -1742,9 +1864,9 @@ select t.ok('unknown food habit refused', t.fails($$insert into public.patient_r
 
 reset role;
 
-$rxf_dry_20$;
+$rxf_dry_24$;
   -- ===== tests 99f_team_commands.sql =====
-  EXECUTE $rxf_dry_21$
+  EXECUTE $rxf_dry_25$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Team commands (20261108075106). Synthetic data only. S = staff of A, O = owner of A, X = owner of B.
@@ -1786,9 +1908,9 @@ select t.ok('cmd: owner deletes', (select count(*) = 0 from public.team_commands
 
 reset role;
 
-$rxf_dry_21$;
+$rxf_dry_25$;
   -- ===== tests 99g_hospital_departments.sql =====
-  EXECUTE $rxf_dry_22$
+  EXECUTE $rxf_dry_26$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Hospital departments, visits and orders (20261108140000). Synthetic data only.
@@ -1910,9 +2032,9 @@ select t.ok('owner sees all orders', (select count(*) = 2 from public.hospital_o
 
 reset role;
 
-$rxf_dry_22$;
+$rxf_dry_26$;
   -- ===== tests 99h_business_profile.sql =====
-  EXECUTE $rxf_dry_23$
+  EXECUTE $rxf_dry_27$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Universal Business & Customer apps, step 1 (20261109142001). Synthetic data only.
@@ -1996,9 +2118,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_23$;
+$rxf_dry_27$;
   -- ===== tests 99i_saved_items.sql =====
-  EXECUTE $rxf_dry_24$
+  EXECUTE $rxf_dry_28$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Save to Vault (20261109144006). Synthetic data only. A = owner, B = someone else, S = a business A joined.
@@ -2035,9 +2157,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_24$;
+$rxf_dry_28$;
   -- ===== tests 99j_wa_forward_to_save.sql =====
-  EXECUTE $rxf_dry_25$
+  EXECUTE $rxf_dry_29$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- WhatsApp forward-to-save (20261109153359). Synthetic data only. A = linked person, B = someone else (linked too).
@@ -2089,9 +2211,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_25$;
+$rxf_dry_29$;
   -- ===== tests 99k_orders_quotes.sql =====
-  EXECUTE $rxf_dry_26$
+  EXECUTE $rxf_dry_30$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Orders & Quotes (20261109161348). Synthetic data only.
@@ -2196,9 +2318,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_26$;
+$rxf_dry_30$;
   -- ===== tests 99l_catalog.sql =====
-  EXECUTE $rxf_dry_27$
+  EXECUTE $rxf_dry_31$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Business vault Catalog (20261128170630). Synthetic data only.
@@ -2287,9 +2409,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_27$;
+$rxf_dry_31$;
   -- ===== tests 99l_khata_accounts.sql =====
-  EXECUTE $rxf_dry_28$
+  EXECUTE $rxf_dry_32$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Synthetic, LOCAL ONLY. Staged migration must be included by INCLUDE_PENDING=1.
@@ -2391,9 +2513,9 @@ select t.ok('khata SELECT-only grants match every new table policy',not exists(s
 
 reset role;
 
-$rxf_dry_28$;
+$rxf_dry_32$;
   -- ===== tests 99m_patient_medicine_times.sql =====
-  EXECUTE $rxf_dry_29$
+  EXECUTE $rxf_dry_33$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Patient medicine times + dose log (20261119050000). Synthetic data only.
@@ -2440,9 +2562,9 @@ select t.ok('deleting the medicine removes its doses', (select count(*) = 0 from
 
 reset role;
 
-$rxf_dry_29$;
+$rxf_dry_33$;
   -- ===== tests 99n_patient_typed_readings.sql =====
-  EXECUTE $rxf_dry_30$
+  EXECUTE $rxf_dry_34$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Typed / spoken sugar and BP readings (20261119070000). Synthetic data only.
@@ -2481,9 +2603,9 @@ select t.ok('another patient sees none of it', (select count(*) = 0 from public.
 
 reset role;
 
-$rxf_dry_30$;
+$rxf_dry_34$;
   -- ===== tests 99o_patient_appointments.sql =====
-  EXECUTE $rxf_dry_31$
+  EXECUTE $rxf_dry_35$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Patient appointments (20261119090000). Synthetic data only.
@@ -2519,9 +2641,9 @@ select t.ok('owner can delete', (select count(*) = 1 from public.patient_appoint
 
 reset role;
 
-$rxf_dry_31$;
+$rxf_dry_35$;
   -- ===== tests 99p_patient_profile.sql =====
-  EXECUTE $rxf_dry_32$
+  EXECUTE $rxf_dry_36$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Patient profile (20261119110000). Synthetic data only.
@@ -2556,9 +2678,9 @@ select t.ok('another person changed nothing', (select count(*) = 1 and bool_and(
 
 reset role;
 
-$rxf_dry_32$;
+$rxf_dry_36$;
   -- ===== tests 99q_patient_caregivers.sql =====
-  EXECUTE $rxf_dry_33$
+  EXECUTE $rxf_dry_37$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Caregiver link (20261119130000). Synthetic data only. P = patient, C = caregiver, X = stranger.
@@ -2621,9 +2743,9 @@ select t.ok('patient cannot accept own invite', t.fails($$select public.accept_c
 
 reset role;
 
-$rxf_dry_33$;
+$rxf_dry_37$;
   -- ===== tests 99r_push_reminders.sql =====
-  EXECUTE $rxf_dry_34$
+  EXECUTE $rxf_dry_38$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Phone reminders (20261119150000). Synthetic data only.
@@ -2649,9 +2771,9 @@ select t.ok('owner can turn reminders off (delete)', (select count(*) = 0 from p
 
 reset role;
 
-$rxf_dry_34$;
+$rxf_dry_38$;
   -- ===== tests 99s_business_plans.sql =====
-  EXECUTE $rxf_dry_35$
+  EXECUTE $rxf_dry_39$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Free / Premium plan per business (20261120073000). Synthetic data only.
@@ -2694,9 +2816,9 @@ select t.ok('plan changes are audited', (select count(*) from public.audit_logs 
 
 reset role;
 
-$rxf_dry_35$;
+$rxf_dry_39$;
   -- ===== tests 99t_owner_find_capture_photos.sql =====
-  EXECUTE $rxf_dry_36$
+  EXECUTE $rxf_dry_40$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Owners find staff photos (20261120090000). Synthetic data only.
@@ -2739,9 +2861,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_36$;
+$rxf_dry_40$;
   -- ===== tests 99u_care_transport.sql =====
-  EXECUTE $rxf_dry_37$
+  EXECUTE $rxf_dry_41$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Patient transport listings (20261120110000). Synthetic data only.
@@ -2760,9 +2882,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_37$;
+$rxf_dry_41$;
   -- ===== tests 99v_transport_trips.sql =====
-  EXECUTE $rxf_dry_38$
+  EXECUTE $rxf_dry_42$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Transport trip requests (20261121060000). Synthetic data only.
@@ -2792,9 +2914,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_38$;
+$rxf_dry_42$;
   -- ===== tests 99w_transport_trip_live_location.sql =====
-  EXECUTE $rxf_dry_39$
+  EXECUTE $rxf_dry_43$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Live trip location (20261121100000). Synthetic data only.
@@ -2822,9 +2944,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_39$;
+$rxf_dry_43$;
   -- ===== tests 99x_transport_driver_announcements.sql =====
-  EXECUTE $rxf_dry_40$
+  EXECUTE $rxf_dry_44$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Driver announcements (20261121120000). Synthetic data only.
@@ -2857,9 +2979,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_40$;
+$rxf_dry_44$;
   -- ===== tests 99y_transport_no_login.sql =====
-  EXECUTE $rxf_dry_41$
+  EXECUTE $rxf_dry_45$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Karimnagar Auto without sign-in (20261121130000). Synthetic data only. Visitors (anon) act through ka_* functions.
@@ -2894,9 +3016,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_41$;
+$rxf_dry_45$;
   -- ===== tests 99z_transport_members.sql =====
-  EXECUTE $rxf_dry_42$
+  EXECUTE $rxf_dry_46$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Karimnagar Auto members (20261121140000). Synthetic data only.
@@ -2927,9 +3049,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_42$;
+$rxf_dry_46$;
   -- ===== tests 99za_patient_custom_reminders.sql =====
-  EXECUTE $rxf_dry_43$
+  EXECUTE $rxf_dry_47$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Custom medicine reminders (20261121132928). Synthetic data only.
@@ -2961,9 +3083,9 @@ select t.ok('another patient changed nothing', (select remind_note is null from 
 
 reset role;
 
-$rxf_dry_43$;
+$rxf_dry_47$;
   -- ===== tests 99zb_wa_contact_segment.sql =====
-  EXECUTE $rxf_dry_44$
+  EXECUTE $rxf_dry_48$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- WhatsApp front desk segment (20261122060544). Synthetic numbers only.
@@ -2975,9 +3097,9 @@ select t.ok('signed-in users still cannot read WhatsApp contacts', not has_table
 
 reset role;
 
-$rxf_dry_44$;
+$rxf_dry_48$;
   -- ===== tests 99zc_business_customer_vault.sql =====
-  EXECUTE $rxf_dry_45$
+  EXECUTE $rxf_dry_49$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Customer vaults opened by a business (20261123023313). Synthetic data only.
@@ -3108,9 +3230,9 @@ select t.ok('cbv: clients have no write grants', not has_table_privilege('authen
 
 reset role;
 
-$rxf_dry_45$;
+$rxf_dry_49$;
   -- ===== tests 99zd_security_followup.sql =====
-  EXECUTE $rxf_dry_46$
+  EXECUTE $rxf_dry_50$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Security follow-up (20261125095054 + 20261125102048). Synthetic data only.
@@ -3163,9 +3285,9 @@ select t.ok('sf: owner changes status', (select status from public.bs_requests w
 
 reset role;
 
-$rxf_dry_46$;
+$rxf_dry_50$;
   -- ===== tests 99zd_seva_directory.sql =====
-  EXECUTE $rxf_dry_47$
+  EXECUTE $rxf_dry_51$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Fingertip Seva directory (20261123113814). Synthetic data only.
@@ -3199,9 +3321,9 @@ select t.ok('location rounded', exists (select 1 from public.seva_members where 
 
 reset role;
 
-$rxf_dry_47$;
+$rxf_dry_51$;
   -- ===== tests 99ze_seva_generic.sql =====
-  EXECUTE $rxf_dry_48$
+  EXECUTE $rxf_dry_52$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Fingertip Seva generic kinds (20261123132122). Synthetic data only.
@@ -3239,9 +3361,9 @@ select t.ok('medicine item refused by catalog check', t.fails($$insert into publ
 
 reset role;
 
-$rxf_dry_48$;
+$rxf_dry_52$;
   -- ===== tests 99zf_seva_open.sql =====
-  EXECUTE $rxf_dry_49$
+  EXECUTE $rxf_dry_53$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Fingertip Seva open catalog (20261123133619). Synthetic data only.
@@ -3270,9 +3392,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_49$;
+$rxf_dry_53$;
   -- ===== tests 99zg_seva_whatsapp.sql =====
-  EXECUTE $rxf_dry_50$
+  EXECUTE $rxf_dry_54$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Fingertip Seva on WhatsApp (20261123144108). Synthetic data only. Calls run as the owner role; grants checked below.
@@ -3318,9 +3440,9 @@ select t.ok('via must be web or whatsapp', t.fails($$update public.seva_members 
 
 reset role;
 
-$rxf_dry_50$;
+$rxf_dry_54$;
   -- ===== tests 99zh_bharosearch_shops.sql =====
-  EXECUTE $rxf_dry_51$
+  EXECUTE $rxf_dry_55$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- BharoSearch shops: admin creates, owner edits own only, public reads active, medicine refused per product.
@@ -3389,9 +3511,9 @@ select t.ok('bs visitor cannot see customers', t.fails('select 1 from public.bs_
 
 reset role;
 
-$rxf_dry_51$;
+$rxf_dry_55$;
   -- ===== tests 99zi_bs_whatsapp_shops.sql =====
-  EXECUTE $rxf_dry_52$
+  EXECUTE $rxf_dry_56$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- BharoSearch shops on WhatsApp (20261125180841, file was 20261125140000). Synthetic data only. Bot calls run as the owner role (= service role
@@ -3464,9 +3586,9 @@ select t.ok('wa_pending accepts shop step', t.rows($$select 1 from pg_constraint
 
 reset role;
 
-$rxf_dry_52$;
+$rxf_dry_56$;
   -- ===== tests 99zj_wa_guard.sql =====
-  EXECUTE $rxf_dry_53$
+  EXECUTE $rxf_dry_57$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- WhatsApp scam guard (20261126183000_wa_guard). Synthetic numbers only.
@@ -3535,9 +3657,9 @@ select t.ok('owner-added row is marked owner', (select source from public.wa_gua
 
 reset role;
 
-$rxf_dry_53$;
+$rxf_dry_57$;
   -- ===== tests 99zk_match_skeleton.sql =====
-  EXECUTE $rxf_dry_54$
+  EXECUTE $rxf_dry_58$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Match skeleton (20261127050000_match_skeleton). Synthetic people only.
@@ -3713,9 +3835,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_54$;
+$rxf_dry_58$;
   -- ===== tests 99zl_match_resume.sql =====
-  EXECUTE $rxf_dry_55$
+  EXECUTE $rxf_dry_59$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Match resume, firm card, codes, files (20261127120000_match_resume). Synthetic people only.
@@ -3790,9 +3912,9 @@ select t.ok('mx-files bucket is private', (select not public from storage.bucket
 
 reset role;
 
-$rxf_dry_55$;
+$rxf_dry_59$;
   -- ===== tests 99zm_match_bot_vault.sql =====
-  EXECUTE $rxf_dry_56$
+  EXECUTE $rxf_dry_60$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Jobs pages through the bot + Vault handoff (20261127150000_match_bot_vault). Synthetic people only.
@@ -3828,9 +3950,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_56$;
+$rxf_dry_60$;
   -- ===== tests 99zn_wa_vault_files.sql =====
-  EXECUTE $rxf_dry_57$
+  EXECUTE $rxf_dry_61$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- WhatsApp-only Vault part 1 (20261127163701_wa_vault_files). Synthetic data only.
@@ -3904,9 +4026,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_57$;
+$rxf_dry_61$;
   -- ===== tests 99zo_wa_vault_quick.sql =====
-  EXECUTE $rxf_dry_58$
+  EXECUTE $rxf_dry_62$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- WhatsApp Vault v23 helpers (20261128000000_wa_vault_quick). Synthetic data only; runs after 99zn (same users).
@@ -3953,9 +4075,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_58$;
+$rxf_dry_62$;
   -- ===== tests 99zp_wa_go_links.sql =====
-  EXECUTE $rxf_dry_59$
+  EXECUTE $rxf_dry_63$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Signed-in hand-off links (20261129130634_wa_go_links). Synthetic data only; runs after 99zn/99zo (same users).
@@ -4006,9 +4128,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_59$;
+$rxf_dry_63$;
   -- ===== tests 99zq_wa_go_vault_paths.sql =====
-  EXECUTE $rxf_dry_60$
+  EXECUTE $rxf_dry_64$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Hand-off links to the Vault role pages (20261129155149_wa_go_vault_paths). Runs after 99zp (same users).
@@ -4030,9 +4152,1372 @@ reset role;
 
 reset role;
 
-$rxf_dry_60$;
+$rxf_dry_64$;
+  -- ===== tests 99zr_wa_chemist_desk.sql =====
+  EXECUTE $rxf_dry_65$
+reset role;
+select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
+-- Chemist / distributor desk in WhatsApp (20261129182311_wa_chemist_desk, bot v35). Synthetic data only.
+-- CO = chemist owner (linked 919000008001), CS = chemist staff (linked 919000008002), XO = another shop's owner,
+-- NEW = a person who signed in once (staff add target). 919000008009 is not linked.
+reset role;
+do $$ begin
+  if not exists (select 1 from information_schema.columns where table_schema = 'auth' and table_name = 'users' and column_name = 'email_confirmed_at') then
+    alter table auth.users add column email_confirmed_at timestamptz; -- local stub only; live auth.users has it
+  end if;
+end $$;
+insert into auth.users(id, email) values
+  ('00000000-0000-0000-0000-0000000c8001', 'desk-chem-owner@example.test'),
+  ('00000000-0000-0000-0000-0000000c8002', 'desk-chem-staff@example.test'),
+  ('00000000-0000-0000-0000-0000000c8003', 'desk-other-owner@example.test'),
+  ('00000000-0000-0000-0000-0000000c8004', 'desk-new-person@example.test');
+update auth.users set email_confirmed_at = now() where id::text like '00000000-0000-0000-0000-0000000c800%';
+insert into public.businesses(id, kind, legal_name) values
+  ('c8000000-0000-0000-0000-00000000000c', 'chemist', 'ZZ Desk Chemist'),
+  ('c8000000-0000-0000-0000-00000000000d', 'distributor', 'ZZ Desk Distributor'),
+  ('c8000000-0000-0000-0000-00000000000e', 'chemist', 'ZZ Desk Other Chemist'),
+  ('c8000000-0000-0000-0000-00000000000f', 'hospital', 'ZZ Desk Hospital');
+insert into public.business_members(business_id, user_id, role) values
+  ('c8000000-0000-0000-0000-00000000000c', '00000000-0000-0000-0000-0000000c8001', 'owner'),
+  ('c8000000-0000-0000-0000-00000000000c', '00000000-0000-0000-0000-0000000c8002', 'staff'),
+  ('c8000000-0000-0000-0000-00000000000f', '00000000-0000-0000-0000-0000000c8001', 'owner'),
+  ('c8000000-0000-0000-0000-00000000000d', '00000000-0000-0000-0000-0000000c8003', 'owner'),
+  ('c8000000-0000-0000-0000-00000000000e', '00000000-0000-0000-0000-0000000c8003', 'owner');
+insert into public.distributor_chemist_links(distributor_id, chemist_id, status) values
+  ('c8000000-0000-0000-0000-00000000000d', 'c8000000-0000-0000-0000-00000000000c', 'active');
+insert into public.wa_links(user_id, wa_number) values
+  ('00000000-0000-0000-0000-0000000c8001', '919000008001'),
+  ('00000000-0000-0000-0000-0000000c8002', '919000008002');
+insert into public.shop_stock_entries(id, business_id, product_name, quantity, mrp, expiry_date, entered_by) values
+  ('c8000000-0000-0000-0000-0000000005a1', 'c8000000-0000-0000-0000-00000000000c', 'TEST Desk Syrup 100ml', 0, 30, (now() + interval '200 days')::date, '00000000-0000-0000-0000-0000000c8001'),
+  ('c8000000-0000-0000-0000-0000000005a2', 'c8000000-0000-0000-0000-00000000000c', 'TEST Desk  syrup 100ML ', 4, 50, (now() - interval '10 days')::date, '00000000-0000-0000-0000-0000000c8001'),
+  ('c8000000-0000-0000-0000-0000000005a3', 'c8000000-0000-0000-0000-00000000000e', 'TEST Other Shop Item', 9, 10, null, '00000000-0000-0000-0000-0000000c8003');
+
+-- Only the bot (service role) may call the desk.
+select t.as_user(null);
+select t.ok('desk: visitors cannot list shops', t.fails($$select * from public.wa_chem_shops('919000008001')$$));
+select t.ok('desk: visitors cannot read a shop', t.fails($$select public.wa_chem_inputs('919000008001', 'c8000000-0000-0000-0000-00000000000c')$$));
+select t.as_user('00000000-0000-0000-0000-0000000c8001');
+select t.ok('desk: even the owner cannot call it from the page', t.fails($$select public.wa_chem_inputs('919000008001', 'c8000000-0000-0000-0000-00000000000c')$$));
+select t.ok('desk: signed-in people cannot add staff through it', t.fails($$select public.wa_chem_add_staff('919000008001', 'c8000000-0000-0000-0000-00000000000c', 'desk-new-person@example.test', 'staff')$$));
+
+reset role;
+set role service_role;
+select t.ok('desk: an unlinked number is refused', t.fails($$select * from public.wa_chem_shops('919000008009')$$, 'not_linked'));
+select t.ok('desk: the owner sees the medical shop, not the hospital',
+  (select count(*) = 1 and min(name) = 'ZZ Desk Chemist' and min(role) = 'owner' from public.wa_chem_shops('919000008001')));
+select t.ok('desk: a shop the person is not in is refused',
+  t.fails($$select public.wa_chem_inputs('919000008001', 'c8000000-0000-0000-0000-00000000000e')$$, 'not_allowed'));
+select t.ok('desk: a hospital is not a desk shop',
+  t.fails($$select public.wa_chem_inputs('919000008001', 'c8000000-0000-0000-0000-00000000000f')$$, 'not_allowed'));
+select t.ok('desk: staff can read their shop''s list',
+  (public.wa_chem_inputs('919000008002', 'c8000000-0000-0000-0000-00000000000c') ->> 'name') = 'ZZ Desk Chemist');
+select t.ok('desk: no product name ever leaves the database',
+  position('Syrup' in public.wa_chem_inputs('919000008001', 'c8000000-0000-0000-0000-00000000000c')::text) = 0);
+select t.ok('desk: products are grouped like the page (case and spaces ignored)',
+  (select count(distinct e ->> 'k') = 1 from jsonb_array_elements(public.wa_chem_inputs('919000008001', 'c8000000-0000-0000-0000-00000000000c') -> 'stock') e));
+select t.ok('desk: only this shop''s stock is read',
+  jsonb_array_length(public.wa_chem_inputs('919000008001', 'c8000000-0000-0000-0000-00000000000c') -> 'stock') = 2);
+select t.ok('desk: the linked distributor shows as a party the chemist deals with',
+  (public.wa_chem_inputs('919000008001', 'c8000000-0000-0000-0000-00000000000c') -> 'balances' -> 0 ->> 'i_am') = 'chemist');
+select t.ok('desk: money totals are numbers (zero when nothing is entered)',
+  (public.wa_chem_inputs('919000008001', 'c8000000-0000-0000-0000-00000000000c') -> 'money' ->> 'month_sale')::numeric = 0);
+
+select t.ok('desk: staff cannot see the staff list', t.fails($$select * from public.wa_chem_staff('919000008002', 'c8000000-0000-0000-0000-00000000000c')$$, 'not_allowed'));
+select t.ok('desk: the owner sees owner first, then staff',
+  (select array_agg(role) = array['owner', 'staff'] from public.wa_chem_staff('919000008001', 'c8000000-0000-0000-0000-00000000000c')));
+select t.ok('desk: staff cannot add staff', t.fails($$select public.wa_chem_add_staff('919000008002', 'c8000000-0000-0000-0000-00000000000c', 'desk-new-person@example.test', 'staff')$$, 'not_allowed'));
+select t.ok('desk: the owner adds a person who signed in once',
+  public.wa_chem_add_staff('919000008001', 'c8000000-0000-0000-0000-00000000000c', 'desk-new-person@example.test', 'staff') is not null);
+reset role;
+select t.ok('desk: the added person is staff of that shop',
+  exists (select 1 from public.business_members where business_id = 'c8000000-0000-0000-0000-00000000000c' and user_id = '00000000-0000-0000-0000-0000000c8004' and role = 'staff'));
+set role service_role;
+select t.ok('desk: adding the same person twice is refused', t.fails($$select public.wa_chem_add_staff('919000008001', 'c8000000-0000-0000-0000-00000000000c', 'desk-new-person@example.test', 'staff')$$, 'already_member'));
+select t.ok('desk: an unknown email is refused', t.fails($$select public.wa_chem_add_staff('919000008001', 'c8000000-0000-0000-0000-00000000000c', 'nobody@example.test', 'staff')$$, 'user_not_found'));
+select t.ok('desk: staff cannot be added to a hospital through the desk', t.fails($$select public.wa_chem_add_staff('919000008001', 'c8000000-0000-0000-0000-00000000000f', 'desk-other-owner@example.test', 'staff')$$, 'not_allowed'));
+reset role;
+insert into public.wa_pending(wa_number, action, payload, expires_at) values ('919000008001', 'chem', '{"a":"open","paths":["/today"]}', now() + interval '15 minutes');
+select t.ok('desk: the waiting step is allowed', exists (select 1 from public.wa_pending where wa_number = '919000008001' and action = 'chem'));
+delete from public.wa_pending where wa_number = '919000008001';
+
+reset role;
+
+$rxf_dry_65$;
+  -- ===== tests 99zs_learn_teach.sql =====
+  EXECUTE $rxf_dry_66$
+reset role;
+select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
+-- Learn & Teach (20261130094117_learn_teach). Synthetic people only.
+-- e101 music teacher, e102 tutor, e103 learner (parent), e104 second learner, e105 platform owner.
+reset role;
+insert into auth.users(id, email) values
+  ('00000000-0000-0000-0000-00000000e101', 'lt-music@test.local'),
+  ('00000000-0000-0000-0000-00000000e102', 'lt-tutor@test.local'),
+  ('00000000-0000-0000-0000-00000000e103', 'lt-parent@test.local'),
+  ('00000000-0000-0000-0000-00000000e104', 'lt-learner2@test.local'),
+  ('00000000-0000-0000-0000-00000000e105', 'lt-owner@test.local') on conflict do nothing;
+insert into public.platform_owners(user_id) values ('00000000-0000-0000-0000-00000000e105') on conflict do nothing;
+
+-- no table access for anyone
+select t.as_user(null);
+select t.ok('lt: visitors cannot read teachers table', t.fails($$select * from public.lt_teachers$$));
+select t.ok('lt: visitors cannot read requests table', t.fails($$select * from public.lt_requests$$));
+select t.ok('lt: visitors can browse (empty)', jsonb_array_length(public.lt_browse('', '', 60)) = 0);
+select t.ok('lt: visitors cannot make a teacher card', t.fails($$select public.lt_save_teacher('Ravi', 'music', null, null, null, null, null, null)$$));
+select t.ok('lt: visitors get no wants', t.fails($$select public.lt_wants_list('', '')$$));
+select t.as_user('00000000-0000-0000-0000-00000000e103');
+select t.ok('lt: signed-in cannot read posts table', t.fails($$select * from public.lt_posts$$));
+select t.ok('lt: signed-in cannot insert a post directly', t.fails($$insert into public.lt_posts(teacher_id, kind, title) values (auth.uid(), 'class', 'Hello')$$));
+
+-- teacher card
+select t.as_user('00000000-0000-0000-0000-00000000e101');
+select t.ok('lt: not a teacher yet → cannot announce', t.fails($$select public.lt_announce('class', 'Keyboard class', null, null, null, null, null, null, null, null, false, null)$$, 'not_teacher'));
+select t.ok('lt: phone number in about is refused', t.fails($$select public.lt_save_teacher('Ravi', 'music', array['Keyboard'], 'Karimnagar', array['my_place'], 'call 98480 12345', null, null)$$, 'no_phone'));
+select t.ok('lt: bad phone is refused', t.fails($$select public.lt_save_teacher('Ravi', 'music', null, null, null, null, 'call me', null)$$, 'bad_phone'));
+select t.ok('lt: someone else''s photo path is refused', t.fails($$select public.lt_save_teacher('Ravi', 'music', null, null, null, null, null, '00000000-0000-0000-0000-00000000e102/11111111-1111-1111-1111-111111111111.jpg')$$, 'bad_media'));
+select t.ok('lt: teacher card saved', public.lt_save_teacher('Ravi Sir', 'music', array['Keyboard', 'keyboard ', 'Tabla', 'x'], 'Karimnagar',
+  array['my_place', 'online', 'nonsense'], 'Keyboard and tabla for all ages.', '98480 12345', '00000000-0000-0000-0000-00000000e101/11111111-1111-1111-1111-111111111111.jpg'));
+select t.ok('lt: subjects de-duplicated and short ones dropped', (public.lt_my()->'teacher'->'subjects') = '["Keyboard", "Tabla"]'::jsonb);
+select t.ok('lt: unknown modes dropped', jsonb_array_length(public.lt_my()->'teacher'->'modes') = 2);
+select t.ok('lt: nine subjects refused', t.fails($$select public.lt_save_teacher('Ravi Sir', 'music', array['aa','bb','cc','dd','ee','ff','gg','hh','ii'], null, null, null, null, null)$$, 'too_many_subjects'));
+-- the card keeps working after a failed save
+select t.ok('lt: own card still has phone for self', public.lt_my()->'teacher'->>'phone' = '98480 12345');
+
+-- announcements
+select t.ok('lt: unknown video site refused', t.fails($$select public.lt_announce('video', 'My song', null, null, null, null, 'https://evil.example/x', null, null, null, false, null)$$, 'link_not_allowed'));
+select t.ok('lt: video needs a link or a clip', t.fails($$select public.lt_announce('video', 'My song', null, null, null, null, null, null, null, null, false, null)$$, 'video_needed'));
+select t.ok('lt: fee words refused', t.fails($$select public.lt_announce('class', 'Keyboard class', 'registration fee 500', null, null, null, null, null, null, null, false, null)$$, 'no_fee'));
+select t.ok('lt: class announced', public.lt_announce('class', 'Keyboard for beginners', 'Bring a notebook.', 'Keyboard', null, 'Sat & Sun 5 pm',
+  null, null, null, 10, false, 30) is not null);
+select t.ok('lt: video announced', public.lt_announce('video', 'Tabla lesson 1', null, 'Tabla', null, null, 'https://youtu.be/abcdefghijk', null, null, null, false, null) is not null);
+select t.ok('lt: free kind is marked free', public.lt_announce('free', 'Free trial class', null, null, null, 'Sunday 10 am', null, null, null, null, false, null) is not null);
+
+select t.as_user(null);
+select t.ok('lt: visitors see 3 announcements', jsonb_array_length(public.lt_browse('', '', 60)) = 3);
+select t.ok('lt: browse never shows a phone', position('98480' in public.lt_browse('', '', 60)::text) = 0);
+select t.ok('lt: filter by kind', jsonb_array_length(public.lt_browse('school', '', 60)) = 0 and jsonb_array_length(public.lt_browse('music', '', 60)) = 3);
+select t.ok('lt: words filter (every word)', jsonb_array_length(public.lt_browse('', 'tabla lesson', 60)) = 1);
+select t.ok('lt: teacher subjects are searchable', jsonb_array_length(public.lt_browse('', 'keyboard karimnagar', 60)) = 3);
+select t.ok('lt: free class flagged', (select bool_or((x->>'is_free')::boolean) from jsonb_array_elements(public.lt_browse('', 'trial', 60)) x));
+
+-- learner asks
+select t.as_user('00000000-0000-0000-0000-00000000e103');
+select t.ok('lt: learner asks (phone kept for later)', public.lt_ask((public.lt_browse('', 'beginners', 1)->0->>'id')::uuid, 'Lakshmi', 'For my son, 9 years', '90000 11111', true) is not null);
+select t.ok('lt: asking twice while waiting refused', t.fails($$select public.lt_ask((public.lt_browse('', 'beginners', 1)->0->>'id')::uuid, 'Lakshmi', null, null, true)$$, 'already'));
+select t.ok('lt: learner sees no teacher phone before accept', (public.lt_my()->'mine'->0->>'phone') is null);
+select t.as_user('00000000-0000-0000-0000-00000000e101');
+select t.ok('lt: teacher cannot ask own class', t.fails($$select public.lt_ask((public.lt_browse('', 'beginners', 1)->0->>'id')::uuid, 'Ravi', null, null, false)$$, 'own'));
+select t.ok('lt: teacher sees the request, no phone yet', (public.lt_my()->'to_me'->0->>'learner_name') = 'Lakshmi' and (public.lt_my()->'to_me'->0->>'phone') is null);
+reset role;
+select t.ok('lt: setup request id', set_config('lt.req', (select id::text from public.lt_requests limit 1), false) is not null);
+select t.as_user('00000000-0000-0000-0000-00000000e104');
+select t.ok('lt: another person cannot answer it', t.fails($$select public.lt_answer(current_setting('lt.req')::uuid, true)$$, 'not_allowed'));
+select t.as_user('00000000-0000-0000-0000-00000000e103');
+select t.ok('lt: the learner cannot accept their own ask', t.fails(format('select public.lt_answer(%L, true)', public.lt_my()->'mine'->0->>'id'), 'not_allowed'));
+select t.as_user('00000000-0000-0000-0000-00000000e101');
+select t.ok('lt: teacher accepts', public.lt_answer((public.lt_my()->'to_me'->0->>'id')::uuid, true) = 'accepted');
+select t.ok('lt: teacher now sees learner phone', public.lt_my()->'to_me'->0->>'phone' = '90000 11111');
+select t.ok('lt: answering twice refused', t.fails(format('select public.lt_answer(%L, false)', public.lt_my()->'to_me'->0->>'id'), 'not_found'));
+select t.as_user('00000000-0000-0000-0000-00000000e103');
+select t.ok('lt: learner now sees teacher phone', public.lt_my()->'mine'->0->>'phone' = '98480 12345');
+
+-- wants and offers
+select t.as_user('00000000-0000-0000-0000-00000000e104');
+select t.ok('lt: want with a phone number refused', t.fails($$select public.lt_want('Sita', 'Spoken English 9000011111', 'school', null, false, null)$$, 'no_phone'));
+select t.ok('lt: want posted', public.lt_want('Sita', 'Spoken English', 'school', 'Rekurthi', false, 'Evenings only') is not null);
+select t.as_user('00000000-0000-0000-0000-00000000e102');
+select t.ok('lt: not a teacher cannot offer', t.fails(format('select public.lt_offer(%L, null)', public.lt_wants_list('', 'english')->0->>'id'), 'not_teacher'));
+select t.ok('lt: tutor card', public.lt_save_teacher('Anitha Madam', 'school', array['English', 'Maths'], 'Karimnagar', array['your_home'], null, '91234 56789', null));
+select t.ok('lt: tutor sees the want', jsonb_array_length(public.lt_wants_list('school', 'english')) = 1);
+select t.ok('lt: tutor offers', public.lt_offer((public.lt_wants_list('', 'english')->0->>'id')::uuid, 'I teach spoken English at home.') is not null);
+select t.ok('lt: offering twice refused', t.fails(format('select public.lt_offer(%L, null)', public.lt_wants_list('', 'english')->0->>'id'), 'already'));
+select t.ok('lt: want shows as offered', (public.lt_wants_list('', 'english')->0->>'offered')::boolean);
+select t.ok('lt: tutor cannot accept own offer', t.fails(format('select public.lt_answer(%L, true)', public.lt_my()->'to_me'->0->>'id'), 'not_allowed'));
+select t.as_user('00000000-0000-0000-0000-00000000e104');
+select t.ok('lt: learner sees the offer from the tutor', public.lt_my()->'mine'->0->>'teacher_name' = 'Anitha Madam');
+select t.ok('lt: learner accepts and adds a phone', public.lt_answer((public.lt_my()->'mine'->0->>'id')::uuid, true, '93333 44444') = 'accepted');
+select t.ok('lt: learner sees tutor phone', public.lt_my()->'mine'->0->>'phone' = '91234 56789');
+select t.as_user('00000000-0000-0000-0000-00000000e102');
+select t.ok('lt: tutor sees learner phone', public.lt_my()->'to_me'->0->>'phone' = '93333 44444');
+select t.ok('lt: tutor never sees the music learner', jsonb_array_length(public.lt_my()->'to_me') = 1);
+
+-- cancel, remove
+select t.as_user('00000000-0000-0000-0000-00000000e104');
+select t.ok('lt: second learner asks the video', public.lt_ask((public.lt_browse('', 'tabla lesson', 1)->0->>'id')::uuid, 'Sita', null, null, false) is not null);
+select t.ok('lt: and withdraws it', public.lt_cancel((select (x->>'id')::uuid from jsonb_array_elements(public.lt_my()->'mine') x where x->>'status' = 'waiting')));
+select t.ok('lt: removes own want', public.lt_remove_want((public.lt_my()->'wants'->0->>'id')::uuid));
+select t.ok('lt: cannot remove a teacher''s post', t.fails(format('select public.lt_remove_post(%L)', public.lt_browse('', 'trial', 1)->0->>'id'), 'not_found'));
+
+-- reports hide at three
+select t.as_user('00000000-0000-0000-0000-00000000e103');
+select t.ok('lt: report 1', public.lt_report((public.lt_browse('', 'trial', 1)->0->>'id')::uuid, 'spam') = 1);
+select t.ok('lt: same person twice counts once', public.lt_report((public.lt_browse('', 'trial', 1)->0->>'id')::uuid, 'spam') = 1);
+select t.as_user('00000000-0000-0000-0000-00000000e104');
+select t.ok('lt: report 2', public.lt_report((public.lt_browse('', 'trial', 1)->0->>'id')::uuid, 'scam') = 2);
+select t.as_user('00000000-0000-0000-0000-00000000e102');
+select t.ok('lt: report 3', public.lt_report((public.lt_browse('', 'trial', 1)->0->>'id')::uuid, 'other') = 3);
+select t.ok('lt: three reports hide it', jsonb_array_length(public.lt_browse('', 'trial', 60)) = 0);
+reset role;
+select t.ok('lt: setup post id', set_config('lt.trial', (select id::text from public.lt_posts where title = 'Free trial class'), false) is not null);
+select t.as_user('00000000-0000-0000-0000-00000000e102');
+select t.ok('lt: a non-owner cannot show it again', t.fails($$select public.lt_hide(current_setting('lt.trial')::uuid, false)$$, 'not_allowed'));
+select t.as_user('00000000-0000-0000-0000-00000000e105');
+select t.ok('lt: platform owner can show it again', public.lt_hide(current_setting('lt.trial')::uuid, false) = false);
+select t.as_user('00000000-0000-0000-0000-00000000e101');
+select t.ok('lt: teacher removes own post', public.lt_remove_post((public.lt_browse('', 'trial', 1)->0->>'id')::uuid) is null);
+
+-- storage paths
+select t.ok('lt: media path owner parsed', public.lt_media_owner('00000000-0000-0000-0000-00000000e101/11111111-1111-1111-1111-111111111111.mp4') = '00000000-0000-0000-0000-00000000e101');
+select t.ok('lt: other file types refused', public.lt_media_owner('00000000-0000-0000-0000-00000000e101/11111111-1111-1111-1111-111111111111.html') is null);
+reset role;
+
+reset role;
+
+$rxf_dry_66$;
+  -- ===== tests 99zt_learn_teach_kids.sql =====
+  EXECUTE $rxf_dry_67$
+reset role;
+select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
+-- Teachers for Kids' Corner (20261130160000_learn_teach_kids). Synthetic people only.
+-- e201 dance teacher (promises), e202 tutor (no promise), e203 parent.
+reset role;
+insert into auth.users(id, email) values
+  ('00000000-0000-0000-0000-00000000e201', 'ltk-dance@test.local'),
+  ('00000000-0000-0000-0000-00000000e202', 'ltk-tutor@test.local'),
+  ('00000000-0000-0000-0000-00000000e203', 'ltk-parent@test.local') on conflict do nothing;
+
+select t.as_user('00000000-0000-0000-0000-00000000e202');
+select t.ok('ltk: card without the promise', public.lt_save_teacher('Kiran Sir', 'school', array['Maths'], null, null, null, null, null));
+select t.ok('ltk: no promise = not for kids', (public.lt_my()->'teacher'->>'kids_ok')::boolean = false and (public.lt_my()->'teacher'->>'kids_pledge_at') is null);
+select t.ok('ltk: children''s class refused without the promise',
+  t.fails($$select public.lt_announce('class', 'Maths fun for kids', null, null, null, null, null, null, null, null, false, 7, true, 6, 9)$$, 'kids_pledge_needed'));
+select t.ok('ltk: a grown-ups class still works', public.lt_announce('class', 'Maths for adults', null, null, null, null, null, null, null, null, false, 7) is not null);
+
+select t.as_user('00000000-0000-0000-0000-00000000e201');
+select t.ok('ltk: card with the promise', public.lt_save_teacher('Swathi Madam', 'dance', array['Folk dance'], 'Karimnagar', array['group'], null, '95555 00000', null, true));
+select t.ok('ltk: promise time recorded', (public.lt_my()->'teacher'->>'kids_ok')::boolean and (public.lt_my()->'teacher'->>'kids_pledge_at') is not null);
+select t.ok('ltk: bad ages refused', t.fails($$select public.lt_announce('class', 'Folk dance for kids', null, null, null, null, null, null, null, null, false, 7, true, 12, 6)$$, 'bad_ages'));
+select t.ok('ltk: age 2 refused', t.fails($$select public.lt_announce('class', 'Folk dance for kids', null, null, null, null, null, null, null, null, false, 7, true, 2, 6)$$, 'bad_ages'));
+select t.ok('ltk: children''s class announced', public.lt_announce('batch', 'Folk dance for kids', null, 'Dance', null, 'Sat 4 pm', null, null, null, 12, false, 30, true, 6, 12) is not null);
+select t.ok('ltk: ages ignored on a grown-ups post', public.lt_announce('class', 'Dance for adults', null, null, null, null, null, null, null, null, false, 7, false, 6, 9) is not null);
+
+select t.as_user(null);
+select t.ok('ltk: visitors see only children''s classes with p_kids', jsonb_array_length(public.lt_browse('', '', 60, true)) = 1);
+select t.ok('ltk: the children''s class shows its ages', (public.lt_browse('', '', 60, true)->0->>'age_from')::int = 6 and (public.lt_browse('', '', 60, true)->0->>'age_to')::int = 12);
+select t.ok('ltk: teacher marked as kids_ok', (public.lt_browse('', '', 60, true)->0->'teacher'->>'kids_ok')::boolean);
+select t.ok('ltk: grown-ups post has no ages', (select (x->>'age_from') is null from jsonb_array_elements(public.lt_browse('', 'adults dance', 60)) x limit 1));
+select t.ok('ltk: no phone in the kids list', position('95555' in public.lt_browse('', '', 60, true)::text) = 0);
+
+select t.as_user('00000000-0000-0000-0000-00000000e203');
+select t.ok('ltk: parent asks (for_child not ticked)', public.lt_ask((public.lt_browse('', '', 1, true)->0->>'id')::uuid, 'Ramya', 'Daughter, 8', null, false) is not null);
+select t.as_user('00000000-0000-0000-0000-00000000e201');
+select t.ok('ltk: request to a children''s class is always for a child', (public.lt_my()->'to_me'->0->>'for_child')::boolean);
+
+select t.ok('ltk: teacher turns children off', public.lt_save_teacher('Swathi Madam', 'dance', array['Folk dance'], 'Karimnagar', array['group'], null, '95555 00000', null, false));
+select t.ok('ltk: which clears the promise', (public.lt_my()->'teacher'->>'kids_pledge_at') is null);
+select t.ok('ltk: and new children''s classes are refused again',
+  t.fails($$select public.lt_announce('class', 'Another kids class', null, null, null, null, null, null, null, null, false, 7, true, null, null)$$, 'kids_pledge_needed'));
+select t.ok('ltk: old 3-argument browse is gone', t.fails($$select public.lt_browse('', '', 60::integer, null::boolean, 1)$$));
+reset role;
+
+reset role;
+
+$rxf_dry_67$;
+  -- ===== tests 99zu_circles_v2.sql =====
+  EXECUTE $rxf_dry_68$
+reset role;
+select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
+-- Circles v2 (20261202120000_circles_v2). Synthetic people only.
+-- e201 admin/creator, e202 member, e203 outsider, e204 friend inviter.
+reset role;
+insert into auth.users(id, email) values
+  ('00000000-0000-0000-0000-00000000e201', 'c2-admin@test.local'),
+  ('00000000-0000-0000-0000-00000000e202', 'c2-member@test.local'),
+  ('00000000-0000-0000-0000-00000000e203', 'c2-outsider@test.local'),
+  ('00000000-0000-0000-0000-00000000e204', 'c2-friend@test.local') on conflict do nothing;
+
+select t.as_user(null);
+select t.ok('c2: visitors cannot make a circle', t.fails($$select public.gr_create_circle('Private pals', null, 'friends', null, 'Ravi', true)$$));
+select t.ok('c2: visitors cannot read unread counts', t.fails($$select * from public.gr_unread()$$));
+
+-- private circle
+select t.as_user('00000000-0000-0000-0000-00000000e201');
+select t.ok('c2: phone number in the circle name refused', t.fails($$select public.gr_create_circle('Call 9848012345', null, 'friends', null, 'Ravi', true)$$));
+create temp table c(id uuid, code text);
+insert into c select public.gr_create_circle('Private pals', 'just us', 'friends', null, 'Ravi', true), null;
+update c set code = (select invite_code from public.gr_groups where id = c.id);
+select t.ok('c2: private circle is invitation-only with a code', (select count(*) from public.gr_groups g, c where g.id = c.id and not g.is_open and g.invite_code ~ '^[A-Z2-9]{8}$') = 1);
+create temp table o(a uuid, b uuid);
+insert into o select public.gr_create_circle('Open pals', null, 'music', null, 'Ravi', false), public.gr_create_circle('Odd topic', null, 'casino', null, 'Ravi', false);
+select t.ok('c2: an open circle has no invite code', (select invite_code is null and is_open from public.gr_groups g, o where g.id = o.a));
+select t.ok('c2: unknown topic falls back to other', (select topic = 'other' from public.gr_groups g, o where g.id = o.b));
+select t.ok('c2: a 4th circle in a day is refused', t.fails($$select public.gr_create_circle('Fourth', null, 'fun', null, 'Ravi', false)$$));
+
+select t.as_user('00000000-0000-0000-0000-00000000e203');
+select t.ok('c2: outsider cannot see the private circle', (select count(*) from public.gr_groups g, c where g.id = c.id) = 0);
+select t.ok('c2: wrong code refused', t.fails($$select public.gr_join_code('AAAAAAAA', 'Sita')$$));
+select t.ok('c2: plain join of a private circle refused', t.fails(format($$select public.gr_join(%L, 'Sita')$$, (select id from c))));
+
+select t.as_user('00000000-0000-0000-0000-00000000e202');
+select t.ok('c2: member joins with the code (lower case ok)', public.gr_join_code(lower((select code from c)), 'Lata') = (select id from c));
+select t.ok('c2: member sees the private circle', (select count(*) from public.gr_groups g, c where g.id = c.id) = 1);
+select t.ok('c2: member cannot change the code', t.fails(format($$select public.gr_rotate_invite(%L)$$, (select id from c))));
+select t.ok('c2: members cannot read other people''s read times', t.fails($$select last_read_at from public.gr_members$$));
+select t.ok('c2: members see names', (select count(*) from (select display_name from public.gr_members) x) = 2);
+
+select t.as_user('00000000-0000-0000-0000-00000000e201');
+select t.ok('c2: admin changes the code, old one dies', (select public.gr_rotate_invite((select id from c)) <> (select code from c)));
+select t.as_user('00000000-0000-0000-0000-00000000e203');
+select t.ok('c2: old code no longer works', t.fails(format($$select public.gr_join_code(%L, 'Sita')$$, (select code from c))));
+
+-- unread, mute, pin
+select t.as_user('00000000-0000-0000-0000-00000000e201');
+create temp table p(id uuid);
+insert into p select public.gr_post((select id from c), 'text', 'Welcome all', null, null, null, null, null);
+select t.as_user('00000000-0000-0000-0000-00000000e202');
+select t.ok('c2: member has 1 unread, not muted', (select n = 1 and not muted from public.gr_unread() where group_id = (select id from c)));
+select t.ok('c2: mute works', public.gr_set_muted((select id from c), true));
+select t.ok('c2: muted shows in unread', (select muted from public.gr_unread() where group_id = (select id from c)));
+select t.ok('c2: mark read works', public.gr_mark_read((select id from c)));
+select t.ok('c2: mark read clears unread', (select n = 0 from public.gr_unread() where group_id = (select id from c)));
+select t.ok('c2: member cannot pin in a circle', t.fails(format($$select public.gr_pin(%L, %L)$$, (select id from c), (select id from p))));
+select t.as_user('00000000-0000-0000-0000-00000000e201');
+select t.ok('c2: admin pins', public.gr_pin((select id from c), (select id from p)));
+select t.ok('c2: the pin shows on the circle', (select pinned_post = (select id from p) from public.gr_groups where id = (select id from c)));
+select t.ok('c2: admin cannot pin a post from elsewhere', t.fails($$select public.gr_pin((select id from c), gen_random_uuid())$$));
+select t.ok('c2: admin unpins', public.gr_pin((select id from c), null));
+select t.ok('c2: the pin is gone', (select pinned_post is null from public.gr_groups where id = (select id from c)));
+
+-- friend invitation → private 1:1 chat
+select t.as_user('00000000-0000-0000-0000-00000000e204');
+create temp table f(code text);
+insert into f select public.gr_make_friend_link('Kiran');
+select t.ok('c2: friend link is 8 safe letters', (select code ~ '^[A-Z2-9]{8}$' from f));
+select t.ok('c2: no chat exists before the other person accepts', (select count(*) from public.gr_groups where kind = 'dm') = 0);
+select t.ok('c2: cannot accept my own link', t.fails(format($$select public.gr_accept_friend_link(%L, 'Kiran')$$, (select code from f))));
+select t.ok('c2: own link shows no preview', public.gr_friend_link_info((select code from f)) is null);
+select t.as_user('00000000-0000-0000-0000-00000000e203');
+select t.ok('c2: invitee sees only the inviter''s chosen name', public.gr_friend_link_info((select code from f)) = 'Kiran');
+create temp table d(id uuid);
+insert into d select public.gr_accept_friend_link((select code from f), 'Sita');
+select t.ok('c2: chat is a private 1:1 with two members', (select kind = 'dm' and not is_open from public.gr_groups where id = (select id from d)) and (select count(*) from public.gr_members where group_id = (select id from d)) = 2);
+select t.ok('c2: the link works once only', t.fails(format($$select public.gr_accept_friend_link(%L, 'Sita')$$, (select code from f))));
+select t.ok('c2: they can talk', public.gr_post((select id from d), 'text', 'Hi Kiran', null, null, null, null, null) is not null);
+select t.as_user('00000000-0000-0000-0000-00000000e202');
+select t.ok('c2: a third person cannot see the chat', (select count(*) from public.gr_groups g, d where g.id = d.id) = 0);
+select t.ok('c2: a third person cannot post in it', t.fails(format($$select public.gr_post(%L, 'text', 'hello', null, null, null, null, null)$$, (select id from d))));
+
+-- block freezes the 1:1 chat; unblock reopens it
+select t.as_user('00000000-0000-0000-0000-00000000e204');
+select t.ok('c2: block', public.gr_block_user('00000000-0000-0000-0000-00000000e203'));
+select t.ok('c2: blocked chat takes no messages from either side', t.fails(format($$select public.gr_post(%L, 'text', 'hello?', null, null, null, null, null)$$, (select id from d))));
+select t.as_user('00000000-0000-0000-0000-00000000e203');
+select t.ok('c2: the blocked person cannot post either', t.fails(format($$select public.gr_post(%L, 'text', 'please', null, null, null, null, null)$$, (select id from d))));
+select t.ok('c2: the blocked person cannot see who blocked them', (select count(*) from public.gr_blocks) = 0);
+select t.as_user('00000000-0000-0000-0000-00000000e204');
+select t.ok('c2: blocker sees own block list', (select count(*) from public.gr_blocks) = 1);
+select t.ok('c2: cannot block myself', t.fails($$select public.gr_block_user('00000000-0000-0000-0000-00000000e204')$$));
+select t.ok('c2: unblock', public.gr_unblock_user('00000000-0000-0000-0000-00000000e203'));
+select t.ok('c2: unblock reopens the chat', public.gr_post((select id from d), 'text', 'sorry', null, null, null, null, null) is not null);
+
+-- a blocked person cannot be re-invited by link
+select t.ok('c2: block then new link is refused', public.gr_block_user('00000000-0000-0000-0000-00000000e203'));
+select t.as_user('00000000-0000-0000-0000-00000000e203');
+create temp table f2(code text);
+insert into f2 select public.gr_make_friend_link('Sita');
+select t.as_user('00000000-0000-0000-0000-00000000e204');
+select t.ok('c2: blocker cannot accept the blocked person''s link', t.fails(format($$select public.gr_accept_friend_link(%L, 'Kiran')$$, (select code from f2))));
+
+-- starter circles and no direct writes
+select t.ok('c2: job and youth starter circles exist', (select count(*) from public.gr_groups where created_by is null and topic in ('pharmacy','freshers','skilled','interview','alerts','friends','college','talent','music','art','games','live','town')) >= 13);
+select t.ok('c2: no direct table writes', t.fails($$update public.gr_members set muted = true$$) and t.fails($$insert into public.gr_blocks(user_id, blocked_id) values (auth.uid(), gen_random_uuid())$$) and t.fails($$select * from public.gr_friend_links$$));
+
+reset role;
+
+$rxf_dry_68$;
+  -- ===== tests 99zu_learn_teach_bot.sql =====
+  EXECUTE $rxf_dry_69$
+reset role;
+select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
+-- Learn & Teach in WhatsApp (20261130170000_learn_teach_bot). Synthetic numbers and people only.
+-- e301 teacher (919000030001), e302 parent (919000030002); 919000030009 has no account.
+reset role;
+insert into auth.users(id, email) values
+  ('00000000-0000-0000-0000-00000000e301', 'ltw-teacher@test.local'),
+  ('00000000-0000-0000-0000-00000000e302', 'ltw-parent@test.local') on conflict do nothing;
+insert into public.wa_links(user_id, wa_number) values
+  ('00000000-0000-0000-0000-00000000e301', '919000030001'),
+  ('00000000-0000-0000-0000-00000000e302', '919000030002');
+grant usage on schema t to service_role;
+grant execute on all functions in schema t to service_role;
+create temp table ltw(k text primary key, val text);
+grant all on ltw to anon, authenticated, service_role;
+
+-- only the bot
+select t.as_user(null);
+select t.ok('ltw: visitors cannot call the bot functions', t.fails($$select public.lt_wa_browse(false)$$));
+select t.as_user('00000000-0000-0000-0000-00000000e302');
+select t.ok('ltw: signed-in people cannot call the bot functions', t.fails($$select public.lt_wa_my('919000030002')$$));
+select t.ok('ltw: nor read the chat steps', t.fails($$select * from public.lt_wa_state$$));
+
+reset role;
+set role service_role;
+select t.ok('ltw: no account = no card', public.lt_wa_my('919000030009') is null);
+select t.ok('ltw: no account cannot save a card', t.fails($$select public.lt_wa_save_teacher('919000030009', 'X Y', 'music', null, null, false, false)$$, 'no_account'));
+select public.lt_wa_state_set('919000030002', '{"step":"ask_name"}'::jsonb);
+select t.ok('ltw: chat step kept', public.lt_wa_state_get('919000030002')->>'step' = 'ask_name');
+select public.lt_wa_state_set('919000030002', '{}'::jsonb);
+select t.ok('ltw: empty step clears', public.lt_wa_state_get('919000030002') is null);
+
+-- teacher in chat
+select t.ok('ltw: phone in subjects refused', t.fails($$select public.lt_wa_save_teacher('919000030001', 'Lalitha', 'music', array['call 9876543210'], null, true, true)$$, 'no_phone'));
+select t.ok('ltw: card with promise and shared number', public.lt_wa_save_teacher('919000030001', 'Lalitha Madam', 'music', array['Veena', 'Singing'], 'Karimnagar', true, true));
+select t.ok('ltw: card shows promise and phone for herself', (public.lt_wa_my('919000030001')->'teacher'->>'kids_ok')::boolean
+  and public.lt_wa_my('919000030001')->'teacher'->>'phone' = '+919000030001');
+select t.ok('ltw: kids class announced from chat', public.lt_wa_announce('919000030001', 'batch', 'Veena for kids', 'Sat 4 pm', true, 6, 9) is not null);
+select t.ok('ltw: bad ages refused', t.fails($$select public.lt_wa_announce('919000030001', 'class', 'Veena class', null, true, 9, 6)$$, 'bad_ages'));
+select t.ok('ltw: kids list shows it, no phone', jsonb_array_length(public.lt_wa_browse(true, 'veena')) = 1 and position('9000030001' in public.lt_wa_browse(true)::text) = 0);
+insert into ltw values ('post', public.lt_wa_browse(true, 'veena')->0->>'id');
+
+-- parent asks in chat
+select t.ok('ltw: parent asks, teacher number returned for the alert', (public.lt_wa_ask('919000030002', (select val::uuid from ltw where k = 'post'), 'Anu', true)->>'teacher_wa') = '919000030001');
+select t.ok('ltw: asking twice refused', t.fails($$select public.lt_wa_ask('919000030002', (select val::uuid from ltw where k = 'post'), 'Anu', true)$$, 'already'));
+select t.ok('ltw: request is for a child', (public.lt_wa_my('919000030001')->'to_me'->0->>'for_child')::boolean);
+select t.ok('ltw: teacher sees no phone before yes', (public.lt_wa_my('919000030001')->'to_me'->0->>'phone') is null);
+select t.ok('ltw: parent sees no teacher phone before yes', (public.lt_wa_my('919000030002')->'mine'->0->>'phone') is null);
+insert into ltw values ('req', public.lt_wa_my('919000030001')->'to_me'->0->>'id');
+select t.ok('ltw: parent cannot accept for the teacher', t.fails($$select public.lt_wa_answer('919000030002', (select val::uuid from ltw where k = 'req'), true)$$, 'not_allowed'));
+select t.ok('ltw: teacher says yes; both numbers come back',
+  (select x->>'status' = 'accepted' and x->>'learner_wa' = '919000030002' and x->>'learner_phone' = '+919000030002' and x->>'teacher_phone' = '+919000030001'
+   from (select public.lt_wa_answer('919000030001', (select val::uuid from ltw where k = 'req'), true) x) s));
+select t.ok('ltw: removing a class from chat', public.lt_wa_remove('919000030001', (select val::uuid from ltw where k = 'post')));
+select t.ok('ltw: removing again refused', t.fails($$select public.lt_wa_remove('919000030001', (select val::uuid from ltw where k = 'post'))$$, 'not_found'));
+
+-- a teacher who does not share the number
+select t.ok('ltw: re-save without sharing clears the phone', public.lt_wa_save_teacher('919000030001', 'Lalitha Madam', 'music', array['Veena'], 'Karimnagar', true, false));
+select t.ok('ltw: phone gone', (public.lt_wa_my('919000030001')->'teacher'->>'phone') is null);
+reset role;
+
+reset role;
+
+$rxf_dry_69$;
+  -- ===== tests 99zv_temple_screen.sql =====
+  EXECUTE $rxf_dry_70$
+reset role;
+select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
+-- Temple Doorway screen (20261130141821_temple_screen). Synthetic numbers only.
+-- 919000040001 uploader (Ravi), 919000040002 devotee (Lakshmi), 919000040003 never opened Temple.
+reset role;
+insert into public.temple_bot_users(phone_e164, display_name, role, language, registered_at) values
+  ('919000040001', 'Ravi', 'uploader', 'en', now()), ('919000040002', 'Lakshmi', 'watcher', 'te', now());
+insert into public.temple_bot_users(phone_e164, display_name) values ('919000040004', 'Half');  -- not registered
+create temp table tsx(k text primary key, val text);
+grant all on tsx to anon, authenticated, service_role;
+
+-- tables stay closed
+select t.as_user(null);
+select t.ok('ts: visitors cannot read temple tables', t.fails($$select * from public.temple_web_devices$$) and t.fails($$select * from public.temple_outbox$$) and t.fails($$select * from public.temple_bot_users$$));
+select t.ok('ts: visitors cannot make screen codes', t.fails($$select public.temple_web_link_svc('919000040001')$$));
+select t.ok('ts: visitors cannot take the outbox', t.fails($$select * from public.temple_outbox_due_svc()$$));
+select t.ok('ts: helpers are private', t.fails($$select public.temple_phone(repeat('a', 64))$$) and t.fails($$select public.temple_kick()$$));
+
+-- bot makes one-time codes only for registered numbers
+reset role;
+set role service_role;
+select t.ok('ts: no code for a number that never registered', public.temple_web_link_svc('919000040003') is null and public.temple_web_link_svc('919000040004') is null);
+insert into tsx values ('c1', public.temple_web_link_svc('919000040001')), ('c2', public.temple_web_link_svc('919000040002')), ('c3', public.temple_web_link_svc('919000040002'));
+select t.ok('ts: code is 24 hex, only its hash stored', (select val from tsx where k = 'c1') ~ '^[0-9a-f]{24}$'
+  and not exists (select 1 from public.temple_web_codes where code_hash = (select val from tsx where k = 'c1')));
+
+-- the page swaps a code once for a device key
+select t.as_user(null);
+select t.ok('ts: bad code refused', t.fails($$select public.temple_web_claim('nothex')$$, 'bad_code') and t.fails($$select public.temple_web_claim(repeat('0', 24))$$, 'bad_code'));
+insert into tsx select 'k1', public.temple_web_claim((select val from tsx where k = 'c1'))->>'token';
+insert into tsx select 'k2', public.temple_web_claim((select val from tsx where k = 'c2'))->>'token';
+select t.ok('ts: a code works only once', t.fails(format('select public.temple_web_claim(%L)', (select val from tsx where k = 'c1')), 'bad_code'));
+select t.ok('ts: device key is 64 hex', (select val from tsx where k = 'k1') ~ '^[0-9a-f]{64}$');
+select t.ok('ts: unknown key is not signed in', t.fails($$select public.temple_web_me(repeat('a', 64))$$, 'not_signed_in'));
+select t.ok('ts: me shows name and role', public.temple_web_me((select val from tsx where k = 'k1'))->>'name' = 'Ravi'
+  and public.temple_web_me((select val from tsx where k = 'k1'))->>'role' = 'uploader');
+
+-- temples with information
+select t.ok('ts: link in temple info refused', t.fails(format('select public.temple_web_save_temple(%L, null, %L, %L, null, %L, null, null, null, null)',
+  (select val from tsx where k = 'k1'), 'Sri Rama Temple', 'Karimnagar', 'visit www.x.com'), 'no_links_or_phones'));
+select t.ok('ts: half a location refused', t.fails(format('select public.temple_web_save_temple(%L, null, %L, null, null, null, null, null, 18.4, null)',
+  (select val from tsx where k = 'k1'), 'Sri Rama Temple'), 'bad_location'));
+insert into tsx select 't1', public.temple_web_save_temple((select val from tsx where k = 'k1'), null, 'Sri Rama Temple', 'Karimnagar', 'Sri Rama',
+  'Old temple by the lake', 'Darshan 6 AM – 12 PM, 4 PM – 8 PM', 'Sri Rama Navami', 18.43, 79.12)::text;
+select t.ok('ts: temple page shows its information', public.temple_web_temple((select val from tsx where k = 't1')::uuid)->>'timings' like 'Darshan 6 AM%'
+  and public.temple_web_temple((select val from tsx where k = 't1')::uuid)->>'deity' = 'Sri Rama');
+select t.ok('ts: another person cannot edit it', t.fails(format('select public.temple_web_save_temple(%L, %L, %L, null, null, null, null, null, null, null)',
+  (select val from tsx where k = 'k2'), (select val from tsx where k = 't1'), 'Changed'), 'not_yours'));
+
+-- sharing events from the screen
+select t.ok('ts: non-YouTube link refused', t.fails(format('select public.temple_web_create_event(%L, %L, %L, %L, null, null, true)',
+  (select val from tsx where k = 'k1'), 'darshan', 'Morning aarti', 'https://evil.example/watch?v=dQw4w9WgXcQ'), 'bad_link'));
+select t.ok('ts: pooja needs a time ahead', t.fails(format('select public.temple_web_create_event(%L, %L, %L, null, null, now() - interval %L, false)',
+  (select val from tsx where k = 'k1'), 'family_pooja', 'Vratham', '3 hours'), 'bad_time'));
+insert into tsx select 'pub', public.temple_web_create_event((select val from tsx where k = 'k1'), 'darshan', 'Morning aarti',
+  'https://www.youtube.com/watch?v=dQw4w9WgXcQ', (select val from tsx where k = 't1')::uuid, null, true);
+insert into tsx select 'fam', public.temple_web_create_event((select val from tsx where k = 'k1'), 'family_pooja', 'Satyanarayana Vratham',
+  null, null, now() + interval '1 day', true);
+select t.ok('ts: codes look like TD-XXXXXX', (select val from tsx where k = 'pub') ~ '^TD-[A-Z2-9]{6}$');
+select t.ok('ts: a pooja is never public and waits', public.temple_web_event((select val from tsx where k = 'fam'))->>'is_public' = 'false'
+  and public.temple_web_event((select val from tsx where k = 'fam'))->>'status' = 'scheduled');
+select t.ok('ts: browse lists the public darshan and the temple, no phone numbers',
+  jsonb_array_length(public.temple_web_browse()->'live') = 1 and position('9000040001' in public.temple_web_browse()::text) = 0
+  and position('Satyanarayana' in public.temple_web_browse()::text) = 0);
+select t.ok('ts: event page has the YouTube id, not the owner number', public.temple_web_event((select val from tsx where k = 'pub'))->>'youtube_id' = 'dQw4w9WgXcQ'
+  and position('9000040001' in public.temple_web_event((select val from tsx where k = 'pub'))::text) = 0);
+
+-- devotee: join, praying, blessing (owner told through the outbox)
+select t.ok('ts: blessing with a phone number refused', t.fails(format('select public.temple_web_act(%L, %L, %L, %L)',
+  (select val from tsx where k = 'k2'), (select val from tsx where k = 'fam'), 'blessing', 'call 98765 43210'), 'bad_note'));
+select public.temple_web_act((select val from tsx where k = 'k2'), (select val from tsx where k = 'fam'), 'praying_now');
+select public.temple_web_act((select val from tsx where k = 'k2'), (select val from tsx where k = 'fam'), 'praying_now');
+select public.temple_web_act((select val from tsx where k = 'k2'), (select val from tsx where k = 'fam'), 'blessing', 'May the family be blessed');
+reset role;
+select t.ok('ts: acting with the code joins the event', exists (select 1 from public.temple_invites i join public.temple_events e on e.id = i.event_id
+  where e.code = (select val from tsx where k = 'fam') and i.phone_e164 = '919000040002'));
+select t.ok('ts: praying twice in an hour counts once', (select count(*) from public.temple_participation where watcher_phone_e164 = '919000040002' and action = 'praying_now') = 1);
+select t.ok('ts: owner gets one praying and one blessing message, in his language', (select count(*) from public.temple_outbox where to_phone = '919000040001') = 2
+  and exists (select 1 from public.temple_outbox where to_phone = '919000040001' and body like '🌸 Blessing from Lakshmi%May the family be blessed'));
+select t.as_user(null);
+select t.ok('ts: blessings show in the owner''s Temple Store', public.temple_web_me((select val from tsx where k = 'k1'))->'blessings'->0->>'note' = 'May the family be blessed');
+select t.ok('ts: joined pooja shows in the devotee''s Temple Store', jsonb_array_length(public.temple_web_me((select val from tsx where k = 'k2'))->'joined') = 1);
+
+-- owner: go live tells joiners; others cannot
+select t.ok('ts: only the owner manages', t.fails(format('select public.temple_web_set_event(%L, %L, %L)', (select val from tsx where k = 'k2'), (select val from tsx where k = 'fam'), 'cancelled'), 'not_yours'));
+select t.ok('ts: go live needs a link', t.fails(format('select public.temple_web_set_event(%L, %L, %L)', (select val from tsx where k = 'k1'), (select val from tsx where k = 'fam'), 'live'), 'bad_link'));
+select public.temple_web_set_event((select val from tsx where k = 'k1'), (select val from tsx where k = 'fam'), 'live', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ');
+reset role;
+select t.ok('ts: joiner gets a Telugu live message with the code', exists (select 1 from public.temple_outbox where to_phone = '919000040002' and kind = 'live'
+  and code = (select val from tsx where k = 'fam') and body like '%ఇప్పుడు ప్రత్యక్షం%'));
+set role service_role;
+select t.ok('ts: the bot takes the outbox once', (select count(*) from public.temple_outbox_due_svc()) = 3 and (select count(*) from public.temple_outbox_due_svc()) = 0);
+
+-- profile, report, sign out
+select t.as_user(null);
+select t.ok('ts: name with a link refused', t.fails(format('select public.temple_web_profile(%L, %L, %L, %L)', (select val from tsx where k = 'k2'), 'see bit.ly/x', 'te', 'watcher'), 'bad_name'));
+select t.ok('ts: profile saved', public.temple_web_profile((select val from tsx where k = 'k2'), 'Lakshmi Devi', 'en', 'watcher'));
+select t.ok('ts: cannot report a family event', t.fails(format('select public.temple_web_act(%L, %L, %L)', (select val from tsx where k = 'k2'), (select val from tsx where k = 'fam'), 'report'), 'not_found'));
+select t.ok('ts: sign out ends the key', public.temple_web_signout((select val from tsx where k = 'k2'))
+  and t.fails(format('select public.temple_web_me(%L)', (select val from tsx where k = 'k2')), 'not_signed_in'));
+select t.ok('ts: owner cancels', public.temple_web_set_event((select val from tsx where k = 'k1'), (select val from tsx where k = 'pub'), 'cancelled'));
+select t.ok('ts: cancelled event code stops working', public.temple_web_event((select val from tsx where k = 'pub')) is null);
+reset role;
+
+reset role;
+
+$rxf_dry_70$;
+  -- ===== tests 99zw_temple_decor.sql =====
+  EXECUTE $rxf_dry_71$
+reset role;
+select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
+-- Temple Doorway "Decorate & share" (20261201031816_temple_decor). Synthetic numbers only.
+-- 919000050001 uploader (Ravi), 919000050002 another person (Lakshmi).
+reset role;
+insert into public.temple_bot_users(phone_e164, display_name, role, language, registered_at) values
+  ('919000050001', 'Ravi', 'uploader', 'en', now()), ('919000050002', 'Lakshmi', 'watcher', 'te', now());
+insert into public.temple_events(owner_phone_e164, title, event_type, status, is_public, code, share_token, expires_at)
+  values ('919000050001', 'Morning aarti', 'darshan', 'live', true, 'TD-DEC2RM', repeat('ab', 16), now() + interval '1 day');
+create temp table tdx(k text primary key, val text);
+grant all on tdx to anon, authenticated, service_role;
+set role service_role;
+insert into tdx values ('c1', public.temple_web_link_svc('919000050001')), ('c2', public.temple_web_link_svc('919000050002'));
+select t.as_user(null);
+insert into tdx select 'k1', public.temple_web_claim((select val from tdx where k = 'c1'))->>'token';
+insert into tdx select 'k2', public.temple_web_claim((select val from tdx where k = 'c2'))->>'token';
+
+-- tables and helpers stay closed
+select t.ok('td: visitors cannot read decor tables', t.fails($$select * from public.temple_decor$$) and t.fails($$select * from public.temple_decor_photos$$));
+select t.ok('td: shape check is private', t.fails($$select public.temple_decor_ok('{}'::jsonb)$$));
+
+-- owner reads and saves
+select t.ok('td: owner sees no decor yet, and the share token', (public.temple_web_decor((select val from tdx where k = 'k1'), 'TD-DEC2RM'))->>'version' = '0'
+  and (public.temple_web_decor((select val from tdx where k = 'k1'), 'TD-DEC2RM'))->>'share_token' = repeat('ab', 16));
+select t.ok('td: someone else cannot read it', t.fails(format('select public.temple_web_decor(%L, %L)', (select val from tdx where k = 'k2'), 'TD-DEC2RM'), 'not_yours'));
+select t.ok('td: not signed in', t.fails($$select public.temple_web_decor(repeat('a', 64), 'TD-DEC2RM')$$, 'not_signed_in'));
+select t.ok('td: save works and counts versions',
+  public.temple_web_save_decor((select val from tdx where k = 'k1'), 'TD-DEC2RM', '{"theme":"deepam","frame":"kumkum","slokas":["sh1","al1"],"occasion":"festival","show_name":true}'::jsonb) = 1
+  and public.temple_web_save_decor((select val from tdx where k = 'k1'), 'TD-DEC2RM', '{"theme":"lotus","slokas":["la1"]}'::jsonb) = 2);
+select t.ok('td: someone else cannot save', t.fails(format('select public.temple_web_save_decor(%L, %L, %L::jsonb)', (select val from tdx where k = 'k2'), 'TD-DEC2RM', '{"theme":"lotus"}'), 'not_yours'));
+select t.ok('td: unknown theme refused', t.fails(format('select public.temple_web_save_decor(%L, %L, %L::jsonb)', (select val from tdx where k = 'k1'), 'TD-DEC2RM', '{"theme":"neon"}'), 'bad_choice'));
+select t.ok('td: four slokas refused', t.fails(format('select public.temple_web_save_decor(%L, %L, %L::jsonb)', (select val from tdx where k = 'k1'), 'TD-DEC2RM', '{"slokas":["ga1","ga2","sh1","sh2"]}'), 'bad_choice'));
+select t.ok('td: a phone number in own lines refused', t.fails(format('select public.temple_web_save_decor(%L, %L, %L::jsonb)', (select val from tdx where k = 'k1'), 'TD-DEC2RM', '{"own_lines":"call 98765 43210"}'), 'bad_choice'));
+select t.ok('td: a link in family names refused', t.fails(format('select public.temple_web_save_decor(%L, %L, %L::jsonb)', (select val from tdx where k = 'k1'), 'TD-DEC2RM', '{"family":"see www.x.com"}'), 'bad_choice'));
+select t.ok('td: unknown keys refused', t.fails(format('select public.temple_web_save_decor(%L, %L, %L::jsonb)', (select val from tdx where k = 'k1'), 'TD-DEC2RM', '{"script":"x"}'), 'bad_choice'));
+select t.ok('td: show flags must be true/false', t.fails(format('select public.temple_web_save_decor(%L, %L, %L::jsonb)', (select val from tdx where k = 'k1'), 'TD-DEC2RM', '{"show_time":"yes"}'), 'bad_choice'));
+
+-- photos: at most five per event, paths in the event's own folder shape
+reset role;
+select t.ok('td: bucket is private, photos only', (select not public and allowed_mime_types = array['image/jpeg','image/png','image/webp'] from storage.buckets where id = 'temple-media'));
+insert into public.temple_decor_photos(event_id, path, mime, sort)
+  select e.id, e.id::text || '/' || gen_random_uuid()::text || '.jpg', 'image/jpeg', g from public.temple_events e, generate_series(1, 5) g where e.code = 'TD-DEC2RM';
+select t.ok('td: five photos fit, a sixth is refused', (select count(*) from public.temple_decor_photos p join public.temple_events e on e.id = p.event_id where e.code = 'TD-DEC2RM') = 5
+  and t.fails($$insert into public.temple_decor_photos(event_id, path, mime) select id, id::text || '/' || gen_random_uuid()::text || '.jpg', 'image/jpeg' from public.temple_events where code = 'TD-DEC2RM'$$, 'photo_limit'));
+select t.ok('td: a path outside the shape is refused', t.fails($$insert into public.temple_decor_photos(event_id, path, mime) select id, '../x.jpg', 'image/jpeg' from public.temple_events where code = 'TD-DEC2RM'$$));
+select t.ok('td: owner page data counts photos', (select public.temple_web_decor((select val from tdx where k = 'k1'), 'TD-DEC2RM'))->>'photos' = '5');
+insert into tdx select 'eid', id::text from public.temple_events where code = 'TD-DEC2RM';
+delete from public.temple_events where code = 'TD-DEC2RM';
+select t.ok('td: deleting the event removes its decor and photo rows',
+  not exists (select 1 from public.temple_decor where event_id = (select val from tdx where k = 'eid')::uuid)
+  and not exists (select 1 from public.temple_decor_photos where event_id = (select val from tdx where k = 'eid')::uuid));
+
+reset role;
+
+$rxf_dry_71$;
+  -- ===== tests 99zx_temple_pujari.sql =====
+  EXECUTE $rxf_dry_72$
+reset role;
+select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
+-- Temple Doorway Pujari (20261201121000_temple_pujari). Synthetic numbers only.
+-- 919000060001 Owner (added the temple), 919000060002 Pujari (asks), 919000060003 stranger, 919000060004 devotee.
+reset role;
+insert into public.temple_bot_users(phone_e164, display_name, role, language, registered_at) values
+  ('919000060001', 'Owner', 'uploader', 'te', now()), ('919000060002', 'Pujari', 'watcher', 'te', now()),
+  ('919000060003', 'Stranger', 'watcher', 'en', now()), ('919000060004', 'Devotee', 'watcher', 'te', now());
+insert into public.temple_temples(name, town, added_by) values ('Test Rajarajeshwara', 'Vemulawada', '919000060001');
+insert into public.temple_events(owner_phone_e164, title, event_type, status, is_public, code, share_token, expires_at, temple_id)
+  select '919000060001', 'Aarti', 'darshan', 'live', true, 'TD-PUJ2RM', repeat('cd', 16), now() + interval '1 day', id from public.temple_temples where name = 'Test Rajarajeshwara';
+insert into public.temple_invites(event_id, phone_e164) select id, '919000060004' from public.temple_events where code = 'TD-PUJ2RM';
+create temp table tpj(k text primary key, val text);
+grant all on tpj to anon, authenticated, service_role;
+insert into tpj select 'tid', id::text from public.temple_temples where name = 'Test Rajarajeshwara';
+set role service_role;
+insert into tpj values ('c2', public.temple_web_link_svc('919000060002')), ('c3', public.temple_web_link_svc('919000060003')), ('c1', public.temple_web_link_svc('919000060001'));
+select t.as_user(null);
+insert into tpj select 'k2', public.temple_web_claim((select val from tpj where k = 'c2'))->>'token';
+insert into tpj select 'k3', public.temple_web_claim((select val from tpj where k = 'c3'))->>'token';
+insert into tpj select 'k1', public.temple_web_claim((select val from tpj where k = 'c1'))->>'token';
+
+select t.ok('pj: tables closed to visitors', t.fails($$select * from public.temple_pujaris$$) and t.fails($$select * from public.temple_sevas$$) and t.fails($$select * from public.temple_announcements$$));
+select t.ok('pj: the private function is closed to visitors', t.fails($$select public.temple_pj_do('919000060002', 'mine')$$));
+select t.ok('pj: not signed in', t.fails($$select public.temple_web_pj(repeat('a', 64))$$, 'not_signed_in'));
+select t.ok('pj: a stranger cannot edit', t.fails(format('select public.temple_web_pj_do(%L, %L, %L::uuid, %L::jsonb)', (select val from tpj where k = 'k3'), 'seva_add', (select val from tpj where k = 'tid'), '{"at":"05:30","name":"Suprabhatam"}'), 'not_pujari'));
+select t.ok('pj: a request waits for the owner', (public.temple_web_pj_do((select val from tpj where k = 'k2'), 'request', (select val from tpj where k = 'tid')::uuid))->>'result' = 'pending');
+select t.ok('pj: the owner sees the request', jsonb_array_length((public.temple_web_pj((select val from tpj where k = 'k1')))->'pending') = 1);
+select t.ok('pj: a waiting person cannot edit yet', t.fails(format('select public.temple_web_pj_do(%L, %L, %L::uuid, %L::jsonb)', (select val from tpj where k = 'k2'), 'seva_add', (select val from tpj where k = 'tid'), '{"at":"05:30","name":"Suprabhatam"}'), 'not_pujari'));
+select t.ok('pj: only the owner approves', t.fails(format('select public.temple_web_pj_do(%L, %L, %L::uuid, %L::jsonb)', (select val from tpj where k = 'k2'), 'decide', (select val from tpj where k = 'tid'), '{"pujari":"919000060002","ok":true}'), 'not_owner'));
+select t.ok('pj: owner approves', (public.temple_web_pj_do((select val from tpj where k = 'k1'), 'decide', (select val from tpj where k = 'tid')::uuid, '{"pujari":"919000060002","ok":true}'))->>'result' = 'approved');
+select t.ok('pj: approved Pujari sees the temple', jsonb_array_length((public.temple_web_pj((select val from tpj where k = 'k2')))->'mine') = 1);
+select t.ok('pj: seva added', (public.temple_web_pj_do((select val from tpj where k = 'k2'), 'seva_add', (select val from tpj where k = 'tid')::uuid, '{"at":"05:30","name":"Suprabhatam"}')) ? 'id');
+select t.ok('pj: a bad time or a link is refused', t.fails(format('select public.temple_web_pj_do(%L, %L, %L::uuid, %L::jsonb)', (select val from tpj where k = 'k2'), 'seva_add', (select val from tpj where k = 'tid'), '{"at":"25:30","name":"X seva"}'), 'bad_seva')
+  and t.fails(format('select public.temple_web_pj_do(%L, %L, %L::uuid, %L::jsonb)', (select val from tpj where k = 'k2'), 'seva_add', (select val from tpj where k = 'tid'), '{"at":"06:30","name":"visit www.example.com"}'), 'bad_seva'));
+select t.ok('pj: home lists the seva and the devotee', (public.temple_web_pj_do((select val from tpj where k = 'k2'), 'home', (select val from tpj where k = 'tid')::uuid))->'sevas'->0->>'at' = '05:30'
+  and (public.temple_web_pj_do((select val from tpj where k = 'k2'), 'home', (select val from tpj where k = 'tid')::uuid))->>'devotees' = '1');
+select t.ok('pj: details saved, links refused', (public.temple_web_pj_do((select val from tpj where k = 'k2'), 'info', (select val from tpj where k = 'tid')::uuid, '{"deity":"Shiva","about":"Old temple","timings":"5 AM - 9 PM","festivals":"Maha Shivaratri"}'))->>'ok' = 'true'
+  and t.fails(format('select public.temple_web_pj_do(%L, %L, %L::uuid, %L::jsonb)', (select val from tpj where k = 'k2'), 'info', (select val from tpj where k = 'tid'), '{"about":"call 9876543210"}'), 'no_links_or_phones'));
+select t.ok('pj: announcement reaches the devotee only', (public.temple_web_pj_do((select val from tpj where k = 'k2'), 'announce', (select val from tpj where k = 'tid')::uuid, '{"body":"Maha Shivaratri pooja at 6 PM"}'))->>'sent' = '1');
+reset role;
+select t.ok('pj: the message was queued for the devotee', (select count(*) from public.temple_outbox where to_phone = '919000060004' and kind = 'announce') = 1);
+set role service_role;
+select t.as_user(null);
+select t.ok('pj: three a day, then slow down', (public.temple_web_pj_do((select val from tpj where k = 'k2'), 'announce', (select val from tpj where k = 'tid')::uuid, '{"body":"Second notice here"}'))->>'sent' = '1'
+  and (public.temple_web_pj_do((select val from tpj where k = 'k2'), 'announce', (select val from tpj where k = 'tid')::uuid, '{"body":"Third notice here"}'))->>'sent' = '1'
+  and t.fails(format('select public.temple_web_pj_do(%L, %L, %L::uuid, %L::jsonb)', (select val from tpj where k = 'k2'), 'announce', (select val from tpj where k = 'tid'), '{"body":"Fourth notice here"}'), 'too_often'));
+select t.ok('pj: owner removes a Pujari and the Pujari loses access', (public.temple_web_pj_do((select val from tpj where k = 'k1'), 'decide', (select val from tpj where k = 'tid')::uuid, '{"pujari":"919000060002","ok":false}'))->>'result' = 'removed'
+  and t.fails(format('select public.temple_web_pj_do(%L, %L, %L::uuid)', (select val from tpj where k = 'k2'), 'home', (select val from tpj where k = 'tid')), 'not_pujari'));
+select t.ok('pj: a removed person cannot ask again', t.fails(format('select public.temple_web_pj_do(%L, %L, %L::uuid)', (select val from tpj where k = 'k2'), 'request', (select val from tpj where k = 'tid')), 'not_allowed'));
+reset role;
+delete from public.temple_bot_users where phone_e164 in ('919000060001', '919000060002', '919000060003', '919000060004');
+select t.ok('pj: deleting people clears their Pujari rows and the temple', not exists (select 1 from public.temple_pujaris where phone_e164 like '9190000600%')
+  and not exists (select 1 from public.temple_sevas where temple_id::text = (select val from tpj where k = 'tid')));
+
+reset role;
+
+$rxf_dry_72$;
+  -- ===== tests 99zy_temple_space_stories_rights.sql =====
+  EXECUTE $rxf_dry_73$
+reset role;
+select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
+-- Sanatana AI temple stories and photo rights (20261203124234). Synthetic numbers only.
+-- 919000070001 Pujari-owner (added the temple), 919000070002 devotee.
+reset role;
+insert into public.temple_bot_users(phone_e164, display_name, role, language, registered_at) values
+  ('919000070001', 'Owner', 'uploader', 'te', now()), ('919000070002', 'Devotee', 'watcher', 'te', now());
+insert into public.temple_temples(name, town, added_by) values ('Test Space Temple', 'Karimnagar', '919000070001');
+create temp table tsm(k text primary key, val text);
+grant all on tsm to anon, authenticated, service_role;
+insert into tsm select 'tid', id::text from public.temple_temples where name = 'Test Space Temple';
+set role service_role;
+insert into tsm values ('c1', public.temple_web_link_svc('919000070001')), ('c2', public.temple_web_link_svc('919000070002'));
+select t.as_user(null);
+insert into tsm select 'k1', public.temple_web_claim((select val from tsm where k = 'c1'))->>'token';
+insert into tsm select 'k2', public.temple_web_claim((select val from tsm where k = 'c2'))->>'token';
+
+select t.ok('ss: story table closed to visitors', t.fails($$select * from public.temple_space_story$$));
+select t.ok('sm: the old function is closed to visitors', t.fails($$select public.temple_space_do_v1(repeat('a', 64), 'me')$$));
+select t.ok('sm: not signed in', t.fails($$select public.temple_space_do(repeat('a', 64), 'me')$$, 'not_signed_in'));
+select t.ok('sm: old operations still work (me)', (public.temple_space_do((select val from tsm where k = 'k2'), 'me')) ? 'admin');
+
+select t.ok('sm: a devotee cannot add temple stories',
+  t.fails(format('select public.temple_space_do(%L, %L, %L::uuid, %L::jsonb)', (select val from tsm where k = 'k2'), 'story_add', (select val from tsm where k = 'tid')::uuid, '{"kind":"legend","body":"A long local legend of the temple"}'), 'not_pujari'));
+select t.ok('sm: history needs a source, a legend does not',
+  t.fails(format('select public.temple_space_do(%L, %L, %L::uuid, %L::jsonb)', (select val from tsm where k = 'k1'), 'story_add', (select val from tsm where k = 'tid')::uuid, '{"kind":"history","body":"Built by the Chalukyas in an early century"}'))
+  and (public.temple_space_do((select val from tsm where k = 'k1'), 'story_add', (select val from tsm where k = 'tid')::uuid, '{"kind":"history","body":"Built by the Chalukyas in an early century","source":"State archaeology survey"}'::jsonb)) ? 'id'
+  and (public.temple_space_do((select val from tsm where k = 'k1'), 'story_add', (select val from tsm where k = 'tid')::uuid, '{"kind":"legend","body":"People say the lamp has burned for ages"}'::jsonb)) ? 'id');
+select t.ok('sm: the public view shows history and legend apart',
+  jsonb_array_length(public.temple_space_public((select val from tsm where k = 'tid')::uuid)->'stories') = 2
+  and (select count(*) from jsonb_array_elements(public.temple_space_public((select val from tsm where k = 'tid')::uuid)->'stories') x where x->>'kind' = 'history' and x->>'source' is not null) = 1);
+select t.ok('sm: a Pujari photo needs a rights statement',
+  t.fails(format('select public.temple_space_do(%L, %L, %L::uuid, %L::jsonb)', (select val from tsm where k = 'k1'), 'media_add', (select val from tsm where k = 'tid')::uuid, '{"kind":"photo","image":"data:image/jpeg;base64,AAAA"}'), 'rights_needed'));
+select t.ok('sm: a Pujari photo with rights is published at once',
+  (public.temple_space_do((select val from tsm where k = 'k1'), 'media_add', (select val from tsm where k = 'tid')::uuid, '{"kind":"photo","rights":"own","image":"data:image/jpeg;base64,AAAA"}'::jsonb)->>'status') = 'approved');
+select t.ok('sm: and shows as a temple photo with its rights',
+  jsonb_array_length(public.temple_space_public((select val from tsm where k = 'tid')::uuid)->'media') >= 1
+  and (public.temple_space_public((select val from tsm where k = 'tid')::uuid)->'media'->0->>'rights') = 'own');
+
+reset role;
+
+$rxf_dry_73$;
+  -- ===== tests 99zz_temple_space_kshetra.sql =====
+  EXECUTE $rxf_dry_74$
+reset role;
+select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
+-- Sanatana AI nationwide centres (20261203132635). Synthetic numbers only.
+-- 919000080001 editor, 919000080002 devotee.
+reset role;
+insert into public.temple_bot_users(phone_e164, display_name, role, language, registered_at) values
+  ('919000080001', 'Editor', 'uploader', 'te', now()), ('919000080002', 'Devotee', 'watcher', 'te', now());
+insert into public.temple_space_editors(phone_e164) values ('919000080001');
+create temp table tsk(k text primary key, val text);
+grant all on tsk to anon, authenticated, service_role;
+set role service_role;
+insert into tsk values ('c1', public.temple_web_link_svc('919000080001')), ('c2', public.temple_web_link_svc('919000080002'));
+select t.as_user(null);
+insert into tsk select 'k1', public.temple_web_claim((select val from tsk where k = 'c1'))->>'token';
+insert into tsk select 'k2', public.temple_web_claim((select val from tsk where k = 'c2'))->>'token';
+
+select t.ok('sk: tables closed to visitors', t.fails($$select * from public.temple_space_kshetra$$) and t.fails($$select * from public.temple_space_editors$$));
+select t.ok('sk: empty list is empty', jsonb_array_length(public.temple_space_kshetras()) = 0);
+select t.ok('sk: editor flag', (public.temple_space_kshetra_do((select val from tsk where k = 'k1'), 'me')->>'editor') = 'true'
+  and (public.temple_space_kshetra_do((select val from tsk where k = 'k2'), 'me')->>'editor') = 'false');
+select t.ok('sk: a devotee cannot save', t.fails(format('select public.temple_space_kshetra_do(%L, %L, %L::jsonb)', (select val from tsk where k = 'k2'), 'save',
+  '{"id":"kashi","name":"Kashi","place":"Varanasi","state":"UP","deity":"Shiva","known":"Jyotirlinga"}'), 'not_editor'));
+select public.temple_space_kshetra_do((select val from tsk where k = 'k1'), 'save', '{"id":"kashi","name":"Kashi","place":"Varanasi","state":"UP","deity":"Shiva","known":"Jyotirlinga"}'::jsonb);
+select t.ok('sk: editor saves, public sees it', jsonb_array_length(public.temple_space_kshetras()) = 1);
+select t.ok('sk: links and phones refused', t.fails(format('select public.temple_space_kshetra_do(%L, %L, %L::jsonb)', (select val from tsk where k = 'k1'), 'save',
+  '{"id":"x1","name":"Call 9876543210","place":"A1","state":"B1","deity":"C1","known":"D1"}')) );
+select public.temple_space_kshetra_do((select val from tsk where k = 'k1'), 'hide', '{"id":"kashi"}'::jsonb);
+select t.ok('sk: hide removes it from the public list', jsonb_array_length(public.temple_space_kshetras()) = 0);
+select public.temple_space_kshetra_do((select val from tsk where k = 'k1'), 'show', '{"id":"kashi"}'::jsonb);
+select t.ok('sk: show brings it back', jsonb_array_length(public.temple_space_kshetras()) = 1);
+
+reset role;
+
+$rxf_dry_74$;
+  -- ===== tests 99zza_ananda_rooms.sql =====
+  EXECUTE $rxf_dry_75$
+reset role;
+select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
+-- Ananda Vedika rooms (20261203150426). Synthetic numbers only: 919000090001 host, 919000090002 guest, 919000090003 stranger.
+reset role;
+insert into public.temple_bot_users(phone_e164, display_name, role, language, registered_at) values
+  ('919000090001', 'Host', 'watcher', 'te', now()), ('919000090002', 'Guest', 'watcher', 'te', now()), ('919000090003', 'Stranger', 'watcher', 'te', now());
+create temp table anr(k text primary key, val text);
+grant all on anr to anon, authenticated, service_role;
+set role service_role;
+insert into anr values ('c1', public.temple_web_link_svc('919000090001')), ('c2', public.temple_web_link_svc('919000090002')), ('c3', public.temple_web_link_svc('919000090003'));
+select t.as_user(null);
+insert into anr select 'k1', public.temple_web_claim((select val from anr where k = 'c1'))->>'token';
+insert into anr select 'k2', public.temple_web_claim((select val from anr where k = 'c2'))->>'token';
+insert into anr select 'k3', public.temple_web_claim((select val from anr where k = 'c3'))->>'token';
+set role service_role;
+insert into anr select 'room', public.ananda_room_do((select val from anr where k = 'k1'), 'create', '{"game":36,"name":"Amma"}'::jsonb)->>'code';
+
+select t.as_user(null);
+select t.ok('ar: visitors cannot read tables or call the function', t.fails($$select * from public.ananda_room$$) and t.fails($$select public.ananda_room_do('x', 'state')$$));
+set role service_role;
+select t.ok('ar: room code has six safe letters', (select val from anr where k = 'room') ~ '^[A-Z2-9]{6}$');
+select t.ok('ar: a stranger cannot read before joining', t.fails(format('select public.ananda_room_do(%L, %L, %L::jsonb)', (select val from anr where k = 'k3'), 'state', jsonb_build_object('code', (select val from anr where k = 'room'))::text), 'not_member'));
+select public.ananda_room_do((select val from anr where k = 'k2'), 'join', jsonb_build_object('code', (select val from anr where k = 'room'), 'name', 'Raju'));
+select t.ok('ar: guest joins by code and sees two members', jsonb_array_length(public.ananda_room_do((select val from anr where k = 'k2'), 'state', jsonb_build_object('code', (select val from anr where k = 'room')))->'members') = 2);
+select public.ananda_room_do((select val from anr where k = 'k2'), 'say', jsonb_build_object('code', (select val from anr where k = 'room'), 'id', '00000000-0000-4000-8000-000000000001', 'text', 'Once there was a bird'));
+select public.ananda_room_do((select val from anr where k = 'k2'), 'say', jsonb_build_object('code', (select val from anr where k = 'room'), 'id', '00000000-0000-4000-8000-000000000001', 'text', 'Once there was a bird'));
+select t.ok('ar: a retried message is stored once', jsonb_array_length(public.ananda_room_do((select val from anr where k = 'k1'), 'state', jsonb_build_object('code', (select val from anr where k = 'room')))->'moves') = 1);
+select t.ok('ar: state never contains phone numbers', public.ananda_room_do((select val from anr where k = 'k1'), 'state', jsonb_build_object('code', (select val from anr where k = 'room')))::text !~ '9190000900');
+select t.ok('ar: phone numbers and links refused in text', t.fails(format('select public.ananda_room_do(%L, %L, %L::jsonb)', (select val from anr where k = 'k2'), 'say',
+  jsonb_build_object('code', (select val from anr where k = 'room'), 'id', '00000000-0000-4000-8000-000000000002', 'text', 'call 9876543210')::text), 'bad_text'));
+select t.ok('ar: bad game number refused', t.fails(format('select public.ananda_room_do(%L, %L, %L::jsonb)', (select val from anr where k = 'k1'), 'create', '{"game":101,"name":"A"}'), 'bad_game'));
+select t.ok('ar: wrong code is room_gone', t.fails(format('select public.ananda_room_do(%L, %L, %L::jsonb)', (select val from anr where k = 'k3'), 'join', '{"code":"ZZZZZZ","name":"X"}'), 'room_gone'));
+update public.ananda_room set expires_at = now() - interval '1 minute' where code = (select val from anr where k = 'room');
+select t.ok('ar: expired rooms are gone', t.fails(format('select public.ananda_room_do(%L, %L, %L::jsonb)', (select val from anr where k = 'k1'), 'state', jsonb_build_object('code', (select val from anr where k = 'room'))::text), 'room_gone'));
+select public.ananda_room_do((select val from anr where k = 'k1'), 'create', '{"game":1,"name":"B"}'::jsonb);
+select t.ok('ar: creating a room purges expired ones', not exists (select 1 from public.ananda_room where code = (select val from anr where k = 'room')));
+
+reset role;
+
+$rxf_dry_75$;
+  -- ===== tests 99zzb_rx_desk.sql =====
+  EXECUTE $rxf_dry_76$
+reset role;
+select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
+-- Rx Desk delegation + benefits (20261204180240). Synthetic data only.
+insert into auth.users(id, email) values
+  ('00000000-0000-0000-0000-0000000d0e01', 'rxd-owner@example.test'),
+  ('00000000-0000-0000-0000-0000000d0e02', 'rxd-pharm@example.test'),
+  ('00000000-0000-0000-0000-0000000d0e03', 'rxd-staff@example.test'),
+  ('00000000-0000-0000-0000-0000000d0e04', 'rxd-other@example.test');
+insert into public.businesses(id, kind, legal_name) values
+  ('0000000d-0000-0000-0000-0000000000b1', 'chemist', 'Rxd Test Shop'),
+  ('0000000d-0000-0000-0000-0000000000b2', 'chemist', 'Rxd Other Shop');
+insert into public.business_members(business_id, user_id, role) values
+  ('0000000d-0000-0000-0000-0000000000b1', '00000000-0000-0000-0000-0000000d0e01', 'owner'),
+  ('0000000d-0000-0000-0000-0000000000b1', '00000000-0000-0000-0000-0000000d0e02', 'staff'),
+  ('0000000d-0000-0000-0000-0000000000b1', '00000000-0000-0000-0000-0000000d0e03', 'staff'),
+  ('0000000d-0000-0000-0000-0000000000b2', '00000000-0000-0000-0000-0000000d0e04', 'owner');
+create temporary table rxdx(k text primary key, v text);
+grant all on rxdx to authenticated, anon;
+
+select t.ok('rxd: visitors cannot read tasks, staff or benefits',
+  not has_table_privilege('anon', 'public.rxd_tasks', 'SELECT') and not has_table_privilege('anon', 'public.rxd_benefits', 'SELECT')
+  and not has_table_privilege('anon', 'public.rxd_staff', 'SELECT'));
+select t.ok('rxd: no direct writes for signed-in people',
+  not has_table_privilege('authenticated', 'public.rxd_tasks', 'INSERT') and not has_table_privilege('authenticated', 'public.rxd_tasks', 'UPDATE')
+  and not has_table_privilege('authenticated', 'public.rxd_benefits', 'INSERT') and not has_table_privilege('authenticated', 'public.rxd_staff', 'INSERT'));
+select t.ok('rxd: RLS on all three tables', (select bool_and(relrowsecurity) from pg_class where oid in
+  ('public.rxd_tasks'::regclass, 'public.rxd_benefits'::regclass, 'public.rxd_staff'::regclass)));
+select t.ok('rxd: evidence bucket is private and limits file types',
+  (select not public and allowed_mime_types is not null from storage.buckets where id = 'rxd-evidence'));
+select t.ok('rxd: visitors cannot call the task functions', not has_function_privilege('anon', 'public.rxd_create_task(uuid, text, text, text, uuid, timestamptz)', 'EXECUTE'));
+select t.ok('rxd: audit helper is not callable directly', not has_function_privilege('authenticated', 'public.rxd_log(uuid, uuid, text, jsonb)', 'EXECUTE'));
+
+-- automatic checks (same cases as rx-desk.test.ts)
+select t.ok('check: complete availability passes', (public.rxd_check('availability_check', '{"checked":10,"available":8,"missing":2}', 0)->>'ok')::boolean);
+select t.ok('check: counts that do not add up are flagged', public.rxd_check('availability_check', '{"checked":10,"available":8,"missing":1}', 0)->'problems' ? 'counts_dont_add_up');
+select t.ok('check: missing required number flagged', public.rxd_check('invoice_photo', '{}', 1)->'problems' ? 'missing:invoices');
+select t.ok('check: photo task without photo flagged', public.rxd_check('shortage_photo', '{}', 0)->'problems' ? 'photo_missing');
+select t.ok('check: near-expiry found needs a photo', public.rxd_check('expiry_check', '{"checked":20,"near_expiry":3}', 0)->'problems' ? 'photo_missing');
+select t.ok('check: closing without cash or UPI flagged', public.rxd_check('daily_closing', '{"expenses":200}', 0)->'problems' ? 'cash_missing');
+select t.ok('check: staff "not sure" is flagged', public.rxd_check('daily_closing', '{"cash":5000,"unsure":true}', 0)->'problems' ? 'staff_unsure');
+select t.ok('check: negative number flagged', public.rxd_check('daily_closing', '{"cash":-5}', 0)->'problems' ? 'negative:cash');
+select t.ok('check: unknown field refused', t.fails($$select public.rxd_check('daily_closing', '{"profit":5}', 0)$$, 'bad_evidence'));
+select t.ok('check: fractional count refused', t.fails($$select public.rxd_check('stock_count', '{"counted":1.5,"mismatches":0}', 0)$$, 'bad_evidence'));
+select t.ok('check: custom task needs a note', public.rxd_check('custom', '{"note":" "}', 1)->'problems' ? 'note_missing');
+
+-- owner marks the pharmacist and creates tasks
+select t.as_user('00000000-0000-0000-0000-0000000d0e01');
+select t.ok('owner marks a qualified pharmacist', not t.fails($$select public.rxd_set_staff('0000000d-0000-0000-0000-0000000000b1', '00000000-0000-0000-0000-0000000d0e02', true)$$));
+select t.ok('cannot mark someone outside the shop', t.fails($$select public.rxd_set_staff('0000000d-0000-0000-0000-0000000000b1', '00000000-0000-0000-0000-0000000d0e04', true)$$, 'not_member'));
+select t.ok('staff list shows the marker', (select pharmacist from public.rxd_list_staff('0000000d-0000-0000-0000-0000000000b1') where user_id = '00000000-0000-0000-0000-0000000d0e02'));
+insert into rxdx values ('t1', public.rxd_create_task('0000000d-0000-0000-0000-0000000000b1', 'availability_check', 'Check 10 fast movers', null, '00000000-0000-0000-0000-0000000d0e03', now() + interval '4 hours'));
+insert into rxdx values ('t2', public.rxd_create_task('0000000d-0000-0000-0000-0000000000b1', 'shortage_photo', 'Photo of shortage book', null, '00000000-0000-0000-0000-0000000d0e03', now() + interval '4 hours'));
+select t.ok('regulated task refused for a non-pharmacist', t.fails($$select public.rxd_create_task('0000000d-0000-0000-0000-0000000000b1', 'special_register', 'H1 register check', null, '00000000-0000-0000-0000-0000000d0e03', now() + interval '1 day')$$, 'needs_pharmacist'));
+select t.ok('regulated task allowed for the pharmacist', not t.fails($$select public.rxd_create_task('0000000d-0000-0000-0000-0000000000b1', 'special_register', 'H1 register check', null, '00000000-0000-0000-0000-0000000d0e02', now() + interval '1 day')$$));
+select t.ok('assignee must be in the shop', t.fails($$select public.rxd_create_task('0000000d-0000-0000-0000-0000000000b1', 'custom', 'X task', null, '00000000-0000-0000-0000-0000000d0e04', now() + interval '1 day')$$, 'not_member'));
+select t.ok('due date far away refused', t.fails($$select public.rxd_create_task('0000000d-0000-0000-0000-0000000000b1', 'custom', 'X task', null, '00000000-0000-0000-0000-0000000d0e03', now() + interval '60 days')$$, 'bad_due'));
+select t.ok('unknown kind refused', t.fails($$select public.rxd_create_task('0000000d-0000-0000-0000-0000000000b1', 'dispense', 'X task', null, '00000000-0000-0000-0000-0000000d0e03', now() + interval '1 day')$$));
+
+-- staff see only their own tasks; cannot create
+select t.as_user('00000000-0000-0000-0000-0000000d0e03');
+select t.ok('staff sees only tasks assigned to them', (select count(*) = 2 from public.rxd_tasks));
+select t.ok('staff cannot create tasks', t.fails($$select public.rxd_create_task('0000000d-0000-0000-0000-0000000000b1', 'custom', 'Self task', null, '00000000-0000-0000-0000-0000000d0e03', now() + interval '1 day')$$, 'not_allowed'));
+select t.ok('staff cannot read benefits', (select count(*) = 0 from public.rxd_benefits));
+select t.ok('staff starts the task', public.rxd_start_task((select v::uuid from rxdx where k = 't1')) = 'ok');
+select t.ok('made-up photo path refused', t.fails(format($$select public.rxd_submit_task(%L, '{"checked":10,"available":8,"missing":2}', array[%L])$$,
+  (select v from rxdx where k = 't1'), '0000000d-0000-0000-0000-0000000000b1/' || (select v from rxdx where k = 't1') || '/00000000-0000-0000-0000-000000000000.jpg'), 'bad_photo'));
+select t.ok('staff can upload evidence for their task', not t.fails(format($$insert into storage.objects(bucket_id, name) values ('rxd-evidence', %L)$$,
+  '0000000d-0000-0000-0000-0000000000b1/' || (select v from rxdx where k = 't2') || '/11111111-1111-1111-1111-111111111111.jpg')));
+select t.ok('upload outside the shape refused', t.fails($$insert into storage.objects(bucket_id, name) values ('rxd-evidence', 'x/y.jpg')$$));
+select t.ok('submit with counts that add up passes the checks',
+  (public.rxd_submit_task((select v::uuid from rxdx where k = 't1'), '{"checked":10,"available":8,"missing":2}', '{}')->>'ok')::boolean);
+select t.ok('submit without the photo is flagged',
+  public.rxd_submit_task((select v::uuid from rxdx where k = 't2'), '{"items":5}', '{}')->'problems' ? 'photo_missing');
+select t.ok('submitted twice refused', t.fails(format($$select public.rxd_submit_task(%L, '{}', '{}')$$, (select v from rxdx where k = 't1')), 'bad_state'));
+select t.ok('staff cannot verify', t.fails(format($$select public.rxd_review_task(%L, 'verify', null)$$, (select v from rxdx where k = 't1')), 'not_allowed'));
+
+-- another shop sees nothing
+select t.as_user('00000000-0000-0000-0000-0000000d0e04');
+select t.ok('another shop sees no tasks', (select count(*) = 0 from public.rxd_tasks));
+select t.ok('another shop cannot review', t.fails(format($$select public.rxd_review_task(%L, 'verify', null)$$, (select v from rxdx where k = 't1')), 'not_allowed'));
+select t.ok('another shop cannot read the evidence file',
+  not public.rxd_evidence_ok('0000000d-0000-0000-0000-0000000000b1/' || (select v from rxdx where k = 't2') || '/11111111-1111-1111-1111-111111111111.jpg', false));
+
+-- owner reviews
+select t.as_user('00000000-0000-0000-0000-0000000d0e01');
+select t.ok('owner sees all three tasks', (select count(*) = 3 from public.rxd_tasks));
+select t.ok('owner verifies a clean submission', public.rxd_review_task((select v::uuid from rxdx where k = 't1'), 'verify', null) = 'ok');
+select t.ok('flagged submission needs a reason to verify', t.fails(format($$select public.rxd_review_task(%L, 'verify', '')$$, (select v from rxdx where k = 't2')), 'reason_needed'));
+select t.ok('send back needs a note', t.fails(format($$select public.rxd_review_task(%L, 'send_back', null)$$, (select v from rxdx where k = 't2')), 'reason_needed'));
+select t.ok('send back with a note', public.rxd_review_task((select v::uuid from rxdx where k = 't2'), 'send_back', 'Photo missing, please add') = 'ok');
+select t.ok('sent back task returns to the staff', (select status = 'in_progress' and sent_back = 1 from public.rxd_tasks where id = (select v::uuid from rxdx where k = 't2')));
+select t.ok('complete only after verify', t.fails(format($$select public.rxd_complete_task(%L)$$, (select v from rxdx where k = 't2')), 'bad_state')
+  and public.rxd_complete_task((select v::uuid from rxdx where k = 't1')) = 'ok');
+select t.ok('audit log written', (select count(*) >= 6 from public.audit_logs where entity_type = 'rxd_task'));
+
+-- benefits: estimated vs realised, no double counting
+select t.ok('realised saving refused for an unverified task', t.fails(format($$select public.rxd_record_benefit('0000000d-0000-0000-0000-0000000000b1', 'saving', 'realised', 50000, null, %L, 'Scheme found')$$, (select v from rxdx where k = 't2')), 'task_not_verified'));
+insert into rxdx values ('b1', public.rxd_record_benefit('0000000d-0000-0000-0000-0000000000b1', 'gp_recovered', 'estimated', 120000, null, (select v::uuid from rxdx where k = 't1'), 'Two missing items reordered'));
+select t.ok('estimate upgraded returns the same row',
+  public.rxd_record_benefit('0000000d-0000-0000-0000-0000000000b1', 'gp_recovered', 'realised', 95000, null, (select v::uuid from rxdx where k = 't1'), 'Sold this week per sales book')::text = (select v from rxdx where k = 'b1'));
+select t.ok('still one row, now realised', (select count(*) = 1 and bool_and(basis = 'realised' and amount_paise = 95000) from public.rxd_benefits));
+select t.ok('realised cannot be recorded twice', t.fails(format($$select public.rxd_record_benefit('0000000d-0000-0000-0000-0000000000b1', 'gp_recovered', 'realised', 1, null, %L, 'Again')$$, (select v from rxdx where k = 't1')), 'already_recorded'));
+select t.ok('time saved takes minutes, not money', t.fails($$select public.rxd_record_benefit('0000000d-0000-0000-0000-0000000000b1', 'time_saved', 'estimated', 100, null, null, 'Owner time')$$)
+  and not t.fails($$select public.rxd_record_benefit('0000000d-0000-0000-0000-0000000000b1', 'time_saved', 'estimated', null, 30, null, 'Owner time')$$));
+select t.ok('benefit needs a note', t.fails($$select public.rxd_record_benefit('0000000d-0000-0000-0000-0000000000b1', 'saving', 'realised', 100, null, null, '')$$));
+
+select t.as_user('00000000-0000-0000-0000-0000000d0e04');
+select t.ok('another shop cannot record benefits here', t.fails($$select public.rxd_record_benefit('0000000d-0000-0000-0000-0000000000b1', 'saving', 'estimated', 100, null, null, 'Hack')$$, 'not_allowed'));
+reset role;
+
+-- Visitors (anon) cannot run any Rx Desk function, including the pure rule helpers.
+select t.ok('anon cannot execute any rxd_ function', not exists (
+  select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+  where n.nspname = 'public' and p.proname like 'rxd\_%' and has_function_privilege('anon', p.oid, 'execute')));
+
+reset role;
+
+$rxf_dry_76$;
+  -- ===== tests 99zzc_rxd_shop_ai.sql =====
+  EXECUTE $rxf_dry_77$
+reset role;
+select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
+-- Rx Desk AI (20261205100000_rxd_shop_ai). Synthetic data only.
+insert into auth.users(id, email) values
+  ('00000000-0000-0000-0000-0000000d1e01', 'rxa-owner@example.test'),
+  ('00000000-0000-0000-0000-0000000d1e02', 'rxa-pharm@example.test'),
+  ('00000000-0000-0000-0000-0000000d1e03', 'rxa-staff@example.test'),
+  ('00000000-0000-0000-0000-0000000d1e04', 'rxa-other@example.test'),
+  ('00000000-0000-0000-0000-0000000d1e05', 'rxa-platform@example.test');
+insert into public.platform_owners(user_id) values ('00000000-0000-0000-0000-0000000d1e05') on conflict do nothing;
+insert into public.businesses(id, kind, legal_name) values
+  ('0000000d-0000-0000-0000-0000000001b1', 'chemist', 'Rxa Test Shop'),
+  ('0000000d-0000-0000-0000-0000000001b2', 'chemist', 'Rxa Other Shop');
+insert into public.business_members(business_id, user_id, role) values
+  ('0000000d-0000-0000-0000-0000000001b1', '00000000-0000-0000-0000-0000000d1e01', 'owner'),
+  ('0000000d-0000-0000-0000-0000000001b1', '00000000-0000-0000-0000-0000000d1e02', 'staff'),
+  ('0000000d-0000-0000-0000-0000000001b1', '00000000-0000-0000-0000-0000000d1e03', 'staff'),
+  ('0000000d-0000-0000-0000-0000000001b2', '00000000-0000-0000-0000-0000000d1e04', 'owner');
+insert into public.patient_register(id, business_id, name, consent_at, consent_by, created_by) values
+  ('0000000d-0000-0000-0000-0000000001c1', '0000000d-0000-0000-0000-0000000001b1', 'Test Patient', now(), '00000000-0000-0000-0000-0000000d1e01', '00000000-0000-0000-0000-0000000d1e01');
+create temporary table rxax(k text primary key, v text);
+grant all on rxax to authenticated, anon;
+
+select t.ok('rxa: RLS on every new table', (select bool_and(relrowsecurity) from pg_class where oid in
+  ('public.rxd_products'::regclass, 'public.rxd_composition_library'::regclass, 'public.rxd_owner_rules'::regclass, 'public.rxd_patient_purchases'::regclass,
+   'public.rxd_questions'::regclass, 'public.rxd_feature_requests'::regclass, 'public.rxd_features'::regclass, 'public.rxd_feature_groups'::regclass, 'public.rxd_feature_grants'::regclass)));
+select t.ok('rxa: visitors read nothing', not has_table_privilege('anon', 'public.rxd_products', 'SELECT') and not has_table_privilege('anon', 'public.rxd_patient_purchases', 'SELECT')
+  and not has_table_privilege('anon', 'public.rxd_composition_library', 'SELECT') and not has_table_privilege('anon', 'public.rxd_feature_requests', 'SELECT'));
+select t.ok('rxa: no direct writes for signed-in people', not has_table_privilege('authenticated', 'public.rxd_products', 'INSERT')
+  and not has_table_privilege('authenticated', 'public.rxd_patient_purchases', 'INSERT') and not has_table_privilege('authenticated', 'public.rxd_owner_rules', 'UPDATE')
+  and not has_table_privilege('authenticated', 'public.rxd_composition_library', 'INSERT') and not has_table_privilege('authenticated', 'public.rxd_features', 'UPDATE'));
+select t.ok('rxa: visitors cannot call the functions', not has_function_privilege('anon', 'public.rxd_save_product(uuid, uuid, jsonb)', 'EXECUTE')
+  and not has_function_privilege('anon', 'public.rxd_my_features(uuid)', 'EXECUTE'));
+select t.ok('rxa: audit helper not callable by signed-in people', not has_function_privilege('authenticated', 'public.rxd_ai_log(uuid, text, uuid, text, jsonb)', 'EXECUTE'));
+
+-- pure rules (same cases as rxd-ai.test.ts)
+select t.ok('ingredients: good list accepted', public.rxd_ingredients_ok('[{"name":"paracetamol","strength":650,"unit":"mg"}]'));
+select t.ok('ingredients: unit without strength refused', not public.rxd_ingredients_ok('[{"name":"paracetamol","unit":"mg"}]'));
+select t.ok('ingredients: unknown unit refused', not public.rxd_ingredients_ok('[{"name":"paracetamol","strength":650,"unit":"tabs"}]'));
+select t.ok('ingredients: capital letters refused (stored lower case)', not public.rxd_ingredients_ok('[{"name":"Paracetamol"}]'));
+select t.ok('ingredients: extra key refused', not public.rxd_ingredients_ok('[{"name":"paracetamol","brand":"x"}]'));
+select t.ok('composition key: sorted, 650 stays 650', public.rxd_composition_key('[{"name":"paracetamol","strength":650,"unit":"mg"},{"name":"caffeine","strength":50,"unit":"mg"}]') = 'caffeine 50 mg + paracetamol 650 mg');
+select t.ok('composition key: 2.50 shown as 2.5', public.rxd_composition_key('[{"name":"x","strength":2.50,"unit":"mg"}]') = 'x 2.5 mg');
+select t.ok('rule params: purchase limit', public.rxd_rule_params_ok('purchase_limit', '{"rupees":5000}') and not public.rxd_rule_params_ok('purchase_limit', '{"rupees":0}'));
+select t.ok('rule params: weekly check needs weekday 0-6', public.rxd_rule_params_ok('weekly_check', '{"weekday":6,"what":"expiry"}') and not public.rxd_rule_params_ok('weekly_check', '{"weekday":7,"what":"expiry"}'));
+select t.ok('rule params: note takes no params', not public.rxd_rule_params_ok('note', '{"x":1}'));
+
+-- products: staff saves, composition is verified only by owner or pharmacist
+select t.as_user('00000000-0000-0000-0000-0000000d1e01');
+select t.ok('owner marks a qualified pharmacist', not t.fails($$select public.rxd_set_staff('0000000d-0000-0000-0000-0000000001b1', '00000000-0000-0000-0000-0000000d1e02', true)$$));
+select t.as_user('00000000-0000-0000-0000-0000000d1e03');
+insert into rxax values ('p1', public.rxd_save_product('0000000d-0000-0000-0000-0000000001b1', null,
+  '{"product_name":"Dolo 650","manufacturer":"Micro Labs","form":"tablet","route":"oral","release":"ir","ingredients":[{"name":"paracetamol","strength":650,"unit":"mg"}],"mrp_paise":3200,"rack":"A3","source":"voice"}'));
+insert into rxax values ('p2', public.rxd_save_product('0000000d-0000-0000-0000-0000000001b1', null,
+  '{"product_name":"Calpol 650","form":"tablet","route":"oral","ingredients":[{"name":"paracetamol","strength":650,"unit":"mg"}],"rack":"B1"}'));
+select t.ok('staff saves a product (unverified)', (select not composition_verified from public.rxd_products where id = (select v::uuid from rxax where k = 'p1')));
+select t.ok('unknown field refused', t.fails($$select public.rxd_save_product('0000000d-0000-0000-0000-0000000001b1', null, '{"product_name":"X1","qty":5}')$$, 'bad_input'));
+select t.ok('bad composition refused', t.fails($$select public.rxd_save_product('0000000d-0000-0000-0000-0000000001b1', null, '{"product_name":"X1","ingredients":[{"name":"para","unit":"mg"}]}')$$));
+select t.ok('staff (not pharmacist) cannot verify', t.fails(format($$select public.rxd_verify_product(%L, true)$$, (select v from rxax where k = 'p1')), 'not_allowed'));
+select t.ok('staff cannot save into another shop', t.fails($$select public.rxd_save_product('0000000d-0000-0000-0000-0000000001b2', null, '{"product_name":"X1"}')$$, 'not_allowed'));
+select t.as_user('00000000-0000-0000-0000-0000000d1e02');
+select t.ok('verify needs the tick', t.fails(format($$select public.rxd_verify_product(%L, false)$$, (select v from rxax where k = 'p1')), 'confirm_needed'));
+select t.ok('pharmacist verifies the composition', public.rxd_verify_product((select v::uuid from rxax where k = 'p1'), true) = 'ok');
+select t.ok('verify teaches the shared library (brand + composition only)', (select count(*) = 1 from public.rxd_composition_library where brand_key = 'dolo 650' and composition_key = 'paracetamol 650 mg'));
+select t.ok('library has no shop or price columns', not exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'rxd_composition_library'
+  and column_name in ('business_id','mrp_paise','purchase_price_paise','rack','created_by','verified_by')));
+select t.as_user('00000000-0000-0000-0000-0000000d1e03');
+select t.ok('staff changes the composition', not t.fails(format($$select public.rxd_save_product('0000000d-0000-0000-0000-0000000001b1', %L, '{"ingredients":[{"name":"paracetamol","strength":500,"unit":"mg"}]}')$$, (select v from rxax where k = 'p1'))));
+select t.ok('changing the composition clears the verified tick', (select not composition_verified and verified_at is null from public.rxd_products where id = (select v::uuid from rxax where k = 'p1')));
+select t.ok('staff changes the rack', not t.fails(format($$select public.rxd_save_product('0000000d-0000-0000-0000-0000000001b1', %L, '{"rack":"A4"}')$$, (select v from rxax where k = 'p2'))));
+select t.ok('changing the rack keeps other fields', (select rack = 'A4' and composition_key = 'paracetamol 650 mg' from public.rxd_products where id = (select v::uuid from rxax where k = 'p2')));
+select t.as_user('00000000-0000-0000-0000-0000000d1e04');
+select t.ok('another shop sees none of these products', (select count(*) = 0 from public.rxd_products));
+select t.ok('another shop can read the shared library', (select count(*) >= 1 from public.rxd_composition_library where brand_key = 'dolo 650'));
+select t.ok('another shop cannot change our product', t.fails(format($$select public.rxd_save_product('0000000d-0000-0000-0000-0000000001b2', %L, '{"rack":"Z"}')$$, (select v from rxax where k = 'p2')), 'not_allowed'));
+
+-- owner rules
+select t.as_user('00000000-0000-0000-0000-0000000d1e01');
+insert into rxax values ('r1', public.rxd_save_rule('0000000d-0000-0000-0000-0000000001b1', null, 'purchase_limit', 'Tell me before buying more than 5000', '{"rupees":5000}'));
+insert into rxax values ('r2', public.rxd_save_rule('0000000d-0000-0000-0000-0000000001b1', null, 'weekly_check', 'Check expiry every Saturday', '{"weekday":6,"what":"expiry"}'));
+select t.ok('bad rule refused', t.fails($$select public.rxd_save_rule('0000000d-0000-0000-0000-0000000001b1', null, 'purchase_limit', 'xx limit', '{"rupees":"a"}')$$, 'bad_rule'));
+select t.ok('owner changes a rule', not t.fails(format($$select public.rxd_save_rule('0000000d-0000-0000-0000-0000000001b1', %L, 'purchase_limit', 'Tell me above 8000', '{"rupees":8000}')$$, (select v from rxax where k = 'r1'))));
+select t.as_user('00000000-0000-0000-0000-0000000d1e03');
+select t.ok('staff can read the rules', (select count(*) = 2 from public.rxd_owner_rules));
+select t.ok('staff cannot add rules', t.fails($$select public.rxd_save_rule('0000000d-0000-0000-0000-0000000001b1', null, 'note', 'Staff rule', '{}')$$, 'not_allowed'));
+select t.ok('staff cannot revoke', t.fails(format($$select public.rxd_revoke_rule(%L)$$, (select v from rxax where k = 'r2')), 'not_allowed'));
+select t.as_user('00000000-0000-0000-0000-0000000d1e01');
+select t.ok('owner revokes', public.rxd_revoke_rule((select v::uuid from rxax where k = 'r2')) = 'ok');
+select t.ok('a revoked rule is kept as history', (select not active and revoked_at is not null from public.rxd_owner_rules where id = (select v::uuid from rxax where k = 'r2')));
+select t.ok('a revoked rule cannot be edited', t.fails(format($$select public.rxd_save_rule('0000000d-0000-0000-0000-0000000001b1', %L, 'note', 'Back again', '{}')$$, (select v from rxax where k = 'r2')), 'not_allowed'));
+
+-- patient purchase memory
+select t.as_user('00000000-0000-0000-0000-0000000d1e03');
+insert into rxax values ('pp1', public.rxd_add_patient_purchase('0000000d-0000-0000-0000-0000000001b1', '0000000d-0000-0000-0000-0000000001c1', 'Dolo 650', 2, 'strip', current_date - 180, (select v::uuid from rxax where k = 'p2'), null, null));
+select t.ok('future date refused', t.fails($$select public.rxd_add_patient_purchase('0000000d-0000-0000-0000-0000000001b1', '0000000d-0000-0000-0000-0000000001c1', 'Dolo 650', 1, null, current_date + 10, null, null, null)$$, 'bad_date'));
+select t.ok('zero quantity refused', t.fails($$select public.rxd_add_patient_purchase('0000000d-0000-0000-0000-0000000001b1', '0000000d-0000-0000-0000-0000000001c1', 'Dolo 650', 0, null, current_date, null, null, null)$$));
+select t.ok('staff sees what they recorded', (select count(*) = 1 from public.rxd_patient_purchases));
+select t.as_user('00000000-0000-0000-0000-0000000d1e02');
+select t.ok('pharmacist sees the shop''s patient purchases', (select count(*) = 1 from public.rxd_patient_purchases));
+select t.as_user('00000000-0000-0000-0000-0000000d1e04');
+select t.ok('another shop sees no patient purchases', (select count(*) = 0 from public.rxd_patient_purchases));
+select t.ok('another shop cannot record against our patient', t.fails($$select public.rxd_add_patient_purchase('0000000d-0000-0000-0000-0000000001b2', '0000000d-0000-0000-0000-0000000001c1', 'Dolo 650', 1, null, current_date, null, null, null)$$, 'no_consent'));
+select t.as_user('00000000-0000-0000-0000-0000000d1e03');
+select t.ok('staff cannot delete a patient purchase', t.fails(format($$select public.rxd_delete_patient_purchase(%L)$$, (select v from rxax where k = 'pp1')), 'not_allowed'));
+
+-- staff questions
+insert into rxax values ('q1', public.rxd_ask_owner('0000000d-0000-0000-0000-0000000001b1', 'Customer wants credit, allowed?'));
+select t.ok('staff cannot answer', t.fails(format($$select public.rxd_answer_question(%L, 'yes')$$, (select v from rxax where k = 'q1')), 'not_allowed'));
+select t.as_user('00000000-0000-0000-0000-0000000d1e02');
+select t.ok('another staff member does not see the question', (select count(*) = 0 from public.rxd_questions));
+select t.as_user('00000000-0000-0000-0000-0000000d1e01');
+select t.ok('owner answers', public.rxd_answer_question((select v::uuid from rxax where k = 'q1'), 'Only regular customers') = 'ok');
+
+-- feature requests
+select t.as_user('00000000-0000-0000-0000-0000000d1e03');
+insert into rxax values ('f1', public.rxd_request_feature('0000000d-0000-0000-0000-0000000001b1', 'I want a report of credit customers each Monday', 'en', array['khata']));
+select t.ok('bad match id refused', t.fails($$select public.rxd_request_feature('0000000d-0000-0000-0000-0000000001b1', 'Something else please', 'en', array['DROP TABLE'])$$, 'bad_input'));
+select t.ok('requester cannot move the pipeline', t.fails(format($$select public.rxd_feature_step(%L, 'active', null, null, null, null)$$, (select v from rxax where k = 'f1')), 'not_allowed'));
+select t.ok('feedback only after a decision', t.fails(format($$select public.rxd_feature_feedback(%L, 5, null)$$, (select v from rxax where k = 'f1')), 'bad_state'));
+select t.as_user('00000000-0000-0000-0000-0000000d1e04');
+select t.ok('another shop cannot see the request', (select count(*) = 0 from public.rxd_feature_requests));
+select t.as_user('00000000-0000-0000-0000-0000000d1e05');
+select t.ok('platform owner sees it', (select count(*) >= 1 from public.rxd_feature_requests where id = (select v::uuid from rxax where k = 'f1')));
+select t.ok('activating needs a known feature key', t.fails(format($$select public.rxd_feature_step(%L, 'active', null, null, null, 'nope_feature')$$, (select v from rxax where k = 'f1')), 'unknown_feature'));
+select t.ok('platform owner adds a feature for selected shops only', public.rxd_set_feature('credit_report', 'Credit customers report', 'selected', true, null, false) = 1);
+select t.ok('platform owner activates', public.rxd_feature_step((select v::uuid from rxax where k = 'f1'), 'active', 'Ready for you', null, 'spec', 'credit_report') = 'ok');
+select t.ok('step recorded in history', (select jsonb_array_length(history) = 2 from public.rxd_feature_requests where id = (select v::uuid from rxax where k = 'f1')));
+select t.ok('grant to the requesting shop only', public.rxd_grant_feature('credit_report', 'business', '0000000d-0000-0000-0000-0000000001b1', true, null) = 'ok');
+select t.ok('new version keeps the previous for rollback', public.rxd_set_feature('credit_report', 'Credit customers report', 'selected', true, null, true) = 2
+  and public.rxd_rollback_feature('credit_report') = 1);
+select t.as_user('00000000-0000-0000-0000-0000000d1e03');
+select t.ok('requester gives feedback', public.rxd_feature_feedback((select v::uuid from rxax where k = 'f1'), 5, 'Thank you') = 'ok');
+select t.ok('requesting shop has the new feature', exists (select 1 from public.rxd_my_features('0000000d-0000-0000-0000-0000000001b1') where key = 'credit_report'));
+select t.ok('universal features are on', (select count(*) >= 7 from public.rxd_my_features('0000000d-0000-0000-0000-0000000001b1') where key in ('shop_ai','drug_science','i_want','composition_finder','purchase_check','patient_memory','owner_rules')));
+select t.ok('shops cannot read the flag tables directly', (select count(*) = 0 from public.rxd_features));
+select t.ok('shops cannot change flags', t.fails($$select public.rxd_set_feature('credit_report', 'x', 'universal', true, null, false)$$, 'not_allowed'));
+select t.as_user('00000000-0000-0000-0000-0000000d1e04');
+select t.ok('other shops do not get it', not exists (select 1 from public.rxd_my_features('0000000d-0000-0000-0000-0000000001b2') where key = 'credit_report'));
+select t.ok('flags of a shop you are not in are empty', (select count(*) = 0 from public.rxd_my_features('0000000d-0000-0000-0000-0000000001b1')));
+select t.as_user('00000000-0000-0000-0000-0000000d1e05');
+select t.ok('a shop-level off switch hides a universal feature for that shop only', public.rxd_grant_feature('drug_science', 'business', '0000000d-0000-0000-0000-0000000001b2', false, null) = 'ok');
+select t.as_user('00000000-0000-0000-0000-0000000d1e04');
+select t.ok('... it is off there', not exists (select 1 from public.rxd_my_features('0000000d-0000-0000-0000-0000000001b2') where key = 'drug_science'));
+select t.as_user('00000000-0000-0000-0000-0000000d1e01');
+select t.ok('... and still on for the other shop', exists (select 1 from public.rxd_my_features('0000000d-0000-0000-0000-0000000001b1') where key = 'drug_science'));
+select t.as_user('00000000-0000-0000-0000-0000000d1e05');
+select t.ok('group grant reaches group members', public.rxd_set_feature('group_only', 'Group feature', 'selected', true, null, false) = 1
+  and public.rxd_set_group('pilot', '0000000d-0000-0000-0000-0000000001b2', true) = 'ok' and public.rxd_grant_feature('group_only', 'group', 'pilot', true, null) = 'ok');
+select t.as_user('00000000-0000-0000-0000-0000000d1e04');
+select t.ok('... group member has it', exists (select 1 from public.rxd_my_features('0000000d-0000-0000-0000-0000000001b2') where key = 'group_only'));
+select t.as_user('00000000-0000-0000-0000-0000000d1e01');
+select t.ok('... non-member does not', not exists (select 1 from public.rxd_my_features('0000000d-0000-0000-0000-0000000001b1') where key = 'group_only'));
+reset role;
+
+reset role;
+
+$rxf_dry_77$;
+  -- ===== tests 99zzc_special_wa_stop_once.sql =====
+  EXECUTE $rxf_dry_78$
+reset role;
+select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
+-- Weekly special-category WhatsApp count (20261205090000): STOP is respected and a chemist is handed over once.
+-- Synthetic data only; fake numbers in the 9190000059xx range.
+insert into auth.users(id, email) values
+  ('00000000-0000-0000-0000-0000000005a1', 'swa-on@example.test'),
+  ('00000000-0000-0000-0000-0000000005a2', 'swa-stop@example.test'),
+  ('00000000-0000-0000-0000-0000000005a3', 'swa-nocontact@example.test'),
+  ('00000000-0000-0000-0000-0000000005a4', 'swa-restart@example.test');
+insert into public.businesses(id, kind, legal_name) values ('000005a0-0000-0000-0000-0000000000b1', 'chemist', 'Swa Test Shop');
+insert into public.business_members(business_id, user_id, role) values
+  ('000005a0-0000-0000-0000-0000000000b1', '00000000-0000-0000-0000-0000000005a1', 'owner'),
+  ('000005a0-0000-0000-0000-0000000000b1', '00000000-0000-0000-0000-0000000005a2', 'staff'),
+  ('000005a0-0000-0000-0000-0000000000b1', '00000000-0000-0000-0000-0000000005a3', 'staff'),
+  ('000005a0-0000-0000-0000-0000000000b1', '00000000-0000-0000-0000-0000000005a4', 'staff');
+insert into public.wa_links(user_id, wa_number) values
+  ('00000000-0000-0000-0000-0000000005a1', '919000005901'),
+  ('00000000-0000-0000-0000-0000000005a2', '919000005902'),
+  ('00000000-0000-0000-0000-0000000005a3', '919000005903'),
+  ('00000000-0000-0000-0000-0000000005a4', '919000005904');
+insert into public.wa_contacts(wa_number, opted_in, opted_out_at) values
+  ('919000005901', true, null),
+  ('919000005902', false, now()),            -- sent STOP
+  ('919000005904', true, now() - interval '3 days'); -- sent STOP, then START (opted_out_at is kept by the bot)
+insert into public.special_watch_items(id, business_id, product_name, category) values
+  ('000005a0-0000-0000-0000-0000000000c1', '000005a0-0000-0000-0000-0000000000b1', 'Synthetic item A', 'schedule_h1');
+insert into public.special_watch_purchases(business_id, item_id, qty_bought) values
+  ('000005a0-0000-0000-0000-0000000000b1', '000005a0-0000-0000-0000-0000000000c1', 5);
+
+create temporary table swa_first as select * from public.special_wa_due_svc();
+select t.ok('special weekly: opted-in chemist is handed over', exists (select 1 from swa_first where phone = '919000005901' and open_count = 1));
+select t.ok('special weekly: a number that sent STOP is never handed over', not exists (select 1 from swa_first where phone = '919000005902'));
+select t.ok('special weekly: a number that never wrote to the bot is not messaged', not exists (select 1 from swa_first where phone = '919000005903'));
+select t.ok('special weekly: STOP then START gets messages again', exists (select 1 from swa_first where phone = '919000005904'));
+select t.ok('special weekly: a retried call the same day sends nothing again', not exists (select 1 from public.special_wa_due_svc()));
+select t.ok('special weekly: STOP numbers get no "told" claim either', not exists (select 1 from public.special_wa_told where user_id = '00000000-0000-0000-0000-0000000005a2'));
+
+-- A claim already made by another overlapping call (same day) must not be returned a second time.
+delete from public.special_wa_told where user_id = '00000000-0000-0000-0000-0000000005a1';
+create temporary table swa_race as select * from public.special_wa_due_svc();
+select t.ok('special weekly: re-claim after the told row is gone works once', (select count(*) from swa_race where phone = '919000005901') = 1);
+select t.ok('special weekly: only service role may call it',
+  not has_function_privilege('anon', 'public.special_wa_due_svc()', 'EXECUTE')
+  and not has_function_privilege('authenticated', 'public.special_wa_due_svc()', 'EXECUTE'));
+
+reset role;
+
+$rxf_dry_78$;
+  -- ===== tests 99zzd_sanatani_roles_library.sql =====
+  EXECUTE $rxf_dry_79$
+reset role;
+select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
+-- AI for Sanatani (20261205120000, issue #593): delegated temple roles and Knowledge Library search. Synthetic data only.
+-- 919000061001 top person (added temple A), 061002 appointer, 061003 committee, 061004 plain pujari, 061005 devotee,
+-- 061006 central editor, 061007 top person of temple B.
+reset role;
+insert into public.temple_bot_users(phone_e164, display_name, role, language, registered_at) values
+  ('919000061001', 'Top', 'uploader', 'te', now()), ('919000061002', 'Appointer', 'watcher', 'te', now()),
+  ('919000061003', 'Committee', 'watcher', 'te', now()), ('919000061004', 'Plain', 'watcher', 'te', now()),
+  ('919000061005', 'Devotee', 'watcher', 'te', now()), ('919000061006', 'Editor', 'watcher', 'te', now()),
+  ('919000061007', 'OtherTop', 'uploader', 'te', now());
+insert into public.temple_temples(name, town, added_by) values ('Sanatani Test A', 'Karimnagar', '919000061001'), ('Sanatani Test B', 'Warangal', '919000061007');
+insert into public.temple_space_editors(phone_e164) values ('919000061006');
+create temp table sx(k text primary key, val text);
+grant all on sx to anon, authenticated, service_role;
+insert into sx select 'A', id::text from public.temple_temples where name = 'Sanatani Test A';
+insert into sx select 'B', id::text from public.temple_temples where name = 'Sanatani Test B';
+-- three people ask to serve temple A
+insert into public.temple_pujaris(temple_id, phone_e164) select (select val::uuid from sx where k = 'A'), p from unnest(array['919000061002','919000061003','919000061004']) p;
+set role service_role;
+insert into sx select 'c'||right(p,1), public.temple_web_link_svc(p) from unnest(array['919000061001','919000061002','919000061003','919000061004','919000061005','919000061006','919000061007']) p;
+select t.as_user(null);
+insert into sx select 'k'||substr(k,2), public.temple_web_claim(val)->>'token' from sx where k like 'c%';
+create or replace function pg_temp.r(who text, op text, temple text, args text default '{}') returns jsonb language sql as $$
+  select public.temple_web_roles_do((select val from sx where k = 'k'||who), op, (select val::uuid from sx where k = temple), args::jsonb) $$;
+create or replace function pg_temp.rq(who text, op text, temple text, args text default '{}') returns text language sql as $$
+  select format('select public.temple_web_roles_do(%L, %L, %L::uuid, %L::jsonb)', (select val from sx where k = 'k'||who), op, (select val from sx where k = temple), args) $$;
+
+select t.ok('roles: tables closed to visitors', t.fails($$select * from public.temple_member_roles$$) and t.fails($$select * from public.temple_owner_verified$$));
+select t.ok('roles: private function closed to visitors', t.fails($$select public.temple_roles_do('919000061001', 'list', null)$$));
+select t.ok('roles: no sign-in, no access', t.fails($$select public.temple_web_roles_do(repeat('a', 64), 'list', null)$$, 'not_signed_in'));
+-- the rest runs as the database owner so the checks may read the closed tables; actions still go through the device key
+reset role;
+select t.ok('roles: a devotee cannot see the admin list', t.fails(pg_temp.rq('5', 'list', 'A'), 'not_pujari'));
+select t.ok('roles: top person approves an appointer-to-be', pg_temp.r('1', 'decide', 'A', '{"pujari":"919000061002","ok":true}')->>'result' = 'approved');
+select t.ok('roles: only the top person hands out appointment rights', t.fails(pg_temp.rq('2', 'appoint_right', 'A', '{"pujari":"919000061002","ok":true}'), 'not_owner'));
+select t.ok('roles: top person delegates appointment authority', pg_temp.r('1', 'appoint_right', 'A', '{"pujari":"919000061002","ok":true}')->>'result' = 'ok');
+select t.ok('roles: the appointer appoints a committee member', pg_temp.r('2', 'decide', 'A', '{"pujari":"919000061003","ok":true,"role":"committee"}')->>'result' = 'approved');
+select t.ok('roles: committee member is a temple admin (edits page/services)', public.temple_space_admin('919000061003', (select val::uuid from sx where k = 'A')));
+select t.ok('roles: committee member cannot appoint', t.fails(pg_temp.rq('3', 'decide', 'A', '{"pujari":"919000061004","ok":true}'), 'not_appointer'));
+select t.ok('roles: list shows roles and rights', (select count(*) from jsonb_array_elements(pg_temp.r('1', 'list', 'A')->'people') e where e->>'role' = 'committee') = 1
+  and (select bool_or((e->>'can_appoint')::boolean) from jsonb_array_elements(pg_temp.r('1', 'list', 'A')->'people') e));
+select t.ok('roles: nobody acts on the top person', t.fails(pg_temp.rq('2', 'decide', 'A', '{"pujari":"919000061001","ok":false}'), 'not_allowed'));
+select t.ok('roles: an appointer cannot remove another appointer', (pg_temp.r('1', 'decide', 'A', '{"pujari":"919000061004","ok":true}') is not null)
+  and (pg_temp.r('1', 'appoint_right', 'A', '{"pujari":"919000061004","ok":true}') is not null)
+  and t.fails(pg_temp.rq('2', 'decide', 'A', '{"pujari":"919000061004","ok":false}'), 'not_allowed'));
+select t.ok('roles: top person revokes the appointer', pg_temp.r('1', 'decide', 'A', '{"pujari":"919000061002","ok":false}')->>'result' = 'removed');
+select t.ok('roles: revoked person loses admin and appointment rights at once',
+  not public.temple_space_admin('919000061002', (select val::uuid from sx where k = 'A'))
+  and t.fails(pg_temp.rq('2', 'decide', 'A', '{"pujari":"919000061003","ok":false}'), 'not_pujari')
+  and not exists (select 1 from public.temple_member_roles where phone_e164 = '919000061002'));
+select t.ok('roles: tenant isolation: temple A admins have no say in temple B', t.fails(pg_temp.rq('3', 'list', 'B'), 'not_pujari')
+  and t.fails(pg_temp.rq('1', 'appoint_right', 'B', '{"pujari":"919000061003","ok":true}'), 'not_pujari'));
+select t.ok('roles: only a central editor marks the top person verified', t.fails(pg_temp.rq('1', 'verify_top', 'A'), 'not_editor')
+  and pg_temp.r('6', 'verify_top', 'A', '{"note":"papers checked"}')->>'result' = 'ok'
+  and (pg_temp.r('1', 'list', 'A')->>'top_verified')::boolean);
+select t.ok('roles: devotees still need no approval to use the space', not exists (select 1 from public.temple_pujaris where phone_e164 = '919000061005'));
+
+-- Knowledge Library search
+reset role;
+insert into public.sanatana_lib_works(id, category_id, title, title_te, language) values
+  ('00000000-0000-0000-0000-00000005a7a1', 'itihasa', 'Synthetic Gita', 'కృత్రిమ గీత', 'sa');
+insert into public.sanatana_lib_sources(id, work_id, kind, publisher, edition_year, url, licence, licence_note) values
+  ('00000000-0000-0000-0000-00000005a7b1', '00000000-0000-0000-0000-00000005a7a1', 'translation', 'Test Press', 1905, 'https://example.org/gita', 'public_domain', 'Published 1905, public domain');
+insert into public.sanatana_lib_passages(work_id, source_id, ref, seq, original, meaning_en, status, verified_by, verified_at, released_at, content_sha) values
+  ('00000000-0000-0000-0000-00000005a7a1', '00000000-0000-0000-0000-00000005a7b1', '2.47', 1, 'karmany evadhikaras te', 'You have a right to your duty alone', 'released', 'Test Scholar', now(), now(), repeat('a', 64)),
+  ('00000000-0000-0000-0000-00000005a7a1', '00000000-0000-0000-0000-00000005a7b1', '2.48', 2, 'yogasthah kuru karmani duty', 'Unchecked duty text', 'collected', null, null, null, repeat('b', 64));
+select t.as_user(null);
+select t.ok('library: visitors can search', has_function_privilege('anon', 'public.sanatana_lib_search(text, int)', 'EXECUTE'));
+select t.ok('library: a hit carries its source and licence', (select (h->'source'->>'publisher') = 'Test Press' and (h->'source'->>'licence') = 'public_domain' and h->>'ref' = '2.47' and h->>'verified_by' = 'Test Scholar'
+  from jsonb_array_elements(public.sanatana_lib_search('duty')) h limit 1));
+select t.ok('library: unreleased passages are never returned', jsonb_array_length(public.sanatana_lib_search('duty')) = 1 and jsonb_array_length(public.sanatana_lib_search('yogasthah')) = 0);
+select t.ok('library: empty or one-letter search returns nothing', jsonb_array_length(public.sanatana_lib_search('')) = 0 and jsonb_array_length(public.sanatana_lib_search('a')) = 0);
+select t.ok('library: tables stay closed to visitors', t.fails($$select * from public.sanatana_lib_passages$$));
+reset role;
+
+reset role;
+
+$rxf_dry_79$;
+  -- ===== tests 99zzd_wa_go_rx_desk.sql =====
+  EXECUTE $rxf_dry_80$
+reset role;
+select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
+-- Chemist AI hand-off link to Rx Desk (20261205110000_wa_go_rx_desk). Runs after 99zp/99zq (same users).
+reset role;
+set role service_role;
+select t.ok('wgr: Rx Desk is allowed', public.wa_go_path_ok('/rx-desk'));
+select t.ok('wgr: look-alike paths are refused', not public.wa_go_path_ok('/rx-deskx') and not public.wa_go_path_ok('/rx-desk/features'));
+select t.ok('wgr: the earlier list still works', public.wa_go_path_ok('/sanatana-drive') and public.wa_go_path_ok('/vault/r/chemist') and not public.wa_go_path_ok('/push-setup'));
+select t.ok('wgr: a linked number gets a link to Rx Desk', public.wa_go_create('919000007001', '/rx-desk') ~ '^[A-Za-z0-9_-]{24}$');
+reset role;
+select t.as_user(null);
+select t.ok('wgr: visitors still cannot check paths', t.fails($$select public.wa_go_path_ok('/rx-desk')$$));
+reset role;
+
+reset role;
+
+$rxf_dry_80$;
+  -- ===== tests 99zze_temple_central_help.sql =====
+  EXECUTE $rxf_dry_81$
+reset role;
+select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
+-- Central help queue (20261206120000): complaints without a temple reach central editors. Synthetic data only.
+-- 919000062001 devotee, 062002 central editor, 062003 top person of temple C (a temple admin, not an editor).
+reset role;
+insert into public.temple_bot_users(phone_e164, display_name, role, language, registered_at) values
+  ('919000062001', 'Devotee', 'watcher', 'te', now()), ('919000062002', 'Editor', 'watcher', 'te', now()),
+  ('919000062003', 'TopC', 'uploader', 'te', now());
+insert into public.temple_temples(name, town, added_by) values ('Central Help Test C', 'Karimnagar', '919000062003');
+insert into public.temple_space_editors(phone_e164) values ('919000062002');
+create temp table hx(k text primary key, val text);
+grant all on hx to anon, authenticated, service_role;
+insert into hx select 'C', id::text from public.temple_temples where name = 'Central Help Test C';
+set role service_role;
+insert into hx select 'c'||right(p,1), public.temple_web_link_svc(p) from unnest(array['919000062001','919000062002','919000062003']) p;
+select t.as_user(null);
+insert into hx select 'k'||substr(k,2), public.temple_web_claim(val)->>'token' from hx where k like 'c%';
+create or replace function pg_temp.h(who text, op text, args text default '{}') returns jsonb language sql as $$
+  select public.temple_central_help((select val from hx where k = 'k'||who), op, args::jsonb) $$;
+create or replace function pg_temp.hq(who text, op text, args text default '{}') returns text language sql as $$
+  select format('select public.temple_central_help(%L, %L, %L::jsonb)', (select val from hx where k = 'k'||who), op, args) $$;
+-- the devotee sends one complaint with no temple and one for temple C
+select public.temple_space_do((select val from hx where k = 'k1'), 'help_add', null, '{"topic":"other","body":"video not opening"}'::jsonb);
+select public.temple_space_do((select val from hx where k = 'k1'), 'help_add', (select val::uuid from hx where k = 'C'), '{"topic":"other","body":"timings are wrong"}'::jsonb);
+
+select t.ok('central help: no sign-in, no access', t.fails($$select public.temple_central_help(repeat('a', 64), 'list')$$, 'not_signed_in'));
+select t.ok('central help: a devotee cannot read the queue', t.fails(pg_temp.hq('1', 'list'), 'not_editor'));
+select t.ok('central help: a temple admin is not a central editor', t.fails(pg_temp.hq('3', 'list'), 'not_editor'));
+select t.ok('central help: editor sees the complaint that had no temple',
+  (select count(*) from jsonb_array_elements(pg_temp.h('2', 'list')) e where e->>'body' = 'video not opening' and e->>'temple' is null) = 1);
+select t.ok('central help: by default only no-temple complaints are listed',
+  not exists (select 1 from jsonb_array_elements(pg_temp.h('2', 'list')) e where e->>'body' = 'timings are wrong'));
+select t.ok('central help: "all" also lists temple complaints with the temple name',
+  (select count(*) from jsonb_array_elements(pg_temp.h('2', 'list', '{"all":true}')) e where e->>'temple_name' = 'Central Help Test C') = 1);
+-- the rest runs as the database owner so the checks may read the closed table; actions still go through the device key
+reset role;
+-- the update and the read are separate statements: one statement sees the table as it was when it began
+select t.ok('central help: editor closes a complaint',
+  pg_temp.h('2', 'set', format('{"id":"%s","status":"done"}', (select e->>'id' from jsonb_array_elements(pg_temp.h('2', 'list')) e where e->>'body' = 'video not opening'))) ->> 'ok' = 'true');
+select t.ok('central help: closed complaint is marked done', (select status from public.temple_space_help where body = 'video not opening') = 'done');
+select t.ok('central help: unknown id refused', t.fails(pg_temp.hq('2', 'set', '{"id":"00000000-0000-0000-0000-000000000000","status":"done"}'), 'not_found'));
+reset role;
+
+reset role;
+
+$rxf_dry_81$;
+  -- ===== tests 99zzf_sanatani_consultations.sql =====
+  EXECUTE $rxf_dry_82$
+reset role;
+select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
+-- Sanatani Consultations (20261206130000). Synthetic data only.
+-- 919000063001 consultant A (vastu), 063002 devotee, 063003 consultant B, 063004..063006 reporters, 063007 central editor.
+reset role;
+insert into public.temple_bot_users(phone_e164, display_name, role, language, registered_at)
+  select p, 'User ' || right(p, 1), 'watcher', 'te', now() from unnest(array['919000063001','919000063002','919000063003','919000063004','919000063005','919000063006','919000063007']) p;
+insert into public.temple_space_editors(phone_e164) values ('919000063007');
+create temp table cx(k text primary key, val text);
+grant all on cx to anon, authenticated, service_role;
+set role service_role;
+insert into cx select 'c'||right(p,1), public.temple_web_link_svc(p) from unnest(array['919000063001','919000063002','919000063003','919000063004','919000063005','919000063006','919000063007']) p;
+select t.as_user(null);
+insert into cx select 'k'||substr(k,2), public.temple_web_claim(val)->>'token' from cx where k like 'c%';
+create or replace function pg_temp.d(who text, op text, args text default '{}') returns jsonb language sql as $$
+  select public.sc_do((select val from cx where k = 'k'||who), op, args::jsonb) $$;
+create or replace function pg_temp.dq(who text, op text, args text default '{}') returns text language sql as $$
+  select format('select public.sc_do(%L, %L, %L::jsonb)', (select val from cx where k = 'k'||who), op, args) $$;
+
+select t.ok('consult: tables closed to visitors', t.fails($$select * from public.sc_consultants$$) and t.fails($$select * from public.sc_bookings$$)
+  and t.fails($$select * from public.sc_ai_log$$));
+select t.ok('consult: no sign-in, no actions', t.fails($$select public.sc_do(repeat('a', 64), 'me')$$, 'not_signed_in'));
+select t.ok('consult: a devotee has no consultant page yet', pg_temp.d('2', 'me')->'consultant' = 'null'::jsonb);
+select t.ok('consult: becoming a consultant needs no approval',
+  pg_temp.d('1', 'profile_save', '{"word":"vastu-rao","name":"Rao garu","title":"వాస్తు నిపుణులు","categories":["vastu","muhurta"],"languages":["తెలుగు"],"about":"20 ఏళ్ల అనుభవం","hours":"ఉదయం 9 నుండి 12"}')->>'word' = 'vastu-rao');
+select t.ok('consult: Vedas / Sanskrit / Agama are not consultation topics', t.fails(pg_temp.dq('1', 'service_save', '{"category":"other","title":"వేద పాఠాలు","modes":["phone"]}'), 'excluded_topic')
+  and t.fails(pg_temp.dq('1', 'service_save', '{"category":"other","title":"Sanskrit lessons","modes":["phone"]}'), 'excluded_topic')
+  and t.fails(pg_temp.dq('1', 'service_save', '{"category":"puja","title":"ఆగమ శాస్త్ర సలహా","modes":["phone"]}'), 'excluded_topic')
+  and t.fails(pg_temp.dq('1', 'profile_save', '{"word":"vastu-rao","name":"Rao garu","title":"Vedic scholar","categories":["vastu"]}'), 'excluded_topic'));
+reset role; -- the topic rule itself is not callable by visitors
+select t.ok('consult: "వేదిక" (stage) and Ayurveda words are still allowed', public.sc_topic_ok('భక్తి సంగీత వేదిక') and public.sc_topic_ok('Ayurveda diet'));
+select t.as_user(null);
+select t.ok('consult: only approved categories', t.fails(pg_temp.dq('1', 'service_save', '{"category":"vedas","title":"Something","modes":["phone"]}'), 'bad_choice'));
+select t.ok('consult: no phone numbers or links in profile text', t.fails(pg_temp.dq('3', 'profile_save', '{"word":"b-guru","name":"B","about":"call 98480 12345","categories":["yoga"]}'), 'bad_text')
+  and t.fails(pg_temp.dq('3', 'profile_save', '{"word":"b-guru","name":"B","about":"see www.example.com","categories":["yoga"]}'), 'bad_text'));
+select t.ok('consult: the share word is unique', t.fails(pg_temp.dq('3', 'profile_save', '{"word":"vastu-rao","name":"B","categories":["yoga"]}'), 'word_taken'));
+select t.ok('consult: cannot publish without a service', t.fails(pg_temp.dq('1', 'set_status', '{"status":"published"}'), 'no_services'));
+insert into cx select 'svc', pg_temp.d('1', 'service_save', '{"category":"vastu","title":"ఇంటి వాస్తు పరిశీలన","modes":["in_person","phone"],"minutes":60,"fee_paise":150000}')->>'id';
+select t.ok('consult: draft page is not public', public.sc_public('vastu-rao') is null);
+select t.ok('consult: publish', pg_temp.d('1', 'set_status', '{"status":"published"}')->>'status' = 'published');
+select t.ok('consult: public page shows services and charges, never a phone number',
+  (public.sc_public('vastu-rao')->'service_list'->0->>'fee_paise')::int = 150000
+  and public.sc_public('vastu-rao')::text not like '%919000063001%');
+select t.ok('consult: find by category and by words', jsonb_array_length(public.sc_browse('vastu')) >= 1 and jsonb_array_length(public.sc_browse('yoga', 'rao')) = 0
+  and jsonb_array_length(public.sc_browse(null, 'వాస్తు')) >= 1);
+select t.ok('consult: videos only as YouTube links', t.fails(pg_temp.dq('1', 'post_save', '{"kind":"video","title":"Vastu basics","youtube":"https://example.com/v"}'), 'bad_link'));
+insert into cx select 'post_all', pg_temp.d('1', 'post_save', '{"kind":"video","title":"Vastu basics","youtube":"https://www.youtube.com/watch?v=abcdefghijk"}')->>'id';
+insert into cx select 'post_circle', pg_temp.d('1', 'post_save', '{"kind":"notice","audience":"circle","title":"For my circle only"}')->>'id';
+select t.ok('consult: live session needs a time', t.fails(pg_temp.dq('1', 'post_save', '{"kind":"live","title":"Live talk","youtube":"https://www.youtube.com/watch?v=abcdefghijk"}'), 'bad_time'));
+select t.ok('consult: circle-only notice is not on the public page',
+  not exists (select 1 from jsonb_array_elements(public.sc_public('vastu-rao')->'posts') e where e->>'title' = 'For my circle only')
+  and exists (select 1 from jsonb_array_elements(public.sc_public('vastu-rao')->'posts') e where e->>'title' = 'Vastu basics'));
+select t.ok('consult: followers see circle posts', (pg_temp.d('2', 'follow', '{"word":"vastu-rao"}')->>'following')::boolean
+  and exists (select 1 from jsonb_array_elements(pg_temp.d('2', 'circle_feed')) e where e->>'title' = 'For my circle only'));
+select t.ok('consult: consultant sees follower names, not numbers', (pg_temp.d('1', 'followers')->>'count')::int = 1
+  and pg_temp.d('1', 'followers')::text not like '%919000063002%');
+select t.ok('consult: a non-consultant cannot post', t.fails(pg_temp.dq('2', 'post_save', '{"kind":"notice","title":"Hello all"}'), 'not_consultant'));
+select t.ok('consult: booking only with an offered mode', t.fails(pg_temp.dq('2', 'book', format('{"word":"vastu-rao","service":"%s","mode":"video","wanted_at":"%s"}', (select val from cx where k = 'svc'), now() + interval '2 days')), 'bad_choice'));
+insert into cx select 'bk', pg_temp.d('2', 'book', format('{"word":"vastu-rao","service":"%s","mode":"phone","wanted_at":"%s","note":"new house"}', (select val from cx where k = 'svc'), now() + interval '2 days'))->>'id';
+select t.ok('consult: before confirming, nobody sees the other number',
+  pg_temp.d('1', 'bookings')->0->>'phone' is null and pg_temp.d('2', 'me')->'bookings'->0->>'phone' is null);
+select t.ok('consult: another consultant cannot touch this booking', t.fails(pg_temp.dq('3', 'booking_set', format('{"id":"%s","status":"confirmed"}', (select val from cx where k = 'bk'))), 'not_consultant'));
+select t.ok('consult: consultant confirms', pg_temp.d('1', 'booking_set', format('{"id":"%s","status":"confirmed","reply":"see you"}', (select val from cx where k = 'bk')))->>'ok' = 'true');
+select t.ok('consult: after confirming, both see the number',
+  pg_temp.d('1', 'bookings')->0->>'phone' = '919000063002' and pg_temp.d('2', 'me')->'bookings'->0->>'phone' = '919000063001');
+select t.ok('consult: no booking yourself', t.fails(pg_temp.dq('1', 'book', format('{"word":"vastu-rao","service":"%s","mode":"phone","wanted_at":"%s"}', (select val from cx where k = 'svc'), now() + interval '2 days')), 'not_allowed'));
+select t.ok('consult: AI assistant is off until the consultant turns it on', t.fails(format('select public.sc_ai_context(%L, %L)', (select val from cx where k = 'k2'), 'vastu-rao'), 'ai_off'));
+select t.ok('consult: AI notes refuse phone numbers', t.fails(pg_temp.dq('1', 'ai_save', '{"on":true,"notes":"call 9848012345"}'), 'bad_text'));
+select pg_temp.d('1', 'ai_save', '{"on":true,"notes":"Home visits only on Sundays."}');
+select t.ok('consult: AI context has only the consultant''s public words', public.sc_ai_context((select val from cx where k = 'k2'), 'vastu-rao')->>'notes' = 'Home visits only on Sundays.'
+  and public.sc_ai_context((select val from cx where k = 'k2'), 'vastu-rao')::text not like '%9190000630%');
+-- the rest runs as the database owner so the checks may read the closed tables; actions still go through the device key
+reset role;
+select t.ok('consult: AI log keeps who and when, never the question', (select count(*) from public.sc_ai_log where consultant = '919000063001') = 2
+  and not exists (select 1 from information_schema.columns where table_name = 'sc_ai_log' and column_name in ('question', 'text', 'body')));
+select pg_temp.d(r, 'report', '{"word":"vastu-rao","reason":"wrong info"}') from unnest(array['4','5','6']) r;
+select t.ok('consult: three reports pause the page until an editor looks', public.sc_public('vastu-rao') is null);
+select t.ok('consult: editor list shows it, a devotee cannot', jsonb_array_length(public.sc_editor((select val from cx where k = 'k7'), 'list')) >= 1
+  and t.fails(format('select public.sc_editor(%L, %L)', (select val from cx where k = 'k2'), 'list'), 'not_editor'));
+select public.sc_editor((select val from cx where k = 'k7'), 'show', '{"word":"vastu-rao"}');
+select t.ok('consult: editor shows it again', public.sc_public('vastu-rao') is not null);
+select public.sc_editor((select val from cx where k = 'k7'), 'hide', '{"word":"vastu-rao","reason":"under review"}');
+select t.ok('consult: editor can hide it', public.sc_public('vastu-rao') is null and (pg_temp.d('1', 'me')->'consultant'->>'hidden')::boolean);
+
+reset role;
+
+$rxf_dry_82$;
   -- ===== summary =====
-  EXECUTE $rxf_dry_61$
+  EXECUTE $rxf_dry_83$
 
 reset role;
 do $s$
@@ -4044,6 +5529,6 @@ begin
   raise exception 'DRY RUN FINISHED (all changes rolled back): % passed, % failed. Failures: %', p, f, fails;
 end $s$;
 
-$rxf_dry_61$;
+$rxf_dry_83$;
 END
 $rxf_dry$;

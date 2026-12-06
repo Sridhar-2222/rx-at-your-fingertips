@@ -69,7 +69,7 @@ import { handleKids, kidsActive, VOICE as KIDS_VOICE, type KidsOps, type KidsRow
 import { FAILED as CIRCLE_FAILED, handleCircle, type CircleMe, type CircleOps } from "./circle.ts";
 import { handleJobZone, type JzOps } from "./jobzone.ts";
 import { AUTO_PAUSED } from "./homemenu.ts";
-import { planEntry, roleMenu, employerAppOut, needsPref, RUN_WORD, driverNotReady, type EntryPref } from "./entry.ts";
+import { planEntry, roleMenu, employerAppOut, needsPref, RUN_WORD, driverNotReady, jobPageOut, JOB_PAGE, type EntryPref } from "./entry.ts";
 import { FAILED as IC_FAILED, POSTED as IC_POSTED, handleCircles, type IcMe, type IcOps } from "./circles.ts";
 import { handleTemple, type TempleOps, type TEvent, type Temple, type TUser } from "./temple.ts";
 import { EMERGENCY_TYPES, handleCare, type CareOps, type Hospital } from "./care.ts";
@@ -126,6 +126,8 @@ export type Deps = {
   chemai?: ChemAiOps;
   /** v71 (issue #516): the saved Bharose Auto / Bharose Jobs role for a WhatsApp number (wa_entry_prefs). Best effort. */
   entry?: { get(n: string): Promise<EntryPref | null>; set(n: string, p: EntryPref): Promise<void> };
+  /** v100: a one-time signed-in link to a job work page (/work/me, /work/hire); makes the WhatsApp-only account first. */
+  jobLink?: (n: string, path: string) => Promise<string | null>;
   /** v16: voice notes → words (Gemini). Optional: without it voice notes go to autos as before. */
   voice?: VoiceHook;
   /** v17: book for later (ride_schedules). */
@@ -365,6 +367,12 @@ export async function processRow(id: number, deps0: Deps, env: Env) {
         if (plan?.kind === "reply") return plan.out;
         if (plan?.kind === "run") {
           if (plan.save) await deps.entry.set(m.from, { service: plan.service, role: plan.role }).catch((e) => deps.log("entry_save_error", { e: String(e).slice(0, 120) }));
+          // v100: both job doors send one signed-in link to the work page; without a link the old screens still answer.
+          if ((plan.run === "employer" || plan.run === "jobs") && deps.jobLink) {
+            const r = plan.run === "employer" ? "employer" : "jobseeker";
+            const link = await deps.jobLink(m.from, JOB_PAGE[r]).catch((e) => { deps.log("job_link_error", { e: String(e).slice(0, 120) }); return null; });
+            if (link) return [jobPageOut(r, lang, link)];
+          }
           if (plan.run === "employer") return [employerAppOut(lang, appUrl)];
           if (plan.run === "passenger") return [roleMenu(plan.run, lang)];
           const runM = { ...m, text: RUN_WORD[plan.run] };
@@ -1963,6 +1971,15 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
   };
   return {
     async roleLog(n: string, role: string) { must(await db.from("wa_roles").upsert({ number: n, role }, { onConflict: "number,role" })); },
+    // v100: job work pages. A new WhatsApp number gets its WhatsApp-only account (same path as the File Bank), then a
+    // one-time /go link (wa_go_create: single use, 10 minutes, only the hash kept).
+    async jobLink(n: string, path: string) {
+      await vault.account(n, null);
+      const code = must(await db.rpc("wa_go_create", { p_number: n, p_path: path })).data as string | null;
+      log("job_link", { made: !!code, path });
+      if (!code) return null;
+      return `${(env?.("APP_PUBLIC_URL") || "https://rx-fingertip.lovable.app").replace(/\/+$/, "")}/go/${code}`;
+    },
     // v71 (issue #516): saved Bharose Auto / Jobs role per number (wa_entry_prefs, service role only).
     entry: {
       async get(n: string) {
