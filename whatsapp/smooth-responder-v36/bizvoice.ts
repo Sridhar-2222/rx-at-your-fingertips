@@ -27,6 +27,8 @@ export type Summary = { enquiries: number; bookings: number; complaints: number;
 
 export interface BizOps {
   on(): Promise<boolean>;
+  /** temple_flows row bharose_voice_health (OFF unless the owner switches it on): hospital/clinic/pharmacy customers' voice may go to the speech service. */
+  healthVoice?(): Promise<boolean>;
   open(word: string, phone: string): Promise<{ biz: Biz; role: Role } | null>;
   staffOf(phone: string): Promise<{ biz: Biz; role: Role } | null>;
   state(phone: string): Promise<BizState | null>;
@@ -224,10 +226,11 @@ const HEALTH: BizKind[] = ["hospital", "clinic", "pharmacy"];
 export const isHealthKind = (k: BizKind) => HEALTH.includes(k);
 
 /** Whether a voice note from this number may go to the (free) voice AI. Health businesses' customers: never. */
-export async function voiceAllowed(n: string, ops: Pick<BizOps, "on" | "state">): Promise<boolean> {
+export async function voiceAllowed(n: string, ops: Pick<BizOps, "on" | "state" | "healthVoice">): Promise<boolean> {
   if (!(await ops.on().catch(() => false))) return true;
   const st = await ops.state(n).catch(() => null);
-  return !(st && st.role === "customer" && isHealthKind(st.kind));
+  if (st && st.role === "customer" && isHealthKind(st.kind)) return !!(await ops.healthVoice?.().catch(() => false));
+  return true;
 }
 
 const LEAVE = /^(hi|hello|hey|menu|0|auto|jobs?|kids|temple|circles?|classes|my papers|my store|shop|myshop|unlink|stop|namaste|నమస్తే|హాయ్|हाय|नमस्ते)\W*$/i;
