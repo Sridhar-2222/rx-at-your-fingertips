@@ -289,3 +289,10 @@ Not changed: nothing live was altered. Next: owner decisions on ka_members and t
 - Financial intelligence = PR #597's calculation core, completed in src/lib/chemist-intelligence.ts (#597's own file is superseded; its spec stays the reference). Rules: unknown ≠ zero; purchases are never COGS (COGS only from the accountant or opening + purchases − closing); reported profit kept apart; primary categories mutually exclusive (branded, generic, surgical, disposables, consumer, other), refrigerated is a separate tag; day book compared, never added, to the month total.
 - The "1,000 chemist challenges and solutions" research is NOT connected: no validated records exist in the repository yet. The problem catalogue (PROBLEMS) is the place to add them once validated.
 - Not built yet (shown without links): home delivery tracking, surgical/equipment supply pool, purchase scheme comparison, counter calculator, chemist-to-chemist, chemist circles, surgical/equipment supplier links.
+
+## 6 Dec 2026 · Owner decisions on job-seeker profiles and the bot menu (logged by Claude; no code changed)
+- [stated] Employers keep receiving job-seeker profiles while the summary errors are fixed slowly. Not paused. Known errors still open: experience years appear in the workplace line, and a salary is shown with "/month" when the person gave no period (test profile seen 6 Dec 2026).
+- [stated] Owner feedback: the WhatsApp menu feels slow and not inquisitive; presentation belongs on the app pages.
+- [stated] Direction: "Hi" shows one role menu. Workers (job seekers, drivers, labour) finish the whole job step in the bot, including voice notes and the summary check. Every other role gets one link to its app page after one tap. Voice in the app is not decided; keep it in the bot for workers until tested.
+- Demo (simulation, not the live bot, nothing sent): https://claude.ai/artifact/N12dmJJH7VcXyPpwjxhZcq
+- Open before any bot change: the live bot may strip app page links (chatonly.ts, stripPageLinks in v36); only the coordinator deploys the bot; owner written OK needed for deploy.
