@@ -38,7 +38,7 @@ function BrowsingBoundary() {
 }
 
 const vaultSignInUi = {
-  title: { en: "Sign in to open your File Bank", te: "మీ ఫైల్ బ్యాంక్ తెరవడానికి లాగిన్ అవ్వండి" },
+  title: { en: "Sign in to open your Bharose Store", te: "మీ భరోసే స్టోర్ తెరవడానికి లాగిన్ అవ్వండి" },
   note: { en: "Your papers, photos and saved things are private. Sign in once on this phone.", te: "మీ పత్రాలు, ఫోటోలు, దాచినవి మీకు మాత్రమే. ఈ ఫోన్‌లో ఒక్కసారి లాగిన్ అవ్వండి." },
 };
 /** Signed-out on the Vault: one clear button to sign in (and come back here), instead of a demo form that saves nothing. */
@@ -50,7 +50,7 @@ function VaultSignIn({ next }: { next: ReturnType<typeof safeNext> }) {
         <h1 className="font-display text-3xl font-semibold">{t(vaultSignInUi.title)}</h1>
         <p className="text-muted-foreground">{t(vaultSignInUi.note)}</p>
         <Link to="/auth" search={next ? { next } : {}} className="flex min-h-14 items-center justify-center rounded-full bg-primary px-6 text-lg font-bold text-primary-foreground">{t(authUi.signIn)}</Link>
-        <Link to="/vault" className="block min-h-11 py-2 font-semibold text-primary">← {t({ en: "File Bank", te: "ఫైల్ బ్యాంక్" })}</Link>
+        <Link to="/vault" className="block min-h-11 py-2 font-semibold text-primary">← {t({ en: "Bharose Store", te: "భరోసే స్టోర్" })}</Link>
       </div>
     </SiteShell>
   );

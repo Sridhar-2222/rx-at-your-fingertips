@@ -29,7 +29,7 @@ export const Route = createFileRoute("/_authenticated/business-app")({
 });
 
 const input = "min-h-12 w-full min-w-0 rounded-lg border-2 border-input bg-background px-3";
-type View = "home" | "File Banks" | "customers" | "catalog" | "orders" | "bills" | "khata" | "suppliers" | "qr" | "papers" | "settings";
+type View = "home" | "Bharose Stores" | "customers" | "catalog" | "orders" | "bills" | "khata" | "suppliers" | "qr" | "papers" | "settings";
 
 function BusinessAppPage() {
   const { t } = useLang();
@@ -90,7 +90,7 @@ function BusinessHome({ biz, onAdd }: { biz: Business; onAdd: () => void }) {
   const tiles: { v: View | null; to?: string; icon: typeof Users; label: { en: string; te: string } }[] = [
     { v: null, to: "catalogue", icon: Store, label: { en: "Catalogue", te: "క్యాటలాగ్" } },
     { v: "customers", icon: Users, label: u.customers },
-    { v: "File Banks", icon: Lock, label: { en: "Give a File Bank", te: "ఫైల్ బ్యాంక్ ఇవ్వండి" } },
+    { v: "Bharose Stores", icon: Lock, label: { en: "Give a Bharose Store", te: "భరోసే స్టోర్ ఇవ్వండి" } },
     { v: "khata", icon: BookOpen, label: u.khata },
     { v: "catalog", icon: LayoutGrid, label: catUi.title },
     { v: "orders", icon: ShoppingBag, label: u.orders },
@@ -147,7 +147,7 @@ function BusinessHome({ biz, onAdd }: { biz: Business; onAdd: () => void }) {
           {view === "catalog" && <CatalogView biz={biz} />}
           {view === "qr" && <QrCard biz={biz} />}
           {view === "papers" && <BizPapers biz={biz} />}
-          {view === "File Banks" && <BusinessVaults biz={biz} />}
+          {view === "Bharose Stores" && <BusinessVaults biz={biz} />}
           {view === "settings" && <ProfileForm biz={biz} onDone={() => setView("home")} />}
         </section>
       )}

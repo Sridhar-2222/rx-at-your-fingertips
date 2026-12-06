@@ -144,7 +144,7 @@ function RootComponent() {
     if (vaultHostNow()) {
       wearVaultTheme();
       document.querySelector<HTMLLinkElement>('link[rel="manifest"]')?.setAttribute("href", VAULT_MANIFEST_HREF);
-      document.title = "File Bank";
+      document.title = "Bharose Store";
     }
   }, []);
 

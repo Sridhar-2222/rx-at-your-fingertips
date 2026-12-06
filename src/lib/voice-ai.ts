@@ -41,7 +41,7 @@ export const VOICE_PAGES = [
   { id: "today", path: "/today", en: "Today's list", te: "ఈరోజు జాబితా", about: "today's to-do list, expiries, reminders" },
   { id: "gst_invoice", path: "/gst-invoice", en: "GST invoice", te: "GST ఇన్వాయిస్", about: "make a GST sales invoice / bill" },
   { id: "gst_books", path: "/gst-books", en: "Profit & GST books", te: "లాభం & GST పుస్తకాలు", about: "profit, GST accounts and reports" },
-  { id: "vault", path: "/vault", en: "File Bank", te: "ఫైల్ బ్యాంక్", about: "vault: saved documents, links, bills, photos" },
+  { id: "vault", path: "/vault", en: "Bharose Store", te: "భరోసే స్టోర్", about: "vault: saved documents, links, bills, photos" },
   { id: "saved", path: "/vault/saved", en: "Saved links & files", te: "సేవ్ చేసినవి", about: "saved links, notes, WhatsApp imports" },
   { id: "patient_register", path: "/patient-register", en: "Patient register", te: "రోగుల రిజిస్టర్", about: "add or find a patient" },
   { id: "my_records", path: "/my-records", en: "My records", te: "నా రికార్డులు", about: "patient's own health records, prescriptions, reports" },

@@ -13,7 +13,7 @@ import { PaperViewer, viewableInline } from "@/components/paper-viewer";
 import { checkBatch, contentKey, docUi, fileKey, MAX_BATCH, manualDoc, verifiedTotals, type VaultDoc } from "@/lib/vault/doc-workflow";
 
 export const Route = createFileRoute("/_authenticated/vault_/documents")({
-  head: () => ({ meta: [{ title: "My documents — File Bank" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "My documents — Bharose Store" }, { name: "robots", content: "noindex" }] }),
   component: DocumentsPage,
 });
 

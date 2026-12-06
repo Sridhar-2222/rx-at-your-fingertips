@@ -1031,7 +1031,7 @@ export const reachUi = {
     "ఈ పేజీ వేరే రకం ఖాతా కోసం. మీ సొంత బటన్లు చూడటానికి మీ హోమ్‌కు వెళ్ళండి.",
   ),
   unknownPage: p("This page does not exist.", "ఈ పేజీ లేదు."),
-  personalVault: p("My personal File Bank", "నా వ్యక్తిగత ఫైల్ బ్యాంక్"),
+  personalVault: p("My personal Bharose Store", "నా వ్యక్తిగత భరోసే స్టోర్"),
   help: p("Help", "సహాయం"),
   myRecords: p("My records", "నా రికార్డులు"),
   helpTitle: p("What each button does", "ప్రతి బటన్ ఏమి చేస్తుంది"),

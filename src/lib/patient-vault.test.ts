@@ -15,7 +15,7 @@ function harness() {
   };
   return { d, records, objects, calls, switch: () => { account = "device-b"; }, stop: () => { active = false; } };
 }
-describe("private File Bank uploads", () => {
+describe("private Bharose Store uploads", () => {
   test("no private send without consent; selected file can start after consent", async () => {
     const h = harness(); await expect(uploadVault({ ...job, consent: false }, h.d)).rejects.toThrow("consent"); expect(h.calls).toEqual([]);
     expect(await uploadVault(job, h.d)).toBe("saved"); expect(h.records.size).toBe(1);

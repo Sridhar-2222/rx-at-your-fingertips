@@ -31,15 +31,15 @@ export const vaultJoinLink = (joinCode: string, origin = DEFAULT_ORIGIN) => `${o
 export function vaultReadyText(shop: string, link: string, lang: Lang): string {
   const s = shop.trim();
   return lang === "te"
-    ? `${s}: మీ ఫైల్ బ్యాంక్ సిద్ధంగా ఉంది. ఇక్కడ తెరవండి: ${link}`
-    : `${s}: your File Bank is ready. Open it here: ${link}`;
+    ? `${s}: మీ భరోసే స్టోర్ సిద్ధంగా ఉంది. ఇక్కడ తెరవండి: ${link}`
+    : `${s}: your Bharose Store is ready. Open it here: ${link}`;
 }
 /** Way 3: invitation to join the shop with a vault. */
 export function vaultInviteText(shop: string, link: string, lang: Lang): string {
   const s = shop.trim();
   return lang === "te"
-    ? `${s} మిమ్మల్ని ఫైల్ బ్యాంక్‌కు ఆహ్వానిస్తోంది. ఇక్కడ తెరవండి: ${link}`
-    : `${s} invites you to File Bank. Open it here: ${link}`;
+    ? `${s} మిమ్మల్ని భరోసే స్టోర్‌కు ఆహ్వానిస్తోంది. ఇక్కడ తెరవండి: ${link}`
+    : `${s} invites you to Bharose Store. Open it here: ${link}`;
 }
 /** Words the fixed message wording must never contain (rule 00). */
 const NOT_IN_MESSAGES = /(medicine|medicin|tablet|capsule|syrup|drug|\bmg\b|\bml\b|order|bill|receipt|invoice|payment|paid|price|amount|₹|\brs\b|మందు|మాత్ర|బిల్లు|ఆర్డర్|చెల్లింపు)/i;
@@ -96,14 +96,14 @@ export type ClaimStatus = "ok" | "bad_code" | "too_many_tries" | "own_business";
 export const CLAIM_TEXT: Record<Exclude<ClaimStatus, "ok">, T> = {
   bad_code: p("This code does not work. It may be used, old or typed wrong. Ask the shop to send it again.", "ఈ కోడ్ పని చేయడం లేదు. వాడేసినది, పాతది లేదా తప్పుగా టైప్ చేసినది కావచ్చు. షాప్‌ను మళ్లీ పంపమని అడగండి."),
   too_many_tries: p("Too many wrong codes. Try again after an hour.", "చాలా తప్పు కోడ్‌లు. గంట తర్వాత మళ్లీ ప్రయత్నించండి."),
-  own_business: p("This File Bank is from your own shop. The customer opens it on their phone.", "ఇది మీ స్వంత షాప్ ఫైల్ బ్యాంక్. కస్టమర్ తమ ఫోన్‌లో తెరవాలి."),
+  own_business: p("This Bharose Store is from your own shop. The customer opens it on their phone.", "ఇది మీ స్వంత షాప్ భరోసే స్టోర్. కస్టమర్ తమ ఫోన్‌లో తెరవాలి."),
 };
 const ERRORS: Record<string, T> = {
   bad_phone: p("Type a 10-digit mobile number.", "10 అంకెల మొబైల్ నంబర్ టైప్ చేయండి."),
-  too_many_waiting: p("200 File Banks are still waiting to be opened. Ask customers to open theirs first.", "200 ఫైల్ బ్యాంక్‌లు ఇంకా తెరవడానికి వేచి ఉన్నాయి. ముందు కస్టమర్లు తెరవాలి."),
-  customer_not_linked: p("This customer has not joined your shop. Send them “Invite with File Bank”.", "ఈ కస్టమర్ మీ షాప్‌లో చేరలేదు. “ఫైల్ బ్యాంక్‌తో ఆహ్వానించండి” పంపండి."),
-  customer_stopped: p("The customer stopped this File Bank. It opens again only if they join again.", "కస్టమర్ ఈ ఫైల్ బ్యాంక్ ఆపారు. వారు మళ్లీ చేరితేనే తెరుచుకుంటుంది."),
-  still_waiting: p("The customer has not opened this File Bank yet.", "కస్టమర్ ఇంకా ఈ ఫైల్ బ్యాంక్ తెరవలేదు."),
+  too_many_waiting: p("200 Bharose Stores are still waiting to be opened. Ask customers to open theirs first.", "200 భరోసే స్టోర్‌లు ఇంకా తెరవడానికి వేచి ఉన్నాయి. ముందు కస్టమర్లు తెరవాలి."),
+  customer_not_linked: p("This customer has not joined your shop. Send them “Invite with Bharose Store”.", "ఈ కస్టమర్ మీ షాప్‌లో చేరలేదు. “భరోసే స్టోర్‌తో ఆహ్వానించండి” పంపండి."),
+  customer_stopped: p("The customer stopped this Bharose Store. It opens again only if they join again.", "కస్టమర్ ఈ భరోసే స్టోర్ ఆపారు. వారు మళ్లీ చేరితేనే తెరుచుకుంటుంది."),
+  still_waiting: p("The customer has not opened this Bharose Store yet.", "కస్టమర్ ఇంకా ఈ భరోసే స్టోర్ తెరవలేదు."),
   not_allowed: p("Only the owner or a manager can do this.", "యజమాని లేదా మేనేజర్ మాత్రమే ఇది చేయగలరు."),
   consent_required: p("Tick “I agree” first.", "ముందు “నేను అంగీకరిస్తున్నాను” టిక్ చేయండి."),
   bad_code: p("No shop with that code.", "ఆ కోడ్‌తో షాప్ లేదు."),
@@ -114,17 +114,17 @@ export const failText = (message: string): T => {
 };
 
 export const bvUi = {
-  title: p("🔐 Customer File Banks", "🔐 కస్టమర్ ఫైల్ బ్యాంక్‌లు"),
+  title: p("🔐 Customer Bharose Stores", "🔐 కస్టమర్ భరోసే స్టోర్‌లు"),
   byPhone: p("📱 Open by phone number", "📱 ఫోన్ నంబర్‌తో తెరవండి"),
-  switches: p("🔁 Customers: File Bank on / off", "🔁 కస్టమర్లు: ఫైల్ బ్యాంక్ ఆన్ / ఆఫ్"),
-  invite: p("✉️ Invite with File Bank", "✉️ ఫైల్ బ్యాంక్‌తో ఆహ్వానించండి"),
-  list: p("📂 All File Banks", "📂 అన్ని ఫైల్ బ్యాంక్‌లు"),
+  switches: p("🔁 Customers: Bharose Store on / off", "🔁 కస్టమర్లు: భరోసే స్టోర్ ఆన్ / ఆఫ్"),
+  invite: p("✉️ Invite with Bharose Store", "✉️ భరోసే స్టోర్‌తో ఆహ్వానించండి"),
+  list: p("📂 All Bharose Stores", "📂 అన్ని భరోసే స్టోర్‌లు"),
   back: p("← Back", "← వెనక్కి"),
   phone: p("Customer's mobile number", "కస్టమర్ మొబైల్ నంబర్"),
   name: p("Name (optional)", "పేరు (ఐచ్ఛికం)"),
   say: p("🎤 Say the number", "🎤 నంబర్ చెప్పండి"),
-  open: p("Open File Bank", "ఫైల్ బ్యాంక్ తెరవండి"),
-  opened: p("File Bank opened. Send the link to the customer:", "ఫైల్ బ్యాంక్ తెరిచారు. కస్టమర్‌కు లింక్ పంపండి:"),
+  open: p("Open Bharose Store", "భరోసే స్టోర్ తెరవండి"),
+  opened: p("Bharose Store opened. Send the link to the customer:", "భరోసే స్టోర్ తెరిచారు. కస్టమర్‌కు లింక్ పంపండి:"),
   code: p("Code", "కోడ్"),
   sms: p("Send by SMS", "SMS తో పంపండి"),
   wa: p("Send on WhatsApp", "WhatsApp లో పంపండి"),
@@ -132,8 +132,8 @@ export const bvUi = {
   copied: p("Copied.", "కాపీ అయింది."),
   addNow: p("Add papers now", "ఇప్పుడు పత్రాలు చేర్చండి"),
   sendAgain: p("New code & send again", "కొత్త కోడ్ & మళ్లీ పంపండి"),
-  noCustomers: p("No customers have joined yet. Use “Invite with File Bank”.", "ఇంకా కస్టమర్లు చేరలేదు. “ఫైల్ బ్యాంక్‌తో ఆహ్వానించండి” వాడండి."),
-  noVaults: p("No File Banks yet.", "ఇంకా ఫైల్ బ్యాంక్‌లు లేవు."),
+  noCustomers: p("No customers have joined yet. Use “Invite with Bharose Store”.", "ఇంకా కస్టమర్లు చేరలేదు. “భరోసే స్టోర్‌తో ఆహ్వానించండి” వాడండి."),
+  noVaults: p("No Bharose Stores yet.", "ఇంకా భరోసే స్టోర్‌లు లేవు."),
   on: p("On", "ఆన్"),
   off: p("Off", "ఆఫ్"),
   inviteSend: p("Customer's number (optional)", "కస్టమర్ నంబర్ (ఐచ్ఛికం)"),
@@ -144,24 +144,24 @@ export const bvUi = {
   save: p("Save", "సేవ్"),
   saved: p("Saved.", "సేవ్ అయింది."),
   uploading: p("Saving…", "సేవ్ అవుతోంది…"),
-  fileType: p("Only photos and PDF can go into a File Bank.", "ఫైల్ బ్యాంక్‌లో ఫోటోలు, PDF మాత్రమే వెళ్తాయి."),
+  fileType: p("Only photos and PDF can go into a Bharose Store.", "భరోసే స్టోర్‌లో ఫోటోలు, PDF మాత్రమే వెళ్తాయి."),
   fileBig: p("This file is over 20 MB.", "ఈ ఫైల్ 20 MB కంటే పెద్దది."),
   view: p("View", "చూడండి"),
   nothing: p("Nothing here yet.", "ఇక్కడ ఇంకా ఏమీ లేదు."),
   offNote: p("Off: you cannot see or add papers. The customer keeps everything.", "ఆఫ్: మీరు పత్రాలు చూడలేరు, చేర్చలేరు. కస్టమర్ దగ్గర అన్నీ ఉంటాయి."),
   // Customer side
   fromShops: p("From my shops", "నా షాపుల నుండి"),
-  myShopVaults: p("🔐 File Banks from my shops", "🔐 నా షాపుల ఫైల్ బ్యాంక్‌లు"),
-  claimTitle: p("A shop opened a File Bank for you", "ఒక షాప్ మీ కోసం ఫైల్ బ్యాంక్ తెరిచింది"),
-  claimYes: p("Yes, this is my File Bank", "అవును, ఇది నా ఫైల్ బ్యాంక్"),
-  claimDone: p("Your File Bank is open.", "మీ ఫైల్ బ్యాంక్ తెరుచుకుంది."),
-  joinTitle: p("Join this shop with a File Bank", "ఫైల్ బ్యాంక్‌తో ఈ షాప్‌లో చేరండి"),
-  joinAgree: p("I agree: this shop can keep papers for me in my File Bank and see my name. I can stop any time.", "నేను అంగీకరిస్తున్నాను: ఈ షాప్ నా ఫైల్ బ్యాంక్‌లో నాకోసం పత్రాలు ఉంచవచ్చు, నా పేరు చూడవచ్చు. నేను ఎప్పుడైనా ఆపగలను."),
+  myShopVaults: p("🔐 Bharose Stores from my shops", "🔐 నా షాపుల భరోసే స్టోర్‌లు"),
+  claimTitle: p("A shop opened a Bharose Store for you", "ఒక షాప్ మీ కోసం భరోసే స్టోర్ తెరిచింది"),
+  claimYes: p("Yes, this is my Bharose Store", "అవును, ఇది నా భరోసే స్టోర్"),
+  claimDone: p("Your Bharose Store is open.", "మీ భరోసే స్టోర్ తెరుచుకుంది."),
+  joinTitle: p("Join this shop with a Bharose Store", "భరోసే స్టోర్‌తో ఈ షాప్‌లో చేరండి"),
+  joinAgree: p("I agree: this shop can keep papers for me in my Bharose Store and see my name. I can stop any time.", "నేను అంగీకరిస్తున్నాను: ఈ షాప్ నా భరోసే స్టోర్‌లో నాకోసం పత్రాలు ఉంచవచ్చు, నా పేరు చూడవచ్చు. నేను ఎప్పుడైనా ఆపగలను."),
   join: p("Join", "చేరండి"),
   signIn: p("Sign in to open", "తెరవడానికి లాగిన్ అవ్వండి"),
-  finish: p("Finish opening your File Bank", "మీ ఫైల్ బ్యాంక్ తెరవడం పూర్తి చేయండి"),
+  finish: p("Finish opening your Bharose Store", "మీ భరోసే స్టోర్ తెరవడం పూర్తి చేయండి"),
   stop: p("Stop this shop", "ఈ షాప్‌ను ఆపండి"),
   stopAsk: p("Stop this shop? It can no longer add or see papers. You keep everything.", "ఈ షాప్‌ను ఆపాలా? అది ఇక పత్రాలు చేర్చలేదు, చూడలేదు. మీ దగ్గర అన్నీ ఉంటాయి."),
-  noShopVaults: p("No shop has opened a File Bank for you yet.", "ఇంకా ఏ షాప్ మీకు ఫైల్ బ్యాంక్ తెరవలేదు."),
+  noShopVaults: p("No shop has opened a Bharose Store for you yet.", "ఇంకా ఏ షాప్ మీకు భరోసే స్టోర్ తెరవలేదు."),
   shopNotFound: p("No shop with that code. Check the link with the shop.", "ఆ కోడ్‌తో షాప్ లేదు. షాప్‌తో లింక్ సరిచూడండి."),
 };

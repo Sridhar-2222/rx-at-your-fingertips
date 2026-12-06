@@ -25,7 +25,7 @@ describe("Rx Fingertip Care home (plan step 4)", () => {
       expect(x.label.te.length).toBeGreaterThan(0);
     }
   });
-  test("patient File Bank message: shop name + link only, no medicine words (rule 00)", () => {
+  test("patient Bharose Store message: shop name + link only, no medicine words (rule 00)", () => {
     for (const lang of ["en", "te"] as const) {
       const s = patientVaultText("Sai Hospital", lang);
       expect(s).toContain("Sai Hospital");
