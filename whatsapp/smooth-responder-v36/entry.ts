@@ -125,6 +125,20 @@ export function employerAppOut(lang: Lang, base = "https://rx-fingertip.lovable.
   };
 }
 
+/** v100 (owner, 6 Dec 2026: "our major function shifts to app … why all these formalities?" → app-page jobs): the two
+ *  job doors send ONE signed-in link to the work page (/work/me or /work/hire). Resume, jobs, Apply, posting and
+ *  applicants all happen there. The chat words (HEALTH JOBS, POST JOB, MY JOBS) still work for daily-wage workers. */
+export const JOB_PAGE = { jobseeker: "/work/me", employer: "/work/hire" } as const;
+export function jobPageOut(role: "jobseeker" | "employer", lang: Lang, link: string): Out {
+  return role === "jobseeker"
+    ? { text: T(lang, "🙋 మీ రెజ్యూమ్, ఉద్యోగాలు, అప్లై — అన్నీ ఒక్క స్క్రీన్‌లో.\n(లింక్ 10 నిమిషాలు పనిచేస్తుంది)",
+          "🙋 Your resume, jobs and Apply — all on one screen.\n(The link works for 10 minutes)"),
+        cta: { button: T(lang, "ఉద్యోగాలు తెరవండి", "Open jobs"), url: link } }
+    : { text: T(lang, "🏢 ఉద్యోగం పెట్టండి, అప్లై చేసినవారిని చూడండి — ఒక్క స్క్రీన్‌లో.\n(లింక్ 10 నిమిషాలు పనిచేస్తుంది)",
+          "🏢 Post a job and see who applied — on one screen.\n(The link works for 10 minutes)"),
+        cta: { button: T(lang, "ఉద్యోగం పెట్టండి", "Post a job"), url: link } };
+}
+
 /** The one decision: what this message does at the entrance. undefined = not ours, the rest of the bot answers. */
 export function planEntry(x: EntryInput): EntryPlan | undefined {
   if (x.media) return undefined;

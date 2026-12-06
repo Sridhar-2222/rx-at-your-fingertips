@@ -220,6 +220,8 @@ import { Route as AuthenticatedVaultHomeRouteImport } from './routes/_authentica
 import { Route as AuthenticatedVaultSaveRouteImport } from './routes/_authenticated/vault_.save'
 import { Route as AuthenticatedVaultSavedRouteImport } from './routes/_authenticated/vault_.saved'
 import { Route as AuthenticatedVaultShopsRouteImport } from './routes/_authenticated/vault_.shops'
+import { Route as AuthenticatedWorkHireRouteImport } from './routes/_authenticated/work_.hire'
+import { Route as AuthenticatedWorkMeRouteImport } from './routes/_authenticated/work_.me'
 import { Route as TempleCWordRouteImport } from './routes/temple_.c.$word'
 import { Route as VaultClaimCodeRouteImport } from './routes/vault_.claim.$code'
 import { Route as VaultJoinCodeRouteImport } from './routes/vault_.join.$code'
@@ -1341,6 +1343,16 @@ const AuthenticatedVaultShopsRoute = AuthenticatedVaultShopsRouteImport.update({
   path: '/vault/shops',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedWorkHireRoute = AuthenticatedWorkHireRouteImport.update({
+  id: '/work_/hire',
+  path: '/work/hire',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedWorkMeRoute = AuthenticatedWorkMeRouteImport.update({
+  id: '/work_/me',
+  path: '/work/me',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const TempleCWordRoute = TempleCWordRouteImport.update({
   id: '/temple_/c/$word',
   path: '/temple/c/$word',
@@ -1620,6 +1632,8 @@ export interface FileRoutesByFullPath {
   '/vault/save': typeof AuthenticatedVaultSaveRoute
   '/vault/saved': typeof AuthenticatedVaultSavedRoute
   '/vault/shops': typeof AuthenticatedVaultShopsRoute
+  '/work/hire': typeof AuthenticatedWorkHireRoute
+  '/work/me': typeof AuthenticatedWorkMeRoute
   '/temple/c/$word': typeof TempleCWordRoute
   '/vault/claim/$code': typeof VaultClaimCodeRoute
   '/vault/join/$code': typeof VaultJoinCodeRoute
@@ -1844,6 +1858,8 @@ export interface FileRoutesByTo {
   '/vault/save': typeof AuthenticatedVaultSaveRoute
   '/vault/saved': typeof AuthenticatedVaultSavedRoute
   '/vault/shops': typeof AuthenticatedVaultShopsRoute
+  '/work/hire': typeof AuthenticatedWorkHireRoute
+  '/work/me': typeof AuthenticatedWorkMeRoute
   '/temple/c/$word': typeof TempleCWordRoute
   '/vault/claim/$code': typeof VaultClaimCodeRoute
   '/vault/join/$code': typeof VaultJoinCodeRoute
@@ -2070,6 +2086,8 @@ export interface FileRoutesById {
   '/_authenticated/vault_/save': typeof AuthenticatedVaultSaveRoute
   '/_authenticated/vault_/saved': typeof AuthenticatedVaultSavedRoute
   '/_authenticated/vault_/shops': typeof AuthenticatedVaultShopsRoute
+  '/_authenticated/work_/hire': typeof AuthenticatedWorkHireRoute
+  '/_authenticated/work_/me': typeof AuthenticatedWorkMeRoute
   '/temple_/c/$word': typeof TempleCWordRoute
   '/vault_/claim/$code': typeof VaultClaimCodeRoute
   '/vault_/join/$code': typeof VaultJoinCodeRoute
@@ -2296,6 +2314,8 @@ export interface FileRouteTypes {
     | '/vault/save'
     | '/vault/saved'
     | '/vault/shops'
+    | '/work/hire'
+    | '/work/me'
     | '/temple/c/$word'
     | '/vault/claim/$code'
     | '/vault/join/$code'
@@ -2520,6 +2540,8 @@ export interface FileRouteTypes {
     | '/vault/save'
     | '/vault/saved'
     | '/vault/shops'
+    | '/work/hire'
+    | '/work/me'
     | '/temple/c/$word'
     | '/vault/claim/$code'
     | '/vault/join/$code'
@@ -2745,6 +2767,8 @@ export interface FileRouteTypes {
     | '/_authenticated/vault_/save'
     | '/_authenticated/vault_/saved'
     | '/_authenticated/vault_/shops'
+    | '/_authenticated/work_/hire'
+    | '/_authenticated/work_/me'
     | '/temple_/c/$word'
     | '/vault_/claim/$code'
     | '/vault_/join/$code'
@@ -4355,6 +4379,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedVaultShopsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/work_/hire': {
+      id: '/_authenticated/work_/hire'
+      path: '/work/hire'
+      fullPath: '/work/hire'
+      preLoaderRoute: typeof AuthenticatedWorkHireRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/work_/me': {
+      id: '/_authenticated/work_/me'
+      path: '/work/me'
+      fullPath: '/work/me'
+      preLoaderRoute: typeof AuthenticatedWorkMeRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/temple_/c/$word': {
       id: '/temple_/c/$word'
       path: '/temple/c/$word'
@@ -4544,6 +4582,8 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedVaultSaveRoute: typeof AuthenticatedVaultSaveRoute
   AuthenticatedVaultSavedRoute: typeof AuthenticatedVaultSavedRoute
   AuthenticatedVaultShopsRoute: typeof AuthenticatedVaultShopsRoute
+  AuthenticatedWorkHireRoute: typeof AuthenticatedWorkHireRoute
+  AuthenticatedWorkMeRoute: typeof AuthenticatedWorkMeRoute
   AuthenticatedOwnerIndexRoute: typeof AuthenticatedOwnerIndexRoute
   AuthenticatedCaregiverJoinCodeRoute: typeof AuthenticatedCaregiverJoinCodeRoute
   AuthenticatedCirclesFriendCodeRoute: typeof AuthenticatedCirclesFriendCodeRoute
@@ -4658,6 +4698,8 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedVaultSaveRoute: AuthenticatedVaultSaveRoute,
   AuthenticatedVaultSavedRoute: AuthenticatedVaultSavedRoute,
   AuthenticatedVaultShopsRoute: AuthenticatedVaultShopsRoute,
+  AuthenticatedWorkHireRoute: AuthenticatedWorkHireRoute,
+  AuthenticatedWorkMeRoute: AuthenticatedWorkMeRoute,
   AuthenticatedOwnerIndexRoute: AuthenticatedOwnerIndexRoute,
   AuthenticatedCaregiverJoinCodeRoute: AuthenticatedCaregiverJoinCodeRoute,
   AuthenticatedCirclesFriendCodeRoute: AuthenticatedCirclesFriendCodeRoute,

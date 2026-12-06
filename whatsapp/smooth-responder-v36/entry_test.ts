@@ -1,7 +1,7 @@
 import { assert, assertEquals, assertMatch } from "jsr:@std/assert@1";
 import { outBody } from "./bot.ts";
 import { autoPausedOut } from "./homemenu.ts";
-import { planEntry, needsPref, entranceOut, RUN_WORD, driverNotReady, roleMenu, employerAppOut } from "./entry.ts";
+import { planEntry, needsPref, entranceOut, RUN_WORD, driverNotReady, roleMenu, employerAppOut, jobPageOut, JOB_PAGE } from "./entry.ts";
 
 const base = { media: false, lang: "en" as const, pref: null, rideOpen: false, jobsWaiting: false };
 
@@ -128,5 +128,17 @@ Deno.test("v93: the employer door opens the app page (cta_url), nothing to type"
     assertEquals(o.cta!.url, "https://rx-fingertip.lovable.app/jobzone/employer");
     assert(o.cta!.button.length <= 20 && o.buttons === undefined);
     assert(outBody(o, "919000000001") !== null);
+  }
+});
+
+Deno.test("v100: job doors send one link button to the work page, no medicine words, both languages", () => {
+  assertEquals(JOB_PAGE, { jobseeker: "/work/me", employer: "/work/hire" });
+  for (const lang of ["te", "en"] as const) {
+    for (const r of ["jobseeker", "employer"] as const) {
+      const o = jobPageOut(r, lang, "https://rx-fingertip.lovable.app/go/abcdefghijklmnopqrstuvwx");
+      assertEquals(o.cta?.url, "https://rx-fingertip.lovable.app/go/abcdefghijklmnopqrstuvwx");
+      assert((o.cta?.button.length ?? 99) <= 20, o.cta?.button);
+      assert(!/medicine|మందు|order/i.test(o.text ?? ""));
+    }
   }
 });
