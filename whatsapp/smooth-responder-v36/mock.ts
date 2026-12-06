@@ -65,7 +65,13 @@ export function speechPoints(answers: string[]): { pts: number; polite: boolean;
   const slang = /(\bbro\b|\bmacha\b|\bra\b|\bduh\b|\blol\b|ఒరేయ్|మామ)/iu.test(all);
   return { pts: (polite ? 2 : 0) + (sentences ? 2 : 0) + (slang ? 0 : 1), polite, sentences, slang };
 }
-const sectorText = (l: Lang) => T(l, "🎤 మాక్ ఇంటర్వ్యూ\nమీ రంగం ఏది? నంబర్ పంపండి:\n", "🎤 Mock interview\nWhich sector? Send the number:\n") + groupText(l, "seeker").split("\n").slice(1).join("\n");
+// Owner phone test (6 Dec 2026): reusing the job menu's text also showed its second question and the resume line
+// ("Have a resume ready? …") inside the mock interview. Keep only the numbered sector lines.
+const sectorText = (l: Lang) => [
+  T(l, "🎤 మాక్ ఇంటర్వ్యూ\nమీ రంగం ఏది? నంబర్ పంపండి:", "🎤 Mock interview\nWhich sector? Send the number:"),
+  ...groupText(l, "seeker").split("\n").filter((x) => /^\d+ – /.test(x)),
+  T(l, "ఆపడానికి 0.", "Stop: 0"),
+].join("\n");
 const ask = (l: Lang, g: number, i: number): string => {
   const q = questions(g)[i]!;
   return T(l, `ప్రశ్న ${i + 1}/5\n${q.te}\n(జవాబు టైప్ చేయండి · ఆపడానికి 0)`, `Question ${i + 1}/5\n${q.en}\n(Type your answer · 0 to stop)`);
