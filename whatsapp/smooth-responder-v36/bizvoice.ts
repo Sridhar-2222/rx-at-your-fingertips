@@ -79,10 +79,10 @@ export async function textKey(...parts: string[]): Promise<string> {
 // ---------- knowledge engine ----------
 export type Topic = "hours" | "location" | "price" | "contact" | "service" | "policy" | "faq";
 const TOPIC_WORDS: Record<Exclude<Topic, "service" | "policy" | "faq">, RegExp> = {
-  hours: /\b(time|timing|timings|hours|open|opening|close|closing|when|sunday|holiday)\b|టైమింగ్|సమయం|ఎప్పుడు|తెరుస్తారు|మూసి|ఆదివారం|సెలవు|समय|खुला|खुलता|बंद|कब|रविवार|छुट्टी/i,
-  location: /\b(where|address|location|map|route|direction|directions|near|landmark)\b|ఎక్కడ|చిరునామా|అడ్రస్|మ్యాప్|దారి|कहाँ|कहां|पता|नक्शा|रास्ता/i,
-  price: /\b(price|cost|rate|rates|charge|charges|fee|fees|how much|tariff)\b|ధర|రేటు|ఎంత|ఛార్జ్|ఫీజు|కీమత|कीमत|दाम|रेट|कितना|शुल्क|फीस/i,
-  contact: /\b(phone|number|call|contact|whatsapp|email)\b|నంబర్|ఫోన్|సంప్రదించ|संपर्क|नंबर|फोन/i,
+  hours: /\b(time|timing|timings|hours|open|opening|close|closing|when|sunday|holiday)\b|టైమింగ్|టైమింగ్స్|టైమ్|సమయం|సమయాలు|సమయాల|వేళలు|అందుబాటు|ఓపీ|ఎప్పుడు|తెరుస్తారు|samayam|samayalu|eppudu|availability|మూసి|ఆదివారం|సెలవు|समय|खुला|खुलता|बंद|कब|रविवार|छुट्टी/i,
+  location: /\b(where|address|location|map|route|direction|directions|near|landmark)\b|ఎక్కడ|ఎక్కడుంది|చిరునామా|అడ్రస్|ekkada|chirunama|మ్యాప్|దారి|कहाँ|कहां|पता|नक्शा|रास्ता/i,
+  price: /\b(price|cost|rate|rates|charge|charges|fee|fees|how much|tariff)\b|ధర|ధరలు|రేటు|రేట్లు|ఎంత|ఛార్జ్|ఫీజు|ఫీజులు|కన్సల్టేషన్|feez|entha|enta|dhara|కీమత|कीमत|दाम|रेट|कितना|शुल्क|फीस/i,
+  contact: /\b(phone|number|call|contact|whatsapp|email)\b|నంబర్|నెంబర్|ఫోన్|సంప్రదించ|संपर्क|नंबर|फोन/i,
 };
 const STOP = new Set(["the", "a", "an", "is", "are", "do", "you", "have", "what", "your", "of", "to", "and", "for", "in", "on", "me", "my", "i", "can", "please", "hi", "hello", "ఉందా", "ఉంది", "మీరు", "మీ", "ఏమిటి", "और", "है", "क्या", "आप", "का", "की", "में"]);
 export function tokens(t: string): string[] {
