@@ -69,7 +69,7 @@ import { handleKids, kidsActive, VOICE as KIDS_VOICE, type KidsOps, type KidsRow
 import { FAILED as CIRCLE_FAILED, handleCircle, type CircleMe, type CircleOps } from "./circle.ts";
 import { handleJobZone, type JzOps } from "./jobzone.ts";
 import { AUTO_PAUSED } from "./homemenu.ts";
-import { planEntry, roleMenu, needsPref, RUN_WORD, driverNotReady, type EntryPref } from "./entry.ts";
+import { planEntry, roleMenu, employerAppOut, needsPref, RUN_WORD, driverNotReady, type EntryPref } from "./entry.ts";
 import { FAILED as IC_FAILED, POSTED as IC_POSTED, handleCircles, type IcMe, type IcOps } from "./circles.ts";
 import { handleTemple, type TempleOps, type TEvent, type Temple, type TUser } from "./temple.ts";
 import { EMERGENCY_TYPES, handleCare, type CareOps, type Hospital } from "./care.ts";
@@ -365,7 +365,8 @@ export async function processRow(id: number, deps0: Deps, env: Env) {
         if (plan?.kind === "reply") return plan.out;
         if (plan?.kind === "run") {
           if (plan.save) await deps.entry.set(m.from, { service: plan.service, role: plan.role }).catch((e) => deps.log("entry_save_error", { e: String(e).slice(0, 120) }));
-          if (plan.run === "passenger" || plan.run === "employer") return [roleMenu(plan.run, lang)];
+          if (plan.run === "employer") return [employerAppOut(lang, appUrl)];
+          if (plan.run === "passenger") return [roleMenu(plan.run, lang)];
           const runM = { ...m, text: RUN_WORD[plan.run] };
           const ran = await runEntry(plan.run, runM, lang, deps);
           if (ran !== undefined) return ran;

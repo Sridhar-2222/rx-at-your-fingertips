@@ -1,6 +1,7 @@
-import { assertEquals, assertMatch } from "jsr:@std/assert@1";
+import { assert, assertEquals, assertMatch } from "jsr:@std/assert@1";
+import { outBody } from "./bot.ts";
 import { autoPausedOut } from "./homemenu.ts";
-import { planEntry, needsPref, entranceOut, RUN_WORD, driverNotReady, roleMenu } from "./entry.ts";
+import { planEntry, needsPref, entranceOut, RUN_WORD, driverNotReady, roleMenu, employerAppOut } from "./entry.ts";
 
 const base = { media: false, lang: "en" as const, pref: null, rideOpen: false, jobsWaiting: false };
 
@@ -118,5 +119,14 @@ Deno.test("employer role menu opens existing services without changing the saved
       assertEquals(plan.save, false);
       return plan.run;
     }), expected);
+  }
+});
+
+Deno.test("v93: the employer door opens the app page (cta_url), nothing to type", () => {
+  for (const lang of ["te", "en"] as const) {
+    const o = employerAppOut(lang);
+    assertEquals(o.cta!.url, "https://rx-fingertip.lovable.app/jobzone/employer");
+    assert(o.cta!.button.length <= 20 && o.buttons === undefined);
+    assert(outBody(o, "919000000001") !== null);
   }
 });
