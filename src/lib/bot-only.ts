@@ -152,8 +152,18 @@ export const botOnlyText: {
         en: "Rx Desk: money, dues, staff and GST dates",
         te: "Rx డెస్క్: డబ్బు, బాకీలు, సిబ్బంది, GST తేదీలు",
       },
-      to: "/rx-desk",
+      to: "/chemist-home",
       word: "Hi Chemist AI",
+    },
+    {
+      icon: "🏥",
+      name: { en: "Hospital AI", te: "హాస్పిటల్ AI" },
+      does: {
+        en: "Departments, staff, circles and the File Bank",
+        te: "డిపార్ట్‌మెంట్లు, సిబ్బంది, సర్కిల్స్, ఫైల్ బ్యాంక్",
+      },
+      to: "/hospital-home",
+      word: "Hi Hospital",
     },
     {
       icon: "💼",
