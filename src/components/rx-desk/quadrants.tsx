@@ -64,21 +64,13 @@ export function QuadrantGrid() {
 
 /** One tool or solution: opens the existing screen, or says why it cannot (not built, owner only, in the WhatsApp chat). */
 export function SolutionRow({ tool, isAdmin }: { tool: Solution; isAdmin: boolean }) {
-  const { lang, t } = useLang();
-  const blocked = !tool.to ? t(deskUi.notBuilt) : tool.owner && !isAdmin ? (lang === "te" ? "యజమానికి మాత్రమే" : "Owner only") : !pageStays(tool.to.split("?")[0]!) ? (lang === "te" ? "WhatsApp చాట్‌లో" : "In the WhatsApp chat") : null;
-  const body = (
-    <>
-      <span className="min-w-0">
-        <span className="block font-bold leading-tight">{tool.title[lang]}</span>
-        {blocked ? <span className={`block text-xs ${desk.soft}`}>{blocked}</span> : null}
-      </span>
-      <span className={blocked ? desk.soft : "text-[#2fbf71]"} aria-hidden>{blocked ? "·" : "→"}</span>
-    </>
-  );
-  return blocked ? (
-    <div className={`flex min-h-14 items-center justify-between gap-2 rounded-xl border border-[#24332e] px-3 py-2 opacity-60`}>{body}</div>
-  ) : (
-    <ToolLink to={tool.to!} className="flex min-h-14 items-center justify-between gap-2 rounded-xl border border-[#24332e] bg-[#0b110f] px-3 py-2 hover:border-[#2fbf71]">{body}</ToolLink>
+  const { lang } = useLang();
+  // Buttons only: a tool that is not built, owner-only for this person, or in the WhatsApp chat is not shown at all.
+  if (!tool.to || (tool.owner && !isAdmin) || !pageStays(tool.to.split("?")[0]!)) return null;
+  return (
+    <ToolLink to={tool.to} className="flex min-h-14 items-center rounded-xl border border-[#24332e] bg-[#0b110f] px-4 py-2 font-bold hover:border-[#2fbf71]">
+      {tool.title[lang]}
+    </ToolLink>
   );
 }
 

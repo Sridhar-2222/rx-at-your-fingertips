@@ -9,9 +9,9 @@ import { errText } from "@/components/rx-desk/task-cards";
 import { Loading, LoadFailed } from "@/components/net-status";
 import { useLang } from "@/lib/i18n";
 import {
-  BENEFIT_KINDS, benefitTotals, deskUi, estimatedMinutesSaved, hoursText, paiseFrom, rupeesFromPaise, type BenefitKind, type T,
+  BENEFIT_KINDS, deskUi, hoursText, paiseFrom, rupeesFromPaise, type BenefitKind, type T,
 } from "@/lib/rx-desk";
-import { deleteBenefit, isSetupMissing, loadBenefits, loadTasks, recordBenefit } from "@/lib/rx-desk-data";
+import { deleteBenefit, isSetupMissing, loadBenefits, recordBenefit } from "@/lib/rx-desk-data";
 
 export const Route = createFileRoute("/_authenticated/rx-desk_/benefits")({
   validateSearch: (s: Record<string, unknown>): { task?: string | undefined } => ({ task: typeof s["task"] === "string" && /^[0-9a-f-]{36}$/i.test(s["task"]) ? s["task"] : undefined }),
@@ -27,7 +27,6 @@ function BenefitsPage() {
   const biz = shop?.business_id;
   const qc = useQueryClient();
   const rows = useQuery({ queryKey: ["rxd-benefits", biz], queryFn: () => loadBenefits(biz!), enabled: !!biz && isAdmin });
-  const tasks = useQuery({ queryKey: ["rxd-tasks", biz], queryFn: () => loadTasks(biz!), enabled: !!biz && isAdmin });
   const [kind, setKind] = useState<BenefitKind>("saving");
   const [basis, setBasis] = useState<"estimated" | "realised">("realised");
   const [amount, setAmount] = useState("");
@@ -47,33 +46,13 @@ function BenefitsPage() {
   });
   const del = useMutation({ mutationFn: (id: string) => deleteBenefit(id), onSuccess: refresh, onError: (e) => setMsg({ tone: "bad", text: errText(e) }) });
 
-  const totals = rows.data ? benefitTotals(rows.data) : null;
-  const estMin = tasks.data ? estimatedMinutesSaved(tasks.data) : null;
   const off = isSetupMissing(rows.error);
   return (
     <DeskShell title={`₹ ${t(deskUi.benefits)}`}>
       {shops.isLoading ? <Loading /> : !shop ? <Notice tone="warn" text={t(deskUi.noShop)} /> : !isAdmin ? <Notice tone="warn" text={t(deskUi.staffOnlyAssigned)} /> : (
         <>
           <DeskShopPicker list={list} value={shop.business_id} onChange={setPicked} />
-          <Notice text={t(deskUi.neverAdded)} />
-          {rows.isLoading ? <Loading /> : off ? <Notice tone="warn" text={t(deskUi.notOn)} /> : rows.error ? <LoadFailed onRetry={() => rows.refetch()} /> : totals ? (
-            <div className="space-y-2">
-              {BENEFIT_KINDS.map((k) => {
-                const v = totals[k.id];
-                const show = (n: number) => (k.id === "time_saved" ? hoursText(n, lang) : rupeesFromPaise(n));
-                return (
-                  <div key={k.id} className={`${desk.card} space-y-1`}>
-                    <p className="font-extrabold">{k.title[lang]}</p>
-                    <div className="grid grid-cols-2 gap-2 text-sm">
-                      <p><span className={`block text-xs ${desk.soft}`}>{t(deskUi.realised)}</span><b className="text-lg text-[#2fbf71]">{show(v.realised)}</b></p>
-                      <p><span className={`block text-xs ${desk.soft}`}>{t(deskUi.estimated)}</span><b className="text-lg">{show(v.estimated)}</b></p>
-                    </div>
-                  </div>
-                );
-              })}
-              {estMin !== null ? <p className={`text-sm ${desk.soft}`}>{lang === "te" ? `నిర్ధారించిన పనులు మీ సమయం సుమారు ${hoursText(estMin, lang)} ఆదా చేసి ఉండవచ్చు (అంచనా మాత్రమే, పైన కలపలేదు).` : `Verified staff tasks may have saved about ${hoursText(estMin, lang)} of your time (estimate only, not added above).`}</p> : null}
-            </div>
-          ) : null}
+          {rows.isLoading ? <Loading /> : off ? <Notice tone="warn" text={t(deskUi.notOn)} /> : rows.error ? <LoadFailed onRetry={() => rows.refetch()} /> : null}
 
           {!off ? (
             <form className={`${desk.card} space-y-3`} onSubmit={(e) => { e.preventDefault(); setMsg(null); save.mutate(); }}>
@@ -87,9 +66,8 @@ function BenefitsPage() {
                 ))}
               </div>
               <input inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder={isTime ? (lang === "te" ? "నిమిషాలు" : "Minutes") : "₹"} className={desk.input} required />
-              <input value={note} onChange={(e) => setNote(e.target.value)} minLength={3} maxLength={300} required placeholder={lang === "te" ? "ఎక్కడ నుండి? (ఉదా: డిస్ట్రిబ్యూటర్ క్రెడిట్ నోట్ #123)" : "Where from? (e.g. distributor credit note #123)"} className={desk.input} />
+              <input value={note} onChange={(e) => setNote(e.target.value)} minLength={3} maxLength={300} required placeholder={lang === "te" ? "ఎక్కడ నుండి?" : "Where from?"} className={desk.input} />
               <button type="submit" disabled={save.isPending} className={`${desk.btn} ${desk.green} w-full`}>✓ {lang === "te" ? "సేవ్" : "Save"}</button>
-              <p className={`text-xs ${desk.soft}`}>{lang === "te" ? "“నిజమైనది” అంటే డబ్బు/క్రెడిట్ నిజంగా వచ్చింది, మీరు చూశారు." : "“Realised” means the money or credit actually came and you checked it."}</p>
             </form>
           ) : null}
           {msg ? <Notice tone={msg.tone} text={t(msg.text)} /> : null}

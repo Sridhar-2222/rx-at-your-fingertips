@@ -1,7 +1,7 @@
 // Rx Desk shell: the premium dark look (job card, 4 Dec 2026) is scoped to /rx-desk screens only. The rest of the app
 // keeps the light look the owner asked for on 21 and 29 Nov ("remove all dark colours"); see docs/handover/decisions.md.
 import { Link, useRouter } from "@tanstack/react-router";
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { useLang } from "@/lib/i18n";
 import { deskUi } from "@/lib/rx-desk";
 import { useMyShops, type MyShop } from "@/hooks/use-my-shops";
@@ -19,15 +19,9 @@ export const desk = {
   info: "border-l-4 border-l-[#2fbf71]",
 };
 
-const helpUi = {
-  button: { en: "Help", te: "సహాయం" },
-  text: { en: "Tap a name to open it. Back goes to the previous screen. Press the mic and speak, or type.", te: "ఒక పేరును నొక్కితే తెరుచుకుంటుంది. వెనక్కి వెళ్లడానికి Back నొక్కండి. మైక్ నొక్కి మాట్లాడండి, లేదా టైప్ చేయండి." },
-};
-
-/** One help button on every Rx Desk page (owner, 6 Dec 2026): names only on the page, a short help opens on request. */
-export function DeskShell({ title, children, back = true, help }: { title?: string; children: ReactNode; back?: boolean; help?: { en: string; te: string } }) {
+/** Buttons only (owner, 6 Dec 2026: "chemist does not need briefing every day"): Back, the name, the language. No help text. */
+export function DeskShell({ title, children, back = true }: { title?: string; children: ReactNode; back?: boolean }) {
   const { t, toggle } = useLang();
-  const [showHelp, setShowHelp] = useState(false);
   const router = useRouter();
   return (
     <div className={desk.page}>
@@ -41,12 +35,10 @@ export function DeskShell({ title, children, back = true, help }: { title?: stri
             <span>{t(deskUi.brand)}</span>
           </Link>
           <span className="flex-1" />
-          <button type="button" onClick={() => setShowHelp((x) => !x)} aria-expanded={showHelp} className={`${desk.btn} ${desk.ghost} min-h-10 px-3 text-sm`}>❓ {t(helpUi.button)}</button>
           <button type="button" onClick={toggle} className={`${desk.btn} ${desk.ghost} min-h-10 px-3 text-sm`}>{t(deskUi.lang)}</button>
         </div>
       </header>
       <main className="mx-auto max-w-2xl space-y-4 px-4 py-5 pb-16">
-        {showHelp ? <p role="note" className={`${desk.card} text-sm`}>{t(help ?? helpUi.text)}</p> : null}
         {title ? <h1 className="text-2xl font-extrabold">{title}</h1> : null}
         {children}
       </main>
