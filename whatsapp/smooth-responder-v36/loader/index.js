@@ -84,6 +84,7 @@
 //        → education → experience → details → proof → HJ-n; employers POST JOB with the same lists.
 // v29d = one number, many roles: the menu opened last wins (a "1" in the Jobs menu is not "I'm coming" to a passenger).
 // v55 = v54 + Temple Doorway Pujari page (PUJARI in WhatsApp, /temple?p=1; migration 20261201121000_temple_pujari).
+// v97 = v96 + standard topic words (Telugu plurals, availability, fee words) + callback request (name, address, number; one owner alert). Rollback to v96: CODE_ID "v96_b64", CODE_SHA256 "669fb4f0a1b906d3a8fb5040b4dc160da08f56dc5a51b24311abf8b44454a43c", CLIENT_NAME "Zf".
 // v96 = v95 + industry codes CH / HOS / HO <name>. Rollback to v95: CODE_ID "v95_b64", CODE_SHA256 "ccb559fb291d60e475d20fc10cc25b783834428c5db177099bfb3b685a52d4b5", CLIENT_NAME "Gf".
 // v95 = v94 + job words leave a business chat + bharose_voice_health switch (OFF). Rollback to v94: CODE_ID "v94_b64", CODE_SHA256 "eb5e801d0061c1ee3cd41944646137dd8e2044d7865092f18b3877b54cefdbe9", CLIENT_NAME "Gf".
 // v94 = v92 + employer door opens the app page (v93) + BIZ <word> <question> in one message, hospital welcome asks to type. Rollback to v92: CODE_ID "v92_b64", CODE_SHA256 "2bac77057671b4936363fe775905eaeec4f1984d56a6125decc29055ab7b3589", CLIENT_NAME "zf".
@@ -171,9 +172,9 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 // v66 = v65 + a named screen button after each Hi-list tap (kids, auto, temple, circle). Rollback to v65: CODE_ID "v65_b64", CODE_SHA256 "671073c49e63f376740bbb031842b4aaa8c0e72abe0573ea0b700bf40d658366", CLIENT_NAME "Bm".
 // v65 = v64 + Family Safety row (hm.family). Rollback to v64: CODE_ID "v64_b64", CODE_SHA256 "1c294c535b4fd0973264f1c476990026f5a86869513c9091194ad6c840e1682a", CLIENT_NAME "Nm".
 // v64 = v63 + Nitya Bhakti button (Hi list hm.nitya, typed NITYA, Temple menu). Rollback to v63: CODE_ID "v63_b64", CODE_SHA256 "a33987eb460b3981447127aa35b8f461e602245a6679df4b70782f78c5d1c78d", CLIENT_NAME "Cm".
-const CODE_ID = "v96_b64";
-const CODE_SHA256 = "669fb4f0a1b906d3a8fb5040b4dc160da08f56dc5a51b24311abf8b44454a43c";
-const CLIENT_NAME = "Zf"; // the bundle's local name for createClient (v70: Km, v71: ah; earlier: v29e: eo, v30: uo, v31: co, v32: Oo, v33: Wo, v34: es, v35: Bs, v36: pa, v36b: ha, v36c: ga, v36d: ba, v37: Ka, v38: bu, v39: bu, v40: Vu, v41: Xu, v42: gc, v43: Zc, v44: Gl, v45: Gl, v46: Vl, v47: Id, v48: zd, v49: Vd, v50: Qd, v50b: ep, v51: Dp, v51b: Mp, v51c: Mp, v52: tm)
+const CODE_ID = "v97_b64";
+const CODE_SHA256 = "abed5578ae4ce4957f69451edd3031cb5a9065a4c3218165c9aac7e1b951708a";
+const CLIENT_NAME = "eg"; // the bundle's local name for createClient (v70: Km, v71: ah; earlier: v29e: eo, v30: uo, v31: co, v32: Oo, v33: Wo, v34: es, v35: Bs, v36: pa, v36b: ha, v36c: ga, v36d: ba, v37: Ka, v38: bu, v39: bu, v40: Vu, v41: Xu, v42: gc, v43: Zc, v44: Gl, v45: Gl, v46: Vl, v47: Id, v48: zd, v49: Vd, v50: Qd, v50b: ep, v51: Dp, v51b: Mp, v51c: Mp, v52: tm)
 function fail(msg) {
   console.error("boot_failed", msg);
   Deno.serve(() => new Response("boot_failed", { status: 500 }));
