@@ -23,6 +23,9 @@ function VaultHomePage() {
     <SiteShell brand={VAULT_BRAND}>
       <div className="mx-auto max-w-2xl space-y-5 px-4 py-6">
         <BackHome />
+        <Link to="/vault/customer" className="flex min-h-16 items-center gap-3 rounded-2xl border-2 border-primary bg-primary/10 px-4 text-lg font-bold text-primary">
+          <span aria-hidden>🤝</span>{t({ en: "Bharose Customer", te: "భరోసే కస్టమర్" })}
+        </Link>
         <h1 className="text-3xl font-bold text-primary">{t(homeUi.title)}</h1>
         <p className="text-sm text-muted-foreground">{t(homeUi.intro)}</p>
 
