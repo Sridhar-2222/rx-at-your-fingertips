@@ -1,3 +1,4 @@
+-- SUPERSEDED, never applied: 20261206184308_wa_go_work_pages.sql (LIVE 7 Dec 2026) carries this /rx-desk entry plus /work/me and /work/hire. Do NOT apply this file (it would drop the job pages).
 -- Chemist AI (owner, 5 Dec 2026, "URGENT — CHEMIST AI ENTRY POINT MISSING"): the bot's 💊 Chemist AI row may send a
 -- one-time signed-in link to the Rx Desk workspace (/rx-desk). Only the list changes; Rx Desk itself still checks shop
 -- membership (owner / employee) under RLS. Additive: the same function with one more allowed path.
