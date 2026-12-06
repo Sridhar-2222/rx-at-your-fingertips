@@ -159,8 +159,8 @@ export const botOnlyText: {
       icon: "🏥",
       name: { en: "Hospital AI", te: "హాస్పిటల్ AI" },
       does: {
-        en: "Departments, staff, circles and the File Bank",
-        te: "డిపార్ట్‌మెంట్లు, సిబ్బంది, సర్కిల్స్, ఫైల్ బ్యాంక్",
+        en: "Departments, staff, circles and the Bharose Store",
+        te: "డిపార్ట్‌మెంట్లు, సిబ్బంది, సర్కిల్స్, భరోసే స్టోర్",
       },
       to: "/hospital-home",
       word: "Hi Hospital",

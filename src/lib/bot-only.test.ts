@@ -33,7 +33,7 @@ test("the screen names no medicine work and never says app (owner rules)", () =>
   for (const g of botOnlyText.groups) { expect(g.name.te.length).toBeGreaterThan(0); expect(g.does.te.length).toBeGreaterThan(0); }
 });
 
-test("File Bank, Groups and one-time /go links stay open in bot-only mode (Android app links, 5 Dec 2026)", () => {
+test("Bharose Store, Groups and one-time /go links stay open in bot-only mode (Android app links, 5 Dec 2026)", () => {
   for (const p of ["/vault", "/vault/saved", "/vault/r/patient", "/vault/groups", "/vault/groups/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", "/go/abc"]) expect([p, pageStays(p)]).toEqual([p, true]);
   for (const p of ["/vaultx", "/gox", "/my-records"]) expect([p, pageStays(p)]).toEqual([p, false]);
 });

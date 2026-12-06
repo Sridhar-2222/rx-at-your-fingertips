@@ -291,7 +291,7 @@ Deno.test("v13: a shop owner's photo becomes a product (not a Store paper); a cu
   const img = JSON.stringify({ entry: [{ changes: [{ value: { metadata: { phone_number_id: "1" }, messages: [{ id: "s-img", from: "919000000001", type: "image", image: { id: "IN1", mime_type: "image/jpeg", caption: "Pochampally silk 4800" }, timestamp: "1792234791" }] } }] }] });
   await post(f, img);
   assertEquals([s.kept, s.added], [1, ["Pochampally silk"]]);
-  assertEquals(st.pending, null); // the File Bank "save as" step was not started
+  assertEquals(st.pending, null); // the Bharose Store "save as" step was not started
   s.state = null;
   const cust = JSON.stringify({ entry: [{ changes: [{ value: { metadata: { phone_number_id: "1" }, messages: [{ id: "s-word", from: "919000000077", type: "text", text: { body: "lakshmi" }, timestamp: "1792234791" }] } }] }] });
   await post(f, cust);
@@ -333,7 +333,7 @@ Deno.test("v18 guard: signal words go to the check (never the text); a flagged n
   f.deps.guard = { check: (n, s) => { seen.push([n, s]); return Promise.resolve("flagged"); }, held: () => Promise.resolve(true) };
   await post(f, body("m1", "share OTP and visit www.x-prize.com"));
   assertEquals(seen, [["919000000001", ["link", "otp", "money"]]]);
-  assertEquals(c.calls(), 0);                         // no ride, shop, Seva or File Bank step started
+  assertEquals(c.calls(), 0);                         // no ride, shop, Seva or Bharose Store step started
   assertEquals(f.out.length, 0);                      // no reply is even attempted
   assertEquals(f.logs.includes("guard_held"), true);
   assertEquals(f.logs.join(" ").includes("OTP"), false);

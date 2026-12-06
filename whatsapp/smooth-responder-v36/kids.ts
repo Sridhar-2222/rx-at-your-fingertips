@@ -119,7 +119,7 @@ export function menuOut(lang: Lang, nick: string | null, left: number, hasShow: 
     { id: KB.math, title: T(lang, "🔢 లెక్కల ఆట", "🔢 Maths puzzle") },
     { id: KB.draw, title: T(lang, "🎨 బొమ్మ గీద్దాం", "🎨 Drawing idea") },
     ...(hasShow ? [{ id: KB.show, title: T(lang, "🎬 ఈ రోజు షో", "🎬 Today's show") }] : []),
-    { id: "MY_STORE", title: T(lang, "📁 ఫైల్ బ్యాంక్", "📁 File Bank") },
+    { id: "MY_STORE", title: T(lang, "📁 భరోసే స్టోర్", "📁 Bharose Store") },
     { id: KB.stop, title: T(lang, "👋 బై", "👋 Bye") },
   ];
   return { text: T(lang, `${hi} ఏ ఆట ఆడదాం? (ఈ రోజు ఇంకా ${left} ఆటలు)\n1 పొడుపు కథ · 2 లెక్కలు · 3 బొమ్మ${hasShow ? " · 4 షో" : ""} · 0 బై\n(ఆటలో ఎప్పుడైనా ⬅️ వెనక్కి: BACK)\n${FOOT(lang)}`,

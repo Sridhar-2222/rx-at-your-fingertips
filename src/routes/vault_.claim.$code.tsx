@@ -11,7 +11,7 @@ import { VAULT_BRAND } from "@/lib/vault-hub";
 import { bvUi as u, CLAIM_TEXT, cleanCode, validClaimCode } from "@/lib/biz-vault-core";
 
 export const Route = createFileRoute("/vault_/claim/$code")({
-  head: () => ({ meta: [{ title: "Your File Bank — File Bank" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "Your Bharose Store — Bharose Store" }, { name: "robots", content: "noindex" }] }),
   component: ClaimPage,
 });
 

@@ -1,8 +1,8 @@
 {
   "id": "/vault",
-  "name": "File Bank — ఫైల్ బ్యాంక్",
-  "short_name": "File Bank",
-  "description": "File Bank — మీ పత్రాలు భద్రపరచుకోండి. అవసరమైనప్పుడు పొందండి. A free, safe place for everyone: Customer File Bank (links, photos, videos, files; WhatsApp, Instagram, YouTube), Business File Bank (QR, customers, orders and quotes) and Patient File Bank. Telugu and English.",
+  "name": "Bharose Store — భరోసే స్టోర్",
+  "short_name": "Bharose Store",
+  "description": "Bharose Store — మీ పత్రాలు భద్రపరచుకోండి. అవసరమైనప్పుడు పొందండి. A free, safe place for everyone: Customer Bharose Store (links, photos, videos, files; WhatsApp, Instagram, YouTube), Business Bharose Store (QR, customers, orders and quotes) and Patient Bharose Store. Telugu and English.",
   "lang": "te",
   "dir": "ltr",
   "start_url": "/vault?source=app",

@@ -100,7 +100,7 @@ export const roles: Record<RoleId, { name: T; summary: T; features: { title: T; 
     features: [
       { title: { en: "Medicine search", te: "మందుల శోధన" }, desc: { en: "Planned: needs a verified medicine catalogue first (none loaded yet).", te: "ప్రణాళికలో: ముందుగా ధృవీకరించిన మందుల జాబితా కావాలి (ఇంకా లోడ్ కాలేదు)." } },
       { to: "/my-health", title: { en: "Refill reminders", te: "రీఫిల్ రిమైండర్లు" }, desc: { en: "Get a reminder before your regular medicines run out.", te: "మీ రెగ్యులర్ మందులు అయిపోయే ముందు రిమైండర్ పొందండి." } },
-      { to: "/my-health", title: { en: "Health File Bank", te: "హెల్త్ ఫైల్ బ్యాంక్" }, desc: { en: "Keep prescriptions and reports safely on your phone.", te: "ప్రిస్క్రిప్షన్లు మరియు రిపోర్టులను మీ ఫోన్‌లో సురక్షితంగా ఉంచండి." } },
+      { to: "/my-health", title: { en: "Health Bharose Store", te: "హెల్త్ భరోసే స్టోర్" }, desc: { en: "Keep prescriptions and reports safely on your phone.", te: "ప్రిస్క్రిప్షన్లు మరియు రిపోర్టులను మీ ఫోన్‌లో సురక్షితంగా ఉంచండి." } },
       { to: "/learn", title: { en: "Training videos", te: "శిక్షణ వీడియోలు" }, desc: { en: "Watch short how-to clips in the app. Clips are added by registered shops; content still pending.", te: "యాప్‌లోనే చిన్న వీడియోలు చూడండి. నమోదైన షాపులు జోడిస్తాయి; కంటెంట్ ఇంకా రావాలి." } },
       { to: "/doctors", title: { en: "Find doctors", te: "డాక్టర్లను వెతకండి" }, desc: { en: "Search doctor and hospital profiles by specialty and town.", te: "విభాగం, ఊరు ద్వారా డాక్టర్/ఆసుపత్రి ప్రొఫైల్స్ వెతకండి." } },
       { to: "/directory", title: { en: "Hospital contacts", te: "ఆసుపత్రి సంప్రదింపులు" }, desc: { en: "Find nearby hospitals and their contact details.", te: "సమీప ఆసుపత్రులు మరియు వాటి సంప్రదింపు వివరాలను కనుగొనండి." } },
