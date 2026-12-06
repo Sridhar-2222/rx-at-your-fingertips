@@ -186,6 +186,13 @@ Deno.test("one message: BIZ word plus the question answers at once", async () =>
   assertEquals(states.get("919822222222")?.word, "sunrise");
   assertEquals(await handleBiz(msg("919833333333", "BIZ nosuchbiz what time"), "en", ops), undefined);
 });
+Deno.test("hospital customer voice goes to speech only when the bharose_voice_health switch is on", async () => {
+  const { ops } = mk();
+  await say(ops, "919855555555", "BIZ careplus");
+  assertEquals(await voiceAllowed("919855555555", ops), false);
+  assertEquals(await voiceAllowed("919855555555", { ...ops, healthVoice: async () => true }), true);
+  assertEquals(await voiceAllowed("919855555555", { ...ops, healthVoice: async () => { throw new Error("x"); } }), false);
+});
 Deno.test("job words leave the business chat instead of 'I do not have that'", async () => {
   const { ops, states } = mk();
   for (const w of ["Udyogam ivvali", "ఉద్యోగం ఇవ్వాలి", "ఉద్యోగం కావాలి", "udyogam kavali"]) {
