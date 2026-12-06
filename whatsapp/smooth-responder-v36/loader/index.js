@@ -2,6 +2,7 @@
 // and runs it ONLY if its SHA-256 matches the hash pinned below, so a changed row can
 // never run as the bot. To switch versions: change CODE_ID, CODE_SHA256 and CLIENT_NAME
 // together and redeploy this file.
+// v98 = v97 + a "మాట్లాడండి" button to /talk/<word> after the BIZ welcome. Rollback to v97: CODE_ID "v97_b64", CODE_SHA256 "abed5578…", CLIENT_NAME "eg".
 // v53b = v53 + AUTO / Hi send a large 1080x1350 auto poster (image link, whatsapp/flows/auto-poster-big.jpg) with the
 //   where-to question as caption, until the full-screen page can be published. LIVE as version 114.
 // v52 = v51c + full-screen WhatsApp pages for jobs and activities (owner, 1 Dec 2026: "full screen for jobs and activities … whole
@@ -172,8 +173,8 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 // v66 = v65 + a named screen button after each Hi-list tap (kids, auto, temple, circle). Rollback to v65: CODE_ID "v65_b64", CODE_SHA256 "671073c49e63f376740bbb031842b4aaa8c0e72abe0573ea0b700bf40d658366", CLIENT_NAME "Bm".
 // v65 = v64 + Family Safety row (hm.family). Rollback to v64: CODE_ID "v64_b64", CODE_SHA256 "1c294c535b4fd0973264f1c476990026f5a86869513c9091194ad6c840e1682a", CLIENT_NAME "Nm".
 // v64 = v63 + Nitya Bhakti button (Hi list hm.nitya, typed NITYA, Temple menu). Rollback to v63: CODE_ID "v63_b64", CODE_SHA256 "a33987eb460b3981447127aa35b8f461e602245a6679df4b70782f78c5d1c78d", CLIENT_NAME "Cm".
-const CODE_ID = "v97_b64";
-const CODE_SHA256 = "abed5578ae4ce4957f69451edd3031cb5a9065a4c3218165c9aac7e1b951708a";
+const CODE_ID = "v98_b64";
+const CODE_SHA256 = "948ac68a9b78a89ba5c29edf55c7ab0e76674a2d5fb3284244c768397d3fe92a";
 const CLIENT_NAME = "eg"; // the bundle's local name for createClient (v70: Km, v71: ah; earlier: v29e: eo, v30: uo, v31: co, v32: Oo, v33: Wo, v34: es, v35: Bs, v36: pa, v36b: ha, v36c: ga, v36d: ba, v37: Ka, v38: bu, v39: bu, v40: Vu, v41: Xu, v42: gc, v43: Zc, v44: Gl, v45: Gl, v46: Vl, v47: Id, v48: zd, v49: Vd, v50: Qd, v50b: ep, v51: Dp, v51b: Mp, v51c: Mp, v52: tm)
 function fail(msg) {
   console.error("boot_failed", msg);
