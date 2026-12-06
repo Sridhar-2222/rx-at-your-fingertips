@@ -190,3 +190,38 @@ export function RolesPanel({ keyId, temple }: { keyId: string; temple: string })
     </Card>
   );
 }
+
+// ---------- Central help queue (central editors only; 20261206120000) ----------
+type HelpRow = { id: string; body: string; status: "open" | "done"; at: string; temple: string | null; temple_name: string | null; name: string; phone: string };
+/** Shown only to central editors: complaints sent with no temple (and, on request, every temple's). Renders nothing for others. */
+export function CentralHelpPanel({ keyId }: { keyId: string }) {
+  const qc = useQueryClient();
+  const [all, setAll] = useState(false);
+  const call = async (op: string, args: Record<string, unknown> = {}) => {
+    const { data, error } = await db().rpc("temple_central_help", { p_token: keyId, p_op: op, p_args: args });
+    if (error) throw error;
+    return data;
+  };
+  const list = useQuery({ queryKey: ["sp-central-help", keyId, all], queryFn: () => call("list", { all }) as Promise<HelpRow[]>, retry: false });
+  if (!list.data) return null; // not an editor, not switched on yet, or offline: nothing extra on a devotee's screen
+  const open = list.data.filter((h) => h.status === "open").length;
+  return (
+    <div data-testid="central-help"><Card className="space-y-2">
+      <p className="font-semibold">🛟 కేంద్ర ఫిర్యాదులు · {open} తెరిచి ఉన్నాయి</p>
+      <button type="button" className={SOFT} onClick={() => setAll((x) => !x)}>{all ? "ఆలయం లేనివి మాత్రమే" : "అన్ని ఆలయాలవి కూడా"}</button>
+      {list.data.length === 0 && <p className="text-sm">ఏమీ లేవు.</p>}
+      {list.data.map((h) => (
+        <div key={h.id} className={`rounded-xl border p-2 text-sm ${h.status === "done" ? "opacity-60" : ""}`}>
+          <p className="font-bold">{h.name} · {h.temple_name ?? "ఆలయం లేదు"} · {new Date(h.at).toLocaleString("te-IN")}</p>
+          <p className="whitespace-pre-line">{h.body}</p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            <a className={SOFT} href={`https://wa.me/${h.phone}`} target="_blank" rel="noreferrer">💬 WhatsApp</a>
+            <button type="button" className={SOFT} onClick={async () => { try { await call("set", { id: h.id, status: h.status === "open" ? "done" : "open" }); void qc.invalidateQueries({ queryKey: ["sp-central-help"] }); } catch { /* list refresh shows the truth */ } }}>
+              {h.status === "open" ? "✓ పూర్తయింది" : "↩ మళ్ళీ తెరువు"}
+            </button>
+          </div>
+        </div>
+      ))}
+    </Card></div>
+  );
+}
