@@ -40,6 +40,10 @@ function ContactPage() {
           <dd>{BUSINESS.gstin}</dd>
         </div>
         <div>
+          <dt className="font-semibold">{t(b.phone)}</dt>
+          <dd><a className="underline" href={`tel:${BUSINESS.phoneTel}`}>{BUSINESS.phone}</a></dd>
+        </div>
+        <div>
           <dt className="font-semibold">{t(b.email)}</dt>
           <dd><a className="underline" href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a></dd>
         </div>
