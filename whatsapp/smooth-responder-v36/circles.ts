@@ -69,7 +69,7 @@ export const isCircleScreen = (t: string) => /^(screen circles?|circles? screen|
 export const POSTED = "IC_POSTED";
 export const FAILED = "IC_FAILED";
 const ANSWER = /^IC_(YES|NO):([0-9a-f-]{36})$/;
-const FOOT = (l: Lang) => T(l, "— భరోసే AI స్టోర్ · సర్కిల్స్ 🎉", "— File Bank · Circles 🎉");
+const FOOT = (l: Lang) => T(l, "— ఫైల్ బ్యాంక్ · సర్కిల్స్ 🎉", "— File Bank · Circles 🎉");
 const cname = (l: Lang, c?: IcCircle | null) => (c ? T(l, c.name_te, c.name_en) : "");
 
 // ---------- v42: the fun bits ----------
@@ -138,7 +138,7 @@ const isWho = (t: string) => /^(who|who'?s in|ఎవరున్నారు|ఎ
 const isTop = (t: string) => /^(top|top 5|leaderboard|sparks|టాప్|స్పార్క్స్)$/i.test(t);
 const MUTE = /^(mute|unmute|మ్యూట్|అన్‌?మ్యూట్)$/iu;
 /** v44: the Store home words (same as jobs.ts VAULT; bare "store" stays the business role). */
-const STORE = /^(vault|వాల్ట్|ఫైల్ బ్యాంక్|file bank|my file bank|my vault|my[ _]store|bharose store|bharose ai store|నా స్టోర్|భరోసే స్టోర్|భరోసే AI స్టోర్)$/i;
+const STORE = /^(vault|వాల్ట్|ఫైల్ బ్యాంక్|ఫైల్ బ్యాంకు|నా ఫైల్ బ్యాంక్|file bank|filebank|my file bank|my vault|my[ _]store|bharose store|bharose ai store|నా స్టోర్|భరోసే స్టోర్|భరోసే AI స్టోర్)$/i;
 const isLeave = (t: string) => /^(leave circle|సర్కిల్ వదిలేయి|సర్కిల్ వదిలేస్తా)$/i.test(t);
 /** Words that always leave a waiting step and go back to the rest of the bot. */
 const isEscape = (t: string) => /^(hi|hello|hey|menu|start|0|cancel|stop|namaste|నమస్తే|హాయ్|హలో|మెనూ|ఆపు)$/i.test(t);
@@ -188,8 +188,8 @@ export function homeOut(l: Lang, c: IcCircle, h?: IcHome | null, now = Date.now(
   const ch = challengeOf(l, c.code, now);
   return {
     text: T(l,
-      `🎉 ${c.name_te}\n${stats ? `${stats}\n` : ""}🎯 ఈ రోజు ఛాలెంజ్: ${ch}\n\n✍️ పోస్ట్: మాటలు, 🎤 వాయిస్, 📸 ఫోటో లేదా 🎥 వీడియో (+2 ✨)\n❤️ నచ్చితే: ❤️ 3 / 🔥 3 (+1 ✨ వారికి)\n🏆 TOP · 👀 WHO · 💬 TALK <పేరు> · 🔕 MUTE · 🚩 REPORT <n>\n📁 MY STORE – మీ స్టోర్ · 🖥️ SCREEN CIRCLE – పెద్ద స్క్రీన్\n${FOOT(l)}`,
-      `🎉 ${c.name_en}\n${stats ? `${stats}\n` : ""}🎯 Today's challenge: ${ch}\n\n✍️ Post words, a 🎤 voice note, 📸 photo or 🎥 clip (+2 ✨)\n❤️ Love one? ❤️ 3 / 🔥 3 (+1 ✨ for them)\n🏆 TOP · 👀 WHO · 💬 TALK <name> · 🔕 MUTE · 🚩 REPORT <n>\n📁 MY STORE – back to your File Bank · 🖥️ SCREEN CIRCLE – full screen\n${FOOT(l)}`),
+      `🎉 ${c.name_te}\n${stats ? `${stats}\n` : ""}🎯 ఈ రోజు ఛాలెంజ్: ${ch}\n\n✍️ పోస్ట్: మాటలు, 🎤 వాయిస్, 📸 ఫోటో లేదా 🎥 వీడియో (+2 ✨)\n❤️ నచ్చితే: ❤️ 3 / 🔥 3 (+1 ✨ వారికి)\n🏆 TOP · 👀 WHO · 💬 TALK <పేరు> · 🔕 MUTE · 🚩 REPORT <n>\n📁 FILE BANK – మీ ఫైల్ బ్యాంక్ · 🖥️ SCREEN CIRCLE – పెద్ద స్క్రీన్\n${FOOT(l)}`,
+      `🎉 ${c.name_en}\n${stats ? `${stats}\n` : ""}🎯 Today's challenge: ${ch}\n\n✍️ Post words, a 🎤 voice note, 📸 photo or 🎥 clip (+2 ✨)\n❤️ Love one? ❤️ 3 / 🔥 3 (+1 ✨ for them)\n🏆 TOP · 👀 WHO · 💬 TALK <name> · 🔕 MUTE · 🚩 REPORT <n>\n📁 FILE BANK – back to your File Bank · 🖥️ SCREEN CIRCLE – full screen\n${FOOT(l)}`),
     buttons: [
       { id: IB.wall, title: T(l, "🧱 గోడ", "🧱 Wall") },
       { id: IB.post, title: T(l, "✍️ పోస్ట్", "✍️ Post") },
@@ -259,8 +259,8 @@ export function storeOut(l: Lang, me: IcMe, h?: IcHome | null, now = Date.now())
     : T(l, "🎉 సర్కిల్స్: యువతతో ఫోటోలు, వీడియోలు, ఛాలెంజ్ – ఇంకా చేరలేదు", "🎉 Circles: photos, clips and challenges with young people – not joined yet");
   return {
     text: T(l,
-      `📁 *మీ ఫైల్ బ్యాంక్* – ఉచితం, మీకు మాత్రమే 🔒\n\n📄 నా పత్రాలు: ఫోటో లేదా PDF ఇక్కడే పంపండి, లింక్ ఫార్వర్డ్ చేయండి\n${circ}\n\nక్రింద ఎంచుకోండి 👇`,
-      `📁 *Your File Bank* – free, only yours 🔒\n\n📄 My papers: send a photo or PDF right here, or forward a link\n${circ}\n\nPick one 👇`),
+      `📁 *మీ ఫైల్ బ్యాంక్* – ఉచితం, మీకు మాత్రమే 🔒\nమీ పత్రాలు భద్రపరచుకోండి. అవసరమైనప్పుడు పొందండి.\n\n📄 నా పత్రాలు: ఫోటో లేదా PDF ఇక్కడే పంపండి, లింక్ ఫార్వర్డ్ చేయండి\n${circ}\n\nక్రింద ఎంచుకోండి 👇`,
+      `📁 *Your File Bank* – free, only yours 🔒\nKeep your papers safe. Get them when you need them.\n\n📄 My papers: send a photo or PDF right here, or forward a link\n${circ}\n\nPick one 👇`),
     buttons: [
       { id: "MY_PAPERS", title: T(l, "📄 నా పత్రాలు", "📄 My papers") },
       { id: c ? IB.menu : IB.list, title: T(l, "🎉 సర్కిల్స్", "🎉 Circles") },

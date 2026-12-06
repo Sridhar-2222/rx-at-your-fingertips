@@ -14,7 +14,7 @@ export type JobsOps = {
 const T = (l: Lang, te: string, en: string) => (l === "te" ? te : en);
 const JOBS = /^(jobs?|ఉద్యోగం|ఉద్యోగాలు|ఉద్యోగాలు కావాలి|naukri|नौकरी)$/i;
 // v34: the Vault is now called Bharose AI Store; the old words still work. (Bare STORE stays the front desk "business".)
-const VAULT = /^(vault|వాల్ట్|ఫైల్ బ్యాంక్|file bank|my file bank|my vault|my[ _]store|bharose store|bharose ai store|నా స్టోర్|భరోసే స్టోర్|భరోసే AI స్టోర్)$/i;
+const VAULT = /^(vault|వాల్ట్|ఫైల్ బ్యాంక్|ఫైల్ బ్యాంకు|నా ఫైల్ బ్యాంక్|file bank|filebank|my file bank|my vault|my[ _]store|bharose store|bharose ai store|నా స్టోర్|భరోసే స్టోర్|భరోసే AI స్టోర్)$/i;
 /** A message that could be a page word: one word, 3–12 letters/digits, not only digits. */
 export const maybePageWord = (s: string) => /^[A-Za-z0-9]{3,12}$/.test(s.trim()) && !/^\d+$/.test(s.trim());
 const nameOf = (p: JobPage, l: Lang) => (l === "te" && p.name_te) || p.name;
@@ -45,8 +45,8 @@ export function listText(ps: JobPage[], l: Lang, appUrl: string): string {
 export function vaultText(l: Lang, appUrl: string): string {
   void appUrl; // v36: everything in this chat
   return T(l,
-    `🔐 *ఫైల్ బ్యాంక్* — మీ పత్రాలు, బిల్లులు, లింకులు ఒకే చోట, మీకు మాత్రమే. ఉచితం.\nఫోటో లేదా PDF ఇక్కడే పంపండి; లింక్ ఫార్వర్డ్ చేయండి. చూడడానికి MY PAPERS.\nఈ సందేశాన్ని స్నేహితులకు ఫార్వర్డ్ చేయండి.`,
-    `🔐 *File Bank* — your papers, bills and links in one place, private to you. Free.\nSend a photo or PDF right here; forward a link. MY PAPERS to see them.\nForward this message to friends.`);
+    `🔐 *ఫైల్ బ్యాంక్ · File Bank* — మీ పత్రాలు భద్రపరచుకోండి. అవసరమైనప్పుడు పొందండి.\nమీ పత్రాలు, బిల్లులు, లింకులు ఒకే చోట, మీకు మాత్రమే. ఉచితం.\nఫోటో లేదా PDF ఇక్కడే పంపండి; లింక్ ఫార్వర్డ్ చేయండి. చూడడానికి MY PAPERS.\nఈ సందేశాన్ని స్నేహితులకు ఫార్వర్డ్ చేయండి.`,
+    `🔐 *File Bank* — keep your papers safe, get them when you need them.\nYour papers, bills and links in one place, private to you. Free.\nSend a photo or PDF right here; forward a link. MY PAPERS to see them.\nForward this message to friends.`);
 }
 
 /** undefined = not a jobs/vault message (the next handler looks at it). */

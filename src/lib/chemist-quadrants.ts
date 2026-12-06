@@ -109,7 +109,7 @@ export const ENTRIES: Entry[] = [
     id: "my-tools", quadrant: "support", icon: "🛠️", title: p("My tools", "నా సహాయక సాధనాలు"),
     promise: p("Every working tool in one place.", "పనిచేసే ప్రతి సాధనం ఒకే చోట."),
     tools: [
-      s("Vault (my documents)", "ఫైల్ బ్యాంక్ (నా పత్రాలు)", "Keep and find shop papers", "షాప్ కాగితాలు దాచండి, వెతకండి", "/vault"),
+      s("File Bank (my documents)", "ఫైల్ బ్యాంక్ (నా పత్రాలు)", "Keep and find shop papers", "షాప్ కాగితాలు దాచండి, వెతకండి", "/vault"),
       s("Prescription reader", "ప్రిస్క్రిప్షన్ రీడర్", "Read the paper; you check", "కాగితం చదువుతుంది; మీరు సరిచూడండి", "/rx-reading"),
       s("Purchase invoice reader", "కొనుగోలు ఇన్వాయిస్ రీడర్", "Invoice photo to details", "ఇన్వాయిస్ ఫోటో నుంచి వివరాలు", "/purchase-invoice"),
       s("Voice assistant", "వాయిస్ అసిస్టెంట్", "Speak step by step", "అంచెలంచెలుగా మాట్లాడండి", "/talk"),
@@ -307,7 +307,7 @@ export const PROBLEMS: Problem[] = [
     ["vault", "patient papers", "records", "ఫైల్ బ్యాంక్", "రికార్డులు"],
     [p("No safe, permission-based place", "సురక్షితమైన, అనుమతి ఆధారిత చోటు లేదు")],
     [s("Open a customer File Bank (patient controls it)", "కస్టమర్ ఫైల్ బ్యాంక్ తెరవండి (పేషెంట్ నియంత్రణ)", "They can stop it any time", "ఎప్పుడైనా ఆపవచ్చు", "/business-app"),
-     s("Ask them to keep papers in their own Store", "వారి సొంత స్టోర్‌లో ఉంచమనండి", "They share with you only when they want", "వారు కోరినప్పుడే మీతో పంచుకుంటారు", "/vault")],
+     s("Ask them to keep papers in their own File Bank", "వారి సొంత ఫైల్ బ్యాంక్‌లో ఉంచమనండి", "They share with you only when they want", "వారు కోరినప్పుడే మీతో పంచుకుంటారు", "/vault")],
     p("Patients with an active File Bank", "యాక్టివ్ ఫైల్ బ్యాంక్ ఉన్న పేషెంట్లు")),
 ];
 

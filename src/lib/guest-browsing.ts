@@ -48,7 +48,7 @@ const EXTRA: Record<string, T> = {
   "/vault/home": p("My File Bank", "నా ఫైల్ బ్యాంక్"),
   "/vault/documents": p("My documents", "నా పత్రాలు"),
   "/vault/saved": p("Saved links & notes", "దాచిన లింకులు & నోట్స్"),
-  "/vault/save": p("Save to File Bank", "స్టోర్‌లో దాచండి"),
+  "/vault/save": p("Save to File Bank", "ఫైల్ బ్యాంక్‌లో దాచండి"),
   "/vault/ask": p("Ask about my File Bank", "నా ఫైల్ బ్యాంక్ గురించి అడగండి"),
   "/business-app": p("Business File Bank", "బిజినెస్ ఫైల్ బ్యాంక్"),
   "/customer-app": p("Customer File Bank", "కస్టమర్ ఫైల్ బ్యాంక్"),

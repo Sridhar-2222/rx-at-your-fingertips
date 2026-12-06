@@ -38,7 +38,7 @@ function BrowsingBoundary() {
 }
 
 const vaultSignInUi = {
-  title: { en: "Sign in to open your Store", te: "మీ ఫైల్ బ్యాంక్ తెరవడానికి లాగిన్ అవ్వండి" },
+  title: { en: "Sign in to open your File Bank", te: "మీ ఫైల్ బ్యాంక్ తెరవడానికి లాగిన్ అవ్వండి" },
   note: { en: "Your papers, photos and saved things are private. Sign in once on this phone.", te: "మీ పత్రాలు, ఫోటోలు, దాచినవి మీకు మాత్రమే. ఈ ఫోన్‌లో ఒక్కసారి లాగిన్ అవ్వండి." },
 };
 /** Signed-out on the Vault: one clear button to sign in (and come back here), instead of a demo form that saves nothing. */

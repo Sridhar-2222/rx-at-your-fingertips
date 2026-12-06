@@ -1,7 +1,7 @@
 {
   "id": "/my-health",
-  "name": "Patient Vault",
-  "short_name": "Patient Vault",
+  "name": "Patient File Bank",
+  "short_name": "File Bank",
   "description": "Your health records, medicine reminders, sugar and BP, appointments. Telugu and English.",
   "lang": "te",
   "dir": "ltr",

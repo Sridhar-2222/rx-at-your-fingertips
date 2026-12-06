@@ -34,3 +34,11 @@ test("forward text carries the File Bank link", () => {
   expect(vaultForwardText("te")).toContain("ఫైల్ బ్యాంక్");
   expect(vaultForwardText("en")).not.toContain("GST");
 });
+
+test("File Bank (issue #640): tagline on the page and in the forward text; home-screen name follows", () => {
+  expect(vaultUi.tagline.te).toBe("మీ పత్రాలు భద్రపరచుకోండి. అవసరమైనప్పుడు పొందండి.");
+  expect(vaultForwardText("te")).toContain(vaultUi.tagline.te);
+  const m = JSON.parse(readFileSync(new URL("../../public/apps/vault.webmanifest", import.meta.url), "utf8"));
+  expect(m.name).toBe("File Bank — ఫైల్ బ్యాంక్");
+  expect(m.short_name).toBe("File Bank");
+});

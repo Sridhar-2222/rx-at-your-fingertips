@@ -22,7 +22,7 @@ export type CareTile = {
 export const CARE_TILES: CareTile[] = [
   { id: "register", emoji: "📝", label: p("Patient register", "రోగుల రిజిస్టర్"), to: "/patient-register", kinds: CARE_KINDS, tone: "bg-[#e6f5f3]" },
   { id: "desk", emoji: "🏥", label: p("Hospital desk", "హాస్పిటల్ డెస్క్"), to: "/hospital-desk", kinds: ["hospital", "clinic"], tone: "bg-[#eef3fb]" },
-  { id: "give-vault", emoji: "💊", label: p("Give a patient vault", "పేషెంట్ ఫైల్ బ్యాంక్ ఇవ్వండి"), kinds: CARE_KINDS, tone: "bg-[#fff4e3]" },
+  { id: "give-vault", emoji: "💊", label: p("Give a patient File Bank", "పేషెంట్ ఫైల్ బ్యాంక్ ఇవ్వండి"), kinds: CARE_KINDS, tone: "bg-[#fff4e3]" },
   { id: "emergency", emoji: "🚑", label: p("Emergency", "అత్యవసరం"), to: "/directory", search: { tab: "emergency" }, kinds: CARE_KINDS, tone: "bg-[#fdeeee]" },
   { id: "specialities", emoji: "🩺", label: p("Specialities & doctors", "స్పెషాలిటీలు & డాక్టర్లు"), to: "/doctors", kinds: CARE_KINDS, tone: "bg-[#eaf6ec]" },
   { id: "announce", emoji: "📢", label: p("Announcements", "ప్రకటనలు"), to: "/announcements", kinds: CARE_KINDS, tone: "bg-[#f3eefb]" },

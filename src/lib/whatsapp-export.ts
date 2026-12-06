@@ -188,9 +188,9 @@ export const waImportUi = {
   how: p("Import a WhatsApp chat", "WhatsApp చాట్ దిగుమతి చేయండి"),
   steps: p(
     "In WhatsApp: open the chat → ⋮ → More → Export chat → Include media → choose File Bank. Or save the export and choose it here.",
-    "WhatsApp లో: చాట్ తెరవండి → ⋮ → More → Export chat → Include media → File Bank ఎంచుకోండి. లేదా ఎక్స్‌పోర్ట్‌ను సేవ్ చేసి ఇక్కడ ఎంచుకోండి.",
+    "WhatsApp లో: చాట్ తెరవండి → ⋮ → More → Export chat → Include media → ఫైల్ బ్యాంక్ ఎంచుకోండి. లేదా ఎక్స్‌పోర్ట్‌ను సేవ్ చేసి ఇక్కడ ఎంచుకోండి.",
   ),
   choose: p("Choose the export (.zip or .txt + files)", "ఎక్స్‌పోర్ట్ ఎంచుకోండి (.zip లేదా .txt + ఫైల్స్)"),
   reading: p("Reading the chat on this phone…", "చాట్‌ను ఈ ఫోన్‌లో చదువుతోంది…"),
-  privacy: p("Read on this phone only. Links go to your private Store; files stay on this phone.", "ఈ ఫోన్‌లోనే చదువుతుంది. లింకులు మీ ప్రైవేట్ ఫైల్ బ్యాంక్‌కు; ఫైల్స్ ఈ ఫోన్‌లోనే."),
+  privacy: p("Read on this phone only. Links go to your private File Bank; files stay on this phone.", "ఈ ఫోన్‌లోనే చదువుతుంది. లింకులు మీ ప్రైవేట్ ఫైల్ బ్యాంక్‌కు; ఫైల్స్ ఈ ఫోన్‌లోనే."),
 };

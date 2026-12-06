@@ -260,7 +260,7 @@ export async function voiceAllowed(n: string, ops: Pick<BizOps, "on" | "state" |
   return true;
 }
 
-const LEAVE = /^(ఉద్యోగ\S*(\s+\S+)?|udyog\S*(\s+\S+)?|job\s*(kavali|ivvali|zone)|i need a job|i want to hire|hi|hello|hey|menu|0|auto|jobs?|kids|temple|circles?|classes|my papers|my store|shop|myshop|unlink|stop|namaste|నమస్తే|హాయ్|हाय|नमस्ते)\W*$/i;
+const LEAVE = /^(ఉద్యోగ\S*(\s+\S+)?|udyog\S*(\s+\S+)?|job\s*(kavali|ivvali|zone)|i need a job|i want to hire|hi|hello|hey|menu|0|auto|jobs?|kids|temple|circles?|classes|my papers|my store|file ?bank|ఫైల్ బ్యాంక్|shop|myshop|unlink|stop|namaste|నమస్తే|హాయ్|हाय|नमस्ते)\W*$/i;
 const withSpeech = (outs: Out[], m: Inbound, l: Lang3, say: boolean): Out[] =>
   say && m.viaVoice && outs[0] && outs[0].text && !outs[0].to ? [{ ...outs[0], speak: { text: spokenText(outs[0].text), lang: l } }, ...outs.slice(1)] : outs;
 

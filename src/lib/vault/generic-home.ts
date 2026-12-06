@@ -32,12 +32,12 @@ export type VaultHomeButton = {
 export const VAULT_MODES: { id: VaultMode; label: T; note: T }[] = [
   {
     id: "personal",
-    label: p("My Personal Store", "నా వ్యక్తిగత ఫైల్ బ్యాంక్"),
+    label: p("My Personal File Bank", "నా వ్యక్తిగత ఫైల్ బ్యాంక్"),
     note: p("My files, accounts, videos, reminders and contacts.", "నా ఫైల్స్, లెక్కలు, వీడియోలు, గుర్తుచేతలు, పరిచయాలు."),
   },
   {
     id: "business",
-    label: p("My Business File Bank", "నా వ్యాపార స్టోర్"),
+    label: p("My Business File Bank", "నా వ్యాపార ఫైల్ బ్యాంక్"),
     note: p("My business, products, services, customers and orders.", "నా వ్యాపారం, ఉత్పత్తులు, సేవలు, కస్టమర్లు, ఆర్డర్లు."),
   },
 ];
