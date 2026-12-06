@@ -33,7 +33,7 @@ describe("Save to Store", () => {
     expect(CATEGORIES).toContain("Other");
     for (const c of CATEGORIES) expect(c.length).toBeLessThanOrEqual(40);
   });
-  test("Bharose AI Store (not Fingertip Customer) appears in the phone's Share menu and the worker receives it", () => {
+  test("File Bank (not Fingertip Customer) appears in the phone's Share menu and the worker receives it", () => {
     const customer = JSON.parse(readFileSync(new URL("../../public/apps/customer.webmanifest", import.meta.url), "utf8"));
     expect(customer.share_target).toBeUndefined();
     const m = JSON.parse(readFileSync(new URL("../../public/apps/vault.webmanifest", import.meta.url), "utf8"));

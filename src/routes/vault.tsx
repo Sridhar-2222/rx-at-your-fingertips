@@ -25,7 +25,7 @@ function setManifest(href: string) {
 export const Route = createFileRoute("/vault")({
   head: () => ({
     meta: [
-      { title: "Bharose AI Store" },
+      { title: "File Bank" },
       {
         name: "description",
         content: "A free, safe place for everyone: your links, photos, videos and bills; your business; your health papers.",
@@ -61,6 +61,7 @@ function VaultPage() {
         <h1 className="flex items-center gap-2 font-display text-4xl font-semibold leading-tight">
           <Lock aria-hidden className="h-7 w-7" /> {t(u.title)}
         </h1>
+        <p className="text-lg font-semibold text-primary">{t(u.tagline)}</p>
         {last && (
           <Link to="/vault/r/$role" params={{ role: last }} className="flex min-h-14 items-center justify-between gap-3 rounded-full bg-primary px-5 text-lg font-semibold text-primary-foreground shadow-lg shadow-primary/20">
             <span>{t(r.again)} {t(ROLES[last].label)}</span><ChevronRight aria-hidden className="h-5 w-5" />

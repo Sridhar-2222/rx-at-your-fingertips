@@ -146,7 +146,7 @@ export function orderInApp(lang: Lang, appUrl: string): string {
 /** v9: documents (prescriptions, reports, bills) are added in the app, not sent on WhatsApp. */
 export function docsInApp(lang: Lang, appUrl: string): string {
   void appUrl; // v36: no page links
-  return T(lang, "ఫోటో లేదా PDF ను మళ్ళీ పంపండి — మీ ఉచిత Bharose AI Store లో దాచుకోవచ్చు (చూడడానికి MY PAPERS).", "Send the photo or PDF again to keep it in your free Bharose AI Store (MY PAPERS to see them).");
+  return T(lang, "ఫోటో లేదా PDF ను మళ్ళీ పంపండి — మీ ఉచిత ఫైల్ బ్యాంక్ లో దాచుకోవచ్చు (చూడడానికి MY PAPERS).", "Send the photo or PDF again to keep it in your free File Bank (MY PAPERS to see them).");
 }
 
 export function linkHelp(lang: Lang, appUrl: string): string {
@@ -161,8 +161,8 @@ export function linkedMenu(lang: Lang, name: string): string {
   const hi = name ? T(lang, `నమస్తే ${name} 🙏`, `Hi ${name} 🙏`) : T(lang, "నమస్తే 🙏", "Hi 🙏");
   const menu = (replyFor("menu", lang, "") ?? "").split("\n").slice(1).join("\n");
   return `${hi}\n${menu}\n` + T(lang,
-    "• ఏ లింక్ లేదా సందేశాన్నైనా ఇక్కడ ఫార్వర్డ్ చేయండి – Bharose AI Store → Saved లో సేవ్\n• UNLINK – ఈ నంబర్ లింక్ తీసివేయండి",
-    "• Forward any link or message here – saved to Bharose AI Store → Saved\n• UNLINK – remove this number's link");
+    "• ఏ లింక్ లేదా సందేశాన్నైనా ఇక్కడ ఫార్వర్డ్ చేయండి – ఫైల్ బ్యాంక్ → Saved లో సేవ్\n• UNLINK – ఈ నంబర్ లింక్ తీసివేయండి",
+    "• Forward any link or message here – saved to File Bank → Saved\n• UNLINK – remove this number's link");
 }
 
 
@@ -212,13 +212,13 @@ export async function handleOps(m: Inbound, lang: Lang, appUrl: string, ops: Ops
     if (!items.length) return linkedMenu(lang, me.first_name);
     let r: { ids: string[]; duplicates: number };
     try { r = await ops.saveItems(m.from, items); } catch (e) {
-      if (String((e as Error).message).includes("saved_limit")) return T(lang, "మీ Bharose AI Store లో 10 000 అంశాలు నిండాయి. ఇక చేర్చలేము.", "Your Bharose AI Store is full (10 000 saved items). Nothing more can be added.");
+      if (String((e as Error).message).includes("saved_limit")) return T(lang, "మీ ఫైల్ బ్యాంక్ లో 10 000 అంశాలు నిండాయి. ఇక చేర్చలేము.", "Your File Bank is full (10 000 saved items). Nothing more can be added.");
       throw e;
     }
-    if (!r.ids.length) return T(lang, "ఇది ఇప్పటికే మీ Bharose AI Store లో ఉంది.", "Already in your Bharose AI Store.");
+    if (!r.ids.length) return T(lang, "ఇది ఇప్పటికే మీ ఫైల్ బ్యాంక్ లో ఉంది.", "Already in your File Bank.");
     await ops.setPending(m.from, { action: "item_category", ids: r.ids });
     const first = items.find((x) => x.kind === "note") ? T(lang, "నోట్", "Note") : (items[0]!.title ?? items[0]!.url ?? "").slice(0, 80);
-    const head = r.ids.length === 1 ? T(lang, `Bharose AI Store లో సేవ్ అయింది ✅ ${first}`, `Saved to Bharose AI Store ✅ ${first}`) : T(lang, `${r.ids.length} లింకులు Bharose AI Store లో సేవ్ అయ్యాయి ✅`, `${r.ids.length} links saved to Bharose AI Store ✅`);
+    const head = r.ids.length === 1 ? T(lang, `ఫైల్ బ్యాంక్ లో సేవ్ అయింది ✅ ${first}`, `Saved to File Bank ✅ ${first}`) : T(lang, `${r.ids.length} లింకులు ఫైల్ బ్యాంక్ లో సేవ్ అయ్యాయి ✅`, `${r.ids.length} links saved to File Bank ✅`);
     const dup = r.duplicates ? T(lang, ` (${r.duplicates} ఇప్పటికే ఉన్నాయి)`, ` (${r.duplicates} already there)`) : "";
     return `${head}${dup}\n${T(lang, "విభాగం? సంఖ్య పంపండి:", "Category? Reply a number:")}\n${categoryMenu(lang)}`;
   }

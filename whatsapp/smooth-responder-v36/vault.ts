@@ -117,7 +117,7 @@ async function saveNow(m: Inbound, lang: Lang, ops: VaultOps, files: Held[]): Pr
   const out: string[] = [];
   if (big) out.push(T(lang, "⚠️ ఫైల్ 10 MB కంటే పెద్దది — చిన్నది పంపండి.", "⚠️ That file is over 10 MB — send a smaller one."));
   if (bad) out.push(T(lang, "⚠️ ఇది ఫోటో/PDF కాదు.", "⚠️ That was not a photo or PDF."));
-  if (full) out.push(T(lang, "⚠️ Store నిండింది (500 పత్రాలు).", "⚠️ Your Store is full (500 papers)."));
+  if (full) out.push(T(lang, "⚠️ ఫైల్ బ్యాంక్ నిండింది (500 పత్రాలు).", "⚠️ Your File Bank is full (500 papers)."));
   if (!saved) return out.join("\n") || null;
   const now = Date.now();
   if (before > 0 && !acc.created && !out.length) {
@@ -126,8 +126,8 @@ async function saveNow(m: Inbound, lang: Lang, ops: VaultOps, files: Held[]): Pr
   }
   const f = files[0];
   const named = !!(f.caption || f.name);
-  if (acc.created) out.unshift(T(lang, "🎉 మీ ఉచిత Bharose AI Store సిద్ధం — ఈ వాట్సాప్ నంబరే మీ ఖాతా, పాస్‌వర్డ్ అవసరం లేదు.",
-    "🎉 Your free Bharose AI Store is ready — this WhatsApp number is your account, no password needed."));
+  if (acc.created) out.unshift(T(lang, "🎉 మీ ఉచిత ఫైల్ బ్యాంక్ సిద్ధం — ఈ వాట్సాప్ నంబరే మీ ఖాతా, పాస్‌వర్డ్ అవసరం లేదు.",
+    "🎉 Your free File Bank is ready — this WhatsApp number is your account, no password needed."));
   out.push(files.length === 1
     ? T(lang, `✅ సేవ్ అయింది: ${titleOf(f, now)}`, `✅ Saved: ${titleOf(f, now)}`)
     : T(lang, `✅ ${saved} పత్రాలు సేవ్ అయ్యాయి.`, `✅ ${saved} papers saved.`));
@@ -160,7 +160,7 @@ export async function handleVault(m: Inbound, lang: Lang, ops: VaultOps): Promis
     const { other } = await ops.state(n);
     if (other) await ops.clear(n);
     const ps = await ops.papers(n);
-    if (!ps.length) { await ops.clear(n); return T(lang, "📁 మీ Store లో ఇంకా పత్రాలు లేవు. ఫోటో లేదా PDF ఇక్కడ పంపండి లేదా ఫార్వర్డ్ చేయండి.", "📁 No papers in your Store yet. Send or forward a photo or PDF here."); }
+    if (!ps.length) { await ops.clear(n); return T(lang, "📁 మీ ఫైల్ బ్యాంక్ లో ఇంకా పత్రాలు లేవు. ఫోటో లేదా PDF ఇక్కడ పంపండి లేదా ఫార్వర్డ్ చేయండి.", "📁 No papers in your File Bank yet. Send or forward a photo or PDF here."); }
     await ops.setPick(n, ps);
     return listText(lang, ps, T(lang, "📁 మీ పత్రాలు (తాజా 10):", "📁 Your papers (latest 10):"));
   }
@@ -170,8 +170,8 @@ export async function handleVault(m: Inbound, lang: Lang, ops: VaultOps): Promis
       await ops.clear(n);
       return T(lang, `🗑️ తీసేశాం: ${last.title}`, `🗑️ Removed: ${last.title}`);
     }
-    return T(lang, "గత గంటలో ఇక్కడ సేవ్ చేసిన పత్రం ఏదీ లేదు. పాతవి Store పేజీలో తీసేయవచ్చు.",
-      "Nothing saved here in the last hour to remove. Older papers can be removed on the Store page.");
+    return T(lang, "గత గంటలో ఇక్కడ సేవ్ చేసిన పత్రం ఏదీ లేదు. పాతవి ఫైల్ బ్యాంక్ పేజీలో తీసేయవచ్చు.",
+      "Nothing saved here in the last hour to remove. Older papers can be removed on the File Bank page.");
   }
   const { vault } = await ops.state(n);
   if (!vault) return undefined;

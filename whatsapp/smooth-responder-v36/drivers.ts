@@ -55,7 +55,7 @@ const wordSkip = (t: string) => /^(skip|no|వద్దు|స్కిప్)$/
 const wordArrived = (t: string) => /^(arrived|reached|వచ్చాను|చేరుకున్నాను)$/i.test(t.trim());
 const wordDone = (t: string) => /^(done|complete|completed|finish|trip done|పూర్తి|పూర్తయింది)$/i.test(t.trim());
 /** Words that belong to the rest of the bot: never relayed to the passenger. */
-const NOT_FOR_PASSENGER = /^(0|hi|hello|hey|menu|namaste|నమస్తే|హాయ్|stop|start|english|telugu|తెలుగు|demo|hdemo|shop|my ?shop|seva|సేవ|hotel|register|later|auto|my bookings|cancel booking|jobs|vault|my papers)$/i;
+const NOT_FOR_PASSENGER = /^(0|hi|hello|hey|menu|namaste|నమస్తే|హాయ్|stop|start|english|telugu|తెలుగు|demo|hdemo|shop|my ?shop|seva|సేవ|hotel|register|later|auto|my bookings|cancel booking|jobs|vault|file ?bank|ఫైల్ బ్యాంక్|my papers)$/i;
 // v28 (28 Nov 2026: the owner's own "Health jobs", sent from a test driver number with a ride still open, was
 // relayed to the passenger): words another bot service owns are never passed on during a ride.
 const OTHER_BOT_WORDS = /^(jobs?|ఉద్యోగం|ఉద్యోగాలు|ఉద్యోగాలు కావాలి|naukri|नौकरी|jobs? login\b.*|help|undo|తీసేయి|తీసేయండి)$/i;

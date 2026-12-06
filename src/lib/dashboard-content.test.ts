@@ -14,7 +14,7 @@ test("only features marked WORKING, TESTED in roadmap.md are working, and they l
     "retail-chemist:Sales:/stock-moves", "retail-chemist:Distributor orders:/orders", "retail-chemist:Ledger:/orders",
     "distributor:Excel stock upload:/stock-import", "distributor:Confirm orders / short supply:/orders", "distributor:Party ledger:/orders",
     "doctor:Professional profile:/doctors", "doctor:Patient education:/learn",
-    "patient:Refill reminders:/my-health", "patient:Prescription vault:/my-health", "patient:Hospital directory:/directory",
+    "patient:Refill reminders:/my-health", "patient:Prescription File Bank:/my-health", "patient:Hospital directory:/directory",
     "hospital-admin:Services:/doctors", "hospital-admin:Specialties:/doctors", "hospital-admin:Emergency:/doctors", "hospital-admin:Insurance:/doctors",
   ]);
 });

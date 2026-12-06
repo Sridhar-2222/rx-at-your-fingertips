@@ -291,12 +291,12 @@ export const socialUi = {
   room: p("You can save", "మీరు ఇంకా సేవ్ చేయగలరు"),
   more: p("more (10 000 in all)", "ఇంకా (మొత్తం 10 000)"),
   already: p("already saved, skipped", "ఇప్పటికే ఉన్నాయి, వదిలేశాం"),
-  over: p("left out: your Store would pass 10 000", "వదిలేశాం: మీ స్టోర్ 10 000 దాటుతుంది"),
+  over: p("left out: your File Bank would pass 10 000", "వదిలేశాం: మీ ఫైల్ బ్యాంక్ 10 000 దాటుతుంది"),
   import: p("Import", "దిగుమతి చేయండి"),
   working: p("Saving…", "సేవ్ అవుతోంది…"),
   done: p("Imported", "దిగుమతి అయింది"),
   tooBig: p("very large files were left out", "చాలా పెద్ద ఫైల్స్ వదిలేశాం"),
-  privacy: p("Read on this phone only. Only the links go to your private Store; nothing is posted or shared.", "ఈ ఫోన్‌లోనే చదువుతుంది. లింకులు మాత్రమే మీ ప్రైవేట్ స్టోర్‌కు; ఏదీ పోస్ట్ లేదా షేర్ కాదు."),
+  privacy: p("Read on this phone only. Only the links go to your private File Bank; nothing is posted or shared.", "ఈ ఫోన్‌లోనే చదువుతుంది. లింకులు మాత్రమే మీ ప్రైవేట్ ఫైల్ బ్యాంక్‌కు; ఏదీ పోస్ట్ లేదా షేర్ కాదు."),
 };
 export const IG_DOWNLOAD_URL = "https://accountscenter.instagram.com/info_and_permissions/dyi/";
 export const TAKEOUT_URL = "https://takeout.google.com/";

@@ -647,13 +647,13 @@ export const featureChecks: FeatureCheck[] = [
   {
     "id": "P12",
     "role": "P",
-    "title": "Customer vault: saved links, imports",
+    "title": "Customer File Bank: saved links, imports",
     "note": "Exists",
     "status": "needs-test",
     "links": [
       {
         "href": "/vault",
-        "label": "Store"
+        "label": "File Bank"
       },
       {
         "href": "/vault/saved",

@@ -17,7 +17,7 @@ import { myVaults, stopVault, vaultItems } from "@/lib/biz-vault";
 
 export const Route = createFileRoute("/_authenticated/vault_/shops")({
   validateSearch: (s: Record<string, unknown>): { v?: string } => (typeof s["v"] === "string" && /^[0-9a-f-]{36}$/.test(s["v"]) ? { v: s["v"] } : {}),
-  head: () => ({ meta: [{ title: "From my shops — Bharose AI Store" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "From my shops — File Bank" }, { name: "robots", content: "noindex" }] }),
   component: ShopVaultsPage,
 });
 

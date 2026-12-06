@@ -42,7 +42,7 @@ const T = (_l: Lang, te: string, _en: string) => te;
 export const CB = { menu: "CIRCLE_MENU", here: "CIRCLE_HERE", who: "CIRCLE_WHO", wall: "CIRCLE_WALL" } as const;
 export const SAVED = /^CIRCLE_SAVED:([0-9a-f-]{36})$/;
 export const FAILED = "CIRCLE_FAILED";
-const FOOT = (l: Lang) => T(l, "— భరోసే AI స్టోర్ · స్టాండ్ సర్కిల్", "— Bharose AI Store · Stand Circle");
+const FOOT = (l: Lang) => T(l, "— ఫైల్ బ్యాంక్ · స్టాండ్ సర్కిల్", "— File Bank · Stand Circle");
 
 const w = (t: string) => t.normalize("NFC").replace(/[.!?।]+$/u, "").replace(/\s+/g, " ").trim();
 const isMenu = (t: string) => /^(stand|circle|stand circle|my circle|స్టాండ్|సర్కిల్|స్టాండ్ సర్కిల్)$/i.test(t);

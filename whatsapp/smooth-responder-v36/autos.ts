@@ -72,7 +72,7 @@ const T = (lang: Lang, te: string, en: string) => (lang === "te" ? te : en);
 const placeName = (lang: Lang, key: string | null) => { const p = key ? PLACES[key] : null; return p ? T(lang, p.te, p.en) : key || T(lang, "మీరు చెప్పిన చోటు", "your place"); };
 
 /** Words that are never a destination (they belong to the rest of the bot). */
-const NOT_A_PLACE = /^(0|hi|hello|hey|menu|namaste|నమస్తే|హాయ్|stop|start|help|english|telugu|తెలుగు|demo|hdemo|hotel|shop|my ?shop|myshop|seva|సేవ|jobs?|post job|my jobs|health jobs|today|money|dues|staff|gst|my papers|vault|my store|hospitals?|ambulance|108|102|later|register|link.*|yes|no|ok|okay|sare|సరే|bharos[ea]( ?ai)?|భరోసే( ?ai)?|భరోసా|sanat?han?a?( ?ai)?|bhakth?ula sthalam|bhakth?ulu|games?|fun|ananda( vedika)?|temple|gudi)$/i;
+const NOT_A_PLACE = /^(0|hi|hello|hey|menu|namaste|నమస్తే|హాయ్|stop|start|help|english|telugu|తెలుగు|demo|hdemo|hotel|shop|my ?shop|myshop|seva|సేవ|jobs?|post job|my jobs|health jobs|today|money|dues|staff|gst|my papers|vault|my store|file ?bank|ఫైల్ బ్యాంక్|hospitals?|ambulance|108|102|later|register|link.*|yes|no|ok|okay|sare|సరే|bharos[ea]( ?ai)?|భరోసే( ?ai)?|భరోసా|sanat?han?a?( ?ai)?|bhakth?ula sthalam|bhakth?ulu|games?|fun|ananda( vedika)?|temple|gudi)$/i;
 const FILLER = /\s*(?:కి|కు|కీ|ki|ku|to|ఆటో|auto|కావాలి|kavali|please|వెళ్ళాలి|వెళ్లాలి|వెళ్ళాలి\.?)\s*$/i;
 /** v36b: the person's own words as a destination ("Manakondur", "రేకుర్తి కి ఆటో"), or null when it is not a place. */
 export function freePlace(text: string): string | null {
