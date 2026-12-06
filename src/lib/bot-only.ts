@@ -51,6 +51,8 @@ export const KEPT_SECTIONS = [
   "/family",
   "/personal",
   "/jobzone",
+  // 6 Dec 2026: the Bharosa work home (Phase 1) opened from the bot.
+  "/work",
   "/screens",
   "/life",
   "/circles",
