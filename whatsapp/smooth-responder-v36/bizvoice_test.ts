@@ -186,3 +186,11 @@ Deno.test("one message: BIZ word plus the question answers at once", async () =>
   assertEquals(states.get("919822222222")?.word, "sunrise");
   assertEquals(await handleBiz(msg("919833333333", "BIZ nosuchbiz what time"), "en", ops), undefined);
 });
+Deno.test("job words leave the business chat instead of 'I do not have that'", async () => {
+  const { ops, states } = mk();
+  for (const w of ["Udyogam ivvali", "ఉద్యోగం ఇవ్వాలి", "ఉద్యోగం కావాలి", "udyogam kavali"]) {
+    await say(ops, "919844444444", "BIZ sunrise");
+    assertEquals(await handleBiz(msg("919844444444", w), "en", ops), undefined);
+    assertEquals(states.get("919844444444"), undefined);
+  }
+});
