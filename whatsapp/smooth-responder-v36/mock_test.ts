@@ -54,3 +54,13 @@ Deno.test("mock: professional speech score counts respect, sentences and no slan
   assert(String(out[0]!.text).includes("Professional speech: 5/5"));
   assertEquals(o.st, null);
 });
+
+Deno.test("mock: sector menu has one question, the numbered sectors and Stop, no resume line (owner phone test)", async () => {
+  for (const l of ["te", "en"] as const) {
+    const o = ops(null);
+    const out = String(await handleMock(msg("MOCK"), l, o));
+    assert(!out.includes("రెజ్యూమ్") && !out.toLowerCase().includes("resume"), out);
+    assert(!out.includes("మీకు ఏ రకం పని కావాలి") && !out.includes("What kind of work"), out);
+    assertEquals(out.split("\n").filter((x) => /^\d+ – /.test(x)).length, 9);
+  }
+});
