@@ -53,6 +53,9 @@ export const KEPT_SECTIONS = [
   "/jobzone",
   // 6 Dec 2026: the Bharosa work home (Phase 1) opened from the bot.
   "/work",
+  // 6 Dec 2026: independent Chemist AI and Hospital AI home screens (job card Phase 2).
+  "/chemist-home",
+  "/hospital-home",
   "/screens",
   "/life",
   "/circles",
