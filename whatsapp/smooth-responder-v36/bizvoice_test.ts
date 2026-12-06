@@ -201,3 +201,15 @@ Deno.test("job words leave the business chat instead of 'I do not have that'", a
     assertEquals(states.get("919844444444"), undefined);
   }
 });
+Deno.test("industry codes: HO hotel, HOS hospital; wrong kind or unknown falls through silently", async () => {
+  const { ops, states } = mk();
+  const a = (await say(ops, "919866666666", "HO sunrise"))[0]!.text;
+  assert(a.includes("Sunrise Hotel"));
+  assertEquals(states.get("919866666666")?.word, "sunrise");
+  const b = (await say(ops, "919877777777", "hos careplus what time is opd"))[0]!.text;
+  assert(b.includes("9 AM"));
+  assertEquals(await handleBiz(msg("919888888888", "HOS sunrise"), "en", ops), undefined);
+  assertEquals(await handleBiz(msg("919888888888", "CH sunrise"), "en", ops), undefined);
+  assertEquals(await handleBiz(msg("919888888888", "ho bhai kaise"), "en", ops), undefined);
+  assertEquals(states.get("919888888888"), undefined);
+});

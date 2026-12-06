@@ -221,6 +221,10 @@ const KB_CMD = /^(?:KB|జ్ఞానం|ज्ञान)\s+(hours|location|ser
 const ENTRY = /^\s*(?:BIZ|బిజ్|बिज़)\s+([a-z0-9]{3,20})\s*$/i;
 /** "BIZ surya fee entha": the word, then the question in the same message. */
 const ENTRY_Q = /^\s*(?:BIZ|బిజ్|बिज़)\s+([a-z0-9]{3,20})\s+([\s\S]{2,300})$/i;
+/** Industry codes (owner, 6 Dec 2026): CH <name> chemist / pharmacy, HOS <name> hospital or clinic, HO <name> hotel. A wrong or unknown
+ *  code falls through to the rest of the bot (short words like "ho" must never trigger a "not found" reply). */
+const CODE = /^\s*(CH|HOS|HO)\s+([a-z0-9]{3,20})(\s+[\s\S]{2,300})?\s*$/i;
+const CODE_KINDS: Record<string, BizKind[]> = { CH: ["pharmacy"], HOS: ["hospital", "clinic"], HO: ["hotel"] };
 const istDay = (ms: number) => new Date(ms + 330 * 60_000).toISOString().slice(0, 10);
 const HEALTH: BizKind[] = ["hospital", "clinic", "pharmacy"];
 export const isHealthKind = (k: BizKind) => HEALTH.includes(k);
@@ -239,7 +243,14 @@ const withSpeech = (outs: Out[], m: Inbound, l: Lang3, say: boolean): Out[] =>
 
 export async function handleBiz(m: Inbound, lang: Lang, ops: BizOps): Promise<Out[] | undefined> {
   if (!(await ops.on().catch(() => false))) return undefined;
-  const raw = (m.text || "").trim();
+  let raw = (m.text || "").trim();
+  const code = m.kind === "text" ? CODE.exec(raw) : null;
+  if (code) {
+    const o = await ops.open(code[2]!.toLowerCase(), m.from);
+    if (!o || !CODE_KINDS[code[1]!.toUpperCase()]!.includes(o.biz.kind)) return undefined;
+    raw = `BIZ ${code[2]}${code[3] ?? ""}`.trim();
+    m = { ...m, text: raw };
+  }
   const eq = m.kind === "text" ? ENTRY_Q.exec(raw) : null;
   if (eq && (await ops.open(eq[1]!.toLowerCase(), m.from))) {
     await handleBiz({ ...m, text: `BIZ ${eq[1]}` }, lang, ops);
