@@ -53,7 +53,13 @@ Status: DRAFT for the coordinator (సూత్రధారి). Nothing here is
 - Non-labour job categories: one JobZone link, no chat steps.
 - Deno tests run with `npx -y deno@2.5.6 test` in the bot folder.
 
-## 7. Owner choices needed before the coordinator builds
+## 7. Decisions (taken by Claude on the owner's delegation, 6 Dec 2026; owner to say yes or no)
+1. Menu rows: keep every row as it is today (Temple, Kids, Nitya Bhakti, Circles, Family safety, Language). Each one links to its existing page. Trim the menu after the phone test, not before.
+2. Skilled and qualified job seekers: app (`/jobzone`). Bot does not ask them any questions.
+3. Labour: voice notes stay in the bot. No voice input in the app for now.
+4. Workers land on `/jobzone`. `/p/<word>` only when a page word is named.
+
+## 7a. Earlier open choices (kept for reference)
 1. Which menu rows stay (Temple, Kids, Nitya Bhakti, Circles, Family safety, Language)?
 2. Skilled and qualified job seekers: app or bot? (Default: app.)
 3. Labour flow: keep the voice note in the bot (default yes; app voice not decided).
