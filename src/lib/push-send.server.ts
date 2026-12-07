@@ -180,7 +180,7 @@ export async function notifyPreorderPatient(callerId: string, preorderId: string
   const mem = await db.from("business_members").select("user_id").eq("business_id", po.data.business_id).eq("user_id", callerId).maybeSingle();
   if (mem.error) return no(503, "load_failed");
   if (!mem.data) return no(403, "not_member");
-  if (po.data.status !== "ready" && po.data.status !== "unavailable") return no(409, "not_answered");
+  if (po.data.status !== "ready" && po.data.status !== "arranging" && po.data.status !== "unavailable") return no(409, "not_answered");
   const [biz, subs] = await Promise.all([
     db.from("businesses").select("legal_name").eq("id", po.data.business_id).maybeSingle(),
     db.from("push_subscriptions").select("id, endpoint, p256dh, auth, lang").eq("user_id", po.data.patient_id).limit(5),
@@ -195,6 +195,7 @@ export async function notifyPreorderPatient(callerId: string, preorderId: string
     const msg = {
       title: `🏪 ${shop || (te ? "మీ షాప్" : "Your shop")}`,
       body: ready ? (te ? "మీ ఆర్డర్ సిద్ధంగా ఉంది. చూడడానికి నొక్కండి." : "Your order is ready. Tap to see it.")
+        : po.data.status === "arranging" ? (te ? "మీ ఆర్డర్ షాప్ తెప్పిస్తోంది. చూడడానికి నొక్కండి." : "Your shop is arranging your order. Tap to see it.")
         : (te ? "మీ ఆర్డర్‌పై షాప్ జవాబు ఇచ్చింది. చూడడానికి నొక్కండి." : "Your shop replied to your order. Tap to see it."),
       url: "/my-shops", tag: `rxf-order-${po.data.id}`,
     };
