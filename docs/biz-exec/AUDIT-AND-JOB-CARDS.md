@@ -70,3 +70,11 @@ Tests: `bun test src/lib/biz-exec` → 23 pass, 0 fail, 601 checks (incl. 162 ne
 - Push access granted 7 Dec 2026 (owner "Allow GitHub push").
 - WAITING-OWNER: "apply" for BX-1 when ready (additive migration, rollback lines kept).
 - First live test ON (owner "go", 7 Dec 2026): settings live in code (`LIVE_DEFAULTS` in live-voice.ts: on, 5 calls a day, demo only); a Lovable secret with the same name overrides (BIZ_LIVE_VOICE=off stops calls). WAITING-OWNER: phone test on /talk/demo.
+
+## 7. First live test result and widening (7 Dec 2026)
+
+- Owner phone test on `/talk/demo`: call worked, answered details normally (confirms the Gemini Live socket address and locked tokens).
+- Owner: "we are working with the app, not the bot — cancel all restrictions": pharmacy allowed (6 Dec exclusion lifted). Kept on purpose: answers only from saved facts, orders/bookings are requests, never suggest a medicine/dose/substitute for symptoms, prescription medicines against a valid prescription, 108 for emergencies, hospital: no diagnosis.
+- Demo businesses added on live (test facts marked నమూనా సమాచారం): `hoteldemo` (hotel + function hall, 7 facts), `shopdemo` (electrical/paint shop, 5), `rxdemo` (pharmacy, 5).
+- Calls: up to 30 minutes, with automatic reconnect (resume handle) when Google asks; token allows 3 connections. Daily limit 20 calls across the four demos (`LIVE_DEFAULTS`); page list `VITE_LIVE_WORDS=demo,hoteldemo,shopdemo,rxdemo`.
+

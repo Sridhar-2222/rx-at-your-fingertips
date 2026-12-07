@@ -10,8 +10,8 @@ const BIZ = { name: "Demo Hospital", kind: "hospital", kb: [{ topic: "hours", ti
 const fakes = () => {
   window.__sent = []; window.__url = ""; window.__played = 0;
   class FakeWS {
-    constructor(url) { this.url = url; window.__url = url; this.readyState = 0; window.__ws = this; setTimeout(() => { this.readyState = 1; this.onopen && this.onopen(); }, 50); }
-    send(m) { window.__sent.push(m); if (m.includes('"setup"')) setTimeout(() => this.onmessage && this.onmessage({ data: JSON.stringify({ setupComplete: {} }) }), 50); }
+    constructor(url) { this.url = url; window.__url = url; this.readyState = 0; window.__ws = this; (window.__sockets = window.__sockets || []).push(this); this.sent = []; setTimeout(() => { this.readyState = 1; this.onopen && this.onopen(); }, 50); }
+    send(m) { window.__sent.push(m); this.sent.push(m); if (m.includes('"setup"')) setTimeout(() => this.onmessage && this.onmessage({ data: JSON.stringify({ setupComplete: {} }) }), 50); }
     close() { this.readyState = 3; }
   }
   FakeWS.OPEN = 1;
@@ -34,7 +34,7 @@ const fakes = () => {
     await p.addInitScript(fakes);
     await p.route("**/rest/v1/rpc/biz_talk_read", (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(BIZ) }));
     await p.route("**/api/live-token", (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(tokenAnswer) }));
-    await p.goto(`${BASE}/talk/lvdemo`);
+    await p.goto(`${BASE}/talk/${process.env.WORD || "rxdemo"}`);
     await p.getByRole("button", { name: /లైవ్ కాల్/ }).waitFor({ timeout: 30000 });
     return p;
   }
@@ -54,6 +54,15 @@ const fakes = () => {
   ok("AI voice is played", (await p.evaluate(() => window.__played)) >= 1);
   await p.evaluate(() => window.__push({ serverContent: { interrupted: true } }));
   await p.screenshot({ path: `${OUT}/live-call-2-live.png` });
+  // Google asks a long call to reconnect: the page must reconnect with the resume handle and stay live.
+  await p.evaluate(() => window.__push({ sessionResumptionUpdate: { newHandle: "resume-h1", resumable: true } }));
+  await p.evaluate(() => window.__push({ goAway: { timeLeft: "5s" } }));
+  await p.waitForTimeout(1500);
+  // Only our call sockets (the dev server opens its own socket too).
+  const r = await p.evaluate(() => { const c = window.__sockets.filter((x) => x.url.startsWith("wss://fake.test")); return { n: c.length, first: c[1] && c[1].sent[0], more: c[1] ? c[1].sent.length : 0 }; });
+  ok("reconnects with the resume handle when Google asks", r.n === 2 && r.first === JSON.stringify({ setup: { model: "models/test-live", sessionResumption: { handle: "resume-h1" } } }));
+  ok("microphone keeps streaming after the reconnect", r.more > 1);
+  ok("call stays live after the reconnect", await p.getByText(/మధ్యలో ఆపి అడగవచ్చు/).isVisible());
   await p.getByRole("button", { name: /కాల్ ముగించు/ }).click();
   await p.getByText("కాల్ ముగిసింది.").waitFor({ timeout: 5000 });
   ok("end call shows the ended line", true);
