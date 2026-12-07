@@ -63,7 +63,7 @@ export function OpenFromWhatsApp({ role, word }: { role: RoleId; word: string })
 
 // ───────────────────────── Job seeker ─────────────────────────
 
-type SeekerActions = {
+export type SeekerActions = {
   saveProfile: (p: HjProfile) => Promise<string | null>; // null = saved, else a PROBLEMS key
   apply: (code: string) => Promise<string>;
   answer: (id: string, share: boolean) => Promise<boolean>;
@@ -155,43 +155,61 @@ function MyApplication({ a, onAnswer }: { a: WebApplication; onAnswer: (id: stri
   );
 }
 
-export function SeekerPage({ me, act }: { me: Me; act: SeekerActions }) {
-  const [editing, setEditing] = useState(!me.profile);
+/** Roadmap A pages (lib/roadmap.ts): each last-level page shows ONE of these, never the whole old page at once. */
+export type SeekerView = "jobs" | "resume" | "code" | "applied" | "shortlisted";
+
+export function SeekerSection({ view, me, act, onNeedResume }: { view: SeekerView; me: Me; act: SeekerActions; onNeedResume?: () => void }) {
+  const p = me.profile;
+  const [editing, setEditing] = useState(!p);
   const [q, setQ] = useState("");
   const jobs = useMemo(() => {
     const words = q.toLowerCase().split(/\s+/).filter(Boolean);
     return (me.jobs ?? []).filter((j) => words.every((w) => `${j.title} ${j.place} ${j.note}`.toLowerCase().includes(w)));
   }, [me.jobs, q]);
-  const p = me.profile;
-  return (
-    <div className="space-y-4">
-      <Card role="seeker" icon="📝" title={{ te: "నా రెజ్యూమ్", en: "My resume" }}>
-        {editing || !p ? (
-          <ResumeForm initial={p?.profile ?? {}} isNew={!p} onCancel={p ? () => setEditing(false) : undefined}
-            onSave={async (x) => { const r = await act.saveProfile(x); if (!r) setEditing(false); return r; }} />
-        ) : (
-          <div className="space-y-2">
-            <p className="text-lg font-bold">{p.profile.name} · {p.profile.title}</p>
-            <p className="text-sm font-semibold">📍 {p.profile.town || "—"}{p.profile.expected_salary ? ` · 💰 ${p.profile.expected_salary}` : ""}{p.profile.experience_years != null ? ` · ⏳ ${p.profile.experience_years} సం.` : ""}</p>
-            <p className="text-sm font-bold">🔖 {p.code}{p.status === "verified" ? " · ✅ Verified" : ""}</p>
-            <BigButton role="seeker" kind="soft" v={{ te: "✏️ మార్చు", en: "Edit" }} onClick={() => setEditing(true)} />
-          </div>
-        )}
-      </Card>
-
-      <Card role="seeker" icon="💼" title={{ te: `ఉద్యోగాలు (${me.jobs?.length ?? 0})`, en: "Jobs" }}>
+  if (view === "resume") {
+    return editing || !p ? (
+      <ResumeForm initial={p?.profile ?? {}} isNew={!p} onCancel={p ? () => setEditing(false) : undefined}
+        onSave={async (x) => { const r = await act.saveProfile(x); if (!r) setEditing(false); return r; }} />
+    ) : (
+      <div className="space-y-2">
+        <p className="text-lg font-bold">{p.profile.name} · {p.profile.title}</p>
+        <p className="text-sm font-semibold">📍 {p.profile.town || "—"}{p.profile.expected_salary ? ` · 💰 ${p.profile.expected_salary}` : ""}{p.profile.experience_years != null ? ` · ⏳ ${p.profile.experience_years} సం.` : ""}</p>
+        {p.profile.qualification && <p className="text-sm font-semibold">🎓 {p.profile.qualification}</p>}
+        <BigButton role="seeker" kind="soft" v={{ te: "✏️ మార్చు", en: "Edit" }} onClick={() => setEditing(true)} />
+      </div>
+    );
+  }
+  if (view === "code") {
+    return p ? (
+      <div className="space-y-1">
+        <p className="font-mono text-3xl font-bold">{p.code}</p>
+        <p className="text-sm font-bold">{p.status === "verified" ? "✅ Verified" : "పేరు బదులు యజమానికి ఈ కోడ్ కనిపిస్తుంది · Employers see this code, not your name"}</p>
+      </div>
+    ) : <NeedResume onNeedResume={onNeedResume} />;
+  }
+  if (view === "jobs") {
+    return (
+      <div>
+        {!p && <div className="mb-3"><NeedResume onNeedResume={onNeedResume} /></div>}
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="🔍 పని / ఊరు · job / town" aria-label="Search jobs"
           className="mb-3 min-h-12 w-full rounded-xl border-2 border-black/10 px-3 text-lg" />
         {jobs.length === 0 ? <p className="text-sm font-bold opacity-70">ఇంకా ఉద్యోగాలు లేవు · No jobs yet</p> : (
           <ul className="space-y-3">{jobs.map((j) => <JobRow key={j.code} j={j} onApply={act.apply} />)}</ul>
         )}
-      </Card>
+      </div>
+    );
+  }
+  const list = (me.applications ?? []).filter((a) => view === "applied" || a.status === "shortlisted" || a.status === "shared");
+  return list.length === 0
+    ? <p className="text-sm font-bold opacity-70">{view === "applied" ? "ఇంకా దరఖాస్తులు లేవు · No applications yet" : "ఇంకా షార్ట్‌లిస్ట్ లేదు · Not shortlisted yet"}</p>
+    : <ul className="space-y-3">{list.map((a) => <MyApplication key={a.id} a={a} onAnswer={act.answer} />)}</ul>;
+}
 
-      {(me.applications?.length ?? 0) > 0 && (
-        <Card role="seeker" icon="📨" title={{ te: "నా దరఖాస్తులు", en: "My applications" }}>
-          <ul className="space-y-3">{me.applications!.map((a) => <MyApplication key={a.id} a={a} onAnswer={act.answer} />)}</ul>
-        </Card>
-      )}
+function NeedResume({ onNeedResume }: { onNeedResume?: (() => void) | undefined }) {
+  return (
+    <div className="space-y-2 rounded-2xl bg-[#fff3c4] p-3">
+      <p className="text-sm font-bold">ముందు రెజ్యూమ్ సేవ్ చేయండి · Save your resume first</p>
+      {onNeedResume && <BigButton role="seeker" v={{ te: "📄 రెజ్యూమ్ (A2.1)", en: "Resume" }} onClick={onNeedResume} />}
     </div>
   );
 }

@@ -3,7 +3,8 @@
 import type { Desk, Lang, Topic } from "@/lib/talk-desk";
 
 export type KbRow = { topic: string; title: string; body: string; keywords: string[] };
-export type BizRead = { name: string; kind: string; kb: KbRow[] };
+/** live: does this business take live calls (bz_businesses.live_voice; absent before 20261207112123 is applied). */
+export type BizRead = { name: string; kind: string; kb: KbRow[]; live?: boolean };
 
 const TOPIC_WORDS: Record<"hours" | "location" | "price" | "contact", RegExp> = {
   hours: /\b(time|timing|timings|hours|open|opening|close|closing|when|sunday|holiday)\b|టైమింగ్|టైమింగ్స్|టైమ్|సమయం|సమయాలు|సమయాల|వేళలు|అందుబాటు|ఓపీ|ఎప్పుడు|తెరుస్తారు|samayam|samayalu|eppudu|availability|మూసి|ఆదివారం|సెలవు/i,

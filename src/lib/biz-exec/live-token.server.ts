@@ -3,7 +3,7 @@
 import { createClient } from "@supabase/supabase-js";
 import type { BizRead } from "@/lib/talk-biz";
 import { gemmaKey } from "@/lib/gemma.server";
-import { AUTH_TOKENS_URL, CALL_MINUTES, LIVE_WS, liveEnv, liveInstruction, liveSwitch, tokenBody, tokenFrom, validWord } from "./live-voice";
+import { AUTH_TOKENS_URL, CALL_MINUTES, LIVE_WS, liveEnv, liveGate, liveInstruction, liveSwitch, tokenBody, tokenFrom, validWord } from "./live-voice";
 
 type Why = "off" | "not_set_up" | "bad_word" | "no_business" | "not_allowed" | "cap" | "provider" | "server";
 const fail = (why: Why, status: number) => Response.json({ ok: false, why }, { status, headers: { "cache-control": "no-store" } });
@@ -22,7 +22,6 @@ export async function liveToken(request: Request): Promise<Response> {
   try { word = ((await request.json()) as { word?: unknown }).word; } catch { word = null; }
   if (!validWord(word)) return fail("bad_word", 400);
   const w = word.trim().toLowerCase();
-  if (sw.words && !sw.words.has(w)) return fail("not_allowed", 403);
   const key = gemmaKey();
   const client = db();
   if (!key || !client) return fail("not_set_up", 503);
@@ -31,14 +30,16 @@ export async function liveToken(request: Request): Promise<Response> {
   if (read.error) { console.error("biz_talk_read", read.error.message); return fail("server", 500); }
   const biz = read.data as BizRead | null;
   if (!biz) return fail("no_business", 404);
+  const gate = liveGate(biz, w, sw);
+  if (!gate.ok) return gate.why === "off" ? fail("off", 503) : fail("not_allowed", 403);
   const instruction = liveInstruction(biz, biz.kb ?? []);
   if (!instruction) return fail("not_allowed", 403);
 
   // Count the session BEFORE asking Google, so a broken cap can never mean unlimited spending.
-  const claim = await client.rpc("bz_live_claim", { p_word: w, p_cap: sw.cap });
+  const claim = await client.rpc("bz_live_claim", { p_word: w, p_cap: gate.cap });
   if (claim.error) { console.error("bz_live_claim", claim.error.message); return fail("not_set_up", 503); }
   const c = claim.data as { ok?: boolean; why?: string } | null;
-  if (!c?.ok) return c?.why === "cap" ? fail("cap", 429) : fail("no_business", 404);
+  if (!c?.ok) return c?.why === "cap" ? fail("cap", 429) : c?.why === "off" ? fail("off", 503) : fail("no_business", 404);
 
   const now = Date.now();
   let res: Response;

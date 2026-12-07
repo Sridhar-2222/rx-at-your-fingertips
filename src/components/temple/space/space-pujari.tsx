@@ -24,6 +24,7 @@ import { Card, Empty, FIELD, GO, Row, SOFT } from "./space-ui";
 import { OnlineAsk, useListen } from "@/components/speech-input";
 import { draftFromSpeech } from "@/lib/sanatana";
 import { Photo, type Act, type Pub } from "./space-views";
+import { RepeatsTool, UpdatesQueueTool } from "./space-updates";
 
 type Tool =
   | "details"
@@ -35,6 +36,8 @@ type Tool =
   | "notice"
   | "special"
   | "help"
+  | "updates"
+  | "repeats"
   | null;
 
 export function PujariView({
@@ -122,6 +125,18 @@ export function PujariView({
           onClick={() => setTool("special")}
         />
         <Row icon="🛟" label="భక్తుల అభ్యర్థనలు" onClick={() => setTool("help")} />
+        <Row
+          icon="🔁"
+          label="ప్రతి వారం / నెల కార్యక్రమాలు"
+          sub="ఒక్కసారి చేర్చితే తదుపరి తేదీ భక్తులకు కనిపిస్తుంది"
+          onClick={() => setTool("repeats")}
+        />
+        <Row
+          icon="📣"
+          label="భక్తుల సమాచారం ఆమోదం"
+          sub="రద్దీ, వసతి, భోజనం: చూపించు లేదా దాచు"
+          onClick={() => setTool("updates")}
+        />
       </div>
     );
   return (
@@ -138,6 +153,8 @@ export function PujariView({
       {tool === "notice" && <PostsTool pub={pub} act={act} kind="notice" />}
       {tool === "special" && <PostsTool pub={pub} act={act} kind="special" />}
       {tool === "help" && <HelpTool act={act} keyId={keyId} temple={temple} />}
+      {tool === "updates" && <UpdatesQueueTool keyId={keyId} temple={temple} />}
+      {tool === "repeats" && <RepeatsTool keyId={keyId} temple={temple} />}
     </div>
   );
 }

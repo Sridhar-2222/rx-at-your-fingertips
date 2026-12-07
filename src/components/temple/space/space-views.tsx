@@ -27,6 +27,20 @@ import { NityaBhakti } from "@/components/temple/nitya-bhakti";
 import { JEEVANA, KNOWLEDGE, KNOWLEDGE_REFS } from "@/lib/sanatana-content";
 import { FRESH_TEXT, freshness } from "@/lib/freshness";
 import { RefLinks, Sections } from "./space-reference";
+import { TempleUpdates } from "./space-updates";
+import {
+  YATRA_KEY,
+  addStop,
+  kmText,
+  mapsRoute,
+  moveStop,
+  nearby,
+  readPlan,
+  removeStop,
+  yatraText,
+  type Place,
+  type Stop,
+} from "@/lib/yatra";
 import { Card, Empty, FIELD, GO, Row, SOFT, share } from "./space-ui";
 
 export type Act = (
@@ -48,8 +62,15 @@ export function Photo({ m }: { m: Media }) {
     <div className="space-y-1">
       <img src={src} alt={m.caption ?? ""} loading="lazy" className="w-full rounded-xl" />
       {/* #593: approved temple photos may be saved; inside the app this opens the phone's Save/Share sheet */}
-      <button type="button" className="min-h-10 rounded-full border px-3 text-xs font-semibold"
-        onClick={() => void fetch(src).then((r) => r.blob()).then((b) => saveFile(b, `${(m.caption ?? "temple-photo").slice(0, 40)}.jpg`))}>
+      <button
+        type="button"
+        className="min-h-10 rounded-full border px-3 text-xs font-semibold"
+        onClick={() =>
+          void fetch(src)
+            .then((r) => r.blob())
+            .then((b) => saveFile(b, `${(m.caption ?? "temple-photo").slice(0, 40)}.jpg`))
+        }
+      >
         ⬇️ సేవ్ చేయండి
       </button>
     </div>
@@ -77,10 +98,14 @@ export function TemplesView({
   pub,
   go,
   keyId,
+  temples = [],
+  act,
 }: {
   pub: Pub;
   go: (v: View) => void;
   keyId?: string | null;
+  temples?: Place[];
+  act?: Act;
 }) {
   const [tab, setTab] = useState<"local" | "national">("local");
   const t = pub?.temple;
@@ -160,6 +185,8 @@ export function TemplesView({
           </Card>
         );
       })}
+      <TempleUpdates temple={t.id} keyId={keyId ?? null} {...(act ? { act } : {})} />
+      <NearbyTemples temples={temples} here={t.id} />
       {photos.length > 0 && (
         <div className="grid grid-cols-2 gap-2">
           {photos.map((m) => (
@@ -527,43 +554,215 @@ export function SpecialView({
 const countText = (n: number) => (n ? `${n} కార్యక్రమాలు` : undefined);
 
 // ---------- Pilgrimage help ----------
-export function PilgrimageView({ act }: { act: Act }) {
+// ---------- Pilgrimage plan (phone only) + nearby temples ----------
+/** Temples with a location near the temple being viewed, or near the phone (asked only on a tap, never saved). */
+export function NearbyTemples({ temples, here }: { temples: Place[]; here?: string | null }) {
+  const own = temples.find((t) => t.id === here);
+  const [me, setMe] = useState<{ lat: number; lng: number } | null>(null);
+  const [msg, setMsg] = useState<string | null>(null);
+  const from =
+    me ?? (own && own.lat != null && own.lng != null ? { lat: own.lat, lng: own.lng } : null);
+  const list = from ? nearby(temples, from, { skip: me ? null : here }) : [];
+  return (
+    <Card>
+      <div className="text-sm font-semibold uppercase tracking-wide opacity-70">
+        🛕 దగ్గరలోని గుడులు {me ? "· నా దగ్గర" : own ? `· ${own.name} దగ్గర` : ""}
+      </div>
+      {from &&
+        (list.length ? (
+          list.map((t) => (
+            <a
+              key={t.id}
+              className="mt-2 flex justify-between gap-2 underline"
+              href={mapsLink(t.lat as number, t.lng as number)}
+              target="_blank"
+              rel="noreferrer"
+            >
+              <span>
+                {t.name}
+                {t.town ? ` · ${t.town}` : ""}
+              </span>
+              <span className="shrink-0 opacity-75">{kmText(t.km)}</span>
+            </a>
+          ))
+        ) : (
+          <p className="mt-1 text-sm opacity-70">100 కి.మీ లోపు లొకేషన్ ఉన్న గుడులు ఇంకా లేవు</p>
+        ))}
+      <button
+        className={`${SOFT} mt-2 w-full`}
+        onClick={() => {
+          if (!navigator.geolocation) return setMsg("ఈ ఫోన్‌లో లొకేషన్ లేదు");
+          setMsg("…");
+          navigator.geolocation.getCurrentPosition(
+            (g) => {
+              setMe({ lat: g.coords.latitude, lng: g.coords.longitude });
+              setMsg(null);
+            },
+            () => setMsg("లొకేషన్ అనుమతి ఇవ్వలేదు"),
+            { timeout: 15000, maximumAge: 300000 },
+          );
+        }}
+      >
+        📍 నా దగ్గర గుడులు చూపండి
+      </button>
+      {msg && <p className="mt-1 text-sm">{msg}</p>}
+      <p className="mt-1 text-xs opacity-70">
+        దూరం సరళ రేఖలో; రోడ్డు దూరం ఎక్కువ ఉండవచ్చు. మీ లొకేషన్ ఎక్కడా దాచము.
+      </p>
+    </Card>
+  );
+}
+
+function YatraPlan({ temples }: { temples: Place[] }) {
+  const [stops, setStopsRaw] = useState<Stop[]>(() =>
+    typeof localStorage === "undefined" ? [] : readPlan(localStorage.getItem(YATRA_KEY)),
+  );
+  const [name, setName] = useState("");
+  const setStops = (s: Stop[]) => {
+    setStopsRaw(s);
+    try {
+      localStorage.setItem(YATRA_KEY, JSON.stringify(s));
+    } catch {
+      /* private mode: the plan stays for this visit only */
+    }
+  };
+  const route = mapsRoute(stops);
+  const add = (s: Stop) => {
+    setStops(addStop(stops, s));
+    setName("");
+  };
+  const picks = temples.filter((t) => !stops.some((s) => s.name === t.name)).slice(0, 30);
+  return (
+    <Card>
+      <p className="mb-2 font-semibold">🚩 నా యాత్ర ప్రణాళిక · ఈ ఫోన్‌లోనే ఉంటుంది</p>
+      {stops.length ? (
+        <ol className="mb-2 space-y-1">
+          {stops.map((s, i) => (
+            <li key={`${i}-${s.name}`} className="flex items-center gap-1">
+              <span className="flex-1">
+                {i + 1}. {s.name}
+              </span>
+              <button
+                className={SOFT}
+                aria-label="పైకి"
+                onClick={() => setStops(moveStop(stops, i, -1))}
+              >
+                ↑
+              </button>
+              <button
+                className={SOFT}
+                aria-label="కిందికి"
+                onClick={() => setStops(moveStop(stops, i, 1))}
+              >
+                ↓
+              </button>
+              <button
+                className={SOFT}
+                aria-label="తీసివేయండి"
+                onClick={() => setStops(removeStop(stops, i))}
+              >
+                ✕
+              </button>
+            </li>
+          ))}
+        </ol>
+      ) : (
+        <p className="mb-2 text-sm opacity-80">మీరు వెళ్ళే గుడులు/క్షేత్రాలు వరుసగా చేర్చండి.</p>
+      )}
+      <div className="flex gap-2">
+        <input
+          className={FIELD}
+          value={name}
+          maxLength={60}
+          onChange={(e) => setName(e.target.value)}
+          placeholder="ఉదా: వేములవాడ"
+        />
+        <button className={GO} disabled={!name.trim()} onClick={() => add({ name })}>
+          ＋
+        </button>
+      </div>
+      {picks.length > 0 && (
+        <select
+          className={`${FIELD} mt-2`}
+          value=""
+          onChange={(e) => {
+            const t = temples.find((x) => x.id === e.target.value);
+            if (t) add({ name: t.name, lat: t.lat, lng: t.lng });
+          }}
+        >
+          <option value="">ఆలయాల జాబితా నుండి ఎంచుకోండి</option>
+          {picks.map((t) => (
+            <option key={t.id} value={t.id}>
+              {t.name}
+              {t.town ? ` · ${t.town}` : ""}
+            </option>
+          ))}
+        </select>
+      )}
+      {stops.length > 0 && (
+        <div className="mt-2 grid grid-cols-2 gap-2">
+          <a
+            className={GO}
+            href={`https://wa.me/?text=${encodeURIComponent(yatraText(stops))}`}
+            target="_blank"
+            rel="noreferrer"
+          >
+            WhatsApp లో పంపండి
+          </a>
+          {route && (
+            <a className={SOFT} href={route} target="_blank" rel="noreferrer">
+              🗺️ Maps లో దారి
+            </a>
+          )}
+          <button className={`${SOFT} col-span-2`} onClick={() => setStops([])}>
+            ప్రణాళిక తుడిచివేయండి
+          </button>
+        </div>
+      )}
+    </Card>
+  );
+}
+
+export function PilgrimageView({ act, temples = [] }: { act: Act; temples?: Place[] }) {
   const [body, setBody] = useState("");
   const [done, setDone] = useState<string | null>(null);
   return (
-    <Card>
-      <p className="mb-2">
-        ఏ క్షేత్రానికి వెళ్ళాలి? ఎప్పుడు, ఎంతమంది? మీ అవసరం రాయండి. ఆలయ పూజారి మిమ్మల్ని
-        సంప్రదిస్తారు.
-      </p>
-      <textarea
-        className={`${FIELD} mb-2`}
-        rows={4}
-        maxLength={300}
-        value={body}
-        onChange={(e) => {
-          setBody(e.target.value);
-          setDone(null);
-        }}
-        placeholder="ఉదా: శ్రీశైలం, 4 మంది, వచ్చే ఆదివారం"
-      />
-      <button
-        className={GO}
-        disabled={body.trim().length < 5}
-        onClick={async () => {
-          const r = (await act("help_add", { topic: "pilgrimage", body })) as {
-            id?: string;
-          } | null;
-          if (r) {
-            setBody("");
-            setDone(r.id ? ticketId(r.id) : "✓");
-          }
-        }}
-      >
-        పంపండి
-      </button>
-      {done && <p className="mt-2 font-semibold">పంపబడింది 🙏 · సంఖ్య {done}</p>}
-    </Card>
+    <div className="space-y-3">
+      <YatraPlan temples={temples} />
+      <Card>
+        <p className="mb-2">
+          ఏ క్షేత్రానికి వెళ్ళాలి? ఎప్పుడు, ఎంతమంది? మీ అవసరం రాయండి. ఆలయ పూజారి మిమ్మల్ని
+          సంప్రదిస్తారు.
+        </p>
+        <textarea
+          className={`${FIELD} mb-2`}
+          rows={4}
+          maxLength={300}
+          value={body}
+          onChange={(e) => {
+            setBody(e.target.value);
+            setDone(null);
+          }}
+          placeholder="ఉదా: శ్రీశైలం, 4 మంది, వచ్చే ఆదివారం"
+        />
+        <button
+          className={GO}
+          disabled={body.trim().length < 5}
+          onClick={async () => {
+            const r = (await act("help_add", { topic: "pilgrimage", body })) as {
+              id?: string;
+            } | null;
+            if (r) {
+              setBody("");
+              setDone(r.id ? ticketId(r.id) : "✓");
+            }
+          }}
+        >
+          పంపండి
+        </button>
+        {done && <p className="mt-2 font-semibold">పంపబడింది 🙏 · సంఖ్య {done}</p>}
+      </Card>
+    </div>
   );
 }
 

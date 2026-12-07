@@ -8,8 +8,8 @@ export type Lang3 = "te" | "hi" | "en";
 export type Say = Record<Lang3, string>;
 export type KbTopic = "hours" | "location" | "price" | "contact" | "service" | "policy" | "faq";
 
-export type Industry = "hospital" | "diagnostic" | "hotel" | "education" | "realestate" | "automobile" | "retail" | "general";
-export const INDUSTRIES: Industry[] = ["hospital", "diagnostic", "hotel", "education", "realestate", "automobile", "retail", "general"];
+export type Industry = "hospital" | "diagnostic" | "pharmacy" | "hotel" | "education" | "realestate" | "automobile" | "retail" | "general";
+export const INDUSTRIES: Industry[] = ["hospital", "diagnostic", "pharmacy", "hotel", "education", "realestate", "automobile", "retail", "general"];
 
 export type Question = {
   id: string;
@@ -51,6 +51,12 @@ export const EXTRA: Record<Industry, Question[]> = {
     q("home_collection", "service", false, "ఇంటికి వచ్చి శాంపిల్ తీసుకుంటారా? ఏ ప్రాంతాలు, ఛార్జ్?", "क्या घर से सैंपल लेते हैं? कौन से इलाके, कितना शुल्क?", "Do you collect samples at home? Which areas, what charge?"),
     q("report_time", "hours", false, "రిపోర్ట్ ఎంత సమయంలో వస్తుంది?", "रिपोर्ट कितने समय में मिलती है?", "How long until reports are ready?"),
   ],
+  pharmacy: [
+    q("order_how", "policy", true, "కస్టమర్లు మందులు ఎలా ఆర్డర్ చేయాలి? (ఫోన్, లిస్ట్ పంపడం, షాప్‌కు రావడం)", "ग्राहक दवाइयाँ कैसे ऑर्डर करें? (फ़ोन, लिस्ट भेजकर, दुकान पर आकर)", "How should customers order medicines? (call, send a list, visit)"),
+    q("delivery", "policy", false, "డోర్ డెలివరీ ఉందా? ఏ ప్రాంతాలు, ఛార్జ్?", "क्या होम डिलीवरी है? कौन से इलाके, कितना शुल्क?", "Do you deliver? Which areas, what charge?"),
+    q("generics", "service", false, "జనరిక్ మందులు, సర్జికల్ వస్తువులు ఉన్నాయా?", "क्या जेनेरिक दवाइयाँ और सर्जिकल सामान हैं?", "Do you stock generic medicines and surgical items?"),
+    q("health_checks", "service", false, "బీపీ, షుగర్ చెక్ వంటి సేవలు ఉన్నాయా?", "क्या बीपी, शुगर जाँच जैसी सेवाएँ हैं?", "Do you offer BP or sugar checks?"),
+  ],
   hotel: [
     q("rooms_halls", "service", true, "గదులు, హాళ్లు, ఎంత మంది పడతారు?", "कमरे और हॉल कौन से हैं, कितने लोग आ सकते हैं?", "Which rooms and halls, and how many people do they hold?"),
     q("tariffs", "price", true, "గది, హాల్ అద్దెలు చెప్పండి.", "कमरे और हॉल का किराया बताइए।", "Room and hall tariffs?"),
@@ -84,7 +90,7 @@ export const EXTRA: Record<Industry, Question[]> = {
 };
 
 /** Clinical guard: hospitals and diagnostic centres never diagnose, prescribe or promise clinical results. */
-export const NO_CLINICAL_ADVICE: Industry[] = ["hospital", "diagnostic"];
+export const NO_CLINICAL_ADVICE: Industry[] = ["hospital", "diagnostic", "pharmacy"];
 
 export function questionsFor(industry: Industry): Question[] {
   return [...CORE, ...EXTRA[industry]];
@@ -94,6 +100,7 @@ export function questionsFor(industry: Industry): Question[] {
 export function industryOf(text: string): Industry {
   const t = text.toLowerCase();
   if (/hospital|clinic|ఆసుపత్రి|హాస్పిటల్|క్లినిక్|अस्पताल|क्लिनिक/.test(t)) return "hospital";
+  if (/pharmacy|chemist|medical shop|medicals|మెడికల్|ఫార్మసీ|మందుల షాప్|फार्मेसी|दवा की दुकान|मेडिकल/.test(t)) return "pharmacy";
   if (/diagnostic|lab|scan|ల్యాబ్|డయాగ్నస్టిక్|स्कैन|लैब|जाँच/.test(t)) return "diagnostic";
   if (/hotel|lodge|function hall|banquet|హోటల్|ఫంక్షన్ హాల్|లాడ్జ్|होटल|बैंक्वेट/.test(t)) return "hotel";
   if (/school|college|coaching|institute|academy|స్కూల్|కాలేజ్|కోచింగ్|స్కూలు|स्कूल|कॉलेज|कोचिंग/.test(t)) return "education";
@@ -101,4 +108,11 @@ export function industryOf(text: string): Industry {
   if (/showroom|automobile|car|bike|service centre|service center|షోరూమ్|కార్|బైక్|शोरूम|गाड़ी|कार/.test(t)) return "automobile";
   if (/shop|store|retail|wholesale|mart|traders|షాప్|దుకాణం|హోల్‌సేల్|दुकान|थोक/.test(t)) return "retail";
   return "general";
+}
+
+/** Business kind saved in bz_businesses → the industry whose questions the Training Centre asks. */
+export function industryOfKind(kind: string): Industry {
+  if (kind === "hospital" || kind === "clinic") return "hospital";
+  if (kind === "shop") return "retail";
+  return (INDUSTRIES as string[]).includes(kind) ? (kind as Industry) : "general";
 }

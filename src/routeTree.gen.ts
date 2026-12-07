@@ -57,6 +57,7 @@ import { Route as AuthenticatedAppointmentsRouteImport } from './routes/_authent
 import { Route as AuthenticatedAttendanceRouteImport } from './routes/_authenticated/attendance'
 import { Route as AuthenticatedAutoLiveRouteImport } from './routes/_authenticated/auto-live'
 import { Route as AuthenticatedBizRouteImport } from './routes/_authenticated/biz'
+import { Route as AuthenticatedBizExecRouteImport } from './routes/_authenticated/biz-exec'
 import { Route as AuthenticatedBotActivityRouteImport } from './routes/_authenticated/bot-activity'
 import { Route as AuthenticatedBulkReminderRouteImport } from './routes/_authenticated/bulk-reminder'
 import { Route as AuthenticatedBusinessAnalyticsRouteImport } from './routes/_authenticated/business-analytics'
@@ -187,6 +188,7 @@ import { Route as StockStatusRouteImport } from './routes/stock.status'
 import { Route as TalkBizRouteImport } from './routes/talk.$biz'
 import { Route as TempleConsultRouteImport } from './routes/temple_.consult'
 import { Route as TempleSpaceRouteImport } from './routes/temple_.space'
+import { Route as AuthenticatedBizExecAdminRouteImport } from './routes/_authenticated/biz-exec_.admin'
 import { Route as AuthenticatedBizIdRouteImport } from './routes/_authenticated/biz_.$id'
 import { Route as AuthenticatedCustomerAppSaveRouteImport } from './routes/_authenticated/customer-app_.save'
 import { Route as AuthenticatedOwnerIndexRouteImport } from './routes/_authenticated/owner.index'
@@ -227,6 +229,7 @@ import { Route as TempleCWordRouteImport } from './routes/temple_.c.$word'
 import { Route as VaultClaimCodeRouteImport } from './routes/vault_.claim.$code'
 import { Route as VaultJoinCodeRouteImport } from './routes/vault_.join.$code'
 import { Route as VaultRRoleRouteImport } from './routes/vault_.r.$role'
+import { Route as AuthenticatedBizExecTrainWordRouteImport } from './routes/_authenticated/biz-exec_.train.$word'
 import { Route as AuthenticatedCaregiverJoinCodeRouteImport } from './routes/_authenticated/caregiver_.join.$code'
 import { Route as AuthenticatedCirclesFriendCodeRouteImport } from './routes/_authenticated/circles_.friend.$code'
 import { Route as AuthenticatedCirclesJoinCodeRouteImport } from './routes/_authenticated/circles_.join.$code'
@@ -475,6 +478,11 @@ const AuthenticatedAutoLiveRoute = AuthenticatedAutoLiveRouteImport.update({
 const AuthenticatedBizRoute = AuthenticatedBizRouteImport.update({
   id: '/biz',
   path: '/biz',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedBizExecRoute = AuthenticatedBizExecRouteImport.update({
+  id: '/biz-exec',
+  path: '/biz-exec',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedBotActivityRoute =
@@ -1155,6 +1163,12 @@ const TempleSpaceRoute = TempleSpaceRouteImport.update({
   path: '/temple/space',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedBizExecAdminRoute =
+  AuthenticatedBizExecAdminRouteImport.update({
+    id: '/biz-exec_/admin',
+    path: '/biz-exec/admin',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedBizIdRoute = AuthenticatedBizIdRouteImport.update({
   id: '/biz_/$id',
   path: '/biz/$id',
@@ -1379,6 +1393,12 @@ const VaultRRoleRoute = VaultRRoleRouteImport.update({
   path: '/vault/r/$role',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedBizExecTrainWordRoute =
+  AuthenticatedBizExecTrainWordRouteImport.update({
+    id: '/biz-exec_/train/$word',
+    path: '/biz-exec/train/$word',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedCaregiverJoinCodeRoute =
   AuthenticatedCaregiverJoinCodeRouteImport.update({
     id: '/caregiver_/join/$code',
@@ -1476,6 +1496,7 @@ export interface FileRoutesByFullPath {
   '/attendance': typeof AuthenticatedAttendanceRoute
   '/auto-live': typeof AuthenticatedAutoLiveRoute
   '/biz': typeof AuthenticatedBizRoute
+  '/biz-exec': typeof AuthenticatedBizExecRoute
   '/bot-activity': typeof AuthenticatedBotActivityRoute
   '/bulk-reminder': typeof AuthenticatedBulkReminderRoute
   '/business-analytics': typeof AuthenticatedBusinessAnalyticsRoute
@@ -1606,6 +1627,7 @@ export interface FileRoutesByFullPath {
   '/p/': typeof PIndexRoute
   '/shop/': typeof ShopIndexRoute
   '/stock/': typeof StockIndexRoute
+  '/biz-exec/admin': typeof AuthenticatedBizExecAdminRoute
   '/biz/$id': typeof AuthenticatedBizIdRoute
   '/customer-app/save': typeof AuthenticatedCustomerAppSaveRoute
   '/owner/$section': typeof AuthenticatedOwnerSectionRoute
@@ -1646,6 +1668,7 @@ export interface FileRoutesByFullPath {
   '/vault/join/$code': typeof VaultJoinCodeRoute
   '/vault/r/$role': typeof VaultRRoleRoute
   '/owner/': typeof AuthenticatedOwnerIndexRoute
+  '/biz-exec/train/$word': typeof AuthenticatedBizExecTrainWordRoute
   '/caregiver/join/$code': typeof AuthenticatedCaregiverJoinCodeRoute
   '/circles/friend/$code': typeof AuthenticatedCirclesFriendCodeRoute
   '/circles/join/$code': typeof AuthenticatedCirclesJoinCodeRoute
@@ -1703,6 +1726,7 @@ export interface FileRoutesByTo {
   '/attendance': typeof AuthenticatedAttendanceRoute
   '/auto-live': typeof AuthenticatedAutoLiveRoute
   '/biz': typeof AuthenticatedBizRoute
+  '/biz-exec': typeof AuthenticatedBizExecRoute
   '/bot-activity': typeof AuthenticatedBotActivityRoute
   '/bulk-reminder': typeof AuthenticatedBulkReminderRoute
   '/business-analytics': typeof AuthenticatedBusinessAnalyticsRoute
@@ -1833,6 +1857,7 @@ export interface FileRoutesByTo {
   '/p': typeof PIndexRoute
   '/shop': typeof ShopIndexRoute
   '/stock': typeof StockIndexRoute
+  '/biz-exec/admin': typeof AuthenticatedBizExecAdminRoute
   '/biz/$id': typeof AuthenticatedBizIdRoute
   '/customer-app/save': typeof AuthenticatedCustomerAppSaveRoute
   '/owner/$section': typeof AuthenticatedOwnerSectionRoute
@@ -1873,6 +1898,7 @@ export interface FileRoutesByTo {
   '/vault/join/$code': typeof VaultJoinCodeRoute
   '/vault/r/$role': typeof VaultRRoleRoute
   '/owner': typeof AuthenticatedOwnerIndexRoute
+  '/biz-exec/train/$word': typeof AuthenticatedBizExecTrainWordRoute
   '/caregiver/join/$code': typeof AuthenticatedCaregiverJoinCodeRoute
   '/circles/friend/$code': typeof AuthenticatedCirclesFriendCodeRoute
   '/circles/join/$code': typeof AuthenticatedCirclesJoinCodeRoute
@@ -1932,6 +1958,7 @@ export interface FileRoutesById {
   '/_authenticated/attendance': typeof AuthenticatedAttendanceRoute
   '/_authenticated/auto-live': typeof AuthenticatedAutoLiveRoute
   '/_authenticated/biz': typeof AuthenticatedBizRoute
+  '/_authenticated/biz-exec': typeof AuthenticatedBizExecRoute
   '/_authenticated/bot-activity': typeof AuthenticatedBotActivityRoute
   '/_authenticated/bulk-reminder': typeof AuthenticatedBulkReminderRoute
   '/_authenticated/business-analytics': typeof AuthenticatedBusinessAnalyticsRoute
@@ -2062,6 +2089,7 @@ export interface FileRoutesById {
   '/p/': typeof PIndexRoute
   '/shop/': typeof ShopIndexRoute
   '/stock/': typeof StockIndexRoute
+  '/_authenticated/biz-exec_/admin': typeof AuthenticatedBizExecAdminRoute
   '/_authenticated/biz_/$id': typeof AuthenticatedBizIdRoute
   '/_authenticated/customer-app_/save': typeof AuthenticatedCustomerAppSaveRoute
   '/_authenticated/owner/$section': typeof AuthenticatedOwnerSectionRoute
@@ -2102,6 +2130,7 @@ export interface FileRoutesById {
   '/vault_/join/$code': typeof VaultJoinCodeRoute
   '/vault_/r/$role': typeof VaultRRoleRoute
   '/_authenticated/owner/': typeof AuthenticatedOwnerIndexRoute
+  '/_authenticated/biz-exec_/train/$word': typeof AuthenticatedBizExecTrainWordRoute
   '/_authenticated/caregiver_/join/$code': typeof AuthenticatedCaregiverJoinCodeRoute
   '/_authenticated/circles_/friend/$code': typeof AuthenticatedCirclesFriendCodeRoute
   '/_authenticated/circles_/join/$code': typeof AuthenticatedCirclesJoinCodeRoute
@@ -2161,6 +2190,7 @@ export interface FileRouteTypes {
     | '/attendance'
     | '/auto-live'
     | '/biz'
+    | '/biz-exec'
     | '/bot-activity'
     | '/bulk-reminder'
     | '/business-analytics'
@@ -2291,6 +2321,7 @@ export interface FileRouteTypes {
     | '/p/'
     | '/shop/'
     | '/stock/'
+    | '/biz-exec/admin'
     | '/biz/$id'
     | '/customer-app/save'
     | '/owner/$section'
@@ -2331,6 +2362,7 @@ export interface FileRouteTypes {
     | '/vault/join/$code'
     | '/vault/r/$role'
     | '/owner/'
+    | '/biz-exec/train/$word'
     | '/caregiver/join/$code'
     | '/circles/friend/$code'
     | '/circles/join/$code'
@@ -2388,6 +2420,7 @@ export interface FileRouteTypes {
     | '/attendance'
     | '/auto-live'
     | '/biz'
+    | '/biz-exec'
     | '/bot-activity'
     | '/bulk-reminder'
     | '/business-analytics'
@@ -2518,6 +2551,7 @@ export interface FileRouteTypes {
     | '/p'
     | '/shop'
     | '/stock'
+    | '/biz-exec/admin'
     | '/biz/$id'
     | '/customer-app/save'
     | '/owner/$section'
@@ -2558,6 +2592,7 @@ export interface FileRouteTypes {
     | '/vault/join/$code'
     | '/vault/r/$role'
     | '/owner'
+    | '/biz-exec/train/$word'
     | '/caregiver/join/$code'
     | '/circles/friend/$code'
     | '/circles/join/$code'
@@ -2616,6 +2651,7 @@ export interface FileRouteTypes {
     | '/_authenticated/attendance'
     | '/_authenticated/auto-live'
     | '/_authenticated/biz'
+    | '/_authenticated/biz-exec'
     | '/_authenticated/bot-activity'
     | '/_authenticated/bulk-reminder'
     | '/_authenticated/business-analytics'
@@ -2746,6 +2782,7 @@ export interface FileRouteTypes {
     | '/p/'
     | '/shop/'
     | '/stock/'
+    | '/_authenticated/biz-exec_/admin'
     | '/_authenticated/biz_/$id'
     | '/_authenticated/customer-app_/save'
     | '/_authenticated/owner/$section'
@@ -2786,6 +2823,7 @@ export interface FileRouteTypes {
     | '/vault_/join/$code'
     | '/vault_/r/$role'
     | '/_authenticated/owner/'
+    | '/_authenticated/biz-exec_/train/$word'
     | '/_authenticated/caregiver_/join/$code'
     | '/_authenticated/circles_/friend/$code'
     | '/_authenticated/circles_/join/$code'
@@ -3249,6 +3287,13 @@ declare module '@tanstack/react-router' {
       path: '/biz'
       fullPath: '/biz'
       preLoaderRoute: typeof AuthenticatedBizRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/biz-exec': {
+      id: '/_authenticated/biz-exec'
+      path: '/biz-exec'
+      fullPath: '/biz-exec'
+      preLoaderRoute: typeof AuthenticatedBizExecRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/bot-activity': {
@@ -4161,6 +4206,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TempleSpaceRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/biz-exec_/admin': {
+      id: '/_authenticated/biz-exec_/admin'
+      path: '/biz-exec/admin'
+      fullPath: '/biz-exec/admin'
+      preLoaderRoute: typeof AuthenticatedBizExecAdminRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/biz_/$id': {
       id: '/_authenticated/biz_/$id'
       path: '/biz/$id'
@@ -4441,6 +4493,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof VaultRRoleRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/biz-exec_/train/$word': {
+      id: '/_authenticated/biz-exec_/train/$word'
+      path: '/biz-exec/train/$word'
+      fullPath: '/biz-exec/train/$word'
+      preLoaderRoute: typeof AuthenticatedBizExecTrainWordRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/caregiver_/join/$code': {
       id: '/_authenticated/caregiver_/join/$code'
       path: '/caregiver/join/$code'
@@ -4507,6 +4566,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAttendanceRoute: typeof AuthenticatedAttendanceRoute
   AuthenticatedAutoLiveRoute: typeof AuthenticatedAutoLiveRoute
   AuthenticatedBizRoute: typeof AuthenticatedBizRoute
+  AuthenticatedBizExecRoute: typeof AuthenticatedBizExecRoute
   AuthenticatedBotActivityRoute: typeof AuthenticatedBotActivityRoute
   AuthenticatedBulkReminderRoute: typeof AuthenticatedBulkReminderRoute
   AuthenticatedBusinessAnalyticsRoute: typeof AuthenticatedBusinessAnalyticsRoute
@@ -4569,6 +4629,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedTodayRoute: typeof AuthenticatedTodayRoute
   AuthenticatedWelcomeRoute: typeof AuthenticatedWelcomeRoute
   AuthenticatedWhatsappLinkRoute: typeof AuthenticatedWhatsappLinkRoute
+  AuthenticatedBizExecAdminRoute: typeof AuthenticatedBizExecAdminRoute
   AuthenticatedBizIdRoute: typeof AuthenticatedBizIdRoute
   AuthenticatedCustomerAppSaveRoute: typeof AuthenticatedCustomerAppSaveRoute
   AuthenticatedOwnerSectionRoute: typeof AuthenticatedOwnerSectionRoute
@@ -4605,6 +4666,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedWorkHireRoute: typeof AuthenticatedWorkHireRoute
   AuthenticatedWorkMeRoute: typeof AuthenticatedWorkMeRoute
   AuthenticatedOwnerIndexRoute: typeof AuthenticatedOwnerIndexRoute
+  AuthenticatedBizExecTrainWordRoute: typeof AuthenticatedBizExecTrainWordRoute
   AuthenticatedCaregiverJoinCodeRoute: typeof AuthenticatedCaregiverJoinCodeRoute
   AuthenticatedCirclesFriendCodeRoute: typeof AuthenticatedCirclesFriendCodeRoute
   AuthenticatedCirclesJoinCodeRoute: typeof AuthenticatedCirclesJoinCodeRoute
@@ -4622,6 +4684,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAttendanceRoute: AuthenticatedAttendanceRoute,
   AuthenticatedAutoLiveRoute: AuthenticatedAutoLiveRoute,
   AuthenticatedBizRoute: AuthenticatedBizRoute,
+  AuthenticatedBizExecRoute: AuthenticatedBizExecRoute,
   AuthenticatedBotActivityRoute: AuthenticatedBotActivityRoute,
   AuthenticatedBulkReminderRoute: AuthenticatedBulkReminderRoute,
   AuthenticatedBusinessAnalyticsRoute: AuthenticatedBusinessAnalyticsRoute,
@@ -4684,6 +4747,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedTodayRoute: AuthenticatedTodayRoute,
   AuthenticatedWelcomeRoute: AuthenticatedWelcomeRoute,
   AuthenticatedWhatsappLinkRoute: AuthenticatedWhatsappLinkRoute,
+  AuthenticatedBizExecAdminRoute: AuthenticatedBizExecAdminRoute,
   AuthenticatedBizIdRoute: AuthenticatedBizIdRoute,
   AuthenticatedCustomerAppSaveRoute: AuthenticatedCustomerAppSaveRoute,
   AuthenticatedOwnerSectionRoute: AuthenticatedOwnerSectionRoute,
@@ -4721,6 +4785,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedWorkHireRoute: AuthenticatedWorkHireRoute,
   AuthenticatedWorkMeRoute: AuthenticatedWorkMeRoute,
   AuthenticatedOwnerIndexRoute: AuthenticatedOwnerIndexRoute,
+  AuthenticatedBizExecTrainWordRoute: AuthenticatedBizExecTrainWordRoute,
   AuthenticatedCaregiverJoinCodeRoute: AuthenticatedCaregiverJoinCodeRoute,
   AuthenticatedCirclesFriendCodeRoute: AuthenticatedCirclesFriendCodeRoute,
   AuthenticatedCirclesJoinCodeRoute: AuthenticatedCirclesJoinCodeRoute,

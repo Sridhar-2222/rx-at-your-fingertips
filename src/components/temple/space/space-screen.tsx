@@ -271,7 +271,7 @@ export function SpaceScreen() {
                 go("support");
               }}
             >
-              {view === "temples" && <TemplesView pub={pub} go={go} keyId={key} />}
+              {view === "temples" && <TemplesView pub={pub} go={go} keyId={key} temples={temples.data?.temples ?? []} act={act} />}
               {view === "live" && <LiveView pub={pub} />}
               {view === "sadhana" && <SadhanaView pub={pub} />}
               {view === "seva" && (
@@ -286,7 +286,7 @@ export function SpaceScreen() {
               )}
               {view === "daily" && <DailyView pub={pub} />}
               {view === "special" && <SpecialView pub={pub} me={me.data} act={act} go={go} />}
-              {view === "pilgrimage" && <PilgrimageView act={act} />}
+              {view === "pilgrimage" && <PilgrimageView act={act} temples={temples.data?.temples ?? []} />}
               {view === "devotees" && (
                 <DevoteesView pub={pub} me={me.data} signedIn={!!key} act={act} />
               )}

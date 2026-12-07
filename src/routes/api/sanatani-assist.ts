@@ -3,6 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 import { GemmaError, parseJsonObject } from "@/lib/gemma-core";
 import { callBestFree, gemmaFail, gemmaKey } from "@/lib/gemma.server";
 import { MAIN_SUPABASE } from "@/lib/vault-app";
+import { REFUSALS, scopeOf } from "@/lib/sanatana-ask";
 import { ASSIST_FALLBACK, ASSIST_MAX, assistPrompt, assistSafe, textAllowed, type AssistContext } from "@/lib/consultations";
 
 // Sanatani Consultations · AI assistant (owner, 6 Dec 2026). A signed-in devotee asks one consultant's assistant a question.
@@ -26,6 +27,8 @@ export const Route = createFileRoute("/api/sanatani-assist")({
           const lang = body.lang === "en" ? "en" : "te";
           if (!/^[0-9a-f]{64}$/.test(token) || !/^[a-z0-9][a-z0-9-]{2,29}$/.test(word)) throw new GemmaError("bad_input");
           if (question.length < 2 || question.length > ASSIST_MAX || !textAllowed(question)) throw new GemmaError("bad_input");
+          // A person in distress gets people first, never a model reply (no quota spent, nothing sent out).
+          if (scopeOf(question) === "distress") return Response.json({ ok: true, answered: false, answer: REFUSALS.distress[lang] }, { headers: { "cache-control": "no-store" } });
           if (!gemmaKey()) throw new GemmaError("not_configured");
           const db = createClient(MAIN_SUPABASE.url, MAIN_SUPABASE.key, { auth: { persistSession: false, autoRefreshToken: false, storage: undefined } });
           const { data, error } = await db.rpc("sc_ai_context" as never, { p_token: token, p_word: word } as never);

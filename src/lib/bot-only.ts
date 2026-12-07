@@ -62,6 +62,8 @@ export const KEPT_SECTIONS = [
   // 7 Dec 2026 (bot v101): the Business door's one-time link opens the business page (catalogue, orders, customers, khata).
   // It still needs sign-in; the /go link signs the WhatsApp number in.
   "/business-app",
+  // 7 Dec 2026 (owner "build it", 🟩 BX): business owners train their AI front desk in the app, no bot needed.
+  "/biz-exec",
 ] as const;
 
 /** Rx Desk (owner job card "RX FINGERTIP CUSTOMER-CENTRIC REDESIGN", 4 Dec 2026): the chemist owner's and staff's
