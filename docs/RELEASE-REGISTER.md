@@ -15,12 +15,12 @@ The owner's approval is needed for every production deployment, migration and pu
 5. **Repo loader file follows live.** `whatsapp/smooth-responder-v36/loader/index.js` must carry the live
    constants within one PR after a deploy.
 
-## Live now (checked 7 Dec 2026, about 18:30 IST)
+## Live now (checked 7 Dec 2026, about 18:50 IST)
 
 | Part | Live | Detail | Rollback |
 | --- | --- | --- | --- |
-| WhatsApp bot | **v102** (Dept 02 Business menu) | smooth-responder version 162; CODE_ID v102_b64; sha dff8f9b5…; client "Sg"; bundle row 7 Dec 12:32 UTC | v101: v101_b64, 8f0cb7e5…, "lg" (version 161) |
-| App (Lovable) | Last publish not recorded here | Record the deployment id at each publish | Previous deployment in Lovable |
+| WhatsApp bot | **v103** (v102 + MY CHEMIST word) | smooth-responder version 163; CODE_ID v103_b64; sha 8aff3a5e…84cf; client "Tg"; bundle row 7 Dec 13:19 UTC (md5 d08280b7…7b7b) | v102: v102_b64, dff8f9b5…, "Sg" (version 162) |
+| App (Lovable) | main 4c21f08 (PR #701 one loop) | Lovable deployment 77332664-c889-547a-9c1b-a4aad8e28fad, 7 Dec ~18:45 IST; bundle index-CJQSimeH.js | Previous deployment e52a8b5a-6c01-5f49-945e-6a4ed385783c (Stage 1, ~18:08 IST) |
 
 ## Conflicts found (7 Dec 2026)
 
@@ -43,6 +43,9 @@ The owner's approval is needed for every production deployment, migration and pu
 
 | Date (IST) | What | Who | Approved by owner |
 | --- | --- | --- | --- |
+| 7 Dec 2026 ~18:50 | Bot v103 live (MY CHEMIST / నా కెమిస్ట్ → signed-in /go link to /my-shops). Base 2b1fa08 rebuilt to live v102 sha exactly, so only this word is new. Row fetched by pg_net from the branch commit and md5-checked; smoke 403/200/401/403; live 403/401/403 | Bharose Health (Chemist / Patient / Distributor) session | "deploy the mychemist word" (18:46) |
+| 7 Dec 2026 ~18:45 | App publish: PR #701 one loop (join + My shops open, weekly count) | Bharose Health session | "Approve G — open the loop" |
+| 7 Dec 2026 ~18:08 | App publish: Stage 1 (Available / Can arrange / Not available, price, collect time) + #692 gallery + #697 | Bharose Health session | "Approve F — publish Stage 1" |
 | 7 Dec 2026 ~18:02 | Bot v102 live (Business menu in chat) | Not recorded (built by Dept 02) | Not found: docs/HANDOVER.md still says "WAITING-OWNER: one approval for the coordinator to deploy". Owner to confirm |
 | 7 Dec 2026 ~11:56 | Bot v101 live (work card, Business door) | Jobs session | "make bot v101" |
 | 6 Dec 2026 | Bot v100 live (job doors to /work/me, /work/hire) | Jobs session | "Deploy bot V100" |
