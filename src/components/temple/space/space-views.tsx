@@ -741,7 +741,7 @@ export function FamilyView({ go }: { go: (v: View) => void }) {
       ))}
       <Row
         icon="✳"
-        label="ఇతర భరోసే సేవలు"
+        label="ఇతర సేవలు"
         sub="Jobs · Auto · Health · మరిన్ని"
         onClick={() => go("others")}
       />

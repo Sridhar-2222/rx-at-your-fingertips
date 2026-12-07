@@ -21,6 +21,8 @@ import {
   type SubKind,
 } from "@/lib/temple-space";
 import { Card, Empty, FIELD, GO, Row, SOFT } from "./space-ui";
+import { OnlineAsk, useListen } from "@/components/speech-input";
+import { draftFromSpeech } from "@/lib/sanatana";
 import { Photo, type Act, type Pub } from "./space-views";
 
 type Tool =
@@ -554,6 +556,14 @@ function PostsTool({ pub, act, kind }: { pub: Pub; act: Act; kind: "notice" | "s
   const [place, setPlace] = useState("");
   const [at, setAt] = useState("");
   const [ok, setOk] = useState(false);
+  // Issue #560: the admin may dictate the announcement; it only fills the fields, Publish is still one tap after checking.
+  const dictate = useListen("te", (heard) => {
+    const d = draftFromSpeech(heard);
+    if (!d.title) return;
+    if (!title.trim()) { setTitle(d.title); setBody((b) => (b ? `${b} ${d.body}` : d.body).trim()); }
+    else setBody((b) => `${b} ${d.title}${d.body ? ` ${d.body}` : ""}`.trim());
+    setOk(false);
+  }, true);
   const items = (pub?.posts ?? []).filter((p) => p.kind === kind);
   return (
     <div className="space-y-3">
@@ -575,6 +585,15 @@ function PostsTool({ pub, act, kind }: { pub: Pub; act: Act; kind: "notice" | "s
             ))}
           </select>
         )}
+        <button
+          type="button"
+          className={`${SOFT} mb-2 w-full`}
+          aria-pressed={dictate.listening}
+          onClick={() => (dictate.listening ? dictate.stop() : dictate.listen())}
+        >
+          {dictate.listening ? "⏹ ఆపండి — మాటలు రాశాం, సరిచూసి ప్రచురించండి" : "🎤 చెప్పండి (మాటలతో రాయండి)"}
+        </button>
+        <OnlineAsk v={dictate} />
         <input
           className={`${FIELD} mb-2`}
           placeholder="శీర్షిక"

@@ -145,3 +145,16 @@ describe("sadhana programmes", () => {
     expect(sql).not.toMatch(/drop\s+(table|function)/i);
   });
 });
+
+import { draftFromSpeech } from "./sanatana";
+describe("voice-drafted announcements (#560)", () => {
+  test("first sentence is the title, the rest the details", () => {
+    expect(draftFromSpeech("రేపు ఉదయం అభిషేకం. ఆరు గంటలకు అందరూ రండి")).toEqual({ title: "రేపు ఉదయం అభిషేకం", body: "ఆరు గంటలకు అందరూ రండి" });
+  });
+  test("long speech without a full stop: 10 words in the title", () => {
+    const d = draftFromSpeech("a b c d e f g h i j k l");
+    expect(d.title.split(" ").length).toBe(10);
+    expect(d.body).toBe("k l");
+  });
+  test("empty speech gives nothing", () => expect(draftFromSpeech("  ")).toEqual({ title: "", body: "" }));
+});

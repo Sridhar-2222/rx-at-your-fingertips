@@ -71,7 +71,7 @@ export const ROW_BLOCKS: Block[] = [
   { id: "seva", icon: "🤝", te: "సేవలు / వాలంటీర్లు", tone: "green" },
   { id: "special", icon: "🪔", te: "ప్రత్యేక, పవిత్ర ఘట్టాలు", tone: "maroon" },
 ];
-/** Other Bharose Services (central role registry): a pill beside Help, not a tile. */
+/** Other services (central role registry): a pill beside Help, not a tile. Owner (SX, 7 Dec 2026): only Bharose Store keeps the Bharose name. */
 /** Temple / divine works platform: yoga, meditation and bhajan programmes, live or recorded (owner, 3 Dec 2026). */
 export const SADHANA_BLOCK: Block = TEMPLE_BLOCKS[2]!;
 /** Admin control panel button beside Mahadev · Pujari. */
@@ -185,7 +185,7 @@ export const TITLES: Record<View, string> = {
   family: "Family Space",
   devotees: "విశ్వాసులు · స్నేహ వలయం",
   knowledge: "జ్ఞానం · శ్లోకాలు · కథలు",
-  others: "ఇతర భరోసే సేవలు",
+  others: "ఇతర సేవలు",
   membership: "డెమో పేజీ",
   support: "సహాయం",
   mahadev: "మహాదేవ్",
@@ -234,3 +234,18 @@ export const FAMILY_LINKS: Service[] = [
   { te: "ధార్మిక విద్యా పాఠాలు", en: "Learn & teach", href: "/learn-teach" },
   { te: "కుటుంబ హాళ్లు · కథలు", en: "Family halls", href: "/life" },
 ];
+
+// ---------- voice-drafted announcements (issue #560: authorised admins dictate, then confirm before publishing) ----------
+/** Splits one spoken announcement into a title (first sentence, at most 10 words / 80 letters) and details (the rest).
+ *  Nothing is published from speech: the Pujari checks both fields and taps Publish. */
+export function draftFromSpeech(heard: string): { title: string; body: string } {
+  const s = heard.replace(/\s+/g, " ").trim();
+  if (!s) return { title: "", body: "" };
+  const cut = s.search(/[.!?।|]/);
+  let title = cut > 0 ? s.slice(0, cut) : s;
+  let rest = cut > 0 ? s.slice(cut + 1) : "";
+  const words = title.split(" ");
+  if (words.length > 10) { rest = `${words.slice(10).join(" ")} ${rest}`; title = words.slice(0, 10).join(" "); }
+  if (title.length > 80) { rest = `${title.slice(80)} ${rest}`; title = title.slice(0, 80); }
+  return { title: title.trim(), body: rest.trim() };
+}
