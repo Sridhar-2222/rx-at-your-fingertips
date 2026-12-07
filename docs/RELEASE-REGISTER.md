@@ -49,6 +49,7 @@ The owner's approval is needed for every production deployment, migration and pu
 
 | Date (IST) | What | Who | Approved by owner |
 | --- | --- | --- | --- |
+| 7 Dec 2026 ~20:00 | **RESERVED v105** — X1 safety correction: Business door = one link; v102 chat menu (catalogue, orders, khata) retired; old biz.* buttons and waiting catalogue steps get the link. Built on live v104 source (branch claude/bot-v105-biz-door). BUILT, not stored, not deployed | 🟣 Dept 02 | X1 approved in principle ("Approved safety correction"); final release approval after the corrected journey is shown; Meta/Coordinator lane deploys |
 | 7 Dec 2026 ~19:32 | Bot v104 live: 💊 My chemist row on the Hi list (Hi → 0 → row), "Hi my chemist", MY CHEMIST with end marks. Built from main e03af09 = v103 source + this only; Deno 398 incl. full-handler row tap; smoke 403/200/401/403; live 403/401/403 | Bharose Health session | "approve bot v104" (19:31), after the owner's phone test sent Hi and found no button |
 | 7 Dec 2026 ~18:50 | Bot v103 live (MY CHEMIST / నా కెమిస్ట్ → signed-in /go link to /my-shops). Base 2b1fa08 rebuilt to live v102 sha exactly, so only this word is new. Row fetched by pg_net from the branch commit and md5-checked; smoke 403/200/401/403; live 403/401/403 | Bharose Health (Chemist / Patient / Distributor) session | "deploy the mychemist word" (18:46) |
 | 7 Dec 2026 ~18:45 | App publish: PR #701 one loop (join + My shops open, weekly count) | Bharose Health session | "Approve G — open the loop" |
