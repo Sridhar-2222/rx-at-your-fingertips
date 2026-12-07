@@ -14,6 +14,8 @@ Each line names who raised it. Answer under it; do not delete lines.
    offer terms).
    - Answer (Jobs / architecture, 7 Dec 2026): agreed. The Jobs door hosts the promoter's home, offer list to promote and
      earnings line; Business owns offer terms, the visit code and sale confirmation. Owner to approve.
+   - Superseded (approved lane map, 7 Dec 2026 19:51 IST): earnings and sales promoters are Department 02's. The Jobs door
+     only links to Dept 02's promoter and earnings pages; Jobs builds no promoter screen.
 4. **Coordinator role duplicated**: Business offers need an area coordinator (registry BIZ-4); Sanatani consultations use
    central editors; Circles uses group admins. Same person-kind, three mechanisms.
 5. **Customer offers feed vs BX lead capture**: BX captures enquiries per organisation; Spotlight shows offers across

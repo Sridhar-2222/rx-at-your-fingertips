@@ -1,6 +1,6 @@
 # Department handover — Jobs, Employers and cross-department architecture
 
-Session: Jobs / architecture session (lane set by the owner, 7 Dec 2026). Written 7 Dec 2026, ~20:00 IST, from the code on
+Session: Jobs / architecture session. Lane (approved lane map, owner 7 Dec 2026 19:51 IST): Jobs (door A) and Employers (door B) — seekers, employers, applications, resume, mock interview, roadmap v1 — and the shared records (APPROVED.md, register, registry, purpose sheets). Written 7 Dec 2026, ~20:00 IST, from the code on
 main (fd04d98), the live database and the live bot. Status words: LIVE (in production, NOT phone-verified unless stated),
 PARTIAL, COMING SOON (a row on screen with no work behind it), MISSING, CONFLICT. No feature here is WORKING yet: that
 needs a full journey passed on a real phone (owner, 7 Dec 2026).
@@ -15,7 +15,7 @@ sees a name or phone number until both sides agree. An employer fills a vacancy 
 | Job seeker · ఉద్యోగార్థి | JOB-1 | Find work, apply by code, track applications, earn by referral and promotion (proposed) |
 | Employer · ఉద్యోగాలు ఇచ్చేవారు | JOB-2 | Post, see applicants by code, shortlist, contact after the seeker's YES |
 | Referrer | (JOB-1) | Brings a person who gets hired; the employer settles the agreed amount directly (approved; not built) |
-| Sales promoter | BIZ-3 | Proposed home on the Jobs door (overlaps #3); offer terms belong to Business |
+| Sales promoter | BIZ-3 | **Department 02's lane** (approved lane map, 7 Dec 19:51 IST). The Jobs door only links to Dept 02's promoter and earnings pages |
 
 This session also keeps four cross-department records until the owner assigns them: the purpose sheets, the participant
 registry, `docs/requirements/APPROVED.md` and `docs/RELEASE-REGISTER.md`.
@@ -150,7 +150,7 @@ functions; i18n pairs; release register.
 
 ## 9. Proposed functionality (approved purpose, not built)
 
-Earning tabs (part-time, today work, promotion) and an earnings line; referral record with confirmed hire; employer
+Part-time and today-work tabs; a link from the Jobs door to Department 02's promoter and earnings pages (earnings and promoters are Dept 02's, lane map 7 Dec); referral record with confirmed hire; employer
 "mark filled"; door B rebuilt in the numbered layout; Coming soon rows hidden from users; Hi shows the role list with the
 last-used role first (registry G3).
 
@@ -199,7 +199,7 @@ Nothing is deleted: each /jobzone feature gets a numbered place, and /jobzone ke
 | /jobzone/seeker home | /work/me (A) | Its "Ready for work" and "My resume" already open /work/me |
 | /jobzone/jobs nearby list, filter by place or my skills | A1.1 | Add the place and skills filter to A1.1 |
 | /jobzone/skills (kept on the phone) | A2.4 My skills (new leaf) | Feeds the A1.1 filter |
-| /jobzone/earnings notebook | A4.4 My earnings (new leaf) | Approved earnings line; referral and promotion amounts join it later |
+| /jobzone/earnings notebook | Department 02's earnings page, linked from A4 | Earnings are Dept 02's (lane map 7 Dec); Jobs only links |
 | /jobzone/games | A5.4 Games (new leaf) | Or Ananda Vedika's link |
 | Invite friends from own phone | A5 | Share link |
 | /jobzone/employer home | /work/hire (B) | |
