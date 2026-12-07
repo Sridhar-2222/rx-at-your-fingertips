@@ -86,3 +86,9 @@ Tests: `bun test src/lib/biz-exec` → 23 pass, 0 fail, 601 checks (incl. 162 ne
 - Delivery in 24 hours: create the business on `/biz-exec/admin`, link the owner's email (they sign in once first), owner trains on `/biz-exec/train/<word>` (or we fill it), switch live calls on with a limit, share `/talk/<word>` link or QR.
 - Not yet: reading a price-list photo/PDF/Excel into answers; owner's six-option home; per-business call reports.
 
+## 9. Self-service: owners register, train and go live themselves (7 Dec 2026, owner "build self-service")
+
+- Migration `20261207122452_bz_self_service.sql` (additive; LIVE 7 Dec 2026): `bz_businesses.created_by / self_registered / held`; `bz_register(name, kind)` — any signed-in person, at most 2 businesses per account, link word made from the name (or `biz…`), starts with live calls off and 10 calls a day, the person becomes its owner; `bz_owner_go_live(word)` — only when profile, address, hours, contact, services, prices and the private escalation contact are saved, never while held; `bz_owner_rename`; `bz_admin_remove` (hidden, calls off). Platform owner: sees every business on `/biz-exec`; admin list shows who registered it and a 🆕 badge; switching a business off holds it (its owner cannot switch it back on); create works with an empty link word. SQL tests `99zzi_bz_self_service.sql` (37).
+- Screens: `/biz-exec` register form (name + type buttons) → straight to training; go-live button appears when the required answers are in; rename. `/biz-exec/admin`: labels above inputs, link word follows the name until typed by hand, rename, hold, remove (asks twice).
+- Delivery now: send the owner `https://rx-fingertip.lovable.app/biz-exec`; they sign in, register, answer, switch on and share their own link/QR. We only watch the list and hold or remove anything wrong.
+

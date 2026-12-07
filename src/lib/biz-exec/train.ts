@@ -11,6 +11,8 @@ export type OwnerBiz = {
   kind: string;
   live: boolean;
   cap: number;
+  /** Switched off by the platform owner: the business owner cannot switch live calls back on. */
+  held?: boolean;
   facts: OwnerFact[];
   private: { key: string; body: string }[];
 };
@@ -49,6 +51,24 @@ export function wordFrom(raw: string): string {
   return raw.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]/g, "").slice(0, 20);
 }
 
+/** What the database's bz_owner_go_live checks (20261207122452): these public answers plus the private escalation contact.
+ *  The screen asks for every required question of the industry (stricter), so a "ready" business always passes. */
+export const GO_LIVE_PUBLIC = ["profile", "address", "hours", "contact", "services", "prices"] as const;
+export const GO_LIVE_PRIVATE = "escalation";
+
+/** Most businesses one account may register itself (bz_register). */
+export const SELF_LIMIT = 2;
+
+/** What the owner's card shows about live calls. */
+export function liveStatus(b: OwnerBiz, ready: boolean): "on" | "held" | "can_go_live" | "train_first" {
+  if (b.held) return "held";
+  if (b.live) return "on";
+  return ready ? "can_go_live" : "train_first";
+}
+
+/** Setup page link word: follows the name until the person types in the word box themselves. */
+export const autoWord = (name: string, word: string, touched: boolean) => (touched ? word : wordFrom(name));
+
 export const SITE = "https://rx-fingertip.lovable.app";
 export const talkLink = (word: string) => `${SITE}/talk/${word}`;
 
@@ -68,7 +88,25 @@ export const KINDS = [
 export const trainUi = {
   title: { te: "AI శిక్షణ కేంద్రం", en: "AI Training Centre" },
   mine: { te: "నా వ్యాపారాలు", en: "My businesses" },
-  none: { te: "మీ ఖాతాకు ఇంకా వ్యాపారం జోడించలేదు. Fingertip టీమ్‌ను సంప్రదించండి.", en: "No business is linked to your account yet. Please contact the Fingertip team." },
+  none: { te: "మీ ఖాతాకు ఇంకా వ్యాపారం లేదు. క్రింద మీ వ్యాపారాన్ని నమోదు చేయండి.", en: "No business on your account yet. Register yours below." },
+  notFound: { te: "ఈ వ్యాపారం మీ ఖాతాలో లేదు.", en: "This business is not on your account." },
+  register: { te: "➕ నా వ్యాపారం నమోదు", en: "➕ Register my business" },
+  registerHint: {
+    te: "పేరు, రకం చెప్పండి. తర్వాత AI మిమ్మల్ని ప్రశ్నలు అడుగుతుంది. ముఖ్యమైన జవాబులు ఇచ్చాక మీరే లైవ్ కాల్ ఆన్ చేయవచ్చు (రోజుకు 10 కాల్స్).",
+    en: "Give the name and type. The AI then asks you questions. Once the required answers are in, you switch live calls on yourself (10 calls a day).",
+  },
+  bizName: { te: "వ్యాపారం పేరు", en: "Business name" },
+  bizKind: { te: "వ్యాపారం రకం", en: "Type of business" },
+  create: { te: "నమోదు చేయండి", en: "Register" },
+  limitNote: { te: "ఒక ఖాతాకు 2 వ్యాపారాలు మాత్రమే.", en: "Up to 2 businesses per account." },
+  goLive: { te: "📞 లైవ్ కాల్ ఆన్ చేయండి", en: "📞 Switch live calls on" },
+  goLiveDone: { te: "లైవ్ కాల్ ఆన్ అయింది. లింక్/QR కస్టమర్లకు పంపండి.", en: "Live calls are on. Send the link or QR to your customers." },
+  trainFirst: { te: "ముఖ్యమైన జవాబులు ఇచ్చాక లైవ్ కాల్ ఆన్ చేయవచ్చు.", en: "Live calls can be switched on once the required answers are in." },
+  held: { te: "⏸️ Fingertip టీమ్ ఆపింది. వారిని సంప్రదించండి.", en: "⏸️ Paused by the Fingertip team. Please contact them." },
+  rename: { te: "✏️ పేరు మార్చండి", en: "✏️ Change name" },
+  saveName: { te: "పేరు సేవ్", en: "Save name" },
+  cancel: { te: "వద్దు", en: "Cancel" },
+  linkLabel: { te: "కస్టమర్ల లింక్", en: "Customer link" },
   train: { te: "🎓 AI కి నేర్పండి", en: "🎓 Train the AI" },
   live: { te: "📞 లైవ్ కాల్ ఆన్", en: "📞 Live call on" },
   notLive: { te: "లైవ్ కాల్ ఆఫ్", en: "Live call off" },
