@@ -58,8 +58,8 @@ A "need-centric architecture" document was not found in this repository, its iss
 | Timestamped official vs visitor updates, crowd/wait, expiry, moderation | NOT STARTED | needs a table |
 | Local guides / purohits (opt-in, verified contacts) | NOT STARTED | (consultants cover advisors, not local guides) |
 | Lodging / food / transport / accessibility info | NOT STARTED | |
-| Directions and nearby temples | PARTIAL | map + directions on temple page; no "nearby temples" list |
-| Multi-stop pilgrimage itinerary, share via WhatsApp | NOT STARTED | |
+| Directions and nearby temples | BUILT (batch 2) | map + directions on temple page; `NearbyTemples` (space-views.tsx) lists temples with a location within 100 km of the temple or of the phone (asked on tap, never saved); `nearby` in `src/lib/yatra.ts` |
+| Multi-stop pilgrimage itinerary, share via WhatsApp | BUILT (batch 2) | `YatraPlan` in `PilgrimageView`; `src/lib/yatra.ts` (up to 10 stops, kept on the phone in `rxf-yatra`, WhatsApp text + Google Maps route) |
 | Pilgrimage help request | LIVE | `PilgrimageView` → help queue |
 
 ## E. Knowledge and AI answers (#560 4 Dec, #593)
@@ -73,7 +73,7 @@ A "need-centric architecture" document was not found in this repository, its iss
 | Six difficulty groups / 600 questions (research seed) | NOT STARTED (draft-only by owner rule) | |
 | Rights evidence per source; metadata-only queue for unknown rights | PARTIAL | `sanatana_lib_sources` has licence columns; no queue screen |
 | Conversational AI: answers only from supplied facts, citation check, Telugu/Hindi/English | PARTIAL | rules `src/lib/sanatana-ask.ts` (tests). Edge Function `sanatana-ask` is deployed (version 7) but **its source is not in this repository** and no screen calls it |
-| Distress guard (person in crisis → people first) | NOT STARTED | requested in #560 comment |
+| Distress guard (person in crisis → people first) | BUILT (batch 2) | scope "distress" checked first in `scopeOf` (`src/lib/sanatana-ask.ts`); fixed te/hi/en reply with Tele-MANAS 14416 and 108; also in the consultant AI box and `/api/sanatani-assist` (no model call) |
 | Fixed జ్ఞానం / జీవనం content + free reference links | LIVE (6 Dec) | `src/lib/sanatana-content.ts` |
 | Google Drive for heavy files | LIVE | Edge Function `sanatana-drive` |
 
@@ -125,7 +125,7 @@ A "need-centric architecture" document was not found in this repository, its iss
 
 ## Next batches (proposed; no new expense; any database change shown before applying)
 1. **This PR:** branding, voice-drafted announcements, and this status file. No database change.
-2. **Phone-only:** multi-stop pilgrimage itinerary with WhatsApp share, a nearby-temples list, and a distress guard in the answer rules. No database change.
+2. **Done (batch 2):** multi-stop pilgrimage itinerary with WhatsApp share, a nearby-temples list, and a distress guard in the answer rules. No database change.
 3. **One additive migration (shown first):** visitor and official updates (crowd/wait, expiry, moderation), suggest-a-correction, and recurring programme schedules.
 4. **One additive migration (needs the owner's answers):** Pujari home boxes, per-activity delegation and the sponsorship box.
 5. **Owner set-up needed:** Wikidata/OSM directory import (download and licence check), a named library verifier, social links, and bringing the `sanatana-ask` source into the repository.

@@ -4,7 +4,7 @@
 // 3. checkReply: a reply is shown only if every source it cites is one we supplied. Otherwise the person gets the fallback.
 // The model call itself and the WhatsApp wiring live elsewhere and reuse the project's existing free-tier provider.
 export type Lang = "te" | "hi" | "en";
-export type Scope = "ok" | "medicine" | "personal" | "empty";
+export type Scope = "ok" | "distress" | "medicine" | "personal" | "empty";
 
 /** One thing the agent is allowed to say, with where it comes from. `id` is what the model cites, e.g. T1 or P3. */
 export type Fact = { id: string; text: string; source: string };
@@ -13,6 +13,9 @@ export const MAX_QUESTION = 500;
 export const MAX_FACTS = 12;
 export const DAILY_CAP = 20;
 
+// A person who may be in crisis is pointed to people first (issue #560). Checked before every other rule.
+const DISTRESS =
+  /ఆత్మహత్య|చనిపోవాలని|చచ్చిపో(వాల|తా)|బతకాలని లేదు|బ్రతకాలని లేదు|ప్రాణం తీసుకో|నన్ను నేను చంపుకో|आत्महत्या|मरना चाहता|मरना चाहती|जीना नहीं चाहता|जीना नहीं चाहती|खुद को मार|suicid|kill myself|end my life|want to die|don'?t want to live|self[- ]?harm|hurt myself/i;
 const MEDICINE =
   /మందు|మాత్ర|టాబ్లెట్|చికిత్స|వ్యాధి నయం|రోగం తగ్గ|ఔషధ|दवा|दवाई|गोली|इलाज|बीमारी ठीक|medicine|tablet|dosage|\bdose\b|\bcure\b|treatment|ayurved/i;
 const PERSONAL =
@@ -22,12 +25,18 @@ const PERSONAL =
 export function scopeOf(question: string): Scope {
   const q = question.trim();
   if (q.length < 2) return "empty";
+  if (DISTRESS.test(q)) return "distress";
   if (MEDICINE.test(q)) return "medicine";
   if (PERSONAL.test(q)) return "personal";
   return "ok";
 }
 
 export const REFUSALS: Record<Exclude<Scope, "ok">, Record<Lang, string>> = {
+  distress: {
+    te: "మీరు ఒంటరి కాదు. దయచేసి ఇప్పుడే మనిషితో మాట్లాడండి: టెలీ-మానస్ 14416 (ఉచితం, 24 గంటలు). ప్రమాదం ఉంటే 108కి కాల్ చేయండి. మీకు నమ్మకమైన వారికి కూడా చెప్పండి.",
+    hi: "आप अकेले नहीं हैं। कृपया अभी किसी इंसान से बात करें: टेली-मानस 14416 (मुफ़्त, 24 घंटे)। ख़तरा हो तो 108 पर कॉल करें। किसी भरोसेमंद व्यक्ति को भी बताएँ।",
+    en: "You are not alone. Please talk to a person now: Tele-MANAS 14416 (free, 24 hours). If you are in danger, call 108. Please also tell someone you trust.",
+  },
   empty: {
     te: "మీ ప్రశ్న రాయండి లేదా చెప్పండి.",
     hi: "अपना प्रश्न लिखें या बोलें।",
