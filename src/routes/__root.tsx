@@ -19,7 +19,8 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { registerServiceWorker } from "../lib/pwa";
 import { VoiceAssistant } from "../components/voice-assistant";
 import { VAULT_MANIFEST_HREF, vaultHostNow, wearVaultTheme } from "@/lib/vault-app";
-import { BOT_ONLY, pageStays } from "@/lib/bot-only";
+import { BOT_ONLY, pageStays, testerMayOpen } from "@/lib/bot-only";
+import { useTester } from "@/hooks/use-tester";
 import { BotOnlyLanding } from "../components/bot-only-landing";
 
 function NotFoundComponent() {
@@ -135,7 +136,9 @@ function RootComponent() {
   const pathname = useRouterState({ select: (st) => st.location.pathname });
   // Bot-only mode (lib/bot-only.ts): every page but the kept few shows the "Chat on WhatsApp" screen; the voice
   // helper (a page feature) is not shown.
-  const botScreen = BOT_ONLY && !pageStays(pathname);
+  // Tester switch (issue #682 Stage 0.1): approved TEST accounts may open a fixed list of hidden screens again.
+  const { isTester, checking: testerChecking } = useTester(testerMayOpen(pathname));
+  const botScreen = BOT_ONLY && !pageStays(pathname, isTester);
   useEffect(() => {
     registerServiceWorker();
     // Remember each account used on this phone, so switching needs no password (lib/saved-accounts.ts).
@@ -153,7 +156,7 @@ function RootComponent() {
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <LangProvider>
         <OfflineBanner />
-        {botScreen ? <BotOnlyLanding hiddenPage={pathname !== "/"} /> : <Outlet />}
+        {botScreen ? (testerChecking ? null : <BotOnlyLanding hiddenPage={pathname !== "/"} />) : <Outlet />}
         {!BOT_ONLY && <VoiceAssistant />}
       </LangProvider>
     </QueryClientProvider>

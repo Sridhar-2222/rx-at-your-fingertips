@@ -1,7 +1,7 @@
 // Bot-only mode: only legal, contact and link pages stay; everything else shows the WhatsApp screen.
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
-import { BOT_CHAT_URL, BOT_ONLY, CHEM_AI_CHAT_URL, KEPT_PATHS, RX_DESK_OPEN, RX_DESK_SECTIONS, botOnlyText, pageStays } from "./bot-only";
+import { BOT_CHAT_URL, BOT_ONLY, CHEM_AI_CHAT_URL, KEPT_PATHS, RX_DESK_OPEN, RX_DESK_SECTIONS, TESTER_SECTIONS, botOnlyText, pageStays, testerMayOpen } from "./bot-only";
 import { WHATSAPP_BOT_NUMBER } from "./launch-flags";
 
 const tree = readFileSync(new URL("../routeTree.gen.ts", import.meta.url), "utf8");
@@ -70,4 +70,19 @@ test("Chemist AI chat link carries Hi + the name, which bot v86 opens like the H
   const bot = readFileSync("whatsapp/smooth-responder-v36/chemai.ts", "utf8");
   expect(bot).toContain('"chemist ai"');
   expect(readFileSync("whatsapp/smooth-responder-v36/homemenu.ts", "utf8")).toContain("export function roleFromWords");
+});
+
+test("tester switch (issue #682 Stage 0.1): hidden screens open only for approved test accounts", () => {
+  const tested = ["/my-health", "/my-shops", "/join/ABCD2345", "/my-records", "/caregivers", "/distributor", "/patient", "/chemist", "/directory", "/doctors", "/pharmacy"];
+  for (const p of tested) {
+    expect([p, pageStays(p)]).toEqual([p, false]);
+    expect([p, pageStays(p, true)]).toEqual([p, true]);
+    expect([p, testerMayOpen(p)]).toEqual([p, true]);
+  }
+  // the WhatsApp landing and other hidden work stay hidden even for testers
+  for (const p of ["/", "/transport", "/p/THJOBS", "/my-healthx", "/joinx"]) expect([p, pageStays(p, true)]).toEqual([p, false]);
+  // already-open pages need no tester check
+  for (const p of ["/rx-desk", "/vault", "/privacy", "/patient-orders"]) expect([p, testerMayOpen(p)]).toEqual([p, false]);
+  // every tester section is a real page
+  for (const s of TESTER_SECTIONS) expect([s, tree.includes(`'${s}`)]).toEqual([s, true]);
 });
