@@ -142,6 +142,7 @@ function RootComponent() {
 
 // Query hooks (including the tester check) must run below the provider, not in its parent.
 function RootContent() {
+  const { queryClient } = Route.useRouteContext();
   const pathname = useRouterState({ select: (st) => st.location.pathname });
   // Bot-only mode (lib/bot-only.ts): every page but the kept few shows the "Chat on WhatsApp" screen; the voice
   // helper (a page feature) is not shown.
