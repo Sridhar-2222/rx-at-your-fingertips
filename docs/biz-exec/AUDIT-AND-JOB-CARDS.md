@@ -1,0 +1,65 @@
+# Bharose Business Executive — Phase 1 audit and job cards (7 Dec 2026)
+
+Owner's master job card: "Bharosa AI — Business Executive" (pasted 7 Dec 2026). This file is the Phase 1 audit and the
+build order. Branch: `claude/business-executive-core`. Nothing here touches the live database, the bot or the site.
+
+## 1. What already exists (reuse, do not rebuild)
+
+| Piece | Where | What it already does | Job card section it covers |
+| --- | --- | --- | --- |
+| Business tables | `supabase/migrations/20261204200000_bharosa_voice_ai.sql` | `bz_businesses` (word, name, kind), `bz_staff`, `bz_kb` (topic/title/body/keywords), `bz_leads` (enquiry/booking/complaint), `bz_reports`, `bz_state`, `bz_tts_usage`; service-role functions | §10 tenant tables, §3 leads |
+| Bot business engine | `whatsapp/smooth-responder-v36/bizvoice.ts` (+ 246-line test) | `BIZ <word>` entry, te/hi/en, answers only from `bz_kb`, booking/complaint saved as REQUEST, staff voice reports with YES, owner SUMMARY, HUMAN escalation, medicine/symptom guards, flag `bharose_voice_ai` | §3 support, §5 WhatsApp entry, §13 restrictions |
+| Bot audio replies | `whatsapp/smooth-responder-v36/tts.ts` | Sarvam audio replies with daily cap (needs SARVAM_API_KEY; owner said 6 Dec only Gemini is used) | §4 (one-way only) |
+| Public talk page | `src/routes/talk.$biz.tsx`, `src/lib/talk-biz.ts`, migration `20261206091000_biz_talk_page.sql` | `/talk/<word>`: browser speech-to-text + speech out, answers only from saved `bz_kb`, callback request with rate limits | §5 web link, §4 (record-then-answer) |
+| Voice libraries | `src/lib/voice-*.ts`, `/api/voice-understand` (Gemini Flash) | Speech consent, read-back + confirm, voice shortcuts | §4, §9 |
+| Hospital / chemist modules | `/hospital`, `/rx-desk`, Bharose Store | Existing role screens | §7 hospital |
+
+## 2. Gaps against the job card
+
+| Need | Status | Note |
+| --- | --- | --- |
+| Continuous two-way live voice (interruptions, Gemini Live) | **Missing** | Today: record → text → answer. Needs a server route that hands the browser a short-lived Gemini Live token; the API key never reaches the phone. |
+| WhatsApp → live voice context transfer | **Missing** | Plan: bot creates a one-time session token (10 min) holding business id + last 5 turns; button opens `/talk/<word>?s=<token>`. |
+| AI Training Centre (AI interviews the owner) | **Started (this branch)** | Industry questions, gap finder, progress, answer placement. Screen still to build. |
+| Private rules store (discount limits, escalation contact) | **Missing — needs a migration** | Must NOT go into `bz_kb`, because `biz_talk_read` shows `bz_kb` to the public. New owner-only table + RLS. |
+| Negotiation within limits | **Started (this branch)** | Pure rules + leak check. |
+| Voice administration ("cardiologist after 5 PM tomorrow") | **Started (this branch)** | Sentence → proposed update → read-back → owner YES. Saving needs a `bz_availability` table (migration). |
+| Six-option owner screen | Missing | Customer Support, Sales & Enquiries, Retention, Bookings & Requests, AI Training, Reports. |
+| Retention (reminders, follow-ups with consent) | Missing | WhatsApp templates need Meta approval; follow-ups only after consent. |
+| Management reports | Partly | `bz_summary` gives daily counts; lost-business reasons and missed questions still to add. |
+| Industries beyond hospital/hotel | Data only (this branch) | Diagnostic, education, real estate, automobile, retail questions written. |
+| Evaluation library (500 hospital scenarios etc.) | Missing | Synthetic only; kept separate from knowledge. |
+| Ordinary phone calls | Out of scope here | Separate optional telephony module (paid provider) — needs owner approval. Browser voice does not answer normal calls. |
+
+## 3. Done on this branch (Phase 3/4 core, feature flag OFF)
+
+`src/lib/biz-exec/` — pure logic, no screens, no database change, no AI call:
+
+- `industries.ts` — 8 industries, one engine; 11 core owner-interview questions + 3–4 per industry in Telugu, Hindi, English; questions only, nothing pre-filled; escalation marked private; clinical guard for hospital and diagnostic.
+- `knowledge.ts` — the five knowledge layers; `canLearn` (customer words never learned unless the owner verifies); `gaps` / `nextQuestion` / `progress` (business goes live only when every required question is answered); `placeAnswer` (public `bz_kb` vs private store); `missedTopics` (unanswered customer questions, most common first, to ask the owner).
+- `negotiation.ts` — owner sets standard price, permitted discount, minimum price, owner-approval switch; one counter step, then accept; below the limit asks the owner and promises nothing; every agreed price is only a request the team confirms; `leaksLimit` checks no reply says the minimum, the percent or that a limit exists.
+- `owner-update.ts` — Telugu/Hindi/English sentence → proposed availability change (today/tomorrow/day after, after/before/between times, closed); read-back; only an authorised owner's YES saves.
+- `flags.ts` — `VITE_BIZ_EXEC=on` turns it on; off by default.
+
+Tests: `bun test src/lib/biz-exec` → 23 pass, 0 fail, 601 checks (incl. 162 negotiation replies checked for limit leaks in 3 languages). Nearby `talk-biz` / `talk-desk` tests still pass. TypeScript check of the new files with the repo's own tsconfig settings: clean.
+
+## 4. Next job cards (in order)
+
+1. **BX-1 Private rules + availability tables** (migration, additive, dry run first): `bz_rules` (price rules, escalation; owner-only RLS, never readable by anon), `bz_availability` (subject, date, window). Needs owner "apply".
+2. **BX-2 Live voice route**: `/api/live-token` (signed-in owner or valid talk session only) issuing a short-lived Gemini Live token; rate limit per business per day; spending cap. Then `/talk/<word>` switches to continuous voice behind the flag, keeping the current record-and-answer page as fallback.
+3. **BX-3 WhatsApp → page context transfer**: one-time token from `bizvoice.ts`, last 5 turns, expires in 10 min; bundle to the coordinator (సూత్రధారి) — this session does not deploy the bot.
+4. **BX-4 AI Training Centre screen**: one question at a time, voice or typing, photo/PDF/Excel upload read into drafts, owner verifies each draft; progress bar; uses `knowledge.ts`.
+5. **BX-5 Owner home (six options)** + voice admin using `owner-update.ts`.
+6. **BX-6 Demo businesses** with synthetic data: hospital (Surya Hospital demo copy), function hall, college.
+7. **BX-7 Evaluation library**: synthetic scenarios in a separate folder, never loaded as knowledge.
+
+## 5. Running-cost estimate (to verify before switching on)
+
+- Typed answers and the current page: free (answers come from saved text; Gemini free tier only for wording).
+- Live voice with Gemini Live native audio: audio is billed at about 25 tokens per second each way. At Google's paid audio rates this works out to roughly ₹1–3 for a 3-minute call. Testing fits in the free tier. **No paid key is switched on without the owner's approval**; a daily spending cap goes in BX-2.
+- Normal phone-call bot: needs a paid telephony provider — separate approval.
+
+## 6. Waiting on the owner
+
+- Push access granted 7 Dec 2026 (owner "Allow GitHub push").
+- WAITING-OWNER: "apply" for BX-1 when ready (additive migration, rollback lines kept).
