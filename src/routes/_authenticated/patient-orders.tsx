@@ -19,8 +19,7 @@ import {
   psUi,
   qrSvg,
   shopActions,
-  statusText,
-} from "@/lib/patient-shops";
+  statusText, collectChoices, collectText, paiseText, rupeesToPaise, type ShopAction } from "@/lib/patient-shops";
 
 export const Route = createFileRoute("/_authenticated/patient-orders")({
   head: () => ({
@@ -178,13 +177,19 @@ type ShopOrder = {
   patient_name: string | null;
   patient_phone: string | null;
   items: unknown;
+  price_paise?: number | null;
+  collect_by?: string | null;
 };
 
 function OrderRow({ o, business }: { o: ShopOrder; business: string }) {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const qc = useQueryClient();
   const [reply, setReply] = useState("");
   const [noteOpen, setNoteOpen] = useState(false);
+  // Patient Connect answers (issue #682 Stage 1.1): optional final price and collect-by time with the answer.
+  const [price, setPrice] = useState("");
+  const [when, setWhen] = useState<string | null>(null);
+  const choices = collectChoices();
   // Owner, 21 Nov 2026: WhatsApp may not carry medicine orders (Commerce Policy), so after the shop answers, the
   // patient gets our own phone notification instead — no medicine names, nothing sent through WhatsApp.
   const notifyPatient = async () => {
@@ -194,23 +199,29 @@ function OrderRow({ o, business }: { o: ShopOrder; business: string }) {
     } catch { /* the patient still sees the answer in the app */ }
   };
   const act = useMutation({
-    mutationFn: async (status: string) => {
+    mutationFn: async (status: ShopAction) => {
+      const paise = status === "ready" || status === "arranging" ? rupeesToPaise(price) : null;
+      if (paise === "bad") throw new Error("bad_price");
       const { error } = await supabase.rpc("respond_preorder", {
         p_id: o.id,
         p_status: status,
         p_reply: reply.trim(),
+        ...(paise !== null ? { p_price_paise: paise } : {}),
+        ...((status === "ready" || status === "arranging") && when ? { p_collect_by: when } : {}),
       });
       if (error) throw new Error(error.message);
     },
-    onSuccess: (_d, status) => { if (status === "ready" || status === "unavailable") void notifyPatient(); setReply(""); setNoteOpen(false); },
+    onSuccess: (_d, status) => { if (status === "ready" || status === "arranging" || status === "unavailable") void notifyPatient(); setReply(""); setNoteOpen(false); setPrice(""); setWhen(null); },
     onSettled: () => qc.invalidateQueries({ queryKey: ["shop-preorders", business] }),
   });
   const actions = shopActions(o.status);
   const label = {
     ready: psUi.markReady,
+    arranging: psUi.markArranging,
     unavailable: psUi.markUnavailable,
     collected: psUi.markCollected,
   } as const;
+  const answering = actions.includes("ready") && o.status !== "ready";
   return (
     <li className="rounded-xl border bg-card p-3">
       <div className="flex flex-wrap justify-between gap-2">
@@ -222,7 +233,7 @@ function OrderRow({ o, business }: { o: ShopOrder; business: string }) {
           )}
         </b>
         <span
-          className={`rounded-full px-2 py-0.5 text-xs font-bold ${o.status === "requested" ? "bg-accent text-accent-foreground" : "bg-secondary"}`}
+          className={`rounded-full px-2 py-0.5 text-xs font-bold ${o.status === "requested" || o.status === "arranging" ? "bg-accent text-accent-foreground" : "bg-secondary"}`}
         >
           {t(statusText[o.status] ?? statusText["requested"]!)}
         </span>
@@ -245,6 +256,12 @@ function OrderRow({ o, business }: { o: ShopOrder; business: string }) {
       </ul>
       {o.note && <p className="mt-1 break-words text-sm">{o.note}</p>}
       {o.shop_reply && <p className="mt-1 break-words text-sm font-semibold">{o.shop_reply}</p>}
+      {(o.price_paise != null || o.collect_by) && (
+        <p className="mt-1 text-sm font-semibold">
+          {o.price_paise != null && <>{t(psUi.priceIs)}: {paiseText(o.price_paise)} </>}
+          {o.collect_by && <>· {t(psUi.collectAt)}: {collectText(o.collect_by, lang === "te")}</>}
+        </p>
+      )}
       {actions.length > 0 && (
         <div className="mt-2 space-y-2">
           {noteOpen ? (
@@ -260,6 +277,26 @@ function OrderRow({ o, business }: { o: ShopOrder; business: string }) {
           ) : (
             <button type="button" onClick={() => setNoteOpen(true)} className="min-h-11 text-sm underline">✏️ {t(psUi.reply)}</button>
           )}
+          {answering && (
+            <div className="space-y-2">
+              <label className="block text-sm font-semibold">
+                {t(psUi.price)}
+                <input value={price} onChange={(e) => setPrice(e.target.value)} inputMode="decimal" placeholder="185"
+                  className="min-h-11 w-full min-w-0 rounded-lg border-2 border-input bg-background px-3" />
+              </label>
+              <div role="group" aria-label={t(psUi.collectBy)} className="space-y-1">
+                <p className="text-sm font-semibold">{t(psUi.collectBy)}</p>
+                <div className="flex flex-wrap gap-2">
+                  {choices.map((c) => (
+                    <button key={c.key} type="button" aria-pressed={when === c.at} onClick={() => setWhen(when === c.at ? null : c.at)}
+                      className={`min-h-11 rounded-lg border-2 px-3 text-sm ${when === c.at ? "border-primary bg-primary text-primary-foreground" : ""}`}>
+                      {t(psUi[c.key])}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
           <div className="flex flex-wrap gap-2">
             {actions.map((a) => (
               <button
@@ -267,7 +304,7 @@ function OrderRow({ o, business }: { o: ShopOrder; business: string }) {
                 type="button"
                 disabled={act.isPending}
                 onClick={() => act.mutate(a)}
-                className={`min-h-11 flex-1 rounded-lg border-2 px-3 text-sm font-semibold ${a === "unavailable" ? "" : "border-primary bg-primary text-primary-foreground"}`}
+                className={`min-h-11 flex-1 rounded-lg border-2 px-3 text-sm font-semibold ${a === "unavailable" ? "" : a === "arranging" ? "border-primary text-primary" : "border-primary bg-primary text-primary-foreground"}`}
               >
                 {t(label[a])}
               </button>

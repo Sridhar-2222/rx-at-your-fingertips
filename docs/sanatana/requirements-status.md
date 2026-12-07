@@ -40,14 +40,14 @@ A "need-centric architecture" document was not found in this repository, its iss
 | Requirement | Status | Evidence |
 |---|---|---|
 | Live darshan (authorised YouTube embeds), recorded fallback labelled | LIVE | `LiveView`, `temple_events`; "రికార్డ్" label |
-| Daily programmes; recurring schedules entered once | BUILT (batch 3; migration 20261207140000 waiting for owner OK) | `DailyTool` (daily timings); `RepeatsTool` + repeating list with next date (`space-updates.tsx`, `src/lib/temple-updates.ts`), table `temple_space_repeats` |
+| Daily programmes; recurring schedules entered once | LIVE (batch 3, published 7 Dec; migration 20261207140000 LIVE 7 Dec 2026) | `DailyTool` (daily timings); `RepeatsTool` + repeating list with next date (`space-updates.tsx`, `src/lib/temple-updates.ts`), table `temple_space_repeats` |
 | Special programmes (bhiksha, seva, mala deeksha, annadanam, special pooja) with RSVP | LIVE | `temple_space_posts`, `temple_space_rsvp` |
 | Stale information marked (14 days / date passed); reconfirmation | PARTIAL | stale labels live (#562); no "reconfirm" prompt to admins |
 | Voice-drafted announcements, confirmed before publishing | BUILT (this PR) | `draftFromSpeech` (sanatana.ts) + 🎤 in `PostsTool` |
 | Private home-pooja invitations | LIVE | Temple Doorway family_pooja events + invites (`temple_invites`) |
 | Devotee photos/videos with approval and photo rights | LIVE | `temple_space_media` (+rights) |
 | Temple stories (history needs a source) | LIVE (0 stories) | `temple_space_story` |
-| Verified local contributions, corrections, reports (3 hide) | BUILT (batch 3) | "✏️ తప్పు సరిచేయండి" on the temple page sends a marked request into the live help queue (`correctionBody`); Pujari sees it under భక్తుల అభ్యర్థనలు |
+| Verified local contributions, corrections, reports (3 hide) | LIVE (batch 3, published 7 Dec) | "✏️ తప్పు సరిచేయండి" on the temple page sends a marked request into the live help queue (`correctionBody`); Pujari sees it under భక్తుల అభ్యర్థనలు |
 
 ## D. Temple directory, pilgrimage, current information (#560 comments 4 Dec)
 | Requirement | Status | Evidence |
@@ -55,11 +55,11 @@ A "need-centric architecture" document was not found in this repository, its iss
 | Nationwide searchable directory (Telugu/English, state/district, deity, location) | PARTIAL | `src/lib/sanatana-kshetras.ts` built-in list + editors' list (`temple_space_kshetras`); search by text |
 | Seed from Wikidata (CC0) + OSM (ODbL) with attribution, deduplication | NOT STARTED | no importer; needs a download outside this container and a table |
 | Temple page: source-backed timings, official links | PARTIAL | timings/about/festivals typed by the Pujari; no source field |
-| Timestamped official vs visitor updates, crowd/wait, expiry, moderation | BUILT (batch 3) | correction to the earlier report: the table `temple_space_reports` + add/mod functions were already LIVE (20261204043231) but no screen used them. Now: `TempleUpdates` on the temple page (source, age, wait), "Tell others", and the Pujari approval queue `UpdatesQueueTool` (needs `temple_space_report_queue`, migration 20261207140000, waiting for owner OK) |
+| Timestamped official vs visitor updates, crowd/wait, expiry, moderation | LIVE (batch 3, published 7 Dec) | correction to the earlier report: the table `temple_space_reports` + add/mod functions were already LIVE (20261204043231) but no screen used them. Now: `TempleUpdates` on the temple page (source, age, wait), "Tell others", and the Pujari approval queue `UpdatesQueueTool` (needs `temple_space_report_queue`, migration 20261207140000, waiting for owner OK) |
 | Local guides / purohits (opt-in, verified contacts) | NOT STARTED | (consultants cover advisors, not local guides) |
 | Lodging / food / transport / accessibility info | NOT STARTED | |
-| Directions and nearby temples | BUILT (batch 2) | map + directions on temple page; `NearbyTemples` (space-views.tsx) lists temples with a location within 100 km of the temple or of the phone (asked on tap, never saved); `nearby` in `src/lib/yatra.ts` |
-| Multi-stop pilgrimage itinerary, share via WhatsApp | BUILT (batch 2) | `YatraPlan` in `PilgrimageView`; `src/lib/yatra.ts` (up to 10 stops, kept on the phone in `rxf-yatra`, WhatsApp text + Google Maps route) |
+| Directions and nearby temples | LIVE (batch 2, published 7 Dec) | map + directions on temple page; `NearbyTemples` (space-views.tsx) lists temples with a location within 100 km of the temple or of the phone (asked on tap, never saved); `nearby` in `src/lib/yatra.ts` |
+| Multi-stop pilgrimage itinerary, share via WhatsApp | LIVE (batch 2, published 7 Dec) | `YatraPlan` in `PilgrimageView`; `src/lib/yatra.ts` (up to 10 stops, kept on the phone in `rxf-yatra`, WhatsApp text + Google Maps route) |
 | Pilgrimage help request | LIVE | `PilgrimageView` → help queue |
 
 ## E. Knowledge and AI answers (#560 4 Dec, #593)
@@ -73,7 +73,7 @@ A "need-centric architecture" document was not found in this repository, its iss
 | Six difficulty groups / 600 questions (research seed) | NOT STARTED (draft-only by owner rule) | |
 | Rights evidence per source; metadata-only queue for unknown rights | PARTIAL | `sanatana_lib_sources` has licence columns; no queue screen |
 | Conversational AI: answers only from supplied facts, citation check, Telugu/Hindi/English | PARTIAL | rules `src/lib/sanatana-ask.ts` (tests). Edge Function `sanatana-ask` is deployed (version 7) but **its source is not in this repository** and no screen calls it |
-| Distress guard (person in crisis → people first) | BUILT (batch 2) | scope "distress" checked first in `scopeOf` (`src/lib/sanatana-ask.ts`); fixed te/hi/en reply with Tele-MANAS 14416 and 108; also in the consultant AI box and `/api/sanatani-assist` (no model call) |
+| Distress guard (person in crisis → people first) | LIVE (batch 2, published 7 Dec) | scope "distress" checked first in `scopeOf` (`src/lib/sanatana-ask.ts`); fixed te/hi/en reply with Tele-MANAS 14416 and 108; also in the consultant AI box and `/api/sanatani-assist` (no model call) |
 | Fixed జ్ఞానం / జీవనం content + free reference links | LIVE (6 Dec) | `src/lib/sanatana-content.ts` |
 | Google Drive for heavy files | LIVE | Edge Function `sanatana-drive` |
 
@@ -126,6 +126,6 @@ A "need-centric architecture" document was not found in this repository, its iss
 ## Next batches (proposed; no new expense; any database change shown before applying)
 1. **This PR:** branding, voice-drafted announcements, and this status file. No database change.
 2. **Done (batch 2):** multi-stop pilgrimage itinerary with WhatsApp share, a nearby-temples list, and a distress guard in the answer rules. No database change.
-3. **Built (batch 3), migration 20261207140000 waiting for owner OK:** visitor and official updates (crowd/wait, expiry, moderation), suggest-a-correction, and recurring programme schedules.
+3. **Built (batch 3), migration 20261207140000 LIVE 7 Dec 2026:** visitor and official updates (crowd/wait, expiry, moderation), suggest-a-correction, and recurring programme schedules.
 4. **One additive migration (needs the owner's answers):** Pujari home boxes, per-activity delegation and the sponsorship box.
 5. **Owner set-up needed:** Wikidata/OSM directory import (download and licence check), a named library verifier, social links, and bringing the `sanatana-ask` source into the repository.

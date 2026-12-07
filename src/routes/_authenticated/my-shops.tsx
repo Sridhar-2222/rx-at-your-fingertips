@@ -23,8 +23,7 @@ import {
   psErrorText,
   psUi,
   statusText,
-  type PreorderLine,
-} from "@/lib/patient-shops";
+  type PreorderLine, collectText, paiseText } from "@/lib/patient-shops";
 
 const SHOP_JOBS = ["order", "orders", "shops"] as const;
 type ShopJob = (typeof SHOP_JOBS)[number];
@@ -423,7 +422,7 @@ function PreorderForm({ shops }: { shops: Shop[] }) {
 }
 
 function MyPreorders() {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const qc = useQueryClient();
   const list = useQuery({
     queryKey: ["patient-preorders"],
@@ -457,7 +456,7 @@ function MyPreorders() {
             <div className="flex flex-wrap justify-between gap-2">
               <b className="min-w-0 break-words">{o.shop_name}</b>
               <span
-                className={`rounded-full px-2 py-0.5 text-xs font-bold ${o.status === "ready" ? "bg-accent text-accent-foreground" : "bg-secondary"}`}
+                className={`rounded-full px-2 py-0.5 text-xs font-bold ${o.status === "ready" || o.status === "arranging" ? "bg-accent text-accent-foreground" : "bg-secondary"}`}
               >
                 {t(statusText[o.status] ?? statusText["requested"]!)}
               </span>
@@ -476,6 +475,12 @@ function MyPreorders() {
             {o.shop_reply && (
               <p className="mt-1 break-words text-sm font-semibold">
                 {t(psUi.shopSays)} {o.shop_reply}
+              </p>
+            )}
+            {(o.price_paise != null || o.collect_by) && (
+              <p className="mt-1 text-sm font-semibold">
+                {o.price_paise != null && <>{t(psUi.priceIs)}: {paiseText(o.price_paise)} </>}
+                {o.collect_by && <>· {t(psUi.collectAt)}: {collectText(o.collect_by, lang === "te")}</>}
               </p>
             )}
             {patientCanCancel(o.status) && (

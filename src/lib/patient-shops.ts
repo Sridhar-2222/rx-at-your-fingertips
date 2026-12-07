@@ -159,8 +159,18 @@ export const psUi = {
   patient: { en: "Patient", te: "రోగి" },
   patientLeft: { en: "Patient left the shop", te: "రోగి షాప్ నుండి వైదొలిగారు" },
   reply: { en: "Message to patient (optional)", te: "రోగికి సందేశం (ఐచ్ఛికం)" },
-  markReady: { en: "Ready for pickup", te: "తీసుకెళ్ళడానికి సిద్ధం" },
-  markUnavailable: { en: "Not available", te: "అందుబాటులో లేదు" },
+  markReady: { en: "✅ Available", te: "✅ ఉంది" },
+  markArranging: { en: "🔄 Can arrange", te: "🔄 తెప్పిస్తాం" },
+  markUnavailable: { en: "❌ Not available", te: "❌ లేదు" },
+  price: { en: "Final price ₹ (optional)", te: "మొత్తం ధర ₹ (ఐచ్ఛికం)" },
+  collectBy: { en: "Collect by (optional)", te: "ఎప్పుడు తీసుకోవచ్చు (ఐచ్ఛికం)" },
+  today_eve: { en: "Today 6 pm", te: "ఈరోజు సాయంత్రం 6" },
+  tmrw_am: { en: "Tomorrow 11 am", te: "రేపు ఉదయం 11" },
+  tmrw_eve: { en: "Tomorrow 6 pm", te: "రేపు సాయంత్రం 6" },
+  dayafter_am: { en: "Day after 11 am", te: "ఎల్లుండి ఉదయం 11" },
+  badPrice: { en: "Price: numbers only, like 185 or 185.50", te: "ధర: అంకెలు మాత్రమే, ఉదా. 185 లేదా 185.50" },
+  priceIs: { en: "Price", te: "ధర" },
+  collectAt: { en: "Collect by", te: "తీసుకోవచ్చు" },
   markCollected: { en: "Collected", te: "తీసుకెళ్ళారు" },
   // shared
   loading: { en: "Loading…", te: "లోడ్ అవుతోంది…" },
@@ -174,7 +184,8 @@ export const psUi = {
 
 export const statusText: Record<string, T> = {
   requested: { en: "Waiting for shop", te: "షాప్ కోసం వేచి ఉంది" },
-  ready: { en: "Ready for pickup", te: "తీసుకెళ్ళడానికి సిద్ధం" },
+  arranging: { en: "Shop is arranging it", te: "షాప్ తెప్పిస్తోంది" },
+  ready: { en: "Available — ready for pickup", te: "ఉంది — తీసుకెళ్ళడానికి సిద్ధం" },
   unavailable: { en: "Not available", te: "అందుబాటులో లేదు" },
   collected: { en: "Collected", te: "తీసుకెళ్ళారు" },
   cancelled: { en: "Cancelled", te: "రద్దయింది" },
@@ -209,6 +220,8 @@ export const psErrors: Record<string, T> = {
     te: "ఈ ప్రీ-ఆర్డర్ ఇప్పటికే మారింది. జాబితా రిఫ్రెష్ చేయండి.",
   },
   not_allowed: { en: "You are not allowed to do this.", te: "మీకు దీనికి అనుమతి లేదు." },
+  bad_price: { en: "Price: numbers only, like 185 or 185.50", te: "ధర: అంకెలు మాత్రమే, ఉదా. 185 లేదా 185.50" },
+  bad_time: { en: "Pick a collect time within 14 days.", te: "14 రోజుల్లోపు సమయం ఎంచుకోండి." },
   generic: {
     en: "Something went wrong. Please try again.",
     te: "ఏదో తప్పు జరిగింది. మళ్ళీ ప్రయత్నించండి.",
@@ -280,14 +293,45 @@ export function preorderItems(
   return buildPreorder(named.length ? named : lines, note);
 }
 
-/** Next allowed shop actions for a pre-order status (mirrors respond_preorder in the database). */
-export function shopActions(status: string): ("ready" | "unavailable" | "collected")[] {
-  if (status === "requested") return ["ready", "unavailable"];
+/** Next allowed shop actions for a pre-order status (mirrors respond_preorder in the database).
+ *  Patient Connect answers (issue #682 Stage 1.1): Available (ready), Can arrange (arranging), Not available. */
+export type ShopAction = "ready" | "arranging" | "unavailable" | "collected";
+export function shopActions(status: string): ShopAction[] {
+  if (status === "requested") return ["ready", "arranging", "unavailable"];
+  if (status === "arranging") return ["ready", "unavailable"];
   if (status === "ready") return ["collected", "unavailable"];
   return [];
 }
-export const patientCanCancel = (status: string) => status === "requested" || status === "ready";
-export const isOpen = (status: string) => status === "requested" || status === "ready";
+export const patientCanCancel = (status: string) => status === "requested" || status === "arranging" || status === "ready";
+export const isOpen = (status: string) => status === "requested" || status === "arranging" || status === "ready";
+
+/** Patient Connect tile counts: requests waiting for an answer, and ones the shop is arranging. */
+export function patientConnectCounts(rows: readonly { status: string }[]): { waiting: number; arranging: number } {
+  return { waiting: rows.filter((r) => r.status === "requested").length, arranging: rows.filter((r) => r.status === "arranging").length };
+}
+
+/** Rupees typed by the shop -> paise, or null when empty. Refuses negatives, letters and more than 2 decimals. */
+export function rupeesToPaise(text: string): number | null | "bad" {
+  const t = text.replace(/[₹,\s]/g, "");
+  if (!t) return null;
+  if (!/^\d{1,7}(\.\d{1,2})?$/.test(t)) return "bad";
+  return Math.round(Number(t) * 100);
+}
+export const paiseText = (p: number) => `₹${(p / 100).toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
+
+/** Collect-by choices in India time: today 6 pm (only before 5 pm), tomorrow 11 am, tomorrow 6 pm, day after 11 am. */
+export type CollectChoice = { key: "today_eve" | "tmrw_am" | "tmrw_eve" | "dayafter_am"; at: string };
+export function collectChoices(now = new Date()): CollectChoice[] {
+  const ist = new Date(now.getTime() + 5.5 * 3600_000);
+  const y = ist.getUTCFullYear(), m = ist.getUTCMonth(), d = ist.getUTCDate();
+  const at = (addDays: number, hour: number) => new Date(Date.UTC(y, m, d + addDays, hour, 0) - 5.5 * 3600_000).toISOString();
+  const out: CollectChoice[] = [];
+  if (ist.getUTCHours() < 17) out.push({ key: "today_eve", at: at(0, 18) });
+  out.push({ key: "tmrw_am", at: at(1, 11) }, { key: "tmrw_eve", at: at(1, 18) }, { key: "dayafter_am", at: at(2, 11) });
+  return out;
+}
+export const collectText = (iso: string, te: boolean) =>
+  new Date(iso).toLocaleString(te ? "te-IN" : "en-IN", { timeZone: "Asia/Kolkata", weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
 
 /** Parse the items JSON returned by list_* RPCs defensively. */
 export function parseItems(v: unknown): PreorderItem[] {
