@@ -32,6 +32,8 @@ export type EntryPlan =
   | { kind: "reply"; out: Out[] }
   /** v101: the Business door — the handler sends one signed-in link to the business page. */
   | { kind: "business" }
+  /** One loop (owner, Approve G, 7 Dec 2026): MY CHEMIST — the handler sends one signed-in link to My shops. */
+  | { kind: "chemist" }
   | { kind: "run"; run: Run; service: Service; role: Role; save: boolean };
 
 const ROLE_RUN: Record<Role, Run> = { passenger: "passenger", driver: "driver", jobseeker: "jobs", employer: "employer" };
@@ -78,6 +80,20 @@ export function businessOut(lang: Lang, link: string): Out {
       "🏪 మీ బిజినెస్ పేజీ: క్యాటలాగ్, ఆర్డర్లు, కస్టమర్లు, ఖాతా — ఒక్క పేజీలో.\n(లింక్ 10 నిమిషాలు పనిచేస్తుంది)",
       "🏪 Your business page: catalogue, orders, customers, khata — on one page.\n(The link works for 10 minutes)"),
     cta: { button: T(lang, "బిజినెస్ తెరవండి", "Open business"), url: link },
+  };
+}
+
+/** One loop (owner "Approve G — open the loop", issue #682): a patient sends MY CHEMIST (the shop's join page has a
+ *  button that types it) and gets ONE signed-in link to My shops, where they join their chemist and ask "Is it
+ *  available?". Rule 00: this reply names no medicine, and nothing about medicines is asked or shown in WhatsApp. */
+export const CHEMIST_DOOR = /^(my\s*chemist|నా\s*కెమిస్ట్|నా\s*మెడికల్\s*షాప్)$/iu;
+export const CHEMIST_PAGE = "/my-shops";
+export function chemistOut(lang: Lang, link: string): Out {
+  return {
+    text: T(lang,
+      "💊 మీ కెమిస్ట్ షాప్ — వెళ్ళే ముందే అడగండి, ఉందో లేదో, ధర, ఎప్పుడు తీసుకోవచ్చో జవాబు వస్తుంది.\n(లింక్ 10 నిమిషాలు పనిచేస్తుంది)",
+      "💊 Your chemist — ask before you go: they answer if it is there, the price and when to collect.\n(The link works for 10 minutes)"),
+    cta: { button: T(lang, "నా కెమిస్ట్", "My chemist"), url: link },
   };
 }
 
@@ -194,6 +210,7 @@ export function planEntry(x: EntryInput): EntryPlan | undefined {
     kind: "run", run: shortcut.run, role: shortcut.role, service: ROLE_SERVICE[shortcut.role], save: false,
   };
   if (BUSINESS_TAP.test(t)) return { kind: "business" };
+  if (CHEMIST_DOOR.test(t)) return { kind: "chemist" };
   if (WORK_WORDS.test(t)) return { kind: "reply", out: [workCard(x.lang)] };
   if (t === "ent.a") return { kind: "reply", out: [entranceOut("auto", x.lang)] };
   if (t === "ent.j") return { kind: "reply", out: [entranceOut("jobs", x.lang)] };
