@@ -90,16 +90,44 @@ export const RX_DESK_SECTIONS: string[] = [
   ]),
 ].filter((x) => !NOT_SHOP_WORK.has(x));
 
-/** Does this pathname still show its own page in bot-only mode? ("/" shows the bot landing instead.) */
-export function pageStays(pathname: string): boolean {
+/** Tester switch (owner "Approve A and B", 7 Dec 2026; issue #682 Stage 0.1): approved TEST accounts (public.app_testers,
+ *  am_i_tester()) may open these hidden screens again so the patient → chemist → distributor flows can be tried on the
+ *  live site. Everyone else still sees the WhatsApp screen. UI only: data access is the same RLS for every account. */
+export const TESTER_SECTIONS = [
+  "/pharmacy",
+  "/welcome",
+  "/my-health",
+  "/my-shops",
+  "/join",
+  "/my-records",
+  "/medicine-times",
+  "/companion",
+  "/caregivers",
+  "/caregiver",
+  "/patient",
+  "/chemist",
+  "/distributor",
+  "/directory",
+  "/doctors",
+] as const;
+
+/** Does this pathname still show its own page in bot-only mode? ("/" shows the bot landing instead.)
+ *  `tester` is true only for a signed-in account listed in public.app_testers. */
+export function pageStays(pathname: string, tester = false): boolean {
   if (!BOT_ONLY) return true;
   const p = pathname.replace(/\/+$/, "") || "/";
   const under = (s: string) => p === s || p.startsWith(`${s}/`);
   return (
     (KEPT_PATHS as readonly string[]).includes(p) ||
     KEPT_SECTIONS.some(under) ||
-    (RX_DESK_OPEN && RX_DESK_SECTIONS.some(under))
+    (RX_DESK_OPEN && RX_DESK_SECTIONS.some(under)) ||
+    (tester && TESTER_SECTIONS.some(under))
   );
+}
+
+/** A hidden page that a tester could open (the page waits for the tester check before showing the WhatsApp screen). */
+export function testerMayOpen(pathname: string): boolean {
+  return BOT_ONLY && !pageStays(pathname) && pageStays(pathname, true);
 }
 
 export const BOT_CHAT_URL = `https://wa.me/${WHATSAPP_BOT_NUMBER}?text=Hi`;
