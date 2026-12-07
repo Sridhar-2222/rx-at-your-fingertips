@@ -1,0 +1,26 @@
+ID,Participants,Journey,Steps on a real phone,Pass when,Phones
+AT-01,Everyone,First contact and registration,Send Hi from a new number → card arrives → tap a door → page opens signed in,"Account made, page opens within 1 minute, no password asked",1
+AT-02,Everyone,Role switching,Send 0 → role list → pick another role → its page opens; send Hi Chemist AI → Rx Desk,Right page every time,1
+AT-03,Job seeker,Find and apply,Hi → Jobs → list → Apply → first-time questions → back to same job → My applications shows it,Applied in ≤ 3 taps after questions; no resume loop,1
+AT-04,Employer + seeker,"Post, shortlist, consent",Employer posts → seeker applies → employer shortlists → seeker gets YES/NO → YES → both get numbers,No number shown before YES,2
+AT-05,Employer + seeker,Today work,Post today work → seeker sees it first → post closes after its date,Closed automatically,2
+AT-06,Employer + referrer,Referral,Post with amount → referrer shares → person hired → employer marks joined → referral confirmed,"Record shows terms, referrer, confirmation",3
+AT-07,Business owner,Post an offer,"Hi → Business → Post an offer (photo, prices, quantity, date, promoter amount) → appears in Today's offers",Posted in under 1 minute,1
+AT-08,Buyer,See and visit,Open Today's offers → I'm coming → visit code received,Code valid till offer end,2
+AT-09,Promoter + buyer + shop,Confirmed sale and dispute,Promoter shares → buyer visits with code → shop enters code and amount → buyer YES → confirmed; repeat with buyer NO → dispute opens,Confirmed sale and promoter earning recorded; dispute reaches coordinator,3
+AT-10,Chemist,Bill photos,Rx Desk → Inventory → Bought bill photo → read → data; unreadable → asked to resend,Read bills land in data; nothing else asked,1
+AT-11,Chemist + customer,Customer link and reminder,Customer scans chemist code in Store → chemist sees Regular → reminder sent with no medicine name,Customer returns; WhatsApp carries no medicine name,2
+AT-12,Distributor + chemist,Order,Chemist orders → distributor sees → fulfils,Order closed,2
+AT-13,Hospital visitor,Front desk,Open /talk/<hospital> → ask timings → correct answer from facts,Answer correct; unknown → call back request,1
+AT-14,Devotee,Temple day,Hi Sanatana AI → my temple → today's programme → RSVP,RSVP visible to pujari,2
+AT-15,Pujari,Update and sponsor,Pujari edits programme → devotees see it; sponsor request → approve → expires on date,Change visible; sponsor box ends on date,2
+AT-16,Pilgrim,Help request,Pilgrimage → request → ticket id → resolved,Resolved with ticket id,2
+AT-17,Devotee + consultant,Consultation,Book → consultant accepts → contact on consent,Booking completed,2
+AT-18,Circle members,Circle,Create circle with photo → invite → join by code → post → report → auto-hide at 3,All steps work in ONE Circle system,3
+AT-19,Store participant,Showcase,Add a talent/product to shelf → visible to others → response arrives,Response received,2
+AT-20,Child + guardian,Kids safety,Child joins with guardian → stranger cannot message,No stranger contact,2
+AT-21,Any two,Privacy,Try to see the other's phone before YES; try health data in a circle,Both blocked,2
+AT-22,Ordinary user,Security,Open every admin page; check PIN not visible on any page,Admin refused; PIN masked,1
+AT-23,Anyone,Emergency,Post emergency notice → seen in area → expires in 7 days,Seen and expired,2
+AT-24,Anyone,Support,Help → ticket id → answered,Answered with ticket id,1
+AT-25,Owner,Message cost,Count delivered service messages per month on the bot number,"Under the free tier, or cost approved",-

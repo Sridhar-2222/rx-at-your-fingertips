@@ -1,0 +1,8 @@
+Order,Pilot,Reason,Journey proved,Acceptance tests
+0,Security corrections + release register,Prerequisite for any pilot,"PIN, admin gates, business identity plan, Circles plan, one register","This week, after approval"
+1,Chemist AI on your 33 and Mega pharmacies,Most built; participants are yours; no new cost,Chemist links customers → reminder → customer returns; bills read,"Owner acceptance tests AT-10, AT-11"
+2,Hospital front desk at Surya Hospital,Built as demo; one known hospital,Questions answered on /talk without staff,AT-13
+3,Business offers + promoters + Jobs (10 Karimnagar shops),"The first full ecosystem loop; needs offers, promoter and confirmation built first",Offer → promoter → buyer visit → two-sided confirmation → earnings,"AT-07, AT-08, AT-09, AT-03, AT-06"
+4,సనాతని AI with one temple,Built; needs one verified pujari,Pujari keeps page; devotees RSVP; pilgrim help,"AT-14, AT-15, AT-16"
+5,Circles and Store as common engines,Needed by every door; build after one engine is agreed,Circle with facilities; Store shelf,"AT-18, AT-19"
+-,Travel stays paused,RTA permission,-,-

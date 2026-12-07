@@ -13,6 +13,7 @@
 > `docs/HANDOVER.md` (baton, rules, next tasks) and `docs/DIFFICULTIES.md`; before stopping, update the
 > HANDOVER log. No destructive actions, publishing or deploying without the owner's written OK.
 <!-- LOVABLE:END -->
+- **Approved requirements and live versions (owner, 7 Dec 2026):** read `docs/requirements/APPROVED.md` before planning anything and `docs/RELEASE-REGISTER.md` before any bot version, migration or publish (reserve the number there first). Participant registry: `docs/architecture/registry/`.
 - Accounts, Supabase organisation/project, connector steps and the bot deploy checklist: `docs/handover/ACCESS.md` (read before any database change or deploy).
 
 > **External developers:** read `docs/handover/EXTERNAL-DEVELOPER-ACCESS.md` first. You work in a fork against your own staging Supabase project, never on production or real data.
