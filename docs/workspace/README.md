@@ -1,4 +1,8 @@
-# Bharose AI Master Workspace
+# Bharose AI Master Workspace (repository copy)
+
+> The Master Workspace is the 🟢 Bharosa Admin page: https://claude.ai/artifact/LZSTXtEAWmVBE1mKjCfpnd
+> (lane map approved by the owner 7 Dec 2026 19:51 IST). This folder only keeps one session's handover and findings in
+> the repository; the Admin page is the reference. Lane map recorded in APPROVED.md by PR #717.
 
 One shared place where every departmental session puts its handover. All departments are equal: nobody overrides another
 department's approved work. Read every file in `departments/` before a design decision that touches another department.

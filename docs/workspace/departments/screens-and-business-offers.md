@@ -2,6 +2,11 @@
 
 Session: claude/global-design-all-roles-iemewc (cloud). Date: 7 Dec 2026.
 
+> **Lane map (owner, 7 Dec 19:51 IST):** Business, promoters, Store shelf, Circles and Learn & Teach belong to 🟣 Business AI —
+> Department 02. This session's Business offer canvas (artifact 91KxAZCL…) is handed to Dept 02 as input only; Dept 02's
+> approved Feature 1 (owner: "Great") stands, and this session designs no further Business screens. Circles v2 (#535) and
+> Kids/Life/role screens built here are handed to their lanes for acceptance.
+
 ## 1. Purpose and participant roles
 - **Role screens**: one clean, Telugu-first, colour-coded home per role, opened from the WhatsApp bot (bot-only mode).
   Roles: Auto driver, Passenger, Job seeker (Bharose Jobs), Employer (Bharose Employers), Kids, Youth (Bharose Circles),
