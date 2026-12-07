@@ -6,6 +6,10 @@ import { Mic, Square, Phone } from "lucide-react";
 import { answer, DESKS, type Desk, type Lang } from "@/lib/talk-desk";
 import { supabase } from "@/integrations/supabase/client";
 import { CALLBACK, checkCallback, deskFromKb, type BizRead } from "@/lib/talk-biz";
+import { bizExecOn } from "@/lib/biz-exec/flags";
+import { LiveCall } from "@/components/biz-exec/live-call";
+
+const LIVE_ON = bizExecOn(import.meta.env as unknown as Record<string, unknown>);
 
 type Rpc = { rpc: (fn: string, args: Record<string, unknown>) => Promise<{ data: unknown; error: unknown }> };
 const rpc = () => supabase as unknown as Rpc;
@@ -122,6 +126,7 @@ function TalkPage() {
           </button>
         ))}
       </div>
+      {LIVE_ON && word !== "hdemo" && <LiveCall word={word} te={te} onStart={stop} />}
       <div className="flex flex-col items-center gap-3 py-4">
         {state === "idle" ? (
           <button type="button" onClick={start} aria-label={te ? "మాట్లాడండి" : "Talk"} className="flex h-40 w-40 items-center justify-center rounded-full bg-primary text-primary-foreground">
