@@ -39,7 +39,15 @@ const RPC = { business_customers: [{ customer_id: "c1", display_name: "Ravi", ph
   });
   await p.route(/\/storage\/v1\//, (r) => r.fulfill({ status: 200, contentType: "application/json", body: "[]" }));
 
-  await p.goto(`${BASE}/business-app`);
+  // Journey from the main page (bot-only front screen): Bharose Business card → its Open button → Business Home.
+  await p.goto(`${BASE}/`);
+  await p.getByText("భరోసే బిజినెస్", { exact: true }).waitFor({ timeout: 60000 });
+  ok("front page shows the Bharose Business card", true);
+  await p.screenshot({ path: `${OUT}/business-home-0-front.png`, fullPage: true });
+  ok("the card links to /business-app", (await p.locator('a[href="/business-app"]').count()) >= 1);
+  await p.locator('a[href="/business-app"]').last().click();
+  await p.waitForURL(/\/business-app/, { timeout: 30000 });
+  ok("its Open button goes to /business-app", true);
   try { await p.getByRole("heading", { name: "Sri Sai Kirana" }).waitFor({ timeout: 60000 }); }
   catch (e) { console.log(p.url(), "\n", (await p.evaluate(() => document.body.innerText)).slice(0, 600), "\nasked:", asked.join(",")); await p.screenshot({ path: `${OUT}/business-home-fail.png` }); throw e; }
   await p.getByText("ఆర్డర్ వచ్చింది · #5").first().waitFor({ timeout: 20000 });

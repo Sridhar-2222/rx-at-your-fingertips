@@ -28,7 +28,8 @@ test("the chat button opens the live bot number with Hi", () => {
 });
 
 test("the screen names no medicine work and never says app (owner rules)", () => {
-  const all = JSON.stringify(botOnlyText);
+  // Visible words only: page paths ("to", e.g. /business-app) are never shown on the screen.
+  const all = JSON.stringify(botOnlyText, (k, v) => (k === "to" ? undefined : v));
   expect(all).not.toMatch(/medicin|tablet|prescri|order|dose|మందు|ఆర్డర్|ప్రిస్క్రిప్షన్|\bapps?\b|యాప్/i);
   for (const g of botOnlyText.groups) { expect(g.name.te.length).toBeGreaterThan(0); expect(g.does.te.length).toBeGreaterThan(0); }
 });
@@ -85,4 +86,11 @@ test("tester switch (issue #682 Stage 0.1): hidden screens open only for approve
   for (const p of ["/rx-desk", "/vault", "/privacy", "/patient-orders"]) expect([p, testerMayOpen(p)]).toEqual([p, false]);
   // every tester section is a real page
   for (const s of TESTER_SECTIONS) expect([s, tree.includes(`'${s}`)]).toEqual([s, true]);
+});
+
+test("front screen has a Business card that opens the kept Business page", () => {
+  const b = botOnlyText.groups.find((g) => g.to === "/business-app");
+  expect(b?.word).toBe("Hi Business");
+  expect(pageStays("/business-app")).toBe(true);
+  for (const g of botOnlyText.groups) expect([g.to, pageStays(g.to)]).toEqual([g.to, true]);
 });
