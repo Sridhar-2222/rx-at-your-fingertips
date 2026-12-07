@@ -19,7 +19,7 @@ The owner's approval is needed for every production deployment, migration and pu
 
 | Part | Live | Detail | Rollback |
 | --- | --- | --- | --- |
-| WhatsApp bot | **v103** (v102 + MY CHEMIST word) | smooth-responder version 163; CODE_ID v103_b64; sha 8aff3a5e…84cf; client "Tg"; bundle row 7 Dec 13:19 UTC (md5 d08280b7…7b7b) | v102: v102_b64, dff8f9b5…, "Sg" (version 162) |
+| WhatsApp bot | **v104** (v103 + 💊 My chemist row on the Hi list) | smooth-responder version 164; CODE_ID v104_b64; sha e82a4e87…cc06; client "Tg"; bundle row md5 b8a96ab9…96d2 | v103: v103_b64, 8aff3a5e…, "Tg" (version 163) |
 | App (Lovable) | main 4c21f08 (PR #701 one loop; also carries SX batch 4 #700, BX #697, docs #702, security #703) | Lovable deployment 77332664-c889-547a-9c1b-a4aad8e28fad, 7 Dec ~18:45 IST, published right after c8eb7a2d (main 1321508c); live bundle index-CJQSimeH.js checked 18:55 IST. Same commit published again ~18:50 IST as deployment 716a7f2a (Jobs / architecture session, owner "publish"); masked PIN bar checked live | Previous deployment c8eb7a2d (SX session) |
 
 ## Conflicts found (7 Dec 2026)
@@ -49,6 +49,7 @@ The owner's approval is needed for every production deployment, migration and pu
 
 | Date (IST) | What | Who | Approved by owner |
 | --- | --- | --- | --- |
+| 7 Dec 2026 ~19:32 | Bot v104 live: 💊 My chemist row on the Hi list (Hi → 0 → row), "Hi my chemist", MY CHEMIST with end marks. Built from main e03af09 = v103 source + this only; Deno 398 incl. full-handler row tap; smoke 403/200/401/403; live 403/401/403 | Bharose Health session | "approve bot v104" (19:31), after the owner's phone test sent Hi and found no button |
 | 7 Dec 2026 ~18:50 | Bot v103 live (MY CHEMIST / నా కెమిస్ట్ → signed-in /go link to /my-shops). Base 2b1fa08 rebuilt to live v102 sha exactly, so only this word is new. Row fetched by pg_net from the branch commit and md5-checked; smoke 403/200/401/403; live 403/401/403 | Bharose Health (Chemist / Patient / Distributor) session | "deploy the mychemist word" (18:46) |
 | 7 Dec 2026 ~18:45 | App publish: PR #701 one loop (join + My shops open, weekly count) | Bharose Health session | "Approve G — open the loop" |
 | 7 Dec 2026 ~18:50 | App published again (deployment 716a7f2a, same main 4c21f08): masked PIN bar and admin gate (#703), patients join their chemist (#701, owner "Approve G") | Jobs / architecture session | "publish" |
