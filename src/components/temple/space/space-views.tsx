@@ -28,6 +28,7 @@ import { JEEVANA, KNOWLEDGE, KNOWLEDGE_REFS } from "@/lib/sanatana-content";
 import { FRESH_TEXT, freshness } from "@/lib/freshness";
 import { RefLinks, Sections } from "./space-reference";
 import { TempleUpdates } from "./space-updates";
+import { TempleHomeTop } from "./space-home-box";
 import {
   YATRA_KEY,
   addStop,
@@ -144,6 +145,7 @@ export function TemplesView({
   return (
     <div className="space-y-3">
       {tabs}
+      <TempleHomeTop temple={t.id} keyId={keyId ?? null} go={go} />
       <Card>
         <h3 className="font-display text-2xl font-bold">{t.name}</h3>
         {t.town && <p className="opacity-80">📍 {t.town}</p>}

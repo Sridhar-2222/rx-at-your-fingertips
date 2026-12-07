@@ -120,12 +120,12 @@ A "need-centric architecture" document was not found in this repository, its iss
 ## K. Pujari-controlled home page and sponsorship box (SX 7 Dec)
 | Requirement | Status | Evidence |
 |---|---|---|
-| Pujari decorates fixed feature boxes; per-activity delegation with end date | NOT STARTED | waiting on the owner's answer (who authorises commercial items) |
-| Advertisement / sponsorship box, approach-the-Pujari form, approval, expiry, revenue to temple | NOT STARTED | no money handled in the app; payment stays off |
+| Pujari decorates fixed feature boxes; per-activity delegation with end date | LIVE (batch 4, 7 Dec) | `HomeDecorTool`, `DelegatesTool`, `DelegateDesk`, `TempleHomeTop` (`space-home-box.tsx`), rules `src/lib/temple-home.ts`, migration 20261207160000 (`temple_space_home`, `temple_space_delegates`) |
+| Advertisement / sponsorship box, approach-the-Pujari form, approval, expiry, revenue to temple | LIVE (batch 4, 7 Dec) | `SponsorsTool` + sponsor box with approach form; `temple_space_sponsors`; commercial items need top person / committee OK (`temple_commercial_ok`); text-only cards, ≤6 shown, ≤90 days; no money in the app |
 
 ## Next batches (proposed; no new expense; any database change shown before applying)
 1. **This PR:** branding, voice-drafted announcements, and this status file. No database change.
 2. **Done (batch 2):** multi-stop pilgrimage itinerary with WhatsApp share, a nearby-temples list, and a distress guard in the answer rules. No database change.
 3. **Built (batch 3), migration 20261207140000 LIVE 7 Dec 2026:** visitor and official updates (crowd/wait, expiry, moderation), suggest-a-correction, and recurring programme schedules.
-4. **One additive migration (needs the owner's answers):** Pujari home boxes, per-activity delegation and the sponsorship box.
+4. **Done (batch 4), owner "You decide" 7 Dec:** Pujari home boxes, per-activity delegation and the sponsorship box.
 5. **Owner set-up needed:** Wikidata/OSM directory import (download and licence check), a named library verifier, social links, and bringing the `sanatana-ask` source into the repository.
