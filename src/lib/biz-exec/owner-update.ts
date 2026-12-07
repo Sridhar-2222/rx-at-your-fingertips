@@ -63,10 +63,11 @@ export function parseOwnerUpdate(text: string, today: string): Proposal | null {
   const isBefore = /\bbefore\b|\buntil\b|\btill\b|ముందు|లోపు|से पहले/i.test(t);
   const isWindow = times.length >= 2 && /between|\bto\b|నుండి|నుంచి|వరకు|से.*तक|-/i.test(t);
 
+  const [t1, t2] = times;
   let p: Omit<Proposal, "subject">;
-  if (OFF.test(t) && times.length === 0) p = { date, status: "off" };
-  else if (isWindow) p = { date, status: "window", after: times[0], before: times[1] };
-  else if (times.length >= 1) p = isBefore ? { date, status: "window", before: times[0] } : { date, status: "window", after: times[0] };
+  if (OFF.test(t) && !t1) p = { date, status: "off" };
+  else if (isWindow && t1 && t2) p = { date, status: "window", after: t1, before: t2 };
+  else if (t1) p = isBefore ? { date, status: "window", before: t1 } : { date, status: "window", after: t1 };
   else if (/available|అందుబాటు|వస్తారు|उपलब्ध|मिलेंगे/i.test(t)) p = { date, status: "on" };
   else return null;
 
@@ -80,7 +81,7 @@ export function parseOwnerUpdate(text: string, today: string): Proposal | null {
 const T = (l: Lang3, te: string, hi: string, en: string) => (l === "te" ? te : l === "hi" ? hi : en);
 
 function sayTime(v: string, l: Lang3): string {
-  const [h, m] = v.split(":").map(Number);
+  const [h = 0, m = 0] = v.split(":").map(Number);
   const h12 = h % 12 === 0 ? 12 : h % 12;
   const mm = String(m).padStart(2, "0");
   if (l === "en") return `${h12}:${mm} ${h < 12 ? "AM" : "PM"}`;
@@ -98,7 +99,10 @@ export function readBack(p: Proposal, today: string, l: Lang3): string {
   else if (p.status === "on") what = T(l, "అందుబాటులో ఉంటారు", "उपलब्ध", "available");
   else if (p.after && p.before) what = T(l, `${sayTime(p.after, l)} నుండి ${sayTime(p.before, l)} వరకు మాత్రమే`, `${sayTime(p.after, l)} से ${sayTime(p.before, l)} तक ही`, `only ${sayTime(p.after, l)} to ${sayTime(p.before, l)}`);
   else if (p.after) what = T(l, `${sayTime(p.after, l)} తర్వాత మాత్రమే`, `${sayTime(p.after, l)} के बाद ही`, `only after ${sayTime(p.after, l)}`);
-  else what = T(l, `${sayTime(p.before!, l)} లోపు మాత్రమే`, `${sayTime(p.before!, l)} से पहले ही`, `only before ${sayTime(p.before!, l)}`);
+  else {
+    const b = sayTime(p.before ?? "00:00", l);
+    what = T(l, `${b} లోపు మాత్రమే`, `${b} से पहले ही`, `only before ${b}`);
+  }
   return T(l, `${day}: ${p.subject} — ${what}. సేవ్ చేయాలా? అవును / కాదు`, `${day}: ${p.subject} — ${what}। सेव करूँ? हाँ / नहीं`, `${day}: ${p.subject} — ${what}. Save? Yes / No`);
 }
 

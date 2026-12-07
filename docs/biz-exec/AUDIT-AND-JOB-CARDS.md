@@ -41,7 +41,7 @@ build order. Branch: `claude/business-executive-core`. Nothing here touches the 
 - `owner-update.ts` — Telugu/Hindi/English sentence → proposed availability change (today/tomorrow/day after, after/before/between times, closed); read-back; only an authorised owner's YES saves.
 - `flags.ts` — `VITE_BIZ_EXEC=on` turns it on; off by default.
 
-Tests: `bun test src/lib/biz-exec` → 23 pass, 0 fail, 601 checks (incl. 162 negotiation replies checked for limit leaks in 3 languages). Nearby `talk-biz` / `talk-desk` tests still pass. Strict TypeScript check of the new files: clean.
+Tests: `bun test src/lib/biz-exec` → 23 pass, 0 fail, 601 checks (incl. 162 negotiation replies checked for limit leaks in 3 languages). Nearby `talk-biz` / `talk-desk` tests still pass. TypeScript check of the new files with the repo's own tsconfig settings: clean.
 
 ## 4. Next job cards (in order)
 
