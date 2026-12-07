@@ -27,6 +27,7 @@ import { NityaBhakti } from "@/components/temple/nitya-bhakti";
 import { JEEVANA, KNOWLEDGE, KNOWLEDGE_REFS } from "@/lib/sanatana-content";
 import { FRESH_TEXT, freshness } from "@/lib/freshness";
 import { RefLinks, Sections } from "./space-reference";
+import { TempleUpdates } from "./space-updates";
 import {
   YATRA_KEY,
   addStop,
@@ -98,11 +99,13 @@ export function TemplesView({
   go,
   keyId,
   temples = [],
+  act,
 }: {
   pub: Pub;
   go: (v: View) => void;
   keyId?: string | null;
   temples?: Place[];
+  act?: Act;
 }) {
   const [tab, setTab] = useState<"local" | "national">("local");
   const t = pub?.temple;
@@ -182,6 +185,7 @@ export function TemplesView({
           </Card>
         );
       })}
+      <TempleUpdates temple={t.id} keyId={keyId ?? null} {...(act ? { act } : {})} />
       <NearbyTemples temples={temples} here={t.id} />
       {photos.length > 0 && (
         <div className="grid grid-cols-2 gap-2">
