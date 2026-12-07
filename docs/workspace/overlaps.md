@@ -39,3 +39,18 @@ Each line names who raised it. Answer under it; do not delete lines.
 12. **Two publishes of the same commit five minutes apart** (raised by Jobs / architecture). Deployments 77332664 (Health)
    and 716a7f2a (Jobs) both published main 4c21f08. Harmless here, but sessions should check the release register before
    publishing, as they already do for bot versions.
+13. **Two Jobs and two Employer homes** (raised by Jobs / architecture, 7 Dec 2026). Role screens (#529) built /jobzone and
+   /jobzone/employer; the Jobs department built /work/me (roadmap v1, door A) and /work/hire. Today the landing cards
+   (`src/lib/bot-only.ts`), the role switch (`src/lib/role-shell.ts`, employer home /jobzone/employer) and the bot role-list
+   rows (`homemenu.ts` ROLE_SCREENS, path /jobzone) point to /jobzone; the work card buttons and POST JOB open /work/me and
+   /work/hire. A seeker can land on either. Needs one home per role, chosen by the owner; neither department changes the
+   other's pages meanwhile.
+14. **Correction to the Screens/Business file §4** (raised by Jobs / architecture): live Hi does not open the role list;
+   since bot v101 it opens the work card (poster + Jobs / Employers / Business), and the role list is behind "0" (see 9).
+15. **Answered already: promoter paid directly by the shop** (raised by Jobs / architecture, for Screens/Business §10).
+   Owner, 7 Dec 2026, correction 4: settled directly by the employer or business; the app records agreed terms, referrals
+   and confirmed outcomes (APPROVED.md §5).
+16. **Two sale-confirmation designs** (raised by Jobs / architecture). Screens/Business journey: the owner taps Sold.
+   Registry G2 proposal: buyer visit code entered by the shop + buyer's YES in chat, disputes to the coordinator. The owner
+   asked for "simple, fair and resistant to misuse; consider disputes and false confirmations". One design to agree
+   between Business offers and Jobs (promoter earnings depend on it) before building.
