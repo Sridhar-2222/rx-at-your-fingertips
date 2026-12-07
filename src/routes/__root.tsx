@@ -146,7 +146,7 @@ function RootContent() {
   // Bot-only mode (lib/bot-only.ts): every page but the kept few shows the "Chat on WhatsApp" screen; the voice
   // helper (a page feature) is not shown.
   // Tester switch (issue #682 Stage 0.1): approved TEST accounts may open a fixed list of hidden screens again.
-  const { isTester, checking: testerChecking } = useTester(testerMayOpen(pathname));
+  const { isTester, checking: testerChecking } = useTester(testerMayOpen(pathname), queryClient);
   const botScreen = BOT_ONLY && !pageStays(pathname, isTester);
   useEffect(() => {
     registerServiceWorker();
