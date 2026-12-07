@@ -127,6 +127,7 @@ import { Route as ApiDrugScienceRouteImport } from './routes/api/drug-science'
 import { Route as ApiGemmaExplainRouteImport } from './routes/api/gemma-explain'
 import { Route as ApiGemmaReadRouteImport } from './routes/api/gemma-read'
 import { Route as ApiGoRouteImport } from './routes/api/go'
+import { Route as ApiLiveTokenRouteImport } from './routes/api/live-token'
 import { Route as ApiOpenaiReadRouteImport } from './routes/api/openai-read'
 import { Route as ApiPushAckRouteImport } from './routes/api/push-ack'
 import { Route as ApiPushBizOrderRouteImport } from './routes/api/push-biz-order'
@@ -854,6 +855,11 @@ const ApiGoRoute = ApiGoRouteImport.update({
   path: '/api/go',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiLiveTokenRoute = ApiLiveTokenRouteImport.update({
+  id: '/api/live-token',
+  path: '/api/live-token',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiOpenaiReadRoute = ApiOpenaiReadRouteImport.update({
   id: '/api/openai-read',
   path: '/api/openai-read',
@@ -1540,6 +1546,7 @@ export interface FileRoutesByFullPath {
   '/api/gemma-explain': typeof ApiGemmaExplainRoute
   '/api/gemma-read': typeof ApiGemmaReadRoute
   '/api/go': typeof ApiGoRoute
+  '/api/live-token': typeof ApiLiveTokenRoute
   '/api/openai-read': typeof ApiOpenaiReadRoute
   '/api/push-ack': typeof ApiPushAckRoute
   '/api/push-biz-order': typeof ApiPushBizOrderRoute
@@ -1766,6 +1773,7 @@ export interface FileRoutesByTo {
   '/api/gemma-explain': typeof ApiGemmaExplainRoute
   '/api/gemma-read': typeof ApiGemmaReadRoute
   '/api/go': typeof ApiGoRoute
+  '/api/live-token': typeof ApiLiveTokenRoute
   '/api/openai-read': typeof ApiOpenaiReadRoute
   '/api/push-ack': typeof ApiPushAckRoute
   '/api/push-biz-order': typeof ApiPushBizOrderRoute
@@ -1994,6 +2002,7 @@ export interface FileRoutesById {
   '/api/gemma-explain': typeof ApiGemmaExplainRoute
   '/api/gemma-read': typeof ApiGemmaReadRoute
   '/api/go': typeof ApiGoRoute
+  '/api/live-token': typeof ApiLiveTokenRoute
   '/api/openai-read': typeof ApiOpenaiReadRoute
   '/api/push-ack': typeof ApiPushAckRoute
   '/api/push-biz-order': typeof ApiPushBizOrderRoute
@@ -2222,6 +2231,7 @@ export interface FileRouteTypes {
     | '/api/gemma-explain'
     | '/api/gemma-read'
     | '/api/go'
+    | '/api/live-token'
     | '/api/openai-read'
     | '/api/push-ack'
     | '/api/push-biz-order'
@@ -2448,6 +2458,7 @@ export interface FileRouteTypes {
     | '/api/gemma-explain'
     | '/api/gemma-read'
     | '/api/go'
+    | '/api/live-token'
     | '/api/openai-read'
     | '/api/push-ack'
     | '/api/push-biz-order'
@@ -2675,6 +2686,7 @@ export interface FileRouteTypes {
     | '/api/gemma-explain'
     | '/api/gemma-read'
     | '/api/go'
+    | '/api/live-token'
     | '/api/openai-read'
     | '/api/push-ack'
     | '/api/push-biz-order'
@@ -2835,6 +2847,7 @@ export interface RootRouteChildren {
   ApiGemmaExplainRoute: typeof ApiGemmaExplainRoute
   ApiGemmaReadRoute: typeof ApiGemmaReadRoute
   ApiGoRoute: typeof ApiGoRoute
+  ApiLiveTokenRoute: typeof ApiLiveTokenRoute
   ApiOpenaiReadRoute: typeof ApiOpenaiReadRoute
   ApiPushAckRoute: typeof ApiPushAckRoute
   ApiPushBizOrderRoute: typeof ApiPushBizOrderRoute
@@ -3726,6 +3739,13 @@ declare module '@tanstack/react-router' {
       path: '/api/go'
       fullPath: '/api/go'
       preLoaderRoute: typeof ApiGoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/live-token': {
+      id: '/api/live-token'
+      path: '/api/live-token'
+      fullPath: '/api/live-token'
+      preLoaderRoute: typeof ApiLiveTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/openai-read': {
@@ -4765,6 +4785,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiGemmaExplainRoute: ApiGemmaExplainRoute,
   ApiGemmaReadRoute: ApiGemmaReadRoute,
   ApiGoRoute: ApiGoRoute,
+  ApiLiveTokenRoute: ApiLiveTokenRoute,
   ApiOpenaiReadRoute: ApiOpenaiReadRoute,
   ApiPushAckRoute: ApiPushAckRoute,
   ApiPushBizOrderRoute: ApiPushBizOrderRoute,

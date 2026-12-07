@@ -46,7 +46,12 @@ Tests: `bun test src/lib/biz-exec` → 23 pass, 0 fail, 601 checks (incl. 162 ne
 ## 4. Next job cards (in order)
 
 1. **BX-1 Private rules + availability tables** (migration, additive, dry run first): `bz_rules` (price rules, escalation; owner-only RLS, never readable by anon), `bz_availability` (subject, date, window). Needs owner "apply".
-2. **BX-2 Live voice route**: `/api/live-token` (signed-in owner or valid talk session only) issuing a short-lived Gemini Live token; rate limit per business per day; spending cap. Then `/talk/<word>` switches to continuous voice behind the flag, keeping the current record-and-answer page as fallback.
+2. **BX-2 Live voice** — server part DONE on branch `claude/bx2-live-voice` (switched off):
+   - `/api/live-token` (no sign-in for customers): checks the switch, reads the business's saved facts with `biz_talk_read`, counts the call with `bz_live_claim` BEFORE asking Google (fails closed), then gets a one-use Gemini Live token whose instructions are LOCKED server-side (facts only, booking = request, no limits disclosed, hospital: no diagnosis/medicines, emergency → 108). Pharmacies are not allowed. One token = one call of at most 15 minutes, must start within 1 minute.
+   - Migration `20261207060000_bz_live_voice_usage.sql` (additive, listed in pending-migrations.txt, NOT applied): `bz_live_usage` + `bz_live_claim` (per business per India day, service role only). SQL tests `99zzg_bz_live_voice.sql` 10/10.
+   - Switch (Lovable secrets, owner): `BIZ_LIVE_VOICE=on`, `LIVE_VOICE_DAILY_CAP` (e.g. 20), optional `LIVE_VOICE_MODEL`. Uses the existing `GEMINI_API_KEY` and `RXF_SERVICE_KEY`.
+   - Still to do (BX-2b): the talk-page microphone/speaker client (16 kHz mic stream in, 24 kHz audio out, interruptions, reconnect), first real test to confirm the socket address, then owner phone test.
+   Original card:  `/api/live-token` (signed-in owner or valid talk session only) issuing a short-lived Gemini Live token; rate limit per business per day; spending cap. Then `/talk/<word>` switches to continuous voice behind the flag, keeping the current record-and-answer page as fallback.
 3. **BX-3 WhatsApp → page context transfer**: one-time token from `bizvoice.ts`, last 5 turns, expires in 10 min; bundle to the coordinator (సూత్రధారి) — this session does not deploy the bot.
 4. **BX-4 AI Training Centre screen**: one question at a time, voice or typing, photo/PDF/Excel upload read into drafts, owner verifies each draft; progress bar; uses `knowledge.ts`.
 5. **BX-5 Owner home (six options)** + voice admin using `owner-update.ts`.
