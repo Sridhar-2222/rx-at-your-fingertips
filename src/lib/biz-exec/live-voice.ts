@@ -3,6 +3,7 @@
 // (liveConnectConstraints), so the phone talks to Gemini directly but cannot change what the AI is told, and the
 // Gemini key never leaves the server. OFF unless BIZ_LIVE_VOICE=on and a daily cap is set (spending control).
 import type { KbRow } from "@/lib/talk-biz";
+import { liveWords } from "./flags";
 
 /** Model and socket from Google's ephemeral-token docs (Preview). LIVE_VOICE_MODEL overrides the model. */
 export const LIVE_MODEL = "models/gemini-3.8-live";
@@ -17,7 +18,21 @@ const KB_MAX = 12000;
 export const CALL_MINUTES = 15; // one token = at most one 15-minute call
 const START_SECONDS = 60; //      the call must start within a minute
 
-export type LiveSwitch = { on: true; cap: number; model: string } | { on: false; why: "off" | "no_cap" | "bad_model" };
+export type LiveSwitch = { on: true; cap: number; model: string; words: Set<string> | null } | { on: false; why: "off" | "no_cap" | "bad_model" };
+
+/** First live test (owner "go", 7 Dec 2026): ON for the demo hospital only, 5 calls a day. These are not secrets, so
+ *  they live here; a Lovable secret with the same name overrides (e.g. BIZ_LIVE_VOICE=off stops calls at once). */
+export const LIVE_DEFAULTS: Record<string, string> = { BIZ_LIVE_VOICE: "on", LIVE_VOICE_DAILY_CAP: "5", LIVE_VOICE_WORDS: "demo" };
+
+/** Defaults with any non-empty server setting on top. */
+export function liveEnv(env: Record<string, string | undefined>): Record<string, string | undefined> {
+  const out: Record<string, string | undefined> = { ...LIVE_DEFAULTS };
+  for (const k of [...Object.keys(LIVE_DEFAULTS), "LIVE_VOICE_MODEL"]) {
+    const v = env[k]?.trim();
+    if (v) out[k] = v;
+  }
+  return out;
+}
 
 export function liveSwitch(env: Record<string, string | undefined>): LiveSwitch {
   if (env["BIZ_LIVE_VOICE"]?.trim() !== "on") return { on: false, why: "off" };
@@ -25,7 +40,9 @@ export function liveSwitch(env: Record<string, string | undefined>): LiveSwitch 
   if (!Number.isInteger(cap) || cap < 1 || cap > 2000) return { on: false, why: "no_cap" };
   const model = env["LIVE_VOICE_MODEL"]?.trim() || LIVE_MODEL;
   if (!/^models\/[a-z0-9.-]{3,60}$/.test(model)) return { on: false, why: "bad_model" };
-  return { on: true, cap, model };
+  // LIVE_VOICE_WORDS (optional): only these businesses get tokens, e.g. "demo" for the first test.
+  const words = env["LIVE_VOICE_WORDS"]?.trim() ? liveWords(env["LIVE_VOICE_WORDS"]) : null;
+  return { on: true, cap, model, words };
 }
 
 export const validWord = (w: unknown): w is string => typeof w === "string" && /^[a-z0-9]{3,20}$/.test(w.trim().toLowerCase());

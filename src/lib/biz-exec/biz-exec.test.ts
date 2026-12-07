@@ -3,7 +3,7 @@ import { CORE, EXTRA, INDUSTRIES, NO_CLINICAL_ADVICE, industryOf, questionsFor }
 import { canLearn, gaps, missedTopics, nextQuestion, placeAnswer, progress } from "./knowledge";
 import { type PriceRule, checkRule, decide, leaksLimit, lowestAllowed } from "./negotiation";
 import { confirmAnswer, parseOwnerUpdate, readBack } from "./owner-update";
-import { bizExecOn } from "./flags";
+import { bizExecOn, liveWords } from "./flags";
 
 describe("industries", () => {
   test("every industry has unique question ids and all three languages", () => {
@@ -134,4 +134,9 @@ describe("owner voice update", () => {
 test("feature flag is off by default", () => {
   expect(bizExecOn(undefined)).toBe(false);
   expect(bizExecOn({ VITE_BIZ_EXEC: "on" })).toBe(true);
+});
+
+test("live call words: only clean business words", () => {
+  expect([...liveWords("demo, Surya ,no way,ab")]).toEqual(["demo", "surya"]);
+  expect(liveWords(undefined).size).toBe(0);
 });
