@@ -120,6 +120,7 @@ Helpers merge to `main` on green Checks. Only the owner publishes (Lovable Publi
 - Sai Stock is a separate live app on a different Supabase (zpbpacxsmztxtgnvigto) — do not touch.
 
 ## Log (newest first)
+- 7 Dec 2026 · Claude (branch `claude/bharosa-black-app`) · Owner answer 7: NO human photographs anywhere in the app (screens included), including AI-style human photos. Vector icons only. Recorded in the spec, section 18. The first sentence of this answer was unclear; owner to confirm what it referred to.
 - 7 Dec 2026 · Claude (branch `claude/bharosa-black-app`) · Owner answer 6: patients pay nothing (only their mobile data); chemists and pharmacists pay for the service. Pharmacist pricing still to set. Recorded in the spec, section 18.
 - 7 Dec 2026 · Claude (branch `claude/bharosa-black-app`, baton taken) · Owner answers: black background across all pages; Bharose AI (భరోసే ఏఐ) name across the app; every pharmacy enquiry answered by a chemist at low price, with a generic option. Built: /bharosa patient screen (existing Say it + tiles to existing screens; unbuilt tiles say "Not built yet"); black tokens in styles.css.
   shared: src/styles.css (colour tokens for :root and html.fv-theme now black); src/lib/bot-only.ts (/bharosa added to KEPT_PATHS).
