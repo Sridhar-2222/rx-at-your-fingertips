@@ -436,7 +436,7 @@ Deno.test("v104 one loop: the 💊 My chemist row, MY CHEMIST and 'My chemist.' 
   }
 });
 
-Deno.test("v105 X1: the Business door is ONE link for everyone; v102's chat menu (catalogue, orders, khata) never runs", async () => {
+Deno.test("v107 X1: the Business door is ONE link for everyone; v102's chat menu (catalogue, orders, khata) never runs", async () => {
   const tap = (id: string, bid: string) => JSON.stringify({ entry: [{ changes: [{ value: { metadata: { phone_number_id: "1" }, messages: [{ id, from: "919000000001", type: "interactive", interactive: { type: "button_reply", button_reply: { id: bid, title: "x" } } }] } }] }] });
   const img = (id: string) => JSON.stringify({ entry: [{ changes: [{ value: { metadata: { phone_number_id: "1" }, messages: [{ id, from: "919000000001", type: "image", image: { id: "IMG9", mime_type: "image/jpeg", caption: "Dolo 650 30" }, timestamp: "1792234791" }] } }] }] });
   // a linked owner of a business that registered as a kirana (the bypass the owner asked us to close)
@@ -473,4 +473,13 @@ Deno.test("v105 X1: the Business door is ONE link for everyone; v102's chat menu
     assertEquals(f.out.length, 1, what);
     assertEquals(cleared, waiting ? 1 : 0, what);
   }
+});
+
+Deno.test("v105 VOICE TEST through the handler: text line + one audio, uploaded once", async () => {
+  const f = fake(); let asked = 0;
+  f.deps.jobs = { async page() { return null; }, async pages() { return []; } } as Deps["jobs"];
+  f.deps.voiceClip = async () => { asked++; return "555444"; };
+  assertEquals(await post(f, body("vt1", "VOICE TEST")), 200);
+  assertEquals(asked, 1);
+  assertEquals(f.out.length, 2);
 });

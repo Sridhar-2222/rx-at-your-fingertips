@@ -19,7 +19,7 @@ The owner's approval is needed for every production deployment, migration and pu
 
 | Part | Live | Detail | Rollback |
 | --- | --- | --- | --- |
-| WhatsApp bot | **v104** (v103 + 💊 My chemist row on the Hi list) | smooth-responder version 164; CODE_ID v104_b64; sha e82a4e87…cc06; client "Tg"; bundle row md5 b8a96ab9…96d2 | v103: v103_b64, 8aff3a5e…, "Tg" (version 163) |
+| WhatsApp bot | **v106** (v105 with the VOICE TEST clip in an Indian accent) | smooth-responder version 166; CODE_ID v106_b64; sha 59fb50ea…01f3; client "Lg"; bundle row md5 0cd4d9ee…d3b5 | v105: v105_b64, d82ba283…, "Lg" (version 165) |
 | App (Lovable) | main 4c21f08 (PR #701 one loop; also carries SX batch 4 #700, BX #697, docs #702, security #703) | Lovable deployment 77332664-c889-547a-9c1b-a4aad8e28fad, 7 Dec ~18:45 IST, published right after c8eb7a2d (main 1321508c); live bundle index-CJQSimeH.js checked 18:55 IST. Same commit published again ~18:50 IST as deployment 716a7f2a (Jobs / architecture session, owner "publish"); masked PIN bar checked live | Previous deployment c8eb7a2d (SX session) |
 
 ## Conflicts found (7 Dec 2026)
@@ -49,8 +49,11 @@ The owner's approval is needed for every production deployment, migration and pu
 
 | Date (IST) | What | Who | Approved by owner |
 | --- | --- | --- | --- |
+| 7 Dec 2026 ~23:10 | Bot v106 live: VOICE TEST clip now an Indian accent (Kannada eSpeak voice reading the sentence in Kannada letters; media at pinned commit bd85b2a, SHA-256 e3c3993e…). Owner heard v105 at 22:58 (text + audio delivered and read). Deno 403; smoke 403/200/401/403; live 403/401/403 | Bharose Health session | "Change it to indian accent" → "Use indian voice" (23:00) |
+| 7 Dec 2026 ~23:05 | Bot v105 live: VOICE TEST / వాయిస్ టెస్ట్ sends one fixed voice clip (Hi Karn ×10, offline eSpeak, repo media at pinned commit 00767f9, SHA-256 checked, uploaded to Meta as audio/ogg). Base 5df4dd2 rebuilt to live v104 exactly; Deno 403; smoke 403/200/401/403; live 403/401/403 | Bharose Health session | "Play an whatsapp audio through BOT" → "Just test it now" → "అప్పుడు వాయిస్ టెస్ట్" (22:53) |
 | 7 Dec 2026 ~21:45 | Migration 20261207161554_wa_pin LIVE (PIN sign-in) + app publish (mock interview in app, PIN) | Jobs & Employers session | "Apply the migration, merge and publish" |
-| 7 Dec 2026 ~20:00 | **RESERVED v105** — X1 safety correction: Business door = one link; v102 chat menu (catalogue, orders, khata) retired; old biz.* buttons and waiting catalogue steps get the link. Built on live v104 source (branch claude/bot-v105-biz-door). BUILT, not stored, not deployed | 🟣 Dept 02 | X1 approved in principle ("Approved safety correction"); final release approval after the corrected journey is shown; Meta/Coordinator lane deploys |
+| 7 Dec 2026 ~21:45 | Migration 20261207161554_wa_pin LIVE (PIN sign-in) + app publish (mock interview in app, PIN) | Jobs & Employers session | "Apply the migration, merge and publish" |
+| 7 Dec 2026 ~23:15 | **RESERVED v107** (first reserved as v105 at ~20:00 on its branch; that number was then used by the VOICE TEST release) — X1 safety correction: Business door = one link; v102 chat menu (catalogue, orders, khata) retired; old biz.* buttons and waiting catalogue steps get the link. Rebuilt on live v106 source (branch claude/bot-v105-biz-door). BUILT, not stored, not deployed | 🟣 Dept 02 | Owner "Approve V105" (7 Dec 2026 23:09 IST) = final release approval of this correction; Meta/Coordinator lane deploys |
 | 7 Dec 2026 ~19:32 | Bot v104 live: 💊 My chemist row on the Hi list (Hi → 0 → row), "Hi my chemist", MY CHEMIST with end marks. Built from main e03af09 = v103 source + this only; Deno 398 incl. full-handler row tap; smoke 403/200/401/403; live 403/401/403 | Bharose Health session | "approve bot v104" (19:31), after the owner's phone test sent Hi and found no button |
 | 7 Dec 2026 ~18:50 | Bot v103 live (MY CHEMIST / నా కెమిస్ట్ → signed-in /go link to /my-shops). Base 2b1fa08 rebuilt to live v102 sha exactly, so only this word is new. Row fetched by pg_net from the branch commit and md5-checked; smoke 403/200/401/403; live 403/401/403 | Bharose Health (Chemist / Patient / Distributor) session | "deploy the mychemist word" (18:46) |
 | 7 Dec 2026 ~18:45 | App publish: PR #701 one loop (join + My shops open, weekly count) | Bharose Health session | "Approve G — open the loop" |
