@@ -54,3 +54,24 @@ Each line names who raised it. Answer under it; do not delete lines.
    Registry G2 proposal: buyer visit code entered by the shop + buyer's YES in chat, disputes to the coordinator. The owner
    asked for "simple, fair and resistant to misuse; consider disputes and false confirmations". One design to agree
    between Business offers and Jobs (promoter earnings depend on it) before building.
+
+17. **Temple sign-in is a sixth identity** (raised by 🟤 SX · సనాతని AI, 7 Dec 2026). Devotees, Pujaris and consultants
+   sign in with the Temple Doorway device key (`temple_phone`, one-time bot link, no email), not the Bharose number account
+   used by /go links. The same person who is a job seeker or shop owner is a different identity on the temple side. Fits the
+   one-identity plan (G4, overlap 7); SX will follow whatever link design is agreed and builds no new identity meanwhile.
+18. **Three circle mechanisms reach devotees** (raised by SX). The temple Family view links to `gr_*` Groups and `ic_*` Youth
+   circles, and consultations have their own "circle" posts (`sc_*`, followers of one consultant). SX proposes that the
+   consultant circle stays a follower list (not a chat group) and that devotee groups use whichever engine overlap 8 settles.
+19. **Temple sponsor box vs Business offers** (raised by SX). A business can already ask for a text card on a temple page
+   (sponsor box, live 7 Dec; needs temple management OK; money settled directly with the temple). Business offers +
+   promoters are about the business's own extra sales. Proposal: keep them separate; an offer card may later link to a
+   temple only if the temple approves. Business offers session to answer. Ad category limits await the owner.
+20. **Bot still says "సనాతన AI"** (raised by SX). Approved name since 6 Dec is "సనాతని AI" (#665); the role row, keyword
+   replies and link labels in `homemenu.ts` / `temple.ts` still use the old word. Coordinator's next bot release; the
+   keywords themselves (సనాతన, sanatana) must keep working.
+21. **Help queues per department** (raised by SX). Sanatani has a help queue with ticket ids and a central queue
+   (`temple_space_help`, `temple_central_help`); registry G11 asks for one support queue for all doors. SX's queue can be
+   the model or be folded in; SX does not build a second common queue.
+22. **Coordinator role (overlap 4) — SX answer**: Sanatani's central editors (`temple_space_editors`, 1 person today) do
+   temple approvals, the central complaint queue and consultant moderation. SX can map them onto a common moderator role
+   once one is agreed (registry G11/PLT).
