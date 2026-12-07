@@ -1,0 +1,21 @@
+ID,Kind,Department,What,Why it matters,Action
+G1,Missing connection,Business,Offer posting and Today's offers feed,Core of the Business purpose; nothing built,Build first in the Business pilot
+G2,Missing connection,"Business, Jobs","Promoter terms, referral record, buyer visit code, two-sided confirmation, disputes",Without it no fair payout. Proposal: promoter link → buyer taps I'm coming → 4-digit visit code (one per buyer per offer) → shop enters code and amount → buyer gets YES/NO in chat → both agree = confirmed; disagreement = dispute to coordinator within 48 h; promoter cannot be the buyer (different number); repeated disputes lower a shop's Spotlight turn,Owner to approve the design
+G3,Missing connection,Common,Hi opens the jobs card for everyone,"Chemist, Sanatani and others sit behind 0; contradicts 'Jobs is not the sole source'","Hi shows the role list, last-used role first (next bot release)"
+G4,Missing connection,Common,One identity across departments,Temple sign-in key separate; three business identities with no shared id,Link plan in security PR (investigation)
+G5,Duplicate,Circles,"Two Circle systems (gr_* app: 19 groups, 0 members; ic_* bot: 8 circles, 1 member, 9 posts) + stand_circles (4)",Breaks no-duplicate rule,"One engine on gr_*; bot reads/writes the same tables; plan in security PR, migration later with approval"
+G6,Missing connection,Bharose Store,"Showcase shelf for products, services, talents, knowledge, contributions",Store is documents only,Build after Circles engine
+G7,Missing connection,Jobs,Employers door not in numbered layout; part-time/today/promotion tabs; mark filled,Seekers and employers see different patterns,Rebuild door B
+G8,Missing role,Business,Coordinator,Disputes and onboarding need a person,Owner to define terms
+G9,Missing role,Community,"Homemaker, artist, volunteer entries",No way in,Use existing doors with a start page
+G10,Missing role,Bharose / Sanatani,Diagnostic centre; institutions,No pages,Department sessions
+G11,Missing connection,Platform,Moderator role and one support queue for all doors,Tickets only in Sanatani,Common queue
+G12,Release,Platform,"Repo loader says v101; live bot is v102 (version 162, deployed 7 Dec 12:32 UTC by Dept 02)",Sessions build on the wrong base,Release register (this PR)
+G13,Cost,Common,"WhatsApp service messages above 1,000 per number per month are charged from 1 Oct 2026 (Meta documentation)",Bot-heavy flows cost money at scale; India rate and our account's billing not yet seen,Owner/Pritam to check WhatsApp Manager billing; count monthly messages
+G14,Hidden,Bharose,"Hospital, doctor, patient, distributor journeys behind tester switch",Cannot be tested by real users,Chemist session
+U1,Unnecessary,Business,"Business dashboard (khata, bills, orders, suppliers) on the ordinary path",Owner: not business administration,Hide from ordinary business users; keep code and data (approved)
+U2,Unnecessary,Business,"Live bot v102 Business menu (khata today, open orders, catalogue)",Conventional tools in chat,"Replace with offer posting in the next bot release, with approval"
+U3,Security,Common,PIN banner on every page,Anyone seeing a screen learns the PIN,Masked; tap to show for 10 seconds (security PR)
+U4,Unnecessary,Jobs,Coming soon rows on the user's path,Dead buttons,Hide from users; keep on team roadmap
+U5,Unnecessary,Business,"AI Training Centre open to any signed-in user (self-service, 2 businesses each)",Confuses shops; creates ownerless rows (5 of 6 bz_businesses have no owner),Show only to owners of a bz business or platform owner (security PR)
+U6,Unnecessary,Common,/screens shows every role's home to anyone signed in,Confusing; demo surface,Keep for testers and owner only
