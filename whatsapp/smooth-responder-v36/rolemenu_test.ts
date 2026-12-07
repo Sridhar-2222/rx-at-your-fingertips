@@ -15,7 +15,7 @@ function fake(desk: "yes" | "not_linked" | "no_shop" = "yes") {
 const textOf = (r: { text?: string }[] | undefined) => (r ?? []).map((x) => x.text ?? "").join("\n");
 
 /** Every word the bot answers today (v36). A row must carry one of them, so a tap always gets a chat answer. */
-const CHAT_WORDS = ["TODAY", "MONEY", "DUES", "STAFF", "GST", "MY PAPERS", "HOSPITALS", "AUTO", "LATER", "SEVA", "JOBS", "SHOP", "MYSHOP"];
+const CHAT_WORDS = ["TODAY", "MONEY", "DUES", "STAFF", "GST", "MY PAPERS", "HOSPITALS", "AUTO", "LATER", "SEVA", "JOBS", "SHOP", "MYSHOP", "REG"];
 
 Deno.test("rolemenu v36: a front-desk role choice opens that role's chat menu and is remembered", async () => {
   const f = fake();

@@ -75,6 +75,7 @@ import { handleTemple, type TempleOps, type TEvent, type Temple, type TUser } fr
 import { EMERGENCY_TYPES, handleCare, type CareOps, type Hospital } from "./care.ts";
 /** v36: district names of the hospital directory, read once per warm instance. */
 let districtCache: string[] | null = null;
+import { handleHosp, type HospOps, type RegState } from "./hospital.ts";
 import { handleChem, type AddResult, type ChemOps, type ChemRaw, type ChemShop, type ChemState } from "./chemist.ts";
 
 export type Env = (k: string) => string | undefined;
@@ -88,6 +89,8 @@ export type Deps = {
   care?: CareOps;
   /** v35: chemist / distributor desk in chat (TODAY, MONEY, DUES, STAFF, GST). */
   chem?: ChemOps;
+  /** v101: REG — hospital / clinic staff register a patient in one line (hospital.ts, wa_reg_patient). */
+  hosp?: HospOps;
   /** v89: mock interview in chat (mock.ts). */
   mock?: MockOps;
   kaJoin?: KaJoinOps;
@@ -338,7 +341,7 @@ export async function processRow(id: number, deps0: Deps, env: Env) {
       return v;
     } : voiceBase;
     // v52 refactor: the same test as the old `a || b || …` chain, as one list (order of the checks does not matter: no side effects).
-    const anyService = [deps.biz, deps.jobzone, deps.temple, deps.classes, deps.icircles, deps.kids, deps.circle, deps.care, deps.chem, deps.mock, deps.chemai, deps.rolemenu, deps.bizmenu, deps.drivers, deps.waJobs, deps.hj, deps.vault, deps.jobs, deps.kaJoin, ops, seva, shops, autos, later, deps.guard].some(Boolean);
+    const anyService = [deps.biz, deps.jobzone, deps.temple, deps.classes, deps.icircles, deps.kids, deps.circle, deps.care, deps.hosp, deps.chem, deps.mock, deps.chemai, deps.rolemenu, deps.bizmenu, deps.drivers, deps.waJobs, deps.hj, deps.vault, deps.jobs, deps.kaJoin, ops, seva, shops, autos, later, deps.guard].some(Boolean);
     const hookInner = anyService ? async (m: Parameters<typeof handleOps>[0], lang: Lang) => {
       // v18: a held number starts nothing (no ride search, shop, Seva or Vault step) and gets no reply.
       if (held.has(m.from)) return null;
@@ -401,6 +404,9 @@ export async function processRow(id: number, deps0: Deps, env: Env) {
           : undefined;
         if (pg !== undefined) return pg;
       }
+      // v101: REG (hospital staff register a patient; its own yes/no step while it waits).
+      const hr = deps.hosp ? await handleHosp(m, lang, deps.hosp) : undefined;
+      if (hr !== undefined) return hr;
       // v36: hospital and ambulance numbers in chat (HOSPITAL [district or town], 7 on the front desk).
       const cr = deps.care ? await handleCare(m, lang, deps.care) : undefined;
       if (cr !== undefined) return cr;
@@ -1952,6 +1958,32 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
     async clear(n) { must(await db.from("wa_pending").delete().eq("wa_number", n).eq("action", "chem")); },
     today() { return new Date(Date.now() + 330 * 60_000).toISOString().slice(0, 10); },
   };
+  // v101: REG. State in wa_pending 'hreg' (15 minutes); saving is wa_reg_patient (service role, acts as the staff member).
+  const hosp: HospOps = {
+    async state(n) {
+      const r = must(await db.from("wa_pending").select("action, payload, expires_at").eq("wa_number", n).maybeSingle()).data;
+      if (!r || r.action !== "hreg" || new Date(r.expires_at).getTime() < Date.now()) return null;
+      return r.payload as RegState;
+    },
+    async setState(n, st) {
+      const r = must(await db.from("wa_pending").select("action, expires_at").eq("wa_number", n).maybeSingle()).data;
+      if (r && r.action !== "hreg" && new Date(r.expires_at).getTime() > Date.now()) return false; // never replace another step
+      must(await db.from("wa_pending").upsert({ wa_number: n, action: "hreg", payload: st, expires_at: new Date(Date.now() + 15 * 60_000).toISOString() }));
+      return true;
+    },
+    async clear(n) { must(await db.from("wa_pending").delete().eq("wa_number", n).eq("action", "hreg")); },
+    async register(n, reg) {
+      const r = await db.rpc("wa_reg_patient", { p_number: n, p_name: reg.name, p_age: reg.age, p_place: reg.place, p_phone: reg.phone });
+      if (r.error) {
+        const msg = String(r.error.message);
+        const known = (["not_linked", "not_hospital_staff", "name_needed"] as const).find((e) => msg.includes(e));
+        log("wa_reg_error", { kind: known ?? "failed" });
+        return known ?? "failed";
+      }
+      log("wa_reg_saved", {});
+      return r.data as { code: string; hospital: string };
+    },
+  };
   // v36: hospital phone numbers from the public directory (same table and rules as the transport page).
   const care: CareOps = {
     async districts() {
@@ -1991,6 +2023,7 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
       },
     },
     care,
+    hosp,
     chem,
     mock,
     // v87: Chemist AI → Rx Desk (one-time signed-in link for a linked shop member; words wait for any open step).

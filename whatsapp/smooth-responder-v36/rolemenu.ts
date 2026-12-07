@@ -31,6 +31,8 @@ const later: RoleItem = { title: ["తర్వాతకు ఆటో", "Auto fo
 const seva: RoleItem = { title: ["సేవలు, సహాయకులు", "Helpers & services"], note: ["పనివారు, అద్దె, రవాణా", "Workers, rent, transport"], chat: "SEVA" };
 const jobs: RoleItem = { title: ["ఉద్యోగాలు", "Jobs"], note: ["ఉద్యోగం వెతకండి లేదా ఇవ్వండి", "Find a job or hire"], chat: "JOBS" };
 const hire: RoleItem = { title: ["సిబ్బందిని తీసుకోండి", "Hire staff"], note: ["ఉద్యోగ ప్రకటన ఇవ్వండి", "Post a job"], chat: "JOBS" };
+// v101: hospital / clinic staff register a patient in one line (hospital.ts; needs a linked hospital staff account).
+const reg: RoleItem = { title: ["పేషెంట్ నమోదు", "Register a patient"], note: ["REG పేరు వయసు ఊరు ఫోన్", "REG name age place phone"], chat: "REG" };
 const desk = (title: T2, note: T2, chat: string): RoleItem => ({ title, note, chat, desk: true });
 const today = desk(["ఈరోజు పనులు", "Today's list"], ["డబ్బు, బాకీలు, GST", "Money, dues and GST"], "TODAY");
 const money = desk(["డబ్బు", "Money"], ["అమ్మకాలు, కొనుగోళ్లు, చివరి చెల్లింపు", "Sales, purchases, last payment"], "MONEY");
@@ -44,7 +46,7 @@ export const ROLE_MENUS: Record<MenuRole, { name: T2; items: RoleItem[] }> = {
   chemist: { name: ["మెడికల్ షాప్", "Medical shop"], items: [today, money, dues, staff, gst, papers, hire] },
   distributor: { name: ["డిస్ట్రిబ్యూటర్", "Distributor"], items: [today, money, dues, staff, gst, papers, hire] },
   doctor: { name: ["డాక్టర్ / క్లినిక్", "Doctor / clinic"], items: [hire, papers, seva, hospital] },
-  hospital: { name: ["ఆసుపత్రి", "Hospital"], items: [hire, papers, seva] },
+  hospital: { name: ["ఆసుపత్రి", "Hospital"], items: [reg, hire, papers, seva] },
   business: { name: ["ఇతర షాప్ / వ్యాపారం", "Other shop / business"], items: [
     { title: ["వాట్సాప్‌లో నా షాప్", "My shop on WhatsApp"], note: ["ఫోటో + ధర పంపితే షాప్‌లో చేరుతుంది", "Send a photo + price to add it"], chat: "SHOP" },
     { title: ["కస్టమర్ అభ్యర్థనలు", "Customer requests"], note: ["ఎవరు ఏమి అడిగారు", "Who asked for what"], chat: "MYSHOP" },
