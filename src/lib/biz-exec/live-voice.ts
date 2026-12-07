@@ -20,6 +20,20 @@ const START_SECONDS = 60; //      the call must start within a minute
 
 export type LiveSwitch = { on: true; cap: number; model: string; words: Set<string> | null } | { on: false; why: "off" | "no_cap" | "bad_model" };
 
+/** First live test (owner "go", 7 Dec 2026): ON for the demo hospital only, 5 calls a day. These are not secrets, so
+ *  they live here; a Lovable secret with the same name overrides (e.g. BIZ_LIVE_VOICE=off stops calls at once). */
+export const LIVE_DEFAULTS: Record<string, string> = { BIZ_LIVE_VOICE: "on", LIVE_VOICE_DAILY_CAP: "5", LIVE_VOICE_WORDS: "demo" };
+
+/** Defaults with any non-empty server setting on top. */
+export function liveEnv(env: Record<string, string | undefined>): Record<string, string | undefined> {
+  const out: Record<string, string | undefined> = { ...LIVE_DEFAULTS };
+  for (const k of [...Object.keys(LIVE_DEFAULTS), "LIVE_VOICE_MODEL"]) {
+    const v = env[k]?.trim();
+    if (v) out[k] = v;
+  }
+  return out;
+}
+
 export function liveSwitch(env: Record<string, string | undefined>): LiveSwitch {
   if (env["BIZ_LIVE_VOICE"]?.trim() !== "on") return { on: false, why: "off" };
   const cap = Number(env["LIVE_VOICE_DAILY_CAP"]?.trim());

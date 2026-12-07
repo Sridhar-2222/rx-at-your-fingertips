@@ -69,4 +69,4 @@ Tests: `bun test src/lib/biz-exec` → 23 pass, 0 fail, 601 checks (incl. 162 ne
 
 - Push access granted 7 Dec 2026 (owner "Allow GitHub push").
 - WAITING-OWNER: "apply" for BX-1 when ready (additive migration, rollback lines kept).
-- WAITING-OWNER: first live test — Lovable secrets BIZ_LIVE_VOICE=on, LIVE_VOICE_DAILY_CAP=5, LIVE_VOICE_WORDS=demo; publish; phone test on /talk/demo.
+- First live test ON (owner "go", 7 Dec 2026): settings live in code (`LIVE_DEFAULTS` in live-voice.ts: on, 5 calls a day, demo only); a Lovable secret with the same name overrides (BIZ_LIVE_VOICE=off stops calls). WAITING-OWNER: phone test on /talk/demo.
