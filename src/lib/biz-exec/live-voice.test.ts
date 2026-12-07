@@ -11,7 +11,8 @@ describe("switch", () => {
     expect(liveSwitch({})).toEqual({ on: false, why: "off" });
     expect(liveSwitch({ BIZ_LIVE_VOICE: "on" })).toEqual({ on: false, why: "no_cap" });
     expect(liveSwitch({ BIZ_LIVE_VOICE: "on", LIVE_VOICE_DAILY_CAP: "0" })).toEqual({ on: false, why: "no_cap" });
-    expect(liveSwitch({ BIZ_LIVE_VOICE: "on", LIVE_VOICE_DAILY_CAP: "50" })).toEqual({ on: true, cap: 50, model: LIVE_MODEL });
+    expect(liveSwitch({ BIZ_LIVE_VOICE: "on", LIVE_VOICE_DAILY_CAP: "50" })).toEqual({ on: true, cap: 50, model: LIVE_MODEL, words: null });
+    expect(liveSwitch({ BIZ_LIVE_VOICE: "on", LIVE_VOICE_DAILY_CAP: "5", LIVE_VOICE_WORDS: " Demo , bad word,x" })).toEqual({ on: true, cap: 5, model: LIVE_MODEL, words: new Set(["demo"]) });
     expect(liveSwitch({ BIZ_LIVE_VOICE: "on", LIVE_VOICE_DAILY_CAP: "50", LIVE_VOICE_MODEL: "gpt; drop" })).toEqual({ on: false, why: "bad_model" });
   });
   test("business word shape", () => {

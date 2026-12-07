@@ -296,3 +296,10 @@ Not changed: nothing live was altered. Next: owner decisions on ka_members and t
 - [stated] Direction: "Hi" shows one role menu. Workers (job seekers, drivers, labour) finish the whole job step in the bot, including voice notes and the summary check. Every other role gets one link to its app page after one tap. Voice in the app is not decided; keep it in the bot for workers until tested.
 - Demo (simulation, not the live bot, nothing sent): https://claude.ai/artifact/N12dmJJH7VcXyPpwjxhZcq
 - Open before any bot change: the live bot may strip app page links (chatonly.ts, stripPageLinks in v36); only the coordinator deploys the bot; owner written OK needed for deploy.
+
+## 7 Dec 2026 · AI platform decisions taken by Claude on the owner's delegation (owner may reverse any line)
+- Common instructions: stay DRAFT. Claude does not mark anything as reviewed by the owner; that needs the owner's own word. Activation waits for it.
+- New database tables for the training centre: NO for now. Migrations are written as files for review only; nothing is applied to the live project (production change, issue rule).
+- Free AI test calls (existing free Google key only): YES, capped at 200 calls in total, synthetic test inputs only, no real customer or health data, no paid fallback, usage reported on the issues.
+- Paid voice services (Sarvam, Gemini Live, telephony): NO. Needs a cost estimate and the owner's written OK first.
+- ChatGPT module requests: posted on #672, #673, #674. Claude has no direct channel to ChatGPT; the owner or coordinator passes them on.

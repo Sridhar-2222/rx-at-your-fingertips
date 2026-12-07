@@ -1,4 +1,4 @@
--- BX-2 live voice daily cap (20261207060000_bz_live_voice_usage). Synthetic businesses only.
+-- BX-2 live voice daily cap (20261207062444_bz_live_voice_usage, LIVE 7 Dec 2026). Synthetic businesses only.
 reset role;
 insert into public.bz_businesses (word, name, kind) values ('lvdemo', 'Live Demo Hospital', 'hospital'), ('lvoff', 'Closed Demo', 'hotel')
   on conflict (word) do nothing;

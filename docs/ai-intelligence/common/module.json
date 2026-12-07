@@ -1,0 +1,9 @@
+{
+  "id": "common",
+  "version": "2026.12.07.1",
+  "status": "draft",
+  "reviewed_by": null,
+  "reviewed_at": null,
+  "files": ["instructions.md"],
+  "note": "DRAFT from docs/ai-intelligence/README.md 'Common starter instructions'. Not active until the owner reviews it."
+}
