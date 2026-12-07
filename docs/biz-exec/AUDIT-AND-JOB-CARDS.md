@@ -78,3 +78,11 @@ Tests: `bun test src/lib/biz-exec` → 23 pass, 0 fail, 601 checks (incl. 162 ne
 - Demo businesses added on live (test facts marked నమూనా సమాచారం): `hoteldemo` (hotel + function hall, 7 facts), `shopdemo` (electrical/paint shop, 5), `rxdemo` (pharmacy, 5).
 - Calls: up to 30 minutes, with automatic reconnect (resume handle) when Google asks; token allows 3 connections. Daily limit 20 calls across the four demos (`LIVE_DEFAULTS`); page list `VITE_LIVE_WORDS=demo,hoteldemo,shopdemo,rxdemo`.
 
+## 8. Businesses run from the app: switch, limit, owners, Training Centre (7 Dec 2026, owner "build it")
+
+- Migration `20261207120000_bz_app_owners.sql` (additive; pending until the owner says "apply"): `bz_businesses.live_voice` (default off) + `live_cap` (default 20 calls a day), 4 more kinds (diagnostic, education, realestate, automobile), `bz_app_owners` (business ↔ app account), `bz_private` (escalation contact etc., never public), `biz_talk_read` gains `live`, `bz_live_claim` checks the switch and the business's own limit. Owner functions `bz_my_businesses / bz_owner_save / bz_owner_remove / bz_owner_live_off`; platform owner `bz_admin_list / bz_admin_create / bz_admin_add_owner / bz_admin_set_live`. SQL tests `99zzh_bz_app_owners.sql` (39). The four demo pages are switched on by the migration.
+- Screens (signed in, open in bot-only mode): `/biz-exec` (my businesses: progress, live status, link, QR, stop live calls), `/biz-exec/train/<word>` (AI asks the industry questions one at a time; speak or type; check; OK saves; change/remove any answer; private answers marked 🔒), `/biz-exec/admin` (platform owner: create business, link owner by email, live calls on/off + calls a day). Pharmacy questions added to `industries.ts`.
+- Server and talk page read the database switch; until the migration is live they fall back to the four demo pages at 20 calls a day each (`liveGate`, `FALLBACK_WORDS`).
+- Delivery in 24 hours: create the business on `/biz-exec/admin`, link the owner's email (they sign in once first), owner trains on `/biz-exec/train/<word>` (or we fill it), switch live calls on with a limit, share `/talk/<word>` link or QR.
+- Not yet: reading a price-list photo/PDF/Excel into answers; owner's six-option home; per-business call reports.
+

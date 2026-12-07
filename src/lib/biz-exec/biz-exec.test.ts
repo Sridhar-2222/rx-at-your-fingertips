@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { CORE, EXTRA, INDUSTRIES, NO_CLINICAL_ADVICE, industryOf, questionsFor } from "./industries";
+import { CORE, EXTRA, INDUSTRIES, NO_CLINICAL_ADVICE, industryOf, industryOfKind, questionsFor } from "./industries";
 import { canLearn, gaps, missedTopics, nextQuestion, placeAnswer, progress } from "./knowledge";
 import { type PriceRule, checkRule, decide, leaksLimit, lowestAllowed } from "./negotiation";
 import { confirmAnswer, parseOwnerUpdate, readBack } from "./owner-update";
@@ -20,7 +20,7 @@ describe("industries", () => {
     expect(CORE.find((x) => x.id === "escalation")!.topic).toBeNull();
   });
   test("clinical guard covers hospitals and diagnostics", () => {
-    expect(NO_CLINICAL_ADVICE).toEqual(["hospital", "diagnostic"]);
+    expect(NO_CLINICAL_ADVICE).toEqual(["hospital", "diagnostic", "pharmacy"]);
   });
   test("industry from owner words", () => {
     expect(industryOf("Surya Hospital")).toBe("hospital");
@@ -28,6 +28,8 @@ describe("industries", () => {
     expect(industryOf("कोचिंग सेंटर")).toBe("education");
     expect(industryOf("tyre traders")).toBe("retail");
     expect(industryOf("xyz")).toBe("general");
+    expect(industryOf("Mega Pharmacy")).toBe("pharmacy");
+    expect(industryOf("మెడికల్ షాప్")).toBe("pharmacy");
   });
 });
 
@@ -139,4 +141,12 @@ test("feature flag is off by default", () => {
 test("live call words: only clean business words", () => {
   expect([...liveWords("demo, Surya ,no way,ab")]).toEqual(["demo", "surya"]);
   expect(liveWords(undefined).size).toBe(0);
+});
+
+test("database kinds map to industries", () => {
+  expect(industryOfKind("clinic")).toBe("hospital");
+  expect(industryOfKind("shop")).toBe("retail");
+  expect(industryOfKind("pharmacy")).toBe("pharmacy");
+  expect(industryOfKind("education")).toBe("education");
+  expect(industryOfKind("odd")).toBe("general");
 });

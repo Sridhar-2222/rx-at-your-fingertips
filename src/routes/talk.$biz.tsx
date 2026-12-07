@@ -10,7 +10,8 @@ import { bizExecOn, liveWords } from "@/lib/biz-exec/flags";
 import { LiveCall } from "@/components/biz-exec/live-call";
 
 const ENV = import.meta.env as unknown as Record<string, unknown>;
-// Live call button: every business in a VITE_BIZ_EXEC=on build, else only the words in VITE_LIVE_WORDS (test: "demo").
+// Live call button: shown when the business has live calls ON in the database (liveFlag). Before that field exists,
+// only the words in VITE_LIVE_WORDS (the demo pages); a VITE_BIZ_EXEC=on build shows it everywhere (local checks).
 const LIVE_ALL = bizExecOn(ENV);
 const LIVE_WORDS = liveWords(ENV["VITE_LIVE_WORDS"]);
 
@@ -44,6 +45,7 @@ function TalkPage() {
   const { biz } = Route.useParams();
   const word = biz.toLowerCase();
   const [desk, setDesk] = useState<Desk | null | undefined>(DESKS[word] ?? undefined);
+  const [liveFlag, setLiveFlag] = useState<boolean | undefined>(undefined); // bz_businesses.live_voice
   useEffect(() => {
     if (DESKS[word]) return;
     let alive = true;
@@ -51,6 +53,7 @@ function TalkPage() {
       if (!alive) return;
       const r = data as BizRead | null;
       setDesk(r && r.name ? deskFromKb(word, r) : null);
+      setLiveFlag(typeof r?.live === "boolean" ? r.live : undefined);
     }).catch(() => alive && setDesk(null));
     return () => { alive = false; };
   }, [word]);
@@ -129,7 +132,7 @@ function TalkPage() {
           </button>
         ))}
       </div>
-      {(LIVE_ALL || LIVE_WORDS.has(word)) && word !== "hdemo" && <LiveCall word={word} te={te} onStart={stop} />}
+      {(LIVE_ALL || liveFlag === true || (liveFlag === undefined && LIVE_WORDS.has(word))) && word !== "hdemo" && <LiveCall word={word} te={te} onStart={stop} />}
       <div className="flex flex-col items-center gap-3 py-4">
         {state === "idle" ? (
           <button type="button" onClick={start} aria-label={te ? "మాట్లాడండి" : "Talk"} className="flex h-40 w-40 items-center justify-center rounded-full bg-primary text-primary-foreground">
