@@ -267,7 +267,7 @@ export type Out = { /** v84: also say this reply as a WhatsApp audio note (only 
   location?: { lat: number; lng: number; name?: string; address?: string };
   /** v46: a WhatsApp sticker by Meta media id (Job Zone). */
   sticker?: { id: string };
-  /** v48 (Job Zone): a picture on top of a buttons message (Meta media id; WhatsApp allows it on reply buttons, not on lists). */
+  /** v48 (Job Zone): a picture on top of a buttons message (Meta media id, or since v101 a public https link; WhatsApp allows it on reply buttons, not on lists). */
   header?: { image: string };
   /** v48: a WhatsApp Flow screen (a form inside WhatsApp) with the text as its body; the answer comes back as Inbound.flow. */
   flow?: { id: string; token: string; cta: string; screen: string; data: Record<string, unknown> };
@@ -353,7 +353,9 @@ export function outBody(o: Out, from: string): Record<string, unknown> | null {
   if (o.buttons?.length) {
     const btns = o.buttons.slice(0, 3).filter((b) => /^[\x21-\x7e]{1,256}$/.test(b.id) && b.title.trim());
     if (btns.length) {
-      const header = o.header && /^[0-9A-Za-z_-]{1,100}$/.test(o.header.image) ? { header: { type: "image", image: { id: o.header.image } } } : {};
+      // v101: the header picture may also be a public https link (the work card poster).
+      const header = o.header && /^[0-9A-Za-z_-]{1,100}$/.test(o.header.image) ? { header: { type: "image", image: { id: o.header.image } } }
+        : o.header && /^https:\/\/[^\s]+$/.test(o.header.image) ? { header: { type: "image", image: { link: o.header.image } } } : {};
       return { ...target, type: "interactive", interactive: { type: "button", ...header, body: { text: o.text.slice(0, 1024) },
         action: { buttons: btns.map((b) => ({ type: "reply", reply: { id: b.id, title: b.title.trim().slice(0, 20) } })) } } };
     }

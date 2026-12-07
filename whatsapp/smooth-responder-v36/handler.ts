@@ -69,7 +69,7 @@ import { handleKids, kidsActive, VOICE as KIDS_VOICE, type KidsOps, type KidsRow
 import { FAILED as CIRCLE_FAILED, handleCircle, type CircleMe, type CircleOps } from "./circle.ts";
 import { handleJobZone, type JzOps } from "./jobzone.ts";
 import { AUTO_PAUSED } from "./homemenu.ts";
-import { planEntry, roleMenu, employerAppOut, needsPref, RUN_WORD, driverNotReady, jobPageOut, JOB_PAGE, type EntryPref } from "./entry.ts";
+import { planEntry, roleMenu, employerAppOut, needsPref, RUN_WORD, driverNotReady, jobPageOut, JOB_PAGE, businessOut, BUSINESS_PAGE, type EntryPref } from "./entry.ts";
 import { FAILED as IC_FAILED, POSTED as IC_POSTED, handleCircles, type IcMe, type IcOps } from "./circles.ts";
 import { handleTemple, type TempleOps, type TEvent, type Temple, type TUser } from "./temple.ts";
 import { EMERGENCY_TYPES, handleCare, type CareOps, type Hospital } from "./care.ts";
@@ -365,6 +365,11 @@ export async function processRow(id: number, deps0: Deps, env: Env) {
         const jw = /^(jobs?|ఉద్యోగాలు|ఉద్యోగం|జాబ్స్|జాబ్|naukri|hi|hello|hey|hai|hii|namaste|నమస్తే|హాయ్|హలో|switch|change|మార్చు|మార్చండి)$/iu.test(txt) ? await jobsFirst(m, deps).catch(() => false) : false;
         const plan = planEntry({ text: txt, media: false, lang, pref, rideOpen: ride, jobsWaiting: jw });
         if (plan?.kind === "reply") return plan.out;
+        // v101: the Business door — one signed-in link to the business page; without a link, the page itself (sign-in there).
+        if (plan?.kind === "business") {
+          const link = deps.jobLink ? await deps.jobLink(m.from, BUSINESS_PAGE).catch((e) => { deps.log("biz_link_error", { e: String(e).slice(0, 120) }); return null; }) : null;
+          return [businessOut(lang, link ?? `https://rx-fingertip.lovable.app${BUSINESS_PAGE}`)];
+        }
         if (plan?.kind === "run") {
           if (plan.save) await deps.entry.set(m.from, { service: plan.service, role: plan.role }).catch((e) => deps.log("entry_save_error", { e: String(e).slice(0, 120) }));
           // v100: both job doors send one signed-in link to the work page; without a link the old screens still answer.
@@ -511,6 +516,11 @@ export async function processRow(id: number, deps0: Deps, env: Env) {
       if (rid && deps.chemai && !held.has(m.from) && await wantsChemAi(m.from, rid, deps.chemai)) {
         if (deps.roleLog) await deps.roleLog(m.from, "chemist").catch(() => deps.log("role_log_failed", { role: "chemist" }));
         return await chemistAi(m.from, lang, deps.chemai);
+      }
+      // v101: "Hi Business" (typed, spoken or from a link) takes the Business door like the card button (signed-in link).
+      if (rid === "hm.r.business" && deps.entry) {
+        const biz = await hookInner({ ...m, text: "ent.b" }, lang).catch(() => null);
+        if (biz != null) return biz;
       }
       const spec = ROLE_SCREENS[rid];
       if (spec) {
