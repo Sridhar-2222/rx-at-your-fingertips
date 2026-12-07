@@ -22,6 +22,7 @@ export async function liveToken(request: Request): Promise<Response> {
   try { word = ((await request.json()) as { word?: unknown }).word; } catch { word = null; }
   if (!validWord(word)) return fail("bad_word", 400);
   const w = word.trim().toLowerCase();
+  if (sw.words && !sw.words.has(w)) return fail("not_allowed", 403);
   const key = gemmaKey();
   const client = db();
   if (!key || !client) return fail("not_set_up", 503);

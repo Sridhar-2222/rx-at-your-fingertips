@@ -1,7 +1,7 @@
 -- BX-2 live voice (owner job card "Bharosa AI — Business Executive", 7 Dec 2026). Daily cap on live voice sessions per
 -- business, so a short-lived Gemini Live token is handed out only while the business is under its cap (spending control).
 -- Server only: called by /api/live-token with the service key; anon/authenticated cannot read the table or call it.
--- Additive: one table, one function; nothing existing changed. NOT applied to live until the owner says "apply".
+-- Additive: one table, one function; nothing existing changed. LIVE 7 Dec 2026 on owner "apply" (ledger 20261207062444).
 -- Rollback:
 --   drop function public.bz_live_claim(text, integer); drop table public.bz_live_usage;
 
