@@ -1,6 +1,7 @@
 // Sanatani Consultations · one consultant's shareable page (/temple/c/<word>) and the pieces it shares with the section:
 // services with charges, Book, Follow, videos and live sessions (YouTube, no-cookie player), the AI assistant, Share, Report.
 // Phones are never shown here; a booking swaps numbers only after the consultant confirms (database rule).
+import { REFUSALS, scopeOf } from "@/lib/sanatana-ask";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { CATEGORIES, MODES, categoryOf, feeText, liveState, modeText, pageUrl, scErr, shareText, textAllowed, ASSIST_MAX } from "@/lib/consultations";
@@ -123,8 +124,10 @@ function AskBox({ token, word, name }: { token: string | null; word: string; nam
         onClick={async () => {
           if (!token) return;
           if (!textAllowed(q)) return setA("ఫోన్ నంబర్లు, లింకులు వద్దు");
+          const lang = /[a-z]/i.test(q) && !/[ఀ-౿]/.test(q) ? "en" : "te";
+          if (scopeOf(q) === "distress") return setA(REFUSALS.distress[lang]);
           setBusy(true);
-          const r = await askAssistant(token, word, q.trim(), /[a-z]/i.test(q) && !/[ఀ-౿]/.test(q) ? "en" : "te");
+          const r = await askAssistant(token, word, q.trim(), lang);
           setBusy(false);
           setA(r.ok ? r.answer : r.error === "quota" ? "ఈ రోజుకు ప్రశ్నలు చాలు, రేపు మళ్ళీ అడగండి" : r.error === "not_configured" ? "AI సహాయకుడు ఇంకా ప్రారంభం కాలేదు" : "కాసేపటి తర్వాత మళ్ళీ అడగండి");
         }}
