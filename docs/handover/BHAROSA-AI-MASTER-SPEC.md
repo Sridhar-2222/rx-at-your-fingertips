@@ -308,7 +308,7 @@ simple bot reply 1–2 s) are measured, not assumed.
 
 | # | Conflict | Source | Proposed resolution |
 | --- | --- | --- | --- |
-| 1 | The brief says "dark colours, no yellow". Owner decisions on 20, 21 and 29 Nov 2026 moved the app to a light palette and asked not to bring dark headers back. The Rx Desk screens are dark. | Brief section 16 vs `docs/HANDOVER.md` log | Owner decides one palette for Bharosa AI screens. Until then, follow the latest owner decision (light). |
+| 1 | DECIDED 7 Dec 2026 (owner): black background for Bharosa AI screens, no yellow, international contrast. Earlier light-palette decisions (20, 21, 29 Nov) apply to the rest of the app until the owner says otherwise. First screen: patient opening screen, design preview (private canvas, not in the app). | Owner | Done for patient opening screen only; app code not changed. |
 | 2 | The brief lists pharmacy responses and enquiries as WhatsApp-compatible. Rule 12.1 bans medicine work in WhatsApp. | Brief section 3 vs hard rule | Keep enquiries in the app; WhatsApp sends only a link and a notification that names no medicine. |
 | 3 | Universal home and a full redesign versus "no broad rebuild before pilot". | Brief section 4 vs issue #672 | Build the patient pilot first. Universal home waits for pilot approval. |
 | 4 | Verified medicine data does not exist yet. | Brief section 6 | Affordability request path first; verified data only after a licensed source is agreed. |
