@@ -169,7 +169,7 @@ Deno.test("v100: job doors send one link button to the work page, no medicine wo
 });
 
 Deno.test("one loop (Approve G): MY CHEMIST opens My shops with one link and names no medicine", () => {
-  for (const w of ["MY CHEMIST", "my chemist", "mychemist", "నా కెమిస్ట్", "నా మెడికల్ షాప్"]) assertEquals(planEntry({ ...base, text: w }), { kind: "chemist" });
+  for (const w of ["MY CHEMIST", "my chemist", "mychemist", "నా కెమిస్ట్", "నా మెడికల్ షాప్", "My chemist.", "my chemist!"]) assertEquals(planEntry({ ...base, text: w }), { kind: "chemist" });
   for (const w of ["my chemist please", "chemist"]) assert(planEntry({ ...base, text: w })?.kind !== "chemist");
   assertEquals(CHEMIST_PAGE, "/my-shops");
   for (const lang of ["te", "en"] as const) {

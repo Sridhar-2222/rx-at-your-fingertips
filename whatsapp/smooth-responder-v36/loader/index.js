@@ -2,6 +2,8 @@
 // and runs it ONLY if its SHA-256 matches the hash pinned below, so a changed row can
 // never run as the bot. To switch versions: change CODE_ID, CODE_SHA256 and CLIENT_NAME
 // together and redeploy this file.
+// v104 = v103 + 💊 My chemist row on the Hi list (Hi → 0 → row; "Hi my chemist" too) and MY CHEMIST with end marks ("My chemist.").
+//   Owner phone test 7 Dec 19:21 IST sent "Hi" and found no button. Rollback to v103: CODE_ID "v103_b64", CODE_SHA256 "8aff3a5e…", CLIENT_NAME "Tg".
 // v103 = v102 + MY CHEMIST / నా కెమిస్ట్ → one signed-in /go link to /my-shops (issue #682 one loop; owner "Approve G", then
 //   "deploy the mychemist word", 7 Dec 2026 18:46 IST). Rollback to v102: CODE_ID "v102_b64", CODE_SHA256 "dff8f9b5…", CLIENT_NAME "Sg".
 // v102 = v101 + Business menu in chat (Dept 02): today's numbers, Business Home button, catalogue by photo, open orders by code + ready,
@@ -184,8 +186,8 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 // v66 = v65 + a named screen button after each Hi-list tap (kids, auto, temple, circle). Rollback to v65: CODE_ID "v65_b64", CODE_SHA256 "671073c49e63f376740bbb031842b4aaa8c0e72abe0573ea0b700bf40d658366", CLIENT_NAME "Bm".
 // v65 = v64 + Family Safety row (hm.family). Rollback to v64: CODE_ID "v64_b64", CODE_SHA256 "1c294c535b4fd0973264f1c476990026f5a86869513c9091194ad6c840e1682a", CLIENT_NAME "Nm".
 // v64 = v63 + Nitya Bhakti button (Hi list hm.nitya, typed NITYA, Temple menu). Rollback to v63: CODE_ID "v63_b64", CODE_SHA256 "a33987eb460b3981447127aa35b8f461e602245a6679df4b70782f78c5d1c78d", CLIENT_NAME "Cm".
-const CODE_ID = "v103_b64";
-const CODE_SHA256 = "8aff3a5e93b523c332297f7bb13f4e177fa625c060af331338746e6e167f84cf";
+const CODE_ID = "v104_b64";
+const CODE_SHA256 = "e82a4e872f93ee1b83b61a21433b031364280b3d25b8070dde2d06954057cc06";
 const CLIENT_NAME = "Tg"; // the bundle's local name for createClient (v70: Km, v71: ah; earlier: v29e: eo, v30: uo, v31: co, v32: Oo, v33: Wo, v34: es, v35: Bs, v36: pa, v36b: ha, v36c: ga, v36d: ba, v37: Ka, v38: bu, v39: bu, v40: Vu, v41: Xu, v42: gc, v43: Zc, v44: Gl, v45: Gl, v46: Vl, v47: Id, v48: zd, v49: Vd, v50: Qd, v50b: ep, v51: Dp, v51b: Mp, v51c: Mp, v52: tm)
 function fail(msg) {
   console.error("boot_failed", msg);

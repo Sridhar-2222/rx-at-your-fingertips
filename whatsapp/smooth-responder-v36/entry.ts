@@ -86,7 +86,7 @@ export function businessOut(lang: Lang, link: string): Out {
 /** One loop (owner "Approve G — open the loop", issue #682): a patient sends MY CHEMIST (the shop's join page has a
  *  button that types it) and gets ONE signed-in link to My shops, where they join their chemist and ask "Is it
  *  available?". Rule 00: this reply names no medicine, and nothing about medicines is asked or shown in WhatsApp. */
-export const CHEMIST_DOOR = /^(my\s*chemist|నా\s*కెమిస్ట్|నా\s*మెడికల్\s*షాప్)$/iu;
+export const CHEMIST_DOOR = /^(my\s*chemist|నా\s*కెమిస్ట్|నా\s*మెడికల్\s*షాప్)[\s.!?।,]*$/iu; // v104: end marks allowed
 export const CHEMIST_PAGE = "/my-shops";
 export function chemistOut(lang: Lang, link: string): Out {
   return {
