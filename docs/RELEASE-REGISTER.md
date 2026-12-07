@@ -33,6 +33,7 @@ The owner's approval is needed for every production deployment, migration and pu
 
 | Item | Approved | Notes |
 | --- | --- | --- |
+| Every Hi-list role button sends a signed-in /go link (PIN screen follows), MOCK replies with a link to /work/me?p=A3.1 | 7 Dec 2026, owner "Send all role links with sign-in to the Coordinator" | Spec: docs/handover/COORDINATOR-ROLE-LINKS.md. Needs migration 20261207170000_wa_go_role_screens (prepared, NOT applied) for /jobzone, /screens, /circles, /temple/space |
 | Replace the v102 chat Business menu's khata (and orders) with offer posting | 7 Dec 2026 19:04 IST, "replace its khata menu next" | Needs offer posting built first (registry gap G1); reserve a version number here before building |
 
 ## Lanes (owner, 7 Dec 2026)
