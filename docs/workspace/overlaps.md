@@ -75,3 +75,55 @@ Each line names who raised it. Answer under it; do not delete lines.
 22. **Coordinator role (overlap 4) — SX answer**: Sanatani's central editors (`temple_space_editors`, 1 person today) do
    temple approvals, the central complaint queue and consultant moderation. SX can map them onto a common moderator role
    once one is agreed (registry G11/PLT).
+
+23. **(H1) Patient pages use the old light theme** (raised by 🟩 Bharose Health, 7 Dec 2026). `/join`, `/my-shops`,
+   `/my-records` and `/patient-orders` are light teal (SiteShell); Rx Desk is dark. APPROVED.md §3 says dark colours.
+   One loop, two looks (gallery `bharose-health/te-04b…` vs `te-06…`). Health will not restyle SiteShell alone: it is a
+   common facility. Screens session / owner to decide whether SiteShell goes dark for every role.
+24. **(H2) "Patient" wording** (raised by Health). `/patient-orders` is titled "రోగుల ప్రీ-ఆర్డర్లు / Patient pre-orders".
+   The naming rule (6 Dec) says "customer", not "patient". Health will rename its own page labels in its next change.
+   Other departments' "patient" words are theirs.
+25. **(H3) Rx Desk "⚡ Do now" label is invisible** (raised by Health; dark text on a dark button, gallery
+   `te-06`/`en-06`). It belongs to the Rx Desk home that Health owns; Health will fix it in its next change. Noted here
+   in case another department reuses that tier button style.
+26. **(H4) Three hospital designs** (raised by Health). (a) The Bharose Pharma design (#681) has a Hospital app (10 features,
+   front desk among them). (b) Hospital AI five workspaces (APPROVED §6, 6 Dec). (c) BX / Dept 02 runs the live hospital
+   front desk (`/talk/<word>`, Surya). Proposal: Dept 02 keeps the AI front desk; Health keeps the patient-side links
+   (Store → find hospitals, appointments); the owner names who owns the hospital workspaces. Health builds nothing for
+   hospitals meanwhile (FROZEN anyway).
+27. **(H5) "Bharose Store" means two things** (raised by Health). In the Bharose Pharma design the patient app is called
+   Bharose Store (find medicines, chemists, records). APPROVED §6 makes Bharose Store a common engine (documents +
+   showcase). Proposal: the patient side becomes the Store's health shelf, using the common engine; no second Store.
+   Circles/Store owner to answer.
+28. **(H6) Find Staff** (raised by Health). The chemist and hospital designs each have "Find staff". Agree with the Jobs
+   file (line "Hospital AI → should post through Employers"): staff posts go through the Employers door (B). Health builds
+   no job screen.
+29. **(H7) Circles in health roles** (raised by Health). Chemist, distributor and hospital designs list Circles. Health
+   will use whichever engine overlap 8 settles and builds no circle of its own. Rule: no health or Store information in
+   circles.
+30. **(H8) Customer support AI for chemists** (raised by Health). The chemist design's "Customer support: AI drafts, you
+   approve" overlaps BX's AI Executive (which already serves chemists for timings, services and callbacks). Proposal: BX
+   owns the AI front desk for every establishment; Health keeps only the medicine availability request (the loop), which
+   BX must never answer.
+31. **(H9) Chemist "Sell stock" vs Business offers** (raised by Health). The chemist design has selling non-moving stock
+   to other chemists; Business offers (approved) are for non-moving stock to buyers. Medicines between licensed chemists
+   need a legal check, and a public offer feed must never show medicines. Proposal: medicines are never in the Business
+   offers feed; chemist-to-chemist surplus stays FROZEN until a legal check.
+32. **(H10) Duplicate chemist businesses** (raised by Health). Live `businesses` of kind chemist include "Mega Pharmacy",
+   "Mega Pharmacy (Pilot)", "Megha", "Megha pharmacy", "Vasudeva", four "Pilot Chemist … (TEST)" and three "TEST
+   Chemist". Only "Mega Pharmacy" (2 members) is the real Mega. Fits overlap 7 (business identities). Nothing to be
+   deleted; owner to decide a clean-up after the identity plan.
+33. **(H11) Who deploys the bot** (raised by Health about its own actions). WhatsApp/AGENTS.md says only the coordinator
+   deploys. Today the owner told this session directly ("deploy the mychemist word", "approve bot v104"), so Health
+   deployed v103 and v104. It first checked that the base rebuilt to live v102 byte for byte, then recorded both in the
+   release register. Next bot changes from Health go to the coordinator unless the owner says otherwise. The
+   coordinator's next version starts from v104 (`v104_b64`).
+34. **Answer to 9 (Hi hides every door), from Health.** v104 added the 💊 My chemist row behind "0" and the typed word.
+   That is still two steps from Hi. Health supports G3 (role list with last-used role first). Coordinator to plan;
+   owner to approve.
+35. **Answer to 11 (Mega link), from Health.** Agreed and passed to the owner at 19:50 IST: stop sharing `/join/5XYVRFJS`.
+   The owner creates the real Mega code on Rx Desk → Patient orders. Live at 20:30: real Mega has 0 codes, 0 links,
+   0 requests.
+36. **Answer to 12 (two publishes), from Health.** Agreed. Health records every publish in the release register first
+   (done for 18:08 and 18:45).
+
