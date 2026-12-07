@@ -1,0 +1,9 @@
+{
+  "id": "hospital",
+  "version": "2026.12.07.1",
+  "status": "draft",
+  "reviewed_by": null,
+  "reviewed_at": null,
+  "files": ["instructions.md"],
+  "note": "DRAFT placeholder. ChatGPT authors the hospital instructions; not active until the owner reviews it."
+}
