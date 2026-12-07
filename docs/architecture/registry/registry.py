@@ -207,7 +207,7 @@ G = [
 ("U2","Unnecessary","Business","Live bot v102 Business menu (khata today, open orders, catalogue)","Conventional tools in chat","Replace with offer posting in the next bot release, with approval"),
 ("U3","Security","Common","PIN banner on every page","Anyone seeing a screen learns the PIN","Masked; tap to show for 10 seconds (security PR)"),
 ("U4","Unnecessary","Jobs","Coming soon rows on the user's path","Dead buttons","Hide from users; keep on team roadmap"),
-("U5","Unnecessary","Business","AI Training Centre open to any signed-in user (self-service, 2 businesses each)","Confuses shops; creates ownerless rows (5 of 6 bz_businesses have no owner)","Show only to owners of a bz business or platform owner (security PR)"),
+("U5","Unnecessary","Business","AI Training Centre open to any signed-in user (self-service, 2 businesses each)","Confuses shops; not part of the additional-sales purpose (separately: 5 of 6 front-desk businesses, all admin-created, have no owner)","Show only to owners of a bz business or platform owner (security PR)"),
 ("U6","Unnecessary","Common","/screens shows every role's home to anyone signed in","Confusing; demo surface","Keep for testers and owner only"),
 ]
 
