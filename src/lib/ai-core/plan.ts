@@ -70,55 +70,58 @@ const str = (v: unknown, max: number) => (typeof v === "string" ? v.replace(/\s+
  */
 export function parsePlan(raw: unknown, dept: Dept): ParseResult | null {
   if (!raw || typeof raw !== "object") return null;
-  const o = raw as Record<string, unknown>;
+  const o: Record<string, unknown> = raw as Record<string, unknown>;
   const dropped: string[] = [];
 
-  const lang = (LANGS as readonly string[]).includes(o.lang as string) ? (o.lang as Lang) : "en";
+  const langRaw = str(o["lang"], 8);
+  const lang: Lang = (LANGS as readonly string[]).includes(langRaw) ? (langRaw as Lang) : "en";
   // Unknown urgency is treated as urgent, never as normal (the safer reading).
-  const urgency = (URGENCY as readonly string[]).includes(o.urgency as string) ? (o.urgency as Urgency) : "urgent";
+  const urgencyRaw = str(o["urgency"], 12);
+  const urgency: Urgency = (URGENCY as readonly string[]).includes(urgencyRaw) ? (urgencyRaw as Urgency) : "urgent";
 
   const intents: Intent[] = [];
-  if (Array.isArray(o.intents)) {
-    for (const item of o.intents.slice(0, 8)) {
-      if (!item || typeof item !== "object") continue;
-      const it = item as Record<string, unknown>;
-      const kind = str(it.kind, 40);
-      if (!kind) continue;
-      const slots: Record<string, string> = {};
-      if (it.slots && typeof it.slots === "object") {
-        for (const [k, v] of Object.entries(it.slots as Record<string, unknown>).slice(0, 12)) {
-          const val = str(v, 120);
-          if (val) slots[str(k, 30)] = val;
-        }
+  const rawIntents = Array.isArray(o["intents"]) ? (o["intents"] as unknown[]) : [];
+  for (const item of rawIntents.slice(0, 8)) {
+    if (!item || typeof item !== "object") continue;
+    const it: Record<string, unknown> = item as Record<string, unknown>;
+    const kind = str(it["kind"], 40);
+    if (!kind) continue;
+    const slots: Record<string, string> = {};
+    const rawSlots = it["slots"];
+    if (rawSlots && typeof rawSlots === "object") {
+      for (const [k, v] of Object.entries(rawSlots as Record<string, unknown>).slice(0, 12)) {
+        const val = str(v, 120);
+        if (val) slots[str(k, 30)] = val;
       }
-      intents.push({ kind, slots });
     }
+    intents.push({ kind, slots });
   }
 
-  const missing = Array.isArray(o.missing) ? o.missing.map((m) => str(m, 60)).filter(Boolean).slice(0, 5) : [];
-  const reply = str(o.reply, 400);
+  const rawMissing = Array.isArray(o["missing"]) ? (o["missing"] as unknown[]) : [];
+  const missing = rawMissing.map((m) => str(m, 60)).filter(Boolean).slice(0, 5);
+  const reply = str(o["reply"], 400);
 
   const tools: ToolCall[] = [];
-  if (Array.isArray(o.tools)) {
-    for (const item of o.tools.slice(0, 4)) {
-      if (!item || typeof item !== "object") continue;
-      const t = item as Record<string, unknown>;
-      const name = str(t.tool, 40);
-      if (!(TOOLS as readonly string[]).includes(name) || !DEPT_TOOLS[dept].includes(name as ToolName)) {
-        dropped.push(name || "(empty)");
-        continue;
-      }
-      const args: Record<string, string | number | boolean> = {};
-      if (t.args && typeof t.args === "object") {
-        for (const [k, v] of Object.entries(t.args as Record<string, unknown>).slice(0, 10)) {
-          if (typeof v === "string") args[str(k, 30)] = str(v, 120);
-          else if (typeof v === "number" && Number.isFinite(v)) args[str(k, 30)] = v;
-          else if (typeof v === "boolean") args[str(k, 30)] = v;
-        }
-      }
-      const write = WRITE_TOOLS.has(name as ToolName);
-      tools.push({ tool: name as ToolName, args, requires_confirmation: write || t.requires_confirmation === true });
+  const rawTools = Array.isArray(o["tools"]) ? (o["tools"] as unknown[]) : [];
+  for (const item of rawTools.slice(0, 4)) {
+    if (!item || typeof item !== "object") continue;
+    const t: Record<string, unknown> = item as Record<string, unknown>;
+    const name = str(t["tool"], 40);
+    if (!(TOOLS as readonly string[]).includes(name) || !DEPT_TOOLS[dept].includes(name as ToolName)) {
+      dropped.push(name || "(empty)");
+      continue;
     }
+    const args: Record<string, string | number | boolean> = {};
+    const rawArgs = t["args"];
+    if (rawArgs && typeof rawArgs === "object") {
+      for (const [k, v] of Object.entries(rawArgs as Record<string, unknown>).slice(0, 10)) {
+        if (typeof v === "string") args[str(k, 30)] = str(v, 120);
+        else if (typeof v === "number" && Number.isFinite(v)) args[str(k, 30)] = v;
+        else if (typeof v === "boolean") args[str(k, 30)] = v;
+      }
+    }
+    const write = WRITE_TOOLS.has(name as ToolName);
+    tools.push({ tool: name as ToolName, args, requires_confirmation: write || t["requires_confirmation"] === true });
   }
 
   return { plan: { lang, urgency, intents, missing, reply, tools }, dropped };
