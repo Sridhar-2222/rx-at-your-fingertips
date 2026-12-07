@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { CALL_MINUTES, LIVE_MODEL, TOKEN_USES, liveEnv, liveInstruction, liveSwitch, tokenBody, tokenFrom, validWord } from "./live-voice";
+import { CALL_MINUTES, FALLBACK_CAP, LIVE_MODEL, TOKEN_USES, liveEnv, liveGate, liveInstruction, liveSwitch, tokenBody, tokenFrom, validWord } from "./live-voice";
 
 const kb = [
   { topic: "hours", title: "hours", body: "OP 9 AM to 1 PM", keywords: [] },
@@ -73,12 +73,27 @@ describe("token request", () => {
 });
 
 describe("first live test settings", () => {
-  test("with no server settings: on, 20 a day, the four demos only", () => {
-    expect(liveSwitch(liveEnv({}))).toEqual({ on: true, cap: 20, model: LIVE_MODEL, words: new Set(["demo", "hoteldemo", "shopdemo", "rxdemo"]) });
+  test("with no server settings: on, ceiling 2000, no extra word list (the database decides)", () => {
+    expect(liveSwitch(liveEnv({}))).toEqual({ on: true, cap: 2000, model: LIVE_MODEL, words: null });
   });
   test("a server setting overrides: off stops calls; blanks are ignored", () => {
     expect(liveSwitch(liveEnv({ BIZ_LIVE_VOICE: "off" }))).toEqual({ on: false, why: "off" });
-    expect(liveSwitch(liveEnv({ BIZ_LIVE_VOICE: "  ", LIVE_VOICE_DAILY_CAP: "" }))).toMatchObject({ on: true, cap: 20 });
+    expect(liveSwitch(liveEnv({ BIZ_LIVE_VOICE: "  ", LIVE_VOICE_DAILY_CAP: "" }))).toMatchObject({ on: true, cap: 2000 });
     expect(liveSwitch(liveEnv({ LIVE_VOICE_DAILY_CAP: "2" }))).toMatchObject({ on: true, cap: 2 });
+  });
+});
+
+describe("who gets a live call", () => {
+  const sw = { cap: 2000, words: null };
+  test("database switch decides once it exists", () => {
+    expect(liveGate({ live: true }, "surya", sw)).toEqual({ ok: true, cap: 2000 });
+    expect(liveGate({ live: false }, "demo", sw)).toEqual({ ok: false, why: "off" });
+  });
+  test("before the database switch exists: only the demo pages, 20 a day", () => {
+    expect(liveGate({}, "rxdemo", sw)).toEqual({ ok: true, cap: FALLBACK_CAP });
+    expect(liveGate({}, "surya", sw)).toEqual({ ok: false, why: "not_allowed" });
+  });
+  test("an extra word list from a secret still restricts", () => {
+    expect(liveGate({ live: true }, "surya", { cap: 50, words: new Set(["demo"]) })).toEqual({ ok: false, why: "not_allowed" });
   });
 });
