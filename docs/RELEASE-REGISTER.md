@@ -20,7 +20,7 @@ The owner's approval is needed for every production deployment, migration and pu
 | Part | Live | Detail | Rollback |
 | --- | --- | --- | --- |
 | WhatsApp bot | **v103** (v102 + MY CHEMIST word) | smooth-responder version 163; CODE_ID v103_b64; sha 8aff3a5e…84cf; client "Tg"; bundle row 7 Dec 13:19 UTC (md5 d08280b7…7b7b) | v102: v102_b64, dff8f9b5…, "Sg" (version 162) |
-| App (Lovable) | main 4c21f08 (PR #701 one loop) | Lovable deployment 77332664-c889-547a-9c1b-a4aad8e28fad, 7 Dec ~18:45 IST; bundle index-CJQSimeH.js | Previous deployment e52a8b5a-6c01-5f49-945e-6a4ed385783c (Stage 1, ~18:08 IST) |
+| App (Lovable) | main 4c21f08 (PR #701 one loop; also carries SX batch 4 #700, BX #697, docs #702, security #703) | Lovable deployment 77332664-c889-547a-9c1b-a4aad8e28fad, 7 Dec ~18:45 IST, published right after c8eb7a2d (main 1321508c); live bundle index-CJQSimeH.js checked 18:55 IST | Previous deployment c8eb7a2d (SX session) |
 
 ## Conflicts found (7 Dec 2026)
 
@@ -45,7 +45,10 @@ The owner's approval is needed for every production deployment, migration and pu
 | --- | --- | --- | --- |
 | 7 Dec 2026 ~18:50 | Bot v103 live (MY CHEMIST / నా కెమిస్ట్ → signed-in /go link to /my-shops). Base 2b1fa08 rebuilt to live v102 sha exactly, so only this word is new. Row fetched by pg_net from the branch commit and md5-checked; smoke 403/200/401/403; live 403/401/403 | Bharose Health (Chemist / Patient / Distributor) session | "deploy the mychemist word" (18:46) |
 | 7 Dec 2026 ~18:45 | App publish: PR #701 one loop (join + My shops open, weekly count) | Bharose Health session | "Approve G — open the loop" |
+| 7 Dec 2026 ~18:45 | App published (deployment c8eb7a2d), carries SX batch 4 and BX self-service | Sanatani session (🟤 SX) | "You decide and make changes accordingly" (after "Apply బ్యాచ్3 / Publish") |
+| 7 Dec 2026 ~18:32 | Migration temple_home_sponsors (repo file 20261207160000, ledger 20261207130227): temple home boxes, delegates, sponsorship box; additive, dry run first; rollback lines in the file header | Sanatani session (🟤 SX) | "You decide and make changes accordingly" |
 | 7 Dec 2026 ~18:08 | App publish: Stage 1 (Available / Can arrange / Not available, price, collect time) + #692 gallery + #697 | Bharose Health session | "Approve F — publish Stage 1" |
 | 7 Dec 2026 ~18:02 | Bot v102 live (Business menu in chat) | Not recorded (built by Dept 02) | Not found: docs/HANDOVER.md still says "WAITING-OWNER: one approval for the coordinator to deploy". Owner to confirm |
+| 7 Dec 2026 ~17:52 | Migration temple_updates_repeats (repo file 20261207140000, ledger 20261207122229) + publish 5d1b5103 | Sanatani session (🟤 SX) | "Apply బ్యాచ్3 / Publish" |
 | 7 Dec 2026 ~11:56 | Bot v101 live (work card, Business door) | Jobs session | "make bot v101" |
 | 6 Dec 2026 | Bot v100 live (job doors to /work/me, /work/hire) | Jobs session | "Deploy bot V100" |
