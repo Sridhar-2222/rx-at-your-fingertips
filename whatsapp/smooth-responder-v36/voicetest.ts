@@ -1,3 +1,4 @@
+// v106: the clip is now an Indian-accent voice (owner "Use indian voice", 23:00 IST).
 // v105 (owner, 7 Dec 2026 22:53 IST: "అప్పుడు వాయిస్ టెస్ట్" after "Play a WhatsApp audio through BOT"): the word VOICE TEST /
 // వాయిస్ టెస్ట్ makes the bot send one fixed voice clip ("Hi Karn, how are you?" ×10, 31 s, made offline with eSpeak, no paid
 // service). The clip lives in this repo at a pinned commit; the bot fetches it, checks its SHA-256, uploads it to Meta as audio/ogg
@@ -6,8 +7,8 @@ import type { Out } from "./bot.ts";
 
 export const VOICE_TEST = /^(voice\s*test|వాయిస్\s*టెస్ట్)[\s.!?।]*$/iu;
 export const VOICE_TEST_URL =
-  "https://raw.githubusercontent.com/Sridhar-2222/rx-at-your-fingertips/00767f998963fa117863167bde0b25477c01be90/whatsapp/smooth-responder-v36/media/voice-test.ogg";
-export const VOICE_TEST_SHA256 = "02dac73249bdd488f1a6c37032c0275bfe76941d644683dec8112a971ca358af";
+  "https://raw.githubusercontent.com/Sridhar-2222/rx-at-your-fingertips/bd85b2a8d1db0f4e35073ad53c491983d36d35ad/whatsapp/smooth-responder-v36/media/voice-test.ogg";
+export const VOICE_TEST_SHA256 = "e3c3993e2896bdb9d81e1ad04145f299e02e5b9827d3635d93d030d021f88353";
 export const VOICE_TEST_MAX_BYTES = 1_000_000;
 
 export function voiceTestOut(lang: "te" | "en", mediaId: string | null): Out[] {
