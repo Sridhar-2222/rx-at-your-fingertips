@@ -3,7 +3,7 @@ import { SharedFilesBanner } from "@/components/shared-files-banner";
 import { normalizeUpload } from "@/lib/document-upload";
 import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Camera, FileText, Files, Trash2, CheckCircle2 } from "lucide-react";
+import { Camera, FileText, Files, Images, Trash2, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Loading, LoadFailed } from "@/components/net-status";
 import { RecordShares } from "@/components/vault-share";
@@ -27,7 +27,7 @@ export function PatientVault({ userId, compact = false, initiallyOpen = false, i
   const [stage, setStage] = useState<UploadStage | null>(null);
   const [status, setStatus] = useState<"success" | "duplicate" | null>(null);
   const [error, setError] = useState<keyof typeof vaultUi | "fileBad" | null>(null);
-  const picker = useRef<HTMLInputElement>(null), camera = useRef<HTMLInputElement>(null);
+  const picker = useRef<HTMLInputElement>(null), camera = useRef<HTMLInputElement>(null), gallery = useRef<HTMLInputElement>(null);
   const run = useRef(createVaultRun());
   useEffect(() => {
     run.current = createVaultRun();
@@ -72,12 +72,14 @@ export function PatientVault({ userId, compact = false, initiallyOpen = false, i
   }
   return <section className="space-y-4" aria-label={t(mUi.vault)}>
     {!compact && <h2 className="text-2xl font-bold text-primary">{t(mUi.vault)}</h2>}
-    {/* Owner, 22 Nov 2026 ("nothing more, nothing else"): two buttons only — Take photo, Choose file. */}
+    {/* Owner, 22 Nov 2026: Take photo + Choose file. Owner, 7 Dec 2026 ("solve this"): a mixed image+PDF picker opens only
+        Camera / Files on Android, so "Photo from gallery" (image/* only, opens the phone's photo picker) is added. */}
     <div hidden={!uploadOpen} className="space-y-4">
     <SharedFilesBanner max={1} disabled={!!stage || !!selected} onUse={files => choose(files[0])} />
     <input ref={camera} type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" capture="environment" className="sr-only" aria-label={t(vaultUi.camera)} disabled={!!stage || !!selected} onChange={e => { choose(e.target.files?.[0]); e.target.value = ""; }} />
+    <input ref={gallery} type="file" accept="image/*" className="sr-only" aria-label={t(vaultUi.photos)} disabled={!!stage || !!selected} onChange={e => { choose(e.target.files?.[0]); e.target.value = ""; }} />
     <input ref={picker} type="file" accept="image/*,application/pdf" className="sr-only" aria-label={t(vaultUi.gallery)} disabled={!!stage || !!selected} onChange={e => { choose(e.target.files?.[0]); e.target.value = ""; }} />
-    <div className="grid gap-3"><Button disabled={!!stage || !!selected} onClick={() => { agree(); camera.current?.click(); }} className="h-auto min-h-16 whitespace-normal px-2 py-3 text-xl font-bold"><Camera />{t(vaultUi.camera)}</Button><Button variant="outline" disabled={!!stage || !!selected} onClick={() => { agree(); picker.current?.click(); }} className="h-auto min-h-16 whitespace-normal px-2 py-3 text-xl font-bold"><Files />{t({ en: "Choose file", te: "ఫైల్ ఎంచుకోండి" })}</Button></div>
+    <div className="grid gap-3"><Button disabled={!!stage || !!selected} onClick={() => { agree(); camera.current?.click(); }} className="h-auto min-h-16 whitespace-normal px-2 py-3 text-xl font-bold"><Camera />{t(vaultUi.camera)}</Button><Button variant="outline" disabled={!!stage || !!selected} onClick={() => { agree(); gallery.current?.click(); }} className="h-auto min-h-16 whitespace-normal px-2 py-3 text-xl font-bold"><Images />{t(vaultUi.photos)}</Button><Button variant="outline" disabled={!!stage || !!selected} onClick={() => { agree(); picker.current?.click(); }} className="h-auto min-h-16 whitespace-normal px-2 py-3 text-xl font-bold"><Files />{t(vaultUi.pdf)}</Button></div>
     {selected && <p className="break-all text-sm">{selected.name}</p>}
     {stage && <div role="status" aria-live="polite"><Loading /><p>{t(vaultUi[stage])}</p><progress aria-label={t(vaultUi[stage])} className="w-full" /></div>}
     {status && <p role="status" className="flex items-center gap-2 font-semibold text-primary"><CheckCircle2 className="size-5 shrink-0" />{t(vaultUi[status])}</p>}
