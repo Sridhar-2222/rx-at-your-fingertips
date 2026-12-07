@@ -156,3 +156,30 @@ test("Patient Connect tile counts (issue #682 Stage 1.2)", () => {
   expect(patientConnectCounts([{ status: "requested" }, { status: "requested" }, { status: "arranging" }, { status: "ready" }, { status: "collected" }])).toEqual({ waiting: 2, arranging: 1 });
   expect(patientConnectCounts([])).toEqual({ waiting: 0, arranging: 0 });
 });
+
+test("one loop: the shop code waits on this phone for a day, then is dropped", async () => {
+  const { savePendingCode, readPendingCode, clearPendingCode, PENDING_CODE_KEY } = await import("./patient-shops");
+  const m = new Map<string, string>();
+  const s = { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), removeItem: (k: string) => void m.delete(k) };
+  const now = 1_800_000_000_000;
+  savePendingCode("ABCD2345", s, now);
+  expect(readPendingCode(s, now + 60_000)).toBe("ABCD2345");
+  expect(readPendingCode(s, now + 25 * 3600_000)).toBeNull();
+  expect(m.has(PENDING_CODE_KEY)).toBe(false);
+  m.set(PENDING_CODE_KEY, "not json");
+  expect(readPendingCode(s, now)).toBeNull();
+  m.set(PENDING_CODE_KEY, JSON.stringify({ code: "bad!", at: now }));
+  expect(readPendingCode(s, now)).toBeNull();
+  savePendingCode("ABCD2345", s, now);
+  clearPendingCode(s);
+  expect(readPendingCode(s, now)).toBeNull();
+  expect(readPendingCode(null, now)).toBeNull();
+});
+
+test("one loop: requests this week counts only the last 7 days", async () => {
+  const { requestsThisWeek } = await import("./patient-shops");
+  const now = Date.parse("2026-12-07T12:00:00Z");
+  const day = 86_400_000;
+  const rows = [now - day, now - 6 * day, now - 8 * day, now + 10 * day].map((t) => ({ created_at: new Date(t).toISOString() }));
+  expect(requestsThisWeek([...rows, { created_at: "bad" }], now)).toBe(2);
+});

@@ -1,0 +1,65 @@
+Role,Step,Screen,Where,Buttons → destination,Who may open,Flow,Benefit,Status,Note
+ALL,C1,మొదటి సందేశం · First contact,WhatsApp,"Work card: ఉద్యోగాలు / పని కొరకు → A · ఉద్యోగాలు ఇచ్చేవారు → B · బిజినెస్ → C; 0 → role list (Chemist AI, Sanatana AI, Pujari, Jobs, Employers, Business, Youth)",Anyone,Hi creates the account from the number,One number for every service,CONFLICT,Hi always opens the jobs card first; Chemist and Sanatani sit behind 0 (owner: Jobs is not the sole source)
+ALL,C2,నమోదు · Registration,WhatsApp,None (automatic),Anyone,"Number = identity; no email, no password",No forms,LIVE,
+ALL,C3,పేజీ ప్రవేశం · Page sign-in,WhatsApp → app,One-time /go link (10 min),Number owner,Link signs the number in; allowed paths in wa_go_path_ok,No passwords,LIVE,
+ALL,C4,PIN,"App, every page",PIN pad; banner shows PIN,Signed-in,PIN asked when app opens; shown on every page,Handover code for deliveries,CONFLICT,Banner exposes PIN on every screen → security PR
+ALL,C5,పాత్ర మార్పు · Role switching,WhatsApp; app,0 / menu → role list; Hi <role>; /screens,Anyone,Switch by message; no single switch inside pages,"Many roles, one number",PARTIAL,Temple sign-in key separate from app sign-in
+ALL,C6,వాయిస్ · Voice help,WhatsApp; app,Voice note; 🎤 VoiceBar,Anyone,Voice understood in Telugu/Hindi/English,Low literacy friendly,PARTIAL,Universal voice engine (#576); not every page
+ALL,C7,సూచనలు · Notifications,WhatsApp; app push,Reply in 24 h window; evening jobs 7 PM; push for orders,Opted-in,Bot replies only after the person writes,Timely news,PARTIAL,"Meta: free tier of 1,000 service messages per business phone number a month from 1 Oct 2026; above that charged (rate for India not on Meta's page)"
+ALL,C8,గోప్యత · Privacy,Everywhere,Codes instead of names; phone only on YES,Everyone,No medicine in WhatsApp; no health data in circles,Safety,LIVE,Rules live; cross-department boundary not tested
+ALL,C9,అత్యవసరం · Emergency,App; WhatsApp,Emergency announcement (7 days); emergency directory,Anyone,Notice to area,Fast help,PARTIAL,Distress guard not started; no single emergency button
+ALL,C10,సహాయం · Support,App; WhatsApp,Help button + ticket id; HELP; Suggest a change,Anyone,Ticket to department queue,Problems reach a person,PARTIAL,Ticket queue only in Sanatani; no common queue
+JOB-1,1,ఉద్యోగాలు · Door A home,/work/me,A1 Jobs · A2 Resume and code · A3 Get ready · A4 My applications · A5 Circles,Signed-in seeker,"Numbered tree, uniform layout",No dead ends,LIVE,Coming soon rows still on path
+JOB-1,2,ఉద్యోగాల జాబితా · Job list,/work/me?p=A1.1,Apply → code sent; first time → 5 questions → back to job,Seeker,Apply with code,Real nearby jobs,LIVE,Tabs full-time/part-time/today/promotion: part-time and promotion missing
+JOB-1,3,నా దరఖాస్తులు · My applications,/work/me?p=A4.1,Each → status,Seeker,Applied/shortlisted lists,Knows where they stand,LIVE,Earnings line missing
+JOB-1,4,నా కోడ్ · My code,/work/me?p=A2.3,Share code,Seeker,Code instead of phone,Privacy,LIVE,
+JOB-1,5,సిద్ధం · Get ready,/work/me?p=A3,"Mock interview (chat MOCK), Learn & Teach",Seeker,Practice,Better chances,PARTIAL,Mock in chat; mentor-led missing
+JOB-1,6,సంపాదన · Earnings,Not built,Referral and promotion earnings,Seeker,Record of agreed terms and confirmations,Income while searching,MISSING,
+JOB-2,1,యజమాని హోమ్ · Door B home,/work/hire,Post a job · Jobs I posted · Look up a code,Employer,Post and review,Fast hiring,PARTIAL,Old layout; button names unclear
+JOB-2,2,ఉద్యోగం పెట్టండి · Post a job,/work/hire,Regular · Today work · Referral job → Post,Employer,Post in a minute; referral amount recorded,Reach seekers,PARTIAL,Today work and referral amount fields missing
+JOB-2,3,దరఖాస్తుదారులు · Applicants,/work/hire,Shortlist → seeker asked YES → numbers swapped,Employer,Consent before contact,Safe contact,LIVE,
+JOB-2,4,భర్తీ · Mark filled,Not built,Joined? YES → referral confirmed,Employer,Closes post; confirms referral,Outcome recorded,MISSING,
+BIZ-1,1,బిజినెస్ హోమ్ · Business home,/business-app,Today: Post an offer · My offers · Buyers coming · Promoters,Business owner,Offer-first home,Extra sales,CONFLICT,Today shows khata/orders dashboard; hide (approved) and replace
+BIZ-1,2,ఆఫర్ పెట్టండి · Post an offer,Not built,Photo · what · kind (stock/surplus/old/liquidation/special/capacity) · old/offer price · quantity · till when · promoter amount → Post,Business owner,Under a minute,Stock moves,MISSING,
+BIZ-1,3,నా ఆఫర్లు · My offers,Not built,"Each → views, I'm coming, confirmed sales; End offer",Business owner,Expiry controls,Sees results,MISSING,
+BIZ-1,4,అమ్మకం నిర్ధారణ · Confirm a sale,Not built,Enter buyer's visit code + amount → buyer asked YES,Business owner,Two-sided confirmation,Fair promoter payout,MISSING,See buyer code design (gaps G2)
+BIZ-1,5,AI ఫ్రంట్ డెస్క్ · AI front desk (optional),"/biz-exec, /talk/<word>",Train answers · Go live,Business owner who asks,Answers customer questions,Fewer missed customers,BUILT,Open to any signed-in user today; move off the ordinary path
+BIZ-2,1,ఈరోజు ఆఫర్లు · Today's offers,Not built (bot line after Hi; Jobs door; Store; Circles),Spotlight 10 · All near you → offer,Anyone,Nearest first,Savings near home,MISSING,
+BIZ-2,2,ఆఫర్ · Offer,Not built,Call · Directions · నేను వస్తున్నాను (gives visit code),Anyone,Visit code valid till offer ends,Easy visit,MISSING,
+BIZ-2,3,కొన్నారా? · Did you buy?,WhatsApp (in window),YES / NO,Buyer,Confirms shop's entry,Fairness,MISSING,
+BIZ-3,1,ప్రమోటర్ హోమ్ · Promoter home,Not built,Offers I can promote · My buyers · My earnings,Promoter,"Pick an offer, share link with own code",Income,MISSING,
+BIZ-3,2,షేర్ · Share offer,Not built,Share to WhatsApp / Status / Circle,Promoter,Link carries promoter code,Reach,MISSING,
+BIZ-4,1,సమన్వయ డెస్క్ · Coordinator desk,Not built,Disputes · New shops · Offers to check,Coordinator,Area queue,Trust,MISSING,
+PH-1,1,Rx డెస్క్ · Chemist home,/rx-desk,Sales · Inventory · Accounting · Tools/Vault,Shop owner and staff,Four quadrants,Daily work in few taps,LIVE,Owner acceptance on 33 and Mega pending
+PH-1,2,అమ్మకాలు · Sales,/rx-desk (quadrant),Customers (Regular/Walk-in/Left) · Reminders · Patient Connect answers,Shop,Customer linked by code,Patient returns,PARTIAL,
+PH-1,3,సరుకు · Inventory,/rx-desk (quadrant),Bought bill · Sold bill · Not available (shortage) · Non-moving,Shop,Photo → read → data; unread → resend,"Less expiry, fewer shortages",PARTIAL,
+PH-1,4,ఖాతాలు · Accounting,/rx-desk (quadrant),Sales · Purchase · Profit/loss,Owner,From own bills,Know the shop,PARTIAL,
+PH-1,5,టూల్స్ / వాల్ట్ · Tools and Vault,/rx-desk (quadrant),Special drugs · My pharmacy · Store,Owner,Tools on demand,Compliance help,PARTIAL,
+PH-3,1,డిస్ట్రిబ్యూటర్ హోమ్ · Distributor home,/orders-transport,Orders · Shortages from chemists,Distributor,Order flow,Supply,BUILT,Tester-only
+PH-4,1,నా కెమిస్ట్ · My chemist,/vault → My chemist,Scan code · Type number · Speak,Customer,Link by consent,Reminders and answers,BUILT,Tester-only
+PH-4,2,లభ్యత · Availability answer,App,Available / Can arrange / Not available + price + collect time,Customer,Chemist answers request,No wasted trips,BUILT,Patient Connect stage 1
+PH-5,1,ఫ్రంట్ డెస్క్ · Hospital front desk,/talk/<word>,Speak · Type · Call back,Anyone,AI answers from hospital facts,No missed questions,LIVE,Demo word; Surya Hospital first
+PH-5,2,ఆసుపత్రి హోమ్ · Hospital home,/hospital-home,Five workspaces (approved 6 Dec),Hospital staff,"Patient Vault, staff, circles, vault, registration",Operations,PARTIAL,
+PH-6,1,డాక్టర్లు · Doctors,/doctors,Speciality → doctor,Anyone,Directory,Right specialist,PARTIAL,No doctor sign-in
+PH-7,1,డయాగ్నస్టిక్ · Diagnostic centre,Not built,Tests · Timings · Report to Store,Centre,Consent-based report,Reports in one place,MISSING,
+SAN-1,1,పూజారి హోమ్ · Pujari temple home,/temple/space (admin),Decorate boxes · Daily · Special · Darshan · Sponsors · Roles,Verified pujari,Own temple only,Temple page current,PARTIAL,SX batch 4 merged; not phone-tested
+SAN-1,2,స్పాన్సర్ · Sponsorship box,/temple/space,Approve · Expire,Pujari,Approach-the-pujari form; no money in app,Temple development,BUILT,
+SAN-3,1,సనాతని హోమ్ · Devotee home,/temple/space,My temple · Darshan · Programmes · Bhaktula Vedika · Jeevana Vidhanam · Jnanam · Pilgrimage · Consult,Devotee,"Telugu-first, voice",All needs in one place,LIVE,
+SAN-3,2,భక్తుల వేదిక · Bhaktula Vedika,/temple/space,Post · Circle · Events,Devotee,Independent of pujari,Participation,LIVE,
+SAN-4,1,తీర్థయాత్ర · Pilgrimage,/temple/space,Help request · Plan · Nearby temples,Pilgrim,Request to queue,Planned trip,PARTIAL,
+SAN-5,1,సలహా డెస్క్ · Consultant desk,/temple/consult,Profile · Bookings,Dharmic professional,13 categories,Reach families,LIVE,0 consultants
+SAN-6,1,సంస్థ పేజీ · Institution page,Not built,About · Events · Volunteers,Institution,-,Visibility,MISSING,
+COM-1,1,యువత · Youth circles,WhatsApp CIRCLES; /circle,Wall · Post · Jobs · Challenge,Youth,By nickname/code,Belonging,LIVE,
+COM-2,1,గృహిణి · Homemaker start,Not built,Part-time · Promote offers · Teach a skill · Showcase,Homemaker,Uses existing doors,Earn from home,MISSING,Interpretation
+COM-3,1,పిల్లల మూల · Kids' Corner,/kids; KIDS,Riddles · Games · Classes,Child with guardian,Guardian controls,Safe fun,PARTIAL,
+COM-4,1,పెద్దల హోమ్ · Elders,"/life, /family","Voice → temple, family, help",Elder,Voice-first,Less typing,PARTIAL,
+COM-5,1,నేర్చుకో & నేర్పించు · Learn and teach,/learn-teach,Teach · Classes · Ask to join,"Teacher, learner",Accept → numbers,Skills,LIVE,
+COM-6,1,ప్రతిభ · Talent,Circles,Post clip · React,Artist,-,Audience,PARTIAL,
+COM-7,1,ప్రకటనలు · Announcements,/announcements,Train · Support · Event · Lecture · Volunteer,Anyone,"Dated notice, contact by code",Help reaches need,PARTIAL,Types train/support/lecture not all present
+CIR-1,1,సర్కిల్స్ · Circles home,/circles,My circles · Join by code · Create,Member,One engine for all doors,Trusted group,PARTIAL,gr_* and ic_* separate
+CIR-2,1,సర్కిల్ సెట్టింగ్స్ · Circle settings,/circles,"Facilities on/off: talk, work, earn, learn, teach, help, fun, Store · photo/icon · invite",Admin,Configurable,Fits any group,MISSING,
+STO-1,1,భరోసే స్టోర్ · Bharose Store,/vault,"My papers · My shelf (products, services, talents, knowledge, contributions)",Everyone,Shelf visible by choice,Be seen,PARTIAL,Shelf missing
+TRV-1,1,డ్రైవర్ · Driver,/driver,LIVE/OFF · Trips,Driver,Paused,-,PAUSED,
+PLT-1,1,అడ్మిన్ · Admin desks,"/biz-exec/admin, /bot-activity, /directory-admin, /improvement-register",Per desk,Platform owner,Database re-checks owner,Control,PARTIAL,Add one route-level gate for every admin page (security PR)
+PLT-2,1,మోడరేషన్ · Moderation queue,Not built,Hide · Restore · Warn,Moderator,Reports from all doors,Safety,MISSING,
+PLT-3,1,ధృవీకరణ · Verification queue,Library admin,Verify · Release,Verifier,5 statuses,Trusted answers,BUILT,No verifier named

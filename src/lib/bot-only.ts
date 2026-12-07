@@ -64,6 +64,10 @@ export const KEPT_SECTIONS = [
   "/business-app",
   // 7 Dec 2026 (owner "build it", 🟩 BX): business owners train their AI front desk in the app, no bot needed.
   "/biz-exec",
+  // 7 Dec 2026 (owner "Approve G — open the loop", issue #682 one-loop decision): every signed-in patient may join their
+  // chemist and ask "Is it available?". The medicine list stays in the app, never in WhatsApp; data access is the same RLS.
+  "/join",
+  "/my-shops",
 ] as const;
 
 /** Rx Desk (owner job card "RX FINGERTIP CUSTOMER-CENTRIC REDESIGN", 4 Dec 2026): the chemist owner's and staff's
@@ -99,8 +103,6 @@ export const TESTER_SECTIONS = [
   "/pharmacy",
   "/welcome",
   "/my-health",
-  "/my-shops",
-  "/join",
   "/my-records",
   "/medicine-times",
   "/companion",

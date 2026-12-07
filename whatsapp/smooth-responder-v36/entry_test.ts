@@ -1,7 +1,7 @@
 import { assert, assertEquals, assertMatch } from "jsr:@std/assert@1";
 import { outBody } from "./bot.ts";
 import { autoPausedOut } from "./homemenu.ts";
-import { planEntry, needsPref, entranceOut, RUN_WORD, driverNotReady, roleMenu, employerAppOut, jobPageOut, JOB_PAGE, workCard, businessOut, WORK_POSTER, BUSINESS_PAGE } from "./entry.ts";
+import { planEntry, needsPref, entranceOut, RUN_WORD, driverNotReady, roleMenu, employerAppOut, jobPageOut, JOB_PAGE, workCard, businessOut, WORK_POSTER, BUSINESS_PAGE, chemistOut, CHEMIST_PAGE } from "./entry.ts";
 
 const base = { media: false, lang: "en" as const, pref: null, rideOpen: false, jobsWaiting: false };
 
@@ -165,5 +165,17 @@ Deno.test("v100: job doors send one link button to the work page, no medicine wo
       assert((o.cta?.button.length ?? 99) <= 20, o.cta?.button);
       assert(!/medicine|మందు|order/i.test(o.text ?? ""));
     }
+  }
+});
+
+Deno.test("one loop (Approve G): MY CHEMIST opens My shops with one link and names no medicine", () => {
+  for (const w of ["MY CHEMIST", "my chemist", "mychemist", "నా కెమిస్ట్", "నా మెడికల్ షాప్"]) assertEquals(planEntry({ ...base, text: w }), { kind: "chemist" });
+  for (const w of ["my chemist please", "chemist"]) assert(planEntry({ ...base, text: w })?.kind !== "chemist");
+  assertEquals(CHEMIST_PAGE, "/my-shops");
+  for (const lang of ["te", "en"] as const) {
+    const o = chemistOut(lang, "https://rx-fingertip.lovable.app/go/abc");
+    assert(o.cta!.button.length <= 20); assert(!/http/.test(o.text ?? ""));
+    assert(!/tablet|syrup|mg\b|మాత్ర|సిరప్/i.test(o.text ?? ""));
+    assertEquals(o.cta!.url, "https://rx-fingertip.lovable.app/go/abc");
   }
 });
