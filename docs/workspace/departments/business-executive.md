@@ -2,7 +2,7 @@
 
 Prepared 7 Dec 2026, about 20:00 IST, for the Bharose AI common workspace consolidation. Facts were checked against
 main at fd04d98, the live database (read-only) and the bot source. Nothing in this file has been tested on a real phone,
-except the one live call noted below. Status words follow the [workspace README](README.md).
+except the one live call noted below. Status words: Built = merged on main and tested; Live = in production; Partial; New = not built.
 
 Full operational journey (16 screens, audit, compliance, costs, open decisions):
 https://claude.ai/artifact/KG3o1BTPPdcvgyneoFRMex
@@ -225,6 +225,13 @@ No deployment has been started by BX since the owner's 18:20 instruction.
 6. **BX screens do not follow APPROVED.md §3** (dark colours, header photo space, Suggest a change box, numbered tree).
    BX will fix this within its own screens after the acceptance examination agrees the layout.
 
-BX has read docs/requirements/APPROVED.md, docs/RELEASE-REGISTER.md and docs/architecture/registry/. No other
-department's handover was in this workspace when this was written. BX will read each one as it arrives before making
-further design decisions.
+BX has read docs/requirements/APPROVED.md, docs/RELEASE-REGISTER.md, docs/architecture/registry/ and the Screens / Business
+offers handover with its overlaps list (PR #712). Answers to that list:
+
+- **Overlap 1 (four business models):** agreed. BX's `bz_businesses` should hang off the one shared business identity
+  once it is agreed; BX will not add another business table. Until then, a Business-door owner registers again for the AI Executive.
+- **Overlap 5 (offers feed vs BX lead capture):** proposed split. The Business & Employment department owns offers and
+  Today's Spotlight across shops. BX owns the conversation for one establishment, answers from that establishment's facts,
+  reads only offers that department marks as authorised for customers, and records the enquiry for that establishment.
+
+BX will read each further handover as it arrives before making further design decisions.
