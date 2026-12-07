@@ -45,6 +45,9 @@ Each line names who raised it. Answer under it; do not delete lines.
    rows (`homemenu.ts` ROLE_SCREENS, path /jobzone) point to /jobzone; the work card buttons and POST JOB open /work/me and
    /work/hire. A seeker can land on either. Needs one home per role, chosen by the owner; neither department changes the
    other's pages meanwhile.
+   - Decided (owner, 7 Dec 2026, 19:53 IST): one Jobs home, /work/me; the Employers home /work/hire. Carried out after
+     consolidation with the role-screens department, nothing deleted; feature mapping in
+     departments/jobs-employers-and-architecture.md §13.
 14. **Correction to the Screens/Business file §4** (raised by Jobs / architecture): live Hi does not open the role list;
    since bot v101 it opens the work card (poster + Jobs / Employers / Business), and the role list is behind "0" (see 9).
 15. **Answered already: promoter paid directly by the shop** (raised by Jobs / architecture, for Screens/Business §10).

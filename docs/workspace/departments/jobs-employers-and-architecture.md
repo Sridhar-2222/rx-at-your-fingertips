@@ -170,6 +170,8 @@ Approved (owner, 7 Dec 2026): roadmap v1 numbered tree; three doors and their na
 earning through promotion, referrals, part-time, today work; referral amounts settled directly, app records terms and
 outcomes; purpose sheets method; v102 approved after the fact with its khata menu to be replaced.
 
+**Approved 7 Dec 2026, 19:53 IST: one Jobs home, /work/me** (owner: "One job's home, / work, / me"); the Employers home is its pair, /work/hire. Carried out only after consolidation, with the role-screens department, without deleting anything (mapping in §13).
+
 Awaiting the owner: buyer visit code and confirmation (G2); Hi role list (G3); door B rebuild; new job fields (part-time,
 today work, referral amount); who fixes the floating voice button.
 
@@ -187,3 +189,23 @@ today work, referral amount); who fixes the floating voice button.
 
 Live now: bot v103 (Health session), app deployment 716a7f2a (main 4c21f08). Shop 33 owner fix applied 19:30 IST on the
 owner's approval (data, additive).
+
+## 13. One Jobs home: what moves where (to agree with the role-screens department)
+
+Nothing is deleted: each /jobzone feature gets a numbered place, and /jobzone keeps working until the change is released.
+
+| /jobzone feature (role screens, #529) | Place in the one home | Note |
+| --- | --- | --- |
+| /jobzone/seeker home | /work/me (A) | Its "Ready for work" and "My resume" already open /work/me |
+| /jobzone/jobs nearby list, filter by place or my skills | A1.1 | Add the place and skills filter to A1.1 |
+| /jobzone/skills (kept on the phone) | A2.4 My skills (new leaf) | Feeds the A1.1 filter |
+| /jobzone/earnings notebook | A4.4 My earnings (new leaf) | Approved earnings line; referral and promotion amounts join it later |
+| /jobzone/games | A5.4 Games (new leaf) | Or Ananda Vedika's link |
+| Invite friends from own phone | A5 | Share link |
+| /jobzone/employer home | /work/hire (B) | |
+| /jobzone/post voice posting | B1.1 | Voice fill on the post form |
+| /jobzone/staff, attendance, salary (phone notebooks) | B4 More tools (off the main path) | Management tools; owner to say if Employers keep them |
+
+Links that change at release: landing cards (`src/lib/bot-only.ts`), role switch homes (`src/lib/role-shell.ts`), bot
+role-list rows (`homemenu.ts` ROLE_SCREENS: /jobzone → /work/me and /work/hire; a bot release by the coordinator, with
+approval). /jobzone then opens /work/me (kept as a forward, not removed).

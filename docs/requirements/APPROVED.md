@@ -65,6 +65,8 @@ owner has **approved**, with the date. It is not a wish list and not anyone's in
 - Work kinds: regular, part-time, today work (emergency), referral jobs.
 - Genuine earning: sales promotion, referrals, part-time and today work.
 - Seekers: resume, mock interview, basic training; circles left to people's own discretion with group photo/icon.
+- **One Jobs home: /work/me**; the Employers home is /work/hire (owner, 7 Dec 2026 19:53 IST: "One job's home, / work,
+  / me"). /jobzone features move into the numbered tree; nothing is deleted (workspace jobs file §13).
 
 ### Business (7 Dec 2026)
 - Purpose: **additional sales**, not business administration.
