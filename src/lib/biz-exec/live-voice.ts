@@ -11,18 +11,22 @@ export const LIVE_MODEL = "models/gemini-3.8-live";
 export const LIVE_WS = "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained";
 export const AUTH_TOKENS_URL = "https://generativelanguage.googleapis.com/v1beta/auth_tokens";
 
-/** Pharmacies are left out (owner, 6 Dec 2026: business AI for hospitals and hotels, not pharmacies). */
-export const LIVE_KINDS = ["hospital", "clinic", "hotel", "shop", "general"] as const;
+/** Owner, 7 Dec 2026: "we are working with the app, not the bot" — pharmacies included (6 Dec exclusion lifted). */
+export const LIVE_KINDS = ["hospital", "clinic", "pharmacy", "hotel", "shop", "general"] as const;
 const CLINICAL = new Set(["hospital", "clinic"]);
 const KB_MAX = 12000;
-export const CALL_MINUTES = 15; // one token = at most one 15-minute call
-const START_SECONDS = 60; //      the call must start within a minute
+export const CALL_MINUTES = 30; // one token = one call of at most 30 minutes
+export const TOKEN_USES = 3; //    the first connection + up to 2 automatic reconnects (Google asks long calls to reconnect)
 
 export type LiveSwitch = { on: true; cap: number; model: string; words: Set<string> | null } | { on: false; why: "off" | "no_cap" | "bad_model" };
 
 /** First live test (owner "go", 7 Dec 2026): ON for the demo hospital only, 5 calls a day. These are not secrets, so
  *  they live here; a Lovable secret with the same name overrides (e.g. BIZ_LIVE_VOICE=off stops calls at once). */
-export const LIVE_DEFAULTS: Record<string, string> = { BIZ_LIVE_VOICE: "on", LIVE_VOICE_DAILY_CAP: "5", LIVE_VOICE_WORDS: "demo" };
+export const LIVE_DEFAULTS: Record<string, string> = {
+  BIZ_LIVE_VOICE: "on",
+  LIVE_VOICE_DAILY_CAP: "20",
+  LIVE_VOICE_WORDS: "demo,hoteldemo,shopdemo,rxdemo",
+};
 
 /** Defaults with any non-empty server setting on top. */
 export function liveEnv(env: Record<string, string | undefined>): Record<string, string | undefined> {
@@ -65,6 +69,11 @@ export function liveInstruction(biz: { name: string; kind: string }, kb: KbRow[]
     "Do not ask for or repeat sensitive details such as health conditions, bank or card numbers, passwords or one-time codes.",
     "If the caller wants a person, or is upset, offer a call back from the team.",
   ];
+  if (biz.kind === "pharmacy") {
+    rules.push("This is a pharmacy: you may say whether a medicine is available and its price only if the BUSINESS FACTS say so; otherwise say the pharmacist will check. A medicine order is a request the pharmacist confirms.");
+    rules.push("Never suggest a medicine, dose or substitute for symptoms or a condition; say the pharmacist or the doctor will advise. Prescription medicines are given against a valid prescription.");
+    rules.push("If the caller describes an emergency (chest pain, accident, heavy bleeding, unconscious, breathing trouble), tell them at once to call 108.");
+  }
   if (CLINICAL.has(biz.kind)) {
     rules.push("This is a hospital or clinic: never diagnose, never suggest or name medicines or doses, never promise results. For anything clinical, say the doctor will advise.");
     rules.push("If the caller describes an emergency (chest pain, accident, heavy bleeding, unconscious, breathing trouble), tell them at once to call 108.");
@@ -72,12 +81,13 @@ export function liveInstruction(biz: { name: string; kind: string }, kb: KbRow[]
   return `${rules.join("\n")}\n\nBUSINESS FACTS (from the owner):\n${facts || "- (none saved yet)\n"}`;
 }
 
-/** Body for POST v1beta/auth_tokens: one use, must start within a minute, ends after CALL_MINUTES, config locked. */
+/** Body for POST v1beta/auth_tokens: up to TOKEN_USES connections, ends after CALL_MINUTES, config locked. */
 export function tokenBody(now: number, model: string, instruction: string) {
   return {
-    uses: 1,
+    uses: TOKEN_USES,
     expireTime: new Date(now + CALL_MINUTES * 60_000).toISOString(),
-    newSessionExpireTime: new Date(now + START_SECONDS * 1000).toISOString(),
+    // Reconnects open a new session, so new sessions stay allowed for the whole call (uses still caps them at 3).
+    newSessionExpireTime: new Date(now + CALL_MINUTES * 60_000).toISOString(),
     liveConnectConstraints: {
       model,
       config: {

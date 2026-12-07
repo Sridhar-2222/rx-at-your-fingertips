@@ -3,6 +3,7 @@
 // The phone gets a one-use locked token from /api/live-token and talks to Gemini Live directly; nothing is recorded or
 // stored by us. The caller can interrupt the AI at any time (the AI stops speaking when Gemini says "interrupted").
 import { useEffect, useRef, useState } from "react";
+import { TOKEN_USES } from "@/lib/biz-exec/live-voice";
 import { PhoneCall, PhoneOff } from "lucide-react";
 import {
   audioMsg,
@@ -17,6 +18,8 @@ import {
   setupMsg,
   whyText,
 } from "@/lib/biz-exec/live-audio";
+
+const RECONNECTS = TOKEN_USES - 1; // the token allows this many automatic reconnects in one call
 
 type State = { s: "idle" } | { s: "connecting" } | { s: "live" } | { s: "done"; why: LiveWhy };
 type Token =
@@ -42,6 +45,7 @@ export function LiveCall({
     timer?: number;
     playing: AudioBufferSourceNode[];
     next: number;
+    ready?: boolean;
   }>({ playing: [], next: 0 });
 
   function stopPlayback() {
@@ -125,38 +129,61 @@ export function LiveCall({
     p.mic = mic;
     p.inCtx = new AudioContext();
     p.outCtx = new AudioContext();
-    const ws = new WebSocket(`${t.ws}?access_token=${encodeURIComponent(t.token)}`);
-    p.ws = ws;
-    let ready = false;
+    const endsAt = Date.parse(t.endsAt);
+    let handle: string | null = null; // Google's resume handle: a reconnect continues the same conversation
+    let reconnects = 0;
 
-    ws.onopen = () => ws.send(setupMsg(t.model));
-    ws.onerror = () => hangUp("network");
-    ws.onclose = () => {
-      if (parts.current.ws === ws) hangUp(ready ? "ended" : "provider");
+    // The mic keeps sending to whichever connection is current, so a reconnect needs no new microphone.
+    const inCtx = p.inCtx;
+    const srcNode = inCtx.createMediaStreamSource(mic);
+    const node = inCtx.createScriptProcessor(4096, 1, 1);
+    node.onaudioprocess = (a) => {
+      const cur = parts.current.ws;
+      if (!cur || cur.readyState !== WebSocket.OPEN || !parts.current.ready) return;
+      const pcm = floatToPcm16(downsample(a.inputBuffer.getChannelData(0), inCtx.sampleRate));
+      cur.send(audioMsg(pcm16ToBase64(pcm)));
     };
-    ws.onmessage = async (e) => {
-      const raw = typeof e.data === "string" ? e.data : await (e.data as Blob).text();
-      const ev = parseServer(raw);
-      if (ev.setupDone && !ready) {
-        ready = true;
-        setSt({ s: "live" });
-        const inCtx = p.inCtx!;
-        const srcNode = inCtx.createMediaStreamSource(mic);
-        const node = inCtx.createScriptProcessor(4096, 1, 1);
-        node.onaudioprocess = (a) => {
-          if (ws.readyState !== WebSocket.OPEN) return;
-          const pcm = floatToPcm16(downsample(a.inputBuffer.getChannelData(0), inCtx.sampleRate));
-          ws.send(audioMsg(pcm16ToBase64(pcm)));
-        };
-        srcNode.connect(node);
-        node.connect(inCtx.destination); // needed for the processor to run; it outputs silence
-        p.node = node;
-      }
-      if (ev.interrupted) stopPlayback();
-      for (const a of ev.audio) play(a);
-      if (ev.goAway) hangUp("ended");
+    srcNode.connect(node);
+    node.connect(inCtx.destination); // needed for the processor to run; it outputs silence
+    p.node = node;
+
+    const connect = () => {
+      const ws = new WebSocket(`${t.ws}?access_token=${encodeURIComponent(t.token)}`);
+      parts.current.ws = ws;
+      parts.current.ready = false;
+      let wasReady = false;
+      const again = () => {
+        // Reconnect while the call still has time, Google gave a resume handle and the token has uses left.
+        if (parts.current.ws !== ws) return false;
+        if (!handle || reconnects >= RECONNECTS || Date.now() > endsAt - 10_000) return false;
+        reconnects++;
+        stopPlayback();
+        connect();
+        return true;
+      };
+      ws.onopen = () => ws.send(setupMsg(t.model, handle ?? undefined));
+      ws.onerror = () => {
+        if (parts.current.ws === ws && !again()) hangUp("network");
+      };
+      ws.onclose = () => {
+        if (parts.current.ws === ws && !again()) hangUp(wasReady ? "ended" : "provider");
+      };
+      ws.onmessage = async (e) => {
+        const raw = typeof e.data === "string" ? e.data : await (e.data as Blob).text();
+        const ev = parseServer(raw);
+        if (ev.handle) handle = ev.handle;
+        if (ev.setupDone && !wasReady) {
+          wasReady = true;
+          parts.current.ready = true;
+          setSt({ s: "live" });
+        }
+        if (ev.interrupted) stopPlayback();
+        for (const a of ev.audio) play(a);
+        if (ev.goAway && parts.current.ws === ws && !again()) hangUp("ended");
+      };
     };
-    const ms = Math.max(5_000, Date.parse(t.endsAt) - Date.now() - 5_000);
+    connect();
+    const ms = Math.max(5_000, endsAt - Date.now() - 5_000);
     p.timer = window.setTimeout(() => hangUp("ended"), ms);
   }
 

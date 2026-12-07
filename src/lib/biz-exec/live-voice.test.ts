@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { CALL_MINUTES, LIVE_MODEL, liveEnv, liveInstruction, liveSwitch, tokenBody, tokenFrom, validWord } from "./live-voice";
+import { CALL_MINUTES, LIVE_MODEL, TOKEN_USES, liveEnv, liveInstruction, liveSwitch, tokenBody, tokenFrom, validWord } from "./live-voice";
 
 const kb = [
   { topic: "hours", title: "hours", body: "OP 9 AM to 1 PM", keywords: [] },
@@ -33,10 +33,18 @@ describe("locked instruction", () => {
     expect(s).toContain("108");
     expect(s).toContain("never diagnose");
   });
-  test("hotels get no clinical lines; pharmacies are not allowed", () => {
+  test("hotels get no clinical lines; unknown kinds are refused", () => {
     const s = liveInstruction({ name: "Hotel Raga", kind: "hotel" }, kb)!;
     expect(s).not.toContain("108");
-    expect(liveInstruction({ name: "Mega", kind: "pharmacy" }, kb)).toBeNull();
+    expect(liveInstruction({ name: "X", kind: "casino" }, kb)).toBeNull();
+  });
+  test("pharmacy is allowed with its own lines", () => {
+    const s = liveInstruction({ name: "Demo Pharmacy", kind: "pharmacy" }, kb)!;
+    expect(s).toContain("This is a pharmacy");
+    expect(s).toContain("Never suggest a medicine, dose or substitute");
+    expect(s).toContain("valid prescription");
+    expect(s).toContain("108");
+    expect(s).not.toContain("never diagnose"); // the hospital line is not repeated
   });
   test("very long knowledge is clipped, never sent whole", () => {
     const big = Array.from({ length: 400 }, (_, i) => ({ topic: "faq", title: `q${i}`, body: "x".repeat(100), keywords: [] }));
@@ -45,11 +53,13 @@ describe("locked instruction", () => {
 });
 
 describe("token request", () => {
-  test("one use, starts within a minute, ends after the call limit, config locked", () => {
+  test("3 connections (first + 2 reconnects) within a 30-minute call, config locked", () => {
     const now = Date.parse("2026-12-07T05:00:00Z");
     const b = tokenBody(now, LIVE_MODEL, "rules");
-    expect(b.uses).toBe(1);
-    expect(b.newSessionExpireTime).toBe("2026-12-07T05:01:00.000Z");
+    expect(CALL_MINUTES).toBe(30);
+    expect(b.uses).toBe(TOKEN_USES);
+    expect(TOKEN_USES).toBe(3);
+    expect(b.newSessionExpireTime).toBe("2026-12-07T05:30:00.000Z");
     expect(Date.parse(b.expireTime) - now).toBe(CALL_MINUTES * 60_000);
     expect(b.liveConnectConstraints.config.systemInstruction.parts[0]!.text).toBe("rules");
     expect(b.liveConnectConstraints.config.responseModalities).toEqual(["AUDIO"]);
@@ -63,12 +73,12 @@ describe("token request", () => {
 });
 
 describe("first live test settings", () => {
-  test("with no server settings: on, 5 a day, demo hospital only", () => {
-    expect(liveSwitch(liveEnv({}))).toEqual({ on: true, cap: 5, model: LIVE_MODEL, words: new Set(["demo"]) });
+  test("with no server settings: on, 20 a day, the four demos only", () => {
+    expect(liveSwitch(liveEnv({}))).toEqual({ on: true, cap: 20, model: LIVE_MODEL, words: new Set(["demo", "hoteldemo", "shopdemo", "rxdemo"]) });
   });
   test("a server setting overrides: off stops calls; blanks are ignored", () => {
     expect(liveSwitch(liveEnv({ BIZ_LIVE_VOICE: "off" }))).toEqual({ on: false, why: "off" });
-    expect(liveSwitch(liveEnv({ BIZ_LIVE_VOICE: "  ", LIVE_VOICE_DAILY_CAP: "" }))).toMatchObject({ on: true, cap: 5 });
+    expect(liveSwitch(liveEnv({ BIZ_LIVE_VOICE: "  ", LIVE_VOICE_DAILY_CAP: "" }))).toMatchObject({ on: true, cap: 20 });
     expect(liveSwitch(liveEnv({ LIVE_VOICE_DAILY_CAP: "2" }))).toMatchObject({ on: true, cap: 2 });
   });
 });
