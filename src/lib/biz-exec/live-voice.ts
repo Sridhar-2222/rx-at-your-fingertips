@@ -3,6 +3,7 @@
 // (liveConnectConstraints), so the phone talks to Gemini directly but cannot change what the AI is told, and the
 // Gemini key never leaves the server. OFF unless BIZ_LIVE_VOICE=on and a daily cap is set (spending control).
 import type { KbRow } from "@/lib/talk-biz";
+import { liveWords } from "./flags";
 
 /** Model and socket from Google's ephemeral-token docs (Preview). LIVE_VOICE_MODEL overrides the model. */
 export const LIVE_MODEL = "models/gemini-3.8-live";
@@ -17,7 +18,7 @@ const KB_MAX = 12000;
 export const CALL_MINUTES = 15; // one token = at most one 15-minute call
 const START_SECONDS = 60; //      the call must start within a minute
 
-export type LiveSwitch = { on: true; cap: number; model: string } | { on: false; why: "off" | "no_cap" | "bad_model" };
+export type LiveSwitch = { on: true; cap: number; model: string; words: Set<string> | null } | { on: false; why: "off" | "no_cap" | "bad_model" };
 
 export function liveSwitch(env: Record<string, string | undefined>): LiveSwitch {
   if (env["BIZ_LIVE_VOICE"]?.trim() !== "on") return { on: false, why: "off" };
@@ -25,7 +26,9 @@ export function liveSwitch(env: Record<string, string | undefined>): LiveSwitch 
   if (!Number.isInteger(cap) || cap < 1 || cap > 2000) return { on: false, why: "no_cap" };
   const model = env["LIVE_VOICE_MODEL"]?.trim() || LIVE_MODEL;
   if (!/^models\/[a-z0-9.-]{3,60}$/.test(model)) return { on: false, why: "bad_model" };
-  return { on: true, cap, model };
+  // LIVE_VOICE_WORDS (optional): only these businesses get tokens, e.g. "demo" for the first test.
+  const words = env["LIVE_VOICE_WORDS"]?.trim() ? liveWords(env["LIVE_VOICE_WORDS"]) : null;
+  return { on: true, cap, model, words };
 }
 
 export const validWord = (w: unknown): w is string => typeof w === "string" && /^[a-z0-9]{3,20}$/.test(w.trim().toLowerCase());
