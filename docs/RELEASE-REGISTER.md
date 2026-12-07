@@ -20,7 +20,7 @@ The owner's approval is needed for every production deployment, migration and pu
 | Part | Live | Detail | Rollback |
 | --- | --- | --- | --- |
 | WhatsApp bot | **v102** (Dept 02 Business menu) | smooth-responder version 162; CODE_ID v102_b64; sha dff8f9b5…; client "Sg"; bundle row 7 Dec 12:32 UTC | v101: v101_b64, 8f0cb7e5…, "lg" (version 161) |
-| App (Lovable) | Last publish not recorded here | Record the deployment id at each publish | Previous deployment in Lovable |
+| App (Lovable) | Published 7 Dec 2026 ~18:50 IST from main 4c21f08 (includes #702, #703, #701) | Deployment 716a7f2a-6b6e-5fd1-b387-7ec6e92ccc0b; checked live: sign-in page code carries the masked PIN bar | Previous deployment in Lovable |
 
 ## Conflicts found (7 Dec 2026)
 
@@ -43,6 +43,7 @@ The owner's approval is needed for every production deployment, migration and pu
 
 | Date (IST) | What | Who | Approved by owner |
 | --- | --- | --- | --- |
+| 7 Dec 2026 ~18:50 | App published: masked PIN bar and admin gate (#703), patients join their chemist (#701, owner "Approve G") | Jobs / architecture session | "publish" |
 | 7 Dec 2026 ~18:02 | Bot v102 live (Business menu in chat) | Not recorded (built by Dept 02) | Not found: docs/HANDOVER.md still says "WAITING-OWNER: one approval for the coordinator to deploy". Owner to confirm |
 | 7 Dec 2026 ~11:56 | Bot v101 live (work card, Business door) | Jobs session | "make bot v101" |
 | 6 Dec 2026 | Bot v100 live (job doors to /work/me, /work/hire) | Jobs session | "Deploy bot V100" |
