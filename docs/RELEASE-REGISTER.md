@@ -49,8 +49,10 @@ The owner's approval is needed for every production deployment, migration and pu
 
 | Date (IST) | What | Who | Approved by owner |
 | --- | --- | --- | --- |
+| 7 Dec 2026 ~21:45 | Migration 20261207161554_wa_pin LIVE (PIN sign-in) + app publish (mock interview in app, PIN) | Jobs & Employers session | "Apply the migration, merge and publish" |
 | 7 Dec 2026 ~18:50 | Bot v103 live (MY CHEMIST / నా కెమిస్ట్ → signed-in /go link to /my-shops). Base 2b1fa08 rebuilt to live v102 sha exactly, so only this word is new. Row fetched by pg_net from the branch commit and md5-checked; smoke 403/200/401/403; live 403/401/403 | Bharose Health (Chemist / Patient / Distributor) session | "deploy the mychemist word" (18:46) |
 | 7 Dec 2026 ~18:45 | App publish: PR #701 one loop (join + My shops open, weekly count) | Bharose Health session | "Approve G — open the loop" |
+| 7 Dec 2026 ~21:45 | Migration 20261207161554_wa_pin LIVE (PIN sign-in) + app publish (mock interview in app, PIN) | Jobs & Employers session | "Apply the migration, merge and publish" |
 | 7 Dec 2026 ~18:50 | App published again (deployment 716a7f2a, same main 4c21f08): masked PIN bar and admin gate (#703), patients join their chemist (#701, owner "Approve G") | Jobs / architecture session | "publish" |
 | 7 Dec 2026 ~18:45 | App published (deployment c8eb7a2d), carries SX batch 4 and BX self-service | Sanatani session (🟤 SX) | "You decide and make changes accordingly" (after "Apply బ్యాచ్3 / Publish") |
 | 7 Dec 2026 ~18:32 | Migration temple_home_sponsors (repo file 20261207160000, ledger 20261207130227): temple home boxes, delegates, sponsorship box; additive, dry run first; rollback lines in the file header | Sanatani session (🟤 SX) | "You decide and make changes accordingly" |
