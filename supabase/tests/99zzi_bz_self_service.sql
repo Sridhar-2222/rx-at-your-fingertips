@@ -1,4 +1,4 @@
--- 🟩 BX self-service (20261207150000_bz_self_service). Synthetic data only.
+-- 🟩 BX self-service (20261207122452_bz_self_service). Synthetic data only.
 reset role;
 insert into auth.users(id, email) values
   ('00000000-0000-0000-0000-0000000bd001', 'bx-self@example.test'),

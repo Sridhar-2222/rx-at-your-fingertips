@@ -51,7 +51,7 @@ export function wordFrom(raw: string): string {
   return raw.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]/g, "").slice(0, 20);
 }
 
-/** What the database's bz_owner_go_live checks (20261207150000): these public answers plus the private escalation contact.
+/** What the database's bz_owner_go_live checks (20261207122452): these public answers plus the private escalation contact.
  *  The screen asks for every required question of the industry (stricter), so a "ready" business always passes. */
 export const GO_LIVE_PUBLIC = ["profile", "address", "hours", "contact", "services", "prices"] as const;
 export const GO_LIVE_PRIVATE = "escalation";

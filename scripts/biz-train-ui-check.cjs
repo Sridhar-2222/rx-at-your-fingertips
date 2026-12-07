@@ -1,5 +1,5 @@
 // 🟩 BX AI Training Centre phone-screen check. The app runs locally; every Supabase request is answered here by a small
-// stand-in that follows the same rules as 20261207112123_bz_app_owners and 20261207150000_bz_self_service (owner sees
+// stand-in that follows the same rules as 20261207112123_bz_app_owners and 20261207122452_bz_self_service (owner sees
 // own business, private facts kept apart, platform owner sets up; owners register themselves, go live when ready,
 // platform owner holds/removes). Nothing touches the live project and no AI is called.
 // Run: npx vite dev --port 5185 &   then   node scripts/biz-train-ui-check.cjs <out-dir>   (needs playwright or PW=playwright-core + CHROME)

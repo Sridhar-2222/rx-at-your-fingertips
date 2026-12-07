@@ -5,9 +5,9 @@ import { GO_LIVE_PRIVATE, GO_LIVE_PUBLIC, type OwnerBiz, autoWord, liveStatus, w
 
 const biz = (over: Partial<OwnerBiz> = {}): OwnerBiz => ({ word: "x1y", name: "X", kind: "shop", live: false, cap: 10, facts: [], private: [], ...over });
 
-describe("self-service (20261207150000)", () => {
+describe("self-service (20261207122452)", () => {
   test("go-live keys are the same as the database check", () => {
-    const sql = readFileSync(new URL("../../../supabase/migrations/20261207150000_bz_self_service.sql", import.meta.url), "utf8");
+    const sql = readFileSync(new URL("../../../supabase/migrations/20261207122452_bz_self_service.sql", import.meta.url), "utf8");
     const list = sql.match(/title in \(([^)]+)\)/)?.[1] ?? "";
     expect(list.split(",").map((s) => s.trim().replace(/'/g, ""))).toEqual([...GO_LIVE_PUBLIC]);
     expect(sql).toContain(`key = '${GO_LIVE_PRIVATE}'`);

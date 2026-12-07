@@ -1,5 +1,5 @@
 // 🟩 BX Training Centre data calls. Everything goes through the checked bz_* functions (20261207112123):
-// owners only reach their own businesses, the platform owner reaches all. Self-service: 20261207150000. No direct table reads or writes.
+// owners only reach their own businesses, the platform owner reaches all. Self-service: 20261207122452. No direct table reads or writes.
 import { supabase } from "@/integrations/supabase/client";
 import type { OwnerBiz } from "./train";
 
@@ -22,7 +22,7 @@ export const saveAnswer = (word: string, key: string, topic: string | null, body
 export const removeAnswer = (word: string, key: string) => call("bz_owner_remove", { p_word: word, p_key: key });
 export const liveOff = (word: string) => call("bz_owner_live_off", { p_word: word });
 
-/** Owner self-service (20261207150000): register (becomes the owner), go live when ready, rename. */
+/** Owner self-service (20261207122452): register (becomes the owner), go live when ready, rename. */
 export const register = (name: string, kind: string) => call("bz_register", { p_name: name, p_kind: kind });
 export const goLive = (word: string) => call("bz_owner_go_live", { p_word: word });
 export const rename = (word: string, name: string) => call("bz_owner_rename", { p_word: word, p_name: name });
