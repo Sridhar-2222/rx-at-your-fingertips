@@ -35,15 +35,17 @@ The owner's approval is needed for every production deployment, migration and pu
 | --- | --- | --- |
 | Replace the v102 chat Business menu's khata (and orders) with offer posting | 7 Dec 2026 19:04 IST, "replace its khata menu next" | Needs offer posting built first (registry gap G1); reserve a version number here before building |
 
-## Lanes (owner, 7 Dec 2026)
+## Lanes (owner, 7 Dec 2026 19:51 IST: "approve lane map"; full text in docs/requirements/APPROVED.md §9)
 
 | Lane | Owns |
 | --- | --- |
-| Coordinator (సూత్రధారి) | Bot deploys, this register |
-| Chemist / Patient / Distributor session | Bharose pharma |
-| Business AI — Department 02 | Business operations, voice AI for businesses |
-| Sanatani session | సనాతని AI |
-| Jobs / architecture session | Jobs, Employers, purpose sheets, participant registry |
+| 🟦 Coordinator (సూత్రధారి) | Bot deploys, this register |
+| Jobs & Employers / architecture session | Jobs and Employers doors, roadmap v1; APPROVED.md, registry, purpose sheets |
+| 🟣 Business AI — Department 02 | Business (additional sales: offers, Spotlight, buyers coming, confirmed sales), earnings and promoters, Bharose Store shelf, Circles and Learn & Teach engines until a Community session exists |
+| 🟩 Bharose Health | Chemist, customer (patient), distributor, doctors, diagnostics and everything hospital, incl. the Surya Hospital front desk (/talk) and hospital patient registration in the bot (claude/bot-v101-reg) |
+| Business Executive (BX) | The shared AI Executive engine; hospital use steered by Health |
+| 🟤 సనాతని AI | Temples, devotees, pilgrims, knowledge library |
+| 🟢 Bharosa Admin | Master Workspace and cross-department findings; no designs or code |
 
 ## History (newest first)
 

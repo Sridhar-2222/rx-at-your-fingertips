@@ -123,10 +123,25 @@ drivers and passengers (separate module); platform administrators, moderators, k
 screens, buttons, destinations, permissions, flow, measurable benefit; plus registration, role switching, voice,
 notifications, privacy, emergency and support. Registry: docs/architecture/registry/.
 
+## 9. Lane map (owner, 7 Dec 2026 19:51 IST: "approve lane map")
+
+| Lane | Owns |
+| --- | --- |
+| Jobs & Employers / architecture session | Jobs (door A) and Employers (door B): seekers, employers, applications, resume, mock interview, roadmap v1; the shared records (APPROVED.md, register, registry, purpose sheets) |
+| 🟣 Business AI — Department 02 | Business (additional sales: offers, Spotlight, buyers coming, confirmed sales), earnings and sales promoters, the Bharose Store shelf, and the Circles and Learn & Teach engines until a Community session exists. Uses Jobs' doors for employment; does not redesign them |
+| 🟩 Bharose Health | Chemist, customer (patient), distributor, doctors, diagnostics and everything hospital: Hospital AI, the Surya Hospital front desk (/talk) and hospital patient registration in the bot (branch claude/bot-v101-reg) move here from BX and సనాతని |
+| Business Executive (BX) | The shared AI Executive engine; hospital use of it is now steered by Health |
+| 🟤 సనాతని AI | Temples, devotees, pilgrims, knowledge library; hands the hospital REG work to Health |
+| 🟦 Coordinator | Bot deploys and the release register; updates the register's lane table to this map |
+| 🟢 Bharosa Admin | Master Workspace and cross-department findings; no designs or code |
+
+No lane overrides another lane's approved work. Master Workspace: https://claude.ai/artifact/LZSTXtEAWmVBE1mKjCfpnd
+
 ## Superseded
 
 | Was | Date | Replaced by | Date |
 | --- | --- | --- | --- |
+| Lane table in docs/RELEASE-REGISTER.md (five lanes; Dept 02 = business operations and voice AI for businesses) | 7 Dec 2026 | §9 Lane map (BX = shared AI Executive engine; hospital use steered by Health) | 7 Dec 2026 19:51 IST |
 | Business Home = dashboard with catalogue, orders, customers/khata previews | 7 Dec 2026 (morning) | Business = additional sales; dashboard hidden from ordinary users | 7 Dec 2026 |
 | Light teal colours | Nov 2026 | Dark colours, no yellow | 7 Dec 2026 |
 | Vault / Bharose AI Store / File Bank names | 29 Nov – 6 Dec 2026 | Bharose Store | 6 Dec 2026 |
