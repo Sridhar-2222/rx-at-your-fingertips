@@ -210,6 +210,16 @@ export const botOnlyText: {
       tone: ["#7c3aed", "#a21caf"],
     },
     {
+      // 7 Dec 2026 (owner: "There is no Business option available to select"): Business Home (/business-app, kept
+      // open above; sign-in first) gets its own card; WhatsApp "Hi Business" opens the same page (bot v101).
+      icon: "🏪",
+      name: { en: "Bharose Business", te: "భరోసే బిజినెస్" },
+      does: { en: "Catalogue, customers, khata and sales", te: "క్యాటలాగ్, కస్టమర్లు, ఖాతా, అమ్మకాలు" },
+      to: "/business-app",
+      word: "Hi Business",
+      tone: ["#b45309", "#9a3412"],
+    },
+    {
       icon: "🤝",
       name: { en: "Bharose Circles", te: "భరోసే సర్కిల్స్" },
       does: { en: "Circles, games and friends", te: "సర్కిల్స్, ఆటలు, స్నేహితులు" },
