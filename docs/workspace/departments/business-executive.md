@@ -9,6 +9,22 @@ https://claude.ai/artifact/KG3o1BTPPdcvgyneoFRMex
 
 ---
 
+## Lane (owner, 7 Dec 2026 19:51 IST: "approve lane map")
+
+BX owns **the shared AI Executive engine**. Hospital use of it is now steered by 🟩 Bharose Health, and the Surya
+Hospital front desk (/talk) moves to Health (handover below). BX keeps building the engine for every establishment
+type and supplies it to Health, Department 02 and any other lane, without redesigning their screens.
+
+### Handed to 🟩 Bharose Health: Surya Hospital front desk
+
+| Item | State on 7 Dec 2026 ~20:00 IST |
+| --- | --- |
+| Business row | `bz_businesses` word `surya`, kind hospital, live calls ON, 20 a day, not held, 5 facts, **no owner account linked** |
+| Where customers reach it | `/talk/surya` (page, keyword answers, callback, live voice); WhatsApp `BIZ surya` / `HOS surya` (bot bizvoice, switch on) |
+| Open risks | Google free tier may use call content (paid tier needs owner approval); page callbacks are stored but no screen or alert shows them; facts are thin |
+| What Health decides | Who links the hospital's owner account, which facts to collect, whether live calls stay on before the paid tier, the hospital's own questions (doctors, emergency, consultation fee) |
+| What BX still supplies | The engine: Training Centre questions, live voice, controls, and the Enquiries / unanswered / results screens once approved |
+
 ## 1. Purpose and participant roles
 
 The owner gave this purpose on 7 Dec 2026 at 18:20 IST. BX builds one reusable customer communication and
@@ -105,7 +121,7 @@ Today the journey breaks at step 2's request:
 | Department | Interaction | Boundary (owner, 7 Dec 18:20 IST) |
 | --- | --- | --- |
 | Business & Employment (Department 02, Jobs/architecture) | Offers, clearance stock and promoters belong there. The AI Executive would only *read* offers that department marks as authorised for customers | No feed exists yet (registry gap G1) |
-| Health (Chemist / Patient / Distributor) | Chemist and hospital establishments use the AI Executive for timings, services and callbacks only | Never reads stock, records or the Bharose Store; never names a medicine or a medicine offer |
+| 🟩 Bharose Health | Steers hospital use of the engine and owns the Surya front desk (lane map). Chemist establishments use it for timings, services and callbacks only. Open with Health: whether chemist enquiries run on this engine or on Health's Rx Desk shop AI / Patient Connect (Admin finding) | Never reads stock, records or the Bharose Store; never names a medicine or a medicine offer |
 | Coordinator (సూత్రధారి) | Bot entry words, bot versions, release register | BX never deploys the bot; it hands over bundles |
 | Sanatani | None today. The engine could serve temple enquiries later | — |
 
@@ -174,16 +190,17 @@ feedback, minute counting, a per-customer limit, a monthly budget, and one engin
 | 7 Dec | "build it" + "apply" | Per-establishment switch and limit, owner sign-in, Training Centre |
 | 7 Dec | "build self-service" + "Apply merge PR 697 and publish" | Owners register, train and go live themselves |
 | 7 Dec 18:20 | BX job card | Purpose and boundaries (section 1, section 6); commercial model undecided; no deployment; complete journey before further development |
+| 7 Dec 19:51 | "approve lane map" | BX = shared AI Executive engine; hospital use steered by Health; Surya front desk moves to Health |
 
 **Awaiting approval**
 
 | Decision | Who decides |
 | --- | --- |
-| Who owns the voice engine and the bot's business entry | Main coordinator |
+| Bot entry words and whether bizvoice (v84), v102-biz and PR #577 call the one engine | Coordinator, with BX |
 | Owner verification method | Owner |
 | Paid Google tier for real health callers | Owner |
 | Customer call length (proposal: 5 minutes) | Owner |
-| Pilot sequence (registry pilot 2 = Surya front desk) | Main coordinator |
+| Surya front desk pilot | 🟩 Bharose Health (lane map) |
 | Build order starting with Enquiries (section 9) | Owner |
 | Add an AI Executive section to docs/requirements/APPROVED.md §6 with the 18:20 words | Owner / architecture session |
 
@@ -214,8 +231,8 @@ No deployment has been started by BX since the owner's 18:20 instruction.
 
 ## Overlaps and contradictions seen from BX (for every department)
 
-1. The **release register's lanes** give "voice AI for businesses" to Department 02. The owner's 18:20 job card gives the
-   reusable AI Executive to BX. One of them needs correcting, by the owner or the coordinator.
+1. **Resolved by the lane map (19:51 IST):** BX owns the shared AI Executive engine; hospital use is steered by Health.
+   The register's lane table is the Coordinator's to update; APPROVED.md §9 is recorded by the architecture lane (PR #717).
 2. **Registry row BIZ-1 / 5** ("AI front desk … move off the ordinary path") versus the owner-approved self-service, where
    any owner registers. This needs alignment, not an override.
 3. **Registry PH-5 / pilot 2** (Surya front desk LIVE) is correct about the page. But Surya has no owner account and no
@@ -235,3 +252,11 @@ offers handover with its overlaps list (PR #712). Answers to that list:
   reads only offers that department marks as authorised for customers, and records the enquiry for that establishment.
 
 BX will read each further handover as it arrives before making further design decisions.
+
+## Notes on the Admin Master Workspace (read 7 Dec ~20:05 IST)
+
+- The BX card says "AI Training Centre (now owner-gated by #703)". Only the **setup page** `/biz-exec/admin` is
+  platform-owner-gated. The Training Centre `/biz-exec` stays open to signed-in owners, as self-service needs.
+- Its pending line "register each business (bz_businesses + bz_staff) and add facts with KB lines" is out of date:
+  since PR #697, owners register and train themselves in the app.
+- Admin finding "AI front desk overlap (BX engine vs Health's Rx Desk shop AI / Patient Connect)" is open for BX and Health.
