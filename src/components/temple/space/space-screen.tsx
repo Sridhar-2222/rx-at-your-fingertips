@@ -271,7 +271,7 @@ export function SpaceScreen() {
                 go("support");
               }}
             >
-              {view === "temples" && <TemplesView pub={pub} go={go} keyId={key} temples={temples.data?.temples ?? []} />}
+              {view === "temples" && <TemplesView pub={pub} go={go} keyId={key} temples={temples.data?.temples ?? []} act={act} />}
               {view === "live" && <LiveView pub={pub} />}
               {view === "sadhana" && <SadhanaView pub={pub} />}
               {view === "seva" && (
