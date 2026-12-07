@@ -1,4 +1,4 @@
--- Business menu in WhatsApp (20261207120000_wa_biz_bot, Dept 02). Synthetic data only.
+-- Business menu in WhatsApp (20261207123111_wa_biz_bot, Dept 02). Synthetic data only.
 -- O = owner of business A (linked 919000012001), S = staff of A (linked 919000012002), C = customer joined to A,
 -- X = owner of business B (linked 919000012003). 919000012009 is not linked.
 reset role;

@@ -2,6 +2,9 @@
 // and runs it ONLY if its SHA-256 matches the hash pinned below, so a changed row can
 // never run as the bot. To switch versions: change CODE_ID, CODE_SHA256 and CLIENT_NAME
 // together and redeploy this file.
+// v102 = v101 + Business menu in chat (🟣 Dept 02): linked shop members get today's numbers, a signed-in Business Home button and a menu
+//   (catalogue by photo / "name price", open orders by customer code + ready, khata today, share link). Needs migration 20261207123111_wa_biz_bot (LIVE).
+//   Rollback to v101: CODE_ID "v101_b64", CODE_SHA256 "8f0cb7e514aa40966100da11f9fe22dde1afc7aeb2fd0f60b879b222eaae3ce9", CLIENT_NAME "lg".
 // v101 = v100 + the work card: Hi / JOBS / FEST show one poster (public /posters/work-fest.jpg) with 3 buttons — Jobs, Employers,
 //   Business; the Business door sends one signed-in /go link to /business-app; Hi list gains 🏪 Business and the owner's names.
 //   Rollback to v100: CODE_ID "v100_b64", CODE_SHA256 "adc1aafc…", CLIENT_NAME "ig".
@@ -179,9 +182,9 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 // v66 = v65 + a named screen button after each Hi-list tap (kids, auto, temple, circle). Rollback to v65: CODE_ID "v65_b64", CODE_SHA256 "671073c49e63f376740bbb031842b4aaa8c0e72abe0573ea0b700bf40d658366", CLIENT_NAME "Bm".
 // v65 = v64 + Family Safety row (hm.family). Rollback to v64: CODE_ID "v64_b64", CODE_SHA256 "1c294c535b4fd0973264f1c476990026f5a86869513c9091194ad6c840e1682a", CLIENT_NAME "Nm".
 // v64 = v63 + Nitya Bhakti button (Hi list hm.nitya, typed NITYA, Temple menu). Rollback to v63: CODE_ID "v63_b64", CODE_SHA256 "a33987eb460b3981447127aa35b8f461e602245a6679df4b70782f78c5d1c78d", CLIENT_NAME "Cm".
-const CODE_ID = "v101_b64";
-const CODE_SHA256 = "8f0cb7e514aa40966100da11f9fe22dde1afc7aeb2fd0f60b879b222eaae3ce9";
-const CLIENT_NAME = "lg"; // the bundle's local name for createClient (v70: Km, v71: ah; earlier: v29e: eo, v30: uo, v31: co, v32: Oo, v33: Wo, v34: es, v35: Bs, v36: pa, v36b: ha, v36c: ga, v36d: ba, v37: Ka, v38: bu, v39: bu, v40: Vu, v41: Xu, v42: gc, v43: Zc, v44: Gl, v45: Gl, v46: Vl, v47: Id, v48: zd, v49: Vd, v50: Qd, v50b: ep, v51: Dp, v51b: Mp, v51c: Mp, v52: tm)
+const CODE_ID = "v102_b64";
+const CODE_SHA256 = "dff8f9b59c990e37e20b1ae99a115c6fd79abdae5050ebb651948fbd3b56f150";
+const CLIENT_NAME = "Sg"; // the bundle's local name for createClient (v70: Km, v71: ah; earlier: v29e: eo, v30: uo, v31: co, v32: Oo, v33: Wo, v34: es, v35: Bs, v36: pa, v36b: ha, v36c: ga, v36d: ba, v37: Ka, v38: bu, v39: bu, v40: Vu, v41: Xu, v42: gc, v43: Zc, v44: Gl, v45: Gl, v46: Vl, v47: Id, v48: zd, v49: Vd, v50: Qd, v50b: ep, v51: Dp, v51b: Mp, v51c: Mp, v52: tm)
 function fail(msg) {
   console.error("boot_failed", msg);
   Deno.serve(() => new Response("boot_failed", { status: 500 }));
