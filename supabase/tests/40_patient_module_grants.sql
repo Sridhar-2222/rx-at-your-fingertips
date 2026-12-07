@@ -1,7 +1,7 @@
 -- Privilege tests: with Supabase default privileges in place, the new objects expose only the intended grants.
 select t.ok('anon cannot execute any signed-in-only patient/directory RPC',
   not exists (select 1 from unnest(array['shop_join_code(uuid)','rotate_shop_join_code(uuid)','join_shop(text,boolean)','leave_shop(uuid)','list_my_shops()',
-    'submit_preorder(uuid,uuid,text,jsonb)','cancel_preorder(uuid)','respond_preorder(uuid,text,text)','list_shop_preorders(uuid)','list_my_preorders()',
+    'submit_preorder(uuid,uuid,text,jsonb)','cancel_preorder(uuid)','respond_preorder(uuid,text,text,integer,timestamp with time zone)','list_shop_preorders(uuid)','list_my_preorders()',
     'share_record(uuid,uuid,integer,boolean)','revoke_record_share(uuid)','list_my_record_shares()','list_shop_shared_records(uuid)','open_shared_record(uuid)',
     'can_read_shared_vault_object(text)','save_care_listing(uuid,text,text,text,text,text,text,boolean,boolean,text,text)',
     'set_care_listing_verified(uuid,boolean,text)','set_care_listing_active(uuid,boolean)']) f

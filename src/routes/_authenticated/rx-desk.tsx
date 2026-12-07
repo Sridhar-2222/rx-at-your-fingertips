@@ -14,6 +14,8 @@ import { Loading, LoadFailed } from "@/components/net-status";
 import { useLang } from "@/lib/i18n";
 import { deskUi } from "@/lib/rx-desk";
 import { isSetupMissing, loadTasks } from "@/lib/rx-desk-data";
+import { supabase } from "@/integrations/supabase/client";
+import { patientConnectCounts } from "@/lib/patient-shops";
 
 export const Route = createFileRoute("/_authenticated/rx-desk")({
   head: () => ({ meta: [{ title: "Rx Desk — Rx Fingertip" }, { name: "description", content: "The chemist owner's business consultant, four areas of the shop, staff work and today's briefing on one screen." }] }),
@@ -34,10 +36,42 @@ function RxDeskHome() {
       ) : (
         <>
           <DeskShopPicker list={list} value={shop.business_id} onChange={setPicked} />
+          <PatientConnectTile business={shop.business_id} />
           {isAdmin ? <OwnerHome /> : <StaffHome business={shop.business_id} />}
         </>
       )}
     </DeskShell>
+  );
+}
+
+/** Patient Connect first (issue #682 Stage 1.2): one tap to the patients' medicine requests, with how many wait for an answer. */
+function PatientConnectTile({ business }: { business: string }) {
+  const { lang } = useLang();
+  const q = useQuery({
+    queryKey: ["shop-preorders", business],
+    refetchInterval: 60_000,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("list_shop_preorders", { p_business: business });
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+  const n = q.data ? patientConnectCounts(q.data) : null;
+  const te = lang === "te";
+  return (
+    <Link to="/patient-orders" className={`${desk.card} flex items-center gap-3 border-2 border-[#2fbf71] transition hover:bg-[#2fbf71]/10`}>
+      <span className="text-4xl" aria-hidden>📲</span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-xl font-extrabold">{te ? "పేషెంట్ కనెక్ట్" : "Patient Connect"}</span>
+        <span className="block text-sm">
+          {n === null ? (te ? "పేషెంట్ల మందుల అభ్యర్థనలు" : "Patients' medicine requests")
+            : n.waiting > 0 ? (te ? `${n.waiting} జవాబు కోసం వేచి ఉన్నాయి` : `${n.waiting} waiting for your answer`)
+            : n.arranging > 0 ? (te ? `${n.arranging} తెప్పిస్తున్నారు` : `${n.arranging} being arranged`)
+            : (te ? "కొత్త అభ్యర్థనలు లేవు" : "No new requests")}
+        </span>
+      </span>
+      {n !== null && n.waiting > 0 && <span className="rounded-full bg-[#d9773a] px-3 py-1 text-lg font-extrabold text-white">{n.waiting}</span>}
+    </Link>
   );
 }
 

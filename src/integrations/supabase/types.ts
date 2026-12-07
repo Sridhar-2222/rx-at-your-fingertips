@@ -10984,7 +10984,9 @@ export type Database = {
           created_at: string
           id: string
           items: Json
+          collect_by: string
           note: string
+          price_paise: number
           shop_name: string
           shop_reply: string
           status: string
@@ -11035,7 +11037,9 @@ export type Database = {
           created_at: string
           id: string
           items: Json
+          collect_by: string
           note: string
+          price_paise: number
           patient_name: string
           patient_phone: string
           shop_reply: string
@@ -11596,7 +11600,13 @@ export type Database = {
         Returns: string
       }
       respond_preorder: {
-        Args: { p_id: string; p_reply: string; p_status: string }
+        Args: {
+          p_collect_by?: string
+          p_id: string
+          p_price_paise?: number
+          p_reply: string
+          p_status: string
+        }
         Returns: undefined
       }
       respond_trade_link: {

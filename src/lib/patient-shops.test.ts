@@ -12,6 +12,10 @@ import {
   psUi,
   qrSvg,
   shopActions,
+  rupeesToPaise,
+  patientConnectCounts,
+  collectChoices,
+  paiseText,
   statusText,
 } from "./patient-shops";
 
@@ -82,7 +86,9 @@ test("pre-order lines: blanks skipped, names tidied, quantities whole 1-1000", (
 });
 
 test("status transitions mirror the database rules", () => {
-  expect(shopActions("requested")).toEqual(["ready", "unavailable"]);
+  expect(shopActions("requested")).toEqual(["ready", "arranging", "unavailable"]);
+  expect(shopActions("arranging")).toEqual(["ready", "unavailable"]);
+  expect(patientCanCancel("arranging")).toBe(true);
   expect(shopActions("ready")).toEqual(["collected", "unavailable"]);
   expect(shopActions("collected")).toEqual([]);
   expect(shopActions("cancelled")).toEqual([]);
@@ -125,4 +131,28 @@ test("a request can be just a prescription; empty rows are skipped", () => {
   expect(preorderItems([{ name: "Dolo 650", qty: "0" }], "", true, "x")).toEqual({
     error: "bad_items",
   });
+});
+
+test("Patient Connect answers: price in rupees and collect-by choices (issue #682 Stage 1.1)", () => {
+  expect(rupeesToPaise("")).toBe(null);
+  expect(rupeesToPaise("185")).toBe(18500);
+  expect(rupeesToPaise("₹1,850.5")).toBe(185050);
+  expect(rupeesToPaise("-5")).toBe("bad");
+  expect(rupeesToPaise("12.345")).toBe("bad");
+  expect(rupeesToPaise("abc")).toBe("bad");
+  expect(paiseText(18500)).toBe("₹185");
+  // 10:00 India time: today 6 pm is offered; 18:00 India time: it is not
+  const morning = collectChoices(new Date("2026-12-07T04:30:00Z"));
+  expect(morning.map((c) => c.key)).toEqual(["today_eve", "tmrw_am", "tmrw_eve", "dayafter_am"]);
+  expect(morning[0]!.at).toBe("2026-12-07T12:30:00.000Z");
+  expect(morning[1]!.at).toBe("2026-12-08T05:30:00.000Z");
+  const evening = collectChoices(new Date("2026-12-07T12:30:00Z"));
+  expect(evening.map((c) => c.key)).toEqual(["tmrw_am", "tmrw_eve", "dayafter_am"]);
+  // late night India time (00:30 on the 8th) counts from the 8th
+  expect(collectChoices(new Date("2026-12-07T19:00:00Z"))[0]!.at).toBe("2026-12-08T12:30:00.000Z");
+});
+
+test("Patient Connect tile counts (issue #682 Stage 1.2)", () => {
+  expect(patientConnectCounts([{ status: "requested" }, { status: "requested" }, { status: "arranging" }, { status: "ready" }, { status: "collected" }])).toEqual({ waiting: 2, arranging: 1 });
+  expect(patientConnectCounts([])).toEqual({ waiting: 0, arranging: 0 });
 });
