@@ -13,6 +13,7 @@ export type Target =
   | { kind: "here"; view: "jobs" | "resume" | "code" | "applied" | "shortlisted" }
   | { kind: "page"; to: string }
   | { kind: "chat"; word: string }
+  | { kind: "app"; screen: "mock" }
   | { kind: "node"; id: string }
   | { kind: "soon" };
 export type RoadNode = { id: string; te: string; en: string; does?: string; st?: Status; go?: Target; kids?: RoadNode[] };
@@ -33,7 +34,7 @@ export const ROADMAP: RoadNode = {
         { id: "A2.2", te: "ఫోటో & సర్టిఫికేట్", en: "Photo & certificate", st: "part", does: "ఫోటో, అనుభవ సర్టిఫికేట్ — ఇప్పుడు WhatsApp లో పంపండి", go: { kind: "chat", word: "RESUME" } },
         { id: "A2.3", te: "నా కోడ్", en: "My code", st: "ok", does: "పేరు బదులు కనిపించే కోడ్ (HJ-…)", go: { kind: "here", view: "code" } }] },
       { id: "A3", te: "సిద్ధం అవ్వండి", en: "Get ready", kids: [
-        { id: "A3.1", te: "మాక్ ఇంటర్వ్యూ", en: "Mock interview", st: "ok", does: "WhatsApp లో ప్రశ్నలు + స్కోర్", go: { kind: "chat", word: "MOCK" } },
+        { id: "A3.1", te: "మాక్ ఇంటర్వ్యూ", en: "Mock interview", st: "ok", does: "ఇక్కడే ప్రశ్నలు + స్కోర్ (టైప్ / మాట)", go: { kind: "app", screen: "mock" } },
         { id: "A3.2", te: "శిక్షణ పాఠాలు", en: "Training", st: "build", does: "5 చిన్న పాఠాలు → రెడీ బ్యాడ్జ్", go: soon },
         { id: "A3.3", te: "నేర్చుకో / నేర్పు", en: "Learn & teach", st: "ok", does: "క్లాసులు, టీచర్లు, ప్రకటనలు", go: { kind: "page", to: "/learn-teach" } }] },
       { id: "A4", te: "నా దరఖాస్తులు", en: "My applications", kids: [

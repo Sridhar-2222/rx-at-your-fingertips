@@ -65,6 +65,9 @@ owner has **approved**, with the date. It is not a wish list and not anyone's in
 - Work kinds: regular, part-time, today work (emergency), referral jobs.
 - Genuine earning: sales promotion, referrals, part-time and today work.
 - Seekers: resume, mock interview, basic training; circles left to people's own discretion with group photo/icon.
+- **One Jobs home: /work/me**; the Employers home is /work/hire (owner, 7 Dec 2026 19:53 IST: "One job's home, / work,
+  / me"). /jobzone features move into the numbered tree after consolidation, with the role-screens owner; nothing is
+  deleted (Master Workspace, jobs file §13).
 
 ### Business (7 Dec 2026)
 - Purpose: **additional sales**, not business administration.
@@ -106,6 +109,21 @@ owner has **approved**, with the date. It is not a wish list and not anyone's in
 
 ### Travel (drivers and passengers)
 - A separately controlled module; **paused** (3 Dec 2026) until RTA permission and deposit.
+
+## Lanes (owner, 7 Dec 2026 19:51 IST: "approve lane map")
+
+No lane overrides another lane's approved work. Read the Master Workspace before designing:
+https://claude.ai/artifact/LZSTXtEAWmVBE1mKjCfpnd
+
+| Lane | Owns |
+| --- | --- |
+| Jobs & Employers / architecture | Jobs (door A) and Employers (door B): seekers, employers, applications, resume, mock interview, roadmap v1; the shared records (this file, the release register, the participant registry, purpose sheets) |
+| 🟣 Business AI — Department 02 | Business (additional sales: offers, Spotlight, buyers coming, confirmed sales), earnings and sales promoters, the Bharose Store shelf, and the Circles and Learn & Teach engines until a Community session exists. Uses Jobs' doors for employment; does not redesign them |
+| 🟩 Bharose Health | Chemist, customer (patient), distributor, doctors, diagnostics and everything hospital: Hospital AI, the Surya Hospital front desk (/talk) and hospital patient registration in the bot (branch claude/bot-v101-reg), moved from BX and సనాతని |
+| Business Executive (BX) | The shared AI Executive engine; hospital use of it is steered by Health |
+| 🟤 సనాతని AI | Temples, devotees, pilgrims, knowledge library; hands the hospital REG work to Health |
+| 🟦 Coordinator | Bot deploys and the release register; updates the register's lane table to this map |
+| 🟢 Bharosa Admin | Master Workspace and cross-department findings; no designs or code |
 
 ## 7. Security corrections required (owner, 7 Dec 2026)
 

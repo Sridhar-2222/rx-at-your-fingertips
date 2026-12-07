@@ -130,6 +130,7 @@ import { Route as ApiGemmaReadRouteImport } from './routes/api/gemma-read'
 import { Route as ApiGoRouteImport } from './routes/api/go'
 import { Route as ApiLiveTokenRouteImport } from './routes/api/live-token'
 import { Route as ApiOpenaiReadRouteImport } from './routes/api/openai-read'
+import { Route as ApiPinRouteImport } from './routes/api/pin'
 import { Route as ApiPushAckRouteImport } from './routes/api/push-ack'
 import { Route as ApiPushBizOrderRouteImport } from './routes/api/push-biz-order'
 import { Route as ApiPushKeyRouteImport } from './routes/api/push-key'
@@ -873,6 +874,11 @@ const ApiOpenaiReadRoute = ApiOpenaiReadRouteImport.update({
   path: '/api/openai-read',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPinRoute = ApiPinRouteImport.update({
+  id: '/api/pin',
+  path: '/api/pin',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPushAckRoute = ApiPushAckRouteImport.update({
   id: '/api/push-ack',
   path: '/api/push-ack',
@@ -1569,6 +1575,7 @@ export interface FileRoutesByFullPath {
   '/api/go': typeof ApiGoRoute
   '/api/live-token': typeof ApiLiveTokenRoute
   '/api/openai-read': typeof ApiOpenaiReadRoute
+  '/api/pin': typeof ApiPinRoute
   '/api/push-ack': typeof ApiPushAckRoute
   '/api/push-biz-order': typeof ApiPushBizOrderRoute
   '/api/push-key': typeof ApiPushKeyRoute
@@ -1799,6 +1806,7 @@ export interface FileRoutesByTo {
   '/api/go': typeof ApiGoRoute
   '/api/live-token': typeof ApiLiveTokenRoute
   '/api/openai-read': typeof ApiOpenaiReadRoute
+  '/api/pin': typeof ApiPinRoute
   '/api/push-ack': typeof ApiPushAckRoute
   '/api/push-biz-order': typeof ApiPushBizOrderRoute
   '/api/push-key': typeof ApiPushKeyRoute
@@ -2031,6 +2039,7 @@ export interface FileRoutesById {
   '/api/go': typeof ApiGoRoute
   '/api/live-token': typeof ApiLiveTokenRoute
   '/api/openai-read': typeof ApiOpenaiReadRoute
+  '/api/pin': typeof ApiPinRoute
   '/api/push-ack': typeof ApiPushAckRoute
   '/api/push-biz-order': typeof ApiPushBizOrderRoute
   '/api/push-key': typeof ApiPushKeyRoute
@@ -2263,6 +2272,7 @@ export interface FileRouteTypes {
     | '/api/go'
     | '/api/live-token'
     | '/api/openai-read'
+    | '/api/pin'
     | '/api/push-ack'
     | '/api/push-biz-order'
     | '/api/push-key'
@@ -2493,6 +2503,7 @@ export interface FileRouteTypes {
     | '/api/go'
     | '/api/live-token'
     | '/api/openai-read'
+    | '/api/pin'
     | '/api/push-ack'
     | '/api/push-biz-order'
     | '/api/push-key'
@@ -2724,6 +2735,7 @@ export interface FileRouteTypes {
     | '/api/go'
     | '/api/live-token'
     | '/api/openai-read'
+    | '/api/pin'
     | '/api/push-ack'
     | '/api/push-biz-order'
     | '/api/push-key'
@@ -2887,6 +2899,7 @@ export interface RootRouteChildren {
   ApiGoRoute: typeof ApiGoRoute
   ApiLiveTokenRoute: typeof ApiLiveTokenRoute
   ApiOpenaiReadRoute: typeof ApiOpenaiReadRoute
+  ApiPinRoute: typeof ApiPinRoute
   ApiPushAckRoute: typeof ApiPushAckRoute
   ApiPushBizOrderRoute: typeof ApiPushBizOrderRoute
   ApiPushKeyRoute: typeof ApiPushKeyRoute
@@ -3798,6 +3811,13 @@ declare module '@tanstack/react-router' {
       path: '/api/openai-read'
       fullPath: '/api/openai-read'
       preLoaderRoute: typeof ApiOpenaiReadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/pin': {
+      id: '/api/pin'
+      path: '/api/pin'
+      fullPath: '/api/pin'
+      preLoaderRoute: typeof ApiPinRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/push-ack': {
@@ -4852,6 +4872,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiGoRoute: ApiGoRoute,
   ApiLiveTokenRoute: ApiLiveTokenRoute,
   ApiOpenaiReadRoute: ApiOpenaiReadRoute,
+  ApiPinRoute: ApiPinRoute,
   ApiPushAckRoute: ApiPushAckRoute,
   ApiPushBizOrderRoute: ApiPushBizOrderRoute,
   ApiPushKeyRoute: ApiPushKeyRoute,
