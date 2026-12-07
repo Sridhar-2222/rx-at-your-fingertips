@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { CALL_MINUTES, LIVE_MODEL, liveInstruction, liveSwitch, tokenBody, tokenFrom, validWord } from "./live-voice";
+import { CALL_MINUTES, LIVE_MODEL, liveEnv, liveInstruction, liveSwitch, tokenBody, tokenFrom, validWord } from "./live-voice";
 
 const kb = [
   { topic: "hours", title: "hours", body: "OP 9 AM to 1 PM", keywords: [] },
@@ -59,5 +59,16 @@ describe("token request", () => {
     expect(tokenFrom({ name: "short" })).toBeNull();
     expect(tokenFrom({ name: "has space in it" })).toBeNull();
     expect(tokenFrom(null)).toBeNull();
+  });
+});
+
+describe("first live test settings", () => {
+  test("with no server settings: on, 5 a day, demo hospital only", () => {
+    expect(liveSwitch(liveEnv({}))).toEqual({ on: true, cap: 5, model: LIVE_MODEL, words: new Set(["demo"]) });
+  });
+  test("a server setting overrides: off stops calls; blanks are ignored", () => {
+    expect(liveSwitch(liveEnv({ BIZ_LIVE_VOICE: "off" }))).toEqual({ on: false, why: "off" });
+    expect(liveSwitch(liveEnv({ BIZ_LIVE_VOICE: "  ", LIVE_VOICE_DAILY_CAP: "" }))).toMatchObject({ on: true, cap: 5 });
+    expect(liveSwitch(liveEnv({ LIVE_VOICE_DAILY_CAP: "2" }))).toMatchObject({ on: true, cap: 2 });
   });
 });

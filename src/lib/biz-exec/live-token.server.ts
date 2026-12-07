@@ -3,7 +3,7 @@
 import { createClient } from "@supabase/supabase-js";
 import type { BizRead } from "@/lib/talk-biz";
 import { gemmaKey } from "@/lib/gemma.server";
-import { AUTH_TOKENS_URL, CALL_MINUTES, LIVE_WS, liveInstruction, liveSwitch, tokenBody, tokenFrom, validWord } from "./live-voice";
+import { AUTH_TOKENS_URL, CALL_MINUTES, LIVE_WS, liveEnv, liveInstruction, liveSwitch, tokenBody, tokenFrom, validWord } from "./live-voice";
 
 type Why = "off" | "not_set_up" | "bad_word" | "no_business" | "not_allowed" | "cap" | "provider" | "server";
 const fail = (why: Why, status: number) => Response.json({ ok: false, why }, { status, headers: { "cache-control": "no-store" } });
@@ -16,7 +16,7 @@ function db() {
 }
 
 export async function liveToken(request: Request): Promise<Response> {
-  const sw = liveSwitch(process.env as Record<string, string | undefined>);
+  const sw = liveSwitch(liveEnv(process.env as Record<string, string | undefined>));
   if (!sw.on) return fail("off", 503);
   let word: unknown;
   try { word = ((await request.json()) as { word?: unknown }).word; } catch { word = null; }
