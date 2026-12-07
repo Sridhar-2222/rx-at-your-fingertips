@@ -20,7 +20,7 @@ The owner's approval is needed for every production deployment, migration and pu
 | Part | Live | Detail | Rollback |
 | --- | --- | --- | --- |
 | WhatsApp bot | **v102** (Dept 02 Business menu) | smooth-responder version 162; CODE_ID v102_b64; sha dff8f9b5…; client "Sg"; bundle row 7 Dec 12:32 UTC | v101: v101_b64, 8f0cb7e5…, "lg" (version 161) |
-| App (Lovable) | Last publish not recorded here | Record the deployment id at each publish | Previous deployment in Lovable |
+| App (Lovable) | Published 7 Dec 2026 ~18:45 IST, deployment c8eb7a2d (main 1321508c: SX batch 4 #700 + BX #697 + docs #702) | Checked live: /temple/space serves the batch 4 code | Previous deployment in Lovable |
 
 ## Conflicts found (7 Dec 2026)
 
@@ -43,6 +43,9 @@ The owner's approval is needed for every production deployment, migration and pu
 
 | Date (IST) | What | Who | Approved by owner |
 | --- | --- | --- | --- |
+| 7 Dec 2026 ~18:45 | App published (deployment c8eb7a2d), carries SX batch 4 and BX self-service | Sanatani session (🟤 SX) | "You decide and make changes accordingly" (after "Apply బ్యాచ్3 / Publish") |
+| 7 Dec 2026 ~18:32 | Migration temple_home_sponsors (repo file 20261207160000, ledger 20261207130227): temple home boxes, delegates, sponsorship box; additive, dry run first; rollback lines in the file header | Sanatani session (🟤 SX) | "You decide and make changes accordingly" |
+| 7 Dec 2026 ~17:52 | Migration temple_updates_repeats (repo file 20261207140000, ledger 20261207122229) + publish 5d1b5103 | Sanatani session (🟤 SX) | "Apply బ్యాచ్3 / Publish" |
 | 7 Dec 2026 ~18:02 | Bot v102 live (Business menu in chat) | Not recorded (built by Dept 02) | Not found: docs/HANDOVER.md still says "WAITING-OWNER: one approval for the coordinator to deploy". Owner to confirm |
 | 7 Dec 2026 ~11:56 | Bot v101 live (work card, Business door) | Jobs session | "make bot v101" |
 | 6 Dec 2026 | Bot v100 live (job doors to /work/me, /work/hire) | Jobs session | "Deploy bot V100" |
