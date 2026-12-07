@@ -133,6 +133,15 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  return (
+    <QueryClientProvider client={queryClient}>
+      <RootContent />
+    </QueryClientProvider>
+  );
+}
+
+// Query hooks (including the tester check) must run below the provider, not in its parent.
+function RootContent() {
   const pathname = useRouterState({ select: (st) => st.location.pathname });
   // Bot-only mode (lib/bot-only.ts): every page but the kept few shows the "Chat on WhatsApp" screen; the voice
   // helper (a page feature) is not shown.
@@ -151,14 +160,12 @@ function RootComponent() {
     }
   }, []);
 
+  // Required: nested routes render here. Removing <Outlet /> breaks all child routes.
   return (
-    <QueryClientProvider client={queryClient}>
-      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <LangProvider>
         <OfflineBanner />
         {botScreen ? (testerChecking ? null : <BotOnlyLanding hiddenPage={pathname !== "/"} />) : <Outlet />}
         {!BOT_ONLY && <VoiceAssistant />}
       </LangProvider>
-    </QueryClientProvider>
   );
 }
