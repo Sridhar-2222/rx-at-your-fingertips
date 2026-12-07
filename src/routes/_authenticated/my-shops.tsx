@@ -16,10 +16,10 @@ import { mUi, vaultFileOk } from "@/lib/modules";
 import {
   preorderItems,
   buildShopJoin,
-  normalizeCode,
   parseItems,
   patientCanCancel,
-  PENDING_CODE_KEY,
+  clearPendingCode,
+  readPendingCode,
   psErrorText,
   psUi,
   statusText,
@@ -55,14 +55,7 @@ type Shop = { business_id: string; shop_name: string; status: string };
 
 function MyShopsPage() {
   const { t } = useLang();
-  const [joinOpen, setJoinOpen] = useState(() => {
-    try {
-      const pending = window.sessionStorage.getItem(PENDING_CODE_KEY);
-      return !!pending && !!normalizeCode(pending);
-    } catch {
-      return false;
-    }
-  });
+  const [joinOpen, setJoinOpen] = useState(() => !!readPendingCode());
   const shops = useQuery({
     queryKey: ["patient-shops"],
     queryFn: async () => {
@@ -135,12 +128,8 @@ function JoinForm() {
   const [consent, setConsent] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   useEffect(() => {
-    try {
-      const pending = window.sessionStorage.getItem(PENDING_CODE_KEY);
-      if (pending && normalizeCode(pending)) setCode(pending);
-    } catch {
-      /* storage blocked */
-    }
+    const pending = readPendingCode();
+    if (pending) setCode(pending);
   }, []);
   const join = useMutation({
     mutationFn: async () => {
@@ -152,11 +141,7 @@ function JoinForm() {
       return data?.[0]?.shop_name ?? "";
     },
     onSuccess: (name) => {
-      try {
-        window.sessionStorage.removeItem(PENDING_CODE_KEY);
-      } catch {
-        /* ignore */
-      }
+      clearPendingCode();
       setCode("");
       setConsent(false);
       setMsg({ ok: true, text: t(psUi.joinedOk).replace("{shop}", name) });

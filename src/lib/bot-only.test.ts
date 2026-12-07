@@ -74,7 +74,7 @@ test("Chemist AI chat link carries Hi + the name, which bot v86 opens like the H
 });
 
 test("tester switch (issue #682 Stage 0.1): hidden screens open only for approved test accounts", () => {
-  const tested = ["/my-health", "/my-shops", "/join/ABCD2345", "/my-records", "/caregivers", "/distributor", "/patient", "/chemist", "/directory", "/doctors", "/pharmacy"];
+  const tested = ["/my-health", "/my-records", "/caregivers", "/distributor", "/patient", "/chemist", "/directory", "/doctors", "/pharmacy"];
   for (const p of tested) {
     expect([p, pageStays(p)]).toEqual([p, false]);
     expect([p, pageStays(p, true)]).toEqual([p, true]);
@@ -86,6 +86,14 @@ test("tester switch (issue #682 Stage 0.1): hidden screens open only for approve
   for (const p of ["/rx-desk", "/vault", "/privacy", "/patient-orders"]) expect([p, testerMayOpen(p)]).toEqual([p, false]);
   // every tester section is a real page
   for (const s of TESTER_SECTIONS) expect([s, tree.includes(`'${s}`)]).toEqual([s, true]);
+});
+
+test("one loop (owner, Approve G): a patient's join page and My shops open for everyone signed in", () => {
+  for (const p of ["/join/ABCD2345", "/my-shops", "/patient-orders"]) {
+    expect([p, pageStays(p)]).toEqual([p, true]);
+    expect([p, testerMayOpen(p)]).toEqual([p, false]);
+  }
+  expect(pageStays("/joinx")).toBe(false);
 });
 
 test("front screen has a Business card that opens the kept Business page", () => {
