@@ -1,5 +1,5 @@
-// PIN gate for every signed-in screen: asks the person's own PIN when the app is opened, and keeps the PIN
-// visible on screen (owner: "a similar pin embedded on all screens across apps, across roles").
+// PIN gate for every signed-in screen: asks the person's own PIN when the app is opened. The bar on every page
+// shows the PIN masked (security correction, 7 Dec 2026, replacing "a similar pin embedded on all screens").
 import { useEffect, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
@@ -7,7 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useSession } from "@/hooks/use-session";
 import { useLang } from "@/lib/i18n";
 import { isDeviceAccount } from "@/lib/pilot-session";
-import { cleanPin, freshSignIn, parsePin, parseUnlock, pinUi as u, shownKey, unlockKey, type UnlockResult } from "@/lib/my-pin";
+import { cleanPin, freshSignIn, maskPin, parsePin, parseUnlock, PEEK_MS, pinUi as u, shownKey, unlockKey, type UnlockResult } from "@/lib/my-pin";
 
 const read = (k: string) => { try { return sessionStorage.getItem(k); } catch { return null; } };
 const write = (k: string) => { try { sessionStorage.setItem(k, "1"); } catch { /* private mode: asks again next time */ } };
@@ -48,11 +48,21 @@ export function PinGate({ children }: { children: ReactNode }) {
   );
 }
 
+// Security correction (7 Dec 2026): the PIN is masked; a tap shows it for PEEK_MS, then it hides again.
 function PinBar({ pin }: { pin: string }) {
   const { t } = useLang();
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    if (!shown) return;
+    const id = setTimeout(() => setShown(false), PEEK_MS);
+    return () => clearTimeout(id);
+  }, [shown]);
   return (
-    <div className="flex items-center justify-center gap-2 bg-primary/10 py-1 text-sm font-semibold text-primary" aria-label={`${t(u.yourPin)} ${pin.split("").join(" ")}`}>
-      🔐 {t(u.yourPin)}: <span className="font-mono text-base tracking-[0.3em]">{pin}</span>
+    <div className="flex items-center justify-center gap-2 bg-primary/10 py-1 text-sm font-semibold text-primary">
+      🔐 {t(u.yourPin)}:{" "}
+      <span className="font-mono text-base tracking-[0.3em]" data-testid="pin-bar-value">{shown ? pin : maskPin(pin)}</span>
+      <button type="button" onClick={() => setShown((s) => !s)} aria-pressed={shown}
+        className="min-h-8 rounded-md px-2 underline">{shown ? t(u.hide) : t(u.show)}</button>
     </div>
   );
 }

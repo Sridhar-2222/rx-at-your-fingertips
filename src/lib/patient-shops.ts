@@ -99,7 +99,9 @@ export const psUi = {
   joinedOk: { en: "You joined {shop}.", te: "మీరు {shop}లో చేరారు." },
   shopFor: { en: "This code belongs to:", te: "ఈ కోడ్ ఈ షాప్‌ది:" },
   checking: { en: "Checking code…", te: "కోడ్ చూస్తున్నాం…" },
-  signInToJoin: { en: "Sign in to join this shop", te: "ఈ షాప్‌లో చేరడానికి సైన్ ఇన్ చేయండి" },
+  signInToJoin: { en: "Sign in with email", te: "ఈమెయిల్‌తో సైన్ ఇన్" },
+  joinOnWhatsApp: { en: "Join on WhatsApp", te: "WhatsApp తో చేరండి" },
+  weekAsked: { en: "This week: {n} asked", te: "ఈ వారం: {n} అడిగారు" },
   leave: { en: "Leave shop", te: "షాప్ నుండి వైదొలగండి" },
   confirmLeave: {
     en: "Leave this shop? Open pre-orders will be cancelled and the shop will no longer see your name or phone.",
@@ -354,5 +356,37 @@ export function qrSvg(text: string, cellSize = 6): string {
   return q.createSvgTag({ cellSize, margin: cellSize * 4, scalable: true });
 }
 
+/** The WhatsApp word that sends a patient a signed-in link to My shops (bot: whatsapp/smooth-responder-v36/entry.ts). */
+export const CHEMIST_DOOR_WORD = "MY CHEMIST";
+
 /** Pending code saved while a signed-out visitor goes through sign-in. */
 export const PENDING_CODE_KEY = "rxf-pending-join";
+
+/** One loop (owner, Approve G, 7 Dec 2026): sign-in goes through WhatsApp, and the signed-in link comes back in a new
+ *  tab, so the shop code is kept on this phone (localStorage) for one day, not only in this tab. Storage may be blocked
+ *  (private mode): then the patient types the code. */
+const PENDING_DAY_MS = 24 * 60 * 60 * 1000;
+type Store = Pick<Storage, "getItem" | "setItem" | "removeItem">;
+const store = (): Store | null => { try { return window.localStorage; } catch { return null; } };
+export function savePendingCode(code: string, s: Store | null = store(), now = Date.now()): void {
+  try { s?.setItem(PENDING_CODE_KEY, JSON.stringify({ code, at: now })); } catch { /* blocked */ }
+}
+export function readPendingCode(s: Store | null = store(), now = Date.now()): string | null {
+  try {
+    const raw = s?.getItem(PENDING_CODE_KEY);
+    if (!raw) return null;
+    const v = JSON.parse(raw) as { code?: unknown; at?: unknown };
+    const code = typeof v.code === "string" ? normalizeCode(v.code) : null;
+    if (!code || typeof v.at !== "number" || now - v.at > PENDING_DAY_MS || v.at > now + 60_000) { s?.removeItem(PENDING_CODE_KEY); return null; }
+    return code;
+  } catch { return null; }
+}
+export function clearPendingCode(s: Store | null = store()): void {
+  try { s?.removeItem(PENDING_CODE_KEY); } catch { /* blocked */ }
+}
+
+/** Requests this shop received in the last 7 days (the one number the owner watches: issue #682 one loop). */
+export function requestsThisWeek(rows: readonly { created_at: string }[], now = Date.now()): number {
+  const from = now - 7 * 24 * 60 * 60 * 1000;
+  return rows.filter((r) => { const t = Date.parse(r.created_at); return Number.isFinite(t) && t >= from && t <= now + 60_000; }).length;
+}
