@@ -209,7 +209,15 @@ export const botOnlyText: {
       does: { en: "Find a job or hire staff", te: "ఉద్యోగం వెతకండి లేదా సిబ్బందిని తీసుకోండి" },
       to: "/jobzone",
       word: "Hi Job seeker",
-      tone: ["#7c3aed", "#a21caf"],
+      tone: ["#0f766e", "#16a34a"],
+    },
+    {
+      icon: "🧑‍💼",
+      name: { en: "Bharose Employers", te: "భరోసే ఎంప్లాయర్స్" },
+      does: { en: "Post a job and hire staff", te: "పని పెట్టండి, సిబ్బందిని తీసుకోండి" },
+      to: "/jobzone/employer",
+      word: "Hi Employer",
+      tone: ["#5b21b6", "#7c3aed"],
     },
     {
       // 7 Dec 2026 (owner: "There is no Business option available to select"): Business Home (/business-app, kept
@@ -227,7 +235,7 @@ export const botOnlyText: {
       does: { en: "Circles, games and friends", te: "సర్కిల్స్, ఆటలు, స్నేహితులు" },
       to: "/screens",
       word: "Hi Youth",
-      tone: ["#db2777", "#e11d48"],
+      tone: ["#a21caf", "#ec4899"],
     },
   ],
 

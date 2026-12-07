@@ -17,3 +17,8 @@ to its page (docs/handover/SPEC-bot-menu-and-labour-flow.md). No medicine words 
 
 Header: "భరోసే AI — ఏం కావాలి?" Footer: "అత్యవసరం: 108".
 Blocker before deploy: these paths must survive the bot's page-link stripping (spec section 4).
+
+## Role colours (owner's ChatGPT mockups, 7 Dec 2026)
+WhatsApp cannot colour messages, so each role keeps its own symbol in the menu and in its first reply, and the page it
+opens wears the role colour: Distributor blue, Business orange, Sanatani AI deep red/saffron, Circles pink-magenta,
+Customer and Jobs green, Employers violet. No yellow. Telugu first.
