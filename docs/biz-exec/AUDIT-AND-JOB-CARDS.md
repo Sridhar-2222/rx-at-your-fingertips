@@ -61,5 +61,5 @@ Tests: `bun test src/lib/biz-exec` → 23 pass, 0 fail, 601 checks (incl. 162 ne
 
 ## 6. Waiting on the owner
 
-- WAITING-OWNER: allow this Claude session to push to GitHub (attach the repo with write access) so the branch can be pushed and a PR opened; until then the work is handed over as a patch file.
+- Push access granted 7 Dec 2026 (owner "Allow GitHub push").
 - WAITING-OWNER: "apply" for BX-1 when ready (additive migration, rollback lines kept).
