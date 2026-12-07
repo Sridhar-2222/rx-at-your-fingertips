@@ -18,7 +18,8 @@ test("the Store app shares Rx Fingertip's database (public address + publishable
 
 test("Bharose tokens exist for the Store theme", () => {
   const css = readFileSync(new URL("../styles.css", import.meta.url), "utf8");
+  // 7 Dec 2026 (owner: black background across all pages): the Store uses the same black tokens as :root.
   expect(css).toContain("html.fv-theme {");
-  expect(css).toContain("--primary: oklch(0.5 0.13 265);"); // softened from navy 0.36 (owner, 29 Nov 2026: no dark colours)
-  expect(css).toContain("--background: oklch(0.975 0.012 85);");
+  expect(css).toContain("--background: oklch(0.14 0 0);");
+  expect(css).toContain("--primary: oklch(0.72 0.14 255);");
 });

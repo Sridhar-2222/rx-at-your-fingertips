@@ -10,7 +10,7 @@ where they stopped before ending. The owner (Sridhar) decides priorities and app
 ## Baton (only one helper changes code at a time)
 | Holder | Since | Task | Branch |
 | --- | --- | --- | --- |
-| — (free) | 26 Nov 2026 | Claude RELEASED (all work merged: #343, #344). ChatGPT/Codex may take it for its lane below. | — |
+| Claude | 7 Dec 2026 | Bharose AI patient screen + black theme across pages (owner answers 1–5) | `claude/bharosa-black-app` |
 
 To take the baton: check the holder above has written "released" in the log below (or 24 h have passed with no log
 entry), then put your name here in the same commit as your first change.
@@ -120,6 +120,11 @@ Helpers merge to `main` on green Checks. Only the owner publishes (Lovable Publi
 - Sai Stock is a separate live app on a different Supabase (zpbpacxsmztxtgnvigto) — do not touch.
 
 ## Log (newest first)
+- 7 Dec 2026 · Claude (branch `claude/bharosa-black-app`, baton taken) · Owner answers: black background across all pages; Bharose AI (భరోసే ఏఐ) name across the app; every pharmacy enquiry answered by a chemist at low price, with a generic option. Built: /bharosa patient screen (existing Say it + tiles to existing screens; unbuilt tiles say "Not built yet"); black tokens in styles.css.
+  shared: src/styles.css (colour tokens for :root and html.fv-theme now black); src/lib/bot-only.ts (/bharosa added to KEPT_PATHS).
+  BLOCKED: src/routeTree.gen.ts not regenerated (route generator call was denied by the auto-mode classifier). The bot-only route-tree test fails until a normal build regenerates it. Not worked around.
+  Test changed on purpose: src/lib/vault-app.test.ts now expects the black tokens. Still to do: about 117 files with their own colours, the name across screens, phone check. Nothing committed to main; no deploy.
+  WAITING-OWNER: confirm answers 2, 3 (scope), 6, 7; approve the rest of the colour and name pass.
 - 7 Dec 2026 · Claude (branch `claude/bharosa-master-spec`) · Owner answer 1: black background for Bharosa AI screens (no yellow). Built a design preview of the patient opening screen (private Design canvas, 390×844, black ground, Telugu first). No app code, database or deploy changed. The rest of the app keeps the light palette until the owner decides. WAITING-OWNER: check the preview and say if the black style applies to the whole app or Bharosa AI only.
 - 7 Dec 2026 · Claude (branch `claude/bharosa-master-spec`, docs only, NOT committed or pushed) · Owner brief "Bharosa AI — Master development specification" expands issue #672. New file docs/handover/BHAROSA-AI-MASTER-SPEC.md: principles, app-first architecture, proposed universal home, patient pilot (one consolidated result, pharmacy responses, emergency path), verified-medicine rules, chemist/distributor priorities, AI layers, 200-case evaluation plan, hard rules, conflicts, phased work plan. No code, no database, no deploy. Status of each feature marked Exists / Partial / Proposed / Blocked; nothing claimed as verified. Released: no code baton taken.
   WAITING-OWNER: (1) decide the six conflicts in section 13 of the spec (palette light vs dark; no medicine work in WhatsApp (rule 00 stands); universal home after pilot approval; verified medicine data source; name spelling భరోసే vs భరోసా; who pays for enquiries); (2) send the rest of the brief (the visual section was cut off at "no human photograp"); (3) approve Phase 0 audit (read-only) before any build.

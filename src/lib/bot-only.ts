@@ -25,6 +25,8 @@ export const KEPT_PATHS = [
   "/push-setup",
   // 5 Dec 2026 (owner): the resume edit page, opened from the bot with a 30-minute secret link.
   "/resume-edit",
+  // 7 Dec 2026 (owner: "make it real functionable app" with the black design): the Bharosa patient screen.
+  "/bharosa",
 ] as const;
 
 /** Sections that stay open with all their pages. Groups (owner, 30 Nov 2026: "Open groups"): WhatsApp bots cannot run

@@ -39,60 +39,42 @@
   --font-display: "Fraunces", "Noto Sans Telugu", Georgia, serif;
   --font-body: "Manrope", "Noto Sans Telugu", sans-serif;
 }
-
 :root {
-  /* Light look (owner, 21 Nov 2026: "remove all dark colours"); 25 Nov 2026: soft teal and white */
+  /* Black look (owner, 7 Dec 2026: "design of black background and apply it across pages"; no yellow).
+     One token set for every page, so no page sets its own colour family. Text and accents keep WCAG AA contrast on black. */
   --radius: 1rem;
-  --background: oklch(0.985 0.006 190);
-  --foreground: oklch(0.33 0.04 200);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.33 0.04 200);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.33 0.04 200);
-  --primary: oklch(0.6 0.1 185);
-  --primary-foreground: oklch(0.99 0.005 190);
-  --secondary: oklch(0.95 0.025 185);
-  --secondary-foreground: oklch(0.38 0.06 190);
-  --muted: oklch(0.955 0.015 190);
-  --muted-foreground: oklch(0.5 0.03 200);
-  --accent: oklch(0.78 0.09 180);
-  --accent-foreground: oklch(0.25 0.05 190);
-  --destructive: oklch(0.63 0.17 28);
-  --destructive-foreground: oklch(0.99 0.005 190);
-  --border: oklch(0.9 0.02 190);
-  --input: oklch(0.9 0.02 190);
-  --ring: oklch(0.62 0.1 185);
-  --mint: oklch(0.95 0.05 150);
-  --mint-foreground: oklch(0.32 0.08 150);
-  --warm: oklch(0.95 0.05 70);
-  --warm-foreground: oklch(0.42 0.1 55);
+  --background: oklch(0.14 0 0);
+  --foreground: oklch(0.97 0 0);
+  --card: oklch(0.19 0 0);
+  --card-foreground: oklch(0.97 0 0);
+  --popover: oklch(0.19 0 0);
+  --popover-foreground: oklch(0.97 0 0);
+  --primary: oklch(0.72 0.14 255);
+  --primary-foreground: oklch(0.14 0 0);
+  --secondary: oklch(0.24 0 0);
+  --secondary-foreground: oklch(0.95 0 0);
+  --muted: oklch(0.22 0 0);
+  --muted-foreground: oklch(0.73 0 0);
+  --accent: oklch(0.26 0.03 255);
+  --accent-foreground: oklch(0.95 0 0);
+  --destructive: oklch(0.7 0.18 25);
+  --destructive-foreground: oklch(0.14 0 0);
+  --border: oklch(0.34 0 0);
+  --input: oklch(0.34 0 0);
+  --ring: oklch(0.72 0.14 255);
+  --mint: oklch(0.25 0.04 150);
+  --mint-foreground: oklch(0.9 0.06 150);
+  --warm: oklch(0.24 0.02 255);
+  --warm-foreground: oklch(0.9 0.02 255);
+  color-scheme: dark;
 }
 
 /* Softened 29 Nov 2026 (owner: no dark colours): navy 0.36 → medium blue 0.5, text 0.22 → 0.3; contrast on cream stays above 4.5:1.
    Fingertip Vault = the owner's Bharose design (owner, 28 Nov 2026: "Use my design"; tokens from Pocketkeeper
    Insight Hub). Worn on the /vault pages and on the standalone Vault address (lib/vault-app.ts). */
 html.fv-theme {
-  --background: oklch(0.975 0.012 85);
-  --foreground: oklch(0.3 0.04 270);
-  --card: oklch(0.995 0.005 85);
-  --card-foreground: oklch(0.3 0.04 270);
-  --popover: oklch(0.995 0.005 85);
-  --popover-foreground: oklch(0.3 0.04 270);
-  --primary: oklch(0.5 0.13 265);
-  --primary-foreground: oklch(0.985 0.005 85);
-  --secondary: oklch(0.93 0.02 85);
-  --secondary-foreground: oklch(0.38 0.06 268);
-  --muted: oklch(0.94 0.015 85);
-  --muted-foreground: oklch(0.52 0.03 270);
-  --accent: oklch(0.94 0.035 265);
-  --accent-foreground: oklch(0.5 0.13 265);
-  --border: oklch(0.89 0.02 85);
-  --input: oklch(0.89 0.02 85);
-  --ring: oklch(0.62 0.11 265);
-  --mint: oklch(0.93 0.05 145);
-  --mint-foreground: oklch(0.4 0.12 145);
-  --warm: oklch(0.95 0.05 70);
-  --warm-foreground: oklch(0.45 0.13 55);
+  /* Same black set as :root (7 Dec 2026): /vault pages no longer use the cream palette. */
+  color-scheme: dark;
 }
 /* accent is a soft navy background here; text and outlines in accent use the navy itself so they stay readable. */
 html.fv-theme .text-accent { color: var(--primary); }
