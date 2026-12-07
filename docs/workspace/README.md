@@ -9,6 +9,7 @@ during consolidation. Then a common product acceptance examination, feature by f
 | Department file | Session | Status |
 | --- | --- | --- |
 | [screens-and-business-offers.md](departments/screens-and-business-offers.md) | Role screens + Bharose Business (offers) | Handover ready |
+| [jobs-employers-and-architecture.md](departments/jobs-employers-and-architecture.md) | Jobs, Employers; purpose sheets, participant registry, APPROVED.md, release register | Handover ready (gallery: 24 screens) |
 
 Each department adds one row and one file with the same 12 headings (purpose and roles; features; screen gallery;
 WhatsApp entry; journeys; interactions; common facilities; working; proposed; pending/issues; decisions; branches/PRs/deploys).
