@@ -17,7 +17,14 @@ export const pinUi = {
   locked: p("Too many wrong tries. Sign in again with the email code.", "ఎక్కువ తప్పు ప్రయత్నాలు. ఈమెయిల్ కోడ్‌తో మళ్ళీ సైన్ ఇన్ చేయండి."),
   forgot: p("Forgot PIN? Sign in with email code", "PIN మర్చిపోయారా? ఈమెయిల్ కోడ్‌తో సైన్ ఇన్"),
   failed: p("Could not check. Try again.", "తనిఖీ కాలేదు. మళ్లీ ప్రయత్నించండి."),
+  show: p("Show", "చూపు"),
+  hide: p("Hide", "దాచు"),
 };
+
+/** Security correction (owner, 7 Dec 2026: "exposed authentication PIN"): the PIN is no longer printed on every page.
+ *  The bar shows dots; one tap shows the digits for PEEK_MS (the PIN is still the delivery handover code), then hides. */
+export const PEEK_MS = 10_000;
+export const maskPin = (pin: string) => "•".repeat(pin.length);
 
 export const cleanPin = (v: string) => v.replace(/\D/g, "").slice(0, 4);
 
