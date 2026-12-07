@@ -1,7 +1,7 @@
 import { assert, assertEquals, assertMatch } from "jsr:@std/assert@1";
 import { outBody } from "./bot.ts";
 import { autoPausedOut } from "./homemenu.ts";
-import { planEntry, needsPref, entranceOut, RUN_WORD, driverNotReady, roleMenu, employerAppOut, jobPageOut, JOB_PAGE } from "./entry.ts";
+import { planEntry, needsPref, entranceOut, RUN_WORD, driverNotReady, roleMenu, employerAppOut, jobPageOut, JOB_PAGE, workCard, businessOut, WORK_POSTER, BUSINESS_PAGE } from "./entry.ts";
 
 const base = { media: false, lang: "en" as const, pref: null, rideOpen: false, jobsWaiting: false };
 
@@ -10,10 +10,10 @@ Deno.test("v81: AUTO answers with the paused line, never the passenger/driver ca
   assertEquals(p, { kind: "reply", out: [autoPausedOut("en")] });
 });
 
-Deno.test("JOBS shows only job seeker and employer", () => {
+Deno.test("v101 JOBS shows the work card: Jobs, Employers, Business", () => {
   const p = planEntry({ ...base, text: "JOBS" });
   if (p?.kind !== "reply") throw new Error("no reply");
-  assertEquals(p.out[0]!.buttons!.map((b) => b.id), ["ent.j.s", "ent.j.e", "ent.more"]);
+  assertEquals(p.out[0]!.buttons!.map((b) => b.id), ["ent.j.s", "ent.j.e", "ent.b"]);
 });
 
 Deno.test("Telugu entrance words work too", () => {
@@ -28,15 +28,40 @@ Deno.test("a button tap saves the role and runs its flow (auto buttons are pause
   assertEquals(planEntry({ ...base, text: "ent.j.e" }), { kind: "run", run: "employer", service: "jobs", role: "employer", save: true });
 });
 
-Deno.test("Hi with a saved role opens that role, never the full list", () => {
-  const pref = { service: "jobs" as const, role: "employer" as const };
-  assertEquals(planEntry({ ...base, text: "hi", pref }), { kind: "run", run: "employer", service: "jobs", role: "employer", save: false });
+Deno.test("v101 Hi always shows the work card (saved job role or none)", () => {
+  for (const pref of [null, { service: "jobs" as const, role: "employer" as const }, { service: "jobs" as const, role: "jobseeker" as const }]) {
+    const p = planEntry({ ...base, text: "hi", pref });
+    if (p?.kind !== "reply") throw new Error("no reply");
+    assertEquals(p.out[0]!.buttons!.map((b) => b.id), ["ent.j.s", "ent.j.e", "ent.b"]);
+  }
 });
 
-Deno.test("Hi with no saved role shows the service card without Auto", () => {
-  const p = planEntry({ ...base, text: "Hi" });
-  if (p?.kind !== "reply") throw new Error("no reply");
-  assertEquals(p.out[0]!.buttons!.map((b) => b.id), ["ent.j", "ent.more"]);
+Deno.test("v101 work card: poster on top, 3 buttons within WhatsApp limits, Telugu first, no medicine words", () => {
+  for (const l of ["te", "en"] as const) {
+    const b = outBody(workCard(l), "919000000001") as Record<string, any>;
+    assertEquals(b.interactive.type, "button");
+    assertEquals(b.interactive.header, { type: "image", image: { link: WORK_POSTER } });
+    const btns = b.interactive.action.buttons as { reply: { id: string; title: string } }[];
+    assertEquals(btns.length, 3);
+    for (const x of btns) assert(x.reply.title.length <= 20, x.reply.title);
+    assert(!/medicine|ఔషధ|మందు|tablet|prescription/i.test(JSON.stringify(b)));
+  }
+  assertEquals(workCard("te").buttons!.map((x) => x.title), ["ఉద్యోగాలు/పని కొరకు", "ఉద్యోగాలు ఇచ్చేవారు", "బిజినెస్"]);
+  assert(WORK_POSTER.startsWith("https://rx-fingertip.lovable.app/posters/"));
+});
+
+Deno.test("v101 Business door and FEST / పని words", () => {
+  assertEquals(planEntry({ ...base, text: "ent.b" }), { kind: "business" });
+  assertEquals(planEntry({ ...base, text: "hm.r.business" }), { kind: "business" });
+  for (const w of ["FEST", "fest", "పని", "ఫెస్ట్", "work"]) {
+    const p = planEntry({ ...base, text: w });
+    if (p?.kind !== "reply") throw new Error(w);
+    assertEquals(p.out[0]!.buttons!.map((b) => b.id), ["ent.j.s", "ent.j.e", "ent.b"]);
+  }
+  assertEquals(BUSINESS_PAGE, "/business-app");
+  const o = businessOut("te", "https://rx-fingertip.lovable.app/go/abc");
+  assert(o.cta!.button.length <= 20); assert(!/http/.test(o.text ?? ""));
+  assertEquals(o.cta!.url, "https://rx-fingertip.lovable.app/go/abc");
 });
 
 Deno.test("v81: Hi with a saved passenger or driver role opens the menu, not the auto flow", () => {

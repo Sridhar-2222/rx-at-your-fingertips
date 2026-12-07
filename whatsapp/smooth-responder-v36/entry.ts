@@ -30,6 +30,8 @@ export type EntryInput = {
 };
 export type EntryPlan =
   | { kind: "reply"; out: Out[] }
+  /** v101: the Business door — the handler sends one signed-in link to the business page. */
+  | { kind: "business" }
   | { kind: "run"; run: Run; service: Service; role: Role; save: boolean };
 
 const ROLE_RUN: Record<Role, Run> = { passenger: "passenger", driver: "driver", jobseeker: "jobs", employer: "employer" };
@@ -41,11 +43,43 @@ export const JOBS_ENTRY = /^(jobs?|ఉద్యోగాలు|ఉద్యో�
 export const HI_WORDS = /^(hi|hello|hey|hai|hii|namaste|నమస్తే|హాయ్|హలో)$/iu;
 export const MENU_WORDS = /^(0|menu|all|మెనూ|అన్నీ)$/iu;
 export const SWITCH_WORDS = /^(switch|change|మార్చు|మార్చండి)$/iu;
+/** v101: the work card's own words (FEST shows this week's poster with the three doors). */
+export const WORK_WORDS = /^(work|fest|పని|ఫెస్ట్)$/iu;
+/** v101: the Business door (card button, Hi-list row). */
+export const BUSINESS_TAP = /^(ent\.b|hm\.r\.business)$/;
 
 /** Only these lookups need the database: the caller reads the saved pref just for them. */
 export const needsPref = (text: string): boolean => HI_WORDS.test(text.trim()) || SWITCH_WORDS.test(text.trim());
 
 const T = (lang: Lang, te: string, en: string) => (lang === "te" ? te : en);
+
+/** v101 (owner, 7 Dec 2026: "make a separate card for only these 3", "Make bot v101"): Hi, JOBS and FEST show one
+ *  vibrant poster with the three work doors as buttons. WhatsApp allows 3 reply buttons and 20 characters a title, so the
+ *  titles carry no emoji. Other services stay one "0" away. The poster is a public file on the live site (no personal data). */
+export const WORK_POSTER = "https://rx-fingertip.lovable.app/posters/work-fest.jpg";
+export function workCard(lang: Lang): Out {
+  return {
+    text: T(lang,
+      "💼 భరోసే పని · Bharose Work\nమీకు ఏది? ఒకటి నొక్కండి.\n➕ ఇతర సేవలు: 0 పంపండి",
+      "💼 Bharose Work\nWhich one is you? Tap one.\n➕ Other services: send 0"),
+    header: { image: WORK_POSTER },
+    buttons: [
+      { id: "ent.j.s", title: T(lang, "ఉద్యోగాలు/పని కొరకు", "Jobs") },
+      { id: "ent.j.e", title: T(lang, "ఉద్యోగాలు ఇచ్చేవారు", "Employers") },
+      { id: "ent.b", title: T(lang, "బిజినెస్", "Business") },
+    ],
+  };
+}
+/** v101: the business page — catalogue, orders, customers, khata, hiring — opened with one signed-in link. */
+export const BUSINESS_PAGE = "/business-app";
+export function businessOut(lang: Lang, link: string): Out {
+  return {
+    text: T(lang,
+      "🏪 మీ బిజినెస్ పేజీ: క్యాటలాగ్, ఆర్డర్లు, కస్టమర్లు, ఖాతా — ఒక్క పేజీలో.\n(లింక్ 10 నిమిషాలు పనిచేస్తుంది)",
+      "🏪 Your business page: catalogue, orders, customers, khata — on one page.\n(The link works for 10 minutes)"),
+    cta: { button: T(lang, "బిజినెస్ తెరవండి", "Open business"), url: link },
+  };
+}
 
 /** The "Who are you?" card for one service: only that service's two roles, plus the secondary list. */
 export function entranceOut(service: Service, lang: Lang): Out {
@@ -59,6 +93,8 @@ export function entranceOut(service: Service, lang: Lang): Out {
       ],
     };
   }
+  // v101: the jobs entrance is the work card (the old two-role card stays below for reference, unused).
+  if (service === "jobs") return workCard(lang);
   return {
     // v92 (owner, 6 Dec 2026): plain words, both languages on the card (nobody understood "ఉద్యోగార్థి").
     text: "💼 భరోసే ఉద్యోగాలు · Bharose Jobs\nమీకు ఏం కావాలి? · What do you need?",
@@ -157,6 +193,8 @@ export function planEntry(x: EntryInput): EntryPlan | undefined {
   if (shortcut) return {
     kind: "run", run: shortcut.run, role: shortcut.role, service: ROLE_SERVICE[shortcut.role], save: false,
   };
+  if (BUSINESS_TAP.test(t)) return { kind: "business" };
+  if (WORK_WORDS.test(t)) return { kind: "reply", out: [workCard(x.lang)] };
   if (t === "ent.a") return { kind: "reply", out: [entranceOut("auto", x.lang)] };
   if (t === "ent.j") return { kind: "reply", out: [entranceOut("jobs", x.lang)] };
   if (t === "ent.more" || MENU_WORDS.test(t)) return { kind: "reply", out: homeMenu(x.lang) };
@@ -170,9 +208,12 @@ export function planEntry(x: EntryInput): EntryPlan | undefined {
 
   if (HI_WORDS.test(t)) {
     if (x.jobsWaiting) return undefined;
-    // Hi opens the last selected role straight away; with no saved role it shows the two-door card, not every service.
-    if (x.pref) return { kind: "run", run: ROLE_RUN[x.pref.role], service: x.pref.service, role: x.pref.role, save: false };
-    return { kind: "reply", out: [switchOut(x.lang)] };
+    // v101 (owner, 7 Dec 2026): Hi always shows the work card (poster + Jobs / Employers / Business); one tap opens the page.
+    // A saved auto role (paused service) still opens the full list above. switchOut stays for SWITCH.
+    if (x.pref && (x.pref.role === "passenger" || x.pref.role === "driver") && !AUTO_PAUSED) {
+      return { kind: "run", run: ROLE_RUN[x.pref.role], service: x.pref.service, role: x.pref.role, save: false };
+    }
+    return { kind: "reply", out: [workCard(x.lang)] };
   }
   return undefined;
 }

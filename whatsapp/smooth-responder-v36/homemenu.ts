@@ -41,8 +41,10 @@ export const HOME_ROWS: Record<string, [string, string, string, string]> = {
   "hm.r.chemist": ["💊 కెమిస్ట్ AI", "💊 Chemist AI", "మీ షాప్ డెస్క్: యజమాని, ఉద్యోగులు", "Your shop desk: owner and staff"],
   "hm.r.devotee": ["🛕 సనాతన AI", "🛕 Sanatana AI", "ఆలయాలు, ప్రార్థన, నిత్య కార్యక్రమాలు", "Temples, prayer, daily practice"],
   "hm.r.pujari": ["🪔 పూజారి", "🪔 Pujari", "గుడి సేవలు, ప్రకటనలు", "Temple services, notices"],
-  "hm.r.jobseeker": ["💼 ఉద్యోగం కావాలి", "💼 Job seeker", "ఉద్యోగం వెతకండి", "Find a job"],
-  "hm.r.employer": ["🏢 యజమాని", "🏢 Employer", "ఉద్యోగం ఇవ్వండి", "Post a job"],
+  // v101 (owner, 7 Dec 2026): the owner's names for the two job doors, plus the Business door.
+  "hm.r.jobseeker": ["💼 ఉద్యోగాలు / పని కొరకు", "💼 Jobs", "ఉద్యోగం వెతకండి", "Find a job"],
+  "hm.r.employer": ["🏢 ఉద్యోగాలు ఇచ్చేవారు", "🏢 Employers", "ఉద్యోగం ఇవ్వండి", "Post a job"],
+  "hm.r.business": ["🏪 బిజినెస్", "🏪 Business", "క్యాటలాగ్, కస్టమర్లు, ఖాతా", "Catalogue, customers, khata"],
   "hm.r.youth": ["🎉 యువత", "🎉 Youth", "సర్కిల్స్, ఫోటోలు, ఛాలెంజ్", "Circles, photos, challenges"],
 };
 
@@ -54,6 +56,8 @@ export const ROLE_SCREENS: Record<string, { path: string; word?: string; label: 
   "hm.r.jobseeker": { path: "/jobzone", label: ["ఉద్యోగాల స్క్రీన్", "Jobs screen"] },
   "hm.r.employer": { path: "/jobzone", label: ["యజమాని స్క్రీన్", "Employer screen"] },
   "hm.r.youth": { path: "/screens", word: "SCREEN CIRCLE", label: ["సర్కిల్స్ స్క్రీన్", "Circles screen"] },
+  // v101: normally answered earlier by the entrance (one signed-in link); this is the plain page if that is not set up.
+  "hm.r.business": { path: "/business-app", label: ["బిజినెస్ పేజీ", "Business page"] },
 };
 /** v86: typed chemist words. CHEMIST_MENU_WORD already opens the chat chemist menu (bot.ts intent "chemist"); it now also gets the Rx Desk
  *  button. CHEMIST_DESK_WORD is new and answers with the Rx Desk button alone. ("shop" stays the shop-code word, never matched here.) */
@@ -69,8 +73,9 @@ const GREETING = /^(hi+|hai|hello|helo|hey|namaste|namaskar|namaskaram|నమస
 const ROLE_NAMES: Record<string, string[]> = {
   "hm.r.devotee": ["sanatana ai", "sanatana", "sanathana", "సనాతన ai", "సనాతన ఏఐ", "సనాతన"],
   "hm.r.pujari": ["pujari", "poojari", "priest", "పూజారి"],
-  "hm.r.jobseeker": ["job seeker", "jobseeker", "job", "ఉద్యోగార్థి", "ఉద్యోగం కావాలి"],
-  "hm.r.employer": ["employer", "యజమాని", "ఉద్యోగం ఇవ్వాలి"],
+  "hm.r.jobseeker": ["job seeker", "jobseeker", "job", "jobs", "ఉద్యోగార్థి", "ఉద్యోగం కావాలి", "ఉద్యోగాలు / పని కొరకు", "ఉద్యోగాలు/పని కొరకు"],
+  "hm.r.employer": ["employer", "employers", "యజమాని", "ఉద్యోగం ఇవ్వాలి", "ఉద్యోగాలు ఇచ్చేవారు"],
+  "hm.r.business": ["business", "బిజినెస్", "my business", "నా బిజినెస్"],
   "hm.r.youth": ["youth", "circles", "youth circle", "యువత", "సర్కిల్స్"],
 };
 /** "Hi <name>" → the Hi-list row id it stands for, else null. Emoji and end marks are ignored. */
@@ -86,7 +91,7 @@ export function roleFromWords(text: string | undefined | null): string | null {
 /** v89 (owner, 5 Dec 2026: "create all"): each role's own picture on top of its screen button (public files in /posters; no personal data). */
 export const ROLE_POSTER: Record<string, string> = {
   "hm.r.devotee": "sanatana", "hm.r.pujari": "sanatana", "hm.r.chemist": "chemist",
-  "hm.r.jobseeker": "jobs", "hm.r.employer": "jobs", "hm.r.youth": "youth",
+  "hm.r.jobseeker": "jobs", "hm.r.employer": "jobs", "hm.r.youth": "youth", "hm.r.business": "work-fest",
 };
 export const posterUrl = (id: string): string | undefined => (ROLE_POSTER[id] ? `${LIVE_APP}/posters/${ROLE_POSTER[id]}.jpg` : undefined);
 /** The role's screen button (null for an unknown id, or a driver-only role that has no page path). */
