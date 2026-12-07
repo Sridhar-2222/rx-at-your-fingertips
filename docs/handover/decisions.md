@@ -303,3 +303,11 @@ Not changed: nothing live was altered. Next: owner decisions on ka_members and t
 - Free AI test calls (existing free Google key only): YES, capped at 200 calls in total, synthetic test inputs only, no real customer or health data, no paid fallback, usage reported on the issues.
 - Paid voice services (Sarvam, Gemini Live, telephony): NO. Needs a cost estimate and the owner's written OK first.
 - ChatGPT module requests: posted on #672, #673, #674. Claude has no direct channel to ChatGPT; the owner or coordinator passes them on.
+
+## Sanatani AI (SX), 7 Dec 2026: owner "You decide and make changes accordingly"
+- **Commercial authorisation** on the Pujari temple home page means an advertisement, or anything from a business. It can be given only by the temple's top person (who added the temple) or an approved Pujari labelled "committee". The database records who gave it and when. Nothing commercial shows without it.
+- **Per-activity delegation** comes with an end date of at most 180 days. The activities are "decorate" and "sponsors". A delegate can't give commercial authorisation and can't delegate further.
+- **Sponsorship cards** are text only: no links and no phone numbers. At most 6 show at once, each for at most 90 days, and they end by themselves. No money moves in the app, and the card states that revenue belongs to the temple.
+- **Bhaktula Vedika** is not a box the Pujari can hide.
+- **Master plan:** issues #537/#560/#593 plus the chat additions. No separate "need-centric" document exists in any reachable place, so this question is closed.
+- **Hospital REG in the WhatsApp bot:** handed to the bot coordinator (only the coordinator deploys the bot). The source is on branch `claude/bot-v101-reg` and its migration `wa_hospital_reg` is already live; see the HANDOVER entry.

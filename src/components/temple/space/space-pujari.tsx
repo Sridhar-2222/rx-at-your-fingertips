@@ -25,6 +25,7 @@ import { OnlineAsk, useListen } from "@/components/speech-input";
 import { draftFromSpeech } from "@/lib/sanatana";
 import { Photo, type Act, type Pub } from "./space-views";
 import { RepeatsTool, UpdatesQueueTool } from "./space-updates";
+import { DelegateDesk, DelegatesTool, HomeDecorTool, SponsorsTool } from "./space-home-box";
 
 type Tool =
   | "details"
@@ -38,6 +39,9 @@ type Tool =
   | "help"
   | "updates"
   | "repeats"
+  | "decor"
+  | "sponsors"
+  | "delegates"
   | null;
 
 export function PujariView({
@@ -80,6 +84,9 @@ export function PujariView({
         <a className={`${GO} mt-3 w-full`} href="/temple?p=1">
           🛕 నా గుడిని చేర్చండి / పూజారిగా చేరండి
         </a>
+        <div className="mt-3">
+          <DelegateDesk keyId={keyId} temple={temple} />
+        </div>
       </Card>
     );
   if (!tool)
@@ -126,6 +133,24 @@ export function PujariView({
         />
         <Row icon="🛟" label="భక్తుల అభ్యర్థనలు" onClick={() => setTool("help")} />
         <Row
+          icon="🎨"
+          label="ఆలయ ముఖపేజీ అలంకరణ"
+          sub="స్వాగత వాక్యం · రంగు · ఏ పెట్టెలు, ఏ వరుసలో"
+          onClick={() => setTool("decor")}
+        />
+        <Row
+          icon="🤝"
+          label="దాతలు · ప్రకటనలు"
+          sub="అభ్యర్థనలు చూడండి, తేదీలతో చూపించండి"
+          onClick={() => setTool("sponsors")}
+        />
+        <Row
+          icon="👥"
+          label="పనులు అప్పగించండి"
+          sub="అలంకరణ / ప్రకటనలు — ఒక తేదీ వరకు"
+          onClick={() => setTool("delegates")}
+        />
+        <Row
           icon="🔁"
           label="ప్రతి వారం / నెల కార్యక్రమాలు"
           sub="ఒక్కసారి చేర్చితే తదుపరి తేదీ భక్తులకు కనిపిస్తుంది"
@@ -155,6 +180,9 @@ export function PujariView({
       {tool === "help" && <HelpTool act={act} keyId={keyId} temple={temple} />}
       {tool === "updates" && <UpdatesQueueTool keyId={keyId} temple={temple} />}
       {tool === "repeats" && <RepeatsTool keyId={keyId} temple={temple} />}
+      {tool === "decor" && <HomeDecorTool keyId={keyId} temple={temple} />}
+      {tool === "sponsors" && <SponsorsTool keyId={keyId} temple={temple} />}
+      {tool === "delegates" && <DelegatesTool keyId={keyId} temple={temple} />}
     </div>
   );
 }
