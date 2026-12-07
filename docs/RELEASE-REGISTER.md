@@ -20,11 +20,11 @@ The owner's approval is needed for every production deployment, migration and pu
 | Part | Live | Detail | Rollback |
 | --- | --- | --- | --- |
 | WhatsApp bot | **v103** (v102 + MY CHEMIST word) | smooth-responder version 163; CODE_ID v103_b64; sha 8aff3a5e…84cf; client "Tg"; bundle row 7 Dec 13:19 UTC (md5 d08280b7…7b7b) | v102: v102_b64, dff8f9b5…, "Sg" (version 162) |
-| App (Lovable) | main 4c21f08 (PR #701 one loop; also carries SX batch 4 #700, BX #697, docs #702, security #703) | Lovable deployment 77332664-c889-547a-9c1b-a4aad8e28fad, 7 Dec ~18:45 IST, published right after c8eb7a2d (main 1321508c); live bundle index-CJQSimeH.js checked 18:55 IST | Previous deployment c8eb7a2d (SX session) |
+| App (Lovable) | main 4c21f08 (PR #701 one loop; also carries SX batch 4 #700, BX #697, docs #702, security #703) | Lovable deployment 77332664-c889-547a-9c1b-a4aad8e28fad, 7 Dec ~18:45 IST, published right after c8eb7a2d (main 1321508c); live bundle index-CJQSimeH.js checked 18:55 IST. Same commit published again ~18:50 IST as deployment 716a7f2a (Jobs / architecture session, owner "publish"); masked PIN bar checked live | Previous deployment c8eb7a2d (SX session) |
 
 ## Conflicts found (7 Dec 2026)
 
-- `whatsapp/smooth-responder-v36/loader/index.js` on main still describes **v101**, but **v102** is live.
+- `whatsapp/smooth-responder-v36/loader/index.js` described **v101** while **v102** was live. Fixed in #703 (record only).
 - v102 adds khata, open orders and catalogue to the chat Business menu. The owner's later decision the same day
   says Business is for additional sales, not administration (docs/requirements/APPROVED.md §6). The next bot
   release should replace it, with the owner's approval.
@@ -45,6 +45,7 @@ The owner's approval is needed for every production deployment, migration and pu
 | --- | --- | --- | --- |
 | 7 Dec 2026 ~18:50 | Bot v103 live (MY CHEMIST / నా కెమిస్ట్ → signed-in /go link to /my-shops). Base 2b1fa08 rebuilt to live v102 sha exactly, so only this word is new. Row fetched by pg_net from the branch commit and md5-checked; smoke 403/200/401/403; live 403/401/403 | Bharose Health (Chemist / Patient / Distributor) session | "deploy the mychemist word" (18:46) |
 | 7 Dec 2026 ~18:45 | App publish: PR #701 one loop (join + My shops open, weekly count) | Bharose Health session | "Approve G — open the loop" |
+| 7 Dec 2026 ~18:50 | App published again (deployment 716a7f2a, same main 4c21f08): masked PIN bar and admin gate (#703), patients join their chemist (#701, owner "Approve G") | Jobs / architecture session | "publish" |
 | 7 Dec 2026 ~18:45 | App published (deployment c8eb7a2d), carries SX batch 4 and BX self-service | Sanatani session (🟤 SX) | "You decide and make changes accordingly" (after "Apply బ్యాచ్3 / Publish") |
 | 7 Dec 2026 ~18:32 | Migration temple_home_sponsors (repo file 20261207160000, ledger 20261207130227): temple home boxes, delegates, sponsorship box; additive, dry run first; rollback lines in the file header | Sanatani session (🟤 SX) | "You decide and make changes accordingly" |
 | 7 Dec 2026 ~18:08 | App publish: Stage 1 (Available / Can arrange / Not available, price, collect time) + #692 gallery + #697 | Bharose Health session | "Approve F — publish Stage 1" |
