@@ -1,4 +1,4 @@
-// 🟩 BX Training Centre data calls. Everything goes through the checked bz_* functions (20261207120000):
+// 🟩 BX Training Centre data calls. Everything goes through the checked bz_* functions (20261207112123):
 // owners only reach their own businesses, the platform owner reaches all. No direct table reads or writes.
 import { supabase } from "@/integrations/supabase/client";
 import type { OwnerBiz } from "./train";

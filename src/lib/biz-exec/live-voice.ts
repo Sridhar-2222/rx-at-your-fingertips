@@ -20,7 +20,7 @@ export const TOKEN_USES = 3; //    the first connection + up to 2 automatic reco
 
 export type LiveSwitch = { on: true; cap: number; model: string; words: Set<string> | null } | { on: false; why: "off" | "no_cap" | "bad_model" };
 
-/** Since 20261207120000 each business has its own switch and daily limit in the database (bz_businesses.live_voice /
+/** Since 20261207112123 each business has its own switch and daily limit in the database (bz_businesses.live_voice /
  *  live_cap, set on the platform owner's setup page). The server setting is now only a ceiling and an off switch:
  *  a Lovable secret with the same name overrides (BIZ_LIVE_VOICE=off stops every call at once). */
 export const LIVE_DEFAULTS: Record<string, string> = { BIZ_LIVE_VOICE: "on", LIVE_VOICE_DAILY_CAP: "2000" };

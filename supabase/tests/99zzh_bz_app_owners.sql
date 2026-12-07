@@ -1,4 +1,4 @@
--- 🟩 BX businesses run from the app (20261207120000_bz_app_owners). Synthetic data only.
+-- 🟩 BX businesses run from the app (20261207112123_bz_app_owners, LIVE 7 Dec 2026). Synthetic data only.
 reset role;
 insert into auth.users(id, email) values
   ('00000000-0000-0000-0000-0000000bc001', 'bx-owner@example.test'),

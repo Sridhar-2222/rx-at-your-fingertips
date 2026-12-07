@@ -3,6 +3,7 @@
 --  * business owners sign in to the app (bz_app_owners) and train their own business (AI Training Centre)
 --  * private facts (escalation contact, limits) kept apart from bz_kb, which biz_talk_read shows to the public
 --  * four more business kinds for the job card's industries
+-- LIVE 7 Dec 2026 on owner "apply" (ledger 20261207112123) after a rolled-back live dry run 12/12.
 -- Additive: new columns with safe defaults, two new tables (RLS on, no client grants), new functions; biz_talk_read gains
 -- one field ('live'); bz_live_claim also checks the per-business switch and limit. The bot's bz_* functions are unchanged.
 -- Rollback:

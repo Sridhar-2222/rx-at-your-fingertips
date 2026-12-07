@@ -3,7 +3,7 @@ reset role;
 insert into public.bz_businesses (word, name, kind) values ('lvdemo', 'Live Demo Hospital', 'hospital'), ('lvoff', 'Closed Demo', 'hotel')
   on conflict (word) do nothing;
 update public.bz_businesses set active = false where word = 'lvoff';
--- Since 20261207120000 a business takes live calls only with live_voice on (and up to its own live_cap).
+-- Since 20261207112123 a business takes live calls only with live_voice on (and up to its own live_cap).
 update public.bz_businesses set live_voice = true, live_cap = 2000 where word in ('lvdemo', 'lvoff');
 set role service_role;
 select t.ok('blv: first session is counted', (public.bz_live_claim('lvdemo', 2) ->> 'used') = '1');

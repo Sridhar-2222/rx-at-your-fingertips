@@ -3,7 +3,7 @@
 import type { Desk, Lang, Topic } from "@/lib/talk-desk";
 
 export type KbRow = { topic: string; title: string; body: string; keywords: string[] };
-/** live: does this business take live calls (bz_businesses.live_voice; absent before 20261207120000 is applied). */
+/** live: does this business take live calls (bz_businesses.live_voice; absent before 20261207112123 is applied). */
 export type BizRead = { name: string; kind: string; kb: KbRow[]; live?: boolean };
 
 const TOPIC_WORDS: Record<"hours" | "location" | "price" | "contact", RegExp> = {
