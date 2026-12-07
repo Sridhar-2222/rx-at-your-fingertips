@@ -59,6 +59,7 @@ import { isHeldStatus, signalsOf, type Signal } from "./guard.ts";
 import { handleBizMenu, type BizMenuOps, type BizSession } from "./bizmenu.ts";
 import type { EntryRow, StaffRow } from "./real.ts";
 import { chemistAi, wantsChemAi, type ChemAiOps } from "./chemai.ts";
+import { bizOpen, handleBizBot, type BizBotOps } from "./bizbot.ts";
 import { CHEMIST_DESK_WORD, CHEMIST_MENU_WORD, ROLE_SCREENS, appScreen, familyScreen, homeTap, nityaScreen, roleFromWords, roleOf, roleScreen, screenButton } from "./homemenu.ts";
 import { handleRoleMenu, rowTap, type RoleMenuOps } from "./rolemenu.ts";
 import { cleanBody, hostsFrom } from "./chatonly.ts";
@@ -124,6 +125,8 @@ export type Deps = {
   roleLog?(n: string, role: string): Promise<void>;
   /** v87: Chemist AI entry (Hi row + chemist words) → Rx Desk. */
   chemai?: ChemAiOps;
+  /** Dept 02: the Business menu in chat (bizbot.ts; wa_biz_* functions, migration 20261207120000). */
+  bizbot?: BizBotOps;
   /** v71 (issue #516): the saved Bharose Auto / Bharose Jobs role for a WhatsApp number (wa_entry_prefs). Best effort. */
   entry?: { get(n: string): Promise<EntryPref | null>; set(n: string, p: EntryPref): Promise<void> };
   /** v100: a one-time signed-in link to a job work page (/work/me, /work/hire); makes the WhatsApp-only account first. */
@@ -338,7 +341,7 @@ export async function processRow(id: number, deps0: Deps, env: Env) {
       return v;
     } : voiceBase;
     // v52 refactor: the same test as the old `a || b || …` chain, as one list (order of the checks does not matter: no side effects).
-    const anyService = [deps.biz, deps.jobzone, deps.temple, deps.classes, deps.icircles, deps.kids, deps.circle, deps.care, deps.chem, deps.mock, deps.chemai, deps.rolemenu, deps.bizmenu, deps.drivers, deps.waJobs, deps.hj, deps.vault, deps.jobs, deps.kaJoin, ops, seva, shops, autos, later, deps.guard].some(Boolean);
+    const anyService = [deps.biz, deps.jobzone, deps.temple, deps.classes, deps.icircles, deps.kids, deps.circle, deps.care, deps.chem, deps.mock, deps.chemai, deps.bizbot, deps.rolemenu, deps.bizmenu, deps.drivers, deps.waJobs, deps.hj, deps.vault, deps.jobs, deps.kaJoin, ops, seva, shops, autos, later, deps.guard].some(Boolean);
     const hookInner = anyService ? async (m: Parameters<typeof handleOps>[0], lang: Lang) => {
       // v18: a held number starts nothing (no ride search, shop, Seva or Vault step) and gets no reply.
       if (held.has(m.from)) return null;
@@ -367,6 +370,11 @@ export async function processRow(id: number, deps0: Deps, env: Env) {
         if (plan?.kind === "reply") return plan.out;
         // v101: the Business door — one signed-in link to the business page; without a link, the page itself (sign-in there).
         if (plan?.kind === "business") {
+          // Dept 02: a linked business member gets the menu in chat (W2); anyone else gets v101's one link below.
+          if (deps.bizbot && !held.has(m.from)) {
+            const menu = await bizOpen(m.from, lang, deps.bizbot).catch((e) => { deps.log("bizbot_error", { e: String((e as Error)?.message ?? e).slice(0, 120) }); return null; });
+            if (menu) return menu;
+          }
           const link = deps.jobLink ? await deps.jobLink(m.from, BUSINESS_PAGE).catch((e) => { deps.log("biz_link_error", { e: String(e).slice(0, 120) }); return null; }) : null;
           return [businessOut(lang, link ?? `https://rx-fingertip.lovable.app${BUSINESS_PAGE}`)];
         }
@@ -392,6 +400,9 @@ export async function processRow(id: number, deps0: Deps, env: Env) {
       if (autos && m.flow?.token === BOOK_TOKEN) { const fa = await handleAutos(m, lang, autos); if (fa !== undefined) return fa; }
       // v44: Temple Doorway (TEMPLE, TD- invite codes, td:* taps, and its own steps while one waits). A database
       // problem here never stops the rest of the bot.
+      // Dept 02: Business menu taps (biz.*) and its catalogue step (a photo / "name price") come before the Store takes photos.
+      const bb = deps.bizbot && !held.has(m.from) ? await handleBizBot(m, lang, deps.bizbot).catch((e) => { deps.log("bizbot_error", { e: String((e as Error)?.message ?? e).slice(0, 120) }); return undefined; }) : undefined;
+      if (bb !== undefined) return bb;
       const td = deps.temple ? await handleTemple(m, lang, deps.temple).catch((e) => { deps.log("temple_error", { e: String((e as Error)?.message ?? e).slice(0, 120) }); return undefined; }) : undefined;
       if (td !== undefined) return td;
       // v51: an answer from a full-screen page goes straight to the part of the bot that sent it (by its token), so a
@@ -2013,6 +2024,46 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
         const r = must(await db.from("wa_pending").select("action, expires_at").eq("wa_number", n).maybeSingle()).data;
         return !!r && r.action !== "chem" && new Date(r.expires_at).getTime() > Date.now();
       },
+    },
+    // Dept 02: Business menu in chat. Every call acts as the linked person through wa_biz_* (page rules apply).
+    bizbot: {
+      appBase: (env?.("APP_PUBLIC_URL") || "https://rx-fingertip.lovable.app").replace(/\/+$/, ""),
+      async mine(n: string) { return (must(await db.rpc("wa_biz_mine", { p_number: n })).data ?? []) as Awaited<ReturnType<BizBotOps["mine"]>>; },
+      async summary(n: string, b: string) { return must(await db.rpc("wa_biz_summary", { p_number: n, p_business: b })).data as Awaited<ReturnType<BizBotOps["summary"]>>; },
+      async addItem(n: string, b: string, name: string, pricePaise: number | null, photoPath: string | null) {
+        try { return String(must(await db.rpc("wa_biz_catalog_add", { p_number: n, p_business: b, p_name: name, p_price_paise: pricePaise, p_photo_path: photoPath })).data); }
+        catch (e) { if (photoPath) await db.storage.from("catalog-media").remove([photoPath]).catch(() => {}); throw e; }
+      },
+      async orders(n: string, b: string) { return (must(await db.rpc("wa_biz_orders", { p_number: n, p_business: b })).data ?? []) as Awaited<ReturnType<BizBotOps["orders"]>>; },
+      async ready(n: string, b: string, order: string) { must(await db.rpc("wa_biz_order_ready", { p_number: n, p_business: b, p_order: order })); },
+      async storePhoto(b: string, mediaId: string) {
+        const token = env?.("WHATSAPP_ACCESS_TOKEN");
+        if (!token || !/^[0-9a-f-]{36}$/.test(b)) return null;
+        const info = await metaGet(mediaId, token);
+        const mime = String(info.mime_type ?? "").toLowerCase().split(";")[0]!.trim();
+        if (!/^image\/(jpeg|png|webp)$/.test(mime) || (info.file_size ?? 0) > 5 * 1024 * 1024) return null;
+        const file = await fetch(info.url!, { headers: { Authorization: `Bearer ${token}` } });
+        if (!file.ok) return null;
+        const bytes = new Uint8Array(await file.arrayBuffer());
+        if (bytes.length > 5 * 1024 * 1024) return null;
+        const path = `${b}/${crypto.randomUUID()}.${mime === "image/jpeg" ? "jpg" : mime.split("/")[1]}`;
+        must(await db.storage.from("catalog-media").upload(path, bytes, { contentType: mime, upsert: false }));
+        log("bizbot_photo", { kb: Math.round(bytes.length / 1024) });
+        return path;
+      },
+      async link(n: string, path: string) {
+        // No account is ever made here: only a number already linked to an account gets a signed-in link.
+        const code = must(await db.rpc("wa_go_create", { p_number: n, p_path: path })).data as string | null;
+        return code ? `${(env?.("APP_PUBLIC_URL") || "https://rx-fingertip.lovable.app").replace(/\/+$/, "")}/go/${code}` : null;
+      },
+      async getState(n: string) {
+        const r = must(await db.from("wa_pending").select("action, payload, expires_at").eq("wa_number", n).maybeSingle()).data;
+        return r && r.action === "biz" && new Date(r.expires_at).getTime() > Date.now() ? r.payload as Awaited<ReturnType<BizBotOps["getState"]>> : null;
+      },
+      async setState(n: string, st: NonNullable<Awaited<ReturnType<BizBotOps["getState"]>>>) {
+        must(await db.from("wa_pending").upsert({ wa_number: n, action: "biz", payload: st, expires_at: new Date(Date.now() + 30 * 60_000).toISOString() }));
+      },
+      async clearState(n: string) { must(await db.from("wa_pending").delete().eq("wa_number", n).eq("action", "biz")); },
     },
     rolemenu,
     bizmenu,
