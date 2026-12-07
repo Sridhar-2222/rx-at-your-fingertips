@@ -1,0 +1,62 @@
+import { describe, expect, test } from "bun:test";
+import { CALL_MINUTES, LIVE_MODEL, liveInstruction, liveSwitch, tokenBody, tokenFrom, validWord } from "./live-voice";
+
+const kb = [
+  { topic: "hours", title: "hours", body: "OP 9 AM to 1 PM", keywords: [] },
+  { topic: "price", title: "consult_fee", body: "Consultation ₹300", keywords: [] },
+];
+
+describe("switch", () => {
+  test("off unless switched on with a daily cap", () => {
+    expect(liveSwitch({})).toEqual({ on: false, why: "off" });
+    expect(liveSwitch({ BIZ_LIVE_VOICE: "on" })).toEqual({ on: false, why: "no_cap" });
+    expect(liveSwitch({ BIZ_LIVE_VOICE: "on", LIVE_VOICE_DAILY_CAP: "0" })).toEqual({ on: false, why: "no_cap" });
+    expect(liveSwitch({ BIZ_LIVE_VOICE: "on", LIVE_VOICE_DAILY_CAP: "50" })).toEqual({ on: true, cap: 50, model: LIVE_MODEL });
+    expect(liveSwitch({ BIZ_LIVE_VOICE: "on", LIVE_VOICE_DAILY_CAP: "50", LIVE_VOICE_MODEL: "gpt; drop" })).toEqual({ on: false, why: "bad_model" });
+  });
+  test("business word shape", () => {
+    expect(validWord("Surya")).toBe(true);
+    expect(validWord("ab")).toBe(false);
+    expect(validWord("a b c d")).toBe(false);
+    expect(validWord(42)).toBe(false);
+  });
+});
+
+describe("locked instruction", () => {
+  test("uses only saved facts and the business rules", () => {
+    const s = liveInstruction({ name: "Surya Hospital", kind: "hospital" }, kb)!;
+    expect(s).toContain("Surya Hospital");
+    expect(s).toContain("OP 9 AM to 1 PM");
+    expect(s).toContain("ONLY from the BUSINESS FACTS");
+    expect(s).toContain("only a REQUEST");
+    expect(s).toContain("108");
+    expect(s).toContain("never diagnose");
+  });
+  test("hotels get no clinical lines; pharmacies are not allowed", () => {
+    const s = liveInstruction({ name: "Hotel Raga", kind: "hotel" }, kb)!;
+    expect(s).not.toContain("108");
+    expect(liveInstruction({ name: "Mega", kind: "pharmacy" }, kb)).toBeNull();
+  });
+  test("very long knowledge is clipped, never sent whole", () => {
+    const big = Array.from({ length: 400 }, (_, i) => ({ topic: "faq", title: `q${i}`, body: "x".repeat(100), keywords: [] }));
+    expect(liveInstruction({ name: "Big", kind: "shop" }, big)!.length).toBeLessThan(14000);
+  });
+});
+
+describe("token request", () => {
+  test("one use, starts within a minute, ends after the call limit, config locked", () => {
+    const now = Date.parse("2026-12-07T05:00:00Z");
+    const b = tokenBody(now, LIVE_MODEL, "rules");
+    expect(b.uses).toBe(1);
+    expect(b.newSessionExpireTime).toBe("2026-12-07T05:01:00.000Z");
+    expect(Date.parse(b.expireTime) - now).toBe(CALL_MINUTES * 60_000);
+    expect(b.liveConnectConstraints.config.systemInstruction.parts[0]!.text).toBe("rules");
+    expect(b.liveConnectConstraints.config.responseModalities).toEqual(["AUDIO"]);
+  });
+  test("token is read strictly from Google's answer", () => {
+    expect(tokenFrom({ name: "auth_tokens/abc123def456" })).toBe("auth_tokens/abc123def456");
+    expect(tokenFrom({ name: "short" })).toBeNull();
+    expect(tokenFrom({ name: "has space in it" })).toBeNull();
+    expect(tokenFrom(null)).toBeNull();
+  });
+});
