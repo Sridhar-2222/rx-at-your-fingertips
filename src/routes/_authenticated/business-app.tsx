@@ -6,18 +6,17 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, BookOpen, FolderOpen, LayoutGrid, Lock, QrCode, Receipt, Settings, ShoppingBag, Store, Truck, Users } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import qrcode from "qrcode-generator";
 import { SiteShell } from "@/components/site-shell";
 import { Loading, LoadFailed } from "@/components/net-status";
 import { PhonePapers } from "@/components/phone-papers";
 import { BusinessOrders } from "@/components/biz-orders";
 import { BusinessVaults } from "@/components/biz-vaults";
-import { businessOrders } from "@/lib/biz-orders";
 import { KhataSpace } from "@/components/khata-space";
 import { BusinessCatalog } from "@/components/biz-catalog";
-import { catUi } from "@/lib/biz-catalog";
 import { AddToHome, useAppManifest } from "@/components/app-install";
+import { ActivitiesPage, BizAbout, BizBottomBar, BizDashboard, BizHelp, SuggestBox } from "@/components/biz-home";
 import { useSession } from "@/hooks/use-session";
 import { useLang } from "@/lib/i18n";
 import { shelfFor } from "@/lib/phone-papers";
@@ -29,7 +28,7 @@ export const Route = createFileRoute("/_authenticated/business-app")({
 });
 
 const input = "min-h-12 w-full min-w-0 rounded-lg border-2 border-input bg-background px-3";
-type View = "home" | "Bharose Stores" | "customers" | "catalog" | "orders" | "bills" | "khata" | "suppliers" | "qr" | "papers" | "settings";
+type View = "home" | "Bharose Stores" | "customers" | "catalog" | "orders" | "bills" | "khata" | "suppliers" | "qr" | "papers" | "settings" | "activities" | "help" | "about";
 
 function BusinessAppPage() {
   const { t } = useLang();
@@ -81,25 +80,31 @@ function BusinessHome({ biz, onAdd }: { biz: Business; onAdd: () => void }) {
   const { t } = useLang();
   const [view, setView] = useState<View>("home");
   const manager = biz.role === "owner" || biz.role === "admin";
-  // Orders waiting for this business (new, or accepted and not yet ready): shown on the tile and as one line on top.
-  const orders = useQuery({ queryKey: ["biz-orders", biz.id], queryFn: () => businessOrders(biz.id) });
-  const waiting = (orders.data ?? []).filter((o) => o.status === "requested" || o.status === "accepted").length;
-  // Five apps, step 3 (owner, 25 Nov 2026): the shop catalogue (BharoSearch /shop) is the first tile. It opens this
-  // person's own catalogue at Edit (Requests and Customers are tabs there); without one, the list of shops.
+  // Five apps, step 3 (owner, 25 Nov 2026): the BharoSearch shop catalogue opens this person's own shop at Edit;
+  // without one, the list of shops.
   const myShop = useQuery({ queryKey: ["bs-my-shop"], queryFn: myCatalogue });
-  const tiles: { v: View | null; to?: string; icon: typeof Users; label: { en: string; te: string } }[] = [
-    { v: null, to: "catalogue", icon: Store, label: { en: "Catalogue", te: "క్యాటలాగ్" } },
-    { v: "customers", icon: Users, label: u.customers },
-    { v: "Bharose Stores", icon: Lock, label: { en: "Give a Bharose Store", te: "భరోసే స్టోర్ ఇవ్వండి" } },
-    { v: "khata", icon: BookOpen, label: u.khata },
-    { v: "catalog", icon: LayoutGrid, label: catUi.title },
-    { v: "orders", icon: ShoppingBag, label: u.orders },
-    { v: "bills", icon: Receipt, label: u.bills },
-    { v: "suppliers", icon: Truck, label: u.suppliers },
-    { v: "papers", icon: FolderOpen, label: u.papers },
-    { v: "qr", icon: QrCode, label: u.qr },
-    ...(manager ? [{ v: "settings" as View, icon: Settings, label: u.settings }] : []),
+  // Home is a dashboard only (owner, 7 Dec 2026): the four main things are preview cards (components/biz-home.tsx);
+  // everything else is one tap away in this "More" row. No full list is shown on Home.
+  const moreChips: { v: View; label: { en: string; te: string } }[] = [
+    { v: "khata", label: u.khata },
+    { v: "bills", label: u.bills },
+    { v: "suppliers", label: u.suppliers },
+    { v: "Bharose Stores", label: { en: "Give a Bharose Store", te: "భరోసే స్టోర్ ఇవ్వండి" } },
+    { v: "papers", label: u.papers },
+    { v: "qr", label: u.qr },
+    ...(manager ? [{ v: "settings" as View, label: u.settings }] : []),
   ];
+  const chip = "flex min-h-11 items-center rounded-full border-2 border-primary/20 bg-card px-4 text-sm font-bold";
+  const more = (
+    <div className="space-y-2">
+      <p className="text-sm font-bold opacity-75">{t({ en: "More", te: "మరిన్ని" })}</p>
+      <div className="flex flex-wrap gap-2">
+        {moreChips.map((x) => <button key={x.label.en} type="button" onClick={() => open(x.v)} className={chip}>{t(x.label)}</button>)}
+        <Link {...(myShop.data ? { to: "/shop/$word" as const, params: { word: myShop.data }, search: { tab: "edit" as const } } : { to: "/shop" as const })} className={chip}>BharoSearch</Link>
+      </div>
+    </div>
+  );
+  const open = (v: View) => { setView(v); window.scrollTo({ top: 0 }); };
   return (
     <div className="space-y-5">
       <header className="flex items-center gap-3">
@@ -111,30 +116,7 @@ function BusinessHome({ biz, onAdd }: { biz: Business; onAdd: () => void }) {
       </header>
       {view === "home" ? (
         <>
-          {waiting > 0 && (
-            <button type="button" onClick={() => setView("orders")} className="min-h-14 w-full rounded-2xl bg-primary p-3 text-left text-lg font-bold text-primary-foreground">
-              🔔 {t({ en: `${waiting} order${waiting > 1 ? "s" : ""} waiting — tap to answer`, te: `${waiting} ఆర్డర్లు వేచి ఉన్నాయి — జవాబు ఇవ్వడానికి నొక్కండి` })}
-            </button>
-          )}
-          <ul className="grid grid-cols-2 gap-3">
-            {tiles.map((x) => (
-              <li key={x.label.en}>
-                {x.to ? (
-                  <Link {...(myShop.data ? { to: "/shop/$word" as const, params: { word: myShop.data }, search: { tab: "edit" as const } } : { to: "/shop" as const })} className="flex min-h-28 w-full flex-col items-start justify-center gap-2 rounded-2xl border-2 border-primary bg-primary/5 p-4 text-left">
-                    <x.icon aria-hidden className="h-7 w-7 text-primary" />
-                    <span className="font-bold">{t(x.label)}</span>
-                  </Link>
-                ) : (
-                <button type="button" disabled={!x.v} onClick={() => x.v && setView(x.v)}
-                  className="flex min-h-28 w-full flex-col items-start justify-center gap-2 rounded-2xl border-2 border-primary/20 bg-card p-4 text-left disabled:opacity-55">
-                  <x.icon aria-hidden className="h-7 w-7 text-primary" />
-                  <span className="font-bold">{t(x.label)}{x.v === "orders" && waiting > 0 ? ` (${waiting})` : ""}</span>
-                  {!x.v && <span className="rounded-full bg-secondary px-2 py-0.5 text-xs font-semibold">{t(u.soon)}</span>}
-                </button>
-                )}
-              </li>
-            ))}
-          </ul>
+          <BizDashboard biz={biz} onOpen={open} more={more} />
           <AddToHome />
           {manager && <button type="button" onClick={onAdd} className="min-h-11 text-sm font-semibold underline">{t(u.newBiz)}</button>}
         </>
@@ -149,8 +131,13 @@ function BusinessHome({ biz, onAdd }: { biz: Business; onAdd: () => void }) {
           {view === "papers" && <BizPapers biz={biz} />}
           {view === "Bharose Stores" && <BusinessVaults biz={biz} />}
           {view === "settings" && <ProfileForm biz={biz} onDone={() => setView("home")} />}
+          {view === "activities" && <ActivitiesPage biz={biz} />}
+          {view === "help" && <BizHelp />}
+          {view === "about" && <BizAbout />}
         </section>
       )}
+      <SuggestBox page={`Bharose Business · ${view}`} />
+      <BizBottomBar view={view} onOpen={open} />
     </div>
   );
 }
