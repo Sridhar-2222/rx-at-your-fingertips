@@ -77,6 +77,8 @@ owner has **approved**, with the date. It is not a wish list and not anyone's in
 - Buyer referral code: to be explored; must be simple, fair, resistant to misuse; consider disputes and false
   confirmations (design proposal in docs/architecture/registry, gap G2 — not yet approved).
 - Outcome: confirmed additional sales, stock cleared, promoter earnings.
+- Bot v102 (chat Business menu) approved after the fact; its khata menu is replaced in the next Business bot
+  release (owner, 7 Dec 2026 19:04 IST: "approve v102 replace its khata menu next").
 
 ### Circles and Bharose Store (7 Dec 2026)
 - Common participation engines, **not subsidiaries of Jobs**.
