@@ -1,7 +1,7 @@
 # భరోసే మెడిసిన్ · Bharose Medicine on Google Play (Organization account)
 
 Owner decisions, 8 Dec 2026: go to the Play Store now ("Now today we will process for WhatsApp login, Play Store
-app"); a medicine app goes on an **Organization** account as **Mega Pharmacy** (Google: health / medical apps must
+app"); a medicine app goes on an **Organization** account (Google: health / medical apps must
 register as an organization; organization accounts need a D-U-N-S number and do not run the 12-tester, 14-day
 closed test that new personal accounts must run). Jobs (Bharosa AI Jobs) and Temple (AI for Sanatani) may go on
 the same account later; each department packages its own app (`docs/workspace/play-store-plan.md`).
@@ -31,19 +31,24 @@ The phone's top bar is dark for this app only: the owner's 7–8 Dec Bharose des
 The bot's one-time links (`/go/<code>`) and shop links (`/join/<code>`) are on `rx-fingertip.lovable.app`. A TWA
 claims that whole host, so once Android has verified our site (Digital Asset Links), tapping such a link in WhatsApp
 opens it **inside** Bharose Medicine, not Chrome. Verification needs `public/.well-known/assetlinks.json` with the
-app's two SHA-256 numbers from Play Console (step 6). Until then links open in Chrome and still work.
+app's two SHA-256 numbers from Play Console (step 7). Until then links open in Chrome and still work.
 If several Fingertip apps that claim the same host are installed on one phone, Android may ask which to open.
 
 ## Owner steps
-1. **D-U-N-S number for Mega Pharmacy (free).** Dun & Bradstreet India, https://www.dnb.co.in → "Get a D-U-N-S
+1. **Which business.** The website already names its operator as **Sri Vasudeva Medical Agencies** (GSTIN in
+   `src/lib/business-identity.ts`, shown in the footer and on /contact, used for Meta business verification). Play
+   shows the developer's legal name, D-U-N-S number and address publicly, so the D-U-N-S number should be for that
+   same business unless the owner moves the site's operator line to another firm first. The owner decides; one
+   business only. Its proprietor on the GST certificate applies.
+2. **D-U-N-S number (free).** Dun & Bradstreet India, https://www.dnb.co.in → "Get a D-U-N-S
    Number" (look-up first: https://www.dnb.com/en-us/smb/duns/duns-lookup.html). Use the name and address exactly as
    on the GST certificate / drug licence; keep PAN and GST certificate ready. It is free; ignore agents who charge.
    It can take up to 30 days; answer any email from an @dnb.com address.
-2. **Website.** Google asks the organization's website: `https://rx-fingertip.lovable.app` works; the own domain
+3. **Website.** Google asks the organization's website: `https://rx-fingertip.lovable.app` works; the own domain
    (bharosemedicine.in, ₹800–1,000 a year) is better once bought.
-3. **Play Console** (when the D-U-N-S number arrives): https://play.google.com/console → **Organization** →
-   Mega Pharmacy, the D-U-N-S number, the same address → one-time fee (USD 25) → verification.
-4. **Make the app file** at https://www.pwabuilder.com (phone or computer): enter
+4. **Play Console** (when the D-U-N-S number arrives): https://play.google.com/console → **Organization** →
+   the same business name, D-U-N-S number and address → one-time fee (USD 25) → verification.
+5. **Make the app file** at https://www.pwabuilder.com (phone or computer): enter
    `https://rx-fingertip.lovable.app/my-shops` → Package for stores → Android → set:
    - Package ID `com.bharose.medicine` (can never be changed after the first upload)
    - App name `భరోసే మెడిసిన్`, launcher name `భరోసే మెడిసిన్`
@@ -51,9 +56,9 @@ If several Fingertip apps that claim the same host are installed on one phone, A
    - Signing key: **New** → download the zip. Keep the `.keystore` file and its passwords in your own Google Drive.
      Never send them to anyone, including Claude.
    (With a computer instead: `bubblewrap update` + `bubblewrap build` using `medicine-twa-manifest.json`.)
-5. **Create the app** in Play Console: name భరోసే మెడిసిన్ · Bharose Medicine, default language Telugu, App, Free.
+6. **Create the app** in Play Console: name భరోసే మెడిసిన్ · Bharose Medicine, default language Telugu, App, Free.
    Upload the `.aab` to **Internal testing** first (your own phone and staff), then **Production**.
-6. **Setup → App integrity → App signing:** copy the **SHA-256** of the App signing key and of the Upload key and give
+7. **Setup → App integrity → App signing:** copy the **SHA-256** of the App signing key and of the Upload key and give
    both to Claude (they are not secret). Claude adds them to `public/.well-known/assetlinks.json` (template
    `docs/launch/assetlinks.template.json`; one file for every Fingertip app) — that needs a publish approval.
 
@@ -95,5 +100,5 @@ If several Fingertip apps that claim the same host are installed on one phone, A
   `/delete-account`. Not sold, no ads.
 
 ## Not done here (each needs the owner)
-D-U-N-S request, Play Console account and fee, the signing key, uploads, `assetlinks.json` (after step 6) and
+D-U-N-S request, Play Console account and fee, the signing key, uploads, `assetlinks.json` (after step 7) and
 publishing the site so the new manifest and icons go live.
