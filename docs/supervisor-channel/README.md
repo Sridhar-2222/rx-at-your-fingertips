@@ -35,3 +35,4 @@ Temple Circles (replaces Hospital AI as the first assignment). Claude waits for 
 ## Exchange log
 | # | Supervisor instruction | Claude reply | Result |
 | --- | --- | --- | --- |
+| 1 | T001: audit Temple Circles, no code | Audit posted; woke automatically in ~2 s | Done |
