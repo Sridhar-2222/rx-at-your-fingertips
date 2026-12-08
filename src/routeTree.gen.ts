@@ -140,8 +140,10 @@ import { Route as ApiPushTestRouteImport } from './routes/api/push-test'
 import { Route as ApiPushTradeOrderRouteImport } from './routes/api/push-trade-order'
 import { Route as ApiReadBillRouteImport } from './routes/api/read-bill'
 import { Route as ApiReaderStatusRouteImport } from './routes/api/reader-status'
+import { Route as ApiRxReadRouteImport } from './routes/api/rx-read'
 import { Route as ApiSanataniAssistRouteImport } from './routes/api/sanatani-assist'
 import { Route as ApiShortageReadRouteImport } from './routes/api/shortage-read'
+import { Route as ApiTempleAskRouteImport } from './routes/api/temple-ask'
 import { Route as ApiVaultAskRouteImport } from './routes/api/vault-ask'
 import { Route as ApiVaultBillReadRouteImport } from './routes/api/vault-bill-read'
 import { Route as ApiVisionReadRouteImport } from './routes/api/vision-read'
@@ -926,6 +928,11 @@ const ApiReaderStatusRoute = ApiReaderStatusRouteImport.update({
   path: '/api/reader-status',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiRxReadRoute = ApiRxReadRouteImport.update({
+  id: '/api/rx-read',
+  path: '/api/rx-read',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiSanataniAssistRoute = ApiSanataniAssistRouteImport.update({
   id: '/api/sanatani-assist',
   path: '/api/sanatani-assist',
@@ -934,6 +941,11 @@ const ApiSanataniAssistRoute = ApiSanataniAssistRouteImport.update({
 const ApiShortageReadRoute = ApiShortageReadRouteImport.update({
   id: '/api/shortage-read',
   path: '/api/shortage-read',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiTempleAskRoute = ApiTempleAskRouteImport.update({
+  id: '/api/temple-ask',
+  path: '/api/temple-ask',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiVaultAskRoute = ApiVaultAskRouteImport.update({
@@ -1597,8 +1609,10 @@ export interface FileRoutesByFullPath {
   '/api/push-trade-order': typeof ApiPushTradeOrderRoute
   '/api/read-bill': typeof ApiReadBillRoute
   '/api/reader-status': typeof ApiReaderStatusRoute
+  '/api/rx-read': typeof ApiRxReadRoute
   '/api/sanatani-assist': typeof ApiSanataniAssistRoute
   '/api/shortage-read': typeof ApiShortageReadRoute
+  '/api/temple-ask': typeof ApiTempleAskRoute
   '/api/vault-ask': typeof ApiVaultAskRoute
   '/api/vault-bill-read': typeof ApiVaultBillReadRoute
   '/api/vision-read': typeof ApiVisionReadRoute
@@ -1830,8 +1844,10 @@ export interface FileRoutesByTo {
   '/api/push-trade-order': typeof ApiPushTradeOrderRoute
   '/api/read-bill': typeof ApiReadBillRoute
   '/api/reader-status': typeof ApiReaderStatusRoute
+  '/api/rx-read': typeof ApiRxReadRoute
   '/api/sanatani-assist': typeof ApiSanataniAssistRoute
   '/api/shortage-read': typeof ApiShortageReadRoute
+  '/api/temple-ask': typeof ApiTempleAskRoute
   '/api/vault-ask': typeof ApiVaultAskRoute
   '/api/vault-bill-read': typeof ApiVaultBillReadRoute
   '/api/vision-read': typeof ApiVisionReadRoute
@@ -2065,8 +2081,10 @@ export interface FileRoutesById {
   '/api/push-trade-order': typeof ApiPushTradeOrderRoute
   '/api/read-bill': typeof ApiReadBillRoute
   '/api/reader-status': typeof ApiReaderStatusRoute
+  '/api/rx-read': typeof ApiRxReadRoute
   '/api/sanatani-assist': typeof ApiSanataniAssistRoute
   '/api/shortage-read': typeof ApiShortageReadRoute
+  '/api/temple-ask': typeof ApiTempleAskRoute
   '/api/vault-ask': typeof ApiVaultAskRoute
   '/api/vault-bill-read': typeof ApiVaultBillReadRoute
   '/api/vision-read': typeof ApiVisionReadRoute
@@ -2300,8 +2318,10 @@ export interface FileRouteTypes {
     | '/api/push-trade-order'
     | '/api/read-bill'
     | '/api/reader-status'
+    | '/api/rx-read'
     | '/api/sanatani-assist'
     | '/api/shortage-read'
+    | '/api/temple-ask'
     | '/api/vault-ask'
     | '/api/vault-bill-read'
     | '/api/vision-read'
@@ -2533,8 +2553,10 @@ export interface FileRouteTypes {
     | '/api/push-trade-order'
     | '/api/read-bill'
     | '/api/reader-status'
+    | '/api/rx-read'
     | '/api/sanatani-assist'
     | '/api/shortage-read'
+    | '/api/temple-ask'
     | '/api/vault-ask'
     | '/api/vault-bill-read'
     | '/api/vision-read'
@@ -2767,8 +2789,10 @@ export interface FileRouteTypes {
     | '/api/push-trade-order'
     | '/api/read-bill'
     | '/api/reader-status'
+    | '/api/rx-read'
     | '/api/sanatani-assist'
     | '/api/shortage-read'
+    | '/api/temple-ask'
     | '/api/vault-ask'
     | '/api/vault-bill-read'
     | '/api/vision-read'
@@ -2933,8 +2957,10 @@ export interface RootRouteChildren {
   ApiPushTradeOrderRoute: typeof ApiPushTradeOrderRoute
   ApiReadBillRoute: typeof ApiReadBillRoute
   ApiReaderStatusRoute: typeof ApiReaderStatusRoute
+  ApiRxReadRoute: typeof ApiRxReadRoute
   ApiSanataniAssistRoute: typeof ApiSanataniAssistRoute
   ApiShortageReadRoute: typeof ApiShortageReadRoute
+  ApiTempleAskRoute: typeof ApiTempleAskRoute
   ApiVaultAskRoute: typeof ApiVaultAskRoute
   ApiVaultBillReadRoute: typeof ApiVaultBillReadRoute
   ApiVisionReadRoute: typeof ApiVisionReadRoute
@@ -3909,6 +3935,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiReaderStatusRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/rx-read': {
+      id: '/api/rx-read'
+      path: '/api/rx-read'
+      fullPath: '/api/rx-read'
+      preLoaderRoute: typeof ApiRxReadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/sanatani-assist': {
       id: '/api/sanatani-assist'
       path: '/api/sanatani-assist'
@@ -3921,6 +3954,13 @@ declare module '@tanstack/react-router' {
       path: '/api/shortage-read'
       fullPath: '/api/shortage-read'
       preLoaderRoute: typeof ApiShortageReadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/temple-ask': {
+      id: '/api/temple-ask'
+      path: '/api/temple-ask'
+      fullPath: '/api/temple-ask'
+      preLoaderRoute: typeof ApiTempleAskRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/vault-ask': {
@@ -4922,8 +4962,10 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPushTradeOrderRoute: ApiPushTradeOrderRoute,
   ApiReadBillRoute: ApiReadBillRoute,
   ApiReaderStatusRoute: ApiReaderStatusRoute,
+  ApiRxReadRoute: ApiRxReadRoute,
   ApiSanataniAssistRoute: ApiSanataniAssistRoute,
   ApiShortageReadRoute: ApiShortageReadRoute,
+  ApiTempleAskRoute: ApiTempleAskRoute,
   ApiVaultAskRoute: ApiVaultAskRoute,
   ApiVaultBillReadRoute: ApiVaultBillReadRoute,
   ApiVisionReadRoute: ApiVisionReadRoute,

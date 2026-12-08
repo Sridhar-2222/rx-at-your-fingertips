@@ -157,7 +157,7 @@ export function homeErr(e: unknown): string {
   if (/needs_management/.test(m)) return "ఇది వ్యాపార ప్రకటన: ముందు ఆలయ నిర్వహణ అనుమతి కావాలి";
   if (/not_management/.test(m)) return "ఆలయ నిర్వహణ (ముఖ్య పూజారి / కమిటీ) మాత్రమే అనుమతించగలరు";
   if (/not_allowed|not_pujari/.test(m)) return "ఈ పనికి మీకు అనుమతి లేదు";
-  if (/not_registered/.test(m)) return "ఈ నంబర్ ఇంకా WhatsApp లో సనాతని AI కి రాలేదు";
+  if (/not_registered/.test(m)) return "ఈ నంబర్ ఇంకా WhatsApp లో Temple Circles కి రాలేదు";
   if (/bad_text|bad_boxes/.test(m)) return "అక్షరాలు మాత్రమే — లింకులు, ఫోన్ నంబర్లు వద్దు";
   if (/bad_time/.test(m)) return "తేదీలు సరిగా ఇవ్వండి (గరిష్ఠం 90 రోజులు)";
   if (/too_many/.test(m)) return "పరిమితి దాటింది";

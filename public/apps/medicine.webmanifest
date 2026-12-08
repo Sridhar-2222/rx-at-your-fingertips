@@ -1,0 +1,20 @@
+{
+  "id": "/my-shops",
+  "name": "భరోసే మెడిసిన్ · Bharose Medicine",
+  "short_name": "భరోసే మెడిసిన్",
+  "description": "మీ కెమిస్ట్‌ని వెళ్ళే ముందే అడగండి: ఉందా, ధర, ఎప్పుడు. Ask your own chemist before you go. Telugu and English.",
+  "lang": "te",
+  "dir": "ltr",
+  "start_url": "/my-shops?source=app",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0e1b1f",
+  "theme_color": "#0e1b1f",
+  "categories": ["medical", "health"],
+  "icons": [
+    { "src": "/icons/medicine-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/medicine-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/medicine-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

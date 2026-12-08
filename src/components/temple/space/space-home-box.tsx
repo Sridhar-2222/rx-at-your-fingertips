@@ -478,7 +478,7 @@ export function DelegatesTool({ keyId, temple }: { keyId: string | null; temple:
           inputMode="tel"
           value={f.phone}
           onChange={(e) => setF({ ...f, phone: e.target.value })}
-          placeholder="వారి WhatsApp నంబర్ (సనాతని AI లో నమోదైనది)"
+          placeholder="వారి WhatsApp నంబర్ (Temple Circles లో నమోదైనది)"
         />
         <div className="mb-2 grid grid-cols-2 gap-2">
           <button
