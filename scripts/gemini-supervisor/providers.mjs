@@ -53,6 +53,42 @@ export function geminiProvider({ apiKey, model, fetchFn = fetch }) {
   };
 }
 
+/** Groq (OpenAI-compatible). Free plan only: runs only when the owner has set GROQ_FREE_PLAN_CONFIRMED=true. No paid fallback, no redirects, key only in the Authorization header. */
+export function groqProvider({ apiKey, model, freeConfirmed, fetchFn = fetch }) {
+  return {
+    name: "groq",
+    model,
+    async ask(system, prompt) {
+      if (freeConfirmed !== "true") throw fail("config", "free_plan_not_confirmed");
+      if (!model || !/^[A-Za-z0-9._:/-]+$/.test(model)) throw fail("config", "model_not_set");
+      if (!apiKey) throw fail("config", "key_not_set");
+      let r;
+      try {
+        r = await fetchFn("https://api.groq.com/openai/v1/chat/completions", {
+          method: "POST",
+          headers: { "content-type": "application/json", authorization: `Bearer ${apiKey}` },
+          body: JSON.stringify({
+            model,
+            messages: [{ role: "system", content: system }, { role: "user", content: prompt }],
+            response_format: { type: "json_object" },
+            temperature: 0,
+            max_tokens: 600,
+            stream: false,
+          }),
+          redirect: "error",
+          signal: AbortSignal.timeout(25000),
+        });
+      } catch { throw fail("unavailable", "groq_network"); }
+      if (r.status === 429) throw fail("rate_limited", "groq_429");
+      if (!r.ok) throw fail("unavailable", `groq_${r.status}`);
+      const j = await r.json().catch(() => null);
+      const t = j?.choices?.[0]?.message?.content;
+      if (typeof t !== "string") throw fail("unavailable", "groq_empty");
+      return t;
+    },
+  };
+}
+
 /** Any OpenAI-compatible local server (Ollama, llama.cpp server, LM Studio) on this machine or the private network. */
 export function localProvider({ baseUrl, model, fetchFn = fetch }) {
   return {

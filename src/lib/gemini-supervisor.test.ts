@@ -279,7 +279,29 @@ describe("live-phase restrictions (supervisor 8 Dec 2026)", () => {
   test("local provider and redirects are disabled in hosted runs", () => {
     const src = require("node:fs").readFileSync("scripts/gemini-supervisor/run.mjs", "utf8") + require("node:fs").readFileSync("scripts/gemini-supervisor/providers.mjs", "utf8");
     expect(src).toContain('MANUAL_LOCAL_EVAL === "1" && !env.GITHUB_ACTIONS');
-    expect(src.match(/redirect: "error"/g)?.length).toBe(2);
+    expect(src.match(/redirect: "error"/g)?.length).toBe(3);
     expect(require("node:fs").readFileSync(".github/workflows/gemini-supervisor.yml", "utf8")).not.toContain("LOCAL_SUPERVISOR");
+  });
+});
+
+describe("groq provider (mocked, no network)", () => {
+  const ok = (body: unknown, status = 200) => async () => new Response(JSON.stringify(body), { status });
+  test("refuses without free-plan confirmation, model or key", async () => {
+    const mk = (o: Record<string, unknown>) => prov.groqProvider({ apiKey: "k", model: "m", freeConfirmed: "true", fetchFn: ok({}), ...o });
+    for (const o of [{ freeConfirmed: undefined }, { model: "" }, { apiKey: "" }]) await expect(mk(o).ask("s", "p")).rejects.toMatchObject({ kind: "config" });
+  });
+  test("sends the key only in the Authorization header, no redirect, and returns the text", async () => {
+    let seen: any;
+    const p = prov.groqProvider({ apiKey: "SECRETKEY", model: "m", freeConfirmed: "true", fetchFn: async (u: string, i: any) => { seen = { u, i }; return new Response(JSON.stringify({ choices: [{ message: { content: "hi" } }] })); } });
+    expect(await p.ask("s", "p")).toBe("hi");
+    expect(seen.u).toBe("https://api.groq.com/openai/v1/chat/completions");
+    expect(seen.i.headers.authorization).toBe("Bearer SECRETKEY");
+    expect(seen.i.body).not.toContain("SECRETKEY");
+    expect(seen.i.redirect).toBe("error");
+  });
+  test("429 is rate_limited and 500 unavailable", async () => {
+    const mk = (s: number) => prov.groqProvider({ apiKey: "k", model: "m", freeConfirmed: "true", fetchFn: ok({}, s) });
+    await expect(mk(429).ask("s", "p")).rejects.toMatchObject({ kind: "rate_limited" });
+    await expect(mk(500).ask("s", "p")).rejects.toMatchObject({ kind: "unavailable" });
   });
 });

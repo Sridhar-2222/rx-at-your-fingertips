@@ -7,7 +7,7 @@ import { readFileSync } from "node:fs";
 import {
   PR_NUMBER, SYSTEM_PROMPT, budget, buildPrompt, decide, eligible, extractSections, gateRules, renderComment, utcDay, validateDecision,
 } from "./core.mjs";
-import { askChain, geminiProvider, localProvider, mockProvider } from "./providers.mjs";
+import { askChain, geminiProvider, groqProvider, localProvider, mockProvider } from "./providers.mjs";
 
 const env = process.env;
 const dry = env.DRY_RUN === "1";
@@ -53,6 +53,7 @@ async function main() {
   const providers = dry
     ? [mockProvider({ reply: env.MOCK_MODEL_REPLY ?? null, throwKind: env.MOCK_THROW || undefined })]
     : [
+        groqProvider({ apiKey: env.GROQ_API_KEY, model: env.GROQ_SUPERVISOR_MODEL, freeConfirmed: env.GROQ_FREE_PLAN_CONFIRMED }),
         geminiProvider({ apiKey: env.GEMINI_SUPERVISOR_API_KEY, model: env.GEMINI_SUPERVISOR_MODEL }),
         // Local provider: manual loopback evaluation only, never from hosted Actions, never automatic fallback.
         ...(env.MANUAL_LOCAL_EVAL === "1" && !env.GITHUB_ACTIONS && env.LOCAL_SUPERVISOR_URL ? [localProvider({ baseUrl: env.LOCAL_SUPERVISOR_URL, model: env.LOCAL_SUPERVISOR_MODEL })] : []),
