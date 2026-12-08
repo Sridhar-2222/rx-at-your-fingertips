@@ -52,7 +52,7 @@ export function VoiceBar({ go, onSignIn, onLocation }: { go: (v: View) => void; 
 }
 
 // ---------- sign-in inside the installed app ----------
-export function SignInBox({ onKey }: { onKey: (k: string) => void }) {
+export function SignInBox({ onKey, onBeforeWhatsApp }: { onKey: (k: string) => void; onBeforeWhatsApp?: () => void }) {
   const [text, setText] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -66,7 +66,7 @@ export function SignInBox({ onKey }: { onKey: (k: string) => void }) {
   };
   return (
     <Card className="space-y-2" >
-      <a href={spaceSignIn()} target="_blank" rel="noreferrer" className={`${GO} block text-center`}>💬 WhatsApp లో సైన్ ఇన్ లింక్ పొందండి</a>
+      <a href={spaceSignIn()} target="_blank" rel="noreferrer" onClick={onBeforeWhatsApp} data-testid="signin-whatsapp" className={`${GO} block text-center`}>💬 WhatsApp లో సైన్ ఇన్ లింక్ పొందండి</a>
       <textarea className={FIELD} rows={2} value={text} onChange={(e) => setText(e.target.value)}
         placeholder="WhatsApp లింక్‌ను ఇక్కడ పేస్ట్ చేయండి" aria-label="WhatsApp సైన్ ఇన్ లింక్" />
       <button type="button" className={`${SOFT} w-full`} disabled={busy || !text.trim()} onClick={() => void go()}>✅ సైన్ ఇన్</button>
