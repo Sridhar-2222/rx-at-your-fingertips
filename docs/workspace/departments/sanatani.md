@@ -10,7 +10,9 @@ Status words follow the participant registry: **LIVE** (in production, NOT phone
 nobody outside the team uses it yet.
 
 The detailed requirement-by-requirement table stays in [`docs/sanatana/requirements-status.md`](../../sanatana/requirements-status.md)
-(sections A–K). This file is the summary every department reads.
+(sections A–K). This file is the summary every department reads. **Every part in detail** (screen, buttons → destination,
+data and permission, status, picture): [`sanatani-parts.md`](sanatani-parts.md).
+**Pujari at the centre (plan, 8 Dec):** [`sanatani-pujari-plan.md`](sanatani-pujari-plan.md), bugs circled in red in `../gallery/sanatani/bugs/`.
 
 ---
 
@@ -59,15 +61,16 @@ dharmic professionals; institutions; personal participation; Jeevana Vidhanam; v
 
 ## 3. Visual screen gallery
 
-29 images in [`../gallery/sanatani/`](../gallery/sanatani/). **live** = rx-fingertip.lovable.app on 7 Dec as a visitor (mostly
-empty because no Pujari is approved). **standin** = local copy with stand-in data (signed-in Pujari, fake temple
+29 images in [`../gallery/sanatani/`](../gallery/sanatani/). **live** = rx-fingertip.lovable.app as a visitor (mostly
+empty because no Pujari is approved; 02, 08, 11, 18, 19 retaken 8 Dec with the real public answers read by SQL and fed
+to the page, because this container cannot reach the database host). **standin** = local copy with stand-in data (signed-in Pujari, fake temple
 "శ్రీ రామాలయం", no live data touched). **wa** = mock-up built from the bot's own text, not a phone capture.
 Phone width 390 px.
 
 | Screen | File |
 | --- | --- |
 | Home (temple, A and I, pillars, tiles) | ![](../gallery/sanatani/01-live-home.png) `01-live-home.png` |
-| Temples (visitor; see issue S3) | ![](../gallery/sanatani/02-live-temples.png) `02-live-temples.png` |
+| Temples (visitor) | ![](../gallery/sanatani/02-live-temples.png) `02-live-temples.png` |
 | Live darshan | ![](../gallery/sanatani/03-live-live.png) `03-live-live.png` |
 | Daily programmes | ![](../gallery/sanatani/04-live-daily.png) `04-live-daily.png` |
 | Special programmes | ![](../gallery/sanatani/05-live-special.png) `05-live-special.png` |
@@ -190,7 +193,7 @@ allowlist. **Not verified on a real phone with a real Pujari.**
 | --- | --- | --- |
 | S1 | **0 approved Pujaris**: nothing on the Pujari side can be used by a real temple | Owner approves first Pujari |
 | S2 | No knowledge verifier named: 706 Gita rows, 0 released | Owner names a scholar |
-| S3 | Live /temple/space?v=temples shows "ఆలయం ఎంచుకోండి" to a visitor although 1 temple is listed (gallery 02) | SX, check in acceptance |
+| S3 | ~~Live /temple/space?v=temples shows "ఆలయం ఎంచుకోండి" to a visitor~~ Closed 8 Dec: caused by this container's blocked network, not the site; with the real public data the page shows "Thirumala" (gallery 02 retaken) | Closed |
 | S4 | `sanatana-ask` Edge Function (v7) is deployed but its source is not in the repository; no screen calls it | SX + whoever deployed it |
 | S5 | Three circle mechanisms reach devotees (gr_*, ic_*, consultant circle sc_*) | Circles owner (overlap 8) |
 | S6 | Temple sign-in key is a separate identity from the Bharose number account | Jobs/architecture G4 |

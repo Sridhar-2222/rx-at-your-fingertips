@@ -7,6 +7,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useJobsPage } from "@/components/jobs/use-jobs-page";
 import { OpenFromWhatsApp, SeekerSection, type SeekerActions } from "@/components/jobs/job-pages";
+import { MockInterview } from "@/components/jobs/mock-interview";
 import { LeafAction, RoadPage } from "@/components/roadmap/road-page";
 import { LoadFailed, Loading } from "@/components/net-status";
 import { hj, problemOf } from "@/lib/hj-web";
@@ -62,6 +63,7 @@ function Leaf({ node, me, failed, reload, act, go }: {
     if (!me.linked) return <OpenFromWhatsApp role="seeker" word="JOBS" />;
     return <SeekerSection view={t.view} me={me} act={act} onNeedResume={() => go("A2.1")} />;
   }
+  if (t.kind === "app") return <MockInterview />;
   if (t.kind === "page") return <LeafAction node={node} href={t.to} />;
   if (t.kind === "chat") return <LeafAction node={node} href={chatLink(t.word)} />;
   if (t.kind === "node") return <LeafAction node={node} href={null} onNode={() => go(t.id)} />;

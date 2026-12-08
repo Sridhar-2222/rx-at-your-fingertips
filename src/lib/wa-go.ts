@@ -46,6 +46,10 @@ export const GO_PATHS = [
   // Jobs on the app page (owner, 6 Dec 2026): job seeker and employer work pages.
   "/work/me",
   "/work/hire",
+  "/jobzone",
+  "/screens",
+  "/circles",
+  "/temple/space",
 ] as const;
 export type FixedGoPath = (typeof GO_PATHS)[number];
 
