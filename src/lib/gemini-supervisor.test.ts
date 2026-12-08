@@ -355,7 +355,7 @@ describe("groq gpt-oss-20b integration (owner, 8 Dec 2026)", () => {
     const y = readFileSync(".github/workflows/supervisor-loop-test.yml", "utf8");
     expect(y).toMatch(/permissions:\s*\n\s+contents: read\s*\n/);
     expect(y).not.toMatch(/issues: write|pull-requests: write|pull_request_target|issue_comment/);
-    expect(y).toContain("github.event_name == 'workflow_dispatch' && vars.GROQ_FREE_PLAN_CONFIRMED == 'true' && vars.GROQ_SMOKE_APPROVED == 'true'");
+    expect(y).toContain("(github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[groq-smoke]'))) && vars.GROQ_FREE_PLAN_CONFIRMED == 'true' && vars.GROQ_SMOKE_APPROVED == 'true'");
     expect(y).not.toMatch(/echo .*GROQ_API_KEY|set -x/);
   });
 });
