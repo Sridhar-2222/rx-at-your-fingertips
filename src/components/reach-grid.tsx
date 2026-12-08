@@ -30,6 +30,7 @@ import { type ReachIcon } from "@/lib/reach-home";
 import { benefitUi } from "@/lib/benefit-navigation";
 import { sliceGroups } from "@/lib/job-slices";
 import { homeUi } from "@/lib/role-home";
+import { getColorForRole, type RoleKey } from "@/lib/role-colors";
 
 export const REACH_ICONS: Record<ReachIcon, LucideIcon> = {
   users: Users,
@@ -58,8 +59,9 @@ export const REACH_ICONS: Record<ReachIcon, LucideIcon> = {
 };
 
 /** Home shows groups; each group has its own URL and job page. */
-export function ReachGrid({ kind }: { kind: string | null | undefined }) {
+export function ReachGrid({ kind, role = "chemist" }: { kind: string | null | undefined; role?: RoleKey }) {
   const { t } = useLang();
+  const color = getColorForRole(role);
   const groups = sliceGroups(kind).filter((group) => group.jobs.some((job) => job.to));
   if (!groups.length) return null;
   return (
@@ -71,7 +73,7 @@ export function ReachGrid({ kind }: { kind: string | null | undefined }) {
           ["/purchase-invoice", { en: "Upload purchase bill", te: "కొనుగోలు బిల్లు అప్‌లోడ్ చేయండి" }],
           ["/simple", { en: "Upload shortage-list photo", te: "కొరత జాబితా ఫోటో అప్‌లోడ్ చేయండి" }],
         ] as const).map(([to, label]) => (
-          <Link key={to} to={to} className="flex min-h-16 items-center rounded-xl bg-primary px-4 py-3 text-lg font-bold text-primary-foreground">
+          <Link key={to} to={to} className={`flex min-h-16 items-center rounded-xl px-4 py-3 text-lg font-bold text-white ${color.bg}`}>
             {t(label)}
           </Link>
         ))}
@@ -80,7 +82,7 @@ export function ReachGrid({ kind }: { kind: string | null | undefined }) {
         {groups.map((group) => (
           <li key={group.id} className="min-w-0">
             <Link to="/jobs/$group" params={{ group: group.id }}
-              className="flex min-h-24 h-full items-center justify-center rounded-xl border-2 border-primary/20 bg-card px-3 py-4 text-center text-lg font-semibold text-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              className={`flex min-h-24 h-full items-center justify-center rounded-xl border-2 ${color.border} bg-black/40 px-3 py-4 text-center text-lg font-semibold ${color.text} hover:bg-black/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-colors`}>
               {t(group.title)}
             </Link>
           </li>

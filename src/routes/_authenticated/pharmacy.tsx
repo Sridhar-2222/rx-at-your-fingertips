@@ -28,6 +28,7 @@ import { reachUi } from "@/lib/reach-home";
 import { homeTitle, homeUi } from "@/lib/role-home";
 import { chemistHomeUi } from "@/lib/chemist-home-sections";
 import { legalUi } from "@/lib/legal-content";
+import type { RoleKey } from "@/lib/role-colors";
 import { accountTypeLabel, authUi, errorKey, errorText, roleLabel, roleText, welcomeUi, type AccountType, type ErrorKey } from "@/lib/auth-content";
 import { needsWelcome as askWelcome, welcomeSkipped } from "@/lib/pilot-session";
 import { usesPatientHome } from "@/lib/patient-home";
@@ -122,7 +123,7 @@ function PharmacyPage() {
                 // Money and Staff, videos under Learn, explanations on /help; every old screen stays reachable.
                 <div className="space-y-5">
                   <HomeAction title={benefitUi.ask} icon="voice"><SayIt kind="chemist" businessId={m.business_id} /></HomeAction>
-                  <ReachGrid kind="chemist" />
+                  <ReachGrid kind="chemist" role="chemist" />
                   <HomeAction title={benefitUi.findMedicine}><MedicineSearch /></HomeAction>
                   <VideoPlayerBox />
                   <PasswordHint />
@@ -131,7 +132,7 @@ function PharmacyPage() {
                 // Owner plan 8 Nov 2026: buttons only; every task is under a button (tests), so no second list.
                 <div className="space-y-5">
                   <HomeAction title={benefitUi.ask} icon="voice"><SayIt kind={m.businesses?.kind ?? ""} businessId={m.business_id} /></HomeAction>
-                  <ReachGrid kind={m.businesses?.kind} />
+                  <ReachGrid kind={m.businesses?.kind} role={m.businesses?.kind as RoleKey} />
                   <VideoPlayerBox />
                   <PasswordHint />
                 </div>
