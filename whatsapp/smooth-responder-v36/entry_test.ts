@@ -1,7 +1,7 @@
 import { assert, assertEquals, assertMatch } from "jsr:@std/assert@1";
 import { outBody } from "./bot.ts";
 import { autoPausedOut } from "./homemenu.ts";
-import { planEntry, needsPref, entranceOut, RUN_WORD, driverNotReady, roleMenu, employerAppOut, jobPageOut, JOB_PAGE, workCard, businessOut, WORK_POSTER, BUSINESS_PAGE, chemistOut, CHEMIST_PAGE } from "./entry.ts";
+import { planEntry, needsPref, entranceOut, RUN_WORD, driverNotReady, roleMenu, employerAppOut, jobPageOut, JOB_PAGE, workCard, businessOut, WORK_POSTER, BUSINESS_PAGE, chemistOut, CHEMIST_PAGE, homeOut, HOME_PAGE, HOME_BUTTON, HOME_FALLBACK_URL } from "./entry.ts";
 
 const base = { media: false, lang: "en" as const, pref: null, rideOpen: false, jobsWaiting: false };
 
@@ -28,11 +28,30 @@ Deno.test("a button tap saves the role and runs its flow (auto buttons are pause
   assertEquals(planEntry({ ...base, text: "ent.j.e" }), { kind: "run", run: "employer", service: "jobs", role: "employer", save: true });
 });
 
-Deno.test("v101 Hi always shows the work card (saved job role or none)", () => {
-  for (const pref of [null, { service: "jobs" as const, role: "employer" as const }, { service: "jobs" as const, role: "jobseeker" as const }]) {
-    const p = planEntry({ ...base, text: "hi", pref });
-    if (p?.kind !== "reply") throw new Error("no reply");
-    assertEquals(p.out[0]!.buttons!.map((b) => b.id), ["ent.j.s", "ent.j.e", "ent.b"]);
+Deno.test("universal entry: every Hi word, any saved role or none, plans the one-button home", () => {
+  const prefs = [null, { service: "jobs" as const, role: "employer" as const }, { service: "jobs" as const, role: "jobseeker" as const },
+    { service: "auto" as const, role: "passenger" as const }, { service: "auto" as const, role: "driver" as const }];
+  for (const pref of prefs) for (const w of ["hi", "Hi", "HELLO", "నమస్తే", "హాయ్"]) {
+    assertEquals(planEntry({ ...base, text: w, pref }), { kind: "home" });
+  }
+  // A jobs step waiting for an answer keeps its own reply.
+  assertEquals(planEntry({ ...base, text: "hi", jobsWaiting: true }), undefined);
+});
+
+Deno.test("universal entry: native cta_url button, Telugu label, no raw link in the text", () => {
+  assertEquals(HOME_PAGE, "/work");
+  assertEquals(HOME_BUTTON, "భరోసే AI తెరవండి");
+  assert(HOME_BUTTON.length <= 20);
+  for (const l of ["te", "en"] as const) {
+    const go = "https://rx-fingertip.lovable.app/go/abcDEF123";
+    const b = outBody(homeOut(l, go), "919000000001") as Record<string, any>;
+    assertEquals(b.type, "interactive");
+    assertEquals(b.interactive.type, "cta_url");
+    assertEquals(b.interactive.action.parameters, { display_text: HOME_BUTTON, url: go });
+    assert(!/https?:|www\.|lovable/i.test(b.interactive.body.text), b.interactive.body.text);
+    assert(!/medicine|ఔషధ|మందు|tablet|prescription/i.test(JSON.stringify(b)));
+    // No link could be made: the button still opens the public home (sign-in by PIN there).
+    assertEquals(homeOut(l, null).cta!.url, HOME_FALLBACK_URL);
   }
 });
 
@@ -64,12 +83,6 @@ Deno.test("v101 Business door and FEST / పని words", () => {
   assertEquals(o.cta!.url, "https://rx-fingertip.lovable.app/go/abc");
 });
 
-Deno.test("v81: Hi with a saved passenger or driver role opens the menu, not the auto flow", () => {
-  for (const role of ["passenger", "driver"] as const) {
-    const p = planEntry({ ...base, text: "hi", pref: { service: "auto", role } });
-    assertEquals(p?.kind, "reply");
-  }
-});
 
 Deno.test("an explicit AUTO overrides a saved jobs role (card shown, pref not used)", () => {
   const pref = { service: "jobs" as const, role: "jobseeker" as const };

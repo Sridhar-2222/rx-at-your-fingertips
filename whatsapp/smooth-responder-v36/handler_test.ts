@@ -444,3 +444,27 @@ Deno.test("v105 VOICE TEST through the handler: text line + one audio, uploaded 
   assertEquals(asked, 1);
   assertEquals(f.out.length, 2);
 });
+
+Deno.test("universal entry: a brand-new number sends Hi → one native cta_url button to a signed-in /go link for the home", async () => {
+  const live = envOf({ WHATSAPP_APP_SECRET: SECRET, WA_LIVE_SEND: "true", WHATSAPP_ACCESS_TOKEN: "t" });
+  const sent: any[] = []; const orig = globalThis.fetch;
+  globalThis.fetch = ((_u: string, init?: RequestInit) => { sent.push(JSON.parse(String(init?.body))); return Promise.resolve(new Response('{"messages":[{"id":"x"}]}')); }) as typeof fetch;
+  try {
+    const f = fake(); const asked: string[] = [];
+    f.deps.replyOk = () => Promise.resolve(true);
+    f.deps.entry = { get: () => Promise.resolve(null), set: () => Promise.resolve() };
+    f.deps.jobLink = (n, path) => { asked.push(`${n} ${path}`); return Promise.resolve("https://rx-fingertip.lovable.app/go/NEWuser123"); };
+    await post(f, body("m1", "Hi"), live);
+    assertEquals(asked, ["919000000001 /work"]);
+    assertEquals(sent.length, 1);
+    assertEquals(sent[0].interactive.type, "cta_url");
+    assertEquals(sent[0].interactive.action.parameters, { display_text: "భరోసే AI తెరవండి", url: "https://rx-fingertip.lovable.app/go/NEWuser123" });
+    assertEquals(/https?:/.test(sent[0].interactive.body.text), false);
+    // The link maker fails: the same button opens the public home instead of an error.
+    const g = fake(); g.deps.replyOk = () => Promise.resolve(true);
+    g.deps.entry = { get: () => Promise.resolve(null), set: () => Promise.resolve() };
+    g.deps.jobLink = () => Promise.reject(new Error("db down"));
+    await post(g, body("m2", "hi"), live);
+    assertEquals(sent[1].interactive.action.parameters.url, "https://rx-fingertip.lovable.app/work");
+  } finally { globalThis.fetch = orig; }
+});
