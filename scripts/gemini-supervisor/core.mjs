@@ -12,7 +12,12 @@ export const AUTHOR_ALLOW = ["Sridhar-2222"];
 export const AUTHOR_ID_ALLOW = [326398722];
 export const REPORT_MARKER = /^\[CLAUDE→SUPERVISOR\]/;
 export const INSTRUCTION_MARKER = /^\[SUPERVISOR→CLAUDE\]/;
-export const ADVISORY_PREFIX = "[GEMINI-ADVISORY]";
+export const ADVISORY_PREFIX = "[GEMINI-ADVISORY]"; // kept for every provider (Groq too) so markers stay stable
+/** Advisories are posted by the workflow's GITHUB_TOKEN; only these count for dedup and caps (public repo: anyone can comment). */
+export const ADVISORY_AUTHOR = { login: "github-actions[bot]", type: "Bot" };
+/** First line must carry the synthetic marker (a later quote of it does not count). */
+export const SYNTHETIC_FIRST_LINE = /^\[CLAUDE→SUPERVISOR\][^\n]*\[SYNTHETIC-TEST\]/;
+export const isSyntheticReport = (body) => SYNTHETIC_FIRST_LINE.test(String(body ?? "").replace(/^\s+/, ""));
 export const DAILY_CAP = 20; // Gemini requests per UTC day, counted from our own advisory comments
 export const MAX_PER_INSTRUCTION = 3; // advisories since the last [SUPERVISOR→CLAUDE] comment
 export const SECTION_LIMIT = 1200; // characters per section sent to the model
@@ -33,18 +38,23 @@ export function eligible(event) {
   return { ok: true, why: "ok" };
 }
 
-/** Deduplication, daily cap and bounded exchanges, from the PR's existing comments (oldest first). */
+const byAdvisoryBot = (c) => c?.user?.login === ADVISORY_AUTHOR.login && c?.user?.type === ADVISORY_AUTHOR.type;
+const byOwner = (c) => AUTHOR_ID_ALLOW.includes(c?.user?.id) && AUTHOR_ALLOW.includes(c?.user?.login);
+
+/** Deduplication, daily cap and bounded exchanges, from the PR's existing comments (oldest first, each with user {login,id,type}).
+ *  Only advisories by github-actions[bot] count, and only the allow-listed owner account can open a new round, so a stranger's
+ *  forged "[GEMINI-ADVISORY]" or "[SUPERVISOR→CLAUDE]" comment can neither block nor reset the caps. */
 export function budget(comments, commentId, nowIso) {
   const today = utcDay(nowIso);
-  const mine = comments.filter((c) => firstLine(c.body).startsWith(ADVISORY_PREFIX));
+  const mine = comments.filter((c) => byAdvisoryBot(c) && firstLine(c.body).startsWith(ADVISORY_PREFIX));
   if (mine.some((c) => String(c.body).includes(`for=${commentId} `))) return { ok: false, why: "duplicate" };
   const todays = mine.filter((c) => String(c.body).includes(`day=${today} `)).length;
   if (todays >= DAILY_CAP) return { ok: false, why: "daily_cap" };
   let since = 0;
   for (let k = comments.length - 1; k >= 0; k--) {
-    const l = firstLine(comments[k].body);
-    if (INSTRUCTION_MARKER.test(l)) break;
-    if (l.startsWith(ADVISORY_PREFIX)) since++;
+    const c = comments[k], l = firstLine(c.body);
+    if (byOwner(c) && INSTRUCTION_MARKER.test(l)) break;
+    if (byAdvisoryBot(c) && l.startsWith(ADVISORY_PREFIX)) since++;
   }
   if (since >= MAX_PER_INSTRUCTION) return { ok: false, why: "exchange_limit" };
   return { ok: true, why: "ok" };
@@ -69,6 +79,12 @@ export function redact(text) {
     .replace(/\b(password|passwd|pwd|secret|token|api[_-]?key|apikey|access[_-]?key|private[_-]?key)\b\s*[:=]\s*\S+/gi, "$1: [secret]")
     .replace(/\b(?:ghp|gho|ghs|ghu|github_pat)_[A-Za-z0-9_]{16,}\b/g, "[secret]")
     .replace(/\bsk-[A-Za-z0-9_-]{16,}\b/g, "[secret]")
+    .replace(/\bsb_(?:secret|publishable)_[A-Za-z0-9_-]{8,}/g, "[secret]")
+    .replace(/\bgsk_[A-Za-z0-9]{16,}/g, "[secret]")
+    .replace(/\bAKIA[0-9A-Z]{16}\b/g, "[secret]")
+    .replace(/\bxox[abposr]-[A-Za-z0-9-]{8,}/g, "[secret]")
+    .replace(/\b[\w.-]{2,}@(?:ok\w+|ybl|paytm|upi|ibl|axl|apl)\b/gi, "[upi]")
+    .replace(/\b(pin|otp)\b\s*[:#-]?\s*\d{4,8}\b/gi, "$1 [secret]")
     .replace(/\bAIza[0-9A-Za-z_-]{20,}\b/g, "[secret]")
     .replace(/\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{5,}\b/g, "[secret]")
     .replace(/\b(?:\d{1,3}\.){3}\d{1,3}\b/g, "[ip]")

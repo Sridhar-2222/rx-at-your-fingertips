@@ -6,7 +6,7 @@
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import {
-  PR_NUMBER, SYSTEM_PROMPT, budget, buildPrompt, decide, eligible, extractSections, gateRules, renderComment, utcDay, validateDecision,
+  PR_NUMBER, SYSTEM_PROMPT, budget, isSyntheticReport, buildPrompt, decide, eligible, extractSections, gateRules, renderComment, utcDay, validateDecision,
 } from "./core.mjs";
 import { askChain, geminiProvider, groqProvider, localProvider, mockProvider } from "./providers.mjs";
 
@@ -28,7 +28,7 @@ async function allComments() {
   const out = [];
   for (let page = 1; page <= 20; page++) {
     const batch = await gh(`/issues/${PR_NUMBER}/comments?per_page=100&page=${page}`);
-    out.push(...batch.map((c) => ({ id: c.id, body: c.body ?? "", created_at: c.created_at })));
+    out.push(...batch.map((c) => ({ id: c.id, body: c.body ?? "", created_at: c.created_at, user: { login: c.user?.login, id: c.user?.id, type: c.user?.type } })));
     if (batch.length < 100) break;
   }
   return out;
@@ -40,7 +40,7 @@ export async function review({ event, comments, providers, now = new Date().toIS
   if (!el.ok) return { skip: el.why };
   const c = event.comment;
   // Initial live phase: synthetic payloads only (regex redaction cannot guarantee confidentiality).
-  if (syntheticOnly && !String(c.body).includes("[SYNTHETIC-TEST]")) return { skip: "synthetic_only" };
+  if (syntheticOnly && !isSyntheticReport(c.body)) return { skip: "synthetic_only" };
   const b = budget(comments, c.id, now); // hard quota, checked before any model request
   if (!b.ok) return { skip: b.why };
 
@@ -65,7 +65,7 @@ async function main() {
   const el = eligible(event);
   if (!el.ok) return log(`skip (${el.why})`);
   const syntheticOnly = dry ? false : env.GEMINI_SUPERVISOR_SYNTHETIC_ONLY !== "false"; // opt out only with "false"
-  if (syntheticOnly && !String(event.comment.body).includes("[SYNTHETIC-TEST]")) return log("skip (synthetic_only)");
+  if (syntheticOnly && !isSyntheticReport(event.comment.body)) return log("skip (synthetic_only)");
   const comments = dry && env.MOCK_COMMENTS ? JSON.parse(env.MOCK_COMMENTS) : await allComments();
   const providers = dry
     ? [mockProvider({ reply: env.MOCK_MODEL_REPLY ?? null, throwKind: env.MOCK_THROW || undefined })]

@@ -1,7 +1,8 @@
 # Claude <-> Groq supervisor exchange: test workflow (owner request, 8 Dec 2026). Read-only: it posts nothing anywhere.
 # Job "offline" always runs: unit tests + the full Claude -> Groq -> advisory loop with a stand-in Groq API (no secrets).
 # Job "live-smoke" sends ONE fixed synthetic report to the real Groq free plan, prints only reachable/model/decision/tokens,
-# and is SKIPPED unless the owner has set BOTH repository variables GROQ_FREE_PLAN_CONFIRMED=true and GROQ_SMOKE_APPROVED=true.
+# and runs ONLY when started by hand (Run workflow), never on a push, and only if the owner has set BOTH repository variables
+# GROQ_FREE_PLAN_CONFIRMED=true and GROQ_SMOKE_APPROVED=true. Set GROQ_SMOKE_APPROVED back to false after the approved run.
 name: supervisor-loop-test
 
 on:
@@ -37,7 +38,7 @@ jobs:
 
   live-smoke:
     needs: offline
-    if: vars.GROQ_FREE_PLAN_CONFIRMED == 'true' && vars.GROQ_SMOKE_APPROVED == 'true'
+    if: github.event_name == 'workflow_dispatch' && vars.GROQ_FREE_PLAN_CONFIRMED == 'true' && vars.GROQ_SMOKE_APPROVED == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
