@@ -189,6 +189,20 @@ Phone acceptance tests: AT-11 (registry) and PC-1…PC-6 in the Jobs/architectur
 - Stage 3: bill disputes, Pharmacy Health with saved money data, schemes and branches, surplus stock between chemists
   (legal check).
 - The rest of the Bharose Pharma design in §2-C.
+- **Circle features for every health page** (owner, 8 Dec 2026 10:10 IST: "remove weekly quiz, show 24 today in my circles, keep
+  live talk session. Great."). Built on the common circle engine (overlap 8), after the one-loop target. Kept:
+  1. 🎙️ Telugu voice posts
+  2. 🩸 Blood needed alert (blood group, hospital, by when; no patient names)
+  3. 🔎 Shortage radar between licensed chemists (information only)
+  4. 🎪 Event poster zone
+  5. ⭐ Helpful badges
+  6. 🎉 Celebration cards
+  7. ⏳ 24-hour shop status
+  8. 🔊 "Today in my circles" read aloud in Telugu
+  9. 🎤 Live talk session
+
+  Removed: weekly quiz. Never allowed: polls or posts on selling prices or margins (competition law), and any patient
+  information.
 
 ## 10. Pending development and unresolved issues
 
@@ -219,6 +233,8 @@ Phone acceptance tests: AT-11 (registry) and PC-1…PC-6 in the Jobs/architectur
 | Open the loop to real patients | "approve G, open the loop." (18:14) |
 | Deploy the MY CHEMIST word (bot v103) | "deploy the mychemist word." (18:46) |
 | Bot v104: My chemist button | "approve bot v104" (19:31) |
+| Bot v105/v106: VOICE TEST voice clip, Indian accent | "అప్పుడు వాయిస్ టెస్ట్" (22:53), "Use indian voice" (23:00) |
+| Circle features (9 kept, weekly quiz removed) | 8 Dec 10:10: "remove weekly quiz, show 24 today in my circles, keep live talk session. Great." |
 | Patients pay nothing; chemists pay (model not final) | APPROVED.md §5–6 |
 
 **Awaiting the owner:**
