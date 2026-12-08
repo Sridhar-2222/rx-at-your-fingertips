@@ -26,23 +26,42 @@ import { draftFromSpeech } from "@/lib/sanatana";
 import { Photo, type Act, type Pub } from "./space-views";
 import { RepeatsTool, UpdatesQueueTool } from "./space-updates";
 import { DelegateDesk, DelegatesTool, HomeDecorTool, SponsorsTool } from "./space-home-box";
+import { PUJARI_GROUPS, PUJARI_STEPS, type PujariTool } from "@/lib/pujari-circle";
+import { CircleTool } from "./space-circle";
 
-type Tool =
-  | "details"
-  | "daily"
-  | "live"
-  | "programme"
-  | "media"
-  | "story"
-  | "notice"
-  | "special"
-  | "help"
-  | "updates"
-  | "repeats"
-  | "decor"
-  | "sponsors"
-  | "delegates"
-  | null;
+type Tool = PujariTool | null;
+
+/** Icon, name and one line for each tool; the groups and their order live in lib/pujari-circle.ts. */
+const TOOL_META: Record<PujariTool, { icon: string; label: string; sub?: string }> = {
+  details: { icon: "🛕", label: "గుడి వివరాలు", sub: "దైవం · సమయాలు · పండుగలు · ఆలయ పరిచయం" },
+  daily: { icon: "🗓", label: "నిత్య కార్యక్రమాలు", sub: "ప్రతిరోజూ జరిగే సేవలు, సమయాలతో" },
+  live: { icon: "📺", label: "ప్రత్యక్ష దర్శనం లింక్" },
+  programme: { icon: "🧘", label: "గుడి / దైవ కార్య వేదిక", sub: "యోగా · ధ్యానం · భజన: ప్రత్యక్షం, వీడియో, ఆడియో, లొకేషన్" },
+  media: { icon: "🖼️", label: "ఆలయ ఫోటోలు, వీడియోలు", sub: "కొత్తవి చేర్చండి · భక్తుల చిత్రాలు ఆమోదించండి" },
+  story: { icon: "📜", label: "చరిత్ర · స్థల పురాణం" },
+  notice: { icon: "📢", label: "ప్రకటనలు", sub: "మాటలతో చెప్పండి, సరిచూసి ప్రచురించండి" },
+  special: { icon: "🪔", label: "ప్రత్యేక కార్యక్రమాలు", sub: "భిక్ష · సేవ · మాల దీక్ష · పూజలు" },
+  help: { icon: "🛟", label: "భక్తుల అభ్యర్థనలు", sub: "సహాయం, యాత్ర అభ్యర్థనలు" },
+  circle: { icon: "👪", label: "నా భక్తుల వలయం", sub: "ఎంతమంది చేరారు, ఈ వారం కొత్తవారు" },
+  updates: { icon: "📣", label: "భక్తుల సమాచారం ఆమోదం", sub: "రద్దీ, వసతి, భోజనం: చూపించు లేదా దాచు" },
+  sponsors: { icon: "🤝", label: "దాతలు · ప్రకటనలు", sub: "అభ్యర్థనలు చూడండి, తేదీలతో చూపించండి" },
+  decor: { icon: "🎨", label: "ఆలయ ముఖపేజీ అలంకరణ", sub: "స్వాగత వాక్యం · రంగు · ఏ పెట్టెలు, ఏ వరుసలో" },
+  repeats: { icon: "🔁", label: "ప్రతి వారం / నెల కార్యక్రమాలు", sub: "ఒక్కసారి చేర్చితే తదుపరి తేదీ భక్తులకు కనిపిస్తుంది" },
+  delegates: { icon: "👥", label: "పనులు అప్పగించండి", sub: "అలంకరణ / ప్రకటనలు — ఒక తేదీ వరకు" },
+};
+
+function Steps() {
+  return (
+    <ol className="mt-3 space-y-2">
+      {PUJARI_STEPS.map((t, i) => (
+        <li key={i} className="flex gap-2">
+          <span className="grid size-7 shrink-0 place-items-center rounded-full bg-[var(--accent)] text-sm font-bold text-[var(--accent-text)]">{i + 1}</span>
+          <span>{t}</span>
+        </li>
+      ))}
+    </ol>
+  );
+}
 
 export function PujariView({
   pub,
@@ -65,8 +84,10 @@ export function PujariView({
   if (!signedIn)
     return (
       <Card>
-        <p className="mb-3">పూజారులు WhatsApp నుండి సైన్ ఇన్ అయిన తర్వాతే ఈ పేజీ తెరుచుకుంటుంది.</p>
-        <a className={`${GO} w-full`} href={spaceSignIn()} target="_blank" rel="noreferrer">
+        <p className="text-lg font-semibold">🙏 పూజారి గారూ, నమస్కారం</p>
+        <p className="mt-1">మీ గుడిని మీ ఫోన్ నుండే నడపండి: ప్రత్యక్ష దర్శనం, ప్రకటనలు, కార్యక్రమాలు, మీ భక్తుల వలయం.</p>
+        <Steps />
+        <a className={`${GO} mt-3 w-full`} href={spaceSignIn()} target="_blank" rel="noreferrer">
           WhatsApp లో సైన్ ఇన్
         </a>
       </Card>
@@ -91,77 +112,19 @@ export function PujariView({
     );
   if (!tool)
     return (
-      <div className="space-y-2">
-        <p className="px-1 opacity-80">🕉️ {templeName}</p>
-        <Row
-          icon="🛕"
-          label="గుడి వివరాలు"
-          sub="దైవం · సమయాలు · పండుగలు · ఆలయ పరిచయం"
-          onClick={() => setTool("details")}
-        />
-        <Row
-          icon="🗓"
-          label="నిత్య కార్యక్రమాలు"
-          sub="ప్రతిరోజూ జరిగే సేవలు, సమయాలతో"
-          onClick={() => setTool("daily")}
-        />
-        <Row
-          icon="📺"
-          label="ప్రత్యక్ష దర్శనం లింక్"
-          sub={`${pub?.live.length ?? 0} ఇప్పుడు నడుస్తున్నాయి`}
-          onClick={() => setTool("live")}
-        />
-        <Row
-          icon="🧘"
-          label="గుడి / దైవ కార్య వేదిక"
-          sub="యోగా · ధ్యానం · భజన: ప్రత్యక్షం, వీడియో, ఆడియో, లొకేషన్"
-          onClick={() => setTool("programme")}
-        />
-        <Row
-          icon="🖼️"
-          label="ఆలయ ఫోటోలు, వీడియోలు"
-          sub="కొత్తవి చేర్చండి · భక్తుల చిత్రాలు ఆమోదించండి"
-          onClick={() => setTool("media")}
-        />
-        <Row icon="📜" label="చరిత్ర · స్థల పురాణం" onClick={() => setTool("story")} />
-        <Row icon="📢" label="ప్రకటనలు" onClick={() => setTool("notice")} />
-        <Row
-          icon="🪔"
-          label="ప్రత్యేక కార్యక్రమాలు"
-          sub="భిక్ష · సేవ · మాల దీక్ష · పూజలు"
-          onClick={() => setTool("special")}
-        />
-        <Row icon="🛟" label="భక్తుల అభ్యర్థనలు" onClick={() => setTool("help")} />
-        <Row
-          icon="🎨"
-          label="ఆలయ ముఖపేజీ అలంకరణ"
-          sub="స్వాగత వాక్యం · రంగు · ఏ పెట్టెలు, ఏ వరుసలో"
-          onClick={() => setTool("decor")}
-        />
-        <Row
-          icon="🤝"
-          label="దాతలు · ప్రకటనలు"
-          sub="అభ్యర్థనలు చూడండి, తేదీలతో చూపించండి"
-          onClick={() => setTool("sponsors")}
-        />
-        <Row
-          icon="👥"
-          label="పనులు అప్పగించండి"
-          sub="అలంకరణ / ప్రకటనలు — ఒక తేదీ వరకు"
-          onClick={() => setTool("delegates")}
-        />
-        <Row
-          icon="🔁"
-          label="ప్రతి వారం / నెల కార్యక్రమాలు"
-          sub="ఒక్కసారి చేర్చితే తదుపరి తేదీ భక్తులకు కనిపిస్తుంది"
-          onClick={() => setTool("repeats")}
-        />
-        <Row
-          icon="📣"
-          label="భక్తుల సమాచారం ఆమోదం"
-          sub="రద్దీ, వసతి, భోజనం: చూపించు లేదా దాచు"
-          onClick={() => setTool("updates")}
-        />
+      <div className="space-y-4">
+        <p className="px-1 text-lg font-semibold">🕉️ {templeName}</p>
+        {PUJARI_GROUPS.map((g) => (
+          <section key={g.id} className="space-y-2">
+            <h2 className="px-1 font-display text-xl font-bold">{g.te}</h2>
+            <p className="-mt-1 px-1 text-sm opacity-75">{g.sub}</p>
+            {g.tools.map((id) => {
+              const m = TOOL_META[id];
+              const sub = id === "live" ? `${pub?.live.length ?? 0} ఇప్పుడు నడుస్తున్నాయి` : m.sub;
+              return <Row key={id} icon={m.icon} label={m.label} sub={sub} onClick={() => setTool(id)} />;
+            })}
+          </section>
+        ))}
       </div>
     );
   return (
@@ -183,6 +146,7 @@ export function PujariView({
       {tool === "decor" && <HomeDecorTool keyId={keyId} temple={temple} />}
       {tool === "sponsors" && <SponsorsTool keyId={keyId} temple={temple} />}
       {tool === "delegates" && <DelegatesTool keyId={keyId} temple={temple} />}
+      {tool === "circle" && <CircleTool keyId={keyId} temple={temple} />}
     </div>
   );
 }

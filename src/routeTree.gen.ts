@@ -143,6 +143,7 @@ import { Route as ApiReaderStatusRouteImport } from './routes/api/reader-status'
 import { Route as ApiRxReadRouteImport } from './routes/api/rx-read'
 import { Route as ApiSanataniAssistRouteImport } from './routes/api/sanatani-assist'
 import { Route as ApiShortageReadRouteImport } from './routes/api/shortage-read'
+import { Route as ApiTempleAskRouteImport } from './routes/api/temple-ask'
 import { Route as ApiVaultAskRouteImport } from './routes/api/vault-ask'
 import { Route as ApiVaultBillReadRouteImport } from './routes/api/vault-bill-read'
 import { Route as ApiVisionReadRouteImport } from './routes/api/vision-read'
@@ -189,7 +190,9 @@ import { Route as StockChecklistRouteImport } from './routes/stock.checklist'
 import { Route as StockStatusRouteImport } from './routes/stock.status'
 import { Route as TalkBizRouteImport } from './routes/talk.$biz'
 import { Route as TempleConsultRouteImport } from './routes/temple_.consult'
+import { Route as TempleJyotishaRouteImport } from './routes/temple_.jyotisha'
 import { Route as TempleSpaceRouteImport } from './routes/temple_.space'
+import { Route as TempleYatraRouteImport } from './routes/temple_.yatra'
 import { Route as AuthenticatedBizExecAdminRouteImport } from './routes/_authenticated/biz-exec_.admin'
 import { Route as AuthenticatedBizIdRouteImport } from './routes/_authenticated/biz_.$id'
 import { Route as AuthenticatedCustomerAppSaveRouteImport } from './routes/_authenticated/customer-app_.save'
@@ -940,6 +943,11 @@ const ApiShortageReadRoute = ApiShortageReadRouteImport.update({
   path: '/api/shortage-read',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiTempleAskRoute = ApiTempleAskRouteImport.update({
+  id: '/api/temple-ask',
+  path: '/api/temple-ask',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiVaultAskRoute = ApiVaultAskRouteImport.update({
   id: '/api/vault-ask',
   path: '/api/vault-ask',
@@ -1170,9 +1178,19 @@ const TempleConsultRoute = TempleConsultRouteImport.update({
   path: '/temple/consult',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TempleJyotishaRoute = TempleJyotishaRouteImport.update({
+  id: '/temple_/jyotisha',
+  path: '/temple/jyotisha',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TempleSpaceRoute = TempleSpaceRouteImport.update({
   id: '/temple_/space',
   path: '/temple/space',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TempleYatraRoute = TempleYatraRouteImport.update({
+  id: '/temple_/yatra',
+  path: '/temple/yatra',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedBizExecAdminRoute =
@@ -1594,6 +1612,7 @@ export interface FileRoutesByFullPath {
   '/api/rx-read': typeof ApiRxReadRoute
   '/api/sanatani-assist': typeof ApiSanataniAssistRoute
   '/api/shortage-read': typeof ApiShortageReadRoute
+  '/api/temple-ask': typeof ApiTempleAskRoute
   '/api/vault-ask': typeof ApiVaultAskRoute
   '/api/vault-bill-read': typeof ApiVaultBillReadRoute
   '/api/vision-read': typeof ApiVisionReadRoute
@@ -1635,7 +1654,9 @@ export interface FileRoutesByFullPath {
   '/stock/status': typeof StockStatusRoute
   '/talk/$biz': typeof TalkBizRoute
   '/temple/consult': typeof TempleConsultRoute
+  '/temple/jyotisha': typeof TempleJyotishaRoute
   '/temple/space': typeof TempleSpaceRoute
+  '/temple/yatra': typeof TempleYatraRoute
   '/dashboards/': typeof DashboardsIndexRoute
   '/demo/': typeof DemoIndexRoute
   '/p/': typeof PIndexRoute
@@ -1826,6 +1847,7 @@ export interface FileRoutesByTo {
   '/api/rx-read': typeof ApiRxReadRoute
   '/api/sanatani-assist': typeof ApiSanataniAssistRoute
   '/api/shortage-read': typeof ApiShortageReadRoute
+  '/api/temple-ask': typeof ApiTempleAskRoute
   '/api/vault-ask': typeof ApiVaultAskRoute
   '/api/vault-bill-read': typeof ApiVaultBillReadRoute
   '/api/vision-read': typeof ApiVisionReadRoute
@@ -1867,7 +1889,9 @@ export interface FileRoutesByTo {
   '/stock/status': typeof StockStatusRoute
   '/talk/$biz': typeof TalkBizRoute
   '/temple/consult': typeof TempleConsultRoute
+  '/temple/jyotisha': typeof TempleJyotishaRoute
   '/temple/space': typeof TempleSpaceRoute
+  '/temple/yatra': typeof TempleYatraRoute
   '/dashboards': typeof DashboardsIndexRoute
   '/demo': typeof DemoIndexRoute
   '/p': typeof PIndexRoute
@@ -2060,6 +2084,7 @@ export interface FileRoutesById {
   '/api/rx-read': typeof ApiRxReadRoute
   '/api/sanatani-assist': typeof ApiSanataniAssistRoute
   '/api/shortage-read': typeof ApiShortageReadRoute
+  '/api/temple-ask': typeof ApiTempleAskRoute
   '/api/vault-ask': typeof ApiVaultAskRoute
   '/api/vault-bill-read': typeof ApiVaultBillReadRoute
   '/api/vision-read': typeof ApiVisionReadRoute
@@ -2101,7 +2126,9 @@ export interface FileRoutesById {
   '/stock/status': typeof StockStatusRoute
   '/talk/$biz': typeof TalkBizRoute
   '/temple_/consult': typeof TempleConsultRoute
+  '/temple_/jyotisha': typeof TempleJyotishaRoute
   '/temple_/space': typeof TempleSpaceRoute
+  '/temple_/yatra': typeof TempleYatraRoute
   '/dashboards/': typeof DashboardsIndexRoute
   '/demo/': typeof DemoIndexRoute
   '/p/': typeof PIndexRoute
@@ -2294,6 +2321,7 @@ export interface FileRouteTypes {
     | '/api/rx-read'
     | '/api/sanatani-assist'
     | '/api/shortage-read'
+    | '/api/temple-ask'
     | '/api/vault-ask'
     | '/api/vault-bill-read'
     | '/api/vision-read'
@@ -2335,7 +2363,9 @@ export interface FileRouteTypes {
     | '/stock/status'
     | '/talk/$biz'
     | '/temple/consult'
+    | '/temple/jyotisha'
     | '/temple/space'
+    | '/temple/yatra'
     | '/dashboards/'
     | '/demo/'
     | '/p/'
@@ -2526,6 +2556,7 @@ export interface FileRouteTypes {
     | '/api/rx-read'
     | '/api/sanatani-assist'
     | '/api/shortage-read'
+    | '/api/temple-ask'
     | '/api/vault-ask'
     | '/api/vault-bill-read'
     | '/api/vision-read'
@@ -2567,7 +2598,9 @@ export interface FileRouteTypes {
     | '/stock/status'
     | '/talk/$biz'
     | '/temple/consult'
+    | '/temple/jyotisha'
     | '/temple/space'
+    | '/temple/yatra'
     | '/dashboards'
     | '/demo'
     | '/p'
@@ -2759,6 +2792,7 @@ export interface FileRouteTypes {
     | '/api/rx-read'
     | '/api/sanatani-assist'
     | '/api/shortage-read'
+    | '/api/temple-ask'
     | '/api/vault-ask'
     | '/api/vault-bill-read'
     | '/api/vision-read'
@@ -2800,7 +2834,9 @@ export interface FileRouteTypes {
     | '/stock/status'
     | '/talk/$biz'
     | '/temple_/consult'
+    | '/temple_/jyotisha'
     | '/temple_/space'
+    | '/temple_/yatra'
     | '/dashboards/'
     | '/demo/'
     | '/p/'
@@ -2924,6 +2960,7 @@ export interface RootRouteChildren {
   ApiRxReadRoute: typeof ApiRxReadRoute
   ApiSanataniAssistRoute: typeof ApiSanataniAssistRoute
   ApiShortageReadRoute: typeof ApiShortageReadRoute
+  ApiTempleAskRoute: typeof ApiTempleAskRoute
   ApiVaultAskRoute: typeof ApiVaultAskRoute
   ApiVaultBillReadRoute: typeof ApiVaultBillReadRoute
   ApiVisionReadRoute: typeof ApiVisionReadRoute
@@ -2965,7 +3002,9 @@ export interface RootRouteChildren {
   StockStatusRoute: typeof StockStatusRoute
   TalkBizRoute: typeof TalkBizRoute
   TempleConsultRoute: typeof TempleConsultRoute
+  TempleJyotishaRoute: typeof TempleJyotishaRoute
   TempleSpaceRoute: typeof TempleSpaceRoute
+  TempleYatraRoute: typeof TempleYatraRoute
   DashboardsIndexRoute: typeof DashboardsIndexRoute
   DemoIndexRoute: typeof DemoIndexRoute
   PIndexRoute: typeof PIndexRoute
@@ -3917,6 +3956,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiShortageReadRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/temple-ask': {
+      id: '/api/temple-ask'
+      path: '/api/temple-ask'
+      fullPath: '/api/temple-ask'
+      preLoaderRoute: typeof ApiTempleAskRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/vault-ask': {
       id: '/api/vault-ask'
       path: '/api/vault-ask'
@@ -4239,11 +4285,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TempleConsultRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/temple_/jyotisha': {
+      id: '/temple_/jyotisha'
+      path: '/temple/jyotisha'
+      fullPath: '/temple/jyotisha'
+      preLoaderRoute: typeof TempleJyotishaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/temple_/space': {
       id: '/temple_/space'
       path: '/temple/space'
       fullPath: '/temple/space'
       preLoaderRoute: typeof TempleSpaceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/temple_/yatra': {
+      id: '/temple_/yatra'
+      path: '/temple/yatra'
+      fullPath: '/temple/yatra'
+      preLoaderRoute: typeof TempleYatraRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/biz-exec_/admin': {
@@ -4905,6 +4965,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiRxReadRoute: ApiRxReadRoute,
   ApiSanataniAssistRoute: ApiSanataniAssistRoute,
   ApiShortageReadRoute: ApiShortageReadRoute,
+  ApiTempleAskRoute: ApiTempleAskRoute,
   ApiVaultAskRoute: ApiVaultAskRoute,
   ApiVaultBillReadRoute: ApiVaultBillReadRoute,
   ApiVisionReadRoute: ApiVisionReadRoute,
@@ -4946,7 +5007,9 @@ const rootRouteChildren: RootRouteChildren = {
   StockStatusRoute: StockStatusRoute,
   TalkBizRoute: TalkBizRoute,
   TempleConsultRoute: TempleConsultRoute,
+  TempleJyotishaRoute: TempleJyotishaRoute,
   TempleSpaceRoute: TempleSpaceRoute,
+  TempleYatraRoute: TempleYatraRoute,
   DashboardsIndexRoute: DashboardsIndexRoute,
   DemoIndexRoute: DemoIndexRoute,
   PIndexRoute: PIndexRoute,

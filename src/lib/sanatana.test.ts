@@ -1,13 +1,10 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import {
+  BRAND,
   DEMO_COPY,
-  TEMPLE_BLOCKS,
-  LEFT_PILLAR,
-  RIGHT_PILLAR,
-  ROW_BLOCKS,
+  DOORS,
   OTHERS_BLOCK,
-  SADHANA_BLOCK,
   OTHER_SERVICES,
   PALETTES,
   VIEWS,
@@ -17,50 +14,35 @@ import {
   viewFrom,
 } from "./sanatana";
 
-describe("Sanatana AI (issue #537)", () => {
+describe("Temple Circles (issue #537; renamed 8 Dec 2026)", () => {
   test("demo page shows no fee or free-period details", () => {
     const all = JSON.stringify(DEMO_COPY);
     expect(all).not.toMatch(/₹|100 రోజు|సభ్యత్వ|ఉచిత/);
   });
-  test("board labels follow the owner's model and every block opens a real screen", () => {
-    expect(TEMPLE_BLOCKS.map((b) => b.te)).toEqual([
-      "పుణ్యక్షేత్రాలు",
-      "తీర్థయాత్రలు సహాయం",
-      "మన గుడి",
-    ]);
-    expect(LEFT_PILLAR.te).toBe("జీవనం");
-    expect(RIGHT_PILLAR.te).toBe("జ్ఞానం");
-    expect(ROW_BLOCKS.map((b) => b.te)).toEqual([
-      "కార్యక్రమాలు",
-      "ప్రార్థన",
-      "సేవలు / వాలంటీర్లు",
-      "ప్రత్యేక, పవిత్ర ఘట్టాలు",
-    ]);
-    const ids = new Set(
-      [...TEMPLE_BLOCKS, LEFT_PILLAR, RIGHT_PILLAR, ...ROW_BLOCKS, OTHERS_BLOCK, SADHANA_BLOCK].map(
-        (b) => b.id,
-      ),
+  test("Home has the owner's four doors and every earlier screen sits inside one", () => {
+    expect(BRAND).toEqual({ en: "Temple Circles", te: "Temple Circles" });
+    expect(DOORS.map((d) => d.te)).toEqual(["సనాతని", "తీర్థయాత్రలు", "మన గుడి", "పూజారి స్పేస్"]);
+    for (const d of DOORS) expect(VIEWS).toContain(d.id);
+    const inside = new Set(DOORS.flatMap((d) => d.items.map((i) => i.view ?? i.href)));
+    for (const v of inside) if (!String(v).startsWith("/")) expect(VIEWS).toContain(v as never);
+    for (const id of ["jeevana", "knowledge", "mahadev", "kshetras", "temples", "live", "daily", "special", "sadhana", "seva", "devotees"])
+      expect(inside.has(id)).toBe(true);
+    for (const href of ["/temple/consult", "/temple/jyotisha", "/temple/yatra"]) expect(inside.has(href)).toBe(true);
+    expect(DOORS.find((d) => d.id === "pujari")!.items).toEqual([]); // the Pujari door opens Pujari Space at once
+    expect(VIEWS).toContain(OTHERS_BLOCK.id);
+  });
+  test("no screen text says AI in the name any more", () => {
+    const files = ["space-screen.tsx", "space-views.tsx", "space-home-box.tsx"].map((f) =>
+      readFileSync(new URL(`../components/temple/space/${f}`, import.meta.url), "utf8"),
     );
-    for (const id of ids) expect(VIEWS).toContain(id);
-    // every working screen stays reachable from the board
-    for (const id of [
-      "temples",
-      "live",
-      "sadhana",
-      "daily",
-      "jeevana",
-      "pilgrimage",
-      "seva",
-      "knowledge",
-      "others",
-    ])
-      expect(ids.has(id as never)).toBe(true);
+    for (const src of files) expect(src.replace(/\/\/.*$/gm, "")).not.toMatch(/సనాతని AI|సనాతన AI|Sanatani AI/);
+    expect(JSON.stringify(DEMO_COPY)).not.toMatch(/AI/);
   });
   test("distinct palettes, none yellow", () => {
     const bgs = Object.values(PALETTES).map((p) => p.band);
     expect(new Set(bgs).size).toBe(bgs.length);
     expect(paletteOf("mahadev")).toBe(PALETTES.mahadev);
-    expect(paletteOf("pujari")).toBe(PALETTES.mahadev);
+    expect(paletteOf("pujari")).toBe(PALETTES.pujari);
     expect(paletteOf("live")).toBe(PALETTES.darshan);
     expect(paletteOf("special")).toBe(PALETTES.programs);
     for (const p of Object.values(PALETTES)) {
@@ -115,8 +97,8 @@ describe("Sanatana AI (issue #537)", () => {
 
 describe("vedika space", () => {
   test("volunteers, donations and help share one tile; Family Space stays on the big button", () => {
-    expect(ROW_BLOCKS.map((b) => b.id)).toEqual(["daily", "live", "seva", "special"]);
-    expect(LEFT_PILLAR.id).toBe("jeevana");
+    const gudi = DOORS.find((d) => d.id === "gudi")!.items.map((i) => i.view);
+    for (const v of ["daily", "live", "seva", "special"]) expect(gudi).toContain(v as never);
     expect(paletteOf("seva")).toBe(PALETTES.family);
   });
   test("audio and location migration is additive and keeps the size limits", async () => {

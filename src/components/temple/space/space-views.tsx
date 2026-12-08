@@ -23,8 +23,7 @@ import {
   type SubKind,
 } from "@/lib/temple-space";
 import { FAMILY_LINKS, OTHER_SERVICES, DEMO_COPY, ticketId, type View } from "@/lib/sanatana";
-import { NityaBhakti } from "@/components/temple/nitya-bhakti";
-import { JEEVANA, KNOWLEDGE, KNOWLEDGE_REFS } from "@/lib/sanatana-content";
+import { KNOWLEDGE, KNOWLEDGE_REFS, TEMPLE_FACTS, TEMPLE_REFS } from "@/lib/sanatana-content";
 import { FRESH_TEXT, freshness } from "@/lib/freshness";
 import { RefLinks, Sections } from "./space-reference";
 import { TempleUpdates } from "./space-updates";
@@ -43,6 +42,7 @@ import {
   type Stop,
 } from "@/lib/yatra";
 import { Card, Empty, FIELD, GO, Row, SOFT, share } from "./space-ui";
+import { CircleJoin } from "./space-circle";
 
 export type Act = (
   op: string,
@@ -101,14 +101,17 @@ export function TemplesView({
   keyId,
   temples = [],
   act,
+  initial = "local",
 }: {
   pub: Pub;
   go: (v: View) => void;
   keyId?: string | null;
   temples?: Place[];
   act?: Act;
+  /** The తీర్థయాత్రలు door opens the famous kshetras tab first. */
+  initial?: "local" | "national";
 }) {
-  const [tab, setTab] = useState<"local" | "national">("local");
+  const [tab, setTab] = useState<"local" | "national">(initial);
   const t = pub?.temple;
   const photos = (pub?.media ?? []).filter((m) => m.kind === "photo").slice(0, 4);
   const tabs = (
@@ -130,6 +133,8 @@ export function TemplesView({
           ఆలయ అధికారిక కార్యాలయం నుండే తెలుసుకోండి.
         </p>
         <KshetraList keyId={keyId ?? null} />
+        <Sections list={TEMPLE_FACTS} />
+        <RefLinks title="ఆలయాల అధికారిక సమాచారం" list={TEMPLE_REFS} />
         <button className={GO} onClick={() => go("pilgrimage")}>
           🚩 యాత్ర సహాయం కావాలి
         </button>
@@ -152,7 +157,11 @@ export function TemplesView({
         {t.deity && <p className="mt-2">🕉️ {t.deity}</p>}
         {t.timings && <p className="mt-1">🕘 {t.timings}</p>}
         {t.festivals && <p className="mt-1">🎉 {t.festivals}</p>}
+        {!t.deity && !t.timings && !t.festivals && (
+          <p className="mt-2 text-sm opacity-75">ఈ గుడి పూజారి గారు దైవం, దర్శన సమయాలు ఇంకా చేర్చలేదు.</p>
+        )}
       </Card>
+      <CircleJoin keyId={keyId ?? null} temple={t.id} />
       {t.about && (
         <Card>
           <div className="text-sm font-semibold uppercase tracking-wide opacity-70">
@@ -733,8 +742,8 @@ export function PilgrimageView({ act, temples = [] }: { act: Act; temples?: Plac
       <YatraPlan temples={temples} />
       <Card>
         <p className="mb-2">
-          ఏ క్షేత్రానికి వెళ్ళాలి? ఎప్పుడు, ఎంతమంది? మీ అవసరం రాయండి. ఆలయ పూజారి మిమ్మల్ని
-          సంప్రదిస్తారు.
+          ఏ క్షేత్రానికి వెళ్ళాలి? ఎప్పుడు, ఎంతమంది? మీ అవసరం రాయండి. ఆ ఆలయ పూజారి గారు, లేదా
+          పూజారి లేని చోట Temple Circles సహాయ బృందం మిమ్మల్ని సంప్రదిస్తారు. పంపడానికి WhatsApp సైన్ ఇన్ కావాలి.
         </p>
         <textarea
           className={`${FIELD} mb-2`}
@@ -798,7 +807,7 @@ export function DevoteesView({
         </p>
         <button
           className={`${SOFT} mt-2`}
-          onClick={() => void share("సనాతని AI", pub?.temple?.name ?? "")}
+          onClick={() => void share("Temple Circles", pub?.temple?.name ?? "")}
         >
           📤 స్నేహితులకు పంపండి
         </button>
@@ -914,11 +923,10 @@ export function DevoteesView({
   );
 }
 
-// ---------- Knowledge ----------
+// ---------- Knowledge: scriptures and teachings only (owner, 8 Dec 2026) ----------
 export function KnowledgeView() {
   return (
     <div className="space-y-4">
-      <Sections list={JEEVANA} />
       <RefLinks title="చదవడానికి — ఉచిత గ్రంథాలు" list={KNOWLEDGE_REFS} />
       <Sections list={KNOWLEDGE} />
       <Row
@@ -927,7 +935,6 @@ export function KnowledgeView() {
         sub="శ్లోకాలు, సంగీతం, తరగతులు"
         href="/learn-teach"
       />
-      <NityaBhakti />
     </div>
   );
 }
@@ -1083,7 +1090,7 @@ export function MahadevView({
 }
 
 // ---------- Nationwide centres: built-in list, or the editors' own list once they save one ----------
-function KshetraList({ keyId }: { keyId: string | null }) {
+export function KshetraList({ keyId }: { keyId: string | null }) {
   const [rows, setRows] = useState<KshetraRow[]>(KSHETRAS);
   const [editor, setEditor] = useState(false);
   const [all, setAll] = useState<KshetraRow[]>([]);

@@ -95,7 +95,7 @@ export const STATUS_NAME: Record<EvStatus, T> = {
 };
 
 export const tu = {
-  title: p("Temple Doorway", "గుడి వాకిలి"),
+  title: p("Temple Circles", "Temple Circles"),
   tagline: p(
     "Darshan, poojas and blessings — from temples near you, on your phone.",
     "దర్శనం, పూజలు, ఆశీర్వాదాలు — మీ దగ్గరి గుడుల నుండి, మీ ఫోన్‌లో.",
@@ -277,8 +277,8 @@ export const tu = {
     "మీ WhatsApp సందేశాలు ఈ భాషలో వస్తాయి.",
   ),
   footer: p(
-    "Bharose AI · Temple Doorway · WhatsApp +91 78424 49808",
-    "భరోసే AI · గుడి వాకిలి · WhatsApp +91 78424 49808",
+    "Bharose AI · Temple Circles · WhatsApp +91 78424 49808",
+    "భరోసే AI · Temple Circles · WhatsApp +91 78424 49808",
   ),
 };
 

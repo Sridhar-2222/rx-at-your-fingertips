@@ -1,6 +1,7 @@
-// Sanatana AI first launch (issue #537, owner design pack 3 Dec 2026). Pure data and rules for /temple/space:
-// the AI-shaped home (A and I made of real service buttons), one palette per screen, the 100-day demo count,
-// the exact footer copy, support ticket ids and privacy-safe error notes. Tests: sanatana.test.ts.
+// Temple Circles (/temple/space). First launched as "Sanatana AI" (issue #537, owner design pack 3 Dec 2026);
+// renamed by the owner on 8 Dec 2026 ("Temple Doorway name"): the name carries no "AI" until an AI feature is live and used.
+// Pure data and rules: the four doors on Home, one palette per screen, the demo text, support ticket ids and privacy-safe
+// error notes. Tests: sanatana.test.ts.
 import { ROLES } from "./role-shell";
 
 export type View =
@@ -20,7 +21,15 @@ export type View =
   | "support"
   | "mahadev"
   | "pujari"
-  | "jeevana";
+  | "jeevana"
+  | "sanatani"
+  | "yatra"
+  | "gudi"
+  | "kshetras"
+  | "tgroup"
+  | "dgroups"
+  | "ygroups"
+  | "pgroup";
 
 export const VIEWS: View[] = [
   "home",
@@ -40,6 +49,14 @@ export const VIEWS: View[] = [
   "mahadev",
   "pujari",
   "jeevana",
+  "sanatani",
+  "yatra",
+  "gudi",
+  "kshetras",
+  "tgroup",
+  "dgroups",
+  "ygroups",
+  "pgroup",
 ];
 export const viewFrom = (v: string | null): View =>
   (VIEWS as string[]).includes(v ?? "") ? (v as View) : "home";
@@ -52,30 +69,51 @@ export type Block = {
   tone: "maroon" | "green" | "brown" | "teal";
 };
 
-/** Owner, 5 Dec 2026: the home is the heading "సనాతన AI", then the temple shape at the extreme left with three stacked boxes and,
- *  to its right, two pillars side by side (జీవనం, జ్ఞానం). Top to bottom the temple holds: pilgrimage centres (nationwide search),
- *  pilgrimage help, our temple. */
-export const TEMPLE_BLOCKS: Block[] = [
-  { id: "temples", icon: "⭐", te: "పుణ్యక్షేత్రాలు", tone: "teal" },
-  { id: "pilgrimage", icon: "🪔", te: "తీర్థయాత్రలు సహాయం", tone: "maroon" },
-  { id: "sadhana", icon: "🛕", te: "మన గుడి", tone: "maroon" },
+/** The name on every screen (owner, 8 Dec 2026: "Temple Doorway name", then "Don't keep it గుడి వాకిలి. Remove. name it as temple circles"). */
+export const BRAND = { en: "Temple Circles", te: "Temple Circles" } as const;
+
+/** One entry inside a door: another screen of this page (view) or a separate page (href). */
+export type DoorItem = { icon: string; te: string; sub?: string; view?: View; href?: string };
+export type Door = Block & { items: DoorItem[] };
+
+/** Home = four big doors (owner, 8 Dec 2026: "One Sanatani, one pilgrimage, one our temple, one Pujari zone, Pujari space").
+ *  Every earlier Home button lives inside one of them. The Pujari door opens Pujari Space straight away. */
+export const DOORS: Door[] = [
+  {
+    id: "sanatani", icon: "🕉", te: "సనాతని", sub: "జీవనం · జ్ఞానం · సంప్రదింపులు", tone: "maroon",
+    items: [
+      { icon: "🌿", te: "జీవనం", sub: "జీవిత పాఠాలు, దినచర్య, పండుగలు", view: "jeevana" },
+      { icon: "📖", te: "జ్ఞానం", sub: "గ్రంథాలు, పురాణాలు, దర్శనాలు", view: "knowledge" },
+      { icon: "🪷", te: "సంప్రదింపులు", sub: "వాస్తు · జ్యోతిష్యం · ముహూర్తాలు", href: "/temple/consult" },
+      { icon: "🔭", te: "ఖగోళం · జ్యోతిష్యం", sub: "ఈ రోజు ఆకాశం, జ్యోతిష్య సలహాదారులు", href: "/temple/jyotisha" },
+      { icon: "🔱", te: "మహాదేవ్", view: "mahadev" },
+    ],
+  },
+  {
+    id: "yatra", icon: "🚩", te: "తీర్థయాత్రలు", sub: "యాత్ర సహాయం · ప్రసిద్ధ క్షేత్రాలు", tone: "green",
+    items: [
+      { icon: "🚩", te: "తీర్థయాత్రల సహాయం", sub: "యాత్ర ప్రణాళిక, దగ్గరి గుడులు, సహాయం", href: "/temple/yatra" },
+      { icon: "⭐", te: "ప్రసిద్ధ క్షేత్రాలు", sub: "జ్యోతిర్లింగాలు, పంచభూత స్థలాలు, చార్ ధామ్", view: "kshetras" },
+      { icon: "👣", te: "యాత్రా బృందాలు", sub: "కోడ్‌తో చేరిక, యాత్ర రోజుల్లో స్థానం", view: "ygroups" },
+    ],
+  },
+  {
+    id: "gudi", icon: "🛕", te: "మన గుడి", sub: "దర్శనం · కార్యక్రమాలు · సేవలు", tone: "teal",
+    items: [
+      { icon: "🛕", te: "నా గుడి పేజీ", sub: "వివరాలు, ఫొటోలు, పూజారి వలయం", view: "temples" },
+      { icon: "🙏", te: "ప్రార్థన", sub: "ప్రత్యక్ష దర్శనం", view: "live" },
+      { icon: "🗓", te: "కార్యక్రమాలు", sub: "నిత్య సేవలు, ప్రకటనలు", view: "daily" },
+      { icon: "🪔", te: "ప్రత్యేక, పవిత్ర ఘట్టాలు", view: "special" },
+      { icon: "🧘", te: "యోగా · ధ్యానం · భజన", view: "sadhana" },
+      { icon: "🤝", te: "సేవలు / వాలంటీర్లు", view: "seva" },
+      { icon: "👪", te: "విశ్వాసులు · స్నేహ వలయం", view: "devotees" },
+      { icon: "💬", te: "గుడి సమూహం", sub: "మీ గుడి భక్తులు, పూజారి — పోస్టులు", view: "tgroup" },
+      { icon: "🪔", te: "భక్తుల సమూహాలు", sub: "భజన, పారాయణం, సత్సంగం — ఎవరైనా చేరవచ్చు", view: "dgroups" },
+    ],
+  },
+  { id: "pujari", icon: "🔱", te: "పూజారి స్పేస్", sub: "మీ గుడి నియంత్రణ", tone: "brown", items: [] },
 ];
-/** First pillar: way of life. */
-export const LEFT_PILLAR: Block = { id: "jeevana", icon: "🌿", te: "జీవనం", tone: "brown" };
-/** Second pillar: knowledge. */
-export const RIGHT_PILLAR: Block = { id: "knowledge", icon: "📖", te: "జ్ఞానం", tone: "brown" };
-/** Tiles under the board: every other service stays one tap away. */
-export const ROW_BLOCKS: Block[] = [
-  { id: "daily", icon: "🗓", te: "కార్యక్రమాలు", sub: "ప్రత్యక్ష సమాచారం", tone: "green" },
-  { id: "live", icon: "🙏", te: "ప్రార్థన", sub: "ప్రత్యక్ష దర్శనం", tone: "maroon" },
-  { id: "seva", icon: "🤝", te: "సేవలు / వాలంటీర్లు", tone: "green" },
-  { id: "special", icon: "🪔", te: "ప్రత్యేక, పవిత్ర ఘట్టాలు", tone: "maroon" },
-];
-/** Other services (central role registry): a pill beside Help, not a tile. Owner (SX, 7 Dec 2026): only Bharose Store keeps the Bharose name. */
-/** Temple / divine works platform: yoga, meditation and bhajan programmes, live or recorded (owner, 3 Dec 2026). */
-export const SADHANA_BLOCK: Block = TEMPLE_BLOCKS[2]!;
-/** Admin control panel button beside Mahadev · Pujari. */
-export const ADMIN_BLOCK = { id: "pujari" as View, icon: "🛡", te: "అడ్మిన్" };
+export const doorOf = (v: View): Door | undefined => DOORS.find((d) => d.id === v);
 export const OTHERS_BLOCK: Block = { id: "others", icon: "✳", te: "ఇతర సేవలు", tone: "maroon" };
 
 export type Palette = {
@@ -91,7 +129,7 @@ export type Palette = {
 
 // Issue #537: no yellow theme; distinct palettes per screen; reduced gold glow.
 export const PALETTES: Record<
-  "home" | "mahadev" | "darshan" | "programs" | "family" | "membership",
+  "home" | "mahadev" | "pujari" | "darshan" | "programs" | "family" | "membership",
   Palette
 > = {
   home: {
@@ -113,6 +151,17 @@ export const PALETTES: Record<
     accent: "#c9d2de",
     accentText: "#0f1a30",
     text: "#e6ebf2",
+  },
+  // Pujari Control (bug B9, 8 Dec 2026): light, like every other screen; the owner asked for no dark screens (29 Nov).
+  pujari: {
+    bg: "#f8f1e7",
+    band: "#7a3a14",
+    bandText: "#fbefe2",
+    card: "#fffaf3",
+    line: "#dcc3a3",
+    accent: "#9a4a1c",
+    accentText: "#ffffff",
+    text: "#3a2414",
   },
   darshan: {
     bg: "#f6eee8",
@@ -157,16 +206,18 @@ export const PALETTES: Record<
 };
 
 export function paletteOf(v: View): Palette {
-  if (v === "mahadev" || v === "pujari") return PALETTES.mahadev;
-  if (v === "live" || v === "temples" || v === "sadhana") return PALETTES.darshan;
-  if (v === "daily" || v === "special" || v === "pilgrimage") return PALETTES.programs;
+  if (v === "pujari" || v === "pgroup") return PALETTES.pujari;
+  if (v === "mahadev") return PALETTES.mahadev;
+  if (v === "live" || v === "temples" || v === "sadhana" || v === "gudi" || v === "kshetras" || v === "tgroup" || v === "dgroups") return PALETTES.darshan;
+  if (v === "daily" || v === "special" || v === "pilgrimage" || v === "yatra" || v === "ygroups") return PALETTES.programs;
   if (
     v === "family" ||
     v === "seva" ||
     v === "others" ||
     v === "devotees" ||
     v === "knowledge" ||
-    v === "jeevana"
+    v === "jeevana" ||
+    v === "sanatani"
   )
     return PALETTES.family;
   if (v === "membership" || v === "support") return PALETTES.membership;
@@ -174,7 +225,7 @@ export function paletteOf(v: View): Palette {
 }
 
 export const TITLES: Record<View, string> = {
-  home: "సనాతని AI",
+  home: BRAND.te,
   temples: "ఆలయాలు",
   live: "ప్రత్యక్ష దర్శనం",
   sadhana: "గుడి / దైవ కార్య వేదిక",
@@ -189,20 +240,28 @@ export const TITLES: Record<View, string> = {
   membership: "డెమో పేజీ",
   support: "సహాయం",
   mahadev: "మహాదేవ్",
-  pujari: "పూజారి నియంత్రణ",
+  pujari: "పూజారి స్పేస్",
   jeevana: "జీవన విధానం",
+  sanatani: "సనాతని",
+  yatra: "తీర్థయాత్రలు",
+  gudi: "మన గుడి",
+  kshetras: "ప్రసిద్ధ క్షేత్రాలు",
+  tgroup: "గుడి సమూహం",
+  dgroups: "భక్తుల సమూహాలు",
+  ygroups: "యాత్రా బృందాలు",
+  pgroup: "పూజారుల సమూహం",
 };
 
 // ---------- demo page text (EDIT HERE — the owner's one place for demo wording) ----------
 // No fee, free period or payment is shown anywhere. Change the words below and nothing else needs touching.
 export const DEMO_COPY = {
   homeTitle: "ℹ️ డెమో పేజీ",
-  homeSub: "సనాతని AI — ప్రయోగ దశ",
+  homeSub: "Temple Circles — ప్రయోగ దశ",
   pageTitle: "డెమో పేజీ",
-  pageSub: "ఇది సనాతని AI ప్రయోగ (డెమో) వెర్షన్",
+  pageSub: "ఇది Temple Circles ప్రయోగ (డెమో) వెర్షన్",
   points: ["ప్రత్యక్ష దర్శనం", "ఆలయ సమాచారం", "కార్యక్రమాల సమాచారం", "ప్రాథమిక సేవలు"],
   note: "ఇది డెమో పేజీ. సేవలు, వివరాలు మారవచ్చు.",
-  footer: "సనాతని AI — డెమో వెర్షన్.",
+  footer: "Temple Circles — డెమో వెర్షన్.",
 } as const;
 
 // ---------- support ----------
