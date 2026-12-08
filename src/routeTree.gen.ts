@@ -79,6 +79,7 @@ import { Route as AuthenticatedHelpRouteImport } from './routes/_authenticated/h
 import { Route as AuthenticatedHospitalDeskRouteImport } from './routes/_authenticated/hospital-desk'
 import { Route as AuthenticatedImprovementRegisterRouteImport } from './routes/_authenticated/improvement-register'
 import { Route as AuthenticatedMedicineTimesRouteImport } from './routes/_authenticated/medicine-times'
+import { Route as AuthenticatedMyChemistRouteImport } from './routes/_authenticated/my-chemist'
 import { Route as AuthenticatedMyDayRouteImport } from './routes/_authenticated/my-day'
 import { Route as AuthenticatedMyHealthRouteImport } from './routes/_authenticated/my-health'
 import { Route as AuthenticatedMyInfoRouteImport } from './routes/_authenticated/my-info'
@@ -149,6 +150,7 @@ import { Route as ApiVaultBillReadRouteImport } from './routes/api/vault-bill-re
 import { Route as ApiVisionReadRouteImport } from './routes/api/vision-read'
 import { Route as ApiVitalDailyRouteImport } from './routes/api/vital-daily'
 import { Route as ApiVoiceUnderstandRouteImport } from './routes/api/voice-understand'
+import { Route as CCodeRouteImport } from './routes/c.$code'
 import { Route as CircleGamesRouteImport } from './routes/circle_.games'
 import { Route as DashboardsIndexRouteImport } from './routes/dashboards.index'
 import { Route as DashboardsRoleRouteImport } from './routes/dashboards.$role'
@@ -607,6 +609,11 @@ const AuthenticatedMedicineTimesRoute =
     path: '/medicine-times',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedMyChemistRoute = AuthenticatedMyChemistRouteImport.update({
+  id: '/my-chemist',
+  path: '/my-chemist',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedMyDayRoute = AuthenticatedMyDayRouteImport.update({
   id: '/my-day',
   path: '/my-day',
@@ -971,6 +978,11 @@ const ApiVitalDailyRoute = ApiVitalDailyRouteImport.update({
 const ApiVoiceUnderstandRoute = ApiVoiceUnderstandRouteImport.update({
   id: '/api/voice-understand',
   path: '/api/voice-understand',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CCodeRoute = CCodeRouteImport.update({
+  id: '/c/$code',
+  path: '/c/$code',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CircleGamesRoute = CircleGamesRouteImport.update({
@@ -1548,6 +1560,7 @@ export interface FileRoutesByFullPath {
   '/hospital-desk': typeof AuthenticatedHospitalDeskRoute
   '/improvement-register': typeof AuthenticatedImprovementRegisterRoute
   '/medicine-times': typeof AuthenticatedMedicineTimesRoute
+  '/my-chemist': typeof AuthenticatedMyChemistRoute
   '/my-day': typeof AuthenticatedMyDayRoute
   '/my-health': typeof AuthenticatedMyHealthRoute
   '/my-info': typeof AuthenticatedMyInfoRoute
@@ -1618,6 +1631,7 @@ export interface FileRoutesByFullPath {
   '/api/vision-read': typeof ApiVisionReadRoute
   '/api/vital-daily': typeof ApiVitalDailyRoute
   '/api/voice-understand': typeof ApiVoiceUnderstandRoute
+  '/c/$code': typeof CCodeRoute
   '/circle/games': typeof CircleGamesRoute
   '/dashboards/$role': typeof DashboardsRoleRoute
   '/demo/$role': typeof DemoRoleRoute
@@ -1783,6 +1797,7 @@ export interface FileRoutesByTo {
   '/hospital-desk': typeof AuthenticatedHospitalDeskRoute
   '/improvement-register': typeof AuthenticatedImprovementRegisterRoute
   '/medicine-times': typeof AuthenticatedMedicineTimesRoute
+  '/my-chemist': typeof AuthenticatedMyChemistRoute
   '/my-day': typeof AuthenticatedMyDayRoute
   '/my-health': typeof AuthenticatedMyHealthRoute
   '/my-info': typeof AuthenticatedMyInfoRoute
@@ -1853,6 +1868,7 @@ export interface FileRoutesByTo {
   '/api/vision-read': typeof ApiVisionReadRoute
   '/api/vital-daily': typeof ApiVitalDailyRoute
   '/api/voice-understand': typeof ApiVoiceUnderstandRoute
+  '/c/$code': typeof CCodeRoute
   '/circle/games': typeof CircleGamesRoute
   '/dashboards/$role': typeof DashboardsRoleRoute
   '/demo/$role': typeof DemoRoleRoute
@@ -2020,6 +2036,7 @@ export interface FileRoutesById {
   '/_authenticated/hospital-desk': typeof AuthenticatedHospitalDeskRoute
   '/_authenticated/improvement-register': typeof AuthenticatedImprovementRegisterRoute
   '/_authenticated/medicine-times': typeof AuthenticatedMedicineTimesRoute
+  '/_authenticated/my-chemist': typeof AuthenticatedMyChemistRoute
   '/_authenticated/my-day': typeof AuthenticatedMyDayRoute
   '/_authenticated/my-health': typeof AuthenticatedMyHealthRoute
   '/_authenticated/my-info': typeof AuthenticatedMyInfoRoute
@@ -2090,6 +2107,7 @@ export interface FileRoutesById {
   '/api/vision-read': typeof ApiVisionReadRoute
   '/api/vital-daily': typeof ApiVitalDailyRoute
   '/api/voice-understand': typeof ApiVoiceUnderstandRoute
+  '/c/$code': typeof CCodeRoute
   '/circle_/games': typeof CircleGamesRoute
   '/dashboards/$role': typeof DashboardsRoleRoute
   '/demo/$role': typeof DemoRoleRoute
@@ -2257,6 +2275,7 @@ export interface FileRouteTypes {
     | '/hospital-desk'
     | '/improvement-register'
     | '/medicine-times'
+    | '/my-chemist'
     | '/my-day'
     | '/my-health'
     | '/my-info'
@@ -2327,6 +2346,7 @@ export interface FileRouteTypes {
     | '/api/vision-read'
     | '/api/vital-daily'
     | '/api/voice-understand'
+    | '/c/$code'
     | '/circle/games'
     | '/dashboards/$role'
     | '/demo/$role'
@@ -2492,6 +2512,7 @@ export interface FileRouteTypes {
     | '/hospital-desk'
     | '/improvement-register'
     | '/medicine-times'
+    | '/my-chemist'
     | '/my-day'
     | '/my-health'
     | '/my-info'
@@ -2562,6 +2583,7 @@ export interface FileRouteTypes {
     | '/api/vision-read'
     | '/api/vital-daily'
     | '/api/voice-understand'
+    | '/c/$code'
     | '/circle/games'
     | '/dashboards/$role'
     | '/demo/$role'
@@ -2728,6 +2750,7 @@ export interface FileRouteTypes {
     | '/_authenticated/hospital-desk'
     | '/_authenticated/improvement-register'
     | '/_authenticated/medicine-times'
+    | '/_authenticated/my-chemist'
     | '/_authenticated/my-day'
     | '/_authenticated/my-health'
     | '/_authenticated/my-info'
@@ -2798,6 +2821,7 @@ export interface FileRouteTypes {
     | '/api/vision-read'
     | '/api/vital-daily'
     | '/api/voice-understand'
+    | '/c/$code'
     | '/circle_/games'
     | '/dashboards/$role'
     | '/demo/$role'
@@ -2966,6 +2990,7 @@ export interface RootRouteChildren {
   ApiVisionReadRoute: typeof ApiVisionReadRoute
   ApiVitalDailyRoute: typeof ApiVitalDailyRoute
   ApiVoiceUnderstandRoute: typeof ApiVoiceUnderstandRoute
+  CCodeRoute: typeof CCodeRoute
   CircleGamesRoute: typeof CircleGamesRoute
   DashboardsRoleRoute: typeof DashboardsRoleRoute
   DemoRoleRoute: typeof DemoRoleRoute
@@ -3508,6 +3533,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedMedicineTimesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/my-chemist': {
+      id: '/_authenticated/my-chemist'
+      path: '/my-chemist'
+      fullPath: '/my-chemist'
+      preLoaderRoute: typeof AuthenticatedMyChemistRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/my-day': {
       id: '/_authenticated/my-day'
       path: '/my-day'
@@ -3996,6 +4028,13 @@ declare module '@tanstack/react-router' {
       path: '/api/voice-understand'
       fullPath: '/api/voice-understand'
       preLoaderRoute: typeof ApiVoiceUnderstandRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/c/$code': {
+      id: '/c/$code'
+      path: '/c/$code'
+      fullPath: '/c/$code'
+      preLoaderRoute: typeof CCodeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/circle_/games': {
@@ -4688,6 +4727,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedHospitalDeskRoute: typeof AuthenticatedHospitalDeskRoute
   AuthenticatedImprovementRegisterRoute: typeof AuthenticatedImprovementRegisterRoute
   AuthenticatedMedicineTimesRoute: typeof AuthenticatedMedicineTimesRoute
+  AuthenticatedMyChemistRoute: typeof AuthenticatedMyChemistRoute
   AuthenticatedMyDayRoute: typeof AuthenticatedMyDayRoute
   AuthenticatedMyHealthRoute: typeof AuthenticatedMyHealthRoute
   AuthenticatedMyInfoRoute: typeof AuthenticatedMyInfoRoute
@@ -4806,6 +4846,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedHospitalDeskRoute: AuthenticatedHospitalDeskRoute,
   AuthenticatedImprovementRegisterRoute: AuthenticatedImprovementRegisterRoute,
   AuthenticatedMedicineTimesRoute: AuthenticatedMedicineTimesRoute,
+  AuthenticatedMyChemistRoute: AuthenticatedMyChemistRoute,
   AuthenticatedMyDayRoute: AuthenticatedMyDayRoute,
   AuthenticatedMyHealthRoute: AuthenticatedMyHealthRoute,
   AuthenticatedMyInfoRoute: AuthenticatedMyInfoRoute,
@@ -4971,6 +5012,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiVisionReadRoute: ApiVisionReadRoute,
   ApiVitalDailyRoute: ApiVitalDailyRoute,
   ApiVoiceUnderstandRoute: ApiVoiceUnderstandRoute,
+  CCodeRoute: CCodeRoute,
   CircleGamesRoute: CircleGamesRoute,
   DashboardsRoleRoute: DashboardsRoleRoute,
   DemoRoleRoute: DemoRoleRoute,
