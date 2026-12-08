@@ -1,4 +1,4 @@
-# Temple Circles feature register — v2 (8 Dec 2026)
+# Temple Circles feature register — v3 (8 Dec 2026)
 
 Durable, versioned list of every Temple Circles / Sanatana AI feature that was planned, built, missed or deferred.
 **Nothing here is deleted silently.** A feature leaves this list only by a new version that records why.
@@ -49,13 +49,16 @@ Requested by the supervisor in PR #743 (round #1 addendum). Docs only: no code, 
 | MT-11 | Ask the temple (cited answers from the temple's public page only) | owner 8 Dec | LIVE (one test) | quick answers, no guessing | `space-ask.tsx`, `/api/temple-ask` | free Google model | wrong answer (citation check) | ₹0 (free tier) | weekly | P2 | KEEP; verify with real model |
 | MT-12 | Temple context in the URL (`?t=`), resume after sign-in | entry audit | NOT STARTED | links open the right temple | `space-screen.tsx:119,145` | — | — | ₹0 | — | P1 | BUILD (R3, R4) |
 
+| MT-13 | Shared temple homepage controlled by Pujari + delegated managers (logo, cover, photos, themes, festival banners, official announcements, pinned updates, timings) | OWNER REQUIREMENT 8 Dec (comment 7532614735) | PARTIAL (`temple_space_home` boxes/tone/greeting, delegation decorate/sponsors) | one trusted official face of the temple | `HomeDecorTool`, `temple_space_home`, `temple_space_delegates` | PJ-02 | — | ₹0 | weekly | P1 | BUILD slices F0, F5, F6 (`temple-home-and-feed.md`) |
+| MT-14 | భక్తుల వేదిక common feed per temple: posts without prior approval, types (update/seva/question/discussion), comments, voice, video, report + moderation with reasons and audit, official vs community labels, explicit public visibility | OWNER REQUIREMENT 8 Dec (comment 7532614735); supersedes the 8 Dec "devotee posts need Pujari OK" rule pending confirmation | PARTIAL (temple group: text+photo, pending approval, 3 reports hide) | devotees talk to each other freely, safely | `temple_group_do`, `temple_group_posts`, `temple_group_reports` | circle membership | abuse, privacy (reasons, audit, visibility default members-only) | ₹0 (media: storage) | daily | P1 | BUILD slices F1→F2→F4→F3; reuse the temple-group engine, no new circle system |
+
 ## 3. భక్తుల వేదిక (Devotees' space) — independent of the Pujari
 
 | ID | Feature | Source | Status | User benefit | Evidence | Dependencies | Risk | Cost | Freq. | Pri. | Decision |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | DV-01 | Bhaktula Vedika reachable without a temple | SX 7 Dec, APPROVED | LIVE | devotees take part on their own | `DevoteesView` | — | — | ₹0 | weekly | P1 | KEEP |
 | DV-02 | Open devotee groups (bhajan, parayanam, satsang) | owner 8 Dec | LIVE | community without priest approval | `GroupsView kind=devotee` | — | abuse (3 reports hide, names only) | ₹0 | weekly | P1 | KEEP |
-| DV-03 | Independent devotee uploads/events/seva without priest approval | #593 | PARTIAL | full independence | uploads go to Pujari | owner rule | conflicts with MT-06 approval rule | ₹0 | — | P2 | DEFER — needs owner choice (approval kept for temple pages) |
+| DV-03 | Independent devotee uploads/events/seva without priest approval | #593, OWNER REQUIREMENT 8 Dec | PARTIAL | full independence | uploads go to Pujari | MT-14 | conflicted with the approval rule | ₹0 | — | P1 | BUILD via MT-14 (community feed without prior approval); official homepage stays Pujari-controlled |
 | DV-04 | One identity with role switching (temple key ↔ app account) | #560 | PARTIAL | sign in once for everything | `role-shell.ts`; separate `rxf-temple-key` | auth design | account mix-ups | ₹0 | — | P2 | DEFER (design first) |
 | CI-04 | One circle engine on `gr_*` (G5) vs `temple_groups*` + Pujari circle | APPROVED G5 | CONFLICT | simpler code, one way to join | three engines | owner decision | data migration risk | ₹0 | — | P2 | OWNER DECISION — proposal first, no change |
 | DV-05 | Family space; children (guardian-supervised), youth, seniors | #537, #560 | PARTIAL | the whole family takes part | `/family`, Kids' Corner, Learn & Teach kids rules; no temple kids circle | guardians | child safety | ₹0 | weekly | P2 | KEEP family; DEFER temple kids circle |
@@ -143,5 +146,6 @@ Owner decisions needed: first Pujari approval (PJ-02), one circle engine (CI-04)
 scholar for the library (SN-03), "Every Dharma" spec (SN-16).
 
 ## Version history
+- v3, 8 Dec 2026 — MT-13 shared homepage + MT-14 community feed (owner requirement, comment 7532614735, awaiting label confirmation); DV-03 now BUILD via MT-14; plan in `temple-home-and-feed.md`.
 - v2, 8 Dec 2026 — astrology EXCLUDED (owner correction, comment 7532553919, awaiting label confirmation); palmistry BUILD (lessons); Panchangam expanded; new `traditional-sciences-library.md`.
 - v1, 8 Dec 2026 — first register (Claude, supervisor round #1 addendum, PR #743).
