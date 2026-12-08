@@ -198,6 +198,7 @@ import { Route as TempleYatraRouteImport } from './routes/temple_.yatra'
 import { Route as AuthenticatedBizExecAdminRouteImport } from './routes/_authenticated/biz-exec_.admin'
 import { Route as AuthenticatedBizIdRouteImport } from './routes/_authenticated/biz_.$id'
 import { Route as AuthenticatedCustomerAppSaveRouteImport } from './routes/_authenticated/customer-app_.save'
+import { Route as AuthenticatedMegaHomeRouteImport } from './routes/_authenticated/mega_.home'
 import { Route as AuthenticatedOwnerIndexRouteImport } from './routes/_authenticated/owner.index'
 import { Route as AuthenticatedOwnerSectionRouteImport } from './routes/_authenticated/owner.$section'
 import { Route as AuthenticatedReachAreaRouteImport } from './routes/_authenticated/reach.$area'
@@ -232,6 +233,10 @@ import { Route as AuthenticatedVaultSavedRouteImport } from './routes/_authentic
 import { Route as AuthenticatedVaultShopsRouteImport } from './routes/_authenticated/vault_.shops'
 import { Route as AuthenticatedWorkHireRouteImport } from './routes/_authenticated/work_.hire'
 import { Route as AuthenticatedWorkMeRouteImport } from './routes/_authenticated/work_.me'
+import { Route as ApiMegaBusinessRouteImport } from './routes/api/mega/business'
+import { Route as ApiMegaInquiriesRouteImport } from './routes/api/mega/inquiries'
+import { Route as ApiMegaProductsFeaturedRouteImport } from './routes/api/mega/products-featured'
+import { Route as ApiMegaSignupRouteImport } from './routes/api/mega/signup'
 import { Route as TempleCWordRouteImport } from './routes/temple_.c.$word'
 import { Route as VaultClaimCodeRouteImport } from './routes/vault_.claim.$code'
 import { Route as VaultJoinCodeRouteImport } from './routes/vault_.join.$code'
@@ -1224,6 +1229,11 @@ const AuthenticatedCustomerAppSaveRoute =
     path: '/customer-app/save',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedMegaHomeRoute = AuthenticatedMegaHomeRouteImport.update({
+  id: '/mega_/home',
+  path: '/mega/home',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedOwnerIndexRoute = AuthenticatedOwnerIndexRouteImport.update({
   id: '/owner/',
   path: '/owner/',
@@ -1416,6 +1426,26 @@ const AuthenticatedWorkMeRoute = AuthenticatedWorkMeRouteImport.update({
   id: '/work_/me',
   path: '/work/me',
   getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const ApiMegaBusinessRoute = ApiMegaBusinessRouteImport.update({
+  id: '/api/mega/business',
+  path: '/api/mega/business',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiMegaInquiriesRoute = ApiMegaInquiriesRouteImport.update({
+  id: '/api/mega/inquiries',
+  path: '/api/mega/inquiries',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiMegaProductsFeaturedRoute = ApiMegaProductsFeaturedRouteImport.update({
+  id: '/api/mega/products-featured',
+  path: '/api/mega/products-featured',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiMegaSignupRoute = ApiMegaSignupRouteImport.update({
+  id: '/api/mega/signup',
+  path: '/api/mega/signup',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const TempleCWordRoute = TempleCWordRouteImport.update({
   id: '/temple_/c/$word',
@@ -1681,6 +1711,7 @@ export interface FileRoutesByFullPath {
   '/biz-exec/admin': typeof AuthenticatedBizExecAdminRoute
   '/biz/$id': typeof AuthenticatedBizIdRoute
   '/customer-app/save': typeof AuthenticatedCustomerAppSaveRoute
+  '/mega/home': typeof AuthenticatedMegaHomeRoute
   '/owner/$section': typeof AuthenticatedOwnerSectionRoute
   '/reach/$area': typeof AuthenticatedReachAreaRoute
   '/rx-desk/about': typeof AuthenticatedRxDeskAboutRoute
@@ -1714,6 +1745,10 @@ export interface FileRoutesByFullPath {
   '/vault/shops': typeof AuthenticatedVaultShopsRoute
   '/work/hire': typeof AuthenticatedWorkHireRoute
   '/work/me': typeof AuthenticatedWorkMeRoute
+  '/api/mega/business': typeof ApiMegaBusinessRoute
+  '/api/mega/inquiries': typeof ApiMegaInquiriesRoute
+  '/api/mega/products-featured': typeof ApiMegaProductsFeaturedRoute
+  '/api/mega/signup': typeof ApiMegaSignupRoute
   '/temple/c/$word': typeof TempleCWordRoute
   '/vault/claim/$code': typeof VaultClaimCodeRoute
   '/vault/join/$code': typeof VaultJoinCodeRoute
@@ -1918,6 +1953,7 @@ export interface FileRoutesByTo {
   '/biz-exec/admin': typeof AuthenticatedBizExecAdminRoute
   '/biz/$id': typeof AuthenticatedBizIdRoute
   '/customer-app/save': typeof AuthenticatedCustomerAppSaveRoute
+  '/mega/home': typeof AuthenticatedMegaHomeRoute
   '/owner/$section': typeof AuthenticatedOwnerSectionRoute
   '/reach/$area': typeof AuthenticatedReachAreaRoute
   '/rx-desk/about': typeof AuthenticatedRxDeskAboutRoute
@@ -1951,6 +1987,10 @@ export interface FileRoutesByTo {
   '/vault/shops': typeof AuthenticatedVaultShopsRoute
   '/work/hire': typeof AuthenticatedWorkHireRoute
   '/work/me': typeof AuthenticatedWorkMeRoute
+  '/api/mega/business': typeof ApiMegaBusinessRoute
+  '/api/mega/inquiries': typeof ApiMegaInquiriesRoute
+  '/api/mega/products-featured': typeof ApiMegaProductsFeaturedRoute
+  '/api/mega/signup': typeof ApiMegaSignupRoute
   '/temple/c/$word': typeof TempleCWordRoute
   '/vault/claim/$code': typeof VaultClaimCodeRoute
   '/vault/join/$code': typeof VaultJoinCodeRoute
@@ -2157,6 +2197,7 @@ export interface FileRoutesById {
   '/_authenticated/biz-exec_/admin': typeof AuthenticatedBizExecAdminRoute
   '/_authenticated/biz_/$id': typeof AuthenticatedBizIdRoute
   '/_authenticated/customer-app_/save': typeof AuthenticatedCustomerAppSaveRoute
+  '/_authenticated/mega_/home': typeof AuthenticatedMegaHomeRoute
   '/_authenticated/owner/$section': typeof AuthenticatedOwnerSectionRoute
   '/_authenticated/reach/$area': typeof AuthenticatedReachAreaRoute
   '/_authenticated/rx-desk_/about': typeof AuthenticatedRxDeskAboutRoute
@@ -2190,6 +2231,10 @@ export interface FileRoutesById {
   '/_authenticated/vault_/shops': typeof AuthenticatedVaultShopsRoute
   '/_authenticated/work_/hire': typeof AuthenticatedWorkHireRoute
   '/_authenticated/work_/me': typeof AuthenticatedWorkMeRoute
+  '/api/mega/business': typeof ApiMegaBusinessRoute
+  '/api/mega/inquiries': typeof ApiMegaInquiriesRoute
+  '/api/mega/products-featured': typeof ApiMegaProductsFeaturedRoute
+  '/api/mega/signup': typeof ApiMegaSignupRoute
   '/temple_/c/$word': typeof TempleCWordRoute
   '/vault_/claim/$code': typeof VaultClaimCodeRoute
   '/vault_/join/$code': typeof VaultJoinCodeRoute
@@ -2396,6 +2441,7 @@ export interface FileRouteTypes {
     | '/biz-exec/admin'
     | '/biz/$id'
     | '/customer-app/save'
+    | '/mega/home'
     | '/owner/$section'
     | '/reach/$area'
     | '/rx-desk/about'
@@ -2429,6 +2475,10 @@ export interface FileRouteTypes {
     | '/vault/shops'
     | '/work/hire'
     | '/work/me'
+    | '/api/mega/business'
+    | '/api/mega/inquiries'
+    | '/api/mega/products-featured'
+    | '/api/mega/signup'
     | '/temple/c/$word'
     | '/vault/claim/$code'
     | '/vault/join/$code'
@@ -2633,6 +2683,7 @@ export interface FileRouteTypes {
     | '/biz-exec/admin'
     | '/biz/$id'
     | '/customer-app/save'
+    | '/mega/home'
     | '/owner/$section'
     | '/reach/$area'
     | '/rx-desk/about'
@@ -2666,6 +2717,10 @@ export interface FileRouteTypes {
     | '/vault/shops'
     | '/work/hire'
     | '/work/me'
+    | '/api/mega/business'
+    | '/api/mega/inquiries'
+    | '/api/mega/products-featured'
+    | '/api/mega/signup'
     | '/temple/c/$word'
     | '/vault/claim/$code'
     | '/vault/join/$code'
@@ -2871,6 +2926,7 @@ export interface FileRouteTypes {
     | '/_authenticated/biz-exec_/admin'
     | '/_authenticated/biz_/$id'
     | '/_authenticated/customer-app_/save'
+    | '/_authenticated/mega_/home'
     | '/_authenticated/owner/$section'
     | '/_authenticated/reach/$area'
     | '/_authenticated/rx-desk_/about'
@@ -2904,6 +2960,10 @@ export interface FileRouteTypes {
     | '/_authenticated/vault_/shops'
     | '/_authenticated/work_/hire'
     | '/_authenticated/work_/me'
+    | '/api/mega/business'
+    | '/api/mega/inquiries'
+    | '/api/mega/products-featured'
+    | '/api/mega/signup'
     | '/temple_/c/$word'
     | '/vault_/claim/$code'
     | '/vault_/join/$code'
@@ -3036,6 +3096,10 @@ export interface RootRouteChildren {
   PIndexRoute: typeof PIndexRoute
   ShopIndexRoute: typeof ShopIndexRoute
   StockIndexRoute: typeof StockIndexRoute
+  ApiMegaBusinessRoute: typeof ApiMegaBusinessRoute
+  ApiMegaInquiriesRoute: typeof ApiMegaInquiriesRoute
+  ApiMegaProductsFeaturedRoute: typeof ApiMegaProductsFeaturedRoute
+  ApiMegaSignupRoute: typeof ApiMegaSignupRoute
   TempleCWordRoute: typeof TempleCWordRoute
   VaultClaimCodeRoute: typeof VaultClaimCodeRoute
   VaultJoinCodeRoute: typeof VaultJoinCodeRoute
@@ -4367,6 +4431,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedCustomerAppSaveRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/mega_/home': {
+      id: '/_authenticated/mega_/home'
+      path: '/mega/home'
+      fullPath: '/mega/home'
+      preLoaderRoute: typeof AuthenticatedMegaHomeRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/owner/': {
       id: '/_authenticated/owner/'
       path: '/owner'
@@ -4605,6 +4676,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedWorkMeRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/api/mega/business': {
+      id: '/api/mega/business'
+      path: '/api/mega/business'
+      fullPath: '/api/mega/business'
+      preLoaderRoute: typeof ApiMegaBusinessRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/mega/inquiries': {
+      id: '/api/mega/inquiries'
+      path: '/api/mega/inquiries'
+      fullPath: '/api/mega/inquiries'
+      preLoaderRoute: typeof ApiMegaInquiriesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/mega/products-featured': {
+      id: '/api/mega/products-featured'
+      path: '/api/mega/products-featured'
+      fullPath: '/api/mega/products-featured'
+      preLoaderRoute: typeof ApiMegaProductsFeaturedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/mega/signup': {
+      id: '/api/mega/signup'
+      path: '/api/mega/signup'
+      fullPath: '/api/mega/signup'
+      preLoaderRoute: typeof ApiMegaSignupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/temple_/c/$word': {
       id: '/temple_/c/$word'
       path: '/temple/c/$word'
@@ -4774,6 +4873,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedBizExecAdminRoute: typeof AuthenticatedBizExecAdminRoute
   AuthenticatedBizIdRoute: typeof AuthenticatedBizIdRoute
   AuthenticatedCustomerAppSaveRoute: typeof AuthenticatedCustomerAppSaveRoute
+  AuthenticatedMegaHomeRoute: typeof AuthenticatedMegaHomeRoute
   AuthenticatedOwnerSectionRoute: typeof AuthenticatedOwnerSectionRoute
   AuthenticatedReachAreaRoute: typeof AuthenticatedReachAreaRoute
   AuthenticatedRxDeskAboutRoute: typeof AuthenticatedRxDeskAboutRoute
@@ -4894,6 +4994,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedBizExecAdminRoute: AuthenticatedBizExecAdminRoute,
   AuthenticatedBizIdRoute: AuthenticatedBizIdRoute,
   AuthenticatedCustomerAppSaveRoute: AuthenticatedCustomerAppSaveRoute,
+  AuthenticatedMegaHomeRoute: AuthenticatedMegaHomeRoute,
   AuthenticatedOwnerSectionRoute: AuthenticatedOwnerSectionRoute,
   AuthenticatedReachAreaRoute: AuthenticatedReachAreaRoute,
   AuthenticatedRxDeskAboutRoute: AuthenticatedRxDeskAboutRoute,
@@ -5059,6 +5160,10 @@ const rootRouteChildren: RootRouteChildren = {
   PIndexRoute: PIndexRoute,
   ShopIndexRoute: ShopIndexRoute,
   StockIndexRoute: StockIndexRoute,
+  ApiMegaBusinessRoute: ApiMegaBusinessRoute,
+  ApiMegaInquiriesRoute: ApiMegaInquiriesRoute,
+  ApiMegaProductsFeaturedRoute: ApiMegaProductsFeaturedRoute,
+  ApiMegaSignupRoute: ApiMegaSignupRoute,
   TempleCWordRoute: TempleCWordRoute,
   VaultClaimCodeRoute: VaultClaimCodeRoute,
   VaultJoinCodeRoute: VaultJoinCodeRoute,
