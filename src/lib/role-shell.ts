@@ -39,7 +39,7 @@ export const ROLES: Role[] = [
   { id: "employer", te: "భరోసే ఎంప్లాయర్స్", en: "Bharose Employers", home: "/jobzone/employer", chat: "POST JOB" },
   { id: "kids", te: "పిల్లలు", en: "Children", home: "/kids", chat: "KIDS" },
   { id: "youth", te: "భరోసే సర్కిల్స్", en: "Bharose Circles", home: "/circles", chat: "CIRCLES" },
-  { id: "devotee", te: "సనాతని AI — ఆలయం", en: "Sanatani AI — Temple", home: "/temple/space", chat: "TEMPLE" },
+  { id: "devotee", te: "గుడి వాకిలి — ఆలయం", en: "Temple Doorway", home: "/temple/space", chat: "TEMPLE" },
   { id: "parents", te: "కుటుంబం", en: "Parents & family", home: "/family", chat: "Hi" },
   { id: "life", te: "జీవితం — కుటుంబ హాళ్లు", en: "Life — Family Halls", home: "/life", chat: "Hi" },
   { id: "parentkids", te: "పిల్లల తల్లిదండ్రులు", en: "Parents with children", home: "/kids?s=parent", chat: "KIDS" },

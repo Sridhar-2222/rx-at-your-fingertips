@@ -42,7 +42,7 @@ export function ConsultShell({ title, children }: { title: string; children: Rea
         <header className="sticky top-0 z-20 bg-[var(--band)] px-4 pb-4 pt-3 text-[var(--band-text)] shadow">
           <div className="flex gap-2">
             <button type="button" className="min-h-11 rounded-full border border-current/30 px-4 text-sm font-semibold" onClick={() => window.history.back()}>← వెనుకకు</button>
-            <a className="inline-flex min-h-11 items-center rounded-full border border-current/30 px-4 text-sm font-semibold" href="/temple/space">🏠 సనాతని AI</a>
+            <a className="inline-flex min-h-11 items-center rounded-full border border-current/30 px-4 text-sm font-semibold" href="/temple/space">🏠 గుడి వాకిలి</a>
             <a className="ml-auto inline-flex min-h-11 items-center rounded-full border border-current/30 px-4 text-sm font-semibold" href="/temple/consult">🪷</a>
           </div>
           <h1 className="mt-3 font-display text-3xl font-bold">{title}</h1>

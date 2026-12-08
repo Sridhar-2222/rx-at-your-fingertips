@@ -1,7 +1,7 @@
-// Sanatana AI — Temple Space (issue #537, owner design pack 3 Dec 2026). Home: Telugu "సనాతన" heading and the letters
-// A and I built from real service buttons, a seated priest at the left that never covers a control, the membership
-// strip and the exact footer copy. Every screen has its own palette (lib/sanatana.ts). Devotee screens are in
-// space-views.tsx, the separate Pujari Control in space-pujari.tsx. All rules are enforced in the database.
+// Temple Doorway · గుడి వాకిలి (/temple/space; renamed from Sanatana AI by the owner, 8 Dec 2026). Home: the gold arch
+// with the name, then four big doors (సనాతని, తీర్థయాత్రలు, మన గుడి, పూజారి స్పేస్) holding every screen, a seated priest
+// below that never covers a control, the demo strip and footer. Every screen has its own palette (lib/sanatana.ts).
+// Devotee screens are in space-views.tsx, Pujari Space in space-pujari.tsx. All rules are enforced in the database.
 import { wearRoleApp } from "@/lib/role-apps";
 import { Component, useCallback, useEffect, useState, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -15,18 +15,17 @@ import {
   type SpaceMe,
 } from "@/lib/temple-space";
 import {
+  BRAND,
   DEMO_COPY,
-  LEFT_PILLAR,
-  RIGHT_PILLAR,
-  TEMPLE_BLOCKS,
-  ROW_BLOCKS,
+  DOORS,
   OTHERS_BLOCK,
-  ADMIN_BLOCK,
   TITLES,
+  doorOf,
   errorNote,
   paletteOf,
   viewFrom,
   type Block,
+  type Door,
   type View,
 } from "@/lib/sanatana";
 import { FIELD, vars } from "./space-ui";
@@ -282,7 +281,11 @@ export function SpaceScreen() {
                 go("support");
               }}
             >
+              {doorOf(view) && <DoorView door={doorOf(view)!} go={go} />}
               {view === "temples" && <TemplesView pub={pub} go={go} keyId={key} temples={temples.data?.temples ?? []} act={act} />}
+              {view === "kshetras" && (
+                <TemplesView pub={pub} go={go} keyId={key} temples={temples.data?.temples ?? []} act={act} initial="national" />
+              )}
               {view === "live" && <LiveView pub={pub} />}
               {view === "sadhana" && <SadhanaView pub={pub} />}
               {view === "seva" && (
@@ -405,102 +408,66 @@ const TONE: Record<Block["tone"], string> = {
 const BLOCK =
   "flex h-full w-full flex-col items-center gap-0.5 px-1.5 text-center leading-tight text-[#fbeccb] transition active:brightness-110 focus-visible:outline focus-visible:outline-4 focus-visible:-outline-offset-4 focus-visible:outline-white";
 
-function BlockButton({
-  b,
-  go,
-  className = "",
-  low = false,
-}: {
-  b: Block;
-  go: (v: View) => void;
-  className?: string;
-  /** text near the bottom, where the slanted outline cuts less */
-  low?: boolean;
-}) {
+/** Home: the four big doors, two by two. The Pujari door opens Pujari Space; the others open their list. */
+function Doors({ go }: { go: (v: View) => void }) {
   return (
-    <button
-      type="button"
-      onClick={() => go(b.id)}
-      style={{ background: TONE[b.tone] }}
-      className={`${BLOCK} ${low ? "justify-end pb-3" : "justify-center"} ${className}`}
-    >
-      <span aria-hidden className="text-xl">
-        {b.icon}
-      </span>
-      <span className="text-[12px] font-bold [overflow-wrap:anywhere] sm:text-base">{b.te}</span>
-      {b.sub && (
-        <span className="text-[10px] opacity-85 [overflow-wrap:anywhere] sm:text-xs">{b.sub}</span>
-      )}
-    </button>
-  );
-}
-
-/** The temple shape: a gold silhouette with three stacked boxes clipped to its slanted outline. */
-function TempleShape({ go }: { go: (v: View) => void }) {
-  const [top, mid, low] = TEMPLE_BLOCKS as [Block, Block, Block];
-  return (
-    <div className="relative h-full" role="group" aria-label="ఆలయం">
-      <div
-        aria-hidden
-        className="absolute -inset-1.5"
-        style={{ background: GOLD, clipPath: "polygon(34% 0,66% 0,100% 100%,0 100%)" }}
-      />
-      <div className="relative grid h-full grid-rows-[1.2fr_1fr_1fr] gap-1.5 pt-1.5">
-        <div style={{ clipPath: "polygon(34% 0,66% 0,77.3% 100%,22.7% 100%)" }}>
-          <BlockButton b={top} go={go} className="!px-[27%]" />
-        </div>
-        <div style={{ clipPath: "polygon(22.7% 0,77.3% 0,88.7% 100%,11.3% 100%)" }}>
-          <BlockButton b={mid} go={go} className="!px-[17%]" />
-        </div>
-        <div style={{ clipPath: "polygon(11.3% 0,88.7% 0,100% 100%,0 100%)" }}>
-          <BlockButton b={low} go={go} className="!px-[9%]" />
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/** A gold pillar with one block: capital, the block, base. */
-function GoldPillar({ b, go }: { b: Block; go: (v: View) => void }) {
-  const bar = (cls: string) => (
-    <div
-      aria-hidden
-      className={cls}
-      style={{ background: GOLD, boxShadow: "0 1px 2px rgba(60,30,0,.4)" }}
-    />
-  );
-  return (
-    <div className="flex h-full flex-col drop-shadow-md" role="group" aria-label={b.te}>
-      {bar("-mx-1 h-3 rounded-t-md")}
-      <div className="flex flex-1 flex-col px-1.5 py-2" style={{ background: GOLD }}>
-        <div className="flex-1 overflow-hidden rounded-xl" style={{ boxShadow: GOLD_LINE }}>
-          <BlockButton b={b} go={go} className="!px-0.5" />
-        </div>
-      </div>
-      {bar("-mx-1 h-3 rounded-b-md")}
-    </div>
-  );
-}
-
-/** Four tiles under the board. */
-function TileRow({ go }: { go: (v: View) => void }) {
-  return (
-    <div className="mt-3 grid grid-cols-2 gap-1.5" role="group" aria-label="మరిన్ని">
-      {ROW_BLOCKS.map((b) => (
+    <div className="mt-3 grid grid-cols-2 gap-2.5" role="group" aria-label="నాలుగు ద్వారాలు">
+      {DOORS.map((d) => (
         <button
-          key={b.te}
+          key={d.id}
           type="button"
-          onClick={() => go(b.id)}
-          style={{ background: TONE[b.tone], boxShadow: `${GOLD_LINE}, 0 0 0 2px #d9b052` }}
-          className="flex min-h-[72px] flex-col items-center justify-center gap-0.5 rounded-xl px-0.5 text-center text-[13px] font-bold leading-tight text-[#fbeccb] focus-visible:outline focus-visible:outline-4 focus-visible:outline-[#5a121c]"
+          data-testid={`door-${d.id}`}
+          onClick={() => go(d.id)}
+          style={{ background: TONE[d.tone], boxShadow: `${GOLD_LINE}, 0 0 0 3px #d9b052` }}
+          className="flex min-h-[150px] flex-col items-center justify-center gap-1 rounded-t-[48px] rounded-b-2xl px-2 pb-3 pt-4 text-center leading-tight text-[#fbeccb] focus-visible:outline focus-visible:outline-4 focus-visible:outline-[#5a121c]"
         >
-          <span aria-hidden className="text-xl">
-            {b.icon}
+          <span aria-hidden className="text-4xl">
+            {d.icon}
           </span>
-          <span className="[overflow-wrap:anywhere]">{b.te}</span>
+          <span className="font-display text-2xl font-bold [overflow-wrap:anywhere]">{d.te}</span>
+          {d.sub && <span className="text-[12px] opacity-90 [overflow-wrap:anywhere]">{d.sub}</span>}
         </button>
       ))}
     </div>
+  );
+}
+
+/** Inside a door: one big row per screen or page. */
+function DoorView({ door, go }: { door: Door; go: (v: View) => void }) {
+  const row =
+    "flex min-h-16 w-full items-center gap-3 rounded-2xl border border-[var(--line)] bg-[var(--card)] px-4 py-3 text-left";
+  return (
+    <ul className="space-y-2" data-testid={`door-list-${door.id}`}>
+      {door.items.map((i) => {
+        const body = (
+          <>
+            <span aria-hidden className="text-3xl leading-none">
+              {i.icon}
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-lg font-bold">{i.te}</span>
+              {i.sub && <span className="block text-sm opacity-80">{i.sub}</span>}
+            </span>
+            <span aria-hidden className="text-xl opacity-60">
+              ›
+            </span>
+          </>
+        );
+        return (
+          <li key={i.te}>
+            {i.href ? (
+              <a href={i.href} className={row}>
+                {body}
+              </a>
+            ) : (
+              <button type="button" className={row} onClick={() => go(i.view!)}>
+                {body}
+              </button>
+            )}
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 
@@ -529,8 +496,7 @@ function Home({
           "radial-gradient(ellipse at 50% 0%, rgba(255,255,255,.65), transparent 60%), repeating-linear-gradient(90deg, rgba(120,104,78,.05) 0 2px, transparent 2px 46px)",
       }}
     >
-      {/* Scene: heading, the A doorway and gold pillar in ONE column (so the heading is centred over the whole board),
-          then five tiles. The priest sits on the floor below, never over a button. */}
+      {/* Scene: the gold arch with the name, then the four doors. The priest sits on the floor below, never over a button. */}
       <div
         className="rounded-3xl px-2 pb-3 pt-3"
         style={{
@@ -539,7 +505,6 @@ function Home({
         }}
       >
         <div className="mx-auto w-full max-w-[460px]">
-          {/* Heading: Telugu "సనాతన" only; the English AI is read by screen readers. */}
           <div className="rounded-t-[56px] p-1.5" style={{ background: GOLD }}>
             <div
               className="rounded-t-[50px] px-4 pb-2 pt-2 text-center text-[#fbeccb] shadow-[inset_0_0_0_1px_rgba(255,236,170,.4)]"
@@ -548,48 +513,13 @@ function Home({
               <div aria-hidden className="text-xl leading-none">
                 ॐ
               </div>
-              <h1 className="font-display text-[40px] font-bold leading-tight sm:text-6xl">
-                సనాతని AI
-              </h1>
+              <h1 className="font-display text-[40px] font-bold leading-tight sm:text-6xl">{BRAND.te}</h1>
+              <p className="text-sm font-semibold tracking-wide opacity-90" lang="en">
+                {BRAND.en}
+              </p>
             </div>
           </div>
-          <div className="mt-3 grid h-[420px] grid-cols-[2.1fr_.55fr_.55fr] gap-2.5 sm:h-[460px]">
-            <TempleShape go={go} />
-            <GoldPillar b={LEFT_PILLAR} go={go} />
-            <GoldPillar b={RIGHT_PILLAR} go={go} />
-          </div>
-          <TileRow go={go} />
-          <a
-            href="/temple/consult"
-            data-testid="consult-tile"
-            style={{ background: "#1f5a5a", boxShadow: `${GOLD_LINE}, 0 0 0 2px #d9b052` }}
-            className="mt-1.5 flex min-h-[64px] items-center justify-center gap-2 rounded-xl px-2 text-center text-[15px] font-bold text-[#f2f7f5]"
-          >
-            <span aria-hidden className="text-xl">🪷</span>
-            <span>సంప్రదింపులు</span>
-            <span className="text-[11px] font-normal opacity-85">వాస్తు · జ్యోతిష్యం · ముహూర్తాలు …</span>
-          </a>
-          {/* Two open pages (owner, 8 Dec 2026): anyone can use them without signing in. */}
-          <div className="mt-1.5 grid grid-cols-2 gap-1.5">
-            <a
-              href="/temple/yatra"
-              data-testid="yatra-tile"
-              style={{ background: TONE.green, boxShadow: `${GOLD_LINE}, 0 0 0 2px #d9b052` }}
-              className="flex min-h-[64px] flex-col items-center justify-center rounded-xl px-1 text-center text-[13px] font-bold leading-tight text-[#fbeccb]"
-            >
-              <span aria-hidden className="text-xl">🚩</span>
-              <span>తీర్థయాత్రల సహాయం</span>
-            </a>
-            <a
-              href="/temple/jyotisha"
-              data-testid="jyotisha-tile"
-              style={{ background: "#2c3f6b", boxShadow: `${GOLD_LINE}, 0 0 0 2px #d9b052` }}
-              className="flex min-h-[64px] flex-col items-center justify-center rounded-xl px-1 text-center text-[13px] font-bold leading-tight text-[#f2f4fa]"
-            >
-              <span aria-hidden className="text-xl">🔭</span>
-              <span>ఖగోళం · జ్యోతిష్యం</span>
-            </a>
-          </div>
+          <Doors go={go} />
         </div>
       </div>
 
@@ -616,7 +546,7 @@ function Home({
             </button>
           ) : (
             <p className="text-sm opacity-75">
-              🪔 ఈ రోజు సేవలు చూడటానికి “కార్యక్రమాలు” నొక్కండి
+              🪔 ఈ రోజు సేవలు, దర్శనం చూడటానికి “మన గుడి” నొక్కండి
             </p>
           )}
           {/* Pujari at the centre (8 Dec 2026): the Pujari opens his control; a devotee opens his temple's page.
@@ -625,7 +555,7 @@ function Home({
             onClick={() => go(isAdmin ? "pujari" : "temples")}
             className="min-h-12 w-full rounded-xl border-2 border-[#8a5a1c] bg-[#fbf3de] px-3 text-left font-semibold text-[#4a1a12]"
           >
-            {isAdmin ? "🛕 పూజారి గారూ — మీ గుడి నియంత్రణ" : "🛕 నా గుడి — పూజారి ప్రకటనలు, కార్యక్రమాలు, ఫొటోలు"}
+            {isAdmin ? "🔱 పూజారి గారూ — మీ పూజారి స్పేస్" : "🛕 నా గుడి — పూజారి ప్రకటనలు, కార్యక్రమాలు, ఫొటోలు"}
           </button>
         </div>
       </div>
@@ -649,18 +579,6 @@ function Home({
             className="min-h-11 rounded-full border border-[#cdbfa3] bg-[#faf7f0] px-4 font-semibold"
           >
             {OTHERS_BLOCK.icon} {OTHERS_BLOCK.te}
-          </button>
-          <button
-            onClick={() => go("mahadev")}
-            className="min-h-11 rounded-full border border-[#cdbfa3] bg-[#faf7f0] px-4 font-semibold"
-          >
-            🔱 మహాదేవ్
-          </button>
-          <button
-            onClick={() => go(ADMIN_BLOCK.id)}
-            className="min-h-11 rounded-full border border-[#cdbfa3] bg-[#faf7f0] px-4 font-semibold"
-          >
-            {ADMIN_BLOCK.icon} {ADMIN_BLOCK.te}
           </button>
           {isAdmin && (
             <a

@@ -23,9 +23,9 @@ describe("one app per role", () => {
   });
 });
 
-describe("AI for Sanatani (issue #593)", () => {
-  it("devotee app is branded AI for Sanatani and opens the temple space", () => {
-    expect(ROLE_APPS.devotee.name).toBe("AI for Sanatani");
+describe("Temple Doorway (issue #593; renamed 8 Dec 2026)", () => {
+  it("devotee app is branded Temple Doorway and opens the temple space", () => {
+    expect(ROLE_APPS.devotee.name).toBe("Temple Doorway");
     expect(roleAppStart("devotee")).toBe("/temple/space?source=app");
   });
   it("Android test app has its own id and opens the temple space", () => {

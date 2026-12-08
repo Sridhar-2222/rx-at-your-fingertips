@@ -25,7 +25,7 @@ function OpenShell({ title, sub, pal, children }: { title: string; sub: string; 
               ← వెనుకకు
             </button>
             <a className="inline-flex min-h-11 items-center rounded-full border border-current/30 px-4 text-sm font-semibold" href="/temple/space">
-              🏠 సనాతని AI
+              🏠 గుడి వాకిలి
             </a>
             <a
               className="ml-auto inline-flex min-h-11 items-center rounded-full border border-current/30 px-4 text-sm font-semibold"
@@ -72,7 +72,7 @@ export function YatraPage() {
         <ul className="mt-1 list-inside list-disc text-sm">
           <li>వెళ్ళే గుడులను వరుసగా ప్రణాళిక వేసుకోండి — WhatsApp లో కుటుంబానికి పంపండి, Maps లో దారి.</li>
           <li>మీ దగ్గరలోని గుడులు చూడండి.</li>
-          <li>సహాయం అడగండి — పూజారి గారు లేదా సనాతని AI సహాయ బృందం సంప్రదిస్తారు.</li>
+          <li>సహాయం అడగండి — పూజారి గారు లేదా గుడి వాకిలి సహాయ బృందం సంప్రదిస్తారు.</li>
         </ul>
         <p className="mt-2 text-xs opacity-75">దర్శనం టికెట్లు, గదులు ఆలయ అధికారిక వెబ్‌సైట్‌లోనే బుక్ చేసుకోండి. ఇక్కడ డబ్బు తీసుకోము.</p>
       </Card>

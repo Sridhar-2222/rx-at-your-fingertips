@@ -1,7 +1,7 @@
-# AI for Sanatani — Android test app and iPhone set-up (issue #593)
+# Temple Doorway (గుడి వాకిలి; was "AI for Sanatani") — Android test app and iPhone set-up (issue #593)
 
 A separate app for devotees, priests and temple committees that opens straight into the temple space
-(`https://rx-fingertip.lovable.app/temple/space`). App id `com.rxfingertip.sanatani`, name "AI for Sanatani", maroon/saffron icon.
+(`https://rx-fingertip.lovable.app/temple/space`). App id `com.rxfingertip.sanatani`, name "Temple Doorway", maroon/saffron icon.
 It installs **next to** Rx Fingertip (`com.rxfingertip.app`, `android-shell/`) and Rx Desk (`com.rxfingertip.rxdesk`) and never replaces them.
 Same sign-in, database and screens as the website: nothing new to host or pay for.
 

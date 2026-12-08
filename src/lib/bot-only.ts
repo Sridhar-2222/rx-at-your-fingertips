@@ -172,12 +172,13 @@ export const botOnlyText: {
   groups: [
     {
       icon: "🕉️",
-      name: { en: "Sanatani AI", te: "సనాతని AI" },
+      name: { en: "Temple Doorway", te: "గుడి వాకిలి" },
       does: {
         en: "Temples, prayers, knowledge and daily guidance",
         te: "గుళ్లు, ప్రార్థన, జ్ఞానం, రోజువారీ మార్గదర్శనం",
       },
       to: "/temple/space",
+      // The live bot still answers this word; a new word waits for the coordinator's next bot release.
       word: "Hi Sanatana AI",
       tone: ["#c2410c", "#9f1239"],
     },

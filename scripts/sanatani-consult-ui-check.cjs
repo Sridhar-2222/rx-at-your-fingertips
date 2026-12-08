@@ -57,10 +57,12 @@ function answer(fn, body) {
   const ok = (name, cond) => { console.log(`${cond ? "PASS" : "FAIL"} ${name}`); if (!cond) process.exitCode = 1; };
 
   await page.goto(`${BASE}/temple/space`);
-  await page.waitForSelector('[data-testid="consult-tile"]');
-  ok("home shows the Consultations tile", await page.isVisible('[data-testid="consult-tile"]'));
+  await page.waitForSelector('[data-testid="door-sanatani"]');
+  await page.click('[data-testid="door-sanatani"]');
+  await page.waitForSelector('[data-testid="door-list-sanatani"] a[href="/temple/consult"]');
+  ok("the సనాతని door lists Consultations", await page.isVisible('[data-testid="door-list-sanatani"] a[href="/temple/consult"]'));
   await shot("01-home-tile");
-  await page.click('[data-testid="consult-tile"]');
+  await page.click('[data-testid="door-list-sanatani"] a[href="/temple/consult"]');
   await page.waitForURL(/\/temple\/consult/);
   await page.waitForLoadState("networkidle"); // let the page come alive before tapping
   for (const t of ["వాస్తు", "జ్యోతిష్యం", "ఖగోళ శాస్త్రం", "ముహూర్తాలు", "పంచాంగం", "క్రతువులు", "పూజా విధానాలు", "యోగం · ధ్యానం", "తీర్థయాత్రలు", "ధర్మ సందేహాలు", "జీవన విధానం", "భక్తి సంగీతం", "ఇతర సంప్రదింపులు"])

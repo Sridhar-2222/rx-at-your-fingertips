@@ -101,14 +101,17 @@ export function TemplesView({
   keyId,
   temples = [],
   act,
+  initial = "local",
 }: {
   pub: Pub;
   go: (v: View) => void;
   keyId?: string | null;
   temples?: Place[];
   act?: Act;
+  /** The తీర్థయాత్రలు door opens the famous kshetras tab first. */
+  initial?: "local" | "national";
 }) {
-  const [tab, setTab] = useState<"local" | "national">("local");
+  const [tab, setTab] = useState<"local" | "national">(initial);
   const t = pub?.temple;
   const photos = (pub?.media ?? []).filter((m) => m.kind === "photo").slice(0, 4);
   const tabs = (
@@ -740,7 +743,7 @@ export function PilgrimageView({ act, temples = [] }: { act: Act; temples?: Plac
       <Card>
         <p className="mb-2">
           ఏ క్షేత్రానికి వెళ్ళాలి? ఎప్పుడు, ఎంతమంది? మీ అవసరం రాయండి. ఆ ఆలయ పూజారి గారు, లేదా
-          పూజారి లేని చోట సనాతని AI సహాయ బృందం మిమ్మల్ని సంప్రదిస్తారు. పంపడానికి WhatsApp సైన్ ఇన్ కావాలి.
+          పూజారి లేని చోట గుడి వాకిలి సహాయ బృందం మిమ్మల్ని సంప్రదిస్తారు. పంపడానికి WhatsApp సైన్ ఇన్ కావాలి.
         </p>
         <textarea
           className={`${FIELD} mb-2`}
@@ -804,7 +807,7 @@ export function DevoteesView({
         </p>
         <button
           className={`${SOFT} mt-2`}
-          onClick={() => void share("సనాతని AI", pub?.temple?.name ?? "")}
+          onClick={() => void share("గుడి వాకిలి", pub?.temple?.name ?? "")}
         >
           📤 స్నేహితులకు పంపండి
         </button>

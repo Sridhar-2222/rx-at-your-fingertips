@@ -12,7 +12,7 @@ export const ROLE_APPS: Record<RoleId, RoleApp> = {
   employer: { name: "Bharose Employers", short: "Employers", te: "భరోసే ఎంప్లాయర్స్" },
   kids: { name: "Bharose Kids", short: "Kids", te: "భరోసే పిల్లలు" },
   youth: { name: "Bharose Circles", short: "Circles", te: "భరోసే సర్కిల్స్" },
-  devotee: { name: "AI for Sanatani", short: "Sanatani", te: "సనాతని AI" }, // issue #593 branding
+  devotee: { name: "Temple Doorway", short: "Temple", te: "గుడి వాకిలి" }, // owner, 8 Dec 2026 (was "AI for Sanatani", issue #593)
   parents: { name: "Bharose Family", short: "Family", te: "భరోసే కుటుంబం" },
   life: { name: "Bharose Life", short: "Life", te: "భరోసే జీవితం" },
   parentkids: { name: "Bharose Parents", short: "Parents", te: "భరోసే తల్లిదండ్రులు" },
