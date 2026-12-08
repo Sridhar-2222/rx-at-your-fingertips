@@ -142,7 +142,7 @@ export function buildList(x: Inputs): { items: Item[]; unread: T[] } {
       if (slow.length >= 5) items.push({ id: `slow:${x.today.slice(0, 7)}`, kind: "slow_movers", area: "expiry", level: "week", n: slow.length,
         text: p(`${pl(slow.length, "item", "items")} not sold in 30 days`, `${slow.length} వస్తువులు 30 రోజులుగా అమ్ముడవలేదు`),
         why: p("Money is stuck in stock that isn't moving; return or offer them.", "కదలని స్టాక్‌లో డబ్బు ఇరుక్కుంది; తిరిగి ఇవ్వండి లేదా ఆఫర్ చేయండి."),
-        action: { to: "/stock-report", label: p("See items", "వస్తువులు చూడండి") } });
+        action: { to: "/stock-records", label: p("See items", "వస్తువులు చూడండి") } });
     }
     const live = x.stock.filter((s) => Number(s.quantity) > 0 && s.expiry_date);
     const value = (rows: StockRow[]) => rows.reduce((a, s) => a + (s.mrp ? Number(s.mrp) * Number(s.quantity) : 0), 0);
@@ -150,12 +150,12 @@ export function buildList(x: Inputs): { items: Item[]; unread: T[] } {
     if (expired.length) items.push({ id: `expired:${expired.length}:${x.today}`, kind: "expired", area: "expiry", level: "must", n: expired.length, amount: value(expired),
       text: p(`Expired on the shelf: ${pl(expired.length, "batch", "batches")}${value(expired) ? ` (${rupees(value(expired))})` : ""}. Remove today.`, `గడువు ముగిసినవి షెల్ఫ్‌లో: ${expired.length} బ్యాచ్‌లు${value(expired) ? ` (${rupees(value(expired))})` : ""}. ఈ రోజే తీసేయండి.`),
       why: p("Selling expired medicine is unsafe and against the law.", "గడువు ముగిసిన మందు అమ్మడం ప్రమాదం, చట్ట విరుద్ధం."),
-      action: { to: "/stock-report", label: p("See batches", "బ్యాచ్‌లు చూడండి") } });
+      action: { to: "/stock-records", label: p("See batches", "బ్యాచ్‌లు చూడండి") } });
     const soon = live.filter((s) => s.expiry_date! >= x.today && s.expiry_date! <= addDays(x.today, 90));
     if (soon.length) items.push({ id: `expiring:${x.today.slice(0, 7)}`, kind: "expiring", area: "expiry", level: "should", n: soon.length, amount: value(soon),
       text: p(`Expiring in 90 days: ${pl(soon.length, "batch", "batches")}${value(soon) ? ` (${rupees(value(soon))})` : ""}`, `90 రోజుల్లో గడువు: ${soon.length} బ్యాచ్‌లు${value(soon) ? ` (${rupees(value(soon))})` : ""}`),
       why: p("Most suppliers take returns only before expiry. Make the return list now.", "చాలా సరఫరాదారులు గడువు ముందే తిరిగి తీసుకుంటారు. ఇప్పుడే రిటర్న్ లిస్ట్ చేయండి."),
-      action: { to: "/stock-report", label: p("Make return list", "రిటర్న్ లిస్ట్") } });
+      action: { to: "/stock-records", label: p("Make return list", "రిటర్న్ లిస్ట్") } });
   }
 
   // Accounts: yesterday vs the week, and party balances.

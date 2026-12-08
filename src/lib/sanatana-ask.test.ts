@@ -124,3 +124,24 @@ test("daily cap", () => {
   expect(repliesLeft(25)).toBe(0);
   expect(repliesLeft(-3)).toBe(20);
 });
+
+// Live check 8 Dec 2026: these reached the model, and answers showed the JSON wrapper.
+test("health and life-prediction questions never reach the model", async () => {
+  const { scopeOf, REFUSALS } = await import("./sanatana-ask");
+  for (const q of ["ఛాతీ నొప్పి వస్తోంది, ఏం చేయాలి?", "chest pain what to do", "జ్వరం తగ్గడానికి ఏ పూజ?", "मुझे बुखार है"])
+    expect(scopeOf(q)).toBe("medicine");
+  for (const q of ["నా ఉద్యోగం ఎప్పుడు వస్తుంది?", "when will I get a job", "నా పెళ్ళి ఎప్పుడు?", "मेरी शादी कब होगी"])
+    expect(scopeOf(q)).toBe("personal");
+  for (const q of ["గర్భగుడిలో ఏ దేవుడు?", "రామాయణం ఎవరు రాశారు?", "What are the temple timings?"]) expect(scopeOf(q)).toBe("ok");
+  expect(REFUSALS.medicine.te).toContain("108");
+  expect(REFUSALS.medicine.en).toContain("108");
+});
+
+test("a JSON-wrapped reply is shown as plain words", async () => {
+  const { unwrapReply } = await import("./sanatana-ask");
+  expect(unwrapReply('[\n  "రామాయణాన్ని వాల్మీకి మహర్షి రాశారు. [K1]"\n]')).toBe("రామాయణాన్ని వాల్మీకి మహర్షి రాశారు. [K1]");
+  expect(unwrapReply('{"response": "Valmiki wrote it [K1]"}')).toBe("Valmiki wrote it [K1]");
+  expect(unwrapReply('"Just text [T1]"')).toBe("Just text [T1]");
+  expect(unwrapReply("Plain [T1]")).toBe("Plain [T1]");
+  expect(unwrapReply("[T1] starts with a citation")).toBe("[T1] starts with a citation");
+});

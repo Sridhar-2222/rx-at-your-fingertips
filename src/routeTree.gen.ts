@@ -71,6 +71,7 @@ import { Route as AuthenticatedCompanionRouteImport } from './routes/_authentica
 import { Route as AuthenticatedCustomerAppRouteImport } from './routes/_authenticated/customer-app'
 import { Route as AuthenticatedDailySummaryRouteImport } from './routes/_authenticated/daily-summary'
 import { Route as AuthenticatedDirectoryAdminRouteImport } from './routes/_authenticated/directory-admin'
+import { Route as AuthenticatedExpiryRegisterRouteImport } from './routes/_authenticated/expiry-register'
 import { Route as AuthenticatedFeaturesRouteImport } from './routes/_authenticated/features'
 import { Route as AuthenticatedGstBooksRouteImport } from './routes/_authenticated/gst-books'
 import { Route as AuthenticatedGstInvoiceRouteImport } from './routes/_authenticated/gst-invoice'
@@ -562,6 +563,12 @@ const AuthenticatedDirectoryAdminRoute =
   AuthenticatedDirectoryAdminRouteImport.update({
     id: '/directory-admin',
     path: '/directory-admin',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedExpiryRegisterRoute =
+  AuthenticatedExpiryRegisterRouteImport.update({
+    id: '/expiry-register',
+    path: '/expiry-register',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedFeaturesRoute = AuthenticatedFeaturesRouteImport.update({
@@ -1547,6 +1554,7 @@ export interface FileRoutesByFullPath {
   '/customer-app': typeof AuthenticatedCustomerAppRoute
   '/daily-summary': typeof AuthenticatedDailySummaryRoute
   '/directory-admin': typeof AuthenticatedDirectoryAdminRoute
+  '/expiry-register': typeof AuthenticatedExpiryRegisterRoute
   '/features': typeof AuthenticatedFeaturesRoute
   '/gst-books': typeof AuthenticatedGstBooksRoute
   '/gst-invoice': typeof AuthenticatedGstInvoiceRoute
@@ -1783,6 +1791,7 @@ export interface FileRoutesByTo {
   '/customer-app': typeof AuthenticatedCustomerAppRoute
   '/daily-summary': typeof AuthenticatedDailySummaryRoute
   '/directory-admin': typeof AuthenticatedDirectoryAdminRoute
+  '/expiry-register': typeof AuthenticatedExpiryRegisterRoute
   '/features': typeof AuthenticatedFeaturesRoute
   '/gst-books': typeof AuthenticatedGstBooksRoute
   '/gst-invoice': typeof AuthenticatedGstInvoiceRoute
@@ -2021,6 +2030,7 @@ export interface FileRoutesById {
   '/_authenticated/customer-app': typeof AuthenticatedCustomerAppRoute
   '/_authenticated/daily-summary': typeof AuthenticatedDailySummaryRoute
   '/_authenticated/directory-admin': typeof AuthenticatedDirectoryAdminRoute
+  '/_authenticated/expiry-register': typeof AuthenticatedExpiryRegisterRoute
   '/_authenticated/features': typeof AuthenticatedFeaturesRoute
   '/_authenticated/gst-books': typeof AuthenticatedGstBooksRoute
   '/_authenticated/gst-invoice': typeof AuthenticatedGstInvoiceRoute
@@ -2259,6 +2269,7 @@ export interface FileRouteTypes {
     | '/customer-app'
     | '/daily-summary'
     | '/directory-admin'
+    | '/expiry-register'
     | '/features'
     | '/gst-books'
     | '/gst-invoice'
@@ -2495,6 +2506,7 @@ export interface FileRouteTypes {
     | '/customer-app'
     | '/daily-summary'
     | '/directory-admin'
+    | '/expiry-register'
     | '/features'
     | '/gst-books'
     | '/gst-invoice'
@@ -2732,6 +2744,7 @@ export interface FileRouteTypes {
     | '/_authenticated/customer-app'
     | '/_authenticated/daily-summary'
     | '/_authenticated/directory-admin'
+    | '/_authenticated/expiry-register'
     | '/_authenticated/features'
     | '/_authenticated/gst-books'
     | '/_authenticated/gst-invoice'
@@ -3463,6 +3476,13 @@ declare module '@tanstack/react-router' {
       path: '/directory-admin'
       fullPath: '/directory-admin'
       preLoaderRoute: typeof AuthenticatedDirectoryAdminRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/expiry-register': {
+      id: '/_authenticated/expiry-register'
+      path: '/expiry-register'
+      fullPath: '/expiry-register'
+      preLoaderRoute: typeof AuthenticatedExpiryRegisterRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/features': {
@@ -4700,6 +4720,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedCustomerAppRoute: typeof AuthenticatedCustomerAppRoute
   AuthenticatedDailySummaryRoute: typeof AuthenticatedDailySummaryRoute
   AuthenticatedDirectoryAdminRoute: typeof AuthenticatedDirectoryAdminRoute
+  AuthenticatedExpiryRegisterRoute: typeof AuthenticatedExpiryRegisterRoute
   AuthenticatedFeaturesRoute: typeof AuthenticatedFeaturesRoute
   AuthenticatedGstBooksRoute: typeof AuthenticatedGstBooksRoute
   AuthenticatedGstInvoiceRoute: typeof AuthenticatedGstInvoiceRoute
@@ -4819,6 +4840,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedCustomerAppRoute: AuthenticatedCustomerAppRoute,
   AuthenticatedDailySummaryRoute: AuthenticatedDailySummaryRoute,
   AuthenticatedDirectoryAdminRoute: AuthenticatedDirectoryAdminRoute,
+  AuthenticatedExpiryRegisterRoute: AuthenticatedExpiryRegisterRoute,
   AuthenticatedFeaturesRoute: AuthenticatedFeaturesRoute,
   AuthenticatedGstBooksRoute: AuthenticatedGstBooksRoute,
   AuthenticatedGstInvoiceRoute: AuthenticatedGstInvoiceRoute,
