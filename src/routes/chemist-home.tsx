@@ -4,23 +4,25 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { CHEMIST_TILES, visibleTiles } from "@/lib/home-nav";
 import { chatLink } from "@/lib/role-shell";
+import { getColorForRole } from "@/lib/role-colors";
 
 export const Route = createFileRoute("/chemist-home")({
   head: () => ({ meta: [{ title: "కెమిస్ట్ AI" }, { name: "robots", content: "noindex" }, { name: "referrer", content: "no-referrer" }] }),
   component: Home,
 });
 
-const tile = "flex min-h-24 flex-col items-center justify-center rounded-2xl border border-white/10 bg-[#1f242b] p-3 text-center font-bold text-white";
+const chemistColor = getColorForRole("chemist");
 
 function Home() {
   const [demo, setDemo] = useState(false);
   useEffect(() => { document.documentElement.lang = "te"; setDemo(new URLSearchParams(window.location.search).get("demo") === "1"); }, []);
   const tiles = visibleTiles(CHEMIST_TILES, demo);
+  const tile = `flex min-h-24 flex-col items-center justify-center rounded-2xl border-2 ${chemistColor.border} bg-black/40 p-3 text-center font-bold ${chemistColor.text}`;
   return (
-    <main className="mx-auto flex min-h-[100dvh] max-w-md flex-col bg-[#15181d] text-white">
-      <header className="flex items-center justify-between px-4 pb-2 pt-4">
+    <main className="mx-auto flex min-h-[100dvh] max-w-md flex-col bg-black text-white">
+      <header className="flex items-center justify-between px-4 pb-2 pt-4" style={{ background: `linear-gradient(135deg, ${chemistColor.dark} 0%, ${chemistColor.primary} 100%)` }}>
         <h1 className="text-2xl font-bold">కెమిస్ట్ AI</h1>
-        <a href={chatLink("Hi Chemist AI")} className="flex min-h-11 items-center rounded-full bg-[#25a35a] px-4 text-sm font-bold">WhatsApp</a>
+        <a href={chatLink("Hi Chemist AI")} className={`flex min-h-11 items-center rounded-full ${chemistColor.bg} px-4 text-sm font-bold text-white`}>WhatsApp</a>
       </header>
       <div className="grid grid-cols-2 gap-3 p-4">
         {tiles.map((i) => i.status === "planned"
