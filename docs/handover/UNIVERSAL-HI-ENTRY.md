@@ -14,11 +14,11 @@ new and existing users … no WhatsApp → app → WhatsApp loops … preserve s
   `deps.entry` now also counts as a service so the entry step always runs.
 - App `go.$code.tsx`: a used, expired or malformed code opens `/work` instead of the error + "Back to WhatsApp" dead end.
   First entry still asks for the PIN once; private tiles on `/work` still need sign-in (number + PIN). Auth unchanged.
-- `wa_go_path_ok` (migration 20261207170000, not applied) and `GO_PATHS` now include `/work`.
+- `wa_go_path_ok` (migration 20261208054413, not applied) and `GO_PATHS` now include `/work`.
 
 ## Not done here (needs the owner's OK)
 
-1. Apply migration 20261207170000_wa_go_role_screens (without it the bot falls back to the plain public /work link).
+1. Apply migration 20261208054413_wa_go_role_screens (without it the bot falls back to the plain public /work link).
 2. Publish the app (go page fallback).
 3. Coordinator deploys bot v104 (whatsapp/smooth-responder-v36 on this branch).
 4. Real test: send Hi from a number that has never written to the bot; tap the button; check it opens /work signed in,

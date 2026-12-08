@@ -1,6 +1,6 @@
 -- Every Hi-list role button sends a signed-in /go link (owner, 7 Dec 2026: "Send all role links with sign-in to the
 -- Coordinator"). Adds the role screens that were only reachable by plain links: Jobs/Employers zone, Circles screens,
--- Circles, Sanatana AI. NOT applied; apply together with the Coordinator's bot release.
+-- Circles, Sanatana AI, and /work (Bharose AI home, universal Hi). LIVE 8 Dec 2026 (owner "apply the migration and publish").
 -- Rollback: re-run 20261206184308_wa_go_work_pages.sql.
 
 create or replace function public.wa_go_path_ok(p_path text)
