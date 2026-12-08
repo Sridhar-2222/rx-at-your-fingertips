@@ -104,8 +104,212 @@ revoke all on function public.wa_go_path_ok(text) from public, anon, authenticat
 grant execute on function public.wa_go_path_ok(text) to service_role;
 
 $rxf_dry_3$;
-  -- ===== tests 10_patient_qr_preorders.sql =====
+  -- ===== migration 20261207120000_wa_biz_bot.sql =====
   EXECUTE $rxf_dry_4$
+-- 7 Dec 2026 (owner "keep all" on the 7 WhatsApp Business screens, Dept 02): the bot's Business menu.
+-- ADDITIVE ONLY: five service-role functions + one more allowed bot step name ('biz') in wa_pending. No table, policy,
+-- grant or data change.
+-- Each one becomes the person linked to the WhatsApp number (wa_act_as) and then uses the SAME checks the Business page
+-- uses (customer_vault.is_member, save_catalog_item, set_order_status), so the bot can never do more than the page.
+-- Rollback:
+--   drop function public.wa_biz_mine(text); drop function public.wa_biz_summary(text, uuid);
+--   drop function public.wa_biz_catalog_add(text, uuid, text, bigint, text); drop function public.wa_biz_orders(text, uuid);
+--   drop function public.wa_biz_order_ready(text, uuid, uuid);
+--   delete from public.wa_pending where action = 'biz'; then re-add wa_pending_action_check without 'biz'.
+BEGIN;
+
+-- The Business menu keeps its one waiting step (e.g. "send the item photo") in wa_pending like every other bot step.
+ALTER TABLE public.wa_pending DROP CONSTRAINT IF EXISTS wa_pending_action_check;
+ALTER TABLE public.wa_pending ADD CONSTRAINT wa_pending_action_check
+  CHECK (action = ANY (ARRAY['order','pick_shop','save_media','item_category','seva','shop','vault_hold','vault_pick','find','hj_resume','hj_jobs','chem','mock','biz']::text[]));
+
+-- Businesses this number's account belongs to (owner, admin, staff). health = linked to a Fingertip health shop or tagged
+-- medical/pharmacy/hospital/clinic: orders for these never go through WhatsApp (rule 00), only the page.
+CREATE OR REPLACE FUNCTION public.wa_biz_mine(p_number text)
+RETURNS TABLE(business_id uuid, name text, role text, health boolean)
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+DECLARE uid uuid;
+BEGIN
+  uid := public.wa_act_as(p_number);
+  IF uid IS NULL THEN RETURN; END IF;
+  RETURN QUERY
+    SELECT b.id, b.name, m.role,
+      (b.fingertip_business_id IS NOT NULL
+        OR EXISTS (SELECT 1 FROM unnest(coalesce(b.tags, '{}'::text[])) t
+                   WHERE t ~* '(medic|pharma|chemist|drug|hospital|clinic|మెడికల్|ఫార్మసీ|హాస్పిటల్|క్లినిక్|మందు)'))
+    FROM customer_vault.business_members m JOIN customer_vault.businesses b ON b.id = m.business_id
+    WHERE m.user_id = uid
+    ORDER BY b.created_at DESC
+    LIMIT 9;
+END $$;
+
+-- Today's numbers for one business (India date) + catalogue size + join code. Members only.
+CREATE OR REPLACE FUNCTION public.wa_biz_summary(p_number text, p_business uuid)
+RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+DECLARE today date := (now() AT TIME ZONE 'Asia/Kolkata')::date; v_code text;
+BEGIN
+  IF public.wa_act_as(p_number) IS NULL THEN RAISE EXCEPTION 'not_linked'; END IF;
+  IF NOT customer_vault.is_member(p_business) THEN RAISE EXCEPTION 'not_allowed'; END IF;
+  -- The join code is for owner/admin only (the page's own rule); staff get no share link.
+  IF coalesce(customer_vault.member_role(p_business), '') IN ('owner', 'admin') THEN v_code := customer_vault.business_join_code(p_business); END IF;
+  RETURN jsonb_build_object(
+    'name', (SELECT name FROM customer_vault.businesses WHERE id = p_business),
+    'orders_today', (SELECT count(*) FROM customer_vault.biz_orders o WHERE o.business_id = p_business
+                      AND (o.created_at AT TIME ZONE 'Asia/Kolkata')::date = today),
+    'waiting', (SELECT count(*) FROM customer_vault.biz_orders o WHERE o.business_id = p_business AND o.status IN ('requested', 'accepted')),
+    'new_customers', (SELECT count(*) FROM customer_vault.customer_links l WHERE l.business_id = p_business
+                      AND l.status = 'active' AND (l.consent_at AT TIME ZONE 'Asia/Kolkata')::date = today),
+    'received_today_paise', (SELECT coalesce(sum(e.amount_paise), 0) FROM customer_vault.khata_events e WHERE e.business_id = p_business
+                      AND e.kind = 'receipt' AND e.status = 'posted' AND e.entry_date = today),
+    'received_today_count', (SELECT count(*) FROM customer_vault.khata_events e WHERE e.business_id = p_business
+                      AND e.kind = 'receipt' AND e.status = 'posted' AND e.entry_date = today),
+    'items', (SELECT count(*) FROM customer_vault.catalog_items c WHERE c.business_id = p_business),
+    'join_code', v_code);
+END $$;
+
+-- Catalogue: one item by name + price (+ a photo the bot already stored at catalog-media/<business>/<uuid>.<ext>).
+CREATE OR REPLACE FUNCTION public.wa_biz_catalog_add(p_number text, p_business uuid, p_name text, p_price_paise bigint, p_photo_path text)
+RETURNS uuid LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+BEGIN
+  IF public.wa_act_as(p_number) IS NULL THEN RAISE EXCEPTION 'not_linked'; END IF;
+  IF p_photo_path IS NOT NULL AND (p_photo_path NOT LIKE p_business::text || '/%' OR p_photo_path LIKE '%..%'
+      OR p_photo_path !~ '\.(jpg|jpeg|png|webp)$') THEN RAISE EXCEPTION 'bad_path'; END IF;
+  RETURN customer_vault.save_catalog_item(p_business, NULL, p_name, p_price_paise, NULL, 'WhatsApp', p_photo_path, NULL, NULL, true);
+END $$;
+
+-- Open orders, newest first (max 9). Only counts and codes: no customer name or phone goes into the chat.
+CREATE OR REPLACE FUNCTION public.wa_biz_orders(p_number text, p_business uuid)
+RETURNS TABLE(id uuid, number int, status text, lines int, total_paise bigint, customer_code text)
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+BEGIN
+  IF public.wa_act_as(p_number) IS NULL THEN RAISE EXCEPTION 'not_linked'; END IF;
+  IF NOT customer_vault.is_member(p_business) THEN RAISE EXCEPTION 'not_allowed'; END IF;
+  RETURN QUERY
+    SELECT o.id, o.number, o.status, jsonb_array_length(o.lines), o.total_paise,
+      'CU-' || upper(substr(replace(o.customer_id::text, '-', ''), 1, 4))
+    FROM customer_vault.biz_orders o
+    WHERE o.business_id = p_business AND o.status IN ('requested', 'quoted', 'accepted', 'ready')
+    ORDER BY o.updated_at DESC
+    LIMIT 9;
+END $$;
+
+-- Mark an accepted order ready (the page's own rule decides; the bot only asks).
+CREATE OR REPLACE FUNCTION public.wa_biz_order_ready(p_number text, p_business uuid, p_order uuid)
+RETURNS text LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+BEGIN
+  IF public.wa_act_as(p_number) IS NULL THEN RAISE EXCEPTION 'not_linked'; END IF;
+  IF NOT EXISTS (SELECT 1 FROM customer_vault.biz_orders WHERE id = p_order AND business_id = p_business) THEN RAISE EXCEPTION 'not_found'; END IF;
+  RETURN customer_vault.set_order_status(p_order, 'ready');
+END $$;
+
+REVOKE ALL ON FUNCTION public.wa_biz_mine(text), public.wa_biz_summary(text, uuid), public.wa_biz_catalog_add(text, uuid, text, bigint, text),
+  public.wa_biz_orders(text, uuid), public.wa_biz_order_ready(text, uuid, uuid) FROM public, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.wa_biz_mine(text), public.wa_biz_summary(text, uuid), public.wa_biz_catalog_add(text, uuid, text, bigint, text),
+  public.wa_biz_orders(text, uuid), public.wa_biz_order_ready(text, uuid, uuid) TO service_role;
+COMMIT;
+
+$rxf_dry_4$;
+  -- ===== migration 20261208100000_temple_pujari_circle.sql =====
+  EXECUTE $rxf_dry_5$
+-- Sanatani AI · Pujari's devotee circle (🟤 SX, 8 Dec 2026). ADDITIVE ONLY; nothing existing is redefined.
+-- Owner, 8 Dec 2026: "make it Pujari centric now, the whole plan, with circles" → "Both" (devotee circles + bug circles)
+-- → "Plan, then build on a branch". NOT applied: needs the owner's OK (reserved in docs/RELEASE-REGISTER.md).
+-- Decisions:
+--   * A devotee joins the circle of a temple (its Pujari). Joining is the devotee's own choice; leaving is one tap.
+--   * The Pujari (temple_space_admin) sees how many are in the circle, how many joined in the last 7 days and their
+--     display names. Never phone numbers: contact still goes only through the existing help/booking paths.
+--   * A devotee may be in at most 20 circles. Hidden temples drop out of every list.
+--   * Visitors see only the count (temple_space_circle_public). Everything else needs the Temple Doorway device key.
+--   * This circle is the temple's. It does not replace the consultant circle (sc_*) or groups (gr_*); see
+--     docs/workspace/overlaps.md item 18 (one circle model is still for the owner to decide).
+-- Rollback (nothing else depends on it):
+--   drop function if exists public.temple_space_circle_public(uuid), public.temple_space_circle_do(text, text, uuid);
+--   drop table if exists public.temple_space_circle;
+
+create table if not exists public.temple_space_circle (
+  temple_id uuid not null references public.temple_temples(id) on delete cascade,
+  phone_e164 text not null references public.temple_bot_users(phone_e164) on delete cascade,
+  joined_at timestamptz not null default now(),
+  primary key (temple_id, phone_e164)
+);
+create index if not exists temple_space_circle_phone on public.temple_space_circle (phone_e164, joined_at desc);
+
+alter table public.temple_space_circle enable row level security;
+revoke all on public.temple_space_circle from anon, authenticated;
+grant all on public.temple_space_circle to service_role;
+
+-- Public: only the number of devotees in a temple's circle (0 for a hidden or unknown temple).
+create or replace function public.temple_space_circle_public(p_temple uuid) returns integer
+language sql stable security definer set search_path = public as $$
+  select count(*)::int from public.temple_space_circle c join public.temple_temples t on t.id = c.temple_id
+  where c.temple_id = p_temple and not t.hidden;
+$$;
+
+-- Signed-in (device key): mine / status / join / leave for devotees, members for the temple's Pujari.
+create or replace function public.temple_space_circle_do(p_token text, p_op text, p_temple uuid default null) returns jsonb
+language plpgsql security definer set search_path = public, extensions as $$
+declare v text := public.temple_phone(p_token);
+begin
+  if not exists (select 1 from public.temple_bot_users where phone_e164 = v) then raise exception 'not_signed_in'; end if;
+
+  if p_op = 'mine' then
+    -- My circles, newest first: temple, members, live darshan now, and the next special programme or latest notice.
+    return coalesce((select jsonb_agg(x order by x->>'joined_at' desc) from (
+      select jsonb_build_object(
+        'id', t.id, 'name', t.name, 'town', t.town, 'joined_at', c.joined_at,
+        'members', (select count(*) from public.temple_space_circle m where m.temple_id = t.id),
+        'live', (select count(*) from public.temple_events e where e.temple_id = t.id and e.is_public and e.status = 'live' and e.expires_at > now()),
+        'next', (select jsonb_build_object('title', p.title, 'kind', p.kind, 'starts_at', p.starts_at)
+                 from public.temple_space_posts p where p.temple_id = t.id and p.status = 'published'
+                   and (p.starts_at is null or p.starts_at > now() - interval '6 hours')
+                 order by (p.starts_at is null), p.starts_at, p.created_at desc limit 1),
+        'pujari', public.temple_space_admin(v, t.id)) x
+      from public.temple_space_circle c join public.temple_temples t on t.id = c.temple_id
+      where c.phone_e164 = v and not t.hidden) s), '[]'::jsonb);
+  end if;
+
+  if not exists (select 1 from public.temple_temples where id = p_temple and not hidden) then raise exception 'no_temple'; end if;
+
+  if p_op = 'status' then
+    return jsonb_build_object('in', exists (select 1 from public.temple_space_circle where temple_id = p_temple and phone_e164 = v),
+      'members', public.temple_space_circle_public(p_temple), 'pujari', public.temple_space_admin(v, p_temple));
+  end if;
+
+  if p_op = 'join' then
+    if not exists (select 1 from public.temple_space_circle where temple_id = p_temple and phone_e164 = v)
+       and (select count(*) from public.temple_space_circle where phone_e164 = v) >= 20 then
+      raise exception 'too_many';
+    end if;
+    insert into public.temple_space_circle(temple_id, phone_e164) values (p_temple, v) on conflict do nothing;
+    return jsonb_build_object('ok', true, 'members', public.temple_space_circle_public(p_temple));
+  end if;
+
+  if p_op = 'leave' then
+    delete from public.temple_space_circle where temple_id = p_temple and phone_e164 = v;
+    return jsonb_build_object('ok', true, 'members', public.temple_space_circle_public(p_temple));
+  end if;
+
+  if p_op = 'members' then
+    if not public.temple_space_admin(v, p_temple) then raise exception 'not_pujari'; end if;
+    return jsonb_build_object(
+      'count', public.temple_space_circle_public(p_temple),
+      'week', (select count(*) from public.temple_space_circle where temple_id = p_temple and joined_at > now() - interval '7 days'),
+      'names', coalesce((select jsonb_agg(jsonb_build_object('name', coalesce(nullif(btrim(u.display_name), ''), 'భక్తులు'), 'joined_at', s.joined_at)
+                 order by s.joined_at desc)
+               from (select * from public.temple_space_circle where temple_id = p_temple order by joined_at desc limit 200) s
+               join public.temple_bot_users u on u.phone_e164 = s.phone_e164), '[]'::jsonb));
+  end if;
+
+  raise exception 'bad_op';
+end;
+$$;
+
+revoke all on function public.temple_space_circle_public(uuid), public.temple_space_circle_do(text, text, uuid) from public;
+grant execute on function public.temple_space_circle_public(uuid), public.temple_space_circle_do(text, text, uuid) to anon, authenticated, service_role;
+
+$rxf_dry_5$;
+  -- ===== tests 10_patient_qr_preorders.sql =====
+  EXECUTE $rxf_dry_6$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Access tests for patient QR join + pre-orders. Synthetic users only; runs on a throwaway local DB.
@@ -246,9 +450,9 @@ select t.ok('audit log contains no medicine names or notes',
 
 reset role;
 
-$rxf_dry_4$;
+$rxf_dry_6$;
   -- ===== tests 20_patient_record_shares.sql =====
-  EXECUTE $rxf_dry_5$
+  EXECUTE $rxf_dry_7$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Access tests for time-limited vault record sharing. Synthetic users only; local throwaway DB.
@@ -386,9 +590,9 @@ select t.ok('audit log has no record titles', not exists (select 1 from public.a
 
 reset role;
 
-$rxf_dry_5$;
+$rxf_dry_7$;
   -- ===== tests 30_care_listings.sql =====
-  EXECUTE $rxf_dry_6$
+  EXECUTE $rxf_dry_8$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Access tests for the labs/emergency directory. Synthetic users only; local throwaway DB.
@@ -446,15 +650,15 @@ select t.ok('audit log records create, verify, update and hide', (select count(*
 
 reset role;
 
-$rxf_dry_6$;
+$rxf_dry_8$;
   -- ===== tests 40_patient_module_grants.sql =====
-  EXECUTE $rxf_dry_7$
+  EXECUTE $rxf_dry_9$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Privilege tests: with Supabase default privileges in place, the new objects expose only the intended grants.
 select t.ok('anon cannot execute any signed-in-only patient/directory RPC',
   not exists (select 1 from unnest(array['shop_join_code(uuid)','rotate_shop_join_code(uuid)','join_shop(text,boolean)','leave_shop(uuid)','list_my_shops()',
-    'submit_preorder(uuid,uuid,text,jsonb)','cancel_preorder(uuid)','respond_preorder(uuid,text,text)','list_shop_preorders(uuid)','list_my_preorders()',
+    'submit_preorder(uuid,uuid,text,jsonb)','cancel_preorder(uuid)','respond_preorder(uuid,text,text,integer,timestamp with time zone)','list_shop_preorders(uuid)','list_my_preorders()',
     'share_record(uuid,uuid,integer,boolean)','revoke_record_share(uuid)','list_my_record_shares()','list_shop_shared_records(uuid)','open_shared_record(uuid)',
     'can_read_shared_vault_object(text)','save_care_listing(uuid,text,text,text,text,text,text,boolean,boolean,text,text)',
     'set_care_listing_verified(uuid,boolean,text)','set_care_listing_active(uuid,boolean)']) f
@@ -483,9 +687,9 @@ select t.ok('signed-in users only have SELECT on the readable new tables (no ins
 
 reset role;
 
-$rxf_dry_7$;
+$rxf_dry_9$;
   -- ===== tests 50_core_grants.sql =====
-  EXECUTE $rxf_dry_8$
+  EXECUTE $rxf_dry_10$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Platform-wide privilege rules (20261030100000_core_grants_hardening). Written as general rules over every
@@ -547,6 +751,8 @@ select t.ok('anon executes only explicitly allowed RPCs',
         -- SX batch 4 (20261207160000): temple_space_home_public (read-only: decoration + today's approved sponsor cards, no phone numbers),
         -- temple_space_home_do (device key checked inside; decorate/sponsors need admin or a dated delegation; commercial OK = top person or committee).
         'temple_space_home_public','temple_space_home_do',
+        -- SX Pujari circle (20261208100000): temple_space_circle_public (count only), temple_space_circle_do (device key checked inside; members list for temple_space_admin only, names without phones).
+        'temple_space_circle_public','temple_space_circle_do',
         -- drv_web_*: driver page (20261201120000). Same device-key pattern as temple_web_*: codes come from the bot (service role),
         -- only hashes are stored, and drv_web_do checks the key inside and only calls the chat's own auto_wa_driver_*_svc functions.
         'drv_web_claim','drv_web_signout','drv_web_do','ic_web_claim','ic_web_signout','ic_web_do','biz_talk_read','biz_talk_callback')
@@ -652,9 +858,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_8$;
+$rxf_dry_10$;
   -- ===== tests 60_order_fulfilment.sql =====
-  EXECUTE $rxf_dry_9$
+  EXECUTE $rxf_dry_11$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- End-to-end chemist <-> distributor flow (issue #11 acceptance): chemist orders 10, distributor confirms 7,
@@ -813,9 +1019,9 @@ select t.ok('every step was audited (submit, respond, set_rates, bill, 2 purchas
 
 reset role;
 
-$rxf_dry_9$;
+$rxf_dry_11$;
   -- ===== tests 70_prescriptions.sql =====
-  EXECUTE $rxf_dry_10$
+  EXECUTE $rxf_dry_12$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Prescription reading access and safety rules (existing tables from 20261028172216). Synthetic data only.
@@ -888,9 +1094,9 @@ select t.ok('audit rows for prescription lines hold no medicine text',
 
 reset role;
 
-$rxf_dry_10$;
+$rxf_dry_12$;
   -- ===== tests 80_invites_returns.sql =====
-  EXECUTE $rxf_dry_11$
+  EXECUTE $rxf_dry_13$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Distributor invitations and chemist returns (20261030130000). Synthetic data only.
@@ -991,9 +1197,9 @@ select t.ok('every invite and return step was audited',
 
 reset role;
 
-$rxf_dry_11$;
+$rxf_dry_13$;
   -- ===== tests 85_distributor_stock_safety.sql =====
-  EXECUTE $rxf_dry_12$
+  EXECUTE $rxf_dry_14$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Distributor stock sharing and order allocation safety. Synthetic rows only.
@@ -1214,9 +1420,9 @@ SELECT t.ok('stock sharing, import, order, reservation, cancellation and receipt
 
 reset role;
 
-$rxf_dry_12$;
+$rxf_dry_14$;
   -- ===== tests 90_uploads_care_verification.sql =====
-  EXECUTE $rxf_dry_13$
+  EXECUTE $rxf_dry_15$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Upload restrictions and doctor/hospital verification (20261030140000). Synthetic data only.
@@ -1276,9 +1482,9 @@ select t.ok('verify and unverify were audited without the note', (select count(*
 
 reset role;
 
-$rxf_dry_13$;
+$rxf_dry_15$;
   -- ===== tests 95_vital_check.sql =====
-  EXECUTE $rxf_dry_14$
+  EXECUTE $rxf_dry_16$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 
@@ -1327,9 +1533,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_14$;
+$rxf_dry_16$;
   -- ===== tests 97_care_announcements.sql =====
-  EXECUTE $rxf_dry_15$
+  EXECUTE $rxf_dry_17$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Access tests for doctor/hospital announcements. Synthetic users only; local throwaway DB.
@@ -1412,9 +1618,9 @@ select t.ok('ann: audit log records publish and withdraw with workspace',
 
 reset role;
 
-$rxf_dry_15$;
+$rxf_dry_17$;
   -- ===== tests 98_whatsapp_operations.sql =====
-  EXECUTE $rxf_dry_16$
+  EXECUTE $rxf_dry_18$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Access tests for WhatsApp Phase 1 (linking + acting as the linked person). Synthetic users; local throwaway DB.
@@ -1517,9 +1723,9 @@ select t.ok('wa: linking and unlinking are audited without the full number',
 
 reset role;
 
-$rxf_dry_16$;
+$rxf_dry_18$;
   -- ===== tests 99_owner_observations.sql =====
-  EXECUTE $rxf_dry_17$
+  EXECUTE $rxf_dry_19$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Focused security checks for the private owner improvement register.
@@ -1565,9 +1771,9 @@ select t.ok('owner observation policies exist', (
 
 reset role;
 
-$rxf_dry_17$;
+$rxf_dry_19$;
   -- ===== tests 99a_storage_bucket_parity.sql =====
-  EXECUTE $rxf_dry_18$
+  EXECUTE $rxf_dry_20$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Storage bucket parity (20261106173648). Bucket metadata only, no users needed.
@@ -1584,9 +1790,9 @@ select t.ok('every bucket is private and limits file types',
 
 reset role;
 
-$rxf_dry_18$;
+$rxf_dry_20$;
   -- ===== tests 99b_photo_desk_review.sql =====
-  EXECUTE $rxf_dry_19$
+  EXECUTE $rxf_dry_21$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Photo Desk second-person review (20261106200000). Synthetic data only.
@@ -1675,9 +1881,9 @@ select t.ok('authenticated cannot write review columns directly',
 
 reset role;
 
-$rxf_dry_19$;
+$rxf_dry_21$;
   -- ===== tests 99c_hide_internal_ids.sql =====
-  EXECUTE $rxf_dry_20$
+  EXECUTE $rxf_dry_22$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Signed-out visitors see the public directory but not internal account ids or editor notes (20261107030000).
@@ -1703,9 +1909,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_20$;
+$rxf_dry_22$;
   -- ===== tests 99d_claude_read_quota.sql =====
-  EXECUTE $rxf_dry_21$
+  EXECUTE $rxf_dry_23$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Per-shop Claude reading share (20261107114707). Synthetic data only.
@@ -1762,9 +1968,9 @@ select t.ok('shop B share untouched', not exists (select 1 from public.claude_re
 
 reset role;
 
-$rxf_dry_21$;
+$rxf_dry_23$;
   -- ===== tests 99e_patient_register.sql =====
-  EXECUTE $rxf_dry_22$
+  EXECUTE $rxf_dry_24$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Patient register (20261108064727). Synthetic data only.
@@ -1813,9 +2019,9 @@ select t.ok('unknown food habit refused', t.fails($$insert into public.patient_r
 
 reset role;
 
-$rxf_dry_22$;
+$rxf_dry_24$;
   -- ===== tests 99f_team_commands.sql =====
-  EXECUTE $rxf_dry_23$
+  EXECUTE $rxf_dry_25$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Team commands (20261108075106). Synthetic data only. S = staff of A, O = owner of A, X = owner of B.
@@ -1857,9 +2063,9 @@ select t.ok('cmd: owner deletes', (select count(*) = 0 from public.team_commands
 
 reset role;
 
-$rxf_dry_23$;
+$rxf_dry_25$;
   -- ===== tests 99g_hospital_departments.sql =====
-  EXECUTE $rxf_dry_24$
+  EXECUTE $rxf_dry_26$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Hospital departments, visits and orders (20261108140000). Synthetic data only.
@@ -1981,9 +2187,9 @@ select t.ok('owner sees all orders', (select count(*) = 2 from public.hospital_o
 
 reset role;
 
-$rxf_dry_24$;
+$rxf_dry_26$;
   -- ===== tests 99h_business_profile.sql =====
-  EXECUTE $rxf_dry_25$
+  EXECUTE $rxf_dry_27$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Universal Business & Customer apps, step 1 (20261109142001). Synthetic data only.
@@ -2067,9 +2273,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_25$;
+$rxf_dry_27$;
   -- ===== tests 99i_saved_items.sql =====
-  EXECUTE $rxf_dry_26$
+  EXECUTE $rxf_dry_28$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Save to Vault (20261109144006). Synthetic data only. A = owner, B = someone else, S = a business A joined.
@@ -2106,9 +2312,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_26$;
+$rxf_dry_28$;
   -- ===== tests 99j_wa_forward_to_save.sql =====
-  EXECUTE $rxf_dry_27$
+  EXECUTE $rxf_dry_29$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- WhatsApp forward-to-save (20261109153359). Synthetic data only. A = linked person, B = someone else (linked too).
@@ -2160,9 +2366,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_27$;
+$rxf_dry_29$;
   -- ===== tests 99k_orders_quotes.sql =====
-  EXECUTE $rxf_dry_28$
+  EXECUTE $rxf_dry_30$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Orders & Quotes (20261109161348). Synthetic data only.
@@ -2267,9 +2473,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_28$;
+$rxf_dry_30$;
   -- ===== tests 99l_catalog.sql =====
-  EXECUTE $rxf_dry_29$
+  EXECUTE $rxf_dry_31$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Business vault Catalog (20261128170630). Synthetic data only.
@@ -2358,9 +2564,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_29$;
+$rxf_dry_31$;
   -- ===== tests 99l_khata_accounts.sql =====
-  EXECUTE $rxf_dry_30$
+  EXECUTE $rxf_dry_32$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Synthetic, LOCAL ONLY. Staged migration must be included by INCLUDE_PENDING=1.
@@ -2462,9 +2668,9 @@ select t.ok('khata SELECT-only grants match every new table policy',not exists(s
 
 reset role;
 
-$rxf_dry_30$;
+$rxf_dry_32$;
   -- ===== tests 99m_patient_medicine_times.sql =====
-  EXECUTE $rxf_dry_31$
+  EXECUTE $rxf_dry_33$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Patient medicine times + dose log (20261119050000). Synthetic data only.
@@ -2511,9 +2717,9 @@ select t.ok('deleting the medicine removes its doses', (select count(*) = 0 from
 
 reset role;
 
-$rxf_dry_31$;
+$rxf_dry_33$;
   -- ===== tests 99n_patient_typed_readings.sql =====
-  EXECUTE $rxf_dry_32$
+  EXECUTE $rxf_dry_34$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Typed / spoken sugar and BP readings (20261119070000). Synthetic data only.
@@ -2552,9 +2758,9 @@ select t.ok('another patient sees none of it', (select count(*) = 0 from public.
 
 reset role;
 
-$rxf_dry_32$;
+$rxf_dry_34$;
   -- ===== tests 99o_patient_appointments.sql =====
-  EXECUTE $rxf_dry_33$
+  EXECUTE $rxf_dry_35$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Patient appointments (20261119090000). Synthetic data only.
@@ -2590,9 +2796,9 @@ select t.ok('owner can delete', (select count(*) = 1 from public.patient_appoint
 
 reset role;
 
-$rxf_dry_33$;
+$rxf_dry_35$;
   -- ===== tests 99p_patient_profile.sql =====
-  EXECUTE $rxf_dry_34$
+  EXECUTE $rxf_dry_36$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Patient profile (20261119110000). Synthetic data only.
@@ -2627,9 +2833,9 @@ select t.ok('another person changed nothing', (select count(*) = 1 and bool_and(
 
 reset role;
 
-$rxf_dry_34$;
+$rxf_dry_36$;
   -- ===== tests 99q_patient_caregivers.sql =====
-  EXECUTE $rxf_dry_35$
+  EXECUTE $rxf_dry_37$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Caregiver link (20261119130000). Synthetic data only. P = patient, C = caregiver, X = stranger.
@@ -2692,9 +2898,9 @@ select t.ok('patient cannot accept own invite', t.fails($$select public.accept_c
 
 reset role;
 
-$rxf_dry_35$;
+$rxf_dry_37$;
   -- ===== tests 99r_push_reminders.sql =====
-  EXECUTE $rxf_dry_36$
+  EXECUTE $rxf_dry_38$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Phone reminders (20261119150000). Synthetic data only.
@@ -2720,9 +2926,9 @@ select t.ok('owner can turn reminders off (delete)', (select count(*) = 0 from p
 
 reset role;
 
-$rxf_dry_36$;
+$rxf_dry_38$;
   -- ===== tests 99s_business_plans.sql =====
-  EXECUTE $rxf_dry_37$
+  EXECUTE $rxf_dry_39$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Free / Premium plan per business (20261120073000). Synthetic data only.
@@ -2765,9 +2971,9 @@ select t.ok('plan changes are audited', (select count(*) from public.audit_logs 
 
 reset role;
 
-$rxf_dry_37$;
+$rxf_dry_39$;
   -- ===== tests 99t_owner_find_capture_photos.sql =====
-  EXECUTE $rxf_dry_38$
+  EXECUTE $rxf_dry_40$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Owners find staff photos (20261120090000). Synthetic data only.
@@ -2810,9 +3016,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_38$;
+$rxf_dry_40$;
   -- ===== tests 99u_care_transport.sql =====
-  EXECUTE $rxf_dry_39$
+  EXECUTE $rxf_dry_41$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Patient transport listings (20261120110000). Synthetic data only.
@@ -2831,9 +3037,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_39$;
+$rxf_dry_41$;
   -- ===== tests 99v_transport_trips.sql =====
-  EXECUTE $rxf_dry_40$
+  EXECUTE $rxf_dry_42$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Transport trip requests (20261121060000). Synthetic data only.
@@ -2863,9 +3069,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_40$;
+$rxf_dry_42$;
   -- ===== tests 99w_transport_trip_live_location.sql =====
-  EXECUTE $rxf_dry_41$
+  EXECUTE $rxf_dry_43$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Live trip location (20261121100000). Synthetic data only.
@@ -2893,9 +3099,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_41$;
+$rxf_dry_43$;
   -- ===== tests 99x_transport_driver_announcements.sql =====
-  EXECUTE $rxf_dry_42$
+  EXECUTE $rxf_dry_44$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Driver announcements (20261121120000). Synthetic data only.
@@ -2928,9 +3134,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_42$;
+$rxf_dry_44$;
   -- ===== tests 99y_transport_no_login.sql =====
-  EXECUTE $rxf_dry_43$
+  EXECUTE $rxf_dry_45$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Karimnagar Auto without sign-in (20261121130000). Synthetic data only. Visitors (anon) act through ka_* functions.
@@ -2965,9 +3171,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_43$;
+$rxf_dry_45$;
   -- ===== tests 99z_transport_members.sql =====
-  EXECUTE $rxf_dry_44$
+  EXECUTE $rxf_dry_46$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Karimnagar Auto members (20261121140000). Synthetic data only.
@@ -2998,9 +3204,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_44$;
+$rxf_dry_46$;
   -- ===== tests 99za_patient_custom_reminders.sql =====
-  EXECUTE $rxf_dry_45$
+  EXECUTE $rxf_dry_47$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Custom medicine reminders (20261121132928). Synthetic data only.
@@ -3032,9 +3238,9 @@ select t.ok('another patient changed nothing', (select remind_note is null from 
 
 reset role;
 
-$rxf_dry_45$;
+$rxf_dry_47$;
   -- ===== tests 99zb_wa_contact_segment.sql =====
-  EXECUTE $rxf_dry_46$
+  EXECUTE $rxf_dry_48$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- WhatsApp front desk segment (20261122060544). Synthetic numbers only.
@@ -3046,9 +3252,9 @@ select t.ok('signed-in users still cannot read WhatsApp contacts', not has_table
 
 reset role;
 
-$rxf_dry_46$;
+$rxf_dry_48$;
   -- ===== tests 99zc_business_customer_vault.sql =====
-  EXECUTE $rxf_dry_47$
+  EXECUTE $rxf_dry_49$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Customer vaults opened by a business (20261123023313). Synthetic data only.
@@ -3179,9 +3385,9 @@ select t.ok('cbv: clients have no write grants', not has_table_privilege('authen
 
 reset role;
 
-$rxf_dry_47$;
+$rxf_dry_49$;
   -- ===== tests 99zd_security_followup.sql =====
-  EXECUTE $rxf_dry_48$
+  EXECUTE $rxf_dry_50$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Security follow-up (20261125095054 + 20261125102048). Synthetic data only.
@@ -3234,9 +3440,9 @@ select t.ok('sf: owner changes status', (select status from public.bs_requests w
 
 reset role;
 
-$rxf_dry_48$;
+$rxf_dry_50$;
   -- ===== tests 99zd_seva_directory.sql =====
-  EXECUTE $rxf_dry_49$
+  EXECUTE $rxf_dry_51$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Fingertip Seva directory (20261123113814). Synthetic data only.
@@ -3270,9 +3476,9 @@ select t.ok('location rounded', exists (select 1 from public.seva_members where 
 
 reset role;
 
-$rxf_dry_49$;
+$rxf_dry_51$;
   -- ===== tests 99ze_seva_generic.sql =====
-  EXECUTE $rxf_dry_50$
+  EXECUTE $rxf_dry_52$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Fingertip Seva generic kinds (20261123132122). Synthetic data only.
@@ -3310,9 +3516,9 @@ select t.ok('medicine item refused by catalog check', t.fails($$insert into publ
 
 reset role;
 
-$rxf_dry_50$;
+$rxf_dry_52$;
   -- ===== tests 99zf_seva_open.sql =====
-  EXECUTE $rxf_dry_51$
+  EXECUTE $rxf_dry_53$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Fingertip Seva open catalog (20261123133619). Synthetic data only.
@@ -3341,9 +3547,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_51$;
+$rxf_dry_53$;
   -- ===== tests 99zg_seva_whatsapp.sql =====
-  EXECUTE $rxf_dry_52$
+  EXECUTE $rxf_dry_54$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Fingertip Seva on WhatsApp (20261123144108). Synthetic data only. Calls run as the owner role; grants checked below.
@@ -3389,9 +3595,9 @@ select t.ok('via must be web or whatsapp', t.fails($$update public.seva_members 
 
 reset role;
 
-$rxf_dry_52$;
+$rxf_dry_54$;
   -- ===== tests 99zh_bharosearch_shops.sql =====
-  EXECUTE $rxf_dry_53$
+  EXECUTE $rxf_dry_55$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- BharoSearch shops: admin creates, owner edits own only, public reads active, medicine refused per product.
@@ -3460,9 +3666,9 @@ select t.ok('bs visitor cannot see customers', t.fails('select 1 from public.bs_
 
 reset role;
 
-$rxf_dry_53$;
+$rxf_dry_55$;
   -- ===== tests 99zi_bs_whatsapp_shops.sql =====
-  EXECUTE $rxf_dry_54$
+  EXECUTE $rxf_dry_56$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- BharoSearch shops on WhatsApp (20261125180841, file was 20261125140000). Synthetic data only. Bot calls run as the owner role (= service role
@@ -3535,9 +3741,9 @@ select t.ok('wa_pending accepts shop step', t.rows($$select 1 from pg_constraint
 
 reset role;
 
-$rxf_dry_54$;
+$rxf_dry_56$;
   -- ===== tests 99zj_wa_guard.sql =====
-  EXECUTE $rxf_dry_55$
+  EXECUTE $rxf_dry_57$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- WhatsApp scam guard (20261126183000_wa_guard). Synthetic numbers only.
@@ -3606,9 +3812,9 @@ select t.ok('owner-added row is marked owner', (select source from public.wa_gua
 
 reset role;
 
-$rxf_dry_55$;
+$rxf_dry_57$;
   -- ===== tests 99zk_match_skeleton.sql =====
-  EXECUTE $rxf_dry_56$
+  EXECUTE $rxf_dry_58$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Match skeleton (20261127050000_match_skeleton). Synthetic people only.
@@ -3784,9 +3990,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_56$;
+$rxf_dry_58$;
   -- ===== tests 99zl_match_resume.sql =====
-  EXECUTE $rxf_dry_57$
+  EXECUTE $rxf_dry_59$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Match resume, firm card, codes, files (20261127120000_match_resume). Synthetic people only.
@@ -3861,9 +4067,9 @@ select t.ok('mx-files bucket is private', (select not public from storage.bucket
 
 reset role;
 
-$rxf_dry_57$;
+$rxf_dry_59$;
   -- ===== tests 99zm_match_bot_vault.sql =====
-  EXECUTE $rxf_dry_58$
+  EXECUTE $rxf_dry_60$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Jobs pages through the bot + Vault handoff (20261127150000_match_bot_vault). Synthetic people only.
@@ -3899,9 +4105,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_58$;
+$rxf_dry_60$;
   -- ===== tests 99zn_wa_vault_files.sql =====
-  EXECUTE $rxf_dry_59$
+  EXECUTE $rxf_dry_61$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- WhatsApp-only Vault part 1 (20261127163701_wa_vault_files). Synthetic data only.
@@ -3975,9 +4181,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_59$;
+$rxf_dry_61$;
   -- ===== tests 99zo_wa_vault_quick.sql =====
-  EXECUTE $rxf_dry_60$
+  EXECUTE $rxf_dry_62$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- WhatsApp Vault v23 helpers (20261128000000_wa_vault_quick). Synthetic data only; runs after 99zn (same users).
@@ -4024,9 +4230,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_60$;
+$rxf_dry_62$;
   -- ===== tests 99zp_wa_go_links.sql =====
-  EXECUTE $rxf_dry_61$
+  EXECUTE $rxf_dry_63$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Signed-in hand-off links (20261129130634_wa_go_links). Synthetic data only; runs after 99zn/99zo (same users).
@@ -4077,9 +4283,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_61$;
+$rxf_dry_63$;
   -- ===== tests 99zq_wa_go_vault_paths.sql =====
-  EXECUTE $rxf_dry_62$
+  EXECUTE $rxf_dry_64$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Hand-off links to the Vault role pages (20261129155149_wa_go_vault_paths). Runs after 99zp (same users).
@@ -4101,9 +4307,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_62$;
+$rxf_dry_64$;
   -- ===== tests 99zr_wa_chemist_desk.sql =====
-  EXECUTE $rxf_dry_63$
+  EXECUTE $rxf_dry_65$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Chemist / distributor desk in WhatsApp (20261129182311_wa_chemist_desk, bot v35). Synthetic data only.
@@ -4192,9 +4398,9 @@ delete from public.wa_pending where wa_number = '919000008001';
 
 reset role;
 
-$rxf_dry_63$;
+$rxf_dry_65$;
   -- ===== tests 99zs_learn_teach.sql =====
-  EXECUTE $rxf_dry_64$
+  EXECUTE $rxf_dry_66$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Learn & Teach (20261130094117_learn_teach). Synthetic people only.
@@ -4323,9 +4529,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_64$;
+$rxf_dry_66$;
   -- ===== tests 99zt_learn_teach_kids.sql =====
-  EXECUTE $rxf_dry_65$
+  EXECUTE $rxf_dry_67$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Teachers for Kids' Corner (20261130160000_learn_teach_kids). Synthetic people only.
@@ -4372,9 +4578,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_65$;
+$rxf_dry_67$;
   -- ===== tests 99zu_circles_v2.sql =====
-  EXECUTE $rxf_dry_66$
+  EXECUTE $rxf_dry_68$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Circles v2 (20261202120000_circles_v2). Synthetic people only.
@@ -4484,9 +4690,9 @@ select t.ok('c2: no direct table writes', t.fails($$update public.gr_members set
 
 reset role;
 
-$rxf_dry_66$;
+$rxf_dry_68$;
   -- ===== tests 99zu_learn_teach_bot.sql =====
-  EXECUTE $rxf_dry_67$
+  EXECUTE $rxf_dry_69$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Learn & Teach in WhatsApp (20261130170000_learn_teach_bot). Synthetic numbers and people only.
@@ -4550,9 +4756,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_67$;
+$rxf_dry_69$;
   -- ===== tests 99zv_temple_screen.sql =====
-  EXECUTE $rxf_dry_68$
+  EXECUTE $rxf_dry_70$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Temple Doorway screen (20261130141821_temple_screen). Synthetic numbers only.
@@ -4659,9 +4865,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_68$;
+$rxf_dry_70$;
   -- ===== tests 99zw_temple_decor.sql =====
-  EXECUTE $rxf_dry_69$
+  EXECUTE $rxf_dry_71$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Temple Doorway "Decorate & share" (20261201031816_temple_decor). Synthetic numbers only.
@@ -4716,9 +4922,9 @@ select t.ok('td: deleting the event removes its decor and photo rows',
 
 reset role;
 
-$rxf_dry_69$;
+$rxf_dry_71$;
   -- ===== tests 99zx_temple_pujari.sql =====
-  EXECUTE $rxf_dry_70$
+  EXECUTE $rxf_dry_72$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Temple Doorway Pujari (20261201121000_temple_pujari). Synthetic numbers only.
@@ -4776,9 +4982,9 @@ select t.ok('pj: deleting people clears their Pujari rows and the temple', not e
 
 reset role;
 
-$rxf_dry_70$;
+$rxf_dry_72$;
   -- ===== tests 99zy_temple_space_stories_rights.sql =====
-  EXECUTE $rxf_dry_71$
+  EXECUTE $rxf_dry_73$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Sanatana AI temple stories and photo rights (20261203124234). Synthetic numbers only.
@@ -4820,9 +5026,9 @@ select t.ok('sm: and shows as a temple photo with its rights',
 
 reset role;
 
-$rxf_dry_71$;
+$rxf_dry_73$;
   -- ===== tests 99zz_temple_space_kshetra.sql =====
-  EXECUTE $rxf_dry_72$
+  EXECUTE $rxf_dry_74$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Sanatana AI nationwide centres (20261203132635). Synthetic numbers only.
@@ -4856,9 +5062,9 @@ select t.ok('sk: show brings it back', jsonb_array_length(public.temple_space_ks
 
 reset role;
 
-$rxf_dry_72$;
+$rxf_dry_74$;
   -- ===== tests 99zza_ananda_rooms.sql =====
-  EXECUTE $rxf_dry_73$
+  EXECUTE $rxf_dry_75$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Ananda Vedika rooms (20261203150426). Synthetic numbers only: 919000090001 host, 919000090002 guest, 919000090003 stranger.
@@ -4898,9 +5104,9 @@ select t.ok('ar: creating a room purges expired ones', not exists (select 1 from
 
 reset role;
 
-$rxf_dry_73$;
+$rxf_dry_75$;
   -- ===== tests 99zzb_rx_desk.sql =====
-  EXECUTE $rxf_dry_74$
+  EXECUTE $rxf_dry_76$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Rx Desk delegation + benefits (20261204180240). Synthetic data only.
@@ -5018,9 +5224,9 @@ select t.ok('anon cannot execute any rxd_ function', not exists (
 
 reset role;
 
-$rxf_dry_74$;
+$rxf_dry_76$;
   -- ===== tests 99zzc_rxd_shop_ai.sql =====
-  EXECUTE $rxf_dry_75$
+  EXECUTE $rxf_dry_77$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Rx Desk AI (20261205100000_rxd_shop_ai). Synthetic data only.
@@ -5177,9 +5383,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_75$;
+$rxf_dry_77$;
   -- ===== tests 99zzc_special_wa_stop_once.sql =====
-  EXECUTE $rxf_dry_76$
+  EXECUTE $rxf_dry_78$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Weekly special-category WhatsApp count (20261205090000): STOP is respected and a chemist is handed over once.
@@ -5227,9 +5433,9 @@ select t.ok('special weekly: only service role may call it',
 
 reset role;
 
-$rxf_dry_76$;
+$rxf_dry_78$;
   -- ===== tests 99zzd_sanatani_roles_library.sql =====
-  EXECUTE $rxf_dry_77$
+  EXECUTE $rxf_dry_79$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- AI for Sanatani (20261205120000, issue #593): delegated temple roles and Knowledge Library search. Synthetic data only.
@@ -5308,9 +5514,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_77$;
+$rxf_dry_79$;
   -- ===== tests 99zzd_wa_go_rx_desk.sql =====
-  EXECUTE $rxf_dry_78$
+  EXECUTE $rxf_dry_80$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Chemist AI hand-off link to Rx Desk (20261205110000_wa_go_rx_desk). Runs after 99zp/99zq (same users).
@@ -5327,9 +5533,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_78$;
+$rxf_dry_80$;
   -- ===== tests 99zze_temple_central_help.sql =====
-  EXECUTE $rxf_dry_79$
+  EXECUTE $rxf_dry_81$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Central help queue (20261206120000): complaints without a temple reach central editors. Synthetic data only.
@@ -5375,9 +5581,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_79$;
+$rxf_dry_81$;
   -- ===== tests 99zzf_sanatani_consultations.sql =====
-  EXECUTE $rxf_dry_80$
+  EXECUTE $rxf_dry_82$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Sanatani Consultations (20261206130000). Synthetic data only.
@@ -5464,9 +5670,481 @@ select t.ok('consult: editor can hide it', public.sc_public('vastu-rao') is null
 
 reset role;
 
-$rxf_dry_80$;
+$rxf_dry_82$;
+  -- ===== tests 99zzg_app_testers.sql =====
+  EXECUTE $rxf_dry_83$
+reset role;
+select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
+-- Tester switch (20261207092949_app_testers). Synthetic data only.
+reset role;
+insert into auth.users(id, email) values
+  ('00000000-0000-0000-0000-00000007e501', 'tester-a@example.test'),
+  ('00000000-0000-0000-0000-00000007e502', 'tester-b@example.test'),
+  ('00000000-0000-0000-0000-00000007e503', 'tester-owner@example.test');
+insert into public.platform_owners(user_id) values ('00000000-0000-0000-0000-00000007e503') on conflict do nothing;
+
+select t.ok('testers: RLS on', (select relrowsecurity from pg_class where oid = 'public.app_testers'::regclass));
+select t.ok('testers: visitors have no table access', not has_table_privilege('anon', 'public.app_testers', 'SELECT'));
+select t.ok('testers: signed-in people cannot write the table', not has_table_privilege('authenticated', 'public.app_testers', 'INSERT')
+  and not has_table_privilege('authenticated', 'public.app_testers', 'UPDATE') and not has_table_privilege('authenticated', 'public.app_testers', 'DELETE'));
+select t.ok('testers: visitors cannot run either function', not has_function_privilege('anon', 'public.am_i_tester()', 'EXECUTE')
+  and not has_function_privilege('anon', 'public.set_app_tester(uuid, boolean, text)', 'EXECUTE'));
+
+select t.as_user('00000000-0000-0000-0000-00000007e501');
+select t.ok('testers: nobody is a tester by default', public.am_i_tester() = false);
+select t.ok('testers: a normal account cannot add itself', t.fails($$select public.set_app_tester('00000000-0000-0000-0000-00000007e501', true, 'me')$$, 'not_allowed'));
+select t.ok('testers: a normal account cannot insert directly', t.fails($$insert into public.app_testers(user_id) values ('00000000-0000-0000-0000-00000007e501')$$));
+
+select t.as_user('00000000-0000-0000-0000-00000007e503');
+select t.ok('testers: platform owner adds A', public.set_app_tester('00000000-0000-0000-0000-00000007e501', true, 'TEST patient A') = true);
+select t.ok('testers: adding again only updates the label', public.set_app_tester('00000000-0000-0000-0000-00000007e501', true, 'TEST patient A2') = true);
+select t.ok('testers: unknown account refused', t.fails($$select public.set_app_tester('00000000-0000-0000-0000-0000000fffff', true, 'x')$$, 'no_such_user'));
+
+select t.as_user('00000000-0000-0000-0000-00000007e501');
+select t.ok('testers: A is a tester now', public.am_i_tester() = true);
+select t.ok('testers: A sees only its own row', t.rows($$select * from public.app_testers$$) = 1
+  and (select label from public.app_testers) = 'TEST patient A2');
+
+select t.as_user('00000000-0000-0000-0000-00000007e502');
+select t.ok('testers: B is not a tester and sees no rows', public.am_i_tester() = false and t.rows($$select * from public.app_testers$$) = 0);
+
+select t.as_user('00000000-0000-0000-0000-00000007e503');
+select t.ok('testers: platform owner removes A', public.set_app_tester('00000000-0000-0000-0000-00000007e501', false) = false);
+select t.as_user('00000000-0000-0000-0000-00000007e501');
+select t.ok('testers: removal takes effect at once', public.am_i_tester() = false);
+
+select t.as_user(null);
+select t.ok('testers: a visitor is never a tester', t.fails($$select public.am_i_tester()$$));
+reset role;
+
+reset role;
+
+$rxf_dry_83$;
+  -- ===== tests 99zzg_bz_live_voice.sql =====
+  EXECUTE $rxf_dry_84$
+reset role;
+select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
+-- BX-2 live voice daily cap (20261207062444_bz_live_voice_usage, LIVE 7 Dec 2026). Synthetic businesses only.
+reset role;
+insert into public.bz_businesses (word, name, kind) values ('lvdemo', 'Live Demo Hospital', 'hospital'), ('lvoff', 'Closed Demo', 'hotel')
+  on conflict (word) do nothing;
+update public.bz_businesses set active = false where word = 'lvoff';
+-- Since 20261207112123 a business takes live calls only with live_voice on (and up to its own live_cap).
+update public.bz_businesses set live_voice = true, live_cap = 2000 where word in ('lvdemo', 'lvoff');
+set role service_role;
+select t.ok('blv: first session is counted', (public.bz_live_claim('lvdemo', 2) ->> 'used') = '1');
+select t.ok('blv: word is matched ignoring case and spaces', (public.bz_live_claim(' LVDemo ', 2) ->> 'used') = '2');
+select t.ok('blv: over the cap is refused', (public.bz_live_claim('lvdemo', 2) ->> 'why') = 'cap');
+select t.ok('blv: refused claim does not count', (select sessions from public.bz_live_usage u join public.bz_businesses b on b.id = u.biz_id where b.word = 'lvdemo') = 2);
+select t.ok('blv: a higher cap allows one more', (public.bz_live_claim('lvdemo', 3) ->> 'ok') = 'true');
+select t.ok('blv: unknown or inactive business is refused', (public.bz_live_claim('nosuchbiz', 5) ->> 'why') = 'no_business' and (public.bz_live_claim('lvoff', 5) ->> 'why') = 'no_business');
+select t.ok('blv: odd words are refused', (public.bz_live_claim('a;drop', 5) ->> 'why') = 'no_business' and (public.bz_live_claim(null, 5) ->> 'why') = 'no_business');
+select t.ok('blv: silly caps are refused', (public.bz_live_claim('lvdemo', 0) ->> 'why') = 'bad_cap' and (public.bz_live_claim('lvdemo', 5000) ->> 'why') = 'bad_cap');
+reset role;
+select t.as_user(null);
+select t.ok('blv: visitors cannot claim', t.fails($$select public.bz_live_claim('lvdemo', 5)$$));
+select t.ok('blv: visitors cannot read usage', t.fails($$select * from public.bz_live_usage$$));
+reset role;
+
+reset role;
+
+$rxf_dry_84$;
+  -- ===== tests 99zzh_bz_app_owners.sql =====
+  EXECUTE $rxf_dry_85$
+reset role;
+select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
+-- 🟩 BX businesses run from the app (20261207112123_bz_app_owners, LIVE 7 Dec 2026). Synthetic data only.
+reset role;
+insert into auth.users(id, email) values
+  ('00000000-0000-0000-0000-0000000bc001', 'bx-owner@example.test'),
+  ('00000000-0000-0000-0000-0000000bc002', 'bx-stranger@example.test'),
+  ('00000000-0000-0000-0000-0000000bc003', 'bx-platform@example.test');
+insert into public.platform_owners(user_id) values ('00000000-0000-0000-0000-0000000bc003') on conflict do nothing;
+
+select t.ok('bxo: tables closed to clients', not has_table_privilege('authenticated', 'public.bz_app_owners', 'SELECT')
+  and not has_table_privilege('authenticated', 'public.bz_private', 'SELECT') and not has_table_privilege('anon', 'public.bz_private', 'SELECT'));
+select t.ok('bxo: RLS on both tables', (select relrowsecurity from pg_class where oid = 'public.bz_app_owners'::regclass)
+  and (select relrowsecurity from pg_class where oid = 'public.bz_private'::regclass));
+select t.ok('bxo: visitors cannot run owner or admin functions', not has_function_privilege('anon', 'public.bz_my_businesses()', 'EXECUTE')
+  and not has_function_privilege('anon', 'public.bz_owner_save(text,text,text,text)', 'EXECUTE')
+  and not has_function_privilege('anon', 'public.bz_admin_create(text,text,text)', 'EXECUTE'));
+select t.ok('bxo: internal owner check is not callable', not has_function_privilege('authenticated', 'public.bz_app_owner_of(text)', 'EXECUTE'));
+
+-- Platform owner creates a business and links its owner by email.
+select t.as_user('00000000-0000-0000-0000-0000000bc003');
+select t.ok('bxo: platform owner creates a college', (public.bz_admin_create('bxcollege', 'Demo College', 'education') ->> 'ok') = 'true');
+select t.ok('bxo: word taken is refused', (public.bz_admin_create('bxcollege', 'Again', 'education') ->> 'why') = 'word_taken');
+select t.ok('bxo: unknown kind is refused', (public.bz_admin_create('bxother', 'Xyz', 'casino') ->> 'why') = 'bad_kind');
+select t.ok('bxo: owner linked by email', (public.bz_admin_add_owner('bxcollege', 'BX-Owner@example.test') ->> 'ok') = 'true');
+select t.ok('bxo: unknown email refused', (public.bz_admin_add_owner('bxcollege', 'nobody@example.test') ->> 'why') = 'no_account');
+reset role;
+select t.ok('bxo: new business starts with live calls OFF', (select live_voice from public.bz_businesses where word = 'bxcollege') = false);
+
+-- A stranger can do nothing.
+select t.as_user('00000000-0000-0000-0000-0000000bc002');
+select t.ok('bxo: stranger sees no businesses', jsonb_array_length(public.bz_my_businesses()) = 0);
+select t.ok('bxo: stranger cannot save a fact', (public.bz_owner_save('bxcollege', 'hours', 'hours', '9 to 5') ->> 'why') = 'not_owner');
+select t.ok('bxo: stranger cannot create businesses', (public.bz_admin_create('bxhack', 'Hack', 'shop') ->> 'why') = 'not_allowed');
+select t.ok('bxo: stranger cannot switch live calls on', (public.bz_admin_set_live('bxcollege', true, 50) ->> 'why') = 'not_allowed');
+select t.ok('bxo: stranger gets no admin list', public.bz_admin_list() is null);
+
+-- The owner trains the business.
+select t.as_user('00000000-0000-0000-0000-0000000bc001');
+select t.ok('bxo: owner sees the business', (public.bz_my_businesses() -> 0 ->> 'word') = 'bxcollege');
+select t.ok('bxo: owner saves a public fact', (public.bz_owner_save('bxcollege', 'fees', 'price', 'B.Com fee ₹30,000 a year') ->> 'ok') = 'true');
+select t.ok('bxo: saving the same key again works', (public.bz_owner_save('bxcollege', 'fees', 'price', 'B.Com fee ₹32,000 a year') ->> 'ok') = 'true');
+-- (bz_my_businesses is STABLE: it sees changes from earlier statements, so checks after a save are separate statements)
+select t.ok('bxo: saving the same key replaces it', jsonb_array_length(public.bz_my_businesses() -> 0 -> 'facts') = 1
+  and (public.bz_my_businesses() -> 0 -> 'facts' -> 0 ->> 'body') like '%32,000%');
+select t.ok('bxo: owner saves a private fact', (public.bz_owner_save('bxcollege', 'escalation', null, 'Principal 9000000000') ->> 'private') = 'true');
+select t.ok('bxo: bad topic refused', (public.bz_owner_save('bxcollege', 'x1', 'secret', 'x') ->> 'why') = 'bad_topic');
+select t.ok('bxo: bad key refused', (public.bz_owner_save('bxcollege', 'Bad Key!', 'faq', 'x') ->> 'why') = 'bad_key');
+select t.ok('bxo: empty answer refused', (public.bz_owner_save('bxcollege', 'faq', 'faq', '   ') ->> 'why') = 'bad_body');
+select t.ok('bxo: owner sees both kinds of facts', jsonb_array_length(public.bz_my_businesses() -> 0 -> 'facts') = 1
+  and (public.bz_my_businesses() -> 0 -> 'private' -> 0 ->> 'key') = 'escalation');
+
+-- Customers see only public facts.
+select t.as_user(null);
+select t.ok('bxo: public read shows the fee', (public.biz_talk_read('bxcollege') -> 'kb' -> 0 ->> 'body') like '%32,000%');
+select t.ok('bxo: public read never shows private facts', (public.biz_talk_read('bxcollege'))::text not like '%Principal%');
+select t.ok('bxo: public read tells whether live calls are on', (public.biz_talk_read('bxcollege') ->> 'live') = 'false');
+
+-- Live switch and per-business limit.
+reset role;
+set role service_role;
+select t.ok('bxo: live call refused while OFF', (public.bz_live_claim('bxcollege', 100) ->> 'why') = 'off');
+reset role;
+select t.as_user('00000000-0000-0000-0000-0000000bc003');
+select t.ok('bxo: platform owner switches on with limit 2', (public.bz_admin_set_live('bxcollege', true, 2) ->> 'ok') = 'true');
+reset role;
+set role service_role;
+select t.ok('bxo: first call counted', (public.bz_live_claim('bxcollege', 100) ->> 'used') = '1');
+select t.ok('bxo: second call counted', (public.bz_live_claim('bxcollege', 100) ->> 'used') = '2');
+select t.ok('bxo: own limit of 2 stops the third', (public.bz_live_claim('bxcollege', 100) ->> 'why') = 'cap');
+reset role;
+select t.as_user('00000000-0000-0000-0000-0000000bc003');
+select t.ok('bxo: admin list shows owner email and today count', (public.bz_admin_list())::text like '%bx-owner@example.test%'
+  and exists (select 1 from jsonb_array_elements(public.bz_admin_list()) e where e ->> 'word' = 'bxcollege' and (e ->> 'today')::int = 2));
+
+-- Owner can switch live calls off, and remove facts.
+select t.as_user('00000000-0000-0000-0000-0000000bc001');
+select t.ok('bxo: owner switches live calls off', (public.bz_owner_live_off('bxcollege') ->> 'ok') = 'true');
+select t.ok('bxo: live calls now show off', (public.bz_my_businesses() -> 0 ->> 'live') = 'false');
+select t.ok('bxo: owner removes a fact', (public.bz_owner_remove('bxcollege', 'fees') ->> 'ok') = 'true');
+select t.ok('bxo: removed fact is gone', jsonb_array_length(public.bz_my_businesses() -> 0 -> 'facts') = 0);
+select t.ok('bxo: owner removes a private fact', (public.bz_owner_remove('bxcollege', 'escalation') ->> 'ok') = 'true');
+select t.ok('bxo: removed private fact is gone', jsonb_array_length(public.bz_my_businesses() -> 0 -> 'private') = 0);
+reset role;
+
+reset role;
+
+$rxf_dry_85$;
+  -- ===== tests 99zzh_preorder_responses.sql =====
+  EXECUTE $rxf_dry_86$
+reset role;
+select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
+-- Patient Connect answers (20261207122342_preorder_responses). Synthetic data only.
+reset role;
+insert into auth.users(id, email) values
+  ('00000000-0000-0000-0000-0000000e5a01', 'pc-owner@example.test'),
+  ('00000000-0000-0000-0000-0000000e5a02', 'pc-other-shop@example.test'),
+  ('00000000-0000-0000-0000-0000000e5a03', 'pc-patient@example.test'),
+  ('00000000-0000-0000-0000-0000000e5a04', 'pc-patient2@example.test');
+insert into public.businesses(id, kind, legal_name) values
+  ('0000000e-0000-0000-0000-0000000005b1', 'chemist', 'PC Test Shop'),
+  ('0000000e-0000-0000-0000-0000000005b2', 'chemist', 'PC Other Shop');
+insert into public.business_members(business_id, user_id, role) values
+  ('0000000e-0000-0000-0000-0000000005b1', '00000000-0000-0000-0000-0000000e5a01', 'owner'),
+  ('0000000e-0000-0000-0000-0000000005b2', '00000000-0000-0000-0000-0000000e5a02', 'owner');
+insert into public.patient_shop_links(patient_id, business_id, status, consent_at) values
+  ('00000000-0000-0000-0000-0000000e5a03', '0000000e-0000-0000-0000-0000000005b1', 'active', now());
+create temp table pcx(k text primary key, val text);
+grant all on pcx to anon, authenticated;
+
+select t.as_user('00000000-0000-0000-0000-0000000e5a03');
+insert into pcx values ('o1', public.submit_preorder('0000000e-0000-0000-0000-0000000005b1', gen_random_uuid(), null, '[{"name":"Tab A 500","qty":2}]'::jsonb)::text);
+insert into pcx values ('o2', public.submit_preorder('0000000e-0000-0000-0000-0000000005b1', gen_random_uuid(), null, '[{"name":"Syrup B","qty":1}]'::jsonb)::text);
+select t.ok('pc: patient cannot answer own request', t.fails(format('select public.respond_preorder(%L, %L, null)', (select val from pcx where k = 'o1'), 'arranging'), 'not_allowed'));
+
+select t.as_user('00000000-0000-0000-0000-0000000e5a02');
+select t.ok('pc: another shop cannot answer', t.fails(format('select public.respond_preorder(%L, %L, null)', (select val from pcx where k = 'o1'), 'arranging'), 'not_allowed'));
+
+select t.as_user('00000000-0000-0000-0000-0000000e5a01');
+select t.ok('pc: price must be sane', t.fails(format('select public.respond_preorder(%L, %L, null, -5)', (select val from pcx where k = 'o1'), 'arranging'), 'bad_price'));
+select t.ok('pc: collect time within 14 days', t.fails(format('select public.respond_preorder(%L, %L, null, null, %L)', (select val from pcx where k = 'o1'), 'arranging', now() + interval '30 days'), 'bad_time'));
+select public.respond_preorder((select val from pcx where k = 'o1')::uuid, 'arranging', 'By tomorrow evening', 18500, now() + interval '1 day');
+select t.ok('pc: Can arrange saved with price and time', (select p.status = 'arranging' and p.price_paise = 18500 and p.collect_by is not null and p.answered_at is not null
+  from public.patient_preorders p where p.id = (select val from pcx where k = 'o1')::uuid));
+select t.ok('pc: shop list shows price and time', (select o.price_paise = 18500 and o.collect_by is not null
+  from public.list_shop_preorders('0000000e-0000-0000-0000-0000000005b1') o where o.id = (select val from pcx where k = 'o1')::uuid));
+select public.respond_preorder((select val from pcx where k = 'o1')::uuid, 'ready', null);
+select t.ok('pc: arranging -> ready keeps price and time', (select status = 'ready' and price_paise = 18500 and collect_by is not null from public.patient_preorders where id = (select val from pcx where k = 'o1')::uuid));
+select public.respond_preorder((select val from pcx where k = 'o1')::uuid, 'ready', null, 17000);
+select t.ok('pc: ready can update its price', (select price_paise = 17000 from public.patient_preorders where id = (select val from pcx where k = 'o1')::uuid));
+select t.ok('pc: ready cannot go back to arranging', t.fails(format('select public.respond_preorder(%L, %L, null)', (select val from pcx where k = 'o1'), 'arranging'), 'bad_status'));
+select public.respond_preorder((select val from pcx where k = 'o2')::uuid, 'unavailable', 'Not stocked');
+select t.ok('pc: Not available clears the collect time', (select status = 'unavailable' and collect_by is null from public.patient_preorders where id = (select val from pcx where k = 'o2')::uuid));
+select public.respond_preorder((select val from pcx where k = 'o1')::uuid, 'collected', null);
+select t.ok('pc: the old three-argument call still works (collected)', (select status = 'collected' and price_paise = 17000 from public.patient_preorders where id = (select val from pcx where k = 'o1')::uuid));
+
+select t.as_user('00000000-0000-0000-0000-0000000e5a03');
+select t.ok('pc: patient sees price and time on own list', (select price_paise = 17000 from public.list_my_preorders() where id = (select val from pcx where k = 'o1')::uuid));
+insert into pcx values ('o3', public.submit_preorder('0000000e-0000-0000-0000-0000000005b1', gen_random_uuid(), null, '[{"name":"Tab C","qty":1}]'::jsonb)::text);
+select t.as_user('00000000-0000-0000-0000-0000000e5a01');
+select public.respond_preorder((select val from pcx where k = 'o3')::uuid, 'arranging', null);
+select t.as_user('00000000-0000-0000-0000-0000000e5a03');
+select public.cancel_preorder((select val from pcx where k = 'o3')::uuid);
+select t.ok('pc: patient can cancel while the shop is arranging', (select status = 'cancelled' from public.patient_preorders where id = (select val from pcx where k = 'o3')::uuid));
+
+select t.as_user('00000000-0000-0000-0000-0000000e5a04');
+select t.ok('pc: another patient sees none of it', (select count(*) = 0 from public.list_my_preorders()));
+select t.as_user(null);
+select t.ok('pc: visitors cannot answer or list', not has_function_privilege('anon', 'public.respond_preorder(uuid,text,text,integer,timestamp with time zone)', 'EXECUTE')
+  and not has_function_privilege('anon', 'public.list_shop_preorders(uuid)', 'EXECUTE') and not has_function_privilege('anon', 'public.list_my_preorders()', 'EXECUTE'));
+reset role;
+
+reset role;
+
+$rxf_dry_86$;
+  -- ===== tests 99zzi_bz_self_service.sql =====
+  EXECUTE $rxf_dry_87$
+reset role;
+select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
+-- 🟩 BX self-service (20261207122452_bz_self_service). Synthetic data only.
+reset role;
+insert into auth.users(id, email) values
+  ('00000000-0000-0000-0000-0000000bd001', 'bx-self@example.test'),
+  ('00000000-0000-0000-0000-0000000bd002', 'bx-other@example.test'),
+  ('00000000-0000-0000-0000-0000000bd003', 'bx-boss@example.test');
+insert into public.platform_owners(user_id) values ('00000000-0000-0000-0000-0000000bd003') on conflict do nothing;
+
+select t.ok('bxs: visitors cannot register or go live', not has_function_privilege('anon', 'public.bz_register(text,text,text)', 'EXECUTE')
+  and not has_function_privilege('anon', 'public.bz_owner_go_live(text)', 'EXECUTE')
+  and not has_function_privilege('anon', 'public.bz_admin_remove(text)', 'EXECUTE'));
+select t.ok('bxs: word maker is internal', not has_function_privilege('authenticated', 'public.bz_make_word(text,text)', 'EXECUTE'));
+select t.ok('bxs: signed-in people can register', has_function_privilege('authenticated', 'public.bz_register(text,text,text)', 'EXECUTE'));
+
+-- An owner registers; the link word is made from the name.
+select t.as_user('00000000-0000-0000-0000-0000000bd001');
+select t.ok('bxs: owner registers a pharmacy', (public.bz_register('Ravi Medicals', 'pharmacy') ->> 'word') = 'ravimedicals');
+select t.ok('bxs: same name gets a different free word', (public.bz_register('Ravi Medicals!', 'pharmacy') ->> 'word') ~ '^ravimedicals[0-9]{3}$');
+select t.ok('bxs: third business refused (2 per account)', (public.bz_register('Third Shop', 'shop') ->> 'why') = 'limit');
+select t.ok('bxs: bad kind refused', (public.bz_register('Casino', 'casino') ->> 'why') = 'bad_kind');
+select t.ok('bxs: too-short name refused', (public.bz_register('X', 'shop') ->> 'why') = 'bad_name');
+select t.ok('bxs: owner sees both businesses', jsonb_array_length(public.bz_my_businesses()) = 2);
+reset role;
+select t.ok('bxs: starts OFF, limit 10, marked self, creator kept',
+  (select not live_voice and live_cap = 10 and self_registered and not held
+     and created_by = '00000000-0000-0000-0000-0000000bd001' from public.bz_businesses where word = 'ravimedicals'));
+select t.ok('bxs: registrant is the owner', exists (select 1 from public.bz_app_owners o join public.bz_businesses b on b.id = o.biz_id
+  where b.word = 'ravimedicals' and o.user_id = '00000000-0000-0000-0000-0000000bd001'));
+
+-- Go-live needs the core answers and the private escalation contact.
+select t.as_user('00000000-0000-0000-0000-0000000bd001');
+select t.ok('bxs: go-live refused before training', (public.bz_owner_go_live('ravimedicals') ->> 'why') = 'not_ready');
+select public.bz_owner_save('ravimedicals', 'profile', 'service', 'Ravi Medicals, pharmacy since 2010');
+select public.bz_owner_save('ravimedicals', 'address', 'location', 'Main Road, Karimnagar');
+select public.bz_owner_save('ravimedicals', 'hours', 'hours', '8 am to 10 pm, open every day');
+select public.bz_owner_save('ravimedicals', 'contact', 'contact', 'Call the shop counter');
+select public.bz_owner_save('ravimedicals', 'services', 'service', 'Medicines, BP check');
+select public.bz_owner_save('ravimedicals', 'prices', 'price', 'BP check free');
+select t.ok('bxs: go-live still refused without escalation contact', (public.bz_owner_go_live('ravimedicals') ->> 'why') = 'not_ready');
+select public.bz_owner_save('ravimedicals', 'escalation', null, 'Owner Ravi');
+select t.ok('bxs: go-live works when ready', (public.bz_owner_go_live('ravimedicals') ->> 'ok') = 'true');
+reset role;
+select t.ok('bxs: live calls now on', (select live_voice from public.bz_businesses where word = 'ravimedicals'));
+set role service_role;
+select t.ok('bxs: live call counted after go-live', (public.bz_live_claim('ravimedicals', 2000) ->> 'used') = '1');
+reset role;
+
+-- Rename.
+select t.as_user('00000000-0000-0000-0000-0000000bd001');
+select t.ok('bxs: owner renames', (public.bz_owner_rename('ravimedicals', 'Ravi Medical Hall') ->> 'ok') = 'true');
+select t.ok('bxs: bad new name refused', (public.bz_owner_rename('ravimedicals', ' ') ->> 'why') = 'bad_name');
+select t.as_user('00000000-0000-0000-0000-0000000bd002');
+select t.ok('bxs: stranger cannot rename', (public.bz_owner_rename('ravimedicals', 'Hacked') ->> 'why') = 'not_owner');
+select t.ok('bxs: stranger cannot go live', (public.bz_owner_go_live('ravimedicals') ->> 'why') = 'not_owner');
+select t.ok('bxs: stranger does not see it', jsonb_array_length(public.bz_my_businesses()) = 0);
+select t.ok('bxs: stranger cannot remove', (public.bz_admin_remove('ravimedicals') ->> 'why') = 'not_allowed');
+reset role;
+select t.ok('bxs: rename saved', (select name from public.bz_businesses where word = 'ravimedicals') = 'Ravi Medical Hall');
+
+-- Platform owner watches: sees everything, holds, removes.
+select t.as_user('00000000-0000-0000-0000-0000000bd003');
+select t.ok('bxs: platform owner sees every business in the Training Centre', jsonb_array_length(public.bz_my_businesses()) >= 2);
+select t.ok('bxs: admin list shows creator and self badge', exists (select 1 from jsonb_array_elements(public.bz_admin_list()) e
+  where e ->> 'word' = 'ravimedicals' and e ->> 'by' = 'bx-self@example.test' and (e ->> 'self')::boolean));
+select t.ok('bxs: platform owner switches it off', (public.bz_admin_set_live('ravimedicals', false, 10) ->> 'ok') = 'true');
+select t.ok('bxs: admin create makes a word when empty', (public.bz_admin_create('', 'Lakshmi Hotel', 'hotel') ->> 'word') = 'lakshmihotel');
+select t.ok('bxs: platform owner registering is not marked self', (public.bz_register('Boss Clinic', 'clinic') ->> 'ok') = 'true');
+reset role;
+select t.ok('bxs: switched off = held', (select held and not live_voice from public.bz_businesses where word = 'ravimedicals'));
+select t.ok('bxs: boss clinic not self', (select not self_registered from public.bz_businesses where name = 'Boss Clinic'));
+select t.as_user('00000000-0000-0000-0000-0000000bd001');
+select t.ok('bxs: held business cannot go live again', (public.bz_owner_go_live('ravimedicals') ->> 'why') = 'held');
+select t.as_user('00000000-0000-0000-0000-0000000bd003');
+select t.ok('bxs: platform owner switches on again (clears hold)', (public.bz_admin_set_live('ravimedicals', true, 10) ->> 'ok') = 'true');
+reset role;
+select t.ok('bxs: hold cleared', (select not held and live_voice from public.bz_businesses where word = 'ravimedicals'));
+create temp table bxs_w as select word from public.bz_businesses where word ~ '^ravimedicals[0-9]{3}$';
+grant select on bxs_w to authenticated;
+select t.as_user('00000000-0000-0000-0000-0000000bd003');
+select t.ok('bxs: platform owner removes the second one', (public.bz_admin_remove((select word from bxs_w)) ->> 'ok') = 'true');
+select t.ok('bxs: remove unknown word', (public.bz_admin_remove('nosuchword') ->> 'why') = 'no_business');
+select t.as_user('00000000-0000-0000-0000-0000000bd001');
+select t.ok('bxs: removed business leaves the owner list', jsonb_array_length(public.bz_my_businesses()) = 1);
+select t.ok('bxs: a slot is free again after removal', (public.bz_register('Second Shop', 'shop') ->> 'ok') = 'true');
+reset role;
+
+reset role;
+
+$rxf_dry_87$;
+  -- ===== tests 99zzi_wa_biz_bot.sql =====
+  EXECUTE $rxf_dry_88$
+reset role;
+select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
+-- Business menu in WhatsApp (20261207120000_wa_biz_bot, Dept 02). Synthetic data only.
+-- O = owner of business A (linked 919000012001), S = staff of A (linked 919000012002), C = customer joined to A,
+-- X = owner of business B (linked 919000012003). 919000012009 is not linked.
+reset role;
+insert into auth.users(id, email) values
+  ('00000000-0000-0000-0000-0000000f2001', 'wbb-owner@example.test'),
+  ('00000000-0000-0000-0000-0000000f2002', 'wbb-staff@example.test'),
+  ('00000000-0000-0000-0000-0000000f2003', 'wbb-other-owner@example.test'),
+  ('00000000-0000-0000-0000-0000000f2004', 'wbb-customer@example.test');
+insert into public.wa_links(user_id, wa_number) values
+  ('00000000-0000-0000-0000-0000000f2001', '919000012001'),
+  ('00000000-0000-0000-0000-0000000f2002', '919000012002'),
+  ('00000000-0000-0000-0000-0000000f2003', '919000012003');
+create temp table wb(k text primary key, v text);
+grant all on wb to authenticated, anon, service_role;
+
+select t.as_user('00000000-0000-0000-0000-0000000f2001');
+insert into wb values ('a', customer_vault.create_business('ZZ Sai Kirana', null)::text);
+insert into wb values ('code', customer_vault.business_join_code((select v::uuid from wb where k = 'a')));
+select customer_vault.set_business_profile((select v::uuid from wb where k = 'a'), 'ZZ Sai Kirana', array['Kirana'], null, null, null);
+select t.as_user('00000000-0000-0000-0000-0000000f2003');
+insert into wb values ('b', customer_vault.create_business('ZZ Medical Hall', null)::text);
+select customer_vault.set_business_profile((select v::uuid from wb where k = 'b'), 'ZZ Medical Hall', array['Pharmacy'], null, null, null);
+reset role;
+insert into customer_vault.business_members(business_id, user_id, role) values ((select v::uuid from wb where k = 'a'), '00000000-0000-0000-0000-0000000f2002', 'staff');
+select t.as_user('00000000-0000-0000-0000-0000000f2004');
+select customer_vault.link_business((select v from wb where k = 'code'), true);
+insert into wb values ('o1', customer_vault.place_order((select v::uuid from wb where k = 'a'), '[{"name":"Toor dal","qty":2}]')::text);
+insert into wb values ('o2', customer_vault.place_order((select v::uuid from wb where k = 'a'), '[{"name":"Oil","qty":1}]')::text);
+
+-- Closed to the app and visitors.
+select t.as_user(null);
+select t.ok('wbb: visitors cannot call the bot functions', t.fails($$select public.wa_biz_mine('919000012001')$$)
+  and t.fails($$select public.wa_biz_summary('919000012001', (select v::uuid from wb where k = 'a'))$$));
+select t.as_user('00000000-0000-0000-0000-0000000f2001');
+select t.ok('wbb: signed-in people cannot call them either', t.fails($$select public.wa_biz_mine('919000012001')$$)
+  and t.fails($$select public.wa_biz_catalog_add('919000012001', (select v::uuid from wb where k = 'a'), 'Rice', 5000, null)$$));
+
+-- The bot (service role) acts as the linked person.
+select t.as_user(null);
+set role service_role;
+select t.ok('wbb: an unlinked number has no businesses', (select count(*) from public.wa_biz_mine('919000012009')) = 0);
+select t.ok('wbb: owner sees their business, not marked health', (select count(*) from public.wa_biz_mine('919000012001') where name = 'ZZ Sai Kirana' and role = 'owner' and not health) = 1);
+select t.ok('wbb: a pharmacy-tagged business is marked health', (select bool_and(health) from public.wa_biz_mine('919000012003')));
+select t.ok('wbb: summary counts today''s orders, waiting and new customers',
+  (public.wa_biz_summary('919000012001', (select v::uuid from wb where k = 'a'))->>'orders_today')::int = 2
+  and (public.wa_biz_summary('919000012001', (select v::uuid from wb where k = 'a'))->>'waiting')::int = 2
+  and (public.wa_biz_summary('919000012001', (select v::uuid from wb where k = 'a'))->>'new_customers')::int = 1);
+select t.ok('wbb: owner gets the join code, staff does not',
+  public.wa_biz_summary('919000012001', (select v::uuid from wb where k = 'a'))->>'join_code' = (select v from wb where k = 'code')
+  and public.wa_biz_summary('919000012002', (select v::uuid from wb where k = 'a'))->>'join_code' is null);
+select t.ok('wbb: another shop''s owner cannot read A', t.fails($$select public.wa_biz_summary('919000012003', (select v::uuid from wb where k = 'a'))$$, 'not_allowed'));
+select t.ok('wbb: an unlinked number is refused', t.fails($$select public.wa_biz_summary('919000012009', (select v::uuid from wb where k = 'a'))$$, 'not_linked'));
+
+-- Catalogue.
+select t.ok('wbb: staff adds an item by name and price', public.wa_biz_catalog_add('919000012002', (select v::uuid from wb where k = 'a'), 'Toor dal 1 kg', 16000, null) is not null);
+reset role;
+select t.ok('wbb: the item is in A''s catalogue', (select count(*) from customer_vault.catalog_items where business_id = (select v::uuid from wb where k = 'a') and name = 'Toor dal 1 kg' and price_paise = 16000) = 1);
+set role service_role;
+select t.ok('wbb: a photo must be in A''s own folder', t.fails(format('select public.wa_biz_catalog_add(%L, %L, %L, 100, %L)', '919000012001', (select v from wb where k = 'a'), 'Rice', (select v from wb where k = 'b') || '/x.jpg'), 'bad_path')
+  and t.fails(format('select public.wa_biz_catalog_add(%L, %L, %L, 100, %L)', '919000012001', (select v from wb where k = 'a'), 'Rice', (select v from wb where k = 'a') || '/../x.jpg'), 'bad_path'));
+select t.ok('wbb: a non-member cannot add', t.fails(format('select public.wa_biz_catalog_add(%L, %L, %L, 100, null)', '919000012003', (select v from wb where k = 'a'), 'Rice'), 'not_allowed'));
+select t.ok('wbb: the page''s name rule still applies', t.fails(format('select public.wa_biz_catalog_add(%L, %L, %L, 100, null)', '919000012001', (select v from wb where k = 'a'), '   '), 'bad_name'));
+
+-- Orders: codes only, never a name or phone.
+select t.ok('wbb: open orders list with a customer code', (select count(*) from public.wa_biz_orders('919000012001', (select v::uuid from wb where k = 'a')) where customer_code ~ '^CU-[0-9A-F]{4}$') = 2);
+reset role;
+select t.as_user('00000000-0000-0000-0000-0000000f2001');
+select customer_vault.quote_order((select v::uuid from wb where k = 'o1'), '[{"name":"Toor dal","qty":2,"price_paise":16000}]', null, null);
+select t.as_user('00000000-0000-0000-0000-0000000f2004');
+select customer_vault.answer_quote((select v::uuid from wb where k = 'o1'), true);
+select t.as_user(null);
+set role service_role;
+select t.ok('wbb: an accepted order can be marked ready from the bot', public.wa_biz_order_ready('919000012001', (select v::uuid from wb where k = 'a'), (select v::uuid from wb where k = 'o1')) is not null);
+reset role;
+select t.ok('wbb: the order is now ready', (select status from customer_vault.biz_orders where id = (select v::uuid from wb where k = 'o1')) = 'ready');
+set role service_role;
+select t.ok('wbb: an order of another business is not found', t.fails(format('select public.wa_biz_order_ready(%L, %L, %L)', '919000012003', (select v from wb where k = 'b'), (select v from wb where k = 'o2')), 'not_found'));
+reset role;
+
+reset role;
+
+$rxf_dry_88$;
+  -- ===== tests 99zzj_temple_pujari_circle.sql =====
+  EXECUTE $rxf_dry_89$
+reset role;
+select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
+-- Pujari's devotee circle (20261208100000). Synthetic numbers only.
+-- 919000064001 top person of temple P (the Pujari side), 064002 devotee, 064003 second devotee, 064004 not signed in anywhere.
+reset role;
+insert into public.temple_bot_users(phone_e164, display_name, role, language, registered_at) values
+  ('919000064001', 'PujariP', 'uploader', 'te', now()), ('919000064002', 'Lakshmi', 'watcher', 'te', now()),
+  ('919000064003', 'Ravi', 'watcher', 'te', now());
+insert into public.temple_temples(name, town, added_by) values ('Circle Test P', 'Karimnagar', '919000064001'), ('Circle Test Hidden', 'Karimnagar', '919000064001');
+update public.temple_temples set hidden = true where name = 'Circle Test Hidden';
+insert into public.temple_space_posts(temple_id, kind, title, starts_at, by_phone)
+  select id, 'notice', 'Karthika deepam', now() + interval '2 days', '919000064001' from public.temple_temples where name = 'Circle Test P';
+create temp table cx(k text primary key, val text);
+grant all on cx to anon, authenticated, service_role;
+insert into cx select 'P', id::text from public.temple_temples where name = 'Circle Test P';
+insert into cx select 'H', id::text from public.temple_temples where name = 'Circle Test Hidden';
+set role service_role;
+insert into cx select 'c'||right(p,1), public.temple_web_link_svc(p) from unnest(array['919000064001','919000064002','919000064003']) p;
+select t.as_user(null);
+insert into cx select 'k'||substr(k,2), public.temple_web_claim(val)->>'token' from cx where k like 'c%';
+create or replace function pg_temp.c(who text, op text, tmp text default 'P') returns jsonb language sql as $$
+  select public.temple_space_circle_do((select val from cx where k = 'k'||who), op, (select val::uuid from cx where k = tmp)) $$;
+create or replace function pg_temp.cq(who text, op text, tmp text default 'P') returns text language sql as $$
+  select format('select public.temple_space_circle_do(%L, %L, %L::uuid)', (select val from cx where k = 'k'||who), op, (select val from cx where k = tmp)) $$;
+
+select t.ok('circle: table closed to visitors', t.fails($$select * from public.temple_space_circle$$));
+select t.ok('circle: visitors see a count of 0 at first', public.temple_space_circle_public((select val::uuid from cx where k = 'P')) = 0);
+select t.ok('circle: no sign-in, no join', t.fails(format('select public.temple_space_circle_do(%L, %L, %L::uuid)', repeat('a', 64), 'join', (select val from cx where k = 'P')), 'not_signed_in'));
+select t.ok('circle: a devotee joins', (pg_temp.c('2', 'join'))->>'members' = '1');
+select t.ok('circle: joining twice keeps one place', (pg_temp.c('2', 'join'))->>'members' = '1');
+select t.ok('circle: a second devotee joins', (pg_temp.c('3', 'join'))->>'members' = '2');
+select t.ok('circle: visitors see the count', public.temple_space_circle_public((select val::uuid from cx where k = 'P')) = 2);
+select t.ok('circle: status says I am in it', (pg_temp.c('2', 'status'))->>'in' = 'true' and (pg_temp.c('2', 'status'))->>'pujari' = 'false');
+select t.ok('circle: a hidden temple cannot be joined', t.fails(pg_temp.cq('2', 'join', 'H'), 'no_temple'));
+select t.ok('circle: hidden temple shows 0', public.temple_space_circle_public((select val::uuid from cx where k = 'H')) = 0);
+select t.ok('circle: my circles list the temple with its next notice',
+  (select count(*) from jsonb_array_elements(pg_temp.c('2', 'mine')) e where e->>'name' = 'Circle Test P' and e->'next'->>'title' = 'Karthika deepam' and (e->>'members')::int = 2) = 1);
+select t.ok('circle: a devotee cannot read the members', t.fails(pg_temp.cq('2', 'members'), 'not_pujari'));
+select t.ok('circle: the Pujari sees count, this week and names',
+  (pg_temp.c('1', 'members'))->>'count' = '2' and (pg_temp.c('1', 'members'))->>'week' = '2'
+  and (select count(*) from jsonb_array_elements(pg_temp.c('1', 'members')->'names') e where e->>'name' in ('Lakshmi', 'Ravi')) = 2);
+select t.ok('circle: the members list never carries a phone number', (pg_temp.c('1', 'members'))::text !~ '9190000640');
+select t.ok('circle: status tells the Pujari it is his temple', (pg_temp.c('1', 'status'))->>'pujari' = 'true');
+select t.ok('circle: leaving is one tap', (pg_temp.c('3', 'leave'))->>'members' = '1');
+select t.ok('circle: an unknown operation is refused', t.fails(pg_temp.cq('2', 'drop'), 'bad_op'));
+reset role;
+insert into public.temple_temples(name, town, added_by) select 'Circle Many '||g, 'Karimnagar', '919000064001' from generate_series(1, 20) g;
+insert into public.temple_space_circle(temple_id, phone_e164) select id, '919000064003' from public.temple_temples where name like 'Circle Many %' limit 20;
+select t.as_user(null);
+select t.ok('circle: at most 20 circles per devotee', t.fails(pg_temp.cq('3', 'join'), 'too_many'));
+reset role;
+
+reset role;
+
+$rxf_dry_89$;
   -- ===== summary =====
-  EXECUTE $rxf_dry_81$
+  EXECUTE $rxf_dry_90$
 
 reset role;
 do $s$
@@ -5478,6 +6156,6 @@ begin
   raise exception 'DRY RUN FINISHED (all changes rolled back): % passed, % failed. Failures: %', p, f, fails;
 end $s$;
 
-$rxf_dry_81$;
+$rxf_dry_90$;
 END
 $rxf_dry$;

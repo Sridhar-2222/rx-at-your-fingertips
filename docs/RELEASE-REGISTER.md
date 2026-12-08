@@ -35,6 +35,7 @@ The owner's approval is needed for every production deployment, migration and pu
 | --- | --- | --- |
 | Every Hi-list role button sends a signed-in /go link (PIN screen follows), MOCK replies with a link to /work/me?p=A3.1 | 7 Dec 2026, owner "Send all role links with sign-in to the Coordinator" | Spec: docs/handover/COORDINATOR-ROLE-LINKS.md. Needs migration 20261207170000_wa_go_role_screens (prepared, NOT applied) for /jobzone, /screens, /circles, /temple/space |
 | Replace the v102 chat Business menu's khata (and orders) with offer posting | 7 Dec 2026 19:04 IST, "replace its khata menu next" | Needs offer posting built first (registry gap G1); reserve a version number here before building |
+| **Reserved** migration 20261208100000_temple_pujari_circle (Pujari's devotee circle: join/leave, member count and names without phones) | Owner 8 Dec 2026: "make it Pujari centric … with circles", "Plan, then build on a branch" | Sanatani session (🟤 SX), branch claude/sx-pujari-centric; NOT applied, needs owner OK |
 
 ## Lanes (owner, 7 Dec 2026)
 

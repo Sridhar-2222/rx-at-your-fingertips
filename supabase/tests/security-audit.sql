@@ -59,6 +59,8 @@ select rule, coalesce(string_agg(distinct obj, ', '), '') as violations, count(o
         -- SX batch 4 (20261207160000): temple_space_home_public (read-only: decoration + today's approved sponsor cards, no phone numbers),
         -- temple_space_home_do (device key checked inside; decorate/sponsors need admin or a dated delegation; commercial OK = top person or committee).
         'temple_space_home_public','temple_space_home_do',
+        -- SX Pujari circle (20261208100000): temple_space_circle_public (count only), temple_space_circle_do (device key checked inside; members list for temple_space_admin only, names without phones).
+        'temple_space_circle_public','temple_space_circle_do',
         -- drv_web_*: driver page (20261201120000). Same device-key pattern as temple_web_*: codes come from the bot (service role),
         -- only hashes are stored, and drv_web_do checks the key inside and only calls the chat's own auto_wa_driver_*_svc functions.
         'drv_web_claim','drv_web_signout','drv_web_do','ic_web_claim','ic_web_signout','ic_web_do','biz_talk_read','biz_talk_callback')

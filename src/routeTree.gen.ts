@@ -188,7 +188,9 @@ import { Route as StockChecklistRouteImport } from './routes/stock.checklist'
 import { Route as StockStatusRouteImport } from './routes/stock.status'
 import { Route as TalkBizRouteImport } from './routes/talk.$biz'
 import { Route as TempleConsultRouteImport } from './routes/temple_.consult'
+import { Route as TempleJyotishaRouteImport } from './routes/temple_.jyotisha'
 import { Route as TempleSpaceRouteImport } from './routes/temple_.space'
+import { Route as TempleYatraRouteImport } from './routes/temple_.yatra'
 import { Route as AuthenticatedBizExecAdminRouteImport } from './routes/_authenticated/biz-exec_.admin'
 import { Route as AuthenticatedBizIdRouteImport } from './routes/_authenticated/biz_.$id'
 import { Route as AuthenticatedCustomerAppSaveRouteImport } from './routes/_authenticated/customer-app_.save'
@@ -1164,9 +1166,19 @@ const TempleConsultRoute = TempleConsultRouteImport.update({
   path: '/temple/consult',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TempleJyotishaRoute = TempleJyotishaRouteImport.update({
+  id: '/temple_/jyotisha',
+  path: '/temple/jyotisha',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TempleSpaceRoute = TempleSpaceRouteImport.update({
   id: '/temple_/space',
   path: '/temple/space',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TempleYatraRoute = TempleYatraRouteImport.update({
+  id: '/temple_/yatra',
+  path: '/temple/yatra',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedBizExecAdminRoute =
@@ -1628,7 +1640,9 @@ export interface FileRoutesByFullPath {
   '/stock/status': typeof StockStatusRoute
   '/talk/$biz': typeof TalkBizRoute
   '/temple/consult': typeof TempleConsultRoute
+  '/temple/jyotisha': typeof TempleJyotishaRoute
   '/temple/space': typeof TempleSpaceRoute
+  '/temple/yatra': typeof TempleYatraRoute
   '/dashboards/': typeof DashboardsIndexRoute
   '/demo/': typeof DemoIndexRoute
   '/p/': typeof PIndexRoute
@@ -1859,7 +1873,9 @@ export interface FileRoutesByTo {
   '/stock/status': typeof StockStatusRoute
   '/talk/$biz': typeof TalkBizRoute
   '/temple/consult': typeof TempleConsultRoute
+  '/temple/jyotisha': typeof TempleJyotishaRoute
   '/temple/space': typeof TempleSpaceRoute
+  '/temple/yatra': typeof TempleYatraRoute
   '/dashboards': typeof DashboardsIndexRoute
   '/demo': typeof DemoIndexRoute
   '/p': typeof PIndexRoute
@@ -2092,7 +2108,9 @@ export interface FileRoutesById {
   '/stock/status': typeof StockStatusRoute
   '/talk/$biz': typeof TalkBizRoute
   '/temple_/consult': typeof TempleConsultRoute
+  '/temple_/jyotisha': typeof TempleJyotishaRoute
   '/temple_/space': typeof TempleSpaceRoute
+  '/temple_/yatra': typeof TempleYatraRoute
   '/dashboards/': typeof DashboardsIndexRoute
   '/demo/': typeof DemoIndexRoute
   '/p/': typeof PIndexRoute
@@ -2325,7 +2343,9 @@ export interface FileRouteTypes {
     | '/stock/status'
     | '/talk/$biz'
     | '/temple/consult'
+    | '/temple/jyotisha'
     | '/temple/space'
+    | '/temple/yatra'
     | '/dashboards/'
     | '/demo/'
     | '/p/'
@@ -2556,7 +2576,9 @@ export interface FileRouteTypes {
     | '/stock/status'
     | '/talk/$biz'
     | '/temple/consult'
+    | '/temple/jyotisha'
     | '/temple/space'
+    | '/temple/yatra'
     | '/dashboards'
     | '/demo'
     | '/p'
@@ -2788,7 +2810,9 @@ export interface FileRouteTypes {
     | '/stock/status'
     | '/talk/$biz'
     | '/temple_/consult'
+    | '/temple_/jyotisha'
     | '/temple_/space'
+    | '/temple_/yatra'
     | '/dashboards/'
     | '/demo/'
     | '/p/'
@@ -2952,7 +2976,9 @@ export interface RootRouteChildren {
   StockStatusRoute: typeof StockStatusRoute
   TalkBizRoute: typeof TalkBizRoute
   TempleConsultRoute: typeof TempleConsultRoute
+  TempleJyotishaRoute: typeof TempleJyotishaRoute
   TempleSpaceRoute: typeof TempleSpaceRoute
+  TempleYatraRoute: typeof TempleYatraRoute
   DashboardsIndexRoute: typeof DashboardsIndexRoute
   DemoIndexRoute: typeof DemoIndexRoute
   PIndexRoute: typeof PIndexRoute
@@ -4219,11 +4245,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TempleConsultRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/temple_/jyotisha': {
+      id: '/temple_/jyotisha'
+      path: '/temple/jyotisha'
+      fullPath: '/temple/jyotisha'
+      preLoaderRoute: typeof TempleJyotishaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/temple_/space': {
       id: '/temple_/space'
       path: '/temple/space'
       fullPath: '/temple/space'
       preLoaderRoute: typeof TempleSpaceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/temple_/yatra': {
+      id: '/temple_/yatra'
+      path: '/temple/yatra'
+      fullPath: '/temple/yatra'
+      preLoaderRoute: typeof TempleYatraRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/biz-exec_/admin': {
@@ -4925,7 +4965,9 @@ const rootRouteChildren: RootRouteChildren = {
   StockStatusRoute: StockStatusRoute,
   TalkBizRoute: TalkBizRoute,
   TempleConsultRoute: TempleConsultRoute,
+  TempleJyotishaRoute: TempleJyotishaRoute,
   TempleSpaceRoute: TempleSpaceRoute,
+  TempleYatraRoute: TempleYatraRoute,
   DashboardsIndexRoute: DashboardsIndexRoute,
   DemoIndexRoute: DemoIndexRoute,
   PIndexRoute: PIndexRoute,
