@@ -2,6 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { SiteShell } from "@/components/site-shell";
+import { useAppManifest } from "@/components/app-install";
 import { supabase } from "@/integrations/supabase/client";
 import { useSession } from "@/hooks/use-session";
 import { useLang } from "@/lib/i18n";
@@ -9,6 +10,7 @@ import { botChatWith } from "@/lib/bot-only";
 import {
   normalizeCode,
   CHEMIST_DOOR_WORD,
+  MEDICINE_MANIFEST,
   clearPendingCode,
   savePendingCode,
   prettyCode,
@@ -35,6 +37,7 @@ export const Route = createFileRoute("/join/$code")({
 
 function JoinPage() {
   const { t } = useLang();
+  useAppManifest(MEDICINE_MANIFEST); // "Add to home screen" from a shop's link installs Bharose Medicine
   const navigate = useNavigate();
   const { code: raw } = Route.useParams();
   const code = normalizeCode(raw);
