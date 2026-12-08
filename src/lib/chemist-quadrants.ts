@@ -136,7 +136,7 @@ export const ENTRIES: Entry[] = [
       s("Doctors", "డాక్టర్లు", "Doctor directory", "డాక్టర్ల డైరెక్టరీ", "/doctors"),
       s("Health alerts from hospitals", "ఆసుపత్రుల హెల్త్ అలర్ట్స్", "Camps and notices near you", "మీ దగ్గర క్యాంపులు, నోటీసులు", "/announcements"),
       s("Chemist to chemist", "కెమిస్ట్ నుంచి కెమిస్ట్", "Not built yet", "ఇంకా తయారు కాలేదు"),
-      s("Chemist circles", "కెమిస్ట్ సర్కిల్స్", "Not built yet", "ఇంకా తయారు కాలేదు"),
+      s("Trade circle (chemists & distributors)", "ట్రేడ్ సర్కిల్ (కెమిస్టులు, డిస్ట్రిబ్యూటర్లు)", "Order from any distributor in your circle", "మీ సర్కిల్‌లోని ఏ డిస్ట్రిబ్యూటర్ నుంచైనా ఆర్డర్ చేయండి", "/trade-circle"),
       s("Surgical & equipment suppliers", "సర్జికల్, పరికరాల సరఫరాదారులు", "Not built yet", "ఇంకా తయారు కాలేదు"),
     ],
   },
