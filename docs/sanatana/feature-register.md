@@ -1,4 +1,4 @@
-# Temple Circles feature register — v6 (8 Dec 2026)
+# Temple Circles feature register — v7 (8 Dec 2026)
 
 Durable, versioned list of every Temple Circles / Sanatana AI feature that was planned, built, missed or deferred.
 **Nothing here is deleted silently.** A feature leaves this list only by a new version that records why.
@@ -124,6 +124,8 @@ Requested by the supervisor in PR #743 (round #1 addendum). Docs only: no code, 
 
 | SH-13 | Direct Temple entry from the first WhatsApp Hi menu (native URL button), canonical home, temple-specific when known, no landing/role pick/PIN for public browsing | OWNER PRIORITY 8 Dec (comment 7532690397) | PARTIAL (Hi → list → devotee row → button: 3 taps; Pujari row to old screen) | one tap from Hi to the temple | `homemenu.ts:56-57,103,112` | coordinator bot release; WhatsApp limits (list ≠ URL button) | — | ₹0 | daily | P1 | BUILD: web W1–W5 now; bot B1–B3 via coordinator (`temple-entry-plan.md`) |
 
+| SH-14 | Golden/maroon temple-gateway design reused for the Temple Circles home (ChatGPT reference images + PR #544 golden scene), with Pujari-first order and obstacles removed | OWNER DESIGN REQUIREMENT 8 Dec (comment 7532716370) | PARTIAL (golden arch/pillars live in code; the two ChatGPT images NOT FOUND) | a temple that feels like a temple | `docs/evidence/537/home-412-gold.png`, PR #544, `space-screen.tsx` | the missing images from the owner | inventing a design (forbidden) | ₹0 | daily | P1 | BUILD restyle of the same screen after the images are supplied; until then keep the PR #544 language (`temple-design-sources.md`) |
+
 ## Proposed home hierarchy (owner priority: Pujari first)
 
 ```
@@ -154,6 +156,7 @@ Owner decisions needed: first Pujari approval (PJ-02), one circle engine (CI-04)
 scholar for the library (SN-03), "Every Dharma" spec (SN-16).
 
 ## Version history
+- v7, 8 Dec 2026 — SH-14 design sources (owner design requirement, comment 7532716370, awaiting label confirmation); ChatGPT reference images reported missing.
 - v6, 8 Dec 2026 — SH-13 direct entry from the first Hi menu (owner priority, comment 7532690397, awaiting label confirmation); plan in `temple-entry-plan.md`.
 - v5, 8 Dec 2026 — MT-15 Special Events section after పూజారి వేదిక (owner requirement, comment 7532665317, awaiting label confirmation).
 - v4, 8 Dec 2026 — PG-10 open cross-temple pilgrimage space + PG-11 verified contacts (owner requirement, comment 7532637827, awaiting label confirmation); PG-07/PG-08 folded in; plan in `pilgrimage-space.md`.
