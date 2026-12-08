@@ -1,4 +1,4 @@
--- Pujari's devotee circle (20261208100000). Synthetic numbers only.
+-- Pujari's devotee circle (20261208031325). Synthetic numbers only.
 -- 919000064001 top person of temple P (the Pujari side), 064002 devotee, 064003 second devotee, 064004 not signed in anywhere.
 reset role;
 insert into public.temple_bot_users(phone_e164, display_name, role, language, registered_at) values

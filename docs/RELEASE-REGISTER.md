@@ -35,7 +35,6 @@ The owner's approval is needed for every production deployment, migration and pu
 | --- | --- | --- |
 | Every Hi-list role button sends a signed-in /go link (PIN screen follows), MOCK replies with a link to /work/me?p=A3.1 | 7 Dec 2026, owner "Send all role links with sign-in to the Coordinator" | Spec: docs/handover/COORDINATOR-ROLE-LINKS.md. Needs migration 20261207170000_wa_go_role_screens (prepared, NOT applied) for /jobzone, /screens, /circles, /temple/space |
 | Replace the v102 chat Business menu's khata (and orders) with offer posting | 7 Dec 2026 19:04 IST, "replace its khata menu next" | Needs offer posting built first (registry gap G1); reserve a version number here before building |
-| **Reserved** migration 20261208100000_temple_pujari_circle (Pujari's devotee circle: join/leave, member count and names without phones) | Owner 8 Dec 2026: "make it Pujari centric … with circles", "Plan, then build on a branch" | Sanatani session (🟤 SX), branch claude/sx-pujari-centric; NOT applied, needs owner OK |
 
 ## Lanes (owner, 7 Dec 2026)
 
@@ -51,6 +50,7 @@ The owner's approval is needed for every production deployment, migration and pu
 
 | Date (IST) | What | Who | Approved by owner |
 | --- | --- | --- | --- |
+| 8 Dec 2026 ~08:45 IST | Migration temple_pujari_circle (repo file 20261208031325, ledger 20261208031325): Pujari's devotee circle, table temple_space_circle + temple_space_circle_public / temple_space_circle_do; additive, rolled-back dry run first; rollback lines in the file header. Verified: RLS on, no table grants for anon/authenticated, count works | Sanatani session (🟤 SX) | "Apply the migration, merge and publish" |
 | 7 Dec 2026 ~21:45 | Migration 20261207161554_wa_pin LIVE (PIN sign-in) + app publish (mock interview in app, PIN) | Jobs & Employers session | "Apply the migration, merge and publish" |
 | 7 Dec 2026 ~18:50 | Bot v103 live (MY CHEMIST / నా కెమిస్ట్ → signed-in /go link to /my-shops). Base 2b1fa08 rebuilt to live v102 sha exactly, so only this word is new. Row fetched by pg_net from the branch commit and md5-checked; smoke 403/200/401/403; live 403/401/403 | Bharose Health (Chemist / Patient / Distributor) session | "deploy the mychemist word" (18:46) |
 | 7 Dec 2026 ~18:45 | App publish: PR #701 one loop (join + My shops open, weekly count) | Bharose Health session | "Approve G — open the loop" |

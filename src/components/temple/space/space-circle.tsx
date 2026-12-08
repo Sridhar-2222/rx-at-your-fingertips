@@ -2,7 +2,7 @@
 //   CircleCard: Home, top: the Pujari sees his circle; a devotee sees the temples whose circle he joined.
 //   CircleJoin: the temple page: join / leave the Pujari's circle, with the member count.
 //   CircleTool: Pujari Control → నా భక్తుల వలయం: count, new this week, names (never phone numbers).
-// Data: migration 20261208100000_temple_pujari_circle. Until it is applied every call fails quietly and these hide.
+// Data: migration 20261208031325_temple_pujari_circle. If a call fails, these hide instead of showing an error.
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { whenText } from "@/lib/temple";

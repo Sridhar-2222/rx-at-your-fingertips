@@ -1,6 +1,6 @@
 -- Sanatani AI · Pujari's devotee circle (🟤 SX, 8 Dec 2026). ADDITIVE ONLY; nothing existing is redefined.
 -- Owner, 8 Dec 2026: "make it Pujari centric now, the whole plan, with circles" → "Both" (devotee circles + bug circles)
--- → "Plan, then build on a branch". NOT applied: needs the owner's OK (reserved in docs/RELEASE-REGISTER.md).
+-- → "Plan, then build on a branch". LIVE 8 Dec 2026 (ledger 20261208031325) on owner "Apply the migration, merge and publish", after a rolled-back live dry run.
 -- Decisions:
 --   * A devotee joins the circle of a temple (its Pujari). Joining is the devotee's own choice; leaving is one tap.
 --   * The Pujari (temple_space_admin) sees how many are in the circle, how many joined in the last 7 days and their

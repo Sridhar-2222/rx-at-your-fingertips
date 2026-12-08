@@ -1,6 +1,6 @@
 // Sanatani AI · Pujari at the centre (🟤 SX, owner 8 Dec 2026: "make it Pujari centric now, the whole plan, with circles").
-// The Pujari's devotee circle (migration 20261208100000_temple_pujari_circle, NOT applied until the owner's OK: every call
-// here fails quietly before that) and the Pujari Control menu in four groups. Tests: pujari-circle.test.ts.
+// The Pujari's devotee circle (migration 20261208031325_temple_pujari_circle, LIVE 8 Dec 2026; a failed call
+// hides the circle screens instead of showing an error) and the Pujari Control menu in four groups. Tests: pujari-circle.test.ts.
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 
