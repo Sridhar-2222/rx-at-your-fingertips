@@ -79,7 +79,7 @@ export const pageUrl = (word: string) => `${SITE}/temple/c/${word}`;
 /** Promotion text the consultant sends from their OWN WhatsApp / status. Names no medicine, no price promise. */
 export function shareText(c: { name: string; title?: string | null; word: string; categories: string[] }): string {
   const cats = c.categories.map((id) => categoryOf(id)?.te).filter(Boolean).join(", ");
-  return [`🙏 ${c.name}${c.title ? ` · ${c.title}` : ""}`, cats ? `సంప్రదింపులు: ${cats}` : "", `సేవలు, సమయం, బుకింగ్ — గుడి వాకిలి లో:`, pageUrl(c.word)]
+  return [`🙏 ${c.name}${c.title ? ` · ${c.title}` : ""}`, cats ? `సంప్రదింపులు: ${cats}` : "", `సేవలు, సమయం, బుకింగ్ — Temple Circles లో:`, pageUrl(c.word)]
     .filter(Boolean)
     .join("\n");
 }
@@ -167,7 +167,7 @@ export function contextText(c: AssistContext): string {
 /** The fixed instruction: answer only about this consultant's services from the given facts; never readings or advice. */
 export function assistPrompt(c: AssistContext, question: string, lang: "te" | "en"): string {
   return [
-    "You are a polite front-desk helper for one consultant on Temple Doorway. Answer ONLY from the FACTS below:",
+    "You are a polite front-desk helper for one consultant on Temple Circles. Answer ONLY from the FACTS below:",
     "which services they offer, charges as written, ways to consult, hours, languages, town, and how to book (tap 'Book' on this page).",
     "NEVER give a prediction, horoscope reading, vastu verdict, muhurtam, remedy, ritual instruction, medical, legal or money advice,",
     "never promise results, never invent a fact, price, time or phone number. If the question needs the consultant's own judgement",

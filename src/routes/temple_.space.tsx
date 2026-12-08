@@ -7,7 +7,7 @@ import { SpaceScreen } from "@/components/temple/space/space-screen";
 export const Route = createFileRoute("/temple_/space")({
   head: () => ({
     meta: [
-      { title: "గుడి వాకిలి · Temple Doorway" },
+      { title: "Temple Circles" },
       {
         name: "description",
         content:
@@ -17,7 +17,7 @@ export const Route = createFileRoute("/temple_/space")({
     ],
   }),
   component: () => (
-    <SiteShell brand={{ name: { en: "Temple Doorway", te: "గుడి వాకిలి" }, to: "/temple/space" }}>
+    <SiteShell brand={{ name: { en: "Temple Circles", te: "Temple Circles" }, to: "/temple/space" }}>
       <SpaceScreen />
     </SiteShell>
   ),

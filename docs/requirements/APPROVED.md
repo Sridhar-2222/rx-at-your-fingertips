@@ -102,7 +102,7 @@ owner has **approved**, with the date. It is not a wish list and not anyone's in
   Hospital Vault with employee upload codes and restricted retrieval; digital voice patient registration.
 
 ### సనాతని AI (preserve the complete architecture; name సనాతని AI)
-- **Name changed by the owner, 8 Dec 2026:** "Temple Doorway name" (Telugu గుడి వాకిలి), after we confirmed the screens have no live AI feature yet. Home = four doors: సనాతని, తీర్థయాత్రలు, మన గుడి, పూజారి స్పేస్. The architecture below is unchanged. The bot's words wait for the coordinator.
+- **Name changed by the owner, 8 Dec 2026:** "Temple Doorway name", then the same day "Don't keep it గుడి వాకిలి. Remove. name it as temple circles": the name is **Temple Circles** (English on every screen), after we confirmed the screens have no live AI feature yet. Home = four doors: సనాతని, తీర్థయాత్రలు, మన గుడి, పూజారి స్పేస్. The architecture below is unchanged. The bot's words wait for the coordinator.
 - Pujari-controlled temple homepages; independent devotee participation (Bhaktula Vedika); outside
   participation; pilgrimage assistance; temple development; advertisements and sponsorships; dharmic
   professionals; institutions; personal participation; Jeevana Vidhanam; verified knowledge acquisition (7 Dec).

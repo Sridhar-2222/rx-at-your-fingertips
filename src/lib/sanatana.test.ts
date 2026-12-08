@@ -14,13 +14,13 @@ import {
   viewFrom,
 } from "./sanatana";
 
-describe("Temple Doorway (issue #537; renamed 8 Dec 2026)", () => {
+describe("Temple Circles (issue #537; renamed 8 Dec 2026)", () => {
   test("demo page shows no fee or free-period details", () => {
     const all = JSON.stringify(DEMO_COPY);
     expect(all).not.toMatch(/₹|100 రోజు|సభ్యత్వ|ఉచిత/);
   });
   test("Home has the owner's four doors and every earlier screen sits inside one", () => {
-    expect(BRAND).toEqual({ en: "Temple Doorway", te: "గుడి వాకిలి" });
+    expect(BRAND).toEqual({ en: "Temple Circles", te: "Temple Circles" });
     expect(DOORS.map((d) => d.te)).toEqual(["సనాతని", "తీర్థయాత్రలు", "మన గుడి", "పూజారి స్పేస్"]);
     for (const d of DOORS) expect(VIEWS).toContain(d.id);
     const inside = new Set(DOORS.flatMap((d) => d.items.map((i) => i.view ?? i.href)));

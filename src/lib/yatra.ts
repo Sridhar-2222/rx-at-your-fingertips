@@ -52,7 +52,7 @@ export function yatraText(stops: Stop[], title = "నా యాత్ర"): stri
     `🚩 ${title}`,
     ...stops.map((s, i) => `${i + 1}. ${s.name}`),
     "",
-    "గుడి వాకిలి · rx-fingertip.lovable.app/temple/space",
+    "Temple Circles · rx-fingertip.lovable.app/temple/space",
   ].join("\n");
 }
 

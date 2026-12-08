@@ -1,5 +1,5 @@
 // Ask the temple (owner, 8 Dec 2026: "Temple Doorway name, then Ask the temple"): the first real AI feature of Temple
-// Doorway. A devotee asks one temple a question by voice or typing. The server (/api/temple-ask) builds the facts here
+// Circles. A devotee asks one temple a question by voice or typing. The server (/api/temple-ask) builds the facts here
 // from ONLY that temple's public page (temple_space_public: details, history, the Pujari's notices and programmes) and
 // our fixed reading lists (sanatana-content.ts), sends them with the question to the free Google model, and shows the
 // reply only if every sentence cites a fact we supplied (sanatana-ask.ts checkReply). Otherwise: "ask the Pujari".
@@ -63,7 +63,7 @@ export function readingFacts(question: string, max: number): Fact[] {
     for (const i of s.items) {
       const text = `${i.te}: ${i.note}`;
       const score = overlap(question, `${s.title} ${text}`);
-      if (score > 0) scored.push({ score, text, source: `గుడి వాకిలి జ్ఞానం · ${s.title}` });
+      if (score > 0) scored.push({ score, text, source: `Temple Circles జ్ఞానం · ${s.title}` });
     }
   return scored
     .sort((a, b) => b.score - a.score)

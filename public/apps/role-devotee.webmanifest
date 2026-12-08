@@ -1,8 +1,8 @@
 {
   "id": "/apps/role-devotee",
-  "name": "Temple Doorway",
+  "name": "Temple Circles",
   "short_name": "Temple",
-  "description": "Temple Doorway (గుడి వాకిలి) — temples, pilgrimage, darshan, seva, knowledge and family, Telugu first.",
+  "description": "Temple Circles — temples, pilgrimage, darshan, seva, knowledge and family, Telugu first.",
   "lang": "te",
   "dir": "ltr",
   "start_url": "/temple/space?source=app",

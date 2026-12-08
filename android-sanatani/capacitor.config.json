@@ -1,6 +1,6 @@
 {
   "appId": "com.rxfingertip.sanatani",
-  "appName": "Temple Doorway",
+  "appName": "Temple Circles",
   "webDir": "www",
   "server": {
     "url": "https://rx-fingertip.lovable.app/temple/space?source=android-sanatani",

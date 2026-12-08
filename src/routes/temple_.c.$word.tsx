@@ -6,14 +6,14 @@ import { ConsultantPageScreen } from "@/components/temple/consult/consult-screen
 export const Route = createFileRoute("/temple_/c/$word")({
   head: () => ({
     meta: [
-      { title: "సంప్రదింపులు · Temple Doorway" },
+      { title: "సంప్రదింపులు · Temple Circles" },
       { name: "theme-color", content: "#eef3f1" },
     ],
   }),
   component: function Page() {
     const { word } = Route.useParams();
     return (
-      <SiteShell brand={{ name: { en: "Temple Doorway", te: "గుడి వాకిలి" }, to: "/temple/space" }}>
+      <SiteShell brand={{ name: { en: "Temple Circles", te: "Temple Circles" }, to: "/temple/space" }}>
         <ConsultantPageScreen word={word.toLowerCase()} />
       </SiteShell>
     );

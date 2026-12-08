@@ -1,4 +1,4 @@
-// Temple Doorway · గుడి వాకిలి (/temple/space). First launched as "Sanatana AI" (issue #537, owner design pack 3 Dec 2026);
+// Temple Circles (/temple/space). First launched as "Sanatana AI" (issue #537, owner design pack 3 Dec 2026);
 // renamed by the owner on 8 Dec 2026 ("Temple Doorway name"): the name carries no "AI" until an AI feature is live and used.
 // Pure data and rules: the four doors on Home, one palette per screen, the demo text, support ticket ids and privacy-safe
 // error notes. Tests: sanatana.test.ts.
@@ -61,8 +61,8 @@ export type Block = {
   tone: "maroon" | "green" | "brown" | "teal";
 };
 
-/** The name on every screen (owner, 8 Dec 2026: "Temple Doorway name"). */
-export const BRAND = { en: "Temple Doorway", te: "గుడి వాకిలి" } as const;
+/** The name on every screen (owner, 8 Dec 2026: "Temple Doorway name", then "Don't keep it గుడి వాకిలి. Remove. name it as temple circles"). */
+export const BRAND = { en: "Temple Circles", te: "Temple Circles" } as const;
 
 /** One entry inside a door: another screen of this page (view) or a separate page (href). */
 export type DoorItem = { icon: string; te: string; sub?: string; view?: View; href?: string };
@@ -241,12 +241,12 @@ export const TITLES: Record<View, string> = {
 // No fee, free period or payment is shown anywhere. Change the words below and nothing else needs touching.
 export const DEMO_COPY = {
   homeTitle: "ℹ️ డెమో పేజీ",
-  homeSub: "గుడి వాకిలి — ప్రయోగ దశ",
+  homeSub: "Temple Circles — ప్రయోగ దశ",
   pageTitle: "డెమో పేజీ",
-  pageSub: "ఇది గుడి వాకిలి ప్రయోగ (డెమో) వెర్షన్",
+  pageSub: "ఇది Temple Circles ప్రయోగ (డెమో) వెర్షన్",
   points: ["ప్రత్యక్ష దర్శనం", "ఆలయ సమాచారం", "కార్యక్రమాల సమాచారం", "ప్రాథమిక సేవలు"],
   note: "ఇది డెమో పేజీ. సేవలు, వివరాలు మారవచ్చు.",
-  footer: "గుడి వాకిలి (Temple Doorway) — డెమో వెర్షన్.",
+  footer: "Temple Circles — డెమో వెర్షన్.",
 } as const;
 
 // ---------- support ----------

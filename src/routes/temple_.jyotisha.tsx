@@ -7,13 +7,13 @@ import { JyotishaPage } from "@/components/temple/open/open-pages";
 export const Route = createFileRoute("/temple_/jyotisha")({
   head: () => ({
     meta: [
-      { title: "ఖగోళం · జ్యోతిష్యం · Temple Doorway" },
+      { title: "ఖగోళం · జ్యోతిష్యం · Temple Circles" },
       { name: "description", content: "Today's sunrise, sunset and moon phase, and jyotisha, astronomy, muhurtam and panchangam consultants." },
       { name: "theme-color", content: "#f6eee8" },
     ],
   }),
   component: () => (
-    <SiteShell brand={{ name: { en: "Temple Doorway", te: "గుడి వాకిలి" }, to: "/temple/space" }}>
+    <SiteShell brand={{ name: { en: "Temple Circles", te: "Temple Circles" }, to: "/temple/space" }}>
       <JyotishaPage />
     </SiteShell>
   ),

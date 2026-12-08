@@ -7,13 +7,13 @@ import { ConsultScreen } from "@/components/temple/consult/consult-screen";
 export const Route = createFileRoute("/temple_/consult")({
   head: () => ({
     meta: [
-      { title: "సంప్రదింపులు · Temple Doorway Consultations" },
+      { title: "సంప్రదింపులు · Temple Circles Consultations" },
       { name: "description", content: "Vastu, jyotisha, muhurtam, panchangam, rituals, puja, yoga, pilgrimages and more: find a consultant, see services and charges, book." },
       { name: "theme-color", content: "#eef3f1" },
     ],
   }),
   component: () => (
-    <SiteShell brand={{ name: { en: "Temple Doorway", te: "గుడి వాకిలి" }, to: "/temple/space" }}>
+    <SiteShell brand={{ name: { en: "Temple Circles", te: "Temple Circles" }, to: "/temple/space" }}>
       <ConsultScreen />
     </SiteShell>
   ),

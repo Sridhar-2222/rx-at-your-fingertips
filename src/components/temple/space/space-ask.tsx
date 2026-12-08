@@ -1,4 +1,4 @@
-// Ask the temple (owner, 8 Dec 2026): Home of Temple Doorway, right under the name. A devotee speaks or types one question
+// Ask the temple (owner, 8 Dec 2026): Home of Temple Circles, right under the name. A devotee speaks or types one question
 // about the chosen temple; /api/temple-ask answers only from that temple's public page and our reading lists, with the
 // sources listed, or says it has no checked answer and offers the help request. The answer can be read aloud.
 // Rules: lib/temple-ask.ts. Nothing is stored on the phone or the server.

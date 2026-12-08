@@ -1,4 +1,4 @@
-// Temple Doorway · గుడి వాకిలి (/temple/space; renamed from Sanatana AI by the owner, 8 Dec 2026). Home: the gold arch
+// Temple Circles (/temple/space; renamed from Sanatana AI by the owner, 8 Dec 2026). Home: the gold arch
 // with the name, then four big doors (సనాతని, తీర్థయాత్రలు, మన గుడి, పూజారి స్పేస్) holding every screen, a seated priest
 // below that never covers a control, the demo strip and footer. Every screen has its own palette (lib/sanatana.ts).
 // Devotee screens are in space-views.tsx, Pujari Space in space-pujari.tsx. All rules are enforced in the database.
@@ -221,7 +221,7 @@ export function SpaceScreen() {
               keyId={key}
               temple={pub?.temple ? { id: pub.temple.id, name: pub.temple.name } : null}
               onAskPujari={(q) => {
-                setSupportText(`గుడి వాకిలి లో అడిగిన ప్రశ్న: ${q}`.slice(0, 300));
+                setSupportText(`Temple Circles లో అడిగిన ప్రశ్న: ${q}`.slice(0, 300));
                 go("support");
               }}
             />
@@ -527,10 +527,9 @@ function Home({
               <div aria-hidden className="text-xl leading-none">
                 ॐ
               </div>
-              <h1 className="font-display text-[40px] font-bold leading-tight sm:text-6xl">{BRAND.te}</h1>
-              <p className="text-sm font-semibold tracking-wide opacity-90" lang="en">
+              <h1 className="font-display text-[40px] font-bold leading-tight sm:text-6xl" lang="en">
                 {BRAND.en}
-              </p>
+              </h1>
             </div>
           </div>
           <Doors go={go} />

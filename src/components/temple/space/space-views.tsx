@@ -743,7 +743,7 @@ export function PilgrimageView({ act, temples = [] }: { act: Act; temples?: Plac
       <Card>
         <p className="mb-2">
           ఏ క్షేత్రానికి వెళ్ళాలి? ఎప్పుడు, ఎంతమంది? మీ అవసరం రాయండి. ఆ ఆలయ పూజారి గారు, లేదా
-          పూజారి లేని చోట గుడి వాకిలి సహాయ బృందం మిమ్మల్ని సంప్రదిస్తారు. పంపడానికి WhatsApp సైన్ ఇన్ కావాలి.
+          పూజారి లేని చోట Temple Circles సహాయ బృందం మిమ్మల్ని సంప్రదిస్తారు. పంపడానికి WhatsApp సైన్ ఇన్ కావాలి.
         </p>
         <textarea
           className={`${FIELD} mb-2`}
@@ -807,7 +807,7 @@ export function DevoteesView({
         </p>
         <button
           className={`${SOFT} mt-2`}
-          onClick={() => void share("గుడి వాకిలి", pub?.temple?.name ?? "")}
+          onClick={() => void share("Temple Circles", pub?.temple?.name ?? "")}
         >
           📤 స్నేహితులకు పంపండి
         </button>
