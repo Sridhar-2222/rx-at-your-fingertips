@@ -23,6 +23,15 @@ export const verticalKind: Record<
   hospital: "hospital",
 };
 
+/** Map vertical to role color (for app-wide design system). */
+export const verticalRole: Record<Vertical, "chemist" | "distributor" | "patient" | "doctor" | "hospital"> = {
+  chemist: "chemist",
+  distributor: "distributor",
+  patient: "patient",
+  doctor: "doctor",
+  hospital: "hospital",
+};
+
 export const verticalName: Record<Vertical, T> = {
   chemist: p("Rx Chemist (Any shop)", "Rx కెమిస్ట్ (ఏ షాపైనా)"),
   distributor: p("Rx Distributor (Wholesaler)", "Rx డిస్ట్రిబ్యూటర్ (హోల్‌సేల్)"),

@@ -33,7 +33,8 @@ import { OwnerModuleSwitch } from "@/components/owner-module-switch";
 import { ReadingPill } from "@/components/reading-pill";
 import { stopReading } from "@/lib/label-reader";
 import { useVertical } from "@/lib/use-vertical";
-import { saveVertical, verticalName, verticalPath, verticalUi } from "@/lib/verticals";
+import { saveVertical, verticalName, verticalPath, verticalUi, verticalRole } from "@/lib/verticals";
+import { getAppDesign } from "@/lib/app-design-system";
 
 /** brand: shown instead of "Rx Fingertip" (e.g. Bharose AI Store on the vault pages). */
 export type ShellBrand = { name: { en: string; te: string }; to: "/vault" | "/transport" | "/seva" | "/shop" | "/p" | "/temple/space" };
@@ -48,9 +49,18 @@ export function SiteShell({ children, brand: pageBrand }: { children: ReactNode;
   // The Vault's pages wear the owner's Bharose design (lib/vault-app.ts).
   useEffect(() => (pathname === "/vault" || pathname.startsWith("/vault/") ? wearVaultTheme() : undefined), [pathname]);
   const focusedPage = ["/chemist", "/photo-batch", "/purchase-invoice", "/sales-bill", "/shortages", "/stock-records", "/rx-reading", "/special-drugs", "/vault/saved"].includes(pathname);
+
+  // Get role-based header colors
+  const role = app ? verticalRole[app] : "chemist";
+  const appDesign = getAppDesign(role as any);
+  const headerStyle = {
+    background: `linear-gradient(135deg, ${appDesign.color.dark} 0%, ${appDesign.color.primary} 100%)`,
+    borderBottomColor: appDesign.color.primary,
+  };
+
   return (
-    <div lang={lang} className="flex min-h-screen flex-col bg-background text-foreground">
-      <header className="sticky top-0 z-20 border-b border-border bg-background/90 text-foreground backdrop-blur">
+    <div lang={lang} className="flex min-h-screen flex-col bg-black text-foreground">
+      <header className="sticky top-0 z-20 border-b-4 text-foreground backdrop-blur" style={headerStyle}>
         <div className="mx-auto flex max-w-3xl items-center justify-between gap-2 px-4 py-3 sm:gap-3">
           <Link to={brand?.to ?? (app ? verticalPath(app) : "/")} aria-label={brand ? t(brand.name) : app ? t(verticalName[app]) : "Rx Fingertip"} className="@container flex min-h-11 min-w-0 flex-1 items-center gap-2 font-display text-base font-bold leading-tight sm:text-xl">
             <span aria-hidden className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-accent text-accent-foreground">{brand ? (brand.to === "/transport" ? <Car className="h-5 w-5" /> : brand.to === "/seva" ? <span className="text-lg">🤝</span> : brand.to === "/shop" ? <span className="text-lg">🛍️</span> : brand.to === "/p" ? <span className="text-lg">💼</span> : brand.to === "/temple/space" ? <span className="text-lg">🙏</span> : <Lock className="h-5 w-5" />) : "Rx"}</span>
