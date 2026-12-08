@@ -35,6 +35,7 @@ The owner's approval is needed for every production deployment, migration and pu
 | --- | --- | --- |
 | Every Hi-list role button sends a signed-in /go link (PIN screen follows), MOCK replies with a link to /work/me?p=A3.1 | 7 Dec 2026, owner "Send all role links with sign-in to the Coordinator" | Spec: docs/handover/COORDINATOR-ROLE-LINKS.md. Needs migration 20261207170000_wa_go_role_screens (prepared, NOT applied) for /jobzone, /screens, /circles, /temple/space |
 | Replace the v102 chat Business menu's khata (and orders) with offer posting | 7 Dec 2026 19:04 IST, "replace its khata menu next" | Needs offer posting built first (registry gap G1); reserve a version number here before building |
+| **LIVE** migration 20261208060648_temple_groups (was reserved as 20261208120000) (Temple Circles groups: temple, devotee, pilgrimage and Pujari groups; posts, reports, trip-day location) | Owner 8 Dec 2026: "create space for postings … pilgrimage groups, temple groups, devotees and pujari group", then "Open groups, location yes, build all four" | Sanatani session (🟤 SX), branch claude/sx-temple-groups; LIVE 8 Dec 2026 on owner "Yes, go ahead" after a rolled-back live dry run (11/11); ledger 20261208060648 |
 
 ## Lanes (owner, 7 Dec 2026)
 
