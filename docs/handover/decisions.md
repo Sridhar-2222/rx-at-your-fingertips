@@ -311,3 +311,10 @@ Not changed: nothing live was altered. Next: owner decisions on ka_members and t
 - **Bhaktula Vedika** is not a box the Pujari can hide.
 - **Master plan:** issues #537/#560/#593 plus the chat additions. No separate "need-centric" document exists in any reachable place, so this question is closed.
 - **Hospital REG in the WhatsApp bot:** handed to the bot coordinator (only the coordinator deploys the bot). The source is on branch `claude/bot-v101-reg` and its migration `wa_hospital_reg` is already live; see the HANDOVER entry.
+
+## 8 Dec 2026 · Prescription reading with AI (owner, in chat with Claude)
+- Owner: "Sales bills and prescriptions should also go to the AI service", then the rule "AI basing on writing, typing or audio will fill anything. Then confirming comes.", then "build prescription reading."
+- Built on that: Google's free AI only (same key and model chain as the bill readers), only after a "patient agrees" tick, photos only, every line stays unverified until a person confirms it.
+- Told to the owner before building: a prescription carries the patient's name, illness and medicines; on Google's free tier the data may be used by Google to improve its services (not verified against Google's current terms); the privacy page and Play Data safety form must change with it.
+- Earlier prerequisites in this project's own pending list (lawyer review of patient-data terms, pharmacist/doctor accuracy check) have NOT been done; the owner chose to build first. They stay open in the per-page pending list.
+- Staff notice approved by the owner the same day (first point only): AI reading sends product label, purchase bill and sales bill photos to Google's AI; another reader on the batch screen sends label photos to OpenAI or Anthropic.
