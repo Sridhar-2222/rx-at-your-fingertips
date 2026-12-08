@@ -6,7 +6,7 @@
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import {
-  PR_NUMBER, SYSTEM_PROMPT, budget, isSyntheticReport, buildPrompt, decide, eligible, extractSections, gateRules, renderComment, utcDay, validateDecision,
+  PR_NUMBER, DAILY_CAP, SYSTEM_PROMPT, budget, isSyntheticReport, buildPrompt, decide, eligible, extractSections, gateRules, renderComment, utcDay, validateDecision,
 } from "./core.mjs";
 import { askChain, geminiProvider, groqProvider, localProvider, mockProvider } from "./providers.mjs";
 
@@ -22,6 +22,18 @@ async function gh(path, init = {}) {
   });
   if (!r.ok) throw new Error(`github ${r.status}`);
   return r.json();
+}
+
+/** Every run of this workflow started today counts as an attempt (posted, failed or skipped after the model), checked before any model request. */
+async function attemptsToday() {
+  const day = new Date().toISOString().slice(0, 10);
+  let n = 0;
+  for (let page = 1; page <= 5; page++) {
+    const j = await gh(`/actions/workflows/gemini-supervisor.yml/runs?created=%3E%3D${day}&per_page=100&page=${page}`);
+    n += (j.workflow_runs ?? []).filter((r) => r.conclusion !== "skipped").length;
+    if ((j.workflow_runs ?? []).length < 100) break;
+  }
+  return n;
 }
 
 async function allComments() {
@@ -75,6 +87,8 @@ async function main() {
         // Local provider: manual loopback evaluation only, never from hosted Actions, never automatic fallback.
         ...(env.MANUAL_LOCAL_EVAL === "1" && !env.GITHUB_ACTIONS && env.LOCAL_SUPERVISOR_URL ? [localProvider({ baseUrl: env.LOCAL_SUPERVISOR_URL, model: env.LOCAL_SUPERVISOR_MODEL })] : []),
       ];
+  const attempts = dry ? Number(env.MOCK_ATTEMPTS ?? 0) : await attemptsToday(); // fails closed: a read error stops the run before any model request
+  if (attempts > DAILY_CAP) return log(`skip (attempt_cap ${attempts}/${DAILY_CAP})`);
   const r = await review({ event, comments, providers, syntheticOnly });
   if (r.skip) return log(r.skip.startsWith("no_model") ? `${r.skip}; nothing posted` : `skip (${r.skip})`);
   if (r.usage) log(`tokens used: ${r.usage.total} (prompt ${r.usage.prompt}, completion ${r.usage.completion})`);

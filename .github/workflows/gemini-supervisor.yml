@@ -12,6 +12,7 @@ on:
 permissions:
   contents: read
   issues: write
+  actions: read # counts this workflow's runs today (every attempt, posted or not) before any model request
 
 # One run at a time for PR #743; a second report waits, it is never run in parallel.
 concurrency:
@@ -31,11 +32,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
-      # Default-branch code only. Never check out the PR head or run anything from the comment.
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-          sparse-checkout: scripts/gemini-supervisor
+      # Default-branch code only, fetched with plain git from this public repo (no third-party action in a secret-bearing job).
+      # Never check out the PR head or run anything from the comment.
+      - name: Fetch supervisor scripts from the default branch
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          git init -q .
+          git fetch -q --depth 1 "https://github.com/${GITHUB_REPOSITORY}.git" "$DEFAULT_BRANCH"
+          git checkout -q FETCH_HEAD -- scripts/gemini-supervisor
       - name: Review the report (one free-tier request at most)
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

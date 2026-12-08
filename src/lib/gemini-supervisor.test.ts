@@ -380,3 +380,24 @@ describe("review findings 2-3 (independent security review, 8 Dec 2026)", () => 
     for (const [input, leaked] of cases) expect(core.redact(input)).not.toContain(leaked);
   });
 });
+
+describe("secret-bearing workflow hygiene (supervisor 8 Dec 2026)", () => {
+  const wf = (f: string) => readFileSync(`.github/workflows/${f}`, "utf8");
+  test("supervisor workflow and live smoke job use no third-party action", () => {
+    expect(wf("gemini-supervisor.yml")).not.toMatch(/uses:/);
+    const live = wf("supervisor-loop-test.yml").split("live-smoke:")[1];
+    expect(live).not.toMatch(/uses:/);
+  });
+  test("live smoke is tied to the exact reviewed commit and explicit approval", () => {
+    const t = wf("supervisor-loop-test.yml");
+    expect(t).toContain("vars.GROQ_SMOKE_COMMIT == github.sha");
+    expect(t).toContain("vars.GROQ_SMOKE_APPROVED == 'true'");
+  });
+  test("every attempt counts: attempt cap stops the run before any model request", () => {
+    const dir = mkdtempSync(join(tmpdir(), "gs-"));
+    const f = join(dir, "e.json");
+    writeFileSync(f, JSON.stringify(ev({}, REPORT)));
+    const r = spawnSync("node", ["scripts/gemini-supervisor/run.mjs"], { env: { PATH: process.env.PATH, GITHUB_EVENT_PATH: f, DRY_RUN: "1", MOCK_ATTEMPTS: "999", MOCK_COMMENTS: "[]", MOCK_MODEL_REPLY: "{}" }, encoding: "utf8" });
+    expect(r.stdout).toContain("skip (attempt_cap");
+  });
+});

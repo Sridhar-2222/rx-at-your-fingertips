@@ -3,7 +3,7 @@
 # Job "live-smoke" sends ONE fixed synthetic report to the real Groq free plan, prints only reachable/model/decision/tokens,
 # and runs ONLY for a manual dispatch (possible once this file is on the default branch) or a push whose head commit message
 # contains the one-shot marker [groq-smoke] (ordinary pushes never call Groq), and only if the owner has set BOTH repository
-# variables GROQ_FREE_PLAN_CONFIRMED=true and GROQ_SMOKE_APPROVED=true. Set GROQ_SMOKE_APPROVED back to false after the approved run.
+# variables GROQ_FREE_PLAN_CONFIRMED=true and GROQ_SMOKE_APPROVED=true AND GROQ_SMOKE_COMMIT to the exact reviewed full commit SHA (a re-run of that commit repeats the request, so set GROQ_SMOKE_APPROVED=false straight after). Set GROQ_SMOKE_APPROVED back to false after the approved run.
 name: supervisor-loop-test
 
 on:
@@ -39,14 +39,16 @@ jobs:
 
   live-smoke:
     needs: offline
-    if: (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[groq-smoke]'))) && vars.GROQ_FREE_PLAN_CONFIRMED == 'true' && vars.GROQ_SMOKE_APPROVED == 'true'
+    if: (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[groq-smoke]'))) && vars.GROQ_FREE_PLAN_CONFIRMED == 'true' && vars.GROQ_SMOKE_APPROVED == 'true' && vars.GROQ_SMOKE_COMMIT == github.sha
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-          sparse-checkout: scripts/gemini-supervisor
+      # Exactly the reviewed commit (vars.GROQ_SMOKE_COMMIT must equal it), fetched with plain git: no third-party action here.
+      - name: Fetch the reviewed commit
+        run: |
+          git init -q .
+          git fetch -q --depth 1 "https://github.com/${GITHUB_REPOSITORY}.git" "$GITHUB_SHA"
+          git checkout -q FETCH_HEAD -- scripts/gemini-supervisor
       - name: One synthetic request to Groq (free plan only; nothing posted)
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
