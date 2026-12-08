@@ -422,6 +422,20 @@ Deno.test("v87 a wa.me link 'Hi Chemist AI' and the typed word both reach Chemis
   assertEquals(asked.length, 4);
 });
 
+Deno.test("v104 one loop: the 💊 My chemist row, MY CHEMIST and 'My chemist.' all send ONE signed-in link to /my-shops", async () => {
+  const listTap = (id: string) => JSON.stringify({ entry: [{ changes: [{ value: { metadata: { phone_number_id: "1" }, messages: [{ id, from: "919000000001", type: "interactive", interactive: { type: "list_reply", list_reply: { id: "hm.r.mychemist", title: "💊 My chemist" } } }] } }] }] });
+  for (const raw of [listTap("c1"), body("c2", "MY CHEMIST"), body("c3", "My chemist."), body("c4", "నా కెమిస్ట్")]) {
+    const f = fake(); const asked: string[] = [];
+    f.deps.entry = { async get() { return null; }, async set() {} } as Deps["entry"];
+    f.deps.jobLink = async (_n, path) => { asked.push(path); return "https://rx-fingertip.lovable.app/go/abc"; };
+    // live always has services wired in; one harmless one switches the hook on here
+    f.deps.jobs = { async page() { return null; }, async pages() { return []; } } as Deps["jobs"];
+    assertEquals(await post(f, raw), 200);
+    assertEquals(asked, ["/my-shops"], raw.slice(0, 80));
+    assertEquals(f.out.length, 1);
+  }
+});
+
 Deno.test("universal entry: a brand-new number sends Hi → one native cta_url button to a signed-in /go link for the home", async () => {
   const live = envOf({ WHATSAPP_APP_SECRET: SECRET, WA_LIVE_SEND: "true", WHATSAPP_ACCESS_TOKEN: "t" });
   const sent: any[] = []; const orig = globalThis.fetch;

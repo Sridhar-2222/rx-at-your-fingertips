@@ -540,6 +540,11 @@ export async function processRow(id: number, deps0: Deps, env: Env) {
         if (deps.roleLog) await deps.roleLog(m.from, "chemist").catch(() => deps.log("role_log_failed", { role: "chemist" }));
         return await chemistAi(m.from, lang, deps.chemai);
       }
+      // v104: the 💊 My chemist row (or "Hi my chemist") is the MY CHEMIST word: one signed-in link to My shops.
+      if (rid === "hm.r.mychemist" && deps.entry) {
+        const mine = await hookInner({ ...m, text: "MY CHEMIST" }, lang).catch(() => null);
+        if (mine != null) return mine;
+      }
       // v101: "Hi Business" (typed, spoken or from a link) takes the Business door like the card button (signed-in link).
       if (rid === "hm.r.business" && deps.entry) {
         const biz = await hookInner({ ...m, text: "ent.b" }, lang).catch(() => null);
