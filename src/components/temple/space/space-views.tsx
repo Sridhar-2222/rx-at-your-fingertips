@@ -43,6 +43,7 @@ import {
   type Stop,
 } from "@/lib/yatra";
 import { Card, Empty, FIELD, GO, Row, SOFT, share } from "./space-ui";
+import { CircleJoin } from "./space-circle";
 
 export type Act = (
   op: string,
@@ -152,7 +153,11 @@ export function TemplesView({
         {t.deity && <p className="mt-2">🕉️ {t.deity}</p>}
         {t.timings && <p className="mt-1">🕘 {t.timings}</p>}
         {t.festivals && <p className="mt-1">🎉 {t.festivals}</p>}
+        {!t.deity && !t.timings && !t.festivals && (
+          <p className="mt-2 text-sm opacity-75">ఈ గుడి పూజారి గారు దైవం, దర్శన సమయాలు ఇంకా చేర్చలేదు.</p>
+        )}
       </Card>
+      <CircleJoin keyId={keyId ?? null} temple={t.id} />
       {t.about && (
         <Card>
           <div className="text-sm font-semibold uppercase tracking-wide opacity-70">
@@ -733,8 +738,8 @@ export function PilgrimageView({ act, temples = [] }: { act: Act; temples?: Plac
       <YatraPlan temples={temples} />
       <Card>
         <p className="mb-2">
-          ఏ క్షేత్రానికి వెళ్ళాలి? ఎప్పుడు, ఎంతమంది? మీ అవసరం రాయండి. ఆలయ పూజారి మిమ్మల్ని
-          సంప్రదిస్తారు.
+          ఏ క్షేత్రానికి వెళ్ళాలి? ఎప్పుడు, ఎంతమంది? మీ అవసరం రాయండి. ఆ ఆలయ పూజారి గారు, లేదా
+          పూజారి లేని చోట సనాతని AI సహాయ బృందం మిమ్మల్ని సంప్రదిస్తారు. పంపడానికి WhatsApp సైన్ ఇన్ కావాలి.
         </p>
         <textarea
           className={`${FIELD} mb-2`}
@@ -1083,7 +1088,7 @@ export function MahadevView({
 }
 
 // ---------- Nationwide centres: built-in list, or the editors' own list once they save one ----------
-function KshetraList({ keyId }: { keyId: string | null }) {
+export function KshetraList({ keyId }: { keyId: string | null }) {
   const [rows, setRows] = useState<KshetraRow[]>(KSHETRAS);
   const [editor, setEditor] = useState(false);
   const [all, setAll] = useState<KshetraRow[]>([]);
