@@ -1,5 +1,5 @@
 // Shop open / closed status (owner, 8 Dec 2026: "approve shop status"). Pure rules; India time.
-// Data: shop_hours via get_shop_hours / my_shops_hours / set_shop_hours / set_shop_now (20261208120000_shop_hours).
+// Data: shop_hours via get_shop_hours / my_shops_hours / set_shop_hours / set_shop_now (20261208060825_shop_hours).
 
 export type ShopHours = {
   business_id: string;

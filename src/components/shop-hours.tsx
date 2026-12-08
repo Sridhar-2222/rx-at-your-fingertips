@@ -1,5 +1,5 @@
 // Shop open / closed status: customers see it on /my-shops; the chemist sets it on /patient-orders.
-// Rules: src/lib/shop-hours.ts. Database: 20261208120000_shop_hours (until applied, screens say "not switched on yet").
+// Rules: src/lib/shop-hours.ts. Database: 20261208060825_shop_hours (until applied, screens say "not switched on yet").
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";

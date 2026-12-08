@@ -1,6 +1,5 @@
--- Shop open / closed status (owner, 8 Dec 2026: "approve shop status", the one circle feature built before the
--- one-loop target because it serves "ask before you go"). A chemist sets opening hours once and can mark the shop
--- "closed now" or "open now" for a while (power cut, lunch, festival). A customer joined to that shop sees
+-- Shop open / closed status (owner, 8 Dec 2026: "approve shop status", then "Apply shop hours migration"). A chemist sets
+-- opening hours once and can mark the shop "closed now" or "open now" for a while. A customer joined to that shop sees
 -- "Open now · closes 10 pm". Only the shop's members and its actively joined customers can read it. No medicine or
 -- patient data. Additive: one new table, four functions.
 -- Rollback:

@@ -1,4 +1,4 @@
--- Shop open / closed status (20261208120000_shop_hours). Synthetic users and shops only.
+-- Shop open / closed status (20261208060825_shop_hours). Synthetic users and shops only.
 -- SO = shop owner, SS = shop staff, OO = other shop's owner, PC = joined customer, PL = customer who left, PX = stranger.
 reset role;
 insert into auth.users(id, email) values
