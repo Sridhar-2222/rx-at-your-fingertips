@@ -12,6 +12,7 @@ nobody outside the team uses it yet.
 The detailed requirement-by-requirement table stays in [`docs/sanatana/requirements-status.md`](../../sanatana/requirements-status.md)
 (sections A–K). This file is the summary every department reads. **Every part in detail** (screen, buttons → destination,
 data and permission, status, picture): [`sanatani-parts.md`](sanatani-parts.md).
+**Pujari at the centre (plan, 8 Dec):** [`sanatani-pujari-plan.md`](sanatani-pujari-plan.md), bugs circled in red in `../gallery/sanatani/bugs/`.
 
 ---
 
