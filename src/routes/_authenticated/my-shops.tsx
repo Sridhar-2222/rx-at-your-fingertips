@@ -6,6 +6,7 @@ import { JobNext, JobTabs, jobFrom } from "@/components/job-tabs";
 import { SiteShell } from "@/components/site-shell";
 import { AddToHome, useAppManifest } from "@/components/app-install";
 import { MEDICINE_MANIFEST } from "@/lib/patient-shops";
+import { ShopStatusStrip } from "@/components/shop-hours";
 import { LoadError } from "@/components/load-error";
 import { PickupAlerts } from "@/components/pickup-alerts";
 import { PatientLocationShare } from "@/components/patient-location-share";
@@ -77,6 +78,7 @@ function MyShopsPage() {
       <div className="mx-auto max-w-2xl space-y-6 px-4 py-6">
         <AddToHome />
         <JobTabs to="/my-shops" current={job} jobs={JOBS} title={psUi.myShops} />
+        <ShopStatusStrip shops={active} />
         {job === "order" && (active.length > 0 ? <PreorderForm shops={active} /> : shops.isSuccess && (
           <p className="rounded-xl bg-muted p-3 font-semibold">{t({ en: "Join a shop first: tap My shops.", te: "ముందు ఒక షాప్‌లో చేరండి: నా షాపులు నొక్కండి." })}</p>
         ))}
