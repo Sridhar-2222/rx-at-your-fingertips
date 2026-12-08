@@ -28,12 +28,12 @@ describe("Pujari at the centre", () => {
     expect(PUJARI_STEPS[0]).toContain("పూజారి");
     expect(JSON.stringify(PUJARI_STEPS)).not.toMatch(/medicine|prescription|మందు|\bapp\b/i);
   });
-  test("migration is additive, keeps phones out of the members list and is reserved in the register", () => {
+  test("migration is additive, keeps phones out of the members list and is recorded in the register", () => {
     const sql = readFileSync("supabase/migrations/20261208031325_temple_pujari_circle.sql", "utf8");
     expect(sql).not.toMatch(/\bdrop table\b(?![^\n]*if exists public\.temple_space_circle;)/i);
     expect(sql).toMatch(/revoke all on public\.temple_space_circle from anon, authenticated/);
     expect(sql).not.toMatch(/'phone'/);
-    expect(readFileSync("docs/RELEASE-REGISTER.md", "utf8")).toContain("20261208031325_temple_pujari_circle");
+    expect(readFileSync("docs/RELEASE-REGISTER.md", "utf8")).toContain("temple_pujari_circle (repo file 20261208031325");
   });
 });
 
