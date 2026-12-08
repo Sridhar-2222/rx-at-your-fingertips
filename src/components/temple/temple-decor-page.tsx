@@ -65,7 +65,7 @@ export function TempleDecorPage({ token, onBack }: { token: string; onBack: () =
           )}
         </p>
         <button type="button" className={soft} onClick={onBack}>
-          🛕 {t(w("Temple Doorway", "గుడి వాకిలి"))}
+          🛕 {t(w("Temple Circles", "Temple Circles"))}
         </button>
       </Card>
     );
@@ -88,7 +88,7 @@ export function TempleDecorPage({ token, onBack }: { token: string; onBack: () =
   return (
     <div className="space-y-5">
       <button type="button" onClick={onBack} className="text-sm font-semibold text-orange-700">
-        ← {t(w("Temple Doorway", "గుడి వాకిలి"))}
+        ← {t(w("Temple Circles", "Temple Circles"))}
       </button>
       <figure className="td-bloom overflow-hidden rounded-[2rem] border border-amber-200 bg-white shadow-lg shadow-orange-100">
         <img

@@ -45,9 +45,10 @@ describe("open pages", () => {
     const { pageStays } = await import("./bot-only");
     expect(pageStays("/temple/yatra")).toBe(true);
     expect(pageStays("/temple/jyotisha")).toBe(true);
-    const home = readFileSync("src/components/temple/space/space-screen.tsx", "utf8");
-    expect(home).toContain('href="/temple/yatra"');
-    expect(home).toContain('href="/temple/jyotisha"');
+    const { DOORS } = await import("./sanatana");
+    const hrefs = DOORS.flatMap((d) => d.items.map((i) => i.href));
+    expect(hrefs).toContain("/temple/yatra");
+    expect(hrefs).toContain("/temple/jyotisha");
   });
   test("astronomy page lists only real consultation categories and shows no Panchangam rules", async () => {
     const { CATEGORIES } = await import("./consultations");
