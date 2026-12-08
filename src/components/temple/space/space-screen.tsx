@@ -49,6 +49,7 @@ import { PujariView } from "./space-pujari";
 import { CentralHelpPanel, LibrarySearch, LocationShare, RolesPanel, SignInBox, VoiceBar } from "./space-app-tools";
 import { JeevanaView } from "./space-reference";
 import { CircleCard } from "./space-circle";
+import { AskTemple } from "./space-ask";
 
 const TEMPLE_VIEWS: View[] = [
   "temples",
@@ -215,6 +216,16 @@ export function SpaceScreen() {
           isAdmin={isAdmin}
           name={me.data?.name ?? null}
           liveCount={pub?.live.length ?? 0}
+          ask={
+            <AskTemple
+              keyId={key}
+              temple={pub?.temple ? { id: pub.temple.id, name: pub.temple.name } : null}
+              onAskPujari={(q) => {
+                setSupportText(`గుడి వాకిలి లో అడిగిన ప్రశ్న: ${q}`.slice(0, 300));
+                go("support");
+              }}
+            />
+          }
           banner={
             <>
               {banner}
@@ -477,6 +488,7 @@ function Home({
   isAdmin,
   name,
   liveCount,
+  ask,
   banner,
   onSignOut,
 }: {
@@ -485,6 +497,8 @@ function Home({
   isAdmin: boolean;
   name: string | null;
   liveCount: number;
+  /** Ask the temple, right under the doors. */
+  ask: ReactNode;
   banner: ReactNode;
   onSignOut: () => void;
 }) {
@@ -522,6 +536,7 @@ function Home({
           <Doors go={go} />
         </div>
       </div>
+      <div className="mt-3">{ask}</div>
 
       {/* Steps: priest seated diagonally at the left (phones), greeting and today's live status at the right. */}
       <div className="relative mt-3 flex min-h-[150px] items-end gap-2 rounded-2xl bg-[linear-gradient(180deg,#eadfc6,#d3c2a0)] px-2 sm:min-h-0">
