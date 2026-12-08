@@ -1,0 +1,49 @@
+# Builds the Rx Fingertip iPhone app (ios-shell/, Capacitor + Swift Package Manager) for the iOS Simulator WITHOUT signing,
+# then opens a Vault link in the simulator and keeps a screenshot. It proves the Xcode project compiles and that
+# rxfingertip:// links reach the right page; it does NOT sign, install on a phone, upload to TestFlight or publish.
+# macOS minutes count extra against the repository's free Actions minutes; with the default $0 spending limit a run that
+# would exceed them simply does not start (no charge). Runs only when ios-shell/ or this file changes.
+name: iPhone app (simulator build)
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, "claude/**", "ccr-*"]
+    paths: ["ios-shell/**", ".github/workflows/ios-shell.yml"]
+permissions:
+  contents: read
+jobs:
+  simulator:
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Xcode version
+        run: xcodebuild -version
+      - name: Build for the iOS Simulator (no signing)
+        run: |
+          xcodebuild -project ios-shell/ios/App/App.xcodeproj -scheme App -configuration Debug \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO build | tail -40
+          test -d build/Build/Products/Debug-iphonesimulator/App.app
+      - name: Open a Vault link in the simulator
+        run: |
+          dev=$(xcrun simctl list devices available | grep -m1 -E 'iPhone 1[5-7]' | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/')
+          test -n "$dev"
+          xcrun simctl boot "$dev"
+          xcrun simctl bootstatus "$dev" -b
+          xcrun simctl install "$dev" build/Build/Products/Debug-iphonesimulator/App.app
+          xcrun simctl launch "$dev" com.rxfingertip.app
+          sleep 20
+          xcrun simctl io "$dev" screenshot start.png
+          xcrun simctl openurl "$dev" "rxfingertip://open?p=/vault/saved"
+          sleep 15
+          xcrun simctl io "$dev" screenshot vault-link.png
+          xcrun simctl openurl "$dev" "rxfingertip://open?p=/rx-desk"
+          sleep 15
+          xcrun simctl io "$dev" screenshot rx-desk-link.png
+          echo "### iPhone simulator: Xcode project builds; screenshots attached (start, rxfingertip:// Vault link, Rx Desk link)" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: iphone-simulator-screens
+          path: "*.png"
+          retention-days: 14

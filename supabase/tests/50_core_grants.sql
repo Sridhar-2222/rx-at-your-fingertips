@@ -29,7 +29,7 @@ select t.ok('anon executes only explicitly allowed RPCs',
     where n.nspname = 'public' and has_function_privilege('anon', p.oid, 'EXECUTE')
       and p.proname not in ('preview_join_code','am_directory_editor','request_pilot_access','mx_page','mx_posts_open',
         -- hj_claim_login: WhatsApp-code sign-in for job pages, anon on purpose (20261127191553; owner OK 30 Nov 2026).
-        'hj_claim_login',
+      'hj_claim_login','hj_edit_get','hj_edit_save',
         -- lt_browse: Learn & Teach public announcements, no phones or learner names (20261130094117).
         'lt_browse',
         -- temple_web_*: Temple Doorway screen (20261130141821). Browse/temple/event are public (no phone numbers); every other
@@ -37,9 +37,33 @@ select t.ok('anon executes only explicitly allowed RPCs',
         'temple_web_claim','temple_web_signout','temple_web_browse','temple_web_temple','temple_web_event','temple_web_me',
         'temple_web_profile','temple_web_join','temple_web_act','temple_web_save_temple','temple_web_create_event','temple_web_set_event',
         'temple_web_decor','temple_web_save_decor','temple_web_pj','temple_web_pj_do',
+        'temple_web_roles_do','sanatana_lib_search', -- AI for Sanatani (20261205120000, issue #593)
+        'temple_central_help', -- central help queue (20261206120000)
+        'sc_public','sc_browse','sc_do','sc_ai_context','sc_editor', -- Sanatani Consultations (20261206130000): public pages without phones; sc_do/sc_ai_context/sc_editor check the device key inside
+        -- temple_space_*: Sanatana AI Temple Space (20261202170000; owner OK 3 Dec 2026), same reasons as in security-audit.sql.
+        'temple_space_public','temple_space_image','temple_space_do',
+        -- temple_space_since (20261203100000): the signed-in devotee's own registration time, same device-key check.
+        'temple_space_since',
+        -- temple_space_programmes (read-only public list, no phone numbers) and temple_space_programme_do (Pujari-only, device-key
+        -- and temple_space_admin checked inside): Sadhana programmes, 20261203140000, owner OK 3 Dec 2026.
+        'temple_space_programmes','temple_space_programme_do','temple_space_programme_audio',
+        -- temple_space_kshetras (read-only public list) and temple_space_kshetra_do (editors only; device key + temple_space_editors checked inside): 20261203132635, owner OK 3 Dec 2026.
+        'temple_space_kshetras','temple_space_kshetra_do',
+        -- temple_space_reports (approved, unexpired list), temple_space_report_add and temple_space_report_mod (device key checked inside; admins moderate): 20261204090000, #560 layout approved 4 Dec 2026; migration apply still needs owner OK.
+        'temple_space_reports','temple_space_report_add','temple_space_report_mod',
+        -- SX batch 3 (20261207140000): temple_space_report_queue (pending visitor updates; device key + temple_space_admin checked inside),
+        -- temple_space_repeats (read-only public list, no phone numbers), temple_space_repeat_do (Pujari only; device key + temple_space_admin inside).
+        'temple_space_report_queue','temple_space_repeats','temple_space_repeat_do',
+        -- SX batch 4 (20261207160000): temple_space_home_public (read-only: decoration + today's approved sponsor cards, no phone numbers),
+        -- temple_space_home_do (device key checked inside; decorate/sponsors need admin or a dated delegation; commercial OK = top person or committee).
+        'temple_space_home_public','temple_space_home_do',
+        -- SX Pujari circle (20261208031325): temple_space_circle_public (count only), temple_space_circle_do (device key checked inside; members list for temple_space_admin only, names without phones).
+        'temple_space_circle_public','temple_space_circle_do',
+        -- SX Temple Circles groups (20261208060648): temple_group_do (device key checked inside; never returns phone numbers).
+        'temple_group_do',
         -- drv_web_*: driver page (20261201120000). Same device-key pattern as temple_web_*: codes come from the bot (service role),
         -- only hashes are stored, and drv_web_do checks the key inside and only calls the chat's own auto_wa_driver_*_svc functions.
-        'drv_web_claim','drv_web_signout','drv_web_do','ic_web_claim','ic_web_signout','ic_web_do')
+        'drv_web_claim','drv_web_signout','drv_web_do','ic_web_claim','ic_web_signout','ic_web_do','biz_talk_read','biz_talk_callback')
       and not exists (
         select 1 from unnest(array[
           'public.ka_trips(text)',

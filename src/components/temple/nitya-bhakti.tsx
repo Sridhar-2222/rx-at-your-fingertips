@@ -122,7 +122,7 @@ export function NityaBhakti() {
 
   return (
     <Card className="space-y-4">
-      <h2 className="text-xl font-semibold">🪔 నిత్య భక్తి · Nitya Bhakti</h2>
+      <h2 className="text-xl font-semibold">🪔 నిత్య చింతన · Nitya Chintana</h2>
       <p className="text-center text-sm">ఈ రోజు · Today: {wdTe} · {wdEn}</p>
       {saved.length ? (
         <div>

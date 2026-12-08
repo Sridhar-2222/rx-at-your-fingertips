@@ -68,7 +68,7 @@ export const mUi = {
   dueToday: { en: "Due today", te: "ఈరోజే" },
   overdue: { en: "Overdue by {n} days", te: "{n} రోజులు ఆలస్యం" },
   remove: { en: "Remove", te: "తీసివేయండి" },
-  vault: { en: "Prescription & report vault", te: "ప్రిస్క్రిప్షన్ & రిపోర్ట్ స్టోర్" },
+  vault: { en: "Prescription & report Bharose Store", te: "ప్రిస్క్రిప్షన్ & రిపోర్ట్ భరోసే స్టోర్" },
   title: { en: "Title", te: "శీర్షిక" },
   kind: { en: "Type", te: "రకం" },
   prescription: { en: "Prescription", te: "ప్రిస్క్రిప్షన్" },

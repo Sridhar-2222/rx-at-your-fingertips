@@ -192,7 +192,7 @@ export async function handleShops(m: Inbound, lang: Lang, appUrl: string, sh: Sh
   if (m.media) {
     if (!/^image\/(jpeg|png)$/.test(m.media.mime)) return undefined;
     const me = await sh.me(m.from);
-    if (!me) return undefined; // not a shop owner: the Vault / app-link replies answer it
+    if (!me) return undefined; // not a shop owner: the Bharose Store / app-link replies answer it
     if (!me.active) return T(lang, "మీ షాప్ ఇప్పుడు ఆఫ్‌లో ఉంది. వస్తువులు చేర్చలేము.", "Your shop is switched off, so products can't be added.");
     const caption = (m.media.caption ?? "").trim();
     if (looksLikeMedicine(caption)) return medRefused(lang);

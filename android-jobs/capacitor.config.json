@@ -1,0 +1,12 @@
+{
+  "appId": "com.rxfingertip.jobs",
+  "appName": "Bharosa AI Jobs",
+  "webDir": "www",
+  "server": {
+    "url": "https://rx-fingertip.lovable.app/work?source=android-jobs",
+    "androidScheme": "https",
+    "allowNavigation": ["rx-fingertip.lovable.app", "*.supabase.co"]
+  },
+  "backgroundColor": "#15181d",
+  "android": { "allowMixedContent": false, "backgroundColor": "#15181d" }
+}

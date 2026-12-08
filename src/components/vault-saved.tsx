@@ -78,7 +78,7 @@ export function VaultSaved({ shelf }: { shelf: string }) {
       <h2 className="text-xl font-bold">{t(u.saved)} {rows.length ? `(${rows.length})` : ""}</h2>
       <details className="rounded-xl bg-secondary">
         <summary className="min-h-12 cursor-pointer px-4 py-3 font-bold">
-          {t({ en: "Add to Store", te: "స్టోర్‌లో దాచండి" })}
+          {t({ en: "Add to Bharose Store", te: "భరోసే స్టోర్‌లో దాచండి" })}
         </summary>
         <form onSubmit={(e) => { e.preventDefault(); if (text.trim()) add.mutate(); }} className="space-y-2 rounded-xl bg-secondary p-3">
         <textarea value={text} onChange={(e) => setText(e.target.value)} rows={2} maxLength={2000} placeholder={t(u.pasteLink)} aria-label={t(u.pasteLink)} className="w-full rounded-lg border-2 border-input bg-background p-2" />

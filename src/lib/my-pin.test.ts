@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
-import { cleanPin, freshSignIn, parsePin, parseUnlock, unlockKey } from "./my-pin";
+import { cleanPin, freshSignIn, maskPin, parsePin, parseUnlock, PEEK_MS, unlockKey } from "./my-pin";
 
 test("cleanPin", () => { expect(cleanPin("12a3-45")).toBe("1234"); });
 test("parsePin", () => {
@@ -33,4 +33,10 @@ test("database: PINs never readable, lock after 5, handovers use the customer's 
 test("every signed-in screen goes through the PIN gate", () => {
   const route = readFileSync("src/routes/_authenticated/route.tsx", "utf8");
   expect(route).toContain("<PinGate><Outlet /></PinGate>");
+});
+
+test("PIN bar is masked by default (security correction 7 Dec 2026)", () => {
+  expect(maskPin("5389")).toBe("••••");
+  expect(maskPin("5389")).not.toContain("5");
+  expect(PEEK_MS).toBe(10_000);
 });

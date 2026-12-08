@@ -4,6 +4,9 @@ import { useEffect, useState, type FormEvent } from "react";
 import { SayList } from "@/components/say-list";
 import { JobNext, JobTabs, jobFrom } from "@/components/job-tabs";
 import { SiteShell } from "@/components/site-shell";
+import { AddToHome, useAppManifest } from "@/components/app-install";
+import { MEDICINE_MANIFEST } from "@/lib/patient-shops";
+import { ShopStatusStrip } from "@/components/shop-hours";
 import { LoadError } from "@/components/load-error";
 import { PickupAlerts } from "@/components/pickup-alerts";
 import { PatientLocationShare } from "@/components/patient-location-share";
@@ -16,15 +19,14 @@ import { mUi, vaultFileOk } from "@/lib/modules";
 import {
   preorderItems,
   buildShopJoin,
-  normalizeCode,
   parseItems,
   patientCanCancel,
-  PENDING_CODE_KEY,
+  clearPendingCode,
+  readPendingCode,
   psErrorText,
   psUi,
   statusText,
-  type PreorderLine,
-} from "@/lib/patient-shops";
+  type PreorderLine, collectText, paiseText } from "@/lib/patient-shops";
 
 const SHOP_JOBS = ["order", "orders", "shops"] as const;
 type ShopJob = (typeof SHOP_JOBS)[number];
@@ -56,14 +58,8 @@ type Shop = { business_id: string; shop_name: string; status: string };
 
 function MyShopsPage() {
   const { t } = useLang();
-  const [joinOpen, setJoinOpen] = useState(() => {
-    try {
-      const pending = window.sessionStorage.getItem(PENDING_CODE_KEY);
-      return !!pending && !!normalizeCode(pending);
-    } catch {
-      return false;
-    }
-  });
+  useAppManifest(MEDICINE_MANIFEST); // installs as "భరోసే మెడిసిన్ · Bharose Medicine" (also the Play app's start page)
+  const [joinOpen, setJoinOpen] = useState(() => !!readPendingCode());
   const shops = useQuery({
     queryKey: ["patient-shops"],
     queryFn: async () => {
@@ -80,7 +76,9 @@ function MyShopsPage() {
   return (
     <SiteShell>
       <div className="mx-auto max-w-2xl space-y-6 px-4 py-6">
+        <AddToHome />
         <JobTabs to="/my-shops" current={job} jobs={JOBS} title={psUi.myShops} />
+        <ShopStatusStrip shops={active} />
         {job === "order" && (active.length > 0 ? <PreorderForm shops={active} /> : shops.isSuccess && (
           <p className="rounded-xl bg-muted p-3 font-semibold">{t({ en: "Join a shop first: tap My shops.", te: "ముందు ఒక షాప్‌లో చేరండి: నా షాపులు నొక్కండి." })}</p>
         ))}
@@ -136,12 +134,8 @@ function JoinForm() {
   const [consent, setConsent] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   useEffect(() => {
-    try {
-      const pending = window.sessionStorage.getItem(PENDING_CODE_KEY);
-      if (pending && normalizeCode(pending)) setCode(pending);
-    } catch {
-      /* storage blocked */
-    }
+    const pending = readPendingCode();
+    if (pending) setCode(pending);
   }, []);
   const join = useMutation({
     mutationFn: async () => {
@@ -153,11 +147,7 @@ function JoinForm() {
       return data?.[0]?.shop_name ?? "";
     },
     onSuccess: (name) => {
-      try {
-        window.sessionStorage.removeItem(PENDING_CODE_KEY);
-      } catch {
-        /* ignore */
-      }
+      clearPendingCode();
       setCode("");
       setConsent(false);
       setMsg({ ok: true, text: t(psUi.joinedOk).replace("{shop}", name) });
@@ -423,7 +413,7 @@ function PreorderForm({ shops }: { shops: Shop[] }) {
 }
 
 function MyPreorders() {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const qc = useQueryClient();
   const list = useQuery({
     queryKey: ["patient-preorders"],
@@ -457,7 +447,7 @@ function MyPreorders() {
             <div className="flex flex-wrap justify-between gap-2">
               <b className="min-w-0 break-words">{o.shop_name}</b>
               <span
-                className={`rounded-full px-2 py-0.5 text-xs font-bold ${o.status === "ready" ? "bg-accent text-accent-foreground" : "bg-secondary"}`}
+                className={`rounded-full px-2 py-0.5 text-xs font-bold ${o.status === "ready" || o.status === "arranging" ? "bg-accent text-accent-foreground" : "bg-secondary"}`}
               >
                 {t(statusText[o.status] ?? statusText["requested"]!)}
               </span>
@@ -476,6 +466,12 @@ function MyPreorders() {
             {o.shop_reply && (
               <p className="mt-1 break-words text-sm font-semibold">
                 {t(psUi.shopSays)} {o.shop_reply}
+              </p>
+            )}
+            {(o.price_paise != null || o.collect_by) && (
+              <p className="mt-1 text-sm font-semibold">
+                {o.price_paise != null && <>{t(psUi.priceIs)}: {paiseText(o.price_paise)} </>}
+                {o.collect_by && <>· {t(psUi.collectAt)}: {collectText(o.collect_by, lang === "te")}</>}
               </p>
             )}
             {patientCanCancel(o.status) && (

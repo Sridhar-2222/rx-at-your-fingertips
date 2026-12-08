@@ -35,7 +35,7 @@ test("refill due days", () => {
   expect(refillDue("2026-09-01", 30, "2026-10-28")).toBe(-27);
 });
 
-test("vault accepts only PDF/photos up to 10 MB", () => {
+test("Bharose Store accepts only PDF/photos up to 10 MB", () => {
   expect(vaultFileOk({ type: "application/pdf", size: 1000 })).toBe(true);
   expect(vaultFileOk({ type: "text/html", size: 1000 })).toBe(false);
   expect(vaultFileOk({ type: "image/jpeg", size: 11 * 1024 * 1024 })).toBe(false);

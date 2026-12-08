@@ -3,12 +3,12 @@ import { Mic, Square, Volume2, Share2, Download, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useLang } from "@/lib/i18n";
 import { usePatientGuidance } from "@/hooks/use-patient-guidance";
-import { audioUi as ui } from "@/lib/patient-audio-content";
+import { audioUiFor, type AudioTarget } from "@/lib/patient-audio-content";
 import { locationUi } from "@/lib/patient-location-content";
 import { createAudioCapture, type ClipRecorder } from "@/lib/patient-audio";
 
-export function PatientAudioMessage() {
-  const { t } = useLang(), guide = usePatientGuidance();
+export function PatientAudioMessage({ to = "chemist" }: { to?: AudioTarget }) {
+  const { t } = useLang(), guide = usePatientGuidance(), ui = audioUiFor(to);
   const [notice, setNotice] = useState<keyof typeof ui | "idle" | "speechUnsupported">("idle");
   const [clip, setClip] = useState<File | null>(null), [url, setUrl] = useState("");
   const [confirmed, setConfirmed] = useState(false), [sharing, setSharing] = useState(false);

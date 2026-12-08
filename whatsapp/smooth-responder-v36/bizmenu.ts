@@ -59,7 +59,7 @@ export const BIZ_ITEMS: Item[] = [
   { n: 5, te: "అడ్మిన్ నియంత్రణ", en: "Control admin", mode: "bot", ownerOnly: true },
   { n: 6, te: "సిబ్బంది పనులు", en: "Staff activity", mode: "bot", ownerOnly: true },
   { n: 7, te: "GST అప్‌డేట్స్", en: "GST updates", mode: "bot" },
-  { n: 8, te: "కస్టమర్ స్టోర్ & లైవ్ డేటా", en: "Customer vault and live data", mode: "app", path: "/business-app" },
+  { n: 8, te: "కస్టమర్ భరోసే స్టోర్ & లైవ్ డేటా", en: "Customer Bharose Store and live data", mode: "app", path: "/business-app" },
 ];
 const BACK = ["0", "back", "menu", "తిరిగి", "మెనూ"];
 const t = (lang: Lang, te: string, en: string) => (lang === "te" ? te : en);

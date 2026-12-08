@@ -12,6 +12,10 @@ import {
   psUi,
   qrSvg,
   shopActions,
+  rupeesToPaise,
+  patientConnectCounts,
+  collectChoices,
+  paiseText,
   statusText,
 } from "./patient-shops";
 
@@ -82,7 +86,9 @@ test("pre-order lines: blanks skipped, names tidied, quantities whole 1-1000", (
 });
 
 test("status transitions mirror the database rules", () => {
-  expect(shopActions("requested")).toEqual(["ready", "unavailable"]);
+  expect(shopActions("requested")).toEqual(["ready", "arranging", "unavailable"]);
+  expect(shopActions("arranging")).toEqual(["ready", "unavailable"]);
+  expect(patientCanCancel("arranging")).toBe(true);
   expect(shopActions("ready")).toEqual(["collected", "unavailable"]);
   expect(shopActions("collected")).toEqual([]);
   expect(shopActions("cancelled")).toEqual([]);
@@ -125,4 +131,55 @@ test("a request can be just a prescription; empty rows are skipped", () => {
   expect(preorderItems([{ name: "Dolo 650", qty: "0" }], "", true, "x")).toEqual({
     error: "bad_items",
   });
+});
+
+test("Patient Connect answers: price in rupees and collect-by choices (issue #682 Stage 1.1)", () => {
+  expect(rupeesToPaise("")).toBe(null);
+  expect(rupeesToPaise("185")).toBe(18500);
+  expect(rupeesToPaise("₹1,850.5")).toBe(185050);
+  expect(rupeesToPaise("-5")).toBe("bad");
+  expect(rupeesToPaise("12.345")).toBe("bad");
+  expect(rupeesToPaise("abc")).toBe("bad");
+  expect(paiseText(18500)).toBe("₹185");
+  // 10:00 India time: today 6 pm is offered; 18:00 India time: it is not
+  const morning = collectChoices(new Date("2026-12-07T04:30:00Z"));
+  expect(morning.map((c) => c.key)).toEqual(["today_eve", "tmrw_am", "tmrw_eve", "dayafter_am"]);
+  expect(morning[0]!.at).toBe("2026-12-07T12:30:00.000Z");
+  expect(morning[1]!.at).toBe("2026-12-08T05:30:00.000Z");
+  const evening = collectChoices(new Date("2026-12-07T12:30:00Z"));
+  expect(evening.map((c) => c.key)).toEqual(["tmrw_am", "tmrw_eve", "dayafter_am"]);
+  // late night India time (00:30 on the 8th) counts from the 8th
+  expect(collectChoices(new Date("2026-12-07T19:00:00Z"))[0]!.at).toBe("2026-12-08T12:30:00.000Z");
+});
+
+test("Patient Connect tile counts (issue #682 Stage 1.2)", () => {
+  expect(patientConnectCounts([{ status: "requested" }, { status: "requested" }, { status: "arranging" }, { status: "ready" }, { status: "collected" }])).toEqual({ waiting: 2, arranging: 1 });
+  expect(patientConnectCounts([])).toEqual({ waiting: 0, arranging: 0 });
+});
+
+test("one loop: the shop code waits on this phone for a day, then is dropped", async () => {
+  const { savePendingCode, readPendingCode, clearPendingCode, PENDING_CODE_KEY } = await import("./patient-shops");
+  const m = new Map<string, string>();
+  const s = { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), removeItem: (k: string) => void m.delete(k) };
+  const now = 1_800_000_000_000;
+  savePendingCode("ABCD2345", s, now);
+  expect(readPendingCode(s, now + 60_000)).toBe("ABCD2345");
+  expect(readPendingCode(s, now + 25 * 3600_000)).toBeNull();
+  expect(m.has(PENDING_CODE_KEY)).toBe(false);
+  m.set(PENDING_CODE_KEY, "not json");
+  expect(readPendingCode(s, now)).toBeNull();
+  m.set(PENDING_CODE_KEY, JSON.stringify({ code: "bad!", at: now }));
+  expect(readPendingCode(s, now)).toBeNull();
+  savePendingCode("ABCD2345", s, now);
+  clearPendingCode(s);
+  expect(readPendingCode(s, now)).toBeNull();
+  expect(readPendingCode(null, now)).toBeNull();
+});
+
+test("one loop: requests this week counts only the last 7 days", async () => {
+  const { requestsThisWeek } = await import("./patient-shops");
+  const now = Date.parse("2026-12-07T12:00:00Z");
+  const day = 86_400_000;
+  const rows = [now - day, now - 6 * day, now - 8 * day, now + 10 * day].map((t) => ({ created_at: new Date(t).toISOString() }));
+  expect(requestsThisWeek([...rows, { created_at: "bad" }], now)).toBe(2);
 });

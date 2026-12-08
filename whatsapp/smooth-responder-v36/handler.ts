@@ -9,7 +9,7 @@
 // smooth-responder v28 — v27 plus: during a ride, a driver's HEALTH JOBS / JOBS / RESUME / JOBS LOGIN / UNDO / HELP go to
 // those services instead of being relayed to the passenger (owner test, 28 Nov 2026).
 // smooth-responder v27 — v26 plus: linked numbers get the full menu (with their name), a JOBS / HEALTH JOBS line in the
-// menu, and "Rx Store" renamed to "Bharose AI Store" in replies (owner, 28 Nov 2026).
+// menu, and "Rx File Bank" renamed to "File Bank" in replies (owner, 28 Nov 2026).
 // smooth-responder v34 — v33 + role menus (rolemenu.ts): the front-desk roles 1–6 open a WhatsApp list of that role's
 // Bharose AI Store screens; each row sends a one-time signed-in /go link (wa_go_create). Patients get the WhatsApp
 // account on the tap; business roles are offered LINK or "New account" (never made silently).
@@ -51,20 +51,27 @@ import { handleLater, type Draft, type LaterOps } from "./later.ts";
 import { handleKaJoin, type KaJoinOps } from "./kajoin.ts";
 import { handleJobs, type JobsOps } from "./jobs.ts";
 import { handleVault, handleVaultFind, type Held, type Paper, type SaveOne, type VaultOps, type VaultState, VAULT_MIME as PAPER_MIME } from "./vault.ts";
+import { handleMock, type MockOps, type MockState } from "./mock.ts";
 import { handleHj, HJ_PROMPT, toProfile, FILE_MIME as HJ_MIME, type HjOps, type HjState } from "./hjres.ts";
 import { specialNoticeBody, type SpecialDue } from "./special.ts";
 import { handleWaJobs, type Job as WaJob, type JobsOps as WaJobsOps, type JobsState as WaJobsState, type Seeker as WaSeeker } from "./wajobs.ts";
 import { isHeldStatus, signalsOf, type Signal } from "./guard.ts";
 import { handleBizMenu, type BizMenuOps, type BizSession } from "./bizmenu.ts";
 import type { EntryRow, StaffRow } from "./real.ts";
-import { ROLE_SCREENS, appScreen, familyScreen, homeTap, nityaScreen, roleOf, roleScreen, screenButton } from "./homemenu.ts";
+import { chemistAi, wantsChemAi, type ChemAiOps } from "./chemai.ts";
+import { bizOpen, handleBizBot, type BizBotOps } from "./bizbot.ts";
+import { CHEMIST_DESK_WORD, CHEMIST_MENU_WORD, ROLE_SCREENS, appScreen, familyScreen, homeTap, nityaScreen, roleFromWords, roleOf, roleScreen, screenButton } from "./homemenu.ts";
 import { handleRoleMenu, rowTap, type RoleMenuOps } from "./rolemenu.ts";
 import { cleanBody, hostsFrom } from "./chatonly.ts";
 import { handleClasses, type LtOps } from "./classes.ts";
+import { handleBiz, voiceAllowed, parseStaffReport, type BizOps } from "./bizvoice.ts";
+import { speak as ttsSpeak } from "./tts.ts";
+import { VOICE_TEST, voiceTestOut, uploadVoiceTest } from "./voicetest.ts";
 import { handleKids, kidsActive, VOICE as KIDS_VOICE, type KidsOps, type KidsRow } from "./kids.ts";
 import { FAILED as CIRCLE_FAILED, handleCircle, type CircleMe, type CircleOps } from "./circle.ts";
 import { handleJobZone, type JzOps } from "./jobzone.ts";
-import { planEntry, roleMenu, needsPref, RUN_WORD, driverNotReady, type EntryPref } from "./entry.ts";
+import { AUTO_PAUSED } from "./homemenu.ts";
+import { planEntry, roleMenu, employerAppOut, needsPref, RUN_WORD, driverNotReady, jobPageOut, JOB_PAGE, businessOut, BUSINESS_PAGE, chemistOut, CHEMIST_PAGE, homeOut, HOME_PAGE, type EntryPref } from "./entry.ts";
 import { FAILED as IC_FAILED, POSTED as IC_POSTED, handleCircles, type IcMe, type IcOps } from "./circles.ts";
 import { handleTemple, type TempleOps, type TEvent, type Temple, type TUser } from "./temple.ts";
 import { EMERGENCY_TYPES, handleCare, type CareOps, type Hospital } from "./care.ts";
@@ -83,6 +90,8 @@ export type Deps = {
   care?: CareOps;
   /** v35: chemist / distributor desk in chat (TODAY, MONEY, DUES, STAFF, GST). */
   chem?: ChemOps;
+  /** v89: mock interview in chat (mock.ts). */
+  mock?: MockOps;
   kaJoin?: KaJoinOps;
   jobs?: JobsOps;
   /** v24: Health Jobs applications. */
@@ -115,8 +124,14 @@ export type Deps = {
   replyOk?(n: string): Promise<boolean>;
   /** v69: remember a role the person picked on the Hi list (wa_roles; many roles per number). Best effort. */
   roleLog?(n: string, role: string): Promise<void>;
+  /** v87: Chemist AI entry (Hi row + chemist words) → Rx Desk. */
+  chemai?: ChemAiOps;
+  /** Dept 02: the Business menu in chat (bizbot.ts; wa_biz_* functions, migration 20261207120000). */
+  bizbot?: BizBotOps;
   /** v71 (issue #516): the saved Bharose Auto / Bharose Jobs role for a WhatsApp number (wa_entry_prefs). Best effort. */
   entry?: { get(n: string): Promise<EntryPref | null>; set(n: string, p: EntryPref): Promise<void> };
+  /** v100: a one-time signed-in link to a job work page (/work/me, /work/hire); makes the WhatsApp-only account first. */
+  jobLink?: (n: string, path: string) => Promise<string | null>;
   /** v16: voice notes → words (Gemini). Optional: without it voice notes go to autos as before. */
   voice?: VoiceHook;
   /** v17: book for later (ride_schedules). */
@@ -126,6 +141,12 @@ export type Deps = {
   /** v37: Stand Circle for drivers (stand_* functions), and keeping a driver's voice note for the stand wall. */
   /** v38: Kids' Corner (kids_* tables). */
   kids?: KidsOps;
+  /** v84: Bharosa Universal Voice AI (bz_* functions). Everything inside is behind temple_flows 'bharose_voice_ai' (OFF unless a row is enabled). */
+  biz?: BizOps;
+  /** v84: words → mp3 → Meta media id for an audio reply; null = no key / cap / switch off. */
+  speak?(text: string, lang: "te" | "hi" | "en", phoneNumberId: string | null): Promise<string | null>;
+  /** v105: the VOICE TEST clip uploaded to Meta for this number id → media id, or null. */
+  voiceClip?(phoneNumberId: string | null): Promise<string | null>;
   /** v43: Learn & Teach in chat (lt_wa_* functions): classes, asking to join, teacher card, announce, accept. */
   classes?: LtOps;
   circle?: CircleOps & { recording(n: string): Promise<boolean>; keep(n: string, mediaId: string, phoneNumberId: string | null): Promise<string | null> };
@@ -261,7 +282,9 @@ export async function jobsFirst(m: { from: string; text: string; kind: string },
   return !!h?.hj;
 }
 
-export async function processRow(id: number, deps: Deps, env: Env) {
+export async function processRow(id: number, deps0: Deps, env: Env) {
+  // v81: with the auto service paused, no auto, driver or later-booking flow is wired in (nothing is deleted).
+  const deps: Deps = AUTO_PAUSED ? { ...deps0, autos: undefined, drivers: undefined, later: undefined } : deps0;
   const row = await deps.claim(id);
   if (!row) return;
   try {
@@ -290,7 +313,7 @@ export async function processRow(id: number, deps: Deps, env: Env) {
     const circle = deps.circle;
     const kids = deps.kids;
     const icircles = deps.icircles;
-    const voice: VoiceHook | undefined = circle || kids || icircles ? async (m) => {
+    const voiceBase: VoiceHook | undefined = circle || kids || icircles ? async (m) => {
       // v38: inside a Kids' Corner game a child's voice note is cheered and never sent anywhere (a host's clip goes on).
       const ka = kids && m.media && !held.has(m.from) ? await kidsActive(m.from, kids) : null;
       if (ka === "kid") return { heard: "", say: KIDS_VOICE, quiet: true };
@@ -306,8 +329,22 @@ export async function processRow(id: number, deps: Deps, env: Env) {
       }
       return voice1 ? voice1(m) : null;
     } : voice1;
+    // v84: Bharosa Voice AI. A health business's customer never has a voice note sent to the voice service (it stays an
+    // 'audio' message and bizvoice answers "please type"); inside a business chat (or for registered staff saying a report)
+    // the heard words are the message, not a bot command. With the switch off none of this runs.
+    const biz = deps.biz;
+    const voice: VoiceHook | undefined = biz && voiceBase ? async (m) => {
+      if (held.has(m.from) || !m.media || !(await biz.on().catch(() => false))) return voiceBase(m);
+      if (!(await voiceAllowed(m.from, biz))) return null;
+      const v = await voiceBase(m);
+      if (!v || !v.heard || v.quiet) return v;
+      const st = await biz.state(m.from).catch(() => null);
+      if (st) return { heard: v.heard, say: v.heard };
+      if (parseStaffReport(v.heard).ok && await biz.staffOf(m.from).catch(() => null)) return { heard: v.heard, say: v.heard };
+      return v;
+    } : voiceBase;
     // v52 refactor: the same test as the old `a || b || …` chain, as one list (order of the checks does not matter: no side effects).
-    const anyService = [deps.jobzone, deps.temple, deps.classes, deps.icircles, deps.kids, deps.circle, deps.care, deps.chem, deps.rolemenu, deps.bizmenu, deps.drivers, deps.waJobs, deps.hj, deps.vault, deps.jobs, deps.kaJoin, ops, seva, shops, autos, later, deps.guard].some(Boolean);
+    const anyService = [deps.biz, deps.jobzone, deps.temple, deps.classes, deps.icircles, deps.kids, deps.circle, deps.care, deps.chem, deps.mock, deps.chemai, deps.bizbot, deps.rolemenu, deps.bizmenu, deps.drivers, deps.waJobs, deps.hj, deps.vault, deps.jobs, deps.kaJoin, deps.entry, ops, seva, shops, autos, later, deps.guard].some(Boolean);
     const hookInner = anyService ? async (m: Parameters<typeof handleOps>[0], lang: Lang) => {
       // v18: a held number starts nothing (no ride search, shop, Seva or Vault step) and gets no reply.
       if (held.has(m.from)) return null;
@@ -334,9 +371,38 @@ export async function processRow(id: number, deps: Deps, env: Env) {
         const jw = /^(jobs?|ఉద్యోగాలు|ఉద్యోగం|జాబ్స్|జాబ్|naukri|hi|hello|hey|hai|hii|namaste|నమస్తే|హాయ్|హలో|switch|change|మార్చు|మార్చండి)$/iu.test(txt) ? await jobsFirst(m, deps).catch(() => false) : false;
         const plan = planEntry({ text: txt, media: false, lang, pref, rideOpen: ride, jobsWaiting: jw });
         if (plan?.kind === "reply") return plan.out;
+        // v101: the Business door — one signed-in link to the business page; without a link, the page itself (sign-in there).
+        if (plan?.kind === "business") {
+          // Dept 02: a linked business member gets the menu in chat (W2); anyone else gets v101's one link below.
+          if (deps.bizbot && !held.has(m.from)) {
+            const menu = await bizOpen(m.from, lang, deps.bizbot).catch((e) => { deps.log("bizbot_error", { e: String((e as Error)?.message ?? e).slice(0, 120) }); return null; });
+            if (menu) return menu;
+          }
+          const link = deps.jobLink ? await deps.jobLink(m.from, BUSINESS_PAGE).catch((e) => { deps.log("biz_link_error", { e: String(e).slice(0, 120) }); return null; }) : null;
+          return [businessOut(lang, link ?? `https://rx-fingertip.lovable.app${BUSINESS_PAGE}`)];
+        }
+        // Universal entry (owner, 8 Dec 2026): Hi → one native button to the Bharose AI home, signed in when possible
+        // (a new number gets its WhatsApp-only account first); without a link the public home opens (PIN there).
+        if (plan?.kind === "home") {
+          const link = deps.jobLink ? await deps.jobLink(m.from, HOME_PAGE).catch((e) => { deps.log("home_link_error", { e: String(e).slice(0, 120) }); return null; }) : null;
+          return [homeOut(lang, link)];
+        }
+        // One loop (owner, Approve G): MY CHEMIST — a WhatsApp-only account if needed, then one signed-in link to My shops.
+        if (plan?.kind === "chemist") {
+          const link = deps.jobLink ? await deps.jobLink(m.from, CHEMIST_PAGE).catch((e) => { deps.log("chemist_link_error", { e: String(e).slice(0, 120) }); return null; }) : null;
+          if (link) return [chemistOut(lang, link)];
+          return [{ text: lang === "te" ? "ఇప్పుడు తెరవలేకపోయాం. మళ్ళీ ప్రయత్నించండి." : "Could not open this. Try again." }];
+        }
         if (plan?.kind === "run") {
           if (plan.save) await deps.entry.set(m.from, { service: plan.service, role: plan.role }).catch((e) => deps.log("entry_save_error", { e: String(e).slice(0, 120) }));
-          if (plan.run === "passenger" || plan.run === "employer") return [roleMenu(plan.run, lang)];
+          // v100: both job doors send one signed-in link to the work page; without a link the old screens still answer.
+          if ((plan.run === "employer" || plan.run === "jobs") && deps.jobLink) {
+            const r = plan.run === "employer" ? "employer" : "jobseeker";
+            const link = await deps.jobLink(m.from, JOB_PAGE[r]).catch((e) => { deps.log("job_link_error", { e: String(e).slice(0, 120) }); return null; });
+            if (link) return [jobPageOut(r, lang, link)];
+          }
+          if (plan.run === "employer") return [employerAppOut(lang, appUrl)];
+          if (plan.run === "passenger") return [roleMenu(plan.run, lang)];
           const runM = { ...m, text: RUN_WORD[plan.run] };
           const ran = await runEntry(plan.run, runM, lang, deps);
           if (ran !== undefined) return ran;
@@ -349,6 +415,9 @@ export async function processRow(id: number, deps: Deps, env: Env) {
       if (autos && m.flow?.token === BOOK_TOKEN) { const fa = await handleAutos(m, lang, autos); if (fa !== undefined) return fa; }
       // v44: Temple Doorway (TEMPLE, TD- invite codes, td:* taps, and its own steps while one waits). A database
       // problem here never stops the rest of the bot.
+      // Dept 02: Business menu taps (biz.*) and its catalogue step (a photo / "name price") come before the Store takes photos.
+      const bb = deps.bizbot && !held.has(m.from) ? await handleBizBot(m, lang, deps.bizbot).catch((e) => { deps.log("bizbot_error", { e: String((e as Error)?.message ?? e).slice(0, 120) }); return undefined; }) : undefined;
+      if (bb !== undefined) return bb;
       const td = deps.temple ? await handleTemple(m, lang, deps.temple).catch((e) => { deps.log("temple_error", { e: String((e as Error)?.message ?? e).slice(0, 120) }); return undefined; }) : undefined;
       if (td !== undefined) return td;
       // v51: an answer from a full-screen page goes straight to the part of the bot that sent it (by its token), so a
@@ -396,6 +465,9 @@ export async function processRow(id: number, deps: Deps, env: Env) {
         const dr = deps.drivers ? await handleDriver(m, lang, deps.drivers) : undefined;
         if (dr !== undefined) return dr;
       }
+      // v89: mock interview (MOCK, then its own steps while they wait). A database problem steps aside.
+      const mk = deps.mock ? await handleMock(m, lang, deps.mock).catch((e) => { deps.log("mock_error", { e: String(e).slice(0, 120) }); return undefined; }) : undefined;
+      if (mk !== undefined) return mk;
       // v46: Job Zone (JOBS / menu 9 home, job card, stickers, status lines, tips, HIRE HJ-n). A database problem steps aside.
       const jz = deps.jobzone ? await handleJobZone(m, lang, deps.jobzone).catch((e) => { deps.log("jobzone_error", { e: String(e).slice(0, 120) }); return undefined; }) : undefined;
       if (jz !== undefined) return jz;
@@ -434,6 +506,11 @@ export async function processRow(id: number, deps: Deps, env: Env) {
       const vf = deps.vault ? await handleVaultFind(m, lang, deps.vault) : undefined;
       if (vf !== undefined) return vf;
       // v36d: a number that has booked an auto before is a passenger: Hi asks where to, a place in its own words books.
+      // v84: Bharosa Voice AI first (a no-op unless the switch is on and the number is in a business chat / is registered staff).
+      if (deps.biz) {
+        const bz = await handleBiz(m, lang, deps.biz).catch((e) => { deps.log("biz_error", { e: String((e as Error)?.message ?? e).slice(0, 120) }); return undefined; });
+        if (bz !== undefined) return bz;
+      }
       const ph = autos ? await passengerHome(m, lang, autos) : undefined;
       if (ph !== undefined) return ph;
       const o = ops ? await handleOps(m, lang, appUrl, ops) : undefined;
@@ -445,7 +522,43 @@ export async function processRow(id: number, deps: Deps, env: Env) {
     // a tap on a Hi-list row answers as before AND adds one button named after that feature that opens its screen.
     const hook = hookInner ? async (m: Parameters<typeof handleOps>[0], lang: Lang) => {
       // v69: a tap on a role row — remember the role, then open that role's screen (a page button, or the one-time link its own chat word makes).
-      const rid = m.media ? "" : (m.text || "").trim();
+      // v87: "Hi Chemist AI" / "Hi Pujari" … (typed, spoken, or filled in by a wa.me link) counts as a tap on that row.
+      const rid0 = m.media ? "" : (m.text || "").trim();
+      const rid = roleFromWords(rid0) ?? rid0;
+      // v105: VOICE TEST / వాయిస్ టెస్ట్ → one fixed voice clip (owner's test of audio through the bot).
+      if (VOICE_TEST.test(rid0)) {
+        const id = deps.voiceClip ? await deps.voiceClip(m.phoneNumberId).catch(() => null) : null;
+        deps.log(id ? "voice_test_sent" : "voice_test_none");
+        return voiceTestOut(lang === "en" ? "en" : "te", id);
+      }
+      // v86 (#595): typed CHEMIST / కెమిస్ట్ keep their chat menu and add Rx Desk; RX / RX DESK send Rx Desk alone. Rx Desk is the
+      // Chemist AI reply (one-time signed-in link for a shop member) when it can be made, else the plain Rx Desk button.
+      if (CHEMIST_MENU_WORD.test(rid) || CHEMIST_DESK_WORD.test(rid)) {
+        const busy = deps.chemai?.busy ? await deps.chemai.busy(m.from).catch(() => false) : false;
+        const ai = deps.chemai && !busy && !held.has(m.from) ? await chemistAi(m.from, lang, deps.chemai).catch(() => null) : null;
+        const page = ai ?? roleScreen("hm.r.chemist", lang, appUrl);
+        if (page) {
+          if (deps.roleLog) await deps.roleLog(m.from, "chemist").catch(() => log("role_log_failed", { role: "chemist" }));
+          if (CHEMIST_DESK_WORD.test(rid)) return page;
+          const menu = await hookInner(m, lang).catch(() => null);
+          return [...(menu == null ? [] : Array.isArray(menu) ? menu : [menu]), ...page];
+        }
+      }
+      // v87: 💊 Chemist AI — the role row, "Hi Chemist AI", or Chemist AI / 💊 (typed or spoken) → Rx Desk alone.
+      if (rid && deps.chemai && !held.has(m.from) && await wantsChemAi(m.from, rid, deps.chemai)) {
+        if (deps.roleLog) await deps.roleLog(m.from, "chemist").catch(() => deps.log("role_log_failed", { role: "chemist" }));
+        return await chemistAi(m.from, lang, deps.chemai);
+      }
+      // v104: the 💊 My chemist row (or "Hi my chemist") is the MY CHEMIST word: one signed-in link to My shops.
+      if (rid === "hm.r.mychemist" && deps.entry) {
+        const mine = await hookInner({ ...m, text: "MY CHEMIST" }, lang).catch(() => null);
+        if (mine != null) return mine;
+      }
+      // v101: "Hi Business" (typed, spoken or from a link) takes the Business door like the card button (signed-in link).
+      if (rid === "hm.r.business" && deps.entry) {
+        const biz = await hookInner({ ...m, text: "ent.b" }, lang).catch(() => null);
+        if (biz != null) return biz;
+      }
       const spec = ROLE_SCREENS[rid];
       if (spec) {
         const role = roleOf(rid)!;
@@ -453,8 +566,8 @@ export async function processRow(id: number, deps: Deps, env: Env) {
         if (deps.entry && (role === "passenger" || role === "employer")) {
           const entryId = role === "passenger" ? "ent.a.p" : "ent.j.e";
           const menu = await hookInner({ ...m, text: entryId }, lang);
-          // v73 (owner, 2 Dec 2026): the passenger page only holds photos and sends the person back to WhatsApp, so a passenger gets the booking buttons and no page button.
-          const page = role === "passenger" ? null : roleScreen(rid, lang, appUrl);
+          // v74 (owner, 2 Dec 2026: "after Hi, give them the screen option with each role"): every role gets its screen button after the role buttons.
+          const page = roleScreen(rid, lang, appUrl);
           return [...(menu == null ? [] : Array.isArray(menu) ? menu : [menu]), ...(page ?? [])];
         }
         let res: Out[] = [];
@@ -476,7 +589,7 @@ export async function processRow(id: number, deps: Deps, env: Env) {
       const a = out == null ? [] : Array.isArray(out) ? out : [out];
       return [...a, ...(Array.isArray(extra) ? extra : [extra])];
     } : undefined;
-    const r = await processPayload(row.payload, deps.store, makeSender(env, deps.log, deps.replyOk, deps.guard?.held), appUrl, hook, voice);
+    const r = await processPayload(row.payload, deps.store, makeSender(env, deps.log, deps.replyOk, deps.guard?.held), appUrl, hook, voice, deps.speak);
     await deps.finish(id);
     deps.log("processed", { id, ...r });
   } catch (e) {
@@ -489,7 +602,12 @@ export async function processRow(id: number, deps: Deps, env: Env) {
 async function runEntry(run: keyof typeof RUN_WORD, m: Inbound, lang: Lang, deps: Deps): Promise<Out[] | undefined> {
   if (run === "auto") return deps.autos ? handleAutos(m, lang, deps.autos) : undefined;
   if (run === "driver") return deps.drivers ? handleDriver(m, lang, deps.drivers) : undefined;
-  if (run === "jobs") return deps.jobzone ? handleJobZone(m, lang, deps.jobzone) : undefined;
+  if (run === "jobs") {
+    // v92 (owner): a job seeker sees the jobs straight away (4 of them), then the options.
+    const list = deps.waJobs ? await handleWaJobs({ ...m, kind: "text", text: "JOB_LIST" }, lang, deps.waJobs).catch(() => undefined) : undefined;
+    const home = deps.jobzone ? await handleJobZone(m, lang, deps.jobzone) : undefined;
+    return list || home ? [...(list ?? []), ...(home ?? [])] : undefined;
+  }
   if (run === "circles") return deps.icircles ? handleCircles(m, lang, deps.icircles) : undefined;
   if (run === "devotee" || run === "pujari") return deps.temple ? handleTemple(m, lang, deps.temple) : undefined;
   return deps.waJobs ? handleWaJobs(m, lang, deps.waJobs) : undefined;
@@ -1052,6 +1170,40 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
   };
   // v38: Kids' Corner. kids_* tables are service-role only (migration 20261130120000_kids_corner). Only a HOST's clip is
   // ever downloaded (and re-uploaded to our number); children's photos, clips and voice notes are never fetched.
+  // v84: Bharosa Voice AI storage (migration 20261204200000_bharosa_voice_ai; every function is service-role only).
+  const bzRpc = async (fn: string, args: Record<string, unknown>) => must(await db.rpc(fn, args)).data;
+  const bizOps: BizOps = {
+    on: async () => !!(await flowIdOf("bharose_voice_ai")),
+    healthVoice: async () => !!(await flowIdOf("bharose_voice_health")),
+    site: () => String(env?.("APP_PUBLIC_URL") || ""),
+    async open(word, phone) { const r = await bzRpc("bz_open", { p_word: word, p_phone: phone }); return r ? { biz: { id: r.id, word: r.word, name: r.name, kind: r.kind }, role: r.role } : null; },
+    async staffOf(phone) { const r = await bzRpc("bz_staff_of", { p_phone: phone }); return r ? { biz: { id: r.id, word: r.word, name: r.name, kind: r.kind }, role: r.role } : null; },
+    async state(phone) { return (await bzRpc("bz_state_get", { p_phone: phone })) ?? null; },
+    async setState(phone, st) { await bzRpc("bz_state_set", { p_phone: phone, p_state: st }); },
+    async kb(biz) { return ((await bzRpc("bz_kb_list", { p_biz: biz })) ?? []) as Awaited<ReturnType<BizOps["kb"]>>; },
+    async addLead(biz, phone, kind, text, key) { const r = await bzRpc("bz_lead_add", { p_biz: biz, p_phone: phone, p_kind: kind, p_text: text, p_key: key }); return { id: Number(r?.id ?? 0), dup: !r || !!r.dup }; },
+    async addReport(biz, phone, kind, paise, note, key) { const r = await bzRpc("bz_report_add", { p_biz: biz, p_phone: phone, p_kind: kind, p_paise: paise, p_note: note, p_key: key }); if (!r) throw new Error("not_staff"); return { id: Number(r.id), dup: !!r.dup }; },
+    async addKb(biz, phone, topic, title, body) { return !!(await bzRpc("bz_kb_add", { p_biz: biz, p_phone: phone, p_topic: topic, p_title: title, p_body: body })); },
+    async summary(biz, phone, day) { return (await bzRpc("bz_summary", { p_biz: biz, p_phone: phone, p_day: day })) ?? null; },
+    async owners(biz) { return ((await bzRpc("bz_owners", { p_biz: biz })) ?? []) as string[]; },
+    now: () => Date.now(),
+  };
+  // v84: audio reply = Sarvam TTS (only if SARVAM_API_KEY already exists AND temple_flows 'bharose_voice_reply' is on) → mp3 → our Meta media id.
+  const speakOut = async (text: string, lang: "te" | "hi" | "en", pnid: string | null): Promise<string | null> => {
+    const key = env?.("SARVAM_API_KEY")?.trim();
+    const token = env?.("WHATSAPP_ACCESS_TOKEN");
+    if (!key || !token || !pnid || !(await flowIdOf("bharose_voice_reply"))) return null;
+    const r = await ttsSpeak(text, lang, key, { claim: async (n) => !!(await bzRpc("bz_tts_claim", { p_n: n, p_cap: 20000 })) });
+    if (!r) { log("tts_none"); return null; }
+    const form = new FormData();
+    form.append("messaging_product", "whatsapp"); form.append("type", "audio/mpeg");
+    form.append("file", new Blob([r.mp3], { type: "audio/mpeg" }), "reply.mp3");
+    const up = await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(pnid)}/media`, { method: "POST", headers: { Authorization: `Bearer ${token}` }, body: form });
+    if (!up.ok) { log("tts_upload", { status: up.status }); return null; }
+    const id = String((await up.json() as { id?: string }).id ?? "");
+    log("tts_sent", { chars: r.chars, ms: r.ms });
+    return /^[0-9A-Za-z_-]{1,100}$/.test(id) ? id : null;
+  };
   const kidsOps: KidsOps = {
     flowId: flowIdOf, // v51: full-screen pages (temple_flows)
     async get(n) {
@@ -1223,12 +1375,20 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
     async pujari(n, op, temple, args) { return must(await db.rpc("temple_pj_do", { p_phone: n, p_op: op, p_temple: temple, p_args: args })).data; },
     async keepVideo(mediaId, phoneNumberId) { return await keepMediaFile(mediaId, phoneNumberId, "temple_video", "video"); },
     // v46: one-time Temple screen link (temple_web_link_svc keeps only the code's hash; 15 minutes, single use).
-    async webLink(n) {
+    async webLink(n, path) {
       const code = must(await db.rpc("temple_web_link_svc", { p_number: n })).data as string | null;
       if (!code || !/^[0-9a-f]{24}$/.test(code)) return null;
       const site = (env?.("APP_PUBLIC_URL") || "https://rx-fingertip.lovable.app").replace(/\/+$/, "");
       log("temple_web_link");
-      return `${site}/temple?c=${code}`;
+      return path === "ananda" ? `${site}/ananda?c=${code}` : `${site}/temple${path === "space" ? "/space" : ""}?c=${code}`;
+    },
+    // Owner shortcut: a one-time signed-in /go link to a listed app page (wa_go_create; same link the shop menu uses).
+    async goLink(n, path) {
+      const code = must(await db.rpc("wa_go_create", { p_number: n, p_path: path })).data as string | null;
+      if (!code) return null;
+      const site = (env?.("APP_PUBLIC_URL") || "https://rx-fingertip.lovable.app").replace(/\/+$/, "");
+      log("wa_go_link", { made: true, path });
+      return `${site}/go/${code}`;
     },
     // v48: WhatsApp Flow screens. temple_flows (server-only) maps a screen to its published flow id; enabled=false or no
     // row = the typed steps. Read at most once a minute per running copy, so switching a screen off takes effect quickly.
@@ -1447,6 +1607,12 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
   const hj: HjOps = {
     flowId: flowIdOf, // v51: full-screen pages (temple_flows)
     appUrl: env?.("HJ_APP_URL") || "https://karimnagar-health-connect.lovable.app",
+    // v91: EDIT RESUME. A 30-minute secret link to the edit page on the main site (hj_edit_link, server only).
+    async editLink(n) {
+      const r = await db.rpc("hj_edit_link", { p_number: n });
+      if (r.error) throw new Error(r.error.message);
+      return typeof r.data === "string" && r.data ? `${(env?.("APP_PUBLIC_URL") || DEFAULT_APP_URL).replace(/\/$/, "")}/resume-edit?c=${r.data}` : null;
+    },
     async state(n) {
       const r = must(await db.from("wa_pending").select("action, payload, expires_at").eq("wa_number", n).maybeSingle());
       if (!r.data || new Date(r.data.expires_at).getTime() < Date.now()) return { hj: null, other: false };
@@ -1791,6 +1957,17 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
   // v35: chemist / distributor desk. Reads go through service-role wa_chem_* functions that act as the linked person and
   // check membership themselves; product and patient names never leave the database (hashes only).
   const ADD_ERRORS: AddResult[] = ["not_allowed", "user_not_found", "already_member", "bad_role"];
+  const mock: MockOps = {
+    async state(n) {
+      const r = must(await db.from("wa_pending").select("action, payload, expires_at").eq("wa_number", n).maybeSingle()).data;
+      if (!r || new Date(r.expires_at).getTime() < Date.now()) return { mock: null, other: false };
+      return r.action === "mock" ? { mock: r.payload as MockState, other: false } : { mock: null, other: true };
+    },
+    async set(n, st) {
+      must(await db.from("wa_pending").upsert({ wa_number: n, action: "mock", payload: st, expires_at: new Date(Date.now() + 30 * 60_000).toISOString() }));
+    },
+    async clear(n) { must(await db.from("wa_pending").delete().eq("wa_number", n).eq("action", "mock")); },
+  };
   const chem: ChemOps = {
     appBase: bizmenu.appBase,
     async linked(n) { return !!(await userOf(n)); },
@@ -1841,6 +2018,15 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
   };
   return {
     async roleLog(n: string, role: string) { must(await db.from("wa_roles").upsert({ number: n, role }, { onConflict: "number,role" })); },
+    // v100: job work pages. A new WhatsApp number gets its WhatsApp-only account (same path as the File Bank), then a
+    // one-time /go link (wa_go_create: single use, 10 minutes, only the hash kept).
+    async jobLink(n: string, path: string) {
+      await vault.account(n, null);
+      const code = must(await db.rpc("wa_go_create", { p_number: n, p_path: path })).data as string | null;
+      log("job_link", { made: !!code, path });
+      if (!code) return null;
+      return `${(env?.("APP_PUBLIC_URL") || "https://rx-fingertip.lovable.app").replace(/\/+$/, "")}/go/${code}`;
+    },
     // v71 (issue #516): saved Bharose Auto / Jobs role per number (wa_entry_prefs, service role only).
     entry: {
       async get(n: string) {
@@ -1853,6 +2039,58 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
     },
     care,
     chem,
+    mock,
+    // v87: Chemist AI → Rx Desk (one-time signed-in link for a linked shop member; words wait for any open step).
+    chemai: {
+      appBase: chem.appBase,
+      linked: chem.linked,
+      shops: chem.shops,
+      goCode: chem.goCode,
+      async busy(n: string) {
+        const r = must(await db.from("wa_pending").select("action, expires_at").eq("wa_number", n).maybeSingle()).data;
+        return !!r && r.action !== "chem" && new Date(r.expires_at).getTime() > Date.now();
+      },
+    },
+    // Dept 02: Business menu in chat. Every call acts as the linked person through wa_biz_* (page rules apply).
+    bizbot: {
+      appBase: (env?.("APP_PUBLIC_URL") || "https://rx-fingertip.lovable.app").replace(/\/+$/, ""),
+      async mine(n: string) { return (must(await db.rpc("wa_biz_mine", { p_number: n })).data ?? []) as Awaited<ReturnType<BizBotOps["mine"]>>; },
+      async summary(n: string, b: string) { return must(await db.rpc("wa_biz_summary", { p_number: n, p_business: b })).data as Awaited<ReturnType<BizBotOps["summary"]>>; },
+      async addItem(n: string, b: string, name: string, pricePaise: number | null, photoPath: string | null) {
+        try { return String(must(await db.rpc("wa_biz_catalog_add", { p_number: n, p_business: b, p_name: name, p_price_paise: pricePaise, p_photo_path: photoPath })).data); }
+        catch (e) { if (photoPath) await db.storage.from("catalog-media").remove([photoPath]).catch(() => {}); throw e; }
+      },
+      async orders(n: string, b: string) { return (must(await db.rpc("wa_biz_orders", { p_number: n, p_business: b })).data ?? []) as Awaited<ReturnType<BizBotOps["orders"]>>; },
+      async ready(n: string, b: string, order: string) { must(await db.rpc("wa_biz_order_ready", { p_number: n, p_business: b, p_order: order })); },
+      async storePhoto(b: string, mediaId: string) {
+        const token = env?.("WHATSAPP_ACCESS_TOKEN");
+        if (!token || !/^[0-9a-f-]{36}$/.test(b)) return null;
+        const info = await metaGet(mediaId, token);
+        const mime = String(info.mime_type ?? "").toLowerCase().split(";")[0]!.trim();
+        if (!/^image\/(jpeg|png|webp)$/.test(mime) || (info.file_size ?? 0) > 5 * 1024 * 1024) return null;
+        const file = await fetch(info.url!, { headers: { Authorization: `Bearer ${token}` } });
+        if (!file.ok) return null;
+        const bytes = new Uint8Array(await file.arrayBuffer());
+        if (bytes.length > 5 * 1024 * 1024) return null;
+        const path = `${b}/${crypto.randomUUID()}.${mime === "image/jpeg" ? "jpg" : mime.split("/")[1]}`;
+        must(await db.storage.from("catalog-media").upload(path, bytes, { contentType: mime, upsert: false }));
+        log("bizbot_photo", { kb: Math.round(bytes.length / 1024) });
+        return path;
+      },
+      async link(n: string, path: string) {
+        // No account is ever made here: only a number already linked to an account gets a signed-in link.
+        const code = must(await db.rpc("wa_go_create", { p_number: n, p_path: path })).data as string | null;
+        return code ? `${(env?.("APP_PUBLIC_URL") || "https://rx-fingertip.lovable.app").replace(/\/+$/, "")}/go/${code}` : null;
+      },
+      async getState(n: string) {
+        const r = must(await db.from("wa_pending").select("action, payload, expires_at").eq("wa_number", n).maybeSingle()).data;
+        return r && r.action === "biz" && new Date(r.expires_at).getTime() > Date.now() ? r.payload as Awaited<ReturnType<BizBotOps["getState"]>> : null;
+      },
+      async setState(n: string, st: NonNullable<Awaited<ReturnType<BizBotOps["getState"]>>>) {
+        must(await db.from("wa_pending").upsert({ wa_number: n, action: "biz", payload: st, expires_at: new Date(Date.now() + 30 * 60_000).toISOString() }));
+      },
+      async clearState(n: string) { must(await db.from("wa_pending").delete().eq("wa_number", n).eq("action", "biz")); },
+    },
     rolemenu,
     bizmenu,
     hj,
@@ -1861,6 +2099,8 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
     kaJoin,
     jobs,
     vault,
+    biz: bizOps, speak: speakOut,
+    voiceClip: (pnid) => uploadVoiceTest(env?.("WHATSAPP_ACCESS_TOKEN")?.trim(), pnid),
     store, ops, seva, shops: shopsOps, autos, voice, later, drivers, circle, kids: kidsOps, classes, icircles, temple: templeOps, background, log,
     async templeDue() {
       const rows = (must(await db.rpc("temple_outbox_due_svc")).data ?? []) as { to_phone: string; body: string; code: string | null; kind: string }[];

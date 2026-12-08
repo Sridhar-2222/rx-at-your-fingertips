@@ -33,7 +33,7 @@ export function destinationsFor(accountType: string | null | undefined): ShareDe
     return [
       {
         to: "/my-health",
-        title: { en: "My records (vault)", te: "నా రికార్డులు (స్టోర్)" },
+        title: { en: "My records (Bharose Store)", te: "నా రికార్డులు (భరోసే స్టోర్)" },
         hint: { en: "Prescription or report", te: "ప్రిస్క్రిప్షన్ లేదా రిపోర్ట్" },
       },
     ];

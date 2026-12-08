@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { DocPage } from "@/components/site-shell";
 import { useLang } from "@/lib/i18n";
+import { businessUi } from "@/lib/business-identity";
 import { legalUi as L, SUPPORT_EMAIL } from "@/lib/legal-content";
 
 export const Route = createFileRoute("/privacy")({
@@ -27,6 +28,7 @@ function PrivacyPage() {
   const h2 = "pt-2 text-xl font-bold text-primary";
   return (
     <DocPage title={t(L.privacyTitle)}>
+      <p>{t(businessUi.operatedLine)}</p>
       <p className="rounded-xl border-l-4 border-accent bg-muted p-4 text-sm font-semibold">
         {t(L.draftNote)}
       </p>

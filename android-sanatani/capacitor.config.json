@@ -1,0 +1,13 @@
+{
+  "appId": "com.rxfingertip.sanatani",
+  "appName": "Temple Circles",
+  "webDir": "www",
+  "server": {
+    "url": "https://rx-fingertip.lovable.app/temple/space?source=android-sanatani",
+    "androidScheme": "https",
+    "allowNavigation": ["rx-fingertip.lovable.app", "rxfinger.com", "*.rxfinger.com", "*.supabase.co", "www.youtube-nocookie.com", "www.youtube.com"]
+  },
+  "backgroundColor": "#6b1420",
+  "android": { "allowMixedContent": false, "backgroundColor": "#6b1420" },
+  "ios": { "contentInset": "automatic", "backgroundColor": "#6b1420", "limitsNavigationsToAppBoundDomains": false }
+}

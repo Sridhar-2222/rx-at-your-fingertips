@@ -1,0 +1,72 @@
+# Release register — the one record of what is live
+
+Every session writes here **before** it builds a bot version or a migration, and again when it goes live.
+The owner's approval is needed for every production deployment, migration and publish.
+
+## Rules
+
+1. **Reserve first.** Before building a bot version, add a "reserved" line with the next free number and your
+   lane. Two sessions never build the same number.
+2. **Build on what is live.** Check this file, `select id, updated_at from bot_code_store order by updated_at desc`
+   and the live loader (get_edge_function smooth-responder) before building. If they disagree, stop and fix this
+   file first.
+3. **One deployer.** Only the coordinator deploys the bot, unless the owner directly orders a session to.
+4. **Record live state the same hour**: version, Edge Function version, code id, sha, client name, rollback.
+5. **Repo loader file follows live.** `whatsapp/smooth-responder-v36/loader/index.js` must carry the live
+   constants within one PR after a deploy.
+
+## Live now (checked 7 Dec 2026, about 18:50 IST)
+
+| Part | Live | Detail | Rollback |
+| --- | --- | --- | --- |
+| WhatsApp bot | **v107** (v106 + X1 Business-door safety correction, deployed by the Business AI session 7 Dec ~23:29 IST; keeps the VOICE TEST clip and My chemist row) | smooth-responder version 167; CODE_ID v107_b64; sha 4eb628d4…6f7a; client "bg" | v106: v106_b64, 59fb50ea…, "Lg" (version 166) |
+| App (Lovable) | main 4c21f08 (PR #701 one loop; also carries SX batch 4 #700, BX #697, docs #702, security #703) | Lovable deployment 77332664-c889-547a-9c1b-a4aad8e28fad, 7 Dec ~18:45 IST, published right after c8eb7a2d (main 1321508c); live bundle index-CJQSimeH.js checked 18:55 IST. Same commit published again ~18:50 IST as deployment 716a7f2a (Jobs / architecture session, owner "publish"); masked PIN bar checked live | Previous deployment c8eb7a2d (SX session) |
+
+## Conflicts found (7 Dec 2026)
+
+- `whatsapp/smooth-responder-v36/loader/index.js` described **v101** while **v102** was live. Fixed in #703 (record only).
+- v102 adds khata, open orders and catalogue to the chat Business menu. The owner's later decision the same day
+  says Business is for additional sales, not administration (docs/requirements/APPROVED.md §6). Owner, 7 Dec 2026
+  19:04 IST: v102 approved; its khata menu is to be replaced in the next Business bot release (queued below).
+
+## Queued (approved, not built)
+
+| Item | Approved | Notes |
+| --- | --- | --- |
+| Every Hi-list role button sends a signed-in /go link (PIN screen follows), MOCK replies with a link to /work/me?p=A3.1 | 7 Dec 2026, owner "Send all role links with sign-in to the Coordinator" | Spec: docs/handover/COORDINATOR-ROLE-LINKS.md. Needs migration 20261208054413_wa_go_role_screens (prepared, NOT applied) for /jobzone, /screens, /circles, /temple/space |
+| **v104 reserved** (Jobs & Employers session, 8 Dec 2026): universal Hi entry — Hi (any number, new or existing, any saved role) sends ONE native cta_url button "భరోసే AI తెరవండి" → signed-in /go link to /work (Bharose AI home); no raw link in the text; link failure → same button opens public /work. /go with a used/expired/bad code now opens /work instead of a dead end | 8 Dec 2026, owner "Universal WhatsApp entry correction" | Built on branch claude/global-design-all-roles-iemewc on top of live v103 source. Needs migration 20261208054413_wa_go_role_screens (now also allows /work; NOT applied) and an app publish (go page fallback). Deno 397/397, bun 1811/1811. Coordinator deploys; then test from a brand-new number |
+| Replace the v102 chat Business menu's khata (and orders) with offer posting | 7 Dec 2026 19:04 IST, "replace its khata menu next" | Needs offer posting built first (registry gap G1); reserve a version number here before building |
+| **LIVE** migration 20261208060648_temple_groups (was reserved as 20261208120000) (Temple Circles groups: temple, devotee, pilgrimage and Pujari groups; posts, reports, trip-day location) | Owner 8 Dec 2026: "create space for postings … pilgrimage groups, temple groups, devotees and pujari group", then "Open groups, location yes, build all four" | Sanatani session (🟤 SX), branch claude/sx-temple-groups; LIVE 8 Dec 2026 on owner "Yes, go ahead" after a rolled-back live dry run (11/11); ledger 20261208060648 |
+
+## Lanes (owner, 7 Dec 2026)
+
+| Lane | Owns |
+| --- | --- |
+| Coordinator (సూత్రధారి) | Bot deploys, this register |
+| Chemist / Patient / Distributor session | Bharose pharma |
+| Business AI — Department 02 | Business operations, voice AI for businesses |
+| Sanatani session | సనాతని AI |
+| Jobs / architecture session | Jobs, Employers, purpose sheets, participant registry |
+
+## History (newest first)
+
+| Date (IST) | What | Who | Approved by owner |
+| --- | --- | --- | --- |
+| 8 Dec 2026 ~11:38 IST | Migration shop_hours (repo file 20261208060825, ledger 20261208060825): shop open/closed status, table shop_hours + set_shop_hours / set_shop_now / get_shop_hours / my_shops_hours; additive, rolled-back live dry run first (stranger refused, anon nothing); rollback lines in the file header. Verified: RLS on, no table grants for anon/authenticated, 4 functions SECURITY DEFINER, authenticated only, 0 rows. App screens are in PR #732 (not published) | Bharose Health (🟩) | "Apply shop hours migration" |
+| 8 Dec 2026 ~08:58 IST | Published (Lovable deployment 8a500938) main 306161a: PR #724 Sanatani AI Pujari at the centre (devotee circle screens, open pages /temple/yatra and /temple/jyotisha, bug fixes B2 B3 B4 B7 B8 B9 B10 B11) + PR #725 docs. Checked live: /temple/yatra, /temple/jyotisha, /temple/space render | Sanatani session (🟤 SX) | "Apply the migration, merge and publish" |
+| 8 Dec 2026 ~08:45 IST | Migration temple_pujari_circle (repo file 20261208031325, ledger 20261208031325): Pujari's devotee circle, table temple_space_circle + temple_space_circle_public / temple_space_circle_do; additive, rolled-back dry run first; rollback lines in the file header. Verified: RLS on, no table grants for anon/authenticated, count works | Sanatani session (🟤 SX) | "Apply the migration, merge and publish" |
+| 7 Dec 2026 ~23:10 | Bot v106 live: VOICE TEST clip now an Indian accent (Kannada eSpeak voice reading the sentence in Kannada letters; media at pinned commit bd85b2a, SHA-256 e3c3993e…). Owner heard v105 at 22:58 (text + audio delivered and read). Deno 403; smoke 403/200/401/403; live 403/401/403 | Bharose Health session | "Change it to indian accent" → "Use indian voice" (23:00) |
+| 7 Dec 2026 ~23:05 | Bot v105 live: VOICE TEST / వాయిస్ టెస్ట్ sends one fixed voice clip (Hi Karn ×10, offline eSpeak, repo media at pinned commit 00767f9, SHA-256 checked, uploaded to Meta as audio/ogg). Base 5df4dd2 rebuilt to live v104 exactly; Deno 403; smoke 403/200/401/403; live 403/401/403 | Bharose Health session | "Play an whatsapp audio through BOT" → "Just test it now" → "అప్పుడు వాయిస్ టెస్ట్" (22:53) |
+| 7 Dec 2026 ~21:45 | Migration 20261207161554_wa_pin LIVE (PIN sign-in) + app publish (mock interview in app, PIN) | Jobs & Employers session | "Apply the migration, merge and publish" |
+| 7 Dec 2026 ~19:32 | Bot v104 live: 💊 My chemist row on the Hi list (Hi → 0 → row), "Hi my chemist", MY CHEMIST with end marks. Built from main e03af09 = v103 source + this only; Deno 398 incl. full-handler row tap; smoke 403/200/401/403; live 403/401/403 | Bharose Health session | "approve bot v104" (19:31), after the owner's phone test sent Hi and found no button |
+| 7 Dec 2026 ~18:50 | Bot v103 live (MY CHEMIST / నా కెమిస్ట్ → signed-in /go link to /my-shops). Base 2b1fa08 rebuilt to live v102 sha exactly, so only this word is new. Row fetched by pg_net from the branch commit and md5-checked; smoke 403/200/401/403; live 403/401/403 | Bharose Health (Chemist / Patient / Distributor) session | "deploy the mychemist word" (18:46) |
+| 7 Dec 2026 ~18:45 | App publish: PR #701 one loop (join + My shops open, weekly count) | Bharose Health session | "Approve G — open the loop" |
+| 7 Dec 2026 ~21:45 | Migration 20261207161554_wa_pin LIVE (PIN sign-in) + app publish (mock interview in app, PIN) | Jobs & Employers session | "Apply the migration, merge and publish" |
+| 7 Dec 2026 ~18:50 | App published again (deployment 716a7f2a, same main 4c21f08): masked PIN bar and admin gate (#703), patients join their chemist (#701, owner "Approve G") | Jobs / architecture session | "publish" |
+| 7 Dec 2026 ~18:45 | App published (deployment c8eb7a2d), carries SX batch 4 and BX self-service | Sanatani session (🟤 SX) | "You decide and make changes accordingly" (after "Apply బ్యాచ్3 / Publish") |
+| 7 Dec 2026 ~18:32 | Migration temple_home_sponsors (repo file 20261207160000, ledger 20261207130227): temple home boxes, delegates, sponsorship box; additive, dry run first; rollback lines in the file header | Sanatani session (🟤 SX) | "You decide and make changes accordingly" |
+| 7 Dec 2026 ~18:08 | App publish: Stage 1 (Available / Can arrange / Not available, price, collect time) + #692 gallery + #697 | Bharose Health session | "Approve F — publish Stage 1" |
+| 7 Dec 2026 ~18:02 | Bot v102 live (Business menu in chat) | Not recorded (built by Dept 02) | Approved after the fact, 7 Dec 2026 19:04 IST: "approve v102 replace its khata menu next" |
+| 7 Dec 2026 ~17:52 | Migration temple_updates_repeats (repo file 20261207140000, ledger 20261207122229) + publish 5d1b5103 | Sanatani session (🟤 SX) | "Apply బ్యాచ్3 / Publish" |
+| 7 Dec 2026 ~11:56 | Bot v101 live (work card, Business door) | Jobs session | "make bot v101" |
+| 6 Dec 2026 | Bot v100 live (job doors to /work/me, /work/hire) | Jobs session | "Deploy bot V100" |

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useLang } from "@/lib/i18n";
 import { deskUi } from "@/lib/voice-journeys";
+import { hasNativeSpeech, nativeListen, nativeStop } from "@/lib/native-speech";
 
 // ---------- speech (same one-time online-speech choice as the other voice screens) ----------
 const ONLINE_KEY = "rxf-voice-online";
@@ -16,6 +17,11 @@ export function useListen(l: "en" | "te", onHeard: (s: string) => void, long = f
   useEffect(() => () => rec.current?.abort(), []);
   function listen() {
     if (readOnline() !== "yes") { setAskOnline(true); return; }
+    if (hasNativeSpeech()) { // Android app: the phone's own recogniser (the web view has no speech API)
+      setListening(true);
+      void nativeListen(l).then((heard) => { setListening(false); if (heard === null) setNoMic(true); else if (heard) onHeard(heard); });
+      return;
+    }
     const w = window as Window & { SpeechRecognition?: new () => Rec; webkitSpeechRecognition?: new () => Rec };
     const C = w.SpeechRecognition ?? w.webkitSpeechRecognition;
     if (!C) { setNoMic(true); return; }
@@ -30,7 +36,7 @@ export function useListen(l: "en" | "te", onHeard: (s: string) => void, long = f
     r.onerror = () => setListening(false); r.onend = () => setListening(false);
     try { r.start(); setListening(true); } catch { setListening(false); }
   }
-  function stop() { rec.current?.abort(); setListening(false); }
+  function stop() { rec.current?.abort(); void nativeStop(); setListening(false); }
   function allow(v: "yes" | "no") { try { localStorage.setItem(ONLINE_KEY, v); } catch { /* private mode */ } setAskOnline(false); if (v === "yes") listen(); }
   return { listen, stop, listening, askOnline, allow, noMic };
 }

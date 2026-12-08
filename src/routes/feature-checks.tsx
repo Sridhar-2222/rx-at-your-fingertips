@@ -26,7 +26,7 @@ const roles = [
   ["C", "Chemist", "కెమిస్ట్"], ["D", "Distributor", "డిస్ట్రిబ్యూటర్"],
   ["P", "Patient", "పేషెంట్"], ["R", "Doctor", "డాక్టర్"],
   ["H", "Hospital", "ఆసుపత్రి"], ["O", "Owner / Admin", "యజమాని / అడ్మిన్"],
-  ["V", "Business vault", "బిజినెస్ స్టోర్"], ["F", "Foundation", "ప్రాథమిక పనులు"],
+  ["V", "Business Bharose Store", "బిజినెస్ భరోసే స్టోర్"], ["F", "Foundation", "ప్రాథమిక పనులు"],
 ] as const;
 
 function FeatureChecks() {

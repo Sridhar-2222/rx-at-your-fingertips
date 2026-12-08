@@ -132,23 +132,23 @@ export async function clearPendingShares(): Promise<void> {
 
 const p = (en: string, te: string) => ({ en, te });
 export const saveUi = {
-  title: p("Save to Store", "స్టోర్‌లో సేవ్ చేయండి"),
+  title: p("Save to Bharose Store", "భరోసే స్టోర్‌లో సేవ్ చేయండి"),
   saved: p("Saved", "సేవ్ చేసినవి"),
   category: p("Category", "విభాగం"),
   note: p("Note (optional)", "నోట్ (ఐచ్ఛికం)"),
   save: p("Save", "సేవ్ చేయండి"),
-  done: p("Saved to your Store.", "మీ స్టోర్‌లో సేవ్ అయింది."),
+  done: p("Saved to your Bharose Store.", "మీ భరోసే స్టోర్‌లో సేవ్ అయింది."),
   nothing: p("Nothing was shared, or it is older than an hour. Share it again from WhatsApp or any app.", "ఏమీ షేర్ కాలేదు, లేదా గంట దాటింది. WhatsApp లేదా ఏ యాప్ నుండైనా మళ్లీ షేర్ చేయండి."),
   link: p("Link", "లింక్"),
   files: p("Files (kept on this phone)", "ఫైల్స్ (ఈ ఫోన్‌లో ఉంటాయి)"),
   search: p("Search saved things", "సేవ్ చేసినవి వెతకండి"),
   all: p("All", "అన్నీ"),
-  emptySaved: p("Nothing saved yet. In WhatsApp or Instagram tap Share → Bharose AI Store, or paste a link below.", "ఇంకా ఏమీ సేవ్ కాలేదు. WhatsApp లేదా Instagram లో Share → Bharose AI Store నొక్కండి, లేదా కింద లింక్ పేస్ట్ చేయండి."),
+  emptySaved: p("Nothing saved yet. In WhatsApp or Instagram tap Share → Bharose Store, or paste a link below.", "ఇంకా ఏమీ సేవ్ కాలేదు. WhatsApp లేదా Instagram లో Share → భరోసే స్టోర్ నొక్కండి, లేదా కింద లింక్ పేస్ట్ చేయండి."),
   pasteLink: p("Paste a link or write a note", "లింక్ పేస్ట్ చేయండి లేదా నోట్ రాయండి"),
   add: p("Save", "సేవ్"),
   remove: p("Remove", "తీసివేయండి"),
   failed: p("Could not save. Check the internet and try again.", "సేవ్ కాలేదు. ఇంటర్నెట్ చూసి మళ్లీ ప్రయత్నించండి."),
-  limit: p("Your Store has 10 000 saved items. Remove old ones to save more.", "మీ స్టోర్‌లో 10 000 అంశాలు ఉన్నాయి. మరిన్ని సేవ్ చేయడానికి పాతవి తీసివేయండి."),
+  limit: p("Your Bharose Store has 10 000 saved items. Remove old ones to save more.", "మీ భరోసే స్టోర్‌లో 10 000 అంశాలు ఉన్నాయి. మరిన్ని సేవ్ చేయడానికి పాతవి తీసివేయండి."),
   onPhone: p("on this phone", "ఈ ఫోన్‌లో"),
-  howTo: p("Tip: install Bharose AI Store (Add to home screen), then it appears in the Share menu of WhatsApp, Instagram, YouTube and Gallery.", "చిట్కా: Bharose AI Store ని ఇన్‌స్టాల్ చేయండి (హోమ్ స్క్రీన్‌కు చేర్చండి), అప్పుడు WhatsApp, Instagram, YouTube, గ్యాలరీ Share మెనూలో కనిపిస్తుంది."),
+  howTo: p("Tip: install Bharose Store (Add to home screen), then it appears in the Share menu of WhatsApp, Instagram, YouTube and Gallery.", "చిట్కా: భరోసే స్టోర్ ని ఇన్‌స్టాల్ చేయండి (హోమ్ స్క్రీన్‌కు చేర్చండి), అప్పుడు WhatsApp, Instagram, YouTube, గ్యాలరీ Share మెనూలో కనిపిస్తుంది."),
 };

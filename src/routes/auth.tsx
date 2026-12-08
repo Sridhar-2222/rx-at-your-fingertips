@@ -1,4 +1,6 @@
+import { PinSignIn } from "@/components/pin-forms";
 import { privateTask } from "@/lib/benefit-navigation";
+import { inNativeApp } from "@/lib/native-app";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { afterEmailSignIn, PW_SET_KEY, pwProblem, pwUi, type PwProblem } from "@/lib/password-signin";
 import { useEffect, useRef, useState, type FormEvent } from "react";
@@ -61,9 +63,10 @@ function AuthPage() {
   const [fromLink] = useState(() => typeof window !== "undefined" && /access_token|token_hash|[?&]code=/.test(window.location.hash + window.location.search));
   const viaPassword = useRef(false);
   // Email / password are a backup behind "Other ways to sign in", open at once for a phone that already used them,
-  // an email sign-in link, or a staff invitation (those are email-based).
+  // an email sign-in link, or a staff invitation (those are email-based). Inside the installed Android / iPhone app they are
+  // open at once too (owner, 5 Dec 2026: the app must open Rx Desk, not send people back to WhatsApp to sign in).
   const [others, setOthers] = useState(() => {
-    if (fromLink || invited) return true;
+    if (fromLink || invited || inNativeApp()) return true;
     try { return !!localStorage.getItem("rxf-signin-mode") || localStorage.getItem(PW_SET_KEY) === "yes"; } catch { return false; }
   });
   // After an email sign-in, this phone sets a password once, so the next sign-in needs no email.
@@ -179,6 +182,9 @@ function AuthPage() {
           </div>
         )}
 
+        {!checking && !offline && step === "email" && (
+          <PinSignIn onSignedIn={() => void navigate({ to: dest, search: task ? { task } : {}, replace: true })} />
+        )}
         {!checking && !offline && step === "email" && (
           <section className="space-y-3 rounded-2xl border-2 border-primary bg-primary/5 p-4">
             <h2 className="text-xl font-bold">{t(authUi.waTitle)}</h2>

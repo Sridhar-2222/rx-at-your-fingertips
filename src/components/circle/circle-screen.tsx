@@ -9,8 +9,8 @@ import {
 
 const POLL_MS = 8000;
 const btn = "min-h-12 rounded-2xl px-4 text-lg font-bold shadow-sm active:scale-[0.99] disabled:opacity-50";
-const main = `${btn} bg-amber-500 text-white`;
-const quiet = `${btn} border-2 border-amber-600 bg-white text-amber-800`;
+const main = `${btn} bg-violet-600 text-white`;
+const quiet = `${btn} border-2 border-violet-600 bg-white text-violet-800`;
 const chatUrl = `https://wa.me/${WHATSAPP_BOT_NUMBER}?text=Hi`;
 
 export function CircleScreen() {
@@ -88,7 +88,7 @@ export function CircleScreen() {
       <div className="mx-auto flex max-w-md flex-col gap-4">{children}</div>
     </main>
   );
-  const noteBox = note ? <p role="alert" className="rounded-xl bg-amber-100 px-4 py-3 text-lg">{note}</p> : null;
+  const noteBox = note ? <p role="alert" className="rounded-xl bg-violet-100 px-4 py-3 text-lg">{note}</p> : null;
 
   if (!ready) return shell(<p className="text-xl">{ct.loading}</p>);
   if (!key) return shell(<>
@@ -109,7 +109,7 @@ export function CircleScreen() {
     {!me ? <p className="text-xl">{ct.loading}</p> : nameStep ? (
       <section className="flex flex-col gap-3">
         <p className="text-xl font-semibold">{ct.nameAsk}</p>
-        <input value={nick} onChange={(e) => setNick(e.target.value.slice(0, 20))} maxLength={20} className="min-h-14 rounded-2xl border-2 border-amber-400 bg-white px-4 text-xl" aria-label={ct.nameAsk} />
+        <input value={nick} onChange={(e) => setNick(e.target.value.slice(0, 20))} maxLength={20} className="min-h-14 rounded-2xl border-2 border-violet-400 bg-white px-4 text-xl" aria-label={ct.nameAsk} />
         <p className="text-base text-stone-600">{ct.nameHint}</p>
         <button className={main} disabled={busy || !validNick(nick)} onClick={() => run(() => setName(key, nick), () => { setChanging(false); })}>{ct.save}</button>
       </section>
@@ -131,7 +131,7 @@ export function CircleScreen() {
         </nav>
         {tab === "top" ? <TopView data={top} /> : <>
           <form className="flex flex-col gap-2" onSubmit={(e) => { e.preventDefault(); if (validPost(text)) void run(() => addPost(key, text), () => setText("")); }}>
-            <textarea value={text} onChange={(e) => setText(e.target.value.slice(0, 400))} placeholder={ct.postHint} rows={2} className="rounded-2xl border-2 border-amber-400 bg-white px-4 py-3 text-lg" aria-label={ct.post} />
+            <textarea value={text} onChange={(e) => setText(e.target.value.slice(0, 400))} placeholder={ct.postHint} rows={2} className="rounded-2xl border-2 border-violet-400 bg-white px-4 py-3 text-lg" aria-label={ct.post} />
             <div className="flex items-center justify-between gap-2">
               <button type="button" className={quiet} aria-expanded={creative} onClick={() => setCreative(!creative)}>😊 మరిన్ని / More</button>
               <span className="text-sm text-stone-600">{text.length}/400</span>
@@ -139,7 +139,7 @@ export function CircleScreen() {
             </div>
             {creative && <section className="flex flex-col gap-3 rounded-2xl bg-white p-3" aria-label="Creative tools">
               <div className="grid grid-cols-6 gap-1">
-                {["😊","❤️","🔥","😂","👏","🎉","🙌","😍","🎤","🎵","🎨","🏆","✨","💪","🤝","🌟","🎬","🙏"].map((emoji) => <button key={emoji} type="button" className="min-h-11 rounded-xl bg-amber-50 text-2xl" aria-label={emoji} onClick={() => append(emoji)}>{emoji}</button>)}
+                {["😊","❤️","🔥","😂","👏","🎉","🙌","😍","🎤","🎵","🎨","🏆","✨","💪","🤝","🌟","🎬","🙏"].map((emoji) => <button key={emoji} type="button" className="min-h-11 rounded-xl bg-violet-50 text-2xl" aria-label={emoji} onClick={() => append(emoji)}>{emoji}</button>)}
               </div>
               <div className="grid grid-cols-2 gap-2">
                 {["🎤 నా ప్రతిభ / My talent","❓ ఒక ప్రశ్న / A question","🎉 నా విజయం / My achievement","🎯 ఈరోజు ఛాలెంజ్ / Daily challenge"].map((prompt) => <button key={prompt} type="button" className={quiet} onClick={() => append((text ? "\n" : "") + prompt + ": ")}>{prompt}</button>)}
@@ -162,14 +162,14 @@ function PostCard({ p, busy, onReact }: { p: Post; busy: boolean; onReact: (code
   const link = safeLink(p.link);
   return (
     <article className="rounded-2xl bg-white p-4 shadow-sm">
-      <p className="text-base font-bold text-amber-800">{p.me ? ct.youWord : p.name}</p>
+      <p className="text-base font-bold text-violet-800">{p.me ? ct.youWord : p.name}</p>
       {p.body && <p className="mt-1 whitespace-pre-wrap break-words text-xl">{p.body}</p>}
       {link && <a href={link} target="_blank" rel="noopener noreferrer" className="mt-1 block break-all text-lg underline">{link}</a>}
       {needsChat(p) && <p className="mt-1 text-base text-stone-600">{ct.inChat}</p>}
       <div className="mt-2 flex flex-wrap gap-2">
         {REACTS.map((r) => (
           <button key={r.code} disabled={busy} onClick={() => onReact(r.code)} aria-label={r.name}
-            className={`min-h-11 rounded-full border-2 px-3 text-lg ${p.mine === r.name ? "border-amber-600 bg-amber-100" : "border-stone-200 bg-white"}`}>
+            className={`min-h-11 rounded-full border-2 px-3 text-lg ${p.mine === r.name ? "border-violet-600 bg-violet-100" : "border-stone-200 bg-white"}`}>
             {r.icon} {p.reacts?.[r.name] ?? 0}
           </button>
         ))}

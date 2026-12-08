@@ -14,7 +14,7 @@ export const VAULT_DOORS: VaultDoor[] = [
   {
     id: "customer",
     to: "/vault/saved",
-    label: p("Customer vault", "కస్టమర్ స్టోర్"),
+    label: p("Customer Bharose Store", "కస్టమర్ భరోసే స్టోర్"),
     note: p(
       "Keep links, notes, photos, videos and files. Bring in WhatsApp, Instagram and YouTube. Bills, quotes and orders from shops you joined.",
       "లింకులు, నోట్స్, ఫోటోలు, వీడియోలు, ఫైల్స్ ఉంచుకోండి. WhatsApp, Instagram, YouTube నుండి తీసుకురండి. మీరు చేరిన షాపుల బిల్లులు, కోట్‌లు, ఆర్డర్లు.",
@@ -28,7 +28,7 @@ export const VAULT_DOORS: VaultDoor[] = [
   {
     id: "business",
     to: "/business-app",
-    label: p("Business vault", "బిజినెస్ స్టోర్"),
+    label: p("Business Bharose Store", "బిజినెస్ భరోసే స్టోర్"),
     note: p(
       "For any business — street stall, kirana, home business or a big company. Your QR for customers, orders and quotes, papers.",
       "ఏ వ్యాపారానికైనా — రోడ్డు పక్క బండి, కిరాణా, ఇంటి వ్యాపారం లేదా పెద్ద కంపెనీ. కస్టమర్ల కోసం మీ QR, ఆర్డర్లు, కోట్‌లు, పత్రాలు.",
@@ -37,7 +37,7 @@ export const VAULT_DOORS: VaultDoor[] = [
   {
     id: "patient",
     to: "/my-records",
-    label: p("Patient vault", "పేషెంట్ స్టోర్"),
+    label: p("Patient Bharose Store", "పేషెంట్ భరోసే స్టోర్"),
     note: p("Prescriptions and reports, private to you.", "ప్రిస్క్రిప్షన్లు, రిపోర్టులు — మీకు మాత్రమే."),
   },
 ];
@@ -59,26 +59,28 @@ export const showGst = (app: string | null | undefined) => app !== "patient";
 export function vaultForwardText(lang: "en" | "te", origin = "https://rx-fingertip.lovable.app"): string {
   const url = `${origin}/vault`;
   return lang === "te"
-    ? `భరోసే AI స్టోర్ — అందరికీ ఉచితమైన భద్రమైన చోటు: మీ లింకులు, ఫోటోలు, వీడియోలు, బిల్లులు; మీ వ్యాపారం; మీ ఆరోగ్య పత్రాలు.\nతెరిచి లాగిన్ అవ్వండి:\n${url}`
-    : `Bharose AI Store — a free, safe place for everyone: your links, photos, videos and bills; your business; your health papers.\nOpen and sign in:\n${url}`;
+    ? `భరోసే స్టోర్ — మీ పత్రాలు భద్రపరచుకోండి. అవసరమైనప్పుడు పొందండి. అందరికీ ఉచితమైన భద్రమైన చోటు: మీ లింకులు, ఫోటోలు, వీడియోలు, బిల్లులు; మీ వ్యాపారం; మీ ఆరోగ్య పత్రాలు.\nతెరిచి లాగిన్ అవ్వండి:\n${url}`
+    : `Bharose Store — keep your papers safe, get them when you need them. A free, safe place for everyone: your links, photos, videos and bills; your business; your health papers.\nOpen and sign in:\n${url}`;
 }
 
 export const POCKETKEEPER_URL = "https://pocketkeeper-insight-hub.lovable.app/";
 
 export const vaultUi = {
   pocketkeeper: p("Open Pocketkeeper / Bharose ↗", "Pocketkeeper / Bharose తెరవండి ↗"),
-  home: p("Open my Store", "నా స్టోర్ తెరవండి"),
+  home: p("Open my Bharose Store", "నా భరోసే స్టోర్ తెరవండి"),
   documents: p("My documents", "నా పత్రాలు"),
-  button: p("Store", "స్టోర్"),
-  title: p("Bharose AI Store", "భరోసే AI స్టోర్"),
+  button: p("Bharose Store", "భరోసే స్టోర్"),
+  title: p("Bharose Store", "భరోసే స్టోర్"),
+  /** Owner-approved tagline (issue #640, 6 Dec 2026). */
+  tagline: p("Keep your papers safe. Get them when you need them.", "మీ పత్రాలు భద్రపరచుకోండి. అవసరమైనప్పుడు పొందండి."),
   intro: p(
     "One safe place for everyone — homes, street vendors, kirana shops and big businesses. Only you and the people you allow can see your things.",
     "అందరికీ ఒకే భద్రమైన చోటు — ఇళ్లు, రోడ్డు పక్క వ్యాపారులు, కిరాణా షాపులు, పెద్ద వ్యాపారాలు. మీరు, మీరు అనుమతించినవారు మాత్రమే మీవి చూడగలరు.",
   ),
   gstTitle: p("GST bills and books (only if your business has GST)", "GST బిల్లులు, పుస్తకాలు (మీ వ్యాపారానికి GST ఉంటేనే)"),
-  forward: p("Forward Store on WhatsApp", "స్టోర్‌ను WhatsAppలో పంపండి"),
+  forward: p("Forward Bharose Store on WhatsApp", "భరోసే స్టోర్‌ను WhatsAppలో పంపండి"),
   signIn: p("Browse freely. Sign in to see or save private records.", "స్వేచ్ఛగా చూడండి. ప్రైవేట్ రికార్డులు చూడటానికి లేదా దాచడానికి లాగిన్ అవ్వండి."),
-  install: p("📲 Add Bharose AI Store to home screen", "📲 భరోసే AI స్టోర్‌ను హోమ్ స్క్రీన్‌కు చేర్చండి"),
+  install: p("📲 Add Bharose Store to home screen", "📲 భరోసే స్టోర్‌ను హోమ్ స్క్రీన్‌కు చేర్చండి"),
   installHow: p("In Chrome: menu ⋮ → Add to Home screen → Add.", "Chrome లో: మెనూ ⋮ → Add to Home screen → Add."),
 };
 /** Header brand on the vault pages (lock badge + "Bharose AI Store", links to /vault). */

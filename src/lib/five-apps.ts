@@ -19,7 +19,7 @@ export const FIVE_APPS: FiveApp[] = [
     id: "customer-vault",
     to: "/vault",
     emoji: "🔐",
-    name: p("Customer Store", "కస్టమర్ స్టోర్"),
+    name: p("Customer Bharose Store", "కస్టమర్ భరోసే స్టోర్"),
     tone: "bg-[#eef3fb]",
   },
   {
@@ -33,7 +33,7 @@ export const FIVE_APPS: FiveApp[] = [
     id: "patient-vault",
     to: "/my-health",
     emoji: "💊",
-    name: p("Patient Store", "పేషెంట్ స్టోర్"),
+    name: p("Patient Bharose Store", "పేషెంట్ భరోసే స్టోర్"),
     tone: "bg-[#fff4e3]",
   },
   {

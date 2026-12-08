@@ -100,7 +100,7 @@ async function menu(l: Lang, ops: TempleOps, n: string, tid: string, intro?: str
     [`td:pj:an:${tid}`, "📢 భక్తులకు ప్రకటన", "📢 Announce"], [`td:pj:in:${tid}`, "📍 గుడి వివరాలు మార్చు", "📍 Edit temple details"],
     ["td:pj:web", "🖥️ స్క్రీన్‌లో తెరవండి", "🖥️ Open on the screen"],
     ...(mine.length > 1 ? [["td:pj:menu", "🔁 మరో గుడి ఎంచుకో", "🔁 Switch temple"] as [string, string, string]] : []),
-    ["td:pj:add", "➕ నా గుడి చేర్చండి", "➕ Add my temple"], ["MY_STORE", "📁 స్టోర్", "📁 Store"], ["td:menu", "🛕 భక్తుల మెనూ", "🛕 Devotee menu"],
+    ["td:pj:add", "➕ నా గుడి చేర్చండి", "➕ Add my temple"], ["MY_STORE", "📁 భరోసే స్టోర్", "📁 Bharose Store"], ["td:menu", "🛕 భక్తుల మెనూ", "🛕 Devotee menu"],
   ];
   return [...(intro ? [{ text: intro }] : []), { text: `${head}\n${FOOT(l)}`, list: { button: T(l, "ఆప్షన్లు", "Options"), rows: rows.map(([id, te, en]) => ({ id, title: T(l, te, en).slice(0, 24) })) } }];
 }

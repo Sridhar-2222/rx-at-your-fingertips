@@ -60,7 +60,7 @@ function CustomerAppPage() {
         <VaultButton />
         <MyCard />
         <Link to="/vault/saved" className="flex min-h-14 items-center gap-2 rounded-xl border-2 border-primary/30 px-4 font-bold text-primary">
-          <Lock aria-hidden className="h-5 w-5" />{t({ en: "Saved links & notes → Bharose AI Store", te: "సేవ్ చేసిన లింకులు & నోట్స్ → Bharose AI Store" })}
+          <Lock aria-hidden className="h-5 w-5" />{t({ en: "Saved links & notes → Bharose Store", te: "సేవ్ చేసిన లింకులు & నోట్స్ → Bharose Store" })}
         </Link>
         <section className="space-y-3">
           <button type="button" onClick={() => setPapers(!papers)} className="flex min-h-12 w-full items-center gap-2 rounded-xl border-2 border-primary/30 px-4 font-bold">

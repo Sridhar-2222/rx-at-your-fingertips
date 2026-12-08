@@ -4,7 +4,7 @@
 type T = { en: string; te: string };
 const p = (en: string, te: string): T => ({ en, te });
 
-export const PATIENT_VAULT_TITLE = p("Patient Store", "పేషెంట్ స్టోర్");
+export const PATIENT_VAULT_TITLE = p("Patient Bharose Store", "పేషెంట్ భరోసే స్టోర్");
 
 export const VAULT_DOORS_FOR_PATIENT: { id: string; to: string; emoji: string; label: T }[] = [
   { id: "records", to: "/my-records", emoji: "🩺", label: p("My health papers", "నా ఆరోగ్య పత్రాలు") },

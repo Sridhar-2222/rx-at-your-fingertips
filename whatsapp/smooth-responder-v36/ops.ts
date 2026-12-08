@@ -146,7 +146,7 @@ export function orderInApp(lang: Lang, appUrl: string): string {
 /** v9: documents (prescriptions, reports, bills) are added in the app, not sent on WhatsApp. */
 export function docsInApp(lang: Lang, appUrl: string): string {
   void appUrl; // v36: no page links
-  return T(lang, "ఫోటో లేదా PDF ను మళ్ళీ పంపండి — మీ ఉచిత Bharose AI Store లో దాచుకోవచ్చు (చూడడానికి MY PAPERS).", "Send the photo or PDF again to keep it in your free Bharose AI Store (MY PAPERS to see them).");
+  return T(lang, "ఫోటో లేదా PDF ను మళ్ళీ పంపండి — మీ ఉచిత భరోసే స్టోర్ లో దాచుకోవచ్చు (చూడడానికి MY PAPERS).", "Send the photo or PDF again to keep it in your free భరోసే స్టోర్ (MY PAPERS to see them).");
 }
 
 export function linkHelp(lang: Lang, appUrl: string): string {
@@ -161,8 +161,8 @@ export function linkedMenu(lang: Lang, name: string): string {
   const hi = name ? T(lang, `నమస్తే ${name} 🙏`, `Hi ${name} 🙏`) : T(lang, "నమస్తే 🙏", "Hi 🙏");
   const menu = (replyFor("menu", lang, "") ?? "").split("\n").slice(1).join("\n");
   return `${hi}\n${menu}\n` + T(lang,
-    "• ఏ లింక్ లేదా సందేశాన్నైనా ఇక్కడ ఫార్వర్డ్ చేయండి – Bharose AI Store → Saved లో సేవ్\n• UNLINK – ఈ నంబర్ లింక్ తీసివేయండి",
-    "• Forward any link or message here – saved to Bharose AI Store → Saved\n• UNLINK – remove this number's link");
+    "• ఏ లింక్ లేదా సందేశాన్నైనా ఇక్కడ ఫార్వర్డ్ చేయండి – భరోసే స్టోర్ → Saved లో సేవ్\n• UNLINK – ఈ నంబర్ లింక్ తీసివేయండి",
+    "• Forward any link or message here – saved to Bharose Store → Saved\n• UNLINK – remove this number's link");
 }
 
 
@@ -206,19 +206,19 @@ export async function handleOps(m: Inbound, lang: Lang, appUrl: string, ops: Ops
     return T(lang, "ఈ నంబర్ లింక్ తీసివేశాం. మళ్ళీ కావాలంటే లింక్ పేజీలో లింక్ చేయండి.", "This number is no longer linked. You can link it again on the link page.");
   }
 
-  // v7: forward-to-save. Links in any ordinary message, SAVE <text>, or forwarded text → Bharose AI Store → Saved.
+  // v7: forward-to-save. Links in any ordinary message, SAVE <text>, or forwarded text → File Bank → Saved.
   if (!m.media && (cmd.t === "note" || (cmd.t === "other" && (linksIn(m.text).length > 0 || m.forwarded)))) {
     const items = cmd.t === "note" ? itemsFrom(cmd.text, true) : itemsFrom(m.text, Boolean(m.forwarded));
     if (!items.length) return linkedMenu(lang, me.first_name);
     let r: { ids: string[]; duplicates: number };
     try { r = await ops.saveItems(m.from, items); } catch (e) {
-      if (String((e as Error).message).includes("saved_limit")) return T(lang, "మీ Bharose AI Store లో 10 000 అంశాలు నిండాయి. ఇక చేర్చలేము.", "Your Bharose AI Store is full (10 000 saved items). Nothing more can be added.");
+      if (String((e as Error).message).includes("saved_limit")) return T(lang, "మీ భరోసే స్టోర్ లో 10 000 అంశాలు నిండాయి. ఇక చేర్చలేము.", "Your భరోసే స్టోర్ is full (10 000 saved items). Nothing more can be added.");
       throw e;
     }
-    if (!r.ids.length) return T(lang, "ఇది ఇప్పటికే మీ Bharose AI Store లో ఉంది.", "Already in your Bharose AI Store.");
+    if (!r.ids.length) return T(lang, "ఇది ఇప్పటికే మీ భరోసే స్టోర్ లో ఉంది.", "Already in your భరోసే స్టోర్.");
     await ops.setPending(m.from, { action: "item_category", ids: r.ids });
     const first = items.find((x) => x.kind === "note") ? T(lang, "నోట్", "Note") : (items[0]!.title ?? items[0]!.url ?? "").slice(0, 80);
-    const head = r.ids.length === 1 ? T(lang, `Bharose AI Store లో సేవ్ అయింది ✅ ${first}`, `Saved to Bharose AI Store ✅ ${first}`) : T(lang, `${r.ids.length} లింకులు Bharose AI Store లో సేవ్ అయ్యాయి ✅`, `${r.ids.length} links saved to Bharose AI Store ✅`);
+    const head = r.ids.length === 1 ? T(lang, `భరోసే స్టోర్ లో సేవ్ అయింది ✅ ${first}`, `Saved to Bharose Store ✅ ${first}`) : T(lang, `${r.ids.length} లింకులు భరోసే స్టోర్ లో సేవ్ అయ్యాయి ✅`, `${r.ids.length} links saved to Bharose Store ✅`);
     const dup = r.duplicates ? T(lang, ` (${r.duplicates} ఇప్పటికే ఉన్నాయి)`, ` (${r.duplicates} already there)`) : "";
     return `${head}${dup}\n${T(lang, "విభాగం? సంఖ్య పంపండి:", "Category? Reply a number:")}\n${categoryMenu(lang)}`;
   }

@@ -30,9 +30,9 @@ Deno.test("job zone: JOBS / ఉద్యోగాలు / menu 9 open the home w
   for (const t of ["JOBS", "jobs", "ఉద్యోగాలు", "Job Zone", "9"]) {
     const f = fake({ seeker: RAVI, photo: "PH1" });
     const out = await handleJobZone(msg(t), "en", f.ops, Date.parse("2026-12-01T10:00:00+05:30"));
-    assert(text(out).includes("Hey Ravi!") && text(out).includes("12 new jobs today") && text(out).includes("Never pay money for a job"), t);
+    assert(text(out).includes("Hey Ravi!") && text(out).includes("What would you like to do?") && text(out).includes("Never pay money for a job"), t);
     assert(text(out).includes("POST JOB") && text(out).includes("MY JOBS"), "employers still see their words");
-    assertEquals(out![0]!.buttons!.map((b) => b.id), ["JOB_LIST", JB.card, JB.fun]);
+    assertEquals(out![0]!.buttons!.map((b) => b.id), ["JOB_LIST", JB.card, "hm.lang"]);
     valid(out);
   }
   // "9" inside another jobs step is not ours.
@@ -131,12 +131,19 @@ Deno.test("job zone v48: the poster is the home screen; every button reaches Wha
   assertEquals(out![0]!.header, { image: "A_jz_poster" });
   const body = outBody(out![0]!, "919000000001") as { interactive: { header: unknown; action: { buttons: { reply: { id: string } }[] }; body: { text: string } } };
   assertEquals(body.interactive.header, { type: "image", image: { id: "A_jz_poster" } });
-  assertEquals(body.interactive.action.buttons.map((b) => b.reply.id), ["JOB_LIST", JB.card, JB.fun]);
-  assert(body.interactive.body.text.length <= 1024 && body.interactive.body.text.includes("Forward this poster"));
+  assertEquals(body.interactive.action.buttons.map((b) => b.reply.id), ["JOB_LIST", JB.card, "hm.lang"]);
+  assert(body.interactive.body.text.length <= 1024 && body.interactive.body.text.includes("What would you like to do?"));
   // Without a poster the home still works as plain buttons.
   const noPoster = fake({ seeker: RAVI });
   noPoster.ops.asset = async () => null;
   const plain = await handleJobZone(msg("JOBS"), "te", noPoster.ops);
   assertEquals(plain![0]!.header, undefined);
   assertEquals((outBody(plain![0]!, "919000000001") as { interactive: { action: { buttons: unknown[] } } }).interactive.action.buttons.length, 3);
+});
+
+Deno.test("job zone v92: options first – no 'job card not made' line; a new person gets Make resume + language", async () => {
+  const out = await handleJobZone(msg("JOBS"), "te", fake({}).ops);
+  assert(!text(out).includes("ఇంకా లేదు") && !text(out).includes("తయారు చేయండి"));
+  assertEquals(out![0]!.buttons!.map((b) => b.id), ["JOB_LIST", "RESUME", "hm.lang"]);
+  valid(out);
 });

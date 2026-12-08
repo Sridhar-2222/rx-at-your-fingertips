@@ -185,3 +185,12 @@ Deno.test("kids v49: every game screen has Another + Back; BACK / 0 go one step 
   const hint = await handleKids(msg("banana"), "en", h.ops, NOW);
   assert(hint?.[0]?.buttons?.some((b) => b.id === KB.menu));
 });
+
+Deno.test("v76: game messages are followed by a button that opens the Kids screen", async () => {
+  const { kidsScreenBtn } = await import("./kids.ts");
+  for (const g of ["riddle", "maths", "draw"] as const) {
+    const o = kidsScreenBtn("te", g);
+    if (!o.cta || !o.cta.url.startsWith("https://rx-fingertip.lovable.app/kids?s=" + g) || o.cta.button.length > 20) throw new Error("bad button " + g);
+    if (/http/.test(o.text ?? "")) throw new Error("link shown");
+  }
+});

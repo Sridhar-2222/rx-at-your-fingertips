@@ -1,0 +1,40 @@
+{
+  "packageId": "com.bharose.medicine",
+  "host": "rx-fingertip.lovable.app",
+  "name": "భరోసే మెడిసిన్",
+  "launcherName": "భరోసే మెడిసిన్",
+  "display": "standalone",
+  "orientation": "portrait",
+  "themeColor": "#0E1B1F",
+  "themeColorDark": "#0E1B1F",
+  "navigationColor": "#0E1B1F",
+  "navigationColorDark": "#0E1B1F",
+  "navigationDividerColor": "#0E1B1F",
+  "navigationDividerColorDark": "#0E1B1F",
+  "backgroundColor": "#0E1B1F",
+  "enableNotifications": false,
+  "startUrl": "/my-shops?source=play",
+  "iconUrl": "https://rx-fingertip.lovable.app/icons/medicine-512.png",
+  "maskableIconUrl": "https://rx-fingertip.lovable.app/icons/medicine-maskable-512.png",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "./android.keystore",
+    "alias": "android"
+  },
+  "appVersionName": "1.0.0",
+  "appVersionCode": 1,
+  "shortcuts": [],
+  "generatorApp": "bubblewrap-cli",
+  "webManifestUrl": "https://rx-fingertip.lovable.app/apps/medicine.webmanifest",
+  "fallbackType": "customtabs",
+  "features": {},
+  "alphaDependencies": {
+    "enabled": false
+  },
+  "enableSiteSettingsShortcut": true,
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "fullScopeUrl": "https://rx-fingertip.lovable.app/",
+  "minSdkVersion": 21,
+  "fingerprints": []
+}

@@ -32,12 +32,12 @@ export type VaultHomeButton = {
 export const VAULT_MODES: { id: VaultMode; label: T; note: T }[] = [
   {
     id: "personal",
-    label: p("My Personal Store", "నా వ్యక్తిగత స్టోర్"),
+    label: p("My Personal Bharose Store", "నా వ్యక్తిగత భరోసే స్టోర్"),
     note: p("My files, accounts, videos, reminders and contacts.", "నా ఫైల్స్, లెక్కలు, వీడియోలు, గుర్తుచేతలు, పరిచయాలు."),
   },
   {
     id: "business",
-    label: p("My Business Store", "నా వ్యాపార స్టోర్"),
+    label: p("My Business Bharose Store", "నా వ్యాపార భరోసే స్టోర్"),
     note: p("My business, products, services, customers and orders.", "నా వ్యాపారం, ఉత్పత్తులు, సేవలు, కస్టమర్లు, ఆర్డర్లు."),
   },
 ];
@@ -130,7 +130,7 @@ export const VAULT_HOME_BUTTONS: VaultHomeButton[] = [
     id: "ask",
     n: 11,
     modes: BOTH,
-    label: p("Ask my Store", "నా స్టోర్‌ను అడగండి"),
+    label: p("Ask my Bharose Store", "నా భరోసే స్టోర్‌ను అడగండి"),
     hint: p("Ask about your saved items; free AI answers only with your permission.", "మీ సేవ్ చేసిన అంశాల గురించి అడగండి; మీ అనుమతితో మాత్రమే ఉచిత AI సమాధానం."),
     to: "/vault/ask",
   },
@@ -152,7 +152,7 @@ export const buttonsFor = (mode: VaultMode): VaultHomeButton[] =>
 export const isReady = (b: VaultHomeButton): b is VaultHomeButton & { to: VaultHomeTo } => !!b.to;
 
 export const homeUi = {
-  title: p("My Store", "నా స్టోర్"),
+  title: p("My Bharose Store", "నా భరోసే స్టోర్"),
   intro: p("Choose one thing at a time. Big buttons, Telugu or English.", "ఒకసారి ఒక పని ఎంచుకోండి. పెద్ద బటన్లు, తెలుగు లేదా English."),
   mode: p("Who is this for?", "ఇది ఎవరి కోసం?"),
   ready: p("Open", "తెరవండి"),

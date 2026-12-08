@@ -84,14 +84,14 @@ const blank: Draft = { title: "", place: "", pay: "", note: "" };
 const dash = (s: string) => (s && s.trim() ? s.trim() : "—");
 
 export function jobLine(j: Job): string {
-  return `${j.title} · ${j.place}${j.pay ? ` · 💰 ${j.pay}` : ""}`;
+  return `${j.title} · ${j.place}${j.pay?.trim() ? ` · 💰 ${j.pay.trim()}` : ""}`;
 }
 
 export function jobText(j: Job, l: Lang): string {
   return [
     `💼 *${j.code} · ${j.title}*`,
     `📍 ${j.place}`,
-    j.pay ? `💰 ${j.pay}` : "",
+    j.pay?.trim() ? `💰 ${j.pay.trim()}` : "",
     j.note ? `📝 ${j.note}` : "",
     "",
     T(l, "అప్లై చేయడానికి *APPLY* పంపండి. జాబితాకు: JOBS", "Reply *APPLY* to apply. Back to the list: JOBS"),
@@ -129,7 +129,7 @@ export function applicantText(j: Job, s: Seeker, l: Lang): string {
 }
 
 async function list(n: string, l: Lang, ops: JobsOps): Promise<Out[]> {
-  const jobs = await ops.open(9);
+  const jobs = await ops.open(4);
   if (!jobs.length) {
     await ops.clear(n);
     return say(T(l,

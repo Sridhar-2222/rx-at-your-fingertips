@@ -95,7 +95,7 @@ export const STATUS_NAME: Record<EvStatus, T> = {
 };
 
 export const tu = {
-  title: p("Temple Doorway", "గుడి వాకిలి"),
+  title: p("Temple Circles", "Temple Circles"),
   tagline: p(
     "Darshan, poojas and blessings — from temples near you, on your phone.",
     "దర్శనం, పూజలు, ఆశీర్వాదాలు — మీ దగ్గరి గుడుల నుండి, మీ ఫోన్‌లో.",
@@ -103,7 +103,7 @@ export const tu = {
   namaskaram: p("Namaskaram", "నమస్కారం"),
   tabHome: p("Darshan", "దర్శనం"),
   tabTemples: p("Temples", "గుడులు"),
-  tabStore: p("My Store", "నా స్టోర్"),
+  tabStore: p("My Bharose Store", "నా భరోసే స్టోర్"),
   tabShare: p("Share", "పంచుకోండి"),
   liveNow: p("Live darshan now", "ఇప్పుడు ప్రత్యక్ష దర్శనం"),
   noLive: p(
@@ -156,7 +156,7 @@ export const tu = {
   reported: p("Thank you. We will look at it.", "ధన్యవాదాలు. మేము పరిశీలిస్తాం."),
   back: p("Back", "వెనుకకు"),
   // sign in
-  signInTitle: p("Your Temple Store", "మీ గుడి స్టోర్"),
+  signInTitle: p("Your Temple Bharose Store", "మీ గుడి భరోసే స్టోర్"),
   signInWhy: p(
     "Pray with others, send blessings, share your darshan and keep everything in one place.",
     "ఇతరులతో ప్రార్థించండి, ఆశీర్వాదాలు పంపండి, మీ దర్శనం పంచుకోండి — అన్నీ ఒకే చోట.",
@@ -170,7 +170,7 @@ export const tu = {
     "No email, no password. WhatsApp keeps it safe.",
     "ఈమెయిల్, పాస్‌వర్డ్ అవసరం లేదు. WhatsApp భద్రతే చాలు.",
   ),
-  signingIn: p("Opening your Temple Store…", "మీ గుడి స్టోర్ తెరుస్తున్నాం…"),
+  signingIn: p("Opening your Temple Bharose Store…", "మీ గుడి భరోసే స్టోర్ తెరుస్తున్నాం…"),
   signedInAs: p("Signed in as", "లాగిన్:"),
   linkUsed: p(
     "This link was already used or has expired. Tap 🖥️ Temple screen in WhatsApp again.",
@@ -277,8 +277,8 @@ export const tu = {
     "మీ WhatsApp సందేశాలు ఈ భాషలో వస్తాయి.",
   ),
   footer: p(
-    "Bharose AI · Temple Doorway · WhatsApp +91 78424 49808",
-    "భరోసే AI · గుడి వాకిలి · WhatsApp +91 78424 49808",
+    "Bharose AI · Temple Circles · WhatsApp +91 78424 49808",
+    "భరోసే AI · Temple Circles · WhatsApp +91 78424 49808",
   ),
 };
 

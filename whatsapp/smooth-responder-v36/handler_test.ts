@@ -291,7 +291,7 @@ Deno.test("v13: a shop owner's photo becomes a product (not a Store paper); a cu
   const img = JSON.stringify({ entry: [{ changes: [{ value: { metadata: { phone_number_id: "1" }, messages: [{ id: "s-img", from: "919000000001", type: "image", image: { id: "IN1", mime_type: "image/jpeg", caption: "Pochampally silk 4800" }, timestamp: "1792234791" }] } }] }] });
   await post(f, img);
   assertEquals([s.kept, s.added], [1, ["Pochampally silk"]]);
-  assertEquals(st.pending, null); // the Vault "save as" step was not started
+  assertEquals(st.pending, null); // the Bharose Store "save as" step was not started
   s.state = null;
   const cust = JSON.stringify({ entry: [{ changes: [{ value: { metadata: { phone_number_id: "1" }, messages: [{ id: "s-word", from: "919000000077", type: "text", text: { body: "lakshmi" }, timestamp: "1792234791" }] } }] }] });
   await post(f, cust);
@@ -333,7 +333,7 @@ Deno.test("v18 guard: signal words go to the check (never the text); a flagged n
   f.deps.guard = { check: (n, s) => { seen.push([n, s]); return Promise.resolve("flagged"); }, held: () => Promise.resolve(true) };
   await post(f, body("m1", "share OTP and visit www.x-prize.com"));
   assertEquals(seen, [["919000000001", ["link", "otp", "money"]]]);
-  assertEquals(c.calls(), 0);                         // no ride, shop, Seva or Vault step started
+  assertEquals(c.calls(), 0);                         // no ride, shop, Seva or Bharose Store step started
   assertEquals(f.out.length, 0);                      // no reply is even attempted
   assertEquals(f.logs.includes("guard_held"), true);
   assertEquals(f.logs.join(" ").includes("OTP"), false);
@@ -402,4 +402,69 @@ Deno.test("v36 role menus: a front-desk role opens its chat list; a row tap runs
   assertEquals(f.out.every((o) => o.status === "dry_run"), true);
   await post(f, body("r4", "hi"));
   assertEquals(remembered, ["patient"]);
+});
+
+Deno.test("v87 a wa.me link 'Hi Chemist AI' and the typed word both reach Chemist AI (one-time Rx Desk link); plain Hi does not", async () => {
+  const f = fake();
+  const asked: string[] = [];
+  f.deps.chemai = {
+    appBase: "https://rx-fingertip.lovable.app",
+    async linked() { return true; },
+    async shops() { return [{ business_id: "b1", name: "Test Medicals", kind: "chemist", role: "owner" }] as any; },
+    async goCode(_n, path) { asked.push(path); return "abc123"; },
+    async busy() { return false; },
+  };
+  for (const [id, t] of [["c1", "Hi Chemist AI"], ["c2", "హాయ్ మెడికల్ షాప్"], ["c3", "chemist"], ["c5", "RX desk"]] as const) {
+    assertEquals(await post(f, body(id, t)), 200);
+  }
+  assertEquals(asked, ["/rx-desk", "/rx-desk", "/rx-desk", "/rx-desk"]);
+  await post(f, body("c4", "hi"));
+  assertEquals(asked.length, 4);
+});
+
+Deno.test("v104 one loop: the 💊 My chemist row, MY CHEMIST and 'My chemist.' all send ONE signed-in link to /my-shops", async () => {
+  const listTap = (id: string) => JSON.stringify({ entry: [{ changes: [{ value: { metadata: { phone_number_id: "1" }, messages: [{ id, from: "919000000001", type: "interactive", interactive: { type: "list_reply", list_reply: { id: "hm.r.mychemist", title: "💊 My chemist" } } }] } }] }] });
+  for (const raw of [listTap("c1"), body("c2", "MY CHEMIST"), body("c3", "My chemist."), body("c4", "నా కెమిస్ట్")]) {
+    const f = fake(); const asked: string[] = [];
+    f.deps.entry = { async get() { return null; }, async set() {} } as Deps["entry"];
+    f.deps.jobLink = async (_n, path) => { asked.push(path); return "https://rx-fingertip.lovable.app/go/abc"; };
+    // live always has services wired in; one harmless one switches the hook on here
+    f.deps.jobs = { async page() { return null; }, async pages() { return []; } } as Deps["jobs"];
+    assertEquals(await post(f, raw), 200);
+    assertEquals(asked, ["/my-shops"], raw.slice(0, 80));
+    assertEquals(f.out.length, 1);
+  }
+});
+
+Deno.test("v105 VOICE TEST through the handler: text line + one audio, uploaded once", async () => {
+  const f = fake(); let asked = 0;
+  f.deps.jobs = { async page() { return null; }, async pages() { return []; } } as Deps["jobs"];
+  f.deps.voiceClip = async () => { asked++; return "555444"; };
+  assertEquals(await post(f, body("vt1", "VOICE TEST")), 200);
+  assertEquals(asked, 1);
+  assertEquals(f.out.length, 2);
+});
+
+Deno.test("universal entry: a brand-new number sends Hi → one native cta_url button to a signed-in /go link for the home", async () => {
+  const live = envOf({ WHATSAPP_APP_SECRET: SECRET, WA_LIVE_SEND: "true", WHATSAPP_ACCESS_TOKEN: "t" });
+  const sent: any[] = []; const orig = globalThis.fetch;
+  globalThis.fetch = ((_u: string, init?: RequestInit) => { sent.push(JSON.parse(String(init?.body))); return Promise.resolve(new Response('{"messages":[{"id":"x"}]}')); }) as typeof fetch;
+  try {
+    const f = fake(); const asked: string[] = [];
+    f.deps.replyOk = () => Promise.resolve(true);
+    f.deps.entry = { get: () => Promise.resolve(null), set: () => Promise.resolve() };
+    f.deps.jobLink = (n, path) => { asked.push(`${n} ${path}`); return Promise.resolve("https://rx-fingertip.lovable.app/go/NEWuser123"); };
+    await post(f, body("m1", "Hi"), live);
+    assertEquals(asked, ["919000000001 /work"]);
+    assertEquals(sent.length, 1);
+    assertEquals(sent[0].interactive.type, "cta_url");
+    assertEquals(sent[0].interactive.action.parameters, { display_text: "భరోసే AI తెరవండి", url: "https://rx-fingertip.lovable.app/go/NEWuser123" });
+    assertEquals(/https?:/.test(sent[0].interactive.body.text), false);
+    // The link maker fails: the same button opens the public home instead of an error.
+    const g = fake(); g.deps.replyOk = () => Promise.resolve(true);
+    g.deps.entry = { get: () => Promise.resolve(null), set: () => Promise.resolve() };
+    g.deps.jobLink = () => Promise.reject(new Error("db down"));
+    await post(g, body("m2", "hi"), live);
+    assertEquals(sent[1].interactive.action.parameters.url, "https://rx-fingertip.lovable.app/work");
+  } finally { globalThis.fetch = orig; }
 });

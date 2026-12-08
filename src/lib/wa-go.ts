@@ -6,14 +6,51 @@ import { isRole, ROLE_IDS, type RoleId } from "./role-vault";
 
 /** Screens a hand-off link may open. Keep in step with the newest wa_go_path_ok() migration (a test checks). */
 export const GO_PATHS = [
-  "/pharmacy", "/purchase-invoice", "/sales-bill", "/business-app", "/gst-books", "/gst-purchase",
-  "/stock-book", "/today", "/orders", "/shortages", "/photo-pilot",
-  "/my-health", "/my-records", "/my-day", "/medicine-times", "/appointments",
-  "/vault", "/vault/saved", "/vault/documents", "/vault/shops", "/p",
+  "/pharmacy",
+  "/purchase-invoice",
+  "/sales-bill",
+  "/business-app",
+  "/gst-books",
+  "/gst-purchase",
+  "/stock-book",
+  "/today",
+  "/orders",
+  "/shortages",
+  "/photo-pilot",
+  "/my-health",
+  "/my-records",
+  "/my-day",
+  "/medicine-times",
+  "/appointments",
+  "/vault",
+  "/vault/saved",
+  "/vault/documents",
+  "/vault/shops",
+  "/p",
   // Vault role buttons (src/lib/role-vault.ts RoleTo) that were not listed yet (owner, 29 Nov 2026: the Vault is
   // every role's tool, opened from the bot).
-  "/chemist", "/doctor", "/hospital", "/hospital-desk", "/patient-register", "/patient-orders", "/my-shops",
-  "/transport", "/customer-app", "/gst-invoice",
+  "/chemist",
+  "/doctor",
+  "/hospital",
+  "/hospital-desk",
+  "/patient-register",
+  "/patient-orders",
+  "/my-shops",
+  "/transport",
+  "/customer-app",
+  "/gst-invoice",
+  // Owner's Google Drive page for the Sanatana AI library (owner only; the page itself checks the owner).
+  "/sanatana-drive",
+  // Chemist AI in the bot (owner, 5 Dec 2026): the Rx Desk workspace; owner or employee home comes from shop membership.
+  "/rx-desk",
+  // Jobs on the app page (owner, 6 Dec 2026): job seeker and employer work pages.
+  "/work",
+  "/work/me",
+  "/work/hire",
+  "/jobzone",
+  "/screens",
+  "/circles",
+  "/temple/space",
 ] as const;
 export type FixedGoPath = (typeof GO_PATHS)[number];
 
@@ -28,7 +65,8 @@ export const goVaultRole = (p: unknown): RoleId | null => {
 export const goPathOk = (p: unknown): p is GoPath =>
   typeof p === "string" && ((GO_PATHS as readonly string[]).includes(p) || goVaultRole(p) !== null);
 /** The code the database makes: 18 random bytes as URL-safe base64 = 24 characters. */
-export const validGoCode = (c: unknown): c is string => typeof c === "string" && /^[A-Za-z0-9_-]{24}$/.test(c);
+export const validGoCode = (c: unknown): c is string =>
+  typeof c === "string" && /^[A-Za-z0-9_-]{24}$/.test(c);
 
 export const BOT_NUMBER = "917842449808";
 export const backToWhatsApp = () => `https://wa.me/${BOT_NUMBER}`;
@@ -39,18 +77,26 @@ export const backToWhatsApp = () => `https://wa.me/${BOT_NUMBER}`;
  */
 export const GO_EMAIL_DOMAIN = "wa.rxfingertip.invalid";
 export const goEmail = (userId: string) => `wa-${userId.toLowerCase()}@${GO_EMAIL_DOMAIN}`;
-export const isGoEmail = (email: string | null | undefined) => !!email && email.toLowerCase().endsWith(`@${GO_EMAIL_DOMAIN}`);
+export const isGoEmail = (email: string | null | undefined) =>
+  !!email && email.toLowerCase().endsWith(`@${GO_EMAIL_DOMAIN}`);
 
 /** sessionStorage mark: this tab came from WhatsApp, so pages show "Back to WhatsApp". */
 export const FROM_WA_KEY = "rxf-from-wa";
 
-export type GoAnswer = { ok: true; token_hash: string; path: GoPath } | { ok: false; error: GoError };
+export type GoAnswer =
+  { ok: true; token_hash: string; path: GoPath } | { ok: false; error: GoError };
 export type GoError = "bad_code" | "used_or_expired" | "not_set_up" | "account" | "server";
 
 export const goText = {
   opening: { te: "తెరుస్తున్నాం…", en: "Opening…" },
-  expired: { te: "ఈ లింక్ పాతది లేదా ఇప్పటికే వాడారు. WhatsApp కి వెళ్లి మెనూలో మళ్ళీ నొక్కండి.", en: "This link is old or already used. Go back to WhatsApp and tap the menu again." },
-  failed: { te: "ఇప్పుడు తెరవలేకపోయాం. కాసేపాగి మళ్ళీ ప్రయత్నించండి.", en: "Could not open it now. Please try again in a little while." },
+  expired: {
+    te: "ఈ లింక్ పాతది లేదా ఇప్పటికే వాడారు. WhatsApp కి వెళ్లి మెనూలో మళ్ళీ నొక్కండి.",
+    en: "This link is old or already used. Go back to WhatsApp and tap the menu again.",
+  },
+  failed: {
+    te: "ఇప్పుడు తెరవలేకపోయాం. కాసేపాగి మళ్ళీ ప్రయత్నించండి.",
+    en: "Could not open it now. Please try again in a little while.",
+  },
   tryAgain: { te: "మళ్ళీ ప్రయత్నించండి", en: "Try again" },
   back: { te: "← WhatsApp కి వెళ్ళండి", en: "← Back to WhatsApp" },
 } as const;

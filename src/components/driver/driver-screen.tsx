@@ -3,7 +3,10 @@
 // Telugu only, clean letters, no emoji (owner, 1 Dec 2026). Light colours only. Rides only: no fares, nothing medicine-related.
 // The page asks the database every 4 seconds while it is open and the screen is on; the chat keeps working in parallel.
 import { useCallback, useEffect, useRef, useState } from "react";
-import { TravelPersonal } from "./travel-personal";
+import { AutoArt } from "@/components/role/art";
+import { logTrip } from "@/components/role/books";
+import { Icon, RoleShell, type Tile } from "@/components/role/role-shell";
+import { THEMES, chatLink } from "@/lib/role-shell";
 import { WHATSAPP_BOT_NUMBER } from "@/lib/launch-flags";
 import {
   acceptRide, arrived, claim, cleanPin, dt, errorText, finishRide, keepKey, loadMe, mapUrl, readKey, reasonText, secondsLeft,
@@ -132,121 +135,141 @@ export function DriverScreen() {
   // ---------- screens ----------
   if (!ready) return <Frame><p className="mt-24 text-center text-2xl text-emerald-900">{dt.loading}</p></Frame>;
 
+  const localTiles: Tile[] = [
+    { te: "నా లొకేషన్", en: "My location", icon: <Icon name="pin" />, href: "/driver/location" },
+    { te: "నా సంపాదన", en: "My earnings", icon: <Icon name="rupee" />, href: "/driver/earnings", where: "phone" },
+    { te: "నా ట్రిప్పులు", en: "My trips", icon: <Icon name="list" />, href: "/driver/trips", where: "phone" },
+    { te: "డ్రైవర్ స్నేహితులు", en: "Driver friends", icon: <Icon name="friends" />, href: chatLink("STAND"), where: "chat", color: THEMES.driver.second },
+    { te: "కుటుంబ ఫోటోలు", en: "Family photos", icon: <Icon name="photo" />, href: "/driver/family", where: "phone" },
+    { te: "స్నేహితులతో ఆటలు", en: "Games with friends", icon: <Icon name="game" />, href: "/driver/games", color: "#e2554b" },
+    { te: "డ్రైవర్ సహాయం", en: "Driver help", icon: <Icon name="help" />, href: "/driver/help", big: true, color: "#ffffff" },
+  ];
+
   if (!key) {
+    // Not linked on this phone yet: the ride switch needs the one-time link from the chat; the phone-only screens work now.
     return (
-      <Frame>
-        <div className="mt-16 space-y-6 text-center">
-          <h1 className="text-3xl font-bold text-emerald-900">{dt.title}</h1>
-          <p className="text-xl leading-relaxed text-emerald-950">{note ?? dt.needLink}</p>
-          <a className={`${green} flex items-center justify-center`} href={`https://wa.me/${WHATSAPP_BOT_NUMBER}?text=${encodeURIComponent("డ్రైవర్")}`}>{dt.openChat}</a>
-        </div>
-      </Frame>
+      <RoleShell role="driver" homeHere title={{ te: dt.title, en: "Driver screen" }} tiles={localTiles}
+        guide="రైడ్లు తీసుకోవడానికి WhatsApp లో స్క్రీన్ బటన్ నొక్కండి."
+        hero={
+          <div className="space-y-3">
+            <div className="flex items-center gap-3"><AutoArt className="h-14 w-20 flex-none" /><p className="text-lg leading-snug">{note ?? dt.needLink}</p></div>
+            <a className="flex min-h-16 flex-col items-center justify-center rounded-2xl text-xl font-bold leading-tight" style={{ background: THEMES.driver.accent, color: THEMES.driver.accentText }}
+              href={`https://wa.me/${WHATSAPP_BOT_NUMBER}?text=${encodeURIComponent("డ్రైవర్")}`}><span>{dt.openChat}</span><span className="text-sm font-semibold">Open in WhatsApp to take rides</span></a>
+          </div>
+        } />
     );
   }
 
   const name = me?.name ?? "";
-  return (
-    <Frame>
-      <header className="flex items-center justify-between pt-2">
-        <div>
-          <p className="text-sm text-emerald-800">{dt.title}</p>
-          <h1 className="text-3xl font-bold text-emerald-950">{name}</h1>
+  const idle = !me || view === "offline" || view === "online";
+  const th = THEMES.driver;
+  // Owner job card (2 Dec 2026): one task per screen. While an offer or a ride is on, only that shows; otherwise the
+  // "Ready for passenger" switch is the hero and the driver's other screens are tiles below it.
+  const hero = (
+    <div className="space-y-3">
+      <div className="flex items-center gap-3">
+        <AutoArt className="h-14 w-20 flex-none" />
+        <div className="min-w-0">
+          <p className="truncate text-2xl font-bold">{name}</p>
+          <p className="text-sm opacity-85">{me?.ride ? `${dt.yourRide} · Your ride` : me?.online ? `${dt.online} · Online` : `${dt.offline} · Offline`}</p>
         </div>
-        <span className={`rounded-full px-4 py-2 text-lg font-bold ${me?.online || me?.ride ? "bg-emerald-100 text-emerald-800" : "bg-stone-200 text-stone-700"}`}>
-          {me?.ride ? dt.yourRide : me?.online ? dt.goOnline : dt.goOffline}
-        </span>
-      </header>
+      </div>
+      {me && view === "offline" && (
+        <button type="button" className={`${big} flex flex-col items-center justify-center py-2 leading-tight`} style={{ background: th.accent, color: th.accentText }} disabled={busy} onClick={online}>
+          <span>ప్రయాణికుల కోసం సిద్ధం</span><span className="text-base font-semibold">Ready for passenger</span>
+        </button>
+      )}
+      {me && view === "online" && (
+        <div className="space-y-2 rounded-2xl p-3" style={{ background: "rgba(34,160,107,.25)" }}>
+          <p className="text-xl font-bold">దగ్గర్లో ప్రయాణికులు వస్తే ఇక్కడే కనిపిస్తారు</p>
+          <p className="text-sm opacity-90">Nearby passengers show up here by themselves · {dt.onlineHint}</p>
+          <button type="button" className="min-h-14 w-full rounded-2xl bg-white/90 text-xl font-bold text-stone-800" disabled={busy} onClick={() => run(() => goOffline(key))}>{dt.goOffline} · Offline</button>
+        </div>
+      )}
+    </div>
+  );
+  const tiles: Tile[] = idle ? localTiles : [];
+  return (
+    <RoleShell role="driver" homeHere title={{ te: dt.title, en: "Driver screen" }} hero={hero} tiles={tiles}
+      guide="ఆన్‌లైన్ అయితే దగ్గర్లో ప్రయాణికులు ఇక్కడే కనిపిస్తారు. అంగీకరించు నొక్కండి."
+      after={idle ? (
+        <div className="pt-2 text-center">
+          <button type="button" className="min-h-12 px-4 text-base text-stone-500 underline"
+            onClick={() => { void signOut(key).catch(() => undefined); keepKey(null); setKey(null); setMe(null); setNote(null); }}>{dt.signOut}</button>
+        </div>
+      ) : null}>
+      {note && <p role="status" className="rounded-2xl bg-amber-50 p-4 text-xl text-stone-800">{note}</p>}
+      {!me && <p className="mt-8 text-center text-2xl">{dt.loading}</p>}
 
-      {note && <p role="status" className="mt-4 rounded-2xl bg-amber-50 p-4 text-xl text-stone-800">{note}</p>}
+      {me && view === "offer" && me.offer && (
+        <section className="space-y-4 rounded-3xl border-4 bg-white p-5" style={{ borderColor: th.accent }}>
+          <p className="text-xl font-bold" style={{ color: "#13734d" }}>{dt.newRide} · New ride</p>
+          <p className="text-3xl font-bold leading-snug text-stone-900">{me.offer.destination_name ?? ""}</p>
+          {me.offer.distance_km !== null && <p className="text-2xl text-stone-700">{me.offer.distance_km} {dt.away}</p>}
+          <p className="text-xl text-stone-600">{secondsLeft(me.offer.expires_at, now)} {dt.seconds}</p>
+          <button type="button" className={green} disabled={busy} onClick={() => run(() => acceptRide(key, me.offer!.ride_id))}>{dt.accept}</button>
+          <button type="button" className={red} disabled={busy} onClick={() => run(() => skipRide(key, me.offer!.ride_id))}>{dt.skip}</button>
+        </section>
+      )}
 
-      <main className="mt-6 flex-1 space-y-4">
-        {!me && <p className="mt-16 text-center text-2xl text-emerald-900">{dt.loading}</p>}
-
-        {me && view === "offline" && (
-          <>
-            <p className="text-2xl text-stone-700">{dt.offline}</p>
-            <button type="button" className={green} disabled={busy} onClick={online}>{dt.goOnline}</button>
-          </>
-        )}
-
-        {me && view === "online" && (
-          <>
-            <p className="text-2xl text-emerald-900">{dt.online}</p>
-            <p className="text-xl text-stone-600">{dt.onlineHint}</p>
-            <button type="button" className={red} disabled={busy} onClick={() => run(() => goOffline(key))}>{dt.goOffline}</button>
-          </>
-        )}
-
-        {me && view === "offer" && me.offer && (
-          <section className="space-y-4 rounded-3xl border-2 border-emerald-600 bg-white p-5">
-            <p className="text-xl font-bold text-emerald-800">{dt.newRide}</p>
-            <p className="text-3xl font-bold leading-snug text-stone-900">{me.offer.destination_name ?? ""}</p>
-            {me.offer.distance_km !== null && <p className="text-2xl text-stone-700">{me.offer.distance_km} {dt.away}</p>}
-            <p className="text-xl text-stone-600">{secondsLeft(me.offer.expires_at, now)} {dt.seconds}</p>
-            <button type="button" className={green} disabled={busy} onClick={() => run(() => acceptRide(key, me.offer!.ride_id))}>{dt.accept}</button>
-            <button type="button" className={red} disabled={busy} onClick={() => run(() => skipRide(key, me.offer!.ride_id))}>{dt.skip}</button>
+      {me?.ride && (
+        <>
+          <section className="space-y-2 rounded-3xl border-4 bg-white p-5" style={{ borderColor: th.second }}>
+            <p className="text-xl font-bold" style={{ color: "#13734d" }}>{dt.yourRide} · Your ride</p>
+            <p className="text-3xl font-bold leading-snug text-stone-900">{me.ride.destination_name ?? ""}</p>
+            {me.ride.pickup_place && <p className="text-xl text-stone-700">{dt.pickup}: {me.ride.pickup_place}</p>}
+            <div className="grid grid-cols-2 gap-3 pt-2">
+              {mapUrl(me.ride.pickup_lat, me.ride.pickup_lng) && (
+                <a className={`${quiet} flex items-center justify-center`} href={mapUrl(me.ride.pickup_lat, me.ride.pickup_lng)!} target="_blank" rel="noreferrer">{dt.map}</a>
+              )}
+              {telUrl(me.ride.passenger_phone) && (
+                <a className={`${quiet} flex items-center justify-center`} href={telUrl(me.ride.passenger_phone)!}>{dt.call}</a>
+              )}
+            </div>
           </section>
-        )}
 
-        {me?.ride && (
-          <>
-            <section className="space-y-2 rounded-3xl border-2 border-emerald-600 bg-white p-5">
-              <p className="text-xl font-bold text-emerald-800">{dt.yourRide}</p>
-              <p className="text-3xl font-bold leading-snug text-stone-900">{me.ride.destination_name ?? ""}</p>
-              {me.ride.pickup_place && <p className="text-xl text-stone-700">{dt.pickup}: {me.ride.pickup_place}</p>}
-              <div className="grid grid-cols-2 gap-3 pt-2">
-                {mapUrl(me.ride.pickup_lat, me.ride.pickup_lng) && (
-                  <a className={`${quiet} flex items-center justify-center`} href={mapUrl(me.ride.pickup_lat, me.ride.pickup_lng)!} target="_blank" rel="noreferrer">{dt.map}</a>
-                )}
-                {telUrl(me.ride.passenger_phone) && (
-                  <a className={`${quiet} flex items-center justify-center`} href={telUrl(me.ride.passenger_phone)!}>{dt.call}</a>
-                )}
+          {view === "going" && (
+            <>
+              <button type="button" className={green} disabled={busy} onClick={() => run(() => arrived(key))}>{dt.arrived}</button>
+              <div className="space-y-2">
+                <p className="text-lg text-stone-600">{dt.tellPassenger}</p>
+                {dt.quick.map((q, i) => (
+                  <button key={q} type="button" className="min-h-12 w-full rounded-xl border border-stone-300 bg-white px-4 text-lg text-stone-800" disabled={busy}
+                    onClick={() => run(() => sayQuick(key, (i + 1) as 1 | 2 | 3), `${dt.sent}: ${q}`)}>{q}</button>
+                ))}
               </div>
+            </>
+          )}
+
+          {view === "arrived" && (
+            <section className="space-y-3">
+              <label htmlFor="pin" className="block text-2xl font-bold text-stone-900">{dt.pinAsk}</label>
+              <input id="pin" inputMode="numeric" autoComplete="one-time-code" maxLength={4} value={pin}
+                onChange={(e) => setPin(cleanPin(e.target.value))}
+                className="h-20 w-full rounded-2xl border-2 border-emerald-700 bg-white text-center text-5xl tracking-[0.5em]" />
+              <button type="button" className={green} disabled={busy || !validPin(pin)}
+                onClick={() => run(async () => { const r = await startRide(key, pin); if (r.ok) setPin(""); return r; })}>{dt.pinGo}</button>
             </section>
+          )}
 
-            {view === "going" && (
-              <>
-                <button type="button" className={green} disabled={busy} onClick={() => run(() => arrived(key))}>{dt.arrived}</button>
-                <div className="space-y-2">
-                  <p className="text-lg text-stone-600">{dt.tellPassenger}</p>
-                  {dt.quick.map((q, i) => (
-                    <button key={q} type="button" className="min-h-12 w-full rounded-xl border border-stone-300 bg-white px-4 text-lg text-stone-800" disabled={busy}
-                      onClick={() => run(() => sayQuick(key, (i + 1) as 1 | 2 | 3), `${dt.sent}: ${q}`)}>{q}</button>
-                  ))}
-                </div>
-              </>
-            )}
+          {view === "started" && (
+            <>
+              <p className="text-2xl text-emerald-900">{dt.rideOn}</p>
+              <button type="button" className={green} disabled={busy} onClick={() => run(async () => {
+                const place = me.ride?.destination_name ?? "";
+                const r = await finishRide(key);
+                if (r.ok) { setNote(dt.thanks); logTrip(place); }
+                return r;
+              })}>{dt.done}</button>
+            </>
+          )}
+        </>
+      )}
 
-            {view === "arrived" && (
-              <section className="space-y-3">
-                <label htmlFor="pin" className="block text-2xl font-bold text-stone-900">{dt.pinAsk}</label>
-                <input id="pin" inputMode="numeric" autoComplete="one-time-code" maxLength={4} value={pin}
-                  onChange={(e) => setPin(cleanPin(e.target.value))}
-                  className="h-20 w-full rounded-2xl border-2 border-emerald-700 bg-white text-center text-5xl tracking-[0.5em]" />
-                <button type="button" className={green} disabled={busy || !validPin(pin)}
-                  onClick={() => run(async () => { const r = await startRide(key, pin); if (r.ok) setPin(""); return r; })}>{dt.pinGo}</button>
-              </section>
-            )}
-
-            {view === "started" && (
-              <>
-                <p className="text-2xl text-emerald-900">{dt.rideOn}</p>
-                <button type="button" className={green} disabled={busy} onClick={() => run(async () => { const r = await finishRide(key); if (r.ok) setNote(dt.thanks); return r; })}>{dt.done}</button>
-              </>
-            )}
-          </>
-        )}
-      </main>
-
-      {me && view === "offline" && <TravelPersonal role="driver" />}
-      <footer className="pb-4 pt-8 text-center">
-        <button type="button" className="min-h-12 px-4 text-lg text-stone-500 underline"
-          onClick={() => { void signOut(key).catch(() => undefined); keepKey(null); setKey(null); setMe(null); setNote(null); }}>{dt.signOut}</button>
-      </footer>
-    </Frame>
+    </RoleShell>
   );
 }
 
 function Frame({ children }: { children: React.ReactNode }) {
-  return <div className="mx-auto flex min-h-[100dvh] max-w-md flex-col bg-[#f4fbf9] px-4 text-stone-900">{children}</div>;
+  return <div className="mx-auto flex min-h-[100dvh] max-w-md flex-col bg-[#f4f4f1] px-4 text-stone-900">{children}</div>;
 }

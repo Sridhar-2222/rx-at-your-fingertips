@@ -2,12 +2,17 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { SiteShell } from "@/components/site-shell";
+import { useAppManifest } from "@/components/app-install";
 import { supabase } from "@/integrations/supabase/client";
 import { useSession } from "@/hooks/use-session";
 import { useLang } from "@/lib/i18n";
+import { botChatWith } from "@/lib/bot-only";
 import {
   normalizeCode,
-  PENDING_CODE_KEY,
+  CHEMIST_DOOR_WORD,
+  MEDICINE_MANIFEST,
+  clearPendingCode,
+  savePendingCode,
   prettyCode,
   psErrorText,
   psUi,
@@ -32,6 +37,7 @@ export const Route = createFileRoute("/join/$code")({
 
 function JoinPage() {
   const { t } = useLang();
+  useAppManifest(MEDICINE_MANIFEST); // "Add to home screen" from a shop's link installs Bharose Medicine
   const navigate = useNavigate();
   const { code: raw } = Route.useParams();
   const code = normalizeCode(raw);
@@ -53,11 +59,7 @@ function JoinPage() {
   // Only retain a code after the server confirms it belongs to a shop. A code with valid\n  // formatting is not necessarily a valid invitation.
   useEffect(() => {
     if (!code || !ready || session || !shop.data) return;
-    try {
-      window.sessionStorage.setItem(PENDING_CODE_KEY, code);
-    } catch {
-      /* storage blocked: user can type the code */
-    }
+    savePendingCode(code);
   }, [code, ready, session, shop.data]);
 
   async function join() {
@@ -70,11 +72,7 @@ function JoinPage() {
       setErr(t(psErrorText(error.message)));
       return;
     }
-    try {
-      window.sessionStorage.removeItem(PENDING_CODE_KEY);
-    } catch {
-      /* ignore */
-    }
+    clearPendingCode();
     navigate({ to: "/my-shops" });
   }
 
@@ -133,13 +131,26 @@ function JoinPage() {
                 </button>
               </>
             ) : (
-              <Link
-                to="/auth"
-                search={{ next: "/my-shops" }}
-                className="flex min-h-12 w-full items-center justify-center rounded-xl bg-primary font-bold text-primary-foreground"
-              >
-                {t(psUi.signInToJoin)}
-              </Link>
+              <>
+                {/* One loop (owner, Approve G): sign in through WhatsApp. The bot answers MY CHEMIST with a signed-in link to
+                    My shops, where this saved code is waiting. Email sign-in stays as the backup below. */}
+                <a
+                  href={botChatWith(CHEMIST_DOOR_WORD)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex min-h-14 w-full items-center justify-center gap-2 rounded-xl bg-primary text-lg font-bold text-primary-foreground"
+                >
+                  <span aria-hidden="true">📲</span>
+                  {t(psUi.joinOnWhatsApp)}
+                </a>
+                <Link
+                  to="/auth"
+                  search={{ next: "/my-shops" }}
+                  className="flex min-h-12 w-full items-center justify-center rounded-xl border-2 border-primary font-semibold text-primary"
+                >
+                  {t(psUi.signInToJoin)}
+                </Link>
+              </>
             )}
           </div>
         )}

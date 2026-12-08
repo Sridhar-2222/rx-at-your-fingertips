@@ -1,7 +1,8 @@
 // Server side of /go/<code> (see src/lib/wa-go.ts). Uses the code once, then makes a one-time sign-in token for that
 // person; the browser turns it into a session with verifyOtp. Never returns anything about the person.
-import { createClient } from "@supabase/supabase-js";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { goEmail, goPathOk, validGoCode, type GoAnswer } from "@/lib/wa-go";
+import { waNumber } from "@/lib/pin";
 
 const reply = (body: GoAnswer, status = 200) => Response.json(body, { status, headers: { "cache-control": "no-store" } });
 
@@ -26,18 +27,44 @@ export async function openGoLink(request: Request): Promise<Response> {
   const row = ((claimed.data ?? []) as { user_id: string; path: string }[])[0];
   if (!row || !goPathOk(row.path)) return reply({ ok: false, error: "used_or_expired" }, 410);
 
-  const got = await db.auth.admin.getUserById(row.user_id);
-  if (got.error || !got.data.user) { console.error("go_user", got.error?.message); return reply({ ok: false, error: "account" }, 500); }
+  const token_hash = await tokenFor(db, row.user_id);
+  if (!token_hash) return reply({ ok: false, error: "account" }, 500);
+  return reply({ ok: true, token_hash, path: row.path });
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Db = SupabaseClient<any, any, any>;
+/** A one-time sign-in token for this person (nothing is emailed). WhatsApp-only accounts get their fixed address once. */
+async function tokenFor(db: Db, userId: string): Promise<string | null> {
+  const got = await db.auth.admin.getUserById(userId);
+  if (got.error || !got.data.user) { console.error("go_user", got.error?.message); return null; }
   let email = got.data.user.email;
   if (!email) {
-    // A WhatsApp-only account (phone, no email): give it its fixed, confirmed, never-mailed address once.
-    email = goEmail(row.user_id);
-    const set = await db.auth.admin.updateUserById(row.user_id, { email, email_confirm: true });
-    if (set.error) { console.error("go_email", set.error.message); return reply({ ok: false, error: "account" }, 500); }
+    email = goEmail(userId);
+    const set = await db.auth.admin.updateUserById(userId, { email, email_confirm: true });
+    if (set.error) { console.error("go_email", set.error.message); return null; }
   }
-  // generateLink only MAKES the token; nothing is emailed.
   const link = await db.auth.admin.generateLink({ type: "magiclink", email });
-  const token_hash = link.data?.properties?.hashed_token;
-  if (link.error || !token_hash) { console.error("go_link", link.error?.message); return reply({ ok: false, error: "account" }, 500); }
-  return reply({ ok: true, token_hash, path: row.path });
+  const t = link.data?.properties?.hashed_token;
+  if (link.error || !t) { console.error("go_link", link.error?.message); return null; }
+  return t;
+}
+
+/** PIN sign-in: WhatsApp number + 4-digit PIN -> one-time token. Wrong/locked/no PIN never say whether the number exists beyond "no_pin". */
+export async function pinSignIn(request: Request): Promise<Response> {
+  let b: { number?: unknown; pin?: unknown } = {};
+  try { b = (await request.json()) as typeof b; } catch { /* empty */ }
+  const number = waNumber(String(b.number ?? ""));
+  const pin = String(b.pin ?? "");
+  const out = (x: Record<string, unknown>, status = 200) => Response.json(x, { status, headers: { "cache-control": "no-store" } });
+  if (!number || !/^[0-9]{4}$/.test(pin)) return out({ ok: false, error: "wrong" }, 400);
+  const c = config();
+  if (!c) return out({ ok: false, error: "not_set_up" }, 503);
+  const db = createClient(c.url, c.service, { auth: { persistSession: false, autoRefreshToken: false } });
+  const r = await db.rpc("wa_pin_check", { p_number: number, p_pin: pin });
+  if (r.error) { console.error("wa_pin_check", r.error.message); return out({ ok: false, error: "server" }, 500); }
+  const row = ((r.data ?? []) as { user_id: string | null; problem: string | null }[])[0];
+  if (!row?.user_id) return out({ ok: false, error: row?.problem ?? "wrong" }, 401);
+  const token_hash = await tokenFor(db, row.user_id);
+  return token_hash ? out({ ok: true, token_hash }) : out({ ok: false, error: "account" }, 500);
 }

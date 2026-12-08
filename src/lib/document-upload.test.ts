@@ -54,7 +54,7 @@ test("Android files with missing/generic MIME preserve their name and exact byte
   expect(uploadMime({ name: "photo.jpeg", type: "image/jpg" })).toBe("image/jpeg");
   expect(uploadMime({ name: "word.docx", type: "application/zip" })).toBe(DOCUMENT_TYPES[2]);
 });
-test("each Office vault upload retains a real document extension and its original MIME", async () => {
+test("each Office Bharose Store upload retains a real document extension and its original MIME", async () => {
   for (const type of DOCUMENT_TYPES) {
     let path = "",
       sentType = "";

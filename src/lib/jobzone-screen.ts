@@ -18,3 +18,10 @@ export function cleanJobs(rows: unknown): OpenJob[] {
   }
   return out;
 }
+
+/** A job matches when any of the words appears in its title, place or note (no words: every job). */
+export function jobMatches(j: OpenJob, words: string[]): boolean {
+  if (!words.length) return true;
+  const hay = `${j.title} ${j.place} ${j.note ?? ""}`.toLowerCase();
+  return words.some((w) => hay.includes(w.toLowerCase()));
+}

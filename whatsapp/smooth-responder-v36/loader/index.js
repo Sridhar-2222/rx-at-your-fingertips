@@ -2,6 +2,22 @@
 // and runs it ONLY if its SHA-256 matches the hash pinned below, so a changed row can
 // never run as the bot. To switch versions: change CODE_ID, CODE_SHA256 and CLIENT_NAME
 // together and redeploy this file.
+// v106 = v105 with the VOICE TEST clip in an Indian accent (owner "Use indian voice", 23:00 IST). Rollback to v105: CODE_ID "v105_b64", CODE_SHA256 "d82ba283…", CLIENT_NAME "Lg".
+// v105 = v104 + VOICE TEST / వాయిస్ టెస్ట్ → one fixed voice clip (owner 7 Dec 22:53 IST). Rollback to v104: CODE_ID "v104_b64", CODE_SHA256 "e82a4e87…", CLIENT_NAME "Tg".
+// v104 = v103 + 💊 My chemist row on the Hi list (Hi → 0 → row; "Hi my chemist" too) and MY CHEMIST with end marks ("My chemist.").
+//   Owner phone test 7 Dec 19:21 IST sent "Hi" and found no button. Rollback to v103: CODE_ID "v103_b64", CODE_SHA256 "8aff3a5e…", CLIENT_NAME "Tg".
+// v103 = v102 + MY CHEMIST / నా కెమిస్ట్ → one signed-in /go link to /my-shops (issue #682 one loop; owner "Approve G", then
+//   "deploy the mychemist word", 7 Dec 2026 18:46 IST). Rollback to v102: CODE_ID "v102_b64", CODE_SHA256 "dff8f9b5…", CLIENT_NAME "Sg".
+// v102 = v101 + Business menu in chat (Dept 02): today's numbers, Business Home button, catalogue by photo, open orders by code + ready,
+//   khata today, share link. LIVE as smooth-responder version 162 (found live 7 Dec 2026; this file recorded only after the fact,
+//   see docs/RELEASE-REGISTER.md). Rollback to v101: CODE_ID "v101_b64", CODE_SHA256 "8f0cb7e5…", CLIENT_NAME "lg".
+// v101 = v100 + the work card: Hi / JOBS / FEST show one poster (public /posters/work-fest.jpg) with 3 buttons — Jobs, Employers,
+//   Business; the Business door sends one signed-in /go link to /business-app; Hi list gains 🏪 Business and the owner's names.
+//   Rollback to v100: CODE_ID "v100_b64", CODE_SHA256 "adc1aafc…", CLIENT_NAME "ig".
+// v100 = v99 + job doors send one signed-in /go link to /work/me or /work/hire (jobLink), mock interview: speech score + clean sector menu (#639, #655),
+//   File Bank → Bharose Store bot texts (#647, #660). Rollback to v99: CODE_ID "v99_b64", CODE_SHA256 "bceda78f…", CLIENT_NAME "eg".
+// v99 = v98 + Vault/Store renamed File Bank / ఫైల్ బ్యాంక్ in bot text (issue #640). Rollback to v98: CODE_ID "v98_b64", CODE_SHA256 "948ac68a…", CLIENT_NAME "eg".
+// v98 = v97 + a "మాట్లాడండి" button to /talk/<word> after the BIZ welcome. Rollback to v97: CODE_ID "v97_b64", CODE_SHA256 "abed5578…", CLIENT_NAME "eg".
 // v53b = v53 + AUTO / Hi send a large 1080x1350 auto poster (image link, whatsapp/flows/auto-poster-big.jpg) with the
 //   where-to question as caption, until the full-screen page can be published. LIVE as version 114.
 // v52 = v51c + full-screen WhatsApp pages for jobs and activities (owner, 1 Dec 2026: "full screen for jobs and activities … whole
@@ -84,6 +100,22 @@
 //        → education → experience → details → proof → HJ-n; employers POST JOB with the same lists.
 // v29d = one number, many roles: the menu opened last wins (a "1" in the Jobs menu is not "I'm coming" to a passenger).
 // v55 = v54 + Temple Doorway Pujari page (PUJARI in WhatsApp, /temple?p=1; migration 20261201121000_temple_pujari).
+// v97 = v96 + standard topic words (Telugu plurals, availability, fee words) + callback request (name, address, number; one owner alert). Rollback to v96: CODE_ID "v96_b64", CODE_SHA256 "669fb4f0a1b906d3a8fb5040b4dc160da08f56dc5a51b24311abf8b44454a43c", CLIENT_NAME "Zf".
+// v96 = v95 + industry codes CH / HOS / HO <name>. Rollback to v95: CODE_ID "v95_b64", CODE_SHA256 "ccb559fb291d60e475d20fc10cc25b783834428c5db177099bfb3b685a52d4b5", CLIENT_NAME "Gf".
+// v95 = v94 + job words leave a business chat + bharose_voice_health switch (OFF). Rollback to v94: CODE_ID "v94_b64", CODE_SHA256 "eb5e801d0061c1ee3cd41944646137dd8e2044d7865092f18b3877b54cefdbe9", CLIENT_NAME "Gf".
+// v94 = v92 + employer door opens the app page (v93) + BIZ <word> <question> in one message, hospital welcome asks to type. Rollback to v92: CODE_ID "v92_b64", CODE_SHA256 "2bac77057671b4936363fe775905eaeec4f1984d56a6125decc29055ab7b3589", CLIENT_NAME "zf".
+// v92 = v91 + plain job words (ఉద్యోగం కావాలి / ఉద్యోగం ఇవ్వాలి, both languages on the card), job seeker sees 4 jobs first, options-first Job Zone home (no "job card not made" line), English/తెలుగు button. Rollback to v91: CODE_ID "v91_b64", CODE_SHA256 "fc9a4bcc0545281f8e825c945645fe2cc098a14dfadf9dbe4e0d51851edc6ab3", CLIENT_NAME "zf".
+// v91 = v89 + EDIT RESUME (secret 30-minute link to /resume-edit), the "Make my card" button works (taps arrive as interactive), MOCK also by Practice / Interview / ప్రాక్టీస్, empty salary hidden in job lists. Rollback to v89: CODE_ID "v89_b64", CODE_SHA256 "5e6a3f8240f3db726183a98a3306af50fedcb535df375665eb22aa5b3a0656b5", CLIENT_NAME "Jf".
+// v89 = v88 + role posters (Chemist, Sanatana, Youth, Jobs pictures on the role screen buttons) + MOCK interview in chat (mock.ts: sector questions, rule-based score and feedback, friend link). Rollback to v88: CODE_ID "v88_b64", CODE_SHA256 "6226da92e275871f2dd978d8a83c630379bab8143759ae4c747d473147c27056", CLIENT_NAME "Af".
+// v88 = v86 + Chemist AI (v87 work) + Hi welcome without the Bharose AI name + no Circles button in the employer menu. Rollback to v86: CODE_ID "v86_b64", CODE_SHA256 "d00556cc7aad1a80ad79db19506d27e35cf749ea372f6678447bd7accd5287f8", CLIENT_NAME "yf".
+// v86 = v85 + typed chemist words: CHEMIST keeps its chat menu and adds the Rx Desk button; RX / RX DESK send the button alone. Rollback to v85: CODE_ID "v85_b64", CODE_SHA256 "c2adb58b76910032b35d214af4debdbc4163ada8c02f1d3ed588c1b3deb4d353", CLIENT_NAME "wf".
+// v85 = v84 + Hi lists a sixth role, Chemist / shop, whose tap sends a button to the Rx Desk (/rx-desk). Rollback to v84: CODE_ID "v84_b64", CODE_SHA256 "cfcb2fd7869f6c7f1e49838944701877f29d27bba4935408d4529cc36e533a4c", CLIENT_NAME "wf".
+// v84 = v83 + Bharosa Universal Voice AI (business knowledge, multi-turn voice, leads, staff reports, optional audio replies), all behind OFF switches in temple_flows. Rollback to v83: CODE_ID "v83_b64", CODE_SHA256 "08ee0a7cd6e204ab251ff72ed51d1e53198c395416b5fe4d43b9dccb133fdbb7", CLIENT_NAME "fh".
+// v82 = v81 + Hi lists only Sanatana AI, Job seeker, Employer, Circles, Pujari; TEMPLE/గుడి open the Sanatana AI screen. Rollback to v81: CODE_ID "v81_b64", CODE_SHA256 "e247fa63c4161fb1c4af25e83d3df46ed18ff06cf2d98543898b3828f96ff018", CLIENT_NAME "hh".
+// v81 = v80 + the auto service is paused (RTA permission pending): AUTO/DRIVER words, Hi list and buttons no longer open it. Rollback to v80: CODE_ID "v80_b64", CODE_SHA256 "f35d28db6e78d31e8db371dd8a754ba46c4b5510e8d4f233fb11af1a2344d57c", CLIENT_NAME "dh".
+// v80 = v79 + brand/service words (Bharose AI, Bhakthula sthalam, Games…) are never an auto destination; Bhakthula sthalam opens Sanatana AI; the Temple screen button opens Sanatana AI. Rollback to v79: CODE_ID "v79_b64", CODE_SHA256 "c119543ff2e2294277f9923a1dbd5734daf0e69a344d3c3ae15a1c804f00fa0c", CLIENT_NAME "dh".
+// v79 = v78 + Games, Fun, ఆటలు, ఆనంద వేదిక open Ananda Vedika (/ananda) with a one-time link. Rollback to v78: CODE_ID "v78_b64", CODE_SHA256 "a6832c98c1222cfdc8f6f28f713958c96c166df4f51e5f7f0333bb7b150d139a", CLIENT_NAME "ch".
+// v78 = v77 + భక్తులు opens the same one Sanatana AI link as సనాతన. Rollback to v77: CODE_ID "v77_b64", CODE_SHA256 "9f7d58284e8011e8a318804c63ea75fd54256a4de69c2847fb4c894caa426572", CLIENT_NAME "ch".
 // v58 = v57 + Pujari first page is the About page. Rollback to v57: CODE_ID "v57_b64", CODE_SHA256 "fc7d0a9aaaacdca7ac8f7e56b1006b4bebb62330cf97f0d406790ba4ce67f375", CLIENT_NAME "Tm".
 // v57 = v55b + v56-voice + v56-temple. Rollback to v55b: CODE_ID "v55b_b64", CODE_SHA256 "b4928060c7ca1d4b7346540e8139c01dc5495dd5a5248bbca45a1a8606671f1d", CLIENT_NAME "xm".
 // v55b = v55 + faster voice notes (gemini-3.5-flash first, 12 s per try). LIVE as version 118.
@@ -143,7 +175,11 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 // v71 = v70 + Bharose Auto (AUTO) and Bharose Jobs (JOBS) entrances (issue #516): AUTO shows only Passenger / Driver, JOBS only
 //   Job seeker / Employer, Other services as a secondary button; a tap saves the role per number (wa_entry_prefs) and Hi
 //   opens the saved role. Rollback to v70: CODE_ID "v70_b64", CODE_SHA256 "cb4414a39eabdc9d8658a3ebf12219e3d8fff364dfef23079ea9efbcaf26a1cb", CLIENT_NAME "Km".
+// v77 = v76 + the Temple Space and Temple screen link messages carry the one screen button only (no extra menu message). Rollback to v76: CODE_ID "v76_b64", CODE_SHA256 "9b63aec649ebb68c55d35cd9c9fe9572e01d38b591fb72deb966ccc21451d1a9", CLIENT_NAME "ch".
+// v76 = v75 + each Kids game message (riddle, maths, drawing, photo cheer) is followed by a button that opens that game on the Kids screen; Sanathana / Sanathana AI spellings open Temple Space. Rollback to v75: CODE_ID "v75_b64", CODE_SHA256 "917dc0a3160677b939049f4172a6f1c1dfd3da479f889079b777e11ce88f7572", CLIENT_NAME "lh".
+// v75 = v73 + Sanatana AI (సనాతన) Temple Space keyword (#522) + every role tap gets its screen button (#521 changes). Rollback to v73: CODE_ID "v73_b64", CODE_SHA256 "b481aeec97ea1d8e438f4f6d522e249d7b1d8646638d50d88e2e255edd8451e8", CLIENT_NAME "uh".
 // v73 = v72 + a passenger role tap gets the booking buttons and no page button (the page holds only photos). Rollback to v72: CODE_ID "v72_b64", CODE_SHA256 "e40c61e36c4728b2f5c93e0df71400970a0ac4cb071e97c456e78178dc3b6d12", CLIENT_NAME "uh".
+// v83 = v82 + owner word DRIVE: a one-time signed-in /go link to /sanatana-drive (owner only; the page checks is_platform_owner). Rollback to v82: CODE_ID "v82_b64", CODE_SHA256 "2e66557bc132fe52ae53d1fc63d6abc1efdb8a856881329d706fca1e76a9a81e", CLIENT_NAME "hh".
 // v72 = v71 + Employer shortcuts (Post a job, My jobs, Circles) and Passenger shortcuts (Book an auto, Devotee Space, Pujari Page) (#519). Rollback to v71: CODE_ID "v71_b64", CODE_SHA256 "34b16579afa1890cc0ac96add0d25aab2a45fdcd71d7115e04af0d914ebb1ff1", CLIENT_NAME "ah".
 // v70 = v69 + screen buttons always open https://rx-fingertip.lovable.app (default app URL fixed). Rollback to v69: CODE_ID "v69_b64", CODE_SHA256 "ecd4baf3bf4d2b8c8e9ecc79f549e927c713fb0b9496cba17d3d4f02b1f1d38c", CLIENT_NAME "Fm".
 // v69 = v68 + role-based Hi: "Who are you?" list of 10 roles; a tap records the role (wa_roles) and opens that role's screen. Rollback to v68: CODE_ID "v68_b64", CODE_SHA256 "b5772795077eab9e0e6fe4c9d40b2e0fd05aa01f8ed278cd1e0c8788146d1b4e", CLIENT_NAME "Hm".
@@ -152,9 +188,9 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 // v66 = v65 + a named screen button after each Hi-list tap (kids, auto, temple, circle). Rollback to v65: CODE_ID "v65_b64", CODE_SHA256 "671073c49e63f376740bbb031842b4aaa8c0e72abe0573ea0b700bf40d658366", CLIENT_NAME "Bm".
 // v65 = v64 + Family Safety row (hm.family). Rollback to v64: CODE_ID "v64_b64", CODE_SHA256 "1c294c535b4fd0973264f1c476990026f5a86869513c9091194ad6c840e1682a", CLIENT_NAME "Nm".
 // v64 = v63 + Nitya Bhakti button (Hi list hm.nitya, typed NITYA, Temple menu). Rollback to v63: CODE_ID "v63_b64", CODE_SHA256 "a33987eb460b3981447127aa35b8f461e602245a6679df4b70782f78c5d1c78d", CLIENT_NAME "Cm".
-const CODE_ID = "v73_b64";
-const CODE_SHA256 = "b481aeec97ea1d8e438f4f6d522e249d7b1d8646638d50d88e2e255edd8451e8";
-const CLIENT_NAME = "uh"; // the bundle's local name for createClient (v70: Km, v71: ah; earlier: v29e: eo, v30: uo, v31: co, v32: Oo, v33: Wo, v34: es, v35: Bs, v36: pa, v36b: ha, v36c: ga, v36d: ba, v37: Ka, v38: bu, v39: bu, v40: Vu, v41: Xu, v42: gc, v43: Zc, v44: Gl, v45: Gl, v46: Vl, v47: Id, v48: zd, v49: Vd, v50: Qd, v50b: ep, v51: Dp, v51b: Mp, v51c: Mp, v52: tm)
+const CODE_ID = "v106_b64";
+const CODE_SHA256 = "59fb50ea1e47f68cdfe30a289f148e8ed772f666fa4d6c384a341312489301f3";
+const CLIENT_NAME = "Lg"; // the bundle's local name for createClient (v70: Km, v71: ah; earlier: v29e: eo, v30: uo, v31: co, v32: Oo, v33: Wo, v34: es, v35: Bs, v36: pa, v36b: ha, v36c: ga, v36d: ba, v37: Ka, v38: bu, v39: bu, v40: Vu, v41: Xu, v42: gc, v43: Zc, v44: Gl, v45: Gl, v46: Vl, v47: Id, v48: zd, v49: Vd, v50: Qd, v50b: ep, v51: Dp, v51b: Mp, v51c: Mp, v52: tm)
 function fail(msg) {
   console.error("boot_failed", msg);
   Deno.serve(() => new Response("boot_failed", { status: 500 }));

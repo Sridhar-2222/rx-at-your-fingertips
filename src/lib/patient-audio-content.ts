@@ -1,6 +1,7 @@
 const p = (en: string, te: string) => ({ en, te });
 export const audioUi = {
   voice: p("Voice message", "వాయిస్ సందేశం"),
+  voiceHospital: p("Voice message to hospital", "హాస్పిటల్‌కు వాయిస్ సందేశం"),
   location: p("Share my location", "నా లొకేషన్ పంచుకోండి"),
   instructions: p("Listen to instructions", "సూచనలు వినండి"),
   stopGuide: p("Stop spoken guidance", "వినిపించే సూచనలు ఆపండి"),
@@ -28,3 +29,18 @@ export const audioUi = {
   shareFailed: p("Could not share the recording. Try again or download it instead.", "రికార్డింగ్ పంచుకోలేదు. మళ్ళీ ప్రయత్నించండి లేదా డౌన్‌లోడ్ చేయండి."),
   guide: p("Tap Record voice message. Allow the microphone when asked. Speak your request to your chemist. Tap Stop recording, listen to the clip and check it. Confirm, then choose your chemist in the share sheet. Nothing is sent automatically.", "వాయిస్ సందేశం రికార్డ్ చేయండి నొక్కండి. అడిగితే మైక్ అనుమతి ఇవ్వండి. మీ మెడికల్ షాప్‌కు అభ్యర్థన చెప్పండి. రికార్డింగ్ ఆపి, క్లిప్ విని సరిచూడండి. నిర్ధారించి షేర్ తెరలో మీ మెడికల్ షాప్ ఎంచుకోండి. ఆటోమేటిక్‌గా ఏదీ పంపము."),
 };
+/** Same screen for a hospital (owner, 6 Dec 2026: audio for both hospital and chemist). Only the recipient word changes;
+ *  nothing is stored or sent by the app: the patient shares the clip from the phone's own share sheet. */
+export type AudioTarget = "chemist" | "hospital";
+const toHospital = (v: { en: string; te: string }) => ({
+  en: v.en.replace(/chemists?/g, "hospital").replace(/Chemists?/g, "Hospital"),
+  te: v.te.replace(/మెడికల్ షాప్‌?/g, "హాస్పిటల్").replace(/మెడికల్ షాపుల్లో/g, "హాస్పిటల్‌లో"),
+});
+export function audioUiFor(target: AudioTarget): typeof audioUi {
+  if (target === "chemist") return audioUi;
+  const out = {} as Record<string, { en: string; te: string }>;
+  for (const [k, v] of Object.entries(audioUi)) out[k] = toHospital(v);
+  out["noShop"] = p("Choose your hospital in the share sheet. No recipient is set yet.", "షేర్ తెరలో మీ హాస్పిటల్ ఎంచుకోండి. ఇంకా స్వీకర్తను ఎంచుకోలేదు.");
+  out["voiceHospital"] = audioUi.voiceHospital;
+  return out as typeof audioUi;
+}

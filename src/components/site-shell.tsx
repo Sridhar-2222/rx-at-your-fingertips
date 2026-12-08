@@ -36,7 +36,7 @@ import { useVertical } from "@/lib/use-vertical";
 import { saveVertical, verticalName, verticalPath, verticalUi } from "@/lib/verticals";
 
 /** brand: shown instead of "Rx Fingertip" (e.g. Bharose AI Store on the vault pages). */
-export type ShellBrand = { name: { en: string; te: string }; to: "/vault" | "/transport" | "/seva" | "/shop" | "/p" };
+export type ShellBrand = { name: { en: string; te: string }; to: "/vault" | "/transport" | "/seva" | "/shop" | "/p" | "/temple/space" };
 export function SiteShell({ children, brand: pageBrand }: { children: ReactNode; brand?: ShellBrand }) {
   const { t, toggle, lang } = useLang();
   // On Bharose AI Store's own address every page carries the Store's name (lib/vault-app.ts).
@@ -53,7 +53,7 @@ export function SiteShell({ children, brand: pageBrand }: { children: ReactNode;
       <header className="sticky top-0 z-20 border-b border-border bg-background/90 text-foreground backdrop-blur">
         <div className="mx-auto flex max-w-3xl items-center justify-between gap-2 px-4 py-3 sm:gap-3">
           <Link to={brand?.to ?? (app ? verticalPath(app) : "/")} aria-label={brand ? t(brand.name) : app ? t(verticalName[app]) : "Rx Fingertip"} className="@container flex min-h-11 min-w-0 flex-1 items-center gap-2 font-display text-base font-bold leading-tight sm:text-xl">
-            <span aria-hidden className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-accent text-accent-foreground">{brand ? (brand.to === "/transport" ? <Car className="h-5 w-5" /> : brand.to === "/seva" ? <span className="text-lg">🤝</span> : brand.to === "/shop" ? <span className="text-lg">🛍️</span> : brand.to === "/p" ? <span className="text-lg">💼</span> : <Lock className="h-5 w-5" />) : "Rx"}</span>
+            <span aria-hidden className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-accent text-accent-foreground">{brand ? (brand.to === "/transport" ? <Car className="h-5 w-5" /> : brand.to === "/seva" ? <span className="text-lg">🤝</span> : brand.to === "/shop" ? <span className="text-lg">🛍️</span> : brand.to === "/p" ? <span className="text-lg">💼</span> : brand.to === "/temple/space" ? <span className="text-lg">🙏</span> : <Lock className="h-5 w-5" />) : "Rx"}</span>
             {/* Wraps only between words, never inside one ("Fingert / ip", owner screenshot 29 Nov), up to two lines.
                 When the bell/account/language buttons leave too little room (big phone text), only the badge shows
                 instead of a clipped or broken name. The badge already says Rx, so the default name is "Fingertip". */}

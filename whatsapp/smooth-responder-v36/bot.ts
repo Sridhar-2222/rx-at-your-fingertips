@@ -54,7 +54,9 @@ export type Media = { id: string; mime: string; filename: string | null; caption
 export type Inbound = { id: string; from: string; text: string; kind: string; phoneNumberId: string | null; media?: Media; forwarded?: boolean;
   loc?: { lat: number; lng: number }; name?: string; later?: { when?: string; to?: string; from?: string; for?: string };
   /** v48: the answer to a WhatsApp Flow screen (interactive nfm_reply): its flow_token and the form's fields as text. */
-  flow?: { token: string; data: Record<string, string> } };
+  flow?: { token: string; data: Record<string, string> };
+  /** v84: set when the text came from a heard voice note (words as heard). */
+  viaVoice?: boolean; heard?: string };
 /** v48: response_json of an nfm_reply → { token, data }. Anything odd → undefined (the message is then ignored as empty). */
 export function flowReply(raw: unknown): { token: string; data: Record<string, string> } | undefined {
   let o: unknown = raw;
@@ -196,8 +198,8 @@ export function replyFor(intent: Intent, lang: Lang, appUrl: string): string | n
     case "unknown":
       // v10 front desk: one question, one number reply.
       return te
-        ? `భరోసే AI కు స్వాగతం 🙏 (Fingertip)\nమీరు ఎవరు? ఒక సంఖ్య పంపండి:\n1 – ${NAMES.patient[0]}\n2 – ${NAMES.chemist[0]}\n3 – ${NAMES.distributor[0]}\n4 – ${NAMES.doctor[0]}\n5 – ${NAMES.hospital[0]}\n6 – ${NAMES.business[0]}\n7 – 🏥 ${NAMES.search[0]}\n8 – 🤝 ఫింగర్‌టిప్ సేవ (పని, సేవలు, అద్దె, రవాణా)\n9 – 💼 ఉద్యోగాలు (ఉద్యోగం కావాలి · రెజ్యూమ్ · ఉద్యోగం ఇవ్వాలి)\n🛕 గుడి వాకిలి: ప్రత్యక్ష దర్శనం, కుటుంబ పూజ, ఆశీర్వాదాలు – TEMPLE అని పంపండి.\n🙏 గుడి పూజారులు: PUJARI అని పంపండి.\n🧑‍🏫 తరగతులు & టీచర్లు: తరగతులు అని పంపండి (పిల్లలకు: పిల్లల తరగతులు · నేర్పించేవారు: TEACH).\n🧒 పిల్లల ఆటలు: KIDS అని పంపండి.\n🛺 ఆటో కావాలంటే AUTO (లేదా AUTO AI) అని పంపండి లేదా ఎక్కడికి వెళ్ళాలో వాయిస్ మెసేజ్ పంపండి. ముందుగా (రేపు) బుక్ చేయడానికి LATER.\n📁 మీ ఉచిత Bharose AI Store: ఫోటో / PDF పంపితే దాచుకుంటుంది (MY PAPERS) · 🎉 యువత సర్కిల్స్: ఫోటోలు, వీడియోలు, ఛాలెంజ్ (సర్కిల్స్). తెరవడానికి: MY STORE.\nEnglish కోసం ENGLISH. ఆపడానికి STOP.`
-        : `Welcome to Bharose AI 🙏 (by Fingertip)\nWho are you? Reply one number:\n1 – ${NAMES.patient[1]}\n2 – ${NAMES.chemist[1]}\n3 – ${NAMES.distributor[1]}\n4 – ${NAMES.doctor[1]}\n5 – ${NAMES.hospital[1]}\n6 – ${NAMES.business[1]}\n7 – 🏥 ${NAMES.search[1]}\n8 – 🤝 Fingertip Seva (work, services, rent, transport)\n9 – 💼 Jobs (find a job · send resume · hire)\n🛕 Temple Doorway: live darshan, family poojas, blessings – send TEMPLE.\n🙏 Temple priests: send PUJARI.\n🧑‍🏫 Classes & teachers: send CLASSES (for children: KIDS CLASSES · teachers: TEACH).\n🧒 Kids' games: send KIDS.\n🛺 Need an auto? Send AUTO (or AUTO AI), or a voice note saying where to go. To book for later (e.g. tomorrow), send LATER.\n📁 Your free Bharose AI Store: send a photo or PDF to keep it (MY PAPERS) · 🎉 Youth Circles: photos, clips, challenges (CIRCLES). Open it: MY STORE.\nSend TELUGU for Telugu. Send STOP to opt out.`;
+        ? `భరోసే AI కు స్వాగతం 🙏 (Fingertip)\nమీరు ఎవరు? ఒక సంఖ్య పంపండి:\n1 – ${NAMES.patient[0]}\n2 – ${NAMES.chemist[0]}\n3 – ${NAMES.distributor[0]}\n4 – ${NAMES.doctor[0]}\n5 – ${NAMES.hospital[0]}\n6 – ${NAMES.business[0]}\n7 – 🏥 ${NAMES.search[0]}\n8 – 🤝 ఫింగర్‌టిప్ సేవ (పని, సేవలు, అద్దె, రవాణా)\n9 – 💼 ఉద్యోగాలు (ఉద్యోగం కావాలి · రెజ్యూమ్ · ఉద్యోగం ఇవ్వాలి)\n🛕 గుడి వాకిలి: ప్రత్యక్ష దర్శనం, కుటుంబ పూజ, ఆశీర్వాదాలు – TEMPLE అని పంపండి.\n🙏 గుడి పూజారులు: PUJARI అని పంపండి.\n🧑‍🏫 తరగతులు & టీచర్లు: తరగతులు అని పంపండి (పిల్లలకు: పిల్లల తరగతులు · నేర్పించేవారు: TEACH).\n🧒 పిల్లల ఆటలు: KIDS అని పంపండి.\n🛺 ఆటో కావాలంటే AUTO (లేదా AUTO AI) అని పంపండి లేదా ఎక్కడికి వెళ్ళాలో వాయిస్ మెసేజ్ పంపండి. ముందుగా (రేపు) బుక్ చేయడానికి LATER.\n📁 మీ ఉచిత భరోసే స్టోర్: ఫోటో / PDF పంపితే దాచుకుంటుంది (MY PAPERS) · 🎉 యువత సర్కిల్స్: ఫోటోలు, వీడియోలు, ఛాలెంజ్ (సర్కిల్స్). తెరవడానికి: FILE BANK.\nEnglish కోసం ENGLISH. ఆపడానికి STOP.`
+        : `Welcome to Bharose AI 🙏 (by Fingertip)\nWho are you? Reply one number:\n1 – ${NAMES.patient[1]}\n2 – ${NAMES.chemist[1]}\n3 – ${NAMES.distributor[1]}\n4 – ${NAMES.doctor[1]}\n5 – ${NAMES.hospital[1]}\n6 – ${NAMES.business[1]}\n7 – 🏥 ${NAMES.search[1]}\n8 – 🤝 Fingertip Seva (work, services, rent, transport)\n9 – 💼 Jobs (find a job · send resume · hire)\n🛕 Temple Doorway: live darshan, family poojas, blessings – send TEMPLE.\n🙏 Temple priests: send PUJARI.\n🧑‍🏫 Classes & teachers: send CLASSES (for children: KIDS CLASSES · teachers: TEACH).\n🧒 Kids' games: send KIDS.\n🛺 Need an auto? Send AUTO (or AUTO AI), or a voice note saying where to go. To book for later (e.g. tomorrow), send LATER.\n📁 Your free Bharose Store: send a photo or PDF to keep it (MY PAPERS) · 🎉 Youth Circles: photos, clips, challenges (CIRCLES). Open it: FILE BANK.\nSend TELUGU for Telugu. Send STOP to opt out.`;
     case "demo": case "demo_1": case "demo_2": case "demo_3": case "demo_4": return DEMO[lang][intent];
     case "hdemo": case "hdemo_1": case "hdemo_2": case "hdemo_3": case "hdemo_4": case "hdemo_5": return HDEMO[lang][intent];
     case "hotel": return (te ? "Fingertip Easy Hotel తెరవండి: " : "Open Fingertip Easy Hotel: ") + HOTEL_APP_URL;
@@ -252,7 +254,8 @@ export type Sender = (body: unknown, phoneNumberId: string | null) => Promise<{ 
 /** v15: askLocation = the text goes with WhatsApp's "Send location" button. */
 /** v23: document = a file by public https link (PDFs and other papers from the Vault, sent back to their owner). */
 /** v25: buttons = up to 3 reply buttons under the text (drivers.ts menus and ride offers). Button ids come back as the message text. */
-export type Out = { to?: string; text?: string; image?: { id?: string; link?: string; caption?: string }; askLocation?: boolean;
+export type Out = { /** v84: also say this reply as a WhatsApp audio note (only when the person sent a voice note and the switch is on). */
+  speak?: { text: string; lang: "te" | "hi" | "en" }; to?: string; text?: string; image?: { id?: string; link?: string; caption?: string }; askLocation?: boolean;
   document?: { link: string; filename?: string; caption?: string }; buttons?: { id: string; title: string }[];
   /** v34: a WhatsApp list (one "Open menu" button, up to 10 rows). Row ids come back as the message text. */
   list?: { button: string; rows: { id: string; title: string; description?: string }[] };
@@ -264,7 +267,7 @@ export type Out = { to?: string; text?: string; image?: { id?: string; link?: st
   location?: { lat: number; lng: number; name?: string; address?: string };
   /** v46: a WhatsApp sticker by Meta media id (Job Zone). */
   sticker?: { id: string };
-  /** v48 (Job Zone): a picture on top of a buttons message (Meta media id; WhatsApp allows it on reply buttons, not on lists). */
+  /** v48 (Job Zone): a picture on top of a buttons message (Meta media id, or since v101 a public https link; WhatsApp allows it on reply buttons, not on lists). */
   header?: { image: string };
   /** v48: a WhatsApp Flow screen (a form inside WhatsApp) with the text as its body; the answer comes back as Inbound.flow. */
   flow?: { id: string; token: string; cta: string; screen: string; data: Record<string, unknown> };
@@ -350,7 +353,9 @@ export function outBody(o: Out, from: string): Record<string, unknown> | null {
   if (o.buttons?.length) {
     const btns = o.buttons.slice(0, 3).filter((b) => /^[\x21-\x7e]{1,256}$/.test(b.id) && b.title.trim());
     if (btns.length) {
-      const header = o.header && /^[0-9A-Za-z_-]{1,100}$/.test(o.header.image) ? { header: { type: "image", image: { id: o.header.image } } } : {};
+      // v101: the header picture may also be a public https link (the work card poster).
+      const header = o.header && /^[0-9A-Za-z_-]{1,100}$/.test(o.header.image) ? { header: { type: "image", image: { id: o.header.image } } }
+        : o.header && /^https:\/\/[^\s]+$/.test(o.header.image) ? { header: { type: "image", image: { link: o.header.image } } } : {};
       return { ...target, type: "interactive", interactive: { type: "button", ...header, body: { text: o.text.slice(0, 1024) },
         action: { buttons: btns.map((b) => ({ type: "reply", reply: { id: b.id, title: b.title.trim().slice(0, 20) } })) } } };
     }
@@ -358,7 +363,7 @@ export function outBody(o: Out, from: string): Record<string, unknown> | null {
   return { ...target, type: "text", text: { body: o.text.slice(0, 4096), preview_url: false } };
 }
 
-export async function processPayload(payload: unknown, store: BotStore, send: Sender, appUrl: string, ops?: OpsHook, voice?: VoiceHook) {
+export async function processPayload(payload: unknown, store: BotStore, send: Sender, appUrl: string, ops?: OpsHook, voice?: VoiceHook, speak?: (text: string, lang: "te" | "hi" | "en", phoneNumberId: string | null) => Promise<string | null>) {
   const { messages, statuses } = parsePayload(payload);
   for (const s of statuses) await store.applyStatus(s);
   for (const m0 of messages) {
@@ -376,7 +381,7 @@ export async function processPayload(payload: unknown, store: BotStore, send: Se
         if (!v.say) { await store.upsertContact(m.from, c0 ? {} : { opted_in: true, lang: lang0 }); await store.finishEvent(m.id, "voice_unheard", null); continue; }
         const { media: _heard, ...rest } = m;
         // v17: a later booking goes to later.ts as LATER with what was said (when / to / from / for).
-        m = v.say === "LATER" ? { ...rest, kind: "text", text: "LATER", later: v.later ?? {} } : { ...rest, kind: "text", text: v.say.slice(0, 4000) };
+        m = v.say === "LATER" ? { ...rest, kind: "text", text: "LATER", later: v.later ?? {}, viaVoice: !v.quiet, heard: v.heard } : { ...rest, kind: "text", text: v.say.slice(0, 4000), viaVoice: !v.quiet, heard: v.heard || v.say };
       }
     }
     const intent = intentOf(m.text);
@@ -407,6 +412,14 @@ export async function processPayload(payload: unknown, store: BotStore, send: Se
           const to = String(body["to"]);
           await store.recordOutbound({ to, kind: to === m.from ? "reply" : "alert", reply_to: i === 0 ? m.id : `${m.id}#${i}`, wa_message_id: r.id, status: r.status, error: r.error });
           i++;
+          // v84: a spoken question gets a spoken answer too (never fails the text reply).
+          if (o.speak && speak && m.viaVoice && to === m.from) {
+            const aid = await speak(o.speak.text, o.speak.lang, m.phoneNumberId).catch(() => null);
+            if (aid) {
+              const ar = await send({ messaging_product: "whatsapp", to: m.from, type: "audio", audio: { id: aid } }, m.phoneNumberId);
+              await store.recordOutbound({ to: m.from, kind: "reply", reply_to: `${m.id}#a${i}`, wa_message_id: ar.id, status: ar.status, error: ar.error });
+            }
+          }
         }
         await store.finishEvent(m.id, intent, null);
         continue;
