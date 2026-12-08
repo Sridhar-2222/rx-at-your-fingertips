@@ -2,38 +2,37 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { MegaHome } from "@/components/mega/mega-home";
-import { useAuth } from "@/components/auth-context";
-import { Navigate } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/_authenticated/mega_/home")({
   component: MegaHomeRoute,
 });
 
 function MegaHomeRoute() {
-  const auth = useAuth();
   const [businessId, setBusinessId] = useState<string | null>(null);
+  const [userId, setUserId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Get business ID from localStorage or query param
-    const stored = localStorage.getItem("mega_business_id");
-    if (stored) {
-      setBusinessId(stored);
+    // Get user ID and business ID from localStorage
+    const userStored = localStorage.getItem("mega_user_id");
+    const businessStored = localStorage.getItem("mega_business_id");
+
+    if (userStored) {
+      setUserId(userStored);
+    }
+    if (businessStored) {
+      setBusinessId(businessStored);
     }
     setLoading(false);
   }, []);
-
-  if (!auth.user) {
-    return <Navigate to="/auth" />;
-  }
 
   if (loading) {
     return <div className="flex justify-center items-center min-h-screen">Loading...</div>;
   }
 
-  if (!businessId) {
+  if (!userId || !businessId) {
     return <Navigate to="/mega/select-pharmacy" />;
   }
 
-  return <MegaHome userId={auth.user.id} businessId={businessId} />;
+  return <MegaHome userId={userId} businessId={businessId} />;
 }
