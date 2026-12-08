@@ -13,6 +13,7 @@ import { mUi } from "@/lib/modules";
 import { PatientSearch } from "@/components/patient-search";
 import { Loading, LoadFailed } from "@/components/net-status";
 import { ReachGrid } from "@/components/reach-grid";
+import type { RoleKey } from "@/lib/role-colors";
 import { HelpLink } from "@/components/help-link";
 import { HealthSpace } from "@/components/health-space";
 import { useReachKinds } from "@/hooks/use-reach-kinds";
@@ -61,7 +62,7 @@ function HealthPage() {
           <>
             <Link to="/companion" className="flex min-h-16 items-center justify-center rounded-2xl bg-primary px-4 text-xl font-bold text-primary-foreground">{t(compUi.open)}</Link>
             <HomeAction title={benefitUi.ask} icon="voice"><SayIt kind="patient" /></HomeAction>
-            <ReachGrid kind="patient" />
+            <ReachGrid kind="patient" role="patient" />
             {/* Five apps, step 5: the Bharose Store doors sit with the health tiles (one Bharose Store). */}
             <ul className="grid grid-cols-2 gap-3">
               {VAULT_DOORS_FOR_PATIENT.map((d) => (
