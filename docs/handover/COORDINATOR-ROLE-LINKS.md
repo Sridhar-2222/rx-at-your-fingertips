@@ -31,7 +31,7 @@ Reply with one `/go` link to `/work/me` and the line "సిద్ధం అవ�
 then also lands in the app.
 
 ## Database (prepared, NOT applied)
-`supabase/migrations/20261207170000_wa_go_role_screens.sql` adds /jobzone, /screens, /circles, /temple/space to
+`supabase/migrations/20261208054413_wa_go_role_screens.sql` adds /jobzone, /screens, /circles, /temple/space to
 wa_go_path_ok (GO_PATHS in src/lib/wa-go.ts updated; wa-go.test.ts passes). Apply it in the same release, after the
 owner's OK. Reserve the bot version number in docs/RELEASE-REGISTER.md first.
 
