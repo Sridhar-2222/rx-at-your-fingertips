@@ -436,6 +436,15 @@ Deno.test("v104 one loop: the 💊 My chemist row, MY CHEMIST and 'My chemist.' 
   }
 });
 
+Deno.test("v105 VOICE TEST through the handler: text line + one audio, uploaded once", async () => {
+  const f = fake(); let asked = 0;
+  f.deps.jobs = { async page() { return null; }, async pages() { return []; } } as Deps["jobs"];
+  f.deps.voiceClip = async () => { asked++; return "555444"; };
+  assertEquals(await post(f, body("vt1", "VOICE TEST")), 200);
+  assertEquals(asked, 1);
+  assertEquals(f.out.length, 2);
+});
+
 Deno.test("universal entry: a brand-new number sends Hi → one native cta_url button to a signed-in /go link for the home", async () => {
   const live = envOf({ WHATSAPP_APP_SECRET: SECRET, WA_LIVE_SEND: "true", WHATSAPP_ACCESS_TOKEN: "t" });
   const sent: any[] = []; const orig = globalThis.fetch;

@@ -66,6 +66,7 @@ import { cleanBody, hostsFrom } from "./chatonly.ts";
 import { handleClasses, type LtOps } from "./classes.ts";
 import { handleBiz, voiceAllowed, parseStaffReport, type BizOps } from "./bizvoice.ts";
 import { speak as ttsSpeak } from "./tts.ts";
+import { VOICE_TEST, voiceTestOut, uploadVoiceTest } from "./voicetest.ts";
 import { handleKids, kidsActive, VOICE as KIDS_VOICE, type KidsOps, type KidsRow } from "./kids.ts";
 import { FAILED as CIRCLE_FAILED, handleCircle, type CircleMe, type CircleOps } from "./circle.ts";
 import { handleJobZone, type JzOps } from "./jobzone.ts";
@@ -144,6 +145,8 @@ export type Deps = {
   biz?: BizOps;
   /** v84: words → mp3 → Meta media id for an audio reply; null = no key / cap / switch off. */
   speak?(text: string, lang: "te" | "hi" | "en", phoneNumberId: string | null): Promise<string | null>;
+  /** v105: the VOICE TEST clip uploaded to Meta for this number id → media id, or null. */
+  voiceClip?(phoneNumberId: string | null): Promise<string | null>;
   /** v43: Learn & Teach in chat (lt_wa_* functions): classes, asking to join, teacher card, announce, accept. */
   classes?: LtOps;
   circle?: CircleOps & { recording(n: string): Promise<boolean>; keep(n: string, mediaId: string, phoneNumberId: string | null): Promise<string | null> };
@@ -522,6 +525,12 @@ export async function processRow(id: number, deps0: Deps, env: Env) {
       // v87: "Hi Chemist AI" / "Hi Pujari" … (typed, spoken, or filled in by a wa.me link) counts as a tap on that row.
       const rid0 = m.media ? "" : (m.text || "").trim();
       const rid = roleFromWords(rid0) ?? rid0;
+      // v105: VOICE TEST / వాయిస్ టెస్ట్ → one fixed voice clip (owner's test of audio through the bot).
+      if (VOICE_TEST.test(rid0)) {
+        const id = deps.voiceClip ? await deps.voiceClip(m.phoneNumberId).catch(() => null) : null;
+        deps.log(id ? "voice_test_sent" : "voice_test_none");
+        return voiceTestOut(lang === "en" ? "en" : "te", id);
+      }
       // v86 (#595): typed CHEMIST / కెమిస్ట్ keep their chat menu and add Rx Desk; RX / RX DESK send Rx Desk alone. Rx Desk is the
       // Chemist AI reply (one-time signed-in link for a shop member) when it can be made, else the plain Rx Desk button.
       if (CHEMIST_MENU_WORD.test(rid) || CHEMIST_DESK_WORD.test(rid)) {
@@ -2091,6 +2100,7 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
     jobs,
     vault,
     biz: bizOps, speak: speakOut,
+    voiceClip: (pnid) => uploadVoiceTest(env?.("WHATSAPP_ACCESS_TOKEN")?.trim(), pnid),
     store, ops, seva, shops: shopsOps, autos, voice, later, drivers, circle, kids: kidsOps, classes, icircles, temple: templeOps, background, log,
     async templeDue() {
       const rows = (must(await db.rpc("temple_outbox_due_svc")).data ?? []) as { to_phone: string; body: string; code: string | null; kind: string }[];
