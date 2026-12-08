@@ -23,8 +23,7 @@ import {
   type SubKind,
 } from "@/lib/temple-space";
 import { FAMILY_LINKS, OTHER_SERVICES, DEMO_COPY, ticketId, type View } from "@/lib/sanatana";
-import { NityaBhakti } from "@/components/temple/nitya-bhakti";
-import { JEEVANA, KNOWLEDGE, KNOWLEDGE_REFS } from "@/lib/sanatana-content";
+import { KNOWLEDGE, KNOWLEDGE_REFS, TEMPLE_FACTS, TEMPLE_REFS } from "@/lib/sanatana-content";
 import { FRESH_TEXT, freshness } from "@/lib/freshness";
 import { RefLinks, Sections } from "./space-reference";
 import { TempleUpdates } from "./space-updates";
@@ -131,6 +130,8 @@ export function TemplesView({
           ఆలయ అధికారిక కార్యాలయం నుండే తెలుసుకోండి.
         </p>
         <KshetraList keyId={keyId ?? null} />
+        <Sections list={TEMPLE_FACTS} />
+        <RefLinks title="ఆలయాల అధికారిక సమాచారం" list={TEMPLE_REFS} />
         <button className={GO} onClick={() => go("pilgrimage")}>
           🚩 యాత్ర సహాయం కావాలి
         </button>
@@ -919,11 +920,10 @@ export function DevoteesView({
   );
 }
 
-// ---------- Knowledge ----------
+// ---------- Knowledge: scriptures and teachings only (owner, 8 Dec 2026) ----------
 export function KnowledgeView() {
   return (
     <div className="space-y-4">
-      <Sections list={JEEVANA} />
       <RefLinks title="చదవడానికి — ఉచిత గ్రంథాలు" list={KNOWLEDGE_REFS} />
       <Sections list={KNOWLEDGE} />
       <Row
@@ -932,7 +932,6 @@ export function KnowledgeView() {
         sub="శ్లోకాలు, సంగీతం, తరగతులు"
         href="/learn-teach"
       />
-      <NityaBhakti />
     </div>
   );
 }
