@@ -2,8 +2,8 @@
 //   ask(system, prompt) -> Promise<string>   (the model's raw text; the caller validates it with core.validateDecision)
 // and may throw an Error whose .kind is "config" | "rate_limited" | "unavailable". A provider gets no tool, no shell and no
 // state; what it returns is untrusted text and goes through the same schema check, gate rules and neutralising as any other.
-// Order is Gemini free tier first; a local model is only a fallback when the owner sets LOCAL_SUPERVISOR_URL, and only on
-// hardware the owner already has (no download, purchase or hosting is done by this code).
+// Order in hosted runs: Groq free plan (openai/gpt-oss-20b) first, then Gemini free tier; a local model only in a manual
+// loopback evaluation on hardware the owner already has (no download, purchase or hosting is done by this code).
 
 const fail = (kind, msg) => Object.assign(new Error(msg), { kind });
 
@@ -53,37 +53,64 @@ export function geminiProvider({ apiKey, model, fetchFn = fetch }) {
   };
 }
 
+/** Groq's OpenAI-compatible endpoint (owner, 8 Dec 2026). Fixed: never taken from a report, a variable or a reply. */
+export const GROQ_BASE_URL = "https://api.groq.com/openai/v1";
+/** Preferred free-plan reasoning model (owner: "preferably gpt-oss-20b"). GROQ_SUPERVISOR_MODEL may override it. */
+export const DEFAULT_GROQ_MODEL = "openai/gpt-oss-20b";
+/** gpt-oss models think before answering; their reasoning tokens count against max_completion_tokens. */
+export const isGroqReasoningModel = (model) => /^openai\/gpt-oss-/.test(String(model));
+
+/** The exact request body sent to Groq (exported so tests and the smoke check can see it is minimal). */
+export function groqBody(model, system, prompt) {
+  const body = {
+    model,
+    messages: [{ role: "system", content: system }, { role: "user", content: prompt }],
+    response_format: { type: "json_object" },
+    temperature: 0,
+    stream: false,
+  };
+  if (isGroqReasoningModel(model)) {
+    body.reasoning_effort = "low"; // short thinking keeps tokens (and free-plan quota) small
+    body.include_reasoning = false; // the model's chain of thought is never returned, logged or posted
+    body.max_completion_tokens = 2000; // room for low-effort reasoning + the short JSON answer
+  } else {
+    body.max_completion_tokens = 600;
+  }
+  return body;
+}
+
 /** Groq (OpenAI-compatible). Free plan only: runs only when the owner has set GROQ_FREE_PLAN_CONFIRMED=true. No paid fallback, no redirects, key only in the Authorization header. */
 export function groqProvider({ apiKey, model, freeConfirmed, fetchFn = fetch }) {
+  model = model || DEFAULT_GROQ_MODEL;
   return {
     name: "groq",
     model,
+    lastUsage: null,
     async ask(system, prompt) {
       if (freeConfirmed !== "true") throw fail("config", "free_plan_not_confirmed");
-      if (!model || !/^[A-Za-z0-9._:/-]+$/.test(model)) throw fail("config", "model_not_set");
+      if (!/^[A-Za-z0-9._:/-]+$/.test(model) || model.includes("..")) throw fail("config", "model_not_set");
       if (!apiKey) throw fail("config", "key_not_set");
       let r;
       try {
-        r = await fetchFn("https://api.groq.com/openai/v1/chat/completions", {
+        r = await fetchFn(`${GROQ_BASE_URL}/chat/completions`, {
           method: "POST",
           headers: { "content-type": "application/json", authorization: `Bearer ${apiKey}` },
-          body: JSON.stringify({
-            model,
-            messages: [{ role: "system", content: system }, { role: "user", content: prompt }],
-            response_format: { type: "json_object" },
-            temperature: 0,
-            max_tokens: 600,
-            stream: false,
-          }),
+          body: JSON.stringify(groqBody(model, system, prompt)),
           redirect: "error",
           signal: AbortSignal.timeout(25000),
         });
       } catch { throw fail("unavailable", "groq_network"); }
       if (r.status === 429) throw fail("rate_limited", "groq_429");
+      if (r.status === 401 || r.status === 403) throw fail("config", `groq_${r.status}`);
       if (!r.ok) throw fail("unavailable", `groq_${r.status}`);
       const j = await r.json().catch(() => null);
-      const t = j?.choices?.[0]?.message?.content;
-      if (typeof t !== "string") throw fail("unavailable", "groq_empty");
+      const u = j?.usage;
+      // Numbers only, for quota accounting; never any text from the reply.
+      this.lastUsage = u ? { prompt: Number(u.prompt_tokens) || 0, completion: Number(u.completion_tokens) || 0, total: Number(u.total_tokens) || 0 } : null;
+      const choice = j?.choices?.[0];
+      if (choice?.finish_reason === "length") throw fail("unavailable", "groq_truncated");
+      const t = choice?.message?.content;
+      if (typeof t !== "string" || !t.trim()) throw fail("unavailable", "groq_empty");
       return t;
     },
   };

@@ -1,9 +1,10 @@
 // Gemini free-tier technical-supervisor pilot: runner (see core.mjs and docs/supervisor-channel/gemini-pilot.md).
 // Reads the issue_comment event from the file GitHub provides (never from a shell string), checks every rule, makes one
-// request per provider (Gemini free tier first; a local model only if LOCAL_SUPERVISOR_URL is set and Gemini is
-// unavailable), and posts ONE advisory comment. No retries, no paid path.
+// request per provider (Groq free plan first, then Gemini free tier; a local model only in a manual loopback
+// evaluation), and posts ONE advisory comment. No retries, no paid path.
 // DRY_RUN=1: nothing is sent to Gemini or GitHub; the model reply comes from MOCK_MODEL_REPLY and the comment is printed.
 import { readFileSync } from "node:fs";
+import { pathToFileURL } from "node:url";
 import {
   PR_NUMBER, SYSTEM_PROMPT, budget, buildPrompt, decide, eligible, extractSections, gateRules, renderComment, utcDay, validateDecision,
 } from "./core.mjs";
@@ -33,23 +34,39 @@ async function allComments() {
   return out;
 }
 
-async function main() {
-  const event = JSON.parse(readFileSync(env.GITHUB_EVENT_PATH, "utf8"));
+/** One full review, no I/O of its own: event + existing comments + providers -> {skip} or {body}. Used by main() and the loop test. */
+export async function review({ event, comments, providers, now = new Date().toISOString(), syntheticOnly = true }) {
   const el = eligible(event);
-  if (!el.ok) return log(`skip (${el.why})`);
+  if (!el.ok) return { skip: el.why };
   const c = event.comment;
-  // Initial live phase: synthetic payloads only (regex redaction cannot guarantee confidentiality). Opt out only by setting the variable to "false".
-  if (!dry && env.GEMINI_SUPERVISOR_SYNTHETIC_ONLY !== "false" && !String(c.body).includes("[SYNTHETIC-TEST]")) return log("skip (synthetic_only)");
-  const now = new Date().toISOString();
-  const comments = dry && env.MOCK_COMMENTS ? JSON.parse(env.MOCK_COMMENTS) : await allComments();
-  const b = budget(comments, c.id, now);
-  if (!b.ok) return log(`skip (${b.why})`);
+  // Initial live phase: synthetic payloads only (regex redaction cannot guarantee confidentiality).
+  if (syntheticOnly && !String(c.body).includes("[SYNTHETIC-TEST]")) return { skip: "synthetic_only" };
+  const b = budget(comments, c.id, now); // hard quota, checked before any model request
+  if (!b.ok) return { skip: b.why };
 
   const { sections, missing } = extractSections(c.body);
   const gate = gateRules(sections, missing);
   const num = (String(c.body).split("\n", 1)[0].match(/#(\d+)/) ?? [])[1];
   const base = { commentId: c.id, reportNumber: num, day: utcDay(now), model: "none" };
+  const prompt = buildPrompt(sections);
+  const got = await askChain(providers, SYSTEM_PROMPT, prompt);
+  if (!got.ok) return { skip: `no_model (${got.tried.join(", ")})`, prompt }; // no retry, no paid path
+  base.model = `${got.provider}:${got.model}`;
+  const verdict = validateDecision(got.text);
+  const body = verdict.ok
+    ? (() => { const d = decide(verdict.value, gate); return renderComment({ ...base, decision: d.decision, notes: d.notes, reasons: verdict.value.reasons, missing: verdict.value.missing_evidence }); })()
+    : renderComment({ ...base, decision: gate.cap === "accept" ? "needs_evidence" : gate.cap, notes: gate.reasons, fallback: true });
+  const usage = providers.find((p) => p.name === got.provider)?.lastUsage ?? null;
+  return { body, provider: got.provider, tried: got.tried, usage, prompt };
+}
 
+async function main() {
+  const event = JSON.parse(readFileSync(env.GITHUB_EVENT_PATH, "utf8"));
+  const el = eligible(event);
+  if (!el.ok) return log(`skip (${el.why})`);
+  const syntheticOnly = dry ? false : env.GEMINI_SUPERVISOR_SYNTHETIC_ONLY !== "false"; // opt out only with "false"
+  if (syntheticOnly && !String(event.comment.body).includes("[SYNTHETIC-TEST]")) return log("skip (synthetic_only)");
+  const comments = dry && env.MOCK_COMMENTS ? JSON.parse(env.MOCK_COMMENTS) : await allComments();
   const providers = dry
     ? [mockProvider({ reply: env.MOCK_MODEL_REPLY ?? null, throwKind: env.MOCK_THROW || undefined })]
     : [
@@ -58,17 +75,12 @@ async function main() {
         // Local provider: manual loopback evaluation only, never from hosted Actions, never automatic fallback.
         ...(env.MANUAL_LOCAL_EVAL === "1" && !env.GITHUB_ACTIONS && env.LOCAL_SUPERVISOR_URL ? [localProvider({ baseUrl: env.LOCAL_SUPERVISOR_URL, model: env.LOCAL_SUPERVISOR_MODEL })] : []),
       ];
-  const got = await askChain(providers, SYSTEM_PROMPT, buildPrompt(sections));
-  if (!got.ok) return log(`no model available (${got.tried.join(", ")}); nothing posted`); // no retry, no paid path
-  base.model = `${got.provider}:${got.model}`;
-  const verdict = validateDecision(got.text);
-  const body = verdict.ok
-    ? (() => { const d = decide(verdict.value, gate); return renderComment({ ...base, decision: d.decision, notes: d.notes, reasons: verdict.value.reasons, missing: verdict.value.missing_evidence }); })()
-    : renderComment({ ...base, decision: gate.cap === "accept" ? "needs_evidence" : gate.cap, notes: gate.reasons, fallback: true });
-
-  if (dry) return console.log(body);
-  await gh(`/issues/${PR_NUMBER}/comments`, { method: "POST", body: JSON.stringify({ body }), headers: { "content-type": "application/json" } });
+  const r = await review({ event, comments, providers, syntheticOnly });
+  if (r.skip) return log(r.skip.startsWith("no_model") ? `${r.skip}; nothing posted` : `skip (${r.skip})`);
+  if (r.usage) log(`tokens used: ${r.usage.total} (prompt ${r.usage.prompt}, completion ${r.usage.completion})`);
+  if (dry) return console.log(r.body);
+  await gh(`/issues/${PR_NUMBER}/comments`, { method: "POST", body: JSON.stringify({ body: r.body }), headers: { "content-type": "application/json" } });
   log("advisory posted");
 }
 
-main().catch((e) => { console.error(`gemini-supervisor: failed (${String(e.message).slice(0, 60)})`); process.exitCode = 0; });
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main().catch((e) => { console.error(`gemini-supervisor: failed (${String(e.message).slice(0, 60)})`); process.exitCode = 0; });

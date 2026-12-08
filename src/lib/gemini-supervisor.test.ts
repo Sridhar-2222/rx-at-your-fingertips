@@ -288,7 +288,7 @@ describe("groq provider (mocked, no network)", () => {
   const ok = (body: unknown, status = 200) => async () => new Response(JSON.stringify(body), { status });
   test("refuses without free-plan confirmation, model or key", async () => {
     const mk = (o: Record<string, unknown>) => prov.groqProvider({ apiKey: "k", model: "m", freeConfirmed: "true", fetchFn: ok({}), ...o });
-    for (const o of [{ freeConfirmed: undefined }, { model: "" }, { apiKey: "" }]) await expect(mk(o).ask("s", "p")).rejects.toMatchObject({ kind: "config" });
+    for (const o of [{ freeConfirmed: undefined }, { model: "../x" }, { model: "a b" }, { apiKey: "" }]) await expect(mk(o).ask("s", "p")).rejects.toMatchObject({ kind: "config" });
   });
   test("sends the key only in the Authorization header, no redirect, and returns the text", async () => {
     let seen: any;
@@ -303,5 +303,43 @@ describe("groq provider (mocked, no network)", () => {
     const mk = (s: number) => prov.groqProvider({ apiKey: "k", model: "m", freeConfirmed: "true", fetchFn: ok({}, s) });
     await expect(mk(429).ask("s", "p")).rejects.toMatchObject({ kind: "rate_limited" });
     await expect(mk(500).ask("s", "p")).rejects.toMatchObject({ kind: "unavailable" });
+  });
+});
+
+describe("groq gpt-oss-20b integration (owner, 8 Dec 2026)", () => {
+  test("fixed base URL and default free-plan reasoning model", () => {
+    expect(prov.GROQ_BASE_URL).toBe("https://api.groq.com/openai/v1");
+    expect(prov.DEFAULT_GROQ_MODEL).toBe("openai/gpt-oss-20b");
+    expect(prov.groqProvider({ apiKey: "k", freeConfirmed: "true" }).model).toBe("openai/gpt-oss-20b");
+    expect(prov.groqProvider({ apiKey: "k", model: "other/model", freeConfirmed: "true" }).model).toBe("other/model");
+  });
+  test("reasoning models get low effort, hidden reasoning and room for reasoning tokens", () => {
+    const b = prov.groqBody("openai/gpt-oss-20b", "s", "u");
+    expect(b.reasoning_effort).toBe("low");
+    expect(b.include_reasoning).toBe(false);
+    expect(b.max_completion_tokens).toBe(2000);
+    const plain = prov.groqBody("llama-x", "s", "u");
+    expect(plain.reasoning_effort).toBeUndefined();
+    expect(plain.include_reasoning).toBeUndefined();
+  });
+  test("truncated, empty and auth-refused replies never become advisories", async () => {
+    const r = (status: number, body: unknown) => async () => new Response(JSON.stringify(body), { status });
+    const mk = (f: any) => prov.groqProvider({ apiKey: "k", freeConfirmed: "true", fetchFn: f });
+    await expect(mk(r(200, { choices: [{ finish_reason: "length", message: { content: "{" } }] })).ask("s", "u")).rejects.toMatchObject({ kind: "unavailable", message: "groq_truncated" });
+    await expect(mk(r(200, { choices: [{ finish_reason: "stop", message: { content: "  " } }] })).ask("s", "u")).rejects.toMatchObject({ kind: "unavailable" });
+    await expect(mk(r(401, {})).ask("s", "u")).rejects.toMatchObject({ kind: "config" });
+  });
+  test("offline Claude -> Groq -> advisory loop passes every check", () => {
+    const out = spawnSync("node", ["scripts/gemini-supervisor/loop-test.mjs"], { env: { PATH: process.env.PATH ?? "" }, encoding: "utf8" });
+    expect(out.status).toBe(0);
+    expect(out.stdout).not.toContain("FAIL");
+    expect(out.stdout).toMatch(/loop test: (\d+)\/\1 passed/);
+  });
+  test("loop-test workflow: read-only, no PR-event trigger, live step gated by two owner variables", () => {
+    const y = readFileSync(".github/workflows/supervisor-loop-test.yml", "utf8");
+    expect(y).toMatch(/permissions:\s*\n\s+contents: read\s*\n/);
+    expect(y).not.toMatch(/issues: write|pull-requests: write|pull_request_target|issue_comment/);
+    expect(y).toContain("vars.GROQ_FREE_PLAN_CONFIRMED == 'true' && vars.GROQ_SMOKE_APPROVED == 'true'");
+    expect(y).not.toMatch(/echo .*GROQ_API_KEY|set -x/);
   });
 });
