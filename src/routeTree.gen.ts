@@ -130,6 +130,7 @@ import { Route as ApiGemmaReadRouteImport } from './routes/api/gemma-read'
 import { Route as ApiGoRouteImport } from './routes/api/go'
 import { Route as ApiLiveTokenRouteImport } from './routes/api/live-token'
 import { Route as ApiOpenaiReadRouteImport } from './routes/api/openai-read'
+import { Route as ApiPinRouteImport } from './routes/api/pin'
 import { Route as ApiPushAckRouteImport } from './routes/api/push-ack'
 import { Route as ApiPushBizOrderRouteImport } from './routes/api/push-biz-order'
 import { Route as ApiPushKeyRouteImport } from './routes/api/push-key'
@@ -187,7 +188,9 @@ import { Route as StockChecklistRouteImport } from './routes/stock.checklist'
 import { Route as StockStatusRouteImport } from './routes/stock.status'
 import { Route as TalkBizRouteImport } from './routes/talk.$biz'
 import { Route as TempleConsultRouteImport } from './routes/temple_.consult'
+import { Route as TempleJyotishaRouteImport } from './routes/temple_.jyotisha'
 import { Route as TempleSpaceRouteImport } from './routes/temple_.space'
+import { Route as TempleYatraRouteImport } from './routes/temple_.yatra'
 import { Route as AuthenticatedBizExecAdminRouteImport } from './routes/_authenticated/biz-exec_.admin'
 import { Route as AuthenticatedBizIdRouteImport } from './routes/_authenticated/biz_.$id'
 import { Route as AuthenticatedCustomerAppSaveRouteImport } from './routes/_authenticated/customer-app_.save'
@@ -873,6 +876,11 @@ const ApiOpenaiReadRoute = ApiOpenaiReadRouteImport.update({
   path: '/api/openai-read',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPinRoute = ApiPinRouteImport.update({
+  id: '/api/pin',
+  path: '/api/pin',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPushAckRoute = ApiPushAckRouteImport.update({
   id: '/api/push-ack',
   path: '/api/push-ack',
@@ -1158,9 +1166,19 @@ const TempleConsultRoute = TempleConsultRouteImport.update({
   path: '/temple/consult',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TempleJyotishaRoute = TempleJyotishaRouteImport.update({
+  id: '/temple_/jyotisha',
+  path: '/temple/jyotisha',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TempleSpaceRoute = TempleSpaceRouteImport.update({
   id: '/temple_/space',
   path: '/temple/space',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TempleYatraRoute = TempleYatraRouteImport.update({
+  id: '/temple_/yatra',
+  path: '/temple/yatra',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedBizExecAdminRoute =
@@ -1569,6 +1587,7 @@ export interface FileRoutesByFullPath {
   '/api/go': typeof ApiGoRoute
   '/api/live-token': typeof ApiLiveTokenRoute
   '/api/openai-read': typeof ApiOpenaiReadRoute
+  '/api/pin': typeof ApiPinRoute
   '/api/push-ack': typeof ApiPushAckRoute
   '/api/push-biz-order': typeof ApiPushBizOrderRoute
   '/api/push-key': typeof ApiPushKeyRoute
@@ -1621,7 +1640,9 @@ export interface FileRoutesByFullPath {
   '/stock/status': typeof StockStatusRoute
   '/talk/$biz': typeof TalkBizRoute
   '/temple/consult': typeof TempleConsultRoute
+  '/temple/jyotisha': typeof TempleJyotishaRoute
   '/temple/space': typeof TempleSpaceRoute
+  '/temple/yatra': typeof TempleYatraRoute
   '/dashboards/': typeof DashboardsIndexRoute
   '/demo/': typeof DemoIndexRoute
   '/p/': typeof PIndexRoute
@@ -1799,6 +1820,7 @@ export interface FileRoutesByTo {
   '/api/go': typeof ApiGoRoute
   '/api/live-token': typeof ApiLiveTokenRoute
   '/api/openai-read': typeof ApiOpenaiReadRoute
+  '/api/pin': typeof ApiPinRoute
   '/api/push-ack': typeof ApiPushAckRoute
   '/api/push-biz-order': typeof ApiPushBizOrderRoute
   '/api/push-key': typeof ApiPushKeyRoute
@@ -1851,7 +1873,9 @@ export interface FileRoutesByTo {
   '/stock/status': typeof StockStatusRoute
   '/talk/$biz': typeof TalkBizRoute
   '/temple/consult': typeof TempleConsultRoute
+  '/temple/jyotisha': typeof TempleJyotishaRoute
   '/temple/space': typeof TempleSpaceRoute
+  '/temple/yatra': typeof TempleYatraRoute
   '/dashboards': typeof DashboardsIndexRoute
   '/demo': typeof DemoIndexRoute
   '/p': typeof PIndexRoute
@@ -2031,6 +2055,7 @@ export interface FileRoutesById {
   '/api/go': typeof ApiGoRoute
   '/api/live-token': typeof ApiLiveTokenRoute
   '/api/openai-read': typeof ApiOpenaiReadRoute
+  '/api/pin': typeof ApiPinRoute
   '/api/push-ack': typeof ApiPushAckRoute
   '/api/push-biz-order': typeof ApiPushBizOrderRoute
   '/api/push-key': typeof ApiPushKeyRoute
@@ -2083,7 +2108,9 @@ export interface FileRoutesById {
   '/stock/status': typeof StockStatusRoute
   '/talk/$biz': typeof TalkBizRoute
   '/temple_/consult': typeof TempleConsultRoute
+  '/temple_/jyotisha': typeof TempleJyotishaRoute
   '/temple_/space': typeof TempleSpaceRoute
+  '/temple_/yatra': typeof TempleYatraRoute
   '/dashboards/': typeof DashboardsIndexRoute
   '/demo/': typeof DemoIndexRoute
   '/p/': typeof PIndexRoute
@@ -2263,6 +2290,7 @@ export interface FileRouteTypes {
     | '/api/go'
     | '/api/live-token'
     | '/api/openai-read'
+    | '/api/pin'
     | '/api/push-ack'
     | '/api/push-biz-order'
     | '/api/push-key'
@@ -2315,7 +2343,9 @@ export interface FileRouteTypes {
     | '/stock/status'
     | '/talk/$biz'
     | '/temple/consult'
+    | '/temple/jyotisha'
     | '/temple/space'
+    | '/temple/yatra'
     | '/dashboards/'
     | '/demo/'
     | '/p/'
@@ -2493,6 +2523,7 @@ export interface FileRouteTypes {
     | '/api/go'
     | '/api/live-token'
     | '/api/openai-read'
+    | '/api/pin'
     | '/api/push-ack'
     | '/api/push-biz-order'
     | '/api/push-key'
@@ -2545,7 +2576,9 @@ export interface FileRouteTypes {
     | '/stock/status'
     | '/talk/$biz'
     | '/temple/consult'
+    | '/temple/jyotisha'
     | '/temple/space'
+    | '/temple/yatra'
     | '/dashboards'
     | '/demo'
     | '/p'
@@ -2724,6 +2757,7 @@ export interface FileRouteTypes {
     | '/api/go'
     | '/api/live-token'
     | '/api/openai-read'
+    | '/api/pin'
     | '/api/push-ack'
     | '/api/push-biz-order'
     | '/api/push-key'
@@ -2776,7 +2810,9 @@ export interface FileRouteTypes {
     | '/stock/status'
     | '/talk/$biz'
     | '/temple_/consult'
+    | '/temple_/jyotisha'
     | '/temple_/space'
+    | '/temple_/yatra'
     | '/dashboards/'
     | '/demo/'
     | '/p/'
@@ -2887,6 +2923,7 @@ export interface RootRouteChildren {
   ApiGoRoute: typeof ApiGoRoute
   ApiLiveTokenRoute: typeof ApiLiveTokenRoute
   ApiOpenaiReadRoute: typeof ApiOpenaiReadRoute
+  ApiPinRoute: typeof ApiPinRoute
   ApiPushAckRoute: typeof ApiPushAckRoute
   ApiPushBizOrderRoute: typeof ApiPushBizOrderRoute
   ApiPushKeyRoute: typeof ApiPushKeyRoute
@@ -2939,7 +2976,9 @@ export interface RootRouteChildren {
   StockStatusRoute: typeof StockStatusRoute
   TalkBizRoute: typeof TalkBizRoute
   TempleConsultRoute: typeof TempleConsultRoute
+  TempleJyotishaRoute: typeof TempleJyotishaRoute
   TempleSpaceRoute: typeof TempleSpaceRoute
+  TempleYatraRoute: typeof TempleYatraRoute
   DashboardsIndexRoute: typeof DashboardsIndexRoute
   DemoIndexRoute: typeof DemoIndexRoute
   PIndexRoute: typeof PIndexRoute
@@ -3800,6 +3839,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiOpenaiReadRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/pin': {
+      id: '/api/pin'
+      path: '/api/pin'
+      fullPath: '/api/pin'
+      preLoaderRoute: typeof ApiPinRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/push-ack': {
       id: '/api/push-ack'
       path: '/api/push-ack'
@@ -4199,11 +4245,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TempleConsultRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/temple_/jyotisha': {
+      id: '/temple_/jyotisha'
+      path: '/temple/jyotisha'
+      fullPath: '/temple/jyotisha'
+      preLoaderRoute: typeof TempleJyotishaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/temple_/space': {
       id: '/temple_/space'
       path: '/temple/space'
       fullPath: '/temple/space'
       preLoaderRoute: typeof TempleSpaceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/temple_/yatra': {
+      id: '/temple_/yatra'
+      path: '/temple/yatra'
+      fullPath: '/temple/yatra'
+      preLoaderRoute: typeof TempleYatraRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/biz-exec_/admin': {
@@ -4852,6 +4912,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiGoRoute: ApiGoRoute,
   ApiLiveTokenRoute: ApiLiveTokenRoute,
   ApiOpenaiReadRoute: ApiOpenaiReadRoute,
+  ApiPinRoute: ApiPinRoute,
   ApiPushAckRoute: ApiPushAckRoute,
   ApiPushBizOrderRoute: ApiPushBizOrderRoute,
   ApiPushKeyRoute: ApiPushKeyRoute,
@@ -4904,7 +4965,9 @@ const rootRouteChildren: RootRouteChildren = {
   StockStatusRoute: StockStatusRoute,
   TalkBizRoute: TalkBizRoute,
   TempleConsultRoute: TempleConsultRoute,
+  TempleJyotishaRoute: TempleJyotishaRoute,
   TempleSpaceRoute: TempleSpaceRoute,
+  TempleYatraRoute: TempleYatraRoute,
   DashboardsIndexRoute: DashboardsIndexRoute,
   DemoIndexRoute: DemoIndexRoute,
   PIndexRoute: PIndexRoute,

@@ -60,7 +60,7 @@ describe("Sanatana AI (issue #537)", () => {
     const bgs = Object.values(PALETTES).map((p) => p.band);
     expect(new Set(bgs).size).toBe(bgs.length);
     expect(paletteOf("mahadev")).toBe(PALETTES.mahadev);
-    expect(paletteOf("pujari")).toBe(PALETTES.mahadev);
+    expect(paletteOf("pujari")).toBe(PALETTES.pujari);
     expect(paletteOf("live")).toBe(PALETTES.darshan);
     expect(paletteOf("special")).toBe(PALETTES.programs);
     for (const p of Object.values(PALETTES)) {

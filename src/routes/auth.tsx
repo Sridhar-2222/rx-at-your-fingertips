@@ -1,3 +1,4 @@
+import { PinSignIn } from "@/components/pin-forms";
 import { privateTask } from "@/lib/benefit-navigation";
 import { inNativeApp } from "@/lib/native-app";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
@@ -181,6 +182,9 @@ function AuthPage() {
           </div>
         )}
 
+        {!checking && !offline && step === "email" && (
+          <PinSignIn onSignedIn={() => void navigate({ to: dest, search: task ? { task } : {}, replace: true })} />
+        )}
         {!checking && !offline && step === "email" && (
           <section className="space-y-3 rounded-2xl border-2 border-primary bg-primary/5 p-4">
             <h2 className="text-xl font-bold">{t(authUi.waTitle)}</h2>
