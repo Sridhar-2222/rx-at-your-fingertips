@@ -16,7 +16,7 @@ as $$
     '/vault', '/vault/saved', '/vault/documents', '/vault/shops', '/p',
     '/chemist', '/doctor', '/hospital', '/hospital-desk', '/patient-register', '/patient-orders', '/my-shops',
     '/transport', '/customer-app', '/gst-invoice', '/sanatana-drive', '/rx-desk',
-    '/work/me', '/work/hire', '/jobzone', '/screens', '/circles', '/temple/space'
+    '/work', '/work/me', '/work/hire', '/jobzone', '/screens', '/circles', '/temple/space'
   )
   or coalesce(p_path, '') ~ '^/vault/r/(chemist|hospital|doctor|patient|driver|passenger|owner|customer)$';
 $$;
