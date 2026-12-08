@@ -145,10 +145,10 @@ export const pendingItems = {
     ),
   },
   prescription: {
-    status: "build",
+    status: "test",
     text: p(
-      "Enable and test prescription handwriting reading; automatic prescription reading is currently off.",
-      "ప్రిస్క్రిప్షన్ చేతిరాత చదవడాన్ని ప్రారంభించి పరీక్షించడం; ప్రస్తుతం ఆటోమేటిక్ చదవడం ఆఫ్‌లో ఉంది.",
+      "Test prescription reading with Google's AI on real handwriting; it is built (patient's agreement tick, every line confirmed by a person) but not yet tried on a phone.",
+      "Google AI తో ప్రిస్క్రిప్షన్ చదవడాన్ని నిజమైన చేతిరాతపై పరీక్షించడం; ఇది తయారైంది (రోగి అంగీకారం టిక్, ప్రతి వరుసను ఒకరు నిర్ధారిస్తారు) కానీ ఇంకా ఫోన్‌లో ప్రయత్నించలేదు.",
     ),
   },
   location: {
@@ -280,7 +280,7 @@ export const pendingHow = {
   allVaultButtons: { who: ["claude", "owner"], how: p("Prepared as GitHub change #64. Claude can review and bring it into the app, or you can merge it on GitHub.", "GitHub change #64గా సిద్ధంగా ఉంది. Claude సమీక్షించి యాప్‌లో చేర్చగలదు, లేదా మీరు GitHubలో merge చేయవచ్చు.") },
   searchAi: { who: ["outside", "owner", "claude"], how: p("AI answers need a paid AI service key and facts supplied by each hospital. You approve the cost, hospitals send accurate information, and Claude builds the answers from that.", "AI సమాధానాలకు చెల్లింపు AI service కీ, ప్రతి ఆసుపత్రి ఇచ్చే నిజమైన వివరాలు కావాలి. మీరు ఖర్చును ఆమోదించాలి, ఆసుపత్రులు సరైన సమాచారం ఇవ్వాలి. దాని ఆధారంగా Claude సమాధానాలు రూపొందిస్తుంది.") },
   searchAccess: { who: ["claude", "owner"], how: p("Prepared as GitHub change #61. Claude can review and bring it into the app, or you can merge it on GitHub.", "GitHub change #61గా సిద్ధంగా ఉంది. Claude సమీక్షించి యాప్‌లో చేర్చగలదు, లేదా మీరు GitHubలో merge చేయవచ్చు.") },
-  prescription: { who: ["owner", "outside", "claude"], how: p("You decide whether to switch it on. It needs patient-data terms reviewed by a lawyer, a reader you approve, and a pharmacist or doctor to check accuracy. Claude builds the switch and tests it after that.", "దీన్ని ప్రారంభించాలా అనేది మీరు నిర్ణయించాలి. రోగి సమాచారం నిబంధనలను న్యాయవాది సమీక్షించాలి, మీరు రీడర్‌ను ఆమోదించాలి, ఖచ్చితత్వాన్ని ఫార్మసిస్ట్ లేదా డాక్టర్ పరీక్షించాలి. ఆ తర్వాత Claude ప్రారంభించే నియంత్రణను తయారు చేసి పరీక్షిస్తుంది.") },
+  prescription: { who: ["owner", "outside"], how: p("You switched it on (8 Dec 2026, Google's free AI). Still open: a pharmacist or doctor checks its accuracy on real prescriptions, and a lawyer reviews the patient-data terms. Try a few prescriptions on a phone and say what it got wrong.", "మీరు దీన్ని ప్రారంభించారు (8 డిసెంబర్ 2026, Google ఉచిత AI). ఇంకా మిగిలినవి: నిజమైన ప్రిస్క్రిప్షన్లపై దీని ఖచ్చితత్వాన్ని ఫార్మసిస్ట్ లేదా డాక్టర్ పరీక్షించాలి, రోగి సమాచారం నిబంధనలను న్యాయవాది సమీక్షించాలి. ఫోన్‌లో కొన్ని ప్రిస్క్రిప్షన్లు ప్రయత్నించి, ఏది తప్పుగా చదివిందో చెప్పండి.") },
   location: { who: ["claude", "outside"], how: p("Claude can build delivery requests and delivery status. Live tracking of a delivery needs a paid maps or tracking service from outside, which is optional for the pilot.", "Claude డెలివరీ అభ్యర్థనలు, డెలివరీ స్థితిని తయారు చేయగలదు. డెలివరీ ప్రత్యక్ష ట్రాకింగ్‌కు బయట చెల్లింపు maps లేదా tracking service కావాలి; పైలట్‌లో అది ఐచ్ఛికం.") },
   locationTest: { who: ["owner", "outside"], how: p("A patient and a chemist test sharing a confirmed location and a voice message on a real phone. Report anything that fails.", "రోగి, కెమిస్ట్ నిజమైన ఫోన్‌లో నిర్ధారించిన లొకేషన్, వాయిస్ సందేశం పంచుకోవడాన్ని పరీక్షించాలి. ఏదైనా పనిచేయకపోతే తెలియజేయండి.") },
   reminders: { who: ["outside", "owner", "claude"], how: p("WhatsApp reminders need a Meta-approved message template and the patient's verified phone number and opt-in. You manage the WhatsApp Business account. Claude builds the schedule and the opt-in.", "WhatsApp గుర్తుచేతలకు Meta ఆమోదించిన message template, రోగి నిర్ధారించిన ఫోన్ నంబర్, వారి అంగీకారం కావాలి. మీరు WhatsApp Business ఖాతాను నిర్వహించాలి. Claude షెడ్యూల్, అంగీకార సదుపాయాన్ని తయారు చేస్తుంది.") },

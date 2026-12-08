@@ -4,6 +4,7 @@ import { patientJoinMessage } from "@/lib/whatsapp-share";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { SiteShell } from "@/components/site-shell";
+import { ShopHoursCard } from "@/components/shop-hours";
 import { LoadError } from "@/components/load-error";
 import { posterUi } from "@/lib/shop-poster";
 import { SharedWithShop } from "@/components/vault-share";
@@ -58,6 +59,7 @@ function PatientOrdersPage() {
                 {t(psUi.adminOnlyQr)}
               </p>
             )}
+            <ShopHoursCard business={biz.business_id} isAdmin={biz.role === "owner" || biz.role === "admin"} />
             <Incoming business={biz.business_id} />
             <SharedWithShop business={biz.business_id} />
           </>

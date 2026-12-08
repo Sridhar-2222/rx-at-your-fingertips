@@ -16,7 +16,7 @@ export type CandidateLine = {
   frequency: string | null;
   duration: string | null;
   field_confidence: Partial<Record<RxField, number>>;
-  evidence: { page?: number; box?: [number, number, number, number] | undefined; unreadable?: RxField[]; script?: Script };
+  evidence: { page?: number; box?: [number, number, number, number] | undefined; unreadable?: RxField[]; script?: Script; reader?: string };
   source: "manual" | "ocr";
 };
 
