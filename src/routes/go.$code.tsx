@@ -26,6 +26,9 @@ function GoPage() {
     try {
       const r = await fetch("/api/go", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ code }) });
       const a = (await r.json()) as GoAnswer;
+      // An old or already-used button in the chat opens the Bharose AI home instead of a dead end (owner, 8 Dec 2026:
+      // no WhatsApp → app → WhatsApp loops). Private screens there still ask for the number + PIN.
+      if (!a.ok && a.error === "used_or_expired") { void navigate({ to: "/work", replace: true }); return; }
       if (!a.ok) { setError(a.error); return; }
       const v = await supabase.auth.verifyOtp({ token_hash: a.token_hash, type: "magiclink" });
       if (v.error || !v.data.session) { setError("account"); return; }
@@ -45,7 +48,8 @@ function GoPage() {
   }, [code, navigate]);
 
   useEffect(() => {
-    if (started.current || !validGoCode(code)) return;
+    if (!validGoCode(code)) { void navigate({ to: "/work", replace: true }); return; }
+    if (started.current) return;
     started.current = true; // the code works once; never send it twice
     void open();
   }, [code, open]);

@@ -70,7 +70,7 @@ import { handleKids, kidsActive, VOICE as KIDS_VOICE, type KidsOps, type KidsRow
 import { FAILED as CIRCLE_FAILED, handleCircle, type CircleMe, type CircleOps } from "./circle.ts";
 import { handleJobZone, type JzOps } from "./jobzone.ts";
 import { AUTO_PAUSED } from "./homemenu.ts";
-import { planEntry, roleMenu, employerAppOut, needsPref, RUN_WORD, driverNotReady, jobPageOut, JOB_PAGE, businessOut, BUSINESS_PAGE, chemistOut, CHEMIST_PAGE, type EntryPref } from "./entry.ts";
+import { planEntry, roleMenu, employerAppOut, needsPref, RUN_WORD, driverNotReady, jobPageOut, JOB_PAGE, businessOut, BUSINESS_PAGE, chemistOut, CHEMIST_PAGE, homeOut, HOME_PAGE, type EntryPref } from "./entry.ts";
 import { FAILED as IC_FAILED, POSTED as IC_POSTED, handleCircles, type IcMe, type IcOps } from "./circles.ts";
 import { handleTemple, type TempleOps, type TEvent, type Temple, type TUser } from "./temple.ts";
 import { EMERGENCY_TYPES, handleCare, type CareOps, type Hospital } from "./care.ts";
@@ -341,7 +341,7 @@ export async function processRow(id: number, deps0: Deps, env: Env) {
       return v;
     } : voiceBase;
     // v52 refactor: the same test as the old `a || b || …` chain, as one list (order of the checks does not matter: no side effects).
-    const anyService = [deps.biz, deps.jobzone, deps.temple, deps.classes, deps.icircles, deps.kids, deps.circle, deps.care, deps.chem, deps.mock, deps.chemai, deps.bizbot, deps.rolemenu, deps.bizmenu, deps.drivers, deps.waJobs, deps.hj, deps.vault, deps.jobs, deps.kaJoin, ops, seva, shops, autos, later, deps.guard].some(Boolean);
+    const anyService = [deps.biz, deps.jobzone, deps.temple, deps.classes, deps.icircles, deps.kids, deps.circle, deps.care, deps.chem, deps.mock, deps.chemai, deps.bizbot, deps.rolemenu, deps.bizmenu, deps.drivers, deps.waJobs, deps.hj, deps.vault, deps.jobs, deps.kaJoin, deps.entry, ops, seva, shops, autos, later, deps.guard].some(Boolean);
     const hookInner = anyService ? async (m: Parameters<typeof handleOps>[0], lang: Lang) => {
       // v18: a held number starts nothing (no ride search, shop, Seva or Vault step) and gets no reply.
       if (held.has(m.from)) return null;
@@ -377,6 +377,12 @@ export async function processRow(id: number, deps0: Deps, env: Env) {
           }
           const link = deps.jobLink ? await deps.jobLink(m.from, BUSINESS_PAGE).catch((e) => { deps.log("biz_link_error", { e: String(e).slice(0, 120) }); return null; }) : null;
           return [businessOut(lang, link ?? `https://rx-fingertip.lovable.app${BUSINESS_PAGE}`)];
+        }
+        // Universal entry (owner, 8 Dec 2026): Hi → one native button to the Bharose AI home, signed in when possible
+        // (a new number gets its WhatsApp-only account first); without a link the public home opens (PIN there).
+        if (plan?.kind === "home") {
+          const link = deps.jobLink ? await deps.jobLink(m.from, HOME_PAGE).catch((e) => { deps.log("home_link_error", { e: String(e).slice(0, 120) }); return null; }) : null;
+          return [homeOut(lang, link)];
         }
         // One loop (owner, Approve G): MY CHEMIST — a WhatsApp-only account if needed, then one signed-in link to My shops.
         if (plan?.kind === "chemist") {

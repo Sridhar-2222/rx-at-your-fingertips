@@ -33,7 +33,8 @@ The owner's approval is needed for every production deployment, migration and pu
 
 | Item | Approved | Notes |
 | --- | --- | --- |
-| Every Hi-list role button sends a signed-in /go link (PIN screen follows), MOCK replies with a link to /work/me?p=A3.1 | 7 Dec 2026, owner "Send all role links with sign-in to the Coordinator" | Spec: docs/handover/COORDINATOR-ROLE-LINKS.md. Needs migration 20261207170000_wa_go_role_screens (prepared, NOT applied) for /jobzone, /screens, /circles, /temple/space |
+| Every Hi-list role button sends a signed-in /go link (PIN screen follows), MOCK replies with a link to /work/me?p=A3.1 | 7 Dec 2026, owner "Send all role links with sign-in to the Coordinator" | Spec: docs/handover/COORDINATOR-ROLE-LINKS.md. Needs migration 20261208054413_wa_go_role_screens (prepared, NOT applied) for /jobzone, /screens, /circles, /temple/space |
+| **v104 reserved** (Jobs & Employers session, 8 Dec 2026): universal Hi entry — Hi (any number, new or existing, any saved role) sends ONE native cta_url button "భరోసే AI తెరవండి" → signed-in /go link to /work (Bharose AI home); no raw link in the text; link failure → same button opens public /work. /go with a used/expired/bad code now opens /work instead of a dead end | 8 Dec 2026, owner "Universal WhatsApp entry correction" | Built on branch claude/global-design-all-roles-iemewc on top of live v103 source. Needs migration 20261208054413_wa_go_role_screens (now also allows /work; NOT applied) and an app publish (go page fallback). Deno 397/397, bun 1811/1811. Coordinator deploys; then test from a brand-new number |
 | Replace the v102 chat Business menu's khata (and orders) with offer posting | 7 Dec 2026 19:04 IST, "replace its khata menu next" | Needs offer posting built first (registry gap G1); reserve a version number here before building |
 
 ## Lanes (owner, 7 Dec 2026)

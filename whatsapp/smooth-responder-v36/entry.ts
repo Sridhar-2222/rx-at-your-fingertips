@@ -32,6 +32,8 @@ export type EntryPlan =
   | { kind: "reply"; out: Out[] }
   /** v101: the Business door — the handler sends one signed-in link to the business page. */
   | { kind: "business" }
+  /** Universal entry (owner, 8 Dec 2026): Hi → one native cta_url button that opens the Bharose AI home, signed in. */
+  | { kind: "home" }
   /** One loop (owner, Approve G, 7 Dec 2026): MY CHEMIST — the handler sends one signed-in link to My shops. */
   | { kind: "chemist" }
   | { kind: "run"; run: Run; service: Service; role: Role; save: boolean };
@@ -70,6 +72,18 @@ export function workCard(lang: Lang): Out {
       { id: "ent.j.e", title: T(lang, "ఉద్యోగాలు ఇచ్చేవారు", "Employers") },
       { id: "ent.b", title: T(lang, "బిజినెస్", "Business") },
     ],
+  };
+}
+/** Universal entry: the Bharose AI home screen and its one-button welcome (no raw link in the text). */
+export const HOME_PAGE = "/work";
+export const HOME_BUTTON = "భరోసే AI తెరవండి";
+export const HOME_FALLBACK_URL = "https://rx-fingertip.lovable.app/work";
+export function homeOut(lang: Lang, link: string | null): Out {
+  return {
+    text: T(lang,
+      "🙏 నమస్తే! భరోసే AI కి స్వాగతం.\nకింది బటన్ నొక్కండి — మీ భరోసే AI హోమ్ తెరుచుకుంటుంది.",
+      "🙏 Namaste! Welcome to Bharose AI.\nTap the button below to open your Bharose AI home."),
+    cta: { button: HOME_BUTTON, url: link ?? HOME_FALLBACK_URL },
   };
 }
 /** v101: the business page — catalogue, orders, customers, khata, hiring — opened with one signed-in link. */
@@ -199,7 +213,7 @@ export function planEntry(x: EntryInput): EntryPlan | undefined {
   // v81: the auto service is paused — its words and buttons answer with one line; a saved passenger/driver role opens the menu.
   if (AUTO_PAUSED) {
     if (AUTO_WORDS.test(t)) return { kind: "reply", out: [autoPausedOut(x.lang)] };
-    if (HI_WORDS.test(t) && !x.jobsWaiting && x.pref && (x.pref.role === "passenger" || x.pref.role === "driver")) return { kind: "reply", out: homeMenu(x.lang) };
+    if (HI_WORDS.test(t) && !x.jobsWaiting) return { kind: "home" };
   }
 
   // Buttons from the entrance cards.
@@ -225,12 +239,9 @@ export function planEntry(x: EntryInput): EntryPlan | undefined {
 
   if (HI_WORDS.test(t)) {
     if (x.jobsWaiting) return undefined;
-    // v101 (owner, 7 Dec 2026): Hi always shows the work card (poster + Jobs / Employers / Business); one tap opens the page.
-    // A saved auto role (paused service) still opens the full list above. switchOut stays for SWITCH.
-    if (x.pref && (x.pref.role === "passenger" || x.pref.role === "driver") && !AUTO_PAUSED) {
-      return { kind: "run", run: ROLE_RUN[x.pref.role], service: x.pref.service, role: x.pref.role, save: false };
-    }
-    return { kind: "reply", out: [workCard(x.lang)] };
+    // Universal entry (owner, 8 Dec 2026): Hi, for new and existing numbers alike, sends ONE native button that opens
+    // the current Bharose AI home (/work). The work card stays on WORK / FEST; 0 still shows every service.
+    return { kind: "home" };
   }
   return undefined;
 }
