@@ -19,6 +19,7 @@ export interface RoutingContext {
   mode: OperationalMode;
   freeQuotaAvailable: boolean; // is free tier quota remaining?
   paidEnabled: boolean; // is paid tier configured?
+  paidLimitExceeded?: boolean; // is daily/monthly spending limit hit?
   mockMode: boolean; // are we in mock/test mode?
 }
 
@@ -63,17 +64,17 @@ export function routeRequest(context: RoutingContext): RoutingDecision {
   }
 
   if (context.mode === "hybrid") {
-    // Try free first, fall back to paid
+    // Try free first, fall back to paid, respect spending limits
     if (context.freeQuotaAvailable) {
       return {
         tier: "free",
         model: "gemini-3.8-flash",
         reason: "Hybrid mode: free tier has quota available",
       };
-    } else if (context.paidEnabled) {
+    } else if (context.paidEnabled && !context.paidLimitExceeded) {
       return {
         tier: "paid",
-        model: "gemini-3.8-flash",
+        model: "gemini-2.0-flash",
         reason: "Hybrid mode: free tier quota exhausted, using paid tier",
       };
     } else if (context.mockMode) {
@@ -82,18 +83,22 @@ export function routeRequest(context: RoutingContext): RoutingDecision {
         model: "mock",
         reason: "Hybrid mode: would use paid tier, but using mock in test mode",
       };
+    } else if (context.paidLimitExceeded) {
+      throw new Error("Hybrid mode: paid tier spending limit exceeded");
     } else {
       throw new Error("Hybrid mode: free tier exhausted, paid tier not configured");
     }
   }
 
   if (context.mode === "paid_only") {
-    if (context.paidEnabled) {
+    if (context.paidEnabled && !context.paidLimitExceeded) {
       return {
         tier: "paid",
-        model: "gemini-3.8-flash",
+        model: "gemini-2.0-flash",
         reason: "Paid Only mode: always use paid tier",
       };
+    } else if (context.paidLimitExceeded) {
+      throw new Error("Paid Only mode: spending limit exceeded");
     } else if (context.mockMode) {
       return {
         tier: "mock",

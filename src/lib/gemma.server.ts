@@ -6,9 +6,10 @@ import { resolveReaderAuthConfig } from '@/lib/automatic-photo-reading';
 import { extractGemmaText, GEMMA_MIN_RETRY_MS, GEMMA_MODEL, GEMMA_RETRY_PAUSE_MS, GEMMA_TIMEOUT_MS, GEMMA_TOTAL_BUDGET_MS, GemmaError, gemmaShouldRetry, gemmaStatus } from "@/lib/gemma-core";
 import { routeRequest, isSensitiveFeature } from "@/lib/gemini-router";
 import { hasFreeTierQuota, incrementFreeTierUsage } from "@/lib/gemini-free";
-import { isPaidTierConfigured } from "@/lib/gemini-paid";
+import { isPaidTierConfigured, getSpendingLimits, isDailyLimitExceeded, isMonthlyLimitExceeded } from "@/lib/gemini-paid";
 import { logApiUsage, estimateGeminiCost } from "@/lib/gemini-usage";
 import { isMockModeEnabled, getMockResponse } from "@/lib/gemini-mock";
+import { callGcpAi, extractGcpText, getGcpTokenCounts, estimateGcpCost } from "@/lib/gcp-ai.server";
 
 export function gemmaKey(): string | null {
   return process.env["GEMMA_API_KEY"] || process.env["GEMINI_API_KEY"] || null;
@@ -158,8 +159,22 @@ export async function callGemmaRouted(
   const freeQuotaOk = supabase ? await hasFreeTierQuota(supabase) : false;
   const paidEnabled = isPaidTierConfigured();
 
-  // For now, assume Hybrid mode (Phase 3 will add mode from spending_controls table)
-  const mode = "hybrid";
+  // Get operational mode from database (defaults to "hybrid")
+  let mode: "free_only" | "hybrid" | "paid_only" = "hybrid";
+  let paidLimitExceeded = false;
+
+  if (supabase && userId) {
+    try {
+      const limits = await getSpendingLimits(supabase, userId);
+      if (limits) {
+        mode = (limits.mode as "free_only" | "hybrid" | "paid_only") || "hybrid";
+        paidLimitExceeded = isDailyLimitExceeded(limits) || isMonthlyLimitExceeded(limits);
+      }
+    } catch (e) {
+      console.warn("[gemma-routed] failed to get spending limits:", e instanceof Error ? e.message : "unknown");
+      // Continue with defaults
+    }
+  }
 
   const decision = routeRequest({
     feature,
@@ -167,6 +182,7 @@ export async function callGemmaRouted(
     mode,
     freeQuotaAvailable: freeQuotaOk,
     paidEnabled,
+    paidLimitExceeded,
     mockMode,
   });
 
@@ -200,22 +216,41 @@ export async function callGemmaRouted(
   let errorCode: string | undefined;
 
   try {
-    // For Phase 2, we still use free tier only. Phase 3 will add paid tier support.
-    const result = await callBestFree(parts, maxOutputTokens, maxChars);
-    success = true;
-    // Estimate tokens (rough: input = parts text length / 4, output = result length / 4)
-    const inputText = parts.filter((p) => "text" in p).map((p) => ("text" in p ? p.text : "")).join(" ");
-    inputTokens = Math.ceil(inputText.length / 4);
-    outputTokens = Math.ceil(result.length / 4);
+    let result: string;
 
-    // Increment free tier quota
+    if (decision.tier === "paid") {
+      // Use Google Cloud AI for paid tier
+      const inputText = parts.filter((p) => "text" in p).map((p) => ("text" in p ? p.text : "")).join(" ");
+      const prompt = inputText;
+
+      const gcpResponse = await callGcpAi(prompt, model, maxOutputTokens, 0.7);
+      result = extractGcpText(gcpResponse);
+
+      const tokens = getGcpTokenCounts(gcpResponse);
+      inputTokens = tokens.inputTokens;
+      outputTokens = tokens.outputTokens;
+    } else {
+      // Use free tier (Gemini Developer API)
+      result = await callBestFree(parts, maxOutputTokens, maxChars);
+      // Estimate tokens (rough: input = parts text length / 4, output = result length / 4)
+      const inputText = parts.filter((p) => "text" in p).map((p) => ("text" in p ? p.text : "")).join(" ");
+      inputTokens = Math.ceil(inputText.length / 4);
+      outputTokens = Math.ceil(result.length / 4);
+    }
+
+    success = true;
+
+    // Increment free tier quota if using free tier
     if (decision.tier === "free" && supabase) {
       await incrementFreeTierUsage(supabase, 1);
     }
 
     // Log usage
     if (supabase) {
-      const cost = estimateGeminiCost(model, inputTokens, outputTokens, decision.tier as "free" | "paid");
+      const cost = decision.tier === "paid"
+        ? estimateGcpCost(inputTokens, outputTokens, model)
+        : estimateGeminiCost(model, inputTokens, outputTokens, "free");
+
       const log: Parameters<typeof logApiUsage>[1] = {
         vertical,
         feature,
