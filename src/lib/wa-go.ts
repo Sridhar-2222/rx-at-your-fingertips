@@ -44,6 +44,7 @@ export const GO_PATHS = [
   // Chemist AI in the bot (owner, 5 Dec 2026): the Rx Desk workspace; owner or employee home comes from shop membership.
   "/rx-desk",
   // Jobs on the app page (owner, 6 Dec 2026): job seeker and employer work pages.
+  "/work",
   "/work/me",
   "/work/hire",
   "/jobzone",

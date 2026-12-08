@@ -7,13 +7,13 @@ import { YatraPage } from "@/components/temple/open/open-pages";
 export const Route = createFileRoute("/temple_/yatra")({
   head: () => ({
     meta: [
-      { title: "తీర్థయాత్రల సహాయం · Sanatani AI" },
-      { name: "description", content: "Plan a pilgrimage, see temples near you and ask for help from the temple's Pujari or the Sanatani AI help team." },
+      { title: "తీర్థయాత్రల సహాయం · Temple Circles" },
+      { name: "description", content: "Plan a pilgrimage, see temples near you and ask for help from the temple's Pujari or the Temple Circles help team." },
       { name: "theme-color", content: "#f4f6ef" },
     ],
   }),
   component: () => (
-    <SiteShell brand={{ name: { en: "Sanatani AI", te: "సనాతని AI" }, to: "/temple/space" }}>
+    <SiteShell brand={{ name: { en: "Temple Circles", te: "Temple Circles" }, to: "/temple/space" }}>
       <YatraPage />
     </SiteShell>
   ),

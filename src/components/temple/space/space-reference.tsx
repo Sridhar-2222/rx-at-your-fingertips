@@ -1,7 +1,9 @@
-// Jnanam teachings (Sections) and the Jeevana Vidhanam fun list (owner, 3 Dec 2026). Content: lib/sanatana-content.ts.
-import { CONTENT_NOTE, DINACHARYA, FESTIVALS, JEEVANA_REFS, REFS_NOTE, type Ref, FUN_ACTIVITIES, PRACTICES, PRACTICE_NOTE, type Section } from "@/lib/sanatana-content";
+// జీవనం: life lessons only (owner, 8 Dec 2026: "life lessons should live there"). Temple information is under
+// పుణ్యక్షేత్రాలు, scriptures under జ్ఞానం. Content: lib/sanatana-content.ts.
+import { CONTENT_NOTE, DINACHARYA, FESTIVALS, JEEVANA, REFS_NOTE, type Ref, FUN_ACTIVITIES, PRACTICES, PRACTICE_NOTE, type Section } from "@/lib/sanatana-content";
 import { CHINTANA_DAYS, CHINTANA_KEY, DAYS, dayNow, readProgress, toggleDone, type Progress } from "@/lib/chintana";
 import { useEffect, useState } from "react";
+import { NityaBhakti } from "../nitya-bhakti";
 import { Sadhana } from "./space-sadhana";
 import { Card, GO, SOFT } from "./space-ui";
 
@@ -130,10 +132,11 @@ export function JeevanaView() {
   return (
     <div className="space-y-2">
       <Chintana />
+      <NityaBhakti />
       <Sadhana />
+      <Sections list={JEEVANA} />
       <Sections list={DINACHARYA} />
       <Sections list={FESTIVALS} />
-      <RefLinks title="ఆలయాల అధికారిక సమాచారం" list={JEEVANA_REFS} />
       <a href="/ananda" className="block">
         <Card className="!p-4 text-center">
           <p className="font-display text-xl font-bold">🎨 ఆనంద వేదిక</p>

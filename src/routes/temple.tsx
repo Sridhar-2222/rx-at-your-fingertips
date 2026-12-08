@@ -20,11 +20,11 @@ export const Route = createFileRoute("/temple")({
         ...(card
           ? [
               { property: "og:image", content: card },
-              { property: "og:title", content: "🛕 Temple Doorway · గుడి వాకిలి" },
+              { property: "og:title", content: "🛕 Temple Circles" },
               { name: "twitter:card", content: "summary_large_image" },
             ]
           : []),
-        { title: "Temple Doorway · గుడి వాకిలి — Fingertip" },
+        { title: "Temple Circles — Fingertip" },
         {
           name: "description",
           content:
