@@ -50,3 +50,45 @@ Order: F0 → F1 → F2 → F6 → F4 → F5 → F3 (media last: storage cost an
 6. A post marked public appears on the public temple page; a members-only post never does (also checked logged-out).
 7. Temple A's members cannot read temple B's feed (server-side).
 8. No regression: devotee groups, yatra groups, Pujari group behave as before (existing SQL tests 99zzk + bun tests).
+
+---
+
+# Special Events & Announcements section (ప్రత్యేక కార్యక్రమాలు) — plan v1 (8 Dec 2026)
+
+Source: comment 7532665317 on PR #743 ("OWNER REQUIREMENT", no `[SUPERVISOR→CLAUDE]` label; recorded, awaiting
+confirmation before code).
+
+## Requirement
+Permanent, default-visible section near the top of every temple homepage, **immediately after పూజారి వేదిక**; public,
+no sign-in. Pujari or a delegated manager creates, edits, publishes/unpublishes, schedules, pins, reorders, decorates
+(photos, festival banners), sets date/time/place/contact, archives expired events. Upcoming events by default; when none,
+a neutral empty state — never invented events. Shareable event links; optional consent-based reminders. Official
+announcements kept apart from devotee posts. Temple-scoped authorisation server-side; reuse existing event infrastructure.
+
+## What exists
+| Need | Exists (`20261202170000_temple_space.sql` etc.) | Gap |
+|---|---|---|
+| Special programmes + notices | `temple_space_posts` (kind special/notice; sub mala/bhiksha/annadanam/seva/pooja; title, body, place, starts_at; status published/hidden) + RSVP `temple_space_rsvp`; `SpecialView`, `PostsTool` | no end time, contact, photo/banner, pinned, order, scheduled publish, archive state; shown on its own screen, not at the top of the home |
+| Recurring programmes | `temple_space_repeats` | fine; feeds "upcoming" |
+| Live/darshan events + share codes | `temple_events` (old screen), TD codes | reuse share pattern for event links |
+| Delegation | `temple_space_delegates` (decorate, sponsors) | add activity `events` |
+| Reminders | Web Push stack (`push_subscriptions`, `/api/push-send`, `public/sw.js`) for medicine reminders | needs a temple-event reminder kind + opt-in per event; push keys still WAITING-OWNER |
+| Stale handling | stale labels (#562) | auto-archive after the event ends |
+
+## Bounded slices
+| Slice | What | DB? |
+|---|---|---|
+| E0 | Home layout: పూజారి వేదిక → **ప్రత్యేక కార్యక్రమాలు** (next 3 upcoming specials + notices from `temple_space_posts` / repeats, "See all") → rest; empty state "ఇప్పుడు ప్రత్యేక కార్యక్రమాలు లేవు" | no |
+| E1 | Event fields: ends_at, contact (no personal phone unless the Pujari enters the temple's number), banner photo, pinned, sort order, publish_at, status `draft/published/hidden/archived`; auto-archive after ends_at (or starts_at + 1 day) | additive migration |
+| E2 | Delegation activity `events`; all writes still through `temple_space_do` with temple-scoped checks | additive |
+| E3 | Shareable link `/temple/space?t=<temple>&e=<post id>` opening that event publicly + WhatsApp/share text (no medicine words) | no (needs R4 temple-in-URL) |
+| E4 | Optional reminder: "Remind me" on an event → push 1 day / 2 h before, only for people who opted in; or .ics calendar file (works without push keys) | .ics: no DB; push: additive + push keys |
+
+## Acceptance tests (phone viewport, stand-in data)
+1. Logged out, temple home: Pujari Vedika first, Special Events second, upcoming only, ordered pinned → date.
+2. No events → neutral empty state, no sample/fake event.
+3. Pujari creates a scheduled event → hidden until publish time → appears; unpublish hides it; after the end it moves to archive.
+4. A delegate with `events` can edit; without it the server refuses; delegation expires on its date.
+5. Event share link opens that event logged out; Back returns to the temple home.
+6. "Remind me" asks consent; the .ics has the right IST times; no reminder without opt-in.
+7. Devotee posts never appear in Special Events (official only).

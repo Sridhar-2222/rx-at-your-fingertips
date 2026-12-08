@@ -1,4 +1,4 @@
-# Temple Circles feature register — v4 (8 Dec 2026)
+# Temple Circles feature register — v5 (8 Dec 2026)
 
 Durable, versioned list of every Temple Circles / Sanatana AI feature that was planned, built, missed or deferred.
 **Nothing here is deleted silently.** A feature leaves this list only by a new version that records why.
@@ -51,6 +51,8 @@ Requested by the supervisor in PR #743 (round #1 addendum). Docs only: no code, 
 
 | MT-13 | Shared temple homepage controlled by Pujari + delegated managers (logo, cover, photos, themes, festival banners, official announcements, pinned updates, timings) | OWNER REQUIREMENT 8 Dec (comment 7532614735) | PARTIAL (`temple_space_home` boxes/tone/greeting, delegation decorate/sponsors) | one trusted official face of the temple | `HomeDecorTool`, `temple_space_home`, `temple_space_delegates` | PJ-02 | — | ₹0 | weekly | P1 | BUILD slices F0, F5, F6 (`temple-home-and-feed.md`) |
 | MT-14 | భక్తుల వేదిక common feed per temple: posts without prior approval, types (update/seva/question/discussion), comments, voice, video, report + moderation with reasons and audit, official vs community labels, explicit public visibility | OWNER REQUIREMENT 8 Dec (comment 7532614735); supersedes the 8 Dec "devotee posts need Pujari OK" rule pending confirmation | PARTIAL (temple group: text+photo, pending approval, 3 reports hide) | devotees talk to each other freely, safely | `temple_group_do`, `temple_group_posts`, `temple_group_reports` | circle membership | abuse, privacy (reasons, audit, visibility default members-only) | ₹0 (media: storage) | daily | P1 | BUILD slices F1→F2→F4→F3; reuse the temple-group engine, no new circle system |
+
+| MT-15 | Permanent ప్రత్యేక కార్యక్రమాలు / Special Events & Announcements section right after పూజారి వేదిక: public, upcoming by default, neutral empty state, create/edit/publish/schedule/pin/reorder/banner/archive by Pujari or delegate, share links, optional reminders | OWNER REQUIREMENT 8 Dec (comment 7532665317) | PARTIAL (`temple_space_posts` specials/notices + RSVP on a separate screen) | devotees never miss a festival or seva | `SpecialView`, `PostsTool`, `temple_space_posts` | PJ-02, R4 (temple in URL), push keys for reminders | fake/stale events (empty state, auto-archive) | ₹0 | weekly | P1 | BUILD slices E0→E1→E2→E3→E4 (`temple-home-and-feed.md`) |
 
 ## 3. భక్తుల వేదిక (Devotees' space) — independent of the Pujari
 
@@ -126,6 +128,7 @@ Requested by the supervisor in PR #743 (round #1 addendum). Docs only: no code, 
 Temple Circles (/temple/space)
 ├─ 1 పూజారి వేదిక      → Pujari Control: ఈ రోజు · నా భక్తులు · నా గుడి · సహాయకులు · పూజారుల సమూహం
 │                         (not a Pujari yet → "how to join" 3 steps)
+│  then on every temple home: ప్రత్యేక కార్యక్రమాలు (upcoming official events, pinned first; empty state if none)
 ├─ 2 మా గుడి           → temple page · ప్రత్యక్ష దర్శనం · కార్యక్రమాలు (నిత్య + ప్రత్యేక) · సేవలు · గుడి సమూహం · Ask the temple
 ├─ 3 భక్తుల వేదిక       → భక్తుల సమూహాలు · కుటుంబం · ఆనంద వేదిక · యోగా · ధ్యానం · భజన
 ├─ 4 తీర్థయాత్రల సహాయం  → యాత్ర ప్రణాళిక · దగ్గరి గుడులు · ప్రసిద్ధ క్షేత్రాలు · యాత్రా బృందాలు · సహాయం
@@ -149,6 +152,7 @@ Owner decisions needed: first Pujari approval (PJ-02), one circle engine (CI-04)
 scholar for the library (SN-03), "Every Dharma" spec (SN-16).
 
 ## Version history
+- v5, 8 Dec 2026 — MT-15 Special Events section after పూజారి వేదిక (owner requirement, comment 7532665317, awaiting label confirmation).
 - v4, 8 Dec 2026 — PG-10 open cross-temple pilgrimage space + PG-11 verified contacts (owner requirement, comment 7532637827, awaiting label confirmation); PG-07/PG-08 folded in; plan in `pilgrimage-space.md`.
 - v3, 8 Dec 2026 — MT-13 shared homepage + MT-14 community feed (owner requirement, comment 7532614735, awaiting label confirmation); DV-03 now BUILD via MT-14; plan in `temple-home-and-feed.md`.
 - v2, 8 Dec 2026 — astrology EXCLUDED (owner correction, comment 7532553919, awaiting label confirmation); palmistry BUILD (lessons); Panchangam expanded; new `traditional-sciences-library.md`.
