@@ -1,4 +1,4 @@
--- Temple Circles groups (20261208120000). Synthetic numbers only.
+-- Temple Circles groups (20261208060648). Synthetic numbers only.
 -- 919000065001 adds temple G (Pujari side), 065002 devotee in G's circle, 065003 another devotee, 065004 central editor.
 reset role;
 insert into public.temple_bot_users(phone_e164, display_name, role, language, registered_at) values

@@ -1,6 +1,6 @@
 // Temple Circles groups (owner, 8 Dec 2026: "create space for postings for temple ... pilgrimage groups, temple groups,
 // devotees and pujari group", then "Open groups, location yes, build all four"). Four kinds, one database function
-// temple_group_do (device key checked inside; migration 20261208120000_temple_groups):
+// temple_group_do (device key checked inside; migration 20261208060648_temple_groups):
 //   temple  : one per temple = its devotee circle + the Pujari side. Devotee posts wait for the Pujari's OK.
 //   devotee : open groups any signed-in devotee may start (3 a day) or join; everyone posts.
 //   yatra   : one trip; join with the organiser's 8-letter code, the organiser accepts; location only around the trip days.

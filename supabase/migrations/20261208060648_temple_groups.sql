@@ -1,6 +1,6 @@
 -- Temple Circles · groups (🟤 SX, 8 Dec 2026). ADDITIVE ONLY; nothing existing is redefined.
 -- Owner, 8 Dec 2026: "create space for postings for temple for groups for pilgrimage groups, temple groups, devotees and
--- pujari group", then "Open groups, location yes, build all four". NOT applied: needs the owner's OK after a dry run.
+-- pujari group", then "Open groups, location yes, build all four". LIVE 8 Dec 2026 (ledger 20261208060648).
 -- Four kinds:
 --   temple  : one per temple, made on first use. Members = the temple's circle (temple_space_circle) and its Pujari side
 --             (temple_space_admin). The Pujari side posts at once; a devotee's post waits for the Pujari's approval.

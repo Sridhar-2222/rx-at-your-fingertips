@@ -59,7 +59,7 @@ select t.ok('anon executes only explicitly allowed RPCs',
         'temple_space_home_public','temple_space_home_do',
         -- SX Pujari circle (20261208031325): temple_space_circle_public (count only), temple_space_circle_do (device key checked inside; members list for temple_space_admin only, names without phones).
         'temple_space_circle_public','temple_space_circle_do',
-        -- SX Temple Circles groups (20261208120000): temple_group_do (device key checked inside; never returns phone numbers).
+        -- SX Temple Circles groups (20261208060648): temple_group_do (device key checked inside; never returns phone numbers).
         'temple_group_do',
         -- drv_web_*: driver page (20261201120000). Same device-key pattern as temple_web_*: codes come from the bot (service role),
         -- only hashes are stored, and drv_web_do checks the key inside and only calls the chat's own auto_wa_driver_*_svc functions.

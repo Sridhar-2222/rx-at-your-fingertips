@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { DOORS, VIEWS } from "./sanatana";
 import { KIND_TEXT, ago, groupFormProblem, groupsOf, normalizeCode, tripLocationOpen, validCode, yatraInvite, type Group } from "./temple-groups";
 
-const sql = readFileSync("supabase/migrations/20261208120000_temple_groups.sql", "utf8");
+const sql = readFileSync("supabase/migrations/20261208060648_temple_groups.sql", "utf8");
 const g = (o: Partial<Group>): Group => ({ id: "x", kind: "devotee", name: "n", about: null, place: null, starts_on: null, ends_on: null, role: null, code: null, members: 0, last_at: null, ...o });
 
 describe("Temple Circles groups", () => {
