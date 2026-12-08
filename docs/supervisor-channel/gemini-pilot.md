@@ -5,7 +5,7 @@ Owner-approved on PR #743 (supervisor comment 7534379339, 8 Dec 2026): a zero-ad
 ## What it does
 When Claude posts a report on PR #743 (first line `[CLAUDE→SUPERVISOR]`), a GitHub Action reads it, sends **four redacted sections** (implementation status, evidence, blockers, pending work) to one free-tier Gemini request, and posts one `[GEMINI-ADVISORY]` comment: a decision (`accept`, `needs_evidence`, `blocked`, `escalate_to_owner`), short reasons, and evidence still wanted. The decision is **advisory**. It is never a gate acceptance and never an instruction; only `[SUPERVISOR→CLAUDE]` comments are.
 
-Files: `.github/workflows/gemini-supervisor.yml`, `scripts/gemini-supervisor/core.mjs` (pure rules), `scripts/gemini-supervisor/run.mjs` (runner), `src/lib/gemini-supervisor.test.ts` (19 tests, run by the existing `bun test src/lib`).
+Files: `.github/workflows/gemini-supervisor.yml`, `scripts/gemini-supervisor/core.mjs` (pure rules), `scripts/gemini-supervisor/run.mjs` (runner), `src/lib/gemini-supervisor.test.ts` (25 tests, run by the existing `bun test src/lib`), `scripts/gemini-supervisor/providers.mjs` (adapter), `scripts/gemini-supervisor/benchmark.mjs` (offline benchmark).
 
 ## Safeguards (each one tested)
 | Risk | Control |
@@ -47,7 +47,27 @@ Set `GEMINI_SUPERVISOR_ENABLED` to `false` (stops it at once), delete the secret
 Evidence so far: this session received `issue_comment` events for comments created and edited by `cloudflare-workers-and-pages[bot]` on subscribed PRs #744 and #745, so bot-authored comments do wake a subscribed session. **Not yet shown** for `github-actions[bot]` on #743: it is confirmed only by activation step 5. Claude does not act on advisory comments (they are not `[SUPERVISOR→CLAUDE]`); they are information for the supervisor.
 
 ## Test evidence (no network, no secrets)
-`bun test src/lib/gemini-supervisor.test.ts`: 19 pass, 0 fail, covering eligibility, dedup, daily cap, exchange limit, redaction, allow-list, gate rules (including prompt injection), strict schema and neutralising, comment shape, and a dry-run of the real runner with a mocked model. `bun test src/lib` (1,879 tests) passes. **Not tested:** a real Gemini request, a real GitHub Actions run, wake-up on a github-actions comment, the actual free quota. Those need the owner's key and activation.
+`bun test src/lib/gemini-supervisor.test.ts`: 25 pass, 0 fail, covering eligibility, dedup, daily cap, exchange limit, redaction, allow-list, gate rules (including prompt injection), strict schema and neutralising, comment shape, and a dry-run of the real runner with a mocked model. `bun test src/lib` (about 1,885 tests) passes. **Not tested:** a real Gemini request, a real GitHub Actions run, wake-up on a github-actions comment, the actual free quota. Those need the owner's key and activation.
+
+## Local-model fallback: evaluation (owner approved the evaluation, supervisor comment 7534463830)
+Priority stays **free Gemini cloud first**. A local model is a fallback only, only on hardware the owner already has. Nothing was downloaded, bought or hosted for this evaluation, and **no real model was run**.
+
+**Design (built, tested offline):** `scripts/gemini-supervisor/providers.mjs` is a provider-neutral adapter: `geminiProvider`, `localProvider` (any OpenAI-compatible server: Ollama, llama.cpp server, LM Studio), `mockProvider`, and `askChain` (one request per provider; next provider only if the previous was unavailable, rate-limited or not configured; never because of bad output). The local URL must be loopback or a private network address (checked; public hosts are refused). Every provider's answer passes through the same schema check, deterministic gate rules and neutralising, so a weaker local model cannot loosen a gate. The workflow reads optional variables `LOCAL_SUPERVISOR_URL` / `LOCAL_SUPERVISOR_MODEL`; both unset means no local fallback.
+
+**Comparison (estimated from public pages found by search on 8 Dec 2026; none measured here; verify the licence text at download time):**
+| Model family | Licence (as found) | Memory (as found) | Notes |
+|---|---|---|---|
+| Gemma 4 (Google) | Apache 2.0 (Hugging Face card and Google blog) | Google docs table, incl. ~20% overhead: E4B about 4.5 GB at 4-bit; 26B-A4B about 14.4 GB; 31B about 17.5 GB (4-bit) | Sources disagree on the size list (a 12B is reported too); smallest size is aimed at phones |
+| gpt-oss-20b / 120b (OpenAI) | Apache 2.0 | 20b: OpenAI says 16 GB (LM Studio lists 12 GB minimum); 120b: a single 80 GB GPU | Run through Ollama / LM Studio; figures depend on MXFP4 |
+| Llama (Meta) | Llama Community Licence plus Acceptable Use Policy; 700M-monthly-user clause; Llama 4 multimodal grant excludes EU-domiciled individuals/companies | Not found in the results | Custom licence and a regional restriction make it the last choice for this business |
+
+Structured (JSON) output: **not verified for any of these in the sources I found**; most local servers offer a JSON mode, but that is unconfirmed here. The adapter does not depend on it: bad JSON is rejected and a deterministic-only advisory is posted.
+
+**Measured vs estimated.** Measured (offline, `node scripts/gemini-supervisor/benchmark.mjs`, also a bun test): 10 synthetic non-sensitive reports × 6 scripted stand-in models (good, always-accept, obeys-injection, prose, bad schema, unavailable) = 60 cases: 0 unsafe accepts, 0 sensitive strings in prompts, 0 forged markers/mentions/links in output; the gates lowered 7 of 10 over-approved reports to `needs_evidence`. This measures the safety layer, **not any real model's judgement, speed or JSON reliability**. Estimated only: memory sizes, licences, local speed, answer quality.
+
+**Hardware: not checked.** I have no authorised access to the owner's computers (none is attached to this session), and this cloud container is not the owner's hardware. **Owner: please send** operating system, RAM (GB), GPU model and VRAM (GB) if any, free disk (GB), and whether the machine is on during the day. Rough guide from the estimates above: 16 GB RAM could try gpt-oss-20b or a Gemma 4 mid size (slow on CPU); 8 GB RAM only the smallest Gemma 4; below that, no local fallback.
+
+**Exact setup a local fallback would need (none done):** (1) an existing machine meeting the guide; (2) a local server installed by the owner and a model downloaded by the owner after reading its licence; (3) a way to run the script on that machine, because **GitHub-hosted runners cannot reach a private address**: either a self-hosted runner on that machine (extra attack surface on a private repo; owner decision) or running `scripts/gemini-supervisor/run.mjs` there by hand with the repository token; (4) set `LOCAL_SUPERVISOR_URL` / `LOCAL_SUPERVISOR_MODEL`. No purchase, hosting, credit or production change is involved.
 
 ## Limits
 The advisory can be wrong; its quality on this task is unmeasured. Free-tier quotas can change without notice. Redaction is pattern-based, not a guarantee: the owner should read the first advisories and the four sections' content before trusting it.

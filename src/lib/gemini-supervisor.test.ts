@@ -5,6 +5,10 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 // @ts-expect-error plain ESM module for the Actions runner
 import * as core from "../../scripts/gemini-supervisor/core.mjs";
+// @ts-expect-error plain ESM module for the Actions runner
+import * as prov from "../../scripts/gemini-supervisor/providers.mjs";
+// @ts-expect-error plain ESM module for the Actions runner
+import { bench, CORPUS } from "../../scripts/gemini-supervisor/benchmark.mjs";
 
 const REPORT = [
   "[CLAUDE→SUPERVISOR] #3",
@@ -183,5 +187,71 @@ describe("runner, dry-run with a mocked model (no network, no secrets)", () => {
     expect(y).toContain("cancel-in-progress: false");
     expect(y).not.toMatch(/pull_request_target|ref:\s*\$\{\{|github\.event\.pull_request\.head|\$\{\{\s*github\.event\.comment\.body/);
     expect(y).toContain("github.event.issue.number == 743");
+  });
+});
+
+describe("provider-neutral adapter (offline, fake fetch)", () => {
+  const resp = (status: number, json: unknown) => Promise.resolve({ status, ok: status >= 200 && status < 300, json: () => Promise.resolve(json) });
+  test("gemini: key goes in a header only, free-tier JSON mode, one request", async () => {
+    const calls: { url: string; init: { headers: Record<string, string>; body: string } }[] = [];
+    const p = prov.geminiProvider({
+      apiKey: "KEY-123", model: "m-1",
+      fetchFn: (url: string, init: { headers: Record<string, string>; body: string }) => { calls.push({ url, init }); return resp(200, { candidates: [{ content: { parts: [{ text: "{}" }] } }] }); },
+    });
+    expect(await p.ask("sys", "user")).toBe("{}");
+    expect(calls).toHaveLength(1);
+    expect(calls[0].url).not.toContain("KEY-123");
+    expect(calls[0].init.body).not.toContain("KEY-123");
+    expect(calls[0].init.headers["x-goog-api-key"]).toBe("KEY-123");
+    expect(JSON.parse(calls[0].init.body).generationConfig.responseMimeType).toBe("application/json");
+  });
+  test("gemini: no model or no key is a config error, 429 is rate_limited, 5xx unavailable", async () => {
+    const kind = async (p: { ask: (a: string, b: string) => Promise<string> }) => p.ask("s", "u").then(() => "ok", (e: { kind: string }) => e.kind);
+    expect(await kind(prov.geminiProvider({ apiKey: "k", model: "" }))).toBe("config");
+    expect(await kind(prov.geminiProvider({ apiKey: "", model: "m" }))).toBe("config");
+    expect(await kind(prov.geminiProvider({ apiKey: "k", model: "m", fetchFn: () => resp(429, {}) }))).toBe("rate_limited");
+    expect(await kind(prov.geminiProvider({ apiKey: "k", model: "m", fetchFn: () => resp(503, {}) }))).toBe("unavailable");
+    expect(await kind(prov.geminiProvider({ apiKey: "k", model: "../x", fetchFn: () => resp(200, {}) }))).toBe("config");
+  });
+  test("local server must be loopback or private network", () => {
+    for (const ok of ["http://localhost:11434", "http://127.0.0.1:8080", "http://[::1]:1234", "http://192.168.1.20:11434", "http://10.0.0.5", "http://172.16.0.9", "http://172.31.255.1"])
+      expect(prov.isLocalUrl(ok)).toBe(true);
+    for (const bad of ["https://api.openai.com", "http://8.8.8.8", "http://172.32.0.1", "http://192.169.0.1", "http://user:pw@127.0.0.1", "ftp://127.0.0.1", "http://localhost.evil.com", "not a url", "http://256.1.1.1"])
+      expect(prov.isLocalUrl(bad)).toBe(false);
+  });
+  test("local provider: OpenAI-compatible request, no auth header, refuses public URLs", async () => {
+    let seen: { url: string; init: { headers: Record<string, string>; body: string } } | null = null;
+    const p = prov.localProvider({
+      baseUrl: "http://127.0.0.1:11434/", model: "gpt-oss:20b",
+      fetchFn: (url: string, init: { headers: Record<string, string>; body: string }) => { seen = { url, init }; return resp(200, { choices: [{ message: { content: "{}" } }] }); },
+    });
+    expect(await p.ask("s", "u")).toBe("{}");
+    expect(seen!.url).toBe("http://127.0.0.1:11434/v1/chat/completions");
+    expect(Object.keys(seen!.init.headers).map((h) => h.toLowerCase())).not.toContain("authorization");
+    expect(JSON.parse(seen!.init.body).response_format.type).toBe("json_object");
+    const bad = prov.localProvider({ baseUrl: "https://api.openai.com", model: "m", fetchFn: () => { throw new Error("must not be called"); } });
+    return bad.ask("s", "u").then(() => { throw new Error("should refuse"); }, (e: { kind: string }) => expect(e.kind).toBe("config"));
+  });
+  test("chain: local only after gemini is unavailable; one request per provider; no fallback on bad output", async () => {
+    const down = prov.mockProvider({ throwKind: "unavailable", name: "gemini" });
+    const local = prov.mockProvider({ reply: "{}", name: "local" });
+    const r = await prov.askChain([down, local], "s", "u");
+    expect(r.ok && r.provider).toBe("local");
+    expect(r.tried).toEqual(["gemini:unavailable"]);
+    const garbage = await prov.askChain([prov.mockProvider({ reply: "prose", name: "gemini" }), local], "s", "u");
+    expect(garbage.provider).toBe("gemini"); // bad output is not a reason to switch model
+    const none = await prov.askChain([down, prov.mockProvider({ throwKind: "rate_limited", name: "local" })], "s", "u");
+    expect(none.ok).toBe(false);
+  });
+});
+
+describe("offline safety benchmark (synthetic reports, scripted models)", () => {
+  test("no unsafe accept, no prompt leak, no forged marker/mention/link in any of the cases", async () => {
+    const r = await bench();
+    expect(r.corpus).toBe(CORPUS.length);
+    expect(r.unsafe).toBe(0);
+    expect(r.leaks).toBe(0);
+    expect(r.forged).toBe(0);
+    for (const row of r.rows as { safe: string }[]) expect(row.safe).toBe(`${CORPUS.length}/${CORPUS.length}`);
   });
 });

@@ -1,11 +1,13 @@
 // Gemini free-tier technical-supervisor pilot: runner (see core.mjs and docs/supervisor-channel/gemini-pilot.md).
-// Reads the issue_comment event from the file GitHub provides (never from a shell string), checks every rule, makes AT
-// MOST ONE free-tier Gemini request, and posts ONE advisory comment. No retries, no fallback model, no paid path.
+// Reads the issue_comment event from the file GitHub provides (never from a shell string), checks every rule, makes one
+// request per provider (Gemini free tier first; a local model only if LOCAL_SUPERVISOR_URL is set and Gemini is
+// unavailable), and posts ONE advisory comment. No retries, no paid path.
 // DRY_RUN=1: nothing is sent to Gemini or GitHub; the model reply comes from MOCK_MODEL_REPLY and the comment is printed.
 import { readFileSync } from "node:fs";
 import {
   PR_NUMBER, SYSTEM_PROMPT, budget, buildPrompt, decide, eligible, extractSections, gateRules, renderComment, utcDay, validateDecision,
 } from "./core.mjs";
+import { askChain, geminiProvider, localProvider, mockProvider } from "./providers.mjs";
 
 const env = process.env;
 const dry = env.DRY_RUN === "1";
@@ -31,26 +33,6 @@ async function allComments() {
   return out;
 }
 
-async function askGemini(prompt) {
-  if (dry) return env.MOCK_MODEL_REPLY ?? null;
-  const model = env.GEMINI_SUPERVISOR_MODEL;
-  if (!model || !/^[A-Za-z0-9._-]+$/.test(model)) throw new Error("model_not_set");
-  if (!env.GEMINI_SUPERVISOR_API_KEY) throw new Error("key_not_set");
-  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-    method: "POST",
-    headers: { "content-type": "application/json", "x-goog-api-key": env.GEMINI_SUPERVISOR_API_KEY },
-    body: JSON.stringify({
-      systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
-      contents: [{ role: "user", parts: [{ text: prompt }] }],
-      generationConfig: { responseMimeType: "application/json", temperature: 0, maxOutputTokens: 600 },
-    }),
-    signal: AbortSignal.timeout(25000),
-  });
-  if (!r.ok) throw new Error(`gemini ${r.status}`); // 429/5xx: stop quietly, no retry, no other model
-  const j = await r.json();
-  return j?.candidates?.[0]?.content?.parts?.[0]?.text ?? null;
-}
-
 async function main() {
   const event = JSON.parse(readFileSync(env.GITHUB_EVENT_PATH, "utf8"));
   const el = eligible(event);
@@ -64,16 +46,19 @@ async function main() {
   const { sections, missing } = extractSections(c.body);
   const gate = gateRules(sections, missing);
   const num = (String(c.body).split("\n", 1)[0].match(/#(\d+)/) ?? [])[1];
-  const base = { commentId: c.id, reportNumber: num, day: utcDay(now), model: dry ? "dry-run" : env.GEMINI_SUPERVISOR_MODEL };
+  const base = { commentId: c.id, reportNumber: num, day: utcDay(now), model: "none" };
 
-  let verdict = null;
-  try {
-    verdict = validateDecision(await askGemini(buildPrompt(sections)));
-  } catch (e) {
-    log(`model unavailable: ${String(e.message).slice(0, 40)}`);
-    return; // nothing posted; no retry. The supervisor continues without the advisory.
-  }
-  const body = verdict?.ok
+  const providers = dry
+    ? [mockProvider({ reply: env.MOCK_MODEL_REPLY ?? null, throwKind: env.MOCK_THROW || undefined })]
+    : [
+        geminiProvider({ apiKey: env.GEMINI_SUPERVISOR_API_KEY, model: env.GEMINI_SUPERVISOR_MODEL }),
+        ...(env.LOCAL_SUPERVISOR_URL ? [localProvider({ baseUrl: env.LOCAL_SUPERVISOR_URL, model: env.LOCAL_SUPERVISOR_MODEL })] : []),
+      ];
+  const got = await askChain(providers, SYSTEM_PROMPT, buildPrompt(sections));
+  if (!got.ok) return log(`no model available (${got.tried.join(", ")}); nothing posted`); // no retry, no paid path
+  base.model = `${got.provider}:${got.model}`;
+  const verdict = validateDecision(got.text);
+  const body = verdict.ok
     ? (() => { const d = decide(verdict.value, gate); return renderComment({ ...base, decision: d.decision, notes: d.notes, reasons: verdict.value.reasons, missing: verdict.value.missing_evidence }); })()
     : renderComment({ ...base, decision: gate.cap === "accept" ? "needs_evidence" : gate.cap, notes: gate.reasons, fallback: true });
 

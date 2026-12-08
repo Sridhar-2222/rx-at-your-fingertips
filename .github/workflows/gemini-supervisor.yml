@@ -40,4 +40,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GEMINI_SUPERVISOR_API_KEY: ${{ secrets.GEMINI_SUPERVISOR_API_KEY }}
           GEMINI_SUPERVISOR_MODEL: ${{ vars.GEMINI_SUPERVISOR_MODEL }}
+          # Local fallback is OFF unless these are set; GitHub-hosted runners cannot reach private hardware (see docs).
+          LOCAL_SUPERVISOR_URL: ${{ vars.LOCAL_SUPERVISOR_URL }}
+          LOCAL_SUPERVISOR_MODEL: ${{ vars.LOCAL_SUPERVISOR_MODEL }}
         run: node scripts/gemini-supervisor/run.mjs
