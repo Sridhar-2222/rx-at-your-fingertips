@@ -1,4 +1,4 @@
-# Temple Circles feature register — v1 (8 Dec 2026)
+# Temple Circles feature register — v2 (8 Dec 2026)
 
 Durable, versioned list of every Temple Circles / Sanatana AI feature that was planned, built, missed or deferred.
 **Nothing here is deleted silently.** A feature leaves this list only by a new version that records why.
@@ -85,10 +85,10 @@ Requested by the supervisor in PR #743 (round #1 addendum). Docs only: no code, 
 | SN-03 | Verified knowledge library (5 statuses, released passages only) | #560 4 Dec | LIVE tables, 0 released | answers with real sources | `sanatana_lib_*`, Gita 706 rows "collected" | **named scholar** | unverified text shown (blocked by status) | owner (scholar) | weekly | P2 | BUILD when a scholar is named |
 | SN-04 | Rituals / pooja methods (kratuvu, puja) | #560 | PARTIAL (consultants + content) | do rituals correctly | consultations categories | verified sources | wrong procedure | ₹0 | occasional | P2 | KEEP via consultants; DEFER content |
 | SN-05 | Yoga · meditation · bhajan | #560 | LIVE | daily practice | `SadhanaView`, `space-sadhana.tsx` | — | — | ₹0 | daily | P2 | KEEP |
-| SN-06 | Panchangam / muhurta | #560, consultations | PARTIAL (consultants; no calculated panchangam) | plan auspicious days | consultations `panchanga`, `muhurta` | a verified calculation library or source | wrong tithi; promising outcomes | ₹0 | weekly | P2 | BUILD calculated tithi/nakshatra **as calculation with method shown**, labelled "traditional calendar, not a prediction" |
+| SN-06 | Panchangam: five angas, sunrise/sunset, Rahu/Yamaganda/Gulika, Durmuhurtham/Varjyam, Telugu calendar, Ekadashi, festivals, muhurtam conventions | #560, supervisor addendum 8 Dec | PARTIAL (sunrise/sunset/moon only, `sky.ts`) | plan the day by the calendar | `src/lib/sky.ts` | astronomy-engine (MIT), named scholar, reference panchangam | invented values (only tested calculations, method shown) | ₹0 | daily | P1 | BUILD in slices S1–S2 (`traditional-sciences-library.md`); festivals/varjyam deferred to scholar |
 | SN-07 | Astronomy (science): today's sunrise/sunset/moon phase | owner 8 Dec | LIVE | real sky facts | `/temple/jyotisha` | — | — | ₹0 | daily | P2 | KEEP (labelled science) |
-| SN-08 | Astrology / Jyotisha (traditional consultation) | owner 8 Dec (latest, explicit), earlier plans silent/conflicting | LIVE as consultants list (0 consultants) | people who want it can find a consultant | `/temple/jyotisha`, consultations `jyotisha` | consultants | guaranteed predictions or paid remedies | ₹0 | occasional | P2 | KEEP + BUILD rules: labelled "traditional belief, not science"; no guaranteed predictions, no remedies sold in-app; calculations (charts) shown separately from interpretation |
-| SN-09 | Palmistry | supervisor inventory 8 Dec | NOT STARTED | — | not in categories (falls under "other") | consultants | same as SN-08 | ₹0 | rare | P3 | DEFER — offer only as a consultant category under SN-08 rules if the owner asks |
+| SN-08 | Astrology / Jyotisha (horoscope, birth chart, predictions, consultation category) | owner 8 Dec (included), then OWNER CORRECTION 8 Dec comment 7532553919 (excluded) | LIVE as consultants list (0 consultants) | — | `/temple/jyotisha`, consultations `jyotisha` | — | predictions, remedies | ₹0 | — | — | **EXCLUDED (v2)**: not in active scope, navigation, consultations or new content; existing data/code kept, nothing deleted; removal from navigation = later code slice S5 after confirmation |
+| SN-09 | Palmistry (traditional lines, mounts, shapes, fingers, glossary) | supervisor addendum 8 Dec (7532527690), kept by owner correction | NOT STARTED | learning a tradition | — | reviewer, own drawings | lifespan/health/future claims | ₹0 | occasional | P2 | BUILD as educational lessons only (PL-rule); see `traditional-sciences-library.md` |
 | SN-10 | Vastu / construction | consultations | LIVE (consultants, 0) | home planning advice | consultations `vastu` | consultants | structural safety claims | ₹0 | rare | P3 | KEEP; label "traditional advice — follow an engineer for structure" |
 | SN-11 | Sanatani Consultations (13 categories, bookings, circle posts, AI assistant with limits) | owner 6 Dec | LIVE (0 consultants) | reach dharmic professionals | `/temple/consult`, `consultations.ts` | consultants joining | fraud (3 reports pause, no in-app money) | ₹0 | occasional | P2 | KEEP |
 | SN-12 | Dharmic professional directory (purohits, scholars, musicians) | APPROVED | PARTIAL (= consultants) | find professionals | SN-11 | — | — | ₹0 | occasional | P2 | KEEP via SN-11 (no second directory) |
@@ -123,7 +123,7 @@ Temple Circles (/temple/space)
 ├─ 2 మా గుడి           → temple page · ప్రత్యక్ష దర్శనం · కార్యక్రమాలు (నిత్య + ప్రత్యేక) · సేవలు · గుడి సమూహం · Ask the temple
 ├─ 3 భక్తుల వేదిక       → భక్తుల సమూహాలు · కుటుంబం · ఆనంద వేదిక · యోగా · ధ్యానం · భజన
 ├─ 4 తీర్థయాత్రల సహాయం  → యాత్ర ప్రణాళిక · దగ్గరి గుడులు · ప్రసిద్ధ క్షేత్రాలు · యాత్రా బృందాలు · సహాయం
-└─ 5 సనాతని            → జీవనం · జ్ఞానం · పంచాంగం · ఖగోళం (science) · జ్యోతిష్యం (tradition) · సంప్రదింపులు · మహాదేవ్
+└─ 5 సనాతని            → జీవనం · జ్ఞానం · పంచాంగం · ఖగోళం (science) · హస్తరేఖలు · వాస్తు (tradition) · సంప్రదింపులు · మహాదేవ్
 Always: Help · WhatsApp · Back
 ```
 
@@ -137,10 +137,11 @@ the current four doors (`DOORS` in `src/lib/sanatana.ts`) map to this as: పూ
 2. PJ-08 reconfirm list (read-only) — P1.
 3. R3/R4 resume after sign-in + temple in URL (MT-12) — P1.
 4. Home hierarchy with పూజారి వేదిక first (doors split) — P1, screenshots before merge.
-5. SN-08 astrology labels/rules + SN-06 calculated panchangam (method shown) — P2.
+5. SN-06 Panchangam slices S1–S2 (calculation, method shown) + palmistry/Vastu lessons — see `traditional-sciences-library.md`.
 6. SH-06 read-aloud — P2.
 Owner decisions needed: first Pujari approval (PJ-02), one circle engine (CI-04), devotee upload approval (DV-03),
 scholar for the library (SN-03), "Every Dharma" spec (SN-16).
 
 ## Version history
+- v2, 8 Dec 2026 — astrology EXCLUDED (owner correction, comment 7532553919, awaiting label confirmation); palmistry BUILD (lessons); Panchangam expanded; new `traditional-sciences-library.md`.
 - v1, 8 Dec 2026 — first register (Claude, supervisor round #1 addendum, PR #743).
