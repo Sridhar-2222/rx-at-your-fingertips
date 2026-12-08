@@ -28,7 +28,7 @@ import {
   type Door,
   type View,
 } from "@/lib/sanatana";
-import { FIELD, vars } from "./space-ui";
+import { FIELD, Row, vars } from "./space-ui";
 import {
   DailyView,
   DevoteesView,
@@ -50,6 +50,7 @@ import { CentralHelpPanel, LibrarySearch, LocationShare, RolesPanel, SignInBox, 
 import { JeevanaView } from "./space-reference";
 import { CircleCard } from "./space-circle";
 import { AskTemple } from "./space-ask";
+import { GroupsView } from "./space-groups";
 
 const TEMPLE_VIEWS: View[] = [
   "temples",
@@ -344,6 +345,13 @@ export function SpaceScreen() {
                 />
               )}
               {view === "pujari" && key && temple && isAdmin && <RolesPanel keyId={key} temple={temple} />}
+              {view === "pujari" && key && (
+                <Row icon="🔱" label="పూజారుల సమూహం" sub="పూజారులు, గుడి నిర్వాహకులు మాత్రమే" onClick={() => go("pgroup")} />
+              )}
+              {view === "tgroup" && <GroupsView kind="temple" keyId={key} onTemples={() => go("temples")} />}
+              {view === "dgroups" && <GroupsView kind="devotee" keyId={key} />}
+              {view === "ygroups" && <GroupsView kind="yatra" keyId={key} />}
+              {view === "pgroup" && <GroupsView kind="pujari" keyId={key} />}
             </Guard>
             {!key && view !== "pujari" && (
               <a

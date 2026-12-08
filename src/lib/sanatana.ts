@@ -25,7 +25,11 @@ export type View =
   | "sanatani"
   | "yatra"
   | "gudi"
-  | "kshetras";
+  | "kshetras"
+  | "tgroup"
+  | "dgroups"
+  | "ygroups"
+  | "pgroup";
 
 export const VIEWS: View[] = [
   "home",
@@ -49,6 +53,10 @@ export const VIEWS: View[] = [
   "yatra",
   "gudi",
   "kshetras",
+  "tgroup",
+  "dgroups",
+  "ygroups",
+  "pgroup",
 ];
 export const viewFrom = (v: string | null): View =>
   (VIEWS as string[]).includes(v ?? "") ? (v as View) : "home";
@@ -86,6 +94,7 @@ export const DOORS: Door[] = [
     items: [
       { icon: "🚩", te: "తీర్థయాత్రల సహాయం", sub: "యాత్ర ప్రణాళిక, దగ్గరి గుడులు, సహాయం", href: "/temple/yatra" },
       { icon: "⭐", te: "ప్రసిద్ధ క్షేత్రాలు", sub: "జ్యోతిర్లింగాలు, పంచభూత స్థలాలు, చార్ ధామ్", view: "kshetras" },
+      { icon: "👣", te: "యాత్రా బృందాలు", sub: "కోడ్‌తో చేరిక, యాత్ర రోజుల్లో స్థానం", view: "ygroups" },
     ],
   },
   {
@@ -98,6 +107,8 @@ export const DOORS: Door[] = [
       { icon: "🧘", te: "యోగా · ధ్యానం · భజన", view: "sadhana" },
       { icon: "🤝", te: "సేవలు / వాలంటీర్లు", view: "seva" },
       { icon: "👪", te: "విశ్వాసులు · స్నేహ వలయం", view: "devotees" },
+      { icon: "💬", te: "గుడి సమూహం", sub: "మీ గుడి భక్తులు, పూజారి — పోస్టులు", view: "tgroup" },
+      { icon: "🪔", te: "భక్తుల సమూహాలు", sub: "భజన, పారాయణం, సత్సంగం — ఎవరైనా చేరవచ్చు", view: "dgroups" },
     ],
   },
   { id: "pujari", icon: "🔱", te: "పూజారి స్పేస్", sub: "మీ గుడి నియంత్రణ", tone: "brown", items: [] },
@@ -195,10 +206,10 @@ export const PALETTES: Record<
 };
 
 export function paletteOf(v: View): Palette {
-  if (v === "pujari") return PALETTES.pujari;
+  if (v === "pujari" || v === "pgroup") return PALETTES.pujari;
   if (v === "mahadev") return PALETTES.mahadev;
-  if (v === "live" || v === "temples" || v === "sadhana" || v === "gudi" || v === "kshetras") return PALETTES.darshan;
-  if (v === "daily" || v === "special" || v === "pilgrimage" || v === "yatra") return PALETTES.programs;
+  if (v === "live" || v === "temples" || v === "sadhana" || v === "gudi" || v === "kshetras" || v === "tgroup" || v === "dgroups") return PALETTES.darshan;
+  if (v === "daily" || v === "special" || v === "pilgrimage" || v === "yatra" || v === "ygroups") return PALETTES.programs;
   if (
     v === "family" ||
     v === "seva" ||
@@ -235,6 +246,10 @@ export const TITLES: Record<View, string> = {
   yatra: "తీర్థయాత్రలు",
   gudi: "మన గుడి",
   kshetras: "ప్రసిద్ధ క్షేత్రాలు",
+  tgroup: "గుడి సమూహం",
+  dgroups: "భక్తుల సమూహాలు",
+  ygroups: "యాత్రా బృందాలు",
+  pgroup: "పూజారుల సమూహం",
 };
 
 // ---------- demo page text (EDIT HERE — the owner's one place for demo wording) ----------
