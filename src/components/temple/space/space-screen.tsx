@@ -22,7 +22,6 @@ import {
   ROW_BLOCKS,
   OTHERS_BLOCK,
   ADMIN_BLOCK,
-  PALETTES,
   TITLES,
   errorNote,
   paletteOf,
@@ -50,6 +49,7 @@ import {
 import { PujariView } from "./space-pujari";
 import { CentralHelpPanel, LibrarySearch, LocationShare, RolesPanel, SignInBox, VoiceBar } from "./space-app-tools";
 import { JeevanaView } from "./space-reference";
+import { CircleCard } from "./space-circle";
 
 const TEMPLE_VIEWS: View[] = [
   "temples",
@@ -216,7 +216,18 @@ export function SpaceScreen() {
           isAdmin={isAdmin}
           name={me.data?.name ?? null}
           liveCount={pub?.live.length ?? 0}
-          banner={<>{banner}{tools}</>}
+          banner={
+            <>
+              {banner}
+              <CircleCard
+                keyId={key}
+                pujariTemple={me.data?.admin[0] ? { id: me.data.admin[0].id, name: me.data.admin[0].name } : null}
+                go={go}
+                pick={setTemple}
+              />
+              {tools}
+            </>
+          }
           onSignOut={signOut}
         />
       ) : (
@@ -510,7 +521,6 @@ function Home({
   banner: ReactNode;
   onSignOut: () => void;
 }) {
-  const home = PALETTES.home;
   return (
     <div
       className="mx-auto max-w-3xl px-3 pt-4"
@@ -559,6 +569,27 @@ function Home({
             <span>సంప్రదింపులు</span>
             <span className="text-[11px] font-normal opacity-85">వాస్తు · జ్యోతిష్యం · ముహూర్తాలు …</span>
           </a>
+          {/* Two open pages (owner, 8 Dec 2026): anyone can use them without signing in. */}
+          <div className="mt-1.5 grid grid-cols-2 gap-1.5">
+            <a
+              href="/temple/yatra"
+              data-testid="yatra-tile"
+              style={{ background: TONE.green, boxShadow: `${GOLD_LINE}, 0 0 0 2px #d9b052` }}
+              className="flex min-h-[64px] flex-col items-center justify-center rounded-xl px-1 text-center text-[13px] font-bold leading-tight text-[#fbeccb]"
+            >
+              <span aria-hidden className="text-xl">🚩</span>
+              <span>తీర్థయాత్రల సహాయం</span>
+            </a>
+            <a
+              href="/temple/jyotisha"
+              data-testid="jyotisha-tile"
+              style={{ background: "#2c3f6b", boxShadow: `${GOLD_LINE}, 0 0 0 2px #d9b052` }}
+              className="flex min-h-[64px] flex-col items-center justify-center rounded-xl px-1 text-center text-[13px] font-bold leading-tight text-[#f2f4fa]"
+            >
+              <span aria-hidden className="text-xl">🔭</span>
+              <span>ఖగోళం · జ్యోతిష్యం</span>
+            </a>
+          </div>
         </div>
       </div>
 
@@ -585,26 +616,17 @@ function Home({
             </button>
           ) : (
             <p className="text-sm opacity-75">
-              🪔 ఈ రోజు సేవలు చూడటానికి “నిత్య కార్యక్రమాలు” నొక్కండి
+              🪔 ఈ రోజు సేవలు చూడటానికి “కార్యక్రమాలు” నొక్కండి
             </p>
           )}
+          {/* Pujari at the centre (8 Dec 2026): the Pujari opens his control; a devotee opens his temple's page.
+              The WhatsApp sign-in sits once, in the sign-in box below (bug B2). */}
           <button
-            onClick={() => go("pujari")}
+            onClick={() => go(isAdmin ? "pujari" : "temples")}
             className="min-h-12 w-full rounded-xl border-2 border-[#8a5a1c] bg-[#fbf3de] px-3 text-left font-semibold text-[#4a1a12]"
           >
-            🛕 నా గుడి వివరాలు · నిత్య, ప్రత్యేక కార్యక్రమాలు · ఫొటోలు
+            {isAdmin ? "🛕 పూజారి గారూ — మీ గుడి నియంత్రణ" : "🛕 నా గుడి — పూజారి ప్రకటనలు, కార్యక్రమాలు, ఫొటోలు"}
           </button>
-          {!signedIn && (
-            <a
-              href={spaceSignIn()}
-              target="_blank"
-              rel="noreferrer"
-              className="flex min-h-12 items-center justify-center rounded-xl px-3 text-center font-semibold text-white"
-              style={{ background: home.accent }}
-            >
-              WhatsApp లో “సనాతన” పంపి సైన్ ఇన్
-            </a>
-          )}
         </div>
       </div>
 
@@ -632,7 +654,7 @@ function Home({
             onClick={() => go("mahadev")}
             className="min-h-11 rounded-full border border-[#cdbfa3] bg-[#faf7f0] px-4 font-semibold"
           >
-            🔱 మహాదేవ్ · పూజారి
+            🔱 మహాదేవ్
           </button>
           <button
             onClick={() => go(ADMIN_BLOCK.id)}

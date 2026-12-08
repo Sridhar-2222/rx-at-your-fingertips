@@ -74,8 +74,8 @@ export const ROW_BLOCKS: Block[] = [
 /** Other services (central role registry): a pill beside Help, not a tile. Owner (SX, 7 Dec 2026): only Bharose Store keeps the Bharose name. */
 /** Temple / divine works platform: yoga, meditation and bhajan programmes, live or recorded (owner, 3 Dec 2026). */
 export const SADHANA_BLOCK: Block = TEMPLE_BLOCKS[2]!;
-/** Admin control panel button beside Mahadev · Pujari. */
-export const ADMIN_BLOCK = { id: "pujari" as View, icon: "🛡", te: "అడ్మిన్" };
+/** The one Pujari Control button on Home (bug B3, 8 Dec 2026: "అడ్మిన్" and "మహాదేవ్ · పూజారి" both led there). */
+export const ADMIN_BLOCK = { id: "pujari" as View, icon: "🛕", te: "పూజారి నియంత్రణ" };
 export const OTHERS_BLOCK: Block = { id: "others", icon: "✳", te: "ఇతర సేవలు", tone: "maroon" };
 
 export type Palette = {
@@ -91,7 +91,7 @@ export type Palette = {
 
 // Issue #537: no yellow theme; distinct palettes per screen; reduced gold glow.
 export const PALETTES: Record<
-  "home" | "mahadev" | "darshan" | "programs" | "family" | "membership",
+  "home" | "mahadev" | "pujari" | "darshan" | "programs" | "family" | "membership",
   Palette
 > = {
   home: {
@@ -113,6 +113,17 @@ export const PALETTES: Record<
     accent: "#c9d2de",
     accentText: "#0f1a30",
     text: "#e6ebf2",
+  },
+  // Pujari Control (bug B9, 8 Dec 2026): light, like every other screen; the owner asked for no dark screens (29 Nov).
+  pujari: {
+    bg: "#f8f1e7",
+    band: "#7a3a14",
+    bandText: "#fbefe2",
+    card: "#fffaf3",
+    line: "#dcc3a3",
+    accent: "#9a4a1c",
+    accentText: "#ffffff",
+    text: "#3a2414",
   },
   darshan: {
     bg: "#f6eee8",
@@ -157,7 +168,8 @@ export const PALETTES: Record<
 };
 
 export function paletteOf(v: View): Palette {
-  if (v === "mahadev" || v === "pujari") return PALETTES.mahadev;
+  if (v === "pujari") return PALETTES.pujari;
+  if (v === "mahadev") return PALETTES.mahadev;
   if (v === "live" || v === "temples" || v === "sadhana") return PALETTES.darshan;
   if (v === "daily" || v === "special" || v === "pilgrimage") return PALETTES.programs;
   if (
