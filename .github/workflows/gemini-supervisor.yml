@@ -25,6 +25,7 @@ jobs:
       github.event.issue.number == 743 &&
       github.event.issue.pull_request &&
       github.event.comment.user.login == 'Sridhar-2222' &&
+      github.event.comment.user.id == 326398722 &&
       github.event.comment.user.type == 'User' &&
       startsWith(github.event.comment.body, '[CLAUDE→SUPERVISOR]')
     runs-on: ubuntu-latest

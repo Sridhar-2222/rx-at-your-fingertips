@@ -8,6 +8,8 @@ export const PR_NUMBER = 743;
 /** Every agent posts through the owner's one GitHub account, so the login cannot tell Claude from the owner or the
  *  supervisor: the login allow-list AND the explicit first-line marker are both required (see docs). */
 export const AUTHOR_ALLOW = ["Sridhar-2222"];
+/** Numeric account id as well as the login, so a renamed or re-registered login cannot pass (id read from the API, 8 Dec 2026). */
+export const AUTHOR_ID_ALLOW = [326398722];
 export const REPORT_MARKER = /^\[CLAUDE→SUPERVISOR\]/;
 export const INSTRUCTION_MARKER = /^\[SUPERVISOR→CLAUDE\]/;
 export const ADVISORY_PREFIX = "[GEMINI-ADVISORY]";
@@ -25,7 +27,7 @@ export function eligible(event) {
   const c = event?.comment, i = event?.issue;
   if (event?.action !== "created") return { ok: false, why: "not_created" };
   if (!i || i.number !== PR_NUMBER || !i.pull_request) return { ok: false, why: "wrong_issue" };
-  if (!c || !AUTHOR_ALLOW.includes(c.user?.login)) return { ok: false, why: "author_not_allowed" };
+  if (!c || !AUTHOR_ALLOW.includes(c.user?.login) || !AUTHOR_ID_ALLOW.includes(c.user?.id)) return { ok: false, why: "author_not_allowed" };
   if (c.user?.type && c.user.type !== "User") return { ok: false, why: "author_not_user" };
   if (!REPORT_MARKER.test(firstLine(c.body))) return { ok: false, why: "no_report_marker" };
   return { ok: true, why: "ok" };
@@ -62,10 +64,15 @@ export function redact(text) {
     .replace(/```[\s\S]*?```/g, "[code omitted]")
     .replace(/`[^`\n]{60,}`/g, "[code omitted]")
     .replace(/\b[\w.+-]+@[\w-]+(?:\.[\w-]+)+\b/g, "[email]")
+    .replace(/https?:\/\/[^\s/@:]+:[^\s/@]+@/g, "https://[credentials]@")
+    .replace(/\bBearer\s+[A-Za-z0-9._~+/=-]{8,}/gi, "Bearer [secret]")
+    .replace(/\b(password|passwd|pwd|secret|token|api[_-]?key|apikey|access[_-]?key|private[_-]?key)\b\s*[:=]\s*\S+/gi, "$1: [secret]")
     .replace(/\b(?:ghp|gho|ghs|ghu|github_pat)_[A-Za-z0-9_]{16,}\b/g, "[secret]")
     .replace(/\bsk-[A-Za-z0-9_-]{16,}\b/g, "[secret]")
     .replace(/\bAIza[0-9A-Za-z_-]{20,}\b/g, "[secret]")
     .replace(/\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{5,}\b/g, "[secret]")
+    .replace(/\b(?:\d{1,3}\.){3}\d{1,3}\b/g, "[ip]")
+    .replace(/\(?\+?\d[\d().\s-]{7,}\d/g, "[number]")
     .replace(/(https?:\/\/[^\s)>\]"']+?)[?#][^\s)>\]"']*/g, "$1")
     .replace(/\+?\d[\d -]{8,}\d/g, "[number]")
     .replace(/\b[0-9a-fA-F]{32,}\b/g, "[hash]")

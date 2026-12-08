@@ -28,7 +28,7 @@ const REPORT = [
 const ev = (over: Record<string, unknown> = {}, body = REPORT) => ({
   action: "created",
   issue: { number: 743, pull_request: {} },
-  comment: { id: 99, body, user: { login: "Sridhar-2222", type: "User" } },
+  comment: { id: 99, body, user: { login: "Sridhar-2222", id: 326398722, type: "User" } },
   ...over,
 });
 
@@ -38,8 +38,9 @@ describe("eligibility", () => {
     expect(core.eligible(ev({ action: "edited" })).why).toBe("not_created");
     expect(core.eligible(ev({ issue: { number: 744, pull_request: {} } })).why).toBe("wrong_issue");
     expect(core.eligible(ev({ issue: { number: 743 } })).why).toBe("wrong_issue");
-    expect(core.eligible(ev({ comment: { id: 1, body: REPORT, user: { login: "someone", type: "User" } } })).why).toBe("author_not_allowed");
-    expect(core.eligible(ev({ comment: { id: 1, body: REPORT, user: { login: "Sridhar-2222", type: "Bot" } } })).why).toBe("author_not_user");
+    expect(core.eligible(ev({ comment: { id: 1, body: REPORT, user: { login: "someone", id: 5, type: "User" } } })).why).toBe("author_not_allowed");
+    expect(core.eligible(ev({ comment: { id: 1, body: REPORT, user: { login: "Sridhar-2222", id: 5, type: "User" } } })).why).toBe("author_not_allowed"); // right login, wrong id
+    expect(core.eligible(ev({ comment: { id: 1, body: REPORT, user: { login: "Sridhar-2222", id: 326398722, type: "Bot" } } })).why).toBe("author_not_user");
     expect(core.eligible(ev({}, "[SUPERVISOR→CLAUDE] do it")).why).toBe("no_report_marker");
     expect(core.eligible(ev({}, "hello\n[CLAUDE→SUPERVISOR] #1")).why).toBe("no_report_marker");
   });
@@ -77,6 +78,15 @@ describe("redaction and allow-list", () => {
     const r = core.redact(t);
     for (const bad of ["a@b.com", "98765", "ghp_", "AIza", "sk-abc", "const secret", "token=abc", "a".repeat(40)]) expect(r).not.toContain(bad);
     expect(r).toContain("https://example.com/page");
+  });
+  test("obfuscated numbers, credentials, internal addresses and passwords are redacted too", () => {
+    const t = [
+      "call (98765) 43210 or 98765.43210 or 9876 5432 10", "aadhaar 1234 5678 9012",
+      "https://user:hunter2@host.example/x", "Authorization: Bearer abcdef1234567890XYZ",
+      "password: hunter2 and API_KEY=abc123def456 and token = zzz999", "server 10.1.2.3 and 192.168.0.7",
+    ].join("\n");
+    const r = core.redact(t);
+    for (const bad of ["98765", "43210", "1234 5678", "hunter2", "abcdef1234567890", "abc123def456", "zzz999", "10.1.2.3", "192.168.0.7"]) expect(r).not.toContain(bad);
   });
   test("only the four sections are sent, capped, and PII inside them is redacted", () => {
     const { sections, missing } = core.extractSections(REPORT + "\n**Other heading**\nSECRET-OTHER-TEXT\n");
