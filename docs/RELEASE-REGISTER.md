@@ -19,7 +19,7 @@ The owner's approval is needed for every production deployment, migration and pu
 
 | Part | Live | Detail | Rollback |
 | --- | --- | --- | --- |
-| WhatsApp bot | **v106** (v105 with the VOICE TEST clip in an Indian accent) | smooth-responder version 166; CODE_ID v106_b64; sha 59fb50ea…01f3; client "Lg"; bundle row md5 0cd4d9ee…d3b5 | v105: v105_b64, d82ba283…, "Lg" (version 165) |
+| WhatsApp bot | **v107** (v106 + X1 Business-door safety correction, deployed by the Business AI session 7 Dec ~23:29 IST; keeps the VOICE TEST clip and My chemist row) | smooth-responder version 167; CODE_ID v107_b64; sha 4eb628d4…6f7a; client "bg" | v106: v106_b64, 59fb50ea…, "Lg" (version 166) |
 | App (Lovable) | main 4c21f08 (PR #701 one loop; also carries SX batch 4 #700, BX #697, docs #702, security #703) | Lovable deployment 77332664-c889-547a-9c1b-a4aad8e28fad, 7 Dec ~18:45 IST, published right after c8eb7a2d (main 1321508c); live bundle index-CJQSimeH.js checked 18:55 IST. Same commit published again ~18:50 IST as deployment 716a7f2a (Jobs / architecture session, owner "publish"); masked PIN bar checked live | Previous deployment c8eb7a2d (SX session) |
 
 ## Conflicts found (7 Dec 2026)
@@ -33,6 +33,7 @@ The owner's approval is needed for every production deployment, migration and pu
 
 | Item | Approved | Notes |
 | --- | --- | --- |
+| Every Hi-list role button sends a signed-in /go link (PIN screen follows), MOCK replies with a link to /work/me?p=A3.1 | 7 Dec 2026, owner "Send all role links with sign-in to the Coordinator" | Spec: docs/handover/COORDINATOR-ROLE-LINKS.md. Needs migration 20261207170000_wa_go_role_screens (prepared, NOT applied) for /jobzone, /screens, /circles, /temple/space |
 | Replace the v102 chat Business menu's khata (and orders) with offer posting | 7 Dec 2026 19:04 IST, "replace its khata menu next" | Needs offer posting built first (registry gap G1); reserve a version number here before building |
 
 ## Lanes (owner, 7 Dec 2026)
@@ -49,6 +50,7 @@ The owner's approval is needed for every production deployment, migration and pu
 
 | Date (IST) | What | Who | Approved by owner |
 | --- | --- | --- | --- |
+| 8 Dec 2026 ~08:45 IST | Migration temple_pujari_circle (repo file 20261208031325, ledger 20261208031325): Pujari's devotee circle, table temple_space_circle + temple_space_circle_public / temple_space_circle_do; additive, rolled-back dry run first; rollback lines in the file header. Verified: RLS on, no table grants for anon/authenticated, count works | Sanatani session (🟤 SX) | "Apply the migration, merge and publish" |
 | 7 Dec 2026 ~23:10 | Bot v106 live: VOICE TEST clip now an Indian accent (Kannada eSpeak voice reading the sentence in Kannada letters; media at pinned commit bd85b2a, SHA-256 e3c3993e…). Owner heard v105 at 22:58 (text + audio delivered and read). Deno 403; smoke 403/200/401/403; live 403/401/403 | Bharose Health session | "Change it to indian accent" → "Use indian voice" (23:00) |
 | 7 Dec 2026 ~23:05 | Bot v105 live: VOICE TEST / వాయిస్ టెస్ట్ sends one fixed voice clip (Hi Karn ×10, offline eSpeak, repo media at pinned commit 00767f9, SHA-256 checked, uploaded to Meta as audio/ogg). Base 5df4dd2 rebuilt to live v104 exactly; Deno 403; smoke 403/200/401/403; live 403/401/403 | Bharose Health session | "Play an whatsapp audio through BOT" → "Just test it now" → "అప్పుడు వాయిస్ టెస్ట్" (22:53) |
 | 7 Dec 2026 ~21:45 | Migration 20261207161554_wa_pin LIVE (PIN sign-in) + app publish (mock interview in app, PIN) | Jobs & Employers session | "Apply the migration, merge and publish" |
