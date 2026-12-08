@@ -38,6 +38,8 @@ async function main() {
   const el = eligible(event);
   if (!el.ok) return log(`skip (${el.why})`);
   const c = event.comment;
+  // Initial live phase: synthetic payloads only (regex redaction cannot guarantee confidentiality). Opt out only by setting the variable to "false".
+  if (!dry && env.GEMINI_SUPERVISOR_SYNTHETIC_ONLY !== "false" && !String(c.body).includes("[SYNTHETIC-TEST]")) return log("skip (synthetic_only)");
   const now = new Date().toISOString();
   const comments = dry && env.MOCK_COMMENTS ? JSON.parse(env.MOCK_COMMENTS) : await allComments();
   const b = budget(comments, c.id, now);
@@ -52,7 +54,8 @@ async function main() {
     ? [mockProvider({ reply: env.MOCK_MODEL_REPLY ?? null, throwKind: env.MOCK_THROW || undefined })]
     : [
         geminiProvider({ apiKey: env.GEMINI_SUPERVISOR_API_KEY, model: env.GEMINI_SUPERVISOR_MODEL }),
-        ...(env.LOCAL_SUPERVISOR_URL ? [localProvider({ baseUrl: env.LOCAL_SUPERVISOR_URL, model: env.LOCAL_SUPERVISOR_MODEL })] : []),
+        // Local provider: manual loopback evaluation only, never from hosted Actions, never automatic fallback.
+        ...(env.MANUAL_LOCAL_EVAL === "1" && !env.GITHUB_ACTIONS && env.LOCAL_SUPERVISOR_URL ? [localProvider({ baseUrl: env.LOCAL_SUPERVISOR_URL, model: env.LOCAL_SUPERVISOR_MODEL })] : []),
       ];
   const got = await askChain(providers, SYSTEM_PROMPT, buildPrompt(sections));
   if (!got.ok) return log(`no model available (${got.tried.join(", ")}); nothing posted`); // no retry, no paid path

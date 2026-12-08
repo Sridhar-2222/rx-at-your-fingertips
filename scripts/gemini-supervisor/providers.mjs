@@ -39,6 +39,7 @@ export function geminiProvider({ apiKey, model, fetchFn = fetch }) {
             contents: [{ role: "user", parts: [{ text: prompt }] }],
             generationConfig: { responseMimeType: "application/json", temperature: 0, maxOutputTokens: 600 },
           }),
+          redirect: "error",
           signal: AbortSignal.timeout(25000),
         });
       } catch { throw fail("unavailable", "gemini_network"); }
@@ -73,6 +74,7 @@ export function localProvider({ baseUrl, model, fetchFn = fetch }) {
             max_tokens: 600,
             stream: false,
           }),
+          redirect: "error", // never follow a redirect off the private endpoint; no credentials are ever sent
           signal: AbortSignal.timeout(120000), // CPU-only inference is slow
         });
       } catch { throw fail("unavailable", "local_network"); }

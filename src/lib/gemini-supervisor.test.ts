@@ -265,3 +265,21 @@ describe("offline safety benchmark (synthetic reports, scripted models)", () => 
     for (const row of r.rows as { safe: string }[]) expect(row.safe).toBe(`${CORPUS.length}/${CORPUS.length}`);
   });
 });
+
+describe("live-phase restrictions (supervisor 8 Dec 2026)", () => {
+  const live = (body: string, extra: Record<string, string> = {}) => {
+    const dir = require("node:fs").mkdtempSync(require("node:os").tmpdir() + "/gs-");
+    const f = dir + "/e.json";
+    require("node:fs").writeFileSync(f, JSON.stringify(ev({}, body)));
+    return require("node:child_process").spawnSync("node", ["scripts/gemini-supervisor/run.mjs"], { env: { PATH: process.env.PATH, GITHUB_EVENT_PATH: f, ...extra }, encoding: "utf8" });
+  };
+  test("a non-synthetic report is skipped before any network call", () => {
+    expect(live(REPORT).stdout).toContain("skip (synthetic_only)");
+  });
+  test("local provider and redirects are disabled in hosted runs", () => {
+    const src = require("node:fs").readFileSync("scripts/gemini-supervisor/run.mjs", "utf8") + require("node:fs").readFileSync("scripts/gemini-supervisor/providers.mjs", "utf8");
+    expect(src).toContain('MANUAL_LOCAL_EVAL === "1" && !env.GITHUB_ACTIONS');
+    expect(src.match(/redirect: "error"/g)?.length).toBe(2);
+    expect(require("node:fs").readFileSync(".github/workflows/gemini-supervisor.yml", "utf8")).not.toContain("LOCAL_SUPERVISOR");
+  });
+});
