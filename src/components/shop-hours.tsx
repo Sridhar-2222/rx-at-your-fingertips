@@ -17,10 +17,9 @@ import {
   type ShopHours,
 } from "@/lib/shop-hours";
 
-const rpc = supabase.rpc.bind(supabase) as unknown as (
-  fn: string,
-  args?: Record<string, unknown>,
-) => Promise<{ data: unknown; error: { code?: string; message?: string } | null }>;
+type RpcFn = (fn: string, args?: Record<string, unknown>) => Promise<{ data: unknown; error: { code?: string; message?: string } | null }>;
+// Called as a method so supabase-js keeps its `this`.
+const rpc: RpcFn = (fn, args) => (supabase.rpc as unknown as RpcFn)(fn, args);
 
 /** Re-render every minute so "open now" turns into "closed now" on time. */
 function useMinute(): Date {
