@@ -24,7 +24,6 @@ import {
   canConfirmLine,
   canMarkReviewed,
   combinedSha256,
-  getOcrAdapter,
   parseTranscription,
   RX_FIELDS,
   rxFileOk,
@@ -33,6 +32,7 @@ import {
   type Quality,
   type RxField,
 } from "@/lib/rx-reading";
+import { rxAiProblem, rxAiUi, type RxAiAnswer } from "@/lib/rx-ai-read";
 
 export const Route = createFileRoute("/_authenticated/rx-reading")({
   head: () => ({
@@ -350,7 +350,6 @@ function RxList({
 function Detail({ id, onBack }: { id: string; onBack: () => void }) {
   const { t } = useLang();
   const qc = useQueryClient();
-  const ocr = getOcrAdapter();
   const rx = useQuery({
     queryKey: ["rx", id],
     queryFn: async () => {
@@ -425,6 +424,47 @@ function Detail({ id, onBack }: { id: string; onBack: () => void }) {
     },
     onError: () => setErr(t(rxUi.failed)),
   });
+  // AI reading (owner, 8 Dec 2026): only after the patient's-agreement tick; the answer becomes UNVERIFIED lines
+  // (source "ocr") that a person confirms one by one, exactly like typed lines.
+  const [aiOk, setAiOk] = useState(false);
+  const [aiMsg, setAiMsg] = useState<{ m: Tx; bad: boolean; more?: boolean } | null>(null);
+  const aiRead = useMutation({
+    mutationFn: async (): Promise<{ m: Tx; bad: boolean; more?: boolean }> => {
+      const start = Math.max(0, ...(lines.data ?? []).map((l) => l.line_no));
+      if (start >= 60) return { m: rxAiUi.full, bad: true };
+      const { data: s } = await supabase.auth.getSession();
+      const res = await fetch("/api/rx-read", {
+        method: "POST",
+        headers: { "content-type": "application/json", authorization: `Bearer ${s.session?.access_token ?? ""}` },
+        body: JSON.stringify({ rx: id, consent: true }),
+      });
+      const body = (await res.json().catch(() => null)) as RxAiAnswer | null;
+      if (!res.ok || !body?.ok || !body.lines) return { m: rxAiProblem(body?.error), bad: true };
+      const rows = body.lines.slice(0, 60 - start).map((c, i) => ({
+        prescription_id: id,
+        line_no: start + i + 1,
+        raw_text: c.raw_text,
+        medicine_name: c.medicine_name,
+        strength: c.strength,
+        formulation: c.formulation,
+        dosage: c.dosage,
+        frequency: c.frequency,
+        duration: c.duration,
+        field_confidence: c.field_confidence,
+        evidence: c.evidence,
+        source: "ocr",
+      }));
+      if (rows.length === 0) return { m: rxAiUi.nothing, bad: true };
+      const { error } = await supabase.from("prescription_lines").insert(rows);
+      if (error) throw error;
+      return { m: rxAiUi.done, bad: false, more: (body.pages_left ?? 0) > 0 };
+    },
+    onSuccess: (r) => {
+      setAiMsg(r);
+      if (!r.bad) refresh();
+    },
+    onError: () => setAiMsg({ m: rxAiUi.failed, bad: true }),
+  });
   const review = useMutation({
     mutationFn: async (status: "reviewed" | "needs_review") => {
       const { error } = await supabase.from("prescriptions").update({ status }).eq("id", id);
@@ -489,12 +529,42 @@ function Detail({ id, onBack }: { id: string; onBack: () => void }) {
           </button>
         ))}
       </div>
-      <div className="space-y-2 rounded-lg bg-muted/50 p-3">
-        <button type="button" className={btn2} disabled={!ocr.enabled}>
-          {t(rxUi.ocr)}
-        </button>
-        {!ocr.enabled && <p className="text-sm">{t(rxUi.ocrOff)}</p>}
-      </div>
+      {!reviewed && (
+        <div className="space-y-2 rounded-lg bg-muted/50 p-3">
+          <label className="flex items-start gap-2">
+            <input
+              type="checkbox"
+              className="mt-1 h-5 w-5 shrink-0"
+              checked={aiOk}
+              onChange={(e) => setAiOk(e.target.checked)}
+            />
+            <span>{t(rxAiUi.consent)}</span>
+          </label>
+          <button
+            type="button"
+            className={btn2}
+            disabled={aiRead.isPending}
+            onClick={() => {
+              setErr(null);
+              if (!aiOk) {
+                setAiMsg({ m: rxAiUi.needConsent, bad: true });
+                return;
+              }
+              setAiMsg(null);
+              aiRead.mutate();
+            }}
+          >
+            {t(rxAiUi.read)}
+          </button>
+          {aiRead.isPending && <p className="text-sm">{t(rxAiUi.reading)}</p>}
+          {aiMsg && !aiRead.isPending && (
+            <p role={aiMsg.bad ? "alert" : "status"} className={aiMsg.bad ? "text-destructive" : "font-semibold"}>
+              {t(aiMsg.m)}
+              {aiMsg.more ? ` ${t(rxAiUi.pagesLeft)}` : ""}
+            </p>
+          )}
+        </div>
+      )}
       {!reviewed && (
         <div className="space-y-2">
           <label className="block space-y-1">

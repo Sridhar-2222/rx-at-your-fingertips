@@ -1,4 +1,6 @@
-// Sanatana AI content (owner, 3 Dec 2026): Jeevana teachings (shown in Jnanam) and the Jeevana Vidhanam fun list.
+// Sanatana AI content (owner, 3 Dec 2026). Where each list lives (owner, 8 Dec 2026): temple information under
+// పుణ్యక్షేత్రాలు (TEMPLE_FACTS, TEMPLE_REFS), life lessons under జీవనం (JEEVANA, DINACHARYA, FESTIVALS, PRACTICES,
+// FUN_ACTIVITIES), scriptures and teachings under జ్ఞానం (KNOWLEDGE, KNOWLEDGE_REFS).
 // General, widely shared information only; temples differ. Pure data (tests: sanatana-content.test.ts).
 
 export type Item = { icon: string; te: string; note: string };
@@ -7,6 +9,7 @@ export type Section = { title: string; intro?: string; items: Item[] };
 export const CONTENT_NOTE =
   "సాధారణ సమాచారం మాత్రమే. ఆలయ సంప్రదాయం, ప్రాంతాన్ని బట్టి విధానం మారవచ్చు — మీ ఆలయ పూజారిని అడగండి.";
 
+/** Life lessons: shown under జీవనం. */
 export const JEEVANA: Section[] = [
   {
     title: "పురుషార్థాలు",
@@ -59,7 +62,7 @@ export const JEEVANA: Section[] = [
 ];
 
 /** Jnanam reference lists (owner, 6 Dec 2026: "fill Jeevanam and Jnanam"). Widely shared facts only; where traditions
- *  differ the note says so. Shown under జ్ఞానం after JEEVANA. */
+ *  differ the note says so. Scriptures and teachings only: shown under జ్ఞానం. */
 export const KNOWLEDGE: Section[] = [
   {
     title: "దశావతారాలు",
@@ -92,29 +95,6 @@ export const KNOWLEDGE: Section[] = [
         te: "అష్టాదశ మహాపురాణాలు",
         note: "బ్రహ్మ, పద్మ, విష్ణు, శివ (కొన్ని జాబితాల్లో వాయు), భాగవత, నారద, మార్కండేయ, అగ్ని, భవిష్య, బ్రహ్మవైవర్త, లింగ, వరాహ, స్కంద, వామన, కూర్మ, మత్స్య, గరుడ, బ్రహ్మాండ",
       },
-    ],
-  },
-  {
-    title: "ద్వాదశ జ్యోతిర్లింగాలు",
-    intro: "కొన్ని క్షేత్రాల స్థానంపై సంప్రదాయాల్లో భేదాలు ఉన్నాయి.",
-    items: [
-      { icon: "1", te: "సోమనాథ్ · నాగేశ్వర్", note: "గుజరాత్ (సోమనాథ్, ద్వారక దగ్గర)" },
-      { icon: "2", te: "మల్లికార్జున", note: "శ్రీశైలం, ఆంధ్రప్రదేశ్" },
-      { icon: "3", te: "మహాకాళేశ్వర · ఓంకారేశ్వర", note: "ఉజ్జయిని, ఓంకారేశ్వర్ — మధ్యప్రదేశ్" },
-      { icon: "4", te: "కేదారనాథ్", note: "ఉత్తరాఖండ్ హిమాలయాలు" },
-      { icon: "5", te: "భీమశంకర · త్ర్యంబకేశ్వర · ఘృష్ణేశ్వర", note: "మహారాష్ట్ర (పుణె దగ్గర, నాశిక్, ఎల్లోరా)" },
-      { icon: "6", te: "కాశీ విశ్వనాథ", note: "వారణాసి, ఉత్తరప్రదేశ్" },
-      { icon: "7", te: "వైద్యనాథ్", note: "దేవఘర్, ఝార్ఖండ్ (కొందరు పర్లి, మహారాష్ట్ర అంటారు)" },
-      { icon: "8", te: "రామేశ్వరం", note: "రామనాథస్వామి, తమిళనాడు" },
-    ],
-  },
-  {
-    title: "పంచభూత స్థలాలు, చార్ ధామ్",
-    items: [
-      { icon: "🌍", te: "పృథ్వి · జలం", note: "కాంచీపురం ఏకాంబరేశ్వర; తిరువానైక్కావల్ జంబుకేశ్వర (తమిళనాడు)" },
-      { icon: "🔥", te: "అగ్ని · వాయువు", note: "అరుణాచలం, తిరువణ్ణామలై (తమిళనాడు); శ్రీకాళహస్తి (ఆంధ్రప్రదేశ్)" },
-      { icon: "🌌", te: "ఆకాశం", note: "చిదంబరం నటరాజ (తమిళనాడు)" },
-      { icon: "🧭", te: "చార్ ధామ్ (నాలుగు దిక్కులు)", note: "బదరీనాథ్ (ఉత్తరం), పూరి (తూర్పు), రామేశ్వరం (దక్షిణం), ద్వారక (పడమర)" },
     ],
   },
   {
@@ -168,6 +148,34 @@ export const KNOWLEDGE: Section[] = [
       { icon: "📖", te: "బమ్మెర పోతన", note: "తెలుగు భాగవతం" },
       { icon: "✍️", te: "వేమన", note: "సరళ తెలుగు పద్యాల్లో నీతి, లోక జ్ఞానం" },
       { icon: "🌺", te: "మొల్ల · తరిగొండ వెంగమాంబ", note: "మొల్ల రామాయణం; వెంకటాచల మాహాత్మ్యం, భక్తి రచనలు" },
+    ],
+  },
+];
+
+/** Temple information (owner, 8 Dec 2026: "Information about temples should go there"): shown under
+ *  పుణ్యక్షేత్రాలు → ప్రసిద్ధ క్షేత్రాలు, never under జ్ఞానం or జీవనం. */
+export const TEMPLE_FACTS: Section[] = [
+  {
+    title: "ద్వాదశ జ్యోతిర్లింగాలు",
+    intro: "కొన్ని క్షేత్రాల స్థానంపై సంప్రదాయాల్లో భేదాలు ఉన్నాయి.",
+    items: [
+      { icon: "1", te: "సోమనాథ్ · నాగేశ్వర్", note: "గుజరాత్ (సోమనాథ్, ద్వారక దగ్గర)" },
+      { icon: "2", te: "మల్లికార్జున", note: "శ్రీశైలం, ఆంధ్రప్రదేశ్" },
+      { icon: "3", te: "మహాకాళేశ్వర · ఓంకారేశ్వర", note: "ఉజ్జయిని, ఓంకారేశ్వర్ — మధ్యప్రదేశ్" },
+      { icon: "4", te: "కేదారనాథ్", note: "ఉత్తరాఖండ్ హిమాలయాలు" },
+      { icon: "5", te: "భీమశంకర · త్ర్యంబకేశ్వర · ఘృష్ణేశ్వర", note: "మహారాష్ట్ర (పుణె దగ్గర, నాశిక్, ఎల్లోరా)" },
+      { icon: "6", te: "కాశీ విశ్వనాథ", note: "వారణాసి, ఉత్తరప్రదేశ్" },
+      { icon: "7", te: "వైద్యనాథ్", note: "దేవఘర్, ఝార్ఖండ్ (కొందరు పర్లి, మహారాష్ట్ర అంటారు)" },
+      { icon: "8", te: "రామేశ్వరం", note: "రామనాథస్వామి, తమిళనాడు" },
+    ],
+  },
+  {
+    title: "పంచభూత స్థలాలు, చార్ ధామ్",
+    items: [
+      { icon: "🌍", te: "పృథ్వి · జలం", note: "కాంచీపురం ఏకాంబరేశ్వర; తిరువానైక్కావల్ జంబుకేశ్వర (తమిళనాడు)" },
+      { icon: "🔥", te: "అగ్ని · వాయువు", note: "అరుణాచలం, తిరువణ్ణామలై (తమిళనాడు); శ్రీకాళహస్తి (ఆంధ్రప్రదేశ్)" },
+      { icon: "🌌", te: "ఆకాశం", note: "చిదంబరం నటరాజ (తమిళనాడు)" },
+      { icon: "🧭", te: "చార్ ధామ్ (నాలుగు దిక్కులు)", note: "బదరీనాథ్ (ఉత్తరం), పూరి (తూర్పు), రామేశ్వరం (దక్షిణం), ద్వారక (పడమర)" },
     ],
   },
 ];
@@ -466,7 +474,8 @@ export const KNOWLEDGE_REFS: Ref[] = [
   { icon: "🕉", te: "సంస్కృత డాక్యుమెంట్స్", note: "స్తోత్రాలు, శ్లోకాలు తెలుగు లిపిలో కూడా", url: "https://sanskritdocuments.org/" },
   { icon: "🗄", te: "ఇంటర్నెట్ ఆర్కైవ్ — తెలుగు పుస్తకాలు", note: "పాత, ఉచిత తెలుగు పుస్తకాలు చదవడానికి", url: "https://archive.org/search?query=telugu" },
 ];
-export const JEEVANA_REFS: Ref[] = [
+/** Official temple sites: shown with TEMPLE_FACTS under పుణ్యక్షేత్రాలు. */
+export const TEMPLE_REFS: Ref[] = [
   { icon: "🛕", te: "తిరుమల తిరుపతి దేవస్థానం (TTD)", note: "అధికారిక సైట్: దర్శనం, సేవలు, పండుగలు, పంచాంగం", url: "https://www.tirumala.org/" },
   { icon: "🏛", te: "తెలంగాణ దేవాదాయ శాఖ", note: "తెలంగాణ ఆలయాల అధికారిక సమాచారం", url: "https://endowments.telangana.gov.in/" },
   { icon: "🏛", te: "ఆంధ్రప్రదేశ్ ఆలయాలు", note: "ఏపీ దేవాదాయ శాఖ ఆలయాలు, సేవలు, బుకింగ్", url: "https://aptemples.ap.gov.in/" },
