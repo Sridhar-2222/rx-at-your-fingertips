@@ -1,4 +1,4 @@
-# Temple Circles feature register — v3 (8 Dec 2026)
+# Temple Circles feature register — v4 (8 Dec 2026)
 
 Durable, versioned list of every Temple Circles / Sanatana AI feature that was planned, built, missed or deferred.
 **Nothing here is deleted silently.** A feature leaves this list only by a new version that records why.
@@ -75,9 +75,12 @@ Requested by the supervisor in PR #743 (round #1 addendum). Docs only: no code, 
 | PG-04 | Pilgrimage help request | #537 | LIVE | ask for help | help queue | someone answering | unanswered requests | ₹0 | rare | P2 | KEEP |
 | PG-05 | Famous kshetras (jyotirlingas, pancha bhuta, char dham) | SX 8 Dec | LIVE | know the great places | `TEMPLE_FACTS`, `sanatana-kshetras.ts` | — | — | ₹0 | occasional | P2 | KEEP |
 | PG-06 | Nationwide searchable directory from Wikidata (CC0) + OSM (ODbL) | #560 4 Dec | NOT STARTED | find any temple | — | download + licence check + table | licence errors, duplicates | ₹0 (owner time) | weekly | P2 | DEFER (owner set-up) |
-| PG-07 | Lodging / food / transport / accessibility info | #560 4 Dec | NOT STARTED | practical trip planning | — | verified sources or visitor reports | stale or wrong info | ₹0 | occasional | P3 | DEFER (via MT-08 reports first) |
-| PG-08 | Local guides / purohits (opt-in, verified) | #560 4 Dec | NOT STARTED | trusted local help | consultants cover advisors only | verification | scams | ₹0 | rare | P3 | DEFER |
+| PG-07 | Lodging / food / transport / accessibility info | #560 4 Dec | NOT STARTED | practical trip planning | — | verified sources or visitor reports | stale or wrong info | ₹0 | occasional | P3 | DEFER → now part of PG-10 topics (stay, food, transport, accessibility) as community reports + PG-11 verified contacts |
+| PG-08 | Local guides / purohits (opt-in, verified) | #560 4 Dec | NOT STARTED | trusted local help | consultants cover advisors only | verification | scams | ₹0 | rare | P3 | DEFER → local helpers via PG-10 help offers + PG-11 verified contacts |
 | PG-09 | Pilgrimage transport booking / payment | #560 | NOT STARTED | — | — | — | money handling; owner rule "no booking/payment" | — | — | — | REJECT for now (owner rule: no booking/payment); Travel module paused (RTA) |
+
+| PG-10 | Open cross-temple pilgrimage space: public reading without sign-in; signed-in posts (updates, experiences, questions, help offers/requests) without Pujari approval; place boards per sacred place | OWNER REQUIREMENT 8 Dec (comment 7532637827) | PARTIAL (`/temple/yatra` public plan + help queue; per-temple updates) | pilgrims help each other across temples | `/temple/yatra`, `temple_space_reports`, `temple_groups` | moderation (scoped Pujari + central editors) | misinformation, privacy (official vs community labels, dates, audit, no phones) | ₹0 | weekly | P1 | BUILD slices P0→P1→P2→P3 (`pilgrimage-space.md`) |
+| PG-11 | Verified pilgrimage contacts (lodges, annadanam halls, transport desks, helplines) with source + checked date | OWNER REQUIREMENT 8 Dec | NOT STARTED | trustworthy numbers | — | central editors | stale/wrong numbers (checked date) | ₹0 | occasional | P2 | BUILD slice P4 |
 
 ## 5. సనాతని (knowledge, practice, guidance)
 
@@ -146,6 +149,7 @@ Owner decisions needed: first Pujari approval (PJ-02), one circle engine (CI-04)
 scholar for the library (SN-03), "Every Dharma" spec (SN-16).
 
 ## Version history
+- v4, 8 Dec 2026 — PG-10 open cross-temple pilgrimage space + PG-11 verified contacts (owner requirement, comment 7532637827, awaiting label confirmation); PG-07/PG-08 folded in; plan in `pilgrimage-space.md`.
 - v3, 8 Dec 2026 — MT-13 shared homepage + MT-14 community feed (owner requirement, comment 7532614735, awaiting label confirmation); DV-03 now BUILD via MT-14; plan in `temple-home-and-feed.md`.
 - v2, 8 Dec 2026 — astrology EXCLUDED (owner correction, comment 7532553919, awaiting label confirmation); palmistry BUILD (lessons); Panchangam expanded; new `traditional-sciences-library.md`.
 - v1, 8 Dec 2026 — first register (Claude, supervisor round #1 addendum, PR #743).
