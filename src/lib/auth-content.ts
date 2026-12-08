@@ -162,7 +162,7 @@ export function roleText(role: string): L {
 export const PRIVATE_PATHS = [
   // Explicit app homes are also safe sign-in return destinations.
   "/chemist", "/distributor", "/patient", "/doctor", "/hospital",
-  "/patient-register", "/commands", "/set-password","/pharmacy", "/shop-stock", "/orders", "/welcome", "/shortages", "/stock-import", "/my-health", "/learn", "/stock-moves", "/doctors", "/my-shops", "/patient-orders", "/directory-admin", "/my-medicines", "/rx-reading", "/stock-review", "/purchase-invoice", "/sales-bill", "/stock-records", "/special-drugs", "/share-receive", "/business-analytics", "/announcements", "/stock-book", "/whatsapp-link", "/accounts", "/attendance", "/daily-summary", "/bulk-reminder", "/biz", "/photo-review", "/photo-pilot", "/shelf-check", "/owner", "/owner/pharmacies", "/owner/distribution", "/owner/customers", "/owner/bills", "/owner/vault", "/owner/hospitals", "/owner/doctors", "/owner/medicines", "/owner/whatsapp", "/owner/reports", "/owner/team", "/owner/settings", "/simple", "/photo-batch", "/photo-check",
+  "/patient-register", "/commands", "/set-password","/pharmacy", "/shop-stock", "/orders", "/welcome", "/shortages", "/stock-import", "/my-health", "/learn", "/stock-moves", "/doctors", "/my-shops", "/patient-orders", "/directory-admin", "/my-medicines", "/rx-reading", "/stock-review", "/purchase-invoice", "/sales-bill", "/stock-records", "/expiry-register", "/special-drugs", "/share-receive", "/business-analytics", "/announcements", "/stock-book", "/whatsapp-link", "/accounts", "/attendance", "/daily-summary", "/bulk-reminder", "/biz", "/photo-review", "/photo-pilot", "/shelf-check", "/owner", "/owner/pharmacies", "/owner/distribution", "/owner/customers", "/owner/bills", "/owner/vault", "/owner/hospitals", "/owner/doctors", "/owner/medicines", "/owner/whatsapp", "/owner/reports", "/owner/team", "/owner/settings", "/simple", "/photo-batch", "/photo-check",
   "/biz/sales", "/biz/purchases", "/biz/salaries", "/biz/advances", "/biz/fixed", "/biz/maintenance", "/biz/variable", "/biz/misc", "/biz/attendance", "/biz/summary", "/biz/reminder", "/biz/monthly",
   // Reach benefit pages (src/lib/reach-home.ts); a test keeps this list in step with the area ids.
   "/reach/doctor-profile", "/reach/doctor-announce", "/reach/doctor-videos", "/reach/doctor-referrals",
@@ -184,7 +184,7 @@ export type PilotRole = "chemist" | "distributor" | "patient" | "hospital" | "do
 /** Which kind of TEST account a private page needs, so the phone can open it directly. null = ask (one tap). */
 export function roleForPath(path: string | undefined): PilotRole | null {
   const p = (path ?? "").split("?")[0];
-  if (["/shop-stock", "/purchase-invoice", "/sales-bill", "/stock-records", "/stock-moves", "/shortages", "/stock-review", "/patient-orders", "/rx-reading", "/shop-poster", "/stock-book", "/accounts", "/attendance", "/daily-summary", "/bulk-reminder"].includes(p!) || p === "/biz" || p!.startsWith("/biz/")) return "chemist";
+  if (["/shop-stock", "/purchase-invoice", "/sales-bill", "/stock-records", "/expiry-register", "/stock-moves", "/shortages", "/stock-review", "/patient-orders", "/rx-reading", "/shop-poster", "/stock-book", "/accounts", "/attendance", "/daily-summary", "/bulk-reminder"].includes(p!) || p === "/biz" || p!.startsWith("/biz/")) return "chemist";
   if (p === "/stock-import") return "distributor";
   const reach = /^\/reach\/(doctor|hospital|distributor|chemist|patient)-/.exec(p ?? "");
   if (reach) return reach[1] as PilotRole;
