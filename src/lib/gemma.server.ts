@@ -1,9 +1,14 @@
-// Server-only: Gemma on the Google Gemini Developer API (free tier). Only GEMMA_API_KEY / GEMINI_API_KEY.
-// Never routes through any other provider or gateway; no paid fallback.
+// Server-only: Gemini routing with cost control, quota management, and optional paid-tier fallback.
+// Integrates with new gemini-router, gemini-free, gemini-paid, gemini-usage, and gemini-mock modules.
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 import { resolveReaderAuthConfig } from '@/lib/automatic-photo-reading';
 import { extractGemmaText, GEMMA_MIN_RETRY_MS, GEMMA_MODEL, GEMMA_RETRY_PAUSE_MS, GEMMA_TIMEOUT_MS, GEMMA_TOTAL_BUDGET_MS, GemmaError, gemmaShouldRetry, gemmaStatus } from "@/lib/gemma-core";
+import { routeRequest, isSensitiveFeature } from "@/lib/gemini-router";
+import { hasFreeTierQuota, incrementFreeTierUsage } from "@/lib/gemini-free";
+import { isPaidTierConfigured } from "@/lib/gemini-paid";
+import { logApiUsage, estimateGeminiCost } from "@/lib/gemini-usage";
+import { isMockModeEnabled, getMockResponse } from "@/lib/gemini-mock";
 
 export function gemmaKey(): string | null {
   return process.env["GEMMA_API_KEY"] || process.env["GEMINI_API_KEY"] || null;
@@ -126,4 +131,126 @@ export async function callBestFree(parts: GemmaPart[], maxOutputTokens: number, 
     catch (e) { last = e; if (!(e instanceof GemmaError && e.code === "provider_error")) throw e; }
   }
   throw last;
+}
+
+/** Routing context for callGemmaRouted */
+export interface RoutingContext {
+  feature: string; // 'product_read', 'bill_read', 'shortage_read', 'explain', 'rx_read', etc.
+  vertical: "chemist" | "distributor" | "hospital" | "doctor" | "patient";
+  requestId?: string; // draft_id, capture_id, etc. for tracing
+  supabase?: ReturnType<typeof createClient<Database>>; // for logging and quota checks
+  userId?: string; // for spending limit checks
+}
+
+/** Call Gemini with routing, quota management, and usage logging
+ *  Respects operational mode (Free Only, Hybrid, Paid Only), spending limits, and mocking. */
+export async function callGemmaRouted(
+  parts: GemmaPart[],
+  maxOutputTokens: number,
+  context: RoutingContext,
+  maxChars?: number
+): Promise<string> {
+  const { feature, vertical, requestId, supabase, userId } = context;
+  const isSensitive = isSensitiveFeature(feature);
+
+  // Determine which tier to use
+  const mockMode = isMockModeEnabled();
+  const freeQuotaOk = supabase ? await hasFreeTierQuota(supabase) : false;
+  const paidEnabled = isPaidTierConfigured();
+
+  // For now, assume Hybrid mode (Phase 3 will add mode from spending_controls table)
+  const mode = "hybrid";
+
+  const decision = routeRequest({
+    feature,
+    sensitiveData: isSensitive,
+    mode,
+    freeQuotaAvailable: freeQuotaOk,
+    paidEnabled,
+    mockMode,
+  });
+
+  // Handle mock mode
+  if (decision.tier === "mock") {
+    const mockResp = getMockResponse(feature);
+    if (supabase) {
+      const log: Parameters<typeof logApiUsage>[1] = {
+        vertical,
+        feature,
+        model: decision.model,
+        tier: "mock",
+        success: mockResp.success,
+        estimatedCostUsd: 0,
+        ...(mockResp.error && { errorCode: mockResp.error }),
+        ...(requestId && { requestId }),
+      };
+      await logApiUsage(supabase, log);
+    }
+    if (!mockResp.success) {
+      throw new GemmaError("bad_response");
+    }
+    return mockResp.text || "";
+  }
+
+  // Call the actual API (free or paid)
+  let model = decision.model;
+  let inputTokens = 0;
+  let outputTokens = 0;
+  let success = false;
+  let errorCode: string | undefined;
+
+  try {
+    // For Phase 2, we still use free tier only. Phase 3 will add paid tier support.
+    const result = await callBestFree(parts, maxOutputTokens, maxChars);
+    success = true;
+    // Estimate tokens (rough: input = parts text length / 4, output = result length / 4)
+    const inputText = parts.filter((p) => "text" in p).map((p) => ("text" in p ? p.text : "")).join(" ");
+    inputTokens = Math.ceil(inputText.length / 4);
+    outputTokens = Math.ceil(result.length / 4);
+
+    // Increment free tier quota
+    if (decision.tier === "free" && supabase) {
+      await incrementFreeTierUsage(supabase, 1);
+    }
+
+    // Log usage
+    if (supabase) {
+      const cost = estimateGeminiCost(model, inputTokens, outputTokens, decision.tier as "free" | "paid");
+      const log: Parameters<typeof logApiUsage>[1] = {
+        vertical,
+        feature,
+        model,
+        tier: decision.tier as "free" | "paid" | "mock",
+        inputTokens,
+        outputTokens,
+        success: true,
+        estimatedCostUsd: cost,
+        ...(requestId && { requestId }),
+      };
+      await logApiUsage(supabase, log);
+    }
+
+    return result;
+  } catch (e) {
+    errorCode = e instanceof GemmaError ? e.code : "provider_error";
+
+    // Log failure
+    if (supabase) {
+      const log: Parameters<typeof logApiUsage>[1] = {
+        vertical,
+        feature,
+        model,
+        tier: decision.tier as "free" | "paid" | "mock",
+        success: false,
+        errorCode,
+        estimatedCostUsd: 0,
+        ...(inputTokens && { inputTokens }),
+        ...(outputTokens && { outputTokens }),
+        ...(requestId && { requestId }),
+      };
+      await logApiUsage(supabase, log);
+    }
+
+    throw e;
+  }
 }

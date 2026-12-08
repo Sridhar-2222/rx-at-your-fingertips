@@ -22,9 +22,9 @@ export function estimateGeminiCost(
   model: string,
   inputTokens: number,
   outputTokens: number,
-  tier: "free" | "paid"
+  tier: "free" | "paid" | "mock"
 ): number {
-  if (tier === "free") return 0; // Free tier is always free
+  if (tier === "free" || tier === "mock") return 0; // Free and mock tiers are free
 
   // Paid tier pricing (Google Cloud AI, Nov 2026 estimated)
   const pricing: Record<string, { input: number; output: number }> = {
