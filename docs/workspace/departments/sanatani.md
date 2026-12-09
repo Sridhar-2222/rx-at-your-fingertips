@@ -45,7 +45,7 @@ dharmic professionals; institutions; personal participation; Jeevana Vidhanam; v
 | మన గుడి · Temple page | Pick temple, details/timings/festivals, Pujari-decorated home boxes + greeting + colour, sponsor box + approach form, history vs legend (sources), live updates (crowd/wait, official vs visitor), Tell others, Suggest a correction, repeating programmes, nearby temples, map + directions | LIVE |
 | ప్రత్యక్ష దర్శనం · Live darshan | Authorised YouTube embeds, recorded label | LIVE |
 | నిత్య / ప్రత్యేక కార్యక్రమాలు · Daily and special programmes | Daily timings, specials with RSVP (bhiksha, seva, mala deeksha, annadanam), voice-drafted announcements, weekly/monthly repeats | LIVE |
-| సేవలు / వాలంటీర్లు · Seva | Seva list, volunteering | LIVE |
+| సేవలు / వాలంటీర్లు · Seva | Seva list, volunteering | NOT BUILT (volunteer sign-up; Seva tabs show devotee pictures, Special, complaint form — T4.7) |
 | దైవ కార్య వేదిక · Sadhana | Yoga, dhyana, bhajan programmes with audio/video and location | LIVE |
 | తీర్థయాత్రల సహాయం · Pilgrimage | Kshetra list (built-in + editors), help request, yatra plan (≤10 stops, WhatsApp text, Maps route), nearby temples (100 km, straight line) | LIVE / PARTIAL (no lodging, food, guides) |
 | కుటుంబం · Family | Family pooja invites, links to Groups/Circles | PARTIAL |
