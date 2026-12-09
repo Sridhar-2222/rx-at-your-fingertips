@@ -11,6 +11,7 @@
 import { nityaScreen } from "./homemenu.ts";
 import type { Inbound, Lang, Out } from "./bot.ts";
 import { PUJARI, handlePujari } from "./pujari.ts";
+import { GROUPS_WORD, YATRA_CODE, handleGroups } from "./tgroups.ts";
 import { DEITIES, FRAMES, MAX_PHOTOS, OCCASIONS, SLOKAS, THEMES, decorOf, slokaOf, slokaText, type Decor } from "./decor.ts";
 
 export type Role = "watcher" | "uploader";
@@ -22,7 +23,8 @@ export type Step =
   | "temple_name" | "temple_town" | "temple_loc"
   | "bless_text" | "join_code" | "ev_link"
   | "dec_theme" | "dec_deity" | "dec_sloka" | "dec_occ" | "dec_photos"
-  | "pj_sev" | "pj_ann" | "pj_ann_ok" | "pj_info";
+  | "pj_sev" | "pj_ann" | "pj_ann_ok" | "pj_info"
+  | "gr_post" | "gr_new" | "gr_loc";
 export type TUser = {
   phone_e164: string; display_name: string | null; role: Role; language: Lang; state: Step | null;
   state_data: Record<string, unknown>; registered_at: string | null; last_at: string | null;
@@ -90,6 +92,8 @@ export type TempleOps = {
   pageUrl?(token: string): string | null;
   /** v54 Pujari: one call per action (temple_pj_do). Throws the database's refusal word (not_pujari, too_often, …). */
   pujari?(n: string, op: string, temple: string | null, args: Record<string, unknown>): Promise<unknown>;
+  /** Temple Circles groups in the bot: one call per action (temple_group_wa). Throws the database's refusal word. */
+  groups?(n: string, op: string, group: string | null, args: Record<string, unknown>): Promise<unknown>;
 };
 
 export const STEP_MINUTES = 30;
@@ -277,13 +281,14 @@ async function handleTempleMain(m: Inbound, lang: Lang, ops: TempleOps, now = Da
   }
   const entry = !tap && (ENTRY.test(text) || web || space || games);
   const pj = (!tap && PUJARI.test(text)) || !!tap?.startsWith("td:pj:");
+  const grp = (!tap && !m.media && (GROUPS_WORD.test(text) || YATRA_CODE.test(text))) || tap === "td:gr" || !!tap?.startsWith("td:gr:");
   const report = !tap ? REPORT_RE.exec(text) : null;
   const del = DELETE.test(text);
   // v48: a filled WhatsApp screen of ours (flow_token "td:…") is ours whenever it arrives, even after a step expired.
   const flow = m.flow && m.flow.token.startsWith("td:") ? m.flow : null;
   let u = await ops.user(m.from);
   const fresh = !!u?.state && !!u.last_at && now - Date.parse(u.last_at) < STEP_MINUTES * 60_000;
-  if (!tap && !code && !entry && !pj && !report && !del && !fresh && !flow) return undefined;
+  if (!tap && !code && !entry && !pj && !grp && !report && !del && !fresh && !flow) return undefined;
   const l: Lang = u?.registered_at ? u.language : lang;
   const ctx: TempleCtx = { ops, now };
 
@@ -293,7 +298,7 @@ async function handleTempleMain(m: Inbound, lang: Lang, ops: TempleOps, now = Da
     return [{ text: T(l, "✅ మీ గుడి వాకిలి వివరాలు, మీ కార్యక్రమాలు తీసేశాం.", "✅ Your Temple Doorway details and your events are deleted.") }];
   }
   // A waiting step lets go of greetings and other bot words (the rest of the bot answers them).
-  if (fresh && !tap && !code && !entry && !report) {
+  if (fresh && !tap && !code && !entry && !report && !grp) {
     if (LEAVE.test(text) || text === "MY_STORE" || (u!.state !== "bless_text" && BOT_WORD.test(text))) { await ops.saveUser(m.from, { state: null, state_data: {} }); return undefined; }
   }
   if (tap === "td:exit" || (fresh && EXIT.test(text))) {
@@ -318,6 +323,8 @@ async function handleTempleMain(m: Inbound, lang: Lang, ops: TempleOps, now = Da
   if (flow) return await onFlow(m, u, flow, save, ctx);
   // v54: PUJARI, td:pj:* taps and the typed answers of a waiting pj_* step.
   if (pj || (fresh && u.state?.startsWith("pj_") && !code && !entry)) return await handlePujari(m, u, text, tap, save, ops);
+  // Temple Circles groups: the groups word, YATRA <code>, td:gr taps and the answers of a waiting gr_* step.
+  if (grp || (fresh && u.state?.startsWith("gr_") && !code && !entry)) return await handleGroups(m, u, text, tap, save, ops, now);
 
   if (code) { const keep = { wrong: u.state_data.wrong, wrong_at: u.state_data.wrong_at }; await save({ state: "menu", state_data: keep }); return await openInvite(m.from, u, code, ctx); }
   if (web) return await onTap(m, u, "td:web", save, ctx);
