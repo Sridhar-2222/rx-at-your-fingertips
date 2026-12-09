@@ -87,3 +87,15 @@ describe("Shiva and astronomy voice (9 Dec 2026, reviewer table)", () => {
     it(`"${h}" opens astronomy`, () => expect(voiceAction(h)).toEqual({ kind: "sky" }));
   it("existing: జ్యోతిష still goes to consult", () => expect(voiceAction("జ్యోతిష్యం")?.kind).toBe("consult"));
 });
+
+describe("voice rule order fixes (9 Dec 2026, review of 9e19e825)", () => {
+  for (const h of ["శివరాత్రి ఆపండి", "చంద్రుడు ఆపు", "జ్యోతిర్లింగాలు చాలు"])
+    it(`stop wins: "${h}"`, () => expect(voiceAction(h)).toEqual({ kind: "stop" }));
+  it("108 still first", () => expect(voiceAction("108 ఆపు")?.kind).toBe("call108"));
+  it("చంద్రశేఖర → Mahadev", () => expect(voiceAction("చంద్రశేఖర")).toEqual({ kind: "view", view: "mahadev" }));
+  it("సూర్య నమస్కారం → prayer/practice", () => expect(voiceAction("సూర్య నమస్కారం")).toEqual({ kind: "view", view: "sadhana" }));
+  for (const h of ["శంకరాచార్య", "శంకరాభరణం"]) it(`"${h}" → Knowledge`, () => expect(voiceAction(h)).toEqual({ kind: "view", view: "knowledge" }));
+  for (const h of ["రామలింగేశ్వర", "మల్లికార్జున", "సోమేశ్వర"]) it(`"${h}" → Mahadev`, () => expect(voiceAction(h)).toEqual({ kind: "view", view: "mahadev" }));
+  it("వేంకటేశ్వర is not caught as Mahadev", () => expect(voiceAction("వేంకటేశ్వర")?.kind === "view" && (voiceAction("వేంకటేశ్వర") as { view: string }).view).not.toBe("mahadev"));
+  it("plain చంద్రుడు still astronomy", () => expect(voiceAction("చంద్రుడు")).toEqual({ kind: "sky" }));
+});

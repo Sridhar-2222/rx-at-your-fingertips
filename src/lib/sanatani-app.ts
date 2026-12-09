@@ -25,13 +25,17 @@ export type VoiceAction =
 // Each word list: Telugu (with and without common sandhi forms), then English/transliterated words elders use.
 const RULES: { words: string[]; action: VoiceAction }[] = [
   { words: ["108", "అంబులెన్స్", "అత్యవసర", "ఎమర్జెన్సీ", "ambulance", "emergency"], action: { kind: "call108" } },
+  { words: ["ఆపు", "ఆపండి", "చాలు", "stop"], action: { kind: "stop" } },
+  // Specific names before general words (reviewer, 9 Dec 2026): these must beat "శంకర", "చంద్ర", "సూర్య".
+  { words: ["శంకరాచార్య", "శంకరాభరణం"], action: { kind: "view", view: "knowledge" } },
+  { words: ["సూర్య నమస్కార", "surya namaskar"], action: { kind: "view", view: "sadhana" } },
+  { words: ["చంద్రశేఖర", "రామలింగేశ్వర", "మల్లికార్జున", "సోమేశ్వర"], action: { kind: "view", view: "mahadev" } },
   // Mahadev sub-pages and astronomy first (9 Dec 2026, reviewer's 42-phrase table): specific Shiva words before generic ones.
   { words: ["జ్యోతిర్లింగ", "jyotirlinga", "jyotirling"], action: { kind: "mahadev", sub: "jyotirlinga" } },
   { words: ["పంచభూత", "panchabhuta", "panchabhoota"], action: { kind: "mahadev", sub: "panchabhuta" } },
   { words: ["శివరాత్రి", "కార్తీక", "shivaratri", "shivratri", "karthika", "karthikam"], action: { kind: "mahadev", sub: "festivals" } },
   { words: ["ఈశ్వర", "శంకర", "పరమేశ్వర", "నటరాజ", "లింగం", "అభిషేక", "abhishekam", "natraj"], action: { kind: "view", view: "mahadev" } },
   { words: ["సూర్యుడు", "చంద్రుడు", "చంద్ర", "సూర్య", "తిథి", "నక్షత్ర", "రాహుకాలం", "ఖగోళ", "అమావాస్య", "పౌర్ణమి", "ఆకాశం", "sunrise", "sunset", "moon", "tithi", "nakshatra", "astronomy", "sky"], action: { kind: "sky" } },
-  { words: ["ఆపు", "ఆపండి", "చాలు", "stop"], action: { kind: "stop" } },
   { words: ["లొకేషన్", "స్థానం", "నేను ఎక్కడ", "location", "where am i"], action: { kind: "location" } },
   { words: ["సైన్ ఇన్", "లాగిన్", "సైనిన్", "sign in", "login", "log in"], action: { kind: "signin" } },
   { words: ["సంప్రదింపు", "సలహాదారు", "వాస్తు", "జ్యోతిష", "జాతకం", "ముహూర్త", "పంచాంగ", "consult", "consultation", "astrology", "vastu", "muhurtham"], action: { kind: "consult" } },
