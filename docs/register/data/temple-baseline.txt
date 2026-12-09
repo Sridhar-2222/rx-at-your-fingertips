@@ -142,9 +142,9 @@ T4.7|Seva / volunteers|U|SevaView
 T4.8|Devotee circle|E|DevoteesView
 T4.9|Temple group (tgroup)|E|temple_group_do
 T4.9.1|Compose text|E|GroupsView
-T4.9.2|Photo / video|U|gr media rules unread for temple groups
-T4.9.3|Comment / reply|U|unread
-T4.9.4|Edit / delete own|U|unread
+T4.9.2|Photo (one per post; video/voice not offered)|P|Composer: text up to 1000 chars + optional photo; no video or voice in temple groups
+T4.9.3|Comment / reply|M|no comment or reply control in GroupsView
+T4.9.4|Delete own post (🗑); edit own post|P|delete exists (p.mine); no edit
 T4.9.5|Report|E|3 reports hide (groups)
 T4.10|Devotee groups (dgroups)|E|temple_group_do
 T5|Pujari space|-|
@@ -181,3 +181,7 @@ T8.1|Deep link for temple/event/change/cancel/circle/journey/reflection|M|no tem
 T8.2|Preferences / disable|M|none
 T2.5.10|పంచభూత లింగ స్థలాలు page (3 rows, no Char Dham)|E|branch fix; approved TEMPLE_FACTS text
 T2.6.7|Voice word for astronomy page|M|'తిథి ఏమిటి' → not understood
+T4.9.6|Admin: approve / show / hide a post; accept or remove members|E|space-groups.tsx act approve|show|hide, members accept|remove
+T4.9.7|Report (⚑ సరిగా లేదు) with confirm; three reports hide|E|shown only to non-author non-admin
+T4.9.8|Leave group; yatra trip-day locate / stop_locate|E|space-groups.tsx leave, locate, stop_locate
+T4.9.9|Search / invite link / mute / block in groups|M|none found

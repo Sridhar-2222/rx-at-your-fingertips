@@ -53,3 +53,6 @@ See `OWNER-ACTION-REQUIRED.md` O3–O6.
 
 ## Update 2026-12-09 (supervisor 7542028486)
 - docs/projects frozen as draft (FROZEN.md). Transcript appended (17 entries). Knowledge audit written; proposals written for the direct pilgrimage-help item and festival categories/event detail (not approved, not built). Cursor: group views T4.9.2-4, then Seva/Devotees, Kshetras/Yatra, Pujari last.
+
+## Update 2026-12-09 (groups)
+- T4.9 groups reviewed: join, create, post (text + one photo), approve/hide, delete own, report, leave, yatra locate exist; comment/reply, edit, video/voice, mute/block, search missing. Report work-reports/T4.9.md. Cursor: Seva, Devotees, Kshetras/Yatra.

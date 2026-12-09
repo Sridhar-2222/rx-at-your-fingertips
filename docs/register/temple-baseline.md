@@ -146,9 +146,9 @@ Source: supervisor/owner list in comment 7541421633. **Proposed baseline items a
 | T4.8 | Devotee circle | exists E | DevoteesView |
 | T4.9 | Temple group (tgroup) | exists E | temple_group_do |
 | T4.9.1 | Compose text | exists E | GroupsView |
-| T4.9.2 | Photo / video | exists, U | gr media rules unread for temple groups |
-| T4.9.3 | Comment / reply | exists, U | unread |
-| T4.9.4 | Edit / delete own | exists, U | unread |
+| T4.9.2 | Photo (one per post; video/voice not offered) | partial P | Composer: text up to 1000 chars + optional photo; no video or voice in temple groups |
+| T4.9.3 | Comment / reply | missing M | no comment or reply control in GroupsView |
+| T4.9.4 | Delete own post (🗑); edit own post | partial P | delete exists (p.mine); no edit |
 | T4.9.5 | Report | exists E | 3 reports hide (groups) |
 | T4.10 | Devotee groups (dgroups) | exists E | temple_group_do |
 | T5 | Pujari space | **group**  |  |
@@ -185,15 +185,19 @@ Source: supervisor/owner list in comment 7541421633. **Proposed baseline items a
 | T8.2 | Preferences / disable | missing M | none |
 | T2.5.10 | పంచభూత లింగ స్థలాలు page (3 rows, no Char Dham) | exists E | branch fix; approved TEMPLE_FACTS text |
 | T2.6.7 | Voice word for astronomy page | missing M | 'తిథి ఏమిటి' → not understood |
+| T4.9.6 | Admin: approve / show / hide a post; accept or remove members | exists E | space-groups.tsx act approve|show|hide, members accept|remove |
+| T4.9.7 | Report (⚑ సరిగా లేదు) with confirm; three reports hide | exists E | shown only to non-author non-admin |
+| T4.9.8 | Leave group; yatra trip-day locate / stop_locate | exists E | space-groups.tsx leave, locate, stop_locate |
+| T4.9.9 | Search / invite link / mute / block in groups | missing M | none found |
 
 ## Coverage counts
-Rows: 173 (plus 9 group headings).
-- exists (static-read): **83**
-- partial / wrong place / thin: **31**
-- exists, unexamined: **26**
-- missing / proposed: **33**
+Rows: 177 (plus 9 group headings).
+- exists (static-read): **86**
+- partial / wrong place / thin: **33**
+- exists, unexamined: **23**
+- missing / proposed: **35**
 - Live verified: **0**. Locally tested: areas with existing unit tests only (see functional inventory); no per-row synthetic walk yet.
-- Missing/wrong/incomplete: missing 33; partial/wrong-place 31; unexamined 26. Blocked: official publishing (added_by, duplicate temples); Gate 1 URL/container and Cloudflare logs. Deferred (owner order): security/moderation and Pujari controls last.
+- Missing/wrong/incomplete: missing 35; partial/wrong-place 33; unexamined 23. Blocked: official publishing (added_by, duplicate temples); Gate 1 URL/container and Cloudflare logs. Deferred (owner order): security/moderation and Pujari controls last.
 
 ## Cursor
 **Next single examination: T4.1 TemplesView (tabs, search/choose, suggest/add, duplicate-temple blocker)**, then T4.9/T4.10 group views (T4.9.2–T4.9.4), then T2.1.1–T2.1.3 (find day counter source), T2.4 astronomy, T2.2 knowledge content. All U rows are queued in that order.
