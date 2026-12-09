@@ -48,3 +48,15 @@ All above: status **implemented**, test evidence = existing unit tests only, liv
 - Alerts: in-app update view first; web push later (identity + consent); no paid alerts; no payments.
 - One composer with explicit destination and audience scope; one deduplicated feed that never leaks private circle posts; follow and join are distinct.
 - Event lifecycle and pilgrim assistance stay in the full register even if deferred. Assisted pilot and voice card are proposals, not owner commitments.
+
+## F. Owner screenshot evidence, 9 Dec 2026 10:35–10:37 IST (supervisor 7541034708; no raw images, no phone numbers stored)
+| Ref | What the screenshots show | What it proves | Does NOT prove |
+|---|---|---|---|
+| S1 | WhatsApp: Sanatana AI row selected, native CTA button visible | live entry row and CTA exist | tapped URL, container (WhatsApp browser vs Chrome) |
+| S2 | Temple Circles four-door home (10:36) | page renders live with four doors (matches TC-H01…05) | route string, build version |
+| S3 | Sanatani inner menu (10:36) | door list renders (NAV-001 children) | Back/Home targets |
+| S4 | Jeevana Vidhanam daily reflection, day 6/15, completion count 1/15, previous/next and completion buttons (10:37) | the screen and its buttons are visible | that completion persists (where it is stored) |
+| S5 | Header: notification badge "1", profile, Telugu and settings icons; Back/Home/Help; Lovable edit overlay | shell UI visible | that any of them works; overlay means a Lovable preview/edit context, not necessarily the published site |
+
+**Reconciliation (corrects D5):** the header icons come from the shared `SiteShell` (`temple_.space.tsx` wraps Temple Circles in `SiteShell`), not from Temple Circles code. Source shows `ShopInboxBell` there, which counts **chemist shop pre-orders** (`list_shop_preorders`) — so a badge "1" is a shop-inbox count, not a temple notification, and should not be read as a Temple alert feature. The language button is `useLang().toggle` (shell, real function, site-wide). Profile = `AccountMenu`. So: notifications for Temple = still missing; language = exists (shell); profile = exists (shell). D5 is amended accordingly. Risk to log: a medicine-shop badge shown on a devotee page is confusing and may be an unrelated-feature leak for non-chemist accounts (code filters to chemist shops, so the "1" suggests the signed-in account owns a chemist shop — likely the owner's own test account).
+**Open:** the "day 6/15 / 1/15" reflection screen was not located in static source (searched space-sadhana, space-reference, sanatana-content): its storage and the label "Jeevana Vidhanam" need a source trace; marked unverified. The Lovable overlay suggests the shots may be from a preview build; confirm published vs preview.
