@@ -34,13 +34,13 @@ Source: supervisor/owner list in comment 7541421633. **Proposed baseline items a
 | T2.1.2 | Previous / next day (‹ ముందు రోజు / తరువాత రోజు ›, limited to days reached) | exists E | Chintana; same source |
 | T2.1.3 | Completion toggle 'ఈ రోజు చేశాను' + 'పూర్తయినవి n / 15' | exists E | persisted only in this phone's localStorage key rxf-chintana (no account, no sync) |
 | T2.1.4 | Progress view (count n/15, finished message, restart) | partial P | count and finish card exist; no history or streak view |
-| T2.1.5 | Life lessons | exists, U | sanatana-content |
+| T2.1.5 | Life lessons | exists E | JEEVANA: purusharthas, ashramas, pancha yajnas, yama-niyama, 16 samskaras (static text, no sources shown) |
 | T2.1.6 | Daily practices (routine) | exists E | sanatana-content day routine |
-| T2.1.7 | Prayer | exists, U | unexamined |
-| T2.1.8 | Family (FamilyView) | exists, U | view exists |
+| T2.1.7 | Prayer | partial P | NityaBhakti + Sadhana components in Jeevana; separate prayer door (sadhana view) phone-only; content not read in depth |
+| T2.1.8 | Family (FamilyView) | exists E | separate view under the family links (/family, /kids, /circle, /learn-teach, /life), all stay open (temple-links test); not inside Jeevana |
 | T2.1.9 | Festivals by tithi rule | exists E | sanatana-content Jeevanam |
-| T2.1.10 | Customs | exists, U | unexamined |
-| T2.1.11 | Charity / service | exists, U | unexamined |
+| T2.1.10 | Customs | partial P | 16 samskaras + daily routine + festival rules only; no regional or family customs content |
+| T2.1.11 | Charity / service | partial P | only teaching (pancha yajna, practices); no action: Seva view has no volunteer or donation flow |
 | T2.1.12 | Fun activities (FUN_ACTIVITIES) | exists E | sanatana-content |
 | T2.1.13 | Ask / share | missing M | none found in Jeevana |
 | T2.2 | Knowledge (KnowledgeView) | exists E | 6 teaching sections + free-reading links + link to /learn-teach; static |
@@ -192,12 +192,12 @@ Source: supervisor/owner list in comment 7541421633. **Proposed baseline items a
 
 ## Coverage counts
 Rows: 177 (plus 9 group headings).
-- exists (static-read): **91**
-- partial / wrong place / thin: **38**
-- exists, unexamined: **12**
+- exists (static-read): **93**
+- partial / wrong place / thin: **41**
+- exists, unexamined: **7**
 - missing / proposed: **36**
 - Live verified: **0**. Locally tested: areas with existing unit tests only (see functional inventory); no per-row synthetic walk yet.
-- Missing/wrong/incomplete: missing 36; partial/wrong-place 38; unexamined 12. Blocked: official publishing (added_by, duplicate temples); Gate 1 URL/container and Cloudflare logs. Deferred (owner order): security/moderation and Pujari controls last.
+- Missing/wrong/incomplete: missing 36; partial/wrong-place 41; unexamined 7. Blocked: official publishing (added_by, duplicate temples); Gate 1 URL/container and Cloudflare logs. Deferred (owner order): security/moderation and Pujari controls last.
 
 ## Cursor
 **Next single examination: T4.1 TemplesView (tabs, search/choose, suggest/add, duplicate-temple blocker)**, then T4.9/T4.10 group views (T4.9.2–T4.9.4), then T2.1.1–T2.1.3 (find day counter source), T2.4 astronomy, T2.2 knowledge content. All U rows are queued in that order.
