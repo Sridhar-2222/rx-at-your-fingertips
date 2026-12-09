@@ -3,7 +3,7 @@ sys.path.insert(0, ".")
 from pilgrimage_a import R as JL
 from pilgrimage_b import CHAR, CHOTA, PURI, PANCHARAMA, PANCHABHUTA
 from pilgrimage_c import ASHTA, NAVA, SHAKTI
-import batch2 as B2
+import batch2 as B2, te_names as TN
 import jeevanam as J1, jeevanam2 as J2, jeevanam3 as J3
 SRC_PIL = {"jyotirlinga": "Dvadasha Jyotirlinga Stotra (attributed to Adi Shankara) and common traditional lists", "chardham": "Traditional Char Dham lists (Adi Shankara tradition)",
  "chotachar": "Traditional Garhwal Himalaya pilgrimage lists", "saptapuri": "Traditional Sapta Moksha Puri verse (Garuda Purana tradition)", "pancharama": "Traditional Pancharama lists (Andhra Shaiva tradition)",
@@ -24,13 +24,13 @@ for (k, te, en, where, dte, den, ste, sen) in B2.RIV:
                      location=dict(state=where, place=where), source="Original summary from traditional accounts", verification="unverified", visibility="hidden", links=[]))
 for i, (te, en, st, part, shakti, bh) in enumerate(B2.SP, 1):
     recs.append(dict(id=f"shakti51-{i}", section="teerthayatra", category="shakti51", kind="tradition",
-        te=dict(name=te, summary=f"{te} — {st}లో ఉంది. సంప్రదాయంలో సతీదేవి శరీర భాగం ({part}) ఇక్కడ పడిందని చెబుతారు; శక్తి: {shakti}, భైరవుడు: {bh}. జాబితాలను బట్టి వివరాలు మారవచ్చు.", significance="శక్తి పీఠం", deity=shakti),
+        te=dict(name=te, summary=f"{te} — {st}లో ఉంది. సంప్రదాయంలో సతీదేవి శరీర భాగం ({TN.part_te(part)}) ఇక్కడ పడిందని చెబుతారు; శక్తి: {TN.SHAKTI_TE[shakti]}, భైరవుడు: {TN.BHAIRAVA_TE[bh]}. జాబితాలను బట్టి వివరాలు మారవచ్చు.", significance="శక్తి పీఠం", deity=TN.SHAKTI_TE[shakti]),
         en=dict(name=en, summary=f"{en} ({STATE_EN.get(st, st)}). Tradition says the {part.lower()} of Sati fell here; Shakti: {shakti}, Bhairava: {bh}. Details differ between lists.", significance="Shakti Peetha", deity=shakti),
         location=dict(state=st, place=en), source="Original summary from traditional peetha lists", verification="unverified", visibility="hidden", links=[]))
 for i, (te, en, pl, dte, den, reg) in enumerate(B2.DIV, 1):
     recs.append(dict(id=f"divya-{i}", section="teerthayatra", category="divyadesam", kind="tradition",
         te=dict(name=te, summary=f"{te} ఆళ్వారుల పాశురాలలో కీర్తించబడిన 108 దివ్య దేశాలలో ఒకటి. స్థానం: {pl}. మూల దైవం: {dte}.", significance="దివ్య దేశం", deity=dte),
-        en=dict(name=en, summary=f"{en} is one of the 108 Divya Desams praised in the hymns of the Alvars. Location: {DIV_EN[i-1]}. Main deity: {den}. Region group: {reg}.", significance="Divya Desam", deity=den),
+        en=dict(name=en, summary=f"{en} is one of the 108 Divya Desams praised in the hymns of the Alvars. Location: {(DIV_EN + B2.DIV_EXTRA_EN)[i-1]}. Main deity: {den}. Region group: {reg}.", significance="Divya Desam", deity=den),
         location=dict(state=pl, place=pl), source="Original summary from the traditional Divya Desam list", verification="unverified", visibility="hidden", links=[]))
 SEC = {"జ్యోతిష్య ప్రాథమికాలు": "astrology-basics", "హస్త సాముద్రికం": "palmistry-basics", "వాస్తు ప్రాథమికాలు": "vastu-basics", "హిందూ/సనాతన జ్ఞానం": "sanatana-knowledge"}
 for (id_, topic, te, en, tt, tx, label) in J1.ASTRO + J3.bhava + J2.PALM_ALL + J3.fingers + J2.VASTU_ALL + J2.hindu:
@@ -62,6 +62,11 @@ for r in recs:
     if r["id"] in _keys and _keys[r["id"]] in _ex: r["extends"] = "src/lib/sanatana-content.ts TEMPLE_FACTS item containing '" + _keys[r["id"]] + "'"
     if r["category"] in ("chardham", "chotachar") : r["extends"] = "src/lib/sanatana-content.ts TEMPLE_FACTS 'పంచభూత స్థలాలు, చార్ ధామ్' item 'చార్ ధామ్'"
     if r["category"] == "saptapuri": r["extends"] = "none in TEMPLE_FACTS; see overlap list for shared names"
+UNC = {"shakti51": "high — lists differ; each row needs checking against a named source", "divyadesam": "medium — written from memory; place/deity pairing needs checking", "rivers": "low-medium — widely known facts; identification of Saraswati is debated",
+       "shakti18": "medium", "jyotirlinga": "low-medium — site disputes stated", "astrology-basics": "low for definitions, belief label required", "palmistry-basics": "belief only", "vastu-basics": "belief only"}
+for r in recs:
+    r["provenance"] = dict(method="Original summary written by the AI agent from general knowledge", sources_fetched=[], accessed=None, rights="Own words; no third-party text copied", human_review=None)
+    r["uncertainty"] = UNC.get(r["category"], "medium — needs reviewer check")
 pathlib.Path("../records.json").write_text(json.dumps(recs, ensure_ascii=False, indent=1))
 # ---- validation
 bad = []
@@ -76,6 +81,8 @@ for r in recs:
             if not v or len(v.strip()) < 2: bad.append(f"{r['id']} {lang}.{k} empty")
             if FORBID_ALL.search(v): bad.append(f"{r['id']} {lang}.{k} forbidden claim")
             if r["section"] == "teerthayatra" and FORBID_PIL.search(v): bad.append(f"{r['id']} {lang}.{k} timing/price/booking")
+    asc = re.findall(r'[A-Za-z]{2,}', ' '.join(str(v) for v in r['te'].values()))
+    if asc: bad.append(f"{r['id']} latin letters in te: {asc[:3]}")
     if not tel.search(r["te"]["summary"]) or tamil.search(json.dumps(r["te"], ensure_ascii=False)): bad.append(f"{r['id']} telugu script check")
     if tel.search(r["en"]["summary"]): bad.append(f"{r['id']} english has telugu")
     if r["section"] == "jeevanam" and r["category"] in ("astrology-basics", "palmistry-basics", "vastu-basics") and r["kind"] == "tradition":
@@ -84,6 +91,8 @@ for r in recs:
 # dedupe vs existing library names
 ex = pathlib.Path("../../../../src/lib/sanatana-content.ts").read_text()
 over = [r["id"] for r in recs if r["section"] == "teerthayatra" and r["te"]["name"].split(",")[0].split(" ")[0] in ex and len(r["te"]["name"].split(",")[0].split(" ")[0]) > 3]
+dn = collections.Counter((r["category"], r["en"]["name"].lower()) for r in recs)
+bad += [f"duplicate destination in category: {k}" for k, c in dn.items() if c > 1]
 cnt = collections.Counter((r["section"], r["category"]) for r in recs)
 rep = {"total": len(recs), "by_category": {f"{s}/{c}": n for (s, c), n in sorted(cnt.items())}, "validation_errors": bad, "overlap_with_existing_one_line_items": sorted(set(over)), "chars_te": sum(len(r["te"]["summary"]) for r in recs)}
 pathlib.Path("../validation.json").write_text(json.dumps(rep, ensure_ascii=False, indent=1))

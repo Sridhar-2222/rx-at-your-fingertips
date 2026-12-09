@@ -45,3 +45,11 @@ Web search returned only partial pages and the Wikipedia host is blocked by the 
 
 ## Scope decision (owner, 9 Dec 2026, in chat)
 District-wise Telangana/AP lists: **not required**. India and world destinations: **leave it** (dropped). Remaining content scope: the other 81 Divya Desams, deeper history/philosophy/festivals, and reviewer/licence steps.
+
+## Batch 3 (supervisor 7560236840; fix/rewrite) — 313 records
+- Body parts, Shakti and Bhairava names in the Shakti Peetha records are now natural Telugu (validator rejects Latin words in any Telugu field).
+- Divya Desams 27 → **63 of 108**; **45 still not written** and will not be guessed. No numbering of the traditional 108 is asserted.
+- Every record has `provenance` (method, sources_fetched [], accessed null, rights, human_review null) and `uncertainty`. Shakti Peetha variants are described as list differences, not one universal list; per-row check against named primary texts is for the reviewer (SOURCES-TO-CHECK.md).
+- New validator checks: unique ids, no duplicate destination within a category, Telugu completeness (no Latin words), counts by category.
+- Not done (conflict, flagged to the owner): the supervisor comment asks for district-wise Telangana/AP temples and India/world pilgrimage; the owner said in chat on 9 Dec that these are not required / to leave. Not written until the owner confirms.
+- Rivers were NOT source-checked (no external access); they are marked uncertainty low-medium. Nothing is live: all records are unverified/hidden; no upload.

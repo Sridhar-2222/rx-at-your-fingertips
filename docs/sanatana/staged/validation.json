@@ -1,5 +1,5 @@
 {
- "total": 277,
+ "total": 313,
  "by_category": {
   "jeevanam/astrology-basics": 69,
   "jeevanam/palmistry-basics": 19,
@@ -8,7 +8,7 @@
   "teerthayatra/ashtavinayak": 8,
   "teerthayatra/chardham": 4,
   "teerthayatra/chotachar": 4,
-  "teerthayatra/divyadesam": 27,
+  "teerthayatra/divyadesam": 63,
   "teerthayatra/jyotirlinga": 12,
   "teerthayatra/navagraha": 9,
   "teerthayatra/panchabhuta": 5,
@@ -29,6 +29,8 @@
   "divya-20",
   "divya-24",
   "divya-3",
+  "divya-51",
+  "divya-62",
   "jl-kashi",
   "jl-kedarnath",
   "jl-mahakaleshwar",
@@ -51,5 +53,5 @@
   "shakti51-42",
   "shakti51-50"
  ],
- "chars_te": 37768
+ "chars_te": 42273
 }
