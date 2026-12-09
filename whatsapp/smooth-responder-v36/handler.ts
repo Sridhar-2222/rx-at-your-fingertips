@@ -289,14 +289,14 @@ export async function processRow(id: number, deps0: Deps, env: Env) {
   const row = await deps.claim(id);
   if (!row) return;
   try {
-    await deps.archive(row.payload);
     const appUrl = env("APP_PUBLIC_URL") || DEFAULT_APP_URL;
     const ops = deps.ops;
     const seva = deps.seva;
     const shops = deps.shops;
     const autos = deps.autos;
     const later = deps.later;
-    const held = await screen(row.payload, deps, env);
+    // Speed: the inbox archive write and the held-number check are independent, so they wait together (one round trip, not two). Both still finish before any reply; an archive failure still fails the row.
+    const [, held] = await Promise.all([deps.archive(row.payload), screen(row.payload, deps, env)]);
     // v18: a held number's voice notes are not sent to the voice service either.
     const voice0: VoiceHook | undefined = deps.voice && held.size ? (m) => (held.has(m.from) ? Promise.resolve(null) : deps.voice!(m)) : deps.voice;
     // v24: inside a Health Jobs details step, a voice note is the person's own words (heard), not a bot command.
