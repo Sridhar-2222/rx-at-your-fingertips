@@ -1,0 +1,57 @@
+# Gemini free-tier technical-supervisor pilot (owner-approved, supervisor comment 7534379339 on PR #743, 8 Dec 2026).
+# OFF by default: it runs only when the repository VARIABLE GEMINI_SUPERVISOR_ENABLED is "true". It does nothing until
+# this file is on the default branch (issue_comment workflows always run from the default branch). Read
+# docs/supervisor-channel/gemini-pilot.md before enabling. Advisory only; no model-controlled shell, SQL, deploy, merge or spend.
+name: gemini-supervisor (pilot, off by default)
+
+on:
+  issue_comment:
+    types: [created]
+
+# Least privilege: read the default branch, write one comment. Nothing else.
+permissions:
+  contents: read
+  issues: write
+  actions: read # counts this workflow's runs today (every attempt, posted or not) before any model request
+
+# One run at a time for PR #743; a second report waits, it is never run in parallel.
+concurrency:
+  group: gemini-supervisor-pr743
+  cancel-in-progress: false
+
+jobs:
+  advise:
+    if: >-
+      vars.GEMINI_SUPERVISOR_ENABLED == 'true' &&
+      github.run_attempt == 1 &&
+      github.event.issue.number == 743 &&
+      github.event.issue.pull_request &&
+      github.event.comment.user.login == 'Sridhar-2222' &&
+      github.event.comment.user.id == 326398722 &&
+      github.event.comment.user.type == 'User' &&
+      startsWith(github.event.comment.body, '[CLAUDE→SUPERVISOR]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      # Default-branch code only, fetched with plain git from this public repo (no third-party action in a secret-bearing job).
+      # Never check out the PR head or run anything from the comment.
+      - name: Fetch supervisor scripts from the default branch
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          git init -q .
+          git fetch -q --depth 1 "https://github.com/${GITHUB_REPOSITORY}.git" "$DEFAULT_BRANCH"
+          git checkout -q FETCH_HEAD -- scripts/gemini-supervisor
+      - name: Review the report (one free-tier request at most)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GEMINI_SUPERVISOR_API_KEY: ${{ secrets.GEMINI_SUPERVISOR_API_KEY }}
+          GEMINI_SUPERVISOR_MODEL: ${{ vars.GEMINI_SUPERVISOR_MODEL }}
+          # Local fallback is OFF unless these are set; GitHub-hosted runners cannot reach private hardware (see docs).
+          SUPERVISOR_PROVIDER: ${{ vars.SUPERVISOR_PROVIDER }}
+          GEMINI_FREE_CONFIRMED: ${{ vars.GEMINI_FREE_CONFIRMED }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GROQ_SUPERVISOR_MODEL: ${{ vars.GROQ_SUPERVISOR_MODEL }}
+          GROQ_FREE_PLAN_CONFIRMED: ${{ vars.GROQ_FREE_PLAN_CONFIRMED }}
+          GEMINI_SUPERVISOR_SYNTHETIC_ONLY: ${{ vars.GEMINI_SUPERVISOR_SYNTHETIC_ONLY }}
+        run: node scripts/gemini-supervisor/run.mjs
