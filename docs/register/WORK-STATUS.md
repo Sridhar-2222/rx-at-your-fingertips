@@ -41,3 +41,6 @@ See `OWNER-ACTION-REQUIRED.md` O3–O6.
 
 ## Update 2026-12-09 (knowledge)
 - T2.2 reviewed: links + six static teaching sections exist; Gita verses/meanings, history, Panchatantra, search, cited scripture AI and share are absent (Gita meanings blocked on content rights). Report work-reports/T2.2.md. Cursor: T2.6 voice, then groups.
+
+## Update 2026-12-09 (next projects, planning only)
+- Planning registers for Job Seeker, Employer and Business are in docs/projects/ (INDEX.md). Not authorisation to build; Temple Circles work continues.
