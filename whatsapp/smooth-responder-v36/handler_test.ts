@@ -455,7 +455,7 @@ Deno.test("universal entry: a brand-new number sends Hi → one native cta_url b
     f.deps.entry = { get: () => Promise.resolve(null), set: () => Promise.resolve() };
     f.deps.jobLink = (n, path) => { asked.push(`${n} ${path}`); return Promise.resolve("https://rx-fingertip.lovable.app/go/NEWuser123"); };
     await post(f, body("m1", "Hi"), live);
-    assertEquals(asked, ["919000000001 /work"]);
+    assertEquals(asked, ["919000000001 /screens"]);
     assertEquals(sent.length, 1);
     assertEquals(sent[0].interactive.type, "cta_url");
     assertEquals(sent[0].interactive.action.parameters, { display_text: "భరోసే AI తెరవండి", url: "https://rx-fingertip.lovable.app/go/NEWuser123" });
@@ -465,6 +465,55 @@ Deno.test("universal entry: a brand-new number sends Hi → one native cta_url b
     g.deps.entry = { get: () => Promise.resolve(null), set: () => Promise.resolve() };
     g.deps.jobLink = () => Promise.reject(new Error("db down"));
     await post(g, body("m2", "hi"), live);
-    assertEquals(sent[1].interactive.action.parameters.url, "https://rx-fingertip.lovable.app/work");
+    assertEquals(sent[1].interactive.action.parameters.url, "https://rx-fingertip.lovable.app/screens");
+  } finally { globalThis.fetch = orig; }
+});
+
+// v108 (owner approval 9 Dec 2026): full pipeline through handle() for the Temple row id and devotee words.
+Deno.test("v108 entry: hm.r.devotee and temple words answer ONE page button first (new, stale-state and registered numbers); Pujari/STOP/invites untouched", async () => {
+  const live = envOf({ WHATSAPP_APP_SECRET: SECRET, WA_LIVE_SEND: "true", WHATSAPP_ACCESS_TOKEN: "t" });
+  const sent: any[] = []; const orig = globalThis.fetch;
+  globalThis.fetch = ((_u: string, init?: RequestInit) => { sent.push(JSON.parse(String(init?.body))); return Promise.resolve(new Response('{"messages":[{"id":"x"}]}')); }) as typeof fetch;
+  const SIGNED = "https://rx-fingertip.lovable.app/temple/go/abc";
+  const PUB = "https://rx-fingertip.lovable.app/temple/space";
+  const run = async (u: any, text: string, webLink: () => Promise<string | null> = async () => SIGNED) => {
+    const f = fake(); f.deps.replyOk = () => Promise.resolve(true);
+    const saved: any[] = [];
+    f.deps.temple = { user: async () => u, saveUser: async (_n: string, p: any) => { saved.push(p); }, webLink } as any;
+    const before = sent.length;
+    await post(f, body("t" + sent.length + text.length, text), live);
+    return { msgs: sent.slice(before), saved };
+  };
+  const reg = (extra: any = {}) => ({ phone_e164: "919000000001", display_name: "A", role: "devotee", language: "te", state: null, state_data: {}, registered_at: "2026-12-01T00:00:00Z", last_at: null, ...extra });
+  try {
+    // new number: tapping the row or typing the plural -> one public button, no registration question
+    for (const t of ["hm.r.devotee", "దేవాలయాలు", "temple"]) {
+      const r = await run(null, t);
+      assertEquals(r.msgs.length, 1, t);
+      assertEquals(r.msgs[0].interactive.type, "cta_url", t);
+      assertEquals(r.msgs[0].interactive.action.parameters.url, PUB, t);
+    }
+    // stale registration step: only that step is cleared
+    const st = await run({ ...reg({ registered_at: null, state: "reg_name", display_name: "Asha" }) }, "hm.r.devotee");
+    assertEquals(st.msgs.length, 1); assertEquals(st.msgs[0].interactive.action.parameters.url, PUB);
+    assertEquals(st.saved, [{ state: null }]);
+    // registered number: existing signed-in button, still one message
+    for (const t of ["hm.r.devotee", "దేవాలయాలు", "SANATANA"]) {
+      const r = await run(reg(), t);
+      assertEquals(r.msgs.length, 1, t);
+      assertEquals(r.msgs[0].interactive.type, "cta_url", t);
+      assertEquals(r.msgs[0].interactive.action.parameters.url, SIGNED, t);
+    }
+    // signed-in link cannot be made: public button, never an error or list
+    const fb = await run(reg(), "hm.r.devotee", async () => null);
+    assertEquals(fb.msgs.length, 1); assertEquals(fb.msgs[0].interactive.action.parameters.url, PUB);
+    // a registered number in the middle of a temple step keeps it when it TYPES a word, but the row tap still wins
+    const mid = await run(reg({ state: "w_bless" }), "hm.r.devotee");
+    assertEquals(mid.msgs[0].interactive.action.parameters.url, SIGNED);
+    // Pujari word and invite codes are not answered by the devotee button
+    for (const t of ["TEMPLE SCREEN", "PUJARI", "TD-ABC123"]) {
+      const r = await run(null, t);
+      assertEquals(r.msgs.some((m) => m.interactive?.action?.parameters?.url === PUB), false, t);
+    }
   } finally { globalThis.fetch = orig; }
 });

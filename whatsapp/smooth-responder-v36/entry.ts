@@ -75,15 +75,18 @@ export function workCard(lang: Lang): Out {
   };
 }
 /** Universal entry: the Bharose AI home screen and its one-button welcome (no raw link in the text). */
-export const HOME_PAGE = "/work";
+// v108 (owner 9 Dec 2026: "Hi returns one native Open Bharose AI button to the universal web home; service selection inside the page,
+// no Work-first or list/registration detour"): the home is /screens (the "Who are you?" service page), not the Jobs home /work.
+export const HOME_PAGE = "/screens";
 export const HOME_BUTTON = "భరోసే AI తెరవండి";
-export const HOME_FALLBACK_URL = "https://rx-fingertip.lovable.app/work";
+export const HOME_BUTTON_EN = "Open Bharose AI";
+export const HOME_FALLBACK_URL = "https://rx-fingertip.lovable.app/screens";
 export function homeOut(lang: Lang, link: string | null): Out {
   return {
     text: T(lang,
-      "🙏 నమస్తే! భరోసే AI కి స్వాగతం.\nకింది బటన్ నొక్కండి — మీ భరోసే AI హోమ్ తెరుచుకుంటుంది.",
-      "🙏 Namaste! Welcome to Bharose AI.\nTap the button below to open your Bharose AI home."),
-    cta: { button: HOME_BUTTON, url: link ?? HOME_FALLBACK_URL },
+      "🙏 నమస్తే! భరోసే AI కి స్వాగతం.\nకింది బటన్ నొక్కండి — మీ సేవను అక్కడ ఎంచుకోండి.",
+      "🙏 Namaste! Welcome to Bharose AI.\nTap the button below and choose your service there."),
+    cta: { button: lang === "te" ? HOME_BUTTON : HOME_BUTTON_EN, url: link ?? HOME_FALLBACK_URL },
   };
 }
 /** v101: the business page — catalogue, orders, customers, khata, hiring — opened with one signed-in link. */

@@ -1,30 +1,39 @@
-// v108 entry fix, R1 (supervisor 9 Dec 2026: "public-page-first ... Hi -> service selection -> ONE native Open App CTA pointing to
-// the canonical public Temple home, no signed claim or registration prerequisite for public browsing, no subsequent bot
-// questions/AI/menu"). PREPARATION ONLY: not deployed, not merged.
-// Problem (v106 source trace): handleTemple answers a number that has not finished chat registration with the language
-// question BEFORE it reaches the page-button branches, so a new number never gets the button.
-// Fix: for such a number, ONLY an exact Temple word (the devotee words: Sanatana, temple, గుడి, దేవాలయం/దేవాలయాలు … — not the Pujari word) gets the existing
-// plain page button (roleScreen, public /temple/space, no code, no claim). Everything else is left to the old code.
-// Registered numbers are untouched (their SANATANA / TEMPLE SCREEN words keep the signed-in button).
+// v108 entry fix (owner approval 9 Dec 2026 via supervisor #7555133146: "implement actual service button ID interception before
+// stale state/AI for new and returning users, terminal return"; "registered devotees' temple words including దేవాలయాలు open the
+// existing secure signed-in page CTA, new devotees public page CTA; no subsequent questions"). DEVELOPMENT BRANCH ONLY: not
+// deployed, not merged, bundle not rebuilt.
+// The Temple row id (hm.r.devotee) and the devotee words (Sanatana, temple, గుడి, దేవాలయం, దేవాలయాలు, దర్శనం …) are answered HERE,
+// at the top of the hook chain, before bizbot / temple registration / waiting steps / AI:
+//   * number without finished chat registration -> the plain public page button (no code, no claim) - never the language question;
+//   * registered number -> the EXISTING signed-in button (the td:space path, one-time link bound to the number);
+//     if that link cannot be made -> the public page button (never the chat services list, never an error loop).
+// The reply is returned as-is (terminal): no menu, buttons, list, AI or question follows.
+// Unchanged on purpose: Pujari (word TEMPLE SCREEN / hm.r.pujari), invite codes TD-…, media, Flow replies, td: ids already in a
+// chat menu, STOP/START/ENGLISH/TELUGU (they never reach the hook chain), other roles. A registered number that is in the middle of
+// a temple step (e.g. typing a blessing) and TYPES a word keeps that step (the word may be its answer); tapping the row always wins.
 import type { Inbound, Lang, Out } from "./bot.ts";
 import { roleScreen } from "./homemenu.ts";
-import { ENTRY, SPACE, type TempleOps } from "./temple.ts";
+import { ENTRY, SPACE, handleTemple, type TempleOps } from "./temple.ts";
 
+export const TEMPLE_ROW_ID = "hm.r.devotee";
 const norm = (t: string) => t.normalize("NFC").replace(/\s+/g, " ").trim();
-/** True for the plain words that open the Temple page (no media, no codes, no menu ids). */
-// WEB words (TEMPLE SCREEN, గుడి స్క్రీన్…) are deliberately NOT included: the Pujari row uses TEMPLE SCREEN, and the Pujari path must keep its
-// existing strong sign-in (device key + per-action database check), so it is unchanged by this patch.
+// WEB words (TEMPLE SCREEN, గుడి స్క్రీన్…) are NOT included: the Pujari row uses TEMPLE SCREEN and keeps its strong sign-in.
 export const isTempleWord = (text: string) => SPACE.test(text) || ENTRY.test(text);
 
-export async function newcomerTempleButton(m: Pick<Inbound, "from" | "text" | "media" | "flow">, lang: Lang, ops: Pick<TempleOps, "user" | "saveUser">): Promise<Out[] | undefined> {
+export async function templeEntryButton(m: Pick<Inbound, "from" | "text" | "media" | "flow" | "id" | "kind" | "phoneNumberId">, lang: Lang, ops: TempleOps): Promise<Out[] | undefined> {
   if (m.media || m.flow) return undefined;
   const text = norm(m.text ?? "");
-  if (!isTempleWord(text)) return undefined;
+  const isRow = text === TEMPLE_ROW_ID;
+  if (!isRow && !isTempleWord(text)) return undefined;
+  const publicPage = (): Out[] | undefined => roleScreen(TEMPLE_ROW_ID, lang) ?? undefined; // plain cta_url to /temple/space
   const u = await ops.user(m.from);
-  if (u?.registered_at) return undefined; // existing signed-in behaviour unchanged
-  const page = roleScreen("hm.r.devotee", lang);
-  if (!page) return undefined; // never swallow the message without answering
-  // Only the temple's own waiting step of this number is cleared (never profile, events, invites or other hooks' state).
-  if (u && typeof u.state === "string" && u.state.startsWith("reg_")) await ops.saveUser(m.from, { state: null, state_data: {} });
-  return page;
+  if (!u?.registered_at) {
+    // Only this number's half-finished chat sign-up step is dropped (state only; name, invite code, counters, events stay).
+    if (u && typeof u.state === "string" && u.state.startsWith("reg_")) await ops.saveUser(m.from, { state: null });
+    return publicPage();
+  }
+  if (!isRow && u.state && u.state !== "menu") return undefined; // typed word during a temple step: leave to the old code
+  const out = await handleTemple({ ...(m as Inbound), text: "SANATANA" }, lang, ops).catch(() => undefined);
+  if (out && out.some((o) => o.cta)) return out; // the existing signed-in one-time button
+  return publicPage(); // link could not be made: public page, not the chat list
 }

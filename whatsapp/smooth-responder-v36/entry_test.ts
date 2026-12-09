@@ -39,7 +39,7 @@ Deno.test("universal entry: every Hi word, any saved role or none, plans the one
 });
 
 Deno.test("universal entry: native cta_url button, Telugu label, no raw link in the text", () => {
-  assertEquals(HOME_PAGE, "/work");
+  assertEquals(HOME_PAGE, "/screens");
   assertEquals(HOME_BUTTON, "భరోసే AI తెరవండి");
   assert(HOME_BUTTON.length <= 20);
   for (const l of ["te", "en"] as const) {
@@ -47,7 +47,7 @@ Deno.test("universal entry: native cta_url button, Telugu label, no raw link in 
     const b = outBody(homeOut(l, go), "919000000001") as Record<string, any>;
     assertEquals(b.type, "interactive");
     assertEquals(b.interactive.type, "cta_url");
-    assertEquals(b.interactive.action.parameters, { display_text: HOME_BUTTON, url: go });
+    assertEquals(b.interactive.action.parameters, { display_text: l === "te" ? HOME_BUTTON : "Open Bharose AI", url: go });
     assert(!/https?:|www\.|lovable/i.test(b.interactive.body.text), b.interactive.body.text);
     assert(!/medicine|ఔషధ|మందు|tablet|prescription/i.test(JSON.stringify(b)));
     // No link could be made: the button still opens the public home (sign-in by PIN there).
