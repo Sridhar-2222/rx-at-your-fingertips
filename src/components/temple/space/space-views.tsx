@@ -161,7 +161,7 @@ export function TemplesView({
       <div className="space-y-3">
         {tabs}
         <Empty t="ఆలయం ఎంచుకోండి" />
-        <Row icon="🛕" label="ప్రసిద్ధ క్షేత్రాలు" sub="జ్యోతిర్లింగాలు, పంచభూత స్థలాలు, చార్ ధామ్" onClick={() => setTab("national")} />
+        <Row icon="🛕" label="ప్రసిద్ధ క్షేత్రాలు" sub="దేశంలోని ప్రసిద్ధ క్షేత్రాల జాబితా" onClick={() => setTab("national")} />
         <Row icon="🚩" label="దగ్గరలోని గుడులు, యాత్ర" sub="నా యాత్ర ప్రణాళిక, దగ్గరి గుడులు" href="/temple/yatra" />
       </div>
     );
