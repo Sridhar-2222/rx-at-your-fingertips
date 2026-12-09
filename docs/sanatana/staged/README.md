@@ -56,3 +56,6 @@ District-wise Telangana/AP lists: **not required**. India and world destinations
 
 ## Seed batch 3 — supervisor place list (comment 7561151574 on #743)
 `records-seed-places.json` (45 new hidden/unverified place records, category `seed-places`, with `entity_type` city/temple/site and multi-tags) and `seed-places-report.json` (45 names already staged → merge tags into the existing id; list in the report). Builder: `src/seed_hindu_sites.py`. Names come from the supervisor's list; the supervisor reported viewing the Wikipedia article, this session did not. No article text copied; no timings, fees or booking links. A city is only a duplicate of a city record (e.g. Nashik city is new, Bhramari temple stays separate). Not written: circuit membership for Rama, Krishna, Kumbh, six Murugan abodes, Paadal Petra Sthalam; Nepal/disputed geography; the 45 Divya Desams.
+
+## Puri Jagannatha Temple (supervisor comment 7561198547)
+`records-puri-jagannatha.json` — one record `temple-puri-jagannatha` (hidden, unverified), the single Puri temple entry; `chardham-3` and the seed duplicate point to it. Facts come from the government tourism page as relayed by the supervisor; visitor timings/fee are marked reported-not-live, accommodation, accessibility and booking are empty (not verified). The owner's short link is recorded as unresolved, not used.
