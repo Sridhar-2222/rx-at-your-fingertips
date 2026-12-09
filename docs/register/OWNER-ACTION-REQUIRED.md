@@ -24,3 +24,5 @@ History: 2026-12-09 created from supervisor 7541559821.
 | O13 | Provide bilingual, source-backed rows for kshetra "how to reach", stay, food, timings (no invented listings); curated rows need Telugu and Latin spellings | T3.1.4/5, T3.2.2, search scripts | No |
 | O14 | Android phone test matrix for PWA/APK share, limits and push (A1.1 §5); confirm push secrets exist by NAME only; decide APK incoming-share work | A1/A1.1 | No |
 | O15 | Gate 1 evidence: PR745 Cloudflare build logs and the exact real Android route/container | supervisor 7543199362 | YES — no new implementation until accepted |
+| O16 | Decide retention of stale yatra coordinates (closed/hidden groups never wiped; never returned by the API) and approve the seven missing SQL tests (T3.3.4 report) after the hold | data retention + test coverage | No |
+| O17 | Decide whether the main share path (/share-receive) must tell the person how many files were dropped (oversized/over count); vault path already does | silent drops, A1.1 | No |

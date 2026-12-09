@@ -77,3 +77,6 @@ Code reads VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT, PUSH_CRON_SECRET,
 Devices: (a) Android Chrome installed PWA (vault + main), (b) Android Chrome browser tab, (c) Android APK, (d) iPhone Safari + installed. Per device: share 1 photo, 3 photos, 1 PDF, 1 video (>20 MB), 1 audio note, 1 Word, 1 Excel from WhatsApp; Downloads/Drive picker; denied-permission and offline retry; low-storage phone; push permission + a test reminder. Record: appears in share sheet? file arrives? message when skipped? sign-in kept?
 ## 6. Owner actions
 Decide APK incoming-share work; run the matrix on one Android phone; confirm push secrets exist (names only); decide whether to state limits to users; approve fixed signing key for assetlinks if app links are wanted.
+
+## Reviewer additions to A1.1 (comment 7543316216, 9 Dec 2026)
+Every row of the limits table matches the code. New finding: sw.js receiveShare (public/sw.js:63-66) drops oversized files (and files over the 600 MB total, and beyond 100) without saying so when some files pass; /share-receive shows only ok / none / failed, no count. The vault path (receiveVaultSave) does count dropped files. Added to the phone-test matrix: share 3 files where 1 exceeds 20 MB → expect a count message (today: none) and to the post-hold list.
