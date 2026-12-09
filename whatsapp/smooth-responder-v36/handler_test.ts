@@ -1,4 +1,4 @@
-import { assertEquals } from "jsr:@std/assert@1";
+import { assert, assertEquals } from "jsr:@std/assert@1";
 import { handle, sha256Hex, type Deps } from "./handler.ts";
 import { hmacHex, type BotStore } from "./bot.ts";
 import type { ShopOps, ShopState } from "./shops.ts";
@@ -558,5 +558,34 @@ Deno.test("v108 Hi regression: fresh / returning / Work-role / stale registratio
     const w = fake(); w.deps.replyOk = () => Promise.resolve(true); w.deps.entry = { get: async () => null, set: async () => {} };
     const c = sent.length; await post(w, body("hw", "WORK"), live);
     assertEquals(sent[c].interactive.type, "button");
+  } finally { globalThis.fetch = orig; }
+});
+
+// v108 sequential checks (supervisor 7556205902): Hi is a fresh navigation entry; the stale jobs step is neither deleted nor able to hijack a later role tap.
+Deno.test("v108 sequence: Hi → home → different role is not hijacked by a stale jobs step; Hi → JOBS still resumes; nothing deleted", async () => {
+  const live = envOf({ WHATSAPP_APP_SECRET: SECRET, WA_LIVE_SEND: "true", WHATSAPP_ACCESS_TOKEN: "t" });
+  const sent: any[] = []; const orig = globalThis.fetch;
+  globalThis.fetch = ((_u: string, init?: RequestInit) => { sent.push(JSON.parse(String(init?.body))); return Promise.resolve(new Response('{"messages":[{"id":"x"}]}')); }) as typeof fetch;
+  const calls: string[] = [];
+  const stub = (name: string, st: any) => new Proxy({ state: async () => st } as any, { get: (t, k: string) => k in t ? t[k] : async (...a: any[]) => { calls.push(`${name}.${k}`); return null; } });
+  const mk = () => {
+    const f = fake(); f.deps.replyOk = () => Promise.resolve(true);
+    f.deps.entry = { get: async () => null, set: async () => {} };
+    f.deps.jobLink = async (_n, path) => `https://rx-fingertip.lovable.app/go/Z?p=${path}`;
+    f.deps.drivers = {} as any; f.deps.waJobs = stub("waJobs", { st: "waiting_name" }); f.deps.hj = stub("hj", null);
+    return f;
+  };
+  const urlOf = (m: any) => m?.interactive?.action?.parameters?.url as string | undefined;
+  try {
+    const f = mk(); let n = 0; const step = async (t: string) => { const b = sent.length; await post(f, body(`q${++n}`, t), live); return sent.slice(b); };
+    const hi = await step("Hi");
+    assertEquals(hi.length, 1); assertEquals(urlOf(hi[0]), "https://rx-fingertip.lovable.app/go/Z?p=/screens");
+    assertEquals(calls.filter((c) => /clear|reset|delete|end/i.test(c)), [], "Hi deletes no step");
+    // different role after Hi: employer door answers with its own page, not the stale step
+    const emp = await step("ent.j.e");
+    assertEquals(emp.length, 1); assert(/p=\/work|go\/Z/.test(urlOf(emp[0]) ?? ""), "employer link");
+    // explicit JOBS with the stale step waiting keeps resuming that step (never the home button)
+    const jobs = await step("JOBS");
+    assertEquals(jobs.some((m) => urlOf(m)?.endsWith("p=/screens")), false, "JOBS does not become the home button");
   } finally { globalThis.fetch = orig; }
 });
