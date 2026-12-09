@@ -9,7 +9,7 @@ const T1 = "123e4567-e89b-42d3-a456-426614174000", T2 = "223e4567-e89b-42d3-a456
 const cors = { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "GET,POST,OPTIONS" };
 const temples = [{ id: T1, name: "Sri Rama Temple", town: "Karimnagar" }, { id: T2, name: "Hanuman Temple", town: "Warangal" }];
 const pub = (id) => ({ temple: { id, name: temples.find((t) => t.id === id)?.name || "Sri Rama Temple" }, sevas: [], live: [], media: [],
-  posts: [{ id: "p1", kind: "special", sub: null, title: "Vaikuntha Ekadashi", body: null, place: "Main hall", starts_at: new Date(Date.now() + 3 * 864e5).toISOString(), temple: id, temple_name: "Sri Rama Temple", going: 0 }] });
+  posts: [{ id: "p1", kind: "special", sub: null, title: `Event of ${temples.find((t) => t.id === id)?.name || "Sri Rama Temple"}`, body: null, place: "Main hall", starts_at: new Date(Date.now() + 3 * 864e5).toISOString(), temple: id, temple_name: temples.find((t) => t.id === id)?.name || "Sri Rama Temple", going: 0 }] });
 let claimOk = true;
 const answer = (fn, b) => {
   if (fn === "temple_web_browse") return { temples, live: [], poojas: [] };
@@ -101,7 +101,7 @@ const answer = (fn, b) => {
     ok("D1 same row, same size", side);
     const y = await s.page.evaluate(() => { const d = document.querySelector('[data-testid="door-gudi"]').getBoundingClientRect().top, e = document.querySelector('[data-testid="home-special"]').getBoundingClientRect().top; return e > d; });
     ok("W4 Special Events block sits after the doors", y);
-    ok("W4 Special Events shows the upcoming event", await s.page.getByText("Vaikuntha Ekadashi").first().isVisible());
+    ok("W4 Special Events shows the upcoming event", await s.page.getByText("Event of Sri Rama Temple").first().isVisible());
     await s.page.screenshot({ path: `${OUT}/temple-home.png`, fullPage: true }); await s.ctx.close(); }
   // --- W5: no automatic jump to WhatsApp in any entry
   for (const entry of ["/temple/space", "/temple?p=1", "/temple", `/temple/space?c=${CODE}`, `/temple/space?t=${T1}&v=live`]) {
@@ -130,6 +130,26 @@ const answer = (fn, b) => {
     ok("D2 zero temples: choose button shown", (await s.page.getByTestId("home-choose-temple").count()) === 1);
     await s.page.getByTestId("home-choose-temple").click(); await settle(s.page);
     ok("D2 zero temples: button opens the Temples view", path(s.page).includes("v=temples"), path(s.page));
+    await s.ctx.close(); temples.push(...saved); }
+
+  // --- D2 events per temple (distinct fixtures): auto vs explicit selection, reload/back, zero/one/multiple
+  { const s = await fresh(); await s.page.goto(`${BASE}/temple/space`); await settle(s.page);
+    const pick0 = await s.page.evaluate(() => localStorage.getItem("rxf-temple-pick"));
+    ok("D2e multiple temples, nothing chosen: AUTO-selected first temple's events shown, nothing stored as explicit", (await s.page.getByText("Event of Sri Rama Temple").count()) > 0 && !pick0, `stored=${pick0}`);
+    await s.page.goto(`${BASE}/temple/space?v=special`); await settle(s.page);
+    await s.page.locator("select").first().selectOption(T2); await settle(s.page);
+    ok("D2e EXPLICIT selection stored", (await s.page.evaluate(() => localStorage.getItem("rxf-temple-pick"))) === T2);
+    await s.page.goto(`${BASE}/temple/space`); await settle(s.page);
+    ok("D2e home shows the selected temple's events, not the first's", (await s.page.getByText("Event of Hanuman Temple").count()) > 0 && (await s.page.getByText("Event of Sri Rama Temple").count()) === 0);
+    await s.page.reload(); await settle(s.page);
+    ok("D2e reload keeps the selected temple's events", (await s.page.getByText("Event of Hanuman Temple").count()) > 0);
+    await s.page.getByTestId("door-gudi").click(); await settle(s.page); await s.page.goBack(); await settle(s.page);
+    ok("D2e back keeps the selected temple's events", (await s.page.getByText("Event of Hanuman Temple").count()) > 0);
+    await s.ctx.close(); }
+  { const saved = temples.splice(1); const s = await fresh(); await s.page.goto(`${BASE}/temple/space`); await settle(s.page);
+    ok("D2e one temple: its events shown, no choose button, no chooser needed", (await s.page.getByText("Event of Sri Rama Temple").count()) > 0 && (await s.page.getByTestId("home-choose-temple").count()) === 0);
+    await s.page.goto(`${BASE}/temple/space?v=special`); await settle(s.page);
+    ok("D2e one temple: no chooser on a temple screen", (await s.page.locator("select").count()) === 0);
     await s.ctx.close(); temples.push(...saved); }
 
   // --- trace: records steps, nothing secret
