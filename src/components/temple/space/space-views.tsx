@@ -31,7 +31,7 @@ import { FRESH_TEXT, freshness } from "@/lib/freshness";
 import { RefLinks, Sections } from "./space-reference";
 import { TempleUpdates } from "./space-updates";
 import { TempleHomeTop } from "./space-home-box";
-import {
+import { addToSavedPlan, YATRA_EVENT,
   YATRA_KEY,
   addStop,
   kmText,
@@ -657,11 +657,16 @@ function YatraPlan({ temples }: { temples: Place[] }) {
   // phone disagree (React hydration error, reviewer 9 Dec 2026).
   const [stops, setStopsRaw] = useState<Stop[]>([]);
   useEffect(() => {
-    try {
-      setStopsRaw(readPlan(localStorage.getItem(YATRA_KEY)));
-    } catch {
-      /* private mode: no saved plan */
-    }
+    const load = () => {
+      try {
+        setStopsRaw(readPlan(localStorage.getItem(YATRA_KEY)));
+      } catch {
+        /* private mode: no saved plan */
+      }
+    };
+    load();
+    window.addEventListener(YATRA_EVENT, load);
+    return () => window.removeEventListener(YATRA_EVENT, load);
   }, []);
   const [name, setName] = useState("");
   const setStops = (s: Stop[]) => {
@@ -1166,6 +1171,7 @@ export function KshetraList({ keyId }: { keyId: string | null }) {
   const [all, setAll] = useState<KshetraRow[]>([]);
   const [f, setF] = useState<KshetraRow | null>(null);
   const [msg, setMsg] = useState("");
+  const [planNote, setPlanNote] = useState<{ id: string; t: string } | null>(null);
   const [q, setQ] = useState("");
   const load = async () => {
     const r = await kshetraList();
@@ -1234,6 +1240,24 @@ export function KshetraList({ keyId }: { keyId: string | null }) {
           </p>
           <p className="mt-1">🕉️ {k.deity}</p>
           <p className="mt-1 text-sm">{k.known}</p>
+          <button
+            className={`${SOFT} mt-2`}
+            onClick={() => {
+              const r = addToSavedPlan(typeof localStorage === "undefined" ? undefined : localStorage, { name: k.name });
+              if (r === "added") window.dispatchEvent(new Event(YATRA_EVENT));
+              setPlanNote({
+                id: k.id,
+                t:
+                  r === "added" ? "✓ నా యాత్రకు చేర్చబడింది"
+                  : r === "duplicate" ? "ఇప్పటికే చివరి స్థానంలో ఉంది"
+                  : r === "full" ? "యాత్రలో 10 స్థలాలు నిండాయి"
+                  : "ఈ ఫోన్‌లో యాత్ర భద్రపరచలేకపోయాం",
+              });
+            }}
+          >
+            ➕ నా యాత్రకు చేర్చండి
+          </button>
+          {planNote?.id === k.id && <p role="status" className="mt-1 text-sm font-semibold">{planNote.t}</p>}
           {editor && (
             <div className="mt-2 flex flex-wrap gap-2">
               <button className={SOFT} onClick={() => setF(k)}>

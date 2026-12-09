@@ -114,3 +114,23 @@ export function readPlan(raw: string | null): Stop[] {
     return [];
   }
 }
+
+export const YATRA_EVENT = "rxf-yatra-changed";
+export type AddResult = "added" | "duplicate" | "full" | "saved-not";
+/** Adds one stop to the plan saved on this phone (same key as the plan screen). Name only; nothing is sent anywhere. */
+export function addToSavedPlan(
+  storage: { getItem(k: string): string | null; setItem(k: string, v: string): void } | undefined,
+  s: Stop,
+): AddResult {
+  if (!storage) return "saved-not";
+  try {
+    const now = readPlan(storage.getItem(YATRA_KEY));
+    if (now.length >= MAX_STOPS) return "full";
+    const next = addStop(now, s);
+    if (next.length === now.length) return "duplicate";
+    storage.setItem(YATRA_KEY, JSON.stringify(next));
+    return "added";
+  } catch {
+    return "saved-not";
+  }
+}
