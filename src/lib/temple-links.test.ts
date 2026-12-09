@@ -14,9 +14,14 @@ function files(dir: string): string[] {
 }
 describe("temple page links stay open", () => {
   const hrefs = new Set<string>();
+  // href="/x", href={"/x"}, href: "/x", to: "/x", location.assign("/x"), navigate({ to: "/x" }), url: "/x" (query and hash dropped)
+  const forms = [/href=\{?["`](\/[a-z][^"`?#$]*)/g, /\b(?:href|to|url)\s*:\s*["`](\/[a-z][^"`?#$]*)/g, /location\.(?:assign|href)\s*(?:=|\()\s*["`](\/[a-z][^"`?#$]*)/g];
+  const scan = (src: string) => { for (const re of forms) for (const m of src.matchAll(re)) hrefs.add(m[1]!.replace(/\/+$/, "") || "/"); };
   for (const f of files("src/components/temple")) {
-    for (const m of readFileSync(f, "utf8").matchAll(/href="(\/[a-z][^"?#]*)/g)) hrefs.add(m[1]!);
+    scan(readFileSync(f, "utf8"));
   }
+  // data lists and navigation calls in the temple libraries too
+  for (const f of ["src/lib/sanatana.ts", "src/lib/mahadev.ts", "src/lib/sanatana-content.ts"]) scan(readFileSync(f, "utf8"));
   for (const l of [...FAMILY_LINKS, ...OTHER_SERVICES]) hrefs.add(l.href.split(/[?#]/)[0]!);
   // /sanatana-drive is an admin-only link in the Pujari zone: judged with the Pujari controls, last.
   hrefs.delete("/sanatana-drive");
