@@ -16,3 +16,8 @@
 Record for each: pass/fail, screenshot, phone model, Android and Chrome version, how you arrived (WhatsApp in-app browser or Chrome).
 ## Safe Gemini test entry (existing key, synthetic text, nothing personal)
 On the owner phone, signed in: Temple Circles -> "Ask the temple" -> type "What are the darshan timings?" (synthetic, public) and send. Record the exact outcome: an answer with numbered sources, or the exact error text (not set up / limit / provider error). Do not paste any key. The same screen uses the existing Google free key; no paid fallback and no new billing is touched. Result goes to WORK-STATUS as provider/model if shown, else "answered/not answered".
+## Reviewer verdict on PR #745 exact head 45234e74 (9 Dec 2026): PASS
+Scratch merge into main 101643e0 (aborted): bun test 1964/0, tsc 0. 12-check browser walk passed: old /temple links forward; ?legacy=1 and ?tab=store stay on old screen; sign-in code carried through redirect, claim made, code then removed from the address; ?t= kept; no open redirect; trace redacted and local. Not merged.
+Notes: (1) Pujari door now first for every devotee: owner decision (narrower option: only for Pujaris or the ?v=pujari link). (2) With no temple chosen, special events say "no events announced"; should say "choose a temple" (fix held).
+## Android sequence additions
+10 Location: deny then allow the permission; expect a calm message on deny, no crash. 11 Camera photo upload (real photo, about 300 KB check). 12 Telugu voice playback (does the phone speak Telugu). 13 .ics alarm import into the phone calendar. Step 6 (return after sign-in) is EXPECTED TO FAIL on live until #745 merges. Run the Gemini test only after a temple is chosen.
