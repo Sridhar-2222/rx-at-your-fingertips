@@ -455,12 +455,12 @@ Deno.test("universal entry: a brand-new number sends Hi → one native cta_url b
     f.deps.entry = { get: () => Promise.resolve(null), set: () => Promise.resolve() };
     f.deps.jobLink = (n, path) => { asked.push(`${n} ${path}`); return Promise.resolve("https://rx-fingertip.lovable.app/go/NEWuser123"); };
     await post(f, body("m1", "Hi"), live);
-    assertEquals(asked, ["919000000001 /screens"]);
+    assertEquals(asked, [], "Hi never calls the link maker (no account creation)");
     assertEquals(sent.length, 1);
     assertEquals(sent[0].interactive.type, "cta_url");
-    assertEquals(sent[0].interactive.action.parameters, { display_text: "భరోసే AI తెరవండి", url: "https://rx-fingertip.lovable.app/go/NEWuser123" });
+    assertEquals(sent[0].interactive.action.parameters, { display_text: "భరోసే AI తెరవండి", url: "https://rx-fingertip.lovable.app/screens" });
     assertEquals(/https?:/.test(sent[0].interactive.body.text), false);
-    // The link maker fails: the same button opens the public home instead of an error.
+    // Even if the link maker would fail, Hi does not use it: the same public button.
     const g = fake(); g.deps.replyOk = () => Promise.resolve(true);
     g.deps.entry = { get: () => Promise.resolve(null), set: () => Promise.resolve() };
     g.deps.jobLink = () => Promise.reject(new Error("db down"));
@@ -537,19 +537,20 @@ Deno.test("v108 Hi regression: fresh / returning / Work-role / stale registratio
       for (const txt of ["Hi", "hello", "హాయ్"]) {
         const f = fake(); f.deps.replyOk = () => Promise.resolve(true);
         if (!f.deps.entry) f.deps.entry = { get: async () => null, set: async () => {} };
-        f.deps.jobLink = async (_n, path) => `${LINK}?p=${path}`;
+        let made = 0; f.deps.jobLink = async (_n, path) => { made++; return `${LINK}?p=${path}`; };
         setup(f);
         const before = sent.length;
         await post(f, body(`h${++i}`, txt), live);
         const got = sent.slice(before);
         assertEquals(got.length, name === "x" ? 0 : 1, `${name}/${txt}: exactly one message`);
         assertEquals(got[0].interactive.type, "cta_url", `${name}/${txt}`);
-        assertEquals(got[0].interactive.action.parameters.url, `${LINK}?p=/screens`, `${name}/${txt}`);
+        assertEquals(got[0].interactive.action.parameters.url, "https://rx-fingertip.lovable.app/screens", `${name}/${txt}`);
+        assertEquals(made, 0, `${name}/${txt}: link maker not called`);
         assertEquals(got[0].interactive.action.parameters.display_text.length <= 20, true);
         assertEquals(JSON.stringify(got[0]).includes("button\":{\"buttons"), false);
       }
     }
-    // public fallback when the signed link cannot be made
+    // public URL regardless of the link maker
     const g = fake(); g.deps.replyOk = () => Promise.resolve(true);
     g.deps.entry = { get: async () => null, set: async () => {} }; g.deps.jobLink = async () => null;
     const b = sent.length; await post(g, body("hf", "Hi"), live);
@@ -579,7 +580,7 @@ Deno.test("v108 sequence: Hi → home → different role is not hijacked by a st
   try {
     const f = mk(); let n = 0; const step = async (t: string) => { const b = sent.length; await post(f, body(`q${++n}`, t), live); return sent.slice(b); };
     const hi = await step("Hi");
-    assertEquals(hi.length, 1); assertEquals(urlOf(hi[0]), "https://rx-fingertip.lovable.app/go/Z?p=/screens");
+    assertEquals(hi.length, 1); assertEquals(urlOf(hi[0]), "https://rx-fingertip.lovable.app/screens");
     assertEquals(calls.filter((c) => /clear|reset|delete|end/i.test(c)), [], "Hi deletes no step");
     // different role after Hi: employer door answers with its own page, not the stale step
     const emp = await step("ent.j.e");
