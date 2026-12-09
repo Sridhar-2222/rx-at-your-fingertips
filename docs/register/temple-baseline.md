@@ -27,7 +27,7 @@ Source: supervisor/owner list in comment 7541421633. **Proposed baseline items a
 | T1.12 | Home = Temple Circles home only | partial P | never reaches role home |
 | T1.13 | Help → support view | exists E | space-screen |
 | T1.14 | Sign-in link (new tab) | partial P | can drop context |
-| T1.15 | Sign out | partial P | footer sign-out clears the temple device key on this phone at once, no confirm; no server revoke seen |
+| T1.15 | Sign out | partial P | clears the temple device key locally at once, no confirm, ZERO server call: key stays valid 90 days (temple_web_signout exists, unused by space-screen); security finding, fix held (O18) |
 | T2 | Sanatani | **group**  |  |
 | T2.1 | Living (Jeevana) | partial P | S4; JeevanaView |
 | T2.1.1 | Daily reflection 'నిత్య చింతన' (day n of 15, IST day from start) | exists E | space-reference.tsx Chintana + lib/chintana.ts; chintana.test.ts 3 pass; S4 matches |
