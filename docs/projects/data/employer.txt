@@ -1,0 +1,34 @@
+# id|label|status E/P/M|benefit|existing source / dependency / safeguard|tier C core L later X prune-candidate
+E0|సిబ్బంది కావాలి — opening (/jobzone/employer; Rx names on page: "పనివారు కావాలి")|P|one place to hire|routes jobzone_.employer; title differs from owner name|C
+E1|Employer types|-|||
+E1.1|Choose category: business, hospital, pharmacy, hotel, household, organisation, agriculture, skilled service|M|right fields and wording per type|no category field found|C
+E1.2|Employer verification (business name, shop photo, optional GST)|M|trust for seekers|safeguard; GST page exists in Vault|C
+E2|Create vacancy|-|||
+E2.1|Regular job (role, place, pay) by voice or typing|E|post in minutes|/jobzone/post, lib/job-post.ts, WhatsApp POST JOB; roadmap B1.1|C
+E2.2|Part-time vacancy (hours, days, pay)|M|flexible hiring|roadmap B1.2 build|C
+E2.3|Emergency / urgent vacancy with alert|M|fill within 24 h|roadmap B1.3 build; alerts need consented channel|L
+E2.4|AI-written job description (draft, employer edits)|M|better ads|free Google chain pattern exists (callBestFree); draft only; no invented pay|L
+E2.5|Preview then publish|P|avoid mistakes|read-back exists in voice flows; job form unverified|C
+E2.6|Referral job (₹ per customer)|M|growth|roadmap B1.4 build; no payment custody; X|X
+E3|Applications|-|||
+E3.1|Applicants by code (no names/numbers)|E|privacy|roadmap B2.1|C
+E3.2|Shortlist → seeker consent → number released|E|consent-based contact|roadmap B2.2|C
+E3.3|Interview scheduling and message|M|organise|none found|L
+E3.4|Select / hire (names + numbers after both confirm)|M|closure|roadmap B2.3 build|C
+E3.5|Close, reopen vacancy|P|manage posts|close exists (roadmap B3.1); reopen missing|C
+E3.6|History of past vacancies|P|reuse ad|closed list exists (B3.2)|L
+E4|Emergency staffing|-|||
+E4.1|Shift staffing / replacement request|M|cover absences|none found; hospital desk has its own staff rules|L
+E4.2|Pool of workers who opted in for urgent calls|M|speed|needs worker consent flag|L
+E5|Own staff tools (phone-only notebooks)|-|||
+E5.1|My staff|E|simple records|/jobzone/staff|L
+E5.2|Attendance|E|records|/jobzone/attendance|L
+E5.3|Salary calculations|E|payroll help (no payment)|/jobzone/salary|L
+E6|Circles and company zone|-|||
+E6.1|Employer circles|P|network|/circles generic|L
+E6.2|Exhibition stall at job mela|M|visibility|roadmap B4.1 build|X
+E6.3|Announcements (training, help)|P|brand|roadmap B4.2 part; /learn-teach|L
+E7|Safeguards|-|||
+E7.1|No fee to apply; report fake vacancy; employer rating? (proposal)|M|fraud prevention|rating needs moderation design|C
+E7.2|Pharmacy staffing: jobs only, no medicine words in WhatsApp|P|WhatsApp medicine rule|HARD RULE in AGENTS.md; check job texts|C
+E7.3|Licensing notes for hospital/pharmacy roles (registration number is employer's claim, unverified)|M|honesty|do not claim verification|C

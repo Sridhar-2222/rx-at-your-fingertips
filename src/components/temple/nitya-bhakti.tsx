@@ -122,7 +122,7 @@ export function NityaBhakti() {
 
   return (
     <Card className="space-y-4">
-      <h2 className="text-xl font-semibold">🪔 నిత్య చింతన · Nitya Chintana</h2>
+      <h2 className="text-xl font-semibold">🪔 నిత్య భక్తి · నా ఇష్టదైవం</h2>
       <p className="text-center text-sm">ఈ రోజు · Today: {wdTe} · {wdEn}</p>
       {saved.length ? (
         <div>
@@ -147,17 +147,17 @@ export function NityaBhakti() {
         <input type="file" accept="audio/*" disabled={!ready} onChange={(e) => { const f = e.target.files?.[0]; if (f) void setAudioFile(f); e.target.value = ""; }} />
       </label>
       {audioUrl && <audio key={audioUrl} controls loop src={audioUrl} className="w-full" />}
-      {audio && <button type="button" className={soft} onClick={() => void setAudioFile(null)}>Remove audio / ఆడియో తొలగించు</button>}
-      <label className="block">YouTube mantra<input className={field} type="url" value={p.youtube} onChange={(e) => setP({ ...p, youtube: e.target.value })} /></label>
+      {audio && <button type="button" className={soft} onClick={() => void setAudioFile(null)}>ఆడియో తొలగించు · Remove audio</button>}
+      <label className="block">యూట్యూబ్ మంత్రం · YouTube mantra<input className={field} type="url" value={p.youtube} onChange={(e) => setP({ ...p, youtube: e.target.value })} /></label>
       {link && <a className={soft} href={link} target="_blank" rel="noopener noreferrer">▶ YouTube</a>}
-      {p.youtube && !link && <p role="status">Enter a valid YouTube video link.</p>}
+      {p.youtube && !link && <p role="status">సరైన YouTube వీడియో లింక్ ఇవ్వండి · Enter a valid YouTube video link.</p>}
       <label className="block">⏰ ఉదయం · Morning time<input className={field} type="time" value={p.time} onChange={(e) => setP({ ...p, time: e.target.value })} /></label>
       <button type="button" className={soft} onClick={downloadAlarm}>⏰ రోజూ అలారం · Daily alarm (calendar)</button>
-      <p className="text-sm">A web page cannot ring an alarm when it is closed. This adds a daily event with an alert at your time to your phone's own calendar (free). You can also set a repeating alarm in the Clock app.</p>
+      <p className="text-sm">వెబ్ పేజీ మూసి ఉన్నప్పుడు అలారం మోగించలేదు. ఈ బటన్ మీ ఫోన్ క్యాలెండర్‌లో రోజూ ఎంచుకున్న సమయానికి గుర్తు (ఉచితం) చేరుస్తుంది. <span className="opacity-80">A web page cannot ring an alarm when it is closed. This adds a daily event with an alert at your time to your phone's own calendar (free). You can also set a repeating alarm in the Clock app.</span></p>
       <label className="block">రోజువారీ నోట్స్ · Daily notes<textarea className={field} rows={4} maxLength={5000} value={p.notes} onChange={(e) => setP({ ...p, notes: e.target.value })} /></label>
       <button type="button" className={primary} disabled={!ready} onClick={save}>💾 దాచు · Save</button>
       {message && <p role="status">{message}</p>}
-      <p className="text-xs">Photos, audio and notes stay in this browser on this phone and are never uploaded. Clearing browser data removes them. YouTube opens separately.</p>
+      <p className="text-xs">ఫోటోలు, ఆడియో, నోట్స్ ఈ ఫోన్ బ్రౌజర్‌లోనే ఉంటాయి, ఎక్కడికీ పంపబడవు. బ్రౌజర్ డేటా తొలగిస్తే అవి పోతాయి. YouTube వేరే చోట తెరుచుకుంటుంది. <span className="opacity-80">Photos, audio and notes stay in this browser on this phone and are never uploaded. Clearing browser data removes them. YouTube opens separately.</span></p>
     </Card>
   );
 }

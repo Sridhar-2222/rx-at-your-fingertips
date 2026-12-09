@@ -57,7 +57,7 @@ export function dailyAlarmIcs(time: string, deity: string, now: Date = new Date(
   const day = `${now.getFullYear()}${p(now.getMonth() + 1)}${p(now.getDate())}`;
   const start = `${day}T${p(hm[0])}${p(hm[1])}00`;
   const stamp = `${now.getUTCFullYear()}${p(now.getUTCMonth() + 1)}${p(now.getUTCDate())}T${p(now.getUTCHours())}${p(now.getUTCMinutes())}${p(now.getUTCSeconds())}Z`;
-  const title = esc(`నిత్య చింతన · ${deity.slice(0, 80)}`);
+  const title = esc(`నిత్య భక్తి · ${deity.slice(0, 80)}`);
   return [
     "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Bharose AI//Nitya Bhakti//TE", "CALSCALE:GREGORIAN",
     "BEGIN:VEVENT", `UID:nitya-bhakti-${start}@bharose-ai`, `DTSTAMP:${stamp}`, `DTSTART:${start}`, "DURATION:PT15M",

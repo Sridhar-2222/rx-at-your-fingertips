@@ -23,12 +23,15 @@ import {
   type SubKind,
 } from "@/lib/temple-space";
 import { FAMILY_LINKS, OTHER_SERVICES, DEMO_COPY, ticketId, type View } from "@/lib/sanatana";
+import { templesTabFrom, templesTabUrl } from "@/lib/temples-tab";
+import { sevaTabFrom, sevaTabUrl, type SevaTab } from "@/lib/seva-tab";
+import { MAHADEV_LINKS, MAHADEV_PAGES, mahadevSubFrom, type MahadevSub } from "@/lib/mahadev";
 import { KNOWLEDGE, KNOWLEDGE_REFS, TEMPLE_FACTS, TEMPLE_REFS } from "@/lib/sanatana-content";
 import { FRESH_TEXT, freshness } from "@/lib/freshness";
 import { RefLinks, Sections } from "./space-reference";
 import { TempleUpdates } from "./space-updates";
 import { TempleHomeTop } from "./space-home-box";
-import {
+import { addToSavedPlan, YATRA_EVENT,
   YATRA_KEY,
   addStop,
   kmText,
@@ -111,7 +114,20 @@ export function TemplesView({
   /** The తీర్థయాత్రలు door opens the famous kshetras tab first. */
   initial?: "local" | "national";
 }) {
-  const [tab, setTab] = useState<"local" | "national">(initial);
+  const [tab, setTabState] = useState<"local" | "national">(initial);
+  // The tab is kept in the address so Back and reload return to it; ?t= wins over the door's own tab.
+  useEffect(() => {
+    const read = () => setTabState(templesTabFrom(new URLSearchParams(window.location.search).get("t"), initial));
+    read();
+    window.addEventListener("popstate", read);
+    return () => window.removeEventListener("popstate", read);
+  }, [initial]);
+  const setTab = (k: "local" | "national") => {
+    if (k === tab) return;
+    setTabState(k);
+    const view = new URLSearchParams(window.location.search).get("v") === "kshetras" ? "kshetras" : "temples";
+    window.history.pushState(null, "", templesTabUrl(window.location.pathname, view, k));
+  };
   const t = pub?.temple;
   const photos = (pub?.media ?? []).filter((m) => m.kind === "photo").slice(0, 4);
   const tabs = (
@@ -145,6 +161,8 @@ export function TemplesView({
       <div className="space-y-3">
         {tabs}
         <Empty t="ఆలయం ఎంచుకోండి" />
+        <Row icon="🛕" label="ప్రసిద్ధ క్షేత్రాలు" sub="జ్యోతిర్లింగాలు, పంచభూత స్థలాలు, చార్ ధామ్" onClick={() => setTab("national")} />
+        <Row icon="🚩" label="దగ్గరలోని గుడులు, యాత్ర" sub="నా యాత్ర ప్రణాళిక, దగ్గరి గుడులు" href="/temple/yatra" />
       </div>
     );
   return (
@@ -267,7 +285,7 @@ export function LiveView({ pub }: { pub: Pub }) {
   return (
     <div className="space-y-3">
       <div>
-        <h2 className="text-xl font-bold">గర్భగుడి దర్శనం</h2>
+        <h2 className="text-xl font-bold">ప్రార్థన · గర్భగుడి దర్శనం</h2>
         <p className="text-sm opacity-75">Garbhagudi darshan — live, recorded or photo</p>
       </div>
       {(pub?.live ?? []).map((e) => (
@@ -403,11 +421,22 @@ export function SevaView({
   preset: string;
 }) {
   const parts = [
-    { id: "seva", icon: "🤝", te: "సేవకులు" },
+    { id: "seva", icon: "📷", te: "భక్తుల చిత్రాలు" },
     { id: "danam", icon: "🏺", te: "దానం" },
-    { id: "help", icon: "🤲", te: "సహాయం" },
+    { id: "help", icon: "🤲", te: "ఫిర్యాదు / సహాయం" },
   ] as const;
-  const [part, setPart] = useState<(typeof parts)[number]["id"]>("seva");
+  const [part, setPartState] = useState<SevaTab>("seva");
+  useEffect(() => {
+    const read = () => setPartState(sevaTabFrom(new URLSearchParams(window.location.search).get("t")));
+    read();
+    window.addEventListener("popstate", read);
+    return () => window.removeEventListener("popstate", read);
+  }, []);
+  const setPart = (t: SevaTab) => {
+    if (t === part) return;
+    setPartState(t);
+    window.history.pushState(null, "", sevaTabUrl(window.location.pathname, t));
+  };
   return (
     <div className="space-y-3">
       <div className="grid grid-cols-3 gap-2" role="tablist">
@@ -543,7 +572,6 @@ export function SpecialView({
           sub={countText((pub?.posts ?? []).filter((p) => p.kind === "notice").length)}
           onClick={() => setSub("notice")}
         />
-        <Row icon="🧭" label="తీర్థయాత్రల సహాయం" onClick={() => go("pilgrimage")} />
       </div>
     );
   const items = (pub?.posts ?? []).filter((p) =>
@@ -625,9 +653,21 @@ export function NearbyTemples({ temples, here }: { temples: Place[]; here?: stri
 }
 
 function YatraPlan({ temples }: { temples: Place[] }) {
-  const [stops, setStopsRaw] = useState<Stop[]>(() =>
-    typeof localStorage === "undefined" ? [] : readPlan(localStorage.getItem(YATRA_KEY)),
-  );
+  // Start empty and load the saved plan after mount: reading localStorage while rendering made the server and
+  // phone disagree (React hydration error, reviewer 9 Dec 2026).
+  const [stops, setStopsRaw] = useState<Stop[]>([]);
+  useEffect(() => {
+    const load = () => {
+      try {
+        setStopsRaw(readPlan(localStorage.getItem(YATRA_KEY)));
+      } catch {
+        /* private mode: no saved plan */
+      }
+    };
+    load();
+    window.addEventListener(YATRA_EVENT, load);
+    return () => window.removeEventListener(YATRA_EVENT, load);
+  }, []);
   const [name, setName] = useState("");
   const setStops = (s: Stop[]) => {
     setStopsRaw(s);
@@ -1062,6 +1102,38 @@ export function MahadevView({
   isAdmin: boolean;
   signedIn: boolean;
 }) {
+  // Shiva pages use only the approved lists in sanatana-content.ts (see lib/mahadev.ts); the rows below them
+  // open the general screens for the selected temple and say so ("మీ ఆలయం").
+  // The open page is kept in the address (?v=mahadev&s=…) so the phone's Back button returns to the list.
+  const [sub, setSubState] = useState<MahadevSub | null>(null);
+  useEffect(() => {
+    const read = () => setSubState(mahadevSubFrom(new URLSearchParams(window.location.search).get("s")));
+    read();
+    window.addEventListener("popstate", read);
+    return () => window.removeEventListener("popstate", read);
+  }, []);
+  const setSub = (k: MahadevSub | null) => {
+    setSubState(k);
+    const url = `${window.location.pathname}?v=mahadev${k ? `&s=${k}` : ""}`;
+    if (k) window.history.pushState({ mahadevSub: true }, "", url);
+    // leaving a page: go back if we pushed it from the list, so the phone's Back does not reopen it
+    else if ((window.history.state as { mahadevSub?: boolean } | null)?.mahadevSub) window.history.back();
+    else window.history.replaceState(null, "", url);
+  };
+  if (sub) {
+    const page = MAHADEV_PAGES[sub];
+    return (
+      <div className="space-y-3">
+        <button className={SOFT} onClick={() => setSub(null)}>
+          ← మహాదేవ్
+        </button>
+        <h2 className="text-xl font-bold">
+          {page.icon} {page.te}
+        </h2>
+        <Sections list={[page.section]} />
+      </div>
+    );
+  }
   return (
     <div className="space-y-2">
       <div className="py-4 text-center">
@@ -1070,9 +1142,12 @@ export function MahadevView({
         </div>
         <p className="mt-1 opacity-80">శ్రీ పరమేశ్వరుని సేవల సమాహారం</p>
       </div>
-      <Row icon="🛕" label="ఆలయ హోమ్" sub="Temple Home" onClick={() => go("temples")} />
-      <Row icon="📺" label="ప్రత్యక్ష దర్శనం" onClick={() => go("live")} />
-      <Row icon="🗓" label="నిత్య కార్యక్రమాలు" onClick={() => go("daily")} />
+      {(Object.keys(MAHADEV_PAGES) as MahadevSub[]).map((k) => (
+        <Row key={k} icon={MAHADEV_PAGES[k].icon} label={MAHADEV_PAGES[k].te} onClick={() => setSub(k)} />
+      ))}
+      {MAHADEV_LINKS.map((l) => (
+        <Row key={l.view} icon={l.icon} label={l.te} sub={l.sub} onClick={() => go(l.view)} />
+      ))}
       <Row
         icon={isAdmin ? "🕉️" : "🔒"}
         label="పూజారి నియంత్రణ"
@@ -1096,6 +1171,7 @@ export function KshetraList({ keyId }: { keyId: string | null }) {
   const [all, setAll] = useState<KshetraRow[]>([]);
   const [f, setF] = useState<KshetraRow | null>(null);
   const [msg, setMsg] = useState("");
+  const [planNote, setPlanNote] = useState<{ id: string; t: string } | null>(null);
   const [q, setQ] = useState("");
   const load = async () => {
     const r = await kshetraList();
@@ -1149,7 +1225,7 @@ export function KshetraList({ keyId }: { keyId: string | null }) {
         <Empty
           t={
             rows.length === 0
-              ? "పుణ్యక్షేత్రాల జాబితా త్వరలో — అప్‌లోడ్‌ల ద్వారా చేరుతుంది."
+              ? "ఈ జాబితా ఇంకా ఖాళీగా ఉంది — కేంద్ర బృందం చేర్చాక ఇక్కడ కనిపిస్తుంది. ఈలోగా కింద ఉన్న అధికారిక సైట్లు చూడండి."
               : "ఈ పేరుతో క్షేత్రం దొరకలేదు. వేరే పదంతో వెతకండి."
           }
         />
@@ -1164,6 +1240,24 @@ export function KshetraList({ keyId }: { keyId: string | null }) {
           </p>
           <p className="mt-1">🕉️ {k.deity}</p>
           <p className="mt-1 text-sm">{k.known}</p>
+          <button
+            className={`${SOFT} mt-2`}
+            onClick={() => {
+              const r = addToSavedPlan(typeof localStorage === "undefined" ? undefined : localStorage, { name: k.name });
+              if (r === "added") window.dispatchEvent(new Event(YATRA_EVENT));
+              setPlanNote({
+                id: k.id,
+                t:
+                  r === "added" ? "✓ నా యాత్రకు చేర్చబడింది"
+                  : r === "duplicate" ? "ఇప్పటికే చివరి స్థానంలో ఉంది"
+                  : r === "full" ? "యాత్రలో 10 స్థలాలు నిండాయి"
+                  : "ఈ ఫోన్‌లో యాత్ర భద్రపరచలేకపోయాం",
+              });
+            }}
+          >
+            ➕ నా యాత్రకు చేర్చండి
+          </button>
+          {planNote?.id === k.id && <p role="status" className="mt-1 text-sm font-semibold">{planNote.t}</p>}
           {editor && (
             <div className="mt-2 flex flex-wrap gap-2">
               <button className={SOFT} onClick={() => setF(k)}>
