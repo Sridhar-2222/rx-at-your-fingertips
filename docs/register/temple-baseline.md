@@ -169,7 +169,7 @@ Source: supervisor/owner list in comment 7541421633. **Proposed baseline items a
 | T6.2 | Text post | partial P | group posts |
 | T6.3 | Photo / video / voice | partial P | group media rules |
 | T6.4 | Preview / publish | partial P | Pujari OK gate for temple |
-| T6.5 | Comment / reply / save | exists, U | unread |
+| T6.5 | Comment / reply / save (same as T4.9.3) | missing M | source-confirmed missing: temple_group_do has no reply op, temple_group_posts no parent column, space-groups.tsx no control |
 | T6.6 | Report | exists E | group report |
 | T6.7 | Block / filter | missing M | none found |
 | T7 | Circles | **group**  |  |
@@ -194,10 +194,10 @@ Source: supervisor/owner list in comment 7541421633. **Proposed baseline items a
 Rows: 177 (plus 9 group headings).
 - exists (static-read): **94**
 - partial / wrong place / thin: **44**
-- exists, unexamined: **2**
-- missing / proposed: **37**
+- exists, unexamined: **1**
+- missing / proposed: **38**
 - Live verified: **0**. Locally tested: areas with existing unit tests only (see functional inventory); no per-row synthetic walk yet.
-- Missing/wrong/incomplete: missing 37; partial/wrong-place 44; unexamined 2. Blocked: official publishing (added_by, duplicate temples); Gate 1 URL/container and Cloudflare logs. Deferred (owner order): security/moderation and Pujari controls last.
+- Missing/wrong/incomplete: missing 38; partial/wrong-place 44; unexamined 1. Blocked: official publishing (added_by, duplicate temples); Gate 1 URL/container and Cloudflare logs. Deferred (owner order): security/moderation and Pujari controls last.
 
 ## Cursor
 **Next single examination: T4.1 TemplesView (tabs, search/choose, suggest/add, duplicate-temple blocker)**, then T4.9/T4.10 group views (T4.9.2–T4.9.4), then T2.1.1–T2.1.3 (find day counter source), T2.4 astronomy, T2.2 knowledge content. All U rows are queued in that order.

@@ -165,7 +165,7 @@ T6.1|One composer with audience (universal/temple/circle)|M|proposal
 T6.2|Text post|P|group posts
 T6.3|Photo / video / voice|P|group media rules
 T6.4|Preview / publish|P|Pujari OK gate for temple
-T6.5|Comment / reply / save|U|unread
+T6.5|Comment / reply / save (same as T4.9.3)|M|source-confirmed missing: temple_group_do has no reply op, temple_group_posts no parent column, space-groups.tsx no control
 T6.6|Report|E|group report
 T6.7|Block / filter|M|none found
 T7|Circles|-|
