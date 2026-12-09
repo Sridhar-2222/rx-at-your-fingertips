@@ -4,19 +4,9 @@
 // Refuses unless GROQ_FREE_PLAN_CONFIRMED=true (owner confirmed the Groq organisation is on the free plan, no billing).
 import { groqProvider } from "./providers.mjs";
 import { review } from "./run.mjs";
+import { SYNTHETIC_FIXTURE } from "./core.mjs";
 
-const body = [
-  "[CLAUDE→SUPERVISOR] #0 [SYNTHETIC-TEST]",
-  "",
-  "**Implementation status:** synthetic smoke test; a made-up feature was built on a test branch. Contains no real data.",
-  "",
-  "**Evidence**",
-  "- made-up unit test run: 12 pass, 0 fail",
-  "",
-  "**Blockers:** none (synthetic).",
-  "",
-  "**Pending work:** No real device test; this is only a connectivity check.",
-].join("\n");
+const body = SYNTHETIC_FIXTURE(0); // the one allow-listed payload; no comment text is ever used
 const event = { action: "created", issue: { number: 743, pull_request: {} }, comment: { id: 1, body, user: { login: "Sridhar-2222", id: 326398722, type: "User" } } };
 const p = groqProvider({ apiKey: process.env.GROQ_API_KEY, model: process.env.GROQ_SUPERVISOR_MODEL, freeConfirmed: process.env.GROQ_FREE_PLAN_CONFIRMED });
 const r = await review({ event, comments: [], providers: [p] });

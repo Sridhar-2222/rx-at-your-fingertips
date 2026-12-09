@@ -355,7 +355,7 @@ describe("groq gpt-oss-20b integration (owner, 8 Dec 2026)", () => {
     const y = readFileSync(".github/workflows/supervisor-loop-test.yml", "utf8");
     expect(y).toMatch(/permissions:\s*\n\s+contents: read\s*\n/);
     expect(y).not.toMatch(/issues: write|pull-requests: write|pull_request_target|issue_comment/);
-    expect(y).toContain("(github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[groq-smoke]'))) && vars.GROQ_FREE_PLAN_CONFIRMED == 'true' && vars.GROQ_SMOKE_APPROVED == 'true'");
+    expect(y).toContain("(github.event_name == 'push' && contains(github.event.head_commit.message, '[groq-smoke]')) && vars.GROQ_FREE_PLAN_CONFIRMED == 'true' && vars.GROQ_SMOKE_APPROVED == 'true'");
     expect(y).not.toMatch(/echo .*GROQ_API_KEY|set -x/);
   });
 });
@@ -402,27 +402,61 @@ describe("secret-bearing workflow hygiene (supervisor 8 Dec 2026)", () => {
   });
 });
 
-describe("attempt counting and single-provider rule (supervisor 7536916505)", () => {
-  const run = (over: Record<string, unknown>) => ({ created_at: "2026-12-09T01:00:00Z", conclusion: "success", run_attempt: 1, ...over });
-  test("reruns count by run_attempt; skipped runs and other days do not", async () => {
-    const { countAttempts } = await import("../../scripts/gemini-supervisor/run.mjs");
-    const pages = [{ total_count: 4, workflow_runs: [run({}), run({ run_attempt: 3 }), run({ conclusion: "skipped" }), run({ created_at: "2026-12-08T23:00:00Z" })] }];
-    expect(countAttempts(pages, "2026-12-09")).toBe(4);
+describe("attempt counting (behavioural fixtures), provider selection, allow-list", () => {
+  let id = 1;
+  const run = (over: Record<string, unknown> = {}) => ({ id: ++id, created_at: "2026-12-09T01:00:00Z", conclusion: "success", run_attempt: 1, ...over });
+  const page = (runs: unknown[], total = runs.length) => ({ total_count: total, workflow_runs: runs });
+  const count = async (pages: unknown, day = "2026-12-09") => (await import("../../scripts/gemini-supervisor/run.mjs")).countAttempts(pages as any, day);
+  test("reruns count by run_attempt; skipped runs and other days do not; in-progress run counts", async () => {
+    expect(await count([page([run(), run({ run_attempt: 3 }), run({ conclusion: "skipped" }), run({ created_at: "2026-12-08T23:00:00Z" }), run({ conclusion: null })])])).toBe(5);
   });
-  test("incomplete or malformed API data fails closed", async () => {
-    const { countAttempts } = await import("../../scripts/gemini-supervisor/run.mjs");
-    expect(() => countAttempts([{ total_count: 5, workflow_runs: [run({})] }], "2026-12-09")).toThrow("attempts_incomplete");
-    expect(() => countAttempts([{ workflow_runs: [] }], "2026-12-09")).toThrow("attempts_incomplete");
-    expect(() => countAttempts([null], "2026-12-09")).toThrow("attempts_incomplete");
-    expect(() => countAttempts([], "2026-12-09")).toThrow("attempts_incomplete");
+  test("counts across pages", async () => {
+    expect(await count([page([run(), run()], 3), page([run()], 3)])).toBe(3);
   });
-  test("rerun guard and fixed-branch guard are in the workflows; exactly one provider is built", () => {
+  test("every kind of incomplete or inconsistent data fails closed", async () => {
+    const dup = run();
+    const cases: unknown[] = [
+      [], null, [null], [{ workflow_runs: [] }], [{ total_count: 0 }],
+      [page([run()], 5)], [page([run(), run()], 1)], [page([run()], -1)],
+      [page([dup, dup], 2)], [page([run({ id: undefined })], 1)],
+      [page([run({ run_attempt: undefined })])], [page([run({ run_attempt: 0 })])],
+      [page([run({ created_at: "not a date" })])], [page([run({ created_at: undefined })])],
+      [page([run()], 2), page([run()], 3)],
+    ];
+    for (const c of cases) await expect(count(c)).rejects.toThrow("attempts_incomplete");
+  });
+  test("cap boundary includes the current run: 20 allowed, 21 stopped, 0 or odd values stopped", async () => {
+    const { attemptsAllowed } = await import("../../scripts/gemini-supervisor/run.mjs");
+    expect(attemptsAllowed(1)).toBe(true);
+    expect(attemptsAllowed(20)).toBe(true);
+    expect(attemptsAllowed(21)).toBe(false);
+    for (const v of [0, -1, 1.5, NaN, undefined]) expect(attemptsAllowed(v as any)).toBe(false);
+  });
+  const live = (extra: Record<string, string>) => {
+    const dir = mkdtempSync(join(tmpdir(), "gs-"));
+    const f = join(dir, "e.json");
+    writeFileSync(f, JSON.stringify(ev({}, core.SYNTHETIC_FIXTURE(1))));
+    return spawnSync("node", ["scripts/gemini-supervisor/run.mjs"], { env: { PATH: process.env.PATH, GITHUB_EVENT_PATH: f, GITHUB_REPOSITORY: "o/r", GITHUB_TOKEN: "x", ...extra }, encoding: "utf8" });
+  };
+  test("no provider is chosen silently: unset, unconfirmed or keyless selection stops before any network use", () => {
+    for (const extra of [
+      {}, { SUPERVISOR_PROVIDER: "groq" }, { SUPERVISOR_PROVIDER: "groq", GROQ_API_KEY: "k" }, { SUPERVISOR_PROVIDER: "groq", GROQ_FREE_PLAN_CONFIRMED: "true" },
+      { SUPERVISOR_PROVIDER: "gemini", GEMINI_SUPERVISOR_API_KEY: "k" }, { SUPERVISOR_PROVIDER: "other", GROQ_API_KEY: "k", GROQ_FREE_PLAN_CONFIRMED: "true" },
+      { GROQ_API_KEY: "k", GROQ_FREE_PLAN_CONFIRMED: "true" }, // key present but no explicit selection
+    ]) expect(live(extra).stdout).toContain("skip (provider_not_selected)");
+  });
+  test("only the exact synthetic fixture is allow-listed", () => {
+    expect(core.isAllowlistedSynthetic(core.SYNTHETIC_FIXTURE(5))).toBe(true);
+    expect(core.isAllowlistedSynthetic(core.SYNTHETIC_FIXTURE(5) + "\nmore")).toBe(false);
+    expect(core.isAllowlistedSynthetic(core.SYNTHETIC_FIXTURE(5).replace("12 pass", "13 pass"))).toBe(false);
+    expect(core.isAllowlistedSynthetic(REPORT)).toBe(false);
+    expect(core.isAllowlistedSynthetic("[CLAUDE→SUPERVISOR] #1 [SYNTHETIC-TEST]\nreal text")).toBe(false);
+  });
+  test("workflow guards are present", () => {
     expect(readFileSync(".github/workflows/gemini-supervisor.yml", "utf8")).toContain("github.run_attempt == 1");
     const t = readFileSync(".github/workflows/supervisor-loop-test.yml", "utf8");
     expect(t).toContain("github.run_attempt == 1");
     expect(t).toContain("github.ref == 'refs/heads/claude/gemini-supervisor-pilot'");
-    const src = readFileSync("scripts/gemini-supervisor/run.mjs", "utf8");
-    expect(src).toContain("Exactly ONE provider per eligible attempt");
-    expect(src).not.toMatch(/groqProvider\([^)]*\),\s*\n\s*geminiProvider/);
+    expect(t).not.toContain("github.event_name == 'workflow_dispatch' ||"); // push-only live trigger
   });
 });

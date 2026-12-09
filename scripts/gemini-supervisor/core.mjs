@@ -18,6 +18,24 @@ export const ADVISORY_AUTHOR = { login: "github-actions[bot]", type: "Bot" };
 /** First line must carry the synthetic marker (a later quote of it does not count). */
 export const SYNTHETIC_FIRST_LINE = /^\[CLAUDE→SUPERVISOR\][^\n]*\[SYNTHETIC-TEST\]/;
 export const isSyntheticReport = (body) => SYNTHETIC_FIRST_LINE.test(String(body ?? "").replace(/^\s+/, ""));
+/** Exact allow-listed synthetic payload: the ONLY report text allowed to reach an external model in the first live phase (a marker alone proves nothing about the content). */
+export const SYNTHETIC_FIXTURE = (n = 0) => [
+  `[CLAUDE→SUPERVISOR] #${n} [SYNTHETIC-TEST]`,
+  "",
+  "**Implementation status:** synthetic smoke test; a made-up feature was built on a test branch. Contains no real data.",
+  "",
+  "**Evidence**",
+  "- made-up unit test run: 12 pass, 0 fail",
+  "",
+  "**Blockers:** none (synthetic).",
+  "",
+  "**Pending work:** No real device test; this is only a connectivity check.",
+].join("\n");
+export const isAllowlistedSynthetic = (body) => {
+  const t = String(body ?? "").replace(/\r\n/g, "\n").trim();
+  const m = t.match(/^\[CLAUDE→SUPERVISOR\] #(\d{1,3}) \[SYNTHETIC-TEST\]/);
+  return Boolean(m) && t === SYNTHETIC_FIXTURE(Number(m[1]));
+};
 export const DAILY_CAP = 20; // Gemini requests per UTC day, counted from our own advisory comments
 export const MAX_PER_INSTRUCTION = 3; // advisories since the last [SUPERVISOR→CLAUDE] comment
 export const SECTION_LIMIT = 1200; // characters per section sent to the model

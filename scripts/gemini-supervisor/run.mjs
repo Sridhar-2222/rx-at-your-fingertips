@@ -6,7 +6,7 @@
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import {
-  PR_NUMBER, DAILY_CAP, SYSTEM_PROMPT, budget, isSyntheticReport, buildPrompt, decide, eligible, extractSections, gateRules, renderComment, utcDay, validateDecision,
+  PR_NUMBER, DAILY_CAP, SYSTEM_PROMPT, budget, isAllowlistedSynthetic, buildPrompt, decide, eligible, extractSections, gateRules, renderComment, utcDay, validateDecision,
 } from "./core.mjs";
 import { askChain, geminiProvider, groqProvider, localProvider, mockProvider } from "./providers.mjs";
 
@@ -26,20 +26,31 @@ async function gh(path, init = {}) {
 
 /** Counts every real attempt today: each non-skipped run of this workflow counts once per run_attempt (so reruns count). Fails closed on incomplete API data. */
 export function countAttempts(pages, today) {
-  let n = 0, seen = 0, total = null;
+  const bad = () => new Error("attempts_incomplete");
+  if (!Array.isArray(pages) || pages.length === 0) throw bad();
+  let n = 0, total = null;
+  const ids = new Set();
   for (const j of pages) {
-    if (!j || !Array.isArray(j.workflow_runs) || !Number.isInteger(j.total_count)) throw new Error("attempts_incomplete");
+    if (!j || !Array.isArray(j.workflow_runs) || !Number.isInteger(j.total_count) || j.total_count < 0) throw bad();
+    if (total !== null && total !== j.total_count) throw bad(); // total changed while paging
     total = j.total_count;
     for (const r of j.workflow_runs) {
-      seen++;
-      if (!String(r.created_at ?? "").startsWith(today)) continue;
+      if (!r || !Number.isInteger(r.id) || ids.has(r.id)) throw bad(); // missing or duplicate run id
+      ids.add(r.id);
+      if (!Number.isInteger(r.run_attempt) || r.run_attempt < 1) throw bad();
+      const t = Date.parse(r.created_at);
+      if (!Number.isFinite(t)) throw bad();
+      if (!new Date(t).toISOString().startsWith(today)) continue;
       if (r.conclusion === "skipped") continue;
-      n += Number.isInteger(r.run_attempt) && r.run_attempt >= 1 ? r.run_attempt : 1;
+      n += r.run_attempt; // the current (in-progress) run is included; conservative: queued/in-progress runs count too
     }
   }
-  if (total === null || seen < total) throw new Error("attempts_incomplete"); // not every run was read
+  if (ids.size !== total) throw bad(); // not every run was read, or more were read than reported
   return n;
 }
+
+/** Cap boundary: the count already includes the current run, so run number DAILY_CAP is allowed and DAILY_CAP+1 is stopped. */
+export const attemptsAllowed = (attempts) => Number.isInteger(attempts) && attempts >= 1 && attempts <= DAILY_CAP;
 
 async function attemptsToday() {
   const day = new Date().toISOString().slice(0, 10);
@@ -68,7 +79,7 @@ export async function review({ event, comments, providers, now = new Date().toIS
   if (!el.ok) return { skip: el.why };
   const c = event.comment;
   // Initial live phase: synthetic payloads only (regex redaction cannot guarantee confidentiality).
-  if (syntheticOnly && !isSyntheticReport(c.body)) return { skip: "synthetic_only" };
+  if (syntheticOnly && !isAllowlistedSynthetic(c.body)) return { skip: "synthetic_only" };
   const b = budget(comments, c.id, now); // hard quota, checked before any model request
   if (!b.ok) return { skip: b.why };
 
@@ -93,19 +104,23 @@ async function main() {
   const el = eligible(event);
   if (!el.ok) return log(`skip (${el.why})`);
   const syntheticOnly = dry ? false : env.GEMINI_SUPERVISOR_SYNTHETIC_ONLY !== "false"; // opt out only with "false"
-  if (syntheticOnly && !isSyntheticReport(event.comment.body)) return log("skip (synthetic_only)");
-  const comments = dry && env.MOCK_COMMENTS ? JSON.parse(env.MOCK_COMMENTS) : await allComments();
-  // Exactly ONE provider per eligible attempt, no fallback: Groq (free plan confirmed + key) else Gemini. Never both.
-  const useGroq = env.GROQ_FREE_PLAN_CONFIRMED === "true" && Boolean(env.GROQ_API_KEY);
+  if (syntheticOnly && !isAllowlistedSynthetic(event.comment.body)) return log("skip (synthetic_only)");
+  // Exactly ONE provider per eligible attempt, no fallback, and it must be SELECTED explicitly (variable SUPERVISOR_PROVIDER):
+  // "groq" (needs GROQ_FREE_PLAN_CONFIRMED=true + key) or "gemini" (needs GEMINI_FREE_CONFIRMED=true + key). Nothing is chosen silently.
+  const choice = env.SUPERVISOR_PROVIDER;
   const providers = dry
     ? [mockProvider({ reply: env.MOCK_MODEL_REPLY ?? null, throwKind: env.MOCK_THROW || undefined })]
     : env.MANUAL_LOCAL_EVAL === "1" && !env.GITHUB_ACTIONS && env.LOCAL_SUPERVISOR_URL
       ? [localProvider({ baseUrl: env.LOCAL_SUPERVISOR_URL, model: env.LOCAL_SUPERVISOR_MODEL })] // manual loopback evaluation only
-      : [useGroq
-          ? groqProvider({ apiKey: env.GROQ_API_KEY, model: env.GROQ_SUPERVISOR_MODEL, freeConfirmed: env.GROQ_FREE_PLAN_CONFIRMED })
-          : geminiProvider({ apiKey: env.GEMINI_SUPERVISOR_API_KEY, model: env.GEMINI_SUPERVISOR_MODEL })];
-  const attempts = dry ? Number(env.MOCK_ATTEMPTS ?? 0) : await attemptsToday(); // fails closed: a read error stops the run before any model request
-  if (attempts > DAILY_CAP) return log(`skip (attempt_cap ${attempts}/${DAILY_CAP})`);
+      : choice === "groq" && env.GROQ_FREE_PLAN_CONFIRMED === "true" && env.GROQ_API_KEY
+        ? [groqProvider({ apiKey: env.GROQ_API_KEY, model: env.GROQ_SUPERVISOR_MODEL, freeConfirmed: env.GROQ_FREE_PLAN_CONFIRMED })]
+        : choice === "gemini" && env.GEMINI_FREE_CONFIRMED === "true" && env.GEMINI_SUPERVISOR_API_KEY
+          ? [geminiProvider({ apiKey: env.GEMINI_SUPERVISOR_API_KEY, model: env.GEMINI_SUPERVISOR_MODEL })]
+          : null;
+  if (!providers) return log("skip (provider_not_selected)");
+  const comments = dry && env.MOCK_COMMENTS ? JSON.parse(env.MOCK_COMMENTS) : await allComments();
+  const attempts = dry ? Number(env.MOCK_ATTEMPTS ?? 1) : await attemptsToday(); // fails closed: a read error stops the run before any model request
+  if (!attemptsAllowed(attempts)) return log(`skip (attempt_cap ${attempts}/${DAILY_CAP})`);
   const r = await review({ event, comments, providers, syntheticOnly });
   if (r.skip) return log(r.skip.startsWith("no_model") ? `${r.skip}; nothing posted` : `skip (${r.skip})`);
   if (r.usage) log(`tokens used: ${r.usage.total} (prompt ${r.usage.prompt}, completion ${r.usage.completion})`);
