@@ -78,3 +78,7 @@ Cursor (non-Pujari, unexamined rows left: 7): T0.2, T1.6, T1.10, T1.15, T4.1.5, 
 - Correction: the earlier note "rollback target 193049be" was only the code state before the Temple merge; the real live rollback is Lovable History "Published Dec 8 9:21 PM" -> Revert (owner action in the editor), equal to main 54d26b6. Between 54d26b6 and 193049be, 11 non-doc files changed (other merged work, e.g. expiry-register); reverting drops those too.
 - Today's publish: deployment 3016517d-5675-5eaa-9308-597bbb9a8454 started by this session before comment 7544391080 arrived; Lovable project head = 101643e0 (PR #747); is_published true, agentFinished true. Cloudflare "Workers Builds" is not this repo's CI (noted by 🟩 session in PR #740 too).
 - From now: no further publish by this session without coordinator/Session X confirmation.
+
+## 9 Dec 2026 — live check of PR #747 (owner asked to verify before publishing)
+- Live bundle /assets/open-pages-BAv1Zfrg.js, fetched from https://rx-fingertip.lovable.app/temple/yatra, contains the new "దారిలో సహాయం" card text that exists only after PR #747. So the #747 code IS live; Lovable project head = 101643e0, is_published true. The owner's History list showing #747 as unpublished may be a display lag; no second publish is needed.
+- Rollback reference unchanged: History "Published Dec 8 9:21 PM" = deployment 2ebf5d86 = main 54d26b6 (PR #740 record). Owner has not reverted.
