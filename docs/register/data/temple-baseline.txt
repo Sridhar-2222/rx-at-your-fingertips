@@ -86,12 +86,12 @@ T3|Pilgrimage|-|
 T3.1|Pilgrimage help /temple/yatra|E|yatra.test.ts
 T3.1.1|Discovery by state/region/category|U|unexamined
 T3.1.2|Search|U|unexamined
-T3.1.3|Origin/destination/date plan|U|yatra route
+T3.1.3|Origin/destination/date plan|P|YatraPlan: ordered stops + Maps route; no dates (T3.1-3.2 report)
 T3.1.4|Train/bus/road info|U|guidance only rule
 T3.1.5|Accommodation / food guidance|U|no booking claims
-T3.1.6|Nearby temples|U|yatra route
-T3.1.7|Save|M|none found
-T3.1.8|Share|U|unexamined
+T3.1.6|Nearby temples|E|NearbyTemples; geolocation; reviewer walk 16/16 on yatra
+T3.1.7|Save|E|plan saved in localStorage (phone-only); earlier "none found" was wrong
+T3.1.8|Share|E|wa.me share of plan, reviewer-verified clean
 T3.2|Famous kshetras|E|sanatana-kshetras test; editor list
 T3.2.1|Temple detail / history / map|P|detail unread
 T3.2.2|Timings / services / entry / accessibility / contact|U|unexamined
@@ -138,8 +138,8 @@ T4.5.1|Instructions / register / circle / guidance|M|none
 T4.5.2|Ask pujari|P|help_add
 T4.5.3|Completion / experience|M|none
 T4.6|Yoga, meditation, bhajan|P|SadhanaView phone-only
-T4.7|Seva / volunteers|U|SevaView
-T4.8|Devotee circle|E|DevoteesView
+T4.7|Seva / volunteers|P|tabs fixed (c383fc7f, 4d8e62fc); volunteer sign-up NOT BUILT
+T4.8|Devotee pictures wall|P|door renamed (0918a89f); media wall + send; own-media delete missing
 T4.9|Temple group (tgroup)|E|temple_group_do
 T4.9.1|Compose text|E|GroupsView
 T4.9.2|Photo (one per post; video/voice not offered)|P|Composer: text up to 1000 chars + optional photo; no video or voice in temple groups

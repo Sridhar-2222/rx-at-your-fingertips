@@ -56,3 +56,6 @@ See `OWNER-ACTION-REQUIRED.md` O3–O6.
 
 ## Update 2026-12-09 (groups)
 - T4.9 groups reviewed: join, create, post (text + one photo), approve/hide, delete own, report, leave, yatra locate exist; comment/reply, edit, video/voice, mute/block, search missing. Report work-reports/T4.9.md. Cursor: Seva, Devotees, Kshetras/Yatra.
+
+## Non-Pujari navigation items still open (9 Dec 2026, before Pujari tools)
+Not all non-Pujari items are examined. Baseline counts now: exists 88, partial 36, unexamined 19, missing 34, live verified 0. Still UNEXAMINED non-Pujari rows: T0.2, T1.6, T1.10, T1.15, T2.1.5/7/8/10/11, T3.1.1/2/4/5, T3.2.2, T3.3.4, T4.1.1/5/6 (see data/temple-baseline.txt, status U). Reviewed and closed this session: T2.6 voice, T4.7 Seva, T4.8 Devotees, T3.1–T3.2 Yatra (after the hydration fix). Missing/proposed (owner or supervisor rulings): festival categories/event detail, direct pilgrimage help, Gita/history/Panchatantra sources, volunteer sign-up, own-media delete. So the answer to "no non-Pujari items left open" is NO: 19 unexamined rows remain; T4.1 TemplesView is the next non-Pujari examination.

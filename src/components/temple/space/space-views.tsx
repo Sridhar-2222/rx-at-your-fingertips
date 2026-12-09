@@ -637,9 +637,16 @@ export function NearbyTemples({ temples, here }: { temples: Place[]; here?: stri
 }
 
 function YatraPlan({ temples }: { temples: Place[] }) {
-  const [stops, setStopsRaw] = useState<Stop[]>(() =>
-    typeof localStorage === "undefined" ? [] : readPlan(localStorage.getItem(YATRA_KEY)),
-  );
+  // Start empty and load the saved plan after mount: reading localStorage while rendering made the server and
+  // phone disagree (React hydration error, reviewer 9 Dec 2026).
+  const [stops, setStopsRaw] = useState<Stop[]>([]);
+  useEffect(() => {
+    try {
+      setStopsRaw(readPlan(localStorage.getItem(YATRA_KEY)));
+    } catch {
+      /* private mode: no saved plan */
+    }
+  }, []);
   const [name, setName] = useState("");
   const setStops = (s: Stop[]) => {
     setStopsRaw(s);
