@@ -78,5 +78,5 @@ Devices: (a) Android Chrome installed PWA (vault + main), (b) Android Chrome bro
 ## 6. Owner actions
 Decide APK incoming-share work; run the matrix on one Android phone; confirm push secrets exist (names only); decide whether to state limits to users; approve fixed signing key for assetlinks if app links are wanted.
 
-## Reviewer additions to A1.1 (comment 7543316216, 9 Dec 2026)
+## Reviewer additions to A1.1 (comment 7543271848, 9 Dec 2026)
 Every row of the limits table matches the code. New finding: sw.js receiveShare (public/sw.js:63-66) drops oversized files (and files over the 600 MB total, and beyond 100) without saying so when some files pass; /share-receive shows only ok / none / failed, no count. The vault path (receiveVaultSave) does count dropped files. Added to the phone-test matrix: share 3 files where 1 exceeds 20 MB → expect a count message (today: none) and to the post-hold list.
