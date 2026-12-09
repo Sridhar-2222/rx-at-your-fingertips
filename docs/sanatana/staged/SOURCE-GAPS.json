@@ -371,7 +371,7 @@
    "divya-108"
   ],
   "missing_note": "Names of the 45 missing temples are intentionally NOT guessed. Slot ids divya-64..divya-108 are placeholders, not the traditional order.",
-  "needed_from_supervisor": "A reference list (title + URL/book) of all 108 names, or the 45 names not in staged_ids; permitted/licensed source only.",
+  "needed_from_supervisor": "Per-temple extract (Tamil/English name, locality, deity, region) for the 45 missing, or the full list of 108 from one named source (the TTD PDF is the most canonical), supplied as text/CSV in GitHub.",
   "traditional_groups_unverified": {
    "Chola Nadu": 40,
    "Pandya Nadu": 18,
@@ -379,7 +379,50 @@
    "Tondai Nadu": 22,
    "Vada Nadu": 11,
    "Other": 4
-  }
+  },
+  "coverage_by_region": {
+   "Chola": {
+    "canonical": 40,
+    "staged": 18,
+    "missing": 22
+   },
+   "Pandya": {
+    "canonical": 18,
+    "staged": 14,
+    "missing": 4
+   },
+   "Tondai": {
+    "canonical": 22,
+    "staged": 7,
+    "missing": 15
+   },
+   "Malai": {
+    "canonical": 13,
+    "staged": 12,
+    "missing": 1
+   },
+   "Nadu": {
+    "canonical": 2,
+    "staged": 1,
+    "missing": 1
+   },
+   "Vada": {
+    "canonical": 11,
+    "staged": 9,
+    "missing": 2
+   },
+   "Celestial": {
+    "canonical": 2,
+    "staged": 2,
+    "missing": 0
+   }
+  },
+  "canonical_counts_source": "Supervisor comment 7561229705 (Chola 40, Pandya 18, Thondai 22, Malai 13, Nadu 2, Vada 11, celestial 2; 106 earthly + 2 celestial)",
+  "reconciliation_notes": [
+   "Region labels on staged records were assigned by the AI agent from memory and may differ from the canonical grouping (e.g. Tirumala, Ahobilam, twin shrines at Kanchipuram, Malai Nadu entries in Kerala/Kanyakumari); each needs checking against the supplied sources.",
+   "Per-region missing counts add up to 45 and assume the staged region labels are right.",
+   "The five supplied sources (cholantours.com, svsk.org, globalpanchang.com, uveda.org, ebooks.tirumala.org PDF) could not be read from this session: outbound access is denied (HTTP 403 at the proxy), and the earlier Wikipedia host request was denied by the owner."
+  ]
  },
  "other_gaps": [
   {
