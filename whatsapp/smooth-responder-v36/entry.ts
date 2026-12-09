@@ -216,7 +216,7 @@ export function planEntry(x: EntryInput): EntryPlan | undefined {
   // v81: the auto service is paused — its words and buttons answer with one line; a saved passenger/driver role opens the menu.
   if (AUTO_PAUSED) {
     if (AUTO_WORDS.test(t)) return { kind: "reply", out: [autoPausedOut(x.lang)] };
-    if (HI_WORDS.test(t) && !x.jobsWaiting) return { kind: "home" };
+    if (HI_WORDS.test(t)) return { kind: "home" };
   }
 
   // Buttons from the entrance cards.
@@ -241,7 +241,7 @@ export function planEntry(x: EntryInput): EntryPlan | undefined {
   if (SWITCH_WORDS.test(t)) return { kind: "reply", out: [switchOut(x.lang)] };
 
   if (HI_WORDS.test(t)) {
-    if (x.jobsWaiting) return undefined;
+    // v108: Hi is the reset word. A waiting jobs step (stale session) no longer swallows it into the old Work card.
     // Universal entry (owner, 8 Dec 2026): Hi, for new and existing numbers alike, sends ONE native button that opens
     // the current Bharose AI home (/work). The work card stays on WORK / FEST; 0 still shows every service.
     return { kind: "home" };

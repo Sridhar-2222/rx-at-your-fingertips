@@ -35,7 +35,7 @@ Deno.test("universal entry: every Hi word, any saved role or none, plans the one
     assertEquals(planEntry({ ...base, text: w, pref }), { kind: "home" });
   }
   // A jobs step waiting for an answer keeps its own reply.
-  assertEquals(planEntry({ ...base, text: "hi", jobsWaiting: true }), undefined);
+  assertEquals(planEntry({ ...base, text: "hi", jobsWaiting: true }), { kind: "home" });
 });
 
 Deno.test("universal entry: native cta_url button, Telugu label, no raw link in the text", () => {
@@ -95,7 +95,7 @@ Deno.test("AUTO during a ride also gets the paused line (service switched off)",
 
 Deno.test("JOBS while a jobs step waits keeps that step", () => {
   assertEquals(planEntry({ ...base, text: "JOBS", jobsWaiting: true }), undefined);
-  assertEquals(planEntry({ ...base, text: "hi", jobsWaiting: true }), undefined);
+  assertEquals(planEntry({ ...base, text: "hi", jobsWaiting: true }), { kind: "home" });
 });
 
 Deno.test("0 / MENU / other services show the full secondary list", () => {

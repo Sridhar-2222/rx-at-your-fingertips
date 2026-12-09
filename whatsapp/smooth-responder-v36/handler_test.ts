@@ -517,3 +517,46 @@ Deno.test("v108 entry: hm.r.devotee and temple words answer ONE page button firs
     }
   } finally { globalThis.fetch = orig; }
 });
+
+// v108 regression (supervisor 7555761200): Hi must give exactly ONE cta_url "Open Bharose AI" to /screens, never the Work card,
+// on fresh, returning (saved role), Work-role (waiting jobs step) and stale-registration numbers; explicit WORK still shows the card.
+Deno.test("v108 Hi regression: fresh / returning / Work-role / stale registration -> one cta_url to /screens, no Work card; WORK unchanged", async () => {
+  const live = envOf({ WHATSAPP_APP_SECRET: SECRET, WA_LIVE_SEND: "true", WHATSAPP_ACCESS_TOKEN: "t" });
+  const sent: any[] = []; const orig = globalThis.fetch;
+  globalThis.fetch = ((_u: string, init?: RequestInit) => { sent.push(JSON.parse(String(init?.body))); return Promise.resolve(new Response('{"messages":[{"id":"x"}]}')); }) as typeof fetch;
+  const LINK = "https://rx-fingertip.lovable.app/go/ABC";
+  const cases: Record<string, (f: ReturnType<typeof fake>) => void> = {
+    fresh: () => {},
+    returning: (f) => { f.deps.entry = { get: async () => ({ service: "jobs", role: "jobseeker" }), set: async () => {} } as any; },
+    workRole: (f) => { f.deps.drivers = {} as any; f.deps.waJobs = { state: async () => ({ st: "waiting_name" }) } as any; f.deps.hj = { state: async () => ({ hj: "x" }) } as any; },
+    staleReg: (f) => { f.deps.temple = { user: async () => ({ phone_e164: "919000000001", state: "reg_name", state_data: {}, registered_at: null, display_name: null, role: "watcher", language: "te", last_at: null }), saveUser: async () => {} } as any; },
+  };
+  try {
+    let i = 0;
+    for (const [name, setup] of Object.entries(cases)) {
+      for (const txt of ["Hi", "hello", "హాయ్"]) {
+        const f = fake(); f.deps.replyOk = () => Promise.resolve(true);
+        if (!f.deps.entry) f.deps.entry = { get: async () => null, set: async () => {} };
+        f.deps.jobLink = async (_n, path) => `${LINK}?p=${path}`;
+        setup(f);
+        const before = sent.length;
+        await post(f, body(`h${++i}`, txt), live);
+        const got = sent.slice(before);
+        assertEquals(got.length, name === "x" ? 0 : 1, `${name}/${txt}: exactly one message`);
+        assertEquals(got[0].interactive.type, "cta_url", `${name}/${txt}`);
+        assertEquals(got[0].interactive.action.parameters.url, `${LINK}?p=/screens`, `${name}/${txt}`);
+        assertEquals(got[0].interactive.action.parameters.display_text.length <= 20, true);
+        assertEquals(JSON.stringify(got[0]).includes("button\":{\"buttons"), false);
+      }
+    }
+    // public fallback when the signed link cannot be made
+    const g = fake(); g.deps.replyOk = () => Promise.resolve(true);
+    g.deps.entry = { get: async () => null, set: async () => {} }; g.deps.jobLink = async () => null;
+    const b = sent.length; await post(g, body("hf", "Hi"), live);
+    assertEquals(sent.slice(b).length, 1); assertEquals(sent[b].interactive.action.parameters.url, "https://rx-fingertip.lovable.app/screens");
+    // explicit WORK still shows the Work card (reply buttons)
+    const w = fake(); w.deps.replyOk = () => Promise.resolve(true); w.deps.entry = { get: async () => null, set: async () => {} };
+    const c = sent.length; await post(w, body("hw", "WORK"), live);
+    assertEquals(sent[c].interactive.type, "button");
+  } finally { globalThis.fetch = orig; }
+});
