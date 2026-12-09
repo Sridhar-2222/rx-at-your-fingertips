@@ -1,7 +1,7 @@
 # id|label|status|evidence/note   status: E exists(static-read) P partial U exists-unexamined M missing/proposed
 T0|WhatsApp entrance|-|
 T0.1|Hi → role list (Work card is deliberate v101)|E|bot homemenu; owner S1
-T0.2|0 → back to list|U|bot; no trace
+T0.2|0 → back to list (bot)|U|bot-side WhatsApp behaviour; not examinable from page code in this repository; needs owner phone check
 T0.3|Role: 🛕 సనాతన AI → /temple/space|E|bot; S1
 T0.4|Role: Pujari → /temple?p=1 (old screen)|P|wrong target; R5 proposal
 T0.5|Role: 🛕 గుడి వాకిలి → /temple (old)|P|duplicate entrance
@@ -14,16 +14,16 @@ T1.2|Door సనాతని|E|DOORS
 T1.3|Door తీర్థయాత్రలు|E|DOORS
 T1.4|Door మన గుడి|E|DOORS
 T1.5|Door పూజారి స్పేస్|E|DOORS
-T1.6|Ask the temple (cited)|U|space-ask, /api/temple-ask; tests
+T1.6|Ask the temple (cited)|E|AskTemple typed or spoken, api temple-ask, sign-in needed, cited or no-checked-answer plus ask-Pujari, read aloud; 8 rule tests; live model answers unverified
 T1.7|Notifications (temple)|M|shell bell = shop pre-orders, not temple
 T1.8|Profile (shell AccountMenu)|P|shell, not temple-specific
 T1.9|Language toggle (shell useLang)|P|shell, Telugu-first page text
-T1.10|Settings icon (shell)|U|not read
+T1.10|Settings icon (shell)|P|no settings icon on Temple Circles; shell shows Supabase Sign in or AccountMenu, which do not apply to the bot device-key sign-in (confusing)
 T1.11|Back = history.back|E|space-screen
 T1.12|Home = Temple Circles home only|P|never reaches role home
 T1.13|Help → support view|E|space-screen
 T1.14|Sign-in link (new tab)|P|can drop context
-T1.15|Sign out|U|confirm step unread
+T1.15|Sign out|P|footer sign-out clears the temple device key on this phone at once, no confirm; no server revoke seen
 T2|Sanatani|-|
 T2.1|Living (Jeevana)|P|S4; JeevanaView
 T2.1.1|Daily reflection 'నిత్య చింతన' (day n of 15, IST day from start)|E|space-reference.tsx Chintana + lib/chintana.ts; chintana.test.ts 3 pass; S4 matches

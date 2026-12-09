@@ -5,7 +5,7 @@ Source: supervisor/owner list in comment 7541421633. **Proposed baseline items a
 |---|---|---|---|
 | T0 | WhatsApp entrance | **group**  |  |
 | T0.1 | Hi → role list (Work card is deliberate v101) | exists E | bot homemenu; owner S1 |
-| T0.2 | 0 → back to list | exists, U | bot; no trace |
+| T0.2 | 0 → back to list (bot) | exists, U | bot-side WhatsApp behaviour; not examinable from page code in this repository; needs owner phone check |
 | T0.3 | Role: 🛕 సనాతన AI → /temple/space | exists E | bot; S1 |
 | T0.4 | Role: Pujari → /temple?p=1 (old screen) | partial P | wrong target; R5 proposal |
 | T0.5 | Role: 🛕 గుడి వాకిలి → /temple (old) | partial P | duplicate entrance |
@@ -18,16 +18,16 @@ Source: supervisor/owner list in comment 7541421633. **Proposed baseline items a
 | T1.3 | Door తీర్థయాత్రలు | exists E | DOORS |
 | T1.4 | Door మన గుడి | exists E | DOORS |
 | T1.5 | Door పూజారి స్పేస్ | exists E | DOORS |
-| T1.6 | Ask the temple (cited) | exists, U | space-ask, /api/temple-ask; tests |
+| T1.6 | Ask the temple (cited) | exists E | AskTemple typed or spoken, api temple-ask, sign-in needed, cited or no-checked-answer plus ask-Pujari, read aloud; 8 rule tests; live model answers unverified |
 | T1.7 | Notifications (temple) | missing M | shell bell = shop pre-orders, not temple |
 | T1.8 | Profile (shell AccountMenu) | partial P | shell, not temple-specific |
 | T1.9 | Language toggle (shell useLang) | partial P | shell, Telugu-first page text |
-| T1.10 | Settings icon (shell) | exists, U | not read |
+| T1.10 | Settings icon (shell) | partial P | no settings icon on Temple Circles; shell shows Supabase Sign in or AccountMenu, which do not apply to the bot device-key sign-in (confusing) |
 | T1.11 | Back = history.back | exists E | space-screen |
 | T1.12 | Home = Temple Circles home only | partial P | never reaches role home |
 | T1.13 | Help → support view | exists E | space-screen |
 | T1.14 | Sign-in link (new tab) | partial P | can drop context |
-| T1.15 | Sign out | exists, U | confirm step unread |
+| T1.15 | Sign out | partial P | footer sign-out clears the temple device key on this phone at once, no confirm; no server revoke seen |
 | T2 | Sanatani | **group**  |  |
 | T2.1 | Living (Jeevana) | partial P | S4; JeevanaView |
 | T2.1.1 | Daily reflection 'నిత్య చింతన' (day n of 15, IST day from start) | exists E | space-reference.tsx Chintana + lib/chintana.ts; chintana.test.ts 3 pass; S4 matches |
@@ -192,12 +192,12 @@ Source: supervisor/owner list in comment 7541421633. **Proposed baseline items a
 
 ## Coverage counts
 Rows: 177 (plus 9 group headings).
-- exists (static-read): **93**
-- partial / wrong place / thin: **42**
-- exists, unexamined: **5**
+- exists (static-read): **94**
+- partial / wrong place / thin: **44**
+- exists, unexamined: **2**
 - missing / proposed: **37**
 - Live verified: **0**. Locally tested: areas with existing unit tests only (see functional inventory); no per-row synthetic walk yet.
-- Missing/wrong/incomplete: missing 37; partial/wrong-place 42; unexamined 5. Blocked: official publishing (added_by, duplicate temples); Gate 1 URL/container and Cloudflare logs. Deferred (owner order): security/moderation and Pujari controls last.
+- Missing/wrong/incomplete: missing 37; partial/wrong-place 44; unexamined 2. Blocked: official publishing (added_by, duplicate temples); Gate 1 URL/container and Cloudflare logs. Deferred (owner order): security/moderation and Pujari controls last.
 
 ## Cursor
 **Next single examination: T4.1 TemplesView (tabs, search/choose, suggest/add, duplicate-temple blocker)**, then T4.9/T4.10 group views (T4.9.2–T4.9.4), then T2.1.1–T2.1.3 (find day counter source), T2.4 astronomy, T2.2 knowledge content. All U rows are queued in that order.
