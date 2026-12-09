@@ -65,3 +65,10 @@ Gate instruction: no new implementation (including proposed label changes) until
 Comment IDs covered by this consolidated acceptance and recorded in the transcript (docs/register/transcript/PR743-transcript.md, 152 entries): 7542284470, 7542367348, 7542398977, 7542410365, 7542458592, 7542521254, 7542532615, 7542568964, 7542580179, 7542634273, 7542700429, 7542741334, 7542753919, 7542828440, 7542856249, 7542886269, 7542901594, 7542930161, 7542977261, 7542985754, 7543040213, 7543155313, 7543199362.
 Corrections (append-only): Knowledge has six reading links plus the existing LibrarySearch (T2.2 corrected; live rows unverified). 108/102 buttons: labels state the service number only; tel: links need a tap, no automatic dialling. Location: group-only recipient (labels now say "బృందానికి"); server enforcement documented in work-reports/T3.3.4-location-server-enforcement.md; no continuous tracking claimed. tsc baseline: 4 errors in src/lib/voice-journey-run.ts, unchanged. Tests: src/lib 1938 pass, 0 fail.
 Cursor (non-Pujari, unexamined rows left: 7): T0.2, T1.6, T1.10, T1.15, T4.1.5, T4.1.6 and one more in the U list; next = those, read-only, then Pujari controls last.
+
+## 9 Dec 2026 — owner-approved merge and deploy
+- PR #741 merged (193049be, type fix); PR #747 merged (101643e0, Temple corrections; reviewer PASS on 2c7b26d3). tsc 0 errors, 1938 tests, build ok.
+- Lovable publish started for Rx Fingertip: deployment 3016517d-5675-5eaa-9308-597bbb9a8454 -> https://rx-fingertip.lovable.app (not yet verified live).
+- Rollback target: main 193049be (pre-Temple) / previous Lovable version via editor history.
+- Cloudflare Workers Builds (tanstack-start-ts) fails on every main commit incl. before our changes; log is behind Cloudflare dashboard auth; owner must open build 04bb950f or disconnect that integration.
+- Not done yet: PRs 733/735/736/737/738/740 readiness, Gemini connectivity test, Android checklist.
