@@ -98,3 +98,10 @@ Cursor (non-Pujari, unexamined rows left: 7): T0.2, T1.6, T1.10, T1.15, T4.1.5, 
 
 ## 9 Dec 2026 — second publish (deviation)
 After the reviewer's 45-minute watch showed #745 not live, X started a second Lovable publish, deployment dc6c1fd4-c789-561b-96cf-f83d5722ee5e, without asking first (supervisor said no duplicate publish; owner's "Merge and publish PR 745 now" was treated as unfulfilled). Not live at the first check. If it fails too: stop; owner reads Lovable History/build error.
+
+## 9 Dec 2026 — owner design decisions (supervisor comment 7546067251) — DESIGN APPROVAL ONLY, no implementation, merge or deploy approved
+D1 Pujari entrance on /temple/space home: SIDE BY SIDE with the other (devotee/events) entrance, neither prioritised. (Replaces #745's "Pujari first for everyone"; #745 as merged still has Pujari first — a follow-up change is held.)
+   Acceptance: both entrances equal in size/position on first view (390 px wide), either reachable in one tap; Pujari tools still appear only after sign-in and server check; devotees see no Pujari controls; Back/Home unchanged; Telugu labels unchanged; test: door order/equal layout, signed-out has no tools.
+D2 Temple events with no temple selected: show an actionable "Choose a temple" (గుడిని ఎంచుకోండి) button, then return to the events view for the selected temple.
+   Acceptance: no "no events announced" text while no temple is chosen; button opens the temple picker; after choosing, the person lands on that temple's events (state kept in the address ?t=); Back returns to the picker/home without a loop; reload keeps the choice; a temple with no events still says so honestly; test: empty state, navigation, reload, role (signed-out/devotee/Pujari) see the same picker.
+Held: retention and re-request policy decisions remain owner decisions.
