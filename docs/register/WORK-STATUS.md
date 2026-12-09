@@ -90,3 +90,8 @@ Cursor (non-Pujari, unexamined rows left: 7): T0.2, T1.6, T1.10, T1.15, T4.1.5, 
 - Held (no implementation until gate accepted): sign-out server revocation, location retention, one-tap deletes, late-approval expiry. Commit 84c2e4b7 (kshetra label) is on the branch only, unmerged. Content gap: national kshetra list empty; label corrected, content needs approved sources (O13).
 - PR 735: needs phone fallback/tsc evidence. PR 736: confirm link status enum; staff must not create company links; no reopening declined/revoked links; licence wording. PR 738: per-user attempt limits + abuse tests; PIN dependency wording. PR 737: independent review outstanding. No merge authority.
 - Gemini test: BLOCKED here: this container has no Gemini/Google key (keys live only in Lovable secrets); /api/reader-status needs a signed-in session. Needs the owner or the deployed site to run one synthetic call; no key was read or disclosed.
+
+## 9 Dec 2026 — PR #745 merged and published on the owner's direct instruction ("Merge and publish PR 745 now")
+- #745 (head 45234e74, independent reviewer PASS) was a draft; marked ready and merged as 6471d970 (main). Lovable project head = 6471d970. Lovable deployment e41f1e0e-40aa-5770-9b8d-eea489342c00 started (public address, same scope as the earlier publish).
+- Live check by this session: site answers 200, but the #745 marker (rxf-temple-trace) was NOT yet found in the page's script chunks right after publishing, so it is NOT claimed live. Reviewer to verify.
+- Rollback: Lovable History -> previous published version (the one built from 101643e0 / deployment 3016517d), or the Dec 8 9:21 PM version (2ebf5d86 / main 54d26b6) as the older reference. No revert done.
