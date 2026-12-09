@@ -23,7 +23,12 @@
   "source": "Dvadasha Jyotirlinga Stotra (attributed to Adi Shankara) and common traditional lists — original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Shiva Purana (Koti Rudra Samhita) — traditional account",
+   "Dvadasha Jyotirlinga Stotra (attributed to Adi Shankara)"
+  ],
+  "extends": "src/lib/sanatana-content.ts TEMPLE_FACTS item containing 'సోమనాథ్'"
  },
  {
   "id": "jl-mallikarjuna",
@@ -49,7 +54,12 @@
   "source": "Dvadasha Jyotirlinga Stotra (attributed to Adi Shankara) and common traditional lists — original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Shiva Purana (Koti Rudra Samhita) — traditional account",
+   "Dvadasha Jyotirlinga Stotra (attributed to Adi Shankara)"
+  ],
+  "extends": "src/lib/sanatana-content.ts TEMPLE_FACTS item containing 'మల్లికార్జున'"
  },
  {
   "id": "jl-mahakaleshwar",
@@ -75,7 +85,12 @@
   "source": "Dvadasha Jyotirlinga Stotra (attributed to Adi Shankara) and common traditional lists — original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Shiva Purana (Koti Rudra Samhita) — traditional account",
+   "Dvadasha Jyotirlinga Stotra (attributed to Adi Shankara)"
+  ],
+  "extends": "src/lib/sanatana-content.ts TEMPLE_FACTS item containing 'మహాకాళేశ్వర'"
  },
  {
   "id": "jl-omkareshwar",
@@ -101,7 +116,12 @@
   "source": "Dvadasha Jyotirlinga Stotra (attributed to Adi Shankara) and common traditional lists — original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Shiva Purana (Koti Rudra Samhita) — traditional account",
+   "Dvadasha Jyotirlinga Stotra (attributed to Adi Shankara)"
+  ],
+  "extends": "src/lib/sanatana-content.ts TEMPLE_FACTS item containing 'ఓంకారేశ్వర'"
  },
  {
   "id": "jl-kedarnath",
@@ -127,7 +147,12 @@
   "source": "Dvadasha Jyotirlinga Stotra (attributed to Adi Shankara) and common traditional lists — original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Shiva Purana (Koti Rudra Samhita) — traditional account",
+   "Dvadasha Jyotirlinga Stotra (attributed to Adi Shankara)"
+  ],
+  "extends": "src/lib/sanatana-content.ts TEMPLE_FACTS item containing 'కేదారనాథ్'"
  },
  {
   "id": "jl-bhimashankar",
@@ -153,7 +178,12 @@
   "source": "Dvadasha Jyotirlinga Stotra (attributed to Adi Shankara) and common traditional lists — original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Shiva Purana (Koti Rudra Samhita) — traditional account",
+   "Dvadasha Jyotirlinga Stotra (attributed to Adi Shankara)"
+  ],
+  "variants": "Assam (Kamarupa) and Uttarakhand (Uttarkashi) also claim the Bhimashankar Jyotirlinga."
  },
  {
   "id": "jl-kashi",
@@ -179,7 +209,12 @@
   "source": "Dvadasha Jyotirlinga Stotra (attributed to Adi Shankara) and common traditional lists — original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Shiva Purana (Koti Rudra Samhita) — traditional account",
+   "Dvadasha Jyotirlinga Stotra (attributed to Adi Shankara)"
+  ],
+  "extends": "src/lib/sanatana-content.ts TEMPLE_FACTS item containing 'కాశీ విశ్వనాథ'"
  },
  {
   "id": "jl-trimbakeshwar",
@@ -205,7 +240,11 @@
   "source": "Dvadasha Jyotirlinga Stotra (attributed to Adi Shankara) and common traditional lists — original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Shiva Purana (Koti Rudra Samhita) — traditional account",
+   "Dvadasha Jyotirlinga Stotra (attributed to Adi Shankara)"
+  ]
  },
  {
   "id": "jl-vaidyanath",
@@ -231,7 +270,13 @@
   "source": "Dvadasha Jyotirlinga Stotra (attributed to Adi Shankara) and common traditional lists — original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Shiva Purana (Koti Rudra Samhita) — traditional account",
+   "Dvadasha Jyotirlinga Stotra (attributed to Adi Shankara)"
+  ],
+  "variants": "Deoghar (Jharkhand), Parli (Maharashtra) and Baijnath (Himachal) are each named in different lists.",
+  "extends": "src/lib/sanatana-content.ts TEMPLE_FACTS item containing 'వైద్యనాథ్'"
  },
  {
   "id": "jl-nageshwar",
@@ -257,7 +302,13 @@
   "source": "Dvadasha Jyotirlinga Stotra (attributed to Adi Shankara) and common traditional lists — original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Shiva Purana (Koti Rudra Samhita) — traditional account",
+   "Dvadasha Jyotirlinga Stotra (attributed to Adi Shankara)"
+  ],
+  "variants": "Dwarka (Gujarat), Aundh Nagnath (Maharashtra) and Jageshwar (Uttarakhand) are each named in different lists.",
+  "extends": "src/lib/sanatana-content.ts TEMPLE_FACTS item containing 'నాగేశ్వర్'"
  },
  {
   "id": "jl-rameshwaram",
@@ -283,7 +334,12 @@
   "source": "Dvadasha Jyotirlinga Stotra (attributed to Adi Shankara) and common traditional lists — original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Shiva Purana (Koti Rudra Samhita) — traditional account",
+   "Dvadasha Jyotirlinga Stotra (attributed to Adi Shankara)"
+  ],
+  "extends": "src/lib/sanatana-content.ts TEMPLE_FACTS item containing 'రామేశ్వరం'"
  },
  {
   "id": "jl-grishneshwar",
@@ -309,7 +365,12 @@
   "source": "Dvadasha Jyotirlinga Stotra (attributed to Adi Shankara) and common traditional lists — original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Shiva Purana (Koti Rudra Samhita) — traditional account",
+   "Dvadasha Jyotirlinga Stotra (attributed to Adi Shankara)"
+  ],
+  "variants": "Some lists place it at Ellora, others differ."
  },
  {
   "id": "chardham-1",
@@ -335,7 +396,11 @@
   "source": "Traditional Char Dham lists (Adi Shankara tradition) — original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Traditional Char Dham account (Adi Shankara tradition)"
+  ],
+  "extends": "src/lib/sanatana-content.ts TEMPLE_FACTS 'పంచభూత స్థలాలు, చార్ ధామ్' item 'చార్ ధామ్'"
  },
  {
   "id": "chardham-2",
@@ -361,7 +426,11 @@
   "source": "Traditional Char Dham lists (Adi Shankara tradition) — original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Traditional Char Dham account (Adi Shankara tradition)"
+  ],
+  "extends": "src/lib/sanatana-content.ts TEMPLE_FACTS 'పంచభూత స్థలాలు, చార్ ధామ్' item 'చార్ ధామ్'"
  },
  {
   "id": "chardham-3",
@@ -387,7 +456,11 @@
   "source": "Traditional Char Dham lists (Adi Shankara tradition) — original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Traditional Char Dham account (Adi Shankara tradition)"
+  ],
+  "extends": "src/lib/sanatana-content.ts TEMPLE_FACTS 'పంచభూత స్థలాలు, చార్ ధామ్' item 'చార్ ధామ్'"
  },
  {
   "id": "chardham-4",
@@ -413,7 +486,11 @@
   "source": "Traditional Char Dham lists (Adi Shankara tradition) — original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Traditional Char Dham account (Adi Shankara tradition)"
+  ],
+  "extends": "src/lib/sanatana-content.ts TEMPLE_FACTS 'పంచభూత స్థలాలు, చార్ ధామ్' item 'చార్ ధామ్'"
  },
  {
   "id": "chotachar-1",
@@ -439,7 +516,11 @@
   "source": "Traditional Garhwal Himalaya pilgrimage lists — original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Garhwal Himalaya pilgrimage tradition"
+  ],
+  "extends": "src/lib/sanatana-content.ts TEMPLE_FACTS 'పంచభూత స్థలాలు, చార్ ధామ్' item 'చార్ ధామ్'"
  },
  {
   "id": "chotachar-2",
@@ -465,7 +546,11 @@
   "source": "Traditional Garhwal Himalaya pilgrimage lists — original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Garhwal Himalaya pilgrimage tradition"
+  ],
+  "extends": "src/lib/sanatana-content.ts TEMPLE_FACTS 'పంచభూత స్థలాలు, చార్ ధామ్' item 'చార్ ధామ్'"
  },
  {
   "id": "chotachar-3",
@@ -491,7 +576,11 @@
   "source": "Traditional Garhwal Himalaya pilgrimage lists — original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Garhwal Himalaya pilgrimage tradition"
+  ],
+  "extends": "src/lib/sanatana-content.ts TEMPLE_FACTS 'పంచభూత స్థలాలు, చార్ ధామ్' item 'చార్ ధామ్'"
  },
  {
   "id": "chotachar-4",
@@ -517,7 +606,11 @@
   "source": "Traditional Garhwal Himalaya pilgrimage lists — original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Garhwal Himalaya pilgrimage tradition"
+  ],
+  "extends": "src/lib/sanatana-content.ts TEMPLE_FACTS 'పంచభూత స్థలాలు, చార్ ధామ్' item 'చార్ ధామ్'"
  },
  {
   "id": "saptapuri-1",
@@ -543,7 +636,11 @@
   "source": "Traditional Sapta Moksha Puri verse (Garuda Purana tradition) — original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Traditional Sapta Moksha Puri verse (Puranic tradition)"
+  ],
+  "extends": "none in TEMPLE_FACTS; see overlap list for shared names"
  },
  {
   "id": "saptapuri-2",
@@ -569,7 +666,11 @@
   "source": "Traditional Sapta Moksha Puri verse (Garuda Purana tradition) — original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Traditional Sapta Moksha Puri verse (Puranic tradition)"
+  ],
+  "extends": "none in TEMPLE_FACTS; see overlap list for shared names"
  },
  {
   "id": "saptapuri-3",
@@ -595,7 +696,11 @@
   "source": "Traditional Sapta Moksha Puri verse (Garuda Purana tradition) — original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Traditional Sapta Moksha Puri verse (Puranic tradition)"
+  ],
+  "extends": "none in TEMPLE_FACTS; see overlap list for shared names"
  },
  {
   "id": "saptapuri-4",
@@ -621,7 +726,11 @@
   "source": "Traditional Sapta Moksha Puri verse (Garuda Purana tradition) — original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Traditional Sapta Moksha Puri verse (Puranic tradition)"
+  ],
+  "extends": "none in TEMPLE_FACTS; see overlap list for shared names"
  },
  {
   "id": "saptapuri-5",
@@ -647,7 +756,11 @@
   "source": "Traditional Sapta Moksha Puri verse (Garuda Purana tradition) — original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Traditional Sapta Moksha Puri verse (Puranic tradition)"
+  ],
+  "extends": "none in TEMPLE_FACTS; see overlap list for shared names"
  },
  {
   "id": "saptapuri-6",
@@ -673,7 +786,11 @@
   "source": "Traditional Sapta Moksha Puri verse (Garuda Purana tradition) — original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Traditional Sapta Moksha Puri verse (Puranic tradition)"
+  ],
+  "extends": "none in TEMPLE_FACTS; see overlap list for shared names"
  },
  {
   "id": "saptapuri-7",
@@ -699,7 +816,11 @@
   "source": "Traditional Sapta Moksha Puri verse (Garuda Purana tradition) — original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Traditional Sapta Moksha Puri verse (Puranic tradition)"
+  ],
+  "extends": "none in TEMPLE_FACTS; see overlap list for shared names"
  },
  {
   "id": "pancharama-1",
@@ -725,7 +846,10 @@
   "source": "Traditional Pancharama lists (Andhra Shaiva tradition) — original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Sthala Puranas of the Andhra Pancharama temples"
+  ]
  },
  {
   "id": "pancharama-2",
@@ -751,7 +875,10 @@
   "source": "Traditional Pancharama lists (Andhra Shaiva tradition) — original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Sthala Puranas of the Andhra Pancharama temples"
+  ]
  },
  {
   "id": "pancharama-3",
@@ -777,7 +904,10 @@
   "source": "Traditional Pancharama lists (Andhra Shaiva tradition) — original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Sthala Puranas of the Andhra Pancharama temples"
+  ]
  },
  {
   "id": "pancharama-4",
@@ -803,7 +933,10 @@
   "source": "Traditional Pancharama lists (Andhra Shaiva tradition) — original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Sthala Puranas of the Andhra Pancharama temples"
+  ]
  },
  {
   "id": "pancharama-5",
@@ -829,7 +962,10 @@
   "source": "Traditional Pancharama lists (Andhra Shaiva tradition) — original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Sthala Puranas of the Andhra Pancharama temples"
+  ]
  },
  {
   "id": "panchabhuta-1",
@@ -855,7 +991,11 @@
   "source": "Traditional Pancha Bhuta Sthalam lists (Tamil Shaiva tradition) — original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Tamil Shaiva tradition (Devaram hymns name these shrines)"
+  ],
+  "extends": "src/lib/sanatana-content.ts TEMPLE_FACTS item containing 'పృథ్వి'"
  },
  {
   "id": "panchabhuta-2",
@@ -881,7 +1021,11 @@
   "source": "Traditional Pancha Bhuta Sthalam lists (Tamil Shaiva tradition) — original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Tamil Shaiva tradition (Devaram hymns name these shrines)"
+  ],
+  "extends": "src/lib/sanatana-content.ts TEMPLE_FACTS item containing 'జలం'"
  },
  {
   "id": "panchabhuta-3",
@@ -907,7 +1051,11 @@
   "source": "Traditional Pancha Bhuta Sthalam lists (Tamil Shaiva tradition) — original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Tamil Shaiva tradition (Devaram hymns name these shrines)"
+  ],
+  "extends": "src/lib/sanatana-content.ts TEMPLE_FACTS item containing 'అగ్ని'"
  },
  {
   "id": "panchabhuta-4",
@@ -933,7 +1081,11 @@
   "source": "Traditional Pancha Bhuta Sthalam lists (Tamil Shaiva tradition) — original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Tamil Shaiva tradition (Devaram hymns name these shrines)"
+  ],
+  "extends": "src/lib/sanatana-content.ts TEMPLE_FACTS item containing 'వాయువు'"
  },
  {
   "id": "panchabhuta-5",
@@ -959,7 +1111,11 @@
   "source": "Traditional Pancha Bhuta Sthalam lists (Tamil Shaiva tradition) — original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Tamil Shaiva tradition (Devaram hymns name these shrines)"
+  ],
+  "extends": "src/lib/sanatana-content.ts TEMPLE_FACTS item containing 'ఆకాశం'"
  },
  {
   "id": "ashtavinayak-1",
@@ -985,7 +1141,10 @@
   "source": "Traditional Ashtavinayak lists (Maharashtra; Ganesha Purana tradition) — original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Ganesha Purana and Mudgala Purana (Maharashtra tradition)"
+  ]
  },
  {
   "id": "ashtavinayak-2",
@@ -1011,7 +1170,10 @@
   "source": "Traditional Ashtavinayak lists (Maharashtra; Ganesha Purana tradition) — original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Ganesha Purana and Mudgala Purana (Maharashtra tradition)"
+  ]
  },
  {
   "id": "ashtavinayak-3",
@@ -1037,7 +1199,10 @@
   "source": "Traditional Ashtavinayak lists (Maharashtra; Ganesha Purana tradition) — original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Ganesha Purana and Mudgala Purana (Maharashtra tradition)"
+  ]
  },
  {
   "id": "ashtavinayak-4",
@@ -1063,7 +1228,10 @@
   "source": "Traditional Ashtavinayak lists (Maharashtra; Ganesha Purana tradition) — original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Ganesha Purana and Mudgala Purana (Maharashtra tradition)"
+  ]
  },
  {
   "id": "ashtavinayak-5",
@@ -1089,7 +1257,10 @@
   "source": "Traditional Ashtavinayak lists (Maharashtra; Ganesha Purana tradition) — original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Ganesha Purana and Mudgala Purana (Maharashtra tradition)"
+  ]
  },
  {
   "id": "ashtavinayak-6",
@@ -1115,7 +1286,10 @@
   "source": "Traditional Ashtavinayak lists (Maharashtra; Ganesha Purana tradition) — original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Ganesha Purana and Mudgala Purana (Maharashtra tradition)"
+  ]
  },
  {
   "id": "ashtavinayak-7",
@@ -1141,7 +1315,10 @@
   "source": "Traditional Ashtavinayak lists (Maharashtra; Ganesha Purana tradition) — original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Ganesha Purana and Mudgala Purana (Maharashtra tradition)"
+  ]
  },
  {
   "id": "ashtavinayak-8",
@@ -1167,7 +1344,10 @@
   "source": "Traditional Ashtavinayak lists (Maharashtra; Ganesha Purana tradition) — original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Ganesha Purana and Mudgala Purana (Maharashtra tradition)"
+  ]
  },
  {
   "id": "navagraha-1",
@@ -1193,7 +1373,10 @@
   "source": "Traditional Navagraha Sthalam lists (Tamil Nadu) — original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Tamil Nadu Navagraha Sthalam tradition (Chola-period temples)"
+  ]
  },
  {
   "id": "navagraha-2",
@@ -1219,7 +1402,10 @@
   "source": "Traditional Navagraha Sthalam lists (Tamil Nadu) — original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Tamil Nadu Navagraha Sthalam tradition (Chola-period temples)"
+  ]
  },
  {
   "id": "navagraha-3",
@@ -1245,7 +1431,10 @@
   "source": "Traditional Navagraha Sthalam lists (Tamil Nadu) — original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Tamil Nadu Navagraha Sthalam tradition (Chola-period temples)"
+  ]
  },
  {
   "id": "navagraha-4",
@@ -1271,7 +1460,10 @@
   "source": "Traditional Navagraha Sthalam lists (Tamil Nadu) — original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Tamil Nadu Navagraha Sthalam tradition (Chola-period temples)"
+  ]
  },
  {
   "id": "navagraha-5",
@@ -1297,7 +1489,10 @@
   "source": "Traditional Navagraha Sthalam lists (Tamil Nadu) — original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Tamil Nadu Navagraha Sthalam tradition (Chola-period temples)"
+  ]
  },
  {
   "id": "navagraha-6",
@@ -1323,7 +1518,10 @@
   "source": "Traditional Navagraha Sthalam lists (Tamil Nadu) — original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Tamil Nadu Navagraha Sthalam tradition (Chola-period temples)"
+  ]
  },
  {
   "id": "navagraha-7",
@@ -1349,7 +1547,10 @@
   "source": "Traditional Navagraha Sthalam lists (Tamil Nadu) — original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Tamil Nadu Navagraha Sthalam tradition (Chola-period temples)"
+  ]
  },
  {
   "id": "navagraha-8",
@@ -1375,7 +1576,10 @@
   "source": "Traditional Navagraha Sthalam lists (Tamil Nadu) — original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Tamil Nadu Navagraha Sthalam tradition (Chola-period temples)"
+  ]
  },
  {
   "id": "navagraha-9",
@@ -1401,7 +1605,10 @@
   "source": "Traditional Navagraha Sthalam lists (Tamil Nadu) — original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Tamil Nadu Navagraha Sthalam tradition (Chola-period temples)"
+  ]
  },
  {
   "id": "shakti18-1",
@@ -1427,7 +1634,11 @@
   "source": "Ashtadasha Shakti Peetha stotra (attributed to Adi Shankara); lists differ — original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Ashtadasha Shakti Peetha stotra (attributed to Adi Shankara)"
+  ],
+  "variants": "Lists name Trincomalee (Sri Lanka); the present site is uncertain."
  },
  {
   "id": "shakti18-2",
@@ -1453,7 +1664,10 @@
   "source": "Ashtadasha Shakti Peetha stotra (attributed to Adi Shankara); lists differ — original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Ashtadasha Shakti Peetha stotra (attributed to Adi Shankara)"
+  ]
  },
  {
   "id": "shakti18-3",
@@ -1479,7 +1693,11 @@
   "source": "Ashtadasha Shakti Peetha stotra (attributed to Adi Shankara); lists differ — original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Ashtadasha Shakti Peetha stotra (attributed to Adi Shankara)"
+  ],
+  "variants": "Some lists place Shrinkhala in West Bengal, others elsewhere."
  },
  {
   "id": "shakti18-4",
@@ -1505,7 +1723,11 @@
   "source": "Ashtadasha Shakti Peetha stotra (attributed to Adi Shankara); lists differ — original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Ashtadasha Shakti Peetha stotra (attributed to Adi Shankara)"
+  ],
+  "variants": "Mysuru and Krouncha are both named."
  },
  {
   "id": "shakti18-5",
@@ -1531,7 +1753,10 @@
   "source": "Ashtadasha Shakti Peetha stotra (attributed to Adi Shankara); lists differ — original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Ashtadasha Shakti Peetha stotra (attributed to Adi Shankara)"
+  ]
  },
  {
   "id": "shakti18-6",
@@ -1557,7 +1782,10 @@
   "source": "Ashtadasha Shakti Peetha stotra (attributed to Adi Shankara); lists differ — original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Ashtadasha Shakti Peetha stotra (attributed to Adi Shankara)"
+  ]
  },
  {
   "id": "shakti18-7",
@@ -1583,7 +1811,10 @@
   "source": "Ashtadasha Shakti Peetha stotra (attributed to Adi Shankara); lists differ — original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Ashtadasha Shakti Peetha stotra (attributed to Adi Shankara)"
+  ]
  },
  {
   "id": "shakti18-8",
@@ -1609,7 +1840,10 @@
   "source": "Ashtadasha Shakti Peetha stotra (attributed to Adi Shankara); lists differ — original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Ashtadasha Shakti Peetha stotra (attributed to Adi Shankara)"
+  ]
  },
  {
   "id": "shakti18-9",
@@ -1635,7 +1869,10 @@
   "source": "Ashtadasha Shakti Peetha stotra (attributed to Adi Shankara); lists differ — original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Ashtadasha Shakti Peetha stotra (attributed to Adi Shankara)"
+  ]
  },
  {
   "id": "shakti18-10",
@@ -1661,7 +1898,10 @@
   "source": "Ashtadasha Shakti Peetha stotra (attributed to Adi Shankara); lists differ — original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Ashtadasha Shakti Peetha stotra (attributed to Adi Shankara)"
+  ]
  },
  {
   "id": "shakti18-11",
@@ -1687,7 +1927,11 @@
   "source": "Ashtadasha Shakti Peetha stotra (attributed to Adi Shankara); lists differ — original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Ashtadasha Shakti Peetha stotra (attributed to Adi Shankara)"
+  ],
+  "variants": "Jajpur (Odisha) is named in many lists; others differ."
  },
  {
   "id": "shakti18-12",
@@ -1713,7 +1957,10 @@
   "source": "Ashtadasha Shakti Peetha stotra (attributed to Adi Shankara); lists differ — original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Ashtadasha Shakti Peetha stotra (attributed to Adi Shankara)"
+  ]
  },
  {
   "id": "shakti18-13",
@@ -1739,7 +1986,10 @@
   "source": "Ashtadasha Shakti Peetha stotra (attributed to Adi Shankara); lists differ — original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Ashtadasha Shakti Peetha stotra (attributed to Adi Shankara)"
+  ]
  },
  {
   "id": "shakti18-14",
@@ -1765,7 +2015,10 @@
   "source": "Ashtadasha Shakti Peetha stotra (attributed to Adi Shankara); lists differ — original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Ashtadasha Shakti Peetha stotra (attributed to Adi Shankara)"
+  ]
  },
  {
   "id": "shakti18-15",
@@ -1791,7 +2044,10 @@
   "source": "Ashtadasha Shakti Peetha stotra (attributed to Adi Shankara); lists differ — original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Ashtadasha Shakti Peetha stotra (attributed to Adi Shankara)"
+  ]
  },
  {
   "id": "shakti18-16",
@@ -1817,7 +2073,10 @@
   "source": "Ashtadasha Shakti Peetha stotra (attributed to Adi Shankara); lists differ — original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Ashtadasha Shakti Peetha stotra (attributed to Adi Shankara)"
+  ]
  },
  {
   "id": "shakti18-17",
@@ -1843,7 +2102,10 @@
   "source": "Ashtadasha Shakti Peetha stotra (attributed to Adi Shankara); lists differ — original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Ashtadasha Shakti Peetha stotra (attributed to Adi Shankara)"
+  ]
  },
  {
   "id": "shakti18-18",
@@ -1869,7 +2131,11 @@
   "source": "Ashtadasha Shakti Peetha stotra (attributed to Adi Shankara); lists differ — original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Ashtadasha Shakti Peetha stotra (attributed to Adi Shankara)"
+  ],
+  "variants": "Sharada Peetha is placed in Kashmir; the present state of the site differs."
  },
  {
   "id": "rashi-1",
@@ -1887,7 +2153,11 @@
   "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Brihat Parashara Hora Shastra (traditional text)",
+   "Brihat Samhita of Varahamihira (6th century, astronomy and tradition)"
+  ]
  },
  {
   "id": "rashi-2",
@@ -1905,7 +2175,11 @@
   "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Brihat Parashara Hora Shastra (traditional text)",
+   "Brihat Samhita of Varahamihira (6th century, astronomy and tradition)"
+  ]
  },
  {
   "id": "rashi-3",
@@ -1923,7 +2197,11 @@
   "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Brihat Parashara Hora Shastra (traditional text)",
+   "Brihat Samhita of Varahamihira (6th century, astronomy and tradition)"
+  ]
  },
  {
   "id": "rashi-4",
@@ -1941,7 +2219,11 @@
   "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Brihat Parashara Hora Shastra (traditional text)",
+   "Brihat Samhita of Varahamihira (6th century, astronomy and tradition)"
+  ]
  },
  {
   "id": "rashi-5",
@@ -1959,7 +2241,11 @@
   "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Brihat Parashara Hora Shastra (traditional text)",
+   "Brihat Samhita of Varahamihira (6th century, astronomy and tradition)"
+  ]
  },
  {
   "id": "rashi-6",
@@ -1977,7 +2263,11 @@
   "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Brihat Parashara Hora Shastra (traditional text)",
+   "Brihat Samhita of Varahamihira (6th century, astronomy and tradition)"
+  ]
  },
  {
   "id": "rashi-7",
@@ -1995,7 +2285,11 @@
   "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Brihat Parashara Hora Shastra (traditional text)",
+   "Brihat Samhita of Varahamihira (6th century, astronomy and tradition)"
+  ]
  },
  {
   "id": "rashi-8",
@@ -2013,7 +2307,11 @@
   "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Brihat Parashara Hora Shastra (traditional text)",
+   "Brihat Samhita of Varahamihira (6th century, astronomy and tradition)"
+  ]
  },
  {
   "id": "rashi-9",
@@ -2031,7 +2329,11 @@
   "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Brihat Parashara Hora Shastra (traditional text)",
+   "Brihat Samhita of Varahamihira (6th century, astronomy and tradition)"
+  ]
  },
  {
   "id": "rashi-10",
@@ -2049,7 +2351,11 @@
   "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Brihat Parashara Hora Shastra (traditional text)",
+   "Brihat Samhita of Varahamihira (6th century, astronomy and tradition)"
+  ]
  },
  {
   "id": "rashi-11",
@@ -2067,7 +2373,11 @@
   "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Brihat Parashara Hora Shastra (traditional text)",
+   "Brihat Samhita of Varahamihira (6th century, astronomy and tradition)"
+  ]
  },
  {
   "id": "rashi-12",
@@ -2085,7 +2395,11 @@
   "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Brihat Parashara Hora Shastra (traditional text)",
+   "Brihat Samhita of Varahamihira (6th century, astronomy and tradition)"
+  ]
  },
  {
   "id": "graha-1",
@@ -2103,7 +2417,11 @@
   "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Brihat Parashara Hora Shastra (traditional text)",
+   "Brihat Samhita of Varahamihira (6th century, astronomy and tradition)"
+  ]
  },
  {
   "id": "graha-2",
@@ -2121,7 +2439,11 @@
   "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Brihat Parashara Hora Shastra (traditional text)",
+   "Brihat Samhita of Varahamihira (6th century, astronomy and tradition)"
+  ]
  },
  {
   "id": "graha-3",
@@ -2139,7 +2461,11 @@
   "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Brihat Parashara Hora Shastra (traditional text)",
+   "Brihat Samhita of Varahamihira (6th century, astronomy and tradition)"
+  ]
  },
  {
   "id": "graha-4",
@@ -2157,7 +2483,11 @@
   "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Brihat Parashara Hora Shastra (traditional text)",
+   "Brihat Samhita of Varahamihira (6th century, astronomy and tradition)"
+  ]
  },
  {
   "id": "graha-5",
@@ -2175,7 +2505,11 @@
   "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Brihat Parashara Hora Shastra (traditional text)",
+   "Brihat Samhita of Varahamihira (6th century, astronomy and tradition)"
+  ]
  },
  {
   "id": "graha-6",
@@ -2193,7 +2527,11 @@
   "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Brihat Parashara Hora Shastra (traditional text)",
+   "Brihat Samhita of Varahamihira (6th century, astronomy and tradition)"
+  ]
  },
  {
   "id": "graha-7",
@@ -2211,7 +2549,11 @@
   "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Brihat Parashara Hora Shastra (traditional text)",
+   "Brihat Samhita of Varahamihira (6th century, astronomy and tradition)"
+  ]
  },
  {
   "id": "graha-8",
@@ -2229,7 +2571,11 @@
   "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Brihat Parashara Hora Shastra (traditional text)",
+   "Brihat Samhita of Varahamihira (6th century, astronomy and tradition)"
+  ]
  },
  {
   "id": "graha-9",
@@ -2247,7 +2593,11 @@
   "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Brihat Parashara Hora Shastra (traditional text)",
+   "Brihat Samhita of Varahamihira (6th century, astronomy and tradition)"
+  ]
  },
  {
   "id": "nakshatra-1",
@@ -2265,7 +2615,11 @@
   "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Brihat Parashara Hora Shastra (traditional text)",
+   "Brihat Samhita of Varahamihira (6th century, astronomy and tradition)"
+  ]
  },
  {
   "id": "nakshatra-2",
@@ -2283,7 +2637,11 @@
   "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Brihat Parashara Hora Shastra (traditional text)",
+   "Brihat Samhita of Varahamihira (6th century, astronomy and tradition)"
+  ]
  },
  {
   "id": "nakshatra-3",
@@ -2301,7 +2659,11 @@
   "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Brihat Parashara Hora Shastra (traditional text)",
+   "Brihat Samhita of Varahamihira (6th century, astronomy and tradition)"
+  ]
  },
  {
   "id": "nakshatra-4",
@@ -2319,7 +2681,11 @@
   "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Brihat Parashara Hora Shastra (traditional text)",
+   "Brihat Samhita of Varahamihira (6th century, astronomy and tradition)"
+  ]
  },
  {
   "id": "nakshatra-5",
@@ -2337,7 +2703,11 @@
   "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Brihat Parashara Hora Shastra (traditional text)",
+   "Brihat Samhita of Varahamihira (6th century, astronomy and tradition)"
+  ]
  },
  {
   "id": "nakshatra-6",
@@ -2355,7 +2725,11 @@
   "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Brihat Parashara Hora Shastra (traditional text)",
+   "Brihat Samhita of Varahamihira (6th century, astronomy and tradition)"
+  ]
  },
  {
   "id": "nakshatra-7",
@@ -2373,7 +2747,11 @@
   "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Brihat Parashara Hora Shastra (traditional text)",
+   "Brihat Samhita of Varahamihira (6th century, astronomy and tradition)"
+  ]
  },
  {
   "id": "nakshatra-8",
@@ -2391,7 +2769,11 @@
   "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Brihat Parashara Hora Shastra (traditional text)",
+   "Brihat Samhita of Varahamihira (6th century, astronomy and tradition)"
+  ]
  },
  {
   "id": "nakshatra-9",
@@ -2409,7 +2791,11 @@
   "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Brihat Parashara Hora Shastra (traditional text)",
+   "Brihat Samhita of Varahamihira (6th century, astronomy and tradition)"
+  ]
  },
  {
   "id": "nakshatra-10",
@@ -2427,7 +2813,11 @@
   "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Brihat Parashara Hora Shastra (traditional text)",
+   "Brihat Samhita of Varahamihira (6th century, astronomy and tradition)"
+  ]
  },
  {
   "id": "nakshatra-11",
@@ -2445,7 +2835,11 @@
   "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Brihat Parashara Hora Shastra (traditional text)",
+   "Brihat Samhita of Varahamihira (6th century, astronomy and tradition)"
+  ]
  },
  {
   "id": "nakshatra-12",
@@ -2463,7 +2857,11 @@
   "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Brihat Parashara Hora Shastra (traditional text)",
+   "Brihat Samhita of Varahamihira (6th century, astronomy and tradition)"
+  ]
  },
  {
   "id": "nakshatra-13",
@@ -2481,7 +2879,11 @@
   "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Brihat Parashara Hora Shastra (traditional text)",
+   "Brihat Samhita of Varahamihira (6th century, astronomy and tradition)"
+  ]
  },
  {
   "id": "nakshatra-14",
@@ -2499,7 +2901,11 @@
   "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Brihat Parashara Hora Shastra (traditional text)",
+   "Brihat Samhita of Varahamihira (6th century, astronomy and tradition)"
+  ]
  },
  {
   "id": "nakshatra-15",
@@ -2517,7 +2923,11 @@
   "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Brihat Parashara Hora Shastra (traditional text)",
+   "Brihat Samhita of Varahamihira (6th century, astronomy and tradition)"
+  ]
  },
  {
   "id": "nakshatra-16",
@@ -2535,7 +2945,11 @@
   "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Brihat Parashara Hora Shastra (traditional text)",
+   "Brihat Samhita of Varahamihira (6th century, astronomy and tradition)"
+  ]
  },
  {
   "id": "nakshatra-17",
@@ -2553,7 +2967,11 @@
   "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Brihat Parashara Hora Shastra (traditional text)",
+   "Brihat Samhita of Varahamihira (6th century, astronomy and tradition)"
+  ]
  },
  {
   "id": "nakshatra-18",
@@ -2571,7 +2989,11 @@
   "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Brihat Parashara Hora Shastra (traditional text)",
+   "Brihat Samhita of Varahamihira (6th century, astronomy and tradition)"
+  ]
  },
  {
   "id": "nakshatra-19",
@@ -2589,7 +3011,11 @@
   "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Brihat Parashara Hora Shastra (traditional text)",
+   "Brihat Samhita of Varahamihira (6th century, astronomy and tradition)"
+  ]
  },
  {
   "id": "nakshatra-20",
@@ -2607,7 +3033,11 @@
   "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Brihat Parashara Hora Shastra (traditional text)",
+   "Brihat Samhita of Varahamihira (6th century, astronomy and tradition)"
+  ]
  },
  {
   "id": "nakshatra-21",
@@ -2625,7 +3055,11 @@
   "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Brihat Parashara Hora Shastra (traditional text)",
+   "Brihat Samhita of Varahamihira (6th century, astronomy and tradition)"
+  ]
  },
  {
   "id": "nakshatra-22",
@@ -2643,7 +3077,11 @@
   "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Brihat Parashara Hora Shastra (traditional text)",
+   "Brihat Samhita of Varahamihira (6th century, astronomy and tradition)"
+  ]
  },
  {
   "id": "nakshatra-23",
@@ -2661,7 +3099,11 @@
   "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Brihat Parashara Hora Shastra (traditional text)",
+   "Brihat Samhita of Varahamihira (6th century, astronomy and tradition)"
+  ]
  },
  {
   "id": "nakshatra-24",
@@ -2679,7 +3121,11 @@
   "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Brihat Parashara Hora Shastra (traditional text)",
+   "Brihat Samhita of Varahamihira (6th century, astronomy and tradition)"
+  ]
  },
  {
   "id": "nakshatra-25",
@@ -2697,7 +3143,11 @@
   "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Brihat Parashara Hora Shastra (traditional text)",
+   "Brihat Samhita of Varahamihira (6th century, astronomy and tradition)"
+  ]
  },
  {
   "id": "nakshatra-26",
@@ -2715,7 +3165,11 @@
   "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Brihat Parashara Hora Shastra (traditional text)",
+   "Brihat Samhita of Varahamihira (6th century, astronomy and tradition)"
+  ]
  },
  {
   "id": "nakshatra-27",
@@ -2733,7 +3187,11 @@
   "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Brihat Parashara Hora Shastra (traditional text)",
+   "Brihat Samhita of Varahamihira (6th century, astronomy and tradition)"
+  ]
  },
  {
   "id": "jy-bhava",
@@ -2751,7 +3209,11 @@
   "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Brihat Parashara Hora Shastra (traditional text)",
+   "Brihat Samhita of Varahamihira (6th century, astronomy and tradition)"
+  ]
  },
  {
   "id": "jy-lagna",
@@ -2769,7 +3231,11 @@
   "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Brihat Parashara Hora Shastra (traditional text)",
+   "Brihat Samhita of Varahamihira (6th century, astronomy and tradition)"
+  ]
  },
  {
   "id": "jy-dasha",
@@ -2787,7 +3253,12 @@
   "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Brihat Parashara Hora Shastra (traditional text)",
+   "Brihat Samhita of Varahamihira (6th century, astronomy and tradition)"
+  ],
+  "variants": "Vimshottari is the most used system; other dasha systems exist."
  },
  {
   "id": "jy-gochara",
@@ -2805,7 +3276,11 @@
   "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Brihat Parashara Hora Shastra (traditional text)",
+   "Brihat Samhita of Varahamihira (6th century, astronomy and tradition)"
+  ]
  },
  {
   "id": "jy-panchangam",
@@ -2823,7 +3298,11 @@
   "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Brihat Parashara Hora Shastra (traditional text)",
+   "Brihat Samhita of Varahamihira (6th century, astronomy and tradition)"
+  ]
  },
  {
   "id": "jy-tithi",
@@ -2841,7 +3320,11 @@
   "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Brihat Parashara Hora Shastra (traditional text)",
+   "Brihat Samhita of Varahamihira (6th century, astronomy and tradition)"
+  ]
  },
  {
   "id": "jy-yoga",
@@ -2859,7 +3342,11 @@
   "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Brihat Parashara Hora Shastra (traditional text)",
+   "Brihat Samhita of Varahamihira (6th century, astronomy and tradition)"
+  ]
  },
  {
   "id": "jy-karana",
@@ -2877,7 +3364,11 @@
   "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Brihat Parashara Hora Shastra (traditional text)",
+   "Brihat Samhita of Varahamihira (6th century, astronomy and tradition)"
+  ]
  },
  {
   "id": "jy-muhurta",
@@ -2895,7 +3386,275 @@
   "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Brihat Parashara Hora Shastra (traditional text)",
+   "Brihat Samhita of Varahamihira (6th century, astronomy and tradition)"
+  ]
+ },
+ {
+  "id": "jy-bhava-1",
+  "section": "jeevanam",
+  "category": "astrology-basics",
+  "kind": "tradition",
+  "te": {
+   "name": "తనుభావం (1వ భావం)",
+   "summary": "జన్మ కుండలిలోని 12 భావాలలో ఇది 1వది. సంప్రదాయంలో ఇది లగ్నం; శరీరం, స్వభావం, వ్యక్తిత్వం వంటి జీవిత రంగాలకు సంబంధించినది. భావాలు కుండలిలో ఆకాశాన్ని విభజించే లెక్క మాత్రమే; ఫలితాల గురించిన మాటలు సంప్రదాయ నమ్మకం, శాస్త్రీయ అంచనా కాదు."
+  },
+  "en": {
+   "name": "1st bhava — Tanu (self)",
+   "summary": "This is bhava 1 of the 12 in a birth chart. Tradition links it with areas of life such as the lagna; body, temperament, personality. Bhavas are only a way of dividing the chart; statements about outcomes are traditional belief, not a scientific prediction."
+  },
+  "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [
+   "Brihat Parashara Hora Shastra (traditional text)",
+   "Brihat Samhita of Varahamihira (6th century, astronomy and tradition)"
+  ]
+ },
+ {
+  "id": "jy-bhava-2",
+  "section": "jeevanam",
+  "category": "astrology-basics",
+  "kind": "tradition",
+  "te": {
+   "name": "ధనభావం (2వ భావం)",
+   "summary": "జన్మ కుండలిలోని 12 భావాలలో ఇది 2వది. సంప్రదాయంలో ఇది కుటుంబం, మాట, సంపద వంటి జీవిత రంగాలకు సంబంధించినది. భావాలు కుండలిలో ఆకాశాన్ని విభజించే లెక్క మాత్రమే; ఫలితాల గురించిన మాటలు సంప్రదాయ నమ్మకం, శాస్త్రీయ అంచనా కాదు."
+  },
+  "en": {
+   "name": "2nd bhava — Dhana (wealth)",
+   "summary": "This is bhava 2 of the 12 in a birth chart. Tradition links it with areas of life such as family, speech, resources. Bhavas are only a way of dividing the chart; statements about outcomes are traditional belief, not a scientific prediction."
+  },
+  "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [
+   "Brihat Parashara Hora Shastra (traditional text)",
+   "Brihat Samhita of Varahamihira (6th century, astronomy and tradition)"
+  ]
+ },
+ {
+  "id": "jy-bhava-3",
+  "section": "jeevanam",
+  "category": "astrology-basics",
+  "kind": "tradition",
+  "te": {
+   "name": "సహజభావం (3వ భావం)",
+   "summary": "జన్మ కుండలిలోని 12 భావాలలో ఇది 3వది. సంప్రదాయంలో ఇది తోబుట్టువులు, ధైర్యం, ప్రయత్నం వంటి జీవిత రంగాలకు సంబంధించినది. భావాలు కుండలిలో ఆకాశాన్ని విభజించే లెక్క మాత్రమే; ఫలితాల గురించిన మాటలు సంప్రదాయ నమ్మకం, శాస్త్రీయ అంచనా కాదు."
+  },
+  "en": {
+   "name": "3rd bhava — Sahaja (siblings)",
+   "summary": "This is bhava 3 of the 12 in a birth chart. Tradition links it with areas of life such as siblings, courage, effort. Bhavas are only a way of dividing the chart; statements about outcomes are traditional belief, not a scientific prediction."
+  },
+  "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [
+   "Brihat Parashara Hora Shastra (traditional text)",
+   "Brihat Samhita of Varahamihira (6th century, astronomy and tradition)"
+  ]
+ },
+ {
+  "id": "jy-bhava-4",
+  "section": "jeevanam",
+  "category": "astrology-basics",
+  "kind": "tradition",
+  "te": {
+   "name": "సుఖభావం (4వ భావం)",
+   "summary": "జన్మ కుండలిలోని 12 భావాలలో ఇది 4వది. సంప్రదాయంలో ఇది ఇల్లు, తల్లి, సుఖం, వాహనం వంటి జీవిత రంగాలకు సంబంధించినది. భావాలు కుండలిలో ఆకాశాన్ని విభజించే లెక్క మాత్రమే; ఫలితాల గురించిన మాటలు సంప్రదాయ నమ్మకం, శాస్త్రీయ అంచనా కాదు."
+  },
+  "en": {
+   "name": "4th bhava — Sukha (home)",
+   "summary": "This is bhava 4 of the 12 in a birth chart. Tradition links it with areas of life such as home, mother, comfort, vehicles. Bhavas are only a way of dividing the chart; statements about outcomes are traditional belief, not a scientific prediction."
+  },
+  "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [
+   "Brihat Parashara Hora Shastra (traditional text)",
+   "Brihat Samhita of Varahamihira (6th century, astronomy and tradition)"
+  ]
+ },
+ {
+  "id": "jy-bhava-5",
+  "section": "jeevanam",
+  "category": "astrology-basics",
+  "kind": "tradition",
+  "te": {
+   "name": "పుత్రభావం (5వ భావం)",
+   "summary": "జన్మ కుండలిలోని 12 భావాలలో ఇది 5వది. సంప్రదాయంలో ఇది సంతానం, విద్య, సృజనాత్మకత వంటి జీవిత రంగాలకు సంబంధించినది. భావాలు కుండలిలో ఆకాశాన్ని విభజించే లెక్క మాత్రమే; ఫలితాల గురించిన మాటలు సంప్రదాయ నమ్మకం, శాస్త్రీయ అంచనా కాదు."
+  },
+  "en": {
+   "name": "5th bhava — Putra (children)",
+   "summary": "This is bhava 5 of the 12 in a birth chart. Tradition links it with areas of life such as children, learning, creativity. Bhavas are only a way of dividing the chart; statements about outcomes are traditional belief, not a scientific prediction."
+  },
+  "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [
+   "Brihat Parashara Hora Shastra (traditional text)",
+   "Brihat Samhita of Varahamihira (6th century, astronomy and tradition)"
+  ]
+ },
+ {
+  "id": "jy-bhava-6",
+  "section": "jeevanam",
+  "category": "astrology-basics",
+  "kind": "tradition",
+  "te": {
+   "name": "శత్రుభావం (6వ భావం)",
+   "summary": "జన్మ కుండలిలోని 12 భావాలలో ఇది 6వది. సంప్రదాయంలో ఇది అడ్డంకులు, సేవ, రోజువారీ శ్రమ వంటి జీవిత రంగాలకు సంబంధించినది. భావాలు కుండలిలో ఆకాశాన్ని విభజించే లెక్క మాత్రమే; ఫలితాల గురించిన మాటలు సంప్రదాయ నమ్మకం, శాస్త్రీయ అంచనా కాదు."
+  },
+  "en": {
+   "name": "6th bhava — Shatru (obstacles)",
+   "summary": "This is bhava 6 of the 12 in a birth chart. Tradition links it with areas of life such as obstacles, service, daily work. Bhavas are only a way of dividing the chart; statements about outcomes are traditional belief, not a scientific prediction."
+  },
+  "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [
+   "Brihat Parashara Hora Shastra (traditional text)",
+   "Brihat Samhita of Varahamihira (6th century, astronomy and tradition)"
+  ]
+ },
+ {
+  "id": "jy-bhava-7",
+  "section": "jeevanam",
+  "category": "astrology-basics",
+  "kind": "tradition",
+  "te": {
+   "name": "కళత్రభావం (7వ భావం)",
+   "summary": "జన్మ కుండలిలోని 12 భావాలలో ఇది 7వది. సంప్రదాయంలో ఇది వివాహం, భాగస్వామ్యం వంటి జీవిత రంగాలకు సంబంధించినది. భావాలు కుండలిలో ఆకాశాన్ని విభజించే లెక్క మాత్రమే; ఫలితాల గురించిన మాటలు సంప్రదాయ నమ్మకం, శాస్త్రీయ అంచనా కాదు."
+  },
+  "en": {
+   "name": "7th bhava — Kalatra (partnership)",
+   "summary": "This is bhava 7 of the 12 in a birth chart. Tradition links it with areas of life such as marriage and partnerships. Bhavas are only a way of dividing the chart; statements about outcomes are traditional belief, not a scientific prediction."
+  },
+  "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [
+   "Brihat Parashara Hora Shastra (traditional text)",
+   "Brihat Samhita of Varahamihira (6th century, astronomy and tradition)"
+  ]
+ },
+ {
+  "id": "jy-bhava-8",
+  "section": "jeevanam",
+  "category": "astrology-basics",
+  "kind": "tradition",
+  "te": {
+   "name": "ఆయుర్భావం (8వ భావం)",
+   "summary": "జన్మ కుండలిలోని 12 భావాలలో ఇది 8వది. సంప్రదాయంలో ఇది మార్పులు, రహస్యాలు, పరిశోధన వంటి జీవిత రంగాలకు సంబంధించినది. భావాలు కుండలిలో ఆకాశాన్ని విభజించే లెక్క మాత్రమే; ఫలితాల గురించిన మాటలు సంప్రదాయ నమ్మకం, శాస్త్రీయ అంచనా కాదు."
+  },
+  "en": {
+   "name": "8th bhava — Ayu (transformation)",
+   "summary": "This is bhava 8 of the 12 in a birth chart. Tradition links it with areas of life such as change, hidden matters, research. Bhavas are only a way of dividing the chart; statements about outcomes are traditional belief, not a scientific prediction."
+  },
+  "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [
+   "Brihat Parashara Hora Shastra (traditional text)",
+   "Brihat Samhita of Varahamihira (6th century, astronomy and tradition)"
+  ]
+ },
+ {
+  "id": "jy-bhava-9",
+  "section": "jeevanam",
+  "category": "astrology-basics",
+  "kind": "tradition",
+  "te": {
+   "name": "భాగ్యభావం (9వ భావం)",
+   "summary": "జన్మ కుండలిలోని 12 భావాలలో ఇది 9వది. సంప్రదాయంలో ఇది ధర్మం, గురువు, ప్రయాణాలు, అదృష్టం (సంప్రదాయం) వంటి జీవిత రంగాలకు సంబంధించినది. భావాలు కుండలిలో ఆకాశాన్ని విభజించే లెక్క మాత్రమే; ఫలితాల గురించిన మాటలు సంప్రదాయ నమ్మకం, శాస్త్రీయ అంచనా కాదు."
+  },
+  "en": {
+   "name": "9th bhava — Bhagya (dharma)",
+   "summary": "This is bhava 9 of the 12 in a birth chart. Tradition links it with areas of life such as dharma, teachers, long journeys, fortune (tradition). Bhavas are only a way of dividing the chart; statements about outcomes are traditional belief, not a scientific prediction."
+  },
+  "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [
+   "Brihat Parashara Hora Shastra (traditional text)",
+   "Brihat Samhita of Varahamihira (6th century, astronomy and tradition)"
+  ]
+ },
+ {
+  "id": "jy-bhava-10",
+  "section": "jeevanam",
+  "category": "astrology-basics",
+  "kind": "tradition",
+  "te": {
+   "name": "కర్మభావం (10వ భావం)",
+   "summary": "జన్మ కుండలిలోని 12 భావాలలో ఇది 10వది. సంప్రదాయంలో ఇది వృత్తి, కీర్తి, కర్తవ్యం వంటి జీవిత రంగాలకు సంబంధించినది. భావాలు కుండలిలో ఆకాశాన్ని విభజించే లెక్క మాత్రమే; ఫలితాల గురించిన మాటలు సంప్రదాయ నమ్మకం, శాస్త్రీయ అంచనా కాదు."
+  },
+  "en": {
+   "name": "10th bhava — Karma (career)",
+   "summary": "This is bhava 10 of the 12 in a birth chart. Tradition links it with areas of life such as career, standing, duty. Bhavas are only a way of dividing the chart; statements about outcomes are traditional belief, not a scientific prediction."
+  },
+  "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [
+   "Brihat Parashara Hora Shastra (traditional text)",
+   "Brihat Samhita of Varahamihira (6th century, astronomy and tradition)"
+  ]
+ },
+ {
+  "id": "jy-bhava-11",
+  "section": "jeevanam",
+  "category": "astrology-basics",
+  "kind": "tradition",
+  "te": {
+   "name": "లాభభావం (11వ భావం)",
+   "summary": "జన్మ కుండలిలోని 12 భావాలలో ఇది 11వది. సంప్రదాయంలో ఇది ఆదాయ మార్గాలు, స్నేహితులు, ఆశయాలు వంటి జీవిత రంగాలకు సంబంధించినది. భావాలు కుండలిలో ఆకాశాన్ని విభజించే లెక్క మాత్రమే; ఫలితాల గురించిన మాటలు సంప్రదాయ నమ్మకం, శాస్త్రీయ అంచనా కాదు."
+  },
+  "en": {
+   "name": "11th bhava — Labha (gains)",
+   "summary": "This is bhava 11 of the 12 in a birth chart. Tradition links it with areas of life such as income routes, friends, aspirations. Bhavas are only a way of dividing the chart; statements about outcomes are traditional belief, not a scientific prediction."
+  },
+  "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [
+   "Brihat Parashara Hora Shastra (traditional text)",
+   "Brihat Samhita of Varahamihira (6th century, astronomy and tradition)"
+  ]
+ },
+ {
+  "id": "jy-bhava-12",
+  "section": "jeevanam",
+  "category": "astrology-basics",
+  "kind": "tradition",
+  "te": {
+   "name": "వ్యయభావం (12వ భావం)",
+   "summary": "జన్మ కుండలిలోని 12 భావాలలో ఇది 12వది. సంప్రదాయంలో ఇది ఖర్చు, ఏకాంతం, దూర ప్రదేశాలు, ఆధ్యాత్మికత వంటి జీవిత రంగాలకు సంబంధించినది. భావాలు కుండలిలో ఆకాశాన్ని విభజించే లెక్క మాత్రమే; ఫలితాల గురించిన మాటలు సంప్రదాయ నమ్మకం, శాస్త్రీయ అంచనా కాదు."
+  },
+  "en": {
+   "name": "12th bhava — Vyaya (letting go)",
+   "summary": "This is bhava 12 of the 12 in a birth chart. Tradition links it with areas of life such as expenses, solitude, distant places, spirituality. Bhavas are only a way of dividing the chart; statements about outcomes are traditional belief, not a scientific prediction."
+  },
+  "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [
+   "Brihat Parashara Hora Shastra (traditional text)",
+   "Brihat Samhita of Varahamihira (6th century, astronomy and tradition)"
+  ]
  },
  {
   "id": "palm-life",
@@ -2913,7 +3672,10 @@
   "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Samudrika Shastra (traditional text of bodily signs)"
+  ]
  },
  {
   "id": "palm-head",
@@ -2931,7 +3693,10 @@
   "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Samudrika Shastra (traditional text of bodily signs)"
+  ]
  },
  {
   "id": "palm-heart",
@@ -2949,7 +3714,10 @@
   "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Samudrika Shastra (traditional text of bodily signs)"
+  ]
  },
  {
   "id": "palm-fate",
@@ -2967,7 +3735,10 @@
   "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Samudrika Shastra (traditional text of bodily signs)"
+  ]
  },
  {
   "id": "palm-mount-guru",
@@ -2985,7 +3756,10 @@
   "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Samudrika Shastra (traditional text of bodily signs)"
+  ]
  },
  {
   "id": "palm-mount-shani",
@@ -3003,7 +3777,10 @@
   "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Samudrika Shastra (traditional text of bodily signs)"
+  ]
  },
  {
   "id": "palm-mount-surya",
@@ -3021,7 +3798,10 @@
   "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Samudrika Shastra (traditional text of bodily signs)"
+  ]
  },
  {
   "id": "palm-mount-budha",
@@ -3039,7 +3819,10 @@
   "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Samudrika Shastra (traditional text of bodily signs)"
+  ]
  },
  {
   "id": "palm-mount-shukra",
@@ -3057,7 +3840,10 @@
   "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Samudrika Shastra (traditional text of bodily signs)"
+  ]
  },
  {
   "id": "palm-mount-chandra",
@@ -3075,7 +3861,10 @@
   "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Samudrika Shastra (traditional text of bodily signs)"
+  ]
  },
  {
   "id": "palm-hand-earth",
@@ -3093,7 +3882,10 @@
   "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Samudrika Shastra (traditional text of bodily signs)"
+  ]
  },
  {
   "id": "palm-hand-air",
@@ -3111,7 +3903,10 @@
   "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Samudrika Shastra (traditional text of bodily signs)"
+  ]
  },
  {
   "id": "palm-hand-fire",
@@ -3129,7 +3924,10 @@
   "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Samudrika Shastra (traditional text of bodily signs)"
+  ]
  },
  {
   "id": "palm-hand-water",
@@ -3147,7 +3945,115 @@
   "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Samudrika Shastra (traditional text of bodily signs)"
+  ]
+ },
+ {
+  "id": "palm-finger-thumb",
+  "section": "jeevanam",
+  "category": "palmistry-basics",
+  "kind": "tradition",
+  "te": {
+   "name": "బొటనవేలు",
+   "summary": "సాముద్రికంలో బొటనవేలు: సంకల్పం, తర్కానికి సూచకంగా సంప్రదాయం. పొడవు, ఆకారం వ్యక్తిత్వాన్ని నిర్ణయించవు; ఇది సంప్రదాయ నమ్మకం మాత్రమే."
+  },
+  "en": {
+   "name": "Thumb",
+   "summary": "In palmistry the thumb is read as: will and reasoning in tradition. Length or shape does not decide a person's character; this is traditional belief only."
+  },
+  "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [
+   "Samudrika Shastra (traditional text of bodily signs)"
+  ]
+ },
+ {
+  "id": "palm-finger-index",
+  "section": "jeevanam",
+  "category": "palmistry-basics",
+  "kind": "tradition",
+  "te": {
+   "name": "చూపుడు వేలు",
+   "summary": "సాముద్రికంలో చూపుడు వేలు: నాయకత్వ లక్షణాలకు సూచకం; గురు స్థానంతో సంబంధం. పొడవు, ఆకారం వ్యక్తిత్వాన్ని నిర్ణయించవు; ఇది సంప్రదాయ నమ్మకం మాత్రమే."
+  },
+  "en": {
+   "name": "Index finger (Jupiter)",
+   "summary": "In palmistry the index finger (Jupiter) is read as: leadership; tied to the Mount of Jupiter. Length or shape does not decide a person's character; this is traditional belief only."
+  },
+  "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [
+   "Samudrika Shastra (traditional text of bodily signs)"
+  ]
+ },
+ {
+  "id": "palm-finger-middle",
+  "section": "jeevanam",
+  "category": "palmistry-basics",
+  "kind": "tradition",
+  "te": {
+   "name": "మధ్య వేలు",
+   "summary": "సాముద్రికంలో మధ్య వేలు: బాధ్యతా భావానికి సూచకం; శని స్థానంతో సంబంధం. పొడవు, ఆకారం వ్యక్తిత్వాన్ని నిర్ణయించవు; ఇది సంప్రదాయ నమ్మకం మాత్రమే."
+  },
+  "en": {
+   "name": "Middle finger (Saturn)",
+   "summary": "In palmistry the middle finger (Saturn) is read as: sense of responsibility; tied to the Mount of Saturn. Length or shape does not decide a person's character; this is traditional belief only."
+  },
+  "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [
+   "Samudrika Shastra (traditional text of bodily signs)"
+  ]
+ },
+ {
+  "id": "palm-finger-ring",
+  "section": "jeevanam",
+  "category": "palmistry-basics",
+  "kind": "tradition",
+  "te": {
+   "name": "ఉంగరం వేలు",
+   "summary": "సాముద్రికంలో ఉంగరం వేలు: సృజనాత్మకతకు సూచకం; సూర్య స్థానంతో సంబంధం. పొడవు, ఆకారం వ్యక్తిత్వాన్ని నిర్ణయించవు; ఇది సంప్రదాయ నమ్మకం మాత్రమే."
+  },
+  "en": {
+   "name": "Ring finger (Sun)",
+   "summary": "In palmistry the ring finger (Sun) is read as: creativity; tied to the Mount of the Sun. Length or shape does not decide a person's character; this is traditional belief only."
+  },
+  "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [
+   "Samudrika Shastra (traditional text of bodily signs)"
+  ]
+ },
+ {
+  "id": "palm-finger-little",
+  "section": "jeevanam",
+  "category": "palmistry-basics",
+  "kind": "tradition",
+  "te": {
+   "name": "చిటికెన వేలు",
+   "summary": "సాముద్రికంలో చిటికెన వేలు: మాట, సంభాషణకు సూచకం; బుధ స్థానంతో సంబంధం. పొడవు, ఆకారం వ్యక్తిత్వాన్ని నిర్ణయించవు; ఇది సంప్రదాయ నమ్మకం మాత్రమే."
+  },
+  "en": {
+   "name": "Little finger (Mercury)",
+   "summary": "In palmistry the little finger (Mercury) is read as: speech and communication; tied to the Mount of Mercury. Length or shape does not decide a person's character; this is traditional belief only."
+  },
+  "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [
+   "Samudrika Shastra (traditional text of bodily signs)"
+  ]
  },
  {
   "id": "vastu-dir-N",
@@ -3165,7 +4071,11 @@
   "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Brihat Samhita of Varahamihira (Vastuvidya portion)",
+   "Mayamata and Vishvakarma-prakasha (traditional Vastu texts)"
+  ]
  },
  {
   "id": "vastu-dir-NE",
@@ -3183,7 +4093,11 @@
   "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Brihat Samhita of Varahamihira (Vastuvidya portion)",
+   "Mayamata and Vishvakarma-prakasha (traditional Vastu texts)"
+  ]
  },
  {
   "id": "vastu-dir-E",
@@ -3201,7 +4115,11 @@
   "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Brihat Samhita of Varahamihira (Vastuvidya portion)",
+   "Mayamata and Vishvakarma-prakasha (traditional Vastu texts)"
+  ]
  },
  {
   "id": "vastu-dir-SE",
@@ -3219,7 +4137,11 @@
   "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Brihat Samhita of Varahamihira (Vastuvidya portion)",
+   "Mayamata and Vishvakarma-prakasha (traditional Vastu texts)"
+  ]
  },
  {
   "id": "vastu-dir-S",
@@ -3237,7 +4159,11 @@
   "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Brihat Samhita of Varahamihira (Vastuvidya portion)",
+   "Mayamata and Vishvakarma-prakasha (traditional Vastu texts)"
+  ]
  },
  {
   "id": "vastu-dir-SW",
@@ -3255,7 +4181,11 @@
   "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Brihat Samhita of Varahamihira (Vastuvidya portion)",
+   "Mayamata and Vishvakarma-prakasha (traditional Vastu texts)"
+  ]
  },
  {
   "id": "vastu-dir-W",
@@ -3273,7 +4203,11 @@
   "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Brihat Samhita of Varahamihira (Vastuvidya portion)",
+   "Mayamata and Vishvakarma-prakasha (traditional Vastu texts)"
+  ]
  },
  {
   "id": "vastu-dir-NW",
@@ -3291,7 +4225,11 @@
   "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Brihat Samhita of Varahamihira (Vastuvidya portion)",
+   "Mayamata and Vishvakarma-prakasha (traditional Vastu texts)"
+  ]
  },
  {
   "id": "vastu-room-entrance",
@@ -3309,7 +4247,11 @@
   "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Brihat Samhita of Varahamihira (Vastuvidya portion)",
+   "Mayamata and Vishvakarma-prakasha (traditional Vastu texts)"
+  ]
  },
  {
   "id": "vastu-room-kitchen",
@@ -3327,7 +4269,11 @@
   "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Brihat Samhita of Varahamihira (Vastuvidya portion)",
+   "Mayamata and Vishvakarma-prakasha (traditional Vastu texts)"
+  ]
  },
  {
   "id": "vastu-room-bedroom",
@@ -3345,7 +4291,11 @@
   "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Brihat Samhita of Varahamihira (Vastuvidya portion)",
+   "Mayamata and Vishvakarma-prakasha (traditional Vastu texts)"
+  ]
  },
  {
   "id": "vastu-room-puja",
@@ -3363,7 +4313,11 @@
   "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Brihat Samhita of Varahamihira (Vastuvidya portion)",
+   "Mayamata and Vishvakarma-prakasha (traditional Vastu texts)"
+  ]
  },
  {
   "id": "vastu-room-shop",
@@ -3381,7 +4335,11 @@
   "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Brihat Samhita of Varahamihira (Vastuvidya portion)",
+   "Mayamata and Vishvakarma-prakasha (traditional Vastu texts)"
+  ]
  },
  {
   "id": "vastu-elem-earth",
@@ -3399,7 +4357,11 @@
   "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Brihat Samhita of Varahamihira (Vastuvidya portion)",
+   "Mayamata and Vishvakarma-prakasha (traditional Vastu texts)"
+  ]
  },
  {
   "id": "vastu-elem-water",
@@ -3417,7 +4379,11 @@
   "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Brihat Samhita of Varahamihira (Vastuvidya portion)",
+   "Mayamata and Vishvakarma-prakasha (traditional Vastu texts)"
+  ]
  },
  {
   "id": "vastu-elem-fire",
@@ -3435,7 +4401,11 @@
   "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Brihat Samhita of Varahamihira (Vastuvidya portion)",
+   "Mayamata and Vishvakarma-prakasha (traditional Vastu texts)"
+  ]
  },
  {
   "id": "vastu-elem-air",
@@ -3453,7 +4423,11 @@
   "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Brihat Samhita of Varahamihira (Vastuvidya portion)",
+   "Mayamata and Vishvakarma-prakasha (traditional Vastu texts)"
+  ]
  },
  {
   "id": "vastu-elem-space",
@@ -3471,7 +4445,11 @@
   "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Brihat Samhita of Varahamihira (Vastuvidya portion)",
+   "Mayamata and Vishvakarma-prakasha (traditional Vastu texts)"
+  ]
  },
  {
   "id": "hk-gita-yogas",
@@ -3489,7 +4467,10 @@
   "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Primary text named in the record (Bhagavad Gita, Valmiki Ramayana, Mahabharata, Yoga Sutras, Panchatantra)"
+  ]
  },
  {
   "id": "hk-ramayana-kandas",
@@ -3507,7 +4488,10 @@
   "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Primary text named in the record (Bhagavad Gita, Valmiki Ramayana, Mahabharata, Yoga Sutras, Panchatantra)"
+  ]
  },
  {
   "id": "hk-mahabharata-parvas",
@@ -3525,7 +4509,10 @@
   "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Primary text named in the record (Bhagavad Gita, Valmiki Ramayana, Mahabharata, Yoga Sutras, Panchatantra)"
+  ]
  },
  {
   "id": "hk-purusharthas",
@@ -3543,7 +4530,10 @@
   "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Primary text named in the record (Bhagavad Gita, Valmiki Ramayana, Mahabharata, Yoga Sutras, Panchatantra)"
+  ]
  },
  {
   "id": "hk-ashtanga-yoga",
@@ -3561,7 +4551,10 @@
   "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Primary text named in the record (Bhagavad Gita, Valmiki Ramayana, Mahabharata, Yoga Sutras, Panchatantra)"
+  ]
  },
  {
   "id": "hk-panchatantra",
@@ -3579,7 +4572,10 @@
   "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Primary text named in the record (Bhagavad Gita, Valmiki Ramayana, Mahabharata, Yoga Sutras, Panchatantra)"
+  ]
  },
  {
   "id": "hk-dasha-avatara",
@@ -3597,7 +4593,11 @@
   "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Primary text named in the record (Bhagavad Gita, Valmiki Ramayana, Mahabharata, Yoga Sutras, Panchatantra)"
+  ],
+  "variants": "Lists name Buddha or Balarama as the ninth avatara."
  },
  {
   "id": "hk-daana",
@@ -3615,7 +4615,10 @@
   "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Primary text named in the record (Bhagavad Gita, Valmiki Ramayana, Mahabharata, Yoga Sutras, Panchatantra)"
+  ]
  },
  {
   "id": "hk-astronomy-trad",
@@ -3633,7 +4636,10 @@
   "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Primary text named in the record (Bhagavad Gita, Valmiki Ramayana, Mahabharata, Yoga Sutras, Panchatantra)"
+  ]
  },
  {
   "id": "hk-festival-rule",
@@ -3651,7 +4657,10 @@
   "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Primary text named in the record (Bhagavad Gita, Valmiki Ramayana, Mahabharata, Yoga Sutras, Panchatantra)"
+  ]
  },
  {
   "id": "hk-guru-parampara",
@@ -3669,6 +4678,9 @@
   "source": "Traditional Sanatana sources and standard astronomy; original summary written for this library",
   "verification": "unverified",
   "visibility": "hidden",
-  "links": []
+  "links": [],
+  "references": [
+   "Primary text named in the record (Bhagavad Gita, Valmiki Ramayana, Mahabharata, Yoga Sutras, Panchatantra)"
+  ]
  }
 ]

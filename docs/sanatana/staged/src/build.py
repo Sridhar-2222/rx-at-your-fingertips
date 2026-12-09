@@ -3,7 +3,7 @@ sys.path.insert(0, ".")
 from pilgrimage_a import R as JL
 from pilgrimage_b import CHAR, CHOTA, PURI, PANCHARAMA, PANCHABHUTA
 from pilgrimage_c import ASHTA, NAVA, SHAKTI
-import jeevanam as J1, jeevanam2 as J2
+import jeevanam as J1, jeevanam2 as J2, jeevanam3 as J3
 SRC_PIL = {"jyotirlinga": "Dvadasha Jyotirlinga Stotra (attributed to Adi Shankara) and common traditional lists", "chardham": "Traditional Char Dham lists (Adi Shankara tradition)",
  "chotachar": "Traditional Garhwal Himalaya pilgrimage lists", "saptapuri": "Traditional Sapta Moksha Puri verse (Garuda Purana tradition)", "pancharama": "Traditional Pancharama lists (Andhra Shaiva tradition)",
  "panchabhuta": "Traditional Pancha Bhuta Sthalam lists (Tamil Shaiva tradition)", "ashtavinayak": "Traditional Ashtavinayak lists (Maharashtra; Ganesha Purana tradition)",
@@ -15,9 +15,34 @@ def pil(rows):
                          location=dict(state=st, place=pl), source=SRC_PIL[g] + " — original summary written for this library", verification="unverified", visibility="hidden", links=[]))
 for rows in (JL, CHAR, CHOTA, PURI, PANCHARAMA, PANCHABHUTA, ASHTA, NAVA, SHAKTI): pil(rows)
 SEC = {"జ్యోతిష్య ప్రాథమికాలు": "astrology-basics", "హస్త సాముద్రికం": "palmistry-basics", "వాస్తు ప్రాథమికాలు": "vastu-basics", "హిందూ/సనాతన జ్ఞానం": "sanatana-knowledge"}
-for (id_, topic, te, en, tt, tx, label) in J1.ASTRO + J2.PALM_ALL + J2.VASTU_ALL + J2.hindu:
+for (id_, topic, te, en, tt, tx, label) in J1.ASTRO + J3.bhava + J2.PALM_ALL + J3.fingers + J2.VASTU_ALL + J2.hindu:
     recs.append(dict(id=id_, section="jeevanam", category=SEC[topic], kind=label, te=dict(name=te, summary=tt), en=dict(name=en, summary=tx),
                      source="Traditional Sanatana sources and standard astronomy; original summary written for this library", verification="unverified", visibility="hidden", links=[]))
+REFS = {
+ "jyotirlinga": ["Shiva Purana (Koti Rudra Samhita) — traditional account", "Dvadasha Jyotirlinga Stotra (attributed to Adi Shankara)"],
+ "chardham": ["Traditional Char Dham account (Adi Shankara tradition)"], "chotachar": ["Garhwal Himalaya pilgrimage tradition"],
+ "saptapuri": ["Traditional Sapta Moksha Puri verse (Puranic tradition)"], "pancharama": ["Sthala Puranas of the Andhra Pancharama temples"],
+ "panchabhuta": ["Tamil Shaiva tradition (Devaram hymns name these shrines)"], "ashtavinayak": ["Ganesha Purana and Mudgala Purana (Maharashtra tradition)"],
+ "navagraha": ["Tamil Nadu Navagraha Sthalam tradition (Chola-period temples)"], "shakti18": ["Ashtadasha Shakti Peetha stotra (attributed to Adi Shankara)"],
+ "astrology-basics": ["Brihat Parashara Hora Shastra (traditional text)", "Brihat Samhita of Varahamihira (6th century, astronomy and tradition)"],
+ "palmistry-basics": ["Samudrika Shastra (traditional text of bodily signs)"],
+ "vastu-basics": ["Brihat Samhita of Varahamihira (Vastuvidya portion)", "Mayamata and Vishvakarma-prakasha (traditional Vastu texts)"],
+ "sanatana-knowledge": ["Primary text named in the record (Bhagavad Gita, Valmiki Ramayana, Mahabharata, Yoga Sutras, Panchatantra)"]}
+VARIANTS = {"jl-bhimashankar": "Assam (Kamarupa) and Uttarakhand (Uttarkashi) also claim the Bhimashankar Jyotirlinga.", "jl-vaidyanath": "Deoghar (Jharkhand), Parli (Maharashtra) and Baijnath (Himachal) are each named in different lists.",
+ "jl-nageshwar": "Dwarka (Gujarat), Aundh Nagnath (Maharashtra) and Jageshwar (Uttarakhand) are each named in different lists.", "jl-grishneshwar": "Some lists place it at Ellora, others differ.",
+ "shakti18-1": "Lists name Trincomalee (Sri Lanka); the present site is uncertain.", "shakti18-3": "Some lists place Shrinkhala in West Bengal, others elsewhere.", "shakti18-4": "Mysuru and Krouncha are both named.",
+ "shakti18-11": "Jajpur (Odisha) is named in many lists; others differ.", "shakti18-18": "Sharada Peetha is placed in Kashmir; the present state of the site differs.",
+ "hk-dasha-avatara": "Lists name Buddha or Balarama as the ninth avatara.", "jy-dasha": "Vimshottari is the most used system; other dasha systems exist."}
+EXT = {}
+_ex = pathlib.Path("../../../../src/lib/sanatana-content.ts").read_text()
+_keys = {"jl-somnath": "సోమనాథ్", "jl-mallikarjuna": "మల్లికార్జున", "jl-mahakaleshwar": "మహాకాళేశ్వర", "jl-omkareshwar": "ఓంకారేశ్వర", "jl-kedarnath": "కేదారనాథ్", "jl-kashi": "కాశీ విశ్వనాథ", "jl-vaidyanath": "వైద్యనాథ్", "jl-rameshwaram": "రామేశ్వరం", "jl-nageshwar": "నాగేశ్వర్",
+         "panchabhuta-1": "పృథ్వి", "panchabhuta-2": "జలం", "panchabhuta-3": "అగ్ని", "panchabhuta-4": "వాయువు", "panchabhuta-5": "ఆకాశం"}
+for r in recs:
+    r["references"] = REFS[r["category"]]
+    if r["id"] in VARIANTS: r["variants"] = VARIANTS[r["id"]]
+    if r["id"] in _keys and _keys[r["id"]] in _ex: r["extends"] = "src/lib/sanatana-content.ts TEMPLE_FACTS item containing '" + _keys[r["id"]] + "'"
+    if r["category"] in ("chardham", "chotachar") : r["extends"] = "src/lib/sanatana-content.ts TEMPLE_FACTS 'పంచభూత స్థలాలు, చార్ ధామ్' item 'చార్ ధామ్'"
+    if r["category"] == "saptapuri": r["extends"] = "none in TEMPLE_FACTS; see overlap list for shared names"
 pathlib.Path("../records.json").write_text(json.dumps(recs, ensure_ascii=False, indent=1))
 # ---- validation
 bad = []

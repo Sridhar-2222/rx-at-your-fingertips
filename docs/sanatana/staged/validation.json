@@ -1,8 +1,8 @@
 {
- "total": 172,
+ "total": 189,
  "by_category": {
-  "jeevanam/astrology-basics": 57,
-  "jeevanam/palmistry-basics": 14,
+  "jeevanam/astrology-basics": 69,
+  "jeevanam/palmistry-basics": 19,
   "jeevanam/sanatana-knowledge": 11,
   "jeevanam/vastu-basics": 18,
   "teerthayatra/ashtavinayak": 8,
@@ -37,5 +37,5 @@
   "saptapuri-6",
   "saptapuri-7"
  ],
- "chars_te": 20531
+ "chars_te": 23938
 }
