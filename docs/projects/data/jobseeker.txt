@@ -1,0 +1,43 @@
+# id|label|status E/P/M|benefit|existing source / dependency / safeguard|tier C core L later X prune-candidate
+S0|ఉద్యోగం కావాలి — opening (two doors with employer, /jobzone → /jobzone/seeker)|E|one place to start|routes jobzone, jobzone_.seeker; roadmap door A|C
+S1|Find work|-|||
+S1.1|Nearby / regular jobs list (filter by place, my skills)|E|see real openings|/jobzone/jobs, hj_web_open_jobs (no employer numbers); roadmap A1.1|C
+S1.2|Job detail → Apply (APPLY JB-n in WhatsApp chat)|P|apply without typing forms|apply is in the chat; jobs only, never medicines|C
+S1.3|Local daily-wage / temporary work|M|income for casual workers|roadmap A1.3 build; safeguard: no advance fees|C
+S1.4|Part-time (evening/weekend)|M|students, homemakers|roadmap A1.2 build|C
+S1.5|Urgent work within 24 hours + opt-in alert|M|quick income|roadmap A1.3 build; alert needs consented channel (web push or chat)|L
+S1.6|Full-time jobs by category (hospital, pharmacy, hotel, shop, household, agriculture, skilled service)|M|find the right trade|needs employer category field (E2)|C
+S1.7|Save a job / share a job|M|come back later|none found|L
+S1.8|Search jobs by voice (Telugu)|M|low-literacy access|voice helper exists elsewhere; needs reuse|L
+S2|Profile and resume|-|||
+S2.1|Resume view/edit (name, work, education, experience, place)|E|employers see a profile|/work/me?p=A2.1; mx card extras|C
+S2.2|Photo and certificate|P|trust|mx card extras; WhatsApp upload today|C
+S2.3|My code (HJ-…) instead of name until shortlisted|E|privacy|roadmap A2.3|C
+S2.4|Skills (kept on phone)|E|better matches|/jobzone/skills; phone-only|C
+S2.5|Availability (days/hours, can start when)|M|part-time and shift matching|none found|C
+S2.6|Resume in Telugu by voice ("my words")|P|easy resume|mx "my words" by voice|L
+S2.7|Download/share resume PDF|M|apply outside the app|none found|X
+S3|Get ready|-|||
+S3.1|Telugu AI interview practice (mock)|E|confidence|roadmap A3.1 ok (questions + score, typed/spoken)|C
+S3.2|Training lessons → ready badge|M|employability|roadmap A3.2 build|L
+S3.3|Learn & Teach (classes, teachers)|E|skills|/learn-teach|C
+S3.4|Games (quizzes, no money)|E|engagement|/jobzone/games|X
+S4|My applications|-|||
+S4.1|Applied list with status|E|know where I stand|roadmap A4.1|C
+S4.2|Shortlisted → share my number? yes / no|E|consent-based contact|roadmap A4.2|C
+S4.3|Hired (both confirm → names and numbers)|M|closure|roadmap A4.3 build|C
+S4.4|Interview time, reminder|M|attend on time|none found|L
+S4.5|Withdraw application / report a bad job|M|safety|needs report flow (reuse group report pattern)|C
+S5|Income and referrals|-|||
+S5.1|My earnings notebook (phone only)|E|track income|/jobzone/earnings|L
+S5.2|Referral work (bring a customer, earn)|M|extra income|roadmap A1.4 build; no guaranteed earnings, no payment custody; payout outside the app|X
+S5.3|Refer a friend (invite from own phone)|P|growth|seeker page invite exists|L
+S6|Circles and community|-|||
+S6.1|My circles / new circle / chat|E|peer support|/circles (circle.tsx)|C
+S6.2|Job mela and spotlight posters|M|visibility|roadmap A5.3 build|L
+S7|Assistance|-|||
+S7.1|Help / ask for assistance (human)|P|stuck users|support exists in Temple space only; need Jobs help|C
+S7.2|Language Telugu/English|P|access|useLang shell|C
+S8|Safeguards|-|||
+S8.1|Scam warning (no fee for job, no OTP sharing)|P|fraud prevention|gr_text_problem rejects fee-for-job words in groups; add job-screen notice|C
+S8.2|Report employer / block|M|safety|none found|C

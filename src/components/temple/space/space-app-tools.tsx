@@ -32,11 +32,15 @@ export function VoiceBar({ go, onSignIn, onLocation }: { go: (v: View) => void; 
     const a = voiceAction(s);
     setAct(a);
     if (!a) { say("అర్థం కాలేదు, మళ్ళీ చెప్పండి"); return; }
+    if (a.kind === "stop") { try { window.speechSynthesis?.cancel(); } catch { /* no voice */ } return; }
     say(voiceSayBack(a, TITLES));
+    if (a.kind === "back") window.history.back();
     if (a.kind === "view") go(a.view);
     if (a.kind === "signin") onSignIn();
     if (a.kind === "location") onLocation();
     if (a.kind === "consult") window.location.assign("/temple/consult");
+    if (a.kind === "sky") window.location.assign("/temple/jyotisha");
+    if (a.kind === "mahadev") window.location.assign(`/temple/space?v=mahadev&s=${a.sub}`);
   });
   return (
     <div className="space-y-2 rounded-2xl border-2 border-[var(--accent)] bg-[var(--card,white)] p-3" data-testid="sanatani-voice">
