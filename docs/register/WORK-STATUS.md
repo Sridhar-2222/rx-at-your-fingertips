@@ -1,0 +1,34 @@
+# Work status — consolidated (updated 2026-12-09; append dated sections, never overwrite)
+Confirmed = verified by test/evidence stated; anticipated = reasoned risk, not observed.
+
+## Completed (development/local only; nothing live)
+- Register proposal, atomic baseline (170 rows), navigation edges (42), functional inventory (27), edge verification slices 1–2, product proposal — `docs/register/*.md`.
+- Mahadev fix: Shiva pages from approved lists, honest row labels, Live heading — commits 24519653, bf9ba351 on `claude/temple-mahadev-fix`; tests 47 pass/0 fail; tsc clean on touched files. Reports: `work-reports/T2.5*.md`, `T4.2.md`.
+- Append-only PR #743 transcript (108 comments) and work-report index.
+
+## Remaining (atomic, no owner needed unless stated)
+1. Reviewer verdict + browser walk on 24519653/bf9ba351 (reviewer).
+2. T3.4.7 misplaced pilgrimage row inside Special events — confirm duplicate, then remove or label.
+3. Special events: festival categories and event detail page — reconcile scope with approved requirements first (supervisor).
+4. Examine 48 unexamined baseline rows (Jeevana counter source, astronomy, knowledge, voice, groups).
+5. Backfill per-ID reports from slice documents; append new exchanges to the transcript.
+6. Later per owner order: notifications/in-app updates, follow, event circle, one composer; security/moderation; Pujari controls last.
+
+## Restricted / blocked
+- Merge, deploy, publish, spend, production DB, settings/secrets: not authorised (O7).
+- Gate 1 live acceptance: needs O1, O2.
+- Official publishing blockers: `added_by` privilege, duplicate temples; official-claim wording needs an established role.
+- Cloudflare dashboard/API unreachable from the agent environment.
+
+## Postponed
+- Mala-dharana instructions and Shiva prayers (no approved source; O5). Deity-filtered temple list (O6). Web push (identity/consent first). Revisit when the named owner input arrives.
+
+## Failures and crash risks
+- Confirmed: CI `app` check fails on main/PRs on 4 errors in `src/lib/voice-journey-run.ts` (unrelated to Temple); Cloudflare Workers Builds fail on every build (cause unknown).
+- Anticipated: empty Shiva page if approved list entries are removed (guarded by tests); default temple for a person with none linked unknown (medium); shop-inbox bell showing a count on devotee pages (confusing, low).
+
+## Owner decisions pending
+See `OWNER-ACTION-REQUIRED.md` O3–O6.
+
+## Index
+`work-reports/INDEX.md`, `transcript/PR743-transcript.md`, `temple-baseline.md`.

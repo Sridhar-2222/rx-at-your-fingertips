@@ -7,6 +7,9 @@ Owner of files: Session X (builder). Evidence supplier: independent reviewer. Ve
 3. The append-only transcript `../transcript/PR743-transcript.md` is extended (new dated heading at the bottom) after each exchange.
 4. Redaction marker format `[REDACTED:<kind>]`; unavailable history is listed, not invented.
 
+## Required ending of every report (supervisor 7541559821)
+Each report ends with: 1 Jobs done · 2 Jobs remaining · 3 Restrictions/blockers · 4 Postponed · 5 Expected failures/crash risks · 6 Owner support required (NONE if none) · 7 Final conclusion (pass/fail/partial/blocked, readiness, next decision, cursor). Consolidated: [`../WORK-STATUS.md`](../WORK-STATUS.md), [`../OWNER-ACTION-REQUIRED.md`](../OWNER-ACTION-REQUIRED.md).
+
 ## Transcript
 - [PR743-transcript.md](../transcript/PR743-transcript.md): 108 comments, 2026-12-08 onward, fetched 2026-12-09 (backfill). Not included: owner chat outside GitHub, session-to-session messages, anything posted after the fetch (to be appended).
 

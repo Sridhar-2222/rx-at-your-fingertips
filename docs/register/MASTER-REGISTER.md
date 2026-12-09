@@ -19,6 +19,8 @@ ID · Parent · Label (Telugu / English, exact) · Click/action · Next screen �
 | 2 | (not started) | Pujari / Devotee deep rows, Consultations categories | pending |
 | 3 | (not started) | Chemist, Distributor, Hospital, Doctor, Patient, Work/Jobs, File Bank, Transport, Kids, Learn & Teach | pending |
 
+**Status files:** `WORK-STATUS.md`, `OWNER-ACTION-REQUIRED.md`.
+
 **Work reports, transcript and resume cursor:** `work-reports/INDEX.md`, `transcript/PR743-transcript.md`.
 
 **Cursor:** file 1, row TC-E01. Checklist — done: entry rows, four doors, door items, header items. Missed/unverified: exact owner-screenshot URL, live device trace, Telugu name of Temple Circles. Pending: Pujari tools row-by-row, other roles.
