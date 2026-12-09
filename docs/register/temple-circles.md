@@ -35,8 +35,16 @@ Evidence base: bot bundle `whatsapp/smooth-responder-v36` (live v107 pin), `src/
 All above: status **implemented**, test evidence = existing unit tests only, live evidence **none**. Consultation categories (13) match SQL `sc_cats()` by test: vastu, jyotisha, khagola, muhurta, panchanga, kratuvu, puja, yoga, yatra, dharma, jeevana, sangeetha, other.
 
 ## D. Discrepancies
-- D1 "Hi" shows Work submenu in owner screenshot; source role list differs — reviewer trace pending.
+- D1 (corrected per supervisor 7540940261) "Hi" shows the Work card by design (deliberate v101 Work card), not a remembered role. Hi policy preserved; no bot change.
 - D2 Bot says "Sanatana AI"; page brand is "Temple Circles"; no bot entry for it.
 - D3 Two entrances: `/temple` (Doorway) and `/temple/space`; bot Pujari/Temple rows use the old one.
 - D4 v7 register (`docs/sanatana/feature-register.md`) is coarse (PJ/MT/DV/PG/SN/SH); this file is atomic and does not replace it.
 - D5 Notifications and a dedicated language switch not found in source.
+
+## E. Supervisor rulings and owner sequencing (7540940261)
+- Propose a visible Temple Circles row and aliases; converge legacy `/temple`; keep the Pujari door distinct inside the common app. No bot implementation or deploy yet.
+- Owner order: navigation and operations first, security/control later, Pujari control last — design/test sequencing only, NOT permission to expose unsafe writes or unverified "official" claims.
+- Until authority is verified: neutral community/unverified attribution; Pujari label only where the role is established. **Release blockers for official publishing:** reported `added_by` privilege issue and the duplicate-temple issue.
+- Alerts: in-app update view first; web push later (identity + consent); no paid alerts; no payments.
+- One composer with explicit destination and audience scope; one deduplicated feed that never leaks private circle posts; follow and join are distinct.
+- Event lifecycle and pilgrim assistance stay in the full register even if deferred. Assisted pilot and voice card are proposals, not owner commitments.
