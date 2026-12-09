@@ -3,17 +3,35 @@ sys.path.insert(0, ".")
 from pilgrimage_a import R as JL
 from pilgrimage_b import CHAR, CHOTA, PURI, PANCHARAMA, PANCHABHUTA
 from pilgrimage_c import ASHTA, NAVA, SHAKTI
+import batch2 as B2
 import jeevanam as J1, jeevanam2 as J2, jeevanam3 as J3
 SRC_PIL = {"jyotirlinga": "Dvadasha Jyotirlinga Stotra (attributed to Adi Shankara) and common traditional lists", "chardham": "Traditional Char Dham lists (Adi Shankara tradition)",
  "chotachar": "Traditional Garhwal Himalaya pilgrimage lists", "saptapuri": "Traditional Sapta Moksha Puri verse (Garuda Purana tradition)", "pancharama": "Traditional Pancharama lists (Andhra Shaiva tradition)",
  "panchabhuta": "Traditional Pancha Bhuta Sthalam lists (Tamil Shaiva tradition)", "ashtavinayak": "Traditional Ashtavinayak lists (Maharashtra; Ganesha Purana tradition)",
  "navagraha": "Traditional Navagraha Sthalam lists (Tamil Nadu)", "shakti18": "Ashtadasha Shakti Peetha stotra (attributed to Adi Shankara); lists differ"}
+STATE_EN = {"అస్సాం":"Assam","ఉత్తరప్రదేశ్":"Uttar Pradesh","హిమాచల్ ప్రదేశ్":"Himachal Pradesh","పశ్చిమ బెంగాల్":"West Bengal","మధ్యప్రదేశ్":"Madhya Pradesh","ఆంధ్రప్రదేశ్":"Andhra Pradesh","తెలంగాణ":"Telangana","తమిళనాడు":"Tamil Nadu","మహారాష్ట్ర":"Maharashtra","బిహార్":"Bihar","గుజరాత్":"Gujarat","రాజస్థాన్":"Rajasthan","హర్యానా":"Haryana","టిబెట్":"Tibet","నేపాల్":"Nepal","పాకిస్తాన్ (బలూచిస్తాన్)":"Pakistan (Balochistan)","శ్రీలంక":"Sri Lanka","బంగ్లాదేశ్":"Bangladesh","మేఘాలయ":"Meghalaya","త్రిపుర":"Tripura","లద్దాఖ్ (జాబితాలను బట్టి)":"Ladakh (in some lists)","జమ్మూ కశ్మీర్":"Jammu and Kashmir","ఒడిశా":"Odisha","కర్ణాటక":"Karnataka","కేరళ":"Kerala","ఉత్తరాఖండ్":"Uttarakhand"}
+DIV_EN = ["Tiruchirappalli, Tamil Nadu","Tirupati district, Andhra Pradesh","Kanchipuram, Tamil Nadu","Kanchipuram, Tamil Nadu","Chennai, Tamil Nadu","Nandyal district, Andhra Pradesh","Kerala","Kumbakonam, Tamil Nadu","Virudhunagar district, Tamil Nadu","Madurai, Tamil Nadu","near Madurai, Tamil Nadu","Thoothukudi district, Tamil Nadu","Tirunelveli district, Tamil Nadu","Sivaganga district, Tamil Nadu","Pudukkottai district, Tamil Nadu","Ranipet district, Tamil Nadu","Cuddalore district, Tamil Nadu","Chengalpattu district, Tamil Nadu","Chengalpattu district, Tamil Nadu","Gujarat","Uttar Pradesh","Uttar Pradesh","Uttar Pradesh","Uttarakhand","Nepal","celestial world (not on earth)","celestial world (not on earth)"]
 recs = []
 def pil(rows):
     for (id_, g, te, en, st, pl, dte, den, ste, sen, sigte, sigen, kind) in rows:
         recs.append(dict(id=id_, section="teerthayatra", category=g, kind=kind, te=dict(name=te, summary=ste, significance=sigte, deity=dte), en=dict(name=en, summary=sen, significance=sigen, deity=den),
                          location=dict(state=st, place=pl), source=SRC_PIL[g] + " — original summary written for this library", verification="unverified", visibility="hidden", links=[]))
 for rows in (JL, CHAR, CHOTA, PURI, PANCHARAMA, PANCHABHUTA, ASHTA, NAVA, SHAKTI): pil(rows)
+
+for (k, te, en, where, dte, den, ste, sen) in B2.RIV:
+    dte = dte if dte != "—" else "ఏడు నదులు"; den = den if den != "—" else "Seven rivers"
+    recs.append(dict(id=f"river-{k}", section="teerthayatra", category="rivers", kind="tradition+history", te=dict(name=te, summary=ste, significance="పవిత్ర నది", deity=dte), en=dict(name=en, summary=sen, significance="Sacred river", deity=den),
+                     location=dict(state=where, place=where), source="Original summary from traditional accounts", verification="unverified", visibility="hidden", links=[]))
+for i, (te, en, st, part, shakti, bh) in enumerate(B2.SP, 1):
+    recs.append(dict(id=f"shakti51-{i}", section="teerthayatra", category="shakti51", kind="tradition",
+        te=dict(name=te, summary=f"{te} — {st}లో ఉంది. సంప్రదాయంలో సతీదేవి శరీర భాగం ({part}) ఇక్కడ పడిందని చెబుతారు; శక్తి: {shakti}, భైరవుడు: {bh}. జాబితాలను బట్టి వివరాలు మారవచ్చు.", significance="శక్తి పీఠం", deity=shakti),
+        en=dict(name=en, summary=f"{en} ({STATE_EN.get(st, st)}). Tradition says the {part.lower()} of Sati fell here; Shakti: {shakti}, Bhairava: {bh}. Details differ between lists.", significance="Shakti Peetha", deity=shakti),
+        location=dict(state=st, place=en), source="Original summary from traditional peetha lists", verification="unverified", visibility="hidden", links=[]))
+for i, (te, en, pl, dte, den, reg) in enumerate(B2.DIV, 1):
+    recs.append(dict(id=f"divya-{i}", section="teerthayatra", category="divyadesam", kind="tradition",
+        te=dict(name=te, summary=f"{te} ఆళ్వారుల పాశురాలలో కీర్తించబడిన 108 దివ్య దేశాలలో ఒకటి. స్థానం: {pl}. మూల దైవం: {dte}.", significance="దివ్య దేశం", deity=dte),
+        en=dict(name=en, summary=f"{en} is one of the 108 Divya Desams praised in the hymns of the Alvars. Location: {DIV_EN[i-1]}. Main deity: {den}. Region group: {reg}.", significance="Divya Desam", deity=den),
+        location=dict(state=pl, place=pl), source="Original summary from the traditional Divya Desam list", verification="unverified", visibility="hidden", links=[]))
 SEC = {"జ్యోతిష్య ప్రాథమికాలు": "astrology-basics", "హస్త సాముద్రికం": "palmistry-basics", "వాస్తు ప్రాథమికాలు": "vastu-basics", "హిందూ/సనాతన జ్ఞానం": "sanatana-knowledge"}
 for (id_, topic, te, en, tt, tx, label) in J1.ASTRO + J3.bhava + J2.PALM_ALL + J3.fingers + J2.VASTU_ALL + J2.hindu:
     recs.append(dict(id=id_, section="jeevanam", category=SEC[topic], kind=label, te=dict(name=te, summary=tt), en=dict(name=en, summary=tx),
@@ -23,12 +41,13 @@ REFS = {
  "chardham": ["Traditional Char Dham account (Adi Shankara tradition)"], "chotachar": ["Garhwal Himalaya pilgrimage tradition"],
  "saptapuri": ["Traditional Sapta Moksha Puri verse (Puranic tradition)"], "pancharama": ["Sthala Puranas of the Andhra Pancharama temples"],
  "panchabhuta": ["Tamil Shaiva tradition (Devaram hymns name these shrines)"], "ashtavinayak": ["Ganesha Purana and Mudgala Purana (Maharashtra tradition)"],
+ "rivers": ["Rigveda Nadistuti Sukta and Puranic accounts (traditional)"], "shakti51": ["Pithanirnaya Tantra, Tantra Chudamani and Devi Bhagavata tradition; lists differ (51/52/64/108)"], "divyadesam": ["Nalayira Divya Prabandham (hymns of the Alvars)"],
  "navagraha": ["Tamil Nadu Navagraha Sthalam tradition (Chola-period temples)"], "shakti18": ["Ashtadasha Shakti Peetha stotra (attributed to Adi Shankara)"],
  "astrology-basics": ["Brihat Parashara Hora Shastra (traditional text)", "Brihat Samhita of Varahamihira (6th century, astronomy and tradition)"],
  "palmistry-basics": ["Samudrika Shastra (traditional text of bodily signs)"],
  "vastu-basics": ["Brihat Samhita of Varahamihira (Vastuvidya portion)", "Mayamata and Vishvakarma-prakasha (traditional Vastu texts)"],
  "sanatana-knowledge": ["Primary text named in the record (Bhagavad Gita, Valmiki Ramayana, Mahabharata, Yoga Sutras, Panchatantra)"]}
-VARIANTS = {"jl-bhimashankar": "Assam (Kamarupa) and Uttarakhand (Uttarkashi) also claim the Bhimashankar Jyotirlinga.", "jl-vaidyanath": "Deoghar (Jharkhand), Parli (Maharashtra) and Baijnath (Himachal) are each named in different lists.",
+VARIANTS = {"shakti51-1": "51 is the conventional count; Devi Bhagavata lists 108, others 51, 52 or 64; which body part fell where differs between lists.", "divya-26": "The two celestial Divya Desams are not places on earth.", "jl-bhimashankar": "Assam (Kamarupa) and Uttarakhand (Uttarkashi) also claim the Bhimashankar Jyotirlinga.", "jl-vaidyanath": "Deoghar (Jharkhand), Parli (Maharashtra) and Baijnath (Himachal) are each named in different lists.",
  "jl-nageshwar": "Dwarka (Gujarat), Aundh Nagnath (Maharashtra) and Jageshwar (Uttarakhand) are each named in different lists.", "jl-grishneshwar": "Some lists place it at Ellora, others differ.",
  "shakti18-1": "Lists name Trincomalee (Sri Lanka); the present site is uncertain.", "shakti18-3": "Some lists place Shrinkhala in West Bengal, others elsewhere.", "shakti18-4": "Mysuru and Krouncha are both named.",
  "shakti18-11": "Jajpur (Odisha) is named in many lists; others differ.", "shakti18-18": "Sharada Peetha is placed in Kashmir; the present state of the site differs.",

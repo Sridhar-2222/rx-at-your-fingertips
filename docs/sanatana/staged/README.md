@@ -35,3 +35,10 @@ Pilgrimage 72: Jyotirlingas 12, Char Dham 4, Chota Char Dham 4, Sapta Moksha Pur
 - Telugu rendering checked with Noto Sans Telugu (preview.png regenerated). Licence options and reviewer requirements: `REVIEW-AND-LICENCE.md` (owner decides; the agent declares neither).
 - Separate branch `claude/temple-content-b1` (off main), isolated from the entrance branch.
 - Still pending: remaining categories listed above (Divya Desams, 51/108 Shakti Peetha lists, rivers, district-wise and world destinations, deeper history/philosophy/festivals).
+
+## Batch 2 (user: "go ahead", 9 Dec 2026) — written from the agent's own knowledge, NOT from a fetched source
+Web search returned only partial pages and the Wikipedia host is blocked by the session's network policy (fetch failed: DNS not allowed), so nothing below was copied or checked against a source.
+- **Rivers: 10 records** (Ganga, Yamuna, Godavari, Krishna, Tungabhadra, Narmada, Kaveri, Sindhu, Saraswati with its debated identification, and the Sapta Nadi verse).
+- **Shakti Peethas: 51 records** in the conventional "51" form (place, state/country, body part, Shakti, Bhairava). Lists differ (51/52/64/108) and which part fell where varies; several rows are lower-confidence and each carries that warning. Needs reviewer checking row by row.
+- **Divya Desams: 27 of 108 only** (famous ones); the other 81 are NOT written. The numbering/order of the traditional 108 is not asserted.
+- Total now **277 records** (validator: 0 structural errors; still no factual/linguistic review). Telugu text for Shakti Peethas names the body part in English inside the Telugu sentence — to be translated by the Telugu reviewer.

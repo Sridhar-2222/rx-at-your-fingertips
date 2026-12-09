@@ -2138,6 +2138,2560 @@
   "variants": "Sharada Peetha is placed in Kashmir; the present state of the site differs."
  },
  {
+  "id": "river-ganga",
+  "section": "teerthayatra",
+  "category": "rivers",
+  "kind": "tradition+history",
+  "te": {
+   "name": "గంగ",
+   "summary": "గంగోత్రి హిమానీనదం దగ్గర (భాగీరథిగా) పుట్టి హరిద్వార్, ప్రయాగరాజ్, వారణాసి మీదుగా ప్రవహిస్తుంది. సనాతన సంప్రదాయంలో అత్యంత పవిత్ర నది.",
+   "significance": "పవిత్ర నది",
+   "deity": "గంగా దేవి"
+  },
+  "en": {
+   "name": "Ganga",
+   "summary": "Rising near the Gangotri glacier (as the Bhagirathi), it flows past Haridwar, Prayagraj and Varanasi. The most sacred river in Sanatana tradition.",
+   "significance": "Sacred river",
+   "deity": "Goddess Ganga"
+  },
+  "location": {
+   "state": "హిమాలయాల నుంచి బంగాళాఖాతం వరకు",
+   "place": "హిమాలయాల నుంచి బంగాళాఖాతం వరకు"
+  },
+  "source": "Original summary from traditional accounts",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [
+   "Rigveda Nadistuti Sukta and Puranic accounts (traditional)"
+  ]
+ },
+ {
+  "id": "river-yamuna",
+  "section": "teerthayatra",
+  "category": "rivers",
+  "kind": "tradition+history",
+  "te": {
+   "name": "యమున",
+   "summary": "యమునోత్రి దగ్గర పుట్టి మథుర, ఆగ్రా మీదుగా ప్రయాగరాజ్‌లో గంగతో కలుస్తుంది. కృష్ణుని కథలతో ముడిపడిన నది.",
+   "significance": "పవిత్ర నది",
+   "deity": "యమునా దేవి"
+  },
+  "en": {
+   "name": "Yamuna",
+   "summary": "Rising near Yamunotri, it passes Mathura and Agra and joins the Ganga at Prayagraj. A river tied to the stories of Krishna.",
+   "significance": "Sacred river",
+   "deity": "Goddess Yamuna"
+  },
+  "location": {
+   "state": "యమునోత్రి నుంచి ప్రయాగ వరకు",
+   "place": "యమునోత్రి నుంచి ప్రయాగ వరకు"
+  },
+  "source": "Original summary from traditional accounts",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [
+   "Rigveda Nadistuti Sukta and Puranic accounts (traditional)"
+  ]
+ },
+ {
+  "id": "river-godavari",
+  "section": "teerthayatra",
+  "category": "rivers",
+  "kind": "tradition+history",
+  "te": {
+   "name": "గోదావరి",
+   "summary": "త్ర్యంబకేశ్వర్ (బ్రహ్మగిరి) దగ్గర పుట్టి భద్రాచలం, రాజమహేంద్రవరం మీదుగా బంగాళాఖాతంలో కలుస్తుంది; దక్షిణ గంగ అని పిలుస్తారు. పుష్కరాలు 12 ఏళ్లకు ఒకసారి.",
+   "significance": "పవిత్ర నది",
+   "deity": "గోదా దేవి (నది)"
+  },
+  "en": {
+   "name": "Godavari",
+   "summary": "Rising near Trimbakeshwar (Brahmagiri), it passes Bhadrachalam and Rajahmundry and meets the Bay of Bengal; called Dakshina Ganga. Pushkaralu are held every 12 years.",
+   "significance": "Sacred river",
+   "deity": "The river as Goda"
+  },
+  "location": {
+   "state": "మహారాష్ట్ర, తెలంగాణ, ఆంధ్రప్రదేశ్",
+   "place": "మహారాష్ట్ర, తెలంగాణ, ఆంధ్రప్రదేశ్"
+  },
+  "source": "Original summary from traditional accounts",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [
+   "Rigveda Nadistuti Sukta and Puranic accounts (traditional)"
+  ]
+ },
+ {
+  "id": "river-krishna",
+  "section": "teerthayatra",
+  "category": "rivers",
+  "kind": "tradition+history",
+  "te": {
+   "name": "కృష్ణా",
+   "summary": "మహాబలేశ్వర్ దగ్గర పుట్టి శ్రీశైలం, విజయవాడ మీదుగా సముద్రంలో కలుస్తుంది. పుష్కరాలు 12 ఏళ్లకు ఒకసారి.",
+   "significance": "పవిత్ర నది",
+   "deity": "కృష్ణవేణి"
+  },
+  "en": {
+   "name": "Krishna",
+   "summary": "Rising near Mahabaleshwar, it passes Srisailam and Vijayawada to the sea. Pushkaralu every 12 years.",
+   "significance": "Sacred river",
+   "deity": "Krishnaveni"
+  },
+  "location": {
+   "state": "మహారాష్ట్ర, కర్ణాటక, తెలంగాణ, ఆంధ్రప్రదేశ్",
+   "place": "మహారాష్ట్ర, కర్ణాటక, తెలంగాణ, ఆంధ్రప్రదేశ్"
+  },
+  "source": "Original summary from traditional accounts",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [
+   "Rigveda Nadistuti Sukta and Puranic accounts (traditional)"
+  ]
+ },
+ {
+  "id": "river-tungabhadra",
+  "section": "teerthayatra",
+  "category": "rivers",
+  "kind": "tradition+history",
+  "te": {
+   "name": "తుంగభద్ర",
+   "summary": "తుంగ, భద్ర నదుల కలయికతో ఏర్పడి హంపి, అలంపూర్ మీదుగా కృష్ణలో కలుస్తుంది. అలంపూర్ జోగులాంబ శక్తి పీఠం ఈ తీరంలో ఉంది.",
+   "significance": "పవిత్ర నది",
+   "deity": "తుంగభద్ర"
+  },
+  "en": {
+   "name": "Tungabhadra",
+   "summary": "Formed by the Tunga and Bhadra, it passes Hampi and Alampur and joins the Krishna. The Jogulamba Shakti Peetha at Alampur stands on its bank.",
+   "significance": "Sacred river",
+   "deity": "Tungabhadra"
+  },
+  "location": {
+   "state": "కర్ణాటక, ఆంధ్రప్రదేశ్, తెలంగాణ",
+   "place": "కర్ణాటక, ఆంధ్రప్రదేశ్, తెలంగాణ"
+  },
+  "source": "Original summary from traditional accounts",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [
+   "Rigveda Nadistuti Sukta and Puranic accounts (traditional)"
+  ]
+ },
+ {
+  "id": "river-narmada",
+  "section": "teerthayatra",
+  "category": "rivers",
+  "kind": "tradition+history",
+  "te": {
+   "name": "నర్మద",
+   "summary": "అమరకంఠక్ దగ్గర పుట్టి పశ్చిమ దిశగా అరేబియా సముద్రంలో కలుస్తుంది. నర్మదా పరిక్రమ ప్రసిద్ధ ఆచారం; ఓంకారేశ్వర్ ఈ నది ద్వీపంలో ఉంది.",
+   "significance": "పవిత్ర నది",
+   "deity": "నర్మదా దేవి"
+  },
+  "en": {
+   "name": "Narmada",
+   "summary": "Rising at Amarkantak, it flows west to the Arabian Sea. The Narmada Parikrama is a well-known custom; Omkareshwar is on an island in this river.",
+   "significance": "Sacred river",
+   "deity": "Narmada"
+  },
+  "location": {
+   "state": "మధ్యప్రదేశ్, మహారాష్ట్ర, గుజరాత్",
+   "place": "మధ్యప్రదేశ్, మహారాష్ట్ర, గుజరాత్"
+  },
+  "source": "Original summary from traditional accounts",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [
+   "Rigveda Nadistuti Sukta and Puranic accounts (traditional)"
+  ]
+ },
+ {
+  "id": "river-kaveri",
+  "section": "teerthayatra",
+  "category": "rivers",
+  "kind": "tradition+history",
+  "te": {
+   "name": "కావేరి",
+   "summary": "కొడగులోని తలకావేరి దగ్గర పుట్టి శ్రీరంగపట్నం, శ్రీరంగం మీదుగా సముద్రంలో కలుస్తుంది; దక్షిణ గంగ అని కూడా అంటారు.",
+   "significance": "పవిత్ర నది",
+   "deity": "కావేరి మాత"
+  },
+  "en": {
+   "name": "Kaveri",
+   "summary": "Rising at Talakaveri in Kodagu, it passes Srirangapatna and Srirangam to the sea; also called Dakshina Ganga.",
+   "significance": "Sacred river",
+   "deity": "Mother Kaveri"
+  },
+  "location": {
+   "state": "కర్ణాటక, తమిళనాడు",
+   "place": "కర్ణాటక, తమిళనాడు"
+  },
+  "source": "Original summary from traditional accounts",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [
+   "Rigveda Nadistuti Sukta and Puranic accounts (traditional)"
+  ]
+ },
+ {
+  "id": "river-sindhu",
+  "section": "teerthayatra",
+  "category": "rivers",
+  "kind": "tradition+history",
+  "te": {
+   "name": "సింధు",
+   "summary": "టిబెట్‌లో పుట్టి లద్దాఖ్ మీదుగా ప్రవహించే ప్రాచీన నది; 'హిందూ' పేరు దీని నుంచి వచ్చిందని చరిత్ర చెబుతుంది. వేదాల్లో ప్రస్తావన ఉంది.",
+   "significance": "పవిత్ర నది",
+   "deity": "సింధు నది"
+  },
+  "en": {
+   "name": "Sindhu (Indus)",
+   "summary": "An ancient river rising in Tibet and flowing through Ladakh; history says the name 'Hindu' comes from it. It is mentioned in the Vedas.",
+   "significance": "Sacred river",
+   "deity": "The river Sindhu"
+  },
+  "location": {
+   "state": "లద్దాఖ్ నుంచి పాకిస్తాన్",
+   "place": "లద్దాఖ్ నుంచి పాకిస్తాన్"
+  },
+  "source": "Original summary from traditional accounts",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [
+   "Rigveda Nadistuti Sukta and Puranic accounts (traditional)"
+  ]
+ },
+ {
+  "id": "river-saraswati",
+  "section": "teerthayatra",
+  "category": "rivers",
+  "kind": "tradition+history",
+  "te": {
+   "name": "సరస్వతి",
+   "summary": "వేదాల్లో గొప్ప నదిగా కీర్తించబడింది; నేడు కనిపించదని, ప్రయాగ త్రివేణి సంగమంలో అంతర్వాహినిగా కలుస్తుందని సంప్రదాయం. శాస్త్రవేత్తలు ఘగ్గర్-హక్రా నదితో గుర్తించే ప్రయత్నాలు చేశారు; ఇది చర్చనీయాంశం.",
+   "significance": "పవిత్ర నది",
+   "deity": "సరస్వతి దేవి"
+  },
+  "en": {
+   "name": "Saraswati",
+   "summary": "Praised in the Vedas as a great river; tradition says it is unseen today and joins the Ganga and Yamuna unseen at Prayagraj's Triveni Sangam. Researchers have tried to identify it with the Ghaggar-Hakra; this is debated.",
+   "significance": "Sacred river",
+   "deity": "Goddess Saraswati"
+  },
+  "location": {
+   "state": "ప్రయాగలో అంతర్వాహినిగా (సంప్రదాయం)",
+   "place": "ప్రయాగలో అంతర్వాహినిగా (సంప్రదాయం)"
+  },
+  "source": "Original summary from traditional accounts",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [
+   "Rigveda Nadistuti Sukta and Puranic accounts (traditional)"
+  ]
+ },
+ {
+  "id": "river-sapta-nadi",
+  "section": "teerthayatra",
+  "category": "rivers",
+  "kind": "tradition+history",
+  "te": {
+   "name": "సప్త నదులు",
+   "summary": "గంగ, యమున, గోదావరి, సరస్వతి, నర్మద, సింధు, కావేరి — స్నాన సంకల్పంలో స్మరించే సప్త నదులు.",
+   "significance": "పవిత్ర నది",
+   "deity": "ఏడు నదులు"
+  },
+  "en": {
+   "name": "The seven sacred rivers",
+   "summary": "Ganga, Yamuna, Godavari, Saraswati, Narmada, Sindhu and Kaveri — the seven rivers recalled in the bathing sankalpa verse.",
+   "significance": "Sacred river",
+   "deity": "Seven rivers"
+  },
+  "location": {
+   "state": "భారత దేశం",
+   "place": "భారత దేశం"
+  },
+  "source": "Original summary from traditional accounts",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [
+   "Rigveda Nadistuti Sukta and Puranic accounts (traditional)"
+  ]
+ },
+ {
+  "id": "shakti51-1",
+  "section": "teerthayatra",
+  "category": "shakti51",
+  "kind": "tradition",
+  "te": {
+   "name": "కామాఖ్య",
+   "summary": "కామాఖ్య — అస్సాంలో ఉంది. సంప్రదాయంలో సతీదేవి శరీర భాగం (Yoni) ఇక్కడ పడిందని చెబుతారు; శక్తి: Kamakhya, భైరవుడు: Umananda. జాబితాలను బట్టి వివరాలు మారవచ్చు.",
+   "significance": "శక్తి పీఠం",
+   "deity": "Kamakhya"
+  },
+  "en": {
+   "name": "Kamakhya, Guwahati",
+   "summary": "Kamakhya, Guwahati (Assam). Tradition says the yoni of Sati fell here; Shakti: Kamakhya, Bhairava: Umananda. Details differ between lists.",
+   "significance": "Shakti Peetha",
+   "deity": "Kamakhya"
+  },
+  "location": {
+   "state": "అస్సాం",
+   "place": "Kamakhya, Guwahati"
+  },
+  "source": "Original summary from traditional peetha lists",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [
+   "Pithanirnaya Tantra, Tantra Chudamani and Devi Bhagavata tradition; lists differ (51/52/64/108)"
+  ],
+  "variants": "51 is the conventional count; Devi Bhagavata lists 108, others 51, 52 or 64; which body part fell where differs between lists."
+ },
+ {
+  "id": "shakti51-2",
+  "section": "teerthayatra",
+  "category": "shakti51",
+  "kind": "tradition",
+  "te": {
+   "name": "వారణాసి విశాలాక్షి",
+   "summary": "వారణాసి విశాలాక్షి — ఉత్తరప్రదేశ్లో ఉంది. సంప్రదాయంలో సతీదేవి శరీర భాగం (Earring / face) ఇక్కడ పడిందని చెబుతారు; శక్తి: Vishalakshi, భైరవుడు: Kala Bhairava. జాబితాలను బట్టి వివరాలు మారవచ్చు.",
+   "significance": "శక్తి పీఠం",
+   "deity": "Vishalakshi"
+  },
+  "en": {
+   "name": "Vishalakshi, Varanasi",
+   "summary": "Vishalakshi, Varanasi (Uttar Pradesh). Tradition says the earring / face of Sati fell here; Shakti: Vishalakshi, Bhairava: Kala Bhairava. Details differ between lists.",
+   "significance": "Shakti Peetha",
+   "deity": "Vishalakshi"
+  },
+  "location": {
+   "state": "ఉత్తరప్రదేశ్",
+   "place": "Vishalakshi, Varanasi"
+  },
+  "source": "Original summary from traditional peetha lists",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [
+   "Pithanirnaya Tantra, Tantra Chudamani and Devi Bhagavata tradition; lists differ (51/52/64/108)"
+  ]
+ },
+ {
+  "id": "shakti51-3",
+  "section": "teerthayatra",
+  "category": "shakti51",
+  "kind": "tradition",
+  "te": {
+   "name": "ప్రయాగ లలిత",
+   "summary": "ప్రయాగ లలిత — ఉత్తరప్రదేశ్లో ఉంది. సంప్రదాయంలో సతీదేవి శరీర భాగం (Fingers) ఇక్కడ పడిందని చెబుతారు; శక్తి: Lalita, భైరవుడు: Bhava. జాబితాలను బట్టి వివరాలు మారవచ్చు.",
+   "significance": "శక్తి పీఠం",
+   "deity": "Lalita"
+  },
+  "en": {
+   "name": "Lalita, Prayagraj",
+   "summary": "Lalita, Prayagraj (Uttar Pradesh). Tradition says the fingers of Sati fell here; Shakti: Lalita, Bhairava: Bhava. Details differ between lists.",
+   "significance": "Shakti Peetha",
+   "deity": "Lalita"
+  },
+  "location": {
+   "state": "ఉత్తరప్రదేశ్",
+   "place": "Lalita, Prayagraj"
+  },
+  "source": "Original summary from traditional peetha lists",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [
+   "Pithanirnaya Tantra, Tantra Chudamani and Devi Bhagavata tradition; lists differ (51/52/64/108)"
+  ]
+ },
+ {
+  "id": "shakti51-4",
+  "section": "teerthayatra",
+  "category": "shakti51",
+  "kind": "tradition",
+  "te": {
+   "name": "జ్వాలాముఖి",
+   "summary": "జ్వాలాముఖి — హిమాచల్ ప్రదేశ్లో ఉంది. సంప్రదాయంలో సతీదేవి శరీర భాగం (Tongue) ఇక్కడ పడిందని చెబుతారు; శక్తి: Siddhida (Ambika), భైరవుడు: Unmatta. జాబితాలను బట్టి వివరాలు మారవచ్చు.",
+   "significance": "శక్తి పీఠం",
+   "deity": "Siddhida (Ambika)"
+  },
+  "en": {
+   "name": "Jwalamukhi, Kangra",
+   "summary": "Jwalamukhi, Kangra (Himachal Pradesh). Tradition says the tongue of Sati fell here; Shakti: Siddhida (Ambika), Bhairava: Unmatta. Details differ between lists.",
+   "significance": "Shakti Peetha",
+   "deity": "Siddhida (Ambika)"
+  },
+  "location": {
+   "state": "హిమాచల్ ప్రదేశ్",
+   "place": "Jwalamukhi, Kangra"
+  },
+  "source": "Original summary from traditional peetha lists",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [
+   "Pithanirnaya Tantra, Tantra Chudamani and Devi Bhagavata tradition; lists differ (51/52/64/108)"
+  ]
+ },
+ {
+  "id": "shakti51-5",
+  "section": "teerthayatra",
+  "category": "shakti51",
+  "kind": "tradition",
+  "te": {
+   "name": "కాంగ్రా (వజ్రేశ్వరి)",
+   "summary": "కాంగ్రా (వజ్రేశ్వరి) — హిమాచల్ ప్రదేశ్లో ఉంది. సంప్రదాయంలో సతీదేవి శరీర భాగం (Breast (lists differ)) ఇక్కడ పడిందని చెబుతారు; శక్తి: Vajreshwari, భైరవుడు: Kala Bhairava. జాబితాలను బట్టి వివరాలు మారవచ్చు.",
+   "significance": "శక్తి పీఠం",
+   "deity": "Vajreshwari"
+  },
+  "en": {
+   "name": "Vajreshwari, Kangra",
+   "summary": "Vajreshwari, Kangra (Himachal Pradesh). Tradition says the breast (lists differ) of Sati fell here; Shakti: Vajreshwari, Bhairava: Kala Bhairava. Details differ between lists.",
+   "significance": "Shakti Peetha",
+   "deity": "Vajreshwari"
+  },
+  "location": {
+   "state": "హిమాచల్ ప్రదేశ్",
+   "place": "Vajreshwari, Kangra"
+  },
+  "source": "Original summary from traditional peetha lists",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [
+   "Pithanirnaya Tantra, Tantra Chudamani and Devi Bhagavata tradition; lists differ (51/52/64/108)"
+  ]
+ },
+ {
+  "id": "shakti51-6",
+  "section": "teerthayatra",
+  "category": "shakti51",
+  "kind": "tradition",
+  "te": {
+   "name": "కాలీఘాట్",
+   "summary": "కాలీఘాట్ — పశ్చిమ బెంగాల్లో ఉంది. సంప్రదాయంలో సతీదేవి శరీర భాగం (Toes) ఇక్కడ పడిందని చెబుతారు; శక్తి: Kalika, భైరవుడు: Nakulisha. జాబితాలను బట్టి వివరాలు మారవచ్చు.",
+   "significance": "శక్తి పీఠం",
+   "deity": "Kalika"
+  },
+  "en": {
+   "name": "Kalighat, Kolkata",
+   "summary": "Kalighat, Kolkata (West Bengal). Tradition says the toes of Sati fell here; Shakti: Kalika, Bhairava: Nakulisha. Details differ between lists.",
+   "significance": "Shakti Peetha",
+   "deity": "Kalika"
+  },
+  "location": {
+   "state": "పశ్చిమ బెంగాల్",
+   "place": "Kalighat, Kolkata"
+  },
+  "source": "Original summary from traditional peetha lists",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [
+   "Pithanirnaya Tantra, Tantra Chudamani and Devi Bhagavata tradition; lists differ (51/52/64/108)"
+  ]
+ },
+ {
+  "id": "shakti51-7",
+  "section": "teerthayatra",
+  "category": "shakti51",
+  "kind": "tradition",
+  "te": {
+   "name": "తారాపీఠ్",
+   "summary": "తారాపీఠ్ — పశ్చిమ బెంగాల్లో ఉంది. సంప్రదాయంలో సతీదేవి శరీర భాగం (Eyes / third eye (lists differ)) ఇక్కడ పడిందని చెబుతారు; శక్తి: Tara, భైరవుడు: Chandrachuda. జాబితాలను బట్టి వివరాలు మారవచ్చు.",
+   "significance": "శక్తి పీఠం",
+   "deity": "Tara"
+  },
+  "en": {
+   "name": "Tarapith",
+   "summary": "Tarapith (West Bengal). Tradition says the eyes / third eye (lists differ) of Sati fell here; Shakti: Tara, Bhairava: Chandrachuda. Details differ between lists.",
+   "significance": "Shakti Peetha",
+   "deity": "Tara"
+  },
+  "location": {
+   "state": "పశ్చిమ బెంగాల్",
+   "place": "Tarapith"
+  },
+  "source": "Original summary from traditional peetha lists",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [
+   "Pithanirnaya Tantra, Tantra Chudamani and Devi Bhagavata tradition; lists differ (51/52/64/108)"
+  ]
+ },
+ {
+  "id": "shakti51-8",
+  "section": "teerthayatra",
+  "category": "shakti51",
+  "kind": "tradition",
+  "te": {
+   "name": "బక్రేశ్వర్",
+   "summary": "బక్రేశ్వర్ — పశ్చిమ బెంగాల్లో ఉంది. సంప్రదాయంలో సతీదేవి శరీర భాగం (Mind / brow) ఇక్కడ పడిందని చెబుతారు; శక్తి: Mahishamardini, భైరవుడు: Vakranatha. జాబితాలను బట్టి వివరాలు మారవచ్చు.",
+   "significance": "శక్తి పీఠం",
+   "deity": "Mahishamardini"
+  },
+  "en": {
+   "name": "Bakreshwar",
+   "summary": "Bakreshwar (West Bengal). Tradition says the mind / brow of Sati fell here; Shakti: Mahishamardini, Bhairava: Vakranatha. Details differ between lists.",
+   "significance": "Shakti Peetha",
+   "deity": "Mahishamardini"
+  },
+  "location": {
+   "state": "పశ్చిమ బెంగాల్",
+   "place": "Bakreshwar"
+  },
+  "source": "Original summary from traditional peetha lists",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [
+   "Pithanirnaya Tantra, Tantra Chudamani and Devi Bhagavata tradition; lists differ (51/52/64/108)"
+  ]
+ },
+ {
+  "id": "shakti51-9",
+  "section": "teerthayatra",
+  "category": "shakti51",
+  "kind": "tradition",
+  "te": {
+   "name": "కంకాళీతల",
+   "summary": "కంకాళీతల — పశ్చిమ బెంగాల్లో ఉంది. సంప్రదాయంలో సతీదేవి శరీర భాగం (Pelvis / bone) ఇక్కడ పడిందని చెబుతారు; శక్తి: Devgarbha, భైరవుడు: Ruru. జాబితాలను బట్టి వివరాలు మారవచ్చు.",
+   "significance": "శక్తి పీఠం",
+   "deity": "Devgarbha"
+  },
+  "en": {
+   "name": "Kankalitala, Bolpur",
+   "summary": "Kankalitala, Bolpur (West Bengal). Tradition says the pelvis / bone of Sati fell here; Shakti: Devgarbha, Bhairava: Ruru. Details differ between lists.",
+   "significance": "Shakti Peetha",
+   "deity": "Devgarbha"
+  },
+  "location": {
+   "state": "పశ్చిమ బెంగాల్",
+   "place": "Kankalitala, Bolpur"
+  },
+  "source": "Original summary from traditional peetha lists",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [
+   "Pithanirnaya Tantra, Tantra Chudamani and Devi Bhagavata tradition; lists differ (51/52/64/108)"
+  ]
+ },
+ {
+  "id": "shakti51-10",
+  "section": "teerthayatra",
+  "category": "shakti51",
+  "kind": "tradition",
+  "te": {
+   "name": "నల్హటి",
+   "summary": "నల్హటి — పశ్చిమ బెంగాల్లో ఉంది. సంప్రదాయంలో సతీదేవి శరీర భాగం (Throat bone) ఇక్కడ పడిందని చెబుతారు; శక్తి: Kalika, భైరవుడు: Yogesh. జాబితాలను బట్టి వివరాలు మారవచ్చు.",
+   "significance": "శక్తి పీఠం",
+   "deity": "Kalika"
+  },
+  "en": {
+   "name": "Nalhati",
+   "summary": "Nalhati (West Bengal). Tradition says the throat bone of Sati fell here; Shakti: Kalika, Bhairava: Yogesh. Details differ between lists.",
+   "significance": "Shakti Peetha",
+   "deity": "Kalika"
+  },
+  "location": {
+   "state": "పశ్చిమ బెంగాల్",
+   "place": "Nalhati"
+  },
+  "source": "Original summary from traditional peetha lists",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [
+   "Pithanirnaya Tantra, Tantra Chudamani and Devi Bhagavata tradition; lists differ (51/52/64/108)"
+  ]
+ },
+ {
+  "id": "shakti51-11",
+  "section": "teerthayatra",
+  "category": "shakti51",
+  "kind": "tradition",
+  "te": {
+   "name": "అట్టహాస్",
+   "summary": "అట్టహాస్ — పశ్చిమ బెంగాల్లో ఉంది. సంప్రదాయంలో సతీదేవి శరీర భాగం (Lip) ఇక్కడ పడిందని చెబుతారు; శక్తి: Phullara, భైరవుడు: Vishwesh. జాబితాలను బట్టి వివరాలు మారవచ్చు.",
+   "significance": "శక్తి పీఠం",
+   "deity": "Phullara"
+  },
+  "en": {
+   "name": "Attahas, Labhpur",
+   "summary": "Attahas, Labhpur (West Bengal). Tradition says the lip of Sati fell here; Shakti: Phullara, Bhairava: Vishwesh. Details differ between lists.",
+   "significance": "Shakti Peetha",
+   "deity": "Phullara"
+  },
+  "location": {
+   "state": "పశ్చిమ బెంగాల్",
+   "place": "Attahas, Labhpur"
+  },
+  "source": "Original summary from traditional peetha lists",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [
+   "Pithanirnaya Tantra, Tantra Chudamani and Devi Bhagavata tradition; lists differ (51/52/64/108)"
+  ]
+ },
+ {
+  "id": "shakti51-12",
+  "section": "teerthayatra",
+  "category": "shakti51",
+  "kind": "tradition",
+  "te": {
+   "name": "బహుళా (కేతుగ్రామ్)",
+   "summary": "బహుళా (కేతుగ్రామ్) — పశ్చిమ బెంగాల్లో ఉంది. సంప్రదాయంలో సతీదేవి శరీర భాగం (Left arm) ఇక్కడ పడిందని చెబుతారు; శక్తి: Bahula, భైరవుడు: Bhiruk. జాబితాలను బట్టి వివరాలు మారవచ్చు.",
+   "significance": "శక్తి పీఠం",
+   "deity": "Bahula"
+  },
+  "en": {
+   "name": "Bahula, Ketugram",
+   "summary": "Bahula, Ketugram (West Bengal). Tradition says the left arm of Sati fell here; Shakti: Bahula, Bhairava: Bhiruk. Details differ between lists.",
+   "significance": "Shakti Peetha",
+   "deity": "Bahula"
+  },
+  "location": {
+   "state": "పశ్చిమ బెంగాల్",
+   "place": "Bahula, Ketugram"
+  },
+  "source": "Original summary from traditional peetha lists",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [
+   "Pithanirnaya Tantra, Tantra Chudamani and Devi Bhagavata tradition; lists differ (51/52/64/108)"
+  ]
+ },
+ {
+  "id": "shakti51-13",
+  "section": "teerthayatra",
+  "category": "shakti51",
+  "kind": "tradition",
+  "te": {
+   "name": "ఉజ్జయిని హరసిద్ధి",
+   "summary": "ఉజ్జయిని హరసిద్ధి — మధ్యప్రదేశ్లో ఉంది. సంప్రదాయంలో సతీదేవి శరీర భాగం (Elbow) ఇక్కడ పడిందని చెబుతారు; శక్తి: Mangala Chandika, భైరవుడు: Kapilambar. జాబితాలను బట్టి వివరాలు మారవచ్చు.",
+   "significance": "శక్తి పీఠం",
+   "deity": "Mangala Chandika"
+  },
+  "en": {
+   "name": "Harsiddhi, Ujjain",
+   "summary": "Harsiddhi, Ujjain (Madhya Pradesh). Tradition says the elbow of Sati fell here; Shakti: Mangala Chandika, Bhairava: Kapilambar. Details differ between lists.",
+   "significance": "Shakti Peetha",
+   "deity": "Mangala Chandika"
+  },
+  "location": {
+   "state": "మధ్యప్రదేశ్",
+   "place": "Harsiddhi, Ujjain"
+  },
+  "source": "Original summary from traditional peetha lists",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [
+   "Pithanirnaya Tantra, Tantra Chudamani and Devi Bhagavata tradition; lists differ (51/52/64/108)"
+  ]
+ },
+ {
+  "id": "shakti51-14",
+  "section": "teerthayatra",
+  "category": "shakti51",
+  "kind": "tradition",
+  "te": {
+   "name": "శ్రీశైలం భ్రమరాంబ",
+   "summary": "శ్రీశైలం భ్రమరాంబ — ఆంధ్రప్రదేశ్లో ఉంది. సంప్రదాయంలో సతీదేవి శరీర భాగం (Neck (lists differ)) ఇక్కడ పడిందని చెబుతారు; శక్తి: Bhramaramba, భైరవుడు: Mallikarjuna. జాబితాలను బట్టి వివరాలు మారవచ్చు.",
+   "significance": "శక్తి పీఠం",
+   "deity": "Bhramaramba"
+  },
+  "en": {
+   "name": "Bhramaramba, Srisailam",
+   "summary": "Bhramaramba, Srisailam (Andhra Pradesh). Tradition says the neck (lists differ) of Sati fell here; Shakti: Bhramaramba, Bhairava: Mallikarjuna. Details differ between lists.",
+   "significance": "Shakti Peetha",
+   "deity": "Bhramaramba"
+  },
+  "location": {
+   "state": "ఆంధ్రప్రదేశ్",
+   "place": "Bhramaramba, Srisailam"
+  },
+  "source": "Original summary from traditional peetha lists",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [
+   "Pithanirnaya Tantra, Tantra Chudamani and Devi Bhagavata tradition; lists differ (51/52/64/108)"
+  ]
+ },
+ {
+  "id": "shakti51-15",
+  "section": "teerthayatra",
+  "category": "shakti51",
+  "kind": "tradition",
+  "te": {
+   "name": "అలంపూర్ జోగులాంబ",
+   "summary": "అలంపూర్ జోగులాంబ — తెలంగాణలో ఉంది. సంప్రదాయంలో సతీదేవి శరీర భాగం (Upper teeth / head (lists differ)) ఇక్కడ పడిందని చెబుతారు; శక్తి: Jogulamba, భైరవుడు: Brahmeshwara. జాబితాలను బట్టి వివరాలు మారవచ్చు.",
+   "significance": "శక్తి పీఠం",
+   "deity": "Jogulamba"
+  },
+  "en": {
+   "name": "Jogulamba, Alampur",
+   "summary": "Jogulamba, Alampur (Telangana). Tradition says the upper teeth / head (lists differ) of Sati fell here; Shakti: Jogulamba, Bhairava: Brahmeshwara. Details differ between lists.",
+   "significance": "Shakti Peetha",
+   "deity": "Jogulamba"
+  },
+  "location": {
+   "state": "తెలంగాణ",
+   "place": "Jogulamba, Alampur"
+  },
+  "source": "Original summary from traditional peetha lists",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [
+   "Pithanirnaya Tantra, Tantra Chudamani and Devi Bhagavata tradition; lists differ (51/52/64/108)"
+  ]
+ },
+ {
+  "id": "shakti51-16",
+  "section": "teerthayatra",
+  "category": "shakti51",
+  "kind": "tradition",
+  "te": {
+   "name": "ద్రాక్షారామం మాణిక్యాంబ",
+   "summary": "ద్రాక్షారామం మాణిక్యాంబ — ఆంధ్రప్రదేశ్లో ఉంది. సంప్రదాయంలో సతీదేవి శరీర భాగం (Cheek / left cheek (lists differ)) ఇక్కడ పడిందని చెబుతారు; శక్తి: Manikyamba, భైరవుడు: Bhimeshwara. జాబితాలను బట్టి వివరాలు మారవచ్చు.",
+   "significance": "శక్తి పీఠం",
+   "deity": "Manikyamba"
+  },
+  "en": {
+   "name": "Manikyamba, Draksharamam",
+   "summary": "Manikyamba, Draksharamam (Andhra Pradesh). Tradition says the cheek / left cheek (lists differ) of Sati fell here; Shakti: Manikyamba, Bhairava: Bhimeshwara. Details differ between lists.",
+   "significance": "Shakti Peetha",
+   "deity": "Manikyamba"
+  },
+  "location": {
+   "state": "ఆంధ్రప్రదేశ్",
+   "place": "Manikyamba, Draksharamam"
+  },
+  "source": "Original summary from traditional peetha lists",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [
+   "Pithanirnaya Tantra, Tantra Chudamani and Devi Bhagavata tradition; lists differ (51/52/64/108)"
+  ]
+ },
+ {
+  "id": "shakti51-17",
+  "section": "teerthayatra",
+  "category": "shakti51",
+  "kind": "tradition",
+  "te": {
+   "name": "పిఠాపురం పురుహూతిక",
+   "summary": "పిఠాపురం పురుహూతిక — ఆంధ్రప్రదేశ్లో ఉంది. సంప్రదాయంలో సతీదేవి శరీర భాగం (Left hand / back (lists differ)) ఇక్కడ పడిందని చెబుతారు; శక్తి: Puruhutika, భైరవుడు: Kukkuteshwara. జాబితాలను బట్టి వివరాలు మారవచ్చు.",
+   "significance": "శక్తి పీఠం",
+   "deity": "Puruhutika"
+  },
+  "en": {
+   "name": "Puruhutika, Pithapuram",
+   "summary": "Puruhutika, Pithapuram (Andhra Pradesh). Tradition says the left hand / back (lists differ) of Sati fell here; Shakti: Puruhutika, Bhairava: Kukkuteshwara. Details differ between lists.",
+   "significance": "Shakti Peetha",
+   "deity": "Puruhutika"
+  },
+  "location": {
+   "state": "ఆంధ్రప్రదేశ్",
+   "place": "Puruhutika, Pithapuram"
+  },
+  "source": "Original summary from traditional peetha lists",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [
+   "Pithanirnaya Tantra, Tantra Chudamani and Devi Bhagavata tradition; lists differ (51/52/64/108)"
+  ]
+ },
+ {
+  "id": "shakti51-18",
+  "section": "teerthayatra",
+  "category": "shakti51",
+  "kind": "tradition",
+  "te": {
+   "name": "కాంచీపురం కామాక్షి",
+   "summary": "కాంచీపురం కామాక్షి — తమిళనాడులో ఉంది. సంప్రదాయంలో సతీదేవి శరీర భాగం (Navel / back (lists differ)) ఇక్కడ పడిందని చెబుతారు; శక్తి: Kamakshi, భైరవుడు: Ekambareshwara. జాబితాలను బట్టి వివరాలు మారవచ్చు.",
+   "significance": "శక్తి పీఠం",
+   "deity": "Kamakshi"
+  },
+  "en": {
+   "name": "Kamakshi, Kanchipuram",
+   "summary": "Kamakshi, Kanchipuram (Tamil Nadu). Tradition says the navel / back (lists differ) of Sati fell here; Shakti: Kamakshi, Bhairava: Ekambareshwara. Details differ between lists.",
+   "significance": "Shakti Peetha",
+   "deity": "Kamakshi"
+  },
+  "location": {
+   "state": "తమిళనాడు",
+   "place": "Kamakshi, Kanchipuram"
+  },
+  "source": "Original summary from traditional peetha lists",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [
+   "Pithanirnaya Tantra, Tantra Chudamani and Devi Bhagavata tradition; lists differ (51/52/64/108)"
+  ]
+ },
+ {
+  "id": "shakti51-19",
+  "section": "teerthayatra",
+  "category": "shakti51",
+  "kind": "tradition",
+  "te": {
+   "name": "కన్యాకుమారి",
+   "summary": "కన్యాకుమారి — తమిళనాడులో ఉంది. సంప్రదాయంలో సతీదేవి శరీర భాగం (Back / spine (lists differ)) ఇక్కడ పడిందని చెబుతారు; శక్తి: Sarvani (Kanyakumari), భైరవుడు: Nimisha. జాబితాలను బట్టి వివరాలు మారవచ్చు.",
+   "significance": "శక్తి పీఠం",
+   "deity": "Sarvani (Kanyakumari)"
+  },
+  "en": {
+   "name": "Kanyakumari",
+   "summary": "Kanyakumari (Tamil Nadu). Tradition says the back / spine (lists differ) of Sati fell here; Shakti: Sarvani (Kanyakumari), Bhairava: Nimisha. Details differ between lists.",
+   "significance": "Shakti Peetha",
+   "deity": "Sarvani (Kanyakumari)"
+  },
+  "location": {
+   "state": "తమిళనాడు",
+   "place": "Kanyakumari"
+  },
+  "source": "Original summary from traditional peetha lists",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [
+   "Pithanirnaya Tantra, Tantra Chudamani and Devi Bhagavata tradition; lists differ (51/52/64/108)"
+  ]
+ },
+ {
+  "id": "shakti51-20",
+  "section": "teerthayatra",
+  "category": "shakti51",
+  "kind": "tradition",
+  "te": {
+   "name": "మధురై మీనాక్షి",
+   "summary": "మధురై మీనాక్షి — తమిళనాడులో ఉంది. సంప్రదాయంలో సతీదేవి శరీర భాగం (Ring (in some lists)) ఇక్కడ పడిందని చెబుతారు; శక్తి: Meenakshi, భైరవుడు: Sundareshwara. జాబితాలను బట్టి వివరాలు మారవచ్చు.",
+   "significance": "శక్తి పీఠం",
+   "deity": "Meenakshi"
+  },
+  "en": {
+   "name": "Meenakshi, Madurai (in some lists)",
+   "summary": "Meenakshi, Madurai (in some lists) (Tamil Nadu). Tradition says the ring (in some lists) of Sati fell here; Shakti: Meenakshi, Bhairava: Sundareshwara. Details differ between lists.",
+   "significance": "Shakti Peetha",
+   "deity": "Meenakshi"
+  },
+  "location": {
+   "state": "తమిళనాడు",
+   "place": "Meenakshi, Madurai (in some lists)"
+  },
+  "source": "Original summary from traditional peetha lists",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [
+   "Pithanirnaya Tantra, Tantra Chudamani and Devi Bhagavata tradition; lists differ (51/52/64/108)"
+  ]
+ },
+ {
+  "id": "shakti51-21",
+  "section": "teerthayatra",
+  "category": "shakti51",
+  "kind": "tradition",
+  "te": {
+   "name": "కొల్హాపూర్ మహాలక్ష్మి",
+   "summary": "కొల్హాపూర్ మహాలక్ష్మి — మహారాష్ట్రలో ఉంది. సంప్రదాయంలో సతీదేవి శరీర భాగం (Eyes (lists differ)) ఇక్కడ పడిందని చెబుతారు; శక్తి: Mahalakshmi, భైరవుడు: Krodhisha. జాబితాలను బట్టి వివరాలు మారవచ్చు.",
+   "significance": "శక్తి పీఠం",
+   "deity": "Mahalakshmi"
+  },
+  "en": {
+   "name": "Mahalakshmi, Kolhapur",
+   "summary": "Mahalakshmi, Kolhapur (Maharashtra). Tradition says the eyes (lists differ) of Sati fell here; Shakti: Mahalakshmi, Bhairava: Krodhisha. Details differ between lists.",
+   "significance": "Shakti Peetha",
+   "deity": "Mahalakshmi"
+  },
+  "location": {
+   "state": "మహారాష్ట్ర",
+   "place": "Mahalakshmi, Kolhapur"
+  },
+  "source": "Original summary from traditional peetha lists",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [
+   "Pithanirnaya Tantra, Tantra Chudamani and Devi Bhagavata tradition; lists differ (51/52/64/108)"
+  ]
+ },
+ {
+  "id": "shakti51-22",
+  "section": "teerthayatra",
+  "category": "shakti51",
+  "kind": "tradition",
+  "te": {
+   "name": "మాహుర్ రేణుక",
+   "summary": "మాహుర్ రేణుక — మహారాష్ట్రలో ఉంది. సంప్రదాయంలో సతీదేవి శరీర భాగం (Right hand (lists differ)) ఇక్కడ పడిందని చెబుతారు; శక్తి: Ekaveera, భైరవుడు: Sarvananda. జాబితాలను బట్టి వివరాలు మారవచ్చు.",
+   "significance": "శక్తి పీఠం",
+   "deity": "Ekaveera"
+  },
+  "en": {
+   "name": "Renuka, Mahur",
+   "summary": "Renuka, Mahur (Maharashtra). Tradition says the right hand (lists differ) of Sati fell here; Shakti: Ekaveera, Bhairava: Sarvananda. Details differ between lists.",
+   "significance": "Shakti Peetha",
+   "deity": "Ekaveera"
+  },
+  "location": {
+   "state": "మహారాష్ట్ర",
+   "place": "Renuka, Mahur"
+  },
+  "source": "Original summary from traditional peetha lists",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [
+   "Pithanirnaya Tantra, Tantra Chudamani and Devi Bhagavata tradition; lists differ (51/52/64/108)"
+  ]
+ },
+ {
+  "id": "shakti51-23",
+  "section": "teerthayatra",
+  "category": "shakti51",
+  "kind": "tradition",
+  "te": {
+   "name": "గయ సర్వమంగళ",
+   "summary": "గయ సర్వమంగళ — బిహార్లో ఉంది. సంప్రదాయంలో సతీదేవి శరీర భాగం (Breast) ఇక్కడ పడిందని చెబుతారు; శక్తి: Sarvamangala, భైరవుడు: Rudra. జాబితాలను బట్టి వివరాలు మారవచ్చు.",
+   "significance": "శక్తి పీఠం",
+   "deity": "Sarvamangala"
+  },
+  "en": {
+   "name": "Sarvamangala, Gaya",
+   "summary": "Sarvamangala, Gaya (Bihar). Tradition says the breast of Sati fell here; Shakti: Sarvamangala, Bhairava: Rudra. Details differ between lists.",
+   "significance": "Shakti Peetha",
+   "deity": "Sarvamangala"
+  },
+  "location": {
+   "state": "బిహార్",
+   "place": "Sarvamangala, Gaya"
+  },
+  "source": "Original summary from traditional peetha lists",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [
+   "Pithanirnaya Tantra, Tantra Chudamani and Devi Bhagavata tradition; lists differ (51/52/64/108)"
+  ]
+ },
+ {
+  "id": "shakti51-24",
+  "section": "teerthayatra",
+  "category": "shakti51",
+  "kind": "tradition",
+  "te": {
+   "name": "పాట్నా పట్నేశ్వరి",
+   "summary": "పాట్నా పట్నేశ్వరి — బిహార్లో ఉంది. సంప్రదాయంలో సతీదేవి శరీర భాగం (Right thigh (lists differ)) ఇక్కడ పడిందని చెబుతారు; శక్తి: Sarvanandakari, భైరవుడు: Vyomkesh. జాబితాలను బట్టి వివరాలు మారవచ్చు.",
+   "significance": "శక్తి పీఠం",
+   "deity": "Sarvanandakari"
+  },
+  "en": {
+   "name": "Patneshwari, Patna",
+   "summary": "Patneshwari, Patna (Bihar). Tradition says the right thigh (lists differ) of Sati fell here; Shakti: Sarvanandakari, Bhairava: Vyomkesh. Details differ between lists.",
+   "significance": "Shakti Peetha",
+   "deity": "Sarvanandakari"
+  },
+  "location": {
+   "state": "బిహార్",
+   "place": "Patneshwari, Patna"
+  },
+  "source": "Original summary from traditional peetha lists",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [
+   "Pithanirnaya Tantra, Tantra Chudamani and Devi Bhagavata tradition; lists differ (51/52/64/108)"
+  ]
+ },
+ {
+  "id": "shakti51-25",
+  "section": "teerthayatra",
+  "category": "shakti51",
+  "kind": "tradition",
+  "te": {
+   "name": "సోమనాథ్ చంద్రభాగ",
+   "summary": "సోమనాథ్ చంద్రభాగ — గుజరాత్లో ఉంది. సంప్రదాయంలో సతీదేవి శరీర భాగం (Stomach) ఇక్కడ పడిందని చెబుతారు; శక్తి: Chandrabhaga, భైరవుడు: Vakratunda. జాబితాలను బట్టి వివరాలు మారవచ్చు.",
+   "significance": "శక్తి పీఠం",
+   "deity": "Chandrabhaga"
+  },
+  "en": {
+   "name": "Chandrabhaga, near Somnath",
+   "summary": "Chandrabhaga, near Somnath (Gujarat). Tradition says the stomach of Sati fell here; Shakti: Chandrabhaga, Bhairava: Vakratunda. Details differ between lists.",
+   "significance": "Shakti Peetha",
+   "deity": "Chandrabhaga"
+  },
+  "location": {
+   "state": "గుజరాత్",
+   "place": "Chandrabhaga, near Somnath"
+  },
+  "source": "Original summary from traditional peetha lists",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [
+   "Pithanirnaya Tantra, Tantra Chudamani and Devi Bhagavata tradition; lists differ (51/52/64/108)"
+  ]
+ },
+ {
+  "id": "shakti51-26",
+  "section": "teerthayatra",
+  "category": "shakti51",
+  "kind": "tradition",
+  "te": {
+   "name": "అంబాజీ",
+   "summary": "అంబాజీ — గుజరాత్లో ఉంది. సంప్రదాయంలో సతీదేవి శరీర భాగం (Heart) ఇక్కడ పడిందని చెబుతారు; శక్తి: Amba, భైరవుడు: Batuk. జాబితాలను బట్టి వివరాలు మారవచ్చు.",
+   "significance": "శక్తి పీఠం",
+   "deity": "Amba"
+  },
+  "en": {
+   "name": "Ambaji, Banaskantha",
+   "summary": "Ambaji, Banaskantha (Gujarat). Tradition says the heart of Sati fell here; Shakti: Amba, Bhairava: Batuk. Details differ between lists.",
+   "significance": "Shakti Peetha",
+   "deity": "Amba"
+  },
+  "location": {
+   "state": "గుజరాత్",
+   "place": "Ambaji, Banaskantha"
+  },
+  "source": "Original summary from traditional peetha lists",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [
+   "Pithanirnaya Tantra, Tantra Chudamani and Devi Bhagavata tradition; lists differ (51/52/64/108)"
+  ]
+ },
+ {
+  "id": "shakti51-27",
+  "section": "teerthayatra",
+  "category": "shakti51",
+  "kind": "tradition",
+  "te": {
+   "name": "పుష్కర్ గాయత్రి",
+   "summary": "పుష్కర్ గాయత్రి — రాజస్థాన్లో ఉంది. సంప్రదాయంలో సతీదేవి శరీర భాగం (Wrists) ఇక్కడ పడిందని చెబుతారు; శక్తి: Gayatri, భైరవుడు: Sarvananda. జాబితాలను బట్టి వివరాలు మారవచ్చు.",
+   "significance": "శక్తి పీఠం",
+   "deity": "Gayatri"
+  },
+  "en": {
+   "name": "Gayatri, Pushkar",
+   "summary": "Gayatri, Pushkar (Rajasthan). Tradition says the wrists of Sati fell here; Shakti: Gayatri, Bhairava: Sarvananda. Details differ between lists.",
+   "significance": "Shakti Peetha",
+   "deity": "Gayatri"
+  },
+  "location": {
+   "state": "రాజస్థాన్",
+   "place": "Gayatri, Pushkar"
+  },
+  "source": "Original summary from traditional peetha lists",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [
+   "Pithanirnaya Tantra, Tantra Chudamani and Devi Bhagavata tradition; lists differ (51/52/64/108)"
+  ]
+ },
+ {
+  "id": "shakti51-28",
+  "section": "teerthayatra",
+  "category": "shakti51",
+  "kind": "tradition",
+  "te": {
+   "name": "విరాట్ (భరత్‌పూర్ ప్రాంతం)",
+   "summary": "విరాట్ (భరత్‌పూర్ ప్రాంతం) — రాజస్థాన్లో ఉంది. సంప్రదాయంలో సతీదేవి శరీర భాగం (Toes of the left foot (lists differ)) ఇక్కడ పడిందని చెబుతారు; శక్తి: Ambika, భైరవుడు: Amritesh. జాబితాలను బట్టి వివరాలు మారవచ్చు.",
+   "significance": "శక్తి పీఠం",
+   "deity": "Ambika"
+  },
+  "en": {
+   "name": "Virat, Rajasthan",
+   "summary": "Virat, Rajasthan (Rajasthan). Tradition says the toes of the left foot (lists differ) of Sati fell here; Shakti: Ambika, Bhairava: Amritesh. Details differ between lists.",
+   "significance": "Shakti Peetha",
+   "deity": "Ambika"
+  },
+  "location": {
+   "state": "రాజస్థాన్",
+   "place": "Virat, Rajasthan"
+  },
+  "source": "Original summary from traditional peetha lists",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [
+   "Pithanirnaya Tantra, Tantra Chudamani and Devi Bhagavata tradition; lists differ (51/52/64/108)"
+  ]
+ },
+ {
+  "id": "shakti51-29",
+  "section": "teerthayatra",
+  "category": "shakti51",
+  "kind": "tradition",
+  "te": {
+   "name": "కురుక్షేత్ర స్థాణు",
+   "summary": "కురుక్షేత్ర స్థాణు — హర్యానాలో ఉంది. సంప్రదాయంలో సతీదేవి శరీర భాగం (Ankle bone) ఇక్కడ పడిందని చెబుతారు; శక్తి: Savitri, భైరవుడు: Sthanu. జాబితాలను బట్టి వివరాలు మారవచ్చు.",
+   "significance": "శక్తి పీఠం",
+   "deity": "Savitri"
+  },
+  "en": {
+   "name": "Savitri, Kurukshetra",
+   "summary": "Savitri, Kurukshetra (Haryana). Tradition says the ankle bone of Sati fell here; Shakti: Savitri, Bhairava: Sthanu. Details differ between lists.",
+   "significance": "Shakti Peetha",
+   "deity": "Savitri"
+  },
+  "location": {
+   "state": "హర్యానా",
+   "place": "Savitri, Kurukshetra"
+  },
+  "source": "Original summary from traditional peetha lists",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [
+   "Pithanirnaya Tantra, Tantra Chudamani and Devi Bhagavata tradition; lists differ (51/52/64/108)"
+  ]
+ },
+ {
+  "id": "shakti51-30",
+  "section": "teerthayatra",
+  "category": "shakti51",
+  "kind": "tradition",
+  "te": {
+   "name": "మానస సరోవర్",
+   "summary": "మానస సరోవర్ — టిబెట్లో ఉంది. సంప్రదాయంలో సతీదేవి శరీర భాగం (Right hand) ఇక్కడ పడిందని చెబుతారు; శక్తి: Dakshayani, భైరవుడు: Amar. జాబితాలను బట్టి వివరాలు మారవచ్చు.",
+   "significance": "శక్తి పీఠం",
+   "deity": "Dakshayani"
+  },
+  "en": {
+   "name": "Dakshayani, Manasarovar",
+   "summary": "Dakshayani, Manasarovar (Tibet). Tradition says the right hand of Sati fell here; Shakti: Dakshayani, Bhairava: Amar. Details differ between lists.",
+   "significance": "Shakti Peetha",
+   "deity": "Dakshayani"
+  },
+  "location": {
+   "state": "టిబెట్",
+   "place": "Dakshayani, Manasarovar"
+  },
+  "source": "Original summary from traditional peetha lists",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [
+   "Pithanirnaya Tantra, Tantra Chudamani and Devi Bhagavata tradition; lists differ (51/52/64/108)"
+  ]
+ },
+ {
+  "id": "shakti51-31",
+  "section": "teerthayatra",
+  "category": "shakti51",
+  "kind": "tradition",
+  "te": {
+   "name": "ముక్తినాథ్ గండకి",
+   "summary": "ముక్తినాథ్ గండకి — నేపాల్లో ఉంది. సంప్రదాయంలో సతీదేవి శరీర భాగం (Right cheek / temple) ఇక్కడ పడిందని చెబుతారు; శక్తి: Gandaki Chandi, భైరవుడు: Chakrapani. జాబితాలను బట్టి వివరాలు మారవచ్చు.",
+   "significance": "శక్తి పీఠం",
+   "deity": "Gandaki Chandi"
+  },
+  "en": {
+   "name": "Gandaki, Muktinath",
+   "summary": "Gandaki, Muktinath (Nepal). Tradition says the right cheek / temple of Sati fell here; Shakti: Gandaki Chandi, Bhairava: Chakrapani. Details differ between lists.",
+   "significance": "Shakti Peetha",
+   "deity": "Gandaki Chandi"
+  },
+  "location": {
+   "state": "నేపాల్",
+   "place": "Gandaki, Muktinath"
+  },
+  "source": "Original summary from traditional peetha lists",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [
+   "Pithanirnaya Tantra, Tantra Chudamani and Devi Bhagavata tradition; lists differ (51/52/64/108)"
+  ]
+ },
+ {
+  "id": "shakti51-32",
+  "section": "teerthayatra",
+  "category": "shakti51",
+  "kind": "tradition",
+  "te": {
+   "name": "గుహ్యేశ్వరి",
+   "summary": "గుహ్యేశ్వరి — నేపాల్లో ఉంది. సంప్రదాయంలో సతీదేవి శరీర భాగం (Both knees) ఇక్కడ పడిందని చెబుతారు; శక్తి: Mahashira, భైరవుడు: Kapali. జాబితాలను బట్టి వివరాలు మారవచ్చు.",
+   "significance": "శక్తి పీఠం",
+   "deity": "Mahashira"
+  },
+  "en": {
+   "name": "Guhyeshwari, Pashupatinath",
+   "summary": "Guhyeshwari, Pashupatinath (Nepal). Tradition says the both knees of Sati fell here; Shakti: Mahashira, Bhairava: Kapali. Details differ between lists.",
+   "significance": "Shakti Peetha",
+   "deity": "Mahashira"
+  },
+  "location": {
+   "state": "నేపాల్",
+   "place": "Guhyeshwari, Pashupatinath"
+  },
+  "source": "Original summary from traditional peetha lists",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [
+   "Pithanirnaya Tantra, Tantra Chudamani and Devi Bhagavata tradition; lists differ (51/52/64/108)"
+  ]
+ },
+ {
+  "id": "shakti51-33",
+  "section": "teerthayatra",
+  "category": "shakti51",
+  "kind": "tradition",
+  "te": {
+   "name": "హింగ్లాజ్",
+   "summary": "హింగ్లాజ్ — పాకిస్తాన్ (బలూచిస్తాన్)లో ఉంది. సంప్రదాయంలో సతీదేవి శరీర భాగం (Head / brahmarandhra) ఇక్కడ పడిందని చెబుతారు; శక్తి: Kottari, భైరవుడు: Bhimalochana. జాబితాలను బట్టి వివరాలు మారవచ్చు.",
+   "significance": "శక్తి పీఠం",
+   "deity": "Kottari"
+  },
+  "en": {
+   "name": "Hinglaj",
+   "summary": "Hinglaj (Pakistan (Balochistan)). Tradition says the head / brahmarandhra of Sati fell here; Shakti: Kottari, Bhairava: Bhimalochana. Details differ between lists.",
+   "significance": "Shakti Peetha",
+   "deity": "Kottari"
+  },
+  "location": {
+   "state": "పాకిస్తాన్ (బలూచిస్తాన్)",
+   "place": "Hinglaj"
+  },
+  "source": "Original summary from traditional peetha lists",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [
+   "Pithanirnaya Tantra, Tantra Chudamani and Devi Bhagavata tradition; lists differ (51/52/64/108)"
+  ]
+ },
+ {
+  "id": "shakti51-34",
+  "section": "teerthayatra",
+  "category": "shakti51",
+  "kind": "tradition",
+  "te": {
+   "name": "శ్రీలంక ఇంద్రాక్షి",
+   "summary": "శ్రీలంక ఇంద్రాక్షి — శ్రీలంకలో ఉంది. సంప్రదాయంలో సతీదేవి శరీర భాగం (Anklet) ఇక్కడ పడిందని చెబుతారు; శక్తి: Indrakshi, భైరవుడు: Rakshaseshwara. జాబితాలను బట్టి వివరాలు మారవచ్చు.",
+   "significance": "శక్తి పీఠం",
+   "deity": "Indrakshi"
+  },
+  "en": {
+   "name": "Indrakshi, Nainativu / Trincomalee (lists differ)",
+   "summary": "Indrakshi, Nainativu / Trincomalee (lists differ) (Sri Lanka). Tradition says the anklet of Sati fell here; Shakti: Indrakshi, Bhairava: Rakshaseshwara. Details differ between lists.",
+   "significance": "Shakti Peetha",
+   "deity": "Indrakshi"
+  },
+  "location": {
+   "state": "శ్రీలంక",
+   "place": "Indrakshi, Nainativu / Trincomalee (lists differ)"
+  },
+  "source": "Original summary from traditional peetha lists",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [
+   "Pithanirnaya Tantra, Tantra Chudamani and Devi Bhagavata tradition; lists differ (51/52/64/108)"
+  ]
+ },
+ {
+  "id": "shakti51-35",
+  "section": "teerthayatra",
+  "category": "shakti51",
+  "kind": "tradition",
+  "te": {
+   "name": "యశోరేశ్వరి",
+   "summary": "యశోరేశ్వరి — బంగ్లాదేశ్లో ఉంది. సంప్రదాయంలో సతీదేవి శరీర భాగం (Palms and soles) ఇక్కడ పడిందని చెబుతారు; శక్తి: Yashoreshwari, భైరవుడు: Chanda. జాబితాలను బట్టి వివరాలు మారవచ్చు.",
+   "significance": "శక్తి పీఠం",
+   "deity": "Yashoreshwari"
+  },
+  "en": {
+   "name": "Jessoreshwari, Jessore",
+   "summary": "Jessoreshwari, Jessore (Bangladesh). Tradition says the palms and soles of Sati fell here; Shakti: Yashoreshwari, Bhairava: Chanda. Details differ between lists.",
+   "significance": "Shakti Peetha",
+   "deity": "Yashoreshwari"
+  },
+  "location": {
+   "state": "బంగ్లాదేశ్",
+   "place": "Jessoreshwari, Jessore"
+  },
+  "source": "Original summary from traditional peetha lists",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [
+   "Pithanirnaya Tantra, Tantra Chudamani and Devi Bhagavata tradition; lists differ (51/52/64/108)"
+  ]
+ },
+ {
+  "id": "shakti51-36",
+  "section": "teerthayatra",
+  "category": "shakti51",
+  "kind": "tradition",
+  "te": {
+   "name": "చట్టల్ భవానీ",
+   "summary": "చట్టల్ భవానీ — బంగ్లాదేశ్లో ఉంది. సంప్రదాయంలో సతీదేవి శరీర భాగం (Right arm) ఇక్కడ పడిందని చెబుతారు; శక్తి: Bhavani, భైరవుడు: Chandrashekhar. జాబితాలను బట్టి వివరాలు మారవచ్చు.",
+   "significance": "శక్తి పీఠం",
+   "deity": "Bhavani"
+  },
+  "en": {
+   "name": "Bhawani, Chittagong",
+   "summary": "Bhawani, Chittagong (Bangladesh). Tradition says the right arm of Sati fell here; Shakti: Bhavani, Bhairava: Chandrashekhar. Details differ between lists.",
+   "significance": "Shakti Peetha",
+   "deity": "Bhavani"
+  },
+  "location": {
+   "state": "బంగ్లాదేశ్",
+   "place": "Bhawani, Chittagong"
+  },
+  "source": "Original summary from traditional peetha lists",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [
+   "Pithanirnaya Tantra, Tantra Chudamani and Devi Bhagavata tradition; lists differ (51/52/64/108)"
+  ]
+ },
+ {
+  "id": "shakti51-37",
+  "section": "teerthayatra",
+  "category": "shakti51",
+  "kind": "tradition",
+  "te": {
+   "name": "సుగంధ",
+   "summary": "సుగంధ — బంగ్లాదేశ్లో ఉంది. సంప్రదాయంలో సతీదేవి శరీర భాగం (Nose) ఇక్కడ పడిందని చెబుతారు; శక్తి: Sunanda, భైరవుడు: Tryambaka. జాబితాలను బట్టి వివరాలు మారవచ్చు.",
+   "significance": "శక్తి పీఠం",
+   "deity": "Sunanda"
+  },
+  "en": {
+   "name": "Sugandha, Shikarpur",
+   "summary": "Sugandha, Shikarpur (Bangladesh). Tradition says the nose of Sati fell here; Shakti: Sunanda, Bhairava: Tryambaka. Details differ between lists.",
+   "significance": "Shakti Peetha",
+   "deity": "Sunanda"
+  },
+  "location": {
+   "state": "బంగ్లాదేశ్",
+   "place": "Sugandha, Shikarpur"
+  },
+  "source": "Original summary from traditional peetha lists",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [
+   "Pithanirnaya Tantra, Tantra Chudamani and Devi Bhagavata tradition; lists differ (51/52/64/108)"
+  ]
+ },
+ {
+  "id": "shakti51-38",
+  "section": "teerthayatra",
+  "category": "shakti51",
+  "kind": "tradition",
+  "te": {
+   "name": "జయంతి",
+   "summary": "జయంతి — మేఘాలయలో ఉంది. సంప్రదాయంలో సతీదేవి శరీర భాగం (Left thigh) ఇక్కడ పడిందని చెబుతారు; శక్తి: Jayanti, భైరవుడు: Kramadishwara. జాబితాలను బట్టి వివరాలు మారవచ్చు.",
+   "significance": "శక్తి పీఠం",
+   "deity": "Jayanti"
+  },
+  "en": {
+   "name": "Jayanti, Nartiang",
+   "summary": "Jayanti, Nartiang (Meghalaya). Tradition says the left thigh of Sati fell here; Shakti: Jayanti, Bhairava: Kramadishwara. Details differ between lists.",
+   "significance": "Shakti Peetha",
+   "deity": "Jayanti"
+  },
+  "location": {
+   "state": "మేఘాలయ",
+   "place": "Jayanti, Nartiang"
+  },
+  "source": "Original summary from traditional peetha lists",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [
+   "Pithanirnaya Tantra, Tantra Chudamani and Devi Bhagavata tradition; lists differ (51/52/64/108)"
+  ]
+ },
+ {
+  "id": "shakti51-39",
+  "section": "teerthayatra",
+  "category": "shakti51",
+  "kind": "tradition",
+  "te": {
+   "name": "త్రిపురసుందరి",
+   "summary": "త్రిపురసుందరి — త్రిపురలో ఉంది. సంప్రదాయంలో సతీదేవి శరీర భాగం (Right foot) ఇక్కడ పడిందని చెబుతారు; శక్తి: Tripura Sundari, భైరవుడు: Tripuresh. జాబితాలను బట్టి వివరాలు మారవచ్చు.",
+   "significance": "శక్తి పీఠం",
+   "deity": "Tripura Sundari"
+  },
+  "en": {
+   "name": "Tripura Sundari, Udaipur",
+   "summary": "Tripura Sundari, Udaipur (Tripura). Tradition says the right foot of Sati fell here; Shakti: Tripura Sundari, Bhairava: Tripuresh. Details differ between lists.",
+   "significance": "Shakti Peetha",
+   "deity": "Tripura Sundari"
+  },
+  "location": {
+   "state": "త్రిపుర",
+   "place": "Tripura Sundari, Udaipur"
+  },
+  "source": "Original summary from traditional peetha lists",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [
+   "Pithanirnaya Tantra, Tantra Chudamani and Devi Bhagavata tradition; lists differ (51/52/64/108)"
+  ]
+ },
+ {
+  "id": "shakti51-40",
+  "section": "teerthayatra",
+  "category": "shakti51",
+  "kind": "tradition",
+  "te": {
+   "name": "శ్రీ పర్వత",
+   "summary": "శ్రీ పర్వత — లద్దాఖ్ (జాబితాలను బట్టి)లో ఉంది. సంప్రదాయంలో సతీదేవి శరీర భాగం (Right anklet (lists differ)) ఇక్కడ పడిందని చెబుతారు; శక్తి: Sri Sundari, భైరవుడు: Sundarananda. జాబితాలను బట్టి వివరాలు మారవచ్చు.",
+   "significance": "శక్తి పీఠం",
+   "deity": "Sri Sundari"
+  },
+  "en": {
+   "name": "Sri Parvat (Ladakh in some lists)",
+   "summary": "Sri Parvat (Ladakh in some lists) (Ladakh (in some lists)). Tradition says the right anklet (lists differ) of Sati fell here; Shakti: Sri Sundari, Bhairava: Sundarananda. Details differ between lists.",
+   "significance": "Shakti Peetha",
+   "deity": "Sri Sundari"
+  },
+  "location": {
+   "state": "లద్దాఖ్ (జాబితాలను బట్టి)",
+   "place": "Sri Parvat (Ladakh in some lists)"
+  },
+  "source": "Original summary from traditional peetha lists",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [
+   "Pithanirnaya Tantra, Tantra Chudamani and Devi Bhagavata tradition; lists differ (51/52/64/108)"
+  ]
+ },
+ {
+  "id": "shakti51-41",
+  "section": "teerthayatra",
+  "category": "shakti51",
+  "kind": "tradition",
+  "te": {
+   "name": "అమర్‌నాథ్ మహామాయ",
+   "summary": "అమర్‌నాథ్ మహామాయ — జమ్మూ కశ్మీర్లో ఉంది. సంప్రదాయంలో సతీదేవి శరీర భాగం (Throat) ఇక్కడ పడిందని చెబుతారు; శక్తి: Mahamaya, భైరవుడు: Trisandhyeshwara. జాబితాలను బట్టి వివరాలు మారవచ్చు.",
+   "significance": "శక్తి పీఠం",
+   "deity": "Mahamaya"
+  },
+  "en": {
+   "name": "Mahamaya, Amarnath",
+   "summary": "Mahamaya, Amarnath (Jammu and Kashmir). Tradition says the throat of Sati fell here; Shakti: Mahamaya, Bhairava: Trisandhyeshwara. Details differ between lists.",
+   "significance": "Shakti Peetha",
+   "deity": "Mahamaya"
+  },
+  "location": {
+   "state": "జమ్మూ కశ్మీర్",
+   "place": "Mahamaya, Amarnath"
+  },
+  "source": "Original summary from traditional peetha lists",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [
+   "Pithanirnaya Tantra, Tantra Chudamani and Devi Bhagavata tradition; lists differ (51/52/64/108)"
+  ]
+ },
+ {
+  "id": "shakti51-42",
+  "section": "teerthayatra",
+  "category": "shakti51",
+  "kind": "tradition",
+  "te": {
+   "name": "కర్ణాట (జ్వాల)",
+   "summary": "కర్ణాట (జ్వాల) — హిమాచల్ ప్రదేశ్లో ఉంది. సంప్రదాయంలో సతీదేవి శరీర భాగం (Both ears) ఇక్కడ పడిందని చెబుతారు; శక్తి: Jai Durga, భైరవుడు: Abhiru. జాబితాలను బట్టి వివరాలు మారవచ్చు.",
+   "significance": "శక్తి పీఠం",
+   "deity": "Jai Durga"
+  },
+  "en": {
+   "name": "Karnat (Kangra in some lists)",
+   "summary": "Karnat (Kangra in some lists) (Himachal Pradesh). Tradition says the both ears of Sati fell here; Shakti: Jai Durga, Bhairava: Abhiru. Details differ between lists.",
+   "significance": "Shakti Peetha",
+   "deity": "Jai Durga"
+  },
+  "location": {
+   "state": "హిమాచల్ ప్రదేశ్",
+   "place": "Karnat (Kangra in some lists)"
+  },
+  "source": "Original summary from traditional peetha lists",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [
+   "Pithanirnaya Tantra, Tantra Chudamani and Devi Bhagavata tradition; lists differ (51/52/64/108)"
+  ]
+ },
+ {
+  "id": "shakti51-43",
+  "section": "teerthayatra",
+  "category": "shakti51",
+  "kind": "tradition",
+  "te": {
+   "name": "కలమాధవ్",
+   "summary": "కలమాధవ్ — మధ్యప్రదేశ్లో ఉంది. సంప్రదాయంలో సతీదేవి శరీర భాగం (Left buttock) ఇక్కడ పడిందని చెబుతారు; శక్తి: Kali (Son), భైరవుడు: Asitanga. జాబితాలను బట్టి వివరాలు మారవచ్చు.",
+   "significance": "శక్తి పీఠం",
+   "deity": "Kali (Son)"
+  },
+  "en": {
+   "name": "Kalmadhav, Amarkantak (Son Shaktipeeth)",
+   "summary": "Kalmadhav, Amarkantak (Son Shaktipeeth) (Madhya Pradesh). Tradition says the left buttock of Sati fell here; Shakti: Kali (Son), Bhairava: Asitanga. Details differ between lists.",
+   "significance": "Shakti Peetha",
+   "deity": "Kali (Son)"
+  },
+  "location": {
+   "state": "మధ్యప్రదేశ్",
+   "place": "Kalmadhav, Amarkantak (Son Shaktipeeth)"
+  },
+  "source": "Original summary from traditional peetha lists",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [
+   "Pithanirnaya Tantra, Tantra Chudamani and Devi Bhagavata tradition; lists differ (51/52/64/108)"
+  ]
+ },
+ {
+  "id": "shakti51-44",
+  "section": "teerthayatra",
+  "category": "shakti51",
+  "kind": "tradition",
+  "te": {
+   "name": "నర్మదా శోణాక్షి",
+   "summary": "నర్మదా శోణాక్షి — మధ్యప్రదేశ్లో ఉంది. సంప్రదాయంలో సతీదేవి శరీర భాగం (Right buttock) ఇక్కడ పడిందని చెబుతారు; శక్తి: Narmada, భైరవుడు: Bhadrasen. జాబితాలను బట్టి వివరాలు మారవచ్చు.",
+   "significance": "శక్తి పీఠం",
+   "deity": "Narmada"
+  },
+  "en": {
+   "name": "Shondesh, Amarkantak",
+   "summary": "Shondesh, Amarkantak (Madhya Pradesh). Tradition says the right buttock of Sati fell here; Shakti: Narmada, Bhairava: Bhadrasen. Details differ between lists.",
+   "significance": "Shakti Peetha",
+   "deity": "Narmada"
+  },
+  "location": {
+   "state": "మధ్యప్రదేశ్",
+   "place": "Shondesh, Amarkantak"
+  },
+  "source": "Original summary from traditional peetha lists",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [
+   "Pithanirnaya Tantra, Tantra Chudamani and Devi Bhagavata tradition; lists differ (51/52/64/108)"
+  ]
+ },
+ {
+  "id": "shakti51-45",
+  "section": "teerthayatra",
+  "category": "shakti51",
+  "kind": "tradition",
+  "te": {
+   "name": "రత్నావళి",
+   "summary": "రత్నావళి — పశ్చిమ బెంగాల్లో ఉంది. సంప్రదాయంలో సతీదేవి శరీర భాగం (Right shoulder) ఇక్కడ పడిందని చెబుతారు; శక్తి: Kumari, భైరవుడు: Ghanteshwara. జాబితాలను బట్టి వివరాలు మారవచ్చు.",
+   "significance": "శక్తి పీఠం",
+   "deity": "Kumari"
+  },
+  "en": {
+   "name": "Ratnavali, Khanakul",
+   "summary": "Ratnavali, Khanakul (West Bengal). Tradition says the right shoulder of Sati fell here; Shakti: Kumari, Bhairava: Ghanteshwara. Details differ between lists.",
+   "significance": "Shakti Peetha",
+   "deity": "Kumari"
+  },
+  "location": {
+   "state": "పశ్చిమ బెంగాల్",
+   "place": "Ratnavali, Khanakul"
+  },
+  "source": "Original summary from traditional peetha lists",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [
+   "Pithanirnaya Tantra, Tantra Chudamani and Devi Bhagavata tradition; lists differ (51/52/64/108)"
+  ]
+ },
+ {
+  "id": "shakti51-46",
+  "section": "teerthayatra",
+  "category": "shakti51",
+  "kind": "tradition",
+  "te": {
+   "name": "విభాష్",
+   "summary": "విభాష్ — పశ్చిమ బెంగాల్లో ఉంది. సంప్రదాయంలో సతీదేవి శరీర భాగం (Left ankle) ఇక్కడ పడిందని చెబుతారు; శక్తి: Kapalini (Bhimarupa), భైరవుడు: Sarvananda. జాబితాలను బట్టి వివరాలు మారవచ్చు.",
+   "significance": "శక్తి పీఠం",
+   "deity": "Kapalini (Bhimarupa)"
+  },
+  "en": {
+   "name": "Vibhasha, Tamluk",
+   "summary": "Vibhasha, Tamluk (West Bengal). Tradition says the left ankle of Sati fell here; Shakti: Kapalini (Bhimarupa), Bhairava: Sarvananda. Details differ between lists.",
+   "significance": "Shakti Peetha",
+   "deity": "Kapalini (Bhimarupa)"
+  },
+  "location": {
+   "state": "పశ్చిమ బెంగాల్",
+   "place": "Vibhasha, Tamluk"
+  },
+  "source": "Original summary from traditional peetha lists",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [
+   "Pithanirnaya Tantra, Tantra Chudamani and Devi Bhagavata tradition; lists differ (51/52/64/108)"
+  ]
+ },
+ {
+  "id": "shakti51-47",
+  "section": "teerthayatra",
+  "category": "shakti51",
+  "kind": "tradition",
+  "te": {
+   "name": "ఉజానీ మంగళచండి",
+   "summary": "ఉజానీ మంగళచండి — పశ్చిమ బెంగాల్లో ఉంది. సంప్రదాయంలో సతీదేవి శరీర భాగం (Right wrist) ఇక్కడ పడిందని చెబుతారు; శక్తి: Mangal Chandika, భైరవుడు: Kapilambar. జాబితాలను బట్టి వివరాలు మారవచ్చు.",
+   "significance": "శక్తి పీఠం",
+   "deity": "Mangal Chandika"
+  },
+  "en": {
+   "name": "Mangal Chandi, Ujani",
+   "summary": "Mangal Chandi, Ujani (West Bengal). Tradition says the right wrist of Sati fell here; Shakti: Mangal Chandika, Bhairava: Kapilambar. Details differ between lists.",
+   "significance": "Shakti Peetha",
+   "deity": "Mangal Chandika"
+  },
+  "location": {
+   "state": "పశ్చిమ బెంగాల్",
+   "place": "Mangal Chandi, Ujani"
+  },
+  "source": "Original summary from traditional peetha lists",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [
+   "Pithanirnaya Tantra, Tantra Chudamani and Devi Bhagavata tradition; lists differ (51/52/64/108)"
+  ]
+ },
+ {
+  "id": "shakti51-48",
+  "section": "teerthayatra",
+  "category": "shakti51",
+  "kind": "tradition",
+  "te": {
+   "name": "విరజా (జాజ్‌పూర్)",
+   "summary": "విరజా (జాజ్‌పూర్) — ఒడిశాలో ఉంది. సంప్రదాయంలో సతీదేవి శరీర భాగం (Navel (lists differ)) ఇక్కడ పడిందని చెబుతారు; శక్తి: Biraja / Girija, భైరవుడు: Jagannath. జాబితాలను బట్టి వివరాలు మారవచ్చు.",
+   "significance": "శక్తి పీఠం",
+   "deity": "Biraja / Girija"
+  },
+  "en": {
+   "name": "Biraja, Jajpur",
+   "summary": "Biraja, Jajpur (Odisha). Tradition says the navel (lists differ) of Sati fell here; Shakti: Biraja / Girija, Bhairava: Jagannath. Details differ between lists.",
+   "significance": "Shakti Peetha",
+   "deity": "Biraja / Girija"
+  },
+  "location": {
+   "state": "ఒడిశా",
+   "place": "Biraja, Jajpur"
+  },
+  "source": "Original summary from traditional peetha lists",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [
+   "Pithanirnaya Tantra, Tantra Chudamani and Devi Bhagavata tradition; lists differ (51/52/64/108)"
+  ]
+ },
+ {
+  "id": "shakti51-49",
+  "section": "teerthayatra",
+  "category": "shakti51",
+  "kind": "tradition",
+  "te": {
+   "name": "జనస్థాన్ భ్రామరి",
+   "summary": "జనస్థాన్ భ్రామరి — మహారాష్ట్రలో ఉంది. సంప్రదాయంలో సతీదేవి శరీర భాగం (Chin) ఇక్కడ పడిందని చెబుతారు; శక్తి: Bhramari, భైరవుడు: Vikritaksha. జాబితాలను బట్టి వివరాలు మారవచ్చు.",
+   "significance": "శక్తి పీఠం",
+   "deity": "Bhramari"
+  },
+  "en": {
+   "name": "Bhramari, Nashik (Panchavati)",
+   "summary": "Bhramari, Nashik (Panchavati) (Maharashtra). Tradition says the chin of Sati fell here; Shakti: Bhramari, Bhairava: Vikritaksha. Details differ between lists.",
+   "significance": "Shakti Peetha",
+   "deity": "Bhramari"
+  },
+  "location": {
+   "state": "మహారాష్ట్ర",
+   "place": "Bhramari, Nashik (Panchavati)"
+  },
+  "source": "Original summary from traditional peetha lists",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [
+   "Pithanirnaya Tantra, Tantra Chudamani and Devi Bhagavata tradition; lists differ (51/52/64/108)"
+  ]
+ },
+ {
+  "id": "shakti51-50",
+  "section": "teerthayatra",
+  "category": "shakti51",
+  "kind": "tradition",
+  "te": {
+   "name": "కర్ణాటక కొప్పర్ (కర్ణాట) / శృంఖల",
+   "summary": "కర్ణాటక కొప్పర్ (కర్ణాట) / శృంఖల — పశ్చిమ బెంగాల్లో ఉంది. సంప్రదాయంలో సతీదేవి శరీర భాగం (Stomach (lists differ)) ఇక్కడ పడిందని చెబుతారు; శక్తి: Shrinkhala, భైరవుడు: Kalabhairava. జాబితాలను బట్టి వివరాలు మారవచ్చు.",
+   "significance": "శక్తి పీఠం",
+   "deity": "Shrinkhala"
+  },
+  "en": {
+   "name": "Shrinkhala (Pradyumna Nagar, Bengal in lists)",
+   "summary": "Shrinkhala (Pradyumna Nagar, Bengal in lists) (West Bengal). Tradition says the stomach (lists differ) of Sati fell here; Shakti: Shrinkhala, Bhairava: Kalabhairava. Details differ between lists.",
+   "significance": "Shakti Peetha",
+   "deity": "Shrinkhala"
+  },
+  "location": {
+   "state": "పశ్చిమ బెంగాల్",
+   "place": "Shrinkhala (Pradyumna Nagar, Bengal in lists)"
+  },
+  "source": "Original summary from traditional peetha lists",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [
+   "Pithanirnaya Tantra, Tantra Chudamani and Devi Bhagavata tradition; lists differ (51/52/64/108)"
+  ]
+ },
+ {
+  "id": "shakti51-51",
+  "section": "teerthayatra",
+  "category": "shakti51",
+  "kind": "tradition",
+  "te": {
+   "name": "చాముండేశ్వరి",
+   "summary": "చాముండేశ్వరి — కర్ణాటకలో ఉంది. సంప్రదాయంలో సతీదేవి శరీర భాగం (Hair (lists differ)) ఇక్కడ పడిందని చెబుతారు; శక్తి: Chamundeshwari, భైరవుడు: Kala Bhairava. జాబితాలను బట్టి వివరాలు మారవచ్చు.",
+   "significance": "శక్తి పీఠం",
+   "deity": "Chamundeshwari"
+  },
+  "en": {
+   "name": "Chamundeshwari (Krouncha / Mysuru; lists differ)",
+   "summary": "Chamundeshwari (Krouncha / Mysuru; lists differ) (Karnataka). Tradition says the hair (lists differ) of Sati fell here; Shakti: Chamundeshwari, Bhairava: Kala Bhairava. Details differ between lists.",
+   "significance": "Shakti Peetha",
+   "deity": "Chamundeshwari"
+  },
+  "location": {
+   "state": "కర్ణాటక",
+   "place": "Chamundeshwari (Krouncha / Mysuru; lists differ)"
+  },
+  "source": "Original summary from traditional peetha lists",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [
+   "Pithanirnaya Tantra, Tantra Chudamani and Devi Bhagavata tradition; lists differ (51/52/64/108)"
+  ]
+ },
+ {
+  "id": "divya-1",
+  "section": "teerthayatra",
+  "category": "divyadesam",
+  "kind": "tradition",
+  "te": {
+   "name": "శ్రీరంగం",
+   "summary": "శ్రీరంగం ఆళ్వారుల పాశురాలలో కీర్తించబడిన 108 దివ్య దేశాలలో ఒకటి. స్థానం: తిరుచిరాపల్లి, తమిళనాడు. మూల దైవం: రంగనాథుడు.",
+   "significance": "దివ్య దేశం",
+   "deity": "రంగనాథుడు"
+  },
+  "en": {
+   "name": "Srirangam",
+   "summary": "Srirangam is one of the 108 Divya Desams praised in the hymns of the Alvars. Location: Tiruchirappalli, Tamil Nadu. Main deity: Ranganatha. Region group: Chola Nadu.",
+   "significance": "Divya Desam",
+   "deity": "Ranganatha"
+  },
+  "location": {
+   "state": "తిరుచిరాపల్లి, తమిళనాడు",
+   "place": "తిరుచిరాపల్లి, తమిళనాడు"
+  },
+  "source": "Original summary from the traditional Divya Desam list",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [
+   "Nalayira Divya Prabandham (hymns of the Alvars)"
+  ]
+ },
+ {
+  "id": "divya-2",
+  "section": "teerthayatra",
+  "category": "divyadesam",
+  "kind": "tradition",
+  "te": {
+   "name": "తిరువెంకటం (తిరుమల)",
+   "summary": "తిరువెంకటం (తిరుమల) ఆళ్వారుల పాశురాలలో కీర్తించబడిన 108 దివ్య దేశాలలో ఒకటి. స్థానం: తిరుపతి జిల్లా, ఆంధ్రప్రదేశ్. మూల దైవం: శ్రీ వెంకటేశ్వరుడు.",
+   "significance": "దివ్య దేశం",
+   "deity": "శ్రీ వెంకటేశ్వరుడు"
+  },
+  "en": {
+   "name": "Thiruvenkatam (Tirumala)",
+   "summary": "Thiruvenkatam (Tirumala) is one of the 108 Divya Desams praised in the hymns of the Alvars. Location: Tirupati district, Andhra Pradesh. Main deity: Sri Venkateswara. Region group: Tondai Nadu.",
+   "significance": "Divya Desam",
+   "deity": "Sri Venkateswara"
+  },
+  "location": {
+   "state": "తిరుపతి జిల్లా, ఆంధ్రప్రదేశ్",
+   "place": "తిరుపతి జిల్లా, ఆంధ్రప్రదేశ్"
+  },
+  "source": "Original summary from the traditional Divya Desam list",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [
+   "Nalayira Divya Prabandham (hymns of the Alvars)"
+  ]
+ },
+ {
+  "id": "divya-3",
+  "section": "teerthayatra",
+  "category": "divyadesam",
+  "kind": "tradition",
+  "te": {
+   "name": "కాంచీపురం ఉలగళంద పెరుమాళ్",
+   "summary": "కాంచీపురం ఉలగళంద పెరుమాళ్ ఆళ్వారుల పాశురాలలో కీర్తించబడిన 108 దివ్య దేశాలలో ఒకటి. స్థానం: కాంచీపురం, తమిళనాడు. మూల దైవం: త్రివిక్రముడు.",
+   "significance": "దివ్య దేశం",
+   "deity": "త్రివిక్రముడు"
+  },
+  "en": {
+   "name": "Thiru Ooragam / Ulagalanda Perumal, Kanchipuram",
+   "summary": "Thiru Ooragam / Ulagalanda Perumal, Kanchipuram is one of the 108 Divya Desams praised in the hymns of the Alvars. Location: Kanchipuram, Tamil Nadu. Main deity: Trivikrama. Region group: Tondai Nadu.",
+   "significance": "Divya Desam",
+   "deity": "Trivikrama"
+  },
+  "location": {
+   "state": "కాంచీపురం, తమిళనాడు",
+   "place": "కాంచీపురం, తమిళనాడు"
+  },
+  "source": "Original summary from the traditional Divya Desam list",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [
+   "Nalayira Divya Prabandham (hymns of the Alvars)"
+  ]
+ },
+ {
+  "id": "divya-4",
+  "section": "teerthayatra",
+  "category": "divyadesam",
+  "kind": "tradition",
+  "te": {
+   "name": "వరదరాజ పెరుమాళ్, కాంచీపురం",
+   "summary": "వరదరాజ పెరుమాళ్, కాంచీపురం ఆళ్వారుల పాశురాలలో కీర్తించబడిన 108 దివ్య దేశాలలో ఒకటి. స్థానం: కాంచీపురం, తమిళనాడు. మూల దైవం: వరదరాజస్వామి.",
+   "significance": "దివ్య దేశం",
+   "deity": "వరదరాజస్వామి"
+  },
+  "en": {
+   "name": "Varadaraja Perumal, Kanchipuram (Attiyur)",
+   "summary": "Varadaraja Perumal, Kanchipuram (Attiyur) is one of the 108 Divya Desams praised in the hymns of the Alvars. Location: Kanchipuram, Tamil Nadu. Main deity: Varadaraja. Region group: Tondai Nadu.",
+   "significance": "Divya Desam",
+   "deity": "Varadaraja"
+  },
+  "location": {
+   "state": "కాంచీపురం, తమిళనాడు",
+   "place": "కాంచీపురం, తమిళనాడు"
+  },
+  "source": "Original summary from the traditional Divya Desam list",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [
+   "Nalayira Divya Prabandham (hymns of the Alvars)"
+  ]
+ },
+ {
+  "id": "divya-5",
+  "section": "teerthayatra",
+  "category": "divyadesam",
+  "kind": "tradition",
+  "te": {
+   "name": "తిరువల్లిక్కేణి",
+   "summary": "తిరువల్లిక్కేణి ఆళ్వారుల పాశురాలలో కీర్తించబడిన 108 దివ్య దేశాలలో ఒకటి. స్థానం: చెన్నై, తమిళనాడు. మూల దైవం: పార్థసారథి.",
+   "significance": "దివ్య దేశం",
+   "deity": "పార్థసారథి"
+  },
+  "en": {
+   "name": "Thiruvallikeni (Parthasarathy)",
+   "summary": "Thiruvallikeni (Parthasarathy) is one of the 108 Divya Desams praised in the hymns of the Alvars. Location: Chennai, Tamil Nadu. Main deity: Parthasarathy. Region group: Tondai Nadu.",
+   "significance": "Divya Desam",
+   "deity": "Parthasarathy"
+  },
+  "location": {
+   "state": "చెన్నై, తమిళనాడు",
+   "place": "చెన్నై, తమిళనాడు"
+  },
+  "source": "Original summary from the traditional Divya Desam list",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [
+   "Nalayira Divya Prabandham (hymns of the Alvars)"
+  ]
+ },
+ {
+  "id": "divya-6",
+  "section": "teerthayatra",
+  "category": "divyadesam",
+  "kind": "tradition",
+  "te": {
+   "name": "అహోబిలం",
+   "summary": "అహోబిలం ఆళ్వారుల పాశురాలలో కీర్తించబడిన 108 దివ్య దేశాలలో ఒకటి. స్థానం: నంద్యాల జిల్లా, ఆంధ్రప్రదేశ్. మూల దైవం: నరసింహుడు.",
+   "significance": "దివ్య దేశం",
+   "deity": "నరసింహుడు"
+  },
+  "en": {
+   "name": "Ahobilam",
+   "summary": "Ahobilam is one of the 108 Divya Desams praised in the hymns of the Alvars. Location: Nandyal district, Andhra Pradesh. Main deity: Narasimha. Region group: North (Vada Nadu).",
+   "significance": "Divya Desam",
+   "deity": "Narasimha"
+  },
+  "location": {
+   "state": "నంద్యాల జిల్లా, ఆంధ్రప్రదేశ్",
+   "place": "నంద్యాల జిల్లా, ఆంధ్రప్రదేశ్"
+  },
+  "source": "Original summary from the traditional Divya Desam list",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [
+   "Nalayira Divya Prabandham (hymns of the Alvars)"
+  ]
+ },
+ {
+  "id": "divya-7",
+  "section": "teerthayatra",
+  "category": "divyadesam",
+  "kind": "tradition",
+  "te": {
+   "name": "తిరువనంతపురం",
+   "summary": "తిరువనంతపురం ఆళ్వారుల పాశురాలలో కీర్తించబడిన 108 దివ్య దేశాలలో ఒకటి. స్థానం: కేరళ. మూల దైవం: అనంత పద్మనాభస్వామి.",
+   "significance": "దివ్య దేశం",
+   "deity": "అనంత పద్మనాభస్వామి"
+  },
+  "en": {
+   "name": "Thiruvananthapuram",
+   "summary": "Thiruvananthapuram is one of the 108 Divya Desams praised in the hymns of the Alvars. Location: Kerala. Main deity: Ananta Padmanabhaswamy. Region group: Malai Nadu.",
+   "significance": "Divya Desam",
+   "deity": "Ananta Padmanabhaswamy"
+  },
+  "location": {
+   "state": "కేరళ",
+   "place": "కేరళ"
+  },
+  "source": "Original summary from the traditional Divya Desam list",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [
+   "Nalayira Divya Prabandham (hymns of the Alvars)"
+  ]
+ },
+ {
+  "id": "divya-8",
+  "section": "teerthayatra",
+  "category": "divyadesam",
+  "kind": "tradition",
+  "te": {
+   "name": "కుంభకోణం సారంగపాణి",
+   "summary": "కుంభకోణం సారంగపాణి ఆళ్వారుల పాశురాలలో కీర్తించబడిన 108 దివ్య దేశాలలో ఒకటి. స్థానం: కుంభకోణం, తమిళనాడు. మూల దైవం: సారంగపాణి.",
+   "significance": "దివ్య దేశం",
+   "deity": "సారంగపాణి"
+  },
+  "en": {
+   "name": "Thirukkudanthai (Sarangapani)",
+   "summary": "Thirukkudanthai (Sarangapani) is one of the 108 Divya Desams praised in the hymns of the Alvars. Location: Kumbakonam, Tamil Nadu. Main deity: Sarangapani. Region group: Chola Nadu.",
+   "significance": "Divya Desam",
+   "deity": "Sarangapani"
+  },
+  "location": {
+   "state": "కుంభకోణం, తమిళనాడు",
+   "place": "కుంభకోణం, తమిళనాడు"
+  },
+  "source": "Original summary from the traditional Divya Desam list",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [
+   "Nalayira Divya Prabandham (hymns of the Alvars)"
+  ]
+ },
+ {
+  "id": "divya-9",
+  "section": "teerthayatra",
+  "category": "divyadesam",
+  "kind": "tradition",
+  "te": {
+   "name": "శ్రీవిల్లిపుత్తూరు",
+   "summary": "శ్రీవిల్లిపుత్తూరు ఆళ్వారుల పాశురాలలో కీర్తించబడిన 108 దివ్య దేశాలలో ఒకటి. స్థానం: విరుదునగర్ జిల్లా, తమిళనాడు. మూల దైవం: వటపత్రశాయి, ఆండాళ్.",
+   "significance": "దివ్య దేశం",
+   "deity": "వటపత్రశాయి, ఆండాళ్"
+  },
+  "en": {
+   "name": "Srivilliputhur",
+   "summary": "Srivilliputhur is one of the 108 Divya Desams praised in the hymns of the Alvars. Location: Virudhunagar district, Tamil Nadu. Main deity: Vatapatrasayi and Andal. Region group: Pandya Nadu.",
+   "significance": "Divya Desam",
+   "deity": "Vatapatrasayi and Andal"
+  },
+  "location": {
+   "state": "విరుదునగర్ జిల్లా, తమిళనాడు",
+   "place": "విరుదునగర్ జిల్లా, తమిళనాడు"
+  },
+  "source": "Original summary from the traditional Divya Desam list",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [
+   "Nalayira Divya Prabandham (hymns of the Alvars)"
+  ]
+ },
+ {
+  "id": "divya-10",
+  "section": "teerthayatra",
+  "category": "divyadesam",
+  "kind": "tradition",
+  "te": {
+   "name": "మధురై కూడల్ అళగర్",
+   "summary": "మధురై కూడల్ అళగర్ ఆళ్వారుల పాశురాలలో కీర్తించబడిన 108 దివ్య దేశాలలో ఒకటి. స్థానం: మధురై, తమిళనాడు. మూల దైవం: కూడల్ అళగర్.",
+   "significance": "దివ్య దేశం",
+   "deity": "కూడల్ అళగర్"
+  },
+  "en": {
+   "name": "Koodal Azhagar, Madurai",
+   "summary": "Koodal Azhagar, Madurai is one of the 108 Divya Desams praised in the hymns of the Alvars. Location: Madurai, Tamil Nadu. Main deity: Koodal Azhagar. Region group: Pandya Nadu.",
+   "significance": "Divya Desam",
+   "deity": "Koodal Azhagar"
+  },
+  "location": {
+   "state": "మధురై, తమిళనాడు",
+   "place": "మధురై, తమిళనాడు"
+  },
+  "source": "Original summary from the traditional Divya Desam list",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [
+   "Nalayira Divya Prabandham (hymns of the Alvars)"
+  ]
+ },
+ {
+  "id": "divya-11",
+  "section": "teerthayatra",
+  "category": "divyadesam",
+  "kind": "tradition",
+  "te": {
+   "name": "అళగర్ కోయిల్",
+   "summary": "అళగర్ కోయిల్ ఆళ్వారుల పాశురాలలో కీర్తించబడిన 108 దివ్య దేశాలలో ఒకటి. స్థానం: మధురై దగ్గర, తమిళనాడు. మూల దైవం: కళ్ళళగర్.",
+   "significance": "దివ్య దేశం",
+   "deity": "కళ్ళళగర్"
+  },
+  "en": {
+   "name": "Thirumaliruncholai (Azhagar Koil)",
+   "summary": "Thirumaliruncholai (Azhagar Koil) is one of the 108 Divya Desams praised in the hymns of the Alvars. Location: near Madurai, Tamil Nadu. Main deity: Kallazhagar. Region group: Pandya Nadu.",
+   "significance": "Divya Desam",
+   "deity": "Kallazhagar"
+  },
+  "location": {
+   "state": "మధురై దగ్గర, తమిళనాడు",
+   "place": "మధురై దగ్గర, తమిళనాడు"
+  },
+  "source": "Original summary from the traditional Divya Desam list",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [
+   "Nalayira Divya Prabandham (hymns of the Alvars)"
+  ]
+ },
+ {
+  "id": "divya-12",
+  "section": "teerthayatra",
+  "category": "divyadesam",
+  "kind": "tradition",
+  "te": {
+   "name": "ఆళ్వార్ తిరునగరి",
+   "summary": "ఆళ్వార్ తిరునగరి ఆళ్వారుల పాశురాలలో కీర్తించబడిన 108 దివ్య దేశాలలో ఒకటి. స్థానం: తూత్తుకుడి జిల్లా, తమిళనాడు. మూల దైవం: ఆదినాథ పెరుమాళ్.",
+   "significance": "దివ్య దేశం",
+   "deity": "ఆదినాథ పెరుమాళ్"
+  },
+  "en": {
+   "name": "Thirukkurugur (Alwar Thirunagari)",
+   "summary": "Thirukkurugur (Alwar Thirunagari) is one of the 108 Divya Desams praised in the hymns of the Alvars. Location: Thoothukudi district, Tamil Nadu. Main deity: Adinatha Perumal. Region group: Pandya Nadu.",
+   "significance": "Divya Desam",
+   "deity": "Adinatha Perumal"
+  },
+  "location": {
+   "state": "తూత్తుకుడి జిల్లా, తమిళనాడు",
+   "place": "తూత్తుకుడి జిల్లా, తమిళనాడు"
+  },
+  "source": "Original summary from the traditional Divya Desam list",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [
+   "Nalayira Divya Prabandham (hymns of the Alvars)"
+  ]
+ },
+ {
+  "id": "divya-13",
+  "section": "teerthayatra",
+  "category": "divyadesam",
+  "kind": "tradition",
+  "te": {
+   "name": "తిరుక్కురుంగుడి",
+   "summary": "తిరుక్కురుంగుడి ఆళ్వారుల పాశురాలలో కీర్తించబడిన 108 దివ్య దేశాలలో ఒకటి. స్థానం: తిరునెల్వేలి జిల్లా, తమిళనాడు. మూల దైవం: నంబి పెరుమాళ్.",
+   "significance": "దివ్య దేశం",
+   "deity": "నంబి పెరుమాళ్"
+  },
+  "en": {
+   "name": "Thirukkurungudi",
+   "summary": "Thirukkurungudi is one of the 108 Divya Desams praised in the hymns of the Alvars. Location: Tirunelveli district, Tamil Nadu. Main deity: Nambi Perumal. Region group: Pandya Nadu.",
+   "significance": "Divya Desam",
+   "deity": "Nambi Perumal"
+  },
+  "location": {
+   "state": "తిరునెల్వేలి జిల్లా, తమిళనాడు",
+   "place": "తిరునెల్వేలి జిల్లా, తమిళనాడు"
+  },
+  "source": "Original summary from the traditional Divya Desam list",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [
+   "Nalayira Divya Prabandham (hymns of the Alvars)"
+  ]
+ },
+ {
+  "id": "divya-14",
+  "section": "teerthayatra",
+  "category": "divyadesam",
+  "kind": "tradition",
+  "te": {
+   "name": "తిరుక్కోష్టియూర్",
+   "summary": "తిరుక్కోష్టియూర్ ఆళ్వారుల పాశురాలలో కీర్తించబడిన 108 దివ్య దేశాలలో ఒకటి. స్థానం: శివగంగ జిల్లా, తమిళనాడు. మూల దైవం: సౌమ్యనారాయణుడు.",
+   "significance": "దివ్య దేశం",
+   "deity": "సౌమ్యనారాయణుడు"
+  },
+  "en": {
+   "name": "Thirukoshtiyur",
+   "summary": "Thirukoshtiyur is one of the 108 Divya Desams praised in the hymns of the Alvars. Location: Sivaganga district, Tamil Nadu. Main deity: Sowmyanarayana. Region group: Pandya Nadu.",
+   "significance": "Divya Desam",
+   "deity": "Sowmyanarayana"
+  },
+  "location": {
+   "state": "శివగంగ జిల్లా, తమిళనాడు",
+   "place": "శివగంగ జిల్లా, తమిళనాడు"
+  },
+  "source": "Original summary from the traditional Divya Desam list",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [
+   "Nalayira Divya Prabandham (hymns of the Alvars)"
+  ]
+ },
+ {
+  "id": "divya-15",
+  "section": "teerthayatra",
+  "category": "divyadesam",
+  "kind": "tradition",
+  "te": {
+   "name": "తిరుమెయ్యం",
+   "summary": "తిరుమెయ్యం ఆళ్వారుల పాశురాలలో కీర్తించబడిన 108 దివ్య దేశాలలో ఒకటి. స్థానం: పుదుక్కోట్టై జిల్లా, తమిళనాడు. మూల దైవం: సత్యమూర్తి.",
+   "significance": "దివ్య దేశం",
+   "deity": "సత్యమూర్తి"
+  },
+  "en": {
+   "name": "Thirumeyyam",
+   "summary": "Thirumeyyam is one of the 108 Divya Desams praised in the hymns of the Alvars. Location: Pudukkottai district, Tamil Nadu. Main deity: Satyamurthy. Region group: Pandya Nadu.",
+   "significance": "Divya Desam",
+   "deity": "Satyamurthy"
+  },
+  "location": {
+   "state": "పుదుక్కోట్టై జిల్లా, తమిళనాడు",
+   "place": "పుదుక్కోట్టై జిల్లా, తమిళనాడు"
+  },
+  "source": "Original summary from the traditional Divya Desam list",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [
+   "Nalayira Divya Prabandham (hymns of the Alvars)"
+  ]
+ },
+ {
+  "id": "divya-16",
+  "section": "teerthayatra",
+  "category": "divyadesam",
+  "kind": "tradition",
+  "te": {
+   "name": "శోలింగూర్ (తిరుక్కడిగై)",
+   "summary": "శోలింగూర్ (తిరుక్కడిగై) ఆళ్వారుల పాశురాలలో కీర్తించబడిన 108 దివ్య దేశాలలో ఒకటి. స్థానం: రాణిపేట్ జిల్లా, తమిళనాడు. మూల దైవం: యోగ నరసింహుడు.",
+   "significance": "దివ్య దేశం",
+   "deity": "యోగ నరసింహుడు"
+  },
+  "en": {
+   "name": "Thirukkadigai (Sholingur)",
+   "summary": "Thirukkadigai (Sholingur) is one of the 108 Divya Desams praised in the hymns of the Alvars. Location: Ranipet district, Tamil Nadu. Main deity: Yoga Narasimha. Region group: Tondai Nadu.",
+   "significance": "Divya Desam",
+   "deity": "Yoga Narasimha"
+  },
+  "location": {
+   "state": "రాణిపేట్ జిల్లా, తమిళనాడు",
+   "place": "రాణిపేట్ జిల్లా, తమిళనాడు"
+  },
+  "source": "Original summary from the traditional Divya Desam list",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [
+   "Nalayira Divya Prabandham (hymns of the Alvars)"
+  ]
+ },
+ {
+  "id": "divya-17",
+  "section": "teerthayatra",
+  "category": "divyadesam",
+  "kind": "tradition",
+  "te": {
+   "name": "తిరువహీంద్రపురం",
+   "summary": "తిరువహీంద్రపురం ఆళ్వారుల పాశురాలలో కీర్తించబడిన 108 దివ్య దేశాలలో ఒకటి. స్థానం: కడలూర్ జిల్లా, తమిళనాడు. మూల దైవం: దేవనాథ పెరుమాళ్.",
+   "significance": "దివ్య దేశం",
+   "deity": "దేవనాథ పెరుమాళ్"
+  },
+  "en": {
+   "name": "Thiruvahindrapuram",
+   "summary": "Thiruvahindrapuram is one of the 108 Divya Desams praised in the hymns of the Alvars. Location: Cuddalore district, Tamil Nadu. Main deity: Devanatha Perumal. Region group: Naduvu Nadu.",
+   "significance": "Divya Desam",
+   "deity": "Devanatha Perumal"
+  },
+  "location": {
+   "state": "కడలూర్ జిల్లా, తమిళనాడు",
+   "place": "కడలూర్ జిల్లా, తమిళనాడు"
+  },
+  "source": "Original summary from the traditional Divya Desam list",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [
+   "Nalayira Divya Prabandham (hymns of the Alvars)"
+  ]
+ },
+ {
+  "id": "divya-18",
+  "section": "teerthayatra",
+  "category": "divyadesam",
+  "kind": "tradition",
+  "te": {
+   "name": "తిరుక్కడల్ మల్లై (మహాబలిపురం)",
+   "summary": "తిరుక్కడల్ మల్లై (మహాబలిపురం) ఆళ్వారుల పాశురాలలో కీర్తించబడిన 108 దివ్య దేశాలలో ఒకటి. స్థానం: చెంగల్పట్టు జిల్లా, తమిళనాడు. మూల దైవం: స్థలశయన పెరుమాళ్.",
+   "significance": "దివ్య దేశం",
+   "deity": "స్థలశయన పెరుమాళ్"
+  },
+  "en": {
+   "name": "Thirukkadalmallai (Mahabalipuram)",
+   "summary": "Thirukkadalmallai (Mahabalipuram) is one of the 108 Divya Desams praised in the hymns of the Alvars. Location: Chengalpattu district, Tamil Nadu. Main deity: Sthalasayana Perumal. Region group: Tondai Nadu.",
+   "significance": "Divya Desam",
+   "deity": "Sthalasayana Perumal"
+  },
+  "location": {
+   "state": "చెంగల్పట్టు జిల్లా, తమిళనాడు",
+   "place": "చెంగల్పట్టు జిల్లా, తమిళనాడు"
+  },
+  "source": "Original summary from the traditional Divya Desam list",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [
+   "Nalayira Divya Prabandham (hymns of the Alvars)"
+  ]
+ },
+ {
+  "id": "divya-19",
+  "section": "teerthayatra",
+  "category": "divyadesam",
+  "kind": "tradition",
+  "te": {
+   "name": "తిరువిదందై",
+   "summary": "తిరువిదందై ఆళ్వారుల పాశురాలలో కీర్తించబడిన 108 దివ్య దేశాలలో ఒకటి. స్థానం: చెంగల్పట్టు జిల్లా, తమిళనాడు. మూల దైవం: నిత్యకళ్యాణ పెరుమాళ్.",
+   "significance": "దివ్య దేశం",
+   "deity": "నిత్యకళ్యాణ పెరుమాళ్"
+  },
+  "en": {
+   "name": "Thiruvidandai",
+   "summary": "Thiruvidandai is one of the 108 Divya Desams praised in the hymns of the Alvars. Location: Chengalpattu district, Tamil Nadu. Main deity: Nitya Kalyana Perumal. Region group: Tondai Nadu.",
+   "significance": "Divya Desam",
+   "deity": "Nitya Kalyana Perumal"
+  },
+  "location": {
+   "state": "చెంగల్పట్టు జిల్లా, తమిళనాడు",
+   "place": "చెంగల్పట్టు జిల్లా, తమిళనాడు"
+  },
+  "source": "Original summary from the traditional Divya Desam list",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [
+   "Nalayira Divya Prabandham (hymns of the Alvars)"
+  ]
+ },
+ {
+  "id": "divya-20",
+  "section": "teerthayatra",
+  "category": "divyadesam",
+  "kind": "tradition",
+  "te": {
+   "name": "ద్వారక",
+   "summary": "ద్వారక ఆళ్వారుల పాశురాలలో కీర్తించబడిన 108 దివ్య దేశాలలో ఒకటి. స్థానం: గుజరాత్. మూల దైవం: ద్వారకాధీశుడు.",
+   "significance": "దివ్య దేశం",
+   "deity": "ద్వారకాధీశుడు"
+  },
+  "en": {
+   "name": "Dwarka",
+   "summary": "Dwarka is one of the 108 Divya Desams praised in the hymns of the Alvars. Location: Gujarat. Main deity: Dwarkadhish. Region group: North (Vada Nadu).",
+   "significance": "Divya Desam",
+   "deity": "Dwarkadhish"
+  },
+  "location": {
+   "state": "గుజరాత్",
+   "place": "గుజరాత్"
+  },
+  "source": "Original summary from the traditional Divya Desam list",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [
+   "Nalayira Divya Prabandham (hymns of the Alvars)"
+  ]
+ },
+ {
+  "id": "divya-21",
+  "section": "teerthayatra",
+  "category": "divyadesam",
+  "kind": "tradition",
+  "te": {
+   "name": "మథుర",
+   "summary": "మథుర ఆళ్వారుల పాశురాలలో కీర్తించబడిన 108 దివ్య దేశాలలో ఒకటి. స్థానం: ఉత్తరప్రదేశ్. మూల దైవం: కృష్ణుడు.",
+   "significance": "దివ్య దేశం",
+   "deity": "కృష్ణుడు"
+  },
+  "en": {
+   "name": "Mathura",
+   "summary": "Mathura is one of the 108 Divya Desams praised in the hymns of the Alvars. Location: Uttar Pradesh. Main deity: Krishna. Region group: North (Vada Nadu).",
+   "significance": "Divya Desam",
+   "deity": "Krishna"
+  },
+  "location": {
+   "state": "ఉత్తరప్రదేశ్",
+   "place": "ఉత్తరప్రదేశ్"
+  },
+  "source": "Original summary from the traditional Divya Desam list",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [
+   "Nalayira Divya Prabandham (hymns of the Alvars)"
+  ]
+ },
+ {
+  "id": "divya-22",
+  "section": "teerthayatra",
+  "category": "divyadesam",
+  "kind": "tradition",
+  "te": {
+   "name": "అయోధ్య",
+   "summary": "అయోధ్య ఆళ్వారుల పాశురాలలో కీర్తించబడిన 108 దివ్య దేశాలలో ఒకటి. స్థానం: ఉత్తరప్రదేశ్. మూల దైవం: శ్రీరాముడు.",
+   "significance": "దివ్య దేశం",
+   "deity": "శ్రీరాముడు"
+  },
+  "en": {
+   "name": "Ayodhya",
+   "summary": "Ayodhya is one of the 108 Divya Desams praised in the hymns of the Alvars. Location: Uttar Pradesh. Main deity: Sri Rama. Region group: North (Vada Nadu).",
+   "significance": "Divya Desam",
+   "deity": "Sri Rama"
+  },
+  "location": {
+   "state": "ఉత్తరప్రదేశ్",
+   "place": "ఉత్తరప్రదేశ్"
+  },
+  "source": "Original summary from the traditional Divya Desam list",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [
+   "Nalayira Divya Prabandham (hymns of the Alvars)"
+  ]
+ },
+ {
+  "id": "divya-23",
+  "section": "teerthayatra",
+  "category": "divyadesam",
+  "kind": "tradition",
+  "te": {
+   "name": "నైమిశారణ్యం",
+   "summary": "నైమిశారణ్యం ఆళ్వారుల పాశురాలలో కీర్తించబడిన 108 దివ్య దేశాలలో ఒకటి. స్థానం: ఉత్తరప్రదేశ్. మూల దైవం: దేవరాజన్.",
+   "significance": "దివ్య దేశం",
+   "deity": "దేవరాజన్"
+  },
+  "en": {
+   "name": "Naimisharanyam",
+   "summary": "Naimisharanyam is one of the 108 Divya Desams praised in the hymns of the Alvars. Location: Uttar Pradesh. Main deity: Devaraja. Region group: North (Vada Nadu).",
+   "significance": "Divya Desam",
+   "deity": "Devaraja"
+  },
+  "location": {
+   "state": "ఉత్తరప్రదేశ్",
+   "place": "ఉత్తరప్రదేశ్"
+  },
+  "source": "Original summary from the traditional Divya Desam list",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [
+   "Nalayira Divya Prabandham (hymns of the Alvars)"
+  ]
+ },
+ {
+  "id": "divya-24",
+  "section": "teerthayatra",
+  "category": "divyadesam",
+  "kind": "tradition",
+  "te": {
+   "name": "బదరీనాథ్",
+   "summary": "బదరీనాథ్ ఆళ్వారుల పాశురాలలో కీర్తించబడిన 108 దివ్య దేశాలలో ఒకటి. స్థానం: ఉత్తరాఖండ్. మూల దైవం: బదరీనారాయణుడు.",
+   "significance": "దివ్య దేశం",
+   "deity": "బదరీనారాయణుడు"
+  },
+  "en": {
+   "name": "Badrinath",
+   "summary": "Badrinath is one of the 108 Divya Desams praised in the hymns of the Alvars. Location: Uttarakhand. Main deity: Badrinarayan. Region group: North (Vada Nadu).",
+   "significance": "Divya Desam",
+   "deity": "Badrinarayan"
+  },
+  "location": {
+   "state": "ఉత్తరాఖండ్",
+   "place": "ఉత్తరాఖండ్"
+  },
+  "source": "Original summary from the traditional Divya Desam list",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [
+   "Nalayira Divya Prabandham (hymns of the Alvars)"
+  ]
+ },
+ {
+  "id": "divya-25",
+  "section": "teerthayatra",
+  "category": "divyadesam",
+  "kind": "tradition",
+  "te": {
+   "name": "ముక్తినాథ్ (సాలగ్రామం)",
+   "summary": "ముక్తినాథ్ (సాలగ్రామం) ఆళ్వారుల పాశురాలలో కీర్తించబడిన 108 దివ్య దేశాలలో ఒకటి. స్థానం: నేపాల్. మూల దైవం: శ్రీమూర్తి.",
+   "significance": "దివ్య దేశం",
+   "deity": "శ్రీమూర్తి"
+  },
+  "en": {
+   "name": "Salagramam (Muktinath)",
+   "summary": "Salagramam (Muktinath) is one of the 108 Divya Desams praised in the hymns of the Alvars. Location: Nepal. Main deity: Srimurti. Region group: North (Vada Nadu).",
+   "significance": "Divya Desam",
+   "deity": "Srimurti"
+  },
+  "location": {
+   "state": "నేపాల్",
+   "place": "నేపాల్"
+  },
+  "source": "Original summary from the traditional Divya Desam list",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [
+   "Nalayira Divya Prabandham (hymns of the Alvars)"
+  ]
+ },
+ {
+  "id": "divya-26",
+  "section": "teerthayatra",
+  "category": "divyadesam",
+  "kind": "tradition",
+  "te": {
+   "name": "తిరుప్పాల్కడల్",
+   "summary": "తిరుప్పాల్కడల్ ఆళ్వారుల పాశురాలలో కీర్తించబడిన 108 దివ్య దేశాలలో ఒకటి. స్థానం: దివ్య లోకం (భూమిపై లేదు). మూల దైవం: క్షీరాబ్ధి శాయి.",
+   "significance": "దివ్య దేశం",
+   "deity": "క్షీరాబ్ధి శాయి"
+  },
+  "en": {
+   "name": "Thiruppaarkadal (Milky Ocean)",
+   "summary": "Thiruppaarkadal (Milky Ocean) is one of the 108 Divya Desams praised in the hymns of the Alvars. Location: celestial world (not on earth). Main deity: Ksheerabdhi Shayi. Region group: Celestial.",
+   "significance": "Divya Desam",
+   "deity": "Ksheerabdhi Shayi"
+  },
+  "location": {
+   "state": "దివ్య లోకం (భూమిపై లేదు)",
+   "place": "దివ్య లోకం (భూమిపై లేదు)"
+  },
+  "source": "Original summary from the traditional Divya Desam list",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [
+   "Nalayira Divya Prabandham (hymns of the Alvars)"
+  ],
+  "variants": "The two celestial Divya Desams are not places on earth."
+ },
+ {
+  "id": "divya-27",
+  "section": "teerthayatra",
+  "category": "divyadesam",
+  "kind": "tradition",
+  "te": {
+   "name": "పరమపదం",
+   "summary": "పరమపదం ఆళ్వారుల పాశురాలలో కీర్తించబడిన 108 దివ్య దేశాలలో ఒకటి. స్థానం: దివ్య లోకం (భూమిపై లేదు). మూల దైవం: పరమపదనాథుడు.",
+   "significance": "దివ్య దేశం",
+   "deity": "పరమపదనాథుడు"
+  },
+  "en": {
+   "name": "Thiruparamapadam (Vaikuntha)",
+   "summary": "Thiruparamapadam (Vaikuntha) is one of the 108 Divya Desams praised in the hymns of the Alvars. Location: celestial world (not on earth). Main deity: Paramapadanatha. Region group: Celestial.",
+   "significance": "Divya Desam",
+   "deity": "Paramapadanatha"
+  },
+  "location": {
+   "state": "దివ్య లోకం (భూమిపై లేదు)",
+   "place": "దివ్య లోకం (భూమిపై లేదు)"
+  },
+  "source": "Original summary from the traditional Divya Desam list",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [
+   "Nalayira Divya Prabandham (hymns of the Alvars)"
+  ]
+ },
+ {
   "id": "rashi-1",
   "section": "jeevanam",
   "category": "astrology-basics",

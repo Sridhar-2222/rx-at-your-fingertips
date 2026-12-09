@@ -1,5 +1,5 @@
 {
- "total": 189,
+ "total": 277,
  "by_category": {
   "jeevanam/astrology-basics": 69,
   "jeevanam/palmistry-basics": 19,
@@ -8,12 +8,15 @@
   "teerthayatra/ashtavinayak": 8,
   "teerthayatra/chardham": 4,
   "teerthayatra/chotachar": 4,
+  "teerthayatra/divyadesam": 27,
   "teerthayatra/jyotirlinga": 12,
   "teerthayatra/navagraha": 9,
   "teerthayatra/panchabhuta": 5,
   "teerthayatra/pancharama": 5,
+  "teerthayatra/rivers": 10,
   "teerthayatra/saptapuri": 7,
-  "teerthayatra/shakti18": 18
+  "teerthayatra/shakti18": 18,
+  "teerthayatra/shakti51": 51
  },
  "validation_errors": [],
  "overlap_with_existing_one_line_items": [
@@ -23,6 +26,9 @@
   "chardham-4",
   "chotachar-3",
   "chotachar-4",
+  "divya-20",
+  "divya-24",
+  "divya-3",
   "jl-kashi",
   "jl-kedarnath",
   "jl-mahakaleshwar",
@@ -35,7 +41,15 @@
   "saptapuri-4",
   "saptapuri-5",
   "saptapuri-6",
-  "saptapuri-7"
+  "saptapuri-7",
+  "shakti51-13",
+  "shakti51-14",
+  "shakti51-18",
+  "shakti51-2",
+  "shakti51-25",
+  "shakti51-40",
+  "shakti51-42",
+  "shakti51-50"
  ],
- "chars_te": 23938
+ "chars_te": 37768
 }
