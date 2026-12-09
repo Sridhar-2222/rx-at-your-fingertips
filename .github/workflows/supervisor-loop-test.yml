@@ -8,7 +8,7 @@ name: supervisor-loop-test
 
 on:
   push:
-    branches: [claude/groq-ai-supervisor-integration-lq3r5i, claude/gemini-supervisor-pilot]
+    branches: [claude/groq-ai-supervisor-integration-lq3r5i, claude/gemini-supervisor-pilot, claude/groq-integration-security-sgoyx8]
     paths: [scripts/gemini-supervisor/**, .github/workflows/supervisor-loop-test.yml, src/lib/gemini-supervisor.test.ts]
   workflow_dispatch:
 
