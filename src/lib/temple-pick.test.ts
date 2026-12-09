@@ -61,3 +61,18 @@ describe("O18 sign-out ends the key on the server", () => {
     expect(body.indexOf("keepKey(null)")).toBeLessThan(body.indexOf("serverSignOut(k)"));
   });
 });
+
+import { readFileSync } from "node:fs";
+describe("D2 choose-temple button leads to a screen with a chooser", () => {
+  const screen = readFileSync("src/components/temple/space/space-screen.tsx", "utf8");
+  test("button goes to the Temples view, which is rendered by TemplesView", () => {
+    expect(screen).toMatch(/data-testid="home-choose-temple" onClick=\{\(\) => go\("temples"\)\}/);
+    expect(screen).toMatch(/view === "temples" && <TemplesView/);
+  });
+  test("the Temples view is a temple-chooser screen (select shown there)", () => {
+    const m = screen.match(/TEMPLE_VIEWS[^=]*=\s*\[([\s\S]*?)\]/);
+    expect(m).not.toBeNull();
+    expect(m![1]).toContain('"temples"');
+    expect(screen).toMatch(/TEMPLE_VIEWS\.includes\(view\)[\s\S]{0,120}<select/);
+  });
+});

@@ -579,7 +579,7 @@ function SpecialEvents({ events, go, templeChosen }: { events: Post[]; go: (v: V
     <section data-testid="home-special" className="mt-3 rounded-2xl border border-[#d9b052] bg-[#fbf3de] p-3 text-[#4a1a12]">
       <h2 className="font-display text-xl font-bold">🪔 ప్రత్యేక, పవిత్ర ఘట్టాలు</h2>
       {box === "choose" ? (
-        <button type="button" data-testid="home-choose-temple" onClick={() => go("special")} className="mt-2 min-h-12 w-full rounded-xl bg-[#7a1f2b] px-3 py-2 text-lg font-bold text-white">
+        <button type="button" data-testid="home-choose-temple" onClick={() => go("temples")} className="mt-2 min-h-12 w-full rounded-xl bg-[#7a1f2b] px-3 py-2 text-lg font-bold text-white">
           గుడిని ఎంచుకోండి
         </button>
       ) : box === "none" ? (
