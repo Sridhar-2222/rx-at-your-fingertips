@@ -17,12 +17,20 @@ export type VoiceAction =
   | { kind: "call108" }
   | { kind: "consult" }
   | { kind: "back" }
+  | { kind: "mahadev"; sub: "jyotirlinga" | "panchabhuta" | "festivals" }
+  | { kind: "sky" }
   | { kind: "stop" };
 
 // Order matters: the first rule whose word appears wins, so specific words come before general ones.
 // Each word list: Telugu (with and without common sandhi forms), then English/transliterated words elders use.
 const RULES: { words: string[]; action: VoiceAction }[] = [
   { words: ["108", "అంబులెన్స్", "అత్యవసర", "ఎమర్జెన్సీ", "ambulance", "emergency"], action: { kind: "call108" } },
+  // Mahadev sub-pages and astronomy first (9 Dec 2026, reviewer's 42-phrase table): specific Shiva words before generic ones.
+  { words: ["జ్యోతిర్లింగ", "jyotirlinga", "jyotirling"], action: { kind: "mahadev", sub: "jyotirlinga" } },
+  { words: ["పంచభూత", "panchabhuta", "panchabhoota"], action: { kind: "mahadev", sub: "panchabhuta" } },
+  { words: ["శివరాత్రి", "కార్తీక", "shivaratri", "shivratri", "karthika", "karthikam"], action: { kind: "mahadev", sub: "festivals" } },
+  { words: ["ఈశ్వర", "శంకర", "పరమేశ్వర", "నటరాజ", "లింగం", "అభిషేక", "abhishekam", "natraj"], action: { kind: "view", view: "mahadev" } },
+  { words: ["సూర్యుడు", "చంద్రుడు", "చంద్ర", "సూర్య", "తిథి", "నక్షత్ర", "రాహుకాలం", "ఖగోళ", "అమావాస్య", "పౌర్ణమి", "ఆకాశం", "sunrise", "sunset", "moon", "tithi", "nakshatra", "astronomy", "sky"], action: { kind: "sky" } },
   { words: ["ఆపు", "ఆపండి", "చాలు", "stop"], action: { kind: "stop" } },
   { words: ["లొకేషన్", "స్థానం", "నేను ఎక్కడ", "location", "where am i"], action: { kind: "location" } },
   { words: ["సైన్ ఇన్", "లాగిన్", "సైనిన్", "sign in", "login", "log in"], action: { kind: "signin" } },
@@ -67,6 +75,8 @@ export function voiceSayBack(a: VoiceAction, titles: Record<View, string>): stri
     case "call108": return "108 కి కాల్ చేయడానికి బటన్ నొక్కండి";
     case "consult": return "సంప్రదింపులు తెరుస్తున్నాను";
     case "back": return "వెనక్కి వెళ్తున్నాను";
+    case "mahadev": return "మహాదేవ్ పేజీ తెరుస్తున్నాను";
+    case "sky": return "ఖగోళ పేజీ తెరుస్తున్నాను";
     case "stop": return "సరే, ఆపాను";
   }
 }

@@ -39,6 +39,8 @@ export function VoiceBar({ go, onSignIn, onLocation }: { go: (v: View) => void; 
     if (a.kind === "signin") onSignIn();
     if (a.kind === "location") onLocation();
     if (a.kind === "consult") window.location.assign("/temple/consult");
+    if (a.kind === "sky") window.location.assign("/temple/jyotisha");
+    if (a.kind === "mahadev") window.location.assign(`/temple/space?v=mahadev&s=${a.sub}`);
   });
   return (
     <div className="space-y-2 rounded-2xl border-2 border-[var(--accent)] bg-[var(--card,white)] p-3" data-testid="sanatani-voice">

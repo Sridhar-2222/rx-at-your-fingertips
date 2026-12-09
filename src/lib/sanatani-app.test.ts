@@ -69,3 +69,21 @@ describe("voice routing fixes (9 Dec 2026)", () => {
     expect(voiceAction("ఆపండి")).toEqual({ kind: "stop" });
   });
 });
+
+describe("Shiva and astronomy voice (9 Dec 2026, reviewer table)", () => {
+  const sub = (h: string) => { const a = voiceAction(h); return a && a.kind === "mahadev" ? a.sub : a?.kind; };
+  const cases: [string, unknown][] = [
+    ["జ్యోతిర్లింగాలు", "jyotirlinga"], ["పంచభూత లింగాలు", "panchabhuta"],
+    ["మహాశివరాత్రి", "festivals"], ["శివరాత్రి ఉత్సవం", "festivals"], ["కార్తీక మాసం", "festivals"], ["shivaratri", "festivals"],
+    ["శివ దర్శనం", "view"], ["శివుని పూజ", "view"],
+  ];
+  for (const [h, want] of cases) it(`"${h}"`, () => {
+    const a = voiceAction(h);
+    if (want === "view") expect(a?.kind).toBe("view"); else expect(sub(h)).toBe(want);
+  });
+  for (const h of ["ఈశ్వరుడు", "శంకరుడు", "పరమేశ్వరుడు", "నటరాజ", "లింగం", "అభిషేకం"])
+    it(`"${h}" opens Mahadev`, () => expect(voiceAction(h)).toEqual({ kind: "view", view: "mahadev" }));
+  for (const h of ["తిథి ఏమిటి", "నక్షత్రం", "రాహుకాలం", "చంద్రుడు", "సూర్యుడు", "అమావాస్య", "పౌర్ణమి", "moon", "astronomy"])
+    it(`"${h}" opens astronomy`, () => expect(voiceAction(h)).toEqual({ kind: "sky" }));
+  it("existing: జ్యోతిష still goes to consult", () => expect(voiceAction("జ్యోతిష్యం")?.kind).toBe("consult"));
+});
