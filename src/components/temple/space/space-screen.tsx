@@ -141,6 +141,8 @@ export function SpaceScreen() {
     retry: false,
   });
   useEffect(() => {
+    // a signed-in Pujari's own temple must be known before a default is chosen (reviewer, 9 Dec 2026)
+    if (key && !me.isFetched) return;
     if (!temple) {
       const first = defaultTemple(
         (me.data?.admin ?? []).map((a) => a.id),
@@ -149,7 +151,7 @@ export function SpaceScreen() {
       );
       if (first) setTemple(first);
     }
-  }, [me.data, temples.data, temple]);
+  }, [key, me.isFetched, me.data, temples.data, temple]);
   const data = useQuery({
     queryKey: ["sp-pub", temple],
     enabled: !!temple,
