@@ -91,20 +91,20 @@ Source: supervisor/owner list in comment 7541421633. **Proposed baseline items a
 | T3.1.1 | Discovery by state/region/category | partial P | no chips; typed search matches state; kshetra card now has add-to-plan; rows only from DB; Telugu/Latin scripts not cross-matched |
 | T3.1.2 | Search | exists E | filterKshetras: name, place, state, deity, known; every word must match; tested |
 | T3.1.3 | Origin/destination/date plan | partial P | YatraPlan: ordered stops + Maps route; no dates (T3.1-3.2 report) |
-| T3.1.4 | Train/bus/road info | exists, U | guidance only rule |
-| T3.1.5 | Accommodation / food guidance | exists, U | no booking claims |
+| T3.1.4 | Train/bus/road info | missing M | none beyond a Maps route link; needs approved source or owner choice (guidance only, no booking) |
+| T3.1.5 | Accommodation / food guidance | missing M | none; official-sites note only; owner/source decision |
 | T3.1.6 | Nearby temples | exists E | NearbyTemples; geolocation; reviewer walk 16/16 on yatra |
 | T3.1.7 | Save | exists E | plan saved in localStorage (phone-only); earlier "none found" was wrong |
 | T3.1.8 | Share | exists E | wa.me share of plan, reviewer-verified clean |
 | T3.2 | Famous kshetras | exists E | sanatana-kshetras test; editor list |
 | T3.2.1 | Temple detail / history / map | partial P | detail unread |
-| T3.2.2 | Timings / services / entry / accessibility / contact | exists, U | unexamined |
+| T3.2.2 | Timings / services / entry / accessibility / contact | partial P | timings, festivals, about, updates, daily sevas shown (Pujari-entered); no entry-rules, accessibility or phone fields; phones hidden by design |
 | T3.2.3 | Official booking links | missing M | none found |
 | T3.3 | Yatra groups | exists E | temple-groups.test |
 | T3.3.1 | Create group | exists E | GroupsView yatra |
 | T3.3.2 | Join by code | exists E | GroupsView |
 | T3.3.3 | Organiser accepts | exists E | GroupsView |
-| T3.3.4 | Trip-day location | exists, U | consent flow unread |
+| T3.3.4 | Trip-day location | exists E | tap-to-send, window start-1..end+1 day, stop button, names only; reviewer walk pending |
 | T3.3.5 | Fellow pilgrims / request / offer | partial P | group posts only |
 | T3.3.6 | Emergency / help circle | missing M | only help_add topic pilgrimage |
 | T3.3.7 | Completion / experience sharing | missing M | none found |
@@ -192,12 +192,12 @@ Source: supervisor/owner list in comment 7541421633. **Proposed baseline items a
 
 ## Coverage counts
 Rows: 177 (plus 9 group headings).
-- exists (static-read): **90**
-- partial / wrong place / thin: **37**
-- exists, unexamined: **16**
-- missing / proposed: **34**
+- exists (static-read): **91**
+- partial / wrong place / thin: **38**
+- exists, unexamined: **12**
+- missing / proposed: **36**
 - Live verified: **0**. Locally tested: areas with existing unit tests only (see functional inventory); no per-row synthetic walk yet.
-- Missing/wrong/incomplete: missing 34; partial/wrong-place 37; unexamined 16. Blocked: official publishing (added_by, duplicate temples); Gate 1 URL/container and Cloudflare logs. Deferred (owner order): security/moderation and Pujari controls last.
+- Missing/wrong/incomplete: missing 36; partial/wrong-place 38; unexamined 12. Blocked: official publishing (added_by, duplicate temples); Gate 1 URL/container and Cloudflare logs. Deferred (owner order): security/moderation and Pujari controls last.
 
 ## Cursor
 **Next single examination: T4.1 TemplesView (tabs, search/choose, suggest/add, duplicate-temple blocker)**, then T4.9/T4.10 group views (T4.9.2–T4.9.4), then T2.1.1–T2.1.3 (find day counter source), T2.4 astronomy, T2.2 knowledge content. All U rows are queued in that order.
