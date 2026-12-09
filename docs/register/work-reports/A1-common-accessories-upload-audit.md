@@ -49,3 +49,31 @@ No device test, no live-site check, no bun run for these files in this audit (ea
 
 ## Correction (same day)
 public/manifest.webmanifest (main install) ALSO declares share_target (POST /share-target, handled by sw.js receiveShare); the "only vault.webmanifest" statement above is wrong. Not read further in this audit (UNK what receiveShare does with files).
+
+---
+# Addendum A1.1 (9 Dec 2026) — supervisor 7543199362: source-only reconciliation. NO implementation.
+## 1. Limits actually in the source (replaces the 50/200 MB inconsistency in D2)
+| Path | Per file | Count / total | Where |
+|---|---|---|---|
+| Main PWA share_target (/share-target, sw.js receiveShare) | 20 MB (SHARE_MAX_BYTES) | 100 files, 600 MB | public/sw.js:43-45; accepts ONLY image/jpeg,png,webp,heic,heif + application/pdf (public/manifest.webmanifest share_target accept) |
+| Vault share_target (/vault-save, sw.js receiveVaultSave) | 200 MB (VSAVE_MAX_BYTES) | 1000 files, 1 GB | public/sw.js:90-92; accept `*/*` (vault.webmanifest) |
+| WhatsApp export zip (browser) | entry 200 MB | 2000 entries, 1 GB | whatsapp-export.ts:15 (ZIP_LIMITS) |
+| WhatsApp export loose .txt candidates | skipped if > 50 MB | — | whatsapp-export.ts:121 (this is the only "50 MB" in the code; it concerns chat text files, not uploads) |
+| Phone shelf (IndexedDB, addPapers) | NO per-file cap in code; browser storage quota only | — | phone-papers.ts:64-75; failure path = exception from IndexedDB (message not verified) |
+| Server storage, customer-vault bucket (Business customer vaults, vault files) | 20 MB (bucket file_size_limit 20971520) | — | migration 20261107174819; client check VAULT_FILE_MAX 20 MB (biz-vault-core.ts:75); allowed mime ONLY pdf, jpeg, png, webp, heic, heif |
+| chemist-captures, bill/rx buckets | 20 MB | — | migrations 20261106173648, 20261102114524 |
+Conclusion: "50 MB vs 200 MB" was a documentation mix-up (older AGENTS text said 50 MB × 20 files for Vault Save; code is 200 MB × 1000 files). Videos and audio (any size) can be kept only on the phone shelf; they cannot go to the server buckets (mime lists). Real quota behaviour of IndexedDB on low-storage phones: UNKNOWN, needs device test.
+## 2. Declared vs verified share_target
+Declared in code: two manifests (above). Verified operation: NONE (no device run). Facts from source: the browser must have the PWA installed from the manifest that declares it; only the main manifest's list (images + PDF) shows the app in Android's share sheet for those types; videos/audio/Word/Excel appear only for the Vault manifest (`*/*`). Service worker registers only on the published site (lib/pwa.ts) → no previews.
+## 3. Exact paths and failure handling
+- PWA installed (Android Chrome): WhatsApp → Share → app name → POST /share-target or /vault-save → sw.js stores in IndexedDB (vault: 1 hour) → redirect to page; files over limits are silently skipped by the filters (sw.js:64-66, 109) — user sees fewer files, no explicit message in code read (UNKNOWN: page-level message).
+- Browser tab: no incoming share; user uses "Any file" picker (UploadChoices).
+- Android APK (Capacitor shell): no SEND filters; incoming share NOT DONE; deep-link VIEW only.
+- iOS: no share_target in Safari; ios-shell has custom scheme/universal-link only.
+- Upload failure/retry: Photo pilot / batch queue retry (IndexedDB, 30 s); other screens manual re-pick (UNKNOWN per screen).
+## 4. VAPID / push — presence only
+Code reads VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT, PUSH_CRON_SECRET, RXF_SERVICE_KEY from server env (push-send.server.ts). Whether they are set cannot be seen from the repository; the owner-only /push-setup page and the server's own "missing" list report names only. Presence: UNKNOWN. No key values read or printed.
+## 5. Phone-test matrix (owner/tester, not run)
+Devices: (a) Android Chrome installed PWA (vault + main), (b) Android Chrome browser tab, (c) Android APK, (d) iPhone Safari + installed. Per device: share 1 photo, 3 photos, 1 PDF, 1 video (>20 MB), 1 audio note, 1 Word, 1 Excel from WhatsApp; Downloads/Drive picker; denied-permission and offline retry; low-storage phone; push permission + a test reminder. Record: appears in share sheet? file arrives? message when skipped? sign-in kept?
+## 6. Owner actions
+Decide APK incoming-share work; run the matrix on one Android phone; confirm push secrets exist (names only); decide whether to state limits to users; approve fixed signing key for assetlinks if app links are wanted.
