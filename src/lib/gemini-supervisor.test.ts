@@ -401,3 +401,28 @@ describe("secret-bearing workflow hygiene (supervisor 8 Dec 2026)", () => {
     expect(r.stdout).toContain("skip (attempt_cap");
   });
 });
+
+describe("attempt counting and single-provider rule (supervisor 7536916505)", () => {
+  const run = (over: Record<string, unknown>) => ({ created_at: "2026-12-09T01:00:00Z", conclusion: "success", run_attempt: 1, ...over });
+  test("reruns count by run_attempt; skipped runs and other days do not", async () => {
+    const { countAttempts } = await import("../../scripts/gemini-supervisor/run.mjs");
+    const pages = [{ total_count: 4, workflow_runs: [run({}), run({ run_attempt: 3 }), run({ conclusion: "skipped" }), run({ created_at: "2026-12-08T23:00:00Z" })] }];
+    expect(countAttempts(pages, "2026-12-09")).toBe(4);
+  });
+  test("incomplete or malformed API data fails closed", async () => {
+    const { countAttempts } = await import("../../scripts/gemini-supervisor/run.mjs");
+    expect(() => countAttempts([{ total_count: 5, workflow_runs: [run({})] }], "2026-12-09")).toThrow("attempts_incomplete");
+    expect(() => countAttempts([{ workflow_runs: [] }], "2026-12-09")).toThrow("attempts_incomplete");
+    expect(() => countAttempts([null], "2026-12-09")).toThrow("attempts_incomplete");
+    expect(() => countAttempts([], "2026-12-09")).toThrow("attempts_incomplete");
+  });
+  test("rerun guard and fixed-branch guard are in the workflows; exactly one provider is built", () => {
+    expect(readFileSync(".github/workflows/gemini-supervisor.yml", "utf8")).toContain("github.run_attempt == 1");
+    const t = readFileSync(".github/workflows/supervisor-loop-test.yml", "utf8");
+    expect(t).toContain("github.run_attempt == 1");
+    expect(t).toContain("github.ref == 'refs/heads/claude/gemini-supervisor-pilot'");
+    const src = readFileSync("scripts/gemini-supervisor/run.mjs", "utf8");
+    expect(src).toContain("Exactly ONE provider per eligible attempt");
+    expect(src).not.toMatch(/groqProvider\([^)]*\),\s*\n\s*geminiProvider/);
+  });
+});

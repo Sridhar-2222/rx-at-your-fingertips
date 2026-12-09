@@ -23,6 +23,7 @@ jobs:
   advise:
     if: >-
       vars.GEMINI_SUPERVISOR_ENABLED == 'true' &&
+      github.run_attempt == 1 &&
       github.event.issue.number == 743 &&
       github.event.issue.pull_request &&
       github.event.comment.user.login == 'Sridhar-2222' &&

@@ -39,7 +39,7 @@ jobs:
 
   live-smoke:
     needs: offline
-    if: (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[groq-smoke]'))) && vars.GROQ_FREE_PLAN_CONFIRMED == 'true' && vars.GROQ_SMOKE_APPROVED == 'true' && vars.GROQ_SMOKE_COMMIT == github.sha
+    if: (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[groq-smoke]'))) && vars.GROQ_FREE_PLAN_CONFIRMED == 'true' && vars.GROQ_SMOKE_APPROVED == 'true' && vars.GROQ_SMOKE_COMMIT == github.sha && github.run_attempt == 1 && github.ref == 'refs/heads/claude/gemini-supervisor-pilot'
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:

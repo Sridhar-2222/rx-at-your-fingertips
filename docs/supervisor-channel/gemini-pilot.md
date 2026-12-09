@@ -114,3 +114,9 @@ The advisory can be wrong; its quality on this task is unmeasured. Free-tier quo
 - **Smoke is tied to one reviewed commit:** it runs only when `GROQ_SMOKE_APPROVED=true`, `GROQ_FREE_PLAN_CONFIRMED=true` and `GROQ_SMOKE_COMMIT` equals the exact full commit SHA. Re-running that commit repeats the request, so the owner must set `GROQ_SMOKE_APPROVED=false` straight after. The payload is a fixed synthetic fixture inside `smoke-groq.mjs` (not a comment); only the Groq provider is used (no Gemini fallback).
 - **Every attempt is counted:** before any model request the supervisor run counts this workflow's runs started today (any conclusion except skipped) through the Actions API (`actions: read`) and stops above the daily cap; a read error stops the run (fail closed). This covers failed API calls, not just posted advisories.
 - Tests: `bun test src/lib` 1903 pass, 0 fail; loop test 25/25.
+
+## Attempt counting, single provider, rerun guard (supervisor comment 7536916505, 9 Dec 2026)
+
+- **One provider request per eligible attempt, no fallback:** `run.mjs` builds exactly one provider (Groq when `GROQ_FREE_PLAN_CONFIRMED=true` and the key exist, otherwise Gemini), never both. The manual loopback local provider replaces them only outside Actions.
+- **Attempt counter:** counts today's non-skipped runs of the workflow, each by its `run_attempt` (so reruns count), and throws `attempts_incomplete` (run stops, fail closed) if `total_count` is missing or fewer runs were read than the API reports, or a page is malformed. Tested with offline fixtures only; **the real Actions API response shape and a completed-run count are not yet verified live.**
+- **Rerun guard:** the supervisor job requires `github.run_attempt == 1`; the live smoke job requires `run_attempt == 1`, `github.ref == refs/heads/claude/gemini-supervisor-pilot`, the exact `GROQ_SMOKE_COMMIT` and `GROQ_SMOKE_APPROVED=true`. Smoke approval stays separate from activation and stays false.
