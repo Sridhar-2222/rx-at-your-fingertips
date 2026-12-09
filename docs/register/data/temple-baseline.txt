@@ -108,6 +108,7 @@ T4|My Temple|-|
 T4.1|My temple page (TemplesView: selected temple page + local/national tabs)|E|corrected: not a mere chooser; default temple when none linked unread
 T4.1.1|Search / choose|U|unread
 T4.1.2|Profile (deity, timings, about)|E|temple_space_public
+T4.1.2|Remembered default temple (browser pick kept)|E|branch fix; report T4.1.2
 T4.1.3|Follow / unfollow|M|no follow concept
 T4.1.4|Contact / directions|E|maps link
 T4.1.5|Share|U|unread

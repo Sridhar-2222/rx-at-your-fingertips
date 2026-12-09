@@ -2,6 +2,7 @@
 // with the name, then four big doors (సనాతని, తీర్థయాత్రలు, మన గుడి, పూజారి స్పేస్) holding every screen, a seated priest
 // below that never covers a control, the demo strip and footer. Every screen has its own palette (lib/sanatana.ts).
 // Devotee screens are in space-views.tsx, Pujari Space in space-pujari.tsx. All rules are enforced in the database.
+import { defaultTemple, keepTemplePick, readTemplePick } from "@/lib/temple-pick";
 import { wearRoleApp } from "@/lib/role-apps";
 import { Component, useCallback, useEffect, useState, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -141,7 +142,11 @@ export function SpaceScreen() {
   });
   useEffect(() => {
     if (!temple) {
-      const first = me.data?.admin[0]?.id ?? temples.data?.temples[0]?.id ?? null;
+      const first = defaultTemple(
+        (me.data?.admin ?? []).map((a) => a.id),
+        (temples.data?.temples ?? []).map((t) => t.id),
+        readTemplePick(),
+      );
       if (first) setTemple(first);
     }
   }, [me.data, temples.data, temple]);
@@ -234,7 +239,10 @@ export function SpaceScreen() {
                 keyId={key}
                 pujariTemple={me.data?.admin[0] ? { id: me.data.admin[0].id, name: me.data.admin[0].name } : null}
                 go={go}
-                pick={setTemple}
+                pick={(id) => {
+                  keepTemplePick(id);
+                  setTemple(id);
+                }}
               />
               {tools}
             </>
@@ -273,7 +281,10 @@ export function SpaceScreen() {
               <select
                 className={FIELD}
                 value={temple ?? ""}
-                onChange={(e) => setTemple(e.target.value)}
+                onChange={(e) => {
+                  keepTemplePick(e.target.value);
+                  setTemple(e.target.value);
+                }}
                 aria-label="ఆలయం"
               >
                 {temples.data!.temples.map((t) => (

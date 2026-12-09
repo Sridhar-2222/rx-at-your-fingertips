@@ -13,7 +13,7 @@ Each report ends with: 1 Jobs done · 2 Jobs remaining · 3 Restrictions/blocker
 ## Transcript
 - [PR743-transcript.md](../transcript/PR743-transcript.md): 108 comments, 2026-12-08 onward, fetched 2026-12-09 (backfill). Not included: owner chat outside GitHub, session-to-session messages, anything posted after the fetch (to be appended).
 
-## Reports written (8 + T2.5 follow-up)
+## Reports written (9 + T2.5 follow-up)
 | ID | Subject | Status |
 |---|---|---|
 | [T2.5](T2.5.md) | Mahadev page | changed, awaiting review |
@@ -23,6 +23,7 @@ Each report ends with: 1 Jobs done · 2 Jobs remaining · 3 Restrictions/blocker
 | [T2.5.1-3,9](T2.5.1-3_9.md) | Mahadev general rows | changed, awaiting review |
 | [T4.2](T4.2.md) | Live darshan heading | changed, awaiting review |
 | [T3.4.7](T3.4.7.md) | Misplaced pilgrimage row in Special events (removed) | changed, awaiting review |
+| [T4.1.2](T4.1.2.md) | Remembered default temple | changed, awaiting review |
 | [T4.1](T4.1.md) | My temple page (re-examined) | no code change |
 
 ## Coverage

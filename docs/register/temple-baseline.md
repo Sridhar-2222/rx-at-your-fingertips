@@ -112,6 +112,7 @@ Source: supervisor/owner list in comment 7541421633. **Proposed baseline items a
 | T4.1 | My temple page (TemplesView: selected temple page + local/national tabs) | exists E | corrected: not a mere chooser; default temple when none linked unread |
 | T4.1.1 | Search / choose | exists, U | unread |
 | T4.1.2 | Profile (deity, timings, about) | exists E | temple_space_public |
+| T4.1.2 | Remembered default temple (browser pick kept) | exists E | branch fix; report T4.1.2 |
 | T4.1.3 | Follow / unfollow | missing M | no follow concept |
 | T4.1.4 | Contact / directions | exists E | maps link |
 | T4.1.5 | Share | exists, U | unread |
@@ -185,8 +186,8 @@ Source: supervisor/owner list in comment 7541421633. **Proposed baseline items a
 | T2.5.10 | పంచభూత లింగ స్థలాలు page (3 rows, no Char Dham) | exists E | branch fix; approved TEMPLE_FACTS text |
 
 ## Coverage counts
-Rows: 171 (plus 9 group headings).
-- exists (static-read): **66**
+Rows: 172 (plus 9 group headings).
+- exists (static-read): **67**
 - partial / wrong place / thin: **29**
 - exists, unexamined: **48**
 - missing / proposed: **28**
