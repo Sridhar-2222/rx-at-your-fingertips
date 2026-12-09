@@ -97,3 +97,23 @@ describe("distress guard", () => {
     }
   });
 });
+
+import { addToSavedPlan, YATRA_KEY as YK } from "./yatra";
+describe("addToSavedPlan (kshetra → my yatra)", () => {
+  const mem = () => { const m = new Map<string, string>(); return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), m }; };
+  test("adds, then says duplicate for the same last stop", () => {
+    const s = mem();
+    expect(addToSavedPlan(s, { name: "శ్రీశైలం" })).toBe("added");
+    expect(JSON.parse(s.m.get(YK)!)).toEqual([{ name: "శ్రీశైలం" }]);
+    expect(addToSavedPlan(s, { name: "శ్రీశైలం" })).toBe("duplicate");
+  });
+  test("full at 10 stops", () => {
+    const s = mem();
+    for (let i = 0; i < 10; i++) addToSavedPlan(s, { name: `స్థలం ${i}` });
+    expect(addToSavedPlan(s, { name: "మరొకటి" })).toBe("full");
+  });
+  test("no storage / broken storage never throws", () => {
+    expect(addToSavedPlan(undefined, { name: "x" })).toBe("saved-not");
+    expect(addToSavedPlan({ getItem: () => { throw new Error("no"); }, setItem: () => {} }, { name: "x" })).toBe("saved-not");
+  });
+});

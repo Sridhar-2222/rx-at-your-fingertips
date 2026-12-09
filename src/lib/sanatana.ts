@@ -79,6 +79,8 @@ export type Door = Block & { items: DoorItem[] };
 /** Home = four big doors (owner, 8 Dec 2026: "One Sanatani, one pilgrimage, one our temple, one Pujari zone, Pujari space").
  *  Every earlier Home button lives inside one of them. The Pujari door opens Pujari Space straight away. */
 export const DOORS: Door[] = [
+  // W4 (entry fix): the Pujari door comes first, so a Pujari arriving from the bot finds his space at once.
+  { id: "pujari", icon: "🔱", te: "పూజారి స్పేస్", sub: "మీ గుడి నియంత్రణ", tone: "brown", items: [] },
   {
     id: "sanatani", icon: "🕉", te: "సనాతని", sub: "జీవనం · జ్ఞానం · సంప్రదింపులు", tone: "maroon",
     items: [
@@ -105,13 +107,12 @@ export const DOORS: Door[] = [
       { icon: "🗓", te: "కార్యక్రమాలు", sub: "నిత్య సేవలు, ప్రకటనలు", view: "daily" },
       { icon: "🪔", te: "ప్రత్యేక, పవిత్ర ఘట్టాలు", view: "special" },
       { icon: "🧘", te: "యోగా · ధ్యానం · భజన", view: "sadhana" },
-      { icon: "🤝", te: "సేవలు / వాలంటీర్లు", view: "seva" },
-      { icon: "👪", te: "విశ్వాసులు · స్నేహ వలయం", view: "devotees" },
+      { icon: "🤝", te: "సేవలు · దానం · ఫిర్యాదు", view: "seva" },
+      { icon: "📷", te: "భక్తుల చిత్రాలు", view: "devotees" },
       { icon: "💬", te: "గుడి సమూహం", sub: "మీ గుడి భక్తులు, పూజారి — పోస్టులు", view: "tgroup" },
       { icon: "🪔", te: "భక్తుల సమూహాలు", sub: "భజన, పారాయణం, సత్సంగం — ఎవరైనా చేరవచ్చు", view: "dgroups" },
     ],
   },
-  { id: "pujari", icon: "🔱", te: "పూజారి స్పేస్", sub: "మీ గుడి నియంత్రణ", tone: "brown", items: [] },
 ];
 export const doorOf = (v: View): Door | undefined => DOORS.find((d) => d.id === v);
 export const OTHERS_BLOCK: Block = { id: "others", icon: "✳", te: "ఇతర సేవలు", tone: "maroon" };
@@ -229,12 +230,12 @@ export const TITLES: Record<View, string> = {
   temples: "ఆలయాలు",
   live: "ప్రత్యక్ష దర్శనం",
   sadhana: "గుడి / దైవ కార్య వేదిక",
-  seva: "సేవలు / వాలంటీర్లు",
+  seva: "సేవలు · దానం · ఫిర్యాదు",
   daily: "నిత్య కార్యక్రమాలు",
   special: "ప్రత్యేక, పవిత్ర ఘట్టాలు",
   pilgrimage: "తీర్థయాత్రల సహాయం",
   family: "Family Space",
-  devotees: "విశ్వాసులు · స్నేహ వలయం",
+  devotees: "భక్తుల చిత్రాలు",
   knowledge: "జ్ఞానం · శ్లోకాలు · కథలు",
   others: "ఇతర సేవలు",
   membership: "డెమో పేజీ",

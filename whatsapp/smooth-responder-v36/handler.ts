@@ -1380,6 +1380,7 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
     async temple(id) { return (must(await db.from("temple_temples").select("id, name, town, lat, lng, added_by").eq("id", id).maybeSingle()).data as Temple | null) ?? null; },
     // v54 Pujari (migration 20261201121000_temple_pujari): one private function does every action and its checks.
     async pujari(n, op, temple, args) { return must(await db.rpc("temple_pj_do", { p_phone: n, p_op: op, p_temple: temple, p_args: args })).data; },
+    async groups(n, op, group, args) { return must(await db.rpc("temple_group_wa", { p_phone: n, p_op: op, p_group: group, p_args: args })).data; },
     async keepVideo(mediaId, phoneNumberId) { return await keepMediaFile(mediaId, phoneNumberId, "temple_video", "video"); },
     // v46: one-time Temple screen link (temple_web_link_svc keeps only the code's hash; 15 minutes, single use).
     async webLink(n, path) {

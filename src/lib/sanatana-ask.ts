@@ -17,9 +17,9 @@ export const DAILY_CAP = 20;
 const DISTRESS =
   /ఆత్మహత్య|చనిపోవాలని|చచ్చిపో(వాల|తా)|బతకాలని లేదు|బ్రతకాలని లేదు|ప్రాణం తీసుకో|నన్ను నేను చంపుకో|आत्महत्या|मरना चाहता|मरना चाहती|जीना नहीं चाहता|जीना नहीं चाहती|खुद को मार|suicid|kill myself|end my life|want to die|don'?t want to live|self[- ]?harm|hurt myself/i;
 const MEDICINE =
-  /మందు|మాత్ర|టాబ్లెట్|చికిత్స|వ్యాధి నయం|రోగం తగ్గ|ఔషధ|दवा|दवाई|गोली|इलाज|बीमारी ठीक|medicine|tablet|dosage|\bdose\b|\bcure\b|treatment|ayurved/i;
+  /మందు|మాత్ర|టాబ్లెట్|చికిత్స|వ్యాధి నయం|రోగం తగ్గ|ఔషధ|दवा|दवाई|गोली|इलाज|बीमारी ठीक|medicine|tablet|dosage|\bdose\b|\bcure\b|treatment|ayurved|నొప్పి|జ్వరం|ఆరోగ్యం|అనారోగ్య|వైద్య|డాక్టర్|ఆసుపత్రి|షుగర్|బీపీ|గుండె|ఊపిరి|వాంతి|రక్తం|दर्द|बुखार|स्वास्थ्य|डॉक्टर|अस्पताल|सांस|उल्टी|खून|\bpain\b|fever|health|doctor|hospital|sugar|\bbp\b|blood|breath|vomit|pregnan|illness|\bsick\b|disease|injur/i;
 const PERSONAL =
-  /జాతకం|నా రాశి|నా నక్షత్రం|ముహూర్తం (పెట్ట|చెప్ప|నిర్ణయ)|పరిహారం|దోషం (ఉంద|పోవ|తొలగ)|శాంతి (చేయ|పూజ ఏది)|कुंडली|कुण्डली|मेरी राशि|मुहूर्त (निकाल|बता)|उपाय बताइ|दोष (है|निवारण)|horoscope|kundli|my rashi|fix (a|the) muhurt|remedy for my|which pooja (should|for my)/i;
+  /జాతకం|నా రాశి|నా నక్షత్రం|ముహూర్తం (పెట్ట|చెప్ప|నిర్ణయ)|పరిహారం|దోషం (ఉంద|పోవ|తొలగ)|శాంతి (చేయ|పూజ ఏది)|कुंडली|कुण्डली|मेरी राशि|मुहूर्त (निकाल|बता)|उपाय बताइ|दोष (है|निवारण)|horoscope|kundli|my rashi|fix (a|the) muhurt|remedy for my|which pooja (should|for my)|నా (ఉద్యోగ|పెళ్ళి|పెళ్లి|వివాహ|భవిష్యత్తు|అదృష్ట|సంతాన|కేసు|వ్యాపార)|ఎప్పుడు (వస్తుంది|జరుగుతుంది|అవుతుంది)|భవిష్యత్తు చెప్ప|मेरी (नौकरी|शादी)|मेरा (भविष्य|भाग्य)|कब (मिलेगी|होगी|होगा)|when will i|will i (get|be|marry|pass|win)|my (future|marriage|fate|luck)|predict/i;
 
 /** Decided by fixed words, before a model sees anything. It errs towards handing over to a person. */
 export function scopeOf(question: string): Scope {
@@ -43,9 +43,9 @@ export const REFUSALS: Record<Exclude<Scope, "ok">, Record<Lang, string>> = {
     en: "Please type or say your question.",
   },
   medicine: {
-    te: "ఆరోగ్యం, మందుల విషయాలు నేను చెప్పను. దయచేసి వైద్యుడిని అడగండి.",
-    hi: "स्वास्थ्य और दवा के विषय में मैं नहीं बताता। कृपया डॉक्टर से पूछें।",
-    en: "I do not answer health or medicine questions. Please ask a doctor.",
+    te: "ఆరోగ్యం, మందుల విషయాలు నేను చెప్పను. దయచేసి వైద్యుడిని అడగండి. అత్యవసరమైతే 108కి కాల్ చేయండి.",
+    hi: "स्वास्थ्य और दवा के विषय में मैं नहीं बताता। कृपया डॉक्टर से पूछें। आपातकाल में 108 पर कॉल करें।",
+    en: "I do not answer health or medicine questions. Please ask a doctor. In an emergency, call 108.",
   },
   personal: {
     te: "ఇది మీ వ్యక్తిగత విషయం. దీన్ని మీ పూజారి గారు లేదా పండితులు చెప్పాలి; నేను వారికి పంపగలను.",
@@ -113,8 +113,27 @@ export function checkReply(reply: string, facts: Fact[]): Checked {
 }
 
 /** What the person finally sees: the answer without bracket ids, the sources as a list, and the closing line. */
+/** Gemini is asked for JSON, so a reply may arrive as "text", ["text"] or {"answer": "text"}: keep only the words. */
+export function unwrapReply(reply: string): string {
+  const t = reply.trim();
+  if (!/^[[{"]/.test(t)) return t;
+  try {
+    const words: string[] = [];
+    const walk = (v: unknown) => {
+      if (typeof v === "string") words.push(v.trim());
+      else if (Array.isArray(v)) v.forEach(walk);
+      else if (v && typeof v === "object") Object.values(v).forEach(walk);
+    };
+    walk(JSON.parse(t));
+    const joined = words.filter(Boolean).join("\n");
+    return joined || t;
+  } catch {
+    return t;
+  }
+}
+
 export function present(c: Extract<Checked, { ok: true }>, lang: Lang): string {
-  const body = c.text
+  const body = unwrapReply(c.text)
     .replace(/\s*\[[A-Za-z]{1,3}\d{1,3}\]/g, "")
     .replace(/[ \t]+\n/g, "\n")
     .trim();
