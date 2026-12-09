@@ -1074,7 +1074,11 @@ export function MahadevView({
   }, []);
   const setSub = (k: MahadevSub | null) => {
     setSubState(k);
-    window.history.pushState(null, "", `${window.location.pathname}?v=mahadev${k ? `&s=${k}` : ""}`);
+    const url = `${window.location.pathname}?v=mahadev${k ? `&s=${k}` : ""}`;
+    if (k) window.history.pushState({ mahadevSub: true }, "", url);
+    // leaving a page: go back if we pushed it from the list, so the phone's Back does not reopen it
+    else if ((window.history.state as { mahadevSub?: boolean } | null)?.mahadevSub) window.history.back();
+    else window.history.replaceState(null, "", url);
   };
   if (sub) {
     const page = MAHADEV_PAGES[sub];
