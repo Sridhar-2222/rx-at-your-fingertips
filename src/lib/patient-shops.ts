@@ -357,6 +357,9 @@ export function qrSvg(text: string, cellSize = 6): string {
 }
 
 /** The WhatsApp word that sends a patient a signed-in link to My shops (bot: whatsapp/smooth-responder-v36/entry.ts). */
+/** The customer app: "భరోసే మెడిసిన్ · Bharose Medicine", dark, Telugu first. Set on /my-shops and /join/$code so
+ *  "Add to home screen" installs it; the Play Store app (com.bharose.medicine) starts at /my-shops with it too. */
+export const MEDICINE_MANIFEST = "/apps/medicine.webmanifest";
 export const CHEMIST_DOOR_WORD = "MY CHEMIST";
 
 /** Pending code saved while a signed-out visitor goes through sign-in. */

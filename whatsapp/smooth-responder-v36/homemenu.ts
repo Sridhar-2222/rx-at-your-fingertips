@@ -39,6 +39,9 @@ const LEGACY_ROWS: Record<string, [string, string, string, string, string]> = {
 export const HOME_ROWS: Record<string, [string, string, string, string]> = {
   // v87 (owner, 5 Dec 2026: "the WhatsApp role selection menu does not visibly provide a Chemist option"): first row.
   "hm.r.chemist": ["💊 కెమిస్ట్ AI", "💊 Chemist AI", "మీ షాప్ డెస్క్: యజమాని, ఉద్యోగులు", "Your shop desk: owner and staff"],
+  // v104 (owner, 7 Dec 2026, issue #682 one loop: "every function opens with a button named after it"): a patient's row —
+  // the tap is the MY CHEMIST word (one signed-in link to /my-shops, handler.ts).
+  "hm.r.mychemist": ["💊 నా కెమిస్ట్", "💊 My chemist", "వెళ్ళే ముందే అడగండి: ఉందా, ధర, ఎప్పుడు", "Ask before you go: there? price? when?"],
   "hm.r.devotee": ["🛕 సనాతన AI", "🛕 Sanatana AI", "ఆలయాలు, ప్రార్థన, నిత్య కార్యక్రమాలు", "Temples, prayer, daily practice"],
   "hm.r.pujari": ["🪔 పూజారి", "🪔 Pujari", "గుడి సేవలు, ప్రకటనలు", "Temple services, notices"],
   // v101 (owner, 7 Dec 2026): the owner's names for the two job doors, plus the Business door.
@@ -55,6 +58,7 @@ export const ROLE_SCREENS: Record<string, { path: string; word?: string; label: 
   "hm.r.chemist": { path: "/rx-desk", label: ["Rx డెస్క్", "Rx Desk"] },
   "hm.r.jobseeker": { path: "/jobzone", label: ["ఉద్యోగాల స్క్రీన్", "Jobs screen"] },
   "hm.r.employer": { path: "/jobzone", label: ["యజమాని స్క్రీన్", "Employer screen"] },
+  "hm.r.mychemist": { path: "/my-shops", label: ["నా కెమిస్ట్", "My chemist"] },
   "hm.r.youth": { path: "/screens", word: "SCREEN CIRCLE", label: ["సర్కిల్స్ స్క్రీన్", "Circles screen"] },
   // v101: normally answered earlier by the entrance (one signed-in link); this is the plain page if that is not set up.
   "hm.r.business": { path: "/business-app", label: ["బిజినెస్ పేజీ", "Business page"] },
@@ -76,6 +80,7 @@ const ROLE_NAMES: Record<string, string[]> = {
   "hm.r.jobseeker": ["job seeker", "jobseeker", "job", "jobs", "ఉద్యోగార్థి", "ఉద్యోగం కావాలి", "ఉద్యోగాలు / పని కొరకు", "ఉద్యోగాలు/పని కొరకు"],
   "hm.r.employer": ["employer", "employers", "యజమాని", "ఉద్యోగం ఇవ్వాలి", "ఉద్యోగాలు ఇచ్చేవారు"],
   "hm.r.business": ["business", "బిజినెస్", "my business", "నా బిజినెస్"],
+  "hm.r.mychemist": ["my chemist", "mychemist", "నా కెమిస్ట్", "నా మెడికల్ షాప్"],
   "hm.r.youth": ["youth", "circles", "youth circle", "యువత", "సర్కిల్స్"],
 };
 /** "Hi <name>" → the Hi-list row id it stands for, else null. Emoji and end marks are ignored. */
