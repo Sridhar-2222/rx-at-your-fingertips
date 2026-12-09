@@ -28,3 +28,4 @@ History: 2026-12-09 created from supervisor 7541559821.
 | O17 | Decide whether the main share path (/share-receive) must tell the person how many files were dropped (oversized/over count); vault path already does | silent drops, A1.1 | No |
 | O18 | Approve the one-line fix: Temple Circles sign-out must also call temple_web_signout (device key currently valid 90 days after "sign out"); optionally add a confirm step — after the hold lifts | security (T1.15) | No |
 | O19 | Decide: hide or relabel the shell "లాగిన్" link on /temple/space (it opens the main Supabase sign-in, not the WhatsApp device-key sign-in) | confusing entry (T1.10) | No |
+| O20 | Decide Pujari verification policy: how the first temple owner is verified, how ownership is transferred or a wrong owner corrected, and the duplicate-temple rule; approve SQL tests for delegate expiry/scope after the hold | T5.11/T5.12 | No |
