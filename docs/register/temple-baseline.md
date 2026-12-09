@@ -36,7 +36,7 @@ Source: supervisor/owner list in comment 7541421633. **Proposed baseline items a
 | T2.1.4 | Progress view (count n/15, finished message, restart) | partial P | count and finish card exist; no history or streak view |
 | T2.1.5 | Life lessons | exists E | JEEVANA: purusharthas, ashramas, pancha yajnas, yama-niyama, 16 samskaras (static text, no sources shown) |
 | T2.1.6 | Daily practices (routine) | exists E | sanatana-content day routine |
-| T2.1.7 | Prayer | partial P | NityaBhakti + Sadhana components in Jeevana; separate prayer door (sadhana view) phone-only; content not read in depth |
+| T2.1.7 | Prayer | partial P | tools only; no prayer/sloka text until pandit review (reviewer, 9 Dec); NityaBhakti card renamed నిత్య భక్తి |
 | T2.1.8 | Family (FamilyView) | exists E | separate view under the family links (/family, /kids, /circle, /learn-teach, /life), all stay open (temple-links test); not inside Jeevana |
 | T2.1.9 | Festivals by tithi rule | exists E | sanatana-content Jeevanam |
 | T2.1.10 | Customs | partial P | 16 samskaras + daily routine + festival rules only; no regional or family customs content |
