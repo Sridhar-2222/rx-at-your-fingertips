@@ -115,8 +115,8 @@ Source: supervisor/owner list in comment 7541421633. **Proposed baseline items a
 | T4.1.2 | Remembered default temple (browser pick kept) | exists E | branch fix; report T4.1.2 |
 | T4.1.3 | Follow / unfollow | missing M | no follow concept |
 | T4.1.4 | Contact / directions | exists E | maps link |
-| T4.1.5 | Share | exists, U | unread |
-| T4.1.6 | Suggest / add temple | exists, U | duplicate-temple blocker |
+| T4.1.5 | Share (temple page) | missing M | no share button in TemplesView (T4.1 report); share exists in Devotees and darshan cards |
+| T4.1.6 | Suggest / add temple | partial P | only in the Pujari zone (space-pujari.tsx:106); devotees cannot suggest from TemplesView; duplicate blocker unread |
 | T4.2 | Live darshan | exists E | LiveView |
 | T4.3 | Daily programmes (pooja, aarti, abhishekam, archana, prasadam, annadanam, bhajan, satsang, service) | partial P | DailyView read-only; per-type labels unread |
 | T4.4 | Special events | partial P | SpecialView |
@@ -193,11 +193,11 @@ Source: supervisor/owner list in comment 7541421633. **Proposed baseline items a
 ## Coverage counts
 Rows: 177 (plus 9 group headings).
 - exists (static-read): **93**
-- partial / wrong place / thin: **41**
-- exists, unexamined: **7**
-- missing / proposed: **36**
+- partial / wrong place / thin: **42**
+- exists, unexamined: **5**
+- missing / proposed: **37**
 - Live verified: **0**. Locally tested: areas with existing unit tests only (see functional inventory); no per-row synthetic walk yet.
-- Missing/wrong/incomplete: missing 36; partial/wrong-place 41; unexamined 7. Blocked: official publishing (added_by, duplicate temples); Gate 1 URL/container and Cloudflare logs. Deferred (owner order): security/moderation and Pujari controls last.
+- Missing/wrong/incomplete: missing 37; partial/wrong-place 42; unexamined 5. Blocked: official publishing (added_by, duplicate temples); Gate 1 URL/container and Cloudflare logs. Deferred (owner order): security/moderation and Pujari controls last.
 
 ## Cursor
 **Next single examination: T4.1 TemplesView (tabs, search/choose, suggest/add, duplicate-temple blocker)**, then T4.9/T4.10 group views (T4.9.2–T4.9.4), then T2.1.1–T2.1.3 (find day counter source), T2.4 astronomy, T2.2 knowledge content. All U rows are queued in that order.

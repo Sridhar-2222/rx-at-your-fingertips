@@ -111,8 +111,8 @@ T4.1.2|Profile (deity, timings, about)|E|temple_space_public
 T4.1.2|Remembered default temple (browser pick kept)|E|branch fix; report T4.1.2
 T4.1.3|Follow / unfollow|M|no follow concept
 T4.1.4|Contact / directions|E|maps link
-T4.1.5|Share|U|unread
-T4.1.6|Suggest / add temple|U|duplicate-temple blocker
+T4.1.5|Share (temple page)|M|no share button in TemplesView (T4.1 report); share exists in Devotees and darshan cards
+T4.1.6|Suggest / add temple|P|only in the Pujari zone (space-pujari.tsx:106); devotees cannot suggest from TemplesView; duplicate blocker unread
 T4.2|Live darshan|E|LiveView
 T4.3|Daily programmes (pooja, aarti, abhishekam, archana, prasadam, annadanam, bhajan, satsang, service)|P|DailyView read-only; per-type labels unread
 T4.4|Special events|P|SpecialView
