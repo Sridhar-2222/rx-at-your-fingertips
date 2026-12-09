@@ -110,7 +110,7 @@ const WEB = /^(temple screen|temple page|temple site|గుడి స్క్�
 /** v74 Sanatana AI — Temple Space: the keyword sends the one-time link to /temple/space (same sign-in as the Temple screen). */
 /** v79 Ananda Vedika (issue #560): these words send the one-time link to /ananda. */
 const GAMES = /^(games|game|fun|ఆటలు|ఆనంద వేదిక|ananda vedika|ananda|anand vedika)$/iu;
-const SPACE = /^(temple|గుడి|దేవాలయం|సనాతన|భక్తులు|సనాతన ai|సనాతన్|sanatana|sanatana ai|sanatan|sanathana|sanathana ai|sanathan|bhakthula sthalam|bhaktula sthalam|bhakthulu|bhaktulu|భక్తుల స్థలం|భక్తుల స్థలము)$/iu;
+export const SPACE = /^(temple|గుడి|దేవాలయం|సనాతన|భక్తులు|సనాతన ai|సనాతన్|sanatana|sanatana ai|sanatan|sanathana|sanathana ai|sanathan|bhakthula sthalam|bhaktula sthalam|bhakthulu|bhaktulu|భక్తుల స్థలం|భక్తుల స్థలము)$/iu;
 /** Owner shortcut: the word "drive" sends a one-time link that opens the Google Drive page already signed in. */
 const DRIVE = /^(drive|google drive|sanatana drive|సనాతన డ్రైవ్|డ్రైవ్)$/iu;
 const SKIP = /^(skip|no|వద్దు|స్కిప్)$/iu;

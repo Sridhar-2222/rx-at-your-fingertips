@@ -73,6 +73,7 @@ import { handleJobZone, type JzOps } from "./jobzone.ts";
 import { AUTO_PAUSED } from "./homemenu.ts";
 import { planEntry, roleMenu, employerAppOut, needsPref, RUN_WORD, driverNotReady, jobPageOut, JOB_PAGE, businessOut, BUSINESS_PAGE, chemistOut, CHEMIST_PAGE, homeOut, HOME_PAGE, type EntryPref } from "./entry.ts";
 import { FAILED as IC_FAILED, POSTED as IC_POSTED, handleCircles, type IcMe, type IcOps } from "./circles.ts";
+import { newcomerTempleButton } from "./newcomer.ts";
 import { handleTemple, type TempleOps, type TEvent, type Temple, type TUser } from "./temple.ts";
 import { EMERGENCY_TYPES, handleCare, type CareOps, type Hospital } from "./care.ts";
 /** v36: district names of the hospital directory, read once per warm instance. */
@@ -418,6 +419,9 @@ export async function processRow(id: number, deps0: Deps, env: Env) {
       // Dept 02: Business menu taps (biz.*) and its catalogue step (a photo / "name price") come before the Store takes photos.
       const bb = deps.bizbot && !held.has(m.from) ? await handleBizBot(m, lang, deps.bizbot).catch((e) => { deps.log("bizbot_error", { e: String((e as Error)?.message ?? e).slice(0, 120) }); return undefined; }) : undefined;
       if (bb !== undefined) return bb;
+      // v108 R1: a number that has not finished chat registration gets the plain Temple page button for an exact Temple word, not the language question.
+      const nc = deps.temple ? await newcomerTempleButton(m, lang, deps.temple).catch(() => undefined) : undefined;
+      if (nc !== undefined) return nc;
       const td = deps.temple ? await handleTemple(m, lang, deps.temple).catch((e) => { deps.log("temple_error", { e: String((e as Error)?.message ?? e).slice(0, 120) }); return undefined; }) : undefined;
       if (td !== undefined) return td;
       // v51: an answer from a full-screen page goes straight to the part of the bot that sent it (by its token), so a
