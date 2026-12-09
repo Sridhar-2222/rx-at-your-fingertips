@@ -12,3 +12,10 @@ Rule: work continues independently on everything that does not need the owner. E
 | O7 | Separate explicit approval for any merge, publish/deploy, spend, production or settings change | standing rule | n/a | PR #743 | — | Only for those actions |
 
 History: 2026-12-09 created from supervisor 7541559821.
+
+## Update 2026-12-09 (later)
+| # | Action | Why | Blocks development? |
+|---|---|---|---|
+| O8 | Name the scholar and the first 5–10 Gita verses for a pilot release (Knowledge) | search shows only scholar-released text | No |
+| O9 | Approve or decline the two proposals: direct pilgrimage-help item (alt: button inside /temple/yatra) and festival detail page (front-end only first) — `docs/register/proposals/` | navigation/scope changes need approval | No (other defects continue) |
+| O10 | Coordinator: confirm whether the library migrations are applied live (no production query by the agent) | whether search can work | No |

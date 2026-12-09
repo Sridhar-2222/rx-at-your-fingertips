@@ -1,3 +1,5 @@
+> **FROZEN DRAFT** — see `docs/projects/FROZEN.md`. No further work until explicit approval.
+
 # Next projects — index (planning only; supervisor 7541806887)
 Not authorisation to implement or divert Temple Circles builders.
 

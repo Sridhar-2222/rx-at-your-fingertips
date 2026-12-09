@@ -50,3 +50,6 @@ See `OWNER-ACTION-REQUIRED.md` O3–O6.
 
 ## Update 2026-12-09 (voice)
 - T2.6 voice: four routing defects fixed on the branch (Shiva worship, philosophies, back, stop); tests 24 pass; awaiting review; real speech needs a phone. Report work-reports/T2.6.md.
+
+## Update 2026-12-09 (supervisor 7542028486)
+- docs/projects frozen as draft (FROZEN.md). Transcript appended (17 entries). Knowledge audit written; proposals written for the direct pilgrimage-help item and festival categories/event detail (not approved, not built). Cursor: group views T4.9.2-4, then Seva/Devotees, Kshetras/Yatra, Pujari last.

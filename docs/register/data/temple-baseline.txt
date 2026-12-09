@@ -48,7 +48,7 @@ T2.2.5|Teachers: 'తెలుగు నేల భక్త కవులు, వ
 T2.2.6|Philosophies: 'షడ్దర్శనాలు' section|E|KNOWLEDGE static
 T2.2.7|History|M|no history section found
 T2.2.8|Panchatantra|M|not found in Knowledge
-T2.2.9|Search in Knowledge|M|none found
+T2.2.9|Search in Knowledge (📚 LibrarySearch, scholar-released passages only)|P|exists in code; RPC sanatana_lib_search from migration 20261205120000; live state and released data unverified (docs/register/knowledge-source-audit.md)
 T2.2.10|Cited AI answer|P|Ask the temple only (temple facts), not scriptures
 T2.2.11|References: free-reading links (6 sites, https, Telugu notes)|E|KNOWLEDGE_REFS; test: https links once each; no share button
 T2.3|Consultations /temple/consult|E|99zzf; 13 categories
