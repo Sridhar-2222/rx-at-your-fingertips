@@ -16,17 +16,32 @@ export type VoiceAction =
   | { kind: "signin" }
   | { kind: "call108" }
   | { kind: "consult" }
+  | { kind: "back" }
+  | { kind: "mahadev"; sub: "jyotirlinga" | "panchabhuta" | "festivals" }
+  | { kind: "sky" }
   | { kind: "stop" };
 
 // Order matters: the first rule whose word appears wins, so specific words come before general ones.
 // Each word list: Telugu (with and without common sandhi forms), then English/transliterated words elders use.
 const RULES: { words: string[]; action: VoiceAction }[] = [
-  { words: ["108", "అంబులెన్స్", "అత్యవసర", "ఎమర్జెన్సీ", "ambulance", "emergency"], action: { kind: "call108" } },
+  { words: ["108", "అంబులెన్స్", "అత్యవసర", "ఆపద", "ఎమర్జెన్సీ", "ambulance", "emergency"], action: { kind: "call108" } },
   { words: ["ఆపు", "ఆపండి", "చాలు", "stop"], action: { kind: "stop" } },
+  // Specific names before general words (reviewer, 9 Dec 2026): these must beat "శంకర", "చంద్ర", "సూర్య".
+  { words: ["శంకరాచార్య", "శంకరాభరణం"], action: { kind: "view", view: "knowledge" } },
+  { words: ["సూర్య నమస్కార", "surya namaskar"], action: { kind: "view", view: "sadhana" } },
+  { words: ["చంద్రశేఖర", "రామలింగేశ్వర", "మల్లికార్జున", "సోమేశ్వర"], action: { kind: "view", view: "mahadev" } },
+  // Mahadev sub-pages and astronomy first (9 Dec 2026, reviewer's 42-phrase table): specific Shiva words before generic ones.
+  { words: ["జ్యోతిర్లింగ", "jyotirlinga", "jyotirling"], action: { kind: "mahadev", sub: "jyotirlinga" } },
+  { words: ["పంచభూత", "panchabhuta", "panchabhoota"], action: { kind: "mahadev", sub: "panchabhuta" } },
+  { words: ["శివరాత్రి", "కార్తీక", "shivaratri", "shivratri", "karthika", "karthikam"], action: { kind: "mahadev", sub: "festivals" } },
+  { words: ["ఈశ్వర", "శంకర", "పరమేశ్వర", "నటరాజ", "లింగం", "అభిషేక", "abhishekam", "natraj"], action: { kind: "view", view: "mahadev" } },
+  { words: ["సూర్యుడు", "చంద్రుడు", "చంద్ర", "సూర్య", "తిథి", "నక్షత్ర", "రాహుకాలం", "ఖగోళ", "అమావాస్య", "పౌర్ణమి", "ఆకాశం", "sunrise", "sunset", "moon", "tithi", "nakshatra", "astronomy", "sky"], action: { kind: "sky" } },
   { words: ["లొకేషన్", "స్థానం", "నేను ఎక్కడ", "location", "where am i"], action: { kind: "location" } },
   { words: ["సైన్ ఇన్", "లాగిన్", "సైనిన్", "sign in", "login", "log in"], action: { kind: "signin" } },
   { words: ["సంప్రదింపు", "సలహాదారు", "వాస్తు", "జ్యోతిష", "జాతకం", "ముహూర్త", "పంచాంగ", "consult", "consultation", "astrology", "vastu", "muhurtham"], action: { kind: "consult" } },
   { words: ["పూజారి", "అర్చక", "అర్చకుడు", "pujari", "priest", "archaka"], action: { kind: "view", view: "pujari" } },
+  // owner-listed Knowledge words go before "darshan" because "షడ్దర్శనం" contains it (found 9 Dec 2026)
+  { words: ["షడ్దర్శన", "భగవద్గీత", "పురాణ", "ఇతిహాస", "రామాయణ", "మహాభారత"], action: { kind: "view", view: "knowledge" } },
   { words: ["లైవ్", "ప్రత్యక్ష", "దర్శనం", "live", "darshan"], action: { kind: "view", view: "live" } },
   { words: ["యాత్ర", "తీర్థ", "pilgrimage", "yatra"], action: { kind: "view", view: "pilgrimage" } },
   { words: ["ప్రత్యేక", "ఉత్సవ", "పండుగ", "festival", "special"], action: { kind: "view", view: "special" } },
@@ -35,12 +50,14 @@ const RULES: { words: string[]; action: VoiceAction }[] = [
   { words: ["జ్ఞాన", "శ్లోక", "కథ", "పుస్తక", "గ్రంథ", "knowledge", "library", "sloka", "shloka", "story"], action: { kind: "view", view: "knowledge" } },
   { words: ["కుటుంబ", "family"], action: { kind: "view", view: "family" } },
   { words: ["భక్తులు", "స్నేహ", "విశ్వాసులు", "devotees", "friends", "circle"], action: { kind: "view", view: "devotees" } },
-  { words: ["ప్రార్థన", "జపం", "పూజ", "వేదిక", "prayer", "japa", "pooja", "puja"], action: { kind: "view", view: "sadhana" } },
+  // Shiva words go before the general prayer words so "శివ పూజ" opens Mahadev
   { words: ["మహాదేవ", "శివ", "mahadev", "shiva"], action: { kind: "view", view: "mahadev" } },
+  { words: ["ప్రార్థన", "జపం", "పూజ", "వేదిక", "prayer", "japa", "pooja", "puja"], action: { kind: "view", view: "sadhana" } },
   { words: ["జీవన", "ఆనంద", "jeevana", "ananda"], action: { kind: "view", view: "jeevana" } },
   { words: ["ఆలయాలు", "ఆలయం", "గుడి", "దేవాలయ", "temple", "temples"], action: { kind: "view", view: "temples" } },
   { words: ["సహాయం", "ఫిర్యాదు", "help", "complaint", "support"], action: { kind: "view", view: "support" } },
-  { words: ["హోమ్", "మొదటి పేజీ", "ముందు పేజీ", "వెనక్కి", "home", "back"], action: { kind: "view", view: "home" } },
+  { words: ["హోమ్", "మొదటి పేజీ", "ముందు పేజీ", "home"], action: { kind: "view", view: "home" } },
+  { words: ["వెనక్కి", "వెనుకకు", "back", "go back"], action: { kind: "back" } },
 ];
 
 /** One clear action for the spoken words, else null (the screen then shows "not understood", never guesses). */
@@ -61,6 +78,9 @@ export function voiceSayBack(a: VoiceAction, titles: Record<View, string>): stri
     case "signin": return "సైన్ ఇన్ తెరుస్తున్నాను";
     case "call108": return "108 కి కాల్ చేయడానికి బటన్ నొక్కండి";
     case "consult": return "సంప్రదింపులు తెరుస్తున్నాను";
+    case "back": return "వెనక్కి వెళ్తున్నాను";
+    case "mahadev": return "మహాదేవ్ పేజీ తెరుస్తున్నాను";
+    case "sky": return "ఖగోళ పేజీ తెరుస్తున్నాను";
     case "stop": return "సరే, ఆపాను";
   }
 }

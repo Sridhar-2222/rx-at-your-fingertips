@@ -21,7 +21,7 @@ describe("Temple Circles (issue #537; renamed 8 Dec 2026)", () => {
   });
   test("Home has the owner's four doors and every earlier screen sits inside one", () => {
     expect(BRAND).toEqual({ en: "Temple Circles", te: "Temple Circles" });
-    expect(DOORS.map((d) => d.te)).toEqual(["సనాతని", "తీర్థయాత్రలు", "మన గుడి", "పూజారి స్పేస్"]);
+    expect(DOORS.map((d) => d.te)).toEqual(["పూజారి స్పేస్", "సనాతని", "తీర్థయాత్రలు", "మన గుడి"]);
     for (const d of DOORS) expect(VIEWS).toContain(d.id);
     const inside = new Set(DOORS.flatMap((d) => d.items.map((i) => i.view ?? i.href)));
     for (const v of inside) if (!String(v).startsWith("/")) expect(VIEWS).toContain(v as never);

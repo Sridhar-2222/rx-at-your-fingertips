@@ -32,11 +32,15 @@ export function VoiceBar({ go, onSignIn, onLocation }: { go: (v: View) => void; 
     const a = voiceAction(s);
     setAct(a);
     if (!a) { say("అర్థం కాలేదు, మళ్ళీ చెప్పండి"); return; }
+    if (a.kind === "stop") { try { window.speechSynthesis?.cancel(); } catch { /* no voice */ } return; }
     say(voiceSayBack(a, TITLES));
+    if (a.kind === "back") window.history.back();
     if (a.kind === "view") go(a.view);
     if (a.kind === "signin") onSignIn();
     if (a.kind === "location") onLocation();
     if (a.kind === "consult") window.location.assign("/temple/consult");
+    if (a.kind === "sky") window.location.assign("/temple/jyotisha");
+    if (a.kind === "mahadev") window.location.assign(`/temple/space?v=mahadev&s=${a.sub}`);
   });
   return (
     <div className="space-y-2 rounded-2xl border-2 border-[var(--accent)] bg-[var(--card,white)] p-3" data-testid="sanatani-voice">
@@ -52,7 +56,7 @@ export function VoiceBar({ go, onSignIn, onLocation }: { go: (v: View) => void; 
 }
 
 // ---------- sign-in inside the installed app ----------
-export function SignInBox({ onKey }: { onKey: (k: string) => void }) {
+export function SignInBox({ onKey, onBeforeWhatsApp }: { onKey: (k: string) => void; onBeforeWhatsApp?: () => void }) {
   const [text, setText] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -66,7 +70,7 @@ export function SignInBox({ onKey }: { onKey: (k: string) => void }) {
   };
   return (
     <Card className="space-y-2" >
-      <a href={spaceSignIn()} target="_blank" rel="noreferrer" className={`${GO} block text-center`}>💬 WhatsApp లో సైన్ ఇన్ లింక్ పొందండి</a>
+      <a href={spaceSignIn()} target="_blank" rel="noreferrer" onClick={onBeforeWhatsApp} data-testid="signin-whatsapp" className={`${GO} block text-center`}>💬 WhatsApp లో సైన్ ఇన్ లింక్ పొందండి</a>
       <textarea className={FIELD} rows={2} value={text} onChange={(e) => setText(e.target.value)}
         placeholder="WhatsApp లింక్‌ను ఇక్కడ పేస్ట్ చేయండి" aria-label="WhatsApp సైన్ ఇన్ లింక్" />
       <button type="button" className={`${SOFT} w-full`} disabled={busy || !text.trim()} onClick={() => void go()}>✅ సైన్ ఇన్</button>
