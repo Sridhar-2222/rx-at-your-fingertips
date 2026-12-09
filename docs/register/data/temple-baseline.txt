@@ -65,16 +65,16 @@ T2.4.2|Moon phases|U|unexamined
 T2.4.3|Tithi|U|unexamined
 T2.4.4|Nakshatra|U|unexamined
 T2.4.5|Panchang date / questions|U|panchanga category exists in consult
-T2.5|Mahadev|P|relevance FAIL (EV-05)
-T2.5.1|Temple Home row|P|opens chooser
-T2.5.2|Live darshan row|P|generic
-T2.5.3|Daily programmes row|P|generic
+T2.5|Mahadev|P|fixed on branch claude/temple-mahadev-fix (not merged, not live)
+T2.5.1|ఆలయాలు row (relabelled, says all temples)|E|branch fix; lib/mahadev.ts MAHADEV_LINKS
+T2.5.2|Live darshan row (says all temples)|E|branch fix
+T2.5.3|Daily programmes row (says all temples)|E|branch fix
 T2.5.4|Pujari Control row|P|lock icon, click navigates
-T2.5.5|Shiva temples|M|no deity filter
-T2.5.6|Jyotirlingas|U|kshetras list (Knowledge/Kshetras)
+T2.5.5|Shiva temples list filtered by deity|M|still missing: needs temple deity data check
+T2.5.6|ద్వాదశ జ్యోతిర్లింగాలు page|E|branch fix; approved TEMPLE_FACTS text
 T2.5.7|Prayers|M|none found
-T2.5.8|Shivaratri / Kartika|P|only via Special poojas
-T2.5.9|Deeksha|P|Special mala category
+T2.5.8|మహాశివరాత్రి · కార్తీక మాసం page|E|branch fix; approved FESTIVALS text
+T2.5.9|మాల దీక్షలు · ప్రత్యేక పూజలు row → Special|E|branch fix (general screen, labelled)
 T2.6|Voice|U|VoiceBar te-IN TTS
 T2.6.1|Microphone permission|U|unread
 T2.6.2|Recognition|U|unread
@@ -177,3 +177,4 @@ T7.7|Report|E|groups
 T8|Notifications|-|
 T8.1|Deep link for temple/event/change/cancel/circle/journey/reflection|M|no temple notification channel
 T8.2|Preferences / disable|M|none
+T2.5.10|పంచభూత లింగ స్థలాలు page (3 rows, no Char Dham)|E|branch fix; approved TEMPLE_FACTS text

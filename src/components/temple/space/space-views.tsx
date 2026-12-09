@@ -23,6 +23,7 @@ import {
   type SubKind,
 } from "@/lib/temple-space";
 import { FAMILY_LINKS, OTHER_SERVICES, DEMO_COPY, ticketId, type View } from "@/lib/sanatana";
+import { MAHADEV_LINKS, MAHADEV_PAGES, type MahadevSub } from "@/lib/mahadev";
 import { KNOWLEDGE, KNOWLEDGE_REFS, TEMPLE_FACTS, TEMPLE_REFS } from "@/lib/sanatana-content";
 import { FRESH_TEXT, freshness } from "@/lib/freshness";
 import { RefLinks, Sections } from "./space-reference";
@@ -1062,6 +1063,20 @@ export function MahadevView({
   isAdmin: boolean;
   signedIn: boolean;
 }) {
+  // Shiva pages use only the approved lists in sanatana-content.ts (see lib/mahadev.ts); the rows below them
+  // open the general screens and say so ("అన్ని ఆలయాలు").
+  const [sub, setSub] = useState<MahadevSub | null>(null);
+  if (sub) {
+    const page = MAHADEV_PAGES[sub];
+    return (
+      <div className="space-y-3">
+        <button className={SOFT} onClick={() => setSub(null)}>
+          ← {page.te}
+        </button>
+        <Sections list={[page.section]} />
+      </div>
+    );
+  }
   return (
     <div className="space-y-2">
       <div className="py-4 text-center">
@@ -1070,9 +1085,12 @@ export function MahadevView({
         </div>
         <p className="mt-1 opacity-80">శ్రీ పరమేశ్వరుని సేవల సమాహారం</p>
       </div>
-      <Row icon="🛕" label="ఆలయ హోమ్" sub="Temple Home" onClick={() => go("temples")} />
-      <Row icon="📺" label="ప్రత్యక్ష దర్శనం" onClick={() => go("live")} />
-      <Row icon="🗓" label="నిత్య కార్యక్రమాలు" onClick={() => go("daily")} />
+      {(Object.keys(MAHADEV_PAGES) as MahadevSub[]).map((k) => (
+        <Row key={k} icon={MAHADEV_PAGES[k].icon} label={MAHADEV_PAGES[k].te} onClick={() => setSub(k)} />
+      ))}
+      {MAHADEV_LINKS.map((l) => (
+        <Row key={l.view} icon={l.icon} label={l.te} sub={l.sub} onClick={() => go(l.view)} />
+      ))}
       <Row
         icon={isAdmin ? "🕉️" : "🔒"}
         label="పూజారి నియంత్రణ"

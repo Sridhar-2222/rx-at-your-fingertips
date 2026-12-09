@@ -37,3 +37,6 @@ Edges examined: 21 (17 door items + 4 Mahadev nested). Destination right: 18; de
 
 ## D. Next slices (recursive, one row per nested button)
 1. SpecialView + DailyView + LiveView (event cards, RSVP, empty states). 2. TemplesView (tabs, choose, suggest/add). 3. GroupsView ×4 (create/join/post/report). 4. Sadhana, Seva, Devotees. 5. Knowledge, Jeevana, Kshetras. 6. Consult / Jyotisha / Yatra routes (own screens). 7. Pujari tools, last per owner.
+
+## E. Mahadev fix (9 Dec 2026, branch `claude/temple-mahadev-fix`, not merged, not live)
+EV-05/21/22/23 addressed: Mahadev now opens Shiva pages drawn only from the owner-approved lists in `sanatana-content.ts` (ద్వాదశ జ్యోతిర్లింగాలు, పంచభూత లింగ స్థలాలు without the Char Dham row, మహాశివరాత్రి · కార్తీక మాసం), each with an in-view ← back; the four general rows are relabelled with "అన్ని ఆలయాలు" so they no longer pretend to be Shiva-specific; the Pujari row is unchanged. Tests: `src/lib/mahadev.test.ts` (5) + `sanatana.test.ts`; `tsc` clean for the touched files. Not yet verified: rendered view in a browser, Back/Home on a device. Remaining gap: a deity-filtered Shiva temple list (T2.5.5).

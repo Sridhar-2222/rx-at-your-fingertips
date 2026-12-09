@@ -69,16 +69,16 @@ Source: supervisor/owner list in comment 7541421633. **Proposed baseline items a
 | T2.4.3 | Tithi | exists, U | unexamined |
 | T2.4.4 | Nakshatra | exists, U | unexamined |
 | T2.4.5 | Panchang date / questions | exists, U | panchanga category exists in consult |
-| T2.5 | Mahadev | partial P | relevance FAIL (EV-05) |
-| T2.5.1 | Temple Home row | partial P | opens chooser |
-| T2.5.2 | Live darshan row | partial P | generic |
-| T2.5.3 | Daily programmes row | partial P | generic |
+| T2.5 | Mahadev | partial P | fixed on branch claude/temple-mahadev-fix (not merged, not live) |
+| T2.5.1 | ఆలయాలు row (relabelled, says all temples) | exists E | branch fix; lib/mahadev.ts MAHADEV_LINKS |
+| T2.5.2 | Live darshan row (says all temples) | exists E | branch fix |
+| T2.5.3 | Daily programmes row (says all temples) | exists E | branch fix |
 | T2.5.4 | Pujari Control row | partial P | lock icon, click navigates |
-| T2.5.5 | Shiva temples | missing M | no deity filter |
-| T2.5.6 | Jyotirlingas | exists, U | kshetras list (Knowledge/Kshetras) |
+| T2.5.5 | Shiva temples list filtered by deity | missing M | still missing: needs temple deity data check |
+| T2.5.6 | ద్వాదశ జ్యోతిర్లింగాలు page | exists E | branch fix; approved TEMPLE_FACTS text |
 | T2.5.7 | Prayers | missing M | none found |
-| T2.5.8 | Shivaratri / Kartika | partial P | only via Special poojas |
-| T2.5.9 | Deeksha | partial P | Special mala category |
+| T2.5.8 | మహాశివరాత్రి · కార్తీక మాసం page | exists E | branch fix; approved FESTIVALS text |
+| T2.5.9 | మాల దీక్షలు · ప్రత్యేక పూజలు row → Special | exists E | branch fix (general screen, labelled) |
 | T2.6 | Voice | exists, U | VoiceBar te-IN TTS |
 | T2.6.1 | Microphone permission | exists, U | unread |
 | T2.6.2 | Recognition | exists, U | unread |
@@ -181,15 +181,16 @@ Source: supervisor/owner list in comment 7541421633. **Proposed baseline items a
 | T8 | Notifications | **group**  |  |
 | T8.1 | Deep link for temple/event/change/cancel/circle/journey/reflection | missing M | no temple notification channel |
 | T8.2 | Preferences / disable | missing M | none |
+| T2.5.10 | పంచభూత లింగ స్థలాలు page (3 rows, no Char Dham) | exists E | branch fix; approved TEMPLE_FACTS text |
 
 ## Coverage counts
-Rows: 169 (plus 9 group headings).
-- exists (static-read): **57**
-- partial / wrong place / thin: **34**
-- exists, unexamined: **50**
+Rows: 170 (plus 9 group headings).
+- exists (static-read): **64**
+- partial / wrong place / thin: **29**
+- exists, unexamined: **49**
 - missing / proposed: **28**
 - Live verified: **0**. Locally tested: areas with existing unit tests only (see functional inventory); no per-row synthetic walk yet.
-- Missing/wrong/incomplete: missing 28; partial/wrong-place 34; unexamined 50. Blocked: official publishing (added_by, duplicate temples); Gate 1 URL/container and Cloudflare logs. Deferred (owner order): security/moderation and Pujari controls last.
+- Missing/wrong/incomplete: missing 28; partial/wrong-place 29; unexamined 49. Blocked: official publishing (added_by, duplicate temples); Gate 1 URL/container and Cloudflare logs. Deferred (owner order): security/moderation and Pujari controls last.
 
 ## Cursor
 **Next single examination: T4.1 TemplesView (tabs, search/choose, suggest/add, duplicate-temple blocker)**, then T4.9/T4.10 group views (T4.9.2–T4.9.4), then T2.1.1–T2.1.3 (find day counter source), T2.4 astronomy, T2.2 knowledge content. All U rows are queued in that order.
