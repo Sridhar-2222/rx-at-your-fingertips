@@ -72,3 +72,9 @@ Cursor (non-Pujari, unexamined rows left: 7): T0.2, T1.6, T1.10, T1.15, T4.1.5, 
 - Rollback target: main 193049be (pre-Temple) / previous Lovable version via editor history.
 - Cloudflare Workers Builds (tanstack-start-ts) fails on every main commit incl. before our changes; log is behind Cloudflare dashboard auth; owner must open build 04bb950f or disconnect that integration.
 - Not done yet: PRs 733/735/736/737/738/740 readiness, Gemini connectivity test, Android checklist.
+
+## 9 Dec 2026 — rollback reference reconciled (supervisor comment 7544391080)
+- Lovable History entry "Published, 8 Dec 2026 9:21 PM" = release record in PR #740: deployment 2ebf5d86, main 54d26b6 (~21:15 IST; PRs #711, #723, #730, #732). This was the live version BEFORE today's publish.
+- Correction: the earlier note "rollback target 193049be" was only the code state before the Temple merge; the real live rollback is Lovable History "Published Dec 8 9:21 PM" -> Revert (owner action in the editor), equal to main 54d26b6. Between 54d26b6 and 193049be, 11 non-doc files changed (other merged work, e.g. expiry-register); reverting drops those too.
+- Today's publish: deployment 3016517d-5675-5eaa-9308-597bbb9a8454 started by this session before comment 7544391080 arrived; Lovable project head = 101643e0 (PR #747); is_published true, agentFinished true. Cloudflare "Workers Builds" is not this repo's CI (noted by 🟩 session in PR #740 too).
+- From now: no further publish by this session without coordinator/Session X confirmation.
