@@ -19,3 +19,6 @@ No dry runs were run (they need the Supabase project; production migrations need
 - 735: its voice-journey-run.ts change duplicates what PR 741 fixed (now merged); re-run tsc after merging main.
 - After any merge: regenerate live-dry-run.sql and routeTree.gen.ts for the next PR.
 - Not read by anyone: 733, 737, 740 (737 still needs a bill-privacy review).
+## Update 9 Dec 2026 (reviewer Y finished all reads)
+- 733 and 740: documentation only (RELEASE-REGISTER.md; HANDOVER.md); merge cleanly with main and each other; no keys/emails/phones; fine to merge in any order. Their claims (migration live, deployments c8f301ae / 2ebf5d86 succeeded, live checks) are other sessions' reports, NOT verified evidence. Not merged (no authority).
+- 735, 736, 738: reviewed earlier (see above). 737: reviewed (PR737-review-and-owner-options.md). All six PRs on the list have now had an independent read. 746 (Gemini supervisor pilot, now conflicting with main) is not on the list and unreviewed.
