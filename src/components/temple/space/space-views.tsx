@@ -23,6 +23,7 @@ import {
   type SubKind,
 } from "@/lib/temple-space";
 import { FAMILY_LINKS, OTHER_SERVICES, DEMO_COPY, ticketId, type View } from "@/lib/sanatana";
+import { sevaTabFrom, sevaTabUrl, type SevaTab } from "@/lib/seva-tab";
 import { MAHADEV_LINKS, MAHADEV_PAGES, mahadevSubFrom, type MahadevSub } from "@/lib/mahadev";
 import { KNOWLEDGE, KNOWLEDGE_REFS, TEMPLE_FACTS, TEMPLE_REFS } from "@/lib/sanatana-content";
 import { FRESH_TEXT, freshness } from "@/lib/freshness";
@@ -404,11 +405,22 @@ export function SevaView({
   preset: string;
 }) {
   const parts = [
-    { id: "seva", icon: "🤝", te: "సేవకులు" },
+    { id: "seva", icon: "📷", te: "భక్తుల చిత్రాలు" },
     { id: "danam", icon: "🏺", te: "దానం" },
-    { id: "help", icon: "🤲", te: "సహాయం" },
+    { id: "help", icon: "🤲", te: "ఫిర్యాదు / సహాయం" },
   ] as const;
-  const [part, setPart] = useState<(typeof parts)[number]["id"]>("seva");
+  const [part, setPartState] = useState<SevaTab>("seva");
+  useEffect(() => {
+    const read = () => setPartState(sevaTabFrom(new URLSearchParams(window.location.search).get("t")));
+    read();
+    window.addEventListener("popstate", read);
+    return () => window.removeEventListener("popstate", read);
+  }, []);
+  const setPart = (t: SevaTab) => {
+    if (t === part) return;
+    setPartState(t);
+    window.history.pushState(null, "", sevaTabUrl(window.location.pathname, t));
+  };
   return (
     <div className="space-y-3">
       <div className="grid grid-cols-3 gap-2" role="tablist">
