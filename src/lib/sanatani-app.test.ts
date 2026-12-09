@@ -99,3 +99,5 @@ describe("voice rule order fixes (9 Dec 2026, review of 9e19e825)", () => {
   it("వేంకటేశ్వర is not caught as Mahadev", () => expect(voiceAction("వేంకటేశ్వర")?.kind === "view" && (voiceAction("వేంకటేశ్వర") as { view: string }).view).not.toBe("mahadev"));
   it("plain చంద్రుడు still astronomy", () => expect(voiceAction("చంద్రుడు")).toEqual({ kind: "sky" }));
 });
+
+it("ఆపదలో ఉన్నాను → 108", () => expect(voiceAction("ఆపదలో ఉన్నాను")).toEqual({ kind: "call108" }));

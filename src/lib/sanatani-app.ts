@@ -24,7 +24,7 @@ export type VoiceAction =
 // Order matters: the first rule whose word appears wins, so specific words come before general ones.
 // Each word list: Telugu (with and without common sandhi forms), then English/transliterated words elders use.
 const RULES: { words: string[]; action: VoiceAction }[] = [
-  { words: ["108", "అంబులెన్స్", "అత్యవసర", "ఎమర్జెన్సీ", "ambulance", "emergency"], action: { kind: "call108" } },
+  { words: ["108", "అంబులెన్స్", "అత్యవసర", "ఆపద", "ఎమర్జెన్సీ", "ambulance", "emergency"], action: { kind: "call108" } },
   { words: ["ఆపు", "ఆపండి", "చాలు", "stop"], action: { kind: "stop" } },
   // Specific names before general words (reviewer, 9 Dec 2026): these must beat "శంకర", "చంద్ర", "సూర్య".
   { words: ["శంకరాచార్య", "శంకరాభరణం"], action: { kind: "view", view: "knowledge" } },
