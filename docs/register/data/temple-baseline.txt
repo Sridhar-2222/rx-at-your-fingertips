@@ -59,12 +59,12 @@ T2.3.4|Customs (dharma)|E|CATEGORIES
 T2.3.5|Worship (puja)|E|CATEGORIES
 T2.3.6|Questions / human guidance (book, My circle)|E|sc_do
 T2.3.7|Consultant desk (profile, services, bookings, AI assistant)|E|consultations.ts
-T2.4|Astronomy /temple/jyotisha|U|route exists; no dedicated test
-T2.4.1|Sky today|U|unexamined
-T2.4.2|Moon phases|U|unexamined
-T2.4.3|Tithi|U|unexamined
-T2.4.4|Nakshatra|U|unexamined
-T2.4.5|Panchang date / questions|U|panchanga category exists in consult
+T2.4|Astronomy /temple/jyotisha|E|open-pages.tsx JyotishaPage; sky.test.ts 6 pass
+T2.4.1|Sky today: sunrise, sunset, day length for nearest listed town|E|sky.ts sunTimes (tested within 4 min); computed on phone
+T2.4.2|Moon: waxing/waning, % lit, next full and new moon|E|sky.ts moonNow (tested within 3 h; screen says సుమారు)
+T2.4.3|Tithi|M|deliberately not shown until a pandit verifies (page note; sky.ts comment)
+T2.4.4|Nakshatra / Rahu kalam|M|deliberately not shown until a pandit verifies
+T2.4.5|Panchang / questions via consultants list (jyotisha, astronomy, muhurta, panchanga)|E|SkyConsultants (scBrowse); fee paid directly; disclaimer shown
 T2.5|Mahadev|P|fixed on branch claude/temple-mahadev-fix (not merged, not live)
 T2.5.1|ఆలయాలు row (relabelled: your temple)|E|branch fix; lib/mahadev.ts MAHADEV_LINKS
 T2.5.2|Live darshan row (your temple)|E|branch fix

@@ -35,3 +35,6 @@ See `OWNER-ACTION-REQUIRED.md` O3–O6.
 
 ## Update 2026-12-09 (later)
 - Reviewer PASS on 24519653 (comment 7541600108: 25/25 browser edges, 0 page errors, 1865 tests pass). Two nits adopted in a follow-up commit (back label; `?s=` URL state). Pending: reviewer re-walk. Independent reviews received: 1.
+
+## Update 2026-12-09 (astronomy)
+- T2.4 reviewed: sun and moon computed on the phone and tested; tithi/nakshatra/Rahu kalam deliberately withheld until a pandit verifies (postponed, optional owner input: name the verifier). Report work-reports/T2.4.md. Cursor: T2.2 Knowledge.

@@ -63,12 +63,12 @@ Source: supervisor/owner list in comment 7541421633. **Proposed baseline items a
 | T2.3.5 | Worship (puja) | exists E | CATEGORIES |
 | T2.3.6 | Questions / human guidance (book, My circle) | exists E | sc_do |
 | T2.3.7 | Consultant desk (profile, services, bookings, AI assistant) | exists E | consultations.ts |
-| T2.4 | Astronomy /temple/jyotisha | exists, U | route exists; no dedicated test |
-| T2.4.1 | Sky today | exists, U | unexamined |
-| T2.4.2 | Moon phases | exists, U | unexamined |
-| T2.4.3 | Tithi | exists, U | unexamined |
-| T2.4.4 | Nakshatra | exists, U | unexamined |
-| T2.4.5 | Panchang date / questions | exists, U | panchanga category exists in consult |
+| T2.4 | Astronomy /temple/jyotisha | exists E | open-pages.tsx JyotishaPage; sky.test.ts 6 pass |
+| T2.4.1 | Sky today: sunrise, sunset, day length for nearest listed town | exists E | sky.ts sunTimes (tested within 4 min); computed on phone |
+| T2.4.2 | Moon: waxing/waning, % lit, next full and new moon | exists E | sky.ts moonNow (tested within 3 h; screen says సుమారు) |
+| T2.4.3 | Tithi | missing M | deliberately not shown until a pandit verifies (page note; sky.ts comment) |
+| T2.4.4 | Nakshatra / Rahu kalam | missing M | deliberately not shown until a pandit verifies |
+| T2.4.5 | Panchang / questions via consultants list (jyotisha, astronomy, muhurta, panchanga) | exists E | SkyConsultants (scBrowse); fee paid directly; disclaimer shown |
 | T2.5 | Mahadev | partial P | fixed on branch claude/temple-mahadev-fix (not merged, not live) |
 | T2.5.1 | ఆలయాలు row (relabelled: your temple) | exists E | branch fix; lib/mahadev.ts MAHADEV_LINKS |
 | T2.5.2 | Live darshan row (your temple) | exists E | branch fix |
@@ -187,12 +187,12 @@ Source: supervisor/owner list in comment 7541421633. **Proposed baseline items a
 
 ## Coverage counts
 Rows: 172 (plus 9 group headings).
-- exists (static-read): **70**
+- exists (static-read): **74**
 - partial / wrong place / thin: **30**
-- exists, unexamined: **45**
-- missing / proposed: **27**
+- exists, unexamined: **39**
+- missing / proposed: **29**
 - Live verified: **0**. Locally tested: areas with existing unit tests only (see functional inventory); no per-row synthetic walk yet.
-- Missing/wrong/incomplete: missing 27; partial/wrong-place 30; unexamined 45. Blocked: official publishing (added_by, duplicate temples); Gate 1 URL/container and Cloudflare logs. Deferred (owner order): security/moderation and Pujari controls last.
+- Missing/wrong/incomplete: missing 29; partial/wrong-place 30; unexamined 39. Blocked: official publishing (added_by, duplicate temples); Gate 1 URL/container and Cloudflare logs. Deferred (owner order): security/moderation and Pujari controls last.
 
 ## Cursor
 **Next single examination: T4.1 TemplesView (tabs, search/choose, suggest/add, duplicate-temple blocker)**, then T4.9/T4.10 group views (T4.9.2–T4.9.4), then T2.1.1–T2.1.3 (find day counter source), T2.4 astronomy, T2.2 knowledge content. All U rows are queued in that order.
