@@ -41,3 +41,4 @@ Each report ends with: 1 Jobs done · 2 Jobs remaining · 3 Restrictions/blocker
 2. Next build: T3.4.7 misplaced pilgrimage row inside Special events (confirm duplicate first).
 3. Then: Special-event festival category and event detail page (needs scope reconciliation), Jeevana counter source (T2.1.1–3), astronomy (T2.4), knowledge content (T2.2).
 4. Backfill per-ID reports from the slice documents.
+- T2.6.1 voice Shiva/astronomy (T2.6.1-voice-shiva-astronomy.md) · T4.7 Seva (T4.7-seva-view.md) · T4.8 Devotees (T4.8-devotees-view.md) · T3.1–T3.2 Yatra (T3.1-3.2-kshetras-yatra.md) · T4.1 Temples (T4.1-temples-view.md) · T3.1.1/3.1.2 (T3.1.1-3.1.2-kshetra-discovery.md) · T3.1.4-5/T3.2.2/T3.3.4 benefit (T3.1.4-5_3.2.2_3.3.4-pilgrim-benefit.md) · T3.3.4 server enforcement (T3.3.4-location-server-enforcement.md) · T2.1.5–11 Jeevana (T2.1.5-11-jeevana-content.md) · A1 accessories audit + addendum A1.1 (A1-common-accessories-upload-audit.md)

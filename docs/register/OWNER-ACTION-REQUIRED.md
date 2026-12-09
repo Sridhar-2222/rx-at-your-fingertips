@@ -19,3 +19,8 @@ History: 2026-12-09 created from supervisor 7541559821.
 | O8 | Name the scholar and the first 5–10 Gita verses for a pilot release (Knowledge) | search shows only scholar-released text | No |
 | O9 | Approve or decline the two proposals: direct pilgrimage-help item (alt: button inside /temple/yatra) and festival detail page (front-end only first) — `docs/register/proposals/` | navigation/scope changes need approval | No (other defects continue) |
 | O10 | Coordinator: confirm whether the library migrations are applied live (no production query by the agent) | whether search can work | No |
+| O11 | Decide whether /transport and /ananda re-open in bot-only mode (KEPT_SECTIONS); until then both stay hidden and temple pages must not link to them | dead-end screens found by test (56d3f3f8) | No |
+| O12 | Volunteer sign-up / donation / charity action for Seva (needs a migration) and a real devotee-circle feature; renaming did not close these | benefit gaps T4.7/T4.8 | No (implementation on hold anyway) |
+| O13 | Provide bilingual, source-backed rows for kshetra "how to reach", stay, food, timings (no invented listings); curated rows need Telugu and Latin spellings | T3.1.4/5, T3.2.2, search scripts | No |
+| O14 | Android phone test matrix for PWA/APK share, limits and push (A1.1 §5); confirm push secrets exist by NAME only; decide APK incoming-share work | A1/A1.1 | No |
+| O15 | Gate 1 evidence: PR745 Cloudflare build logs and the exact real Android route/container | supervisor 7543199362 | YES — no new implementation until accepted |
