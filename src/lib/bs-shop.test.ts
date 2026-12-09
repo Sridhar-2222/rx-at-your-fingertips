@@ -45,5 +45,8 @@ test("bs-shop details, names and sharing", () => {
   expect(s).toContain("Lakshmi Silks (లక్ష్మి సిల్క్స్) · Kaman");
   expect(s).toContain("Silk saree (పట్టు చీర) · ₹4,800");
   expect(s).toContain("Made with Fingertip");
-  expect(shareText(shop, "https://x/shop/LAKSHMI", true)).toContain("wa.me/917842449808?text=LAKSHMI");
+  const shopText = shareText(shop, "https://x/shop/LAKSHMI", true);
+  expect(shopText).toContain("https://x/shop/LAKSHMI");
+  expect(shopText).not.toContain("wa.me");
+  expect(shopText).not.toContain("917842449808");
 });

@@ -2,11 +2,11 @@
 // with the name, then four big doors (సనాతని, తీర్థయాత్రలు, మన గుడి, పూజారి స్పేస్) holding every screen, a seated priest
 // below that never covers a control, the demo strip and footer. Every screen has its own palette (lib/sanatana.ts).
 // Devotee screens are in space-views.tsx, Pujari Space in space-pujari.tsx. All rules are enforced in the database.
-import { defaultTemple, keepTemplePick, readTemplePick } from "@/lib/temple-pick";
+import { defaultTemple, eventsBox, keepTemplePick, readTemplePick } from "@/lib/temple-pick";
 import { wearRoleApp } from "@/lib/role-apps";
 import { Component, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { browse, claim, keepKey, readKey } from "@/lib/temple";
+import { browse, claim, keepKey, readKey, signOut as serverSignOut } from "@/lib/temple";
 import { pushTrace, redact, saveNext, takeNext, traceEnabled, upcomingSpecial, validTemple, type AuthState } from "@/lib/temple-entry";
 import {
   spaceDo,
@@ -236,8 +236,12 @@ export function SpaceScreen() {
   const pub = data.data;
   const tName = pub?.temple?.name ?? temples.data?.temples.find((x) => x.id === temple)?.name ?? "";
   const signOut = () => {
+    // O18: end the device key on the server too (a copied key must stop working); failure to reach the server
+    // never keeps the person signed in on this phone.
+    const k = key;
     keepKey(null);
     setKey(null);
+    if (k) void serverSignOut(k).catch(() => {});
   };
 
   // AI for Sanatani (#593): voice bar, in-app sign-in and location sharing, shown on every screen.
@@ -286,6 +290,7 @@ export function SpaceScreen() {
           name={me.data?.name ?? null}
           liveCount={pub?.live.length ?? 0}
           events={upcomingSpecial(pub?.posts ?? [])}
+          templeChosen={!!temple}
           onSignIn={key ? null : () => setShowSignIn(true)}
           ask={
             <AskTemple
@@ -347,11 +352,13 @@ export function SpaceScreen() {
                 className={FIELD}
                 value={temple ?? ""}
                 onChange={(e) => {
+                  if (!e.target.value) return;
                   keepTemplePick(e.target.value);
                   setTemple(e.target.value);
                 }}
                 aria-label="ఆలయం"
               >
+                {!temple && <option value="">గుడిని ఎంచుకోండి</option>}
                 {temples.data!.temples.map((t) => (
                   <option key={t.id} value={t.id}>
                     {t.name}
@@ -566,11 +573,16 @@ function DoorView({ door, go }: { door: Door; go: (v: View) => void }) {
   );
 }
 
-function SpecialEvents({ events, go }: { events: Post[]; go: (v: View) => void }) {
+function SpecialEvents({ events, go, templeChosen }: { events: Post[]; go: (v: View) => void; templeChosen: boolean }) {
+  const box = eventsBox(templeChosen ? "chosen" : null, events.length);
   return (
     <section data-testid="home-special" className="mt-3 rounded-2xl border border-[#d9b052] bg-[#fbf3de] p-3 text-[#4a1a12]">
       <h2 className="font-display text-xl font-bold">🪔 ప్రత్యేక, పవిత్ర ఘట్టాలు</h2>
-      {events.length === 0 ? (
+      {box === "choose" ? (
+        <button type="button" data-testid="home-choose-temple" onClick={() => go("special")} className="mt-2 min-h-12 w-full rounded-xl bg-[#7a1f2b] px-3 py-2 text-lg font-bold text-white">
+          గుడిని ఎంచుకోండి
+        </button>
+      ) : box === "none" ? (
         <p className="mt-1 text-sm text-[#6b4a2a]">ఇంకా ప్రకటించిన ప్రత్యేక కార్యక్రమాలు లేవు.</p>
       ) : (
         <ul className="mt-2 space-y-1.5">
@@ -587,9 +599,11 @@ function SpecialEvents({ events, go }: { events: Post[]; go: (v: View) => void }
           ))}
         </ul>
       )}
-      <button type="button" onClick={() => go("special")} className="mt-2 min-h-11 text-sm font-semibold underline">
-        అన్నీ చూడండి ›
-      </button>
+      {box !== "choose" && (
+        <button type="button" onClick={() => go("special")} className="mt-2 min-h-11 text-sm font-semibold underline">
+          అన్నీ చూడండి ›
+        </button>
+      )}
     </section>
   );
 }
@@ -601,6 +615,7 @@ function Home({
   name,
   liveCount,
   events,
+  templeChosen,
   onSignIn,
   ask,
   banner,
@@ -613,6 +628,8 @@ function Home({
   liveCount: number;
   /** Upcoming special and sacred events of the chosen temple (W4: second on Home, right after the doors). */
   events: Post[];
+  /** D2: false until a temple is chosen; the events box then asks to choose one. */
+  templeChosen: boolean;
   /** Shown only while signed out: opens the WhatsApp sign-in box (never opens WhatsApp by itself). */
   onSignIn: (() => void) | null;
   /** Ask the temple, right under the doors. */
@@ -653,7 +670,7 @@ function Home({
           <Doors go={go} />
         </div>
       </div>
-      <SpecialEvents events={events} go={go} />
+      <SpecialEvents events={events} go={go} templeChosen={templeChosen} />
       {onSignIn && (
         <button
           type="button"

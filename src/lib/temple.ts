@@ -353,10 +353,12 @@ export const directionsUrl = (lat: number, lng: number) =>
 export const botLink = (text: string) =>
   `https://wa.me/${WHATSAPP_BOT_NUMBER}?text=${encodeURIComponent(text)}`;
 export const SIGN_IN_TEXT = "TEMPLE SCREEN";
-/** Forwardable invitation: opens the bot with the code (WhatsApp stays the main door). */
+/** Forwardable invitation (owner, 9 Dec 2026 batch): content + the event's own page link on the app address. It never
+ *  carries the bot number, so a friend who taps it opens the event, not a chat with an unknown number. */
 export function inviteText(
   e: Pick<TempleEvent, "code" | "title" | "type" | "starts_at" | "owner_name" | "temple">,
   lang: "en" | "te",
+  origin = "https://rx-fingertip.lovable.app",
 ): string {
   const name = TYPE_INFO[e.type].name[lang];
   const who = e.owner_name
@@ -369,7 +371,7 @@ export function inviteText(
   const lines = [`🛕 ${who}`, `${TYPE_INFO[e.type].icon} ${name}: ${e.title}`];
   if (e.temple) lines.push(`📍 ${e.temple.name}${e.temple.town ? `, ${e.temple.town}` : ""}`);
   if (e.starts_at) lines.push(`🕰️ ${whenText(e.starts_at)}`);
-  lines.push((lang === "te" ? "చేరడానికి: " : "Join: ") + botLink(`TEMPLE ${e.code ?? ""}`.trim()));
+  if (e.code) lines.push((lang === "te" ? "చూడండి: " : "See it: ") + `${origin.replace(/\/$/, "")}/temple?e=${encodeURIComponent(e.code)}`);
   return lines.join("\n");
 }
 /** Which words to show for a failed call. */

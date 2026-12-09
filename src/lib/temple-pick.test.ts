@@ -26,3 +26,38 @@ describe("temple pick", () => {
     expect(() => keepTemplePick(A, bad)).not.toThrow();
   });
 });
+
+import { eventsBox } from "./temple-pick";
+import { DOORS } from "./sanatana";
+describe("D2 events box and D1 door layout (owner, 9 Dec 2026)", () => {
+  test("no temple chosen asks to choose, never says there are no events", () => {
+    expect(eventsBox(null, 0)).toBe("choose");
+    expect(eventsBox(null, 5)).toBe("choose");
+  });
+  test("a chosen temple lists its events or honestly says none", () => {
+    expect(eventsBox("t1", 2)).toBe("list");
+    expect(eventsBox("t1", 0)).toBe("none");
+  });
+  test("Pujari and devotee (మన గుడి) doors are side by side in one row, neither first", () => {
+    const ids = DOORS.map((d) => d.id);
+    const p = ids.indexOf("pujari"), g = ids.indexOf("gudi");
+    expect(ids[0]).not.toBe("pujari");
+    expect(Math.floor(p / 2)).toBe(Math.floor(g / 2));
+    expect(Math.abs(p - g)).toBe(1);
+  });
+  test("the screen asks with the exact Telugu label and a placeholder option", async () => {
+    const src = await Bun.file(new URL("../components/temple/space/space-screen.tsx", import.meta.url)).text();
+    expect(src).toContain("గుడిని ఎంచుకోండి");
+    expect(src).toContain('data-testid="home-choose-temple"');
+  });
+});
+
+describe("O18 sign-out ends the key on the server", () => {
+  test("space sign-out calls temple_web_signout and still clears the phone first", async () => {
+    const src = await Bun.file(new URL("../components/temple/space/space-screen.tsx", import.meta.url)).text();
+    expect(src).toContain("serverSignOut");
+    const i = src.indexOf("const signOut = () =>");
+    const body = src.slice(i, i + 500);
+    expect(body.indexOf("keepKey(null)")).toBeLessThan(body.indexOf("serverSignOut(k)"));
+  });
+});

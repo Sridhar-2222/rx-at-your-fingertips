@@ -31,3 +31,10 @@ export function defaultTemple(adminIds: string[], listedIds: string[], remembere
   if (remembered && (listedIds.includes(remembered) || adminIds.includes(remembered))) return remembered;
   return adminIds[0] ?? listedIds[0] ?? null;
 }
+
+/** D2 (owner, 9 Dec 2026): what the Home "special events" box shows. With no temple chosen it must ask to choose one
+ *  (never "no events announced", which says nothing about the missing choice); with a temple it lists or says none. */
+export function eventsBox(templeId: string | null, eventCount: number): "choose" | "none" | "list" {
+  if (!templeId) return "choose";
+  return eventCount > 0 ? "list" : "none";
+}

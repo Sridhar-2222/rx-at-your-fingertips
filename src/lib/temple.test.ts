@@ -47,7 +47,7 @@ describe("temple screen helpers", () => {
     expect(whenText(iso)).toBe("1 Dec, 7:00 AM");
     expect(istLocalToIso("tomorrow")).toBeNull();
   });
-  test("invitation opens the bot with the code and carries no phone number", () => {
+  test("invitation links to the event page, never to the bot number, and carries no phone number", () => {
     const s = inviteText(
       {
         code: "TD-7KQ2MX",
@@ -66,7 +66,9 @@ describe("temple screen helpers", () => {
       },
       "en",
     );
-    expect(s).toContain("https://wa.me/917842449808?text=TEMPLE%20TD-7KQ2MX");
+    expect(s).toContain("https://rx-fingertip.lovable.app/temple?e=TD-7KQ2MX");
+    expect(s).not.toContain("wa.me");
+    expect(s).not.toContain("917842449808");
     expect(s).toContain("Ravi invites you");
     expect(s).toContain("📍 Sri Rama Temple, Karimnagar");
     expect(mapsUrl(18.4, 79.1)).toBe("https://www.google.com/maps/search/?api=1&query=18.4,79.1");

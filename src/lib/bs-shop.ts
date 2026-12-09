@@ -131,7 +131,7 @@ export function shareText(shop: { name: string; name_te?: string | null; area?: 
   const shopName = names(shop, te);
   const head = `🛍️ ${shopName.main}${shopName.other ? ` (${shopName.other})` : ""}${shop.area ? ` · ${shop.area}` : ""}`;
   if (!product) {
-    return `${head}\n${te ? "మా కేటలాగ్ చూడండి" : "See our catalogue"}: ${url}\n${te ? "వాట్సాప్‌లో" : "On WhatsApp send"} ${shop.word}: ${waShop(shop.word)}\n— ${te ? CREDIT.te : CREDIT.en}`;
+    return `${head}\n${te ? "మా కేటలాగ్ చూడండి" : "See our catalogue"}: ${url}\n— ${te ? CREDIT.te : CREDIT.en}`;
   }
   const n = names(product, te);
   const price = priceText(product.price_paise, product.unit);

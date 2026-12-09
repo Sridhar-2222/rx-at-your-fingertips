@@ -96,8 +96,10 @@ const answer = (fn, b) => {
   // --- W4: home order and special events
   { const s = await fresh(); await s.page.goto(`${BASE}/temple/space`); await settle(s.page);
     const ids = await s.page.$$eval('[data-testid^="door-"]', (els) => els.map((e) => e.getAttribute("data-testid")));
-    ok("W4 Pujari door first", ids[0] === "door-pujari", ids.join(","));
-    const y = await s.page.evaluate(() => { const d = document.querySelector('[data-testid="door-pujari"]').getBoundingClientRect().top, e = document.querySelector('[data-testid="home-special"]').getBoundingClientRect().top; return e > d; });
+    ok("D1 Pujari and devotee (gudi) doors side by side, Pujari not first", ids[0] !== "door-pujari" && ids.indexOf("door-pujari") >= 0, ids.join(","));
+    const side = await s.page.evaluate(() => { const a = document.querySelector('[data-testid="door-pujari"]').getBoundingClientRect(), b = document.querySelector('[data-testid="door-gudi"]').getBoundingClientRect(); return Math.abs(a.top - b.top) < 4 && Math.abs(a.width - b.width) < 4 && Math.abs(a.height - b.height) < 4; });
+    ok("D1 same row, same size", side);
+    const y = await s.page.evaluate(() => { const d = document.querySelector('[data-testid="door-gudi"]').getBoundingClientRect().top, e = document.querySelector('[data-testid="home-special"]').getBoundingClientRect().top; return e > d; });
     ok("W4 Special Events block sits after the doors", y);
     ok("W4 Special Events shows the upcoming event", await s.page.getByText("Vaikuntha Ekadashi").first().isVisible());
     await s.page.screenshot({ path: `${OUT}/temple-home.png`, fullPage: true }); await s.ctx.close(); }
