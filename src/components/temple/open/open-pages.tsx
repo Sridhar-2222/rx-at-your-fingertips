@@ -79,9 +79,11 @@ export function YatraPage() {
       {msg && <p role="alert" className="rounded-xl bg-rose-50 px-3 py-2 text-rose-900">{msg}</p>}
       <Card>
         <p className="mb-2 font-semibold">🆘 దారిలో సహాయం</p>
-        <a href="tel:108" className={`${GO} mb-2 block bg-red-700 text-center text-white`}>📞 108 కి కాల్ చేయండి</a>
+        <div className="mb-2 grid grid-cols-2 gap-2">
+          <a href="tel:108" className={`${GO} bg-red-700 text-center text-white`}>📞 108</a>
+          <a href="tel:102" className={`${GO} bg-red-700 text-center text-white`}>📞 102</a>
+        </div>
         <div className="space-y-2">
-          <Row icon="🚗" label="ఆటో, అంబులెన్స్, ఆసుపత్రి నంబర్లు" sub="Rx Transport" href="/transport" />
           <Row icon="👣" label="యాత్రా బృందాలు" sub="తోటి యాత్రికులతో కలవండి" href="/temple/space?v=ygroups" />
         </div>
       </Card>
