@@ -30,10 +30,10 @@ Source: supervisor/owner list in comment 7541421633. **Proposed baseline items a
 | T1.15 | Sign out | exists, U | confirm step unread |
 | T2 | Sanatani | **group**  |  |
 | T2.1 | Living (Jeevana) | partial P | S4; JeevanaView |
-| T2.1.1 | Daily reflection (day n/15) | exists, U | S4 visible; source not located |
-| T2.1.2 | Previous / next day | exists, U | S4 visible |
-| T2.1.3 | Completion + count 1/15 | exists, U | S4 visible; persistence unknown |
-| T2.1.4 | Progress view | missing M | none found |
+| T2.1.1 | Daily reflection 'నిత్య చింతన' (day n of 15, IST day from start) | exists E | space-reference.tsx Chintana + lib/chintana.ts; chintana.test.ts 3 pass; S4 matches |
+| T2.1.2 | Previous / next day (‹ ముందు రోజు / తరువాత రోజు ›, limited to days reached) | exists E | Chintana; same source |
+| T2.1.3 | Completion toggle 'ఈ రోజు చేశాను' + 'పూర్తయినవి n / 15' | exists E | persisted only in this phone's localStorage key rxf-chintana (no account, no sync) |
+| T2.1.4 | Progress view (count n/15, finished message, restart) | partial P | count and finish card exist; no history or streak view |
 | T2.1.5 | Life lessons | exists, U | sanatana-content |
 | T2.1.6 | Daily practices (routine) | exists E | sanatana-content day routine |
 | T2.1.7 | Prayer | exists, U | unexamined |
@@ -187,12 +187,12 @@ Source: supervisor/owner list in comment 7541421633. **Proposed baseline items a
 
 ## Coverage counts
 Rows: 172 (plus 9 group headings).
-- exists (static-read): **67**
-- partial / wrong place / thin: **29**
-- exists, unexamined: **48**
-- missing / proposed: **28**
+- exists (static-read): **70**
+- partial / wrong place / thin: **30**
+- exists, unexamined: **45**
+- missing / proposed: **27**
 - Live verified: **0**. Locally tested: areas with existing unit tests only (see functional inventory); no per-row synthetic walk yet.
-- Missing/wrong/incomplete: missing 28; partial/wrong-place 29; unexamined 48. Blocked: official publishing (added_by, duplicate temples); Gate 1 URL/container and Cloudflare logs. Deferred (owner order): security/moderation and Pujari controls last.
+- Missing/wrong/incomplete: missing 27; partial/wrong-place 30; unexamined 45. Blocked: official publishing (added_by, duplicate temples); Gate 1 URL/container and Cloudflare logs. Deferred (owner order): security/moderation and Pujari controls last.
 
 ## Cursor
 **Next single examination: T4.1 TemplesView (tabs, search/choose, suggest/add, duplicate-temple blocker)**, then T4.9/T4.10 group views (T4.9.2–T4.9.4), then T2.1.1–T2.1.3 (find day counter source), T2.4 astronomy, T2.2 knowledge content. All U rows are queued in that order.
