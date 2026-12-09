@@ -109,6 +109,29 @@ const answer = (fn, b) => {
     const bad = s.nav.filter((u) => /wa\.me|whatsapp\.com/.test(u));
     ok(`W5 ${entry} never navigates to WhatsApp`, bad.length === 0, bad.join(",")); await s.ctx.close();
   }
+  // --- D2 (supervisor #n): explicit selection among several temples, reload, back; zero temples vs no selection
+  { const s = await fresh(); await s.page.goto(`${BASE}/temple/space?v=special`); await settle(s.page);
+    const sel = s.page.locator("select").first();
+    ok("D2 two temples: chooser is shown on a temple screen", (await sel.count()) === 1);
+    await sel.selectOption(T2); await settle(s.page);
+    const stored = await s.page.evaluate(() => JSON.stringify(Object.entries(localStorage).filter(([k]) => /pick|temple/i.test(k) && k !== "rxf-temple-key")));
+    ok("D2 explicit selection of the 2nd temple is kept on the phone", stored.includes(T2), stored.slice(0, 200));
+    ok("D2 select shows the chosen temple", (await sel.inputValue()) === T2, await sel.inputValue());
+    await s.page.reload(); await settle(s.page);
+    ok("D2 reload keeps the chosen temple", (await s.page.locator("select").first().inputValue()) === T2, path(s.page));
+    await s.page.goto(`${BASE}/temple/space`); await settle(s.page);
+    ok("D2 home after choosing shows the events box (not the choose button)", (await s.page.getByTestId("home-choose-temple").count()) === 0);
+    await s.page.getByTestId("door-gudi").click(); await settle(s.page);
+    ok("D2 door keeps chosen temple in the address", path(s.page).includes(`t=${T2}`), path(s.page));
+    await s.page.goBack(); await settle(s.page);
+    ok("D2 back to home keeps the chosen temple", new URL(s.page.url()).pathname === "/temple/space", path(s.page));
+    await s.ctx.close(); }
+  { const saved = temples.splice(0); const s = await fresh(); await s.page.goto(`${BASE}/temple/space`); await settle(s.page);
+    ok("D2 zero temples: choose button shown", (await s.page.getByTestId("home-choose-temple").count()) === 1);
+    await s.page.getByTestId("home-choose-temple").click(); await settle(s.page);
+    ok("D2 zero temples: button opens the Temples view", path(s.page).includes("v=temples"), path(s.page));
+    await s.ctx.close(); temples.push(...saved); }
+
   // --- trace: records steps, nothing secret
   { const s = await fresh(); await s.page.goto(`${BASE}/temple?p=1&c=${CODE}`); await settle(s.page);
     const tr = await s.page.evaluate(() => sessionStorage.getItem("rxf-temple-trace") || "[]");
