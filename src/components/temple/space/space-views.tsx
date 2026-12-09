@@ -23,6 +23,7 @@ import {
   type SubKind,
 } from "@/lib/temple-space";
 import { FAMILY_LINKS, OTHER_SERVICES, DEMO_COPY, ticketId, type View } from "@/lib/sanatana";
+import { templesTabFrom, templesTabUrl } from "@/lib/temples-tab";
 import { sevaTabFrom, sevaTabUrl, type SevaTab } from "@/lib/seva-tab";
 import { MAHADEV_LINKS, MAHADEV_PAGES, mahadevSubFrom, type MahadevSub } from "@/lib/mahadev";
 import { KNOWLEDGE, KNOWLEDGE_REFS, TEMPLE_FACTS, TEMPLE_REFS } from "@/lib/sanatana-content";
@@ -113,7 +114,20 @@ export function TemplesView({
   /** The తీర్థయాత్రలు door opens the famous kshetras tab first. */
   initial?: "local" | "national";
 }) {
-  const [tab, setTab] = useState<"local" | "national">(initial);
+  const [tab, setTabState] = useState<"local" | "national">(initial);
+  // The tab is kept in the address so Back and reload return to it; ?t= wins over the door's own tab.
+  useEffect(() => {
+    const read = () => setTabState(templesTabFrom(new URLSearchParams(window.location.search).get("t"), initial));
+    read();
+    window.addEventListener("popstate", read);
+    return () => window.removeEventListener("popstate", read);
+  }, [initial]);
+  const setTab = (k: "local" | "national") => {
+    if (k === tab) return;
+    setTabState(k);
+    const view = new URLSearchParams(window.location.search).get("v") === "kshetras" ? "kshetras" : "temples";
+    window.history.pushState(null, "", templesTabUrl(window.location.pathname, view, k));
+  };
   const t = pub?.temple;
   const photos = (pub?.media ?? []).filter((m) => m.kind === "photo").slice(0, 4);
   const tabs = (
@@ -147,6 +161,8 @@ export function TemplesView({
       <div className="space-y-3">
         {tabs}
         <Empty t="ఆలయం ఎంచుకోండి" />
+        <Row icon="🛕" label="ప్రసిద్ధ క్షేత్రాలు" sub="జ్యోతిర్లింగాలు, పంచభూత స్థలాలు, చార్ ధామ్" onClick={() => setTab("national")} />
+        <Row icon="🚩" label="దగ్గరలోని గుడులు, యాత్ర" sub="నా యాత్ర ప్రణాళిక, దగ్గరి గుడులు" href="/temple/yatra" />
       </div>
     );
   return (

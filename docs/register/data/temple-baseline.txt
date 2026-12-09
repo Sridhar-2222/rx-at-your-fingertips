@@ -48,7 +48,7 @@ T2.2.5|Teachers: 'తెలుగు నేల భక్త కవులు, వ
 T2.2.6|Philosophies: 'షడ్దర్శనాలు' section|E|KNOWLEDGE static
 T2.2.7|History|M|no history section found
 T2.2.8|Panchatantra|M|not found in Knowledge
-T2.2.9|Search in Knowledge (📚 LibrarySearch, scholar-released passages only)|P|exists in code; RPC sanatana_lib_search from migration 20261205120000; live state and released data unverified (docs/register/knowledge-source-audit.md)
+T2.2.9|Search in Knowledge (LibrarySearch mounted above KnowledgeView, space-screen.tsx:335; sanatana_lib_search; typed + voice)|E|built; live content unverified (reviewer, 9 Dec)
 T2.2.10|Cited AI answer|P|Ask the temple only (temple facts), not scriptures
 T2.2.11|References: free-reading links (6 sites, https, Telugu notes)|E|KNOWLEDGE_REFS; test: https links once each; no share button
 T2.3|Consultations /temple/consult|E|99zzf; 13 categories
@@ -106,7 +106,7 @@ T3.3.6|Emergency / help circle|M|only help_add topic pilgrimage
 T3.3.7|Completion / experience sharing|M|none found
 T4|My Temple|-|
 T4.1|My temple page (TemplesView: selected temple page + local/national tabs)|E|corrected: not a mere chooser; default temple when none linked unread
-T4.1.1|Search / choose|U|unread
+T4.1.1|Search / choose|P|national tab has search (space-views KshetraList); local tab = choose only; empty state now links (T4.1 fix)
 T4.1.2|Profile (deity, timings, about)|E|temple_space_public
 T4.1.2|Remembered default temple (browser pick kept)|E|branch fix; report T4.1.2
 T4.1.3|Follow / unfollow|M|no follow concept

@@ -52,7 +52,7 @@ Source: supervisor/owner list in comment 7541421633. **Proposed baseline items a
 | T2.2.6 | Philosophies: 'షడ్దర్శనాలు' section | exists E | KNOWLEDGE static |
 | T2.2.7 | History | missing M | no history section found |
 | T2.2.8 | Panchatantra | missing M | not found in Knowledge |
-| T2.2.9 | Search in Knowledge (📚 LibrarySearch, scholar-released passages only) | partial P | exists in code; RPC sanatana_lib_search from migration 20261205120000; live state and released data unverified (docs/register/knowledge-source-audit.md) |
+| T2.2.9 | Search in Knowledge (LibrarySearch mounted above KnowledgeView, space-screen.tsx:335; sanatana_lib_search; typed + voice) | exists E | built; live content unverified (reviewer, 9 Dec) |
 | T2.2.10 | Cited AI answer | partial P | Ask the temple only (temple facts), not scriptures |
 | T2.2.11 | References: free-reading links (6 sites, https, Telugu notes) | exists E | KNOWLEDGE_REFS; test: https links once each; no share button |
 | T2.3 | Consultations /temple/consult | exists E | 99zzf; 13 categories |
@@ -110,7 +110,7 @@ Source: supervisor/owner list in comment 7541421633. **Proposed baseline items a
 | T3.3.7 | Completion / experience sharing | missing M | none found |
 | T4 | My Temple | **group**  |  |
 | T4.1 | My temple page (TemplesView: selected temple page + local/national tabs) | exists E | corrected: not a mere chooser; default temple when none linked unread |
-| T4.1.1 | Search / choose | exists, U | unread |
+| T4.1.1 | Search / choose | partial P | national tab has search (space-views KshetraList); local tab = choose only; empty state now links (T4.1 fix) |
 | T4.1.2 | Profile (deity, timings, about) | exists E | temple_space_public |
 | T4.1.2 | Remembered default temple (browser pick kept) | exists E | branch fix; report T4.1.2 |
 | T4.1.3 | Follow / unfollow | missing M | no follow concept |
@@ -192,12 +192,12 @@ Source: supervisor/owner list in comment 7541421633. **Proposed baseline items a
 
 ## Coverage counts
 Rows: 177 (plus 9 group headings).
-- exists (static-read): **88**
+- exists (static-read): **89**
 - partial / wrong place / thin: **36**
-- exists, unexamined: **19**
+- exists, unexamined: **18**
 - missing / proposed: **34**
 - Live verified: **0**. Locally tested: areas with existing unit tests only (see functional inventory); no per-row synthetic walk yet.
-- Missing/wrong/incomplete: missing 34; partial/wrong-place 36; unexamined 19. Blocked: official publishing (added_by, duplicate temples); Gate 1 URL/container and Cloudflare logs. Deferred (owner order): security/moderation and Pujari controls last.
+- Missing/wrong/incomplete: missing 34; partial/wrong-place 36; unexamined 18. Blocked: official publishing (added_by, duplicate temples); Gate 1 URL/container and Cloudflare logs. Deferred (owner order): security/moderation and Pujari controls last.
 
 ## Cursor
 **Next single examination: T4.1 TemplesView (tabs, search/choose, suggest/add, duplicate-temple blocker)**, then T4.9/T4.10 group views (T4.9.2–T4.9.4), then T2.1.1–T2.1.3 (find day counter source), T2.4 astronomy, T2.2 knowledge content. All U rows are queued in that order.
