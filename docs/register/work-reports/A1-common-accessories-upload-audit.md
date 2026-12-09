@@ -46,3 +46,6 @@ L1 iOS Safari: no share_target, no SpeechRecognition reliability, push only when
 Cost: none for current features (browser + existing free tiers); push needs owner-generated keys (O-list); Android SEND filters need a rebuild of the APK (existing workflow) and stable signing key (assetlinks.json not added). Owner actions: (1) decide whether APK should receive shares; (2) confirm real-phone test of PWA share_target on Android Chrome; (3) confirm VAPID/push keys exist; (4) decide limit reconciliation.
 ## Evidence gaps
 No device test, no live-site check, no bun run for these files in this audit (earlier full run: 1875 pass). Everything above is source reading.
+
+## Correction (same day)
+public/manifest.webmanifest (main install) ALSO declares share_target (POST /share-target, handled by sw.js receiveShare); the "only vault.webmanifest" statement above is wrong. Not read further in this audit (UNK what receiveShare does with files).
