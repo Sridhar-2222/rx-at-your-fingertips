@@ -38,3 +38,6 @@ See `OWNER-ACTION-REQUIRED.md` O3–O6.
 
 ## Update 2026-12-09 (astronomy)
 - T2.4 reviewed: sun and moon computed on the phone and tested; tithi/nakshatra/Rahu kalam deliberately withheld until a pandit verifies (postponed, optional owner input: name the verifier). Report work-reports/T2.4.md. Cursor: T2.2 Knowledge.
+
+## Update 2026-12-09 (knowledge)
+- T2.2 reviewed: links + six static teaching sections exist; Gita verses/meanings, history, Panchatantra, search, cited scripture AI and share are absent (Gita meanings blocked on content rights). Report work-reports/T2.2.md. Cursor: T2.6 voice, then groups.

@@ -43,18 +43,18 @@ Source: supervisor/owner list in comment 7541421633. **Proposed baseline items a
 | T2.1.11 | Charity / service | exists, U | unexamined |
 | T2.1.12 | Fun activities (FUN_ACTIVITIES) | exists E | sanatana-content |
 | T2.1.13 | Ask / share | missing M | none found in Jeevana |
-| T2.2 | Knowledge | partial P | KnowledgeView static |
-| T2.2.1 | Gita chapter/verse/meaning | exists, U | sanatana-gita-seed.ts |
+| T2.2 | Knowledge (KnowledgeView) | exists E | 6 teaching sections + free-reading links + link to /learn-teach; static |
+| T2.2.1 | Gita chapter/verse/meaning in the page | missing M | only an external link (Gita Supersite); scripts/sanatana-gita-seed.ts is an unwired SQL generator (701 original Sanskrit verses, status 'collected') |
 | T2.2.2 | Gita application | missing M | none found |
-| T2.2.3 | Puranas | exists, U | reference lists |
-| T2.2.4 | Epics | exists, U | reference lists |
-| T2.2.5 | Teachers | exists, U | reference lists |
-| T2.2.6 | Philosophies | exists, U | reference lists |
-| T2.2.7 | History | exists, U | unexamined |
-| T2.2.8 | Panchatantra | exists, U | unexamined |
+| T2.2.3 | Puranas / Itihasas section 'ఇతిహాసాలు, పురాణాలు' | exists E | KNOWLEDGE static |
+| T2.2.4 | Epics (same section + Valmiki Ramayana link) | exists E | KNOWLEDGE + KNOWLEDGE_REFS |
+| T2.2.5 | Teachers: 'తెలుగు నేల భక్త కవులు, వాగ్గేయకారులు' section | partial P | poets/composers only; acharyas not listed |
+| T2.2.6 | Philosophies: 'షడ్దర్శనాలు' section | exists E | KNOWLEDGE static |
+| T2.2.7 | History | missing M | no history section found |
+| T2.2.8 | Panchatantra | missing M | not found in Knowledge |
 | T2.2.9 | Search in Knowledge | missing M | none found |
 | T2.2.10 | Cited AI answer | partial P | Ask the temple only (temple facts), not scriptures |
-| T2.2.11 | References / share | exists, U | unexamined |
+| T2.2.11 | References: free-reading links (6 sites, https, Telugu notes) | exists E | KNOWLEDGE_REFS; test: https links once each; no share button |
 | T2.3 | Consultations /temple/consult | exists E | 99zzf; 13 categories |
 | T2.3.1 | Vastu | exists E | CATEGORIES |
 | T2.3.2 | Astrology (jyotisha) | exists E | CATEGORIES |
@@ -67,7 +67,7 @@ Source: supervisor/owner list in comment 7541421633. **Proposed baseline items a
 | T2.4.1 | Sky today: sunrise, sunset, day length for nearest listed town | exists E | sky.ts sunTimes (tested within 4 min); computed on phone |
 | T2.4.2 | Moon: waxing/waning, % lit, next full and new moon | exists E | sky.ts moonNow (tested within 3 h; screen says సుమారు) |
 | T2.4.3 | Tithi | missing M | deliberately not shown until a pandit verifies (page note; sky.ts comment) |
-| T2.4.4 | Nakshatra / Rahu kalam | missing M | deliberately not shown until a pandit verifies |
+| T2.4.4 | Nakshatra of the day / Rahu kalam | missing M | deliberately not shown until a pandit verifies (the 27 nakshatras and 12 rashis ARE listed as static reference in పంచాంగం ప్రాథమికాలు) |
 | T2.4.5 | Panchang / questions via consultants list (jyotisha, astronomy, muhurta, panchanga) | exists E | SkyConsultants (scBrowse); fee paid directly; disclaimer shown |
 | T2.5 | Mahadev | partial P | fixed on branch claude/temple-mahadev-fix (not merged, not live) |
 | T2.5.1 | ఆలయాలు row (relabelled: your temple) | exists E | branch fix; lib/mahadev.ts MAHADEV_LINKS |
@@ -187,12 +187,12 @@ Source: supervisor/owner list in comment 7541421633. **Proposed baseline items a
 
 ## Coverage counts
 Rows: 172 (plus 9 group headings).
-- exists (static-read): **74**
+- exists (static-read): **79**
 - partial / wrong place / thin: **30**
-- exists, unexamined: **39**
-- missing / proposed: **29**
+- exists, unexamined: **31**
+- missing / proposed: **32**
 - Live verified: **0**. Locally tested: areas with existing unit tests only (see functional inventory); no per-row synthetic walk yet.
-- Missing/wrong/incomplete: missing 29; partial/wrong-place 30; unexamined 39. Blocked: official publishing (added_by, duplicate temples); Gate 1 URL/container and Cloudflare logs. Deferred (owner order): security/moderation and Pujari controls last.
+- Missing/wrong/incomplete: missing 32; partial/wrong-place 30; unexamined 31. Blocked: official publishing (added_by, duplicate temples); Gate 1 URL/container and Cloudflare logs. Deferred (owner order): security/moderation and Pujari controls last.
 
 ## Cursor
 **Next single examination: T4.1 TemplesView (tabs, search/choose, suggest/add, duplicate-temple blocker)**, then T4.9/T4.10 group views (T4.9.2–T4.9.4), then T2.1.1–T2.1.3 (find day counter source), T2.4 astronomy, T2.2 knowledge content. All U rows are queued in that order.
