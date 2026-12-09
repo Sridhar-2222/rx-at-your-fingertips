@@ -1,0 +1,33 @@
+# Work-report index and resume cursor (owner mandate, supervisor 7541549213, 9 Dec 2026)
+Owner of files: Session X (builder). Evidence supplier: independent reviewer. Verifier: supervisor.
+
+## Rules
+1. Every task gets a report `work-reports/<ID>.md` (ID = baseline ID in `../data/temple-baseline.txt`); sections are appended with a dated heading, never overwritten; failed attempts and corrections stay.
+2. Every PR #743 report names the files and commit it relies on.
+3. The append-only transcript `../transcript/PR743-transcript.md` is extended (new dated heading at the bottom) after each exchange.
+4. Redaction marker format `[REDACTED:<kind>]`; unavailable history is listed, not invented.
+
+## Transcript
+- [PR743-transcript.md](../transcript/PR743-transcript.md): 108 comments, 2026-12-08 onward, fetched 2026-12-09 (backfill). Not included: owner chat outside GitHub, session-to-session messages, anything posted after the fetch (to be appended).
+
+## Reports written (7)
+| ID | Subject | Status |
+|---|---|---|
+| [T2.5](T2.5.md) | Mahadev page | changed, awaiting review |
+| [T2.5.6](T2.5.6.md) | Jyotirlingas page | changed, awaiting review |
+| [T2.5.10](T2.5.10.md) | Panchabhuta page | changed, awaiting review |
+| [T2.5.8](T2.5.8.md) | Mahashivaratri · Karthika page | changed, awaiting review |
+| [T2.5.1-4,9](T2.5.1-4_9.md) | Mahadev general rows | changed, awaiting review |
+| [T4.2](T4.2.md) | Live darshan heading | changed, awaiting review |
+| [T4.1](T4.1.md) | My temple page (re-examined) | no code change |
+
+## Coverage
+- Baseline rows: 170 (exists 65, partial 29, unexamined 48, missing 28, live verified 0) — see `../temple-baseline.md`.
+- Rows with a work report: 12 of 170 (the Mahadev set, T4.1, T4.2); earlier slice notes live in `../temple-edge-verification.md`, `../temple-tree-slice2.md`, `../temple-functional-inventory.md`, `../temple-nav-edges.md` and are **not yet split into per-ID reports** (backfill pending).
+- Independent reviews received: 0. Supervisor acceptances: 0 (Gate 1 still open).
+
+## Resume cursor
+1. Await reviewer verdict on commits 24519653 and bf9ba351.
+2. Next build: T3.4.7 misplaced pilgrimage row inside Special events (confirm duplicate first).
+3. Then: Special-event festival category and event detail page (needs scope reconciliation), Jeevana counter source (T2.1.1–3), astronomy (T2.4), knowledge content (T2.2).
+4. Backfill per-ID reports from the slice documents.
