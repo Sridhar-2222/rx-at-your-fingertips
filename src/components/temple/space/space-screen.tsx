@@ -2,16 +2,19 @@
 // with the name, then four big doors (సనాతని, తీర్థయాత్రలు, మన గుడి, పూజారి స్పేస్) holding every screen, a seated priest
 // below that never covers a control, the demo strip and footer. Every screen has its own palette (lib/sanatana.ts).
 // Devotee screens are in space-views.tsx, Pujari Space in space-pujari.tsx. All rules are enforced in the database.
+import { defaultTemple, keepTemplePick, readTemplePick } from "@/lib/temple-pick";
 import { wearRoleApp } from "@/lib/role-apps";
-import { Component, useCallback, useEffect, useState, type ReactNode } from "react";
+import { Component, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { browse, claim, keepKey, readKey } from "@/lib/temple";
+import { pushTrace, redact, saveNext, takeNext, traceEnabled, upcomingSpecial, validTemple, type AuthState } from "@/lib/temple-entry";
 import {
   spaceDo,
   spaceErr,
   spacePublic,
   spaceSignIn,
   spaceSince,
+  type Post,
   type SpaceMe,
 } from "@/lib/temple-space";
 import {
@@ -87,42 +90,95 @@ export function SpaceScreen() {
   const [temple, setTemple] = useState<string | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
   const [supportText, setSupportText] = useState("");
+  const [showSignIn, setShowSignIn] = useState(false);
 
-  // ?v=<view> keeps the phone's Back button working between screens.
+  // ?v=<view> keeps the phone's Back button working between screens; ?t=<temple> keeps the chosen temple (W3).
+  const trace = useRef<((step: string, to: string, reason: string | null, auth: AuthState) => void) | null>(null);
   useEffect(() => {
+    const started = Date.now();
+    const id = Math.random().toString(36).slice(2, 10);
+    const on = traceEnabled(window.location.search, window.localStorage, window.location.hostname);
+    trace.current = (step, to, reason, auth) => {
+      if (!on) return;
+      const here = window.location.pathname + window.location.search;
+      const list = pushTrace(window.sessionStorage, {
+        id, at: new Date().toISOString(), ms: Date.now() - started, step,
+        from: document.referrer ? redact(new URL(document.referrer, window.location.href).pathname) : "(none)",
+        to, actual: here, reason, auth, build: String(import.meta.env.MODE ?? ""),
+        sw: !("serviceWorker" in navigator) ? "unsupported" : navigator.serviceWorker.controller ? "controlled" : "none",
+      });
+      (window as unknown as { __templeTrace?: unknown }).__templeTrace = list;
+    };
     const q = new URLSearchParams(window.location.search);
     setViewState(viewFrom(q.get("v")));
+    const t = validTemple(q.get("t"));
+    if (t) setTemple(t);
+    const reason = q.get("r");
+    const saved = readKey();
     const c = q.get("c");
+    trace.current("open", window.location.pathname + window.location.search, reason, c ? "claiming" : saved ? "saved" : "none");
+    const tidy = () => {
+      const now = new URLSearchParams(window.location.search);
+      now.delete("c");
+      now.delete("r");
+      const rest = now.toString();
+      window.history.replaceState(null, "", window.location.pathname + (rest ? `?${rest}` : ""));
+    };
     if (c) {
       void claim(c)
         .then((r) => {
           keepKey(r.token);
           setKey(r.token);
+          // Back from WhatsApp sign-in: open the screen and temple the person was on (W3), once.
+          const next = takeNext(window.localStorage);
+          if (next) {
+            if (next.t) setTemple(next.t);
+            const v = viewFrom(next.v);
+            setViewState(v);
+            const nq = new URLSearchParams();
+            if (next.t) nq.set("t", next.t);
+            if (v !== "home") nq.set("v", v);
+            const s = nq.toString();
+            window.history.replaceState(null, "", window.location.pathname + (s ? `?${s}` : ""));
+            trace.current?.("resume", window.location.pathname + window.location.search, "after-sign-in", "claimed");
+          } else {
+            tidy();
+            trace.current?.("claim", window.location.pathname + window.location.search, null, "claimed");
+          }
         })
-        .catch(() => setMsg("లింక్ గడువు ముగిసింది — WhatsApp లో మళ్ళీ “సనాతన” అని పంపండి"))
-        .finally(() => {
-          q.delete("c");
-          const rest = q.toString();
-          window.history.replaceState(
-            null,
-            "",
-            window.location.pathname + (rest ? `?${rest}` : ""),
-          );
+        .catch(() => {
+          // W2: an old or used link must not sign out a phone that is already signed in.
+          if (saved) setKey(saved);
+          else setMsg("లింక్ గడువు ముగిసింది — WhatsApp లో మళ్ళీ “సనాతన” అని పంపండి");
+          tidy();
+          trace.current?.("claim", window.location.pathname + window.location.search, "code-expired", saved ? "saved" : "expired");
         });
-    } else setKey(readKey());
-    const onPop = () =>
-      setViewState(viewFrom(new URLSearchParams(window.location.search).get("v")));
+    } else {
+      setKey(saved);
+      if (reason) tidy();
+    }
+    const onPop = () => {
+      const pq = new URLSearchParams(window.location.search);
+      setViewState(viewFrom(pq.get("v")));
+      const pt = validTemple(pq.get("t"));
+      if (pt) setTemple(pt);
+      trace.current?.("back", window.location.pathname + window.location.search, "popstate", readKey() ? "saved" : "none");
+    };
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
   }, []);
+  const templeRef = useRef<string | null>(null);
+  templeRef.current = temple;
   const go = useCallback((v: View) => {
     setMsg(null);
     setViewState(v);
-    window.history.pushState(
-      null,
-      "",
-      v === "home" ? window.location.pathname : `${window.location.pathname}?v=${v}`,
-    );
+    // W3: the chosen temple stays in the address, so Back, reopen and a forwarded link keep it.
+    const q = new URLSearchParams();
+    if (templeRef.current) q.set("t", templeRef.current);
+    if (v !== "home") q.set("v", v);
+    const s = q.toString();
+    window.history.pushState(null, "", window.location.pathname + (s ? `?${s}` : ""));
+    trace.current?.("view", window.location.pathname + window.location.search, null, readKey() ? "saved" : "none");
     window.scrollTo({ top: 0 });
   }, []);
 
@@ -140,11 +196,17 @@ export function SpaceScreen() {
     retry: false,
   });
   useEffect(() => {
+    // a signed-in Pujari's own temple must be known before a default is chosen (reviewer, 9 Dec 2026)
+    if (key && !me.isFetched) return;
     if (!temple) {
-      const first = me.data?.admin[0]?.id ?? temples.data?.temples[0]?.id ?? null;
+      const first = defaultTemple(
+        (me.data?.admin ?? []).map((a) => a.id),
+        (temples.data?.temples ?? []).map((t) => t.id),
+        readTemplePick(),
+      );
       if (first) setTemple(first);
     }
-  }, [me.data, temples.data, temple]);
+  }, [key, me.isFetched, me.data, temples.data, temple]);
   const data = useQuery({
     queryKey: ["sp-pub", temple],
     enabled: !!temple,
@@ -155,7 +217,9 @@ export function SpaceScreen() {
   const isAdmin = !!temple && !!me.data?.admin.some((a) => a.id === temple);
   const act = async (op: string, args: Record<string, unknown> = {}, t: string | null = temple) => {
     if (!key) {
+      // W4: sign-in is asked for only here, when a step needs it; the person comes back to this screen after.
       setMsg("ముందు WhatsApp నుండి సైన్ ఇన్ అవ్వండి");
+      setShowSignIn(true);
       return null;
     }
     try {
@@ -177,12 +241,16 @@ export function SpaceScreen() {
   };
 
   // AI for Sanatani (#593): voice bar, in-app sign-in and location sharing, shown on every screen.
-  const [showSignIn, setShowSignIn] = useState(false);
   const [showLocation, setShowLocation] = useState(false);
   const tools = (
     <div className="space-y-3">
       <VoiceBar go={go} onSignIn={() => setShowSignIn(true)} onLocation={() => setShowLocation(true)} />
-      {!key && (showSignIn || view === "home") && <SignInBox onKey={(k) => { setKey(k); setShowSignIn(false); }} />}
+      {!key && showSignIn && (
+        <SignInBox
+          onBeforeWhatsApp={() => saveNext(window.localStorage, { v: view, t: temple })}
+          onKey={(k) => { setKey(k); setShowSignIn(false); }}
+        />
+      )}
       {showLocation ? (
         <LocationShare onClose={() => setShowLocation(false)} />
       ) : (
@@ -217,6 +285,8 @@ export function SpaceScreen() {
           isAdmin={isAdmin}
           name={me.data?.name ?? null}
           liveCount={pub?.live.length ?? 0}
+          events={upcomingSpecial(pub?.posts ?? [])}
+          onSignIn={key ? null : () => setShowSignIn(true)}
           ask={
             <AskTemple
               keyId={key}
@@ -234,7 +304,10 @@ export function SpaceScreen() {
                 keyId={key}
                 pujariTemple={me.data?.admin[0] ? { id: me.data.admin[0].id, name: me.data.admin[0].name } : null}
                 go={go}
-                pick={setTemple}
+                pick={(id) => {
+                  keepTemplePick(id);
+                  setTemple(id);
+                }}
               />
               {tools}
             </>
@@ -273,7 +346,10 @@ export function SpaceScreen() {
               <select
                 className={FIELD}
                 value={temple ?? ""}
-                onChange={(e) => setTemple(e.target.value)}
+                onChange={(e) => {
+                  keepTemplePick(e.target.value);
+                  setTemple(e.target.value);
+                }}
                 aria-label="ఆలయం"
               >
                 {temples.data!.temples.map((t) => (
@@ -490,12 +566,42 @@ function DoorView({ door, go }: { door: Door; go: (v: View) => void }) {
   );
 }
 
+function SpecialEvents({ events, go }: { events: Post[]; go: (v: View) => void }) {
+  return (
+    <section data-testid="home-special" className="mt-3 rounded-2xl border border-[#d9b052] bg-[#fbf3de] p-3 text-[#4a1a12]">
+      <h2 className="font-display text-xl font-bold">🪔 ప్రత్యేక, పవిత్ర ఘట్టాలు</h2>
+      {events.length === 0 ? (
+        <p className="mt-1 text-sm text-[#6b4a2a]">ఇంకా ప్రకటించిన ప్రత్యేక కార్యక్రమాలు లేవు.</p>
+      ) : (
+        <ul className="mt-2 space-y-1.5">
+          {events.map((e) => (
+            <li key={e.id}>
+              <button type="button" onClick={() => go("special")} className="min-h-11 w-full rounded-xl bg-white/70 px-3 py-2 text-left">
+                <span className="block font-semibold">{e.title}</span>
+                <span className="block text-sm text-[#6b4a2a]">
+                  {e.starts_at ? new Date(e.starts_at).toLocaleString("te-IN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" }) : ""}
+                  {e.place ? ` · ${e.place}` : ""}
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <button type="button" onClick={() => go("special")} className="mt-2 min-h-11 text-sm font-semibold underline">
+        అన్నీ చూడండి ›
+      </button>
+    </section>
+  );
+}
+
 function Home({
   go,
   signedIn,
   isAdmin,
   name,
   liveCount,
+  events,
+  onSignIn,
   ask,
   banner,
   onSignOut,
@@ -505,6 +611,10 @@ function Home({
   isAdmin: boolean;
   name: string | null;
   liveCount: number;
+  /** Upcoming special and sacred events of the chosen temple (W4: second on Home, right after the doors). */
+  events: Post[];
+  /** Shown only while signed out: opens the WhatsApp sign-in box (never opens WhatsApp by itself). */
+  onSignIn: (() => void) | null;
   /** Ask the temple, right under the doors. */
   ask: ReactNode;
   banner: ReactNode;
@@ -543,6 +653,17 @@ function Home({
           <Doors go={go} />
         </div>
       </div>
+      <SpecialEvents events={events} go={go} />
+      {onSignIn && (
+        <button
+          type="button"
+          data-testid="home-sign-in"
+          onClick={onSignIn}
+          className="mt-3 min-h-11 w-full rounded-xl border-2 border-[#8a5a1c] bg-[#fbf3de] px-3 text-sm font-semibold text-[#4a1a12]"
+        >
+          🔑 సైన్ ఇన్ (ప్రార్థన, ఆశీర్వాదం, మీ గుడి కోసం)
+        </button>
+      )}
       <div className="mt-3">{ask}</div>
 
       {/* Steps: priest seated diagonally at the left (phones), greeting and today's live status at the right. */}
