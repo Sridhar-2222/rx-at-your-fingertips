@@ -59,3 +59,6 @@ District-wise Telangana/AP lists: **not required**. India and world destinations
 
 ## Puri Jagannatha Temple (supervisor comment 7561198547)
 `records-puri-jagannatha.json` — one record `temple-puri-jagannatha` (hidden, unverified), the single Puri temple entry; `chardham-3` and the seed duplicate point to it. Facts come from the government tourism page as relayed by the supervisor; visitor timings/fee are marked reported-not-live, accommodation, accessibility and booking are empty (not verified). The owner's short link is recorded as unresolved, not used.
+
+## Decision and batch 4 (festivals and philosophy)
+Owner (chat, 9 Dec 2026): **skip district lists** — final; India/world destinations stay out too. `records-festivals-philosophy.json`: 26 hidden/unverified overview records (18 festivals, 8 philosophy ideas), original wording, no dates (lunar, vary by region/year). Builder `src/festivals_philosophy.py`.

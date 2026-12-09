@@ -1,0 +1,704 @@
+[
+ {
+  "id": "festival-ugadi",
+  "section": "sanatana-knowledge",
+  "category": "festival",
+  "kind": "overview",
+  "te": {
+   "name": "ఉగాది",
+   "summary": "తెలుగు వారి నూతన సంవత్సర పండుగ. చైత్ర శుద్ధ పాడ్యమి నాడు జరుపుకుంటారు. ఆరు రుచుల ఉగాది పచ్చడి జీవితంలోని సుఖదుఃఖాలకు ప్రతీక."
+  },
+  "en": {
+   "name": "Ugadi",
+   "summary": "The Telugu (and Kannada) new year, observed on the first day of the bright half of Chaitra. The six-taste Ugadi pachadi stands for the mix of joys and sorrows in life."
+  },
+  "source": "Common traditional accounts; original summary written for this library",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [],
+  "provenance": {
+   "method": "Original summary written by the AI agent from general knowledge",
+   "sources_fetched": [],
+   "accessed": null,
+   "rights": "Own words; no third-party text copied",
+   "human_review": null
+  },
+  "uncertainty": "Overview only. Festival dates are not given: they follow the lunar calendar and differ by region and year; confirm with a panchangam or the temple."
+ },
+ {
+  "id": "festival-rama-navami",
+  "section": "sanatana-knowledge",
+  "category": "festival",
+  "kind": "overview",
+  "te": {
+   "name": "శ్రీరామ నవమి",
+   "summary": "శ్రీరాముని జన్మదినంగా చైత్ర శుద్ధ నవమి నాడు జరుపుకుంటారు. భద్రాచలంలో సీతారామ కల్యాణం ప్రసిద్ధి."
+  },
+  "en": {
+   "name": "Sri Rama Navami",
+   "summary": "Observed on the ninth day of the bright half of Chaitra as the birthday of Sri Rama. The Sita-Rama kalyanam at Bhadrachalam is widely known."
+  },
+  "source": "Common traditional accounts; original summary written for this library",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [],
+  "provenance": {
+   "method": "Original summary written by the AI agent from general knowledge",
+   "sources_fetched": [],
+   "accessed": null,
+   "rights": "Own words; no third-party text copied",
+   "human_review": null
+  },
+  "uncertainty": "Overview only. Festival dates are not given: they follow the lunar calendar and differ by region and year; confirm with a panchangam or the temple."
+ },
+ {
+  "id": "festival-hanuman-jayanti",
+  "section": "sanatana-knowledge",
+  "category": "festival",
+  "kind": "overview",
+  "te": {
+   "name": "హనుమాన్ జయంతి",
+   "summary": "హనుమంతుని జన్మదినంగా భక్తులు జరుపుకుంటారు. తేదీ ప్రాంతాన్ని బట్టి మారుతుంది."
+  },
+  "en": {
+   "name": "Hanuman Jayanti",
+   "summary": "Devotees mark it as the birth of Hanuman. The date differs by region and calendar."
+  },
+  "source": "Common traditional accounts; original summary written for this library",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [],
+  "provenance": {
+   "method": "Original summary written by the AI agent from general knowledge",
+   "sources_fetched": [],
+   "accessed": null,
+   "rights": "Own words; no third-party text copied",
+   "human_review": null
+  },
+  "uncertainty": "Overview only. Festival dates are not given: they follow the lunar calendar and differ by region and year; confirm with a panchangam or the temple."
+ },
+ {
+  "id": "festival-akshaya-tritiya",
+  "section": "sanatana-knowledge",
+  "category": "festival",
+  "kind": "overview",
+  "te": {
+   "name": "అక్షయ తృతీయ",
+   "summary": "వైశాఖ శుద్ధ తదియ నాడు వచ్చే శుభదినం. ఈ రోజు చేసిన దానధర్మాలు తరగని ఫలమిస్తాయని సంప్రదాయ నమ్మకం."
+  },
+  "en": {
+   "name": "Akshaya Tritiya",
+   "summary": "An auspicious day on the third of the bright half of Vaishakha. Tradition holds that charity given on this day yields lasting merit."
+  },
+  "source": "Common traditional accounts; original summary written for this library",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [],
+  "provenance": {
+   "method": "Original summary written by the AI agent from general knowledge",
+   "sources_fetched": [],
+   "accessed": null,
+   "rights": "Own words; no third-party text copied",
+   "human_review": null
+  },
+  "uncertainty": "Overview only. Festival dates are not given: they follow the lunar calendar and differ by region and year; confirm with a panchangam or the temple."
+ },
+ {
+  "id": "festival-guru-purnima",
+  "section": "sanatana-knowledge",
+  "category": "festival",
+  "kind": "overview",
+  "te": {
+   "name": "గురు పూర్ణిమ",
+   "summary": "ఆషాఢ పూర్ణిమ నాడు గురువులను, వ్యాస మహర్షిని స్మరించి గౌరవించే రోజు."
+  },
+  "en": {
+   "name": "Guru Purnima",
+   "summary": "The full moon of Ashadha, a day to honour teachers and to remember the sage Vyasa."
+  },
+  "source": "Common traditional accounts; original summary written for this library",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [],
+  "provenance": {
+   "method": "Original summary written by the AI agent from general knowledge",
+   "sources_fetched": [],
+   "accessed": null,
+   "rights": "Own words; no third-party text copied",
+   "human_review": null
+  },
+  "uncertainty": "Overview only. Festival dates are not given: they follow the lunar calendar and differ by region and year; confirm with a panchangam or the temple."
+ },
+ {
+  "id": "festival-varalakshmi-vratam",
+  "section": "sanatana-knowledge",
+  "category": "festival",
+  "kind": "overview",
+  "te": {
+   "name": "వరలక్ష్మీ వ్రతం",
+   "summary": "శ్రావణ మాసంలో పౌర్ణమికి ముందు వచ్చే శుక్రవారం నాడు మహిళలు లక్ష్మీదేవిని పూజించే వ్రతం."
+  },
+  "en": {
+   "name": "Varalakshmi Vratam",
+   "summary": "A vow in which women worship Goddess Lakshmi on the Friday before the full moon in the month of Shravana."
+  },
+  "source": "Common traditional accounts; original summary written for this library",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [],
+  "provenance": {
+   "method": "Original summary written by the AI agent from general knowledge",
+   "sources_fetched": [],
+   "accessed": null,
+   "rights": "Own words; no third-party text copied",
+   "human_review": null
+  },
+  "uncertainty": "Overview only. Festival dates are not given: they follow the lunar calendar and differ by region and year; confirm with a panchangam or the temple."
+ },
+ {
+  "id": "festival-raksha-bandhan",
+  "section": "sanatana-knowledge",
+  "category": "festival",
+  "kind": "overview",
+  "te": {
+   "name": "రాఖీ పౌర్ణమి",
+   "summary": "శ్రావణ పూర్ణిమ నాడు సోదరీసోదరుల అనుబంధాన్ని రాఖీ కట్టి జరుపుకునే పండుగ."
+  },
+  "en": {
+   "name": "Raksha Bandhan",
+   "summary": "On the Shravana full moon, siblings celebrate their bond by tying a rakhi."
+  },
+  "source": "Common traditional accounts; original summary written for this library",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [],
+  "provenance": {
+   "method": "Original summary written by the AI agent from general knowledge",
+   "sources_fetched": [],
+   "accessed": null,
+   "rights": "Own words; no third-party text copied",
+   "human_review": null
+  },
+  "uncertainty": "Overview only. Festival dates are not given: they follow the lunar calendar and differ by region and year; confirm with a panchangam or the temple."
+ },
+ {
+  "id": "festival-janmashtami",
+  "section": "sanatana-knowledge",
+  "category": "festival",
+  "kind": "overview",
+  "te": {
+   "name": "కృష్ణాష్టమి",
+   "summary": "శ్రావణ బహుళ అష్టమి నాడు శ్రీకృష్ణుని జన్మదినంగా జరుపుకుంటారు."
+  },
+  "en": {
+   "name": "Krishna Janmashtami",
+   "summary": "Observed on the eighth of the dark half of Shravana as the birthday of Sri Krishna."
+  },
+  "source": "Common traditional accounts; original summary written for this library",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [],
+  "provenance": {
+   "method": "Original summary written by the AI agent from general knowledge",
+   "sources_fetched": [],
+   "accessed": null,
+   "rights": "Own words; no third-party text copied",
+   "human_review": null
+  },
+  "uncertainty": "Overview only. Festival dates are not given: they follow the lunar calendar and differ by region and year; confirm with a panchangam or the temple."
+ },
+ {
+  "id": "festival-vinayaka-chaturthi",
+  "section": "sanatana-knowledge",
+  "category": "festival",
+  "kind": "overview",
+  "te": {
+   "name": "వినాయక చవితి",
+   "summary": "భాద్రపద శుద్ధ చవితి నాడు గణపతి విగ్రహాన్ని పూజించి కొన్ని రోజుల తర్వాత నిమజ్జనం చేస్తారు."
+  },
+  "en": {
+   "name": "Vinayaka Chaturthi",
+   "summary": "On the fourth of the bright half of Bhadrapada, an image of Ganesha is worshipped and later immersed."
+  },
+  "source": "Common traditional accounts; original summary written for this library",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [],
+  "provenance": {
+   "method": "Original summary written by the AI agent from general knowledge",
+   "sources_fetched": [],
+   "accessed": null,
+   "rights": "Own words; no third-party text copied",
+   "human_review": null
+  },
+  "uncertainty": "Overview only. Festival dates are not given: they follow the lunar calendar and differ by region and year; confirm with a panchangam or the temple."
+ },
+ {
+  "id": "festival-navaratri-dasara",
+  "section": "sanatana-knowledge",
+  "category": "festival",
+  "kind": "overview",
+  "te": {
+   "name": "దసరా నవరాత్రులు",
+   "summary": "ఆశ్వయుజ మాసంలో తొమ్మిది రోజులు అమ్మవారిని, పదవ రోజు విజయదశమిని జరుపుకుంటారు. తెలంగాణలో బతుకమ్మ కూడా ఈ సమయంలోనే."
+  },
+  "en": {
+   "name": "Navaratri and Dasara",
+   "summary": "Nine nights of worship of the Goddess in Ashvina, followed by Vijayadashami on the tenth day. In Telangana, Bathukamma falls in the same season."
+  },
+  "source": "Common traditional accounts; original summary written for this library",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [],
+  "provenance": {
+   "method": "Original summary written by the AI agent from general knowledge",
+   "sources_fetched": [],
+   "accessed": null,
+   "rights": "Own words; no third-party text copied",
+   "human_review": null
+  },
+  "uncertainty": "Overview only. Festival dates are not given: they follow the lunar calendar and differ by region and year; confirm with a panchangam or the temple."
+ },
+ {
+  "id": "festival-bathukamma",
+  "section": "sanatana-knowledge",
+  "category": "festival",
+  "kind": "overview",
+  "te": {
+   "name": "బతుకమ్మ",
+   "summary": "తెలంగాణలో మహిళలు పూలను పేర్చి గౌరమ్మను కొలుస్తూ ఆడుకునే పూల పండుగ."
+  },
+  "en": {
+   "name": "Bathukamma",
+   "summary": "A Telangana flower festival in which women stack flowers and sing around them, honouring Goddess Gauramma."
+  },
+  "source": "Common traditional accounts; original summary written for this library",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [],
+  "provenance": {
+   "method": "Original summary written by the AI agent from general knowledge",
+   "sources_fetched": [],
+   "accessed": null,
+   "rights": "Own words; no third-party text copied",
+   "human_review": null
+  },
+  "uncertainty": "Overview only. Festival dates are not given: they follow the lunar calendar and differ by region and year; confirm with a panchangam or the temple."
+ },
+ {
+  "id": "festival-deepavali",
+  "section": "sanatana-knowledge",
+  "category": "festival",
+  "kind": "overview",
+  "te": {
+   "name": "దీపావళి",
+   "summary": "దీపాల పండుగ. చీకటిపై వెలుగు విజయానికి ప్రతీకగా ఇళ్లలో దీపాలు వెలిగిస్తారు. కథనాలు ప్రాంతాన్ని బట్టి మారుతాయి."
+  },
+  "en": {
+   "name": "Deepavali",
+   "summary": "The festival of lights, marking the victory of light over darkness. The stories told differ by region."
+  },
+  "source": "Common traditional accounts; original summary written for this library",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [],
+  "provenance": {
+   "method": "Original summary written by the AI agent from general knowledge",
+   "sources_fetched": [],
+   "accessed": null,
+   "rights": "Own words; no third-party text copied",
+   "human_review": null
+  },
+  "uncertainty": "Overview only. Festival dates are not given: they follow the lunar calendar and differ by region and year; confirm with a panchangam or the temple."
+ },
+ {
+  "id": "festival-karthika-purnima",
+  "section": "sanatana-knowledge",
+  "category": "festival",
+  "kind": "overview",
+  "te": {
+   "name": "కార్తీక పౌర్ణమి",
+   "summary": "కార్తీక మాసంలో శివాలయాల్లో దీపారాధన, నదీ స్నానం ప్రత్యేకం."
+  },
+  "en": {
+   "name": "Karthika Purnima",
+   "summary": "In the month of Karthika, lamp offerings at Shiva temples and river bathing are customary."
+  },
+  "source": "Common traditional accounts; original summary written for this library",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [],
+  "provenance": {
+   "method": "Original summary written by the AI agent from general knowledge",
+   "sources_fetched": [],
+   "accessed": null,
+   "rights": "Own words; no third-party text copied",
+   "human_review": null
+  },
+  "uncertainty": "Overview only. Festival dates are not given: they follow the lunar calendar and differ by region and year; confirm with a panchangam or the temple."
+ },
+ {
+  "id": "festival-vaikuntha-ekadashi",
+  "section": "sanatana-knowledge",
+  "category": "festival",
+  "kind": "overview",
+  "te": {
+   "name": "వైకుంఠ ఏకాదశి",
+   "summary": "విష్ణు ఆలయాల్లో ఉత్తర ద్వారం గుండా దర్శనం చేసుకునే ముక్కోటి ఏకాదశి."
+  },
+  "en": {
+   "name": "Vaikuntha Ekadashi",
+   "summary": "Also called Mukkoti Ekadashi, when devotees at Vishnu temples pass through the northern gate for darshan."
+  },
+  "source": "Common traditional accounts; original summary written for this library",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [],
+  "provenance": {
+   "method": "Original summary written by the AI agent from general knowledge",
+   "sources_fetched": [],
+   "accessed": null,
+   "rights": "Own words; no third-party text copied",
+   "human_review": null
+  },
+  "uncertainty": "Overview only. Festival dates are not given: they follow the lunar calendar and differ by region and year; confirm with a panchangam or the temple."
+ },
+ {
+  "id": "festival-makara-sankranti",
+  "section": "sanatana-knowledge",
+  "category": "festival",
+  "kind": "overview",
+  "te": {
+   "name": "మకర సంక్రాంతి",
+   "summary": "సూర్యుడు మకర రాశిలోకి ప్రవేశించే రోజు. తెలుగు రాష్ట్రాల్లో భోగి, సంక్రాంతి, కనుమగా మూడు రోజులు జరుపుకుంటారు."
+  },
+  "en": {
+   "name": "Makara Sankranti",
+   "summary": "The day the sun enters Capricorn. In the Telugu states it is a three-day celebration of Bhogi, Sankranti and Kanuma."
+  },
+  "source": "Common traditional accounts; original summary written for this library",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [],
+  "provenance": {
+   "method": "Original summary written by the AI agent from general knowledge",
+   "sources_fetched": [],
+   "accessed": null,
+   "rights": "Own words; no third-party text copied",
+   "human_review": null
+  },
+  "uncertainty": "Overview only. Festival dates are not given: they follow the lunar calendar and differ by region and year; confirm with a panchangam or the temple."
+ },
+ {
+  "id": "festival-maha-shivaratri",
+  "section": "sanatana-knowledge",
+  "category": "festival",
+  "kind": "overview",
+  "te": {
+   "name": "మహా శివరాత్రి",
+   "summary": "మాఘ బహుళ చతుర్దశి రాత్రి శివారాధన, ఉపవాసం, జాగరణతో జరుపుకుంటారు."
+  },
+  "en": {
+   "name": "Maha Shivaratri",
+   "summary": "Observed on the night of the fourteenth of the dark half of Magha with worship of Shiva, fasting and a night vigil."
+  },
+  "source": "Common traditional accounts; original summary written for this library",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [],
+  "provenance": {
+   "method": "Original summary written by the AI agent from general knowledge",
+   "sources_fetched": [],
+   "accessed": null,
+   "rights": "Own words; no third-party text copied",
+   "human_review": null
+  },
+  "uncertainty": "Overview only. Festival dates are not given: they follow the lunar calendar and differ by region and year; confirm with a panchangam or the temple."
+ },
+ {
+  "id": "festival-holi",
+  "section": "sanatana-knowledge",
+  "category": "festival",
+  "kind": "overview",
+  "te": {
+   "name": "హోళీ",
+   "summary": "ఫాల్గుణ పూర్ణిమ సమయంలో రంగులు చల్లుకుంటూ జరుపుకునే వసంత పండుగ."
+  },
+  "en": {
+   "name": "Holi",
+   "summary": "A spring festival around the Phalguna full moon, celebrated by throwing colours."
+  },
+  "source": "Common traditional accounts; original summary written for this library",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [],
+  "provenance": {
+   "method": "Original summary written by the AI agent from general knowledge",
+   "sources_fetched": [],
+   "accessed": null,
+   "rights": "Own words; no third-party text copied",
+   "human_review": null
+  },
+  "uncertainty": "Overview only. Festival dates are not given: they follow the lunar calendar and differ by region and year; confirm with a panchangam or the temple."
+ },
+ {
+  "id": "festival-bonalu",
+  "section": "sanatana-knowledge",
+  "category": "festival",
+  "kind": "overview",
+  "te": {
+   "name": "బోనాలు",
+   "summary": "ఆషాఢ మాసంలో తెలంగాణలో గ్రామ దేవతలైన మహంకాళి అమ్మవారికి భోజన నైవేద్యం (బోనం) సమర్పించే పండుగ."
+  },
+  "en": {
+   "name": "Bonalu",
+   "summary": "A Telangana festival in Ashadha when offerings of cooked food (bonam) are made to the Goddess, notably Mahankali."
+  },
+  "source": "Common traditional accounts; original summary written for this library",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [],
+  "provenance": {
+   "method": "Original summary written by the AI agent from general knowledge",
+   "sources_fetched": [],
+   "accessed": null,
+   "rights": "Own words; no third-party text copied",
+   "human_review": null
+  },
+  "uncertainty": "Overview only. Festival dates are not given: they follow the lunar calendar and differ by region and year; confirm with a panchangam or the temple."
+ },
+ {
+  "id": "philosophy-purusharthas",
+  "section": "sanatana-knowledge",
+  "category": "philosophy",
+  "kind": "overview",
+  "te": {
+   "name": "పురుషార్థాలు",
+   "summary": "ధర్మం, అర్థం, కామం, మోక్షం — జీవితంలో మనిషి సాధించదగిన నాలుగు లక్ష్యాలుగా సంప్రదాయం చెబుతుంది."
+  },
+  "en": {
+   "name": "The four purusharthas",
+   "summary": "Dharma, artha, kama and moksha: tradition names these as the four aims of human life."
+  },
+  "source": "Common traditional accounts; original summary written for this library",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [],
+  "provenance": {
+   "method": "Original summary written by the AI agent from general knowledge",
+   "sources_fetched": [],
+   "accessed": null,
+   "rights": "Own words; no third-party text copied",
+   "human_review": null
+  },
+  "uncertainty": "Overview only. Festival dates are not given: they follow the lunar calendar and differ by region and year; confirm with a panchangam or the temple."
+ },
+ {
+  "id": "philosophy-ashramas",
+  "section": "sanatana-knowledge",
+  "category": "philosophy",
+  "kind": "overview",
+  "te": {
+   "name": "ఆశ్రమ ధర్మాలు",
+   "summary": "బ్రహ్మచర్యం, గృహస్థం, వానప్రస్థం, సన్యాసం — జీవిత దశలుగా సంప్రదాయ విభజన."
+  },
+  "en": {
+   "name": "The four ashramas",
+   "summary": "Brahmacharya, grihastha, vanaprastha and sannyasa: the traditional division of life into stages."
+  },
+  "source": "Common traditional accounts; original summary written for this library",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [],
+  "provenance": {
+   "method": "Original summary written by the AI agent from general knowledge",
+   "sources_fetched": [],
+   "accessed": null,
+   "rights": "Own words; no third-party text copied",
+   "human_review": null
+  },
+  "uncertainty": "Overview only. Festival dates are not given: they follow the lunar calendar and differ by region and year; confirm with a panchangam or the temple."
+ },
+ {
+  "id": "philosophy-karma",
+  "section": "sanatana-knowledge",
+  "category": "philosophy",
+  "kind": "overview",
+  "te": {
+   "name": "కర్మ సిద్ధాంతం",
+   "summary": "చేసిన పనులకు తగిన ఫలితం ఉంటుందనే భావన. వివరణ మతాన్ని, సంప్రదాయాన్ని బట్టి మారుతుంది."
+  },
+  "en": {
+   "name": "Karma",
+   "summary": "The idea that actions bring corresponding results. Interpretations vary between schools."
+  },
+  "source": "Common traditional accounts; original summary written for this library",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [],
+  "provenance": {
+   "method": "Original summary written by the AI agent from general knowledge",
+   "sources_fetched": [],
+   "accessed": null,
+   "rights": "Own words; no third-party text copied",
+   "human_review": null
+  },
+  "uncertainty": "Overview only. Festival dates are not given: they follow the lunar calendar and differ by region and year; confirm with a panchangam or the temple."
+ },
+ {
+  "id": "philosophy-dharma",
+  "section": "sanatana-knowledge",
+  "category": "philosophy",
+  "kind": "overview",
+  "te": {
+   "name": "ధర్మం",
+   "summary": "నీతి, కర్తవ్యం, సమాజ సమతుల్యతను సూచించే విస్తృత భావన. ఒకే అనువాదం లేదు."
+  },
+  "en": {
+   "name": "Dharma",
+   "summary": "A broad idea covering right conduct, duty and order; it has no single translation."
+  },
+  "source": "Common traditional accounts; original summary written for this library",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [],
+  "provenance": {
+   "method": "Original summary written by the AI agent from general knowledge",
+   "sources_fetched": [],
+   "accessed": null,
+   "rights": "Own words; no third-party text copied",
+   "human_review": null
+  },
+  "uncertainty": "Overview only. Festival dates are not given: they follow the lunar calendar and differ by region and year; confirm with a panchangam or the temple."
+ },
+ {
+  "id": "philosophy-moksha",
+  "section": "sanatana-knowledge",
+  "category": "philosophy",
+  "kind": "overview",
+  "te": {
+   "name": "మోక్షం",
+   "summary": "జన్మ మరణ చక్రం నుంచి విముక్తి అనే లక్ష్యం. దాని స్వరూపంపై వేర్వేరు దర్శనాలకు వేర్వేరు అభిప్రాయాలు ఉన్నాయి."
+  },
+  "en": {
+   "name": "Moksha",
+   "summary": "Liberation from the cycle of birth and death. Different schools describe its nature differently."
+  },
+  "source": "Common traditional accounts; original summary written for this library",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [],
+  "provenance": {
+   "method": "Original summary written by the AI agent from general knowledge",
+   "sources_fetched": [],
+   "accessed": null,
+   "rights": "Own words; no third-party text copied",
+   "human_review": null
+  },
+  "uncertainty": "Overview only. Festival dates are not given: they follow the lunar calendar and differ by region and year; confirm with a panchangam or the temple."
+ },
+ {
+  "id": "philosophy-three-gunas",
+  "section": "sanatana-knowledge",
+  "category": "philosophy",
+  "kind": "overview",
+  "te": {
+   "name": "త్రిగుణాలు",
+   "summary": "సత్త్వ, రజస్, తమస్ — ప్రకృతి లక్షణాలుగా సాంఖ్య, గీతా సంప్రదాయాలు చెబుతాయి."
+  },
+  "en": {
+   "name": "The three gunas",
+   "summary": "Sattva, rajas and tamas: qualities of nature as described in the Samkhya and Gita traditions."
+  },
+  "source": "Common traditional accounts; original summary written for this library",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [],
+  "provenance": {
+   "method": "Original summary written by the AI agent from general knowledge",
+   "sources_fetched": [],
+   "accessed": null,
+   "rights": "Own words; no third-party text copied",
+   "human_review": null
+  },
+  "uncertainty": "Overview only. Festival dates are not given: they follow the lunar calendar and differ by region and year; confirm with a panchangam or the temple."
+ },
+ {
+  "id": "philosophy-vedanta-schools",
+  "section": "sanatana-knowledge",
+  "category": "philosophy",
+  "kind": "overview",
+  "te": {
+   "name": "వేదాంత శాఖలు",
+   "summary": "అద్వైతం (శంకరాచార్యులు), విశిష్టాద్వైతం (రామానుజాచార్యులు), ద్వైతం (మధ్వాచార్యులు) — ప్రధాన వ్యాఖ్యాన సంప్రదాయాలు."
+  },
+  "en": {
+   "name": "Vedanta schools",
+   "summary": "Advaita (Shankara), Vishishtadvaita (Ramanuja) and Dvaita (Madhva): the main interpretive traditions."
+  },
+  "source": "Common traditional accounts; original summary written for this library",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [],
+  "provenance": {
+   "method": "Original summary written by the AI agent from general knowledge",
+   "sources_fetched": [],
+   "accessed": null,
+   "rights": "Own words; no third-party text copied",
+   "human_review": null
+  },
+  "uncertainty": "Overview only. Festival dates are not given: they follow the lunar calendar and differ by region and year; confirm with a panchangam or the temple."
+ },
+ {
+  "id": "philosophy-yoga-paths",
+  "section": "sanatana-knowledge",
+  "category": "philosophy",
+  "kind": "overview",
+  "te": {
+   "name": "యోగ మార్గాలు",
+   "summary": "భక్తి, జ్ఞాన, కర్మ, రాజ యోగాలు — భగవద్గీత మరియు యోగ సంప్రదాయాలలో చెప్పబడిన మార్గాలు."
+  },
+  "en": {
+   "name": "Paths of yoga",
+   "summary": "Bhakti, jnana, karma and raja yoga: paths described in the Bhagavad Gita and yoga traditions."
+  },
+  "source": "Common traditional accounts; original summary written for this library",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [],
+  "provenance": {
+   "method": "Original summary written by the AI agent from general knowledge",
+   "sources_fetched": [],
+   "accessed": null,
+   "rights": "Own words; no third-party text copied",
+   "human_review": null
+  },
+  "uncertainty": "Overview only. Festival dates are not given: they follow the lunar calendar and differ by region and year; confirm with a panchangam or the temple."
+ }
+]
