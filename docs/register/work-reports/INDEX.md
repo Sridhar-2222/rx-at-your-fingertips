@@ -17,13 +17,13 @@ Owner of files: Session X (builder). Evidence supplier: independent reviewer. Ve
 | [T2.5.6](T2.5.6.md) | Jyotirlingas page | changed, awaiting review |
 | [T2.5.10](T2.5.10.md) | Panchabhuta page | changed, awaiting review |
 | [T2.5.8](T2.5.8.md) | Mahashivaratri · Karthika page | changed, awaiting review |
-| [T2.5.1-4,9](T2.5.1-4_9.md) | Mahadev general rows | changed, awaiting review |
+| [T2.5.1-3,9](T2.5.1-3_9.md) | Mahadev general rows | changed, awaiting review |
 | [T4.2](T4.2.md) | Live darshan heading | changed, awaiting review |
 | [T4.1](T4.1.md) | My temple page (re-examined) | no code change |
 
 ## Coverage
 - Baseline rows: 170 (exists 65, partial 29, unexamined 48, missing 28, live verified 0) — see `../temple-baseline.md`.
-- Rows with a work report: 12 of 170 (the Mahadev set, T4.1, T4.2); earlier slice notes live in `../temple-edge-verification.md`, `../temple-tree-slice2.md`, `../temple-functional-inventory.md`, `../temple-nav-edges.md` and are **not yet split into per-ID reports** (backfill pending).
+- Rows with a work report: 10 of 170 (T2.5, T2.5.1, .2, .3, .6, .8, .9, .10, T4.1, T4.2; the Pujari-control row T2.5.4 is unchanged and has none); earlier slice notes live in `../temple-edge-verification.md`, `../temple-tree-slice2.md`, `../temple-functional-inventory.md`, `../temple-nav-edges.md` and are **not yet split into per-ID reports** (backfill pending).
 - Independent reviews received: 0. Supervisor acceptances: 0 (Gate 1 still open).
 
 ## Resume cursor
