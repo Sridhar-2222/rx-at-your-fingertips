@@ -15,3 +15,6 @@ The `admin` flag shown in the UI is a display choice. Actions go through temple_
 SQL tests for temple_space_admin paths (which tests exist), the owner-approval and revoke flow (T5.11), duplicate-temple blocker (T5.12/T4.1.6), delegate expiry enforcement, confirm-step list.
 ## Conclusions
 1 EXISTS: 15 tools behind a three-step gate; database re-checks authorization. 2 MISSING: event lifecycle; ownership transfer/revoke (unread). 3 DEFECTS: five deletes without confirmation. 4 LIVE: not verified. 5 OWNER: Pujari verification policy; delete-confirm decision after the hold. 6 TESTS: not reviewed. 7 FINAL: PARTIAL, pass 1 only.
+
+## Reviewer verification (9 Dec 2026)
+Source: no confirm() or dialog anywhere in space-pujari.tsx; the post-delete control (:678) is an icon with no text. Browser (4ca17dc7, stand-in Pujari role): the daily-seva delete was CONFIRMED — one tap on "తొలగించు" sends temple_web_pj_do:seva_del immediately, no dialog, no in-page confirm. The other four deletes (programme, post, story, :532) are source-confirmed only. A signed-in person without Pujari role sees the "not registered as Pujari" screen with no tools (browser-confirmed).
