@@ -1,0 +1,26 @@
+# Role examination 2 — feedback-driven (supervisor 7556565957), Temple entry
+
+Evidence types: B browser (local, stand-in RPCs), S simulated bot tests (412 pass @ 49292e71), I source inspection (v106 in repo), O owner screenshot. No real Android, no Cloudflare, no v107 source.
+
+## F1. Owner sends "Hi" on the live bot
+- **Intention**: one button that opens Bharose AI where the service is chosen.
+- **Action**: "Hi" to +91 78424 49808 (screenshot, sent 20:38, reply 20:39).
+- **Actual feedback (O)**: image card "పని · ఉద్యోగం · నియామకం · బిజినెస్", text "భరోసే పని · Bharose Work / మీకు ఏది? ఒకటి నొక్కండి. / ఇతర సేవలు: 0 పంపండి", three reply buttons (ఉద్యోగాలు/పని కొరకు, ఉద్యోగాలు ఇచ్చేవారు, బిజినెస్). No link button, no "temple".
+- **Expected**: one cta_url "Open Bharose AI" → /screens.
+- **Needs met?** No. The reply is technically valid but is the Work-only door: a devotee/patient/chemist sees no way to their service except "send 0".
+- **Proven (I)**: that exact text/buttons are `workCard()` (entry.ts:64-77, Telugu string identical). In v106 `workCard` is reachable only via `entranceOut("jobs")` / WORK_WORDS / ent.j, never from a Hi word (HI_WORDS → kind "home" → cta_url). So **v106 source cannot produce this screenshot for "Hi"** → the live bot is not behaving as v106 does for Hi.
+- **Correction to my earlier report (7555795293)**: I called the `jobsWaiting` swallow a "likely cause". Re-reading the source: with a waiting jobs step, Hi falls through to later handlers, and nothing in v106 emits `workCard` there. So that fix is a robustness change (Hi should reset navigation) but is **not shown to explain the screenshot**. Treat my cause as unproven/weak.
+- **Hypotheses (unproven)**: H1 v107 has a Hi→workCard branch (v107 differs from v106: strongest, since v101 comment says "Hi, JOBS and FEST show the work card" and v106 changed Hi later); H2 the live function version/config differs from v107 (older bundle active, or the loader serves another id); H3 a hook before the entry plan (state/config table) answers. Alternative explanation for screenshot: owner's number has a saved `entry` role/state read by v107 only.
+- **Missing evidence**: v107 decoded source (bot_code_store v107_b64, MD5 c5e2055f…); which id the loader actually serves; Cloudflare/edge log line for the 20:38 message (version tag); the number's state rows (waJobs/hj/entry) — read-only, needs Z.
+- **Reproduce**: send "Hi" from a number; compare with `bash scripts/bot-test.sh` fixture "v108 Hi regression" (passes locally).
+- **Recommendation (not applied)**: after v107 export, grep for `workCard(` / "work-fest" reached from HI_WORDS; route Hi to `homeOut`; add a fixture for that exact branch; verify with the loader's active id before deploy.
+
+## F2. Typed temple word or row (దేవాలయాలు / hm.r.devotee) — S only
+- Intention: temple page. Actual (local): one cta_url, public for a new number, signed-in for registered; no questions. Meets need **in the simulation**; **live unproven**, same version gap as F1 (the interceptor runs inside hookInner, so it only helps if v107's hook chain matches).
+- Cause of the original failure (I, v106): registration prompt ran before the CTA branches and `temple_web_link_svc` returns NULL for unregistered numbers. Proven by source + fixtures; not live-confirmed.
+
+## F3. /temple* pages (B)
+- 43/43 browser checks pass (redirects, claim/expired code, doors, Back, reload, chooser, no WhatsApp navigation). Meets need on stand-in data; any real data writes untested (no staging project).
+
+## F4. Silent failures to watch (I, unfixed)
+- Sign-out leaves the server device key valid ≤90 days (user thinks signed out). No-code event invitation has no fallback (user gets nothing). Android links open the chooser without assetlinks.json.
