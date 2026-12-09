@@ -1,0 +1,42 @@
+# Keyless proof for the live-smoke fetch step (owner/supervisor, 9 Dec 2026). It runs the IDENTICAL "Fetch the reviewed
+# commit" step from supervisor-loop-test.yml (a unit test keeps the two byte-for-byte equal) on a review branch, to show
+# that a GitHub-hosted runner can fetch and verify the exact pushed commit with the run's read-only token.
+# No secret is referenced, no Groq key, no model or provider call, nothing posted. Triggers only on review branches named
+# claude/groq-fetch-check-*, never on the live-test branch.
+name: supervisor-fetch-check
+
+on:
+  push:
+    branches: ['claude/groq-fetch-check-*']
+
+permissions:
+  contents: read
+
+jobs:
+  fetch-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Fetch the reviewed commit
+        env:
+          FETCH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          auth="$(printf 'x-access-token:%s' "$FETCH_TOKEN" | base64 -w0)"
+          echo "::add-mask::$auth"
+          git init -q .
+          GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0="http.https://github.com/.extraheader" GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $auth" \
+            git fetch -q --no-tags --depth 1 "https://github.com/${GITHUB_REPOSITORY}.git" "$GITHUB_SHA"
+          unset auth FETCH_TOKEN
+          test "$(git rev-parse FETCH_HEAD)" = "$GITHUB_SHA"
+          test "$(git cat-file -t FETCH_HEAD)" = commit
+          git checkout -q FETCH_HEAD -- scripts/gemini-supervisor
+          test -z "$(git config --get-regexp 'extraheader' || true)"
+          echo "fetched and verified $GITHUB_SHA"
+      - name: Report what was fetched (no secrets in this job)
+        run: |
+          set -eu
+          test ! -e "$HOME/.git-credentials"
+          test -z "$(git config --get-regexp 'extraheader' || true)"
+          test -f scripts/gemini-supervisor/smoke-groq.mjs
+          echo "::notice title=fetch-check::fetched and verified $GITHUB_SHA ($(git cat-file -t FETCH_HEAD)); scripts/gemini-supervisor files: $(ls scripts/gemini-supervisor | wc -l); no credential persisted"

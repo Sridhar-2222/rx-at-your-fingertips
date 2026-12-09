@@ -460,3 +460,44 @@ describe("attempt counting (behavioural fixtures), provider selection, allow-lis
     expect(t).not.toContain("github.event_name == 'workflow_dispatch' ||"); // push-only live trigger
   });
 });
+
+describe("authenticated fetch for the live smoke (supervisor 9 Dec 2026)", () => {
+  const wf = (f: string) => readFileSync(`.github/workflows/${f}`, "utf8");
+  const fetchStep = (y: string) => {
+    const i = y.indexOf("      - name: Fetch the reviewed commit");
+    const j = y.indexOf("\n      - name:", i + 10);
+    return y.slice(i, j);
+  };
+  const live = () => wf("supervisor-loop-test.yml").split("live-smoke:")[1];
+  test("the live fetch uses the run's token, only in that step, never persisted or printed", () => {
+    const f = fetchStep(live());
+    expect(f).toContain("FETCH_TOKEN: ${{ github.token }}");
+    expect(f).toContain('echo "::add-mask::$auth"');
+    expect(f).toContain("GIT_CONFIG_COUNT=1");
+    expect(f).toContain('test "$(git rev-parse FETCH_HEAD)" = "$GITHUB_SHA"');
+    expect(f).toContain("test -z \"$(git config --get-regexp 'extraheader' || true)\"");
+    expect(f).not.toMatch(/GROQ|secrets\.|set -x|git config (--global |--local )?http|credential\.helper|persist-credentials: true/);
+    const echoes = f.split("\n").filter((l) => /\becho\b|printf/.test(l) && !l.includes("::add-mask::$auth") && !l.includes("x-access-token:%s"));
+    for (const l of echoes) expect(l).not.toMatch(/FETCH_TOKEN|\$auth\b|github\.token/);
+  });
+  test("the Groq key is only in the request step, the token never is", () => {
+    const parts = live().split("      - name: ");
+    const withKey = parts.filter((p) => p.includes("secrets.GROQ_API_KEY"));
+    expect(withKey.length).toBe(1);
+    expect(withKey[0].startsWith("One synthetic request to Groq")).toBe(true);
+    expect(withKey[0]).not.toMatch(/github\.token|FETCH_TOKEN|GITHUB_TOKEN/);
+  });
+  test("the keyless proof workflow runs the identical fetch step and holds no secret", () => {
+    const proof = wf("supervisor-fetch-check.yml");
+    expect(fetchStep(proof)).toBe(fetchStep(live()));
+    expect(proof).not.toMatch(/secrets\.|GROQ_|GEMINI_|\bnode |\bbun |uses:|workflow_dispatch|pull_request|issue_comment|api\.groq\.com/);
+    expect(proof).toMatch(/permissions:\s*\n\s+contents: read\s*\n/);
+    expect(proof).toContain("branches: ['claude/groq-fetch-check-*']");
+    expect(proof).not.toContain("claude/gemini-supervisor-pilot");
+  });
+  test("live guards are unchanged", () => {
+    const t = wf("supervisor-loop-test.yml");
+    expect(t).toContain("(github.event_name == 'push' && contains(github.event.head_commit.message, '[groq-smoke]')) && vars.GROQ_FREE_PLAN_CONFIRMED == 'true' && vars.GROQ_SMOKE_APPROVED == 'true' && vars.GROQ_SMOKE_COMMIT == github.sha && github.run_attempt == 1 && github.ref == 'refs/heads/claude/gemini-supervisor-pilot'");
+    expect(t).toContain("branches: [claude/groq-ai-supervisor-integration-lq3r5i, claude/gemini-supervisor-pilot]");
+  });
+});

@@ -44,11 +44,25 @@ jobs:
     timeout-minutes: 2
     steps:
       # Exactly the reviewed commit (vars.GROQ_SMOKE_COMMIT must equal it), fetched with plain git: no third-party action here.
+      # Authenticated with this run's read-only token (contents: read) for a private repository: the header is passed only to
+      # this one git command through GIT_CONFIG_* (never written to .git/config or a credentials file, masked, never printed).
+      # The Groq key is NOT available in this step. The identical step runs keyless in supervisor-fetch-check.yml (test-enforced).
       - name: Fetch the reviewed commit
+        env:
+          FETCH_TOKEN: ${{ github.token }}
         run: |
+          set -eu
+          auth="$(printf 'x-access-token:%s' "$FETCH_TOKEN" | base64 -w0)"
+          echo "::add-mask::$auth"
           git init -q .
-          git fetch -q --depth 1 "https://github.com/${GITHUB_REPOSITORY}.git" "$GITHUB_SHA"
+          GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0="http.https://github.com/.extraheader" GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $auth" \
+            git fetch -q --no-tags --depth 1 "https://github.com/${GITHUB_REPOSITORY}.git" "$GITHUB_SHA"
+          unset auth FETCH_TOKEN
+          test "$(git rev-parse FETCH_HEAD)" = "$GITHUB_SHA"
+          test "$(git cat-file -t FETCH_HEAD)" = commit
           git checkout -q FETCH_HEAD -- scripts/gemini-supervisor
+          test -z "$(git config --get-regexp 'extraheader' || true)"
+          echo "fetched and verified $GITHUB_SHA"
       - name: One synthetic request to Groq (free plan only; nothing posted)
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
