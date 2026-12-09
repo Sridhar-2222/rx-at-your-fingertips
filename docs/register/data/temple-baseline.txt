@@ -130,6 +130,7 @@ T4.4.12|Event circle|M|none
 T4.4.13|Share event|E|share button, text unread
 T4.4.14|Update / cancel notice|M|none to joiners
 T4.4.15|Archive|M|none
+T4.4.17|Misplaced 🧭 pilgrimage-help row (removed on branch)|E|branch fix; report T3.4.7
 T4.4.16|Event media|P|Pujari media_add generic
 T4.5|Mala dharana / deeksha (Ayyappa/Shiva/Hanuman/Bhavani)|P|only Special mala category
 T4.5.1|Instructions / register / circle / guidance|M|none

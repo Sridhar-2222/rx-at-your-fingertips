@@ -134,6 +134,7 @@ Source: supervisor/owner list in comment 7541421633. **Proposed baseline items a
 | T4.4.13 | Share event | exists E | share button, text unread |
 | T4.4.14 | Update / cancel notice | missing M | none to joiners |
 | T4.4.15 | Archive | missing M | none |
+| T4.4.17 | Misplaced 🧭 pilgrimage-help row (removed on branch) | exists E | branch fix; report T3.4.7 |
 | T4.4.16 | Event media | partial P | Pujari media_add generic |
 | T4.5 | Mala dharana / deeksha (Ayyappa/Shiva/Hanuman/Bhavani) | partial P | only Special mala category |
 | T4.5.1 | Instructions / register / circle / guidance | missing M | none |
@@ -184,8 +185,8 @@ Source: supervisor/owner list in comment 7541421633. **Proposed baseline items a
 | T2.5.10 | పంచభూత లింగ స్థలాలు page (3 rows, no Char Dham) | exists E | branch fix; approved TEMPLE_FACTS text |
 
 ## Coverage counts
-Rows: 170 (plus 9 group headings).
-- exists (static-read): **65**
+Rows: 171 (plus 9 group headings).
+- exists (static-read): **66**
 - partial / wrong place / thin: **29**
 - exists, unexamined: **48**
 - missing / proposed: **28**

@@ -544,7 +544,6 @@ export function SpecialView({
           sub={countText((pub?.posts ?? []).filter((p) => p.kind === "notice").length)}
           onClick={() => setSub("notice")}
         />
-        <Row icon="🧭" label="తీర్థయాత్రల సహాయం" onClick={() => go("pilgrimage")} />
       </div>
     );
   const items = (pub?.posts ?? []).filter((p) =>
