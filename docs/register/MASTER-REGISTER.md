@@ -14,6 +14,7 @@ ID · Parent · Label (Telugu / English, exact) · Click/action · Next screen �
 | # | File | Role | State |
 |---|---|---|---|
 | 1 | `temple-circles.md` | WhatsApp entry → Temple Circles (4 doors) | inventory written |
+| 0 | `temple-baseline.md` (+ `data/temple-baseline.txt`) | consolidated hierarchical baseline, 169 rows | written |
 | 1b | `temple-nav-edges.md` | one row per navigation button | doors + door items written |
 | 2 | (not started) | Pujari / Devotee deep rows, Consultations categories | pending |
 | 3 | (not started) | Chemist, Distributor, Hospital, Doctor, Patient, Work/Jobs, File Bank, Transport, Kids, Learn & Teach | pending |

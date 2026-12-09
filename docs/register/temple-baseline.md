@@ -1,0 +1,195 @@
+# Temple Circles — consolidated master baseline (permanent register, v1, 9 Dec 2026)
+Source: supervisor/owner list in comment 7541421633. **Proposed baseline items are not all approved or existing.** Data file: `docs/register/data/temple-baseline.txt` (id|label|status|evidence); this table is generated from it. Live evidence = none for every row except owner screenshots S1–S5 (visible only). Parent = ID prefix. Expected = label; observed = per `temple-edge-verification.md`, `temple-tree-slice2.md` and the functional inventory; Back/Home = shell (Back = history.back, Home = Temple Circles home). Order of work: navigation first, content next, security/moderation then Pujari controls last.
+
+| ID | Label | Status | Evidence / note |
+|---|---|---|---|
+| T0 | WhatsApp entrance | **group**  |  |
+| T0.1 | Hi → role list (Work card is deliberate v101) | exists E | bot homemenu; owner S1 |
+| T0.2 | 0 → back to list | exists, U | bot; no trace |
+| T0.3 | Role: 🛕 సనాతన AI → /temple/space | exists E | bot; S1 |
+| T0.4 | Role: Pujari → /temple?p=1 (old screen) | partial P | wrong target; R5 proposal |
+| T0.5 | Role: 🛕 గుడి వాకిలి → /temple (old) | partial P | duplicate entrance |
+| T0.6 | Visible "Temple Circles" row + aliases | missing M | supervisor ruling: propose, no deploy |
+| T0.7 | Native CTA button | exists E | S1 |
+| T0.8 | Login via /go one-time code, PIN after first entry | exists E | 99zp/99zq tests; Android route unverified |
+| T1 | Home and shell | **group**  |  |
+| T1.1 | Four-door grid | exists E | S2 |
+| T1.2 | Door సనాతని | exists E | DOORS |
+| T1.3 | Door తీర్థయాత్రలు | exists E | DOORS |
+| T1.4 | Door మన గుడి | exists E | DOORS |
+| T1.5 | Door పూజారి స్పేస్ | exists E | DOORS |
+| T1.6 | Ask the temple (cited) | exists, U | space-ask, /api/temple-ask; tests |
+| T1.7 | Notifications (temple) | missing M | shell bell = shop pre-orders, not temple |
+| T1.8 | Profile (shell AccountMenu) | partial P | shell, not temple-specific |
+| T1.9 | Language toggle (shell useLang) | partial P | shell, Telugu-first page text |
+| T1.10 | Settings icon (shell) | exists, U | not read |
+| T1.11 | Back = history.back | exists E | space-screen |
+| T1.12 | Home = Temple Circles home only | partial P | never reaches role home |
+| T1.13 | Help → support view | exists E | space-screen |
+| T1.14 | Sign-in link (new tab) | partial P | can drop context |
+| T1.15 | Sign out | exists, U | confirm step unread |
+| T2 | Sanatani | **group**  |  |
+| T2.1 | Living (Jeevana) | partial P | S4; JeevanaView |
+| T2.1.1 | Daily reflection (day n/15) | exists, U | S4 visible; source not located |
+| T2.1.2 | Previous / next day | exists, U | S4 visible |
+| T2.1.3 | Completion + count 1/15 | exists, U | S4 visible; persistence unknown |
+| T2.1.4 | Progress view | missing M | none found |
+| T2.1.5 | Life lessons | exists, U | sanatana-content |
+| T2.1.6 | Daily practices (routine) | exists E | sanatana-content day routine |
+| T2.1.7 | Prayer | exists, U | unexamined |
+| T2.1.8 | Family (FamilyView) | exists, U | view exists |
+| T2.1.9 | Festivals by tithi rule | exists E | sanatana-content Jeevanam |
+| T2.1.10 | Customs | exists, U | unexamined |
+| T2.1.11 | Charity / service | exists, U | unexamined |
+| T2.1.12 | Fun activities (FUN_ACTIVITIES) | exists E | sanatana-content |
+| T2.1.13 | Ask / share | missing M | none found in Jeevana |
+| T2.2 | Knowledge | partial P | KnowledgeView static |
+| T2.2.1 | Gita chapter/verse/meaning | exists, U | sanatana-gita-seed.ts |
+| T2.2.2 | Gita application | missing M | none found |
+| T2.2.3 | Puranas | exists, U | reference lists |
+| T2.2.4 | Epics | exists, U | reference lists |
+| T2.2.5 | Teachers | exists, U | reference lists |
+| T2.2.6 | Philosophies | exists, U | reference lists |
+| T2.2.7 | History | exists, U | unexamined |
+| T2.2.8 | Panchatantra | exists, U | unexamined |
+| T2.2.9 | Search in Knowledge | missing M | none found |
+| T2.2.10 | Cited AI answer | partial P | Ask the temple only (temple facts), not scriptures |
+| T2.2.11 | References / share | exists, U | unexamined |
+| T2.3 | Consultations /temple/consult | exists E | 99zzf; 13 categories |
+| T2.3.1 | Vastu | exists E | CATEGORIES |
+| T2.3.2 | Astrology (jyotisha) | exists E | CATEGORIES |
+| T2.3.3 | Muhurta | exists E | CATEGORIES |
+| T2.3.4 | Customs (dharma) | exists E | CATEGORIES |
+| T2.3.5 | Worship (puja) | exists E | CATEGORIES |
+| T2.3.6 | Questions / human guidance (book, My circle) | exists E | sc_do |
+| T2.3.7 | Consultant desk (profile, services, bookings, AI assistant) | exists E | consultations.ts |
+| T2.4 | Astronomy /temple/jyotisha | exists, U | route exists; no dedicated test |
+| T2.4.1 | Sky today | exists, U | unexamined |
+| T2.4.2 | Moon phases | exists, U | unexamined |
+| T2.4.3 | Tithi | exists, U | unexamined |
+| T2.4.4 | Nakshatra | exists, U | unexamined |
+| T2.4.5 | Panchang date / questions | exists, U | panchanga category exists in consult |
+| T2.5 | Mahadev | partial P | relevance FAIL (EV-05) |
+| T2.5.1 | Temple Home row | partial P | opens chooser |
+| T2.5.2 | Live darshan row | partial P | generic |
+| T2.5.3 | Daily programmes row | partial P | generic |
+| T2.5.4 | Pujari Control row | partial P | lock icon, click navigates |
+| T2.5.5 | Shiva temples | missing M | no deity filter |
+| T2.5.6 | Jyotirlingas | exists, U | kshetras list (Knowledge/Kshetras) |
+| T2.5.7 | Prayers | missing M | none found |
+| T2.5.8 | Shivaratri / Kartika | partial P | only via Special poojas |
+| T2.5.9 | Deeksha | partial P | Special mala category |
+| T2.6 | Voice | exists, U | VoiceBar te-IN TTS |
+| T2.6.1 | Microphone permission | exists, U | unread |
+| T2.6.2 | Recognition | exists, U | unread |
+| T2.6.3 | Interpretation to view | exists, U | unread |
+| T2.6.4 | Spoken response | exists E | SpeechSynthesis te-IN |
+| T2.6.5 | Follow-up | exists, U | unread |
+| T2.6.6 | Location consent | exists E | showLocation card |
+| T3 | Pilgrimage | **group**  |  |
+| T3.1 | Pilgrimage help /temple/yatra | exists E | yatra.test.ts |
+| T3.1.1 | Discovery by state/region/category | exists, U | unexamined |
+| T3.1.2 | Search | exists, U | unexamined |
+| T3.1.3 | Origin/destination/date plan | exists, U | yatra route |
+| T3.1.4 | Train/bus/road info | exists, U | guidance only rule |
+| T3.1.5 | Accommodation / food guidance | exists, U | no booking claims |
+| T3.1.6 | Nearby temples | exists, U | yatra route |
+| T3.1.7 | Save | missing M | none found |
+| T3.1.8 | Share | exists, U | unexamined |
+| T3.2 | Famous kshetras | exists E | sanatana-kshetras test; editor list |
+| T3.2.1 | Temple detail / history / map | partial P | detail unread |
+| T3.2.2 | Timings / services / entry / accessibility / contact | exists, U | unexamined |
+| T3.2.3 | Official booking links | missing M | none found |
+| T3.3 | Yatra groups | exists E | temple-groups.test |
+| T3.3.1 | Create group | exists E | GroupsView yatra |
+| T3.3.2 | Join by code | exists E | GroupsView |
+| T3.3.3 | Organiser accepts | exists E | GroupsView |
+| T3.3.4 | Trip-day location | exists, U | consent flow unread |
+| T3.3.5 | Fellow pilgrims / request / offer | partial P | group posts only |
+| T3.3.6 | Emergency / help circle | missing M | only help_add topic pilgrimage |
+| T3.3.7 | Completion / experience sharing | missing M | none found |
+| T4 | My Temple | **group**  |  |
+| T4.1 | Temple page chooser (TemplesView local/national) | exists, U | label mismatch |
+| T4.1.1 | Search / choose | exists, U | unread |
+| T4.1.2 | Profile (deity, timings, about) | exists E | temple_space_public |
+| T4.1.3 | Follow / unfollow | missing M | no follow concept |
+| T4.1.4 | Contact / directions | exists E | maps link |
+| T4.1.5 | Share | exists, U | unread |
+| T4.1.6 | Suggest / add temple | exists, U | duplicate-temple blocker |
+| T4.2 | Live darshan | exists E | LiveView |
+| T4.3 | Daily programmes (pooja, aarti, abhishekam, archana, prasadam, annadanam, bhajan, satsang, service) | partial P | DailyView read-only; per-type labels unread |
+| T4.4 | Special events | partial P | SpecialView |
+| T4.4.1 | Mala deekshas | exists E | SUBS |
+| T4.4.2 | Bhiksha | exists E | SUBS |
+| T4.4.3 | Annadanam | exists E | SUBS |
+| T4.4.4 | Seva programmes | exists E | SUBS |
+| T4.4.5 | Special poojas | exists E | SUBS |
+| T4.4.6 | Upcoming notices | exists E | SPECIAL notice |
+| T4.4.7 | Named festival categories (Kartika Pournami, Shivaratri, Brahmotsavam, Ugadi, Dasara, Vinayaka Chavithi, Hanuman Jayanti, Rama Navami) | missing M | no festival sub-kind |
+| T4.4.8 | Event detail page | missing M | none |
+| T4.4.9 | Join / participate (RSVP toggle) | exists E | act rsvp |
+| T4.4.10 | Reminder | missing M | none |
+| T4.4.11 | Volunteer for event | partial P | Seva view separate |
+| T4.4.12 | Event circle | missing M | none |
+| T4.4.13 | Share event | exists E | share button, text unread |
+| T4.4.14 | Update / cancel notice | missing M | none to joiners |
+| T4.4.15 | Archive | missing M | none |
+| T4.4.16 | Event media | partial P | Pujari media_add generic |
+| T4.5 | Mala dharana / deeksha (Ayyappa/Shiva/Hanuman/Bhavani) | partial P | only Special mala category |
+| T4.5.1 | Instructions / register / circle / guidance | missing M | none |
+| T4.5.2 | Ask pujari | partial P | help_add |
+| T4.5.3 | Completion / experience | missing M | none |
+| T4.6 | Yoga, meditation, bhajan | partial P | SadhanaView phone-only |
+| T4.7 | Seva / volunteers | exists, U | SevaView |
+| T4.8 | Devotee circle | exists E | DevoteesView |
+| T4.9 | Temple group (tgroup) | exists E | temple_group_do |
+| T4.9.1 | Compose text | exists E | GroupsView |
+| T4.9.2 | Photo / video | exists, U | gr media rules unread for temple groups |
+| T4.9.3 | Comment / reply | exists, U | unread |
+| T4.9.4 | Edit / delete own | exists, U | unread |
+| T4.9.5 | Report | exists E | 3 reports hide (groups) |
+| T4.10 | Devotee groups (dgroups) | exists E | temple_group_do |
+| T5 | Pujari space | **group**  |  |
+| T5.1 | Profile / temple | exists E | PUJARI_GROUPS temple |
+| T5.2 | Today (live, daily, notice, special, help) | exists E | PUJARI_GROUPS |
+| T5.3 | Announcements voice/text | exists E | PostsTool |
+| T5.4 | Special event create | partial P | special posts, not a full event form |
+| T5.5 | Participants / circle / postpone / cancel / complete / highlights / archive | missing M | none found |
+| T5.6 | Daily mantra / photo / live darshan / video | exists E | media_add, LiveTool |
+| T5.7 | Questions / answers (help queue) | exists E | temple_space_help |
+| T5.8 | Devotee circle | exists E | pujari-circle |
+| T5.9 | Delegates | exists E | DelegatesTool |
+| T5.10 | Sponsors / decor / repeats | exists E | tools |
+| T5.11 | Verification / approval / ownership / transfer / revoke | partial P | roles panel; first approval owner-pending |
+| T5.12 | Official labelling / moderation / duplicate handling | partial P | blockers: added_by, duplicate temples |
+| T6 | Universal posting | **group**  |  |
+| T6.1 | One composer with audience (universal/temple/circle) | missing M | proposal |
+| T6.2 | Text post | partial P | group posts |
+| T6.3 | Photo / video / voice | partial P | group media rules |
+| T6.4 | Preview / publish | partial P | Pujari OK gate for temple |
+| T6.5 | Comment / reply / save | exists, U | unread |
+| T6.6 | Report | exists E | group report |
+| T6.7 | Block / filter | missing M | none found |
+| T7 | Circles | **group**  |  |
+| T7.1 | Discovery / search | partial P | group lists |
+| T7.2 | Create / name / purpose / category / privacy | partial P | group create (3/day) |
+| T7.3 | Join / invite / members / leave | exists E | GroupsView |
+| T7.4 | Posts / questions / replies | partial P | text posts |
+| T7.5 | Request / offer help | missing M | none |
+| T7.6 | Notifications / mute | missing M | none |
+| T7.7 | Report | exists E | groups |
+| T8 | Notifications | **group**  |  |
+| T8.1 | Deep link for temple/event/change/cancel/circle/journey/reflection | missing M | no temple notification channel |
+| T8.2 | Preferences / disable | missing M | none |
+
+## Coverage counts
+Rows: 169 (plus 9 group headings).
+- exists (static-read): **57**
+- partial / wrong place / thin: **34**
+- exists, unexamined: **50**
+- missing / proposed: **28**
+- Live verified: **0**. Locally tested: areas with existing unit tests only (see functional inventory); no per-row synthetic walk yet.
+- Missing/wrong/incomplete: missing 28; partial/wrong-place 34; unexamined 50. Blocked: official publishing (added_by, duplicate temples); Gate 1 URL/container and Cloudflare logs. Deferred (owner order): security/moderation and Pujari controls last.
+
+## Cursor
+**Next single examination: T4.1 TemplesView (tabs, search/choose, suggest/add, duplicate-temple blocker)**, then T4.9/T4.10 group views (T4.9.2–T4.9.4), then T2.1.1–T2.1.3 (find day counter source), T2.4 astronomy, T2.2 knowledge content. All U rows are queued in that order.

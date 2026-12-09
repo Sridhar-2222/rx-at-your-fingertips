@@ -1,0 +1,179 @@
+# id|label|status|evidence/note   status: E exists(static-read) P partial U exists-unexamined M missing/proposed
+T0|WhatsApp entrance|-|
+T0.1|Hi → role list (Work card is deliberate v101)|E|bot homemenu; owner S1
+T0.2|0 → back to list|U|bot; no trace
+T0.3|Role: 🛕 సనాతన AI → /temple/space|E|bot; S1
+T0.4|Role: Pujari → /temple?p=1 (old screen)|P|wrong target; R5 proposal
+T0.5|Role: 🛕 గుడి వాకిలి → /temple (old)|P|duplicate entrance
+T0.6|Visible "Temple Circles" row + aliases|M|supervisor ruling: propose, no deploy
+T0.7|Native CTA button|E|S1
+T0.8|Login via /go one-time code, PIN after first entry|E|99zp/99zq tests; Android route unverified
+T1|Home and shell|-|
+T1.1|Four-door grid|E|S2
+T1.2|Door సనాతని|E|DOORS
+T1.3|Door తీర్థయాత్రలు|E|DOORS
+T1.4|Door మన గుడి|E|DOORS
+T1.5|Door పూజారి స్పేస్|E|DOORS
+T1.6|Ask the temple (cited)|U|space-ask, /api/temple-ask; tests
+T1.7|Notifications (temple)|M|shell bell = shop pre-orders, not temple
+T1.8|Profile (shell AccountMenu)|P|shell, not temple-specific
+T1.9|Language toggle (shell useLang)|P|shell, Telugu-first page text
+T1.10|Settings icon (shell)|U|not read
+T1.11|Back = history.back|E|space-screen
+T1.12|Home = Temple Circles home only|P|never reaches role home
+T1.13|Help → support view|E|space-screen
+T1.14|Sign-in link (new tab)|P|can drop context
+T1.15|Sign out|U|confirm step unread
+T2|Sanatani|-|
+T2.1|Living (Jeevana)|P|S4; JeevanaView
+T2.1.1|Daily reflection (day n/15)|U|S4 visible; source not located
+T2.1.2|Previous / next day|U|S4 visible
+T2.1.3|Completion + count 1/15|U|S4 visible; persistence unknown
+T2.1.4|Progress view|M|none found
+T2.1.5|Life lessons|U|sanatana-content
+T2.1.6|Daily practices (routine)|E|sanatana-content day routine
+T2.1.7|Prayer|U|unexamined
+T2.1.8|Family (FamilyView)|U|view exists
+T2.1.9|Festivals by tithi rule|E|sanatana-content Jeevanam
+T2.1.10|Customs|U|unexamined
+T2.1.11|Charity / service|U|unexamined
+T2.1.12|Fun activities (FUN_ACTIVITIES)|E|sanatana-content
+T2.1.13|Ask / share|M|none found in Jeevana
+T2.2|Knowledge|P|KnowledgeView static
+T2.2.1|Gita chapter/verse/meaning|U|sanatana-gita-seed.ts
+T2.2.2|Gita application|M|none found
+T2.2.3|Puranas|U|reference lists
+T2.2.4|Epics|U|reference lists
+T2.2.5|Teachers|U|reference lists
+T2.2.6|Philosophies|U|reference lists
+T2.2.7|History|U|unexamined
+T2.2.8|Panchatantra|U|unexamined
+T2.2.9|Search in Knowledge|M|none found
+T2.2.10|Cited AI answer|P|Ask the temple only (temple facts), not scriptures
+T2.2.11|References / share|U|unexamined
+T2.3|Consultations /temple/consult|E|99zzf; 13 categories
+T2.3.1|Vastu|E|CATEGORIES
+T2.3.2|Astrology (jyotisha)|E|CATEGORIES
+T2.3.3|Muhurta|E|CATEGORIES
+T2.3.4|Customs (dharma)|E|CATEGORIES
+T2.3.5|Worship (puja)|E|CATEGORIES
+T2.3.6|Questions / human guidance (book, My circle)|E|sc_do
+T2.3.7|Consultant desk (profile, services, bookings, AI assistant)|E|consultations.ts
+T2.4|Astronomy /temple/jyotisha|U|route exists; no dedicated test
+T2.4.1|Sky today|U|unexamined
+T2.4.2|Moon phases|U|unexamined
+T2.4.3|Tithi|U|unexamined
+T2.4.4|Nakshatra|U|unexamined
+T2.4.5|Panchang date / questions|U|panchanga category exists in consult
+T2.5|Mahadev|P|relevance FAIL (EV-05)
+T2.5.1|Temple Home row|P|opens chooser
+T2.5.2|Live darshan row|P|generic
+T2.5.3|Daily programmes row|P|generic
+T2.5.4|Pujari Control row|P|lock icon, click navigates
+T2.5.5|Shiva temples|M|no deity filter
+T2.5.6|Jyotirlingas|U|kshetras list (Knowledge/Kshetras)
+T2.5.7|Prayers|M|none found
+T2.5.8|Shivaratri / Kartika|P|only via Special poojas
+T2.5.9|Deeksha|P|Special mala category
+T2.6|Voice|U|VoiceBar te-IN TTS
+T2.6.1|Microphone permission|U|unread
+T2.6.2|Recognition|U|unread
+T2.6.3|Interpretation to view|U|unread
+T2.6.4|Spoken response|E|SpeechSynthesis te-IN
+T2.6.5|Follow-up|U|unread
+T2.6.6|Location consent|E|showLocation card
+T3|Pilgrimage|-|
+T3.1|Pilgrimage help /temple/yatra|E|yatra.test.ts
+T3.1.1|Discovery by state/region/category|U|unexamined
+T3.1.2|Search|U|unexamined
+T3.1.3|Origin/destination/date plan|U|yatra route
+T3.1.4|Train/bus/road info|U|guidance only rule
+T3.1.5|Accommodation / food guidance|U|no booking claims
+T3.1.6|Nearby temples|U|yatra route
+T3.1.7|Save|M|none found
+T3.1.8|Share|U|unexamined
+T3.2|Famous kshetras|E|sanatana-kshetras test; editor list
+T3.2.1|Temple detail / history / map|P|detail unread
+T3.2.2|Timings / services / entry / accessibility / contact|U|unexamined
+T3.2.3|Official booking links|M|none found
+T3.3|Yatra groups|E|temple-groups.test
+T3.3.1|Create group|E|GroupsView yatra
+T3.3.2|Join by code|E|GroupsView
+T3.3.3|Organiser accepts|E|GroupsView
+T3.3.4|Trip-day location|U|consent flow unread
+T3.3.5|Fellow pilgrims / request / offer|P|group posts only
+T3.3.6|Emergency / help circle|M|only help_add topic pilgrimage
+T3.3.7|Completion / experience sharing|M|none found
+T4|My Temple|-|
+T4.1|Temple page chooser (TemplesView local/national)|U|label mismatch
+T4.1.1|Search / choose|U|unread
+T4.1.2|Profile (deity, timings, about)|E|temple_space_public
+T4.1.3|Follow / unfollow|M|no follow concept
+T4.1.4|Contact / directions|E|maps link
+T4.1.5|Share|U|unread
+T4.1.6|Suggest / add temple|U|duplicate-temple blocker
+T4.2|Live darshan|E|LiveView
+T4.3|Daily programmes (pooja, aarti, abhishekam, archana, prasadam, annadanam, bhajan, satsang, service)|P|DailyView read-only; per-type labels unread
+T4.4|Special events|P|SpecialView
+T4.4.1|Mala deekshas|E|SUBS
+T4.4.2|Bhiksha|E|SUBS
+T4.4.3|Annadanam|E|SUBS
+T4.4.4|Seva programmes|E|SUBS
+T4.4.5|Special poojas|E|SUBS
+T4.4.6|Upcoming notices|E|SPECIAL notice
+T4.4.7|Named festival categories (Kartika Pournami, Shivaratri, Brahmotsavam, Ugadi, Dasara, Vinayaka Chavithi, Hanuman Jayanti, Rama Navami)|M|no festival sub-kind
+T4.4.8|Event detail page|M|none
+T4.4.9|Join / participate (RSVP toggle)|E|act rsvp
+T4.4.10|Reminder|M|none
+T4.4.11|Volunteer for event|P|Seva view separate
+T4.4.12|Event circle|M|none
+T4.4.13|Share event|E|share button, text unread
+T4.4.14|Update / cancel notice|M|none to joiners
+T4.4.15|Archive|M|none
+T4.4.16|Event media|P|Pujari media_add generic
+T4.5|Mala dharana / deeksha (Ayyappa/Shiva/Hanuman/Bhavani)|P|only Special mala category
+T4.5.1|Instructions / register / circle / guidance|M|none
+T4.5.2|Ask pujari|P|help_add
+T4.5.3|Completion / experience|M|none
+T4.6|Yoga, meditation, bhajan|P|SadhanaView phone-only
+T4.7|Seva / volunteers|U|SevaView
+T4.8|Devotee circle|E|DevoteesView
+T4.9|Temple group (tgroup)|E|temple_group_do
+T4.9.1|Compose text|E|GroupsView
+T4.9.2|Photo / video|U|gr media rules unread for temple groups
+T4.9.3|Comment / reply|U|unread
+T4.9.4|Edit / delete own|U|unread
+T4.9.5|Report|E|3 reports hide (groups)
+T4.10|Devotee groups (dgroups)|E|temple_group_do
+T5|Pujari space|-|
+T5.1|Profile / temple|E|PUJARI_GROUPS temple
+T5.2|Today (live, daily, notice, special, help)|E|PUJARI_GROUPS
+T5.3|Announcements voice/text|E|PostsTool
+T5.4|Special event create|P|special posts, not a full event form
+T5.5|Participants / circle / postpone / cancel / complete / highlights / archive|M|none found
+T5.6|Daily mantra / photo / live darshan / video|E|media_add, LiveTool
+T5.7|Questions / answers (help queue)|E|temple_space_help
+T5.8|Devotee circle|E|pujari-circle
+T5.9|Delegates|E|DelegatesTool
+T5.10|Sponsors / decor / repeats|E|tools
+T5.11|Verification / approval / ownership / transfer / revoke|P|roles panel; first approval owner-pending
+T5.12|Official labelling / moderation / duplicate handling|P|blockers: added_by, duplicate temples
+T6|Universal posting|-|
+T6.1|One composer with audience (universal/temple/circle)|M|proposal
+T6.2|Text post|P|group posts
+T6.3|Photo / video / voice|P|group media rules
+T6.4|Preview / publish|P|Pujari OK gate for temple
+T6.5|Comment / reply / save|U|unread
+T6.6|Report|E|group report
+T6.7|Block / filter|M|none found
+T7|Circles|-|
+T7.1|Discovery / search|P|group lists
+T7.2|Create / name / purpose / category / privacy|P|group create (3/day)
+T7.3|Join / invite / members / leave|E|GroupsView
+T7.4|Posts / questions / replies|P|text posts
+T7.5|Request / offer help|M|none
+T7.6|Notifications / mute|M|none
+T7.7|Report|E|groups
+T8|Notifications|-|
+T8.1|Deep link for temple/event/change/cancel/circle/journey/reflection|M|no temple notification channel
+T8.2|Preferences / disable|M|none
