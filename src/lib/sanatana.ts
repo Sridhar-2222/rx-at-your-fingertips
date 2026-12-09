@@ -79,6 +79,8 @@ export type Door = Block & { items: DoorItem[] };
 /** Home = four big doors (owner, 8 Dec 2026: "One Sanatani, one pilgrimage, one our temple, one Pujari zone, Pujari space").
  *  Every earlier Home button lives inside one of them. The Pujari door opens Pujari Space straight away. */
 export const DOORS: Door[] = [
+  // W4 (entry fix): the Pujari door comes first, so a Pujari arriving from the bot finds his space at once.
+  { id: "pujari", icon: "🔱", te: "పూజారి స్పేస్", sub: "మీ గుడి నియంత్రణ", tone: "brown", items: [] },
   {
     id: "sanatani", icon: "🕉", te: "సనాతని", sub: "జీవనం · జ్ఞానం · సంప్రదింపులు", tone: "maroon",
     items: [
@@ -111,7 +113,6 @@ export const DOORS: Door[] = [
       { icon: "🪔", te: "భక్తుల సమూహాలు", sub: "భజన, పారాయణం, సత్సంగం — ఎవరైనా చేరవచ్చు", view: "dgroups" },
     ],
   },
-  { id: "pujari", icon: "🔱", te: "పూజారి స్పేస్", sub: "మీ గుడి నియంత్రణ", tone: "brown", items: [] },
 ];
 export const doorOf = (v: View): Door | undefined => DOORS.find((d) => d.id === v);
 export const OTHERS_BLOCK: Block = { id: "others", icon: "✳", te: "ఇతర సేవలు", tone: "maroon" };
