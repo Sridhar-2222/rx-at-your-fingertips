@@ -17,10 +17,10 @@ describe("Mahadev screen", () => {
     expect(names.some((n) => n.includes("శివరాత్రి"))).toBe(true);
     expect(names.every((n) => /శివరాత్రి|కార్తీక/.test(n))).toBe(true);
   });
-  test("every link goes to an existing view and says it covers all temples", () => {
+  test("every link goes to an existing view and says whose temple it shows", () => {
     for (const l of MAHADEV_LINKS) {
       expect(VIEWS).toContain(l.view);
-      expect(l.sub.includes("అన్ని")).toBe(true);
+      expect(l.sub.includes("మీ ఆలయ")).toBe(true);
     }
   });
   test("Mahadev door item exists", () => {

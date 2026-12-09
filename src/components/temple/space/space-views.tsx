@@ -268,7 +268,7 @@ export function LiveView({ pub }: { pub: Pub }) {
   return (
     <div className="space-y-3">
       <div>
-        <h2 className="text-xl font-bold">గర్భగుడి దర్శనం</h2>
+        <h2 className="text-xl font-bold">ప్రార్థన · గర్భగుడి దర్శనం</h2>
         <p className="text-sm opacity-75">Garbhagudi darshan — live, recorded or photo</p>
       </div>
       {(pub?.live ?? []).map((e) => (
@@ -1064,7 +1064,7 @@ export function MahadevView({
   signedIn: boolean;
 }) {
   // Shiva pages use only the approved lists in sanatana-content.ts (see lib/mahadev.ts); the rows below them
-  // open the general screens and say so ("అన్ని ఆలయాలు").
+  // open the general screens for the selected temple and say so ("మీ ఆలయం").
   const [sub, setSub] = useState<MahadevSub | null>(null);
   if (sub) {
     const page = MAHADEV_PAGES[sub];

@@ -40,3 +40,9 @@ Edges examined: 21 (17 door items + 4 Mahadev nested). Destination right: 18; de
 
 ## E. Mahadev fix (9 Dec 2026, branch `claude/temple-mahadev-fix`, not merged, not live)
 EV-05/21/22/23 addressed: Mahadev now opens Shiva pages drawn only from the owner-approved lists in `sanatana-content.ts` (ద్వాదశ జ్యోతిర్లింగాలు, పంచభూత లింగ స్థలాలు without the Char Dham row, మహాశివరాత్రి · కార్తీక మాసం), each with an in-view ← back; the four general rows are relabelled with "అన్ని ఆలయాలు" so they no longer pretend to be Shiva-specific; the Pujari row is unchanged. Tests: `src/lib/mahadev.test.ts` (5) + `sanatana.test.ts`; `tsc` clean for the touched files. Not yet verified: rendered view in a browser, Back/Home on a device. Remaining gap: a deity-filtered Shiva temple list (T2.5.5).
+
+## F. Corrections to my own earlier findings (9 Dec 2026, second commit on `claude/temple-mahadev-fix`)
+Reading `space-screen.tsx` again: `TEMPLE_VIEWS` (temples, live, sadhana, seva, daily, special, pilgrimage, devotees, jeevana, pujari, mahadev) all act on ONE selected temple, with a temple dropdown above them when the person is linked to more than one. So:
+- EV-22/EV-23 were **mis-stated** ("generic all-temples views"): live darshan and daily programmes show the **selected temple**. The Mahadev sub-labels I wrote ("అన్ని ఆలయాలు") were therefore inaccurate; they now read "మీ ఆలయం" (your temple). The real gap stays: there is no Shiva/deity filter.
+- EV-09 (నా గుడి పేజీ): the view shows the selected temple's page (details, photos) with a local/national tab pair — not merely a chooser. Downgraded from QUESTION to DEST-OK; the "which temple when the person has none linked" default is unread (open question).
+- EV-10 fixed: the Live view heading is now "ప్రార్థన · గర్భగుడి దర్శనం", matching the door label ప్రార్థన.

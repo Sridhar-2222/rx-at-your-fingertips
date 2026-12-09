@@ -70,9 +70,9 @@ Source: supervisor/owner list in comment 7541421633. **Proposed baseline items a
 | T2.4.4 | Nakshatra | exists, U | unexamined |
 | T2.4.5 | Panchang date / questions | exists, U | panchanga category exists in consult |
 | T2.5 | Mahadev | partial P | fixed on branch claude/temple-mahadev-fix (not merged, not live) |
-| T2.5.1 | ఆలయాలు row (relabelled, says all temples) | exists E | branch fix; lib/mahadev.ts MAHADEV_LINKS |
-| T2.5.2 | Live darshan row (says all temples) | exists E | branch fix |
-| T2.5.3 | Daily programmes row (says all temples) | exists E | branch fix |
+| T2.5.1 | ఆలయాలు row (relabelled: your temple) | exists E | branch fix; lib/mahadev.ts MAHADEV_LINKS |
+| T2.5.2 | Live darshan row (your temple) | exists E | branch fix |
+| T2.5.3 | Daily programmes row (your temple) | exists E | branch fix |
 | T2.5.4 | Pujari Control row | partial P | lock icon, click navigates |
 | T2.5.5 | Shiva temples list filtered by deity | missing M | still missing: needs temple deity data check |
 | T2.5.6 | ద్వాదశ జ్యోతిర్లింగాలు page | exists E | branch fix; approved TEMPLE_FACTS text |
@@ -109,7 +109,7 @@ Source: supervisor/owner list in comment 7541421633. **Proposed baseline items a
 | T3.3.6 | Emergency / help circle | missing M | only help_add topic pilgrimage |
 | T3.3.7 | Completion / experience sharing | missing M | none found |
 | T4 | My Temple | **group**  |  |
-| T4.1 | Temple page chooser (TemplesView local/national) | exists, U | label mismatch |
+| T4.1 | My temple page (TemplesView: selected temple page + local/national tabs) | exists E | corrected: not a mere chooser; default temple when none linked unread |
 | T4.1.1 | Search / choose | exists, U | unread |
 | T4.1.2 | Profile (deity, timings, about) | exists E | temple_space_public |
 | T4.1.3 | Follow / unfollow | missing M | no follow concept |
@@ -185,12 +185,12 @@ Source: supervisor/owner list in comment 7541421633. **Proposed baseline items a
 
 ## Coverage counts
 Rows: 170 (plus 9 group headings).
-- exists (static-read): **64**
+- exists (static-read): **65**
 - partial / wrong place / thin: **29**
-- exists, unexamined: **49**
+- exists, unexamined: **48**
 - missing / proposed: **28**
 - Live verified: **0**. Locally tested: areas with existing unit tests only (see functional inventory); no per-row synthetic walk yet.
-- Missing/wrong/incomplete: missing 28; partial/wrong-place 29; unexamined 49. Blocked: official publishing (added_by, duplicate temples); Gate 1 URL/container and Cloudflare logs. Deferred (owner order): security/moderation and Pujari controls last.
+- Missing/wrong/incomplete: missing 28; partial/wrong-place 29; unexamined 48. Blocked: official publishing (added_by, duplicate temples); Gate 1 URL/container and Cloudflare logs. Deferred (owner order): security/moderation and Pujari controls last.
 
 ## Cursor
 **Next single examination: T4.1 TemplesView (tabs, search/choose, suggest/add, duplicate-temple blocker)**, then T4.9/T4.10 group views (T4.9.2–T4.9.4), then T2.1.1–T2.1.3 (find day counter source), T2.4 astronomy, T2.2 knowledge content. All U rows are queued in that order.

@@ -31,10 +31,10 @@ export const MAHADEV_PAGES: Record<MahadevSub, { icon: string; te: string; secti
   },
 };
 
-/** Rows that leave the Mahadev page for another screen, honestly labelled (they are not filtered by deity). */
+/** Rows that leave the Mahadev page for another screen, labelled "మీ ఆలయం" because they show the person's selected temple (dropdown when linked to several), not a Shiva filter. */
 export const MAHADEV_LINKS: { icon: string; te: string; sub: string; view: View }[] = [
-  { icon: "📿", te: "మాల దీక్షలు · ప్రత్యేక పూజలు", sub: "అన్ని ఆలయాల ప్రత్యేక కార్యక్రమాలు", view: "special" },
-  { icon: "🛕", te: "ఆలయాలు", sub: "అన్ని ఆలయాల జాబితా", view: "temples" },
-  { icon: "📺", te: "ప్రత్యక్ష దర్శనం", sub: "అన్ని ఆలయాలు", view: "live" },
-  { icon: "🗓", te: "నిత్య కార్యక్రమాలు", sub: "అన్ని ఆలయాలు", view: "daily" },
+  { icon: "📿", te: "మాల దీక్షలు · ప్రత్యేక పూజలు", sub: "మీ ఆలయం — ప్రత్యేక కార్యక్రమాలు", view: "special" },
+  { icon: "🛕", te: "ఆలయాలు", sub: "మీ ఆలయ పేజీ, ప్రసిద్ధ క్షేత్రాలు", view: "temples" },
+  { icon: "📺", te: "ప్రత్యక్ష దర్శనం", sub: "మీ ఆలయం", view: "live" },
+  { icon: "🗓", te: "నిత్య కార్యక్రమాలు", sub: "మీ ఆలయం", view: "daily" },
 ];

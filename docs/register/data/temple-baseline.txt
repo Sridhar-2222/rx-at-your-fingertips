@@ -66,9 +66,9 @@ T2.4.3|Tithi|U|unexamined
 T2.4.4|Nakshatra|U|unexamined
 T2.4.5|Panchang date / questions|U|panchanga category exists in consult
 T2.5|Mahadev|P|fixed on branch claude/temple-mahadev-fix (not merged, not live)
-T2.5.1|ఆలయాలు row (relabelled, says all temples)|E|branch fix; lib/mahadev.ts MAHADEV_LINKS
-T2.5.2|Live darshan row (says all temples)|E|branch fix
-T2.5.3|Daily programmes row (says all temples)|E|branch fix
+T2.5.1|ఆలయాలు row (relabelled: your temple)|E|branch fix; lib/mahadev.ts MAHADEV_LINKS
+T2.5.2|Live darshan row (your temple)|E|branch fix
+T2.5.3|Daily programmes row (your temple)|E|branch fix
 T2.5.4|Pujari Control row|P|lock icon, click navigates
 T2.5.5|Shiva temples list filtered by deity|M|still missing: needs temple deity data check
 T2.5.6|ద్వాదశ జ్యోతిర్లింగాలు page|E|branch fix; approved TEMPLE_FACTS text
@@ -105,7 +105,7 @@ T3.3.5|Fellow pilgrims / request / offer|P|group posts only
 T3.3.6|Emergency / help circle|M|only help_add topic pilgrimage
 T3.3.7|Completion / experience sharing|M|none found
 T4|My Temple|-|
-T4.1|Temple page chooser (TemplesView local/national)|U|label mismatch
+T4.1|My temple page (TemplesView: selected temple page + local/national tabs)|E|corrected: not a mere chooser; default temple when none linked unread
 T4.1.1|Search / choose|U|unread
 T4.1.2|Profile (deity, timings, about)|E|temple_space_public
 T4.1.3|Follow / unfollow|M|no follow concept
