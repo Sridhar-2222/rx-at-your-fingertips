@@ -42,3 +42,6 @@ Web search returned only partial pages and the Wikipedia host is blocked by the 
 - **Shakti Peethas: 51 records** in the conventional "51" form (place, state/country, body part, Shakti, Bhairava). Lists differ (51/52/64/108) and which part fell where varies; several rows are lower-confidence and each carries that warning. Needs reviewer checking row by row.
 - **Divya Desams: 27 of 108 only** (famous ones); the other 81 are NOT written. The numbering/order of the traditional 108 is not asserted.
 - Total now **277 records** (validator: 0 structural errors; still no factual/linguistic review). Telugu text for Shakti Peethas names the body part in English inside the Telugu sentence — to be translated by the Telugu reviewer.
+
+## Scope decision (owner, 9 Dec 2026, in chat)
+District-wise Telangana/AP lists: **not required**. India and world destinations: **leave it** (dropped). Remaining content scope: the other 81 Divya Desams, deeper history/philosophy/festivals, and reviewer/licence steps.
