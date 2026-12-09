@@ -12,3 +12,10 @@ All six: mergeable with main (state "unstable" = the stray Cloudflare Workers ch
 733 or 740 (docs) -> 735 -> then 736, 737, 738 ONE AT A TIME, each rebased on main (routeTree.gen.ts must be regenerated, not hand-merged), each with its migration dry run in a rolled-back transaction on the live project and a separate owner OK before the real migration.
 ## Not done
 No dry runs were run (they need the Supabase project; production migrations need separate approval). No code of these PRs was read line by line yet; the table is from file lists and PR text. Independent review not yet requested.
+## Reviewer diff findings (9 Dec 2026, against main 101643e0; reviewer read 735, 736, 738 only)
+- All three merge cleanly with main individually. NOT READY for 736 and 738 confirmed; 735 fine after a phone check.
+- 736: tc_connect checks is_business_member (staff can open an active link with a distributor) while joining a circle needs is_business_admin. It also reactivates any link whose status is not 'revoked', so a link the distributor declined under another status could reopen. Confirm the full status list of distributor_chemist_links before the dry run.
+- 738: cc_preview and cc_activate have no rate limit, so a signed-in script can walk WORD-0000..9999 and learn shops' legal names; add an attempt limit before the owner OK. PR text says "customer's own PIN" but the files contain no PIN code (it reuses wa_pins): fix the text.
+- 735: its voice-journey-run.ts change duplicates what PR 741 fixed (now merged); re-run tsc after merging main.
+- After any merge: regenerate live-dry-run.sql and routeTree.gen.ts for the next PR.
+- Not read by anyone: 733, 737, 740 (737 still needs a bill-privacy review).
