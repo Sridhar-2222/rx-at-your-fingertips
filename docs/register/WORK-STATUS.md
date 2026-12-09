@@ -44,3 +44,9 @@ See `OWNER-ACTION-REQUIRED.md` O3–O6.
 
 ## Update 2026-12-09 (next projects, planning only)
 - Planning registers for Job Seeker, Employer and Business are in docs/projects/ (INDEX.md). Not authorisation to build; Temple Circles work continues.
+
+## Update 2026-12-09 (review closed)
+- Reviewer PASS on 0629dfc0 (race fix proven with a 2.5 s delayed record). All reviewer points on claude/temple-mahadev-fix are closed; commits reviewed: 24519653, bf9ba351, 623922e6, bdc627d8, 0b6964d4, 347ffc5b, 0629dfc0.
+
+## Update 2026-12-09 (voice)
+- T2.6 voice: four routing defects fixed on the branch (Shiva worship, philosophies, back, stop); tests 24 pass; awaiting review; real speech needs a phone. Report work-reports/T2.6.md.

@@ -53,3 +53,19 @@ describe("location text", () => {
   it("rounds to about 10 m and gives a maps link", () =>
     expect(locationText(18.438512, 79.128834)).toBe("నా స్థానం / My location: https://www.google.com/maps?q=18.4385,79.1288"));
 });
+
+describe("voice routing fixes (9 Dec 2026)", () => {
+  it("Shiva worship opens Mahadev, plain worship the prayer view", () => {
+    expect(voiceAction("శివ పూజ")).toEqual({ kind: "view", view: "mahadev" });
+    expect(voiceAction("పూజ")).toEqual({ kind: "view", view: "sadhana" });
+  });
+  it("philosophies open Knowledge, plain darshan stays live", () => {
+    expect(voiceAction("షడ్దర్శనం")).toEqual({ kind: "view", view: "knowledge" });
+    expect(voiceAction("దర్శనం")).toEqual({ kind: "view", view: "live" });
+  });
+  it("back goes back, home goes home, stop stops", () => {
+    expect(voiceAction("వెనక్కి")).toEqual({ kind: "back" });
+    expect(voiceAction("హోమ్")).toEqual({ kind: "view", view: "home" });
+    expect(voiceAction("ఆపండి")).toEqual({ kind: "stop" });
+  });
+});

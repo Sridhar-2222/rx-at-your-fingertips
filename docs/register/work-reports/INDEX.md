@@ -13,7 +13,7 @@ Each report ends with: 1 Jobs done · 2 Jobs remaining · 3 Restrictions/blocker
 ## Transcript
 - [PR743-transcript.md](../transcript/PR743-transcript.md): 108 comments, 2026-12-08 onward, fetched 2026-12-09 (backfill). Not included: owner chat outside GitHub, session-to-session messages, anything posted after the fetch (to be appended).
 
-## Reports written (12 + T2.5 follow-up)
+## Reports written (13 + T2.5 follow-up)
 | ID | Subject | Status |
 |---|---|---|
 | [T2.5](T2.5.md) | Mahadev page | changed, awaiting review |
@@ -23,6 +23,7 @@ Each report ends with: 1 Jobs done · 2 Jobs remaining · 3 Restrictions/blocker
 | [T2.5.1-3,9](T2.5.1-3_9.md) | Mahadev general rows | changed, awaiting review |
 | [T4.2](T4.2.md) | Live darshan heading | changed, awaiting review |
 | [T3.4.7](T3.4.7.md) | Misplaced pilgrimage row in Special events (removed) | changed, awaiting review |
+| [T2.6](T2.6.md) | Voice routing fixes | changed, awaiting review |
 | [T2.2](T2.2.md) | Knowledge review | reviewed, no code change |
 | [T2.4](T2.4.md) | Astronomy page review | reviewed, no code change |
 | [T2.1.1-3](T2.1.1-3.md) | Jeevana నిత్య చింతన trace | traced, no code change |
@@ -32,7 +33,7 @@ Each report ends with: 1 Jobs done · 2 Jobs remaining · 3 Restrictions/blocker
 ## Coverage
 - Baseline rows: 170 (exists 65, partial 29, unexamined 48, missing 28, live verified 0) — see `../temple-baseline.md`.
 - Rows with a work report: 10 of 170 (T2.5, T2.5.1, .2, .3, .6, .8, .9, .10, T4.1, T4.2; the Pujari-control row T2.5.4 is unchanged and has none); earlier slice notes live in `../temple-edge-verification.md`, `../temple-tree-slice2.md`, `../temple-functional-inventory.md`, `../temple-nav-edges.md` and are **not yet split into per-ID reports** (backfill pending).
-- Independent reviews received: 1 (Mahadev, PASS, comment 7541600108). Supervisor acceptances: 0 (Gate 1 still open).
+- Independent reviews received: 7 commits, all PASS (24519653, bf9ba351, 623922e6, bdc627d8, 0b6964d4, 347ffc5b, 0629dfc0). Supervisor acceptances: 0 (Gate 1 still open).
 
 ## Resume cursor
 1. Await reviewer verdict on commits 24519653 and bf9ba351.

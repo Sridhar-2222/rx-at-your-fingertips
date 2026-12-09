@@ -32,7 +32,9 @@ export function VoiceBar({ go, onSignIn, onLocation }: { go: (v: View) => void; 
     const a = voiceAction(s);
     setAct(a);
     if (!a) { say("అర్థం కాలేదు, మళ్ళీ చెప్పండి"); return; }
+    if (a.kind === "stop") { try { window.speechSynthesis?.cancel(); } catch { /* no voice */ } return; }
     say(voiceSayBack(a, TITLES));
+    if (a.kind === "back") window.history.back();
     if (a.kind === "view") go(a.view);
     if (a.kind === "signin") onSignIn();
     if (a.kind === "location") onLocation();

@@ -75,12 +75,12 @@ T2.5.6|ద్వాదశ జ్యోతిర్లింగాలు page|E|b
 T2.5.7|Prayers|M|none found
 T2.5.8|మహాశివరాత్రి · కార్తీక మాసం page|E|branch fix; approved FESTIVALS text
 T2.5.9|మాల దీక్షలు · ప్రత్యేక పూజలు row → Special|E|branch fix (general screen, labelled)
-T2.6|Voice|U|VoiceBar te-IN TTS
-T2.6.1|Microphone permission|U|unread
-T2.6.2|Recognition|U|unread
-T2.6.3|Interpretation to view|U|unread
+T2.6|Voice bar (rules, no AI)|E|sanatani-app.ts voiceAction; fixes on branch, report T2.6
+T2.6.1|Microphone / online-speech consent|E|OnlineAsk one-time choice + browser mic prompt
+T2.6.2|Recognition (browser, Telugu)|E|useListen('te'); device-dependent, untestable here
+T2.6.3|Interpretation: ordered word rules → one action or 'not understood'|E|4 misroutes fixed on branch; 24 tests
 T2.6.4|Spoken response|E|SpeechSynthesis te-IN
-T2.6.5|Follow-up|U|unread
+T2.6.5|Follow-up question|M|not designed
 T2.6.6|Location consent|E|showLocation card
 T3|Pilgrimage|-|
 T3.1|Pilgrimage help /temple/yatra|E|yatra.test.ts
@@ -180,3 +180,4 @@ T8|Notifications|-|
 T8.1|Deep link for temple/event/change/cancel/circle/journey/reflection|M|no temple notification channel
 T8.2|Preferences / disable|M|none
 T2.5.10|పంచభూత లింగ స్థలాలు page (3 rows, no Char Dham)|E|branch fix; approved TEMPLE_FACTS text
+T2.6.7|Voice word for astronomy page|M|'తిథి ఏమిటి' → not understood

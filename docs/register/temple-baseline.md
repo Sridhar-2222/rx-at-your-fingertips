@@ -79,12 +79,12 @@ Source: supervisor/owner list in comment 7541421633. **Proposed baseline items a
 | T2.5.7 | Prayers | missing M | none found |
 | T2.5.8 | మహాశివరాత్రి · కార్తీక మాసం page | exists E | branch fix; approved FESTIVALS text |
 | T2.5.9 | మాల దీక్షలు · ప్రత్యేక పూజలు row → Special | exists E | branch fix (general screen, labelled) |
-| T2.6 | Voice | exists, U | VoiceBar te-IN TTS |
-| T2.6.1 | Microphone permission | exists, U | unread |
-| T2.6.2 | Recognition | exists, U | unread |
-| T2.6.3 | Interpretation to view | exists, U | unread |
+| T2.6 | Voice bar (rules, no AI) | exists E | sanatani-app.ts voiceAction; fixes on branch, report T2.6 |
+| T2.6.1 | Microphone / online-speech consent | exists E | OnlineAsk one-time choice + browser mic prompt |
+| T2.6.2 | Recognition (browser, Telugu) | exists E | useListen('te'); device-dependent, untestable here |
+| T2.6.3 | Interpretation: ordered word rules → one action or 'not understood' | exists E | 4 misroutes fixed on branch; 24 tests |
 | T2.6.4 | Spoken response | exists E | SpeechSynthesis te-IN |
-| T2.6.5 | Follow-up | exists, U | unread |
+| T2.6.5 | Follow-up question | missing M | not designed |
 | T2.6.6 | Location consent | exists E | showLocation card |
 | T3 | Pilgrimage | **group**  |  |
 | T3.1 | Pilgrimage help /temple/yatra | exists E | yatra.test.ts |
@@ -184,15 +184,16 @@ Source: supervisor/owner list in comment 7541421633. **Proposed baseline items a
 | T8.1 | Deep link for temple/event/change/cancel/circle/journey/reflection | missing M | no temple notification channel |
 | T8.2 | Preferences / disable | missing M | none |
 | T2.5.10 | పంచభూత లింగ స్థలాలు page (3 rows, no Char Dham) | exists E | branch fix; approved TEMPLE_FACTS text |
+| T2.6.7 | Voice word for astronomy page | missing M | 'తిథి ఏమిటి' → not understood |
 
 ## Coverage counts
-Rows: 172 (plus 9 group headings).
-- exists (static-read): **79**
+Rows: 173 (plus 9 group headings).
+- exists (static-read): **83**
 - partial / wrong place / thin: **30**
-- exists, unexamined: **31**
-- missing / proposed: **32**
+- exists, unexamined: **26**
+- missing / proposed: **34**
 - Live verified: **0**. Locally tested: areas with existing unit tests only (see functional inventory); no per-row synthetic walk yet.
-- Missing/wrong/incomplete: missing 32; partial/wrong-place 30; unexamined 31. Blocked: official publishing (added_by, duplicate temples); Gate 1 URL/container and Cloudflare logs. Deferred (owner order): security/moderation and Pujari controls last.
+- Missing/wrong/incomplete: missing 34; partial/wrong-place 30; unexamined 26. Blocked: official publishing (added_by, duplicate temples); Gate 1 URL/container and Cloudflare logs. Deferred (owner order): security/moderation and Pujari controls last.
 
 ## Cursor
 **Next single examination: T4.1 TemplesView (tabs, search/choose, suggest/add, duplicate-temple blocker)**, then T4.9/T4.10 group views (T4.9.2–T4.9.4), then T2.1.1–T2.1.3 (find day counter source), T2.4 astronomy, T2.2 knowledge content. All U rows are queued in that order.
