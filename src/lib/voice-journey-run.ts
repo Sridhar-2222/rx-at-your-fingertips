@@ -54,7 +54,7 @@ export async function runJourney(id: JourneyId, d: Draft, lang: "en" | "te"): Pr
           const data = (await res.json()) as { ok?: boolean; intent?: unknown };
           if (data.ok && data.intent && typeof data.intent === "object") {
             const intent = data.intent as Record<string, unknown>;
-            if (intent.type === "question" && intent.question) q = intent.question as typeof q;
+            if (intent["type"] === "question" && intent["question"]) q = intent["question"] as unknown as typeof q;
           }
         } catch {}
       }
