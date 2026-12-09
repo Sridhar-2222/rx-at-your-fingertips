@@ -88,8 +88,8 @@ Source: supervisor/owner list in comment 7541421633. **Proposed baseline items a
 | T2.6.6 | Location consent | exists E | showLocation card |
 | T3 | Pilgrimage | **group**  |  |
 | T3.1 | Pilgrimage help /temple/yatra | exists E | yatra.test.ts |
-| T3.1.1 | Discovery by state/region/category | exists, U | unexamined |
-| T3.1.2 | Search | exists, U | unexamined |
+| T3.1.1 | Discovery by state/region/category | partial P | no chips or filters; only typed search matches state; rows only from DB (static list empty) |
+| T3.1.2 | Search | exists E | filterKshetras: name, place, state, deity, known; every word must match; tested |
 | T3.1.3 | Origin/destination/date plan | partial P | YatraPlan: ordered stops + Maps route; no dates (T3.1-3.2 report) |
 | T3.1.4 | Train/bus/road info | exists, U | guidance only rule |
 | T3.1.5 | Accommodation / food guidance | exists, U | no booking claims |
@@ -192,12 +192,12 @@ Source: supervisor/owner list in comment 7541421633. **Proposed baseline items a
 
 ## Coverage counts
 Rows: 177 (plus 9 group headings).
-- exists (static-read): **89**
-- partial / wrong place / thin: **36**
-- exists, unexamined: **18**
+- exists (static-read): **90**
+- partial / wrong place / thin: **37**
+- exists, unexamined: **16**
 - missing / proposed: **34**
 - Live verified: **0**. Locally tested: areas with existing unit tests only (see functional inventory); no per-row synthetic walk yet.
-- Missing/wrong/incomplete: missing 34; partial/wrong-place 36; unexamined 18. Blocked: official publishing (added_by, duplicate temples); Gate 1 URL/container and Cloudflare logs. Deferred (owner order): security/moderation and Pujari controls last.
+- Missing/wrong/incomplete: missing 34; partial/wrong-place 37; unexamined 16. Blocked: official publishing (added_by, duplicate temples); Gate 1 URL/container and Cloudflare logs. Deferred (owner order): security/moderation and Pujari controls last.
 
 ## Cursor
 **Next single examination: T4.1 TemplesView (tabs, search/choose, suggest/add, duplicate-temple blocker)**, then T4.9/T4.10 group views (T4.9.2–T4.9.4), then T2.1.1–T2.1.3 (find day counter source), T2.4 astronomy, T2.2 knowledge content. All U rows are queued in that order.

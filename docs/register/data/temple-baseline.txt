@@ -84,8 +84,8 @@ T2.6.5|Follow-up question|M|not designed
 T2.6.6|Location consent|E|showLocation card
 T3|Pilgrimage|-|
 T3.1|Pilgrimage help /temple/yatra|E|yatra.test.ts
-T3.1.1|Discovery by state/region/category|U|unexamined
-T3.1.2|Search|U|unexamined
+T3.1.1|Discovery by state/region/category|P|no chips or filters; only typed search matches state; rows only from DB (static list empty)
+T3.1.2|Search|E|filterKshetras: name, place, state, deity, known; every word must match; tested
 T3.1.3|Origin/destination/date plan|P|YatraPlan: ordered stops + Maps route; no dates (T3.1-3.2 report)
 T3.1.4|Train/bus/road info|U|guidance only rule
 T3.1.5|Accommodation / food guidance|U|no booking claims
