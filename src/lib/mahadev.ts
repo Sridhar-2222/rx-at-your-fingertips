@@ -38,3 +38,8 @@ export const MAHADEV_LINKS: { icon: string; te: string; sub: string; view: View 
   { icon: "📺", te: "ప్రత్యక్ష దర్శనం", sub: "మీ ఆలయం", view: "live" },
   { icon: "🗓", te: "నిత్య కార్యక్రమాలు", sub: "మీ ఆలయం", view: "daily" },
 ];
+
+/** ?s=<page> in the address keeps the phone's Back button working inside Mahadev; anything unknown means the list. */
+export function mahadevSubFrom(value: string | null | undefined): MahadevSub | null {
+  return value && Object.prototype.hasOwnProperty.call(MAHADEV_PAGES, value) ? (value as MahadevSub) : null;
+}

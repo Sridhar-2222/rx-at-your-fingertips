@@ -32,3 +32,6 @@ See `OWNER-ACTION-REQUIRED.md` O3–O6.
 
 ## Index
 `work-reports/INDEX.md`, `transcript/PR743-transcript.md`, `temple-baseline.md`.
+
+## Update 2026-12-09 (later)
+- Reviewer PASS on 24519653 (comment 7541600108: 25/25 browser edges, 0 page errors, 1865 tests pass). Two nits adopted in a follow-up commit (back label; `?s=` URL state). Pending: reviewer re-walk. Independent reviews received: 1.

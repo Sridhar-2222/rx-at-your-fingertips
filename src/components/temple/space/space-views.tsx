@@ -23,7 +23,7 @@ import {
   type SubKind,
 } from "@/lib/temple-space";
 import { FAMILY_LINKS, OTHER_SERVICES, DEMO_COPY, ticketId, type View } from "@/lib/sanatana";
-import { MAHADEV_LINKS, MAHADEV_PAGES, type MahadevSub } from "@/lib/mahadev";
+import { MAHADEV_LINKS, MAHADEV_PAGES, mahadevSubFrom, type MahadevSub } from "@/lib/mahadev";
 import { KNOWLEDGE, KNOWLEDGE_REFS, TEMPLE_FACTS, TEMPLE_REFS } from "@/lib/sanatana-content";
 import { FRESH_TEXT, freshness } from "@/lib/freshness";
 import { RefLinks, Sections } from "./space-reference";
@@ -1065,14 +1065,28 @@ export function MahadevView({
 }) {
   // Shiva pages use only the approved lists in sanatana-content.ts (see lib/mahadev.ts); the rows below them
   // open the general screens for the selected temple and say so ("మీ ఆలయం").
-  const [sub, setSub] = useState<MahadevSub | null>(null);
+  // The open page is kept in the address (?v=mahadev&s=…) so the phone's Back button returns to the list.
+  const [sub, setSubState] = useState<MahadevSub | null>(null);
+  useEffect(() => {
+    const read = () => setSubState(mahadevSubFrom(new URLSearchParams(window.location.search).get("s")));
+    read();
+    window.addEventListener("popstate", read);
+    return () => window.removeEventListener("popstate", read);
+  }, []);
+  const setSub = (k: MahadevSub | null) => {
+    setSubState(k);
+    window.history.pushState(null, "", `${window.location.pathname}?v=mahadev${k ? `&s=${k}` : ""}`);
+  };
   if (sub) {
     const page = MAHADEV_PAGES[sub];
     return (
       <div className="space-y-3">
         <button className={SOFT} onClick={() => setSub(null)}>
-          ← {page.te}
+          ← మహాదేవ్
         </button>
+        <h2 className="text-xl font-bold">
+          {page.icon} {page.te}
+        </h2>
         <Sections list={[page.section]} />
       </div>
     );

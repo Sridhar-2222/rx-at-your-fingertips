@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { MAHADEV_LINKS, MAHADEV_PAGES } from "./mahadev";
+import { MAHADEV_LINKS, MAHADEV_PAGES, mahadevSubFrom } from "./mahadev";
 import { DOORS, VIEWS } from "./sanatana";
 
 describe("Mahadev screen", () => {
@@ -25,5 +25,11 @@ describe("Mahadev screen", () => {
   });
   test("Mahadev door item exists", () => {
     expect(DOORS.flatMap((d) => d.items).some((i) => i.view === "mahadev")).toBe(true);
+  });
+  test("?s= accepts only the three Shiva pages", () => {
+    expect(mahadevSubFrom("jyotirlinga")).toBe("jyotirlinga");
+    expect(mahadevSubFrom("panchabhuta")).toBe("panchabhuta");
+    expect(mahadevSubFrom("festivals")).toBe("festivals");
+    for (const bad of [null, undefined, "", "toString", "__proto__", "x"]) expect(mahadevSubFrom(bad)).toBeNull();
   });
 });
