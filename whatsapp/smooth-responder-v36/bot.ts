@@ -367,6 +367,8 @@ export async function processPayload(payload: unknown, store: BotStore, send: Se
   const { messages, statuses } = parsePayload(payload);
   for (const s of statuses) await store.applyStatus(s);
   for (const m0 of messages) {
+    // Speed: read the contact while the dedup claim is in flight (independent; the read is ignored for a duplicate).
+    const contactP = store.getContact(m0.from); contactP.catch(() => {});
     if (!(await store.claimEvent(m0.id, m0.from, m0.kind))) continue;
     let m = m0;
     // v16: hear a voice note first (only for contacts who have not opted out), then treat it as the words it became.
@@ -385,15 +387,18 @@ export async function processPayload(payload: unknown, store: BotStore, send: Se
       }
     }
     const intent = intentOf(m.text);
+    let pendingWrite: Promise<void> | undefined;
     try {
-      const c = await store.getContact(m.from);
+      const c = await contactP; // started above, same number and no write in between
       let lang: Lang = c?.lang ?? "te";
       if (intent === "lang_te") lang = "te"; if (intent === "lang_en") lang = "en";
       if (intent === "stop") await store.upsertContact(m.from, { opted_in: false, lang });
-      else if (intent === "start" || !c) await store.upsertContact(m.from, { opted_in: true, lang });
-      else await store.upsertContact(m.from, { lang });
+      else if (intent === "start") await store.upsertContact(m.from, { opted_in: true, lang });
+      // Speed: the plain "seen again" / first-contact write does not gate the reply. It runs while the reply is prepared and is awaited before the event is finished, so a failure still fails the event (durable, retried).
+      else pendingWrite = store.upsertContact(m.from, c ? { lang } : { opted_in: true, lang });
+      pendingWrite?.catch(() => {});
       // Opted-out contacts get nothing except the one STOP confirmation.
-      if (c && !c.opted_in && intent !== "start" && intent !== "stop") { await store.finishEvent(m.id, intent, null); continue; }
+      if (c && !c.opted_in && intent !== "start" && intent !== "stop") { await pendingWrite; await store.finishEvent(m.id, intent, null); continue; }
       const base = intent === "stop" || intent === "start" || intent === "lang_te" || intent === "lang_en" || intent === "hotel" || isDemo(intent);
       // v61: Hi / menu / start / unknown / language → the native list (homemenu.ts) instead of the long text.
       const handled0 = !base && ops ? await ops(m, lang) : undefined;
@@ -421,6 +426,7 @@ export async function processPayload(payload: unknown, store: BotStore, send: Se
             }
           }
         }
+        await pendingWrite;
         await store.finishEvent(m.id, intent, null);
         continue;
       }
@@ -442,6 +448,7 @@ export async function processPayload(payload: unknown, store: BotStore, send: Se
         }
         await store.recordOutbound({ to: m.from, kind: "reply", reply_to: m.id, wa_message_id: r.id, status: r.status, error: r.error });
       }
+      await pendingWrite;
       await store.finishEvent(m.id, intent, null);
     } catch (e) {
       await store.finishEvent(m.id, intent, String((e as Error).message).slice(0, 300));
