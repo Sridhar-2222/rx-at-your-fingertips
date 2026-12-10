@@ -1,4 +1,4 @@
-# Bharose AI bot home: mockup for owner review (design only; NO bot code changed, nothing deployed)
+# Temple Circles bot home: mockup for owner review (owner confirmed the bot name is Temple Circles, not Bharose AI; comment 7577808997) (design only; NO bot code changed, nothing deployed)
 
 Requested in supervisor comment 7577791430: "direct Temple AI entry to intended app home, no intermediate Work menu or redundant login; preserve identity/auth/STOP and other roles."
 
@@ -25,3 +25,14 @@ STOP and consent handling, identity checks, other roles, HARD RULE (no medicine 
 1. Is the Temple row first for everyone or only for people who used Temple before?
 2. Approve the used-link fallback change to /temple/space for Temple links only?
 3. The /go destination list (`wa_go_path_ok`, GO_PATHS) must allow /temple/space; checking this needs a source read before any change.
+
+## Branding correction (comment 7577808997)
+- Temple-specific bot text uses the name **Temple Circles**: the greeting line, the list header, the CTA message body ("Temple Circles కి స్వాగతం") and the row title. App home header stays as previously agreed.
+- No extra buttons: Screen 1 row + Screen 2 single CTA only.
+- The shared WhatsApp account keeps its current display name; other roles unchanged.
+
+## Can the WhatsApp display name be Temple Circles? (my understanding of Meta's rules; UNPROVEN until checked in WhatsApp Manager)
+- A display name belongs to the phone NUMBER, not to a role. The live number (917842449808) serves every role, so renaming it to Temple Circles would rename the bot for all roles. Do not do this without separate approval.
+- Name change is requested in WhatsApp Manager and Meta reviews it (rules: must match the business name/brand, no generic names). Review time and approval are Meta's, not ours.
+- A Temple-only display name therefore needs a SEPARATE WhatsApp number (new phone number, own verification and display-name review, new webhook routing). That is a new setup and possible cost; I have not started it.
+- Without a new number the bot can still SAY Temple Circles in its message text and button labels; only the contact name at the top of the chat stays unchanged.
