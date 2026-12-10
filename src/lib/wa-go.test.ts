@@ -79,3 +79,8 @@ test("goView: every failed link stays on the page with a message; only an ok cla
   expect(goView({ ok: true, token_hash: "x", path: "/temple/space" as never }, true)).toEqual({ kind: "continue" });
   expect(goView({ ok: true, token_hash: "x", path: "/transport" as never }, true)).toEqual({ kind: "continue" });
 });
+
+test("the /go page never sends a used, expired or bad link to another role's page (no silent /work fallback)", () => {
+  const src = readFileSync(new URL("../routes/go.$code.tsx", import.meta.url), "utf8");
+  expect(src.replace(/\/\/.*$/gm, "")).not.toContain('to: "/work"');
+});

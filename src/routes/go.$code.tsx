@@ -26,9 +26,7 @@ function GoPage() {
     try {
       const r = await fetch("/api/go", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ code }) });
       const a = (await r.json()) as GoAnswer;
-      // An old or already-used button in the chat opens the Bharose AI home instead of a dead end (owner, 8 Dec 2026:
-      // no WhatsApp → app → WhatsApp loops). Private screens there still ask for the number + PIN.
-      if (!a.ok && a.error === "used_or_expired") { void navigate({ to: "/work", replace: true }); return; }
+      // 10 Dec 2026: a used, expired or bad link stays on this page with a message; never a silent fallback to another role.
       const view = goView(a, true);
       if (view.kind === "message") { setError(view.error); return; }
       if (!a.ok) return;
@@ -50,7 +48,7 @@ function GoPage() {
   }, [code, navigate]);
 
   useEffect(() => {
-    if (!validGoCode(code)) { void navigate({ to: "/work", replace: true }); return; }
+    if (!validGoCode(code)) return; // the error text above is already showing; never send the person to another role
     if (started.current) return;
     started.current = true; // the code works once; never send it twice
     void open();

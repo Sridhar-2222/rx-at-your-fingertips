@@ -458,7 +458,7 @@ async function onTap(m: Inbound, u: TUser, tap: string, save: (p: Partial<TUser>
     await save({ state: "menu", state_data: {} });
     const link = ops.webLink ? await ops.webLink(n, "space") : null;
     if (!link) return [{ text: T(l, "గుడి వాకిలి స్క్రీన్ ఇప్పుడు అందుబాటులో లేదు. కొంచెం తర్వాత ప్రయత్నించండి.", "The Temple screen is not available right now. Please try again a little later."), buttons: menuBtn }];
-    return [{ text: T(l, "🖥️ సనాతన AI స్క్రీన్ తెరవడానికి కింద నొక్కండి. ఈ బటన్ 15 నిమిషాలు, ఒక్కసారే పనిచేస్తుంది.", "🖥️ Tap below to open the Sanatana AI screen. This button works once, for 15 minutes."), cta: { button: T(l, "సనాతన AI స్క్రీన్", "Sanatana AI screen"), url: link } }];
+    return [{ text: T(l, "🖥️ Temple తెరవడానికి కింద నొక్కండి. ఈ బటన్ 15 నిమిషాలు, ఒక్కసారే పనిచేస్తుంది.", "🖥️ Tap below to open Temple. This button works once, for 15 minutes."), cta: { button: T(l, "Temple", "Temple"), url: link } }];
   }
   // Registration buttons tapped again later just open the menu.
   if (/^td:(rl|rn|rr):/.test(tap)) { await save({ state: "menu", state_data: {} }); return [menuOf(u)]; }
