@@ -107,8 +107,11 @@ export function goView(a: GoAnswer | null, codeIsValid: boolean): { kind: "conti
   if (!codeIsValid) return { kind: "message", error: "bad_code", canRetry: false };
   if (!a) return { kind: "message", error: "server", canRetry: true };
   if (a.ok) return { kind: "continue" };
-  return { kind: "message", error: a.error, canRetry: a.error === "server" || a.error === "not_set_up" };
+  return { kind: "message", error: a.error, canRetry: goCanRetry(a.error) };
 }
+
+/** Only a network/server failure before the claim is worth another tap; a used or expired code never is. */
+export function goCanRetry(e: GoError): boolean { return e === "server" || e === "not_set_up"; }
 
 export function goErrorText(e: GoError) {
   return e === "bad_code" || e === "used_or_expired" ? goText.expired : goText.failed;
