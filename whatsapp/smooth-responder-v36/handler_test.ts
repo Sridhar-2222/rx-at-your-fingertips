@@ -454,6 +454,45 @@ Deno.test("v104 one loop: the 💊 My chemist row, MY CHEMIST and 'My chemist.' 
   }
 });
 
+Deno.test("v107 X1: the Business door is ONE link for everyone; v102's chat menu (catalogue, orders, khata) never runs", async () => {
+  const tap = (id: string, bid: string) => JSON.stringify({ entry: [{ changes: [{ value: { metadata: { phone_number_id: "1" }, messages: [{ id, from: "919000000001", type: "interactive", interactive: { type: "button_reply", button_reply: { id: bid, title: "x" } } }] } }] }] });
+  const img = (id: string) => JSON.stringify({ entry: [{ changes: [{ value: { metadata: { phone_number_id: "1" }, messages: [{ id, from: "919000000001", type: "image", image: { id: "IMG9", mime_type: "image/jpeg", caption: "Dolo 650 30" }, timestamp: "1792234791" }] } }] }] });
+  // a linked owner of a business that registered as a kirana (the bypass the owner asked us to close)
+  const cases: [string, string, boolean][] = [
+    ["card button", tap("b1", "ent.b"), false],
+    ["Hi list row", JSON.stringify({ entry: [{ changes: [{ value: { metadata: { phone_number_id: "1" }, messages: [{ id: "b2", from: "919000000001", type: "interactive", interactive: { type: "list_reply", list_reply: { id: "hm.r.business", title: "🏪 Business" } } }] } }] }] }), false],
+    ["old menu button: khata", tap("b3", "biz.kh"), false],
+    ["old menu button: orders", tap("b4", "biz.ord"), false],
+    ["old menu button: catalogue", tap("b5", "biz.cat"), false],
+    ["catalogue step left waiting + medicine words in text", body("b6", "Dolo 650 30"), true],
+    ["catalogue step left waiting + photo with medicine caption", img("b7"), true],
+  ];
+  for (const [what, raw, waiting] of cases) {
+    const f = fake(); const asked: string[] = []; const touched: string[] = []; let cleared = 0;
+    f.deps.entry = { async get() { return null; }, async set() {} } as Deps["entry"];
+    f.deps.jobLink = async (_n, path) => { asked.push(path); return "https://rx-fingertip.lovable.app/go/abc"; };
+    f.deps.jobs = { async page() { return null; }, async pages() { return []; } } as Deps["jobs"];
+    f.deps.bizbot = {
+      appBase: "https://rx-fingertip.lovable.app",
+      async mine() { touched.push("mine"); return [{ business_id: "11111111-1111-1111-1111-111111111111", name: "Sri Sai Kirana", role: "owner", health: false }]; },
+      async summary() { touched.push("summary"); return null as any; },
+      async addItem() { touched.push("addItem"); return "x"; },
+      async orders() { touched.push("orders"); return []; },
+      async ready() { touched.push("ready"); },
+      async storePhoto() { touched.push("storePhoto"); return null; },
+      async link() { touched.push("link"); return null; },
+      async getState() { return waiting ? { b: "11111111-1111-1111-1111-111111111111", step: "item" } as any : null; },
+      async setState() { touched.push("setState"); },
+      async clearState() { cleared++; },
+    } as Deps["bizbot"];
+    assertEquals(await post(f, raw), 200, what);
+    assertEquals(asked, ["/business-app"], what);
+    assertEquals(touched, [], what + ": no chat-menu function may run");
+    assertEquals(f.out.length, 1, what);
+    assertEquals(cleared, waiting ? 1 : 0, what);
+  }
+});
+
 Deno.test("v105 VOICE TEST through the handler: text line + one audio, uploaded once", async () => {
   const f = fake(); let asked = 0;
   f.deps.jobs = { async page() { return null; }, async pages() { return []; } } as Deps["jobs"];
