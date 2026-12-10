@@ -132,3 +132,68 @@ Deno.test("processRow: an archive failure sends no reply and fails the row for r
   assert(!r.log.includes("outbound"), r.log.join(","));
   assert(r.log.some((x) => x.startsWith("fail:")), r.log.join(","));
 });
+
+// ---- Supervisor 7574571389: races, held-check failure, crash after acceptance, label observability ----
+
+Deno.test("STOP committed between the speculative read and the send: the in-flight reply is NOT suppressed (documented residual); the number stays opted out and the NEXT message sends nothing", async () => {
+  const rows = new Map<string, { opted_in: boolean; lang: "te" | "en" }>([["919000000005", { opted_in: true, lang: "te" }]]);
+  const sent: string[] = [];
+  const store: BotStore = {
+    async claimEvent() { return true; }, async finishEvent() {}, async recordOutbound() {}, async applyStatus() {},
+    async getContact(n) { return rows.get(n) ?? null; },
+    async upsertContact(n, c) { rows.set(n, { opted_in: true, lang: "te", ...rows.get(n), ...c } as never); },
+  };
+  const send = async () => { sent.push("send"); return { id: "w", status: "sent", error: null }; };
+  const hi = processPayload(payload("h1", "919000000005", "hi"), store, send, "https://app");
+  rows.set("919000000005", { opted_in: false, lang: "te" }); // STOP lands after the read was started
+  await hi;
+  // Honest result: the in-flight message was decided on the earlier read. This is the same window the old sequential code had (read -> send).
+  assertEquals(rows.get("919000000005")?.opted_in, false);
+  const before = sent.length;
+  await processPayload(payload("h2", "919000000005", "hi"), store, send, "https://app");
+  assertEquals(sent.length, before, "a later message after STOP must send nothing");
+});
+
+Deno.test("existing contact: concurrent messages from one number each send once and neither fails", async () => {
+  const r = rig();
+  await Promise.all([1, 2, 3].map((i) => processPayload(payload("c" + i, "919000000006", "hi"), r.store, r.send, "https://app")));
+  assertEquals(r.sends(), 3);
+  assertEquals(r.log.filter((x) => x === "finish:ok").length, 3);
+});
+
+Deno.test("existing contact: STOP and a lang write racing do not fail either event", async () => {
+  const t = table(); t.rows.set("919000000007", { opted_in: true, lang: "te" });
+  const send = async () => ({ id: "w", status: "sent", error: null });
+  await Promise.all([
+    processPayload(payload("a", "919000000007", "hi"), t.store, send, "https://app"),
+    processPayload(payload("b", "919000000007", "STOP"), t.store, send, "https://app"),
+  ]);
+  assert(t.rows.has("919000000007"));
+});
+
+Deno.test("held-check: a failing guard.check or held() lookup is logged and does not silence the bot or fail the row", async () => {
+  const r = rowDeps();
+  (r.deps as unknown as { guard: unknown }).guard = { async check() { throw new Error("guard_down"); }, async held() { throw new Error("guard_down"); } };
+  const logs: string[] = []; (r.deps as unknown as { log: (s: string) => void }).log = (s: string) => { logs.push(s); };
+  await processRow(1, r.deps, penv);
+  assert(logs.includes("guard_check_failed"), logs.join(","));
+  assert(r.log.includes("finish") && !r.log.some((x) => x.startsWith("fail:")), r.log.join(","));
+});
+
+Deno.test("crash after acceptance, before durable completion: the event fails and a retry re-sends (at-least-once, NOT exactly-once)", async () => {
+  const r = rig(); let finishThrows = true; const orig = r.store.finishEvent;
+  r.store.finishEvent = async (...a) => { if (finishThrows) { finishThrows = false; throw new Error("crash"); } return orig(...a); };
+  let threw = false;
+  try { await processPayload(payload("m9", "919000000001", "hi"), r.store, r.send, "https://app"); } catch { threw = true; }
+  assert(threw); assertEquals(r.sends(), 1);
+  // Retry of the same event (claim released by the failed finish): sends again. Documented residual; safe recovery = idempotent, non-transactional replies only.
+  await processPayload(payload("m9", "919000000001", "hi"), r.store, r.send, "https://app");
+  assertEquals(r.sends(), 2);
+});
+
+Deno.test("label observability: +contact_write_failed is carried to finishEvent's intent argument and absent when the write succeeds", async () => {
+  const bad = rig({ upsertFails: 9 }); await processPayload(payload("m1", "919000000001", "hi"), bad.store, bad.send, "https://app");
+  const good = rig(); await processPayload(payload("m2", "919000000001", "hi"), good.store, good.send, "https://app");
+  assert(bad.intents.every((i) => i.endsWith("+contact_write_failed")), bad.intents.join(","));
+  assert(good.intents.every((i) => !i.includes("contact_write_failed")), good.intents.join(","));
+});
