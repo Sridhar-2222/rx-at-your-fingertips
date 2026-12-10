@@ -13,7 +13,7 @@ import {
 } from "@/lib/temple-space";
 import { embedOf, whenText } from "@/lib/temple";
 import {
-  SUBS,
+  PROGRAMME_TYPES,
   spaceImage,
   shrinkPhoto,
   type Media,
@@ -551,36 +551,28 @@ export function SpecialView({
   act: Act;
   go: (v: View) => void;
 }) {
-  const [sub, setSub] = useState<SubKind | "notice" | null>(null);
-  if (!sub)
+  // Six types only (10 Dec 2026). Old posts of other sub kinds stay in the database untouched, just not listed here.
+  const [type, setType] = useState<string | null>(null);
+  const chosen = PROGRAMME_TYPES.find((t) => t.id === type);
+  if (!chosen)
     return (
-      <div className="space-y-2">
-        {SUBS.map((s) => (
+      <div className="space-y-2" data-testid="programme-types">
+        {PROGRAMME_TYPES.map((t) => (
           <Row
-            key={s.id}
-            icon={s.icon}
-            label={s.te}
-            sub={countText(
-              (pub?.posts ?? []).filter((p) => p.kind === "special" && p.sub === s.id).length,
-            )}
-            onClick={() => setSub(s.id)}
+            key={t.id}
+            icon={t.icon}
+            label={t.te}
+            sub={t.sub ? countText((pub?.posts ?? []).filter((p) => p.kind === "special" && p.sub === t.sub).length) : undefined}
+            onClick={() => (t.view ? go(t.view) : setType(t.id))}
           />
         ))}
-        <Row
-          icon="📢"
-          label="రాబోయే ప్రకటనలు"
-          sub={countText((pub?.posts ?? []).filter((p) => p.kind === "notice").length)}
-          onClick={() => setSub("notice")}
-        />
       </div>
     );
-  const items = (pub?.posts ?? []).filter((p) =>
-    sub === "notice" ? p.kind === "notice" : p.kind === "special" && p.sub === sub,
-  );
+  const items = chosen.sub ? (pub?.posts ?? []).filter((p) => p.kind === "special" && p.sub === chosen.sub) : [];
   return (
     <div className="space-y-3">
-      <button className={SOFT} onClick={() => setSub(null)}>
-        ← {sub === "notice" ? "ప్రకటనలు" : SUBS.find((s) => s.id === sub)?.te}
+      <button className={SOFT} onClick={() => setType(null)}>
+        ← {chosen.te}
       </button>
       {items.length ? (
         items.map((p) => <PostCard key={p.id} p={p} going={!!me?.going.includes(p.id)} act={act} />)

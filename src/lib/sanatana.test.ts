@@ -1,3 +1,4 @@
+import { PROGRAMME_TYPES, programmeStored, SUBS } from "./temple-space";
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import {
@@ -22,11 +23,11 @@ describe("Temple Circles (issue #537; renamed 8 Dec 2026)", () => {
   });
   test("Home has the owner's four doors and every earlier screen sits inside one", () => {
     expect(BRAND).toEqual({ en: "Temple Circles", te: "Temple Circles" });
-    expect(DOORS.map((d) => d.te)).toEqual(["పూజారి స్పేస్", "సనాతని", "తీర్థయాత్రలు", "మన గుడి", "సర్కిల్స్"]);
+    expect(DOORS.map((d) => d.te)).toEqual(["పూజారి స్పేస్", "సనాతన ధర్మం", "తీర్థయాత్రలు", "మన గుడి", "సర్కిల్స్"]);
     for (const d of DOORS) expect(VIEWS).toContain(d.id);
     const inside = new Set(DOORS.flatMap((d) => d.items.map((i) => i.view ?? i.href)));
     for (const v of inside) if (!String(v).startsWith("/")) expect(VIEWS).toContain(v as never);
-    for (const id of ["jeevana", "knowledge", "mahadev", "kshetras", "temples", "live", "daily", "special", "sadhana", "seva", "devotees"])
+    for (const id of ["jeevana", "knowledge", "kshetras", "temples", "live", "daily", "special", "sadhana", "seva", "devotees"])
       expect(inside.has(id)).toBe(true);
     for (const href of ["/temple/consult", "/temple/jyotisha", "/temple/yatra"]) expect(inside.has(href)).toBe(true);
     expect(DOORS.find((d) => d.id === "pujari")!.items).toEqual([]); // the Pujari door opens Pujari Space at once
@@ -108,6 +109,14 @@ describe("revised Home (10 Dec 2026)", () => {
       if (t.view) expect(VIEWS).toContain(t.view);
       else expect(t.href).toMatch(/^\/temple\//);
     }
+  });
+});
+
+describe("special programmes (10 Dec 2026)", () => {
+  test("exactly the six types, in order; unstored ones are marked, not faked", () => {
+    expect(PROGRAMME_TYPES.map((t) => t.te)).toEqual(["నిత్య కార్యక్రమాలు", "నెలవారీ కార్యక్రమాలు", "మాలలు · దీక్షలు", "భజనలు", "యజ్ఞాలు · హోమాలు", "ప్రత్యేక పూజలు"]);
+    expect(PROGRAMME_TYPES.filter((t) => !programmeStored(t)).map((t) => t.id)).toEqual(["monthly", "yajna"]);
+    for (const t of PROGRAMME_TYPES) if (t.sub) expect(SUBS.map((s) => s.id)).toContain(t.sub);
   });
 });
 

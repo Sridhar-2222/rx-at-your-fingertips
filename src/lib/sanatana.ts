@@ -84,13 +84,13 @@ export const DOORS: Door[] = [
   // W4 (entry fix): the Pujari door comes first, so a Pujari arriving from the bot finds his space at once.
   { id: "pujari", icon: "🔱", te: "పూజారి స్పేస్", sub: "మీ గుడి నియంత్రణ", tone: "brown", items: [] },
   {
-    id: "sanatani", icon: "🕉", te: "సనాతని", sub: "జీవనం · జ్ఞానం · సంప్రదింపులు", tone: "maroon",
+    id: "sanatani", icon: "🕉", te: "సనాతన ధర్మం", sub: "ధర్మం • జీవన విధానం • గ్రంథాలు", tone: "maroon",
     items: [
-      { icon: "🌿", te: "జీవనం", sub: "జీవిత పాఠాలు, దినచర్య, పండుగలు", view: "jeevana" },
-      { icon: "📖", te: "జ్ఞానం", sub: "గ్రంథాలు, పురాణాలు, దర్శనాలు", view: "knowledge" },
-      { icon: "🪷", te: "సంప్రదింపులు", sub: "వాస్తు · జ్యోతిష్యం · ముహూర్తాలు", href: "/temple/consult" },
-      { icon: "🔭", te: "ఖగోళం · జ్యోతిష్యం", sub: "ఈ రోజు ఆకాశం, జ్యోతిష్య సలహాదారులు", href: "/temple/jyotisha" },
-      { icon: "🔱", te: "మహాదేవ్", view: "mahadev" },
+      { icon: "📖", te: "ధర్మం · గ్రంథాలు", view: "knowledge" },
+      { icon: "🌿", te: "జీవన విధానం", view: "jeevana" },
+      { icon: "🧘", te: "Yoga & meditation", view: "sadhana" },
+      { icon: "🔭", te: "Astrology · Astronomy · Panchangam", href: "/temple/jyotisha" },
+      { icon: "🪷", te: "Vastu · Palmistry", sub: "సంప్రదింపులు", href: "/temple/consult" },
     ],
   },
   {
@@ -112,6 +112,7 @@ export const DOORS: Door[] = [
       { icon: "🤝", te: "సేవలు · దానం · ఫిర్యాదు", view: "seva" },
       { icon: "📷", te: "భక్తుల చిత్రాలు", view: "devotees" },
       { icon: "💬", te: "గుడి సమూహం", sub: "మీ గుడి భక్తులు, పూజారి — పోస్టులు", view: "tgroup" },
+      { icon: "🔱", te: "మహాదేవ్", view: "mahadev" }, // moved out of Sanatana (owner: no ritual box there); still reachable
       { icon: "🪔", te: "భక్తుల సమూహాలు", sub: "భజన, పారాయణం, సత్సంగం — ఎవరైనా చేరవచ్చు", view: "dgroups" },
     ],
   },
