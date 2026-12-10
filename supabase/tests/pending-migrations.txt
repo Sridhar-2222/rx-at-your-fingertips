@@ -2,3 +2,4 @@
 20261204171500_sanatana_drive_key_cleanup.sql
 20261204190000_wa_go_sanatana_drive.sql
 20261207120000_wa_biz_bot.sql
+20261210120000_wa_shop_hours.sql

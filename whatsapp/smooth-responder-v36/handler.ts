@@ -73,7 +73,7 @@ import { handleKids, kidsActive, VOICE as KIDS_VOICE, type KidsOps, type KidsRow
 import { FAILED as CIRCLE_FAILED, handleCircle, type CircleMe, type CircleOps } from "./circle.ts";
 import { handleJobZone, type JzOps } from "./jobzone.ts";
 import { AUTO_PAUSED } from "./homemenu.ts";
-import { planEntry, roleMenu, employerAppOut, needsPref, RUN_WORD, driverNotReady, jobPageOut, JOB_PAGE, businessOut, BUSINESS_PAGE, chemistOut, CHEMIST_PAGE, homeOut, HOME_PAGE, type EntryPref } from "./entry.ts";
+import { planEntry, roleMenu, employerAppOut, needsPref, RUN_WORD, driverNotReady, jobPageOut, JOB_PAGE, businessOut, BUSINESS_PAGE, chemistOut, CHEMIST_PAGE, shopStatusLines, type ShopHoursRow, homeOut, HOME_PAGE, type EntryPref } from "./entry.ts";
 import { FAILED as IC_FAILED, POSTED as IC_POSTED, handleCircles, type IcMe, type IcOps } from "./circles.ts";
 import { handleTemple, type TempleOps, type TEvent, type Temple, type TUser } from "./temple.ts";
 import { EMERGENCY_TYPES, handleCare, type CareOps, type Hospital } from "./care.ts";
@@ -134,6 +134,8 @@ export type Deps = {
   entry?: { get(n: string): Promise<EntryPref | null>; set(n: string, p: EntryPref): Promise<void> };
   /** v100: a one-time signed-in link to a job work page (/work/me, /work/hire); makes the WhatsApp-only account first. */
   jobLink?: (n: string, path: string) => Promise<string | null>;
+  /** Shop open/closed status for the number's joined shops (wa_my_shops_hours; [] when none or not linked). */
+  shopHours?: (n: string) => Promise<ShopHoursRow[]>;
   /** v16: voice notes → words (Gemini). Optional: without it voice notes go to autos as before. */
   voice?: VoiceHook;
   /** v17: book for later (ride_schedules). */
@@ -389,7 +391,10 @@ export async function processRow(id: number, deps0: Deps, env: Env) {
         // One loop (owner, Approve G): MY CHEMIST — a WhatsApp-only account if needed, then one signed-in link to My shops.
         if (plan?.kind === "chemist") {
           const link = deps.jobLink ? await deps.jobLink(m.from, CHEMIST_PAGE).catch((e) => { deps.log("chemist_link_error", { e: String(e).slice(0, 120) }); return null; }) : null;
-          if (link) return [chemistOut(lang, link)];
+          const hours = link && deps.shopHours
+            ? await deps.shopHours(m.from).catch((e) => { deps.log("shop_hours_error", { e: String(e).slice(0, 120) }); return []; })
+            : [];
+          if (link) return [chemistOut(lang, link, shopStatusLines(lang, hours, new Date()))];
           return [{ text: lang === "te" ? "ఇప్పుడు తెరవలేకపోయాం. మళ్ళీ ప్రయత్నించండి." : "Could not open this. Try again." }];
         }
         if (plan?.kind === "run") {
@@ -2034,6 +2039,13 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
       log("job_link", { made: !!code, path });
       if (!code) return null;
       return `${(env?.("APP_PUBLIC_URL") || "https://rx-fingertip.lovable.app").replace(/\/+$/, "")}/go/${code}`;
+    },
+    // Shop open/closed status (owner 10 Dec 2026): joined shops' hours for the My chemist reply. A missing function
+    // (migration not applied yet) gives [] so the reply stays exactly as before.
+    async shopHours(n: string) {
+      const r = await db.rpc("wa_my_shops_hours", { p_number: n });
+      if (r.error) { log("shop_hours_unavailable", { code: r.error.code ?? "" }); return []; }
+      return (r.data ?? []) as ShopHoursRow[];
     },
     // v71 (issue #516): saved Bharose Auto / Jobs role per number (wa_entry_prefs, service role only).
     entry: {
