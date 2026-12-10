@@ -7,7 +7,7 @@
 import type { Lang, Out } from "./bot.ts";
 
 export type ScreenName = "bharose_job_profile" | "bharose_job_post" | "bharose_kids_play" | "bharose_circle_post"
-  | "bharose_class_ask" | "bharose_teach_card";
+  | "bharose_class_ask" | "bharose_teach_card" | "bharose_shop_hours";
 /** name → published flow id, or null when the page is switched off (handler: temple_flows, cached one minute). */
 export type FlowIdFn = (name: string) => Promise<string | null>;
 export type Row = { id: string; title: string; description?: string };

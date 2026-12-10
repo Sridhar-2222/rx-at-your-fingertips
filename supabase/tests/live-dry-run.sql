@@ -363,8 +363,87 @@ grant execute on function public.cc_norm(text), public.cc_issue(uuid,text), publ
   public.cc_preview(text), public.cc_activate(text), public.cc_mine(), public.cc_use(uuid), public.cc_remove(uuid) to authenticated;
 
 $rxf_dry_5$;
-  -- ===== tests 10_patient_qr_preorders.sql =====
+  -- ===== migration 20261210120000_wa_shop_hours.sql =====
   EXECUTE $rxf_dry_6$
+-- Shop open / closed status in WhatsApp (owner, 10 Dec 2026: "make this … also through WhatsApp bot"). The bot's
+-- My chemist reply shows each joined shop's status ("🟢 Mega Pharmacy · Open now · closes 10:30 pm") above the link.
+-- Service role only; acts as the number's linked person (wa_act_as) and returns only that person's actively joined
+-- shops: shop name and hours. No medicine, patient or phone data. Additive: one function.
+-- Rollback: drop function if exists public.wa_my_shops_hours(text);
+
+create or replace function public.wa_my_shops_hours(p_number text)
+returns table (shop_name text, open_24x7 boolean, opens time, closes time, closed_days smallint[], now_state text,
+  now_until timestamptz)
+language plpgsql security definer set search_path = public as $$
+declare uid uuid;
+begin
+  uid := public.wa_act_as(p_number);
+  if uid is null then return; end if;
+  return query
+    select b.legal_name, h.open_24x7, h.opens, h.closes, h.closed_days,
+      case when h.now_until > now() then h.now_state end, case when h.now_until > now() then h.now_until end
+    from public.patient_shop_links l
+    join public.shop_hours h on h.business_id = l.business_id
+    join public.businesses b on b.id = l.business_id
+    where l.patient_id = uid and l.status = 'active'
+    order by b.legal_name, b.id limit 5;
+end $$;
+revoke all on function public.wa_my_shops_hours(text) from public, anon, authenticated;
+grant execute on function public.wa_my_shops_hours(text) to service_role;
+
+$rxf_dry_6$;
+  -- ===== migration 20261210140000_wa_shop_hours_set.sql =====
+  EXECUTE $rxf_dry_7$
+-- Shop hours from a WhatsApp page (owner, 10 Dec 2026: "start with the shop hours screen", "Closed now for all staff").
+-- Two service-role wrappers. Each acts as the number's linked person (wa_act_as sets auth.uid()) and then calls the
+-- page's own set_shop_hours / set_shop_now, so the rules do not change: regular hours = owner/admin only, closed/open
+-- now = any member of the chemist shop. The person must belong to exactly one chemist shop (more than one: use the page).
+-- Returns the shop name only. No medicine, patient or phone data. Additive: two functions.
+-- Rollback: drop function if exists public.wa_set_shop_hours(text, boolean, time, time, smallint[]), public.wa_set_shop_now(text, text, integer);
+
+create or replace function public.wa_my_chemist_one(p_number text) returns table (id uuid, name text)
+language plpgsql security definer set search_path = public as $$
+declare uid uuid; n int;
+begin
+  uid := public.wa_act_as(p_number);
+  if uid is null then raise exception 'not_linked'; end if;
+  select count(*) into n from public.business_members m join public.businesses b on b.id = m.business_id
+    where m.user_id = uid and b.kind = 'chemist';
+  if n = 0 then raise exception 'no_shop'; end if;
+  if n > 1 then raise exception 'many_shops'; end if;
+  return query select b.id, b.legal_name from public.business_members m join public.businesses b on b.id = m.business_id
+    where m.user_id = uid and b.kind = 'chemist';
+end $$;
+revoke all on function public.wa_my_chemist_one(text) from public, anon, authenticated;
+grant execute on function public.wa_my_chemist_one(text) to service_role;
+
+create or replace function public.wa_set_shop_hours(p_number text, p_open_24x7 boolean, p_opens time, p_closes time,
+  p_closed_days smallint[]) returns text
+language plpgsql security definer set search_path = public as $$
+declare s record;
+begin
+  select * into s from public.wa_my_chemist_one(p_number);
+  perform public.set_shop_hours(s.id, p_open_24x7, p_opens, p_closes, p_closed_days);
+  return s.name;
+end $$;
+revoke all on function public.wa_set_shop_hours(text, boolean, time, time, smallint[]) from public, anon, authenticated;
+grant execute on function public.wa_set_shop_hours(text, boolean, time, time, smallint[]) to service_role;
+
+-- p_state 'open' | 'closed' with minutes 15..1440, or null to clear (back to regular hours).
+create or replace function public.wa_set_shop_now(p_number text, p_state text, p_minutes integer) returns text
+language plpgsql security definer set search_path = public as $$
+declare s record;
+begin
+  select * into s from public.wa_my_chemist_one(p_number);
+  perform public.set_shop_now(s.id, p_state, p_minutes);
+  return s.name;
+end $$;
+revoke all on function public.wa_set_shop_now(text, text, integer) from public, anon, authenticated;
+grant execute on function public.wa_set_shop_now(text, text, integer) to service_role;
+
+$rxf_dry_7$;
+  -- ===== tests 10_patient_qr_preorders.sql =====
+  EXECUTE $rxf_dry_8$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Access tests for patient QR join + pre-orders. Synthetic users only; runs on a throwaway local DB.
@@ -505,9 +584,9 @@ select t.ok('audit log contains no medicine names or notes',
 
 reset role;
 
-$rxf_dry_6$;
+$rxf_dry_8$;
   -- ===== tests 20_patient_record_shares.sql =====
-  EXECUTE $rxf_dry_7$
+  EXECUTE $rxf_dry_9$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Access tests for time-limited vault record sharing. Synthetic users only; local throwaway DB.
@@ -645,9 +724,9 @@ select t.ok('audit log has no record titles', not exists (select 1 from public.a
 
 reset role;
 
-$rxf_dry_7$;
+$rxf_dry_9$;
   -- ===== tests 30_care_listings.sql =====
-  EXECUTE $rxf_dry_8$
+  EXECUTE $rxf_dry_10$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Access tests for the labs/emergency directory. Synthetic users only; local throwaway DB.
@@ -705,9 +784,9 @@ select t.ok('audit log records create, verify, update and hide', (select count(*
 
 reset role;
 
-$rxf_dry_8$;
+$rxf_dry_10$;
   -- ===== tests 40_patient_module_grants.sql =====
-  EXECUTE $rxf_dry_9$
+  EXECUTE $rxf_dry_11$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Privilege tests: with Supabase default privileges in place, the new objects expose only the intended grants.
@@ -742,9 +821,9 @@ select t.ok('signed-in users only have SELECT on the readable new tables (no ins
 
 reset role;
 
-$rxf_dry_9$;
+$rxf_dry_11$;
   -- ===== tests 50_core_grants.sql =====
-  EXECUTE $rxf_dry_10$
+  EXECUTE $rxf_dry_12$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Platform-wide privilege rules (20261030100000_core_grants_hardening). Written as general rules over every
@@ -915,9 +994,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_10$;
+$rxf_dry_12$;
   -- ===== tests 60_order_fulfilment.sql =====
-  EXECUTE $rxf_dry_11$
+  EXECUTE $rxf_dry_13$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- End-to-end chemist <-> distributor flow (issue #11 acceptance): chemist orders 10, distributor confirms 7,
@@ -1076,9 +1155,9 @@ select t.ok('every step was audited (submit, respond, set_rates, bill, 2 purchas
 
 reset role;
 
-$rxf_dry_11$;
+$rxf_dry_13$;
   -- ===== tests 70_prescriptions.sql =====
-  EXECUTE $rxf_dry_12$
+  EXECUTE $rxf_dry_14$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Prescription reading access and safety rules (existing tables from 20261028172216). Synthetic data only.
@@ -1151,9 +1230,9 @@ select t.ok('audit rows for prescription lines hold no medicine text',
 
 reset role;
 
-$rxf_dry_12$;
+$rxf_dry_14$;
   -- ===== tests 80_invites_returns.sql =====
-  EXECUTE $rxf_dry_13$
+  EXECUTE $rxf_dry_15$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Distributor invitations and chemist returns (20261030130000). Synthetic data only.
@@ -1254,9 +1333,9 @@ select t.ok('every invite and return step was audited',
 
 reset role;
 
-$rxf_dry_13$;
+$rxf_dry_15$;
   -- ===== tests 85_distributor_stock_safety.sql =====
-  EXECUTE $rxf_dry_14$
+  EXECUTE $rxf_dry_16$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Distributor stock sharing and order allocation safety. Synthetic rows only.
@@ -1477,9 +1556,9 @@ SELECT t.ok('stock sharing, import, order, reservation, cancellation and receipt
 
 reset role;
 
-$rxf_dry_14$;
+$rxf_dry_16$;
   -- ===== tests 90_uploads_care_verification.sql =====
-  EXECUTE $rxf_dry_15$
+  EXECUTE $rxf_dry_17$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Upload restrictions and doctor/hospital verification (20261030140000). Synthetic data only.
@@ -1539,9 +1618,9 @@ select t.ok('verify and unverify were audited without the note', (select count(*
 
 reset role;
 
-$rxf_dry_15$;
+$rxf_dry_17$;
   -- ===== tests 95_vital_check.sql =====
-  EXECUTE $rxf_dry_16$
+  EXECUTE $rxf_dry_18$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 
@@ -1590,9 +1669,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_16$;
+$rxf_dry_18$;
   -- ===== tests 97_care_announcements.sql =====
-  EXECUTE $rxf_dry_17$
+  EXECUTE $rxf_dry_19$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Access tests for doctor/hospital announcements. Synthetic users only; local throwaway DB.
@@ -1675,9 +1754,9 @@ select t.ok('ann: audit log records publish and withdraw with workspace',
 
 reset role;
 
-$rxf_dry_17$;
+$rxf_dry_19$;
   -- ===== tests 98_whatsapp_operations.sql =====
-  EXECUTE $rxf_dry_18$
+  EXECUTE $rxf_dry_20$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Access tests for WhatsApp Phase 1 (linking + acting as the linked person). Synthetic users; local throwaway DB.
@@ -1780,9 +1859,9 @@ select t.ok('wa: linking and unlinking are audited without the full number',
 
 reset role;
 
-$rxf_dry_18$;
+$rxf_dry_20$;
   -- ===== tests 99_owner_observations.sql =====
-  EXECUTE $rxf_dry_19$
+  EXECUTE $rxf_dry_21$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Focused security checks for the private owner improvement register.
@@ -1828,9 +1907,9 @@ select t.ok('owner observation policies exist', (
 
 reset role;
 
-$rxf_dry_19$;
+$rxf_dry_21$;
   -- ===== tests 99a_storage_bucket_parity.sql =====
-  EXECUTE $rxf_dry_20$
+  EXECUTE $rxf_dry_22$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Storage bucket parity (20261106173648). Bucket metadata only, no users needed.
@@ -1847,9 +1926,9 @@ select t.ok('every bucket is private and limits file types',
 
 reset role;
 
-$rxf_dry_20$;
+$rxf_dry_22$;
   -- ===== tests 99b_photo_desk_review.sql =====
-  EXECUTE $rxf_dry_21$
+  EXECUTE $rxf_dry_23$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Photo Desk second-person review (20261106200000). Synthetic data only.
@@ -1938,9 +2017,9 @@ select t.ok('authenticated cannot write review columns directly',
 
 reset role;
 
-$rxf_dry_21$;
+$rxf_dry_23$;
   -- ===== tests 99c_hide_internal_ids.sql =====
-  EXECUTE $rxf_dry_22$
+  EXECUTE $rxf_dry_24$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Signed-out visitors see the public directory but not internal account ids or editor notes (20261107030000).
@@ -1966,9 +2045,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_22$;
+$rxf_dry_24$;
   -- ===== tests 99d_claude_read_quota.sql =====
-  EXECUTE $rxf_dry_23$
+  EXECUTE $rxf_dry_25$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Per-shop Claude reading share (20261107114707). Synthetic data only.
@@ -2025,9 +2104,9 @@ select t.ok('shop B share untouched', not exists (select 1 from public.claude_re
 
 reset role;
 
-$rxf_dry_23$;
+$rxf_dry_25$;
   -- ===== tests 99e_patient_register.sql =====
-  EXECUTE $rxf_dry_24$
+  EXECUTE $rxf_dry_26$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Patient register (20261108064727). Synthetic data only.
@@ -2076,9 +2155,9 @@ select t.ok('unknown food habit refused', t.fails($$insert into public.patient_r
 
 reset role;
 
-$rxf_dry_24$;
+$rxf_dry_26$;
   -- ===== tests 99f_team_commands.sql =====
-  EXECUTE $rxf_dry_25$
+  EXECUTE $rxf_dry_27$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Team commands (20261108075106). Synthetic data only. S = staff of A, O = owner of A, X = owner of B.
@@ -2120,9 +2199,9 @@ select t.ok('cmd: owner deletes', (select count(*) = 0 from public.team_commands
 
 reset role;
 
-$rxf_dry_25$;
+$rxf_dry_27$;
   -- ===== tests 99g_hospital_departments.sql =====
-  EXECUTE $rxf_dry_26$
+  EXECUTE $rxf_dry_28$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Hospital departments, visits and orders (20261108140000). Synthetic data only.
@@ -2244,9 +2323,9 @@ select t.ok('owner sees all orders', (select count(*) = 2 from public.hospital_o
 
 reset role;
 
-$rxf_dry_26$;
+$rxf_dry_28$;
   -- ===== tests 99h_business_profile.sql =====
-  EXECUTE $rxf_dry_27$
+  EXECUTE $rxf_dry_29$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Universal Business & Customer apps, step 1 (20261109142001). Synthetic data only.
@@ -2330,9 +2409,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_27$;
+$rxf_dry_29$;
   -- ===== tests 99i_saved_items.sql =====
-  EXECUTE $rxf_dry_28$
+  EXECUTE $rxf_dry_30$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Save to Vault (20261109144006). Synthetic data only. A = owner, B = someone else, S = a business A joined.
@@ -2369,9 +2448,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_28$;
+$rxf_dry_30$;
   -- ===== tests 99j_wa_forward_to_save.sql =====
-  EXECUTE $rxf_dry_29$
+  EXECUTE $rxf_dry_31$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- WhatsApp forward-to-save (20261109153359). Synthetic data only. A = linked person, B = someone else (linked too).
@@ -2423,9 +2502,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_29$;
+$rxf_dry_31$;
   -- ===== tests 99k_orders_quotes.sql =====
-  EXECUTE $rxf_dry_30$
+  EXECUTE $rxf_dry_32$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Orders & Quotes (20261109161348). Synthetic data only.
@@ -2530,9 +2609,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_30$;
+$rxf_dry_32$;
   -- ===== tests 99l_catalog.sql =====
-  EXECUTE $rxf_dry_31$
+  EXECUTE $rxf_dry_33$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Business vault Catalog (20261128170630). Synthetic data only.
@@ -2621,9 +2700,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_31$;
+$rxf_dry_33$;
   -- ===== tests 99l_khata_accounts.sql =====
-  EXECUTE $rxf_dry_32$
+  EXECUTE $rxf_dry_34$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Synthetic, LOCAL ONLY. Staged migration must be included by INCLUDE_PENDING=1.
@@ -2725,9 +2804,9 @@ select t.ok('khata SELECT-only grants match every new table policy',not exists(s
 
 reset role;
 
-$rxf_dry_32$;
+$rxf_dry_34$;
   -- ===== tests 99m_patient_medicine_times.sql =====
-  EXECUTE $rxf_dry_33$
+  EXECUTE $rxf_dry_35$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Patient medicine times + dose log (20261119050000). Synthetic data only.
@@ -2774,9 +2853,9 @@ select t.ok('deleting the medicine removes its doses', (select count(*) = 0 from
 
 reset role;
 
-$rxf_dry_33$;
+$rxf_dry_35$;
   -- ===== tests 99n_patient_typed_readings.sql =====
-  EXECUTE $rxf_dry_34$
+  EXECUTE $rxf_dry_36$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Typed / spoken sugar and BP readings (20261119070000). Synthetic data only.
@@ -2815,9 +2894,9 @@ select t.ok('another patient sees none of it', (select count(*) = 0 from public.
 
 reset role;
 
-$rxf_dry_34$;
+$rxf_dry_36$;
   -- ===== tests 99o_patient_appointments.sql =====
-  EXECUTE $rxf_dry_35$
+  EXECUTE $rxf_dry_37$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Patient appointments (20261119090000). Synthetic data only.
@@ -2853,9 +2932,9 @@ select t.ok('owner can delete', (select count(*) = 1 from public.patient_appoint
 
 reset role;
 
-$rxf_dry_35$;
+$rxf_dry_37$;
   -- ===== tests 99p_patient_profile.sql =====
-  EXECUTE $rxf_dry_36$
+  EXECUTE $rxf_dry_38$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Patient profile (20261119110000). Synthetic data only.
@@ -2890,9 +2969,9 @@ select t.ok('another person changed nothing', (select count(*) = 1 and bool_and(
 
 reset role;
 
-$rxf_dry_36$;
+$rxf_dry_38$;
   -- ===== tests 99q_patient_caregivers.sql =====
-  EXECUTE $rxf_dry_37$
+  EXECUTE $rxf_dry_39$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Caregiver link (20261119130000). Synthetic data only. P = patient, C = caregiver, X = stranger.
@@ -2955,9 +3034,9 @@ select t.ok('patient cannot accept own invite', t.fails($$select public.accept_c
 
 reset role;
 
-$rxf_dry_37$;
+$rxf_dry_39$;
   -- ===== tests 99r_push_reminders.sql =====
-  EXECUTE $rxf_dry_38$
+  EXECUTE $rxf_dry_40$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Phone reminders (20261119150000). Synthetic data only.
@@ -2983,9 +3062,9 @@ select t.ok('owner can turn reminders off (delete)', (select count(*) = 0 from p
 
 reset role;
 
-$rxf_dry_38$;
+$rxf_dry_40$;
   -- ===== tests 99s_business_plans.sql =====
-  EXECUTE $rxf_dry_39$
+  EXECUTE $rxf_dry_41$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Free / Premium plan per business (20261120073000). Synthetic data only.
@@ -3028,9 +3107,9 @@ select t.ok('plan changes are audited', (select count(*) from public.audit_logs 
 
 reset role;
 
-$rxf_dry_39$;
+$rxf_dry_41$;
   -- ===== tests 99t_owner_find_capture_photos.sql =====
-  EXECUTE $rxf_dry_40$
+  EXECUTE $rxf_dry_42$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Owners find staff photos (20261120090000). Synthetic data only.
@@ -3073,9 +3152,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_40$;
+$rxf_dry_42$;
   -- ===== tests 99u_care_transport.sql =====
-  EXECUTE $rxf_dry_41$
+  EXECUTE $rxf_dry_43$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Patient transport listings (20261120110000). Synthetic data only.
@@ -3094,9 +3173,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_41$;
+$rxf_dry_43$;
   -- ===== tests 99v_transport_trips.sql =====
-  EXECUTE $rxf_dry_42$
+  EXECUTE $rxf_dry_44$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Transport trip requests (20261121060000). Synthetic data only.
@@ -3126,9 +3205,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_42$;
+$rxf_dry_44$;
   -- ===== tests 99w_transport_trip_live_location.sql =====
-  EXECUTE $rxf_dry_43$
+  EXECUTE $rxf_dry_45$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Live trip location (20261121100000). Synthetic data only.
@@ -3156,9 +3235,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_43$;
+$rxf_dry_45$;
   -- ===== tests 99x_transport_driver_announcements.sql =====
-  EXECUTE $rxf_dry_44$
+  EXECUTE $rxf_dry_46$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Driver announcements (20261121120000). Synthetic data only.
@@ -3191,9 +3270,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_44$;
+$rxf_dry_46$;
   -- ===== tests 99y_transport_no_login.sql =====
-  EXECUTE $rxf_dry_45$
+  EXECUTE $rxf_dry_47$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Karimnagar Auto without sign-in (20261121130000). Synthetic data only. Visitors (anon) act through ka_* functions.
@@ -3228,9 +3307,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_45$;
+$rxf_dry_47$;
   -- ===== tests 99z_transport_members.sql =====
-  EXECUTE $rxf_dry_46$
+  EXECUTE $rxf_dry_48$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Karimnagar Auto members (20261121140000). Synthetic data only.
@@ -3261,9 +3340,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_46$;
+$rxf_dry_48$;
   -- ===== tests 99za_patient_custom_reminders.sql =====
-  EXECUTE $rxf_dry_47$
+  EXECUTE $rxf_dry_49$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Custom medicine reminders (20261121132928). Synthetic data only.
@@ -3295,9 +3374,9 @@ select t.ok('another patient changed nothing', (select remind_note is null from 
 
 reset role;
 
-$rxf_dry_47$;
+$rxf_dry_49$;
   -- ===== tests 99zb_wa_contact_segment.sql =====
-  EXECUTE $rxf_dry_48$
+  EXECUTE $rxf_dry_50$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- WhatsApp front desk segment (20261122060544). Synthetic numbers only.
@@ -3309,9 +3388,9 @@ select t.ok('signed-in users still cannot read WhatsApp contacts', not has_table
 
 reset role;
 
-$rxf_dry_48$;
+$rxf_dry_50$;
   -- ===== tests 99zc_business_customer_vault.sql =====
-  EXECUTE $rxf_dry_49$
+  EXECUTE $rxf_dry_51$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Customer vaults opened by a business (20261123023313). Synthetic data only.
@@ -3442,9 +3521,9 @@ select t.ok('cbv: clients have no write grants', not has_table_privilege('authen
 
 reset role;
 
-$rxf_dry_49$;
+$rxf_dry_51$;
   -- ===== tests 99zd_security_followup.sql =====
-  EXECUTE $rxf_dry_50$
+  EXECUTE $rxf_dry_52$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Security follow-up (20261125095054 + 20261125102048). Synthetic data only.
@@ -3497,9 +3576,9 @@ select t.ok('sf: owner changes status', (select status from public.bs_requests w
 
 reset role;
 
-$rxf_dry_50$;
+$rxf_dry_52$;
   -- ===== tests 99zd_seva_directory.sql =====
-  EXECUTE $rxf_dry_51$
+  EXECUTE $rxf_dry_53$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Fingertip Seva directory (20261123113814). Synthetic data only.
@@ -3533,9 +3612,9 @@ select t.ok('location rounded', exists (select 1 from public.seva_members where 
 
 reset role;
 
-$rxf_dry_51$;
+$rxf_dry_53$;
   -- ===== tests 99ze_seva_generic.sql =====
-  EXECUTE $rxf_dry_52$
+  EXECUTE $rxf_dry_54$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Fingertip Seva generic kinds (20261123132122). Synthetic data only.
@@ -3573,9 +3652,9 @@ select t.ok('medicine item refused by catalog check', t.fails($$insert into publ
 
 reset role;
 
-$rxf_dry_52$;
+$rxf_dry_54$;
   -- ===== tests 99zf_seva_open.sql =====
-  EXECUTE $rxf_dry_53$
+  EXECUTE $rxf_dry_55$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Fingertip Seva open catalog (20261123133619). Synthetic data only.
@@ -3604,9 +3683,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_53$;
+$rxf_dry_55$;
   -- ===== tests 99zg_seva_whatsapp.sql =====
-  EXECUTE $rxf_dry_54$
+  EXECUTE $rxf_dry_56$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Fingertip Seva on WhatsApp (20261123144108). Synthetic data only. Calls run as the owner role; grants checked below.
@@ -3652,9 +3731,9 @@ select t.ok('via must be web or whatsapp', t.fails($$update public.seva_members 
 
 reset role;
 
-$rxf_dry_54$;
+$rxf_dry_56$;
   -- ===== tests 99zh_bharosearch_shops.sql =====
-  EXECUTE $rxf_dry_55$
+  EXECUTE $rxf_dry_57$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- BharoSearch shops: admin creates, owner edits own only, public reads active, medicine refused per product.
@@ -3723,9 +3802,9 @@ select t.ok('bs visitor cannot see customers', t.fails('select 1 from public.bs_
 
 reset role;
 
-$rxf_dry_55$;
+$rxf_dry_57$;
   -- ===== tests 99zi_bs_whatsapp_shops.sql =====
-  EXECUTE $rxf_dry_56$
+  EXECUTE $rxf_dry_58$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- BharoSearch shops on WhatsApp (20261125180841, file was 20261125140000). Synthetic data only. Bot calls run as the owner role (= service role
@@ -3798,9 +3877,9 @@ select t.ok('wa_pending accepts shop step', t.rows($$select 1 from pg_constraint
 
 reset role;
 
-$rxf_dry_56$;
+$rxf_dry_58$;
   -- ===== tests 99zj_wa_guard.sql =====
-  EXECUTE $rxf_dry_57$
+  EXECUTE $rxf_dry_59$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- WhatsApp scam guard (20261126183000_wa_guard). Synthetic numbers only.
@@ -3869,9 +3948,9 @@ select t.ok('owner-added row is marked owner', (select source from public.wa_gua
 
 reset role;
 
-$rxf_dry_57$;
+$rxf_dry_59$;
   -- ===== tests 99zk_match_skeleton.sql =====
-  EXECUTE $rxf_dry_58$
+  EXECUTE $rxf_dry_60$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Match skeleton (20261127050000_match_skeleton). Synthetic people only.
@@ -4047,9 +4126,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_58$;
+$rxf_dry_60$;
   -- ===== tests 99zl_match_resume.sql =====
-  EXECUTE $rxf_dry_59$
+  EXECUTE $rxf_dry_61$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Match resume, firm card, codes, files (20261127120000_match_resume). Synthetic people only.
@@ -4124,9 +4203,9 @@ select t.ok('mx-files bucket is private', (select not public from storage.bucket
 
 reset role;
 
-$rxf_dry_59$;
+$rxf_dry_61$;
   -- ===== tests 99zm_match_bot_vault.sql =====
-  EXECUTE $rxf_dry_60$
+  EXECUTE $rxf_dry_62$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Jobs pages through the bot + Vault handoff (20261127150000_match_bot_vault). Synthetic people only.
@@ -4162,9 +4241,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_60$;
+$rxf_dry_62$;
   -- ===== tests 99zn_wa_vault_files.sql =====
-  EXECUTE $rxf_dry_61$
+  EXECUTE $rxf_dry_63$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- WhatsApp-only Vault part 1 (20261127163701_wa_vault_files). Synthetic data only.
@@ -4238,9 +4317,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_61$;
+$rxf_dry_63$;
   -- ===== tests 99zo_wa_vault_quick.sql =====
-  EXECUTE $rxf_dry_62$
+  EXECUTE $rxf_dry_64$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- WhatsApp Vault v23 helpers (20261128000000_wa_vault_quick). Synthetic data only; runs after 99zn (same users).
@@ -4287,9 +4366,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_62$;
+$rxf_dry_64$;
   -- ===== tests 99zp_wa_go_links.sql =====
-  EXECUTE $rxf_dry_63$
+  EXECUTE $rxf_dry_65$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Signed-in hand-off links (20261129130634_wa_go_links). Synthetic data only; runs after 99zn/99zo (same users).
@@ -4340,9 +4419,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_63$;
+$rxf_dry_65$;
   -- ===== tests 99zq_wa_go_vault_paths.sql =====
-  EXECUTE $rxf_dry_64$
+  EXECUTE $rxf_dry_66$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Hand-off links to the Vault role pages (20261129155149_wa_go_vault_paths). Runs after 99zp (same users).
@@ -4364,9 +4443,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_64$;
+$rxf_dry_66$;
   -- ===== tests 99zr_wa_chemist_desk.sql =====
-  EXECUTE $rxf_dry_65$
+  EXECUTE $rxf_dry_67$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Chemist / distributor desk in WhatsApp (20261129182311_wa_chemist_desk, bot v35). Synthetic data only.
@@ -4455,9 +4534,9 @@ delete from public.wa_pending where wa_number = '919000008001';
 
 reset role;
 
-$rxf_dry_65$;
+$rxf_dry_67$;
   -- ===== tests 99zs_learn_teach.sql =====
-  EXECUTE $rxf_dry_66$
+  EXECUTE $rxf_dry_68$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Learn & Teach (20261130094117_learn_teach). Synthetic people only.
@@ -4586,9 +4665,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_66$;
+$rxf_dry_68$;
   -- ===== tests 99zt_learn_teach_kids.sql =====
-  EXECUTE $rxf_dry_67$
+  EXECUTE $rxf_dry_69$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Teachers for Kids' Corner (20261130160000_learn_teach_kids). Synthetic people only.
@@ -4635,9 +4714,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_67$;
+$rxf_dry_69$;
   -- ===== tests 99zu_circles_v2.sql =====
-  EXECUTE $rxf_dry_68$
+  EXECUTE $rxf_dry_70$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Circles v2 (20261202120000_circles_v2). Synthetic people only.
@@ -4747,9 +4826,9 @@ select t.ok('c2: no direct table writes', t.fails($$update public.gr_members set
 
 reset role;
 
-$rxf_dry_68$;
+$rxf_dry_70$;
   -- ===== tests 99zu_learn_teach_bot.sql =====
-  EXECUTE $rxf_dry_69$
+  EXECUTE $rxf_dry_71$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Learn & Teach in WhatsApp (20261130170000_learn_teach_bot). Synthetic numbers and people only.
@@ -4813,9 +4892,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_69$;
+$rxf_dry_71$;
   -- ===== tests 99zv_temple_screen.sql =====
-  EXECUTE $rxf_dry_70$
+  EXECUTE $rxf_dry_72$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Temple Doorway screen (20261130141821_temple_screen). Synthetic numbers only.
@@ -4922,9 +5001,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_70$;
+$rxf_dry_72$;
   -- ===== tests 99zw_temple_decor.sql =====
-  EXECUTE $rxf_dry_71$
+  EXECUTE $rxf_dry_73$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Temple Doorway "Decorate & share" (20261201031816_temple_decor). Synthetic numbers only.
@@ -4979,9 +5058,9 @@ select t.ok('td: deleting the event removes its decor and photo rows',
 
 reset role;
 
-$rxf_dry_71$;
+$rxf_dry_73$;
   -- ===== tests 99zx_temple_pujari.sql =====
-  EXECUTE $rxf_dry_72$
+  EXECUTE $rxf_dry_74$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Temple Doorway Pujari (20261201121000_temple_pujari). Synthetic numbers only.
@@ -5039,9 +5118,9 @@ select t.ok('pj: deleting people clears their Pujari rows and the temple', not e
 
 reset role;
 
-$rxf_dry_72$;
+$rxf_dry_74$;
   -- ===== tests 99zy_temple_space_stories_rights.sql =====
-  EXECUTE $rxf_dry_73$
+  EXECUTE $rxf_dry_75$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Sanatana AI temple stories and photo rights (20261203124234). Synthetic numbers only.
@@ -5083,9 +5162,9 @@ select t.ok('sm: and shows as a temple photo with its rights',
 
 reset role;
 
-$rxf_dry_73$;
+$rxf_dry_75$;
   -- ===== tests 99zz_temple_space_kshetra.sql =====
-  EXECUTE $rxf_dry_74$
+  EXECUTE $rxf_dry_76$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Sanatana AI nationwide centres (20261203132635). Synthetic numbers only.
@@ -5119,9 +5198,9 @@ select t.ok('sk: show brings it back', jsonb_array_length(public.temple_space_ks
 
 reset role;
 
-$rxf_dry_74$;
+$rxf_dry_76$;
   -- ===== tests 99zza_ananda_rooms.sql =====
-  EXECUTE $rxf_dry_75$
+  EXECUTE $rxf_dry_77$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Ananda Vedika rooms (20261203150426). Synthetic numbers only: 919000090001 host, 919000090002 guest, 919000090003 stranger.
@@ -5161,9 +5240,9 @@ select t.ok('ar: creating a room purges expired ones', not exists (select 1 from
 
 reset role;
 
-$rxf_dry_75$;
+$rxf_dry_77$;
   -- ===== tests 99zzb_rx_desk.sql =====
-  EXECUTE $rxf_dry_76$
+  EXECUTE $rxf_dry_78$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Rx Desk delegation + benefits (20261204180240). Synthetic data only.
@@ -5281,9 +5360,9 @@ select t.ok('anon cannot execute any rxd_ function', not exists (
 
 reset role;
 
-$rxf_dry_76$;
+$rxf_dry_78$;
   -- ===== tests 99zzc_rxd_shop_ai.sql =====
-  EXECUTE $rxf_dry_77$
+  EXECUTE $rxf_dry_79$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Rx Desk AI (20261205100000_rxd_shop_ai). Synthetic data only.
@@ -5440,9 +5519,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_77$;
+$rxf_dry_79$;
   -- ===== tests 99zzc_special_wa_stop_once.sql =====
-  EXECUTE $rxf_dry_78$
+  EXECUTE $rxf_dry_80$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Weekly special-category WhatsApp count (20261205090000): STOP is respected and a chemist is handed over once.
@@ -5490,9 +5569,9 @@ select t.ok('special weekly: only service role may call it',
 
 reset role;
 
-$rxf_dry_78$;
+$rxf_dry_80$;
   -- ===== tests 99zzd_sanatani_roles_library.sql =====
-  EXECUTE $rxf_dry_79$
+  EXECUTE $rxf_dry_81$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- AI for Sanatani (20261205120000, issue #593): delegated temple roles and Knowledge Library search. Synthetic data only.
@@ -5571,9 +5650,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_79$;
+$rxf_dry_81$;
   -- ===== tests 99zzd_wa_go_rx_desk.sql =====
-  EXECUTE $rxf_dry_80$
+  EXECUTE $rxf_dry_82$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Chemist AI hand-off link to Rx Desk (20261205110000_wa_go_rx_desk). Runs after 99zp/99zq (same users).
@@ -5590,9 +5669,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_80$;
+$rxf_dry_82$;
   -- ===== tests 99zze_temple_central_help.sql =====
-  EXECUTE $rxf_dry_81$
+  EXECUTE $rxf_dry_83$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Central help queue (20261206120000): complaints without a temple reach central editors. Synthetic data only.
@@ -5638,9 +5717,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_81$;
+$rxf_dry_83$;
   -- ===== tests 99zzf_sanatani_consultations.sql =====
-  EXECUTE $rxf_dry_82$
+  EXECUTE $rxf_dry_84$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Sanatani Consultations (20261206130000). Synthetic data only.
@@ -5727,9 +5806,9 @@ select t.ok('consult: editor can hide it', public.sc_public('vastu-rao') is null
 
 reset role;
 
-$rxf_dry_82$;
+$rxf_dry_84$;
   -- ===== tests 99zzg_app_testers.sql =====
-  EXECUTE $rxf_dry_83$
+  EXECUTE $rxf_dry_85$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Tester switch (20261207092949_app_testers). Synthetic data only.
@@ -5776,9 +5855,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_83$;
+$rxf_dry_85$;
   -- ===== tests 99zzg_bz_live_voice.sql =====
-  EXECUTE $rxf_dry_84$
+  EXECUTE $rxf_dry_86$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- BX-2 live voice daily cap (20261207062444_bz_live_voice_usage, LIVE 7 Dec 2026). Synthetic businesses only.
@@ -5805,9 +5884,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_84$;
+$rxf_dry_86$;
   -- ===== tests 99zzh_bz_app_owners.sql =====
-  EXECUTE $rxf_dry_85$
+  EXECUTE $rxf_dry_87$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- 🟩 BX businesses run from the app (20261207112123_bz_app_owners, LIVE 7 Dec 2026). Synthetic data only.
@@ -5895,9 +5974,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_85$;
+$rxf_dry_87$;
   -- ===== tests 99zzh_preorder_responses.sql =====
-  EXECUTE $rxf_dry_86$
+  EXECUTE $rxf_dry_88$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Patient Connect answers (20261207122342_preorder_responses). Synthetic data only.
@@ -5962,9 +6041,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_86$;
+$rxf_dry_88$;
   -- ===== tests 99zzi_bz_self_service.sql =====
-  EXECUTE $rxf_dry_87$
+  EXECUTE $rxf_dry_89$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- 🟩 BX self-service (20261207122452_bz_self_service). Synthetic data only.
@@ -6055,9 +6134,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_87$;
+$rxf_dry_89$;
   -- ===== tests 99zzi_wa_biz_bot.sql =====
-  EXECUTE $rxf_dry_88$
+  EXECUTE $rxf_dry_90$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Business menu in WhatsApp (20261207120000_wa_biz_bot, Dept 02). Synthetic data only.
@@ -6142,9 +6221,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_88$;
+$rxf_dry_90$;
   -- ===== tests 99zzj_temple_pujari_circle.sql =====
-  EXECUTE $rxf_dry_89$
+  EXECUTE $rxf_dry_91$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Pujari's devotee circle (20261208031325). Synthetic numbers only.
@@ -6199,9 +6278,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_89$;
+$rxf_dry_91$;
   -- ===== tests 99zzk_shop_hours.sql =====
-  EXECUTE $rxf_dry_90$
+  EXECUTE $rxf_dry_92$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Shop open / closed status (20261208060825_shop_hours). Synthetic users and shops only.
@@ -6313,9 +6392,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_90$;
+$rxf_dry_92$;
   -- ===== tests 99zzk_temple_groups.sql =====
-  EXECUTE $rxf_dry_91$
+  EXECUTE $rxf_dry_93$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Temple Circles groups (20261208060648). Synthetic numbers only.
@@ -6418,9 +6497,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_91$;
+$rxf_dry_93$;
   -- ===== tests 99zzl_temple_groups_bot.sql =====
-  EXECUTE $rxf_dry_92$
+  EXECUTE $rxf_dry_94$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Temple Circles groups in the WhatsApp bot (20261210013608, reserved as 20261209120000). Synthetic numbers only.
@@ -6476,9 +6555,42 @@ select t.ok('bot groups: the page entry still works through the device key', (se
 
 reset role;
 
-$rxf_dry_92$;
+$rxf_dry_94$;
+  -- ===== tests 99zzl_wa_shop_hours.sql =====
+  EXECUTE $rxf_dry_95$
+reset role;
+select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
+-- Shop status in WhatsApp (20261210120000_wa_shop_hours). Reuses 99zzk's synthetic shop and customers.
+-- PC = joined customer (linked number 919000005404), PL = customer who left (919000005405), unlinked number 919000005499.
+reset role;
+insert into public.wa_links(user_id, wa_number) values
+  ('00000000-0000-0000-0000-00000005a004', '919000005404'),
+  ('00000000-0000-0000-0000-00000005a005', '919000005405');
+update public.shop_hours set now_state = null, now_until = null where business_id = '10000000-0000-0000-0000-0000005a000a';
+
+select t.as_user('00000000-0000-0000-0000-00000005a004');
+select t.ok('wsh: signed-in people cannot call it', t.fails($$select * from public.wa_my_shops_hours('919000005404')$$));
+select t.as_user(null);
+select t.ok('wsh: visitors cannot call it', t.fails($$select * from public.wa_my_shops_hours('919000005404')$$));
+
+reset role;
+set role service_role;
+select t.ok('wsh: joined customer gets the shop name and hours',
+  (select count(*) = 1 and min(shop_name) = 'ZZ Hours Chemist' and bool_and(opens = '09:00' and closes = '22:00')
+     from public.wa_my_shops_hours('919000005404')));
+select t.ok('wsh: customer who left gets nothing', (select count(*) = 0 from public.wa_my_shops_hours('919000005405')));
+select t.ok('wsh: unlinked number gets nothing, no error', (select count(*) = 0 from public.wa_my_shops_hours('919000005499')));
+reset role;
+update public.shop_hours set now_state = 'closed', now_until = now() - interval '1 minute' where business_id = '10000000-0000-0000-0000-0000005a000a';
+set role service_role;
+select t.ok('wsh: an old closed-now mark is not shown', (select bool_and(now_state is null) from public.wa_my_shops_hours('919000005404')));
+reset role;
+
+reset role;
+
+$rxf_dry_95$;
   -- ===== tests 99zzn_chemist_codes.sql =====
-  EXECUTE $rxf_dry_93$
+  EXECUTE $rxf_dry_96$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Chemist activation codes (20261208140000_chemist_codes). Synthetic data only.
@@ -6560,9 +6672,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_93$;
+$rxf_dry_96$;
   -- ===== summary =====
-  EXECUTE $rxf_dry_94$
+  EXECUTE $rxf_dry_97$
 
 reset role;
 do $s$
@@ -6574,6 +6686,6 @@ begin
   raise exception 'DRY RUN FINISHED (all changes rolled back): % passed, % failed. Failures: %', p, f, fails;
 end $s$;
 
-$rxf_dry_94$;
+$rxf_dry_97$;
 END
 $rxf_dry$;

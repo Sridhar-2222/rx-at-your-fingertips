@@ -2,6 +2,7 @@
 // with the name, then four big doors (సనాతని, తీర్థయాత్రలు, మన గుడి, పూజారి స్పేస్) holding every screen, a seated priest
 // below that never covers a control, the demo strip and footer. Every screen has its own palette (lib/sanatana.ts).
 // Devotee screens are in space-views.tsx, Pujari Space in space-pujari.tsx. All rules are enforced in the database.
+import { topicOf } from "@/lib/sanatana-topics";
 import { defaultTemple, keepTemplePick, readTemplePick } from "@/lib/temple-pick";
 import { wearRoleApp } from "@/lib/role-apps";
 import { Component, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
@@ -21,6 +22,11 @@ import {
   BRAND,
   DEMO_COPY,
   DOORS,
+  HOME_BOXES,
+  BUILD_STAMP,
+  HOME_TITLE,
+  TEAL,
+  type HomeTarget,
   OTHERS_BLOCK,
   TITLES,
   doorOf,
@@ -45,12 +51,12 @@ import {
   OthersView,
   PilgrimageView,
   SpecialView,
+  TopicView,
   SupportView,
   TemplesView,
 } from "./space-views";
 import { PujariView } from "./space-pujari";
 import { CentralHelpPanel, LibrarySearch, LocationShare, RolesPanel, SignInBox, VoiceBar } from "./space-app-tools";
-import { JeevanaView } from "./space-reference";
 import { CircleCard } from "./space-circle";
 import { AskTemple } from "./space-ask";
 import { GroupsView } from "./space-groups";
@@ -374,7 +380,7 @@ export function SpaceScreen() {
               {view === "kshetras" && (
                 <TemplesView pub={pub} go={go} keyId={key} temples={temples.data?.temples ?? []} act={act} initial="national" />
               )}
-              {view === "live" && <LiveView pub={pub} />}
+              {view === "live" && <LiveView pub={pub} go={go} />}
               {view === "sadhana" && <SadhanaView pub={pub} />}
               {view === "seva" && (
                 <SevaView
@@ -392,7 +398,7 @@ export function SpaceScreen() {
               {view === "devotees" && (
                 <DevoteesView pub={pub} me={me.data} signedIn={!!key} act={act} />
               )}
-              {view === "jeevana" && <JeevanaView />}
+              {topicOf(view) && <TopicView topic={topicOf(view)!} />}
               {view === "knowledge" && (
                 <>
                   <LibrarySearch />
@@ -620,138 +626,43 @@ function Home({
   banner: ReactNode;
   onSignOut: () => void;
 }) {
+  // Revised design (10 Dec 2026): dark calm teal, four boxes only, no yellow. Ask/priest/events/circle cards left Home;
+  // their code and data stay (ask, banner, events, name are still passed in but not drawn here).
+  void ask; void banner; void events; void name; void liveCount; void isAdmin;
+  const open = (t: HomeTarget) => (t.href ? window.location.assign(t.href) : go(t.view!));
+  const small = "flex min-h-12 items-center justify-center rounded-xl px-2 text-center text-sm font-semibold leading-tight text-white";
+  const grid = (n: number) => (n === 4 ? "grid-cols-2" : n === 2 ? "grid-cols-2" : "grid-cols-3");
   return (
-    <div
-      className="mx-auto max-w-3xl px-3 pt-4"
-      style={{
-        backgroundImage:
-          "radial-gradient(ellipse at 50% 0%, rgba(255,255,255,.65), transparent 60%), repeating-linear-gradient(90deg, rgba(120,104,78,.05) 0 2px, transparent 2px 46px)",
-      }}
-    >
-      {/* Scene: the gold arch with the name, then the four doors. The priest sits on the floor below, never over a button. */}
-      <div
-        className="rounded-3xl px-2 pb-3 pt-3"
-        style={{
-          backgroundImage:
-            "radial-gradient(circle at 0% 45%, rgba(150,170,90,.35), transparent 30%), radial-gradient(circle at 100% 30%, rgba(150,170,90,.3), transparent 30%), linear-gradient(180deg,#fbf3e0 0%,#f7e9c9 100%)",
-        }}
-      >
-        <div className="mx-auto w-full max-w-[460px]">
-          <div className="rounded-t-[56px] p-1.5" style={{ background: GOLD }}>
-            <div
-              className="rounded-t-[50px] px-4 pb-2 pt-2 text-center text-[#fbeccb] shadow-[inset_0_0_0_1px_rgba(255,236,170,.4)]"
-              style={{ background: TONE.maroon }}
-            >
-              <div aria-hidden className="text-xl leading-none">
-                ॐ
-              </div>
-              <h1 className="font-display text-[40px] font-bold leading-tight sm:text-6xl" lang="en">
-                {BRAND.en}
-              </h1>
-            </div>
-          </div>
-          <Doors go={go} />
-        </div>
-      </div>
-      <SpecialEvents events={events} go={go} />
-      {onSignIn && (
-        <button
-          type="button"
-          data-testid="home-sign-in"
-          onClick={onSignIn}
-          className="mt-3 min-h-11 w-full rounded-xl border-2 border-[#8a5a1c] bg-[#fbf3de] px-3 text-sm font-semibold text-[#4a1a12]"
-        >
-          🔑 సైన్ ఇన్ (ప్రార్థన, ఆశీర్వాదం, మీ గుడి కోసం)
-        </button>
-      )}
-      <div className="mt-3">{ask}</div>
-
-      {/* Steps: priest seated diagonally at the left (phones), greeting and today's live status at the right. */}
-      <div className="relative mt-3 flex min-h-[150px] items-end gap-2 rounded-2xl bg-[linear-gradient(180deg,#eadfc6,#d3c2a0)] px-2 sm:min-h-0">
-        <img
-          src="/sanatana-pujari.webp"
-          alt=""
-          width={336}
-          height={504}
-          className="pointer-events-none -mb-1 w-[112px] shrink-0 drop-shadow-md"
-        />
-        <div className="flex-1 space-y-2 pb-3">
-          <p className="text-lg font-semibold">
-            {signedIn ? `నమస్కారం${name ? `, ${name}` : ""} 🙏` : "నమస్కారం 🙏"}
-          </p>
-          {liveCount > 0 ? (
-            <button
-              onClick={() => go("live")}
-              className="min-h-12 w-full rounded-xl bg-[#5a1a22] px-3 text-left font-semibold text-[#f5e3d6]"
-            >
-              <span className="mr-1 rounded bg-red-700 px-1.5 py-0.5 text-xs text-white">LIVE</span>{" "}
-              ఇప్పుడు ప్రత్యక్ష దర్శనం
-            </button>
+    <div className="min-h-screen px-3 pb-6 pt-4" style={{ background: TEAL.bg, color: TEAL.icon }}>
+      <div className="mx-auto max-w-md">
+        <div className="flex items-center justify-between gap-2">
+          <h1 className="font-display text-3xl font-bold" lang="en">{HOME_TITLE}</h1>
+          {signedIn ? (
+            <button type="button" onClick={onSignOut} className="min-h-11 rounded-full border border-[#3B1A10]/40 bg-[#FDF1E3] px-3 text-sm">సైన్ అవుట్</button>
           ) : (
-            <p className="text-sm opacity-75">
-              🪔 ఈ రోజు సేవలు, దర్శనం చూడటానికి “మన గుడి” నొక్కండి
-            </p>
-          )}
-          {/* Pujari at the centre (8 Dec 2026): the Pujari opens his control; a devotee opens his temple's page.
-              The WhatsApp sign-in sits once, in the sign-in box below (bug B2). */}
-          <button
-            onClick={() => go(isAdmin ? "pujari" : "temples")}
-            className="min-h-12 w-full rounded-xl border-2 border-[#8a5a1c] bg-[#fbf3de] px-3 text-left font-semibold text-[#4a1a12]"
-          >
-            {isAdmin ? "🔱 పూజారి గారూ — మీ పూజారి స్పేస్" : "🛕 నా గుడి — పూజారి ప్రకటనలు, కార్యక్రమాలు, ఫొటోలు"}
-          </button>
-        </div>
-      </div>
-
-      <div className="mt-3 space-y-3">
-        {banner}
-        {/* Membership strip (design pack page 1) — opens the membership details. */}
-        <button
-          onClick={() => go("membership")}
-          className="grid w-full grid-cols-2 divide-x divide-[#e9d9bd]/40 rounded-2xl p-1.5 text-left"
-          style={{ background: STONE }}
-        >
-          <span className="col-span-2 rounded-xl bg-[#6b2328] px-3 py-3 text-[#f1e2c6]">
-            <span className="block text-lg font-bold">{DEMO_COPY.homeTitle}</span>
-            <span className="block text-sm">{DEMO_COPY.homeSub}</span>
-          </span>
-        </button>
-        <div className="flex flex-wrap justify-center gap-2 text-sm">
-          <button
-            onClick={() => go(OTHERS_BLOCK.id)}
-            className="min-h-11 rounded-full border border-[#cdbfa3] bg-[#faf7f0] px-4 font-semibold"
-          >
-            {OTHERS_BLOCK.icon} {OTHERS_BLOCK.te}
-          </button>
-          {isAdmin && (
-            <a
-              href="/sanatana-drive"
-              className="inline-flex min-h-11 items-center rounded-full border border-[#cdbfa3] bg-[#faf7f0] px-4 font-semibold"
-            >
-              📁 Google Drive
-            </a>
-          )}
-          <button
-            onClick={() => window.location.reload()}
-            className="min-h-11 rounded-full border border-[#cdbfa3] bg-[#faf7f0] px-4 font-semibold"
-          >
-            🔄 రిఫ్రెష్
-          </button>
-          <button
-            onClick={() => go("support")}
-            className="min-h-11 rounded-full border border-[#cdbfa3] bg-[#faf7f0] px-4 font-semibold"
-          >
-            🛟 సహాయం
-          </button>
-          {signedIn && (
-            <button onClick={onSignOut} className="min-h-11 rounded-full px-4 underline opacity-75">
-              సైన్ అవుట్
-            </button>
+            onSignIn && <button type="button" data-testid="home-sign-in" onClick={onSignIn} className="min-h-11 rounded-full border border-[#3B1A10]/40 bg-[#FDF1E3] px-3 text-sm">సైన్ ఇన్</button>
           )}
         </div>
-        <p className="px-2 pb-2 text-center text-sm leading-relaxed opacity-85">
-          {DEMO_COPY.footer}
-        </p>
+        <div className="mt-4 space-y-3" role="group" aria-label="Temple">
+          {HOME_BOXES.map((b) => (
+            <section key={b.id} data-testid={`box-${b.id}`} className="rounded-2xl p-3 shadow" style={{ background: TEAL.card }}>
+              <button type="button" onClick={() => open(b.main)} className="block min-h-16 w-full rounded-xl px-2 py-2 text-left" data-testid={`box-main-${b.id}`}>
+                <span className="block font-display text-2xl font-bold [overflow-wrap:anywhere]" style={{ color: TEAL.icon }}>{b.te}</span>
+              </button>
+              {b.small.length > 0 && (
+                <p className="px-2 pb-1 text-sm leading-relaxed" style={{ color: TEAL.icon }} data-testid={`lines-${b.id}`}>
+                  {b.small.map((x, i) => (
+                    <span key={x.te}>
+                      {i > 0 && <span aria-hidden className="opacity-60"> · </span>}
+                      <button type="button" onClick={() => open(x.to)} className="min-h-9 py-1 text-sm" style={{ color: TEAL.icon }}>{x.te}</button>
+                    </span>
+                  ))}
+                </p>
+              )}
+            </section>
+          ))}
+        </div>
+        <p className="mt-4 text-center text-xs" data-testid="build-stamp" style={{ color: TEAL.icon }}>{BUILD_STAMP}</p>
       </div>
     </div>
   );
