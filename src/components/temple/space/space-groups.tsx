@@ -543,7 +543,7 @@ function TripPlaces({ g, keyId, say }: { g: Group; keyId: string; say: Say }) {
             );
           }}
         >
-          {sharing ? "📍 మళ్ళీ పంపండి" : "📍 నా స్థానం పంపండి"}
+          {sharing ? "📍 బృందానికి మళ్ళీ పంపండి" : "📍 బృందానికి నా స్థానం"}
         </button>
         <button
           type="button"

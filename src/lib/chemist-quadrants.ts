@@ -57,6 +57,7 @@ export const ENTRIES: Entry[] = [
     id: "stock-now", quadrant: "stock", icon: "🗄️", title: p("Stock in the shop", "షాపులో ఉన్న స్టాక్"),
     promise: p("Find what you have, free blocked money, and stop expiry losses — in the way that suits your shop.", "ఉన్నది దొరికేలా, ఇరుక్కుపోయిన డబ్బు విడుదలయ్యేలా, ఎక్స్‌పైరీ నష్టాలు ఆగేలా — మీ షాపుకు తగిన పద్ధతిలో."),
     tools: [
+      s("Expiry Register", "ఎక్స్‌పైరీ రిజిస్టర్", "Shelf walk: one photo per box flap, then check", "షెల్ఫ్ వాక్: ఒక్కో బాక్స్‌కు ఒక ఫోటో, తర్వాత సరిచూడండి", "/expiry-register"),
       s("Products & rack places", "ప్రోడక్ట్స్, ర్యాక్ స్థానాలు", "What you have and where it sits", "ఏం ఉంది, ఎక్కడ ఉంది", "/shop-stock"),
       s("Ask my shop", "నా షాప్‌ను అడగండి", "Rack, MRP, stock and expiry by voice", "ర్యాక్, MRP, స్టాక్, ఎక్స్‌పైరీ — మాటతో", "/rx-desk/shop-ai"),
       s("Expiry", "ఎక్స్‌పైరీ", "Batches near expiry and expired", "దగ్గరలో ఎక్స్‌పైర్ అయ్యేవి, అయిపోయినవి", "/stock-records"),
@@ -213,7 +214,8 @@ export const PROBLEMS: Problem[] = [
   pr("expiry-loss", "stock-now", p("We lose money on expired medicines", "ఎక్స్‌పైరీ మందులతో నష్టం"),
     ["expiry", "expired", "expire", "ఎక్స్‌పైరీ", "గడువు"],
     [p("Near-expiry stock not seen in time", "దగ్గర ఎక్స్‌పైరీ స్టాక్ సమయానికి కనిపించడం లేదు"), p("Over-buying slow items", "నెమ్మదిగా అమ్ముడయ్యేవి ఎక్కువ కొనడం"), p("Returns window missed", "రిటర్న్ గడువు దాటిపోయింది")],
-    [s("See near-expiry batches", "దగ్గర ఎక్స్‌పైరీ బ్యాచ్‌లు చూడండి", "90 days ahead", "90 రోజుల ముందే", "/stock-records"),
+    [s("Expiry Register: shelf walk", "ఎక్స్‌పైరీ రిజిస్టర్: షెల్ఫ్ వాక్", "Photo each box flap, shelf by shelf", "షెల్ఫ్ వారీగా ప్రతి బాక్స్ ఫోటో", "/expiry-register"),
+     s("See near-expiry batches", "దగ్గర ఎక్స్‌పైరీ బ్యాచ్‌లు చూడండి", "90 days ahead", "90 రోజుల ముందే", "/stock-records"),
      s("Return before the window closes", "గడువులోపు రిటర్న్ చేయండి", "Returns & credit notes", "రిటర్న్స్, క్రెడిట్ నోట్స్", "/orders?task=returns"),
      s("Check before buying slow items", "నెమ్మదిగా అమ్ముడయ్యేవి కొనే ముందు చెక్", "Stock, sales and near-expiry in one view", "స్టాక్, అమ్మకాలు, ఎక్స్‌పైరీ ఒకే చోట", "/rx-desk/buy-check")],
     p("Value of stock expired this month (₹)", "ఈ నెల ఎక్స్‌పైర్ అయిన స్టాక్ విలువ (₹)")),
