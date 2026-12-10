@@ -146,8 +146,8 @@ DOORS.push({
 /** Visual system for the revised Temple screens (owner spec via supervisor 7578294937, 10 Dec 2026). Vector icons only, no yellow. */
 // Owner chose option C (terracotta + cream), 10 Dec 2026. Name kept so imports stay; values are terracotta/cream.
 export const TEAL = { bg: "#C9613F", card: "#FDF1E3", inner: "#F3DFC9", icon: "#3B1A10" } as const;
-/** App header name on Home (owner: "App header Temple AI"). The WhatsApp bot text keeps "Temple Circles". */
-export const HOME_TITLE = "Temple AI";
+/** App header name on Home (owner 10 Dec: just "Temple"). The WhatsApp bot text keeps "Temple Circles". */
+export const HOME_TITLE = "Temple";
 export type HomeTarget = { view?: View; href?: string };
 export type HomeBox = { id: string; te: string; sub: string; main: HomeTarget; small: { te: string; to: HomeTarget }[] };
 export const HOME_BOXES: HomeBox[] = [

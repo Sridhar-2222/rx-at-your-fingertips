@@ -15,6 +15,8 @@ The owner's approval is needed for every production deployment, migration and pu
 5. **Repo loader file follows live.** `whatsapp/smooth-responder-v36/loader/index.js` must carry the live
    constants within one PR after a deploy.
 
+## Reserved: bot v110 (X session, 10 Dec 2026): v109 + name shortened to "Temple" (Hi row, button, app Home title). Row v110_b64 sha 94a1acc5…b33a, client "Xg", md5 97fb7961c689c22808c5f3254f6a3cdc. Rollback v109 = version 169 (v109_b64, sha e60a680e…3ee2). Becomes "live" when deployed.
+
 ## Reserved: bot v109 (X session, 10 Dec 2026): v108 + Temple AI entry text only; App main 11de44b published (Lovable deployment 091d8e3b-2571-5dfc-bead-a2937f1e92c7). Row v109_b64 sha e60a680e…3ee2, client "Xg". Becomes "live" below when deployed.
 
 ## Live now (bot checked 10 Dec 2026, about 10:40 IST)
