@@ -1,20 +1,21 @@
 // Failure-semantics tests for the speed changes (supervisor 7571213532): ordering, dedup, late write failure, STOP, durability.
 import { assert, assertEquals } from "jsr:@std/assert@1";
 import { processPayload, type BotStore } from "./bot.ts";
+import { processRow, type Deps } from "./handler.ts";
 
 const payload = (id: string, from: string, text: string) => ({ entry: [{ changes: [{ value: { metadata: { phone_number_id: "1" }, messages: [{ id, from, type: "text", text: { body: text }, timestamp: "1792234791" }] } }] }] });
 function rig(o: { contact?: { opted_in: boolean; lang: "te" | "en" } | null; upsertFails?: number; claim?: boolean } = {}) {
-  const log: string[] = []; let fails = o.upsertFails ?? 0;
+  const log: string[] = []; const intents: string[] = []; let fails = o.upsertFails ?? 0;
   const store: BotStore = {
     async claimEvent() { log.push("claim"); return o.claim ?? true; },
-    async finishEvent(_i, _n, e) { log.push(e ? `finish:error:${e}` : "finish:ok"); },
+    async finishEvent(_i, n, e) { intents.push(n); log.push(e ? `finish:error:${e}` : "finish:ok"); },
     async getContact() { log.push("getContact"); return o.contact === undefined ? { opted_in: true, lang: "te" } : o.contact; },
     async upsertContact(_n, c) { log.push("upsert:" + JSON.stringify(c)); if (fails > 0) { fails--; throw new Error("db down"); } },
     async recordOutbound() { log.push("outbound"); },
     async applyStatus() {},
   };
   const send = async () => { log.push("send"); return { id: "w1", status: "sent", error: null }; };
-  return { log, store, send, sends: () => log.filter((x) => x === "send").length };
+  return { log, intents, store, send, sends: () => log.filter((x) => x === "send").length };
 }
 
 Deno.test("existing contact: a failing contact write (after one retry) does not fail the event and does not cause a second reply", async () => {
@@ -23,6 +24,7 @@ Deno.test("existing contact: a failing contact write (after one retry) does not 
   assertEquals(r.sends(), 1);
   assert(r.log.includes("finish:ok"), r.log.join(","));
   assert(!r.log.some((x) => x.startsWith("finish:error")));
+  assert(r.intents.some((i) => i.endsWith("+contact_write_failed")), "the failed write must be visible on the event: " + r.intents.join(","));
 });
 
 Deno.test("existing contact: one transient write failure is retried and the write lands", async () => {
@@ -32,7 +34,7 @@ Deno.test("existing contact: one transient write failure is retried and the writ
   assertEquals(r.sends(), 1);
 });
 
-Deno.test("first contact: consent write is awaited BEFORE the reply (a quick STOP afterwards cannot be overwritten)", async () => {
+Deno.test("first contact: consent write is awaited BEFORE the reply and is create-only (ifAbsent)", async () => {
   const r = rig({ contact: null });
   await processPayload(payload("m1", "919000000002", "hi"), r.store, r.send, "https://app");
   assert(r.log.indexOf("upsert:" + JSON.stringify({ opted_in: true, lang: "te" })) < r.log.indexOf("send"), r.log.join(","));
@@ -71,4 +73,62 @@ Deno.test("opted-out contact is not messaged, and the event still finishes after
   const r = rig({ contact: { opted_in: false, lang: "te" } });
   await processPayload(payload("m1", "919000000001", "hi"), r.store, r.send, "https://app");
   assertEquals(r.sends(), 0); assert(r.log.includes("finish:ok"));
+});
+
+Deno.test("first contact consent write is create-only (ifAbsent), so an existing row is never overwritten", async () => {
+  const r = rig({ contact: null }); let opts: unknown = "unset";
+  const inner = r.store.upsertContact; r.store.upsertContact = (n, c, o) => { opts = o; return inner(n, c, o); };
+  await processPayload(payload("m1", "919000000002", "hi"), r.store, r.send, "https://app");
+  assertEquals(opts, { ifAbsent: true });
+});
+
+// A table with the real semantics: ifAbsent inserts only when no row exists; other writes merge into the row.
+function table() {
+  const rows = new Map<string, { opted_in: boolean; lang: "te" | "en" }>(); const log: string[] = [];
+  const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+  const store: BotStore = {
+    async claimEvent() { return true; }, async finishEvent() {}, async recordOutbound() {}, async applyStatus() {},
+    async getContact(n) { await sleep(5); return rows.get(n) ?? null; },
+    async upsertContact(n, c, o) { await sleep(o?.ifAbsent ? 20 : 1); if (o?.ifAbsent && rows.has(n)) { log.push("skipped"); return; } rows.set(n, { opted_in: true, lang: "te", ...rows.get(n), ...c } as never); },
+  };
+  return { rows, log, store };
+}
+Deno.test("concurrent first-contact Hi and STOP from a new number: the number ends opted out, whichever lands first", async () => {
+  for (const hiFirst of [true, false]) {
+    const t = table(); const send = async () => ({ id: "w", status: "sent", error: null });
+    const hi = processPayload(payload("h1", "919000000003", "hi"), t.store, send, "https://app");
+    const stop = () => processPayload(payload("s1", "919000000003", "STOP"), t.store, send, "https://app");
+    if (hiFirst) { await Promise.all([hi, stop()]); } else { const s = stop(); await new Promise((r) => setTimeout(r, 0)); await Promise.all([s, hi]); }
+    assertEquals(t.rows.get("919000000003")?.opted_in, false, `hiFirst=${hiFirst}`);
+  }
+});
+
+function rowDeps(o: { archiveFails?: boolean; guardMs?: number } = {}) {
+  const log: string[] = []; let release = () => {};
+  const row = { id: 1, payload: payload("m1", "919000000004", "hi"), attempts: 0 };
+  const store: BotStore = { async claimEvent() { return true; }, async finishEvent() {}, async getContact() { return { opted_in: true, lang: "te" }; }, async upsertContact() {}, async recordOutbound() { log.push("outbound"); }, async applyStatus() {} };
+  const deps = {
+    store, background: () => {}, log: () => {},
+    async enqueue() { return { id: 1 }; }, async claim() { return row; }, async pending() { return []; },
+    async finish() { log.push("finish"); }, async fail(_i: number, _a: number, e: string) { log.push("fail:" + e); },
+    async archive() { log.push("archive:start"); await new Promise((r) => setTimeout(r, 15)); if (o.archiveFails) throw new Error("archive_down"); log.push("archive:end"); },
+    guard: { async check() { log.push("guard:start"); await new Promise((r) => setTimeout(r, o.guardMs ?? 15)); log.push("guard:end"); return "ok"; }, async held() { return false; } },
+  } as unknown as Deps;
+  return { deps, log, release };
+}
+const penv = (k: string) => ({ WHATSAPP_ACCESS_TOKEN: "", APP_PUBLIC_URL: "https://app" } as Record<string, string>)[k];
+
+Deno.test("processRow: archive and held-check start together and both finish before any reply", async () => {
+  const r = rowDeps();
+  await processRow(1, r.deps, penv);
+  const L = r.log;
+  assert(L.indexOf("guard:start") < L.indexOf("archive:end") && L.indexOf("archive:start") < L.indexOf("guard:end"), "not concurrent: " + L.join(","));
+  assert(L.indexOf("archive:end") < L.indexOf("outbound") && L.indexOf("guard:end") < L.indexOf("outbound"), L.join(","));
+});
+
+Deno.test("processRow: an archive failure sends no reply and fails the row for retry", async () => {
+  const r = rowDeps({ archiveFails: true });
+  await processRow(1, r.deps, penv).catch(() => {});
+  assert(!r.log.includes("outbound"), r.log.join(","));
+  assert(r.log.some((x) => x.startsWith("fail:")), r.log.join(","));
 });

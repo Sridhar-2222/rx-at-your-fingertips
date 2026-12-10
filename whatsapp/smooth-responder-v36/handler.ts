@@ -749,9 +749,10 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
     },
     async finishEvent(id, intent, error) { must(await db.from("wa_events").update({ intent, processed_at: new Date().toISOString(), processing_error: error }).eq("wa_message_id", id)); },
     async getContact(n) { const r = must(await db.from("wa_contacts").select("opted_in, lang").eq("wa_number", n).maybeSingle()); return r.data ? { opted_in: r.data.opted_in, lang: (r.data.lang === "en" ? "en" : "te") as Lang } : null; },
-    async upsertContact(n, c) {
+    async upsertContact(n, c, opts) {
       const now = new Date().toISOString();
-      must(await db.from("wa_contacts").upsert({ wa_number: n, ...c, ...(c.opted_in === false ? { opted_out_at: now } : {}), last_inbound_at: now, updated_at: now }));
+      // ifAbsent (first contact): insert only when no row exists (ON CONFLICT DO NOTHING), so a concurrent STOP's opted_in=false is never overwritten.
+      must(await db.from("wa_contacts").upsert({ wa_number: n, ...c, ...(c.opted_in === false ? { opted_out_at: now } : {}), last_inbound_at: now, updated_at: now }, opts?.ifAbsent ? { onConflict: "wa_number", ignoreDuplicates: true } : undefined));
     },
     async recordOutbound(o) { must(await db.from("wa_outbound").upsert({ to_number: o.to, kind: o.kind, reply_to: o.reply_to, wa_message_id: o.wa_message_id, status: o.status, error: o.error, status_at: new Date().toISOString() }, { onConflict: "reply_to" })); },
     async applyStatus(s) {

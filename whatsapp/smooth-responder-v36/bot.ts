@@ -244,7 +244,8 @@ export type BotStore = {
   claimEvent(id: string, from: string, kind: string): Promise<boolean>; // false = already processed
   finishEvent(id: string, intent: string, error: string | null): Promise<void>;
   getContact(n: string): Promise<{ opted_in: boolean; lang: Lang } | null>;
-  upsertContact(n: string, c: { opted_in?: boolean; lang?: Lang; segment?: Segment; segment_at?: string }): Promise<void>;
+  /** opts.ifAbsent: create the row only when none exists (first contact); an existing row, e.g. a STOP that got there first, is left untouched. */
+  upsertContact(n: string, c: { opted_in?: boolean; lang?: Lang; segment?: Segment; segment_at?: string }, opts?: { ifAbsent?: boolean }): Promise<void>;
   recordOutbound(o: { to: string; kind: string; reply_to: string; wa_message_id: string | null; status: string; error: string | null }): Promise<void>;
   applyStatus(s: StatusEv): Promise<void>;
 };
@@ -387,7 +388,7 @@ export async function processPayload(payload: unknown, store: BotStore, send: Se
       }
     }
     const intent = intentOf(m.text);
-    let pendingWrite: Promise<void> | undefined;
+    let pendingWrite: Promise<void> | undefined; let writeFailed = false;
     try {
       const c = await contactP; // started above, same number and no write in between
       let lang: Lang = c?.lang ?? "te";
@@ -395,11 +396,10 @@ export async function processPayload(payload: unknown, store: BotStore, send: Se
       if (intent === "stop") await store.upsertContact(m.from, { opted_in: false, lang });
       else if (intent === "start") await store.upsertContact(m.from, { opted_in: true, lang });
       // Speed: the "seen again" write for an EXISTING contact (lang + last seen only) does not gate the reply. It runs while the reply is prepared, gets one retry, and is awaited before the event is finished. If it still fails after the reply was accepted, the event is finished normally (the reply must not be sent twice by a retry); the next message repairs last-seen.
-      else if (!c) await store.upsertContact(m.from, { opted_in: true, lang }); // first contact writes consent: stays in order (a quick STOP right after must win)
-      else pendingWrite = store.upsertContact(m.from, { lang }).catch(() => store.upsertContact(m.from, { lang })); // existing contact: only lang + last-seen; one retry, never touches opted_in
-      pendingWrite?.catch(() => {});
+      else if (!c) await store.upsertContact(m.from, { opted_in: true, lang }, { ifAbsent: true }); // first contact: consent is created only if no row exists, so a concurrent STOP that wrote first is never overwritten
+      else pendingWrite = store.upsertContact(m.from, { lang }).catch(() => store.upsertContact(m.from, { lang })).catch(() => { writeFailed = true; }); // existing contact: only lang + last-seen; one retry, never touches opted_in; a final failure is recorded on the event (intent label), not discarded
       // Opted-out contacts get nothing except the one STOP confirmation.
-      if (c && !c.opted_in && intent !== "start" && intent !== "stop") { await pendingWrite?.catch(() => {}); await store.finishEvent(m.id, intent, null); continue; }
+      if (c && !c.opted_in && intent !== "start" && intent !== "stop") { await pendingWrite; await store.finishEvent(m.id, writeFailed ? `${intent}+contact_write_failed` : intent, null); continue; }
       const base = intent === "stop" || intent === "start" || intent === "lang_te" || intent === "lang_en" || intent === "hotel" || isDemo(intent);
       // v61: Hi / menu / start / unknown / language → the native list (homemenu.ts) instead of the long text.
       const handled0 = !base && ops ? await ops(m, lang) : undefined;
@@ -427,8 +427,8 @@ export async function processPayload(payload: unknown, store: BotStore, send: Se
             }
           }
         }
-        await pendingWrite?.catch(() => {});
-        await store.finishEvent(m.id, intent, null);
+        await pendingWrite;
+        await store.finishEvent(m.id, writeFailed ? `${intent}+contact_write_failed` : intent, null);
         continue;
       }
       const text = handled !== undefined ? handled : replyFor(intent, lang, appUrl);
@@ -449,8 +449,8 @@ export async function processPayload(payload: unknown, store: BotStore, send: Se
         }
         await store.recordOutbound({ to: m.from, kind: "reply", reply_to: m.id, wa_message_id: r.id, status: r.status, error: r.error });
       }
-      await pendingWrite?.catch(() => {});
-      await store.finishEvent(m.id, intent, null);
+      await pendingWrite;
+      await store.finishEvent(m.id, writeFailed ? `${intent}+contact_write_failed` : intent, null);
     } catch (e) {
       await store.finishEvent(m.id, intent, String((e as Error).message).slice(0, 300));
       throw e;
