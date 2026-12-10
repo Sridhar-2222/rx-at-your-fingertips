@@ -29,7 +29,8 @@ export type View =
   | "tgroup"
   | "dgroups"
   | "ygroups"
-  | "pgroup";
+  | "pgroup"
+  | "circles";
 
 export const VIEWS: View[] = [
   "home",
@@ -57,6 +58,7 @@ export const VIEWS: View[] = [
   "dgroups",
   "ygroups",
   "pgroup",
+  "circles",
 ];
 export const viewFrom = (v: string | null): View =>
   (VIEWS as string[]).includes(v ?? "") ? (v as View) : "home";
@@ -114,6 +116,34 @@ export const DOORS: Door[] = [
     ],
   },
 ];
+/** Circles door (owner, 10 Dec 2026): three sections only. నా సర్కిల్స్ opens the devotee groups until a dedicated "my circles" list exists. */
+DOORS.push({
+  id: "circles", icon: "⭕", te: "సర్కిల్స్", tone: "teal",
+  items: [
+    { icon: "🛕", te: "గుడి సర్కిల్స్", view: "tgroup" },
+    { icon: "🚩", te: "యాత్ర సర్కిల్స్", view: "ygroups" },
+    { icon: "🙂", te: "నా సర్కిల్స్", view: "dgroups" },
+  ],
+});
+
+/** Temple Circles Home, revised design (owner via supervisor 7577631323 / 7577791430, 10 Dec 2026): exactly four boxes.
+ *  `main` opens the box's feature directly; `small` are the only extra buttons (none for పుణ్యక్షేత్రాలు, సర్కిల్స్). */
+export type HomeTarget = { view?: View; href?: string };
+export type HomeBox = { id: string; te: string; sub: string; main: HomeTarget; small: { te: string; to: HomeTarget }[] };
+export const HOME_BOXES: HomeBox[] = [
+  { id: "temple", te: "మన దేవాలయం", sub: "పూజారి నిర్వహణ", main: { view: "pujari" },
+    small: [{ te: "ప్రత్యేక కార్యక్రమాలు", to: { view: "special" } }, { te: "దర్శనం", to: { view: "live" } }] },
+  { id: "pilgrim", te: "పుణ్యక్షేత్రాలు", sub: "వివరాలు • వెళ్ళిన వారి సహాయము", main: { view: "yatra" }, small: [] },
+  { id: "dharma", te: "సనాతన ధర్మం", sub: "ధర్మం • జీవన విధానం • గ్రంథాలు", main: { view: "sanatani" },
+    small: [
+      { te: "Yoga & meditation", to: { view: "sadhana" } },
+      { te: "Astrology", to: { href: "/temple/jyotisha" } },
+      { te: "Palmistry", to: { view: "jeevana" } },
+      { te: "Vastu", to: { href: "/temple/consult" } },
+    ] },
+  { id: "circles", te: "సర్కిల్స్", sub: "గుడి • యాత్ర • నా", main: { view: "circles" }, small: [] },
+];
+
 export const doorOf = (v: View): Door | undefined => DOORS.find((d) => d.id === v);
 export const OTHERS_BLOCK: Block = { id: "others", icon: "✳", te: "ఇతర సేవలు", tone: "maroon" };
 
@@ -209,7 +239,7 @@ export const PALETTES: Record<
 export function paletteOf(v: View): Palette {
   if (v === "pujari" || v === "pgroup") return PALETTES.pujari;
   if (v === "mahadev") return PALETTES.mahadev;
-  if (v === "live" || v === "temples" || v === "sadhana" || v === "gudi" || v === "kshetras" || v === "tgroup" || v === "dgroups") return PALETTES.darshan;
+  if (v === "live" || v === "temples" || v === "sadhana" || v === "gudi" || v === "kshetras" || v === "tgroup" || v === "dgroups" || v === "circles") return PALETTES.darshan;
   if (v === "daily" || v === "special" || v === "pilgrimage" || v === "yatra" || v === "ygroups") return PALETTES.programs;
   if (
     v === "family" ||
@@ -227,6 +257,7 @@ export function paletteOf(v: View): Palette {
 
 export const TITLES: Record<View, string> = {
   home: BRAND.te,
+  circles: "సర్కిల్స్",
   temples: "ఆలయాలు",
   live: "ప్రత్యక్ష దర్శనం",
   sadhana: "గుడి / దైవ కార్య వేదిక",

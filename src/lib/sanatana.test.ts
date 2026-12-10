@@ -4,6 +4,7 @@ import {
   BRAND,
   DEMO_COPY,
   DOORS,
+  HOME_BOXES,
   OTHERS_BLOCK,
   OTHER_SERVICES,
   PALETTES,
@@ -21,7 +22,7 @@ describe("Temple Circles (issue #537; renamed 8 Dec 2026)", () => {
   });
   test("Home has the owner's four doors and every earlier screen sits inside one", () => {
     expect(BRAND).toEqual({ en: "Temple Circles", te: "Temple Circles" });
-    expect(DOORS.map((d) => d.te)).toEqual(["పూజారి స్పేస్", "సనాతని", "తీర్థయాత్రలు", "మన గుడి"]);
+    expect(DOORS.map((d) => d.te)).toEqual(["పూజారి స్పేస్", "సనాతని", "తీర్థయాత్రలు", "మన గుడి", "సర్కిల్స్"]);
     for (const d of DOORS) expect(VIEWS).toContain(d.id);
     const inside = new Set(DOORS.flatMap((d) => d.items.map((i) => i.view ?? i.href)));
     for (const v of inside) if (!String(v).startsWith("/")) expect(VIEWS).toContain(v as never);
@@ -91,6 +92,21 @@ describe("Temple Circles (issue #537; renamed 8 Dec 2026)", () => {
     for (const f of ["space-screen.tsx", "space-views.tsx", "space-pujari.tsx"]) {
       const src = readFileSync(new URL(`../components/temple/space/${f}`, import.meta.url), "utf8");
       expect(src).not.toMatch(/medicine|prescription|మందు/i);
+    }
+  });
+});
+
+describe("revised Home (10 Dec 2026)", () => {
+  test("exactly four boxes with the agreed labels and small buttons", () => {
+    expect(HOME_BOXES.map((b) => b.te)).toEqual(["మన దేవాలయం", "పుణ్యక్షేత్రాలు", "సనాతన ధర్మం", "సర్కిల్స్"]);
+    expect(HOME_BOXES.map((b) => b.small.length)).toEqual([2, 0, 4, 0]);
+    expect(HOME_BOXES[0]!.small.map((x) => x.te)).toEqual(["ప్రత్యేక కార్యక్రమాలు", "దర్శనం"]);
+    expect(DOORS.find((d) => d.id === "circles")!.items.map((i) => i.te)).toEqual(["గుడి సర్కిల్స్", "యాత్ర సర్కిల్స్", "నా సర్కిల్స్"]);
+  });
+  test("every target is a real view or page", () => {
+    for (const b of HOME_BOXES) for (const t of [b.main, ...b.small.map((x) => x.to)]) {
+      if (t.view) expect(VIEWS).toContain(t.view);
+      else expect(t.href).toMatch(/^\/temple\//);
     }
   });
 });
