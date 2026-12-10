@@ -213,7 +213,7 @@ export function planEntry(x: EntryInput): EntryPlan | undefined {
   // v81: the auto service is paused — its words and buttons answer with one line; a saved passenger/driver role opens the menu.
   if (AUTO_PAUSED) {
     if (AUTO_WORDS.test(t)) return { kind: "reply", out: [autoPausedOut(x.lang)] };
-    if (HI_WORDS.test(t) && !x.jobsWaiting) return { kind: "home" };
+    if (HI_WORDS.test(t) && !x.jobsWaiting) return { kind: "reply", out: homeMenu(x.lang) };
   }
 
   // Buttons from the entrance cards.
@@ -239,9 +239,10 @@ export function planEntry(x: EntryInput): EntryPlan | undefined {
 
   if (HI_WORDS.test(t)) {
     if (x.jobsWaiting) return undefined;
-    // Universal entry (owner, 8 Dec 2026): Hi, for new and existing numbers alike, sends ONE native button that opens
-    // the current Bharose AI home (/work). The work card stays on WORK / FEST; 0 still shows every service.
-    return { kind: "home" };
+    // Owner, 10 Dec 2026 ("I meant to open all roles, instead only jobs portal open"; 8 Dec: "Hi → choose a role"):
+    // Hi, for new and existing numbers alike, shows the role list (every role, one tap each). The one-button /work home
+    // (kind "home") is jobs-only, so it is no longer the Hi reply. The work card stays on WORK / FEST.
+    return { kind: "reply", out: homeMenu(x.lang) };
   }
   return undefined;
 }
