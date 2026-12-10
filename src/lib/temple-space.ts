@@ -16,6 +16,21 @@ export const SUBS: { id: SubKind; icon: string; te: string }[] = [
   { id: "seva", icon: "🤲", te: "సేవా కార్యక్రమాలు" },
   { id: "pooja", icon: "🪔", te: "ప్రత్యేక పూజలు" },
 ];
+/** Special programmes, revised design (owner via supervisor 7577631323, 10 Dec 2026): exactly these six, in this order.
+ *  `sub` = stored today (posts.sub); `view` = an existing screen that already holds it; neither = NOT STORED yet.
+ *  The database only accepts sub in (mala, bhiksha, annadanam, seva, pooja) (migration 20261202170000), so monthly,
+ *  bhajans and yajnas/homams need a migration (owner approval) before a Pujari can post them. */
+export type ProgrammeType = { id: string; icon: string; te: string; sub?: SubKind; view?: "daily" | "sadhana" };
+export const PROGRAMME_TYPES: ProgrammeType[] = [
+  { id: "daily", icon: "🌅", te: "నిత్య కార్యక్రమాలు", view: "daily" },
+  { id: "monthly", icon: "🌙", te: "నెలవారీ కార్యక్రమాలు" },
+  { id: "mala", icon: "📿", te: "మాలలు · దీక్షలు", sub: "mala" },
+  { id: "bhajan", icon: "🎶", te: "భజనలు", view: "sadhana" },
+  { id: "yajna", icon: "🔥", te: "యజ్ఞాలు · హోమాలు" },
+  { id: "pooja", icon: "🪔", te: "ప్రత్యేక పూజలు", sub: "pooja" },
+];
+export const programmeStored = (t: ProgrammeType) => !!(t.sub || t.view);
+
 export type Post = {
   id: string;
   kind: "special" | "notice";
@@ -64,6 +79,13 @@ export type Media = {
   image?: string | null;
   rights?: "own" | "permission" | null;
 };
+/** Darshan screen split (owner spec 10 Dec 2026). Media has no date field yet, so "today's" is the NEWEST approved photo
+ *  (the list arrives newest first) and everything older is the archive; the screen says "latest", never "today". */
+export function darshanSplit(media: Media[]) {
+  const photos = media.filter((m) => m.kind === "photo");
+  const videos = media.filter((m) => m.kind === "video");
+  return { latest: photos.slice(0, 1), videos: videos.slice(0, 3), archive: [...photos.slice(1), ...videos.slice(3)] };
+}
 export type Story = { id: string; kind: "history" | "legend"; body: string; source: string | null };
 export type SpacePublic = {
   temple: {
