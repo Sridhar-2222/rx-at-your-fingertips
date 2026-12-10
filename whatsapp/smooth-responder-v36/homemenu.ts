@@ -53,7 +53,7 @@ export const HOME_ROWS: Record<string, [string, string, string, string]> = {
 
 /** Where each role goes: a page path, or a chat word whose reply carries a one-time screen link (with a fallback). */
 export const ROLE_SCREENS: Record<string, { path: string; word?: string; label: [string, string]; fallback?: [string, string] }> = {
-  "hm.r.devotee": { path: "/temple/space", word: "SANATANA", label: ["సనాతన AI స్క్రీన్", "Sanatana AI screen"] },
+  "hm.r.devotee": { path: "/temple/space", word: "SANATANA", label: ["Temple", "Temple"] },
   "hm.r.pujari": { path: "/temple?p=1", word: "TEMPLE SCREEN", label: ["పూజారి స్క్రీన్", "Pujari screen"] },
   "hm.r.chemist": { path: "/rx-desk", label: ["Rx డెస్క్", "Rx Desk"] },
   "hm.r.jobseeker": { path: "/jobzone", label: ["ఉద్యోగాల స్క్రీన్", "Jobs screen"] },

@@ -67,3 +67,8 @@ test("bot v36 role-menu rows are chat words, never page links", () => {
   // v36: bot menus are chat only — no row carries a page path any more.
   for (const role of MENU_ROLES) for (const it of ROLE_MENUS[role].items) expect([role, "path" in it]).toEqual([role, false]);
 });
+
+test("the /go page never sends a used, expired or bad link to another role's page (no silent /work fallback)", () => {
+  const src = readFileSync(new URL("../routes/go.$code.tsx", import.meta.url), "utf8");
+  expect(src.replace(/\/\/.*$/gm, "")).not.toContain('to: "/work"');
+});
