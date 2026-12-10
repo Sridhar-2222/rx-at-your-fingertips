@@ -1,0 +1,33 @@
+# id|label|status E/P/M|benefit|existing source / dependency / safeguard|tier C core L later X prune-candidate
+B0|వ్యాపారం — opening (/business-app; roadmap door C)|E|one home for a seller|routes business-app; biz-home dashboard|C
+B1|Shop page|-|||
+B1.1|Business profile (name, logo, area, tags, phone)|E|be found|biz-app set_business_profile|C
+B1.2|Catalogue / price list with photo, video, price|E|show products|biz-catalog (private bucket catalog-media; 500 items)|C
+B1.3|QR and share link (join code)|E|customers join|business_join_code, QR|C
+B1.4|Local promotion (spotlight, today's 10 businesses)|M|visibility|roadmap C5.1 build; no paid ads|L
+B1.5|Offers / festival discounts shown to joined customers|M|sales|none found; only offers the owner enters; no price promises by app|L
+B2|Customers and enquiries|-|||
+B2.1|Customers list (joined with consent)|E|know customers|business_customers|C
+B2.2|Enquiry / service request inbox|P|answer questions|orders & quotes exist; free-text enquiry missing|C
+B2.3|Orders and quotes (request → quote → accept → ready)|E|sell|biz_orders (99k tests)|C
+B2.4|Customer vault (open by phone, invite)|E|keep papers|biz-vaults|L
+B2.5|Consent-based customer contact (only after link)|E|privacy|link_business consent|C
+B3|Money records|-|||
+B3.1|Khata, bills, suppliers|E|records|khata-space; not browser-walked|C
+B3.2|GST invoice / purchase bills|E|compliance|vault pages|L
+B3.3|Coordinator revenue and transaction records (records only; payments happen outside)|M|transparency|no payment custody, no guaranteed earnings; ledger design needed|L
+B4|Growth|-|||
+B4.1|Referral codes (customer brings customer)|M|word of mouth|RoadMap R07 'Not built'; records only|X
+B4.2|Sales promoters (people who bring orders; commission recorded, paid outside)|M|reach|needs legal review (commission, consent)|X
+B4.3|Analytics (orders per week, top items)|P|decisions|business-analytics (distributor/hospital, browser-only); not for small sellers|L
+B5|Support|-|||
+B5.1|Business support / help desk|M|stuck sellers|none for business app|C
+B5.2|AI assistance (draft catalogue text, reply to a customer)|M|time saving|free chain; text only; no medicine/bill/payment text on WhatsApp|L
+B6|Staff and hiring|-|||
+B6.1|Post a job / applicants (→ Employer project)|E|hire|roadmap C4 → B1/B2|C
+B7|Circles|-|||
+B7.1|Business circles / fest|P|network|roadmap C5.2 part, C5.3 build|L
+B8|Safeguards|-|||
+B8.1|No payment custody, no guaranteed earnings, no medicine orders on WhatsApp|P|trust and law|WhatsApp rule in AGENTS.md; add visible notices|C
+B8.2|Report a business / block|M|safety|none found|C
+B8.3|Licensing notes (FSSAI, drug licence) shown as owner's claim, unverified|M|honesty|do not claim verification|C

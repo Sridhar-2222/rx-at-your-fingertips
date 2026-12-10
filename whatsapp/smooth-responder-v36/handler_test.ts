@@ -1,4 +1,4 @@
-import { assertEquals } from "jsr:@std/assert@1";
+import { assert, assertEquals } from "jsr:@std/assert@1";
 import { handle, sha256Hex, type Deps } from "./handler.ts";
 import { hmacHex, type BotStore } from "./bot.ts";
 import type { ShopOps, ShopState } from "./shops.ts";
@@ -445,7 +445,7 @@ Deno.test("v105 VOICE TEST through the handler: text line + one audio, uploaded 
   assertEquals(f.out.length, 2);
 });
 
-Deno.test("universal entry: a brand-new number sends Hi → one native cta_url button to a signed-in /go link for the home", async () => {
+Deno.test("owner 10 Dec 2026: a brand-new number sends Hi → one native list with every role (not only the jobs doors)", async () => {
   const live = envOf({ WHATSAPP_APP_SECRET: SECRET, WA_LIVE_SEND: "true", WHATSAPP_ACCESS_TOKEN: "t" });
   const sent: any[] = []; const orig = globalThis.fetch;
   globalThis.fetch = ((_u: string, init?: RequestInit) => { sent.push(JSON.parse(String(init?.body))); return Promise.resolve(new Response('{"messages":[{"id":"x"}]}')); }) as typeof fetch;
@@ -455,16 +455,10 @@ Deno.test("universal entry: a brand-new number sends Hi → one native cta_url b
     f.deps.entry = { get: () => Promise.resolve(null), set: () => Promise.resolve() };
     f.deps.jobLink = (n, path) => { asked.push(`${n} ${path}`); return Promise.resolve("https://rx-fingertip.lovable.app/go/NEWuser123"); };
     await post(f, body("m1", "Hi"), live);
-    assertEquals(asked, ["919000000001 /work"]);
+    assertEquals(asked, []); // no link is made just for saying Hi
     assertEquals(sent.length, 1);
-    assertEquals(sent[0].interactive.type, "cta_url");
-    assertEquals(sent[0].interactive.action.parameters, { display_text: "భరోసే AI తెరవండి", url: "https://rx-fingertip.lovable.app/go/NEWuser123" });
-    assertEquals(/https?:/.test(sent[0].interactive.body.text), false);
-    // The link maker fails: the same button opens the public home instead of an error.
-    const g = fake(); g.deps.replyOk = () => Promise.resolve(true);
-    g.deps.entry = { get: () => Promise.resolve(null), set: () => Promise.resolve() };
-    g.deps.jobLink = () => Promise.reject(new Error("db down"));
-    await post(g, body("m2", "hi"), live);
-    assertEquals(sent[1].interactive.action.parameters.url, "https://rx-fingertip.lovable.app/work");
+    assertEquals(sent[0].interactive.type, "list");
+    const ids = sent[0].interactive.action.sections.flatMap((s: any) => s.rows.map((r: any) => r.id));
+    for (const id of ["hm.r.chemist", "hm.r.devotee", "hm.r.pujari", "hm.r.jobseeker", "hm.r.employer", "hm.r.business", "hm.r.youth"]) assert(ids.includes(id), id);
   } finally { globalThis.fetch = orig; }
 });

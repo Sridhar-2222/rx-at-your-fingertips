@@ -1,0 +1,67 @@
+# Work status — consolidated (updated 2026-12-09; append dated sections, never overwrite)
+Confirmed = verified by test/evidence stated; anticipated = reasoned risk, not observed.
+
+## Completed (development/local only; nothing live)
+- Register proposal, atomic baseline (170 rows), navigation edges (42), functional inventory (27), edge verification slices 1–2, product proposal — `docs/register/*.md`.
+- Mahadev fix: Shiva pages from approved lists, honest row labels, Live heading — commits 24519653, bf9ba351 on `claude/temple-mahadev-fix`; tests 47 pass/0 fail; tsc clean on touched files. Reports: `work-reports/T2.5*.md`, `T4.2.md`.
+- Append-only PR #743 transcript (108 comments) and work-report index.
+
+## Remaining (atomic, no owner needed unless stated)
+1. Reviewer verdict + browser walk on 24519653/bf9ba351 (reviewer).
+2. T3.4.7 misplaced pilgrimage row inside Special events — confirm duplicate, then remove or label.
+3. Special events: festival categories and event detail page — reconcile scope with approved requirements first (supervisor).
+4. Examine 48 unexamined baseline rows (Jeevana counter source, astronomy, knowledge, voice, groups).
+5. Backfill per-ID reports from slice documents; append new exchanges to the transcript.
+6. Later per owner order: notifications/in-app updates, follow, event circle, one composer; security/moderation; Pujari controls last.
+
+## Restricted / blocked
+- Merge, deploy, publish, spend, production DB, settings/secrets: not authorised (O7).
+- Gate 1 live acceptance: needs O1, O2.
+- Official publishing blockers: `added_by` privilege, duplicate temples; official-claim wording needs an established role.
+- Cloudflare dashboard/API unreachable from the agent environment.
+
+## Postponed
+- Mala-dharana instructions and Shiva prayers (no approved source; O5). Deity-filtered temple list (O6). Web push (identity/consent first). Revisit when the named owner input arrives.
+
+## Failures and crash risks
+- Confirmed: CI `app` check fails on main/PRs on 4 errors in `src/lib/voice-journey-run.ts` (unrelated to Temple); Cloudflare Workers Builds fail on every build (cause unknown).
+- Anticipated: empty Shiva page if approved list entries are removed (guarded by tests); default temple for a person with none linked unknown (medium); shop-inbox bell showing a count on devotee pages (confusing, low).
+
+## Owner decisions pending
+See `OWNER-ACTION-REQUIRED.md` O3–O6.
+
+## Index
+`work-reports/INDEX.md`, `transcript/PR743-transcript.md`, `temple-baseline.md`.
+
+## Update 2026-12-09 (later)
+- Reviewer PASS on 24519653 (comment 7541600108: 25/25 browser edges, 0 page errors, 1865 tests pass). Two nits adopted in a follow-up commit (back label; `?s=` URL state). Pending: reviewer re-walk. Independent reviews received: 1.
+
+## Update 2026-12-09 (astronomy)
+- T2.4 reviewed: sun and moon computed on the phone and tested; tithi/nakshatra/Rahu kalam deliberately withheld until a pandit verifies (postponed, optional owner input: name the verifier). Report work-reports/T2.4.md. Cursor: T2.2 Knowledge.
+
+## Update 2026-12-09 (knowledge)
+- T2.2 reviewed: links + six static teaching sections exist; Gita verses/meanings, history, Panchatantra, search, cited scripture AI and share are absent (Gita meanings blocked on content rights). Report work-reports/T2.2.md. Cursor: T2.6 voice, then groups.
+
+## Update 2026-12-09 (next projects, planning only)
+- Planning registers for Job Seeker, Employer and Business are in docs/projects/ (INDEX.md). Not authorisation to build; Temple Circles work continues.
+
+## Update 2026-12-09 (review closed)
+- Reviewer PASS on 0629dfc0 (race fix proven with a 2.5 s delayed record). All reviewer points on claude/temple-mahadev-fix are closed; commits reviewed: 24519653, bf9ba351, 623922e6, bdc627d8, 0b6964d4, 347ffc5b, 0629dfc0.
+
+## Update 2026-12-09 (voice)
+- T2.6 voice: four routing defects fixed on the branch (Shiva worship, philosophies, back, stop); tests 24 pass; awaiting review; real speech needs a phone. Report work-reports/T2.6.md.
+
+## Update 2026-12-09 (supervisor 7542028486)
+- docs/projects frozen as draft (FROZEN.md). Transcript appended (17 entries). Knowledge audit written; proposals written for the direct pilgrimage-help item and festival categories/event detail (not approved, not built). Cursor: group views T4.9.2-4, then Seva/Devotees, Kshetras/Yatra, Pujari last.
+
+## Update 2026-12-09 (groups)
+- T4.9 groups reviewed: join, create, post (text + one photo), approve/hide, delete own, report, leave, yatra locate exist; comment/reply, edit, video/voice, mute/block, search missing. Report work-reports/T4.9.md. Cursor: Seva, Devotees, Kshetras/Yatra.
+
+## Non-Pujari navigation items still open (9 Dec 2026, before Pujari tools)
+Not all non-Pujari items are examined. Baseline counts now: exists 88, partial 36, unexamined 19, missing 34, live verified 0. Still UNEXAMINED non-Pujari rows: T0.2, T1.6, T1.10, T1.15, T2.1.5/7/8/10/11, T3.1.1/2/4/5, T3.2.2, T3.3.4, T4.1.1/5/6 (see data/temple-baseline.txt, status U). Reviewed and closed this session: T2.6 voice, T4.7 Seva, T4.8 Devotees, T3.1–T3.2 Yatra (after the hydration fix). Missing/proposed (owner or supervisor rulings): festival categories/event detail, direct pilgrimage help, Gita/history/Panchatantra sources, volunteer sign-up, own-media delete. So the answer to "no non-Pujari items left open" is NO: 19 unexamined rows remain; T4.1 TemplesView is the next non-Pujari examination.
+
+## Status after supervisor 7543199362 (9 Dec 2026, 07:0x UTC) — IMPLEMENTATION HOLD
+Gate instruction: no new implementation (including proposed label changes) until Gate 1 evidence is accepted; read-only audits, documentation and evidence collection continue. Existing branch work is preserved, nothing reverted. Last code commits (all local/stand-in, reviewer-passed, not live): voice fixes 50ffebd7/9289b085; Seva c383fc7f/4d8e62fc; Devotees 0918a89f; Yatra d23e7cbc/ce4672da/56d3f3f8/f135245d/60a02532; Temples cac8cf56; group location label b962730c; Jeevana/NityaBhakti 32aa7d53. No code was written after the hold arrived; this commit is documentation only.
+Comment IDs covered by this consolidated acceptance and recorded in the transcript (docs/register/transcript/PR743-transcript.md, 152 entries): 7542284470, 7542367348, 7542398977, 7542410365, 7542458592, 7542521254, 7542532615, 7542568964, 7542580179, 7542634273, 7542700429, 7542741334, 7542753919, 7542828440, 7542856249, 7542886269, 7542901594, 7542930161, 7542977261, 7542985754, 7543040213, 7543155313, 7543199362.
+Corrections (append-only): Knowledge has six reading links plus the existing LibrarySearch (T2.2 corrected; live rows unverified). 108/102 buttons: labels state the service number only; tel: links need a tap, no automatic dialling. Location: group-only recipient (labels now say "బృందానికి"); server enforcement documented in work-reports/T3.3.4-location-server-enforcement.md; no continuous tracking claimed. tsc baseline: 4 errors in src/lib/voice-journey-run.ts, unchanged. Tests: src/lib 1938 pass, 0 fail.
+Cursor (non-Pujari, unexamined rows left: 7): T0.2, T1.6, T1.10, T1.15, T4.1.5, T4.1.6 and one more in the U list; next = those, read-only, then Pujari controls last.

@@ -1,6 +1,6 @@
 import { assert, assertEquals, assertMatch } from "jsr:@std/assert@1";
 import { outBody } from "./bot.ts";
-import { autoPausedOut } from "./homemenu.ts";
+import { autoPausedOut, homeMenu, HOME_ROWS } from "./homemenu.ts";
 import { planEntry, needsPref, entranceOut, RUN_WORD, driverNotReady, roleMenu, employerAppOut, jobPageOut, JOB_PAGE, workCard, businessOut, WORK_POSTER, BUSINESS_PAGE, chemistOut, CHEMIST_PAGE, homeOut, HOME_PAGE, HOME_BUTTON, HOME_FALLBACK_URL } from "./entry.ts";
 
 const base = { media: false, lang: "en" as const, pref: null, rideOpen: false, jobsWaiting: false };
@@ -28,14 +28,20 @@ Deno.test("a button tap saves the role and runs its flow (auto buttons are pause
   assertEquals(planEntry({ ...base, text: "ent.j.e" }), { kind: "run", run: "employer", service: "jobs", role: "employer", save: true });
 });
 
-Deno.test("universal entry: every Hi word, any saved role or none, plans the one-button home", () => {
+Deno.test("owner 10 Dec 2026: every Hi word, any saved role or none, shows the list of all roles", () => {
   const prefs = [null, { service: "jobs" as const, role: "employer" as const }, { service: "jobs" as const, role: "jobseeker" as const },
     { service: "auto" as const, role: "passenger" as const }, { service: "auto" as const, role: "driver" as const }];
   for (const pref of prefs) for (const w of ["hi", "Hi", "HELLO", "నమస్తే", "హాయ్"]) {
-    assertEquals(planEntry({ ...base, text: w, pref }), { kind: "home" });
+    assertEquals(planEntry({ ...base, text: w, pref }), { kind: "reply", out: homeMenu("en") });
   }
   // A jobs step waiting for an answer keeps its own reply.
   assertEquals(planEntry({ ...base, text: "hi", jobsWaiting: true }), undefined);
+  // The list carries every role row, not only the jobs doors.
+  const p = planEntry({ ...base, text: "hi", lang: "te" });
+  if (p?.kind !== "reply") throw new Error("no reply");
+  const ids = p.out[0].list!.rows.map((r) => r.id);
+  assertEquals(ids, Object.keys(HOME_ROWS));
+  for (const id of ["hm.r.chemist", "hm.r.devotee", "hm.r.jobseeker", "hm.r.employer", "hm.r.business", "hm.r.youth"]) assert(ids.includes(id), id);
 });
 
 Deno.test("universal entry: native cta_url button, Telugu label, no raw link in the text", () => {

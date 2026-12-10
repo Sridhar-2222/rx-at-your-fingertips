@@ -46,7 +46,18 @@ export async function runJourney(id: JourneyId, d: Draft, lang: "en" | "te"): Pr
     }
     case "ask_shop": {
       if (!shop) throw new Error("no_shop");
-      const q = parseQuestion(String(d.question ?? ""));
+      let q = parseQuestion(String(d.question ?? ""));
+      if (!q) {
+        // AI fallback: try to understand the question (owner, 20 Nov 2026).
+        try {
+          const res = await fetch("/api/voice-understand", { method: "POST", body: JSON.stringify({ text: String(d.question ?? "") }) });
+          const data = (await res.json()) as { ok?: boolean; intent?: unknown };
+          if (data.ok && data.intent && typeof data.intent === "object") {
+            const intent = data.intent as Record<string, unknown>;
+            if (intent["type"] === "question" && intent["question"]) q = intent["question"] as unknown as typeof q;
+          }
+        } catch {}
+      }
       if (!q) return { say: te ? "దీనికి ఇంకా జవాబు చెప్పలేను. స్టాక్, గడువు, బాకీ లేదా అమ్మకాల గురించి అడగండి." : "I can't answer that yet. Ask about stock, expiry, dues or sales." };
       const r = await answerQuestion(q, shop.id, te);
       return { say: r.text };

@@ -11,7 +11,7 @@ import { PALETTES, type Palette } from "@/lib/sanatana";
 import { TOWNS, dayLength, istClock, istDate, moonNow, nearestTown, sunTimes, type Town } from "@/lib/sky";
 import { categoryOf } from "@/lib/consultations";
 import { scBrowse } from "@/lib/consultations-data";
-import { Card, Empty, GO, SOFT, vars } from "../space/space-ui";
+import { Card, Empty, GO, Row, SOFT, vars } from "../space/space-ui";
 import { KshetraList, NearbyTemples, PilgrimageView } from "../space/space-views";
 import { SignInBox } from "../space/space-app-tools";
 
@@ -77,6 +77,16 @@ export function YatraPage() {
         <p className="mt-2 text-xs opacity-75">దర్శనం టికెట్లు, గదులు ఆలయ అధికారిక వెబ్‌సైట్‌లోనే బుక్ చేసుకోండి. ఇక్కడ డబ్బు తీసుకోము.</p>
       </Card>
       {msg && <p role="alert" className="rounded-xl bg-rose-50 px-3 py-2 text-rose-900">{msg}</p>}
+      <Card>
+        <p className="mb-2 font-semibold">🆘 దారిలో సహాయం</p>
+        <div className="mb-2 grid grid-cols-2 gap-2">
+          <a href="tel:108" className={`${GO} bg-red-700 text-center text-white`}>📞 108</a>
+          <a href="tel:102" className={`${GO} bg-red-700 text-center text-white`}>📞 102</a>
+        </div>
+        <div className="space-y-2">
+          <Row icon="👣" label="యాత్రా బృందాలు" sub="తోటి యాత్రికులతో కలవండి" href="/temple/space?v=ygroups" />
+        </div>
+      </Card>
       <PilgrimageView act={act} temples={places} />
       {!key && <SignInBox onKey={(k) => { setKey(k); setMsg(null); }} />}
       <NearbyTemples temples={places} />
