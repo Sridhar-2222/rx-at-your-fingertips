@@ -59,7 +59,9 @@ import { isHeldStatus, signalsOf, type Signal } from "./guard.ts";
 import { handleBizMenu, type BizMenuOps, type BizSession } from "./bizmenu.ts";
 import type { EntryRow, StaffRow } from "./real.ts";
 import { chemistAi, wantsChemAi, type ChemAiOps } from "./chemai.ts";
-import { bizOpen, handleBizBot, type BizBotOps } from "./bizbot.ts";
+import { type BizBotOps } from "./bizbot.ts"; // v105: bizOpen / handleBizBot kept in bizbot.ts but no longer called (X1)
+/** v105 (X1): v102 Business menu button ids that may still sit in old chats. */
+const BIZ_OLD_TAP = /^biz\.(menu|cat|catlink|ord|kh|sh|help|[por]\.[0-9a-f-]{36})$/;
 import { CHEMIST_DESK_WORD, CHEMIST_MENU_WORD, ROLE_SCREENS, appScreen, familyScreen, homeTap, nityaScreen, roleFromWords, roleOf, roleScreen, screenButton } from "./homemenu.ts";
 import { handleRoleMenu, rowTap, type RoleMenuOps } from "./rolemenu.ts";
 import { cleanBody, hostsFrom } from "./chatonly.ts";
@@ -373,11 +375,8 @@ export async function processRow(id: number, deps0: Deps, env: Env) {
         if (plan?.kind === "reply") return plan.out;
         // v101: the Business door — one signed-in link to the business page; without a link, the page itself (sign-in there).
         if (plan?.kind === "business") {
-          // Dept 02: a linked business member gets the menu in chat (W2); anyone else gets v101's one link below.
-          if (deps.bizbot && !held.has(m.from)) {
-            const menu = await bizOpen(m.from, lang, deps.bizbot).catch((e) => { deps.log("bizbot_error", { e: String((e as Error)?.message ?? e).slice(0, 120) }); return null; });
-            if (menu) return menu;
-          }
+          // v105 (owner X1 safety correction, 7 Dec 2026): everyone gets the one link — v102's chat menu (bizOpen) is no longer
+          // called. Its code stays in bizbot.ts, unused, for the record and for rollback to v104.
           const link = deps.jobLink ? await deps.jobLink(m.from, BUSINESS_PAGE).catch((e) => { deps.log("biz_link_error", { e: String(e).slice(0, 120) }); return null; }) : null;
           return [businessOut(lang, link ?? `https://rx-fingertip.lovable.app${BUSINESS_PAGE}`)];
         }
@@ -415,9 +414,17 @@ export async function processRow(id: number, deps0: Deps, env: Env) {
       if (autos && m.flow?.token === BOOK_TOKEN) { const fa = await handleAutos(m, lang, autos); if (fa !== undefined) return fa; }
       // v44: Temple Doorway (TEMPLE, TD- invite codes, td:* taps, and its own steps while one waits). A database
       // problem here never stops the rest of the bot.
-      // Dept 02: Business menu taps (biz.*) and its catalogue step (a photo / "name price") come before the Store takes photos.
-      const bb = deps.bizbot && !held.has(m.from) ? await handleBizBot(m, lang, deps.bizbot).catch((e) => { deps.log("bizbot_error", { e: String((e as Error)?.message ?? e).slice(0, 120) }); return undefined; }) : undefined;
-      if (bb !== undefined) return bb;
+      // v105 (X1): v102's Business menu no longer runs in chat. An old menu button (biz.*) tapped from an earlier message, or a
+      // catalogue step left waiting, gets the one Business link instead; nothing the business typed is repeated or saved.
+      if (deps.bizbot && !held.has(m.from)) {
+        const oldTap = BIZ_OLD_TAP.test(m.text.trim());
+        const waiting = oldTap ? null : await deps.bizbot.getState(m.from).catch(() => null);
+        if (oldTap || waiting) {
+          if (waiting) await deps.bizbot.clearState(m.from).catch((e) => deps.log("bizbot_error", { e: String((e as Error)?.message ?? e).slice(0, 120) }));
+          const link = deps.jobLink ? await deps.jobLink(m.from, BUSINESS_PAGE).catch((e) => { deps.log("biz_link_error", { e: String(e).slice(0, 120) }); return null; }) : null;
+          return [businessOut(lang, link ?? `https://rx-fingertip.lovable.app${BUSINESS_PAGE}`)];
+        }
+      }
       const td = deps.temple ? await handleTemple(m, lang, deps.temple).catch((e) => { deps.log("temple_error", { e: String((e as Error)?.message ?? e).slice(0, 120) }); return undefined; }) : undefined;
       if (td !== undefined) return td;
       // v51: an answer from a full-screen page goes straight to the part of the bot that sent it (by its token), so a
