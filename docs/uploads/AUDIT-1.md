@@ -22,3 +22,9 @@ Hypothesis (unverified): on Android Chrome and the WhatsApp in-app browser, a fi
 ## Not verified / blocked
 - No Android device or WhatsApp in-app browser here; failures NOT reproduced. Storage/RLS/size errors not exercised.
 - Next slice (proposed): one useUpload hook + role validators (type/size/error text) and progress/retry/preview, migrate the raw image-only inputs above to it behind tests; resume print/PDF/share. Needs a device test plan.
+
+## Slice 1 built (10 Dec, branch claude/universal-upload)
+- src/lib/upload-rules.ts (+test): per-role rules (bill/photo/document/resume/media/audio), type by uploadMime (extension fallback for WhatsApp files with empty/odd MIME), size cap, empty-file check, bilingual refusal reason, uploadWithRetry. 6 tests.
+- vault-invoice-form (purchase bill photo) migrated from two raw image-only inputs to UploadChoices + checkUploads("photo"): "Any file / WhatsApp" now available, refusals are shown instead of greyed.
+- src/lib/resume-export.ts (+test): escaped printable HTML (browser Print / Save as PDF), Word-compatible .doc, plain text. NOT yet wired to a screen; no real .docx/PDF generator.
+- Still raw/unmigrated: the other ~19 surfaces listed above. Progress bar/preview UI not built. No device test done.

@@ -4,7 +4,7 @@
 // ticks "I checked these details against the paper bill" (the database enforces it: post_invoice p_confirm).
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Camera, ImagePlus, Share2 } from "lucide-react";
+import { Share2 } from "lucide-react";
 import { useLang } from "@/lib/i18n";
 import { formatINR } from "@/lib/vault/accounting";
 import {
@@ -32,6 +32,8 @@ import { postGemma } from "@/lib/gemma-content";
 import { compressImage, DOCUMENT } from "@/lib/image-compress";
 import type { MyShop } from "@/hooks/use-my-shops";
 import { SayList } from "@/components/say-list";
+import { UploadChoices } from "@/components/upload-choices";
+import { checkUploads } from "@/lib/upload-rules";
 import { supabase } from "@/integrations/supabase/client";
 import { matchLines } from "@/lib/stock-say";
 import { nextNumber, rateFromMrp } from "@/lib/invoice-say";
@@ -102,8 +104,6 @@ export function InvoiceForm({ shop, book, kind = "sale" }: { shop: MyShop; book:
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [answer, setAnswer] = useState("");
   const [engine, setEngine] = useState<"gemma" | "phone_app">("gemma");
-  const camera = useRef<HTMLInputElement>(null);
-  const gallery = useRef<HTMLInputElement>(null);
   const purchase = kind === "purchase";
   // Unclear fields: swap the normal border colour for red (both on one element would let the normal one win).
   const cls = (base: string, k: string) => (unclear.includes(k) ? base.replace("border-input", unclearCls) : base);
@@ -294,16 +294,11 @@ export function InvoiceForm({ shop, book, kind = "sale" }: { shop: MyShop; book:
         {purchase && (
           <section className="space-y-2 rounded-xl bg-secondary p-3">
             <h2 className="font-bold">{t(billUi.photoTitle)}</h2>
-            <input ref={camera} type="file" accept="image/*" capture="environment" hidden onChange={(e) => { const f = Array.from(e.target.files ?? []); e.target.value = ""; void takePhoto(f); }} />
-            <input ref={gallery} type="file" accept="image/*" hidden onChange={(e) => { const f = Array.from(e.target.files ?? []); e.target.value = ""; void takePhoto(f); }} />
-            <div className="grid grid-cols-2 gap-2">
-              <button type="button" disabled={reading} onClick={() => camera.current?.click()} className="flex min-h-14 items-center justify-center gap-2 rounded-xl bg-primary font-bold text-primary-foreground disabled:opacity-60">
-                <Camera aria-hidden className="h-5 w-5" />{t(billUi.camera)}
-              </button>
-              <button type="button" disabled={reading} onClick={() => gallery.current?.click()} className="flex min-h-14 items-center justify-center gap-2 rounded-xl border-2 border-primary font-bold text-primary disabled:opacity-60">
-                <ImagePlus aria-hidden className="h-5 w-5" />{t(billUi.gallery)}
-              </button>
-            </div>
+            <UploadChoices disabled={reading} showHint={false} onFiles={(files) => {
+              const { good, bad } = checkUploads(files, "photo");
+              if (bad[0]) setMsg(bad[0].message);
+              if (good.length) void takePhoto(good);
+            }} />
             <p className="text-xs text-muted-foreground">{t(billUi.consent)}</p>
             {photoUrl && <img src={photoUrl} alt="" className="max-h-96 w-full rounded-lg bg-background object-contain" />}
             {reading && <p role="status" className="font-semibold">{t(billUi.reading)}</p>}
