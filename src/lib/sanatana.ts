@@ -180,81 +180,28 @@ export type Palette = {
 };
 
 // Issue #537: no yellow theme; distinct palettes per screen; reduced gold glow.
+// Owner 10 Dec 2026: one colour family on every Temple page (terracotta + cream, same as Home, option C). No yellow.
+const TERRA: Palette = {
+  bg: "#FDF1E3",
+  band: "#C9613F",
+  bandText: "#3B1A10",
+  card: "#FFF8EE",
+  line: "#E3C3A5",
+  accent: "#B5502F",
+  accentText: "#ffffff",
+  text: "#3B1A10",
+};
 export const PALETTES: Record<
   "home" | "mahadev" | "pujari" | "darshan" | "programs" | "family" | "membership",
   Palette
 > = {
-  home: {
-    bg: "#efe9dd",
-    band: "#5d6b55",
-    bandText: "#f7f3ea",
-    card: "#faf7f0",
-    line: "#cdbfa3",
-    accent: "#5d6b55",
-    accentText: "#ffffff",
-    text: "#2f2a22",
-  },
-  mahadev: {
-    bg: "#0f1a30",
-    band: "#16223d",
-    bandText: "#e6ebf2",
-    card: "#1c2a4a",
-    line: "#3c4c6e",
-    accent: "#c9d2de",
-    accentText: "#0f1a30",
-    text: "#e6ebf2",
-  },
-  // Pujari Control (bug B9, 8 Dec 2026): light, like every other screen; the owner asked for no dark screens (29 Nov).
-  pujari: {
-    bg: "#f8f1e7",
-    band: "#7a3a14",
-    bandText: "#fbefe2",
-    card: "#fffaf3",
-    line: "#dcc3a3",
-    accent: "#9a4a1c",
-    accentText: "#ffffff",
-    text: "#3a2414",
-  },
-  darshan: {
-    bg: "#f6eee8",
-    band: "#5a1a22",
-    bandText: "#f5e3d6",
-    card: "#fffaf6",
-    line: "#d9b39a",
-    accent: "#a85d35",
-    accentText: "#ffffff",
-    text: "#3a1a1a",
-  },
-  programs: {
-    bg: "#f4f6ef",
-    band: "#14513e",
-    bandText: "#f6f4ea",
-    card: "#fdfcf7",
-    line: "#bcd0c2",
-    accent: "#14513e",
-    accentText: "#ffffff",
-    text: "#1d2e26",
-  },
-  family: {
-    bg: "#f6ece7",
-    band: "#7d4a45",
-    bandText: "#fbf1ec",
-    card: "#fffaf7",
-    line: "#dfc2b9",
-    accent: "#7d4a45",
-    accentText: "#ffffff",
-    text: "#3a2420",
-  },
-  membership: {
-    bg: "#f3eee4",
-    band: "#6e4b2a",
-    bandText: "#fbf4e8",
-    card: "#fffcf6",
-    line: "#d8c3a2",
-    accent: "#6e4b2a",
-    accentText: "#ffffff",
-    text: "#2f2418",
-  },
+  home: TERRA,
+  mahadev: TERRA,
+  pujari: TERRA,
+  darshan: TERRA,
+  programs: TERRA,
+  family: TERRA,
+  membership: TERRA,
 };
 
 export function paletteOf(v: View): Palette {

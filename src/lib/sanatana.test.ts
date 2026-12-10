@@ -42,9 +42,9 @@ describe("Temple Circles (issue #537; renamed 8 Dec 2026)", () => {
     for (const src of files) expect(src.replace(/\/\/.*$/gm, "")).not.toMatch(/సనాతని AI|సనాతన AI|Sanatani AI/);
     expect(JSON.stringify(DEMO_COPY)).not.toMatch(/AI/);
   });
-  test("distinct palettes, none yellow", () => {
+  test("one shared palette on every page, none yellow", () => {
     const bgs = Object.values(PALETTES).map((p) => p.band);
-    expect(new Set(bgs).size).toBe(bgs.length);
+    expect(new Set(bgs).size).toBe(1);
     expect(paletteOf("mahadev")).toBe(PALETTES.mahadev);
     expect(paletteOf("pujari")).toBe(PALETTES.pujari);
     expect(paletteOf("live")).toBe(PALETTES.darshan);
