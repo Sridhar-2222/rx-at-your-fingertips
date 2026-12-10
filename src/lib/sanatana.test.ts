@@ -100,7 +100,7 @@ describe("Temple Circles (issue #537; renamed 8 Dec 2026)", () => {
 describe("revised Home (10 Dec 2026)", () => {
   test("exactly four boxes with the agreed labels and small buttons", () => {
     expect(HOME_BOXES.map((b) => b.te)).toEqual(["మన దేవాలయం", "పుణ్యక్షేత్రాలు", "సనాతన ధర్మం", "సర్కిల్స్"]);
-    expect(HOME_BOXES.map((b) => b.small.length)).toEqual([2, 0, 4, 0]);
+    expect(HOME_BOXES.map((b) => b.small.length)).toEqual([2, 0, 4, 3]);
     expect(HOME_BOXES[0]!.small.map((x) => x.te)).toEqual(["ప్రత్యేక కార్యక్రమాలు", "దర్శనం"]);
     expect(DOORS.find((d) => d.id === "circles")!.items.map((i) => i.te)).toEqual(["గుడి సర్కిల్స్", "యాత్ర సర్కిల్స్", "నా సర్కిల్స్"]);
   });

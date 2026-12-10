@@ -129,6 +129,10 @@ DOORS.push({
 
 /** Temple Circles Home, revised design (owner via supervisor 7577631323 / 7577791430, 10 Dec 2026): exactly four boxes.
  *  `main` opens the box's feature directly; `small` are the only extra buttons (none for పుణ్యక్షేత్రాలు, సర్కిల్స్). */
+/** Visual system for the revised Temple screens (owner spec via supervisor 7578294937, 10 Dec 2026). Vector icons only, no yellow. */
+export const TEAL = { bg: "#14292D", card: "#25434A", inner: "#31534F", icon: "#B9DCD5" } as const;
+/** App header name on Home (owner: "App header Temple AI"). The WhatsApp bot text keeps "Temple Circles". */
+export const HOME_TITLE = "Temple AI";
 export type HomeTarget = { view?: View; href?: string };
 export type HomeBox = { id: string; te: string; sub: string; main: HomeTarget; small: { te: string; to: HomeTarget }[] };
 export const HOME_BOXES: HomeBox[] = [
@@ -142,7 +146,8 @@ export const HOME_BOXES: HomeBox[] = [
       { te: "Palmistry", to: { view: "jeevana" } },
       { te: "Vastu", to: { href: "/temple/consult" } },
     ] },
-  { id: "circles", te: "సర్కిల్స్", sub: "గుడి • యాత్ర • నా", main: { view: "circles" }, small: [] },
+  { id: "circles", te: "సర్కిల్స్", sub: "", main: { view: "circles" },
+    small: [{ te: "గుడి సర్కిల్స్", to: { view: "tgroup" } }, { te: "యాత్ర సర్కిల్స్", to: { view: "ygroups" } }, { te: "నా సర్కిల్స్", to: { view: "dgroups" } }] },
 ];
 
 export const doorOf = (v: View): Door | undefined => DOORS.find((d) => d.id === v);

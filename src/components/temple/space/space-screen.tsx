@@ -22,6 +22,8 @@ import {
   DEMO_COPY,
   DOORS,
   HOME_BOXES,
+  HOME_TITLE,
+  TEAL,
   type HomeTarget,
   OTHERS_BLOCK,
   TITLES,
@@ -626,29 +628,30 @@ function Home({
   // their code and data stay (ask, banner, events, name are still passed in but not drawn here).
   void ask; void banner; void events; void name; void liveCount; void isAdmin;
   const open = (t: HomeTarget) => (t.href ? window.location.assign(t.href) : go(t.view!));
-  const small = "min-h-11 flex-1 rounded-xl border border-white/30 bg-white/10 px-2 text-sm font-semibold text-white";
+  const small = "flex min-h-12 items-center justify-center rounded-xl px-2 text-center text-sm font-semibold leading-tight text-white";
+  const grid = (n: number) => (n === 4 ? "grid-cols-2" : n === 2 ? "grid-cols-2" : "grid-cols-3");
   return (
-    <div className="min-h-screen bg-[#0b2e2c] px-3 pb-6 pt-4 text-white">
+    <div className="min-h-screen px-3 pb-6 pt-4 text-white" style={{ background: TEAL.bg }}>
       <div className="mx-auto max-w-md">
         <div className="flex items-center justify-between gap-2">
-          <h1 className="font-display text-3xl font-bold" lang="en">{BRAND.en}</h1>
+          <h1 className="font-display text-3xl font-bold" lang="en">{HOME_TITLE}</h1>
           {signedIn ? (
             <button type="button" onClick={onSignOut} className="min-h-11 rounded-full border border-white/30 px-3 text-sm">సైన్ అవుట్</button>
           ) : (
-            onSignIn && <button type="button" data-testid="home-sign-in" onClick={onSignIn} className="min-h-11 rounded-full border border-white/30 px-3 text-sm">🔑 సైన్ ఇన్</button>
+            onSignIn && <button type="button" data-testid="home-sign-in" onClick={onSignIn} className="min-h-11 rounded-full border border-white/30 px-3 text-sm">సైన్ ఇన్</button>
           )}
         </div>
-        <div className="mt-4 space-y-3" role="group" aria-label="Temple Circles">
+        <div className="mt-4 space-y-3" role="group" aria-label="Temple AI">
           {HOME_BOXES.map((b) => (
-            <section key={b.id} data-testid={`box-${b.id}`} className="rounded-2xl bg-gradient-to-b from-[#146b64] to-[#0f4f4a] p-3 shadow">
+            <section key={b.id} data-testid={`box-${b.id}`} className="rounded-2xl p-3 shadow" style={{ background: TEAL.card }}>
               <button type="button" onClick={() => open(b.main)} className="block min-h-16 w-full rounded-xl px-2 py-2 text-left" data-testid={`box-main-${b.id}`}>
-                <span className="block font-display text-2xl font-bold [overflow-wrap:anywhere]">{b.te}</span>
+                <span className="block font-display text-2xl font-bold [overflow-wrap:anywhere]" style={{ color: TEAL.icon }}>{b.te}</span>
                 <span className="block text-sm opacity-90 [overflow-wrap:anywhere]">{b.sub}</span>
               </button>
               {b.small.length > 0 && (
-                <div className="mt-2 flex flex-wrap gap-2">
+                <div className={`mt-2 grid gap-2 ${grid(b.small.length)}`}>
                   {b.small.map((x) => (
-                    <button key={x.te} type="button" onClick={() => open(x.to)} className={small}>{x.te}</button>
+                    <button key={x.te} type="button" onClick={() => open(x.to)} className={small} style={{ background: TEAL.inner }}>{x.te}</button>
                   ))}
                 </div>
               )}
