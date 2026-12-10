@@ -1,0 +1,12 @@
+PASS [SOURCE+LOCAL] malformed code lands on /work, no /api/go call -> http://127.0.0.1:5190/work
+PASS [SOURCE+LOCAL] used/expired code lands on /work (KNOWN DEFECT: no explanation)
+PASS [LOCAL] Back after replace does not return to /go
+PASS [LOCAL(stand-in)] valid code opens the exact destination
+PASS [LOCAL] WhatsApp mark set for 'Back to WhatsApp'
+PASS [LOCAL] server error shows Try again, stays on /go
+PASS [LOCAL] account error shows message, no retry
+PASS [LOCAL] off-site path never leaves the site
+PASS [LOCAL] first entry (no PIN yet) stops on PIN setup
+PASS [LOCAL] Temple public entry opens without sign-in -> http://127.0.0.1:5190/temple/space
+PASS [LOCAL] Temple with a bad one-time code stays on /temple (no crash) -> http://127.0.0.1:5190/temple/space
+PASS [LOCAL] Temple with a stored device key still opens /temple -> http://127.0.0.1:5190/temple/space
