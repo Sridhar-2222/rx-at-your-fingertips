@@ -519,3 +519,25 @@ Deno.test("owner 10 Dec 2026: a brand-new number sends Hi → one native list wi
     for (const id of ["hm.r.chemist", "hm.r.devotee", "hm.r.pujari", "hm.r.jobseeker", "hm.r.employer", "hm.r.business", "hm.r.youth"]) assert(ids.includes(id), id);
   } finally { globalThis.fetch = orig; }
 });
+
+Deno.test("shop hours page: the page answer reaches the shop-hours module through the handler", async () => {
+  const f = fake();
+  const sent: string[] = [];
+  f.deps.shopHoursBot = {
+    flowId: async () => "55",
+    async setHours() { sent.push("hours"); return "Mega Pharmacy"; },
+    async setNow() { sent.push("now"); return "Mega Pharmacy"; },
+  };
+  const orig = globalThis.fetch;
+  const bodies: any[] = [];
+  globalThis.fetch = (async (_u, init) => { bodies.push(JSON.parse(String(init?.body))); return new Response('{"messages":[{"id":"x"}]}'); }) as typeof fetch;
+  try {
+    f.deps.replyOk = async () => true;
+    const live = envOf({ WHATSAPP_APP_SECRET: SECRET, WA_LIVE_SEND: "true", WHATSAPP_ACCESS_TOKEN: "t", WA_TEST_RECIPIENTS: "919000000001" });
+    const ans = JSON.stringify({ entry: [{ changes: [{ value: { metadata: { phone_number_id: "1" }, messages: [{ id: "sh2", from: "919000000001", type: "interactive",
+      interactive: { type: "nfm_reply", nfm_reply: { response_json: JSON.stringify({ flow_token: "sh:hours", do: "closed", minutes: "60" }) } } }] } }] }] });
+    await post(f, ans, live);
+    assertEquals(sent, ["now"]);
+    assert(JSON.stringify(bodies[0]).includes("Mega Pharmacy: ఇప్పుడు మూసి ఉంది — 1 గం."), JSON.stringify(bodies));
+  } finally { globalThis.fetch = orig; }
+});

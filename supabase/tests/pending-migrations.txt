@@ -4,3 +4,4 @@
 20261207120000_wa_biz_bot.sql
 20261209120000_temple_groups_bot.sql
 20261210120000_wa_shop_hours.sql
+20261210140000_wa_shop_hours_set.sql
