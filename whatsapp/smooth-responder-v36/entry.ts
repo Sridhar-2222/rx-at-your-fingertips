@@ -12,6 +12,7 @@
 // already in progress keeps its own replies (AUTO then falls through to the auto flow).
 import type { Lang, Out } from "./bot.ts";
 import { AUTO_PAUSED, AUTO_WORDS, autoPausedOut, homeMenu } from "./homemenu.ts";
+import { shopStatus, type ShopHours } from "./shophours.ts";
 
 export type Service = "auto" | "jobs";
 export type Role = "passenger" | "driver" | "jobseeker" | "employer";
@@ -102,9 +103,23 @@ export function businessOut(lang: Lang, link: string): Out {
  *  available?". Rule 00: this reply names no medicine, and nothing about medicines is asked or shown in WhatsApp. */
 export const CHEMIST_DOOR = /^(my\s*chemist|నా\s*కెమిస్ట్|నా\s*మెడికల్\s*షాప్)[\s.!?।,]*$/iu; // v104: end marks allowed
 export const CHEMIST_PAGE = "/my-shops";
-export function chemistOut(lang: Lang, link: string): Out {
+/** A joined shop's hours as the bot gets them (wa_my_shops_hours): shop name + the page's shop_hours fields. */
+export type ShopHoursRow = Omit<ShopHours, "business_id"> & { shop_name: string };
+/** v-next (owner 10 Dec 2026, shop status in WhatsApp): one line per joined shop that has set its hours, from the
+ *  page's own rules (shophours.ts is a byte-for-byte copy of src/lib/shop-hours.ts). Shop name + hours only (rule 00). */
+export function shopStatusLines(lang: Lang, rows: ShopHoursRow[], now: Date): string[] {
+  const out: string[] = [];
+  for (const r of rows.slice(0, 5)) {
+    const st = shopStatus({ ...r, business_id: "" }, now);
+    const name = (r.shop_name ?? "").replace(/\s+/g, " ").trim().slice(0, 60);
+    if (st && name) out.push(`${name}: ${lang === "te" ? st.text.te : st.text.en}`);
+  }
+  return out;
+}
+export function chemistOut(lang: Lang, link: string, status: string[] = []): Out {
+  const head = status.length ? status.join("\n") + "\n\n" : "";
   return {
-    text: T(lang,
+    text: head + T(lang,
       "💊 మీ కెమిస్ట్ షాప్ — వెళ్ళే ముందే అడగండి, ఉందో లేదో, ధర, ఎప్పుడు తీసుకోవచ్చో జవాబు వస్తుంది.\n(లింక్ 10 నిమిషాలు పనిచేస్తుంది)",
       "💊 Your chemist — ask before you go: they answer if it is there, the price and when to collect.\n(The link works for 10 minutes)"),
     cta: { button: T(lang, "నా కెమిస్ట్", "My chemist"), url: link },

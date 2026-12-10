@@ -422,6 +422,24 @@ Deno.test("v87 a wa.me link 'Hi Chemist AI' and the typed word both reach Chemis
   assertEquals(asked.length, 4);
 });
 
+Deno.test("shop status: MY CHEMIST asks the joined shops' hours once, after the link, and still sends ONE reply", async () => {
+  const f = fake(); const asked: string[] = []; const hoursFor: string[] = [];
+  f.deps.entry = { async get() { return null; }, async set() {} } as Deps["entry"];
+  f.deps.jobLink = async (_n, path) => { asked.push(path); return "https://rx-fingertip.lovable.app/go/abc"; };
+  f.deps.shopHours = async (n) => { hoursFor.push(n); return [{ shop_name: "Mega Pharmacy", open_24x7: true, opens: null, closes: null, closed_days: [], now_state: null, now_until: null }]; };
+  f.deps.jobs = { async page() { return null; }, async pages() { return []; } } as Deps["jobs"];
+  assertEquals(await post(f, body("sh1", "MY CHEMIST")), 200);
+  assertEquals(asked, ["/my-shops"]);
+  assertEquals(hoursFor.length, 1);
+  assertEquals(f.out.length, 1);
+  // a failing lookup never blocks the link
+  const g = fake();
+  g.deps.entry = f.deps.entry; g.deps.jobLink = f.deps.jobLink; g.deps.jobs = f.deps.jobs;
+  g.deps.shopHours = async () => { throw new Error("down"); };
+  assertEquals(await post(g, body("sh2", "MY CHEMIST")), 200);
+  assertEquals(g.out.length, 1);
+});
+
 Deno.test("v104 one loop: the 💊 My chemist row, MY CHEMIST and 'My chemist.' all send ONE signed-in link to /my-shops", async () => {
   const listTap = (id: string) => JSON.stringify({ entry: [{ changes: [{ value: { metadata: { phone_number_id: "1" }, messages: [{ id, from: "919000000001", type: "interactive", interactive: { type: "list_reply", list_reply: { id: "hm.r.mychemist", title: "💊 My chemist" } } }] } }] }] });
   for (const raw of [listTap("c1"), body("c2", "MY CHEMIST"), body("c3", "My chemist."), body("c4", "నా కెమిస్ట్")]) {
