@@ -209,454 +209,8 @@ GRANT EXECUTE ON FUNCTION public.wa_biz_mine(text), public.wa_biz_summary(text, 
 COMMIT;
 
 $rxf_dry_4$;
-  -- ===== migration 20261208120000_trade_circles.sql =====
-  EXECUTE $rxf_dry_5$
--- Trade circles (owner, 8 Dec 2026: "Chemist distributors circle zone, 100 chemists, 100 distributors in one circle,
--- both can operate on the order mechanism"; "enable 1 to 1 out of 1000 participants").
--- A circle is a membership list. Two ACTIVE members of the same circle (one chemist, one distributor) may open the
--- ordinary one-to-one trade link without the request/approve step; everything after that (submit_order, pricing,
--- bills, receiving, dues, returns) is the existing pair-private mechanism and is not changed here.
--- Additive only: two new tables and tc_* functions. No existing table, policy or function is altered.
--- Rollback: drop function public.tc_create(text,text), public.tc_set_status(uuid,text), public.tc_list(),
---   public.tc_request_join(uuid,uuid,text), public.tc_decide(uuid,uuid,boolean), public.tc_remove(uuid,uuid),
---   public.tc_members(uuid), public.tc_my(uuid), public.tc_partners(uuid,uuid), public.tc_connect(uuid,uuid,uuid);
---   drop table public.trade_circle_members; drop table public.trade_circles;
---   (trade links opened through a circle stay: they are ordinary distributor_chemist_links rows.)
-
-create table public.trade_circles (
-  id uuid primary key default gen_random_uuid(),
-  name text not null check (char_length(btrim(name)) between 3 and 80),
-  area text check (area is null or char_length(area) <= 80),
-  status text not null default 'active' check (status in ('active','paused')),
-  created_by uuid not null,
-  created_at timestamptz not null default now()
-);
-create unique index trade_circles_name_key on public.trade_circles (lower(btrim(name)));
-
-create table public.trade_circle_members (
-  circle_id uuid not null references public.trade_circles(id) on delete cascade,
-  business_id uuid not null references public.businesses(id) on delete cascade,
-  kind text not null check (kind in ('chemist','distributor')),
-  licence_no text not null check (char_length(btrim(licence_no)) between 3 and 60),
-  status text not null default 'pending' check (status in ('pending','active','removed')),
-  requested_by uuid,
-  decided_by uuid,
-  decided_at timestamptz,
-  created_at timestamptz not null default now(),
-  primary key (circle_id, business_id)
-);
-create index trade_circle_members_business_idx on public.trade_circle_members (business_id);
-
--- No client reads or writes: everything goes through the functions below.
-alter table public.trade_circles enable row level security;
-alter table public.trade_circle_members enable row level security;
-revoke all on public.trade_circles, public.trade_circle_members from public, anon, authenticated;
-
--- ---------- circle admin (platform owner only, to start) ----------
-create function public.tc_create(p_name text, p_area text)
-returns uuid language plpgsql security definer set search_path to 'public' as $$
-declare cid uuid; nm text := btrim(coalesce(p_name, '')); ar text := nullif(btrim(coalesce(p_area, '')), '');
-begin
-  if not public.is_platform_owner() then raise exception 'not_allowed'; end if;
-  if char_length(nm) < 3 or char_length(nm) > 80 or char_length(coalesce(ar, '')) > 80 then raise exception 'bad_name'; end if;
-  if (select count(*) from public.trade_circles) >= 200 then raise exception 'too_many'; end if;
-  if exists(select 1 from public.trade_circles where lower(btrim(name)) = lower(nm)) then raise exception 'name_taken'; end if;
-  insert into public.trade_circles(name, area, created_by) values (nm, ar, auth.uid()) returning id into cid;
-  return cid;
-end $$;
-
-create function public.tc_set_status(p_circle uuid, p_status text)
-returns text language plpgsql security definer set search_path to 'public' as $$
-begin
-  if not public.is_platform_owner() then raise exception 'not_allowed'; end if;
-  if p_status not in ('active','paused') then raise exception 'bad_status'; end if;
-  update public.trade_circles set status = p_status where id = p_circle;
-  if not found then raise exception 'circle_not_found'; end if;
-  return 'ok';
-end $$;
-
-create function public.tc_decide(p_circle uuid, p_business uuid, p_accept boolean)
-returns text language plpgsql security definer set search_path to 'public' as $$
-declare m public.trade_circle_members;
-begin
-  if not public.is_platform_owner() then raise exception 'not_allowed'; end if;
-  select * into m from public.trade_circle_members where circle_id = p_circle and business_id = p_business for update;
-  if m.circle_id is null then raise exception 'not_found'; end if;
-  if m.status <> 'pending' then raise exception 'not_pending'; end if;
-  if p_accept and (select count(*) from public.trade_circle_members
-                   where circle_id = p_circle and kind = m.kind and status = 'active') >= 100 then
-    raise exception 'circle_full';
-  end if;
-  update public.trade_circle_members
-     set status = case when p_accept then 'active' else 'removed' end, decided_by = auth.uid(), decided_at = now()
-   where circle_id = p_circle and business_id = p_business;
-  insert into public.audit_logs(actor_id, business_id, entity_type, entity_id, action, details)
-  values (auth.uid(), p_business, 'trade_circle', p_circle, case when p_accept then 'accept' else 'decline' end, '{}'::jsonb);
-  return 'ok';
-end $$;
-
-/** Every member row with its licence number: the circle admin's view only. */
-create function public.tc_members(p_circle uuid)
-returns table(business_id uuid, business_name text, kind text, licence_no text, status text, created_at timestamptz)
-language sql stable security definer set search_path to 'public' as $$
-  select m.business_id, b.legal_name, m.kind, m.licence_no, m.status, m.created_at
-  from public.trade_circle_members m join public.businesses b on b.id = m.business_id
-  where public.is_platform_owner() and m.circle_id = p_circle
-  order by (m.status = 'pending') desc, m.created_at;
-$$;
-
--- ---------- shops ----------
-/** Circles a signed-in person may ask to join: names and counts only. */
-create function public.tc_list()
-returns table(circle_id uuid, name text, area text, status text, chemists bigint, distributors bigint)
-language sql stable security definer set search_path to 'public' as $$
-  select c.id, c.name, c.area, c.status,
-    (select count(*) from public.trade_circle_members m where m.circle_id = c.id and m.kind = 'chemist' and m.status = 'active'),
-    (select count(*) from public.trade_circle_members m where m.circle_id = c.id and m.kind = 'distributor' and m.status = 'active')
-  from public.trade_circles c
-  where auth.uid() is not null and (c.status = 'active' or public.is_platform_owner())
-  order by c.name;
-$$;
-
-create function public.tc_request_join(p_circle uuid, p_business uuid, p_licence text)
-returns text language plpgsql security definer set search_path to 'public' as $$
-declare k text; lic text := btrim(coalesce(p_licence, '')); st text;
-begin
-  if not public.is_business_admin(p_business) then raise exception 'not_allowed'; end if;
-  select kind into k from public.businesses where id = p_business;
-  if k is null or k not in ('chemist','distributor') then raise exception 'bad_kind'; end if;
-  if not exists(select 1 from public.trade_circles where id = p_circle and status = 'active') then raise exception 'circle_not_found'; end if;
-  if char_length(lic) < 3 or char_length(lic) > 60 then raise exception 'bad_licence'; end if;
-  select status into st from public.trade_circle_members where circle_id = p_circle and business_id = p_business for update;
-  if st = 'active' then raise exception 'already_member'; end if;
-  if st is null and (select count(*) from public.trade_circle_members
-                     where business_id = p_business and status in ('pending','active')) >= 5 then
-    raise exception 'too_many';
-  end if;
-  insert into public.trade_circle_members(circle_id, business_id, kind, licence_no, status, requested_by)
-  values (p_circle, p_business, k, lic, 'pending', auth.uid())
-  on conflict (circle_id, business_id) do update
-    set licence_no = excluded.licence_no, kind = excluded.kind, status = 'pending',
-        requested_by = excluded.requested_by, decided_by = null, decided_at = null;
-  insert into public.audit_logs(actor_id, business_id, entity_type, entity_id, action, details)
-  values (auth.uid(), p_business, 'trade_circle', p_circle, 'request', '{}'::jsonb);
-  return 'ok';
-end $$;
-
-/** Leave (the shop's own owner/admin) or remove (circle admin). Trade links already opened stay as they are. */
-create function public.tc_remove(p_circle uuid, p_business uuid)
-returns text language plpgsql security definer set search_path to 'public' as $$
-begin
-  if not (public.is_platform_owner() or public.is_business_admin(p_business)) then raise exception 'not_allowed'; end if;
-  update public.trade_circle_members set status = 'removed', decided_by = auth.uid(), decided_at = now()
-   where circle_id = p_circle and business_id = p_business and status <> 'removed';
-  if not found then raise exception 'not_found'; end if;
-  insert into public.audit_logs(actor_id, business_id, entity_type, entity_id, action, details)
-  values (auth.uid(), p_business, 'trade_circle', p_circle, 'remove', '{}'::jsonb);
-  return 'ok';
-end $$;
-
-create function public.tc_my(p_business uuid)
-returns table(circle_id uuid, name text, area text, circle_status text, status text)
-language sql stable security definer set search_path to 'public' as $$
-  select c.id, c.name, c.area, c.status, m.status
-  from public.trade_circle_members m join public.trade_circles c on c.id = m.circle_id
-  where public.is_business_member(p_business) and m.business_id = p_business and m.status <> 'removed'
-  order by c.name;
-$$;
-
-/** The other side of the circle for an ACTIVE member: shop names and my link with each. No licence, no phone. */
-create function public.tc_partners(p_circle uuid, p_business uuid)
-returns table(partner_id uuid, partner_name text, link_status text)
-language sql stable security definer set search_path to 'public' as $$
-  select o.business_id, b.legal_name, coalesce(l.status, 'none')
-  from public.trade_circle_members me
-  join public.trade_circles c on c.id = me.circle_id and c.status = 'active'
-  join public.trade_circle_members o on o.circle_id = me.circle_id and o.status = 'active' and o.kind <> me.kind
-  join public.businesses b on b.id = o.business_id
-  left join public.distributor_chemist_links l
-    on l.chemist_id = case when me.kind = 'chemist' then me.business_id else o.business_id end
-   and l.distributor_id = case when me.kind = 'chemist' then o.business_id else me.business_id end
-  where public.is_business_member(p_business) and me.circle_id = p_circle and me.business_id = p_business and me.status = 'active'
-  order by b.legal_name;
-$$;
-
-/** Open the one-to-one trade link between two ACTIVE members of the same circle. A link the distributor side
- *  refused earlier (revoked) is never reopened from here. */
-create function public.tc_connect(p_circle uuid, p_business uuid, p_partner uuid)
-returns text language plpgsql security definer set search_path to 'public' as $$
-declare k1 text; k2 text; chem uuid; dist uuid; lid uuid; st text;
-begin
-  if not public.is_business_member(p_business) then raise exception 'not_allowed'; end if;
-  if not exists(select 1 from public.trade_circles where id = p_circle and status = 'active') then raise exception 'circle_not_found'; end if;
-  select kind into k1 from public.trade_circle_members where circle_id = p_circle and business_id = p_business and status = 'active';
-  select kind into k2 from public.trade_circle_members where circle_id = p_circle and business_id = p_partner and status = 'active';
-  if k1 is null or k2 is null then raise exception 'not_member'; end if;
-  if k1 = k2 then raise exception 'same_kind'; end if;
-  if k1 = 'chemist' then chem := p_business; dist := p_partner; else chem := p_partner; dist := p_business; end if;
-  select id, status into lid, st from public.distributor_chemist_links where distributor_id = dist and chemist_id = chem for update;
-  if st = 'revoked' then raise exception 'blocked'; end if;
-  if st = 'active' then return 'ok'; end if;
-  if lid is null then
-    insert into public.distributor_chemist_links(distributor_id, chemist_id, status) values (dist, chem, 'active') returning id into lid;
-  else
-    update public.distributor_chemist_links set status = 'active' where id = lid;
-  end if;
-  insert into public.audit_logs(actor_id, business_id, entity_type, entity_id, action, details)
-  values (auth.uid(), p_business, 'trade_link', lid, 'circle_connect', jsonb_build_object('circle', p_circle));
-  return 'ok';
-end $$;
-
-revoke all on function public.tc_create(text,text), public.tc_set_status(uuid,text), public.tc_list(),
-  public.tc_request_join(uuid,uuid,text), public.tc_decide(uuid,uuid,boolean), public.tc_remove(uuid,uuid),
-  public.tc_members(uuid), public.tc_my(uuid), public.tc_partners(uuid,uuid), public.tc_connect(uuid,uuid,uuid)
-  from public, anon;
-grant execute on function public.tc_create(text,text), public.tc_set_status(uuid,text), public.tc_list(),
-  public.tc_request_join(uuid,uuid,text), public.tc_decide(uuid,uuid,boolean), public.tc_remove(uuid,uuid),
-  public.tc_members(uuid), public.tc_my(uuid), public.tc_partners(uuid,uuid), public.tc_connect(uuid,uuid,uuid)
-  to authenticated;
-
-$rxf_dry_5$;
-  -- ===== migration 20261209120000_temple_groups_bot.sql =====
-  EXECUTE $rxf_dry_6$
--- Temple Circles groups inside the WhatsApp bot (owner, 9 Dec 2026: "Yes, build it and open a PR" after the bot demo).
--- NOT applied: needs the owner's OK. Additive and behaviour-preserving for the page:
---   temple_group_core(phone, op, group, args) = the body of temple_group_do from 20261208060648, unchanged except that it
---     takes the person's number instead of a device key. Callable only by the two wrappers below (no client grants).
---   temple_group_do(token, …)  = temple_group_core(temple_phone(token), …): same signature and grants as before (page).
---   temple_group_wa(phone, …)  = temple_group_core(phone, …) for the WhatsApp bot, service_role only; the number must have
---     finished Temple registration (registered_at), like temple_web_link_svc.
-
-create or replace function public.temple_group_core(p_phone text, p_op text, p_group uuid, p_args jsonb)
-returns jsonb language plpgsql security definer set search_path = public, extensions as $$
-declare
-  v text := p_phone;
-  g public.temple_groups;
-  r text;
-  today date := (now() at time zone 'Asia/Kolkata')::date;
-  is_editor boolean;
-  closed boolean;
-  t text;
-  pid uuid;
-  n int;
-begin
-  if not exists (select 1 from public.temple_bot_users where phone_e164 = v) then raise exception 'not_signed_in'; end if;
-  is_editor := exists (select 1 from public.temple_space_editors e where e.phone_e164 = v);
-
-  if p_op = 'list' then
-    -- Make the groups this person can see: one per temple of their circle or Pujari side, and the Pujari group.
-    insert into public.temple_groups(kind, temple_id, name)
-      select 'temple', t.id, t.name from public.temple_temples t
-      where not t.hidden and (exists (select 1 from public.temple_space_circle c where c.temple_id = t.id and c.phone_e164 = v)
-        or public.temple_space_admin(v, t.id))
-      on conflict do nothing;
-    if is_editor or exists (select 1 from public.temple_temples t where not t.hidden and public.temple_space_admin(v, t.id)) then
-      insert into public.temple_groups(kind, name) values ('pujari', 'పూజారుల సమూహం') on conflict do nothing;
-    end if;
-    return coalesce((select jsonb_agg(x order by (x->>'kind') <> 'pujari', (x->>'kind') <> 'temple', x->>'role' is null, x->>'name') from (
-      select jsonb_build_object('id', g2.id, 'kind', g2.kind, 'name', g2.name, 'about', g2.about, 'place', g2.place,
-        'starts_on', g2.starts_on, 'ends_on', g2.ends_on, 'role', public.temple_group_role(v, g2.id),
-        'code', case when public.temple_group_role(v, g2.id) = 'admin' then g2.code end,
-        'members', case g2.kind
-          when 'temple' then (select count(*) from public.temple_space_circle c where c.temple_id = g2.temple_id)
-          when 'pujari' then null
-          else (select count(*) from public.temple_group_members m where m.group_id = g2.id and m.role <> 'pending') end,
-        'last_at', (select max(p.created_at) from public.temple_group_posts p where p.group_id = g2.id and p.status = 'shown')) x
-      from public.temple_groups g2
-      where not g2.hidden and not (g2.kind = 'yatra' and g2.ends_on + 7 < today)
-        and (public.temple_group_role(v, g2.id) is not null or g2.kind = 'devotee')
-      order by g2.created_at desc limit 200) s), '[]'::jsonb);
-  end if;
-
-  if p_op = 'create' then
-    t := coalesce(p_args->>'kind', '');
-    if t not in ('devotee', 'yatra') then raise exception 'bad_kind'; end if;
-    if (select count(*) from public.temple_groups where created_by = v and created_at > now() - interval '1 day') >= 3 then raise exception 'too_many'; end if;
-    if public.gr_text_problem(coalesce(p_args->>'name', '') || ' ' || coalesce(p_args->>'about', '') || ' ' || coalesce(p_args->>'place', '')) is not null then
-      raise exception '%', public.gr_text_problem(coalesce(p_args->>'name', '') || ' ' || coalesce(p_args->>'about', '') || ' ' || coalesce(p_args->>'place', ''));
-    end if;
-    if t = 'yatra' then
-      if (p_args->>'starts_on')::date < today - 1 or (p_args->>'starts_on')::date > today + 365
-         or (p_args->>'ends_on')::date < (p_args->>'starts_on')::date or (p_args->>'ends_on')::date > (p_args->>'starts_on')::date + 60 then
-        raise exception 'bad_dates'; end if;
-    end if;
-    insert into public.temple_groups(kind, name, about, place, starts_on, ends_on, code, created_by)
-      values (t, btrim(p_args->>'name'), nullif(btrim(coalesce(p_args->>'about', '')), ''),
-        case when t = 'yatra' then btrim(p_args->>'place') end,
-        case when t = 'yatra' then (p_args->>'starts_on')::date end, case when t = 'yatra' then (p_args->>'ends_on')::date end,
-        case when t = 'yatra' then upper(encode(gen_random_bytes(4), 'hex')) end, v)
-      returning * into g;
-    insert into public.temple_group_members(group_id, phone_e164, role) values (g.id, v, 'admin');
-    return jsonb_build_object('id', g.id, 'code', g.code);
-  end if;
-
-  if p_op = 'find_code' then
-    select * into g from public.temple_groups where code = upper(btrim(coalesce(p_args->>'code', ''))) and kind = 'yatra' and not hidden and ends_on + 7 >= today;
-    if not found then raise exception 'no_group'; end if;
-    return jsonb_build_object('id', g.id, 'name', g.name, 'place', g.place, 'starts_on', g.starts_on, 'ends_on', g.ends_on,
-      'role', public.temple_group_role(v, g.id));
-  end if;
-
-  select * into g from public.temple_groups where id = p_group and not hidden;
-  if not found then raise exception 'no_group'; end if;
-  r := public.temple_group_role(v, g.id);
-  closed := g.kind = 'yatra' and g.ends_on + 7 < today;
-
-  if p_op = 'join' then
-    if closed then raise exception 'closed'; end if;
-    if r is not null then return jsonb_build_object('role', r); end if;
-    if g.kind = 'pujari' then raise exception 'not_pujari'; end if;
-    if g.kind = 'temple' then
-      if (select count(*) from public.temple_space_circle where phone_e164 = v) >= 20 then raise exception 'too_many'; end if;
-      insert into public.temple_space_circle(temple_id, phone_e164) values (g.temple_id, v) on conflict do nothing;
-      return jsonb_build_object('role', 'member');
-    end if;
-    if (select count(*) from public.temple_group_members where phone_e164 = v) >= 50 then raise exception 'too_many'; end if;
-    if g.kind = 'yatra' then
-      if upper(btrim(coalesce(p_args->>'code', ''))) <> g.code then raise exception 'bad_code'; end if;
-      if (select count(*) from public.temple_group_members where group_id = g.id) >= 100 then raise exception 'full'; end if;
-      insert into public.temple_group_members(group_id, phone_e164, role) values (g.id, v, 'pending');
-      return jsonb_build_object('role', 'pending');
-    end if;
-    if (select count(*) from public.temple_group_members where group_id = g.id) >= 1000 then raise exception 'full'; end if;
-    insert into public.temple_group_members(group_id, phone_e164, role) values (g.id, v, 'member');
-    return jsonb_build_object('role', 'member');
-  end if;
-
-  if p_op = 'leave' then
-    if g.kind = 'temple' then delete from public.temple_space_circle where temple_id = g.temple_id and phone_e164 = v;
-    elsif g.kind in ('devotee', 'yatra') then delete from public.temple_group_members where group_id = g.id and phone_e164 = v;
-    else raise exception 'bad_op'; end if;
-    return jsonb_build_object('ok', true);
-  end if;
-
-  if r is null or r = 'pending' then raise exception 'not_member'; end if;
-
-  if p_op = 'posts' then
-    update public.temple_group_posts set photo = null where group_id = g.id and photo is not null and created_at < now() - interval '3 days';
-    return coalesce((select jsonb_agg(jsonb_build_object('id', p.id, 'body', p.body, 'photo', p.photo, 'status', p.status, 'at', p.created_at,
-        'mine', p.phone_e164 = v, 'name', coalesce(nullif(btrim(u.display_name), ''), 'భక్తులు'),
-        'pujari', g.kind = 'temple' and public.temple_space_admin(p.phone_e164, g.temple_id)) order by p.created_at desc)
-      from (select * from public.temple_group_posts q where q.group_id = g.id
-              and (q.status = 'shown' or q.phone_e164 = v or r = 'admin') order by q.created_at desc limit 100) p
-      join public.temple_bot_users u on u.phone_e164 = p.phone_e164), '[]'::jsonb);
-  end if;
-
-  if p_op = 'post' then
-    if closed then raise exception 'closed'; end if;
-    t := btrim(coalesce(p_args->>'body', ''));
-    if char_length(t) < 1 or char_length(t) > 1000 then raise exception 'bad_text'; end if;
-    if public.gr_text_problem(t) is not null then raise exception '%', public.gr_text_problem(t); end if;
-    if (select count(*) from public.temple_group_posts where phone_e164 = v and created_at > now() - interval '10 minutes') >= 20 then raise exception 'too_often'; end if;
-    insert into public.temple_group_posts(group_id, phone_e164, body, photo, status)
-      values (g.id, v, t, nullif(p_args->>'photo', ''), case when g.kind = 'temple' and r <> 'admin' then 'pending' else 'shown' end)
-      returning id into pid;
-    return jsonb_build_object('id', pid, 'status', case when g.kind = 'temple' and r <> 'admin' then 'pending' else 'shown' end);
-  end if;
-
-  if p_op = 'delete_post' then
-    delete from public.temple_group_posts where id = (p_args->>'post')::uuid and group_id = g.id and phone_e164 = v;
-    return jsonb_build_object('ok', true);
-  end if;
-
-  if p_op = 'report' then
-    pid := (p_args->>'post')::uuid;
-    if not exists (select 1 from public.temple_group_posts where id = pid and group_id = g.id) then raise exception 'no_post'; end if;
-    insert into public.temple_group_reports(post_id, phone_e164) values (pid, v) on conflict do nothing;
-    if (select count(*) from public.temple_group_reports where post_id = pid) >= 3 then
-      update public.temple_group_posts set status = 'hidden' where id = pid;
-    end if;
-    return jsonb_build_object('ok', true);
-  end if;
-
-  if p_op in ('approve', 'hide', 'show') then
-    if r <> 'admin' and not is_editor then raise exception 'not_admin'; end if;
-    update public.temple_group_posts set status = case when p_op = 'hide' then 'hidden' else 'shown' end
-      where id = (p_args->>'post')::uuid and group_id = g.id;
-    return jsonb_build_object('ok', true);
-  end if;
-
-  if p_op = 'members' then
-    if g.kind = 'temple' then
-      return jsonb_build_object('count', (select count(*) from public.temple_space_circle c where c.temple_id = g.temple_id), 'list', '[]'::jsonb);
-    end if;
-    if g.kind = 'pujari' then return jsonb_build_object('count', null, 'list', '[]'::jsonb); end if;
-    return jsonb_build_object('count', (select count(*) from public.temple_group_members m where m.group_id = g.id and m.role <> 'pending'),
-      'list', coalesce((select jsonb_agg(jsonb_build_object('mid', substr(encode(digest(m.phone_e164 || g.id::text, 'sha256'), 'hex'), 1, 16),
-          'name', coalesce(nullif(btrim(u.display_name), ''), 'భక్తులు'), 'role', m.role, 'me', m.phone_e164 = v) order by m.role = 'pending' desc, m.joined_at)
-        from public.temple_group_members m join public.temple_bot_users u on u.phone_e164 = m.phone_e164
-        where m.group_id = g.id and (r = 'admin' or m.role <> 'pending')), '[]'::jsonb));
-  end if;
-
-  if p_op in ('accept', 'remove') then
-    if r <> 'admin' or g.kind not in ('devotee', 'yatra') then raise exception 'not_admin'; end if;
-    if p_op = 'accept' then
-      update public.temple_group_members m set role = 'member' where m.group_id = g.id and m.role = 'pending'
-        and substr(encode(digest(m.phone_e164 || g.id::text, 'sha256'), 'hex'), 1, 16) = p_args->>'mid';
-    else
-      delete from public.temple_group_members m where m.group_id = g.id and m.role <> 'admin'
-        and substr(encode(digest(m.phone_e164 || g.id::text, 'sha256'), 'hex'), 1, 16) = p_args->>'mid';
-    end if;
-    get diagnostics n = row_count;
-    return jsonb_build_object('ok', n > 0);
-  end if;
-
-  if p_op in ('locate', 'stop_locate', 'locations') then
-    if g.kind <> 'yatra' then raise exception 'bad_op'; end if;
-    if today < g.starts_on - 1 or today > g.ends_on + 1 then
-      update public.temple_group_members set lat = null, lng = null, located_at = null where group_id = g.id and lat is not null;
-      if p_op = 'locate' then raise exception 'not_trip_day'; end if;
-      return '[]'::jsonb;
-    end if;
-    if p_op = 'locate' then
-      if (p_args->>'lat')::numeric not between -90 and 90 or (p_args->>'lng')::numeric not between -180 and 180 then raise exception 'bad_place'; end if;
-      update public.temple_group_members set lat = round((p_args->>'lat')::numeric, 4), lng = round((p_args->>'lng')::numeric, 4), located_at = now()
-        where group_id = g.id and phone_e164 = v;
-      return jsonb_build_object('ok', true);
-    end if;
-    if p_op = 'stop_locate' then
-      update public.temple_group_members set lat = null, lng = null, located_at = null where group_id = g.id and phone_e164 = v;
-      return jsonb_build_object('ok', true);
-    end if;
-    return coalesce((select jsonb_agg(jsonb_build_object('name', coalesce(nullif(btrim(u.display_name), ''), 'భక్తులు'), 'lat', m.lat, 'lng', m.lng,
-        'at', m.located_at, 'me', m.phone_e164 = v) order by m.located_at desc)
-      from public.temple_group_members m join public.temple_bot_users u on u.phone_e164 = m.phone_e164
-      where m.group_id = g.id and m.role <> 'pending' and m.lat is not null and m.located_at > now() - interval '3 hours'), '[]'::jsonb);
-  end if;
-
-  raise exception 'bad_op';
-end;
-$$;
-
-
-create or replace function public.temple_group_do(p_token text, p_op text, p_group uuid default null, p_args jsonb default '{}'::jsonb)
-returns jsonb language plpgsql security definer set search_path = public, extensions as $$
-begin
-  return public.temple_group_core(public.temple_phone(p_token), p_op, p_group, coalesce(p_args, '{}'::jsonb));
-end;
-$$;
-
-create or replace function public.temple_group_wa(p_phone text, p_op text, p_group uuid default null, p_args jsonb default '{}'::jsonb)
-returns jsonb language plpgsql security definer set search_path = public, extensions as $$
-begin
-  if p_phone is null or p_phone !~ '^[0-9]{8,15}$'
-     or not exists (select 1 from public.temple_bot_users where phone_e164 = p_phone and registered_at is not null) then
-    raise exception 'not_signed_in';
-  end if;
-  return public.temple_group_core(p_phone, p_op, p_group, coalesce(p_args, '{}'::jsonb));
-end;
-$$;
-
-revoke all on function public.temple_group_core(text, text, uuid, jsonb) from public, anon, authenticated;
-revoke all on function public.temple_group_wa(text, text, uuid, jsonb) from public, anon, authenticated;
-revoke all on function public.temple_group_do(text, text, uuid, jsonb) from public;
-grant execute on function public.temple_group_core(text, text, uuid, jsonb) to service_role;
-grant execute on function public.temple_group_wa(text, text, uuid, jsonb) to service_role;
-grant execute on function public.temple_group_do(text, text, uuid, jsonb) to anon, authenticated, service_role;
-
-$rxf_dry_6$;
   -- ===== tests 10_patient_qr_preorders.sql =====
-  EXECUTE $rxf_dry_7$
+  EXECUTE $rxf_dry_5$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Access tests for patient QR join + pre-orders. Synthetic users only; runs on a throwaway local DB.
@@ -797,9 +351,9 @@ select t.ok('audit log contains no medicine names or notes',
 
 reset role;
 
-$rxf_dry_7$;
+$rxf_dry_5$;
   -- ===== tests 20_patient_record_shares.sql =====
-  EXECUTE $rxf_dry_8$
+  EXECUTE $rxf_dry_6$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Access tests for time-limited vault record sharing. Synthetic users only; local throwaway DB.
@@ -937,9 +491,9 @@ select t.ok('audit log has no record titles', not exists (select 1 from public.a
 
 reset role;
 
-$rxf_dry_8$;
+$rxf_dry_6$;
   -- ===== tests 30_care_listings.sql =====
-  EXECUTE $rxf_dry_9$
+  EXECUTE $rxf_dry_7$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Access tests for the labs/emergency directory. Synthetic users only; local throwaway DB.
@@ -997,9 +551,9 @@ select t.ok('audit log records create, verify, update and hide', (select count(*
 
 reset role;
 
-$rxf_dry_9$;
+$rxf_dry_7$;
   -- ===== tests 40_patient_module_grants.sql =====
-  EXECUTE $rxf_dry_10$
+  EXECUTE $rxf_dry_8$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Privilege tests: with Supabase default privileges in place, the new objects expose only the intended grants.
@@ -1034,9 +588,9 @@ select t.ok('signed-in users only have SELECT on the readable new tables (no ins
 
 reset role;
 
-$rxf_dry_10$;
+$rxf_dry_8$;
   -- ===== tests 50_core_grants.sql =====
-  EXECUTE $rxf_dry_11$
+  EXECUTE $rxf_dry_9$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Platform-wide privilege rules (20261030100000_core_grants_hardening). Written as general rules over every
@@ -1207,9 +761,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_11$;
+$rxf_dry_9$;
   -- ===== tests 60_order_fulfilment.sql =====
-  EXECUTE $rxf_dry_12$
+  EXECUTE $rxf_dry_10$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- End-to-end chemist <-> distributor flow (issue #11 acceptance): chemist orders 10, distributor confirms 7,
@@ -1368,9 +922,9 @@ select t.ok('every step was audited (submit, respond, set_rates, bill, 2 purchas
 
 reset role;
 
-$rxf_dry_12$;
+$rxf_dry_10$;
   -- ===== tests 70_prescriptions.sql =====
-  EXECUTE $rxf_dry_13$
+  EXECUTE $rxf_dry_11$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Prescription reading access and safety rules (existing tables from 20261028172216). Synthetic data only.
@@ -1443,9 +997,9 @@ select t.ok('audit rows for prescription lines hold no medicine text',
 
 reset role;
 
-$rxf_dry_13$;
+$rxf_dry_11$;
   -- ===== tests 80_invites_returns.sql =====
-  EXECUTE $rxf_dry_14$
+  EXECUTE $rxf_dry_12$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Distributor invitations and chemist returns (20261030130000). Synthetic data only.
@@ -1546,9 +1100,9 @@ select t.ok('every invite and return step was audited',
 
 reset role;
 
-$rxf_dry_14$;
+$rxf_dry_12$;
   -- ===== tests 85_distributor_stock_safety.sql =====
-  EXECUTE $rxf_dry_15$
+  EXECUTE $rxf_dry_13$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Distributor stock sharing and order allocation safety. Synthetic rows only.
@@ -1769,9 +1323,9 @@ SELECT t.ok('stock sharing, import, order, reservation, cancellation and receipt
 
 reset role;
 
-$rxf_dry_15$;
+$rxf_dry_13$;
   -- ===== tests 90_uploads_care_verification.sql =====
-  EXECUTE $rxf_dry_16$
+  EXECUTE $rxf_dry_14$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Upload restrictions and doctor/hospital verification (20261030140000). Synthetic data only.
@@ -1831,9 +1385,9 @@ select t.ok('verify and unverify were audited without the note', (select count(*
 
 reset role;
 
-$rxf_dry_16$;
+$rxf_dry_14$;
   -- ===== tests 95_vital_check.sql =====
-  EXECUTE $rxf_dry_17$
+  EXECUTE $rxf_dry_15$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 
@@ -1882,9 +1436,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_17$;
+$rxf_dry_15$;
   -- ===== tests 97_care_announcements.sql =====
-  EXECUTE $rxf_dry_18$
+  EXECUTE $rxf_dry_16$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Access tests for doctor/hospital announcements. Synthetic users only; local throwaway DB.
@@ -1967,9 +1521,9 @@ select t.ok('ann: audit log records publish and withdraw with workspace',
 
 reset role;
 
-$rxf_dry_18$;
+$rxf_dry_16$;
   -- ===== tests 98_whatsapp_operations.sql =====
-  EXECUTE $rxf_dry_19$
+  EXECUTE $rxf_dry_17$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Access tests for WhatsApp Phase 1 (linking + acting as the linked person). Synthetic users; local throwaway DB.
@@ -2072,9 +1626,9 @@ select t.ok('wa: linking and unlinking are audited without the full number',
 
 reset role;
 
-$rxf_dry_19$;
+$rxf_dry_17$;
   -- ===== tests 99_owner_observations.sql =====
-  EXECUTE $rxf_dry_20$
+  EXECUTE $rxf_dry_18$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Focused security checks for the private owner improvement register.
@@ -2120,9 +1674,9 @@ select t.ok('owner observation policies exist', (
 
 reset role;
 
-$rxf_dry_20$;
+$rxf_dry_18$;
   -- ===== tests 99a_storage_bucket_parity.sql =====
-  EXECUTE $rxf_dry_21$
+  EXECUTE $rxf_dry_19$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Storage bucket parity (20261106173648). Bucket metadata only, no users needed.
@@ -2139,9 +1693,9 @@ select t.ok('every bucket is private and limits file types',
 
 reset role;
 
-$rxf_dry_21$;
+$rxf_dry_19$;
   -- ===== tests 99b_photo_desk_review.sql =====
-  EXECUTE $rxf_dry_22$
+  EXECUTE $rxf_dry_20$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Photo Desk second-person review (20261106200000). Synthetic data only.
@@ -2230,9 +1784,9 @@ select t.ok('authenticated cannot write review columns directly',
 
 reset role;
 
-$rxf_dry_22$;
+$rxf_dry_20$;
   -- ===== tests 99c_hide_internal_ids.sql =====
-  EXECUTE $rxf_dry_23$
+  EXECUTE $rxf_dry_21$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Signed-out visitors see the public directory but not internal account ids or editor notes (20261107030000).
@@ -2258,9 +1812,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_23$;
+$rxf_dry_21$;
   -- ===== tests 99d_claude_read_quota.sql =====
-  EXECUTE $rxf_dry_24$
+  EXECUTE $rxf_dry_22$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Per-shop Claude reading share (20261107114707). Synthetic data only.
@@ -2317,9 +1871,9 @@ select t.ok('shop B share untouched', not exists (select 1 from public.claude_re
 
 reset role;
 
-$rxf_dry_24$;
+$rxf_dry_22$;
   -- ===== tests 99e_patient_register.sql =====
-  EXECUTE $rxf_dry_25$
+  EXECUTE $rxf_dry_23$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Patient register (20261108064727). Synthetic data only.
@@ -2368,9 +1922,9 @@ select t.ok('unknown food habit refused', t.fails($$insert into public.patient_r
 
 reset role;
 
-$rxf_dry_25$;
+$rxf_dry_23$;
   -- ===== tests 99f_team_commands.sql =====
-  EXECUTE $rxf_dry_26$
+  EXECUTE $rxf_dry_24$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Team commands (20261108075106). Synthetic data only. S = staff of A, O = owner of A, X = owner of B.
@@ -2412,9 +1966,9 @@ select t.ok('cmd: owner deletes', (select count(*) = 0 from public.team_commands
 
 reset role;
 
-$rxf_dry_26$;
+$rxf_dry_24$;
   -- ===== tests 99g_hospital_departments.sql =====
-  EXECUTE $rxf_dry_27$
+  EXECUTE $rxf_dry_25$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Hospital departments, visits and orders (20261108140000). Synthetic data only.
@@ -2536,9 +2090,9 @@ select t.ok('owner sees all orders', (select count(*) = 2 from public.hospital_o
 
 reset role;
 
-$rxf_dry_27$;
+$rxf_dry_25$;
   -- ===== tests 99h_business_profile.sql =====
-  EXECUTE $rxf_dry_28$
+  EXECUTE $rxf_dry_26$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Universal Business & Customer apps, step 1 (20261109142001). Synthetic data only.
@@ -2622,9 +2176,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_28$;
+$rxf_dry_26$;
   -- ===== tests 99i_saved_items.sql =====
-  EXECUTE $rxf_dry_29$
+  EXECUTE $rxf_dry_27$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Save to Vault (20261109144006). Synthetic data only. A = owner, B = someone else, S = a business A joined.
@@ -2661,9 +2215,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_29$;
+$rxf_dry_27$;
   -- ===== tests 99j_wa_forward_to_save.sql =====
-  EXECUTE $rxf_dry_30$
+  EXECUTE $rxf_dry_28$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- WhatsApp forward-to-save (20261109153359). Synthetic data only. A = linked person, B = someone else (linked too).
@@ -2715,9 +2269,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_30$;
+$rxf_dry_28$;
   -- ===== tests 99k_orders_quotes.sql =====
-  EXECUTE $rxf_dry_31$
+  EXECUTE $rxf_dry_29$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Orders & Quotes (20261109161348). Synthetic data only.
@@ -2822,9 +2376,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_31$;
+$rxf_dry_29$;
   -- ===== tests 99l_catalog.sql =====
-  EXECUTE $rxf_dry_32$
+  EXECUTE $rxf_dry_30$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Business vault Catalog (20261128170630). Synthetic data only.
@@ -2913,9 +2467,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_32$;
+$rxf_dry_30$;
   -- ===== tests 99l_khata_accounts.sql =====
-  EXECUTE $rxf_dry_33$
+  EXECUTE $rxf_dry_31$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Synthetic, LOCAL ONLY. Staged migration must be included by INCLUDE_PENDING=1.
@@ -3017,9 +2571,9 @@ select t.ok('khata SELECT-only grants match every new table policy',not exists(s
 
 reset role;
 
-$rxf_dry_33$;
+$rxf_dry_31$;
   -- ===== tests 99m_patient_medicine_times.sql =====
-  EXECUTE $rxf_dry_34$
+  EXECUTE $rxf_dry_32$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Patient medicine times + dose log (20261119050000). Synthetic data only.
@@ -3066,9 +2620,9 @@ select t.ok('deleting the medicine removes its doses', (select count(*) = 0 from
 
 reset role;
 
-$rxf_dry_34$;
+$rxf_dry_32$;
   -- ===== tests 99n_patient_typed_readings.sql =====
-  EXECUTE $rxf_dry_35$
+  EXECUTE $rxf_dry_33$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Typed / spoken sugar and BP readings (20261119070000). Synthetic data only.
@@ -3107,9 +2661,9 @@ select t.ok('another patient sees none of it', (select count(*) = 0 from public.
 
 reset role;
 
-$rxf_dry_35$;
+$rxf_dry_33$;
   -- ===== tests 99o_patient_appointments.sql =====
-  EXECUTE $rxf_dry_36$
+  EXECUTE $rxf_dry_34$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Patient appointments (20261119090000). Synthetic data only.
@@ -3145,9 +2699,9 @@ select t.ok('owner can delete', (select count(*) = 1 from public.patient_appoint
 
 reset role;
 
-$rxf_dry_36$;
+$rxf_dry_34$;
   -- ===== tests 99p_patient_profile.sql =====
-  EXECUTE $rxf_dry_37$
+  EXECUTE $rxf_dry_35$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Patient profile (20261119110000). Synthetic data only.
@@ -3182,9 +2736,9 @@ select t.ok('another person changed nothing', (select count(*) = 1 and bool_and(
 
 reset role;
 
-$rxf_dry_37$;
+$rxf_dry_35$;
   -- ===== tests 99q_patient_caregivers.sql =====
-  EXECUTE $rxf_dry_38$
+  EXECUTE $rxf_dry_36$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Caregiver link (20261119130000). Synthetic data only. P = patient, C = caregiver, X = stranger.
@@ -3247,9 +2801,9 @@ select t.ok('patient cannot accept own invite', t.fails($$select public.accept_c
 
 reset role;
 
-$rxf_dry_38$;
+$rxf_dry_36$;
   -- ===== tests 99r_push_reminders.sql =====
-  EXECUTE $rxf_dry_39$
+  EXECUTE $rxf_dry_37$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Phone reminders (20261119150000). Synthetic data only.
@@ -3275,9 +2829,9 @@ select t.ok('owner can turn reminders off (delete)', (select count(*) = 0 from p
 
 reset role;
 
-$rxf_dry_39$;
+$rxf_dry_37$;
   -- ===== tests 99s_business_plans.sql =====
-  EXECUTE $rxf_dry_40$
+  EXECUTE $rxf_dry_38$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Free / Premium plan per business (20261120073000). Synthetic data only.
@@ -3320,9 +2874,9 @@ select t.ok('plan changes are audited', (select count(*) from public.audit_logs 
 
 reset role;
 
-$rxf_dry_40$;
+$rxf_dry_38$;
   -- ===== tests 99t_owner_find_capture_photos.sql =====
-  EXECUTE $rxf_dry_41$
+  EXECUTE $rxf_dry_39$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Owners find staff photos (20261120090000). Synthetic data only.
@@ -3365,9 +2919,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_41$;
+$rxf_dry_39$;
   -- ===== tests 99u_care_transport.sql =====
-  EXECUTE $rxf_dry_42$
+  EXECUTE $rxf_dry_40$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Patient transport listings (20261120110000). Synthetic data only.
@@ -3386,9 +2940,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_42$;
+$rxf_dry_40$;
   -- ===== tests 99v_transport_trips.sql =====
-  EXECUTE $rxf_dry_43$
+  EXECUTE $rxf_dry_41$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Transport trip requests (20261121060000). Synthetic data only.
@@ -3418,9 +2972,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_43$;
+$rxf_dry_41$;
   -- ===== tests 99w_transport_trip_live_location.sql =====
-  EXECUTE $rxf_dry_44$
+  EXECUTE $rxf_dry_42$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Live trip location (20261121100000). Synthetic data only.
@@ -3448,9 +3002,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_44$;
+$rxf_dry_42$;
   -- ===== tests 99x_transport_driver_announcements.sql =====
-  EXECUTE $rxf_dry_45$
+  EXECUTE $rxf_dry_43$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Driver announcements (20261121120000). Synthetic data only.
@@ -3483,9 +3037,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_45$;
+$rxf_dry_43$;
   -- ===== tests 99y_transport_no_login.sql =====
-  EXECUTE $rxf_dry_46$
+  EXECUTE $rxf_dry_44$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Karimnagar Auto without sign-in (20261121130000). Synthetic data only. Visitors (anon) act through ka_* functions.
@@ -3520,9 +3074,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_46$;
+$rxf_dry_44$;
   -- ===== tests 99z_transport_members.sql =====
-  EXECUTE $rxf_dry_47$
+  EXECUTE $rxf_dry_45$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Karimnagar Auto members (20261121140000). Synthetic data only.
@@ -3553,9 +3107,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_47$;
+$rxf_dry_45$;
   -- ===== tests 99za_patient_custom_reminders.sql =====
-  EXECUTE $rxf_dry_48$
+  EXECUTE $rxf_dry_46$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Custom medicine reminders (20261121132928). Synthetic data only.
@@ -3587,9 +3141,9 @@ select t.ok('another patient changed nothing', (select remind_note is null from 
 
 reset role;
 
-$rxf_dry_48$;
+$rxf_dry_46$;
   -- ===== tests 99zb_wa_contact_segment.sql =====
-  EXECUTE $rxf_dry_49$
+  EXECUTE $rxf_dry_47$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- WhatsApp front desk segment (20261122060544). Synthetic numbers only.
@@ -3601,9 +3155,9 @@ select t.ok('signed-in users still cannot read WhatsApp contacts', not has_table
 
 reset role;
 
-$rxf_dry_49$;
+$rxf_dry_47$;
   -- ===== tests 99zc_business_customer_vault.sql =====
-  EXECUTE $rxf_dry_50$
+  EXECUTE $rxf_dry_48$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Customer vaults opened by a business (20261123023313). Synthetic data only.
@@ -3734,9 +3288,9 @@ select t.ok('cbv: clients have no write grants', not has_table_privilege('authen
 
 reset role;
 
-$rxf_dry_50$;
+$rxf_dry_48$;
   -- ===== tests 99zd_security_followup.sql =====
-  EXECUTE $rxf_dry_51$
+  EXECUTE $rxf_dry_49$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Security follow-up (20261125095054 + 20261125102048). Synthetic data only.
@@ -3789,9 +3343,9 @@ select t.ok('sf: owner changes status', (select status from public.bs_requests w
 
 reset role;
 
-$rxf_dry_51$;
+$rxf_dry_49$;
   -- ===== tests 99zd_seva_directory.sql =====
-  EXECUTE $rxf_dry_52$
+  EXECUTE $rxf_dry_50$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Fingertip Seva directory (20261123113814). Synthetic data only.
@@ -3825,9 +3379,9 @@ select t.ok('location rounded', exists (select 1 from public.seva_members where 
 
 reset role;
 
-$rxf_dry_52$;
+$rxf_dry_50$;
   -- ===== tests 99ze_seva_generic.sql =====
-  EXECUTE $rxf_dry_53$
+  EXECUTE $rxf_dry_51$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Fingertip Seva generic kinds (20261123132122). Synthetic data only.
@@ -3865,9 +3419,9 @@ select t.ok('medicine item refused by catalog check', t.fails($$insert into publ
 
 reset role;
 
-$rxf_dry_53$;
+$rxf_dry_51$;
   -- ===== tests 99zf_seva_open.sql =====
-  EXECUTE $rxf_dry_54$
+  EXECUTE $rxf_dry_52$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Fingertip Seva open catalog (20261123133619). Synthetic data only.
@@ -3896,9 +3450,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_54$;
+$rxf_dry_52$;
   -- ===== tests 99zg_seva_whatsapp.sql =====
-  EXECUTE $rxf_dry_55$
+  EXECUTE $rxf_dry_53$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Fingertip Seva on WhatsApp (20261123144108). Synthetic data only. Calls run as the owner role; grants checked below.
@@ -3944,9 +3498,9 @@ select t.ok('via must be web or whatsapp', t.fails($$update public.seva_members 
 
 reset role;
 
-$rxf_dry_55$;
+$rxf_dry_53$;
   -- ===== tests 99zh_bharosearch_shops.sql =====
-  EXECUTE $rxf_dry_56$
+  EXECUTE $rxf_dry_54$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- BharoSearch shops: admin creates, owner edits own only, public reads active, medicine refused per product.
@@ -4015,9 +3569,9 @@ select t.ok('bs visitor cannot see customers', t.fails('select 1 from public.bs_
 
 reset role;
 
-$rxf_dry_56$;
+$rxf_dry_54$;
   -- ===== tests 99zi_bs_whatsapp_shops.sql =====
-  EXECUTE $rxf_dry_57$
+  EXECUTE $rxf_dry_55$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- BharoSearch shops on WhatsApp (20261125180841, file was 20261125140000). Synthetic data only. Bot calls run as the owner role (= service role
@@ -4090,9 +3644,9 @@ select t.ok('wa_pending accepts shop step', t.rows($$select 1 from pg_constraint
 
 reset role;
 
-$rxf_dry_57$;
+$rxf_dry_55$;
   -- ===== tests 99zj_wa_guard.sql =====
-  EXECUTE $rxf_dry_58$
+  EXECUTE $rxf_dry_56$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- WhatsApp scam guard (20261126183000_wa_guard). Synthetic numbers only.
@@ -4161,9 +3715,9 @@ select t.ok('owner-added row is marked owner', (select source from public.wa_gua
 
 reset role;
 
-$rxf_dry_58$;
+$rxf_dry_56$;
   -- ===== tests 99zk_match_skeleton.sql =====
-  EXECUTE $rxf_dry_59$
+  EXECUTE $rxf_dry_57$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Match skeleton (20261127050000_match_skeleton). Synthetic people only.
@@ -4339,9 +3893,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_59$;
+$rxf_dry_57$;
   -- ===== tests 99zl_match_resume.sql =====
-  EXECUTE $rxf_dry_60$
+  EXECUTE $rxf_dry_58$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Match resume, firm card, codes, files (20261127120000_match_resume). Synthetic people only.
@@ -4416,9 +3970,9 @@ select t.ok('mx-files bucket is private', (select not public from storage.bucket
 
 reset role;
 
-$rxf_dry_60$;
+$rxf_dry_58$;
   -- ===== tests 99zm_match_bot_vault.sql =====
-  EXECUTE $rxf_dry_61$
+  EXECUTE $rxf_dry_59$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Jobs pages through the bot + Vault handoff (20261127150000_match_bot_vault). Synthetic people only.
@@ -4454,9 +4008,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_61$;
+$rxf_dry_59$;
   -- ===== tests 99zn_wa_vault_files.sql =====
-  EXECUTE $rxf_dry_62$
+  EXECUTE $rxf_dry_60$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- WhatsApp-only Vault part 1 (20261127163701_wa_vault_files). Synthetic data only.
@@ -4530,9 +4084,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_62$;
+$rxf_dry_60$;
   -- ===== tests 99zo_wa_vault_quick.sql =====
-  EXECUTE $rxf_dry_63$
+  EXECUTE $rxf_dry_61$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- WhatsApp Vault v23 helpers (20261128000000_wa_vault_quick). Synthetic data only; runs after 99zn (same users).
@@ -4579,9 +4133,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_63$;
+$rxf_dry_61$;
   -- ===== tests 99zp_wa_go_links.sql =====
-  EXECUTE $rxf_dry_64$
+  EXECUTE $rxf_dry_62$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Signed-in hand-off links (20261129130634_wa_go_links). Synthetic data only; runs after 99zn/99zo (same users).
@@ -4632,9 +4186,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_64$;
+$rxf_dry_62$;
   -- ===== tests 99zq_wa_go_vault_paths.sql =====
-  EXECUTE $rxf_dry_65$
+  EXECUTE $rxf_dry_63$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Hand-off links to the Vault role pages (20261129155149_wa_go_vault_paths). Runs after 99zp (same users).
@@ -4656,9 +4210,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_65$;
+$rxf_dry_63$;
   -- ===== tests 99zr_wa_chemist_desk.sql =====
-  EXECUTE $rxf_dry_66$
+  EXECUTE $rxf_dry_64$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Chemist / distributor desk in WhatsApp (20261129182311_wa_chemist_desk, bot v35). Synthetic data only.
@@ -4747,9 +4301,9 @@ delete from public.wa_pending where wa_number = '919000008001';
 
 reset role;
 
-$rxf_dry_66$;
+$rxf_dry_64$;
   -- ===== tests 99zs_learn_teach.sql =====
-  EXECUTE $rxf_dry_67$
+  EXECUTE $rxf_dry_65$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Learn & Teach (20261130094117_learn_teach). Synthetic people only.
@@ -4878,9 +4432,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_67$;
+$rxf_dry_65$;
   -- ===== tests 99zt_learn_teach_kids.sql =====
-  EXECUTE $rxf_dry_68$
+  EXECUTE $rxf_dry_66$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Teachers for Kids' Corner (20261130160000_learn_teach_kids). Synthetic people only.
@@ -4927,9 +4481,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_68$;
+$rxf_dry_66$;
   -- ===== tests 99zu_circles_v2.sql =====
-  EXECUTE $rxf_dry_69$
+  EXECUTE $rxf_dry_67$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Circles v2 (20261202120000_circles_v2). Synthetic people only.
@@ -5039,9 +4593,9 @@ select t.ok('c2: no direct table writes', t.fails($$update public.gr_members set
 
 reset role;
 
-$rxf_dry_69$;
+$rxf_dry_67$;
   -- ===== tests 99zu_learn_teach_bot.sql =====
-  EXECUTE $rxf_dry_70$
+  EXECUTE $rxf_dry_68$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Learn & Teach in WhatsApp (20261130170000_learn_teach_bot). Synthetic numbers and people only.
@@ -5105,9 +4659,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_70$;
+$rxf_dry_68$;
   -- ===== tests 99zv_temple_screen.sql =====
-  EXECUTE $rxf_dry_71$
+  EXECUTE $rxf_dry_69$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Temple Doorway screen (20261130141821_temple_screen). Synthetic numbers only.
@@ -5214,9 +4768,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_71$;
+$rxf_dry_69$;
   -- ===== tests 99zw_temple_decor.sql =====
-  EXECUTE $rxf_dry_72$
+  EXECUTE $rxf_dry_70$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Temple Doorway "Decorate & share" (20261201031816_temple_decor). Synthetic numbers only.
@@ -5271,9 +4825,9 @@ select t.ok('td: deleting the event removes its decor and photo rows',
 
 reset role;
 
-$rxf_dry_72$;
+$rxf_dry_70$;
   -- ===== tests 99zx_temple_pujari.sql =====
-  EXECUTE $rxf_dry_73$
+  EXECUTE $rxf_dry_71$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Temple Doorway Pujari (20261201121000_temple_pujari). Synthetic numbers only.
@@ -5331,9 +4885,9 @@ select t.ok('pj: deleting people clears their Pujari rows and the temple', not e
 
 reset role;
 
-$rxf_dry_73$;
+$rxf_dry_71$;
   -- ===== tests 99zy_temple_space_stories_rights.sql =====
-  EXECUTE $rxf_dry_74$
+  EXECUTE $rxf_dry_72$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Sanatana AI temple stories and photo rights (20261203124234). Synthetic numbers only.
@@ -5375,9 +4929,9 @@ select t.ok('sm: and shows as a temple photo with its rights',
 
 reset role;
 
-$rxf_dry_74$;
+$rxf_dry_72$;
   -- ===== tests 99zz_temple_space_kshetra.sql =====
-  EXECUTE $rxf_dry_75$
+  EXECUTE $rxf_dry_73$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Sanatana AI nationwide centres (20261203132635). Synthetic numbers only.
@@ -5411,9 +4965,9 @@ select t.ok('sk: show brings it back', jsonb_array_length(public.temple_space_ks
 
 reset role;
 
-$rxf_dry_75$;
+$rxf_dry_73$;
   -- ===== tests 99zza_ananda_rooms.sql =====
-  EXECUTE $rxf_dry_76$
+  EXECUTE $rxf_dry_74$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Ananda Vedika rooms (20261203150426). Synthetic numbers only: 919000090001 host, 919000090002 guest, 919000090003 stranger.
@@ -5453,9 +5007,9 @@ select t.ok('ar: creating a room purges expired ones', not exists (select 1 from
 
 reset role;
 
-$rxf_dry_76$;
+$rxf_dry_74$;
   -- ===== tests 99zzb_rx_desk.sql =====
-  EXECUTE $rxf_dry_77$
+  EXECUTE $rxf_dry_75$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Rx Desk delegation + benefits (20261204180240). Synthetic data only.
@@ -5573,9 +5127,9 @@ select t.ok('anon cannot execute any rxd_ function', not exists (
 
 reset role;
 
-$rxf_dry_77$;
+$rxf_dry_75$;
   -- ===== tests 99zzc_rxd_shop_ai.sql =====
-  EXECUTE $rxf_dry_78$
+  EXECUTE $rxf_dry_76$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Rx Desk AI (20261205100000_rxd_shop_ai). Synthetic data only.
@@ -5732,9 +5286,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_78$;
+$rxf_dry_76$;
   -- ===== tests 99zzc_special_wa_stop_once.sql =====
-  EXECUTE $rxf_dry_79$
+  EXECUTE $rxf_dry_77$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Weekly special-category WhatsApp count (20261205090000): STOP is respected and a chemist is handed over once.
@@ -5782,9 +5336,9 @@ select t.ok('special weekly: only service role may call it',
 
 reset role;
 
-$rxf_dry_79$;
+$rxf_dry_77$;
   -- ===== tests 99zzd_sanatani_roles_library.sql =====
-  EXECUTE $rxf_dry_80$
+  EXECUTE $rxf_dry_78$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- AI for Sanatani (20261205120000, issue #593): delegated temple roles and Knowledge Library search. Synthetic data only.
@@ -5863,9 +5417,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_80$;
+$rxf_dry_78$;
   -- ===== tests 99zzd_wa_go_rx_desk.sql =====
-  EXECUTE $rxf_dry_81$
+  EXECUTE $rxf_dry_79$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Chemist AI hand-off link to Rx Desk (20261205110000_wa_go_rx_desk). Runs after 99zp/99zq (same users).
@@ -5882,9 +5436,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_81$;
+$rxf_dry_79$;
   -- ===== tests 99zze_temple_central_help.sql =====
-  EXECUTE $rxf_dry_82$
+  EXECUTE $rxf_dry_80$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Central help queue (20261206120000): complaints without a temple reach central editors. Synthetic data only.
@@ -5930,9 +5484,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_82$;
+$rxf_dry_80$;
   -- ===== tests 99zzf_sanatani_consultations.sql =====
-  EXECUTE $rxf_dry_83$
+  EXECUTE $rxf_dry_81$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Sanatani Consultations (20261206130000). Synthetic data only.
@@ -6019,9 +5573,9 @@ select t.ok('consult: editor can hide it', public.sc_public('vastu-rao') is null
 
 reset role;
 
-$rxf_dry_83$;
+$rxf_dry_81$;
   -- ===== tests 99zzg_app_testers.sql =====
-  EXECUTE $rxf_dry_84$
+  EXECUTE $rxf_dry_82$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Tester switch (20261207092949_app_testers). Synthetic data only.
@@ -6068,9 +5622,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_84$;
+$rxf_dry_82$;
   -- ===== tests 99zzg_bz_live_voice.sql =====
-  EXECUTE $rxf_dry_85$
+  EXECUTE $rxf_dry_83$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- BX-2 live voice daily cap (20261207062444_bz_live_voice_usage, LIVE 7 Dec 2026). Synthetic businesses only.
@@ -6097,9 +5651,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_85$;
+$rxf_dry_83$;
   -- ===== tests 99zzh_bz_app_owners.sql =====
-  EXECUTE $rxf_dry_86$
+  EXECUTE $rxf_dry_84$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- 🟩 BX businesses run from the app (20261207112123_bz_app_owners, LIVE 7 Dec 2026). Synthetic data only.
@@ -6187,9 +5741,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_86$;
+$rxf_dry_84$;
   -- ===== tests 99zzh_preorder_responses.sql =====
-  EXECUTE $rxf_dry_87$
+  EXECUTE $rxf_dry_85$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Patient Connect answers (20261207122342_preorder_responses). Synthetic data only.
@@ -6254,9 +5808,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_87$;
+$rxf_dry_85$;
   -- ===== tests 99zzi_bz_self_service.sql =====
-  EXECUTE $rxf_dry_88$
+  EXECUTE $rxf_dry_86$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- 🟩 BX self-service (20261207122452_bz_self_service). Synthetic data only.
@@ -6347,9 +5901,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_88$;
+$rxf_dry_86$;
   -- ===== tests 99zzi_wa_biz_bot.sql =====
-  EXECUTE $rxf_dry_89$
+  EXECUTE $rxf_dry_87$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Business menu in WhatsApp (20261207120000_wa_biz_bot, Dept 02). Synthetic data only.
@@ -6434,9 +5988,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_89$;
+$rxf_dry_87$;
   -- ===== tests 99zzj_temple_pujari_circle.sql =====
-  EXECUTE $rxf_dry_90$
+  EXECUTE $rxf_dry_88$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Pujari's devotee circle (20261208031325). Synthetic numbers only.
@@ -6491,9 +6045,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_90$;
+$rxf_dry_88$;
   -- ===== tests 99zzk_shop_hours.sql =====
-  EXECUTE $rxf_dry_91$
+  EXECUTE $rxf_dry_89$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Shop open / closed status (20261208060825_shop_hours). Synthetic users and shops only.
@@ -6605,9 +6159,9 @@ reset role;
 
 reset role;
 
-$rxf_dry_91$;
+$rxf_dry_89$;
   -- ===== tests 99zzk_temple_groups.sql =====
-  EXECUTE $rxf_dry_92$
+  EXECUTE $rxf_dry_90$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
 -- Temple Circles groups (20261208060648). Synthetic numbers only.
@@ -6710,12 +6264,12 @@ reset role;
 
 reset role;
 
-$rxf_dry_92$;
+$rxf_dry_90$;
   -- ===== tests 99zzl_temple_groups_bot.sql =====
-  EXECUTE $rxf_dry_93$
+  EXECUTE $rxf_dry_91$
 reset role;
 select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
--- Temple Circles groups in the WhatsApp bot (20261209120000). Synthetic numbers only.
+-- Temple Circles groups in the WhatsApp bot (20261210013608, reserved as 20261209120000). Synthetic numbers only.
 -- 919000066001 adds temple H (Pujari side), 066002 devotee in its circle, 066003 registered devotee, 066004 never finished registration.
 reset role;
 insert into public.temple_bot_users(phone_e164, display_name, role, language, registered_at) values
@@ -6768,130 +6322,9 @@ select t.ok('bot groups: the page entry still works through the device key', (se
 
 reset role;
 
-$rxf_dry_93$;
-  -- ===== tests 99zzl_trade_circles.sql =====
-  EXECUTE $rxf_dry_94$
-reset role;
-select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
--- Trade circles (20261208120000_trade_circles). Synthetic data only.
-reset role;
-insert into auth.users(id, email) values
-  ('00000000-0000-0000-0000-00000007c001', 'tc-platform@example.test'),
-  ('00000000-0000-0000-0000-00000007c002', 'tc-chem1-owner@example.test'),
-  ('00000000-0000-0000-0000-00000007c003', 'tc-chem1-staff@example.test'),
-  ('00000000-0000-0000-0000-00000007c004', 'tc-chem2-owner@example.test'),
-  ('00000000-0000-0000-0000-00000007c005', 'tc-dist1-owner@example.test'),
-  ('00000000-0000-0000-0000-00000007c006', 'tc-dist2-owner@example.test'),
-  ('00000000-0000-0000-0000-00000007c007', 'tc-hospital-owner@example.test');
-insert into public.platform_owners(user_id) values ('00000000-0000-0000-0000-00000007c001') on conflict do nothing;
-insert into public.businesses(id, kind, legal_name) values
-  ('0000007c-0000-0000-0000-0000000000c1', 'chemist', 'TC Chemist One'),
-  ('0000007c-0000-0000-0000-0000000000c2', 'chemist', 'TC Chemist Two'),
-  ('0000007c-0000-0000-0000-0000000000d1', 'distributor', 'TC Distributor One'),
-  ('0000007c-0000-0000-0000-0000000000d2', 'distributor', 'TC Distributor Two'),
-  ('0000007c-0000-0000-0000-0000000000a1', 'hospital', 'TC Hospital');
-insert into public.business_members(business_id, user_id, role) values
-  ('0000007c-0000-0000-0000-0000000000c1', '00000000-0000-0000-0000-00000007c002', 'owner'),
-  ('0000007c-0000-0000-0000-0000000000c1', '00000000-0000-0000-0000-00000007c003', 'staff'),
-  ('0000007c-0000-0000-0000-0000000000c2', '00000000-0000-0000-0000-00000007c004', 'owner'),
-  ('0000007c-0000-0000-0000-0000000000d1', '00000000-0000-0000-0000-00000007c005', 'owner'),
-  ('0000007c-0000-0000-0000-0000000000d2', '00000000-0000-0000-0000-00000007c006', 'owner'),
-  ('0000007c-0000-0000-0000-0000000000a1', '00000000-0000-0000-0000-00000007c007', 'owner');
-create temp table tcx(k text primary key, val text);
-grant all on tcx to anon, authenticated;
-
--- only the circle admin makes a circle
-select t.as_user('00000000-0000-0000-0000-00000007c002');
-select t.ok('tc: a shop owner cannot create a circle', t.fails($$select public.tc_create('Karimnagar Trade', 'Karimnagar')$$, 'not_allowed'));
-select t.as_user('00000000-0000-0000-0000-00000007c001');
-select t.ok('tc: name must be 3 to 80 letters', t.fails($$select public.tc_create('ab', null)$$, 'bad_name'));
-insert into tcx values ('c', public.tc_create('  Karimnagar Trade ', 'Karimnagar')::text);
-select t.ok('tc: same name refused, any letter case', t.fails($$select public.tc_create('karimnagar trade', null)$$, 'name_taken'));
-
--- no table access for clients
-select t.ok('tc: signed-in client cannot read circles table', t.fails('select 1 from public.trade_circles'));
-select t.ok('tc: signed-in client cannot read members table', t.fails('select 1 from public.trade_circle_members'));
-select t.as_user(null);
-select t.ok('tc: visitor cannot list circles', t.fails('select * from public.tc_list()'));
-
--- asking to join
-select t.as_user('00000000-0000-0000-0000-00000007c003');
-select t.ok('tc: staff cannot ask to join', t.fails(format('select public.tc_request_join(%L, %L, %L)', (select val from tcx where k = 'c'), '0000007c-0000-0000-0000-0000000000c1', 'DL-20B-001'), 'not_allowed'));
-select t.as_user('00000000-0000-0000-0000-00000007c007');
-select t.ok('tc: a hospital cannot join', t.fails(format('select public.tc_request_join(%L, %L, %L)', (select val from tcx where k = 'c'), '0000007c-0000-0000-0000-0000000000a1', 'H-1234'), 'bad_kind'));
-select t.as_user('00000000-0000-0000-0000-00000007c002');
-select t.ok('tc: licence number is needed', t.fails(format('select public.tc_request_join(%L, %L, %L)', (select val from tcx where k = 'c'), '0000007c-0000-0000-0000-0000000000c1', ' '), 'bad_licence'));
-select public.tc_request_join((select val from tcx where k = 'c')::uuid, '0000007c-0000-0000-0000-0000000000c1', 'DL-20B-001');
-select t.ok('tc: request waits as pending', (select status = 'pending' from public.tc_my('0000007c-0000-0000-0000-0000000000c1')));
-select t.ok('tc: a pending shop sees no partners', t.rows(format('select * from public.tc_partners(%L, %L)', (select val from tcx where k = 'c'), '0000007c-0000-0000-0000-0000000000c1')) = 0);
-select t.ok('tc: a shop cannot approve itself', t.fails(format('select public.tc_decide(%L, %L, true)', (select val from tcx where k = 'c'), '0000007c-0000-0000-0000-0000000000c1'), 'not_allowed'));
-select t.ok('tc: a shop cannot see the member list with licences', t.rows(format('select * from public.tc_members(%L)', (select val from tcx where k = 'c'))) = 0);
-select t.as_user('00000000-0000-0000-0000-00000007c005');
-select public.tc_request_join((select val from tcx where k = 'c')::uuid, '0000007c-0000-0000-0000-0000000000d1', 'DL-21B-777');
-select t.as_user('00000000-0000-0000-0000-00000007c006');
-select public.tc_request_join((select val from tcx where k = 'c')::uuid, '0000007c-0000-0000-0000-0000000000d2', 'DL-21B-888');
-
--- approval
-select t.as_user('00000000-0000-0000-0000-00000007c001');
-select t.ok('tc: admin sees three requests with licences', t.rows(format('select * from public.tc_members(%L) where status = %L and licence_no like %L', (select val from tcx where k = 'c'), 'pending', 'DL-%')) = 3);
-select public.tc_decide((select val from tcx where k = 'c')::uuid, '0000007c-0000-0000-0000-0000000000c1', true);
-select public.tc_decide((select val from tcx where k = 'c')::uuid, '0000007c-0000-0000-0000-0000000000d1', true);
-select t.ok('tc: deciding twice is refused', t.fails(format('select public.tc_decide(%L, %L, true)', (select val from tcx where k = 'c'), '0000007c-0000-0000-0000-0000000000d1'), 'not_pending'));
-select t.ok('tc: list shows 1 chemist and 1 distributor', (select chemists = 1 and distributors = 1 from public.tc_list() where circle_id = (select val from tcx where k = 'c')::uuid));
-
--- inside the circle: one-to-one
-select t.as_user('00000000-0000-0000-0000-00000007c003');
-select t.ok('tc: chemist staff sees only the approved distributor, not yet linked', (select count(*) = 1 and min(partner_name) = 'TC Distributor One' and min(link_status) = 'none'
-  from public.tc_partners((select val from tcx where k = 'c')::uuid, '0000007c-0000-0000-0000-0000000000c1')));
-select t.ok('tc: no order before connecting', t.fails($$select public.submit_order('0000007c-0000-0000-0000-0000000000c1', '0000007c-0000-0000-0000-0000000000d1', gen_random_uuid(), null, '[{"product_name":"Test item","qty":2}]'::jsonb)$$, 'not_linked'));
-select t.ok('tc: cannot connect to a shop still pending', t.fails(format('select public.tc_connect(%L, %L, %L)', (select val from tcx where k = 'c'), '0000007c-0000-0000-0000-0000000000c1', '0000007c-0000-0000-0000-0000000000d2'), 'not_member'));
-select t.ok('tc: cannot connect to a shop outside the circle', t.fails(format('select public.tc_connect(%L, %L, %L)', (select val from tcx where k = 'c'), '0000007c-0000-0000-0000-0000000000c1', '0000007c-0000-0000-0000-0000000000c2'), 'not_member'));
-select public.tc_connect((select val from tcx where k = 'c')::uuid, '0000007c-0000-0000-0000-0000000000c1', '0000007c-0000-0000-0000-0000000000d1');
-select t.ok('tc: connecting twice is harmless', public.tc_connect((select val from tcx where k = 'c')::uuid, '0000007c-0000-0000-0000-0000000000c1', '0000007c-0000-0000-0000-0000000000d1') = 'ok');
-insert into tcx values ('o', public.submit_order('0000007c-0000-0000-0000-0000000000c1', '0000007c-0000-0000-0000-0000000000d1', gen_random_uuid(), null, '[{"product_name":"Test item","qty":2}]'::jsonb)::text);
-select t.ok('tc: the ordinary order now goes through', (select val is not null from tcx where k = 'o'));
-select t.ok('tc: partner now shows as linked', (select link_status = 'active' from public.tc_partners((select val from tcx where k = 'c')::uuid, '0000007c-0000-0000-0000-0000000000c1')));
-
--- outsiders and the other chemist cannot use this pair
-select t.as_user('00000000-0000-0000-0000-00000007c004');
-select t.ok('tc: another chemist cannot connect for chemist one', t.fails(format('select public.tc_connect(%L, %L, %L)', (select val from tcx where k = 'c'), '0000007c-0000-0000-0000-0000000000c1', '0000007c-0000-0000-0000-0000000000d1'), 'not_allowed'));
-select t.ok('tc: a non-member chemist cannot connect', t.fails(format('select public.tc_connect(%L, %L, %L)', (select val from tcx where k = 'c'), '0000007c-0000-0000-0000-0000000000c2', '0000007c-0000-0000-0000-0000000000d1'), 'not_member'));
-select t.ok('tc: a non-member sees no partners', t.rows(format('select * from public.tc_partners(%L, %L)', (select val from tcx where k = 'c'), '0000007c-0000-0000-0000-0000000000c2')) = 0);
-select t.ok('tc: cannot peek at another shop''s partners', t.rows(format('select * from public.tc_partners(%L, %L)', (select val from tcx where k = 'c'), '0000007c-0000-0000-0000-0000000000c1')) = 0);
-
--- a link the distributor refused earlier is not reopened by the circle
-reset role;
-insert into public.distributor_chemist_links(distributor_id, chemist_id, status) values ('0000007c-0000-0000-0000-0000000000d2', '0000007c-0000-0000-0000-0000000000c1', 'revoked');
-select t.as_user('00000000-0000-0000-0000-00000007c001');
-select public.tc_decide((select val from tcx where k = 'c')::uuid, '0000007c-0000-0000-0000-0000000000d2', true);
-select t.as_user('00000000-0000-0000-0000-00000007c002');
-select t.ok('tc: a refused pair stays blocked', t.fails(format('select public.tc_connect(%L, %L, %L)', (select val from tcx where k = 'c'), '0000007c-0000-0000-0000-0000000000c1', '0000007c-0000-0000-0000-0000000000d2'), 'blocked'));
-select t.as_user('00000000-0000-0000-0000-00000007c005');
-select t.ok('tc: two distributors cannot connect', t.fails(format('select public.tc_connect(%L, %L, %L)', (select val from tcx where k = 'c'), '0000007c-0000-0000-0000-0000000000d1', '0000007c-0000-0000-0000-0000000000d2'), 'same_kind'));
-
--- paused circle, leaving
-select t.as_user('00000000-0000-0000-0000-00000007c001');
-select public.tc_set_status((select val from tcx where k = 'c')::uuid, 'paused');
-select t.as_user('00000000-0000-0000-0000-00000007c002');
-select t.ok('tc: a paused circle shows no partners', t.rows(format('select * from public.tc_partners(%L, %L)', (select val from tcx where k = 'c'), '0000007c-0000-0000-0000-0000000000c1')) = 0);
-select t.ok('tc: a paused circle opens no new pair', t.fails(format('select public.tc_connect(%L, %L, %L)', (select val from tcx where k = 'c'), '0000007c-0000-0000-0000-0000000000c1', '0000007c-0000-0000-0000-0000000000d1'), 'circle_not_found'));
-select t.as_user('00000000-0000-0000-0000-00000007c001');
-select public.tc_set_status((select val from tcx where k = 'c')::uuid, 'active');
-select t.as_user('00000000-0000-0000-0000-00000007c003');
-select t.ok('tc: staff cannot take the shop out', t.fails(format('select public.tc_remove(%L, %L)', (select val from tcx where k = 'c'), '0000007c-0000-0000-0000-0000000000c1'), 'not_allowed'));
-select t.as_user('00000000-0000-0000-0000-00000007c002');
-select public.tc_remove((select val from tcx where k = 'c')::uuid, '0000007c-0000-0000-0000-0000000000c1');
-select t.ok('tc: after leaving, the circle is gone from my list', t.rows($$select * from public.tc_my('0000007c-0000-0000-0000-0000000000c1')$$) = 0);
-select t.ok('tc: the pair already opened keeps working', public.submit_order('0000007c-0000-0000-0000-0000000000c1', '0000007c-0000-0000-0000-0000000000d1', gen_random_uuid(), null, '[{"product_name":"Test item","qty":1}]'::jsonb) is not null);
-select public.tc_request_join((select val from tcx where k = 'c')::uuid, '0000007c-0000-0000-0000-0000000000c1', 'DL-20B-001');
-select t.ok('tc: asking again goes back to pending', (select status = 'pending' from public.tc_my('0000007c-0000-0000-0000-0000000000c1')));
-reset role;
-
-reset role;
-
-$rxf_dry_94$;
+$rxf_dry_91$;
   -- ===== summary =====
-  EXECUTE $rxf_dry_95$
+  EXECUTE $rxf_dry_92$
 
 reset role;
 do $s$
@@ -6903,6 +6336,6 @@ begin
   raise exception 'DRY RUN FINISHED (all changes rolled back): % passed, % failed. Failures: %', p, f, fails;
 end $s$;
 
-$rxf_dry_95$;
+$rxf_dry_92$;
 END
 $rxf_dry$;
