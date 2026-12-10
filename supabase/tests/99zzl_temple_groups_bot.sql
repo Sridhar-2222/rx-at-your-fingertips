@@ -1,4 +1,4 @@
--- Temple Circles groups in the WhatsApp bot (20261209120000). Synthetic numbers only.
+-- Temple Circles groups in the WhatsApp bot (20261210013608, reserved as 20261209120000). Synthetic numbers only.
 -- 919000066001 adds temple H (Pujari side), 066002 devotee in its circle, 066003 registered devotee, 066004 never finished registration.
 reset role;
 insert into public.temple_bot_users(phone_e164, display_name, role, language, registered_at) values
