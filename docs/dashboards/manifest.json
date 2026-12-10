@@ -1,7 +1,7 @@
 {
  "generated": "2026-12-09",
  "base": "origin/main",
- "note": "Inventory step. Counts are from source, not a live walk. bot-only mode may hide routes not in KEPT_SECTIONS; auth gates apply to _authenticated routes.",
+ "note": "Inventory step. Counts are from source, not a live walk. bot-only mode may hide routes not in KEPT_SECTIONS; auth gates apply to _authenticated routes. Supervisor 7571213532: paused driver/passenger are recorded but excluded from public launch assets; dark vector assets only; existing web palette preserved.",
  "dashboards": [
   {
    "id": "universal-entry",
@@ -12,7 +12,9 @@
    "kind": "entry",
    "route_file_exists": true,
    "verified": "source-only (route exists in repo; not walked live)",
-   "private_data_in_image": false
+   "private_data_in_image": false,
+   "status": "unclassified (live walk pending)",
+   "public_launch_asset": true
   },
   {
    "id": "role-vault-home",
@@ -23,7 +25,9 @@
    "kind": "entry",
    "route_file_exists": true,
    "verified": "source-only (route exists in repo; not walked live)",
-   "private_data_in_image": false
+   "private_data_in_image": false,
+   "status": "unclassified (live walk pending)",
+   "public_launch_asset": true
   },
   {
    "id": "dashboards-index",
@@ -34,7 +38,9 @@
    "kind": "preview",
    "route_file_exists": true,
    "verified": "source-only (route exists in repo; not walked live)",
-   "private_data_in_image": false
+   "private_data_in_image": false,
+   "status": "unclassified (live walk pending)",
+   "public_launch_asset": true
   },
   {
    "id": "seeker",
@@ -45,7 +51,9 @@
    "kind": "role",
    "route_file_exists": true,
    "verified": "source-only (route exists in repo; not walked live)",
-   "private_data_in_image": false
+   "private_data_in_image": false,
+   "status": "unclassified (live walk pending)",
+   "public_launch_asset": true
   },
   {
    "id": "employer",
@@ -56,7 +64,9 @@
    "kind": "role",
    "route_file_exists": true,
    "verified": "source-only (route exists in repo; not walked live)",
-   "private_data_in_image": false
+   "private_data_in_image": false,
+   "status": "unclassified (live walk pending)",
+   "public_launch_asset": true
   },
   {
    "id": "kids",
@@ -67,7 +77,9 @@
    "kind": "role",
    "route_file_exists": true,
    "verified": "source-only (route exists in repo; not walked live)",
-   "private_data_in_image": false
+   "private_data_in_image": false,
+   "status": "unclassified (live walk pending)",
+   "public_launch_asset": true
   },
   {
    "id": "circles",
@@ -78,7 +90,9 @@
    "kind": "role",
    "route_file_exists": true,
    "verified": "source-only (route exists in repo; not walked live)",
-   "private_data_in_image": false
+   "private_data_in_image": false,
+   "status": "unclassified (live walk pending)",
+   "public_launch_asset": true
   },
   {
    "id": "temple-space",
@@ -89,7 +103,9 @@
    "kind": "role",
    "route_file_exists": true,
    "verified": "source-only (route exists in repo; not walked live)",
-   "private_data_in_image": false
+   "private_data_in_image": false,
+   "status": "unclassified (live walk pending)",
+   "public_launch_asset": true
   },
   {
    "id": "family",
@@ -100,7 +116,9 @@
    "kind": "role",
    "route_file_exists": true,
    "verified": "source-only (route exists in repo; not walked live)",
-   "private_data_in_image": false
+   "private_data_in_image": false,
+   "status": "unclassified (live walk pending)",
+   "public_launch_asset": true
   },
   {
    "id": "life",
@@ -111,7 +129,9 @@
    "kind": "role",
    "route_file_exists": true,
    "verified": "source-only (route exists in repo; not walked live)",
-   "private_data_in_image": false
+   "private_data_in_image": false,
+   "status": "unclassified (live walk pending)",
+   "public_launch_asset": true
   },
   {
    "id": "driver",
@@ -122,7 +142,9 @@
    "kind": "role-paused",
    "route_file_exists": true,
    "verified": "source-only (route exists in repo; not walked live)",
-   "private_data_in_image": false
+   "private_data_in_image": false,
+   "status": "paused",
+   "public_launch_asset": false
   },
   {
    "id": "passenger",
@@ -133,7 +155,9 @@
    "kind": "role-paused",
    "route_file_exists": true,
    "verified": "source-only (route exists in repo; not walked live)",
-   "private_data_in_image": false
+   "private_data_in_image": false,
+   "status": "paused",
+   "public_launch_asset": false
   },
   {
    "id": "chemist",
@@ -144,7 +168,9 @@
    "kind": "role-vault",
    "route_file_exists": true,
    "verified": "source-only (route exists in repo; not walked live)",
-   "private_data_in_image": false
+   "private_data_in_image": false,
+   "status": "unclassified (live walk pending)",
+   "public_launch_asset": true
   },
   {
    "id": "chemist-requests",
@@ -155,7 +181,9 @@
    "kind": "role-vault",
    "route_file_exists": true,
    "verified": "source-only (route exists in repo; not walked live)",
-   "private_data_in_image": false
+   "private_data_in_image": false,
+   "status": "unclassified (live walk pending)",
+   "public_launch_asset": true
   },
   {
    "id": "rx-desk",
@@ -166,7 +194,9 @@
    "kind": "role",
    "route_file_exists": true,
    "verified": "source-only (route exists in repo; not walked live)",
-   "private_data_in_image": false
+   "private_data_in_image": false,
+   "status": "unclassified (live walk pending)",
+   "public_launch_asset": true
   },
   {
    "id": "hospital-desk",
@@ -177,7 +207,9 @@
    "kind": "role-vault",
    "route_file_exists": true,
    "verified": "source-only (route exists in repo; not walked live)",
-   "private_data_in_image": false
+   "private_data_in_image": false,
+   "status": "unclassified (live walk pending)",
+   "public_launch_asset": true
   },
   {
    "id": "patient-register",
@@ -188,7 +220,9 @@
    "kind": "role-vault",
    "route_file_exists": true,
    "verified": "source-only (route exists in repo; not walked live)",
-   "private_data_in_image": false
+   "private_data_in_image": false,
+   "status": "unclassified (live walk pending)",
+   "public_launch_asset": true
   },
   {
    "id": "doctor",
@@ -199,7 +233,9 @@
    "kind": "role-vault",
    "route_file_exists": true,
    "verified": "source-only (route exists in repo; not walked live)",
-   "private_data_in_image": false
+   "private_data_in_image": false,
+   "status": "unclassified (live walk pending)",
+   "public_launch_asset": true
   },
   {
    "id": "patient-records",
@@ -210,7 +246,9 @@
    "kind": "role-vault",
    "route_file_exists": true,
    "verified": "source-only (route exists in repo; not walked live)",
-   "private_data_in_image": false
+   "private_data_in_image": false,
+   "status": "unclassified (live walk pending)",
+   "public_launch_asset": true
   },
   {
    "id": "patient-reminders",
@@ -221,7 +259,9 @@
    "kind": "role-vault",
    "route_file_exists": true,
    "verified": "source-only (route exists in repo; not walked live)",
-   "private_data_in_image": false
+   "private_data_in_image": false,
+   "status": "unclassified (live walk pending)",
+   "public_launch_asset": true
   },
   {
    "id": "patient-visits",
@@ -232,7 +272,9 @@
    "kind": "role-vault",
    "route_file_exists": true,
    "verified": "source-only (route exists in repo; not walked live)",
-   "private_data_in_image": false
+   "private_data_in_image": false,
+   "status": "unclassified (live walk pending)",
+   "public_launch_asset": true
   },
   {
    "id": "patient-shops",
@@ -243,7 +285,9 @@
    "kind": "role-vault",
    "route_file_exists": true,
    "verified": "source-only (route exists in repo; not walked live)",
-   "private_data_in_image": false
+   "private_data_in_image": false,
+   "status": "unclassified (live walk pending)",
+   "public_launch_asset": true
   },
   {
    "id": "transport",
@@ -254,7 +298,9 @@
    "kind": "role-vault",
    "route_file_exists": true,
    "verified": "source-only (route exists in repo; not walked live)",
-   "private_data_in_image": false
+   "private_data_in_image": false,
+   "status": "unclassified (live walk pending)",
+   "public_launch_asset": true
   },
   {
    "id": "business",
@@ -265,7 +311,9 @@
    "kind": "role-vault",
    "route_file_exists": true,
    "verified": "source-only (route exists in repo; not walked live)",
-   "private_data_in_image": false
+   "private_data_in_image": false,
+   "status": "unclassified (live walk pending)",
+   "public_launch_asset": true
   },
   {
    "id": "gst-invoice",
@@ -276,7 +324,9 @@
    "kind": "role-vault",
    "route_file_exists": true,
    "verified": "source-only (route exists in repo; not walked live)",
-   "private_data_in_image": false
+   "private_data_in_image": false,
+   "status": "unclassified (live walk pending)",
+   "public_launch_asset": true
   },
   {
    "id": "customer",
@@ -287,7 +337,9 @@
    "kind": "role-vault",
    "route_file_exists": true,
    "verified": "source-only (route exists in repo; not walked live)",
-   "private_data_in_image": false
+   "private_data_in_image": false,
+   "status": "unclassified (live walk pending)",
+   "public_launch_asset": true
   },
   {
    "id": "customer-shops",
@@ -298,7 +350,9 @@
    "kind": "role-vault",
    "route_file_exists": true,
    "verified": "source-only (route exists in repo; not walked live)",
-   "private_data_in_image": false
+   "private_data_in_image": false,
+   "status": "unclassified (live walk pending)",
+   "public_launch_asset": true
   },
   {
    "id": "learn-teach",
@@ -309,7 +363,9 @@
    "kind": "screen",
    "route_file_exists": true,
    "verified": "source-only (route exists in repo; not walked live)",
-   "private_data_in_image": false
+   "private_data_in_image": false,
+   "status": "unclassified (live walk pending)",
+   "public_launch_asset": true
   },
   {
    "id": "jobzone",
@@ -320,7 +376,9 @@
    "kind": "screen",
    "route_file_exists": true,
    "verified": "source-only (route exists in repo; not walked live)",
-   "private_data_in_image": false
+   "private_data_in_image": false,
+   "status": "unclassified (live walk pending)",
+   "public_launch_asset": true
   },
   {
    "id": "personal",
@@ -331,7 +389,9 @@
    "kind": "screen",
    "route_file_exists": true,
    "verified": "source-only (route exists in repo; not walked live)",
-   "private_data_in_image": false
+   "private_data_in_image": false,
+   "status": "unclassified (live walk pending)",
+   "public_launch_asset": true
   },
   {
    "id": "temple-old",
@@ -342,7 +402,9 @@
    "kind": "library",
    "route_file_exists": true,
    "verified": "source-only (route exists in repo; not walked live)",
-   "private_data_in_image": false
+   "private_data_in_image": false,
+   "status": "unclassified (live walk pending)",
+   "public_launch_asset": true
   },
   {
    "id": "temple-consult",
@@ -353,7 +415,9 @@
    "kind": "temple-sub",
    "route_file_exists": true,
    "verified": "source-only (route exists in repo; not walked live)",
-   "private_data_in_image": false
+   "private_data_in_image": false,
+   "status": "unclassified (live walk pending)",
+   "public_launch_asset": true
   },
   {
    "id": "temple-yatra",
@@ -364,7 +428,9 @@
    "kind": "temple-sub",
    "route_file_exists": true,
    "verified": "source-only (route exists in repo; not walked live)",
-   "private_data_in_image": false
+   "private_data_in_image": false,
+   "status": "unclassified (live walk pending)",
+   "public_launch_asset": true
   },
   {
    "id": "temple-jyotisha",
@@ -375,7 +441,9 @@
    "kind": "temple-sub",
    "route_file_exists": true,
    "verified": "source-only (route exists in repo; not walked live)",
-   "private_data_in_image": false
+   "private_data_in_image": false,
+   "status": "unclassified (live walk pending)",
+   "public_launch_asset": true
   },
   {
    "id": "work-me",
@@ -386,7 +454,9 @@
    "kind": "role",
    "route_file_exists": true,
    "verified": "source-only (route exists in repo; not walked live)",
-   "private_data_in_image": false
+   "private_data_in_image": false,
+   "status": "unclassified (live walk pending)",
+   "public_launch_asset": true
   },
   {
    "id": "work-hire",
@@ -397,7 +467,9 @@
    "kind": "role",
    "route_file_exists": true,
    "verified": "source-only (route exists in repo; not walked live)",
-   "private_data_in_image": false
+   "private_data_in_image": false,
+   "status": "unclassified (live walk pending)",
+   "public_launch_asset": true
   }
  ]
 }
