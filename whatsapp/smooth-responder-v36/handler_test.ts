@@ -501,3 +501,75 @@ Deno.test("owner 10 Dec 2026: a brand-new number sends Hi → one native list wi
     for (const id of ["hm.r.chemist", "hm.r.devotee", "hm.r.pujari", "hm.r.jobseeker", "hm.r.employer", "hm.r.business", "hm.r.youth"]) assert(ids.includes(id), id);
   } finally { globalThis.fetch = orig; }
 });
+
+
+Deno.test("fast entry: Hi and 0 bypass legacy service state; Temple tap opens public page without registration", async () => {
+  const f = fake();
+  let oldCalls = 0;
+  f.deps.entry = {
+    get: async () => { oldCalls++; throw new Error("legacy entry must not run"); },
+    set: async () => { oldCalls++; throw new Error("legacy entry must not run"); },
+  };
+  const sent: any[] = [];
+  const orig = globalThis.fetch;
+  globalThis.fetch = (async (_url, init) => {
+    sent.push(JSON.parse(String(init?.body)));
+    return new Response('{"messages":[{"id":"fast"}]}');
+  }) as typeof fetch;
+  const live = envOf({ WHATSAPP_APP_SECRET: SECRET, WA_LIVE_SEND: "true", WHATSAPP_ACCESS_TOKEN: "t", WA_TEST_RECIPIENTS: "919000000001" });
+  try {
+    f.deps.replyOk = async () => true;
+    await post(f, body("fast-hi", "Hi"), live);
+    await post(f, body("fast-menu", "0"), live);
+    const tap = JSON.stringify({ entry: [{ changes: [{ value: { metadata: { phone_number_id: "1" }, messages: [{ id: "fast-temple", from: "919000000001", type: "interactive", interactive: { type: "list_reply", list_reply: { id: "hm.r.devotee", title: "Temple" } } }] } }] }] });
+    await post(f, tap, live);
+    assertEquals(oldCalls, 0);
+    assertEquals(sent.length, 3);
+    for (const msg of sent.slice(0, 2)) {
+      assertEquals(msg.interactive.type, "list");
+      assert(msg.interactive.action.sections[0].rows.some((r: { id: string }) => r.id === "hm.r.devotee"));
+    }
+    assertEquals(sent[2].interactive.type, "cta_url");
+    assertEquals(sent[2].interactive.action.parameters.url, "https://rx-fingertip.lovable.app/temple/space");
+    await post(f, body("fast-stop", "STOP"), live);
+    await post(f, body("fast-after-stop", "Hi"), live);
+    assertEquals(sent.length, 4);
+  } finally { globalThis.fetch = orig; }
+});
+
+
+Deno.test("fast Temple entry: registered member keeps signed link; stale signup opens public screen", async () => {
+  const f = fake();
+  let registered = true;
+  let links = 0;
+  let reads = 0;
+  f.deps.temple = {
+    user: async () => {
+      reads++;
+      return registered ? { registered_at: "2026-12-01T00:00:00Z", state: "reg_name" } : { registered_at: null, state: "reg_name" };
+    },
+    webLink: async (_n: string, path: string) => {
+      assertEquals(path, "space");
+      links++;
+      return "https://rx-fingertip.lovable.app/temple/space?c=0123456789abcdef01234567";
+    },
+  } as unknown as Deps["temple"];
+  const sent: any[] = [];
+  const orig = globalThis.fetch;
+  globalThis.fetch = (async (_url, init) => {
+    sent.push(JSON.parse(String(init?.body)));
+    return new Response('{"messages":[{"id":"temple"}]}');
+  }) as typeof fetch;
+  const live = envOf({ WHATSAPP_APP_SECRET: SECRET, WA_LIVE_SEND: "true", WHATSAPP_ACCESS_TOKEN: "t" });
+  f.deps.replyOk = async () => true;
+  try {
+    await post(f, body("temple-signed", "Hi Temple"), live);
+    registered = false;
+    await post(f, body("temple-stale", "Hi Temple"), live);
+    assertEquals(reads, 2);
+    assertEquals(links, 1);
+    assertEquals(sent.length, 2);
+    assertEquals(sent[0].interactive.action.parameters.url, "https://rx-fingertip.lovable.app/temple/space?c=0123456789abcdef01234567");
+    assertEquals(sent[1].interactive.action.parameters.url, "https://rx-fingertip.lovable.app/temple/space");
+  } finally { globalThis.fetch = orig; }
+});

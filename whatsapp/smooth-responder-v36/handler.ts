@@ -62,7 +62,7 @@ import { chemistAi, wantsChemAi, type ChemAiOps } from "./chemai.ts";
 import { type BizBotOps } from "./bizbot.ts"; // v105: bizOpen / handleBizBot kept in bizbot.ts but no longer called (X1)
 /** v105 (X1): v102 Business menu button ids that may still sit in old chats. */
 const BIZ_OLD_TAP = /^biz\.(menu|cat|catlink|ord|kh|sh|help|[por]\.[0-9a-f-]{36})$/;
-import { CHEMIST_DESK_WORD, CHEMIST_MENU_WORD, ROLE_SCREENS, appScreen, familyScreen, homeTap, nityaScreen, roleFromWords, roleOf, roleScreen, screenButton } from "./homemenu.ts";
+import { CHEMIST_DESK_WORD, CHEMIST_MENU_WORD, ROLE_SCREENS, appScreen, familyScreen, homeMenu, homeTap, nityaScreen, roleFromWords, roleOf, roleScreen, screenButton } from "./homemenu.ts";
 import { handleRoleMenu, rowTap, type RoleMenuOps } from "./rolemenu.ts";
 import { cleanBody, hostsFrom } from "./chatonly.ts";
 import { handleClasses, type LtOps } from "./classes.ts";
@@ -73,7 +73,7 @@ import { handleKids, kidsActive, VOICE as KIDS_VOICE, type KidsOps, type KidsRow
 import { FAILED as CIRCLE_FAILED, handleCircle, type CircleMe, type CircleOps } from "./circle.ts";
 import { handleJobZone, type JzOps } from "./jobzone.ts";
 import { AUTO_PAUSED } from "./homemenu.ts";
-import { planEntry, roleMenu, employerAppOut, needsPref, RUN_WORD, driverNotReady, jobPageOut, JOB_PAGE, businessOut, BUSINESS_PAGE, chemistOut, CHEMIST_PAGE, homeOut, HOME_PAGE, type EntryPref } from "./entry.ts";
+import { planEntry, roleMenu, employerAppOut, HI_WORDS, MENU_WORDS, needsPref, RUN_WORD, driverNotReady, jobPageOut, JOB_PAGE, businessOut, BUSINESS_PAGE, chemistOut, CHEMIST_PAGE, homeOut, HOME_PAGE, type EntryPref } from "./entry.ts";
 import { FAILED as IC_FAILED, POSTED as IC_POSTED, handleCircles, type IcMe, type IcOps } from "./circles.ts";
 import { handleTemple, type TempleOps, type TEvent, type Temple, type TUser } from "./temple.ts";
 import { EMERGENCY_TYPES, handleCare, type CareOps, type Hospital } from "./care.ts";
@@ -532,6 +532,29 @@ export async function processRow(id: number, deps0: Deps, env: Env) {
       // v87: "Hi Chemist AI" / "Hi Pujari" … (typed, spoken, or filled in by a wa.me link) counts as a tap on that row.
       const rid0 = m.media ? "" : (m.text || "").trim();
       const rid = roleFromWords(rid0) ?? rid0;
+      // Explicit welcome/menu and Temple entry never traverse the legacy service chain.
+      // STOP, opt-out and duplicate checks still happen in processPayload; the guard remains enforced here.
+      if (!m.media && !m.flow && (m.kind === "text" || m.kind === "interactive" || m.kind === "button")) {
+        if (HI_WORDS.test(rid0) || MENU_WORDS.test(rid0) || rid0 === "ent.more") {
+          return held.has(m.from) ? null : homeMenu(lang);
+        }
+        if (rid === "hm.r.devotee") {
+          if (held.has(m.from)) return null;
+          // Viewing Temple is public. Registered members keep their existing one-time sign-in link.
+          // Never enter a stale registration form or unrelated business/jobs workflow just to open the page.
+          const [user] = await Promise.all([
+            deps.temple ? deps.temple.user(m.from).catch(() => null) : Promise.resolve(null),
+            deps.roleLog ? deps.roleLog(m.from, "devotee").catch(() => log("role_log_failed", { role: "devotee" })) : Promise.resolve(),
+          ]);
+          const link = user?.registered_at && deps.temple?.webLink
+            ? await deps.temple.webLink(m.from, "space").catch(() => null) : null;
+          const url = link ?? "https://rx-fingertip.lovable.app/temple/space";
+          return [{
+            text: lang === "te" ? "🛕 గుడి, యాత్రలు, సనాతన ధర్మం, సర్కిల్స్. కింద నొక్కండి." : "🛕 Temple, pilgrimage, dharma and circles. Tap below.",
+            cta: { button: "Temple", url },
+          }];
+        }
+      }
       // v105: VOICE TEST / వాయిస్ టెస్ట్ → one fixed voice clip (owner's test of audio through the bot).
       if (VOICE_TEST.test(rid0)) {
         const id = deps.voiceClip ? await deps.voiceClip(m.phoneNumberId).catch(() => null) : null;
