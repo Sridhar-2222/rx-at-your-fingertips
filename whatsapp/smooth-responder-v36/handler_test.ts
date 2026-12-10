@@ -536,3 +536,40 @@ Deno.test("fast entry: Hi and 0 bypass legacy service state; Temple tap opens pu
     assertEquals(sent.length, 4);
   } finally { globalThis.fetch = orig; }
 });
+
+
+Deno.test("fast Temple entry: registered member keeps signed link; stale signup opens public screen", async () => {
+  const f = fake();
+  let registered = true;
+  let links = 0;
+  let reads = 0;
+  f.deps.temple = {
+    user: async () => {
+      reads++;
+      return registered ? { registered_at: "2026-12-01T00:00:00Z", state: "reg_name" } : { registered_at: null, state: "reg_name" };
+    },
+    webLink: async (_n: string, path: string) => {
+      assertEquals(path, "space");
+      links++;
+      return "https://rx-fingertip.lovable.app/temple/space?c=0123456789abcdef01234567";
+    },
+  } as unknown as Deps["temple"];
+  const sent: any[] = [];
+  const orig = globalThis.fetch;
+  globalThis.fetch = (async (_url, init) => {
+    sent.push(JSON.parse(String(init?.body)));
+    return new Response('{"messages":[{"id":"temple"}]}');
+  }) as typeof fetch;
+  const live = envOf({ WHATSAPP_APP_SECRET: SECRET, WA_LIVE_SEND: "true", WHATSAPP_ACCESS_TOKEN: "t" });
+  f.deps.replyOk = async () => true;
+  try {
+    await post(f, body("temple-signed", "Hi Temple"), live);
+    registered = false;
+    await post(f, body("temple-stale", "Hi Temple"), live);
+    assertEquals(reads, 2);
+    assertEquals(links, 1);
+    assertEquals(sent.length, 2);
+    assertEquals(sent[0].interactive.action.parameters.url, "https://rx-fingertip.lovable.app/temple/space?c=0123456789abcdef01234567");
+    assertEquals(sent[1].interactive.action.parameters.url, "https://rx-fingertip.lovable.app/temple/space");
+  } finally { globalThis.fetch = orig; }
+});
