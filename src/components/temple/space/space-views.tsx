@@ -23,6 +23,7 @@ import {
   type SpacePublic,
   type SubKind,
 } from "@/lib/temple-space";
+import { topicOf, type Topic } from "@/lib/sanatana-topics";
 import { FAMILY_LINKS, OTHER_SERVICES, DEMO_COPY, ticketId, type View } from "@/lib/sanatana";
 import { templesTabFrom, templesTabUrl } from "@/lib/temples-tab";
 import { sevaTabFrom, sevaTabUrl, type SevaTab } from "@/lib/seva-tab";
@@ -1319,5 +1320,20 @@ export function KshetraList({ keyId }: { keyId: string | null }) {
         </Card>
       )}
     </>
+  );
+}
+
+// ---------- Sanatana Dharma subject page (one of nine; sections stay empty until reviewed records exist) ----------
+export function TopicView({ topic }: { topic: Topic }) {
+  return (
+    <div className="space-y-3" data-testid={`topic-${topic.id}`}>
+      {topic.note && <p className="text-sm font-semibold opacity-80">{topic.note}</p>}
+      {topic.sections.map((x) => (
+        <Card key={x}>
+          <h2 className="text-lg font-bold">{x}</h2>
+          <p className="text-sm opacity-70">ఇంకా లేదు</p>
+        </Card>
+      ))}
+    </div>
   );
 }

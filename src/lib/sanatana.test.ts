@@ -1,3 +1,4 @@
+import { TOPICS, topicOf } from "./sanatana-topics";
 import { PROGRAMME_TYPES, darshanSplit, programmeStored, SUBS } from "./temple-space";
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
@@ -6,6 +7,7 @@ import {
   DEMO_COPY,
   DOORS,
   HOME_BOXES,
+  TITLES,
   OTHERS_BLOCK,
   OTHER_SERVICES,
   PALETTES,
@@ -27,7 +29,7 @@ describe("Temple Circles (issue #537; renamed 8 Dec 2026)", () => {
     for (const d of DOORS) expect(VIEWS).toContain(d.id);
     const inside = new Set(DOORS.flatMap((d) => d.items.map((i) => i.view ?? i.href)));
     for (const v of inside) if (!String(v).startsWith("/")) expect(VIEWS).toContain(v as never);
-    for (const id of ["jeevana", "knowledge", "kshetras", "temples", "live", "daily", "special", "sadhana", "seva", "devotees"])
+    for (const id of ["jeevana", "kshetras", "temples", "live", "daily", "special", "sadhana", "seva", "devotees"])
       expect(inside.has(id)).toBe(true);
     for (const href of ["/temple/consult", "/temple/jyotisha", "/temple/yatra"]) expect(inside.has(href)).toBe(true);
     expect(DOORS.find((d) => d.id === "pujari")!.items).toEqual([]); // the Pujari door opens Pujari Space at once
@@ -128,6 +130,29 @@ describe("darshan split (10 Dec 2026)", () => {
     expect(r.videos.map((x) => x.id)).toEqual(["v1"]);
     expect(r.archive.map((x) => x.id)).toEqual(["p2"]);
     expect(darshanSplit([])).toEqual({ latest: [], videos: [], archive: [] });
+  });
+});
+
+describe("Sanatana Dharma, nine independent destinations (10 Dec 2026)", () => {
+  test("exactly the nine approved destinations, each its own view", () => {
+    expect(TOPICS.map((t) => t.te)).toEqual(["ధర్మం", "జీవన విధానం", "గ్రంథాలు", "యోగం & ధ్యానం", "జ్యోతిష్య శాస్త్రం", "హస్త సాముద్రికం", "వాస్తు శాస్త్రం", "ఖగోళ శాస్త్రం", "పంచాంగం"]);
+    const door = DOORS.find((d) => d.id === "sanatani")!.items;
+    expect(door.map((i) => i.view)).toEqual(TOPICS.map((t) => t.id));
+    for (const t of TOPICS) { expect(VIEWS).toContain(t.id); expect(TITLES[t.id]).toBe(t.te); }
+    expect(door.every((i) => !i.href)).toBe(true); // nothing is redirected to the consult or jyotisha pages
+  });
+  test("home small buttons open their own subject", () => {
+    const d = HOME_BOXES.find((b) => b.id === "dharma")!;
+    expect(d.small.map((x) => x.to.view)).toEqual(["yoga", "astrology", "palmistry", "vastu"]);
+  });
+  test("Gita sits inside Granthalu only; Jeevana has all seven subjects; no empty section list", () => {
+    expect(TOPICS.find((t) => t.id === "granthalu")!.sections).toContain("భగవద్గీత");
+    expect(TOPICS.filter((t) => t.id !== "granthalu").some((t) => t.sections.includes("భగవద్గీత"))).toBe(false);
+    expect(TOPICS.find((t) => t.id === "jeevana")!.sections).toHaveLength(7);
+    for (const t of TOPICS) expect(t.sections.length).toBeGreaterThan(0);
+  });
+  test("belief-based subjects carry the tradition-not-science note", () => {
+    for (const id of ["astrology", "palmistry", "vastu"]) expect(topicOf(id)!.note).toMatch(/శాస్త్రీయంగా/);
   });
 });
 

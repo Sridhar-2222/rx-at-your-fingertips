@@ -3,6 +3,7 @@
 // Pure data and rules: the four doors on Home, one palette per screen, the demo text, support ticket ids and privacy-safe
 // error notes. Tests: sanatana.test.ts.
 import { ROLES } from "./role-shell";
+import { TOPICS } from "./sanatana-topics";
 
 export type View =
   | "home"
@@ -30,7 +31,15 @@ export type View =
   | "dgroups"
   | "ygroups"
   | "pgroup"
-  | "circles";
+  | "circles"
+  | "dharma"
+  | "granthalu"
+  | "yoga"
+  | "astrology"
+  | "palmistry"
+  | "vastu"
+  | "astronomy"
+  | "panchangam";
 
 export const VIEWS: View[] = [
   "home",
@@ -59,6 +68,14 @@ export const VIEWS: View[] = [
   "ygroups",
   "pgroup",
   "circles",
+  "dharma",
+  "granthalu",
+  "yoga",
+  "astrology",
+  "palmistry",
+  "vastu",
+  "astronomy",
+  "panchangam",
 ];
 export const viewFrom = (v: string | null): View =>
   (VIEWS as string[]).includes(v ?? "") ? (v as View) : "home";
@@ -85,13 +102,8 @@ export const DOORS: Door[] = [
   { id: "pujari", icon: "🔱", te: "పూజారి స్పేస్", sub: "మీ గుడి నియంత్రణ", tone: "brown", items: [] },
   {
     id: "sanatani", icon: "🕉", te: "సనాతన ధర్మం", sub: "ధర్మం • జీవన విధానం • గ్రంథాలు", tone: "maroon",
-    items: [
-      { icon: "📖", te: "ధర్మం · గ్రంథాలు", view: "knowledge" },
-      { icon: "🌿", te: "జీవన విధానం", view: "jeevana" },
-      { icon: "🧘", te: "Yoga & meditation", view: "sadhana" },
-      { icon: "🔭", te: "Astrology · Astronomy · Panchangam", href: "/temple/jyotisha" },
-      { icon: "🪷", te: "Vastu · Palmistry", sub: "సంప్రదింపులు", href: "/temple/consult" },
-    ],
+    // Nine independent destinations, each opens its own subject (src/lib/sanatana-topics.ts).
+    items: TOPICS.map((t) => ({ icon: "◦", te: t.te, view: t.id })),
   },
   {
     id: "yatra", icon: "🚩", te: "తీర్థయాత్రలు", sub: "యాత్ర సహాయం · ప్రసిద్ధ క్షేత్రాలు", tone: "green",
@@ -112,6 +124,8 @@ export const DOORS: Door[] = [
       { icon: "🤝", te: "సేవలు · దానం · ఫిర్యాదు", view: "seva" },
       { icon: "📷", te: "భక్తుల చిత్రాలు", view: "devotees" },
       { icon: "💬", te: "గుడి సమూహం", sub: "మీ గుడి భక్తులు, పూజారి — పోస్టులు", view: "tgroup" },
+      { icon: "🔭", te: "ఖగోళం · జ్యోతిష్య సలహాదారులు", href: "/temple/jyotisha" }, // moved out of Sanatana (owner: no misrouting); still reachable
+      { icon: "🪷", te: "సంప్రదింపులు", sub: "వాస్తు · జ్యోతిష్యం · ముహూర్తాలు", href: "/temple/consult" }, // same
       { icon: "🔱", te: "మహాదేవ్", view: "mahadev" }, // moved out of Sanatana (owner: no ritual box there); still reachable
       { icon: "🪔", te: "భక్తుల సమూహాలు", sub: "భజన, పారాయణం, సత్సంగం — ఎవరైనా చేరవచ్చు", view: "dgroups" },
     ],
@@ -141,10 +155,10 @@ export const HOME_BOXES: HomeBox[] = [
   { id: "pilgrim", te: "పుణ్యక్షేత్రాలు", sub: "వివరాలు • వెళ్ళిన వారి సహాయము", main: { view: "yatra" }, small: [] },
   { id: "dharma", te: "సనాతన ధర్మం", sub: "ధర్మం • జీవన విధానం • గ్రంథాలు", main: { view: "sanatani" },
     small: [
-      { te: "Yoga & meditation", to: { view: "sadhana" } },
-      { te: "Astrology", to: { href: "/temple/jyotisha" } },
-      { te: "Palmistry", to: { view: "jeevana" } },
-      { te: "Vastu", to: { href: "/temple/consult" } },
+      { te: "యోగం & ధ్యానం", to: { view: "yoga" } },
+      { te: "జ్యోతిష్య శాస్త్రం", to: { view: "astrology" } },
+      { te: "హస్త సాముద్రికం", to: { view: "palmistry" } },
+      { te: "వాస్తు శాస్త్రం", to: { view: "vastu" } },
     ] },
   { id: "circles", te: "సర్కిల్స్", sub: "", main: { view: "circles" },
     small: [{ te: "గుడి సర్కిల్స్", to: { view: "tgroup" } }, { te: "యాత్ర సర్కిల్స్", to: { view: "ygroups" } }, { te: "నా సర్కిల్స్", to: { view: "dgroups" } }] },
@@ -254,7 +268,8 @@ export function paletteOf(v: View): Palette {
     v === "devotees" ||
     v === "knowledge" ||
     v === "jeevana" ||
-    v === "sanatani"
+    v === "sanatani" ||
+    v === "dharma" || v === "granthalu" || v === "yoga" || v === "astrology" || v === "palmistry" || v === "vastu" || v === "astronomy" || v === "panchangam"
   )
     return PALETTES.family;
   if (v === "membership" || v === "support") return PALETTES.membership;
@@ -264,6 +279,14 @@ export function paletteOf(v: View): Palette {
 export const TITLES: Record<View, string> = {
   home: BRAND.te,
   circles: "సర్కిల్స్",
+  dharma: "ధర్మం",
+  granthalu: "గ్రంథాలు",
+  yoga: "యోగం & ధ్యానం",
+  astrology: "జ్యోతిష్య శాస్త్రం",
+  palmistry: "హస్త సాముద్రికం",
+  vastu: "వాస్తు శాస్త్రం",
+  astronomy: "ఖగోళ శాస్త్రం",
+  panchangam: "పంచాంగం",
   temples: "ఆలయాలు",
   live: "ప్రత్యక్ష దర్శనం",
   sadhana: "గుడి / దైవ కార్య వేదిక",

@@ -2,6 +2,7 @@
 // with the name, then four big doors (సనాతని, తీర్థయాత్రలు, మన గుడి, పూజారి స్పేస్) holding every screen, a seated priest
 // below that never covers a control, the demo strip and footer. Every screen has its own palette (lib/sanatana.ts).
 // Devotee screens are in space-views.tsx, Pujari Space in space-pujari.tsx. All rules are enforced in the database.
+import { topicOf } from "@/lib/sanatana-topics";
 import { defaultTemple, keepTemplePick, readTemplePick } from "@/lib/temple-pick";
 import { wearRoleApp } from "@/lib/role-apps";
 import { Component, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
@@ -49,12 +50,12 @@ import {
   OthersView,
   PilgrimageView,
   SpecialView,
+  TopicView,
   SupportView,
   TemplesView,
 } from "./space-views";
 import { PujariView } from "./space-pujari";
 import { CentralHelpPanel, LibrarySearch, LocationShare, RolesPanel, SignInBox, VoiceBar } from "./space-app-tools";
-import { JeevanaView } from "./space-reference";
 import { CircleCard } from "./space-circle";
 import { AskTemple } from "./space-ask";
 import { GroupsView } from "./space-groups";
@@ -396,7 +397,7 @@ export function SpaceScreen() {
               {view === "devotees" && (
                 <DevoteesView pub={pub} me={me.data} signedIn={!!key} act={act} />
               )}
-              {view === "jeevana" && <JeevanaView />}
+              {topicOf(view) && <TopicView topic={topicOf(view)!} />}
               {view === "knowledge" && (
                 <>
                   <LibrarySearch />

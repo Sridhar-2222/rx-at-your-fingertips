@@ -19,16 +19,16 @@ Branch `claude/x-9c1n8s`, commit `d5c0a8f1` (Temple work); other branches named 
 | T12 | Darshan upload, live stream, edit permissions | Pujari Space | Partial | YouTube links + photo base64 (existing) | none | none | UNVERIFIED; no direct video upload | storage option choice | owner picks (a)/(b)/(c) |
 | T13 | Pilgrimage screen: details, travellers (went / going), circles | old view=yatra/kshetras | Not started (new design) | old pages exist | none | none | new tiles, uploads, help requests | storage for traveller posts not checked | build after Sanatana |
 | T14 | Pilgrimage directory content (Jyotirlingas … overseas) | none public | Not started | staged 385 hidden | validation.json | none | nothing visible to public | review + licence | reviewer sheet |
-| T15 | Sanatana box and 2x2 small buttons | Home | Partial | n/a | home.png | none | Palmistry, Vastu, Astrology buttons land on approximate pages | needs T16/T17 | build views |
-| T16 | Sanatana inner: Dharma / Jeevana / Granthalu separate | combined door list | Not started | n/a | none | none | exact structure | none | next slice |
-| T17 | Six knowledge screens (yoga, astrology, palmistry, Vastu, astronomy, Panchangam) | none | Not started | content staged hidden | none | none | all; empty by design until verified | content review | next slice (empty states) |
+| T15 | Sanatana box and 2x2 small buttons | Home → own pages (yoga, astrology, palmistry, vastu) | Full (navigation) | n/a | home.png, walk 17/17 (sanatana) | none | none | none | keep |
+| T16 | Sanatana: Dharma / Jeevana / Granthalu separate | v=dharma, jeevana, granthalu (TopicView) | Partial (structure) | sections listed, no content (0 verified records) | topic-*.png, walk, 1972 tests | none | all section content | content review | reviewer sheet |
+| T17 | Six knowledge screens | v=yoga, astrology, palmistry, vastu, astronomy, panchangam | Partial (structure) | sections listed, empty | same | none | content; personalised calculations not started | content review | wait |
 | T18 | Circles: three tiles | home tiles → groups views | Partial | existing temple_group_do (LIVE 8 Dec per register) | home.png | none | "My circles" list missing | none | build list |
 | T19 | Circles create/join/feed/photo-video-voice/moderation | existing groups screens | Partial | existing; media rules unverified | none | none | not walked in new flow | no DB | test |
 | T20 | Bot entry, Temple Circles wording, one CTA | none | Design only | bot unchanged | BOT-HOME-MOCKUP.md | none | implementation | owner OK on shared number | wait |
 | T21 | Educational content staging | docs/sanatana/staged | Partial | repo only, 385 records, 0 verified | validation.json | none | most categories | reviewer, licence | reviewer sheet |
 | T22 | New storage: monthly/yajna, timestamps, video | draft SQL only | Not started (draft) | none | none | none | migration | owner approval | wait |
 | T23 | Real Android / phone evidence | none | Not started | n/a | none | none | all | no device here | owner or device session |
-Counts (Temple, 23 rows): **Full 2, Partial 12, Not started 9** (T20 counts as design only, T22 as draft only).
+Counts (Temple, 23 rows): **Full 3, Partial 13, Not started 7** after the Sanatana slice (T20 counts as design only, T22 as draft only).
 
 ## B. Other departments (read-only status, no new implementation)
 | Area | Planned | Actual | Status | Evidence | Missing / blocker |
