@@ -15,14 +15,12 @@ The owner's approval is needed for every production deployment, migration and pu
 5. **Repo loader file follows live.** `whatsapp/smooth-responder-v36/loader/index.js` must carry the live
    constants within one PR after a deploy.
 
-## Reserved: bot v109 (X session, 10 Dec 2026): v108 + Temple AI entry text only; App main 11de44b published (Lovable deployment 091d8e3b-2571-5dfc-bead-a2937f1e92c7). Row v109_b64 sha e60a680e…3ee2, client "Xg". Becomes "live" below when deployed.
-
 ## Live now (bot checked 10 Dec 2026, about 10:40 IST)
 
 | Part | Live | Detail | Rollback |
 | --- | --- | --- | --- |
-| WhatsApp bot | **v108** (v107 + Hi opens the list of every role; deployed by the Coordinator session 10 Dec 2026 ~10:40 IST on the owner's order "Now I am making you a coordinator. Go ahead, do everything required") | smooth-responder version 168; CODE_ID v108_b64; sha d14cc1ff…66fb; client "Xg"; row loaded by pg_net from commit 343c38f raw file, md5 19d91185… checked; live 403/401/403 | v107: v107_b64, 4eb628d4…6f7a, "bg" (version 167) |
-| App (Lovable) | main 4c21f08 (PR #701 one loop; also carries SX batch 4 #700, BX #697, docs #702, security #703) | Lovable deployment 77332664-c889-547a-9c1b-a4aad8e28fad, 7 Dec ~18:45 IST, published right after c8eb7a2d (main 1321508c); live bundle index-CJQSimeH.js checked 18:55 IST. Same commit published again ~18:50 IST as deployment 716a7f2a (Jobs / architecture session, owner "publish"); masked PIN bar checked live | Previous deployment c8eb7a2d (SX session) |
+| WhatsApp bot | **v109** (v108 + Temple AI entry text; deployed by X session 10 Dec 2026 ~11:00 IST on the owner's chat authorisation) | smooth-responder version 169; CODE_ID v109_b64; sha e60a680e…3ee2; client "Xg"; row loaded by pg_net from commit 24479e1 raw file, md5 7225a050… checked; live 403/401/403; deployed loader is a compact copy (same code). NOT yet phone-verified | v108: v108_b64, d14cc1ff…66fb, "Xg" (version 168) |
+| App (Lovable) | main 24479e1 (Temple AI screens + bot v109 files, PRs #755 #756) published 10 Dec 2026, Lovable deployment 091d8e3b-2571-5dfc-bead-a2937f1e92c7 (live bundle space-views-4j_n6_67.js has the new Darshan). Before: main 4c21f08 (PR #701 one loop; also carries SX batch 4 #700, BX #697, docs #702, security #703) | Lovable deployment 77332664-c889-547a-9c1b-a4aad8e28fad, 7 Dec ~18:45 IST, published right after c8eb7a2d (main 1321508c); live bundle index-CJQSimeH.js checked 18:55 IST. Same commit published again ~18:50 IST as deployment 716a7f2a (Jobs / architecture session, owner "publish"); masked PIN bar checked live | Previous deployment c8eb7a2d (SX session) |
 
 ## Conflicts found (7 Dec 2026)
 
