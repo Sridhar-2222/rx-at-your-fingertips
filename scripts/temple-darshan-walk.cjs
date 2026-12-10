@@ -17,7 +17,7 @@ const full = { temple: { id: "t1", name: "స్టాండ్-ఇన్ గు
     await p.screenshot({ path: `${OUT}/darshan-${name}.png`, fullPage: true }); return p;
   }
   let p = await open(null, "empty"); let t = await p.locator('[data-testid="darshan"]').innerText();
-  rec("empty: six sections in order", ["పూజారి వేదిక", "నేటి దర్శనం", "దర్శన వీడియోలు", "ప్రత్యక్ష దర్శనం", "గత దర్శనాలు", "దర్శన సమయాలు"].every((x, i, a) => t.includes(x) && (i === 0 || t.indexOf(x) > t.indexOf(a[i - 1]))));
+  rec("empty: six sections in order", ["పూజారి వేదిక", "తాజా దర్శనం", "దర్శన వీడియోలు", "ప్రత్యక్ష దర్శనం", "గత దర్శనాలు", "దర్శన సమయాలు"].every((x, i, a) => t.includes(x) && (i === 0 || t.indexOf(x) > t.indexOf(a[i - 1]))));
   rec("empty: no fake content (only 'ఇంకా లేదు'-type lines)", !/స్టాండ్-ఇన్|నేటి అలంకారం/.test(t));
   rec("Pujari Vedika button is first", (await p.locator('[data-testid="darshan"] > *').first().getAttribute("data-testid")) === "darshan-pujari");
   p = await open(full, "data"); t = await p.locator('[data-testid="darshan"]').innerText();

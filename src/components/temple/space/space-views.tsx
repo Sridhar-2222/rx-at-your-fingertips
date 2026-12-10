@@ -289,7 +289,7 @@ export function LiveView({ pub, go }: { pub: Pub; go: (v: View) => void }) {
         🙏 పూజారి వేదిక
       </button>
       <section className="space-y-2">
-        <h2 className={head}>నేటి దర్శనం</h2>
+        <h2 className={head}>తాజా దర్శనం</h2>
         {latest.length ? latest.map((m) => (
           <OpenCard key={m.id} badge="ఫోటో" title={m.caption ?? "గర్భగుడి దర్శనం"}>
             <Photo m={m} />
