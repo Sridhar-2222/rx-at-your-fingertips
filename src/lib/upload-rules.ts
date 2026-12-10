@@ -1,3 +1,6 @@
+// NOTE: every check in this file is a USER-EXPERIENCE check only (clear message early). It is NOT security: the server/storage side must re-check
+// signature/type/size, ownership (RLS), private bucket, safe file names, no active content, and must not log file contents.
+// Before widening accepted types (HEIC, PDF), check the real downstream reader (OCR/Gemma) can open them.
 // Shared upload rules (one place for "what may this screen take?"). Pure: no storage, no network.
 // Reads the real type with uploadMime (extension fallback for WhatsApp files with empty/odd types) and
 // always says WHY a file was refused, in English and Telugu, instead of silently greying it out.
@@ -37,13 +40,37 @@ export function checkUploads(files: File[], role: UploadRole) {
   return { good: verdicts.filter((v): v is Extract<UploadVerdict, { ok: true }> => v.ok).map((v) => v.file), bad: verdicts.filter((v): v is Extract<UploadVerdict, { ok: false }> => !v.ok) };
 }
 
-/** Runs `send` with up to `retries` extra tries for failures that may pass on a second go (network); reports progress per file. */
-export async function uploadWithRetry<T>(send: () => Promise<T>, o: { retries?: number; wait?: (ms: number) => Promise<void>; onTry?: (n: number) => void } = {}): Promise<T> {
+/** True only for failures a second try can fix (network down, timeout, 5xx, 429). Validation, auth, permission and quota errors are NOT retried. */
+export function isTransientUploadError(e: unknown): boolean {
+  if (e instanceof DOMException && e.name === "AbortError") return false;
+  const x = e as { status?: number; statusCode?: number; name?: string; message?: string } | null;
+  const status = x?.status ?? x?.statusCode;
+  if (typeof status === "number") return status === 408 || status === 425 || status === 429 || status >= 500;
+  if (x?.name === "TypeError" || x?.name === "TimeoutError") return true; // fetch network failure / timeout
+  return /network|failed to fetch|timeout|timed out|offline|ECONNRESET/i.test(String(x?.message ?? ""));
+}
+
+/**
+ * Runs `send` and retries ONLY transient failures, honours cancellation, and never starts a second write while one may still be running.
+ * `send` receives the attempt number and the AbortSignal; it must use an idempotent key (same storage path / content id on every try)
+ * so a retry after an ambiguous failure cannot create a second stored copy. onTry reports ATTEMPTS, not bytes uploaded (progress is separate).
+ */
+export async function uploadWithRetry<T>(
+  send: (attempt: number, signal?: AbortSignal) => Promise<T>,
+  o: { retries?: number; signal?: AbortSignal; wait?: (ms: number) => Promise<void>; onTry?: (n: number) => void; isTransient?: (e: unknown) => boolean } = {},
+): Promise<T> {
   const retries = o.retries ?? 2; const wait = o.wait ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
+  const transient = o.isTransient ?? isTransientUploadError;
   let last: unknown;
   for (let n = 0; n <= retries; n++) {
+    if (o.signal?.aborted) throw new DOMException("cancelled", "AbortError");
     o.onTry?.(n + 1);
-    try { return await send(); } catch (e) { last = e; if (n < retries) await wait(500 * 2 ** n); }
+    try { return await send(n + 1, o.signal); }
+    catch (e) {
+      last = e;
+      if (o.signal?.aborted || !transient(e) || n === retries) throw e;
+      await wait(500 * 2 ** n);
+    }
   }
   throw last;
 }

@@ -1,3 +1,4 @@
+// HONEST LABEL: this makes HTML (print / Save as PDF in the browser) and an HTML file named .doc that Word can open. It is NOT a real DOCX or PDF generator.
 // Resume outbound: one fields object -> printable HTML (browser Print / "Save as PDF"), a Word-compatible .doc, and plain text for sharing.
 // Pure and escaped; the page calls window.print(), a download or navigator.share. No upload, no server.
 export type ResumeData = { name: string; headline?: string; area?: string; experience?: string; qualification?: string; languages?: string; about?: string; skills?: string[] };
