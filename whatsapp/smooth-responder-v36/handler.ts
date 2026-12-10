@@ -66,6 +66,7 @@ import { CHEMIST_DESK_WORD, CHEMIST_MENU_WORD, ROLE_SCREENS, appScreen, familySc
 import { handleRoleMenu, rowTap, type RoleMenuOps } from "./rolemenu.ts";
 import { cleanBody, hostsFrom } from "./chatonly.ts";
 import { handleClasses, type LtOps } from "./classes.ts";
+import { handleShopHours, type HoursOps } from "./shophoursbot.ts";
 import { handleBiz, voiceAllowed, parseStaffReport, type BizOps } from "./bizvoice.ts";
 import { speak as ttsSpeak } from "./tts.ts";
 import { VOICE_TEST, voiceTestOut, uploadVoiceTest } from "./voicetest.ts";
@@ -153,6 +154,8 @@ export type Deps = {
   voiceClip?(phoneNumberId: string | null): Promise<string | null>;
   /** v43: Learn & Teach in chat (lt_wa_* functions): classes, asking to join, teacher card, announce, accept. */
   classes?: LtOps;
+  /** Shop hours page (wa_set_shop_hours / wa_set_shop_now; temple_flows row bharose_shop_hours). */
+  shopHoursBot?: HoursOps;
   circle?: CircleOps & { recording(n: string): Promise<boolean>; keep(n: string, mediaId: string, phoneNumberId: string | null): Promise<string | null> };
   /** v40: Interest Circles for everyone (ic_* functions); a voice note while Post is open goes on the circle wall. */
   icircles?: IcOps & { posting(n: string): Promise<boolean>; keepVoice(n: string, mediaId: string, phoneNumberId: string | null): Promise<boolean> };
@@ -348,7 +351,7 @@ export async function processRow(id: number, deps0: Deps, env: Env) {
       return v;
     } : voiceBase;
     // v52 refactor: the same test as the old `a || b || …` chain, as one list (order of the checks does not matter: no side effects).
-    const anyService = [deps.biz, deps.jobzone, deps.temple, deps.classes, deps.icircles, deps.kids, deps.circle, deps.care, deps.chem, deps.mock, deps.chemai, deps.bizbot, deps.rolemenu, deps.bizmenu, deps.drivers, deps.waJobs, deps.hj, deps.vault, deps.jobs, deps.kaJoin, deps.entry, ops, seva, shops, autos, later, deps.guard].some(Boolean);
+    const anyService = [deps.biz, deps.jobzone, deps.temple, deps.classes, deps.shopHoursBot, deps.icircles, deps.kids, deps.circle, deps.care, deps.chem, deps.mock, deps.chemai, deps.bizbot, deps.rolemenu, deps.bizmenu, deps.drivers, deps.waJobs, deps.hj, deps.vault, deps.jobs, deps.kaJoin, deps.entry, ops, seva, shops, autos, later, deps.guard].some(Boolean);
     const hookInner = anyService ? async (m: Parameters<typeof handleOps>[0], lang: Lang) => {
       // v18: a held number starts nothing (no ride search, shop, Seva or Vault step) and gets no reply.
       if (held.has(m.from)) return null;
@@ -440,6 +443,7 @@ export async function processRow(id: number, deps0: Deps, env: Env) {
           : tk.startsWith("wj:") && deps.waJobs ? await handleWaJobs(m, lang, deps.waJobs)
           : tk.startsWith("kids:") && kids ? await handleKids(m, lang, kids)
           : tk.startsWith("ic:") && icircles ? await handleCircles(m, lang, icircles).catch(() => undefined)
+          : tk.startsWith("sh:") && deps.shopHoursBot ? await handleShopHours(m, lang, deps.shopHoursBot).catch((e) => { deps.log("shop_hours_page_error", { err: String(e).slice(0, 120) }); return undefined; })
           : tk.startsWith("lt:") && deps.classes ? await handleClasses(m, lang, deps.classes).catch((e) => { deps.log("lt_error", { err: String(e).slice(0, 120) }); return undefined; })
           : undefined;
         if (pg !== undefined) return pg;
@@ -459,6 +463,8 @@ export async function processRow(id: number, deps0: Deps, env: Env) {
       if (sc !== undefined) return sc;
       // v43: Learn & Teach (CLASSES / KIDS CLASSES / TEACH, and its own waiting steps). Before Kids' Corner so
       // "KIDS CLASSES" is ours; a database problem here never stops the rest of the bot.
+      const shh = deps.shopHoursBot ? await handleShopHours(m, lang, deps.shopHoursBot).catch((e) => { deps.log("shop_hours_page_error", { err: String(e).slice(0, 120) }); return undefined; }) : undefined;
+      if (shh !== undefined) return shh;
       const lt = deps.classes ? await handleClasses(m, lang, deps.classes).catch((e) => { deps.log("lt_error", { err: String(e).slice(0, 120) }); return undefined; }) : undefined;
       if (lt !== undefined) return lt;
       // v38: Kids' Corner (KIDS / PLAY, its games while one is open, children's photos cheered and never kept).
@@ -1289,6 +1295,15 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
   // v43: Learn & Teach. lt_wa_* functions are service-role only (migration 20261130170000_learn_teach_bot); each acts
   // as the number's own account, so the page's rules (no phones or fee words, children's promise, phones after YES) hold.
   const ltRpc = async (fn: string, args: Record<string, unknown>) => must(await db.rpc(fn, args)).data;
+  const shopHoursBot: HoursOps = {
+    flowId: flowIdOf,
+    async setHours(n, h) {
+      return String(must(await db.rpc("wa_set_shop_hours", { p_number: n, p_open_24x7: h.open24, p_opens: h.opens, p_closes: h.closes, p_closed_days: h.closedDays })).data ?? "");
+    },
+    async setNow(n, state, minutes) {
+      return String(must(await db.rpc("wa_set_shop_now", { p_number: n, p_state: state, p_minutes: minutes })).data ?? "");
+    },
+  };
   const classes: LtOps = {
     flowId: flowIdOf, // v51: full-screen pages (temple_flows)
     async state(n) { return ((await ltRpc("lt_wa_state_get", { p_number: n })) ?? null) as Awaited<ReturnType<LtOps["state"]>>; },
@@ -2121,7 +2136,7 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
     vault,
     biz: bizOps, speak: speakOut,
     voiceClip: (pnid) => uploadVoiceTest(env?.("WHATSAPP_ACCESS_TOKEN")?.trim(), pnid),
-    store, ops, seva, shops: shopsOps, autos, voice, later, drivers, circle, kids: kidsOps, classes, icircles, temple: templeOps, background, log,
+    store, ops, seva, shops: shopsOps, autos, voice, later, drivers, circle, kids: kidsOps, classes, shopHoursBot, icircles, temple: templeOps, background, log,
     async templeDue() {
       const rows = (must(await db.rpc("temple_outbox_due_svc")).data ?? []) as { to_phone: string; body: string; code: string | null; kind: string }[];
       const out: { row: (typeof rows)[number]; phoneNumberId: string | null }[] = [];
