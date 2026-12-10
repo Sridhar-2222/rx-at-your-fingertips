@@ -1,4 +1,4 @@
-import { assertEquals } from "jsr:@std/assert@1";
+import { assert, assertEquals } from "jsr:@std/assert@1";
 import { handle, sha256Hex, type Deps } from "./handler.ts";
 import { hmacHex, type BotStore } from "./bot.ts";
 import type { ShopOps, ShopState } from "./shops.ts";
@@ -436,6 +436,45 @@ Deno.test("v104 one loop: the 💊 My chemist row, MY CHEMIST and 'My chemist.' 
   }
 });
 
+Deno.test("v107 X1: the Business door is ONE link for everyone; v102's chat menu (catalogue, orders, khata) never runs", async () => {
+  const tap = (id: string, bid: string) => JSON.stringify({ entry: [{ changes: [{ value: { metadata: { phone_number_id: "1" }, messages: [{ id, from: "919000000001", type: "interactive", interactive: { type: "button_reply", button_reply: { id: bid, title: "x" } } }] } }] }] });
+  const img = (id: string) => JSON.stringify({ entry: [{ changes: [{ value: { metadata: { phone_number_id: "1" }, messages: [{ id, from: "919000000001", type: "image", image: { id: "IMG9", mime_type: "image/jpeg", caption: "Dolo 650 30" }, timestamp: "1792234791" }] } }] }] });
+  // a linked owner of a business that registered as a kirana (the bypass the owner asked us to close)
+  const cases: [string, string, boolean][] = [
+    ["card button", tap("b1", "ent.b"), false],
+    ["Hi list row", JSON.stringify({ entry: [{ changes: [{ value: { metadata: { phone_number_id: "1" }, messages: [{ id: "b2", from: "919000000001", type: "interactive", interactive: { type: "list_reply", list_reply: { id: "hm.r.business", title: "🏪 Business" } } }] } }] }] }), false],
+    ["old menu button: khata", tap("b3", "biz.kh"), false],
+    ["old menu button: orders", tap("b4", "biz.ord"), false],
+    ["old menu button: catalogue", tap("b5", "biz.cat"), false],
+    ["catalogue step left waiting + medicine words in text", body("b6", "Dolo 650 30"), true],
+    ["catalogue step left waiting + photo with medicine caption", img("b7"), true],
+  ];
+  for (const [what, raw, waiting] of cases) {
+    const f = fake(); const asked: string[] = []; const touched: string[] = []; let cleared = 0;
+    f.deps.entry = { async get() { return null; }, async set() {} } as Deps["entry"];
+    f.deps.jobLink = async (_n, path) => { asked.push(path); return "https://rx-fingertip.lovable.app/go/abc"; };
+    f.deps.jobs = { async page() { return null; }, async pages() { return []; } } as Deps["jobs"];
+    f.deps.bizbot = {
+      appBase: "https://rx-fingertip.lovable.app",
+      async mine() { touched.push("mine"); return [{ business_id: "11111111-1111-1111-1111-111111111111", name: "Sri Sai Kirana", role: "owner", health: false }]; },
+      async summary() { touched.push("summary"); return null as any; },
+      async addItem() { touched.push("addItem"); return "x"; },
+      async orders() { touched.push("orders"); return []; },
+      async ready() { touched.push("ready"); },
+      async storePhoto() { touched.push("storePhoto"); return null; },
+      async link() { touched.push("link"); return null; },
+      async getState() { return waiting ? { b: "11111111-1111-1111-1111-111111111111", step: "item" } as any : null; },
+      async setState() { touched.push("setState"); },
+      async clearState() { cleared++; },
+    } as Deps["bizbot"];
+    assertEquals(await post(f, raw), 200, what);
+    assertEquals(asked, ["/business-app"], what);
+    assertEquals(touched, [], what + ": no chat-menu function may run");
+    assertEquals(f.out.length, 1, what);
+    assertEquals(cleared, waiting ? 1 : 0, what);
+  }
+});
+
 Deno.test("v105 VOICE TEST through the handler: text line + one audio, uploaded once", async () => {
   const f = fake(); let asked = 0;
   f.deps.jobs = { async page() { return null; }, async pages() { return []; } } as Deps["jobs"];
@@ -445,7 +484,7 @@ Deno.test("v105 VOICE TEST through the handler: text line + one audio, uploaded 
   assertEquals(f.out.length, 2);
 });
 
-Deno.test("universal entry: a brand-new number sends Hi → one native cta_url button to a signed-in /go link for the home", async () => {
+Deno.test("owner 10 Dec 2026: a brand-new number sends Hi → one native list with every role (not only the jobs doors)", async () => {
   const live = envOf({ WHATSAPP_APP_SECRET: SECRET, WA_LIVE_SEND: "true", WHATSAPP_ACCESS_TOKEN: "t" });
   const sent: any[] = []; const orig = globalThis.fetch;
   globalThis.fetch = ((_u: string, init?: RequestInit) => { sent.push(JSON.parse(String(init?.body))); return Promise.resolve(new Response('{"messages":[{"id":"x"}]}')); }) as typeof fetch;
@@ -455,16 +494,10 @@ Deno.test("universal entry: a brand-new number sends Hi → one native cta_url b
     f.deps.entry = { get: () => Promise.resolve(null), set: () => Promise.resolve() };
     f.deps.jobLink = (n, path) => { asked.push(`${n} ${path}`); return Promise.resolve("https://rx-fingertip.lovable.app/go/NEWuser123"); };
     await post(f, body("m1", "Hi"), live);
-    assertEquals(asked, ["919000000001 /work"]);
+    assertEquals(asked, []); // no link is made just for saying Hi
     assertEquals(sent.length, 1);
-    assertEquals(sent[0].interactive.type, "cta_url");
-    assertEquals(sent[0].interactive.action.parameters, { display_text: "భరోసే AI తెరవండి", url: "https://rx-fingertip.lovable.app/go/NEWuser123" });
-    assertEquals(/https?:/.test(sent[0].interactive.body.text), false);
-    // The link maker fails: the same button opens the public home instead of an error.
-    const g = fake(); g.deps.replyOk = () => Promise.resolve(true);
-    g.deps.entry = { get: () => Promise.resolve(null), set: () => Promise.resolve() };
-    g.deps.jobLink = () => Promise.reject(new Error("db down"));
-    await post(g, body("m2", "hi"), live);
-    assertEquals(sent[1].interactive.action.parameters.url, "https://rx-fingertip.lovable.app/work");
+    assertEquals(sent[0].interactive.type, "list");
+    const ids = sent[0].interactive.action.sections.flatMap((s: any) => s.rows.map((r: any) => r.id));
+    for (const id of ["hm.r.chemist", "hm.r.devotee", "hm.r.pujari", "hm.r.jobseeker", "hm.r.employer", "hm.r.business", "hm.r.youth"]) assert(ids.includes(id), id);
   } finally { globalThis.fetch = orig; }
 });

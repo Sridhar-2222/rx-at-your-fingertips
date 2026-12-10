@@ -86,13 +86,16 @@ export function homeOut(lang: Lang, link: string | null): Out {
     cta: { button: HOME_BUTTON, url: link ?? HOME_FALLBACK_URL },
   };
 }
-/** v101: the business page — catalogue, orders, customers, khata, hiring — opened with one signed-in link. */
+/** v101: the business page opened with one signed-in link.
+ *  v105 (owner X1 safety correction, 7 Dec 2026): this one link is the WHOLE Business door. No catalogue, orders or khata
+ *  in chat, and the reply never repeats anything a business typed, so no shop of any category (a pharmacy registered as a
+ *  kirana included) can put medicine names or prices into WhatsApp through this door. */
 export const BUSINESS_PAGE = "/business-app";
 export function businessOut(lang: Lang, link: string): Out {
   return {
     text: T(lang,
-      "🏪 మీ బిజినెస్ పేజీ: క్యాటలాగ్, ఆర్డర్లు, కస్టమర్లు, ఖాతా — ఒక్క పేజీలో.\n(లింక్ 10 నిమిషాలు పనిచేస్తుంది)",
-      "🏪 Your business page: catalogue, orders, customers, khata — on one page.\n(The link works for 10 minutes)"),
+      "🏪 మీ బిజినెస్ పేజీ — పని అంతా పేజీలోనే.\n(లింక్ 10 నిమిషాలు, ఒక్కసారే పనిచేస్తుంది)",
+      "🏪 Your business page — all the work happens on the page.\n(The link works once, for 10 minutes)"),
     cta: { button: T(lang, "బిజినెస్ తెరవండి", "Open business"), url: link },
   };
 }
@@ -213,7 +216,7 @@ export function planEntry(x: EntryInput): EntryPlan | undefined {
   // v81: the auto service is paused — its words and buttons answer with one line; a saved passenger/driver role opens the menu.
   if (AUTO_PAUSED) {
     if (AUTO_WORDS.test(t)) return { kind: "reply", out: [autoPausedOut(x.lang)] };
-    if (HI_WORDS.test(t) && !x.jobsWaiting) return { kind: "home" };
+    if (HI_WORDS.test(t) && !x.jobsWaiting) return { kind: "reply", out: homeMenu(x.lang) };
   }
 
   // Buttons from the entrance cards.
@@ -239,9 +242,10 @@ export function planEntry(x: EntryInput): EntryPlan | undefined {
 
   if (HI_WORDS.test(t)) {
     if (x.jobsWaiting) return undefined;
-    // Universal entry (owner, 8 Dec 2026): Hi, for new and existing numbers alike, sends ONE native button that opens
-    // the current Bharose AI home (/work). The work card stays on WORK / FEST; 0 still shows every service.
-    return { kind: "home" };
+    // Owner, 10 Dec 2026 ("I meant to open all roles, instead only jobs portal open"; 8 Dec: "Hi → choose a role"):
+    // Hi, for new and existing numbers alike, shows the role list (every role, one tap each). The one-button /work home
+    // (kind "home") is jobs-only, so it is no longer the Hi reply. The work card stays on WORK / FEST.
+    return { kind: "reply", out: homeMenu(x.lang) };
   }
   return undefined;
 }
