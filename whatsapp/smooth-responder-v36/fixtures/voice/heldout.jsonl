@@ -1,0 +1,82 @@
+{"lang": "te", "text": "నాకు పని కావాలండి", "expect": "JOBS"}
+{"lang": "te", "text": "నాకు ఉద్యోగం కావాలి సర్", "expect": "JOBS"}
+{"lang": "te", "text": "ఏదైనా ఉద్యోగం ఉందా", "expect": "JOBS"}
+{"lang": "te", "text": "నాకొక జాబ్ కావాలి", "expect": "JOBS"}
+{"lang": "te", "text": "ఉద్యోగాలు చూపించండి గారు", "expect": "JOBS"}
+{"lang": "hi", "text": "मुझे काम ढूंढना है", "expect": "JOBS"}
+{"lang": "hi", "text": "नौकरी की तलाश है", "expect": "JOBS"}
+{"lang": "hi", "text": "मुझे कोई नौकरी दिलाओ", "expect": "JOBS"}
+{"lang": "hi", "text": "जॉब चाहिए", "expect": "JOBS"}
+{"lang": "en", "text": "I am looking for work", "expect": "JOBS"}
+{"lang": "en", "text": "show me available jobs", "expect": "JOBS"}
+{"lang": "en", "text": "need work please", "expect": "JOBS"}
+{"lang": "te", "text": "నేను పనివాళ్ళను పెట్టుకోవాలి", "expect": "POST JOB"}
+{"lang": "te", "text": "మా షాపుకి మనిషి కావాలి", "expect": "POST JOB"}
+{"lang": "te", "text": "నేను ఒక ఉద్యోగం ఇవ్వాలనుకుంటున్నాను", "expect": "POST JOB"}
+{"lang": "hi", "text": "मुझे कर्मचारी रखना है", "expect": "POST JOB"}
+{"lang": "hi", "text": "मेरी दुकान के लिए आदमी चाहिए", "expect": "POST JOB"}
+{"lang": "hi", "text": "मैं नौकरी देना चाहता हूँ", "expect": "POST JOB"}
+{"lang": "en", "text": "I'm hiring", "expect": "POST JOB"}
+{"lang": "en", "text": "post a vacancy", "expect": "POST JOB"}
+{"lang": "en", "text": "I need to hire a worker", "expect": "POST JOB"}
+{"lang": "te", "text": "సనాతన ఏఐ తెరవండి", "expect": "SANATANA"}
+{"lang": "te", "text": "గుడికి వెళ్ళాలి", "expect": "SANATANA"}
+{"lang": "te", "text": "దేవుడి దర్శనం చూపించు", "expect": "SANATANA"}
+{"lang": "hi", "text": "भगवान के दर्शन", "expect": "SANATANA"}
+{"lang": "hi", "text": "मंदिर खोलिए", "expect": "SANATANA"}
+{"lang": "hi", "text": "सनातन ए आई खोलो", "expect": "SANATANA"}
+{"lang": "en", "text": "open sanatana", "expect": "SANATANA"}
+{"lang": "en", "text": "I want darshan", "expect": "SANATANA"}
+{"lang": "en", "text": "temple please", "expect": "SANATANA"}
+{"lang": "te", "text": "యువత సర్కిల్ లోకి వెళ్ళు", "expect": "CIRCLES"}
+{"lang": "te", "text": "సర్కిల్స్ ఓపెన్ చేయండి", "expect": "CIRCLES"}
+{"lang": "hi", "text": "सर्कल्स खोलो", "expect": "CIRCLES"}
+{"lang": "hi", "text": "युवा सर्कल दिखाओ", "expect": "CIRCLES"}
+{"lang": "en", "text": "open the youth circles", "expect": "CIRCLES"}
+{"lang": "en", "text": "circles please", "expect": "CIRCLES"}
+{"lang": "te", "text": "పూజారి గారి పేజీ", "expect": "PUJARI"}
+{"lang": "te", "text": "పంతులుగారి స్క్రీన్", "expect": "PUJARI"}
+{"lang": "hi", "text": "पुजारी जी का पेज", "expect": "PUJARI"}
+{"lang": "hi", "text": "पंडित जी की स्क्रीन", "expect": "PUJARI"}
+{"lang": "en", "text": "priest screen", "expect": "PUJARI"}
+{"lang": "en", "text": "open pujari page", "expect": "PUJARI"}
+{"lang": "te", "text": "నమస్కారం సర్", "expect": "0"}
+{"lang": "te", "text": "మెయిన్ మెనూ కి వెళ్ళు", "expect": "0"}
+{"lang": "te", "text": "ముందు పేజీకి వెళ్ళు", "expect": "0"}
+{"lang": "te", "text": "హలో గారు", "expect": "0"}
+{"lang": "hi", "text": "नमस्कार जी", "expect": "0"}
+{"lang": "hi", "text": "मुख्य मेन्यू पर जाओ", "expect": "0"}
+{"lang": "hi", "text": "पिछले पेज पर जाओ", "expect": "0"}
+{"lang": "en", "text": "take me to the main menu", "expect": "0"}
+{"lang": "en", "text": "hi there", "expect": "0"}
+{"lang": "en", "text": "go to home screen", "expect": "0"}
+{"lang": "te", "text": "గుడి టైమింగ్స్ ఏంటి", "expect": null}
+{"lang": "te", "text": "గుడి ఎన్ని గంటలకు తెరుస్తారు", "expect": null}
+{"lang": "te", "text": "నేను నిన్న గుడికి వెళ్ళాను", "expect": null}
+{"lang": "te", "text": "ఈ ఉద్యోగం జీతం ఎంత", "expect": null}
+{"lang": "te", "text": "ఉద్యోగం కోసం ఏ పత్రాలు కావాలి", "expect": null}
+{"lang": "te", "text": "మెనూ లో ధర ఎంత", "expect": null}
+{"lang": "te", "text": "పూజారి గారు ఎప్పుడు వస్తారు", "expect": null}
+{"lang": "te", "text": "సర్కిల్ లో ఎంత మంది ఉన్నారు", "expect": null}
+{"lang": "hi", "text": "मंदिर का समय क्या है", "expect": null}
+{"lang": "hi", "text": "मंदिर कितने बजे खुलता है", "expect": null}
+{"lang": "hi", "text": "मैं कल मंदिर गया था", "expect": null}
+{"lang": "hi", "text": "इस नौकरी की तनख्वाह कितनी है", "expect": null}
+{"lang": "hi", "text": "नौकरी के लिए कौन से कागज चाहिए", "expect": null}
+{"lang": "hi", "text": "पुजारी जी कब आएंगे", "expect": null}
+{"lang": "hi", "text": "सर्कल में कितने लोग हैं", "expect": null}
+{"lang": "en", "text": "what are the temple timings", "expect": null}
+{"lang": "en", "text": "what time does the temple open", "expect": null}
+{"lang": "en", "text": "I went to the temple yesterday", "expect": null}
+{"lang": "en", "text": "what is the salary for this job", "expect": null}
+{"lang": "en", "text": "which documents are needed for the job", "expect": null}
+{"lang": "en", "text": "when will the pujari come", "expect": null}
+{"lang": "en", "text": "how many people are in the circle", "expect": null}
+{"lang": "en", "text": "is the menu card available", "expect": null}
+{"lang": "en", "text": "tell me about home delivery", "expect": null}
+{"lang": "en", "text": "hello how much is Dolo", "expect": null}
+{"lang": "mixed", "text": "temple timings enti", "expect": null}
+{"lang": "mixed", "text": "gudi eppudu teruchukuntundi", "expect": null}
+{"lang": "mixed", "text": "job salary entha", "expect": null}
+{"lang": "mixed", "text": "mandir ka time kya hai", "expect": null}
+{"lang": "mixed", "text": "menu lo price entha", "expect": null}
