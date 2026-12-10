@@ -23,6 +23,7 @@ import {
   DEMO_COPY,
   DOORS,
   HOME_BOXES,
+  BUILD_STAMP,
   HOME_TITLE,
   TEAL,
   type HomeTarget,
@@ -661,6 +662,7 @@ function Home({
             </section>
           ))}
         </div>
+        <p className="mt-4 text-center text-xs" data-testid="build-stamp" style={{ color: TEAL.icon }}>{BUILD_STAMP}</p>
       </div>
     </div>
   );
