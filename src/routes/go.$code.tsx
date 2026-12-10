@@ -6,7 +6,7 @@ import { SetPin } from "@/components/pin-forms";
 import { SiteShell } from "@/components/site-shell";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/lib/i18n";
-import { backToWhatsApp, FROM_WA_KEY, goErrorText, goText, goVaultRole, validGoCode, type FixedGoPath, type GoAnswer, type GoError } from "@/lib/wa-go";
+import { backToWhatsApp, FROM_WA_KEY, goErrorText, goText, goVaultRole, goView, validGoCode, type FixedGoPath, type GoAnswer, type GoError } from "@/lib/wa-go";
 
 export const Route = createFileRoute("/go/$code")({
   head: () => ({ meta: [{ title: "Opening — Rx Fingertip" }, { name: "robots", content: "noindex" }, { name: "referrer", content: "no-referrer" }] }),
@@ -26,9 +26,10 @@ function GoPage() {
     try {
       const r = await fetch("/api/go", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ code }) });
       const a = (await r.json()) as GoAnswer;
-      // 10 Dec 2026 (supervisor #7591456162, no silent fallback to another role): a used or expired button says so and
-      // offers "Back to WhatsApp" (send the word again) instead of opening the Jobs door. No loop: the page never redirects.
-      if (!a.ok) { setError(a.error); return; }
+      // 10 Dec 2026: a used, expired or bad link stays on this page with a message; never a silent fallback to another role.
+      const view = goView(a, true);
+      if (view.kind === "message") { setError(view.error); return; }
+      if (!a.ok) return;
       const v = await supabase.auth.verifyOtp({ token_hash: a.token_hash, type: "magiclink" });
       if (v.error || !v.data.session) { setError("account"); return; }
       try { sessionStorage.setItem(FROM_WA_KEY, "1"); } catch { /* private mode: no back button, still works */ }

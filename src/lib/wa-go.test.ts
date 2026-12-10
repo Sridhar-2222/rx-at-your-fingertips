@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { readdirSync, readFileSync } from "node:fs";
 import { MENU_ROLES, ROLE_MENUS } from "../../whatsapp/smooth-responder-v36/rolemenu";
-import { GO_PATHS, GO_VAULT_ROLES, goEmail, goErrorText, goPathOk, goText, goVaultRole, isGoEmail, validGoCode } from "./wa-go";
+import { GO_PATHS, GO_VAULT_ROLES, goEmail, goErrorText, goPathOk, goText, goVaultRole, goView, isGoEmail, validGoCode } from "./wa-go";
 
 // The newest migration that (re)defines wa_go_path_ok is the one the database uses.
 const migDir = new URL("../../supabase/migrations/", import.meta.url);
@@ -66,6 +66,18 @@ test("an old link says go back to WhatsApp, in Telugu first", () => {
 test("bot v36 role-menu rows are chat words, never page links", () => {
   // v36: bot menus are chat only — no row carries a page path any more.
   for (const role of MENU_ROLES) for (const it of ROLE_MENUS[role].items) expect([role, "path" in it]).toEqual([role, false]);
+});
+
+test("goView: every failed link stays on the page with a message; only an ok claim continues; no automatic loop", () => {
+  expect(goView(null, false)).toEqual({ kind: "message", error: "bad_code", canRetry: false }); // malformed
+  expect(goView({ ok: false, error: "used_or_expired" }, true)).toEqual({ kind: "message", error: "used_or_expired", canRetry: false }); // expired / replayed
+  expect(goView({ ok: false, error: "bad_code" }, true)).toEqual({ kind: "message", error: "bad_code", canRetry: false });
+  expect(goView(null, true)).toEqual({ kind: "message", error: "server", canRetry: true }); // network error: one manual retry
+  expect(goView({ ok: false, error: "not_set_up" }, true).kind).toBe("message");
+  expect(goView({ ok: false, error: "account" }, true)).toEqual({ kind: "message", error: "account", canRetry: false });
+  // valid Temple link and a non-Temple link both continue; the path is kept by the caller, never replaced
+  expect(goView({ ok: true, token_hash: "x", path: "/temple/space" as never }, true)).toEqual({ kind: "continue" });
+  expect(goView({ ok: true, token_hash: "x", path: "/transport" as never }, true)).toEqual({ kind: "continue" });
 });
 
 test("the /go page never sends a used, expired or bad link to another role's page (no silent /work fallback)", () => {
