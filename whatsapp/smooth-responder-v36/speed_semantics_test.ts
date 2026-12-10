@@ -197,3 +197,35 @@ Deno.test("label observability: +contact_write_failed is carried to finishEvent'
   assert(bad.intents.every((i) => i.endsWith("+contact_write_failed")), bad.intents.join(","));
   assert(good.intents.every((i) => !i.includes("contact_write_failed")), good.intents.join(","));
 });
+
+// ---- Ambiguous acceptance: durable send ledger (quarantine instead of blind resend) ----
+function ledgerRig() {
+  const rows = new Map<string, string>(); const r = rig();
+  r.store.outbound = {
+    async begin(k) { const v = rows.get(k); if (v === undefined) { rows.set(k, "sending"); return "new"; } return v === "sending" ? "sending" : "sent"; },
+    async done(k, _id, st) { rows.set(k, st === "sent" ? "sent" : "sending"); },
+  };
+  return { rows, ...r };
+}
+Deno.test("ledger: normal send is begun, sent once, and marked sent", async () => {
+  const r = ledgerRig();
+  await processPayload(payload("m1", "919000000001", "hi"), r.store, r.send, "https://app");
+  assertEquals(r.sends(), 1); assertEquals(r.rows.get("m1:0"), "sent");
+});
+Deno.test("ledger: crash after acceptance before finish -> retry sends nothing new (no duplicate)", async () => {
+  const r = ledgerRig(); let boom = true; const orig = r.store.finishEvent;
+  r.store.finishEvent = async (...a) => { if (boom) { boom = false; throw new Error("crash"); } return orig(...a); };
+  try { await processPayload(payload("m2", "919000000001", "hi"), r.store, r.send, "https://app"); } catch { /* crash */ }
+  await processPayload(payload("m2", "919000000001", "hi"), r.store, r.send, "https://app");
+  assertEquals(r.sends(), 1, r.log.join(","));
+});
+Deno.test("ledger: attempt that died mid-send (row stays 'sending') is quarantined on retry, not re-sent", async () => {
+  const r = ledgerRig(); r.rows.set("m3:0", "sending");
+  await processPayload(payload("m3", "919000000001", "hi"), r.store, r.send, "https://app");
+  assertEquals(r.sends(), 0);
+});
+Deno.test("no ledger configured: behaviour unchanged (still sends)", async () => {
+  const r = rig();
+  await processPayload(payload("m4", "919000000001", "hi"), r.store, r.send, "https://app");
+  assertEquals(r.sends(), 1);
+});

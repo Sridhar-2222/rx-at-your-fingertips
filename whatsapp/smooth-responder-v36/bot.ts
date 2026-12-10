@@ -248,6 +248,9 @@ export type BotStore = {
   upsertContact(n: string, c: { opted_in?: boolean; lang?: Lang; segment?: Segment; segment_at?: string }, opts?: { ifAbsent?: boolean }): Promise<void>;
   recordOutbound(o: { to: string; kind: string; reply_to: string; wa_message_id: string | null; status: string; error: string | null }): Promise<void>;
   applyStatus(s: StatusEv): Promise<void>;
+  /** Optional durable send ledger (needs the outbound-state table; absent = old behaviour). begin() runs BEFORE each send with a deterministic key (event id + reply index):
+   *  "new" = send; "sending" = an earlier attempt may or may not have reached Meta (quarantine: do NOT resend); "sent" = already accepted (skip). done() records Meta's answer. */
+  outbound?: { begin(key: string): Promise<"new" | "sending" | "sent">; done(key: string, id: string | null, status: string): Promise<void> };
 };
 export type Sender = (body: unknown, phoneNumberId: string | null) => Promise<{ id: string | null; status: string; error: string | null }>;
 
@@ -364,7 +367,7 @@ export function outBody(o: Out, from: string): Record<string, unknown> | null {
   return { ...target, type: "text", text: { body: o.text.slice(0, 4096), preview_url: false } };
 }
 
-export async function processPayload(payload: unknown, store: BotStore, send: Sender, appUrl: string, ops?: OpsHook, voice?: VoiceHook, speak?: (text: string, lang: "te" | "hi" | "en", phoneNumberId: string | null) => Promise<string | null>) {
+export async function processPayload(payload: unknown, store: BotStore, send0: Sender, appUrl: string, ops?: OpsHook, voice?: VoiceHook, speak?: (text: string, lang: "te" | "hi" | "en", phoneNumberId: string | null) => Promise<string | null>) {
   const { messages, statuses } = parsePayload(payload);
   for (const s of statuses) await store.applyStatus(s);
   for (const m0 of messages) {
@@ -372,6 +375,17 @@ export async function processPayload(payload: unknown, store: BotStore, send: Se
     const contactP = store.getContact(m0.from); contactP.catch(() => {});
     if (!(await store.claimEvent(m0.id, m0.from, m0.kind))) continue;
     let m = m0;
+    // Ambiguous-acceptance guard: with a ledger, a retry never blindly re-sends a message whose first attempt may have reached Meta (loss is preferred to a duplicate; the row stays "sending" for reconciliation).
+    let seq = 0;
+    const send: Sender = !store.outbound ? send0 : async (body, pid) => {
+      const key = `${m0.id}:${seq++}`;
+      const st = await store.outbound!.begin(key);
+      if (st === "sending") return { id: null, status: "quarantined", error: "ambiguous_prior_attempt" };
+      if (st === "sent") return { id: null, status: "already_sent", error: null };
+      const r = await send0(body, pid);
+      await store.outbound!.done(key, r.id, r.status).catch(() => {});
+      return r;
+    };
     // v16: hear a voice note first (only for contacts who have not opted out), then treat it as the words it became.
     if (voice && m.kind === "audio" && m.media) {
       const c0 = await store.getContact(m.from);

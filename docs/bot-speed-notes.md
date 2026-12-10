@@ -29,3 +29,7 @@ Status: source + synthetic tests only. Not applied to v107/v167. No live figures
 ### Still open
 - Label persistence verified against the fixture store only for the intent argument; the live store is unchecked.
 - Per-path same-workload p50/p95 harness not yet built.
+
+## Built (owner "go ahead and fix", 10 Dec): optional send ledger
+- BotStore.outbound?{begin,done}: begin(key=event id + reply index) before each send; "sending" => quarantined (not re-sent, status "quarantined"), "sent" => skipped. Tests: 4 ledger tests (437 pass).
+- INERT in production: the real store (handler.ts) does not implement `outbound` and no table/migration exists, so behaviour is unchanged until an outbound-state table is approved and applied by the owner. Tradeoff stands: duplicates become possible lost replies; reconciliation against Meta status is still to be built.
