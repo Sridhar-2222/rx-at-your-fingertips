@@ -166,7 +166,7 @@ export const TEAL = { bg: "#C9613F", card: "#FDF1E3", inner: "#F3DFC9", icon: "#
 /** App header name on Home (owner 10 Dec: just "Temple"). The WhatsApp bot text keeps "Temple Circles". */
 export const HOME_TITLE = "Temple";
 /** Shown small under the Home cards so the owner can read which build a phone is running (10 Dec 2026, stale-screen check). */
-export const BUILD_STAMP = "Home build 10-Dec-D";
+export const BUILD_STAMP = "Home build 10-Dec-E";
 export type HomeTarget = { view?: View; href?: string };
 export type HomeBox = { id: string; te: string; sub: string; main: HomeTarget; small: { te: string; to: HomeTarget }[] };
 export const HOME_BOXES: HomeBox[] = [

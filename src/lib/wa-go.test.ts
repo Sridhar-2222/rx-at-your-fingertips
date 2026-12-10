@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { readdirSync, readFileSync } from "node:fs";
 import { MENU_ROLES, ROLE_MENUS } from "../../whatsapp/smooth-responder-v36/rolemenu";
-import { GO_PATHS, GO_VAULT_ROLES, goEmail, goErrorText, goPathOk, goText, goVaultRole, goView, isGoEmail, validGoCode } from "./wa-go";
+import { GO_PATHS, GO_VAULT_ROLES, goEmail, goErrorText, goPathOk, goText, goVaultRole, goCanRetry, goView, isGoEmail, validGoCode } from "./wa-go";
 
 // The newest migration that (re)defines wa_go_path_ok is the one the database uses.
 const migDir = new URL("../../supabase/migrations/", import.meta.url);
@@ -83,4 +83,13 @@ test("goView: every failed link stays on the page with a message; only an ok cla
 test("the /go page never sends a used, expired or bad link to another role's page (no silent /work fallback)", () => {
   const src = readFileSync(new URL("../routes/go.$code.tsx", import.meta.url), "utf8");
   expect(src.replace(/\/\/.*$/gm, "")).not.toContain('to: "/work"');
+});
+
+test("retry is offered only for server/not_set_up; the claimed path is what the page opens", () => {
+  expect(goCanRetry("server")).toBe(true);
+  expect(goCanRetry("not_set_up")).toBe(true);
+  expect(goCanRetry("used_or_expired")).toBe(false);
+  expect(goCanRetry("bad_code")).toBe(false);
+  const src = readFileSync(new URL("../routes/go.$code.tsx", import.meta.url), "utf8");
+  expect(src).toContain("to: a.path as FixedGoPath"); // destination comes from the server answer, never replaced
 });

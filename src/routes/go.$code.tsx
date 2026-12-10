@@ -6,7 +6,7 @@ import { SetPin } from "@/components/pin-forms";
 import { SiteShell } from "@/components/site-shell";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/lib/i18n";
-import { backToWhatsApp, FROM_WA_KEY, goErrorText, goText, goVaultRole, goView, validGoCode, type FixedGoPath, type GoAnswer, type GoError } from "@/lib/wa-go";
+import { backToWhatsApp, FROM_WA_KEY, goErrorText, goText, goVaultRole, goCanRetry, goView, validGoCode, type FixedGoPath, type GoAnswer, type GoError } from "@/lib/wa-go";
 
 export const Route = createFileRoute("/go/$code")({
   head: () => ({ meta: [{ title: "Opening — Rx Fingertip" }, { name: "robots", content: "noindex" }, { name: "referrer", content: "no-referrer" }] }),
@@ -55,7 +55,7 @@ function GoPage() {
   }, [code, open]);
 
   // A used code cannot be retried; only a network/server failure before the claim is worth another tap.
-  const canRetry = error === "server" || error === "not_set_up";
+  const canRetry = error !== null && goCanRetry(error);
   return (
     <SiteShell>
       <section className="mx-auto max-w-md space-y-5 px-4 py-10 text-center">
