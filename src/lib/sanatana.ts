@@ -106,11 +106,14 @@ export const DOORS: Door[] = [
     items: TOPICS.map((t) => ({ icon: "◦", te: t.te, view: t.id })),
   },
   {
-    id: "yatra", icon: "🚩", te: "తీర్థయాత్రలు", sub: "యాత్ర సహాయం · ప్రసిద్ధ క్షేత్రాలు", tone: "green",
+    id: "yatra", icon: "🚩", te: "పుణ్యక్షేత్రాలు", tone: "green",
+    // Owner spec 7578294937 §4 (10 Dec 2026): details, help from those who went, pilgrimage circles. Only what works is listed:
+    // the traveller photo/experience upload ("వెళ్ళిన వారు") is not built, so it is not shown yet.
     items: [
-      { icon: "🚩", te: "తీర్థయాత్రల సహాయం", sub: "యాత్ర ప్రణాళిక, దగ్గరి గుడులు, సహాయం", href: "/temple/yatra" },
-      { icon: "⭐", te: "ప్రసిద్ధ క్షేత్రాలు", sub: "జ్యోతిర్లింగాలు, పంచభూత స్థలాలు, చార్ ధామ్", view: "kshetras" },
-      { icon: "👣", te: "యాత్రా బృందాలు", sub: "కోడ్‌తో చేరిక, యాత్ర రోజుల్లో స్థానం", view: "ygroups" },
+      { icon: "⭐", te: "క్షేత్రాల వివరాలు", view: "kshetras" },
+      { icon: "🚩", te: "వెళ్ళిన వారి సహాయం", view: "pilgrimage" },
+      { icon: "👣", te: "తీర్థయాత్ర సర్కిల్స్", view: "ygroups" },
+      { icon: "🧭", te: "యాత్ర ప్రణాళిక", href: "/temple/yatra" }, // existing working page, kept reachable
     ],
   },
   {
@@ -241,7 +244,7 @@ export const TITLES: Record<View, string> = {
   seva: "సేవలు · దానం · ఫిర్యాదు",
   daily: "నిత్య కార్యక్రమాలు",
   special: "ప్రత్యేక, పవిత్ర ఘట్టాలు",
-  pilgrimage: "తీర్థయాత్రల సహాయం",
+  pilgrimage: "వెళ్ళిన వారి సహాయం",
   family: "Family Space",
   devotees: "భక్తుల చిత్రాలు",
   knowledge: "జ్ఞానం · శ్లోకాలు · కథలు",
@@ -252,7 +255,7 @@ export const TITLES: Record<View, string> = {
   pujari: "పూజారి స్పేస్",
   jeevana: "జీవన విధానం",
   sanatani: "సనాతని",
-  yatra: "తీర్థయాత్రలు",
+  yatra: "పుణ్యక్షేత్రాలు",
   gudi: "మన గుడి",
   kshetras: "ప్రసిద్ధ క్షేత్రాలు",
   tgroup: "గుడి సమూహం",
