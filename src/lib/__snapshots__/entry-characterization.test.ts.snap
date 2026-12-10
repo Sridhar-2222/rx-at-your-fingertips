@@ -1,0 +1,20 @@
+// Bun Snapshot v1, https://bun.sh/docs/test/snapshots
+
+exports[`every GO_PATHS destination that is hidden for ordinary accounts is listed (so the loop risk is visible) 1`] = `
+[
+  "/appointments",
+  "/chemist",
+  "/customer-app",
+  "/doctor",
+  "/hospital",
+  "/hospital-desk",
+  "/medicine-times",
+  "/my-day",
+  "/my-health",
+  "/my-records",
+  "/p",
+  "/pharmacy",
+  "/sanatana-drive",
+  "/transport",
+]
+`;
