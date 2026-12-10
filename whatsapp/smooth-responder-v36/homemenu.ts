@@ -42,7 +42,7 @@ export const HOME_ROWS: Record<string, [string, string, string, string]> = {
   // v104 (owner, 7 Dec 2026, issue #682 one loop: "every function opens with a button named after it"): a patient's row —
   // the tap is the MY CHEMIST word (one signed-in link to /my-shops, handler.ts).
   "hm.r.mychemist": ["💊 నా కెమిస్ట్", "💊 My chemist", "వెళ్ళే ముందే అడగండి: ఉందా, ధర, ఎప్పుడు", "Ask before you go: there? price? when?"],
-  "hm.r.devotee": ["🛕 Temple AI", "🛕 Temple AI", "గుడి, యాత్రలు, సనాతన ధర్మం, సర్కిల్స్", "Temple, pilgrimage, dharma, circles"],
+  "hm.r.devotee": ["🛕 Temple", "🛕 Temple", "గుడి, యాత్రలు, సనాతన ధర్మం, సర్కిల్స్", "Temple, pilgrimage, dharma, circles"],
   "hm.r.pujari": ["🪔 పూజారి", "🪔 Pujari", "గుడి సేవలు, ప్రకటనలు", "Temple services, notices"],
   // v101 (owner, 7 Dec 2026): the owner's names for the two job doors, plus the Business door.
   "hm.r.jobseeker": ["💼 ఉద్యోగాలు / పని కొరకు", "💼 Jobs", "ఉద్యోగం వెతకండి", "Find a job"],
@@ -75,7 +75,7 @@ export const roleOf = (id: string) => (ROLE_SCREENS[id] ? id.slice(5) : null);
  *  WITHOUT the greeting keeps whatever it did before (Chemist AI words open Rx Desk on their own; see chemai.ts). */
 const GREETING = /^(hi+|hai|hello|helo|hey|namaste|namaskar|namaskaram|నమస్తే|నమస్కారం|హాయ్|హలో)(?:[\s,!.:\-]|$)+/iu;
 const ROLE_NAMES: Record<string, string[]> = {
-  "hm.r.devotee": ["temple circles", "temple ai", "temple circle", "sanatana ai", "sanatana", "sanathana", "సనాతన ai", "సనాతన ఏఐ", "సనాతన"],
+  "hm.r.devotee": ["temple", "temple circles", "temple ai", "temple circle", "sanatana ai", "sanatana", "sanathana", "సనాతన ai", "సనాతన ఏఐ", "సనాతన"],
   "hm.r.pujari": ["pujari", "poojari", "priest", "పూజారి"],
   "hm.r.jobseeker": ["job seeker", "jobseeker", "job", "jobs", "ఉద్యోగార్థి", "ఉద్యోగం కావాలి", "ఉద్యోగాలు / పని కొరకు", "ఉద్యోగాలు/పని కొరకు"],
   "hm.r.employer": ["employer", "employers", "యజమాని", "ఉద్యోగం ఇవ్వాలి", "ఉద్యోగాలు ఇచ్చేవారు"],

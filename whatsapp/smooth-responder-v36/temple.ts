@@ -452,7 +452,7 @@ async function onTap(m: Inbound, u: TUser, tap: string, save: (p: Partial<TUser>
     await save({ state: "menu", state_data: {} });
     const link = ops.webLink ? await ops.webLink(n, "space") : null;
     if (!link) return [{ text: T(l, "సనాతన AI ఇప్పుడు అందుబాటులో లేదు. కొంచెం తర్వాత ప్రయత్నించండి.", "Sanatana AI is not available right now. Please try again a little later."), buttons: menuBtn }];
-    return [{ text: T(l, "🛕 Temple AI\nమన గుడి · తీర్థయాత్రలు · సనాతన ధర్మం · సర్కిల్స్\nతెరవడానికి కింద నొక్కండి. ఈ బటన్ 15 నిమిషాలు, ఒక్కసారే పనిచేస్తుంది.", "🛕 Temple AI\nOur temple · Pilgrimage · Sanatana Dharma · Circles\nTap below to open. This button works once, for 15 minutes."), cta: { button: T(l, "Temple AI తెరవండి", "Open Temple AI"), url: link } }];
+    return [{ text: T(l, "🛕 Temple\nమన గుడి · తీర్థయాత్రలు · సనాతన ధర్మం · సర్కిల్స్\nతెరవడానికి కింద నొక్కండి. ఈ బటన్ 15 నిమిషాలు, ఒక్కసారే పనిచేస్తుంది.", "🛕 Temple\nOur temple · Pilgrimage · Sanatana Dharma · Circles\nTap below to open. This button works once, for 15 minutes."), cta: { button: T(l, "Temple తెరవండి", "Open Temple"), url: link } }];
   }
   if (tap === "td:web") {
     await save({ state: "menu", state_data: {} });

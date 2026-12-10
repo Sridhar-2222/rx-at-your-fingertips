@@ -145,8 +145,8 @@ DOORS.push({
  *  `main` opens the box's feature directly; `small` are the only extra buttons (none for పుణ్యక్షేత్రాలు, సర్కిల్స్). */
 /** Visual system for the revised Temple screens (owner spec via supervisor 7578294937, 10 Dec 2026). Vector icons only, no yellow. */
 export const TEAL = { bg: "#14292D", card: "#25434A", inner: "#31534F", icon: "#B9DCD5" } as const;
-/** App header name on Home (owner: "App header Temple AI"). The WhatsApp bot text keeps "Temple Circles". */
-export const HOME_TITLE = "Temple AI";
+/** App header name on Home (owner 10 Dec: just "Temple"). The WhatsApp bot text keeps "Temple Circles". */
+export const HOME_TITLE = "Temple";
 export type HomeTarget = { view?: View; href?: string };
 export type HomeBox = { id: string; te: string; sub: string; main: HomeTarget; small: { te: string; to: HomeTarget }[] };
 export const HOME_BOXES: HomeBox[] = [

@@ -642,7 +642,7 @@ function Home({
             onSignIn && <button type="button" data-testid="home-sign-in" onClick={onSignIn} className="min-h-11 rounded-full border border-white/30 px-3 text-sm">సైన్ ఇన్</button>
           )}
         </div>
-        <div className="mt-4 space-y-3" role="group" aria-label="Temple AI">
+        <div className="mt-4 space-y-3" role="group" aria-label="Temple">
           {HOME_BOXES.map((b) => (
             <section key={b.id} data-testid={`box-${b.id}`} className="rounded-2xl p-3 shadow" style={{ background: TEAL.card }}>
               <button type="button" onClick={() => open(b.main)} className="block min-h-16 w-full rounded-xl px-2 py-2 text-left" data-testid={`box-main-${b.id}`}>
