@@ -1,4 +1,4 @@
-import { PROGRAMME_TYPES, programmeStored, SUBS } from "./temple-space";
+import { PROGRAMME_TYPES, darshanSplit, programmeStored, SUBS } from "./temple-space";
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import {
@@ -117,6 +117,17 @@ describe("special programmes (10 Dec 2026)", () => {
     expect(PROGRAMME_TYPES.map((t) => t.te)).toEqual(["నిత్య కార్యక్రమాలు", "నెలవారీ కార్యక్రమాలు", "మాలలు · దీక్షలు", "భజనలు", "యజ్ఞాలు · హోమాలు", "ప్రత్యేక పూజలు"]);
     expect(PROGRAMME_TYPES.filter((t) => !programmeStored(t)).map((t) => t.id)).toEqual(["monthly", "yajna"]);
     for (const t of PROGRAMME_TYPES) if (t.sub) expect(SUBS.map((s) => s.id)).toContain(t.sub);
+  });
+});
+
+describe("darshan split (10 Dec 2026)", () => {
+  const m = (id: string, kind: "photo" | "video") => ({ id, kind, caption: null, youtube_id: null, temple: "t", temple_name: "T" });
+  test("newest photo is the latest, the rest is archive; empty stays empty", () => {
+    const r = darshanSplit([m("p1", "photo"), m("p2", "photo"), m("v1", "video")]);
+    expect(r.latest.map((x) => x.id)).toEqual(["p1"]);
+    expect(r.videos.map((x) => x.id)).toEqual(["v1"]);
+    expect(r.archive.map((x) => x.id)).toEqual(["p2"]);
+    expect(darshanSplit([])).toEqual({ latest: [], videos: [], archive: [] });
   });
 });
 

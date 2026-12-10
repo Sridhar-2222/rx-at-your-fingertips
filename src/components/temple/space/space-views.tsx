@@ -14,6 +14,7 @@ import {
 import { embedOf, whenText } from "@/lib/temple";
 import {
   PROGRAMME_TYPES,
+  darshanSplit,
   spaceImage,
   shrinkPhoto,
   type Media,
@@ -277,46 +278,52 @@ function OpenCard({
   );
 }
 
-export function LiveView({ pub }: { pub: Pub }) {
-  const media = pub?.media ?? [];
-  const videos = media.filter((m) => m.kind === "video").slice(0, 3);
-  const photos = media.filter((m) => m.kind === "photo").slice(0, 3);
-  const none = !pub?.live.length && !videos.length && !photos.length;
+export function LiveView({ pub, go }: { pub: Pub; go: (v: View) => void }) {
+  const { latest, videos, archive } = darshanSplit(pub?.media ?? []);
+  const timings = pub?.temple?.timings?.trim() || null;
+  const head = "text-lg font-bold";
   return (
-    <div className="space-y-3">
-      <div>
-        <h2 className="text-xl font-bold">ప్రార్థన · గర్భగుడి దర్శనం</h2>
-        <p className="text-sm opacity-75">Garbhagudi darshan — live, recorded or photo</p>
-      </div>
-      {(pub?.live ?? []).map((e) => (
-        <OpenCard
-          key={e.code ?? e.title}
-          badge="LIVE"
-          title={e.title}
-          share={() => void share(e.title, "ప్రత్యక్ష దర్శనం")}
-        >
-          <Video id={e.youtube_id} title={e.title} />
-        </OpenCard>
-      ))}
-      {videos.map((m) => (
-        <OpenCard key={m.id} badge="రికార్డ్" title={m.caption ?? "ఆలయ వీడియో"}>
-          <Video id={m.youtube_id} title={m.caption ?? "video"} />
-        </OpenCard>
-      ))}
-      {photos.map((m) => (
-        <OpenCard key={m.id} badge="ఫోటో" title={m.caption ?? "గర్భగుడి దర్శనం"}>
-          <Photo m={m} />
-        </OpenCard>
-      ))}
-      {none && (
-        <Empty t="ఈ ఆలయంలో ఇంకా దర్శనం పెట్టలేదు. పూజారి ప్రత్యక్ష ప్రసారం, వీడియో లేదా ఫోటో పెట్టగానే ఇక్కడ కనిపిస్తుంది." />
-      )}
-      <Card>
-        <p className="font-semibold">కుటుంబ పూజలు, స్నేహితుల దర్శనాలు ఇక్కడ కనిపించవు.</p>
-        <p className="text-sm opacity-75">
-          Family poojas and friends' visits open only from the host's invitation link.
-        </p>
-      </Card>
+    <div className="space-y-4" data-testid="darshan">
+      {/* Pujari Vedika is always first; editing (photos, YouTube videos, live links, timings) is checked by the database. */}
+      <button type="button" className={SOFT} onClick={() => go("pujari")} data-testid="darshan-pujari">
+        🙏 పూజారి వేదిక
+      </button>
+      <section className="space-y-2">
+        <h2 className={head}>నేటి దర్శనం</h2>
+        {latest.length ? latest.map((m) => (
+          <OpenCard key={m.id} badge="ఫోటో" title={m.caption ?? "గర్భగుడి దర్శనం"}>
+            <Photo m={m} />
+          </OpenCard>
+        )) : <Empty t="ఇంకా లేదు" />}
+      </section>
+      <section className="space-y-2">
+        <h2 className={head}>దర్శన వీడియోలు</h2>
+        {videos.length ? videos.map((m) => (
+          <OpenCard key={m.id} badge="వీడియో" title={m.caption ?? "ఆలయ వీడియో"}>
+            <Video id={m.youtube_id} title={m.caption ?? "video"} />
+          </OpenCard>
+        )) : <Empty t="ఇంకా లేదు" />}
+      </section>
+      <section className="space-y-2">
+        <h2 className={head}>ప్రత్యక్ష దర్శనం</h2>
+        {(pub?.live ?? []).length ? (pub?.live ?? []).map((e) => (
+          <OpenCard key={e.code ?? e.title} badge="LIVE" title={e.title} share={() => void share(e.title, "ప్రత్యక్ష దర్శనం")}>
+            <Video id={e.youtube_id} title={e.title} />
+          </OpenCard>
+        )) : <Empty t="ఇప్పుడు ప్రత్యక్ష ప్రసారం లేదు" />}
+      </section>
+      <section className="space-y-2">
+        <h2 className={head}>గత దర్శనాలు</h2>
+        {archive.length ? archive.map((m) => (
+          <OpenCard key={m.id} badge={m.kind === "video" ? "వీడియో" : "ఫోటో"} title={m.caption ?? "దర్శనం"}>
+            {m.kind === "video" ? <Video id={m.youtube_id} title={m.caption ?? "video"} /> : <Photo m={m} />}
+          </OpenCard>
+        )) : <Empty t="ఇంకా లేదు" />}
+      </section>
+      <section className="space-y-2">
+        <h2 className={head}>దర్శన సమయాలు</h2>
+        {timings ? <Card><p className="whitespace-pre-line">{timings}</p></Card> : <Empty t="పూజారి ఇంకా సమయాలు ఇవ్వలేదు" />}
+      </section>
     </div>
   );
 }

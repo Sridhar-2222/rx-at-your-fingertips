@@ -79,6 +79,13 @@ export type Media = {
   image?: string | null;
   rights?: "own" | "permission" | null;
 };
+/** Darshan screen split (owner spec 10 Dec 2026). Media has no date field yet, so "today's" is the NEWEST approved photo
+ *  (the list arrives newest first) and everything older is the archive; the screen says "latest", never "today". */
+export function darshanSplit(media: Media[]) {
+  const photos = media.filter((m) => m.kind === "photo");
+  const videos = media.filter((m) => m.kind === "video");
+  return { latest: photos.slice(0, 1), videos: videos.slice(0, 3), archive: [...photos.slice(1), ...videos.slice(3)] };
+}
 export type Story = { id: string; kind: "history" | "legend"; body: string; source: string | null };
 export type SpacePublic = {
   temple: {

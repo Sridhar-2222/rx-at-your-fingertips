@@ -378,7 +378,7 @@ export function SpaceScreen() {
               {view === "kshetras" && (
                 <TemplesView pub={pub} go={go} keyId={key} temples={temples.data?.temples ?? []} act={act} initial="national" />
               )}
-              {view === "live" && <LiveView pub={pub} />}
+              {view === "live" && <LiveView pub={pub} go={go} />}
               {view === "sadhana" && <SadhanaView pub={pub} />}
               {view === "seva" && (
                 <SevaView
