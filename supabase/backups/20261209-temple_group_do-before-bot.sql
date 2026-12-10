@@ -1,15 +1,10 @@
--- Temple Circles groups inside the WhatsApp bot (owner, 9 Dec 2026: "Yes, build it and open a PR" after the bot demo).
--- NOT applied: needs the owner's OK. Additive and behaviour-preserving for the page:
---   temple_group_core(phone, op, group, args) = the body of temple_group_do from 20261208060648, unchanged except that it
---     takes the person's number instead of a device key. Callable only by the two wrappers below (no client grants).
---   temple_group_do(token, …)  = temple_group_core(temple_phone(token), …): same signature and grants as before (page).
---   temple_group_wa(phone, …)  = temple_group_core(phone, …) for the WhatsApp bot, service_role only; the number must have
---     finished Temple registration (registered_at), like temple_web_link_svc.
-
-create or replace function public.temple_group_core(p_phone text, p_op text, p_group uuid, p_args jsonb)
+-- Live definition of public.temple_group_do before migration 20261210013608_temple_groups_bot (taken just before it was applied).
+-- Same as live (md5 of prosrc 507f2235… matches once the one comment line below, which Postgres did not keep, is left out). Grants then: anon, authenticated, service_role EXECUTE.
+-- To roll back: drop function public.temple_group_wa(text,text,uuid,jsonb); run this; drop function public.temple_group_core(text,text,uuid,jsonb).
+create or replace function public.temple_group_do(p_token text, p_op text, p_group uuid default null, p_args jsonb default '{}'::jsonb)
 returns jsonb language plpgsql security definer set search_path = public, extensions as $$
 declare
-  v text := p_phone;
+  v text := public.temple_phone(p_token);
   g public.temple_groups;
   r text;
   today date := (now() at time zone 'Asia/Kolkata')::date;
@@ -206,29 +201,3 @@ begin
   raise exception 'bad_op';
 end;
 $$;
-
-
-create or replace function public.temple_group_do(p_token text, p_op text, p_group uuid default null, p_args jsonb default '{}'::jsonb)
-returns jsonb language plpgsql security definer set search_path = public, extensions as $$
-begin
-  return public.temple_group_core(public.temple_phone(p_token), p_op, p_group, coalesce(p_args, '{}'::jsonb));
-end;
-$$;
-
-create or replace function public.temple_group_wa(p_phone text, p_op text, p_group uuid default null, p_args jsonb default '{}'::jsonb)
-returns jsonb language plpgsql security definer set search_path = public, extensions as $$
-begin
-  if p_phone is null or p_phone !~ '^[0-9]{8,15}$'
-     or not exists (select 1 from public.temple_bot_users where phone_e164 = p_phone and registered_at is not null) then
-    raise exception 'not_signed_in';
-  end if;
-  return public.temple_group_core(p_phone, p_op, p_group, coalesce(p_args, '{}'::jsonb));
-end;
-$$;
-
-revoke all on function public.temple_group_core(text, text, uuid, jsonb) from public, anon, authenticated;
-revoke all on function public.temple_group_wa(text, text, uuid, jsonb) from public, anon, authenticated;
-revoke all on function public.temple_group_do(text, text, uuid, jsonb) from public;
-grant execute on function public.temple_group_core(text, text, uuid, jsonb) to service_role;
-grant execute on function public.temple_group_wa(text, text, uuid, jsonb) to service_role;
-grant execute on function public.temple_group_do(text, text, uuid, jsonb) to anon, authenticated, service_role;

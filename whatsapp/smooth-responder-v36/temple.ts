@@ -114,7 +114,7 @@ const WEB = /^(temple screen|temple page|temple site|గుడి స్క్�
 /** v74 Sanatana AI — Temple Space: the keyword sends the one-time link to /temple/space (same sign-in as the Temple screen). */
 /** v79 Ananda Vedika (issue #560): these words send the one-time link to /ananda. */
 const GAMES = /^(games|game|fun|ఆటలు|ఆనంద వేదిక|ananda vedika|ananda|anand vedika)$/iu;
-const SPACE = /^(temple|గుడి|దేవాలయం|సనాతన|భక్తులు|సనాతన ai|సనాతన్|sanatana|sanatana ai|sanatan|sanathana|sanathana ai|sanathan|bhakthula sthalam|bhaktula sthalam|bhakthulu|bhaktulu|భక్తుల స్థలం|భక్తుల స్థలము)$/iu;
+const SPACE = /^(temple circles|temple circle|temple ai|టెంపుల్ ai|temple|గుడి|దేవాలయం|సనాతన|భక్తులు|సనాతన ai|సనాతన్|sanatana|sanatana ai|sanatan|sanathana|sanathana ai|sanathan|bhakthula sthalam|bhaktula sthalam|bhakthulu|bhaktulu|భక్తుల స్థలం|భక్తుల స్థలము)$/iu;
 /** Owner shortcut: the word "drive" sends a one-time link that opens the Google Drive page already signed in. */
 const DRIVE = /^(drive|google drive|sanatana drive|సనాతన డ్రైవ్|డ్రైవ్)$/iu;
 const SKIP = /^(skip|no|వద్దు|స్కిప్)$/iu;
@@ -452,13 +452,13 @@ async function onTap(m: Inbound, u: TUser, tap: string, save: (p: Partial<TUser>
     await save({ state: "menu", state_data: {} });
     const link = ops.webLink ? await ops.webLink(n, "space") : null;
     if (!link) return [{ text: T(l, "సనాతన AI ఇప్పుడు అందుబాటులో లేదు. కొంచెం తర్వాత ప్రయత్నించండి.", "Sanatana AI is not available right now. Please try again a little later."), buttons: menuBtn }];
-    return [{ text: T(l, "🙏 సనాతన AI — గుడి స్థలం తెరవడానికి కింద నొక్కండి. ఈ బటన్ 15 నిమిషాలు, ఒక్కసారే పనిచేస్తుంది.", "🙏 Tap below to open Sanatana AI — Temple Space. This button works once, for 15 minutes."), cta: { button: T(l, "సనాతన AI", "Sanatana AI"), url: link } }];
+    return [{ text: T(l, "🛕 Temple\nమన గుడి · తీర్థయాత్రలు · సనాతన ధర్మం · సర్కిల్స్\nతెరవడానికి కింద నొక్కండి. ఈ బటన్ 15 నిమిషాలు, ఒక్కసారే పనిచేస్తుంది.", "🛕 Temple\nOur temple · Pilgrimage · Sanatana Dharma · Circles\nTap below to open. This button works once, for 15 minutes."), cta: { button: T(l, "Temple తెరవండి", "Open Temple"), url: link } }];
   }
   if (tap === "td:web") {
     await save({ state: "menu", state_data: {} });
     const link = ops.webLink ? await ops.webLink(n, "space") : null;
     if (!link) return [{ text: T(l, "గుడి వాకిలి స్క్రీన్ ఇప్పుడు అందుబాటులో లేదు. కొంచెం తర్వాత ప్రయత్నించండి.", "The Temple screen is not available right now. Please try again a little later."), buttons: menuBtn }];
-    return [{ text: T(l, "🖥️ సనాతన AI స్క్రీన్ తెరవడానికి కింద నొక్కండి. ఈ బటన్ 15 నిమిషాలు, ఒక్కసారే పనిచేస్తుంది.", "🖥️ Tap below to open the Sanatana AI screen. This button works once, for 15 minutes."), cta: { button: T(l, "సనాతన AI స్క్రీన్", "Sanatana AI screen"), url: link } }];
+    return [{ text: T(l, "🖥️ Temple తెరవడానికి కింద నొక్కండి. ఈ బటన్ 15 నిమిషాలు, ఒక్కసారే పనిచేస్తుంది.", "🖥️ Tap below to open Temple. This button works once, for 15 minutes."), cta: { button: T(l, "Temple", "Temple"), url: link } }];
   }
   // Registration buttons tapped again later just open the menu.
   if (/^td:(rl|rn|rr):/.test(tap)) { await save({ state: "menu", state_data: {} }); return [menuOf(u)]; }

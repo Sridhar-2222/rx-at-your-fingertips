@@ -100,3 +100,8 @@ Deno.test("v104 one loop: 💊 My chemist row on the Hi list; its words map to i
   const r = rows.find((x) => x.id === "hm.r.mychemist")!;
   assert(r.title.length <= 24 && r.description.length <= 72);
 });
+
+Deno.test("Temple AI: 'Hi Temple Circles' / 'Hi Temple AI' open the devotee row", () => {
+  assertEquals(roleFromWords("Hi Temple Circles"), "hm.r.devotee");
+  assertEquals(roleFromWords("Hi Temple AI"), "hm.r.devotee");
+});
