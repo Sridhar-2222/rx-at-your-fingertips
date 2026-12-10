@@ -198,3 +198,13 @@ Deno.test("one loop (Approve G): MY CHEMIST opens My shops with one link and nam
     assertEquals(o.cta!.url, "https://rx-fingertip.lovable.app/go/abc");
   }
 });
+
+Deno.test("v105 X1: the Business door reply names no catalogue, orders or khata and repeats nothing a business typed", () => {
+  for (const l of ["te", "en"] as const) {
+    const o = businessOut(l, "https://rx-fingertip.lovable.app/go/abc");
+    assertEquals(/క్యాటలాగ్|ఆర్డర్లు|ఖాతా|catalogue|orders|khata/i.test(o.text), false);
+    assertEquals(o.cta!.url, "https://rx-fingertip.lovable.app/go/abc");
+    assertEquals(o.buttons, undefined);
+  }
+});
+
