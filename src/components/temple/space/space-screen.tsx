@@ -632,14 +632,14 @@ function Home({
   const small = "flex min-h-12 items-center justify-center rounded-xl px-2 text-center text-sm font-semibold leading-tight text-white";
   const grid = (n: number) => (n === 4 ? "grid-cols-2" : n === 2 ? "grid-cols-2" : "grid-cols-3");
   return (
-    <div className="min-h-screen px-3 pb-6 pt-4 text-white" style={{ background: TEAL.bg }}>
+    <div className="min-h-screen px-3 pb-6 pt-4" style={{ background: TEAL.bg, color: TEAL.icon }}>
       <div className="mx-auto max-w-md">
         <div className="flex items-center justify-between gap-2">
           <h1 className="font-display text-3xl font-bold" lang="en">{HOME_TITLE}</h1>
           {signedIn ? (
-            <button type="button" onClick={onSignOut} className="min-h-11 rounded-full border border-white/30 px-3 text-sm">సైన్ అవుట్</button>
+            <button type="button" onClick={onSignOut} className="min-h-11 rounded-full border border-[#3B1A10]/40 bg-[#FDF1E3] px-3 text-sm">సైన్ అవుట్</button>
           ) : (
-            onSignIn && <button type="button" data-testid="home-sign-in" onClick={onSignIn} className="min-h-11 rounded-full border border-white/30 px-3 text-sm">సైన్ ఇన్</button>
+            onSignIn && <button type="button" data-testid="home-sign-in" onClick={onSignIn} className="min-h-11 rounded-full border border-[#3B1A10]/40 bg-[#FDF1E3] px-3 text-sm">సైన్ ఇన్</button>
           )}
         </div>
         <div className="mt-4 space-y-3" role="group" aria-label="Temple">
@@ -649,11 +649,11 @@ function Home({
                 <span className="block font-display text-2xl font-bold [overflow-wrap:anywhere]" style={{ color: TEAL.icon }}>{b.te}</span>
               </button>
               {b.small.length > 0 && (
-                <p className="px-2 pb-1 text-sm leading-relaxed" data-testid={`lines-${b.id}`}>
+                <p className="px-2 pb-1 text-sm leading-relaxed" style={{ color: TEAL.icon }} data-testid={`lines-${b.id}`}>
                   {b.small.map((x, i) => (
                     <span key={x.te}>
                       {i > 0 && <span aria-hidden className="opacity-60"> · </span>}
-                      <button type="button" onClick={() => open(x.to)} className="min-h-9 py-1 text-sm opacity-90">{x.te}</button>
+                      <button type="button" onClick={() => open(x.to)} className="min-h-9 py-1 text-sm" style={{ color: TEAL.icon }}>{x.te}</button>
                     </span>
                   ))}
                 </p>

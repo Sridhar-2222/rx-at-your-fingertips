@@ -144,7 +144,8 @@ DOORS.push({
 /** Temple Circles Home, revised design (owner via supervisor 7577631323 / 7577791430, 10 Dec 2026): exactly four boxes.
  *  `main` opens the box's feature directly; `small` are the only extra buttons (none for పుణ్యక్షేత్రాలు, సర్కిల్స్). */
 /** Visual system for the revised Temple screens (owner spec via supervisor 7578294937, 10 Dec 2026). Vector icons only, no yellow. */
-export const TEAL = { bg: "#14292D", card: "#25434A", inner: "#31534F", icon: "#B9DCD5" } as const;
+// Owner chose option C (terracotta + cream), 10 Dec 2026. Name kept so imports stay; values are terracotta/cream.
+export const TEAL = { bg: "#C9613F", card: "#FDF1E3", inner: "#F3DFC9", icon: "#3B1A10" } as const;
 /** App header name on Home (owner 10 Dec: just "Temple"). The WhatsApp bot text keeps "Temple Circles". */
 export const HOME_TITLE = "Temple";
 export type HomeTarget = { view?: View; href?: string };
