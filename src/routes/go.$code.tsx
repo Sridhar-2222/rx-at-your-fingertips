@@ -6,7 +6,7 @@ import { SetPin } from "@/components/pin-forms";
 import { SiteShell } from "@/components/site-shell";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/lib/i18n";
-import { backToWhatsApp, FROM_WA_KEY, goErrorText, goText, goVaultRole, validGoCode, type FixedGoPath, type GoAnswer, type GoError } from "@/lib/wa-go";
+import { backToWhatsApp, FROM_WA_KEY, goErrorText, goText, goVaultRole, goView, validGoCode, type FixedGoPath, type GoAnswer, type GoError } from "@/lib/wa-go";
 
 export const Route = createFileRoute("/go/$code")({
   head: () => ({ meta: [{ title: "Opening — Rx Fingertip" }, { name: "robots", content: "noindex" }, { name: "referrer", content: "no-referrer" }] }),
@@ -29,7 +29,9 @@ function GoPage() {
       // An old or already-used button in the chat opens the Bharose AI home instead of a dead end (owner, 8 Dec 2026:
       // no WhatsApp → app → WhatsApp loops). Private screens there still ask for the number + PIN.
       if (!a.ok && a.error === "used_or_expired") { void navigate({ to: "/work", replace: true }); return; }
-      if (!a.ok) { setError(a.error); return; }
+      const view = goView(a, true);
+      if (view.kind === "message") { setError(view.error); return; }
+      if (!a.ok) return;
       const v = await supabase.auth.verifyOtp({ token_hash: a.token_hash, type: "magiclink" });
       if (v.error || !v.data.session) { setError("account"); return; }
       try { sessionStorage.setItem(FROM_WA_KEY, "1"); } catch { /* private mode: no back button, still works */ }
