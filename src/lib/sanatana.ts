@@ -150,10 +150,10 @@ export const HOME_TITLE = "Temple AI";
 export type HomeTarget = { view?: View; href?: string };
 export type HomeBox = { id: string; te: string; sub: string; main: HomeTarget; small: { te: string; to: HomeTarget }[] };
 export const HOME_BOXES: HomeBox[] = [
-  { id: "temple", te: "మన దేవాలయం", sub: "పూజారి నిర్వహణ", main: { view: "pujari" },
+  { id: "temple", te: "మన దేవాలయం", sub: "", main: { view: "pujari" },
     small: [{ te: "ప్రత్యేక కార్యక్రమాలు", to: { view: "special" } }, { te: "దర్శనం", to: { view: "live" } }] },
-  { id: "pilgrim", te: "పుణ్యక్షేత్రాలు", sub: "వివరాలు • వెళ్ళిన వారి సహాయము", main: { view: "yatra" }, small: [] },
-  { id: "dharma", te: "సనాతన ధర్మం", sub: "ధర్మం • జీవన విధానం • గ్రంథాలు", main: { view: "sanatani" },
+  { id: "pilgrim", te: "పుణ్యక్షేత్రాలు", sub: "", main: { view: "yatra" }, small: [] },
+  { id: "dharma", te: "సనాతన ధర్మం", sub: "", main: { view: "sanatani" },
     small: [
       { te: "యోగం & ధ్యానం", to: { view: "yoga" } },
       { te: "జ్యోతిష్య శాస్త్రం", to: { view: "astrology" } },

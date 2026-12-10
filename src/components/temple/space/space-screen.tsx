@@ -647,14 +647,16 @@ function Home({
             <section key={b.id} data-testid={`box-${b.id}`} className="rounded-2xl p-3 shadow" style={{ background: TEAL.card }}>
               <button type="button" onClick={() => open(b.main)} className="block min-h-16 w-full rounded-xl px-2 py-2 text-left" data-testid={`box-main-${b.id}`}>
                 <span className="block font-display text-2xl font-bold [overflow-wrap:anywhere]" style={{ color: TEAL.icon }}>{b.te}</span>
-                <span className="block text-sm opacity-90 [overflow-wrap:anywhere]">{b.sub}</span>
               </button>
               {b.small.length > 0 && (
-                <div className={`mt-2 grid gap-2 ${grid(b.small.length)}`}>
-                  {b.small.map((x) => (
-                    <button key={x.te} type="button" onClick={() => open(x.to)} className={small} style={{ background: TEAL.inner }}>{x.te}</button>
+                <p className="px-2 pb-1 text-sm leading-relaxed" data-testid={`lines-${b.id}`}>
+                  {b.small.map((x, i) => (
+                    <span key={x.te}>
+                      {i > 0 && <span aria-hidden className="opacity-60"> · </span>}
+                      <button type="button" onClick={() => open(x.to)} className="min-h-9 py-1 text-sm opacity-90">{x.te}</button>
+                    </span>
                   ))}
-                </div>
+                </p>
               )}
             </section>
           ))}
