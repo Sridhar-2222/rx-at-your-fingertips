@@ -62,3 +62,6 @@ District-wise Telangana/AP lists: **not required**. India and world destinations
 
 ## Decision and batch 4 (festivals and philosophy)
 Owner (chat, 9 Dec 2026): **skip district lists** — final; India/world destinations stay out too. `records-festivals-philosophy.json`: 26 hidden/unverified overview records (18 festivals, 8 philosophy ideas), original wording, no dates (lunar, vary by region/year). Builder `src/festivals_philosophy.py`.
+
+## Tag merges (supervisor 7571213532)
+`src/apply_tag_merges.py` adds the seed list's tags to 42 existing records (identity check on the name; provenance records each merge). 3 are reported as conflicts and NOT merged because the spellings differ and an owner/reviewer must confirm they are the same entity: Nageshvara↔Nageshwar, Pithapuram↔Puruhutika, Baidyanath, Deoghar↔Vaidyanath (`tag-merges-report.json`). `build.py` regenerates `records.json` from sources, so re-run the seed and merge scripts after any rebuild. Puri reported timings and fee stay marked reported-not-live and hidden until verified.

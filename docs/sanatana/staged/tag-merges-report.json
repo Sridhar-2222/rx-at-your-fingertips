@@ -1,0 +1,292 @@
+{
+ "merged": [
+  {
+   "id": "saptapuri-1",
+   "added": [
+    "sapta-puri",
+    "rama-circuit"
+   ]
+  },
+  {
+   "id": "saptapuri-2",
+   "added": [
+    "sapta-puri",
+    "krishna-circuit"
+   ]
+  },
+  {
+   "id": "saptapuri-4",
+   "added": [
+    "sapta-puri",
+    "jyotirlinga"
+   ]
+  },
+  {
+   "id": "divya-23",
+   "added": [
+    "puranic-site"
+   ]
+  },
+  {
+   "id": "shakti18-17",
+   "added": [
+    "shakti-peetha"
+   ]
+  },
+  {
+   "id": "saptapuri-3",
+   "added": [
+    "sapta-puri",
+    "kumbh-mela"
+   ]
+  },
+  {
+   "id": "chardham-1",
+   "added": [
+    "char-dham",
+    "chota-char-dham"
+   ]
+  },
+  {
+   "id": "jl-kedarnath",
+   "added": [
+    "chota-char-dham",
+    "jyotirlinga"
+   ]
+  },
+  {
+   "id": "chotachar-2",
+   "added": [
+    "chota-char-dham"
+   ]
+  },
+  {
+   "id": "chotachar-1",
+   "added": [
+    "chota-char-dham"
+   ]
+  },
+  {
+   "id": "chardham-2",
+   "added": [
+    "char-dham",
+    "sapta-puri",
+    "krishna-circuit"
+   ]
+  },
+  {
+   "id": "jl-somnath",
+   "added": [
+    "jyotirlinga"
+   ]
+  },
+  {
+   "id": "saptapuri-6",
+   "added": [
+    "sapta-puri",
+    "kumbh-mela"
+   ]
+  },
+  {
+   "id": "jl-omkareshwar",
+   "added": [
+    "jyotirlinga"
+   ]
+  },
+  {
+   "id": "jl-mahakaleshwar",
+   "added": [
+    "jyotirlinga"
+   ]
+  },
+  {
+   "id": "jl-bhimashankar",
+   "added": [
+    "jyotirlinga"
+   ]
+  },
+  {
+   "id": "jl-trimbakeshwar",
+   "added": [
+    "jyotirlinga",
+    "kumbh-mela"
+   ]
+  },
+  {
+   "id": "jl-grishneshwar",
+   "added": [
+    "jyotirlinga"
+   ]
+  },
+  {
+   "id": "shakti51-22",
+   "added": [
+    "shakti-peetha-claimed"
+   ]
+  },
+  {
+   "id": "chardham-3",
+   "added": [
+    "char-dham",
+    "sapta-puri-claimed"
+   ]
+  },
+  {
+   "id": "shakti18-11",
+   "added": [
+    "shakti-peetha"
+   ]
+  },
+  {
+   "id": "divya-2",
+   "added": [
+    "vishnu",
+    "divya-desam"
+   ]
+  },
+  {
+   "id": "jl-mallikarjuna",
+   "added": [
+    "jyotirlinga",
+    "shakti-peetha"
+   ]
+  },
+  {
+   "id": "pancharama-2",
+   "added": [
+    "pancharama",
+    "shakti-peetha"
+   ]
+  },
+  {
+   "id": "shakti18-5",
+   "added": [
+    "shakti-peetha"
+   ]
+  },
+  {
+   "id": "saptapuri-5",
+   "added": [
+    "sapta-puri",
+    "pancha-bhuta"
+   ]
+  },
+  {
+   "id": "jl-rameshwaram",
+   "added": [
+    "char-dham",
+    "jyotirlinga"
+   ]
+  },
+  {
+   "id": "divya-1",
+   "added": [
+    "divya-desam"
+   ]
+  },
+  {
+   "id": "shakti18-4",
+   "added": [
+    "shakti-peetha"
+   ]
+  },
+  {
+   "id": "shakti18-13",
+   "added": [
+    "shakti-peetha"
+   ]
+  },
+  {
+   "id": "shakti18-15",
+   "added": [
+    "shakti-peetha"
+   ]
+  },
+  {
+   "id": "shakti51-39",
+   "added": [
+    "shakti-peetha"
+   ]
+  },
+  {
+   "id": "shakti51-7",
+   "added": [
+    "shakti-peetha"
+   ]
+  },
+  {
+   "id": "shakti51-11",
+   "added": [
+    "shakti-peetha"
+   ]
+  },
+  {
+   "id": "shakti51-9",
+   "added": [
+    "shakti-peetha"
+   ]
+  },
+  {
+   "id": "shakti51-12",
+   "added": [
+    "shakti-peetha"
+   ]
+  },
+  {
+   "id": "shakti51-8",
+   "added": [
+    "shakti-peetha"
+   ]
+  },
+  {
+   "id": "shakti51-47",
+   "added": [
+    "shakti-peetha"
+   ]
+  },
+  {
+   "id": "shakti51-49",
+   "added": [
+    "shakti-peetha"
+   ]
+  },
+  {
+   "id": "shakti51-45",
+   "added": [
+    "shakti-peetha"
+   ]
+  },
+  {
+   "id": "shakti18-16",
+   "added": [
+    "shakti-peetha"
+   ]
+  },
+  {
+   "id": "shakti51-6",
+   "added": [
+    "shakti-peetha"
+   ]
+  }
+ ],
+ "conflicts": [
+  {
+   "seed": "Nageshvara",
+   "existing_id": "jl-nageshwar",
+   "existing_name": "Nageshwar",
+   "reason": "name does not match; not merged"
+  },
+  {
+   "seed": "Pithapuram",
+   "existing_id": "shakti18-10",
+   "existing_name": "Puruhutika",
+   "reason": "name does not match; not merged"
+  },
+  {
+   "seed": "Baidyanath, Deoghar",
+   "existing_id": "jl-vaidyanath",
+   "existing_name": "Vaidyanath",
+   "reason": "name does not match; not merged"
+  }
+ ]
+}

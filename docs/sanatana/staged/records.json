@@ -34,9 +34,20 @@
    "sources_fetched": [],
    "accessed": null,
    "rights": "Own words; no third-party text copied",
-   "human_review": null
+   "human_review": null,
+   "tag_merges": [
+    {
+     "from": "seed-places (supervisor list 7561151574)",
+     "added": [
+      "jyotirlinga"
+     ]
+    }
+   ]
   },
-  "uncertainty": "low-medium — site disputes stated"
+  "uncertainty": "low-medium — site disputes stated",
+  "tags": [
+   "jyotirlinga"
+  ]
  },
  {
   "id": "jl-mallikarjuna",
@@ -73,9 +84,22 @@
    "sources_fetched": [],
    "accessed": null,
    "rights": "Own words; no third-party text copied",
-   "human_review": null
+   "human_review": null,
+   "tag_merges": [
+    {
+     "from": "seed-places (supervisor list 7561151574)",
+     "added": [
+      "jyotirlinga",
+      "shakti-peetha"
+     ]
+    }
+   ]
   },
-  "uncertainty": "low-medium — site disputes stated"
+  "uncertainty": "low-medium — site disputes stated",
+  "tags": [
+   "jyotirlinga",
+   "shakti-peetha"
+  ]
  },
  {
   "id": "jl-mahakaleshwar",
@@ -112,9 +136,20 @@
    "sources_fetched": [],
    "accessed": null,
    "rights": "Own words; no third-party text copied",
-   "human_review": null
+   "human_review": null,
+   "tag_merges": [
+    {
+     "from": "seed-places (supervisor list 7561151574)",
+     "added": [
+      "jyotirlinga"
+     ]
+    }
+   ]
   },
-  "uncertainty": "low-medium — site disputes stated"
+  "uncertainty": "low-medium — site disputes stated",
+  "tags": [
+   "jyotirlinga"
+  ]
  },
  {
   "id": "jl-omkareshwar",
@@ -151,9 +186,20 @@
    "sources_fetched": [],
    "accessed": null,
    "rights": "Own words; no third-party text copied",
-   "human_review": null
+   "human_review": null,
+   "tag_merges": [
+    {
+     "from": "seed-places (supervisor list 7561151574)",
+     "added": [
+      "jyotirlinga"
+     ]
+    }
+   ]
   },
-  "uncertainty": "low-medium — site disputes stated"
+  "uncertainty": "low-medium — site disputes stated",
+  "tags": [
+   "jyotirlinga"
+  ]
  },
  {
   "id": "jl-kedarnath",
@@ -190,9 +236,22 @@
    "sources_fetched": [],
    "accessed": null,
    "rights": "Own words; no third-party text copied",
-   "human_review": null
+   "human_review": null,
+   "tag_merges": [
+    {
+     "from": "seed-places (supervisor list 7561151574)",
+     "added": [
+      "chota-char-dham",
+      "jyotirlinga"
+     ]
+    }
+   ]
   },
-  "uncertainty": "low-medium — site disputes stated"
+  "uncertainty": "low-medium — site disputes stated",
+  "tags": [
+   "chota-char-dham",
+   "jyotirlinga"
+  ]
  },
  {
   "id": "jl-bhimashankar",
@@ -229,9 +288,20 @@
    "sources_fetched": [],
    "accessed": null,
    "rights": "Own words; no third-party text copied",
-   "human_review": null
+   "human_review": null,
+   "tag_merges": [
+    {
+     "from": "seed-places (supervisor list 7561151574)",
+     "added": [
+      "jyotirlinga"
+     ]
+    }
+   ]
   },
-  "uncertainty": "low-medium — site disputes stated"
+  "uncertainty": "low-medium — site disputes stated",
+  "tags": [
+   "jyotirlinga"
+  ]
  },
  {
   "id": "jl-kashi",
@@ -306,9 +376,22 @@
    "sources_fetched": [],
    "accessed": null,
    "rights": "Own words; no third-party text copied",
-   "human_review": null
+   "human_review": null,
+   "tag_merges": [
+    {
+     "from": "seed-places (supervisor list 7561151574)",
+     "added": [
+      "jyotirlinga",
+      "kumbh-mela"
+     ]
+    }
+   ]
   },
-  "uncertainty": "low-medium — site disputes stated"
+  "uncertainty": "low-medium — site disputes stated",
+  "tags": [
+   "jyotirlinga",
+   "kumbh-mela"
+  ]
  },
  {
   "id": "jl-vaidyanath",
@@ -425,9 +508,22 @@
    "sources_fetched": [],
    "accessed": null,
    "rights": "Own words; no third-party text copied",
-   "human_review": null
+   "human_review": null,
+   "tag_merges": [
+    {
+     "from": "seed-places (supervisor list 7561151574)",
+     "added": [
+      "char-dham",
+      "jyotirlinga"
+     ]
+    }
+   ]
   },
-  "uncertainty": "low-medium — site disputes stated"
+  "uncertainty": "low-medium — site disputes stated",
+  "tags": [
+   "char-dham",
+   "jyotirlinga"
+  ]
  },
  {
   "id": "jl-grishneshwar",
@@ -464,9 +560,20 @@
    "sources_fetched": [],
    "accessed": null,
    "rights": "Own words; no third-party text copied",
-   "human_review": null
+   "human_review": null,
+   "tag_merges": [
+    {
+     "from": "seed-places (supervisor list 7561151574)",
+     "added": [
+      "jyotirlinga"
+     ]
+    }
+   ]
   },
-  "uncertainty": "low-medium — site disputes stated"
+  "uncertainty": "low-medium — site disputes stated",
+  "tags": [
+   "jyotirlinga"
+  ]
  },
  {
   "id": "chardham-1",
@@ -502,9 +609,22 @@
    "sources_fetched": [],
    "accessed": null,
    "rights": "Own words; no third-party text copied",
-   "human_review": null
+   "human_review": null,
+   "tag_merges": [
+    {
+     "from": "seed-places (supervisor list 7561151574)",
+     "added": [
+      "char-dham",
+      "chota-char-dham"
+     ]
+    }
+   ]
   },
-  "uncertainty": "medium — needs reviewer check"
+  "uncertainty": "medium — needs reviewer check",
+  "tags": [
+   "char-dham",
+   "chota-char-dham"
+  ]
  },
  {
   "id": "chardham-2",
@@ -540,9 +660,24 @@
    "sources_fetched": [],
    "accessed": null,
    "rights": "Own words; no third-party text copied",
-   "human_review": null
+   "human_review": null,
+   "tag_merges": [
+    {
+     "from": "seed-places (supervisor list 7561151574)",
+     "added": [
+      "char-dham",
+      "sapta-puri",
+      "krishna-circuit"
+     ]
+    }
+   ]
   },
-  "uncertainty": "medium — needs reviewer check"
+  "uncertainty": "medium — needs reviewer check",
+  "tags": [
+   "char-dham",
+   "krishna-circuit",
+   "sapta-puri"
+  ]
  },
  {
   "id": "chardham-3",
@@ -578,9 +713,22 @@
    "sources_fetched": [],
    "accessed": null,
    "rights": "Own words; no third-party text copied",
-   "human_review": null
+   "human_review": null,
+   "tag_merges": [
+    {
+     "from": "seed-places (supervisor list 7561151574)",
+     "added": [
+      "char-dham",
+      "sapta-puri-claimed"
+     ]
+    }
+   ]
   },
-  "uncertainty": "medium — needs reviewer check"
+  "uncertainty": "medium — needs reviewer check",
+  "tags": [
+   "char-dham",
+   "sapta-puri-claimed"
+  ]
  },
  {
   "id": "chardham-4",
@@ -654,9 +802,20 @@
    "sources_fetched": [],
    "accessed": null,
    "rights": "Own words; no third-party text copied",
-   "human_review": null
+   "human_review": null,
+   "tag_merges": [
+    {
+     "from": "seed-places (supervisor list 7561151574)",
+     "added": [
+      "chota-char-dham"
+     ]
+    }
+   ]
   },
-  "uncertainty": "medium — needs reviewer check"
+  "uncertainty": "medium — needs reviewer check",
+  "tags": [
+   "chota-char-dham"
+  ]
  },
  {
   "id": "chotachar-2",
@@ -692,9 +851,20 @@
    "sources_fetched": [],
    "accessed": null,
    "rights": "Own words; no third-party text copied",
-   "human_review": null
+   "human_review": null,
+   "tag_merges": [
+    {
+     "from": "seed-places (supervisor list 7561151574)",
+     "added": [
+      "chota-char-dham"
+     ]
+    }
+   ]
   },
-  "uncertainty": "medium — needs reviewer check"
+  "uncertainty": "medium — needs reviewer check",
+  "tags": [
+   "chota-char-dham"
+  ]
  },
  {
   "id": "chotachar-3",
@@ -806,9 +976,22 @@
    "sources_fetched": [],
    "accessed": null,
    "rights": "Own words; no third-party text copied",
-   "human_review": null
+   "human_review": null,
+   "tag_merges": [
+    {
+     "from": "seed-places (supervisor list 7561151574)",
+     "added": [
+      "sapta-puri",
+      "rama-circuit"
+     ]
+    }
+   ]
   },
-  "uncertainty": "medium — needs reviewer check"
+  "uncertainty": "medium — needs reviewer check",
+  "tags": [
+   "rama-circuit",
+   "sapta-puri"
+  ]
  },
  {
   "id": "saptapuri-2",
@@ -844,9 +1027,22 @@
    "sources_fetched": [],
    "accessed": null,
    "rights": "Own words; no third-party text copied",
-   "human_review": null
+   "human_review": null,
+   "tag_merges": [
+    {
+     "from": "seed-places (supervisor list 7561151574)",
+     "added": [
+      "sapta-puri",
+      "krishna-circuit"
+     ]
+    }
+   ]
   },
-  "uncertainty": "medium — needs reviewer check"
+  "uncertainty": "medium — needs reviewer check",
+  "tags": [
+   "krishna-circuit",
+   "sapta-puri"
+  ]
  },
  {
   "id": "saptapuri-3",
@@ -882,9 +1078,22 @@
    "sources_fetched": [],
    "accessed": null,
    "rights": "Own words; no third-party text copied",
-   "human_review": null
+   "human_review": null,
+   "tag_merges": [
+    {
+     "from": "seed-places (supervisor list 7561151574)",
+     "added": [
+      "sapta-puri",
+      "kumbh-mela"
+     ]
+    }
+   ]
   },
-  "uncertainty": "medium — needs reviewer check"
+  "uncertainty": "medium — needs reviewer check",
+  "tags": [
+   "kumbh-mela",
+   "sapta-puri"
+  ]
  },
  {
   "id": "saptapuri-4",
@@ -920,9 +1129,22 @@
    "sources_fetched": [],
    "accessed": null,
    "rights": "Own words; no third-party text copied",
-   "human_review": null
+   "human_review": null,
+   "tag_merges": [
+    {
+     "from": "seed-places (supervisor list 7561151574)",
+     "added": [
+      "sapta-puri",
+      "jyotirlinga"
+     ]
+    }
+   ]
   },
-  "uncertainty": "medium — needs reviewer check"
+  "uncertainty": "medium — needs reviewer check",
+  "tags": [
+   "jyotirlinga",
+   "sapta-puri"
+  ]
  },
  {
   "id": "saptapuri-5",
@@ -958,9 +1180,22 @@
    "sources_fetched": [],
    "accessed": null,
    "rights": "Own words; no third-party text copied",
-   "human_review": null
+   "human_review": null,
+   "tag_merges": [
+    {
+     "from": "seed-places (supervisor list 7561151574)",
+     "added": [
+      "sapta-puri",
+      "pancha-bhuta"
+     ]
+    }
+   ]
   },
-  "uncertainty": "medium — needs reviewer check"
+  "uncertainty": "medium — needs reviewer check",
+  "tags": [
+   "pancha-bhuta",
+   "sapta-puri"
+  ]
  },
  {
   "id": "saptapuri-6",
@@ -996,9 +1231,22 @@
    "sources_fetched": [],
    "accessed": null,
    "rights": "Own words; no third-party text copied",
-   "human_review": null
+   "human_review": null,
+   "tag_merges": [
+    {
+     "from": "seed-places (supervisor list 7561151574)",
+     "added": [
+      "sapta-puri",
+      "kumbh-mela"
+     ]
+    }
+   ]
   },
-  "uncertainty": "medium — needs reviewer check"
+  "uncertainty": "medium — needs reviewer check",
+  "tags": [
+   "kumbh-mela",
+   "sapta-puri"
+  ]
  },
  {
   "id": "saptapuri-7",
@@ -1108,9 +1356,22 @@
    "sources_fetched": [],
    "accessed": null,
    "rights": "Own words; no third-party text copied",
-   "human_review": null
+   "human_review": null,
+   "tag_merges": [
+    {
+     "from": "seed-places (supervisor list 7561151574)",
+     "added": [
+      "pancharama",
+      "shakti-peetha"
+     ]
+    }
+   ]
   },
-  "uncertainty": "medium — needs reviewer check"
+  "uncertainty": "medium — needs reviewer check",
+  "tags": [
+   "pancharama",
+   "shakti-peetha"
+  ]
  },
  {
   "id": "pancharama-3",
@@ -2189,9 +2450,20 @@
    "sources_fetched": [],
    "accessed": null,
    "rights": "Own words; no third-party text copied",
-   "human_review": null
+   "human_review": null,
+   "tag_merges": [
+    {
+     "from": "seed-places (supervisor list 7561151574)",
+     "added": [
+      "shakti-peetha"
+     ]
+    }
+   ]
   },
-  "uncertainty": "medium"
+  "uncertainty": "medium",
+  "tags": [
+   "shakti-peetha"
+  ]
  },
  {
   "id": "shakti18-5",
@@ -2226,9 +2498,20 @@
    "sources_fetched": [],
    "accessed": null,
    "rights": "Own words; no third-party text copied",
-   "human_review": null
+   "human_review": null,
+   "tag_merges": [
+    {
+     "from": "seed-places (supervisor list 7561151574)",
+     "added": [
+      "shakti-peetha"
+     ]
+    }
+   ]
   },
-  "uncertainty": "medium"
+  "uncertainty": "medium",
+  "tags": [
+   "shakti-peetha"
+  ]
  },
  {
   "id": "shakti18-6",
@@ -2449,9 +2732,20 @@
    "sources_fetched": [],
    "accessed": null,
    "rights": "Own words; no third-party text copied",
-   "human_review": null
+   "human_review": null,
+   "tag_merges": [
+    {
+     "from": "seed-places (supervisor list 7561151574)",
+     "added": [
+      "shakti-peetha"
+     ]
+    }
+   ]
   },
-  "uncertainty": "medium"
+  "uncertainty": "medium",
+  "tags": [
+   "shakti-peetha"
+  ]
  },
  {
   "id": "shakti18-12",
@@ -2523,9 +2817,20 @@
    "sources_fetched": [],
    "accessed": null,
    "rights": "Own words; no third-party text copied",
-   "human_review": null
+   "human_review": null,
+   "tag_merges": [
+    {
+     "from": "seed-places (supervisor list 7561151574)",
+     "added": [
+      "shakti-peetha"
+     ]
+    }
+   ]
   },
-  "uncertainty": "medium"
+  "uncertainty": "medium",
+  "tags": [
+   "shakti-peetha"
+  ]
  },
  {
   "id": "shakti18-14",
@@ -2597,9 +2902,20 @@
    "sources_fetched": [],
    "accessed": null,
    "rights": "Own words; no third-party text copied",
-   "human_review": null
+   "human_review": null,
+   "tag_merges": [
+    {
+     "from": "seed-places (supervisor list 7561151574)",
+     "added": [
+      "shakti-peetha"
+     ]
+    }
+   ]
   },
-  "uncertainty": "medium"
+  "uncertainty": "medium",
+  "tags": [
+   "shakti-peetha"
+  ]
  },
  {
   "id": "shakti18-16",
@@ -2634,9 +2950,20 @@
    "sources_fetched": [],
    "accessed": null,
    "rights": "Own words; no third-party text copied",
-   "human_review": null
+   "human_review": null,
+   "tag_merges": [
+    {
+     "from": "seed-places (supervisor list 7561151574)",
+     "added": [
+      "shakti-peetha"
+     ]
+    }
+   ]
   },
-  "uncertainty": "medium"
+  "uncertainty": "medium",
+  "tags": [
+   "shakti-peetha"
+  ]
  },
  {
   "id": "shakti18-17",
@@ -2671,9 +2998,20 @@
    "sources_fetched": [],
    "accessed": null,
    "rights": "Own words; no third-party text copied",
-   "human_review": null
+   "human_review": null,
+   "tag_merges": [
+    {
+     "from": "seed-places (supervisor list 7561151574)",
+     "added": [
+      "shakti-peetha"
+     ]
+    }
+   ]
   },
-  "uncertainty": "medium"
+  "uncertainty": "medium",
+  "tags": [
+   "shakti-peetha"
+  ]
  },
  {
   "id": "shakti18-18",
@@ -3302,9 +3640,20 @@
    "sources_fetched": [],
    "accessed": null,
    "rights": "Own words; no third-party text copied",
-   "human_review": null
+   "human_review": null,
+   "tag_merges": [
+    {
+     "from": "seed-places (supervisor list 7561151574)",
+     "added": [
+      "shakti-peetha"
+     ]
+    }
+   ]
   },
-  "uncertainty": "high — lists differ; each row needs checking against a named source"
+  "uncertainty": "high — lists differ; each row needs checking against a named source",
+  "tags": [
+   "shakti-peetha"
+  ]
  },
  {
   "id": "shakti51-7",
@@ -3339,9 +3688,20 @@
    "sources_fetched": [],
    "accessed": null,
    "rights": "Own words; no third-party text copied",
-   "human_review": null
+   "human_review": null,
+   "tag_merges": [
+    {
+     "from": "seed-places (supervisor list 7561151574)",
+     "added": [
+      "shakti-peetha"
+     ]
+    }
+   ]
   },
-  "uncertainty": "high — lists differ; each row needs checking against a named source"
+  "uncertainty": "high — lists differ; each row needs checking against a named source",
+  "tags": [
+   "shakti-peetha"
+  ]
  },
  {
   "id": "shakti51-8",
@@ -3376,9 +3736,20 @@
    "sources_fetched": [],
    "accessed": null,
    "rights": "Own words; no third-party text copied",
-   "human_review": null
+   "human_review": null,
+   "tag_merges": [
+    {
+     "from": "seed-places (supervisor list 7561151574)",
+     "added": [
+      "shakti-peetha"
+     ]
+    }
+   ]
   },
-  "uncertainty": "high — lists differ; each row needs checking against a named source"
+  "uncertainty": "high — lists differ; each row needs checking against a named source",
+  "tags": [
+   "shakti-peetha"
+  ]
  },
  {
   "id": "shakti51-9",
@@ -3413,9 +3784,20 @@
    "sources_fetched": [],
    "accessed": null,
    "rights": "Own words; no third-party text copied",
-   "human_review": null
+   "human_review": null,
+   "tag_merges": [
+    {
+     "from": "seed-places (supervisor list 7561151574)",
+     "added": [
+      "shakti-peetha"
+     ]
+    }
+   ]
   },
-  "uncertainty": "high — lists differ; each row needs checking against a named source"
+  "uncertainty": "high — lists differ; each row needs checking against a named source",
+  "tags": [
+   "shakti-peetha"
+  ]
  },
  {
   "id": "shakti51-10",
@@ -3487,9 +3869,20 @@
    "sources_fetched": [],
    "accessed": null,
    "rights": "Own words; no third-party text copied",
-   "human_review": null
+   "human_review": null,
+   "tag_merges": [
+    {
+     "from": "seed-places (supervisor list 7561151574)",
+     "added": [
+      "shakti-peetha"
+     ]
+    }
+   ]
   },
-  "uncertainty": "high — lists differ; each row needs checking against a named source"
+  "uncertainty": "high — lists differ; each row needs checking against a named source",
+  "tags": [
+   "shakti-peetha"
+  ]
  },
  {
   "id": "shakti51-12",
@@ -3524,9 +3917,20 @@
    "sources_fetched": [],
    "accessed": null,
    "rights": "Own words; no third-party text copied",
-   "human_review": null
+   "human_review": null,
+   "tag_merges": [
+    {
+     "from": "seed-places (supervisor list 7561151574)",
+     "added": [
+      "shakti-peetha"
+     ]
+    }
+   ]
   },
-  "uncertainty": "high — lists differ; each row needs checking against a named source"
+  "uncertainty": "high — lists differ; each row needs checking against a named source",
+  "tags": [
+   "shakti-peetha"
+  ]
  },
  {
   "id": "shakti51-13",
@@ -3894,9 +4298,20 @@
    "sources_fetched": [],
    "accessed": null,
    "rights": "Own words; no third-party text copied",
-   "human_review": null
+   "human_review": null,
+   "tag_merges": [
+    {
+     "from": "seed-places (supervisor list 7561151574)",
+     "added": [
+      "shakti-peetha-claimed"
+     ]
+    }
+   ]
   },
-  "uncertainty": "high — lists differ; each row needs checking against a named source"
+  "uncertainty": "high — lists differ; each row needs checking against a named source",
+  "tags": [
+   "shakti-peetha-claimed"
+  ]
  },
  {
   "id": "shakti51-23",
@@ -4523,9 +4938,20 @@
    "sources_fetched": [],
    "accessed": null,
    "rights": "Own words; no third-party text copied",
-   "human_review": null
+   "human_review": null,
+   "tag_merges": [
+    {
+     "from": "seed-places (supervisor list 7561151574)",
+     "added": [
+      "shakti-peetha"
+     ]
+    }
+   ]
   },
-  "uncertainty": "high — lists differ; each row needs checking against a named source"
+  "uncertainty": "high — lists differ; each row needs checking against a named source",
+  "tags": [
+   "shakti-peetha"
+  ]
  },
  {
   "id": "shakti51-40",
@@ -4745,9 +5171,20 @@
    "sources_fetched": [],
    "accessed": null,
    "rights": "Own words; no third-party text copied",
-   "human_review": null
+   "human_review": null,
+   "tag_merges": [
+    {
+     "from": "seed-places (supervisor list 7561151574)",
+     "added": [
+      "shakti-peetha"
+     ]
+    }
+   ]
   },
-  "uncertainty": "high — lists differ; each row needs checking against a named source"
+  "uncertainty": "high — lists differ; each row needs checking against a named source",
+  "tags": [
+   "shakti-peetha"
+  ]
  },
  {
   "id": "shakti51-46",
@@ -4819,9 +5256,20 @@
    "sources_fetched": [],
    "accessed": null,
    "rights": "Own words; no third-party text copied",
-   "human_review": null
+   "human_review": null,
+   "tag_merges": [
+    {
+     "from": "seed-places (supervisor list 7561151574)",
+     "added": [
+      "shakti-peetha"
+     ]
+    }
+   ]
   },
-  "uncertainty": "high — lists differ; each row needs checking against a named source"
+  "uncertainty": "high — lists differ; each row needs checking against a named source",
+  "tags": [
+   "shakti-peetha"
+  ]
  },
  {
   "id": "shakti51-48",
@@ -4893,9 +5341,20 @@
    "sources_fetched": [],
    "accessed": null,
    "rights": "Own words; no third-party text copied",
-   "human_review": null
+   "human_review": null,
+   "tag_merges": [
+    {
+     "from": "seed-places (supervisor list 7561151574)",
+     "added": [
+      "shakti-peetha"
+     ]
+    }
+   ]
   },
-  "uncertainty": "high — lists differ; each row needs checking against a named source"
+  "uncertainty": "high — lists differ; each row needs checking against a named source",
+  "tags": [
+   "shakti-peetha"
+  ]
  },
  {
   "id": "shakti51-50",
@@ -5004,9 +5463,20 @@
    "sources_fetched": [],
    "accessed": null,
    "rights": "Own words; no third-party text copied",
-   "human_review": null
+   "human_review": null,
+   "tag_merges": [
+    {
+     "from": "seed-places (supervisor list 7561151574)",
+     "added": [
+      "divya-desam"
+     ]
+    }
+   ]
   },
-  "uncertainty": "medium — written from memory; place/deity pairing needs checking"
+  "uncertainty": "medium — written from memory; place/deity pairing needs checking",
+  "tags": [
+   "divya-desam"
+  ]
  },
  {
   "id": "divya-2",
@@ -5041,9 +5511,22 @@
    "sources_fetched": [],
    "accessed": null,
    "rights": "Own words; no third-party text copied",
-   "human_review": null
+   "human_review": null,
+   "tag_merges": [
+    {
+     "from": "seed-places (supervisor list 7561151574)",
+     "added": [
+      "vishnu",
+      "divya-desam"
+     ]
+    }
+   ]
   },
-  "uncertainty": "medium — written from memory; place/deity pairing needs checking"
+  "uncertainty": "medium — written from memory; place/deity pairing needs checking",
+  "tags": [
+   "divya-desam",
+   "vishnu"
+  ]
  },
  {
   "id": "divya-3",
@@ -5818,9 +6301,20 @@
    "sources_fetched": [],
    "accessed": null,
    "rights": "Own words; no third-party text copied",
-   "human_review": null
+   "human_review": null,
+   "tag_merges": [
+    {
+     "from": "seed-places (supervisor list 7561151574)",
+     "added": [
+      "puranic-site"
+     ]
+    }
+   ]
   },
-  "uncertainty": "medium — written from memory; place/deity pairing needs checking"
+  "uncertainty": "medium — written from memory; place/deity pairing needs checking",
+  "tags": [
+   "puranic-site"
+  ]
  },
  {
   "id": "divya-24",
