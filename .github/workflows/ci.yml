@@ -24,6 +24,18 @@ jobs:
         run: bun run typecheck
       - name: Production build
         run: bun run build
+  bot:
+    # WhatsApp bot tests (Deno, real @std/assert from JSR, type-checked). Separate job so it is visible on every PR.
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: 2.5.6
+      - name: Bot tests
+        working-directory: whatsapp/smooth-responder-v36
+        run: deno test -A *_test.ts
   database:
     runs-on: ubuntu-latest
     timeout-minutes: 15
