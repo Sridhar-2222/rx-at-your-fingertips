@@ -542,16 +542,15 @@ export async function processRow(id: number, deps0: Deps, env: Env) {
           if (held.has(m.from)) return null;
           // Viewing Temple is public. Registered members keep their existing one-time sign-in link.
           // Never enter a stale registration form or unrelated business/jobs workflow just to open the page.
-          const [user] = await Promise.all([
-            deps.temple ? deps.temple.user(m.from).catch(() => null) : Promise.resolve(null),
-            deps.roleLog ? deps.roleLog(m.from, "devotee").catch(() => log("role_log_failed", { role: "devotee" })) : Promise.resolve(),
-          ]);
+          // Role logging is fire-and-forget: it must never delay or fail the entry.
+          if (deps.roleLog) void Promise.resolve(deps.roleLog(m.from, "devotee")).catch(() => log("role_log_failed", { role: "devotee" }));
+          const user = deps.temple ? await deps.temple.user(m.from).catch(() => null) : null;
           const link = user?.registered_at && deps.temple?.webLink
             ? await deps.temple.webLink(m.from, "space").catch(() => null) : null;
           const url = link ?? "https://rx-fingertip.lovable.app/temple/space";
           return [{
             text: lang === "te" ? "🛕 గుడి, యాత్రలు, సనాతన ధర్మం, సర్కిల్స్. కింద నొక్కండి." : "🛕 Temple, pilgrimage, dharma and circles. Tap below.",
-            cta: { button: "Temple", url },
+            cta: { button: lang === "te" ? "Temple తెరవండి" : "Open Temple", url },
           }];
         }
       }

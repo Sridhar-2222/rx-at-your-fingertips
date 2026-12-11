@@ -15,6 +15,8 @@ The owner's approval is needed for every production deployment, migration and pu
 5. **Repo loader file follows live.** `whatsapp/smooth-responder-v36/loader/index.js` must carry the live
    constants within one PR after a deploy.
 
+## Reserved: bot v112 (X session, 11 Dec 2026): v111 + fast entry (PR #766 commits + #770 fixes; no shop-hours code): Hi/0/Menu answered by the role list before legacy steps, Temple tap opens /temple/space at once, role log fire-and-forget, button "Temple తెరవండి". Row v112_b64 sha c67a8a24…82ad, client "Xg", md5 d0b3db4c5acc4897f6ba219c15b46e0c. Rollback v111 = smooth-responder version 171 (v111_b64, sha 70b435c5…3b53). Owner OK in chat 11 Dec 2026. Becomes "live" when deployed.
+
 ## Reserved: bot v111 (X session, 10 Dec 2026): v110 + remaining "Sanatana AI screen" texts changed to "Temple". Row v111_b64 sha 70b435c5…6b53, client "Xg", md5 abd4108cf2f1f137fca174b19813acb1. Rollback v110 = smooth-responder version 170 (v110_b64, sha 94a1acc5…b33a). App: /go page no longer redirects used/expired links to /work. Becomes "live" when deployed.
 
 ## Reserved: bot v110 (X session, 10 Dec 2026): v109 + name shortened to "Temple" (Hi row, button, app Home title). Row v110_b64 sha 94a1acc5…b33a, client "Xg", md5 97fb7961c689c22808c5f3254f6a3cdc. Rollback v109 = version 169 (v109_b64, sha e60a680e…3ee2). Becomes "live" when deployed.
