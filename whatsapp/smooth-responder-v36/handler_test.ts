@@ -346,7 +346,7 @@ Deno.test("v18 guard: an ok number runs as before; a failing check holds nothing
   const f = fake(); const c = counting(); let checks = 0;
   f.deps.ops = c.ops;
   f.deps.guard = { check: () => { checks++; return Promise.resolve("ok"); }, held: () => Promise.resolve(false) };
-  await post(f, body("m1", "stock"));   // a non-menu word still runs the service steps (#766 keeps this path)
+  await post(f, body("m1", "stock"));   // a non-menu word still runs the service steps
   assertEquals(checks, 1); assertEquals(c.calls() > 0, true);   // the steps ran as before (the stub then failed the row)
   const g = fake();
   g.deps.guard = { check: () => Promise.reject(new Error("db down")), held: () => Promise.reject(new Error("db down")) };
@@ -592,28 +592,6 @@ Deno.test("fast Temple entry: registered member keeps signed link; stale signup 
   } finally { globalThis.fetch = orig; }
 });
 
-Deno.test("shop hours page: the page answer reaches the shop-hours module through the handler", async () => {
-  const f = fake();
-  const sent: string[] = [];
-  f.deps.shopHoursBot = {
-    flowId: async () => "55",
-    async setHours() { sent.push("hours"); return "Mega Pharmacy"; },
-    async setNow() { sent.push("now"); return "Mega Pharmacy"; },
-  };
-  const orig = globalThis.fetch;
-  const bodies: any[] = [];
-  globalThis.fetch = (async (_u, init) => { bodies.push(JSON.parse(String(init?.body))); return new Response('{"messages":[{"id":"x"}]}'); }) as typeof fetch;
-  try {
-    f.deps.replyOk = async () => true;
-    const live = envOf({ WHATSAPP_APP_SECRET: SECRET, WA_LIVE_SEND: "true", WHATSAPP_ACCESS_TOKEN: "t", WA_TEST_RECIPIENTS: "919000000001" });
-    const ans = JSON.stringify({ entry: [{ changes: [{ value: { metadata: { phone_number_id: "1" }, messages: [{ id: "sh2", from: "919000000001", type: "interactive",
-      interactive: { type: "nfm_reply", nfm_reply: { response_json: JSON.stringify({ flow_token: "sh:hours", do: "closed", minutes: "60" }) } } }] } }] }] });
-    await post(f, ans, live);
-    assertEquals(sent, ["now"]);
-    assert(JSON.stringify(bodies[0]).includes("Mega Pharmacy: ఇప్పుడు మూసి ఉంది — 1 గం."), JSON.stringify(bodies));
-  } finally { globalThis.fetch = orig; }
-});
-
 
 Deno.test("fast entry guard order: Hi still passes the v18 check, skips the legacy steps, and a duplicate id is answered once", async () => {
   const f = fake(); const c = counting(); let checks = 0;
@@ -665,5 +643,27 @@ Deno.test("fast entry: 0, Menu and మెనూ open the role list; another role
     await post(f, tap, live);
     const temple = sent.slice(3).filter((m) => String(m.interactive?.action?.parameters?.url ?? "").includes("/temple/space"));
     assertEquals(temple.length, 0); // the chemist tap never gets the Temple button
+  } finally { globalThis.fetch = orig; }
+});
+
+Deno.test("shop hours page: the page answer reaches the shop-hours module through the handler", async () => {
+  const f = fake();
+  const sent: string[] = [];
+  f.deps.shopHoursBot = {
+    flowId: async () => "55",
+    async setHours() { sent.push("hours"); return "Mega Pharmacy"; },
+    async setNow() { sent.push("now"); return "Mega Pharmacy"; },
+  };
+  const orig = globalThis.fetch;
+  const bodies: any[] = [];
+  globalThis.fetch = (async (_u, init) => { bodies.push(JSON.parse(String(init?.body))); return new Response('{"messages":[{"id":"x"}]}'); }) as typeof fetch;
+  try {
+    f.deps.replyOk = async () => true;
+    const live = envOf({ WHATSAPP_APP_SECRET: SECRET, WA_LIVE_SEND: "true", WHATSAPP_ACCESS_TOKEN: "t", WA_TEST_RECIPIENTS: "919000000001" });
+    const ans = JSON.stringify({ entry: [{ changes: [{ value: { metadata: { phone_number_id: "1" }, messages: [{ id: "sh2", from: "919000000001", type: "interactive",
+      interactive: { type: "nfm_reply", nfm_reply: { response_json: JSON.stringify({ flow_token: "sh:hours", do: "closed", minutes: "60" }) } } }] } }] }] });
+    await post(f, ans, live);
+    assertEquals(sent, ["now"]);
+    assert(JSON.stringify(bodies[0]).includes("Mega Pharmacy: ఇప్పుడు మూసి ఉంది — 1 గం."), JSON.stringify(bodies));
   } finally { globalThis.fetch = orig; }
 });
