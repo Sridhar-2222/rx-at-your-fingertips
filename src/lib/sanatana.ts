@@ -22,6 +22,7 @@ export type View =
   | "support"
   | "mahadev"
   | "pujari"
+  | "mytemple"
   | "jeevana"
   | "sanatani"
   | "yatra"
@@ -58,6 +59,7 @@ export const VIEWS: View[] = [
   "support",
   "mahadev",
   "pujari",
+  "mytemple",
   "jeevana",
   "sanatani",
   "yatra",
@@ -134,6 +136,18 @@ export const DOORS: Door[] = [
     ],
   },
 ];
+/** My Temple landing (owner 10 Dec 2026, confirmed in #7596243496): Pujari Vedika first, then details, programmes, darshan and the
+ *  devotee–Pujari circle. Each row opens an existing screen with its own backend and permission checks; nothing new is claimed. */
+DOORS.push({
+  id: "mytemple", icon: "🛕", te: "మన దేవాలయం", tone: "teal",
+  items: [
+    { icon: "🔱", te: "పూజారి వేదిక", view: "pujari" },
+    { icon: "🛕", te: "దేవాలయం వివరాలు", view: "temples" },
+    { icon: "🪔", te: "ప్రత్యేక కార్యక్రమాలు", view: "special" },
+    { icon: "🙏", te: "దర్శనం", view: "live" },
+    { icon: "💬", te: "భక్తులు–పూజారి సర్కిల్స్", view: "tgroup" },
+  ],
+});
 /** Circles door (owner, 10 Dec 2026): three sections only. నా సర్కిల్స్ opens the devotee groups until a dedicated "my circles" list exists. */
 DOORS.push({
   id: "circles", icon: "⭕", te: "సర్కిల్స్", tone: "teal",
@@ -152,11 +166,11 @@ export const TEAL = { bg: "#C9613F", card: "#FDF1E3", inner: "#F3DFC9", icon: "#
 /** App header name on Home (owner 10 Dec: just "Temple"). The WhatsApp bot text keeps "Temple Circles". */
 export const HOME_TITLE = "Temple";
 /** Shown small under the Home cards so the owner can read which build a phone is running (10 Dec 2026, stale-screen check). */
-export const BUILD_STAMP = "Home build 10-Dec-D";
+export const BUILD_STAMP = "Home build 10-Dec-E";
 export type HomeTarget = { view?: View; href?: string };
 export type HomeBox = { id: string; te: string; sub: string; main: HomeTarget; small: { te: string; to: HomeTarget }[] };
 export const HOME_BOXES: HomeBox[] = [
-  { id: "temple", te: "మన దేవాలయం", sub: "", main: { view: "pujari" },
+  { id: "temple", te: "మన దేవాలయం", sub: "", main: { view: "mytemple" },
     small: [{ te: "ప్రత్యేక కార్యక్రమాలు", to: { view: "special" } }, { te: "దర్శనం", to: { view: "live" } }] },
   { id: "pilgrim", te: "పుణ్యక్షేత్రాలు", sub: "", main: { view: "yatra" }, small: [] },
   { id: "dharma", te: "సనాతన ధర్మం", sub: "", main: { view: "sanatani" },
@@ -258,6 +272,7 @@ export const TITLES: Record<View, string> = {
   jeevana: "జీవన విధానం",
   sanatani: "సనాతని",
   yatra: "పుణ్యక్షేత్రాలు",
+  mytemple: "మన దేవాలయం",
   gudi: "మన గుడి",
   kshetras: "ప్రసిద్ధ క్షేత్రాలు",
   tgroup: "గుడి సమూహం",

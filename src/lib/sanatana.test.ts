@@ -25,7 +25,7 @@ describe("Temple Circles (issue #537; renamed 8 Dec 2026)", () => {
   });
   test("Home has the owner's four doors and every earlier screen sits inside one", () => {
     expect(BRAND).toEqual({ en: "Temple Circles", te: "Temple Circles" });
-    expect(DOORS.map((d) => d.te)).toEqual(["పూజారి స్పేస్", "సనాతన ధర్మం", "పుణ్యక్షేత్రాలు", "మన గుడి", "సర్కిల్స్"]);
+    expect(DOORS.map((d) => d.te)).toEqual(["పూజారి స్పేస్", "సనాతన ధర్మం", "పుణ్యక్షేత్రాలు", "మన గుడి", "మన దేవాలయం", "సర్కిల్స్"]);
     for (const d of DOORS) expect(VIEWS).toContain(d.id);
     const inside = new Set(DOORS.flatMap((d) => d.items.map((i) => i.view ?? i.href)));
     for (const v of inside) if (!String(v).startsWith("/")) expect(VIEWS).toContain(v as never);
@@ -200,4 +200,14 @@ describe("voice-drafted announcements (#560)", () => {
     expect(d.body).toBe("k l");
   });
   test("empty speech gives nothing", () => expect(draftFromSpeech("  ")).toEqual({ title: "", body: "" }));
+});
+
+describe("My Temple landing (owner, #7596243496)", () => {
+  test("the మన దేవాలయం card opens the landing, with the five owner-approved rows in order", () => {
+    const box = HOME_BOXES.find((b) => b.id === "temple")!;
+    expect(box.main).toEqual({ view: "mytemple" });
+    const door = DOORS.find((d) => d.id === "mytemple")!;
+    expect(door.items.map((i) => i.te)).toEqual(["పూజారి వేదిక", "దేవాలయం వివరాలు", "ప్రత్యేక కార్యక్రమాలు", "దర్శనం", "భక్తులు–పూజారి సర్కిల్స్"]);
+    for (const i of door.items) expect(VIEWS).toContain(i.view!);
+  });
 });

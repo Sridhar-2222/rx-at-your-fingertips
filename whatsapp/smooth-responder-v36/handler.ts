@@ -66,6 +66,7 @@ import { CHEMIST_DESK_WORD, CHEMIST_MENU_WORD, ROLE_SCREENS, appScreen, familySc
 import { handleRoleMenu, rowTap, type RoleMenuOps } from "./rolemenu.ts";
 import { cleanBody, hostsFrom } from "./chatonly.ts";
 import { handleClasses, type LtOps } from "./classes.ts";
+import { handleShopHours, type HoursOps } from "./shophoursbot.ts";
 import { handleBiz, voiceAllowed, parseStaffReport, type BizOps } from "./bizvoice.ts";
 import { speak as ttsSpeak } from "./tts.ts";
 import { VOICE_TEST, voiceTestOut, uploadVoiceTest } from "./voicetest.ts";
@@ -73,7 +74,7 @@ import { handleKids, kidsActive, VOICE as KIDS_VOICE, type KidsOps, type KidsRow
 import { FAILED as CIRCLE_FAILED, handleCircle, type CircleMe, type CircleOps } from "./circle.ts";
 import { handleJobZone, type JzOps } from "./jobzone.ts";
 import { AUTO_PAUSED } from "./homemenu.ts";
-import { planEntry, roleMenu, employerAppOut, HI_WORDS, MENU_WORDS, needsPref, RUN_WORD, driverNotReady, jobPageOut, JOB_PAGE, businessOut, BUSINESS_PAGE, chemistOut, CHEMIST_PAGE, homeOut, HOME_PAGE, type EntryPref } from "./entry.ts";
+import { planEntry, roleMenu, employerAppOut, HI_WORDS, MENU_WORDS, needsPref, RUN_WORD, driverNotReady, jobPageOut, JOB_PAGE, businessOut, BUSINESS_PAGE, chemistOut, CHEMIST_PAGE, shopStatusLines, type ShopHoursRow, homeOut, HOME_PAGE, type EntryPref } from "./entry.ts";
 import { FAILED as IC_FAILED, POSTED as IC_POSTED, handleCircles, type IcMe, type IcOps } from "./circles.ts";
 import { handleTemple, type TempleOps, type TEvent, type Temple, type TUser } from "./temple.ts";
 import { EMERGENCY_TYPES, handleCare, type CareOps, type Hospital } from "./care.ts";
@@ -134,6 +135,8 @@ export type Deps = {
   entry?: { get(n: string): Promise<EntryPref | null>; set(n: string, p: EntryPref): Promise<void> };
   /** v100: a one-time signed-in link to a job work page (/work/me, /work/hire); makes the WhatsApp-only account first. */
   jobLink?: (n: string, path: string) => Promise<string | null>;
+  /** Shop open/closed status for the number's joined shops (wa_my_shops_hours; [] when none or not linked). */
+  shopHours?: (n: string) => Promise<ShopHoursRow[]>;
   /** v16: voice notes → words (Gemini). Optional: without it voice notes go to autos as before. */
   voice?: VoiceHook;
   /** v17: book for later (ride_schedules). */
@@ -151,6 +154,8 @@ export type Deps = {
   voiceClip?(phoneNumberId: string | null): Promise<string | null>;
   /** v43: Learn & Teach in chat (lt_wa_* functions): classes, asking to join, teacher card, announce, accept. */
   classes?: LtOps;
+  /** Shop hours page (wa_set_shop_hours / wa_set_shop_now; temple_flows row bharose_shop_hours). */
+  shopHoursBot?: HoursOps;
   circle?: CircleOps & { recording(n: string): Promise<boolean>; keep(n: string, mediaId: string, phoneNumberId: string | null): Promise<string | null> };
   /** v40: Interest Circles for everyone (ic_* functions); a voice note while Post is open goes on the circle wall. */
   icircles?: IcOps & { posting(n: string): Promise<boolean>; keepVoice(n: string, mediaId: string, phoneNumberId: string | null): Promise<boolean> };
@@ -346,7 +351,7 @@ export async function processRow(id: number, deps0: Deps, env: Env) {
       return v;
     } : voiceBase;
     // v52 refactor: the same test as the old `a || b || …` chain, as one list (order of the checks does not matter: no side effects).
-    const anyService = [deps.biz, deps.jobzone, deps.temple, deps.classes, deps.icircles, deps.kids, deps.circle, deps.care, deps.chem, deps.mock, deps.chemai, deps.bizbot, deps.rolemenu, deps.bizmenu, deps.drivers, deps.waJobs, deps.hj, deps.vault, deps.jobs, deps.kaJoin, deps.entry, ops, seva, shops, autos, later, deps.guard].some(Boolean);
+    const anyService = [deps.biz, deps.jobzone, deps.temple, deps.classes, deps.shopHoursBot, deps.icircles, deps.kids, deps.circle, deps.care, deps.chem, deps.mock, deps.chemai, deps.bizbot, deps.rolemenu, deps.bizmenu, deps.drivers, deps.waJobs, deps.hj, deps.vault, deps.jobs, deps.kaJoin, deps.entry, ops, seva, shops, autos, later, deps.guard].some(Boolean);
     const hookInner = anyService ? async (m: Parameters<typeof handleOps>[0], lang: Lang) => {
       // v18: a held number starts nothing (no ride search, shop, Seva or Vault step) and gets no reply.
       if (held.has(m.from)) return null;
@@ -389,7 +394,10 @@ export async function processRow(id: number, deps0: Deps, env: Env) {
         // One loop (owner, Approve G): MY CHEMIST — a WhatsApp-only account if needed, then one signed-in link to My shops.
         if (plan?.kind === "chemist") {
           const link = deps.jobLink ? await deps.jobLink(m.from, CHEMIST_PAGE).catch((e) => { deps.log("chemist_link_error", { e: String(e).slice(0, 120) }); return null; }) : null;
-          if (link) return [chemistOut(lang, link)];
+          const hours = link && deps.shopHours
+            ? await deps.shopHours(m.from).catch((e) => { deps.log("shop_hours_error", { e: String(e).slice(0, 120) }); return []; })
+            : [];
+          if (link) return [chemistOut(lang, link, shopStatusLines(lang, hours, new Date()))];
           return [{ text: lang === "te" ? "ఇప్పుడు తెరవలేకపోయాం. మళ్ళీ ప్రయత్నించండి." : "Could not open this. Try again." }];
         }
         if (plan?.kind === "run") {
@@ -435,6 +443,7 @@ export async function processRow(id: number, deps0: Deps, env: Env) {
           : tk.startsWith("wj:") && deps.waJobs ? await handleWaJobs(m, lang, deps.waJobs)
           : tk.startsWith("kids:") && kids ? await handleKids(m, lang, kids)
           : tk.startsWith("ic:") && icircles ? await handleCircles(m, lang, icircles).catch(() => undefined)
+          : tk.startsWith("sh:") && deps.shopHoursBot ? await handleShopHours(m, lang, deps.shopHoursBot).catch((e) => { deps.log("shop_hours_page_error", { err: String(e).slice(0, 120) }); return undefined; })
           : tk.startsWith("lt:") && deps.classes ? await handleClasses(m, lang, deps.classes).catch((e) => { deps.log("lt_error", { err: String(e).slice(0, 120) }); return undefined; })
           : undefined;
         if (pg !== undefined) return pg;
@@ -454,6 +463,8 @@ export async function processRow(id: number, deps0: Deps, env: Env) {
       if (sc !== undefined) return sc;
       // v43: Learn & Teach (CLASSES / KIDS CLASSES / TEACH, and its own waiting steps). Before Kids' Corner so
       // "KIDS CLASSES" is ours; a database problem here never stops the rest of the bot.
+      const shh = deps.shopHoursBot ? await handleShopHours(m, lang, deps.shopHoursBot).catch((e) => { deps.log("shop_hours_page_error", { err: String(e).slice(0, 120) }); return undefined; }) : undefined;
+      if (shh !== undefined) return shh;
       const lt = deps.classes ? await handleClasses(m, lang, deps.classes).catch((e) => { deps.log("lt_error", { err: String(e).slice(0, 120) }); return undefined; }) : undefined;
       if (lt !== undefined) return lt;
       // v38: Kids' Corner (KIDS / PLAY, its games while one is open, children's photos cheered and never kept).
@@ -1306,6 +1317,15 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
   // v43: Learn & Teach. lt_wa_* functions are service-role only (migration 20261130170000_learn_teach_bot); each acts
   // as the number's own account, so the page's rules (no phones or fee words, children's promise, phones after YES) hold.
   const ltRpc = async (fn: string, args: Record<string, unknown>) => must(await db.rpc(fn, args)).data;
+  const shopHoursBot: HoursOps = {
+    flowId: flowIdOf,
+    async setHours(n, h) {
+      return String(must(await db.rpc("wa_set_shop_hours", { p_number: n, p_open_24x7: h.open24, p_opens: h.opens, p_closes: h.closes, p_closed_days: h.closedDays })).data ?? "");
+    },
+    async setNow(n, state, minutes) {
+      return String(must(await db.rpc("wa_set_shop_now", { p_number: n, p_state: state, p_minutes: minutes })).data ?? "");
+    },
+  };
   const classes: LtOps = {
     flowId: flowIdOf, // v51: full-screen pages (temple_flows)
     async state(n) { return ((await ltRpc("lt_wa_state_get", { p_number: n })) ?? null) as Awaited<ReturnType<LtOps["state"]>>; },
@@ -2057,6 +2077,13 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
       if (!code) return null;
       return `${(env?.("APP_PUBLIC_URL") || "https://rx-fingertip.lovable.app").replace(/\/+$/, "")}/go/${code}`;
     },
+    // Shop open/closed status (owner 10 Dec 2026): joined shops' hours for the My chemist reply. A missing function
+    // (migration not applied yet) gives [] so the reply stays exactly as before.
+    async shopHours(n: string) {
+      const r = await db.rpc("wa_my_shops_hours", { p_number: n });
+      if (r.error) { log("shop_hours_unavailable", { code: r.error.code ?? "" }); return []; }
+      return (r.data ?? []) as ShopHoursRow[];
+    },
     // v71 (issue #516): saved Bharose Auto / Jobs role per number (wa_entry_prefs, service role only).
     entry: {
       async get(n: string) {
@@ -2131,7 +2158,7 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
     vault,
     biz: bizOps, speak: speakOut,
     voiceClip: (pnid) => uploadVoiceTest(env?.("WHATSAPP_ACCESS_TOKEN")?.trim(), pnid),
-    store, ops, seva, shops: shopsOps, autos, voice, later, drivers, circle, kids: kidsOps, classes, icircles, temple: templeOps, background, log,
+    store, ops, seva, shops: shopsOps, autos, voice, later, drivers, circle, kids: kidsOps, classes, shopHoursBot, icircles, temple: templeOps, background, log,
     async templeDue() {
       const rows = (must(await db.rpc("temple_outbox_due_svc")).data ?? []) as { to_phone: string; body: string; code: string | null; kind: string }[];
       const out: { row: (typeof rows)[number]; phoneNumberId: string | null }[] = [];

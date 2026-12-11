@@ -422,6 +422,24 @@ Deno.test("v87 a wa.me link 'Hi Chemist AI' and the typed word both reach Chemis
   assertEquals(asked.length, 4);
 });
 
+Deno.test("shop status: MY CHEMIST asks the joined shops' hours once, after the link, and still sends ONE reply", async () => {
+  const f = fake(); const asked: string[] = []; const hoursFor: string[] = [];
+  f.deps.entry = { async get() { return null; }, async set() {} } as Deps["entry"];
+  f.deps.jobLink = async (_n, path) => { asked.push(path); return "https://rx-fingertip.lovable.app/go/abc"; };
+  f.deps.shopHours = async (n) => { hoursFor.push(n); return [{ shop_name: "Mega Pharmacy", open_24x7: true, opens: null, closes: null, closed_days: [], now_state: null, now_until: null }]; };
+  f.deps.jobs = { async page() { return null; }, async pages() { return []; } } as Deps["jobs"];
+  assertEquals(await post(f, body("sh1", "MY CHEMIST")), 200);
+  assertEquals(asked, ["/my-shops"]);
+  assertEquals(hoursFor.length, 1);
+  assertEquals(f.out.length, 1);
+  // a failing lookup never blocks the link
+  const g = fake();
+  g.deps.entry = f.deps.entry; g.deps.jobLink = f.deps.jobLink; g.deps.jobs = f.deps.jobs;
+  g.deps.shopHours = async () => { throw new Error("down"); };
+  assertEquals(await post(g, body("sh2", "MY CHEMIST")), 200);
+  assertEquals(g.out.length, 1);
+});
+
 Deno.test("v104 one loop: the 💊 My chemist row, MY CHEMIST and 'My chemist.' all send ONE signed-in link to /my-shops", async () => {
   const listTap = (id: string) => JSON.stringify({ entry: [{ changes: [{ value: { metadata: { phone_number_id: "1" }, messages: [{ id, from: "919000000001", type: "interactive", interactive: { type: "list_reply", list_reply: { id: "hm.r.mychemist", title: "💊 My chemist" } } }] } }] }] });
   for (const raw of [listTap("c1"), body("c2", "MY CHEMIST"), body("c3", "My chemist."), body("c4", "నా కెమిస్ట్")]) {
@@ -625,5 +643,27 @@ Deno.test("fast entry: 0, Menu and మెనూ open the role list; another role
     await post(f, tap, live);
     const temple = sent.slice(3).filter((m) => String(m.interactive?.action?.parameters?.url ?? "").includes("/temple/space"));
     assertEquals(temple.length, 0); // the chemist tap never gets the Temple button
+  } finally { globalThis.fetch = orig; }
+});
+
+Deno.test("shop hours page: the page answer reaches the shop-hours module through the handler", async () => {
+  const f = fake();
+  const sent: string[] = [];
+  f.deps.shopHoursBot = {
+    flowId: async () => "55",
+    async setHours() { sent.push("hours"); return "Mega Pharmacy"; },
+    async setNow() { sent.push("now"); return "Mega Pharmacy"; },
+  };
+  const orig = globalThis.fetch;
+  const bodies: any[] = [];
+  globalThis.fetch = (async (_u, init) => { bodies.push(JSON.parse(String(init?.body))); return new Response('{"messages":[{"id":"x"}]}'); }) as typeof fetch;
+  try {
+    f.deps.replyOk = async () => true;
+    const live = envOf({ WHATSAPP_APP_SECRET: SECRET, WA_LIVE_SEND: "true", WHATSAPP_ACCESS_TOKEN: "t", WA_TEST_RECIPIENTS: "919000000001" });
+    const ans = JSON.stringify({ entry: [{ changes: [{ value: { metadata: { phone_number_id: "1" }, messages: [{ id: "sh2", from: "919000000001", type: "interactive",
+      interactive: { type: "nfm_reply", nfm_reply: { response_json: JSON.stringify({ flow_token: "sh:hours", do: "closed", minutes: "60" }) } } }] } }] }] });
+    await post(f, ans, live);
+    assertEquals(sent, ["now"]);
+    assert(JSON.stringify(bodies[0]).includes("Mega Pharmacy: ఇప్పుడు మూసి ఉంది — 1 గం."), JSON.stringify(bodies));
   } finally { globalThis.fetch = orig; }
 });
