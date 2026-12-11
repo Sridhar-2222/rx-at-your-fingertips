@@ -3,9 +3,10 @@
 // map, route, lists it belongs to. Back and Home always work. STAGED data: the screen says so and claims no photo, coordinate or route.
 import { useMemo, useState } from "react";
 import { PALETTES } from "@/lib/sanatana";
+import { DISCOVERY_PARENT } from "./discover-closed";
 import { Card, Empty, GO, SOFT, FIELD, vars } from "./space/space-ui";
 import {
-  DISCOVERY_NAME, discoveryCounts, groupsInOrder, groupsOfTemple, hasLicensedPhoto, isListVariant, mapUrl, samePlaceAs, photoSearchUrl, routeUrl, searchTemples, templeById, MA_GUDI_NAME,
+  DISCOVERY_NAME, discoveryCounts, groupsInOrder, groupsOfTemple, hasDirections, isListVariant, mapUrl, samePlaceAs, photoSearchUrl, routeUrl, searchTemples, templeById, MA_GUDI_NAME,
 } from "@/lib/temple-discovery";
 
 const KIND_TE = { traditional: "సంప్రదాయ జాబితా", regional: "ప్రాంతీయ", curated: "ఎంపిక చేసినది" } as const;
@@ -18,7 +19,7 @@ export function DiscoverPage() {
   const found = useMemo(() => searchTemples(query, group), [query, group]);
   const open = openId ? templeById(openId) : undefined;
   const counts = discoveryCounts();
-  const back = () => { if (open) { setOpenId(null); setPhoto(false); } else window.history.back(); };
+  const back = () => { if (open) { setOpenId(null); setPhoto(false); } else window.location.assign(DISCOVERY_PARENT); }; // deterministic parent, also on direct entry
 
   return (
     <div lang="te" style={vars(PALETTES.home)} className="min-h-screen bg-[var(--bg)] pb-10 text-[var(--text)]">
@@ -26,7 +27,7 @@ export function DiscoverPage() {
         <header className="bg-[var(--band)] px-4 pb-4 pt-3 text-[var(--band-text)] shadow">
           <div className="flex gap-2">
             <button className="min-h-11 rounded-full border border-current/30 px-4 text-sm font-semibold" onClick={back}>← వెనుకకు</button>
-            <a className="inline-flex min-h-11 items-center rounded-full border border-current/30 px-4 text-sm font-semibold" href="/temple/space">🏠 Temple Circles</a>
+            <a className="inline-flex min-h-11 items-center rounded-full border border-current/30 px-4 text-sm font-semibold" href={DISCOVERY_PARENT}>🏠 Temple Circles</a>
           </div>
           <h1 className="mt-3 font-display text-3xl font-bold">{DISCOVERY_NAME}</h1>
           <p className="mt-1 text-sm opacity-90">జ్యోతిర్లింగాలు · పంచారామాలు · శక్తి పీఠాలు</p>
@@ -66,7 +67,7 @@ export function DiscoverPage() {
               )}
             </>
           )}
-          <p className="text-center text-xs opacity-70">{MA_GUDI_NAME} · Back / Home ఎల్లప్పుడూ పనిచేస్తాయి</p>
+          <p className="text-center text-xs opacity-70">{MA_GUDI_NAME}</p>
         </main>
       </div>
     </div>
@@ -91,7 +92,7 @@ function Detail({ id, photo, onPhoto, onOpen }: { id: string; photo: boolean; on
         </div>
       )}
       {photo ? (
-        hasLicensedPhoto(t) ? null : (
+        (
           <div className="rounded-xl border border-dashed border-[var(--line)] p-4 text-center text-sm">
             <p>ఈ దేవాలయానికి లైసెన్స్ ఉన్న ఫోటో ఇంకా లేదు. తప్పు ఫోటో చూపము.</p>
             <a className="mt-2 inline-block underline" href={photoSearchUrl(t)} target="_blank" rel="noreferrer">Wikimedia Commons లో వెతకండి</a>
@@ -100,10 +101,14 @@ function Detail({ id, photo, onPhoto, onOpen }: { id: string; photo: boolean; on
       ) : (
         <button className={SOFT} onClick={onPhoto}>📷 ఫోటో చూడండి</button>
       )}
-      <div className="grid grid-cols-2 gap-2">
-        <a className={SOFT} href={mapUrl(t)} target="_blank" rel="noreferrer">🗺️ మ్యాప్</a>
-        <a className={GO} href={routeUrl(t)} target="_blank" rel="noreferrer">➡️ దారి</a>
-      </div>
+      {hasDirections(t) ? (
+        <div className="grid grid-cols-2 gap-2">
+          <a className={SOFT} href={mapUrl(t)} target="_blank" rel="noreferrer">🗺️ మ్యాప్</a>
+          <a className={GO} href={routeUrl(t)} target="_blank" rel="noreferrer">➡️ దారి</a>
+        </div>
+      ) : (
+        <div data-no-directions className="text-sm">స్థలం ఖచ్చితం కాకపోవడం వల్ల మ్యాప్, దారి ఇంకా ఇవ్వడం లేదు.</div>
+      )}
       <div>
         <p className="text-sm font-semibold">ఈ జాబితాలలో ఉంది</p>
         <ul className="list-disc pl-5 text-sm">{lists.map((g) => <li key={g.id}>{g.te}</li>)}</ul>

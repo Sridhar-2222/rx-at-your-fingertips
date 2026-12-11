@@ -21,6 +21,13 @@ export const membersOf = (g: DiscoveryGroup): DiscoveryTemple[] =>
 
 export const groupsOfTemple = (id: string): DiscoveryGroup[] => groupsInOrder().filter((g) => g.members.includes(id));
 
+/** The exact canonical ids staged in PR #748 docs/sanatana/staged/records.json for these three lists (fixture, not a prefix). */
+export const CANONICAL_748 = new Set([
+  ...["somnath", "mallikarjuna", "mahakaleshwar", "omkareshwar", "vaidyanath", "bhimashankar", "rameshwaram", "nageshwar", "kashi", "trimbakeshwar", "kedarnath", "grishneshwar"].map((x) => `jl-${x}`),
+  ...[1, 2, 3, 4, 5].map((n) => `pancharama-${n}`),
+  ...Array.from({ length: 18 }, (_, i) => `shakti18-${i + 1}`),
+]);
+
 /** Every group member must exist, no id may repeat in a group, and every temple needs a canonical id from the #748 list. */
 export function validateDiscovery(): string[] {
   const errors: string[] = [];
@@ -34,6 +41,9 @@ export function validateDiscovery(): string[] {
     if (!t.district && t.review !== "pending_list_variant") errors.push(`${t.id}: district missing`);
     if (t.samePlace && !byId.has(t.samePlace)) errors.push(`${t.id}: unknown samePlace ${t.samePlace}`);
   }
+  const gids = DISCOVERY_GROUPS.map((g) => g.id);
+  if (new Set(gids).size !== gids.length) errors.push("two groups share an id");
+  for (const t of DISCOVERY_TEMPLES) if (!CANONICAL_748.has(t.canonical)) errors.push(`${t.id}: ${t.canonical} is not in #748`);
   const canon = DISCOVERY_TEMPLES.map((t) => t.canonical);
   if (new Set(canon).size !== canon.length) errors.push("two temples share a canonical id");
   for (const g of DISCOVERY_GROUPS) {
@@ -50,6 +60,8 @@ export const discoveryCounts = () => ({
   groups: DISCOVERY_GROUPS.length,
   verified: DISCOVERY_TEMPLES.filter((t) => t.review === "verified").length,
   staged: DISCOVERY_TEMPLES.filter((t) => t.review !== "verified").length,
+  // Records at the same physical place (samePlace pairs) count once: 35 records, 31 destinations.
+  destinations: DISCOVERY_TEMPLES.filter((t) => !t.samePlace).length,
 });
 
 // Search words: English and common Telugu spellings people type for the two lists.
@@ -67,6 +79,15 @@ export const STATE_TE: Record<string, string> = {
   Assam: "అస్సాం", "Himachal Pradesh": "హిమాచల్ ప్రదేశ్", Bihar: "బిహార్ బీహార్", "Jammu and Kashmir": "జమ్మూ కశ్మీర్ కాశ్మీర్",
 };
 
+let HAY: Map<string, string> | null = null;
+const haystack = (t: DiscoveryTemple): string => {
+  if (!HAY) HAY = new Map(DISCOVERY_TEMPLES.map((x) => {
+    const lists = groupsOfTemple(x.id).filter((g) => g.kind === "traditional").flatMap((g) => [g.te, g.en, ...(LIST_WORDS[g.id] ?? [])]);
+    return [x.id, norm([x.te, x.en, x.deity, x.state, STATE_TE[x.state] ?? "", x.district, x.locality, x.id, ...lists].join(" "))];
+  }));
+  return HAY.get(t.id) ?? "";
+};
+
 /** Instant, indexed-style search: every word must match the temple's names, place, deity or one of the two traditional lists
  *  (regional and curated group names are left out: "Gujarat and Maharashtra Jyotirlingas" would make a Maharashtra temple match "gujarat"). */
 export function searchTemples(query: string, groupId?: string | null): DiscoveryTemple[] {
@@ -74,17 +95,15 @@ export function searchTemples(query: string, groupId?: string | null): Discovery
   const q = norm(query);
   if (!q) return pool;
   const words = q.split(" ");
-  return pool.filter((t) => {
-    const lists = groupsOfTemple(t.id).filter((g) => g.kind === "traditional").flatMap((g) => [g.te, g.en, ...(LIST_WORDS[g.id] ?? [])]);
-    const hay = norm([t.te, t.en, t.deity, t.state, STATE_TE[t.state] ?? "", t.district, t.locality, t.id, ...lists].join(" "));
-    return words.every((w) => hay.includes(w));
-  });
+  return pool.filter((t) => { const hay = haystack(t); return words.every((w) => hay.includes(w)); });
 }
 
 const enc = encodeURIComponent;
 const place = (t: DiscoveryTemple) => [t.en, t.locality, t.district, t.state, t.state === "Sri Lanka" ? "" : "India"].filter(Boolean).join(", ");
 /** The record itself says its place depends on which list is used: the screen must say so, never present it as settled. */
 export const isListVariant = (t: DiscoveryTemple) => t.review === "pending_list_variant";
+/** Map and directions only for a destination the record does not call ambiguous. */
+export const hasDirections = (t: DiscoveryTemple) => !isListVariant(t);
 /** Another staged record at the same place (Srisailam: Mallikarjuna and Bhramaramba) — one place, many views. */
 export const samePlaceAs = (t: DiscoveryTemple) =>
   DISCOVERY_TEMPLES.filter((o) => o.id !== t.id && (o.id === t.samePlace || o.samePlace === t.id));

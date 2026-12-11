@@ -1,13 +1,13 @@
 import { describe, expect, test } from "bun:test";
 import { DISCOVERY_GROUPS, DISCOVERY_TEMPLES } from "./temple-discovery-data";
-import { discoveryCounts, groupById, groupsInOrder, groupsOfTemple, hasLicensedPhoto, isListVariant, MA_GUDI_NAME, mapUrl, membersOf, photoSearchUrl, STATE_TE, routeUrl, samePlaceAs, searchTemples, templeById, validateDiscovery } from "./temple-discovery";
+import { discoveryCounts, groupById, groupsInOrder, groupsOfTemple, hasDirections, hasLicensedPhoto, isListVariant, CANONICAL_748, MA_GUDI_NAME, mapUrl, membersOf, photoSearchUrl, STATE_TE, routeUrl, samePlaceAs, searchTemples, templeById, validateDiscovery } from "./temple-discovery";
 
 describe("temple discovery slice 1", () => {
   test("data is consistent: members exist, no duplicates, canonical ids unique", () => {
     expect(validateDiscovery()).toEqual([]);
   });
   test("counts are honest: 35 temples, 19 groups, nothing verified or public", () => {
-    expect(discoveryCounts()).toEqual({ temples: 35, groups: 19, verified: 0, staged: 35 });
+    expect(discoveryCounts()).toEqual({ temples: 35, groups: 19, verified: 0, staged: 35, destinations: 31 });
     expect(DISCOVERY_TEMPLES.every((t) => t.public === false)).toBe(true);
     expect(DISCOVERY_GROUPS.every((g) => g.public === false && g.routeVerified === false)).toBe(true);
   });
@@ -70,5 +70,22 @@ describe("temple discovery slice 1", () => {
     expect(samePlaceAs(templeById("vishalakshi-varanasi")!).map((t) => t.id)).toEqual(["kashi-vishwanath"]);
     expect(membersOf(groupById("shiva-shakti-same-place")!).length).toBe(8);
     expect(mapUrl(templeById("shankari-trincomalee")!)).not.toContain("India");
+  });
+
+  test("every canonical id is exactly one of the 35 #748 ids, all used once", () => {
+    expect(CANONICAL_748.size).toBe(35);
+    expect(new Set(DISCOVERY_TEMPLES.map((t) => t.canonical))).toEqual(CANONICAL_748);
+    expect(new Set(DISCOVERY_GROUPS.map((g) => g.id)).size).toBe(DISCOVERY_GROUPS.length);
+  });
+  test("no map or route for a destination the record calls ambiguous", () => {
+    expect(DISCOVERY_TEMPLES.filter((t) => !hasDirections(t)).length).toBe(5);
+    expect(hasDirections(templeById("sharada-kashmir")!)).toBe(false);
+    expect(hasDirections(templeById("srisailam")!)).toBe(true);
+  });
+  test("preview gate is off in the committed build config", async () => {
+    const cfg = await Bun.file(new URL("../../vite.config.ts", import.meta.url)).text();
+    expect(cfg).toContain('process.env["VITE_TEMPLE_DISCOVERY_PREVIEW"] === "on" ? "on" : "off"');
+    const route = await Bun.file(new URL("../routes/temple_.discover.tsx", import.meta.url)).text();
+    expect(route).not.toMatch(/^import .*components\/temple\/discover"/m);
   });
 });

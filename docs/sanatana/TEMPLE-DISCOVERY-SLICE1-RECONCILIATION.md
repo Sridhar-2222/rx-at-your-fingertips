@@ -30,3 +30,14 @@ Shakti Peethas (next slice), voice input, nearby temples, itineraries and route 
 - Search: shakti / peetha / శక్తి / పీఠం words reach only this list; Telugu names for the 9 new states added. Shakti records never match "jyotirlinga".
 - Totals now: 35 staged temples, 19 groups, 0 verified, 0 public, 0 licensed photos, 0 coordinates, 0 measured routes.
 - Not done: field review, licensed photos, coordinates, routes, district checks, any database or bot change.
+
+## Corrections after supervisor review 7634853342
+
+- Preview gate, default OFF: `VITE_TEMPLE_DISCOVERY_PREVIEW` (vite.config.ts) is "off" unless a build sets it to "on". When off, /temple/discover shows only "under review" and a Home link; the list module is not imported and staged names are absent from the build output (`scripts/discovery-gate-check.sh`: default build 0 files, preview build 2). Page has robots noindex.
+- Back on the list goes to the parent /temple/space (no history.back), also on direct entry; Home goes to the same place.
+- Map and route are not offered for the 5 list-variant records.
+- Licensed-photo branch removed: the screen always shows the "no licensed photo yet" note until a photo with licence and attribution exists.
+- Validator checks each canonical id against the exact 35-id #748 fixture and group-id uniqueness.
+- Counts: 35 records, 31 physical destinations (4 same-place pairs).
+- The unconditional "Back / Home always work" text was removed.
+- Still open: Amararama district (Palnadu) and the variant places rest on PR links only, not on authoritative record-level evidence.
