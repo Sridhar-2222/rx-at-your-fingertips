@@ -554,10 +554,17 @@ export async function processRow(id: number, deps0: Deps, env: Env) {
           // Viewing Temple is public. Registered members keep their existing one-time sign-in link.
           // Never enter a stale registration form or unrelated business/jobs workflow just to open the page.
           // Role logging is fire-and-forget: it must never delay or fail the entry.
-          if (deps.roleLog) void Promise.resolve(deps.roleLog(m.from, "devotee")).catch(() => log("role_log_failed", { role: "devotee" }));
-          const user = deps.temple ? await deps.temple.user(m.from).catch(() => null) : null;
+          try { if (deps.roleLog) void Promise.resolve(deps.roleLog(m.from, "devotee")).catch(() => deps.log("role_log_failed", { role: "devotee" })); }
+          catch { deps.log("role_log_failed", { role: "devotee" }); }
+          // Lookups are bounded (1.5 s each): a slow database falls back to the public page instead of stalling the tap.
+          const bounded = <T,>(f: () => Promise<T> | T): Promise<T | null> => new Promise<T | null>((res) => {
+            const t = setTimeout(() => res(null), 1500);
+            const done = (v: T | null) => { clearTimeout(t); res(v); };
+            try { Promise.resolve(f()).then(done, () => done(null)); } catch { done(null); }
+          });
+          const user = deps.temple ? await bounded(() => deps.temple!.user(m.from)) : null;
           const link = user?.registered_at && deps.temple?.webLink
-            ? await deps.temple.webLink(m.from, "space").catch(() => null) : null;
+            ? await bounded(() => deps.temple!.webLink!(m.from, "space")) : null;
           const url = link ?? "https://rx-fingertip.lovable.app/temple/space";
           return [{
             text: lang === "te" ? "🛕 గుడి, యాత్రలు, సనాతన ధర్మం, సర్కిల్స్. కింద నొక్కండి." : "🛕 Temple, pilgrimage, dharma and circles. Tap below.",
@@ -578,7 +585,7 @@ export async function processRow(id: number, deps0: Deps, env: Env) {
         const ai = deps.chemai && !busy && !held.has(m.from) ? await chemistAi(m.from, lang, deps.chemai).catch(() => null) : null;
         const page = ai ?? roleScreen("hm.r.chemist", lang, appUrl);
         if (page) {
-          if (deps.roleLog) await deps.roleLog(m.from, "chemist").catch(() => log("role_log_failed", { role: "chemist" }));
+          if (deps.roleLog) await deps.roleLog(m.from, "chemist").catch(() => deps.log("role_log_failed", { role: "chemist" }));
           if (CHEMIST_DESK_WORD.test(rid)) return page;
           const menu = await hookInner(m, lang).catch(() => null);
           return [...(menu == null ? [] : Array.isArray(menu) ? menu : [menu]), ...page];
@@ -602,7 +609,7 @@ export async function processRow(id: number, deps0: Deps, env: Env) {
       const spec = ROLE_SCREENS[rid];
       if (spec) {
         const role = roleOf(rid)!;
-        if (deps.roleLog) await deps.roleLog(m.from, role).catch(() => log("role_log_failed", { role }));
+        if (deps.roleLog) await deps.roleLog(m.from, role).catch(() => deps.log("role_log_failed", { role }));
         if (deps.entry && (role === "passenger" || role === "employer")) {
           const entryId = role === "passenger" ? "ent.a.p" : "ent.j.e";
           const menu = await hookInner({ ...m, text: entryId }, lang);
