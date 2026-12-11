@@ -19,3 +19,14 @@ somnath→jl-somnath, srisailam→jl-mallikarjuna, mahakaleshwar→jl-mahakalesh
 
 ## Not built yet
 Shakti Peethas (next slice), voice input, nearby temples, itineraries and route providers, saving/sharing, photo licensing pipeline, 100/1000 group expansion, import into the database.
+
+## Slice 2: Ashtadasa Shakti Peethas (owner "Continue with Shakti Peethas slice", 11 Dec 2026)
+
+- Source: PR #748 `docs/sanatana/staged/records.json`, `shakti18-1` … `shakti18-18`. Every record is `unverified` and `hidden` there; here `public: false`.
+- 18 records added. 13 are `pending_field_review`. 5 are `pending_list_variant`, because the record itself says the place depends on which list is used: shakti18-1 (Trincomalee), -3 (Pradyumna Nagaram), -4 (Mysuru / Krauncha), -11 (Jajpur), -18 (Kashmir). The screen shows a "depends on the list" note for these. Districts for -3 and -18 are left empty, not guessed.
+- The list is the Ashtadasa list attributed to Adi Shankara. The 51/52/108 lists differ; none is presented as universal.
+- Groups added, each with member ids, not permutations: `shakti18` (traditional, 18), `shakti18-andhra` (3), `shakti18-telugu-states` (4), `shakti18-maharashtra` (2), `shakti18-up` (2), `shiva-shakti-same-place` (curated, 8).
+- One place, many views: Bhramaramba ↔ Srisailam Mallikarjuna, Mahakali ↔ Mahakaleshwar (Ujjain), Vishalakshi ↔ Kashi Vishwanath, Manikyamba ↔ Draksharama (`samePlace`; links both ways on the detail screen).
+- Search: shakti / peetha / శక్తి / పీఠం words reach only this list; Telugu names for the 9 new states added. Shakti records never match "jyotirlinga".
+- Totals now: 35 staged temples, 19 groups, 0 verified, 0 public, 0 licensed photos, 0 coordinates, 0 measured routes.
+- Not done: field review, licensed photos, coordinates, routes, district checks, any database or bot change.

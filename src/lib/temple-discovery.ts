@@ -29,7 +29,10 @@ export function validateDiscovery(): string[] {
     if (seen.has(t.id)) errors.push(`duplicate temple ${t.id}`);
     seen.add(t.id);
     if (!/^(jl|pancharama|shakti18)-/.test(t.canonical)) errors.push(`${t.id}: no canonical id`);
-    if (!t.state || !t.district) errors.push(`${t.id}: state/district missing`);
+    if (!t.state) errors.push(`${t.id}: state missing`);
+    // A district may be left empty only when the record says the place depends on the list used.
+    if (!t.district && t.review !== "pending_list_variant") errors.push(`${t.id}: district missing`);
+    if (t.samePlace && !byId.has(t.samePlace)) errors.push(`${t.id}: unknown samePlace ${t.samePlace}`);
   }
   const canon = DISCOVERY_TEMPLES.map((t) => t.canonical);
   if (new Set(canon).size !== canon.length) errors.push("two temples share a canonical id");
@@ -53,12 +56,15 @@ export const discoveryCounts = () => ({
 const LIST_WORDS: Record<string, string[]> = {
   "jyotirlinga-12": ["jyotirlinga", "jyotirlingas", "jyotirling", "jyothirlinga", "జ్యోతిర్లింగాలు", "జ్యోతిర్లింగం", "జ్యోతిర్లింగ"],
   "pancharama-5": ["pancharama", "pancharamas", "pancharamalu", "పంచారామాలు", "పంచారామం"],
+  shakti18: ["shakti", "sakthi", "shakthi", "peetha", "peeth", "peetham", "peethas", "ashtadasa", "ammavaru", "devi", "శక్తి", "పీఠం", "పీఠాలు", "అష్టాదశ", "అమ్మవారు"],
 };
 
 /** Telugu spellings people type for the states in the staged lists (English names are in the data itself). */
 export const STATE_TE: Record<string, string> = {
   Gujarat: "గుజరాత్", "Andhra Pradesh": "ఆంధ్రప్రదేశ్ ఆంధ్ర", "Madhya Pradesh": "మధ్యప్రదేశ్ మధ్య ప్రదేశ్", Jharkhand: "ఝార్ఖండ్ జార్ఖండ్",
   Maharashtra: "మహారాష్ట్ర", "Tamil Nadu": "తమిళనాడు", "Uttar Pradesh": "ఉత్తరప్రదేశ్ ఉత్తర ప్రదేశ్", Uttarakhand: "ఉత్తరాఖండ్",
+  "Sri Lanka": "శ్రీలంక", "West Bengal": "పశ్చిమ బెంగాల్ బెంగాల్", Karnataka: "కర్ణాటక", Telangana: "తెలంగాణ", Odisha: "ఒడిశా ఒరిస్సా",
+  Assam: "అస్సాం", "Himachal Pradesh": "హిమాచల్ ప్రదేశ్", Bihar: "బిహార్ బీహార్", "Jammu and Kashmir": "జమ్మూ కశ్మీర్ కాశ్మీర్",
 };
 
 /** Instant, indexed-style search: every word must match the temple's names, place, deity or one of the two traditional lists
@@ -76,7 +82,12 @@ export function searchTemples(query: string, groupId?: string | null): Discovery
 }
 
 const enc = encodeURIComponent;
-const place = (t: DiscoveryTemple) => `${t.en}, ${t.locality}, ${t.district}, ${t.state}, India`;
+const place = (t: DiscoveryTemple) => [t.en, t.locality, t.district, t.state, t.state === "Sri Lanka" ? "" : "India"].filter(Boolean).join(", ");
+/** The record itself says its place depends on which list is used: the screen must say so, never present it as settled. */
+export const isListVariant = (t: DiscoveryTemple) => t.review === "pending_list_variant";
+/** Another staged record at the same place (Srisailam: Mallikarjuna and Bhramaramba) — one place, many views. */
+export const samePlaceAs = (t: DiscoveryTemple) =>
+  DISCOVERY_TEMPLES.filter((o) => o.id !== t.id && (o.id === t.samePlace || o.samePlace === t.id));
 /** Map and directions open Google Maps by NAME. No coordinate or distance is claimed. */
 export const mapUrl = (t: DiscoveryTemple) => `https://www.google.com/maps/search/?api=1&query=${enc(place(t))}`;
 export const routeUrl = (t: DiscoveryTemple) => `https://www.google.com/maps/dir/?api=1&destination=${enc(place(t))}`;

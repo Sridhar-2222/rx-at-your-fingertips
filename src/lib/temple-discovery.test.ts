@@ -1,13 +1,13 @@
 import { describe, expect, test } from "bun:test";
 import { DISCOVERY_GROUPS, DISCOVERY_TEMPLES } from "./temple-discovery-data";
-import { discoveryCounts, groupById, groupsInOrder, groupsOfTemple, hasLicensedPhoto, MA_GUDI_NAME, mapUrl, membersOf, photoSearchUrl, STATE_TE, routeUrl, searchTemples, validateDiscovery } from "./temple-discovery";
+import { discoveryCounts, groupById, groupsInOrder, groupsOfTemple, hasLicensedPhoto, isListVariant, MA_GUDI_NAME, mapUrl, membersOf, photoSearchUrl, STATE_TE, routeUrl, samePlaceAs, searchTemples, templeById, validateDiscovery } from "./temple-discovery";
 
 describe("temple discovery slice 1", () => {
   test("data is consistent: members exist, no duplicates, canonical ids unique", () => {
     expect(validateDiscovery()).toEqual([]);
   });
-  test("counts are honest: 17 temples, 13 groups, nothing verified or public", () => {
-    expect(discoveryCounts()).toEqual({ temples: 17, groups: 13, verified: 0, staged: 17 });
+  test("counts are honest: 35 temples, 19 groups, nothing verified or public", () => {
+    expect(discoveryCounts()).toEqual({ temples: 35, groups: 19, verified: 0, staged: 35 });
     expect(DISCOVERY_TEMPLES.every((t) => t.public === false)).toBe(true);
     expect(DISCOVERY_GROUPS.every((g) => g.public === false && g.routeVerified === false)).toBe(true);
   });
@@ -31,7 +31,7 @@ describe("temple discovery slice 1", () => {
     expect(searchTemples("west godavari").map((t) => t.id).sort()).toEqual(["ksheerarama", "somarama"]);
     expect(searchTemples("maharashtra jyotirlinga").length).toBe(3);
     expect(searchTemples("గుజరాత్").length).toBe(2);
-    expect(searchTemples("మహారాష్ట్ర").length).toBe(3);
+    expect(searchTemples("మహారాష్ట్ర").length).toBe(5);
     expect(searchTemples("xyzzy")).toEqual([]);
     expect(searchTemples("", "pancharama-5").length).toBe(5);
     expect(searchTemples("kashi", "pancharama-5")).toEqual([]);
@@ -51,5 +51,24 @@ describe("temple discovery slice 1", () => {
   });
   test("the devotee section name is exact", () => {
     expect(MA_GUDI_NAME).toBe("మా గుడి – మా దైవం – మా అనుభవాలు");
+  });
+
+  test("Ashtadasa Shakti Peethas: 18 records, one per #748 canonical id, kept apart from Shiva lists", () => {
+    const shakti = membersOf(groupById("shakti18")!);
+    expect(shakti.map((t) => t.canonical).sort()).toEqual(Array.from({ length: 18 }, (_, i) => `shakti18-${i + 1}`).sort());
+    expect(searchTemples("shakti peetha").length).toBe(18);
+    expect(searchTemples("శక్తి పీఠాలు").length).toBe(18);
+    expect(searchTemples("jyotirlinga").some((t) => t.canonical.startsWith("shakti18"))).toBe(false);
+    expect(searchTemples("తెలంగాణ").map((t) => t.id)).toEqual(["jogulamba-alampur"]);
+  });
+  test("list variants are flagged, never presented as settled", () => {
+    const v = DISCOVERY_TEMPLES.filter(isListVariant).map((t) => t.canonical).sort();
+    expect(v).toEqual(["shakti18-1", "shakti18-11", "shakti18-18", "shakti18-3", "shakti18-4"]);
+  });
+  test("one place, many views: Srisailam, Ujjain, Varanasi, Draksharama link both ways", () => {
+    expect(samePlaceAs(templeById("srisailam")!).map((t) => t.id)).toEqual(["bhramaramba-srisailam"]);
+    expect(samePlaceAs(templeById("vishalakshi-varanasi")!).map((t) => t.id)).toEqual(["kashi-vishwanath"]);
+    expect(membersOf(groupById("shiva-shakti-same-place")!).length).toBe(8);
+    expect(mapUrl(templeById("shankari-trincomalee")!)).not.toContain("India");
   });
 });

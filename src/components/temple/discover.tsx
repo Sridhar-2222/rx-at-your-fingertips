@@ -5,7 +5,7 @@ import { useMemo, useState } from "react";
 import { PALETTES } from "@/lib/sanatana";
 import { Card, Empty, GO, SOFT, FIELD, vars } from "./space/space-ui";
 import {
-  DISCOVERY_NAME, discoveryCounts, groupsInOrder, groupsOfTemple, hasLicensedPhoto, mapUrl, photoSearchUrl, routeUrl, searchTemples, templeById, MA_GUDI_NAME,
+  DISCOVERY_NAME, discoveryCounts, groupsInOrder, groupsOfTemple, hasLicensedPhoto, isListVariant, mapUrl, samePlaceAs, photoSearchUrl, routeUrl, searchTemples, templeById, MA_GUDI_NAME,
 } from "@/lib/temple-discovery";
 
 const KIND_TE = { traditional: "సంప్రదాయ జాబితా", regional: "ప్రాంతీయ", curated: "ఎంపిక చేసినది" } as const;
@@ -29,14 +29,14 @@ export function DiscoverPage() {
             <a className="inline-flex min-h-11 items-center rounded-full border border-current/30 px-4 text-sm font-semibold" href="/temple/space">🏠 Temple Circles</a>
           </div>
           <h1 className="mt-3 font-display text-3xl font-bold">{DISCOVERY_NAME}</h1>
-          <p className="mt-1 text-sm opacity-90">ద్వాదశ జ్యోతిర్లింగాలు · పంచారామాలు</p>
+          <p className="mt-1 text-sm opacity-90">జ్యోతిర్లింగాలు · పంచారామాలు · శక్తి పీఠాలు</p>
         </header>
         <main className="space-y-4 px-4 py-4">
           <div data-draft-banner className="rounded-xl border border-dashed border-[var(--line)] px-3 py-2 text-sm">
             సమీక్షలో ఉన్న ప్రాథమిక జాబితా. ఇంకా ఏ వివరమూ ధృవీకరించలేదు ({counts.staged} దేవాలయాలు). ఫోటోలు, దూరాలు ఇవ్వలేదు. · Draft list under review; nothing verified yet.
           </div>
           {open ? (
-            <Detail id={open.id} photo={photo} onPhoto={() => setPhoto(true)} />
+            <Detail id={open.id} photo={photo} onPhoto={() => setPhoto(true)} onOpen={(i) => { setPhoto(false); setOpenId(i); }} />
           ) : (
             <>
               <input
@@ -58,7 +58,7 @@ export function DiscoverPage() {
                       <button className="block w-full rounded-2xl border border-[var(--line)] bg-[var(--card)] p-3 text-left" onClick={() => setOpenId(t.id)}>
                         <span className="block text-lg font-bold">{t.te}</span>
                         <span className="block text-sm opacity-80">{t.en}</span>
-                        <span className="block text-sm">{t.state} · {t.district}</span>
+                        <span className="block text-sm">{[t.state, t.district].filter(Boolean).join(" · ")}</span>
                       </button>
                     </li>
                   ))}
@@ -73,14 +73,23 @@ export function DiscoverPage() {
   );
 }
 
-function Detail({ id, photo, onPhoto }: { id: string; photo: boolean; onPhoto: () => void }) {
+function Detail({ id, photo, onPhoto, onOpen }: { id: string; photo: boolean; onPhoto: () => void; onOpen: (id: string) => void }) {
   const t = templeById(id)!;
   const lists = groupsOfTemple(id);
   return (
     <Card className="space-y-3">
       <h2 className="text-2xl font-bold">{t.te}</h2>
       <p className="text-sm opacity-80">{t.en} · {t.deity}</p>
-      <p>{t.state} · {t.district} · {t.locality}</p>
+      <p>{[t.state, t.district, t.locality].filter(Boolean).join(" · ")}</p>
+      {isListVariant(t) && (
+        <div data-list-variant className="rounded-xl border border-[var(--line)] p-3 text-sm">ఈ పీఠం ఉన్న స్థలం జాబితాను బట్టి మారుతుంది. ఇది ఖచ్చితమని చెప్పడం లేదు.</div>
+      )}
+      {samePlaceAs(t).length > 0 && (
+        <div className="text-sm">
+          <span className="font-semibold">ఇదే క్షేత్రంలో: </span>
+          {samePlaceAs(t).map((o) => <button key={o.id} className="underline" onClick={() => onOpen(o.id)}>{o.te}</button>)}
+        </div>
+      )}
       {photo ? (
         hasLicensedPhoto(t) ? null : (
           <div className="rounded-xl border border-dashed border-[var(--line)] p-4 text-center text-sm">
