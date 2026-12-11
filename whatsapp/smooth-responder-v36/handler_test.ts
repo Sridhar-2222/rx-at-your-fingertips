@@ -607,6 +607,40 @@ Deno.test("fast Temple entry: a slow or failing role log never stalls it; a fail
   } finally { globalThis.fetch = orig; }
 });
 
+Deno.test("fast Temple entry: a synchronous role-log throw and a hanging user lookup still open the public page", async () => {
+  const f = fake();
+  f.deps.roleLog = () => { throw new Error("sync boom"); };
+  f.deps.temple = { user: () => new Promise(() => {}), webLink: async () => "https://x/never" } as unknown as Deps["temple"];
+  const sent: any[] = [];
+  const orig = globalThis.fetch;
+  globalThis.fetch = (async (_u, init) => { sent.push(JSON.parse(String(init?.body))); return new Response('{"messages":[{"id":"t"}]}'); }) as typeof fetch;
+  const live = envOf({ WHATSAPP_APP_SECRET: SECRET, WA_LIVE_SEND: "true", WHATSAPP_ACCESS_TOKEN: "t" });
+  try {
+    f.deps.replyOk = async () => true;
+    const t0 = Date.now();
+    await post(f, body("sync-1", "Hi Temple"), live);
+    for (let i = 0; i < 40 && sent.length === 0; i++) await new Promise((r) => setTimeout(r, 100)); // lookups are bounded at 1.5 s
+    assertEquals(sent.length, 1);
+    assertEquals(sent[0].interactive.action.parameters.url, "https://rx-fingertip.lovable.app/temple/space");
+    assertEquals(Date.now() - t0 < 4000, true); // bounded, not stuck
+  } finally { globalThis.fetch = orig; }
+});
+
+Deno.test("fast entry: a STOP-held number gets nothing from Hi, 0 or the Temple tap", async () => {
+  const sent: any[] = [];
+  const orig = globalThis.fetch;
+  globalThis.fetch = (async (_u, init) => { sent.push(JSON.parse(String(init?.body))); return new Response('{"messages":[{"id":"h"}]}'); }) as typeof fetch;
+  const live = envOf({ WHATSAPP_APP_SECRET: SECRET, WA_LIVE_SEND: "true", WHATSAPP_ACCESS_TOKEN: "t" });
+  try {
+    for (const [i, w] of ["Hi", "0", "Hi Temple"].entries()) {
+      const f = fake(); f.deps.replyOk = async () => true;
+      f.deps.guard = { check: () => Promise.resolve("ok"), held: () => Promise.resolve(true) };
+      await post(f, body(`held-${i}`, w), live);
+    }
+    assertEquals(sent.length, 0);
+  } finally { globalThis.fetch = orig; }
+});
+
 Deno.test("fast entry: 0, Menu and మెనూ open the role list; another role's tap is NOT taken by the early branch", async () => {
   const sent: any[] = [];
   const orig = globalThis.fetch;
