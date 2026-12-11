@@ -646,3 +646,24 @@ Deno.test("fast Temple entry: a slow or failing role log never stalls it; a fail
     assertEquals(sent[0].interactive.action.parameters.display_text, "Temple తెరవండి");
   } finally { globalThis.fetch = orig; }
 });
+
+Deno.test("fast entry: 0, Menu and మెనూ open the role list; another role's tap is NOT taken by the early branch", async () => {
+  const sent: any[] = [];
+  const orig = globalThis.fetch;
+  globalThis.fetch = (async (_url, init) => { sent.push(JSON.parse(String(init?.body))); return new Response('{"messages":[{"id":"m"}]}'); }) as typeof fetch;
+  const live = envOf({ WHATSAPP_APP_SECRET: SECRET, WA_LIVE_SEND: "true", WHATSAPP_ACCESS_TOKEN: "t" });
+  try {
+    for (const [i, w] of ["0", "Menu", "మెనూ"].entries()) {
+      const f = fake(); f.deps.replyOk = async () => true;
+      await post(f, body(`menu-${i}`, w), live);
+    }
+    assertEquals(sent.length, 3);
+    for (const m of sent) assertEquals(m.interactive.type, "list");
+    // a chemist tap is not taken by the Temple early branch
+    const f = fake(); const c = counting(); f.deps.ops = c.ops; f.deps.replyOk = async () => true;
+    const tap = JSON.stringify({ entry: [{ changes: [{ value: { metadata: { phone_number_id: "1" }, messages: [{ id: "chem-tap", from: "919000000001", type: "interactive", interactive: { type: "list_reply", list_reply: { id: "hm.r.chemist", title: "Chemist" } } }] } }] }] });
+    await post(f, tap, live);
+    const temple = sent.slice(3).filter((m) => String(m.interactive?.action?.parameters?.url ?? "").includes("/temple/space"));
+    assertEquals(temple.length, 0); // the chemist tap never gets the Temple button
+  } finally { globalThis.fetch = orig; }
+});
