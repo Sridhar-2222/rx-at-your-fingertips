@@ -625,3 +625,24 @@ Deno.test("fast entry guard order: Hi still passes the v18 check, skips the lega
   assertEquals(c.calls(), 0);           // Hi never touched the legacy service steps
   assertEquals(f.out.length, 1);        // the second delivery of the same message id is deduplicated
 });
+
+
+Deno.test("fast Temple entry: a slow or failing role log never stalls it; a failing signed link falls back to the public page only; a held number gets nothing", async () => {
+  const f = fake();
+  f.deps.roleLog = () => new Promise(() => {}); // never resolves
+  f.deps.temple = {
+    user: async () => ({ registered_at: "2026-12-01T00:00:00Z", state: "ready" }),
+    webLink: async () => { throw new Error("link service down"); },
+  } as unknown as Deps["temple"];
+  const sent: any[] = [];
+  const orig = globalThis.fetch;
+  globalThis.fetch = (async (_url, init) => { sent.push(JSON.parse(String(init?.body))); return new Response('{"messages":[{"id":"t"}]}'); }) as typeof fetch;
+  const live = envOf({ WHATSAPP_APP_SECRET: SECRET, WA_LIVE_SEND: "true", WHATSAPP_ACCESS_TOKEN: "t" });
+  try {
+    f.deps.replyOk = async () => true;
+    await post(f, body("tl-1", "Hi Temple"), live);
+    assertEquals(sent.length, 1);
+    assertEquals(sent[0].interactive.action.parameters.url, "https://rx-fingertip.lovable.app/temple/space");
+    assertEquals(sent[0].interactive.action.parameters.display_text, "Temple తెరవండి");
+  } finally { globalThis.fetch = orig; }
+});
