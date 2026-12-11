@@ -15,7 +15,7 @@ The owner's approval is needed for every production deployment, migration and pu
 5. **Repo loader file follows live.** `whatsapp/smooth-responder-v36/loader/index.js` must carry the live
    constants within one PR after a deploy.
 
-## Reserved: bot v113 (X session, 11 Dec 2026): v112 + PR #773 fixes only (source = v112 commit d57ab47b + #773 patch; no shop-hours code). Row v113_b64 sha d814582d…1b1b, client "Xg", md5 0e0fea39799df7728d71f70bebc9a204. Rollback v112 = v112_b64 (sha c67a8a24…82ad), v111 = version 171. Owner "deploy." in chat 11 Dec 2026. Becomes live when deployed.
+## Reserved: bot v113 (X session, 11 Dec 2026): v112 + PR #773 fixes only (source = v112 commit d57ab47b + #773 patch; no shop-hours code). Row v113_b64 sha (of the decoded code) 225976a2…f9fc, client "Xg", md5 0e0fea39799df7728d71f70bebc9a204. Rollback v112 = v112_b64 (sha c67a8a24…82ad), v111 = version 171. Owner "deploy." in chat 11 Dec 2026. LIVE 11 Dec 2026 = smooth-responder version 175 (first deploy, version 173, pinned the hash of the compressed bytes by mistake and failed to boot; rolled back to v112 as version 174 within a minute, then redeployed correctly). Endpoint checks 403/401. Not yet checked on a phone.
 
 ## Reserved: bot v112 (X session, 11 Dec 2026): v111 + fast entry (PR #766 commits + #770 fixes; no shop-hours code): Hi/0/Menu answered by the role list before legacy steps, Temple tap opens /temple/space at once, role log fire-and-forget, button "Temple తెరవండి". Row v112_b64 sha c67a8a24…82ad, client "Xg", md5 d0b3db4c5acc4897f6ba219c15b46e0c. Rollback v111 = smooth-responder version 171 (v111_b64, sha 70b435c5…3b53). Owner OK in chat 11 Dec 2026. Becomes "live" when deployed.
 
