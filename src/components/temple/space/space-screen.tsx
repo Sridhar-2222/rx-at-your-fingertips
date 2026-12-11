@@ -5,7 +5,7 @@
 import { topicOf } from "@/lib/sanatana-topics";
 import { defaultTemple, keepTemplePick, readTemplePick } from "@/lib/temple-pick";
 import { wearRoleApp } from "@/lib/role-apps";
-import { Component, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { Component, lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { browse, claim, keepKey, readKey } from "@/lib/temple";
 import { pushTrace, redact, saveNext, takeNext, traceEnabled, upcomingSpecial, validTemple, type AuthState } from "@/lib/temple-entry";
@@ -60,6 +60,9 @@ import { CentralHelpPanel, LibrarySearch, LocationShare, RolesPanel, SignInBox, 
 import { CircleCard } from "./space-circle";
 import { AskTemple } from "./space-ask";
 import { GroupsView } from "./space-groups";
+
+// Unreviewed texts are development-only; production builds must not expose the reader.
+const ParayanaPreview = import.meta.env.DEV ? lazy(() => import("./space-parayana").then(m => ({ default: m.ParayanaPreview }))) : null;
 
 const TEMPLE_VIEWS: View[] = [
   "temples",
@@ -376,6 +379,7 @@ export function SpaceScreen() {
               }}
             >
               {doorOf(view) && <DoorView door={doorOf(view)!} go={go} />}
+              {view === "mytemple" && ParayanaPreview && <Suspense fallback={<p>పాఠాలు తెరుస్తున్నాం…</p>}><ParayanaPreview /></Suspense>}
               {view === "temples" && <TemplesView pub={pub} go={go} keyId={key} temples={temples.data?.temples ?? []} act={act} />}
               {view === "kshetras" && (
                 <TemplesView pub={pub} go={go} keyId={key} temples={temples.data?.temples ?? []} act={act} initial="national" />
