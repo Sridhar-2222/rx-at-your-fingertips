@@ -85,3 +85,5 @@ The owner's approval is needed for every production deployment, migration and pu
 | 7 Dec 2026 ~17:52 | Migration temple_updates_repeats (repo file 20261207140000, ledger 20261207122229) + publish 5d1b5103 | Sanatani session (🟤 SX) | "Apply బ్యాచ్3 / Publish" |
 | 7 Dec 2026 ~11:56 | Bot v101 live (work card, Business door) | Jobs session | "make bot v101" |
 | 6 Dec 2026 | Bot v100 live (job doors to /work/me, /work/hire) | Jobs session | "Deploy bot V100" |
+
+## Live: bot v114 (12 Dec 2026): v113 + fun circles (JOIN code, INVITE number, Hi offer, NO INVITES; PR #783 + migration 20261212100000, applied 12 Dec 2026). Built on the v113 source: the shop-hours and chatflow code on main is NOT in it. Row v114_b64 (243,752 chars, md5 3bc24629e22565670d9c59edade258b2), decoded sha b823ce23…acc42, client "nw". LIVE = smooth-responder version 176 (owner "publish bot v114"). Endpoint checks 403/401/403. Not yet checked on a phone. Rollback v113 = v113_b64 (sha 225976a2…f9fc, "Xg").
