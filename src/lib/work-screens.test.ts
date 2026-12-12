@@ -26,3 +26,16 @@ describe("Back stays inside the screens", () => {
     expect(parentOf("15")).toBe("01");
   });
 });
+
+describe("buttons reach real work", () => {
+  it("every button on screens 03-32 either opens a screen or the chat", async () => {
+    const { chatWordFor } = await import("./work-screens");
+    for (const s of SCREENS.filter((x) => Number(x.id) >= 3))
+      for (const btn of s.buttons) expect(Boolean(btn.to || chatWordFor(s.id))).toBe(true);
+  });
+  it("chat words are the live bot's words", async () => {
+    const { SCREEN_CHAT } = await import("./work-screens");
+    const words = new Set(Object.values(SCREEN_CHAT));
+    expect([...words].sort()).toEqual(["Hi I need a worker", "Hi business", "Hi business opportunities", "Hi employer", "ఉద్యోగం కావాలి", "నాకు పని కావాలి"].sort());
+  });
+});
