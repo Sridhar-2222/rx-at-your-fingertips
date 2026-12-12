@@ -86,9 +86,11 @@ const ROLE_NAMES: Record<string, string[]> = {
   "hm.r.mychemist": ["my chemist", "mychemist", "నా కెమిస్ట్", "నా మెడికల్ షాప్"],
   "hm.r.youth": ["youth", "circles", "youth circle", "యువత", "సర్కిల్స్"],
   "hm.r.needworker": ["need worker", "need a worker", "i need a worker", "పనివారు కావాలి", "పని అవసరం", "मजदूर चाहिए"],
-  "hm.r.worker": ["i want work", "want work", "daily work", "నాకు పని కావాలి", "పని కావాలి", "కూలీ పని",
-    "job seeker", "jobseeker", "job", "jobs", "ఉద్యోగార్థి", "ఉద్యోగం కావాలి", "ఉద్యోగాలు / పని కొరకు", "ఉద్యోగాలు/పని కొరకు",
-    "मुझे काम चाहिए", "काम चाहिए", "work"],
+  "hm.r.worker": ["i want work", "want work", "daily work", "worker", "నాకు పని కావాలి", "పని కావాలి", "కూలీ పని", "పనివారు",
+    "ఉద్యోగాలు / పని కొరకు", "ఉద్యోగాలు/పని కొరకు", "मुझे काम चाहिए", "काम चाहिए", "work"],
+  // v126 (owner, 12 Dec 2026: page and bot menu the same): job seekers have their own row.
+  "hm.r.job": ["job seeker", "jobseeker", "job", "jobs", "i want a job", "ఉద్యోగార్థి", "ఉద్యోగం కావాలి"],
+  "hm.r.bizopp": ["business opportunities", "business opportunity", "వ్యాపార అవకాశాలు", "వ్యాపార అవకాశం"],
 };
 /** "Hi <name>" → the Hi-list row id it stands for, else null. Emoji and end marks are ignored. */
 export function roleFromWords(text: string | undefined | null): string | null {
@@ -97,7 +99,7 @@ export function roleFromWords(text: string | undefined | null): string | null {
   const rest = t.replace(GREETING, "").replace(/\p{Extended_Pictographic}|\uFE0F/gu, "").replace(/[.!?।,]+$/u, "").replace(/\s+/g, " ").trim().toLowerCase();
   if (!rest) return null;
   if (isChemAi(rest)) return CHEM_AI_ROW in HOME_ROWS ? CHEM_AI_ROW : null;
-  for (const [id, names] of Object.entries(ROLE_NAMES)) if (id in HOME_ROWS && names.includes(rest)) return id;
+  for (const [id, names] of Object.entries(ROLE_NAMES)) if ((id in HOME_ROWS || id in WORK_ROWS) && names.includes(rest)) return id;
   return null;
 }
 /** v89 (owner, 5 Dec 2026: "create all"): each role's own picture on top of its screen button (public files in /posters; no personal data). */
@@ -126,8 +128,15 @@ export const WORK_ROWS: Record<string, [string, string, string, string]> = {
   "hm.r.needworker": HOME_ROWS["hm.r.needworker"],
   "hm.r.employer": ["🏢 ఉద్యోగం ఇస్తాను", "🏢 I give jobs", "ఉద్యోగం పోస్ట్ చేయండి", "Post a job"],
   "hm.r.business": HOME_ROWS["hm.r.business"],
+  // v126 (owner, 12 Dec 2026: "make sure business opportunities. Mention it"): shown now, honestly marked coming soon.
+  "hm.r.bizopp": ["💡 వ్యాపార అవకాశాలు", "💡 Biz opportunities", "కొనేవారు, అమ్మేవారు, భాగస్వాములు · త్వరలో", "Buyers, sellers, partners · coming soon"],
   "hm.sos": ["🚨 అత్యవసరం", "🚨 Emergency", "108 అంబులెన్స్, పోలీస్, ఫైర్", "108 ambulance, police, fire"],
 };
+/** v126: business opportunities is not built yet: say so plainly and point to what works today. */
+export const bizOppOut = (lang: Lang): Out => ({ text: T(lang,
+  "💡 వ్యాపార అవకాశాలు త్వరలో వస్తున్నాయి: కొనేవారు, అమ్మేవారు, భాగస్వాములు ఒకరినొకరు కలుసుకునే చోటు.\n\nఇప్పటికి మీ షాప్ / బిజినెస్ కోసం 'Hi business' పంపండి. మెనూ కోసం Hi పంపండి.",
+  "💡 Business opportunities is coming soon: a place where buyers, sellers and partners meet.\n\nFor now, send 'Hi business' for your shop or business. Send Hi for the menu.") });
+
 /** v125: emergency numbers only (national numbers; nothing stored, nothing asked). */
 export const sosOut = (lang: Lang): Out => ({ text: T(lang,
   "🚨 అత్యవసరం — వెంటనే call చేయండి:\n\n🚑 అంబులెన్స్: 108\n🤰 తల్లి-బిడ్డ అంబులెన్స్: 102\n👮 పోలీస్: 100\n🔥 ఫైర్: 101\n📞 అన్నింటికీ ఒకటే: 112\n👩 మహిళల సహాయం: 181\n\nనంబర్ మీద నొక్కితే call అవుతుంది.",

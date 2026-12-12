@@ -63,7 +63,7 @@ import { chemistAi, wantsChemAi, type ChemAiOps } from "./chemai.ts";
 import { type BizBotOps } from "./bizbot.ts"; // v105: bizOpen / handleBizBot kept in bizbot.ts but no longer called (X1)
 /** v105 (X1): v102 Business menu button ids that may still sit in old chats. */
 const BIZ_OLD_TAP = /^biz\.(menu|cat|catlink|ord|kh|sh|help|[por]\.[0-9a-f-]{36})$/;
-import { CHEMIST_DESK_WORD, CHEMIST_MENU_WORD, ROLE_SCREENS, appScreen, familyScreen, homeMenu, homeTap, nityaScreen, roleFromWords, roleOf, roleScreen, screenButton, sosOut } from "./homemenu.ts";
+import { CHEMIST_DESK_WORD, CHEMIST_MENU_WORD, ROLE_SCREENS, appScreen, familyScreen, homeMenu, homeTap, nityaScreen, roleFromWords, roleOf, roleScreen, screenButton, sosOut, bizOppOut } from "./homemenu.ts";
 import { handleRoleMenu, rowTap, type RoleMenuOps } from "./rolemenu.ts";
 import { cleanBody, hostsFrom } from "./chatonly.ts";
 import { handleClasses, type LtOps } from "./classes.ts";
@@ -581,6 +581,7 @@ export async function processRow(id: number, deps0: Deps, env: Env) {
         // v125: work menu rows — qualified / professional jobs and emergency numbers.
         if (rid === "hm.r.job" && deps.pani) return held.has(m.from) ? null : [jobsMenu(lang)];
         if (rid === "hm.sos") return [sosOut(lang)];
+        if (rid === "hm.r.bizopp") return [bizOppOut(lang)];
         if (rid === "hm.r.needworker" && deps.need) {
           if (held.has(m.from)) return null;
           const nd = await handleNeed({ ...m, text: NB.start }, lang, deps.need).catch((e) => { deps.log("need_error", { e: String((e as Error)?.message ?? e).slice(0, 120) }); return undefined; });
