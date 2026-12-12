@@ -2,6 +2,7 @@
 // and runs it ONLY if its SHA-256 matches the hash pinned below, so a changed row can
 // never run as the bot. To switch versions: change CODE_ID, CODE_SHA256 and CLIENT_NAME
 // together and redeploy this file.
+// v115 = v114 + JOIN falls through for shop codes, Hi offer before role list, "circle reels|comedy|bhakti|dance|photos|food|travel". Rollback to v114: CODE_ID "v114_b64", CODE_SHA256 b823ce234c3353b10566a09ec36317f88236f00b44d59ebae4c95718d88acc42, CLIENT_NAME "nw".
 // v114 = v113 + fun circles: JOIN <code>, INVITE <number> (saved only, nothing sent), Hi offer, NO INVITES (PR #783; migration 20261212100000 applied 12 Dec 2026). Built on the v113 source, so the shop-hours and chatflow code now on main is NOT in it. Owner "publish bot v114" 12 Dec 2026. Rollback to v113: CODE_ID "v113_b64", CODE_SHA256 "225976a272fe90749634ed93613ef5d8c8f59a400cd5a03dafb93b7f2ccbf9fc", CLIENT_NAME "Xg".
 // v113 = v112 + fix: role-log catch used an undefined log (would crash the Temple tap); Temple lookups bounded 1.5 s (PR #773). Owner "deploy." 11 Dec 2026. Rollback to v112: CODE_ID "v112_b64", CODE_SHA256 "c67a8a24915000758eab94b4be7f28a019f3e20f2593c0cb00c842b68fc882ad", CLIENT_NAME "Xg".
 // v112 = v111 + fast entry (PR #766 + #770): Hi/0/Menu answered by the role list before the legacy service steps; Temple tap opens /temple/space at once (registered members keep their signed link; role log never delays it); button "Temple తెరవండి". Owner OK to deploy in chat 11 Dec 2026. Rollback to v111: CODE_ID "v111_b64", CODE_SHA256 "70b435c55b60b527fb0d9bbaecf5c42c54665372dd4d8f1a28e9e7179bd46b53", CLIENT_NAME "Xg" (smooth-responder version 171).
@@ -196,9 +197,9 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 // v66 = v65 + a named screen button after each Hi-list tap (kids, auto, temple, circle). Rollback to v65: CODE_ID "v65_b64", CODE_SHA256 "671073c49e63f376740bbb031842b4aaa8c0e72abe0573ea0b700bf40d658366", CLIENT_NAME "Bm".
 // v65 = v64 + Family Safety row (hm.family). Rollback to v64: CODE_ID "v64_b64", CODE_SHA256 "1c294c535b4fd0973264f1c476990026f5a86869513c9091194ad6c840e1682a", CLIENT_NAME "Nm".
 // v64 = v63 + Nitya Bhakti button (Hi list hm.nitya, typed NITYA, Temple menu). Rollback to v63: CODE_ID "v63_b64", CODE_SHA256 "a33987eb460b3981447127aa35b8f461e602245a6679df4b70782f78c5d1c78d", CLIENT_NAME "Cm".
-const CODE_ID = "v114_b64";
+const CODE_ID = "v115_b64";
 const CODE_SHA256 = "d814582df644147fb0654e729a1cd2e6a825d61d7f1917f75af28cd994071b1b";
-const CLIENT_NAME = "nw"; // the bundle's local name for createClient (v70: Km, v71: ah; earlier: v29e: eo, v30: uo, v31: co, v32: Oo, v33: Wo, v34: es, v35: Bs, v36: pa, v36b: ha, v36c: ga, v36d: ba, v37: Ka, v38: bu, v39: bu, v40: Vu, v41: Xu, v42: gc, v43: Zc, v44: Gl, v45: Gl, v46: Vl, v47: Id, v48: zd, v49: Vd, v50: Qd, v50b: ep, v51: Dp, v51b: Mp, v51c: Mp, v52: tm)
+const CLIENT_NAME = "ow"; // the bundle's local name for createClient (v70: Km, v71: ah; earlier: v29e: eo, v30: uo, v31: co, v32: Oo, v33: Wo, v34: es, v35: Bs, v36: pa, v36b: ha, v36c: ga, v36d: ba, v37: Ka, v38: bu, v39: bu, v40: Vu, v41: Xu, v42: gc, v43: Zc, v44: Gl, v45: Gl, v46: Vl, v47: Id, v48: zd, v49: Vd, v50: Qd, v50b: ep, v51: Dp, v51b: Mp, v51c: Mp, v52: tm)
 function fail(msg) {
   console.error("boot_failed", msg);
   Deno.serve(() => new Response("boot_failed", { status: 500 }));
