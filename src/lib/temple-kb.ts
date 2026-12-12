@@ -39,8 +39,14 @@ export const kbEdit = <R>(key: string, op: string, args: Record<string, unknown>
 export const expFeed = (args: Record<string, unknown> = {}) => rpc<Experience[]>("temple_exp_feed", { p_args: args });
 export const expDo = <R>(key: string, op: string, args: Record<string, unknown> = {}) => rpc<R>("temple_exp_do", { p_token: key, p_op: op, p_args: args });
 
+export const SOON_TE = "ఈ విభాగం త్వరలో ప్రారంభమవుతుంది 🙏";
+/** True when the database functions are not there yet (migration not applied on this project). */
+export const notReady = (e: unknown) =>
+  /PGRST202|Could not find the function|function public\.temple_(kb|exp)_\w+.* does not exist/i.test(String((e as { message?: string })?.message ?? e));
 export function kbErr(e: unknown): string {
   const m = String((e as { message?: string })?.message ?? e);
+  // The site may be published before the database part (20261212233000) is applied: say "soon", not "error".
+  if (notReady(e)) return SOON_TE;
   if (/not_signed_in/.test(m)) return "ముందు WhatsApp నుండి Temple తెరిచి సైన్ ఇన్ అవ్వండి";
   if (/not_editor/.test(m)) return "ఇది కేంద్ర ఎడిటర్లకు మాత్రమే";
   if (/source_needed/.test(m)) return "అధికారిక మూలం (వెబ్ లింక్ లేదా పుస్తకం పేరు) రాయండి";

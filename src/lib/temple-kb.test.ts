@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { DOORS, TITLES, VIEWS } from "./sanatana";
-import { MA_GUDI_NAME, STOPS_PER_LEG, expArgs, expProblem, mapUrl, photoSearchUrl, routeLegs, type ExperienceForm, type KbPlace } from "./temple-kb";
+import { MA_GUDI_NAME, SOON_TE, kbErr, notReady, STOPS_PER_LEG, expArgs, expProblem, mapUrl, photoSearchUrl, routeLegs, type ExperienceForm, type KbPlace } from "./temple-kb";
 
 const place = (id: string, extra: Partial<KbPlace> = {}): KbPlace => ({
   id, name_te: id, name_en: `Temple ${id}`, deity_te: null, deity_en: null, state_te: null, state_en: "Telangana", district_en: "Jagtial",
@@ -67,5 +67,15 @@ describe("knowledge build", () => {
     const pending = readFileSync("supabase/tests/pending-migrations.txt", "utf8");
     expect(pending).toContain("20261212233000_temple_knowledge.sql");
     expect(pending).toContain("20261212233100_temple_knowledge_seed.sql");
+  });
+});
+
+describe("before the database part is applied", () => {
+  test("a missing function reads as 'coming soon', other errors stay as they are", () => {
+    const missing = new Error("Could not find the function public.temple_exp_feed(p_args) in the schema cache");
+    expect(notReady(missing)).toBe(true);
+    expect(kbErr(missing)).toBe(SOON_TE);
+    expect(notReady(new Error("not_signed_in"))).toBe(false);
+    expect(kbErr(new Error("too_many_today"))).toMatch(/5/);
   });
 });
