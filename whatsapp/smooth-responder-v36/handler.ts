@@ -75,7 +75,7 @@ import { FAILED as CIRCLE_FAILED, handleCircle, type CircleMe, type CircleOps } 
 import { handleJobZone, type JzOps } from "./jobzone.ts";
 import { AUTO_PAUSED } from "./homemenu.ts";
 import { planEntry, roleMenu, employerAppOut, HI_WORDS, MENU_WORDS, needsPref, RUN_WORD, driverNotReady, jobPageOut, JOB_PAGE, businessOut, BUSINESS_PAGE, chemistOut, CHEMIST_PAGE, shopStatusLines, type ShopHoursRow, homeOut, HOME_PAGE, type EntryPref } from "./entry.ts";
-import { FAILED as IC_FAILED, POSTED as IC_POSTED, handleCircles, type IcMe, type IcOps } from "./circles.ts";
+import { FAILED as IC_FAILED, POSTED as IC_POSTED, handleCircles, helloOffer, isHello, type IcMe, type IcOps } from "./circles.ts";
 import { handleTemple, type TempleOps, type TEvent, type Temple, type TUser } from "./temple.ts";
 import { EMERGENCY_TYPES, handleCare, type CareOps, type Hospital } from "./care.ts";
 /** v36: district names of the hospital directory, read once per warm instance. */
@@ -373,6 +373,8 @@ export async function processRow(id: number, deps0: Deps, env: Env) {
       // A database problem here steps aside and the rest of the bot answers as before.
       if (deps.entry && !m.media && (m.kind === "text" || m.kind === "interactive" || m.kind === "button")) {
         const txt = m.text.trim();
+        // v115: a number a friend saved gets the circle invite on its first Hi, before the role list answers.
+        if (icircles && isHello(txt)) { const off = await helloOffer(lang, icircles, m.from); if (off) return off; }
         const pref = needsPref(txt) ? await deps.entry.get(m.from).catch(() => null) : null;
         const ride = /^(auto|🛺|ఆటో|ఆటొ|ఆటో కావాలి)$/iu.test(txt) && deps.autos ? !!(await deps.autos.open(m.from).catch(() => null)) : false;
         const jw = /^(jobs?|ఉద్యోగాలు|ఉద్యోగం|జాబ్స్|జాబ్|naukri|hi|hello|hey|hai|hii|namaste|నమస్తే|హాయ్|హలో|switch|change|మార్చు|మార్చండి)$/iu.test(txt) ? await jobsFirst(m, deps).catch(() => false) : false;

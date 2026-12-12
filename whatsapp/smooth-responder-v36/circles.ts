@@ -155,6 +155,8 @@ const JOIN_CODE = /^join\s+([A-HJ-NP-Z2-9]{8})$/i;
 const INVITE = /^(?:invite|ఆహ్వానించు)\s+(\+?[\d\s-]{10,16})$/iu;
 const NO_INVITES = /^(no invites?|ఆహ్వానాలు వద్దు)$/iu;
 const HELLO = /^(hi|hello|hey|హాయ్|హలో)$/iu;
+const CIRCLE_WORD = /^(?:circle|సర్కిల్)\s+(reels|comedy|bhakti|dance|photos|food|travel)$/iu;
+export const isHello = (text: string) => HELLO.test(text.trim());
 const LINK = /https:\/\/\S+/i;
 const VIDEO_SITE = /^https:\/\/((www|m)\.)?(youtube\.com|youtu\.be|instagram\.com|facebook\.com|fb\.watch|sharechat\.com|mojapp\.in)\/\S*$/i;
 const wa = (phone: string) => `https://wa.me/${phone.replace(/\D/g, "")}`;
@@ -363,7 +365,18 @@ export async function handleCircles(m: Inbound, lang: Lang, ops: IcOps, now = Da
       homeOut(lang, r.circle, await ops.home(n).catch(() => null), now)];
   };
   const jc = JOIN_CODE.exec(raw);
-  if (jc && ops.joinCode) return joined(await ops.joinCode(n, jc[1]!.toUpperCase()));
+  if (jc && ops.joinCode) {
+    const r = await ops.joinCode(n, jc[1]!.toUpperCase());
+    // Not one of our circle codes: a shop's 8-character join code looks the same, so let the rest of the bot try it.
+    if (r.reason === "bad_code") return undefined;
+    return joined(r);
+  }
+  // A circle's own word: "circle reels", "circle comedy"… opens that circle (join if new).
+  const cw = CIRCLE_WORD.exec(raw);
+  if (cw) {
+    const row = (await ops.list(n)).find((x) => x.code === cw[1]!.toLowerCase());
+    if (row) return joined(await ops.pick(n, row.n));
+  }
   const inv = INVITE.exec(raw);
   if (inv && ops.invite) {
     const r = await ops.invite(n, inv[1]!);
@@ -377,13 +390,6 @@ export async function handleCircles(m: Inbound, lang: Lang, ops: IcOps, now = Da
     return [{ text: T(lang, "✅ సరే. మీ నంబర్ ని ఎవరూ ఇక ఆహ్వానించలేరు.", "✅ Done. Nobody can invite your number any more.") }];
   }
   if (t === IB.joinInv && ops.joinInvite) return joined(await ops.joinInvite(n));
-  if (HELLO.test(t) && ops.hello) {
-    const h = await ops.hello(n).catch(() => null);
-    if (h?.ok && h.circle) return [{
-      text: T(lang, `👋 ${h.from_name ?? "మీ ఫ్రెండ్"} మిమ్మల్ని ${h.circle.name_te} సర్కిల్ కి ఆహ్వానించారు. చేరతారా?\n(మెనూ కోసం MENU పంపండి)`,
-        `👋 ${h.from_name ?? "A friend"} invited you to ${h.circle.name_en}. Join?\n(Send MENU for the menu)`),
-      buttons: [{ id: IB.joinInv, title: T(lang, "✅ చేరతాను", "✅ Join") }] }];
-  }
   const pick = PICK.exec(t);
   const ans = ANSWER.exec(t);
   const btn = (Object.values(IB) as string[]).includes(t);
@@ -581,4 +587,19 @@ export async function handleCircles(m: Inbound, lang: Lang, ops: IcOps, now = Da
   }
 
   return undefined;
+}
+
+/** v115: "Hi" from a number a friend saved: offer the circle once. Called by the handler before the role list answers Hi,
+ *  bounded to 1.2 s so a slow database never delays Hi. Any problem = no offer (undefined). */
+export async function helloOffer(lang: Lang, ops: IcOps, n: string): Promise<Out[] | undefined> {
+  if (!ops.hello) return undefined;
+  const h = await Promise.race([
+    ops.hello(n).catch(() => null),
+    new Promise<null>((r) => setTimeout(() => r(null), 1200)),
+  ]);
+  if (!h?.ok || !h.circle) return undefined;
+  return [{
+    text: T(lang, `👋 ${h.from_name ?? "మీ ఫ్రెండ్"} మిమ్మల్ని ${h.circle.name_te} సర్కిల్ కి ఆహ్వానించారు. చేరతారా?\n(మెనూ కోసం MENU పంపండి)`,
+      `👋 ${h.from_name ?? "A friend"} invited you to ${h.circle.name_en}. Join?\n(Send MENU for the menu)`),
+    buttons: [{ id: IB.joinInv, title: T(lang, "✅ చేరతాను", "✅ Join") }] }];
 }
