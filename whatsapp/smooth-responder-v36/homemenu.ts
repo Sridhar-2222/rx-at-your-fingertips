@@ -45,7 +45,7 @@ export const HOME_ROWS: Record<string, [string, string, string, string]> = {
   "hm.r.devotee": ["🛕 Temple", "🛕 Temple", "గుడి, యాత్రలు, సనాతన ధర్మం, సర్కిల్స్", "Temple, pilgrimage, dharma, circles"],
   "hm.r.pujari": ["🪔 పూజారి", "🪔 Pujari", "గుడి సేవలు, ప్రకటనలు", "Temple services, notices"],
   // v101 (owner, 7 Dec 2026): the owner's names for the two job doors, plus the Business door.
-  "hm.r.jobseeker": ["💼 ఉద్యోగాలు / పని కొరకు", "💼 Jobs", "ఉద్యోగం వెతకండి", "Find a job"],
+  // v117 (owner, 12 Dec 2026): the old job-seeker row is gone; workers get only the simple tap flow (👷 row below).
   "hm.r.employer": ["🏢 ఉద్యోగాలు ఇచ్చేవారు", "🏢 Employers", "ఉద్యోగం ఇవ్వండి", "Post a job"],
   // v116 (owner, 12 Dec 2026): daily work for workers with no qualifications, all in chat by taps (pani.ts). No screen.
   "hm.r.worker": ["👷 నాకు పని కావాలి", "👷 I want work", "రోజు కూలీ పని: నొక్కితే చాలు", "Daily work: just tap"],
@@ -58,7 +58,6 @@ export const ROLE_SCREENS: Record<string, { path: string; word?: string; label: 
   "hm.r.devotee": { path: "/temple/space", word: "SANATANA", label: ["Temple", "Temple"] },
   "hm.r.pujari": { path: "/temple?p=1", word: "TEMPLE SCREEN", label: ["పూజారి స్క్రీన్", "Pujari screen"] },
   "hm.r.chemist": { path: "/rx-desk", label: ["Rx డెస్క్", "Rx Desk"] },
-  "hm.r.jobseeker": { path: "/jobzone", label: ["ఉద్యోగాల స్క్రీన్", "Jobs screen"] },
   "hm.r.employer": { path: "/jobzone", label: ["యజమాని స్క్రీన్", "Employer screen"] },
   "hm.r.mychemist": { path: "/my-shops", label: ["నా కెమిస్ట్", "My chemist"] },
   "hm.r.youth": { path: "/screens", word: "SCREEN CIRCLE", label: ["సర్కిల్స్ స్క్రీన్", "Circles screen"] },
@@ -79,12 +78,13 @@ const GREETING = /^(hi+|hai|hello|helo|hey|namaste|namaskar|namaskaram|నమస
 const ROLE_NAMES: Record<string, string[]> = {
   "hm.r.devotee": ["temple", "temple circles", "temple ai", "temple circle", "sanatana ai", "sanatana", "sanathana", "సనాతన ai", "సనాతన ఏఐ", "సనాతన"],
   "hm.r.pujari": ["pujari", "poojari", "priest", "పూజారి"],
-  "hm.r.jobseeker": ["job seeker", "jobseeker", "job", "jobs", "ఉద్యోగార్థి", "ఉద్యోగం కావాలి", "ఉద్యోగాలు / పని కొరకు", "ఉద్యోగాలు/పని కొరకు"],
   "hm.r.employer": ["employer", "employers", "యజమాని", "ఉద్యోగం ఇవ్వాలి", "ఉద్యోగాలు ఇచ్చేవారు"],
   "hm.r.business": ["business", "బిజినెస్", "my business", "నా బిజినెస్"],
   "hm.r.mychemist": ["my chemist", "mychemist", "నా కెమిస్ట్", "నా మెడికల్ షాప్"],
   "hm.r.youth": ["youth", "circles", "youth circle", "యువత", "సర్కిల్స్"],
-  "hm.r.worker": ["i want work", "want work", "daily work", "నాకు పని కావాలి", "పని కావాలి", "కూలీ పని"],
+  "hm.r.worker": ["i want work", "want work", "daily work", "నాకు పని కావాలి", "పని కావాలి", "కూలీ పని",
+    "job seeker", "jobseeker", "job", "jobs", "ఉద్యోగార్థి", "ఉద్యోగం కావాలి", "ఉద్యోగాలు / పని కొరకు", "ఉద్యోగాలు/పని కొరకు",
+    "मुझे काम चाहिए", "काम चाहिए", "work"],
 };
 /** "Hi <name>" → the Hi-list row id it stands for, else null. Emoji and end marks are ignored. */
 export function roleFromWords(text: string | undefined | null): string | null {
@@ -99,7 +99,7 @@ export function roleFromWords(text: string | undefined | null): string | null {
 /** v89 (owner, 5 Dec 2026: "create all"): each role's own picture on top of its screen button (public files in /posters; no personal data). */
 export const ROLE_POSTER: Record<string, string> = {
   "hm.r.devotee": "sanatana", "hm.r.pujari": "sanatana", "hm.r.chemist": "chemist",
-  "hm.r.jobseeker": "jobs", "hm.r.employer": "jobs", "hm.r.youth": "youth", "hm.r.business": "work-fest",
+  "hm.r.employer": "jobs", "hm.r.youth": "youth", "hm.r.business": "work-fest",
 };
 export const posterUrl = (id: string): string | undefined => (ROLE_POSTER[id] ? `${LIVE_APP}/posters/${ROLE_POSTER[id]}.jpg` : undefined);
 /** v116: rows answered inside the chat (no page, no screen button). */

@@ -408,6 +408,11 @@ export async function processRow(id: number, deps0: Deps, env: Env) {
         if (plan?.kind === "run") {
           if (plan.save) await deps.entry.set(m.from, { service: plan.service, role: plan.role }).catch((e) => deps.log("entry_save_error", { e: String(e).slice(0, 120) }));
           // v100: both job doors send one signed-in link to the work page; without a link the old screens still answer.
+          // v117 (owner, 12 Dec 2026): the job-seeker door (JOBS word, old taps) now opens only the simple pani flow.
+          if (plan.run === "jobs" && deps.pani) {
+            const pn = await handlePani({ ...m, text: "PN_START" }, lang, deps.pani).catch((e) => { deps.log("pani_error", { e: String((e as Error)?.message ?? e).slice(0, 120) }); return undefined; });
+            if (pn !== undefined) return pn;
+          }
           if ((plan.run === "employer" || plan.run === "jobs") && deps.jobLink) {
             const r = plan.run === "employer" ? "employer" : "jobseeker";
             const link = await deps.jobLink(m.from, JOB_PAGE[r]).catch((e) => { deps.log("job_link_error", { e: String(e).slice(0, 120) }); return null; });
@@ -558,7 +563,7 @@ export async function processRow(id: number, deps0: Deps, env: Env) {
           return held.has(m.from) ? null : homeMenu(lang);
         }
         // v116: "నాకు పని కావాలి" row → the tap-only work sign-up, inside the chat.
-        if (rid === "hm.r.worker" && deps.pani) {
+        if ((rid === "hm.r.worker" || rid === "hm.r.jobseeker") && deps.pani) {
           if (held.has(m.from)) return null;
           const pn = await handlePani({ ...m, text: "PN_START" }, lang, deps.pani).catch((e) => { deps.log("pani_error", { e: String((e as Error)?.message ?? e).slice(0, 120) }); return undefined; });
           if (pn !== undefined) return pn;

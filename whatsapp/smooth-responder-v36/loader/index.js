@@ -2,6 +2,7 @@
 // and runs it ONLY if its SHA-256 matches the hash pinned below, so a changed row can
 // never run as the bot. To switch versions: change CODE_ID, CODE_SHA256 and CLIENT_NAME
 // together and redeploy this file.
+// v118 = v117 fun circles fixes + workers: "నాకు పని కావాలి" / "I want work" / "मुझे काम चाहिए" open the work flow directly; "నేను ఈరోజు పనికి రెడీగా ఉన్నాను" and "ఈరోజు పని వద్దు" typed; old 💼 job-seeker row removed (its taps and the job-seeker door open the work flow). Built on the v116 source without shop-hours code (v117 had it). Owner OK 12 Dec 2026. Rollback to v117: CODE_ID "v117_b64", CODE_SHA256 "60918926275e5e036969776a6d121be08f2e511d7081e0fbfdc104b637a866d4", CLIENT_NAME "o_" (version 179).
 // v117 = v116 + fun circles fixes: JOIN falls through for shop codes, Hi offer before role list, "circle reels|comedy|bhakti|dance|photos|food|travel". Rollback to v116: CODE_ID "v116_b64", CODE_SHA256 4f2b5b138f7061687aa624367e862ab6ffd2302e21a98cd2bf25d9322e4e94df, CLIENT_NAME "Iw".
 // v116 = v115 + నాకు పని కావాలి: tap-only daily-work sign-up in chat (pani.ts, Hi row 👷; migration 20261212120000_pani_workers applied 12 Dec 2026). Owner "Yes" to put it live behind the Hi menu, 12 Dec 2026 (smooth-responder version 178). No shop-hours code. Rollback to v115: CODE_ID "v115_b64", CODE_SHA256 "465ffdf833e0bf977c74f2063f99e8aa044f754a441b1036cf7d75d96cfff163", CLIENT_NAME "rw" (version 177).
 // v115 = v114 + old Hi-list button fixes (My Papers, Language), toOuts, type-only fixes (PR #782). Owner "deploy v115." 12 Dec 2026 (version 177). Rollback to v114: CODE_ID "v114_b64", CODE_SHA256 "b823ce234c3353b10566a09ec36317f88236f00b44d59ebae4c95718d88acc42", CLIENT_NAME "nw" (version 176).
@@ -199,9 +200,9 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 // v66 = v65 + a named screen button after each Hi-list tap (kids, auto, temple, circle). Rollback to v65: CODE_ID "v65_b64", CODE_SHA256 "671073c49e63f376740bbb031842b4aaa8c0e72abe0573ea0b700bf40d658366", CLIENT_NAME "Bm".
 // v65 = v64 + Family Safety row (hm.family). Rollback to v64: CODE_ID "v64_b64", CODE_SHA256 "1c294c535b4fd0973264f1c476990026f5a86869513c9091194ad6c840e1682a", CLIENT_NAME "Nm".
 // v64 = v63 + Nitya Bhakti button (Hi list hm.nitya, typed NITYA, Temple menu). Rollback to v63: CODE_ID "v63_b64", CODE_SHA256 "a33987eb460b3981447127aa35b8f461e602245a6679df4b70782f78c5d1c78d", CLIENT_NAME "Cm".
-const CODE_ID = "v117_b64";
-const CODE_SHA256 = "60918926275e5e036969776a6d121be08f2e511d7081e0fbfdc104b637a866d4";
-const CLIENT_NAME = "o_"; // the bundle's local name for createClient (v70: Km, v71: ah; earlier: v29e: eo, v30: uo, v31: co, v32: Oo, v33: Wo, v34: es, v35: Bs, v36: pa, v36b: ha, v36c: ga, v36d: ba, v37: Ka, v38: bu, v39: bu, v40: Vu, v41: Xu, v42: gc, v43: Zc, v44: Gl, v45: Gl, v46: Vl, v47: Id, v48: zd, v49: Vd, v50: Qd, v50b: ep, v51: Dp, v51b: Mp, v51c: Mp, v52: tm)
+const CODE_ID = "v118_b64";
+const CODE_SHA256 = "174385ecbdd3e3b16eafe10256169050043328d94258d323871828b957946839";
+const CLIENT_NAME = "Dw"; // the bundle's local name for createClient (v70: Km, v71: ah; earlier: v29e: eo, v30: uo, v31: co, v32: Oo, v33: Wo, v34: es, v35: Bs, v36: pa, v36b: ha, v36c: ga, v36d: ba, v37: Ka, v38: bu, v39: bu, v40: Vu, v41: Xu, v42: gc, v43: Zc, v44: Gl, v45: Gl, v46: Vl, v47: Id, v48: zd, v49: Vd, v50: Qd, v50b: ep, v51: Dp, v51b: Mp, v51c: Mp, v52: tm)
 function fail(msg) {
   console.error("boot_failed", msg);
   Deno.serve(() => new Response("boot_failed", { status: 500 }));

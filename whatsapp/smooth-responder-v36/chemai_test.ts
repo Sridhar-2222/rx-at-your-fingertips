@@ -26,7 +26,7 @@ Deno.test("Hi list shows 💊 Chemist AI first, in Telugu and English, within Wh
   assert(te.length <= 10 && en.length <= 10);
   for (const r of [...te, ...en]) { assert(r.title.length <= 24); assert((r.description ?? "").length <= 72); }
   // existing roles are kept
-  for (const id of ["hm.r.devotee", "hm.r.pujari", "hm.r.jobseeker", "hm.r.employer", "hm.r.youth"]) assert(en.some((r) => r.id === id), id);
+  for (const id of ["hm.r.devotee", "hm.r.pujari", "hm.r.worker", "hm.r.employer", "hm.r.youth"]) assert(en.some((r) => r.id === id), id);
 });
 
 Deno.test("words in Telugu and English (typed or from a voice note) open Chemist AI; other text does not", () => {

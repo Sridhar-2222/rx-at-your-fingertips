@@ -41,7 +41,7 @@ Deno.test("owner 10 Dec 2026: every Hi word, any saved role or none, shows the l
   if (p?.kind !== "reply") throw new Error("no reply");
   const ids = p.out[0].list!.rows.map((r) => r.id);
   assertEquals(ids, Object.keys(HOME_ROWS));
-  for (const id of ["hm.r.chemist", "hm.r.devotee", "hm.r.jobseeker", "hm.r.employer", "hm.r.business", "hm.r.youth"]) assert(ids.includes(id), id);
+  for (const id of ["hm.r.chemist", "hm.r.devotee", "hm.r.worker", "hm.r.employer", "hm.r.business", "hm.r.youth"]) assert(ids.includes(id), id);
 });
 
 Deno.test("universal entry: native cta_url button, Telugu label, no raw link in the text", () => {

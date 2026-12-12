@@ -49,7 +49,7 @@ const availName = (l: Lang, a?: Avail | null) => { const x = AVAILS.find((k) => 
 
 /** Words that open the flow (typed or heard). */
 export const isStart = (t: string) =>
-  /^(నాకు )?పని కావాలి$|^పని$|^కూలీ ?పని$|^రోజు ?కూలీ$|^(i )?(want|need) (a )?work$|^daily work$|^pani$|^kooli$/iu.test(t.trim());
+  /^(నాకు )?పని కావాలి$|^పని$|^కూలీ ?పని$|^రోజు ?కూలీ$|^(i )?(want|need) (a )?work$|^daily work$|^pani$|^kooli$|^(मुझे )?काम चाहिए$|^मुझे काम$|^काम$/iu.test(t.trim());
 const isGreeting = (t: string) => /^(hi+|hello|hey|namaste|start|menu|0|నమస్తే|హాయ్|హలో)$/iu.test(t.trim());
 
 /** A spoken/typed answer → one work type, only when exactly one matches. */
@@ -123,8 +123,12 @@ async function next(n: string, l: Lang, ops: PnOps, pre: Out[] = []): Promise<Ou
 }
 
 /** undefined = not ours (the rest of the bot answers). */
+/** v117 (supervisor 7646852131): typed/spoken "ready today" and "no work today" act like their buttons. */
+export const READY_WORDS = /^(నేను )?(ఈ ?రోజు|ఈరోజే) (పనికి )?(రెడీ|రెడీగా|సిద్ధం|సిద్ధంగా)( ఉన్నాను| ఉన్నా)?$|^(i am |i'm )?ready (for work )?today$|^ready today$|^(मैं )?आज (काम के लिए )?तैयार (हूँ|हूं)$/iu;
+export const NONE_WORDS = /^(ఈ ?రోజు|ఈరోజు) పని (వద్దు|లేదు)$|^no work today$|^आज काम नहीं$/iu;
 export async function handlePani(m: Inbound, l: Lang, ops: PnOps): Promise<Out[] | undefined> {
-  const t = (m.text ?? "").trim();
+  const raw = (m.text ?? "").trim().replace(/[.!।]+$/u, "");
+  const t = READY_WORDS.test(raw) ? PB.ready : NONE_WORDS.test(raw) ? PB.none : raw;
   const n = m.from;
   const tap = Object.values(PB).includes(t as never) || WORK_TAP.test(t) || AVAIL_TAP.test(t);
   if (!tap && !isStart(t) && !m.loc) {
@@ -147,7 +151,7 @@ export async function handlePani(m: Inbound, l: Lang, ops: PnOps): Promise<Out[]
   if (t === PB.say) { await ops.save(n, { step: "village_say" }); return [{ text: T(l, "🎤 మీ ఊరి పేరు voice లో చెప్పండి.", "🎤 Say your village name in a voice note.") }]; }
   const at = AVAIL_TAP.exec(t);
   if (at) { await ops.save(n, { avail: at[1] as Avail }); return next(n, l, ops); }
-  if (t === PB.ready) { await ops.save(n, { ready: true }); return [readyOut(l)]; }
+  if (t === PB.ready) { if (!me.registered) return next(n, l, ops); await ops.save(n, { ready: true }); return [readyOut(l)]; }
   if (t === PB.jobs) return [jobsOut(l)];
   if (t === PB.none) { await ops.save(n, { no_work: true }); return [noneOut(l)]; }
   if (t === PB.change) { await ops.save(n, { step: "work" }); return [workList(l, FIRST, true)]; }
