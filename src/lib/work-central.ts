@@ -19,7 +19,7 @@ export const WORK_GROUPS: WorkGroup[] = [
   ] },
   { id: "business", te: "బిజినెస్", en: "Business", actions: [
     { id: "business", te: "నా బిజినెస్", en: "My business", sub: "షాప్, కెమిస్ట్, హాస్పిటల్ — సిబ్బంది, కస్టమర్లు", word: "Hi business" },
-    { id: "opportunities", te: "వ్యాపార అవకాశాలు", en: "Business opportunities", sub: "కొనేవారు, అమ్మేవారు, భాగస్వాములు", word: "Hi business opportunities", soon: true },
+    { id: "opportunities", te: "వ్యాపార అవకాశాలు", en: "Business opportunities", sub: "కొనేవారు, అమ్మేవారు, భాగస్వాములు", word: "Hi business opportunities" },
   ] },
 ];
 
