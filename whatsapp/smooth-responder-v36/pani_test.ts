@@ -124,3 +124,14 @@ Deno.test("v117: typed 'నేను ఈరోజు పనికి రెడ�
   const fresh = await run("నేను ఈరోజు పనికి రెడీగా ఉన్నాను", { known: false } as PnMe);
   assert(fresh.out); assert(!fresh.saved.some((p) => (p as any).ready === true));
 });
+
+Deno.test("v119: start always asks 'ఏం పని?' first (even with a saved work); after the work, one details-page button", async () => {
+  const saved: PnSave[] = [];
+  const ops: PnOps = { async me() { return { known: true, work: "plumb" } as PnMe; }, async save(_n, p) { saved.push(p); return { ok: true }; } };
+  const a = await handlePani({ from: "919000000001", text: "నాకు పని కావాలి" } as Inbound, "te", ops, async () => "https://x/go/1");
+  assert(a?.[0]?.list, "work list first");
+  const b = await handlePani({ from: "919000000001", text: "PN_W:paint" } as Inbound, "te", ops, async () => "https://x/go/1");
+  assertEquals(b?.[0]?.cta?.url, "https://x/go/1");
+  const c = await handlePani({ from: "919000000001", text: "PN_W:paint" } as Inbound, "te", ops, async () => null);
+  assert(!c?.[0]?.cta, "no link: the chat questions go on");
+});

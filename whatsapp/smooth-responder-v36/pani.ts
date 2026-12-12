@@ -122,11 +122,25 @@ async function next(n: string, l: Lang, ops: PnOps, pre: Out[] = []): Promise<Ou
   return [...pre, savedOut(l, me)];
 }
 
+/** v119: after the work type, the details page (contact, name, area, live location); no link = the old chat questions. */
+async function afterWork(n: string, l: Lang, ops: PnOps, link?: PnLink): Promise<Out[]> {
+  const url = link ? await link(n).catch(() => null) : null;
+  if (url) { await ops.save(n, { step: null }); return [pageOut(l, url)]; }
+  return next(n, l, ops);
+}
+
 /** undefined = not ours (the rest of the bot answers). */
 /** v117 (supervisor 7646852131): typed/spoken "ready today" and "no work today" act like their buttons. */
 export const READY_WORDS = /^(నేను )?(ఈ ?రోజు|ఈరోజే) (పనికి )?(రెడీ|రెడీగా|సిద్ధం|సిద్ధంగా)( ఉన్నాను| ఉన్నా)?$|^(i am |i'm )?ready (for work )?today$|^ready today$|^(मैं )?आज (काम के लिए )?तैयार (हूँ|हूं)$/iu;
 export const NONE_WORDS = /^(ఈ ?రోజు|ఈరోజు) పని (వద్దు|లేదు)$|^no work today$|^आज काम नहीं$/iu;
-export async function handlePani(m: Inbound, l: Lang, ops: PnOps): Promise<Out[] | undefined> {
+/** v119: the one details page (/work/me) after the work type; null = no link, the chat questions go on as before. */
+export type PnLink = (n: string) => Promise<string | null>;
+export function pageOut(l: Lang, url: string): Out {
+  return { text: T(l, "👍 సరే. ఇప్పుడు మీ ఫోన్ నంబర్, పేరు, ఊరు, లొకేషన్ ఇవ్వండి.\n(లింక్ 10 నిమిషాలు పనిచేస్తుంది)",
+    "👍 Done. Now give your phone number, name, area and location.\n(The link works for 10 minutes)"),
+    cta: { button: T(l, "📝 వివరాలు ఇవ్వండి", "📝 Give details"), url } };
+}
+export async function handlePani(m: Inbound, l: Lang, ops: PnOps, link?: PnLink): Promise<Out[] | undefined> {
   const raw = (m.text ?? "").trim().replace(/[.!।]+$/u, "");
   const t = READY_WORDS.test(raw) ? PB.ready : NONE_WORDS.test(raw) ? PB.none : raw;
   const n = m.from;
@@ -142,10 +156,12 @@ export async function handlePani(m: Inbound, l: Lang, ops: PnOps): Promise<Out[]
   if (t === PB.start || isStart(t)) {
     if (me.registered) return [homeOut(l, me)];
     if (!me.name && m.name) await ops.save(n, { name: m.name });
-    return next(n, l, ops);
+    // v119 (owner phone test, 12 Dec 2026): always ask "ఏం పని?" first, even when a work type was saved earlier.
+    await ops.save(n, { step: "work" });
+    return [workList(l, FIRST, true)];
   }
   const wt = WORK_TAP.exec(t);
-  if (wt && WORKS.some((w) => w.id === wt[1])) { await ops.save(n, { work: wt[1] as Work }); return next(n, l, ops); }
+  if (wt && WORKS.some((w) => w.id === wt[1])) { await ops.save(n, { work: wt[1] as Work }); return afterWork(n, l, ops, link); }
   if (t === PB.more) { await ops.save(n, { step: "work2" }); return [workList(l, SECOND, false)]; }
   if (t === PB.loc) { await ops.save(n, { step: "village" }); return [{ text: T(l, "📍 కింద 'Send location' నొక్కండి.", "📍 Tap 'Send location' below."), askLocation: true }]; }
   if (t === PB.say) { await ops.save(n, { step: "village_say" }); return [{ text: T(l, "🎤 మీ ఊరి పేరు voice లో చెప్పండి.", "🎤 Say your village name in a voice note.") }]; }
@@ -159,7 +175,7 @@ export async function handlePani(m: Inbound, l: Lang, ops: PnOps): Promise<Out[]
   // a waiting question answered by voice (or typed): one clear match only, else the same buttons again
   if (me.step === "work" || me.step === "work2") {
     const w = workFrom(t);
-    if (w) { await ops.save(n, { work: w }); return next(n, l, ops); }
+    if (w) { await ops.save(n, { work: w }); return afterWork(n, l, ops, link); }
     return [{ text: notHeard(l) }, workList(l, me.step === "work2" ? SECOND : FIRST, me.step !== "work2")];
   }
   if (me.step === "village" || me.step === "village_say") {
