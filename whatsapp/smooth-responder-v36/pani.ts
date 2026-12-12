@@ -180,11 +180,12 @@ export const homeOut = (l: Lang, me: PnMe): Out => ({
     { id: PB.change, title: T(l, "🔁 పని రకం మార్చు", "🔁 Change work") }],
 });
 const readyOut = (l: Lang): Out => ({
-  text: T(l, "✅ సరే. మీరు ఈరోజు పనికి అందుబాటులో ఉన్నట్లు నమోదు చేశాము.", "✅ OK. We noted that you are available for work today."),
-  buttons: [{ id: PB.jobs, title: T(l, "💼 ఈరోజు పనులు", "💼 Today's jobs") }, { id: PB.change, title: T(l, "🔁 పని రకం మార్చు", "🔁 Change work") }],
+  text: T(l, "✅ సరే. మీరు ఈరోజు పనికి అందుబాటులో ఉన్నట్లు నమోదు చేశాము.\n\n🔔 దగ్గర్లో ఎవరైనా పనివారు కావాలని అడగగానే ఇక్కడికే message వస్తుంది. ఇంకేమీ నొక్కనక్కర్లేదు.",
+    "✅ OK. We noted that you are available for work today.\n\n🔔 When someone nearby needs a worker, a message comes here. Nothing more to tap."),
+  buttons: [{ id: PB.change, title: T(l, "🔁 పని రకం మార్చు", "🔁 Change work") }],
 });
 const jobsOut = (l: Lang): Out => ({
-  text: T(l, "💼 ఇప్పుడు మీ ఊరిలో మీ పనికి సరిపోయే అవకాశం ఇంకా లేదు. వచ్చిన వెంటనే తెలియజేస్తాము.",
+  text: T(l, "💼 ఇప్పుడు మీ దగ్గర్లో పని alert ఇంకా లేదు. వచ్చిన వెంటనే ఇక్కడికే message వస్తుంది.",
     "💼 No matching job in your area yet. We will tell you as soon as one comes."),
   buttons: [{ id: PB.ready, title: T(l, "✅ ఈరోజు రెడీ", "✅ Ready today") }, { id: PB.change, title: T(l, "🔁 పని రకం మార్చు", "🔁 Change work") }],
 });
@@ -195,10 +196,11 @@ const noneOut = (l: Lang): Out => ({
 const notHeard = (l: Lang) => T(l, "🙏 సరిగ్గా అర్థం కాలేదు. కింద నొక్కండి.", "🙏 Sorry, I didn't get that. Please tap below.");
 
 /** After a value is saved: the next question that is still missing, else screen 4. */
-async function next(n: string, l: Lang, ops: PnOps, pre: Out[] = []): Promise<Out[]> {
+async function next(n: string, l: Lang, ops: PnOps, pre: Out[] = [], askDetails = false): Promise<Out[]> {
   const me = await ops.me(n);
   if (!me.work) { await ops.save(n, { step: "work" }); return [...pre, workList(l, FIRST, true)]; }
-  if (!me.village && !me.has_loc) { await ops.save(n, { step: "village" }); return [...pre, villageAsk(l)]; }
+  // v124 (owner phone test, 12 Dec 2026): earlier workers have a village but no age — ask the one-line details once.
+  if ((!me.village && !me.has_loc) || (me.age == null && askDetails)) { await ops.save(n, { step: "village" }); return [...pre, villageAsk(l)]; }
   if (!me.avail) { await ops.save(n, { step: "avail" }); return [...pre, availAsk(l)]; }
   await ops.save(n, { step: null });
   const b = ops.board ? await ops.board(n, l, T(l, "✅ మీ వివరాలు నమోదయ్యాయి\n\n", "✅ Your details are saved\n\n")).catch(() => null) : null;
@@ -209,7 +211,7 @@ async function next(n: string, l: Lang, ops: PnOps, pre: Out[] = []): Promise<Ou
 async function afterWork(n: string, l: Lang, ops: PnOps, link?: PnLink): Promise<Out[]> {
   const url = link ? await link(n).catch(() => null) : null;
   if (url) { await ops.save(n, { step: null }); return [pageOut(l, url)]; }
-  return next(n, l, ops);
+  return next(n, l, ops, [], true); // v124: just picked the work — ask name/age/place once if age is missing
 }
 
 /** undefined = not ours (the rest of the bot answers). */
@@ -281,7 +283,7 @@ export async function handlePani(m: Inbound, l: Lang, ops: PnOps, link?: PnLink)
     const d = t.trim();
     if (d.length < 2 || d.length > 200 || /https?:/i.test(d)) return [{ text: T(l, "🙏 ఒక చిన్న వాక్యంలో చెప్పండి.", "🙏 Please say it in one short line.") }];
     await ops.save(n, { detail: d });
-    return next(n, l, ops);
+    return next(n, l, ops, [], true);
   }
   if (me.step === "village" || me.step === "village_say") {
     if (m.loc) { await ops.save(n, { lat: m.loc.lat, lng: m.loc.lng }); return next(n, l, ops); }

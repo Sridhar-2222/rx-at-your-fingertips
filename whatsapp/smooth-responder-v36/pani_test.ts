@@ -57,7 +57,7 @@ Deno.test("pani: the second visit asks nothing again; ready today", async () => 
   assertEquals(buttons(o).map((b) => b.id), ["PN_READY", "PN_JOBS", "PN_CHANGE"]);
   o = (await handlePani(msg("PN_READY"), "te", ops))!;
   assert(text(o).includes("✅ సరే. మీరు ఈరోజు పనికి అందుబాటులో ఉన్నట్లు నమోదు చేశాము."));
-  assertEquals(buttons(o).map((b) => b.id), ["PN_JOBS", "PN_CHANGE"]);
+  assertEquals(buttons(o).map((b) => b.id), ["PN_CHANGE"]); // v124: ready ends here, no loop back to jobs
   assert(db.get("919000000001")?.ready);
 });
 
@@ -193,4 +193,18 @@ Deno.test("pani: name, age, village and area in one message (voice or typed)", a
   assertEquals([r.name, r.age, r.village, r.area], ["సురేష్", 29, "కరీంనగర్", "మంకమ్మతోట"]);
   const s = (await handlePani(msg("PN_A:today"), "te", ops))!;
   assert(text(s).includes("👤 సురేష్ · 29 ఏళ్ళు") && text(s).includes("కరీంనగర్, మంకమ్మతోట"));
+});
+
+Deno.test("v124: an earlier worker without age who changes work is asked name, age, place once; ready does not loop", async () => {
+  const { ops, rows: db } = fake();
+  db.set("919000000001", { known: true, name: "Ramesh", work: "farm", village: "Karimnagar", avail: "today" });
+  let o = (await handlePani(msg("PN_CHANGE"), "te", ops))!;
+  o = (await handlePani(msg("PN_W:carpenter"), "te", ops))!;
+  assert(text(o).includes("మీ పేరు, వయసు, ఊరు / ఏరియా"), text(o));
+  o = (await handlePani(msg("రమేష్, 32, కరీంనగర్ మంకమ్మతోట"), "te", ops))!;
+  assertEquals(db.get("919000000001")?.age, 32);
+  assert(!text(o).includes("మీ పేరు, వయసు"), text(o)); // asked only once
+  o = (await handlePani(msg("PN_READY"), "te", ops))!;
+  assertEquals(buttons(o).map((b) => b.id), ["PN_CHANGE"]);
+  assert(text(o).includes("ఇంకేమీ నొక్కనక్కర్లేదు"));
 });
