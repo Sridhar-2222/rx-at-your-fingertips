@@ -276,3 +276,58 @@ Deno.test("circles v56: SCREEN CIRCLE sends the one-time page link; plain SCREEN
   g.ops.screenLink = async () => null;
   assert(text(await handleCircles(msg("SCREEN CIRCLE"), "en", g.ops)).includes("not available"));
 });
+
+// v114: join by code, invite a friend's number, "Hi" offer, no invites.
+function withJoin(me: IcMe, extra: Partial<IcOps> = {}) {
+  const f = fake(me);
+  const calls = f.calls;
+  f.ops.joinCode = async (_n, code) => { calls.push(`joinCode:${code}`); return code === "FUN2K7XM" ? (me.nickname ? { ok: true, circle: FUN, nickname: me.nickname } : { ok: false, reason: "no_name", circle: FUN }) : { ok: false, reason: "bad_code" }; };
+  f.ops.invite = async (_n, to) => { calls.push(`invite:${to}`); return /^\+?9\d{9}$/.test(to.replace(/\s/g, "")) ? { ok: true, code: "FUN2K7XM" } : { ok: false, reason: "bad_number" }; };
+  f.ops.hello = async () => { calls.push("hello"); return { ok: true, circle: FUN, from_name: "Raju" }; };
+  f.ops.joinInvite = async () => { calls.push("joinInvite"); return { ok: true, circle: FUN, nickname: "Kiran" }; };
+  f.ops.optOut = async () => { calls.push("optOut"); return { ok: true }; };
+  Object.assign(f.ops, extra);
+  return f;
+}
+
+Deno.test("circles v114: JOIN <code> joins, asks a nickname once, refuses a wrong code", async () => {
+  const a = withJoin({ known: true, nickname: "Kiran" });
+  const ok = await handleCircles(msg("join fun2k7xm"), "en", a.ops);
+  assert(a.calls.includes("joinCode:FUN2K7XM"));
+  assert(text(ok).includes("You're in Fun & Talent"));
+  const b = withJoin({ known: false });
+  assert(text(await handleCircles(msg("JOIN FUN2K7XM"), "en", b.ops)).includes("What should the gang call you?"));
+  const c = withJoin({ known: false });
+  assert(text(await handleCircles(msg("JOIN ABCD2345"), "en", c.ops)).includes("isn't valid"));
+  assertEquals(await handleCircles(msg("JOIN ABC"), "en", withJoin({ known: false }).ops), undefined);
+});
+
+Deno.test("circles v114: INVITE saves a number, never messages it, tells the member what to say", async () => {
+  const f = withJoin({ known: true, circle: FUN, nickname: "Raju" });
+  const out = text(await handleCircles(msg("INVITE 9000000003"), "en", f.ops));
+  assert(out.includes("Nothing is sent to that number until they join"));
+  assert(out.includes("JOIN FUN2K7XM"));
+  assert(f.calls.includes("invite:9000000003"));
+  assertEquals(await handleCircles(msg("INVITE 1234567890123456789"), "en", withJoin({ known: true, circle: FUN }).ops), undefined);
+  const bad = text(await handleCircles(msg("INVITE 5000000000"), "en", withJoin({ known: true, circle: FUN }).ops));
+  assert(bad.includes("10-digit"));
+});
+
+Deno.test("circles v114: Hi from a saved number offers the circle once; Join joins; others are left alone", async () => {
+  const f = withJoin({ known: false });
+  const out = await handleCircles(msg("Hi"), "en", f.ops);
+  assert(text(out).includes("Raju invited you to Fun & Talent"));
+  assertEquals(out![0]!.buttons![0]!.id, IB.joinInv);
+  const j = await handleCircles(msg(IB.joinInv), "en", f.ops);
+  assert(f.calls.includes("joinInvite"));
+  assert(text(j).includes("You're in Fun & Talent"));
+  const none = withJoin({ known: false }, { hello: async () => ({ ok: false }) });
+  assertEquals(await handleCircles(msg("hi"), "en", none.ops), undefined);
+  assertEquals(await handleCircles(msg("Hi"), "en", fake({ known: false }).ops), undefined);
+});
+
+Deno.test("circles v114: NO INVITES opts the number out", async () => {
+  const f = withJoin({ known: false });
+  assert(text(await handleCircles(msg("no invites"), "en", f.ops)).includes("Nobody can invite your number"));
+  assert(f.calls.includes("optOut"));
+});
