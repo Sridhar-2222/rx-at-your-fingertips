@@ -1,13 +1,14 @@
 Candidate bot release, NOT DEPLOYED (needs the owner's written deploy approval).
-v114 CODE_SHA256 1a153099440f3260d46dc3056431be4ddc59e44dade1e98d2123b21b1e230a5c
-v114 CLIENT_NAME Qg
-v114 b64_md5 2367a8bf4448bfd70eaea10ec9848af5
-Source: live v113 source (v112 commit d57ab47b + PR #773 handler patch) + the bot diff of PR #782 (handler.ts, bot.ts, autos.ts) only.
+v115 CODE_SHA256 465ffdf833e0bf977c74f2063f99e8aa044f754a441b1036cf7d75d96cfff163
+v115 CLIENT_NAME rw
+v115 b64_md5 608c91a7a99565be865df4008f013dbc
+Source: live v114 source (v113 source + PR #783 bot diff, squash commit b557bcac) + the bot diff of PR #782 (handler.ts, bot.ts, autos.ts; 105725c4..f2a1b6c6 equivalent) only.
+Renumbered from v114 to v115 on 12 Dec 2026: another session released v114 (fun circles, version 176) first.
 No shop-hours code (main's shop-hours bot code and migrations are NOT in this candidate).
-Changes vs v113 (live):
+Changes vs v114 (live):
   1. An old Hi-list row tap is treated as the typed word (kind "text"): the old "📁 My Papers" button now lists papers (was: role list).
   2. The old "🌐 Language" row (hm.lang) now switches the saved language (was: no change).
   3. toOuts(): a plain-text answer is sent as a text message, never as a raw string inside a message list (hm.* screen and circle paths).
   4. Type-only fixes for deno check (imports, auto_page flow name, Blob type). No behaviour change.
-Rollback: CODE_ID "v113_b64", CODE_SHA256 225976a272fe90749634ed93613ef5d8c8f59a400cd5a03dafb93b7f2ccbf9fc, CLIENT_NAME "Xg" (smooth-responder version 175).
-Impact: every number that taps an OLD Hi-list button, plus any hook answer that is plain text on an hm.* path. Temple, STOP, PIN and /go paths unchanged (tests).
+Rollback: CODE_ID "v114_b64", CODE_SHA256 b823ce234c3353b10566a09ec36317f88236f00b44d59ebae4c95718d88acc42, CLIENT_NAME "nw" (smooth-responder version 176).
+Impact: every number that taps an OLD Hi-list button, plus any hook answer that is plain text on an hm.* path. Temple, STOP, PIN, /go and fun-circles paths unchanged (tests).
