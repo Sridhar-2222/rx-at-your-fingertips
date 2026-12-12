@@ -68,7 +68,7 @@ export function inRange<T extends { lastModified: number; type: string }>(files:
 
 /** read-bill's answer → a Bill for bill-totals (photo time used only when the bill has no date). */
 export function toBill(answer: unknown, photoMs: number): Bill | null {
-  type Raw = { kind?: unknown; bill_no?: unknown; bill_date?: unknown; items?: unknown; total?: unknown; unsure?: unknown };
+  type Raw = { kind?: unknown; bill_no?: unknown; bill_date?: unknown; items?: unknown; total?: unknown; unsure?: unknown; supplier?: unknown };
   type RawItem = { name?: unknown; qty?: unknown; amount?: unknown } | null;
   const a = answer as { ok?: boolean; bill?: Raw } | null;
   if (!a?.ok || !a.bill) return null;
@@ -78,7 +78,8 @@ export function toBill(answer: unknown, photoMs: number): Bill | null {
   const str = (x: unknown) => (typeof x === "string" && x.trim() ? x.trim().slice(0, 40) : null);
   const date = typeof b.bill_date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(b.bill_date) ? b.bill_date : null;
   const items = Array.isArray(b.items) ? (b.items as RawItem[]).slice(0, 60).map((i) => ({ name: str(i?.name), qty: num(i?.qty), amount: num(i?.amount) })) : [];
-  return { kind, bill_no: str(b.bill_no), bill_date: date, photo_taken: new Date(photoMs).toISOString(), items, total: num(b.total), unsure: b.unsure === true };
+  return { kind, bill_no: str(b.bill_no), bill_date: date, photo_taken: new Date(photoMs).toISOString(), items, total: num(b.total), unsure: b.unsure === true,
+    ...(kind === "purchase" && typeof b.supplier === "string" && b.supplier.trim() ? { supplier: b.supplier.trim().slice(0, 80) } : {}) };
 }
 
 /** Bills for this page's total: the asked kind, plus photos that are not bills (counted, never totalled).

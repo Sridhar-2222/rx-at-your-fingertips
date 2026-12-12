@@ -12,6 +12,7 @@ import { CONSENT_KEY, READ_AT_ONCE, scanUi } from "@/lib/bill-scan";
 import { countsAsRead, keptTotals, loadKept, mergeBills, nextMissed, saveKept, simpleUi as u, type Missed } from "@/lib/simple-bills";
 import type { Bill } from "@/lib/bill-totals";
 import type { ScanKind } from "@/lib/bill-scan";
+import { computerUi, saveToAccount, setSyncedCount, syncedCount, unsynced, type SaveState } from "@/lib/read-bills";
 
 function Thumbs({ files }: { files: File[] }) {
   const urls = useMemo(() => files.map((f) => URL.createObjectURL(f)), [files]);
@@ -45,6 +46,16 @@ export function SimpleBills({ kind, biz }: { kind: ScanKind; biz?: string }) {
   const [stopNote, setStopNote] = useState<Stop>(null);
   const [asking, setAsking] = useState(false);
   const [special, setSpecial] = useState(0);
+  // Owner, 8 Dec 2026: read bills are also saved to the shop's account so they can be sent to a computer.
+  const [saved, setSaved] = useState<SaveState | null>(null);
+  async function sync(all: Bill[]) {
+    if (!biz) return;
+    const todo = unsynced(all, syncedCount(biz, kind));
+    const r = await saveToAccount(biz, kind, todo);
+    if (r === "saved") setSyncedCount(biz, kind, all.length);
+    setSaved(r);
+  }
+  useEffect(() => { if (biz && kept.length) void sync(kept); /* once per shop: bills read earlier on this phone */ }, [biz]); // eslint-disable-line react-hooks/exhaustive-deps
   const fileRef = useRef<HTMLInputElement>(null);
   const totals = useMemo(() => keptTotals(kept), [kept]);
 
@@ -66,6 +77,7 @@ export function SimpleBills({ kind, biz }: { kind: ScanKind; biz?: string }) {
     if (kind === "purchase" && biz && good.length) void saveSpecial(biz, good).then((n) => n && setSpecial((c) => c + n));
     const all = mergeBills(kept, good);
     const m = stop ? { retry: bad.map((file) => ({ file, tries: failed.find((x) => x.file === file)?.tries ?? 0 })), unable: [] as Missed<File>[] } : nextMissed(failed, bad);
+    if (good.length) void sync(all);
     setKept(all); saveKept(kind, all); setFailed([...failed.filter((x) => !files.includes(x.file)), ...m.retry]); setUnable((cur) => [...cur, ...m.unable.map((x) => x.file)]); setBusy(null); setStopNote(stop);
   }
 
@@ -101,8 +113,8 @@ export function SimpleBills({ kind, biz }: { kind: ScanKind; biz?: string }) {
               <p className="text-lg font-bold">✅ {totals.count} {t(u.read)}</p>
               <p className="text-2xl font-bold">{t(u.total)}: {money(totals.total)}</p>
               <div className="flex items-center justify-between gap-2 text-sm">
-                <span>{t(u.onPhone)}</span>
-                <Button size="sm" variant="outline" onClick={() => { setKept([]); saveKept(kind, []); }}>{t(u.clear)}</Button>
+                <span>{saved === "saved" ? <>☁️ {t(computerUi.inAccount)} · <a className="font-semibold underline" href="/computer-export">{t(computerUi.toComputer)}</a></> : saved === "phone_only" ? t(computerUi.phoneOnly) : t(u.onPhone)}</span>
+                <Button size="sm" variant="outline" onClick={() => { setKept([]); saveKept(kind, []); if (biz) setSyncedCount(biz, kind, 0); setSaved(null); }}>{t(u.clear)}</Button>
               </div>
             </div>
           )}
