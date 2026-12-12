@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { CATEGORIES, READINGS, searchReadings, parseCollection } from "./temple-parayana";
+import { CATEGORIES, READINGS, searchReadings, parseCollection, GITA_READINGS, mergeGita } from "./temple-parayana";
 describe("Parayana preview",()=>{
  test("eight types, five actual seed texts, unique IDs",()=>{expect(Object.keys(CATEGORIES)).toHaveLength(8);expect(READINGS).toHaveLength(5);expect(new Set(READINGS.map(r=>r.id)).size).toBe(5);expect(READINGS.every(r=>r.text&&r.source)).toBe(true)});
  test("drafts never returned by public search",()=>expect(searchReadings("","all","")).toEqual([]));
@@ -19,4 +19,12 @@ test("rejects invalid records and duplicate ids",()=>{
  expect(()=>parseCollection(JSON.stringify({records:[input,input]}))).toThrow();
  expect(()=>parseCollection(JSON.stringify({records:[{...input,category:"unknown"}]}))).toThrow();
  expect(()=>parseCollection(JSON.stringify({records:[{...input,text_te:""}]}))).toThrow();
+});
+
+test("all 701 existing source entries, no duplicate IDs, draft only",()=>{
+ expect(GITA_READINGS).toHaveLength(701);
+ expect(new Set(GITA_READINGS.map(r=>r.id)).size).toBe(701);
+ expect(GITA_READINGS.every(r=>r.original&&r.text&&r.review==="draft")).toBe(true);
+ expect(mergeGita(READINGS)).toHaveLength(705);
+ expect(searchReadings("","all","",false,mergeGita(READINGS))).toEqual([]);
 });
