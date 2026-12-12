@@ -8,7 +8,8 @@
 import type { Inbound, Lang, Out } from "./bot.ts";
 
 export type Work = "build" | "paint" | "carpenter" | "electric" | "plumb" | "farm" | "loading" | "house" | "cook" | "shop" | "any" | "other"
-  | "driver" | "welder" | "tiles" | "tailor" | "watchman" | "garden" | "clean" | "delivery" | "mechanic" | "ac" | "catering" | "tent" | "cattle" | "care";
+  | "driver" | "welder" | "tiles" | "tailor" | "watchman" | "garden" | "clean" | "delivery" | "mechanic" | "ac" | "catering" | "tent" | "cattle" | "care"
+  | "rodbend" | "pop" | "glass" | "borewell" | "granite" | "brick" | "quarry" | "tractor" | "jcb" | "cotton" | "spray" | "poultry" | "fish" | "beedi" | "weaver" | "barber" | "iron" | "beauty" | "mobile" | "photo" | "computer" | "petrol" | "packing" | "sales" | "puncture";
 export type Avail = "today" | "tomorrow" | "daily";
 export type Step = "work" | "work2" | "village" | "village_say" | "avail" | "detail";
 export type Category = "qualified" | "professional" | "business";
@@ -49,6 +50,32 @@ export const WORKS: { id: Work; te: string; en: string; words: RegExp }[] = [
   { id: "tent", te: "⛺ టెంట్ / డెకరేషన్", en: "⛺ Tent / decoration", words: /(టెంట్|డెకరేష|tent|decorat)/iu },
   { id: "cattle", te: "🐄 పశువుల పని", en: "🐄 Cattle care", words: /(పశువ|ఆవుల|గేదె|cattle|dairy)/iu },
   { id: "care", te: "👶 పిల్లలు / పెద్దల సంరక్షణ", en: "👶 Child / elder care", words: /(పిల్లల|వృద్ధ|ఆయా|baby ?sit|nanny|elder ?care)/iu },
+  // v122 (owner, 12 Dec 2026: "25 more jobs"): 25 more types on pages 4-6.
+  { id: "rodbend", te: "🔩 రాడ్ బెండింగ్", en: "🔩 Rod bending", words: /(రాడ్ బెండ|బార్ బెండ|rod ?bend|bar ?bend)/iu },
+  { id: "pop", te: "🏠 POP / సీలింగ్", en: "🏠 POP / false ceiling", words: /(పీఓపీ|సీలింగ్|\bpop\b|ceiling)/iu },
+  { id: "glass", te: "🪟 గ్లాస్ / అల్యూమినియం", en: "🪟 Glass / aluminium", words: /(గ్లాస్|అద్దాల|అల్యూమిని|glass|alumin)/iu },
+  { id: "borewell", te: "🕳️ బోర్‌వెల్ పని", en: "🕳️ Borewell work", words: /(బోర్|borewell|bore ?well)/iu },
+  { id: "granite", te: "🪨 గ్రానైట్ పని", en: "🪨 Granite work", words: /(గ్రానైట్|granite)/iu },
+  { id: "brick", te: "🧱 ఇటుక బట్టీ", en: "🧱 Brick kiln", words: /(ఇటుక|బట్టీ|brick)/iu },
+  { id: "quarry", te: "⛏️ క్వారీ / రాళ్ల పని", en: "⛏️ Quarry / stone", words: /(క్వారీ|రాళ్ల|quarry|stone)/iu },
+  { id: "tractor", te: "🚜 ట్రాక్టర్ పని", en: "🚜 Tractor work", words: /(ట్రాక్టర్|tractor)/iu },
+  { id: "jcb", te: "🏗️ JCB ఆపరేటర్", en: "🏗️ JCB operator", words: /(జేసీబీ|\bjcb\b|excavator)/iu },
+  { id: "cotton", te: "☁️ పత్తి ఏరడం", en: "☁️ Cotton picking", words: /(పత్తి|cotton)/iu },
+  { id: "spray", te: "🌿 స్ప్రే పని", en: "🌿 Crop spraying", words: /(స్ప్రే|spray)/iu },
+  { id: "poultry", te: "🐔 కోళ్ల ఫారం", en: "🐔 Poultry farm", words: /(కోళ్ల|కోడి|poultry|chicken)/iu },
+  { id: "fish", te: "🐟 చేపల పని", en: "🐟 Fish work", words: /(చేపల|fish)/iu },
+  { id: "beedi", te: "🚬 బీడీ పని", en: "🚬 Beedi rolling", words: /(బీడీ|beedi|bidi)/iu },
+  { id: "weaver", te: "🧶 చేనేత / మగ్గం", en: "🧶 Handloom weaving", words: /(చేనేత|మగ్గం|weav|handloom)/iu },
+  { id: "barber", te: "💈 బార్బర్ / సెలూన్", en: "💈 Barber / salon", words: /(క్షవర|బార్బర్|సెలూన్|barber|salon)/iu },
+  { id: "iron", te: "👔 ఇస్త్రీ / లాండ్రీ", en: "👔 Ironing / laundry", words: /(ఇస్త్రీ|లాండ్రీ|ironing|laundry)/iu },
+  { id: "beauty", te: "💄 బ్యూటీ పార్లర్", en: "💄 Beauty parlour", words: /(బ్యూటీ|పార్లర్|beauty|parlou?r)/iu },
+  { id: "mobile", te: "📱 మొబైల్ రిపేర్", en: "📱 Mobile repair", words: /(మొబైల్|ఫోన్ రిపేర్|mobile|phone repair)/iu },
+  { id: "photo", te: "📷 ఫోటో / వీడియో", en: "📷 Photo / video", words: /(ఫోటో|వీడియో|photo|video)/iu },
+  { id: "computer", te: "💻 కంప్యూటర్ / DTP", en: "💻 Computer / DTP", words: /(కంప్యూటర్|డీటీపీ|computer|\bdtp\b|data entry)/iu },
+  { id: "petrol", te: "⛽ పెట్రోల్ బంక్", en: "⛽ Petrol bunk", words: /(పెట్రోల్|బంక్|petrol|fuel)/iu },
+  { id: "packing", te: "📦 ప్యాకింగ్ పని", en: "📦 Packing work", words: /(ప్యాకింగ్|packing)/iu },
+  { id: "sales", te: "🗣️ సేల్స్ / మార్కెటింగ్", en: "🗣️ Sales / marketing", words: /(సేల్స్|మార్కెటింగ్|sales|marketing)/iu },
+  { id: "puncture", te: "🛞 టైర్ / పంక్చర్", en: "🛞 Tyre / puncture", words: /(పంక్చర్|టైర్|puncture|tyre|tire)/iu },
   { id: "any", te: "👍 ఏ పని అయినా", en: "👍 Any work", words: /(ఏ పని అయినా|ఏదైనా|any ?work|anything)/iu },
   { id: "other", te: "➕ వేరే పని", en: "➕ Other work", words: /(వేరే పని|other ?work)/iu },
 ];
@@ -56,7 +83,15 @@ export const WORKS: { id: Work; te: string; en: string; words: RegExp }[] = [
 // v122: three pages of 9 (WhatsApp lists show at most 10 rows); "➕ ఇంకా పనులు" opens the next page.
 const FIRST: Work[] = ["build", "farm", "loading", "house", "paint", "carpenter", "electric", "plumb", "cook"];
 const SECOND: Work[] = ["shop", "driver", "welder", "tiles", "tailor", "watchman", "garden", "clean", "delivery"];
-const THIRD: Work[] = ["mechanic", "ac", "catering", "tent", "cattle", "care", "any", "other"];
+const THIRD: Work[] = ["mechanic", "ac", "catering", "tent", "cattle", "care", "rodbend", "pop", "glass"];
+// Pages of 9 + "➕ ఇంకా పనులు" (WhatsApp lists hold at most 10 rows); "any" and "other" close the last page.
+const PAGES: Work[][] = [FIRST, SECOND, THIRD,
+  ["borewell", "granite", "brick", "quarry", "tractor", "jcb", "cotton", "spray", "poultry"],
+  ["fish", "beedi", "weaver", "barber", "iron", "beauty", "mobile", "photo", "computer"],
+  ["petrol", "packing", "sales", "puncture", "any", "other"]];
+/** The "more" row on page k opens page k+1: PN_MORE (page 2), PN_MORE3, PN_MORE4 … */
+const moreId = (k: number) => (k === 0 ? PB.more : `PN_MORE${k + 2}`);
+const pageList = (l: Lang, k: number): Out => workList(l, PAGES[k], k < PAGES.length - 1 ? moreId(k) : false);
 const AVAILS: { id: Avail; te: string; en: string; words: RegExp }[] = [
   { id: "today", te: "ఈరోజు", en: "Today", words: /(ఈ ?రోజు|ఇవాళ|ఇప్పుడే|today|now)/iu },
   { id: "tomorrow", te: "రేపు", en: "Tomorrow", words: /(రేపు|tomorrow)/iu },
@@ -212,8 +247,11 @@ export async function handlePani(m: Inbound, l: Lang, ops: PnOps, link?: PnLink)
   }
   const wt = WORK_TAP.exec(t);
   if (wt && WORKS.some((w) => w.id === wt[1])) { await ops.save(n, { work: wt[1] as Work }); return afterWork(n, l, ops, link); }
-  if (t === PB.more) { await ops.save(n, { step: "work2" }); return [workList(l, SECOND, PB.more3)]; }
-  if (t === PB.more3) { await ops.save(n, { step: "work2" }); return [workList(l, THIRD, false)]; }
+  const mp = /^PN_MORE(\d*)$/.exec(t);
+  if (mp) {
+    const k = mp[1] ? Number(mp[1]) - 1 : 1;
+    if (k >= 1 && k < PAGES.length) { await ops.save(n, { step: "work2" }); return [pageList(l, k)]; }
+  }
   if (t === PB.loc) { await ops.save(n, { step: "village" }); return [{ text: T(l, "📍 కింద 'Send location' నొక్కండి.", "📍 Tap 'Send location' below."), askLocation: true }]; }
   if (t === PB.say) { await ops.save(n, { step: "village_say" }); return [{ text: T(l, "🎤 మీ ఊరి పేరు voice లో చెప్పండి.", "🎤 Say your village name in a voice note.") }]; }
   const at = AVAIL_TAP.exec(t);
@@ -227,7 +265,7 @@ export async function handlePani(m: Inbound, l: Lang, ops: PnOps, link?: PnLink)
   if (me.step === "work" || me.step === "work2") {
     const w = workFrom(t);
     if (w) { await ops.save(n, { work: w }); return afterWork(n, l, ops, link); }
-    return [{ text: notHeard(l) }, (me.step === "work2" ? workList(l, SECOND, PB.more3) : workList(l, FIRST, true))];
+    return [{ text: notHeard(l) }, (me.step === "work2" ? pageList(l, 1) : workList(l, FIRST, true))];
   }
   if (me.step === "detail") {
     const d = t.trim();

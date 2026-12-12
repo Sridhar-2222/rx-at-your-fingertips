@@ -83,9 +83,16 @@ Deno.test("pani: more work types, change work, no work today", async () => {
   assertEquals(rows(o).length, 10);
   assertEquals(rows(o)[0].id, "PN_W:shop");
   assertEquals(rows(o).at(-1)?.id, "PN_MORE3");
-  o = (await handlePani(msg("PN_MORE3"), "te", ops))!;
+  // six pages: 49 work types + any + other, each page ≤10 rows, every title ≤24
+  const seen = new Set<string>();
+  for (let p = 3; p <= 6; p++) {
+    for (const r of rows(o)) { assert(r.title.length <= 24, r.title); seen.add(r.id); }
+    o = (await handlePani(msg(p === 3 ? "PN_MORE3" : `PN_MORE${p}`), "te", ops))!;
+    assert(rows(o).length <= 10);
+  }
+  for (const r of rows(o)) { assert(r.title.length <= 24, r.title); seen.add(r.id); }
   assertEquals(rows(o).map((r) => r.id).slice(-2), ["PN_W:any", "PN_W:other"]);
-  for (const r of rows(o)) assert(r.title.length <= 24, r.title);
+  assertEquals([...seen].filter((id) => id.startsWith("PN_W:")).length, 51 - 9);
   o = (await handlePani(msg("PN_W:cattle"), "te", ops))!;
   assert(text(o).includes("ఏ ఊరిలో"));
   o = (await handlePani(msg("PN_NONE"), "te", ops))!;
@@ -108,6 +115,9 @@ Deno.test("pani: word readers", () => {
   assertEquals(workFrom("వంట"), "cook");
   assertEquals(workFrom("డ్రైవర్ పని"), "driver");
   assertEquals(workFrom("టైలరింగ్"), "tailor");
+  assertEquals(workFrom("పత్తి ఏరడం"), "cotton");
+  assertEquals(workFrom("బీడీలు చుడతాను"), "beedi");
+  assertEquals(workFrom("granite polishing"), "granite");
   assertEquals(workFrom("పెయింట్ మరియు వడ్రంగి"), null); // two matches → ask again
   assertEquals(availFrom("ఇవాళే"), "today");
   assertEquals(villageFrom("ఊరు: కరీంనగర్"), "కరీంనగర్");
