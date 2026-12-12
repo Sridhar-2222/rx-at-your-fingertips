@@ -40,7 +40,9 @@ export type View =
   | "palmistry"
   | "vastu"
   | "astronomy"
-  | "panchangam";
+  | "panchangam"
+  | "kbgroups"
+  | "magudi";
 
 export const VIEWS: View[] = [
   "home",
@@ -78,6 +80,8 @@ export const VIEWS: View[] = [
   "vastu",
   "astronomy",
   "panchangam",
+  "kbgroups",
+  "magudi",
 ];
 export const viewFrom = (v: string | null): View =>
   (VIEWS as string[]).includes(v ?? "") ? (v as View) : "home";
@@ -113,6 +117,8 @@ export const DOORS: Door[] = [
     // the traveller photo/experience upload ("వెళ్ళిన వారు") is not built, so it is not shown yet.
     items: [
       { icon: "⭐", te: "క్షేత్రాల వివరాలు", view: "kshetras" },
+      // Temple Knowledge DB (12 Dec 2026): traditional lists, district circuits, maps, road routes; only checked rows are public.
+      { icon: "🗺", te: "క్షేత్ర సముదాయాలు · మార్గాలు", sub: "జ్యోతిర్లింగాలు, శక్తి పీఠాలు, జిల్లాల వారీ", view: "kbgroups" },
       { icon: "🚩", te: "వెళ్ళిన వారి సహాయం", view: "pilgrimage" },
       { icon: "👣", te: "తీర్థయాత్ర సర్కిల్స్", view: "ygroups" },
       { icon: "🧭", te: "యాత్ర ప్రణాళిక", href: "/temple/yatra" }, // existing working page, kept reachable
@@ -146,6 +152,8 @@ DOORS.push({
     { icon: "🪔", te: "ప్రత్యేక కార్యక్రమాలు", view: "special" },
     { icon: "🙏", te: "దర్శనం", view: "live" },
     { icon: "💬", te: "భక్తులు–పూజారి సర్కిల్స్", view: "tgroup" },
+    // Owner, 12 Dec 2026: "complete the మా గుడి – మా దైవం – మా అనుభవాలు section".
+    { icon: "🌼", te: "మా గుడి – మా దైవం – మా అనుభవాలు", view: "magudi" },
   ],
 });
 /** Circles door (owner, 10 Dec 2026): three sections only. నా సర్కిల్స్ opens the devotee groups until a dedicated "my circles" list exists. */
@@ -227,7 +235,8 @@ export function paletteOf(v: View): Palette {
   if (v === "pujari" || v === "pgroup") return PALETTES.pujari;
   if (v === "mahadev") return PALETTES.mahadev;
   if (v === "live" || v === "temples" || v === "sadhana" || v === "gudi" || v === "kshetras" || v === "tgroup" || v === "dgroups" || v === "circles") return PALETTES.darshan;
-  if (v === "daily" || v === "special" || v === "pilgrimage" || v === "yatra" || v === "ygroups") return PALETTES.programs;
+  if (v === "daily" || v === "special" || v === "pilgrimage" || v === "yatra" || v === "ygroups" || v === "kbgroups") return PALETTES.programs;
+  if (v === "magudi") return PALETTES.darshan;
   if (
     v === "family" ||
     v === "seva" ||
@@ -279,6 +288,8 @@ export const TITLES: Record<View, string> = {
   dgroups: "భక్తుల సమూహాలు",
   ygroups: "యాత్రా బృందాలు",
   pgroup: "పూజారుల సమూహం",
+  kbgroups: "క్షేత్ర సముదాయాలు · మార్గాలు",
+  magudi: "మా గుడి – మా దైవం – మా అనుభవాలు",
 };
 
 // ---------- demo page text (EDIT HERE — the owner's one place for demo wording) ----------

@@ -4,3 +4,5 @@
 20261207120000_wa_biz_bot.sql
 20261210120000_wa_shop_hours.sql
 20261210140000_wa_shop_hours_set.sql
+20261212233000_temple_knowledge.sql
+20261212233100_temple_knowledge_seed.sql
