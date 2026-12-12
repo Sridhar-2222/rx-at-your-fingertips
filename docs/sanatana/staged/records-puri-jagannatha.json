@@ -1,0 +1,95 @@
+[
+ {
+  "id": "temple-puri-jagannatha",
+  "section": "teerthayatra",
+  "category": "chardham",
+  "kind": "temple",
+  "entity_type": "temple",
+  "dedup": {
+   "supersedes_summary_of": "chardham-3",
+   "also_matches": [
+    "seed duplicate: Jagannath Puri (seed-places-report.json)"
+   ],
+   "rule": "One Puri temple record; chardham-3 stays as the Char Dham list entry and points here"
+  },
+  "tags": [
+   "char-dham",
+   "puri",
+   "vaishnava",
+   "rath-yatra"
+  ],
+  "te": {
+   "name": "శ్రీ జగన్నాథ ఆలయం, పూరి",
+   "summary": "ఒడిశాలోని పూరిలో ఉన్న ఈ ఆలయం చార్ ధామ్‌లో ఒకటి. కళింగ శైలి నిర్మాణానికి ప్రసిద్ధి; 12వ శతాబ్దానికి చెందినదిగా పేర్కొంటారు. మూల దైవాలు జగన్నాథుడు, బలభద్రుడు, సుభద్ర. రథయాత్ర, మహాప్రసాదం ఇక్కడి ముఖ్య సంప్రదాయాలు.",
+   "significance": "చార్ ధామ్‌లో తూర్పు ధామం; రథయాత్ర, మహాప్రసాదం",
+   "deity": "జగన్నాథుడు, బలభద్రుడు, సుభద్ర"
+  },
+  "en": {
+   "name": "Shree Jagannatha Temple, Puri",
+   "summary": "The temple at Puri, Odisha, is one of the Char Dham. It is noted for Kalinga-style architecture and is described as 12th-century. The presiding deities are Jagannatha, Balabhadra and Subhadra; the Rath Yatra and Mahaprasad are its best-known traditions.",
+   "significance": "Eastern Dham of the Char Dham; Rath Yatra and Mahaprasad",
+   "deity": "Jagannatha, Balabhadra and Subhadra"
+  },
+  "location": {
+   "state": "ఒడిశా",
+   "state_en": "Odisha",
+   "place": "పూరి",
+   "place_en": "Puri"
+  },
+  "visitor_info": {
+   "timings": {
+    "value_reported": "generally about 5 AM to 11 PM; varies with rituals",
+    "status": "reported_not_live",
+    "note": "Not a live timetable. Confirm with the temple administration before travel."
+   },
+   "entry_fee": {
+    "value_reported": "no entry fee",
+    "status": "reported_unverified"
+   },
+   "accommodation": null,
+   "accessibility": null,
+   "booking_links": null,
+   "note": "accommodation, accessibility and any booking: not verified, left empty on purpose"
+  },
+  "source": "https://odishatourism.gov.in/en/places/shree-jagannath-temple",
+  "source_urls": [
+   {
+    "url": "https://odishatourism.gov.in/en/places/shree-jagannath-temple",
+    "kind": "government_tourism",
+    "relied_on_for": "Puri, Odisha; Char Dham; 12th-century Kalinga architecture; deities; Rath Yatra; Mahaprasad; general timings; no entry fee",
+    "fetched_by_this_session": false
+   },
+   {
+    "url": "https://shreejagannatha.in/",
+    "kind": "official_administration (identified in RTI manual per supervisor)",
+    "relied_on_for": "administration contact point only",
+    "fetched_by_this_session": false
+   },
+   {
+    "url": "https://www.youtube.com/@SJTA_Puri",
+    "kind": "official_channel",
+    "fetched_by_this_session": false
+   },
+   {
+    "url": "https://share.google/SSUa1rBpNuO42ThRS",
+    "kind": "owner_supplied_short_link",
+    "status": "could not be resolved by supervisor; not used as a source",
+    "fetched_by_this_session": false
+   }
+  ],
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "references": [],
+  "extends": "chardham-3",
+  "provenance": {
+   "method": "Facts relayed by the supervisor (PR #743 comment 7561198547) from the government page; Telugu and English summaries written in own words by the AI agent",
+   "sources_fetched": [],
+   "accessed": null,
+   "supervisor_reported_access": "2026-12-09",
+   "rights": "Own words; no source text copied",
+   "human_review": null
+  },
+  "uncertainty": "Facts rest on the supervisor's report of the government page; this session fetched nothing. Timings/fee can change. Telugu unchecked by a reviewer."
+ }
+]
