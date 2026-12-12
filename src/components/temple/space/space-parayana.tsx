@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { CATEGORIES, READINGS, MAX_COLLECTION_BYTES, parseCollection, searchReadings, type Category, type Reading } from "@/lib/temple-parayana";
+import { CATEGORIES, READINGS, MAX_COLLECTION_BYTES, parseCollection, mergeGita, searchReadings, type Category, type Reading } from "@/lib/temple-parayana";
 export function ParayanaPreview() {
   const [open,setOpen]=useState(false);
   const [query,setQuery]=useState("");
@@ -7,7 +7,7 @@ export function ParayanaPreview() {
   const [deity,setDeity]=useState("");
   const [selected,setSelected]=useState<Reading|null>(null);
   const [large,setLarge]=useState(false);
-  const [collection,setCollection]=useState<Reading[]>(READINGS);
+  const [collection,setCollection]=useState<Reading[]>(()=>mergeGita(READINGS));
   const [fileName,setFileName]=useState("");
   const [message,setMessage]=useState("");
   const [busy,setBusy]=useState(false);
@@ -27,19 +27,20 @@ export function ParayanaPreview() {
           try{
             if(file.size>MAX_COLLECTION_BYTES)throw new Error("too_large");
             const loaded=parseCollection(await file.text());
-            setCollection(loaded);setFileName(file.name);setSelected(null);setQuery("");setCategory("all");setDeity("");setLimit(50);
-            setMessage(loaded.length+" రచనలు తెరిచాం. ప్రచురించలేదు.");
+            setCollection(mergeGita(loaded));setFileName(file.name);setSelected(null);setQuery("");setCategory("all");setDeity("");setLimit(50);
+            setMessage(loaded.length+" ఫైల్ రచనలు; గీతతో కలిపి "+mergeGita(loaded).length+" ప్రత్యేక రికార్డులు. ప్రచురించలేదు.");
           }catch{setMessage("ఫైల్ చదవలేకపోయాం. సరైన JSON ఫైల్ (20 MB లోపు) ఎంచుకోండి. పాత సేకరణ మార్చలేదు.");}
           finally{input.value="";setBusy(false);}
         }}/>
       </label>
-      <p className="text-xs text-slate-300">{fileName||"5 నమూనా పాఠాలు"} · {all.length} రచనలు</p>
+      <p className="text-xs text-slate-300">{fileName||"భగవద్గీత + ప్రారంభ పారాయణ పాఠాలు"} · {all.length} రచనలు</p>
       {message&&<p role="status">{message}</p>}
       {selected ? <article className="space-y-3">
         <h3 className="text-xl font-bold">{selected.title}</h3>
         <p>{selected.deity} · {CATEGORIES[selected.category]}</p>
         <button type="button" className="min-h-11 rounded-lg border border-slate-500 px-3" aria-pressed={large} onClick={()=>setLarge(!large)}>అక్షరాల పరిమాణం {large?"తగ్గించండి":"పెంచండి"}</button>
         <p lang="te" className={`whitespace-pre-wrap break-words leading-loose ${large?"text-2xl":"text-lg"}`}>{selected.text}</p>
+        {selected.original&&<details><summary>సంస్కృత మూలం</summary><p className="whitespace-pre-wrap" lang="sa">{selected.original}</p></details>}
         <p><strong>భావం: </strong>{selected.meaning}</p>
         <p><strong>సందర్భం: </strong>{selected.occasion}</p>
         <p className="text-sm text-slate-300">మూలం: {selected.source}</p>
