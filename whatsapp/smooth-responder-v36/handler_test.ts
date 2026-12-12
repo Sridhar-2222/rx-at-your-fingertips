@@ -488,7 +488,7 @@ Deno.test("v107 X1: the Business door is ONE link for everyone; v102's chat menu
     assertEquals(await post(f, raw), 200, what);
     assertEquals(asked, ["/business-app"], what);
     assertEquals(touched, [], what + ": no chat-menu function may run");
-    assertEquals(f.out.length, 1, what);
+    assertEquals(f.out.length, 2, what + ": the link + the v128 tools buttons (fixed text)");
     assertEquals(cleared, waiting ? 1 : 0, what);
   }
 });

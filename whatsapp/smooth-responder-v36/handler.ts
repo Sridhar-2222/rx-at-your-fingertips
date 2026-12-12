@@ -74,7 +74,7 @@ import { handleKids, kidsActive, VOICE as KIDS_VOICE, type KidsOps, type KidsRow
 import { FAILED as CIRCLE_FAILED, handleCircle, type CircleMe, type CircleOps } from "./circle.ts";
 import { handleJobZone, type JzOps } from "./jobzone.ts";
 import { AUTO_PAUSED } from "./homemenu.ts";
-import { planEntry, roleMenu, employerAppOut, HI_WORDS, MENU_WORDS, needsPref, RUN_WORD, driverNotReady, jobPageOut, JOB_PAGE, businessOut, BUSINESS_PAGE, chemistOut, CHEMIST_PAGE, homeOut, HOME_PAGE, type EntryPref } from "./entry.ts";
+import { planEntry, roleMenu, employerAppOut, HI_WORDS, MENU_WORDS, needsPref, RUN_WORD, driverNotReady, jobPageOut, JOB_PAGE, businessOut, bizToolsOut, BUSINESS_PAGE, chemistOut, CHEMIST_PAGE, homeOut, HOME_PAGE, type EntryPref } from "./entry.ts";
 import { handlePani, instantWorkList, jobsMenu, JOB_WORDS, NAUKRI_WORDS, type PnMe, type PnOps } from "./pani.ts";
 import { boardOut, handleNeed, NB, type BoardRow, type NeedOps } from "./need.ts";
 import { BO, handleBizOpp, type BoOps, type BoPost } from "./bizopp.ts";
@@ -394,7 +394,7 @@ export async function processRow(id: number, deps0: Deps, env: Env) {
           // v105 (owner X1 safety correction, 7 Dec 2026): everyone gets the one link — v102's chat menu (bizOpen) is no longer
           // called. Its code stays in bizbot.ts, unused, for the record and for rollback to v104.
           const link = deps.jobLink ? await deps.jobLink(m.from, BUSINESS_PAGE).catch((e) => { deps.log("biz_link_error", { e: String(e).slice(0, 120) }); return null; }) : null;
-          return [businessOut(lang, link ?? `https://rx-fingertip.lovable.app${BUSINESS_PAGE}`)];
+          return [businessOut(lang, link ?? `https://rx-fingertip.lovable.app${BUSINESS_PAGE}`), bizToolsOut(lang)];
         }
         // Universal entry (owner, 8 Dec 2026): Hi → one native button to the Bharose AI home, signed in when possible
         // (a new number gets its WhatsApp-only account first); without a link the public home opens (PIN there).
@@ -443,7 +443,7 @@ export async function processRow(id: number, deps0: Deps, env: Env) {
         if (oldTap || waiting) {
           if (waiting) await deps.bizbot.clearState(m.from).catch((e) => deps.log("bizbot_error", { e: String((e as Error)?.message ?? e).slice(0, 120) }));
           const link = deps.jobLink ? await deps.jobLink(m.from, BUSINESS_PAGE).catch((e) => { deps.log("biz_link_error", { e: String(e).slice(0, 120) }); return null; }) : null;
-          return [businessOut(lang, link ?? `https://rx-fingertip.lovable.app${BUSINESS_PAGE}`)];
+          return [businessOut(lang, link ?? `https://rx-fingertip.lovable.app${BUSINESS_PAGE}`), bizToolsOut(lang)];
         }
       }
       const td = deps.temple ? await handleTemple(m, lang, deps.temple).catch((e) => { deps.log("temple_error", { e: String((e as Error)?.message ?? e).slice(0, 120) }); return undefined; }) : undefined;

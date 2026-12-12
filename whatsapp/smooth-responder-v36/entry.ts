@@ -91,6 +91,18 @@ export function homeOut(lang: Lang, link: string | null): Out {
  *  in chat, and the reply never repeats anything a business typed, so no shop of any category (a pharmacy registered as a
  *  kirana included) can put medicine names or prices into WhatsApp through this door. */
 export const BUSINESS_PAGE = "/business-app";
+/** v128 (owner, 12 Dec 2026: "build the next feature for business owners"): after the page link, three chat tools a
+ *  business owner uses most — hire a daily worker, post a job, trade board. Fixed text only, nothing the business typed. */
+export function bizToolsOut(lang: Lang): Out {
+  return {
+    text: T(lang, "🧰 చాట్‌లోనే చేయగలిగేవి:", "🧰 You can also do these right here in chat:"),
+    buttons: [
+      { id: "hm.r.needworker", title: T(lang, "👷 పనివారు కావాలి", "👷 Hire a worker") },
+      { id: "hm.r.employer", title: T(lang, "📢 ఉద్యోగం పెట్టండి", "📢 Post a job") },
+      { id: "hm.r.bizopp", title: T(lang, "💡 వ్యాపార అవకాశాలు", "💡 Opportunities") },
+    ],
+  };
+}
 export function businessOut(lang: Lang, link: string): Out {
   return {
     text: T(lang,

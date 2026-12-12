@@ -208,3 +208,12 @@ Deno.test("v105 X1: the Business door reply names no catalogue, orders or khata 
   }
 });
 
+
+Deno.test("v128: business tools — three buttons to existing chat flows, titles within limits", async () => {
+  const { bizToolsOut } = await import("./entry.ts");
+  for (const l of ["te", "en"] as const) {
+    const o = bizToolsOut(l);
+    assertEquals(o.buttons!.map((b) => b.id), ["hm.r.needworker", "hm.r.employer", "hm.r.bizopp"]);
+    for (const b of o.buttons!) if ([...b.title].length > 20) throw new Error("title too long: " + b.title);
+  }
+});
