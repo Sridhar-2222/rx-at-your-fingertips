@@ -85,7 +85,7 @@ const FIRST: Work[] = ["build", "farm", "loading", "house", "paint", "carpenter"
 const SECOND: Work[] = ["shop", "driver", "welder", "tiles", "tailor", "watchman", "garden", "clean", "delivery"];
 const THIRD: Work[] = ["mechanic", "ac", "catering", "tent", "cattle", "care", "rodbend", "pop", "glass"];
 // Pages of 9 + "➕ ఇంకా పనులు" (WhatsApp lists hold at most 10 rows); "any" and "other" close the last page.
-const PAGES: Work[][] = [FIRST, SECOND, THIRD,
+export const PAGES: Work[][] = [FIRST, SECOND, THIRD,
   ["borewell", "granite", "brick", "quarry", "tractor", "jcb", "cotton", "spray", "poultry"],
   ["fish", "beedi", "weaver", "barber", "iron", "beauty", "mobile", "photo", "computer"],
   ["petrol", "packing", "sales", "puncture", "any", "other"]];
