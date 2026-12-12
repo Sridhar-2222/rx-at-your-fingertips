@@ -77,6 +77,7 @@ import { AUTO_PAUSED } from "./homemenu.ts";
 import { planEntry, roleMenu, employerAppOut, HI_WORDS, MENU_WORDS, needsPref, RUN_WORD, driverNotReady, jobPageOut, JOB_PAGE, businessOut, BUSINESS_PAGE, chemistOut, CHEMIST_PAGE, shopStatusLines, type ShopHoursRow, homeOut, HOME_PAGE, type EntryPref } from "./entry.ts";
 const PANI_PAGE = "/work/me";
 import { handlePani, type PnMe, type PnOps } from "./pani.ts";
+import { handleNeed, NB, type NeedOps } from "./need.ts";
 import { FAILED as IC_FAILED, POSTED as IC_POSTED, handleCircles, helloOffer, isHello, type IcMe, type IcOps } from "./circles.ts";
 import { handleTemple, type TempleOps, type TEvent, type Temple, type TUser } from "./temple.ts";
 import { EMERGENCY_TYPES, handleCare, type CareOps, type Hospital } from "./care.ts";
@@ -162,6 +163,8 @@ export type Deps = {
   /** v40: Interest Circles for everyone (ic_* functions); a voice note while Post is open goes on the circle wall. */
   /** v116: నాకు పని కావాలి — daily-work sign-up by taps (pn_*_svc). */
   pani?: PnOps;
+  /** v120: పనివారు కావాలి — requests matched to nearby workers (pn_need, pn_offer and pn_share functions). */
+  need?: NeedOps;
   icircles?: IcOps & { posting(n: string): Promise<boolean>; keepVoice(n: string, mediaId: string, phoneNumberId: string | null): Promise<boolean> };
   /** v44: Temple Doorway (temple_* tables, service role only). */
   temple?: TempleOps;
@@ -355,7 +358,7 @@ export async function processRow(id: number, deps0: Deps, env: Env) {
       return v;
     } : voiceBase;
     // v52 refactor: the same test as the old `a || b || …` chain, as one list (order of the checks does not matter: no side effects).
-    const anyService = [deps.biz, deps.jobzone, deps.temple, deps.classes, deps.shopHoursBot, deps.pani, deps.icircles, deps.kids, deps.circle, deps.care, deps.chem, deps.mock, deps.chemai, deps.bizbot, deps.rolemenu, deps.bizmenu, deps.drivers, deps.waJobs, deps.hj, deps.vault, deps.jobs, deps.kaJoin, deps.entry, ops, seva, shops, autos, later, deps.guard].some(Boolean);
+    const anyService = [deps.biz, deps.jobzone, deps.temple, deps.classes, deps.shopHoursBot, deps.pani, deps.need, deps.icircles, deps.kids, deps.circle, deps.care, deps.chem, deps.mock, deps.chemai, deps.bizbot, deps.rolemenu, deps.bizmenu, deps.drivers, deps.waJobs, deps.hj, deps.vault, deps.jobs, deps.kaJoin, deps.entry, ops, seva, shops, autos, later, deps.guard].some(Boolean);
     const hookInner = anyService ? async (m: Parameters<typeof handleOps>[0], lang: Lang) => {
       // v18: a held number starts nothing (no ride search, shop, Seva or Vault step) and gets no reply.
       if (held.has(m.from)) return null;
@@ -446,6 +449,9 @@ export async function processRow(id: number, deps0: Deps, env: Env) {
       }
       const td = deps.temple ? await handleTemple(m, lang, deps.temple).catch((e) => { deps.log("temple_error", { e: String((e as Error)?.message ?? e).slice(0, 120) }); return undefined; }) : undefined;
       if (td !== undefined) return td;
+      // v120: పనివారు కావాలి (its words, ND_* taps, a worker's "నాకు X పని తెలుసు", its one waiting draft).
+      const nd = deps.need ? await handleNeed(m, lang, deps.need).catch((e) => { deps.log("need_error", { e: String((e as Error)?.message ?? e).slice(0, 120) }); return undefined; }) : undefined;
+      if (nd !== undefined) return nd;
       // v116: నాకు పని కావాలి (its words, PN_* taps, and its one waiting question). A database problem steps aside.
       const pn = deps.pani ? await handlePani(m, lang, deps.pani, deps.jobLink ? (n) => deps.jobLink!(n, PANI_PAGE) : undefined).catch((e) => { deps.log("pani_error", { e: String((e as Error)?.message ?? e).slice(0, 120) }); return undefined; }) : undefined;
       if (pn !== undefined) return pn;
@@ -568,6 +574,11 @@ export async function processRow(id: number, deps0: Deps, env: Env) {
           if (held.has(m.from)) return null;
           const pn = await handlePani({ ...m, text: "PN_START" }, lang, deps.pani, deps.jobLink ? (n) => deps.jobLink!(n, PANI_PAGE) : undefined).catch((e) => { deps.log("pani_error", { e: String((e as Error)?.message ?? e).slice(0, 120) }); return undefined; });
           if (pn !== undefined) return pn;
+        }
+        if (rid === "hm.r.needworker" && deps.need) {
+          if (held.has(m.from)) return null;
+          const nd = await handleNeed({ ...m, text: NB.start }, lang, deps.need).catch((e) => { deps.log("need_error", { e: String((e as Error)?.message ?? e).slice(0, 120) }); return undefined; });
+          if (nd !== undefined) return nd;
         }
         if (rid === "hm.r.devotee") {
           if (held.has(m.from)) return null;
@@ -1519,6 +1530,15 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
   // v40: Interest Circles. ic_* functions are service-role only (migration 20261130120000_interest_circles).
   const icRpc = async (fn: string, args: Record<string, unknown>) => must(await db.rpc(fn, args)).data;
   // v116: నాకు పని కావాలి (migration 20261212120000_pani_workers; service-role functions only).
+  // v120: పనివారు కావాలి (migration 20261212170000_pani_need_worker; service-role functions only).
+  const rpc = async <R>(fn: string, args: Record<string, unknown>): Promise<R> => { const { data, error } = await db.rpc(fn, args); if (error) throw error; return data as R; };
+  const need: NeedOps = {
+    draft: (n) => rpc("pn_need_get_svc", { p_phone: n }),
+    save: (n, p) => rpc("pn_need_save_svc", { p_phone: n, p }),
+    offer: (r, w) => rpc("pn_offer_svc", { p_request: r, p_worker: w }),
+    share: (o, a) => rpc("pn_share_svc", { p_offer: o, p_asker: a }),
+    skills: (n, s) => rpc("pn_skill_svc", { p_phone: n, p_skills: s }),
+  };
   const pani: PnOps = {
     async me(n) { const { data, error } = await db.rpc("pn_get_svc", { p_phone: n }); if (error) throw error; return (data ?? { known: false }) as PnMe; },
     async save(n, p) { const { data, error } = await db.rpc("pn_save_svc", { p_phone: n, p }); if (error) throw error; const r = (data ?? { ok: false }) as { ok: boolean; reason?: string }; if (!r.ok) log("pani_save", { reason: r.reason ?? null }); return r; },
@@ -2196,7 +2216,7 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
     vault,
     biz: bizOps, speak: speakOut,
     voiceClip: (pnid) => uploadVoiceTest(env?.("WHATSAPP_ACCESS_TOKEN")?.trim(), pnid),
-    store, ops, seva, shops: shopsOps, autos, voice, later, drivers, circle, kids: kidsOps, classes, shopHoursBot, pani, icircles, temple: templeOps, background, log,
+    store, ops, seva, shops: shopsOps, autos, voice, later, drivers, circle, kids: kidsOps, classes, shopHoursBot, pani, need, icircles, temple: templeOps, background, log,
     async templeDue() {
       const rows = (must(await db.rpc("temple_outbox_due_svc")).data ?? []) as { to_phone: string; body: string; code: string | null; kind: string }[];
       const out: { row: (typeof rows)[number]; phoneNumberId: string | null }[] = [];
