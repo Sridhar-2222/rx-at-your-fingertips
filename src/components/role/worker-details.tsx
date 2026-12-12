@@ -1,10 +1,10 @@
 // నాకు పని కావాలి, details page (owner, 12 Dec 2026): after the work type in WhatsApp, the bot's one-time link opens this
-// page signed in. Phone number (from WhatsApp, can change), name, area, live location (one tap), when — then Save.
+// page signed in. Phone number (from WhatsApp, can change), name, area, live location (one tap) — then Save. (Owner: one screen, few fields; 'when' defaults to every day.)
 // Only the signed-in person's own WhatsApp row is read or written (pn_mine / pn_save_mine). Nothing is shown to others.
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { chatLink } from "@/lib/role-shell";
-import { AVAIL, WORK_TE, formProblem, payload, phoneFrom, type Form } from "@/lib/pani-page";
+import { WORK_TE, formProblem, payload, phoneFrom, type Form } from "@/lib/pani-page";
 import { WORKER_CHAT_WORD } from "@/components/role/worker-chat";
 
 type Mine = { linked: boolean; wa?: string; name?: string; work?: string; contact?: string; village?: string; has_loc?: boolean; avail?: string };
@@ -27,7 +27,7 @@ export function WorkerDetails() {
       const m = (data ?? { linked: false }) as Mine;
       setMine(m);
       setF((x) => ({ ...x, contact: phoneFrom(m.contact ?? m.wa ?? ""), name: m.name ?? "", village: m.village ?? "",
-        avail: (["today", "tomorrow", "daily"].includes(m.avail ?? "") ? m.avail : "") as Form["avail"] }));
+        avail: (["today", "tomorrow", "daily"].includes(m.avail ?? "") ? m.avail : "daily") as Form["avail"] }));
       if (m.has_loc) setLocState("ok");
     });
   }, []);
@@ -72,10 +72,6 @@ export function WorkerDetails() {
     <button type="button" onClick={shareLoc} className="min-h-14 rounded-2xl bg-white text-lg font-bold">
       {locState === "ok" ? "📍 లొకేషన్ వచ్చింది ✅" : locState === "asking" ? "📍 లొకేషన్ తీసుకుంటున్నాం…" : "📍 నా లొకేషన్ ఇవ్వండి"}</button>
     {locState === "no" ? <p className="text-base">లొకేషన్ రాలేదు. ఫర్వాలేదు, ఊరు పేరు చాలు.</p> : null}
-    <div className="flex flex-col gap-1 text-lg font-semibold">📅 ఎప్పుడు పనికి వస్తారు?
-      <div className="grid grid-cols-3 gap-2">{AVAIL.map((a) => (
-        <button key={a.id} type="button" onClick={() => setF({ ...f, avail: a.id })} aria-pressed={f.avail === a.id}
-          className={`min-h-14 rounded-2xl text-lg font-bold ${f.avail === a.id ? "bg-[#25a35a] text-white" : "bg-white"}`}>{a.te}</button>))}</div></div>
     {msg ? <p role="alert" className="rounded-2xl bg-red-50 p-3 text-lg font-semibold text-red-800">{msg}</p> : null}
     <button type="button" disabled={busy} onClick={() => void save()} className="min-h-16 rounded-2xl text-xl font-bold text-white" style={{ background: "#2f55c9" }}>
       {busy ? "సేవ్ చేస్తున్నాం…" : "✅ సేవ్ చేయండి"}</button>

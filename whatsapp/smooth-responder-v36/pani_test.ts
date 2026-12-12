@@ -30,9 +30,9 @@ const text = (o: Out[]) => o.map((x) => x.text ?? "").join("\n");
 Deno.test("pani: tap-only sign-up, one question per screen, ≤3 buttons, ≤10 list rows", async () => {
   const { ops, rows: db } = fake();
   let o = (await handlePani(msg("నాకు పని కావాలి"), "te", ops))!;
-  assert(text(o).includes("మీరు ఏం పని చేస్తారు?"));
-  assertEquals(rows(o).length, 10);
-  assert(rows(o).some((r) => r.id === "PN_MORE"));
+  assert(text(o).includes("ఏం పని చేస్తారు?"));
+  assertEquals(rows(o).length, 5); // v119: one screen, five choices; other work by voice
+  assert(!rows(o).some((r) => r.id === "PN_MORE"));
   for (const r of rows(o)) assert(r.title.length <= 24, r.title);
   o = (await handlePani(msg("PN_W:paint"), "te", ops))!;
   assert(text(o).includes("మీరు ఏ ఊరిలో పని చేస్తారు?"));
@@ -84,7 +84,7 @@ Deno.test("pani: more work types, change work, no work today", async () => {
   o = (await handlePani(msg("PN_NONE"), "te", ops))!;
   assertEquals(buttons(o).map((b) => b.id), ["PN_READY"]);
   o = (await handlePani(msg("PN_CHANGE"), "te", ops))!;
-  assert(text(o).includes("మీరు ఏం పని చేస్తారు?"));
+  assert(text(o).includes("ఏం పని చేస్తారు?"));
 });
 
 Deno.test("pani: not ours without its words, taps or a waiting question; Hi lets go", async () => {

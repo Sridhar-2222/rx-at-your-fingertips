@@ -35,7 +35,8 @@ export const WORKS: { id: Work; te: string; en: string; words: RegExp }[] = [
   { id: "any", te: "👍 ఏ పని అయినా", en: "👍 Any work", words: /(ఏ పని అయినా|ఏదైనా|any ?work|anything)/iu },
   { id: "other", te: "➕ వేరే పని", en: "➕ Other work", words: /(వేరే పని|other ?work)/iu },
 ];
-const FIRST: Work[] = ["build", "paint", "carpenter", "electric", "plumb", "farm", "loading", "house", "cook"];
+// v119 (owner, 12 Dec 2026: "one screen, few options"): five taps only; every other work type still works by voice or typing.
+const FIRST: Work[] = ["build", "farm", "loading", "house", "any"];
 const SECOND: Work[] = ["shop", "any", "other"];
 const AVAILS: { id: Avail; te: string; en: string; words: RegExp }[] = [
   { id: "today", te: "ఈరోజు", en: "Today", words: /(ఈ ?రోజు|ఇవాళ|ఇప్పుడే|today|now)/iu },
@@ -69,7 +70,7 @@ export function villageFrom(t: string): string | null {
 }
 
 const workList = (l: Lang, ids: Work[], more: boolean): Out => ({
-  text: T(l, "👷 నాకు పని కావాలి\n\nమీరు ఏం పని చేస్తారు?\n\nకింద నొక్కి ఎంచుకోండి, లేదా voice లో చెప్పండి.",
+  text: T(l, "👷 ఏం పని చేస్తారు?\n\nనొక్కండి, లేదా voice లో చెప్పండి.",
     "👷 I want work\n\nWhat work do you do?\n\nTap below to choose, or say it in a voice note."),
   list: { button: T(l, "పని ఎంచుకోండి", "Choose work"), rows: [
     ...ids.map((id) => ({ id: `PN_W:${id}`, title: workName(l, id).slice(0, 24) })),
@@ -115,7 +116,7 @@ const notHeard = (l: Lang) => T(l, "🙏 సరిగ్గా అర్థం �
 /** After a value is saved: the next question that is still missing, else screen 4. */
 async function next(n: string, l: Lang, ops: PnOps, pre: Out[] = []): Promise<Out[]> {
   const me = await ops.me(n);
-  if (!me.work) { await ops.save(n, { step: "work" }); return [...pre, workList(l, FIRST, true)]; }
+  if (!me.work) { await ops.save(n, { step: "work" }); return [...pre, workList(l, FIRST, false)]; }
   if (!me.village && !me.has_loc) { await ops.save(n, { step: "village" }); return [...pre, villageAsk(l)]; }
   if (!me.avail) { await ops.save(n, { step: "avail" }); return [...pre, availAsk(l)]; }
   await ops.save(n, { step: null });
@@ -158,7 +159,7 @@ export async function handlePani(m: Inbound, l: Lang, ops: PnOps, link?: PnLink)
     if (!me.name && m.name) await ops.save(n, { name: m.name });
     // v119 (owner phone test, 12 Dec 2026): always ask "ఏం పని?" first, even when a work type was saved earlier.
     await ops.save(n, { step: "work" });
-    return [workList(l, FIRST, true)];
+    return [workList(l, FIRST, false)];
   }
   const wt = WORK_TAP.exec(t);
   if (wt && WORKS.some((w) => w.id === wt[1])) { await ops.save(n, { work: wt[1] as Work }); return afterWork(n, l, ops, link); }
@@ -170,13 +171,13 @@ export async function handlePani(m: Inbound, l: Lang, ops: PnOps, link?: PnLink)
   if (t === PB.ready) { if (!me.registered) return next(n, l, ops); await ops.save(n, { ready: true }); return [readyOut(l)]; }
   if (t === PB.jobs) return [jobsOut(l)];
   if (t === PB.none) { await ops.save(n, { no_work: true }); return [noneOut(l)]; }
-  if (t === PB.change) { await ops.save(n, { step: "work" }); return [workList(l, FIRST, true)]; }
+  if (t === PB.change) { await ops.save(n, { step: "work" }); return [workList(l, FIRST, false)]; }
 
   // a waiting question answered by voice (or typed): one clear match only, else the same buttons again
   if (me.step === "work" || me.step === "work2") {
     const w = workFrom(t);
     if (w) { await ops.save(n, { work: w }); return afterWork(n, l, ops, link); }
-    return [{ text: notHeard(l) }, workList(l, me.step === "work2" ? SECOND : FIRST, me.step !== "work2")];
+    return [{ text: notHeard(l) }, workList(l, me.step === "work2" ? SECOND : FIRST, false)];
   }
   if (me.step === "village" || me.step === "village_say") {
     if (m.loc) { await ops.save(n, { lat: m.loc.lat, lng: m.loc.lng }); return next(n, l, ops); }
