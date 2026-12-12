@@ -207,7 +207,8 @@ describe("My Temple landing (owner, #7596243496)", () => {
     const box = HOME_BOXES.find((b) => b.id === "temple")!;
     expect(box.main).toEqual({ view: "mytemple" });
     const door = DOORS.find((d) => d.id === "mytemple")!;
-    expect(door.items.map((i) => i.te)).toEqual(["పూజారి వేదిక", "దేవాలయం వివరాలు", "ప్రత్యేక కార్యక్రమాలు", "దర్శనం", "భక్తులు–పూజారి సర్కిల్స్"]);
+    // 12 Dec 2026: owner asked to complete మా గుడి – మా దైవం – మా అనుభవాలు; it is added last, the approved five stay first.
+    expect(door.items.map((i) => i.te)).toEqual(["పూజారి వేదిక", "దేవాలయం వివరాలు", "ప్రత్యేక కార్యక్రమాలు", "దర్శనం", "భక్తులు–పూజారి సర్కిల్స్", "మా గుడి – మా దైవం – మా అనుభవాలు"]);
     for (const i of door.items) expect(VIEWS).toContain(i.view!);
   });
 });
