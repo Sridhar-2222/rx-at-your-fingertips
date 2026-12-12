@@ -171,6 +171,18 @@ export const botOnlyText: {
   },
   groups: [
     {
+      // owner, 12 Dec 2026: "put Work first" — the employment core leads the front page.
+      icon: "👷",
+      name: { en: "Fingertip Work", te: "ఫింగర్‌టిప్ వర్క్" },
+      does: {
+        en: "Work, jobs, workers, business and emergency in one place",
+        te: "పని, ఉద్యోగం, పనివారు, వ్యాపారం, అత్యవసరం — ఒకే చోట",
+      },
+      to: "/work",
+      word: "Hi",
+      tone: ["#15803d", "#0f766e"],
+    },
+    {
       icon: "🕉️",
       name: { en: "Temple Circles", te: "Temple Circles" },
       does: {
