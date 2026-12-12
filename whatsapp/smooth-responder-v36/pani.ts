@@ -17,7 +17,9 @@ export type PnMe = { known: boolean; name?: string | null; work?: Work | null; v
   avail?: Avail | null; category?: Category | null; detail?: string | null; step?: Step | null; ready_today?: boolean; no_work_today?: boolean; registered?: boolean };
 export type PnSave = Partial<{ name: string | null; work: Work; village: string | null; lat: number; lng: number; avail: Avail;
   step: Step | null; ready: true; no_work: true; category: Category; detail: string }>;
-export type PnOps = { me(n: string): Promise<PnMe>; save(n: string, p: PnSave): Promise<{ ok: boolean; reason?: string }> };
+/** v122: board = the open "పనివారు కావాలి" alerts near this worker as one list (null = none, or not set up). */
+export type PnOps = { me(n: string): Promise<PnMe>; save(n: string, p: PnSave): Promise<{ ok: boolean; reason?: string }>;
+  board?(n: string, l: Lang, head?: string): Promise<Out | null> };
 
 export const PB = { start: "PN_START", more: "PN_MORE", loc: "PN_LOC", say: "PN_SAY", ready: "PN_READY", jobs: "PN_JOBS",
   change: "PN_CHANGE", none: "PN_NONE", more3: "PN_MORE3" } as const;
@@ -196,7 +198,8 @@ async function next(n: string, l: Lang, ops: PnOps, pre: Out[] = []): Promise<Ou
   if (!me.village && !me.has_loc) { await ops.save(n, { step: "village" }); return [...pre, villageAsk(l)]; }
   if (!me.avail) { await ops.save(n, { step: "avail" }); return [...pre, availAsk(l)]; }
   await ops.save(n, { step: null });
-  return [...pre, savedOut(l, me)];
+  const b = ops.board ? await ops.board(n, l, T(l, "✅ మీ వివరాలు నమోదయ్యాయి\n\n", "✅ Your details are saved\n\n")).catch(() => null) : null;
+  return [...pre, b ?? savedOut(l, me)];
 }
 
 /** v119: after the work type, the details page (contact, name, area, live location); no link = the old chat questions. */
@@ -232,7 +235,11 @@ export async function handlePani(m: Inbound, l: Lang, ops: PnOps, link?: PnLink)
   if (m.loc && !tap && me.step !== "village" && me.step !== "village_say") return undefined;
 
   if (t === PB.start || isStart(t)) {
-    if (me.registered) return [homeOut(l, me)];
+    if (me.registered) {
+      // v122 short loop: a known worker goes straight to the work alerts near them.
+      const b = ops.board ? await ops.board(n, l, me.name ? T(l, `👷 ${me.name} గారు\n`, `👷 ${me.name}\n`) : "").catch(() => null) : null;
+      return [b ?? homeOut(l, me)];
+    }
     if (!me.name && m.name) await ops.save(n, { name: m.name });
     // v119 (owner phone test, 12 Dec 2026): always ask "ఏం పని?" first, even when a work type was saved earlier.
     await ops.save(n, { step: "work" });
@@ -257,7 +264,7 @@ export async function handlePani(m: Inbound, l: Lang, ops: PnOps, link?: PnLink)
   const at = AVAIL_TAP.exec(t);
   if (at) { await ops.save(n, { avail: at[1] as Avail }); return next(n, l, ops); }
   if (t === PB.ready) { if (!me.registered) return next(n, l, ops); await ops.save(n, { ready: true }); return [readyOut(l)]; }
-  if (t === PB.jobs) return [jobsOut(l)];
+  if (t === PB.jobs) { const b = ops.board ? await ops.board(n, l).catch(() => null) : null; return [b ?? jobsOut(l)]; }
   if (t === PB.none) { await ops.save(n, { no_work: true }); return [noneOut(l)]; }
   if (t === PB.change) { await ops.save(n, { step: "work" }); return [workList(l, FIRST, true)]; }
 

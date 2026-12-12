@@ -31,13 +31,36 @@ const MORE_TAP = /^ND_MORE(\d)$/;
 const NEED_PAGES = PAGES.map((p) => p.filter((id) => id !== "other"));
 const OFFER_TAP = /^ND_O:([0-9a-f-]{36})$/;
 const SHARE_TAP = /^ND_G:([0-9a-f-]{36})$/;
+const VIEW_TAP = /^ND_V:([0-9a-f-]{36})$/;
+const URG_TAP = /^ND_U:(now|today|enquiry)$/;
+/** v122 short loop (owner, 12 Dec 2026): "ఈ రోజే కావాలి, ఇప్పుడే కావాలి, ఎంక్వైరీ కోసం కావాలి". */
+export const URG: Record<Urgency, [string, string, string]> = {
+  now: ["⚡", "ఇప్పుడే", "Right now"], today: ["📅", "ఈ రోజే", "Today"], enquiry: ["🔎", "ఎంక్వైరీ", "Enquiry"] };
+const urgName = (l: Lang, u?: Urgency | null) => (u ? `${URG[u][0]} ${l === "te" ? URG[u][1] : URG[u][2]}` : "");
+export function urgencyFrom(t: string): Urgency | null {
+  if (/(ఇప్పుడే|వెంటనే|అర్జెంట్|right now|urgent|immediately|\bnow\b|abhi)/iu.test(t)) return "now";
+  if (/(ఈ ?రోజే|ఈ ?రోజు|ఇవాళ|today|aaj)/iu.test(t)) return "today";
+  if (/(ఎంక్వైరీ|ఎంక్వయిరీ|తెలుసుకోవ|enquiry|inquiry)/iu.test(t)) return "enquiry";
+  return null;
+}
+/** "కరీంనగర్ లో" / "in Karimnagar" inside a sentence. */
+function placeIn(t: string): string | null {
+  const m = /(?:^|\s)([^\s0-9]{2,30})\s*లో(?:\s|$)/u.exec(t) ?? /\b(?:in|at)\s+([a-z][a-z ]{1,30}?)(?:\s+(?:today|now|for)|$)/iu.exec(t);
+  return m ? m[1].trim() : null;
+}
 
-export type NeedDraft = { id: string | null; skill?: string | null; has_place?: boolean };
-export type NeedSaved = { ok: boolean; reason?: string; opened?: boolean; id?: string; skill?: string; place?: string; workers?: string[] };
+export type Urgency = "now" | "today" | "enquiry";
+export type NeedDraft = { id: string | null; skill?: string | null; urgency?: Urgency | null; has_place?: boolean };
+export type NeedSaved = { ok: boolean; reason?: string; opened?: boolean; id?: string; skill?: string; urgency?: Urgency | null; has_place?: boolean;
+  place?: string; name?: string | null; workers?: string[]; nearby?: number };
+export type BoardRow = { id: string; skill: string; urgency: Urgency; village?: string | null; km?: number | null };
+export type NeedView = { ok: boolean; id?: string; skill?: string; urgency?: Urgency; village?: string | null; name?: string | null };
 export type NeedOps = {
   draft(n: string): Promise<NeedDraft>;
-  save(n: string, p: { skill?: string; village?: string; lat?: number; lng?: number }): Promise<NeedSaved>;
-  offer(request: string, worker: string): Promise<{ ok: boolean; reason?: string; offer?: string; asker?: string; skill?: string; name?: string | null }>;
+  save(n: string, p: { skill?: string; urgency?: Urgency; name?: string; village?: string; lat?: number; lng?: number }): Promise<NeedSaved>;
+  offer(request: string, worker: string): Promise<{ ok: boolean; reason?: string; offer?: string; asker?: string; skill?: string; name?: string | null; village?: string | null }>;
+  board(n: string): Promise<BoardRow[]>;
+  view(id: string): Promise<NeedView>;
   share(offer: string, asker: string): Promise<{ ok: boolean; reason?: string; worker?: string; asker?: string; skill?: string; name?: string | null }>;
   skills(n: string, s: string[]): Promise<{ ok: boolean }>;
 };
@@ -53,15 +76,17 @@ export function skillFrom(t: string): string | null {
 }
 /** "పనివారు కావాలి", "పని అవసరం", "need a worker", "<skill> కావాలి", "need a plumber". */
 export const NEED_WORDS = /^(నాకు )?(పనివారు|పనివాళ్ళు|పని చేసేవారు|పని చేసేవాళ్ళు) (కావాలి|అవసరం)$|^పని అవసరం$|^(i )?need (a )?(worker|workers|labour|labourer)s?$|^(मुझे )?(मजदूर|कारीगर) चाहिए$/iu;
-const SKILL_NEED = /^(నాకు |మాకు )?(.{2,30}?)\s*(కావాలి|అవసరం|चाहिए)$|^(i )?need (a |an )?(.{2,30})$/iu;
+const SKILL_NEED = /^(నాకు |మాకు )?(.{2,60}?)\s*(కావాలి|అవసరం|चाहिए)$|^(i )?need (a |an )?(.{2,60})$/iu;
 /** "నాకు plumber పని తెలుసు" / "I am a plumber" → a worker naming their skill. */
 const KNOW = /^(నాకు )?(.{2,30}?)\s*(పని )?(తెలుసు|వచ్చు)$|^i (am|know) (a |an )?(.{2,30}?)( work)?$|^मुझे (.{2,30}) (आता है)$/iu;
 
-function needSkillOf(t: string): string | null {
+function needSkillOf(t0: string): string | null {
+  // a place may come after "కావాలి": "ప్లంబర్ కావాలి కరీంనగర్ లో" / "need a plumber in Karimnagar"
+  const t = t0.replace(/\s+[^\s0-9]{2,30}\s*లో$/u, "").replace(/\s+(in|at)\s+[a-z ]{2,30}$/iu, "").trim();
   const m = SKILL_NEED.exec(t);
   if (!m) return null;
   const w = (m[2] ?? m[6] ?? "").trim();
-  return /^(పని|work|job|కామ్|काम)$/iu.test(w) ? null : skillFrom(w);
+  return /^(పని|work|job|కామ్|काम)$/iu.test(w) ? null : skillFrom(w.replace(/(ఇప్పుడే|వెంటనే|ఈ ?రోజే|ఈ ?రోజు|ఇవాళ|ఎంక్వైరీ కోసం|ఎంక్వైరీ)/gu, " "));
 }
 export function knowSkill(t: string): string | null {
   const m = KNOW.exec(t);
@@ -81,6 +106,12 @@ const placeAsk = (l: Lang, skill: string): Out => ({
     `${skillName(l, skill)} — in which village?\n\nSay or type the village, or send your location.`),
   buttons: [{ id: NB.loc, title: T(l, "📍 నా లొకేషన్", "📍 My location") }],
 });
+const urgAsk = (l: Lang, skill: string): Out => ({
+  text: T(l, `${skillName(l, skill)} — ఎప్పుడు కావాలి?`, `${skillName("en", skill)} — when do you need them?`),
+  buttons: (["now", "today", "enquiry"] as Urgency[]).map((u) => ({ id: `ND_U:${u}`, title: urgName(l, u) })),
+});
+/** The next missing answer of a draft: when → place (asked once in a lifetime). */
+const nextAsk = (l: Lang, r: NeedSaved): Out => (!r.urgency ? urgAsk(l, r.skill ?? "any") : placeAsk(l, r.skill ?? "any"));
 const notHeard = (l: Lang) => T(l, "🙏 సరిగ్గా అర్థం కాలేదు. కింద నొక్కండి.", "🙏 Sorry, I didn't get that. Please tap below.");
 const villageOf = (t: string): string | null => {
   const v = t.trim().replace(/^(మా ఊరు|ఊరు|village)\s*[:\-]?\s*/iu, "").replace(/[.!।]+$/u, "").trim();
@@ -90,16 +121,32 @@ const villageOf = (t: string): string | null => {
 function opened(l: Lang, r: NeedSaved): Out[] {
   const skill = r.skill ?? "";
   const ws = r.workers ?? [];
-  const place = r.place ? T(l, ` · ${r.place} దగ్గర`, ` · near ${r.place}`) : "";
-  const mine: Out = ws.length
-    ? { text: T(l, `✅ ${skillName(l, skill)} కోసం దగ్గర్లో ${ws.length} మందికి చెప్పాము.\nఎవరైనా ఒప్పుకుంటే ఇక్కడే చెప్తాము.`,
-        `✅ We told ${ws.length} nearby ${skillName("en", skill)} workers.\nWe'll tell you here when someone says yes.`) }
-    : { text: T(l, `🙏 ఇప్పుడు దగ్గర్లో ${skillName(l, skill)} ఎవరూ అందుబాటులో లేరు. కొంత సేపటి తర్వాత మళ్లీ ప్రయత్నించండి.`,
-        `🙏 No ${skillName("en", skill)} is available nearby right now. Please try again later.`) };
+  const place = r.place || T(l, "మీ దగ్గర", "near you");
+  const u = r.urgency ?? "today";
+  const mine: Out = u === "enquiry"
+    ? { text: T(l, `✅ ${skillName(l, skill)} ఎంక్వైరీ · ${place}\n7 రోజులు పనివారికి కనిపిస్తుంది. ఎవరైనా ✋ అంటే ఇక్కడే చెప్తాము.`,
+        `✅ ${skillName("en", skill)} enquiry · ${place}\nWorkers see it for 7 days. We'll tell you here when someone says ✋.`) }
+    : { text: ws.length
+        ? T(l, `✅ ${urgName(l, u)} · ${skillName(l, skill)} · ${place}\n${ws.length} మందికి చెప్పాము. ఎవరైనా ✋ అంటే ఇక్కడే చెప్తాము.`,
+          `✅ ${urgName(l, u)} · ${skillName("en", skill)} · ${place}\nWe told ${ws.length} workers. We'll tell you here when someone says ✋.`)
+        : T(l, `✅ ${urgName(l, u)} · ${skillName(l, skill)} · ${place}\nపనివారు "నాకు పని కావాలి" పంపినప్పుడు చూస్తారు. ఎవరైనా ✋ అంటే ఇక్కడే చెప్తాము.`,
+          `✅ ${urgName(l, u)} · ${skillName("en", skill)} · ${place}\nWorkers see it when they ask for work. We'll tell you here when someone says ✋.`) };
+  const who = r.name ? `${r.name} · ` : "";
   const asks: Out[] = ws.map((to) => ({ to,
-    text: T(l, `🔔 ${skillName(l, skill)} కావాలి${place}.\n\nమీరు చేయగలిగితే నొక్కండి.`, `🔔 ${skillName("en", skill)} needed${place}.\n\nTap if you can do it.`),
+    text: T(l, `🔔 ${urgName(l, u)} · ${skillName(l, skill)}\n👤 ${who}📍 ${place}`, `🔔 ${urgName("en", u)} · ${skillName("en", skill)}\n👤 ${who}📍 ${place}`),
     buttons: [{ id: `ND_O:${r.id}`, title: T(l, "✋ నేను చేస్తా", "✋ I'll do it") }] }));
   return [mine, ...asks];
+}
+/** v122: the worker's board — open alerts nearby, own work first; null when there are none. */
+export function boardOut(l: Lang, rows: BoardRow[], head = ""): Out | null {
+  if (!rows.length) return null;
+  return {
+    text: `${head}${T(l, `💼 దగ్గర్లో పని (${rows.length})`, `💼 Work nearby (${rows.length})`)}`,
+    list: { button: T(l, "పని చూడండి", "See work"), rows: [
+      ...rows.slice(0, 9).map((r) => ({ id: `ND_V:${r.id}`, title: `${URG[r.urgency][0]} ${skillName(l, r.skill)}`.slice(0, 24),
+        description: [r.village, r.km ? `${r.km} km` : null].filter(Boolean).join(" · ").slice(0, 72) })),
+      { id: "PN_CHANGE", title: T(l, "🔁 నా పని మార్చు", "🔁 Change my work") }] },
+  };
 }
 const tooMany = (l: Lang): Out => ({ text: T(l, "🙏 మీవి ఇప్పటికే 3 అడుగుతున్నాయి. రేపు మళ్లీ అడగండి.", "🙏 You already have 3 open requests. Please ask again tomorrow.") });
 
@@ -108,12 +155,19 @@ export async function handleNeed(m: Inbound, l: Lang, ops: NeedOps): Promise<Out
   const t = (m.text ?? "").trim().replace(/[.!।]+$/u, "");
   const n = m.from;
   let o: RegExpExecArray | null;
+  if ((o = VIEW_TAP.exec(t))) {
+    const v = await ops.view(o[1]);
+    if (!v.ok) return [{ text: T(l, "🙏 ఈ పని ఇప్పుడు లేదు.", "🙏 This job is no longer open.") }];
+    return [{ text: T(l, `${urgName(l, v.urgency)} · ${skillName(l, v.skill)}\n👤 ${v.name ?? "—"}\n📍 ${v.village ?? "—"}`,
+      `${urgName("en", v.urgency)} · ${skillName("en", v.skill)}\n👤 ${v.name ?? "—"}\n📍 ${v.village ?? "—"}`),
+      buttons: [{ id: `ND_O:${v.id}`, title: T(l, "✋ నేను చేస్తా", "✋ I'll do it") }] }];
+  }
   if ((o = OFFER_TAP.exec(t))) {
     const r = await ops.offer(o[1], n);
     if (!r.ok) return [{ text: T(l, r.reason === "own" ? "ఇది మీ అభ్యర్థనే 🙂" : "🙏 ఈ పని ఇప్పుడు లేదు.", r.reason === "own" ? "This is your own request 🙂" : "🙏 This job is no longer open.") }];
-    const who = r.name ? r.name : T(l, "ఒకరు", "Someone");
+    const who = (r.name ? r.name : T(l, "ఒకరు", "Someone")) + (r.village ? ` (${r.village})` : "");
     return [{ text: T(l, "✅ అడిగినవారికి చెప్పాము. వారు ఒప్పుకుంటే నంబర్ పంపుతాము.", "✅ We told them. If they agree, we'll send the number.") },
-      { to: r.asker!, text: T(l, `✋ ${who} ${skillName(l, r.skill)} పని చేయడానికి రెడీ.`, `✋ ${who} is ready to do the ${skillName("en", r.skill)} work.`),
+      { to: r.asker!, text: T(l, `✋ ${who} — ${skillName(l, r.skill)} పనికి రెడీ.`, `✋ ${who} is ready for the ${skillName("en", r.skill)} work.`),
         buttons: [{ id: `ND_G:${r.offer}`, title: T(l, "📞 నంబర్ ఇవ్వండి", "📞 Share numbers") }] }];
   }
   if ((o = SHARE_TAP.exec(t))) {
@@ -133,14 +187,18 @@ export async function handleNeed(m: Inbound, l: Lang, ops: NeedOps): Promise<Out
   const mp = MORE_TAP.exec(t);
   if (mp && Number(mp[1]) >= 2 && Number(mp[1]) <= NEED_PAGES.length) return [skillList(l, Number(mp[1]) - 1)];
   if (t === NB.start || NEED_WORDS.test(t)) {
-    await ops.save(n, {});
+    await ops.save(n, m.name ? { name: m.name } : {});
     return [skillList(l)];
   }
+  const done = (r: NeedSaved): Out[] => (!r.ok ? [r.reason === "too_many" ? tooMany(l) : { text: notHeard(l) }] : r.opened ? opened(l, r) : [nextAsk(l, r)]);
   if (direct) {
-    const r = await ops.save(n, { skill: direct });
-    if (!r.ok) return [r.reason === "too_many" ? tooMany(l) : { text: notHeard(l) }];
-    return r.opened ? opened(l, r) : [placeAsk(l, direct)];
+    // one sentence may carry all three: "ఇప్పుడే ప్లంబర్ కావాలి కరీంనగర్ లో"
+    const u = sk ? null : urgencyFrom(t);
+    const v = sk ? null : placeIn(t);
+    return done(await ops.save(n, { skill: direct, ...(u ? { urgency: u } : {}), ...(v ? { village: v } : {}), ...(m.name ? { name: m.name } : {}) }));
   }
+  const ut = URG_TAP.exec(t);
+  if (ut) return done(await ops.save(n, { urgency: ut[1] as Urgency }));
   // a waiting draft: its one missing answer
   const d = await ops.draft(n);
   if (!d.id) return undefined;
@@ -148,14 +206,14 @@ export async function handleNeed(m: Inbound, l: Lang, ops: NeedOps): Promise<Out
   if (!d.skill) {
     const s = skillFrom(t);
     if (!s) return [{ text: notHeard(l) }, skillList(l)];
-    const r = await ops.save(n, { skill: s });
-    if (!r.ok) return [r.reason === "too_many" ? tooMany(l) : { text: notHeard(l) }];
-    return r.opened ? opened(l, r) : [placeAsk(l, s)];
+    return done(await ops.save(n, { skill: s }));
+  }
+  if (!d.urgency) {
+    const u = urgencyFrom(t);
+    return u ? done(await ops.save(n, { urgency: u })) : [{ text: notHeard(l) }, urgAsk(l, d.skill)];
   }
   if (t === NB.loc) return [{ text: T(l, "📍 కింద 'Send location' నొక్కండి.", "📍 Tap 'Send location' below."), askLocation: true }];
   const p = m.loc ? { lat: m.loc.lat, lng: m.loc.lng } : villageOf(t) ? { village: villageOf(t)! } : null;
   if (!p) return [{ text: notHeard(l) }, placeAsk(l, d.skill)];
-  const r = await ops.save(n, p);
-  if (!r.ok) return [r.reason === "too_many" ? tooMany(l) : { text: notHeard(l) }];
-  return r.opened ? opened(l, r) : [placeAsk(l, d.skill)];
+  return done(await ops.save(n, p));
 }

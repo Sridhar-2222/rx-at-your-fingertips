@@ -76,7 +76,7 @@ import { handleJobZone, type JzOps } from "./jobzone.ts";
 import { AUTO_PAUSED } from "./homemenu.ts";
 import { planEntry, roleMenu, employerAppOut, HI_WORDS, MENU_WORDS, needsPref, RUN_WORD, driverNotReady, jobPageOut, JOB_PAGE, businessOut, BUSINESS_PAGE, chemistOut, CHEMIST_PAGE, shopStatusLines, type ShopHoursRow, homeOut, HOME_PAGE, type EntryPref } from "./entry.ts";
 import { handlePani, instantWorkList, jobsMenu, JOB_WORDS, NAUKRI_WORDS, type PnMe, type PnOps } from "./pani.ts";
-import { handleNeed, NB, type NeedOps } from "./need.ts";
+import { boardOut, handleNeed, NB, type BoardRow, type NeedOps } from "./need.ts";
 import { FAILED as IC_FAILED, POSTED as IC_POSTED, handleCircles, helloOffer, isHello, type IcMe, type IcOps } from "./circles.ts";
 import { handleTemple, type TempleOps, type TEvent, type Temple, type TUser } from "./temple.ts";
 import { EMERGENCY_TYPES, handleCare, type CareOps, type Hospital } from "./care.ts";
@@ -572,7 +572,9 @@ export async function processRow(id: number, deps0: Deps, env: Env) {
         // one small write (the waiting step, so a spoken work type after the list is still understood).
         if (deps.pani && JOB_WORDS.test(rid0.replace(/[.!।]+$/u, ""))) {
           if (held.has(m.from)) return null;
-          await deps.pani.save(m.from, { step: "work" }).catch((e) => deps.log("pani_error", { e: String((e as Error)?.message ?? e).slice(0, 120) }));
+          // v122: known workers go straight to their work alerts; new ones get the work list.
+          const pn = await handlePani({ ...m, text: "PN_START" }, lang, deps.pani, undefined).catch((e) => { deps.log("pani_error", { e: String((e as Error)?.message ?? e).slice(0, 120) }); return undefined; });
+          if (pn !== undefined) return pn;
           return [instantWorkList(lang)];
         }
         if (deps.pani && NAUKRI_WORDS.test(rid0.replace(/[.!।]+$/u, ""))) return held.has(m.from) ? null : [jobsMenu(lang)];
@@ -1574,10 +1576,14 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
     offer: (r, w) => rpc("pn_offer_svc", { p_request: r, p_worker: w }),
     share: (o, a) => rpc("pn_share_svc", { p_offer: o, p_asker: a }),
     skills: (n, s) => rpc("pn_skill_svc", { p_phone: n, p_skills: s }),
+    board: async (n) => (await rpc<BoardRow[] | null>("pn_board_svc", { p_phone: n })) ?? [],
+    view: (id) => rpc("pn_view_svc", { p_id: id }),
   };
   const pani: PnOps = {
     async me(n) { const { data, error } = await db.rpc("pn_get_svc", { p_phone: n }); if (error) throw error; return (data ?? { known: false }) as PnMe; },
     async save(n, p) { const { data, error } = await db.rpc("pn_save_svc", { p_phone: n, p }); if (error) throw error; const r = (data ?? { ok: false }) as { ok: boolean; reason?: string }; if (!r.ok) log("pani_save", { reason: r.reason ?? null }); return r; },
+    // v122: the worker's board = open "పనివారు కావాలి" alerts near them (one call).
+    async board(n, l, head) { return boardOut(l, await need.board(n), head ?? ""); },
   };
   const icircles: NonNullable<Deps["icircles"]> = {
     flowId: flowIdOf, // v51: full-screen pages (temple_flows)
