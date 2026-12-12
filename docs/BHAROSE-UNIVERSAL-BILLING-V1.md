@@ -1,0 +1,22 @@
+# Bharose universal billing — revised development contract (12 Dec 2026)
+
+Owner direction: one mobile-first engine for pharmacy, bakery, restaurants, hotels and general retail. No Tally, Zoho Books or ERPNext dependency. Reuse verified existing modules, do not replace production routes or apply live migrations until verified. No new paid subscriptions without owner approval.
+
+## First vertical slice
+A customer can open a registered business's browser store from its public phone-number lookup, link or QR. The business number identifies the business, never authenticates the customer. Customer identity comes from their own verified account. Long-lived revocable trusted-device session (up to one year as a target), PIN/passkey unlock and short-lived single-use OTP recovery. Never expose invoices or prescriptions to an unauthenticated phone-number lookup. Walk-in sales remain possible without registration.
+
+A customer can create a new requirement, or choose an own finalized previous bill and explicitly consent to reuse its items. Current prices/availability are checked, missing items shown, quantities adjustable. Submission creates a draft only. Staff confirms actual quantities, current prices, taxes, discounts, stock and payment; pharmacist also confirms valid prescription and batch/expiry where applicable. Server transaction posts a unique final invoice, stock movement and accounts once; retry/print cannot post a duplicate. Customer can retrieve their own final bill. No medicine ordering, bills or health records in WhatsApp messages; bot is a permitted entry link only.
+
+## Implementation order and acceptance gates
+1. Pure generic draft/repeat/estimate rules: this branch's first module; unit tests. Integer base units and paise; incomplete quote explicitly flagged. NOT authentication or posting.
+2. Audit existing invoice, stock, customer identity, record sharing, permission and business membership code. Implement server-authorized business/customer scopes and consent, private bill lookup and draft persistence; deny cross-tenant access and replay. Test two shops and two customers.
+3. Mobile UI: customer browser store, previous bills, new requirements, draft submission, business inbox, staff confirmation. Telugu/English; routine actions within three taps; Back/Home work. Test Android narrow viewport and unauthorized access.
+4. Finalization, inventory, returns and payments. Use integer money, explicit base units, deterministic accounting and immutable audit. Opening balances and physical reconciliation; separate confirmed, estimated and missing data. Verified distributor CSV/Excel/PDF imports or photo review; handwritten sales estimates never advertise confirmed stock.
+5. Receipt PDF and local Wi-Fi/Bluetooth print adapter, retry/reprint without duplicate sale, offline queue with unique idempotency and reconciliation. Real printer/device tests required; offline multi-counter conflict handling required.
+6. Simple accounts (sales, purchase, cost of goods, expenses, operating profit, cash/UPI/credit and dues); compliant invoices and statutory exports behind simple UI. No AI for mathematics. Photo/voice input optional, no new paid provider until approved.
+7. Customer benefits native to the same system: My Bills, My Warranties, My Safety, My Accounts, My Documents, My Requirements. Warranty metadata from confirmed bills with consent; customer can add external bills. Safety: trusted contacts, explicit time-limited location sharing, stop sharing, emergency call links; no automatic tracking by trader, no promised background location on browser/WhatsApp.
+8. Category adapters: pharmacy prescription privacy and statutory records; bakery cakes and advance requests; restaurant menu/table/kitchen; hotel availability/reservations and invoices; retail sizes, weights and serials. Share engine, not one database per shop; enforce access isolation. No unsupported feature shown as working.
+9. Synthetic end-to-end test before real data; pilot with owner distributor and two pharmacies; then non-pharmacy test business. Hardware, provider and legal review before public use. No production merge/publish or migration from this draft without verification.
+
+## Status
+First pure module and unit tests added in this branch. No routes, authentication, database, printer, safety tracking or live deployment changed by this initial slice. Do not represent it as a completed usable app. 
