@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { readdirSync, readFileSync } from "node:fs";
 import { MENU_ROLES, ROLE_MENUS } from "../../whatsapp/smooth-responder-v36/rolemenu";
-import { GO_PATHS, GO_VAULT_ROLES, goEmail, goErrorText, goPathOk, goText, goVaultRole, isGoEmail, validGoCode } from "./wa-go";
+import { GO_PATHS, GO_VAULT_ROLES, goEmail, goErrorText, goPathOk, goText, goVaultRole, goCanRetry, goView, isGoEmail, validGoCode } from "./wa-go";
 
 // The newest migration that (re)defines wa_go_path_ok is the one the database uses.
 const migDir = new URL("../../supabase/migrations/", import.meta.url);
@@ -68,7 +68,28 @@ test("bot v36 role-menu rows are chat words, never page links", () => {
   for (const role of MENU_ROLES) for (const it of ROLE_MENUS[role].items) expect([role, "path" in it]).toEqual([role, false]);
 });
 
+test("goView: every failed link stays on the page with a message; only an ok claim continues; no automatic loop", () => {
+  expect(goView(null, false)).toEqual({ kind: "message", error: "bad_code", canRetry: false }); // malformed
+  expect(goView({ ok: false, error: "used_or_expired" }, true)).toEqual({ kind: "message", error: "used_or_expired", canRetry: false }); // expired / replayed
+  expect(goView({ ok: false, error: "bad_code" }, true)).toEqual({ kind: "message", error: "bad_code", canRetry: false });
+  expect(goView(null, true)).toEqual({ kind: "message", error: "server", canRetry: true }); // network error: one manual retry
+  expect(goView({ ok: false, error: "not_set_up" }, true).kind).toBe("message");
+  expect(goView({ ok: false, error: "account" }, true)).toEqual({ kind: "message", error: "account", canRetry: false });
+  // valid Temple link and a non-Temple link both continue; the path is kept by the caller, never replaced
+  expect(goView({ ok: true, token_hash: "x", path: "/temple/space" as never }, true)).toEqual({ kind: "continue" });
+  expect(goView({ ok: true, token_hash: "x", path: "/transport" as never }, true)).toEqual({ kind: "continue" });
+});
+
 test("the /go page never sends a used, expired or bad link to another role's page (no silent /work fallback)", () => {
   const src = readFileSync(new URL("../routes/go.$code.tsx", import.meta.url), "utf8");
   expect(src.replace(/\/\/.*$/gm, "")).not.toContain('to: "/work"');
+});
+
+test("retry is offered only for server/not_set_up; the claimed path is what the page opens", () => {
+  expect(goCanRetry("server")).toBe(true);
+  expect(goCanRetry("not_set_up")).toBe(true);
+  expect(goCanRetry("used_or_expired")).toBe(false);
+  expect(goCanRetry("bad_code")).toBe(false);
+  const src = readFileSync(new URL("../routes/go.$code.tsx", import.meta.url), "utf8");
+  expect(src).toContain("to: a.path as FixedGoPath"); // destination comes from the server answer, never replaced
 });

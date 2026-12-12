@@ -101,6 +101,18 @@ export const goText = {
   back: { te: "← WhatsApp కి వెళ్ళండి", en: "← Back to WhatsApp" },
 } as const;
 
+/** What the /go page shows for an answer from /api/go. A failed claim ALWAYS stays on this page with a message and the
+ *  Back-to-WhatsApp button (never a redirect to another role's page, never a loop); only ok answers continue to sign-in. */
+export function goView(a: GoAnswer | null, codeIsValid: boolean): { kind: "continue" } | { kind: "message"; error: GoError; canRetry: boolean } {
+  if (!codeIsValid) return { kind: "message", error: "bad_code", canRetry: false };
+  if (!a) return { kind: "message", error: "server", canRetry: true };
+  if (a.ok) return { kind: "continue" };
+  return { kind: "message", error: a.error, canRetry: goCanRetry(a.error) };
+}
+
+/** Only a network/server failure before the claim is worth another tap; a used or expired code never is. */
+export function goCanRetry(e: GoError): boolean { return e === "server" || e === "not_set_up"; }
+
 export function goErrorText(e: GoError) {
   return e === "bad_code" || e === "used_or_expired" ? goText.expired : goText.failed;
 }
