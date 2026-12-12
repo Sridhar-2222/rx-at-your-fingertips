@@ -63,10 +63,13 @@ describe("knowledge build", () => {
     expect((seed.match(/on conflict do nothing/g) ?? []).length).toBeGreaterThan(5);
     expect(seed).toContain("'tk-kaleshwaram'");
   });
-  test("new migrations are listed as pending until the owner approves them", () => {
+  test("live migrations are off the pending list; the long-texts part is still staged", () => {
     const pending = readFileSync("supabase/tests/pending-migrations.txt", "utf8");
-    expect(pending).toContain("20261212233000_temple_knowledge.sql");
-    expect(pending).toContain("20261212233100_temple_knowledge_seed.sql");
+    expect(pending).not.toContain("20261212233000_temple_knowledge.sql");
+    expect(readFileSync("supabase/migrations/20261212233000_temple_knowledge.sql", "utf8")).toContain("LIVE 12 Dec 2026");
+    const texts = readFileSync("supabase/pending/20261212233200_temple_knowledge_seed_texts.sql", "utf8");
+    expect(texts).toContain("NOT APPLIED");
+    expect(texts).not.toMatch(/^\s*(delete|drop|truncate)\b/im);
   });
 });
 

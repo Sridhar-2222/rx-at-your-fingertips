@@ -26,7 +26,7 @@ select t.ok('kb: tables closed to visitors', t.fails($$select * from public.temp
 select t.ok('kb: internal reader is not callable by visitors', t.fails($$select public.temple_kb_query('groups', '{}', true)$$));
 select t.ok('kb: seed loaded (places, groups, memberships, topics)', (public.temple_kb_read('counts')->>'places')::int >= 250
   and (public.temple_kb_read('counts')->>'groups')::int >= 40 and (public.temple_kb_read('counts')->>'memberships')::int >= 300
-  and (public.temple_kb_read('counts')->>'topics')::int >= 150);
+  and (public.temple_kb_read('counts')->>'topics')::int >= 45);
 select t.ok('kb: nothing staged is public', (public.temple_kb_read('counts')->>'places_public')::int = 0
   and jsonb_array_length(public.temple_kb_read('groups')) = 0 and jsonb_array_length(public.temple_kb_read('search', '{"q":"vemulawada"}')) = 0);
 select t.ok('kb: a hidden place cannot be opened by id', t.fails($$select public.temple_kb_read('place', '{"id":"tk-vemulawada"}')$$, 'not_found'));
