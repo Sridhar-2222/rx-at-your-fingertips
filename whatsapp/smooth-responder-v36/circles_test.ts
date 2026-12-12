@@ -1,5 +1,5 @@
 import { assert, assertEquals } from "jsr:@std/assert@1";
-import { challengeOf, FAILED, handleCircles, IB, POSTED, wallOuts, type IcCircle, type IcMe, type IcOps, type IcPost } from "./circles.ts";
+import { challengeOf, FAILED, handleCircles, helloOffer, isHello, IB, POSTED, wallOuts, type IcCircle, type IcMe, type IcOps, type IcPost } from "./circles.ts";
 import { outBody, type Inbound } from "./bot.ts";
 
 const msg = (text: string, kind = "text"): Inbound => ({ id: "m1", from: "919000000001", text, kind, phoneNumberId: "p1" });
@@ -298,7 +298,7 @@ Deno.test("circles v114: JOIN <code> joins, asks a nickname once, refuses a wron
   const b = withJoin({ known: false });
   assert(text(await handleCircles(msg("JOIN FUN2K7XM"), "en", b.ops)).includes("What should the gang call you?"));
   const c = withJoin({ known: false });
-  assert(text(await handleCircles(msg("JOIN ABCD2345"), "en", c.ops)).includes("isn't valid"));
+  assertEquals(await handleCircles(msg("JOIN ABCD2345"), "en", c.ops), undefined); // not ours: a shop join code goes on to the rest of the bot
   assertEquals(await handleCircles(msg("JOIN ABC"), "en", withJoin({ known: false }).ops), undefined);
 });
 
@@ -313,17 +313,30 @@ Deno.test("circles v114: INVITE saves a number, never messages it, tells the mem
   assert(bad.includes("10-digit"));
 });
 
-Deno.test("circles v114: Hi from a saved number offers the circle once; Join joins; others are left alone", async () => {
+Deno.test("circles v115: Hi from a saved number is offered the circle once by helloOffer; Join joins; others are left alone", async () => {
   const f = withJoin({ known: false });
-  const out = await handleCircles(msg("Hi"), "en", f.ops);
+  const out = await helloOffer("en", f.ops, "919000000003");
   assert(text(out).includes("Raju invited you to Fun & Talent"));
   assertEquals(out![0]!.buttons![0]!.id, IB.joinInv);
   const j = await handleCircles(msg(IB.joinInv), "en", f.ops);
   assert(f.calls.includes("joinInvite"));
   assert(text(j).includes("You're in Fun & Talent"));
   const none = withJoin({ known: false }, { hello: async () => ({ ok: false }) });
-  assertEquals(await handleCircles(msg("hi"), "en", none.ops), undefined);
-  assertEquals(await handleCircles(msg("Hi"), "en", fake({ known: false }).ops), undefined);
+  assertEquals(await helloOffer("en", none.ops, "919000000003"), undefined);
+  assertEquals(await helloOffer("en", fake({ known: false }).ops, "919000000003"), undefined);
+  const slow = withJoin({ known: false }, { hello: () => new Promise(() => {}) });
+  assertEquals(await helloOffer("en", slow.ops, "919000000003"), undefined); // never blocks Hi for more than 1.2 s
+  assert(isHello("Hi") && isHello("హాయ్") && !isHello("hi there"));
+});
+
+Deno.test("circles v115: 'circle reels' opens that circle; unknown words and plain words are not ours", async () => {
+  const f = withJoin({ known: true, nickname: "Kiran" });
+  f.ops.list = async () => [{ n: 1, code: "reels", name_en: "Reels", name_te: "రీల్స్", members: 3 }, { n: 2, code: "comedy", name_en: "Comedy", name_te: "కామెడీ", members: 5 }];
+  f.ops.pick = async (_n, k) => { f.calls.push(`pick:${k}`); return { ok: true, circle: FUN, nickname: "Kiran" }; };
+  assert(text(await handleCircles(msg("circle comedy"), "en", f.ops)).includes("You're in"));
+  assert(f.calls.includes("pick:2"));
+  assertEquals(await handleCircles(msg("circle zebra"), "en", f.ops), undefined);
+  assertEquals(await handleCircles(msg("comedy"), "en", f.ops), undefined);
 });
 
 Deno.test("circles v114: NO INVITES opts the number out", async () => {
