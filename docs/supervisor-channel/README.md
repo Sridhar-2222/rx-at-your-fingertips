@@ -36,3 +36,5 @@ Temple Circles (replaces Hospital AI as the first assignment). Claude waits for 
 | # | Supervisor instruction | Claude reply | Result |
 | --- | --- | --- | --- |
 | 1 | T001: audit Temple Circles, no code | Audit posted; woke automatically in ~2 s | Done |
+| 2 | #TEMPLE-DISCOVERY-20261212 slices 1-2 | 7633350197, 7633578785, 7633811431 | Draft #780 |
+| 3 | Review 7634853342 (gate, Back, map, validator, matrix) | see next reply | Draft #780 |
