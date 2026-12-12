@@ -23,6 +23,9 @@ Duplicates merged (same physical temple under several lists): Badrinath (Char Dh
 - `temple-knowledge.json`, `build-report.json`, `readings-batch1.te.json` (Telugu letters, in the PR #781 reader's import format): generated.
 - Build: `bun scripts/temple-kb-build.ts` → also writes `supabase/migrations/20261212233100_temple_knowledge_seed.sql`.
 
+## Live state (12 Dec 2026)
+- Schema and main seed are LIVE (ledger 20261212233000, 20261212233100). The main seed carries names, places, deities, lists, links, short Telugu topic notes and the readings. English summaries, provenance and the 117 general knowledge notes are in `supabase/pending/20261212233200_temple_knowledge_seed_texts.sql` (fill-empty only), not applied yet.
+
 ## Rules
 - Everything arrives `unverified` + `hidden`. Devotees see a row only after a central editor (temple_space_editors) enters a source (official https page or named book) and publishes it, on the screen "క్షేత్ర సముదాయాలు · మార్గాలు".
 - Readings stay `collected` in the library until a named scholar verifies them (owner rule, 4 Dec 2026).

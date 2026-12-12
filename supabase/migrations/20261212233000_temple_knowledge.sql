@@ -2,7 +2,8 @@
 -- DEVELOPMENT": "make all the temple information collected so far one comprehensive database", "complete the Ma Gudi
 -- section", "do not delete existing data, avoid duplicates").
 -- ADDITIVE ONLY: seven new tables and five new functions; nothing existing is changed or dropped.
--- NOT APPLIED. Listed in supabase/tests/pending-migrations.txt; needs the owner's written OK before it goes live.
+-- LIVE 12 Dec 2026 on the owner's "Yes, please go ahead" (applied in one all-or-nothing statement; ledger row 20261212233000;
+-- the 7 function definitions were md5-checked equal to this file).
 --
 -- 1. Knowledge DB (temple_kb_*): one row per real place (temples, shrines, confluences, jataras), one row per list or
 --    circuit (traditional lists such as Jyotirlingas, curated and geographic groups), membership rows (one place may be in
@@ -262,7 +263,6 @@ begin
   if p_op in ('counts', 'groups', 'group', 'place', 'search', 'topics') then return public.temple_kb_query(p_op, a, true); end if;
   if what not in ('place', 'group', 'topic') then raise exception 'bad_what'; end if;
   if p_op = 'verify' then
-    -- A source is required: an official https page, or a named printed book (at least 12 characters).
     if char_length(src) < 12 or char_length(src) > 600 then raise exception 'source_needed'; end if;
     if what = 'place' then
       update public.temple_kb_places set verification = 'verified', verified_by = v, verified_at = now(), source_note = src,
@@ -335,7 +335,6 @@ begin
     if vo is not null and (vo > current_date or vo < current_date - 36500) then raise exception 'visited_on'; end if;
     if public.gr_text_problem(nm || ' ' || coalesce(dt, '') || ' ' || bd) is not null then raise exception 'text_problem'; end if;
     if tid is not null and not exists (select 1 from public.temple_temples t where t.id = tid and not t.hidden) then raise exception 'temple'; end if;
-    -- A devotee may link only a published knowledge place.
     if pid is not null and not exists (select 1 from public.temple_kb_places p where p.id = pid and p.visibility = 'public') then raise exception 'place'; end if;
     select count(*) into n from public.temple_experiences where phone_e164 = v and created_at > now() - interval '1 day';
     if n >= 5 then raise exception 'too_many_today'; end if;
