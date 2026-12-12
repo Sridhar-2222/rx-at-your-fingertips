@@ -1,6 +1,6 @@
 import { assert, assertEquals } from "jsr:@std/assert@1";
 import { homeTap } from "./homemenu.ts";
-import { handle, sha256Hex, type Deps } from "./handler.ts";
+import { handle, sha256Hex, toOuts, type Deps } from "./handler.ts";
 import { hmacHex, type BotStore } from "./bot.ts";
 import type { ShopOps, ShopState } from "./shops.ts";
 
@@ -722,26 +722,55 @@ async function sentFor(id: string, mid: string): Promise<any[]> {
 const isRoleList = (m: any) => m?.interactive?.type === "list" && JSON.stringify(m).includes("hm.r.devotee");
 const urlsIn = (ms: any[]) => ms.map((m) => String(m.interactive?.action?.parameters?.url ?? m.text?.body ?? ""));
 
-Deno.test("six corrections: every Hi-list role tap gets an answer, and only the Temple row gets the Temple page", async () => {
-  const ids = ["hm.r.chemist", "hm.r.mychemist", "hm.r.devotee", "hm.r.pujari", "hm.r.jobseeker", "hm.r.employer", "hm.r.business", "hm.r.youth"];
-  for (const [i, id] of ids.entries()) {
+Deno.test("six corrections: every Hi-list role tap reaches its own screen (exact path), and only the Temple row gets the Temple page", async () => {
+  const want: Record<string, string> = {
+    "hm.r.chemist": "/rx-desk", "hm.r.mychemist": "/my-shops", "hm.r.devotee": "/temple/space", "hm.r.pujari": "/temple?p=1",
+    "hm.r.jobseeker": "/jobzone", "hm.r.employer": "/jobzone", "hm.r.business": "/business-app", "hm.r.youth": "/screens",
+  };
+  for (const [i, [id, path]] of Object.entries(want).entries()) {
     askedPaths.length = 0;
     const sent = await sentFor(id, `role-${i}`);
     assert(sent.length >= 1, `${id}: no reply`);
     assert(!sent.every(isRoleList), `${id}: only the role list came back (tap not routed)`);
-    // the Temple page, either public or as a signed-in /go link made for /temple/space
+    // the screen, either as a public link or as the path of the signed-in /go link made for it
+    const reached = urlsIn(sent).some((u) => u.includes(path)) || askedPaths.some((p) => p.startsWith(path));
+    assert(reached, `${id}: expected ${path}; got ${JSON.stringify(urlsIn(sent))} / ${JSON.stringify(askedPaths)}`);
     const temple = urlsIn(sent).some((u) => u.includes("/temple/space")) || askedPaths.some((p) => p.startsWith("/temple/space"));
     assertEquals(temple, id === "hm.r.devotee", `${id}: Temple page ${temple ? "wrongly given" : "missing"}`);
   }
 });
 
-Deno.test("six corrections: old Hi-list buttons from earlier versions still get an answer (none is silently dropped)", async () => {
-  for (const [i, id] of ["hm.kids", "hm.temple", "hm.nitya", "hm.jobs", "hm.papers", "hm.circle", "hm.family", "hm.fingertip", "hm.lang"].entries()) {
+Deno.test("six corrections: old Hi-list buttons reach their exact screen or service", async () => {
+  const screens: Record<string, string> = {
+    "hm.kids": "/kids", "hm.temple": "/temple", "hm.jobs": "/jobzone", "hm.fingertip": "/screens", "hm.nitya": "/temple?tab=nitya", "hm.family": "/family",
+  };
+  for (const [i, [id, path]] of Object.entries(screens).entries()) {
     const sent = await sentFor(id, `old-${i}`);
-    assert(sent.length >= 1, `${id}: no reply`);
-    // Screens answered in the handler itself must not fall back to the role list. The others become their chat word
-    // (homeTap, checked below) and are answered by their service module, which this harness does not wire.
-    if (["hm.fingertip", "hm.nitya", "hm.family"].includes(id)) assert(!sent.every(isRoleList), `${id}: only the role list came back`);
-    else assert(homeTap({ text: id, media: undefined } as any, "te"), `${id}: no chat word`);
+    assert(urlsIn(sent).some((u) => u.endsWith(path)), `${id}: expected ${path}; got ${JSON.stringify(urlsIn(sent))}`);
   }
+  // hm.lang: switches to English and shows the role list in English
+  const lang = await sentFor("hm.lang", "old-lang");
+  assert(lang.some(isRoleList) && JSON.stringify(lang).includes("Pick your role"), "hm.lang: no English role list");
+  // hm.papers: the tap reaches the Store module exactly like typed MY PAPERS (was: interactive kind fell through to the role list)
+  const calls: string[] = [];
+  const vault = new Proxy({}, { get: (_t, k) => typeof k === "string" ? () => { calls.push(k); return Promise.resolve(k === "state" ? { vault: null, other: false } : []); } : undefined });
+  const sent: any[] = []; const orig = globalThis.fetch;
+  globalThis.fetch = (async (_u, init) => { sent.push(JSON.parse(String(init?.body))); return new Response('{"messages":[{"id":"m"}]}'); }) as typeof fetch;
+  try {
+    const f = fake(); f.deps.replyOk = async () => true; (f.deps as any).vault = vault;
+    await post(f, tapOf("hm.papers", "old-papers"), envOf({ WHATSAPP_APP_SECRET: SECRET, WA_LIVE_SEND: "true", WHATSAPP_ACCESS_TOKEN: "t", WA_TEST_RECIPIENTS: "919000000001" }));
+  } finally { globalThis.fetch = orig; }
+  assert(calls.includes("papers"), `hm.papers: Store list not read (calls ${calls.join(",")})`);
+  assert(!sent.every(isRoleList), "hm.papers: only the role list came back");
+  // hm.circle maps to CIRCLES (Interest Circles module, deps.icircles): mapping checked here; module not wired in this harness.
+  assertEquals(homeTap({ text: "hm.circle", media: undefined } as any, "te"), "CIRCLES");
+});
+
+Deno.test("toOuts: a plain-text hook answer becomes a text message, never a raw string inside the list", () => {
+  assertEquals(toOuts(null), []);
+  assertEquals(toOuts(undefined), []);
+  assertEquals(toOuts("hello"), [{ text: "hello" }]);
+  assertEquals(toOuts({ text: "a" }), [{ text: "a" }]);
+  assertEquals(toOuts(["x", { text: "y", cta: { button: "b", url: "https://e" } }]), [{ text: "x" }, { text: "y", cta: { button: "b", url: "https://e" } }]);
+  for (const o of toOuts(["x", "y"])) assert(typeof o === "object");
 });

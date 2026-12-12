@@ -363,7 +363,8 @@ export async function processRow(id: number, deps0: Deps, env: Env) {
       if (m.text.trim() === "hm.nitya" && !m.media) return nityaScreen(lang);
       if (m.text.trim() === "hm.family" && !m.media) return familyScreen(lang);
       const hw = homeTap(m, lang);
-      if (hw) m = { ...m, text: hw };
+      // An old Hi-list row tap is handled exactly like the typed word (some modules, e.g. MY PAPERS, answer typed text only).
+      if (hw) m = { ...m, text: hw, kind: "text" };
       if (deps.rolemenu) {
         const tap = await rowTap(m, lang, deps.rolemenu);
         if (tap && "reply" in tap) return tap.reply;
@@ -647,7 +648,7 @@ export async function processRow(id: number, deps0: Deps, env: Env) {
 
 /** v71 (issue #516): the existing flow for one entrance role. Each runs the chat word that flow already answers. */
 /** A hook answer as messages: a plain string is a text message (it must never sit raw inside an Out[] list). */
-function toOuts(r: string | Out | (string | Out)[] | null | undefined): Out[] {
+export function toOuts(r: string | Out | (string | Out)[] | null | undefined): Out[] {
   if (r == null) return [];
   return (Array.isArray(r) ? r : [r]).map((o) => typeof o === "string" ? { text: o } : o);
 }

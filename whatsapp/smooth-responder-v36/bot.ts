@@ -384,9 +384,11 @@ export async function processPayload(payload: unknown, store: BotStore, send: Se
         m = v.say === "LATER" ? { ...rest, kind: "text", text: "LATER", later: v.later ?? {}, viaVoice: !v.quiet, heard: v.heard } : { ...rest, kind: "text", text: v.say.slice(0, 4000), viaVoice: !v.quiet, heard: v.heard || v.say };
       }
     }
-    const intent = intentOf(m.text);
+    let intent = intentOf(m.text);
     try {
       const c = await store.getContact(m.from);
+      // The old "🌐 Language" Hi-list row (hm.lang) toggles the saved language like typing ENGLISH / TELUGU.
+      if (!m.media && m.text.trim() === "hm.lang") intent = (c?.lang ?? "te") === "te" ? "lang_en" : "lang_te";
       let lang: Lang = c?.lang ?? "te";
       if (intent === "lang_te") lang = "te"; if (intent === "lang_en") lang = "en";
       if (intent === "stop") await store.upsertContact(m.from, { opted_in: false, lang });
