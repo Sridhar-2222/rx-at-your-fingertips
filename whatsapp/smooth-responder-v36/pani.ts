@@ -69,6 +69,9 @@ export function villageFrom(t: string): string | null {
   return v;
 }
 
+/** v121 (owner, 12 Dec 2026: speed): these three phrases get the work list at once — fixed reply, no AI, no database. */
+export const JOB_WORDS = /^(నాకు )?(పని|ఉద్యోగం|జాబ్|job) కావాలి$/iu;
+export const instantWorkList = (l: Lang): Out => workList(l, FIRST, false);
 const workList = (l: Lang, ids: Work[], more: boolean): Out => ({
   text: T(l, "👷 ఏం పని చేస్తారు?\n\nనొక్కండి, లేదా voice లో చెప్పండి.",
     "👷 I want work\n\nWhat work do you do?\n\nTap below to choose, or say it in a voice note."),

@@ -135,3 +135,10 @@ Deno.test("v119: start always asks 'ఏం పని?' first (even with a saved 
   const c = await handlePani({ from: "919000000001", text: "PN_W:paint" } as Inbound, "te", ops, async () => null);
   assert(!c?.[0]?.cta, "no link: the chat questions go on");
 });
+
+Deno.test("v121: the three job phrases get the 5-row work list at once", async () => {
+  const { JOB_WORDS, instantWorkList } = await import("./pani.ts");
+  for (const t of ["నాకు పని కావాలి", "ఉద్యోగం కావాలి", "job కావాలి", "Job కావాలి", "నాకు ఉద్యోగం కావాలి"]) assert(JOB_WORDS.test(t), t);
+  assert(!JOB_WORDS.test("పనివారు కావాలి"));
+  assertEquals(instantWorkList("te").list?.rows.length, 5);
+});

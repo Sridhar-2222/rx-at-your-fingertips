@@ -76,12 +76,15 @@ import { handleJobZone, type JzOps } from "./jobzone.ts";
 import { AUTO_PAUSED } from "./homemenu.ts";
 import { planEntry, roleMenu, employerAppOut, HI_WORDS, MENU_WORDS, needsPref, RUN_WORD, driverNotReady, jobPageOut, JOB_PAGE, businessOut, BUSINESS_PAGE, chemistOut, CHEMIST_PAGE, shopStatusLines, type ShopHoursRow, homeOut, HOME_PAGE, type EntryPref } from "./entry.ts";
 const PANI_PAGE = "/work/me";
-import { handlePani, type PnMe, type PnOps } from "./pani.ts";
+import { handlePani, instantWorkList, JOB_WORDS, type PnMe, type PnOps } from "./pani.ts";
 import { FAILED as IC_FAILED, POSTED as IC_POSTED, handleCircles, helloOffer, isHello, type IcMe, type IcOps } from "./circles.ts";
 import { handleTemple, type TempleOps, type TEvent, type Temple, type TUser } from "./temple.ts";
 import { EMERGENCY_TYPES, handleCare, type CareOps, type Hospital } from "./care.ts";
 /** v36: district names of the hospital directory, read once per warm instance. */
 let districtCache: string[] | null = null;
+/** v121: per warm instance — the voice model that answered last, and models resting after a failure (until ms). */
+let voiceGood: string | undefined;
+const voiceBad = new Map<string, number>();
 import { handleChem, type AddResult, type ChemOps, type ChemRaw, type ChemShop, type ChemState } from "./chemist.ts";
 
 export type Env = (k: string) => string | undefined;
@@ -560,6 +563,13 @@ export async function processRow(id: number, deps0: Deps, env: Env) {
       // Explicit welcome/menu and Temple entry never traverse the legacy service chain.
       // STOP, opt-out and duplicate checks still happen in processPayload; the guard remains enforced here.
       if (!m.media && !m.flow && (m.kind === "text" || m.kind === "interactive" || m.kind === "button")) {
+        // v121: "నాకు పని కావాలి" / "ఉద్యోగం కావాలి" / "job కావాలి" → the work list at once: fixed reply, no AI, and only
+        // one small write (the waiting step, so a spoken work type after the list is still understood).
+        if (deps.pani && JOB_WORDS.test(rid0.replace(/[.!।]+$/u, ""))) {
+          if (held.has(m.from)) return null;
+          await deps.pani.save(m.from, { step: "work" }).catch((e) => deps.log("pani_error", { e: String((e as Error)?.message ?? e).slice(0, 120) }));
+          return [instantWorkList(lang)];
+        }
         if (HI_WORDS.test(rid0) || MENU_WORDS.test(rid0) || rid0 === "ent.more") {
           return held.has(m.from) ? null : homeMenu(lang);
         }
@@ -1104,17 +1114,42 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
     // v56-voice: 400 output tokens were too few once the model "thinks" (thinking tokens count against the limit, so the
     // JSON came back cut and every model failed); now 2048. Each failure logs why (timeout / http / cut / not_json …).
     const b64 = btoa(bin);
-    for (const model of [env?.("VOICE_AI_MODEL"), "gemini-3.5-flash", "gemini-3.8-flash", "gemini-3-flash-preview"].filter((x, i, a): x is string => !!x && a.indexOf(x) === i)) {
+    // v121 (owner, 12 Dec 2026: "send voice first to whichever service is working"): with GROQ_API_KEY set (free tier),
+    // Groq Whisper writes the words first (8 s at most) and the bot's own rules read them; Gemini only when that fails.
+    const groq = (env?.("GROQ_API_KEY") ?? "").trim();
+    if (groq) {
       const t0 = Date.now();
+      try {
+        const fd = new FormData();
+        fd.append("file", new Blob([bytes], { type: mime }), "note.ogg");
+        fd.append("model", env?.("GROQ_VOICE_MODEL") || "whisper-large-v3-turbo");
+        fd.append("response_format", "json");
+        const res = await fetch("https://api.groq.com/openai/v1/audio/transcriptions", { method: "POST", headers: { Authorization: `Bearer ${groq}` }, body: fd, signal: AbortSignal.timeout(8_000) });
+        if (res.ok) {
+          const heard = String(((await res.json()) as { text?: string }).text ?? "").trim().replace(/[.!।]+$/u, "").slice(0, 500);
+          log("voice_heard", { model: "groq", heard_chars: heard.length, understood: !!heard, ms: Date.now() - t0 });
+          if (heard) return { heard, say: heard };
+        } else log("voice_status", { model: "groq", status: res.status, ms: Date.now() - t0 });
+      } catch (e) { log("voice_error", { model: "groq", why: String((e as { name?: string })?.name ?? "fetch"), ms: Date.now() - t0 }); }
+    }
+    // v121: a Gemini model that failed (busy, over the free limit, timeout) is skipped for 10 minutes; the last one that
+    // answered goes first, so one slow model no longer adds 12 s to every voice note.
+    const models = [env?.("VOICE_AI_MODEL"), voiceGood, "gemini-3.5-flash", "gemini-3.8-flash", "gemini-3-flash-preview"]
+      .filter((x, i, a): x is string => !!x && a.indexOf(x) === i);
+    const fresh = models.filter((x) => (voiceBad.get(x) ?? 0) < Date.now());
+    for (const model of fresh.length ? fresh : models) {
+      const t0 = Date.now();
+      const bad = () => voiceBad.set(model, Date.now() + 10 * 60_000);
       try {
         const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
           method: "POST", headers: { "content-type": "application/json", "x-goog-api-key": key }, signal: AbortSignal.timeout(12_000),
           body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: voicePrompt(Date.now()) }, { inline_data: { mime_type: mime, data: b64 } }] }],
             generationConfig: { maxOutputTokens: 2048, temperature: 0, responseMimeType: "application/json" } }),
         });
-        if (!res.ok) { log("voice_status", { model, status: res.status, ms: Date.now() - t0 }); continue; }
+        if (!res.ok) { bad(); log("voice_status", { model, status: res.status, ms: Date.now() - t0 }); continue; }
         const r = readVoiceReply(await res.json());
-        if (!r.ok) { log("voice_error", { model, why: r.why, finish: r.finish, thoughts: r.thoughts, ms: Date.now() - t0 }); continue; }
+        if (!r.ok) { bad(); log("voice_error", { model, why: r.why, finish: r.finish, thoughts: r.thoughts, ms: Date.now() - t0 }); continue; }
+        voiceGood = model;
         const str = (k: string, max: number) => String(r.o[k] ?? "").trim().slice(0, max);
         const heard = str("heard", 500), say = str("say", 500);
         log("voice_heard", { model, heard_chars: heard.length, understood: !!say, later: say === "LATER", ms: Date.now() - t0 });
@@ -1122,6 +1157,7 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
         return say === "LATER" ? { heard, say, later } : { heard, say };
       } catch (e) {
         const name = (e as { name?: string })?.name;
+        bad();
         log("voice_error", { model, why: name === "TimeoutError" || name === "AbortError" ? "timeout" : "fetch", ms: Date.now() - t0 });
       }
     }
