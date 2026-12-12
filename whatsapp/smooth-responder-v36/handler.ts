@@ -74,7 +74,7 @@ import { FAILED as CIRCLE_FAILED, handleCircle, type CircleMe, type CircleOps } 
 import { handleJobZone, type JzOps } from "./jobzone.ts";
 import { AUTO_PAUSED } from "./homemenu.ts";
 import { planEntry, roleMenu, employerAppOut, HI_WORDS, MENU_WORDS, needsPref, RUN_WORD, driverNotReady, jobPageOut, JOB_PAGE, businessOut, BUSINESS_PAGE, chemistOut, CHEMIST_PAGE, homeOut, HOME_PAGE, type EntryPref } from "./entry.ts";
-import { FAILED as IC_FAILED, POSTED as IC_POSTED, handleCircles, type IcMe, type IcOps } from "./circles.ts";
+import { FAILED as IC_FAILED, POSTED as IC_POSTED, handleCircles, helloOffer, isHello, type IcMe, type IcOps } from "./circles.ts";
 import { handleTemple, type TempleOps, type TEvent, type Temple, type TUser } from "./temple.ts";
 import { EMERGENCY_TYPES, handleCare, type CareOps, type Hospital } from "./care.ts";
 /** v36: district names of the hospital directory, read once per warm instance. */
@@ -368,6 +368,8 @@ export async function processRow(id: number, deps0: Deps, env: Env) {
       // A database problem here steps aside and the rest of the bot answers as before.
       if (deps.entry && !m.media && (m.kind === "text" || m.kind === "interactive" || m.kind === "button")) {
         const txt = m.text.trim();
+        // v115: a number a friend saved gets the circle invite on its first Hi, before the role list answers.
+        if (icircles && isHello(txt)) { const off = await helloOffer(lang, icircles, m.from); if (off) return off; }
         const pref = needsPref(txt) ? await deps.entry.get(m.from).catch(() => null) : null;
         const ride = /^(auto|🛺|ఆటో|ఆటొ|ఆటో కావాలి)$/iu.test(txt) && deps.autos ? !!(await deps.autos.open(m.from).catch(() => null)) : false;
         const jw = /^(jobs?|ఉద్యోగాలు|ఉద్యోగం|జాబ్స్|జాబ్|naukri|hi|hello|hey|hai|hii|namaste|నమస్తే|హాయ్|హలో|switch|change|మార్చు|మార్చండి)$/iu.test(txt) ? await jobsFirst(m, deps).catch(() => false) : false;
@@ -1497,6 +1499,12 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
     async leave(n) { return (await icRpc("ic_leave_svc", { p_phone: n })) ?? { ok: false }; },
     async talk(n, name) { const r = (await icRpc("ic_talk_svc", { p_phone: n, p_name: name })) ?? { ok: false }; log("ic_talk", { ok: !!r.ok, reason: r.reason ?? null }); return r; },
     async answer(n, id, yes) { return (await icRpc("ic_talk_answer_svc", { p_phone: n, p_id: id, p_yes: yes })) ?? { ok: false }; },
+    // v114: join by code, saved friend numbers, "Hi" offer, no invites (migration 20261212100000_circles_join_invite).
+    async joinCode(n, code) { const r = (await icRpc("ic_join_code_svc", { p_phone: n, p_code: code })) ?? { ok: false }; log("ic_join_code", { ok: !!r.ok, reason: r.reason ?? null }); return r; },
+    async invite(n, to) { const r = (await icRpc("ic_invite_svc", { p_phone: n, p_to: to })) ?? { ok: false }; log("ic_invite", { ok: !!r.ok, reason: r.reason ?? null }); return r; },
+    async hello(n) { return (await icRpc("ic_hello_svc", { p_phone: n })) ?? { ok: false }; },
+    async joinInvite(n) { const r = (await icRpc("ic_join_invite_svc", { p_phone: n })) ?? { ok: false }; log("ic_join_invite", { ok: !!r.ok, reason: r.reason ?? null }); return r; },
+    async optOut(n) { return (await icRpc("ic_optout_svc", { p_phone: n })) ?? { ok: false }; },
     async posting(n) { const r = (await icRpc("ic_me_svc", { p_phone: n })) as IcMe | null; return !!r?.posting; },
     async keepVoice(n, mediaId, phoneNumberId) {
       const id = await keepAudio(mediaId, phoneNumberId, "ic_note");
