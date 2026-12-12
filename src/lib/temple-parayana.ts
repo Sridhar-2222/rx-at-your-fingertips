@@ -1,6 +1,6 @@
 export const CATEGORIES = { mantra: "మంత్రాలు", shloka: "శ్లోకాలు", stotra: "స్తోత్రాలు", ashtaka: "అష్టకాలు", ashtottara: "అష్టోత్తర నామావళులు", sahasranama: "సహస్రనామాలు", mangala: "మంగళాశాసనాలు", suprabhata: "సుప్రభాతాలు" } as const;
 export type Category = keyof typeof CATEGORIES;
-export type Reading = { id: string; category: Category; deity: string; title: string; aliases: string; text: string; meaning: string; occasion: string; source: string; review: "draft" | "approved" };
+export type Reading = { id: string; category: Category; deity: string; title: string; aliases: string; text: string; meaning: string; occasion: string; source: string; review: "draft" | "approved"; scope?: string; reference?: string };
 // Short traditional texts for developer preview. Do not expose drafts in a production reader.
 // Full owner collection remains separate pending source, rights and scholarly review.
 export const READINGS: Reading[] = [
@@ -11,7 +11,25 @@ export const READINGS: Reading[] = [
   {id:"gita-2-47",category:"shloka",deity:"శ్రీకృష్ణుడు",title:"కర్మణ్యేవాధికారస్తే",aliases:"krishna gita karma",text:"కర్మణ్యేవాధికారస్తే మా ఫలేషు కదాచన ।\nమా కర్మఫలహేతుర్భూర్మా తే సంగోఽస్త్వకర్మణి ॥",meaning:"కర్మ చేయడంపై అధికారం ఉంది; ఫలంపై కాదు. కర్మ చేయకపోవడంపైనా ఆసక్తి వద్దు.",occasion:"గీతా పారాయణం",source:"భగవద్గీత 2.47; తెలుగు లిప్యంతరణ పరిశీలించాలి.",review:"draft"},
 ];
 const norm=(s:string)=>s.normalize("NFC").toLocaleLowerCase().trim();
-export function searchReadings(query:string,category:Category|"all",deity:string,preview=false): Reading[] {
+export function searchReadings(query:string,category:Category|"all",deity:string,preview=false, collection: Reading[]=READINGS): Reading[] {
   const terms=norm(query).split(/\s+/).filter(Boolean);
-  return READINGS.filter(r=>(preview||r.review==="approved")&&(category==="all"||r.category===category)&&(!deity||r.deity===deity)&&terms.every(t=>norm([r.title,r.deity,r.aliases,r.text,r.occasion,CATEGORIES[r.category]].join(" ")).includes(t)));
+  return collection.filter(r=>(preview||r.review==="approved")&&(category==="all"||r.category===category)&&(!deity||r.deity===deity)&&terms.every(t=>norm([r.title,r.deity,r.aliases,r.text,r.occasion,CATEGORIES[r.category]].join(" ")).includes(t)));
+}
+
+export const MAX_COLLECTION_BYTES=20*1024*1024;
+export function parseCollection(raw: string): Reading[] {
+  if (new TextEncoder().encode(raw).length>MAX_COLLECTION_BYTES) throw new Error("collection_too_large");
+  const parsed: unknown=JSON.parse(raw);
+  if (!parsed||typeof parsed!=="object"||!("records" in parsed)||!Array.isArray(parsed.records)||parsed.records.length===0||parsed.records.length>50000) throw new Error("invalid_collection");
+  const seen=new Set<string>();
+  return parsed.records.map((r: unknown): Reading=>{
+    if(!r||typeof r!=="object") throw new Error("invalid_record");
+    const x=r as Record<string,unknown>;
+    const required=(k:string)=>{const v=x[k];if(typeof v!=="string"||!v.trim())throw new Error("missing_"+k);return v;};
+    const id=required("id"),category=required("category");
+    if(seen.has(id)||!Object.prototype.hasOwnProperty.call(CATEGORIES,category))throw new Error("duplicate_or_unknown_category");
+    seen.add(id);
+    const reference=typeof x.reference_url==="string"&&/^https:\/\//i.test(x.reference_url)?x.reference_url:undefined;
+    return {id,category:category as Category,title:required("title_te"),deity:required("deity_te"),text:required("text_te"),meaning:required("summary_te"),occasion:required("occasion_te"),source:required("source"),aliases:id.replace(/-/g," "),review:"draft",scope:typeof x.scope_te==="string"?x.scope_te:undefined,reference};
+  });
 }
