@@ -516,7 +516,7 @@ Deno.test("owner 10 Dec 2026: a brand-new number sends Hi → one native list wi
     assertEquals(sent.length, 1);
     assertEquals(sent[0].interactive.type, "list");
     const ids = sent[0].interactive.action.sections.flatMap((s: any) => s.rows.map((r: any) => r.id));
-    for (const id of ["hm.r.chemist", "hm.r.devotee", "hm.r.pujari", "hm.r.jobseeker", "hm.r.employer", "hm.r.business", "hm.r.youth"]) assert(ids.includes(id), id);
+    for (const id of ["hm.r.chemist", "hm.r.devotee", "hm.r.pujari", "hm.r.worker", "hm.r.employer", "hm.r.business", "hm.r.youth"]) assert(ids.includes(id), id);
   } finally { globalThis.fetch = orig; }
 });
 
@@ -712,4 +712,19 @@ Deno.test("v116: the 👷 నాకు పని కావాలి Hi row opens
   assertEquals(linked, 0);
   assertEquals(f.out.length, 1);
   assert(saved.some((p) => JSON.stringify(p).includes('"step":"work"')));
+});
+
+Deno.test("v117: typed/spoken 'मुझे काम चाहिए', 'I want work', the job-seeker door and an old 💼 job-seeker tap all open only the work flow", async () => {
+  const textMsg = (id: string, body: string) => JSON.stringify({ entry: [{ changes: [{ value: { metadata: { phone_number_id: "1" }, messages: [{ id, from: "919000000001", type: "text", text: { body } }] } }] }] });
+  const oldTap = JSON.stringify({ entry: [{ changes: [{ value: { metadata: { phone_number_id: "1" }, messages: [{ id: "pj0", from: "919000000001", type: "interactive", interactive: { type: "list_reply", list_reply: { id: "hm.r.jobseeker", title: "💼 Jobs" } } }] } }] }] });
+  const bodies = [textMsg("pj1", "मुझे काम चाहिए"), textMsg("pj2", "I want work"), textMsg("pj3", "నాకు పని కావాలి"), textMsg("pj4", "ent.j.s"), oldTap];
+  for (const body of bodies) {
+    const f = fake(); const saved: unknown[] = []; let linked = 0;
+    f.deps.entry = { async get() { return null; }, async set() {} } as Deps["entry"];
+    f.deps.jobLink = async () => { linked++; return "https://rx-fingertip.lovable.app/go/abc"; };
+    f.deps.pani = { async me() { return { known: false }; }, async save(_n, p) { saved.push(p); return { ok: true }; } };
+    assertEquals(await post(f, body), 200);
+    assertEquals(linked, 0, body);
+    assert(saved.some((p) => JSON.stringify(p).includes('"step":"work"')), body);
+  }
 });

@@ -49,7 +49,7 @@ const availName = (l: Lang, a?: Avail | null) => { const x = AVAILS.find((k) => 
 
 /** Words that open the flow (typed or heard). */
 export const isStart = (t: string) =>
-  /^(నాకు )?పని కావాలి$|^పని$|^కూలీ ?పని$|^రోజు ?కూలీ$|^(i )?(want|need) (a )?work$|^daily work$|^pani$|^kooli$/iu.test(t.trim());
+  /^(నాకు )?పని కావాలి$|^పని$|^కూలీ ?పని$|^రోజు ?కూలీ$|^(i )?(want|need) (a )?work$|^daily work$|^pani$|^kooli$|^(मुझे )?काम चाहिए$|^मुझे काम$|^काम$/iu.test(t.trim());
 const isGreeting = (t: string) => /^(hi+|hello|hey|namaste|start|menu|0|నమస్తే|హాయ్|హలో)$/iu.test(t.trim());
 
 /** A spoken/typed answer → one work type, only when exactly one matches. */

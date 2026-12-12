@@ -20,7 +20,7 @@ function JobsDoors() {
         <a href={chatLink("JOBS")} className="ml-auto flex min-h-11 items-center rounded-full px-4 text-sm font-bold text-white" style={{ background: "#25a35a" }}>WhatsApp</a>
       </nav>
       <h1 className="text-3xl font-bold">ఉద్యోగాలు <span className="text-lg font-semibold opacity-70">Jobs</span></h1>
-      <a href="/jobzone/seeker" className="flex items-center gap-3 rounded-[28px] p-5 text-white shadow-sm" style={{ background: s.band }}>
+      <a href={chatLink("నాకు పని కావాలి")} className="flex items-center gap-3 rounded-[28px] p-5 text-white shadow-sm" style={{ background: s.band }}>
         <Person gesture="wave" className="h-28 w-28 flex-none" shirt={s.accent} />
         <span><b className="block text-3xl leading-tight">నాకు పని కావాలి</b><span className="text-lg" style={{ color: s.accent }}>I want work</span></span>
       </a>

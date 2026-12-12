@@ -1,6 +1,6 @@
 import { assert, assertEquals } from "jsr:@std/assert@1";
 import type { Inbound, Out } from "./bot.ts";
-import { availFrom, handlePani, villageFrom, workFrom, type PnMe, type PnOps, type PnSave } from "./pani.ts";
+import { availFrom, handlePani, isStart, villageFrom, workFrom, type PnMe, type PnOps, type PnSave } from "./pani.ts";
 
 // In-memory stand-in for pn_get_svc / pn_save_svc.
 function fake() {
@@ -109,4 +109,9 @@ Deno.test("pani: English", async () => {
   const { ops } = fake();
   const o = (await handlePani(msg("I want work"), "en", ops))!;
   assert(text(o).includes("What work do you do?"));
+});
+
+Deno.test("v117: Hindi words start the flow too", () => {
+  for (const t of ["मुझे काम चाहिए", "काम चाहिए", "I want work", "నాకు పని కావాలి"]) assert(isStart(t), t);
+  assert(!isStart("काम चाहिए क्या"));
 });
