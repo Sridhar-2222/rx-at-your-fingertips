@@ -1,6 +1,6 @@
 import { assert, assertEquals, assertStringIncludes } from "jsr:@std/assert@1";
 import { CHEM_AI_ROW, chemistAi, isChemAi, wantsChemAi, type ChemAiOps } from "./chemai.ts";
-import { HOME_ROWS, homeMenu } from "./homemenu.ts";
+import { HOME_ROWS, homeMenu, WORK_ROWS } from "./homemenu.ts";
 import type { ChemShop } from "./chemist.ts";
 
 const base = "https://rx-fingertip.lovable.app";
@@ -24,13 +24,14 @@ Deno.test("Hi list shows 👷 work first (v119, owner), 🙋 need a worker (v120
   const te = homeMenu("te")[0]!.list!.rows;
   const en = homeMenu("en")[0]!.list!.rows;
   assertEquals(te[0]!.title, "👷 నాకు పని కావాలి");
-  assertEquals(te[1]!.title, "🙋 పనివారు కావాలి");
-  assertEquals(te[2]!.title, "💊 కెమిస్ట్ AI");
-  assertEquals(en[2]!.title, "💊 Chemist AI");
+  assertEquals(te[2]!.title, "🙋 పనివారు కావాలి");
+  assertEquals(te[1]!.title, "🎓 ఉద్యోగం కావాలి"); // v125: work menu; Chemist AI stays in HOME_ROWS and its words
+  assert(!te.some((r) => r.id === CHEM_AI_ROW));
   assert(te.length <= 10 && en.length <= 10);
   for (const r of [...te, ...en]) { assert(r.title.length <= 24); assert((r.description ?? "").length <= 72); }
   // existing roles are kept
-  for (const id of ["hm.r.devotee", "hm.r.pujari", "hm.r.worker", "hm.r.employer", "hm.r.youth"]) assert(en.some((r) => r.id === id), id);
+  for (const id of ["hm.r.devotee", "hm.r.pujari", "hm.r.worker", "hm.r.employer", "hm.r.youth"]) assert(id in HOME_ROWS, id);
+  assertEquals(en.map((r) => r.id), Object.keys(WORK_ROWS));
 });
 
 Deno.test("words in Telugu and English (typed or from a voice note) open Chemist AI; other text does not", () => {

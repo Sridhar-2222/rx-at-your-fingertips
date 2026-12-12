@@ -116,11 +116,29 @@ export function roleScreen(id: string, lang: Lang, _appUrl?: string): Out[] | nu
   return [{ text: T(lang, `${r.label[0]} తెరవండి. అన్ని పనులు ఇక్కడే.`, `Open the ${r.label[1]}. All the work happens there.`), cta: { button: T(lang, r.label[0], r.label[1]).slice(0, 20), url: base + r.path, ...(posterUrl(id) ? { image: posterUrl(id) } : {}) } }];
 }
 
-/** The Hi message: who are you? One native list of roles. */
+/** v125 (owner, 12 Dec 2026: "only menu that is related to employee, professional, non-skilled work, business and emergency";
+ *  "take decision independently"): the Hi list shows only work, business and emergency. "full" brings the old list back
+ *  (every row above is kept). Typed words for the other services (TEMPLE, CHEMIST, …) still work; they are only off the list. */
+export const MENU_MODE: "work" | "full" = "work";
+export const WORK_ROWS: Record<string, [string, string, string, string]> = {
+  "hm.r.worker": ["👷 నాకు పని కావాలి", "👷 I want work", "కూలీ, రోజు పని: నొక్కితే చాలు", "Daily / labour work: just tap"],
+  "hm.r.job": ["🎓 ఉద్యోగం కావాలి", "🎓 I want a job", "చదువుతో / ప్రొఫెషనల్ ఉద్యోగం", "Qualified or professional job"],
+  "hm.r.needworker": HOME_ROWS["hm.r.needworker"],
+  "hm.r.employer": ["🏢 ఉద్యోగం ఇస్తాను", "🏢 I give jobs", "ఉద్యోగం పోస్ట్ చేయండి", "Post a job"],
+  "hm.r.business": HOME_ROWS["hm.r.business"],
+  "hm.sos": ["🚨 అత్యవసరం", "🚨 Emergency", "108 అంబులెన్స్, పోలీస్, ఫైర్", "108 ambulance, police, fire"],
+};
+/** v125: emergency numbers only (national numbers; nothing stored, nothing asked). */
+export const sosOut = (lang: Lang): Out => ({ text: T(lang,
+  "🚨 అత్యవసరం — వెంటనే call చేయండి:\n\n🚑 అంబులెన్స్: 108\n🤰 తల్లి-బిడ్డ అంబులెన్స్: 102\n👮 పోలీస్: 100\n🔥 ఫైర్: 101\n📞 అన్నింటికీ ఒకటే: 112\n👩 మహిళల సహాయం: 181\n\nనంబర్ మీద నొక్కితే call అవుతుంది.",
+  "🚨 Emergency — call now:\n\n🚑 Ambulance: 108\n🤰 Mother & child ambulance: 102\n👮 Police: 100\n🔥 Fire: 101\n📞 All emergencies: 112\n👩 Women helpline: 181\n\nTap a number to call.") });
+
+/** The Hi message: one native list. */
 export function homeMenu(lang: Lang): Out[] {
+  const rows = MENU_MODE === "work" ? WORK_ROWS : HOME_ROWS;
   return [{
-    text: T(lang, "నమస్తే 🙏\nమీకు ఏది కావాలి? ఒకటి ఎంచుకోండి, దాని స్క్రీన్ తెరుస్తాం.", "Hello 🙏\nWhat do you need? Pick one and we open its screen."),
-    list: { button: T(lang, "పాత్ర ఎంచుకోండి", "Pick your role"), rows: Object.entries(HOME_ROWS).map(([id, r]) => ({
+    text: T(lang, "నమస్తే 🙏\nమీకు ఏది కావాలి? ఒకటి ఎంచుకోండి.", "Hello 🙏\nWhat do you need? Pick one."),
+    list: { button: T(lang, "ఎంచుకోండి", "Choose"), rows: Object.entries(rows).map(([id, r]) => ({
       id, title: T(lang, r[0], r[1]).slice(0, 24), description: T(lang, r[2], r[3]).slice(0, 72) })) },
   }];
 }

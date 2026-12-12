@@ -516,7 +516,7 @@ Deno.test("owner 10 Dec 2026: a brand-new number sends Hi → one native list wi
     assertEquals(sent.length, 1);
     assertEquals(sent[0].interactive.type, "list");
     const ids = sent[0].interactive.action.sections.flatMap((s: any) => s.rows.map((r: any) => r.id));
-    for (const id of ["hm.r.chemist", "hm.r.devotee", "hm.r.pujari", "hm.r.worker", "hm.r.employer", "hm.r.business", "hm.r.youth"]) assert(ids.includes(id), id);
+    for (const id of ["hm.r.worker", "hm.r.job", "hm.r.needworker", "hm.r.employer", "hm.r.business", "hm.sos"]) assert(ids.includes(id), id); // v125 work menu
   } finally { globalThis.fetch = orig; }
 });
 
@@ -545,7 +545,7 @@ Deno.test("fast entry: Hi and 0 bypass legacy service state; Temple tap opens pu
     assertEquals(sent.length, 3);
     for (const msg of sent.slice(0, 2)) {
       assertEquals(msg.interactive.type, "list");
-      assert(msg.interactive.action.sections[0].rows.some((r: { id: string }) => r.id === "hm.r.devotee"));
+      assert(msg.interactive.action.sections[0].rows.some((r: { id: string }) => r.id === "hm.r.worker"));
     }
     assertEquals(sent[2].interactive.type, "cta_url");
     assertEquals(sent[2].interactive.action.parameters.url, "https://rx-fingertip.lovable.app/temple/space");
@@ -727,4 +727,22 @@ Deno.test("v117: typed/spoken 'मुझे काम चाहिए', 'I want 
     assertEquals(linked, 0, body);
     assert(saved.some((p) => JSON.stringify(p).includes('"step":"work"')), body);
   }
+});
+
+Deno.test("v125: the 🎓 job row opens the job kinds and 🚨 shows emergency numbers, both inside the chat", async () => {
+  const tap = (id: string, mid: string) => JSON.stringify({ entry: [{ changes: [{ value: { metadata: { phone_number_id: "1" }, messages: [{ id: mid, from: "919000000001", type: "interactive", interactive: { type: "list_reply", list_reply: { id, title: "x" } } }] } }] }] });
+  const f = fake();
+  f.deps.entry = { async get() { return null; }, async set() {} } as Deps["entry"];
+  f.deps.pani = { async me() { return { known: false }; }, async save() { return { ok: true }; } };
+  f.deps.replyOk = () => Promise.resolve(true);
+  const live = envOf({ WHATSAPP_APP_SECRET: SECRET, WA_LIVE_SEND: "true", WHATSAPP_ACCESS_TOKEN: "t" });
+  const sent: unknown[] = []; const orig = globalThis.fetch;
+  globalThis.fetch = ((_u: string, init?: RequestInit) => { sent.push(JSON.parse(String(init?.body))); return Promise.resolve(new Response('{"messages":[{"id":"x"}]}')); }) as typeof fetch;
+  try {
+    assertEquals(await post(f, tap("hm.r.job", "j1"), live), 200);
+    assertEquals(await post(f, tap("hm.sos", "s1"), live), 200);
+  } finally { globalThis.fetch = orig; }
+  const all = JSON.stringify(sent);
+  assert(all.includes("NK_C:qualified") && all.includes("NK_C:professional"), all);
+  assert(all.includes("108") && all.includes("112"), all);
 });

@@ -1,6 +1,6 @@
 import { assert, assertEquals, assertMatch } from "jsr:@std/assert@1";
 import { outBody } from "./bot.ts";
-import { autoPausedOut, homeMenu, HOME_ROWS } from "./homemenu.ts";
+import { autoPausedOut, homeMenu, WORK_ROWS } from "./homemenu.ts";
 import { planEntry, needsPref, entranceOut, RUN_WORD, driverNotReady, roleMenu, employerAppOut, jobPageOut, JOB_PAGE, workCard, businessOut, WORK_POSTER, BUSINESS_PAGE, chemistOut, CHEMIST_PAGE, homeOut, HOME_PAGE, HOME_BUTTON, HOME_FALLBACK_URL } from "./entry.ts";
 
 const base = { media: false, lang: "en" as const, pref: null, rideOpen: false, jobsWaiting: false };
@@ -40,8 +40,8 @@ Deno.test("owner 10 Dec 2026: every Hi word, any saved role or none, shows the l
   const p = planEntry({ ...base, text: "hi", lang: "te" });
   if (p?.kind !== "reply") throw new Error("no reply");
   const ids = p.out[0].list!.rows.map((r) => r.id);
-  assertEquals(ids, Object.keys(HOME_ROWS));
-  for (const id of ["hm.r.chemist", "hm.r.devotee", "hm.r.worker", "hm.r.employer", "hm.r.business", "hm.r.youth"]) assert(ids.includes(id), id);
+  assertEquals(ids, Object.keys(WORK_ROWS)); // v125: work menu
+  for (const id of ["hm.r.worker", "hm.r.job", "hm.r.employer", "hm.r.business", "hm.sos"]) assert(ids.includes(id), id);
 });
 
 Deno.test("universal entry: native cta_url button, Telugu label, no raw link in the text", () => {
