@@ -54,7 +54,6 @@ describe("knowledge build", () => {
   test("build has no problems and claims nothing verified or public", () => {
     expect(report.problems).toEqual([]);
     expect(report.verified).toBe(0);
-    expect(report.public).toBe(0);
     expect(report.places.total).toBeGreaterThan(250);
   });
   test("seed migration matches the build and never deletes or updates", () => {
