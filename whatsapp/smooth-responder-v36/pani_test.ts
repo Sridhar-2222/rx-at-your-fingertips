@@ -30,9 +30,9 @@ const text = (o: Out[]) => o.map((x) => x.text ?? "").join("\n");
 Deno.test("pani: tap-only sign-up, one question per screen, ≤3 buttons, ≤10 list rows", async () => {
   const { ops, rows: db } = fake();
   let o = (await handlePani(msg("నాకు పని కావాలి"), "te", ops))!;
-  assert(text(o).includes("మీరు ఏం పని చేస్తారు?"));
-  assertEquals(rows(o).length, 10);
-  assert(rows(o).some((r) => r.id === "PN_MORE"));
+  assert(text(o).includes("ఏం పని చేస్తారు?"));
+  assertEquals(rows(o).length, 5); // v119: one screen, five choices; other work by voice
+  assert(!rows(o).some((r) => r.id === "PN_MORE"));
   for (const r of rows(o)) assert(r.title.length <= 24, r.title);
   o = (await handlePani(msg("PN_W:paint"), "te", ops))!;
   assert(text(o).includes("మీరు ఏ ఊరిలో పని చేస్తారు?"));
@@ -84,7 +84,7 @@ Deno.test("pani: more work types, change work, no work today", async () => {
   o = (await handlePani(msg("PN_NONE"), "te", ops))!;
   assertEquals(buttons(o).map((b) => b.id), ["PN_READY"]);
   o = (await handlePani(msg("PN_CHANGE"), "te", ops))!;
-  assert(text(o).includes("మీరు ఏం పని చేస్తారు?"));
+  assert(text(o).includes("ఏం పని చేస్తారు?"));
 });
 
 Deno.test("pani: not ours without its words, taps or a waiting question; Hi lets go", async () => {
@@ -123,4 +123,15 @@ Deno.test("v117: typed 'నేను ఈరోజు పనికి రెడ�
   for (const w of ["ఈరోజు పని వద్దు", "No work today"]) { const r = await run(w, reg); assert(r.saved.some((p) => (p as any).no_work === true), w); }
   const fresh = await run("నేను ఈరోజు పనికి రెడీగా ఉన్నాను", { known: false } as PnMe);
   assert(fresh.out); assert(!fresh.saved.some((p) => (p as any).ready === true));
+});
+
+Deno.test("v119: start always asks 'ఏం పని?' first (even with a saved work); after the work, one details-page button", async () => {
+  const saved: PnSave[] = [];
+  const ops: PnOps = { async me() { return { known: true, work: "plumb" } as PnMe; }, async save(_n, p) { saved.push(p); return { ok: true }; } };
+  const a = await handlePani({ from: "919000000001", text: "నాకు పని కావాలి" } as Inbound, "te", ops, async () => "https://x/go/1");
+  assert(a?.[0]?.list, "work list first");
+  const b = await handlePani({ from: "919000000001", text: "PN_W:paint" } as Inbound, "te", ops, async () => "https://x/go/1");
+  assertEquals(b?.[0]?.cta?.url, "https://x/go/1");
+  const c = await handlePani({ from: "919000000001", text: "PN_W:paint" } as Inbound, "te", ops, async () => null);
+  assert(!c?.[0]?.cta, "no link: the chat questions go on");
 });

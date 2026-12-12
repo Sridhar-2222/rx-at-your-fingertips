@@ -37,6 +37,8 @@ const LEGACY_ROWS: Record<string, [string, string, string, string, string]> = {
  *  and lead everyone into the screen for operation. That is the thumb rule."): Hi asks WHO YOU ARE. A role tap records the
  *  role for that number (wa_roles, a person may hold many) and answers with that role's screen button. */
 export const HOME_ROWS: Record<string, [string, string, string, string]> = {
+  // v119 (owner, 12 Dec 2026): first row — workers see their door before every other role.
+  "hm.r.worker": ["👷 నాకు పని కావాలి", "👷 I want work", "రోజు కూలీ పని: నొక్కితే చాలు", "Daily work: just tap"],
   // v87 (owner, 5 Dec 2026: "the WhatsApp role selection menu does not visibly provide a Chemist option"): first row.
   "hm.r.chemist": ["💊 కెమిస్ట్ AI", "💊 Chemist AI", "మీ షాప్ డెస్క్: యజమాని, ఉద్యోగులు", "Your shop desk: owner and staff"],
   // v104 (owner, 7 Dec 2026, issue #682 one loop: "every function opens with a button named after it"): a patient's row —
@@ -48,7 +50,6 @@ export const HOME_ROWS: Record<string, [string, string, string, string]> = {
   // v117 (owner, 12 Dec 2026): the old job-seeker row is gone; workers get only the simple tap flow (👷 row below).
   "hm.r.employer": ["🏢 ఉద్యోగాలు ఇచ్చేవారు", "🏢 Employers", "ఉద్యోగం ఇవ్వండి", "Post a job"],
   // v116 (owner, 12 Dec 2026): daily work for workers with no qualifications, all in chat by taps (pani.ts). No screen.
-  "hm.r.worker": ["👷 నాకు పని కావాలి", "👷 I want work", "రోజు కూలీ పని: నొక్కితే చాలు", "Daily work: just tap"],
   "hm.r.business": ["🏪 బిజినెస్", "🏪 Business", "క్యాటలాగ్, కస్టమర్లు, ఖాతా", "Catalogue, customers, khata"],
   "hm.r.youth": ["🎉 యువత", "🎉 Youth", "సర్కిల్స్, ఫోటోలు, ఛాలెంజ్", "Circles, photos, challenges"],
 };

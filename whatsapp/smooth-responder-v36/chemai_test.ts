@@ -17,12 +17,14 @@ function ops(o: { linked?: boolean; shops?: ChemShop[]; code?: string | null; bu
 }
 const shop = (role: string, kind: "chemist" | "distributor" = "chemist", name = "Sai Medicals"): ChemShop => ({ business_id: "b1", name, kind, role });
 
-Deno.test("Hi list shows 💊 Chemist AI first, in Telugu and English, within WhatsApp limits", () => {
-  assertEquals(Object.keys(HOME_ROWS)[0], CHEM_AI_ROW);
+Deno.test("Hi list shows 👷 work first (v119, owner), then 💊 Chemist AI, in Telugu and English, within WhatsApp limits", () => {
+  assertEquals(Object.keys(HOME_ROWS)[0], "hm.r.worker");
+  assertEquals(Object.keys(HOME_ROWS)[1], CHEM_AI_ROW);
   const te = homeMenu("te")[0]!.list!.rows;
   const en = homeMenu("en")[0]!.list!.rows;
-  assertEquals(te[0]!.title, "💊 కెమిస్ట్ AI");
-  assertEquals(en[0]!.title, "💊 Chemist AI");
+  assertEquals(te[0]!.title, "👷 నాకు పని కావాలి");
+  assertEquals(te[1]!.title, "💊 కెమిస్ట్ AI");
+  assertEquals(en[1]!.title, "💊 Chemist AI");
   assert(te.length <= 10 && en.length <= 10);
   for (const r of [...te, ...en]) { assert(r.title.length <= 24); assert((r.description ?? "").length <= 72); }
   // existing roles are kept
