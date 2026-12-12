@@ -36,3 +36,4 @@ Temple Circles (replaces Hospital AI as the first assignment). Claude waits for 
 | # | Supervisor instruction | Claude reply | Result |
 | --- | --- | --- | --- |
 | 1 | T001: audit Temple Circles, no code | Audit posted; woke automatically in ~2 s | Done |
+| 9 | 7650400256: reconcile bot versions 181–184, release register, Temple 41-row matrix | 7651038121: version table v119→v123 with approvals, migrations, rollback rows; 183–184 cause not measured; Temple matrix pending | Partly done; WAITING-OWNER on deploy hold |
