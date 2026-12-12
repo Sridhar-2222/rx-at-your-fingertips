@@ -129,7 +129,7 @@ export const WORK_ROWS: Record<string, [string, string, string, string]> = {
   "hm.r.employer": ["🏢 ఉద్యోగం ఇస్తాను", "🏢 I give jobs", "ఉద్యోగం పోస్ట్ చేయండి", "Post a job"],
   "hm.r.business": HOME_ROWS["hm.r.business"],
   // v126 (owner, 12 Dec 2026: "make sure business opportunities. Mention it"): shown now, honestly marked coming soon.
-  "hm.r.bizopp": ["💡 వ్యాపార అవకాశాలు", "💡 Biz opportunities", "కొనేవారు, అమ్మేవారు, భాగస్వాములు · త్వరలో", "Buyers, sellers, partners · coming soon"],
+  "hm.r.bizopp": ["💡 వ్యాపార అవకాశాలు", "💡 Biz opportunities", "కొనేవారు, అమ్మేవారు, భాగస్వాములు", "Buyers, sellers, partners"],
   "hm.sos": ["🚨 అత్యవసరం", "🚨 Emergency", "108 అంబులెన్స్, పోలీస్, ఫైర్", "108 ambulance, police, fire"],
 };
 /** v126: business opportunities is not built yet: say so plainly and point to what works today. */

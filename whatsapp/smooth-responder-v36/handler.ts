@@ -77,6 +77,7 @@ import { AUTO_PAUSED } from "./homemenu.ts";
 import { planEntry, roleMenu, employerAppOut, HI_WORDS, MENU_WORDS, needsPref, RUN_WORD, driverNotReady, jobPageOut, JOB_PAGE, businessOut, BUSINESS_PAGE, chemistOut, CHEMIST_PAGE, homeOut, HOME_PAGE, type EntryPref } from "./entry.ts";
 import { handlePani, instantWorkList, jobsMenu, JOB_WORDS, NAUKRI_WORDS, type PnMe, type PnOps } from "./pani.ts";
 import { boardOut, handleNeed, NB, type BoardRow, type NeedOps } from "./need.ts";
+import { BO, handleBizOpp, type BoOps, type BoPost } from "./bizopp.ts";
 import { FAILED as IC_FAILED, POSTED as IC_POSTED, handleCircles, helloOffer, isHello, type IcMe, type IcOps } from "./circles.ts";
 import { handleTemple, type TempleOps, type TEvent, type Temple, type TUser } from "./temple.ts";
 import { EMERGENCY_TYPES, handleCare, type CareOps, type Hospital } from "./care.ts";
@@ -163,6 +164,8 @@ export type Deps = {
   pani?: PnOps;
   /** v120: పనివారు కావాలి — requests matched to nearby workers (pn_need, pn_offer and pn_share functions). */
   need?: NeedOps;
+  /** v127: business opportunities (bo_* service-role functions). */
+  bizopp?: BoOps;
   icircles?: IcOps & { posting(n: string): Promise<boolean>; keepVoice(n: string, mediaId: string, phoneNumberId: string | null): Promise<boolean> };
   /** v44: Temple Doorway (temple_* tables, service role only). */
   temple?: TempleOps;
@@ -445,6 +448,9 @@ export async function processRow(id: number, deps0: Deps, env: Env) {
       }
       const td = deps.temple ? await handleTemple(m, lang, deps.temple).catch((e) => { deps.log("temple_error", { e: String((e as Error)?.message ?? e).slice(0, 120) }); return undefined; }) : undefined;
       if (td !== undefined) return td;
+      // v127: వ్యాపార అవకాశాలు (its words, BO_* taps, its one waiting post).
+      const bo = deps.bizopp ? await handleBizOpp(m, lang, deps.bizopp).catch((e) => { deps.log("bizopp_error", { e: String((e as Error)?.message ?? e).slice(0, 120) }); return undefined; }) : undefined;
+      if (bo !== undefined) return bo;
       // v120: పనివారు కావాలి (its words, ND_* taps, a worker's "నాకు X పని తెలుసు", its one waiting draft).
       const nd = deps.need ? await handleNeed(m, lang, deps.need).catch((e) => { deps.log("need_error", { e: String((e as Error)?.message ?? e).slice(0, 120) }); return undefined; }) : undefined;
       if (nd !== undefined) return nd;
@@ -581,7 +587,10 @@ export async function processRow(id: number, deps0: Deps, env: Env) {
         // v125: work menu rows — qualified / professional jobs and emergency numbers.
         if (rid === "hm.r.job" && deps.pani) return held.has(m.from) ? null : [jobsMenu(lang)];
         if (rid === "hm.sos") return [sosOut(lang)];
-        if (rid === "hm.r.bizopp") return [bizOppOut(lang)];
+        if (rid === "hm.r.bizopp") {
+          if (deps.bizopp) { const bo = await handleBizOpp({ ...m, text: BO.start }, lang, deps.bizopp).catch(() => undefined); if (bo) return bo; }
+          return [bizOppOut(lang)];
+        }
         if (rid === "hm.r.needworker" && deps.need) {
           if (held.has(m.from)) return null;
           const nd = await handleNeed({ ...m, text: NB.start }, lang, deps.need).catch((e) => { deps.log("need_error", { e: String((e as Error)?.message ?? e).slice(0, 120) }); return undefined; });
@@ -1570,6 +1579,18 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
     board: async (n) => (await rpc<BoardRow[] | null>("pn_board_svc", { p_phone: n })) ?? [],
     view: (id) => rpc("pn_view_svc", { p_id: id }),
   };
+  // v127: business opportunities (migration 20261212220000_biz_opportunities; service-role functions only).
+  const bizopp: BoOps = {
+    start: (n, k, name) => rpc("bo_start_svc", { p_phone: n, p_kind: k, p_name: name }),
+    draft: async (n) => (await rpc<{ kind?: "offer" | "need" | null } | null>("bo_draft_svc", { p_phone: n })) ?? {},
+    publish: (n, t, v) => rpc("bo_publish_svc", { p_phone: n, p_text: t, p_village: v }),
+    list: async (n) => (await rpc<BoPost[] | null>("bo_list_svc", { p_phone: n })) ?? [],
+    mine: async (n) => (await rpc<BoPost[] | null>("bo_mine_svc", { p_phone: n })) ?? [],
+    view: (id) => rpc("bo_view_svc", { p_id: id }),
+    interest: (id, n, name) => rpc("bo_interest_svc", { p_post: id, p_phone: n, p_name: name }),
+    share: (i, o) => rpc("bo_share_svc", { p_interest: i, p_owner: o }),
+    close: (id, n) => rpc("bo_close_svc", { p_post: id, p_phone: n }),
+  };
   const pani: PnOps = {
     async me(n) { const { data, error } = await db.rpc("pn_get_svc", { p_phone: n }); if (error) throw error; return (data ?? { known: false }) as PnMe; },
     async save(n, p) { const { data, error } = await db.rpc("pn_save_svc", { p_phone: n, p }); if (error) throw error; const r = (data ?? { ok: false }) as { ok: boolean; reason?: string }; if (!r.ok) log("pani_save", { reason: r.reason ?? null }); return r; },
@@ -2242,7 +2263,7 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
     vault,
     biz: bizOps, speak: speakOut,
     voiceClip: (pnid) => uploadVoiceTest(env?.("WHATSAPP_ACCESS_TOKEN")?.trim(), pnid),
-    store, ops, seva, shops: shopsOps, autos, voice, later, drivers, circle, kids: kidsOps, classes, pani, need, icircles, temple: templeOps, background, log,
+    store, ops, seva, shops: shopsOps, autos, voice, later, drivers, circle, kids: kidsOps, classes, pani, need, bizopp, icircles, temple: templeOps, background, log,
     async templeDue() {
       const rows = (must(await db.rpc("temple_outbox_due_svc")).data ?? []) as { to_phone: string; body: string; code: string | null; kind: string }[];
       const out: { row: (typeof rows)[number]; phoneNumberId: string | null }[] = [];

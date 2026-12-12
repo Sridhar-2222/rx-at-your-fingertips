@@ -746,3 +746,18 @@ Deno.test("v125: the 🎓 job row opens the job kinds and 🚨 shows emergency n
   assert(all.includes("NK_C:qualified") && all.includes("NK_C:professional"), all);
   assert(all.includes("108") && all.includes("112"), all);
 });
+
+Deno.test("v127: the 💡 Business opportunities row opens the trade board menu when it is set up", async () => {
+  const tap = JSON.stringify({ entry: [{ changes: [{ value: { metadata: { phone_number_id: "1" }, messages: [{ id: "bo1", from: "919000000001", type: "interactive", interactive: { type: "list_reply", list_reply: { id: "hm.r.bizopp", title: "x" } } }] } }] }] });
+  const f = fake();
+  f.deps.entry = { async get() { return null; }, async set() {} } as Deps["entry"];
+  f.deps.replyOk = () => Promise.resolve(true);
+  f.deps.bizopp = { start: async () => ({ ok: true }), draft: async () => ({}), publish: async () => ({ ok: true }), list: async () => [], mine: async () => [],
+    view: async () => ({ ok: false }), interest: async () => ({ ok: false }), share: async () => ({ ok: false }), close: async () => ({ ok: false }) };
+  const live = envOf({ WHATSAPP_APP_SECRET: SECRET, WA_LIVE_SEND: "true", WHATSAPP_ACCESS_TOKEN: "t" });
+  const sent: unknown[] = []; const orig = globalThis.fetch;
+  globalThis.fetch = ((_u: string, init?: RequestInit) => { sent.push(JSON.parse(String(init?.body))); return Promise.resolve(new Response('{"messages":[{"id":"x"}]}')); }) as typeof fetch;
+  try { assertEquals(await post(f, tap, live), 200); } finally { globalThis.fetch = orig; }
+  const all = JSON.stringify(sent);
+  assert(all.includes("BO_K:offer") && all.includes("BO_K:need") && all.includes("BO_SEE"), all);
+});
