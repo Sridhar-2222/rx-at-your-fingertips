@@ -1497,6 +1497,12 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
     async leave(n) { return (await icRpc("ic_leave_svc", { p_phone: n })) ?? { ok: false }; },
     async talk(n, name) { const r = (await icRpc("ic_talk_svc", { p_phone: n, p_name: name })) ?? { ok: false }; log("ic_talk", { ok: !!r.ok, reason: r.reason ?? null }); return r; },
     async answer(n, id, yes) { return (await icRpc("ic_talk_answer_svc", { p_phone: n, p_id: id, p_yes: yes })) ?? { ok: false }; },
+    // v114: join by code, saved friend numbers, "Hi" offer, no invites (migration 20261212100000_circles_join_invite).
+    async joinCode(n, code) { const r = (await icRpc("ic_join_code_svc", { p_phone: n, p_code: code })) ?? { ok: false }; log("ic_join_code", { ok: !!r.ok, reason: r.reason ?? null }); return r; },
+    async invite(n, to) { const r = (await icRpc("ic_invite_svc", { p_phone: n, p_to: to })) ?? { ok: false }; log("ic_invite", { ok: !!r.ok, reason: r.reason ?? null }); return r; },
+    async hello(n) { return (await icRpc("ic_hello_svc", { p_phone: n })) ?? { ok: false }; },
+    async joinInvite(n) { const r = (await icRpc("ic_join_invite_svc", { p_phone: n })) ?? { ok: false }; log("ic_join_invite", { ok: !!r.ok, reason: r.reason ?? null }); return r; },
+    async optOut(n) { return (await icRpc("ic_optout_svc", { p_phone: n })) ?? { ok: false }; },
     async posting(n) { const r = (await icRpc("ic_me_svc", { p_phone: n })) as IcMe | null; return !!r?.posting; },
     async keepVoice(n, mediaId, phoneNumberId) {
       const id = await keepAudio(mediaId, phoneNumberId, "ic_note");
