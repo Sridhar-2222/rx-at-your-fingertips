@@ -31,8 +31,8 @@ Deno.test("pani: tap-only sign-up, one question per screen, ≤3 buttons, ≤10 
   const { ops, rows: db } = fake();
   let o = (await handlePani(msg("నాకు పని కావాలి"), "te", ops))!;
   assert(text(o).includes("ఏం పని చేస్తారు?"));
-  assertEquals(rows(o).length, 5); // v119: one screen, five choices; other work by voice
-  assert(!rows(o).some((r) => r.id === "PN_MORE"));
+  assertEquals(rows(o).length, 10); // v122: nine work types + "more work" (25 types over three pages)
+  assertEquals(rows(o).at(-1)?.id, "PN_MORE");
   for (const r of rows(o)) assert(r.title.length <= 24, r.title);
   o = (await handlePani(msg("PN_W:paint"), "te", ops))!;
   assert(text(o).includes("మీరు ఏ ఊరిలో పని చేస్తారు?"));
@@ -80,7 +80,14 @@ Deno.test("pani: more work types, change work, no work today", async () => {
   const { ops } = fake();
   await handlePani(msg("నాకు పని కావాలి"), "te", ops);
   let o = (await handlePani(msg("PN_MORE"), "te", ops))!;
-  assertEquals(rows(o).map((r) => r.id), ["PN_W:shop", "PN_W:any", "PN_W:other"]);
+  assertEquals(rows(o).length, 10);
+  assertEquals(rows(o)[0].id, "PN_W:shop");
+  assertEquals(rows(o).at(-1)?.id, "PN_MORE3");
+  o = (await handlePani(msg("PN_MORE3"), "te", ops))!;
+  assertEquals(rows(o).map((r) => r.id).slice(-2), ["PN_W:any", "PN_W:other"]);
+  for (const r of rows(o)) assert(r.title.length <= 24, r.title);
+  o = (await handlePani(msg("PN_W:cattle"), "te", ops))!;
+  assert(text(o).includes("ఏ ఊరిలో"));
   o = (await handlePani(msg("PN_NONE"), "te", ops))!;
   assertEquals(buttons(o).map((b) => b.id), ["PN_READY"]);
   o = (await handlePani(msg("PN_CHANGE"), "te", ops))!;
@@ -99,6 +106,8 @@ Deno.test("pani: not ours without its words, taps or a waiting question; Hi lets
 Deno.test("pani: word readers", () => {
   assertEquals(workFrom("హమాలీ పని"), "loading");
   assertEquals(workFrom("వంట"), "cook");
+  assertEquals(workFrom("డ్రైవర్ పని"), "driver");
+  assertEquals(workFrom("టైలరింగ్"), "tailor");
   assertEquals(workFrom("పెయింట్ మరియు వడ్రంగి"), null); // two matches → ask again
   assertEquals(availFrom("ఇవాళే"), "today");
   assertEquals(villageFrom("ఊరు: కరీంనగర్"), "కరీంనగర్");
@@ -141,7 +150,7 @@ Deno.test("v121: నాకు పని కావాలి = worker list; ఉద
   for (const t of ["నాకు పని కావాలి", "పని కావాలి", "Naku pani kavali", "naaku pani kaavali"]) assert(JOB_WORDS.test(t) && !NAUKRI_WORDS.test(t), t);
   for (const t of ["ఉద్యోగం కావాలి", "job కావాలి", "Job కావాలి", "నాకు ఉద్యోగం కావాలి", "I want a job", "Udyogam kavali", "job kavali"]) assert(NAUKRI_WORDS.test(t) && !JOB_WORDS.test(t), t);
   assert(!JOB_WORDS.test("పనివారు కావాలి"));
-  assertEquals(instantWorkList("te").list?.rows.length, 5);
+  assertEquals(instantWorkList("te").list?.rows.length, 10);
   assertEquals(jobsMenu("te").list?.rows.map((r) => r.id), ["NK_C:qualified", "NK_C:professional", "NK_C:business"]);
 });
 

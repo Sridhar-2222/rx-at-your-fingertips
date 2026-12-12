@@ -7,7 +7,8 @@
 // Pure logic: every database call goes through PnOps (pn_*_svc functions, migration 20261212120000_pani_workers).
 import type { Inbound, Lang, Out } from "./bot.ts";
 
-export type Work = "build" | "paint" | "carpenter" | "electric" | "plumb" | "farm" | "loading" | "house" | "cook" | "shop" | "any" | "other";
+export type Work = "build" | "paint" | "carpenter" | "electric" | "plumb" | "farm" | "loading" | "house" | "cook" | "shop" | "any" | "other"
+  | "driver" | "welder" | "tiles" | "tailor" | "watchman" | "garden" | "clean" | "delivery" | "mechanic" | "ac" | "catering" | "tent" | "cattle" | "care";
 export type Avail = "today" | "tomorrow" | "daily";
 export type Step = "work" | "work2" | "village" | "village_say" | "avail" | "detail";
 export type Category = "qualified" | "professional" | "business";
@@ -18,7 +19,7 @@ export type PnSave = Partial<{ name: string | null; work: Work; village: string 
 export type PnOps = { me(n: string): Promise<PnMe>; save(n: string, p: PnSave): Promise<{ ok: boolean; reason?: string }> };
 
 export const PB = { start: "PN_START", more: "PN_MORE", loc: "PN_LOC", say: "PN_SAY", ready: "PN_READY", jobs: "PN_JOBS",
-  change: "PN_CHANGE", none: "PN_NONE" } as const;
+  change: "PN_CHANGE", none: "PN_NONE", more3: "PN_MORE3" } as const;
 const WORK_TAP = /^PN_W:([a-z]+)$/;
 const AVAIL_TAP = /^PN_A:(today|tomorrow|daily)$/;
 
@@ -30,15 +31,32 @@ export const WORKS: { id: Work; te: string; en: string; words: RegExp }[] = [
   { id: "plumb", te: "🚰 ప్లంబింగ్", en: "🚰 Plumbing", words: /(ప్లంబ|నల్లా|పైపు|plumb)/iu },
   { id: "farm", te: "🌾 పొలం పని", en: "🌾 Farm work", words: /(పొలం|వ్యవసాయ|కూలీ పని|నాట్లు|కోత|farm|field)/iu },
   { id: "loading", te: "📦 లోడింగ్ / అన్‌లోడింగ్", en: "📦 Loading / unloading", words: /(లోడ|హమాలీ|బస్తా|loading|unloading|hamali)/iu },
-  { id: "house", te: "🧹 ఇంటి పని", en: "🧹 House work", words: /(ఇంటి పని|పనిమనిషి|ఇల్లు శుభ్ర|house ?work|maid|cleaning)/iu },
+  { id: "house", te: "🧹 ఇంటి పని", en: "🧹 House work", words: /(ఇంటి పని|పనిమనిషి|house ?work|maid)/iu },
   { id: "cook", te: "🍳 వంట / హోటల్", en: "🍳 Cooking / hotel", words: /(వంట|హోటల్|cook|hotel|kitchen)/iu },
   { id: "shop", te: "🏪 షాప్ పని", en: "🏪 Shop work", words: /(షాప్|దుకాణ|కొట్టు|shop)/iu },
+  // v122 (owner, 12 Dec 2026: "20-25 list"): 14 more work types, on pages 2 and 3.
+  { id: "driver", te: "🚙 డ్రైవర్", en: "🚙 Driver", words: /(డ్రైవర్|driver|driving)/iu },
+  { id: "welder", te: "🔥 వెల్డింగ్", en: "🔥 Welding", words: /(వెల్డ|weld)/iu },
+  { id: "tiles", te: "🟫 టైల్స్ / మార్బుల్", en: "🟫 Tiles / marble", words: /(టైల్|మార్బుల్|tile|marble)/iu },
+  { id: "tailor", te: "🧵 టైలరింగ్", en: "🧵 Tailoring", words: /(టైలర|దర్జీ|కుట్టు|tailor|stitch)/iu },
+  { id: "watchman", te: "🛡️ వాచ్‌మెన్", en: "🛡️ Watchman", words: /(వాచ్|కాపలా|watchman|security)/iu },
+  { id: "garden", te: "🌳 తోట పని", en: "🌳 Gardening", words: /(తోట|గార్డెన|garden)/iu },
+  { id: "clean", te: "🧽 క్లీనింగ్", en: "🧽 Cleaning", words: /(క్లీనింగ|శుభ్రం|ఇల్లు శుభ్ర|clean)/iu },
+  { id: "delivery", te: "🛵 డెలివరీ", en: "🛵 Delivery", words: /(డెలివరీ|delivery)/iu },
+  { id: "mechanic", te: "🔧 మెకానిక్", en: "🔧 Mechanic", words: /(మెకానిక్|బైక్ రిపేర్|mechanic)/iu },
+  { id: "ac", te: "❄️ AC / ఫ్రిజ్ రిపేర్", en: "❄️ AC / fridge repair", words: /(\bac\b|ఏసీ|ఫ్రిజ్|fridge)/iu },
+  { id: "catering", te: "🍲 క్యాటరింగ్ / వడ్డన", en: "🍲 Catering / serving", words: /(క్యాటరింగ|వడ్డన|catering|waiter|serving)/iu },
+  { id: "tent", te: "⛺ టెంట్ / డెకరేషన్", en: "⛺ Tent / decoration", words: /(టెంట్|డెకరేష|tent|decorat)/iu },
+  { id: "cattle", te: "🐄 పశువుల పని", en: "🐄 Cattle care", words: /(పశువ|ఆవుల|గేదె|cattle|dairy)/iu },
+  { id: "care", te: "👶 పిల్లలు / పెద్దల సంరక్షణ", en: "👶 Child / elder care", words: /(పిల్లల|వృద్ధ|ఆయా|baby ?sit|nanny|elder ?care)/iu },
   { id: "any", te: "👍 ఏ పని అయినా", en: "👍 Any work", words: /(ఏ పని అయినా|ఏదైనా|any ?work|anything)/iu },
   { id: "other", te: "➕ వేరే పని", en: "➕ Other work", words: /(వేరే పని|other ?work)/iu },
 ];
 // v119 (owner, 12 Dec 2026: "one screen, few options"): five taps only; every other work type still works by voice or typing.
-const FIRST: Work[] = ["build", "farm", "loading", "house", "any"];
-const SECOND: Work[] = ["shop", "any", "other"];
+// v122: three pages of 9 (WhatsApp lists show at most 10 rows); "➕ ఇంకా పనులు" opens the next page.
+const FIRST: Work[] = ["build", "farm", "loading", "house", "paint", "carpenter", "electric", "plumb", "cook"];
+const SECOND: Work[] = ["shop", "driver", "welder", "tiles", "tailor", "watchman", "garden", "clean", "delivery"];
+const THIRD: Work[] = ["mechanic", "ac", "catering", "tent", "cattle", "care", "any", "other"];
 const AVAILS: { id: Avail; te: string; en: string; words: RegExp }[] = [
   { id: "today", te: "ఈరోజు", en: "Today", words: /(ఈ ?రోజు|ఇవాళ|ఇప్పుడే|today|now)/iu },
   { id: "tomorrow", te: "రేపు", en: "Tomorrow", words: /(రేపు|tomorrow)/iu },
@@ -74,7 +92,7 @@ export function villageFrom(t: string): string | null {
  *  ఉద్యోగం కావాలి / job కావాలి = Jobs (Qualified, Professional, Business). Fixed replies, no AI. */
 export const JOB_WORDS = /^(నాకు )?పని కావాలి$|^(naaku |naku |nanaku )?pani (kavali|kaavali|kavaali)$/iu;
 export const NAUKRI_WORDS = /^(నాకు )?(ఉద్యోగం|జాబ్|job) కావాలి$|^(naaku |naku )?(udyogam|udyogamu|job) (kavali|kaavali|kavaali)$|^(i )?(want|need) (a )?job$|^(मुझे )?नौकरी चाहिए$/iu;
-export const instantWorkList = (l: Lang): Out => workList(l, FIRST, false);
+export const instantWorkList = (l: Lang): Out => workList(l, FIRST, true);
 const CATS: { id: Category; te: string; en: string; ask: [string, string] }[] = [
   { id: "qualified", te: "🎓 చదువుతో ఉద్యోగం", en: "🎓 Qualified job", ask: [
     "🎓 మీ చదువు, మీకు కావాల్సిన ఉద్యోగం చెప్పండి.\n(ఉదా: \"Degree, accounts ఉద్యోగం\" / \"ITI, electrician\" / \"Nursing\")\n\nVoice లో లేదా రాసి పంపండి.",
@@ -92,12 +110,12 @@ export const jobsMenu = (l: Lang): Out => ({
   list: { button: T(l, "ఎంచుకోండి", "Choose"), rows: CATS.map((c) => ({ id: `NK_C:${c.id}`, title: T(l, c.te, c.en).slice(0, 24) })) },
 });
 const catName = (l: Lang, c?: Category | null) => { const x = CATS.find((k) => k.id === c); return x ? T(l, x.te, x.en) : ""; };
-const workList = (l: Lang, ids: Work[], more: boolean): Out => ({
+const workList = (l: Lang, ids: Work[], more: boolean | string): Out => ({
   text: T(l, "👷 ఏం పని చేస్తారు?\n\nనొక్కండి, లేదా voice లో చెప్పండి.",
     "👷 I want work\n\nWhat work do you do?\n\nTap below to choose, or say it in a voice note."),
   list: { button: T(l, "పని ఎంచుకోండి", "Choose work"), rows: [
     ...ids.map((id) => ({ id: `PN_W:${id}`, title: workName(l, id).slice(0, 24) })),
-    ...(more ? [{ id: PB.more, title: T(l, "➕ ఇంకా పనులు", "➕ More work types") }] : []),
+    ...(more ? [{ id: typeof more === "string" ? more : PB.more, title: T(l, "➕ ఇంకా పనులు", "➕ More work types") }] : []),
   ] },
 });
 const villageAsk = (l: Lang): Out => ({
@@ -139,7 +157,7 @@ const notHeard = (l: Lang) => T(l, "🙏 సరిగ్గా అర్థం �
 /** After a value is saved: the next question that is still missing, else screen 4. */
 async function next(n: string, l: Lang, ops: PnOps, pre: Out[] = []): Promise<Out[]> {
   const me = await ops.me(n);
-  if (!me.work) { await ops.save(n, { step: "work" }); return [...pre, workList(l, FIRST, false)]; }
+  if (!me.work) { await ops.save(n, { step: "work" }); return [...pre, workList(l, FIRST, true)]; }
   if (!me.village && !me.has_loc) { await ops.save(n, { step: "village" }); return [...pre, villageAsk(l)]; }
   if (!me.avail) { await ops.save(n, { step: "avail" }); return [...pre, availAsk(l)]; }
   await ops.save(n, { step: null });
@@ -183,7 +201,7 @@ export async function handlePani(m: Inbound, l: Lang, ops: PnOps, link?: PnLink)
     if (!me.name && m.name) await ops.save(n, { name: m.name });
     // v119 (owner phone test, 12 Dec 2026): always ask "ఏం పని?" first, even when a work type was saved earlier.
     await ops.save(n, { step: "work" });
-    return [workList(l, FIRST, false)];
+    return [workList(l, FIRST, true)];
   }
   const ct = CAT_TAP.exec(t);
   if (ct) {
@@ -194,7 +212,8 @@ export async function handlePani(m: Inbound, l: Lang, ops: PnOps, link?: PnLink)
   }
   const wt = WORK_TAP.exec(t);
   if (wt && WORKS.some((w) => w.id === wt[1])) { await ops.save(n, { work: wt[1] as Work }); return afterWork(n, l, ops, link); }
-  if (t === PB.more) { await ops.save(n, { step: "work2" }); return [workList(l, SECOND, false)]; }
+  if (t === PB.more) { await ops.save(n, { step: "work2" }); return [workList(l, SECOND, PB.more3)]; }
+  if (t === PB.more3) { await ops.save(n, { step: "work2" }); return [workList(l, THIRD, false)]; }
   if (t === PB.loc) { await ops.save(n, { step: "village" }); return [{ text: T(l, "📍 కింద 'Send location' నొక్కండి.", "📍 Tap 'Send location' below."), askLocation: true }]; }
   if (t === PB.say) { await ops.save(n, { step: "village_say" }); return [{ text: T(l, "🎤 మీ ఊరి పేరు voice లో చెప్పండి.", "🎤 Say your village name in a voice note.") }]; }
   const at = AVAIL_TAP.exec(t);
@@ -202,13 +221,13 @@ export async function handlePani(m: Inbound, l: Lang, ops: PnOps, link?: PnLink)
   if (t === PB.ready) { if (!me.registered) return next(n, l, ops); await ops.save(n, { ready: true }); return [readyOut(l)]; }
   if (t === PB.jobs) return [jobsOut(l)];
   if (t === PB.none) { await ops.save(n, { no_work: true }); return [noneOut(l)]; }
-  if (t === PB.change) { await ops.save(n, { step: "work" }); return [workList(l, FIRST, false)]; }
+  if (t === PB.change) { await ops.save(n, { step: "work" }); return [workList(l, FIRST, true)]; }
 
   // a waiting question answered by voice (or typed): one clear match only, else the same buttons again
   if (me.step === "work" || me.step === "work2") {
     const w = workFrom(t);
     if (w) { await ops.save(n, { work: w }); return afterWork(n, l, ops, link); }
-    return [{ text: notHeard(l) }, workList(l, me.step === "work2" ? SECOND : FIRST, false)];
+    return [{ text: notHeard(l) }, (me.step === "work2" ? workList(l, SECOND, PB.more3) : workList(l, FIRST, true))];
   }
   if (me.step === "detail") {
     const d = t.trim();
