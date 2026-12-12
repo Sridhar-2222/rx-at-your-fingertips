@@ -344,3 +344,22 @@ Deno.test("circles v114: NO INVITES opts the number out", async () => {
   assert(text(await handleCircles(msg("no invites"), "en", f.ops)).includes("Nobody can invite your number"));
   assert(f.calls.includes("optOut"));
 });
+
+Deno.test("circles v120: feed and best words show the feed from ops.feed; non-members get the join hint; a plain word is not ours", async () => {
+  const f = withJoin({ known: true, nickname: "Kiran" });
+  const asked: boolean[] = [];
+  f.ops.feed = async (_n, best) => { asked.push(best); return { ok: true, best, posts: [
+    { kind: "link", name: "Raju", circle_te: "రీల్స్", circle: "Reels", me: false, body: null, link: "https://youtu.be/abc", likes: 5 },
+    { kind: "photo", name: "Suma", circle_te: "ఫోటోగ్రఫీ", circle: "Photography", me: true, body: null, link: null, likes: 2 }] }; };
+  const a = text(await handleCircles(msg("feed"), "en", f.ops));
+  assert(a.includes("Feed") && a.includes("Raju · Reels · ❤️ 5") && a.includes("https://youtu.be/abc") && a.includes("You · Photography"));
+  assert(!a.includes("9100") && !/\d{10}/.test(a));
+  const b = text(await handleCircles(msg("బెస్ట్"), "te", f.ops));
+  assert(b.includes("బెస్ట్") && b.includes("🥇"));
+  assertEquals(asked, [false, true]);
+  const bt = (await handleCircles(msg("IC_BEST"), "en", f.ops))![0]!.buttons!;
+  assertEquals(bt[0]!.id, IB.feed);
+  f.ops.feed = async () => ({ ok: false, reason: "no_circle" });
+  assert(text(await handleCircles(msg("feed"), "en", f.ops)).length > 5);
+  assertEquals(await handleCircles(msg("feedback"), "en", f.ops), undefined);
+});

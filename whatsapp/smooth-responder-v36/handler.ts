@@ -1563,6 +1563,7 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
     async keepMedia(_n, mediaId, kind, phoneNumberId) { return await keepMediaFile(mediaId, phoneNumberId, `ic_${kind}`, kind); },
     async home(n) { return (await icRpc("ic_home_svc", { p_phone: n })) ?? { ok: false }; },
     async top(n) { return (await icRpc("ic_top_svc", { p_phone: n })) ?? { ok: false }; },
+    async feed(n, best) { return (await icRpc("ic_feed_svc", { p_phone: n, p_best: best })) ?? { ok: false }; },
     // v56: one-time Circles page link (ic_web_link_svc keeps only the code's hash; 10 minutes, single use).
     async screenLink(n) {
       const code = must(await db.rpc("ic_web_link_svc", { p_number: n })).data as string | null;
