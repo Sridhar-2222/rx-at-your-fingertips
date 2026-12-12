@@ -54,3 +54,21 @@ export function parentOf(id: string): string | null {
   for (const s of SCREENS) if (s.id !== id && s.buttons.some((btn) => btn.to === id)) return s.id;
   return "01";
 }
+
+// Owner, 12 Dec 2026 ("connect the buttons to real work"): a button that does not open another screen opens the
+// Bharose AI WhatsApp chat with the words that start that screen's real flow (the same words the live bot answers,
+// src/lib/work-central.ts). Only the chat words are sent; nothing else is added to the screen.
+const WORKER = "నాకు పని కావాలి", SEEKER = "ఉద్యోగం కావాలి", EMPLOYER = "Hi employer",
+  NEED = "Hi I need a worker", BIZ = "Hi business", OPP = "Hi business opportunities";
+export const SCREEN_CHAT: Record<string, string> = {
+  "03": SEEKER, "04": SEEKER, "05": SEEKER, "06": SEEKER,
+  "07": EMPLOYER, "08": EMPLOYER,
+  "09": WORKER, "10": WORKER, "11": WORKER, "12": WORKER, "16": WORKER,
+  "13": NEED, "14": NEED, "15": NEED,
+  "17": OPP, "18": OPP, "19": OPP, "20": OPP, "23": OPP, "25": OPP, "26": OPP, "29": OPP, "30": OPP,
+  "21": BIZ, "22": BIZ, "24": BIZ, "27": BIZ, "28": BIZ,
+  "31": WORKER, "32": WORKER,
+};
+/** Screen 01 buttons that open an existing page instead of the chat. Health and travel stay unconnected (paused). */
+export const PAGE_FOR: Record<string, string> = { "దేవాలయాలు": "/temple/space" };
+export function chatWordFor(screenId: string): string | null { return SCREEN_CHAT[screenId] ?? null; }

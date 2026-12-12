@@ -2,7 +2,8 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 // Owner's work screens (12 Dec 2026): one screen at a time, words and colours exactly as the owner's screenshots
 // (src/lib/work-screens.ts). ?s=<screen number>; Back = the screen's fixed parent (parentOf); ⌂ = screen 01.
 import { useEffect } from "react";
-import { parentOf, screenById, type Tone } from "@/lib/work-screens";
+import { PAGE_FOR, chatWordFor, parentOf, screenById, type Tone } from "@/lib/work-screens";
+import { chatLink } from "@/lib/role-shell";
 
 type Search = { s?: string };
 export const Route = createFileRoute("/work")({
@@ -30,7 +31,11 @@ function WorkScreens() {
               const style = { backgroundColor: TONE[btn.tone ?? screen.tone] };
               return btn.to
                 ? <Link key={btn.label} to="/work" search={{ s: btn.to }} className={cls} style={style}>{btn.label}</Link>
-                : <button key={btn.label} type="button" className={cls} style={style}>{btn.label}</button>;
+                : PAGE_FOR[btn.label]
+                  ? <a key={btn.label} href={PAGE_FOR[btn.label]} className={cls} style={style}>{btn.label}</a>
+                  : chatWordFor(screen.id)
+                    ? <a key={btn.label} href={chatLink(chatWordFor(screen.id)!)} target="_blank" rel="noopener noreferrer" className={cls} style={style}>{btn.label}</a>
+                    : <button key={btn.label} type="button" className={cls} style={style}>{btn.label}</button>;
             })}
           </div>
           <div className="flex items-center justify-between text-white">
