@@ -102,8 +102,8 @@ const enc = encodeURIComponent;
 const place = (t: DiscoveryTemple) => [t.en, t.locality, t.district, t.state, t.state === "Sri Lanka" ? "" : "India"].filter(Boolean).join(", ");
 /** The record itself says its place depends on which list is used: the screen must say so, never present it as settled. */
 export const isListVariant = (t: DiscoveryTemple) => t.review === "pending_list_variant";
-/** Map and directions only for a destination the record does not call ambiguous. */
-export const hasDirections = (t: DiscoveryTemple) => !isListVariant(t);
+/** Map and directions only after record-level verification (supervisor 7641905772): none are verified yet, so none show. */
+export const hasDirections = (t: DiscoveryTemple) => t.review === "verified";
 /** Another staged record at the same place (Srisailam: Mallikarjuna and Bhramaramba) — one place, many views. */
 export const samePlaceAs = (t: DiscoveryTemple) =>
   DISCOVERY_TEMPLES.filter((o) => o.id !== t.id && (o.id === t.samePlace || o.samePlace === t.id));

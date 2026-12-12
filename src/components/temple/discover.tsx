@@ -107,7 +107,7 @@ function Detail({ id, photo, onPhoto, onOpen }: { id: string; photo: boolean; on
           <a className={GO} href={routeUrl(t)} target="_blank" rel="noreferrer">➡️ దారి</a>
         </div>
       ) : (
-        <div data-no-directions className="text-sm">స్థలం ఖచ్చితం కాకపోవడం వల్ల మ్యాప్, దారి ఇంకా ఇవ్వడం లేదు.</div>
+        <div data-no-directions className="text-sm">వివరాలు ధృవీకరించే వరకు మ్యాప్, దారి ఇవ్వడం లేదు.</div>
       )}
       <div>
         <p className="text-sm font-semibold">ఈ జాబితాలలో ఉంది</p>

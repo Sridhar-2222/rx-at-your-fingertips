@@ -77,10 +77,9 @@ describe("temple discovery slice 1", () => {
     expect(new Set(DISCOVERY_TEMPLES.map((t) => t.canonical))).toEqual(CANONICAL_748);
     expect(new Set(DISCOVERY_GROUPS.map((g) => g.id)).size).toBe(DISCOVERY_GROUPS.length);
   });
-  test("no map or route for a destination the record calls ambiguous", () => {
-    expect(DISCOVERY_TEMPLES.filter((t) => !hasDirections(t)).length).toBe(5);
-    expect(hasDirections(templeById("sharada-kashmir")!)).toBe(false);
-    expect(hasDirections(templeById("srisailam")!)).toBe(true);
+  test("no map or route for any record until it is verified", () => {
+    expect(DISCOVERY_TEMPLES.filter(hasDirections).length).toBe(0);
+    expect(hasDirections({ ...templeById("srisailam")!, review: "verified" })).toBe(true);
   });
   test("preview gate is off in the committed build config", async () => {
     const cfg = await Bun.file(new URL("../../vite.config.ts", import.meta.url)).text();
