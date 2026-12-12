@@ -555,6 +555,12 @@ export async function processRow(id: number, deps0: Deps, env: Env) {
         if (HI_WORDS.test(rid0) || MENU_WORDS.test(rid0) || rid0 === "ent.more") {
           return held.has(m.from) ? null : homeMenu(lang);
         }
+        // v116: "నాకు పని కావాలి" row → the tap-only work sign-up, inside the chat.
+        if (rid === "hm.r.worker" && deps.pani) {
+          if (held.has(m.from)) return null;
+          const pn = await handlePani({ ...m, text: "PN_START" }, lang, deps.pani).catch((e) => { deps.log("pani_error", { e: String((e as Error)?.message ?? e).slice(0, 120) }); return undefined; });
+          if (pn !== undefined) return pn;
+        }
         if (rid === "hm.r.devotee") {
           if (held.has(m.from)) return null;
           // Viewing Temple is public. Registered members keep their existing one-time sign-in link.

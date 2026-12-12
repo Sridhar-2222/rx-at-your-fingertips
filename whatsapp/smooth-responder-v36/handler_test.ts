@@ -701,3 +701,15 @@ Deno.test("shop hours page: the page answer reaches the shop-hours module throug
     assert(JSON.stringify(bodies[0]).includes("Mega Pharmacy: ఇప్పుడు మూసి ఉంది — 1 గం."), JSON.stringify(bodies));
   } finally { globalThis.fetch = orig; }
 });
+
+Deno.test("v116: the 👷 నాకు పని కావాలి Hi row opens the tap-only work sign-up in chat (no link)", async () => {
+  const listTap = JSON.stringify({ entry: [{ changes: [{ value: { metadata: { phone_number_id: "1" }, messages: [{ id: "pn1", from: "919000000001", type: "interactive", interactive: { type: "list_reply", list_reply: { id: "hm.r.worker", title: "👷 నాకు పని కావాలి" } } }] } }] }] });
+  const f = fake(); const saved: unknown[] = []; let linked = 0;
+  f.deps.entry = { async get() { return null; }, async set() {} } as Deps["entry"];
+  f.deps.jobLink = async () => { linked++; return "https://rx-fingertip.lovable.app/go/abc"; };
+  f.deps.pani = { async me() { return { known: false }; }, async save(_n, p) { saved.push(p); return { ok: true }; } };
+  assertEquals(await post(f, listTap), 200);
+  assertEquals(linked, 0);
+  assertEquals(f.out.length, 1);
+  assert(saved.some((p) => JSON.stringify(p).includes('"step":"work"')));
+});
