@@ -138,8 +138,8 @@ Deno.test("v119: start always asks 'ఏం పని?' first (even with a saved 
 
 Deno.test("v121: నాకు పని కావాలి = worker list; ఉద్యోగం / job కావాలి = Jobs with 3 kinds", async () => {
   const { JOB_WORDS, NAUKRI_WORDS, instantWorkList, jobsMenu } = await import("./pani.ts");
-  for (const t of ["నాకు పని కావాలి", "పని కావాలి"]) assert(JOB_WORDS.test(t) && !NAUKRI_WORDS.test(t), t);
-  for (const t of ["ఉద్యోగం కావాలి", "job కావాలి", "Job కావాలి", "నాకు ఉద్యోగం కావాలి", "I want a job"]) assert(NAUKRI_WORDS.test(t) && !JOB_WORDS.test(t), t);
+  for (const t of ["నాకు పని కావాలి", "పని కావాలి", "Naku pani kavali", "naaku pani kaavali"]) assert(JOB_WORDS.test(t) && !NAUKRI_WORDS.test(t), t);
+  for (const t of ["ఉద్యోగం కావాలి", "job కావాలి", "Job కావాలి", "నాకు ఉద్యోగం కావాలి", "I want a job", "Udyogam kavali", "job kavali"]) assert(NAUKRI_WORDS.test(t) && !JOB_WORDS.test(t), t);
   assert(!JOB_WORDS.test("పనివారు కావాలి"));
   assertEquals(instantWorkList("te").list?.rows.length, 5);
   assertEquals(jobsMenu("te").list?.rows.map((r) => r.id), ["NK_C:qualified", "NK_C:professional", "NK_C:business"]);

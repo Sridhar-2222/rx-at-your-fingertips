@@ -72,8 +72,8 @@ export function villageFrom(t: string): string | null {
 
 /** v121 (owner, 12 Dec 2026: "split by the words people use"): నాకు పని కావాలి = the simple worker list at once;
  *  ఉద్యోగం కావాలి / job కావాలి = Jobs (Qualified, Professional, Business). Fixed replies, no AI. */
-export const JOB_WORDS = /^(నాకు )?పని కావాలి$/iu;
-export const NAUKRI_WORDS = /^(నాకు )?(ఉద్యోగం|జాబ్|job) కావాలి$|^(i )?(want|need) (a )?job$|^(मुझे )?नौकरी चाहिए$/iu;
+export const JOB_WORDS = /^(నాకు )?పని కావాలి$|^(naaku |naku |nanaku )?pani (kavali|kaavali|kavaali)$/iu;
+export const NAUKRI_WORDS = /^(నాకు )?(ఉద్యోగం|జాబ్|job) కావాలి$|^(naaku |naku )?(udyogam|udyogamu|job) (kavali|kaavali|kavaali)$|^(i )?(want|need) (a )?job$|^(मुझे )?नौकरी चाहिए$/iu;
 export const instantWorkList = (l: Lang): Out => workList(l, FIRST, false);
 const CATS: { id: Category; te: string; en: string; ask: [string, string] }[] = [
   { id: "qualified", te: "🎓 చదువుతో ఉద్యోగం", en: "🎓 Qualified job", ask: [
