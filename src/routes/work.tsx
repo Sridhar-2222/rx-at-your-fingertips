@@ -1,49 +1,42 @@
-import { createFileRoute } from "@tanstack/react-router";
-// Fingertip Work central page (owner, 12 Dec 2026): both sides on one page, light colours, Telugu first.
-// Every button opens the WhatsApp chat with the matching words; the bot menu has the same rows (src/lib/work-central.ts).
+import { createFileRoute, Link } from "@tanstack/react-router";
+// Owner's work screens (12 Dec 2026): one screen at a time, words and colours exactly as the owner's screenshots
+// (src/lib/work-screens.ts). ?s=<screen number>; Back = phone history; ⌂ = screen 01.
 import { useEffect } from "react";
-import { EMERGENCY, WORK_GROUPS, actionLink } from "@/lib/work-central";
+import { screenById, type Tone } from "@/lib/work-screens";
 
+type Search = { s?: string };
 export const Route = createFileRoute("/work")({
+  validateSearch: (q: Record<string, unknown>): Search => { const v = String(q["s"] ?? "").padStart(2, "0"); return /^\d{2}$/.test(v) ? { s: v } : {}; },
   head: () => ({ meta: [{ title: "Fingertip Work" }, { name: "robots", content: "noindex" }, { name: "referrer", content: "no-referrer" }, { name: "theme-color", content: "#e6f4f1" }] }),
-  component: WorkCentral,
+  component: WorkScreens,
 });
 
-function WorkCentral() {
+const TONE: Record<Tone, string> = {
+  green: "#1f6b56", blue: "#28507e", darkgreen: "#2a5a4c", purple: "#55456f", brown: "#77473b", slate: "#3c5d7c", teal: "#2b5d5c",
+};
+
+function WorkScreens() {
+  const { s } = Route.useSearch();
+  const screen = screenById(s);
   useEffect(() => { document.documentElement.lang = "te"; }, []);
   return (
-    <main className="mx-auto flex min-h-[100dvh] max-w-md flex-col bg-[#f3f7fb] text-[#13243a]">
-      <header className="border-b border-[#dde7f2] bg-white px-4 pb-3 pt-4">
-        <h1 className="text-2xl font-bold">Fingertip Work</h1>
-        <p className="text-sm text-[#4a5a70]">పని కావాలా? పని ఇస్తారా? ఒకటి నొక్కండి — WhatsApp లో కొనసాగుతుంది.</p>
-      </header>
-      <div className="flex flex-1 flex-col gap-5 p-4">
-        {WORK_GROUPS.map((g) => (
-          <section key={g.id} aria-labelledby={`g-${g.id}`} className="flex flex-col gap-2">
-            <h2 id={`g-${g.id}`} className="text-sm font-bold text-[#4a5a70]">{g.te} · {g.en}</h2>
-            <div className="grid grid-cols-2 gap-3">
-              {g.actions.map((a) => (
-                <a key={a.id} href={actionLink(a)} target="_blank" rel="noopener noreferrer"
-                  className="flex min-h-24 flex-col gap-1 rounded-2xl border border-[#d6e2ef] bg-white p-3 hover:border-[#5b8def]">
-                  <span className="text-base font-bold">{a.te}</span>
-                  <span className="text-xs font-semibold text-[#1d4ed8]">{a.en}</span>
-                  <span className="text-xs text-[#4a5a70]">{a.sub}</span>
-                  {a.soon && <span className="mt-auto w-fit rounded bg-[#fff3d6] px-2 py-0.5 text-[11px] font-semibold text-[#7a4b00]">త్వరలో · Coming soon</span>}
-                </a>
-              ))}
-            </div>
-          </section>
-        ))}
-        <p className="text-xs text-[#4a5a70]">ఉద్యోగానికి ఎప్పుడూ డబ్బు కట్టకండి · Never pay money to get a job.</p>
-      </div>
-      <section aria-label="Emergency" className="sticky bottom-0 border-t border-[#f3c4c4] bg-[#fdecec] px-3 py-2">
-        <p className="text-xs font-bold text-[#9b1c1c]">అత్యవసరం · Emergency</p>
-        <div className="mt-1 grid grid-cols-4 gap-2">
-          {EMERGENCY.map((e) => (
-            <a key={e.n} href={`tel:${e.n}`} className="flex min-h-12 flex-col items-center justify-center rounded-xl bg-white text-[#9b1c1c] ring-1 ring-[#f3c4c4]">
-              <span className="text-base font-bold">{e.n}</span><span className="text-[11px]">{e.te}</span>
-            </a>
-          ))}
+    <main className="mx-auto flex min-h-[100dvh] max-w-md flex-col bg-[#f3f4f6] p-4">
+      <section className="flex flex-col gap-3 rounded-3xl bg-[#121e2e] p-3">
+        <div className="flex flex-col gap-3 rounded-2xl border border-[#3a4a60] p-3">
+          <h1 className="text-2xl font-semibold text-white">{screen.id}{screen.title ? ` · ${screen.title}` : ""}</h1>
+          <div className="grid grid-cols-2 gap-3">
+            {screen.buttons.map((btn) => {
+              const cls = "flex min-h-20 items-center justify-center rounded-xl p-3 text-center text-lg font-medium text-white";
+              const style = { backgroundColor: TONE[btn.tone ?? screen.tone] };
+              return btn.to
+                ? <Link key={btn.label} to="/work" search={{ s: btn.to }} className={cls} style={style}>{btn.label}</Link>
+                : <button key={btn.label} type="button" className={cls} style={style}>{btn.label}</button>;
+            })}
+          </div>
+          <div className="flex items-center justify-between text-white">
+            <button type="button" onClick={() => history.back()} className="min-h-12 px-2 text-xl">← Back</button>
+            <Link to="/work" aria-label="Home" className="min-h-12 px-2 text-xl">⌂</Link>
+          </div>
         </div>
       </section>
     </main>
