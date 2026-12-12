@@ -1365,7 +1365,7 @@ We will tell you when a suitable job comes.`),buttons:[{id:xe.jobs,title:ie(e,"�
 🔔 When someone nearby needs a worker, a message comes here. Nothing more to tap.`),buttons:[{id:xe.change,title:ie(e,"🔁 పని రకం మార్చు","🔁 Change work")}]}),Nf=e=>({text:ie(e,"💼 ఇప్పుడు మీ దగ్గర్లో పని alert ఇంకా లేదు. వచ్చిన వెంటనే ఇక్కడికే message వస్తుంది.",
 "💼 No matching job in your area yet. We will tell you as soon as one comes."),buttons:[{id:xe.ready,title:ie(e,"✅ ఈరోజు రెడీ","✅ Ready today")},{id:xe.change,title:ie(e,"🔁 పని రకం మార్చు","🔁 Change work")}]}),Df=e=>({text:ie(e,"సరే 🙏 ఈరోజు మీకు పని పంపము. రేపు మళ్లీ 'పని' అని పంపండి.",
 "OK 🙏 No work for you today. Send 'work' again tomorrow."),buttons:[{id:xe.ready,title:ie(e,"✅ ఈరోజు రెడీ","✅ Ready today")}]}),Xo=e=>ie(e,"🙏 సరిగ్గా అర్థం కాలేదు. కింద నొక్కండి.","🙏 Sorry, I didn't get that. Please tap below.");async function pn(e,t,r,n=[],i=!1){let o=await r.me(e);if(!o.work)return await r.
-save(e,{step:"work"}),[...n,An(t,En,!0)];if(!o.village&&!o.has_loc||o.age==null&&i)return await r.save(e,{step:"village"}),[...n,zc(t)];if(!o.avail)return await r.save(e,{step:"avail"}),[...n,Jc(t)];await r.save(e,{step:null});let a=r.board?await r.board(e,t,ie(t,`✅ మీ వివరాలు నమోదయ్యాయి
+save(e,{step:"work"}),[...n,An(t,En,!0)];if(!o.village&&!o.has_loc)return await r.save(e,{step:"village"}),[...n,zc(t)];if(!o.avail)return await r.save(e,{step:"avail"}),[...n,Jc(t)];await r.save(e,{step:null});let a=r.board?await r.board(e,t,ie(t,`✅ మీ వివరాలు నమోదయ్యాయి
 
 `,`✅ Your details are saved
 

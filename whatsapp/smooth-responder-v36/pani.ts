@@ -200,7 +200,9 @@ async function next(n: string, l: Lang, ops: PnOps, pre: Out[] = [], askDetails 
   const me = await ops.me(n);
   if (!me.work) { await ops.save(n, { step: "work" }); return [...pre, workList(l, FIRST, true)]; }
   // v124 (owner phone test, 12 Dec 2026): earlier workers have a village but no age — ask the one-line details once.
-  if ((!me.village && !me.has_loc) || (me.age == null && askDetails)) { await ops.save(n, { step: "village" }); return [...pre, villageAsk(l)]; }
+  // v129 (owner phone test, 12 Dec 2026): a worker who already gave a place is never asked name/age/place again.
+  void askDetails;
+  if (!me.village && !me.has_loc) { await ops.save(n, { step: "village" }); return [...pre, villageAsk(l)]; }
   if (!me.avail) { await ops.save(n, { step: "avail" }); return [...pre, availAsk(l)]; }
   await ops.save(n, { step: null });
   const b = ops.board ? await ops.board(n, l, T(l, "✅ మీ వివరాలు నమోదయ్యాయి\n\n", "✅ Your details are saved\n\n")).catch(() => null) : null;
