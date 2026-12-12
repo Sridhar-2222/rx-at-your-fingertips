@@ -1,4 +1,4 @@
-Candidate bot release, NOT DEPLOYED (needs the owner's written deploy approval).
+LIVE since 12 Dec 2026 as smooth-responder version 177 (owner "deploy v115.").
 v115 CODE_SHA256 465ffdf833e0bf977c74f2063f99e8aa044f754a441b1036cf7d75d96cfff163
 v115 CLIENT_NAME rw
 v115 b64_md5 608c91a7a99565be865df4008f013dbc

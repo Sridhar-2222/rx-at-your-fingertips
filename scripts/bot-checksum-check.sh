@@ -18,20 +18,21 @@ check_loader() { # loader file, expected CODE_ID, expected sha, rollback sha
 }
 
 if [ "${1:-}" = "--self-test" ]; then
-  T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
+  P115=$(sed -n 's/^v115 CODE_SHA256 \([0-9a-f]\{64\}\)$/\1/p' $D/bundle/CANDIDATE.txt); T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
   base64 -d $D/bundle/v113.b64 | gunzip | sed '1s/^/;/' | gzip -9 | base64 -w0 > "$T/bad.b64"
   ( check_pin "$T/bad.b64" "${PIN[v113]}" ) >/dev/null && fail "self-test: tampered bundle passed"
-  sed 's/CODE_ID = "v114_b64"/CODE_ID = "v999_b64"/' $D/loader/index.js > "$T/l1.js"
-  ( check_loader "$T/l1.js" v114_b64 "${PIN[v114]}" "${PIN[v113]}" ) >/dev/null && fail "self-test: wrong CODE_ID passed"
-  sed "s/${PIN[v114]}/${PIN[v113]}/" $D/loader/index.js > "$T/l2.js"
-  ( check_loader "$T/l2.js" v114_b64 "${PIN[v114]}" "${PIN[v113]}" ) >/dev/null && fail "self-test: wrong CODE_SHA256 passed"
-  grep -vF "${PIN[v113]}" $D/loader/index.js > "$T/l3.js"
-  ( check_loader "$T/l3.js" v114_b64 "${PIN[v114]}" "${PIN[v113]}" ) >/dev/null && fail "self-test: missing rollback passed"
+  sed 's/CODE_ID = "v115_b64"/CODE_ID = "v999_b64"/' $D/loader/index.js > "$T/l1.js"
+  ( check_loader "$T/l1.js" v115_b64 "$P115" "${PIN[v114]}" ) >/dev/null && fail "self-test: wrong CODE_ID passed"
+  sed "s/$P115/${PIN[v114]}/" $D/loader/index.js > "$T/l2.js"
+  ( check_loader "$T/l2.js" v115_b64 "$P115" "${PIN[v114]}" ) >/dev/null && fail "self-test: wrong CODE_SHA256 passed"
+  grep -vF "${PIN[v114]}" $D/loader/index.js > "$T/l3.js"
+  ( check_loader "$T/l3.js" v115_b64 "$P115" "${PIN[v114]}" ) >/dev/null && fail "self-test: missing rollback passed"
   echo "ok self-test: tampered bundle, wrong CODE_ID, wrong pin and missing rollback all fail"; exit 0
 fi
 
 for v in v112 v113 v114; do check_pin $D/bundle/$v.b64 "${PIN[$v]}"; echo "ok $v: .b64 decodes to pinned code ${PIN[$v]:0:12}"; done
-check_loader $D/loader/index.js v114_b64 "${PIN[v114]}" "${PIN[v113]}"; echo "ok loader pins v114 (live), names v113 as rollback"
+want115=$(sed -n 's/^v115 CODE_SHA256 \([0-9a-f]\{64\}\)$/\1/p' $D/bundle/CANDIDATE.txt)
+check_loader $D/loader/index.js v115_b64 "$want115" "${PIN[v114]}"; echo "ok loader pins v115 (live), names v114 as rollback"
 
 W=$(mktemp -d); git worktree add -q --detach "$W" d57ab47b
 trap 'git worktree remove --force "$W"' EXIT
@@ -54,13 +55,13 @@ r=$(sha256sum "$W/$D/bundle/vcheck.js" | cut -c1-64)
 [ "$r" = "${PIN[v114]}" ] || fail "v114 rebuild gives $r"
 echo "ok v114 rebuilds byte-for-byte from source ($r)"
 
-# Candidate v115 (not deployed): its stored .b64/.js must agree with each other and with the recorded pin.
+# v115 (live since 12 Dec 2026, version 177): its stored .b64/.js must agree with each other and with the recorded pin.
 if [ -f $D/bundle/v115.b64 ]; then
   want=$(sed -n 's/^v115 CODE_SHA256 \([0-9a-f]\{64\}\)$/\1/p' $D/bundle/CANDIDATE.txt)
   [ -n "$want" ] || fail "CANDIDATE.txt has no v115 pin"
   check_pin $D/bundle/v115.b64 "$want"
   [ "$(sha256sum $D/bundle/v115.js | cut -c1-64)" = "$want" ] || fail "v115.js does not match its pin"
-  echo "ok candidate v115 (not deployed): .b64 and .js match pin ${want:0:12}"
+  echo "ok v115 (live): .b64 and .js match pin ${want:0:12}"
   # rebuild the candidate: v114 source + this branch's bot diff (against its merge base with main)
   base=$(git merge-base HEAD origin/main)
   v114src
