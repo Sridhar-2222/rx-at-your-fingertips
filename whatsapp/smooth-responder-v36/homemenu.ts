@@ -47,6 +47,8 @@ export const HOME_ROWS: Record<string, [string, string, string, string]> = {
   // v101 (owner, 7 Dec 2026): the owner's names for the two job doors, plus the Business door.
   "hm.r.jobseeker": ["💼 ఉద్యోగాలు / పని కొరకు", "💼 Jobs", "ఉద్యోగం వెతకండి", "Find a job"],
   "hm.r.employer": ["🏢 ఉద్యోగాలు ఇచ్చేవారు", "🏢 Employers", "ఉద్యోగం ఇవ్వండి", "Post a job"],
+  // v116 (owner, 12 Dec 2026): daily work for workers with no qualifications, all in chat by taps (pani.ts). No screen.
+  "hm.r.worker": ["👷 నాకు పని కావాలి", "👷 I want work", "రోజు కూలీ పని: నొక్కితే చాలు", "Daily work: just tap"],
   "hm.r.business": ["🏪 బిజినెస్", "🏪 Business", "క్యాటలాగ్, కస్టమర్లు, ఖాతా", "Catalogue, customers, khata"],
   "hm.r.youth": ["🎉 యువత", "🎉 Youth", "సర్కిల్స్, ఫోటోలు, ఛాలెంజ్", "Circles, photos, challenges"],
 };
@@ -82,6 +84,7 @@ const ROLE_NAMES: Record<string, string[]> = {
   "hm.r.business": ["business", "బిజినెస్", "my business", "నా బిజినెస్"],
   "hm.r.mychemist": ["my chemist", "mychemist", "నా కెమిస్ట్", "నా మెడికల్ షాప్"],
   "hm.r.youth": ["youth", "circles", "youth circle", "యువత", "సర్కిల్స్"],
+  "hm.r.worker": ["i want work", "want work", "daily work", "నాకు పని కావాలి", "పని కావాలి", "కూలీ పని"],
 };
 /** "Hi <name>" → the Hi-list row id it stands for, else null. Emoji and end marks are ignored. */
 export function roleFromWords(text: string | undefined | null): string | null {
@@ -99,6 +102,8 @@ export const ROLE_POSTER: Record<string, string> = {
   "hm.r.jobseeker": "jobs", "hm.r.employer": "jobs", "hm.r.youth": "youth", "hm.r.business": "work-fest",
 };
 export const posterUrl = (id: string): string | undefined => (ROLE_POSTER[id] ? `${LIVE_APP}/posters/${ROLE_POSTER[id]}.jpg` : undefined);
+/** v116: rows answered inside the chat (no page, no screen button). */
+export const CHAT_ROWS = new Set(["hm.r.worker"]);
 /** The role's screen button (null for an unknown id, or a driver-only role that has no page path). */
 export function roleScreen(id: string, lang: Lang, _appUrl?: string): Out[] | null {
   const r = ROLE_SCREENS[id];

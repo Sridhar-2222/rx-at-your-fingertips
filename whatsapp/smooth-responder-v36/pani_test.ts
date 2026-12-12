@@ -1,0 +1,112 @@
+import { assert, assertEquals } from "jsr:@std/assert@1";
+import type { Inbound, Out } from "./bot.ts";
+import { availFrom, handlePani, villageFrom, workFrom, type PnMe, type PnOps, type PnSave } from "./pani.ts";
+
+// In-memory stand-in for pn_get_svc / pn_save_svc.
+function fake() {
+  const rows = new Map<string, PnMe & { lat?: number; ready?: boolean; no_work?: boolean }>();
+  const ops: PnOps = {
+    me(n) {
+      const r = rows.get(n);
+      if (!r) return Promise.resolve({ known: false });
+      return Promise.resolve({ ...r, known: true, has_loc: r.lat !== undefined, ready_today: !!r.ready,
+        registered: !!r.work && (!!r.village || r.lat !== undefined) && !!r.avail });
+    },
+    save(n, p: PnSave) {
+      const r = rows.get(n) ?? { known: true };
+      Object.assign(r, p);
+      rows.set(n, r);
+      return Promise.resolve({ ok: true });
+    },
+  };
+  return { ops, rows };
+}
+const msg = (text: string, extra: Partial<Inbound> = {}): Inbound =>
+  ({ id: "w1", from: "919000000001", text, kind: "text", phoneNumberId: null, name: "Ramesh", ...extra });
+const buttons = (o: Out[]) => o.flatMap((x) => x.buttons ?? []);
+const rows = (o: Out[]) => o.flatMap((x) => x.list?.rows ?? []);
+const text = (o: Out[]) => o.map((x) => x.text ?? "").join("\n");
+
+Deno.test("pani: tap-only sign-up, one question per screen, ≤3 buttons, ≤10 list rows", async () => {
+  const { ops, rows: db } = fake();
+  let o = (await handlePani(msg("నాకు పని కావాలి"), "te", ops))!;
+  assert(text(o).includes("మీరు ఏం పని చేస్తారు?"));
+  assertEquals(rows(o).length, 10);
+  assert(rows(o).some((r) => r.id === "PN_MORE"));
+  for (const r of rows(o)) assert(r.title.length <= 24, r.title);
+  o = (await handlePani(msg("PN_W:paint"), "te", ops))!;
+  assert(text(o).includes("మీరు ఏ ఊరిలో పని చేస్తారు?"));
+  assertEquals(buttons(o).length, 2);
+  o = (await handlePani(msg("PN_LOC"), "te", ops))!;
+  assert(o[0].askLocation);
+  o = (await handlePani(msg("", { kind: "location", loc: { lat: 18.43, lng: 79.12 } }), "te", ops))!;
+  assert(text(o).includes("మీరు ఎప్పుడు పనికి వస్తారు?"));
+  assertEquals(buttons(o).map((b) => b.id), ["PN_A:today", "PN_A:tomorrow", "PN_A:daily"]);
+  o = (await handlePani(msg("PN_A:daily"), "te", ops))!;
+  const t = text(o);
+  assert(t.includes("మీ వివరాలు నమోదయ్యాయి") && t.includes("పెయింటింగ్") && t.includes("ప్రతి రోజు"));
+  assert(t.includes("మీకు సరిపోయే పని అవకాశం వచ్చినప్పుడు తెలియజేస్తాము."));
+  assertEquals(buttons(o).map((b) => b.id), ["PN_JOBS", "PN_NONE"]);
+  assertEquals(db.get("919000000001")?.name, "Ramesh"); // WhatsApp name, never asked
+});
+
+Deno.test("pani: the second visit asks nothing again; ready today", async () => {
+  const { ops, rows: db } = fake();
+  db.set("919000000001", { known: true, name: "Ramesh", work: "farm", village: "Manakondur", avail: "daily" });
+  let o = (await handlePani(msg("పని"), "te", ops))!;
+  assertEquals(buttons(o).map((b) => b.id), ["PN_READY", "PN_JOBS", "PN_CHANGE"]);
+  o = (await handlePani(msg("PN_READY"), "te", ops))!;
+  assert(text(o).includes("✅ సరే. మీరు ఈరోజు పనికి అందుబాటులో ఉన్నట్లు నమోదు చేశాము."));
+  assertEquals(buttons(o).map((b) => b.id), ["PN_JOBS", "PN_CHANGE"]);
+  assert(db.get("919000000001")?.ready);
+});
+
+Deno.test("pani: voice answers pick one clear option; unclear voice brings the buttons back", async () => {
+  const { ops } = fake();
+  await handlePani(msg("నాకు పని కావాలి"), "te", ops);
+  let o = (await handlePani(msg("నేను పొలం పని చేస్తాను", { viaVoice: true }), "te", ops))!;
+  assert(text(o).includes("ఏ ఊరిలో"));
+  o = (await handlePani(msg("PN_SAY"), "te", ops))!;
+  o = (await handlePani(msg("మా ఊరు తిమ్మాపూర్", { viaVoice: true }), "te", ops))!;
+  assert(text(o).includes("ఎప్పుడు"));
+  o = (await handlePani(msg("హ్మ్", { viaVoice: true }), "te", ops))!;
+  assert(text(o).includes("అర్థం కాలేదు"));
+  assertEquals(buttons(o).length, 3);
+  o = (await handlePani(msg("రేపు వస్తాను", { viaVoice: true }), "te", ops))!;
+  assert(text(o).includes("తిమ్మాపూర్") && text(o).includes("రేపు"));
+});
+
+Deno.test("pani: more work types, change work, no work today", async () => {
+  const { ops } = fake();
+  await handlePani(msg("నాకు పని కావాలి"), "te", ops);
+  let o = (await handlePani(msg("PN_MORE"), "te", ops))!;
+  assertEquals(rows(o).map((r) => r.id), ["PN_W:shop", "PN_W:any", "PN_W:other"]);
+  o = (await handlePani(msg("PN_NONE"), "te", ops))!;
+  assertEquals(buttons(o).map((b) => b.id), ["PN_READY"]);
+  o = (await handlePani(msg("PN_CHANGE"), "te", ops))!;
+  assert(text(o).includes("మీరు ఏం పని చేస్తారు?"));
+});
+
+Deno.test("pani: not ours without its words, taps or a waiting question; Hi lets go", async () => {
+  const { ops } = fake();
+  assertEquals(await handlePani(msg("JOBS"), "te", ops), undefined);
+  assertEquals(await handlePani(msg("", { kind: "location", loc: { lat: 1, lng: 2 } }), "te", ops), undefined);
+  await handlePani(msg("నాకు పని కావాలి"), "te", ops);
+  assertEquals(await handlePani(msg("Hi"), "te", ops), undefined);
+  assertEquals(await handlePani(msg("TEMPLE"), "te", ops), undefined); // step cleared by Hi
+});
+
+Deno.test("pani: word readers", () => {
+  assertEquals(workFrom("హమాలీ పని"), "loading");
+  assertEquals(workFrom("వంట"), "cook");
+  assertEquals(workFrom("పెయింట్ మరియు వడ్రంగి"), null); // two matches → ask again
+  assertEquals(availFrom("ఇవాళే"), "today");
+  assertEquals(villageFrom("ఊరు: కరీంనగర్"), "కరీంనగర్");
+  assertEquals(villageFrom("9876543210"), null);
+});
+
+Deno.test("pani: English", async () => {
+  const { ops } = fake();
+  const o = (await handlePani(msg("I want work"), "en", ops))!;
+  assert(text(o).includes("What work do you do?"));
+});
