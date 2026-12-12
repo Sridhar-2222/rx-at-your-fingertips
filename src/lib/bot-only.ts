@@ -175,38 +175,16 @@ export const botOnlyText: {
   },
   groups: [
     {
-      icon: "🕉️",
-      name: { en: "Temple Circles", te: "Temple Circles" },
+      // owner, 12 Dec 2026: "put Work first"; Temple, Chemist and Hospital cards hidden from the front page (pages unchanged) — the employment core leads the front page.
+      icon: "👷",
+      name: { en: "Fingertip Work", te: "ఫింగర్‌టిప్ వర్క్" },
       does: {
-        en: "Temples, prayers, knowledge and daily guidance",
-        te: "గుళ్లు, ప్రార్థన, జ్ఞానం, రోజువారీ మార్గదర్శనం",
+        en: "Work, jobs, workers, business and emergency in one place",
+        te: "పని, ఉద్యోగం, పనివారు, వ్యాపారం, అత్యవసరం — ఒకే చోట",
       },
-      to: "/temple/space",
-      // The live bot still answers this word; a new word waits for the coordinator's next bot release.
-      word: "Hi Sanatana AI",
-      tone: ["#c2410c", "#9f1239"],
-    },
-    {
-      icon: "💊",
-      name: { en: "Bharose Chemist", te: "భరోసే కెమిస్ట్" },
-      does: {
-        en: "Rx Desk: money, dues, staff and GST dates",
-        te: "Rx డెస్క్: డబ్బు, బాకీలు, సిబ్బంది, GST తేదీలు",
-      },
-      to: "/chemist-home",
-      word: "Hi Chemist AI",
-      tone: ["#0f766e", "#155e75"],
-    },
-    {
-      icon: "🏥",
-      name: { en: "Bharose Hospital", te: "భరోసే హాస్పిటల్" },
-      does: {
-        en: "Departments, staff, circles and the Bharose Store",
-        te: "డిపార్ట్‌మెంట్లు, సిబ్బంది, సర్కిల్స్, భరోసే స్టోర్",
-      },
-      to: "/hospital-home",
-      word: "Hi Hospital",
-      tone: ["#1d4ed8", "#4338ca"],
+      to: "/work",
+      word: "Hi",
+      tone: ["#15803d", "#0f766e"],
     },
     {
       icon: "💼",

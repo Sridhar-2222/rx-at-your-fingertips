@@ -62,7 +62,7 @@ import { chemistAi, wantsChemAi, type ChemAiOps } from "./chemai.ts";
 import { type BizBotOps } from "./bizbot.ts"; // v105: bizOpen / handleBizBot kept in bizbot.ts but no longer called (X1)
 /** v105 (X1): v102 Business menu button ids that may still sit in old chats. */
 const BIZ_OLD_TAP = /^biz\.(menu|cat|catlink|ord|kh|sh|help|[por]\.[0-9a-f-]{36})$/;
-import { CHEMIST_DESK_WORD, CHEMIST_MENU_WORD, ROLE_SCREENS, appScreen, familyScreen, homeTap, nityaScreen, roleFromWords, roleOf, roleScreen, screenButton } from "./homemenu.ts";
+import { CHEMIST_DESK_WORD, CHEMIST_MENU_WORD, ROLE_SCREENS, appScreen, familyScreen, homeMenu, homeTap, nityaScreen, roleFromWords, roleOf, roleScreen, screenButton } from "./homemenu.ts";
 import { handleRoleMenu, rowTap, type RoleMenuOps } from "./rolemenu.ts";
 import { cleanBody, hostsFrom } from "./chatonly.ts";
 import { handleClasses, type LtOps } from "./classes.ts";
@@ -74,8 +74,10 @@ import { handleKids, kidsActive, VOICE as KIDS_VOICE, type KidsOps, type KidsRow
 import { FAILED as CIRCLE_FAILED, handleCircle, type CircleMe, type CircleOps } from "./circle.ts";
 import { handleJobZone, type JzOps } from "./jobzone.ts";
 import { AUTO_PAUSED } from "./homemenu.ts";
-import { planEntry, roleMenu, employerAppOut, needsPref, RUN_WORD, driverNotReady, jobPageOut, JOB_PAGE, businessOut, BUSINESS_PAGE, chemistOut, CHEMIST_PAGE, shopStatusLines, type ShopHoursRow, homeOut, HOME_PAGE, type EntryPref } from "./entry.ts";
-import { FAILED as IC_FAILED, POSTED as IC_POSTED, handleCircles, type IcMe, type IcOps } from "./circles.ts";
+import { planEntry, roleMenu, employerAppOut, HI_WORDS, MENU_WORDS, needsPref, RUN_WORD, driverNotReady, jobPageOut, JOB_PAGE, businessOut, BUSINESS_PAGE, chemistOut, CHEMIST_PAGE, shopStatusLines, type ShopHoursRow, homeOut, HOME_PAGE, type EntryPref } from "./entry.ts";
+const PANI_PAGE = "/work/me";
+import { handlePani, type PnMe, type PnOps } from "./pani.ts";
+import { FAILED as IC_FAILED, POSTED as IC_POSTED, handleCircles, helloOffer, isHello, type IcMe, type IcOps } from "./circles.ts";
 import { handleTemple, type TempleOps, type TEvent, type Temple, type TUser } from "./temple.ts";
 import { EMERGENCY_TYPES, handleCare, type CareOps, type Hospital } from "./care.ts";
 /** v36: district names of the hospital directory, read once per warm instance. */
@@ -158,6 +160,8 @@ export type Deps = {
   shopHoursBot?: HoursOps;
   circle?: CircleOps & { recording(n: string): Promise<boolean>; keep(n: string, mediaId: string, phoneNumberId: string | null): Promise<string | null> };
   /** v40: Interest Circles for everyone (ic_* functions); a voice note while Post is open goes on the circle wall. */
+  /** v116: నాకు పని కావాలి — daily-work sign-up by taps (pn_*_svc). */
+  pani?: PnOps;
   icircles?: IcOps & { posting(n: string): Promise<boolean>; keepVoice(n: string, mediaId: string, phoneNumberId: string | null): Promise<boolean> };
   /** v44: Temple Doorway (temple_* tables, service role only). */
   temple?: TempleOps;
@@ -351,7 +355,7 @@ export async function processRow(id: number, deps0: Deps, env: Env) {
       return v;
     } : voiceBase;
     // v52 refactor: the same test as the old `a || b || …` chain, as one list (order of the checks does not matter: no side effects).
-    const anyService = [deps.biz, deps.jobzone, deps.temple, deps.classes, deps.shopHoursBot, deps.icircles, deps.kids, deps.circle, deps.care, deps.chem, deps.mock, deps.chemai, deps.bizbot, deps.rolemenu, deps.bizmenu, deps.drivers, deps.waJobs, deps.hj, deps.vault, deps.jobs, deps.kaJoin, deps.entry, ops, seva, shops, autos, later, deps.guard].some(Boolean);
+    const anyService = [deps.biz, deps.jobzone, deps.temple, deps.classes, deps.shopHoursBot, deps.pani, deps.icircles, deps.kids, deps.circle, deps.care, deps.chem, deps.mock, deps.chemai, deps.bizbot, deps.rolemenu, deps.bizmenu, deps.drivers, deps.waJobs, deps.hj, deps.vault, deps.jobs, deps.kaJoin, deps.entry, ops, seva, shops, autos, later, deps.guard].some(Boolean);
     const hookInner = anyService ? async (m: Parameters<typeof handleOps>[0], lang: Lang) => {
       // v18: a held number starts nothing (no ride search, shop, Seva or Vault step) and gets no reply.
       if (held.has(m.from)) return null;
@@ -373,6 +377,8 @@ export async function processRow(id: number, deps0: Deps, env: Env) {
       // A database problem here steps aside and the rest of the bot answers as before.
       if (deps.entry && !m.media && (m.kind === "text" || m.kind === "interactive" || m.kind === "button")) {
         const txt = m.text.trim();
+        // v115: a number a friend saved gets the circle invite on its first Hi, before the role list answers.
+        if (icircles && isHello(txt)) { const off = await helloOffer(lang, icircles, m.from); if (off) return off; }
         const pref = needsPref(txt) ? await deps.entry.get(m.from).catch(() => null) : null;
         const ride = /^(auto|🛺|ఆటో|ఆటొ|ఆటో కావాలి)$/iu.test(txt) && deps.autos ? !!(await deps.autos.open(m.from).catch(() => null)) : false;
         const jw = /^(jobs?|ఉద్యోగాలు|ఉద్యోగం|జాబ్స్|జాబ్|naukri|hi|hello|hey|hai|hii|namaste|నమస్తే|హాయ్|హలో|switch|change|మార్చు|మార్చండి)$/iu.test(txt) ? await jobsFirst(m, deps).catch(() => false) : false;
@@ -403,6 +409,11 @@ export async function processRow(id: number, deps0: Deps, env: Env) {
         if (plan?.kind === "run") {
           if (plan.save) await deps.entry.set(m.from, { service: plan.service, role: plan.role }).catch((e) => deps.log("entry_save_error", { e: String(e).slice(0, 120) }));
           // v100: both job doors send one signed-in link to the work page; without a link the old screens still answer.
+          // v117 (owner, 12 Dec 2026): the job-seeker door (JOBS word, old taps) now opens only the simple pani flow.
+          if (plan.run === "jobs" && deps.pani) {
+            const pn = await handlePani({ ...m, text: "PN_START" }, lang, deps.pani, deps.jobLink ? (n) => deps.jobLink!(n, PANI_PAGE) : undefined).catch((e) => { deps.log("pani_error", { e: String((e as Error)?.message ?? e).slice(0, 120) }); return undefined; });
+            if (pn !== undefined) return pn;
+          }
           if ((plan.run === "employer" || plan.run === "jobs") && deps.jobLink) {
             const r = plan.run === "employer" ? "employer" : "jobseeker";
             const link = await deps.jobLink(m.from, JOB_PAGE[r]).catch((e) => { deps.log("job_link_error", { e: String(e).slice(0, 120) }); return null; });
@@ -435,6 +446,9 @@ export async function processRow(id: number, deps0: Deps, env: Env) {
       }
       const td = deps.temple ? await handleTemple(m, lang, deps.temple).catch((e) => { deps.log("temple_error", { e: String((e as Error)?.message ?? e).slice(0, 120) }); return undefined; }) : undefined;
       if (td !== undefined) return td;
+      // v116: నాకు పని కావాలి (its words, PN_* taps, and its one waiting question). A database problem steps aside.
+      const pn = deps.pani ? await handlePani(m, lang, deps.pani, deps.jobLink ? (n) => deps.jobLink!(n, PANI_PAGE) : undefined).catch((e) => { deps.log("pani_error", { e: String((e as Error)?.message ?? e).slice(0, 120) }); return undefined; }) : undefined;
+      if (pn !== undefined) return pn;
       // v51: an answer from a full-screen page goes straight to the part of the bot that sent it (by its token), so a
       // step waiting elsewhere can never take it.
       if (m.flow) {
@@ -543,6 +557,41 @@ export async function processRow(id: number, deps0: Deps, env: Env) {
       // v87: "Hi Chemist AI" / "Hi Pujari" … (typed, spoken, or filled in by a wa.me link) counts as a tap on that row.
       const rid0 = m.media ? "" : (m.text || "").trim();
       const rid = roleFromWords(rid0) ?? rid0;
+      // Explicit welcome/menu and Temple entry never traverse the legacy service chain.
+      // STOP, opt-out and duplicate checks still happen in processPayload; the guard remains enforced here.
+      if (!m.media && !m.flow && (m.kind === "text" || m.kind === "interactive" || m.kind === "button")) {
+        if (HI_WORDS.test(rid0) || MENU_WORDS.test(rid0) || rid0 === "ent.more") {
+          return held.has(m.from) ? null : homeMenu(lang);
+        }
+        // v116: "నాకు పని కావాలి" row → the tap-only work sign-up, inside the chat.
+        if ((rid === "hm.r.worker" || rid === "hm.r.jobseeker") && deps.pani) {
+          if (held.has(m.from)) return null;
+          const pn = await handlePani({ ...m, text: "PN_START" }, lang, deps.pani, deps.jobLink ? (n) => deps.jobLink!(n, PANI_PAGE) : undefined).catch((e) => { deps.log("pani_error", { e: String((e as Error)?.message ?? e).slice(0, 120) }); return undefined; });
+          if (pn !== undefined) return pn;
+        }
+        if (rid === "hm.r.devotee") {
+          if (held.has(m.from)) return null;
+          // Viewing Temple is public. Registered members keep their existing one-time sign-in link.
+          // Never enter a stale registration form or unrelated business/jobs workflow just to open the page.
+          // Role logging is fire-and-forget: it must never delay or fail the entry.
+          try { if (deps.roleLog) void Promise.resolve(deps.roleLog(m.from, "devotee")).catch(() => deps.log("role_log_failed", { role: "devotee" })); }
+          catch { deps.log("role_log_failed", { role: "devotee" }); }
+          // Lookups are bounded (1.5 s each): a slow database falls back to the public page instead of stalling the tap.
+          const bounded = <T,>(f: () => Promise<T> | T): Promise<T | null> => new Promise<T | null>((res) => {
+            const t = setTimeout(() => res(null), 1500);
+            const done = (v: T | null) => { clearTimeout(t); res(v); };
+            try { Promise.resolve(f()).then(done, () => done(null)); } catch { done(null); }
+          });
+          const user = deps.temple ? await bounded(() => deps.temple!.user(m.from)) : null;
+          const link = user?.registered_at && deps.temple?.webLink
+            ? await bounded(() => deps.temple!.webLink!(m.from, "space")) : null;
+          const url = link ?? "https://rx-fingertip.lovable.app/temple/space";
+          return [{
+            text: lang === "te" ? "🛕 గుడి, యాత్రలు, సనాతన ధర్మం, సర్కిల్స్. కింద నొక్కండి." : "🛕 Temple, pilgrimage, dharma and circles. Tap below.",
+            cta: { button: lang === "te" ? "Temple తెరవండి" : "Open Temple", url },
+          }];
+        }
+      }
       // v105: VOICE TEST / వాయిస్ టెస్ట్ → one fixed voice clip (owner's test of audio through the bot).
       if (VOICE_TEST.test(rid0)) {
         const id = deps.voiceClip ? await deps.voiceClip(m.phoneNumberId).catch(() => null) : null;
@@ -556,7 +605,7 @@ export async function processRow(id: number, deps0: Deps, env: Env) {
         const ai = deps.chemai && !busy && !held.has(m.from) ? await chemistAi(m.from, lang, deps.chemai).catch(() => null) : null;
         const page = ai ?? roleScreen("hm.r.chemist", lang, appUrl);
         if (page) {
-          if (deps.roleLog) await deps.roleLog(m.from, "chemist").catch(() => log("role_log_failed", { role: "chemist" }));
+          if (deps.roleLog) await deps.roleLog(m.from, "chemist").catch(() => deps.log("role_log_failed", { role: "chemist" }));
           if (CHEMIST_DESK_WORD.test(rid)) return page;
           const menu = await hookInner(m, lang).catch(() => null);
           return [...(menu == null ? [] : Array.isArray(menu) ? menu : [menu]), ...page];
@@ -580,7 +629,7 @@ export async function processRow(id: number, deps0: Deps, env: Env) {
       const spec = ROLE_SCREENS[rid];
       if (spec) {
         const role = roleOf(rid)!;
-        if (deps.roleLog) await deps.roleLog(m.from, role).catch(() => log("role_log_failed", { role }));
+        if (deps.roleLog) await deps.roleLog(m.from, role).catch(() => deps.log("role_log_failed", { role }));
         if (deps.entry && (role === "passenger" || role === "employer")) {
           const entryId = role === "passenger" ? "ent.a.p" : "ent.j.e";
           const menu = await hookInner({ ...m, text: entryId }, lang);
@@ -1469,6 +1518,11 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
   };
   // v40: Interest Circles. ic_* functions are service-role only (migration 20261130120000_interest_circles).
   const icRpc = async (fn: string, args: Record<string, unknown>) => must(await db.rpc(fn, args)).data;
+  // v116: నాకు పని కావాలి (migration 20261212120000_pani_workers; service-role functions only).
+  const pani: PnOps = {
+    async me(n) { const { data, error } = await db.rpc("pn_get_svc", { p_phone: n }); if (error) throw error; return (data ?? { known: false }) as PnMe; },
+    async save(n, p) { const { data, error } = await db.rpc("pn_save_svc", { p_phone: n, p }); if (error) throw error; const r = (data ?? { ok: false }) as { ok: boolean; reason?: string }; if (!r.ok) log("pani_save", { reason: r.reason ?? null }); return r; },
+  };
   const icircles: NonNullable<Deps["icircles"]> = {
     flowId: flowIdOf, // v51: full-screen pages (temple_flows)
     async me(n) { return ((await icRpc("ic_me_svc", { p_phone: n })) ?? { known: false }) as IcMe; },
@@ -1488,6 +1542,12 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
     async leave(n) { return (await icRpc("ic_leave_svc", { p_phone: n })) ?? { ok: false }; },
     async talk(n, name) { const r = (await icRpc("ic_talk_svc", { p_phone: n, p_name: name })) ?? { ok: false }; log("ic_talk", { ok: !!r.ok, reason: r.reason ?? null }); return r; },
     async answer(n, id, yes) { return (await icRpc("ic_talk_answer_svc", { p_phone: n, p_id: id, p_yes: yes })) ?? { ok: false }; },
+    // v114: join by code, saved friend numbers, "Hi" offer, no invites (migration 20261212100000_circles_join_invite).
+    async joinCode(n, code) { const r = (await icRpc("ic_join_code_svc", { p_phone: n, p_code: code })) ?? { ok: false }; log("ic_join_code", { ok: !!r.ok, reason: r.reason ?? null }); return r; },
+    async invite(n, to) { const r = (await icRpc("ic_invite_svc", { p_phone: n, p_to: to })) ?? { ok: false }; log("ic_invite", { ok: !!r.ok, reason: r.reason ?? null }); return r; },
+    async hello(n) { return (await icRpc("ic_hello_svc", { p_phone: n })) ?? { ok: false }; },
+    async joinInvite(n) { const r = (await icRpc("ic_join_invite_svc", { p_phone: n })) ?? { ok: false }; log("ic_join_invite", { ok: !!r.ok, reason: r.reason ?? null }); return r; },
+    async optOut(n) { return (await icRpc("ic_optout_svc", { p_phone: n })) ?? { ok: false }; },
     async posting(n) { const r = (await icRpc("ic_me_svc", { p_phone: n })) as IcMe | null; return !!r?.posting; },
     async keepVoice(n, mediaId, phoneNumberId) {
       const id = await keepAudio(mediaId, phoneNumberId, "ic_note");
@@ -2136,7 +2196,7 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
     vault,
     biz: bizOps, speak: speakOut,
     voiceClip: (pnid) => uploadVoiceTest(env?.("WHATSAPP_ACCESS_TOKEN")?.trim(), pnid),
-    store, ops, seva, shops: shopsOps, autos, voice, later, drivers, circle, kids: kidsOps, classes, shopHoursBot, icircles, temple: templeOps, background, log,
+    store, ops, seva, shops: shopsOps, autos, voice, later, drivers, circle, kids: kidsOps, classes, shopHoursBot, pani, icircles, temple: templeOps, background, log,
     async templeDue() {
       const rows = (must(await db.rpc("temple_outbox_due_svc")).data ?? []) as { to_phone: string; body: string; code: string | null; kind: string }[];
       const out: { row: (typeof rows)[number]; phoneNumberId: string | null }[] = [];
