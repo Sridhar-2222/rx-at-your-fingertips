@@ -115,3 +115,12 @@ Deno.test("v117: Hindi words start the flow too", () => {
   for (const t of ["मुझे काम चाहिए", "काम चाहिए", "I want work", "నాకు పని కావాలి"]) assert(isStart(t), t);
   assert(!isStart("काम चाहिए क्या"));
 });
+
+Deno.test("v117: typed 'నేను ఈరోజు పనికి రెడీగా ఉన్నాను' marks today; 'ఈరోజు పని వద్దు' cancels; a new person is asked the questions first", async () => {
+  const run = async (text: string, me: PnMe) => { const saved: PnSave[] = []; const out = await handlePani({ from: "919000000001", text } as Inbound, "te", { async me() { return me; }, async save(_n, p) { saved.push(p); return { ok: true }; } }); return { out, saved }; };
+  const reg = { known: true, registered: true, name: "R", work: "construction", village: "X", avail: "today" } as PnMe;
+  for (const w of ["నేను ఈరోజు పనికి రెడీగా ఉన్నాను", "ఈరోజు రెడీ", "Ready today", "आज तैयार हूँ"]) { const r = await run(w, reg); assert(r.out, w); assert(r.saved.some((p) => (p as any).ready === true), w); }
+  for (const w of ["ఈరోజు పని వద్దు", "No work today"]) { const r = await run(w, reg); assert(r.saved.some((p) => (p as any).no_work === true), w); }
+  const fresh = await run("నేను ఈరోజు పనికి రెడీగా ఉన్నాను", { known: false } as PnMe);
+  assert(fresh.out); assert(!fresh.saved.some((p) => (p as any).ready === true));
+});
