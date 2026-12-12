@@ -1,0 +1,21 @@
+name: Bot checks
+# Supervisor 7615459032 / 7641905772: production typecheck, bot tests and release checksums on every bot change.
+on:
+  pull_request:
+    paths: ["whatsapp/**", "scripts/bundle-bot.mjs", "scripts/pack-bot.mjs", "scripts/bot-checksum-check.sh", ".github/workflows/bot-checks.yml"]
+jobs:
+  bot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - name: Production typecheck (deno check)
+        working-directory: whatsapp/smooth-responder-v36
+        run: npx -y deno@2.5.6 check index.ts
+      - name: Bot tests (each file on its own)
+        working-directory: whatsapp/smooth-responder-v36
+        run: for t in *_test.ts; do npx -y deno@2.5.6 test -A --no-check "$t" || exit 1; done
+      - name: Release checksums (v112, v113, loader pin, v113 rebuild)
+        run: bash scripts/bot-checksum-check.sh

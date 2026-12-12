@@ -58,6 +58,7 @@ import { handleWaJobs, type Job as WaJob, type JobsOps as WaJobsOps, type JobsSt
 import { isHeldStatus, signalsOf, type Signal } from "./guard.ts";
 import { handleBizMenu, type BizMenuOps, type BizSession } from "./bizmenu.ts";
 import type { EntryRow, StaffRow } from "./real.ts";
+import type { Inbound, Out } from "./bot.ts";
 import { chemistAi, wantsChemAi, type ChemAiOps } from "./chemai.ts";
 import { type BizBotOps } from "./bizbot.ts"; // v105: bizOpen / handleBizBot kept in bizbot.ts but no longer called (X1)
 /** v105 (X1): v102 Business menu button ids that may still sit in old chats. */
@@ -588,7 +589,7 @@ export async function processRow(id: number, deps0: Deps, env: Env) {
           if (deps.roleLog) await deps.roleLog(m.from, "chemist").catch(() => deps.log("role_log_failed", { role: "chemist" }));
           if (CHEMIST_DESK_WORD.test(rid)) return page;
           const menu = await hookInner(m, lang).catch(() => null);
-          return [...(menu == null ? [] : Array.isArray(menu) ? menu : [menu]), ...page];
+          return [...toOuts(menu), ...page];
         }
       }
       // v87: 💊 Chemist AI — the role row, "Hi Chemist AI", or Chemist AI / 💊 (typed or spoken) → Rx Desk alone.
@@ -615,12 +616,12 @@ export async function processRow(id: number, deps0: Deps, env: Env) {
           const menu = await hookInner({ ...m, text: entryId }, lang);
           // v74 (owner, 2 Dec 2026: "after Hi, give them the screen option with each role"): every role gets its screen button after the role buttons.
           const page = roleScreen(rid, lang, appUrl);
-          return [...(menu == null ? [] : Array.isArray(menu) ? menu : [menu]), ...(page ?? [])];
+          return [...toOuts(menu), ...(page ?? [])];
         }
         let res: Out[] = [];
         if (spec.word) {
           const r = await hookInner({ ...m, text: spec.word }, lang).catch(() => null);
-          res = r == null ? [] : Array.isArray(r) ? r : [r];
+          res = toOuts(r);
           if (res.some((o) => o.list)) res = []; // a role word that fell through to the Hi list is not a screen
         }
         if (res.some((o) => o.cta)) return res;
@@ -633,8 +634,7 @@ export async function processRow(id: number, deps0: Deps, env: Env) {
       if (!id.startsWith("hm.")) return out;
       const extra = id === "hm.circle" ? await hookInner({ ...m, text: "SCREEN CIRCLE" }, lang).catch(() => null) : screenButton(id, lang, appUrl);
       if (!extra) return out;
-      const a = out == null ? [] : Array.isArray(out) ? out : [out];
-      return [...a, ...(Array.isArray(extra) ? extra : [extra])];
+      return [...toOuts(out), ...toOuts(extra)];
     } : undefined;
     const r = await processPayload(row.payload, deps.store, makeSender(env, deps.log, deps.replyOk, deps.guard?.held), appUrl, hook, voice, deps.speak);
     await deps.finish(id);
@@ -646,6 +646,12 @@ export async function processRow(id: number, deps0: Deps, env: Env) {
 }
 
 /** v71 (issue #516): the existing flow for one entrance role. Each runs the chat word that flow already answers. */
+/** A hook answer as messages: a plain string is a text message (it must never sit raw inside an Out[] list). */
+function toOuts(r: string | Out | (string | Out)[] | null | undefined): Out[] {
+  if (r == null) return [];
+  return (Array.isArray(r) ? r : [r]).map((o) => typeof o === "string" ? { text: o } : o);
+}
+
 async function runEntry(run: keyof typeof RUN_WORD, m: Inbound, lang: Lang, deps: Deps): Promise<Out[] | undefined> {
   if (run === "auto") return deps.autos ? handleAutos(m, lang, deps.autos) : undefined;
   if (run === "driver") return deps.drivers ? handleDriver(m, lang, deps.drivers) : undefined;
@@ -1244,7 +1250,7 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
     if (!r) { log("tts_none"); return null; }
     const form = new FormData();
     form.append("messaging_product", "whatsapp"); form.append("type", "audio/mpeg");
-    form.append("file", new Blob([r.mp3], { type: "audio/mpeg" }), "reply.mp3");
+    form.append("file", new Blob([r.mp3 as BlobPart], { type: "audio/mpeg" }), "reply.mp3");
     const up = await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(pnid)}/media`, { method: "POST", headers: { Authorization: `Bearer ${token}` }, body: form });
     if (!up.ok) { log("tts_upload", { status: up.status }); return null; }
     const id = String((await up.json() as { id?: string }).id ?? "");

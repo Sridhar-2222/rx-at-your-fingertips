@@ -1,4 +1,5 @@
 import { assert, assertEquals } from "jsr:@std/assert@1";
+import { homeTap } from "./homemenu.ts";
 import { handle, sha256Hex, type Deps } from "./handler.ts";
 import { hmacHex, type BotStore } from "./bot.ts";
 import type { ShopOps, ShopState } from "./shops.ts";
@@ -700,4 +701,47 @@ Deno.test("shop hours page: the page answer reaches the shop-hours module throug
     assertEquals(sent, ["now"]);
     assert(JSON.stringify(bodies[0]).includes("Mega Pharmacy: ఇప్పుడు మూసి ఉంది — 1 గం."), JSON.stringify(bodies));
   } finally { globalThis.fetch = orig; }
+});
+
+// Supervisor 7615459032 / 7641905772, six corrections: all-role positive routing and old buttons, through the real handler.
+const tapOf = (id: string, mid: string) => JSON.stringify({ entry: [{ changes: [{ value: { metadata: { phone_number_id: "1" }, messages: [{ id: mid, from: "919000000001", type: "interactive", interactive: { type: "list_reply", list_reply: { id, title: id } } }] } }] }] });
+const askedPaths: string[] = [];
+async function sentFor(id: string, mid: string): Promise<any[]> {
+  const sent: any[] = []; const orig = globalThis.fetch;
+  globalThis.fetch = (async (_u, init) => { sent.push(JSON.parse(String(init?.body))); return new Response('{"messages":[{"id":"m"}]}'); }) as typeof fetch;
+  const live = envOf({ WHATSAPP_APP_SECRET: SECRET, WA_LIVE_SEND: "true", WHATSAPP_ACCESS_TOKEN: "t" });
+  try {
+    const f = fake(); f.deps.replyOk = async () => true;
+    // production always wires the service chain; without one the harness falls back to the plain ops menu
+    f.deps.entry = { get: () => Promise.resolve(null), set: () => Promise.resolve() };
+    f.deps.jobLink = (_n, path) => { askedPaths.push(path); return Promise.resolve(`https://rx-fingertip.lovable.app/go/T${path.length}`); };
+    await post(f, tapOf(id, mid), live);
+  } finally { globalThis.fetch = orig; }
+  return sent;
+}
+const isRoleList = (m: any) => m?.interactive?.type === "list" && JSON.stringify(m).includes("hm.r.devotee");
+const urlsIn = (ms: any[]) => ms.map((m) => String(m.interactive?.action?.parameters?.url ?? m.text?.body ?? ""));
+
+Deno.test("six corrections: every Hi-list role tap gets an answer, and only the Temple row gets the Temple page", async () => {
+  const ids = ["hm.r.chemist", "hm.r.mychemist", "hm.r.devotee", "hm.r.pujari", "hm.r.jobseeker", "hm.r.employer", "hm.r.business", "hm.r.youth"];
+  for (const [i, id] of ids.entries()) {
+    askedPaths.length = 0;
+    const sent = await sentFor(id, `role-${i}`);
+    assert(sent.length >= 1, `${id}: no reply`);
+    assert(!sent.every(isRoleList), `${id}: only the role list came back (tap not routed)`);
+    // the Temple page, either public or as a signed-in /go link made for /temple/space
+    const temple = urlsIn(sent).some((u) => u.includes("/temple/space")) || askedPaths.some((p) => p.startsWith("/temple/space"));
+    assertEquals(temple, id === "hm.r.devotee", `${id}: Temple page ${temple ? "wrongly given" : "missing"}`);
+  }
+});
+
+Deno.test("six corrections: old Hi-list buttons from earlier versions still get an answer (none is silently dropped)", async () => {
+  for (const [i, id] of ["hm.kids", "hm.temple", "hm.nitya", "hm.jobs", "hm.papers", "hm.circle", "hm.family", "hm.fingertip", "hm.lang"].entries()) {
+    const sent = await sentFor(id, `old-${i}`);
+    assert(sent.length >= 1, `${id}: no reply`);
+    // Screens answered in the handler itself must not fall back to the role list. The others become their chat word
+    // (homeTap, checked below) and are answered by their service module, which this harness does not wire.
+    if (["hm.fingertip", "hm.nitya", "hm.family"].includes(id)) assert(!sent.every(isRoleList), `${id}: only the role list came back`);
+    else assert(homeTap({ text: id, media: undefined } as any, "te"), `${id}: no chat word`);
+  }
 });
