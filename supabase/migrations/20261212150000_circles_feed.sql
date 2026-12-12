@@ -1,7 +1,7 @@
 -- Fun circles Feed (owner, 12 Dec 2026: "ఫీడ్ ఉంచు"): one list across ALL circles, newest first, posts live 7 days;
 -- plus "today's best" = most reactions in the last 24 hours. Read only: nothing is written, nothing is sent to anyone.
 -- Anyone who is a member of at least one circle can read it. Names are nicknames only; phone numbers are never returned.
--- NOT applied until the owner says "Apply migration".
+-- APPLIED to production 12 Dec 2026 (owner "apply migration feed"); not wired to the bot or app yet.
 
 create or replace function public.ic_feed_svc(p_phone text, p_best boolean default false)
 returns jsonb language plpgsql stable security definer set search_path = public as $$
