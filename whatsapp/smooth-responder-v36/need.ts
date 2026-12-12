@@ -5,6 +5,7 @@
 // Pure logic: every database call goes through NeedOps (pn_need, pn_offer, pn_share and pn_skill functions, migration 20261212170000).
 import type { Inbound, Lang, Out } from "./bot.ts";
 import { PAGES, WORKS } from "./pani.ts";
+import { placeFrom } from "./details.ts";
 
 export type Skill = { id: string; te: string; en: string; words: RegExp };
 /** v122 (owner, 12 Dec 2026: "the same 25 … jobs, put them in the need column"): the SAME work types as pani.ts, so a
@@ -53,12 +54,12 @@ export type Urgency = "now" | "today" | "enquiry";
 export type NeedDraft = { id: string | null; skill?: string | null; urgency?: Urgency | null; has_place?: boolean };
 export type NeedSaved = { ok: boolean; reason?: string; opened?: boolean; id?: string; skill?: string; urgency?: Urgency | null; has_place?: boolean;
   place?: string; name?: string | null; workers?: string[]; nearby?: number };
-export type BoardRow = { id: string; skill: string; urgency: Urgency; village?: string | null; km?: number | null };
-export type NeedView = { ok: boolean; id?: string; skill?: string; urgency?: Urgency; village?: string | null; name?: string | null };
+export type BoardRow = { id: string; skill: string; urgency: Urgency; village?: string | null; area?: string | null; km?: number | null };
+export type NeedView = { ok: boolean; id?: string; skill?: string; urgency?: Urgency; village?: string | null; area?: string | null; name?: string | null };
 export type NeedOps = {
   draft(n: string): Promise<NeedDraft>;
-  save(n: string, p: { skill?: string; urgency?: Urgency; name?: string; village?: string; lat?: number; lng?: number }): Promise<NeedSaved>;
-  offer(request: string, worker: string): Promise<{ ok: boolean; reason?: string; offer?: string; asker?: string; skill?: string; name?: string | null; village?: string | null }>;
+  save(n: string, p: { skill?: string; urgency?: Urgency; name?: string; village?: string; area?: string; lat?: number; lng?: number }): Promise<NeedSaved>;
+  offer(request: string, worker: string): Promise<{ ok: boolean; reason?: string; offer?: string; asker?: string; skill?: string; name?: string | null; village?: string | null; age?: number | null }>;
   board(n: string): Promise<BoardRow[]>;
   view(id: string): Promise<NeedView>;
   share(offer: string, asker: string): Promise<{ ok: boolean; reason?: string; worker?: string; asker?: string; skill?: string; name?: string | null }>;
@@ -102,8 +103,8 @@ const skillList = (l: Lang, k = 0): Out => ({
   ] },
 });
 const placeAsk = (l: Lang, skill: string): Out => ({
-  text: T(l, `${skillName(l, skill)} — ఏ ఊరిలో?\n\nఊరి పేరు చెప్పండి / రాయండి, లేదా లొకేషన్ పంపండి.`,
-    `${skillName(l, skill)} — in which village?\n\nSay or type the village, or send your location.`),
+  text: T(l, `${skillName(l, skill)} — ఏ ఊరిలో? ఏ ఏరియా?\n(ఉదా: కరీంనగర్, మంకమ్మతోట)\n\n🎤 Voice లో / ✍️ రాసి పంపండి, లేదా 📍 లొకేషన్.`,
+    `${skillName(l, skill)} — which village and area?\n(e.g. Karimnagar, Mankammathota)\n\n🎤 Voice / ✍️ typed, or 📍 location.`),
   buttons: [{ id: NB.loc, title: T(l, "📍 నా లొకేషన్", "📍 My location") }],
 });
 const urgAsk = (l: Lang, skill: string): Out => ({
@@ -144,7 +145,7 @@ export function boardOut(l: Lang, rows: BoardRow[], head = ""): Out | null {
     text: `${head}${T(l, `💼 దగ్గర్లో పని (${rows.length})`, `💼 Work nearby (${rows.length})`)}`,
     list: { button: T(l, "పని చూడండి", "See work"), rows: [
       ...rows.slice(0, 9).map((r) => ({ id: `ND_V:${r.id}`, title: `${URG[r.urgency][0]} ${skillName(l, r.skill)}`.slice(0, 24),
-        description: [r.village, r.km ? `${r.km} km` : null].filter(Boolean).join(" · ").slice(0, 72) })),
+        description: [[r.area, r.village].filter(Boolean).join(", "), r.km ? `${r.km} km` : null].filter(Boolean).join(" · ").slice(0, 72) })),
       { id: "PN_CHANGE", title: T(l, "🔁 నా పని మార్చు", "🔁 Change my work") }] },
   };
 }
@@ -158,14 +159,16 @@ export async function handleNeed(m: Inbound, l: Lang, ops: NeedOps): Promise<Out
   if ((o = VIEW_TAP.exec(t))) {
     const v = await ops.view(o[1]);
     if (!v.ok) return [{ text: T(l, "🙏 ఈ పని ఇప్పుడు లేదు.", "🙏 This job is no longer open.") }];
-    return [{ text: T(l, `${urgName(l, v.urgency)} · ${skillName(l, v.skill)}\n👤 ${v.name ?? "—"}\n📍 ${v.village ?? "—"}`,
-      `${urgName("en", v.urgency)} · ${skillName("en", v.skill)}\n👤 ${v.name ?? "—"}\n📍 ${v.village ?? "—"}`),
+    const at = [v.village, v.area].filter(Boolean).join(", ") || "—";
+    return [{ text: T(l, `${urgName(l, v.urgency)} · ${skillName(l, v.skill)}\n👤 ${v.name ?? "—"}\n📍 ${at}`,
+      `${urgName("en", v.urgency)} · ${skillName("en", v.skill)}\n👤 ${v.name ?? "—"}\n📍 ${at}`),
       buttons: [{ id: `ND_O:${v.id}`, title: T(l, "✋ నేను చేస్తా", "✋ I'll do it") }] }];
   }
   if ((o = OFFER_TAP.exec(t))) {
     const r = await ops.offer(o[1], n);
     if (!r.ok) return [{ text: T(l, r.reason === "own" ? "ఇది మీ అభ్యర్థనే 🙂" : "🙏 ఈ పని ఇప్పుడు లేదు.", r.reason === "own" ? "This is your own request 🙂" : "🙏 This job is no longer open.") }];
-    const who = (r.name ? r.name : T(l, "ఒకరు", "Someone")) + (r.village ? ` (${r.village})` : "");
+    const about = [r.age ? T(l, `${r.age} ఏళ్ళు`, `${r.age} yrs`) : null, r.village].filter(Boolean).join(" · ");
+    const who = (r.name ? r.name : T(l, "ఒకరు", "Someone")) + (about ? ` (${about})` : "");
     return [{ text: T(l, "✅ అడిగినవారికి చెప్పాము. వారు ఒప్పుకుంటే నంబర్ పంపుతాము.", "✅ We told them. If they agree, we'll send the number.") },
       { to: r.asker!, text: T(l, `✋ ${who} — ${skillName(l, r.skill)} పనికి రెడీ.`, `✋ ${who} is ready for the ${skillName("en", r.skill)} work.`),
         buttons: [{ id: `ND_G:${r.offer}`, title: T(l, "📞 నంబర్ ఇవ్వండి", "📞 Share numbers") }] }];
@@ -213,7 +216,8 @@ export async function handleNeed(m: Inbound, l: Lang, ops: NeedOps): Promise<Out
     return u ? done(await ops.save(n, { urgency: u })) : [{ text: notHeard(l) }, urgAsk(l, d.skill)];
   }
   if (t === NB.loc) return [{ text: T(l, "📍 కింద 'Send location' నొక్కండి.", "📍 Tap 'Send location' below."), askLocation: true }];
-  const p = m.loc ? { lat: m.loc.lat, lng: m.loc.lng } : villageOf(t) ? { village: villageOf(t)! } : null;
+  const pl = m.loc ? null : placeFrom(t);
+  const p = m.loc ? { lat: m.loc.lat, lng: m.loc.lng } : pl?.village ? { village: pl.village, ...(pl.area ? { area: pl.area } : {}) } : null;
   if (!p) return [{ text: notHeard(l) }, placeAsk(l, d.skill)];
   return done(await ops.save(n, p));
 }

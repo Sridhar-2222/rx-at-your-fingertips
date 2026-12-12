@@ -148,3 +148,11 @@ Deno.test("need: location answers the place", async () => {
   const o = await handleNeed(msg("", "919000000001", { lat: 18.4, lng: 79.1 }), "te", ops);
   assertEquals(o?.length, 3);
 });
+
+Deno.test("need: village and area in one answer", async () => {
+  const { ops, calls } = fake();
+  await handleNeed(msg("ND_S:cook"), "te", ops);
+  await handleNeed(msg("ND_U:today"), "te", ops);
+  await handleNeed(msg("కరీంనగర్, మంకమ్మతోట"), "te", ops);
+  assert(calls.some((c) => c.includes('"village":"కరీంనగర్"') && c.includes('"area":"మంకమ్మతోట"')), calls.join());
+});

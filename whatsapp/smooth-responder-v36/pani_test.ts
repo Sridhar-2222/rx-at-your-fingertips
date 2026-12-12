@@ -35,7 +35,7 @@ Deno.test("pani: tap-only sign-up, one question per screen, ≤3 buttons, ≤10 
   assertEquals(rows(o).at(-1)?.id, "PN_MORE");
   for (const r of rows(o)) assert(r.title.length <= 24, r.title);
   o = (await handlePani(msg("PN_W:paint"), "te", ops))!;
-  assert(text(o).includes("మీరు ఏ ఊరిలో పని చేస్తారు?"));
+  assert(text(o).includes("మీ పేరు, వయసు, ఊరు / ఏరియా"));
   assertEquals(buttons(o).length, 2);
   o = (await handlePani(msg("PN_LOC"), "te", ops))!;
   assert(o[0].askLocation);
@@ -65,7 +65,7 @@ Deno.test("pani: voice answers pick one clear option; unclear voice brings the b
   const { ops } = fake();
   await handlePani(msg("నాకు పని కావాలి"), "te", ops);
   let o = (await handlePani(msg("నేను పొలం పని చేస్తాను", { viaVoice: true }), "te", ops))!;
-  assert(text(o).includes("ఏ ఊరిలో"));
+  assert(text(o).includes("పేరు, వయసు"));
   o = (await handlePani(msg("PN_SAY"), "te", ops))!;
   o = (await handlePani(msg("మా ఊరు తిమ్మాపూర్", { viaVoice: true }), "te", ops))!;
   assert(text(o).includes("ఎప్పుడు"));
@@ -94,7 +94,7 @@ Deno.test("pani: more work types, change work, no work today", async () => {
   assertEquals(rows(o).map((r) => r.id).slice(-2), ["PN_W:any", "PN_W:other"]);
   assertEquals([...seen].filter((id) => id.startsWith("PN_W:")).length, 51 - 9);
   o = (await handlePani(msg("PN_W:cattle"), "te", ops))!;
-  assert(text(o).includes("ఏ ఊరిలో"));
+  assert(text(o).includes("పేరు, వయసు"));
   o = (await handlePani(msg("PN_NONE"), "te", ops))!;
   assertEquals(buttons(o).map((b) => b.id), ["PN_READY"]);
   o = (await handlePani(msg("PN_CHANGE"), "te", ops))!;
@@ -177,8 +177,20 @@ Deno.test("v121: Jobs — kind tap asks one line, then village and when, all in 
   assertEquals(me.category, "qualified");
   const c = await handlePani(m("Degree, accounts ఉద్యోగం"), "te", ops);
   assertEquals(me.detail, "Degree, accounts ఉద్యోగం");
-  assert((c?.[0].text ?? "").includes("ఊరిలో"));
+  assert((c?.[0].text ?? "").includes("పేరు, వయసు"));
   await handlePani(m("Karimnagar"), "te", ops);
   const d = await handlePani(m("PN_A:daily"), "te", ops);
   assert((d?.[0].text ?? "").includes("Degree, accounts"));
+});
+
+Deno.test("pani: name, age, village and area in one message (voice or typed)", async () => {
+  const { ops, rows: db } = fake();
+  await handlePani(msg("నాకు పని కావాలి"), "te", ops);
+  await handlePani(msg("PN_W:plumb"), "te", ops);
+  const o = (await handlePani(msg("నా పేరు సురేష్ వయసు 29 కరీంనగర్ మంకమ్మతోట లో ఉంటాను", { viaVoice: true }), "te", ops))!;
+  assert(text(o).includes("ఎప్పుడు"));
+  const r = db.get("919000000001")!;
+  assertEquals([r.name, r.age, r.village, r.area], ["సురేష్", 29, "కరీంనగర్", "మంకమ్మతోట"]);
+  const s = (await handlePani(msg("PN_A:today"), "te", ops))!;
+  assert(text(s).includes("👤 సురేష్ · 29 ఏళ్ళు") && text(s).includes("కరీంనగర్, మంకమ్మతోట"));
 });

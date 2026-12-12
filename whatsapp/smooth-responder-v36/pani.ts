@@ -5,6 +5,7 @@
 //   Later visits: "నేను ఈరోజు పనికి రెడీగా ఉన్నాను" · "ఈరోజు పనులు" · "పని రకం మార్చండి". Name/village/work asked once.
 // Name = the WhatsApp profile name (never asked). No job is matched yet: "jobs" answers honestly that we will tell them.
 // Pure logic: every database call goes through PnOps (pn_*_svc functions, migration 20261212120000_pani_workers).
+import { personFrom } from "./details.ts";
 import type { Inbound, Lang, Out } from "./bot.ts";
 
 export type Work = "build" | "paint" | "carpenter" | "electric" | "plumb" | "farm" | "loading" | "house" | "cook" | "shop" | "any" | "other"
@@ -14,8 +15,8 @@ export type Avail = "today" | "tomorrow" | "daily";
 export type Step = "work" | "work2" | "village" | "village_say" | "avail" | "detail";
 export type Category = "qualified" | "professional" | "business";
 export type PnMe = { known: boolean; name?: string | null; work?: Work | null; village?: string | null; has_loc?: boolean;
-  avail?: Avail | null; category?: Category | null; detail?: string | null; step?: Step | null; ready_today?: boolean; no_work_today?: boolean; registered?: boolean };
-export type PnSave = Partial<{ name: string | null; work: Work; village: string | null; lat: number; lng: number; avail: Avail;
+  avail?: Avail | null; age?: number | null; area?: string | null; category?: Category | null; detail?: string | null; step?: Step | null; ready_today?: boolean; no_work_today?: boolean; registered?: boolean };
+export type PnSave = Partial<{ name: string | null; age: number; area: string; work: Work; village: string | null; lat: number; lng: number; avail: Avail;
   step: Step | null; ready: true; no_work: true; category: Category; detail: string }>;
 /** v122: board = the open "పనివారు కావాలి" alerts near this worker as one list (null = none, or not set up). */
 export type PnOps = { me(n: string): Promise<PnMe>; save(n: string, p: PnSave): Promise<{ ok: boolean; reason?: string }>;
@@ -155,18 +156,20 @@ const workList = (l: Lang, ids: Work[], more: boolean | string): Out => ({
     ...(more ? [{ id: typeof more === "string" ? more : PB.more, title: T(l, "➕ ఇంకా పనులు", "➕ More work types") }] : []),
   ] },
 });
+/** v123 (owner, 12 Dec 2026): name, age, village/area in ONE voice or typed message; the name defaults to WhatsApp's. */
 const villageAsk = (l: Lang): Out => ({
-  text: T(l, "📍 మీరు ఏ ఊరిలో పని చేస్తారు?", "📍 In which village will you work?"),
+  text: T(l, "👤 మీ పేరు, వయసు, ఊరు / ఏరియా ఒకే message లో చెప్పండి.\n(ఉదా: రమేష్, 32, కరీంనగర్ మంకమ్మతోట)\n\n🎤 Voice లో లేదా ✍️ రాసి పంపండి.",
+    "👤 Send your name, age, village / area in ONE message.\n(e.g. Ramesh, 32, Karimnagar Mankammathota)\n\n🎤 Voice note or ✍️ typed."),
   buttons: [{ id: PB.loc, title: T(l, "📍 నా లొకేషన్", "📍 My location") }, { id: PB.say, title: T(l, "🎤 ఊరి పేరు చెప్తా", "🎤 Say village") }],
 });
 const availAsk = (l: Lang): Out => ({
   text: T(l, "🗓️ మీరు ఎప్పుడు పనికి వస్తారు?", "🗓️ When can you come to work?"),
   buttons: AVAILS.map((a) => ({ id: `PN_A:${a.id}`, title: T(l, a.te, a.en) })),
 });
-const place = (l: Lang, me: PnMe) => me.village ?? (me.has_loc ? T(l, "📍 మీ లొకేషన్", "📍 Your location") : "—");
+const place = (l: Lang, me: PnMe) => (me.village ? [me.village, me.area].filter(Boolean).join(", ") : null) ?? (me.has_loc ? T(l, "📍 మీ లొకేషన్", "📍 Your location") : "—");
 const savedOut = (l: Lang, me: PnMe): Out => ({
   text: T(l,
-    `✅ మీ వివరాలు నమోదయ్యాయి\n\n🛠️ పని: ${me.category ? `${catName(l, me.category)} · ${me.detail ?? ""}` : workName(l, me.work)}\n📍 ఊరు: ${place(l, me)}\n🗓️ ఎప్పుడు: ${availName(l, me.avail)}\n\nమీకు సరిపోయే పని అవకాశం వచ్చినప్పుడు తెలియజేస్తాము.`,
+    `✅ మీ వివరాలు నమోదయ్యాయి\n\n${me.name ? `👤 ${me.name}${me.age ? ` · ${me.age} ఏళ్ళు` : ""}\n` : ""}🛠️ పని: ${me.category ? `${catName(l, me.category)} · ${me.detail ?? ""}` : workName(l, me.work)}\n📍 ఊరు: ${place(l, me)}\n🗓️ ఎప్పుడు: ${availName(l, me.avail)}\n\nమీకు సరిపోయే పని అవకాశం వచ్చినప్పుడు తెలియజేస్తాము.`,
     `✅ Your details are saved\n\n🛠️ Work: ${me.category ? `${catName(l, me.category)} · ${me.detail ?? ""}` : workName(l, me.work)}\n📍 Village: ${place(l, me)}\n🗓️ When: ${availName(l, me.avail)}\n\nWe will tell you when a suitable job comes.`),
   buttons: [{ id: PB.jobs, title: T(l, "💼 పని అవకాశాలు", "💼 Jobs") }, { id: PB.none, title: T(l, "🙅 ఈరోజు పని వద్దు", "🙅 No work today") }],
 });
@@ -282,8 +285,12 @@ export async function handlePani(m: Inbound, l: Lang, ops: PnOps, link?: PnLink)
   }
   if (me.step === "village" || me.step === "village_say") {
     if (m.loc) { await ops.save(n, { lat: m.loc.lat, lng: m.loc.lng }); return next(n, l, ops); }
-    const v = villageFrom(t);
-    if (v) { await ops.save(n, { village: v }); return next(n, l, ops); }
+    const d = personFrom(t);
+    if (d.village) {
+      const name = d.name ?? (!me.name && m.name ? m.name : undefined);
+      await ops.save(n, { village: d.village, ...(d.area ? { area: d.area } : {}), ...(d.age ? { age: d.age } : {}), ...(name ? { name } : {}) });
+      return next(n, l, ops);
+    }
     return [{ text: notHeard(l) }, villageAsk(l)];
   }
   if (me.step === "avail") {
