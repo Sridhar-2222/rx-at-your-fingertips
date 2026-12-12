@@ -14,3 +14,15 @@ describe("owner's work screens", () => {
     expect(screenById("01").buttons[0]!.to).toBe("02");
   });
 });
+
+describe("Back stays inside the screens", () => {
+  it("each screen has a fixed parent; 01 has none", async () => {
+    const { parentOf } = await import("./work-screens");
+    expect(parentOf("01")).toBeNull();
+    expect(parentOf("02")).toBe("01");
+    expect(parentOf("10")).toBe("09");
+    expect(parentOf("14")).toBe("13");
+    expect(parentOf("30")).toBe("26");
+    expect(parentOf("15")).toBe("01");
+  });
+});

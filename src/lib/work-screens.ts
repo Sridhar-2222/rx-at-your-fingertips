@@ -46,3 +46,11 @@ export const SCREENS: WsScreen[] = [
 ];
 
 export const screenById = (id: string | undefined) => SCREENS.find((s) => s.id === id) ?? SCREENS[0]!;
+
+/** Back goes to a fixed screen, never out of the page: the first screen whose button opens this one; else 01.
+ *  Screens nothing opens yet (15, 16, 19, 20, 23, 24, 26, 30's other parents, 31, 32) go back to 01. */
+export function parentOf(id: string): string | null {
+  if (id === "01") return null;
+  for (const s of SCREENS) if (s.id !== id && s.buttons.some((btn) => btn.to === id)) return s.id;
+  return "01";
+}

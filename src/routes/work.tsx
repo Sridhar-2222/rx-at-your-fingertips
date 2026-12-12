@@ -1,8 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 // Owner's work screens (12 Dec 2026): one screen at a time, words and colours exactly as the owner's screenshots
-// (src/lib/work-screens.ts). ?s=<screen number>; Back = phone history; ⌂ = screen 01.
+// (src/lib/work-screens.ts). ?s=<screen number>; Back = the screen's fixed parent (parentOf); ⌂ = screen 01.
 import { useEffect } from "react";
-import { screenById, type Tone } from "@/lib/work-screens";
+import { parentOf, screenById, type Tone } from "@/lib/work-screens";
 
 type Search = { s?: string };
 export const Route = createFileRoute("/work")({
@@ -34,7 +34,9 @@ function WorkScreens() {
             })}
           </div>
           <div className="flex items-center justify-between text-white">
-            <button type="button" onClick={() => history.back()} className="min-h-12 px-2 text-xl">← Back</button>
+            {parentOf(screen.id)
+              ? <Link to="/work" search={{ s: parentOf(screen.id)! }} className="min-h-12 px-2 text-xl">← Back</Link>
+              : <span />}
             <Link to="/work" aria-label="Home" className="min-h-12 px-2 text-xl">⌂</Link>
           </div>
         </div>
