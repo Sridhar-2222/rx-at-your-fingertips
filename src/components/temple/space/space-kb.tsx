@@ -56,7 +56,7 @@ export function KbView({ keyId }: { keyId: string | null }) {
           <b>{counts.data?.topics ?? "…"}</b> పండుగలు, వ్రతాలు, దీక్షలు, జ్ఞాన అంశాలు
         </p>
         <p className="mt-1 text-sm">
-          అధికారిక మూలంతో సరిచూసి చూపిస్తున్నవి: <b>{counts.data?.places_public ?? "…"}</b> క్షేత్రాలు · <b>{counts.data?.groups_public ?? "…"}</b> సముదాయాలు
+          అధికారిక మూలంతో సరిచూసినవి: <b>{counts.data?.places_verified ?? "…"}</b> · మిగతావి "సమీక్షలో"
         </p>
         {editor.data === true && (
           <label className="mt-3 flex min-h-12 items-center gap-3 text-base font-semibold">
