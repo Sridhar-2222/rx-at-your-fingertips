@@ -229,6 +229,32 @@ export function readVoiceReply(j: any): VoiceRead {
   return { ok: false, why: finish === "MAX_TOKENS" ? "cut" : "not_json", ...meta };
 }
 
+/** 11 Dec 2026 (owner: "Make the change"): Google AI Studio said the Gemini service was paused, but the logs only held
+ *  status numbers (400 / 429 / 500), so nobody could tell a paused or unpaid key from a bad request. This reads Google's
+ *  own error from a failed generateContent reply: its status word (e.g. RESOURCE_EXHAUSTED, PERMISSION_DENIED), the first
+ *  ErrorInfo reason (e.g. BILLING_DISABLED, API_KEY_INVALID) and a short message. Never throws. Text is cut to 160
+ *  characters, and anything like a key, a link or a long number (project numbers) is masked before it is logged. */
+export type GoogleWhy = { g_status?: string; g_reason?: string; g_msg?: string };
+const cleanWhy = (s: string) => s.replace(/AIza[0-9A-Za-z_-]{10,}/g, "[key]").replace(/https?:\/\/\S+/g, "[link]")
+  .replace(/\d{6,}/g, "[n]").replace(/\s+/g, " ").trim().slice(0, 160);
+export async function googleWhy(res: { text: () => Promise<string> }): Promise<GoogleWhy> {
+  let t = "";
+  try { t = await res.text(); } catch { return {}; }
+  if (!t.trim()) return {};
+  try {
+    // deno-lint-ignore no-explicit-any
+    const e = (JSON.parse(t) as any)?.error;
+    if (!e || typeof e !== "object") return { g_msg: cleanWhy(t) };
+    // deno-lint-ignore no-explicit-any
+    const reason = (Array.isArray(e.details) ? e.details : []).find((d: any) => typeof d?.reason === "string")?.reason;
+    const out: GoogleWhy = {};
+    if (typeof e.status === "string") out.g_status = cleanWhy(e.status).slice(0, 40);
+    if (typeof reason === "string") out.g_reason = cleanWhy(reason).slice(0, 60);
+    if (typeof e.message === "string") out.g_msg = cleanWhy(e.message);
+    return out;
+  } catch { return { g_msg: cleanWhy(t) }; }
+}
+
 export async function sha256Hex(s: string): Promise<string> {
   const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
   return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, "0")).join("");
@@ -927,7 +953,7 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
           body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }, { inline_data: { mime_type: mime, data: btoa(bin) } }] }],
             generationConfig: { maxOutputTokens: 10, temperature: 0, thinkingConfig: { thinkingLevel: "minimal" } } }),
         });
-        if (!res.ok) { log("photo_check_status", { model, status: res.status }); continue; }
+        if (!res.ok) { log("photo_check_status", { model, status: res.status, ...(await googleWhy(res)) }); continue; }
         // deno-lint-ignore no-explicit-any
         const j = await res.json() as any;
         const word = String((j?.candidates?.[0]?.content?.parts ?? []).filter((x: { thought?: boolean }) => !x.thought).map((x: { text?: string }) => x.text ?? "").join("")).toUpperCase();
@@ -1092,7 +1118,7 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
           body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: voicePrompt(Date.now()) }, { inline_data: { mime_type: mime, data: b64 } }] }],
             generationConfig: { maxOutputTokens: 2048, temperature: 0, responseMimeType: "application/json" } }),
         });
-        if (!res.ok) { log("voice_status", { model, status: res.status, ms: Date.now() - t0 }); continue; }
+        if (!res.ok) { log("voice_status", { model, status: res.status, ms: Date.now() - t0, ...(await googleWhy(res)) }); continue; }
         const r = readVoiceReply(await res.json());
         if (!r.ok) { log("voice_error", { model, why: r.why, finish: r.finish, thoughts: r.thoughts, ms: Date.now() - t0 }); continue; }
         const str = (k: string, max: number) => String(r.o[k] ?? "").trim().slice(0, max);
@@ -1702,7 +1728,7 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
             method: "POST", headers: { "content-type": "application/json", "x-goog-api-key": key }, signal: AbortSignal.timeout(40_000),
             body: JSON.stringify({ contents: [{ role: "user", parts }], generationConfig: { maxOutputTokens: 800, temperature: 0, responseMimeType: "application/json" } }),
           });
-          if (!res.ok) { log("hj_read_status", { model, status: res.status }); continue; }
+          if (!res.ok) { log("hj_read_status", { model, status: res.status, ...(await googleWhy(res)) }); continue; }
           // deno-lint-ignore no-explicit-any
           const j = await res.json() as any;
           const txt = String((j?.candidates?.[0]?.content?.parts ?? []).filter((x: { thought?: boolean }) => !x.thought).map((x: { text?: string }) => x.text ?? "").join("")).trim();
