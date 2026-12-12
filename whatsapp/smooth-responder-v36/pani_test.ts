@@ -136,9 +136,30 @@ Deno.test("v119: start always asks 'ఏం పని?' first (even with a saved 
   assert(!c?.[0]?.cta, "no link: the chat questions go on");
 });
 
-Deno.test("v121: the three job phrases get the 5-row work list at once", async () => {
-  const { JOB_WORDS, instantWorkList } = await import("./pani.ts");
-  for (const t of ["నాకు పని కావాలి", "ఉద్యోగం కావాలి", "job కావాలి", "Job కావాలి", "నాకు ఉద్యోగం కావాలి"]) assert(JOB_WORDS.test(t), t);
+Deno.test("v121: నాకు పని కావాలి = worker list; ఉద్యోగం / job కావాలి = Jobs with 3 kinds", async () => {
+  const { JOB_WORDS, NAUKRI_WORDS, instantWorkList, jobsMenu } = await import("./pani.ts");
+  for (const t of ["నాకు పని కావాలి", "పని కావాలి"]) assert(JOB_WORDS.test(t) && !NAUKRI_WORDS.test(t), t);
+  for (const t of ["ఉద్యోగం కావాలి", "job కావాలి", "Job కావాలి", "నాకు ఉద్యోగం కావాలి", "I want a job"]) assert(NAUKRI_WORDS.test(t) && !JOB_WORDS.test(t), t);
   assert(!JOB_WORDS.test("పనివారు కావాలి"));
   assertEquals(instantWorkList("te").list?.rows.length, 5);
+  assertEquals(jobsMenu("te").list?.rows.map((r) => r.id), ["NK_C:qualified", "NK_C:professional", "NK_C:business"]);
+});
+
+Deno.test("v121: Jobs — kind tap asks one line, then village and when, all in WhatsApp", async () => {
+  const { handlePani } = await import("./pani.ts");
+  // deno-lint-ignore no-explicit-any
+  let me: any = { known: false };
+  const ops = { async me() { return me; }, async save(_n: string, p: Record<string, unknown>) { me = { ...me, ...p, known: true }; if (p.village) me.has_loc = false; return { ok: true }; } };
+  const m = (text: string) => ({ id: "x", from: "919000000001", text, kind: "text", phoneNumberId: null });
+  const a = await handlePani(m("ఉద్యోగం కావాలి"), "te", ops);
+  assertEquals(a?.[0].list?.rows.length, 3);
+  const b = await handlePani(m("NK_C:qualified"), "te", ops);
+  assert((b?.[0].text ?? "").includes("చదువు"));
+  assertEquals(me.category, "qualified");
+  const c = await handlePani(m("Degree, accounts ఉద్యోగం"), "te", ops);
+  assertEquals(me.detail, "Degree, accounts ఉద్యోగం");
+  assert((c?.[0].text ?? "").includes("ఊరిలో"));
+  await handlePani(m("Karimnagar"), "te", ops);
+  const d = await handlePani(m("PN_A:daily"), "te", ops);
+  assert((d?.[0].text ?? "").includes("Degree, accounts"));
 });

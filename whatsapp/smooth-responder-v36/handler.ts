@@ -75,8 +75,7 @@ import { FAILED as CIRCLE_FAILED, handleCircle, type CircleMe, type CircleOps } 
 import { handleJobZone, type JzOps } from "./jobzone.ts";
 import { AUTO_PAUSED } from "./homemenu.ts";
 import { planEntry, roleMenu, employerAppOut, HI_WORDS, MENU_WORDS, needsPref, RUN_WORD, driverNotReady, jobPageOut, JOB_PAGE, businessOut, BUSINESS_PAGE, chemistOut, CHEMIST_PAGE, shopStatusLines, type ShopHoursRow, homeOut, HOME_PAGE, type EntryPref } from "./entry.ts";
-const PANI_PAGE = "/work/me";
-import { handlePani, instantWorkList, JOB_WORDS, type PnMe, type PnOps } from "./pani.ts";
+import { handlePani, instantWorkList, jobsMenu, JOB_WORDS, NAUKRI_WORDS, type PnMe, type PnOps } from "./pani.ts";
 import { FAILED as IC_FAILED, POSTED as IC_POSTED, handleCircles, helloOffer, isHello, type IcMe, type IcOps } from "./circles.ts";
 import { handleTemple, type TempleOps, type TEvent, type Temple, type TUser } from "./temple.ts";
 import { EMERGENCY_TYPES, handleCare, type CareOps, type Hospital } from "./care.ts";
@@ -414,7 +413,7 @@ export async function processRow(id: number, deps0: Deps, env: Env) {
           // v100: both job doors send one signed-in link to the work page; without a link the old screens still answer.
           // v117 (owner, 12 Dec 2026): the job-seeker door (JOBS word, old taps) now opens only the simple pani flow.
           if (plan.run === "jobs" && deps.pani) {
-            const pn = await handlePani({ ...m, text: "PN_START" }, lang, deps.pani, deps.jobLink ? (n) => deps.jobLink!(n, PANI_PAGE) : undefined).catch((e) => { deps.log("pani_error", { e: String((e as Error)?.message ?? e).slice(0, 120) }); return undefined; });
+            const pn = await handlePani({ ...m, text: "PN_START" }, lang, deps.pani, undefined /* v121: details inside WhatsApp, no page (owner) */).catch((e) => { deps.log("pani_error", { e: String((e as Error)?.message ?? e).slice(0, 120) }); return undefined; });
             if (pn !== undefined) return pn;
           }
           if ((plan.run === "employer" || plan.run === "jobs") && deps.jobLink) {
@@ -450,7 +449,7 @@ export async function processRow(id: number, deps0: Deps, env: Env) {
       const td = deps.temple ? await handleTemple(m, lang, deps.temple).catch((e) => { deps.log("temple_error", { e: String((e as Error)?.message ?? e).slice(0, 120) }); return undefined; }) : undefined;
       if (td !== undefined) return td;
       // v116: నాకు పని కావాలి (its words, PN_* taps, and its one waiting question). A database problem steps aside.
-      const pn = deps.pani ? await handlePani(m, lang, deps.pani, deps.jobLink ? (n) => deps.jobLink!(n, PANI_PAGE) : undefined).catch((e) => { deps.log("pani_error", { e: String((e as Error)?.message ?? e).slice(0, 120) }); return undefined; }) : undefined;
+      const pn = deps.pani ? await handlePani(m, lang, deps.pani, undefined /* v121: details inside WhatsApp, no page (owner) */).catch((e) => { deps.log("pani_error", { e: String((e as Error)?.message ?? e).slice(0, 120) }); return undefined; }) : undefined;
       if (pn !== undefined) return pn;
       // v51: an answer from a full-screen page goes straight to the part of the bot that sent it (by its token), so a
       // step waiting elsewhere can never take it.
@@ -570,13 +569,14 @@ export async function processRow(id: number, deps0: Deps, env: Env) {
           await deps.pani.save(m.from, { step: "work" }).catch((e) => deps.log("pani_error", { e: String((e as Error)?.message ?? e).slice(0, 120) }));
           return [instantWorkList(lang)];
         }
+        if (deps.pani && NAUKRI_WORDS.test(rid0.replace(/[.!।]+$/u, ""))) return held.has(m.from) ? null : [jobsMenu(lang)];
         if (HI_WORDS.test(rid0) || MENU_WORDS.test(rid0) || rid0 === "ent.more") {
           return held.has(m.from) ? null : homeMenu(lang);
         }
         // v116: "నాకు పని కావాలి" row → the tap-only work sign-up, inside the chat.
         if ((rid === "hm.r.worker" || rid === "hm.r.jobseeker") && deps.pani) {
           if (held.has(m.from)) return null;
-          const pn = await handlePani({ ...m, text: "PN_START" }, lang, deps.pani, deps.jobLink ? (n) => deps.jobLink!(n, PANI_PAGE) : undefined).catch((e) => { deps.log("pani_error", { e: String((e as Error)?.message ?? e).slice(0, 120) }); return undefined; });
+          const pn = await handlePani({ ...m, text: "PN_START" }, lang, deps.pani, undefined /* v121: details inside WhatsApp, no page (owner) */).catch((e) => { deps.log("pani_error", { e: String((e as Error)?.message ?? e).slice(0, 120) }); return undefined; });
           if (pn !== undefined) return pn;
         }
         if (rid === "hm.r.devotee") {
