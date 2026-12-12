@@ -1,52 +1,51 @@
-import { createFileRoute } from "@tanstack/react-router";
-// Bharosa AI work home: the screen the bot's Jobs button opens. Dark, Telugu first. Only live tiles are active;
-// /work?demo=1 also shows the planned ones, inert and marked, so the owner can see the whole plan on a phone.
-import { useEffect, useState } from "react";
-import { COMMON, DOORS, PILLARS, TABS, visible, type NavItem } from "@/lib/work-nav";
+import { createFileRoute, Link } from "@tanstack/react-router";
+// Owner's work screens (12 Dec 2026): one screen at a time, words and colours exactly as the owner's screenshots
+// (src/lib/work-screens.ts). ?s=<screen number>; Back = the screen's fixed parent (parentOf); ⌂ = screen 01.
+import { useEffect } from "react";
+import { PAGE_FOR, chatWordFor, parentOf, screenById, type Tone } from "@/lib/work-screens";
 import { chatLink } from "@/lib/role-shell";
 
+type Search = { s?: string };
 export const Route = createFileRoute("/work")({
-  head: () => ({ meta: [{ title: "భరోసే AI" }, { name: "robots", content: "noindex" }, { name: "referrer", content: "no-referrer" }, { name: "theme-color", content: "#15181d" }] }),
-  component: WorkHome,
+  validateSearch: (q: Record<string, unknown>): Search => { const v = String(q["s"] ?? "").padStart(2, "0"); return /^\d{2}$/.test(v) ? { s: v } : {}; },
+  head: () => ({ meta: [{ title: "Fingertip Work" }, { name: "robots", content: "noindex" }, { name: "referrer", content: "no-referrer" }, { name: "theme-color", content: "#e6f4f1" }] }),
+  component: WorkScreens,
 });
 
-const tile = "flex min-h-20 flex-col items-center justify-center rounded-2xl border border-white/10 bg-[#1f242b] p-3 text-center font-bold text-white";
+const TONE: Record<Tone, string> = {
+  green: "#1f6b56", blue: "#28507e", darkgreen: "#2a5a4c", purple: "#55456f", brown: "#77473b", slate: "#3c5d7c", teal: "#2b5d5c",
+};
 
-function Tile({ item, big }: { item: NavItem; big?: boolean }) {
-  const inner = (
-    <>
-      <span className={big ? "text-2xl" : "text-lg"}>{item.te}</span>
-      <span className="text-xs font-semibold text-white/60">{item.sub ?? item.en}</span>
-      {item.status === "planned" && <span className="mt-1 rounded bg-white/10 px-2 py-0.5 text-[11px] font-semibold text-amber-300">త్వరలో</span>}
-    </>
-  );
-  if (item.status === "planned") return <div className={`${tile} opacity-60 ${big ? "min-h-28" : ""}`} aria-disabled="true">{inner}</div>;
-  return <a href={item.href} className={`${tile} ${big ? "min-h-28 border-amber-400" : ""}`}>{inner}</a>;
-}
-
-function WorkHome() {
-  const [demo, setDemo] = useState(false);
-  useEffect(() => { document.documentElement.lang = "te"; setDemo(new URLSearchParams(window.location.search).get("demo") === "1"); }, []);
-  const common = visible(COMMON, demo), pillars = visible(PILLARS, demo), tabs = visible(TABS, demo);
+function WorkScreens() {
+  const { s } = Route.useSearch();
+  const screen = screenById(s);
+  useEffect(() => { document.documentElement.lang = "te"; }, []);
   return (
-    <main className="mx-auto flex min-h-[100dvh] max-w-md flex-col bg-[#15181d] text-white">
-      <header className="flex items-center justify-between px-4 pb-2 pt-4">
-        <h1 className="text-2xl font-bold">భరోసే AI</h1>
-        <a href={chatLink("JOBS")} className="flex min-h-11 items-center rounded-full bg-[#25a35a] px-4 text-sm font-bold">WhatsApp</a>
-      </header>
-      <div className="flex flex-1 flex-col gap-3 p-4">
-        {common.length > 0 && <div className="grid grid-cols-2 gap-3">{common.map((i) => <Tile key={i.id} item={i} />)}</div>}
-        <p className="text-sm font-semibold text-white/60">ఉద్యోగాలు · Jobs</p>
-        <div className="grid grid-cols-2 gap-3">{DOORS.map((i) => <Tile key={i.id} item={i} big />)}</div>
-        {pillars.length > 0 && <div className="grid grid-cols-2 gap-3">{pillars.map((i) => <Tile key={i.id} item={i} />)}</div>}
-        <p className="text-sm text-white/60">అత్యవసర వైద్యం: 108 కి కాల్ చేయండి · ఉద్యోగానికి ఎప్పుడూ డబ్బు కట్టకండి</p>
-        {demo && <p className="rounded-xl bg-amber-400/15 p-3 text-sm text-amber-200">డెమో మోడ్: "త్వరలో" గుర్తు ఉన్నవి ఇంకా నిర్మించలేదు. అవి నొక్కినా ఏమీ జరగదు.</p>}
-      </div>
-      <nav className="sticky bottom-0 flex border-t border-white/10 bg-[#1d2229]" aria-label="Navigation">
-        {tabs.map((t) => t.status === "planned"
-          ? <span key={t.id} className="flex-1 py-3 text-center text-xs text-white/40" aria-disabled="true">{t.te}</span>
-          : <a key={t.id} href={t.href} className={`flex-1 py-3 text-center text-xs font-semibold ${t.id === "home" ? "text-amber-400" : "text-white/70"}`}>{t.te}</a>)}
-      </nav>
+    <main className="mx-auto flex min-h-[100dvh] max-w-md flex-col bg-[#f3f4f6] p-4">
+      <section className="flex flex-col gap-3 rounded-3xl bg-[#121e2e] p-3">
+        <div className="flex flex-col gap-3 rounded-2xl border border-[#3a4a60] p-3">
+          <h1 className="text-2xl font-semibold text-white">{screen.id}{screen.title ? ` · ${screen.title}` : ""}</h1>
+          <div className="grid grid-cols-2 gap-3">
+            {screen.buttons.map((btn) => {
+              const cls = "flex min-h-20 items-center justify-center rounded-xl p-3 text-center text-lg font-medium text-white";
+              const style = { backgroundColor: TONE[btn.tone ?? screen.tone] };
+              return btn.to
+                ? <Link key={btn.label} to="/work" search={{ s: btn.to }} className={cls} style={style}>{btn.label}</Link>
+                : PAGE_FOR[btn.label]
+                  ? <a key={btn.label} href={PAGE_FOR[btn.label]} className={cls} style={style}>{btn.label}</a>
+                  : chatWordFor(screen.id)
+                    ? <a key={btn.label} href={chatLink(chatWordFor(screen.id)!)} target="_blank" rel="noopener noreferrer" className={cls} style={style}>{btn.label}</a>
+                    : <button key={btn.label} type="button" className={cls} style={style}>{btn.label}</button>;
+            })}
+          </div>
+          <div className="flex items-center justify-between text-white">
+            {parentOf(screen.id)
+              ? <Link to="/work" search={{ s: parentOf(screen.id)! }} className="min-h-12 px-2 text-xl">← Back</Link>
+              : <span />}
+            <Link to="/work" aria-label="Home" className="min-h-12 px-2 text-xl">⌂</Link>
+          </div>
+        </div>
+      </section>
     </main>
   );
 }

@@ -60,6 +60,8 @@ import { CentralHelpPanel, LibrarySearch, LocationShare, RolesPanel, SignInBox, 
 import { CircleCard } from "./space-circle";
 import { AskTemple } from "./space-ask";
 import { GroupsView } from "./space-groups";
+import { KbView } from "./space-kb";
+import { MaGudiView } from "./space-magudi";
 
 const TEMPLE_VIEWS: View[] = [
   "temples",
@@ -434,6 +436,8 @@ export function SpaceScreen() {
               {view === "dgroups" && <GroupsView kind="devotee" keyId={key} />}
               {view === "ygroups" && <GroupsView kind="yatra" keyId={key} />}
               {view === "pgroup" && <GroupsView kind="pujari" keyId={key} />}
+              {view === "kbgroups" && <KbView keyId={key} />}
+              {view === "magudi" && <MaGudiView keyId={key} temples={(temples.data?.temples ?? []).map((t) => ({ id: t.id, name: t.name }))} />}
             </Guard>
             {!key && view !== "pujari" && (
               <a

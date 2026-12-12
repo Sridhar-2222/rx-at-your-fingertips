@@ -31,7 +31,7 @@ function CustomerHome() {
             <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">{t(ui.myChemist)}</span>{chemist}</span>
           </div>
         ) : (
-          <Link to="/vault/shops" className={`${big} border-primary bg-primary/10 text-primary`}>
+          <Link to="/vault/link" className={`${big} border-primary bg-primary/10 text-primary`}>
             <span className="text-3xl" aria-hidden>🔗</span>
             <span>{t(ui.link)}</span>
           </Link>

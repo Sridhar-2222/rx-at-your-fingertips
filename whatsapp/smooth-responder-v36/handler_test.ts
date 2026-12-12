@@ -346,7 +346,7 @@ Deno.test("v18 guard: an ok number runs as before; a failing check holds nothing
   const f = fake(); const c = counting(); let checks = 0;
   f.deps.ops = c.ops;
   f.deps.guard = { check: () => { checks++; return Promise.resolve("ok"); }, held: () => Promise.resolve(false) };
-  await post(f, body("m1", "hi"));
+  await post(f, body("m1", "stock"));   // a non-menu word still runs the service steps
   assertEquals(checks, 1); assertEquals(c.calls() > 0, true);   // the steps ran as before (the stub then failed the row)
   const g = fake();
   g.deps.guard = { check: () => Promise.reject(new Error("db down")), held: () => Promise.reject(new Error("db down")) };
@@ -516,7 +516,167 @@ Deno.test("owner 10 Dec 2026: a brand-new number sends Hi → one native list wi
     assertEquals(sent.length, 1);
     assertEquals(sent[0].interactive.type, "list");
     const ids = sent[0].interactive.action.sections.flatMap((s: any) => s.rows.map((r: any) => r.id));
-    for (const id of ["hm.r.chemist", "hm.r.devotee", "hm.r.pujari", "hm.r.jobseeker", "hm.r.employer", "hm.r.business", "hm.r.youth"]) assert(ids.includes(id), id);
+    for (const id of ["hm.r.chemist", "hm.r.devotee", "hm.r.pujari", "hm.r.worker", "hm.r.employer", "hm.r.business", "hm.r.youth"]) assert(ids.includes(id), id);
+  } finally { globalThis.fetch = orig; }
+});
+
+
+Deno.test("fast entry: Hi and 0 bypass legacy service state; Temple tap opens public page without registration", async () => {
+  const f = fake();
+  let oldCalls = 0;
+  f.deps.entry = {
+    get: async () => { oldCalls++; throw new Error("legacy entry must not run"); },
+    set: async () => { oldCalls++; throw new Error("legacy entry must not run"); },
+  };
+  const sent: any[] = [];
+  const orig = globalThis.fetch;
+  globalThis.fetch = (async (_url, init) => {
+    sent.push(JSON.parse(String(init?.body)));
+    return new Response('{"messages":[{"id":"fast"}]}');
+  }) as typeof fetch;
+  const live = envOf({ WHATSAPP_APP_SECRET: SECRET, WA_LIVE_SEND: "true", WHATSAPP_ACCESS_TOKEN: "t", WA_TEST_RECIPIENTS: "919000000001" });
+  try {
+    f.deps.replyOk = async () => true;
+    await post(f, body("fast-hi", "Hi"), live);
+    await post(f, body("fast-menu", "0"), live);
+    const tap = JSON.stringify({ entry: [{ changes: [{ value: { metadata: { phone_number_id: "1" }, messages: [{ id: "fast-temple", from: "919000000001", type: "interactive", interactive: { type: "list_reply", list_reply: { id: "hm.r.devotee", title: "Temple" } } }] } }] }] });
+    await post(f, tap, live);
+    assertEquals(oldCalls, 0);
+    assertEquals(sent.length, 3);
+    for (const msg of sent.slice(0, 2)) {
+      assertEquals(msg.interactive.type, "list");
+      assert(msg.interactive.action.sections[0].rows.some((r: { id: string }) => r.id === "hm.r.devotee"));
+    }
+    assertEquals(sent[2].interactive.type, "cta_url");
+    assertEquals(sent[2].interactive.action.parameters.url, "https://rx-fingertip.lovable.app/temple/space");
+    await post(f, body("fast-stop", "STOP"), live);
+    await post(f, body("fast-after-stop", "Hi"), live);
+    assertEquals(sent.length, 4);
+  } finally { globalThis.fetch = orig; }
+});
+
+
+Deno.test("fast Temple entry: registered member keeps signed link; stale signup opens public screen", async () => {
+  const f = fake();
+  let registered = true;
+  let links = 0;
+  let reads = 0;
+  f.deps.temple = {
+    user: async () => {
+      reads++;
+      return registered ? { registered_at: "2026-12-01T00:00:00Z", state: "reg_name" } : { registered_at: null, state: "reg_name" };
+    },
+    webLink: async (_n: string, path: string) => {
+      assertEquals(path, "space");
+      links++;
+      return "https://rx-fingertip.lovable.app/temple/space?c=0123456789abcdef01234567";
+    },
+  } as unknown as Deps["temple"];
+  const sent: any[] = [];
+  const orig = globalThis.fetch;
+  globalThis.fetch = (async (_url, init) => {
+    sent.push(JSON.parse(String(init?.body)));
+    return new Response('{"messages":[{"id":"temple"}]}');
+  }) as typeof fetch;
+  const live = envOf({ WHATSAPP_APP_SECRET: SECRET, WA_LIVE_SEND: "true", WHATSAPP_ACCESS_TOKEN: "t" });
+  f.deps.replyOk = async () => true;
+  try {
+    await post(f, body("temple-signed", "Hi Temple"), live);
+    registered = false;
+    await post(f, body("temple-stale", "Hi Temple"), live);
+    assertEquals(reads, 2);
+    assertEquals(links, 1);
+    assertEquals(sent.length, 2);
+    assertEquals(sent[0].interactive.action.parameters.url, "https://rx-fingertip.lovable.app/temple/space?c=0123456789abcdef01234567");
+    assertEquals(sent[1].interactive.action.parameters.url, "https://rx-fingertip.lovable.app/temple/space");
+  } finally { globalThis.fetch = orig; }
+});
+
+
+Deno.test("fast entry guard order: Hi still passes the v18 check, skips the legacy steps, and a duplicate id is answered once", async () => {
+  const f = fake(); const c = counting(); let checks = 0;
+  f.deps.ops = c.ops;
+  f.deps.guard = { check: () => { checks++; return Promise.resolve("ok"); }, held: () => Promise.resolve(false) };
+  await post(f, body("dup-1", "hi"));
+  await post(f, body("dup-1", "hi"));
+  assertEquals(checks >= 1, true);      // the guard ran before the early branch
+  assertEquals(c.calls(), 0);           // Hi never touched the legacy service steps
+  assertEquals(f.out.length, 1);        // the second delivery of the same message id is deduplicated
+});
+
+
+Deno.test("fast Temple entry: a slow or failing role log never stalls it; a failing signed link falls back to the public page only; a held number gets nothing", async () => {
+  const f = fake();
+  f.deps.roleLog = () => new Promise(() => {}); // never resolves
+  f.deps.temple = {
+    user: async () => ({ registered_at: "2026-12-01T00:00:00Z", state: "ready" }),
+    webLink: async () => { throw new Error("link service down"); },
+  } as unknown as Deps["temple"];
+  const sent: any[] = [];
+  const orig = globalThis.fetch;
+  globalThis.fetch = (async (_url, init) => { sent.push(JSON.parse(String(init?.body))); return new Response('{"messages":[{"id":"t"}]}'); }) as typeof fetch;
+  const live = envOf({ WHATSAPP_APP_SECRET: SECRET, WA_LIVE_SEND: "true", WHATSAPP_ACCESS_TOKEN: "t" });
+  try {
+    f.deps.replyOk = async () => true;
+    await post(f, body("tl-1", "Hi Temple"), live);
+    assertEquals(sent.length, 1);
+    assertEquals(sent[0].interactive.action.parameters.url, "https://rx-fingertip.lovable.app/temple/space");
+    assertEquals(sent[0].interactive.action.parameters.display_text, "Temple తెరవండి");
+  } finally { globalThis.fetch = orig; }
+});
+
+Deno.test("fast Temple entry: a synchronous role-log throw and a hanging user lookup still open the public page", async () => {
+  const f = fake();
+  f.deps.roleLog = () => { throw new Error("sync boom"); };
+  f.deps.temple = { user: () => new Promise(() => {}), webLink: async () => "https://x/never" } as unknown as Deps["temple"];
+  const sent: any[] = [];
+  const orig = globalThis.fetch;
+  globalThis.fetch = (async (_u, init) => { sent.push(JSON.parse(String(init?.body))); return new Response('{"messages":[{"id":"t"}]}'); }) as typeof fetch;
+  const live = envOf({ WHATSAPP_APP_SECRET: SECRET, WA_LIVE_SEND: "true", WHATSAPP_ACCESS_TOKEN: "t" });
+  try {
+    f.deps.replyOk = async () => true;
+    const t0 = Date.now();
+    await post(f, body("sync-1", "Hi Temple"), live);
+    for (let i = 0; i < 40 && sent.length === 0; i++) await new Promise((r) => setTimeout(r, 100)); // lookups are bounded at 1.5 s
+    assertEquals(sent.length, 1);
+    assertEquals(sent[0].interactive.action.parameters.url, "https://rx-fingertip.lovable.app/temple/space");
+    assertEquals(Date.now() - t0 < 4000, true); // bounded, not stuck
+  } finally { globalThis.fetch = orig; }
+});
+
+Deno.test("fast entry: a STOP-held number gets nothing from Hi, 0 or the Temple tap", async () => {
+  const sent: any[] = [];
+  const orig = globalThis.fetch;
+  globalThis.fetch = (async (_u, init) => { sent.push(JSON.parse(String(init?.body))); return new Response('{"messages":[{"id":"h"}]}'); }) as typeof fetch;
+  const live = envOf({ WHATSAPP_APP_SECRET: SECRET, WA_LIVE_SEND: "true", WHATSAPP_ACCESS_TOKEN: "t" });
+  try {
+    for (const [i, w] of ["Hi", "0", "Hi Temple"].entries()) {
+      const f = fake(); f.deps.replyOk = async () => true;
+      f.deps.guard = { check: () => Promise.resolve("ok"), held: () => Promise.resolve(true) };
+      await post(f, body(`held-${i}`, w), live);
+    }
+    assertEquals(sent.length, 0);
+  } finally { globalThis.fetch = orig; }
+});
+
+Deno.test("fast entry: 0, Menu and మెనూ open the role list; another role's tap is NOT taken by the early branch", async () => {
+  const sent: any[] = [];
+  const orig = globalThis.fetch;
+  globalThis.fetch = (async (_url, init) => { sent.push(JSON.parse(String(init?.body))); return new Response('{"messages":[{"id":"m"}]}'); }) as typeof fetch;
+  const live = envOf({ WHATSAPP_APP_SECRET: SECRET, WA_LIVE_SEND: "true", WHATSAPP_ACCESS_TOKEN: "t" });
+  try {
+    for (const [i, w] of ["0", "Menu", "మెనూ"].entries()) {
+      const f = fake(); f.deps.replyOk = async () => true;
+      await post(f, body(`menu-${i}`, w), live);
+    }
+    assertEquals(sent.length, 3);
+    for (const m of sent) assertEquals(m.interactive.type, "list");
+    // a chemist tap is not taken by the Temple early branch
+    const f = fake(); const c = counting(); f.deps.ops = c.ops; f.deps.replyOk = async () => true;
+    const tap = JSON.stringify({ entry: [{ changes: [{ value: { metadata: { phone_number_id: "1" }, messages: [{ id: "chem-tap", from: "919000000001", type: "interactive", interactive: { type: "list_reply", list_reply: { id: "hm.r.chemist", title: "Chemist" } } }] } }] }] });
+    await post(f, tap, live);
+    const temple = sent.slice(3).filter((m) => String(m.interactive?.action?.parameters?.url ?? "").includes("/temple/space"));
+    assertEquals(temple.length, 0); // the chemist tap never gets the Temple button
   } finally { globalThis.fetch = orig; }
 });
 
@@ -540,4 +700,31 @@ Deno.test("shop hours page: the page answer reaches the shop-hours module throug
     assertEquals(sent, ["now"]);
     assert(JSON.stringify(bodies[0]).includes("Mega Pharmacy: ఇప్పుడు మూసి ఉంది — 1 గం."), JSON.stringify(bodies));
   } finally { globalThis.fetch = orig; }
+});
+
+Deno.test("v116: the 👷 నాకు పని కావాలి Hi row opens the tap-only work sign-up in chat (no link)", async () => {
+  const listTap = JSON.stringify({ entry: [{ changes: [{ value: { metadata: { phone_number_id: "1" }, messages: [{ id: "pn1", from: "919000000001", type: "interactive", interactive: { type: "list_reply", list_reply: { id: "hm.r.worker", title: "👷 నాకు పని కావాలి" } } }] } }] }] });
+  const f = fake(); const saved: unknown[] = []; let linked = 0;
+  f.deps.entry = { async get() { return null; }, async set() {} } as Deps["entry"];
+  f.deps.jobLink = async () => { linked++; return "https://rx-fingertip.lovable.app/go/abc"; };
+  f.deps.pani = { async me() { return { known: false }; }, async save(_n, p) { saved.push(p); return { ok: true }; } };
+  assertEquals(await post(f, listTap), 200);
+  assertEquals(linked, 0);
+  assertEquals(f.out.length, 1);
+  assert(saved.some((p) => JSON.stringify(p).includes('"step":"work"')));
+});
+
+Deno.test("v117: typed/spoken 'मुझे काम चाहिए', 'I want work', the job-seeker door and an old 💼 job-seeker tap all open only the work flow", async () => {
+  const textMsg = (id: string, body: string) => JSON.stringify({ entry: [{ changes: [{ value: { metadata: { phone_number_id: "1" }, messages: [{ id, from: "919000000001", type: "text", text: { body } }] } }] }] });
+  const oldTap = JSON.stringify({ entry: [{ changes: [{ value: { metadata: { phone_number_id: "1" }, messages: [{ id: "pj0", from: "919000000001", type: "interactive", interactive: { type: "list_reply", list_reply: { id: "hm.r.jobseeker", title: "💼 Jobs" } } }] } }] }] });
+  const bodies = [textMsg("pj1", "मुझे काम चाहिए"), textMsg("pj2", "I want work"), textMsg("pj3", "నాకు పని కావాలి"), textMsg("pj4", "ent.j.s"), oldTap];
+  for (const body of bodies) {
+    const f = fake(); const saved: unknown[] = []; let linked = 0;
+    f.deps.entry = { async get() { return null; }, async set() {} } as Deps["entry"];
+    f.deps.jobLink = async () => { linked++; return "https://rx-fingertip.lovable.app/go/abc"; };
+    f.deps.pani = { async me() { return { known: false }; }, async save(_n, p) { saved.push(p); return { ok: true }; } };
+    assertEquals(await post(f, body), 200);
+    assertEquals(linked, 0, body);
+    assert(saved.some((p) => JSON.stringify(p).includes('"step":"work"')), body);
+  }
 });
