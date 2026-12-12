@@ -13,3 +13,11 @@ test("linkedChemist: first active shop name, else null", () => {
   expect(linkedChemist([{ business_name: "A", status: "off" }, { business_name: "Mega", status: "active" }])).toBe("Mega");
   expect(linkedChemist([{ business_name: "A", status: "pending" }])).toBeNull();
 });
+
+import { linkTarget } from "./customer-home";
+test("linkTarget: 8-char shop code claims, 6+ joins, short is refused", () => {
+  expect(linkTarget("abcd 2345")?.to).toBe("/vault/claim/$code");
+  expect(linkTarget("ab12cd")?.to).toBe("/vault/join/$code");
+  expect(linkTarget("ab12")).toBeNull();
+  expect(linkTarget("")).toBeNull();
+});
