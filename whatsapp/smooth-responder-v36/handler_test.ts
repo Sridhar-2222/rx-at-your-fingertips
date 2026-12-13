@@ -856,3 +856,28 @@ Deno.test("v132 one-tap: the JOBS LOGIN reply asks for no secret", async () => {
   await v132Send("JOBS LOGIN AB12CD34EF", hjWith(calls, WL));
   assertEquals(calls, []);
 });
+
+// Supervisor 7677413447: the JOBS LOGIN reply is neutral (the app, not the bot, checks the code), STOP / opt-out come
+// first, and the code is never logged.
+Deno.test("v132: any JOBS LOGIN code (valid, expired, replayed, wrong role) gets the same neutral reply", async () => {
+  const texts = new Set<string>();
+  for (const code of ["AB12CD34EF", "ZZZZZZZZZZ", "0000000000"]) {
+    const sent = await v132Send(`JOBS LOGIN ${code}`);
+    assertEquals(sent.length, 1);
+    texts.add(textOf(sent[0]));
+  }
+  assertEquals(texts.size, 1);
+  const t = [...texts][0]!;
+  assert(!/Logged in|✅|లాగిన్ అయింది/.test(t) && /Login message received|లాగిన్ మెసేజ్ అందింది/.test(t), t);
+});
+
+Deno.test("v132: an opted-out number gets nothing for JOBS LOGIN; STOP still opts out; the code is not logged", async () => {
+  const f = fake();
+  f.deps.entry = { get: () => Promise.resolve(null), set: () => Promise.resolve() };
+  await post(f, body("o1", "STOP"));
+  const before = f.out.length;
+  await post(f, body("o2", "JOBS LOGIN AB12CD34EF"));
+  assertEquals(f.out.length, before);
+  assertEquals(f.contacts.get("919000000001")!.opted_in, false);
+  assert(!f.logs.some((l) => l.includes("AB12CD34EF")), JSON.stringify(f.logs));
+});

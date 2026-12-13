@@ -17,7 +17,7 @@ const T = (l: Lang, te: string, en: string) => (l === "te" ? te : en);
 /** The one-time login message the app pre-fills (10 letters/digits). */
 export const LOGIN_RE = /^jobs\s+login\s+[A-Z0-9]{10}$/i;
 export const loginOut = (l: Lang): Out => ({
-  text: T(l, "✅ లాగిన్ అయింది. ఇప్పుడు భరోసే హెల్త్ జాబ్స్‌కు తిరిగి వెళ్ళండి.", "✅ Logged in. Go back to Bharose Health Jobs now."),
+  text: T(l, "📩 లాగిన్ మెసేజ్ అందింది. భరోసే హెల్త్ జాబ్స్‌కు తిరిగి వెళ్ళండి — కోడ్ సరైనదైతే కొన్ని సెకన్లలో లాగిన్ అవుతుంది. కాకపోతే అక్కడ కొత్త కోడ్ తీసుకోండి.", "📩 Login message received. Go back to Bharose Health Jobs — if the code is valid, you are signed in within a few seconds. If not, get a new code there."),
 });
 
 /** Words that always mean the app itself (whole message). HCJOBS was the old, empty "Health care jobs" page. */

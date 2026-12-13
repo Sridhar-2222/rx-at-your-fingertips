@@ -1,0 +1,127 @@
+ ERRORS 
+
+chatflow: the default config reproduces the built-in Hi menu exactly, in both languages => ./chatflow_test.ts:5:6
+error: AssertionError: Values are not equal.
+
+
+    [Diff] Actual / Expected
+
+
+    [
+      {
+        list: {
+          button: "ఎంచుకోండి",
+          rows: [
+            {
+-             description: "రోజు కూలీ పని: నొక్కితే చాలు",
++             description: "కూలీ, రోజు పని: నొక్కితే చాలు",
+              id: "hm.r.worker",
+              title: "👷 నాకు పని కావాలి",
+            },
+            {
++             description: "చదువుతో / ప్రొఫెషనల్ ఉద్యోగం",
++             id: "hm.r.job",
++             title: "🎓 ఉద్యోగం కావాలి",
++           },
++           {
+              description: "ప్లంబర్, ఎలక్ట్రీషియన్, కూలీ…",
+              id: "hm.r.needworker",
+              title: "🙋 పనివారు కావాలి",
+            },
+            {
+-             description: "మీ షాప్ డెస్క్: యజమాని, ఉద్యోగులు",
+-             id: "hm.r.chemist",
+-             title: "💊 కెమిస్ట్ AI",
+-           },
+-           {
+-             description: "వెళ్ళే ముందే అడగండి: ఉందా, ధర, ఎప్పుడు",
+-             id: "hm.r.mychemist",
+-             title: "💊 నా కెమిస్ట్",
+-           },
+-           {
+-             description: "గుడి, యాత్రలు, సనాతన ధర్మం, సర్కిల్స్",
+-             id: "hm.r.devotee",
+-             title: "🛕 Temple",
+-           },
+-           {
+-             description: "గుడి సేవలు, ప్రకటనలు",
+-             id: "hm.r.pujari",
+-             title: "🪔 పూజారి",
+-           },
+-           {
+-             description: "ఉద్యోగం ఇవ్వండి",
++             description: "ఉద్యోగం పోస్ట్ చేయండి",
+              id: "hm.r.employer",
+-             title: "🏢 ఉద్యోగాలు ఇచ్చేవారు",
++             title: "🏢 ఉద్యోగం ఇస్తాను",
+            },
+            {
+              description: "క్యాటలాగ్, కస్టమర్లు, ఖాతా",
+              id: "hm.r.business",
+              title: "🏪 బిజినెస్",
+            },
+            {
+-             description: "సర్కిల్స్, ఫోటోలు, ఛాలెంజ్",
+-             id: "hm.r.youth",
+-             title: "🎉 యువత",
++             description: "కొనేవారు, అమ్మేవారు, భాగస్వాములు",
++             id: "hm.r.bizopp",
++             title: "💡 వ్యాపార అవకాశాలు",
+            },
++           {
++             description: "108 అంబులెన్స్, పోలీస్, ఫైర్",
++             id: "hm.sos",
++             title: "🚨 అత్యవసరం",
++           },
+          ],
+        },
+        text: "నమస్తే 🙏\nమీకు ఏది కావాలి? ఒకటి ఎంచుకోండి.",
+      },
+    ]
+
+  throw new AssertionError(message);
+        ^
+    at assertEquals (https://jsr.io/@std/assert/1.0.19/equals.ts:67:9)
+    at file:///tmp/v130chk/whatsapp/smooth-responder-v36/chatflow_test.ts:9:45
+
+shop status: MY CHEMIST asks the joined shops' hours once, after the link, and still sends ONE reply => ./handler_test.ts:425:6
+error: AssertionError: Values are not equal.
+
+
+    [Diff] Actual / Expected
+
+
+-   0
++   1
+
+  throw new AssertionError(message);
+        ^
+    at assertEquals (https://jsr.io/@std/assert/1.0.19/equals.ts:67:9)
+    at file:///tmp/v130chk/whatsapp/smooth-responder-v36/handler_test.ts:433:3
+
+shop hours page: the page answer reaches the shop-hours module through the handler => ./handler_test.ts:683:6
+error: AssertionError: Values are not equal.
+
+
+    [Diff] Actual / Expected
+
+
++   [
++     "now",
++   ]
+-   []
+
+  throw new AssertionError(message);
+        ^
+    at assertEquals (https://jsr.io/@std/assert/1.0.19/equals.ts:67:9)
+    at file:///tmp/v130chk/whatsapp/smooth-responder-v36/handler_test.ts:700:5
+
+ FAILURES 
+
+chatflow: the default config reproduces the built-in Hi menu exactly, in both languages => ./chatflow_test.ts:5:6
+shop status: MY CHEMIST asks the joined shops' hours once, after the link, and still sends ONE reply => ./handler_test.ts:425:6
+shop hours page: the page answer reaches the shop-hours module through the handler => ./handler_test.ts:683:6
+
+FAILED | 485 passed | 3 failed (10s)
+
+error: Test failed

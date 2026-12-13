@@ -169,7 +169,7 @@ export async function handleHj(m: Inbound, lang: Lang, ops: HjOps): Promise<stri
   if (m.flow?.token === "hj:profile") return await onProfile(m, lang, ops, m.flow.data);
   const text = (m.kind === "text" ? m.text || "" : "").trim();
   if (m.kind === "text" && /^jobs\s+login\s+[A-Z0-9]{10}$/i.test(text)) {
-    return T(lang, "✅ లాగిన్ అయింది. ఇప్పుడు భరోసే హెల్త్ జాబ్స్‌కు తిరిగి వెళ్ళండి.", "✅ Logged in. Go back to Bharose Health Jobs now.");
+    return T(lang, "📩 లాగిన్ మెసేజ్ అందింది. భరోసే హెల్త్ జాబ్స్‌కు తిరిగి వెళ్ళండి — కోడ్ సరైనదైతే కొన్ని సెకన్లలో లాగిన్ అవుతుంది. కాకపోతే అక్కడ కొత్త కోడ్ తీసుకోండి.", "📩 Login message received. Go back to Bharose Health Jobs — if the code is valid, you are signed in within a few seconds. If not, get a new code there.");
   }
   // v91: a tapped button arrives as "interactive" (its id is the word), so START and EDIT RESUME accept it too.
   const isWord = m.kind === "text" || m.kind === "interactive" || m.kind === "button";
