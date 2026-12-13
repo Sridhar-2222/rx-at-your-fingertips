@@ -1616,7 +1616,8 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
     async me(n) { const { data, error } = await db.rpc("pn_get_svc", { p_phone: n }); if (error) throw error; return (data ?? { known: false }) as PnMe; },
     async save(n, p) { const { data, error } = await db.rpc("pn_save_svc", { p_phone: n, p }); if (error) throw error; const r = (data ?? { ok: false }) as { ok: boolean; reason?: string }; if (!r.ok) log("pani_save", { reason: r.reason ?? null }); return r; },
     // v122: the worker's board = open "పనివారు కావాలి" alerts near them (one call).
-    async board(n, l, head) { return boardOut(l, await need.board(n), head ?? ""); },
+    // v131: with a work type, only requests for that work (or "any labour"); without, everything near them.
+    async board(n, l, head, work) { const all = await need.board(n); return boardOut(l, work ? all.filter((r) => r.skill === work || r.skill === "any") : all, head ?? ""); },
   };
   const icircles: NonNullable<Deps["icircles"]> = {
     flowId: flowIdOf, // v51: full-screen pages (temple_flows)
