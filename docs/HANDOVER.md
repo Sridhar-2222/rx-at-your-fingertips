@@ -123,6 +123,7 @@ Helpers merge to `main` on green Checks. Only the owner publishes (Lovable Publi
 - Sai Stock is a separate live app on a different Supabase (zpbpacxsmztxtgnvigto) — do not touch.
 
 ## Log (newest first)
+- **2026-12-13 · Claude · Owner decided jobs build route: "Shared app. Health jobs app should be shared apps, standalone."** → the standalone Health Connect app becomes the shared jobs app for all industries (SECTOR-NAMING.md). Still open: family name "Bharose Jobs" / header.
 - **2026-12-13 · Claude · Owner decided Hotel's name: "Keep hotel in Telugu. Hotel and food both in Telugu."** → హోటల్ & ఆహారం (SECTOR-NAMING.md). Still open: family name OK, build route.
 - **2026-12-13 · Claude · Jobs naming plan (owner: make Health Jobs part of the universal jobs entity; hotel next).** PROPOSAL docs/jobs/SECTOR-NAMING.md: family "Bharose Jobs · <Industry>", fixed industry codes (health, hotel, office, skilled, drive, daily, craft, arts, sports), HEALTH/HOTEL JOBS words, /jobs/<code> links, HL-/HT- numbers, sector column on rows; Health Connect design as the template. Waiting for owner's 3 decisions. Nothing renamed.
 - **2026-12-13 · Claude · Owner: "This bharose app for health employment is good as it is."** BharoSearch Health Jobs keeps its own light cream / teal look; recorded as an exception in docs/design/RX-VILLA-STYLE.md. No code change. Owner's test of the bot word "HEALTH JOBS" showed the 9-category jobs menu (not hospital jobs directly) — open question under ENTRY-PLAN-v1 (hospitals vs hospital-jobs).
