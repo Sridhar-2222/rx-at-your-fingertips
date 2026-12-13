@@ -48,8 +48,6 @@ export type IcOps = {
   answer(n: string, id: string, yes: boolean): Promise<{ ok: boolean; reason?: string; yes?: boolean; from_name?: string; to_name?: string; from_phone?: string; to_phone?: string | null }>;
   /** v42 */
   home(n: string): Promise<IcHome>;
-  /** v120: the Feed across all fun circles (ic_feed_svc): newest first, or today's best 3. Read only. */
-  feed?(n: string, best: boolean): Promise<{ ok: boolean; reason?: string; best?: boolean; posts?: { kind: string; name: string; circle_te: string; circle: string; me: boolean; body: string | null; link: string | null; likes: number }[] }>;
   top(n: string): Promise<{ ok: boolean; reason?: string; sparks?: number; top?: { name: string; sparks: number; me: boolean }[] }>;
   react(n: string, k: number, e: Emoji): Promise<{ ok: boolean; reason?: string; total?: number; from_name?: string; ping?: { phone: string; lang: string; sparks: number } | null }>;
   mute(n: string, on: boolean): Promise<{ ok: boolean; reason?: string }>;
@@ -70,7 +68,7 @@ export type IcOps = {
 };
 
 const T = (l: Lang, te: string, en: string) => (l === "te" ? te : en);
-export const IB = { menu: "IC_MENU", wall: "IC_WALL", post: "IC_POST", jobs: "IC_JOBS", who: "IC_WHO", list: "IC_LIST", top: "IC_TOP", joinInv: "IC_JOININV", feed: "IC_FEED", best: "IC_BEST" } as const;
+export const IB = { menu: "IC_MENU", wall: "IC_WALL", post: "IC_POST", jobs: "IC_JOBS", who: "IC_WHO", list: "IC_LIST", top: "IC_TOP", joinInv: "IC_JOININV" } as const;
 export const PICK = /^IC_PICK:(\d{1,2})$/;
 /** v56: "SCREEN CIRCLE" / "CIRCLE SCREEN" / "సర్కిల్ స్క్రీన్" sends the one-time link to the Circles page (kept apart from the driver's plain SCREEN word). */
 export const isCircleScreen = (t: string) => /^(screen circles?|circles? screen|సర్కిల్(?:స్)? స్క్రీన్|స్క్రీన్ సర్కిల్(?:స్)?)$/iu.test(t.trim());
@@ -155,8 +153,6 @@ const REPORT = /^(?:report|రిపోర్ట్)\s+(\d{1,2})$/iu;
 const TALK = /^(?:talk|chat|మాట్లాడు)\s+(\S{2,20})$/iu;
 const JOIN_CODE = /^join\s+([A-HJ-NP-Z2-9]{8})$/i;
 const INVITE = /^(?:invite|ఆహ్వానించు)\s+(\+?[\d\s-]{10,16})$/iu;
-const FEED_WORD = /^(feed|ఫీడ్)$/iu;
-const BEST_WORD = /^(best|బెస్ట్|today'?s best|ఈ రోజు బెస్ట్)$/iu;
 const NO_INVITES = /^(no invites?|ఆహ్వానాలు వద్దు)$/iu;
 const HELLO = /^(hi|hello|hey|హాయ్|హలో)$/iu;
 const CIRCLE_WORD = /^(?:circle|సర్కిల్)\s+(reels|comedy|bhakti|dance|photos|food|travel)$/iu;
@@ -388,18 +384,6 @@ export async function handleCircles(m: Inbound, lang: Lang, ops: IcOps, now = Da
     return [{ text: T(lang,
       `✅ సేవ్ చేశాం. వారు చేరేవరకు ఆ నంబర్ కి ఏమీ పంపం.\nవారికి మీరే చెప్పండి: ఈ నంబర్ కి JOIN ${r.code ?? ""} అని పంపమని.`,
       `✅ Saved. Nothing is sent to that number until they join.\nTell them yourself: send JOIN ${r.code ?? ""} to this number.`) }];
-  }
-  if ((FEED_WORD.test(t) || BEST_WORD.test(t) || t === IB.feed || t === IB.best) && ops.feed) {
-    const best = BEST_WORD.test(t) || t === IB.best;
-    const r = await ops.feed(n, best);
-    if (!r.ok) return [{ text: reasonText(lang, r.reason) }];
-    const rows = (r.posts ?? []).map((x, i) => {
-      const what = x.link ? x.link : x.kind === "photo" ? T(lang, "📸 ఫోటో", "📸 photo") : x.kind === "voice" ? T(lang, "🎤 వాయిస్", "🎤 voice") : x.kind === "video" ? T(lang, "🎥 వీడియో", "🎥 video") : (x.body ?? "");
-      return `${best ? ["🥇", "🥈", "🥉"][i] ?? "•" : "•"} ${x.me ? T(lang, "మీరు", "You") : x.name} · ${T(lang, x.circle_te, x.circle)} · ❤️ ${x.likes}\n${what}`;
-    });
-    const head = best ? T(lang, "🏆 ఈ రోజు బెస్ట్", "🏆 Today's best") : T(lang, "📰 ఫీడ్ · కొత్తవి ముందు", "📰 Feed · newest first");
-    return [{ text: `${head}\n\n${rows.length ? rows.join("\n\n") : T(lang, "ఇంకా ఏమీ లేదు.", "Nothing yet.")}`,
-      buttons: [{ id: best ? IB.feed : IB.best, title: best ? T(lang, "📰 కొత్తవి", "📰 New") : T(lang, "🏆 బెస్ట్", "🏆 Best") }, { id: IB.menu, title: backTitle(lang) }] }];
   }
   if (NO_INVITES.test(t) && ops.optOut) {
     await ops.optOut(n);
