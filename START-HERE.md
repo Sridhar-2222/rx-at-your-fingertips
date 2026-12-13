@@ -24,6 +24,8 @@ past chats. **No passwords or secret values are written here** — only their na
 | **Rx Fingertip** — chemists, distributors, patients, vault (Bharo-Se-Arch look) | https://rx-fingertip.lovable.app | Sridhar-2222/rx-at-your-fingertips | Lovable project "Rx Fingertip" | The main app. Full history in docs/HANDOVER.md |
 | **Karimnagar Auto** — village autos, drivers, ambulance 108/102, no sign-in | https://karimnagar-auto.lovable.app | Sridhar-2222/karimnagar-auto | Lovable project "Karimnagar Auto" (was Rapid Ride) | Uses Rx Fingertip's database. Rules in its AGENTS.md |
 
+**Before ANY deploy, publish or production migration:** follow `docs/ops/DEPLOY-GATE.md` (source on main, checksum, independent review, tests, owner approval). Standalone-app plan awaiting approval: `docs/architecture/2026-12-13-execution-chain-and-standalone-plan.md`.
+
 **All 26 Lovable projects** (which are active, which are archived, IDs, links, dependencies): `docs/register/LOVABLE-PROJECTS.md`. Build only in projects marked ACTIVE there; never edit an archived one.
 
 Domain **bharusearch.com**: wanted for Rx Fingertip, not bought or connected yet.
