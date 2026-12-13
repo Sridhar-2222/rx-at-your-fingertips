@@ -123,6 +123,7 @@ Helpers merge to `main` on green Checks. Only the owner publishes (Lovable Publi
 - Sai Stock is a separate live app on a different Supabase (zpbpacxsmztxtgnvigto) — do not touch.
 
 ## Log (newest first)
+- **2026-12-13 · Claude · Owner: "Yes, use Bharose Jobs in the header".** Jobs naming plan now fully agreed (docs/jobs/SECTOR-NAMING.md). Next: PLAN JOBS-S1 on #743 (header rename + industry setting in the standalone Health Connect app); Lovable edits use credits → owner OK needed.
 - **2026-12-13 · Claude · Owner decided jobs build route: "Shared app. Health jobs app should be shared apps, standalone."** → the standalone Health Connect app becomes the shared jobs app for all industries (SECTOR-NAMING.md). Still open: family name "Bharose Jobs" / header.
 - **2026-12-13 · Claude · Owner decided Hotel's name: "Keep hotel in Telugu. Hotel and food both in Telugu."** → హోటల్ & ఆహారం (SECTOR-NAMING.md). Still open: family name OK, build route.
 - **2026-12-13 · Claude · Jobs naming plan (owner: make Health Jobs part of the universal jobs entity; hotel next).** PROPOSAL docs/jobs/SECTOR-NAMING.md: family "Bharose Jobs · <Industry>", fixed industry codes (health, hotel, office, skilled, drive, daily, craft, arts, sports), HEALTH/HOTEL JOBS words, /jobs/<code> links, HL-/HT- numbers, sector column on rows; Health Connect design as the template. Waiting for owner's 3 decisions. Nothing renamed.
