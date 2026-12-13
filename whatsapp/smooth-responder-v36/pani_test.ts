@@ -45,7 +45,7 @@ Deno.test("pani: tap-only sign-up, one question per screen, ≤3 buttons, ≤10 
   o = (await handlePani(msg("PN_A:daily"), "te", ops))!;
   const t = text(o);
   assert(t.includes("మీ వివరాలు నమోదయ్యాయి") && t.includes("పెయింటింగ్") && t.includes("ప్రతి రోజు"));
-  assert(t.includes("మీకు సరిపోయే పని అవకాశం వచ్చినప్పుడు తెలియజేస్తాము."));
+  assert(t.includes("తర్వాత మళ్లీ \"పని\" అని పంపండి")); // v131-r2: no unverified alert promise
   assertEquals(buttons(o).map((b) => b.id), ["PN_JOBS", "PN_CHANGE"]); // v131: no jobs yet → all work nearby / other work
   assertEquals(db.get("919000000001")?.name, "Ramesh"); // WhatsApp name, never asked
 });
@@ -220,7 +220,7 @@ Deno.test("v129: a worker with a place who changes work is NOT asked name, age, 
   assertEquals(db.get("919000000001")?.work, "carpenter");
   o = (await handlePani(msg("PN_READY"), "te", ops))!;
   assertEquals(buttons(o).map((b) => b.id), ["PN_CHANGE"]);
-  assert(text(o).includes("ఇంకేమీ నొక్కనక్కర్లేదు"));
+  assert(text(o).includes("చూడటానికి")); // v131-r2: no unverified alert promise
 });
 
 Deno.test("v129: a worker with no place yet is still asked the details once", async () => {

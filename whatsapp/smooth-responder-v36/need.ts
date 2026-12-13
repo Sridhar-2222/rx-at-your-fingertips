@@ -182,8 +182,8 @@ export async function handleNeed(m: Inbound, l: Lang, ops: NeedOps): Promise<Out
   const known = knowSkill(t);
   if (known) {
     await ops.skills(n, [known]);
-    return [{ text: T(l, `✅ ${skillName(l, known)} — మీ పనిగా నమోదు చేశాము. దగ్గర్లో ఎవరికైనా కావాలంటే మీకు చెప్తాము.\n\nఊరు ఇవ్వడానికి "పని కావాలి" అని పంపండి.`,
-      `✅ Saved ${skillName("en", known)} as your work. We'll tell you when someone nearby needs it.\n\nSend "I want work" to give your village.`) }];
+    return [{ text: T(l, `✅ ${skillName(l, known)} — మీ పనిగా నమోదు చేశాము. దగ్గర్లో పని చూడటానికి "పని" అని పంపండి.\n\nఊరు ఇవ్వడానికి "పని కావాలి" అని పంపండి.`,
+      `✅ Saved ${skillName("en", known)} as your work. To see work nearby, send "work".\n\nSend "I want work" to give your village.`) }];
   }
   const sk = SKILL_TAP.exec(t);
   const direct = sk && SKILLS.some((s) => s.id === sk[1]) ? sk[1] : needSkillOf(t);

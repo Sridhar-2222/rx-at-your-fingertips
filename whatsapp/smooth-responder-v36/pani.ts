@@ -169,8 +169,8 @@ const availAsk = (l: Lang): Out => ({
 const place = (l: Lang, me: PnMe) => (me.village ? [me.village, me.area].filter(Boolean).join(", ") : null) ?? (me.has_loc ? T(l, "📍 మీ లొకేషన్", "📍 Your location") : "—");
 const savedOut = (l: Lang, me: PnMe): Out => ({
   text: T(l,
-    `✅ మీ వివరాలు నమోదయ్యాయి\n\n${me.name ? `👤 ${me.name}${me.age ? ` · ${me.age} ఏళ్ళు` : ""}\n` : ""}🛠️ పని: ${me.category ? `${catName(l, me.category)} · ${me.detail ?? ""}` : workName(l, me.work)}\n📍 ఊరు: ${place(l, me)}\n🗓️ ఎప్పుడు: ${availName(l, me.avail)}\n\nమీకు సరిపోయే పని అవకాశం వచ్చినప్పుడు తెలియజేస్తాము.`,
-    `✅ Your details are saved\n\n🛠️ Work: ${me.category ? `${catName(l, me.category)} · ${me.detail ?? ""}` : workName(l, me.work)}\n📍 Village: ${place(l, me)}\n🗓️ When: ${availName(l, me.avail)}\n\nWe will tell you when a suitable job comes.`),
+    `✅ మీ వివరాలు నమోదయ్యాయి\n\n${me.name ? `👤 ${me.name}${me.age ? ` · ${me.age} ఏళ్ళు` : ""}\n` : ""}🛠️ పని: ${me.category ? `${catName(l, me.category)} · ${me.detail ?? ""}` : workName(l, me.work)}\n📍 ఊరు: ${place(l, me)}\n🗓️ ఎప్పుడు: ${availName(l, me.avail)}\n\nకొత్త పని అవకాశాలు చూడటానికి తర్వాత మళ్లీ "పని" అని పంపండి.`,
+    `✅ Your details are saved\n\n🛠️ Work: ${me.category ? `${catName(l, me.category)} · ${me.detail ?? ""}` : workName(l, me.work)}\n📍 Village: ${place(l, me)}\n🗓️ When: ${availName(l, me.avail)}\n\nTo see new work later, send "work" again.`),
   buttons: [{ id: PB.jobs, title: T(l, "💼 పని అవకాశాలు", "💼 Jobs") }, { id: PB.none, title: T(l, "🙅 ఈరోజు పని వద్దు", "🙅 No work today") }],
 });
 export const homeOut = (l: Lang, me: PnMe): Out => ({
@@ -180,19 +180,21 @@ export const homeOut = (l: Lang, me: PnMe): Out => ({
     { id: PB.change, title: T(l, "🔁 పని రకం మార్చు", "🔁 Change work") }],
 });
 const readyOut = (l: Lang): Out => ({
-  text: T(l, "✅ సరే. మీరు ఈరోజు పనికి అందుబాటులో ఉన్నట్లు నమోదు చేశాము.\n\n🔔 దగ్గర్లో ఎవరైనా పనివారు కావాలని అడగగానే ఇక్కడికే message వస్తుంది. ఇంకేమీ నొక్కనక్కర్లేదు.",
-    "✅ OK. We noted that you are available for work today.\n\n🔔 When someone nearby needs a worker, a message comes here. Nothing more to tap."),
+  text: T(l, "✅ సరే. మీరు ఈరోజు పనికి అందుబాటులో ఉన్నట్లు నమోదు చేశాము.\n\n🔁 దగ్గర్లో పని చూడటానికి “పని” అని పంపండి.",
+    "✅ OK. We noted that you are available for work today.\n\n🔁 To see work nearby, send “work”."),
   buttons: [{ id: PB.change, title: T(l, "🔁 పని రకం మార్చు", "🔁 Change work") }],
 });
 const jobsOut = (l: Lang): Out => ({
-  text: T(l, "💼 ఇప్పుడు మీ దగ్గర్లో పని alert ఇంకా లేదు. వచ్చిన వెంటనే ఇక్కడికే message వస్తుంది.",
-    "💼 No matching job in your area yet. We will tell you as soon as one comes."),
+  text: T(l, "💼 ఇప్పుడు మీ దగ్గర్లో పని ఇంకా లేదు. తర్వాత మళ్లీ “పని” అని పంపి చూడండి.",
+    "💼 No work in your area yet. Please check again later: send “work”."),
   buttons: [{ id: PB.ready, title: T(l, "✅ ఈరోజు రెడీ", "✅ Ready today") }, { id: PB.change, title: T(l, "🔁 పని రకం మార్చు", "🔁 Change work") }],
 });
 /** v131: no open request of this work type near the worker. One honest line, then "all work nearby" or another type. */
 const noJobsOut = (l: Lang, w: Work): Out => ({
-  text: T(l, `💼 ${workName(l, w)}: ఇప్పుడు మీ దగ్గర్లో ఈ పని కోసం ఎవరూ అడగలేదు.\n\n🔔 ఎవరైనా అడగగానే ఇక్కడికే message వస్తుంది.`,
-    `💼 ${workName(l, w)}: nobody near you has asked for this work yet.\n\n🔔 When someone asks, a message comes here.`),
+  // v131-r2 (supervisor #7673948713): no alert promise — alerts reach only workers active in the last 24 h and are not yet
+  // verified live, so the worker is told to check again.
+  text: T(l, `💼 ${workName(l, w)}: ఇప్పుడు మీ దగ్గర్లో ఈ పని కోసం ఎవరూ అడగలేదు.\n\n🔁 తర్వాత మళ్లీ "పని" అని పంపి చూడండి.`,
+    `💼 ${workName(l, w)}: nobody near you has asked for this work yet.\n\n🔁 Please check again later: send "work".`),
   buttons: [{ id: PB.jobs, title: T(l, "👀 దగ్గర్లో అన్ని పనులు", "👀 All work nearby") }, { id: PB.change, title: T(l, "🔁 వేరే పని", "🔁 Other work") }],
 });
 /** v131 (owner, 13 Dec 2026): after the work type, a registered worker sees the open jobs of that type near them. */
