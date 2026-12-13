@@ -39,6 +39,8 @@ const LEGACY_ROWS: Record<string, [string, string, string, string, string]> = {
 export const HOME_ROWS: Record<string, [string, string, string, string]> = {
   // v119 (owner, 12 Dec 2026): first row — workers see their door before every other role.
   "hm.r.worker": ["👷 నాకు పని కావాలి", "👷 I want work", "రోజు కూలీ పని: నొక్కితే చాలు", "Daily work: just tap"],
+  // v120 (owner, 12 Dec 2026): people who need a worker, right under the workers' row.
+  "hm.r.needworker": ["🙋 పనివారు కావాలి", "🙋 I need a worker", "ప్లంబర్, ఎలక్ట్రీషియన్, కూలీ…", "Plumber, electrician, labour…"],
   // v87 (owner, 5 Dec 2026: "the WhatsApp role selection menu does not visibly provide a Chemist option"): first row.
   "hm.r.chemist": ["💊 కెమిస్ట్ AI", "💊 Chemist AI", "మీ షాప్ డెస్క్: యజమాని, ఉద్యోగులు", "Your shop desk: owner and staff"],
   // v104 (owner, 7 Dec 2026, issue #682 one loop: "every function opens with a button named after it"): a patient's row —
@@ -83,9 +85,12 @@ const ROLE_NAMES: Record<string, string[]> = {
   "hm.r.business": ["business", "బిజినెస్", "my business", "నా బిజినెస్"],
   "hm.r.mychemist": ["my chemist", "mychemist", "నా కెమిస్ట్", "నా మెడికల్ షాప్"],
   "hm.r.youth": ["youth", "circles", "youth circle", "యువత", "సర్కిల్స్"],
-  "hm.r.worker": ["i want work", "want work", "daily work", "నాకు పని కావాలి", "పని కావాలి", "కూలీ పని",
-    "job seeker", "jobseeker", "job", "jobs", "ఉద్యోగార్థి", "ఉద్యోగం కావాలి", "ఉద్యోగాలు / పని కొరకు", "ఉద్యోగాలు/పని కొరకు",
-    "मुझे काम चाहिए", "काम चाहिए", "work"],
+  "hm.r.needworker": ["need worker", "need a worker", "i need a worker", "పనివారు కావాలి", "పని అవసరం", "मजदूर चाहिए"],
+  "hm.r.worker": ["i want work", "want work", "daily work", "worker", "నాకు పని కావాలి", "పని కావాలి", "కూలీ పని", "పనివారు",
+    "ఉద్యోగాలు / పని కొరకు", "ఉద్యోగాలు/పని కొరకు", "मुझे काम चाहिए", "काम चाहिए", "work"],
+  // v126 (owner, 12 Dec 2026: page and bot menu the same): job seekers have their own row.
+  "hm.r.job": ["job seeker", "jobseeker", "job", "jobs", "i want a job", "ఉద్యోగార్థి", "ఉద్యోగం కావాలి"],
+  "hm.r.bizopp": ["business opportunities", "business opportunity", "వ్యాపార అవకాశాలు", "వ్యాపార అవకాశం"],
 };
 /** "Hi <name>" → the Hi-list row id it stands for, else null. Emoji and end marks are ignored. */
 export function roleFromWords(text: string | undefined | null): string | null {
@@ -94,7 +99,7 @@ export function roleFromWords(text: string | undefined | null): string | null {
   const rest = t.replace(GREETING, "").replace(/\p{Extended_Pictographic}|\uFE0F/gu, "").replace(/[.!?।,]+$/u, "").replace(/\s+/g, " ").trim().toLowerCase();
   if (!rest) return null;
   if (isChemAi(rest)) return CHEM_AI_ROW in HOME_ROWS ? CHEM_AI_ROW : null;
-  for (const [id, names] of Object.entries(ROLE_NAMES)) if (id in HOME_ROWS && names.includes(rest)) return id;
+  for (const [id, names] of Object.entries(ROLE_NAMES)) if ((id in HOME_ROWS || id in WORK_ROWS) && names.includes(rest)) return id;
   return null;
 }
 /** v89 (owner, 5 Dec 2026: "create all"): each role's own picture on top of its screen button (public files in /posters; no personal data). */
@@ -104,7 +109,7 @@ export const ROLE_POSTER: Record<string, string> = {
 };
 export const posterUrl = (id: string): string | undefined => (ROLE_POSTER[id] ? `${LIVE_APP}/posters/${ROLE_POSTER[id]}.jpg` : undefined);
 /** v116: rows answered inside the chat (no page, no screen button). */
-export const CHAT_ROWS = new Set(["hm.r.worker"]);
+export const CHAT_ROWS = new Set(["hm.r.worker", "hm.r.needworker"]);
 /** The role's screen button (null for an unknown id, or a driver-only role that has no page path). */
 export function roleScreen(id: string, lang: Lang, _appUrl?: string): Out[] | null {
   const r = ROLE_SCREENS[id];
@@ -113,11 +118,36 @@ export function roleScreen(id: string, lang: Lang, _appUrl?: string): Out[] | nu
   return [{ text: T(lang, `${r.label[0]} తెరవండి. అన్ని పనులు ఇక్కడే.`, `Open the ${r.label[1]}. All the work happens there.`), cta: { button: T(lang, r.label[0], r.label[1]).slice(0, 20), url: base + r.path, ...(posterUrl(id) ? { image: posterUrl(id) } : {}) } }];
 }
 
-/** The Hi message: who are you? One native list of roles. */
+/** v125 (owner, 12 Dec 2026: "only menu that is related to employee, professional, non-skilled work, business and emergency";
+ *  "take decision independently"): the Hi list shows only work, business and emergency. "full" brings the old list back
+ *  (every row above is kept). Typed words for the other services (TEMPLE, CHEMIST, …) still work; they are only off the list. */
+export const MENU_MODE: "work" | "full" = "work";
+export const WORK_ROWS: Record<string, [string, string, string, string]> = {
+  "hm.r.worker": ["👷 నాకు పని కావాలి", "👷 I want work", "కూలీ, రోజు పని: నొక్కితే చాలు", "Daily / labour work: just tap"],
+  "hm.r.job": ["🎓 ఉద్యోగం కావాలి", "🎓 I want a job", "చదువుతో / ప్రొఫెషనల్ ఉద్యోగం", "Qualified or professional job"],
+  "hm.r.needworker": HOME_ROWS["hm.r.needworker"],
+  "hm.r.employer": ["🏢 ఉద్యోగం ఇస్తాను", "🏢 I give jobs", "ఉద్యోగం పోస్ట్ చేయండి", "Post a job"],
+  "hm.r.business": HOME_ROWS["hm.r.business"],
+  // v126 (owner, 12 Dec 2026: "make sure business opportunities. Mention it"): shown now, honestly marked coming soon.
+  "hm.r.bizopp": ["💡 వ్యాపార అవకాశాలు", "💡 Biz opportunities", "కొనేవారు, అమ్మేవారు, భాగస్వాములు", "Buyers, sellers, partners"],
+  "hm.sos": ["🚨 అత్యవసరం", "🚨 Emergency", "108 అంబులెన్స్, పోలీస్, ఫైర్", "108 ambulance, police, fire"],
+};
+/** v126: business opportunities is not built yet: say so plainly and point to what works today. */
+export const bizOppOut = (lang: Lang): Out => ({ text: T(lang,
+  "💡 వ్యాపార అవకాశాలు త్వరలో వస్తున్నాయి: కొనేవారు, అమ్మేవారు, భాగస్వాములు ఒకరినొకరు కలుసుకునే చోటు.\n\nఇప్పటికి మీ షాప్ / బిజినెస్ కోసం 'Hi business' పంపండి. మెనూ కోసం Hi పంపండి.",
+  "💡 Business opportunities is coming soon: a place where buyers, sellers and partners meet.\n\nFor now, send 'Hi business' for your shop or business. Send Hi for the menu.") });
+
+/** v125: emergency numbers only (national numbers; nothing stored, nothing asked). */
+export const sosOut = (lang: Lang): Out => ({ text: T(lang,
+  "🚨 అత్యవసరం — వెంటనే call చేయండి:\n\n🚑 అంబులెన్స్: 108\n🤰 తల్లి-బిడ్డ అంబులెన్స్: 102\n👮 పోలీస్: 100\n🔥 ఫైర్: 101\n📞 అన్నింటికీ ఒకటే: 112\n👩 మహిళల సహాయం: 181\n\nనంబర్ మీద నొక్కితే call అవుతుంది.",
+  "🚨 Emergency — call now:\n\n🚑 Ambulance: 108\n🤰 Mother & child ambulance: 102\n👮 Police: 100\n🔥 Fire: 101\n📞 All emergencies: 112\n👩 Women helpline: 181\n\nTap a number to call.") });
+
+/** The Hi message: one native list. */
 export function homeMenu(lang: Lang): Out[] {
+  const rows = MENU_MODE === "work" ? WORK_ROWS : HOME_ROWS;
   return [{
-    text: T(lang, "నమస్తే 🙏\nమీకు ఏది కావాలి? ఒకటి ఎంచుకోండి, దాని స్క్రీన్ తెరుస్తాం.", "Hello 🙏\nWhat do you need? Pick one and we open its screen."),
-    list: { button: T(lang, "పాత్ర ఎంచుకోండి", "Pick your role"), rows: Object.entries(HOME_ROWS).map(([id, r]) => ({
+    text: T(lang, "నమస్తే 🙏\nమీకు ఏది కావాలి? ఒకటి ఎంచుకోండి.", "Hello 🙏\nWhat do you need? Pick one."),
+    list: { button: T(lang, "ఎంచుకోండి", "Choose"), rows: Object.entries(rows).map(([id, r]) => ({
       id, title: T(lang, r[0], r[1]).slice(0, 24), description: T(lang, r[2], r[3]).slice(0, 72) })) },
   }];
 }
