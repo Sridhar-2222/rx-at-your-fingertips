@@ -17,7 +17,7 @@ Preview link: `https://id-preview--<id>.lovable.app`. Source code of every proje
 | Product | Lovable project | ID | Live address | Code | Depends on / linked from |
 | --- | --- | --- | --- | --- | --- |
 | Rx Fingertip — main app (chemist Rx Desk, distributor, patient, temple, jobs, seva, vault, role apps) | Rx Fingertip | f3e49536-7326-4203-921e-1eb222f08bb1 | https://rx-fingertip.lovable.app | Sridhar-2222/rx-at-your-fingertips (main) | Supabase fsftbvchnifshndssowe; WhatsApp bot v119 (21 links); push timer `rxf-push-reminders`; all role-app manifests (docs/role-apps.md) |
-| Bharose AI Store (Vault) standalone | Fingertip Vault app v3 | 452e4dc9-bf6f-4abe-a79e-3ae8a30f3383 | https://fingertip-vault.lovable.app | same repo (remix; `src/lib/vault-app.ts` switches by host) | Same database; WhatsApp bot v119 links it; Supabase Auth redirect `https://fingertip-vault.lovable.app/**` |
+| Bharose AI Store (Vault) standalone | Fingertip Vault app v3 | 452e4dc9-bf6f-4abe-a79e-3ae8a30f3383 | https://fingertip-vault.lovable.app | remix of the main repo, **NOT synced: last code 29 Nov** | Same database; Supabase Auth redirect `https://fingertip-vault.lovable.app/**`; the bot only accepts it as an own host (chatonly.ts OWN_HOSTS), it sends no one there. See execution chain below |
 | Karimnagar Auto — village autos, 108/102 | Karimnagar Auto | 829e4280-a103-4599-8954-be481ce2a1f4 | https://karimnagar-auto.lovable.app | Sridhar-2222/karimnagar-auto | Same database; WhatsApp bot v119 (`kajoin.ts` KA_APP); START-HERE |
 | Health Jobs (Karimnagar) | Karimnagar Health Connect | 7fdd0872-8b65-4b19-a56f-02eb179d3592 | https://karimnagar-health-connect.lovable.app | (Lovable only) | WhatsApp bot v119 default `HJ_APP_URL` in handler.ts. Main app also has /jobzone — merge is a later owner decision |
 | Rx Fingertip Care — dose & diet (ChatGPT lane) | Dose And Diet Companion | 35674430-10c5-46f5-967f-885fcb4bcf13 | published | rx-fingertip-care | Same PIN gate planned (HANDOVER task 12) |
@@ -66,6 +66,20 @@ person saved still opens. Unpublishing them is a separate owner decision.
   stock-book/import/moves/records/report/review, expiry-register, today, purchase-invoice, rx-reading, photo-*.
 - Android wrapper `android-rx-desk/` (Capacitor, `com.rxfingertip.rxdesk`), APK from the GitHub workflow.
 
+## Execution chain check (13 Dec 2026, ~10:00 UTC)
+| Link in the chain | Found | Verdict |
+| --- | --- | --- |
+| GitHub main | `e8a68399` (#806) | source of truth |
+| Lovable "Rx Fingertip" latest commit | `e8a68399` (list_edits) | **in sync with main** |
+| Live https://rx-fingertip.lovable.app | serves code of `adf1119d` (#804, 12 Dec 18:31 UTC): has the Temple "సమీక్షలో" text, lacks #805 My tools groups | **one app change behind** (#805 not published yet). Not an old version |
+| Live https://fingertip-vault.lovable.app | separate remix project, last edit 29 Nov | **stale 2 weeks**; main app /vault is current. Owner: keep (and re-sync) or archive |
+| Lovable drafts on "Rx Fingertip" | 2 open drafts from 18 Nov ("Feature checks index", "Refresh feature checks index") | old; never merge them. Owner may reject |
+| Live WhatsApp bot | edge function smooth-responder v191 = loader; runs code `v129_b64` from table `bot_code_store` (12 Dec 17:20 UTC) | **repo has bundles only up to v119** (whatsapp/smooth-responder-v36/bundle). v120–v129 were deployed from source not stored as bundles on main. Source on main sends people only to rx-fingertip.lovable.app, plus Karimnagar Auto (kajoin.ts), Health Connect (`HJ_APP_URL` default) and the hotel app `fingertip-easy-hotel.sridharrenukunta91.chatgpt.site` (bot.ts, ChatGPT-hosted). No archived project is linked |
+| Other WhatsApp functions | ride-whatsapp v22, temple-whatsapp-router v10, temple-card v6, pilot-access v45 (retired, 410) | no app links to old projects |
+| Android Rx Desk app | capacitor `server.url` = https://rx-fingertip.lovable.app/rx-desk | follows the live site |
+| Browser cache / service worker | public/sw.js: pages always from network, only hashed /assets/ files cached, old caches deleted on update | **cannot show old screens while online**; offline shows an offline page |
+| GitHub branches | 674 branches on origin; Lovable builds only from main | old branches are harmless unless a session works on one: always branch from latest main |
+
 ## Remaining work
 1. **Owner:** create the folder "Archive — Old App Link Library" in Lovable (the Lovable connector has no
    create-folder action) and drag any one archive project into it. A session then moves the other 14 with one call.
@@ -73,3 +87,7 @@ person saved still opens. Unpublishing them is a separate owner decision.
 3. Later: move bot `HJ_APP_URL` to the main app /jobzone if Health Jobs is merged; drop the unused
    `POCKETKEEPER_URL` once Pocketkeeper is decided.
 4. Optional, owner decision: unpublish the 4 published archive copies.
+5. Publish the main project so live = main (#805).
+6. Bot: every deploy must also commit its bundle (vNNN.js/.b64) to main, so GitHub holds what is live (now v129 live, v119 in repo).
+7. Decide fingertip-vault.lovable.app (stale since 29 Nov): archive, or re-sync it from main.
+8. Optional: reject the 2 old Lovable drafts from 18 Nov.
