@@ -517,9 +517,9 @@ function Lm(e){if(Im.test(e))return"licence";if(Am.test(e))return"id";let t=qs(e
 4\uFE0F⃣ 📝 Photo of handwritten details
 (name, job, qualification, experience, town, salary)
 Google AI reads them. Send 0 to stop.`)}function Rm(e,t){return[ee(t,"📄 మీ రెజ్యూమ్ PDF లేదా ఫోటో ఇప్పుడు పంపండి (📎 నొక్కి).","📄 Send your resume PDF or photo now (tap 📎)."),ee(t,"🎤 మైక్ బటన్ నొక్కి పట్టుకుని మీ పేరు, ఉద్యోగం, చదువు, అనుభవం, ఊరు, జీతం చెప్పండి.",
-"🎤 Hold the mic button and say your name, job, qualification, experience, town and salary."),ee(t,"⌨\uFE0F ఒకే మెసేజ్\u200Cలో టైప్ చేయండి. ఉదా: రవి, GNM నర్స్, 3 సంవత్సరాలు, కరీంనగర్, 15000","⌨\uFE0F Type it in one message. e.g. Ravi, GNM nurse, 3 years, Karimnagar, 15000"),ee(t,"📝 కాగితంపై మీ వివరాల\
-ు రాసి, దాని ఫోటో పంపండి (📷 నొక్కి).","📝 Write your details on paper and send a photo of it (tap 📷).")][e-1]}var Et=e=>e&&e.trim()?e.trim():"—";function yo(e,t){let r=e.experience_years===null?"—":`${e.experience_years}`;return[ee(t,"📋 *మీ వివరాలు*","📋 *Your details*"),`👤 ${Et(e.name)}`,`💼 ${Et(e.title)}`,
-`🎓 ${Et(e.qualification)}`,ee(t,`⏳ అనుభవం: ${r} సం.`,`⏳ Experience: ${r} yrs`),`🏢 ${Et(e.past_work)}`,`🛠 ${Et(e.skills)}`,`📍 ${Et(e.town)}`,`💰 ${Et(e.expected_salary)}`,`🕐 ${Et(e.shift)}`,`🗣 ${Et(e.languages)}`,"",ee(t,`సరైనవేనా?
+"🎤 Hold the mic button and say your name, job, qualification, experience, town and salary."),ee(t,"⌨\uFE0F ఒకే మెసేజ్\u200Cలో టైప్ చేయండి. ఉదా: రవి, GNM నర్స్, 3 సంవత్సరాలు, హుజూరాబాద్, 15000","⌨\uFE0F Type it in one message. e.g. Ravi, GNM nurse, 3 years, Huzurabad, 15000"),ee(t,"📝 కాగితంపై మీ వ\
+ివరాలు రాసి, దాని ఫోటో పంపండి (📷 నొక్కి).","📝 Write your details on paper and send a photo of it (tap 📷).")][e-1]}var Et=e=>e&&e.trim()?e.trim():"—";function yo(e,t){let r=e.experience_years===null?"—":`${e.experience_years}`;return[ee(t,"📋 *మీ వివరాలు*","📋 *Your details*"),`👤 ${Et(e.name)}`,`💼 ${Et(
+e.title)}`,`🎓 ${Et(e.qualification)}`,ee(t,`⏳ అనుభవం: ${r} సం.`,`⏳ Experience: ${r} yrs`),`🏢 ${Et(e.past_work)}`,`🛠 ${Et(e.skills)}`,`📍 ${Et(e.town)}`,`💰 ${Et(e.expected_salary)}`,`🕐 ${Et(e.shift)}`,`🗣 ${Et(e.languages)}`,"",ee(t,`సరైనవేనా?
 1 – అవును ✅
 2 – మళ్ళీ పంపుతాను ✏\uFE0F`,`Is this correct?
 1 – Yes ✅
@@ -1269,10 +1269,10 @@ y_doctor_rmo",te:"డ్యూటీ డాక్టర్",en:"Duty doctor (RMO
 {te:"ఆసుపత్రి",en:"Hospital"}],[/^(pharmacy|ఫార్మసీ|फार्मेसी)$/iu,{group:"pharmacy_staff",te:"ఫార్మసీ",en:"Pharmacy"}]],Nf=e=>e.trim().replace(/[.!?।]+$/u,"").replace(/\s+/g," ");function Lc(e){let t=Nf(e??"");if(!t||t.length>40)return null;for(let[r,n]of vc)if(r.test(t))return n;if(Oc.test(t)){let r=t.replace(Oc,"");for(let[n,i]of[...vc,
 ...Cf])if(n.test(r))return i}return null}function Rc(e,t){let r=e.replace(/\/+$/,"");return t?.role?`${r}/jobs?role=${encodeURIComponent(t.role)}`:t?.group?`${r}/jobs?group=${encodeURIComponent(t.group)}`:`${r}/jobs`}function Ri(e,t){return!t||!/^[A-Z2-9]{24}$/.test(t)?e:`${e}${e.includes("?")?"&":"?"}wl=${t}`}function Vo(e,t,r,n){let i=Ri("x",n)!=="x"?{te:"ఈ బటన్ నొక్కితే లాగిన్ అయ్యే తెరుచుకుంటు\
 ంది (15 నిమిషాలు).",en:"This button opens it with you already logged in (15 minutes)."}:{te:"లాగిన్ వాట్సాప్\u200Cతోనే, పాస్\u200Cవర్డ్ లేదు.",en:"Log in with WhatsApp, no password."},o=r?Lt(e,`${r.te} ఉద్యోగాలు`,`${r.en} jobs`):Lt(e,"ఆసుపత్రి, క్లినిక్, ఫార్మసీ ఉద్యోగాలు",
-"Hospital, clinic and pharmacy jobs");return{text:Lt(e,`🏥 భరోసే హెల్త్ జాబ్స్ · కరీంనగర్
+"Hospital, clinic and pharmacy jobs");return{text:Lt(e,`🏥 భరోసే హెల్త్ జాబ్స్
 ${o} ఇక్కడ చూడండి. ${i.te}
 
-ఇక్కడే చాట్\u200Cలో జాబ్ కార్డ్ కావాలంటే HEALTH JOBS పంపండి.`,`🏥 Bharose Health Jobs · Karimnagar
+ఇక్కడే చాట్\u200Cలో జాబ్ కార్డ్ కావాలంటే HEALTH JOBS పంపండి.`,`🏥 Bharose Health Jobs
 See ${o.charAt(0).toLowerCase()}${o.slice(1)} here. ${i.en}
 
 To make your job card here in chat, send HEALTH JOBS.`),cta:{button:Lt(e,"భరోసే హెల్త్ జాబ్స్","Bharose Health Jobs"),url:Ri(Rc(t,r),n)}}}function Zo(e,t,r){return{text:Lt(e,"🏥 ఆసుపత్రి / క్లినిక్ / ఫార్మసీ సిబ్బంది కావాలా? భరోసే హెల్త్ జాబ్స్\u200Cలో ఉద్యోగం పోస్ట్ చేయండి.",

@@ -89,8 +89,8 @@ export function bharoseJobsOut(l: Lang, base: string, tg?: Target | null, wl?: s
   const what = tg ? T(l, `${tg.te} ఉద్యోగాలు`, `${tg.en} jobs`) : T(l, "ఆసుపత్రి, క్లినిక్, ఫార్మసీ ఉద్యోగాలు", "Hospital, clinic and pharmacy jobs");
   return {
     text: T(l,
-      `🏥 భరోసే హెల్త్ జాబ్స్ · కరీంనగర్\n${what} ఇక్కడ చూడండి. ${signIn.te}\n\nఇక్కడే చాట్‌లో జాబ్ కార్డ్ కావాలంటే HEALTH JOBS పంపండి.`,
-      `🏥 Bharose Health Jobs · Karimnagar\nSee ${what.charAt(0).toLowerCase()}${what.slice(1)} here. ${signIn.en}\n\nTo make your job card here in chat, send HEALTH JOBS.`),
+      `🏥 భరోసే హెల్త్ జాబ్స్\n${what} ఇక్కడ చూడండి. ${signIn.te}\n\nఇక్కడే చాట్‌లో జాబ్ కార్డ్ కావాలంటే HEALTH JOBS పంపండి.`,
+      `🏥 Bharose Health Jobs\nSee ${what.charAt(0).toLowerCase()}${what.slice(1)} here. ${signIn.en}\n\nTo make your job card here in chat, send HEALTH JOBS.`),
     cta: { button: T(l, "భరోసే హెల్త్ జాబ్స్", "Bharose Health Jobs"), url: withWl(jobsUrl(base, tg), wl) },
   };
 }

@@ -71,7 +71,7 @@ export function howTo(n: number, l: Lang): string {
   return [
     T(l, "📄 మీ రెజ్యూమ్ PDF లేదా ఫోటో ఇప్పుడు పంపండి (📎 నొక్కి).", "📄 Send your resume PDF or photo now (tap 📎)."),
     T(l, "🎤 మైక్ బటన్ నొక్కి పట్టుకుని మీ పేరు, ఉద్యోగం, చదువు, అనుభవం, ఊరు, జీతం చెప్పండి.", "🎤 Hold the mic button and say your name, job, qualification, experience, town and salary."),
-    T(l, "⌨️ ఒకే మెసేజ్‌లో టైప్ చేయండి. ఉదా: రవి, GNM నర్స్, 3 సంవత్సరాలు, కరీంనగర్, 15000", "⌨️ Type it in one message. e.g. Ravi, GNM nurse, 3 years, Karimnagar, 15000"),
+    T(l, "⌨️ ఒకే మెసేజ్‌లో టైప్ చేయండి. ఉదా: రవి, GNM నర్స్, 3 సంవత్సరాలు, హుజూరాబాద్, 15000", "⌨️ Type it in one message. e.g. Ravi, GNM nurse, 3 years, Huzurabad, 15000"),
     T(l, "📝 కాగితంపై మీ వివరాలు రాసి, దాని ఫోటో పంపండి (📷 నొక్కి).", "📝 Write your details on paper and send a photo of it (tap 📷)."),
   ][n - 1]!;
 }

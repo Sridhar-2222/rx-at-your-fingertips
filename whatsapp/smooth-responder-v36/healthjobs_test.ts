@@ -76,3 +76,12 @@ Deno.test("v132 one-tap: 'already logged in' is said only when the link carries 
   assert(/Log in with WhatsApp, no password/.test(bharoseJobsOut("en", HJ_APP_DEFAULT).text!));
   assert(/లాగిన్ అయ్యే తెరుచుకుంటుంది/.test(bharoseJobsOut("te", HJ_APP_DEFAULT, null, W).text!));
 });
+
+Deno.test("v132: Bharose Health Jobs replies never say Karimnagar (owner, 13 Dec 2026)", () => {
+  const W = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+  for (const l of ["en", "te"] as const) {
+    for (const o of [bharoseJobsOut(l, HJ_APP_DEFAULT), bharoseJobsOut(l, HJ_APP_DEFAULT, null, W), healthEmployerOut(l, HJ_APP_DEFAULT), appAlsoOut(l, HJ_APP_DEFAULT), loginOut(l)]) {
+      assert(!/karimnagar|కరీంనగర్/i.test(`${o.text} ${o.cta?.button ?? ""}`), o.text);
+    }
+  }
+});
