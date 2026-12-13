@@ -33,7 +33,7 @@ The owner's approval is needed for every production deployment, migration and pu
 
 | Part | Live | Detail | Rollback |
 | --- | --- | --- | --- |
-| WhatsApp bot | **v108** (v107 + Hi opens the list of every role; deployed by the Coordinator session 10 Dec 2026 ~10:40 IST on the owner's order "Now I am making you a coordinator. Go ahead, do everything required") | smooth-responder version 168; CODE_ID v108_b64; sha d14cc1ff…66fb; client "Xg"; row loaded by pg_net from commit 343c38f raw file, md5 19d91185… checked; live 403/401/403 | v107: v107_b64, 4eb628d4…6f7a, "bg" (version 167) |
+| WhatsApp bot | **v131-r2** (PR #818 merged, deployed 13 Dec 2026 evening IST on the owner's "Deploy 818 only"; smooth-responder version 193; bundle v131_b64, md5 45278a89…; rollback v130_b64 / 61dcdbf5… / gy) | worker board + "పనివారు కావాలి" need flow; unverified alert promise removed | owner (direct) | rollback as above |
 | App (Lovable) | main 4c21f08 (PR #701 one loop; also carries SX batch 4 #700, BX #697, docs #702, security #703) | Lovable deployment 77332664-c889-547a-9c1b-a4aad8e28fad, 7 Dec ~18:45 IST, published right after c8eb7a2d (main 1321508c); live bundle index-CJQSimeH.js checked 18:55 IST. Same commit published again ~18:50 IST as deployment 716a7f2a (Jobs / architecture session, owner "publish"); masked PIN bar checked live | Previous deployment c8eb7a2d (SX session) |
 
 ## Conflicts found (7 Dec 2026)
