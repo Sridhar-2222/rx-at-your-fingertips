@@ -24,7 +24,7 @@ Each row has a fixed short **code** (never changes, used in data and links) and 
 | code | English | Telugu | Emoji | Status |
 |---|---|---|---|---|
 | `health` | Health | ఆరోగ్యం (ఆసుపత్రి ఉద్యోగాలు) | 🏥 | LIVE web app (Karimnagar Health Connect) |
-| `hotel` | Hotel & food | హోటల్ & ఆహారం | 🍽️ | next (owner's example) |
+| `hotel` | Hotel & food | హోటల్ & ఆహారం (owner OK 13 Dec: both words in Telugu) | 🍽️ | next (owner's example) |
 | `office` | Qualified / office | చదువుతో ఉద్యోగాలు | 🎓 | bot menu only |
 | `skilled` | Skilled trades | నైపుణ్య పనులు | 🔧 | bot menu only |
 | `drive` | Driving & delivery | డ్రైవింగ్ & డెలివరీ | 🚗 | bot menu only |
@@ -58,7 +58,7 @@ Old numbers (JB-1, PA-SHR) keep working; new ones get the industry letters.
 
 ## 5. Owner decisions needed
 1. OK the family name **Bharose Jobs · <Industry>** (and replacing "BharoSearch" in the header)?
-2. Hotel's Telugu name: "హోటల్ & ఆహారం" or another?
+2. ~~Hotel's Telugu name~~ DECIDED 13 Dec (owner: "Keep hotel in Telugu. Hotel and food both in Telugu."): **హోటల్ & ఆహారం**.
 3. Build route: grow the existing Health Connect app into the shared template (recommended: one app to keep), or
    build the template inside the main app's /jobzone?
 
