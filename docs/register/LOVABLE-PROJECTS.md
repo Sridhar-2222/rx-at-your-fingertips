@@ -59,7 +59,7 @@ person saved still opens. Unpublishing them is a separate owner decision.
 - Lives inside **Rx Fingertip** (not a separate project). Home `/rx-desk` (buttons: Patient Connect, shop stock,
   stock records, purchase invoice, shortages, patient orders, talk). `RX_DESK_OPEN = true`, `BOT_ONLY = true`
   (src/lib/bot-only.ts): Rx Desk, /talk and chemist screens open; /learn and /doctors stay WhatsApp-only.
-- 33 Rx Desk routes `src/routes/_authenticated/rx-desk*.tsx`; quadrant entries in `src/lib/chemist-quadrants.ts`
+- 24 Rx Desk routes `src/routes/_authenticated/rx-desk*.tsx`; quadrant entries in `src/lib/chemist-quadrants.ts`
   (walk-in, reach-out, stock-now, stock-in, income, spend, my-tools + my-network on one page). My tools grouped into
   4 sections (PR #805, `src/lib/my-tools-groups.ts`).
 - Chemist screens: orders, patient-orders, shortages (to be rebuilt fresh — HANDOVER task 13, waiting), simple,
