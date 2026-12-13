@@ -1,6 +1,6 @@
 # Bharose Jobs — one jobs app, many industries (naming plan)
 
-Status: **PROPOSAL, waiting for the owner's OK.** No code, bot text or data renamed yet.
+Status: **AGREED by the owner, 13 Dec 2026 (all 3 decisions below).** No code, bot text or data renamed yet; each build slice goes as its own PLAN.
 Owner, 13 Dec 2026: "we have to make it part of the universal jobs entity. Tomorrow we want to create another job
 profile for other industry. Suppose hotel, it will be difficult to distinguish… plan a name so that in future we can
 edit and add more."
@@ -57,7 +57,7 @@ Old numbers (JB-1, PA-SHR) keep working; new ones get the industry letters.
   and its own colour accent; everything else is shared.
 
 ## 5. Owner decisions needed
-1. OK the family name **Bharose Jobs · <Industry>** (and replacing "BharoSearch" in the header)?
+1. ~~Family name~~ DECIDED 13 Dec (owner: "Yes, use Bharose Jobs in the header"): **Bharose Jobs · <Industry>**; the header says "Bharose Jobs" instead of "BharoSearch".
 2. ~~Hotel's Telugu name~~ DECIDED 13 Dec (owner: "Keep hotel in Telugu. Hotel and food both in Telugu."): **హోటల్ & ఆహారం**.
 3. ~~Build route~~ DECIDED 13 Dec (owner: "Shared app. Health jobs app should be shared apps, standalone."):
    the standalone Health Connect app (Lovable 7fdd0872) grows into the one shared jobs app for every industry.
