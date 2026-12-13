@@ -59,8 +59,9 @@ Old numbers (JB-1, PA-SHR) keep working; new ones get the industry letters.
 ## 5. Owner decisions needed
 1. OK the family name **Bharose Jobs · <Industry>** (and replacing "BharoSearch" in the header)?
 2. ~~Hotel's Telugu name~~ DECIDED 13 Dec (owner: "Keep hotel in Telugu. Hotel and food both in Telugu."): **హోటల్ & ఆహారం**.
-3. Build route: grow the existing Health Connect app into the shared template (recommended: one app to keep), or
-   build the template inside the main app's /jobzone?
+3. ~~Build route~~ DECIDED 13 Dec (owner: "Shared app. Health jobs app should be shared apps, standalone."):
+   the standalone Health Connect app (Lovable 7fdd0872) grows into the one shared jobs app for every industry.
+   It stays its own app, separate from the main Rx Fingertip app; /jobzone in the main app is not the base.
 
 After the OK: rename text only (no data loss), add the `sector` setting, then Hotel as the second desk — each as its
 own PLAN on #743 with tests, and deploy/publish only on the owner's approval.
