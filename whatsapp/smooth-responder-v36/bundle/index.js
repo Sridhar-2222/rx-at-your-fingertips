@@ -1357,23 +1357,23 @@ ${t.name?`👤 ${t.name}${t.age?` · ${t.age} ఏళ్ళు`:""}
 📍 ఊరు: ${Kc(e,t)}
 🗓\uFE0F ఎప్పుడు: ${Hc(e,t.avail)}
 
-మీకు సరిపోయే పని అవకాశం వచ్చినప్పుడు తెలియజేస్తాము.`,`✅ Your details are saved
+కొత్త పని అవకాశాలు చూడటానికి తర్వాత మళ్లీ "పని" అని పంపండి.`,`✅ Your details are saved
 
 🛠\uFE0F Work: ${t.category?`${Yc(e,t.category)} · ${t.detail??""}`:$r(e,t.work)}
 📍 Village: ${Kc(e,t)}
 🗓\uFE0F When: ${Hc(e,t.avail)}
 
-We will tell you when a suitable job comes.`),buttons:[{id:ve.jobs,title:ue(e,"💼 పని అవకాశాలు","💼 Jobs")},{id:ve.none,title:ue(e,"🙅 ఈరోజు పని వద్దు","🙅 No work today")}]});var Hf=e=>({text:ue(e,`✅ సరే. మీరు ఈరోజు పనికి అందుబాటులో ఉన్నట్లు నమోదు చేశాము.
+To see new work later, send "work" again.`),buttons:[{id:ve.jobs,title:ue(e,"💼 పని అవకాశాలు","💼 Jobs")},{id:ve.none,title:ue(e,"🙅 ఈరోజు పని వద్దు","🙅 No work today")}]});var Hf=e=>({text:ue(e,`✅ సరే. మీరు ఈరోజు పనికి అందుబాటులో ఉన్నట్లు నమోదు చేశాము.
 
-🔔 దగ్గర్లో ఎవరైనా పనివారు కావాలని అడగగానే ఇక్కడికే message వస్తుంది. ఇంకేమీ నొక్కనక్కర్లేదు.`,`✅ OK. We noted that you are available for work today.
+🔁 దగ్గర్లో పని చూడటానికి “పని” అని పంపండి.`,`✅ OK. We noted that you are available for work today.
 
-🔔 When someone nearby needs a worker, a message comes here. Nothing more to tap.`),buttons:[{id:ve.change,title:ue(e,"🔁 పని రకం మార్చు","🔁 Change work")}]}),Uf=e=>({text:ue(e,"💼 ఇప్పుడు మీ దగ్గర్లో పని alert ఇంకా లేదు. వచ్చిన వెంటనే ఇక్కడికే message వస్తుంది.",
-"💼 No matching job in your area yet. We will tell you as soon as one comes."),buttons:[{id:ve.ready,title:ue(e,"✅ ఈరోజు రెడీ","✅ Ready today")},{id:ve.change,title:ue(e,"🔁 పని రకం మార్చు","🔁 Change work")}]}),Xc=(e,t)=>({text:ue(e,`💼 ${$r(e,t)}: ఇప్పుడు మీ దగ్గర్లో ఈ పని కోసం ఎవరూ అడగలేదు.
+🔁 To see work nearby, send “work”.`),buttons:[{id:ve.change,title:ue(e,"🔁 పని రకం మార్చు","🔁 Change work")}]}),Uf=e=>({text:ue(e,"💼 ఇప్పుడు మీ దగ్గర్లో పని ఇంకా లేదు. తర్వాత మళ్లీ “పని” అని పంపి చూడండి.","💼 No work in your area yet. Please check\
+ again later: send “work”."),buttons:[{id:ve.ready,title:ue(e,"✅ ఈరోజు రెడీ","✅ Ready today")},{id:ve.change,title:ue(e,"🔁 పని రకం మార్చు","🔁 Change work")}]}),Xc=(e,t)=>({text:ue(e,`💼 ${$r(e,t)}: ఇప్పుడు మీ దగ్గర్లో ఈ పని కోసం ఎవరూ అడగలేదు.
 
-🔔 ఎవరైనా అడగగానే ఇక్కడికే message వస్తుంది.`,`💼 ${$r(e,t)}: nobody near you has asked for this work yet.
+🔁 తర్వాత మళ్లీ "పని" అని పంపి చూడండి.`,`💼 ${$r(e,t)}: nobody near you has asked for this work yet.
 
-🔔 When someone asks, a message comes here.`),buttons:[{id:ve.jobs,title:ue(e,"👀 దగ్గర్లో అన్ని పనులు","👀 All work nearby")},{id:ve.change,title:ue(e,"🔁 వేరే పని","🔁 Other work")}]});async function zc(e,t,r,n){return await r.save(e,{step:null}),[(r.board?await r.board(e,t,"",n).catch(()=>null):null)??Xc(t,n)]}var Yf=e=>({text:ue(e,"సర\
-ే 🙏 ఈరోజు మీకు పని పంపము. రేపు మళ్లీ 'పని' అని పంపండి.","OK 🙏 No work for you today. Send 'work' again tomorrow."),buttons:[{id:ve.ready,title:ue(e,"✅ ఈరోజు రెడీ","✅ Ready today")}]}),Zo=e=>ue(e,"🙏 సరిగ్గా అర్థం కాలేదు. కింద నొక్కండి.",
+🔁 Please check again later: send "work".`),buttons:[{id:ve.jobs,title:ue(e,"👀 దగ్గర్లో అన్ని పనులు","👀 All work nearby")},{id:ve.change,title:ue(e,"🔁 వేరే పని","🔁 Other work")}]});async function zc(e,t,r,n){return await r.save(e,{step:null}),[(r.board?await r.board(e,t,"",n).catch(()=>null):null)??Xc(t,n)]}var Yf=e=>({text:ue(e,"సరే \
+🙏 ఈరోజు మీకు పని పంపము. రేపు మళ్లీ 'పని' అని పంపండి.","OK 🙏 No work for you today. Send 'work' again tomorrow."),buttons:[{id:ve.ready,title:ue(e,"✅ ఈరోజు రెడీ","✅ Ready today")}]}),Zo=e=>ue(e,"🙏 సరిగ్గా అర్థం కాలేదు. కింద నొక్కండి.",
 "🙏 Sorry, I didn't get that. Please tap below.");async function pn(e,t,r,n=[],i=!1){let o=await r.me(e);if(!o.work)return await r.save(e,{step:"work"}),[...n,Pn(t,Tn,!0)];if(!o.village&&!o.has_loc)return await r.save(e,{step:"village"}),[...n,Vc(t)];if(!o.avail)return await r.save(e,{step:"avail"}),[...n,Zc(t)];if(await r.save(e,{step:null}),o.category)return[...n,Fc(t,o)];let a=r.board?await r.
 board(e,t,"",o.work).catch(()=>null):null,u=Fc(t,o);return a?[...n,{text:u.text},a]:[...n,{text:u.text,buttons:Xc(t,o.work).buttons}]}async function Jc(e,t,r,n){let i=n?await n(e).catch(()=>null):null;return i?(await r.save(e,{step:null}),[zf(t,i)]):pn(e,t,r,[],!0)}var Kf=/^(నేను )?(ఈ ?రోజు|ఈరోజే) (పనికి )?(రెడీ|రెడీగా|సిద్ధం|సిద్ధంగా)( ఉన్నాను| ఉన్నా)?$|^(i am |i'm )?ready (for work )?today$|^ready today$|^(मैं )?आज (काम के लिए )?तैयार (हूँ|हूं)$/iu,
 Ff=/^(ఈ ?రోజు|ఈరోజు) పని (వద్దు|లేదు)$|^no work today$|^आज काम नहीं$/iu;function zf(e,t){return{text:ue(e,`👍 సరే. ఇప్పుడు మీ ఫోన్ నంబర్, పేరు, ఊరు, లొకేషన్ ఇవ్వండి.
@@ -1426,9 +1426,9 @@ asker,text:de(t,`✋ ${v} — ${$e(t,y.skill)} పనికి రెడీ.`,`�
 నేరుగా మాట్లాడండి.`,`📞 ${y.name??$e("en",y.skill)}: +${y.worker}
 Talk directly.`)},{to:y.worker,text:de(t,`📞 ${$e(t,y.skill)} పని అడిగినవారి నంబర్: +${y.asker}
 నేరుగా మాట్లాడండి.`,`📞 Number of the person who needs ${$e("en",y.skill)}: +${y.asker}
-Talk directly.`)}]:[{text:de(t,"🙏 ఇది ఇప్పుడు కుదరదు.","🙏 This can't be done now.")}]}let a=iw(n);if(a)return await r.skills(i,[a]),[{text:de(t,`✅ ${$e(t,a)} — మీ పనిగా నమోదు చేశాము. దగ్గర్లో ఎవరికైనా కావాలంటే మీకు చెప్తాము.
+Talk directly.`)}]:[{text:de(t,"🙏 ఇది ఇప్పుడు కుదరదు.","🙏 This can't be done now.")}]}let a=iw(n);if(a)return await r.skills(i,[a]),[{text:de(t,`✅ ${$e(t,a)} — మీ పనిగా నమోదు చేశాము. దగ్గర్లో పని చూడటానికి "పని" అని పంపండి.
 
-ఊరు ఇవ్వడానికి "పని కావాలి" అని పంపండి.`,`✅ Saved ${$e("en",a)} as your work. We'll tell you when someone nearby needs it.
+ఊరు ఇవ్వడానికి "పని కావాలి" అని పంపండి.`,`✅ Saved ${$e("en",a)} as your work. To see work nearby, send "work".
 
 Send "I want work" to give your village.`)}];let u=Jf.exec(n),l=u&&ra.some(y=>y.id===u[1])?u[1]:rw(n),h=qf.exec(n);if(h&&Number(h[1])>=2&&Number(h[1])<=na.length)return[ta(t,Number(h[1])-1)];if(n===vr.start||ew.test(n))return await r.save(i,e.name?{name:e.name}:{}),[ta(t)];let m=y=>y.ok?y.opened?aw(t,y):[ow(t,y)]:[y.reason==="too_many"?sw(t):{text:Ii(t)}];if(l){let y=u?null:td(n),w=u?null:Qf(n);return m(
 await r.save(i,{skill:l,...y?{urgency:y}:{},...w?{village:w}:{},...e.name?{name:e.name}:{}}))}let d=Xf.exec(n);if(d)return m(await r.save(i,{urgency:d[1]}));let f=await r.draft(i);if(!f.id||/^(hi+|hello|menu|0|నమస్తే|హాయ్|హలో)$/iu.test(n))return;if(!f.skill){let y=ia(n);return y?m(await r.save(i,{skill:y})):[{text:Ii(t)},ta(t)]}if(!f.urgency){let y=td(n);return y?m(await r.
