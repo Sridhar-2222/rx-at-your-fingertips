@@ -19,11 +19,11 @@ groups), #806/#807 (docs only).
 | Rebuild from that branch's source | `bundle-bot.mjs` + `pack-bot.mjs` → `CODE_SHA256 def65a23…b5ec`, `CLIENT_NAME cy` — **exact match** ✅ |
 | Repo main | bundles stop at v119 (also byte-identical to the live `v119_b64` row). v120 on open PR #791, v121–v124 on open PR #792, v125–v129 only on `claude/bot-live-source` |
 | Lineage | `claude/bot-live-source` forked from main at v112 (`d57ab47b`, 11 Dec). Main later got v113/v114/v117 records, #787 పని flow, #790 v119, #799 feed (source only). A merge today conflicts in `bundle/index.js` and `bundle/v117.*` |
-| Live gap found | v127–v129 contain the Business opportunities trade board, but its table `biz_opportunities` **does not exist** live (migration `20261212220000_biz_opportunities.sql` exists only on the branch; ledger has no 20261212* entries). That menu path fails or falls back in production today |
+| Business opportunities (v127–v129) | Database part is LIVE: applied 12 Dec as `20261212130238_biz_opportunities` (tables `bo_posts`, `bo_interests`, 10 `bo_*_svc` functions); 0 posts so far. The branch file is named `20261212220000_…`, so the ledger version differs from the file name — rename the file to the ledger version during reconciliation. *(Corrected 13 Dec: an earlier version of this report wrongly said the table was missing.)* |
 
 **Reconciliation proposal (needs review, then owner approval; no deploy involved):** open a PR that brings
 `claude/bot-live-source` into main, resolving the two bundle conflicts by keeping the live files (v129) and keeping
-main's later source-only work (#799 feed) un-bundled; mark `20261212220000_biz_opportunities.sql` as NOT APPLIED.
+main's later source-only work (#799 feed) un-bundled; rename `20261212220000_biz_opportunities.sql` to the live ledger version `20261212130238`.
 After merge, main = live bot source, verifiable by the checksum above. A draft PR with this evidence is opened for
 review (not merged).
 
@@ -119,5 +119,4 @@ rx-fingertip.lovable.app (owner approved both) to verify the live site.
 ## Approvals requested
 1. Architecture (sections 6–9) and the sequence in section 7.
 2. Bot reconciliation PR (section 2) — after independent review.
-3. Whether to create `biz_opportunities` (dry run first) or hide the board in the bot.
-4. Archive folder: owner creates it in Lovable; then the 15 projects are moved (no unpublish).
+3. Archive folder: owner creates it in Lovable; then the 15 projects are moved (no unpublish).

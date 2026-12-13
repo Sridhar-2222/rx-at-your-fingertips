@@ -175,4 +175,4 @@ autos, bizbot, bizmenu, bizvoice, bot, care, chatflow, chatflow_store, chatonly,
 | circles / social | Circles, kids, learning | ic_circles ic_intros ic_invites ic_jobs_told ic_members ic_notified ic_optout ic_people ic_posts ic_reactions ic_reports ic_web_codes ic_web_devices gr_blocks gr_friend_links gr_groups gr_members gr_posts gr_reactions gr_reports kids_clips kids_hosts kids_players lt_posts lt_reports lt_requests lt_teachers lt_wa_state lt_wants edu_videos ananda_room ananda_room_member ananda_room_move |
 | seva / consult | Seva & consultants | seva_items seva_kinds seva_listings seva_members sc_ai_log sc_bookings sc_consultants sc_follows sc_posts sc_reports sc_services |
 
-Not yet created (code exists on a branch): `biz_opportunities` (bot v127–v129 business opportunities board; migration 20261212220000 on branch claude/bot-live-source, not applied).
+Business opportunities board (bot v127–v129): `bo_posts`, `bo_interests` (listed under work / jobs), applied live 12 Dec as ledger version 20261212130238.

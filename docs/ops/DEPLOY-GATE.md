@@ -29,4 +29,4 @@ spending or new projects — see START-HERE and HANDOVER).
 - The live bot ran v129 for a day while GitHub main held only v119; the v129 source existed only on branch
   `claude/bot-live-source` with no PR.
 - `fingertip-vault.lovable.app` is a remix that stopped following GitHub on 29 Nov.
-- Bot v127–v129 offer a business-opportunities board whose table (`biz_opportunities`) was never created.
+- The business-opportunities migration was applied live as `20261212130238` while its file on the branch is named `20261212220000`: ledger version and file name must match.
