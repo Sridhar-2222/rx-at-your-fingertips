@@ -39,6 +39,8 @@ const LEGACY_ROWS: Record<string, [string, string, string, string, string]> = {
 export const HOME_ROWS: Record<string, [string, string, string, string]> = {
   // v119 (owner, 12 Dec 2026): first row — workers see their door before every other role.
   "hm.r.worker": ["👷 నాకు పని కావాలి", "👷 I want work", "రోజు కూలీ పని: నొక్కితే చాలు", "Daily work: just tap"],
+  // v120 (owner, 12 Dec 2026): people who need a worker, right under the workers' row.
+  "hm.r.needworker": ["🙋 పనివారు కావాలి", "🙋 I need a worker", "ప్లంబర్, ఎలక్ట్రీషియన్, కూలీ…", "Plumber, electrician, labour…"],
   // v87 (owner, 5 Dec 2026: "the WhatsApp role selection menu does not visibly provide a Chemist option"): first row.
   "hm.r.chemist": ["💊 కెమిస్ట్ AI", "💊 Chemist AI", "మీ షాప్ డెస్క్: యజమాని, ఉద్యోగులు", "Your shop desk: owner and staff"],
   // v104 (owner, 7 Dec 2026, issue #682 one loop: "every function opens with a button named after it"): a patient's row —
@@ -83,6 +85,7 @@ const ROLE_NAMES: Record<string, string[]> = {
   "hm.r.business": ["business", "బిజినెస్", "my business", "నా బిజినెస్"],
   "hm.r.mychemist": ["my chemist", "mychemist", "నా కెమిస్ట్", "నా మెడికల్ షాప్"],
   "hm.r.youth": ["youth", "circles", "youth circle", "యువత", "సర్కిల్స్"],
+  "hm.r.needworker": ["need worker", "need a worker", "i need a worker", "పనివారు కావాలి", "పని అవసరం", "मजदूर चाहिए"],
   "hm.r.worker": ["i want work", "want work", "daily work", "నాకు పని కావాలి", "పని కావాలి", "కూలీ పని",
     "job seeker", "jobseeker", "job", "jobs", "ఉద్యోగార్థి", "ఉద్యోగం కావాలి", "ఉద్యోగాలు / పని కొరకు", "ఉద్యోగాలు/పని కొరకు",
     "मुझे काम चाहिए", "काम चाहिए", "work"],
@@ -104,7 +107,7 @@ export const ROLE_POSTER: Record<string, string> = {
 };
 export const posterUrl = (id: string): string | undefined => (ROLE_POSTER[id] ? `${LIVE_APP}/posters/${ROLE_POSTER[id]}.jpg` : undefined);
 /** v116: rows answered inside the chat (no page, no screen button). */
-export const CHAT_ROWS = new Set(["hm.r.worker"]);
+export const CHAT_ROWS = new Set(["hm.r.worker", "hm.r.needworker"]);
 /** The role's screen button (null for an unknown id, or a driver-only role that has no page path). */
 export function roleScreen(id: string, lang: Lang, _appUrl?: string): Out[] | null {
   const r = ROLE_SCREENS[id];
