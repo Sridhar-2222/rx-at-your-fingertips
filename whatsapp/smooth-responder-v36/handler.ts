@@ -74,6 +74,7 @@ import { handleKids, kidsActive, VOICE as KIDS_VOICE, type KidsOps, type KidsRow
 import { FAILED as CIRCLE_FAILED, handleCircle, type CircleMe, type CircleOps } from "./circle.ts";
 import { handleJobZone, type JzOps } from "./jobzone.ts";
 import { AUTO_PAUSED } from "./homemenu.ts";
+import { routeOf } from "./router.ts";
 import { planEntry, roleMenu, employerAppOut, HI_WORDS, MENU_WORDS, needsPref, RUN_WORD, driverNotReady, jobPageOut, JOB_PAGE, businessOut, bizToolsOut, BUSINESS_PAGE, chemistOut, CHEMIST_PAGE, homeOut, HOME_PAGE, type EntryPref } from "./entry.ts";
 import { handlePani, instantWorkList, jobsMenu, JOB_WORDS, NAUKRI_WORDS, type PnMe, type PnOps } from "./pani.ts";
 import { boardOut, handleNeed, NB, type BoardRow, type NeedOps } from "./need.ts";
@@ -133,6 +134,8 @@ export type Deps = {
   replyOk?(n: string): Promise<boolean>;
   /** v69: remember a role the person picked on the Hi list (wa_roles; many roles per number). Best effort. */
   roleLog?(n: string, role: string): Promise<void>;
+  /** v130: a new message starts — drop the per-message copies (waiting step). */
+  newMessage?(): void;
   /** v87: Chemist AI entry (Hi row + chemist words) → Rx Desk. */
   chemai?: ChemAiOps;
   /** Dept 02: the Business menu in chat (bizbot.ts; wa_biz_* functions, migration 20261207120000). */
@@ -302,6 +305,7 @@ export async function processRow(id: number, deps0: Deps, env: Env) {
   const deps: Deps = AUTO_PAUSED ? { ...deps0, autos: undefined, drivers: undefined, later: undefined } : deps0;
   const row = await deps.claim(id);
   if (!row) return;
+  deps.newMessage?.();
   try {
     await deps.archive(row.payload);
     const appUrl = env("APP_PUBLIC_URL") || DEFAULT_APP_URL;
@@ -561,7 +565,8 @@ export async function processRow(id: number, deps0: Deps, env: Env) {
       // v69: a tap on a role row — remember the role, then open that role's screen (a page button, or the one-time link its own chat word makes).
       // v87: "Hi Chemist AI" / "Hi Pujari" … (typed, spoken, or filled in by a wa.me link) counts as a tap on that row.
       const rid0 = m.media ? "" : (m.text || "").trim();
-      const rid = roleFromWords(rid0) ?? rid0;
+      // v130: one role per message — the route table (router.ts) first, then "Hi <role>" names, else the words as typed.
+      const rid = routeOf(rid0) ?? roleFromWords(rid0) ?? rid0;
       // Explicit welcome/menu and Temple entry never traverse the legacy service chain.
       // STOP, opt-out and duplicate checks still happen in processPayload; the guard remains enforced here.
       if (!m.media && !m.flow && (m.kind === "text" || m.kind === "interactive" || m.kind === "button")) {
@@ -628,15 +633,14 @@ export async function processRow(id: number, deps0: Deps, env: Env) {
       // v86 (#595): typed CHEMIST / కెమిస్ట్ keep their chat menu and add Rx Desk; RX / RX DESK send Rx Desk alone. Rx Desk is the
       // Chemist AI reply (one-time signed-in link for a shop member) when it can be made, else the plain Rx Desk button.
       if (CHEMIST_MENU_WORD.test(rid) || CHEMIST_DESK_WORD.test(rid)) {
+        // v130 (speed + one role): the role log runs alongside, and the reply is Rx Desk alone. Before v130 typed CHEMIST
+        // also walked the whole legacy chain (~25 saved-state reads, ~14 s) only to add the old chat menu above the link.
+        const logged = deps.roleLog ? deps.roleLog(m.from, "chemist").catch(() => deps.log("role_log_failed", { role: "chemist" })) : null;
         const busy = deps.chemai?.busy ? await deps.chemai.busy(m.from).catch(() => false) : false;
         const ai = deps.chemai && !busy && !held.has(m.from) ? await chemistAi(m.from, lang, deps.chemai).catch(() => null) : null;
         const page = ai ?? roleScreen("hm.r.chemist", lang, appUrl);
-        if (page) {
-          if (deps.roleLog) await deps.roleLog(m.from, "chemist").catch(() => deps.log("role_log_failed", { role: "chemist" }));
-          if (CHEMIST_DESK_WORD.test(rid)) return page;
-          const menu = await hookInner(m, lang).catch(() => null);
-          return [...toOuts(menu), ...page];
-        }
+        await logged;
+        if (page) return page;
       }
       // v87: 💊 Chemist AI — the role row, "Hi Chemist AI", or Chemist AI / 💊 (typed or spoken) → Rx Desk alone.
       if (rid && deps.chemai && !held.has(m.from) && await wantsChemAi(m.from, rid, deps.chemai)) {
@@ -819,6 +823,23 @@ export async function handle(req: Request, deps: Deps, env: Env): Promise<Respon
 export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void, env?: Env): Deps {
   const must = <T extends { error: unknown }>(r: T) => { if (r.error) throw new Error(String((r.error as { message?: string }).message ?? r.error)); return r; };
   const log: Deps["log"] = (event, data = {}) => console.log(JSON.stringify({ fn: "smooth-responder", event, ...data }));
+  // v130 (speed): the waiting step (wa_pending) was read up to 9 times for one message, once by each module. Now it is read
+  // once per number and shared. Any write to it — or a link/unlink, which clears it in the database — drops the copy, a copy
+  // is never older than 8 s, and processRow clears all copies before each message. Each caller gets its own clone.
+  type PendingRow = { action: string; payload: Record<string, unknown>; expires_at: string };
+  const pendingCache = new Map<string, { at: number; r: Promise<{ data: PendingRow | null; error: unknown }> }>();
+  const pendingRead = async (n: string): Promise<{ data: PendingRow | null; error: unknown }> => {
+    const hit = pendingCache.get(n);
+    let p = hit && Date.now() - hit.at < 8_000 ? hit.r : null;
+    if (!p) {
+      p = Promise.resolve(db.from("wa_pending").select("action, payload, expires_at").eq("wa_number", n).maybeSingle()) as Promise<{ data: PendingRow | null; error: unknown }>;
+      pendingCache.set(n, { at: Date.now(), r: p });
+      p.then((r) => { if (r.error) pendingCache.delete(n); }, () => pendingCache.delete(n));
+    }
+    const r = await p;
+    return { data: r.data ? structuredClone(r.data) : null, error: r.error };
+  };
+  const pendingTable = (n: string) => { pendingCache.delete(n); return db.from("wa_pending"); };
   // v48 + v51: WhatsApp Flow screens. temple_flows (server-only) maps a page name (temple_* and bharose_*) to its
   // published flow id; enabled=false or no row = the typed chat steps. Read at most once a minute per running copy,
   // so switching a page off takes effect quickly. Shared by the Temple, jobs, Kids, Circles and Learn & Teach pages.
@@ -860,21 +881,21 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
       const row = (r.data ?? [])[0];
       return { linked: !!row?.linked, first_name: row?.first_name ?? "" };
     },
-    async claimLink(n, code) { return must(await db.rpc("wa_claim_link", { p_number: n, p_code: code })).data; },
+    async claimLink(n, code) { pendingCache.delete(n); return must(await db.rpc("wa_claim_link", { p_number: n, p_code: code })).data; },
     async shopByCode(code) { return (must(await db.rpc("preview_join_code", { p_code: code })).data ?? [])[0]?.shop_name ?? null; },
-    async unlink(n) { return !!must(await db.rpc("wa_unlink_number", { p_number: n })).data; },
+    async unlink(n) { pendingCache.delete(n); return !!must(await db.rpc("wa_unlink_number", { p_number: n })).data; },
     async myShops(n) { return must(await db.rpc("wa_my_shops", { p_number: n })).data ?? []; },
     async submitPreorder(n, biz, request, items) { must(await db.rpc("wa_submit_preorder", { p_number: n, p_business: biz, p_request: request, p_items: items })); },
     async getPending(n) {
-      const r = must(await db.from("wa_pending").select("action, payload, expires_at").eq("wa_number", n).maybeSingle());
+      const r = must(await pendingRead(n));
       if (!r.data || new Date(r.data.expires_at).getTime() < Date.now()) return null;
       return { action: r.data.action, ...r.data.payload } as Pending;
     },
     async setPending(n, p) {
       const { action, ...payload } = p;
-      must(await db.from("wa_pending").upsert({ wa_number: n, action, payload, expires_at: new Date(Date.now() + 15 * 60_000).toISOString() }));
+      must(await pendingTable(n).upsert({ wa_number: n, action, payload, expires_at: new Date(Date.now() + 15 * 60_000).toISOString() }));
     },
-    async clearPending(n) { must(await db.from("wa_pending").delete().eq("wa_number", n)); },
+    async clearPending(n) { must(await pendingTable(n).delete().eq("wa_number", n)); },
     async saveMedia(n, mediaId, mime, kind) {
       // Download from Meta with the business token, store in the person's OWN vault folder, then record it
       // through wa_add_record (same table rules as the app). Never sent to any AI.
@@ -932,14 +953,14 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
   const seva: SevaOps = {
     ready,
     async state(n) {
-      const r = must(await db.from("wa_pending").select("action, payload, expires_at").eq("wa_number", n).maybeSingle());
+      const r = must(await pendingRead(n));
       if (!r.data || new Date(r.data.expires_at).getTime() < Date.now()) return { seva: null, other: false };
       return r.data.action === "seva" ? { seva: r.data.payload as SevaState, other: false } : { seva: null, other: true };
     },
     async setState(n, st) {
-      must(await db.from("wa_pending").upsert({ wa_number: n, action: "seva", payload: st, expires_at: new Date(Date.now() + 15 * 60_000).toISOString() }));
+      must(await pendingTable(n).upsert({ wa_number: n, action: "seva", payload: st, expires_at: new Date(Date.now() + 15 * 60_000).toISOString() }));
     },
-    async clearState(n) { must(await db.from("wa_pending").delete().eq("wa_number", n).eq("action", "seva")); },
+    async clearState(n) { must(await pendingTable(n).delete().eq("wa_number", n).eq("action", "seva")); },
     async catalog() { return (must(await db.rpc("seva_catalog")).data ?? []) as SevaKind[]; },
     async me(n) {
       if (!ready) return null;
@@ -993,14 +1014,14 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
   const shopsOps: ShopOps = {
     botNumber: (env?.("BS_BOT_NUMBER") ?? "917842449808").replace(/\D/g, "") || "917842449808",
     async state(n) {
-      const r = must(await db.from("wa_pending").select("action, payload, expires_at").eq("wa_number", n).maybeSingle());
+      const r = must(await pendingRead(n));
       if (!r.data || new Date(r.data.expires_at).getTime() < Date.now()) return { shop: null, other: false };
       return r.data.action === "shop" ? { shop: r.data.payload as ShopState, other: false } : { shop: null, other: true };
     },
     async setState(n, st) {
-      must(await db.from("wa_pending").upsert({ wa_number: n, action: "shop", payload: st, expires_at: new Date(Date.now() + 15 * 60_000).toISOString() }));
+      must(await pendingTable(n).upsert({ wa_number: n, action: "shop", payload: st, expires_at: new Date(Date.now() + 15 * 60_000).toISOString() }));
     },
-    async clearState(n) { must(await db.from("wa_pending").delete().eq("wa_number", n).eq("action", "shop")); },
+    async clearState(n) { must(await pendingTable(n).delete().eq("wa_number", n).eq("action", "shop")); },
     async me(n) { return (must(await db.rpc("bs_wa_me", { p_number: n })).data ?? [])[0] ?? null; },
     async create(n, name, area, kind, word) {
       const r = must(await db.rpc("bs_wa_create_shop", { p_number: n, p_name: name, p_area: area, p_kind: kind, p_word: word }));
@@ -1224,15 +1245,15 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
   const userOf = async (n: string) => (((must(await db.rpc("wa_whoami", { p_number: n })).data ?? []) as { linked: boolean; user_id: string | null }[])[0]?.user_id) ?? null;
   const vault: VaultOps = {
     async state(n) {
-      const r = must(await db.from("wa_pending").select("action, payload, expires_at").eq("wa_number", n).maybeSingle());
+      const r = must(await pendingRead(n));
       if (!r.data || new Date(r.data.expires_at).getTime() < Date.now()) return { vault: null, other: false };
       return VAULT_ACTIONS.includes(r.data.action) ? { vault: r.data.payload as VaultState, other: false } : { vault: null, other: true };
     },
     async setPick(n, items) {
       const keep = items.slice(0, 10).map((p) => ({ id: p.id, title: p.title.slice(0, 120), mime: p.mime, created_at: p.created_at }));
-      must(await db.from("wa_pending").upsert({ wa_number: n, action: "vault_pick", payload: { step: "pick", ids: keep.map((p) => p.id), items: keep }, expires_at: new Date(Date.now() + 15 * 60_000).toISOString() }));
+      must(await pendingTable(n).upsert({ wa_number: n, action: "vault_pick", payload: { step: "pick", ids: keep.map((p) => p.id), items: keep }, expires_at: new Date(Date.now() + 15 * 60_000).toISOString() }));
     },
-    async clear(n) { must(await db.from("wa_pending").delete().eq("wa_number", n).in("action", VAULT_ACTIONS)); },
+    async clear(n) { must(await pendingTable(n).delete().eq("wa_number", n).in("action", VAULT_ACTIONS)); },
     async account(n, name) {
       if (await userOf(n)) return { created: false };
       let uid = (must(await db.rpc("wa_auto_account_user", { p_number: n })).data as string | null) ?? null;
@@ -1776,14 +1797,14 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
       return typeof r.data === "string" && r.data ? `${(env?.("APP_PUBLIC_URL") || DEFAULT_APP_URL).replace(/\/$/, "")}/resume-edit?c=${r.data}` : null;
     },
     async state(n) {
-      const r = must(await db.from("wa_pending").select("action, payload, expires_at").eq("wa_number", n).maybeSingle());
+      const r = must(await pendingRead(n));
       if (!r.data || new Date(r.data.expires_at).getTime() < Date.now()) return { hj: null, other: false };
       return r.data.action === "hj_resume" ? { hj: r.data.payload as HjState, other: false } : { hj: null, other: true };
     },
     async set(n, st) {
-      must(await db.from("wa_pending").upsert({ wa_number: n, action: "hj_resume", payload: st, expires_at: new Date(Date.now() + 60 * 60_000).toISOString() }));
+      must(await pendingTable(n).upsert({ wa_number: n, action: "hj_resume", payload: st, expires_at: new Date(Date.now() + 60 * 60_000).toISOString() }));
     },
-    async clear(n) { must(await db.from("wa_pending").delete().eq("wa_number", n)); },
+    async clear(n) { must(await pendingTable(n).delete().eq("wa_number", n)); },
     async read(input) {
       const key = (env?.("GEMINI_API_KEY") ?? env?.("GEMMA_API_KEY") ?? "").trim();
       if (!key) return null;
@@ -1834,12 +1855,12 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
   const waJobs: WaJobsOps = {
     flowId: flowIdOf, // v51: full-screen pages (temple_flows)
     async state(n) {
-      const r = must(await db.from("wa_pending").select("action, payload, expires_at").eq("wa_number", n).maybeSingle());
+      const r = must(await pendingRead(n));
       if (!r.data || new Date(r.data.expires_at).getTime() < Date.now()) return { st: null, other: false };
       return r.data.action === "hj_jobs" ? { st: r.data.payload as WaJobsState, other: false } : { st: null, other: true };
     },
     async set(n, st, hours = 1) {
-      must(await db.from("wa_pending").upsert({ wa_number: n, action: "hj_jobs", payload: st, expires_at: new Date(Date.now() + hours * 3600_000).toISOString() }));
+      must(await pendingTable(n).upsert({ wa_number: n, action: "hj_jobs", payload: st, expires_at: new Date(Date.now() + hours * 3600_000).toISOString() }));
     },
     async offer(n, st, hours) {
       const cur = await waJobs.state(n);
@@ -1847,7 +1868,7 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
       await waJobs.set(n, st, hours);
       return true;
     },
-    async clear(n) { must(await db.from("wa_pending").delete().eq("wa_number", n).eq("action", "hj_jobs")); },
+    async clear(n) { must(await pendingTable(n).delete().eq("wa_number", n).eq("action", "hj_jobs")); },
     async open(limit) {
       const r = must(await db.from("hj_wa_jobs").select(JOB_COLS).eq("status", "open").gt("closes_at", new Date().toISOString())
         .order("created_at", { ascending: false }).limit(limit));
@@ -2121,14 +2142,14 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
   const ADD_ERRORS: AddResult[] = ["not_allowed", "user_not_found", "already_member", "bad_role"];
   const mock: MockOps = {
     async state(n) {
-      const r = must(await db.from("wa_pending").select("action, payload, expires_at").eq("wa_number", n).maybeSingle()).data;
+      const r = must(await pendingRead(n)).data;
       if (!r || new Date(r.expires_at).getTime() < Date.now()) return { mock: null, other: false };
       return r.action === "mock" ? { mock: r.payload as MockState, other: false } : { mock: null, other: true };
     },
     async set(n, st) {
-      must(await db.from("wa_pending").upsert({ wa_number: n, action: "mock", payload: st, expires_at: new Date(Date.now() + 30 * 60_000).toISOString() }));
+      must(await pendingTable(n).upsert({ wa_number: n, action: "mock", payload: st, expires_at: new Date(Date.now() + 30 * 60_000).toISOString() }));
     },
-    async clear(n) { must(await db.from("wa_pending").delete().eq("wa_number", n).eq("action", "mock")); },
+    async clear(n) { must(await pendingTable(n).delete().eq("wa_number", n).eq("action", "mock")); },
   };
   const chem: ChemOps = {
     appBase: bizmenu.appBase,
@@ -2148,17 +2169,17 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
     },
     goCode: bizmenu.goCode,
     async state(n) {
-      const r = must(await db.from("wa_pending").select("action, payload, expires_at").eq("wa_number", n).maybeSingle()).data;
+      const r = must(await pendingRead(n)).data;
       if (!r || r.action !== "chem" || new Date(r.expires_at).getTime() < Date.now()) return null;
       return r.payload as ChemState;
     },
     async setState(n, st) {
-      const r = must(await db.from("wa_pending").select("action, expires_at").eq("wa_number", n).maybeSingle()).data;
+      const r = must(await pendingRead(n)).data;
       if (r && r.action !== "chem" && new Date(r.expires_at).getTime() > Date.now()) return false; // never replace another step
-      must(await db.from("wa_pending").upsert({ wa_number: n, action: "chem", payload: st, expires_at: new Date(Date.now() + 15 * 60_000).toISOString() }));
+      must(await pendingTable(n).upsert({ wa_number: n, action: "chem", payload: st, expires_at: new Date(Date.now() + 15 * 60_000).toISOString() }));
       return true;
     },
-    async clear(n) { must(await db.from("wa_pending").delete().eq("wa_number", n).eq("action", "chem")); },
+    async clear(n) { must(await pendingTable(n).delete().eq("wa_number", n).eq("action", "chem")); },
     today() { return new Date(Date.now() + 330 * 60_000).toISOString().slice(0, 10); },
   };
   // v36: hospital phone numbers from the public directory (same table and rules as the transport page).
@@ -2179,6 +2200,7 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
     },
   };
   return {
+    newMessage() { pendingCache.clear(); },
     async roleLog(n: string, role: string) { must(await db.from("wa_roles").upsert({ number: n, role }, { onConflict: "number,role" })); },
     // v100: job work pages. A new WhatsApp number gets its WhatsApp-only account (same path as the File Bank), then a
     // one-time /go link (wa_go_create: single use, 10 minutes, only the hash kept).
@@ -2209,7 +2231,7 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
       shops: chem.shops,
       goCode: chem.goCode,
       async busy(n: string) {
-        const r = must(await db.from("wa_pending").select("action, expires_at").eq("wa_number", n).maybeSingle()).data;
+        const r = must(await pendingRead(n)).data;
         return !!r && r.action !== "chem" && new Date(r.expires_at).getTime() > Date.now();
       },
     },
@@ -2245,13 +2267,13 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
         return code ? `${(env?.("APP_PUBLIC_URL") || "https://rx-fingertip.lovable.app").replace(/\/+$/, "")}/go/${code}` : null;
       },
       async getState(n: string) {
-        const r = must(await db.from("wa_pending").select("action, payload, expires_at").eq("wa_number", n).maybeSingle()).data;
+        const r = must(await pendingRead(n)).data;
         return r && r.action === "biz" && new Date(r.expires_at).getTime() > Date.now() ? r.payload as Awaited<ReturnType<BizBotOps["getState"]>> : null;
       },
       async setState(n: string, st: NonNullable<Awaited<ReturnType<BizBotOps["getState"]>>>) {
-        must(await db.from("wa_pending").upsert({ wa_number: n, action: "biz", payload: st, expires_at: new Date(Date.now() + 30 * 60_000).toISOString() }));
+        must(await pendingTable(n).upsert({ wa_number: n, action: "biz", payload: st, expires_at: new Date(Date.now() + 30 * 60_000).toISOString() }));
       },
-      async clearState(n: string) { must(await db.from("wa_pending").delete().eq("wa_number", n).eq("action", "biz")); },
+      async clearState(n: string) { must(await pendingTable(n).delete().eq("wa_number", n).eq("action", "biz")); },
     },
     rolemenu,
     bizmenu,
